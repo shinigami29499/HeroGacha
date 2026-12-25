@@ -1,4 +1,4 @@
-// Inked anime shading: hard deep shadows, hatching where light turns, bright coloured edge, ink outline. Light enough for phones.
+// Meant to look drawn, not 3D: flat colours, one hard shadow at the far side, ink outline, scenery as cut-out shapes. Light enough for phones.
 Shader "Game/Toon"
 {
     Properties
@@ -19,6 +19,7 @@ Shader "Game/Toon"
         _Cutoff ("Cut-out", Range(0,1)) = 0
         _Line ("Outline", Range(0,3)) = 1
         _Face ("No shadows from hair", Range(0,1)) = 0
+        _Cover ("Dark suit over the torso", Range(0,1)) = 0
     }
     SubShader
     {
@@ -28,8 +29,18 @@ Shader "Game/Toon"
         #include "Noise.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         CBUFFER_START(UnityPerMaterial)
-        float4 _BaseMap_ST; half4 _Tint, _Shade, _Accent, _Plain, _Rim, _Crack; half _Grade, _Void, _Dense, _Windows, _Eye, _Fighter, _Cutoff, _Line, _Face;
+        float4 _BaseMap_ST; half4 _Tint, _Shade, _Accent, _Plain, _Rim, _Crack; half _Grade, _Void, _Dense, _Windows, _Eye, _Fighter, _Cutoff, _Line, _Face, _Cover;
         CBUFFER_END
+
+        // Fighters are drawn as if they were a flat picture standing at z = 0: parts nearer to the camera do not get bigger.
+        float4 Flat(float3 w)
+        {
+            float4 own = TransformWorldToHClip(w);
+            if (_Fighter < .5) return own;
+            float4 flat = TransformWorldToHClip(float3(w.xy, 0));
+            flat.z = own.z / own.w * flat.w;
+            return flat;
+        }
 
         // Strong colours of the picture become the accent, white and grey become the plain colour; light and dark stay.
         half3 Recolour(half3 c)
@@ -47,16 +58,13 @@ Shader "Game/Toon"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fog
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-            struct A { float4 p : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; };
-            struct V { float4 p : SV_POSITION; float2 uv : TEXCOORD0; float3 n : TEXCOORD1; float3 w : TEXCOORD2; half fog : TEXCOORD3; };
+            struct A { float4 p : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; half4 bare : COLOR; };
+            struct V { float4 p : SV_POSITION; float2 uv : TEXCOORD0; float3 n : TEXCOORD1; float3 w : TEXCOORD2; half fog : TEXCOORD3; half bare : TEXCOORD4; };
             V vert(A i)
             {
-                V o; o.w = TransformObjectToWorld(i.p.xyz); o.p = TransformWorldToHClip(o.w);
-                o.n = TransformObjectToWorldNormal(i.n); o.uv = TRANSFORM_TEX(i.uv, _BaseMap); o.fog = ComputeFogFactor(o.p.z);
+                V o; o.w = TransformObjectToWorld(i.p.xyz); o.p = Flat(o.w); o.bare = i.bare.r;
+                o.n = TransformObjectToWorldNormal(i.n); o.uv = TRANSFORM_TEX(i.uv, _BaseMap); o.fog = ComputeFogFactor(TransformWorldToHClip(o.w).z);
                 return o;
             }
             half4 frag(V i) : SV_Target
@@ -68,14 +76,12 @@ Shader "Game/Toon"
                 if (_Impact > .5) return half4(_Fighter > .5 ? (half3)(step(.7, edge) * (1 - _Face)) : ImpactBack * .45, 1);
 
                 c.rgb = Recolour(c.rgb) * _Tint.rgb;
-                Light l = GetMainLight(TransformWorldToShadowCoord(i.w));
-                half turn = dot(n, l.direction) * .9 + .06, cast = max(_Face, smoothstep(.3, .6, l.shadowAttenuation));
-                half lit = smoothstep(.02, .06, turn) * cast;
-                // Pen strokes where the light turns into shadow. Measured on a 1080 high picture, so they look alike on every screen.
-                float2 px = i.p.xy * 1080 / _ScreenParams.y;
-                half pen = step(.62, frac((px.x + px.y) * .11)) * step(turn, .3) * step(.02, turn) * _Fighter * (1 - _Face);
-                lit *= 1 - pen * .75;
-                half3 o = c.rgb * lerp(_Shade.rgb, l.color, lit);
+                c.rgb = lerp(c.rgb, half3(.1, .1, .14), _Cover * step(i.bare, .5));
+                // One hard shadow, seen from the picture and not from the world: it stays at the lower left like in a drawing.
+                float3 face = mul((float3x3)UNITY_MATRIX_V, n);
+                half turn = dot(face, float3(.5, .62, .6));
+                half lit = _Fighter > .5 ? max(_Face, step(.02, turn)) : .55 + .12 * step(.6, n.y);
+                half3 o = c.rgb * lerp(_Shade.rgb, 1, lit);
 
                 // Void body: almost black, glowing cracks that breathe.
                 half light = dot(c.rgb, half3(.3, .55, .15));
@@ -85,8 +91,8 @@ Shader "Game/Toon"
                 dark += _Crack.rgb * crack * (.75 + .35 * sin(_Time.y * 2.4 + i.w.y * 5)) * (1 - _Face);
                 o = lerp(o, dark, _Void);
 
-                half rim = smoothstep(.62, .68, edge) * saturate(n.y * .5 + .65) * (1 - _Face);
-                o += _Rim.rgb * rim * (.18 + light * .8) * _Rim.a;
+                half rim = step(.74, edge) * step(.45, face.x) * _Fighter * (1 - _Face);
+                o += _Rim.rgb * rim * (.12 + light * .35) * _Rim.a;
                 o = lerp(o, _Crack.rgb * (.5 + light), _Eye);
                 // Rows of dead windows, very few still burning; mist lies at the foot of everything far away.
                 float2 room = i.w.xy * float2(3.2, 2.4), cell = floor(room), hole = abs(frac(room) - .5);
@@ -115,8 +121,8 @@ Shader "Game/Toon"
                 V o; float3 w = TransformObjectToWorld(i.p.xyz);
                 float d = min(distance(w, _WorldSpaceCameraPos), 8);
                 // The line swells and thins like a pen stroke.
-                w += TransformObjectToWorldNormal(i.n) * _Line * (.0009 + .0009 * Noise(i.uv * 9)) * d;
-                o.p = TransformWorldToHClip(w); o.uv = TRANSFORM_TEX(i.uv, _BaseMap); o.fog = ComputeFogFactor(o.p.z);
+                w += TransformObjectToWorldNormal(i.n) * _Line * (.0012 + .0008 * Noise(i.uv * 9)) * d;
+                o.p = Flat(w); o.uv = TRANSFORM_TEX(i.uv, _BaseMap); o.fog = ComputeFogFactor(TransformWorldToHClip(w).z);
                 return o;
             }
             half4 frag(V i) : SV_Target
@@ -131,30 +137,12 @@ Shader "Game/Toon"
 
         Pass
         {
-            Tags { "LightMode"="ShadowCaster" }
-            ColorMask 0
-            HLSLPROGRAM
-            #pragma vertex vert
-            #pragma fragment frag
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
-            float3 _LightDirection;
-            float4 vert(float4 p : POSITION, float3 n : NORMAL) : SV_POSITION
-            {
-                float4 c = TransformWorldToHClip(ApplyShadowBias(TransformObjectToWorld(p.xyz), TransformObjectToWorldNormal(n), _LightDirection));
-                return ApplyShadowClamping(c);
-            }
-            half4 frag() : SV_Target { return 0; }
-            ENDHLSL
-        }
-
-        Pass
-        {
             Tags { "LightMode"="DepthOnly" }
             ColorMask R
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            float4 vert(float4 p : POSITION) : SV_POSITION { return TransformObjectToHClip(p.xyz); }
+            float4 vert(float4 p : POSITION) : SV_POSITION { return Flat(TransformObjectToWorld(p.xyz)); }
             half4 frag() : SV_Target { return 0; }
             ENDHLSL
         }

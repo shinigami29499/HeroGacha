@@ -30,6 +30,7 @@ public static class Setup
         Pipeline();
         var hero = FindHero();
         if (!hero) { Debug.LogError("No humanoid hero found. Import one first (Asset Store: Unity-Chan! Model)."); return; }
+        original = hero; hero = Chibi.Make(hero, Out);
         Skeleton();
         var clips = Names.Select(n => (n.state, clip: Import(n.state, n.words))).Where(x => x.clip).ToList();
         var missing = Names.Select(n => n.state).Except(clips.Select(c => c.state)).ToArray();
@@ -129,6 +130,7 @@ public static class Setup
                 ? new[] { HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot }
                 : new[] { HumanBodyBones.LeftHand, HumanBodyBones.RightHand };
             var hips = body.GetBoneTransform(HumanBodyBones.Hips);
+            float tall = hips.position.y;
             AnimationMode.StartAnimationMode();
             for (float t = clip.length * .08f; t < clip.length * .92f; t += 1 / 60f)
             {
@@ -138,7 +140,7 @@ public static class Setup
                 foreach (var limb in limbs)
                 {
                     var d = body.GetBoneTransform(limb).position - hips.position;
-                    if (limb is HumanBodyBones.LeftFoot or HumanBodyBones.RightFoot && d.y < -.45f) continue;   // standing leg
+                    if (limb is HumanBodyBones.LeftFoot or HumanBodyBones.RightFoot && d.y < -.52f * tall) continue;   // standing leg
                     d.y = 0;
                     if (d.magnitude > m.reach) { m.reach = d.magnitude; m.impact = t; m.limb = limb; }
                 }
@@ -255,6 +257,8 @@ public static class Setup
         return null;
     }
 
+    static GameObject original;                       // the hero as downloaded: its pictures are looked up beside it
+
     static GameObject Body(GameObject source, string name, bool foe, RuntimeAnimatorController moves)
     {
         var go = UnityEngine.Object.Instantiate(source);
@@ -266,12 +270,13 @@ public static class Setup
             r.sharedMaterials = r.sharedMaterials.Select(old =>
             {
                 if (!old) return null;
-                var tex = Picture(source, old);
+                var tex = Picture(original, old);
                 bool cut = Regex.IsMatch(old.name + old.shader.name, "eyelash|eyeline|cheek|blush|transparent|cutout", RegexOptions.IgnoreCase);
                 return Mat($"{name}-{old.name}", "Game/Toon", m =>
                 {
                     bool hair = Regex.IsMatch(old.name, "hair", RegexOptions.IgnoreCase), skin = Regex.IsMatch(old.name, "skin|face|cheek|eye", RegexOptions.IgnoreCase);
-                    m.SetTexture("_BaseMap", tex); m.SetColor("_Tint", skin && !Regex.IsMatch(old.name, "eye", RegexOptions.IgnoreCase) ? new Color(.96f, .92f, .99f) : Color.white); m.SetFloat("_Fighter", 1);
+                    m.SetTexture("_BaseMap", tex); m.SetColor("_Tint", skin && !Regex.IsMatch(old.name, "eye", RegexOptions.IgnoreCase) ? new Color(.96f, .92f, .99f) : Color.white); m.SetFloat("_Fighter", 1); m.renderQueue = 2010;   // after the painted shadow
+                    m.SetFloat("_Cover", old.name == "skin" ? 1 : 0);
                     // Our own colours: silver hair, charcoal and crimson clothes. The enemy is a body of darkness with glowing cracks.
                     m.SetFloat("_Grade", skin ? 0 : 1);
                     m.SetColor("_Accent", hair ? new Color(.86f, .87f, .95f) : new Color(.78f, .07f, .13f));
@@ -288,6 +293,10 @@ public static class Setup
         var a = go.GetComponent<Animator>();
         a.runtimeAnimatorController = moves; a.applyRootMotion = false; a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
         go.AddComponent<Sway>();
+        var blob = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        UnityEngine.Object.DestroyImmediate(blob.GetComponent<Collider>());
+        blob.name = "Shadow"; blob.transform.SetParent(go.transform, false);
+        blob.GetComponent<Renderer>().sharedMaterial = Mat("Blob", "Game/Blob", _ => { });
         var w = go.AddComponent<CharacterController>();
         w.height = 1.5f; w.radius = .28f; w.skinWidth = .03f; w.center = new Vector3(0, w.height / 2 + w.skinWidth, 0);   // soles exactly on the ground
         return go;
@@ -338,7 +347,7 @@ public static class Setup
         for (int k = 0; k < 34; k++) { float s = R(.08f, .5f); Block(new Vector3(R(-30, 30), R(2.4f, 5), R(8, 22)), new Vector3(s * R(1, 2.4f), s, s), new Vector3(R(0, 90), R(0, 90), R(0, 90)), wall); }
 
         var sun = new GameObject("Sun").AddComponent<Light>();
-        sun.type = LightType.Directional; sun.intensity = 1.2f; sun.color = new Color(.9f, .95f, 1); sun.shadows = LightShadows.Soft;
+        sun.type = LightType.Directional; sun.intensity = 1.2f; sun.color = new Color(.9f, .95f, 1); sun.shadows = LightShadows.None;
         sun.transform.rotation = Quaternion.Euler(48, -35, 0);
         RenderSettings.ambientMode = AmbientMode.Flat; RenderSettings.ambientLight = new Color(.5f, .56f, .7f);
         RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogStartDistance = 14; RenderSettings.fogEndDistance = 58; RenderSettings.fogColor = new Color(.36f, .27f, .33f);

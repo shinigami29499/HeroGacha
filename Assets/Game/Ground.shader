@@ -1,4 +1,4 @@
-// Cracked wet slabs: black sun mirrored as a red streak, puddles, hard shadows.
+// Cracked wet slabs: black sun mirrored as a red streak, puddles.
 Shader "Game/Ground"
 {
     Properties { _Near ("Near", Color) = (.12,.13,.17,1) _Far ("Far", Color) = (.36,.27,.33,1) }
@@ -11,9 +11,7 @@ Shader "Game/Ground"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Noise.hlsl"
             CBUFFER_START(UnityPerMaterial)
             half4 _Near, _Far;
@@ -22,8 +20,7 @@ Shader "Game/Ground"
             V vert(float4 p : POSITION) { V o; o.w = TransformObjectToWorld(p.xyz); o.p = TransformWorldToHClip(o.w); return o; }
             half4 frag(V i) : SV_Target
             {
-                half s = smoothstep(.3, .6, GetMainLight(TransformWorldToShadowCoord(i.w)).shadowAttenuation);
-                if (_Impact > .5) return half4(ImpactBack * .3 * s, 1);
+                if (_Impact > .5) return half4(ImpactBack * .3, 1);
                 half3 c = lerp(_Near.rgb, _Far.rgb, smoothstep(1, 24, i.w.z));
                 // Slabs with uneven edges.
                 float2 at = i.w.xz + (Noise(i.w.xz * 1.7) - .5) * .22;
@@ -38,7 +35,6 @@ Shader "Game/Ground"
                 float side = (i.w.x - _WorldSpaceCameraPos.x) / (i.w.z - _WorldSpaceCameraPos.z) + .075;
                 half ripple = Noise(float2(i.w.x * 1.2, i.w.z * 7));
                 c = lerp(c, half3(.055, .04, .06) + half3(.9, .07, .06) * exp(-abs(side) * 22) * smoothstep(.35, .7, ripple), wet * .75);
-                c *= lerp(half3(.22, .22, .32), 1, s);
                 return half4(c, 1);
             }
             ENDHLSL

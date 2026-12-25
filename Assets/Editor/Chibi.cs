@@ -1,0 +1,170 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+
+/// <summary>
+/// Turns a grown-up looking humanoid model into a chibi one: big head, short arms and legs.
+/// The mesh is reshaped once and gets a new, ordinary skeleton and avatar, so Unity fits every recorded move to the new body.
+/// </summary>
+public static class Chibi
+{
+    // Length along the bone and thickness across it, compared with the original.
+    const float Head = 1.68f, Hair = 1.02f, Hand = 1.25f, Foot = 1.2f;
+    static readonly Vector2 Torso = new(.95f, 1.02f), Neck = new(.6f, .95f), Shoulder = new(.86f, .95f), Arm = new(.76f, 1.14f), Leg = new(.56f, 1.12f);
+
+    class Part
+    {
+        public Vector3 from, to;                      // joint before and after
+        public Matrix4x4 stretch;                     // how the flesh around it is scaled, in world directions
+        public Vector3 Move(Vector3 p) => to + stretch.MultiplyVector(p - from);
+    }
+
+    public static GameObject Make(GameObject source, string folder)
+    {
+        var go = Object.Instantiate(source, Vector3.zero, Quaternion.identity);
+        go.name = source.name;                        // the avatar finds the top of the skeleton by its name
+        try
+        {
+            var body = go.GetComponent<Animator>();
+            var human = body.avatar.humanDescription;
+            var all = go.GetComponentsInChildren<Transform>(true);
+            foreach (var s in human.skeleton)         // stand in the pose the avatar was made with
+            {
+                var t = all.FirstOrDefault(x => x.name == s.name);
+                if (t && t != go.transform) { t.localPosition = s.position; t.localRotation = s.rotation; t.localScale = s.scale; }
+            }
+
+            var skins = go.GetComponentsInChildren<SkinnedMeshRenderer>(true).Where(r => r.bones.Length > 0).ToArray();
+            var bones = new HashSet<Transform>();
+            foreach (var b in skins.SelectMany(r => r.bones).Where(b => b)) for (var t = b; t && t != go.transform; t = t.parent) bones.Add(t);
+            var known = new Dictionary<Transform, HumanBodyBones>();
+            for (var b = HumanBodyBones.Hips; b < HumanBodyBones.LastBone; b++) if (body.GetBoneTransform(b) is var t && t) known[t] = b;
+            var hips = body.GetBoneTransform(HumanBodyBones.Hips);
+            var foot = body.GetBoneTransform(HumanBodyBones.LeftFoot);
+
+            // First pass finds out how far the shorter legs lift the feet, the second one puts the soles back on the ground.
+            var parts = new Dictionary<Transform, Part>();
+            Shape(hips, hips.position, Matrix4x4.identity, body, bones, known, parts);
+            float drop = foot.position.y * Foot - parts[foot].to.y;
+            parts.Clear();
+            Shape(hips, hips.position + Vector3.up * drop, Matrix4x4.identity, body, bones, known, parts);
+            foreach (var b in bones) if (!parts.ContainsKey(b)) parts[b] = new Part { from = b.position, to = b.position, stretch = Matrix4x4.identity };
+
+            var before = bones.ToDictionary(b => b, b => b.localToWorldMatrix);
+            // Things that hang on a bone as a whole, such as eyes and mouth: they grow with it.
+            var loose = all.Where(t => t != go.transform && !bones.Contains(t) && t.parent && bones.Contains(t.parent)).Select(t => (t, at: parts[t.parent].Move(t.position), size: parts[t.parent].stretch.MultiplyVector(Vector3.up).magnitude)).ToArray();
+            foreach (var b in all.Where(bones.Contains)) b.position = parts[b].to;             // parents come first in this list
+            foreach (var (t, at, size) in loose) { t.position = at; t.localScale *= size; }
+
+            string path = folder + "/Chibi.asset";
+            AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<MoveSet>(), path);       // only a box that holds meshes and avatar
+            foreach (var r in skins) { r.sharedMesh = Reshape(r, before, parts, known); AssetDatabase.AddObjectToAsset(r.sharedMesh, path); }
+
+            // The list in the download misses some bones and has another top name, so it is written anew from the model.
+            human.skeleton = all.Select(t => new SkeletonBone { name = t.name, position = t.localPosition, rotation = t.localRotation, scale = t.localScale }).ToArray();
+            var rest = all.Where(t => t != go.transform).Select(t => (t, t.localPosition, t.localRotation, t.localScale)).ToArray();
+            var avatar = AvatarBuilder.BuildHumanAvatar(go, human);
+            if (!avatar.isValid || !avatar.isHuman) { Debug.LogError("Chibi skeleton is not valid, the original body is used."); return source; }
+            avatar.name = "ChibiAvatar";
+            AssetDatabase.AddObjectToAsset(avatar, path);
+            body.avatar = avatar;
+            // A new avatar puts the bones back where they were, so they are moved once more.
+            foreach (var (t, at, turn, size) in rest) { t.localPosition = at; t.localRotation = turn; t.localScale = size; }
+            AssetDatabase.SaveAssets();
+            var head = body.GetBoneTransform(HumanBodyBones.Head);
+            float top = skins.SelectMany(r => r.sharedMesh.vertices.Select(v => r.transform.TransformPoint(v).y))
+                .Concat(go.GetComponentsInChildren<MeshFilter>(true).Where(f => f.sharedMesh).SelectMany(f => f.sharedMesh.vertices.Select(v => f.transform.TransformPoint(v).y))).Max();
+            Debug.Log($"Chibi: {top:0.00} m tall, head from {head.position.y:0.00}, {top / (top - head.position.y):0.0} heads, legs {body.GetBoneTransform(HumanBodyBones.LeftUpperLeg).position.y / top:P0} of the height");
+            return PrefabUtility.SaveAsPrefabAsset(go, folder + "/Chibi.prefab");
+        }
+        finally { Object.DestroyImmediate(go); }
+    }
+
+    static void Shape(Transform t, Vector3 to, Matrix4x4 stretch, Animator body, HashSet<Transform> bones, Dictionary<Transform, HumanBodyBones> known, Dictionary<Transform, Part> parts)
+    {
+        string name = t.name.ToLowerInvariant();
+        if (known.TryGetValue(t, out var b)) stretch = Stretch(b, t, body);
+        else if (name.Contains("hair") || name.Contains("tail")) stretch = Matrix4x4.Scale(Vector3.one * Hair);   // hair does not grow with the head, or it would reach the ground
+        var p = parts[t] = new Part { from = t.position, to = to, stretch = stretch };
+        foreach (Transform c in t) if (bones.Contains(c)) Shape(c, p.Move(c.position), stretch, body, bones, known, parts);
+    }
+
+    static Matrix4x4 Stretch(HumanBodyBones b, Transform t, Animator body)
+    {
+        string n = b.ToString();
+        if (n is "Head" or "Jaw" || n.EndsWith("Eye")) return Matrix4x4.Scale(Vector3.one * Head);
+        if (n.EndsWith("Hand") || n.Contains("Thumb") || n.Contains("Index") || n.Contains("Middle") || n.Contains("Ring") || n.Contains("Little")) return Matrix4x4.Scale(Vector3.one * Hand);
+        if (n.EndsWith("Foot") || n.EndsWith("Toes")) return Matrix4x4.Scale(Vector3.one * Foot);
+        string side = n.StartsWith("Left") ? "Left" : "Right";
+        (Vector2 size, string next) = n switch
+        {
+            "Neck" => (Neck, "Head"),
+            "LeftShoulder" or "RightShoulder" => (Shoulder, side + "UpperArm"),
+            "LeftUpperArm" or "RightUpperArm" => (Arm, side + "LowerArm"),
+            "LeftLowerArm" or "RightLowerArm" => (Arm, side + "Hand"),
+            "LeftUpperLeg" or "RightUpperLeg" => (Leg, side + "LowerLeg"),
+            "LeftLowerLeg" or "RightLowerLeg" => (Leg, side + "Foot"),
+            _ => (Torso, null),
+        };
+        var to = next == null ? null : body.GetBoneTransform((HumanBodyBones)System.Enum.Parse(typeof(HumanBodyBones), next));
+        var a = to ? (to.position - t.position).normalized : Vector3.up;
+        // across * identity + (along - across) * a aT
+        var m = Matrix4x4.identity;
+        for (int i = 0; i < 3; i++) for (int k = 0; k < 3; k++) m[i, k] = (i == k ? size.y : 0) + (size.x - size.y) * a[i] * a[k];
+        return m;
+    }
+
+    static Mesh Reshape(SkinnedMeshRenderer r, Dictionary<Transform, Matrix4x4> before, Dictionary<Transform, Part> parts, Dictionary<Transform, HumanBodyBones> known)
+    {
+        var old = r.sharedMesh;
+        var mesh = Object.Instantiate(old); mesh.name = old.name;
+        var bones = r.bones;
+        var bind = old.bindposes;
+        var part = bones.Select(b => parts[b]).ToArray();
+        var rest = bones.Select((b, i) => before[b] * bind[i]).ToArray();
+        var turn = part.Select(p => p.stretch.inverse).ToArray();
+        var back = r.transform.worldToLocalMatrix;
+        Vector3[] v = old.vertices, n = old.normals;
+        var w = old.boneWeights;
+        IEnumerable<(int, float)> Of(BoneWeight b) { yield return (b.boneIndex0, b.weight0); if (b.weight1 > 0) yield return (b.boneIndex1, b.weight1); if (b.weight2 > 0) yield return (b.boneIndex2, b.weight2); if (b.weight3 > 0) yield return (b.boneIndex3, b.weight3); }
+
+        var newV = new Vector3[v.Length]; var newN = new Vector3[n.Length];
+        for (int i = 0; i < v.Length; i++)
+        {
+            Vector3 p = Vector3.zero, d = Vector3.zero;
+            foreach (var (k, x) in Of(w[i])) { p += x * part[k].Move(rest[k].MultiplyPoint3x4(v[i])); if (n.Length > 0) d += x * turn[k].MultiplyVector(rest[k].MultiplyVector(n[i])); }
+            newV[i] = back.MultiplyPoint3x4(p); if (n.Length > 0) newN[i] = back.MultiplyVector(d).normalized;
+        }
+        // Colour 0 marks the torso: skin there gets a dark suit.
+        var torso = bones.Select(b => { while (b && !known.ContainsKey(b)) b = b.parent; return b && known[b] is HumanBodyBones.Hips or HumanBodyBones.Spine or HumanBodyBones.Chest or HumanBodyBones.UpperChest or HumanBodyBones.LeftShoulder or HumanBodyBones.RightShoulder or HumanBodyBones.LeftUpperLeg or HumanBodyBones.RightUpperLeg; }).ToArray();
+        mesh.colors = w.Select(b => Color.white * (1 - Of(b).Where(x => torso[x.Item1]).Sum(x => x.Item2))).ToArray();
+        mesh.vertices = newV; if (n.Length > 0) mesh.normals = newN;
+        mesh.bindposes = bones.Select(b => b.worldToLocalMatrix * r.transform.localToWorldMatrix).ToArray();
+
+        // Faces made of blend shapes grow with their part.
+        mesh.ClearBlendShapes();
+        for (int s = 0; s < old.blendShapeCount; s++)
+            for (int f = 0; f < old.GetBlendShapeFrameCount(s); f++)
+            {
+                Vector3[] dv = new Vector3[v.Length], dn = new Vector3[v.Length], dt = new Vector3[v.Length];
+                old.GetBlendShapeFrameVertices(s, f, dv, dn, dt);
+                for (int i = 0; i < v.Length; i++)
+                {
+                    if (dv[i] == Vector3.zero) continue;
+                    var p = Vector3.zero;
+                    foreach (var (k, x) in Of(w[i])) p += x * part[k].stretch.MultiplyVector(rest[k].MultiplyVector(dv[i]));
+                    dv[i] = back.MultiplyVector(p);
+                }
+                mesh.AddBlendShapeFrame(old.GetBlendShapeName(s), old.GetBlendShapeFrameWeight(s, f), dv, dn, dt);
+            }
+        mesh.RecalculateBounds();
+        var root = r.rootBone ? r.rootBone : r.transform;
+        var box = new Bounds(root.InverseTransformPoint(r.transform.TransformPoint(newV[0])), Vector3.zero);
+        foreach (var p in newV) box.Encapsulate(root.InverseTransformPoint(r.transform.TransformPoint(p)));
+        box.Expand(box.size.magnitude * .5f);
+        r.localBounds = box;
+        return mesh;
+    }
+}

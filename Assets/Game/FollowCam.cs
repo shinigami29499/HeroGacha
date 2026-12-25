@@ -3,7 +3,7 @@ using UnityEngine;
 /// <summary>Side camera for the 2D view: far away with a narrow lens, slides along the fight, shakes on hits.</summary>
 public class FollowCam : MonoBehaviour
 {
-    const float High = 3.5f, Lens = 17, Tilt = 2;     // metres of the world from top to bottom of the picture
+    const float High = 3, Lens = 17, Tilt = 2;     // metres of the world from top to bottom of the picture
     static float shake;
     float x;
 
@@ -23,6 +23,6 @@ public class FollowCam : MonoBehaviour
         var turn = Quaternion.Euler(Tilt, 0, 0);
         float away = High / 2 / Mathf.Tan(Lens / 2 * Mathf.Deg2Rad);
         var jolt = Random.insideUnitCircle * shake * .3f;
-        transform.SetPositionAndRotation(new Vector3(x + jolt.x, 1.12f + jolt.y, 0) - turn * Vector3.forward * away, turn);
+        transform.SetPositionAndRotation(new Vector3(x + jolt.x, .96f + jolt.y, 0) - turn * Vector3.forward * away, turn);
     }
 }

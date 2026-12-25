@@ -197,7 +197,9 @@ public class Fighter : MonoBehaviour
     protected void Face(Vector3 dir, float rate)
     {
         dir.y = 0;
-        if (dir.sqrMagnitude > .001f)
+        // To the side it flips at once, like a drawn figure; turning round slowly would show that the body is 3D.
+        if (Mathf.Abs(dir.x) > Mathf.Abs(dir.z)) transform.rotation = Quaternion.LookRotation(Vector3.right * Mathf.Sign(dir.x));
+        else if (dir.sqrMagnitude > .001f)
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), 1 - Mathf.Exp(-rate * Time.deltaTime));
     }
 }

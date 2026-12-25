@@ -70,10 +70,16 @@ Every Mixamo file starts in the middle of its move, and Unity took that pose for
 ## Look (26 Dec 2026): toward Chaos Zero Nightmare, our own designs
 
 The owner asked for this direction. Muted dark world, one strong red, ink black.
-- `Toon.shader` recolours the hero (silver hair, charcoal and crimson clothes; set in `Setup.Body`), adds pen strokes and a red edge. The enemy is the same model as a black body with glowing cracks (`_Void`).
+- `Toon.shader` recolours the hero (silver hair, charcoal and crimson clothes; set in `Setup.Body`), adds an ink line and a dark suit over the torso. The enemy is the same model as a black body with glowing cracks (`_Void`).
 - World: `Sky.shader` (black sun), `Ground.shader` (wet slabs), ruined city built from blocks in `Setup.Scene`, always the same.
 - Heavy hit: ink burst (`Ink.shader`) and for 5 pictures everything only black, white and red (`Fx.Frame`, global `_Impact`), at most about once a second.
 - Not measured on a phone yet: the noise in sky and ground may need to become a picture.
+
+## Chibi and flat (26 Dec 2026)
+
+- `Assets/Editor/Chibi.cs` reshapes the downloaded model at build time (sizes at the top of the file) and makes a new skeleton and avatar, so every recorded move fits by itself. Nothing is animated by us.
+- Aim, measured in real Chaos Zero Nightmare battle pictures: 3.4 to 4 heads tall, legs about 35% of the height. Ours: 3.2 heads with the hat, legs 36%.
+- The owner wants it to look less 3D: flat colours with one hard shadow fixed to the picture, no perspective on fighters (`Flat` in `Toon.shader`), instant left/right flip, painted oval shadow (`Blob.shader`), no shadow maps, scenery as cut-out shapes.
 
 ## Open
 - The owner said Unity's own window ("not the game but the ui") looks old and feels wonky. Not confirmed yet whether they mean the editor window or the buttons and bars in the game (`TouchPad.cs`). Checked: dark theme on, scale 100 percent, 2560x1440 at 164 Hz, RTX 3070, DX12. Done: `Live.cs` redraws only the game picture; the game sits big on top in 16:9 with the other panels below (`live.sh "layout BigGame"`); Unity's text is drawn as Bitmap, which is crisper. Old values: `live.sh "layout Old"` and `live.sh "text SDF"` (stop the game before a layout change). Side effect of Bitmap: the words on the game's buttons are thinner in the editor. Still to try: G-Sync fixed refresh for unity.exe; the game is capped at 60 pictures a second, which does not divide evenly into 164 Hz. `Tools/window.ps1` saves a picture of only this Unity window to `Logs/window.png`; `state` also shows how evenly the window runs.
