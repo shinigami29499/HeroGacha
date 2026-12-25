@@ -52,7 +52,9 @@ public class Fighter : MonoBehaviour
         if (current == state && from == 0) return;
         if (!Has(state)) return;
         current = state;
-        body.CrossFadeInFixedTime(state, blend, 0, from);
+        // Offsets in seconds are scaled by the animator speed of that moment, so shares of the clip are used instead.
+        float now = body.GetCurrentAnimatorStateInfo(0).length;
+        body.CrossFade(state, now > .05f && now < 30 ? blend / now : .05f, 0, from / set.Find(state).length);
     }
 
     protected void Begin(Strike s)

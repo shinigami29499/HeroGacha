@@ -35,6 +35,7 @@ public class Hero : Fighter
             roll -= Time.deltaTime;
             Safe = roll > .12f;
             Tick(rollDir * Mathf.Lerp(2.5f, 9.5f, roll / .42f));
+            body.speed = 2.1f;                        // the recorded dodge is slower than ours
             return;
         }
         Safe = finishing && move != null;
@@ -48,7 +49,7 @@ public class Hero : Fighter
             Cancel();
             chain = 0; finishing = false;
             rollDir = dir.sqrMagnitude > .04f ? dir.normalized : -transform.forward;
-            if (dir.sqrMagnitude > .04f) transform.rotation = Quaternion.LookRotation(rollDir);
+            transform.rotation = Quaternion.LookRotation(rollDir);
             roll = .42f;
             Play("dodge", .05f, .0001f);
             return;
@@ -76,7 +77,7 @@ public class Hero : Fighter
     {
         idle = 0;
         var foe = Nearest(4.5f);
-        if (foe) { var to = foe.transform.position - transform.position; to.y = 0; transform.rotation = Quaternion.LookRotation(to); s.step = Mathf.Clamp(to.magnitude - 1.1f, 0, 2.6f); }
+        if (foe) { var to = foe.transform.position - transform.position; to.y = 0; transform.rotation = Quaternion.LookRotation(to); s.step = Mathf.Clamp(to.magnitude - set.Find(s.name).reach - .22f, 0, 2.6f); }
         Begin(s);
         Fx.Trail(body, set.Find(s.name));
     }

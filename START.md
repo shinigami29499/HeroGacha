@@ -49,7 +49,6 @@ Recorded motion on a 3D hero, corrected, captured from the side as flat pictures
 ## State of this project and PC
 - Made from Unity's own 2D (URP) template with editor 6000.6.7f1. NEVER opened yet: Unity stopped with "No valid Unity Editor license found". The owner must sign in to Unity Hub and activate the free Personal licence.
 - Android Build Support is NOT installed for this editor. Add it in Unity Hub (Installs, the editor, Add modules), with its SDK, NDK and JDK. Add it to 6000.6.7f1, not to a newer editor.
-- Unity's own bone animation (2D Animation, PSD Importer) is in the project and free. Good enough for the stand-in.
 - Spine is NOT added and must not be: a released game needs a paid licence.
 - RTX 3070 8 GB, 32 GB RAM. Other Claude sessions use the same PC. Ask before long heavy work.
 - Picture model for still card drafts: ComfyUI in D:\AnimeArt\comfy, runner D:\AnimeArt\origin\video\make.py. It takes 2 to 3 minutes a picture.
@@ -59,3 +58,7 @@ Recorded motion on a 3D hero, corrected, captured from the side as flat pictures
 - Overshoot for 2 ticks (60 a second), then ease back to the main pose.
 - Freeze attacker and target on contact: light 8, medium 12, heavy 16 ticks. The target moves after the freeze.
 - Fast limb leaves a smear and a wind trail in its own colours.
+
+## Moves in use (26 Dec 2026)
+
+Eleven Mixamo moves are in `Assets/Moves` (not in git: raw files must not be passed on): Fighting Idle, Fast Run (In Place), Standing Dodge Forward, Lead Jab, Cross Punch, Hook Punch, Roundhouse Kick, Hurricane Kick, Head Hit, Falling Back Death, Victory. Settings: FBX for Unity, Without Skin, 60 fps. The owner is signed in to Mixamo in their own Chrome; Chrome saves to `F:\`.
