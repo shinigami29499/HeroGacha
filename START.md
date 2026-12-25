@@ -8,20 +8,21 @@
 - Earlier they said of the last game "this is not a card game"; now they ask for "some card art". Ask whether cards are only the hero pictures or also the way to fight.
 
 ## What failed before
-"Path to Origin" (web game in ShinigaCim) was cancelled today. Drawn frames, own 3D models, posed dolls and picture models never gave good action. Art was the blocker, not the engine. So action animation is bought or hired.
+"Path to Origin" (web game in ShinigaCim) was cancelled today. Drawn frames, own 3D models, posed dolls and picture models never gave good action. Art was the blocker, not the engine. So action animation must come ready-made.
 
-## Plan agreed in outline
-1. One battle with a free or cheap ready-made 2D hero as a stand-in.
-2. If the fight feels good, the owner pays for ONE hero: idle, light attack, heavy attack, skill, hurt. We write the brief.
-3. More heroes only if they love that one.
+## Money: the owner wants only free (said on 26 December 2026)
+No hired animator, no paid assets, no Spine licence. Only assets whose licence allows free use in a released game.
 
-Prices found (seller pages, not checked with a quote): Fiverr $15 to $50 for one animation; $650 for one hero with 5 animations; studios $300 to $1,200 for the bones plus $250 to $800 per attack. Ask if the painted art is included.
+## Plan
+1. Pick free ready-made animation first, then the look around it. Show the owner a few free candidates moving before building anything on one.
+2. One battle with that hero: idle, light attack, heavy attack, skill, hurt.
+3. More heroes only if the owner likes that one.
 
 ## State of this project and PC
 - Made from Unity's own 2D (URP) template with editor 6000.6.7f1. NEVER opened yet: Unity stopped with "No valid Unity Editor license found". The owner must sign in to Unity Hub and activate the free Personal licence.
 - Android Build Support is NOT installed for this editor. Add it in Unity Hub (Installs, the editor, Add modules), with its SDK, NDK and JDK. Add it to 6000.6.7f1, not to a newer editor.
 - Unity's own bone animation (2D Animation, PSD Importer) is in the project and free. Good enough for the stand-in.
-- Spine is NOT added. A released game needs a paid Spine licence (about $69 basic, $370 full), and its download page lists Unity only up to 6000.4 for version 4.3. Check that before hiring a Spine animator, or ask the animator to work in Unity's own 2D bones.
+- Spine is NOT added and must not be: a released game needs a paid licence.
 - RTX 3070 8 GB, 32 GB RAM. Other Claude sessions use the same PC. Ask before long heavy work.
 - Picture model for still card drafts: ComfyUI in D:\AnimeArt\comfy, runner D:\AnimeArt\origin\video\make.py. It takes 2 to 3 minutes a picture.
 
