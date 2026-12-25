@@ -10,6 +10,10 @@ public class TouchPad : MonoBehaviour
     public static Vector2 Stick { get; private set; }
     public static Vector2 Look { get; private set; }
 
+    /// <summary>Stick of the autopilot, zero in normal play.</summary>
+    public static Vector2 Demo;
+    public static void Press(Key k) => pressed[(int)k] = Time.unscaledTime;
+
     static readonly float[] pressed = { -1, -1, -1 };
     static readonly string[] Labels = { "Hit", "Dodge", "Finisher" };
     static readonly UnityEngine.InputSystem.Key[] Keys = { UnityEngine.InputSystem.Key.J, UnityEngine.InputSystem.Key.K, UnityEngine.InputSystem.Key.L };
@@ -80,7 +84,7 @@ public class TouchPad : MonoBehaviour
             if (m.leftButton.isPressed && stickId == -7) now = m.position.ReadValue();
             if (m.leftButton.wasReleasedThisFrame) { if (stickId == -7) stickId = -1; if (lookId == -7) lookId = -1; }
         }
-        Stick = stick;
+        Stick = Demo != Vector2.zero ? Demo : stick;
     }
 
     void Down(int id, Vector2 p)

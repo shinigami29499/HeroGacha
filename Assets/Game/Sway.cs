@@ -1,0 +1,72 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>Lets hair, tails and skirt bones trail behind the body like soft springs.</summary>
+[DefaultExecutionOrder(200)]
+public class Sway : MonoBehaviour
+{
+    class Link
+    {
+        public Transform bone;
+        public Quaternion rest;
+        public Vector3 axis, tip, last;               // axis: rest direction to the tip in bone space
+        public float length, stiff;
+    }
+
+    readonly List<Link> links = new();
+    Transform hips;
+
+    void Start()
+    {
+        var body = GetComponent<Animator>();
+        hips = body.GetBoneTransform(HumanBodyBones.Hips);
+        var human = new HashSet<Transform>();
+        for (var b = HumanBodyBones.Hips; b < HumanBodyBones.LastBone; b++) { var t = body.GetBoneTransform(b); if (t) human.Add(t); }
+        Collect(hips, human);
+    }
+
+    void Collect(Transform t, HashSet<Transform> human)
+    {
+        foreach (Transform c in t)
+        {
+            string n = c.name.ToLowerInvariant();
+            bool hair = n.Contains("hair") || n.Contains("tail") || n.Contains("ribbon"), cloth = n.Contains("skirt");
+            if (!human.Contains(c) && (hair || cloth))
+            {
+                var tip = c.childCount > 0 ? c.GetChild(0).localPosition : c.localPosition;
+                if (tip.sqrMagnitude > 1e-8f)
+                {
+                    var l = new Link { bone = c, rest = c.localRotation, axis = tip.normalized, stiff = cloth ? 140 : 70 };
+                    l.length = c.TransformVector(tip).magnitude;
+                    l.tip = l.last = c.TransformPoint(tip);
+                    links.Add(l);
+                }
+            }
+            Collect(c, human);
+        }
+    }
+
+    void LateUpdate()
+    {
+        float dt = Mathf.Min(Time.deltaTime, 1 / 30f);
+        if (dt <= 0) return;
+        var chest = hips.position + Vector3.up * .22f;
+        foreach (var l in links)
+        {
+            l.bone.localRotation = l.rest;
+            var root = l.bone.position;
+            var want = root + l.bone.TransformDirection(l.axis) * l.length;
+            var speed = (l.tip - l.last) * Mathf.Exp(-9 * dt);
+            l.last = l.tip;
+            var p = l.tip + speed + ((want - l.tip) * l.stiff + Vector3.down * 7) * dt * dt;
+            p = Vector3.Lerp(p, want, 1 - Mathf.Exp(-(l.stiff > 100 ? 14 : 5) * dt));
+            // Keep out of the body: one upright capsule around hips and chest.
+            var axis = new Vector3(chest.x, Mathf.Clamp(p.y, chest.y - .45f, chest.y + .3f), chest.z);
+            var off = p - axis;
+            if (l.stiff < 100 && off.magnitude < .13f) p = axis + off.normalized * .13f;
+            p = root + (p - root).normalized * l.length;
+            l.tip = p;
+            l.bone.rotation = Quaternion.FromToRotation(l.bone.TransformDirection(l.axis), p - root) * l.bone.rotation;
+        }
+    }
+}

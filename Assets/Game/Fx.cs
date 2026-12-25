@@ -36,7 +36,7 @@ public class Fx : MonoBehaviour
         if (!one) return;
         one.sparks.transform.SetPositionAndRotation(at, Quaternion.LookRotation(away));
         var p = new ParticleSystem.EmitParams { startColor = heavy ? new Color(1, .8f, .35f) : Color.white };
-        one.sparks.Emit(p, heavy ? 70 : 26);
+        one.sparks.Emit(p, heavy ? 44 : 18);
         one.StartCoroutine(one.Flash(at, heavy ? 1.7f : .8f));
     }
 

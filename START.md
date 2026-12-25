@@ -1,7 +1,9 @@
 # Current direction (26 December 2026): real-time 3D fight
 The owner said "Yes, playable 3D": a controllable hero (run, dodge, four-hit combo, finisher), touch controls. First only a test of whether it feels good.
-- Code: `Assets/Game`; one-click setup: `Assets/Editor/Setup.cs` (menu Game / Build test fight). It compiles against Unity's libraries but was NEVER RUN: Unity has no licence yet. Shaders are unchecked.
-- Hero: "Unity-Chan! Model" from the Asset Store (free, version 1.2.2). Known: UCL logo needed in the credits, no explicit content. NOT known: terms for a paid game, changes to clothes or colours. The old licence pages lead nowhere; read the licence file inside the package before any release.
+- Code: `Assets/Game`; one-click setup: `Assets/Editor/Setup.cs` (menu Game / Build test fight). It runs: hero, enemy, combo, finisher, hits, hair springs, camera, touch buttons were checked by picture in the editor.
+- Working live in the owner's open Unity window: write one word to `Logs/live.txt` (refresh, build, play, demo, stop, state); `Assets/Editor/Live.cs` does it. "demo" lets the autopilot fight and saves pictures in `Logs/demo`.
+- Hero: Unity-chan in her "Candy Rock Star" outfit, from github.com/unity3d-jp/unitychan-crs, official. Licence texts (version 1.01, 2014) lie in `Assets/UnityChan/License`: free and paid games made with Unity are allowed up to 10 million yen of sales a year; the licence logo must be shown; no adult content. Unity mentions a newer version 3.0 that could not be opened: read it before release.
+- The moves in `Assets/Moves` are STAND-INS cut from one recorded kick, so every attack is the same kick. The real ones come from Mixamo (needs the owner's sign-in).
 - Moves: `MOVES.md`.
 - Android Build Support is not installed for 6000.6.7f1.
 

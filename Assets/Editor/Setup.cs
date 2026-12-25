@@ -49,8 +49,19 @@ public static class Setup
         AssetDatabase.CreateAsset(set, Out + "/Moves.asset");
         foreach (var m in set.moves) Debug.Log($"{m.name}: {m.length:0.00}s, hit at {m.impact:0.00}s with {m.limb}, reach {m.reach:0.00}m");
 
+        PlayerSettings.runInBackground = true;
         Scene(hero, controller, set);
         Debug.Log("Test fight is ready. Press Play.");
+    }
+
+    /// <summary>For the command line: builds the fight and a Windows program to try it.</summary>
+    public static void BuildAndPack()
+    {
+        Build();
+        PlayerSettings.defaultScreenWidth = 1280; PlayerSettings.defaultScreenHeight = 592; PlayerSettings.fullScreenMode = FullScreenMode.Windowed; PlayerSettings.runInBackground = true;
+        var r = BuildPipeline.BuildPlayer(new[] { "Assets/Scenes/Fight.unity" }, "Build/Windows/Fight.exe", BuildTarget.StandaloneWindows64, BuildOptions.None);
+        Debug.Log("PACK " + r.summary.result + " errors " + r.summary.totalErrors);
+        if (Application.isBatchMode) EditorApplication.Exit(r.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded ? 0 : 1);
     }
 
     static AnimationClip Import(string state, string words)
@@ -154,6 +165,26 @@ public static class Setup
         return m;
     }
 
+    /// <summary>The colour picture of a material, even when its old shader is gone.</summary>
+    static Texture Picture(GameObject source, Material m)
+    {
+        string folder = Path.GetDirectoryName(AssetDatabase.GetAssetPath(source)).Replace('\\', '/');
+        var same = AssetDatabase.FindAssets(m.name + " t:Material", new[] { folder }).Select(AssetDatabase.GUIDToAssetPath)
+            .FirstOrDefault(p => Path.GetFileNameWithoutExtension(p) == m.name && p.EndsWith(".mat"));
+        foreach (var mat in new[] { same != null ? AssetDatabase.LoadAssetAtPath<Material>(same) : null, m })
+        {
+            if (!mat) continue;
+            var list = new SerializedObject(mat).FindProperty("m_SavedProperties.m_TexEnvs");
+            for (int i = 0; i < list.arraySize; i++)
+            {
+                var e = list.GetArrayElementAtIndex(i);
+                if (e.FindPropertyRelative("first").stringValue is "_MainTex" or "_BaseMap" && e.FindPropertyRelative("second.m_Texture").objectReferenceValue is Texture t && t) return t;
+            }
+        }
+        Debug.LogWarning("No picture for material " + m.name);
+        return null;
+    }
+
     static GameObject Body(GameObject source, string name, Color tint, RuntimeAnimatorController moves)
     {
         var go = UnityEngine.Object.Instantiate(source);
@@ -165,7 +196,7 @@ public static class Setup
             r.sharedMaterials = r.sharedMaterials.Select(old =>
             {
                 if (!old) return null;
-                var tex = old.HasProperty("_MainTex") ? old.GetTexture("_MainTex") : old.HasProperty("_BaseMap") ? old.GetTexture("_BaseMap") : null;
+                var tex = Picture(source, old);
                 bool cut = Regex.IsMatch(old.name + old.shader.name, "eyelash|eyeline|cheek|blush|transparent|cutout", RegexOptions.IgnoreCase);
                 return Mat($"{name}-{old.name}", "Game/Toon", m =>
                 {
@@ -175,6 +206,7 @@ public static class Setup
             }).ToArray();
         var a = go.GetComponent<Animator>();
         a.runtimeAnimatorController = moves; a.applyRootMotion = false; a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        go.AddComponent<Sway>();
         var w = go.AddComponent<CharacterController>();
         w.height = 1.5f; w.radius = .28f; w.center = new Vector3(0, .8f, 0);
         return go;
@@ -185,14 +217,14 @@ public static class Setup
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
         floor.transform.localScale = Vector3.one * 6;
-        floor.GetComponent<Renderer>().sharedMaterial = Mat("Floor", "Universal Render Pipeline/Lit", m => { m.SetColor("_BaseColor", new Color(.36f, .42f, .52f)); m.SetFloat("_Smoothness", .2f); });
-        var wall = Mat("Pillar", "Universal Render Pipeline/Lit", m => m.SetColor("_BaseColor", new Color(.25f, .3f, .42f)));
+        floor.GetComponent<Renderer>().sharedMaterial = Mat("Floor", "Universal Render Pipeline/Lit", m => { m.SetColor("_BaseColor", new Color(.55f, .5f, .56f)); m.SetFloat("_Smoothness", .2f); });
+        var wall = Mat("Pillar", "Universal Render Pipeline/Lit", m => m.SetColor("_BaseColor", new Color(.42f, .36f, .5f)));
         for (int i = 0; i < 14; i++)
         {
             var p = GameObject.CreatePrimitive(PrimitiveType.Cube);
             p.transform.position = Quaternion.Euler(0, i * 360f / 14, 0) * Vector3.forward * 13 + Vector3.up * 2.5f;
             p.transform.rotation = Quaternion.Euler(0, i * 360f / 14, 0);
-            p.transform.localScale = new Vector3(5.8f, i % 2 == 0 ? 5 : 2.2f, .8f);
+            p.transform.localScale = new Vector3(i % 2 == 0 ? 1.4f : 4.6f, i % 2 == 0 ? 6 : .7f, .8f);
             p.transform.position = new Vector3(p.transform.position.x, p.transform.localScale.y / 2, p.transform.position.z);
             p.GetComponent<Renderer>().sharedMaterial = wall;
         }
@@ -201,10 +233,10 @@ public static class Setup
         sun.type = LightType.Directional; sun.intensity = 1.25f; sun.color = new Color(1, .95f, .87f); sun.shadows = LightShadows.Soft;
         sun.transform.rotation = Quaternion.Euler(48, -35, 0);
         RenderSettings.ambientMode = AmbientMode.Flat; RenderSettings.ambientLight = new Color(.5f, .56f, .7f);
-        RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogStartDistance = 12; RenderSettings.fogEndDistance = 40; RenderSettings.fogColor = new Color(.5f, .62f, .8f);
+        RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogStartDistance = 12; RenderSettings.fogEndDistance = 40; RenderSettings.fogColor = new Color(.93f, .68f, .62f);
 
         var cam = new GameObject("Camera") { tag = "MainCamera" }.AddComponent<Camera>();
-        cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = RenderSettings.fogColor; cam.fieldOfView = 42; cam.nearClipPlane = .1f;
+        cam.clearFlags = CameraClearFlags.Skybox; RenderSettings.skybox = Mat("Sky", "Game/Sky", _ => { }); cam.fieldOfView = 42; cam.nearClipPlane = .1f;
         cam.gameObject.AddComponent<AudioListener>(); cam.gameObject.AddComponent<FollowCam>();
 
         var hero = Body(source, "Hero", Color.white, moves).AddComponent<Hero>();
