@@ -15,6 +15,9 @@ No hired animator, no paid assets, no Spine licence. Only assets whose licence a
 
 ## Plan
 1. Pick free ready-made animation first, then the look around it. Show the owner a few free candidates moving before building anything on one.
+   - Recommended to the owner: anime 3D hero with flat toon shading, seen from one side, moved by free recorded human motion (Mixamo: Adobe's FAQ allows royalty-free use in games, but not passing the raw files on). The owner disliked earlier 3D heroes, so show it moving first and accept a no.
+   - Second: free ready-made 2D heroes. The search found an archer with 8 animations (Chibi Archer by Ahmad Ali Zain, itch.io, art made with AI help) but no free melee anime hero.
+   - Unity-chan is free under her own licence with credit; the official terms were not read yet.
 2. One battle with that hero: idle, light attack, heavy attack, skill, hurt.
 3. More heroes only if the owner likes that one.
 
