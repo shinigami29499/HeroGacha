@@ -21,6 +21,14 @@ No hired animator, no paid assets, no Spine licence. Only assets whose licence a
 2. One battle with that hero: idle, light attack, heavy attack, skill, hurt.
 3. More heroes only if the owner likes that one.
 
+## Method shown on 26 December 2026 (wait for the owner's verdict on it)
+Recorded motion on a 3D hero, corrected, captured from the side as flat pictures with outline, then timed with effects.
+- Page: `D:\AnimeArt\origin\demo\steps.html` (serve that folder on port 3021). Private: the hero on it is borrowed and must never enter this game.
+- Scripts in `D:\AnimeArt\preview`: `act.py` puts a recording on a hero and corrects it (lean, leg height, stretched foot, fists), `toon.py` renders the flat look, `pack.py` cuts the pictures, `D:\AnimeArt\origin\video\smear.py` paints smear and wind.
+- Motion: roundhouse from the CMU collection, `135_07.bvh`, frames 700 to 868. CMU's usage terms were not read yet: read them before anything ships.
+- Learned: pin every drawing to the ground line; close the fists; play the recovery as the chamber backwards.
+- Still open: our own free hero, loose hair and cloth motion, a drawn face for the side view.
+
 ## State of this project and PC
 - Made from Unity's own 2D (URP) template with editor 6000.6.7f1. NEVER opened yet: Unity stopped with "No valid Unity Editor license found". The owner must sign in to Unity Hub and activate the free Personal licence.
 - Android Build Support is NOT installed for this editor. Add it in Unity Hub (Installs, the editor, Add modules), with its SDK, NDK and JDK. Add it to 6000.6.7f1, not to a newer editor.
