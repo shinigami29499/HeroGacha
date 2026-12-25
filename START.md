@@ -1,9 +1,9 @@
-# Current direction (26 December 2026): real-time 3D fight
+# Current direction (26 December 2026): playable 2D side-view fight with 3D bodies
 The owner said "Yes, playable 3D": a controllable hero (run, dodge, four-hit combo, finisher), touch controls. First only a test of whether it feels good.
 - Code: `Assets/Game`; one-click setup: `Assets/Editor/Setup.cs` (menu Game / Build test fight). It runs: hero, enemy, combo, finisher, hits, hair springs, camera, touch buttons were checked by picture in the editor.
-- Working live in the owner's open Unity window: write one word to `Logs/live.txt` (refresh, build, play, demo, stop, state); `Assets/Editor/Live.cs` does it. "demo" lets the autopilot fight and saves pictures in `Logs/demo`.
+- Working live in the owner's open Unity window: `bash Tools/live.sh <word>` (refresh, build, play, demo, stop, state, window, quit) writes `Logs/live.txt`; `Assets/Editor/Live.cs` does it. "demo" lets the autopilot fight and saves pictures in `Logs/demo`; `Tools/sheet.py <start> <step>` joins 12 of them into `Logs/look.png`. Run it with `D:/AnimeArt/env/Scripts/python.exe` (plain `python` hangs). After `refresh` wait about 9 seconds, then look for `error CS` in `Logs/editor.log`: `demo` still answers ok when the code does not compile.
+- After a change in `Setup.cs` run `build`. Only one Unity may hold the project, so no command-line build while the window is open.
 - Hero: Unity-chan in her "Candy Rock Star" outfit, from github.com/unity3d-jp/unitychan-crs, official. Licence texts (version 1.01, 2014) lie in `Assets/UnityChan/License`: free and paid games made with Unity are allowed up to 10 million yen of sales a year; the licence logo must be shown; no adult content. Unity mentions a newer version 3.0 that could not be opened: read it before release.
-- The moves in `Assets/Moves` are STAND-INS cut from one recorded kick, so every attack is the same kick. The real ones come from Mixamo (needs the owner's sign-in).
 - Moves: `MOVES.md`.
 - Android Build Support is not installed for 6000.6.7f1.
 
@@ -47,7 +47,7 @@ Recorded motion on a 3D hero, corrected, captured from the side as flat pictures
 - Still open: our own free hero, loose hair and cloth motion, a drawn face for the side view.
 
 ## State of this project and PC
-- Made from Unity's own 2D (URP) template with editor 6000.6.7f1. NEVER opened yet: Unity stopped with "No valid Unity Editor license found". The owner must sign in to Unity Hub and activate the free Personal licence.
+- Made from Unity's own 2D (URP) template with editor 6000.6.7f1. The licence works.
 - Android Build Support is NOT installed for this editor. Add it in Unity Hub (Installs, the editor, Add modules), with its SDK, NDK and JDK. Add it to 6000.6.7f1, not to a newer editor.
 - Spine is NOT added and must not be: a released game needs a paid licence.
 - RTX 3070 8 GB, 32 GB RAM. Other Claude sessions use the same PC. Ask before long heavy work.
@@ -62,6 +62,10 @@ Recorded motion on a 3D hero, corrected, captured from the side as flat pictures
 ## Moves in use (26 Dec 2026)
 
 Eleven Mixamo moves are in `Assets/Moves` (not in git: raw files must not be passed on): Fighting Idle, Fast Run (In Place), Standing Dodge Forward, Lead Jab, Cross Punch, Hook Punch, Roundhouse Kick, Hurricane Kick, Head Hit, Falling Back Death, Victory. Settings: FBX for Unity, Without Skin, 60 fps. The owner is signed in to Mixamo in their own Chrome; Chrome saves to `F:\`.
+
+## Open
+- The owner said Unity's own window ("not the game but the ui") looks old and feels wonky. Checked: dark theme on, scale 100 percent, 2560x1440 at 164 Hz, RTX 3070, DX12. Fixed: `Live.cs` redrew every panel nonstop during play; now only the game picture. Still to try from the search: Preferences, General, text rendering SDF or Bitmap (known blurry text in Unity 6); G-Sync fixed refresh for unity.exe; reset the layout.
+- Not done: play by hand with touch, sound, own enemy, phone test, the licence logo in the credits. The autopilot never got hit: enemies may be too easy.
 
 ## View (26 Dec 2026)
 
