@@ -15,6 +15,8 @@ public class MoveSet : ScriptableObject
         public HumanBodyBones limb;
         /// <summary>Distance from hips to that body part at the hit, in metres.</summary>
         public float reach;
+        /// <summary>Running only: ground speed in metres a second at which the feet do not slide.</summary>
+        public float pace;
     }
 
     public Move[] moves = Array.Empty<Move>();

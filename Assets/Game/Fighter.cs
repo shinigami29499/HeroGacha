@@ -139,7 +139,8 @@ public class Fighter : MonoBehaviour
             }
             else if (clock >= move.impact + Mathf.Min(move.length - move.impact, .6f)) { Cancel(); free = true; }
         }
-        else body.speed = 1;
+        // Running legs move as fast as the body travels, so the feet do not slide.
+        else body.speed = current == "run" && set.Find("run").pace > .5f ? Mathf.Clamp(walk.magnitude / set.Find("run").pace, .5f, 1.6f) : 1;
 
         fall = walker.isGrounded ? -1 : fall - 20 * dt;
         var go = walk + push; go.z = 0;

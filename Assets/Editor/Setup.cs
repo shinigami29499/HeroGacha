@@ -30,6 +30,7 @@ public static class Setup
         Pipeline();
         var hero = FindHero();
         if (!hero) { Debug.LogError("No humanoid hero found. Import one first (Asset Store: Unity-Chan! Model)."); return; }
+        Skeleton();
         var clips = Names.Select(n => (n.state, clip: Import(n.state, n.words))).Where(x => x.clip).ToList();
         var missing = Names.Select(n => n.state).Except(clips.Select(c => c.state)).ToArray();
         if (missing.Length > 0) Debug.LogWarning("Missing moves: " + string.Join(", ", missing));
@@ -50,7 +51,7 @@ public static class Setup
         var set = ScriptableObject.CreateInstance<MoveSet>();
         set.moves = clips.Select(c => Measure(hero, c.state, c.clip)).ToArray();
         AssetDatabase.CreateAsset(set, Out + "/Moves.asset");
-        foreach (var m in set.moves) Debug.Log($"{m.name}: {m.length:0.00}s, hit at {m.impact:0.00}s with {m.limb}, reach {m.reach:0.00}m");
+        foreach (var m in set.moves) Debug.Log($"{m.name}: {m.length:0.00}s, hit at {m.impact:0.00}s with {m.limb}, reach {m.reach:0.00}m, pace {m.pace:0.00}m/s");
 
         PlayerSettings.runInBackground = true;
         Scene(hero, controller, set);
@@ -67,6 +68,23 @@ public static class Setup
         if (Application.isBatchMode) EditorApplication.Exit(r.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded ? 0 : 1);
     }
 
+    /// <summary>Loaded anew each time: importing a file again replaces the old one.</summary>
+    static Avatar Standing => AssetDatabase.LoadAllAssetsAtPath(StandingFile).OfType<Avatar>().First();
+    static string StandingFile => Directory.GetFiles("Assets/Moves", "*.fbx").Select(p => p.Replace('\\', '/')).FirstOrDefault(p => Regex.IsMatch(p.ToLowerInvariant(), Names[0].words));
+
+    /// <summary>
+    /// Every move file starts in the middle of its move, and Unity would take that first pose for "feet flat on the ground": the feet then come out bent.
+    /// Only the victory move starts standing straight, so its skeleton is used for all moves.
+    /// </summary>
+    static void Skeleton()
+    {
+        if (StandingFile == null) { Debug.LogWarning("No victory move: feet may come out bent."); return; }
+        var im = (ModelImporter)AssetImporter.GetAtPath(StandingFile);
+        im.animationType = ModelImporterAnimationType.Human;
+        im.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+        im.SaveAndReimport();
+    }
+
     static AnimationClip Import(string state, string words)
     {
         if (!Directory.Exists("Assets/Moves")) return null;
@@ -76,7 +94,8 @@ public static class Setup
             if (Names.FirstOrDefault(n => Regex.IsMatch(file, n.words)).state != state) continue;
             var im = (ModelImporter)AssetImporter.GetAtPath(path);
             im.animationType = ModelImporterAnimationType.Human;
-            im.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+            if (StandingFile == null) im.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+            else if (path != StandingFile) { im.avatarSetup = ModelImporterAvatarSetup.CopyFromOther; im.sourceAvatar = Standing; }
             im.materialImportMode = ModelImporterMaterialImportMode.None;
             im.SaveAndReimport();
             var list = im.defaultClipAnimations;
@@ -86,7 +105,7 @@ public static class Setup
                 c.loopTime = loop; c.loopPose = loop;
                 c.lockRootRotation = true; c.keepOriginalOrientation = true;      // turns stay visible in the body
                 c.lockRootHeightY = true; c.heightFromFeet = true;
-                c.lockRootPositionXZ = false;                                     // travel is left to the game
+                c.lockRootPositionXZ = loop;                                      // travel is left to the game; swaying on the spot stays in the body, or the feet slide
             }
             im.clipAnimations = list;
             im.SaveAndReimport();
@@ -99,6 +118,7 @@ public static class Setup
     static MoveSet.Move Measure(GameObject hero, string state, AnimationClip clip)
     {
         var m = new MoveSet.Move { name = state, length = clip.length, limb = HumanBodyBones.RightHand };
+        if (state == "run") m.pace = Pace(hero, clip);
         if (!state.StartsWith("hit") && state != "finisher") return m;
         var go = (GameObject)UnityEngine.Object.Instantiate(hero);
         try
@@ -127,6 +147,33 @@ public static class Setup
         finally { AnimationMode.StopAnimationMode(); UnityEngine.Object.DestroyImmediate(go); }
         if (m.impact <= 0) { m.impact = clip.length * .4f; m.reach = 1; }
         return m;
+    }
+
+    /// <summary>How fast the running feet push the ground back, in metres a second. At this speed they do not slide.</summary>
+    static float Pace(GameObject hero, AnimationClip clip)
+    {
+        var go = (GameObject)UnityEngine.Object.Instantiate(hero, Vector3.zero, Quaternion.identity);
+        try
+        {
+            var body = go.GetComponent<Animator>();
+            var toes = new[] { body.GetBoneTransform(HumanBodyBones.LeftToes), body.GetBoneTransform(HumanBodyBones.RightToes) };
+            const int n = 60;
+            var at = new Vector3[2, n + 1];
+            AnimationMode.StartAnimationMode();
+            for (int i = 0; i <= n; i++)
+            {
+                AnimationMode.BeginSampling();
+                AnimationMode.SampleAnimationClip(go, clip, clip.length * i / n);
+                AnimationMode.EndSampling();
+                for (int s = 0; s < 2; s++) at[s, i] = toes[s].position;
+            }
+            float low = at.Cast<Vector3>().Min(p => p.y);
+            var speeds = (from s in Enumerable.Range(0, 2) from i in Enumerable.Range(0, n)
+                          where at[s, i].y < low + .03f && at[s, i + 1].y < low + .03f
+                          select (at[s, i].z - at[s, i + 1].z) * n / clip.length).OrderBy(v => v).ToArray();
+            return speeds.Length > 0 ? speeds[speeds.Length / 2] : 0;
+        }
+        finally { AnimationMode.StopAnimationMode(); UnityEngine.Object.DestroyImmediate(go); }
     }
 
     static GameObject FindHero()
@@ -231,7 +278,7 @@ public static class Setup
         a.runtimeAnimatorController = moves; a.applyRootMotion = false; a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
         go.AddComponent<Sway>();
         var w = go.AddComponent<CharacterController>();
-        w.height = 1.5f; w.radius = .28f; w.center = new Vector3(0, .8f, 0);
+        w.height = 1.5f; w.radius = .28f; w.skinWidth = .03f; w.center = new Vector3(0, w.height / 2 + w.skinWidth, 0);   // soles exactly on the ground
         return go;
     }
 
