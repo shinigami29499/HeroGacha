@@ -1,0 +1,87 @@
+using System.Collections;
+using UnityEngine;
+
+/// <summary>Hit sparks, limb trails, warning flash and slow motion. Everything is made in code.</summary>
+public class Fx : MonoBehaviour
+{
+    static Fx one;
+    public Material glow;
+
+    ParticleSystem sparks;
+    TrailRenderer trail;
+
+    void Awake()
+    {
+        one = this;
+        sparks = new GameObject("Sparks").AddComponent<ParticleSystem>();
+        sparks.Stop();
+        var main = sparks.main;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(.12f, .38f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(4, 15);
+        main.startSize = new ParticleSystem.MinMaxCurve(.03f, .09f);
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        var emission = sparks.emission; emission.enabled = false;
+        var shape = sparks.shape; shape.shapeType = ParticleSystemShapeType.Cone; shape.angle = 48; shape.radius = .04f;
+        var draw = sparks.GetComponent<ParticleSystemRenderer>();
+        draw.renderMode = ParticleSystemRenderMode.Stretch; draw.velocityScale = .07f; draw.lengthScale = 1; draw.sharedMaterial = glow;
+
+        trail = new GameObject("Trail").AddComponent<TrailRenderer>();
+        trail.time = .13f; trail.minVertexDistance = .02f; trail.sharedMaterial = glow; trail.emitting = false;
+        trail.widthCurve = new AnimationCurve(new Keyframe(0, .24f), new Keyframe(1, 0));
+        trail.startColor = new Color(.75f, 1, .95f, .8f); trail.endColor = new Color(.3f, .9f, 1, 0);
+    }
+
+    public static void Hit(Vector3 at, Vector3 away, bool heavy)
+    {
+        if (!one) return;
+        one.sparks.transform.SetPositionAndRotation(at, Quaternion.LookRotation(away));
+        var p = new ParticleSystem.EmitParams { startColor = heavy ? new Color(1, .8f, .35f) : Color.white };
+        one.sparks.Emit(p, heavy ? 70 : 26);
+        one.StartCoroutine(one.Flash(at, heavy ? 1.7f : .8f));
+    }
+
+    public static void Warn(Vector3 at) { if (one) one.StartCoroutine(one.Flash(at, .5f)); }
+
+    /// <summary>Paints the path of the hand or foot that is about to hit.</summary>
+    public static void Trail(Animator body, MoveSet.Move m)
+    {
+        if (!one || m == null) return;
+        var bone = body.GetBoneTransform(m.limb);
+        if (bone) one.StartCoroutine(one.Follow(bone));
+    }
+
+    /// <summary>Slows the whole game for a moment (real seconds).</summary>
+    public static void Slow(float scale, float seconds) { if (one) one.StartCoroutine(one.Slowly(scale, seconds)); }
+
+    IEnumerator Slowly(float scale, float seconds)
+    {
+        Time.timeScale = scale;
+        yield return new WaitForSecondsRealtime(seconds);
+        Time.timeScale = 1;
+    }
+
+    IEnumerator Follow(Transform bone)
+    {
+        trail.transform.position = bone.position;
+        trail.Clear();
+        trail.emitting = true;
+        for (float t = 0; t < .32f && bone; t += Time.deltaTime) { trail.transform.position = bone.position; yield return null; }
+        trail.emitting = false;
+    }
+
+    IEnumerator Flash(Vector3 at, float size)
+    {
+        var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        Destroy(q.GetComponent<Collider>());
+        q.GetComponent<Renderer>().sharedMaterial = glow;
+        for (float t = 0; t < .1f; t += Time.unscaledDeltaTime)
+        {
+            q.transform.SetPositionAndRotation(at, Camera.main.transform.rotation * Quaternion.Euler(0, 0, 35));
+            q.transform.localScale = new Vector3(size * (1 + t * 14), size * .16f * (1 - t * 9), 1);
+            yield return null;
+        }
+        Destroy(q);
+    }
+
+    void OnDestroy() => Time.timeScale = 1;
+}

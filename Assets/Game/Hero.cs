@@ -1,0 +1,83 @@
+using UnityEngine;
+
+/// <summary>The player: run, dodge, four-hit combo, finisher.</summary>
+public class Hero : Fighter
+{
+    public static Hero One;
+    public float Power { get; private set; }          // 0..1, full = finisher ready
+
+    static readonly Strike[] Combo =
+    {
+        new() { name = "hit1", windup = .10f, recover = .30f, damage = 7,  freeze = .06f, push = 2.5f, step = .45f },
+        new() { name = "hit2", windup = .11f, recover = .32f, damage = 8,  freeze = .07f, push = 2.5f, step = .5f },
+        new() { name = "hit3", windup = .14f, recover = .36f, damage = 11, freeze = .09f, push = 4,    step = .55f },
+        new() { name = "hit4", windup = .20f, recover = .50f, damage = 20, freeze = .16f, push = 11,   step = .8f, heavy = true },
+    };
+    static readonly Strike Finisher = new() { name = "finisher", windup = .34f, recover = .6f, damage = 45, freeze = .24f, push = 15, step = 1.4f, heavy = true };
+
+    int chain;
+    float wish = -1, idle, roll;                      // wish: seconds an early tap stays remembered
+    Vector3 rollDir;
+    bool finishing, won;
+
+    protected override void Awake() { base.Awake(); One = this; }
+
+    void Update()
+    {
+        var stick = TouchPad.Stick;
+        var cam = Camera.main.transform;
+        var dir = Vector3.ProjectOnPlane(cam.right, Vector3.up).normalized * stick.x + Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized * stick.y;
+        if (TouchPad.Take(TouchPad.Key.Hit)) wish = .28f;
+        wish -= Time.deltaTime;
+
+        if (roll > 0)
+        {
+            roll -= Time.deltaTime;
+            Safe = roll > .12f;
+            Tick(rollDir * Mathf.Lerp(2.5f, 9.5f, roll / .42f));
+            return;
+        }
+        Safe = finishing && move != null;
+
+        bool free = Tick(dir * 5.6f);
+        if (!Alive || Stunned) { chain = 0; return; }
+        if (!free && !CanChain) return;
+
+        if (TouchPad.Take(TouchPad.Key.Dodge))
+        {
+            Cancel();
+            chain = 0; finishing = false;
+            rollDir = dir.sqrMagnitude > .04f ? dir.normalized : -transform.forward;
+            if (dir.sqrMagnitude > .04f) transform.rotation = Quaternion.LookRotation(rollDir);
+            roll = .42f;
+            Play("dodge", .05f, .0001f);
+            return;
+        }
+        if (Power >= 1 && TouchPad.Take(TouchPad.Key.Power)) { Power = 0; Attack(Finisher); finishing = true; Fx.Slow(.35f, .45f); return; }
+        if (wish > 0)
+        {
+            wish = -1;
+            if (!free) chain = (chain + 1) % Combo.Length; else if (idle > .35f) chain = 0; else chain = (chain + 1) % Combo.Length;
+            finishing = false;
+            Attack(Combo[chain]);
+            Power = Mathf.Min(1, Power + .09f);
+            return;
+        }
+        if (!free) return;
+
+        idle += Time.deltaTime;
+        if (dir.sqrMagnitude > .02f) { Face(dir, 16); Play("run", .1f); }
+        else if (!won && Foe.Left == 0 && Foe.Seen) { won = true; Play("win", .2f); }
+        else if (!won) Play("idle", .18f);
+        if (dir.sqrMagnitude > .02f) won = false;
+    }
+
+    void Attack(Strike s)
+    {
+        idle = 0;
+        var foe = Nearest(4.5f);
+        if (foe) { var to = foe.transform.position - transform.position; to.y = 0; transform.rotation = Quaternion.LookRotation(to); s.step = Mathf.Clamp(to.magnitude - 1.1f, 0, 2.6f); }
+        Begin(s);
+        Fx.Trail(body, set.Find(s.name));
+    }
+}

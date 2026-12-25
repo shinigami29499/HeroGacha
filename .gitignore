@@ -12,3 +12,10 @@
 *.aab
 .vs/
 .idea/
+
+# Downloaded art and moves: not ours to hand out
+/Assets/Moves/*.fbx
+/Assets/Moves/*.fbx.meta
+/Assets/[Uu]nity[Cc]han/
+/Assets/[Uu]nity-[Cc]han*/
+/Assets/Generated/

@@ -1,3 +1,10 @@
+# Current direction (26 December 2026): real-time 3D fight
+The owner said "Yes, playable 3D": a controllable hero (run, dodge, four-hit combo, finisher), touch controls. First only a test of whether it feels good.
+- Code: `Assets/Game`; one-click setup: `Assets/Editor/Setup.cs` (menu Game / Build test fight). It compiles against Unity's libraries but was NEVER RUN: Unity has no licence yet. Shaders are unchecked.
+- Hero: "Unity-Chan! Model" from the Asset Store (free, version 1.2.2). Known: UCL logo needed in the credits, no explicit content. NOT known: terms for a paid game, changes to clothes or colours. The old licence pages lead nowhere; read the licence file inside the package before any release.
+- Moves: `MOVES.md`.
+- Android Build Support is not installed for 6000.6.7f1.
+
 # Start here (26 December 2026)
 
 ## What the owner wants
