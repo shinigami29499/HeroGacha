@@ -18,7 +18,10 @@ public class TouchPad : MonoBehaviour
     static readonly string[] Labels = { "Hit", "Dodge", "Finisher" };
     static readonly UnityEngine.InputSystem.Key[] Keys = { UnityEngine.InputSystem.Key.J, UnityEngine.InputSystem.Key.K, UnityEngine.InputSystem.Key.L };
 
-    Texture2D disc;
+    static readonly Color Red = new(.86f, .09f, .15f), Bone = new(.93f, .92f, .9f), Ink = new(.03f, .03f, .05f, .82f);
+
+    Texture2D disc, plate;
+    static Texture2D slant;
     GUIStyle text;
     int stickId = -1, lookId = -1;
     Vector2 start, now;
@@ -51,6 +54,30 @@ public class TouchPad : MonoBehaviour
                 disc.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp01((1 - r) * 40) * (r > .92f ? 1 : .35f)));
             }
         disc.Apply();
+        // Button: a square standing on its corner, dark, with a thin double edge.
+        plate = Shape(192, 192, (x, y) =>
+        {
+            float d = Mathf.Abs(x * 2 - 1) + Mathf.Abs(y * 2 - 1);
+            bool edge = d > .93f || d is > .84f and < .865f;
+            return d > 1 ? Color.clear : edge ? Color.white : new Color(.04f, .04f, .06f, .72f);
+        });
+        // Bar: a strip cut at a slant.
+        if (!slant) slant = Shape(512, 24, (x, y) => x * 512 - y * 12 is > 0 and < 500 ? Color.white : Color.clear);
+    }
+
+    static Texture2D Shape(int w, int h, System.Func<float, float, Color> at)
+    {
+        var t = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                // Four samples a point, for smooth edges.
+                var c = Color.clear; float a = 0;
+                for (int s = 0; s < 4; s++) { var p = at((x + .25f + s % 2 * .5f) / w, (y + .25f + s / 2 * .5f) / h); c += p * p.a; a += p.a; }
+                t.SetPixel(x, y, a > 0 ? new Color(c.r / a, c.g / a, c.b / a, a / 4) : Color.clear);
+            }
+        t.Apply();
+        return t;
     }
 
     void Update()
@@ -103,33 +130,45 @@ public class TouchPad : MonoBehaviour
     void OnGUI()
     {
         text ??= new GUIStyle { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, normal = { textColor = Color.white } };
-        text.fontSize = Mathf.RoundToInt(3 * Unit);
+        text.fontSize = Mathf.RoundToInt(2.6f * Unit);
         var hero = Hero.One;
         if (!hero) return;
         for (int i = 0; i < 3; i++)
         {
             bool ready = i != 2 || hero.Power >= 1;
-            Disc(Spot(i), Size(i), ready ? (i == 2 ? new Color(1, .75f, .2f, 1) : Color.white) : new Color(1, 1, 1, .3f));
+            float r = Size(i) * 1.18f;
+            GUI.color = ready ? (i == 2 ? Red : Bone) : new Color(1, 1, 1, .35f);
+            GUI.DrawTexture(new Rect(Spot(i).x - r, Screen.height - Spot(i).y - r, r * 2, r * 2), plate);
             GUI.color = new Color(1, 1, 1, ready ? 1 : .4f);
             GUI.Label(new Rect(Spot(i).x - Size(i), Screen.height - Spot(i).y - Size(i), Size(i) * 2, Size(i) * 2), Labels[i], text);
         }
         if (stickId != -1) { Disc(start, 13 * Unit, new Color(1, 1, 1, .5f)); Disc(start + Stick * 11 * Unit, 6 * Unit, Color.white); }
-        Bar(new Rect(4 * Unit, 4 * Unit, 60 * Unit, 2.4f * Unit), hero.Health / hero.maxHealth, new Color(.27f, .83f, .6f));
-        Bar(new Rect(4 * Unit, 7.4f * Unit, 40 * Unit, 1.4f * Unit), hero.Power, new Color(1, .75f, .2f));
+        Bar(new Rect(4 * Unit, 4 * Unit, 60 * Unit, 2.4f * Unit), hero.Health / hero.maxHealth, Bone);
+        Bar(new Rect(4 * Unit, 7.4f * Unit, 40 * Unit, 1.4f * Unit), hero.Power, Red);
         foreach (var f in Fighter.All)
         {
             if (f == hero || !f.Alive) continue;
             var s = Camera.main.WorldToScreenPoint(f.transform.position + Vector3.up * 1.95f);
-            if (s.z > 0) Bar(new Rect(s.x - 8 * Unit, Screen.height - s.y, 16 * Unit, 1.1f * Unit), f.Health / f.maxHealth, new Color(1, .36f, .3f));
+            if (s.z > 0) Bar(new Rect(s.x - 8 * Unit, Screen.height - s.y, 16 * Unit, 1.1f * Unit), f.Health / f.maxHealth, new Color(.2f, .9f, .8f));
         }
-        if (!hero.Alive && GUI.Button(new Rect(Screen.width / 2f - 20 * Unit, Screen.height / 2f - 6 * Unit, 40 * Unit, 12 * Unit), "Try again"))
-            Arena.Restart();
+        if (!hero.Alive)
+        {
+            GUI.color = Ink; GUI.DrawTexture(new Rect(0, Screen.height / 2f - 13 * Unit, Screen.width, 26 * Unit), Texture2D.whiteTexture);
+            GUI.color = Red; GUI.DrawTexture(new Rect(0, Screen.height / 2f - 13 * Unit, Screen.width, .5f * Unit), Texture2D.whiteTexture);
+            GUI.color = Color.white; text.fontSize = Mathf.RoundToInt(6 * Unit);
+            var all = new Rect(0, Screen.height / 2f - 13 * Unit, Screen.width, 26 * Unit);
+            GUI.Label(all, "Try again", text);
+            if (GUI.Button(all, GUIContent.none, GUIStyle.none)) Arena.Restart();
+        }
     }
 
     static void Bar(Rect r, float v, Color c)
     {
-        GUI.color = new Color(0, 0, 0, .6f); GUI.DrawTexture(r, Texture2D.whiteTexture);
-        r.width *= Mathf.Clamp01(v);
-        GUI.color = c; GUI.DrawTexture(r, Texture2D.whiteTexture);
+        float e = r.height * .28f;
+        GUI.color = Ink; GUI.DrawTexture(new Rect(r.x - e, r.y - e, r.width + e * 2, r.height + e * 2), slant);
+        // The full strip is drawn through a window as wide as the value, so its slant stays the same.
+        GUI.BeginGroup(new Rect(r.x, r.y, r.width * Mathf.Clamp01(v), r.height));
+        GUI.color = c; GUI.DrawTexture(new Rect(0, 0, r.width, r.height), slant);
+        GUI.EndGroup();
     }
 }

@@ -5,7 +5,7 @@ using UnityEngine;
 public class Fx : MonoBehaviour
 {
     static Fx one;
-    public Material glow;
+    public Material glow, ink;
 
     ParticleSystem sparks;
     TrailRenderer trail;
@@ -13,6 +13,7 @@ public class Fx : MonoBehaviour
     void Awake()
     {
         one = this;
+        Shader.SetGlobalFloat(Impact, 0);
         sparks = new GameObject("Sparks").AddComponent<ParticleSystem>();
         sparks.Stop();
         var main = sparks.main;
@@ -26,11 +27,11 @@ public class Fx : MonoBehaviour
         var draw = sparks.GetComponent<ParticleSystemRenderer>();
         draw.renderMode = ParticleSystemRenderMode.Stretch; draw.velocityScale = .04f; draw.lengthScale = 1; draw.sharedMaterial = glow;
 
-        // Slow glowing dust, so the air is never empty.
+        // Embers and ash that rise, so the air is never empty.
         var dust = new GameObject("Dust").AddComponent<ParticleSystem>();
         dust.Stop();
-        var d = dust.main; d.startLifetime = 7; d.startSpeed = .12f; d.startSize = new ParticleSystem.MinMaxCurve(.012f, .035f); d.prewarm = true; d.maxParticles = 160;
-        d.startColor = new Color(1, .8f, .55f, .55f); d.simulationSpace = ParticleSystemSimulationSpace.World;
+        var d = dust.main; d.startLifetime = 7; d.startSpeed = .12f; d.gravityModifier = -.006f; d.startSize = new ParticleSystem.MinMaxCurve(.012f, .035f); d.prewarm = true; d.maxParticles = 160;
+        d.startColor = new Color(1, .16f, .1f, .8f); d.simulationSpace = ParticleSystemSimulationSpace.World;
         var rate = dust.emission; rate.rateOverTime = 20;
         var box = dust.shape; box.shapeType = ParticleSystemShapeType.Box; box.scale = new Vector3(30, 3.4f, 6); box.position = new Vector3(0, 1.7f, 1.5f);
         dust.GetComponent<ParticleSystemRenderer>().sharedMaterial = glow;
@@ -39,16 +40,18 @@ public class Fx : MonoBehaviour
         trail = new GameObject("Trail").AddComponent<TrailRenderer>();
         trail.time = .13f; trail.minVertexDistance = .02f; trail.sharedMaterial = glow; trail.emitting = false;
         trail.widthCurve = new AnimationCurve(new Keyframe(0, .24f), new Keyframe(1, 0));
-        trail.startColor = new Color(.75f, 1, .95f, .8f); trail.endColor = new Color(.3f, .9f, 1, 0);
+        trail.startColor = new Color(1, .3f, .26f, .9f); trail.endColor = new Color(.7f, 0, .06f, 0);
     }
 
     public static void Hit(Vector3 at, Vector3 away, bool heavy)
     {
         if (!one) return;
         one.sparks.transform.SetPositionAndRotation(at, Quaternion.LookRotation(away));
-        var p = new ParticleSystem.EmitParams { startColor = heavy ? new Color(1, .8f, .35f) : Color.white };
+        var p = new ParticleSystem.EmitParams { startColor = heavy ? new Color(1, .22f, .16f) : new Color(1, .8f, .76f) };
         one.sparks.Emit(p, heavy ? 44 : 18);
         one.StartCoroutine(one.Flash(at, heavy ? 1.7f : .8f));
+        one.StartCoroutine(one.Burst(at, heavy ? 2.5f : 1.15f));
+        if (heavy) one.StartCoroutine(one.Frame());
     }
 
     public static void Warn(Vector3 at) { if (one) one.StartCoroutine(one.Flash(at, .5f)); }
@@ -78,6 +81,40 @@ public class Fx : MonoBehaviour
         trail.emitting = false;
     }
 
+    static readonly int Impact = Shader.PropertyToID("_Impact"), Age = Shader.PropertyToID("_Burst");
+    float lastFrame = -9;
+
+    /// <summary>Heavy hits: for a blink the whole picture is only black, white and red. At most about once a second, so it never flickers.</summary>
+    IEnumerator Frame()
+    {
+        if (Time.unscaledTime - lastFrame < .9f) yield break;
+        lastFrame = Time.unscaledTime;
+        Shader.SetGlobalFloat(Impact, 1);
+        for (int i = 0; i < 5; i++) yield return null;
+        Shader.SetGlobalFloat(Impact, 0);
+    }
+
+    /// <summary>Torn ink splash at the point of the hit.</summary>
+    IEnumerator Burst(Vector3 at, float size)
+    {
+        var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        Destroy(q.GetComponent<Collider>());
+        var r = q.GetComponent<Renderer>(); r.sharedMaterial = ink;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        var block = new MaterialPropertyBlock();
+        float shape = Random.Range(0, 50f), turn = Random.Range(0, 360f);
+        const float life = .2f;
+        for (float t = 0; t < life; t += Time.unscaledDeltaTime)
+        {
+            float a = t / life;
+            q.transform.SetPositionAndRotation(at, Camera.main.transform.rotation * Quaternion.Euler(0, 0, turn));
+            q.transform.localScale = Vector3.one * size * (.75f + .35f * Mathf.Sqrt(a));
+            block.SetVector(Age, new Vector4(a, shape, 0, 0)); r.SetPropertyBlock(block);
+            yield return null;
+        }
+        Destroy(q);
+    }
+
     IEnumerator Flash(Vector3 at, float size)
     {
         var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
@@ -92,5 +129,5 @@ public class Fx : MonoBehaviour
         Destroy(q);
     }
 
-    void OnDestroy() => Time.timeScale = 1;
+    void OnDestroy() { Time.timeScale = 1; Shader.SetGlobalFloat(Impact, 0); }
 }

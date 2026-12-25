@@ -215,9 +215,10 @@ public static class Setup
         var p = ScriptableObject.CreateInstance<VolumeProfile>();
         AssetDatabase.CreateAsset(p, path);
         var tone = p.Add<Tonemapping>(); tone.mode.Override(TonemappingMode.Neutral);
-        var glow = p.Add<Bloom>(); glow.threshold.Override(.95f); glow.intensity.Override(.7f); glow.scatter.Override(.6f);
-        var grade = p.Add<ColorAdjustments>(); grade.postExposure.Override(.15f); grade.contrast.Override(14); grade.saturation.Override(16);
-        var edge = p.Add<Vignette>(); edge.intensity.Override(.24f); edge.smoothness.Override(.5f); edge.color.Override(new Color(.12f, .04f, .2f));
+        var glow = p.Add<Bloom>(); glow.threshold.Override(1); glow.intensity.Override(.55f); glow.scatter.Override(.55f);
+        var grade = p.Add<ColorAdjustments>(); grade.postExposure.Override(.35f); grade.contrast.Override(20); grade.saturation.Override(-6);
+        var edge = p.Add<Vignette>(); edge.intensity.Override(.36f); edge.smoothness.Override(.55f); edge.color.Override(new Color(.01f, .01f, .03f));
+        p.Add<ChromaticAberration>().intensity.Override(.12f);
         foreach (var c in p.components) AssetDatabase.AddObjectToAsset(c, p);
         EditorUtility.SetDirty(p);
         return p;
@@ -254,7 +255,7 @@ public static class Setup
         return null;
     }
 
-    static GameObject Body(GameObject source, string name, Color tint, RuntimeAnimatorController moves)
+    static GameObject Body(GameObject source, string name, bool foe, RuntimeAnimatorController moves)
     {
         var go = UnityEngine.Object.Instantiate(source);
         go.name = name; go.layer = 8;                  // fighters do not block each other
@@ -269,7 +270,17 @@ public static class Setup
                 bool cut = Regex.IsMatch(old.name + old.shader.name, "eyelash|eyeline|cheek|blush|transparent|cutout", RegexOptions.IgnoreCase);
                 return Mat($"{name}-{old.name}", "Game/Toon", m =>
                 {
-                    m.SetTexture("_BaseMap", tex); m.SetColor("_Tint", tint);
+                    bool hair = Regex.IsMatch(old.name, "hair", RegexOptions.IgnoreCase), skin = Regex.IsMatch(old.name, "skin|face|cheek|eye", RegexOptions.IgnoreCase);
+                    m.SetTexture("_BaseMap", tex); m.SetColor("_Tint", skin && !Regex.IsMatch(old.name, "eye", RegexOptions.IgnoreCase) ? new Color(.96f, .92f, .99f) : Color.white); m.SetFloat("_Fighter", 1);
+                    // Our own colours: silver hair, charcoal and crimson clothes. The enemy is a body of darkness with glowing cracks.
+                    m.SetFloat("_Grade", skin ? 0 : 1);
+                    m.SetColor("_Accent", hair ? new Color(.86f, .87f, .95f) : new Color(.78f, .07f, .13f));
+                    m.SetColor("_Plain", hair ? new Color(.7f, .72f, .82f) : new Color(.36f, .37f, .44f));
+                    m.SetColor("_Shade", skin ? new Color(.66f, .5f, .62f) : foe ? new Color(.2f, .2f, .3f) : new Color(.36f, .37f, .55f));
+                    m.SetFloat("_Dense", hair ? .35f : 1);
+                    m.SetColor("_Rim", foe ? new Color(.12f, .8f, .72f, .6f) : new Color(1, .24f, .2f, .85f));
+                    m.SetFloat("_Void", foe ? 1 : 0); m.SetColor("_Crack", new Color(.08f, 1.5f, 1.25f));
+                    m.SetFloat("_Eye", foe && Regex.IsMatch(old.name, "eye_|eyebase", RegexOptions.IgnoreCase) ? 1 : 0);
                     m.SetFloat("_Cutoff", cut ? .35f : 0); m.SetFloat("_Line", cut || Regex.IsMatch(old.name, "eye|face", RegexOptions.IgnoreCase) ? 0 : 1);
                     m.SetFloat("_Face", Regex.IsMatch(old.name, "face|eye|mouth|cheek", RegexOptions.IgnoreCase) ? 1 : 0);
                 });
@@ -287,36 +298,50 @@ public static class Setup
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
         floor.transform.localScale = Vector3.one * 6;
-        floor.GetComponent<Renderer>().sharedMaterial = Mat("Floor", "Game/Ground", _ => { });
-        var wall = Mat("Pillar", "Game/Toon", m => { m.SetColor("_Tint", new Color(.5f, .4f, .62f)); m.SetFloat("_Line", 0); });
-        // Rows at different depths: they slide past at different speeds when the camera follows.
-        void Block(float x, float z, float w, float h, float d, PrimitiveType kind = PrimitiveType.Cube)
+        floor.GetComponent<Renderer>().sharedMaterial = Mat("Floor", "Game/Ground", m => { m.SetColor("_Near", new Color(.12f, .13f, .17f)); m.SetColor("_Far", new Color(.36f, .27f, .33f)); });
+        var wall = Mat("Pillar", "Game/Toon", m => { m.SetColor("_Tint", new Color(.19f, .2f, .26f)); m.SetColor("_Shade", new Color(.3f, .3f, .42f)); m.SetColor("_Rim", new Color(.8f, .2f, .18f, .4f)); m.SetFloat("_Line", 0); });
+        var house = Mat("House", "Game/Toon", m => { m.SetColor("_Tint", new Color(.17f, .18f, .24f)); m.SetColor("_Shade", new Color(.3f, .3f, .42f)); m.SetColor("_Rim", Color.clear); m.SetFloat("_Line", 0); m.SetFloat("_Windows", 1); });
+        // A dead city in rows: they slide past at different speeds when the camera follows. Same numbers every time, so the place stays the same.
+        var dice = new System.Random(7);
+        float R(float a, float b) => a + (float)dice.NextDouble() * (b - a);
+        var city = new GameObject("City").transform;
+        void Block(Vector3 at, Vector3 size, Vector3 turn, Material mat, bool shadow = false)
         {
-            var p = GameObject.CreatePrimitive(kind);
-            p.transform.position = new Vector3(x, h / 2, z); p.transform.localScale = new Vector3(w, kind == PrimitiveType.Cylinder ? h / 2 : h, d);
-            p.GetComponent<Renderer>().sharedMaterial = wall;
+            var p = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            UnityEngine.Object.DestroyImmediate(p.GetComponent<Collider>());
+            p.transform.SetParent(city); p.transform.SetPositionAndRotation(at, Quaternion.Euler(turn)); p.transform.localScale = size;
+            var r = p.GetComponent<Renderer>(); r.sharedMaterial = mat;
+            r.shadowCastingMode = shadow ? ShadowCastingMode.On : ShadowCastingMode.Off;
         }
-        for (int i = -8; i <= 8; i++)
+        // Towers: a few upright slabs of different height side by side, so the top is torn; bare rods and a hanging floor.
+        void Tower(float x, float z, float w, float h)
         {
-            Block(i * 3.4f, 2.6f, 2.5f, .32f, .3f);
-            Block(i * 3.4f + 1.7f, 2.6f, .32f, .62f, .4f);
-            // Columns, some of them broken off.
-            float tall = Mathf.Abs(i * 5 % 4) switch { 0 => 6, 1 => 1.3f, 2 => 6, _ => 2.4f };
-            Block(i * 3.9f, 8, .62f, tall, .62f, PrimitiveType.Cylinder); Block(i * 3.9f, 8, .95f, .28f, .95f); Block(i * 3.9f, 8, .8f, .44f, .8f, PrimitiveType.Cylinder);
-            // Mountains: cubes standing on an edge, half in the ground.
-            foreach (var (x, z, size) in new[] { (i * 7f, 24f, 3.4f + Mathf.Abs(i * 7 % 3) * .7f), (i * 9f + 3, 32f, 5.4f + Mathf.Abs(i * 5 % 4) * .8f) })
+            float lean = R(0, 1) < .25f ? R(-9, 9) : R(-1.5f, 1.5f);
+            var turn = Quaternion.Euler(0, 0, lean);
+            Vector3 At(float side, float up) => new Vector3(x, -.4f, z) + turn * new Vector3(side, up, 0);
+            int parts = dice.Next(3, 6);
+            for (int k = 0; k < parts; k++)
             {
-                var m = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                m.transform.SetPositionAndRotation(new Vector3(x, -size * .28f, z), Quaternion.Euler(0, 0, 45)); m.transform.localScale = new Vector3(size, size * (.8f + Mathf.Abs(i % 3) * .1f), 1);
-                m.GetComponent<Renderer>().sharedMaterial = wall;
+                float tall = h * (k == parts / 2 ? 1 : R(.45f, .95f)), wide = w / parts;
+                Block(At((k + .5f) * wide - w / 2, tall / 2), new Vector3(wide * 1.02f, tall, w * R(.5f, .8f)), new Vector3(0, 0, lean), house);
+                for (int n = 0; n < 2; n++) Block(At((k + R(.1f, .9f)) * wide - w / 2, tall), new Vector3(.05f, R(.2f, .8f), .05f), new Vector3(0, 0, lean + R(-20, 20)), wall);
             }
+            if (R(0, 1) < .5f) Block(At(w * .55f, h * R(.4f, .7f)), new Vector3(w * .6f, .1f, w * .4f), new Vector3(0, 0, lean - R(4, 24)), wall);
         }
+        // Mostly low, so the black sun stays in sight; now and then one that reaches out of the picture.
+        float Tall(float low, float high, float giant) => R(0, 1) < .16f ? giant : R(low, high);
+        for (float x = -44; x < 44; x += R(3.4f, 6)) Tower(x, R(34, 38), R(2.2f, 4), Tall(1.6f, 3.4f, 7.5f));
+        for (float x = -36; x < 36; x += R(5, 10)) Tower(x, R(20, 24), R(1.6f, 2.6f), Tall(1.2f, 2.9f, 6.5f));
+        for (float x = -28; x < 28; x += R(7, 14)) Tower(x, R(9, 12), R(.9f, 1.5f), Tall(.6f, 1.7f, 5.5f));
+        // Rubble behind the fighters, and pieces hanging in the air as if gravity had stopped.
+        for (float x = -22; x < 22; x += R(.7f, 1.9f)) { float s = R(.18f, .62f); Block(new Vector3(x, s * .22f, R(2.4f, 4.4f)), new Vector3(s * R(1, 2.2f), s, s), new Vector3(R(-20, 20), R(0, 90), R(-32, 32)), wall); }
+        for (int k = 0; k < 34; k++) { float s = R(.08f, .5f); Block(new Vector3(R(-30, 30), R(2.4f, 5), R(8, 22)), new Vector3(s * R(1, 2.4f), s, s), new Vector3(R(0, 90), R(0, 90), R(0, 90)), wall); }
 
         var sun = new GameObject("Sun").AddComponent<Light>();
-        sun.type = LightType.Directional; sun.intensity = 1.25f; sun.color = new Color(1, .95f, .87f); sun.shadows = LightShadows.Soft;
+        sun.type = LightType.Directional; sun.intensity = 1.2f; sun.color = new Color(.9f, .95f, 1); sun.shadows = LightShadows.Soft;
         sun.transform.rotation = Quaternion.Euler(48, -35, 0);
         RenderSettings.ambientMode = AmbientMode.Flat; RenderSettings.ambientLight = new Color(.5f, .56f, .7f);
-        RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogStartDistance = 13; RenderSettings.fogEndDistance = 42; RenderSettings.fogColor = new Color(1, .6f, .47f);
+        RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogStartDistance = 14; RenderSettings.fogEndDistance = 58; RenderSettings.fogColor = new Color(.36f, .27f, .33f);
 
         var cam = new GameObject("Camera") { tag = "MainCamera" }.AddComponent<Camera>();
         cam.clearFlags = CameraClearFlags.Skybox; RenderSettings.skybox = Mat("Sky", "Game/Sky", _ => { }); cam.fieldOfView = 42; cam.nearClipPlane = .1f;
@@ -325,14 +350,14 @@ public static class Setup
         new GameObject("Look").AddComponent<Volume>().sharedProfile = Look();
         cam.gameObject.AddComponent<AudioListener>(); cam.gameObject.AddComponent<FollowCam>();
 
-        var hero = Body(source, "Hero", Color.white, moves).AddComponent<Hero>();
+        var hero = Body(source, "Hero", false, moves).AddComponent<Hero>();
         hero.set = set; hero.maxHealth = 100; hero.transform.rotation = Quaternion.LookRotation(Vector3.right);
-        var foe = Body(source, "Foe", new Color(.55f, .6f, 1), moves).AddComponent<Foe>();
+        var foe = Body(source, "Foe", true, moves).AddComponent<Foe>();
         foe.set = set; foe.maxHealth = 70; foe.transform.position = new Vector3(30, 0, 0); foe.gameObject.SetActive(false);
 
         var game = new GameObject("Game");
         game.AddComponent<TouchPad>();
-        game.AddComponent<Fx>().glow = Mat("Glow", "Game/Glow", _ => { });
+        var fx = game.AddComponent<Fx>(); fx.glow = Mat("Glow", "Game/Glow", _ => { }); fx.ink = Mat("Ink", "Game/Ink", _ => { });
         game.AddComponent<Arena>().foe = foe;
 
         const string path = "Assets/Scenes/Fight.unity";

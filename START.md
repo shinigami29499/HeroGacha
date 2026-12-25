@@ -67,6 +67,14 @@ Eleven Mixamo moves are in `Assets/Moves` (not in git: raw files must not be pas
 
 Every Mixamo file starts in the middle of its move, and Unity took that pose for flat feet, so feet came out bent and sunk. `Setup.Skeleton` now uses the skeleton of the Victory file (it starts standing straight) for all moves: keep that file. Running legs follow the travel speed (`pace`). Check: command line `-executeMethod FeetSource.Check`, then look at `Logs/feet.png` and `Logs/feet.txt`. The fighting stance has lifted heels in the recording itself.
 
+## Look (26 Dec 2026): toward Chaos Zero Nightmare, our own designs
+
+The owner asked for this direction. Muted dark world, one strong red, ink black.
+- `Toon.shader` recolours the hero (silver hair, charcoal and crimson clothes; set in `Setup.Body`), adds pen strokes and a red edge. The enemy is the same model as a black body with glowing cracks (`_Void`).
+- World: `Sky.shader` (black sun), `Ground.shader` (wet slabs), ruined city built from blocks in `Setup.Scene`, always the same.
+- Heavy hit: ink burst (`Ink.shader`) and for 5 pictures everything only black, white and red (`Fx.Frame`, global `_Impact`), at most about once a second.
+- Not measured on a phone yet: the noise in sky and ground may need to become a picture.
+
 ## Open
 - The owner said Unity's own window ("not the game but the ui") looks old and feels wonky. Not confirmed yet whether they mean the editor window or the buttons and bars in the game (`TouchPad.cs`). Checked: dark theme on, scale 100 percent, 2560x1440 at 164 Hz, RTX 3070, DX12. Done: `Live.cs` redraws only the game picture; the game sits big on top in 16:9 with the other panels below (`live.sh "layout BigGame"`); Unity's text is drawn as Bitmap, which is crisper. Old values: `live.sh "layout Old"` and `live.sh "text SDF"` (stop the game before a layout change). Side effect of Bitmap: the words on the game's buttons are thinner in the editor. Still to try: G-Sync fixed refresh for unity.exe; the game is capped at 60 pictures a second, which does not divide evenly into 164 Hz. `Tools/window.ps1` saves a picture of only this Unity window to `Logs/window.png`; `state` also shows how evenly the window runs.
 - "Try again" is tinted red and see-through, because `GUI.color` is not reset after the enemy bars (`TouchPad.OnGUI`).
