@@ -266,21 +266,24 @@ public static class Setup
         foreach (var s in go.GetComponentsInChildren<MonoBehaviour>(true)) if (s) UnityEngine.Object.DestroyImmediate(s);
         foreach (var c in go.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
         foreach (var b in go.GetComponentsInChildren<Rigidbody>(true)) UnityEngine.Object.DestroyImmediate(b);
+        // The blush needs soft see-through edges, which this shader does not draw: it came out as hard stripes.
+        foreach (var r in go.GetComponentsInChildren<Renderer>(true)) if (r.name == "cheek") r.gameObject.SetActive(false);
         foreach (var r in go.GetComponentsInChildren<Renderer>(true))
             r.sharedMaterials = r.sharedMaterials.Select(old =>
             {
                 if (!old) return null;
                 var tex = Picture(original, old);
-                bool cut = Regex.IsMatch(old.name + old.shader.name, "eyelash|eyeline|cheek|blush|transparent|cutout", RegexOptions.IgnoreCase);
+                bool iris = Regex.IsMatch(old.name, "^eye_[LR]"), lash = Regex.IsMatch(old.name, "eyeline");
+                bool cut = iris || Regex.IsMatch(old.name + old.shader.name, "eyelash|eyeline|cheek|blush|transparent|cutout", RegexOptions.IgnoreCase);
                 return Mat($"{name}-{old.name}", "Game/Toon", m =>
                 {
                     bool hair = Regex.IsMatch(old.name, "hair", RegexOptions.IgnoreCase), skin = Regex.IsMatch(old.name, "skin|face|cheek|eye", RegexOptions.IgnoreCase);
                     m.SetTexture("_BaseMap", tex); m.SetColor("_Tint", skin && !Regex.IsMatch(old.name, "eye", RegexOptions.IgnoreCase) ? new Color(.96f, .92f, .99f) : Color.white); m.SetFloat("_Fighter", 1); m.renderQueue = 2010;   // after the painted shadow
-                    m.SetFloat("_Cover", old.name == "skin" ? 1 : 0);
+                    m.SetFloat("_Cover", old.name == "skin" ? 1 : 0); m.SetFloat("_Front", iris ? .006f : 0);              // the iris lies on the white of the eye
                     // Our own colours: silver hair, charcoal and crimson clothes. The enemy is a body of darkness with glowing cracks.
-                    m.SetFloat("_Grade", skin ? 0 : 1);
-                    m.SetColor("_Accent", hair ? new Color(.86f, .87f, .95f) : new Color(.78f, .07f, .13f));
-                    m.SetColor("_Plain", hair ? new Color(.7f, .72f, .82f) : new Color(.36f, .37f, .44f));
+                    m.SetFloat("_Grade", skin && !lash ? 0 : 1);
+                    m.SetColor("_Accent", lash ? new Color(.2f, .13f, .22f) : hair ? new Color(.86f, .87f, .95f) : new Color(.78f, .07f, .13f));
+                    m.SetColor("_Plain", lash ? new Color(.2f, .13f, .22f) : hair ? new Color(.7f, .72f, .82f) : new Color(.36f, .37f, .44f));
                     m.SetColor("_Shade", skin ? new Color(.66f, .5f, .62f) : foe ? new Color(.2f, .2f, .3f) : new Color(.36f, .37f, .55f));
                     m.SetFloat("_Dense", hair ? .35f : 1);
                     m.SetColor("_Rim", foe ? new Color(.12f, .8f, .72f, .6f) : new Color(1, .24f, .2f, .85f));

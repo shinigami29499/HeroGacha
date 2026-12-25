@@ -70,7 +70,7 @@ Every Mixamo file starts in the middle of its move, and Unity took that pose for
 ## Look (26 Dec 2026): toward Chaos Zero Nightmare, our own designs
 
 The owner asked for this direction. Muted dark world, one strong red, ink black.
-- `Toon.shader` recolours the hero (silver hair, charcoal and crimson clothes; set in `Setup.Body`), adds an ink line and a dark suit over the torso. The enemy is the same model as a black body with glowing cracks (`_Void`).
+- `Toon.shader` recolours the hero (silver hair, charcoal and crimson clothes; set in `Setup.Body`), adds an ink line. The enemy is the same model as a black body with glowing cracks (`_Void`).
 - World: `Sky.shader` (black sun), `Ground.shader` (wet slabs), ruined city built from blocks in `Setup.Scene`, always the same.
 - Heavy hit: ink burst (`Ink.shader`) and for 5 pictures everything only black, white and red (`Fx.Frame`, global `_Impact`), at most about once a second.
 - Not measured on a phone yet: the noise in sky and ground may need to become a picture.
@@ -78,7 +78,8 @@ The owner asked for this direction. Muted dark world, one strong red, ink black.
 ## Chibi and flat (26 Dec 2026)
 
 - `Assets/Editor/Chibi.cs` reshapes the downloaded model at build time (sizes at the top of the file) and makes a new skeleton and avatar, so every recorded move fits by itself. Nothing is animated by us.
-- Aim, measured in real Chaos Zero Nightmare battle pictures: 3.4 to 4 heads tall, legs about 35% of the height. Ours: 3.2 heads with the hat, legs 36%.
+- Aim, measured in real Chaos Zero Nightmare battle pictures: 3.4 to 4 heads tall, legs about 35% of the height. The owner then asked twice for a smaller head and wants the original outfit without a suit over it; only the neckline stays closed (`_Cover`), because of the "never sexualised" rule.
+- `Chibi.Face` makes bigger eyes and a short round chin. `Game / Face pictures` shows the face from several sides (Logs/face).
 - The owner wants it to look less 3D: flat colours with one hard shadow fixed to the picture, no perspective on fighters (`Flat` in `Toon.shader`), instant left/right flip, painted oval shadow (`Blob.shader`), no shadow maps, scenery as cut-out shapes.
 
 ## Open

@@ -10,8 +10,8 @@ using UnityEngine;
 public static class Chibi
 {
     // Length along the bone and thickness across it, compared with the original.
-    const float Head = 1.48f, Hair = 1.02f, Hand = 1.25f, Foot = 1.2f;
-    static readonly Vector2 Torso = new(.95f, 1.02f), Neck = new(.6f, .95f), Shoulder = new(.86f, .95f), Arm = new(.76f, 1.14f), Leg = new(.56f, 1.12f);
+    const float Head = 1.32f, Hair = 1.02f, Hand = 1.25f, Foot = 1.2f;
+    static readonly Vector2 Torso = new(.95f, 1.02f), Neck = new(.45f, .95f), Shoulder = new(.86f, .95f), Arm = new(.76f, 1.14f), Leg = new(.56f, 1.12f);
 
     class Part
     {
@@ -60,7 +60,7 @@ public static class Chibi
             string path = folder + "/Chibi.asset";
             AssetDatabase.DeleteAsset(path);
             AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<MoveSet>(), path);       // only a box that holds meshes and avatar
-            foreach (var r in skins) { r.sharedMesh = Reshape(r, before, parts, known); AssetDatabase.AddObjectToAsset(r.sharedMesh, path); }
+            foreach (var r in skins) { r.sharedMesh = Reshape(r, before, parts); AssetDatabase.AddObjectToAsset(r.sharedMesh, path); }
 
             // The list in the download misses some bones and has another top name, so it is written anew from the model.
             human.skeleton = all.Select(t => new SkeletonBone { name = t.name, position = t.localPosition, rotation = t.localRotation, scale = t.localScale }).ToArray();
@@ -72,6 +72,18 @@ public static class Chibi
             body.avatar = avatar;
             // A new avatar puts the bones back where they were, so they are moved once more.
             foreach (var (t, at, turn, size) in rest) { t.localPosition = at; t.localRotation = turn; t.localScale = size; }
+            // Face, eyes, lashes and brows are loose parts of the head without bones of their own.
+            var skull = body.GetBoneTransform(HumanBodyBones.Head);
+            foreach (var r in skull.GetComponentsInChildren<Renderer>(true))
+            {
+                var skin = r as SkinnedMeshRenderer; var filter = r.GetComponent<MeshFilter>();
+                if (skin && skin.bones.Length > 0 || !skin && !filter) continue;
+                var mesh = Object.Instantiate(skin ? skin.sharedMesh : filter.sharedMesh); mesh.name = r.name;
+                mesh.vertices = mesh.vertices.Select(v => r.transform.InverseTransformPoint(skull.position + Face((r.transform.TransformPoint(v) - skull.position) / Head) * Head)).ToArray();
+                mesh.RecalculateBounds();
+                AssetDatabase.AddObjectToAsset(mesh, path);
+                if (skin) skin.sharedMesh = mesh; else filter.sharedMesh = mesh;
+            }
             AssetDatabase.SaveAssets();
             var head = body.GetBoneTransform(HumanBodyBones.Head);
             float top = skins.SelectMany(r => r.sharedMesh.vertices.Select(v => r.transform.TransformPoint(v).y))
@@ -80,6 +92,23 @@ public static class Chibi
             return PrefabUtility.SaveAsPrefabAsset(go, folder + "/Chibi.prefab");
         }
         finally { Object.DestroyImmediate(go); }
+    }
+
+    /// <summary>Chibi face: bigger eyes, short round chin. In metres of the original head, seen from the head bone.</summary>
+    static Vector3 Face(Vector3 p)
+    {
+        float front = Mathf.SmoothStep(0, 1, (p.z - .01f) / .03f);
+        // Eyes grow around their own middle; the skin around them gives way softly.
+        var d = new Vector2(Mathf.Abs(p.x) - .044f, p.y - .05f);
+        float r = new Vector2(d.x / .046f, d.y / .056f).sqrMagnitude, grow = r < 1 ? (1 - r) * (1 - r) * front : 0;
+        p.x += Mathf.Sign(p.x) * d.x * .3f * grow;
+        p.y += d.y * .75f * grow;
+        // Everything below the eyes moves up, the cheeks get wider.
+        const float line = .03f;
+        float low = Mathf.Max(0, line - p.y);
+        p.x *= 1 + .16f * Mathf.SmoothStep(0, 1, low / .045f) * Mathf.SmoothStep(0, 1, (p.z + .06f) / .06f);
+        p.y += low * .3f;
+        return p;
     }
 
     static void Shape(Transform t, Vector3 to, Matrix4x4 stretch, Animator body, HashSet<Transform> bones, Dictionary<Transform, HumanBodyBones> known, Dictionary<Transform, Part> parts)
@@ -116,7 +145,7 @@ public static class Chibi
         return m;
     }
 
-    static Mesh Reshape(SkinnedMeshRenderer r, Dictionary<Transform, Matrix4x4> before, Dictionary<Transform, Part> parts, Dictionary<Transform, HumanBodyBones> known)
+    static Mesh Reshape(SkinnedMeshRenderer r, Dictionary<Transform, Matrix4x4> before, Dictionary<Transform, Part> parts)
     {
         var old = r.sharedMesh;
         var mesh = Object.Instantiate(old); mesh.name = old.name;
@@ -130,16 +159,16 @@ public static class Chibi
         var w = old.boneWeights;
         IEnumerable<(int, float)> Of(BoneWeight b) { yield return (b.boneIndex0, b.weight0); if (b.weight1 > 0) yield return (b.boneIndex1, b.weight1); if (b.weight2 > 0) yield return (b.boneIndex2, b.weight2); if (b.weight3 > 0) yield return (b.boneIndex3, b.weight3); }
 
+        var bare = new Color[v.Length];                 // black marks the skin between top and collar: an undershirt closes the neckline
         var newV = new Vector3[v.Length]; var newN = new Vector3[n.Length];
         for (int i = 0; i < v.Length; i++)
         {
             Vector3 p = Vector3.zero, d = Vector3.zero;
             foreach (var (k, x) in Of(w[i])) { p += x * part[k].Move(rest[k].MultiplyPoint3x4(v[i])); if (n.Length > 0) d += x * turn[k].MultiplyVector(rest[k].MultiplyVector(n[i])); }
+            bare[i] = p.y > .75f && p.y < .9f && Mathf.Abs(p.x) < .1f ? Color.black : Color.white;
             newV[i] = back.MultiplyPoint3x4(p); if (n.Length > 0) newN[i] = back.MultiplyVector(d).normalized;
         }
-        // Colour 0 marks the torso: skin there gets a dark suit.
-        var torso = bones.Select(b => { while (b && !known.ContainsKey(b)) b = b.parent; return b && known[b] is HumanBodyBones.Hips or HumanBodyBones.Spine or HumanBodyBones.Chest or HumanBodyBones.UpperChest or HumanBodyBones.LeftShoulder or HumanBodyBones.RightShoulder or HumanBodyBones.LeftUpperLeg or HumanBodyBones.RightUpperLeg; }).ToArray();
-        mesh.colors = w.Select(b => Color.white * (1 - Of(b).Where(x => torso[x.Item1]).Sum(x => x.Item2))).ToArray();
+        mesh.colors = bare;
         mesh.vertices = newV; if (n.Length > 0) mesh.normals = newN;
         mesh.bindposes = bones.Select(b => b.worldToLocalMatrix * r.transform.localToWorldMatrix).ToArray();
 

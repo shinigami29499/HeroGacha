@@ -19,7 +19,8 @@ Shader "Game/Toon"
         _Cutoff ("Cut-out", Range(0,1)) = 0
         _Line ("Outline", Range(0,3)) = 1
         _Face ("No shadows from hair", Range(0,1)) = 0
-        _Cover ("Dark suit over the torso", Range(0,1)) = 0
+        _Cover ("Undershirt closes the neckline", Range(0,1)) = 0
+        _Front ("Pulled to the front, metres", Range(0,.05)) = 0
     }
     SubShader
     {
@@ -29,13 +30,13 @@ Shader "Game/Toon"
         #include "Noise.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         CBUFFER_START(UnityPerMaterial)
-        float4 _BaseMap_ST; half4 _Tint, _Shade, _Accent, _Plain, _Rim, _Crack; half _Grade, _Void, _Dense, _Windows, _Eye, _Fighter, _Cutoff, _Line, _Face, _Cover;
+        float4 _BaseMap_ST; half4 _Tint, _Shade, _Accent, _Plain, _Rim, _Crack; half _Grade, _Void, _Dense, _Windows, _Eye, _Fighter, _Cutoff, _Line, _Face, _Cover; float _Front;
         CBUFFER_END
 
         // Fighters are drawn as if they were a flat picture standing at z = 0: parts nearer to the camera do not get bigger.
         float4 Flat(float3 w)
         {
-            float4 own = TransformWorldToHClip(w);
+            float4 own = TransformWorldToHClip(w + normalize(_WorldSpaceCameraPos - w) * _Front);
             if (_Fighter < .5) return own;
             float4 flat = TransformWorldToHClip(float3(w.xy, 0));
             flat.z = own.z / own.w * flat.w;
@@ -76,7 +77,7 @@ Shader "Game/Toon"
                 if (_Impact > .5) return half4(_Fighter > .5 ? (half3)(step(.7, edge) * (1 - _Face)) : ImpactBack * .45, 1);
 
                 c.rgb = Recolour(c.rgb) * _Tint.rgb;
-                c.rgb = lerp(c.rgb, half3(.1, .1, .14), _Cover * step(i.bare, .5));
+                c.rgb = lerp(c.rgb, half3(.085, .08, .115), _Cover * step(i.bare, .5));
                 // One hard shadow, seen from the picture and not from the world: it stays at the lower left like in a drawing.
                 float3 face = mul((float3x3)UNITY_MATRIX_V, n);
                 half turn = dot(face, float3(.5, .62, .6));
