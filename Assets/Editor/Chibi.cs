@@ -10,7 +10,7 @@ using UnityEngine;
 public static class Chibi
 {
     // Length along the bone and thickness across it, compared with the original.
-    const float Head = 1.68f, Hair = 1.02f, Hand = 1.25f, Foot = 1.2f;
+    const float Head = 1.48f, Hair = 1.02f, Hand = 1.25f, Foot = 1.2f;
     static readonly Vector2 Torso = new(.95f, 1.02f), Neck = new(.6f, .95f), Shoulder = new(.86f, .95f), Arm = new(.76f, 1.14f), Leg = new(.56f, 1.12f);
 
     class Part
