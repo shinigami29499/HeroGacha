@@ -21,7 +21,10 @@ No hired animator, no paid assets, no Spine licence. Only assets whose licence a
 2. One battle with that hero: idle, light attack, heavy attack, skill, hurt.
 3. More heroes only if the owner likes that one.
 
-## Method shown on 26 December 2026 (wait for the owner's verdict on it)
+## STOP: read this first
+The owner rejected the captured-motion demo on 26 December 2026: movement, look, impact and the whole direction. Their bar is "nearly the same art" as Chaos Zero Nightmare or Epic Seven, and they want only free. Those two do not fit together: every free route was tried and refused. Do not start another free art test. First the owner must choose: pay for one hero, or change the kind of game.
+
+## Method shown on 26 December 2026 (REJECTED by the owner)
 Recorded motion on a 3D hero, corrected, captured from the side as flat pictures with outline, then timed with effects.
 - Page: `D:\AnimeArt\origin\demo\steps.html` (serve that folder on port 3021). Private: the hero on it is borrowed and must never enter this game.
 - Scripts in `D:\AnimeArt\preview`: `act.py` puts a recording on a hero and corrects it (lean, leg height, stretched foot, fists), `toon.py` renders the flat look, `pack.py` cuts the pictures, `D:\AnimeArt\origin\video\smear.py` paints smear and wind.
