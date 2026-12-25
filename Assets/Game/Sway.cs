@@ -71,7 +71,14 @@ public class Sway : MonoBehaviour
             // Keep out of the body: one upright capsule around hips and chest.
             var axis = new Vector3(chest.x, Mathf.Clamp(p.y, chest.y - .45f, chest.y + .3f), chest.z);
             var off = p - axis;
-            if (l.stiff < 100 && off.magnitude < .13f) p = axis + off.normalized * .13f;
+            if (l.stiff < 100)
+            {
+                // Below the shoulders hair stays behind: a leaning body would else carry a lock in front of its chest.
+                float ahead = Vector3.Dot(off, transform.forward) + .03f;
+                if (ahead > 0 && p.y < chest.y + .16f) off -= transform.forward * ahead;
+                if (off.magnitude < .13f) off = off.normalized * .13f;
+                p = axis + off;
+            }
             // A lock never folds back on itself.
             p = root + Vector3.RotateTowards((want - root).normalized, (p - root).normalized, 1.1f, 0) * l.length;
             l.tip = p;
