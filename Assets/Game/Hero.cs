@@ -79,7 +79,7 @@ public class Hero : Fighter
         // First the enemy on the side the stick points to, then the one in front, then any.
         float stick = TouchPad.Stick.x;
         var foe = (Mathf.Abs(stick) > .25f ? Nearest(3.6f, Mathf.Sign(stick)) : null) ?? Nearest(3.2f, Mathf.Sign(transform.forward.x)) ?? Nearest(3.6f);
-        if (foe) { var to = foe.transform.position - transform.position; to.y = 0; transform.rotation = Quaternion.LookRotation(to); s.step = Mathf.Clamp(to.magnitude - set.Find(s.name).reach - .22f, -.55f, 2.6f);   // too near: slide back a little }
+        if (foe) { var to = foe.transform.position - transform.position; to.y = 0; transform.rotation = Quaternion.LookRotation(to); s.step = Mathf.Clamp(to.magnitude - set.Find(s.name).reach - .22f, -.55f, 2.6f); } // too near: slide back a little
         Begin(s);
         Fx.Trail(Limb(set.Find(s.name)));
     }
