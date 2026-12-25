@@ -37,10 +37,13 @@ public static class Setup
 
         var controller = AnimatorController.CreateAnimatorControllerAtPath(Out + "/Fight.controller");
         var machine = controller.layers[0].stateMachine;
+        controller.AddParameter("Mirror", AnimatorControllerParameterType.Bool);
         foreach (var (state, clip) in clips)
         {
             var s = machine.AddState(state);
             s.motion = clip;
+            s.mirrorParameterActive = true; s.mirrorParameter = "Mirror";
+            s.iKOnFeet = true;                        // feet stay planted after moving the clip to another body
             if (state == "idle") machine.defaultState = s;
         }
 
@@ -147,11 +150,30 @@ public static class Setup
         var data = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(r);
         if (!data) { data = ScriptableObject.CreateInstance<UniversalRendererData>(); AssetDatabase.CreateAsset(data, r); ResourceReloader.ReloadAllNullIn(data, UniversalRenderPipelineAsset.packagePath); }
         var pipe = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(p);
-        if (!pipe) { pipe = UniversalRenderPipelineAsset.Create(data); pipe.msaaSampleCount = 4; pipe.shadowDistance = 18; AssetDatabase.CreateAsset(pipe, p); }
+        if (!pipe) { pipe = UniversalRenderPipelineAsset.Create(data); pipe.msaaSampleCount = 4; AssetDatabase.CreateAsset(pipe, p); }
+        if (!data.postProcessData) data.postProcessData = AssetDatabase.LoadAssetAtPath<PostProcessData>("Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset");
+        EditorUtility.SetDirty(data);
+        pipe.supportsHDR = true; pipe.shadowDistance = 26; EditorUtility.SetDirty(pipe);
         GraphicsSettings.defaultRenderPipeline = pipe;
         int now = QualitySettings.GetQualityLevel();
         for (int i = 0; i < QualitySettings.names.Length; i++) { QualitySettings.SetQualityLevel(i, false); QualitySettings.renderPipeline = pipe; }
         QualitySettings.SetQualityLevel(now, true);
+    }
+
+    /// <summary>Colour grading, glow and dark corners for the whole picture.</summary>
+    static VolumeProfile Look()
+    {
+        const string path = Out + "/Look.asset";
+        AssetDatabase.DeleteAsset(path);
+        var p = ScriptableObject.CreateInstance<VolumeProfile>();
+        AssetDatabase.CreateAsset(p, path);
+        var tone = p.Add<Tonemapping>(); tone.mode.Override(TonemappingMode.Neutral);
+        var glow = p.Add<Bloom>(); glow.threshold.Override(.95f); glow.intensity.Override(.7f); glow.scatter.Override(.6f);
+        var grade = p.Add<ColorAdjustments>(); grade.postExposure.Override(.15f); grade.contrast.Override(14); grade.saturation.Override(16);
+        var edge = p.Add<Vignette>(); edge.intensity.Override(.24f); edge.smoothness.Override(.5f); edge.color.Override(new Color(.12f, .04f, .2f));
+        foreach (var c in p.components) AssetDatabase.AddObjectToAsset(c, p);
+        EditorUtility.SetDirty(p);
+        return p;
     }
 
     static Material Mat(string name, string shader, Action<Material> set)
@@ -188,7 +210,7 @@ public static class Setup
     static GameObject Body(GameObject source, string name, Color tint, RuntimeAnimatorController moves)
     {
         var go = UnityEngine.Object.Instantiate(source);
-        go.name = name;
+        go.name = name; go.layer = 8;                  // fighters do not block each other
         foreach (var s in go.GetComponentsInChildren<MonoBehaviour>(true)) if (s) UnityEngine.Object.DestroyImmediate(s);
         foreach (var c in go.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
         foreach (var b in go.GetComponentsInChildren<Rigidbody>(true)) UnityEngine.Object.DestroyImmediate(b);
@@ -202,6 +224,7 @@ public static class Setup
                 {
                     m.SetTexture("_BaseMap", tex); m.SetColor("_Tint", tint);
                     m.SetFloat("_Cutoff", cut ? .35f : 0); m.SetFloat("_Line", cut || Regex.IsMatch(old.name, "eye|face", RegexOptions.IgnoreCase) ? 0 : 1);
+                    m.SetFloat("_Face", Regex.IsMatch(old.name, "face|eye|mouth|cheek", RegexOptions.IgnoreCase) ? 1 : 0);
                 });
             }).ToArray();
         var a = go.GetComponent<Animator>();
@@ -217,32 +240,48 @@ public static class Setup
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
         floor.transform.localScale = Vector3.one * 6;
-        floor.GetComponent<Renderer>().sharedMaterial = Mat("Floor", "Universal Render Pipeline/Lit", m => { m.SetColor("_BaseColor", new Color(.55f, .5f, .56f)); m.SetFloat("_Smoothness", .2f); });
-        var wall = Mat("Pillar", "Universal Render Pipeline/Lit", m => m.SetColor("_BaseColor", new Color(.42f, .36f, .5f)));
-        for (int i = 0; i < 14; i++)
+        floor.GetComponent<Renderer>().sharedMaterial = Mat("Floor", "Game/Ground", _ => { });
+        var wall = Mat("Pillar", "Game/Toon", m => { m.SetColor("_Tint", new Color(.5f, .4f, .62f)); m.SetFloat("_Line", 0); });
+        // Rows at different depths: they slide past at different speeds when the camera follows.
+        void Block(float x, float z, float w, float h, float d, PrimitiveType kind = PrimitiveType.Cube)
         {
-            var p = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            p.transform.position = Quaternion.Euler(0, i * 360f / 14, 0) * Vector3.forward * 13 + Vector3.up * 2.5f;
-            p.transform.rotation = Quaternion.Euler(0, i * 360f / 14, 0);
-            p.transform.localScale = new Vector3(i % 2 == 0 ? 1.4f : 4.6f, i % 2 == 0 ? 6 : .7f, .8f);
-            p.transform.position = new Vector3(p.transform.position.x, p.transform.localScale.y / 2, p.transform.position.z);
+            var p = GameObject.CreatePrimitive(kind);
+            p.transform.position = new Vector3(x, h / 2, z); p.transform.localScale = new Vector3(w, kind == PrimitiveType.Cylinder ? h / 2 : h, d);
             p.GetComponent<Renderer>().sharedMaterial = wall;
+        }
+        for (int i = -8; i <= 8; i++)
+        {
+            Block(i * 3.4f, 2.6f, 2.5f, .32f, .3f);
+            Block(i * 3.4f + 1.7f, 2.6f, .32f, .62f, .4f);
+            // Columns, some of them broken off.
+            float tall = Mathf.Abs(i * 5 % 4) switch { 0 => 6, 1 => 1.3f, 2 => 6, _ => 2.4f };
+            Block(i * 3.9f, 8, .62f, tall, .62f, PrimitiveType.Cylinder); Block(i * 3.9f, 8, .95f, .28f, .95f); Block(i * 3.9f, 8, .8f, .44f, .8f, PrimitiveType.Cylinder);
+            // Mountains: cubes standing on an edge, half in the ground.
+            foreach (var (x, z, size) in new[] { (i * 7f, 24f, 3.4f + Mathf.Abs(i * 7 % 3) * .7f), (i * 9f + 3, 32f, 5.4f + Mathf.Abs(i * 5 % 4) * .8f) })
+            {
+                var m = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                m.transform.SetPositionAndRotation(new Vector3(x, -size * .28f, z), Quaternion.Euler(0, 0, 45)); m.transform.localScale = new Vector3(size, size * (.8f + Mathf.Abs(i % 3) * .1f), 1);
+                m.GetComponent<Renderer>().sharedMaterial = wall;
+            }
         }
 
         var sun = new GameObject("Sun").AddComponent<Light>();
         sun.type = LightType.Directional; sun.intensity = 1.25f; sun.color = new Color(1, .95f, .87f); sun.shadows = LightShadows.Soft;
         sun.transform.rotation = Quaternion.Euler(48, -35, 0);
         RenderSettings.ambientMode = AmbientMode.Flat; RenderSettings.ambientLight = new Color(.5f, .56f, .7f);
-        RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogStartDistance = 12; RenderSettings.fogEndDistance = 40; RenderSettings.fogColor = new Color(.93f, .68f, .62f);
+        RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogStartDistance = 13; RenderSettings.fogEndDistance = 42; RenderSettings.fogColor = new Color(1, .6f, .47f);
 
         var cam = new GameObject("Camera") { tag = "MainCamera" }.AddComponent<Camera>();
         cam.clearFlags = CameraClearFlags.Skybox; RenderSettings.skybox = Mat("Sky", "Game/Sky", _ => { }); cam.fieldOfView = 42; cam.nearClipPlane = .1f;
+        var view = cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
+        view.renderPostProcessing = true; view.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+        new GameObject("Look").AddComponent<Volume>().sharedProfile = Look();
         cam.gameObject.AddComponent<AudioListener>(); cam.gameObject.AddComponent<FollowCam>();
 
         var hero = Body(source, "Hero", Color.white, moves).AddComponent<Hero>();
-        hero.set = set; hero.maxHealth = 100;
-        var foe = Body(source, "Foe", new Color(.42f, .3f, .55f), moves).AddComponent<Foe>();
-        foe.set = set; foe.maxHealth = 70; foe.transform.position = new Vector3(0, 0, 30); foe.gameObject.SetActive(false);
+        hero.set = set; hero.maxHealth = 100; hero.transform.rotation = Quaternion.LookRotation(Vector3.right);
+        var foe = Body(source, "Foe", new Color(.55f, .6f, 1), moves).AddComponent<Foe>();
+        foe.set = set; foe.maxHealth = 70; foe.transform.position = new Vector3(30, 0, 0); foe.gameObject.SetActive(false);
 
         var game = new GameObject("Game");
         game.AddComponent<TouchPad>();

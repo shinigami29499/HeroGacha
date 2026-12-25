@@ -8,9 +8,9 @@ public class Foe : Fighter
 
     static readonly Strike Punch = new() { name = "hit3", windup = .42f, recover = .7f, damage = 9, freeze = .08f, push = 4, step = .6f };
 
-    float wait = 1.5f, side = 1;
+    float wait = 1.5f;
 
-    protected override void Awake() { base.Awake(); Left++; Seen = true; wait = Random.Range(1f, 3f); side = Random.value < .5f ? -1 : 1; }
+    protected override void Awake() { base.Awake(); Left++; Seen = true; wait = Random.Range(1f, 3f); }
     void OnDestroy() { if (Alive) Left--; }
 
     protected override void OnHurt()
@@ -28,8 +28,11 @@ public class Foe : Fighter
         var walk = Vector3.zero;
         if (hero.Alive && !Stunned && move == null)
         {
-            if (far > 2.4f) walk = to.normalized * 3.1f;
-            else if (far > 1.5f && wait > .3f) walk = Vector3.Cross(Vector3.up, to.normalized) * side;
+            // Wait a step away, come close only to strike; those behind another enemy stay further back.
+            float keep = wait > .35f ? 2.1f : 1.25f;
+            foreach (var f in All)
+                if (f != this && f is Foe && f.Alive && Mathf.Sign(f.transform.position.x - transform.position.x) == Mathf.Sign(to.x) && Mathf.Abs(f.transform.position.x - hero.transform.position.x) < far) keep += .95f;
+            if (far > keep + .1f) walk = to.normalized * (far > keep + 1 ? 3.4f : 2.2f);
             Face(to, 8);
         }
         if (!Tick(walk)) return;

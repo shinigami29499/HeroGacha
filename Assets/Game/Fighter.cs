@@ -6,6 +6,7 @@ using UnityEngine;
 public class Fighter : MonoBehaviour
 {
     public static readonly List<Fighter> All = new();
+    public const float Edge = 14;                     // the fight runs along x, this far to each side
 
     public MoveSet set;
     public float maxHealth = 100;
@@ -57,6 +58,17 @@ public class Fighter : MonoBehaviour
         body.CrossFade(state, now > .05f && now < 30 ? blend / now : .05f, 0, from / set.Find(state).length);
     }
 
+    /// <summary>The hand or foot that hits. Facing left the whole body is mirrored, so the chest always shows.</summary>
+    protected Transform Limb(MoveSet.Move m) => body.GetBoneTransform(transform.forward.x >= 0 ? m.limb : m.limb switch
+    {
+        HumanBodyBones.LeftHand => HumanBodyBones.RightHand,
+        HumanBodyBones.RightHand => HumanBodyBones.LeftHand,
+        HumanBodyBones.LeftFoot => HumanBodyBones.RightFoot,
+        _ => HumanBodyBones.LeftFoot,
+    });
+
+    void LateUpdate() => body.SetBool("Mirror", transform.forward.x < 0);
+
     protected void Begin(Strike s)
     {
         var m = set.Find(s.name);
@@ -67,7 +79,7 @@ public class Fighter : MonoBehaviour
         // Only the last part of the recorded wind-up is used, so the hit comes fast.
         clock = Mathf.Max(0, m.impact - Mathf.Max(s.windup * 1.6f, .18f));
         current = null;
-        Play(s.name, .06f, Mathf.Max(clock, .0001f));
+        Play(s.name, .09f, Mathf.Max(clock, .0001f));
     }
 
     protected void Cancel() { move = null; body.speed = 1; }
@@ -130,14 +142,32 @@ public class Fighter : MonoBehaviour
         else body.speed = 1;
 
         fall = walker.isGrounded ? -1 : fall - 20 * dt;
-        walker.Move((walk + push + Vector3.up * fall) * dt);
+        var go = walk + push; go.z = 0;
+        if (!Safe) go.x += Apart();
+        walker.Move((go + Vector3.up * fall) * dt);
+        // Everyone stays on one line, so the fight can be seen from the side.
+        var at = transform.position;
+        transform.position = new Vector3(Mathf.Clamp(at.x, -Edge, Edge), at.y, 0);
         return free;
+    }
+
+    /// <summary>Speed that keeps two bodies from standing inside each other. A dodge may pass through.</summary>
+    float Apart()
+    {
+        float v = 0;
+        foreach (var f in All)
+        {
+            if (f == this || !f.Alive || f.Safe) continue;
+            float d = transform.position.x - f.transform.position.x;
+            if (Mathf.Abs(d) < .62f) v += (d == 0 ? (All.IndexOf(this) > All.IndexOf(f) ? 1 : -1) : Mathf.Sign(d)) * (.62f - Mathf.Abs(d)) * 14;
+        }
+        return v;
     }
 
     void Land()
     {
         landed = true;
-        var bone = body.GetBoneTransform(move.limb);
+        var bone = Limb(move);
         var point = bone ? bone.position : transform.position + Vector3.up + transform.forward * move.reach;
         foreach (var other in All.ToArray())
         {
@@ -150,13 +180,13 @@ public class Fighter : MonoBehaviour
         }
     }
 
-    /// <summary>Nearest living opponent, or null.</summary>
-    protected Fighter Nearest(float range)
+    /// <summary>Nearest living opponent, or null. With a side (-1 or 1) only that direction counts.</summary>
+    protected Fighter Nearest(float range, float side = 0)
     {
         Fighter best = null;
         foreach (var f in All)
         {
-            if (!f.Alive || f.GetType() == GetType()) continue;
+            if (!f.Alive || f.GetType() == GetType() || side * (f.transform.position.x - transform.position.x) < 0) continue;
             float d = Vector3.Distance(f.transform.position, transform.position);
             if (d < range) { range = d; best = f; }
         }

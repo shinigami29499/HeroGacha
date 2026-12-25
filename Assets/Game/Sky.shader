@@ -16,10 +16,10 @@ Shader "Game/Sky"
             half4 frag(V i) : SV_Target
             {
                 float3 d = normalize(i.d);
-                half3 c = lerp(half3(.95, .69, .6), half3(.55, .45, .72), smoothstep(-.02, .28, d.y));
-                c = lerp(c, half3(.2, .24, .52), smoothstep(.2, .8, d.y));
-                float s = dot(d, normalize(float3(-.4, .16, .9)));
-                c += half3(1, .75, .45) * (smoothstep(.994, .996, s) + pow(saturate(s), 24) * .4);
+                half3 c = lerp(half3(1, .6, .42), half3(.72, .36, .6), smoothstep(-.02, .17, d.y));
+                c = lerp(c, half3(.17, .16, .45), smoothstep(.12, .5, d.y));
+                float s = dot(d, normalize(float3(-.13, .055, 1)));
+                c += half3(1, .75, .45) * (smoothstep(.9992, .9993, s) * .9 + pow(saturate(s), 90) * .22);
                 return half4(c, 1);
             }
             ENDHLSL

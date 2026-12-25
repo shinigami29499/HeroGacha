@@ -8,6 +8,7 @@ Shader "Game/Toon"
         _Shade ("Shadow colour", Color) = (.62,.6,.8,1)
         _Cutoff ("Cut-out", Range(0,1)) = 0
         _Line ("Outline", Range(0,3)) = 1
+        _Face ("No shadows from hair", Range(0,1)) = 0
     }
     SubShader
     {
@@ -16,7 +17,7 @@ Shader "Game/Toon"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         CBUFFER_START(UnityPerMaterial)
-        float4 _BaseMap_ST; half4 _Tint, _Shade; half _Cutoff, _Line;
+        float4 _BaseMap_ST; half4 _Tint, _Shade; half _Cutoff, _Line, _Face;
         CBUFFER_END
         ENDHLSL
 
@@ -46,9 +47,10 @@ Shader "Game/Toon"
                 c.rgb *= _Tint.rgb;
                 float3 n = normalize(i.n), v = normalize(GetWorldSpaceViewDir(i.w));
                 Light l = GetMainLight(TransformWorldToShadowCoord(i.w));
-                half lit = smoothstep(.02, .07, dot(n, l.direction) * .9 + .06) * smoothstep(.3, .6, l.shadowAttenuation);
+                half lit = smoothstep(.02, .07, dot(n, l.direction) * .9 + .06) * max(_Face, smoothstep(.3, .6, l.shadowAttenuation));
                 half3 o = c.rgb * lerp(_Shade.rgb, l.color, lit);
-                o += c.rgb * smoothstep(.62, .68, 1 - saturate(dot(n, v))) * .35 * lit;
+                // Evening light from behind: a clean bright edge, strongest toward the sky.
+                o += (c.rgb * .6 + .12) * half3(1, .72, .5) * smoothstep(.66, .72, 1 - saturate(dot(n, v))) * saturate(n.y * .5 + .6) * (1 - _Face) * .75;
                 return half4(MixFog(o, i.fog), 1);
             }
             ENDHLSL

@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 
-/// <summary>Touch stick and buttons drawn on screen. On a PC: WASD, J hit, K dodge, L finisher.</summary>
+/// <summary>Touch stick and buttons drawn on screen. On a PC: A and D, J hit, K dodge, L finisher.</summary>
 public class TouchPad : MonoBehaviour
 {
     public enum Key { Hit, Dodge, Power }

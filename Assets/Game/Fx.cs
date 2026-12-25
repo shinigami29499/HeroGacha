@@ -16,14 +16,25 @@ public class Fx : MonoBehaviour
         sparks = new GameObject("Sparks").AddComponent<ParticleSystem>();
         sparks.Stop();
         var main = sparks.main;
-        main.startLifetime = new ParticleSystem.MinMaxCurve(.12f, .38f);
+        main.startLifetime = new ParticleSystem.MinMaxCurve(.08f, .3f);
         main.startSpeed = new ParticleSystem.MinMaxCurve(4, 15);
-        main.startSize = new ParticleSystem.MinMaxCurve(.03f, .09f);
+        main.startSize = new ParticleSystem.MinMaxCurve(.012f, .045f);
         main.simulationSpace = ParticleSystemSimulationSpace.World;
         var emission = sparks.emission; emission.enabled = false;
+        var slow = sparks.limitVelocityOverLifetime; slow.enabled = true; slow.limit = 1.5f; slow.dampen = .12f;
         var shape = sparks.shape; shape.shapeType = ParticleSystemShapeType.Cone; shape.angle = 48; shape.radius = .04f;
         var draw = sparks.GetComponent<ParticleSystemRenderer>();
-        draw.renderMode = ParticleSystemRenderMode.Stretch; draw.velocityScale = .07f; draw.lengthScale = 1; draw.sharedMaterial = glow;
+        draw.renderMode = ParticleSystemRenderMode.Stretch; draw.velocityScale = .04f; draw.lengthScale = 1; draw.sharedMaterial = glow;
+
+        // Slow glowing dust, so the air is never empty.
+        var dust = new GameObject("Dust").AddComponent<ParticleSystem>();
+        dust.Stop();
+        var d = dust.main; d.startLifetime = 7; d.startSpeed = .12f; d.startSize = new ParticleSystem.MinMaxCurve(.012f, .035f); d.prewarm = true; d.maxParticles = 160;
+        d.startColor = new Color(1, .8f, .55f, .55f); d.simulationSpace = ParticleSystemSimulationSpace.World;
+        var rate = dust.emission; rate.rateOverTime = 20;
+        var box = dust.shape; box.shapeType = ParticleSystemShapeType.Box; box.scale = new Vector3(30, 3.4f, 6); box.position = new Vector3(0, 1.7f, 1.5f);
+        dust.GetComponent<ParticleSystemRenderer>().sharedMaterial = glow;
+        dust.Play();
 
         trail = new GameObject("Trail").AddComponent<TrailRenderer>();
         trail.time = .13f; trail.minVertexDistance = .02f; trail.sharedMaterial = glow; trail.emitting = false;
@@ -43,11 +54,9 @@ public class Fx : MonoBehaviour
     public static void Warn(Vector3 at) { if (one) one.StartCoroutine(one.Flash(at, .5f)); }
 
     /// <summary>Paints the path of the hand or foot that is about to hit.</summary>
-    public static void Trail(Animator body, MoveSet.Move m)
+    public static void Trail(Transform bone)
     {
-        if (!one || m == null) return;
-        var bone = body.GetBoneTransform(m.limb);
-        if (bone) one.StartCoroutine(one.Follow(bone));
+        if (one && bone) one.StartCoroutine(one.Follow(bone));
     }
 
     /// <summary>Slows the whole game for a moment (real seconds).</summary>

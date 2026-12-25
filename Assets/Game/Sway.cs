@@ -15,6 +15,7 @@ public class Sway : MonoBehaviour
 
     readonly List<Link> links = new();
     Transform hips;
+    Matrix4x4 before;
 
     void Start()
     {
@@ -23,6 +24,7 @@ public class Sway : MonoBehaviour
         var human = new HashSet<Transform>();
         for (var b = HumanBodyBones.Hips; b < HumanBodyBones.LastBone; b++) { var t = body.GetBoneTransform(b); if (t) human.Add(t); }
         Collect(hips, human);
+        before = transform.localToWorldMatrix;
     }
 
     void Collect(Transform t, HashSet<Transform> human)
@@ -50,10 +52,14 @@ public class Sway : MonoBehaviour
     {
         float dt = Mathf.Min(Time.deltaTime, 1 / 30f);
         if (dt <= 0) return;
+        // Hair follows most of the body's own travel and turns; only the rest makes it swing. Quick turns no longer throw it.
+        var carry = transform.localToWorldMatrix * before.inverse;
+        before = transform.localToWorldMatrix;
         var chest = hips.position + Vector3.up * .22f;
         foreach (var l in links)
         {
             l.bone.localRotation = l.rest;
+            l.tip = Vector3.Lerp(l.tip, carry.MultiplyPoint3x4(l.tip), .8f); l.last = Vector3.Lerp(l.last, carry.MultiplyPoint3x4(l.last), .8f);
             var root = l.bone.position;
             var want = root + l.bone.TransformDirection(l.axis) * l.length;
             var speed = (l.tip - l.last) * Mathf.Exp(-9 * dt);

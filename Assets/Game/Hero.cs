@@ -25,8 +25,7 @@ public class Hero : Fighter
     void Update()
     {
         var stick = TouchPad.Stick;
-        var cam = Camera.main.transform;
-        var dir = Vector3.ProjectOnPlane(cam.right, Vector3.up).normalized * stick.x + Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized * stick.y;
+        var dir = Vector3.right * (Mathf.Abs(stick.x) > .25f ? Mathf.Sign(stick.x) * Mathf.Max(.6f, Mathf.Abs(stick.x)) : 0);
         if (TouchPad.Take(TouchPad.Key.Hit)) wish = .28f;
         wish -= Time.deltaTime;
 
@@ -67,18 +66,21 @@ public class Hero : Fighter
         if (!free) return;
 
         idle += Time.deltaTime;
-        if (dir.sqrMagnitude > .02f) { Face(dir, 16); Play("run", .1f); }
+        if (dir.sqrMagnitude > .02f) { Face(dir, 16); Play("run", .14f); }
         else if (!won && Foe.Left == 0 && Foe.Seen) { won = true; Play("win", .2f); }
-        else if (!won) Play("idle", .18f);
+        else if (!won) Play("idle", .26f);
+        if (won) Face(new Vector3(.05f, 0, -1), 7);           // cheer toward the player
         if (dir.sqrMagnitude > .02f) won = false;
     }
 
     void Attack(Strike s)
     {
         idle = 0;
-        var foe = Nearest(4.5f);
-        if (foe) { var to = foe.transform.position - transform.position; to.y = 0; transform.rotation = Quaternion.LookRotation(to); s.step = Mathf.Clamp(to.magnitude - set.Find(s.name).reach - .22f, 0, 2.6f); }
+        // First the enemy on the side the stick points to, then the one in front, then any.
+        float stick = TouchPad.Stick.x;
+        var foe = (Mathf.Abs(stick) > .25f ? Nearest(3.6f, Mathf.Sign(stick)) : null) ?? Nearest(3.2f, Mathf.Sign(transform.forward.x)) ?? Nearest(3.6f);
+        if (foe) { var to = foe.transform.position - transform.position; to.y = 0; transform.rotation = Quaternion.LookRotation(to); s.step = Mathf.Clamp(to.magnitude - set.Find(s.name).reach - .22f, -.55f, 2.6f);   // too near: slide back a little }
         Begin(s);
-        Fx.Trail(body, set.Find(s.name));
+        Fx.Trail(Limb(set.Find(s.name)));
     }
 }

@@ -62,3 +62,7 @@ Recorded motion on a 3D hero, corrected, captured from the side as flat pictures
 ## Moves in use (26 Dec 2026)
 
 Eleven Mixamo moves are in `Assets/Moves` (not in git: raw files must not be passed on): Fighting Idle, Fast Run (In Place), Standing Dodge Forward, Lead Jab, Cross Punch, Hook Punch, Roundhouse Kick, Hurricane Kick, Head Hit, Falling Back Death, Victory. Settings: FBX for Unity, Without Skin, 60 fps. The owner is signed in to Mixamo in their own Chrome; Chrome saves to `F:\`.
+
+## View (26 Dec 2026)
+
+The owner asked for a 2D view: `FollowCam` is a side camera with a narrow lens, everyone fights on one line (x), fighters facing left are mirrored with the animator parameter "Mirror" so the chest always shows. The owner said it looked old and felt wonky; fixes: colour grading and glow (`Setup.Look`), foot IK on every state, hair carried by the body in `Sway`, no hair shadows on the face, `Ground.shader`. The hero model is from 2014, which still limits the look.

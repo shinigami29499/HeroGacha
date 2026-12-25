@@ -1,36 +1,28 @@
 using UnityEngine;
 
-/// <summary>Camera behind the hero that leans toward the nearest enemy and shakes on hits.</summary>
+/// <summary>Side camera for the 2D view: far away with a narrow lens, slides along the fight, shakes on hits.</summary>
 public class FollowCam : MonoBehaviour
 {
+    const float High = 3.5f, Lens = 17, Tilt = 2;     // metres of the world from top to bottom of the picture
     static float shake;
-    Vector3 focus;
-    float yaw;
+    float x;
 
     public static void Kick(float amount) => shake = Mathf.Max(shake, amount);
+
+    void Awake() { shake = 0; GetComponent<Camera>().fieldOfView = Lens; }
 
     void LateUpdate()
     {
         var hero = Hero.One;
         if (!hero) return;
-        float dt = Time.unscaledDeltaTime;
-        Fighter near = null; float best = 9;
+        float dt = Time.unscaledDeltaTime, me = hero.transform.position.x, near = 5, lean = hero.transform.forward.x * .35f;
         foreach (var f in Fighter.All)
-            if (f != hero && f.Alive && Vector3.Distance(f.transform.position, hero.transform.position) is var d && d < best) { best = d; near = f; }
-        var aim = hero.transform.position + Vector3.up * 1.15f;
-        if (near) aim = Vector3.Lerp(aim, near.transform.position + Vector3.up * 1.15f, .32f);
-        focus = Vector3.Lerp(focus, aim, 1 - Mathf.Exp(-7 * dt));
-        yaw += TouchPad.Look.x * .18f;
-        if (near)
-        {
-            // Swing to the side of the fight, so both bodies and the hit can be seen.
-            var line = near.transform.position - hero.transform.position;
-            float along = Mathf.Atan2(line.x, line.z) * Mathf.Rad2Deg;
-            float side = Mathf.DeltaAngle(along, yaw) >= 0 ? 62 : -62;
-            yaw = Mathf.LerpAngle(yaw, along + side, 1 - Mathf.Exp(-1.6f * dt));
-        }
-        var turn = Quaternion.Euler(9, yaw, 0);
+            if (f != hero && f.Alive && Mathf.Abs(f.transform.position.x - me) < near) { near = Mathf.Abs(f.transform.position.x - me); lean = (f.transform.position.x - me) * .4f; }
+        x = Mathf.Lerp(x, me + lean, 1 - Mathf.Exp(-6 * dt));
         shake *= Mathf.Exp(-9 * dt);
-        transform.SetPositionAndRotation(focus - turn * Vector3.forward * (near ? 3.9f : 4.5f) + Random.insideUnitSphere * shake * .35f, turn);
+        var turn = Quaternion.Euler(Tilt, 0, 0);
+        float away = High / 2 / Mathf.Tan(Lens / 2 * Mathf.Deg2Rad);
+        var jolt = Random.insideUnitCircle * shake * .3f;
+        transform.SetPositionAndRotation(new Vector3(x + jolt.x, 1.12f + jolt.y, 0) - turn * Vector3.forward * away, turn);
     }
 }

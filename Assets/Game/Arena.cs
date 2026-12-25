@@ -8,7 +8,7 @@ public class Arena : MonoBehaviour
     public Foe foe;
     int wave;
 
-    void Awake() { Foe.Left = 0; Foe.Seen = false; }
+    void Awake() { Physics.IgnoreLayerCollision(8, 8); Foe.Left = 0; Foe.Seen = false; }
 
     IEnumerator Start()
     {
@@ -17,8 +17,11 @@ public class Arena : MonoBehaviour
             wave++;
             for (int i = 0; i < Mathf.Min(wave, 3); i++)
             {
-                var at = Quaternion.Euler(0, 120 * i + 40 * wave, 0) * Vector3.forward * 6;
-                Instantiate(foe, at, Quaternion.LookRotation(-at)).gameObject.SetActive(true);
+                // From both sides in turn, starting outside the picture.
+                float side = (i + wave) % 2 == 0 ? -1 : 1, x = (Hero.One ? Hero.One.transform.position.x : 0) + side * (6 + i);
+                if (Mathf.Abs(x) > Fighter.Edge) x -= side * 2 * (6 + i);
+                var at = new Vector3(x, 0, 0);
+                Instantiate(foe, at, Quaternion.LookRotation(Vector3.right * Mathf.Sign((Hero.One ? Hero.One.transform.position.x : 0) - x))).gameObject.SetActive(true);
             }
             yield return new WaitUntil(() => Foe.Left == 0);
             yield return new WaitForSeconds(3);
