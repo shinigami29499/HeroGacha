@@ -20,6 +20,7 @@ Shader "Game/Toon"
         _Line ("Outline", Range(0,3)) = 1
         _Face ("No shadows from hair", Range(0,1)) = 0
         _Cover ("Undershirt closes the neckline", Range(0,1)) = 0
+        _Shine ("Band of light on the hair", Range(0,1)) = 0
         _Front ("Pulled to the front, metres", Range(0,.05)) = 0
     }
     SubShader
@@ -30,7 +31,7 @@ Shader "Game/Toon"
         #include "Noise.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         CBUFFER_START(UnityPerMaterial)
-        float4 _BaseMap_ST; half4 _Tint, _Shade, _Accent, _Plain, _Rim, _Crack; half _Grade, _Void, _Dense, _Windows, _Eye, _Fighter, _Cutoff, _Line, _Face, _Cover; float _Front;
+        float4 _BaseMap_ST; half4 _Tint, _Shade, _Accent, _Plain, _Rim, _Crack; half _Grade, _Void, _Dense, _Windows, _Eye, _Fighter, _Cutoff, _Line, _Face, _Cover, _Shine; float _Front;
         CBUFFER_END
 
         // Fighters are drawn as if they were a flat picture standing at z = 0: parts nearer to the camera do not get bigger.
@@ -83,6 +84,9 @@ Shader "Game/Toon"
                 half turn = dot(face, float3(.5, .62, .6));
                 half lit = _Fighter > .5 ? max(_Face, step(.02, turn)) : .55 + .12 * step(.6, n.y);
                 half3 o = c.rgb * lerp(_Shade.rgb, 1, lit);
+                // Painted light on the hair: one torn band around the head.
+                half band = abs(face.y - .55 + (Noise(i.uv * 16) - .5) * .16);
+                o += _Shine * lit * step(band, .035) * half3(.3, .28, .24);
 
                 // Void body: almost black, glowing cracks that breathe.
                 half light = dot(c.rgb, half3(.3, .55, .15));
@@ -115,14 +119,14 @@ Shader "Game/Toon"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_fog
-            struct A { float4 p : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; };
+            struct A { float4 p : POSITION; float4 round : TANGENT; float2 uv : TEXCOORD0; };   // round: direction shared by all corners at one spot, so the line has no gaps
             struct V { float4 p : SV_POSITION; float2 uv : TEXCOORD0; half fog : TEXCOORD1; };
             V vert(A i)
             {
                 V o; float3 w = TransformObjectToWorld(i.p.xyz);
                 float d = min(distance(w, _WorldSpaceCameraPos), 8);
                 // The line swells and thins like a pen stroke.
-                w += TransformObjectToWorldNormal(i.n) * _Line * (.0012 + .0008 * Noise(i.uv * 9)) * d;
+                w += normalize(TransformObjectToWorldDir(i.round.xyz)) * _Line * (.0012 + .0008 * Noise(i.uv * 9)) * d;
                 o.p = Flat(w); o.uv = TRANSFORM_TEX(i.uv, _BaseMap); o.fog = ComputeFogFactor(TransformWorldToHClip(w).z);
                 return o;
             }

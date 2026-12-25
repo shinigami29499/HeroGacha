@@ -80,7 +80,7 @@ public static class Chibi
                 if (skin && skin.bones.Length > 0 || !skin && !filter) continue;
                 var mesh = Object.Instantiate(skin ? skin.sharedMesh : filter.sharedMesh); mesh.name = r.name;
                 mesh.vertices = mesh.vertices.Select(v => r.transform.InverseTransformPoint(skull.position + Face((r.transform.TransformPoint(v) - skull.position) / Head) * Head)).ToArray();
-                mesh.RecalculateBounds();
+                mesh.RecalculateBounds(); Round(mesh);
                 AssetDatabase.AddObjectToAsset(mesh, path);
                 if (skin) skin.sharedMesh = mesh; else filter.sharedMesh = mesh;
             }
@@ -92,6 +92,20 @@ public static class Chibi
             return PrefabUtility.SaveAsPrefabAsset(go, folder + "/Chibi.prefab");
         }
         finally { Object.DestroyImmediate(go); }
+    }
+
+    /// <summary>For the ink line: the mean direction of all corners at one spot, kept in the tangents. Corners of the other side of thin cloth do not count.</summary>
+    static void Round(Mesh mesh)
+    {
+        Vector3[] v = mesh.vertices, n = mesh.normals;
+        var spots = Enumerable.Range(0, v.Length).ToLookup(i => Vector3Int.RoundToInt(v[i] * 1e4f / Mathf.Max(mesh.bounds.size.magnitude, 1e-4f)));
+        mesh.tangents = v.Select((p, i) =>
+        {
+            var sum = Vector3.zero;
+            foreach (int k in spots[Vector3Int.RoundToInt(p * 1e4f / Mathf.Max(mesh.bounds.size.magnitude, 1e-4f))]) if (Vector3.Dot(n[k], n[i]) > -.3f) sum += n[k];
+            sum.Normalize();
+            return new Vector4(sum.x, sum.y, sum.z, 1);
+        }).ToArray();
     }
 
     /// <summary>Chibi face: bigger eyes, short round chin. In metres of the original head, seen from the head bone.</summary>
@@ -170,6 +184,7 @@ public static class Chibi
         }
         mesh.colors = bare;
         mesh.vertices = newV; if (n.Length > 0) mesh.normals = newN;
+        Round(mesh);
         mesh.bindposes = bones.Select(b => b.worldToLocalMatrix * r.transform.localToWorldMatrix).ToArray();
 
         // Faces made of blend shapes grow with their part.

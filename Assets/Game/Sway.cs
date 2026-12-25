@@ -54,12 +54,14 @@ public class Sway : MonoBehaviour
         if (dt <= 0) return;
         // Hair follows most of the body's own travel and turns; only the rest makes it swing. Quick turns no longer throw it.
         var carry = transform.localToWorldMatrix * before.inverse;
+        // When the body flips to the other side the hair goes along completely, or it would end up in front of the face.
+        float along = Vector3.Dot(before.GetColumn(2), transform.forward) < 0 ? 1 : .8f;
         before = transform.localToWorldMatrix;
         var chest = hips.position + Vector3.up * .22f;
         foreach (var l in links)
         {
             l.bone.localRotation = l.rest;
-            l.tip = Vector3.Lerp(l.tip, carry.MultiplyPoint3x4(l.tip), .8f); l.last = Vector3.Lerp(l.last, carry.MultiplyPoint3x4(l.last), .8f);
+            l.tip = Vector3.Lerp(l.tip, carry.MultiplyPoint3x4(l.tip), along); l.last = Vector3.Lerp(l.last, carry.MultiplyPoint3x4(l.last), along);
             var root = l.bone.position;
             var want = root + l.bone.TransformDirection(l.axis) * l.length;
             var speed = (l.tip - l.last) * Mathf.Exp(-9 * dt);
@@ -70,7 +72,8 @@ public class Sway : MonoBehaviour
             var axis = new Vector3(chest.x, Mathf.Clamp(p.y, chest.y - .45f, chest.y + .3f), chest.z);
             var off = p - axis;
             if (l.stiff < 100 && off.magnitude < .13f) p = axis + off.normalized * .13f;
-            p = root + (p - root).normalized * l.length;
+            // A lock never folds back on itself.
+            p = root + Vector3.RotateTowards((want - root).normalized, (p - root).normalized, 1.1f, 0) * l.length;
             l.tip = p;
             l.bone.rotation = Quaternion.FromToRotation(l.bone.TransformDirection(l.axis), p - root) * l.bone.rotation;
         }

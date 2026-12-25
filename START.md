@@ -80,6 +80,7 @@ The owner asked for this direction. Muted dark world, one strong red, ink black.
 - `Assets/Editor/Chibi.cs` reshapes the downloaded model at build time (sizes at the top of the file) and makes a new skeleton and avatar, so every recorded move fits by itself. Nothing is animated by us.
 - Aim, measured in real Chaos Zero Nightmare battle pictures: 3.4 to 4 heads tall, legs about 35% of the height. The owner then asked twice for a smaller head and wants the original outfit without a suit over it; only the neckline stays closed (`_Cover`), because of the "never sexualised" rule.
 - `Chibi.Face` makes bigger eyes and a short round chin. `Game / Face pictures` shows the face from several sides (Logs/face).
+- Polish: ink line uses shared corner directions kept in the mesh tangents (`Chibi.Round`), painted hair light (`_Shine`), run and hits are turned 24 degrees to the viewer (`rotationOffset` in `Setup.Import`), or the hair hides the face.
 - The owner wants it to look less 3D: flat colours with one hard shadow fixed to the picture, no perspective on fighters (`Flat` in `Toon.shader`), instant left/right flip, painted oval shadow (`Blob.shader`), no shadow maps, scenery as cut-out shapes.
 
 ## Open

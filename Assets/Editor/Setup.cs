@@ -105,6 +105,8 @@ public static class Setup
                 bool loop = state is "idle" or "run";
                 c.loopTime = loop; c.loopPose = loop;
                 c.lockRootRotation = true; c.keepOriginalOrientation = true;      // turns stay visible in the body
+                // Seen a little from the front, or the hair hides the face. Facing left is a mirror image, so it fits there too.
+                if (state == "run" || state == "finisher" || state.StartsWith("hit")) c.rotationOffset = -24;
                 c.lockRootHeightY = true; c.heightFromFeet = true;
                 c.lockRootPositionXZ = loop;                                      // travel is left to the game; swaying on the spot stays in the body, or the feet slide
             }
@@ -282,14 +284,14 @@ public static class Setup
                     m.SetFloat("_Cover", old.name == "skin" ? 1 : 0); m.SetFloat("_Front", iris ? .006f : 0);              // the iris lies on the white of the eye
                     // Our own colours: silver hair, charcoal and crimson clothes. The enemy is a body of darkness with glowing cracks.
                     m.SetFloat("_Grade", skin && !lash ? 0 : 1);
-                    m.SetColor("_Accent", lash ? new Color(.2f, .13f, .22f) : hair ? new Color(.86f, .87f, .95f) : new Color(.78f, .07f, .13f));
+                    m.SetColor("_Accent", lash ? new Color(.2f, .13f, .22f) : hair ? new Color(.76f, .78f, .89f) : new Color(.78f, .07f, .13f));
                     m.SetColor("_Plain", lash ? new Color(.2f, .13f, .22f) : hair ? new Color(.7f, .72f, .82f) : new Color(.36f, .37f, .44f));
                     m.SetColor("_Shade", skin ? new Color(.66f, .5f, .62f) : foe ? new Color(.2f, .2f, .3f) : new Color(.36f, .37f, .55f));
-                    m.SetFloat("_Dense", hair ? .35f : 1);
+                    m.SetFloat("_Dense", hair ? .1f : 1); m.SetFloat("_Shine", hair && !foe ? 1 : 0);
                     m.SetColor("_Rim", foe ? new Color(.12f, .8f, .72f, .6f) : new Color(1, .24f, .2f, .85f));
                     m.SetFloat("_Void", foe ? 1 : 0); m.SetColor("_Crack", new Color(.08f, 1.5f, 1.25f));
                     m.SetFloat("_Eye", foe && Regex.IsMatch(old.name, "eye_|eyebase", RegexOptions.IgnoreCase) ? 1 : 0);
-                    m.SetFloat("_Cutoff", cut ? .35f : 0); m.SetFloat("_Line", cut || Regex.IsMatch(old.name, "eye|face", RegexOptions.IgnoreCase) ? 0 : 1);
+                    m.SetFloat("_Cutoff", cut ? .35f : 0); m.SetFloat("_Line", cut || Regex.IsMatch(old.name, "eye|face", RegexOptions.IgnoreCase) ? 0 : hair ? 1 : .7f);
                     m.SetFloat("_Face", Regex.IsMatch(old.name, "face|eye|mouth|cheek", RegexOptions.IgnoreCase) ? 1 : 0);
                 });
             }).ToArray();

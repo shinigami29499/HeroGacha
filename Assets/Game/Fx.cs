@@ -39,7 +39,7 @@ public class Fx : MonoBehaviour
 
         trail = new GameObject("Trail").AddComponent<TrailRenderer>();
         trail.time = .13f; trail.minVertexDistance = .02f; trail.sharedMaterial = glow; trail.emitting = false;
-        trail.widthCurve = new AnimationCurve(new Keyframe(0, .24f), new Keyframe(1, 0));
+        trail.widthCurve = new AnimationCurve(new Keyframe(0, .13f), new Keyframe(1, 0));
         trail.startColor = new Color(1, .3f, .26f, .9f); trail.endColor = new Color(.7f, 0, .06f, 0);
     }
 
@@ -76,8 +76,14 @@ public class Fx : MonoBehaviour
     {
         trail.transform.position = bone.position;
         trail.Clear();
-        trail.emitting = true;
-        for (float t = 0; t < .32f && bone; t += Time.deltaTime) { trail.transform.position = bone.position; yield return null; }
+        // Only the quick part in front of the body is painted: a hand at the hip would leave a blob.
+        var body = bone.root;
+        for (float t = 0; t < .32f && bone; t += Time.deltaTime)
+        {
+            trail.emitting = Time.deltaTime > 0 && (bone.position - trail.transform.position).magnitude / Time.deltaTime > 3 && Vector3.Dot(bone.position - body.position, body.forward) > .18f;
+            trail.transform.position = bone.position;
+            yield return null;
+        }
         trail.emitting = false;
     }
 
