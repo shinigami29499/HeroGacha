@@ -11,6 +11,8 @@ public static class Live
     const string Command = "Logs/live.txt", Answer = "Logs/live-done.txt";
     static double next;
     static EditorWindow game;
+    static readonly System.Collections.Generic.List<double> beats = new();
+    static double beat;
 
     static Live()
     {
@@ -21,6 +23,52 @@ public static class Live
         };
     }
 
+    static readonly Type TextSettings = typeof(EditorWindow).Assembly.GetType("UnityEditor.EditorTextSettings");
+    const System.Reflection.BindingFlags Any = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+    static System.Reflection.MethodInfo TextMode => TextSettings.GetMethod("GetEditorTextRenderingMode", Any);
+
+    /// <summary>How Unity draws its own text (SDF is its default, Bitmap is crisper); the same switch as Preferences, General.</summary>
+    static void SetTextMode(string mode)
+    {
+        var set = TextSettings.GetMethod("SetEditorTextRenderingMode", Any);
+        var value = Enum.Parse(set.GetParameters()[0].ParameterType, mode);
+        set.Invoke(null, new[] { value });
+        // Without this Unity forgets the choice at the next code reload.
+        EditorPrefs.SetInt("EditorTextRenderingMode", Convert.ToInt32(value));
+        UnityEditorInternal.InternalEditorUtility.RepaintAllViews();
+    }
+
+    /// <summary>Arranges Unity's panels from Tools/Layouts and keeps the window where the owner put it.</summary>
+    static void Layout(string name)
+    {
+        if (EditorApplication.isPlaying) throw new InvalidOperationException("Stop the game first");
+        var place = EditorGUIUtility.GetMainWindowPosition();
+        // Unity's public call may also maximise the window; the inner one can leave the window itself alone.
+        var load = typeof(EditorWindow).Assembly.GetType("UnityEditor.WindowLayout").GetMethods(Any).First(m => m.Name == "TryLoadWindowLayout" && m.GetParameters().Length == 5);
+        var given = load.GetParameters().Select(q => (object)(q.ParameterType == typeof(string) ? Path.GetFullPath("Tools/Layouts/" + name + ".dwlt") : q.Name is "keepMainWindow" or "logErrorsToConsole")).ToArray();
+        if (!(bool)load.Invoke(null, given)) throw new InvalidOperationException("Unity refused the layout");
+        if (EditorGUIUtility.GetMainWindowPosition() != place) EditorGUIUtility.SetMainWindowPosition(place);
+        Wide();
+    }
+
+    /// <summary>Shows the game in the wide shape of a phone.</summary>
+    static void Wide()
+    {
+        var view = Resources.FindObjectsOfTypeAll<EditorWindow>().First(w => w.GetType().Name == "GameView");
+        var sizes = typeof(EditorWindow).Assembly.GetType("UnityEditor.GameViewSizes");
+        var all = typeof(ScriptableSingleton<>).MakeGenericType(sizes).GetProperty("instance").GetValue(null);
+        var group = sizes.GetProperty("currentGroup", Any).GetValue(all);
+        var names = (string[])group.GetType().GetMethod("GetDisplayTexts", Any).Invoke(group, null);
+        view.GetType().GetProperty("selectedSizeIndex", Any).SetValue(view, Array.FindIndex(names, n => n.StartsWith("16:9")));
+        view.Focus();
+    }
+
+    static string Beats()
+    {
+        var b = beats.OrderBy(x => x).ToArray();
+        return b.Length == 0 ? "no beats" : $"window update: middle {b[b.Length / 2]:0.0} ms, slow {b[b.Length * 95 / 100]:0.0}, worst {b[^1]:0.0}, in front {UnityEditorInternal.InternalEditorUtility.isApplicationActive}";
+    }
+
     static void Write(string path, string text)
     {
         try { File.AppendAllText(path, text); } catch (IOException) { }
@@ -28,6 +76,11 @@ public static class Live
 
     static void Look()
     {
+        // How evenly the window runs: the time between the last 600 updates, shown by "state".
+        double time = EditorApplication.timeSinceStartup;
+        if (beat > 0) beats.Add((time - beat) * 1000);
+        beat = time;
+        if (beats.Count > 600) beats.RemoveAt(0);
         if (EditorApplication.isPlaying && !EditorApplication.isPaused && !UnityEditorInternal.InternalEditorUtility.isApplicationActive)
         {
             // Unity rests while its window is behind others; the live test must go on.
@@ -49,11 +102,13 @@ public static class Live
                 case "refresh": AssetDatabase.Refresh(); break;
                 case "build": Setup.Build(); break;
                 case "play": EditorApplication.EnterPlaymode(); break;
-                case "state": Write(Answer, $"playing {EditorApplication.isPlaying} paused {EditorApplication.isPaused} frame {Time.frameCount} time {Time.time:0.00} hero {(Hero.One ? Hero.One.transform.position.ToString() : "none")} foes {Foe.Left} autopilot {UnityEngine.Object.FindAnyObjectByType<Autopilot>()}\n"); break;
+                case "state": Write(Answer, $"playing {EditorApplication.isPlaying} paused {EditorApplication.isPaused} frame {Time.frameCount} time {Time.time:0.00} hero {(Hero.One ? Hero.One.transform.position.ToString() : "none")} foes {Foe.Left} autopilot {UnityEngine.Object.FindAnyObjectByType<Autopilot>()}\n{Beats()}\n"); break;
                 case "demo": EditorApplication.isPaused = false; EditorApplication.ExecuteMenuItem("Window/General/Game"); File.WriteAllText("Logs/demo.txt", ""); EditorApplication.EnterPlaymode(); break;
                 case "stop": EditorApplication.ExitPlaymode(); break;
                 case "quit": Write(Answer, "quit ok\n"); AssetDatabase.SaveAssets(); EditorApplication.Exit(0); return;
-                case "window": Write(Answer, $"dark {EditorGUIUtility.isProSkin} scale {EditorGUIUtility.pixelsPerPoint} text {EditorPrefs.GetInt("EditorTextRenderingMode", -1)} idle {EditorPrefs.GetInt("ApplicationIdleTime", -1)} mode {EditorPrefs.GetInt("InteractionMode", -1)}\n"); break;
+                case "window": Write(Answer, $"dark {EditorGUIUtility.isProSkin} scale {EditorGUIUtility.pixelsPerPoint} text {TextMode.Invoke(null, null)} idle {EditorPrefs.GetInt("ApplicationIdleTime", -1)} mode {EditorPrefs.GetInt("InteractionMode", -1)}\n"); break;
+                case "layout BigGame": case "layout Old": Layout(word.Substring(7)); break;
+                case "text SDF": case "text Bitmap": SetTextMode(word.Substring(5)); break;
                 default: throw new ArgumentException("Unknown command " + word);
             }
             Write(Answer, word + " ok\n");
