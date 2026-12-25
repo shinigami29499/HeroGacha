@@ -21,7 +21,12 @@ No hired animator, no paid assets, no Spine licence. Only assets whose licence a
 2. One battle with that hero: idle, light attack, heavy attack, skill, hurt.
 3. More heroes only if the owner likes that one.
 
-## STOP: read this first
+## New direction (26 December 2026): still paintings
+The owner chose "Change the game": heroes are still paintings; camera, depth, light and effects do all the moving. Nobody walks or kicks.
+- Test battle: `D:\AnimeArt\still\demo` (serve it on port 3021): `battle.js` holds the timing, depth shader, ink frame on the hit, sounds. Paintings are our own designs, made by `D:\AnimeArt\still.json`; `depth.py` makes the depth pictures from hand-set outlines.
+- Wait for the owner's verdict on this test before building anything in Unity.
+
+## STOP: read this first (about animated bodies)
 The owner rejected the captured-motion demo on 26 December 2026: movement, look, impact and the whole direction. Their bar is "nearly the same art" as Chaos Zero Nightmare or Epic Seven, and they want only free. Those two do not fit together: every free route was tried and refused. Do not start another free art test. First the owner must choose: pay for one hero, or change the kind of game.
 
 ## Method shown on 26 December 2026 (REJECTED by the owner)
