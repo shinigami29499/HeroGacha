@@ -67,13 +67,13 @@ public class Celeste
     }
     static Vector3 Way(Fighter a, Fighter b) { var d = b.transform.position - a.transform.position; d.y = 0; return d; }
 
-    /// <summary>Her skills as the player reads them, in the order of Kit.skills, then the passive of the healer. The marks in brackets are explained in Glossary.</summary>
+    /// <summary>Her skills as the player reads them, in the order of Kit.skills, then the passive of the healer. The marks in brackets and the numbers (@) are explained in Glossary; how to write stands in Design/WORDS.md.</summary>
     public static readonly (string name, string tag, string text)[] Texts =
     {
-        ("Third Light", "Passive", $"[on:Every third attack:] also [heal:heals] the ally with the least health by [n:{Third * 100:0}%]."),
-        ("Sanctuary", "Skill", $"Holy petals rise around her and the ally in most danger for [n:{SanctuaryTime:0} s].\n[block:Blocks] every blow and shot.\n[knock:Knocks away] enemies who come close."),
-        ("Unbroken Vow", "Passive", $"[on:At {Lines[0] * 100:0}% and {Lines[1] * 100:0}% health:] the blow stops there. She [safe:cannot be hurt] for a moment, enemies nearby are [stun:stunned].\n[dim:Each once in {VowRest:0} s.]"),
-        ("Return to Light", "Ultimate", $"[revive:Revives] a fallen ally with [n:{Back * 100:0}%] health.\n[on:If nobody is down:] [heal:heals] the weakest by [n:{Mend * 100:0}%].\nThen [resist:resistance] and healing for [n:{BlessTime:0} s]."),
+        ("Third Light", "Passive", "[on:Every third attack:] [heal:heals] the ally with the [weak:lowest health] by [n:@third%].\n[dim:Heals herself only if nobody else is hurt.]"),
+        ("Sanctuary", "Skill", "[on:When enemies are close:] petals protect her and the ally in most danger for [n:@shelter s].\nThey [block:block] every hit and shot.\n[near m=@shelterwide:Enemies nearby] are [knock:knocked away] and [stun s=@shelterstun:stunned] for [n:@shelterstun s]."),
+        ("Unbroken Vow", "Passive", "[on:At @vowfirst% and @vowsecond% health:] damage stops there. [safe s=@vowsafe:Immune] for [n:@vowsafe s].\n[knock:Knocks away] and [stun s=@vowstun:stuns] [near m=@vowwide:enemies nearby] for [n:@vowstun s].\n[dim:Each once in @vowrest s.]"),
+        ("Return to Light", "Ultimate", "[on:If an ally is down:] [revive p=@back:revives] one with [n:@back%] health.\n[on:If nobody is down:] [heal:heals] the ally with the [weak:lowest health] by [n:@grace%].\nThen for [n:@light s]: [n:@lightguard%] [less p=@lightguard s=@light:less damage taken], [heal:heals] [n:@lightmend%] every second."),
         ("Gentle Flame", "Healer passive", "[heal:Heals] herself by [n:@mend%] of full health every second."),
     };
 }

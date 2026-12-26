@@ -50,14 +50,20 @@ public partial class Hero : Ranked
     // What supporters give to everybody: until when it lasts.
     static float songEnd, blessEnd, wallEnd;
     public static bool Sung => Time.time < songEnd; public static bool Blessed => Time.time < blessEnd; public static bool Walled => Time.time < wallEnd;
-    float Haste => (1 + Faster * Stacks) * (Sung ? 1.25f : 1) * (Blessed ? 1.4f : 1); float Might => Kit.might * (1 + Stronger * Stacks) * (Blessed ? 1.3f : 1) * Wrath;
+    float Haste => (1 + Faster * Stacks) * (Sung ? SongHaste : 1) * (Blessed ? BlessHaste : 1); float Might => Kit.might * (1 + Stronger * Stacks) * (Blessed ? BlessMight : 1) * Wrath;
     public override float Normal => 9 * Might;                      // the middle of the chain without its last blow
     public override Defence Toughness => Kit.Far ? Defence.HeroAfar : Defence.Hero;
-    protected override float Soak => Kit.soak * (Walled ? .4f : 1) * (1 - Kit.EmberGuard * Ember) * (Hallowed ? 1 - Celeste.BlessGuard : 1);
+    protected override float Soak => Kit.soak * (Walled ? WallSoak : 1) * (1 - Kit.EmberGuard * Ember) * (Hallowed ? 1 - Celeste.BlessGuard : 1);
     /// <summary>How far her Last Ember is awake: 0 at full health, 1 at a fifth of it and below. It counts for blows, skills and the burn she lights, and for every blow, shot and lightning against her; not for shots the dome sends back, nor for burn and poison on her.</summary>
     public float Ember => Kit.Ember(Health / maxHealth); float Wrath => 1 + Kit.EmberMight * Ember;
 
     const float DomeTime = 1.5f, HealTime = 4, HealRate = 5, SlamWide = 3.4f, SlamStun = 2.4f, FistStun = 1.2f;
+    // Numbers the skill texts name as well (Glossary.Fact reads them by their names).
+    const float DomeStun = 1.6f, SlamBurn = 4, SlamFire = 6;          // stun of whoever strikes the dome; burn of Dragon Flame: seconds, damage a second
+    const float KnightHeal = 2, WallTime = 6, WallSoak = .4f, WallPart = .5f, WallMore = .8f;          // knight: health for a hit; Dragon Wall: seconds, part of the damage that comes through, part of the damage of the slam, metres it reaches further
+    const int Strikes = 5, RainBalls = 10, Sharp = 3, Fans = 3, Fan = 7;          // blows of the hunt; balls of the rain; every so many arrows one is stronger; fans of the storm, arrows of each
+    const float BallWide = 1.2f, BallBurn = 3, BallFire = 4, RainWide = 1.15f, RainBurn = 3, RainFire = 4, SharpTimes = 2;          // fireball and rain: metres, seconds of burn, damage a second; the stronger arrow: times the damage
+    const float SongTime = 5, SongHaste = 1.25f, BlessTime = 8, BlessHaste = 1.4f, BlessMight = 1.3f, InnerFire = 1.2f;          // supporter: seconds, times the speed, times the damage, times the mana
     public float Wait { get; private set; } float healing, spark;    // Wait: seconds until skill 2 works again
     public float Power { get; private set; }                         // 0..1, full = the ultimate is ready
     /// <summary>Ultimates are used by themselves as soon as they are worth it.</summary>
@@ -96,7 +102,7 @@ public partial class Hero : Ranked
     {
         if (job == Job.Warrior) { Stacks = Mathf.Min(Most, Stacks + 1); fresh = Fresh; }
         if (job == Job.Warrior && loss * Kit.EmberLeech * Ember is > 0 and var drunk) { bool hurt = Health < maxHealth - .5f; Heal(drunk); if (hurt) Kindle.Back(this, other.transform.position + Vector3.up * .7f, drunk); }          // Last Ember: life steal
-        if (job == Job.Knight) Heal(2); if (!casting) Power = Mathf.Min(1, Power + .012f);
+        if (job == Job.Knight) Heal(KnightHeal); if (!casting) Power = Mathf.Min(1, Power + .012f);
     }
 
     public void Heal(float much) { if (!Alive) return; much = Mathf.Min(much, maxHealth - Health); Health += much; Texts.Number(this, much, Texts.Kind.Heal); Got?.Invoke(much); }
@@ -123,7 +129,7 @@ public partial class Hero : Ranked
         if (guard < 0) return false;
         Face(by.transform.position - transform.position); var away = -Aim;
         Shove(away * 1.2f, .08f); Fx.Block(point, away, true, this); Fx.Dust(transform.position, away, 5); Shake(.2f, .35f, .28f);
-        by.Stagger(-away * 4.5f, 1.6f); prey = by; open = 1.4f; Blocks++; Texts.Say(this, Texts.Block, Texts.Event);
+        by.Stagger(-away * 4.5f, DomeStun); prey = by; open = 1.4f; Blocks++; Texts.Say(this, Texts.Block, Texts.Event);
         return true;
     }
 
@@ -176,13 +182,13 @@ public partial class Hero : Ranked
         var at = transform.position + Aim * .5f + Vector3.up * .55f; Slams++; bool knight = job == Job.Knight, lead = this == One; Fx.Dust(transform.position, Aim, knight ? 14 : 6);
         if (knight) { Fx.Quake(at, Right ? 1 : -1, Tone, .8f); FollowCam.Kick(lead ? .5f : .15f); if (lead) Fx.Slow(.30f, .30f); } else Fx.Slam(at, Right ? 1 : -1, Tone, dragon, 1, lead);
         dragon = null;          // from here on the effect leads it
-        var hard = Quake; hard.damage *= Might; if (knight) { hard.damage *= .5f; wallEnd = Time.time + 6; Stand(1.6f); Fx.Shield(this, 1.6f); foreach (var h in Team) if (h != this && h.Alive) Fx.Bless(h.transform, 1.4f, 1.2f); }
+        var hard = Quake; hard.damage *= Might; if (knight) { hard.damage *= WallPart; wallEnd = Time.time + WallTime; Stand(1.6f); Fx.Shield(this, 1.6f); foreach (var h in Team) if (h != this && h.Alive) Fx.Bless(h.transform, 1.4f, 1.2f); }
         foreach (var f in All.ToArray())
-            if (f is Foe && f.Alive && Flat(f.transform.position - at).magnitude < SlamWide + (knight ? .8f : 0))
+            if (f is Foe && f.Alive && Flat(f.transform.position - at).magnitude < SlamWide + (knight ? WallMore : 0))
             {
                 f.Hurt(this, hard, f.transform.position + Vector3.up * .6f); if (!f.Alive) continue;
                 var off = Flat(f.transform.position - at); f.Stagger(off.normalized * Mathf.Lerp(5, 2.2f, off.magnitude / SlamWide), SlamStun);          // whoever stood close is thrown further
-                if (!knight) f.Ignite(this, 4, 6 * Wrath);
+                if (!knight) f.Ignite(this, SlamBurn, SlamFire * Wrath);
             }
     }
 
@@ -214,8 +220,8 @@ public partial class Hero : Ranked
         var from = transform.position + Aim * .55f + Vector3.up * .85f;
         switch (job)
         {
-            case Job.Mage: StartCoroutine(Bolt(foe, from, 8.5f, .30f, Kit.shot, 1.2f, 3)); break;
-            case Job.Ranger: StartCoroutine(Bolt(foe, from, 15, shots % 3 == 0 ? .19f : .13f, Kit.shot * (shots % 3 == 0 ? 2 : 1), 0, 0)); break;
+            case Job.Mage: StartCoroutine(Bolt(foe, from, 8.5f, .30f, Kit.shot, BallWide, BallBurn)); break;
+            case Job.Ranger: StartCoroutine(Bolt(foe, from, 15, shots % Sharp == 0 ? .19f : .13f, Kit.shot * (shots % Sharp == 0 ? SharpTimes : 1), 0, 0)); break;
             case Job.Healer: Shine(foe); break;
             default: StartCoroutine(Bolt(foe, from, 9.5f, .16f, Kit.shot, 0, 0)); break;
         }
@@ -232,7 +238,7 @@ public partial class Hero : Ranked
             if (foe && foe.Alive && (foe.transform.position + Vector3.up * .7f - at).magnitude < .30f + speed * Time.deltaTime)
             {
                 if (wide > 0) { Fx.Boom(at, wide * .75f); foreach (var f in All.ToArray()) if (f is Foe && f != foe && f.Alive && Flat(f.transform.position - at).magnitude < wide) f.Hurt(this, s, f.transform.position + Vector3.up * .7f); }
-                foe.Hurt(this, s, at); if (burn > 0) foe.Ignite(this, burn, 4); yield break;
+                foe.Hurt(this, s, at); if (burn > 0) foe.Ignite(this, burn, BallFire); yield break;
             }
             yield return null;
         }
@@ -312,7 +318,7 @@ public partial class Hero : Ranked
 
     IEnumerator Rain()
     {
-        for (int i = 0; i < 10; i++)
+        for (int i = 0; i < RainBalls; i++)
         {
             var near = All.Where(f => f is Foe && f.Alive && Flat(f.transform.position - transform.position).magnitude < 10).ToArray(); if (near.Length == 0) break;
             var foe = near[i % near.Length]; var spot = foe.transform.position + Flat(Random.insideUnitSphere) * .35f; spot.y = 0; StartCoroutine(Drop(spot)); yield return new WaitForSeconds(.13f);
@@ -322,16 +328,16 @@ public partial class Hero : Ranked
             var from = spot + new Vector3(-1.6f, 5, .8f); float own = Random.Range(0, 50f); var way = (spot - from).normalized;
             for (float t = 0; t < .42f; t += Time.deltaTime) { Fx.Comet(Vector3.Lerp(from, spot, t * t / (.42f * .42f)), way, .34f, own); yield return null; }
             Fx.Erupt(spot, Tone, .95f); Fx.Boom(spot + Vector3.up * .3f, .8f); FollowCam.Kick(.12f); var s = Strong(new Strike { damage = 20, freeze = .06f, push = 2, weight = 0 });
-            foreach (var f in All.ToArray()) if (f is Foe && f.Alive && Flat(f.transform.position - spot).magnitude < 1.15f) { f.Hurt(this, s, f.transform.position + Vector3.up * .6f); f.Ignite(this, 3, 4); }
+            foreach (var f in All.ToArray()) if (f is Foe && f.Alive && Flat(f.transform.position - spot).magnitude < RainWide) { f.Hurt(this, s, f.transform.position + Vector3.up * .6f); f.Ignite(this, RainBurn, RainFire); }
         }
     }
 
     IEnumerator Storm()
     {
-        for (int round = 0; round < 3; round++)
+        for (int round = 0; round < Fans; round++)
         {
             var foe = Pick(); var dir = foe ? Flat(foe.transform.position - transform.position).normalized : Aim; Face(dir);
-            for (int i = -3; i <= 3; i++) StartCoroutine(Arrow(Quaternion.AngleAxis(i * 9 + (round - 1) * 4, Vector3.up) * dir, i % 3 == 0)); FollowCam.Kick(.08f); yield return new WaitForSeconds(.22f);
+            for (int i = -(Fan / 2); i <= Fan / 2; i++) StartCoroutine(Arrow(Quaternion.AngleAxis(i * 9 + (round - 1) * 4, Vector3.up) * dir, i % 3 == 0)); FollowCam.Kick(.08f); yield return new WaitForSeconds(.22f);
         }
         IEnumerator Arrow(Vector3 dir, bool trace)          // trace: only some leave a mark, 21 would be too many
         {
@@ -349,17 +355,17 @@ public partial class Hero : Ranked
     /// <summary>Supporter: fire winds up around every hero.</summary>
     IEnumerator Bless()
     {
-        blessEnd = Time.time + 8; foreach (var h in Team.ToArray()) { if (h.Alive) Fx.Bless(h.transform, 1.2f); yield return new WaitForSeconds(.05f); }
+        blessEnd = Time.time + BlessTime; foreach (var h in Team.ToArray()) { if (h.Alive) Fx.Bless(h.transform, 1.2f); yield return new WaitForSeconds(.05f); }
     }
 
     /// <summary>The assassin: from enemy to enemy.</summary>
     IEnumerator Hunt()
     {
-        for (int i = 0; i < 5 && Alive; i++)
+        for (int i = 0; i < Strikes && Alive; i++)
         {
             var foe = Pick(); if (!foe) break; var side = Flat(transform.position - foe.transform.position).normalized; if (side == Vector3.zero) side = Vector3.left;
             Fx.Shade(this, Tone, .22f, .30f, true, .55f, .4f, 0, .05f); walker.enabled = false; transform.position = foe.transform.position - side * .85f + Vector3.up * .02f; walker.enabled = true;
-            Cancel(); var s = i == 4 ? Combo[4] : Kicks[i % 2]; s.windup = .11f; s.hold = .05f; s.recover = .08f; s.damage = 24; s.freeze = .05f; s.step = 0; s.stay = true; Attack(s, foe);
+            Cancel(); var s = i == Strikes - 1 ? Combo[4] : Kicks[i % 2]; s.windup = .11f; s.hold = .05f; s.recover = .08f; s.damage = 24; s.freeze = .05f; s.step = 0; s.stay = true; Attack(s, foe);
             for (float t = 0; t < .24f; t += Time.deltaTime) yield return null;
         }
         casting = false;
@@ -421,7 +427,7 @@ public partial class Hero : Ranked
     {
         float dt = Time.deltaTime; bool leads = this == One; Light(leads ? 1 : 2); Grapple(); Hallow(dt);
         open -= dt; next -= dt; Wait = Mathf.Max(0, Wait - dt);
-        if (!casting && Foe.Left > 0) Power = Mathf.Min(1, Power + dt / Kit.charge * (Team.Any(h => h.job == Job.Supporter && h.Alive) ? 1.2f : 1));
+        if (!casting && Foe.Left > 0) Power = Mathf.Min(1, Power + dt / Kit.charge * (Team.Any(h => h.job == Job.Supporter && h.Alive) ? InnerFire : 1));
         if ((fresh -= dt) < 0) Stacks = 0;
         if (Kit.mend > 0) Heal(maxHealth * Kit.mend * dt);
         if (healing > 0 && Alive && guard < 0) { bool hurt = Health < maxHealth - 1; if (healing >= HealTime && hurt) Fx.Cure(transform); healing -= dt; Heal(HealRate * dt); if (hurt && (spark -= dt) < 0) { spark = .22f; Fx.Mend(transform.position, .8f); } }          // it begins when the dome falls, or nobody would see it
@@ -516,7 +522,7 @@ public partial class Hero : Ranked
     {
         if (!Can(Kit.Active)) return;
         if (Kit.second == Kit.Second.Leap && foe && far < 1.7f) { Wait = Kit.rest; var away = Flat(transform.position - foe.transform.position).normalized; if (Mathf.Abs(transform.position.x + away.x * 3) > Edge) away.x = -away.x; Roll((away + Vector3.back * (transform.position.z * .3f)).normalized); }
-        if (Kit.second == Kit.Second.Song && foe && far < 8) { Wait = Kit.rest; songEnd = Time.time + 5; foreach (var h in Team) if (h.Alive) Fx.Bless(h.transform, .7f, .6f); }
+        if (Kit.second == Kit.Second.Song && foe && far < 8) { Wait = Kit.rest; songEnd = Time.time + SongTime; foreach (var h in Team) if (h.Alive) Fx.Bless(h.transform, .7f, .6f); }
         if (Kit.second == Kit.Second.Sanctuary) Shelter_();
     }
 
