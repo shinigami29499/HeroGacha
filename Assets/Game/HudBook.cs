@@ -15,21 +15,18 @@ public partial class Hud
     class Large { public string page; public Slab on; public string file; public Rect part; public Func<Pic> old; public Texture held; }
     readonly List<Large> larges = new();
     void Late(string page, Slab s, Kit k, string name, Func<Pic> old) => larges.Add(new Large { page = page, on = s, file = k.art == null ? null : File(k, name), part = s.part, old = old });
-    /// <summary>Loads the pictures of this page and gives back those of all others.</summary>
+    /// <summary>Loads the pictures of this page. They are given back when nothing of the page is seen any more (Away).</summary>
     void Hold(string page)
     {
         foreach (var l in larges)
         {
             if (l.page != page || l.on.picture) continue; l.held = l.file == null ? null : Resources.Load<Texture>(l.file); var p = l.held ? new Pic { from = l.held, part = l.part } : l.old(); l.on.picture = p.from; l.on.part = p.part; l.on.SetAllDirty();
         }
-        foreach (var l in larges) if (l.page != page) Leave(l);
     }
     void Leave(Large l)
     {
         if (!l.on.picture) return; l.on.picture = null; l.on.SetAllDirty(); var t = l.held; l.held = null; if (!t) return; foreach (var x in larges) if (x.held == t) return; Resources.UnloadAsset(t);          // another page may still show the same drawing
     }
-    /// <summary>A page is made anew: its pictures go first.</summary>
-    void Forget(string page, ref RectTransform it) { foreach (var l in larges) if (l.page == page) Leave(l); larges.RemoveAll(l => l.page == page); if (it) { it.gameObject.SetActive(false); Destroy(it.gameObject); it = null; } }
 
     /// <summary>Only for checks: how many large pictures a page has ("hero" or "heroes"), how many show their drawing now, how many show nothing, and how many of the drawings are in memory (known by name and size).</summary>
     public static (int all, int drawn, int empty, int loaded) Larges(string page = "hero")
@@ -114,7 +111,7 @@ public partial class Hud
 
     void Book()
     {
-        if (book && built == Glass()) return; Forget("hero", ref book); var k = Kit.Of(shown); var e = Element(k); built = Glass(); fits.Clear(); ruler = Prose.Ruler(plain, heavy, built.Item3);
+        if (book && built == Glass()) return; Forget("hero", ref book); var k = Kit.Of(shown); var e = Element(k); built = Glass(); fits.Clear(); bool light = e.sign == "light"; Color plate = light ? new Color(.97f, .82f, .47f) : new Color(.94f, .478f, .11f), frame = light ? new Color(1, .87f, .55f) : new Color(1, .698f, .243f), onPlate = light ? Ink : Color.white; ruler = Prose.Ruler(plain, heavy, built.Item3);
         var all = Hall("Hero", out book); bookBack = Header(all, "back", "Heroes", () => Open("heroes")); Where_(all);
         // The clear pane that catches the finger lies over the cards, but below nothing that can be touched.
         hint = null; var words = new List<Hint.Word>();
@@ -150,13 +147,13 @@ public partial class Hud
 
         void Tall(float x, float w, Skill s, bool great)
         {
-            var from = new Vector2(x, CardsY); var r = At(all, x, CardsY, w, CardsH); const float round = 14, left = 26, foot = 28; float inner = w - left - 20; var line = great ? new Color(1, .698f, .243f) : s.auto ? Sky : Fire;
-            Flat(At(r, 0, 6, w, CardsH), great ? new Color(.80f, .34f, .10f, .62f) : new Color(.1f, .1f, .18f, .38f)).Round(round).Soft(great ? 38 : 26); Flat(At(r, 0, 0, w, CardsH), Deep).Round(round);
+            var from = new Vector2(x, CardsY); var r = At(all, x, CardsY, w, CardsH); const float round = 14, left = 26, foot = 28; float inner = w - left - 20; var line = great ? frame : s.auto ? Sky : Fire;
+            Flat(At(r, 0, 6, w, CardsH), great ? light ? new Color(.74f, .58f, .26f, .55f) : new Color(.80f, .34f, .10f, .62f) : new Color(.1f, .1f, .18f, .38f)).Round(round).Soft(great ? 38 : 26); Flat(At(r, 0, 0, w, CardsH), Deep).Round(round);
             float full = w * Long, cut = great ? 24 : 0, seen = Mathf.Min(CardsH, full - cut); Late("hero", Draw(At(r, 0, 0, w, seen), null, new Rect(0, 1 - (cut + seen) / full, 1, seen / full), Color.white).Round(round), k, "skill" + Array.IndexOf(k.skills, s), () => OldSkill(s, w / seen));
             // The text stands at the foot of the card; a longer one reaches further up.
             float big = Title(s.name, great ? 42 : 34, inner), head = big + 41; const float highest = 270; float room = CardsH - foot - highest - head; var p = Best(s.text, inner, room, great ? 25 : 24); Note(s.name, p, room); float y = Mathf.Min(great ? 492 : 430, CardsH - foot - head - p.high);
             float fade = y - 120; Flat(At(r, 0, fade, w, CardsH - fade), A(Deep, 0)).Foot(Deep).Ramp(0, 132 / (CardsH - fade)).Round(round).free = true;
-            Word(At(r, left, y, inner, big), s.name, (int)big, great ? new Color(1, .784f, .31f) : White, thick: true, dark: false); Word(At(r, left, y + big + 6, inner, 24), great ? "ULTIMATE" : s.auto ? "AUTO SKILL" : "SKILL", 20, great ? Glossary.Burn : Glossary.Event, thick: true, dark: false); Write(r, from, left, y + head, p);
+            Word(At(r, left, y, inner, big), s.name, (int)big, great ? new Color(1, .784f, .31f) : White, thick: true, dark: false); Word(At(r, left, y + big + 6, inner, 24), great ? "ULTIMATE" : s.auto ? "AUTO SKILL" : "SKILL", 20, great ? light ? plate : Glossary.Burn : Glossary.Event, thick: true, dark: false); Write(r, from, left, y + head, p);
             Cost(r, from, great ? "100" : k.rest.ToString("0.#"), great ? "[mana:mana]" : "[wait:sec]", great); Flat(At(r, 0, 0, w, CardsH), s.auto || great ? line : A(line, .8f)).Round(round).Line(great ? 4 : 3);
         }
         float Title(string text, float size, float width) => Mathf.Floor(Mathf.Min(size, size * width / Mathf.Max(1, Measure(text, size))));
@@ -164,15 +161,15 @@ public partial class Hud
         // What it costs, in the upper corner, never beside the name.
         void Cost(RectTransform r, Vector2 from, string number, string unit, bool great)
         {
-            float n = Measure(number, 38); var p = Passage.Lay(unit, k, 200, Smallest, ruler, great ? Color.white : null); var c = At(r, 16, 16, 14 + n + 8 + p.wide + 14, 60); Flat(c, great ? new Color(.94f, .478f, .11f, .95f) : new Color(.047f, .04f, .08f, .88f)).Round(12);
-            Word(At(c, 14, 0, n, 60), number, 38, Color.white, thick: true, dark: false); Write(c, from + new Vector2(16, 16), 14 + n + 8, 19, p);
+            float n = Measure(number, 38); var p = Passage.Lay(unit, k, 200, Smallest, ruler, great ? onPlate : null); var c = At(r, 16, 16, 14 + n + 8 + p.wide + 14, 60); Flat(c, great ? A(plate, .95f) : new Color(.047f, .04f, .08f, .88f)).Round(12);
+            Word(At(c, 14, 0, n, 60), number, 38, great ? onPlate : Color.white, thick: true, dark: false); Write(c, from + new Vector2(16, 16), 14 + n + 8, 19, p);
         }
 
         void Lying(float y, Skill s)
         {
             const float x = 1382, w = 468, h = (CardsH - 2 * 18) / 3, round = 14, wide = 152, left = 168, inner = w - left - 14; var from = new Vector2(x, y); var r = At(all, x, y, w, h); bool own = s == k.Own, bare = own || !Drawn(k, s);
             Flat(At(r, 0, 5, w, h), new Color(.1f, .1f, .18f, .38f)).Round(round).Soft(26); Flat(At(r, 0, 0, w, h), Deep).Round(round);
-            if (bare) { Flat(At(r, 32, (h - 96) / 2, 96, 96), own ? new Color(.94f, .478f, .11f) : new Color(.20f, .16f, .19f)).Cut(16); Sign(At(r, 48, (h - 64) / 2, 64, 64), s.icon, Color.white); }
+            if (bare) { Flat(At(r, 32, (h - 96) / 2, 96, 96), own ? plate : new Color(.20f, .16f, .19f)).Cut(16); Sign(At(r, 48, (h - 64) / 2, 64, 64), s.icon, own ? onPlate : Color.white); }
             else
             {
                 // The heart of the drawing, large enough to be read in the small field.
@@ -180,7 +177,7 @@ public partial class Hud
             }
             string tag = own ? s.tag.ToUpperInvariant() : s.tag == "Passive" ? "" : s.tag.ToUpperInvariant(); float big = Title(s.name, 28, inner), top = 16 + big + 9; Word(At(r, left, 16, inner, big), s.name, (int)big, White, thick: true, dark: false);
             if (tag != "") { Word(At(r, left, top - 3, inner, 24), tag, 20, own ? new Color(.957f, .76f, .353f) : Dim, thick: true, dark: false); top += 27; }
-            float room = h - 14 - top; var p = Best(s.text, inner, room, 22); Note(s.name, p, room); Write(r, from, left, top, p); Flat(At(r, 0, 0, w, h), own ? new Color(.94f, .478f, .11f) : A(White, .5f)).Round(round).Line(own ? 3 : 2);
+            float room = h - 14 - top; var p = Best(s.text, inner, room, 22); Note(s.name, p, room); Write(r, from, left, top, p); Flat(At(r, 0, 0, w, h), own ? plate : A(White, .5f)).Round(round).Line(own ? 3 : 2);
         }
 
         // The panel with the explanation. One for all words; only its letters change.

@@ -95,5 +95,5 @@ public class Arena : MonoBehaviour
         f.home = at.z + i; f.maxHealth = foe.maxHealth * Foe.Hard * (giant ? 6 : f.job == Job.Knight ? 1.4f : f.job == Job.Assassin ? .6f : 1); if (giant) { f.Giant = true; f.transform.localScale = Vector3.one * 1.45f; } f.gameObject.SetActive(true); return f;
     }
 
-    public static void Restart() { Fx.Paused = false; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); }
+    public static void Restart() { Hud.Part(); Fx.Paused = false; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); }
 }
