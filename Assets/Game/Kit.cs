@@ -36,7 +36,7 @@ public class Kit
             S("Rising Flame", "Passive", "fist", "Every hit raises attack speed by 5% and damage by 4%, up to 12 times. Fades after 4 s without a hit."),
             S("Fire Dome", "7 s", "dome", "Rises by itself when a blow would hit. Stops it, stuns the attacker, throws shots back, then heals 20 health in 4 s."),
             S("Ember Step", "Passive", "step", "40% chance to step aside. After a step or a block she answers with a giant fist of fire."),
-            S("Dragon Flame", "100 mana", "dragon", "Leaps up, hangs in the air and slams down with the fire dragon. Stuns and burns everybody around.") },
+            S("Dragon Flame", "100 mana", "dragon", "Leaps up to 7 m, hangs in the air and dives with the fire dragon into the thickest crowd. Stuns and burns everybody around.") },
             Own = S("Last Ember", "Warrior passive", "warrior", $"Grows as health falls. At {EmberFull * 100:0}% health: {EmberMight * 100:0}% more damage, {EmberGuard * 100:0}% less taken, {EmberLeech * 100:0}% of the damage dealt comes back as health.") },
         new() { job = Job.Knight, role = Role.Melee, about = "Stands in front and takes the blows.", health = 210, might = .75f, soak = .55f, pace = 5, interval = 1.05f, evade = .08f, rest = 7, charge = 22, second = Second.Dome, skills = new[] {
             S("Guard Breaker", "Attack", "hammer", "Steady heavy blows. Each hit gives back 2 health."),
