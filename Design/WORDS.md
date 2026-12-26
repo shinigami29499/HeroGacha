@@ -20,7 +20,7 @@ One session writes all of them: `Kit.cs` and `Celeste.cs` (skills), `Glossary.cs
 
 - `[stun:Stuns]`: the word in its colour, with its explanation.
 - `[near m=@vowwide:Enemies nearby]`: the same, and the explanation tells how far this skill reaches. Only metres, and only for `area` and `near`, because the skill text does not say them.
-- `[on:After a dodge:]` when; `[n:12]` a number; `[dim:...]` a quiet addition. No mark inside a mark.
+- `[on:After evading:]` when; `[n:12]` a number; `[dim:...]` a quiet addition. No mark inside a mark.
 - `@domestun`: a number out of the rules, listed in `Glossary.Fact`. Never type a number of the rules. A new rule gets a named constant, then a line in `Fact`.
 - Only in explanations: `{within $m m of|close to}`. The first part if the skill gives `m`, else the second. Without `|` it is left out. The sentence must be right both ways.
 
@@ -34,7 +34,7 @@ One session writes all of them: `Kit.cs` and `Celeste.cs` (skills), `Glossary.cs
 | `burn` | Burn | | `stacks` | Stacks |
 | `poison` | Poison | | `area` | Around the impact (m) |
 | `block` | Block | | `near` | Nearby, around a hero (m) |
-| `dodge` | Dodge | | `range` | Range |
+| `evade` | Evade | | `range` | Range |
 | `safe` | Invulnerable: cannot be damaged | | `mana` | Mana |
 | `immune` | Immune: not affected by something the skill names | | `wait` | Waiting time |
 | `less` | Less damage taken | | `ultimate` | Ultimate |
@@ -44,7 +44,7 @@ One session writes all of them: `Kit.cs` and `Celeste.cs` (skills), `Glossary.cs
 
 Immune and invulnerable are two things. Always say to what somebody is immune: "immune to stuns".
 
-Not used: resistance (say less damage taken), evade (dodge), cannot be hurt (invulnerable), knocked out (stunned).
+Not used: resistance (say less damage taken), dodge (evade), cannot be hurt (invulnerable), knocked out (stunned).
 
 ## Good and bad
 

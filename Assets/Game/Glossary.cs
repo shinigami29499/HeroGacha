@@ -26,7 +26,7 @@ public static class Glossary
         E("poison", "Poison", "skull", Poison, "Loses health every second. Purple on the health bar is what it will still take."),
         // what keeps damage away
         E("block", "Block", "guard", Event, "The hit is stopped. It does no damage."),
-        E("dodge", "Dodge", "vanish", Event, "A quick step aside. The hit misses and does no damage."),
+        E("evade", "Evade", "vanish", Event, "Slips out of the way. The hit misses and does no damage."),
         E("safe", "Invulnerable", "wall", Event, "Cannot be damaged."),
         E("immune", "Immune", "lock", Event, "Not affected by what the skill names, for example a stun."),
         E("less", "Less damage taken", "knight", Event, "Hits do less damage. Burn and poison do as much as before."),
@@ -36,7 +36,7 @@ public static class Glossary
         E("revive", "Revive", "rebirth", Heal, "A fallen hero gets up again and fights on."),
         E("weak", "Lowest health", "health", Strong, "The one with the smallest part of full health left."),
         // blows
-        E("counter", "Counter", "fist", Event, "A strike back, right after a dodge or a block."),
+        E("counter", "Counter", "fist", Event, "A strike back, right after evading or blocking a hit."),
         E("crit", "Critical hit", "power", Number, "A lucky hit that does more damage. Burn and poison are never critical."),
         E("speed", "Attack speed", "fangs", Strong, "How fast attacks follow each other. It does not change how fast one walks."),
         E("stacks", "Stacks", "bless", Strong, "The same effect added up. The skill says how often, and when they are lost."),
