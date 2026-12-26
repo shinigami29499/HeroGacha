@@ -76,7 +76,7 @@ public static class Forge
         return m.Make();
     }
 
-    /// <summary>The plates of the barrier: hexagons and a few pentagons over a half ball. normal: middle of the plate; uv: 0 middle .. 1 rim, own number; uv2: place on the plate.</summary>
+    /// <summary>The plates of the barrier: hexagons and a few pentagons over a whole ball, each bent like the ball, so that its outline is round. normal: middle of the plate; uv: 0 middle .. 1 rim, own number; uv2: place on the plate.</summary>
     public static Mesh Plates()
     {
         const int f = 3; float g = (1 + Mathf.Sqrt(5)) / 2;
@@ -93,13 +93,18 @@ public static class Forge
         var v = new List<Vector3>(); var no = new List<Vector3>(); var uv = new List<Vector2>(); var on = new List<Vector2>(); var tri = new List<int>(); var dice = new System.Random(8);
         for (int i = 0; i < spots.Count; i++)
         {
-            var n = spots[i]; if (n.y < -.12f) continue;
+            var n = spots[i]; if (n.y < -.92f) continue;          // what never comes out of the floor is left out
             var x = Vector3.Cross(Mathf.Abs(n.y) > .95f ? Vector3.forward : Vector3.up, n).normalized; var y = Vector3.Cross(n, x); float own = (float)dice.NextDouble(); int first = v.Count;
             var rim = round[i]; rim.Sort((p, q) => Mathf.Atan2(Vector3.Dot(p, y), Vector3.Dot(p, x)).CompareTo(Mathf.Atan2(Vector3.Dot(q, y), Vector3.Dot(q, x))));
             float corner = 0; foreach (var p in rim) corner += Vector3.Distance(p, n) / rim.Count;
             void Put(Vector3 p, float d) { v.Add(p); no.Add(n); uv.Add(new Vector2(d, own)); on.Add(new Vector2(-Vector3.Dot(p, x), Vector3.Dot(p, y)) / corner); }
-            Put(n, 0); foreach (var p in rim) Put(p, 1);
-            for (int k = 0; k < rim.Count; k++) tri.AddRange(new[] { first, first + 1 + (k + 1) % rim.Count, first + 1 + k });
+            const int rings = 3, parts = 2; int round_ = rim.Count * parts; Put(n, 0);
+            for (int j = 1; j <= rings; j++) for (int k = 0; k < round_; k++) { var edge = Vector3.Lerp(rim[k / parts], rim[(k / parts + 1) % rim.Count], k % parts / (float)parts); Put(Vector3.Lerp(n, edge, j / (float)rings).normalized, j / (float)rings); }
+            for (int k = 0; k < round_; k++)
+            {
+                int next = (k + 1) % round_; tri.AddRange(new[] { first, first + 1 + next, first + 1 + k });
+                for (int j = 1; j < rings; j++) { int a = first + 1 + (j - 1) * round_, b = a + round_; tri.AddRange(new[] { a + k, a + next, b + next, a + k, b + next, b + k }); }
+            }
         }
         if (Vector3.Dot(Vector3.Cross(v[tri[1]] - v[tri[0]], v[tri[2]] - v[tri[0]]), no[0]) < 0) tri.Reverse();
         return new Mesh { vertices = v.ToArray(), normals = no.ToArray(), uv = uv.ToArray(), uv2 = on.ToArray(), triangles = tri.ToArray(), bounds = new Bounds(Vector3.zero, Vector3.one * 6) };
