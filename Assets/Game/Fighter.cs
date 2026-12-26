@@ -14,6 +14,8 @@ public class Fighter : MonoBehaviour
 
     public float Health { get; protected set; }
     public bool Alive => Health > 0;
+    /// <summary>Dead, or knocked down and not up again yet.</summary>
+    public bool Lying => !Alive || current == "fall" && stun > 0;
     public bool Safe { get; protected set; }          // cannot be hit (dodging)
     public bool Stunned => stun > 0;
 
@@ -553,7 +555,7 @@ public class Fighter : MonoBehaviour
         }
         if (flying && push.magnitude > 3) Bowl();
         stroll = move == null && !flying ? walk : Vector3.zero; var go = walk + push; go.y = 0;
-        if (!Safe) go += Apart();
+        if (!Safe && !Lying) go += Apart();          // nobody pushes a fallen body along
         walker.Move((go + Vector3.up * fall) * dt);
         var at = transform.position; transform.position = new Vector3(Mathf.Clamp(at.x, -Edge, Edge), at.y, Mathf.Clamp(at.z, Front_, Back));
         return free;
@@ -580,7 +582,7 @@ public class Fighter : MonoBehaviour
         var v = Vector3.zero;
         foreach (var f in All)
         {
-            if (f == this || !f.Alive || f.Safe || f.flying || flying) continue;
+            if (f == this || f.Lying || f.Safe || f.flying || flying) continue;
             var d = Flat(transform.position - f.transform.position); float far = d.magnitude, room = f.GetType() == GetType() ? .80f : .52f;
             if (far < room) v += (far < .01f ? Vector3.forward * (All.IndexOf(this) > All.IndexOf(f) ? 1 : -1) : d / far) * ((room - far) * 6);
         }
