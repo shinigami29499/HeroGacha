@@ -25,6 +25,8 @@ public static class Setup
     [MenuItem("Game/Build test fight")]
     public static void Build()
     {
+        // Rebuilt during play the scene comes out without its hero.
+        if (EditorApplication.isPlayingOrWillChangePlaymode) { Debug.LogError("Stop the game first, then build."); return; }
         Directory.CreateDirectory(Out);
         AssetDatabase.Refresh();
         Pipeline();
