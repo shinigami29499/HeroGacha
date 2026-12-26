@@ -12,7 +12,7 @@ public partial class Hud
     // ---------------------------------------------------------------- the large pictures
 
     /// <summary>A large picture. In memory only while its page is open. part: what is seen of the drawing.</summary>
-    class Large { public string page; public Slab on; public string file; public Rect part; public Func<Pic> old; public Texture held; public Slab film; public string loop, hero; }          // film, loop: the video over it (HudFilm.cs), only for the picture "portrait"
+    class Large { public string page; public Slab on; public string file; public Rect part; public Func<Pic> old; public Texture held; public Slab film; public string loop, hero; }          // film, loop: the moving card over it (HudFilm.cs), only for the picture "portrait"
     readonly List<Large> larges = new();
     void Late(string page, Slab s, Kit k, string name, Func<Pic> old) { var l = new Large { page = page, on = s, file = k.art == null ? null : File(k, name), part = s.part, old = old }; larges.Add(l); if (name == "portrait") Film(l, k); }
     /// <summary>Loads the pictures of this page. They are given back when nothing of the page is seen any more (Away).</summary>
