@@ -31,7 +31,7 @@ public class HolyShow : MonoBehaviour
                 case "vow1": Holy.Vow(healer, 1); break;
                 case "vow2": Holy.Vow(healer, 2); break;
                 case "grace": Holy.Grace(ally, 2.6f); break;
-                case "return": Holy.Return(ally, 2.4f, f => ((Hero)f).Rise(.5f)); break;
+                case "return": Holy.Return(ally, 2.4f, f => ((Hero)f).Rise(.5f, false)); break;
             }
             bool met = false; for (float t = 0; t < seconds; t += Time.deltaTime) { if (name == "sanctuary" && !met && t > 1.4f) { met = true; Holy.Met(ally, ally.transform.position + Vector3.right); } yield return null; }
         }
