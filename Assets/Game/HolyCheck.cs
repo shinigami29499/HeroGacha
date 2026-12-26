@@ -23,7 +23,7 @@ public static class HolyCheck
         // Who is kept where: everybody at full health, she and the ally at the share the check wants (below zero: left alone).
         float hers = 1, his = 1; void Nurse() { foreach (var f in Fighter.All) if (f != healer && f != ally) f.Leave(1); if (hers > 0) healer.Leave(hers); if (his > 0) ally.Leave(his); }
         IEnumerator Pass(float seconds) { for (float from = Time.time; Time.time - from < seconds;) { Nurse(); yield return null; } }
-        Foe Someone() { Foe best = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true, Giant: false, Dashing: false, Safe: false } x && (!best || Gap(x, healer) < Gap(best, healer))) best = x; return best; }
+        Foe Someone() { Foe best = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true, Giant: false, Dashing: false, Safe: false, Downed: false } x && (!best || Gap(x, healer) < Gap(best, healer))) best = x; return best; }
         IEnumerator Free() { for (float from = Time.time; Time.time - from < 8 && (healer.Sheltered || healer.Safe || healer.Stunned || healer.Striking || !Someone());) { Nurse(); yield return null; } }
         Vector3 Beside(float far) => healer.transform.position + (healer.transform.position.x > 0 ? Vector3.left : Vector3.right) * far;
         const float full = 999; Fighter.Strike Blow(float damage) => new() { damage = damage, push = 5, weight = 2, heavy = true, freeze = .05f };
@@ -44,10 +44,11 @@ public static class HolyCheck
 
         // Sanctuary, with an enemy at her side. From here on nobody uses a skill by himself.
         Hero.Plain = true; his = .5f; yield return Free(); var foe = Someone(); if (!foe) { log.WriteLine("celeste: WRONG, no enemy left"); yield break; }
-        foe.Put(Beside(.9f)); if (Gap(ally, healer) > Celeste.SanctuaryReach - 2) ally.Put(Beside(-2)); Nurse(); healer.Pray(false); int warded = 0; foreach (var h in Hero.Team) if (h.Sheltered) warded++; bool dizzy = foe.Dizzy; float had = healer.Health; healer.Hurt(foe, Blow(20), healer.transform.position + Vector3.up * .7f); float lost = had - healer.Health; yield return Pass(.4f); float off = Gap(foe, healer); yield return shot("celeste1");
+        foe.Put(Beside(.9f)); if (Gap(ally, healer) > Celeste.SanctuaryReach - 2) ally.Put(Beside(-2)); Nurse(); healer.Pray(false); int warded = 0; foreach (var h in Hero.Team) if (h.Sheltered) warded++; bool dizzy = foe.Dizzy; var stood = healer.transform.position; stood.y = 0; float had = healer.Health; healer.Hurt(foe, Blow(20), healer.transform.position + Vector3.up * .7f); float lost = had - healer.Health; yield return Pass(.4f); var lies = foe.transform.position; lies.y = 0; float off = (lies - stood).magnitude;          // from where she stood: while nobody uses a skill by himself she walks to her place beside the leader, perhaps past him
+        yield return shot("celeste1");
         bool behind = healer.Sheltered; had = healer.Health; Weather.Smite(healer.transform.position); log.WriteLine($"celeste, lightning on Sanctuary: took {had - healer.Health:0.0}, stunned {healer.Stunned} {Say(behind && had - healer.Health < .01f && !healer.Stunned)}");
         float up = 0; for (float from = Time.time; healer.Sheltered && Time.time - from < 5;) { Nurse(); yield return null; up = Time.time - from; }
-        log.WriteLine($"celeste, Sanctuary: around {warded} {Say(warded == 2)}, enemy beside her stunned {Say(dizzy)} and {off:0.0} m away {Say(off > 1.2f)}, a blow took {lost:0.0} {Say(lost < .01f)}, gone after {up + .47f:0.0} s {Say(up is > 1.8f and < 3.1f)}");
+        log.WriteLine($"celeste, Sanctuary: around {warded} {Say(warded == 2)}, enemy beside her stunned {Say(dizzy)} and thrown to {off:0.0} m {Say(off > 1.2f)}, a blow took {lost:0.0} {Say(lost < .01f)}, gone after {up + .47f:0.0} s {Say(up is > 1.8f and < 3.1f)}");
 
         // When she uses it: each reason by itself, a touch, not while she is stunned. Somebody else may get at her first, so every reason has a few tries.
         IEnumerator Reason(Celeste.Why why, float since, Action stage, float wait, bool[] came)
@@ -79,13 +80,15 @@ public static class HolyCheck
 
         // Unbroken Vow: one blow through both lines, a blow right after it, then fire down to the second line, then a small blow that nothing stops.
         yield return Free(); foe = Someone(); if (!foe) { log.WriteLine("celeste, vow: WRONG, no enemy left"); yield break; }
-        foe.Put(Beside(1)); hers = 1; Nurse(); hers = -1; float all = healer.maxHealth; int vows = Hero.Vows; healer.Hurt(foe, Blow(full), healer.transform.position + Vector3.up * .7f); float first = healer.Health / all; bool stands = !healer.Stunned && !healer.Lying, thrown = foe.Dizzy; healer.Hurt(foe, Blow(full), healer.transform.position); float kept = healer.Health / all;
+        foe.Put(Beside(1)); hers = 1; Nurse(); hers = -1; healer.Renew();          // a critical blow of an enemy may have used the vow a moment ago
+        float all = healer.maxHealth; int vows = Hero.Vows; healer.Hurt(foe, Blow(full), healer.transform.position + Vector3.up * .7f); float first = healer.Health / all; bool stands = !healer.Stunned && !healer.Lying, thrown = foe.Dizzy; healer.Hurt(foe, Blow(full), healer.transform.position); float kept = healer.Health / all;
         hers = .66f; yield return Pass(.2f); yield return shot("celeste2"); yield return Pass(1.1f); hers = -1; healer.Ignite(null, 0, 0); healer.Ignite(foe, .4f, full); for (float from = Time.time; Hero.Vows - vows < 2 && Time.time - from < 1;) { Nurse(); yield return null; } float second = healer.Health / all; healer.Ignite(null, 0, 0); hers = .33f; yield return Pass(1.3f); hers = -1;          // both lines wait now, so the enemies around could kill her before the next check
         for (float from = Time.time; healer.Safe && Time.time - from < 2;) { Nurse(); yield return null; } float before = healer.Health; healer.Take(foe, new Fighter.Strike { damage = 5 }, healer.transform.position + Vector3.up * .7f); float small = before - healer.Health;
         log.WriteLine($"celeste, Unbroken Vow: a deadly blow stops at {first * 100:0} % {Say(Mathf.Abs(first - .66f) < .01f)}, she stands {Say(stands)}, the enemy beside her is stunned {Say(thrown)}, a second blow leaves {kept * 100:0} % {Say(Mathf.Abs(kept - first) < .001f)}; burning stops at {second * 100:0} % {Say(second is > .32f and < .35f)}; vows {Hero.Vows - vows} {Say(Hero.Vows - vows == 2)}, afterwards a small blow takes {small:0.0} {Say(small > 1)}, waits {healer.VowWait(1):0} and {healer.VowWait(2):0} s {Say(healer.VowWait(1) > 35 && healer.VowWait(2) > 35)}");
 
         // The same line, reached by lightning: it stops the loss and does not stun her.
-        healer.Ignite(null, 0, 0); healer.Renew(); healer.Leave(.7f); bool open = healer.Alive && !healer.Safe; vows = Hero.Vows; Weather.Smite(healer.transform.position); log.WriteLine($"celeste, lightning on Unbroken Vow: stops at {healer.Health / all * 100:0} % {Say(open && Hero.Vows - vows == 1 && Mathf.Abs(healer.Health / all - .66f) < .01f)}, she stands {Say(!healer.Stunned && !healer.Lying)}{(open ? "" : healer.Alive ? ", she was still safe before it" : ", she had fallen before it")}");
+        healer.Ignite(null, 0, 0); healer.Renew(); healer.Leave(.7f); bool open = healer.Alive && !healer.Safe; healer.Stagger(Vector3.zero, 1); vows = Hero.Vows; Weather.Smite(healer.transform.position); float held = healer.Health / all; yield return null;          // she is stunned already when it strikes: the vow puts her back on her feet
+        log.WriteLine($"celeste, lightning on Unbroken Vow: stops at {held * 100:0} % {Say(open && Hero.Vows - vows == 1 && Mathf.Abs(held - .66f) < .01f)}, she stands {Say(!healer.Stunned && !healer.Lying)}{(open ? "" : healer.Alive ? ", she was still safe before it" : ", she had fallen before it")}");
 
         // Return to Light for one who has fallen.
         hers = 1; his = -1; yield return Free(); foe = Someone(); for (float from = Time.time; ally.Safe && Time.time - from < 3;) { Nurse(); yield return null; }

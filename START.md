@@ -273,7 +273,8 @@ Asked for by the owner; where older parts of this file differ, this part is righ
 - Fire Dome: nobody moves whoever is in it, enemies inside are pushed out but do not fall, a stunned hero cannot raise it. It is a ball around the middle of the body, its outline a true circle in every view (`Dome.shader`, `BallCheck`), in the old design with plates. The owner did not want it set down on the ground.
 - Dragon Flame: a cyclone (reach `CycloneWide`) stuns and drags enemies to the landing point, the slam throws them out and stuns them (`Cyclone.cs`, `CycloneCheck`).
 - Stun and falls (`Daze.cs`, `DazeCheck`): stunned = dizzy on the feet; knocked away = has to stand up before acting; both = dizzy on the floor first. The mini stun stays a short flinch.
-- Sanctuary is a normal skill: touch it, or Celeste uses it when an enemy threatens an ally below 80 %, after 8 s unused, or at once when a melee enemy gets at her. Enemies pushed off by it lose their target and leave that hero alone for 3 s while anybody else is within 6 m.
+- Sanctuary is a normal skill: touch it, or Celeste uses it when an enemy threatens an ally below 80 %, after 8 s unused, or at once when a melee enemy gets at her. Enemies pushed off by it lose their target and leave both heroes it covers alone for 3 s while anybody else is within 6 m.
+- Unbroken Vow also ends a stun Celeste already has.
 - Ground markers (`Areas.cs`, approved by the owner on 27 December 2026): every area skill uses the same marker; shape = where, colour and edge = who, growing surface = when. Always pass the skill's own reach constant. Each hero skill has a drawing of its own in it (`Areas.Add`, `HeroAreas.cs`).
 - Edges of effects come from `Ink.hlsl`: thin and dark, like the figures. Measured cost: nearly none (8.3 ms a picture in the demo).
 - Lin runs upright on key poses of our own (`Runner.cs`), not on the recording.

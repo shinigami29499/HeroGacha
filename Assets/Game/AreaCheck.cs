@@ -37,8 +37,17 @@ public static class AreaCheck
         int bolts = Weather.Hits + Weather.Burnt; Weather.Set(2); yield return null; var under = one ? one.transform.position : Vector3.zero; under.y = 0; Vector3 Struck() => Weather.Struck; Weather.Thunder(under); yield return Watch("lightning", Areas.Kind.Danger, Areas.Add.None, Weather.Reach, Struck, () => Weather.Hits + Weather.Burnt > bolts, false); Weather.Set(0);
 
         var cam = Camera.main; var end = new WaitForEndOfFrame(); var photo = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); int w = photo.width, h = photo.height;
-        int n = 0; foreach (var f in Fighter.All.ToArray()) if (f is Ranked r) r.Put(new Vector3(-6 + 12f * n++ / Mathf.Max(1, Fighter.All.Count - 1), 0, Fighter.Back - .1f)); for (int i = 0; i < 40; i++) yield return null;
+        for (int i = 0; i < 40; i++) { int n = 0; foreach (var f in Fighter.All.ToArray()) if (f is Ranked r) { r.Leave(1); r.Put(new Vector3(-6 + 12f * n++ / Mathf.Max(1, Fighter.All.Count - 1), 0, Fighter.Back - .1f)); } yield return null; }          // held there, else they walk back in
         Fx.Paused = true; Areas.Hand = 0; for (int i = 0; i < 120; i++) yield return null; yield return end; mean(photo); var empty = photo.GetRawTextureData<byte>().ToArray(); int before = draws();
+        // What moves without a marker (fire burns on, also in the pause) says nothing about the rim: squares of 8 pixels that change, and those next to them, are not judged.
+        int wide8 = w / 8 + 1, high8 = h / 8 + 1; var moves = new bool[wide8 * high8];
+        for (int i = 0; i < 8; i++)
+        {
+            for (int k = 0; k < 6; k++) yield return null; yield return end; mean(photo); var seen = photo.GetRawTextureData<byte>();
+            for (int q = 0; q < w * h; q++) if (Mathf.Abs(seen[q * 3] - empty[q * 3]) + Mathf.Abs(seen[q * 3 + 1] - empty[q * 3 + 1]) + Mathf.Abs(seen[q * 3 + 2] - empty[q * 3 + 2]) > 12) { int x = q % w / 8, y = q / w / 8; for (int a = Mathf.Max(0, x - 1); a <= x + 1 && a < wide8; a++) for (int b = Mathf.Max(0, y - 1); b <= y + 1 && b < high8; b++) moves[b * wide8 + a] = true; }
+        }
+        // One step of the clock of the markers. Areas reads Hand in LateUpdate; after the end of a picture it would be overwritten before that, so first into the next picture.
+        IEnumerator Turn(float by) { yield return null; Areas.Hand = by; yield return null; Areas.Hand = 0; yield return null; }
         var spot = cam.ScreenPointToRay(new Vector3(w * .5f, h * .45f)); var mid = spot.GetPoint(-spot.origin.y / spot.direction.y); mid.y = 0;
 
         // The rim: from outside inwards, the first place where the picture has changed.
@@ -47,15 +56,15 @@ public static class AreaCheck
             for (int shape = 0; shape < 3; shape++)
             {
                 var k = (Areas.Kind)kind; const float reach = 1.6f, wide = .6f, angle = 70; var way = Vector3.right; int id = shape == 0 ? Areas.Show(k, Areas.Sign.None, mid, reach, 10) : shape == 1 ? Areas.Fan(k, Areas.Sign.None, mid, way, reach, angle, 10) : Areas.Line(k, Areas.Sign.None, mid, way, reach, wide, 10);
-                Areas.Hand = 9; yield return null; Areas.Hand = 0; yield return null; drawn = Mathf.Max(drawn, draws() - before); yield return end; mean(photo); var now = photo.GetRawTextureData<byte>(); float most = 0; int rays = 0;
+                yield return Turn(9); drawn = Mathf.Max(drawn, draws() - before); yield return end; mean(photo); var now = photo.GetRawTextureData<byte>(); float most = 0; int rays = 0;
                 for (int i = 0; i < 24; i++)
                 {
                     float a = shape == 0 ? i * 15 : shape == 1 ? Mathf.Lerp(-angle * .5f + 6, angle * .5f - 6, i / 23f) : Mathf.Lerp(-wide + .15f, wide - .15f, i / 23f); var start = mid; var dir = way;
                     if (shape == 2) start += Vector3.forward * a; else dir = new Vector3(Mathf.Cos(a * Mathf.Deg2Rad), 0, Mathf.Sin(a * Mathf.Deg2Rad));
-                    float found = -1; for (float r = reach * 1.12f; r > reach * .85f && found < 0; r -= .002f) { var p = cam.WorldToScreenPoint(start + dir * r); int x = (int)p.x, y = (int)p.y; if (x < 0 || y < 0 || x >= w || y >= h) break; int q = (y * w + x) * 3; if (Mathf.Abs(now[q] - empty[q]) + Mathf.Abs(now[q + 1] - empty[q + 1]) + Mathf.Abs(now[q + 2] - empty[q + 2]) > 24) found = r; }
+                    float found = -1; for (float r = reach * 1.12f; r > reach * .85f && found < 0; r -= .002f) { var p = cam.WorldToScreenPoint(start + dir * r); int x = (int)p.x, y = (int)p.y; if (x < 0 || y < 0 || x >= w || y >= h || moves[y / 8 * wide8 + x / 8]) break; int q = (y * w + x) * 3; if (Mathf.Abs(now[q] - empty[q]) + Mathf.Abs(now[q + 1] - empty[q + 1]) + Mathf.Abs(now[q + 2] - empty[q + 2]) > 24) found = r; }
                     if (found < 0) continue; rays++; most = Mathf.Max(most, Mathf.Abs(found / reach - 1));
                 }
-                worst = Mathf.Max(worst, most); judged += rays; all += $" {k} {(Areas.Shape)shape} {most * 100:0.0} % ({rays} rays)"; if (rays < 12) worst = 1; Areas.Drop(id); Areas.Hand = 1; yield return null; Areas.Hand = 0; yield return null;
+                worst = Mathf.Max(worst, most); judged += rays; all += $" {k} {(Areas.Shape)shape} {most * 100:0.0} % ({rays} rays)"; if (rays < 12) worst = 1; Areas.Drop(id); yield return Turn(1);
             }
         log.WriteLine($"areas: rim against the reach:{all}; at most {worst * 100:0.0} % {Say(worst <= Off && judged > 100)}; {drawn} more draws {Say(drawn <= 2)}");
 

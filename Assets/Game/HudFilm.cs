@@ -15,7 +15,7 @@ public partial class Hud
     static readonly HashSet<string> broken = new();   // cards that should move and could not
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Fresh() { moves.Clear(); broken.Clear(); }          // the editor keeps them from the last run
     /// <summary>Whether large cards move. Off: they were black in the game (27 December 2026) and the cure is not seen in Unity yet; everybody has the still drawing and nothing is loaded.</summary>
-    public static readonly bool Lively = false;
+    public static readonly bool Lively = true;
     const float Alike = 20;                           // so far, of 255, the first picture may be from the drawing; a good one is below 6, a black one above 80, one upside down above 50
     const float Coming = .4f, Beat = 1 / 30f;         // seconds until the moving card covers the drawing; seconds from one picture to the next
     const int FilmW = 668, FilmH = 1156;              // like the drawing "portrait"
