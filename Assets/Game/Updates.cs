@@ -32,7 +32,7 @@ public class Updates : MonoBehaviour
     /// <summary>How much is loaded, 0 to 1.</summary>
     public static float Share => now == Step.Ready ? 1 : now == Step.Loading && size > 0 ? Mathf.Clamp01((float)loaded / size) : 0;
 
-    /// <summary>The button. It loads, and when that is done and a page is still open, Android's installer comes by itself.</summary>
+    /// <summary>The button. It loads, and when that is done and the player stayed on the pages, Android's installer comes by itself.</summary>
     public static void Go()
     {
         if (now is Step.Offer or Step.Failed) { waits = true; loaded = 0; now = Step.Loading; look = 0; Load(); }
@@ -58,16 +58,17 @@ public class Updates : MonoBehaviour
     {
         float t = Time.realtimeSinceStartup;
         if (t >= next && now != Step.Loading) { next = t + Often; look = t + 1; Ask(); }
+        // Whoever goes back into the fight is not disturbed later, not even on the next page: from then on only the button opens the installer.
+        if (Hud.Page == "") waits = false;
         // In the fight nobody sees it, so it is looked at seldom.
         if (t < look) return; look = t + (Hud.Page != "" ? .2f : 2);
         Read();
-        // Never in the middle of a fight: there it waits for the button.
-        if (waits && !asked && now == Step.Ready && Hud.Page != "") Put();
+        if (waits && !asked && now == Step.Ready) Put();
         if (now != Step.Loading && now != Step.Ready) waits = false;
     }
 
     /// <summary>Back from Android's screen for the permission.</summary>
-    void OnApplicationFocus(bool here) { if (here && asked && waits && now == Step.Ready && Allowed()) Put(); }
+    void OnApplicationFocus(bool here) { if (here && asked && waits && Hud.Page != "" && now == Step.Ready && Allowed()) Put(); }
 
 #if UNITY_ANDROID && !UNITY_EDITOR
     static AndroidJavaClass java; static AndroidJavaObject screen;
