@@ -5,8 +5,8 @@ using System.Text;
 using UnityEngine;
 
 /// <summary>What the coloured words of the skill texts mean, for all heroes: one colour for one thing in the whole game (shared with the numbers and words over the heads, Texts.cs), the explanation that opens on press and hold, and the numbers the texts name. The rules for writing stand in Design/WORDS.md.
-/// How a skill text is written (Kit.cs, Celeste.cs): [stun:Stuns] is the word "Stuns" in the colour of stun, bold, and with its explanation; [stun s=1.6:Stuns] also tells the explanation the number of this skill. s: seconds, m: metres, p: percent, x: how many times, d: health a second. Marks without an explanation: on (when something happens), n (a number), dim (a quiet addition). @evade is a number out of the rules, see Fact. A new line is a new thought.
-/// How an explanation is written: true for every hero, enemy and skill, so never a name and never an effect of one skill. {for $s s|for a time}: the first part if the skill gives s, else the second.</summary>
+/// How a skill text is written (Kit.cs, Celeste.cs): [stun:Stuns] is the word "Stuns" in the colour of stun, bold, and with its explanation; [near m=2.4:nearby] also tells the explanation how far this skill reaches, in metres. Every other number stands in the skill text only. Marks without an explanation: on (when something happens), n (a number), dim (a quiet addition). @evade is a number out of the rules, see Fact. A new line is a new thought.
+/// How an explanation is written: true for every hero, enemy and skill, so never a name and never an effect of one skill. It tells what happens, never how long (owner, 27 December 2026). {within $m m of|close to}: the first part if the skill gives m, else the second.</summary>
 public static class Glossary
 {
     public static readonly Color Event = Texts.Event, Number = Texts.Gold, Stun = Texts.Dazed, Burn = Texts.Fire, Heal = Texts.Life, Poison = Texts.Venom, Quiet = Hex(0x9EA3AE), Plain = Hex(0xD5D8DE), Strong = Hex(0xF7FAFF);
@@ -19,33 +19,34 @@ public static class Glossary
     public static readonly Entry[] All =
     {
         // what happens to a body
-        E("stun", "Stun", "star", Stun, "Cannot act at all {for [n:$s s]|for the time the skill names}. Stars and a white bar show it."),
-        E("mini", "Mini stun", "hammer", Stun, "Breaks off what the other one is doing. It lasts only [n:@mini s], without stars and bar."),
+        E("stun", "Stun", "star", Stun, "Unable to act. Stars and a white bar show it."),
+        E("mini", "Mini stun", "hammer", Stun, "Breaks off what the other one is doing. No stars and no bar."),
         E("knock", "Knock away", "speed", Event, "Pushed back. The push itself does no damage."),
-        E("burn", "Burn", "burn", Burn, "Loses {[n:$d]|some} health every second {for [n:$s s]|for the time the skill names}. Orange on the health bar is what it will still take."),
-        E("poison", "Poison", "skull", Poison, "Loses {[n:$d]|some} health every second {for [n:$s s]|for the time the skill names}. Purple on the health bar is what it will still take."),
+        E("burn", "Burn", "burn", Burn, "Loses health every second. Orange on the health bar is what it will still take."),
+        E("poison", "Poison", "skull", Poison, "Loses health every second. Purple on the health bar is what it will still take."),
         // what keeps damage away
         E("block", "Block", "guard", Event, "The hit is stopped. It does no damage."),
-        E("dodge", "Dodge", "vanish", Event, "A quick step aside. The hit misses and does no damage.{ The chance is [n:$p%] for each hit.}"),
-        E("safe", "Immune", "wall", Event, "No hit does any damage{ for [n:$s s]}."),
-        E("less", "Less damage taken", "knight", Event, "Every hit does {[n:$p%] }less damage{ for [n:$s s]}. Burn and poison do as much as before."),
+        E("dodge", "Dodge", "vanish", Event, "A quick step aside. The hit misses and does no damage."),
+        E("safe", "Invulnerable", "wall", Event, "Cannot be damaged."),
+        E("immune", "Immune", "lock", Event, "Not affected by what the skill names, for example a stun."),
+        E("less", "Less damage taken", "knight", Event, "Hits do less damage. Burn and poison do as much as before."),
         // health
         E("heal", "Heal", "healer", Heal, "Gives lost health back, never more than full health."),
-        E("leech", "Life steal", "heart", Heal, "A part of the damage dealt comes back as health. The skill says how much."),
-        E("revive", "Revive", "rebirth", Heal, "A fallen hero gets up again{ with [n:$p%] health} and fights on."),
+        E("leech", "Life steal", "heart", Heal, "A part of the damage dealt comes back as health."),
+        E("revive", "Revive", "rebirth", Heal, "A fallen hero gets up again and fights on."),
         E("weak", "Lowest health", "health", Strong, "The one with the smallest part of full health left."),
         // blows
         E("counter", "Counter", "fist", Event, "A strike back, right after a dodge or a block."),
-        E("crit", "Critical hit", "power", Number, "A lucky hit. It does {[n:$x times] the|more} damage.{ The chance is [n:$p%].} Burn and poison are never critical."),
+        E("crit", "Critical hit", "power", Number, "A lucky hit that does more damage. Burn and poison are never critical."),
         E("speed", "Attack speed", "fangs", Strong, "How fast attacks follow each other. It does not change how fast one walks."),
-        E("stacks", "Stacks", "bless", Strong, "The same effect added up{, at most [n:$x] times}. The skill says what each one gives, and when they are lost."),
+        E("stacks", "Stacks", "bless", Strong, "The same effect added up. The skill says how often, and when they are lost."),
         // where
         E("area", "Around the impact", "range", Strong, "Every enemy {within [n:$m m] of|close to} the point of impact."),
         E("near", "Nearby", "lock", Strong, "Every enemy {within [n:$m m] of|close to} the hero."),
-        E("range", "Range", "reach", Strong, "How far away the target may be{: up to [n:$m m]}. The field is [n:@field m] wide."),
+        E("range", "Range", "reach", Strong, "How far away the target may be. The field is [n:@field m] wide."),
         // using skills
-        E("mana", "Mana", "spark", Event, "Full mana makes the ultimate ready. It fills by itself in a fight{, in about [n:$s s]}. Every hit that lands adds more."),
-        E("wait", "Waiting time", "again", Event, "The skill can be used again {after [n:$s s]|after this time}."),
+        E("mana", "Mana", "spark", Event, "Full mana makes the ultimate ready. It fills by itself in a fight. Every hit that lands adds more."),
+        E("wait", "Waiting time", "again", Event, "The skill can be used again after this time."),
         E("ultimate", "Ultimate", "storm", Burn, "The strongest skill of a hero. It uses all the mana. No hit does damage to the hero meanwhile."),
         E("passive", "Passive", "auto", Event, "Works by itself. It needs no button and no mana."),
     };
@@ -53,17 +54,17 @@ public static class Glossary
     /// <summary>The explained word of a mark, without its values.</summary>
     public static string Head(string mark) { int i = mark.IndexOf(' '); return i < 0 ? mark : mark.Substring(0, i); }
 
-    /// <summary>The explanation of a mark, "stun" or with the values of a skill, "stun s=1.6": the numbers then stand in its text. Null: nobody knows the word.</summary>
+    /// <summary>The explanation of a mark, "near" or with the value of a skill, "near m=2.4": the number then stands in its text. Null: nobody knows the word.</summary>
     public static Entry Of(string mark)
     {
         string head = Head(mark); foreach (var e in All) if (e.id == head) return new Entry { id = e.id, name = e.name, sign = e.sign, color = e.color, text = Tell(e.text, mark) }; return null;
     }
 
-    /// <summary>What is wrong with a mark, or null: an unknown word, a value that is no number, or one its explanation does not use.</summary>
+    /// <summary>What is wrong with a mark, or null: an unknown word, or a value that is no number. A value the explanation does not use is left out.</summary>
     public static string Fault(string mark)
     {
-        if (!Tone(mark, out _)) return "[" + mark + ":"; string text = null; foreach (var e in All) if (e.id == Head(mark)) text = e.text;
-        foreach (string v in Values(mark)) { int i = v.IndexOf('='); if (i != 1 || text == null || text.IndexOf("$" + v[0]) < 0 || !float.TryParse(v.Substring(2), NumberStyles.Float, CultureInfo.InvariantCulture, out _)) return "[" + mark + ":"; } return null;
+        if (!Tone(mark, out _)) return "[" + mark + ":";
+        foreach (string v in Values(mark)) { int i = v.IndexOf('='); if (i != 1 || !float.TryParse(v.Substring(2), NumberStyles.Float, CultureInfo.InvariantCulture, out _)) return "[" + mark + ":"; } return null;
     }
     static string[] Values(string mark) { string head = Head(mark); return mark.Substring(head.Length).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries); }
 
@@ -111,7 +112,7 @@ public static class Glossary
             "sharp" => Rule("Sharp"), "sharptimes" => Rule("SharpTimes"), "fans" => Rule("Fans"), "fan" => Rule("Fan"),
             "songtime" => Rule("SongTime"), "songhaste" => (Rule("SongHaste") - 1) * 100, "inner" => (Rule("InnerFire") - 1) * 100, "blesstime" => Rule("BlessTime"), "blesshaste" => (Rule("BlessHaste") - 1) * 100, "blessmight" => (Rule("BlessMight") - 1) * 100,
             // everybody
-            "mini" => Defence.Mini, "field" => Fighter.Edge * 2, _ => float.NaN,
+            "field" => Fighter.Edge * 2, _ => float.NaN,
         };
         return float.IsNaN(v) ? null : v.ToString("0.##", CultureInfo.InvariantCulture);
     }

@@ -4,7 +4,7 @@ One session writes all of them: `Kit.cs` and `Celeste.cs` (skills), `Glossary.cs
 
 ## Two levels, never mixed
 
-- **Explanation** (opens on press and hold): what a word means in the whole game, for every hero, enemy and future skill. Never a hero, a skill or the effect of one skill.
+- **Explanation** (opens on press and hold): what a word means in the whole game, for every hero, enemy and future skill. Never a hero, a skill or the effect of one skill. It tells what happens, never how long, how much or how likely (owner, 27 December 2026).
 - **Skill text**: what is special here. Which effect, how much, how many, how long, where.
 
 ## Style
@@ -19,41 +19,46 @@ One session writes all of them: `Kit.cs` and `Celeste.cs` (skills), `Glossary.cs
 ## Notation
 
 - `[stun:Stuns]`: the word in its colour, with its explanation.
-- `[stun s=@domestun:Stuns]`: the same, and the explanation shows the number of this skill. Values: `s` seconds, `m` metres, `p` percent, `x` how many times, `d` health a second. Several: `[burn s=@slamburn d=@slamfire:burn]`.
+- `[near m=@vowwide:Enemies nearby]`: the same, and the explanation tells how far this skill reaches. Only metres, and only for `area` and `near`, because the skill text does not say them.
 - `[on:After a dodge:]` when; `[n:12]` a number; `[dim:...]` a quiet addition. No mark inside a mark.
 - `@domestun`: a number out of the rules, listed in `Glossary.Fact`. Never type a number of the rules. A new rule gets a named constant, then a line in `Fact`.
-- Only in explanations: `{for $s s|for the time the skill names}`. The first part if the skill gives `s`, else the second. Without `|` it is left out. The sentence must be right both ways.
+- Only in explanations: `{within $m m of|close to}`. The first part if the skill gives `m`, else the second. Without `|` it is left out. The sentence must be right both ways.
 
 ## The words
 
-| Mark | Name | Values | | Mark | Name | Values |
-|---|---|---|---|---|---|---|
-| `stun` | Stun | s | | `counter` | Counter | |
-| `mini` | Mini stun | | | `crit` | Critical hit | x p |
-| `knock` | Knock away | | | `speed` | Attack speed | |
-| `burn` | Burn | s d | | `stacks` | Stacks | x |
-| `poison` | Poison | s d | | `area` | Around the impact | m |
-| `block` | Block | | | `near` | Nearby (around a hero) | m |
-| `dodge` | Dodge | p | | `range` | Range | m |
-| `safe` | Immune | s | | `mana` | Mana | s |
-| `less` | Less damage taken | p s | | `wait` | Waiting time | s |
-| `heal` | Heal | | | `ultimate` | Ultimate | |
-| `leech` | Life steal | | | `passive` | Passive | |
-| `revive` | Revive | p | | `weak` | Lowest health | |
+| Mark | Name | | Mark | Name |
+|---|---|---|---|---|
+| `stun` | Stun: unable to act | | `counter` | Counter |
+| `mini` | Mini stun | | `crit` | Critical hit |
+| `knock` | Knock away | | `speed` | Attack speed |
+| `burn` | Burn | | `stacks` | Stacks |
+| `poison` | Poison | | `area` | Around the impact (m) |
+| `block` | Block | | `near` | Nearby, around a hero (m) |
+| `dodge` | Dodge | | `range` | Range |
+| `safe` | Invulnerable: cannot be damaged | | `mana` | Mana |
+| `immune` | Immune: not affected by something the skill names | | `wait` | Waiting time |
+| `less` | Less damage taken | | `ultimate` | Ultimate |
+| `heal` | Heal | | `passive` | Passive |
+| `leech` | Life steal | | `weak` | Lowest health |
+| `revive` | Revive | | | |
 
-Not used: resistance (say less damage taken), evade (dodge), cannot be hurt (immune), knocked out (stunned).
+Immune and invulnerable are two things. Always say to what somebody is immune: "immune to stuns".
+
+Not used: resistance (say less damage taken), evade (dodge), cannot be hurt (invulnerable), knocked out (stunned).
 
 ## Good and bad
 
 - Bad explanation: "Stacks: every hit adds one, up to 12. Together +60% attack speed." That is one skill of Lin's.
-  Good: "The same effect added up, at most 12 times. The skill says what each one gives, and when they are lost."
+  Good: "The same effect added up. The skill says how often, and when they are lost."
+- Bad explanation: "Unable to act for 1.6 s." The time stands in the skill text.
+  Good: "Unable to act."
 - Bad skill text: "Stuns and burns everybody around." How long, how far?
-  Good: "Enemies around the impact take 34 damage. They are stunned for 2.4 s and burn for 4 s."
+  Good: "Enemies around the impact take 34 damage. They are stunned for 2.4 s and burn for 4 s, 6 health a second."
 - Bad: "resistance and healing for 8 s". Good: "for 8 s: 30% less damage taken, heals 2% every second".
 
 ## A new hero
 
 1. Name every number of the rules as a constant and add it to `Fact`.
 2. Write the texts. A new word only if at least two skills could use it; otherwise a sentence in the skill.
-3. Add an example with its rule to `WordCheck.examples` for each new word with values.
+3. Add an example with its rule to `WordCheck.examples` for its numbers.
 4. Run `touch`: every text must fit its card at 20 or larger, every explanation its panel.
