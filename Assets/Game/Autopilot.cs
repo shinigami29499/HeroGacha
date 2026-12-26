@@ -212,6 +212,8 @@ public class Autopilot : MonoBehaviour
         Destroy(photo); Hero.Plain = plain; Weather.Set(sky);
     }
 
+    static bool InPicture(Fighter f) { var v = Camera.main.WorldToViewportPoint(f.transform.position + Vector3.up); return v.z > 0 && v.x > .05f && v.x < .95f && v.y > .1f && v.y < .95f; }
+
     /// <summary>Waits for a fight that will last for some seconds more: a new round closes all craters and marks.</summary>
     static IEnumerator Busy() { for (float from = Time.time; Time.time - from < 25 && !Hero.Beaten && (!Arena.Fighting || Foe.Left + Arena.Coming < 6 || Foe.Left < 2);) yield return null; }
 
@@ -223,20 +225,20 @@ public class Autopilot : MonoBehaviour
         if (!hero) { log.WriteLine("slam: nobody was free for it"); Hero.Plain = plain; Weather.Set(sky); yield break; }
         var end = new WaitForEndOfFrame(); var photo = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
         // Picture and measure come from the same copy of the screen, taken as in Show. ScreenCapture into a texture and ScreenCapture into a file disturbed each other: all pictures were black.
-        int round = Arena.Round, before = Hero.Slams, holes = Crater.Seen, shown = 0, drawn = Draws, most = 0; float[] when = { 0, .15f, .6f, 2 }; float hit = -1, dug = -1, life = -1, last = -1, worst = 0, at = 0, dark = 999, bright = 0; bool again = false;
-        void Start_() { round = Arena.Round; before = Hero.Slams; holes = Crater.Seen; shown = 0; hit = dug = life = last = -1; hero.Show(5); }
+        int round = Arena.Round, before = Hero.Slams, holes = Crater.Seen, shown = 0, drawn = Draws, most = 0; float[] when = { 0, .15f, .6f, 2 }; float hit = -1, dug = -1, life = -1, last = -1, worst = 0, at = 0, dark = 999, bright = 0, shut = -1; Vector3 hole = default; bool again = false;
+        void Start_() { round = Arena.Round; before = Hero.Slams; holes = Crater.Seen; shown = 0; hit = dug = shut = life = last = -1; hero.Show(5); }
         Start_();
         for (int f = 0; f < 480 && life < 0; f++)
         {
             // A new round has closed the crater before its time: once more, in the new fight.
             if (!again && Arena.Round != round) { again = true; yield return Busy(); if (hero && hero.Alive) { Start_(); f = 0; } }
             yield return null; float now = Time.time; if (hit < 0 && Hero.Slams > before) hit = now; if (hit < 0 && f > 200) break;
-            if (hit >= 0 && dug < 0 && Crater.Seen > holes) dug = now; if (dug >= 0 && Crater.Seen <= holes) life = now - dug; if (hit >= 0 && now - hit > 1 && dug < 0) break;
+            if (hit < 0) holes = Crater.Seen; else if (dug < 0 && (Crater.At(hole = hero.transform.position + hero.Aim * .5f) || Crater.Seen > holes)) dug = now; if (dug >= 0 && shut < 0 && !Crater.At(hole)) shut = now; if (shut >= 0 && now - shut > Crater.Close) life = now - dug;          // old holes may close while she winds up, so not their number counts but the place if (hit >= 0 && now - hit > 1 && dug < 0) break;
             most = Mathf.Max(most, Draws); yield return end; float mean = Mean(photo); dark = Mathf.Min(dark, mean); bright = Mathf.Max(bright, mean); if (life >= 0) File.WriteAllBytes(folder + "/slam4.png", photo.EncodeToPNG()); else if (hit >= 0 && shown < when.Length && now - hit >= when[shown] - .001f) File.WriteAllBytes($"{folder}/slam{shown++}.png", photo.EncodeToPNG()); if (hit >= 0 && last > 0 && Mathf.Abs(mean / last - 1) > worst) { worst = Mathf.Abs(mean / last - 1); at = now - hit; } last = mean;
         }
         Destroy(photo);
-        if (hit < 0) log.WriteLine("slam: WRONG, it never landed"); else if (dug < 0) log.WriteLine("slam: WRONG, no crater. Has the scene been built since Crater.shader came?");
-        else log.WriteLine($"slam: crater open for {life:0.00} s of play {(life is > 3 and < 5 ? "ok" : Arena.Round != round ? "closed early by a new round" : "WRONG")}, greatest change of brightness between two pictures {worst * 100:0.0} % at {at:0.00} s {(worst <= .08f && dark > 8 ? "ok" : "WRONG")}, mean brightness {dark:0} to {bright:0} of 255 {(dark > 8 ? "ok" : "WRONG, the picture is black")}, pictures {shown} of {when.Length} {(shown == when.Length ? "ok" : "WRONG")}, draws {drawn} before, at most {most}, triangles of hole and stones {Crater.Cost.ground} + {Crater.Cost.stones}");
+        if (hit < 0) log.WriteLine("slam: WRONG, it never landed"); else if (dug < 0) log.WriteLine($"slam: WRONG, no crater at {hole}, {Crater.Seen} holes in all, {holes} before. Has the scene been built since Crater.shader came?");
+        else log.WriteLine($"slam: crater open for {life:0.00} s of play {(life is > 3 and < 5 ? "ok" : Arena.Round != round ? "closed early by a new round" : Hero.Slams > before + 1 ? "closed early by another slam, not judged" : "WRONG")}, greatest change of brightness between two pictures {worst * 100:0.0} % at {at:0.00} s {(worst <= .08f && dark > 8 ? "ok" : "WRONG")}, mean brightness {dark:0} to {bright:0} of 255 {(dark > 8 ? "ok" : "WRONG, the picture is black")}, pictures {shown} of {when.Length} {(shown == when.Length ? "ok" : "WRONG")}, draws {drawn} before, at most {most}, triangles of hole and stones {Crater.Cost.ground} + {Crater.Cost.stones}");
         if (dug >= 0)
         {
             // Five holes side by side, dug directly: five heroes would need far longer.
@@ -273,7 +275,7 @@ public class Autopilot : MonoBehaviour
                 float took = Time.time - start; var land = hero.transform.position; var mid = land + hero.Aim * .5f; int hit = 0, near = 0, missed = 0; foreach (var f in Fighter.All) if (f is Foe x && (x.Alive || Gap(x.transform.position, mid) < 3.6f)) { bool there = Gap(x.transform.position, mid) < 3.2f; if (there) near++; if (x.Alive && x.Dizzy && x.Burning) hit++; else if (there && x.Alive && !x.Safe) missed++; }
                 bool hole = false; for (int i = 0; i < 24; i++) { yield return null; hole |= Crater.At(mid); if (way == "far" && i == 7) ScreenCapture.CaptureScreenshot($"{folder}/leap{shot++}.png"); } float slid = Gap(hero.transform.position, land), body = 9; foreach (var f in Fighter.All) if (f != hero && f.Alive && !f.Carried && !f.Safe) body = Mathf.Min(body, Gap(f.transform.position, hero.transform.position));
                 float leapt = Gap(land, from); bool right = way == "far" ? leapt > 3 : way == "near" ? leapt < 7.1f : leapt > 6;
-                said = $"nearest enemy {least:0.0} m away, leapt {leapt:0.0} m {Say(right && leapt < 7.6f)}, arc {over:0.0} m {Say(over > .3f)}, {Gap(land, aim):0.00} m from the aim {Say(aimed && Gap(land, aim) < .05f)}, aim fixed in the fall {Say(!moved)}, {took:0.00} s {Say(took is > .9f and < 1.9f)}; {near} enemies stood there, {hit} stunned and burning, {missed} untouched, the others fell {Say(missed == 0 && (near > 0 || way == "out of reach"))}; on the floor {floor:0.00} m {Say(floor < .05f)}, after landing {slid:0.00} m {Say(slid < .05f)}, at most {fast:0.0} m/s {Say(fast < 26)}, turns {turned:0} degrees a picture {Say(turned < 12)}, {angle:0} in all; inside the court {Say(!outside)}, nobody closer than {body:0.00} m {Say(body > .3f)}, crater {(hole ? "at the place, ok" : "NOT THERE, wrong")}, camera at most {swing:0.00} m a picture {Say(swing < .5f)}";
+                said = $"nearest enemy {least:0.0} m away, leapt {leapt:0.0} m {Say(right && leapt < 7.6f)}, arc {over:0.0} m {Say(over > .3f)}, {Gap(land, aim):0.00} m from the aim {Say(aimed && Gap(land, aim) < .05f)}, aim fixed in the fall {Say(!moved)}, {took:0.00} s {Say(took is > .9f and < 1.9f)}; {near} enemies stood there, {hit} stunned and burning, {missed} untouched, the others fell {Say(missed == 0 && (near > 0 || way == "out of reach"))}; on the floor {floor:0.00} m {Say(floor < .05f)}, after landing {slid:0.00} m {Say(slid < .05f)}, at most {fast:0.0} m/s {Say(fast < 26)}, turns {turned:0} degrees a picture {Say(turned < 12)}, {angle:0} in all; inside the court {Say(!outside)}, nobody closer than {body:0.00} m {Say(body > .3f)}, crater {(hole ? "at the place, ok" : "NOT THERE, WRONG")}, camera at most {swing:0.00} m a picture {Say(swing < .5f)}";
                 for (int i = 0; i < 60; i++) yield return null;
             }
             log.WriteLine($"leap, {way}: {said}");
@@ -464,12 +466,13 @@ public class Autopilot : MonoBehaviour
             for (int n = 0; n < 8 && mini == "not tried"; n++)
             {
                 yield return Find(); if (!x) break; Blow(x.Toughness.single * 1.05f); float t = 0; bool stars = false, bar = false; while (x && x.Alive && x.Stunned && t < 3) { stars |= x.Dizzy; bar |= Hud.Drawn(x).stun >= 0; Nurse(); yield return null; t += Time.deltaTime; } if (stars || heavier || !x || !x.Alive || x.Safe || x.Firm) continue;
-                mini = $"{t:0.00} s {Say(t > .25f && t < .45f)}, stars and bar {(bar ? "SHOWN, wrong" : "hidden, ok")}";
+                mini = $"{t:0.00} s {Say(t > .25f && t < .45f)}, stars and bar {(bar ? "SHOWN, WRONG" : "hidden, ok")}";
             }
             for (int n = 0; n < 8 && real == "not tried"; n++)
             {
-                yield return Find(); if (!x) break; x.Stagger(Vector3.zero, .3f); float t = 0; bool stars = true, bar = false; float cut = x.StunLeft; Blow(x.Toughness.single * 1.2f); both = $"after a hard blow {x.StunLeft:0.00} of {cut:0.00} s left {Say(x.StunLeft == cut)}";
-                while (x && x.Alive && x.Stunned && t < 4) { stars &= x.Dizzy; bar |= Hud.Drawn(x).stun >= 0; Nurse(); yield return null; t += Time.deltaTime; } if (heavier || t > 1.5f || !x || !x.Alive || x.Safe || x.Firm) continue; real = $"asked for .3 s: {t:0.00} s {Say(t >= .99f)}, stars {(stars ? "ok" : "MISSING, wrong")}, bar {(bar ? "shown, ok" : "MISSING, wrong")}";
+                yield return Find(); if (!x) break; if (!InPicture(x)) { x.Put(Hero.One.transform.position + Vector3.right * (side == 0 ? -2 : 2)); yield return null; if (!x || !x.Alive || x.Safe || x.Firm) continue; }          // a bar is drawn only in the picture; mage and healer often stand further back
+                x.Stagger(Vector3.zero, .3f); float t = 0; bool stars = true, bar = false; float cut = x.StunLeft; Blow(x.Toughness.single * 1.2f); both = $"after a hard blow {x.StunLeft:0.00} of {cut:0.00} s left {Say(x.StunLeft == cut)}";
+                while (x && x.Alive && x.Stunned && t < 4) { stars &= x.Dizzy; bar |= Hud.Drawn(x).stun >= 0; Nurse(); yield return null; t += Time.deltaTime; } if (heavier || t > 1.5f || !x || !x.Alive || x.Safe || x.Firm) continue; real = $"asked for .3 s: {t:0.00} s {Say(t >= .99f)}, stars {(stars ? "ok" : "MISSING, WRONG")}, bar {(bar ? "shown, ok" : $"MISSING, WRONG, in the picture {InPicture(x)}")}";
             }
             // Normal blows without end: how long is the body held by mini stuns alone?
             for (int n = 0; n < 5 && held == "not tried"; n++)
@@ -662,7 +665,7 @@ public class Autopilot : MonoBehaviour
         }
         if (!hero || !foe) { log.WriteLine("status: nobody to try it on"); Hero.Plain = plain; yield break; }
         hero.Heal(999); foe.Hurt(hero, new Fighter.Strike { damage = 1, push = 1, weight = 1 }, foe.transform.position + Vector3.up * .7f); for (int i = 0; i < 6; i++) yield return null;
-        if (foe && foe.Alive) log.WriteLine(foe.Dizzy ? "status flinch: somebody else stunned it meanwhile, not judged" : $"status flinch: stunned {foe.Stunned}, control bar {(Hud.Drawn(foe).stun < 0 ? "hidden, ok" : "SHOWN, wrong")}");
+        if (foe && foe.Alive) log.WriteLine(foe.Dizzy ? "status flinch: somebody else stunned it meanwhile, not judged" : $"status flinch: stunned {foe.Stunned}, control bar {(Hud.Drawn(foe).stun < 0 ? "hidden, ok" : "SHOWN, WRONG")}");
         Fighter[] both = { hero, foe }; string[] names = { "hero", "enemy" };
         // First everything at once.
         for (int k = 0; k < 2; k++) if (both[k] && both[k].Alive) { var f = both[k]; var by = both[1 - k]; f.Ignite(by, 8, k == 0 ? 4 : 3); f.Poison(by, 9, k == 0 ? 4 : 3); f.Stagger(Vector3.zero, 2.4f); }
