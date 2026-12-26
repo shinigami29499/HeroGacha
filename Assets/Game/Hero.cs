@@ -391,6 +391,7 @@ public partial class Hero : Ranked
     // ---------------------------------------------------------------- every picture
 
     public Fighter Chosen => chosen;
+    protected override void Forget() { chosen = null; locked = false; look_ = 0; }
     /// <summary>Which way she and her opponents circle now: 1 or -1. Changes every few seconds and at the edge of the court.</summary>
     public float Spin { get; private set; } = 1; float swap, settled, wide = 1.75f; float breath;          // settled: seconds until she may turn at the edge again; wide: how far from the opponent she circles now; breath: seconds of footwork before the next chain
     void Turn(Vector3 to, bool circling)
@@ -523,7 +524,6 @@ public partial class Hero : Ranked
         if (!Can(Kit.Active)) return;
         if (Kit.second == Kit.Second.Leap && foe && far < 1.7f) { Wait = Kit.rest; var away = Flat(transform.position - foe.transform.position).normalized; if (Mathf.Abs(transform.position.x + away.x * 3) > Edge) away.x = -away.x; Roll((away + Vector3.back * (transform.position.z * .3f)).normalized); }
         if (Kit.second == Kit.Second.Song && foe && far < 8) { Wait = Kit.rest; songEnd = Time.time + SongTime; foreach (var h in Team) if (h.Alive) Fx.Bless(h.transform, .7f, .6f); }
-        if (Kit.second == Kit.Second.Sanctuary) Shelter_();
     }
 
     Flames flames;
