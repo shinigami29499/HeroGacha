@@ -1,21 +1,17 @@
 using UnityEngine;
 
-/// <summary>The rules of Celeste the healer as numbers and choices, one object for each of her in the fight. It moves nobody and deals no damage: Hero asks it and acts. Written before she is in the game, against what Hero and Fighter show in public.
+/// <summary>The rules of Celeste the healer as numbers and choices, one object for each of her in the fight. It moves nobody and deals no damage: Hero asks it and acts (HolyHero.cs). Her weak blow by hand is Ranked.Weak, Gentle Flame is Kit.mend.
 /// Source: Design/celeste/CELESTE.md. Numbers without a word of the owner are ours and wait for a test in play.</summary>
 public class Celeste
 {
-    /// <summary>Close attack: part of the damage of a bolt. She is weak there (owner).</summary>
-    public const float Staff = 1 / 3f;
     /// <summary>Third Light: health for one ally with every third attack, part of the ally's full health.</summary>
     public const float Third = .08f;
-    /// <summary>Sanctuary: waiting time, how long it protects, how far enemies are thrown from (metres), how fast, how long they stagger.</summary>
-    public const float SanctuaryRest = 10, SanctuaryTime = 3, SanctuaryWide = 1.6f, SanctuaryPush = 7, SanctuaryStun = .5f;
+    /// <summary>Sanctuary: waiting time, how long it protects, how far enemies are thrown from when it rises and afterwards (metres), how fast, how long they are stunned (Defence.Least, the shortest there is).</summary>
+    public const float SanctuaryRest = 10, SanctuaryTime = 3, SanctuaryWide = 1.6f, SanctuaryTouch = 1.05f, SanctuaryPush = 7, SanctuaryStun = 1;
     /// <summary>Unbroken Vow: the lines (owner), waiting time of each, seconds she cannot be hurt, how far and how long enemies are knocked out.</summary>
     public const float VowRest = 45, VowSafe = 1.0f, VowWide = 2.4f, VowPush = 6, VowStun = 1.6f; public static readonly float[] Lines = { .66f, .33f };
-    /// <summary>Return to Light: health of the one who comes back, least healing of one who stands (owner: 50 %), then the white light: seconds, part of the damage that is kept away, part of the full health won each second.</summary>
-    public const float Back = .5f, Mend = .5f, BlessTime = 8, BlessGuard = .30f, BlessMend = .02f;
-    /// <summary>Gentle Flame: part of her full health she wins each second.</summary>
-    public const float Gentle = .01f;
+    /// <summary>Return to Light: health of the one who comes back, least healing of one who stands (owner: 50 %), then the white light: seconds, part of the damage that is kept away, part of the full health won each second, seconds from one bit of it to the next.</summary>
+    public const float Back = .5f, Mend = .5f, BlessTime = 8, BlessGuard = .30f, BlessMend = .02f, Beat = .5f;
 
     int attacks; readonly float[] ready = { float.NegativeInfinity, float.NegativeInfinity };
 
@@ -42,19 +38,20 @@ public class Celeste
     /// <summary>Who shares Sanctuary with her: the ally in most danger. Lost health counts, and so does every enemy close by. Null if nobody else stands.</summary>
     public static Hero Endangered(Hero self)
     {
-        Hero best = null; float most = -1; foreach (var h in Hero.Team) if (h && h != self && h.Alive) { float v = 1.6f * (1 - h.Health / h.maxHealth) + .35f * Near(h, SanctuaryWide); if (v > most) { most = v; best = h; } }
+        Hero best = null; float most = -9; foreach (var h in Hero.Team) if (h && h != self && h.Alive) { float v = 1.6f * (1 - h.Health / h.maxHealth) + .35f * Near(h, SanctuaryWide) - (h.Guarding || h.Sheltered ? 1 : 0); if (v > most) { most = v; best = h; } }
         return best;
     }
 
-    /// <summary>For whom Return to Light is cast: whoever has been down longest, else the weakest of the others, else herself. Somebody who is already on the way back does not count.</summary>
+    /// <summary>For whom Return to Light is cast: whoever has been down longest, else the weakest of the others. Never herself. Somebody who is already on the way back does not count. Null if nobody is left.</summary>
     public static Hero Called(Hero self)
     {
         Hero best = null; foreach (var h in Hero.Team) if (h && h != self && !h.Alive && !Holy.Returning(h) && (!best || h.Down > best.Down)) best = h;
-        return best ? best : Weakest(self);
+        if (best) return best; best = Weakest(self); if (best != self) return best;
+        foreach (var h in Hero.Team) if (h && h != self && h.Alive) return h; return null;
     }
 
-    /// <summary>Is Return to Light worth its mana now? Somebody is down, or an ally has lost at least as much as it heals.</summary>
-    public static bool Worth(Hero self) { var h = Called(self); return !h.Alive || h.Health <= h.maxHealth * (1 - Mend); }
+    /// <summary>Is Return to Light worth its mana now? Somebody is down and lies still, or an ally has lost at least as much as it heals.</summary>
+    public static bool Worth(Hero self) { var h = Called(self); return h && (!h.Alive && h.Down > .8f || h.Alive && h.Health <= h.maxHealth * (1 - Mend)); }
 
     /// <summary>Should Sanctuary be cast now? An enemy is at her, or the ally in most danger is hurt and in a fight.</summary>
     public static bool Shelter(Hero self) { if (Near(self, SanctuaryWide) > 0) return true; var h = Endangered(self); return h && h.Health < h.maxHealth * .6f && Near(h, SanctuaryWide) > 0; }
@@ -70,13 +67,13 @@ public class Celeste
     }
     static Vector3 Way(Fighter a, Fighter b) { var d = b.transform.position - a.transform.position; d.y = 0; return d; }
 
-    /// <summary>Her skills as the player reads them, in the order of Kit.skills, then the passive of the healer.</summary>
+    /// <summary>Her skills as the player reads them, in the order of Kit.skills, then the passive of the healer. The marks in brackets are explained in Glossary.</summary>
     public static readonly (string name, string tag, string text)[] Texts =
     {
-        ("Third Light", "Passive", $"Every third attack also heals the ally with the least health by {Third * 100:0}%."),
-        ("Sanctuary", $"{SanctuaryRest:0} s", $"Holy petals rise around her and the ally in most danger for {SanctuaryTime:0} s. Enemies close by are knocked away."),
-        ("Unbroken Vow", "Passive", $"At {Lines[0] * 100:0}% and {Lines[1] * 100:0}% health a blow stops there. She cannot be hurt for a moment, and enemies nearby are knocked out. Each once in {VowRest:0} s."),
-        ("Return to Light", "100 mana", $"Calls a fallen ally back with {Back * 100:0}% health, or heals the weakest by {Mend * 100:0}%. For {BlessTime:0} s that ally takes less damage and heals."),
-        ("Gentle Flame", "Healer passive", "Wins back health all the time."),
+        ("Third Light", "Passive", $"[on:Every third attack:] also [heal:heals] the ally with the least health by [n:{Third * 100:0}%]."),
+        ("Sanctuary", "Skill", $"Holy petals rise around her and the ally in most danger for [n:{SanctuaryTime:0} s].\n[block:Blocks] every blow and shot.\n[knock:Knocks away] enemies who come close."),
+        ("Unbroken Vow", "Passive", $"[on:At {Lines[0] * 100:0}% and {Lines[1] * 100:0}% health:] the blow stops there. She [safe:cannot be hurt] for a moment, enemies nearby are [stun:stunned].\n[dim:Each once in {VowRest:0} s.]"),
+        ("Return to Light", "Ultimate", $"[revive:Revives] a fallen ally with [n:{Back * 100:0}%] health.\n[on:If nobody is down:] [heal:heals] the weakest by [n:{Mend * 100:0}%].\nThen [resist:resistance] and healing for [n:{BlessTime:0} s]."),
+        ("Gentle Flame", "Healer passive", "[heal:Heals] herself by [n:@mend%] of full health every second."),
     };
 }

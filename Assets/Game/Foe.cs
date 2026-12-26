@@ -66,6 +66,7 @@ public class Foe : Ranked
     protected override void Awake() { base.Awake(); Light(2); Left++; Seen = true; wait = Random.Range(.5f, 1.8f); shoot = Random.Range(3f, 7f); quiet = 0; }
     void OnDestroy() { if (Alive) Left--; }
 
+    protected override (float often, float times) Lucky => Giant ? (0, 1) : base.Lucky;          // a giant hits hard enough
     public override Defence Toughness => Giant ? Defence.Giant : Thrower ? Defence.FoeAfar : Defence.Foe;
     public override float Normal => 7.8f * Fury;                // the middle of Blows
 
@@ -81,7 +82,7 @@ public class Foe : Ranked
         if (Giant) return false;
         if (guard > 0 && !s.heavy) { }
         else if (s.heavy || s.weight > 0 || Stunned || move != null || tired > 0 || !Has("block") || Random.value > .4f) return false;
-        guard = .34f; tired = 4; wait = .1f; Guards++;
+        guard = .34f; tired = 4; wait = .1f; Guards++; Texts.Say(this, Texts.Block, Texts.Event);
         Face(by.transform.position - transform.position);
         var away = -Aim;
         Shove(away * 3, .06f); Fx.Block(point, away, false); Fx.Dust(transform.position, away, 4); FollowCam.Kick(.03f);

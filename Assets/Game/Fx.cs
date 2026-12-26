@@ -83,7 +83,7 @@ public class Fx : MonoBehaviour
         dust = Balls("Dust", puff, 90); blast = Balls("Blast", fire, 80); smoke = Balls("Smoke", fume, 110); var swell = smoke.sizeOverLifetime; swell.size = new ParticleSystem.MinMaxCurve(1, new AnimationCurve(new Keyframe(0, .35f, 0, 3), new Keyframe(.35f, .9f), new Keyframe(1, 1.35f))); plates = Forge.Plates(); fist = Forge.Fist(); slowTo = 1; slowLeft = 0; Paused = false; gameObject.AddComponent<Blaze>().skin = flame;
         bowl = Turned(48, 14, t => new Vector2(Mathf.Cos(t * Mathf.PI * .5f), Mathf.Sin(t * Mathf.PI * .5f))); flash = Quad(); star = Star(); pyre = Turned(32, 14, t => new Vector2(.66f * Mathf.Sin(Mathf.PI * Mathf.Pow(t, .42f)) * (1 - .45f * t), t * 2.7f));          // a closed drop, so no ring is seen from above
         plane = new Mesh { vertices = new[] { new Vector3(-.5f, -.5f), new Vector3(-.5f, .5f), new Vector3(.5f, .5f), new Vector3(.5f, -.5f) }, triangles = new[] { 0, 1, 2, 0, 2, 3 }, bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f) };
-        Crater.Begin(gameObject, crater); Marks.Begin(gameObject, crater); if (surge) roll = Roller();
+        Crater.Begin(gameObject, crater); Marks.Begin(gameObject, crater); if (surge) roll = Roller(); Hitmarks.Begin(gameObject);
         UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += DrawTrail;
     }
 
@@ -195,7 +195,7 @@ public class Fx : MonoBehaviour
         one.sparks.Emit(new ParticleSystem.EmitParams { startColor = Warm(tone) }, heavy ? 8 + 3 * weight : 4);
         Flakes(at, away, tone, heavy ? 10 + 5 * weight : 4, size * .4f);
         Blaze.Burst(at, away, heavy ? 11 + 2 * weight : 7, size, heavy ? .46f : .30f, cold); Blaze.Burst(at + FollowCam.Near * .05f, away, 5, size * .55f, heavy ? .34f : .22f, cold);
-        Solid(one.flash, Flash, at + FollowCam.Near * .15f, FollowCam.View, size * 1.15f, heavy ? .16f : .11f, tone, .3f, whole: heavy ? .7f : .3f);
+        // No star of light here: only two a second are allowed in the whole picture, so most blows would go without. The sign of every blow is drawn by Hits.
         one.Light(at, tone, heavy ? .9f + .25f * weight : .4f, heavy ? 2.3f + .25f * weight : 1.45f, heavy ? .5f : .25f, heavy ? .3f + .06f * weight : 0);
         if (!cold) Puffs(at + Vector3.up * size * .3f, heavy ? 3 + weight : 1, size * .30f);
         if (!heavy) return;
@@ -711,20 +711,39 @@ public class Fx : MonoBehaviour
         Graphics.DrawMesh(one.star, Matrix4x4.TRS(at + FollowCam.Near * .2f, FollowCam.View * Quaternion.Euler(0, 0, -Time.time * 1100), Vector3.one * .17f), one.cel, 0, null, 0, look, false, false);
     }
 
-    /// <summary>Stars over the head of a stunned fighter.</summary>
-    public static void Stars(Fighter f) { if (one) one.StartCoroutine(one.Circle(f)); }
+    /// <summary>Stars over the head of a stunned fighter: one ring for each, however often it is stunned. A new stun only keeps the running ring.</summary>
+    public static void Stars(Fighter f) { if (one && !one.circled.Contains(f)) one.StartCoroutine(one.Circle(f)); }
+    readonly System.Collections.Generic.List<Fighter> circled = new();          // one entry for every ring that is drawn
+    /// <summary>For the checks: how many stars circle over this head.</summary>
+    public static int StarsOver(Fighter f) { int n = 0; if (one) foreach (var x in one.circled) if (x == f) n += 3; return n; }
+    /// <summary>More than six are stunned close together: then two stars each are enough.</summary>
+    static bool Crowd(Fighter f) { int n = 0; foreach (var x in one.circled) if (x && (x.transform.position - f.transform.position).sqrMagnitude < 16) n++; return n > 6; }
 
     IEnumerator Circle(Fighter f)
     {
-        float turn = 0, size = 0; look ??= new MaterialPropertyBlock();
+        if (!dizzy) { var shader = Resources.Load<Shader>("Stun"); if (!shader || !shader.isSupported) { Debug.LogWarning("Stun.shader is missing"); yield break; } dizzy = new Material(shader); ring = Ring_(); }
+        circled.Add(f); float turn = 0, size = 0, third = Crowd(f) ? 0 : 1; var own = new MaterialPropertyBlock(); var skull = f.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Head);
         while (f && (f.Dizzy || size > 0))
         {
-            turn += Time.deltaTime * 5; size = Mathf.MoveTowards(size, f.Dizzy ? .13f : 0, Time.deltaTime);
-            var head = f.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Head).position + Vector3.up * .36f;
-            look.SetVector(Age, new Vector4(0, 0, Facet, 0)); look.SetColor(Edge, new Color(1, .4f, .08f)); look.SetColor(Core, new Color(1.3f, .86f, .22f));
-            for (int k = 0; k < 3; k++) { float a = turn + k * 2.094f; Graphics.DrawMesh(star, Matrix4x4.TRS(new Vector3(head.x + Mathf.Cos(a) * .27f, head.y + Mathf.Sin(a) * .04f, f.transform.position.z + Mathf.Sin(a) * .27f), Quaternion.Euler(0, turn * 90 + k * 40, 12), Vector3.one * size), cel, 0, null, 0, look, false, false); }
+            turn += Time.deltaTime * 5; size = Mathf.MoveTowards(size, f.Dizzy ? .094f : 0, Time.deltaTime * .6f); third = Mathf.MoveTowards(third, Crowd(f) ? 0 : 1, Time.deltaTime * 3);
+            var head = skull.position + Vector3.up * .42f; own.SetVector(Head_, new Vector4(head.x, head.y, f.transform.position.z, size)); own.SetFloat(Turn_, turn); own.SetFloat(Third_, third);
+            Graphics.DrawMesh(ring, Matrix4x4.identity, dizzy, 0, null, 0, own, false, false);
             yield return null;
         }
+        circled.Remove(f);
+    }
+
+    static Material dizzy; static Mesh ring; static readonly int Head_ = Shader.PropertyToID("_Head"), Turn_ = Shader.PropertyToID("_Turn"), Third_ = Shader.PropertyToID("_Third");
+    /// <summary>Three flat stars with five points, placed on their ring by Stun.shader.</summary>
+    static Mesh Ring_()
+    {
+        var v = new Vector3[33]; var uv = new Vector2[33]; var tri = new int[90];
+        for (int k = 0; k < 3; k++)
+        {
+            float place = k * Mathf.PI * 2 / 3; int m = k * 11; uv[m] = new Vector2(place, 0);
+            for (int i = 0; i < 10; i++) { float a = Mathf.PI / 2 + i * Mathf.PI / 5, r = i % 2 == 0 ? 1 : .52f; v[m + 1 + i] = new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r); uv[m + 1 + i] = new Vector2(place, 1); int t = (k * 10 + i) * 3; tri[t] = m; tri[t + 1] = m + 1 + (i + 1) % 10; tri[t + 2] = m + 1 + i; }
+        }
+        return new Mesh { name = "Stun", vertices = v, uv = uv, triangles = tri, bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f) };
     }
 
     /// <summary>A blow that is stopped: sparks and spikes fly; on a barrier rings of light run over it as well.</summary>
@@ -739,7 +758,7 @@ public class Fx : MonoBehaviour
             var mid = who.transform.position + Vector3.up * .3f; var out_ = (at - mid).normalized; if (out_.y < .1f) out_.y = .35f; out_.Normalize(); at = mid + Vector3.Scale(out_, new Vector3(1.10f, 1.2f, 1.10f)); g.struck = 1; g.met = at;
             one.StartCoroutine(one.Spikes(at, 11, 1.25f, .24f, false, out_)); Ring(at, .12f, .75f, .30f, .045f, out_); Ring(at - out_ * .25f, .3f, 1.05f, .42f, .035f, out_, -out_ * .5f);
         }
-        at += FollowCam.Near * .3f; Blaze.Burst(at, cold ? away : -away, perfect ? 12 : 8, perfect ? .75f : .5f, .36f, cold); Solid(one.flash, Flash, at + FollowCam.Near * .1f, FollowCam.View, perfect ? 2.3f : 1.5f, .22f, cold ? Color.cyan : Color.red, .3f, whole: .8f);
+        Hits.Guard(at, -away, cold); at += FollowCam.Near * .3f; Blaze.Burst(at, cold ? away : -away, perfect ? 12 : 8, perfect ? .75f : .5f, .36f, cold); Solid(one.flash, Flash, at + FollowCam.Near * .1f, FollowCam.View, perfect ? 2.3f : 1.5f, .22f, cold ? Color.cyan : Color.red, .3f, whole: .8f);
     }
 
     /// <summary>The game stands still behind a menu.</summary>

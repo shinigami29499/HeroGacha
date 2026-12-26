@@ -76,8 +76,12 @@ public class Fighter : MonoBehaviour
         public bool flow;                             // the recorded steps into the blow are seen, instead of a jump from the raised pose
         public bool low;                              // into the body: whoever is hit folds up
         public float hop, follow;                     // hop: metres she leaves the floor; follow: metres a second she presses after a hit
+        public bool critical; public Texts.Kind kind;  // a lucky blow; what its number looks like
         public int weight;                            // 0 normal .. 3 finisher: how strong the afterimages are
     }
+
+    /// <summary>The middle of the body, also while it flies or lies.</summary>
+    public Vector3 Middle { get { if (!hips) hips = body.GetBoneTransform(HumanBodyBones.Hips); return hips ? hips.position + Vector3.up * (.14f * transform.lossyScale.y) : transform.position + Vector3.up * .7f; } } Transform hips;
 
     float dizzy, dazed;                               // seconds the stars still circle after a blocked blow; how long that stun was when it began
     public bool Dizzy => dizzy > 0 && Alive;
@@ -484,23 +488,36 @@ public class Fighter : MonoBehaviour
     /// <summary>The real stun, with stars and bar, only for skills: dome, slam, giant fist, a broken dash, lightning. Never shorter than Defence.Least. A shorter stun never cuts a longer one that still runs.</summary>
     public void Stagger(Vector3 speed, float seconds)
     {
-        if (!Alive) return; seconds = Mathf.Max(Defence.Least, seconds); if (seconds >= dizzy) dizzy = dazed = seconds;
+        if (!Alive) return; if (!Dizzy) Texts.Say(this, Texts.Stun, Texts.Dazed); seconds = Mathf.Max(Defence.Least, seconds); if (seconds >= dizzy) dizzy = dazed = seconds;
         Cancel(); worn = 0; steady = Toughness.steady; push = speed; stun = dizzy; freeze = .1f; current = null; Play("react", .03f, .0001f);
         hurting = 0; pose = Poses.Reel; Fx.Stars(this);
     }
 
     public void Hurt(Fighter by, Strike s, Vector3 point)
     {
-        if (!Alive || Safe || Parry(by, s, point)) return; Take(by, s, point);
+        if (!Alive) return; if (Safe) { if (Untouched) Texts.Say(this, Texts.Immune, Texts.Event, 3); return; }
+        if (!Parry(by, s, point)) Take(by, by.Chance(s), point);
+    }
+
+    /// <summary>Safe for a reason the player should read, not only because a step aside or a dash is under way.</summary>
+    protected virtual bool Untouched => false;
+    /// <summary>How often a blow of this one is critical, and how many times the damage it then does.</summary>
+    protected virtual (float often, float times) Lucky => (Kit.Often, Kit.Times);
+    /// <summary>Every blow that lands may be critical; burn and poison never are. It pushes and stuns no harder than usual.</summary>
+    Strike Chance(Strike s)
+    {
+        if (s.critical || s.damage <= 0 || s.kind is Texts.Kind.Burn or Texts.Kind.Poison) return s; var (often, times) = Lucky; if (Random.value >= often) return s;
+        if (s.force <= 0) s.force = s.damage / Normal; s.damage *= times; s.critical = true; return s;
     }
 
     /// <summary>The blow lands and cannot be parried. by is the one who struck, or the struck one itself if it was nobody, like lightning.</summary>
     public void Take(Fighter by, Strike s, Vector3 point)
     {
-        float force = (s.force > 0 ? s.force : s.damage / by.Normal) * Soak, loss = Mathf.Min(Health, s.damage * Soak); bool striking = Striking; Health -= loss; if (by != this) by.Scored(this, loss);
+        Landed?.Invoke(this, by, s);
+        float force = (s.force > 0 ? s.force : s.damage / by.Normal) * Soak, loss = Bear(Mathf.Min(Health, s.damage * Soak)); bool striking = Striking; Health -= loss; Texts.Number(this, loss, s.kind, s.critical); if (by != this) by.Scored(this, loss);
         var away = Flat(transform.position - by.transform.position); away = away == Vector3.zero ? by.Aim : away.normalized;
         bool heavy = s.heavy && (!s.mild && !Firm || !Alive), through = Breaks(heavy, force); Met?.Invoke(this, !through ? Impact.Flinch : !Alive ? Impact.Fall : heavy ? Impact.Heavy : Impact.Mini, striking, s);
-        if (!through) { Flinch(s.low ? away * -.7f : away); Fx.Graze(point, away, by.Tone, s.heavy ? 1.5f : 1); return; }
+        if (!through) { Flinch(s.low ? away * -.7f : away); Fx.Graze(Hits.Land(this, by, s, Impact.Flinch, point, away, by.Tone), away, by.Tone, s.heavy ? 1.5f : 1); return; }
         Cancel();
         Face(-away);
         push = away * s.push * (Alive ? 1 : .5f);      // the last fall stays in the picture
@@ -518,10 +535,13 @@ public class Fighter : MonoBehaviour
         body.Play(hurt, 0, (hurt == "fall" ? .05f : hurt == "body" ? .2f : .14f) / set.Find(hurt).length); body.speed = 0;
         hurting = 0; pose = hurt == "body" ? Poses.Fold : Poses.Reel; posed = 1;
         nodding = new Vector3(s.low ? 420 : -420, -160, 260);          // the head is thrown by the blow
-        Fx.Hit(point, away, !s.heavy ? 0 : Felt(this, by) < 1 ? 1 : 1 + s.weight, by.Tone);
+        Fx.Hit(Hits.Land(this, by, s, !Alive ? Impact.Fall : heavy ? Impact.Heavy : Impact.Mini, point, away, by.Tone), away, !s.heavy ? 0 : Felt(this, by) < 1 ? 1 : 1 + s.weight, by.Tone);
         FollowCam.Kick((s.heavy ? .26f + .06f * s.weight : .12f) * Felt(this, by));
         OnHurt();
     }
+
+    /// <summary>What a blow, burn or poison really takes from the health. Somebody may hold it off.</summary>
+    protected virtual float Bear(float loss) => loss;
 
     protected virtual void OnHurt() { }
 
@@ -529,6 +549,8 @@ public class Fighter : MonoBehaviour
     public enum Impact { Flinch, Mini, Heavy, Fall }
     /// <summary>Only for checks: who was hit, what it did, whether an own blow was on its way, and the blow.</summary>
     public static System.Action<Fighter, Impact, bool, Strike> Met;
+    /// <summary>Only for checks: every blow that lands, before anything is shown: who is hit, by whom, the blow.</summary>
+    public static System.Action<Fighter, Fighter, Strike> Landed;
 
     /// <summary>Damage of a normal blow of this one at this moment.</summary>
     public virtual float Normal => 9;
@@ -579,11 +601,14 @@ public class Fighter : MonoBehaviour
     /// <summary>An own blow, fire or returned shot has hurt somebody; loss: health it cost.</summary>
     protected virtual void Scored(Fighter other, float loss) { }
 
+    /// <summary>Has fallen some time ago and lies on the floor.</summary>
+    protected void Lie() { Cancel(); Health = 0; stun = 99; Play("fall", 0, set.Find("fall").length - .05f); }
+
     /// <summary>On her feet again at once.</summary>
     protected void Recover() { Cancel(); stun = dizzy = freeze = 0; push = Vector3.zero; }
 
     float burning, burnt, scorch; Fighter lighter;      // seconds it still burns, damage a second, seconds to the next flame; who set it on fire
-    float poisoned, venom; Fighter poisoner;            // the same for poison: seconds, damage a second, who did it
+    float poisoned, venom, dripping; Fighter poisoner;            // the same for poison: seconds, damage a second, who did it
     public bool Burning => burning > 0 && Alive;
     public bool Poisoned => poisoned > 0 && Alive;
     /// <summary>Seconds that burn and poison still run, and the damage they will still do in that time.</summary>
@@ -593,10 +618,10 @@ public class Fighter : MonoBehaviour
     public float PoisonLeft => PoisonTime * venom;
 
     /// <summary>Sets the body on fire: it loses health every second and flames stand on it.</summary>
-    public void Ignite(Fighter by, float seconds, float damage) { if (Alive) Lay(ref burning, ref burnt, ref lighter, by, seconds, damage); }
+    public void Ignite(Fighter by, float seconds, float damage) { if (!Alive) return; if (!Burning && seconds > 0) Texts.Say(this, Texts.Burn, Texts.Fire); Lay(ref burning, ref burnt, ref lighter, by, seconds, damage); }
 
     /// <summary>Poisons the body: it loses health every second. Runs beside the fire.</summary>
-    public void Poison(Fighter by, float seconds, float damage) { if (Alive) Lay(ref poisoned, ref venom, ref poisoner, by, seconds, damage); }
+    public void Poison(Fighter by, float seconds, float damage) { if (!Alive) return; if (!Poisoned && seconds > 0) Texts.Say(this, Texts.Poison, Texts.Venom); Lay(ref poisoned, ref venom, ref poisoner, by, seconds, damage); }
 
     /// <summary>A new burn or poison never shortens or weakens one that still runs: the longer time and the higher damage a second stay, and the stronger one counts for whoever caused it. No seconds: it is taken away.</summary>
     static void Lay(ref float left, ref float hurt, ref Fighter cause, Fighter by, float seconds, float damage)
@@ -610,17 +635,17 @@ public class Fighter : MonoBehaviour
         if (!Alive) { burning = poisoned = 0; return; }        // who gets up again does not go on burning
         if (Burning)
         {
-            Wither(lighter, burnt * Mathf.Min(burning, Time.deltaTime)); burning -= Time.deltaTime;
+            Wither(lighter, burnt * Mathf.Min(burning, Time.deltaTime), Texts.Kind.Burn); burning -= Time.deltaTime;
             if ((scorch -= Time.deltaTime) < 0) { scorch = .15f; Fx.Ablaze(transform, lighter.Tone); }
         }
-        if (Poisoned) { Wither(poisoner, venom * Mathf.Min(poisoned, Time.deltaTime)); poisoned -= Time.deltaTime; }
+        if (Poisoned) { Wither(poisoner, venom * Mathf.Min(poisoned, Time.deltaTime), Texts.Kind.Poison); poisoned -= Time.deltaTime; if ((dripping -= Time.deltaTime) < 0) { dripping = .4f; Hits.Drip(this); } }
     }
 
     /// <summary>Health that burn or poison takes. The last of it falls as a blow of the one who caused it; if that one is gone from the field, as a blow of nobody.</summary>
-    void Wither(Fighter by, float loss)
+    void Wither(Fighter by, float loss, Texts.Kind kind)
     {
-        if (Health > loss) { Health -= loss; return; }
-        Safe = false; var last = new Strike { damage = 99, push = 1, weight = 1 }; var at = transform.position + Vector3.up * .6f; if (by) Hurt(by, last, at); else Take(this, last, at);
+        loss = Bear(loss); if (Health > loss) { Health -= loss; Texts.Number(this, loss, kind); return; }
+        Safe = false; var last = new Strike { damage = 99, push = 1, weight = 1, kind = kind }; var at = transform.position + Vector3.up * .6f; if (by) Hurt(by, last, at); else Take(this, last, at);
     }
 
     /// <summary>Runs the attack and the push. Returns false while the body is frozen, stunned or attacking.</summary>
@@ -659,6 +684,8 @@ public class Fighter : MonoBehaviour
                 if (!skipped && raised >= strike.windup * Hold) Skip();
                 if (strike.flow) walk = Aim * (strike.step * (Dash(Mathf.Clamp01(raised / strike.windup)) - Dash(Mathf.Clamp01((raised - dt) / strike.windup))) / dt);        // travels as the legs do
                 else if (skipped) walk = Aim * (strike.step / (strike.windup * (1 - Hold)));      // the whole step happens inside the skip
+                // The step was measured when the blow began. If the other has come closer since, it ends in front of the body: nobody runs through it and strikes the air behind.
+                if (target && !Leaps && Flat(target.transform.position - transform.position) is var gap && Vector3.Dot(gap, Aim) is > 0 and var ahead && gap.magnitude < 3 && Vector3.Dot(walk, Aim) * dt is > 0 and var go_) walk *= Mathf.Clamp01(Mathf.Max(0, ahead - (target.Firm ? Stone : Skin)) / go_);
                 bool flies = Leaps; if (flies) { walk = Glide(raised / strike.windup, dt); if (!skipped) clock = Mathf.Min(clock, move.impact - Ahead); }          // however short the recording is, she lands at the end of the leap
                 if (clock >= move.impact) { Land(); if (move == null) return false; if (flies) walk = Vector3.zero; }
             }
@@ -682,6 +709,7 @@ public class Fighter : MonoBehaviour
         }
         if (flying && push.magnitude > 3) Bowl();
         var apart = !Safe && !Lying ? Apart() : Vector3.zero;          // nobody pushes a fallen body along
+        if (aside != 0 && !Safe && Vector3.Dot(walk, apart) < 0) walk -= apart * (Vector3.Dot(walk, apart) / apart.sqrMagnitude);          // caught between a dome and the edge: out first, nobody runs against the way out
         // In the stance the feet also step where a neighbour pushes, and both together are never faster than the steps.
         if (move == null && !flying && stun <= 0 && walk.magnitude <= Stride + .01f) { apart = Vector3.ClampMagnitude(walk + apart, Stride) - walk; stroll = walk + apart; } else stroll = Vector3.zero;
         var spot = transform.position; if (firm) walk = push = apart = stroll = Vector3.zero; var go = walk + push; go.y = 0; go += apart; Going = walk + apart;
@@ -700,7 +728,7 @@ public class Fighter : MonoBehaviour
             if (d.magnitude > .42f || Vector3.Dot(d, push) < 0 || f.steady > 0 && f.stun <= 0) continue;
             f.Cancel(); f.push = push * .7f; f.launch = 2.4f; f.flying = true; f.bounced = true; f.stun = Mathf.Max(f.stun, Defence.Mini); f.steady = f.Toughness.steady; f.kept = 2;
             f.current = null; f.Play("react", .03f, .0001f);
-            push *= .5f;
+            Hits.Knock(f, push.normalized); push *= .5f;
             Fx.Dust(f.transform.position, push * .3f, 5); FollowCam.Kick(.12f);
         }
     }
@@ -771,17 +799,20 @@ public class Fighter : MonoBehaviour
     /// <summary>The blow is at its end point, whether it met somebody or not.</summary>
     protected virtual void Struck(Strike s) { }
 
+    const float Skin = .36f;                          // metres between the middles of two bodies in close combat
     void Land()
     {
         landed = cut = true;
         Struck(strike); if (strike.art is Art.Slam or Art.Bolt or Art.Call or Art.Fist) { freeze = strike.freeze; return; }          // hits all around by itself
+        if (move == null) return;                           // the own shot met a barrier at once and threw this one off
         var bone = Limb(move);
         var point = bone ? bone.position : transform.position + Vector3.up + Aim * Reach(move.name);
         foreach (var other in All.ToArray())
         {
             if (other == this || !other.Alive || other.GetType() == GetType()) continue;
             var to = Flat(other.transform.position - transform.position);
-            if (to.magnitude > Reach(move.name) + .6f || Vector3.Angle(Aim, to) > (strike.heavy ? 80 : 50)) continue;
+            // Bodies that touch are hit from every side; the one the blow was meant for may have drawn back a little.
+            bool meant = other == target; if (to.magnitude > Reach(move.name) + (meant && this is Hero ? .75f : .6f) || to.magnitude > (meant ? .6f : .3f) && Vector3.Angle(Aim, to) > (strike.heavy ? 80 : 50)) continue;
             float health = other.Health;
             other.Hurt(this, strike, point);
             if (other.Health < health) { bool through = other.Stunned; freeze = strike.freeze * (through ? 1 : .6f); echo = strike.weight > 0; push = Aim * (strike.follow * (through ? 1 : .3f)); }          // who only flinches is not driven back, so she does not press after
