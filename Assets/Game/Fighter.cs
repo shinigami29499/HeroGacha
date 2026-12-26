@@ -82,6 +82,8 @@ public class Fighter : MonoBehaviour
 
     /// <summary>The middle of the body, also while it flies or lies.</summary>
     public Vector3 Middle { get { if (!hips) hips = body.GetBoneTransform(HumanBodyBones.Hips); return hips ? hips.position + Vector3.up * (.14f * transform.lossyScale.y) : transform.position + Vector3.up * .7f; } } Transform hips;
+    /// <summary>The place nearest to p on the line from the thighs through hips and head, however the body stands, bends or lies.</summary>
+    public Vector3 Trunk(Vector3 p) { var a = Middle; if (!hips || !head) return a; a = hips.position; var line = head.position - a; float along = line.sqrMagnitude; return along < .0001f ? a : a + line * Mathf.Clamp(Vector3.Dot(p - a, line) / along, -.35f, 1); }
 
     float dizzy, dazed;                               // seconds the stars still circle after a blocked blow; how long that stun was when it began
     public bool Dizzy => dizzy > 0 && Alive;
