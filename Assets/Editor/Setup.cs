@@ -28,10 +28,11 @@ public static class Setup
         Directory.CreateDirectory(Out);
         AssetDatabase.Refresh();
         Pipeline();
-        var hero = Guest.Load(Out); bool guest = hero;                    // a guest keeps her own size
-        if (!hero) { hero = Vrm.Load(Out); if (hero) Chibi.SizesForOwnHero(); else hero = FindHero(); }
+        var hero = Guest.Load(Out);                     // the stand-in, as long as she is wanted
+        if (hero) Chibi.SizesForGuest();
+        else { hero = Vrm.Load(Out); if (hero) Chibi.SizesForOwnHero(); else hero = FindHero(); }
         if (!hero) { Debug.LogError("No humanoid hero found. Import one first (Asset Store: Unity-Chan! Model)."); return; }
-        original = hero; if (!guest) hero = Chibi.Make(hero, Out);
+        original = hero; hero = Chibi.Make(hero, Out);
         Skeleton();
         var clips = Names.Select(n => (n.state, clip: Import(n.state, n.words))).Where(x => x.clip).ToList();
         var missing = Names.Select(n => n.state).Except(clips.Select(c => c.state)).ToArray();

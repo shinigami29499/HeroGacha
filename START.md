@@ -16,9 +16,9 @@ The owner asked for a better body, face and dress and said "Yes, new hero". She 
 - Fighters never turn toward the viewer, also not to cheer: always the same side view.
 - Attacks skip frames: raised pose, then at once the hit (`Fighter.Skip`), hidden by an afterimage and a painted smear (`Fx.Ghost`, `Fx.Smear`). The step forward happens inside the skip.
 - The spinning kick is out, the owner does not want it. The finisher is a rush of four quick punches and a heavy hook (`Hero.Rush`).
-- Stand-in for now: `Guest` shows Mei Lin at her real size (1.63 m, 5.7 heads) instead of our hero, because the owner wants to judge the size. Set `Guest.Wanted` to false for our own hero, and always before a release: see ASSETS.md.
+- Stand-in for now: `Guest` shows Mei Lin instead of our hero, because the owner wants to judge the size. She came with 1.63 m and 5.7 heads; the owner asked for a slightly smaller body, so `Chibi.SizesForGuest` shortens body, arms and legs and leaves the head. Set `Guest.Wanted` to false for our own hero, and always before a release: see ASSETS.md.
 - Cloth: `ClothRig` (setup) puts rings of bones into skirt and sleeves, `Cloth` (game) lets them fall, swing and stay outside legs and arms. `Sway` now moves only the hair.
-- Camera (`FollowCam`): looks 22 degrees down and shows 4.4 m, so a team fits; a figure fills about 37% of the picture height. Figures are still drawn exactly from the side: `Side` in `Noise.hlsl` stands them upright in the picture, `FollowCam.Side` does the same for effects and bars. Everything new that belongs to a figure must go through it.
+- Camera (`FollowCam`): looks 22 degrees down and shows 4.4 m, so a team fits; a figure fills about a third of the picture height. Figures are still drawn exactly from the side: `Side` in `Noise.hlsl` stands them upright in the picture, `FollowCam.Side` does the same for effects and bars. Everything new that belongs to a figure must go through it.
 - Rows: fighters stand at different depths (`Fighter.home`), the hero in row 0. An attack crosses to the target's row inside the skip; hits count only within one row.
 - Without `Assets/Hero` the build falls back to Unity-chan. The enemy is still the same model as a dark body.
 

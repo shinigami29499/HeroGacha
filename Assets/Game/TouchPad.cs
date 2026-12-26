@@ -148,7 +148,7 @@ public class TouchPad : MonoBehaviour
         foreach (var f in Fighter.All)
         {
             if (f == hero || !f.Alive) continue;
-            var s = Camera.main.WorldToScreenPoint(FollowCam.Side(f.transform.position + Vector3.up * 1.76f, f.transform.position.z));
+            var s = Camera.main.WorldToScreenPoint(FollowCam.Side(f.transform.position + Vector3.up * 1.56f, f.transform.position.z));
             if (s.z > 0) Bar(new Rect(s.x - 6 * Unit, Screen.height - s.y, 12 * Unit, .9f * Unit), f.Health / f.maxHealth, new Color(.2f, .9f, .8f));
         }
         if (!hero.Alive)

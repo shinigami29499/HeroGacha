@@ -14,13 +14,22 @@ public static class Chibi
     static float Head = 1.32f, Hair = 1.02f, Hand = 1.25f, Foot = 1.2f;
     static float collar = .75f;                        // where the skin between top and collar begins, set anew for our own hero
     static bool own;
+    static float Skirt = .78f;                         // our own hero's ends between knee and ankle
     static Vector2 Torso = new(.95f, 1.02f), Neck = new(.45f, .95f), Shoulder = new(.86f, .95f), Arm = new(.76f, 1.14f), Leg = new(.56f, 1.12f);
 
     public static void SizesForOwnHero()
     {
-        own = true;
+        own = true; Skirt = .78f;
         Head = 1.55f; Hair = 1.42f; Hand = 1.25f; Foot = 1.15f;
         Torso = new(.92f, 1.03f); Neck = new(.5f, 1); Shoulder = new(.88f, .96f); Arm = new(.74f, 1.12f); Leg = new(.5f, 1.12f);
+    }
+
+    /// <summary>The stand-in keeps her head; body, arms and legs get a bit shorter. About five heads tall, as in team games.</summary>
+    public static void SizesForGuest()
+    {
+        own = false; Skirt = .88f;
+        Head = Hand = Foot = 1; Hair = .86f;
+        Torso = new(.9f, .97f); Neck = new(.8f, 1); Shoulder = new(.92f, .97f); Arm = new(.85f, 1); Leg = new(.8f, 1);
     }
 
     class Part
@@ -158,7 +167,7 @@ public static class Chibi
     {
         string name = t.name.ToLowerInvariant();
         if (known.TryGetValue(t, out var b)) stretch = Stretch(b, t, body);
-        else if (name.StartsWith("cloth_skirt")) stretch = Matrix4x4.Scale(new Vector3(1, .78f, 1));                // ends between knee and ankle
+        else if (name.StartsWith("cloth_skirt")) stretch = Matrix4x4.Scale(new Vector3(1, Skirt, 1));
         else if (name.Contains("hair") || name.Contains("tail")) stretch = Matrix4x4.Scale(Vector3.one * Hair);   // hair does not grow with the head, or it would reach the ground
         var p = parts[t] = new Part { from = t.position, to = to, stretch = stretch };
         foreach (Transform c in t) if (bones.Contains(c)) Shape(c, p.Move(c.position), stretch, body, bones, known, parts);

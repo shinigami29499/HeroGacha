@@ -39,7 +39,7 @@ public class Foe : Fighter
         }
         if (!Tick(walk)) return;
         wait -= Time.deltaTime;
-        if (hero.Alive && far < 1.9f && wait <= 0) { wait = Random.Range(1.2f, 2.6f); Fx.Warn(transform.position + Vector3.up * 1.7f); target = hero; Begin(Punch); return; }
+        if (hero.Alive && far < 1.9f && wait <= 0) { wait = Random.Range(1.2f, 2.6f); Fx.Warn(transform.position + Vector3.up * 1.5f); target = hero; Begin(Punch); return; }
         row = home;
         Play(walk.sqrMagnitude > 2 ? "run" : "idle", .15f);
     }
