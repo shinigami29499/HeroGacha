@@ -1,7 +1,7 @@
-// The barrier of the guard: half a ball that stands on the ground around her, of hexagon plates of cooled lava, glowing seams between them, runes on most of them. Plate after plate catches fire, a blow sends a wave through the seams, at the end it spins and the plates fly apart.
+// The barrier of the guard: a ball cut off by the ground, a little more than half of it, so that there is room over her head, of hexagon plates of cooled lava, glowing seams between them, runes on most of them. Plate after plate catches fire, a blow sends a wave through the seams, at the end it spins and the plates fly apart.
 // The more of its strength is used up, the further cracks run over the plates, the duller the seams glow, and plate after plate falls out, up to two in five. The outline stays whole.
 // The shell is closed, but some plates are unstable: they hover out of it and back, thick and tilted, with a gap under them; others in every dome, more and further with the wear, and hardly any straight before her. A struck plate jumps out for a moment. _Part: 0 all plates, 1 only those in their place, 2 only those that stand out, which are drawn last.
-// Its outline is that of a true half ball on the screen, wherever it stands and however the camera looks: every point is drawn as if the ball stood in the middle of the picture (Round), without the stretching of the lens. The depth stays the real one, so whoever stands inside or before it is seen right; only what is below the floor is drawn as if it lay on it, so the floor never cuts the ball.
+// Its outline is that of a true ball on the screen, wherever it stands and however the camera looks: every point is drawn as if the ball stood in the middle of the picture (Round), without the stretching of the lens. The depth stays the real one, so whoever stands inside or before it is seen right; only what is below the floor is drawn as if it lay on it, so the floor never cuts the ball.
 // _Burst: how far it is up 0..1, own number, breaking apart 0..1, flash of a stopped blow 1..0. _HitAt: where the blow met it. _Wear: how much of the strength is used up 0..1; 1: it is broken by force, the plates burst outwards; z: 1 for the checks, no plate stands out; w: how far it is spinning at the end 0..1, all plates are drawn in.
 Shader "Game/Dome"
 {
@@ -21,6 +21,7 @@ Shader "Game/Dome"
             #include "Lava.hlsl"
             #include "Ink.hlsl"
             float4 _Burst, _HitAt, _Wear; float _Side, _Part;
+            static const float Cut = -.375;          // the ground in the ball: -Fx.BallHigh / Fx.BallWide
             struct A { float4 p : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; float2 q : TEXCOORD1; };       // n: middle of the plate; uv: 0 in its middle .. 1 at its rim .. 2 at the lower rim of its edge, own number; q: place on the plate
             // lit: how far it burns; 0 the plate is in its place .. 1 it stands out; height over the cut at the ground
             struct V { float4 p : SV_POSITION; float2 uv : TEXCOORD0; float2 q : TEXCOORD1; float3 w : TEXCOORD2; float3 n : TEXCOORD3; float3 lit : TEXCOORD4; float3 v : TEXCOORD5; };       // v: place on the screen, 1 = the outline; x and y times z, or it would be bent between the corners
@@ -31,26 +32,24 @@ Shader "Game/Dome"
             // 0 the plate is in its place .. 1 it stands out.
             float Loose(float own, float3 n)
             {
-                float3 to = normalize(_WorldSpaceCameraPos - UNITY_MATRIX_M._m03_m13_m23); float3 p = normalize(mul((float3x3)UNITY_MATRIX_M, n)) - float3(0, .52, 0); float along = dot(p, to), beside = length(p - to * along);          // beside: how far from the line on which we see the middle of her body
+                float3 to = normalize(_WorldSpaceCameraPos - UNITY_MATRIX_M._m03_m13_m23); float3 p = normalize(mul((float3x3)UNITY_MATRIX_M, n)) - float3(0, .14, 0); float along = dot(p, to), beside = length(p - to * along);          // beside: how far from the line on which we see the middle of her body
                 float wild = frac(own * 31.7 + _Burst.y), hover = smoothstep(-.75, .75, sin(_Time.y * (1.0 + .8 * wild) + own * 40)); hover = lerp(hover, 1, .75 * _Wear.x);
-                return hover * smoothstep(0, .12, .27 + .45 * _Wear.x - Turn(own)) * smoothstep(.55, 1, _Burst.x) * max(smoothstep(.30, .46, beside), step(along, 0)) * smoothstep(.10, .24, n.y) * (1 - _Wear.z) * (1 - _Wear.w);
+                return hover * smoothstep(0, .12, .27 + .45 * _Wear.x - Turn(own)) * smoothstep(.55, 1, _Burst.x) * max(smoothstep(.30, .46, beside), step(along, 0)) * smoothstep(.10, .24, n.y - Cut) * (1 - _Wear.z) * (1 - _Wear.w);
             }
             float4 Round(float3 w, out float3 v)
             {
                 float3 mid = UNITY_MATRIX_M._m03_m13_m23, d = mul((float3x3)UNITY_MATRIX_V, w - mid), c = mul(UNITY_MATRIX_V, float4(mid, 1)).xyz; float2 off = (c.xy + d.xy) * ((c.z + d.z) / c.z) - (c.xy + d.xy);
                 float3 at = w + mul(float3(off, 0), (float3x3)UNITY_MATRIX_V), eye = _WorldSpaceCameraPos; float4 p = TransformWorldToHClip(at), on = TransformWorldToHClip(eye + (at - eye) * ((.03 - eye.y) / min(at.y - eye.y, -.05))); if (at.y < .03) p.z = on.z / on.w * p.w;
-                // Her head is a little higher than the half ball: up there the near side is put before her.
-                if (_Side > 1.5) { float4 q = TransformWorldToHClip(at + normalize(eye - at) * .40 * smoothstep(.50, .85, (w.y - mid.y) / length(UNITY_MATRIX_M._m00_m10_m20))); p.z = q.z / q.w * p.w; }
                 v = float3(d.xy / length(UNITY_MATRIX_M._m00_m10_m20) * p.w, p.w); return p;
             }
             V vert(A i)
             {
-                float own = i.uv.y, b = _Burst.z; float3 c = i.n, d = i.p.xyz - c; V o; o.lit.z = i.p.y;
+                float own = i.uv.y, b = _Burst.z; float3 c = i.n, d = i.p.xyz - c; V o; o.lit.z = i.p.y - Cut;
                 // the fire runs over the plates from one side of the top
                 float far = distance(c, normalize(float3(.55, .75, -.35))) * .5; o.lit.x = saturate((_Burst.x * 1.5 - far - own * .12) * 3.2);
                 d *= lerp(.55, 1, smoothstep(0, .5, o.lit.x)) * step(.001, o.lit.x) * (1 - b * b * .8) * (1 - Lost(own)); c = lerp(normalize(c + d) - d, c, saturate(b * 4));          // whole, it is bent like the ball
                 // out of the ball: smaller, tilted, with an edge
-                float out_ = Loose(own, i.n), jump = _Burst.w * smoothstep(1, .78, _Burst.w) * smoothstep(.70, .22, distance(TransformObjectToWorld(i.n), _HitAt.xyz)) * smoothstep(.10, .24, i.n.y) * (1 - _Wear.z), wild = frac(own * 23.71 + _Burst.y), any = max(max(out_, saturate(jump * 3)), saturate(b * 4)); o.lit.y = any;
+                float out_ = Loose(own, i.n), jump = _Burst.w * smoothstep(1, .78, _Burst.w) * smoothstep(.70, .22, distance(TransformObjectToWorld(i.n), _HitAt.xyz)) * smoothstep(.10, .24, i.n.y - Cut) * (1 - _Wear.z), wild = frac(own * 23.71 + _Burst.y), any = max(max(out_, saturate(jump * 3)), saturate(b * 4)); o.lit.y = any;
                 if (_Part > .5 && (_Part > 1.5) != (any > .001)) d = 0;
                 float3 side = normalize(cross(i.n, float3(sin(wild * 6.28), cos(wild * 6.28), .3))); float drift = sin(_Time.y * (1.1 + wild) + own * 40);
                 d *= 1 - .13 * out_; d += i.n * dot(d, side) * (out_ * (.30 + .35 * wild + .08 * drift) + .35 * jump);
@@ -86,7 +85,7 @@ Shader "Game/Dome"
             {
                 clip(i.lit.z);
                 float round_ = length(i.q), own = i.uv.y, d = min(i.uv.x, 1), edge = saturate(i.uv.x - 1), loose = i.lit.y, e = fwidth(d) + .002, b = _Burst.z, t = _Time.y; half away = _Side > 1.5 ? 0 : 1;          // away: the half behind her
-                float2 q = i.w.xy * 4 + i.w.z * 3 + own * 20; float n = Noise(q), fine = Noise(q * 3.1 + 4), out_ = length(i.v.xy / i.v.z), bowl = lerp(sqrt(saturate(1 - out_ * out_)), 1, smoothstep(0, .15, loose)), middle = length(i.v.xy / i.v.z - float2(0, .34)) * 1.35, face = abs(dot(normalize(i.n), normalize(_WorldSpaceCameraPos - i.w))), rim = smoothstep(.50, .12, face);
+                float2 q = i.w.xy * 4 + i.w.z * 3 + own * 20; float n = Noise(q), fine = Noise(q * 3.1 + 4), out_ = length(i.v.xy / i.v.z), bowl = lerp(sqrt(saturate(1 - out_ * out_)), 1, smoothstep(0, .15, loose)), middle = length(i.v.xy / i.v.z - float2(0, .10)) * 1.25, face = abs(dot(normalize(i.n), normalize(_WorldSpaceCameraPos - i.w))), rim = smoothstep(.50, .12, face);
                 float far = distance(i.w, _HitAt.xyz), near = _Burst.w * _Burst.w * smoothstep(1.0, .1, far), wave = _Burst.w * smoothstep(.20, 0, abs(far - (1 - _Burst.w) * 2.8));
                 half3 rock = half3(.17, .025, .02), ember = Lava(.16), red = Lava(.34), gold = Lava(.66), white = Lava(1); bool sign = frac(own * 3.77) > .30;
                 float beat = .5 + .5 * sin(t * 3 + own * 6.28);

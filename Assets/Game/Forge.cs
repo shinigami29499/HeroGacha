@@ -93,7 +93,7 @@ public static class Forge
         var v = new List<Vector3>(); var no = new List<Vector3>(); var uv = new List<Vector2>(); var on = new List<Vector2>(); var tri = new List<int>(); var dice = new System.Random(8);
         for (int i = 0; i < spots.Count; i++)
         {
-            var n = spots[i]; if (round[i].TrueForAll(p => p.y < .001f)) continue;          // half a ball: below the ground there is nothing, Dome.shader cuts the plates that cross it
+            var n = spots[i]; if (round[i].TrueForAll(p => p.y < .001f - Fx.BallHigh / Fx.BallWide)) continue;          // below the ground there is nothing, Dome.shader cuts the plates that cross it
             var x = Vector3.Cross(Mathf.Abs(n.y) > .95f ? Vector3.forward : Vector3.up, n).normalized; var y = Vector3.Cross(n, x); float own = (float)dice.NextDouble(); int first = v.Count;
             var rim = round[i]; rim.Sort((p, q) => Mathf.Atan2(Vector3.Dot(p, y), Vector3.Dot(p, x)).CompareTo(Mathf.Atan2(Vector3.Dot(q, y), Vector3.Dot(q, x))));
             float corner = 0; foreach (var p in rim) corner += Vector3.Distance(p, n) / rim.Count;
