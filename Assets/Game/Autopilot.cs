@@ -92,6 +92,15 @@ public class Autopilot : MonoBehaviour
             bool was = state(); Touches.Press(Hud.Where(button)); yield return null; yield return null; string hit = At(button); bool turned = state() != was; At(button); yield return null; log.WriteLine($"{when}: button below the ring, {hit}, reacts {(turned && state() == was ? "ok" : "WRONG")}");
             for (i = 0; i < 20; i++) Touches.Press(at + Vector2.right * i); int most = Touches.Alive; for (i = 0; i < 120 && Touches.Alive > 0; i++) yield return null; log.WriteLine($"{when}: 20 touches at once draw {most} rings {(most is > 0 and <= Touches.Most ? "ok" : "WRONG")}");
         }
+        // The large pictures of the hero page: there each time it is open, given back in between. Begins and ends in the pause menu.
+        IEnumerator Pictures()
+        {
+            for (int i = 1; i < 3; i++)
+            {
+                At("heroes"); yield return null; yield return null; var open = Hud.Larges(); At("back"); yield return null; yield return null; var shut = Hud.Larges();
+                log.WriteLine($"hero page, opened again {i}: {open.drawn} of {open.all} large pictures drawn {(open.all == 5 && open.drawn == 5 ? "ok" : "WRONG")}; closed: {shut.empty} of {shut.all} given back {(shut.all == 5 && shut.empty == 5 ? "ok" : "WRONG")}; in memory {open.loaded} open, {shut.loaded} closed");
+            }
+        }
         Hero.Auto = false; Fx.Speed = 1; var third = Hero.Team[2]; string s = At("face2"); yield return null; log.WriteLine($"{s}, leader {Hero.One.name}");
         while (Foe.Left < 2) yield return null; third.Ignite(FindAnyObjectByType<Foe>(), .4f, 170); for (int i = 0; i < 30; i++) yield return null; log.WriteLine($"burnt down to {third.Health:0}");
         while (third.Wait > 0 || third.Guarding) yield return null; s = At("skill2"); yield return null; log.WriteLine($"{s}, must do nothing: guard {third.Guarding}"); for (int i = 0; i < 260 && !third.Guarding; i++) { third.Hurt(FindAnyObjectByType<Foe>(), new Fighter.Strike { damage = 1, push = 1 }, third.transform.position + Vector3.up * .7f); yield return null; }
@@ -102,7 +111,7 @@ public class Autopilot : MonoBehaviour
         s = At("speed"); yield return null; log.WriteLine($"{s} {Fx.Speed}"); s = At("auto"); yield return null; log.WriteLine($"{s} {Hero.Auto}");
         s = At("pause"); yield return Shot("pause"); float held = Time.time; for (int i = 0; i < 10; i++) yield return null; log.WriteLine($"{s} {Fx.Paused}, time stands {Mathf.Approximately(held, Time.time)}"); yield return Taps("tap1", Hud.Where("shake"), "shake", () => FollowCam.Shaking);
         bool shook = FollowCam.Shaking; s = At("shake"); yield return null; log.WriteLine($"{s}, shaking {shook} to {FollowCam.Shaking}"); At("shake"); yield return null; int sky = Weather.Kind; for (int k = 0; k < 5; k++) { s = At("weather" + k); yield return null; log.WriteLine($"{s}, weather {Weather.Names[Weather.Kind]}"); if (k == 2) yield return Shot("pause-storm"); At("resume"); for (int i = 0; i < 78; i++) { if (i == 24 && k == 2) Weather.Thunder(); yield return null; } yield return Shot("weather" + k); At("pause"); yield return null; }
-        Weather.Set(sky); s = At("heroes"); yield return Shot("heroes"); log.WriteLine(s); s = At("back"); yield return null; log.WriteLine(s); s = At("resume"); yield return null; yield return null; log.WriteLine($"{s}, paused {Fx.Paused}, time scale {Time.timeScale}");
+        Weather.Set(sky); s = At("heroes"); yield return Shot("heroes"); log.WriteLine(s); s = At("back"); yield return null; log.WriteLine(s); yield return Pictures(); s = At("resume"); yield return null; yield return null; log.WriteLine($"{s}, paused {Fx.Paused}, time scale {Time.timeScale}");
         TouchPad.Glass = Vector2.right; yield return null; yield return null; log.WriteLine($"stick {TouchPad.Stick}"); TouchPad.Glass = Vector2.zero;
         Hero.Auto = true; Fx.Speed = 2; int round = 0; var low = new System.Collections.Generic.Dictionary<Hero, float>(); float start = Time.realtimeSinceStartup, healed = 0; Time.captureFramerate = 30; foreach (var h in Hero.Team) h.Got += v => healed += v;
         var fell = new System.Collections.Generic.Dictionary<Fighter, (float when, Vector3 at)>(); float dragged = 0; int bodies = 0;          // how far a dead body still moves once it has come to rest
