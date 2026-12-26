@@ -130,7 +130,7 @@ public partial class Hud
         void Arrow(float ax, string name, int way) { var r = At(all, ax, 470, 78, 140); places[name] = r; Forged(r, 0, 0, 78, 140); var s = At(r, 17, 48, 44, 44); if (way > 0) { s.localRotation = Quaternion.Euler(0, 0, 180); s.pivot = Mid; s.anchoredPosition = new Vector2(39, -70); } Sign(s, "back", Bright); OnTap(Flat(At(r, -14, -20, 106, 180), Clear), () => Next(way)); }
 
         // Numbers.
-        (string sign, string name, string text)[] facts = { ("health", "Health", k.health.ToString("0")), ("power", "Attack", k.Far ? $"{k.shot * k.might:0}" : $"{7 * k.might:0} - {20 * k.might:0}"), ("guard", "Evade", (k.evade * 100).ToString("0") + "%"), ("pace", "Speed", k.pace.ToString("0.0")) };
+        (string sign, string name, string text)[] facts = { ("health", "Health", k.health.ToString("0")), ("power", "Attack", k.Far ? $"{k.shot * k.might:0}" : $"{7 * k.might:0} - {20 * k.might:0}"), ("guard", "Dodge", (k.evade * 100).ToString("0") + "%"), ("pace", "Speed", k.pace.ToString("0.0")) };
         for (int i = 0; i < 4; i++) { float at = 1146 + i * 176; Sign(At(all, at, 42, 46, 46), facts[i].sign, Brass); Word(At(all, at + 56, 22, 120, 36), facts[i].name, 25, Soft); Word(At(all, at + 56, 58, 120, 44), facts[i].text, 34, Bright, thick: true); }
 
         // Skills.
