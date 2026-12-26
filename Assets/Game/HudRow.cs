@@ -9,7 +9,7 @@ public partial class Hud
     enum Phase { None, Ready, Wait, Mana, Down }
     /// <summary>One skill as a square.</summary>
     class Slot { public Slab art, line, run; public Text banner; public RectTransform plate; public Veil veil; public Figure wait; public Phase phase; public bool auto, great; }
-    class Block { public Hero who; public RectTransform at; public Slab face, life, late, mana, line; public Toll toll; public RectTransform area; public Slab touch; public Figure health, magic; public Text most, fallen; public Badges signs; public Slot skill, great; public bool leads = true, stands = true; public int hp = -1, mp = -1; }
+    class Block { public Hero who; public RectTransform at; public Slab face, life, late, mana, line; public Toll toll; public Ward ward; public Slab grip; public RectTransform area; public Slab touch; public Figure health, magic; public Text most, fallen; public Badges signs; public Slot skill, great; public bool leads = true, stands = true; public int hp = -1, mp = -1; }
     /// <summary>The end of a health bar that burn and poison will still take, each in its own colour: burn at the very end, poison before it. What stays in the colour of the bar is the health that will be left. It grows softly and shrinks with the damage.</summary>
     class Toll
     {
@@ -27,6 +27,24 @@ public partial class Hud
     }
     /// <summary>Both segments, laid over a health bar of the same size.</summary>
     Toll Segments(Transform on, float x, float y, float w, float h) { var t = new Toll { venom = Flat(At(on, x, y, w, h), Venom), fire = Flat(At(on, x, y, w, h), Ember), slit = Flat(At(on, x, y, w, h), A(Night, .9f)), cut = Flat(At(on, x, y, w, h), A(Night, .9f)), thin = 1.8f / w }; t.Clear(); return t; }
+    /// <summary>The strength of a barrier while it stands: six golden plates in a row, so it is neither the smooth green of the health, the blue line of the mana nor the short white bar of a stun. It lies in a gap that is always free, so nothing moves when it comes and goes.</summary>
+    class Ward
+    {
+        public CanvasGroup fade; public Slab left, late;
+        public void Show(Hero h, float dt)
+        {
+            bool on = h && h.Alive && h.Guarding && h.BarrierFull > 0; var go = fade.gameObject; if (!on && !go.activeSelf) return; float now = h && h.BarrierFull > 0 ? h.Barrier / h.BarrierFull : 0;
+            if (!go.activeSelf) { go.SetActive(true); fade.alpha = 0; left.Fill = late.Fill = now; } left.Fill = now; late.Fill = late.Fill < now ? now : Mathf.MoveTowards(late.Fill, now, dt * 1.2f);          // what a blow took stays pale for a moment
+            Fade(fade, on, dt); if (!on && fade.alpha <= 0) go.SetActive(false);
+        }
+        public void Clear() { fade.alpha = 0; fade.gameObject.SetActive(false); }
+    }
+    static readonly Color Plated = new(1, .80f, .30f);
+    Ward Warded(Transform on, float x, float y, float w, float h)
+    {
+        const int plates = 6; var r = At(on, x, y, w, h); var a = new Ward { fade = r.gameObject.AddComponent<CanvasGroup>() }; a.fade.blocksRaycasts = false; Flat(At(r, -1.5f, -1.5f, w + 3, h + 3), A(Night, .92f)); a.late = Flat(At(r, 0, 0, w, h), new Color(1, .96f, .84f)); a.left = Flat(At(r, 0, 0, w, h), Plated);
+        float cut = Mathf.Max(1.5f, w * .012f); for (int i = 1; i < plates; i++) Flat(At(r, w * i / plates - cut / 2, 0, cut, h), Night); a.Clear(); return a;
+    }
     /// <summary>The star out of the sign of the supporter: the sign for a stun.</summary>
     static Rect Star { get { var r = Cell("supporter"); return new Rect(r.x + r.width * .234f, r.y + r.height * .406f, r.width * .531f, r.height * .516f); } }
 
@@ -47,6 +65,8 @@ public partial class Hud
             b.health = Number(At(b.at, right, 1, 90, 24), "", White); b.most = Word(At(b.at, right + 54, 4, 70, 22), "/" + Mathf.RoundToInt(h.maxHealth), 18, Dim); b.magic = Number(At(b.at, w - 80, 6, 80, 18), "", Sky, 1);
             Flat(At(b.at, right, 30, rest, 13), A(Night, .92f)); b.late = Flat(At(b.at, right, 30, rest, 13), new Color(1, .42f, .36f)); b.life = Flat(At(b.at, right, 30, rest, 13), new Color(.45f, .95f, .42f)).Far(new Color(.22f, .86f, .66f)); b.toll = Segments(b.at, right, 30, rest, 13);
             Flat(At(b.at, right, 45, rest, 6), A(Night, .92f)); b.mana = Flat(At(b.at, right, 45, rest, 6), new Color(.30f, .66f, 1)).Far(new Color(.62f, .94f, 1));
+            // Under the mana, in the free gap above the skills. The finger may miss it a little: the whole field of bars counts while it stands.
+            b.ward = Warded(b.at, right, 55, rest, 7); var field = At(b.at, right - 4, 24, rest + 8, 41); places["barrier" + i] = field; b.grip = Flat(field, Clear); OnHold(b.grip, null, p => { if (p is { } at) Tell(Spot_(field), at, Walled.name, Cell("dome"), Plated, Walled.text, h.Kit, "", () => Mathf.CeilToInt(h.Barrier) + " / " + Mathf.RoundToInt(h.BarrierFull)); else Hush(); }); b.grip.raycastTarget = false;
             b.signs = Signs(At(b.at, 0, -Over, w, 36), 36, 7); b.area = At(b.at, -4, -Over - 8, w + 4, 50); places["signs" + i] = b.area; b.touch = Flat(b.area, Clear); OnHold(b.touch, null, p => Told(b, p)); b.touch.raycastTarget = false;
             b.skill = Square_(b, right, h.Kit.Active, "skill" + i, own, h.Kit.Active.auto ? null : h.AskSkill); b.great = Square_(b, right + Pict + 10, h.Kit.Ultimate, "great" + i, own, () => { if (h.Alive) h.Ask(); });
         }
@@ -67,7 +87,7 @@ public partial class Hud
 
     void Live(Block b, bool leads, float dt)
     {
-        var h = b.who; if (!h) return; float life = h.Health / h.maxHealth; b.life.Fill = life; b.toll.Show(h, life, dt); b.late.Fill = b.late.Fill < life ? life : Mathf.MoveTowards(b.late.Fill, life, dt * .5f); b.mana.Fill = h.Power;
+        var h = b.who; if (!h) return; float life = h.Health / h.maxHealth; b.life.Fill = life; b.toll.Show(h, life, dt); b.late.Fill = b.late.Fill < life ? life : Mathf.MoveTowards(b.late.Fill, life, dt * .5f); b.mana.Fill = h.Power; b.ward.Show(h, dt); bool walled = h.Guarding && h.BarrierFull > 0; if (b.grip.raycastTarget != walled) b.grip.raycastTarget = walled;
         int hp = Mathf.CeilToInt(h.Health), mp = Mathf.FloorToInt(h.Power * 100 + .01f); if (hp != b.hp) { b.hp = hp; b.health.Text = hp.ToString(); b.health.color = life < .3f && h.Alive ? new Color(1, .45f, .40f) : White; b.most.rectTransform.anchoredPosition = new Vector2(Side + 15.9f * b.health.Text.Length + 5, -4); } if (mp != b.mp) { b.mp = mp; b.magic.Text = mp.ToString(); }
         // The leader has a white edge and stands a little higher, the others a faint one. Last Ember has its sign and does not colour the edge. Never a glow (owner, 27 December 2026).
         if (leads != b.leads) { b.leads = leads; b.line.color = leads ? White : A(White, .42f); b.line.line = leads ? 3 : 2; b.line.SetVerticesDirty(); } var p = b.at.anchoredPosition; float y = Mathf.Lerp(p.y, leads ? 12 : 0, 1 - Mathf.Exp(-14 * dt)); if (Mathf.Abs(y - p.y) > .05f) b.at.anchoredPosition = new Vector2(p.x, y);
@@ -157,6 +177,9 @@ public partial class Hud
         Tell(new Rect(box.x + best.at.x * k, box.y, best.at.width * k, box.height), screen, title, look.sign, look.tone.line, text, kit, "", id == EmberMark ? null : () => { int n = Read(who); for (int i = 0; i < n; i++) if ((int)states[i].what == id && states[i].left > 0) return states[i].left.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " s"; return ""; });
     }
 
+    /// <summary>The explanation of a barrier with a strength.</summary>
+    static (string name, string text) Walled { get { if (Glossary.Of("barrier") is { } e) return (e.name, e.text); var kit = Kit.Of(Job.Warrior); return Meaning((int)Fighter.Mark.Dome, ref kit); } }
+
     /// <summary>What a sign means: the explanation of its word, or the text of the skill it comes from, for whatever only one skill gives. kit: whose numbers the text names.</summary>
     static (string title, string text) Meaning(int id, ref Kit kit)
     {
@@ -174,5 +197,10 @@ public partial class Hud
 
     /// <summary>Only for checks: the numbers of the signs in the block of this hero (Fighter.Mark, 15 = Last Ember), the name of what is explained now ("" = nothing), and whether its panel lies inside the glass.</summary>
     public static List<int> Shows(Hero h) { var all = new List<int>(); foreach (var b in one.blocks) if (b.who == h) foreach (var s in b.signs.spots) all.Add(s.id); return all; }
+    /// <summary>Only for checks: the strength shown over the head and in the block, 0 to 1; -1: no bar.</summary>
+    public static (float head, float block) Walls(Hero h)
+    {
+        float a = -1, c = -1; foreach (var b in one.bars) if (b.who == h && b.ward.fade.gameObject.activeSelf) a = b.ward.left.Fill; foreach (var b in one.blocks) if (b.who == h && b.ward.fade.gameObject.activeSelf) c = b.ward.left.Fill; return (a, c);
+    }
     public static (string name, bool inside) Tells { get { if (one.telling == "" || one.told == null) return ("", true); var r = one.Spot_(one.told.at); var f = one.fight.rect; return (one.telling, r.xMin >= 0 && r.yMin >= 0 && r.xMax <= f.width && r.yMax <= f.height); } }
 }

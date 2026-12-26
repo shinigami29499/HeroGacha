@@ -37,6 +37,14 @@ public static class RowCheck
         }
         yield return Calm(); Nurse(); who.Fill(); yield return null; bool free = Free(); int had = Hero.Calls; hit = Down("great" + i); yield return null; Up(); yield return Called(had, 4); bool used = Hero.Calls == had + 1 && Hero.Caller == who;
         log.WriteLine($"row, short touch on great{i}: used {Say(hit && used)}{(hit && used ? "" : $" (square hit {hit}, free before {free}, now alive {who.Alive}, stunned {who.Stunned}, guarding {who.Guarding}, casting {who.Casting}, mana {who.Power:0.00}, calls {Hero.Calls - had})")}");
+        // The strength of the dome: both bars there while it stands, the same share, gone after it; a finger on it explains it.
+        if (Hero.Team.Find(h => h.Alive && h.job == Job.Warrior && !h.Casting && !h.Stunned && !h.Safe) is { } lin)
+        {
+            int n = Hero.Team.IndexOf(lin); Foe by = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) by = x; var before = Hud.Walls(lin); lin.Rear(by); yield return null; yield return null; float full = Hud.Walls(lin).block; lin.Absorb(lin.BarrierFull * .4f / lin.Kit.soak); yield return null; yield return null; var w = Hud.Walls(lin); float real = 1 - lin.BarrierSpent;
+            hit = Down("barrier" + n); yield return Wait(Hint.Hold + .15f); told = Hud.Tells; yield return shot("row-barrier"); Up(); for (float s = 0; s < 4 && (lin.Guarding || Hud.Walls(lin).block >= 0); s += Time.deltaTime) { Nurse(); yield return null; }
+            log.WriteLine($"row, barrier of {lin.name}: none before {Say(!(before.block >= 0))}, full {full:0.00}, after a blow {w.block:0.00} and over the head {w.head:0.00} of {real:0.00} {Say(Mathf.Abs(w.block - real) < .02f && (w.head < 0 || Mathf.Abs(w.head - real) < .02f))}, finger on it: \"{told.name}\" {Say(hit && told.name != "" && told.inside)}, gone after it {Say(Hud.Walls(lin) is { block: < 0, head: < 0 })}");
+        }
+        else log.WriteLine("row, barrier: no warrior was free, not judged");
         Hero.Plain = plain; Hero.Auto = auto;
     }
 }
