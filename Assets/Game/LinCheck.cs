@@ -37,9 +37,9 @@ public static class LinCheck
             {
                 yield return Ready_(3); Hero hero = null; for (int i = 0; i < 400 && !hero; i++) { hero = Hero.Team.Find(h => h.job == Job.Warrior && Free(h)); Nurse(); if (!hero) yield return null; } if (!hero) continue;
                 Foe one = null, two = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true, Dizzy: false, Safe: false, Giant: false, Dashing: false } x) if (!one) one = x; else two = x; if (!two) { for (int i = 0; i < 40; i++) { Nurse(); yield return null; } continue; }
-                hero.Put(new Vector3(Mathf.Clamp(hero.transform.position.x, -5, 5), 0, .3f)); var at = Flat(hero.transform.position); float used = -1, ended = -1, first = -1, hard = 0, due = 0, lost = 0, off = 0, moved = 0, start = Time.time, last = -9; bool broke = false, blocked = false; int punches = 0, hit = 0, blasted = 0, answers = hero.Answers; float blast = 0, wants = 0; var side = at.x > 0 ? Vector3.left : Vector3.right;
+                hero.Put(new Vector3(Mathf.Clamp(hero.transform.position.x, -5, 5), 0, .3f)); var at = Flat(hero.transform.position); float used = -1, ended = -1, first = -1, hard = 0, due = 0, lost = 0, off = 0, moved = 0, start = Time.time, last = -9; bool broke = false, blocked = false; int punches = 0, hit = 0, blasted = 0, answers = hero.Answers; float blast = 0, wants = 0; bool aside = false; var burnt = new HashSet<Fighter>(); var side = at.x > 0 ? Vector3.left : Vector3.right;
                 void Ended(Hero h, float share, bool b) { if (h != hero) return; used = share; broke = b; ended = Time.time; }
-                void Blow(Fighter of, Fighter by, Fighter.Strike s) { if (by == hero && s.name == "dome blast") { blasted++; blast = s.damage / (s.critical ? hero.Kit.times : 1); wants = hero.Strong(new Fighter.Strike { damage = Hero.DomeBlast }).damage; } if (by != hero || s.name != "giant fist" || blocked) return; hit++; if (Time.time > last) punches++; last = Time.time; if (first >= 0) return; first = Time.time; hard = s.damage / (s.critical ? hero.Kit.times : 1); due = hero.Strong(new Fighter.Strike { damage = Mathf.Lerp(Hero.DomeLeast, Hero.DomeMost, used) }).damage; }
+                void Blow(Fighter of, Fighter by, Fighter.Strike s) { if (by == hero && s.name == "dome blast") { blasted++; burnt.Add(of); blast = s.damage / (s.critical ? hero.Kit.times : 1); wants = hero.Strong(new Fighter.Strike { damage = Hero.DomeBlast }).damage; } if (by != hero || s.name != "giant fist" || blocked) return; hit++; if (Time.time > last) punches++; last = Time.time; if (first >= 0) return; first = Time.time; hard = s.damage / (s.critical ? hero.Kit.times : 1); due = hero.Strong(new Fighter.Strike { damage = Mathf.Lerp(Hero.DomeLeast, Hero.DomeMost, used) }).damage; }
                 Hero.DomeEnded += Ended; Fighter.Landed += Blow; Nurse(); hero.Rear(one); float full = hero.BarrierFull; int blows = kind == 1 ? 2 : 3, given = 0; float each = full * (kind == 1 ? .25f : .4f) / hero.Kit.soak;
                 for (; Time.time - start < 3;)
                 {
@@ -49,13 +49,13 @@ public static class LinCheck
                     if (kind > 0 && given < blows && Time.time - start > .2f + .2f * given && hero.Guarding)
                     {
                         Nurse(); float life = hero.Health, had = hero.Barrier; hero.Hurt(one, new Fighter.Strike { damage = each, push = 4 }, hero.Middle); given++; lost = Mathf.Max(lost, life - hero.Health); off = Mathf.Max(off, Mathf.Abs(had - hero.Barrier - Mathf.Min(had, each * hero.Kit.soak)));
-                        if (!hero.Guarding) { one.Put(at + side * 1.7f); two.Put(at - side * 2.1f); one.Ignite(hero, 0, 0); two.Ignite(hero, 0, 0); if (kind == 3) hero.Stagger(Vector3.zero, 1.2f); }          // one before and one behind her, the others are far away
+                        if (!hero.Guarding) { one.Put(at + side * 1.7f); two.Put(at - side * 2.1f); one.Ignite(hero, 0, 0); two.Ignite(hero, 0, 0); if (kind == 3) hero.Stagger(Vector3.zero, 1.2f); bool a = one.Safe, b = two.Safe; yield return null; aside = (a || one.Safe) && !burnt.Contains(one) || (b || two.Safe) && !burnt.Contains(two); }          // one before and one behind her, the others are far away
                     }
                     if (hero.Guarding) { Nurse(); moved = Mathf.Max(moved, Flat(hero.transform.position - at).magnitude); } yield return null; if (ended >= 0 && Time.time - ended > 1) break;
                 }
                 Hero.DomeEnded -= Ended; Fighter.Landed -= Blow; float wanted = kind == 0 ? 0 : kind == 1 ? .5f : 1; if (ended < 0 || !hero.Alive || Mathf.Abs(used - wanted) > .02f || given < (kind == 0 ? 0 : blows) || kind != 3 && hero.Dizzy) { for (int i = 0; i < 30; i++) { Nurse(); yield return null; } continue; }          // somebody else's shot came in between
                 string caught = kind == 0 ? "" : $"barrier falls by what is caught, {off:0.00} off {Say(off < .01f)}, health lost {lost:0.0} {Say(lost == 0)}, "; float up = ended - start; string time = $"{(broke ? "broke" : "ended")} after {up:0.00} s {Say(kind < 2 ? !broke && up > 1.4f : broke && up < 1)}, she moved {moved * 100:0.0} cm {Say(moved < .001f)}";
-                if (kind > 1) { int Lit(Foe f) { var b = f.BurnOf(hero); return b.level * Hero.BurnStep + b.stacks; } if (!one.Alive || !two.Alive) continue; said = $"{caught}{time}, blast hits {blasted} {Say(blasted == 2)}, damage {blast:0.0} of {wants:0.0} {Say(blasted > 0 && Mathf.Abs(blast - wants) < .05f * wants)}, stacks {Lit(one)} and {Lit(two)} {Say(Lit(one) >= Hero.DomeBurn && Lit(two) >= Hero.DomeBurn)}, {punches} punches {Say(punches == 0)}"; break; }
+                if (kind > 1) { int Lit(Foe f) { var b = f.BurnOf(hero); return b.level * Hero.BurnStep + b.stacks; } if (!one.Alive || !two.Alive || aside) continue; said = $"{caught}{time}, blast hits {blasted} {Say(blasted == 2)}, damage {blast:0.0} of {wants:0.0} {Say(blasted > 0 && Mathf.Abs(blast - wants) < .05f * wants)}, stacks {Lit(one)} and {Lit(two)} {Say(Lit(one) >= Hero.DomeBurn && Lit(two) >= Hero.DomeBurn)}, {punches} punches {Say(punches == 0)}"; break; }
                 said = $"{caught}{time}, {punches} punch {Say(punches == 1)}, {hit} hit {Say(hit >= 2)}, {(first < 0 ? "none landed WRONG" : $"lands {first - ended:0.00} s later {Say(first - ended < .5f)}, damage {hard:0.0} of {due:0.0} {Say(Mathf.Abs(hard - due) < .05f * due && hard > before)}")}"; before = hard;
             }
             log.WriteLine($"barrier of the dome, {name}: {said}");
@@ -126,22 +126,22 @@ public static class LinCheck
         for (int kind = 0; kind < 3; kind += 2)
         {
             string name = kind == 0 ? "a block by chance" : "an evade", said = "not judged";
-            for (int tries = 0; tries < 12 && said == "not judged"; tries++)
+            for (int tries = 0; tries < 24 && said == "not judged"; tries++)
             {
                 yield return Ready_(4); Hero hero = null; for (int i = 0; i < 300 && !hero; i++) { hero = Hero.Team.Find(h => h.job == Job.Warrior && Free(h)); Nurse(); if (!hero) yield return null; } if (!hero) continue;
                 var all = new List<Foe>(); foreach (var f in Fighter.All) if (f is Foe { Alive: true, Dizzy: false, Safe: false, Giant: false, Dashing: false } x) all.Add(x); if (all.Count < 3) { for (int i = 0; i < 40; i++) { Nurse(); yield return null; } continue; }
                 hero.Put(new Vector3(Mathf.Clamp(hero.transform.position.x, -6, 6), 0, .3f)); var at = Flat(hero.transform.position); foreach (var f in Fighter.All) if (f != hero && f is Ranked { Alive: true } r) r.Put(at + new Vector3(-5, 0, r.transform.position.z - at.z));          // everybody out of the way
                 all[0].Put(at + Vector3.right * 1.5f); all[1].Put(at + new Vector3(1.9f, 0, 1)); all[2].Put(at + Vector3.left * 2.2f); foreach (var f in all) f.Ignite(hero, 0, 0);
-                var struck = new Dictionary<Fighter, int>(); bool critical = true; float first = -1; int wrong = 0, points = Hero.Points; void Blow(Fighter of, Fighter by, Fighter.Strike s) { if (by != hero || s.name != "giant fist" && s.burn != Hero.PointBurn) return; if (first < 0) first = Time.time; struck[of] = struck.GetValueOrDefault(of) + 1; critical &= s.critical; }
+                var struck = new Dictionary<Fighter, int>(); bool critical = true; float first = -1; int wrong = 0, points = hero.Answers; void Blow(Fighter of, Fighter by, Fighter.Strike s) { if (by != hero || s.name != "giant fist" && s.burn != Hero.PointBurn) return; if (first < 0) first = Time.time; struck[of] = struck.GetValueOrDefault(of) + 1; critical &= s.critical; }
                 Fighter.Landed += Blow; float start = Time.time; if (kind == 0) hero.Fend(all[0]); else hero.Elude(all[0]);
-                bool aside = false; for (; Time.time - start < 1.1f;) { Nurse(); if (first < 0 && kind == 0) all[1].Put(at + new Vector3(1.9f, 0, 1)); aside = all[1].Safe; yield return null; aside |= all[1].Safe; if (first >= 0) break; }
-                Fighter.Landed -= Blow; if (hero.Stunned || !hero.Alive || first < 0 && tries < 11 || kind == 0 && aside && !struck.ContainsKey(all[1])) continue;          // the second one stepped aside just then, so nothing can hit it
+                bool aside = false; for (; Time.time - start < 1.1f;) { Nurse(); if (first < 0 && kind == 0) all[1].Put(at + new Vector3(1.9f, 0, 1)); bool Gone(Foe f) => f.Safe || Flat(f.transform.position - hero.transform.position).magnitude > Hero.FistWide - .1f; bool a = Gone(all[0]), b = Gone(all[1]); yield return null; aside = (a || Gone(all[0])) && !struck.ContainsKey(all[0]) || (b || Gone(all[1])) && !struck.ContainsKey(all[1]); if (first >= 0) break; }
+                Fighter.Landed -= Blow; if (hero.Stunned || !hero.Alive || first < 0 && tries < 23 || kind == 0 && aside) continue;          // one of the two stepped aside or was thrown out of reach by somebody else just then
                 int Lit(int i) { var b = all[i].BurnOf(hero); return b.level * Hero.BurnStep + b.stacks; }
                 if (first < 0) { said = "no answer came, WRONG"; break; } foreach (var (f, n) in struck) if (f == all[2]) wrong++; string soon = $"after {first - start:0.00} s {Say(first - start < 1)}";
                 said = kind switch
                 {
                     0 => $"the punch lands {soon}, {struck.Count} hit {Say(struck.Count >= 2 && struck.ContainsKey(all[0]))}, nobody behind her {Say(wrong == 0)}, stacks {Lit(0)} and {Lit(1)} {Say(Lit(0) == Hero.FistBurn && Lit(1) == Hero.FistBurn)}",
-                    _ => $"the blow lands {soon}, {struck.Count} hit {Say(struck.Count == 1 && struck.ContainsKey(all[0]))}, critical {Say(critical)}, stacks {Lit(0)} {Say(Lit(0) == Hero.PointBurn)}, one blow {Say(Hero.Points == points + 1)}",
+                    _ => $"the blow lands {soon}, {struck.Count} hit {Say(struck.Count == 1 && struck.ContainsKey(all[0]))}, critical {Say(critical)}, stacks {Lit(0)} {Say(Lit(0) == Hero.PointBurn)}, one blow {Say(hero.Answers == points + 1)}",
                 };
             }
             log.WriteLine($"answer to {name}: {said}");

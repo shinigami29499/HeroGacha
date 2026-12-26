@@ -12,7 +12,7 @@ public partial class Hero
     // Two quick blows: the wide punch, thrown from where she stands, and the straight at the weak point.
     static readonly Strike Punch = new() { name = "hit2", windup = .26f, hold = .12f, recover = .22f, freeze = .05f, heavy = true, stay = true, weight = 1, art = Art.Fist };
     static readonly Strike Crescent = new() { name = "giant fist", damage = 10, freeze = .08f, push = 5, heavy = true, weight = 1, burn = FistBurn };
-    static readonly Strike Fiery = new() { name = "dome blast", damage = DomeBlast, freeze = .08f, push = 4, weight = 1, burn = DomeBurn };
+    static readonly Strike Fiery = new() { name = "dome blast", damage = DomeBlast, freeze = .08f, push = 4, heavy = true, mild = true, weight = 1, burn = DomeBurn };          // heavy: no raised arms stop it; mild: it throws nobody
     static readonly Strike Point = new() { name = "hit1", windup = .20f, hold = .16f, recover = .24f, damage = 18, freeze = .16f, push = 3, weight = 2, burn = PointBurn, single = true };
 
     float ward = -1; bool due; int hits;          // ward: seconds since she blocked by chance, -1: no; due: the dome has fallen, its punch or its blast comes in the next picture; hits: usual hits that landed
