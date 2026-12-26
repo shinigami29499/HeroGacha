@@ -33,9 +33,13 @@ public class FollowCam : MonoBehaviour
         push = Mathf.Max(push, Mathf.Min(1, amount * 2)); roll = (Random.value < .5f ? -1 : 1) * Mathf.Min(2, amount * 5);
     }
 
+    static Vector3 also; static float keep;           // a place that has to stay in the picture as well, and for how many seconds
+    /// <summary>The camera goes softly so far that this place is seen together with the leader.</summary>
+    public static void Include(Vector3 at, float seconds) { also = at; keep = seconds; }
+
     const float Damp = 6; Camera lens; Vector3 mid; float room = 1;
 
-    void Awake() { shake = push = roll = drop = close = closing = Wide = wide = 0; Zoom = 1; lens = GetComponent<Camera>(); lens.nearClipPlane = .3f; lens.farClipPlane = 160; }
+    void Awake() { shake = push = roll = drop = close = closing = Wide = wide = keep = 0; Zoom = 1; lens = GetComponent<Camera>(); lens.nearClipPlane = .3f; lens.farClipPlane = 160; }
 
     void LateUpdate()
     {
@@ -43,9 +47,10 @@ public class FollowCam : MonoBehaviour
         if (!hero) return;
         float dt = Blaze.Real; var sum = hero.transform.position * 3; float n = 3, spread = 0, low = hero.transform.position.z; foreach (var h in Hero.Team) if (h != hero && h.Alive) { sum += h.transform.position * .5f; n += .5f; spread = Mathf.Max(spread, Mathf.Abs(h.transform.position.x - hero.transform.position.x), 1.5f * Mathf.Abs(h.transform.position.z - hero.transform.position.z)); low = Mathf.Min(low, h.transform.position.z); }
         foreach (var f in Fighter.All) if (f is Foe && f.Alive && (f.transform.position - hero.transform.position).magnitude < 5) { sum += f.transform.position * .4f; n += .4f; }
+        bool two = (keep -= dt) > 0 && Mathf.Abs(also.x - hero.transform.position.x) is > 2.5f and < 14; if (two) { sum += also * n; n *= 2; spread = Mathf.Max(spread, Mathf.Abs(also.x - hero.transform.position.x)); }          // half way between the two
         sum /= n; sum.y = 0; float behind = Mathf.Clamp(low - (sum.z - 2.1f), -1.5f, 0);          // whoever stands nearest to us must not disappear behind the blocks
         mid = Vector3.Lerp(mid, new Vector3(sum.x, 0, Mathf.Clamp(sum.z, -1.2f, 2.1f) + behind), 1 - Mathf.Exp(-4.5f * dt));
-        room = Mathf.Lerp(room, 1 + .42f * Mathf.InverseLerp(2.6f, 7.5f, spread), 1 - Mathf.Exp(-1.5f * dt)); shake *= Mathf.Exp(-9 * dt); push *= Mathf.Exp(-4.5f * dt); roll *= Mathf.Exp(-5 * dt); fallen += dt; float swing = drop * Mathf.Exp(-Damp * fallen) * Mathf.Sin(15 * fallen);
+        room = Mathf.Lerp(room, 1 + .42f * Mathf.InverseLerp(2.6f, 7.5f, spread), 1 - Mathf.Exp((two ? -4 : -1.5f) * dt)); shake *= Mathf.Exp(-9 * dt); push *= Mathf.Exp(-4.5f * dt); roll *= Mathf.Exp(-5 * dt); fallen += dt; float swing = drop * Mathf.Exp(-Damp * fallen) * Mathf.Sin(15 * fallen);
         // A cut in, a slow drift closer, a quick way back.
         Wide -= dt; wide = Mathf.Lerp(wide, Wide > 0 ? 1 : 0, 1 - Mathf.Exp(-(Wide > 0 ? 14 : 2.2f) * dt)); closing -= dt; close = closing > 0 && star ? Mathf.Max(close, .86f) + (1 - Mathf.Max(close, .86f)) * (1 - Mathf.Exp(-2.5f * dt)) : Mathf.MoveTowards(close, 0, dt * 9);
         Vector3 jolt = Random.insideUnitCircle * shake * .3f; jolt.y -= swing * (1 - close); float side = star ? star.Right ? 1 : -1 : 0;

@@ -31,7 +31,7 @@ public partial class Fighter : MonoBehaviour
     public float Health { get; protected set; }
     public bool Alive => Health > 0;
     /// <summary>Dead, or knocked down and not up again yet.</summary>
-    public bool Lying => !Alive || current == "fall" && stun > 0;
+    public bool Lying => !Alive || current == "fall" && stun > 0 || Downed;
     public bool Safe { get; protected set; }          // cannot be hit (dodging)
     public bool Stunned => stun > 0;
     float standing;                                   // seconds it still stands firm
@@ -139,7 +139,7 @@ public partial class Fighter : MonoBehaviour
         Health = maxHealth;
         head = body.GetBoneTransform(HumanBodyBones.Head); neck = body.GetBoneTransform(HumanBodyBones.Neck);
         look = Quaternion.Inverse(Quaternion.Inverse(head.rotation) * transform.rotation);
-        poser = new Poser(body); runner = new Runner(poser, transform); pose = Poses.Guard; joints = GetComponent<Joints>(); if (!joints) joints = gameObject.AddComponent<Joints>(); joints.Wake(); poser.Size(true);
+        poser = new Poser(body); tumble = new Tumble(body, poser, home); runner = new Runner(poser, transform); pose = Poses.Guard; joints = GetComponent<Joints>(); if (!joints) joints = gameObject.AddComponent<Joints>(); joints.Wake(); poser.Size(true);
         body.SetBool("Swap", true);
         skins = GetComponentsInChildren<SkinnedMeshRenderer>(true); Round(true); place = new MaterialPropertyBlock();
         // Heel and ball of both shoes, taken from the standing rest pose, where the soles lie on the floor.
@@ -279,6 +279,7 @@ public partial class Fighter : MonoBehaviour
         bool up = move != null && strike.hop > 0 && held < strike.hold;
         if (landed && strike.art == Art.Slam) lift = 0; else if (!up) lift = Mathf.Max(hover, lift - dt * 3.2f); else if (!landed) { float r = raised / strike.windup; lift = strike.hop * (strike.art == Art.Slam ? r < .82f ? Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.16f, .44f, r)) + .05f * Mathf.InverseLerp(.44f, .82f, r) : 1.05f * (1 - Mathf.Pow(Mathf.InverseLerp(.82f, 1, r), 2.2f)) : Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.35f, 1, r))); }          // a slam hangs in the air and falls at once
         Nod(hips.position.y - transform.position.y);
+        if (Dazed()) return;          // Daze.cs
         Stage(hips);
 
         if (facing < .01f) return;
@@ -521,7 +522,7 @@ public partial class Fighter : MonoBehaviour
     public void Stagger(Vector3 speed, float seconds)
     {
         if (!Alive) return; if (!Dizzy) Texts.Say(this, Texts.Stun, Texts.Dazed); seconds = Mathf.Max(Defence.Least, seconds); if (seconds >= dizzy) dizzy = dazed = seconds;
-        Cancel(); worn = 0; steady = Toughness.steady; push = speed; stun = dizzy; freeze = .1f; current = null; Play("react", .03f, .0001f);
+        Cancel(); worn = 0; steady = Toughness.steady; push = Knocked(speed); stun = dizzy; freeze = .1f; current = null; Play("react", .03f, .0001f);
         hurting = 0; pose = Poses.Reel; Fx.Stars(this);
     }
 
@@ -550,6 +551,7 @@ public partial class Fighter : MonoBehaviour
         var away = Flat(transform.position - by.transform.position); away = away == Vector3.zero ? by.Aim : away.normalized;
         bool heavy = s.heavy && (!s.mild && !Firm || !Alive), through = Breaks(heavy, force); Met?.Invoke(this, !through ? Impact.Flinch : !Alive ? Impact.Fall : heavy ? Impact.Heavy : Impact.Mini, striking, s);
         if (!through) { Flinch(s.low ? away * -.7f : away); Fx.Graze(Hits.Land(this, by, s, Impact.Flinch, point, away, by.Tone), away, by.Tone, s.heavy ? 1.5f : 1); return; }
+        if (Trodden(by, s, point, away)) return;
         Cancel();
         Face(-away);
         push = away * s.push * (Alive ? 1 : .5f);      // the last fall stays in the picture
@@ -779,7 +781,7 @@ public partial class Fighter : MonoBehaviour
                 if (Mathf.Abs(at.x) > Edge || at.z > Back || at.z < Front_) cost += 100;
                 foreach (var f in All)
                 {
-                    if (f == this || f == by || !f.Alive || f.Lying) continue; var there = Flat(f.ouster == by ? mid + f.exit : f.transform.position); float near = Flat(there - at).magnitude;
+                    if (f == this || f == by || !f.Alive || f.Lying && !f.Downed) continue; var there = Flat(f.ouster == by ? mid + f.exit : f.transform.position); float near = Flat(there - at).magnitude;
                     if (!close && near < Body + .06f) cost += 4 + 10 * (Body + .06f - near); if (f.Rim > 0 && f.GetType() != GetType() && near < f.Rim) cost += 50;
                 }
                 if (cost < least) { least = cost; best = spot; }
@@ -808,7 +810,7 @@ public partial class Fighter : MonoBehaviour
     {
         foreach (var f in All)
         {
-            if (f == this || !f.Alive || f.Safe || f.Firm || f.flying || f.Borne || f.GetType() != GetType()) continue;
+            if (f == this || f.Lying || f.Safe || f.Firm || f.flying || f.Borne || f.GetType() != GetType()) continue;
             var d = Flat(f.transform.position - transform.position);
             if (d.magnitude > .42f || Vector3.Dot(d, push) < 0 || f.steady > 0 && f.stun <= 0) continue;
             f.Cancel(); f.push = push * .7f; f.launch = 2.4f; f.flying = true; f.bounced = true; f.stun = Mathf.Max(f.stun, Defence.Mini); f.steady = f.Toughness.steady; f.kept = 2;
