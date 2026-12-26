@@ -22,7 +22,7 @@ HEROES = {
     "lin": dict(
         faces=[("moving/still", (119, 75, 375, 561)), ("portrait2", (290, 170, 560, 837)), ("portrait3", (290, 130, 600, 897)), ("portrait4", (310, 110, 600, 897)), ("portrait5", (290, 180, 560, 837))],
         eyes=[("moving/still", (88, 231, 450, 166)), ("portrait2", (205, 365, 700, 258)), ("portrait3", (190, 350, 700, 258)), ("portrait4", (310, 385, 700, 258)), ("portrait5", (205, 370, 700, 258))],
-        portrait=("moving/still", (0, 0, 720, 1247)), loop=("moving/loop.mp4", 60), cards=[("rising", (60, 330, 1090, 1090)), ("dome", (116, 480, 920, 920)), ("ember", (60, 300, 1080, 1080)), ("dragon", (154, 190, 900, 900))], ultimate=("dragon", (200, 50, 920, 1369))),
+        portrait=("moving/still", (0, 0, 720, 1247)), loop=("moving/loop.mp4", 60), cards=[("rising", (60, 330, 1090, 1090)), ("dome", (76, 440, 1030, 1030)), ("ember", (60, 300, 1080, 1080)), ("dragon", (154, 190, 900, 900))], ultimate=("dragon", (200, 50, 920, 1369))),
     "celeste": dict(
         faces=[("portrait", (250, 155, 600, 897)), ("portrait2", (279, 203, 600, 897)), ("portrait3", (241, 238, 600, 897)), ("portrait4", (353, 230, 600, 897)), ("portrait5", (283, 296, 600, 897))],
         eyes=[("portrait", (198, 329, 700, 258)), ("portrait2", (228, 359, 700, 258)), ("portrait3", (191, 415, 700, 258)), ("portrait4", (303, 440, 700, 258)), ("portrait5", (233, 465, 700, 258))],
