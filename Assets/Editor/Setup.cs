@@ -32,7 +32,7 @@ public static class Setup
         Pipeline();
         var hero = Guest.Load(Out);                     // the stand-in, as long as she is wanted
         if (hero) Chibi.SizesForGuest();
-        else { hero = Vrm.Load(Out); if (hero) Chibi.SizesForOwnHero(); else hero = FindHero(); }
+        else { hero = Vrm.Load(Out); if (hero && Vrm.Borrowed) Chibi.SizesForBorrowed(); else if (hero) Chibi.SizesForOwnHero(); else hero = FindHero(); }
         if (!hero) { Debug.LogError("No humanoid hero found. Import one first (Asset Store: Unity-Chan! Model)."); return; }
         original = hero; hero = Chibi.Make(hero, Out);
         Skeleton();

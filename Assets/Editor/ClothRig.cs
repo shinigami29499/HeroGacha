@@ -9,7 +9,7 @@ using UnityEngine;
 /// </summary>
 public static class ClothRig
 {
-    public static void Make(GameObject go, string path)
+    public static void Make(GameObject go, string path, bool ownDress = true)
     {
         var skins = go.GetComponentsInChildren<SkinnedMeshRenderer>();
         Transform Bone(string n) => go.GetComponentsInChildren<Transform>().First(t => t.name == n);
@@ -25,13 +25,14 @@ public static class ClothRig
         // Skirt: everything that hung on the old skirt bones.
         var loose = weights.Select(w => w.Where(x => bones[x.Key].name.Contains("Skirt")).Sum(x => x.Value)).ToArray();
         var dress = Enumerable.Range(0, at.Length).Where(i => loose[i] > .02f).ToArray();
-        float high = 1.04f, low = dress.Min(i => at[i].y);
-        Ring("Skirt", Bone("J_Bip_C_Hips"), 14, 4, dress, i => loose[i], i => (high - at[i].y) / (high - low), h => new Vector3(0, Mathf.Lerp(high, low, h), Mathf.Lerp(.005f, -.02f, h) * Front()), Vector3.right, Vector3.forward);
+        // A tight skirt has no bones of its own: it simply goes with hips and thighs.
+        float high = ownDress || dress.Length == 0 ? 1.04f : dress.Max(i => at[i].y), low = dress.Length == 0 ? 0 : dress.Min(i => at[i].y);
+        if (dress.Length > 0) Ring("Skirt", Bone("J_Bip_C_Hips"), 14, 4, dress, i => loose[i], i => (high - at[i].y) / (high - low), h => new Vector3(0, Mathf.Lerp(high, low, h), Mathf.Lerp(.005f, -.02f, h) * Front()), Vector3.right, Vector3.forward);
         for (int i = 0; i < weights.Length; i++) foreach (int k in weights[i].Keys.Where(k => bones[k].name.Contains("Skirt") && !bones[k].name.StartsWith("Cloth_")).ToArray()) weights[i].Remove(k);
 
         // Sleeves: the wide part below the elbow.
         var jacket = new HashSet<int>(Enumerable.Range(0, mesh.subMeshCount).Where(k => r.sharedMaterials[k].name.Contains("007_01_Tops")).SelectMany(k => mesh.GetTriangles(k)));
-        foreach (string side in new[] { "L", "R" })
+        if (ownDress) foreach (string side in new[] { "L", "R" })
         {
             var elbow = Bone($"J_Bip_{side}_LowerArm");
             float s = Mathf.Sign(elbow.position.x), from = Mathf.Abs(elbow.position.x) + .03f;

@@ -13,7 +13,7 @@ using UnityEngine;
 /// </summary>
 public static class Guest
 {
-    static readonly bool Wanted = true;
+    static readonly bool Wanted = false;
     const string Source = "F:/Mei_Lin.pmx", Mark = "Guest_";
     const float Metre = .08f;                         // one unit of these models is 8 cm
 

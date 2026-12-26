@@ -20,7 +20,7 @@ public static class Chibi
 
     public static void SizesForOwnHero()
     {
-        own = true; Skirt = .78f; Thigh = 1;
+        own = true; plain = false; Skirt = .78f; Thigh = 1;
         Head = 1.55f; Hair = 1.42f; Hand = 1.25f; Foot = 1.15f;
         Torso = new(.92f, 1.03f); Neck = new(.5f, 1); Shoulder = new(.88f, .96f); Arm = new(.74f, 1.12f); Leg = new(.5f, 1.12f);
     }
@@ -28,10 +28,20 @@ public static class Chibi
     /// <summary>The stand-in keeps her head; body, arms and legs get a bit shorter. About five heads tall, as in team games.</summary>
     public static void SizesForGuest()
     {
-        own = false; Skirt = .88f; Thigh = .75f;
+        own = plain = false; Skirt = .88f; Thigh = .75f;
         Head = Hand = Foot = 1; Hair = .86f;
         Torso = new(.9f, .97f); Neck = new(.8f, 1); Shoulder = new(.92f, .97f); Arm = new(.85f, 1); Leg = new(.8f, .92f);
     }
+
+    /// <summary>A borrowed model keeps her own shape, she only becomes a little smaller as a whole.</summary>
+    public static void SizesForBorrowed()
+    {
+        const float all = .86f; plain = true;
+        own = false; Skirt = Head = Hair = Hand = Foot = all; Thigh = 1;
+        Torso = Neck = Shoulder = Arm = Leg = new(all, all);
+    }
+
+    static bool plain;                                // the face stays as it is, too
 
     class Part
     {
@@ -106,7 +116,7 @@ public static class Chibi
                 if (skin) skin.sharedMesh = mesh; else filter.sharedMesh = mesh;
             }
             // Our own hero's face is one skinned mesh. It gets the same treatment, but milder: she stays a grown-up.
-            foreach (var r in skins.Where(r => r.name == "Face"))
+            foreach (var r in skins.Where(r => r.name == "Face" && !plain))
             {
                 r.sharedMesh.vertices = r.sharedMesh.vertices.Select(v => r.transform.InverseTransformPoint(skull.position + OwnFace((r.transform.TransformPoint(v) - skull.position) / Head) * Head)).ToArray();
                 Round(r.sharedMesh);

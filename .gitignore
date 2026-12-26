@@ -19,6 +19,8 @@
 /Assets/[Uu]nity[Cc]han/
 /Assets/[Uu]nity-[Cc]han*/
 /Assets/Generated/
+/Assets/Guest/
+/Assets/Guest.meta
 
 # Sources of our hero, kept beside the project
 /hero.vroid

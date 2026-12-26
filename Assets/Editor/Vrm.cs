@@ -7,7 +7,10 @@ using UnityEngine;
 /// <summary>Our own hero from VRoid Studio. Tools/vrm2fbx.py turns the .vrm file into Assets/Hero; this gives her a human skeleton and her colours.</summary>
 public static class Vrm
 {
-    const string Home = "Assets/Hero", File_ = Home + "/Hero.fbx";
+    // A model lent by somebody else lies in Assets/Guest, never in git: only for the owner's own use on this PC. Take the folder away and our own hero is back.
+    public static bool Borrowed => File.Exists("Assets/Guest/Hero.fbx");
+    static string Home => Borrowed ? "Assets/Guest" : "Assets/Hero";
+    static string File_ => Home + "/Hero.fbx";
 
     public static GameObject Load(string folder)
     {
@@ -29,8 +32,10 @@ public static class Vrm
         go.name = "Hero";                             // the avatar finds the top of the skeleton by its name
         try
         {
-            foreach (Transform t in go.transform) { t.localPosition = Quaternion.Euler(0, 180, 0) * t.localPosition; t.localRotation = Quaternion.Euler(0, 180, 0) * t.localRotation; }   // she comes in with her back to us
-            ClothRig.Make(go, folder + "/HeroCloth.asset");
+            // Newer files come in with her back to us, older ones do not.
+            float Toes() { var all = go.GetComponentsInChildren<Transform>(true); return all.First(t => t.name == "J_Bip_L_ToeBase").position.z - all.First(t => t.name == "J_Bip_L_Foot").position.z; }
+            if (Toes() < 0) foreach (Transform t in go.transform) { t.localPosition = Quaternion.Euler(0, 180, 0) * t.localPosition; t.localRotation = Quaternion.Euler(0, 180, 0) * t.localRotation; }
+            ClothRig.Make(go, folder + "/HeroCloth.asset", !Borrowed);
             var all = go.GetComponentsInChildren<Transform>(true);
             var human = new HumanDescription
             {
@@ -60,9 +65,25 @@ public static class Vrm
         return line == null ? null : AssetDatabase.LoadAssetAtPath<Texture>(Home + "/" + line.Split('=')[1]);
     }
 
+    /// <summary>Her own colours, only drawn in the style of the game.</summary>
+    static void Lent(Material m, string name, Texture picture, bool foe)
+    {
+        bool Is(string words) => Regex.IsMatch(name, words);
+        bool hair = Is("HAIR"), face = Is("_Face|_Eye"), skin = Is("SKIN"), iris = Is("EyeIris"), light = Is("EyeHighlight"), ink = Is("FaceBrow|FaceEyelash|FaceEyeline");
+        m.SetTexture("_BaseMap", picture); m.SetFloat("_Fighter", 1); m.renderQueue = 2010;
+        m.SetColor("_Tint", Is("CLOTH") ? new Color(1.25f, 1.22f, 1.35f) : Color.white); m.SetFloat("_Grade", 0); m.SetFloat("_Dye", 0);
+        m.SetColor("_Shade", foe ? new Color(.2f, .2f, .3f) : face ? new Color(.8f, .64f, .7f) : skin ? new Color(.74f, .58f, .66f) : hair ? new Color(.6f, .42f, .55f) : new Color(.55f, .52f, .7f));
+        m.SetColor("_Rim", foe ? new Color(.12f, .8f, .72f, .6f) : new Color(1, .9f, .85f, .4f));
+        m.SetFloat("_Void", foe ? 1 : 0); m.SetColor("_Crack", new Color(.08f, 1.5f, 1.25f)); m.SetFloat("_Dense", hair ? .1f : 1); m.SetFloat("_Eye", foe && iris ? 1 : 0);
+        m.SetFloat("_Shine", 0); m.SetFloat("_Cover", 0);
+        m.SetFloat("_Front", iris ? .005f : light ? .008f : ink ? .006f : 0);
+        m.SetFloat("_Cutoff", ink || iris ? .35f : .5f); m.SetFloat("_Line", face ? 0 : hair ? 1 : .7f); m.SetFloat("_Face", face ? 1 : 0);
+    }
+
     /// <summary>Dark dress with gold edges, red hair. The enemy is the same body made of darkness.</summary>
     public static void Colour(Material m, string name, Texture picture, bool foe)
     {
+        if (Borrowed) { Lent(m, name, picture, foe); return; }
         bool Is(string words) => Regex.IsMatch(name, words);
         bool hair = Is("HAIR"), face = Is("_Face|_Eye"), skin = Is("SKIN"), iris = Is("EyeIris"), light = Is("EyeHighlight"), ink = Is("FaceBrow|FaceEyelash|FaceEyeline");
         m.SetTexture("_BaseMap", picture); m.SetFloat("_Fighter", 1); m.renderQueue = 2010;                          // after the painted shadow
