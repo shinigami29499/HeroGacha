@@ -21,9 +21,10 @@ public static class Glossary
         // what happens to a body
         E("stun", "Stun", "star", Stun, "Unable to act. Stars and a white bar show it."),
         E("mini", "Mini stun", "hammer", Stun, "Breaks off what the other one is doing. No stars and no bar."),
-        E("knock", "Knock away", "speed", Event, "Pushed back. The push itself does no damage."),
+        E("knock", "Knock away", "hammer", Event, "Pushed back. The push itself does no damage."),
+        E("push", "Push away", "speed", Event, "Pushed back, without falling. The push itself does no damage."),
         E("pull", "Drag", "again", Event, "Pulled to one point. The drag itself does no damage."),
-        E("burn", "Burn", "burn", Burn, "Loses health every second. Orange on the health bar is what it will still take."),
+        E("burn", "Burn", "burn", Burn, "Every [n:@burnstep] stacks become one level, without a limit. Stacks alone do no damage. Each level takes health every second, by the attack of the hero who set it. New burn starts the time again. Each hero's burn counts on its own."),
         E("poison", "Poison", "skull", Poison, "Loses health every second. Purple on the health bar is what it will still take."),
         // what keeps damage away
         E("block", "Block", "guard", Event, "The hit is stopped. It does no damage."),
@@ -39,7 +40,8 @@ public static class Glossary
         E("weak", "Lowest health", "health", Strong, "The one with the smallest part of full health left."),
         // blows
         E("counter", "Counter", "fist", Event, "A strike back, right after evading or blocking a hit."),
-        E("crit", "Critical hit", "power", Number, "A lucky hit that does more damage. Burn and poison are never critical."),
+        E("crit", "Critical hit", "power", Number, "A hit that does more damage than usual. Burn and poison are never critical."),
+        E("point", "Weak point", "hunt", Number, "A hit there is always critical."),
         E("more", "More damage", "hammer", Number, "Does more damage than usual."),
         E("speed", "Attack speed", "fangs", Strong, "How fast attacks follow each other. It does not change how fast one walks."),
         E("stacks", "Stacks", "bless", Strong, "The same effect added up. The skill says how often, and when they are lost."),
@@ -103,7 +105,9 @@ public static class Glossary
             "haste" => Rule("Faster") * 100, "might" => Hero.Stronger * 100, "most" => Hero.Most, "fresh" => Rule("Fresh"),
             "dometime" => Rule("DomeTime"), "domestun" => Stunned(Rule("DomeStun")), "domeheal" => Rule("HealTime") * Rule("HealRate"), "domeseconds" => Rule("HealTime"),
             "fist" => Mathf.Round(Blow("Great") * k.might), "fiststun" => Stunned(Rule("FistStun")),
-            "leap" => Rule("Reach_"), "slam" => Mathf.Round(Blow("Quake") * k.might), "area" => Rule("SlamWide"), "cyclone" => Rule("CycloneWide"), "slamstun" => Stunned(Rule("SlamStun")), "slamburn" => Rule("SlamBurn"), "slamfire" => Rule("SlamFire"),
+            "leap" => Rule("Reach_"), "slam" => Mathf.Round(Blow("Quake") * k.might), "area" => Rule("SlamWide"), "cyclone" => Rule("CycloneWide"), "slamstun" => Stunned(Rule("SlamStun")), "slamlevel" => Rule("SlamLevel"),
+            "block" => Rule("BlockChance") * 100, "punch" => Mathf.Round(Blow("Crescent") * k.might), "point" => Mathf.Round(Blow("Point") * k.might * k.times), "fistburn" => Rule("FistBurn"), "pointburn" => Rule("PointBurn"), "hitburn" => Rule("HitBurn"), "burnevery" => Rule("BurnEvery"),
+            "burnstep" => Rule("BurnStep"), "burnlasts" => Rule("BurnLasts"), "flame" => k.flame * k.might,
             "emberfull" => Kit.EmberFull * 100, "embermight" => Kit.EmberMight * 100, "emberguard" => Kit.EmberGuard * 100, "leech" => Kit.EmberLeech * 100,
             // the healer
             "third" => Celeste.Third * 100, "shelter" => Celeste.SanctuaryTime, "shelterhurt" => Celeste.SanctuaryHurt * 100, "shelteridle" => Celeste.SanctuaryIdle, "shelterwide" => Celeste.SanctuaryWide, "shelterstun" => Stunned(Celeste.SanctuaryStun),
@@ -111,7 +115,7 @@ public static class Glossary
             "back" => Celeste.Back * 100, "grace" => Celeste.Mend * 100, "light" => Celeste.BlessTime, "lightguard" => Celeste.BlessGuard * 100, "lightmend" => Celeste.BlessMend * 100,
             // the drafts
             "knightheal" => Rule("KnightHeal"), "walltime" => Rule("WallTime"), "wallguard" => (1 - Rule("WallSoak")) * 100, "wallslam" => Mathf.Round(Blow("Quake") * k.might * Rule("WallPart")), "wallarea" => Rule("SlamWide") + Rule("WallMore"),
-            "strikes" => Rule("Strikes"), "ballwide" => Rule("BallWide"), "ballburn" => Rule("BallBurn"), "ballfire" => Rule("BallFire"), "rainballs" => Rule("RainBalls"), "rainwide" => Rule("RainWide"), "rainburn" => Rule("RainBurn"), "rainfire" => Rule("RainFire"),
+            "strikes" => Rule("Strikes"), "ballwide" => Rule("BallWide"), "ballstacks" => Rule("BallStacks"), "rainballs" => Rule("RainBalls"), "rainwide" => Rule("RainWide"), "rainstacks" => Rule("RainStacks"),
             "sharp" => Rule("Sharp"), "sharptimes" => Rule("SharpTimes"), "fans" => Rule("Fans"), "fan" => Rule("Fan"),
             "songtime" => Rule("SongTime"), "songhaste" => (Rule("SongHaste") - 1) * 100, "inner" => (Rule("InnerFire") - 1) * 100, "blesstime" => Rule("BlessTime"), "blesshaste" => (Rule("BlessHaste") - 1) * 100, "blessmight" => (Rule("BlessMight") - 1) * 100,
             // everybody
