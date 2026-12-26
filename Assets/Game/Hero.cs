@@ -101,7 +101,7 @@ public partial class Hero : Ranked
     protected override void Scored(Fighter other, float loss)
     {
         if (job == Job.Warrior) { Stacks = Mathf.Min(Most, Stacks + 1); fresh = Fresh; }
-        if (job == Job.Warrior && loss * Kit.EmberLeech * Ember is > 0 and var drunk) { bool hurt = Health < maxHealth - .5f; Heal(drunk); if (hurt) Kindle.Back(this, other.transform.position + Vector3.up * .7f, drunk); }          // Last Ember: life steal
+        if (job == Job.Warrior && loss * Kit.EmberLeech * Ember is > 0 and var drunk) { bool hurt = Health < maxHealth - .5f; Heal(drunk); if (hurt) Kindle.Back(this, other.Drawn + Vector3.up * .7f, drunk); }          // Last Ember: life steal
         if (job == Job.Knight) Heal(KnightHeal); if (!casting) Power = Mathf.Min(1, Power + .012f);
     }
 
@@ -165,11 +165,11 @@ public partial class Hero : Ranked
         Fx.Shade(this, Tone, .42f, .27f, true, .7f, .3f, 0, .045f); Fx.Dust(transform.position, -way * 1.8f, 8);
     }
 
-    /// <summary>A shot meets the dome: it goes back to whoever threw it.</summary>
-    public void Deflect(Fighter by, Vector3 point)
+    /// <summary>A shot meets the dome: it goes back to whoever threw it. seen: how far from its place on the flat floor it is drawn.</summary>
+    public void Deflect(Fighter by, Vector3 point, Vector3 seen)
     {
         var away = Flat(transform.position - point).normalized;
-        Shove(away * 1.2f, .07f); Fx.Block(point, away, true, this); Shake(.16f, .4f, .16f); prey = by; open = 1.4f; Deflects++; Texts.Say(this, Texts.Block, Texts.Event);
+        Shove(away * 1.2f, .07f); Fx.Block(point + seen, away, true, this); Shake(.16f, .4f, .16f); prey = by; open = 1.4f; Deflects++; Texts.Say(this, Texts.Block, Texts.Event);
     }
 
     protected override void Struck(Strike s)
@@ -186,7 +186,7 @@ public partial class Hero : Ranked
         foreach (var f in All.ToArray())
             if (f is Foe && f.Alive && Flat(f.transform.position - at).magnitude < SlamWide + (knight ? WallMore : 0))
             {
-                f.Hurt(this, hard, f.transform.position + Vector3.up * .6f); if (!f.Alive) continue;
+                f.Hurt(this, hard, f.Drawn + Vector3.up * .6f); if (!f.Alive) continue;
                 var off = Flat(f.transform.position - at); f.Stagger(off.normalized * Mathf.Lerp(5, 2.2f, off.magnitude / SlamWide), SlamStun);          // whoever stood close is thrown further
                 if (!knight) f.Ignite(this, SlamBurn, SlamFire * Wrath);
             }
@@ -199,11 +199,11 @@ public partial class Hero : Ranked
 
     IEnumerator FlyFist(Vector3 dir)
     {
-        Fires++; var main = prey; const float way = 4.6f, seconds = .40f; var from = transform.position; var met = new HashSet<Fighter>(); Fx.Fist(from + dir * .75f + Vector3.up * .78f, dir * way, seconds); Shake(.22f);
+        Fires++; var main = prey; const float way = 4.6f, seconds = .40f; var from = transform.position; var met = new HashSet<Fighter>(); Fx.Fist(from + Shift + dir * .75f + Vector3.up * .78f, dir * way, seconds); Shake(.22f);
         for (float t = 0; t < seconds; t += Time.deltaTime)
         {
             var at = from + dir * (.8f + way * t / seconds);
-            foreach (var f in All.ToArray()) if (f is Foe && f.Alive && !met.Contains(f) && Flat(f.transform.position - at).magnitude < 1.0f) { met.Add(f); var s = Strong(Great); s.mild = f != main; bool open_ = !f.Safe; f.Hurt(this, s, f.transform.position + Vector3.up * .8f); if (f == main && f.Alive && open_) f.Stagger(dir * s.push, FistStun); }          // the one it was meant for is stunned
+            foreach (var f in All.ToArray()) if (f is Foe && f.Alive && !met.Contains(f) && Flat(f.transform.position - at).magnitude < 1.0f) { met.Add(f); var s = Strong(Great); s.mild = f != main; bool open_ = !f.Safe; f.Hurt(this, s, f.Drawn + Vector3.up * .8f); if (f == main && f.Alive && open_) f.Stagger(dir * s.push, FistStun); }          // the one it was meant for is stunned
             yield return null;
         }
         Shake(.3f);
@@ -230,15 +230,15 @@ public partial class Hero : Ranked
     /// <summary>A ball of fire flies after its target. wide: it bursts and hits everybody so near; burn: seconds the target burns.</summary>
     IEnumerator Bolt(Fighter foe, Vector3 at, float speed, float size, float damage, float wide, float burn)
     {
-        var way = Aim; var s = Strong(new Strike { damage = damage, freeze = .05f, push = wide > 0 ? 3 : 1.6f, weight = 0 }); float own = Random.Range(0, 50f);
+        var way = Aim; var s = Strong(new Strike { damage = damage, freeze = .05f, push = wide > 0 ? 3 : 1.6f, weight = 0 }); float own = Random.Range(0, 50f); var ride = Shift;          // ride: the flight begins and ends where the two are seen
         for (float t = 0; t < 1.6f; t += Time.deltaTime)
         {
             if (foe && foe.Alive) way = (foe.transform.position + Vector3.up * .7f - at).normalized; else { way = (way + Vector3.down * (2.5f * Time.deltaTime)).normalized; if (at.y < .08f) { Fx.Land(at, Tone, size); yield break; } }          // its target has fallen: it comes down
-            at += way * (speed * Time.deltaTime); Fx.Comet(at, way, size, own);
+            at += way * (speed * Time.deltaTime); float left = foe && foe.Alive ? (foe.transform.position + Vector3.up * .7f - at).magnitude : 1; ride = Vector3.Lerp(ride, foe && foe.Alive ? foe.Shift : Crater.Shift(at), speed * Time.deltaTime / Mathf.Max(left, speed * Time.deltaTime)); Fx.Comet(at + ride, way, size, own);
             if (foe && foe.Alive && (foe.transform.position + Vector3.up * .7f - at).magnitude < .30f + speed * Time.deltaTime)
             {
-                if (wide > 0) { Fx.Boom(at, wide * .75f); foreach (var f in All.ToArray()) if (f is Foe && f != foe && f.Alive && Flat(f.transform.position - at).magnitude < wide) f.Hurt(this, s, f.transform.position + Vector3.up * .7f); }
-                foe.Hurt(this, s, at); if (burn > 0) foe.Ignite(this, burn, BallFire); yield break;
+                if (wide > 0) { Fx.Boom(at + ride, wide * .75f); foreach (var f in All.ToArray()) if (f is Foe && f != foe && f.Alive && Flat(f.transform.position - at).magnitude < wide) f.Hurt(this, s, f.Drawn + Vector3.up * .7f); }
+                foe.Hurt(this, s, at + ride); if (burn > 0) foe.Ignite(this, burn, BallFire); yield break;
             }
             yield return null;
         }
@@ -251,13 +251,13 @@ public partial class Hero : Ranked
     /// <summary>The dragon winds itself around her while she rises, circles over her as long as she hangs in the air, then dives ahead of her onto the place where she will land.</summary>
     IEnumerator Coil()
     {
-        var d = dragon = new Dragon(); float side = Right ? 1 : -1, a0 = Random.Range(0, 6.28f), gone = 0; var last = Vector3.zero; bool slowed = false; FollowCam.Wide = 2.4f; Fx.Burst(transform.position + Vector3.up * .5f, .8f);
+        var d = dragon = new Dragon(); float side = Right ? 1 : -1, a0 = Random.Range(0, 6.28f), gone = 0; var last = Vector3.zero; bool slowed = false; FollowCam.Wide = 2.4f; Fx.Burst(Drawn + Vector3.up * .5f, .8f);
         while (dragon == d)
         {
             float r = raised / strike.windup; bool alive = Alive && casting && move != null; if (!alive) gone += Time.deltaTime * 4; if (gone >= 1) { dragon = null; break; }
             if (alive)
             {
-                const float dive = Fall; var foot = transform.position; float u = Mathf.Min(r / dive, 1), a = a0 + side * u * 13.5f, wide = Mathf.Lerp(.95f, .62f, u);
+                const float dive = Fall; var foot = Drawn; float u = Mathf.Min(r / dive, 1), a = a0 + side * u * 13.5f, wide = Mathf.Lerp(.95f, .62f, u);
                 var p = foot + new Vector3(Mathf.Cos(a) * wide, .08f + (Mathf.SmoothStep(0, 1, u * 1.15f)) * 2.75f, Mathf.Sin(a) * wide);
                 if (r < dive) last = p; else { float q = Mathf.Pow(Mathf.InverseLerp(dive, .97f, r), 1.6f); p = Vector3.Lerp(last, land + Aim * .5f + Vector3.up * .1f, q) + new Vector3(-Mathf.Sin(a), 0, Mathf.Cos(a)) * (side * .55f * Mathf.Sin(Mathf.PI * q)); }          // it leaves the circle in a bow
                 if (!slowed && r > .50f) { slowed = true; if (this == One) Fx.Slow(.5f, .30f); }
@@ -326,9 +326,9 @@ public partial class Hero : Ranked
         IEnumerator Drop(Vector3 spot)
         {
             var from = spot + new Vector3(-1.6f, 5, .8f); float own = Random.Range(0, 50f); var way = (spot - from).normalized;
-            for (float t = 0; t < .42f; t += Time.deltaTime) { Fx.Comet(Vector3.Lerp(from, spot, t * t / (.42f * .42f)), way, .34f, own); yield return null; }
-            Fx.Erupt(spot, Tone, .95f); Fx.Boom(spot + Vector3.up * .3f, .8f); FollowCam.Kick(.12f); var s = Strong(new Strike { damage = 20, freeze = .06f, push = 2, weight = 0 });
-            foreach (var f in All.ToArray()) if (f is Foe && f.Alive && Flat(f.transform.position - spot).magnitude < RainWide) { f.Hurt(this, s, f.transform.position + Vector3.up * .6f); f.Ignite(this, RainBurn, RainFire); }
+            for (float t = 0; t < .42f; t += Time.deltaTime) { Fx.Comet(Vector3.Lerp(from, spot + Crater.Shift(spot), t * t / (.42f * .42f)), way, .34f, own); yield return null; }
+            Fx.Erupt(spot, Tone, .95f); Fx.Boom(spot + Crater.Shift(spot) + Vector3.up * .3f, .8f); FollowCam.Kick(.12f); var s = Strong(new Strike { damage = 20, freeze = .06f, push = 2, weight = 0 });
+            foreach (var f in All.ToArray()) if (f is Foe && f.Alive && Flat(f.transform.position - spot).magnitude < RainWide) { f.Hurt(this, s, f.Drawn + Vector3.up * .6f); f.Ignite(this, RainBurn, RainFire); }
         }
     }
 
@@ -341,11 +341,11 @@ public partial class Hero : Ranked
         }
         IEnumerator Arrow(Vector3 dir, bool trace)          // trace: only some leave a mark, 21 would be too many
         {
-            var at = transform.position + dir * .5f + Vector3.up * .75f; var met = new HashSet<Fighter>(); float own = Random.Range(0, 50f); var s = Strong(new Strike { damage = 9, freeze = .04f, push = 2.6f, weight = 0 });
+            var at = transform.position + dir * .5f + Vector3.up * .75f; var met = new HashSet<Fighter>(); float own = Random.Range(0, 50f); var s = Strong(new Strike { damage = 9, freeze = .04f, push = 2.6f, weight = 0 }); var ride = Shift;
             for (float t = 0; t < .62f; t += Time.deltaTime)
             {
-                at += dir * (14 * Time.deltaTime); Fx.Comet(new Vector3(at.x, Mathf.Lerp(at.y, .08f, Mathf.InverseLerp(.40f, .62f, t)), at.z), dir, .13f, own);
-                foreach (var f in All.ToArray()) if (f is Foe && f.Alive && !met.Contains(f) && Flat(f.transform.position - at).magnitude < .55f) { met.Add(f); f.Hurt(this, s, at); }
+                at += dir * (14 * Time.deltaTime); ride = Vector3.Lerp(ride, Crater.Shift(at), 1 - Mathf.Exp(-12 * Time.deltaTime)); Fx.Comet(new Vector3(at.x, Mathf.Lerp(at.y, .08f, Mathf.InverseLerp(.40f, .62f, t)), at.z) + ride, dir, .13f, own);
+                foreach (var f in All.ToArray()) if (f is Foe && f.Alive && !met.Contains(f) && Flat(f.transform.position - at).magnitude < .55f) { met.Add(f); f.Hurt(this, s, at + ride); }
                 yield return null;
             }
             if (met.Count == 0 && trace) Fx.Land(at, Tone, .10f);
@@ -430,7 +430,7 @@ public partial class Hero : Ranked
         if (!casting && Foe.Left > 0) Power = Mathf.Min(1, Power + dt / Kit.charge * (Team.Any(h => h.job == Job.Supporter && h.Alive) ? InnerFire : 1));
         if ((fresh -= dt) < 0) Stacks = 0;
         if (Kit.mend > 0) Heal(maxHealth * Kit.mend * dt);
-        if (healing > 0 && Alive && guard < 0) { bool hurt = Health < maxHealth - 1; if (healing >= HealTime && hurt) Fx.Cure(transform); healing -= dt; Heal(HealRate * dt); if (hurt && (spark -= dt) < 0) { spark = .22f; Fx.Mend(transform.position, .8f); } }          // it begins when the dome falls, or nobody would see it
+        if (healing > 0 && Alive && guard < 0) { bool hurt = Health < maxHealth - 1; if (healing >= HealTime && hurt) Fx.Cure(transform); healing -= dt; Heal(HealRate * dt); if (hurt && (spark -= dt) < 0) { spark = .22f; Fx.Mend(Drawn, .8f); } }          // it begins when the dome falls, or nobody would see it
         if (!Alive) Down += dt;
 
         if (roll > 0)

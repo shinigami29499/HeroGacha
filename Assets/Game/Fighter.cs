@@ -80,8 +80,43 @@ public class Fighter : MonoBehaviour
         public int weight;                            // 0 normal .. 3 finisher: how strong the afterimages are
     }
 
+    // --- The ground under the feet. The rules know only a flat floor: transform.position. Holes in it (Crater.cs) are only seen, so only what is drawn goes down and up with them.
+    float under, late, lag, sinking, laid, yaw; Vector3 stood, slid;
+    /// <summary>How far from its place on the flat floor the body is drawn, so that it stands on the drawn ground.</summary>
+    public Vector3 Shift { get; private set; }
+    /// <summary>Where the body is seen. For everything that is only drawn: bars, texts, rings, flames. Never for distances.</summary>
+    public Vector3 Drawn => transform.position + Shift;
+    /// <summary>The same for a body of which only the transform is known.</summary>
+    public static Vector3 Spot_(Transform t) => t.TryGetComponent(out Fighter f) ? f.Drawn : t.position;
+    /// <summary>Height of the ground the body stands on now, metres.</summary>
+    public float Seat { get; private set; }
+
+    /// <summary>The body follows the ground: when the floor gives way it falls after it, when it walks over a slope or a rim it goes down and up without a step.</summary>
+    void Settle()
+    {
+        float dt = Time.deltaTime; var at = transform.position; bool rough = Crater.Any || Seat != 0; poser.Rough = rough;
+        if (!rough) { stood = at; under = late = lag = sinking = 0; Shift = poser.Shift = Vector3.zero; poser.Seat = poser.Late = 0; return; }
+        if (dt > 0)
+        {
+            float here = Crater.Level(stood), there = Crater.Level(at), way = Flat(at - stood).magnitude; late += here - under; lag += there - here; if (way > 1) late = lag = 0;          // late: the ground has moved; lag: the body has moved
+            if (late < 0) { sinking += 30 * dt; late = Mathf.Min(0, late + sinking * dt); } else late = Mathf.Max(0, late - 3 * dt); if (late >= 0) sinking = 0;
+            lag = Mathf.MoveTowards(lag, 0, Mathf.Min(Mathf.Max(1.15f, (way / dt - .6f) * .85f) * dt, Mathf.Abs(lag) * (1 - Mathf.Exp(-22 * dt)) + 1e-5f)); under = there; stood = at; Seat = there - late - lag; if (Mathf.Abs(Seat) < 1e-4f) Seat = 0;
+        }
+        Shift = poser.Shift = Crater.Shift(at, Seat); poser.Seat = Seat; poser.Late = late;
+    }
+
+    /// <summary>Whoever lies in a hole lies along its slope. Drawn on the flat floor a slope is a turn.</summary>
+    void Lay()
+    {
+        laid = Mathf.MoveTowards(laid, Lying && poser.Rough ? 1 : 0, Time.deltaTime * 5); if (laid <= 0) { yaw = 0; slid = Vector3.zero; return; }
+        var hips = body.GetBoneTransform(HumanBodyBones.Hips); var along = Flat(head.position - hips.position); if (along.magnitude < .15f) return; along = along.normalized; var mid = Flat(hips.position - Shift);
+        Vector3 up = mid + along * .50f, down = mid - along * .45f, a = Crater.Shift(up), b = Crater.Shift(down), line = up + a - down - b; float soft = 1 - Mathf.Exp(-12 * Time.deltaTime);
+        yaw = Mathf.Lerp(yaw, Mathf.Clamp(Vector3.SignedAngle(along, line, Vector3.up), -40, 40), soft); slid = Vector3.Lerp(slid, Vector3.ClampMagnitude((a + b) / 2 - Crater.Shift(transform.position, Crater.Level(transform.position)), .25f), soft);
+        float much = Mathf.SmoothStep(0, 1, laid); hips.SetPositionAndRotation(hips.position + slid * much, Quaternion.AngleAxis(yaw * much, Vector3.up) * hips.rotation);
+    }
+
     /// <summary>The middle of the body, also while it flies or lies.</summary>
-    public Vector3 Middle { get { if (!hips) hips = body.GetBoneTransform(HumanBodyBones.Hips); return hips ? hips.position + Vector3.up * (.14f * transform.lossyScale.y) : transform.position + Vector3.up * .7f; } } Transform hips;
+    public Vector3 Middle { get { if (!hips) hips = body.GetBoneTransform(HumanBodyBones.Hips); return hips ? hips.position + Vector3.up * (.14f * transform.lossyScale.y) : Drawn + Vector3.up * .7f; } } Transform hips;
     /// <summary>The place nearest to p on the line from the thighs through hips and head, however the body stands, bends or lies.</summary>
     public Vector3 Trunk(Vector3 p) { var a = Middle; if (!hips || !head) return a; a = hips.position; var line = head.position - a; float along = line.sqrMagnitude; return along < .0001f ? a : a + line * Mathf.Clamp(Vector3.Dot(p - a, line) / along, -.35f, 1); }
 
@@ -288,7 +323,8 @@ public class Fighter : MonoBehaviour
         if (goal != null) pose = Pose.Mix(pose, goal, 1 - Mathf.Exp(-speed * dt));
         bool own = blow != null || goal != null;
         posed = freeze > 0 && own && posed > 0 && blow == null ? 1 : Mathf.MoveTowards(posed, own ? 1 : 0, dt * (own ? blow != null ? 26 : 15 : 8));
-        if (posed <= 0) { pose = Poses.Guard; hips.position += Vector3.up * lift; return; }
+        if (posed <= 0) { pose = Poses.Guard; hips.position += Vector3.up * lift + Shift; return; }
+        hips.position += Shift;
         poser.Apply(blow == null && current == "idle" ? Stepping(pose) : pose, Mathf.SmoothStep(0, 1, posed), lift);
         if (blow == null) return;
         // The hitting hand or foot comes towards us: it grows, and the limb gets longer than it is.
@@ -364,14 +400,16 @@ public class Fighter : MonoBehaviour
     void LateUpdate()
     {
         Flip();
+        Settle();
         Present();
+        Lay();
         Recoil();
         Stand();
         joints.Fit();
         stretch = Mathf.Lerp(stretch, 0, 1 - Mathf.Exp(-11 * Time.deltaTime));
         // While the picture is frozen on a hit, only the one who was hit trembles.
         float shake = freeze > 0 && stun > 0 ? (Time.frameCount / 2 % 2 * 2 - 1) * Mathf.Min(.06f, .02f + freeze * .22f) : 0;
-        place.SetVector("_Stand", new Vector4(transform.position.x, transform.position.z, shake, stretch));
+        place.SetVector("_Stand", new Vector4(Drawn.x, Drawn.z, shake, stretch));
         place.SetFloat("_Gone", gone);
         // The light where they stand: sun or moon if there is a gap in the clouds, else the nearest fire, or a lightning.
         Weather.Lit(transform.position, out var way, out var tone, out var drop); float soft = shone ? 1 - Mathf.Exp(-9 * Time.deltaTime) : 1; shone = true; light_ = Vector4.Lerp(light_, way, soft); drop_ = Vector4.Lerp(drop_, drop, soft);
@@ -647,7 +685,7 @@ public class Fighter : MonoBehaviour
     void Wither(Fighter by, float loss, Texts.Kind kind)
     {
         loss = Bear(loss); if (Health > loss) { Health -= loss; Texts.Number(this, loss, kind); return; }
-        Safe = false; var last = new Strike { damage = 99, push = 1, weight = 1, kind = kind }; var at = transform.position + Vector3.up * .6f; if (by) Hurt(by, last, at); else Take(this, last, at);
+        Safe = false; var last = new Strike { damage = 99, push = 1, weight = 1, kind = kind }; var at = Drawn + Vector3.up * .6f; if (by) Hurt(by, last, at); else Take(this, last, at);
     }
 
     /// <summary>Runs the attack and the push. Returns false while the body is frozen, stunned or attacking.</summary>
@@ -808,7 +846,7 @@ public class Fighter : MonoBehaviour
         Struck(strike); if (strike.art is Art.Slam or Art.Bolt or Art.Call or Art.Fist) { freeze = strike.freeze; return; }          // hits all around by itself
         if (move == null) return;                           // the own shot met a barrier at once and threw this one off
         var bone = Limb(move);
-        var point = bone ? bone.position : transform.position + Vector3.up + Aim * Reach(move.name);
+        var point = bone ? bone.position : Drawn + Vector3.up + Aim * Reach(move.name);
         foreach (var other in All.ToArray())
         {
             if (other == this || !other.Alive || other.GetType() == GetType()) continue;

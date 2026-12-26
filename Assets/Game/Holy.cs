@@ -35,7 +35,7 @@ public class Holy : MonoBehaviour
 
     static Act Start_(Kind kind, Fighter who, float life)
     {
-        var h = Ready(); var a = h.spare.Count > 0 ? h.spare.Pop() : new Act(); a.kind = kind; a.who = who; a.tied = who; a.mark = null; a.at = who ? who.transform.position : Vector3.zero; a.from = a.way = Vector3.zero;
+        var h = Ready(); var a = h.spare.Count > 0 ? h.spare.Pop() : new Act(); a.kind = kind; a.who = who; a.tied = who; a.mark = null; a.at = who ? who.Drawn : Vector3.zero; a.from = a.way = Vector3.zero;
         a.own = seed = (seed + 7.31f) % 60; a.t = a.struck = a.blessing = 0; a.life = life; a.line = a.shed = 0; a.then = null; h.acts.Add(a); return a;
     }
 
@@ -45,14 +45,14 @@ public class Holy : MonoBehaviour
     public static Vector3 Lantern(Fighter f)
     {
         if (Find(f.transform, "Lantern") is { } l) return l.position;
-        var hand = f.GetComponent<Animator>().GetBoneTransform(f.Right ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand); return (hand ? hand.position : f.transform.position + Vector3.up * .8f) + Vector3.up * .35f;
+        var hand = f.GetComponent<Animator>().GetBoneTransform(f.Right ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand); return (hand ? hand.position : f.Drawn + Vector3.up * .8f) + Vector3.up * .35f;
     }
     static Transform Find(Transform t, string name) { if (t.name == name) return t; for (int i = 0; i < t.childCount; i++) if (Find(t.GetChild(i), name) is { } found) return found; return null; }
 
     /// <summary>A bolt of light flies to somebody and bursts there. Gives back the seconds it flies. met: called when it arrives, with whom it was meant for; that one may have fallen meanwhile.</summary>
     public static float Shoot(Vector3 from, Fighter target, System.Action<Fighter> met = null)
     {
-        var a = Start_(Kind.Bolt, target, 0); a.from = a.at = from; a.goal = target.transform.position + Chest; a.way = (target.transform.position + Chest - from).normalized; a.then = met; return a.life = Mathf.Max(.12f, (target.transform.position + Chest - from).magnitude / Swift);
+        var a = Start_(Kind.Bolt, target, 0); a.from = a.at = from; a.goal = target.Drawn + Chest; a.way = (target.Drawn + Chest - from).normalized; a.then = met; return a.life = Mathf.Max(.12f, (target.transform.position + Chest - from).magnitude / Swift);
     }
     static readonly Vector3 Chest = Vector3.up * .72f;
 
@@ -60,7 +60,7 @@ public class Holy : MonoBehaviour
     public static void Hit(Vector3 at, Vector3 away) { var a = Start_(Kind.Hit, null, Bursting); a.at = at; a.way = away.sqrMagnitude > .001f ? away.normalized : Vector3.right; }
 
     /// <summary>Third Light: a mote flies from the lantern to an ally and opens there as a flower. healed: called when it arrives.</summary>
-    public static void Third(Vector3 from, Fighter ally, System.Action<Fighter> healed = null) { var a = Start_(Kind.Mote, ally, Carry); a.from = from; a.at = ally.transform.position; a.then = healed; }
+    public static void Third(Vector3 from, Fighter ally, System.Action<Fighter> healed = null) { var a = Start_(Kind.Mote, ally, Carry); a.from = from; a.at = ally.Drawn; a.then = healed; }
 
     /// <summary>Sanctuary around one body. Call it for her and for the ally. seconds: how long it protects; it is seen a moment longer.</summary>
     public static void Sanctuary(Fighter who, float seconds) => Start_(Kind.Sanctuary, who, seconds + HolyArt.Linger);
@@ -103,7 +103,7 @@ public class Holy : MonoBehaviour
         float dt = Time.deltaTime; HolyArt.Clear(); HolyArt.Near = FollowCam.Near; HolyArt.Up = FollowCam.View * Vector3.up;
         for (int i = 0; i < acts.Count; i++)          // an effect may start another one while it plays; that one is drawn in the same picture
         {
-            var a = acts[i]; a.t += dt; bool gone = a.tied && !a.who; if (!gone && a.who && a.kind != Kind.Bolt) a.at = a.who.transform.position;
+            var a = acts[i]; a.t += dt; bool gone = a.tied && !a.who; if (!gone && a.who && a.kind != Kind.Bolt) a.at = a.who.Drawn;
             // Whoever leaves the field takes the light along, but softly.
             if (a.kind is Kind.Sanctuary or Kind.Blessed && (gone || !a.who.Alive)) a.life = Mathf.Min(a.life, a.t + HolyArt.Falling);
             Draw(a, dt);
@@ -123,7 +123,7 @@ public class Holy : MonoBehaviour
         HolyArt.Beside = 0; foreach (var b in acts)
         {
             if (b == a || b.kind != Kind.Sanctuary || HolyArt.Beside >= HolyArt.Others.Length) continue; float left = b.life - b.t, w = (b.t >= a.t - .05f ? 1 : Mathf.SmoothStep(0, 1, b.t / .5f)) * (left >= a.life - a.t - .05f ? 1 : Mathf.SmoothStep(0, 1, left / HolyArt.Falling));
-            var p = b.who ? b.who.transform.position : b.at; HolyArt.Others[HolyArt.Beside++] = new Vector4(p.x, 0, p.z, w);
+            var p = b.who ? b.who.Drawn : b.at; HolyArt.Others[HolyArt.Beside++] = new Vector4(p.x, 0, p.z, w);
         }
     }
 
@@ -133,7 +133,7 @@ public class Holy : MonoBehaviour
         switch (a.kind)
         {
             case Kind.Bolt:
-                if (a.who) a.goal = a.who.transform.position + Chest; var goal = a.goal; var was = a.at; a.at = Vector3.Lerp(a.from, goal, u) + up * (.18f * Mathf.Sin(u * Mathf.PI)); if ((a.at - was).sqrMagnitude > 1e-6f) a.way = (a.at - was).normalized;
+                if (a.who) a.goal = a.who.Drawn + Chest; var goal = a.goal; var was = a.at; a.at = Vector3.Lerp(a.from, goal, u) + up * (.18f * Mathf.Sin(u * Mathf.PI)); if ((a.at - was).sqrMagnitude > 1e-6f) a.way = (a.at - was).normalized;
                 if (u >= 1) { Hit(goal - a.way * .12f, a.way); HolyArt.Scatter(goal, a.way * .9f, 4, 4, 5, 1.3f, .12f); var then = a.then; a.then = null; if (a.who) then?.Invoke(a.who); return; }
                 HolyArt.Bolt(a.at, a.way, .16f, a.own, a.t); break;
             case Kind.Hit: HolyArt.Hit(a.at, a.way, .62f, a.own, u); break;

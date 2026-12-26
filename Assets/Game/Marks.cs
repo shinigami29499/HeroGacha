@@ -14,7 +14,7 @@ public class Marks : MonoBehaviour
     static readonly float[] Stays = { 2.2f, 2.8f, 3.4f, 0, 4.3f }; public const float Close = .9f, Early = .6f, Ring = 2;
     const int Slots = 20, Domes = 8, Room = 24;          // Room: length of the lists in the shader
 
-    class Mark { public Vector3 at; public float size, own, age, gone, pace, next; public Kind kind; public int tone, id; public bool on; }
+    class Mark { public Vector3 at; public float size, own, age, gone, pace, next; public Kind kind; public int tone, id; public bool on, deep; }          // deep: it was left in an open hole and goes with its ground
     class Circle { public Vector3 at, met; public float size, up, apart, struck, own, gone; public bool on, left; }
     readonly Mark[] marks = new Mark[Slots]; readonly Circle[] domes = new Circle[Domes]; static Marks one; static int count; float breath;
     Mesh mesh; Material under, over; MaterialPropertyBlock low, high; readonly Vector4[] spot = new Vector4[Room], life = new Vector4[Room], met = new Vector4[Room];
@@ -60,7 +60,7 @@ public class Marks : MonoBehaviour
             open++; if (first == null || (m.kind == Kind.Melt) == (first.kind == Kind.Melt) ? first == null || m.age > first.age : first.kind == Kind.Melt) first = m;          // the melted ground of a crater goes last
         }
         if (open >= Most) { first.gone = .001f; first.pace = 1 / Early; } free ??= first;
-        free.kind = kind; free.at = at; free.size = size; free.tone = tone; free.own = Mathf.Floor(Random.Range(0, 60f)); free.age = free.gone = 0; free.next = .15f; free.pace = 1 / Close; free.id = ++count; free.on = true; return count;
+        free.kind = kind; free.at = at; free.deep = kind != Kind.Melt && Mathf.Abs(Crater.Ground(at)) > .01f; free.size = size; free.tone = tone; free.own = Mathf.Floor(Random.Range(0, 60f)); free.age = free.gone = 0; free.next = .15f; free.pace = 1 / Close; free.id = ++count; free.on = true; return count;
     }
 
     /// <summary>All of them close now, softly. The circle of a dome that still stands stays.</summary>
@@ -85,7 +85,7 @@ public class Marks : MonoBehaviour
         for (int i = 0; i < Slots; i++)
         {
             var m = marks[i]; spot[i] = default; if (!m.on) continue; m.age += dt; if (m.gone > 0 || m.age > Stays[(int)m.kind]) m.gone += dt * m.pace; if (m.gone >= 1) { m.on = false; continue; }
-            any |= m.kind != Kind.Melt || Weather.Snowing; spot[i] = new Vector4(m.at.x, m.at.z, m.size, (int)m.kind + .1f * m.tone); life[i] = new Vector4(m.age, m.gone, m.own, 0);
+            any |= m.kind != Kind.Melt || Weather.Snowing; var on = m.deep ? m.at + Crater.Shift(m.at) : m.at; spot[i] = new Vector4(on.x, on.z, m.size, (int)m.kind + .1f * m.tone); life[i] = new Vector4(m.age, m.gone, m.own, 0);
             // Hot ground hisses in the rain; where lightning struck a thin smoke rises. Never more than one puff in a few pictures, for all together.
             if ((m.next -= dt) < 0 && breath < 0 && m.age < (rain ? 1.7f : m.kind == Kind.Bolt ? 2.4f : 0)) { m.next = Random.Range(.20f, .34f); breath = .05f; float w = Random.Range(0, 6.28f), r = m.size * Random.Range(.05f, m.kind == Kind.Bolt ? .25f : .5f); Fx.Fume(m.at + new Vector3(Mathf.Cos(w) * r, .06f, Mathf.Sin(w) * r), rain); }
         }
@@ -94,7 +94,7 @@ public class Marks : MonoBehaviour
         for (int i = 0; i < Slots; i++)
         {
             spot[i] = default; if (i >= Domes) continue; var d = domes[i]; if (!d.on) continue; if (d.left && (d.gone += dt / Ring) >= 1) { d.on = false; continue; } if (d.size <= 0) continue;
-            any = true; spot[i] = new Vector4(d.at.x, d.at.z, d.size, (int)Kind.Dome); life[i] = new Vector4(d.up, d.gone, d.own, d.struck); met[i] = new Vector4(d.met.x, d.met.z, d.apart, 0);
+            var on = d.at + Crater.Shift(d.at); any = true; spot[i] = new Vector4(on.x, on.z, d.size, (int)Kind.Dome); life[i] = new Vector4(d.up, d.gone, d.own, d.struck); met[i] = new Vector4(d.met.x + on.x - d.at.x, d.met.z + on.z - d.at.z, d.apart, 0);
         }
         if (any) { high.SetVectorArray(Spot, spot); high.SetVectorArray(Age, life); high.SetVectorArray(Met, met); Graphics.DrawMesh(mesh, Matrix4x4.identity, over, 0, null, 0, high, false, false); }
     }

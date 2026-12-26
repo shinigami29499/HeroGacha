@@ -12,7 +12,7 @@ public class Crater : MonoBehaviour
     /// <summary>Seconds a hole stays, and how long it takes to close: at its own time, or early because of a new one.</summary>
     public const float Stay = 3.4f, Close = .9f, Early = .7f;
 
-    class Hole { public Vector3 at; public float size, side, fire, own, age, gone, pace; public bool on; public bool Small => fire > 1; }
+    class Hole { public Vector3 at; public float size, side, fire, own, age, gone, pace; public bool on; public bool Small => fire > 1; public readonly float[] up = new float[Clay.Rings]; }          // up: how far each ring of the ground has given way, 0..1
     readonly Hole[] holes = new Hole[Most * 3]; static Crater one;
     Mesh ground, mirrored, stones; Material skin, solid; MaterialPropertyBlock look;
     static readonly int Life = Shader.PropertyToID("_Life"), Write = Shader.PropertyToID("_Write");
@@ -26,6 +26,47 @@ public class Crater : MonoBehaviour
     public static bool At(Vector3 at) { at.y = 0; if (one) foreach (var h in one.holes) if (h.on && h.gone <= 0 && (h.at - at).magnitude < .05f) return true; return false; }
     /// <summary>Triangles of the hole and of its stones, for the notes.</summary>
     public static (int ground, int stones) Cost => one ? ((int)one.ground.GetIndexCount(0) / 3, (int)one.stones.GetIndexCount(0) / 3) : default;
+
+    // ---------------------------------------------------------------- the height of the ground
+
+    static int told = -1; static bool any; static Vector3 eye; static float level;
+
+    /// <summary>Counts the age of the holes, once a picture: whoever asks first for the ground does it, so figures and ground are never one picture apart.</summary>
+    static void Count()
+    {
+        if (!one || told == Time.frameCount) return; told = Time.frameCount; float dt = Time.deltaTime; any = false; var cam = Camera.main; if (cam) eye = cam.transform.position; level = 1 - FollowCam.Closeup;
+        foreach (var h in one.holes)
+        {
+            if (!h.on) continue; h.age += dt; if (h.gone > 0 || h.age > Stay) h.gone += dt * h.pace; if (h.gone >= 1) { h.on = false; continue; }
+            any = true; float back = 1 - Mathf.SmoothStep(0, 1, h.gone); for (int k = 0; k < Clay.Rings; k++) { float d = Mathf.Max(0, h.age - Clay.Waits(k)); h.up[k] = (1 - Mathf.Exp(-24 * d) * (1 + 10 * d)) * back; }          // the same curve as in Crater.shader
+        }
+    }
+
+    /// <summary>False: the floor is flat everywhere.</summary>
+    public static bool Any { get { Count(); return one && any; } }
+
+    /// <summary>The height of the drawn ground at this place, metres: below 0 in a hole, a little above 0 on its rim. The rules know nothing of it, they go on over a flat floor.</summary>
+    public static float Ground(Vector3 at) => Height(at, 0);
+    /// <summary>The same, evened out over the width of a stance: the height of a body, while each foot finds its own ground. The rim is almost a wall, over it a body would jump.</summary>
+    public static float Level(Vector3 at) => Height(at, Width);
+    const float Width = .50f;
+
+    static float Height(Vector3 at, float wide)
+    {
+        if (!Any) return 0; float low = 0, high = 0;
+        foreach (var h in one.holes)
+        {
+            if (!h.on) continue; float x = (at.x - h.at.x) / h.size * h.side, z = (at.z - h.at.z) / h.size, r = x * x + z * z; if (r > Clay.Far * Clay.Far) continue;
+            r = Mathf.Sqrt(r); float y = (wide > 0 ? Clay.Mean(x, z, r, wide / h.size, h.up) : Clay.Height(x, z, r, h.up)) * h.size; if (y < low) low = y; else if (y > high) high = y;
+        }
+        return low + high * Mathf.Clamp01(1 + low * 8);          // where holes overlap the deeper one counts; the rim of another ends softly in it
+    }
+
+    /// <summary>What lies at this height is seen at another place of the flat floor: so far from its own one. The ground is drawn there, and whatever stands on it has to be drawn there too:
+    /// really lower it would disappear behind the floor.</summary>
+    public static Vector3 Shift(Vector3 at, float height) { if (height == 0) return Vector3.zero; float s = height * level / Mathf.Max(.5f, eye.y - height); return new Vector3((at.x - eye.x) * s, 0, (at.z - eye.z) * s); }
+    /// <summary>The same for the ground itself at this place.</summary>
+    public static Vector3 Shift(Vector3 at) => Any ? Shift(at, Ground(at)) : Vector3.zero;
 
     /// <summary>Without a material (the scene has not been built again) nothing is made, and Dig says so.</summary>
     public static void Begin(GameObject on, Material skin)
@@ -51,7 +92,7 @@ public class Crater : MonoBehaviour
             open++; if (first == null || h.Small == first.Small ? first == null || h.age > first.age : h.Small) first = h;          // the oldest, small ones before big ones
         }
         if (open >= Most) { first.gone = .001f; first.pace = 1 / Early; }
-        free ??= first; free.at = at; free.size = size; free.fire = fire; free.side = Random.value < .5f ? -1 : 1; free.own = Mathf.Floor(Random.Range(0, 40f)); free.age = free.gone = 0; free.pace = 1 / Close; free.on = true; if (Weather.Raining || Weather.Snowing) Marks.Put(Marks.Kind.Melt, at, size * 1.55f); return true;
+        free ??= first; free.at = at; free.size = size; free.fire = fire; free.side = Random.value < .5f ? -1 : 1; free.own = Mathf.Floor(Random.Range(0, 40f)); free.age = free.gone = 0; System.Array.Clear(free.up, 0, free.up.Length); any = true; free.pace = 1 / Close; free.on = true; if (Weather.Raining || Weather.Snowing) Marks.Put(Marks.Kind.Melt, at, size * 1.55f); return true;
     }
 
     /// <summary>All of them close now, softly.</summary>
@@ -59,11 +100,10 @@ public class Crater : MonoBehaviour
 
     void LateUpdate()
     {
-        float dt = Time.deltaTime;
+        Count();
         foreach (var h in holes)
         {
-            if (!h.on) continue; h.age += dt; if (h.gone > 0 || h.age > Stay) h.gone += dt * h.pace; if (h.gone >= 1) { h.on = false; continue; }
-            look.SetVector(Life, new Vector4(h.age, h.gone, h.own, h.fire)); var place = Matrix4x4.TRS(h.at, Quaternion.identity, Vector3.one * h.size);          // never turned: the mesh is sorted for our view
+            if (!h.on) continue; look.SetVector(Life, new Vector4(h.age, h.gone, h.own, h.fire)); var place = Matrix4x4.TRS(h.at, Quaternion.identity, Vector3.one * h.size);          // never turned: the mesh is sorted for our view
             Graphics.DrawMesh(h.side < 0 ? mirrored : ground, place, skin, 0, null, 0, look, false, false); Graphics.DrawMesh(stones, place, solid, 0, null, 0, look, false, false);
         }
     }
@@ -94,12 +134,49 @@ public class Crater : MonoBehaviour
             new[] { .995f, -.03f, .85f, 1, .62f, 0, .03f }, new[] { 1.01f, .085f, .45f, 1, 1.12f, 0, .03f }, new[] { 1.15f, .095f, .70f, 1, .80f, 0, .04f }, new[] { 1.42f, .045f, .60f, .85f, .62f, 0, .05f }, new[] { 1.78f, .008f, .25f, .34f, .78f, 0, .06f }, new[] { 2.15f, 0, 0, 0, 1, 0, .06f },
         };
 
+        // The shape of the ground as it was built, for Height: how far each spoke stands out, and the bumps.
+        const int Spokes = 40; static float[] edges, bumps; public const int Rings = 12; public const float Far = 2.7f; public static float Waits(int ring) => Rows[ring][6];
+
+        static float Radius(int k, float edge) => Rows[k][0] * Mathf.Lerp(1, edge, Mathf.Clamp01(Rows[k][0] * 1.2f));
+
+        /// <summary>The height of the built ground at this place of the mesh, r metres from its middle, straight between its points. up: how far each ring has given way.</summary>
+        public static float Height(float x, float z, float r, float[] up)
+        {
+            if (edges == null) return 0; float a = Mathf.Atan2(z, x) * (Spokes / (2 * Mathf.PI)); if (a < 0) a += Spokes; int i = Mathf.Min((int)a, Spokes - 1); float f = a - i, edge = Mathf.Lerp(edges[i], edges[i + 1], f), inner = 0, before = Rows[0][1] * up[0];
+            for (int k = 1; k < Rings; k++)
+            {
+                float outer = Radius(k, edge), y = (Rows[k][1] + Mathf.Lerp(bumps[i * Rings + k], bumps[(i + 1) * Rings + k], f)) * up[k];
+                if (r <= outer) return Mathf.Lerp(before, y, (r - inner) / (outer - inner)); inner = outer; before = y;
+            }
+            return 0;
+        }
+
+        /// <summary>The mean height along the spoke through this place, from wide before it to wide behind it.</summary>
+        public static float Mean(float x, float z, float r, float wide, float[] up)
+        {
+            if (edges == null) return 0; float a = Mathf.Atan2(z, x) * (Spokes / (2 * Mathf.PI)); if (a < 0) a += Spokes; int i = Mathf.Min((int)a, Spokes - 1); float f = a - i, edge = Mathf.Lerp(edges[i], edges[i + 1], f), inner = 0, before = Rows[0][1] * up[0], sum = 0, from = r - wide, to = r + wide, side = from < 0 ? 1 : -1; from = Mathf.Abs(from);          // over the middle it comes back on the other side
+            for (int k = 1; k < Rings; k++)
+            {
+                float outer = Radius(k, edge), y = (Rows[k][1] + Mathf.Lerp(bumps[i * Rings + k], bumps[(i + 1) * Rings + k], f)) * up[k], rise = (y - before) / (outer - inner);
+                if (to > inner) { float d = Mathf.Min(to, outer) - inner; sum += d * (before + rise * d / 2); } if (from > inner) { float d = Mathf.Min(from, outer) - inner; sum += side * d * (before + rise * d / 2); }
+                inner = outer; before = y;
+            }
+            return sum / (2 * wide);
+        }
+
+        /// <summary>For the checks: the greatest difference between Height and the points of the drawn mesh, metres.</summary>
+        public static float Wrong()
+        {
+            var c = Ground(); var up = new float[Rings]; System.Array.Fill(up, 1); float most = 0; for (int i = 0; i < (Spokes + 1) * Rings; i++) { var p = c.v[i]; most = Mathf.Max(most, Mathf.Abs(Height(p.x, p.z, Mathf.Sqrt(p.x * p.x + p.z * p.z), up) - p.y)); } return most;
+        }
+
         /// <summary>Hole, rim, cracks, slabs. The order is the order of drawing, for our slanted view: far things first. There is no depth between them.</summary>
         public static Clay Ground()
         {
-            var c = new Clay(); const int w = 40; int m = Rows.Length; var edge = new float[w + 1]; var lump = new float[(w + 1) * m]; var p = new Vector3[(w + 1) * m];
+            var c = new Clay(); const int w = Spokes; int m = Rows.Length; var edge = new float[w + 1]; var lump = new float[(w + 1) * m]; var p = new Vector3[(w + 1) * m];
             for (int i = 0; i < w; i++) edge[i] = 1 + .07f * Mathf.Sin(i * .47f + 1) + .05f * Mathf.Sin(i * 1.1f) + (i % 3 == 0 ? .06f : -.03f) + c.R(-.03f, .03f); edge[w] = edge[0];
             for (int k = 0; k < m; k++) for (int i = 0; i <= w; i++) lump[i * m + k] = i == w ? lump[k] : k is 0 or > 9 ? 0 : k < 5 ? c.R(-.035f, .035f) : c.R(-.012f, .022f);
+            edges = edge; bumps = lump;
             for (int i = 0; i <= w; i++) for (int k = 0; k < m; k++) { float a = i * Mathf.PI * 2 / w, r = Rows[k][0] * Mathf.Lerp(1, edge[i], Mathf.Clamp01(Rows[k][0] * 1.2f)); p[i * m + k] = new Vector3(Mathf.Cos(a) * r, Rows[k][1] + lump[i * m + k], Mathf.Sin(a) * r); }
             for (int i = 0; i <= w; i++)
                 for (int k = 0; k < m; k++)
