@@ -62,7 +62,7 @@ public partial class Hero : Ranked
     const float DomeStun = 1.6f, SlamBurn = 4, SlamFire = 6;          // stun of whoever strikes the dome; burn of Dragon Flame: seconds, damage a second
     const float KnightHeal = 2, WallTime = 6, WallSoak = .4f, WallPart = .5f, WallMore = .8f;          // knight: health for a hit; Dragon Wall: seconds, part of the damage that comes through, part of the damage of the slam, metres it reaches further
     const int Strikes = 5, RainBalls = 10, Sharp = 3, Fans = 3, Fan = 7;          // blows of the hunt; balls of the rain; every so many arrows one is stronger; fans of the storm, arrows of each
-    const float BallWide = 1.2f, BallBurn = 3, BallFire = 4, RainWide = 1.15f, RainBurn = 3, RainFire = 4, SharpTimes = 2;          // fireball and rain: metres, seconds of burn, damage a second; the stronger arrow: times the damage
+    const float BallWide = 1.2f, BallBurn = 3, BallFire = 4, RainWide = 1.15f, RainFlight = .42f, RainBurn = 3, RainFire = 4, SharpTimes = 2;          // fireball and rain: metres, seconds of burn, damage a second; the stronger arrow: times the damage
     const float SongTime = 5, SongHaste = 1.25f, BlessTime = 8, BlessHaste = 1.4f, BlessMight = 1.3f, InnerFire = 1.2f;          // supporter: seconds, times the speed, times the damage, times the mana
     public float Wait { get; private set; } float healing, spark;    // Wait: seconds until skill 2 works again
     public float Power { get; private set; }                         // 0..1, full = the ultimate is ready
@@ -316,8 +316,9 @@ public partial class Hero : Ranked
         }
         IEnumerator Drop(Vector3 spot)
         {
+            Areas.Show(Areas.Kind.Attack, Areas.Sign.Fire, spot, RainWide, RainFlight, Areas.Add.Drops);
             var from = spot + new Vector3(-1.6f, 5, .8f); float own = Random.Range(0, 50f); var way = (spot - from).normalized;
-            for (float t = 0; t < .42f; t += Time.deltaTime) { Fx.Comet(Vector3.Lerp(from, spot + Crater.Shift(spot), t * t / (.42f * .42f)), way, .34f, own); yield return null; }
+            for (float t = 0; t < RainFlight; t += Time.deltaTime) { Fx.Comet(Vector3.Lerp(from, spot + Crater.Shift(spot), t * t / (RainFlight * RainFlight)), way, .34f, own); yield return null; }
             Fx.Erupt(spot, Tone, .95f); Fx.Boom(spot + Crater.Shift(spot) + Vector3.up * .3f, .8f); FollowCam.Kick(.12f); var s = Strong(new Strike { damage = 20, freeze = .06f, push = 2, weight = 0 });
             foreach (var f in All.ToArray()) if (f is Foe && f.Alive && Flat(f.transform.position - spot).magnitude < RainWide) { f.Hurt(this, s, f.Drawn + Vector3.up * .6f); f.Sear(this, RainStacks); }
         }
