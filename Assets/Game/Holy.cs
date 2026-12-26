@@ -117,6 +117,16 @@ public class Holy : MonoBehaviour
     /// <summary>True once, when the effect passes this moment.</summary>
     static bool Passed(Act a, int step, float when) { if (a.shed != step || a.t < when) return false; a.shed++; return true; }
 
+    /// <summary>Tells HolyArt which other barriers stand near this one. Those that came earlier or go later count fully all the time, a later one swells in and an earlier end lets go, so no petal jumps.</summary>
+    void Neighbours(Act a)
+    {
+        HolyArt.Beside = 0; foreach (var b in acts)
+        {
+            if (b == a || b.kind != Kind.Sanctuary || HolyArt.Beside >= HolyArt.Others.Length) continue; float left = b.life - b.t, w = (b.t >= a.t - .05f ? 1 : Mathf.SmoothStep(0, 1, b.t / .5f)) * (left >= a.life - a.t - .05f ? 1 : Mathf.SmoothStep(0, 1, left / HolyArt.Falling));
+            var p = b.who ? b.who.transform.position : b.at; HolyArt.Others[HolyArt.Beside++] = new Vector4(p.x, 0, p.z, w);
+        }
+    }
+
     void Draw(Act a, float dt)
     {
         Vector3 up = Vector3.up, near = HolyArt.Near; float u = Mathf.Clamp01(a.t / Mathf.Max(.01f, a.life));
@@ -136,7 +146,7 @@ public class Holy : MonoBehaviour
                 if (Passed(a, 0, .15f)) HolyArt.Scatter(a.at + up * .3f, up * .8f, 4, 3, 4, .7f, .9f);
                 // Swells within a few pictures instead of jumping, then dies away.
                 if (a.line == 1) { a.struck = Mathf.MoveTowards(a.struck, 1, dt * 14); if (a.struck >= 1) a.line = 0; } else a.struck *= Mathf.Exp(-5 * dt);
-                HolyArt.Sanctuary(a.at, a.t, a.life - a.t, a.struck, a.way, a.own); break;
+                Neighbours(a); HolyArt.Sanctuary(a.at, a.t, a.life - a.t, a.struck, a.way, a.own); break;
             case Kind.Vow:
                 if (Passed(a, 0, .1f)) HolyArt.Scatter(a.at + up * .5f, up * .6f, 8, 4, 4, 1.5f, .3f);
                 HolyArt.Vow(a.at, a.mark ? a.mark.position + up * .10f : a.at + up * 1.05f, a.line, a.own, a.t); break;

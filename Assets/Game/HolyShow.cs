@@ -59,13 +59,13 @@ public class HolyShow : MonoBehaviour
         {
             Weather.Set(kind); for (int f = 0; f < 90; f++) yield return null; if (Hero.Team.Count < 3) { log.AppendLine("WRONG: fewer than three heroes"); break; }
             // Quiet pictures first: what weather and fire change by themselves, and the draws without the effects.
-            float last = -1, calm = 0, worst = 0, before = 0, at = 0; int draws = 0, most = 0, corners = 0; string part = null; float next = 0;
+            float last = -1, calm = 0, worst = 0, before = 0, at = 0; int draws = 0, most = 0, corners = 0; string part = null; float next = 0, sunny = 0;          // sunny: a cloud that comes over somebody makes the body darker, that is no fault of the effect
             for (int f = 0; f < 30; f++) { yield return end; float m = Mean(photo); if (last > 0) calm = Mathf.Max(calm, Mathf.Abs(m - last) / last); last = m; draws = Mathf.Max(draws, UnityEditor.UnityStats.drawCalls); yield return null; }
             bool over = false; IEnumerator Run() { yield return Play(Hero.Team[0], Hero.Team[1], Hero.Team[2], kind != 0); over = true; } StartCoroutine(Run());
-            void Say() { if (part != null) log.AppendLine($"{name} {part}: greatest change of brightness between two pictures {worst * 100:0.00} % at {at:0.00} s {(worst <= .08f ? "ok" : "WRONG")} (without effects {calm * 100:0.00} %), draw calls {most} (without {draws}), corners {corners}"); worst = 0; most = corners = 0; }
+            void Say() { if (part != null) log.AppendLine($"{name} {part}: greatest change of brightness between two pictures {worst * 100:0.00} % at {at:0.00} s {(worst <= .08f ? "ok" : "WRONG")} (without effects {calm * 100:0.00} %), draw calls {most} (without {draws}), corners {corners}, sun or moon on the ally {sunny * 100:0} to {Weather.Open(Hero.Team[1].transform.position) * 100:0} %"); worst = 0; most = corners = 0; }
             while (!over)
             {
-                yield return end; float mean = Mean(photo), age = Time.time - Since; if (Now != part) { Say(); part = Now; next = 0; }
+                yield return end; float mean = Mean(photo), age = Time.time - Since; if (Now != part) { Say(); part = Now; next = 0; sunny = Weather.Open(Hero.Team[1].transform.position); }
                 if (last > 0) { float d = Mathf.Abs(mean - last) / last; if (d > worst) { worst = d; at = age; } } last = mean; before = Mathf.Max(before, mean); most = Mathf.Max(most, UnityEditor.UnityStats.drawCalls); corners = Mathf.Max(corners, Holy.Corners);
                 if (part != null && age >= next) { File.WriteAllBytes($"{folder}/{name}-{part}-{age * 1000:0000}.png", photo.EncodeToPNG()); next += part is "bolt" or "vow1" or "vow2" ? .1f : .2f; }
                 yield return null;

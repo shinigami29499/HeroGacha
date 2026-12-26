@@ -16,6 +16,8 @@ Shader "Game/Holy"
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "../Noise.hlsl"
+            float4 _Air;          // z: snow, set by Weather
+            float Snowy() { return saturate(_Air.z * 1.6); }          // on white ground gold gets deeper and shadows violet-grey; without snow nothing changes
             struct A { float3 p : POSITION; float4 a : TEXCOORD0; float4 b : TEXCOORD1; };
             struct V { float4 p : SV_POSITION; float2 a : TEXCOORD0; float4 b : TEXCOORD1; nointerpolation float2 what : TEXCOORD2; };          // what: kind, own number; never blended, or the noise jumps between two rows
             V vert(A i) { V o; o.p = TransformWorldToHClip(i.p); o.a = i.a.xy; o.what = i.a.zw; o.b = i.b; return o; }          // the mesh lies in the world already
@@ -56,7 +58,13 @@ Shader "Game/Holy"
                 float a = lerp(.17 + .22 * n + .34 * foot * foot, .94, i.b.w); a = max(a, max(rim * .90, max(vein * .40, sign * .62))) * smoothstep(1, 1 - soft * 2, side);
                 // eaten from the tip downwards, with a golden seam
                 float left = (1.15 - i.b.x * 1.55) - x * .45 - (Noise(float2(y * 3 + s, x * 5 + s)) - .5) * .5, keep = smoothstep(0, .10, left), seam = keep * smoothstep(.22, .04, left) * step(.01, i.b.x);
-                c = lerp(c, Grace(.72), seam); return Paint(c, saturate(a + seam * .4) * keep * i.b.z * smoothstep(1, .55, i.b.x));
+                c = lerp(c, Grace(.72), seam);
+                float snow = Snowy(); if (snow > 0)
+                {
+                    float edge = smoothstep(.80, .90, side + (n - .5) * .08), gold = smoothstep(.54, .70, side + (n - .5) * .12) * (1 - edge); c = lerp(c, c * lerp(half3(.52, .44, .74), half3(.86, .80, .94), saturate(light)), snow); c = lerp(c, half3(.92, .43, .06), gold * snow * .95); c = lerp(c, half3(.13, .08, .21), edge * snow * .95);
+                    a = lerp(a, max(a, max(.52 + .20 * foot, max(gold, edge) * .97)) * smoothstep(1, 1 - soft * 2, side), snow);
+                }
+                return Paint(c, saturate(a + seam * .4) * keep * i.b.z * smoothstep(1, .55, i.b.x));
             }
 
             // Circle on the floor: two broken rings, rays, small lozenges, leaf arcs between them. b.y: how far it is drawn 0..1; b.w: 1 only the thin ring for the buff.
@@ -66,15 +74,16 @@ Shader "Game/Holy"
                 if (i.b.w < .5)
                 {
                     float w = 6.2832 / 8, k = floor(a / w + .5), z = a - k * w; float2 q = float2(cos(z), sin(z)) * r; bool long_ = abs(frac(k * .5)) < .25, lost = abs(k - 1) < .5;          // the ray over the gap is missing
-                    d = min(d, Hoop(p, .545, .002 + .011 * (1 - bow), .785, .10)); if (!lost) d = min(d, Ray(q, 0, .735, long_ ? .97 : .84, long_ ? .040 : .026));
+                    d = min(d, Hoop(p, .545, .002 + .011 * (1 - bow), .785, .10)); if (!lost) d = min(d, Ray(q, 0, .735, lerp(long_ ? .97 : .84, .76, saturate(i.b.w * 2.2)), long_ ? .040 : .026));
                     float half_ = z > 0 ? z - w * .5 : z + w * .5; float2 m = float2(cos(half_), sin(half_)) * r - float2(.62, 0); d = min(d, abs(m.x) * .55 + abs(m.y) - .026);
                     d = min(d, abs(length(q - float2(.38, 0)) - .150) - .006 * saturate(1.6 - r * 3.4) - .001);          // leaves: eight circles that cross each other
                 }
                 else { float three = abs(sin(a * 1.5)); d = abs(r - .72 - .05 * three) - .030 * three * three + .05 * smoothstep(.45, .1, three); float w = 6.2832 / 3; float2 m = float2(cos(a - w * round(a / w)), sin(a - w * round(a / w))) * r - float2(.74, 0); d = min(d, abs(m.x) * .6 + abs(m.y) - .040); }          // three brush strokes with her lozenge between them
                 float drawn = smoothstep(0, .12, i.b.y * 1.15 - abs(frac(a / 6.2832 + .5 - .143) - .5) * 1.7 * (1 - .25 * r)), keep = drawn * smoothstep(0, .18, 1.1 - i.b.x * 1.3 - n * .2) * i.b.z;
-                float lineA = smoothstep(e, -e, d) * (.62 + .38 * n), glow = exp(-max(d, 0) * 24), pool = smoothstep(.76, .30, r) * (.55 + .45 * n) * (1 - i.b.w);
+                d -= .007 * Snowy(); float lineA = smoothstep(e, -e, d) * (.62 + .38 * n), glow = exp(-max(d, 0) * 24), pool = smoothstep(.76, .30, r) * (.55 + .45 * n) * (1 - i.b.w);
                 half3 c = lerp(Grace(.02), Grace(.40), saturate(glow * 1.1)); c = lerp(c, Silk(.62), pool * (1 - glow) * .8); c = lerp(c, Grace(.60 + .28 * n), lineA);          // violet round every line: seen on white ground too
-                return Paint(c, max(lineA * .95, max(glow * .46, pool * .24)) * keep);
+                float snow = Snowy(); c = lerp(c, lerp(half3(.17, .11, .27), half3(.95, .46, .07), saturate(lineA * 1.3)), snow * saturate(lineA + glow) * .85);
+                return Paint(c, max(lineA * .95, max(glow * lerp(.46, .85, snow), pool * lerp(.24, .34, snow))) * keep);
             }
 
             // A soft wave of light that runs out over the floor. b.y: age 0..1. No line: broad, uneven, the front golden, violet behind it.
