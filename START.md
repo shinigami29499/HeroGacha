@@ -1,4 +1,6 @@
 # Art storage
+
+How sessions work together (main session, child sessions, reports, shipping): [WORKING.md](WORKING.md).
 Finished art lies in `Storage`, one folder per hero (first: `red-hero`). The owner asks for it by name; how to put it back: `Storage/README.md`. Never change stored files, only copy them out.
 
 # One 2.5D look (26 December 2026, evening): the newest notes, they replace older ones where they differ

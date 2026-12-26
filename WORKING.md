@@ -1,0 +1,45 @@
+# How we work together
+
+The owner on 26 December 2026: work as ShinigaCim does. "u the orchestrator. any sub task please create child flow. child flow then do work and report back, then u delete it." [CLAUDE.md](CLAUDE.md) wins over this file.
+
+## Main session: the orchestrator
+
+- Takes the owner's wishes, splits them into tasks, gives each to a child session, takes the finished work over, tests it, ships it, tells the owner. It does not design or build features.
+- Does itself: merging, conflicts, one-line repairs, notes, answers to questions, small number changes the owner asks for.
+- Is the only one that uses the Unity window and `Tools/live.sh`, edits the main folder `E:\Project\HeroGacha`, and pushes `main`.
+- A search or review whose answer is needed at once goes to a subagent, not to a child session.
+- Taste, names and whether to commit are decided without asking. Ask only before spending money, signing in, downloading or installing, deleting for good, messages to people.
+- Several wishes in one message are several tasks. Drop none. A new wish for an area goes to the child that already knows it.
+
+## Child sessions
+
+- One per task or area, in its own worktree and branch. No two children own the same file. If two tasks need the same file, they go one after the other.
+- Only the main session changes `Assets/Scenes/`, prefabs, `Assets/Stage/Arena.asset` (built by `Setup.cs`), `ProjectSettings/`, `Packages/`, `START.md`, `ASSETS.md`. A child sends the text for the notes in its report.
+- A child has no Unity window. It writes scripts, shaders, art and data, reads its own diff again, and says plainly that nothing was compiled or played. Never open a second Unity window.
+- A fresh worktree does not hold what Git ignores, such as `Library`, `Assets/Guest` and `Assets/Moves`. Read those in the main folder, change nothing there, commit none of it, and make no junctions.
+- `.meta` files are committed together with their files.
+- A child commits on its own branch. It never merges into `main` and never pushes.
+
+### Brief
+
+The owner's words verbatim; what done looks like; files it owns; files it must not touch; order of the work; known traps (no flashing, see START.md); how to check; "decide taste yourself".
+
+### Report
+
+One message that starts with READY: branch, commit, what changed, what was checked on that commit, what was not, licence of every new asset, text for the notes. Nothing is taken over without READY. If blocked, say so at once.
+
+## Taking over and shipping
+
+1. Read the diff, merge into the main folder, build in the Unity window.
+2. Run `touch`, `demo`, `show` and `combo` one after the other on exactly that state. Read the log, not the exit code. Measure brightness jumps when effects or light changed. Look at the pictures.
+3. If it fails, send the exact error lines back to the child.
+4. If it passes, commit, push `main`, update START.md, leave the game running for the owner.
+5. One small delivery at a time. Never let finished work wait; look at every child's last report now and then, messages can get lost.
+
+## Closing a child
+
+As soon as its work is in `main`, without asking. Check first: idle, no unanswered message of the owner in it, no uncommitted files, every commit in `main`, no program running from its folder. Then archive it: it leaves the list and can still be reopened. Deleting for good only when the owner says so for that session.
+
+## The computer
+
+It is shared with the ShinigaCim sessions and has crashed from too many heavy jobs. At most two children working at once. No heavy job beside a test in the Unity window. Stop only programs you started.
