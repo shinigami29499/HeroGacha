@@ -339,7 +339,7 @@ public static class Setup
 
         var game = new GameObject("Game");
         game.AddComponent<TouchPad>();
-        var fx = game.AddComponent<Fx>(); fx.glow = Mat("Glow", "Game/Glow", _ => { }); fx.ink = Mat("Ink", "Game/Ink", _ => { }); fx.smear = Mat("Smear", "Game/Smear", _ => { }); fx.ghost = Mat("Ghost", "Game/Ghost", _ => { }); fx.soft = Mat("Soft", "Game/Soft", _ => { }); fx.puff = Mat("Puff", "Game/Puff", _ => { });
+        var fx = game.AddComponent<Fx>(); fx.glow = Mat("Glow", "Game/Glow", _ => { }); fx.ink = Mat("Ink", "Game/Ink", _ => { }); fx.smear = Mat("Smear", "Game/Smear", _ => { }); fx.soft = Mat("Soft", "Game/Soft", _ => { }); fx.puff = Mat("Puff", "Game/Puff", _ => { });
         game.AddComponent<Arena>().foe = foe;
 
         const string path = "Assets/Scenes/Fight.unity";

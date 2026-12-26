@@ -141,6 +141,40 @@ Shader "Game/Toon"
 
         Pass
         {
+            // One copy of the ghost trail: the figure in its own colours. Fx draws it into a picture of its own; Soft.shader lays that behind the fighters.
+            Name "Ghost"
+            Tags { "LightMode"="Ghost" }
+            Cull Off
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            half4 _Edge; float4 _Copy;                    // colour and strength; row in depth, how many copies are newer
+            struct A { float4 p : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; };
+            struct V { float4 p : SV_POSITION; float2 uv : TEXCOORD0; float3 n : TEXCOORD1; };
+            V vert(A i)
+            {
+                V o; float3 w = TransformObjectToWorld(i.p.xyz);
+                float4 own = TransformWorldToHClip(Side(w, _Copy.x, 1) + UNITY_MATRIX_V[2].xyz * (_Front - _Copy.y * .8));       // newer copies lie in front of older ones
+                o.p = TransformWorldToHClip(Side(w, _Copy.x, .15)); o.p.z = own.z / own.w * o.p.w;
+                o.n = TransformObjectToWorldNormal(i.n); o.uv = TRANSFORM_TEX(i.uv, _BaseMap);
+                return o;
+            }
+            half4 frag(V i) : SV_Target
+            {
+                half4 c = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
+                clip(c.a - _Cutoff);
+                c.rgb = Recolour(c.rgb) * _Tint.rgb;
+                float3 n = normalize(i.n);
+                half lit = max(_Face, smoothstep(-.05, .09, dot(float3(n.xy, -n.z), float3(.5, .62, .6))));
+                c.rgb *= lerp(_Shade.rgb, 1, lit);
+                c.rgb = lerp(lerp(c.rgb, _Edge.rgb, .14), _Edge.rgb * (.3 + dot(c.rgb, half3(.3, .55, .15)) + lit * .3), _Void);       // the dark enemies trail in their glow colour
+                return half4(saturate(c.rgb) * _Edge.a, _Edge.a);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
             Tags { "LightMode"="DepthOnly" }
             ColorMask R
             HLSLPROGRAM

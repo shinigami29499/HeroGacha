@@ -109,7 +109,7 @@ public class Hero : Fighter
             transform.rotation = Quaternion.LookRotation(rollDir);
             roll = .42f;
             Play("dodge", .05f, .0001f);
-            Fx.Shade(this, Tone, .42f, .34f, true, .45f); Fx.Dust(transform.position, -rollDir * 1.8f, 8);
+            Fx.Shade(this, Tone, .42f, .4f, true, .55f); Fx.Dust(transform.position, -rollDir * 1.8f, 8);
             return;
         }
         if (CanCounter && wish > 0) { Answer(); return; }

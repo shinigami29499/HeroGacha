@@ -89,7 +89,7 @@ public class Fighter : MonoBehaviour
         foreach (var s in skins) s.SetPropertyBlock(place);
         if (!smear) return;
         smear = false;                                // the new pose stands since this frame
-        Fx.Shade(this, Tone, .2f, .32f, true, .45f);
+        Fx.Shade(this, Tone, .2f, .36f, true, .5f);
         Fx.Smear(smearFrom, Limb(move ?? smearMove), body.GetBoneTransform(HumanBodyBones.Spine), transform.forward, strike.heavy, Tone);
     }
 

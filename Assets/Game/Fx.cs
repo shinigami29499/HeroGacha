@@ -5,7 +5,7 @@ using UnityEngine;
 public class Fx : MonoBehaviour
 {
     static Fx one;
-    public Material glow, ink, smear, ghost, soft, puff;
+    public Material glow, ink, smear, soft, puff;
 
     ParticleSystem sparks, dust;
 
@@ -97,7 +97,7 @@ public class Fx : MonoBehaviour
     }
 
     // --- Shades are collected, drawn into a small picture, blurred and laid behind all figures, so the fighters stay the sharpest thing.
-    readonly System.Collections.Generic.List<(Mesh mesh, int part, Matrix4x4 at, Color tone, float row)> shown = new();
+    readonly System.Collections.Generic.List<(Mesh mesh, int part, Matrix4x4 at, Material skin, Color tone, Vector4 copy)> shown = new();
     RenderTexture small, half; Mesh plane;
     static readonly int Shades = Shader.PropertyToID("_Shades");
 
@@ -117,7 +117,7 @@ public class Fx : MonoBehaviour
         var c = UnityEngine.Rendering.CommandBufferPool.Get("Shades");
         c.SetRenderTarget(small); c.ClearRenderTarget(true, true, Color.clear);
         c.SetViewProjectionMatrices(cam.worldToCameraMatrix, cam.projectionMatrix);
-        foreach (var s in shown) { c.SetGlobalColor(Edge, s.tone); c.SetGlobalFloat(Row, s.row); c.DrawMesh(s.mesh, s.at, ghost, s.part, 0); }
+        foreach (var s in shown) { c.SetGlobalColor(Edge, s.tone); c.SetGlobalVector(Copy, s.copy); c.DrawMesh(s.mesh, s.at, s.skin, s.part, s.skin.FindPass("Ghost")); }
         c.SetGlobalTexture(Shades, small); c.SetRenderTarget(half); c.DrawProcedural(Matrix4x4.identity, soft, 0, MeshTopology.Triangles, 3);
         c.SetGlobalTexture(Shades, half); c.SetRenderTarget(small); c.DrawProcedural(Matrix4x4.identity, soft, 1, MeshTopology.Triangles, 3);
         c.SetGlobalTexture(Shades, small);
@@ -125,7 +125,7 @@ public class Fx : MonoBehaviour
         UnityEngine.Rendering.CommandBufferPool.Release(c);
     }
 
-    class Stamp { public (Mesh mesh, Matrix4x4 at)[] shapes; public Vector3 move; public float row, age; }
+    class Stamp { public (Mesh mesh, Matrix4x4 at, Material[] skin)[] shapes; public Vector3 move; public float row, age; }
 
     /// <summary>Leaves the pose of this moment standing as a shade, and for some seconds one more for every bit of the way. fresh: each with the pose of its own moment.</summary>
     public static void Shade(Fighter f, Color tone, float seconds = 0, float gap = .4f, bool fresh = false, float life = .26f) { if (one) one.StartCoroutine(one.Trace(f, tone, seconds, gap, fresh, life)); }
@@ -134,17 +134,16 @@ public class Fx : MonoBehaviour
     {
         var skins = f.GetComponentsInChildren<SkinnedMeshRenderer>();
         var made = new System.Collections.Generic.List<Mesh>(); var stamps = new System.Collections.Generic.List<Stamp>();
-        (Mesh, Matrix4x4)[] Bake()
+        (Mesh, Matrix4x4, Material[])[] Bake()
         {
-            var all = new (Mesh, Matrix4x4)[skins.Length];
-            for (int i = 0; i < skins.Length; i++) { var m = new Mesh(); made.Add(m); skins[i].BakeMesh(m, true); all[i] = (m, skins[i].transform.localToWorldMatrix); }
+            var all = new (Mesh, Matrix4x4, Material[])[skins.Length];
+            for (int i = 0; i < skins.Length; i++) { var m = new Mesh(); made.Add(m); skins[i].BakeMesh(m, true); all[i] = (m, skins[i].transform.localToWorldMatrix, skins[i].sharedMaterials); }
             return all;
         }
         var shapes = Bake(); Vector3 baked = f.transform.position, last = baked;
         // A ghost trail: with every new copy the ones before it fade a step, so the tail thins out also when a dash takes only a few frames.
-        void Put(Vector3 at) { foreach (var s in stamps) s.age += .085f; stamps.Add(new Stamp { shapes = shapes, move = at - baked, row = at.z }); }
+        void Put(Vector3 at) { foreach (var s in stamps) s.age += .07f; stamps.Add(new Stamp { shapes = shapes, move = at - baked, row = at.z }); }
         Put(baked);
-        tone = Color.Lerp(tone, new Color(.62f, .66f, .74f), .12f);            // a little of the stage, so she keeps the strongest colour
         for (float t = 0; t < seconds || stamps.Count > 0; t += Time.deltaTime)
         {
             if (t < seconds && f)
@@ -157,9 +156,8 @@ public class Fx : MonoBehaviour
             {
                 var a = stamps[s]; a.age += Time.deltaTime / life;
                 if (a.age >= 1) { stamps.RemoveAt(s); continue; }
-                // Older ones are paler, so every pose stays readable beside the next.
-                var paint = Color.Lerp(tone, new Color(.8f, .82f, .88f), a.age * .55f); paint.a = .74f * (1 - Mathf.Pow(a.age, 1.6f));
-                foreach (var (mesh, at) in a.shapes) for (int k = 0; k < mesh.subMeshCount; k++) shown.Add((mesh, k, Matrix4x4.Translate(a.move) * at, paint, a.row));
+                tone.a = .72f * (1 - Mathf.Pow(a.age, 1.3f));
+                foreach (var (mesh, at, skin) in a.shapes) for (int k = 0; k < mesh.subMeshCount && k < skin.Length; k++) shown.Add((mesh, k, Matrix4x4.Translate(a.move) * at, skin[k], tone, new Vector4(a.row, stamps.Count - 1 - s)));
             }
             yield return null;
         }
@@ -202,7 +200,7 @@ public class Fx : MonoBehaviour
         Time.timeScale = 1;
     }
 
-    static readonly int Impact = Shader.PropertyToID("_Impact"), Age = Shader.PropertyToID("_Burst"), Edge = Shader.PropertyToID("_Edge"), Row = Shader.PropertyToID("_Row");
+    static readonly int Impact = Shader.PropertyToID("_Impact"), Age = Shader.PropertyToID("_Burst"), Edge = Shader.PropertyToID("_Edge"), Copy = Shader.PropertyToID("_Copy");
     float lastFrame = -9;
 
     /// <summary>Heavy hits: for a blink the whole picture is only black, white and red. At most about once a second, so it never flickers.</summary>
