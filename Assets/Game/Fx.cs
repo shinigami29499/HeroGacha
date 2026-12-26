@@ -202,6 +202,13 @@ public class Fx : MonoBehaviour
         if (weight == 2) Erupt(foot + Vector3.forward * .35f, tone, .6f + .08f * weight);
     }
 
+    /// <summary>A light blow that only makes somebody flinch: a small tongue of fire, a few flakes, a breath of smoke. No flash and no light, because many of them come at once.</summary>
+    public static void Graze(Vector3 at, Vector3 away, Color tone)
+    {
+        if (!one) return; at += FollowCam.Near * .35f; bool cold = Cold(tone);
+        Flakes(at, away, tone, 3, .10f); Blaze.Burst(at, away, 4, .27f, .28f, cold); if (!cold) Puffs(at + Vector3.up * .08f, 1, .10f);
+    }
+
     /// <summary>Balls of smoke or fire that roll away from a spot.</summary>
     static void Roll(ParticleSystem what, Vector3 at, Vector3 way, int count, float size, Color tone, float wild)
     {
