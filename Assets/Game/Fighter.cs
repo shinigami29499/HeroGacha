@@ -584,8 +584,10 @@ public class Fighter : MonoBehaviour
             if (fall <= 0) fall = -1;
         }
         if (flying && push.magnitude > 3) Bowl();
-        stroll = move == null && !flying ? walk : Vector3.zero; var go = walk + push; go.y = 0;
-        var apart = !Safe && !Lying ? Apart() : Vector3.zero; go += apart; Going = walk + apart;          // nobody pushes a fallen body along
+        var apart = !Safe && !Lying ? Apart() : Vector3.zero;          // nobody pushes a fallen body along
+        // In the stance the feet also step where a neighbour pushes, and both together are never faster than the steps.
+        if (move == null && !flying && stun <= 0 && walk.magnitude <= Stride + .01f) { apart = Vector3.ClampMagnitude(walk + apart, Stride) - walk; stroll = walk + apart; } else stroll = Vector3.zero;
+        var go = walk + push; go.y = 0; go += apart; Going = walk + apart;
         walker.Move((go + Vector3.up * fall) * dt);
         var at = transform.position; transform.position = new Vector3(Mathf.Clamp(at.x, -Edge, Edge), at.y, Mathf.Clamp(at.z, Front_, Back));
         return free;
@@ -624,6 +626,31 @@ public class Fighter : MonoBehaviour
     {
         float t = Time.time + home * 3.7f, far = to.magnitude; if (far < .01f) return Vector3.zero; wide += .30f * Mathf.Sin(t * 1.9f) + .12f * Mathf.Sin(t * 4.3f); to /= far;
         return Vector3.ClampMagnitude(to * Mathf.Clamp((far - wide) * 2.6f, -1.7f, 2.2f) + Vector3.Cross(Vector3.up, to) * (spin * speed * (1 + .35f * Mathf.Sin(t * 1.3f))), Stride);
+    }
+
+    protected bool locked;                            // in range of the opponent: circles it instead of running
+    /// <summary>Whoever goes for an opponent runs until it is really in range (enter) and only runs again once the other is clearly farther away (leave), so nobody jumps between both at the border.</summary>
+    protected bool Lock(float far, float enter, float leave) => locked = far < (locked ? leave : enter);
+
+    /// <summary>Would this way soon end at the edge of the court? way: length 1.</summary>
+    protected bool Outward(Vector3 way) { var at = transform.position; return at.z > Back - .3f && way.z > .2f || at.z < Front_ + .3f && way.z < -.2f || at.x > Edge - .3f && way.x > .2f || at.x < -Edge + .3f && way.x < -.2f; }
+
+    /// <summary>Nobody walks against the edge of the court: only the part along it is left.</summary>
+    protected Vector3 Kerb(Vector3 v)
+    {
+        var at = transform.position; if (at.z > Back - .05f && v.z > 0 || at.z < Front_ + .05f && v.z < 0) v.z = 0; if (at.x > Edge - .05f && v.x > 0 || at.x < -Edge + .05f && v.x < 0) v.x = 0; return v;
+    }
+
+    /// <summary>The way to run to the goal, around whoever stands in between; otherwise the others would hold the runner back on the spot. to: the way to the goal.</summary>
+    protected Vector3 Past(Vector3 to, Fighter goal)
+    {
+        float left = to.magnitude, bend = 0; if (left < .01f) return Vector3.zero; to /= left; var across = Vector3.Cross(Vector3.up, to);
+        foreach (var f in All)
+        {
+            if (f == this || f == goal || f.Lying || f.Safe) continue; var d = Flat(f.transform.position - transform.position); float ahead = Vector3.Dot(d, to), side = Vector3.Dot(d, across);
+            if (ahead > 0 && ahead < Mathf.Min(1.3f, left) && Mathf.Abs(side) < .8f) bend -= Mathf.Sign(side) * (1 - Mathf.Abs(side) / .8f) * 1.3f;
+        }
+        var way = Kerb(to + across * Mathf.Clamp(bend, -1.3f, 1.3f)); return way.magnitude < .1f ? to : way.normalized;
     }
 
     /// <summary>How those who fight from afar move: away from everybody who comes near, not into a corner, and only as close to the target as they need to be. 0..1 of the full speed.</summary>

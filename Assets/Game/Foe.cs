@@ -37,6 +37,17 @@ public class Foe : Fighter
     }
 
     float wait = 1.5f, down;
+    bool outer; float change, ring = 2.05f;           // outer: waits in the second ring; change: seconds until it may take the other ring, or change between running and steps; ring: how far away it wants to be now
+    Vector3 flee = Vector3.right;                     // which way a thrower runs
+    float turn = 1, sway, kept;                       // turn: which way it goes around, 1 or -1; sway: the same, smoothed, with the push of its neighbours; kept: seconds it stays with a turn made at the edge
+
+    /// <summary>Which way and how fast it goes around its opponent: never quite still, not to and fro, and not into the edge of the court. to: the way to the opponent, length 1.</summary>
+    float Around(Vector3 to, float spin)
+    {
+        float dt = Time.deltaTime; var side = Vector3.Cross(Vector3.up, to) * turn; sway = Mathf.Lerp(sway, spin, 1 - Mathf.Exp(-5 * dt)); kept -= dt;
+        if (kept <= 0) { if (Outward(side)) { turn = sway = -turn; kept = 1.2f; } else if (sway * turn < -.35f && !Outward(-side)) turn = -turn; }
+        return turn * Mathf.Max(.6f, sway * turn);
+    }
 
     protected override void Awake() { base.Awake(); Light(2); Left++; Seen = true; nerve = Random.value; wait = Random.Range(.5f, 1.8f); shoot = Random.Range(3f, 7f); quiet = 0; }
     void OnDestroy() { if (Alive) Left--; }
@@ -104,25 +115,39 @@ public class Foe : Fighter
             if (gone >= 1) Destroy(gameObject);
             return;
         }
-        if ((look_ -= Time.deltaTime) < 0 || !prey || !prey.Alive) { look_ = Random.Range(.5f, .9f); prey = Pick(); }
+        if ((look_ -= Time.deltaTime) < 0 || !prey || !prey.Alive) { look_ = Random.Range(.5f, .9f); var old = prey; prey = Pick(); if (prey != old && !Thrower) locked = outer = false; }          // a new opponent: run there first
         var hero = prey; if (!hero) return;
         var to = Flat(hero.transform.position - transform.position);
         float far = to.magnitude;
-        var walk = Vector3.zero;
+        var walk = Vector3.zero; bool runs = false;
         if (Stunned) guard = 0;
         if (guard > 0) { if (Tick(Vector3.zero)) body.speed = .05f; return; }
         if (hero.Alive && !Stunned && move == null)
         {
             // A step away while waiting, close only to strike. Several around one hero spread out; the third and later ones wait in a second ring.
-            float keep = wait > .35f ? 2.05f : 1.55f, spin = hero.Spin; int ahead = 0;
+            float spin = hero.Spin; int ahead = 0; var way = far > .01f ? to / far : Aim;
             foreach (var f in All)
             {
-                if (f == this || f is not Foe o || !o.Alive || o.prey != hero) continue; var d = Flat(o.transform.position - hero.transform.position); if (d.magnitude < far - .15f) ahead++;
+                if (f == this || f is not Foe o || !o.Alive || o.prey != hero) continue; var d = Flat(o.transform.position - hero.transform.position); if (d.magnitude < far + (outer && !o.outer ? .3f : -.25f)) ahead++;          // whoever waits outside only comes in when there is really room
                 float angle = Vector3.SignedAngle(-to, d, Vector3.up); if (Mathf.Abs(angle) < 75) spin -= Mathf.Sign(angle) * (1 - Mathf.Abs(angle) / 75) * 1.7f;
             }
-            if (ahead > 1) keep += 1.1f;
-            if (Thrower) walk = Aloof(hero, 5.4f) * 3.1f; else if (far > keep + 1.2f) walk = to.normalized * 3.6f; else walk = Circle(to, spin, keep, 1.15f);
-            if (walk.sqrMagnitude > 4) Head(walk); else Face(to);
+            spin = Around(way, spin);
+            if (Thrower)
+            {
+                // Keeps away; far enough off it goes slowly to the side instead of standing there. Runs only as fast as running legs can show, or steps.
+                // Whichever it does, it keeps to it for a moment.
+                walk = Kerb(Aloof(hero, 5.4f) * 3.1f); float fast = walk.magnitude; var aside = Vector3.Cross(Vector3.up, way) * turn;
+                if ((change -= Time.deltaTime) < 0 && locked != fast < (locked ? 2 : 1.3f)) { locked = !locked; change = locked ? .7f : .5f; }
+                if (runs = !locked) { if (fast > .3f) flee = walk / fast; flee = Kerb(flee); flee = flee.magnitude > .1f ? flee.normalized : aside; walk = Past(flee * 2, null) * Mathf.Max(2.2f, fast); }
+                else walk = fast > .3f ? Vector3.ClampMagnitude(walk, Stride) : Kerb(aside * .9f);
+            }
+            else
+            {
+                bool back = ahead > 1 && hero.Chosen != this; if (back == outer) change = .35f; else if ((change -= Time.deltaTime) < 0) { outer = back; change = .35f; }          // the one she fights never draws back into the second ring
+                float keep = outer ? 3.15f : wait > .35f ? 2.05f : 1.55f; runs = !Lock(far, outer ? 3.4f : 2.3f, outer ? 4.2f : 3.1f);
+                ring = runs ? keep : Mathf.MoveTowards(ring, keep, 1.6f * Time.deltaTime); walk = runs ? Past(to, hero) * 3.6f : Kerb(Circle(to, spin, ring, 1.15f));
+            }
+            if (runs) Head(walk); else Face(to);
         }
         if (!Tick(walk)) return;
         wait -= Time.deltaTime;
@@ -135,6 +160,6 @@ public class Foe : Fighter
             Begin(s); return;
         }
         if (hero.Alive && far > 2.2f && far < (Thrower ? 7 : 5.5f) && shoot <= 0 && Time.time > quiet) { Shoot(); return; }
-        Play(walk.sqrMagnitude > 4 ? "run" : !hero.Alive && Has("win") ? "win" : "idle", .15f);
+        Play(runs ? "run" : !hero.Alive && Has("win") ? "win" : "idle", .15f);
     }
 }
