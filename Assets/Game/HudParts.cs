@@ -27,7 +27,7 @@ public partial class Hud
     /// <summary>Her eyes, for the band that names the ultimate.</summary>
     Pic Eyes(Kit k, int place, float shape) { k = Whose(k); int i = place % k.faces; return Fight(k) is { } t ? Fit(Field(t, 2 + i % 2 * 508, 306 + i / 2 * 190, 504, 186), shape) : OldFace(place, shape, .58f); }
     /// <summary>The picture of a skill in the fight: the ultimate, or the skill beside it.</summary>
-    Pic Small(Kit k, Skill s, float shape) => Fight(k) is { } t ? Fit(s == k.Ultimate ? Field(t, 700, 686, 125, 186) : Field(t, 510, 686, 186, 186), shape) : OldSkill(s, shape);
+    Pic Small(Kit k, Skill s, float shape) => Fight(k) is { } t ? Fit(s != k.Ultimate ? Field(t, 510, 686, 186, 186) : shape > .85f ? Field(t, 829, 686, 186, 186) : Field(t, 700, 686, 125, 186), shape) : OldSkill(s, shape);
     Pic OldFace(int place, float shape, float at = .55f) => new() { from = Older ? Older.faces : null, part = Cut(Face(place), shape, .8f, at), old = true };
     Pic OldSkill(Skill s, float shape) => new() { from = Older ? Older.skills : null, part = Cut(Art(s.art), shape, 1), old = true };
 

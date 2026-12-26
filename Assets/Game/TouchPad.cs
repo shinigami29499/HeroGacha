@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-/// <summary>What the player wants: the direction of the stick and the keys of a PC. W A S D runs, J calls the leader's ultimate, K auto, Esc pause, 1 to 5 choose a hero. The touch stick itself is drawn by the Hud.</summary>
+/// <summary>What the player wants: the direction of the stick and the keys of a PC. W A S D runs, J calls the leader's ultimate, L the skill, K auto, Esc pause, 1 to 5 choose a hero. The touch stick itself is drawn by the Hud.</summary>
 public class TouchPad : MonoBehaviour
 {
     public static Vector2 Stick { get; private set; }
@@ -29,6 +29,7 @@ public class TouchPad : MonoBehaviour
             if (!Fx.Paused)
             {
                 if (k.jKey.wasPressedThisFrame && Hero.One) Hero.One.Ask();
+                if (k.lKey.wasPressedThisFrame && Hero.One) Hero.One.AskSkill();
                 if (k.kKey.wasPressedThisFrame) Hud.SetAuto(!Hero.Auto);
                 for (int i = 0; i < 5 && i < Hero.Team.Count; i++) if (k[Key.Digit1 + i].wasPressedThisFrame) Hud.Choose(Hero.Team[i]);
             }

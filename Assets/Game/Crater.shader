@@ -16,6 +16,7 @@ Shader "Game/Crater"
             #pragma fragment frag
             #include "Stage.hlsl"
             #include "Lava.hlsl"
+            #include "Ink.hlsl"
             TEXTURE2D(_Map); SAMPLER(sampler_Map); float4 _Size, _Life;
             struct A { float4 p : POSITION; float3 n : NORMAL; float4 was : TANGENT; float4 kind : TEXCOORD0; float4 start : TEXCOORD1; };
             struct V { float4 p : SV_POSITION; float2 lay : TEXCOORD0; float3 w : TEXCOORD1; half4 kind : TEXCOORD2; half3 light : TEXCOORD3; half3 pools : TEXCOORD4; half4 glow : TEXCOORD5; };          // lay: where the paving of this point lay; glow: x embers, y how far a crack has run, z snow, w solid
@@ -43,7 +44,8 @@ Shader "Game/Crater"
                 o.glow.x = i.start.w * heat * (i.kind.x > .5 ? facing * (1 - cool) * (1 - cool) * .5 : saturate(1.25 - cool * 1.35 / (.35 + .65 * i.start.w)));
                 float front = saturate(1 - exp(-11 * max(0, t - .02))) * 1.1; o.glow.y = 0; if (crack) { o.glow.y = saturate((front - i.start.w) * 7); o.glow.x = heat * saturate(1.05 - i.start.w * .75 - cool * 1.35); }
                 o.glow.z = Cover(w, n.y) * lerp(1, smoothstep(1.5, 2.1, length(i.p.xz)), stone ? 0 : heat);          // around hot ground the snow is gone
-                o.glow.w = 1 - smoothstep(.45, 1, _Life.y); return o;
+                o.glow.w = 1 - smoothstep(.45, 1, _Life.y); if (!stone) o.glow.w *= saturate((.45 + t * 24 - length(i.was.xz)) * 2);          // it opens from the middle outwards within a few pictures: all at once would be a jump of brightness, most of all in snow
+                return o;
             }
             half4 frag(V i) : SV_Target
             {
@@ -51,15 +53,15 @@ Shader "Game/Crater"
                 // Paving as in Floor.shader; earth: the soft colour of the place, warmer and darker, lumpy.
                 half3 o = lerp(dot(map, half3(.3, .59, .11)), map, .68) * half3(.80, .81, .84); half earth = saturate(i.kind.y + (fine - .5) * .5 * step(.01, i.kind.y));
                 o = lerp(o, half3(.52, .60, .74), i.glow.z * smoothstep(.0, .16, .30 - dot(map, .33) + Noise(i.lay * 5) * .10) * .90 * (1 - earth)); o = lerp(o, (dot(soft, .33) * .6 + soft * .4) * half3(.74, .60, .52) * (.62 + .50 * n + .26 * fine), earth); o *= lerp(1, .78, _Air.y);
-                half a = i.kind.w; float g = i.glow.x; bool cold = _Life.w > 1.5;
+                half a = i.kind.w; float g = i.glow.x; bool cold = _Life.w > 1.5; half line_ = 0;          // line_: the drawn edge of a crack
                 if (cold) o *= lerp(.30, 1, smoothstep(.8, 2.0, distance(i.lay, UNITY_MATRIX_M._m03_m23) / length(UNITY_MATRIX_M._m00_m10_m20) + (n - .5) * .5));
                 if (i.kind.x > 1.5 && i.kind.x < 2.5)
                 {
                     // A crack: dark, soft at the edge, a glowing thread in it.
-                    float side = abs(i.kind.z) + (fine - .5) * .5; a *= smoothstep(1, .45, side) * i.glow.y * .9; o *= .30; g *= smoothstep(.75, .0, side) * 1.05;
+                    float side = abs(i.kind.z) + (fine - .5) * .5; a *= smoothstep(1, .62, side) * i.glow.y * .92; line_ = smoothstep(.38, .62, side); o *= .30; g *= smoothstep(.75, .0, side) * 1.05;
                 }
                 else if (i.kind.x < .5) { float vein = 1 - abs(n * .62 + fine * .38 - .5) * 2; g *= .20 + .42 * n + .42 * smoothstep(.55, 1, vein); }          // embers in the ground: a soft bed, brighter veins
-                half3 c = o * i.light + (o + .02) * i.pools * 1.5; half h = saturate(g); c = Air(c, i.w); float x = smoothstep(.2, 1, _Life.x); half3 hot = cold ? half3(.34, .58, 1.45) * ((.35 + .9 * h) * (1 - x) * (1 - x)) + Lava(h * .34) * (x * x) : Lava(h * .72); c = lerp(c, hot, smoothstep(.04, .72, h) * .90); a *= i.glow.w;
+                half3 c = o * i.light + (o + .02) * i.pools * 1.5; half h = saturate(g); c = Air(c, i.w); float x = smoothstep(.2, 1, _Life.x); half3 hot = cold ? half3(.34, .58, 1.45) * ((.35 + .9 * h) * (1 - x) * (1 - x)) + Lava(h * .34) * (x * x) : Lava(h * .72); c = lerp(c, hot, smoothstep(.04, .72, h) * .90); c = lerp(c, (cold ? InkCold : InkFire) * .8, line_ * .75); a *= i.glow.w;
                 return half4(c * a, a);
             }
             ENDHLSL
@@ -114,9 +116,9 @@ Shader "Game/Crater"
                 half3 soot = (half3(.050, .042, .046) + .035 * fine) * light + .004; float glow = 0; half3 hot = 0;
                 [branch] if (dome)
                 {
-                    // The plates of the barrier (Dome.shader), seen flat: they catch fire from her feet outwards and reach past the dome (r = 1) by a third, or it would hide them. Calmer than the dome; one plate after the other fades out at the edge.
+                    // The plates of the barrier (Dome.shader), seen flat: they catch fire from her feet outwards up to where the ball stands in the floor (r = 1), only a little past it: more would look like a flat foot under the ball. Calmer than the dome; one plate after the other fades out at the edge.
                     const float cell = .36; float2 s = float2(1, 1.7320508), h = s * .5, p = q * size / cell, a = p - s * floor(p / s) - h, b = p - h - s * floor((p - h) / s) - h, g = dot(a, a) < dot(b, b) ? a : b, id = p - g; float ap = abs(g.x) * 2, d = max(ap, dot(abs(g), h) * 2), e = pix * 2 / cell + .002;
-                    float apart = i.met.z, plate = Hash(id + own), lit = saturate((t * 2.1 - length(id) * cell / size - plate * .15) * 3.2), dim = lerp(.35, 1, smoothstep(.45, .95, r)), in_ = smoothstep(1.58, 1.30, r + (plate - .5) * .22 + (n - .5) * .10), cool = 1 - smoothstep(0, .9, apart + (n - .5) * .3);
+                    float apart = i.met.z, plate = Hash(id + own), lit = saturate((t * 2.1 - length(id) * cell / size - plate * .15) * 3.2), dim = lerp(.35, 1, smoothstep(.45, .95, r)), in_ = smoothstep(1.24, 1.04, r + (plate - .5) * .22 + (n - .5) * .10), cool = 1 - smoothstep(0, .9, apart + (n - .5) * .3);
                     float seam = smoothstep(.80, .97, d + (fine - .5) * .16), heart = smoothstep(.945 - e, .945 + e, d + (fine - .5) * .05), beat = .5 + .5 * sin(_Time.y * 3 + plate * 6.28);
                     float ring = r + (fine - .5) * .05, band = ring > 1 ? exp((1 - ring) * 5) : smoothstep(.86, 1, ring), core = smoothstep(.06, .0, abs(ring - 1.0)), on = smoothstep(.5, .95, t), ash = smoothstep(.36, .08, abs(r - 1.06) + (n - .5) * .24) * smoothstep(1.50, 1.38, r);          // where the dome stands: a bright line, its light on the ground outside
                     float near = i.life.w * i.life.w * smoothstep(1.1, .1, distance(i.w.xz, i.met.xy)), fresh = smoothstep(1, .4, lit) * step(.01, lit);

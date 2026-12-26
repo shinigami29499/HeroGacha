@@ -6,6 +6,7 @@ using UnityEngine;
 /// <summary>Only for checks (Autopilot.Touch): the two ways a hero dodges. Way, time, where it ends, whether standing feet slide, how close the attacker is passed, the after-images, and three pictures of each.</summary>
 public static class DodgeCheck
 {
+    static readonly WaitForEndOfFrame End = new();
     static string Say(bool ok) => ok ? "ok" : "WRONG"; static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
 
     public static IEnumerator Run(StringWriter log, Action<string> picture, Func<IEnumerator> busy)
@@ -28,8 +29,8 @@ public static class DodgeCheck
                 while (hero.Evades)
                 {
                     if (n < 2 && shot < 3 && hero.Evaded > .16f + .29f * shot) picture("dodge" + (n * 3 + shot++));
-                    yield return null; if (!hero || !hero.Alive || hero.Stunned) { whole = false; break; } time += Time.deltaTime; var now = Flat(hero.transform.position); float step = (now - at).magnitude; way += step; jump = Mathf.Max(jump, step); at = now; near = Mathf.Min(near, Flat(foe.transform.position - now).magnitude); most = Mathf.Max(most, Ghosts.Seen);
-                    // After this pause the bones still stand as in the picture before; so the foot is compared with itself.
+                    yield return End; if (!hero || !hero.Alive || hero.Stunned) { whole = false; break; } time += Time.deltaTime; var now = Flat(hero.transform.position); float step = (now - at).magnitude; way += step; jump = Mathf.Max(jump, step); at = now; near = Mathf.Min(near, Flat(foe.transform.position - now).magnitude); most = Mathf.Max(most, Ghosts.Seen);
+                    // Measured when the picture is finished: right after Update the body has moved already, but its legs still stand as in the picture before.
                     for (int k = 0; k < 2; k++) { var bone = body.GetBoneTransform(k == 0 ? HumanBodyBones.LeftToes : HumanBodyBones.RightToes); if (!bone) continue; var p = Flat(bone.position); hero.Tread(k, out float up); if (down[k] && up <= 0 && hero.Evades && time > .08f) slide = Mathf.Max(slide, (p - stood[k]).magnitude); down[k] = up <= 0; stood[k] = p; }
                 }
                 bool should = n == 1; if (!whole || tries < 9 && (behind != should || (Flat(foe.transform.position) - origin).magnitude > .3f && near < .5f)) continue;          // somebody came in between, or the attacker was pushed after her: once more

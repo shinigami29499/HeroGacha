@@ -19,7 +19,7 @@ public struct Defence
 
 /// <summary>Shared body of hero and enemy: moves, hit freeze, push, health.</summary>
 [RequireComponent(typeof(Animator), typeof(CharacterController))]
-public class Fighter : MonoBehaviour
+public partial class Fighter : MonoBehaviour
 {
     public static readonly List<Fighter> All = new();
     public const float Edge = 14, Front_ = -2.3f, Back = 2.9f;            // the court: this far to each side, to us and away from us
@@ -56,8 +56,6 @@ public class Fighter : MonoBehaviour
     float launch;                                     // upward speed waiting to be used
     bool bounced = true, flying;
     Renderer[] skins; MaterialPropertyBlock place;
-    float low;                                        // 0..1, how deep she is in the running posture
-    const float Drop = .03f, Lean = 3, Upright = 9;               // share of the leg length the hips sink, degrees the body leans forward
     protected string current;                         // name of the move that is shown
 
     /// <summary>What a special blow does besides hitting.</summary>
@@ -140,7 +138,7 @@ public class Fighter : MonoBehaviour
         Health = maxHealth;
         head = body.GetBoneTransform(HumanBodyBones.Head); neck = body.GetBoneTransform(HumanBodyBones.Neck);
         look = Quaternion.Inverse(Quaternion.Inverse(head.rotation) * transform.rotation);
-        poser = new Poser(body); pose = Poses.Guard; joints = GetComponent<Joints>(); if (!joints) joints = gameObject.AddComponent<Joints>(); joints.Wake(); poser.Size(true);
+        poser = new Poser(body); runner = new Runner(poser, transform); pose = Poses.Guard; joints = GetComponent<Joints>(); if (!joints) joints = gameObject.AddComponent<Joints>(); joints.Wake(); poser.Size(true);
         body.SetBool("Swap", true);
         skins = GetComponentsInChildren<SkinnedMeshRenderer>(true); Round(true); place = new MaterialPropertyBlock();
         // Heel and ball of both shoes, taken from the standing rest pose, where the soles lie on the floor.
@@ -236,7 +234,7 @@ public class Fighter : MonoBehaviour
     }
 
     /// <summary>Where the body really looks, for hair and cloth.</summary>
-    public Vector3 Front => Quaternion.AngleAxis(Mathf.Lerp(turned + extra, (pose ?? Poses.Guard).twist, posed) * Side + glance * .20f * ran, Vector3.up) * transform.forward;
+    public Vector3 Front => Quaternion.AngleAxis(Mathf.Lerp(turned + extra, (pose ?? Poses.Guard).twist, posed) * Side + glance * .20f * ran * (1 - posed), Vector3.up) * transform.forward;
     float Side => Right ? 1 : -1;
 
     static float TurnOf(string state) => state switch { "idle" or "rest" => 12, "block" => 10, "win" => 40, "react" or "body" => 12, _ => 0 };
@@ -266,15 +264,8 @@ public class Fighter : MonoBehaviour
         var wide = body.GetBoneTransform(HumanBodyBones.RightUpperArm).position - body.GetBoneTransform(HumanBodyBones.LeftUpperArm).position; wide.y = 0;
         float upright = current is "fall" or "dodge" || flying ? 0 : Mathf.InverseLerp(.3f, .7f, (body.GetBoneTransform(HumanBodyBones.LeftUpperArm).position - hips.position).normalized.y);
         // Running, hips and legs stay in the line of the run; only chest and head turn a little to us.
-        bool runs = current == "run" && move == null && !flying && stun <= 0; ran = Mathf.MoveTowards(ran, runs ? 1 : 0, dt * 8);
+        ran = Mathf.MoveTowards(ran, Runs ? 1 : 0, dt * 8);
         float away = Vector3.SignedAngle(transform.forward, Vector3.back, Vector3.up); glance = Mathf.Lerp(glance, Mathf.Clamp(away, -36, 36) * Mathf.InverseLerp(176, 125, Mathf.Abs(away)), 1 - Mathf.Exp(-14 * dt));
-        if (ran > 0 && neck && body.GetBoneTransform(HumanBodyBones.Spine) is { } spine)
-        {
-            // The recorded sprint is bent far forward; the trunk is raised until she runs upright.
-            var trunk = neck.position - spine.position; float lean = Mathf.Atan2(Vector3.Dot(trunk, transform.forward), trunk.y) * Mathf.Rad2Deg;
-            spine.rotation = Quaternion.AngleAxis(-Mathf.Clamp(lean - Upright, 0, 60) * ran, transform.right) * spine.rotation;
-        }
-        if (ran > 0 && body.GetBoneTransform(HumanBodyBones.Chest) is { } chest) chest.rotation = Quaternion.AngleAxis(glance * .20f * ran, Vector3.up) * chest.rotation;
         upright *= 1 - ran;
         if (upright > 0 && wide.sqrMagnitude > .002f)
         {
@@ -285,7 +276,7 @@ public class Fighter : MonoBehaviour
             hips.SetPositionAndRotation(transform.position + q * (hips.position - transform.position), q * hips.rotation);
         }
         bool up = move != null && strike.hop > 0 && held < strike.hold;
-        if (landed && strike.art == Art.Slam) lift = 0; else if (!up) lift = Mathf.Max(0, lift - dt * 3.2f); else if (!landed) { float r = raised / strike.windup; lift = strike.hop * (strike.art == Art.Slam ? r < .82f ? Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.16f, .44f, r)) + .05f * Mathf.InverseLerp(.44f, .82f, r) : 1.05f * (1 - Mathf.Pow(Mathf.InverseLerp(.82f, 1, r), 2.2f)) : Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.35f, 1, r))); }          // a slam hangs in the air and falls at once
+        if (landed && strike.art == Art.Slam) lift = 0; else if (!up) lift = Mathf.Max(hover, lift - dt * 3.2f); else if (!landed) { float r = raised / strike.windup; lift = strike.hop * (strike.art == Art.Slam ? r < .82f ? Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.16f, .44f, r)) + .05f * Mathf.InverseLerp(.44f, .82f, r) : 1.05f * (1 - Mathf.Pow(Mathf.InverseLerp(.82f, 1, r), 2.2f)) : Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.35f, 1, r))); }          // a slam hangs in the air and falls at once
         Nod(hips.position.y - transform.position.y);
         Stage(hips);
 
@@ -295,12 +286,12 @@ public class Fighter : MonoBehaviour
         if (small) nod_ = Gaze(nod_);
         if (Eyes is { } eyes) nod_.y = eyes;
         var aim = Quaternion.LookRotation(Quaternion.AngleAxis(Mathf.Lerp(nod_.y * Side, glance * .80f, ran), Vector3.up) * transform.forward) * Quaternion.Euler(nod_.x, 0, nod_.z * Side) * Quaternion.Inverse(look);
-        aim = Quaternion.Slerp(head.rotation, Quaternion.RotateTowards(head.rotation, aim, 80), facing * (current == "run" ? .85f : .92f));          // a little of the recorded head stays
+        aim = Quaternion.Slerp(head.rotation, Quaternion.RotateTowards(head.rotation, aim, 80), facing * .92f);          // a little of the recorded head stays
         if (neck) neck.rotation = Quaternion.Slerp(Quaternion.identity, aim * Quaternion.Inverse(head.rotation), .4f) * neck.rotation;
         head.rotation = aim;
     }
 
-    // --- Key poses. The recordings stay for running, dodging, falling down and resting; stance, blows, guard and being hit are posed by us (Poses.cs).
+    // --- Key poses. The recordings stay for falling down, resting and the leap back; run (Runner.cs), dodge, stance, blows, guard and being hit are posed by us (Poses.cs).
     /// <summary>Lays key poses over the body, for effects that show it themselves.</summary>
     public Poser Frame => poser;
     Poser poser; Pose pose, start; float posed, hurting, beat;            // the pose shown now; the one the blow began in; 0..1 posed instead of recorded; seconds since the last hit taken
@@ -315,6 +306,12 @@ public class Fighter : MonoBehaviour
     /// <summary>The pose of a dodge at this moment, its feet already where they stand; null: no dodge. Eyes: degrees the face is turned to us meanwhile.</summary>
     protected virtual Pose Evading => null; protected virtual float? Eyes => null; protected Pose Posed => pose ?? Poses.Guard;
 
+    /// <summary>Runs, and nothing else moves the body.</summary>
+    public bool Runs => current == "run" && move == null && !flying && stun <= 0 && Alive;
+    /// <summary>1: a soft run, smaller steps, calmer arms.</summary>
+    protected virtual float Softly => 0;
+    Runner runner; public Runner Legs => runner;
+
     void Stage(Transform hips)
     {
         float dt = Time.deltaTime; beat += dt; if (freeze <= 0) hurting += dt;
@@ -322,17 +319,18 @@ public class Fighter : MonoBehaviour
         var duck = blow == null && Alive && stun <= 0 ? Evading : null;
         if (blow != null) pose = Throw(blow, out _);
         else if (duck != null) pose = duck;
+        else if (Runs) pose = runner.Step(pose, Softly, glance, dt);
         else if (Alive && flying) { goal = Poses.Flung; speed = 16; }
         else if (Alive && stun > 0)
         {
             var first = current == "body" ? Poses.Fold : Poses.Reel;
-            goal = Dizzy && hurting > .22f ? Sway() : hurting < .13f ? first : Poses.Totter; speed = hurting < .13f ? 60 : 9;
+            goal = tossed > 0 ? Poses.Flung : swept && hurting > .1f ? Towed() : Dizzy && hurting > .22f ? Sway() : hurting < .13f ? first : Poses.Totter; speed = tossed > 0 ? 18 : hurting < .13f ? 60 : 9;
         }
         else if (Alive && current == "idle") goal = Pose.Mix(Poses.Guard, Poses.Sink, .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2));
         else if (current == "block") { goal = Shelter; speed = 24; if (goal == Poses.Dome) goal = Circle(goal); }
         else if (current == "win") { goal = Pose.Mix(Poses.Cheer, Poses.Guard, .05f + .05f * Mathf.Sin(beat * 2.4f)); speed = 9; }
         if (goal != null) pose = Pose.Mix(pose, goal, 1 - Mathf.Exp(-speed * dt));
-        bool own = blow != null || goal != null || duck != null;
+        bool own = blow != null || goal != null || duck != null || Runs;
         posed = freeze > 0 && own && posed > 0 && blow == null ? 1 : Mathf.MoveTowards(posed, own ? 1 : 0, dt * (own ? blow != null || duck != null ? 26 : 15 : 8));
         if (posed <= 0) { pose = Poses.Guard; hips.position += Vector3.up * lift + Shift; return; }
         hips.position += Shift;
@@ -389,7 +387,7 @@ public class Fighter : MonoBehaviour
     /// <summary>For the checks: how fast the body goes without being hit, what of it the feet show, and whether a blow still carries it.</summary>
     public Vector3 Going { get; private set; }
     public Vector3 Steps => stroll;
-    public bool Carried => freeze > 0 || flying || push.magnitude > .5f;
+    public bool Carried => freeze > 0 || flying || Borne || push.magnitude > .5f;
 
     Pose Sway()
     {
@@ -402,7 +400,7 @@ public class Fighter : MonoBehaviour
     Pose Circle(Pose at)
     {
         float a = beat * 5; var p = Pose.Mix(at, at, 0);
-        p.lead += new Vector3(-.10f + .10f * Mathf.Cos(a), .16f * Mathf.Sin(a), 0); p.rear += new Vector3(.10f * Mathf.Cos(a + 2.6f), .16f * Mathf.Sin(a + 2.6f), 0); p.twist += 7 * Mathf.Sin(a); p.hip.y += .02f * Mathf.Sin(a);
+        p.lead += new Vector3(-.10f + .10f * Mathf.Cos(a), .16f * Mathf.Sin(a), 0); p.rear += new Vector3(.10f * Mathf.Cos(a + 2.6f), .16f * Mathf.Sin(a + 2.6f), 0); p.twist += 7 * Mathf.Sin(a);
         return p;
     }
 
@@ -490,24 +488,6 @@ public class Fighter : MonoBehaviour
         if (s.heavy) Fx.Charge(Limb(m), m.impact - clock, s.weight, Tone);
     }
 
-    /// <summary>The recorded run is upright. The hips sink and the body leans forward; the feet stay where the recording has them, so the knees bend more.</summary>
-    void OnAnimatorIK(int layer)
-    {
-        low = Mathf.MoveTowards(low, current == "run" && move == null && stun <= 0 ? 1 : 0, Time.deltaTime * 7);
-        float w = Mathf.SmoothStep(0, 1, low);
-        var feet = new[] { AvatarIKGoal.LeftFoot, AvatarIKGoal.RightFoot };
-        foreach (var f in feet)
-        {
-            body.SetIKPosition(f, body.GetIKPosition(f)); body.SetIKRotation(f, body.GetIKRotation(f));
-            body.SetIKPositionWeight(f, w); body.SetIKRotationWeight(f, w);
-        }
-        Vector3 ahead = transform.forward;
-        float leg = body.GetBoneTransform(HumanBodyBones.LeftUpperLeg).position.y - transform.position.y;
-        if (w <= 0) return;
-        body.bodyPosition += (Vector3.down * Drop + ahead * .05f) * (leg * w);
-        body.bodyRotation = Quaternion.AngleAxis(Lean * w, Vector3.Cross(Vector3.up, ahead)) * body.bodyRotation;
-    }
-
     /// <summary>This blow is a leap: crouch, away over the others, a dive onto the place. Glide says how fast the body travels over the floor then; u: share of the wind-up.</summary>
     protected virtual bool Leaps => false;
     protected virtual Vector3 Glide(float u, float dt) => Vector3.zero;
@@ -531,7 +511,7 @@ public class Fighter : MonoBehaviour
     protected void Spend(float damage) => Health = Mathf.Max(1, Health - damage);        // a blocked blow never kills
 
     /// <summary>A stopped blow: both stand still for a blink, then the defender slides back.</summary>
-    protected void Shove(Vector3 speed, float hold) { push = speed; freeze = hold; stretch = -.06f; }
+    protected void Shove(Vector3 speed, float hold) { push = speed; freeze = hold; if (speed != Vector3.zero) stretch = -.06f; }          // whoever does not give way, as in the dome, is not pressed down either
 
     /// <summary>Pushed off without being hurt.</summary>
     public void Nudge(Vector3 speed) { if (Alive && move == null) push = speed; }
@@ -630,6 +610,8 @@ public class Fighter : MonoBehaviour
     Vector3 jolt, jolting;                            // flinch: degrees chest and head lean away, as a direction over the floor, and their speed
     const float Jolt = 9, Quick = 16;                // degrees of one blow, many at once a third more; how quickly it comes and goes: at its peak after 1 / Quick seconds
 
+    /// <summary>For the checks: chest and head are still jerked by a light blow.</summary>
+    public bool Jerked => jolt.magnitude + jolting.magnitude / Quick > .3f;
     /// <summary>A light blow: head and chest are jerked, everything else goes on.</summary>
     void Flinch(Vector3 way) => jolting = Vector3.ClampMagnitude(jolting + way * (Jolt * Quick * 2.72f), Jolt * Quick * 2.72f * 1.3f);
 
@@ -703,11 +685,11 @@ public class Fighter : MonoBehaviour
     protected bool Tick(Vector3 walk)
     {
         float dt = Time.deltaTime; if (dt <= 0) return false;          // paused: a blow divides by this time and would never end
-        standing -= dt; bool firm = Firm;
+        standing -= dt; bool firm = Firm, borne = Carry(dt, out var ride);
         if (freeze > 0)
         {
             freeze -= dt;
-            body.speed = 0;
+            body.speed = 0; if (Ousted(dt, out var off_)) Drift(off_, dt); else if (borne) Drift(Outside(ride, dt, true), dt);
             return false;
         }
 
@@ -737,7 +719,7 @@ public class Fighter : MonoBehaviour
                 if (strike.flow) walk = Aim * (strike.step * (Dash(Mathf.Clamp01(raised / strike.windup)) - Dash(Mathf.Clamp01((raised - dt) / strike.windup))) / dt);        // travels as the legs do
                 else if (skipped) walk = Aim * (strike.step / (strike.windup * (1 - Hold)));      // the whole step happens inside the skip
                 // The step was measured when the blow began. If the other has come closer since, it ends in front of the body: nobody runs through it and strikes the air behind.
-                if (target && !Leaps && Flat(target.transform.position - transform.position) is var gap && Vector3.Dot(gap, Aim) is > 0 and var ahead && gap.magnitude < 3 && Vector3.Dot(walk, Aim) * dt is > 0 and var go_) walk *= Mathf.Clamp01(Mathf.Max(0, ahead - (target.Firm ? Stone : Skin)) / go_);
+                if (target && !Leaps && Flat(target.transform.position - transform.position) is var gap && Vector3.Dot(gap, Aim) is > 0 and var ahead && gap.magnitude < 3 && Vector3.Dot(walk, Aim) * dt is > 0 and var go_) walk *= Mathf.Clamp01(Mathf.Max(0, ahead - (target.Rim > 0 ? target.Rim : target.Firm ? Stone : Skin)) / go_);
                 bool flies = Leaps; if (flies) { walk = Glide(raised / strike.windup, dt); if (!skipped) clock = Mathf.Min(clock, move.impact - Ahead); }          // however short the recording is, she lands at the end of the leap
                 if (clock >= move.impact) { Land(); if (move == null) return false; if (flies) walk = Vector3.zero; }
             }
@@ -760,22 +742,84 @@ public class Fighter : MonoBehaviour
             if (fall <= 0) fall = -1;
         }
         if (flying && push.magnitude > 3) Bowl();
-        var apart = !Safe && !Lying ? Apart(walk) : Vector3.zero;          // nobody pushes a fallen body along
+        var apart = !Safe && !Lying && !borne ? Apart(walk) : Vector3.zero;          // nobody pushes a fallen body along
         if (aside != 0 && !Safe && Vector3.Dot(walk, apart) < 0) walk -= apart * (Vector3.Dot(walk, apart) / apart.sqrMagnitude);          // caught between a dome and the edge: out first, nobody runs against the way out
         // In the stance the feet also step where a neighbour pushes, and both together are never faster than the steps.
         if (move == null && !flying && stun <= 0 && walk.magnitude <= Stride + .01f) { apart = Vector3.ClampMagnitude(walk + apart, Stride) - walk; stroll = walk + apart; } else stroll = Vector3.zero;
-        var spot = transform.position; if (firm) walk = push = apart = stroll = Vector3.zero; var go = walk + push; go.y = 0; go += apart; Going = walk + apart;
+        bool ousted = Ousted(dt, out var off); if (ousted) firm = false;          // out of a dome goes everybody, also who stands firm
+        var spot = transform.position; if (firm) walk = push = apart = stroll = Vector3.zero; var go = walk + push; go.y = 0; go += apart; if (ousted) { go = off; walk = stroll = Vector3.zero; if (move == null && stun <= 0) { free = false; body.speed = 1; } } else if (Alive) go = Outside(go, dt, move == null && walk.magnitude > Stride + .01f); if (borne && !ousted && Alive) { go = Outside(ride, dt, true); firm = false; stroll = Vector3.zero; } Going = ousted ? off : walk + apart;
         walker.Move((go + Vector3.up * fall) * dt);
         var at = transform.position; transform.position = firm ? new Vector3(spot.x, at.y, spot.z) : new Vector3(Mathf.Clamp(at.x, -Edge, Edge), at.y, Mathf.Clamp(at.z, Front_, Back));
         return free;
     }
+
+    // ---------------------------------------------------------------- the dome of an enemy
+
+    /// <summary>Metres around the middle that no living enemy may enter: the edge of an open dome and half a body. 0: no dome.</summary>
+    public virtual float Rim => 0;
+    const float Oust = 7;                             // metres a second at most, out of a dome
+    Fighter ouster; Vector3 exit;                     // whose dome pushes this one out, and to which place, seen from its middle
+    /// <summary>For the checks: a dome pushes this one out now.</summary>
+    public bool Pushed => ouster;
+
+    /// <summary>Inside the dome of an enemy: pushed quickly and smoothly to a free place just outside its edge. It hurts nobody, stuns nobody and breaks off no blow. way: metres a second.</summary>
+    bool Ousted(float dt, out Vector3 way)
+    {
+        way = Vector3.zero; Fighter by = null; float deep = .01f;
+        if (Alive) foreach (var f in All) if (f.Rim > 0 && f.GetType() != GetType() && f.Rim - Flat(transform.position - f.transform.position).magnitude is var d && d > deep) { deep = d; by = f; }
+        if (!by) { ouster = null; return false; }
+        if (ouster != by)
+        {
+            ouster = by; exit = WayOut(by, deep < .15f); if (deep > .15f && Flat(by.transform.position + exit - transform.position) is { sqrMagnitude: > .0001f } off)
+            {
+                off = off.normalized; Flinch(off); Fx.Dust(transform.position, off * 1.6f, 6); if (move == null && stun <= 0 && Has("react")) { Face(-off); current = null; Play("react", .06f, .0001f); }
+            }
+        }
+        var gap = Flat(by.transform.position + exit - transform.position); float left = gap.magnitude; if (left < .0001f) return false;
+        way = gap / left * Mathf.Min(Mathf.Min(Oust, .8f + left * 16), left / dt); push *= Mathf.Exp(-14 * dt); return true;          // an older knock would carry it on into its neighbour
+    }
+
+    /// <summary>The nearest place on the edge of that dome which lies on the court and where nobody stands or is being pushed to. close: it is nearly there and only goes straight on.</summary>
+    Vector3 WayOut(Fighter by, bool close)
+    {
+        var mid = Flat(by.transform.position); var from = Flat(transform.position) - mid; float own = from.magnitude < .02f ? Mathf.Atan2(-Aim.z, -Aim.x) : Mathf.Atan2(from.z, from.x), least = 1e9f; var best = from;
+        for (int ring = 0; ring < 2; ring++)
+            for (int i = 0; i < 24; i++)
+            {
+                float turn = (i + 1) / 2 * (i % 2 == 0 ? 1 : -1) * Mathf.PI / 12, cost = Mathf.Abs(turn) + ring * 2, a = own + turn; var spot = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (by.Rim + .02f + ring * .6f); var at = mid + spot;
+                if (Mathf.Abs(at.x) > Edge || at.z > Back || at.z < Front_) cost += 100;
+                foreach (var f in All)
+                {
+                    if (f == this || f == by || !f.Alive || f.Lying) continue; var there = Flat(f.ouster == by ? mid + f.exit : f.transform.position); float near = Flat(there - at).magnitude;
+                    if (!close && near < Body + .06f) cost += 4 + 10 * (Body + .06f - near); if (f.Rim > 0 && f.GetType() != GetType() && near < f.Rim) cost += 50;
+                }
+                if (cost < least) { least = cost; best = spot; }
+            }
+        return best;
+    }
+
+    /// <summary>Nobody enters the dome of an enemy: what of the way leads in is taken away, and whoever runs goes round it.</summary>
+    Vector3 Outside(Vector3 go, float dt, bool runs)
+    {
+        foreach (var f in All)
+        {
+            if (f.Rim <= 0 || f.GetType() == GetType()) continue; var off = Flat(transform.position - f.transform.position); float far = off.magnitude; if (far < .01f || Flat(off + go * dt).magnitude >= f.Rim) continue;
+            off /= far; float into = Vector3.Dot(go, off), speed = go.magnitude; if (into >= 0) continue; float gap = Mathf.Max(0, far - f.Rim); go -= off * (into + gap / dt);
+            if (move != null && -into > speed * .4f) { go = off * Vector3.Dot(go, off); continue; }          // the step of a blow ends there and does not slide along the edge
+            if (!runs) continue; var along = Vector3.Cross(Vector3.up, off); float side = Vector3.Dot(go, along); if (Mathf.Abs(side) < speed * .1f) side = Vector3.Dot(along, new Vector3(-transform.position.x * .1f, 0, (Front_ + Back) / 2 - transform.position.z)); go += along * (Mathf.Sign(side) * speed - Vector3.Dot(go, along));
+        }
+        return go;
+    }
+
+    /// <summary>Moves over the floor and stays on the court.</summary>
+    void Drift(Vector3 way, float dt) { walker.Move(way * dt); var at = transform.position; transform.position = new Vector3(Mathf.Clamp(at.x, -Edge, Edge), at.y, Mathf.Clamp(at.z, Front_, Back)); }
 
     /// <summary>A flying body knocks over friends it meets and loses speed.</summary>
     void Bowl()
     {
         foreach (var f in All)
         {
-            if (f == this || !f.Alive || f.Safe || f.Firm || f.flying || f.GetType() != GetType()) continue;
+            if (f == this || !f.Alive || f.Safe || f.Firm || f.flying || f.Borne || f.GetType() != GetType()) continue;
             var d = Flat(f.transform.position - transform.position);
             if (d.magnitude > .42f || Vector3.Dot(d, push) < 0 || f.steady > 0 && f.stun <= 0) continue;
             f.Cancel(); f.push = push * .7f; f.launch = 2.4f; f.flying = true; f.bounced = true; f.stun = Mathf.Max(f.stun, Defence.Mini); f.steady = f.Toughness.steady; f.kept = 2;
@@ -795,8 +839,8 @@ public class Fighter : MonoBehaviour
         var v = Vector3.zero; if (flying) return v; Vector3 out_ = v, open = v; int stones = 0;
         foreach (var f in All)
         {
-            if (f == this || f.Lying || f.flying) continue;
-            bool friend = f.GetType() == GetType();
+            if (f == this || f.Lying || f.flying || f.Borne) continue;
+            bool friend = f.GetType() == GetType(); if (!friend && f.Rim > 0) continue;          // its dome keeps this one off, see Ousted
             if (f.Firm && !(friend && calm))
             {
                 // It does not give way, so this one goes the whole way, on every side as far.
@@ -875,7 +919,8 @@ public class Fighter : MonoBehaviour
             if (other == this || !other.Alive || other.GetType() == GetType()) continue;
             var to = Flat(other.transform.position - transform.position);
             // Bodies that touch are hit from every side; the one the blow was meant for may have drawn back a little.
-            bool meant = other == target; if (to.magnitude > Reach(move.name) + (meant && this is Hero ? .75f : .6f) || to.magnitude > (meant ? .6f : .3f) && Vector3.Angle(Aim, to) > (strike.heavy ? 80 : 50)) continue;
+            bool meant = other == target; float away = to.magnitude - Mathf.Max(0, other.Rim - Stone);          // a blow at a dome ends at its edge
+            if (away > Reach(move.name) + (meant && this is Hero ? .75f : .6f) || to.magnitude > (meant ? .6f : .3f) && Vector3.Angle(Aim, to) > (strike.heavy ? 80 : 50)) continue;
             float health = other.Health;
             other.Hurt(this, strike, point);
             if (other.Health < health) { bool through = other.Stunned; freeze = strike.freeze * (through ? 1 : .6f); echo = strike.weight > 0; push = Aim * (strike.follow * (through ? 1 : .3f)); }          // who only flinches is not driven back, so she does not press after
@@ -920,7 +965,7 @@ public class Fighter : MonoBehaviour
     {
         bool now = transform.forward.x < (left ? .15f : -.15f);          // running straight up or down keeps its side
         if (now == left) return;
-        left = now; poser.East = !now; flipped = Time.frameCount; body.SetBool("Mirror", now); body.SetBool("Swap", !now);
+        left = now; poser.East = !now; if (Runs) { pose = pose?.Flipped(); runner.Flip(); } flipped = Time.frameCount; body.SetBool("Mirror", now); body.SetBool("Swap", !now);
         if (started == Time.frameCount) return;       // a move that begins in this frame takes the new side by itself
         var s = body.IsInTransition(0) ? body.GetNextAnimatorStateInfo(0) : body.GetCurrentAnimatorStateInfo(0);
         body.Play(s.fullPathHash, 0, s.normalizedTime);
