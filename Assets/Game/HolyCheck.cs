@@ -35,9 +35,11 @@ public static class HolyCheck
         int Dressed(Hero h) { int n = 0; foreach (var r in h.GetComponentsInChildren<SkinnedMeshRenderer>(true)) foreach (var m in r.sharedMaterials) if (m && m.name.EndsWith("(Celeste)")) n++; return n; }
         log.WriteLine($"celeste: called {healer.name}, column {healer.Column} {Say(healer.name == "Celeste" && healer.Column is 2 or 3)}, own colours on {Dressed(healer)} materials, on {Dressed(ally)} of Lin's {Say(Dressed(healer) >= 2 && Dressed(ally) == 0)}");
 
-        // Attack and Third Light.
+        // Attack and Third Light. The signs of her blows must be golden, for the bolt and, by her colour alone, for a plain blow by hand.
+        int signs = 0, golden = 0; var made = Hits.Made; void Sign(Fighter who, Fighter by, Fighter.Strike s, Hits.Mark m) { if (by != healer) return; signs++; if (m.look == Hits.Look.Holy) golden++; } Hits.Made += Sign;
         int bolts = Hero.Bolts, thirds = Hero.Thirds, hits = 0, lights = 0; var met = Fighter.Met; Fighter.Met = (who, _, _, s) => { if (who is Foe && s.kind == Texts.Kind.Holy) hits++; };
         void Lit(float much) { if (Mathf.Abs(much - ally.maxHealth * Celeste.Third) < .5f) lights++; } ally.Got += Lit; his = .5f; yield return Pass(4.5f); yield return shot("celeste0"); for (float from = Time.time; Hero.Thirds - thirds < 2 && Time.time - from < 7;) { Nurse(); yield return null; } yield return Pass(1); ally.Got -= Lit; Fighter.Met = met;
+        int shots = signs; var near = Someone(); if (near) near.Take(healer, new Fighter.Strike { damage = 3, push = 1, freeze = .05f }, near.transform.position + Vector3.up * .7f); Hits.Made = made; log.WriteLine($"celeste, signs: {shots} of bolts, {signs - shots} by hand, golden {golden} {Say(shots > 0 && signs == shots + 1 && golden == signs)}");
         bolts = Hero.Bolts - bolts; thirds = Hero.Thirds - thirds; log.WriteLine($"celeste, attack: {bolts} bolts, {hits} landed {Say(bolts > 3 && hits > bolts / 2)}; every third one a light: {thirds} sent, {lights} healed the weakest by {Celeste.Third * 100:0} % {Say(thirds > 0 && lights >= thirds - 1)}");
 
         // Sanctuary, with an enemy at her side. From here on nobody uses a skill by himself.
