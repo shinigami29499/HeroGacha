@@ -1,0 +1,34 @@
+using UnityEngine;
+
+/// <summary>What is on a fighter now, for icons and explanations. Only to be read: nothing here changes a rule.</summary>
+public partial class Fighter
+{
+    public enum Mark { Stun, Burn, Poison, Flame, Dome, Sanctuary, Light, Invulnerable, Song, Blessing, Wall }
+    /// <summary>left: seconds it still lasts; full: how long it lasted when it began, 0 if nobody knows; count: stacks, 1 for whatever does not stack.</summary>
+    public readonly struct State { public readonly Mark what; public readonly float left, full; public readonly int count; public State(Mark what, float left, float full = 0, int count = 1) { this.what = what; this.left = left; this.full = full; this.count = count; } }
+    /// <summary>As many states as somebody can have at once.</summary>
+    public const int MostStates = 11;
+
+    /// <summary>Writes the states into this list (MostStates long, made once and used again) and gives back how many there are.</summary>
+    public virtual int States(State[] into)
+    {
+        int n = 0; if (Dizzy) into[n++] = new State(Mark.Stun, StunLeft, StunFull); if (Burning) into[n++] = new State(Mark.Burn, BurnTime); if (Poisoned) into[n++] = new State(Mark.Poison, PoisonTime); return n;
+    }
+}
+
+public partial class Hero
+{
+    public override int States(State[] into)
+    {
+        int n = base.States(into); if (!Alive) return n;
+        if (Stacks > 0) into[n++] = new State(Mark.Flame, fresh, Fresh, Stacks);
+        if (Guarding) into[n++] = new State(Mark.Dome, Mathf.Max(0, DomeTime - guard), DomeTime);
+        if (Sheltered) into[n++] = new State(Mark.Sanctuary, haven, Celeste.SanctuaryTime);
+        if (Hallowed) into[n++] = new State(Mark.Light, blest, Celeste.BlessTime);
+        if (unhurt > 0) into[n++] = new State(Mark.Invulnerable, unhurt);
+        if (Sung) into[n++] = new State(Mark.Song, songEnd - Time.time, SongTime);
+        if (Blessed) into[n++] = new State(Mark.Blessing, blessEnd - Time.time, BlessTime);
+        if (Walled) into[n++] = new State(Mark.Wall, wallEnd - Time.time, WallTime);
+        return n;
+    }
+}
