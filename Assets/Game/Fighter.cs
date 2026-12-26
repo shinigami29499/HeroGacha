@@ -65,7 +65,7 @@ public class Fighter : MonoBehaviour
         Health = maxHealth;
         head = body.GetBoneTransform(HumanBodyBones.Head); neck = body.GetBoneTransform(HumanBodyBones.Neck);
         look = Quaternion.Inverse(Quaternion.Inverse(head.rotation) * transform.rotation);
-        poser = new Poser(body); pose = Poses.Guard;
+        poser = new Poser(body); pose = Poses.Guard; joints = GetComponent<Joints>(); if (!joints) joints = gameObject.AddComponent<Joints>(); joints.Wake();
         body.SetBool("Swap", true);
         skins = GetComponentsInChildren<SkinnedMeshRenderer>(true); place = new MaterialPropertyBlock();
         // Heel and ball of both shoes, taken from the standing rest pose, where the soles lie on the floor.
@@ -193,7 +193,7 @@ public class Fighter : MonoBehaviour
         head.localScale = Vector3.one; if (facing < .01f) return;
         var nod_ = nod;
         // Seen from above she lifts her face to us, and her head is a little larger, as in drawn figures of this size.
-        float above = 1 - FollowCam.Closeup; head.localScale = Vector3.one * (1 + .24f * above); nod_.x -= 27 * above; nod_.y += 14 * above;
+        float above = 1 - FollowCam.Closeup; head.localScale = Vector3.one * (1 + .22f * above); nod_.x -= 35 * above; nod_.y += 14 * above;
         var aim = Quaternion.LookRotation(Quaternion.AngleAxis(nod_.y * Side, Vector3.up) * transform.forward) * Quaternion.Euler(nod_.x, 0, nod_.z * Side) * Quaternion.Inverse(look);
         aim = Quaternion.Slerp(head.rotation, Quaternion.RotateTowards(head.rotation, aim, 80), facing * (current == "run" ? .85f : .92f));          // a little of the recorded head stays
         if (neck) neck.rotation = Quaternion.Slerp(Quaternion.identity, aim * Quaternion.Inverse(head.rotation), .4f) * neck.rotation;
@@ -202,7 +202,7 @@ public class Fighter : MonoBehaviour
 
     // --- Key poses. The recordings stay for running, dodging, falling down and resting; stance, blows, guard and being hit are posed by us (Poses.cs).
     Poser poser; Pose pose, start; float posed, hurting, beat;            // the pose shown now; the one the blow began in; 0..1 posed instead of recorded; seconds since the last hit taken
-    static readonly HumanBodyBones[] Limbs = { HumanBodyBones.LeftLowerArm, HumanBodyBones.RightLowerArm, HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot };
+    Joints joints;
 
     /// <summary>How she guards herself.</summary>
     protected virtual Pose Shelter => Poses.Cover;
@@ -210,7 +210,7 @@ public class Fighter : MonoBehaviour
     void Stage(Transform hips)
     {
         float dt = Time.deltaTime; beat += dt; if (freeze <= 0) hurting += dt;
-        foreach (var b in Limbs) body.GetBoneTransform(b).localScale = Vector3.one;
+        joints.Build(1 - FollowCam.Closeup);
         var blow = move != null ? Poses.Find(move.name) : null; Pose goal = null; float speed = 12;
         if (blow != null) pose = Throw(blow, out _);
         else if (Alive && flying) { goal = Poses.Flung; speed = 16; }
@@ -231,7 +231,7 @@ public class Fighter : MonoBehaviour
         // The hitting hand or foot comes towards us: it grows, and the limb gets longer than it is.
         Throw(blow, out float out_); out_ *= strike.heavy ? 1 : .75f; if (out_ <= .01f || blow.part is Blow.Part.LeadKnee or Blow.Part.RearKnee) return;
         bool foot = blow.part is Blow.Part.LeadFoot or Blow.Part.RearFoot; var end = body.GetBoneTransform(Bone(move));
-        end.parent.localScale = Vector3.one * (1 + (foot ? .13f : .18f) * out_); end.localScale = Vector3.one * (1 + (foot ? .16f : .30f) * out_);
+        end.parent.localScale *= (1 + (foot ? .13f : .18f) * out_); end.localScale *= (1 + (foot ? .16f : .30f) * out_);
     }
 
     /// <summary>The blow at this moment: quickly drawn back, there almost at rest but still winding up, thrown within a few pictures and a little too far, held, let go.</summary>
@@ -273,6 +273,7 @@ public class Fighter : MonoBehaviour
         Flip();
         Present();
         Stand();
+        joints.Fit();
         stretch = Mathf.Lerp(stretch, 0, 1 - Mathf.Exp(-11 * Time.deltaTime));
         // While the picture is frozen on a hit, only the one who was hit trembles.
         float shake = freeze > 0 && stun > 0 ? (Time.frameCount / 2 % 2 * 2 - 1) * Mathf.Min(.06f, .02f + freeze * .22f) : 0;

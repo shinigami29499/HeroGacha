@@ -118,7 +118,13 @@ for name, points in CHAINS.items(): chain(name, "J_Bip_C_Head", points)
 for s, k in ((1, "L"), (-1, "R")):
     chain(f"Panel_tail_{k}", f"J_Bip_{k}_UpperLeg", [(s * .165, .02, .93), (s * .195, .02, .85), (s * .222, .02, .78), (s * .240, .02, .72)])
     chain(f"Tassel_tail_{k}", "J_Bip_C_Hips", [(s * .078, -.128, .955), (s * .078, -.134, .905), (s * .078, -.136, .845)])
+# Helpers that keep the flesh of a joint: each stands in the joint and Assets/Game/Joints.cs turns it only half as far as the limb.
+for k in "LR":
+    for name, parent, at in ((f"Fix_{k}_Deltoid", f"J_Bip_{k}_Shoulder", "UpperArm"), (f"Fix_{k}_ArmTop", f"J_Bip_{k}_UpperArm", "UpperArm"), (f"Fix_{k}_Elbow", f"J_Bip_{k}_UpperArm", "LowerArm"),
+                             (f"Fix_{k}_Hip", "J_Bip_C_Hips", "UpperLeg"), (f"Fix_{k}_Knee", f"J_Bip_{k}_UpperLeg", "LowerLeg")):
+        like = bones[f"J_Bip_{k}_{at}"]; b = bones.new(name); b.head = like.head; b.tail = like.tail; b.roll = like.roll; b.parent = bones[parent]
 JOINT = {b.name: m @ b.head for b in bones}
+print("JOINTS", {n: tuple(round(c, 3) for c in JOINT[f"J_Bip_L_{n}"]) for n in ("Shoulder", "UpperArm", "LowerArm", "Hand", "UpperLeg", "LowerLeg", "Foot")})
 bpy.ops.object.mode_set(mode="OBJECT")
 
 # ---------------------------------------------------------------- colours
@@ -153,28 +159,36 @@ def trunk(p):
             t = step(za, zb, z); w = {a: 1 - t, b: t}; break
     else: w = {SPINE[-1][0]: 1}
     k = "L" if p[0] > 0 else "R"
-    arm = .45 * step(.085, .14, abs(p[0])) * step(1.22, 1.30, z)
+    arm = .85 * step(.070, .125, abs(p[0])) * step(1.20, 1.30, z)
     if arm > 0:
-        w = {n: v * (1 - arm) for n, v in w.items()}; w[f"J_Bip_{k}_Shoulder"] = arm * .6; w[f"J_Bip_{k}_UpperArm"] = arm * .4
+        w = {n: v * (1 - arm) for n, v in w.items()}; w[f"J_Bip_{k}_Shoulder"] = arm * .62; w[f"Fix_{k}_Deltoid"] = arm * .38
     return w
 
 def pelvis(p):
-    leg = step(.92, .80, p[2]); left = step(-.03, .03, p[0]); w = {n: v * (1 - leg) for n, v in trunk(p).items()}
-    w["J_Bip_L_UpperLeg"] = leg * left; w["J_Bip_R_UpperLeg"] = leg * (1 - left)
+    left = step(-.03, .03, p[0]); half = step(.94, .86, p[2]); leg = step(.86, .785, p[2]); w = {n: v * (1 - half) for n, v in trunk(p).items()}
+    for k, v in (("L", left), ("R", 1 - left)): w[f"Fix_{k}_Hip"] = v * half * (1 - leg); w[f"J_Bip_{k}_UpperLeg"] = v * half * leg
     return w
+
+def between(places, x):
+    """places: (bone, spot). Each point follows the two bones it lies between."""
+    for (a, xa), (b, xb) in zip(places, places[1:]):
+        if x < xb: t = step(xa, xb, x); return {a: 1} if a == b else {a: 1 - t, b: t}
+    return {places[-1][0]: 1}
 
 def arm(s):
     k = "L" if s > 0 else "R"
     def f(p):
-        x = abs(p[0]); a, e = step(.075, .135, x), step(.32, .385, x)
-        return {f"J_Bip_{k}_Shoulder": 1 - a, f"J_Bip_{k}_UpperArm": a * (1 - e), f"J_Bip_{k}_LowerArm": a * e}
+        a, e = abs(JOINT[f"J_Bip_{k}_UpperArm"].x), abs(JOINT[f"J_Bip_{k}_LowerArm"].x)
+        return between([(f"J_Bip_{k}_Shoulder", a - .040), (f"Fix_{k}_Deltoid", a + .012), (f"Fix_{k}_ArmTop", a + .075), (f"J_Bip_{k}_UpperArm", e - .060), (f"Fix_{k}_Elbow", e), (f"J_Bip_{k}_LowerArm", e + .045)], abs(p[0]))
     return f
 
 def leg(s):
     k = "L" if s > 0 else "R"
     def f(p):
-        knee, foot = step(.53, .43, p[2]), step(.15, .09, p[2]); toe = step(-.05, -.09, p[1]) * foot
-        return {f"J_Bip_{k}_UpperLeg": 1 - knee, f"J_Bip_{k}_LowerLeg": knee * (1 - foot), f"J_Bip_{k}_Foot": foot - toe, f"J_Bip_{k}_ToeBase": toe}
+        foot = step(.15, .09, p[2]); toe = step(-.05, -.09, p[1]) * foot; n = JOINT[f"J_Bip_{k}_LowerLeg"].z
+        w = between([(f"Fix_{k}_Hip", -.86), (f"J_Bip_{k}_UpperLeg", -.785), (f"J_Bip_{k}_UpperLeg", -n - .065), (f"Fix_{k}_Knee", -n), (f"J_Bip_{k}_LowerLeg", -n + .055)], -p[2])
+        w = {b: v * (1 - foot) for b, v in w.items()}; w[f"J_Bip_{k}_Foot"] = foot - toe; w[f"J_Bip_{k}_ToeBase"] = toe
+        return w
     return f
 
 def rigid(name): return lambda p: {name: 1}
@@ -314,6 +328,13 @@ for f in bm.faces:
     f.material_index = len(old) + KINDS.index(kind)
     for l in f.loops: l[uv].uv = spot(colour, mw @ l.vert.co)
 bmesh.ops.delete(bm, geom=gone, context="FACES"); bm.to_mesh(body.data); bm.free()
+# the legs that stay follow the same helpers as the clothes over them
+for v in body.data.vertices:
+    p = mw @ v.co
+    if p.z > .83 or p.z < .28 or abs(p.x) > .3: continue
+    for g in list(v.groups): body.vertex_groups[g.group].remove([v.index])
+    for name, x in leg(p.x)(p).items():
+        if x > .001: (body.vertex_groups.get(name) or body.vertex_groups.new(name=name)).add([v.index], x, "REPLACE")
 
 def finish(one, name, low):
     dress(low)

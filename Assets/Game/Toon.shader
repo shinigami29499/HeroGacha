@@ -168,6 +168,7 @@ Shader "Game/Toon"
                 half rim = step(.74, edge) * step(.45, face.x) * _Void * (1 - _Face);          // only the dark enemies need a light edge
                 o += _Rim.rgb * rim * (.12 + light * .35) * _Rim.a;
                 o = lerp(o, _Crack.rgb * (.5 + light), _Eye);
+                o *= lerp(1, lerp(half3(.60, .60, .74), half3(1.10, 1.08, 1.03), smoothstep(.05, 1.15, i.w.y)), _Fighter);          // light above, dark feet: head, chest and fists are read first, as in League of Legends
                 o = lerp(o, _Crack.rgb * 1.3, smoothstep(.09, .03, left));
                 return half4(MixFog(o, i.fog), 1);
             }

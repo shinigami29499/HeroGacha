@@ -1,9 +1,9 @@
 using UnityEngine;
 
-/// <summary>Looks down on the fight at a slant, almost without perspective, like in GrandChase. Follows the middle between her and the enemies near her; goes down to her face for the finisher.</summary>
+/// <summary>Looks down on the fight at a steep slant, like in League of Legends. Follows the middle between her and the enemies near her; goes down to her face for the finisher.</summary>
 public class FollowCam : MonoBehaviour
 {
-    const float Tilt = 40, High = 4.25f, Away = 17;    // degrees down, metres: height of the picture, distance
+    public const float Slope = 50; const float Tilt = Slope, High = 4.25f, Away = 12;    // degrees down, metres: height of the picture, distance. Steep and with some perspective, like the view of League of Legends
 
     static readonly int Pan = Shader.PropertyToID("_Pan");
     static float shake, push, roll, close, closing; static Fighter star;      // close: 0 the fight .. 1 her face; closing: seconds the close-up lasts

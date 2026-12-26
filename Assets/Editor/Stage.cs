@@ -260,7 +260,7 @@ public static class Stage
             }
         }
         if (!flower) { m.look = 0; return; }
-        Color petal = C("8c6aa6"), light = C("d8a9d6");
+        Color petal = C("7a6488"), light = C("b897b4");
         for (int ring = 0; ring < 4; ring++)
             for (int i = 0; i < 9 - ring; i++)
             {
@@ -322,7 +322,7 @@ public static class Stage
             }
         }, (Vector3.zero, 0, 1));
         // The garden around the court, seen from above: dense at the far edge, a few plants close to us, the middle stays free.
-        Color deep = C("1f4a4c"), fresh = C("4f8f63"), violet = C("4b4670"), lilac = C("8579a6"); float D(float a, float b) => a + (float)dice.NextDouble() * (b - a);
+        Color deep = C("1f4a4c"), fresh = C("4f8f63"), violet = C("3f4159"), lilac = C("676783"); float D(float a, float b) => a + (float)dice.NextDouble() * (b - a);
         for (int part = 0; part < 5; part++)
         {
             var m = new Clay(); float x0 = -22.5f + part * 9;
@@ -341,7 +341,7 @@ public static class Stage
             {
                 float x = -19 + i * 4.7f + (float)dice.NextDouble() * 1.6f, z = 3.6f + (float)dice.NextDouble() * 1.7f; var q = Quaternion.Euler((float)dice.NextDouble() * 24 - 12, 0, (float)dice.NextDouble() * 44 - 22); var at = new Vector3(x, -.06f, z); m.look = 0;
                 if (i % 2 == 0) { m.Box(at, new Vector3(.10f, .72f, .03f), Pale, q); m.Box(at + q * Vector3.up * .72f, new Vector3(.34f, .06f, .08f), Gold, q); m.Box(at + q * Vector3.up * .78f, new Vector3(.055f, .26f, .055f), Wine, q); m.Box(at + q * Vector3.up * 1.04f, new Vector3(.09f, .08f, .09f), Gold, q); }
-                else { m.Lathe(at, Wood, 6, q, .032f, 0, .028f, 1.75f); m.Lathe(at + q * Vector3.up * 1.72f, Pale, 4, q, .03f, 0, .085f, .12f, 0, .46f); m.Face(at + q * new Vector3(0, 1.36f, -.02f), q * Vector3.right * .34f, q * Vector3.up * .26f, Cloth, at + Vector3.forward * 5, .3f); }
+                else { m.Lathe(at, Wood, 6, q, .032f, 0, .028f, 1.75f); m.Lathe(at + q * Vector3.up * 1.72f, Pale, 4, q, .03f, 0, .085f, .12f, 0, .46f); m.Face(at + q * new Vector3(0, 1.36f, -.02f), q * Vector3.right * .34f, q * Vector3.up * .26f, C("4d5f72"), at + Vector3.forward * 5, .3f); }
             }
         }, (Vector3.zero, 0, 1));
         foreach (var (x, y, z, w) in new[] { (-11.4f, 5.4f, 27, 2.2f), (-3.2f, 5.2f, 27, 1.7f), (17, 3.8f, 24, 2.2f), (-21, 3.7f, 21, 1.9f), (1.5f, low, 18, 1.6f), (28, 7, 34, 2.4f) }) Burn(fires, new Vector3(x, y, z), w, w * 1.5f, (float)dice.NextDouble());

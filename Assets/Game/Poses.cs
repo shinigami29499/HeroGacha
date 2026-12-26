@@ -135,7 +135,7 @@ public class Poser
     readonly Transform root; readonly Animator body; readonly Dictionary<HumanBodyBones, (Transform bone, Quaternion rest)> all = new();
     readonly List<(Transform bone, Quaternion rest)> leftFingers = new(), rightFingers = new();
     readonly Dictionary<HumanBodyBones, Quaternion> line = new();                                 // direction of a limb bone and of its joint in the rest pose
-    readonly float leg, arm, ankle, foot; readonly Vector3 socket;                              // socket: from the hips bone to the middle of the hip joints
+    readonly float leg, ankle, foot; readonly Vector3 socket;                              // socket: from the hips bone to the middle of the hip joints
 
     static readonly HumanBodyBones[] Trunk = { HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.UpperChest, HumanBodyBones.LeftShoulder, HumanBodyBones.RightShoulder };
     static readonly HumanBodyBones[] Left = { HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.LeftToes };
@@ -149,7 +149,7 @@ public class Poser
         foreach (var list in new[] { Trunk, Left, Right }) foreach (var b in list) Keep(b);
         foreach (var s in new[] { Left, Right })
             foreach (var (i, hint) in new[] { (0, Vector3.back), (1, Vector3.back), (3, Vector3.forward), (4, Vector3.forward) }) line[s[i]] = Quaternion.Inverse(Quaternion.LookRotation(back * (At(s[i + 1]) - At(s[i])), hint));
-        leg = Vector3.Distance(At(Left[3]), At(Left[4])) + Vector3.Distance(At(Left[4]), At(Left[5])); arm = Vector3.Distance(At(Left[0]), At(Left[1])) + Vector3.Distance(At(Left[1]), At(Left[2]));
+        leg = Vector3.Distance(At(Left[3]), At(Left[4])) + Vector3.Distance(At(Left[4]), At(Left[5]));
         ankle = At(Left[5]).y - root.position.y; foot = all.ContainsKey(Left[6]) ? Vector3.Distance(At(Left[5]), At(Left[6])) : .1f;
         socket = back * ((At(Left[3]) + At(Right[3])) / 2 - At(HumanBodyBones.Hips));
         for (var b = HumanBodyBones.LeftThumbProximal; b <= HumanBodyBones.RightLittleDistal; b++) { var t = a.GetBoneTransform(b); if (t) (b < HumanBodyBones.RightThumbProximal ? leftFingers : rightFingers).Add((t, t.localRotation)); }
@@ -199,16 +199,19 @@ public class Poser
             if (all.ContainsKey(shoulder))                                                       // the shoulder goes some way with the arm
             {
                 Put(shoulder, top); var bone = all[shoulder].bone; var side = all[s[0]].bone.position - bone.position;
-                bone.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(side, way), .26f * share * Mathf.Clamp01(way.magnitude)) * bone.rotation;
+                // It rises and reaches with the arm, but a hanging arm does not pull it down.
+                var go = way; float down = Vector3.Dot(go, up); if (down < 0) go -= up * (down * .8f); go += side.normalized * .35f;
+                bone.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(side, go), .34f * share * Mathf.Clamp01(way.magnitude)) * bone.rotation;
             }
-            Bend(s[0], s[1], s[2], all[s[0]].bone.position + way * arm, World(elbow), out var fore); Put(s[2], fore * line[s[1]]);
+            float now = Vector3.Distance(all[s[0]].bone.position, all[s[1]].bone.position) + Vector3.Distance(all[s[1]].bone.position, all[s[2]].bone.position);         // the build for the fight has longer arms
+            Bend(s[0], s[1], s[2], all[s[0]].bone.position + way * now, World(elbow), out var fore); Put(s[2], fore * line[s[1]]);
         }
         void Leg(HumanBodyBones[] s, Vector3 spot, Vector3 knee, float heel, float free)
         {
             var hip = all[s[3]].bone.position; var toes = World(new Vector3(knee.x, 0, knee.z)); if (toes.sqrMagnitude < .01f) toes = ahead;
             float a = Mathf.Max(0, heel) * Mathf.Deg2Rad; var flat = Quaternion.LookRotation(toes, up);
             var floor = from + World(spot) * leg + up * (ankle + Mathf.Sin(a) * foot) + flat * Vector3.forward * ((1 - Mathf.Cos(a)) * foot);
-            Bend(s[3], s[4], s[5], Vector3.Lerp(floor, hip + World(spot) * leg, free), World(knee), out var shin);
+            Bend(s[3], s[4], s[5], Vector3.Lerp(floor, hip + World(spot) * (leg * all[s[4]].bone.localScale.x), free), World(knee), out var shin);
             var hang = Quaternion.AngleAxis(heel, shin * Vector3.right) * shin * line[s[4]]; var stand = flat * Quaternion.Euler(heel, 0, 0);
             Put(s[5], Quaternion.Slerp(stand, hang, free)); Put(s[6], Quaternion.Slerp(heel > 0 ? flat : stand, hang, free));
         }
