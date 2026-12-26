@@ -85,7 +85,7 @@ def soften():
     for i, q in enumerate(base):
         p = m @ q
         if i in iris: s = 1 if p.x > 0 else -1; put(i, Vector(((p.x - s * .0502) * .24, 0, (p.z - 1.536) * .05)))
-        z = MOUTH; near = math.exp(-((p.z - z) / .013) ** 2) * step(.034, .018, abs(p.x)) * step(-.04, -.07, p.y); put(i, Vector((0, 0, near * (.0062 * min(1, abs(p.x) / .018) ** 2 - .0016))))
+        z = MOUTH; near = math.exp(-((p.z - z) / .013) ** 2) * step(.034, .018, abs(p.x)) * step(-.04, -.07, p.y); put(i, Vector((0, 0, near * (.0072 * min(1, abs(p.x) / .018) ** 1.8 - .0022))))
     for k in keys:
         for q, d in zip(k.data, add_): q.co += d
         if k.name in ("Fcl_BRW_Sorrow", "Fcl_BRW_Angry"):            # her brows are longer and rounder than those of the source: keep them off the lids

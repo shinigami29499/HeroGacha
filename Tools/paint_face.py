@@ -14,12 +14,13 @@ def stroke(ink, pts, wide):                  # thin at both ends, like a pen
     c = (1 - t) ** 2 * pts[0] + 2 * t * (1 - t) * pts[1] + t ** 2 * pts[2]
     for (x, y), s in zip(c * k, t[:, 0]): r = max(1, wide * k / 2 * (.35 + .65 * np.sin(np.pi * s))); ink.ellipse((x - r, y - r, x + r, y + r), 255)
 def shadow(ink): ink.polygon([(x * k, y * k) for x, y in ((492, 660), (511, 666), (530, 660), (521, 677), (511, 684), (501, 677))], 255)
-LOOK = {"red": dict(mouth=((462, 771), (511, 780), (560, 771)), line=(112, 44, 52), lip=9), "celeste": dict(mouth=((464, 772), (511, 783), (558, 772)), line=(150, 62, 74), lip=10)}[who]      # Lin: straight; Celeste: a small smile
+LOOK = {"red": dict(mouth=((450, 776), (511, 776), (574, 776)), line=(112, 44, 52), lip=8), "celeste": dict(mouth=((446, 775), (511, 777), (578, 775)), line=(150, 62, 74), lip=9)}[who]      # along the edges of the lips (height 776 in the picture); the smile of Celeste is in the shape of her mouth
 lay(layer(shadow) * .55, (220, 174, 166))    # shadow under the tip of the nose, in the shade of the skin
 if who == "celeste":                          # a light blush under the eyes
     x, y = np.meshgrid(np.arange(p.shape[1]), np.arange(p.shape[0]))
     for cx in (322, 702): lay((.24 * np.exp(-(((x - cx) / 66.) ** 2 + ((y - 640) / 34.) ** 2)))[..., None], (246, 146, 146))
 def lines(ink):
-    stroke(ink, LOOK["mouth"], LOOK["lip"]); stroke(ink, [(488, 812), (511, 817), (534, 812)], 5); stroke(ink, [(494, 656), (511, 667), (528, 656)], 7)
+    stroke(ink, LOOK["mouth"], LOOK["lip"]); stroke(ink, [(494, 656), (511, 667), (528, 656)], 7)
 lay(layer(lines), LOOK["line"])
+lay(layer(lambda ink: stroke(ink, [(494, 806), (511, 810), (528, 806)], 5)) * .8, (226, 178, 168))      # only a breath of shade under the lip
 Image.fromarray(p).save(out)

@@ -66,7 +66,7 @@ def round_face():
     """The owner's choice of 27 December 2026 ("B1 a"): below the eyes the outline is a circle with a small soft chin, no sharp cheek. Goes into the face itself and into every expression, the same in both builds."""
     m, back = face.matrix_world.copy(), face.matrix_world.inverted(); keys = face.data.shape_keys.key_blocks; at = [m @ k.co for k in keys[0].data]
     ease = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1, max(0, (x - a) / (b - a))))
-    MIDDLE, HALF, FULL, SOFT, LONG, DOWN, OUT = 1.532, .101, 1.95, 1.78, 1.11, .0055, .003             # widest height, half width, fullness of the cheeks, roundness, length of the lower face, chin down and forward
+    MIDDLE, HALF, FULL, SOFT, LONG, DOWN, OUT = 1.532, .101, 1.97, 1.84, 1.075, .0060, .002             # widest height, half width, fullness of the cheeks, roundness, length of the lower face, chin down and forward
     chin = min(p.z for p in at); skin = [p for p in face.data.polygons if "_Face_00_SKIN" in face.data.materials[p.material_index].name]
     # corners that lie on each other count as one, so that no seam opens
     one, spots, own = {}, [], {}
@@ -95,18 +95,36 @@ def round_face():
     def widen(p, wide):
         now = float(np.interp(p.z, rows, wide)); t = min(1, max(0, (MIDDLE - p.z) / (MIDDLE - chin))); want = max(.004, HALF * (1 - t ** FULL) ** (1 / SOFT))
         return 1 + (want / now - 1) * ease(1.535, 1.518, p.z) * ease(.10, .95, abs(p.x) / now)
+    bump = lambda x, middle, wide: math.exp(-((x - middle) / wide) ** 2)
+    def fuller(p, q):
+        """What the outline from the front cannot say (owner, 27 December 2026: rounder from the side, no snout from above). p: the place in the source, q: the shaped one."""
+        s = 1 if p.x > 0 else -1; x = abs(p.x); front = ease(.0, -.03, p.y); free = 1 - ear(p)
+        cheek = (.0060 * bump(x, .056, .026) * bump(p.z, 1.490, .026) + .0016 * bump(x, .038, .024) * bump(p.z, 1.464, .018)) * front * ease(1.520, 1.506, p.z)                                      # soft cheeks beside and below the nose
+        jaw = .0060 * bump(p.y, -.034, .046) * ease(1.495, 1.455, p.z) * ease(.0, .040, x) * free                                        # the line from the ear to the chin hangs in a bow
+        line = -.0815 - .0070 * ease(1.448, 1.515, p.z)                                                                                     # a soft line from the chin to the bridge of the nose; what stands before it goes back by half
+        snout = max(0, line - p.y) * .52 * ease(.046, .016, x) * ease(1.445, 1.458, p.z) * ease(1.530, 1.512, p.z)
+        rise = .0042 * ease(.050, .022, x) * ease(1.503, 1.476, p.z) * ease(1.446, 1.466, p.z) * ease(-.03, -.06, p.y)                      # the mouth lies nearer to the nose
+        return q + Vector((s * cheek * .62, -cheek * .78 + snout, rise - jaw))
     first = outline(spots)
     def shaped(p):
         if p.z > 1.545: return p.copy()
         e = ear(p); g = 1 + (widen(p, first) - 1) * (1 - e * ease(1.47, 1.485, p.z)); d = max(0, MIDDLE - p.z)
         c = math.exp(-(p.x / .024) ** 2) * ease(1.468, 1.448, p.z) * ease(.0, -.05, p.y)
-        return Vector((p.x * g, p.y - OUT * c, p.z - d * (LONG - 1) * (1 - e) + e * .35 * d - DOWN * c))
+        return fuller(p, Vector((p.x * g, p.y - OUT * c, p.z - d * (LONG - 1) * (1 - e) + e * .35 * d - DOWN * c)))
     way = [shaped(p) - p for p in at]; new = [shaped(p) for p in spots]
     # the few large faces of cheek and jaw made corners: the surface itself is smoothed there, mouth, nose, eyes and ears stay
     soft = [0 if i in rim else ease(.034, .052, abs(p.x)) * ease(1.522, 1.506, p.z) * (1 - ear(p)) for i, p in enumerate(spots)]
     for i in range(24):
         new = [q if not s else q + (sum((new[j] for j in near[n]), Vector()) / len(near[n]) - q) * (.55 if i % 2 == 0 else -.45) * s for n, (q, s) in enumerate(zip(new, soft))]
+    # the closed lips stood open by a hair and showed the teeth as a white line: both edges meet, of the skin and of the inside
+    lips = [n for n in rim if abs(spots[n].x) < .022 and spots[n].y < -.085 and 1.45 < spots[n].z < 1.50]; mid = sum(spots[n].z for n in lips) / len(lips); up = [n for n in lips if spots[n].z > mid]; low = [n for n in lips if n not in up]
+    print("LIPS", len(up), len(low), "open by", round(max(spots[n].z for n in up) - min(spots[n].z for n in low), 5))
+    to = {n: min(low if n in up else up, key=lambda j: abs(spots[j].x - spots[n].x)) for n in lips}; met = {n: (new[n] + new[to[n]]) / 2 for n in lips}
+    for n in lips: new[n] = met[min(n, to[n])] if to[to[n]] == n else met[n]
     for i, n in own.items(): way[i] = new[n] - at[i]
+    for i, p in enumerate(at):
+        n = one.get(tuple(round(c, 5) for c in p))
+        if n in to: way[i] = new[n] - p
     turn = back.to_3x3()
     for k in keys:
         for q, d in zip(k.data, way): q.co += turn @ d
