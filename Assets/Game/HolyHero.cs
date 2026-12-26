@@ -27,7 +27,7 @@ public partial class Hero
         if (blest > 0 && (beat_ -= dt) <= 0) { beat_ += Celeste.Beat; Heal(maxHealth * Celeste.BlessMend * Celeste.Beat); }
         if (!Healer) return; unused = Wait <= 0 && Foe.Left > 0 && Arena.Fighting ? unused + dt : 0; Shelter_(); touched -= dt;
     }
-    void Off(Fighter f, Vector3 d) { f.Stagger((d.sqrMagnitude > .0001f ? d.normalized : Aim) * Celeste.SanctuaryPush, Celeste.SanctuaryStun); Holy.Met(this, f.transform.position); }
+    void Off(Fighter f, Vector3 d) { f.Stagger((d.sqrMagnitude > .0001f ? d.normalized : Aim) * Celeste.SanctuaryPush, Celeste.SanctuaryStun); if (f is Foe foe) foe.Unlock(this); Holy.Met(this, f.transform.position); }
 
     /// <summary>A blow, a shot or lightning comes (then by is the hero itself). The petals stop it; whoever struck by hand is thrown off. A blow by hand at her calls Sanctuary up at once, if it is ready.</summary>
     public bool Warded(Fighter by)
@@ -78,7 +78,7 @@ public partial class Hero
     void Cover(Celeste.Why why, Hero ally)
     {
         Wait = Kit.rest; unused = touched = 0; Havens++; Whence = why; Reasons[(int)why]++; Guard(this); if (ally) Guard(ally); if (move == null && !Stunned && roll <= 0 && evade < 0) Attack(Lift);
-        static void Guard(Hero h) { h.haven = Celeste.SanctuaryTime; Holy.Sanctuary(h, Celeste.SanctuaryTime); Celeste.Repel(h, Celeste.SanctuaryWide, Celeste.SanctuaryPush, Celeste.SanctuaryStun); }
+        static void Guard(Hero h) { h.haven = Celeste.SanctuaryTime; Holy.Sanctuary(h, Celeste.SanctuaryTime); Celeste.Repel(h, Celeste.SanctuaryWide, Celeste.SanctuaryPush, Celeste.SanctuaryStun, true); }
     }
 
     // ---------------------------------------------------------------- Return to Light

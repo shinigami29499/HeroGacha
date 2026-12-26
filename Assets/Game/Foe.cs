@@ -28,6 +28,7 @@ public class Foe : Ranked
 
     Hero prey;                                        // whom it is after
     public Hero Prey => prey;
+    protected override void Forget() { prey = null; locked = outer = false; look_ = 0; }
     public Job job = Job.Warrior;
     /// <summary>A real warrior, who breaks up dashes. The plain ones only fight like him.</summary>
     public bool Drilled;
