@@ -12,8 +12,8 @@ public static class Hits
     public enum Form { Straight, Swung, Knee, Kick, Last, Giant }
 
     public const int Most = 32;
-    /// <summary>One sign. way: where the blow goes; wide: metres from the place of contact to the end of a long tongue, about.</summary>
-    public class Mark { public bool on; public Size size; public Look look; public Form form; public Vector3 at, way; public float age, life, wide, own; }
+    /// <summary>One sign. lit: how much fire the one who struck has (Hero.Flare). way: where the blow goes; wide: metres from the place of contact to the end of a long tongue, about.</summary>
+    public class Mark { public bool on; public Size size; public Look look; public Form form; public Vector3 at, way; public float age, life, wide, own, lit; }
     public static readonly Mark[] All = new Mark[Most];
     static Hits() { for (int i = 0; i < Most; i++) All[i] = new Mark(); }
 
@@ -37,7 +37,9 @@ public static class Hits
     {
         var size = s.weight >= 3 ? Size.Great : s.heavy && !s.mild || by is Foe { Giant: true } ? Size.Heavy : s.heavy || s.critical || s.weight > 0 || impact == Fighter.Impact.Fall ? Size.Strong : impact == Fighter.Impact.Flinch ? Size.Flinch : Size.Stop;
         var look = s.kind switch { Texts.Kind.Poison => Look.Venom, Texts.Kind.Burn => Look.Fire, Texts.Kind.Holy => Look.Holy, _ => by == who ? Look.Cold : Of(tone) };          // by == who: lightning
-        var at = Contact(who, point, away); var form = Shape(s); var m = Put(size, look, at, away, form == Form.Giant ? 1.6f : s.critical && size == Size.Strong ? 1.08f : 1, form); Made?.Invoke(who, by, s, m); return at;
+        var at = Contact(who, point, away); var form = Shape(s); 
+        bool plain = size != Size.Great && form != Form.Giant && s.name != "giant fist" && s.kind == default; float lit = plain && by is Hero h ? h.Flare : 1;          // without stacks her blow is smaller and calmer
+        var m = Put(size, look, at, away, form == Form.Giant ? 1.6f : (s.critical && size == Size.Strong ? 1.08f : 1) * Mathf.Lerp(.70f, 1, Mathf.Sqrt(lit)), form); m.lit = lit; Made?.Invoke(who, by, s, m); return at;
     }
 
     /// <summary>A blow or shot was stopped at this place. out_: from the defender to the one who struck.</summary>
