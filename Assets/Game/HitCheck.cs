@@ -102,15 +102,22 @@ public static class HitCheck
         log.WriteLine($"hits: greatest change of brightness between two pictures {worst * 100:0.0} % ({worstAt}; {was}; {where}) {Say(worst <= .08f)}, pictures {shots} of 6 {Say(shots == 6)}, draws {before} before, at most {most}");
         // The signs alone: everything else stands still, so every change of brightness comes from them.
         {
-            Fighter on = null, other = null; foreach (var f in Fighter.All) if (f.Alive && seen(f)) { if (f is Foe { Giant: false, Carried: false } && !f.Lying) on = f; else if (f is Hero) other = f; }
-            if (on && other)
+            Fighter on = null, other = null; bool stands = false;
+            for (int tries = 0; tries < 20 && !stands; tries++)
             {
+                on = other = null; foreach (var f in Fighter.All) if (f.Alive && seen(f)) { if (f is Foe { Giant: false, Carried: false } && !f.Lying) on = f; else if (f is Hero) other = f; }
+                if (!on || !other) { for (int i = 0; i < 15; i++) { foreach (var f in Fighter.All) f.Leave(1); yield return null; } continue; }
                 // He stands by himself: fire on somebody near him moves also in a picture that stands still, and would hide his signs.
                 if (on is Ranked free)
                 {
-                    var mid = Hero.One ? Hero.One.transform.position : Vector3.zero; Vector3 best = on.transform.position; float room = -1; for (float x = -3; x <= 3; x += .5f) for (float z = -.5f; z <= 2; z += .5f) { var p = new Vector3(Mathf.Clamp(mid.x + x, 1 - Fighter.Edge, Fighter.Edge - 1), 0, z); float near = 99; foreach (var f in Fighter.All) if (f != on) near = Mathf.Min(near, (f.transform.position - p).magnitude); if (near > room) { room = near; best = p; } }
-                    on.Leave(1); on.Stagger(Vector3.zero, 1); free.Put(best); for (int i = 0; i < 12; i++) yield return null;
+                    var mid = Hero.One ? Hero.One.transform.position : Vector3.zero; Vector3 best = on.transform.position; float room = -1; for (float x = -3; x <= 3; x += .5f) for (float z = -.5f; z <= 2; z += .5f) { var p = new Vector3(Mathf.Clamp(mid.x + x, 1 - Fighter.Edge, Fighter.Edge - 1), 0, z); var there = Camera.main.WorldToViewportPoint(p); if (there.x is < .2f or > .8f || there.y is < .35f or > .75f) continue; float near = 99; foreach (var f in Fighter.All) if (f != on) near = Mathf.Min(near, (f.transform.position - p).magnitude); if (near > room) { room = near; best = p; } }
+                    on.Leave(1); on.Stagger(Vector3.zero, 1); free.Put(best); for (int i = 0; i < 12; i++) { foreach (var f in Fighter.All) f.Leave(1); yield return null; }
                 }
+                stands = on && on.Alive && seen(on) && other && other.Alive;          // the camera may have gone on, or he fell to a blow that was on its way
+            }
+            if (!stands) log.WriteLine("hits alone: WRONG, nobody stood free in the picture, not judged");
+            else
+            {
                 int gone = Hits.Gone, odd = strange; Hits.Clear(); Hits.Hand = 0; Fx.Paused = true; for (int i = 0; i < 4; i++) yield return null; yield return end; float still = mean(photo); yield return null; yield return end; float idle = Mathf.Abs(mean(photo) / still - 1); var red = Color.red; var blue = new Color(.1f, .8f, .9f); var gold = new Color(1, .8f, .4f);
                 var cases = new (string name, Fighter.Strike s, Fighter.Impact what, Color tone, int many)[] { ("usual", default, Fighter.Impact.Flinch, red, 1), ("strong", new() { critical = true }, Fighter.Impact.Mini, red, 1), ("great", new() { weight = 3 }, Fighter.Impact.Heavy, red, 1), ("cold", new() { heavy = true }, Fighter.Impact.Heavy, blue, 1), ("holy", new() { critical = true, kind = Texts.Kind.Holy }, Fighter.Impact.Mini, gold, 1), ("usual on everybody", default, Fighter.Impact.Flinch, red, 99), ("great on everybody", new() { weight = 3 }, Fighter.Impact.Heavy, red, 99) };
                 foreach (var c in cases)
