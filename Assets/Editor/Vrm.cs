@@ -8,8 +8,12 @@ using UnityEngine;
 public static class Vrm
 {
     // A model lent by somebody else lies in Assets/Guest, never in git: only for the owner's own use on this PC. Take the folder away and our own hero is back.
-    public static bool Borrowed => File.Exists("Assets/Guest/Hero.fbx");
-    static string Home => Borrowed ? "Assets/Guest" : "Assets/Hero";
+    public static bool Borrowed => !Designed && File.Exists("Assets/Guest/Hero.fbx");
+    /// <summary>The hero the owner drew, built by Tools/make_red.py. She comes first.</summary>
+    static bool Designed => File.Exists("Assets/Design/Hero.fbx");
+    /// <summary>Finished models keep their own shape and colours.</summary>
+    public static bool AsIs => Designed || Borrowed;
+    static string Home => Designed ? "Assets/Design" : Borrowed ? "Assets/Guest" : "Assets/Hero";
     static string File_ => Home + "/Hero.fbx";
 
     public static GameObject Load(string folder)
@@ -35,7 +39,7 @@ public static class Vrm
             // Newer files come in with her back to us, older ones do not.
             float Toes() { var all = go.GetComponentsInChildren<Transform>(true); return all.First(t => t.name == "J_Bip_L_ToeBase").position.z - all.First(t => t.name == "J_Bip_L_Foot").position.z; }
             if (Toes() < 0) foreach (Transform t in go.transform) { t.localPosition = Quaternion.Euler(0, 180, 0) * t.localPosition; t.localRotation = Quaternion.Euler(0, 180, 0) * t.localRotation; }
-            ClothRig.Make(go, folder + "/HeroCloth.asset", !Borrowed);
+            ClothRig.Make(go, folder + "/HeroCloth.asset", !AsIs);
             var all = go.GetComponentsInChildren<Transform>(true);
             var human = new HumanDescription
             {
@@ -85,7 +89,9 @@ public static class Vrm
     static void Flat(Material m, string name)
     {
         var c = Color.clear;
-        if (name.Contains("HAIR")) { c = Usual("N00_000_Hair_00_HAIR", false); if (c.a > 0) c.a = 1; }
+        m.SetFloat("_Painted", name.Contains("_Red_") ? 1 : 0);
+        if (name.Contains("_Red_")) { }              // her picture is already made of plain colours
+        else if (name.Contains("HAIR")) { c = Usual("N00_000_Hair_00_HAIR", false); if (c.a > 0) c.a = 1; }
         else if (name.Contains("Body_00_SKIN")) { c = Usual("N00_000_00_Face_00_SKIN", true); if (c.a > 0) c.a = .5f; }
         m.SetColor("_One", c);
     }
@@ -96,7 +102,7 @@ public static class Vrm
         bool Is(string words) => Regex.IsMatch(name, words);
         bool hair = Is("HAIR"), face = Is("_Face|_Eye"), skin = Is("SKIN"), iris = Is("EyeIris"), light = Is("EyeHighlight"), ink = Is("FaceBrow|FaceEyelash|FaceEyeline");
         m.SetTexture("_BaseMap", picture); m.SetFloat("_Fighter", 1); m.renderQueue = 2010;
-        m.SetColor("_Tint", Is("CLOTH") ? new Color(1.25f, 1.22f, 1.35f) : Color.white); m.SetFloat("_Grade", 0); m.SetFloat("_Dye", 0);
+        m.SetColor("_Tint", Is("CLOTH") && !Is("_Red_") ? new Color(1.25f, 1.22f, 1.35f) : Color.white); m.SetFloat("_Grade", 0); m.SetFloat("_Dye", 0);
         m.SetColor("_Shade", foe ? new Color(.2f, .2f, .3f) : face ? new Color(.8f, .64f, .7f) : skin ? new Color(.74f, .58f, .66f) : hair ? new Color(.6f, .42f, .55f) : new Color(.55f, .52f, .7f));
         m.SetColor("_Rim", foe ? new Color(.12f, .8f, .72f, .6f) : new Color(1, .9f, .85f, .4f));
         m.SetFloat("_Void", foe ? 1 : 0); m.SetColor("_Crack", new Color(.08f, 1.5f, 1.25f)); m.SetFloat("_Dense", hair ? .1f : 1); m.SetFloat("_Eye", foe && iris ? 1 : 0);
@@ -109,7 +115,7 @@ public static class Vrm
     public static void Colour(Material m, string name, Texture picture, bool foe)
     {
         Flat(m, name);
-        if (Borrowed) { Lent(m, name, picture, foe); return; }
+        if (AsIs) { Lent(m, name, picture, foe); return; }
         bool Is(string words) => Regex.IsMatch(name, words);
         bool hair = Is("HAIR"), face = Is("_Face|_Eye"), skin = Is("SKIN"), iris = Is("EyeIris"), light = Is("EyeHighlight"), ink = Is("FaceBrow|FaceEyelash|FaceEyeline");
         m.SetTexture("_BaseMap", picture); m.SetFloat("_Fighter", 1); m.renderQueue = 2010;                          // after the painted shadow

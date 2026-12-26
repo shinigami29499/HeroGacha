@@ -23,6 +23,7 @@ Shader "Game/Toon"
         _Shine ("Band of light on the hair", Range(0,1)) = 0
         _Stand ("Figure: x, row in depth, shake sideways, stretch upwards", Vector) = (0,0,0,0)
         _One ("One plain colour; strength 1: all of it, .5: only the bright part, which is skin", Color) = (1,1,1,0)
+        _Painted ("The picture is a palette of plain colours", Range(0,1)) = 0
         _Gone ("Dissolved", Range(0,1)) = 0
         _Front ("Pulled to the front, metres", Range(0,.05)) = 0
     }
@@ -34,7 +35,7 @@ Shader "Game/Toon"
         #include "Noise.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         CBUFFER_START(UnityPerMaterial)
-        float4 _BaseMap_ST; half4 _Tint, _One, _Shade, _Accent, _Plain, _Rim, _Crack; half _Grade, _Dye, _Void, _Dense, _Eye, _Fighter, _Cutoff, _Line, _Face, _Cover, _Shine; float _Front, _Gone; float4 _Stand;
+        float4 _BaseMap_ST; half4 _Tint, _One, _Shade, _Accent, _Plain, _Rim, _Crack; half _Grade, _Dye, _Void, _Dense, _Eye, _Fighter, _Cutoff, _Line, _Face, _Cover, _Shine, _Painted; float _Front, _Gone; float4 _Stand;
         CBUFFER_END
 
         // Fighters are drawn almost as a flat picture seen from the side, whatever the camera does.
@@ -61,7 +62,7 @@ Shader "Game/Toon"
         half4 Areas(float2 uv)
         {
             half4 c = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv);
-            if (_Fighter < .5) return c;
+            if (_Fighter < .5 || _Painted > .5) return c;
             half3 wide = SAMPLE_TEXTURE2D_BIAS(_BaseMap, sampler_BaseMap, uv, 3).rgb, fine = c.rgb - wide;
             half3 plain = wide + fine * smoothstep(.1, .22, length(fine));
             half tone = sqrt(dot(plain, half3(.3, .55, .15)) + 1e-4), steps = 5, k = tone * steps, w = fwidth(k) + .02;
@@ -126,8 +127,8 @@ Shader "Game/Toon"
 
                 // Void body: almost black, glowing cracks that breathe.
                 half light = dot(c.rgb, half3(.3, .55, .15));
-                float2 q = i.uv * 26;
-                half crack = smoothstep(.07, .015, abs(Noise(q + Noise(q * .7) * 2) - .5)) * smoothstep(.42, .62, Noise(i.uv * 7 + 4) - (1 - _Dense) * .3);
+                float2 at = i.uv * (1 - .45 * _Painted), q = at * 26;          // on a palette the places lie wider apart
+                half crack = smoothstep(.07, .015, abs(Noise(q + Noise(q * .7) * 2) - .5)) * smoothstep(.42, .62, Noise(at * 7 + 4) - (1 - _Dense) * .3);
                 half3 dark = half3(.012, .01, .024) + light * half3(.05, .05, .085) * (.25 + lit * .75);
                 dark += _Crack.rgb * crack * (.75 + .35 * sin(_Time.y * 2.4 + i.w.y * 5)) * (1 - _Face);
                 o = lerp(o, dark, _Void);
