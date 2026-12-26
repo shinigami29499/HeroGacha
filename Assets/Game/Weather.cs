@@ -134,7 +134,7 @@ public class Weather : MonoBehaviour
         foreach (var f in Fighter.All.ToArray())
         {
             if (!f.Alive || f.Safe) continue; var d = f.transform.position - foot; d.y = 0; if (d.magnitude > Reach) continue; var high = f.Drawn + Vector3.up * .7f;
-            if (f is Hero { Guarding: true } h) { Fx.Block(high, Vector3.up, true, h); continue; } var hero = f as Hero; if (hero && hero.Warded(hero)) continue; if (hero) Burnt++; else Hits++;
+            if (f is Hero { Guarding: true } h) { Fx.Block(high, Vector3.up, true, h); h.Absorb(h.maxHealth * .28f); continue; } var hero = f as Hero; if (hero && hero.Warded(hero)) continue; if (hero) Burnt++; else Hits++;
             f.Take(f is Hero ? f : by, new Fighter.Strike { damage = f.maxHealth * .28f, freeze = .1f, push = 4, heavy = true, weight = 1 }, high); if (f.Alive && !f.Safe) f.Stagger((d.sqrMagnitude < .01f ? Vector3.right : d.normalized) * 3.2f, 1.6f);          // safe now: Unbroken Vow has held, and she stands
         }
     }
