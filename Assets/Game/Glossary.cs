@@ -22,6 +22,7 @@ public static class Glossary
         E("stun", "Stun", "star", Stun, "Unable to act. Stars and a white bar show it."),
         E("mini", "Mini stun", "hammer", Stun, "Breaks off what the other one is doing. No stars and no bar."),
         E("knock", "Knock away", "speed", Event, "Pushed back. The push itself does no damage."),
+        E("pull", "Drag", "again", Event, "Pulled to one point. The drag itself does no damage."),
         E("burn", "Burn", "burn", Burn, "Loses health every second. Orange on the health bar is what it will still take."),
         E("poison", "Poison", "skull", Poison, "Loses health every second. Purple on the health bar is what it will still take."),
         // what keeps damage away
@@ -32,12 +33,14 @@ public static class Glossary
         E("less", "Less damage taken", "knight", Event, "Hits do less damage. Burn and poison do as much as before."),
         // health
         E("heal", "Heal", "healer", Heal, "Gives lost health back, never more than full health."),
+        E("regen", "Healing", "aura", Heal, "Gets lost health back bit by bit."),
         E("leech", "Life steal", "heart", Heal, "A part of the damage dealt comes back as health."),
         E("revive", "Revive", "rebirth", Heal, "A fallen hero gets up again and fights on."),
         E("weak", "Lowest health", "health", Strong, "The one with the smallest part of full health left."),
         // blows
         E("counter", "Counter", "fist", Event, "A strike back, right after evading or blocking a hit."),
         E("crit", "Critical hit", "power", Number, "A lucky hit that does more damage. Burn and poison are never critical."),
+        E("more", "More damage", "hammer", Number, "Does more damage than usual."),
         E("speed", "Attack speed", "fangs", Strong, "How fast attacks follow each other. It does not change how fast one walks."),
         E("stacks", "Stacks", "bless", Strong, "The same effect added up. The skill says how often, and when they are lost."),
         // where
@@ -100,10 +103,10 @@ public static class Glossary
             "haste" => Rule("Faster") * 100, "might" => Hero.Stronger * 100, "most" => Hero.Most, "fresh" => Rule("Fresh"),
             "dometime" => Rule("DomeTime"), "domestun" => Stunned(Rule("DomeStun")), "domeheal" => Rule("HealTime") * Rule("HealRate"), "domeseconds" => Rule("HealTime"),
             "fist" => Mathf.Round(Blow("Great") * k.might), "fiststun" => Stunned(Rule("FistStun")),
-            "leap" => Rule("Reach_"), "slam" => Mathf.Round(Blow("Quake") * k.might), "area" => Rule("SlamWide"), "slamstun" => Stunned(Rule("SlamStun")), "slamburn" => Rule("SlamBurn"), "slamfire" => Rule("SlamFire"),
+            "leap" => Rule("Reach_"), "slam" => Mathf.Round(Blow("Quake") * k.might), "area" => Rule("SlamWide"), "cyclone" => Rule("CycloneWide"), "slamstun" => Stunned(Rule("SlamStun")), "slamburn" => Rule("SlamBurn"), "slamfire" => Rule("SlamFire"),
             "emberfull" => Kit.EmberFull * 100, "embermight" => Kit.EmberMight * 100, "emberguard" => Kit.EmberGuard * 100, "leech" => Kit.EmberLeech * 100,
             // the healer
-            "third" => Celeste.Third * 100, "shelter" => Celeste.SanctuaryTime, "shelterwide" => Celeste.SanctuaryWide, "shelterstun" => Stunned(Celeste.SanctuaryStun),
+            "third" => Celeste.Third * 100, "shelter" => Celeste.SanctuaryTime, "shelterhurt" => Celeste.SanctuaryHurt * 100, "shelteridle" => Celeste.SanctuaryIdle, "shelterwide" => Celeste.SanctuaryWide, "shelterstun" => Stunned(Celeste.SanctuaryStun),
             "vowfirst" => Celeste.Lines[0] * 100, "vowsecond" => Celeste.Lines[1] * 100, "vowsafe" => Celeste.VowSafe, "vowwide" => Celeste.VowWide, "vowstun" => Stunned(Celeste.VowStun), "vowrest" => Celeste.VowRest,
             "back" => Celeste.Back * 100, "grace" => Celeste.Mend * 100, "light" => Celeste.BlessTime, "lightguard" => Celeste.BlessGuard * 100, "lightmend" => Celeste.BlessMend * 100,
             // the drafts

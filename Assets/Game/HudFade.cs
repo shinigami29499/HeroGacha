@@ -66,7 +66,7 @@ public partial class Hud
     void LateUpdate()
     {
         if (mist > 0) { mist = Mathf.MoveTowards(mist, 0, Tick / Turning); Thin(); if (mist <= 0 && stale) { stale = false; Change(); } }
-        bool covered = false; float step = Tick / Soft; int now = Array.IndexOf(Order, open);
+        Roll(); bool covered = false; float step = Tick / Soft; int now = Array.IndexOf(Order, open);
         for (int i = leaves.Count - 1; i >= 0; i--)
         {
             var l = leaves[i]; if (l.share <= 0 && !Mine(l)) { if (l.root.gameObject.activeSelf || l.going) Away(l); continue; }
@@ -94,7 +94,7 @@ public partial class Hud
     public static void Part()
     {
         if (!one || !one.leaves.Exists(l => l.share > 0)) return; var go = one.pages.gameObject; go.transform.SetParent(null, false); DontDestroyOnLoad(go); go.GetComponent<GraphicRaycaster>().enabled = false; go.GetComponent<Canvas>().sortingOrder = 4;
-        var p = go.AddComponent<Parting>(); p.blur = one.blur; p.former = one.former; one.blur = one.former = null; one.mist = 0;
+        var p = go.AddComponent<Parting>(); p.blur = one.blur; p.former = one.former; p.films = one.Hand(); one.blur = one.former = null; one.mist = 0;
     }
 
     /// <summary>The pages of the scene before, on their way out.</summary>
@@ -102,9 +102,9 @@ public partial class Hud
     {
         /// <summary>Whether pages of the scene before are still on the glass.</summary>
         public static bool Left => left > 0; static int left;
-        public RenderTexture blur, former; CanvasGroup group; float share = 1; int wait = 3;          // the first pictures of the new scene are not finished yet
+        public RenderTexture blur, former; public List<RenderTexture> films = new(); CanvasGroup group; float share = 1; int wait = 3;          // the first pictures of the new scene are not finished yet
         void Awake() { left++; group = gameObject.AddComponent<CanvasGroup>(); }
         void LateUpdate() { if (wait-- > 0) return; share -= Tick / Leaving; if (share <= 0) Destroy(gameObject); else group.alpha = Seen(share); }
-        void OnDestroy() { left--; foreach (var t in new[] { blur, former }) if (t) { t.Release(); Destroy(t); } }
+        void OnDestroy() { left--; foreach (var t in new[] { blur, former }) if (t) { t.Release(); Destroy(t); } foreach (var t in films) if (t) { t.Release(); Destroy(t); } }
     }
 }

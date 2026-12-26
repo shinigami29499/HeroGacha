@@ -74,10 +74,10 @@ public class Celeste
     /// <summary>Living enemies around somebody.</summary>
     public static int Near(Fighter who, float wide) { int n = 0; foreach (var f in Fighter.All) if (f is Foe && f.Alive && Way(who, f).sqrMagnitude < wide * wide) n++; return n; }
 
-    /// <summary>Throws all living enemies around somebody away and stuns them: Sanctuary when it rises, Unbroken Vow with longer numbers. Gives back how many.</summary>
-    public static int Repel(Fighter who, float wide, float push, float stun)
+    /// <summary>Throws all living enemies around somebody away and stuns them: Sanctuary when it rises, Unbroken Vow with longer numbers. lose: they also lose their target (Sanctuary, owner). Gives back how many.</summary>
+    public static int Repel(Fighter who, float wide, float push, float stun, bool lose = false)
     {
-        int n = 0; for (int i = Fighter.All.Count - 1; i >= 0; i--) { var f = Fighter.All[i]; if (f is not Foe || !f.Alive || f.Safe) continue; var d = Way(who, f); float far = d.magnitude; if (far > wide) continue; f.Stagger((far > .01f ? d / far : who.Aim) * push, stun); n++; }
+        int n = 0; for (int i = Fighter.All.Count - 1; i >= 0; i--) { var f = Fighter.All[i]; if (f is not Foe || !f.Alive || f.Safe) continue; var d = Way(who, f); float far = d.magnitude; if (far > wide) continue; f.Stagger((far > .01f ? d / far : who.Aim) * push, stun); if (lose) ((Foe)f).Unlock(who as Ranked); n++; }
         return n;
     }
     static Vector3 Way(Fighter a, Fighter b) { var d = b.transform.position - a.transform.position; d.y = 0; return d; }
@@ -86,7 +86,7 @@ public class Celeste
     public static readonly (string name, string tag, string text)[] Texts =
     {
         ("Third Light", "Passive", "[on:Every third attack:] [heal:heals] the ally with the [weak:lowest health] by [n:@third%].\n[dim:Heals herself only if nobody else is hurt.]"),
-        ("Sanctuary", "Skill", "[on:When enemies are close:] petals protect her and the ally in most danger for [n:@shelter s].\nThey [block:block] every hit and shot.\n[near m=@shelterwide:Enemies nearby] are [knock:knocked away] and [stun:stunned] for [n:@shelterstun s]."),
+        ("Sanctuary", "Skill", "[on:An enemy is at her, or threatens an ally below @shelterhurt% health:] petals protect her and the ally in most danger for [n:@shelter s].\nThey [block:block] every hit and shot.\n[near m=@shelterwide:Enemies nearby] are [knock:knocked away] and [stun:stunned] for [n:@shelterstun s]. They lose their target.\n[dim:After @shelteridle s unused: as soon as an enemy is near.]"),
         ("Unbroken Vow", "Passive", "[on:At @vowfirst% and @vowsecond% health:] hits stop, [safe:invulnerable] for [n:@vowsafe s].\n[knock:Knocks away] and [stun:stuns] [near m=@vowwide:enemies nearby] for [n:@vowstun s].\n[dim:Each once in @vowrest s.]"),
         ("Return to Light", "Ultimate", "[on:If an ally is down:] [revive:revives] one with [n:@back%] health.\n[on:If nobody is down:] [heal:heals] the ally with the [weak:lowest health] by [n:@grace%].\nThen for [n:@light s]: [n:@lightguard%] [less:less damage taken], [heal:heals] [n:@lightmend%] every second."),
         ("Gentle Flame", "Healer passive", "[heal:Heals] herself by [n:@mend%] of full health every second."),
