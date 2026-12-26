@@ -100,10 +100,11 @@ public static class Forge
             void Put(Vector3 p, float d) { v.Add(p); no.Add(n); uv.Add(new Vector2(d, own)); on.Add(new Vector2(-Vector3.Dot(p, x), Vector3.Dot(p, y)) / corner); }
             const int rings = 3, parts = 2; int round_ = rim.Count * parts; Put(n, 0);
             for (int j = 1; j <= rings; j++) for (int k = 0; k < round_; k++) { var edge = Vector3.Lerp(rim[k / parts], rim[(k / parts + 1) % rim.Count], k % parts / (float)parts); Put(Vector3.Lerp(n, edge, j / (float)rings).normalized, j / (float)rings); }
+            for (int k = 0; k < round_; k++) Put(v[first + 1 + (rings - 1) * round_ + k], 2);          // the lower rim of the edge: a plate that stands out is thick, Dome.shader pulls it inwards
             for (int k = 0; k < round_; k++)
             {
                 int next = (k + 1) % round_; tri.AddRange(new[] { first, first + 1 + next, first + 1 + k });
-                for (int j = 1; j < rings; j++) { int a = first + 1 + (j - 1) * round_, b = a + round_; tri.AddRange(new[] { a + k, a + next, b + next, a + k, b + next, b + k }); }
+                for (int j = 1; j <= rings; j++) { int a = first + 1 + (j - 1) * round_, b = a + round_; tri.AddRange(new[] { a + k, a + next, b + next, a + k, b + next, b + k }); }
             }
         }
         if (Vector3.Dot(Vector3.Cross(v[tri[1]] - v[tri[0]], v[tri[2]] - v[tri[0]]), no[0]) < 0) tri.Reverse();

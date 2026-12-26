@@ -742,7 +742,7 @@ public class Fx : MonoBehaviour
     }
 
     class Guard { public Hero who; public bool still, burst; public float struck, left, used, worn; public Vector3 met, at; }
-    readonly System.Collections.Generic.List<Guard> guards = new(); Material far_, near_;
+    readonly System.Collections.Generic.List<Guard> guards = new(); Material far_, near_, loose_;
 
     /// <summary>The barrier rises around her as long as the guard is up (or for some seconds): a ball of plates of cooled lava with runes, which catch fire one after the other, flames stand on the edge. It flares where it is hit and breaks into its plates at the end.
     /// How worn it looks is told by Wear, that it is broken by force by Shatter.</summary>
@@ -756,7 +756,9 @@ public class Fx : MonoBehaviour
     /// <summary>Only for checks: where the dome of this one is drawn.</summary>
     public static bool DomeAt(Hero h, out Vector3 at) { var g = one ? one.guards.FindLast(x => x.who == h) : null; at = g != null ? g.at : default; return g != null; }
 
-    static readonly int HitAt = Shader.PropertyToID("_HitAt"), Turn = Shader.PropertyToID("_Side"), Worn = Shader.PropertyToID("_Wear");
+    static readonly int HitAt = Shader.PropertyToID("_HitAt"), Turn = Shader.PropertyToID("_Side"), Worn = Shader.PropertyToID("_Wear"), Piece = Shader.PropertyToID("_Part");
+    /// <summary>Only for checks: no plate stands out of the ball, so that its outline can be measured.</summary>
+    public static bool Smooth;
 
     /// <summary>The barrier is a ball around the middle of the body: its radius, just big enough for her in the raised guard, and how high the middle of a standing body is. Its mark on the floor is as wide as the place it keeps free of enemies (Hero.Rim less half a body).</summary>
     public const float BallWide = .84f, BallHigh = .72f, BallMark = 1.10f;
@@ -765,9 +767,9 @@ public class Fx : MonoBehaviour
     /// <summary>The barrier for one picture. mid: the middle of the ball; up: how far it has risen; apart: how far it has broken; struck: 1..0 after a blow at the place met. However the camera looks, its outline is a true circle: Dome.shader draws it as if it stood in the middle of the picture, and the burning edge is a circle that faces us. flames: the small ones on the edge; worn: how much of its strength is used up; burst: broken by force.</summary>
     public static void Ball(Vector3 mid, float turn, float own, float up, float apart, float struck, Vector3 met, MaterialPropertyBlock look, bool flames = true, float worn = 0, bool burst = false)
     {
-        if (!one || !one.dome) return; if (!one.far_) { one.far_ = new Material(one.dome) { renderQueue = 2990 }; one.near_ = new Material(one.dome) { renderQueue = 3012 }; one.far_.SetFloat(Turn, 1); one.near_.SetFloat(Turn, 2); }
-        float r = BallWide * (1 + .05f * struck); look.SetVector(Age, new Vector4(up, own, apart, struck)); look.SetVector(HitAt, met); look.SetVector(Worn, new Vector4(worn, burst ? 1 : 0, 0, 0)); var place = Matrix4x4.TRS(mid, Quaternion.Euler(0, turn, 0), Vector3.one * r);
-        Graphics.DrawMesh(one.plates, place, one.far_, 0, null, 0, look, false, false); Graphics.DrawMesh(one.plates, place, one.near_, 0, null, 0, look, false, false);
+        if (!one || !one.dome) return; if (!one.far_) { one.far_ = new Material(one.dome) { renderQueue = 2990 }; one.near_ = new Material(one.dome) { renderQueue = 3012 }; one.loose_ = new Material(one.dome) { renderQueue = 3013 }; one.far_.SetFloat(Turn, 1); one.near_.SetFloat(Turn, 2); one.loose_.SetFloat(Turn, 2); one.near_.SetFloat(Piece, 1); one.loose_.SetFloat(Piece, 2); }
+        float r = BallWide * (1 + .05f * struck); look.SetVector(Age, new Vector4(up, own, apart, struck)); look.SetVector(HitAt, met); look.SetVector(Worn, new Vector4(worn, burst ? 1 : 0, Smooth ? 1 : 0, 0)); var place = Matrix4x4.TRS(mid, Quaternion.Euler(0, turn, 0), Vector3.one * r);
+        Graphics.DrawMesh(one.plates, place, one.far_, 0, null, 0, look, false, false); Graphics.DrawMesh(one.plates, place, one.near_, 0, null, 0, look, false, false); if (!Smooth) Graphics.DrawMesh(one.plates, place, one.loose_, 0, null, 0, look, false, false);
         // The burning edge closes the circle from the first moment on.
         float lit = Mathf.InverseLerp(0, .25f, up) * Mathf.InverseLerp(burst ? .10f : .35f, 0, apart), burn = Mathf.InverseLerp(.45f, 1, up) * (1 - apart) * (.62f + .38f * struck) * (1 - .45f * worn); var view = FollowCam.View; Vector3 right = view * Vector3.right, top = view * Vector3.up;
         Vector3 Rim(float w, float by) => mid + (right * Mathf.Cos(w) + top * Mathf.Sin(w)) * by;
