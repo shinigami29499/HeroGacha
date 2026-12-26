@@ -19,7 +19,7 @@ public struct Defence
 
 /// <summary>Shared body of hero and enemy: moves, hit freeze, push, health.</summary>
 [RequireComponent(typeof(Animator), typeof(CharacterController))]
-public class Fighter : MonoBehaviour
+public partial class Fighter : MonoBehaviour
 {
     public static readonly List<Fighter> All = new();
     public const float Edge = 14, Front_ = -2.3f, Back = 2.9f;            // the court: this far to each side, to us and away from us
@@ -276,7 +276,7 @@ public class Fighter : MonoBehaviour
             hips.SetPositionAndRotation(transform.position + q * (hips.position - transform.position), q * hips.rotation);
         }
         bool up = move != null && strike.hop > 0 && held < strike.hold;
-        if (landed && strike.art == Art.Slam) lift = 0; else if (!up) lift = Mathf.Max(0, lift - dt * 3.2f); else if (!landed) { float r = raised / strike.windup; lift = strike.hop * (strike.art == Art.Slam ? r < .82f ? Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.16f, .44f, r)) + .05f * Mathf.InverseLerp(.44f, .82f, r) : 1.05f * (1 - Mathf.Pow(Mathf.InverseLerp(.82f, 1, r), 2.2f)) : Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.35f, 1, r))); }          // a slam hangs in the air and falls at once
+        if (landed && strike.art == Art.Slam) lift = 0; else if (!up) lift = Mathf.Max(hover, lift - dt * 3.2f); else if (!landed) { float r = raised / strike.windup; lift = strike.hop * (strike.art == Art.Slam ? r < .82f ? Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.16f, .44f, r)) + .05f * Mathf.InverseLerp(.44f, .82f, r) : 1.05f * (1 - Mathf.Pow(Mathf.InverseLerp(.82f, 1, r), 2.2f)) : Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.35f, 1, r))); }          // a slam hangs in the air and falls at once
         Nod(hips.position.y - transform.position.y);
         Stage(hips);
 
@@ -324,7 +324,7 @@ public class Fighter : MonoBehaviour
         else if (Alive && stun > 0)
         {
             var first = current == "body" ? Poses.Fold : Poses.Reel;
-            goal = Dizzy && hurting > .22f ? Sway() : hurting < .13f ? first : Poses.Totter; speed = hurting < .13f ? 60 : 9;
+            goal = tossed > 0 ? Poses.Flung : swept && hurting > .1f ? Towed() : Dizzy && hurting > .22f ? Sway() : hurting < .13f ? first : Poses.Totter; speed = tossed > 0 ? 18 : hurting < .13f ? 60 : 9;
         }
         else if (Alive && current == "idle") goal = Pose.Mix(Poses.Guard, Poses.Sink, .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2));
         else if (current == "block") { goal = Shelter; speed = 24; if (goal == Poses.Dome) goal = Circle(goal); }
@@ -387,7 +387,7 @@ public class Fighter : MonoBehaviour
     /// <summary>For the checks: how fast the body goes without being hit, what of it the feet show, and whether a blow still carries it.</summary>
     public Vector3 Going { get; private set; }
     public Vector3 Steps => stroll;
-    public bool Carried => freeze > 0 || flying || push.magnitude > .5f;
+    public bool Carried => freeze > 0 || flying || Borne || push.magnitude > .5f;
 
     Pose Sway()
     {
@@ -400,7 +400,7 @@ public class Fighter : MonoBehaviour
     Pose Circle(Pose at)
     {
         float a = beat * 5; var p = Pose.Mix(at, at, 0);
-        p.lead += new Vector3(-.10f + .10f * Mathf.Cos(a), .16f * Mathf.Sin(a), 0); p.rear += new Vector3(.10f * Mathf.Cos(a + 2.6f), .16f * Mathf.Sin(a + 2.6f), 0); p.twist += 7 * Mathf.Sin(a); p.hip.y += .02f * Mathf.Sin(a);
+        p.lead += new Vector3(-.10f + .10f * Mathf.Cos(a), .16f * Mathf.Sin(a), 0); p.rear += new Vector3(.10f * Mathf.Cos(a + 2.6f), .16f * Mathf.Sin(a + 2.6f), 0); p.twist += 7 * Mathf.Sin(a);
         return p;
     }
 
@@ -511,7 +511,7 @@ public class Fighter : MonoBehaviour
     protected void Spend(float damage) => Health = Mathf.Max(1, Health - damage);        // a blocked blow never kills
 
     /// <summary>A stopped blow: both stand still for a blink, then the defender slides back.</summary>
-    protected void Shove(Vector3 speed, float hold) { push = speed; freeze = hold; stretch = -.06f; }
+    protected void Shove(Vector3 speed, float hold) { push = speed; freeze = hold; if (speed != Vector3.zero) stretch = -.06f; }          // whoever does not give way, as in the dome, is not pressed down either
 
     /// <summary>Pushed off without being hurt.</summary>
     public void Nudge(Vector3 speed) { if (Alive && move == null) push = speed; }
@@ -683,11 +683,11 @@ public class Fighter : MonoBehaviour
     protected bool Tick(Vector3 walk)
     {
         float dt = Time.deltaTime; if (dt <= 0) return false;          // paused: a blow divides by this time and would never end
-        standing -= dt; bool firm = Firm;
+        standing -= dt; bool firm = Firm, borne = Carry(dt, out var ride);
         if (freeze > 0)
         {
             freeze -= dt;
-            body.speed = 0; if (Ousted(dt, out var off_)) Drift(off_, dt);
+            body.speed = 0; if (Ousted(dt, out var off_)) Drift(off_, dt); else if (borne) Drift(Outside(ride, dt, true), dt);
             return false;
         }
 
@@ -740,12 +740,12 @@ public class Fighter : MonoBehaviour
             if (fall <= 0) fall = -1;
         }
         if (flying && push.magnitude > 3) Bowl();
-        var apart = !Safe && !Lying ? Apart(walk) : Vector3.zero;          // nobody pushes a fallen body along
+        var apart = !Safe && !Lying && !borne ? Apart(walk) : Vector3.zero;          // nobody pushes a fallen body along
         if (aside != 0 && !Safe && Vector3.Dot(walk, apart) < 0) walk -= apart * (Vector3.Dot(walk, apart) / apart.sqrMagnitude);          // caught between a dome and the edge: out first, nobody runs against the way out
         // In the stance the feet also step where a neighbour pushes, and both together are never faster than the steps.
         if (move == null && !flying && stun <= 0 && walk.magnitude <= Stride + .01f) { apart = Vector3.ClampMagnitude(walk + apart, Stride) - walk; stroll = walk + apart; } else stroll = Vector3.zero;
         bool ousted = Ousted(dt, out var off); if (ousted) firm = false;          // out of a dome goes everybody, also who stands firm
-        var spot = transform.position; if (firm) walk = push = apart = stroll = Vector3.zero; var go = walk + push; go.y = 0; go += apart; if (ousted) { go = off; walk = stroll = Vector3.zero; if (move == null && stun <= 0) { free = false; body.speed = 1; } } else if (Alive) go = Outside(go, dt, move == null && walk.magnitude > Stride + .01f); Going = ousted ? off : walk + apart;
+        var spot = transform.position; if (firm) walk = push = apart = stroll = Vector3.zero; var go = walk + push; go.y = 0; go += apart; if (ousted) { go = off; walk = stroll = Vector3.zero; if (move == null && stun <= 0) { free = false; body.speed = 1; } } else if (Alive) go = Outside(go, dt, move == null && walk.magnitude > Stride + .01f); if (borne && !ousted && Alive) { go = Outside(ride, dt, true); firm = false; stroll = Vector3.zero; } Going = ousted ? off : walk + apart;
         walker.Move((go + Vector3.up * fall) * dt);
         var at = transform.position; transform.position = firm ? new Vector3(spot.x, at.y, spot.z) : new Vector3(Mathf.Clamp(at.x, -Edge, Edge), at.y, Mathf.Clamp(at.z, Front_, Back));
         return free;
@@ -817,7 +817,7 @@ public class Fighter : MonoBehaviour
     {
         foreach (var f in All)
         {
-            if (f == this || !f.Alive || f.Safe || f.Firm || f.flying || f.GetType() != GetType()) continue;
+            if (f == this || !f.Alive || f.Safe || f.Firm || f.flying || f.Borne || f.GetType() != GetType()) continue;
             var d = Flat(f.transform.position - transform.position);
             if (d.magnitude > .42f || Vector3.Dot(d, push) < 0 || f.steady > 0 && f.stun <= 0) continue;
             f.Cancel(); f.push = push * .7f; f.launch = 2.4f; f.flying = true; f.bounced = true; f.stun = Mathf.Max(f.stun, Defence.Mini); f.steady = f.Toughness.steady; f.kept = 2;
@@ -837,7 +837,7 @@ public class Fighter : MonoBehaviour
         var v = Vector3.zero; if (flying) return v; Vector3 out_ = v, open = v; int stones = 0;
         foreach (var f in All)
         {
-            if (f == this || f.Lying || f.flying) continue;
+            if (f == this || f.Lying || f.flying || f.Borne) continue;
             bool friend = f.GetType() == GetType(); if (!friend && f.Rim > 0) continue;          // its dome keeps this one off, see Ousted
             if (f.Firm && !(friend && calm))
             {

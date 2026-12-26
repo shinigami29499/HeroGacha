@@ -7,6 +7,7 @@ using UnityEngine;
 public static class RunCheck
 {
     static readonly HumanBodyBones[] Parts = { HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.UpperChest, HumanBodyBones.Neck, HumanBodyBones.Head }; static readonly string[] Names = { "pelvis", "lower back", "chest", "neck", "head" };
+    static readonly WaitForEndOfFrame End = new();          // only then body and legs belong to the same picture
     static string Say(bool ok) => ok ? "ok" : "WRONG"; static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
 
     class Seen { public int pictures; public readonly float[] low = { 99, 99, 99, 99, 99 }, high = { -99, -99, -99, -99, -99 }; public float fold, side, slide, hipLow = 99, hipHigh = -99; }
@@ -39,7 +40,7 @@ public static class RunCheck
         met.Clear(); lasts.Clear();
         while (true)
         {
-            yield return null; if (Time.deltaTime <= 0) continue;
+            yield return End; if (Time.deltaTime <= 0) continue;
             foreach (var f in Fighter.All)
             {
                 if (f is not Ranked r || led && f == Hero.One) continue; if (!lasts.TryGetValue(f, out var l)) lasts[f] = l = new Last();
@@ -60,7 +61,7 @@ public static class RunCheck
             {
                 TouchPad.Demo = Vector2.zero; for (int i = 0; i < 200 && (!h.Alive || h.Stunned || h.Casting || h.Safe || h.Guarding || h.Striking || h.Carried); i++) { foreach (var f in Fighter.All) f.Leave(1); yield return null; }
                 h.Put(new Vector3(-way.x * 2, 0, .3f - way.y * 2.2f)); var l = new Last { health = h.Health }; TouchPad.Demo = way;
-                for (int i = 0; i < 52; i++) { yield return null; Look(h, s, l); foreach (var f in Fighter.All) f.Leave(1); l.health = h.Health; }
+                for (int i = 0; i < 52; i++) { yield return End; Look(h, s, l); foreach (var f in Fighter.All) f.Leave(1); l.health = h.Health; }
             }
             log.WriteLine($"run of the leader ({h.job.ToString().ToLower()}), {d * 45} degrees: {Tell(s)}");
         }
