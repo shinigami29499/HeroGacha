@@ -1,0 +1,7 @@
+# 1 1.1
+- Lin and Celeste fight together, each with two skills and two passives
+- Fire Dome has a barrier: hits wear it down, then Lin strikes back
+- Every area skill now shows its reach on the ground
+- Burn builds up in stacks and levels, without a limit
+- Heroes get dizzy, fall and have to stand up again
+- New bottom row, new cards and short skill texts
