@@ -28,10 +28,12 @@ public static class RowCheck
         Hero.Plain = false; who.Poison(who, 0, 0); bool Free() => who.Alive && !who.Casting && !who.Stunned && !who.Guarding && !who.Safe && who.Can(who.Kit.Ultimate);
         IEnumerator Calm() { for (float s = 0; s < 8 && !Free(); s += Time.deltaTime) { Nurse(); yield return null; } }          // a stun runs out by itself
         IEnumerator Called(int before, float seconds) { for (float s = 0; s < seconds && Hero.Calls == before; s += Time.deltaTime) { Nurse(); yield return null; } }
+        // Whoever was asked for an ultimate before, by an earlier check, kept it back while Plain and does it now. That one is not from this finger, so it may pass first.
+        for (float s = 0, quiet = 0; s < 8 && quiet < 1; s += Time.deltaTime) { int was = Hero.Calls; Nurse(); yield return null; quiet = Hero.Calls == was && !Hero.Team.Exists(h => h.Alive && h.Casting) ? quiet + Time.deltaTime : 0; }
         foreach (string place in new[] { "skill" + i, "great" + i })
         {
             yield return Calm(); Nurse(); who.Fill(); yield return null; int calls = Hero.Calls; hit = Down(place); yield return Wait(Hint.Hold + .3f); told = Hud.Tells; Up(); yield return Wait(.3f); yield return Calm(); yield return Called(calls, .5f); string name = (place[0] == 's' ? who.Kit.Active : who.Kit.Ultimate).name;
-            log.WriteLine($"row, finger stays on {place}: \"{told.name}\" {Say(hit && told.name == name && told.inside)}, ultimate not used {Say(Hero.Calls == calls)}");
+            log.WriteLine($"row, finger stays on {place}: \"{told.name}\" {Say(hit && told.name == name && told.inside)}, ultimate not used {(Hero.Calls == calls ? "ok" : $"WRONG, by {(Hero.Caller ? Hero.Caller.name : "nobody")}, held by {who.name}")}");
         }
         yield return Calm(); Nurse(); who.Fill(); yield return null; bool free = Free(); int had = Hero.Calls; hit = Down("great" + i); yield return null; Up(); yield return Called(had, 4); bool used = Hero.Calls == had + 1 && Hero.Caller == who;
         log.WriteLine($"row, short touch on great{i}: used {Say(hit && used)}{(hit && used ? "" : $" (square hit {hit}, free before {free}, now alive {who.Alive}, stunned {who.Stunned}, guarding {who.Guarding}, casting {who.Casting}, mana {who.Power:0.00}, calls {Hero.Calls - had})")}");
