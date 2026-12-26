@@ -12,6 +12,8 @@ public struct Defence
     public static readonly Defence Hero = new() { poise = 1.5f, single = 2, steady = 1.2f, rest = 5 };
     /// <summary>A whole chain of one hero is about six normal blows: its last blow goes through if all the others landed.</summary>
     public static readonly Defence Foe = new() { poise = 6, single = 3, steady = 1.5f, rest = 1.5f }, Giant = new() { poise = 14, single = 5, steady = 3, rest = 1.5f };
+    /// <summary>Those who fight from afar give way earlier: a hero at the first full blow, an enemy after about half a chain.</summary>
+    public static readonly Defence HeroAfar = new() { poise = .9f, single = .9f, steady = 1.2f, rest = 5 }, FoeAfar = new() { poise = 3.4f, single = 1.7f, steady = 1.5f, rest = 1.5f };
 }
 
 /// <summary>Shared body of hero and enemy: moves, hit freeze, push, health.</summary>
@@ -444,6 +446,9 @@ public class Fighter : MonoBehaviour
     /// <summary>True when the blow is stopped or avoided.</summary>
     protected virtual bool Parry(Fighter by, Strike s, Vector3 point) => false;
 
+    /// <summary>Only for checks: so much of the health is left.</summary>
+    public void Leave(float share) { if (Alive) Health = maxHealth * share; }
+
     protected void Spend(float damage) => Health = Mathf.Max(1, Health - damage);        // a blocked blow never kills
 
     /// <summary>A stopped blow: both stand still for a blink, then the defender slides back.</summary>
@@ -715,18 +720,6 @@ public class Fighter : MonoBehaviour
             if (ahead > 0 && ahead < Mathf.Min(1.3f, left) && Mathf.Abs(side) < .8f) bend -= Mathf.Sign(side) * (1 - Mathf.Abs(side) / .8f) * 1.3f;
         }
         var way = Kerb(to + across * Mathf.Clamp(bend, -1.3f, 1.3f)); return way.magnitude < .1f ? to : way.normalized;
-    }
-
-    /// <summary>How those who fight from afar move: away from everybody who comes near, not into a corner, and only as close to the target as they need to be. 0..1 of the full speed.</summary>
-    protected Vector3 Aloof(Fighter target, float reach)
-    {
-        var v = Vector3.zero; float near = 99; var at = transform.position;
-        foreach (var f in All) { if (!f.Alive || f.GetType() == GetType()) continue; var d = Flat(at - f.transform.position); float far = Mathf.Max(.5f, d.magnitude); near = Mathf.Min(near, far); if (far < reach * .85f) v += d / far * (1 / far); }
-        float gap = target ? Flat(target.transform.position - at).magnitude : 0; if (gap > reach) v += Flat(target.transform.position - at) / gap * Mathf.Min(1, gap - reach); else if (near > reach * .85f) return Vector3.zero;
-        // Walls push back; whoever is cornered slips out along them.
-        float side = Mathf.InverseLerp(Edge - 3, Edge - .3f, Mathf.Abs(at.x)), deep = at.z > (Front_ + Back) / 2 ? Mathf.InverseLerp(Back - 1, Back, at.z) : -Mathf.InverseLerp(Front_ + 1, Front_, at.z);
-        v.x -= Mathf.Sign(at.x) * side * 1.1f; v.z -= deep * .7f; if (side > .5f && near < 3) v.z += (at.z > .3f ? -1 : 1) * side * .8f;
-        return v.magnitude < .12f ? Vector3.zero : Vector3.ClampMagnitude(v * 2.4f, 1);
     }
 
     /// <summary>Along the floor.</summary>
