@@ -140,7 +140,7 @@ public class Hud : MonoBehaviour
 
     RectTransform row; readonly List<Block> blocks = new(); readonly List<Bar> bars = new(); readonly Dictionary<Text, int> numbers = new();
     readonly Slab[] nodes = new Slab[5]; Slab giant, autoSign, autoGlow, callFace, menuBack, endBack; Figure round, pace, bigRound, endRound, menuRound, menuBest; Text left, best, small, callName, callWho, endBest;
-    RectTransform fight, over, texts, menu, book, team, end, call, big; CanvasGroup bigFade; Transform pages; RenderTexture blur; float callTime, ended; Hero called;
+    RectTransform fight, over, texts, menu, book, team, end, call, big; CanvasGroup bigFade; Transform pages; RenderTexture blur; CanvasGroup callFade; Transform callHips; const float CallLow = 262, CallSize = .72f; float callTime, ended; Hero called;
 
     void Awake()
     {
@@ -175,7 +175,7 @@ public class Hud : MonoBehaviour
         big = Box(fight, Mid, 0, 352, 900, 190); bigFade = big.gameObject.AddComponent<CanvasGroup>(); Flat(At(big, 0, 20, 450, 150), A(Night, 0)).Far(A(Night, .72f)).free = true; Flat(At(big, 450, 20, 450, 150), A(Night, .72f)).Far(A(Night, 0));
         Word(At(big, 0, 26, 900, 30), "ROUND", 25, Dim, TextAnchor.MiddleCenter, true); bigRound = Number(At(big, 0, 58, 900, 72), "1", White, .5f); Flat(At(big, 250, 92, 110, 2), A(White, .6f)); Flat(At(big, 540, 92, 110, 2), A(White, .6f)); small = Word(At(big, 0, 136, 900, 30), "", 24, Gold, TextAnchor.MiddleCenter);
         // Who calls the ultimate: her eyes on a dark strip that shoots in from the left.
-        call = Box(fight, new Vector2(0, .5f), 0, 130, 860, 150, new Vector2(0, .5f)); Flat(At(call, 0, 0, 860, 150), A(Night, .94f)).Far(A(Night, 0)); callFace = Draw(At(call, 0, 3, 390, 144), null, Face(0), Color.white).Far(Clear).Ramp(.60f, 1);
+        call = Box(fight, Vector2.zero, 0, CallLow, 860, 150, Vector2.zero); call.localScale = Vector3.one * CallSize; callFade = call.gameObject.AddComponent<CanvasGroup>(); Flat(At(call, 0, 0, 860, 150), A(Night, .94f)).Far(A(Night, 0)); callFace = Draw(At(call, 0, 3, 390, 144), null, Face(0), Color.white).Far(Clear).Ramp(.60f, 1);
         Flat(At(call, 0, 0, 860, 3), Fire).Far(A(Fire, 0)); Flat(At(call, 0, 147, 860, 3), Fire).Far(A(Fire, 0)); callName = Word(At(call, 404, 34, 420, 54), "", 48, White, thick: true); callWho = Word(At(call, 406, 90, 400, 30), "", 25, Gold); call.gameObject.SetActive(false);
     }
 
@@ -280,10 +280,19 @@ public class Hud : MonoBehaviour
 
     void Call()
     {
-        if (Hero.Caller && Hero.CalledAt != callTime) { callTime = Hero.CalledAt; called = Hero.Caller; var eyes = Eyes(called.Kit, called.Place, 390f / 144); callFace.picture = eyes.from; callFace.part = eyes.part; callFace.SetAllDirty(); callName.text = called.Kit.Ultimate.name; callWho.text = "Lin " + (called.Place + 1) + "   |   Ultimate"; }
+        if (Hero.Caller && Hero.CalledAt != callTime) { callTime = Hero.CalledAt; called = Hero.Caller; callHips = called.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Hips); callFade.alpha = Under(60) ? 0 : 1; var eyes = Eyes(called.Kit, called.Place, 390f / 144); callFace.picture = eyes.from; callFace.part = eyes.part; callFace.SetAllDirty(); callName.text = called.Kit.Ultimate.name; callWho.text = "Lin " + (called.Place + 1) + "   |   Ultimate"; }
         float t = Time.unscaledTime - callTime; bool on = called && t < 1.5f; if (call.gameObject.activeSelf != on) call.gameObject.SetActive(on); if (!on) return;
-        float x = t < .16f ? Mathf.Lerp(-880, 0, 1 - Mathf.Pow(1 - t / .16f, 3)) : t < 1.3f ? (t - .16f) * 8 : Mathf.Lerp(10, -880, (t - 1.3f) / .2f); call.anchoredPosition = new Vector2(x - 12, 130);
+        Fade(callFade, !Under(60), Time.unscaledDeltaTime); float x = t < .16f ? Mathf.Lerp(-880, 0, 1 - Mathf.Pow(1 - t / .16f, 3)) : t < 1.3f ? (t - .16f) * 8 : Mathf.Lerp(10, -880, (t - 1.3f) / .2f); call.anchoredPosition = new Vector2(x - 12, CallLow);
     }
+
+    /// <summary>The banner with her eyes must never hide her ultimate: it stands low, just above the cards, and fades while she, or the place where she will land, is behind it. more: how much earlier, of 1080.</summary>
+    bool Under(float more)
+    {
+        var cam = Camera.main; if (!cam || !called || !callHips) return false; return At(callHips.position) || called.Leapt >= 0 && At(called.Landing + Vector3.up * .5f);
+        bool At(Vector3 p) { var s = cam.WorldToScreenPoint(p) * (1080f / Screen.height); return s.z > 0 && s.x < Screen.safeArea.xMin * 1080f / Screen.height + 860 * CallSize + more && s.y - 80 < CallLow + 150 * CallSize + more; }
+    }
+    /// <summary>Only for checks: how strongly the banner covers this hero now, 0 to 1.</summary>
+    public static float Covers(Hero h) => one.call.gameObject.activeSelf && one.called == h && one.Under(0) ? one.callFade.alpha : 0;
 
     Bar NewBar()
     {
