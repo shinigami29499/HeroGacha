@@ -98,7 +98,7 @@ public static class Glossary
             // the warrior
             "haste" => Rule("Faster") * 100, "might" => Hero.Stronger * 100, "most" => Hero.Most, "fresh" => Rule("Fresh"),
             "dometime" => Rule("DomeTime"), "domestun" => Stunned(Rule("DomeStun")), "domeheal" => Rule("HealTime") * Rule("HealRate"), "domeseconds" => Rule("HealTime"),
-            "fist" => Mathf.Round(Blow("Great") * k.might), "fiststun" => Stunned(Rule("FistStun")), "fistway" => Rule("FistWay"),
+            "fist" => Mathf.Round(Blow("Great") * k.might), "fiststun" => Stunned(Rule("FistStun")),
             "leap" => Rule("Reach_"), "slam" => Mathf.Round(Blow("Quake") * k.might), "area" => Rule("SlamWide"), "slamstun" => Stunned(Rule("SlamStun")), "slamburn" => Rule("SlamBurn"), "slamfire" => Rule("SlamFire"),
             "emberfull" => Kit.EmberFull * 100, "embermight" => Kit.EmberMight * 100, "emberguard" => Kit.EmberGuard * 100, "leech" => Kit.EmberLeech * 100,
             // the healer
@@ -107,9 +107,9 @@ public static class Glossary
             "back" => Celeste.Back * 100, "grace" => Celeste.Mend * 100, "light" => Celeste.BlessTime, "lightguard" => Celeste.BlessGuard * 100, "lightmend" => Celeste.BlessMend * 100,
             // the drafts
             "knightheal" => Rule("KnightHeal"), "walltime" => Rule("WallTime"), "wallguard" => (1 - Rule("WallSoak")) * 100, "wallslam" => Mathf.Round(Blow("Quake") * k.might * Rule("WallPart")), "wallarea" => Rule("SlamWide") + Rule("WallMore"),
-            "strikes" => Rule("Strikes"), "ballwide" => Rule("BallWide"), "ballburn" => Rule("BallBurn"), "ballfire" => Rule("BallFire"), "rainballs" => Rule("RainBalls"), "rainwide" => Rule("RainWide"),
+            "strikes" => Rule("Strikes"), "ballwide" => Rule("BallWide"), "ballburn" => Rule("BallBurn"), "ballfire" => Rule("BallFire"), "rainballs" => Rule("RainBalls"), "rainwide" => Rule("RainWide"), "rainburn" => Rule("RainBurn"), "rainfire" => Rule("RainFire"),
             "sharp" => Rule("Sharp"), "sharptimes" => Rule("SharpTimes"), "fans" => Rule("Fans"), "fan" => Rule("Fan"),
-            "songtime" => Rule("SongTime"), "songhaste" => Rule("SongHaste") * 100, "inner" => Rule("InnerFire") * 100, "blesstime" => Rule("BlessTime"), "blesshaste" => Rule("BlessHaste") * 100, "blessmight" => Rule("BlessMight") * 100,
+            "songtime" => Rule("SongTime"), "songhaste" => (Rule("SongHaste") - 1) * 100, "inner" => (Rule("InnerFire") - 1) * 100, "blesstime" => Rule("BlessTime"), "blesshaste" => (Rule("BlessHaste") - 1) * 100, "blessmight" => (Rule("BlessMight") - 1) * 100,
             // everybody
             "mini" => Defence.Mini, "field" => Fighter.Edge * 2, _ => float.NaN,
         };
