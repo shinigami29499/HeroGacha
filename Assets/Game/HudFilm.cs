@@ -162,6 +162,8 @@ public partial class Hud
     }
     static Color32[] Small_(Texture from, RenderTextureReadWrite how, Rect part)
     {
-        var to = RenderTexture.GetTemporary(84, 144, 0, RenderTextureFormat.ARGB32, how); var old = RenderTexture.active; Graphics.Blit(from, to, part.size, part.position); RenderTexture.active = to; var t = new Texture2D(84, 144, TextureFormat.RGBA32, false, how == RenderTextureReadWrite.Linear); t.ReadPixels(new Rect(0, 0, 84, 144), 0, 0); t.Apply(); RenderTexture.active = old; RenderTexture.ReleaseTemporary(to); var p = t.GetPixels32(); Destroy(t); return p;
+        var to = RenderTexture.GetTemporary(84, 144, 0, RenderTextureFormat.ARGB32, how); var old = RenderTexture.active; var half = RenderTexture.GetTemporary(336, 576, 0, RenderTextureFormat.ARGB32, how); var next = RenderTexture.GetTemporary(168, 288, 0, RenderTextureFormat.ARGB32, how); half.filterMode = next.filterMode = FilterMode.Bilinear;
+        Graphics.Blit(from, half, part.size, part.position); Graphics.Blit(half, next); Graphics.Blit(next, to); RenderTexture.ReleaseTemporary(half); RenderTexture.ReleaseTemporary(next); RenderTexture.active = to;          // smaller by halves: single points of the large picture would make every thin line a difference
+        var t = new Texture2D(84, 144, TextureFormat.RGBA32, false, how == RenderTextureReadWrite.Linear); t.ReadPixels(new Rect(0, 0, 84, 144), 0, 0); t.Apply(); RenderTexture.active = old; RenderTexture.ReleaseTemporary(to); var p = t.GetPixels32(); Destroy(t); return p;
     }
 }
