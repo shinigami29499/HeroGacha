@@ -9,7 +9,7 @@ public class Passage
 {
     /// <summary>Letters in one row that look alike. y: the line they stand on.</summary>
     public struct Run { public string text; public float x, y, wide; public bool bold; public Color color; }
-    /// <summary>A word with an explanation, or the part of it in one row. group: the same for all parts of one word.</summary>
+    /// <summary>A word with an explanation, or the part of it in one row. id: the whole mark with its values, as Glossary.Of takes it. group: the same for all parts of one word.</summary>
     public struct Spot { public string id; public int group; public Rect at; public float line; public Color color; }
     public readonly List<Run> runs = new(); public readonly List<Spot> spots = new();
     public float size, wide, high; public int rows; public bool torn;          // wide: the longest row; torn: a word was longer than a row
@@ -27,7 +27,7 @@ public class Passage
             letters.Clear(); of.Clear(); looks.Clear(); if (top > 0) top += size * Gap;
             foreach (var (part, mark) in Parts(thought, p.wrong))
             {
-                var c = Glossary.Plain; if (mark != null && !Glossary.Tone(mark, out c)) p.wrong.Add("[" + mark + ":"); looks.Add((!flat && mark != null && Glossary.Of(mark) != null ? mark : null, tone ?? c, mark is not (null or "dim"), mark == "n")); foreach (char l in part) { letters.Add(l); of.Add(looks.Count - 1); }
+                var c = Glossary.Plain; if (mark != null) { Glossary.Tone(mark, out c); if (Glossary.Fault(mark) is { } fault) p.wrong.Add(fault); } looks.Add((!flat && mark != null && Glossary.Of(mark) != null ? mark : null, tone ?? c, mark is not (null or "dim"), mark == "n")); foreach (char l in part) { letters.Add(l); of.Add(looks.Count - 1); }
             }
             float Wide(int i) => ruler(letters[i], looks[of[i]].bold, size);
             for (int from = 0; from < letters.Count;)
