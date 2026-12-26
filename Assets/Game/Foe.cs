@@ -8,6 +8,8 @@ public class Foe : Fighter
 
     static readonly Strike Punch = new() { name = "hit3", windup = .42f, recover = .7f, damage = 9, freeze = .08f, push = 4, step = .6f };
 
+    protected override Color Tone => new(.05f, .75f, .68f);
+
     float wait = 1.5f;
 
     protected override void Awake() { base.Awake(); Left++; Seen = true; wait = Random.Range(1f, 3f); }

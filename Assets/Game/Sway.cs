@@ -17,11 +17,8 @@ public class Sway : MonoBehaviour
     Transform hips;
     Matrix4x4 before;
 
-    Fighter figure;
-
     void Start()
     {
-        figure = GetComponent<Fighter>();
         var body = GetComponent<Animator>();
         hips = body.GetBoneTransform(HumanBodyBones.Hips);
         var human = new HashSet<Transform>();
@@ -53,8 +50,8 @@ public class Sway : MonoBehaviour
 
     void LateUpdate()
     {
-        float time = Mathf.Min(figure.Drawn, .1f);
-        if (time <= 0) return;
+        float dt = Mathf.Min(Time.deltaTime, 1 / 30f);
+        if (dt <= 0) return;
         // Hair follows most of the body's own travel and turns; only the rest makes it swing. Quick turns no longer throw it.
         var carry = transform.localToWorldMatrix * before.inverse;
         // When the body flips to the other side the hair goes along completely, or it would end up in front of the face.
@@ -63,12 +60,8 @@ public class Sway : MonoBehaviour
         var chest = hips.position + Vector3.up * .22f;
         foreach (var l in links)
         {
-            l.tip = Vector3.Lerp(l.tip, carry.MultiplyPoint3x4(l.tip), along); l.last = Vector3.Lerp(l.last, carry.MultiplyPoint3x4(l.last), along);
-        }
-        int steps = Mathf.CeilToInt(time * 60 - .01f); float dt = time / steps;
-        for (int step = 0; step < steps; step++) foreach (var l in links)
-        {
             l.bone.localRotation = l.rest;
+            l.tip = Vector3.Lerp(l.tip, carry.MultiplyPoint3x4(l.tip), along); l.last = Vector3.Lerp(l.last, carry.MultiplyPoint3x4(l.last), along);
             var root = l.bone.position;
             var way = l.bone.TransformDirection(l.axis);
             if (l.hang > 0) way = Vector3.Slerp(way, (Vector3.down + new Vector3(way.x, 0, way.z) * .35f).normalized, l.hang);

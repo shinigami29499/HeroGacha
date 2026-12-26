@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>The player: run, dodge, four-hit combo, finisher.</summary>
+/// <summary>The player: run, dodge, four-hit combo, finisher (a rush of punches).</summary>
 public class Hero : Fighter
 {
     public static Hero One;
@@ -13,12 +13,19 @@ public class Hero : Fighter
         new() { name = "hit3", windup = .14f, recover = .36f, damage = 11, freeze = .09f, push = 4,    step = .55f },
         new() { name = "hit4", windup = .20f, recover = .50f, damage = 20, freeze = .16f, push = 11,   step = .8f, heavy = true },
     };
-    static readonly Strike Finisher = new() { name = "finisher", windup = .34f, recover = .6f, damage = 45, freeze = .24f, push = 15, step = 1.4f, heavy = true };
+    static readonly Strike[] Rush =
+    {
+        new() { name = "hit1", windup = .07f, recover = .2f, damage = 5, freeze = .04f, push = .6f },
+        new() { name = "hit2", windup = .07f, recover = .2f, damage = 5, freeze = .04f, push = .6f },
+        new() { name = "hit1", windup = .06f, recover = .2f, damage = 5, freeze = .03f, push = .6f },
+        new() { name = "hit2", windup = .06f, recover = .2f, damage = 5, freeze = .03f, push = .6f },
+        new() { name = "hit3", windup = .24f, recover = .6f, damage = 25, freeze = .24f, push = 15, heavy = true },
+    };
 
-    int chain;
+    int chain, rush = -1;                             // rush: which punch of the finisher is under way
     float wish = -1, idle, roll;                      // wish: seconds an early tap stays remembered
     Vector3 rollDir;
-    bool finishing, won;
+    bool won;
 
     protected override void Awake() { base.Awake(); One = this; }
 
@@ -37,28 +44,33 @@ public class Hero : Fighter
             body.speed = 2.1f;                        // the recorded dodge is slower than ours
             return;
         }
-        Safe = finishing && move != null;
+        Safe = rush >= 0;
 
         bool free = Tick(dir * 5.6f);
-        if (!Alive || Stunned) { chain = 0; return; }
+        if (!Alive || Stunned) { chain = 0; rush = -1; return; }
         if (!free && !CanChain) return;
 
+        if (rush >= 0)
+        {
+            if (++rush < Rush.Length && Nearest(4)) { Attack(Rush[rush]); if (rush == Rush.Length - 1) Fx.Slow(.4f, .3f); return; }
+            rush = -1; chain = 0;
+            if (!free) return;
+        }
         if (TouchPad.Take(TouchPad.Key.Dodge))
         {
             Cancel();
-            chain = 0; finishing = false;
+            chain = 0;
             rollDir = dir.sqrMagnitude > .04f ? dir.normalized : -transform.forward;
             transform.rotation = Quaternion.LookRotation(rollDir);
             roll = .42f;
             Play("dodge", .05f, .0001f);
             return;
         }
-        if (Power >= 1 && TouchPad.Take(TouchPad.Key.Power)) { Power = 0; Attack(Finisher); finishing = true; Fx.Slow(.35f, .45f); return; }
+        if (Power >= 1 && TouchPad.Take(TouchPad.Key.Power)) { Power = 0; rush = 0; Attack(Rush[0]); return; }
         if (wish > 0)
         {
             wish = -1;
             if (!free) chain = (chain + 1) % Combo.Length; else if (idle > .35f) chain = 0; else chain = (chain + 1) % Combo.Length;
-            finishing = false;
             Attack(Combo[chain]);
             Power = Mathf.Min(1, Power + .09f);
             return;
@@ -69,7 +81,6 @@ public class Hero : Fighter
         if (dir.sqrMagnitude > .02f) { Face(dir, 16); Play("run", .14f); }
         else if (!won && Foe.Left == 0 && Foe.Seen) { won = true; Play("win", .2f); }
         else if (!won) Play("idle", .26f);
-        if (won) Face(new Vector3(.05f, 0, -1), 7);           // cheer toward the player
         if (dir.sqrMagnitude > .02f) won = false;
     }
 
@@ -81,6 +92,5 @@ public class Hero : Fighter
         var foe = (Mathf.Abs(stick) > .25f ? Nearest(3.6f, Mathf.Sign(stick)) : null) ?? Nearest(3.2f, Mathf.Sign(transform.forward.x)) ?? Nearest(3.6f);
         if (foe) { var to = foe.transform.position - transform.position; to.y = 0; transform.rotation = Quaternion.LookRotation(to); s.step = Mathf.Clamp(to.magnitude - set.Find(s.name).reach - .22f, -.55f, 2.6f); } // too near: slide back a little
         Begin(s);
-        Fx.Trail(Limb(set.Find(s.name)));
     }
 }

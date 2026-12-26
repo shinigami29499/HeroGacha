@@ -42,7 +42,7 @@ public class Fighter : MonoBehaviour
     {
         body = GetComponent<Animator>();
         walker = GetComponent<CharacterController>();
-        body.applyRootMotion = false; body.enabled = false;      // LateUpdate moves it, drawing by drawing
+        body.applyRootMotion = false;
         Health = maxHealth;
     }
 
@@ -55,7 +55,7 @@ public class Fighter : MonoBehaviour
     {
         if (current == state && from == 0) return;
         if (!Has(state)) return;
-        current = state; due = true;
+        current = state;
         // Offsets in seconds are scaled by the animator speed of that moment, so shares of the clip are used instead.
         float now = body.GetCurrentAnimatorStateInfo(0).length;
         body.CrossFade(state, now > .05f && now < 30 ? blend / now : .05f, 0, from / set.Find(state).length);
@@ -70,43 +70,51 @@ public class Fighter : MonoBehaviour
         _ => HumanBodyBones.LeftFoot,
     });
 
-    /// <summary>Seconds covered by the drawing made in this frame, 0 while the last one is held. Hair and cloth move only with a new drawing.</summary>
-    public float Drawn { get; private set; }
-    float held, pose;
-    bool due = true;
-
-    /// <summary>Poses are held for a moment like drawings, while the body still travels smoothly. Running needs more of them, or the feet seem to slide.</summary>
     void LateUpdate()
     {
-        bool left = transform.forward.x < 0;
-        if (body.GetBool("Mirror") != left) { body.SetBool("Mirror", left); due = true; }
-        held += Time.deltaTime; pose += Time.deltaTime * body.speed;
-        Drawn = 0;
-        if (!due && held < 1f / (current == "run" ? 24 : 15) - .002f) return;
-        Drawn = held;
-        float speed = body.speed;
-        body.speed = 1; body.Update(pose); body.speed = speed;
-        held = pose = 0; due = false;
+        body.SetBool("Mirror", transform.forward.x < 0);
+        if (!smear) return;
+        smear = false;                                // the new pose stands since this frame
+        Fx.Smear(smearFrom, Limb(move ?? smearMove), body.GetBoneTransform(HumanBodyBones.Spine), transform.forward, strike.heavy, Tone);
+    }
+
+    /// <summary>Colour of smear and afterimage.</summary>
+    protected virtual Color Tone => new(.95f, .1f, .16f);
+
+    bool skipped, smear;
+    float raised;                                     // seconds since the attack began
+    Vector3 smearFrom;
+    MoveSet.Move smearMove;
+    const float Hold = .55f, Ahead = .03f;            // share of the wind-up spent in the raised pose; seconds of the clip left after the skip
+
+    /// <summary>The way from the raised pose to the hit is left out, as in drawn fights. Afterimage and smear cover the gap.</summary>
+    void Skip()
+    {
+        skipped = true; smear = true; smearMove = move;
+        smearFrom = Limb(move).position;
+        Fx.Ghost(this, Tone);
+        clock = Mathf.Max(clock, move.impact - Ahead);
+        body.Play(strike.name, 0, clock / move.length);
     }
 
     protected void Begin(Strike s)
     {
         var m = set.Find(s.name);
         if (m == null) return;
-        strike = s;
+        strike = s; raised = 0;
         move = m;
-        landed = false;
+        landed = skipped = false;
         // Only the last part of the recorded wind-up is used, so the hit comes fast.
         clock = Mathf.Max(0, m.impact - Mathf.Max(s.windup * 1.6f, .18f));
         current = null;
-        Play(s.name, .09f, Mathf.Max(clock, .0001f));
+        Play(s.name, .03f, Mathf.Max(clock, .0001f));
     }
 
     /// <summary>The recorded run is upright. The hips sink and the body leans forward; the feet stay where the recording has them, so the knees bend more.</summary>
     void OnAnimatorIK(int layer)
     {
-        low = Mathf.MoveTowards(low, current == "run" && move == null && stun <= 0 ? 1 : 0, Drawn * 7);
-        calm = Mathf.MoveTowards(calm, move == null && stun <= 0 && current is "idle" or "win" ? 1 : 0, Drawn * 4);
+        low = Mathf.MoveTowards(low, current == "run" && move == null && stun <= 0 ? 1 : 0, Time.deltaTime * 7);
+        calm = Mathf.MoveTowards(calm, move == null && stun <= 0 && current is "idle" or "win" ? 1 : 0, Time.deltaTime * 4);
         float w = Mathf.SmoothStep(0, 1, low);
         var feet = new[] { AvatarIKGoal.LeftFoot, AvatarIKGoal.RightFoot };
         foreach (var f in feet)
@@ -116,7 +124,7 @@ public class Fighter : MonoBehaviour
         }
         body.SetLookAtWeight(Mathf.Max(w * .75f, calm * .7f), 0, 1);
         Vector3 ahead = transform.forward;
-        body.SetLookAtPosition(body.bodyPosition + ahead * 6 + Vector3.back * 2 + Vector3.up * .5f);        // eyes on the enemy, face a little to us
+        body.SetLookAtPosition(body.bodyPosition + ahead * 6 + Vector3.back + Vector3.up * .5f);        // eyes on the enemy, face a little to us
         if (w <= 0) return;
         float leg = body.GetBoneTransform(HumanBodyBones.LeftUpperLeg).position.y - transform.position.y;
         body.bodyPosition += (Vector3.down * Drop + ahead * .05f) * (leg * w);
@@ -168,14 +176,15 @@ public class Fighter : MonoBehaviour
         {
             free = false;
             walk = Vector3.zero;
-            float from = Mathf.Max(0, move.impact - Mathf.Max(strike.windup * 1.6f, .18f));
             float speed = landed ? Mathf.Max(.01f, Mathf.Min(move.length - move.impact, .6f)) / strike.recover
-                                 : (move.impact - from) / strike.windup;
+                                 : skipped ? Ahead / (strike.windup * (1 - Hold)) : .35f;     // the raised pose only creeps on
             body.speed = speed;
             clock += dt * speed;
             if (!landed)
             {
-                walk = transform.forward * (strike.step / strike.windup);
+                raised += dt;
+                if (!skipped && raised >= strike.windup * Hold) Skip();
+                if (skipped) walk = transform.forward * (strike.step / (strike.windup * (1 - Hold)));      // the whole step happens inside the skip
                 if (clock >= move.impact) Land();
             }
             else if (clock >= move.impact + Mathf.Min(move.length - move.impact, .6f)) { Cancel(); free = true; }

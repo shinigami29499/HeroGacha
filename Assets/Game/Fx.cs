@@ -1,14 +1,13 @@
 using System.Collections;
 using UnityEngine;
 
-/// <summary>Hit sparks, limb trails, warning flash and slow motion. Everything is made in code.</summary>
+/// <summary>Hit sparks, smears, afterimages, warning flash and slow motion. Everything is made in code.</summary>
 public class Fx : MonoBehaviour
 {
     static Fx one;
-    public Material glow, ink;
+    public Material glow, ink, smear, ghost;
 
     ParticleSystem sparks;
-    TrailRenderer trail;
 
     void Awake()
     {
@@ -27,10 +26,6 @@ public class Fx : MonoBehaviour
         var draw = sparks.GetComponent<ParticleSystemRenderer>();
         draw.renderMode = ParticleSystemRenderMode.Stretch; draw.velocityScale = .04f; draw.lengthScale = 1; draw.sharedMaterial = glow;
 
-        trail = new GameObject("Trail").AddComponent<TrailRenderer>();
-        trail.time = .13f; trail.minVertexDistance = .02f; trail.sharedMaterial = glow; trail.emitting = false;
-        trail.widthCurve = new AnimationCurve(new Keyframe(0, .06f), new Keyframe(1, 0));
-        trail.startColor = new Color(1, .3f, .26f, .9f); trail.endColor = new Color(.7f, 0, .06f, 0);
     }
 
     public static void Hit(Vector3 at, Vector3 away, bool heavy)
@@ -46,10 +41,63 @@ public class Fx : MonoBehaviour
 
     public static void Warn(Vector3 at) { if (one) one.StartCoroutine(one.Flash(at, .5f)); }
 
-    /// <summary>Paints the path of the hand or foot that is about to hit.</summary>
-    public static void Trail(Transform bone)
+    /// <summary>Paints a bent brush stroke from where the hand or foot was to where it is. It bulges away from the body and stays on the limb while she dashes.</summary>
+    public static void Smear(Vector3 from, Transform limb, Transform body, Vector3 ahead, bool heavy, Color edge) { if (one) one.StartCoroutine(one.Paint(from, limb, body, ahead, heavy, edge)); }
+
+    IEnumerator Paint(Vector3 from, Transform limb, Transform body, Vector3 ahead, bool heavy, Color edge)
     {
-        if (one && bone) one.StartCoroutine(one.Follow(bone));
+        const int n = 14;
+        var at = new Vector3[n * 2]; var uv = new Vector2[n * 2]; var tri = new int[(n - 1) * 6];
+        for (int i = 0; i < n; i++)
+        {
+            uv[i * 2] = new Vector2(i / (n - 1f), 0); uv[i * 2 + 1] = new Vector2(i / (n - 1f), 1);
+            if (i == n - 1) break;
+            int k = i * 6, v = i * 2; tri[k] = v; tri[k + 1] = v + 1; tri[k + 2] = v + 2; tri[k + 3] = v + 1; tri[k + 4] = v + 3; tri[k + 5] = v + 2;
+        }
+        var mesh = new Mesh { vertices = at, uv = uv, triangles = tri };
+        var block = new MaterialPropertyBlock(); block.SetColor(Edge, edge);
+        float shape = Random.Range(0, 50f), life = heavy ? .22f : .15f;
+        Vector3 Flat(Vector3 p) => new(p.x, p.y, p.z * .15f);              // figures are drawn this flat, see Toon.shader
+        for (float t = 0; t < life && limb; t += Time.deltaTime)
+        {
+            Vector3 to = Flat(limb.position), tail = Flat(from);
+            // A stroke never comes from the front, also when she slides back to get room.
+            float lead = Vector3.Dot(to - tail, ahead);
+            if (lead < .5f) tail -= ahead * (.5f - lead);
+            var way = to - tail; to += way.normalized * .1f;
+            var mid = (tail + to) / 2; var bend = mid + (mid - Flat(body.position)).normalized * Mathf.Min(way.magnitude * .3f, .35f);
+            for (int i = 0; i < n; i++)
+            {
+                float s = i / (n - 1f), wide = (heavy ? .22f : .13f) * s * (1 - Mathf.Pow(s, 9) * .8f) * (1 - t / life * .6f);
+                var p = Vector3.Lerp(Vector3.Lerp(tail, bend, s), Vector3.Lerp(bend, to, s), s);
+                var along = Vector3.Lerp(bend - tail, to - bend, s).normalized; var side = new Vector3(-along.y, along.x, 0) * wide;
+                at[i * 2] = p - side; at[i * 2 + 1] = p + side;
+            }
+            mesh.vertices = at; mesh.RecalculateBounds();
+            block.SetVector(Age, new Vector4(t / life, shape));
+            Graphics.DrawMesh(mesh, Matrix4x4.identity, smear, 0, null, 0, block, false, false);
+            yield return null;
+        }
+        Destroy(mesh);
+    }
+
+    /// <summary>Leaves the pose of this moment standing for a blink.</summary>
+    public static void Ghost(Fighter f, Color tone) { if (one) one.StartCoroutine(one.Fade(f, tone)); }
+
+    IEnumerator Fade(Fighter f, Color tone)
+    {
+        var skins = f.GetComponentsInChildren<SkinnedMeshRenderer>();
+        var shapes = new (Mesh mesh, Matrix4x4 at)[skins.Length];
+        for (int i = 0; i < skins.Length; i++) { shapes[i] = (new Mesh(), skins[i].transform.localToWorldMatrix); skins[i].BakeMesh(shapes[i].mesh, true); }
+        var block = new MaterialPropertyBlock();
+        const float life = .16f;
+        for (float t = 0; t < life; t += Time.deltaTime)
+        {
+            tone.a = .55f * (1 - t / life); block.SetColor(Edge, tone);
+            foreach (var (mesh, at) in shapes) for (int s = 0; s < mesh.subMeshCount; s++) Graphics.DrawMesh(mesh, at, ghost, 0, null, s, block, false, false);
+            yield return null;
+        }
+        foreach (var (mesh, _) in shapes) Destroy(mesh);
     }
 
     /// <summary>Slows the whole game for a moment (real seconds).</summary>
@@ -62,22 +110,7 @@ public class Fx : MonoBehaviour
         Time.timeScale = 1;
     }
 
-    IEnumerator Follow(Transform bone)
-    {
-        trail.transform.position = bone.position;
-        trail.Clear();
-        // Only the quick part in front of the body is painted: a hand at the hip would leave a blob.
-        var body = bone.root;
-        for (float t = 0; t < .32f && bone; t += Time.deltaTime)
-        {
-            trail.emitting = Time.deltaTime > 0 && (bone.position - trail.transform.position).magnitude / Time.deltaTime > 3 && Vector3.Dot(bone.position - body.position, body.forward) > .28f;
-            trail.transform.position = bone.position;
-            yield return null;
-        }
-        trail.emitting = false;
-    }
-
-    static readonly int Impact = Shader.PropertyToID("_Impact"), Age = Shader.PropertyToID("_Burst");
+    static readonly int Impact = Shader.PropertyToID("_Impact"), Age = Shader.PropertyToID("_Burst"), Edge = Shader.PropertyToID("_Edge");
     float lastFrame = -9;
 
     /// <summary>Heavy hits: for a blink the whole picture is only black, white and red. At most about once a second, so it never flickers.</summary>

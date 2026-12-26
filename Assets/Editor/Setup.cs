@@ -18,7 +18,7 @@ public static class Setup
     static readonly (string state, string words)[] Names =
     {
         ("win", "victory|cheer"), ("fall", "death|knocked|falling"), ("react", "head hit|reaction|big hit"),
-        ("dodge", "dodge|roll|dash"), ("finisher", "hurricane|flying|spin"), ("hit4", "roundhouse|round kick"),
+        ("dodge", "dodge|roll|dash"), ("hit4", "roundhouse|round kick"),
         ("hit3", "hook|uppercut"), ("hit2", "cross|straight"), ("hit1", "jab"), ("run", "run|sprint|jog"), ("idle", "idle|stance"),
     };
 
@@ -109,7 +109,7 @@ public static class Setup
                 c.loopTime = loop; c.loopPose = loop;
                 c.lockRootRotation = true; c.keepOriginalOrientation = true;      // turns stay visible in the body
                 // Seen a little from the front, or the hair hides the face. Facing left is a mirror image, so it fits there too.
-                if (state is "run" or "dodge" or "finisher" || state.StartsWith("hit")) c.rotationOffset = -24;
+                if (state is "run" or "dodge" or "win" || state.StartsWith("hit")) c.rotationOffset = -24;
                 c.lockRootHeightY = true; c.heightFromFeet = true;
                 c.lockRootPositionXZ = loop;                                      // travel is left to the game; swaying on the spot stays in the body, or the feet slide
             }
@@ -125,13 +125,13 @@ public static class Setup
     {
         var m = new MoveSet.Move { name = state, length = clip.length, limb = HumanBodyBones.RightHand };
         if (state == "run") m.pace = Pace(hero, clip);
-        if (!state.StartsWith("hit") && state != "finisher") return m;
+        if (!state.StartsWith("hit")) return m;
         var go = (GameObject)UnityEngine.Object.Instantiate(hero);
         try
         {
             var body = go.GetComponent<Animator>();
             body.applyRootMotion = false;
-            var limbs = state is "hit4" or "finisher"
+            var limbs = state is "hit4"
                 ? new[] { HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot }
                 : new[] { HumanBodyBones.LeftHand, HumanBodyBones.RightHand };
             var hips = body.GetBoneTransform(HumanBodyBones.Hips);
@@ -337,7 +337,7 @@ public static class Setup
 
         var game = new GameObject("Game");
         game.AddComponent<TouchPad>();
-        var fx = game.AddComponent<Fx>(); fx.glow = Mat("Glow", "Game/Glow", _ => { }); fx.ink = Mat("Ink", "Game/Ink", _ => { });
+        var fx = game.AddComponent<Fx>(); fx.glow = Mat("Glow", "Game/Glow", _ => { }); fx.ink = Mat("Ink", "Game/Ink", _ => { }); fx.smear = Mat("Smear", "Game/Smear", _ => { }); fx.ghost = Mat("Ghost", "Game/Ghost", _ => { });
         game.AddComponent<Arena>().foe = foe;
 
         const string path = "Assets/Scenes/Fight.unity";
