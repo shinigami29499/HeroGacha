@@ -40,7 +40,7 @@ One session writes all of them: `Kit.cs` and `Celeste.cs` (skills), `Glossary.cs
 | `less` | Less damage taken | | `ultimate` | Ultimate |
 | `heal` | Heal | | `passive` | Passive |
 | `leech` | Life steal | | `weak` | Lowest health |
-| `revive` | Revive | | | |
+| `revive` | Revive | | `pull` | Drag, to one point |
 
 Immune and invulnerable are two things. Always say to what somebody is immune: "immune to stuns".
 
