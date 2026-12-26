@@ -104,3 +104,40 @@ Moods changed: portrait2 is now the salute, 3 the profile, 4 the sparrow, 5 the 
 Known small flaws, told to the owner: brighter sash on dragon and ember, no band on the visible upper arm in the sparrow picture.
 
 Change for ASSETS.md: the card art of Lin was redrawn on 26 and 27 December 2026 in Google Flow with Nano Banana 2.1 (all files except `dome.png`, which is still from Nano Banana 3), from our own earlier pictures and our own prompts; enlarged to 2K by Flow. The rest of the entry stays true.
+
+## Moving main avatar, test of 27 December 2026 (nothing in the project)
+
+The owner asked for one of ours against one cheap Google video and paid for the video with 5 credits; balance now 245. Files in `moving-card/`. Waiting for the owner's choice.
+
+- Ours: `live.py`, a trial renderer, not Unity code. Layers from Nano Banana 2.1, free, matching the card: her on green `Editing_woman_with_green_background_46a1d44b`, dragon alone `Edit_fire_dragon_and_ground_0f199745`, eyes closed `Modify_woman's_closed_eyes_bc21bac8` (all in `F:/`, ending in `_2K.png`). Loop of 6 s without a jump. The same bending of the picture can be written as a shader.
+- Google: Omni 1.2 Flash, 360p, 5 s, the card as first and last picture, enlarged to 720p at no cost. 24 pictures a second, 3.1 MB, with a sound track that must be dropped. Small step at the loop: 5.4 against 3.0 to 3.8 between neighbouring pictures.
+
+Second version of ours (`moving-card/live2.py`, `lin-mine-2.mp4`), because the first looked like one picture being bent: true cut-outs. Body without braid, flames and tassels `Remove_specified_parts_and_repaint_15076842`, braid alone `Red_braid_on_green_background_5d224d13`, face without side locks `Removing_strands_of_hair_95308769` (free, Nano Banana 2.1, `F:/..._2K.png`). Braid, side locks and one tassel hang on bones, the second tassel only slides, flames climb and break up, the eyelid slides down (34 pictures at 60 a second). Loop of 6 s without a jump. Still a trial renderer, not in Unity; waiting for the owner's opinion.
+
+## Main avatar in the new art rule, moving, version 3 (27 December 2026)
+
+The owner called version 2 "very good", said the cards are being redesigned and asked to take the change from Celeste's session. Source of the rule: `Design/celeste/style.md` on `claude/nostalgic-antonelli-1019ef` (thin lines, flat muted colours, white light from behind and above, light ground). Further wish of the owner: "body need to be layered as well. back arm, body, left arm ... also the dragon with flying out animation could be cool".
+
+Pictures, all Nano Banana 2.1, free, `F:/..._2K.png`:
+- new card `Editing_character_image_details_3894e602`, the same without fire on the fists `Editing_image_details_1fcce9a8`
+- on green: complete `Editing_picture_background_green_e5ed7c35`, without braid and tassels `Editing_image_background_and_hair_a1775753`, without arms too `Editing_picture_background_and_arms_351008fc`, without side locks `Edit_picture_hair_removal_5eba1894`, eyes closed `Editing_picture_eyes_closed_c19cdadd`, near arm with its whole shoulder `Edit_picture_background_and_arm_0cd38bf8`
+- dragon as a straight strip on blue `Fire_dragon_flying_left_45399cc2`
+
+What we learnt:
+- Restyling an old card works when the old card is attached as "ONLY the design" and its painting style is ruled out in words. Words alone lose her face and build.
+- The painter cannot cut out a single part, but it can take parts away. "Both arms folded in front of her body, hidden by the torso" gives a clean body without arms. All such edits fit to the pixel.
+- A dragon painted straight like a ruler can be laid along any path, so it can really fly.
+
+`moving-card/live3.py`: frames 0 to 270 the entrance (the dragon is born from the far fist, sweeps before her, loops behind her), then a loop of 360 frames. Layers: ground, dragon behind, far arm, body, tassels, near arm, side locks, braid, fire, dragon in front, petals. Trial only, not in Unity.
+
+Owner's wishes for version 3, 27 December 2026: a dark ground is fine for Lin because of the dragon (now deep wine red); light comes from the fire, but it must not change her skin colour. So skin, hair and clothes are not shaded by the fire; only the painted white edges are warm and the dragon glows on the ground. Her skin was lifted from the new painting's reddish tone to Lin's light peach (`skin()` in `live3.py`). Checked: 630 frames, no jump at the start of the loop or at its seam. Video `lin-mine-3.mp4`. Waiting for the owner's opinion. The still card in `Assets/Art/lin` is unchanged.
+
+## Shipped: moving main avatar, version 4 (27 December 2026)
+
+Owner on version 3: "look good. ship it for now. but need minor change on the dragon since the animation is really bad. so just let the dragon stay in the back. fix light, either reduce the effect of red light or remove it completely, only use the lighting direction. and red effect on the lighten part". Done: no entrance and no flight, the dragon only sways behind her; ground dark and nearly neutral, no red glow; the red of the fire only on the painted bright edges that face it.
+
+On branch `claude/designer-ba6add`, folder `Assets/Art/lin/moving` (no .meta files yet, Unity makes them on import):
+- `loop.mp4`: 720 x 1280, 30 frames a second, 6 s, repeats without a jump, no sound. Simplest way into the game: a VideoPlayer on the large card.
+- `still.png`: one frame of it, for places where nothing should move and while the video loads.
+- the layers as see-through pictures of 720 x 1280, `dragon-straight.png` as a strip, and `joints.json` with their order, bones, the dragon's path and the timing of the blink, for building it with bones or a shader later.
+How each layer moves: `moving-card/live4.py`. Not done: the smaller cut-outs in `Assets/UI/Resources/Cards/lin`, `ASSETS.md`, anything in Unity or on the phone. Lin's other cards still have the old style.

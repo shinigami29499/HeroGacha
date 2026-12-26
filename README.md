@@ -13,6 +13,7 @@ Never in here: pictures of other games or artists, MMD, VRM or Mixamo files, pai
 | `lin/in-game` | the nine pictures the game uses now, 1152 x 2048 | yes, on 27 December 2026 |
 | `lin/second-set-originals` | the eight redrawn pictures of `in-game` at original size, 1536 x 2752 | yes |
 | `lin/candidates` | the best of the softer redraw, original size | no, steps on the way to the second set |
+| `lin/moving-card` | the main avatar in the new art rule as a moving card: `paintings` (original size), `layers`, the loop and a still. Made by `recipes/lin-moving-card.py` | yes, on 27 December 2026 |
 | `lin/first-set-originals` | the first set at original size, with two pictures that were not used | replaced, only the dome is still used |
 | `lin/tries` | other tries of the redraw | no |
 
