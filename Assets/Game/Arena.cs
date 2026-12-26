@@ -2,7 +2,8 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>Puts the team of five on the field and sends minions in rounds without end. Every round brings more and stronger ones, every fifth a giant.</summary>
+/// <summary>Puts the team of five on the field and sends enemies in rounds without end. Every round brings more and stronger ones, every fifth a giant.
+/// Between the rounds the heroes go back to their columns (Formation), the enemies come in as a team from the right and take theirs; the fight begins when they stand.</summary>
 public class Arena : MonoBehaviour
 {
     public Foe foe; public Hero hero;
@@ -15,15 +16,28 @@ public class Arena : MonoBehaviour
     /// <summary>Only for checks: the next round is a later one.</summary>
     public static void Jump(int round) => Round = Mathf.Max(Round, round - 1);
     static readonly float[] Rows = { 1.6f, -1.5f, 2.6f, .2f, -.7f, 2.1f, .9f, -2f };
+    /// <summary>The round is being fought. False while both teams take their places.</summary>
+    public static bool Fighting { get; private set; }
+    /// <summary>Only for checks: a team of five different classes instead of five times Lin. Counts from the next start.</summary>
+    public static bool Mixed;
+    static readonly Job[] Mix = { Job.Knight, Job.Warrior, Job.Assassin, Job.Mage, Job.Healer };
     static readonly Job[] Team = { Job.Warrior, Job.Warrior, Job.Warrior, Job.Warrior, Job.Warrior };       // five times Lin, until the owner has designed more heroes
-    static readonly Vector2[] Places = { new(.6f, .2f), new(1.7f, 1.4f), new(1.6f, -1.2f), new(-1.1f, 1.5f), new(-1.2f, -1.2f) };
+
+    /// <summary>What number i of a round is. From round 2 on every fourth throws, from round 3 on every eighth is a knight, an assassin or a warrior who breaks up dashes. That warrior stands in the middle in even rounds and at the edge in odd ones.</summary>
+    static (Job job, bool drilled) Post(int i, int round, bool giant)
+    {
+        if (giant) return (Job.Warrior, false); if (round > 1 && i % 4 == 3) return (Job.Ranger, false); if (round < 3) return (Job.Warrior, false);
+        return (i % 8) switch { 1 => (Job.Knight, false), 2 => (Job.Assassin, false), var n => (Job.Warrior, n == (round % 2 == 0 ? 4 : 6)) };
+    }
 
     void Awake()
     {
-        Physics.IgnoreLayerCollision(8, 8); Foe.Left = 0; Foe.Seen = false; Round = 0; Coming = 0; Hero.Clear();
-        for (int i = 0; i < Team.Length; i++)
+        Physics.IgnoreLayerCollision(8, 8); Foe.Left = 0; Foe.Seen = false; Round = 0; Coming = 0; Hero.Clear(); Fighting = false; Formation.Load(); var team = Mixed ? Mix : Team; var count = new int[Formation.Columns + 1]; var next = new int[Formation.Columns + 1];
+        for (int i = 0; i < team.Length; i++) count[Formation.Of(i, team[i])]++;
+        for (int i = 0; i < team.Length; i++)
         {
-            var h = Instantiate(hero, new Vector3(Places[i].x, 0, Places[i].y), Quaternion.LookRotation(Vector3.right)); h.name = "Lin " + (i + 1); h.job = Team[i]; h.home = Places[i].y + i; h.gameObject.SetActive(true);
+            int c = Formation.Of(i, team[i]); var at = Formation.Spot(c, next[c]++, count[c], -1);
+            var h = Instantiate(hero, at, Quaternion.LookRotation(Vector3.right)); h.name = (Mixed ? team[i].ToString() : "Lin") + " " + (i + 1); h.job = team[i]; h.Column = c; h.home = at.z + i; h.gameObject.SetActive(true);
         }
         Hero.One = Hero.Team[0];
     }
@@ -35,23 +49,43 @@ public class Arena : MonoBehaviour
         {
             Round++; Began = Time.unscaledTime; if (Round > Best) Best = Round;
             Coming = Mathf.Min(4 + Round * 2, 40); bool giant = Round % 5 == 0; Foe.Hard = Mathf.Pow(1.12f, Round - 1); Foe.Fury = 2.5f * Mathf.Pow(1.10f, Round - 1); int sent = 0;
+            // The first of them come in as a team.
+            int first = Mathf.Min(Coming, Mathf.Min(Crowd, 4 + Round)); var count = new int[Formation.Columns + 1]; var next = new int[Formation.Columns + 1]; for (int i = 0; i < first; i++) count[Formation.Usual(Post(i, Round, giant && i == 0).job)]++;
+            for (float t = 0; sent < first || t < 2.2f && !Stand() && !Touching(); t += Time.deltaTime)
+            {
+                FollowCam.Wide = .8f;                 // both teams are in the picture
+                if (sent < first && t >= sent * .07f)
+                {
+                    int c = Formation.Usual(Post(sent, Round, giant).job); var spot = Formation.Spot(c, next[c]++, count[c], 1); var f = Send(sent++, giant, new Vector3(Mathf.Min(spot.x + 6.5f - t * Foe.March, Fighter.Edge), 0, spot.z)); f.Spot = spot; f.Eager = true; giant = false; Coming--;
+                }
+                yield return null;
+            }
+            Fighting = true; foreach (var h in Hero.Team) h.Eager = true; FollowCam.Wide = 1.2f;
             while (Coming > 0 || Foe.Left > 0)
             {
-                if (Coming > 0 && Foe.Left < Mathf.Min(Crowd, 4 + Round) && !Hero.Beaten) { Send(sent++, giant); giant = false; Coming--; yield return new WaitForSeconds(.22f); }
+                if (Coming > 0 && Foe.Left < Mathf.Min(Crowd, 4 + Round) && !Hero.Beaten) { Send(sent, false, Outside(sent)); sent++; Coming--; yield return new WaitForSeconds(.22f); }
                 else yield return null;
             }
-            foreach (var h in Hero.Team) h.Heal(h.maxHealth * .25f);
-            yield return new WaitForSeconds(2.4f);
+            Fighting = false; if (Hero.Beaten) yield break; foreach (var h in Hero.Team) h.Heal(h.maxHealth * .25f);
+            for (float t = 0; t < 1.2f || t < 2.4f && !Hero.Team.TrueForAll(h => h.Settled); t += Time.deltaTime) yield return null;
         }
     }
 
-    void Send(int i, bool giant)
+    static bool Stand() { foreach (var f in Fighter.All) if (f is Foe { Settled: false }) return false; return true; }
+    /// <summary>Somebody already stands before an enemy, because the player led her there: no more waiting.</summary>
+    static bool Touching() { foreach (var f in Fighter.All) if (f is Foe && f.Alive) foreach (var h in Hero.Team) if (h.Alive && (h.transform.position - f.transform.position).sqrMagnitude < 4) return true; return false; }
+
+    /// <summary>Where the ones who follow later come in: outside the picture, from the side of the enemies. Only if the leader stands so far there that no room is left, from the other side.</summary>
+    static Vector3 Outside(int i)
     {
-        // From both sides in turn, starting outside the picture.
-        float mid = Hero.One ? Hero.One.transform.position.x : 0, side = (i + Round) % 2 == 0 ? -1 : 1, x = mid + side * (7.5f + i % 3);
-        if (Mathf.Abs(x) > Fighter.Edge) x -= side * 2 * (7.5f + i % 3);
-        var f = Instantiate(foe, new Vector3(x, 0, Rows[i % Rows.Length]), Quaternion.LookRotation(Vector3.right * Mathf.Sign(mid - x)));
-        f.home = Rows[i % Rows.Length] + i; f.maxHealth = foe.maxHealth * Foe.Hard * (giant ? 6 : 1); f.Thrower = !giant && Round > 1 && i % 4 == 3; if (giant) { f.Giant = true; f.transform.localScale = Vector3.one * 1.45f; } f.gameObject.SetActive(true);
+        float mid = Hero.One ? Hero.One.transform.position.x : 0, off = 7.5f + i % 3, x = mid + off; if (x > Fighter.Edge) x = mid + 7 < Fighter.Edge ? Fighter.Edge : mid - off; return new Vector3(x, 0, Rows[i % Rows.Length]);
+    }
+
+    Foe Send(int i, bool giant, Vector3 at)
+    {
+        var f = Instantiate(foe, at, Quaternion.LookRotation(Vector3.left)); (f.job, f.Drilled) = Post(i, Round, giant); f.Column = Formation.Usual(f.job);
+        // A knight stands longer and an assassin falls sooner than the others: together as much as two plain ones.
+        f.home = at.z + i; f.maxHealth = foe.maxHealth * Foe.Hard * (giant ? 6 : f.job == Job.Knight ? 1.4f : f.job == Job.Assassin ? .6f : 1); if (giant) { f.Giant = true; f.transform.localScale = Vector3.one * 1.45f; } f.gameObject.SetActive(true); return f;
     }
 
     public static void Restart() { Fx.Paused = false; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); }
