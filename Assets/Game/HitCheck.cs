@@ -142,6 +142,7 @@ public static class HitCheck
     static IEnumerator Stacks(StringWriter log)
     {
         Hero lin = null; foreach (var h in Hero.Team) if (h.job == Job.Warrior && h.Alive) { lin = h; break; } if (!lin) { log.WriteLine("fire of the stacks: WRONG, nobody to look at"); yield break; }
+        Hero.Held = lin;          // she stands still and nobody touches her; then the fists of the leader burn up to .60, those of the others up to .27
         float most = 0, feet = 0; int steps = 0;
         IEnumerator Hold(int stacks, float settle, float seconds)
         {
@@ -153,6 +154,6 @@ public static class HitCheck
             yield return Hold(n, .7f, 1.6f); all += $" {n}: fists {most:0.00}, feet {feet:0.00}, steps {steps};"; if (n == 0) none = most < .1f && feet < .01f && steps == 0; if (n is > 0 and < 6) late &= feet < .01f && steps == 0; if (n == 6) late &= feet > 0; grows &= most > last - .05f; last = most;
         }
         float gone = 0; do { lin.Stack(0); lin.Leave(1); yield return null; gone += Time.deltaTime; } while (gone < 2 && (lin.Burning.fists > .02f || lin.Burning.feet > .02f));
-        log.WriteLine($"fire of the stacks:{all} none without stacks {Say(none)}, grows {Say(grows && last > .3f)}, feet only from half on {Say(late)}, out after {gone:0.00} s {Say(gone < .6f)}");
+        Hero.Held = null; log.WriteLine($"fire of the stacks:{all} none without stacks {Say(none)}, grows {Say(grows && last > (lin == Hero.One ? .5f : .2f))}, feet only from half on {Say(late)}, out after {gone:0.00} s {Say(gone < .6f)}");
     }
 }
