@@ -8,20 +8,21 @@ exec(compile(open(os.path.join(here, "hero_base.py"), encoding="utf-8").read(), 
 
 # loose strands of the head: name, points, width, colour. Each hangs on bones of its own, so it swings (Assets/Game/Sway.cs).
 LOOSE = []
-# The fringe of the drawing: one long pointed lock down between the eyes, a shorter one on each side of it, then an open notch over each eye, then wide locks that sweep out past the eyes.
-# start and end angle, height of the tip, width
-FRINGE = ((3, 8, 1.536, .040), (-5, -9, 1.560, .034), (12, 21, 1.566, .030), (-21, -50, 1.549, .043), (23, 51, 1.549, .043), (-37, -66, 1.548, .036), (38, 66, 1.548, .036))
-def fringe(i, t, off, top=66):
-    az0, az1, tip, _ = FRINGE[i]; e = math.asin((tip - MID.z) / (SIZE.z + .012))
-    return skull(deg(az0) + deg(az1 - az0) * t ** (.8 if i < 3 else 1.25), deg(top) + (e - deg(top)) * t, off)
-for i, f in enumerate(FRINGE):
-    LOOSE.append((f"Hair_lock_front{i}", 2, [fringe(i, t, .008 + (.016 if i == 0 else .012) * math.sin(t * math.pi) ** .8) for t in np.linspace(0, 1, 8)], f[3], "hair"))
+# The fringe (owner, 27 December 2026): short, above the brows, thin strands in two layers from a parting a little to her left. Seven chains of bones carry it.
+PARTING = 6
+FRINGE = (0, -14, 16, -34, 36, -58, 58)                                                   # where the chains end, in degrees
+for i, az in enumerate(FRINGE):
+    LOOSE.append((f"Hair_lock_front{i}", 2, [skull(deg(PARTING + (az - PARTING) * t), deg(66 - (62 if abs(az) < 50 else 78) * t), .006) for t in np.linspace(0, 1, 8)], 0, "hair"))
+#          tip: angle, height, half width, bend: over 1 the lock falls first and sweeps to the side at its end
+STRANDS = ((-15, 1.597, .023, 1.7), (-31, 1.592, .027, 1.6), (-49, 1.586, .027, 1.4), (-66, 1.552, .022, 1.2), (-5, 1.600, .010, .9), (-40, 1.600, .010, 1.6),
+           (25, 1.597, .024, 1.7), (42, 1.590, .027, 1.5), (60, 1.572, .024, 1.3), (72, 1.545, .018, 1.1), (34, 1.602, .010, 1.6))
+UNDER = ((-9, 1.622), (-26, 1.612), (-46, 1.606), (-62, 1.580), (20, 1.618), (37, 1.610), (56, 1.590))
 for s, k in ((1, "L"), (-1, "R")):
     # long strands in front of the ears, down to the collar; flicks to the outside at eye height
-    LOOSE += [(f"Hair_lock_long{k}", 4, [skull(s * deg(52), deg(48), .008), skull(s * deg(64), deg(22), .014), Vector((s * .122, -.040, 1.560)), Vector((s * .112, -.050, 1.490)), Vector((s * .098, -.056, 1.415))], .024, "hair"),
-              (f"Hair_lock_under{k}", 3, [skull(s * deg(70), deg(38), .008), skull(s * deg(78), deg(12), .012), Vector((s * .127, -.012, 1.545)), Vector((s * .119, -.022, 1.485)), Vector((s * .110, -.030, 1.440))], .017, "deep"),
-              (f"Hair_lock_flick{k}", 2, [skull(s * deg(58), deg(44), .010), skull(s * deg(74), deg(20), .016), Vector((s * .146, -.020, 1.578)), Vector((s * .172, -.022, 1.572))], .021, "hair"),
-              (f"Hair_lock_back{k}", 2, [skull(s * deg(88), deg(34), .008), skull(s * deg(98), deg(8), .012), Vector((s * .143, .030, 1.545)), Vector((s * .158, .034, 1.520))], .016, "hair")]
+    LOOSE += [(f"Hair_lock_long{k}", 4, [skull(s * deg(52), deg(50), -.010), skull(s * deg(64), deg(22), .014), Vector((s * .122, -.040, 1.560)), Vector((s * .112, -.050, 1.490)), Vector((s * .098, -.056, 1.415))], .016, "hair"),
+              (f"Hair_lock_under{k}", 3, [skull(s * deg(70), deg(40), -.010), skull(s * deg(78), deg(12), .012), Vector((s * .127, -.012, 1.545)), Vector((s * .119, -.022, 1.485)), Vector((s * .110, -.030, 1.440))], .014, "deep"),
+              (f"Hair_lock_flick{k}", 2, [skull(s * deg(58), deg(46), -.010), skull(s * deg(74), deg(20), .016), Vector((s * .146, -.020, 1.578)), Vector((s * .172, -.022, 1.572))], .016, "hair"),
+              (f"Hair_lock_back{k}", 2, [skull(s * deg(88), deg(36), -.010), skull(s * deg(98), deg(8), .012), Vector((s * .143, .030, 1.545)), Vector((s * .158, .034, 1.520))], .013, "hair")]
 CHAINS = {name: [tuple(q) for q in eased(p)[np.linspace(0, 13, pieces + 1).round().astype(int)]] for name, pieces, p, _, _ in LOOSE}
 
 BRAID = [(0, .150, 1.640), (0, .185, 1.560), (0, .212, 1.470), (0, .230, 1.380), (0, .243, 1.290), (0, .253, 1.200), (0, .262, 1.115), (0, .270, 1.020), (0, .278, .925)]

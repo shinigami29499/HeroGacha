@@ -66,7 +66,7 @@ def round_face():
     """The owner's choice of 27 December 2026 ("B1 a"): below the eyes the outline is a circle with a small soft chin, no sharp cheek. Goes into the face itself and into every expression, the same in both builds."""
     m, back = face.matrix_world.copy(), face.matrix_world.inverted(); keys = face.data.shape_keys.key_blocks; at = [m @ k.co for k in keys[0].data]
     ease = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1, max(0, (x - a) / (b - a))))
-    MIDDLE, HALF, FULL, SOFT, LONG, DOWN, OUT = 1.532, .101, 1.95, 1.78, 1.11, .005, .003             # widest height, half width, fullness of the cheeks, roundness, length of the lower face, chin down and forward
+    MIDDLE, HALF, FULL, SOFT, LONG, DOWN, OUT = 1.532, .101, 1.95, 1.68, 1.11, .007, .004             # widest height, half width, fullness of the cheeks, roundness, length of the lower face, chin down and forward
     chin = min(p.z for p in at); skin = [p for p in face.data.polygons if "_Face_00_SKIN" in face.data.materials[p.material_index].name]
     # corners that lie on each other count as one, so that no seam opens
     one, spots, own = {}, [], {}
@@ -264,6 +264,12 @@ def loft(rings, colour, weight, kind="CLOTH"):
         f += [(k * n + i, k * n + (i + 1) % n, c) for i in range(n)]
     add(v, f, colour, weight, kind)
 
+def strand(az0, az1, tip, wide, colour, weight, top=68, start=-.004, end=-.004, bow=.012, bend=.85):
+    """A thin lock of the fringe: comes out of the parting (az0, top) and ends in a sharp point at the height tip. It lies close to the forehead there, so that from the camera above it hides neither brows nor eyes. Angles in degrees; lock() stands in the parts of each hero."""
+    e = math.degrees(math.asin((tip - MID.z) / (SIZE.z + end)))
+    lock([skull(math.radians(az0 + (az1 - az0) * t ** bend), math.radians(top + (e - top) * t), start + (end - start) * t + bow * math.sin(t * math.pi) ** .8) for t in np.linspace(0, 1, 9)], wide, colour, .30, weight, shape=sharp)
+def sharp(u): return min(1, .20 + 2.6 * u) * (1 - max(0, (u - .28) / .72) ** 1.2)
+
 def frames(points):
     p = [Vector(q) for q in points]; out = []; side = None
     for i in range(len(p)):
@@ -374,7 +380,7 @@ SIZES = {"C_Hips": .92, "C_Spine": .74, "C_Chest": .82, "C_UpperChest": .87, "C_
 for k in "LR": SIZES |= {f"{k}_Shoulder": .84, f"{k}_UpperArm": .78, f"{k}_LowerArm": .78, f"{k}_Hand": 1.02, f"{k}_UpperLeg": .68, f"{k}_LowerLeg": .68, f"{k}_Foot": .90}
 LESS = .25                                             # less chibi (owner, 27 December 2026): so far do trunk and limbs go from the old short build towards the grown one; head, hands and hair stay
 def longer(v): return round(v + (1 - v) * LESS, 2)
-SIZES = {"J_Bip_" + k: v if k in ("C_Head", "L_Hand", "R_Hand") else longer(v) for k, v in SIZES.items()} | {"Hair_tail_0": .98} | {f"Hair_lock_front{i}_0": 1.02 if i < 3 else 1.08 for i in range(7)}
+SIZES = {"J_Bip_" + k: v if k in ("C_Head", "L_Hand", "R_Hand") else longer(v) for k, v in SIZES.items()} | {"Hair_tail_0": .98}
 
 def place(b):
     up = b.parent and SMALL[b.parent.name]; at = JOINT[b.name]; size = SIZES.get(b.name, up[1] if up else 1)
