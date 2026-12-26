@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>Takes the portraits for the screen: Assets/UI/faces.png, four by two fields on a clear ground. Live command "faces". As long as all share one body, pose, look and expression tell them apart.</summary>
+/// <summary>Takes the old portraits, which only stand in where a drawn one is missing (Tools/cards.py): Assets/UI/faces.png, four by two fields on a clear ground. Live command "faces". As long as all share one body, pose, look and expression tell them apart.</summary>
 public static class Faces
 {
     const int W = 512, H = 640; public const string Path = "Assets/UI/faces.png";
