@@ -30,7 +30,7 @@ public class Hitmarks : MonoBehaviour
             for (int half = 0; half < 2; half++)          // first all halves behind the bodies, then all before them
             {
                 int q = (half * Hits.Most + i) * 4; bool none = half == 0 && m.size >= Hits.Size.Block;
-                for (int k = 0; k < 4; k++) { float a = k is 0 or 1 ? -1 : 1.5f, b = k is 0 or 3 ? -1.25f : 1.25f; v[q + k] = none ? Vector3.zero : at + along * a + across * b; uv[q + k] = new Vector4(a, b, half, 0); more[q + k] = data; }
+                for (int k = 0; k < 4; k++) { float a = k is 0 or 1 ? -.70f : 1.45f, b = k is 0 or 3 ? -1.0f : 1.0f; v[q + k] = none ? Vector3.zero : at + along * a + across * b; uv[q + k] = new Vector4(a, b, half, (int)m.form); more[q + k] = data; }
             }
         }
         mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetUVs(1, more); Graphics.DrawMesh(mesh, Matrix4x4.identity, skin, 0, null, 0, null, false, false);

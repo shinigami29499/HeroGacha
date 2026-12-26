@@ -1,71 +1,89 @@
-// The drawing of one blow for Hit.shader. Only plain functions, so that the same text can also be drawn outside Unity for a look at the shapes.
+// The drawing of one blow for Hit.shader. Parts that follow each other: a small bright core where fist and body meet, a thin bow of pressure, tongues that shoot off the way of the blow and curl over, sparks that fly on, a wisp of smoke at the end. Quick at first, slow at the end.
 #ifndef GAME_HITSHAPE
 #define GAME_HITSHAPE
+#include "Ink.hlsl"
 
 // One tongue of flame that leaves the middle at an angle, thick near its root, and curls over at the end. Above 0 inside; s: 0 at the root, 1 at the tip.
 float Tongue(float2 p, float angle, float size, float fat, float curl, float loose, float round_, out float s)
 {
     float c = cos(angle), n = sin(angle); float2 q = float2(p.x * c + p.y * n, p.y * c - p.x * n);
     s = q.x / size; float k = saturate(s), bow = curl * k * k * (1.15 - .35 * k) * size; q.y -= bow;
-    float body = sqrt(saturate((s - loose) / max(.30, 1 - loose) * 2.6)) * pow(saturate(1 - s), lerp(.75, .42, round_));          // loose: how much of the root has already burnt away
+    float body = sqrt(saturate((s - loose) / max(.30, 1 - loose) * 2.6)) * pow(saturate(1 - s), lerp(.80, .42, round_));          // loose: how much of the root has already burnt away
     return min(fat * size * body - abs(q.y), min(s - loose, 1 - s) * size * .7 + .02);
 }
 float Melt(float a, float b, float k) { float h = saturate(.5 + .5 * (a - b) / k); return lerp(b, a, h) + k * h * (1 - h); }          // the larger of two, melted together
+// The side of the sign that is above on the screen: 1 or -1.
+float Upwards(float2 p, float high) { float2 dx = ddx(p), dy = ddy(p); float hx = ddx(high), hy = ddy(high), det = dx.x * dy.y - dx.y * dy.x; return (dx.x * hy - dy.x * hx) * det >= 0 ? 1 : -1; }
+void Over(inout half4 o, half3 c, float a) { o = half4(o.rgb * (1 - a) + c * a, o.a * (1 - a) + a); }
 
-// p: x the way of the blow, 1 = the size of the sign; m: x age 0..1, y own number, z colours (0 fire, 1 enemies, 2 holy, 3 poison), w size (Hits.Size); front: 1 the half before the body, 0 the half behind it; px: size of a pixel. Gives colour times cover, cover.
-half4 HitShape(float2 p, float4 m, float front, float px)
+// p: x the way of the blow, 1 = the size of the sign; m: x age 0..1, y own number, z colours (0 fire, 1 enemies, 2 holy, 3 poison), w size (Hits.Size); front: 1 the half before the body, 0 the half behind it; form: what kind of blow (Hits.Form); high: height in the world. Gives colour times cover, cover.
+half4 HitShape(float2 p, float4 m, float front, float form, float high)
 {
-    float t = m.x, own = m.y, look = m.z, size = m.w, w = px * 1.3; half3 low, mid, top, ink;
-    if (look < .5) { low = half3(.62, .055, .02); mid = half3(1.22, .36, .045); top = half3(1.42, 1.00, .42); ink = half3(.20, .02, .015); }
-    else if (look < 1.5) { low = half3(.02, .16, .42); mid = half3(.05, .56, .80); top = half3(.66, 1.20, 1.22); ink = half3(.01, .05, .17); }
-    else if (look < 2.5) { low = half3(.74, .42, .50); mid = half3(1.20, .86, .42); top = half3(1.32, 1.24, .98); ink = half3(.42, .22, .10); }
-    else { low = half3(.26, .05, .44); mid = half3(.50, .16, .76); top = half3(.84, .58, 1.06); ink = half3(.06, .01, .12); }
+    float t = m.x, own = m.y, look = m.z, size = m.w, px = max(fwidth(p.y), fwidth(p.x)), w = max(px, 1e-4) * 1.1; half3 low, mid, top, ink;
+    if (look < .5) { low = half3(.80, .075, .02); mid = half3(1.30, .34, .035); top = half3(1.52, .88, .20); ink = InkFire; }
+    else if (look < 1.5) { low = half3(.02, .20, .50); mid = half3(.06, .56, .80); top = half3(.62, 1.18, 1.22); ink = InkCold; }
+    else if (look < 2.5) { low = half3(.80, .42, .34); mid = half3(1.18, .80, .34); top = half3(1.30, 1.18, .86); ink = InkHoly; }
+    else { low = half3(.26, .05, .44); mid = half3(.50, .16, .76); top = half3(.84, .58, 1.06); ink = InkVenom; }
 
     if (size > 5.5)          // a drop of poison
     {
-        float r0 = length(p), a0 = smoothstep(-w, w, .72 - r0) * (1 - smoothstep(.6, 1.0, t)); half3 c0 = lerp(low, mid, smoothstep(.75, .35, r0)); c0 = lerp(c0, top, smoothstep(.34, .18, length(p - float2(.2, .22)))); return front * half4(c0 * a0, a0);
+        float r0 = .72 - length(p), a0 = smoothstep(-w, w, r0) * (1 - smoothstep(.6, 1.0, t)); half3 c0 = lerp(low, mid, smoothstep(.75, .35, length(p))); c0 = lerp(c0, top, smoothstep(.34, .18, length(p - float2(.2, .22)))); c0 = lerp(c0, ink, Drawn(r0, high, 0)); return front * half4(c0 * a0, a0);
     }
     if (size > 4.5)          // stopped: a short bow of light that slides along the barrier and gets thin
     {
         float2 c = p - float2(-.95, 0); float a = atan2(c.y, c.x) * (frac(own) < .5 ? 1 : -1), r = length(c), go = 1 - (1 - t) * (1 - t);
-        float head = -.35 + 1.15 * go, tail = head - .95 * (1 - .55 * go), k = saturate((a - tail) / (head - tail)), thick = .085 * (1 - .7 * t) * pow(k, .7) * sqrt(saturate((1 - k) * 7));
-        float off = abs(r - 1.22 - .05 * go), line_ = smoothstep(thick + w, thick - w, off) * step(.001, thick), glow = exp(-off * off * 90) * k * saturate((1 - k) * 5) * .42; float gone = 1 - smoothstep(.55, 1, t);
-        half3 cc = lerp(mid, top, saturate(line_ * (1.3 - off / max(thick, .001)))); float aa = saturate(line_ + glow) * gone; return front * half4(cc * aa, aa * .85);
+        float head = -.35 + 1.15 * go, tail = head - .95 * (1 - .55 * go), k = saturate((a - tail) / (head - tail)), thick = .095 * (1 - .7 * t) * pow(k, .7) * sqrt(saturate((1 - k) * 7));
+        float off = abs(r - 1.22 - .05 * go), in_ = thick - off, line_ = smoothstep(-w, w, in_) * step(.001, thick), glow = exp(-off * off * 90) * k * saturate((1 - k) * 5) * .30, gone = 1 - smoothstep(.55, 1, t);
+        half3 cc = lerp(mid, top, smoothstep(.25, .45, in_ / max(thick, .001))); cc = lerp(cc, ink, line_ * Drawn(in_, high, smoothstep(.45, 0, k))); float aa = saturate(line_ + glow) * gone; return front * half4(cc * aa, aa * .9);
     }
 
-    float holy = step(1.5, look) * step(look, 2.5), big = step(1.5, size), open = 1 - pow(1 - saturate(t * 3.6), 3), gone_ = smoothstep(.30, 1, t), turn = frac(own * 7.3) < .5 ? -1 : 1;
-    // The air drags at it: the fire waves, more at its ends, and always outwards.
-    float r = length(p); float2 way = p / max(r, .001), flow = p * 2.6 - way * t * 1.5 + own; float2 wave = float2(Noise(flow), Noise(flow + 17.3)) - .5; float2 q = p + wave * (.16 + .42 * r) * (1 - .7 * holy);
-    float lick = Noise(q * 6.5 - way * t * 4 + own * 3) - .5, eat = Noise(q * 4 - way * t * 2 + own * 5), d = -1, heat = 0, s;
-    float count = holy > .5 ? 3 : big > .5 ? 4 : 3;
+    float holy = step(1.5, look) * step(look, 2.5), big = step(1.5, size), turn = frac(own * 7.3) < .5 ? -1 : 1, up = Upwards(p, high), r = length(p); half4 o = 0;
+    // Every blow has its own bundle: 0 straight, 1 swung, 2 knee, 3 kick, 4 the last of a chain, 5 the giant fist. spread: how wide the tongues open; lean: where the bundle looks, against the way of the blow; whirl: how far they curl to one side.
+    float spread = form < .5 ? .42 : form < 1.5 ? .60 : form < 2.5 ? .55 : form < 3.5 ? .95 : 1.15, lean = form < .5 ? 0 : form < 1.5 ? .40 * turn : form < 2.5 ? .65 * up : form < 3.5 ? -.30 * up : 0, whirl = form < .5 ? .45 : form < 1.5 ? 1.15 : form < 2.5 ? .60 : .80;
+    float count = front > .5 ? (form > 3.5 ? 5 : form > 2.5 ? 4 : 3) : 2;
+
+    // The wisp of smoke: behind everything, late and thin; a holy blow has none.
+    if (front < .5 && holy < .5)
+    {
+        float2 z = p - float2(.22 + .34 * t, (.10 + .30 * t) * up); float sway = (Noise(float2(z.x * 3 + own, z.y * 3 - t * 2)) - .5) * .30, zr = length((z + sway) * float2(1, .8)), late = smoothstep(.30, .55, t);
+        float puff = (.16 + .20 * t) * (.75 + .5 * Noise(z * 5 + own)) - zr, haze = smoothstep(0, .10, puff) * late * (1 - smoothstep(.60, 1, t)) * .50; half3 grey = look < .5 ? half3(.21, .15, .14) : look < 1.5 ? half3(.14, .19, .26) : half3(.17, .11, .22); Over(o, grey, haze);
+    }
+
+    // The bow of pressure: runs ahead of the flames, thin, open at both ends. A strong blow has a second one.
+    if (front > .5)
+        for (float j = 0; j < 1 + big; j += 1)
+        {
+            float b = saturate((t - .02 - .07 * j) / (.50 + .08 * j)), go = 1 - (1 - b) * (1 - b) * (1 - b); float2 c = p - float2(-.34 - .12 * j, .06 * turn * j); float a = abs(atan2(c.y, c.x) - .22 * lean), far = lerp(.42, 1.02 - .20 * j, go), wide = (.62 + .20 * big) * (1 - .35 * b);
+            float thick = .034 * (1 - b) * smoothstep(wide, wide * .15, a) * step(b, .999), in_ = thick - abs(length(c) - far), a1 = smoothstep(-w * .5, w, in_) * step(.004, thick) * step(.001, b); Over(o, lerp(top, mid, saturate(b * 1.4)), a1 * .85); 
+        }
+
+    // The tongues. The air drags at them: they wave, more at the ends, always outwards.
+    float2 way = p / max(r, .001), flow = p * 3.0 - way * t * 1.6 + own, wave = float2(Noise(flow), Noise(flow + 17.3)) - .5, q = p * (1 + (size < 3.5 ? 1.0 : .25) * max(0, r - .42)) + wave * (.06 + .46 * r) * (1 - .75 * holy);          // the squeeze: no tongue gets far away, yet its tip stays pointed
+    float d = -1, heat = 0, tip = 0, s;
     for (float i = 0; i < count; i += 1)
     {
         float a = Hash(float2(i + 1.3 + front * 9, floor(own * 13) + 2)), b = Hash(float2(floor(own * 11) + 5, i + 7.7 + front * 9));          // uneven: every tongue has its own angle, length, thickness and moment
-        float at = ((i + .5) / count * 2 - 1) * lerp(1.25, 1.45, holy) * turn + (a - .5) * 1.1 + (.5 - front) * .5, forward = .5 + .5 * cos(at), late = saturate(t * 1.2 - b * .14);
-        float far = (.24 + .50 * forward * forward + lerp(.42 * b * b, .34 * b, holy)) * lerp(.30, 1, 1 - pow(1 - saturate(late * 3.4), 3)) * (1 + .25 * t), fat = lerp(.26 + .16 * a, .30 + .10 * a, holy) * (1 - .30 * t);
-        float curl = turn * lerp(.55 + .80 * b, .60, holy) * (.35 + 1.25 * t), loose = gone_ * (.45 + .4 * a);
-        float e = Tongue(q, at, min(far, 1.2), fat, curl, loose, holy, s); d = Melt(e, d, lerp(.13, .04, holy)); heat = max(heat, saturate(e * 8) * (1.10 - s));
+        float wait = .06 * i * (.5 + b), x = saturate((t - wait) / (.92 - wait)), go = 1 - pow(1 - x, 3.2); if (x <= 0) continue;
+        float at = lean + ((i + .5) / count * 2 - 1) * spread * (front > .5 ? 1 : 1.5) * turn + (a - .5) * .35, main = 1 - abs((i + .5) / count * 2 - 1);
+        float far = lerp(.40 + .52 * b * lerp(.45, 1, main), .62 + .34 * main, holy) * lerp(.35, 1, go), fat = lerp(.25 + .13 * a, .27 + .08 * a, holy) * (1 - .35 * x), side = form > .5 && form < 1.5 ? turn : (at - lean >= 0 ? 1 : -1), curl = side * whirl * (.30 + 1.35 * x) * (.5 + .9 * a) * (1 - .4 * holy), loose = smoothstep(.16, 1, x) * (.72 + .22 * a);
+        float e = Tongue(q, at, far, fat, curl, loose, holy, s); if (e > d) tip = smoothstep(.55, .92, s); d = Melt(e, d, lerp(.075, .03, holy)); heat = max(heat, saturate(e / max(fat * far, .001) * 1.35) * .55 + saturate(e * 30) * .62 * (1 - saturate((s - loose) / max(1 - loose, .01))));
     }
-    float core = (.17 + .05 * big) * open * (1 - smoothstep(.10, .55, t)) - length((q - float2(.08, 0)) * float2(.8, 1.1)); d = lerp(d, Melt(core, d, .14), front); heat = max(heat, saturate(core * 6 + .2) * 1.15 * front);
-    d += lick * lerp(.10, .015, holy) * (.5 + r) - gone_ * lerp(.26 * saturate(eat * 1.5 - .15), .06, holy);          // it burns away in patches, so that torn pieces fly on
+    // It burns away in patches at the end, so that torn pieces fly on.
+    float eat = Noise(q * 5 - way * t * 2 + own * 5), lick = Noise(q * float2(5.5, 8.5) - way * t * 4 + own * 3) - .5, gone_ = smoothstep(.45, 1, t); d += lick * .17 * smoothstep(.12, .75, r) * (1 - .85 * max(holy, tip)); d -= gone_ * .16 * saturate(eat * 1.6 - .2) * (1 - .7 * holy);
+    float fade = 1 - smoothstep(.80, 1, t), full = smoothstep(-w * .6, w * .9, d) * fade, warm = heat * (1.22 - .50 * t) + lick * .30 * (1 - holy);
+    half3 c1 = lerp(low, mid, smoothstep(.24, .36, warm)); c1 = lerp(c1, top, smoothstep(.68, .82, warm)); c1 = lerp(c1, ink, Drawn(d, high, max(tip, gone_))); Over(o, c1, full);
 
-    // Fire: soft thin dark edge, dark red at the ends, light only near the place of contact.
-    float fade = 1 - smoothstep(.74, 1, t), full = smoothstep(-w - .008, w + .008, d) * fade, warm = saturate(heat * (1.10 - .55 * t) + lick * .55 - .30 * saturate(r - .25) * (1 - holy));
-    half3 c1 = lerp(low, mid, smoothstep(.06, .50, warm)); c1 = lerp(c1, top, smoothstep(.50, .98, warm)); c1 = lerp(lerp(ink, c1, .30), c1, smoothstep(.004, .030 + w, d)); half4 o = half4(c1 * full, full);
-
-    // Behind it a small swirl of smoke that comes late and is thin; a holy blow has none.
-    if (front < .5 && holy < .5)
-    {
-        float2 z = p - float2(.18 + .30 * t, .10 * t); float zr = length(z), spin = atan2(z.y, z.x) * turn + zr * 7 - t * 3 + own; float puff = (.20 + .30 * open + .12 * t) * (.80 + .20 * sin(spin * 2)) + (Noise(z * 6 + own) - .5) * .20 - zr;
-        float haze = smoothstep(0, .16, puff) * smoothstep(.10, .35, t) * (1 - smoothstep(.45, 1, t)) * .55 * (1 - full); half3 grey = look < .5 ? half3(.20, .13, .12) : look < 1.5 ? half3(.13, .19, .27) : half3(.17, .11, .22); o += half4(grey * haze, haze);
-    }
-    // Sparks that fly on.
     if (front > .5)
     {
-        for (float j = 0; j < 4; j += 1)
+        // The core: pressed flat against the body, gone after a moment.
+        float k = saturate(t / .30), core = (.150 + .02 * big) * sin(3.1416 * pow(k, .45)) * step(k, .999), ray = atan2(p.y, p.x + .02), torn = .62 + .38 * sin(ray * 5 + own * 9) * sin(ray * 2 + own * 4), in_ = core * torn - length((p - float2(.03, 0)) * float2(1.25, .80)), a2 = smoothstep(-w * 1.5, w * 1.5, in_) * step(.01, core);
+        Over(o, lerp(mid, lerp(top, half3(1.62, 1.40, .98), look < .5 || holy > .5 ? .6 : .25), smoothstep(.0, .030, in_)), a2);
+        // Sparks that fly on, small slivers along their way.
+        float many = 3 + 3 * big + (form > 3.5 ? 2 : 0);
+        for (float n = 0; n < many; n += 1)
         {
-            float a = Hash(float2(j + 3.1, floor(own * 17) + 1)), b = Hash(float2(floor(own * 19) + 4, j + 9.2)), at = (a - .5) * 3.4, go = (.25 + .75 * b) * (1 - pow(saturate(1 - t), 2.2)); float2 f = float2(cos(at), sin(at)), g = p - f * go - float2(0, .06 * t);
-            float along = dot(g, f), over = dot(g, float2(-f.y, f.x)), dot_ = 1 - length(float2(along * .55, over)) / (.030 * (1 - .6 * t)), cover = saturate(dot_ * .030 / w * .5) * step(.08, t) * fade; half3 sc = lerp(mid, top, .6); o = half4(o.rgb * (1 - cover) + sc * cover, o.a * (1 - cover) + cover);
+            float a = Hash(float2(n + 3.1, floor(own * 17) + 1)), b = Hash(float2(floor(own * 19) + 4, n + 9.2)), at = lean * .7 + (a - .5) * 2 * (spread + .35), x = saturate((t - .04 * b) / .96), go = .14 + (.55 + .60 * b) * (1 - pow(1 - x, 2.6)); float2 f = float2(cos(at), sin(at)), g = p - f * go;
+            float len = .095 * (1 - x) + .020, over = abs(dot(g, float2(-f.y, f.x))), along = abs(dot(g, f)) / len, dot_ = .021 * (1 - .5 * x) * (1 - along * along) - over, cover = smoothstep(-w * .7, w * .7, dot_) * step(along, 1) * step(.05, x) * (1 - smoothstep(.75, 1, x)); Over(o, lerp(top, mid, x), cover);
         }
     }
     return o;
