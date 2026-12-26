@@ -24,8 +24,12 @@ Made in Google Flow on 26 December 2026 with Nano Banana 3; the two `build-betwe
 |---|---|---|
 | `celeste/p-liorah-11.png` | the picture the owner chose as her base | yes, as the direction |
 | `celeste/fine-p-liorah-11.png` | the same in 1248 x 1824 | same picture |
+| `celeste/new/main-picture.png` | main picture in the new art style, 2K, Google Flow, Nano Banana 2.1 | yes, on 27 December 2026 |
+| `celeste/new/model-sheet.png` | sheet for the 3D model: front, side, back, staff. In the back view the gap of the halo is missing, it belongs at the upper left there | yes, on 27 December 2026 |
 | `celeste/p-liorah-12.png` | second try of the same prompt | no |
 | `celeste/old` | all other old pictures of her: small figures, coats, cards | no |
+
+The prompts of `celeste/new` are in `recipes/celeste-flow-prompts.md`. Google's star must stay.
 
 She was first called Liorah. Who she is: `Design/celeste/CELESTE.md` in the game's repository.
 
