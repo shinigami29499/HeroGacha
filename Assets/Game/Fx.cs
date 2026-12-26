@@ -746,7 +746,7 @@ public class Fx : MonoBehaviour
         return new Mesh { name = "Stun", vertices = v, uv = uv, triangles = tri, bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f) };
     }
 
-    /// <summary>A blow that is stopped: sparks and spikes fly; on a barrier rings of light run over it as well.</summary>
+    /// <summary>A blow that is stopped: a bow of light slides along (Hits.Guard), sparks fly; on a barrier rings of light run over it as well.</summary>
     public static void Block(Vector3 at, Vector3 away, bool perfect, Hero who = null)
     {
         if (!one) return;
@@ -756,9 +756,9 @@ public class Fx : MonoBehaviour
         if (g != null)
         {
             var mid = who.transform.position + Vector3.up * .3f; var out_ = (at - mid).normalized; if (out_.y < .1f) out_.y = .35f; out_.Normalize(); at = mid + Vector3.Scale(out_, new Vector3(1.10f, 1.2f, 1.10f)); g.struck = 1; g.met = at;
-            one.StartCoroutine(one.Spikes(at, 11, 1.25f, .24f, false, out_)); Ring(at, .12f, .75f, .30f, .045f, out_); Ring(at - out_ * .25f, .3f, 1.05f, .42f, .035f, out_, -out_ * .5f);
+            Ring(at, .12f, .75f, .30f, .045f, out_); Ring(at - out_ * .25f, .3f, 1.05f, .42f, .035f, out_, -out_ * .5f);
         }
-        Hits.Guard(at, -away, cold); at += FollowCam.Near * .3f; Blaze.Burst(at, cold ? away : -away, perfect ? 12 : 8, perfect ? .75f : .5f, .36f, cold); Solid(one.flash, Flash, at + FollowCam.Near * .1f, FollowCam.View, perfect ? 2.3f : 1.5f, .22f, cold ? Color.cyan : Color.red, .3f, whole: .8f);
+        Hits.Guard(at, -away, cold); at += FollowCam.Near * .3f; Blaze.Burst(at, cold ? away : -away, perfect ? 12 : 8, perfect ? .75f : .5f, .36f, cold);
     }
 
     /// <summary>The game stands still behind a menu.</summary>
