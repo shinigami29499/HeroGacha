@@ -74,15 +74,15 @@ public class Fx : MonoBehaviour
         rocks.Play(); 
 
         dust = Balls("Dust", puff, 90); blaze = Balls("Blaze", fire, 90);
-        swing = Arc(135, -62, true); thrust = Thrust(); plates = Plates(); crown = Crown(); ribbon = Turned(48, .97f, -.05f, 1.05f, 0, .97f, .05f); star = Star(); wing = Wing(); bird = Bird(); wave = Arc(88, -88, false); spikes = Spikes(18); ring = Turned(56, .84f, 0, .94f, .09f, 1.0f, 0); column = Turned(36, .40f, 0, .27f, .12f, .22f, .28f, .20f, .46f, .20f, .66f, .21f, .86f, .21f, 1.08f, .20f, 1.30f, .18f, 1.52f, .15f, 1.74f, .10f, 1.96f, .05f, 2.2f);
+        swing = Arc(-190, 6, true); flash = Quad(); thrust = Thrust(); plates = Plates(); crown = Crown(); ribbon = Turned(128, 8, t => new Vector2(.97f + .07f * Mathf.Sin(t * Mathf.PI), .10f * t - .05f)); star = Star(); wing = Wing(); bird = Bird(); wave = Arc(-88, 88, false); splash = Burst(); ring = Turned(128, 12, t => new Vector2(.78f + .24f * t, .10f * Mathf.Sin(t * Mathf.PI))); column = Turned(72, 40, t => new Vector2(.20f + .22f * Mathf.Exp(-t * 14) - .17f * t * t * t, 2.2f * t));
         plane = new Mesh { vertices = new[] { new Vector3(-.5f, -.5f), new Vector3(-.5f, .5f), new Vector3(.5f, .5f), new Vector3(.5f, -.5f) }, triangles = new[] { 0, 1, 2, 0, 2, 3 }, bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f) };
         UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += DrawTrail;
     }
 
-    Mesh swing, wave, thrust, plates, crown, ribbon, star, wing, bird, spikes, ring, column;
-    const int Swing = 0, Spike = 1, Shock = 2, Column = 3, Feather = 4, Ribbon = 5, Facet = 6, Flames = 7;               // kinds in Cel.shader
+    Mesh swing, wave, thrust, plates, crown, ribbon, star, wing, bird, splash, flash, ring, column;
+    const int Swing = 0, Splash = 1, Shock = 2, Column = 3, Feather = 4, Ribbon = 5, Facet = 6, Flames = 7, Flash = 8;               // kinds in Cel.shader
 
-    /// <summary>A blow lands. weight: 0 light, 1 heavy .. 4 finisher. Spikes burst out in all directions of the room, a ring stands across the blow, another runs over the floor, balls of fire roll off.</summary>
+    /// <summary>A blow lands. weight: 0 light, 1 heavy .. 4 finisher. Petals of flame burst out, a ring stands across the blow, another runs over the floor, balls of fire roll off.</summary>
     public static void Hit(Vector3 at, float row, Vector3 away, int weight, Color tone)
     {
         if (!one) return;
@@ -91,7 +91,8 @@ public class Fx : MonoBehaviour
         one.sparks.transform.SetPositionAndRotation(at, Quaternion.LookRotation(away));
         one.sparks.Emit(new ParticleSystem.EmitParams { startColor = Warm(tone) }, heavy ? 12 + 4 * weight : 6);
         Flakes(at, away, tone, heavy ? 10 + 5 * weight : 4, size * .4f);
-        Solid(one.spikes, Spike, at, Quaternion.Euler(Random.Range(-20, 20), 12 * side, Random.Range(0, 360)), size, heavy ? .26f : .17f, tone);
+        Solid(one.splash, Splash, at, Quaternion.Euler(0, 18 * side, Random.Range(0, 360)), size * .8f, heavy ? .36f : .22f, tone, .25f);
+        Solid(one.flash, Flash, at + Vector3.back * .15f, Quaternion.identity, size * 2.5f, heavy ? .26f : .15f, tone, .3f, whole: heavy ? 1 : .5f);
         var across = Quaternion.Euler(0, 0, 90) * Quaternion.Euler(-38 * side, 0, 0);
         Solid(one.ring, Shock, at, across, size * .42f, heavy ? .28f : .18f, tone, 1.1f);
         one.StartCoroutine(one.Light(at, tone, heavy ? .9f + .25f * weight : .4f, heavy ? 2.3f + .25f * weight : 1.45f, heavy ? .5f : .25f, heavy ? .3f + .06f * weight : 0));
@@ -139,13 +140,14 @@ public class Fx : MonoBehaviour
         Flakes(foot, Vector3.up * .8f, tone, 8, .3f);
     }
 
-    /// <summary>A kick draws a crescent around her: it starts behind the body and comes out in front of it.</summary>
-    public static void Sweep(Fighter f, Transform foot, int weight, Color tone)
+    /// <summary>A swung blow draws an arc that ends at the fist or foot. roll: where it came from: 0 below, 90 from our side, 180 over the top, -90 from the far side.</summary>
+    public static void Sweep(Transform body, Vector3 middle, Vector3 tip, float roll, int weight, Color tone)
     {
         if (!one) return;
-        float side = Mathf.Sign(f.transform.forward.x), size = .98f + .1f * weight, high = Mathf.Clamp(foot.position.y - f.transform.position.y, .5f, 1.15f); var at = f.transform.position + new Vector3(side * .12f, high, 0);
-        Solid(one.swing, Swing, at, Quaternion.Euler(66, 0, 13 * side), size, .30f, tone, .12f, side, f.transform);
-        if (weight > 0) Solid(one.swing, Swing, at + Vector3.up * .1f, Quaternion.Euler(60, 0, 24 * side), size * .78f, .34f, tone, .12f, side, f.transform, default, .04f);
+        var way = tip - middle; way.z *= .3f; float side = Mathf.Sign(body.forward.x), size = way.magnitude * 1.10f; way = way.normalized; var up = Vector3.Cross(Vector3.forward, way) * side;       // local x to the tip, the arc comes from local -y
+        var turn = Quaternion.AngleAxis(roll * side, way) * Quaternion.LookRotation(Vector3.forward * side, up); if (side < 0) turn = Quaternion.AngleAxis(roll * side, way) * Quaternion.LookRotation(Vector3.back, up);
+        Solid(one.swing, Swing, middle, turn, size, weight > 0 ? .42f : .32f, tone, .06f, 1, body);
+        if (weight > 0) Solid(one.swing, Swing, middle, turn * Quaternion.Euler(9, 0, -14), size * .82f, .46f, tone, .06f, 1, body, default, .03f);
     }
 
     /// <summary>One thrown crescent. way: how far it flies.</summary>
@@ -153,7 +155,7 @@ public class Fx : MonoBehaviour
     {
         if (!one) return;
         float side = Mathf.Sign(way); var at = new Vector3(from.x, from.y, row - .2f);
-        for (int i = 0; i < 3; i++) Solid(one.wave, Swing, at, Quaternion.Euler(0, 34 * side, (i - 1) * 16), .95f - .16f * i, seconds * 1.2f, tone, .15f, side, null, Vector3.right * way, .045f * i, 1);
+        for (int i = 0; i < 3; i++) Solid(one.wave, Swing, at, Quaternion.Euler(0, 34 * side, (i - 1) * 16), 1.05f - .16f * i, seconds * 1.25f, tone, .15f, side, null, Vector3.right * way, .045f * i, 1);
     }
 
     MaterialPropertyBlock look;
@@ -169,7 +171,7 @@ public class Fx : MonoBehaviour
         float own = Random.Range(0, 50f); tone.a = 1; var core = Warm(tone); if (tone.r > tone.g) tone = new Color(1.05f, .07f, .05f);
         for (float t = 0; t < life; t += Time.unscaledDeltaTime)
         {
-            float a = t / life, big = size * (kind == Spike ? Mathf.Min(1, .45f + a * 5) : 1 + grow * (1 - (1 - a) * (1 - a)));
+            float a = t / life, big = size * (1 + grow * (1 - (1 - a) * (1 - a)));
             look.SetVector(Age, new Vector4(a, own, kind, whole)); look.SetColor(Edge, tone); look.SetColor(Core, core);
             Graphics.DrawMesh(shape, Matrix4x4.TRS(at + (with ? with.position - from : way * a), turn, new Vector3(big * side, big, big)), cel, 0, null, 0, look, false, false);
             yield return null;
@@ -190,7 +192,7 @@ public class Fx : MonoBehaviour
         if (!one) return;
         at = new Vector3(at.x, at.y, row);
         one.StartCoroutine(one.Fly(at + new Vector3(0, .25f, .7f), 1.05f, .85f, tone, side, true));
-        Roll(one.blaze, at, new Vector3(side * 1.5f, .6f, 0), 18, .34f, new Color(.30f, .20f, .20f), 3); Solid(one.spikes, Spike, at + Vector3.back * .3f, Quaternion.identity, 1.5f, .3f, tone); Solid(one.ring, Shock, new Vector3(at.x, .04f, row + .3f), Quaternion.identity, .8f, .5f, tone, 1.1f);
+        Roll(one.blaze, at, new Vector3(side * 1.5f, .6f, 0), 18, .34f, new Color(.30f, .20f, .20f), 3); Solid(one.splash, Splash, at + Vector3.back * .3f, Quaternion.identity, 1.15f, .40f, tone); Solid(one.flash, Flash, at + Vector3.back * .5f, Quaternion.identity, 4, .36f, tone, .3f, whole: 1); Solid(one.ring, Shock, new Vector3(at.x, .04f, row + .3f), Quaternion.identity, .8f, .5f, tone, 1.1f);
         for (int i = -1; i < 2; i += 2) Solid(one.column, Column, new Vector3(at.x + i * 1.15f, .02f, row + .5f), Quaternion.Euler(0, 0, -9 * i), .85f, .55f, tone, .35f, 1, null, default, .08f);
     }
 
@@ -231,15 +233,16 @@ public class Fx : MonoBehaviour
         if (me == lit) { Shader.SetGlobalVector(Flare, Vector4.zero); Shader.SetGlobalFloat(Dim, 0); }
     }
 
-    public static void Warn(Vector3 at) { if (one) Solid(one.spikes, Spike, at + Vector3.back * .3f, Quaternion.identity, .38f, .24f, Color.red); }
+    public static void Warn(Vector3 at) { if (one) Solid(one.flash, Flash, at + Vector3.back * .3f, Quaternion.identity, 1.5f, .30f, Color.red, .2f, whole: 1.6f); }
 
-    /// <summary>A punch drives a pointed cone of wind along the arm; a strong one also a ring at the fist.</summary>
-    public static void Punch(Transform fist, Transform body, int weight, bool heavy, Color tone)
+    /// <summary>A straight blow drives a cone of wind along arm or leg; a strong one also a ring at the end.</summary>
+    public static void Thrusts(Transform body, Vector3 from, Vector3 tip, int weight, bool heavy, Color tone)
     {
         if (!one) return;
-        float side = Mathf.Sign(body.forward.x); var at = fist.position + Vector3.right * (side * .16f);
-        Solid(one.thrust, Swing, at, Quaternion.identity, heavy ? 1.15f + .12f * weight : .85f, heavy ? .24f : .17f, tone, .12f, side, body);
-        Solid(one.ring, Shock, at, Quaternion.Euler(0, 0, 90) * Quaternion.Euler(-34 * side, 0, 0), heavy ? .30f + .05f * weight : .17f, heavy ? .24f : .15f, tone, .9f, 1, body);
+        var way = tip - from; way.z *= .3f; var turn = Quaternion.FromToRotation(Vector3.right, way.normalized); if (way.x < 0) turn = Quaternion.AngleAxis(Vector3.SignedAngle(Vector3.left, way, Vector3.forward), Vector3.forward) * Quaternion.Euler(0, 180, 0);
+        var at = tip + way.normalized * .20f + Vector3.forward * .22f;
+        Solid(one.thrust, Swing, at, turn, heavy ? 1.3f + .12f * weight : 1, heavy ? .34f : .24f, tone, .15f, 1, body);
+        Solid(one.ring, Shock, at, turn * Quaternion.Euler(0, 0, 90) * Quaternion.Euler(-34, 0, 0), heavy ? .34f + .05f * weight : .20f, heavy ? .32f : .22f, tone, 1.1f, 1, body);
     }
 
     // --- Shades are collected, drawn into a picture of their own and laid behind all figures, so the fighters stay the sharpest thing.
@@ -357,7 +360,7 @@ public class Fx : MonoBehaviour
         shining = true; struck = 0; gold = false; look ??= new MaterialPropertyBlock();
         if (!far) { far = new Material(dome) { renderQueue = 3000 }; near = new Material(dome) { renderQueue = 3010 }; far.SetFloat(Turn, 1); near.SetFloat(Turn, 2); }
         float up = 0, apart = 0, turn = 0, speed = 1100, shape = Random.Range(0, 50f), side = Mathf.Sign(h.transform.forward.x); var at = h.transform.position;
-        Solid(ring, Shock, at + Vector3.up * .03f, Quaternion.identity, .7f, .34f, Color.red, 1.1f); Solid(spikes, Spike, at + Vector3.up * 1.5f + Vector3.back * .4f, Quaternion.identity, .35f, .16f, Color.red);
+        Solid(ring, Shock, at + Vector3.up * .03f, Quaternion.identity, .7f, .34f, Color.red, 1.1f); Solid(flash, Flash, at + Vector3.up * 1.5f + Vector3.back * .4f, Quaternion.identity, 1.8f, .24f, Color.red, .3f, whole: 1);
         Roll(dust, at + Vector3.up * .06f, Vector3.right * 1.6f, 4, .11f, new Color(.72f, .64f, .66f), .6f); Roll(dust, at + Vector3.up * .06f, Vector3.left * 1.6f, 4, .11f, new Color(.72f, .64f, .66f), .6f);
         while (apart < 1)
         {
@@ -422,7 +425,7 @@ public class Fx : MonoBehaviour
         one.struck = 1; one.gold = perfect; if (one.shining) at = one.met = new Vector3(at.x, Mathf.Clamp(at.y, .5f, 1.2f), row - .5f);
         var shine = one.shining ? Color.red : Color.cyan; float s = Mathf.Sign(away.x); at.z -= .25f;
         Solid(one.ring, Shock, at, Quaternion.Euler(0, 0, 90) * Quaternion.Euler(-40 * s, 0, 0), perfect ? .62f : .45f, perfect ? .28f : .2f, shine, .7f);
-        Solid(one.spikes, Spike, at, Quaternion.Euler(0, 0, Random.Range(0, 360)), perfect ? .9f : .5f, .2f, shine);
+        Solid(one.splash, Splash, at, Quaternion.Euler(0, 0, Random.Range(0, 360)), perfect ? .8f : .5f, .28f, shine); Solid(one.flash, Flash, at + Vector3.back * .1f, Quaternion.identity, perfect ? 3.4f : 2, .28f, shine, .3f, whole: 1);
     }
 
     /// <summary>Slows the whole game for a moment (real seconds).</summary>
@@ -455,13 +458,13 @@ public class Fx : MonoBehaviour
         /// <summary>angle: 0 points outwards, 90 up; droop: degrees it bends on its way.</summary>
         public void Add(Vector3 root, float angle, float length, float wide, float droop)
         {
-            const int n = 8; int first = v.Count; var p = root;
+            const int n = 16, m = 7; int first = v.Count; var p = root;
             for (int i = 0; i <= n; i++)
             {
-                float t = i / (float)n, a = (angle - droop * t * t) * Mathf.Deg2Rad, w = wide * Mathf.Sin(Mathf.PI * Mathf.Pow(t * .94f + .06f, .62f)) + .004f; var way = new Vector3(Mathf.Cos(a), Mathf.Sin(a)); var across = new Vector3(-way.y, way.x);
+                float t = i / (float)n, a = (angle - droop * t * t) * Mathf.Deg2Rad, w = wide * Mathf.Pow(Mathf.Max(0, Mathf.Sin(Mathf.PI * Mathf.Pow(t * .94f + .06f, .72f))), .8f) * 1.15f + .004f; var way = new Vector3(Mathf.Cos(a), Mathf.Sin(a)); var across = new Vector3(-way.y, way.x);
                 if (i > 0) p += way * length / n;
-                for (int k = 0; k < 3; k++) { v.Add(p + across * (w * (k - 1)) + Vector3.back * (k == 1 ? w * .35f : 0)); uv.Add(new Vector2(k / 2f, t)); }
-                if (i < n) for (int k = 0; k < 2; k++) { int q = first + i * 3 + k; tri.AddRange(new[] { q, q + 3, q + 1, q + 1, q + 3, q + 4 }); }
+                for (int k = 0; k < m; k++) { float g = k / (m - 1f), c = g * 2 - 1; v.Add(p + across * (w * c) + Vector3.back * (w * .45f * Mathf.Sqrt(1 - c * c))); uv.Add(new Vector2(g, t)); }
+                if (i < n) for (int k = 0; k < m - 1; k++) { int q = first + i * m + k; tri.AddRange(new[] { q, q + m, q + 1, q + 1, q + m, q + m + 1 }); }
             }
         }
         public Mesh Make() { var m = new Mesh { vertices = v.ToArray(), uv = uv.ToArray(), triangles = tri.ToArray() }; m.RecalculateNormals(); m.bounds = new Bounds(Vector3.zero, Vector3.one * 6); return m; }
@@ -489,22 +492,42 @@ public class Fx : MonoBehaviour
         return p.Make();
     }
 
-    /// <summary>A star with four points and plain facets.</summary>
+    /// <summary>A puffed-up star with four round points.</summary>
     static Mesh Star()
     {
-        var v = new System.Collections.Generic.List<Vector3>(); var tri = new System.Collections.Generic.List<int>(); Vector3 P(int i) { float a = i * Mathf.PI / 4, r = i % 2 == 0 ? 1 : .34f; return new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r); }
-        foreach (float z in new[] { -.32f, .32f }) for (int i = 0; i < 8; i++) { int f = v.Count; Vector3 a = P(i), b = P(i + 1); v.AddRange(z < 0 ? new[] { new Vector3(0, 0, z), b, a } : new[] { new Vector3(0, 0, z), a, b }); tri.AddRange(new[] { f, f + 1, f + 2 }); }
-        var m = new Mesh { vertices = v.ToArray(), triangles = tri.ToArray(), uv = new Vector2[v.Count] }; m.RecalculateNormals(); m.RecalculateBounds(); return m;
+        const int n = 64, m = 10; var v = new System.Collections.Generic.List<Vector3>(); var tri = new System.Collections.Generic.List<int>();
+        for (int s = -1; s < 2; s += 2)
+            for (int i = 0; i <= n; i++)
+                for (int k = 0; k <= m; k++)
+                {
+                    float a = i * Mathf.PI * 2 / n, t = k / (float)m, r = (.42f + .58f * Mathf.Pow(Mathf.Abs(Mathf.Cos(a * 2)), 2.4f)) * t; int q = v.Count; v.Add(new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, s * .26f * Mathf.Sqrt(1 - t * t)));
+                    if (i < n && k < m) tri.AddRange(s < 0 ? new[] { q, q + 1, q + m + 1, q + 1, q + m + 2, q + m + 1 } : new[] { q, q + m + 1, q + 1, q + 1, q + m + 1, q + m + 2 });
+                }
+        var mesh = new Mesh { vertices = v.ToArray(), triangles = tri.ToArray(), uv = new Vector2[v.Count] }; mesh.RecalculateNormals(); mesh.RecalculateBounds(); return mesh;
+    }
+
+    static Mesh Quad() => new() { vertices = new[] { new Vector3(-.5f, -.5f), new Vector3(-.5f, .5f), new Vector3(.5f, .5f), new Vector3(.5f, -.5f) }, uv = new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right }, normals = new[] { Vector3.back, Vector3.back, Vector3.back, Vector3.back }, triangles = new[] { 0, 1, 2, 0, 2, 3 } };
+
+    /// <summary>Curved petals of flame from one point into all directions, long and short ones, some towards us.</summary>
+    static Mesh Burst()
+    {
+        var p = new Plume(); var dice = new System.Random(5); float R(float a, float b) => a + (float)dice.NextDouble() * (b - a);
+        for (int ring = 0; ring < 3; ring++)
+        {
+            int n = 9 + ring * 2;
+            for (int i = 0; i < n; i++) { float a = (i + R(-.3f, .3f) + ring * .33f) * 360 / n, r = a * Mathf.Deg2Rad; p.Add(new Vector3(Mathf.Cos(r) * .05f, Mathf.Sin(r) * .05f, -.10f * ring), a, R(.75f, 1.35f) * (1 - .24f * ring), R(.13f, .19f), R(20, 62) * (ring == 1 ? -1 : 1)); }
+        }
+        return p.Make();
     }
 
     /// <summary>A crescent blade with a ridge. From one angle to the other around the middle; heavy: thick at its front end.</summary>
     static Mesh Arc(float from, float to, bool heavy, float thick = .5f)
     {
-        const int n = 30, m = 4; var v = new Vector3[(n + 1) * (m + 1)]; var uv = new Vector2[v.Length]; var tri = new System.Collections.Generic.List<int>();
+        const int n = 96, m = 12; var v = new Vector3[(n + 1) * (m + 1)]; var uv = new Vector2[v.Length]; var tri = new System.Collections.Generic.List<int>();
         for (int i = 0; i <= n; i++)
             for (int k = 0; k <= m; k++)
             {
-                float s = i / (float)n, y = k / (float)m, a = Mathf.Lerp(from, to, s) * Mathf.Deg2Rad, w = (heavy ? .62f * Mathf.Pow(s, .7f) * Mathf.Max(0, 1 - Mathf.Pow(s, 7)) : thick * Mathf.Pow(Mathf.Max(0, Mathf.Sin(s * Mathf.PI)), .8f)) + .01f, r = 1 - w * (1 - y);
+                float s = i / (float)n, y = k / (float)m, a = Mathf.Lerp(from, to, s) * Mathf.Deg2Rad, w = (heavy ? .60f * Mathf.Pow(s, .75f) * Mathf.Sqrt(Mathf.Max(0, 1 - Mathf.Pow(s, 9))) : thick * Mathf.Pow(Mathf.Max(0, Mathf.Sin(s * Mathf.PI)), .8f)) + .01f, r = 1 - w * (1 - y);
                 int q = i * (m + 1) + k; v[q] = new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, -Mathf.Sin(y * Mathf.PI) * w * .32f); uv[q] = new Vector2(s, y);
                 if (i < n && k < m) tri.AddRange(new[] { q, q + 1, q + m + 1, q + 1, q + m + 2, q + m + 1 });
             }
@@ -514,12 +537,12 @@ public class Fx : MonoBehaviour
     /// <summary>A cone of streaks along x, its tail behind, open in front.</summary>
     static Mesh Thrust()
     {
-        const int n = 25, m = 9; var v = new Vector3[n * m]; var uv = new Vector2[n * m]; var tri = new System.Collections.Generic.List<int>();
+        const int n = 65, m = 32; var v = new Vector3[n * m]; var uv = new Vector2[n * m]; var tri = new System.Collections.Generic.List<int>();
         for (int i = 0; i < n; i++)
             for (int k = 0; k < m; k++)
             {
-                float a = i * Mathf.PI * 2 / (n - 1), x = k / (m - 1f), y = .5f + .5f * Mathf.Cos(a * 4), r = (.012f + .15f * Mathf.Pow(x, .75f)) * (.72f + .28f * y);
-                v[i * m + k] = new Vector3(-1.05f + 1.1f * x + .10f * y * x, Mathf.Sin(a) * r, Mathf.Cos(a) * r); uv[i * m + k] = new Vector2(x, y);
+                float a = i * Mathf.PI * 2 / (n - 1), x = k / (m - 1f), r = .02f + .17f * Mathf.Pow(x, .6f) * (1 - .25f * Mathf.Pow(x, 6));
+                v[i * m + k] = new Vector3(-1.05f + 1.15f * x, Mathf.Sin(a) * r, Mathf.Cos(a) * r); uv[i * m + k] = new Vector2(x, .5f + .45f * Mathf.Cos(a * 2));
                 if (i < n - 1 && k < m - 1) { int q = i * m + k; tri.AddRange(new[] { q, q + 1, q + m, q + 1, q + m + 1, q + m }); }
             }
         var mesh = new Mesh { vertices = v, uv = uv, triangles = tri.ToArray() }; mesh.RecalculateNormals(); mesh.RecalculateBounds(); return mesh;
@@ -528,7 +551,7 @@ public class Fx : MonoBehaviour
     /// <summary>Half circle around the dome, seen from the front; flames burn outwards from it.</summary>
     static Mesh Crown()
     {
-        const int n = 48; var v = new Vector3[(n + 1) * 2]; var uv = new Vector2[v.Length]; var tri = new System.Collections.Generic.List<int>();
+        const int n = 128; var v = new Vector3[(n + 1) * 2]; var uv = new Vector2[v.Length]; var tri = new System.Collections.Generic.List<int>();
         for (int i = 0; i <= n; i++)
         {
             float a = Mathf.PI * i / n; var way = new Vector3(Mathf.Cos(a), Mathf.Sin(a));
@@ -559,7 +582,8 @@ public class Fx : MonoBehaviour
             var n = spots[i]; if (n.y < -.12f) continue;
             var x = Vector3.Cross(Mathf.Abs(n.y) > .95f ? Vector3.forward : Vector3.up, n).normalized; var y = Vector3.Cross(n, x); float own = (float)dice.NextDouble(); int first = v.Count;
             var rim = round[i]; rim.Sort((p, q) => Mathf.Atan2(Vector3.Dot(p, y), Vector3.Dot(p, x)).CompareTo(Mathf.Atan2(Vector3.Dot(q, y), Vector3.Dot(q, x))));
-            void Put(Vector3 p, float d) { v.Add(p); no.Add(n); uv.Add(new Vector2(d, own)); on.Add(new Vector2(-Vector3.Dot(p, x), Vector3.Dot(p, y)) / .21f); }
+            float corner = 0; foreach (var p in rim) corner += Vector3.Distance(p, n) / rim.Count;
+            void Put(Vector3 p, float d) { v.Add(p); no.Add(n); uv.Add(new Vector2(d, own)); on.Add(new Vector2(-Vector3.Dot(p, x), Vector3.Dot(p, y)) / corner); }
             Put(n, 0); foreach (var p in rim) Put(Vector3.Lerp(n, p, .965f), 1);
             for (int k = 0; k < rim.Count; k++) tri.AddRange(new[] { first, first + 1 + (k + 1) % rim.Count, first + 1 + k });
         }
@@ -569,39 +593,22 @@ public class Fx : MonoBehaviour
         return m;
     }
 
-    /// <summary>Thin spikes from one point into the whole room, most of them across the view.</summary>
-    static Mesh Spikes(int count)
+    /// <summary>A turned body. shape: radius and height along its way 0..1.</summary>
+    static Mesh Turned(int sides, int rows, System.Func<float, Vector2> shape)
     {
-        var v = new System.Collections.Generic.List<Vector3>(); var uv = new System.Collections.Generic.List<Vector2>(); var tri = new System.Collections.Generic.List<int>(); var dice = new System.Random(3); float R(float a, float b) => a + (float)dice.NextDouble() * (b - a);
-        for (int i = 0; i < count; i++)
-        {
-            float a = (i + R(-.35f, .35f)) * Mathf.PI * 2 / count, l = i % 3 == 0 ? R(.95f, 1.3f) : R(.45f, .8f), w = l * R(.045f, .075f); var way = new Vector3(Mathf.Cos(a), Mathf.Sin(a), R(-.7f, .5f)).normalized;
-            Vector3 x = Vector3.Cross(way, Vector3.forward).normalized, y = Vector3.Cross(way, x);
-            for (int k = 0; k < 4; k++)
-            {
-                float p = k * Mathf.PI / 2, q = p + Mathf.PI / 2; Vector3 P(float g) => way * l * .3f + (x * Mathf.Cos(g) + y * Mathf.Sin(g)) * w; int f = v.Count;
-                v.AddRange(new[] { way * .04f, P(p), P(q), way * l }); uv.AddRange(new[] { new Vector2(0, 0), new Vector2(0, .3f), new Vector2(0, .3f), new Vector2(0, 1) }); tri.AddRange(new[] { f, f + 1, f + 2, f + 1, f + 3, f + 2 });
-            }
-        }
-        var m = new Mesh { vertices = v.ToArray(), uv = uv.ToArray(), triangles = tri.ToArray() }; m.RecalculateNormals(); m.RecalculateBounds(); return m;
-    }
-
-    /// <summary>A turned body: pairs of radius and height.</summary>
-    static Mesh Turned(int sides, params float[] shape)
-    {
-        int m = shape.Length / 2; var v = new Vector3[(sides + 1) * m]; var uv = new Vector2[v.Length]; var tri = new System.Collections.Generic.List<int>();
+        int m = rows + 1; var v = new Vector3[(sides + 1) * m]; var uv = new Vector2[v.Length]; var tri = new System.Collections.Generic.List<int>();
         for (int i = 0; i <= sides; i++)
             for (int k = 0; k < m; k++)
             {
-                float a = i * Mathf.PI * 2 / sides; int q = i * m + k; v[q] = new Vector3(Mathf.Cos(a) * shape[k * 2], shape[k * 2 + 1], Mathf.Sin(a) * shape[k * 2]); uv[q] = new Vector2(i / (float)sides, k / (m - 1f));
-                if (i < sides && k < m - 1) tri.AddRange(new[] { q, q + 1, q + m, q + 1, q + m + 1, q + m });
+                float a = i * Mathf.PI * 2 / sides, t = k / (float)rows; var p = shape(t); int q = i * m + k; v[q] = new Vector3(Mathf.Cos(a) * p.x, p.y, Mathf.Sin(a) * p.x); uv[q] = new Vector2(i / (float)sides, t);
+                if (i < sides && k < rows) tri.AddRange(new[] { q, q + 1, q + m, q + 1, q + m + 1, q + m });
             }
         var mesh = new Mesh { vertices = v, uv = uv, triangles = tri.ToArray() }; mesh.RecalculateNormals(); mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 6); return mesh;
     }
 
     static Mesh Ball()
     {
-        const int n = 12, h = 8; var v = new Vector3[(n + 1) * (h + 1)]; var tri = new System.Collections.Generic.List<int>();
+        const int n = 24, h = 16; var v = new Vector3[(n + 1) * (h + 1)]; var tri = new System.Collections.Generic.List<int>();
         for (int i = 0; i <= n; i++)
             for (int k = 0; k <= h; k++)
             {

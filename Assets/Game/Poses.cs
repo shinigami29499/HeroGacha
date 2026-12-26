@@ -1,0 +1,226 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>One key pose, seen from the side: x towards the enemy, y up, z towards the viewer. "Lead" is the side nearer to the enemy; facing left the whole pose is mirrored by itself.
+/// Lengths: hips and feet in leg lengths, hands in arm lengths from their own shoulder, so (1, 0, 0) is an arm stretched at the enemy.</summary>
+public class Pose
+{
+    public Vector2 hip = new(0, .9f);                 // middle of the hip joints
+    public float pelvis, turn = 55, chest, twist = 45, roll;                                     // lean towards the enemy and degrees the front is turned from the enemy to the viewer, for pelvis and chest; roll: towards the viewer
+    public Vector3 lead = new(.5f, .1f, 0), rear = new(.4f, .1f, -.2f);                          // hands
+    public Vector3 leadElbow = new(.1f, -1, .3f), rearElbow = new(-.2f, -1, .4f);                // where the elbows point
+    public Vector3 leadFoot = new(.35f, 0, -.05f), rearFoot = new(-.35f, 0, .08f);               // from the spot on the floor; free: from the hip joint
+    public Vector3 leadKnee = new(1, 0, .25f), rearKnee = new(.7f, 0, .75f);
+    public float leadHeel, rearHeel, leadFree, rearFree, open;                                    // degrees the heel is up (free foot: toes stretched); 1 = the foot is in the air; open: hands open instead of fists
+
+    /// <summary>A mixture; t over 1 goes past the second pose.</summary>
+    public static Pose Mix(Pose a, Pose b, float t)
+    {
+        float F(float x, float y) => x + (y - x) * t; Vector3 V(Vector3 x, Vector3 y) => x + (y - x) * t;
+        Vector3 Arc(Vector3 x, Vector3 y) => t > 1 ? V(x, y) : Vector3.Slerp(x, y, t);            // hands swing, they do not cut through the body
+        return new Pose
+        {
+            hip = V(a.hip, b.hip), pelvis = F(a.pelvis, b.pelvis), turn = F(a.turn, b.turn), chest = F(a.chest, b.chest), twist = F(a.twist, b.twist), roll = F(a.roll, b.roll),
+            lead = Arc(a.lead, b.lead), rear = Arc(a.rear, b.rear), leadElbow = V(a.leadElbow, b.leadElbow), rearElbow = V(a.rearElbow, b.rearElbow),
+            leadFoot = V(a.leadFoot, b.leadFoot), rearFoot = V(a.rearFoot, b.rearFoot), leadKnee = V(a.leadKnee, b.leadKnee), rearKnee = V(a.rearKnee, b.rearKnee),
+            leadHeel = F(a.leadHeel, b.leadHeel), rearHeel = F(a.rearHeel, b.rearHeel), leadFree = Mathf.Clamp01(F(a.leadFree, b.leadFree)), rearFree = Mathf.Clamp01(F(a.rearFree, b.rearFree)), open = Mathf.Clamp01(F(a.open, b.open)),
+        };
+    }
+}
+
+/// <summary>A blow as key poses: drawn back, on the way (may be missing), thrown. part: which body part hits. swing: the blow is swung and comes from 0 below, 90 our side, 180 above, -90 the far side; none: a straight one.</summary>
+public class Blow { public Pose coil, way, hit; public Part part; public float? swing; public enum Part { LeadHand, RearHand, LeadKnee, RearKnee, LeadFoot, RearFoot } }
+
+/// <summary>All key poses. Drawn after what fighters do in Guilty Gear: hips very low, feet far apart, the chest wrung from one side to the other, one long line from the standing foot into the blow.</summary>
+public static class Poses
+{
+    static Vector2 H(float x, float y) => new(x, y);
+    static Vector3 P(float x, float y, float z = 0) => new(x, y, z);
+
+    public static readonly Pose
+        Guard = new() { hip = H(-.05f, .82f), pelvis = 4, turn = 64, chest = 10, twist = 66, lead = P(.72f, -.02f, .14f), leadElbow = P(-.1f, -1, .5f), rear = P(.40f, .10f, .16f), rearElbow = P(-.75f, -1, .35f), leadFoot = P(.40f, 0, -.05f), rearFoot = P(-.44f, 0, .10f), rearHeel = 30 },
+        Sink = new() { hip = H(0, .76f), pelvis = 7, turn = 68, chest = 15, twist = 72, lead = P(.70f, -.09f, .14f), leadElbow = P(-.1f, -1, .5f), rear = P(.40f, .05f, .16f), rearElbow = P(-.75f, -1, .35f), leadFoot = P(.40f, 0, -.05f), rearFoot = P(-.44f, 0, .10f), rearHeel = 36, leadHeel = 4 },
+        // Dome: a wide low stance, one open palm at the enemy, the other raised behind.
+        Dome = new() { hip = H(0, .63f), pelvis = 0, turn = 80, chest = 3, twist = 78, lead = P(.90f, .20f, .15f), rear = P(-.72f, .52f, .2f), leadElbow = P(0, -1, .2f), rearElbow = P(-.3f, -1, .1f), leadFoot = P(.66f, 0, 0), rearFoot = P(-.64f, 0, .04f), leadKnee = P(1, 0, .5f), rearKnee = P(-.7f, 0, .8f), open = 1 },
+        Cover = new() { hip = H(-.14f, .74f), pelvis = 10, turn = 50, chest = 18, twist = 40, lead = P(.34f, .26f, .16f), rear = P(.50f, .20f, -.30f), leadFoot = P(.34f, 0), rearFoot = P(-.52f, 0, .08f), rearHeel = 34 },
+        // Hit in the face: head and chest thrown back, arms left hanging in front. Then the stagger.
+        Reel = new() { hip = H(-.18f, .80f), pelvis = -16, turn = 60, chest = -44, twist = 66, roll = 8, lead = P(.72f, -.28f, .15f), rear = P(.45f, -.42f, .5f), leadElbow = P(-.2f, -1, .6f), rearElbow = P(-.4f, -.8f, .8f), leadFoot = P(.44f, 0), rearFoot = P(-.44f, 0, .12f), leadHeel = -22, rearHeel = 20, open = .6f },
+        Totter = new() { hip = H(-.12f, .78f), pelvis = 6, turn = 55, chest = 22, twist = 50, roll = 6, lead = P(.32f, -.62f, .1f), rear = P(.18f, -.66f, .2f), leadFoot = P(.30f, 0), rearFoot = P(-.50f, 0, .12f), rearHeel = 34, open = .5f },
+        // Hit in the belly: folded over the blow.
+        Fold = new() { hip = H(-.30f, .74f), pelvis = 26, turn = 50, chest = 66, twist = 46, lead = P(.30f, -.72f, .1f), rear = P(.44f, -.62f, -.1f), leadElbow = P(.6f, .2f, .8f), rearElbow = P(-.6f, .2f, .8f), leadFoot = P(.20f, 0), rearFoot = P(-.50f, 0, .10f), rearHeel = 26, leadHeel = 24, open = .4f },
+        Daze = new() { hip = H(-.04f, .82f), pelvis = 4, turn = 62, chest = 24, twist = 60, lead = P(.16f, -.88f, .1f), rear = P(.02f, -.90f, .2f), leadFoot = P(.26f, 0), rearFoot = P(-.30f, 0, .10f), leadKnee = P(.6f, 0, .8f), open = .7f },
+        // In the air: bent like a bow, arms and legs left behind.
+        Flung = new() { hip = H(-.10f, .74f), pelvis = -58, turn = 62, chest = -96, twist = 72, lead = P(.62f, .42f, .3f), rear = P(.30f, .62f, .6f), leadElbow = P(0, .4f, 1), rearElbow = P(-.4f, .4f, 1), leadFoot = P(.86f, .16f), rearFoot = P(.62f, -.40f, .1f), leadFree = 1, rearFree = 1, leadHeel = 40, rearHeel = 40, leadKnee = P(.4f, 1, .2f), rearKnee = P(.4f, 1, .4f), open = 1 },
+        Cheer = new() { hip = H(-.03f, .97f), pelvis = -3, turn = 66, chest = -8, twist = 62, roll = 3, lead = P(-.30f, -.60f, .05f), leadElbow = P(1, .1f, -.1f), rear = P(-.16f, .97f, .22f), rearElbow = P(-1, 0, .6f), leadFoot = P(.24f, 0, .05f), rearFoot = P(-.12f, 0, 0), leadHeel = 8, leadKnee = P(.9f, 0, .4f) };
+
+    static readonly Dictionary<string, Blow> blows = new()
+    {
+        // Lead straight: chest closed, then the whole lead side is thrown out.
+        ["hit1"] = new()
+        {
+            part = Blow.Part.LeadHand,
+            coil = new() { hip = H(-.14f, .76f), pelvis = 0, turn = 40, chest = 2, twist = 12, lead = P(.10f, -.12f, -.3f), leadElbow = P(-.8f, -.6f, -.2f), rear = P(.45f, .15f, -.1f), leadFoot = P(.30f, 0), rearFoot = P(-.48f, 0, .1f), rearHeel = 18 },
+            hit = new() { hip = H(.22f, .68f), pelvis = 12, turn = 82, chest = 20, twist = 104, lead = P(1, .10f, 0), leadElbow = P(0, -1, .2f), rear = P(-.36f, -.05f, .25f), rearElbow = P(-1, .2f, .2f), leadFoot = P(.68f, 0, -.03f), rearFoot = P(-.66f, 0, .08f), rearHeel = 48 },
+        },
+        // Rear straight: drawn like a bow, then one line from the back heel to the fist.
+        ["hit2"] = new()
+        {
+            part = Blow.Part.RearHand,
+            coil = new() { hip = H(-.26f, .66f), pelvis = -8, turn = 85, chest = -16, twist = 108, lead = P(.86f, .16f, .1f), rear = P(-.42f, -.02f, .2f), rearElbow = P(-1, .35f, .1f), leadFoot = P(.52f, 0), rearFoot = P(-.56f, 0, .1f), rearKnee = P(-.3f, 0, 1), leadHeel = -14, open = .0f },
+            hit = new() { hip = H(.34f, .58f), pelvis = 18, turn = 14, chest = 36, twist = -28, lead = P(-.80f, -.10f, -.3f), leadElbow = P(-.3f, .8f, -.4f), rear = P(1, .16f, 0), rearElbow = P(0, -.6f, .8f), leadFoot = P(.78f, 0, -.05f), rearFoot = P(-.92f, 0, .1f), rearHeel = 58, rearKnee = P(1, -.2f, .4f) },
+        },
+        // Rear overhand: comes down over the top.
+        ["hit3"] = new()
+        {
+            part = Blow.Part.RearHand, swing = 165,
+            coil = new() { hip = H(-.22f, .80f), pelvis = -10, turn = 80, chest = -26, twist = 104, lead = P(.80f, .05f, .1f), rear = P(-.55f, .55f, .3f), rearElbow = P(-.6f, .3f, .8f), leadFoot = P(.34f, .05f), leadHeel = 10, rearFoot = P(-.50f, 0, .1f), rearKnee = P(-.1f, 0, 1) },
+            way = new() { hip = H(.08f, .76f), pelvis = 6, turn = 45, chest = 8, twist = 40, lead = P(.2f, -.4f, -.2f), rear = P(.42f, .84f, .2f), rearElbow = P(-.2f, .5f, 1), leadFoot = P(.62f, 0), rearFoot = P(-.62f, 0, .1f), rearHeel = 36 },
+            hit = new() { hip = H(.34f, .58f), pelvis = 26, turn = 16, chest = 52, twist = -30, lead = P(-.70f, .20f, -.3f), leadElbow = P(-.2f, 1, -.3f), rear = P(.96f, .02f, 0), rearElbow = P(-.1f, .8f, .6f), leadFoot = P(.76f, 0, -.05f), rearFoot = P(-.88f, 0, .1f), rearHeel = 58 },
+        },
+        // Lead hook with a long step, wrung right through.
+        ["hit9"] = new()
+        {
+            part = Blow.Part.LeadHand, swing = -68,
+            coil = new() { hip = H(-.10f, .64f), pelvis = 14, turn = 30, chest = 24, twist = -18, roll = 6, lead = P(-.30f, -.30f, -.45f), leadElbow = P(-1, .1f, -.5f), rear = P(.42f, .15f, -.1f), leadFoot = P(.44f, 0), rearFoot = P(-.50f, 0, .1f), rearHeel = 26 },
+            way = new() { hip = H(.14f, .64f), pelvis = 8, turn = 62, chest = 10, twist = 50, lead = P(.30f, -.05f, -.85f), leadElbow = P(-.4f, .4f, -1), rear = P(.2f, .05f, .1f), leadFoot = P(.66f, 0), rearFoot = P(-.60f, 0, .1f), rearHeel = 40 },
+            hit = new() { hip = H(.24f, .62f), pelvis = 2, turn = 100, chest = 2, twist = 136, roll = -4, lead = P(.88f, .18f, .12f), leadElbow = P(.1f, .5f, -1), rear = P(-.55f, .10f, .2f), rearElbow = P(-.7f, .6f, .4f), leadFoot = P(.68f, 0, -.05f), rearFoot = P(-.70f, 0, .05f), rearHeel = 46, leadHeel = 16, leadKnee = P(.6f, 0, .8f) },
+        },
+        // Rear uppercut: from a deep crouch up on the toes.
+        ["hit8"] = new()
+        {
+            part = Blow.Part.RearHand, swing = 14,
+            coil = new() { hip = H(-.10f, .52f), pelvis = 16, turn = 74, chest = 40, twist = 92, roll = 8, lead = P(.44f, .22f, .1f), rear = P(-.12f, -.78f, .3f), rearElbow = P(-1, .1f, .3f), leadFoot = P(.48f, 0), rearFoot = P(-.46f, 0, .1f), rearHeel = 30 },
+            way = new() { hip = H(.12f, .74f), pelvis = 6, turn = 50, chest = 14, twist = 40, lead = P(.1f, -.2f, .1f), rear = P(.62f, -.32f, .2f), rearElbow = P(-.8f, -.8f, .3f), leadFoot = P(.46f, 0), rearFoot = P(-.46f, 0, .1f), rearHeel = 46 },
+            hit = new() { hip = H(.22f, 1.02f), pelvis = -6, turn = 26, chest = -26, twist = -20, lead = P(-.50f, -.62f, -.2f), leadElbow = P(-.8f, .2f, -.4f), rear = P(.44f, .86f, 0), rearElbow = P(.6f, -.6f, .5f), leadFoot = P(.30f, 0), leadHeel = 40, rearFoot = P(-.46f, .06f, .08f), rearHeel = 62 },
+        },
+        // Flying knee.
+        ["hit7"] = new()
+        {
+            part = Blow.Part.RearKnee, swing = 20,
+            coil = new() { hip = H(-.14f, .56f), pelvis = 18, turn = 50, chest = 38, twist = 44, lead = P(.66f, .30f, .1f), rear = P(.50f, .30f, -.1f), leadFoot = P(.34f, 0), rearFoot = P(-.56f, 0, .1f), rearHeel = 44, open = .8f },
+            hit = new() { hip = H(.22f, 1.02f), pelvis = -20, turn = 34, chest = -6, twist = 24, lead = P(.30f, -.62f, .15f), leadElbow = P(-1, .3f, 0), rear = P(-.46f, -.46f, .3f), rearElbow = P(-1, .5f, .3f), rearFoot = P(.10f, -.40f, 0), rearFree = 1, rearHeel = 46, rearKnee = P(1, .7f, .1f), leadFoot = P(-.50f, -.80f), leadFree = 1, leadHeel = 62, leadKnee = P(1, -.2f, .1f) },
+        },
+        // Roundhouse: rear leg around at the height of the ribs.
+        ["hit6"] = new()
+        {
+            part = Blow.Part.RearFoot, swing = 62,
+            coil = new() { hip = H(-.14f, .74f), pelvis = 6, turn = 80, chest = 22, twist = 96, lead = P(.62f, .10f, .1f), rear = P(-.40f, .30f, .3f), rearElbow = P(-1, 0, .4f), leadFoot = P(.24f, 0), rearFoot = P(-.60f, 0, .14f), rearHeel = 40 },
+            way = new() { hip = H(0, .92f), pelvis = -14, turn = 55, chest = -6, twist = 50, lead = P(.10f, -.4f, .1f), rear = P(-.30f, .1f, .4f), leadFoot = P(.04f, 0), leadHeel = 20, rearFoot = P(.10f, -.28f, .50f), rearFree = 1, rearHeel = 40, rearKnee = P(1, .4f, .6f) },
+            hit = new() { hip = H(.08f, .95f), pelvis = -36, turn = 30, chest = -56, twist = 34, lead = P(-.62f, -.55f, .1f), leadElbow = P(-.6f, -.4f, .6f), rear = P(-.70f, .34f, .35f), rearElbow = P(-.6f, .7f, .4f), leadFoot = P(.02f, 0), leadHeel = 30, leadKnee = P(.5f, 0, .9f), rearFoot = P(.96f, .24f, 0), rearFree = 1, rearHeel = 58, rearKnee = P(0, 1, .4f) },
+        },
+        // Side kick: the body lies flat behind the leg.
+        ["hit4"] = new()
+        {
+            part = Blow.Part.LeadFoot,
+            coil = new() { hip = H(-.10f, .80f), pelvis = -10, turn = 92, chest = 24, twist = 96, lead = P(.30f, .02f, .2f), rear = P(-.10f, .20f, .3f), leadFoot = P(.10f, -.34f, .1f), leadFree = 1, leadKnee = P(.8f, .9f, .2f), rearFoot = P(-.12f, 0), rearKnee = P(.4f, 0, 1) },
+            hit = new() { hip = H(.16f, .84f), pelvis = -52, turn = 100, chest = -78, twist = 104, lead = P(.50f, -.42f, .3f), leadElbow = P(.2f, -.4f, 1), rear = P(-.66f, .46f, .2f), rearElbow = P(-.6f, .4f, .8f), leadFoot = P(1, .10f, 0), leadFree = 1, leadHeel = -4, leadKnee = P(0, 1, .5f), rearFoot = P(-.10f, 0), rearHeel = 14, rearKnee = P(.2f, 0, 1) },
+        },
+        // The big one: straight up to the head, standing on the toes.
+        ["hit5"] = new()
+        {
+            part = Blow.Part.RearFoot, swing = 16,
+            coil = new() { hip = H(-.18f, .54f), pelvis = 20, turn = 70, chest = 46, twist = 84, roll = 6, lead = P(.50f, .02f, .1f), rear = P(-.50f, -.30f, .3f), rearElbow = P(-1, .3f, .2f), leadFoot = P(.28f, 0), rearFoot = P(-.70f, 0, .14f), rearHeel = 48 },
+            way = new() { hip = H(0, .92f), pelvis = -10, turn = 40, chest = 0, twist = 40, lead = P(-.1f, -.7f, .1f), rear = P(-.5f, -.2f, .3f), leadFoot = P(.02f, 0), leadHeel = 24, rearFoot = P(.34f, -.30f, .15f), rearFree = 1, rearHeel = 40, rearKnee = P(.7f, 1, .2f) },
+            hit = new() { hip = H(.10f, .99f), pelvis = -34, turn = 26, chest = -44, twist = 40, lead = P(-.42f, -.76f, .1f), leadElbow = P(-.8f, 0, .5f), rear = P(-.88f, .10f, .3f), rearElbow = P(-.3f, .8f, .4f), leadFoot = P(0, 0), leadHeel = 36, leadKnee = P(.6f, 0, .8f), rearFoot = P(.72f, .68f, 0), rearFree = 1, rearHeel = 62, rearKnee = P(-.6f, .8f, .4f) },
+        },
+    };
+
+    public static Blow Find(string name) => name != null && blows.TryGetValue(name, out var b) ? b : null;
+}
+
+/// <summary>Puts the bones of a body into key poses. Works on every body of the same build, facing left or right.</summary>
+public class Poser
+{
+    readonly Transform root; readonly Animator body; readonly Dictionary<HumanBodyBones, (Transform bone, Quaternion rest)> all = new();
+    readonly List<(Transform bone, Quaternion rest)> leftFingers = new(), rightFingers = new();
+    readonly Dictionary<HumanBodyBones, Quaternion> line = new();                                 // direction of a limb bone and of its joint in the rest pose
+    readonly float leg, arm, ankle, foot; readonly Vector3 socket;                              // socket: from the hips bone to the middle of the hip joints
+
+    static readonly HumanBodyBones[] Trunk = { HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.UpperChest, HumanBodyBones.LeftShoulder, HumanBodyBones.RightShoulder };
+    static readonly HumanBodyBones[] Left = { HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.LeftToes };
+    static readonly HumanBodyBones[] Right = { HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, HumanBodyBones.RightToes };
+
+    /// <summary>To be made while the body still stands in its rest pose.</summary>
+    public Poser(Animator a)
+    {
+        body = a; root = a.transform; var back = Quaternion.Inverse(root.rotation);
+        void Keep(HumanBodyBones b) { var t = a.GetBoneTransform(b); if (t) all[b] = (t, back * t.rotation); }
+        foreach (var list in new[] { Trunk, Left, Right }) foreach (var b in list) Keep(b);
+        foreach (var s in new[] { Left, Right })
+            foreach (var (i, hint) in new[] { (0, Vector3.back), (1, Vector3.back), (3, Vector3.forward), (4, Vector3.forward) }) line[s[i]] = Quaternion.Inverse(Quaternion.LookRotation(back * (At(s[i + 1]) - At(s[i])), hint));
+        leg = Vector3.Distance(At(Left[3]), At(Left[4])) + Vector3.Distance(At(Left[4]), At(Left[5])); arm = Vector3.Distance(At(Left[0]), At(Left[1])) + Vector3.Distance(At(Left[1]), At(Left[2]));
+        ankle = At(Left[5]).y - root.position.y; foot = all.ContainsKey(Left[6]) ? Vector3.Distance(At(Left[5]), At(Left[6])) : .1f;
+        socket = back * ((At(Left[3]) + At(Right[3])) / 2 - At(HumanBodyBones.Hips));
+        for (var b = HumanBodyBones.LeftThumbProximal; b <= HumanBodyBones.RightLittleDistal; b++) { var t = a.GetBoneTransform(b); if (t) (b < HumanBodyBones.RightThumbProximal ? leftFingers : rightFingers).Add((t, t.localRotation)); }
+    }
+
+    Vector3 At(HumanBodyBones b) => body.GetBoneTransform(b).position;
+
+    /// <summary>The bone a blow hits with, for the side she faces now.</summary>
+    public static HumanBodyBones Bone(Blow.Part part, bool right) => part switch
+    {
+        Blow.Part.LeadHand => right ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand, Blow.Part.RearHand => right ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand,
+        Blow.Part.LeadKnee => right ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg, Blow.Part.RearKnee => right ? HumanBodyBones.RightLowerLeg : HumanBodyBones.LeftLowerLeg,
+        Blow.Part.LeadFoot => right ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot, _ => right ? HumanBodyBones.RightFoot : HumanBodyBones.LeftFoot,
+    };
+
+    /// <summary>How far a blow reaches in front of the body, metres.</summary>
+    public float Reach(Blow b)
+    {
+        var hips = body.GetBoneTransform(HumanBodyBones.Hips); var at = hips.localPosition; var old = new List<(Transform, Quaternion)>(); foreach (var (t, _) in all.Values) old.Add((t, t.localRotation));
+        Apply(b.hit, 1, 0); float far = Vector3.Dot(At(Bone(b.part, root.forward.x >= 0)) - root.position, root.forward);
+        hips.localPosition = at; foreach (var (t, q) in old) t.localRotation = q;
+        return far;
+    }
+
+    readonly Dictionary<HumanBodyBones, Quaternion> was = new();
+
+    /// <summary>share: how much of the recorded pose is replaced. lift: metres off the floor.</summary>
+    public void Apply(Pose p, float share, float lift)
+    {
+        if (share <= 0) return;
+        Vector3 ahead = root.forward, up = Vector3.up, near = Vector3.back, from = root.position + up * lift;
+        Vector3 World(Vector3 v) => ahead * v.x + up * v.y + near * v.z;
+        Quaternion Flat(float turn) => Quaternion.LookRotation(ahead * Mathf.Cos(turn * Mathf.Deg2Rad) + near * Mathf.Sin(turn * Mathf.Deg2Rad), up);
+        Quaternion Frame(float lean, float turn) => Quaternion.AngleAxis(lean, Vector3.Cross(up, ahead)) * Quaternion.AngleAxis(p.roll, Vector3.Cross(up, near)) * Flat(turn);
+        was.Clear(); foreach (var b in all) was[b.Key] = b.Value.bone.rotation;
+        void Put(HumanBodyBones b, Quaternion q) { if (all.TryGetValue(b, out var t)) t.bone.rotation = share >= 1 ? q * t.rest : Quaternion.Slerp(was[b], q * t.rest, share); }
+
+        var hips = all[HumanBodyBones.Hips].bone; var low = Frame(p.pelvis, p.turn);
+        hips.position = Vector3.Lerp(hips.position, from + ahead * (p.hip.x * leg) + up * (p.hip.y * leg + ankle) - low * socket, share);
+        Quaternion Between(float t) => Frame(Mathf.LerpUnclamped(p.pelvis, p.chest, t), Mathf.LerpUnclamped(p.turn, p.twist, t));
+        Put(HumanBodyBones.Hips, low); Put(HumanBodyBones.Spine, Between(.35f)); Put(HumanBodyBones.Chest, Between(.7f)); Put(HumanBodyBones.UpperChest, Between(1));
+        bool right = ahead.x >= 0; HumanBodyBones[] lead = right ? Left : Right, rear = right ? Right : Left;
+
+        void Arm(HumanBodyBones[] s, HumanBodyBones shoulder, Vector3 hand, Vector3 elbow)
+        {
+            var way = World(hand); var top = Between(1);
+            if (all.ContainsKey(shoulder))                                                       // the shoulder goes some way with the arm
+            {
+                Put(shoulder, top); var bone = all[shoulder].bone; var side = all[s[0]].bone.position - bone.position;
+                bone.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(side, way), .26f * share * Mathf.Clamp01(way.magnitude)) * bone.rotation;
+            }
+            Bend(s[0], s[1], s[2], all[s[0]].bone.position + way * arm, World(elbow), out var fore); Put(s[2], fore * line[s[1]]);
+        }
+        void Leg(HumanBodyBones[] s, Vector3 spot, Vector3 knee, float heel, float free)
+        {
+            var hip = all[s[3]].bone.position; var toes = World(new Vector3(knee.x, 0, knee.z)); if (toes.sqrMagnitude < .01f) toes = ahead;
+            float a = Mathf.Max(0, heel) * Mathf.Deg2Rad; var flat = Quaternion.LookRotation(toes, up);
+            var floor = from + World(spot) * leg + up * (ankle + Mathf.Sin(a) * foot) + flat * Vector3.forward * ((1 - Mathf.Cos(a)) * foot);
+            Bend(s[3], s[4], s[5], Vector3.Lerp(floor, hip + World(spot) * leg, free), World(knee), out var shin);
+            var hang = Quaternion.AngleAxis(heel, shin * Vector3.right) * shin * line[s[4]]; var stand = flat * Quaternion.Euler(heel, 0, 0);
+            Put(s[5], Quaternion.Slerp(stand, hang, free)); Put(s[6], Quaternion.Slerp(heel > 0 ? flat : stand, hang, free));
+        }
+        void Bend(HumanBodyBones upper, HumanBodyBones lower, HumanBodyBones end, Vector3 goal, Vector3 hint, out Quaternion last)
+        {
+            Vector3 a = all[upper].bone.position, way = goal - a; float x = Vector3.Distance(a, all[lower].bone.position), y = Vector3.Distance(all[lower].bone.position, all[end].bone.position), d = Mathf.Clamp(way.magnitude, Mathf.Abs(x - y) + .02f, (x + y) * .998f);
+            way = way.sqrMagnitude > 1e-6f ? way.normalized : ahead; hint = Vector3.ProjectOnPlane(hint, way); hint = hint.sqrMagnitude > 1e-5f ? hint.normalized : Vector3.ProjectOnPlane(near, way).normalized;
+            float c = Mathf.Clamp((x * x + d * d - y * y) / (2 * x * d), -1, 1); var joint = way * (c * x) + hint * (Mathf.Sqrt(1 - c * c) * x);
+            Put(upper, Quaternion.LookRotation(joint, hint) * line[upper]); last = Quaternion.LookRotation(way * d - joint, hint); Put(lower, last * line[lower]);
+        }
+
+        Arm(lead, right ? HumanBodyBones.LeftShoulder : HumanBodyBones.RightShoulder, p.lead, p.leadElbow); Arm(rear, right ? HumanBodyBones.RightShoulder : HumanBodyBones.LeftShoulder, p.rear, p.rearElbow);
+        Leg(lead, p.leadFoot, p.leadKnee, p.leadHeel, p.leadFree); Leg(rear, p.rearFoot, p.rearKnee, p.rearHeel, p.rearFree);
+        if (p.open > 0) foreach (var list in new[] { leftFingers, rightFingers }) foreach (var (t, rest) in list) t.localRotation = Quaternion.Slerp(t.localRotation, rest, p.open * share * .85f);
+    }
+}

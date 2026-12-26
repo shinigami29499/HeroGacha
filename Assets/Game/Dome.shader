@@ -36,7 +36,7 @@ Shader "Game/Dome"
             }
             half4 frag(V i) : SV_Target
             {
-                float own = i.uv.y, d = i.uv.x, e = fwidth(d) + .002, b = _Burst.z; half away = _Side > 1.5 ? 0 : 1;                                   // away: the half behind her
+                float round_ = length(i.q), own = i.uv.y, d = max(i.uv.x, round_ + .07), e = fwidth(d) + .002, b = _Burst.z; half away = _Side > 1.5 ? 0 : 1;                                   // away: the half behind her
                 float n = Noise(i.w.xy * 4 + i.w.z * 3 + own * 20), face = abs(dot(normalize(i.n), float3(0, 0, 1))), rim = smoothstep(.42, .12, face);
                 float near = _Burst.w * _Burst.w * smoothstep(.85, .1, distance(i.w, _HitAt.xyz)), wave = _Burst.w * smoothstep(.16, 0, abs(distance(i.w, _HitAt.xyz) - (1 - _Burst.w) * 2.6));
                 half3 deep = _Edge.rgb * .34 + half3(.03, .0, .0);
@@ -47,7 +47,7 @@ Shader "Game/Dome"
                 half line_ = max(frame, max(rune * (away > .5 ? 1 : .8), inner * (away > .5 ? .8 : 0))); half3 bright = lerp(_Core.rgb, _Core.rgb + .7, frame * step(.93, d));
                 c = lerp(c, bright * (away > .5 ? .55 : 1), line_); a = max(a, line_ * (away > .5 ? .8 : 1));
                 half hot = saturate(near * 1.3) + wave; c = lerp(c, _Core.rgb + .9, step(.70, hot)); c = lerp(c, _Core.rgb, step(.25, hot) * step(hot, .70) * (1 - line_)); a = max(a, step(.25, hot) * .85);
-                clip(1.02 - b - n * b); a = max(a, step(.05, b) * .9);                                        // broken plates are solid and eaten away
+                clip(.95 - round_); clip(1.02 - b - n * b); a = max(a, step(.05, b) * .9);                                        // broken plates are solid and eaten away
                 return half4(lerp(c, 1, _Impact) * a, a);
             }
             ENDHLSL

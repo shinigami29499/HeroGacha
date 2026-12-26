@@ -6,7 +6,7 @@ Read START.md first: what the owner wants, what failed before, and the first goa
 
 ## Rules
 
-- Never draw, pose or animate a battle hero ourselves. Battle animation is ready-made. Still card art may be drafted with a picture model.
+- Battle motion: recordings for the basics, own key poses in code for the rest (owner, 26 December 2026: "no limit" on motion). Still card art may be drafted with a picture model.
 - Style like Chaos Zero Nightmare's battle and card art, but our own designs. No copies of its characters. Heroes are adults, never sexualised.
 - Read the licence of every asset before adding it and note it in ASSETS.md.
 - Show the owner the running game, not only pictures. They judge each step before the next one starts.

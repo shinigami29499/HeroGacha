@@ -60,6 +60,7 @@ public class Hero : Fighter
 
     public bool CanCounter => open > 0 && prey && prey.Alive;
     public bool Guarding => guard >= 0 && Alive;
+    protected override Pose Shelter => Poses.Dome;
     public static int Blocks, Dodges, Counters, Deflects;       // for the checks
 
     protected override bool Parry(Fighter by, Strike s, Vector3 point)
@@ -268,7 +269,7 @@ public class Hero : Fighter
         var foe = at ? at : (Mathf.Abs(stick) > .25f ? Nearest(3.6f, Mathf.Sign(stick)) : null) ?? Nearest(3.2f, Mathf.Sign(transform.forward.x)) ?? Nearest(3.6f);
         target = s.stay ? null : foe;
         if (foe && s.stay) Face(foe.transform.position - transform.position);
-        else if (foe) { var to = foe.transform.position - transform.position; to.y = to.z = 0; if (to.x == 0) to.x = .01f; transform.rotation = Quaternion.LookRotation(to); s.step = Mathf.Clamp(to.magnitude - set.Find(s.name).reach - .22f, -.55f, at ? 4.5f : 2.6f); } // too near: slide back a little
+        else if (foe) { var to = foe.transform.position - transform.position; to.y = to.z = 0; if (to.x == 0) to.x = .01f; transform.rotation = Quaternion.LookRotation(to); s.step = Mathf.Clamp(to.magnitude - Reach(s.name) - .22f, -.55f, at ? 4.5f : 2.6f); } // too near: slide back a little
         Begin(s);
     }
 }

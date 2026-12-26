@@ -106,7 +106,7 @@ public class Foe : Fighter
             wait = Random.Range(1.2f, 2.6f); Fx.Warn(transform.position + Vector3.up * 1.5f); target = hero;
             if (blow < 0) blow = Random.Range(0, Blows.Length);
             var s = Blows[blow++ % Blows.Length]; if (!Has(s.name)) s.name = "hit3";
-            s.step = Mathf.Clamp(far - set.Find(s.name).reach - .22f, 0, 1.7f);
+            s.step = Mathf.Clamp(far - Reach(s.name) - .22f, 0, 1.7f);
             Begin(s); return;
         }
         if (hero.Alive && far is > 2.2f and < 5.5f && shoot <= 0 && Time.time > quiet) { Shoot(); return; }
