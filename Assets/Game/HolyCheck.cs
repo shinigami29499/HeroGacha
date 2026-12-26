@@ -45,6 +45,7 @@ public static class HolyCheck
         // Sanctuary, with an enemy at her side. From here on nobody uses a skill by himself.
         Hero.Plain = true; his = .5f; yield return Free(); var foe = Someone(); if (!foe) { log.WriteLine("celeste: WRONG, no enemy left"); yield break; }
         foe.Put(Beside(.9f)); Nurse(); healer.Pray(false); int warded = 0; foreach (var h in Hero.Team) if (h.Sheltered) warded++; bool dizzy = foe.Dizzy; float had = healer.Health; healer.Hurt(foe, Blow(20), healer.transform.position + Vector3.up * .7f); float lost = had - healer.Health; yield return Pass(.4f); float off = Gap(foe, healer); yield return shot("celeste1");
+        bool behind = healer.Sheltered; had = healer.Health; Weather.Smite(healer.transform.position); log.WriteLine($"celeste, lightning on Sanctuary: took {had - healer.Health:0.0}, stunned {healer.Stunned} {Say(behind && had - healer.Health < .01f && !healer.Stunned)}");
         float up = 0; for (float from = Time.time; healer.Sheltered && Time.time - from < 5;) { Nurse(); yield return null; up = Time.time - from; }
         log.WriteLine($"celeste, Sanctuary: around {warded} {Say(warded == 2)}, enemy beside her stunned {Say(dizzy)} and {off:0.0} m away {Say(off > 1.2f)}, a blow took {lost:0.0} {Say(lost < .01f)}, gone after {up + .47f:0.0} s {Say(up is > 1.8f and < 3.1f)}");
 
@@ -54,6 +55,9 @@ public static class HolyCheck
         yield return Pass(.2f); yield return shot("celeste2"); yield return Pass(1.1f); healer.Ignite(foe, .4f, full); for (float from = Time.time; Hero.Vows - vows < 2 && Time.time - from < 1;) { Nurse(); yield return null; } float second = healer.Health / all; yield return Pass(1.3f);
         for (float from = Time.time; healer.Safe && Time.time - from < 2;) { Nurse(); yield return null; } float before = healer.Health; healer.Take(foe, new Fighter.Strike { damage = 5 }, healer.transform.position + Vector3.up * .7f); float small = before - healer.Health;
         log.WriteLine($"celeste, Unbroken Vow: a deadly blow stops at {first * 100:0} % {Say(Mathf.Abs(first - .66f) < .01f)}, she stands {Say(stands)}, the enemy beside her is stunned {Say(thrown)}, a second blow leaves {kept * 100:0} % {Say(Mathf.Abs(kept - first) < .001f)}; burning stops at {second * 100:0} % {Say(second is > .32f and < .35f)}; vows {Hero.Vows - vows} {Say(Hero.Vows - vows == 2)}, afterwards a small blow takes {small:0.0} {Say(small > 1)}, waits {healer.VowWait(1):0} and {healer.VowWait(2):0} s {Say(healer.VowWait(1) > 35 && healer.VowWait(2) > 35)}");
+
+        // The same line, reached by lightning: it stops the loss and does not stun her.
+        healer.Renew(); healer.Leave(.7f); bool open = !healer.Safe; vows = Hero.Vows; Weather.Smite(healer.transform.position); log.WriteLine($"celeste, lightning on Unbroken Vow: stops at {healer.Health / all * 100:0} % {Say(open && Hero.Vows - vows == 1 && Mathf.Abs(healer.Health / all - .66f) < .01f)}, she stands {Say(!healer.Stunned && !healer.Lying)}");
 
         // Return to Light for one who has fallen.
         hers = 1; his = -1; yield return Free(); foe = Someone(); for (float from = Time.time; ally.Safe && Time.time - from < 3;) { Nurse(); yield return null; }

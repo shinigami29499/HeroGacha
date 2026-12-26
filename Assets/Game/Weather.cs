@@ -105,7 +105,7 @@ public class Weather : MonoBehaviour
     void Line(int i, Vector3[] p, float wide, float thin = .35f) { var l = lines[i]; l.positionCount = p.Length; l.SetPositions(p); l.widthMultiplier = wide; l.widthCurve = AnimationCurve.Linear(0, 1, 1, thin); }
     void Bright(int from, int to, float a) { a = Mathf.Clamp01(a); for (int i = from; i < to; i++) { lines[i].enabled = a > .02f; lines[i].startColor = lines[i].endColor = new Color(1, 1, 1, a); } }
 
-    /// <summary>It gathers over a spot, comes down, bursts the floor and throws down everybody who stands there, enemies and heroes. A standing Fire Dome holds it off.</summary>
+    /// <summary>It gathers over a spot, comes down, bursts the floor and throws down everybody who stands there, enemies and heroes. A standing Fire Dome or Sanctuary holds it off.</summary>
     IEnumerator Thunderbolt(Vector3 mid)
     {
         Foe aim = null; foreach (var f in Fighter.All) if (f is Foe e && e.Alive && (e.transform.position - mid).magnitude < 5.5f && (!aim || Random.value < .4f)) aim = e;
@@ -132,11 +132,13 @@ public class Weather : MonoBehaviour
         foreach (var f in Fighter.All.ToArray())
         {
             if (!f.Alive || f.Safe) continue; var d = f.transform.position - foot; d.y = 0; if (d.magnitude > 1.9f) continue; var high = f.transform.position + Vector3.up * .7f;
-            if (f is Hero { Guarding: true } h) { Fx.Block(high, Vector3.up, true, h); continue; } if (f is Hero) Burnt++; else Hits++;
-            f.Take(f is Hero ? f : by, new Fighter.Strike { damage = f.maxHealth * .28f, freeze = .1f, push = 4, heavy = true, weight = 1 }, high); if (f.Alive) f.Stagger((d.sqrMagnitude < .01f ? Vector3.right : d.normalized) * 3.2f, 1.6f);
+            if (f is Hero { Guarding: true } h) { Fx.Block(high, Vector3.up, true, h); continue; } var hero = f as Hero; if (hero && hero.Warded(hero)) continue; if (hero) Burnt++; else Hits++;
+            f.Take(f is Hero ? f : by, new Fighter.Strike { damage = f.maxHealth * .28f, freeze = .1f, push = 4, heavy = true, weight = 1 }, high); if (f.Alive && !f.Safe) f.Stagger((d.sqrMagnitude < .01f ? Vector3.right : d.normalized) * 3.2f, 1.6f);          // safe now: Unbroken Vow has held, and she stands
         }
     }
 
+    /// <summary>Only for checks: what lightning does to everybody at this place, at once and without the bolt.</summary>
+    public static void Smite(Vector3 at) { if (one) { at.y = 0; one.foot = at; one.Impact(); } }
     /// <summary>Only for checks: lightning now, and where.</summary>
     public static void Thunder(Vector3? at = null) { if (one) { one.next = 0; one.wish = at; } }
     Vector3? wish;
