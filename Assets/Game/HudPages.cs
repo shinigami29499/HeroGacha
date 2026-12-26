@@ -24,7 +24,7 @@ public partial class Hud
     /// <summary>Left what to do (play, team), right how it looks (settings, weather). Wide instead of high, so that everything stays large enough for a thumb.</summary>
     void Menu()
     {
-        const float half = 550; var p = Panel("Pause", 1240, 700, "Paused", out menuBack); menu = (RectTransform)p.parent;
+        const float half = 550; var p = Panel("Pause", 1240, 700, "Paused", out menuBack); menu = (RectTransform)p.parent; NewNotice("pause", menu, 700); Word(At(p, 880, 34, 300, 40), Updates.Installed, 20, Lead, TextAnchor.MiddleRight, dark: false);
         Flat(At(p, 50, 118, 1140, 62), Plate).Round(6); Word(At(p, 74, 118, 120, 62), "Round", 25, Lead, dark: false); menuRound = Number(At(p, 380, 134, 194, 30), "1", Ink, 1); Flat(At(p, 619, 132, 2, 34), Hair); Word(At(p, 664, 118, 120, 62), "Best", 25, Lead, dark: false); menuBest = Number(At(p, 970, 134, 194, 30), "1", Fire, 1);
         var left = At(p, 50, 0, half, 700); Pill(left, 208, half, "play", "Resume", true, "resume", () => Open("")); Pill(left, 310, half, "again", "Start again", false, "restart", Again); Divider(left, 422, half - 40); Pill(left, 458, half, "heroes", "Heroes", false, "heroes", () => Open("heroes")); Pill(left, 560, half, "melee", "Team positions", false, "team", () => Open("team"));
         Switch(208, "Damage numbers", "numbers", () => Texts.Numbers, on => Texts.Numbers = on); Switch(290, "Status words", "words", () => Texts.Words, on => Texts.Words = on); Switch(372, "Screen shake", "shake", () => FollowCam.Shaking, on => FollowCam.Shaking = on);
@@ -44,7 +44,7 @@ public partial class Hud
 
     void End()
     {
-        var p = Panel("End", 660, 520, "Defeated", out endBack); end = (RectTransform)p.parent; Word(At(p, 0, 124, 660, 30), "ROUND", 24, Lead, TextAnchor.MiddleCenter, true, false); endRound = Number(At(p, 0, 164, 660, 116), "1", Ink, .5f); Flat(At(p, 80, 221, 130, 2), Hair); Flat(At(p, 450, 221, 130, 2), Hair);
+        var p = Panel("End", 660, 520, "Defeated", out endBack); end = (RectTransform)p.parent; NewNotice("end", end, 520); Word(At(p, 0, 124, 660, 30), "ROUND", 24, Lead, TextAnchor.MiddleCenter, true, false); endRound = Number(At(p, 0, 164, 660, 116), "1", Ink, .5f); Flat(At(p, 80, 221, 130, 2), Hair); Flat(At(p, 450, 221, 130, 2), Hair);
         endBest = Word(At(p, 0, 298, 660, 40), "", 27, Fire, TextAnchor.MiddleCenter, true, false); Pill(p, 378, 560, "again", "Fight again", true, "again", Again);
     }
 }

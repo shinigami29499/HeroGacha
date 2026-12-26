@@ -14,6 +14,9 @@ public partial class Hud
     static readonly Dictionary<string, bool> moves = new();      // which cards can move; asked once, false also after something went wrong
     static readonly HashSet<string> broken = new();   // cards that should move and could not
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Fresh() { moves.Clear(); broken.Clear(); }          // the editor keeps them from the last run
+    /// <summary>Whether large cards move. Off: they were black in the game (27 December 2026) and the cure is not seen in Unity yet; everybody has the still drawing and nothing is loaded.</summary>
+    public static readonly bool Lively = false;
+    const float Alike = 20;                           // so far, of 255, the first picture may be from the drawing; a good one is below 6, a black one above 80, one upside down above 50
     const float Coming = .4f, Beat = 1 / 30f;         // seconds until the moving card covers the drawing; seconds from one picture to the next
     const int FilmW = 668, FilmH = 1156;              // like the drawing "portrait"
     float held_ = -1;                                 // only for checks: the moment that is held, below 0 none
@@ -33,7 +36,7 @@ public partial class Hud
         if (best != null && reel?.file == best.loop) return; if (reel != null) { spent.Add(reel); reel = null; }
         if (best != null && !Saving) reel = Thread(best.loop);
     }
-    static bool Moves(string file) { if (moves.TryGetValue(file, out bool can)) return can; var t = Resources.Load<TextAsset>(file); moves[file] = can = t; if (t) Resources.UnloadAsset(t); return can; }
+    static bool Moves(string file) { if (!Lively) return false; if (moves.TryGetValue(file, out bool can)) return can; var t = Resources.Load<TextAsset>(file); moves[file] = can = t; if (t) Resources.UnloadAsset(t); return can; }
     static void Fail(string file, string why) { Debug.LogWarning($"Moving card {file}: {why}, the drawing stays"); moves[file] = false; broken.Add(file); }
 
     Reel Thread(string file)
@@ -48,8 +51,10 @@ public partial class Hud
     {
         if (r.stage == null)
         {
-            if (!r.load.isDone) return; r.layers = r.load.asset as Texture; var look = Resources.Load<Shader>("Puppet"); if (!r.layers || !look || !look.isSupported) { Fail(r.file, r.layers ? "the shader does not work here" : "no picture"); return; }
-            r.stage = new Stage(r.puppet, r.layers, look, FilmW, FilmH); r.into = r.stage.Into; r.stage.Draw(r.now); r.count = 1; r.runs = true; return;
+            if (!r.load.isDone || !larges.Exists(l => l.loop == r.file && l.held)) return; r.layers = r.load.asset as Texture; var look = Resources.Load<Shader>("Puppet"); if (!r.layers || !look || !look.isSupported) { Fail(r.file, r.layers ? "the shader does not work here" : "no picture"); return; }
+            r.stage = new Stage(r.puppet, r.layers, look, FilmW, FilmH); r.into = r.stage.Into; r.stage.Draw(r.now); r.count = 1;
+            // Never a black card: before anybody sees it, the first picture is held against the drawing it is to cover.
+            float off = Apart(r); if (off > Alike) { Fail(r.file, $"its first picture is {off:0} of 255 from the drawing"); return; } r.runs = true; return;
         }
         r.since += Time.captureFramerate > 0 ? Tick : Mathf.Min(Time.unscaledDeltaTime, .1f); if (r.since < Beat * .9f && held_ < 0) return; r.now = held_ >= 0 ? held_ : (r.now + r.since / r.puppet.Seconds) % 1; r.since = 0; r.stage.Draw(r.now); r.count++;
     }
@@ -100,7 +105,11 @@ public partial class Hud
     /// <summary>Only for checks: how far the moving card, at its first moment, is from the drawing below it: mean difference of 255 over a small copy. A picture upside down, empty or in wrong colours gives a large number. -1 if none runs.</summary>
     public static float Unlike()
     {
-        var r = one.reel; if (r is not { runs: true }) return -1; Texture still = null; foreach (var l in one.larges) if (l.loop == r.file && l.held) still = l.held; if (!still) return -1; r.stage.Draw(r.puppet.Start); var a = Small_(r.into, RenderTextureReadWrite.Linear); var b = Small_(still, RenderTextureReadWrite.sRGB); r.stage.Draw(r.now);
+        var r = one.reel; return r is { runs: true } ? one.Apart(r) : -1;
+    }
+    float Apart(Reel r)
+    {
+        Texture still = null; foreach (var l in larges) if (l.loop == r.file && l.held) still = l.held; if (!still) return -1; r.stage.Draw(r.puppet.Start); var a = Small_(r.into, RenderTextureReadWrite.Linear); var b = Small_(still, RenderTextureReadWrite.sRGB); r.stage.Draw(r.now);
         float sum = 0; for (int i = 0; i < a.Length; i++) sum += Mathf.Abs(a[i].r - b[i].r) + Mathf.Abs(a[i].g - b[i].g) + Mathf.Abs(a[i].b - b[i].b); return sum / a.Length / 3;
         static Color32[] Small_(Texture from, RenderTextureReadWrite how) { var to = RenderTexture.GetTemporary(84, 144, 0, RenderTextureFormat.ARGB32, how); var old = RenderTexture.active; Graphics.Blit(from, to); RenderTexture.active = to; var t = new Texture2D(84, 144, TextureFormat.RGBA32, false, how == RenderTextureReadWrite.Linear); t.ReadPixels(new Rect(0, 0, 84, 144), 0, 0); t.Apply(); RenderTexture.active = old; RenderTexture.ReleaseTemporary(to); var p = t.GetPixels32(); Destroy(t); return p; }
     }

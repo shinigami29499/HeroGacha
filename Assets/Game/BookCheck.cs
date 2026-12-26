@@ -15,7 +15,7 @@ public static class BookCheck
     /// <param name="mean">Takes the screen into a picture and gives its mean brightness, 0 to 255.</param>
     public static IEnumerator Run(StringWriter log, Func<string, string> touch, Func<string, IEnumerator> shot, Func<Texture2D, float> mean)
     {
-        yield return Soft(log, mean, touch);
+        yield return Soft(log, mean, touch); yield return Notice(log, touch, shot);
         log.WriteLine($"gallery, {touch("heroes")}"); yield return null; yield return null; var who = Hud.Heroes; var hung = Hud.Larges("heroes"); log.WriteLine($"gallery: {who.Count} heroes, large pictures {hung.drawn} of {hung.all} {Say(hung.all == hung.drawn && (who.Count > 8 || hung.all == who.Count))}"); yield return shot("gallery");
         // Each hero out of the gallery, then along the small portraits, and once around by pushing the card.
         foreach (var job in who) { string s = touch("hero" + job); yield return null; yield return null; var p = Hud.Larges(); bool good = Hud.Page == "hero" && Hud.Shown == job && p.all == p.drawn; yield return shot("hero-" + job); string t = touch("back"); yield return null; log.WriteLine($"gallery, {s}, pictures {p.drawn} of {p.all}, {t} to {Hud.Page} {Say(good && Hud.Page == "heroes")}"); }
@@ -83,10 +83,21 @@ public static class BookCheck
         log.WriteLine($"page, {touch("back")}"); yield return null; yield return null; log.WriteLine($"gallery, {touch("back")}, {Hud.Page} {Say(Hud.Page == "pause")}"); yield return null;
     }
 
+    /// <summary>The notice of a new version, played by Logs/update.txt: there on the menu, loads, can be installed, gone in the fight. Begins and ends in the pause menu.</summary>
+    static IEnumerator Notice(StringWriter log, Func<string, string> touch, Func<string, IEnumerator> shot)
+    {
+        IEnumerator Until(Func<bool> done, float seconds) { float t = Time.realtimeSinceStartup; while (!done() && Time.realtimeSinceStartup - t < seconds) yield return null; }
+        if (Updates.Now == Updates.Step.None) { log.WriteLine($"notice: nothing new, not judged; seen {Hud.Noted.seen} {Say(!Hud.Noted.seen)}"); yield break; }
+        yield return Until(() => Hud.Noted.seen, 2); var n = Hud.Noted; log.WriteLine($"notice: \"{n.words}\" {Say(n.seen && n.inside)}"); yield return shot("notice");
+        if (Updates.Now is Updates.Step.Offer or Updates.Step.Failed) { string s = touch("pauseUpdate"); yield return Until(() => Updates.Share > .3f || Updates.Now != Updates.Step.Loading, 8); yield return Until(() => false, .3f); n = Hud.Noted; log.WriteLine($"notice, {s}: \"{n.words}\" {Say(Updates.Now is Updates.Step.Loading or Updates.Step.Failed)}"); yield return shot("notice-load"); }
+        Hud.Open(""); yield return Until(() => !Hud.Fading, 2); yield return null; bool none = !Hud.Noted.seen; Hud.Open("pause"); yield return Until(() => !Hud.Fading, 2); yield return null; log.WriteLine($"notice, in the fight: none {Say(none)}");
+    }
+
     /// <summary>The large card that moves: comes over the drawing, goes on, also while the time of the game stands still, is the only one, and is gone from the memory after the page. Begins and ends on the page of a hero.</summary>
     static IEnumerator Moving(StringWriter log, Func<string, string> touch, Func<string, IEnumerator> shot)
     {
         IEnumerator Until(Func<bool> done, float seconds) { float t = Time.realtimeSinceStartup; int i = 0; while (!done() && (Time.realtimeSinceStartup - t < seconds || i < 30)) { i++; yield return null; } }
+        if (!Hud.Lively) { foreach (var job in Hud.Heroes) { Hud.Turn(job); yield return null; } for (int i = 0; i < 30; i++) yield return null; var none = Hud.Films("hero"); log.WriteLine($"moving card: switched off (Hud.Lively), the drawing stays, in memory {none.held} {Say(none.file == "" && none.held == 0)}"); yield break; }
         foreach (var job in Hud.Heroes)
         {
             Hud.Turn(job); yield return null; var f = Hud.Films("hero"); if (f.file == "") { log.WriteLine($"moving card, {Hud.Shown}: none, the drawing stays{(Hud.Broken == "" ? "" : ", failed: " + Hud.Broken + " WRONG")}"); continue; }
