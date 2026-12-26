@@ -83,7 +83,7 @@ public class Fx : MonoBehaviour
         dust = Balls("Dust", puff, 90); blast = Balls("Blast", fire, 80); smoke = Balls("Smoke", fume, 110); var swell = smoke.sizeOverLifetime; swell.size = new ParticleSystem.MinMaxCurve(1, new AnimationCurve(new Keyframe(0, .35f, 0, 3), new Keyframe(.35f, .9f), new Keyframe(1, 1.35f))); plates = Forge.Plates(); fist = Forge.Fist(); slowTo = 1; slowLeft = 0; Paused = false; gameObject.AddComponent<Blaze>().skin = flame;
         bowl = Turned(48, 14, t => new Vector2(Mathf.Cos(t * Mathf.PI * .5f), Mathf.Sin(t * Mathf.PI * .5f))); flash = Quad(); star = Star(); pyre = Turned(32, 14, t => new Vector2(.66f * Mathf.Sin(Mathf.PI * Mathf.Pow(t, .42f)) * (1 - .45f * t), t * 2.7f));          // a closed drop, so no ring is seen from above
         plane = new Mesh { vertices = new[] { new Vector3(-.5f, -.5f), new Vector3(-.5f, .5f), new Vector3(.5f, .5f), new Vector3(.5f, -.5f) }, triangles = new[] { 0, 1, 2, 0, 2, 3 }, bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f) };
-        Crater.Begin(gameObject, crater); Marks.Begin(gameObject, crater); if (surge) roll = Roller();
+        Crater.Begin(gameObject, crater); Marks.Begin(gameObject, crater); if (surge) roll = Roller(); Hitmarks.Begin(gameObject);
         UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += DrawTrail;
     }
 
@@ -195,7 +195,7 @@ public class Fx : MonoBehaviour
         one.sparks.Emit(new ParticleSystem.EmitParams { startColor = Warm(tone) }, heavy ? 8 + 3 * weight : 4);
         Flakes(at, away, tone, heavy ? 10 + 5 * weight : 4, size * .4f);
         Blaze.Burst(at, away, heavy ? 11 + 2 * weight : 7, size, heavy ? .46f : .30f, cold); Blaze.Burst(at + FollowCam.Near * .05f, away, 5, size * .55f, heavy ? .34f : .22f, cold);
-        Solid(one.flash, Flash, at + FollowCam.Near * .15f, FollowCam.View, size * 1.15f, heavy ? .16f : .11f, tone, .3f, whole: heavy ? .7f : .3f);
+        // No star of light here: only two a second are allowed in the whole picture, so most blows would go without. The sign of every blow is drawn by Hits.
         one.Light(at, tone, heavy ? .9f + .25f * weight : .4f, heavy ? 2.3f + .25f * weight : 1.45f, heavy ? .5f : .25f, heavy ? .3f + .06f * weight : 0);
         if (!cold) Puffs(at + Vector3.up * size * .3f, heavy ? 3 + weight : 1, size * .30f);
         if (!heavy) return;
@@ -752,7 +752,7 @@ public class Fx : MonoBehaviour
             var mid = who.transform.position + Vector3.up * .3f; var out_ = (at - mid).normalized; if (out_.y < .1f) out_.y = .35f; out_.Normalize(); at = mid + Vector3.Scale(out_, new Vector3(1.10f, 1.2f, 1.10f)); g.struck = 1; g.met = at;
             one.StartCoroutine(one.Spikes(at, 11, 1.25f, .24f, false, out_)); Ring(at, .12f, .75f, .30f, .045f, out_); Ring(at - out_ * .25f, .3f, 1.05f, .42f, .035f, out_, -out_ * .5f);
         }
-        at += FollowCam.Near * .3f; Blaze.Burst(at, cold ? away : -away, perfect ? 12 : 8, perfect ? .75f : .5f, .36f, cold); Solid(one.flash, Flash, at + FollowCam.Near * .1f, FollowCam.View, perfect ? 2.3f : 1.5f, .22f, cold ? Color.cyan : Color.red, .3f, whole: .8f);
+        Hits.Guard(at, -away, cold); at += FollowCam.Near * .3f; Blaze.Burst(at, cold ? away : -away, perfect ? 12 : 8, perfect ? .75f : .5f, .36f, cold); Solid(one.flash, Flash, at + FollowCam.Near * .1f, FollowCam.View, perfect ? 2.3f : 1.5f, .22f, cold ? Color.cyan : Color.red, .3f, whole: .8f);
     }
 
     /// <summary>The game stands still behind a menu.</summary>

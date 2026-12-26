@@ -76,7 +76,7 @@ public class Autopilot : MonoBehaviour
     /// <summary>Touches the buttons like a finger would, then lets the endless fight run quickly until the team falls.</summary>
     IEnumerator Touch()
     {
-        Directory.CreateDirectory(folder); var log = new StringWriter(); int before = Arena.Best; bool auto = Hero.Auto; float speed = Fx.Speed; Time.captureFramerate = 60; for (int i = 0; i < 90; i++) yield return null;
+        Directory.CreateDirectory(folder); HitCheck.Begin(); var log = new StringWriter(); int before = Arena.Best; bool auto = Hero.Auto; float speed = Fx.Speed; Time.captureFramerate = 60; for (int i = 0; i < 90; i++) yield return null;
         string At(string name)
         {
             var e = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current) { position = Hud.Where(name), pointerId = 1 }; var hits = new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>();
@@ -107,12 +107,12 @@ public class Autopilot : MonoBehaviour
         for (int i = 0; i < 24; i++) yield return null; log.WriteLine($"triggered by a blow, guard {third.Guarding}, wait {third.Wait:0.0}"); yield return Shot("dome");
         s = At("great2"); yield return null; yield return null; log.WriteLine($"{s} without mana, calls {Hero.Calls}"); while (third.Guarding) yield return null; for (int i = 0; i < 26; i++) yield return null; yield return Shot("heal"); for (int i = 0; i < 26; i++) yield return null; yield return Shot("heal2"); log.WriteLine($"after the dome {third.Health:0}"); third.Fill(); yield return null; At("great2"); for (int i = 0; i < 40; i++) yield return null; log.WriteLine($"with mana: caller {(Hero.Caller ? Hero.Caller.name : "none")}, calls {Hero.Calls}, mana {third.Power * 100:0}"); yield return Shot("ultimate");
         yield return Status(log, Shot); yield return Flinches(log, Shot); yield return Embers(log, Shot);
-        yield return Slams(log); yield return Leap(log); yield return Prints(log, Shot); yield return Traces(log);
+        yield return Slams(log); yield return Leap(log); yield return Prints(log, Shot); yield return HitCheck.Run(log, folder, Mean, () => Draws, InPicture); yield return Traces(log);
         yield return Taps("tap0", new Vector2(Screen.width * .5f, Screen.height * .56f), "auto", () => Hero.Auto);
         s = At("speed"); yield return null; log.WriteLine($"{s} {Fx.Speed}"); s = At("auto"); yield return null; log.WriteLine($"{s} {Hero.Auto}");
         s = At("pause"); yield return Shot("pause"); float held = Time.time; for (int i = 0; i < 10; i++) yield return null; log.WriteLine($"{s} {Fx.Paused}, time stands {Mathf.Approximately(held, Time.time)}"); yield return Taps("tap1", Hud.Where("shake"), "shake", () => FollowCam.Shaking);
         bool shook = FollowCam.Shaking; s = At("shake"); yield return null; log.WriteLine($"{s}, shaking {shook} to {FollowCam.Shaking}"); At("shake"); yield return null; int sky = Weather.Kind; for (int k = 0; k < 5; k++) { s = At("weather" + k); yield return null; log.WriteLine($"{s}, weather {Weather.Names[Weather.Kind]}"); if (k == 2) yield return Shot("pause-storm"); At("resume"); for (int i = 0; i < 78; i++) { if (i == 24 && k == 2) Weather.Thunder(); yield return null; } yield return Shot("weather" + k); At("pause"); yield return null; }
-        Weather.Set(sky); s = At("heroes"); yield return Shot("heroes"); log.WriteLine(s); s = At("back"); yield return null; log.WriteLine(s); yield return Pictures(); s = At("resume"); yield return null; yield return null; log.WriteLine($"{s}, paused {Fx.Paused}, time scale {Time.timeScale}");
+        Weather.Set(sky); s = At("heroes"); yield return Shot("heroes"); log.WriteLine(s); s = At("back"); yield return null; log.WriteLine(s); yield return Pictures(); yield return BookCheck.Run(log, At, Shot); s = At("resume"); yield return null; yield return null; log.WriteLine($"{s}, paused {Fx.Paused}, time scale {Time.timeScale}");
         TouchPad.Glass = Vector2.right; yield return null; yield return null; log.WriteLine($"stick {TouchPad.Stick}"); TouchPad.Glass = Vector2.zero;
         Hero.Auto = true; Fx.Speed = 2; int round = 0; var low = new System.Collections.Generic.Dictionary<Hero, float>(); float start = Time.realtimeSinceStartup, healed = 0; Time.captureFramerate = 30; foreach (var h in Hero.Team) h.Got += v => healed += v;
         var fell = new System.Collections.Generic.Dictionary<Fighter, (float when, Vector3 at)>(); float dragged = 0; int bodies = 0;          // how far a dead body still moves once it has come to rest
@@ -419,7 +419,7 @@ public class Autopilot : MonoBehaviour
         Ranked.Ended = null; log.WriteLine($"dash of the hero, no warrior near: {dash ?? "WRONG, none seen"}"); log.WriteLine($"dash of the enemy, a warrior near: {stop ?? "WRONG, none seen"}");
         log.WriteLine($"knight nobody fights: ranged shoot at him in {forced - broken} of {forced} pictures {(forced == 0 ? "not seen" : Say(broken == 0))}; knight in a melee: {free} pictures of free choice, in {elsewhere} of them somebody else {(free == 0 ? "not seen" : "ok")}");
         for (int i = 0; i < 2; i++) { float far = sum[i] / Mathf.Max(1, n[i]); log.WriteLine($"ranged {(i == 0 ? "heroes" : "enemies")} stay {far:0.0} m from the nearest opponent (assassins do not count, they come on purpose), at least {close[i]:0.0} m, in these few seconds (judged below, over a longer time)"); }
-        yield return Afar(log); yield return Firm(log);
+        yield return Afar(log); yield return Firm(log); HitCheck.Tell(log);
         // Everything as it was: four times Lin, Celeste and the places of the player.
         Arena.Mixed = false; Formation.Restore(saved); Arena.Forget(best); Hud.SetAuto(auto); Fx.Speed = speed; Weather.Set(sky); Arena.Restart(); for (int i = 0; i < 6; i++) yield return null; log.WriteLine($"columns, back to the normal team: {string.Join(" ", Hero.Team.ConvertAll(h => h.job + " " + h.Column))} {Say(Hero.Team.Count == 5 && Hero.Team.FindAll(h => h.job == Job.Warrior).Count == 4 && Hero.Team[4].job == Job.Healer)}"); Time.captureFramerate = 0;
     }
@@ -481,7 +481,7 @@ public class Autopilot : MonoBehaviour
                 if (gap < 90) { s.far += gap * dt; s.seen += dt; } if (hand < 90) { s.hand += hand * dt; s.met += dt; } if (on) e.on = Time.time; if (r.Close) s.held += dt;
                 if (beside && !on && Time.time - e.on > .8f) { s.beside++; if (r.Close) s.forced++; }
                 if (r.Close != e.close) { if (e.changed > 0) s.shortest = Mathf.Min(s.shortest, Time.time - e.changed); e.close = r.Close; e.changed = Time.time; s.changes++; }
-                bool swings = r.Striking && r is not Hero { Casting: true }; if (swings && !e.swings) { s.blows++; if (r.ByHand) s.hands++; } if (swings && r.Close && !r.ByHand && e.swings) s.shots++; e.swings = swings;
+                bool swings = r.Striking && r is not Hero { Casting: true }; if (swings && !e.swings) { s.blows++; if (r.ByHand) s.hands++; } if (swings && r.Close && !r.ByHand && e.swings && r is not Hero { Sheltered: true }) s.shots++; e.swings = swings;
                 if (swings || r.Stunned || gap > 90 || r is Hero { Casting: true } or Hero { Guarding: true }) e.struck = Time.time; s.longest = Mathf.Max(s.longest, Time.time - e.struck);
             }
         }
