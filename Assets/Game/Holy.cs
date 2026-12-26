@@ -7,8 +7,8 @@ using UnityEngine.Rendering;
 [DefaultExecutionOrder(510)]          // after the bodies stand, after the camera
 public class Holy : MonoBehaviour
 {
-    public const float Swift = 11, Carry = .55f, Opening = 1.05f, Bursting = .55f;          // metres a second of a bolt; seconds the small heal flies, its flower stands, a hit is seen
-    enum Kind { Bolt, Hit, Mote, Flower, Sanctuary, Vow, Return, Grace, Blessed }
+    public const float Swift = 11, Carry = .55f, Opening = 1.05f;          // metres a second of a bolt; seconds the small heal flies, its flower stands
+    enum Kind { Bolt, Hit, Mote, Flower, Shine, Sanctuary, Vow, Return, Grace, Blessed }
 
     class Act
     {
@@ -57,10 +57,10 @@ public class Holy : MonoBehaviour
     static readonly Vector3 Chest = Vector3.up * .72f;
 
     /// <summary>Only the burst of a bolt. away: where it flew.</summary>
-    public static void Hit(Vector3 at, Vector3 away) { var a = Start_(Kind.Hit, null, Bursting); a.at = at; a.way = away.sqrMagnitude > .001f ? away.normalized : Vector3.right; }
+    public static void Hit(Vector3 at, Vector3 away) { var a = Start_(Kind.Hit, null, HolyArt.HitTime); a.at = a.goal = at; a.goal.y = 0; a.way = away.sqrMagnitude > .001f ? away.normalized : Vector3.right; }
 
-    /// <summary>Third Light: a mote flies from the lantern to an ally and opens there as a flower. healed: called when it arrives.</summary>
-    public static void Third(Vector3 from, Fighter ally, System.Action<Fighter> healed = null) { var a = Start_(Kind.Mote, ally, Carry); a.from = from; a.at = ally.Drawn; a.then = healed; }
+    /// <summary>Third Light: a mote flies from the lantern to an ally and opens there as a flower, while a light from above shines on that one. healed: called when it arrives.</summary>
+    public static void Third(Vector3 from, Fighter ally, System.Action<Fighter> healed = null) { var a = Start_(Kind.Mote, ally, Carry); a.from = from; a.at = ally.Drawn; a.then = healed; Start_(Kind.Shine, ally, Carry - HolyArt.ShineLead + HolyArt.ShineTime); }
 
     /// <summary>Sanctuary around one body. Call it for her and for the ally. seconds: how long it protects; it is seen a moment longer.</summary>
     public static void Sanctuary(Fighter who, float seconds) => Start_(Kind.Sanctuary, who, seconds + HolyArt.Linger);
@@ -134,14 +134,15 @@ public class Holy : MonoBehaviour
         {
             case Kind.Bolt:
                 if (a.who) a.goal = a.who.Drawn + Chest; var goal = a.goal; var was = a.at; a.at = Vector3.Lerp(a.from, goal, u) + up * (.18f * Mathf.Sin(u * Mathf.PI)); if ((a.at - was).sqrMagnitude > 1e-6f) a.way = (a.at - was).normalized;
-                if (u >= 1) { Hit(goal - a.way * .12f, a.way); HolyArt.Scatter(goal, a.way * .9f, 4, 4, 5, 1.3f, .12f); var then = a.then; a.then = null; if (a.who) then?.Invoke(a.who); return; }
+                if (u >= 1) { Hit(goal - a.way * .12f, a.way); HolyArt.Scatter(goal, a.way * 2.6f, 2, 8, 6, 1.2f, .12f, .95f); var then = a.then; a.then = null; if (a.who) then?.Invoke(a.who); return; }
                 HolyArt.Bolt(a.at, a.way, .16f, a.own, a.t); break;
-            case Kind.Hit: HolyArt.Hit(a.at, a.way, .62f, a.own, u); break;
+            case Kind.Hit: HolyArt.Hit(a.at, a.way, a.goal, .62f, a.own, a.t); break;
             case Kind.Mote:
                 HolyArt.Mote(a.from, a.at + up * .80f + near * .38f, a.own, u);
                 if (u >= 1) { var ally = a.who; var then = a.then; a.then = null; var f = Start_(Kind.Flower, ally, Opening); f.at = a.at; HolyArt.Scatter(a.at + up * .80f + near * .38f, up * .5f, 0, 3, 8, .55f, .22f); if (ally) then?.Invoke(ally); }
                 break;
             case Kind.Flower: HolyArt.Flower(a.at + up * .80f + near * .38f, (near + up * .5f).normalized, .46f, a.own, u); break;
+            case Kind.Shine: if (Passed(a, 0, Carry)) HolyArt.Scatter(a.at + up * 1.9f, up * -.3f, 2, 4, 5, .35f, .32f, 1.2f); HolyArt.Shine(a.at, a.own, a.t - Carry + HolyArt.ShineLead); break;
             case Kind.Sanctuary:
                 if (Passed(a, 0, .15f)) HolyArt.Scatter(a.at + up * .3f, up * .8f, 4, 3, 4, .7f, .9f);
                 // Swells within a few pictures instead of jumping, then dies away.

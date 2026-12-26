@@ -134,17 +134,33 @@ public static class HolyArt
         Sign(at + Near * (big * .7f), big * 1.05f, t * 1.6f, own, 1, .6f);
     }
 
-    /// <summary>The bolt has met somebody: a flower tears open against the flight, her star swells and goes out. a: age 0..1 (about .55 s).</summary>
-    public static void Hit(Vector3 at, Vector3 away, float size, float own, float a)
+    /// <summary>Seconds a hit of the bolt is seen.</summary>
+    public const float HitTime = .72f;
+    /// <summary>The bolt has met somebody. The light goes on through the body and tears open behind it, a flower bursts against the flight, loose petals fly along with the blow, her star swells and goes out. at: the place of contact; away: where the bolt flew; floor: the feet of the one who was hit; t: seconds since then.</summary>
+    public static void Hit(Vector3 at, Vector3 away, Vector3 floor, float size, float own, float t)
     {
-        var axis = (Near * 1.1f - away * .7f).normalized; Vector3 u = Vector3.Cross(axis, Vector3.up).normalized, w = Vector3.Cross(axis, u); float open = Out(a * 1.7f), fade = S(1, .45f, a);
-        Haze(at, size * (1.0f + .5f * open), own, .58f, .42f * S(0, .18f, a) * fade);
+        float a = Mathf.Clamp01(t / HitTime), open = Out(t / .26f), on = S(0, .09f, t), fade = S(1, .45f, a); var axis = (Near * 1.1f - away * .8f).normalized; Vector3 u = Vector3.Cross(axis, Vector3.up).normalized, w = Vector3.Cross(axis, u);
+        var over = Vector3.Cross(away, Near); over = over.sqrMagnitude > .001f ? over.normalized : Up;
+        if (floor.y < at.y - .2f) Ground(Kind.Wave, floor + away * .15f, size * 1.7f, own, own + 4, 0, Out(t / .55f), .55f * S(0, .10f, t) * S(.60f, .30f, t));          // the push reaches the floor
+        Haze(at + away * (size * .35f * open), size * (1.05f + .6f * open), own, .58f, .44f * S(0, .12f, t) * fade);
+        // Nine thin tongues of light fly on with the blow, the middle ones farthest. They leave the body at their roots and end in a point.
         for (int i = 0; i < 9; i++)
         {
-            float r = i * .698f + own, far = .75f + .45f * R(own + i) + .35f * Mathf.Max(0, Vector3.Dot(u * Mathf.Cos(r) + w * Mathf.Sin(r), away)); var rim = u * Mathf.Cos(r) + w * Mathf.Sin(r);
-            Petal(at + rim * (size * .16f * open), axis, rim, size * far * open, size * .155f, 1.05f + .35f * open, .55f, .45f, own + i * 3, S(.35f, 1, a), S(0, .12f, a), .72f, .10f);
+            float q = (i - 4) / 4f + .16f * (R(own + i * 7) - .5f), far = size * (2.3f - 1.25f * Mathf.Abs(q)) * (.62f + .55f * R(own + i * 3)), root = size * (.12f + 1.05f * S(.10f, .46f, t)), tip = root + (far - size * .12f) * open * S(.52f, .16f, t); var go = (away + over * (q * .95f)).normalized; var bend = over * (-q * .42f + .34f * (R(own + i) - .5f));
+            for (int k = 0; k < 10; k++) { float x = k / 9f, d = Mathf.Lerp(tip, root, x); line[k] = at + go * d + bend * (d * d / Mathf.Max(.1f, far)) + Near * .04f; wide[k] = size * (.030f + .042f * R(own + i * 11)) * Mathf.Sin(Mathf.PI * Mathf.Pow(x, .62f)) + .002f; }
+            Ribbon(10, Kind.Ribbon, own + i * 5, S(.26f, .56f, t) * .8f, .62f, on * S(.56f, .34f, t), .45f);
         }
-        Sign(at + Near * .10f, size * (.32f + .30f * open), .25f, own, S(0, .16f, a) * S(.75f, .30f, a), .5f);
+        // The flower: long petals outside, torn longer on the side of the flight, short full ones inside, a little later.
+        for (int row = 0; row < 2; row++)
+        {
+            int n = row == 0 ? 9 : 6; float late = row * .05f, up = Over(Mathf.Clamp01((t - late) / .24f)); if (t <= late) continue;
+            for (int i = 0; i < n; i++)
+            {
+                float r = (i + row * .5f) * 6.283f / n + own; var rim = u * Mathf.Cos(r) + w * Mathf.Sin(r); float along = Vector3.Dot(rim, away), far = row == 0 ? .52f + .30f * R(own + i) + .42f * Mathf.Max(0, along) : .36f + .10f * R(own + i * 2);
+                Petal(at + rim * (size * (.10f + .20f * S(0, HitTime, t)) * open) + away * (size * .10f * open), axis, rim, size * far * up, size * (row == 0 ? .135f : .120f), (row == 0 ? 1.10f : .62f) + .40f * a, row == 0 ? .50f : .35f, .45f, own + i * 3 + row * 17, S(.26f, .92f, a), S(0, .08f, t - late), row == 0 ? .66f : .88f, row == 0 ? .10f : .16f);
+            }
+        }
+        Sign(at + Near * .12f, size * (.34f + .26f * open), .25f + .35f * a, own, S(0, .10f, t) * S(.80f, .38f, a), .5f);
     }
 
     // ---------------------------------------------------------------- the small heal
@@ -169,6 +185,16 @@ public static class HolyArt
             for (int i = 0; i < n; i++) { float r = (i + row * .5f) * 6.283f / n + own + a * .35f; Petal(at, axis, u * Mathf.Cos(r) + w * Mathf.Sin(r), size * (row == 0 ? 1.08f : .70f) * (.25f + .75f * open), size * (row == 0 ? .30f : .22f), (row == 0 ? 1.25f : .72f) * open, .35f - .5f * (1 - open), .55f, own + i * 2.7f + row * 11, gone, strong * S(0, .15f, a), row == 0 ? .46f : .62f, .08f + .08f * row); }
         }
         Sign(at + axis * (size * .30f), size * .30f, a * .8f, own, strong * S(.10f, .35f, a) * S(.95f, .6f, a), .6f);
+    }
+
+    /// <summary>The light from above that shines on the healed ally: seconds it lasts, and how long before the mote arrives it begins, so that it stands when the flower opens.</summary>
+    public const float ShineTime = 1.30f, ShineLead = .28f;
+    /// <summary>Third Light on the ally: a slender shaft of light, much smaller than the beam of Return to Light, a soft pool of it on the floor, two ribbons that wind up. t: seconds.</summary>
+    public static void Shine(Vector3 at, float own, float t)
+    {
+        float on = S(0, .20f, t), gone = S(.72f, ShineTime, t); if (t < 0 || gone >= 1) return;
+        Pillar(at, .47f, own, t / .30f, gone, 1.05f * on, 3.4f); Card(Kind.Haze, at + Vector3.up * .03f, Right * .72f, Vector3.forward * .62f, own + 3, 0, .74f, .46f * S(.14f, .40f, t) * (1 - gone), 0, true);
+        for (int i = 0; i < 2; i++) { for (int k = 0; k < 16; k++) { float s = k / 15f, a = i * Mathf.PI + own + t * 4.6f - s * 3.2f, high = Mathf.Lerp(.15f, 1.45f, S(.15f, 1.05f, t)); line[k] = at + Side(a) * (.42f - .06f * s) + Vector3.up * Mathf.Max(.05f, high - .75f * s); wide[k] = .050f * Taper(s); } Ribbon(16, Kind.Ribbon, own + i * 9, 0, .5f, .85f * S(.15f, .38f, t) * S(1.10f, .75f, t), .35f); }
     }
 
     // ---------------------------------------------------------------- Sanctuary
@@ -254,17 +280,17 @@ public static class HolyArt
         if (t > .22f) { float u = Mathf.Clamp01((t - .22f) / 1.05f); Lotus(at, .56f, own, u); Winding(at, at + Vector3.up * .8f, own, t, S(0, .2f, u) * S(1, .55f, u)); }
     }
 
-    /// <summary>The great beam: one veil behind the body, a faint one before it. come: 0..1 it falls; close: 0..1 it gets thin and goes.</summary>
-    static void Pillar(Vector3 at, float broad, float own, float come, float close, float strong)
+    /// <summary>The great beam: one veil behind the body, a faint one before it. come: 0..1 it falls; close: 0..1 it gets thin and goes; tall: a shorter one fades out towards its upper end.</summary>
+    static void Pillar(Vector3 at, float broad, float own, float come, float close, float strong, float tall = 8.2f)
     {
-        if (close >= 1) return; float low = 8.2f * (1 - Out(come)) - .9f; const int n = 14; broad *= 1 - .72f * close; strong *= 1 - close;
+        if (close >= 1) return; float low = tall * (1 - Out(come)) - .9f; bool brief = tall < 8; const int n = 14; broad *= 1 - .72f * close; strong *= 1 - close;
         for (int v = 0; v < 2; v++)
         {
             float part = v == 0 ? 1 : .34f; if (strong * part <= .004f || !Fits(n * 3)) return; int first = points; var mid = at + new Vector3(0, 0, v == 0 ? .38f : -.42f);
             for (int i = 0; i < n; i++)
             {
-                float s = i / (n - 1f), h = 8.2f * s * (.35f + .65f * s), w = broad * (1 + .10f * h) * (1 + .22f * Mathf.Exp(-h * 3)); 
-                for (int k = -1; k < 2; k++) Put(mid + new Vector3(w * k, h - (k == 0 && i == 0 ? .10f : 0), 0), h, k, Kind.Beam, own + v * 13, low, 0, strong * part, 0);
+                float s = i / (n - 1f), h = tall * s * (.35f + .65f * s), w = broad * (1 + .10f * h) * (1 + .22f * Mathf.Exp(-h * 3)); 
+                for (int k = -1; k < 2; k++) Put(mid + new Vector3(w * k, h - (k == 0 && i == 0 ? .10f : 0), 0), h, k, Kind.Beam, own + v * 13, low, 0, strong * part * (brief ? S(1, .30f, s) : 1), 0);
                 if (i > 0) { int q = first + i * 3; Four(q - 3, q - 2, q, q + 1); Four(q - 2, q - 1, q + 1, q + 2); }
             }
         }
