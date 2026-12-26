@@ -178,7 +178,7 @@ public partial class Hero : Ranked
         if (s.art == Art.Bolt) Loose();
         if (s.art == Art.Call && casting) StartCoroutine(job switch { Job.Mage => Rain(), Job.Ranger => Storm(), Job.Healer => Beckon(), _ => Bless() });
         if (s.art != Art.Slam) return;
-        if (leap) { walker.enabled = false; transform.position = new Vector3(land.x, transform.position.y, land.z); walker.enabled = true; Stand(.6f); }          // exactly on the place; whoever stands there gives way
+        if (leap) { Place_(new Vector3(land.x, transform.position.y, land.z)); Stand(.6f); }          // exactly on the place; whoever stands there gives way
         var at = transform.position + Aim * .5f + Vector3.up * .55f; Slams++; bool knight = job == Job.Knight, lead = this == One; Fx.Dust(transform.position, Aim, knight ? 14 : 6);
         if (knight) { Fx.Quake(at, Right ? 1 : -1, Tone, .8f); FollowCam.Kick(lead ? .5f : .15f); if (lead) Fx.Slow(.30f, .30f); } else Fx.Slam(at, Right ? 1 : -1, Tone, dragon, 1, lead);
         dragon = null;          // from here on the effect leads it
@@ -364,7 +364,7 @@ public partial class Hero : Ranked
         for (int i = 0; i < Strikes && Alive; i++)
         {
             var foe = Pick(); if (!foe) break; var side = Flat(transform.position - foe.transform.position).normalized; if (side == Vector3.zero) side = Vector3.left;
-            Fx.Shade(this, Tone, .22f, .30f, true, .55f, .4f, 0, .05f); walker.enabled = false; transform.position = foe.transform.position - side * .85f + Vector3.up * .02f; walker.enabled = true;
+            Fx.Shade(this, Tone, .22f, .30f, true, .55f, .4f, 0, .05f); Place_(foe.transform.position - side * .85f + Vector3.up * .02f);
             Cancel(); var s = i == Strikes - 1 ? Combo[4] : Kicks[i % 2]; s.windup = .11f; s.hold = .05f; s.recover = .08f; s.damage = 24; s.freeze = .05f; s.step = 0; s.stay = true; Attack(s, foe);
             for (float t = 0; t < .24f; t += Time.deltaTime) yield return null;
         }
@@ -431,7 +431,12 @@ public partial class Hero : Ranked
         if ((fresh -= dt) < 0) Stacks = 0;
         if (Kit.mend > 0) Heal(maxHealth * Kit.mend * dt);
         if (healing > 0 && Alive && guard < 0) { bool hurt = Health < maxHealth - 1; if (healing >= HealTime && hurt) Fx.Cure(transform); healing -= dt; Heal(HealRate * dt); if (hurt && (spark -= dt) < 0) { spark = .22f; Fx.Mend(Drawn, .8f); } }          // it begins when the dome falls, or nobody would see it
-        if (!Alive) Down += dt;
+        if (!Alive)
+        {
+            // She lies there: thrown to the end, then nothing moves her, neither a step that was begun nor the way back to her place.
+            Down += dt; roll = idle = running = 0; chain = 0; guard = -1; answering = casting = asked = Eager = locked = Safe = false; chosen = prey = null; Calm(); if (!Arena.Fighting) Column = Formation.Of(Place, job);
+            Tick(Vector3.zero); return;
+        }
 
         if (roll > 0)
         {
@@ -472,7 +477,7 @@ public partial class Hero : Ranked
         else if (!Plain || !leads && One && One.Alive) { var spot = Plain ? One.transform.position + new Vector3(Spots[Place % 7].x, 0, Spots[Place % 7].y) : Spot; spot.z = Mathf.Clamp(spot.z, Front_ + .2f, Back - .2f); var gap = Flat(spot - transform.position); if (gap.magnitude > (current == "run" ? .15f : .7f)) dir = gap.normalized * Mathf.Clamp(gap.magnitude * 1.5f, .4f, 1); }          // never slower than the running legs can show
         if (Firm) dir = step = Vector3.zero;
         Turn(to, step != Vector3.zero); if (move == null) breath -= dt; bool free = Tick(dir * Kit.pace + step);
-        if (!Alive || Stunned) { chain = 0; answering = false; if (job != Job.Assassin) casting = false; if (!Alive) { guard = -1; casting = asked = false; } return; }
+        if (Stunned) { chain = 0; answering = false; if (job != Job.Assassin) casting = false; return; }
         if (job == Job.Assassin && casting) return;
 
         if (guard >= 0)
