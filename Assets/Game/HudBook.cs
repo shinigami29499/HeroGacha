@@ -46,6 +46,8 @@ public partial class Hud
     static bool Fights(Kit k) { foreach (var h in Hero.Team) if (h.Kit.hero == k.hero) return true; return false; }
     /// <summary>The element of a hero: its sign, its word, the colour of the word and of the glass.</summary>
     static (string sign, string word, Color tone, Color glass) Element(Kit k) => k.hero == "Celeste" ? ("light", "Light", new Color(1, .90f, .66f), Amber) : ("burn", "Fire", new Color(1, .60f, .28f), Ruby);
+    /// <summary>Whether this skill has a drawing of its own. Without one the page shows its sign, never the picture of another hero.</summary>
+    static bool Drawn(Kit k, Skill s) => k.hero != "Celeste" || s == k.Active || s == k.Ultimate;
     static Color Glass_(Kit k) => Element(k).glass;
     /// <summary>The part of a drawing that fills a window of this shape. at: middle of the picture, from the left; top: how much of it is left out above; zoom: 1 = as much as possible is seen.</summary>
     static Rect Behind(float shape, float own, float at, float top, float zoom) { float w = Mathf.Min(1, shape / own) / zoom, h = w * own / shape; return new Rect(Mathf.Clamp(at - w / 2, 0, 1 - w), 1 - top - h, w, h); }
@@ -169,8 +171,8 @@ public partial class Hud
 
         void Plate(float y, Skill s)
         {
-            const float px = 1420, w = 432, h = (CardsH - 2 * 12) / 3, wide = 104, left = 130, inner = w - left - 14; var start = new Vector2(px, y); var r = At(all, px, y, w, h); bool own = s == k.Own; Forged(r, 0, 0, w, h); float high = h - 32;
-            if (own) { Window(At(r, 14, 16, wide, high), null, new Rect(0, 0, 1, 1), Glass_(k), 10, 64); Sign(At(r, 34, 16 + high / 2 - 26, 64, 64), s.icon, e.tone); }
+            const float px = 1420, w = 432, h = (CardsH - 2 * 12) / 3, wide = 104, left = 130, inner = w - left - 14; var start = new Vector2(px, y); var r = At(all, px, y, w, h); bool plain_ = s == k.Own || !Drawn(k, s); Forged(r, 0, 0, w, h); float high = h - 32;
+            if (plain_) { Window(At(r, 14, 16, wide, high), null, new Rect(0, 0, 1, 1), Glass_(k), 10, 64); Sign(At(r, 34, 16 + high / 2 - 26, 64, 64), s.icon, e.tone); }
             else { float shape = wide / high; Late("hero", Window(At(r, 14, 16, wide, high), null, Behind(shape, 392f / 800, .5f, .10f, 1.28f), Glass_(k), 10, 64), k, "skill" + Array.IndexOf(k.skills, s), Old(s, shape)); }
             float big = Title(s.name, 31, inner), top = 16 + big + 6; Word(At(r, left, 14, inner, big + 4), s.name, (int)big, Bright, thick: true); Word(At(r, left, top + 2, inner, 24), s.tag.ToUpperInvariant(), 20, Brass, thick: true, dark: false); top += 34;
             float room = h - 14 - top; var p = Best(s.text, inner, room, 24); Note(s.name, p, room); Write(r, start, left, top, p);
