@@ -177,6 +177,6 @@ public partial class Hud : MonoBehaviour
         return (0, 0, -1, -1);
     }
 
-    /// <summary>Only for checks: how warm the line of her block is, 0 to 1.</summary>
-    public static float Heat(Hero h) { foreach (var b in one.blocks) if (b.who == h) return b.heat; return -1; }
+    /// <summary>Only for checks: what the sign of Last Ember in her block shows, 0 to 1.</summary>
+    public static float Heat(Hero h) { foreach (var b in one.blocks) if (b.who == h) return b.signs.Share(EmberMark); return -1; }
 }

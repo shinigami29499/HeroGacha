@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>The row along the lower edge of the fight: one block for each hero with her picture, health, mana, the signs of what is on her, and her two skills as squares. A light runs around a skill that works by itself. Press and hold on a sign or a square explains it (owner, 27 December 2026).</summary>
+/// <summary>The row along the lower edge of the fight: one block for each hero with her picture, her class and element, health, mana, and her two skills as squares; the signs of what is on her have a line of their own. A light runs around a skill that works by itself. Press and hold on a sign or a square explains it (owner, 27 December 2026).</summary>
 public partial class Hud
 {
     enum Phase { None, Ready, Wait, Mana, Down }
     /// <summary>One skill as a square.</summary>
-    class Slot { public Slab art, line, glow, run; public Veil veil; public Figure wait; public Phase phase; public bool auto, great; public Color own; }
-    class Block { public Hero who; public RectTransform at; public Slab face, life, late, mana, line, glow; public Toll toll; public Figure health, magic; public Text most, fallen; public Badges signs; public Slot skill, great; public bool leads = true, stands = true; public float heat; public int hp = -1, mp = -1; }
+    class Slot { public Slab art, line, run; public Text banner; public RectTransform plate; public Veil veil; public Figure wait; public Phase phase; public bool auto, great; }
+    class Block { public Hero who; public RectTransform at; public Slab face, life, late, mana, line; public Toll toll; public RectTransform area; public Slab touch; public Figure health, magic; public Text most, fallen; public Badges signs; public Slot skill, great; public bool leads = true, stands = true; public int hp = -1, mp = -1; }
     /// <summary>The end of a health bar that burn and poison will still take, each in its own colour: burn at the very end, poison before it. What stays in the colour of the bar is the health that will be left. It grows softly and shrinks with the damage.</summary>
     class Toll
     {
@@ -31,7 +31,7 @@ public partial class Hud
     static Rect Star { get { var r = Cell("supporter"); return new Rect(r.x + r.width * .234f, r.y + r.height * .406f, r.width * .531f, r.height * .516f); } }
 
     RectTransform row; readonly List<Block> blocks = new(); static readonly int TurnId = Shader.PropertyToID("_Turn"); const float Lap = 2.4f;          // seconds for the light to run once around a square
-    const float Face_ = 122, Wide_ = 352, High = 206, Side = 130, Pict = 106;          // the picture of the hero, a block, where the bars begin, a square
+    const float Face_ = 122, Wide_ = 352, High = 172, Side = 130, Pict = 106, Over = 46;          // the picture of the hero, a block, where the bars begin, a square, how far above the block its signs begin
 
     /// <summary>Five blocks along the lower edge. Each holds all that belongs to one hero.</summary>
     void Blocks()
@@ -40,22 +40,22 @@ public partial class Hud
         for (int i = 0; i < n; i++)
         {
             var h = Hero.Team[i]; var b = new Block { who = h }; blocks.Add(b); b.at = At(row, i * (w + gap), 0, w, high); var e = Element(h.Kit); bool light = e.sign == "light"; Color own = light ? new Color(1, .87f, .54f) : new Color(1, .54f, .17f);
-            var face = At(b.at, 0, 0, fw, high); places["face" + i] = face; b.glow = Flat(At(face, 0, 0, fw, high), A(own, .9f)).Round(10).Soft(24); var look = Portrait(h.Kit, i, fw / high); if (look.old) Flat(At(face, 0, 0, fw, high), new Color(.46f, .15f, .13f)).Round(10).Foot(new Color(.10f, .04f, .07f));
-            b.face = Draw(At(face, 0, 0, fw, high), look, Color.white).Round(10); Flat(At(face, 0, 0, fw, 76), A(Night, .75f)).Round(10).Foot(A(Night, 0)).free = true; Flat(At(face, 0, high - 84, fw, 84), A(Night, 0)).Foot(A(Night, .97f)).Round(10).free = true; Edge(face, 9, e.strip);
-            Number(At(face, 20, 12, 40, 32), (i + 1).ToString(), White); Word(At(face, 20, high - 42, 90, 32), h.Kit.hero, h.Kit.hero.Length > 5 ? 21 : 27, White, thick: true); Flat(At(face, fw - 36, 10, 26, 26), A(Night, .85f)).Round(5); Sign(At(face, fw - 34, 12, 22, 22), Names[(int)h.job], White);
-            b.line = Flat(At(face, 0, 0, fw, high), White).Round(10); b.line.line = 3; b.fallen = Word(At(face, 0, 84, fw, 38), "DOWN", 28, White, TextAnchor.MiddleCenter, true); b.fallen.enabled = false; OnTap(Flat(At(face, 0, 0, fw, high), Clear), () => Hero.One = h.Alive ? h : Hero.One);
+            var face = At(b.at, 0, 0, fw, high); places["face" + i] = face; var look = Portrait(h.Kit, i, fw / high); if (look.old) Flat(At(face, 0, 0, fw, high), new Color(.46f, .15f, .13f)).Round(10).Foot(new Color(.10f, .04f, .07f));
+            b.face = Draw(At(face, 0, 0, fw, high), look, Color.white).Round(10); Flat(At(face, 0, 0, fw, 76), A(Night, .75f)).Round(10).Foot(A(Night, 0)).free = true; Flat(At(face, 0, high - 112, fw, 112), A(Night, 0)).Foot(A(Night, .97f)).Round(10).free = true; Edge(face, 9, e.strip);
+            Number(At(face, 20, 12, 40, 32), (i + 1).ToString(), White); Word(At(face, 20, high - 42, 90, 32), h.Kit.hero, h.Kit.hero.Length > 5 ? 21 : 27, White, thick: true); for (int k = 0; k < 2; k++) { var chip = At(face, 18 + k * 42, high - 82, 38, 38); Flat(At(chip, 0, 0, 38, 38), A(Night, .80f)).Round(7); Sign(At(chip, 4, 4, 30, 30), k == 0 ? Names[(int)h.job] : e.sign, k == 0 ? White : e.tone); }
+            b.line = Flat(At(face, 0, 0, fw, high), White).Round(10); b.line.line = 3; b.fallen = Word(At(face, 0, 54, fw, 38), "DOWN", 28, White, TextAnchor.MiddleCenter, true); b.fallen.enabled = false; OnTap(Flat(At(face, 0, 0, fw, high), Clear), () => Hero.One = h.Alive ? h : Hero.One);
             b.health = Number(At(b.at, right, 1, 90, 24), "", White); b.most = Word(At(b.at, right + 54, 4, 70, 22), "/" + Mathf.RoundToInt(h.maxHealth), 18, Dim); b.magic = Number(At(b.at, w - 80, 6, 80, 18), "", Sky, 1);
             Flat(At(b.at, right, 30, rest, 13), A(Night, .92f)); b.late = Flat(At(b.at, right, 30, rest, 13), new Color(1, .42f, .36f)); b.life = Flat(At(b.at, right, 30, rest, 13), new Color(.45f, .95f, .42f)).Far(new Color(.22f, .86f, .66f)); b.toll = Segments(b.at, right, 30, rest, 13);
             Flat(At(b.at, right, 45, rest, 6), A(Night, .92f)); b.mana = Flat(At(b.at, right, 45, rest, 6), new Color(.30f, .66f, 1)).Far(new Color(.62f, .94f, 1));
-            b.signs = Signs(At(b.at, right, 60, rest, 34), 33, 6); var area = At(b.at, right - 4, 26, rest + 4, 72); places["signs" + i] = area; OnHold(Flat(area, Clear), null, p => Told(b, p));
+            b.signs = Signs(At(b.at, 0, -Over, w, 36), 36, 7); b.area = At(b.at, -4, -Over - 8, w + 4, 50); places["signs" + i] = b.area; b.touch = Flat(b.area, Clear); OnHold(b.touch, null, p => Told(b, p)); b.touch.raycastTarget = false;
             b.skill = Square_(b, right, h.Kit.Active, "skill" + i, own, h.Kit.Active.auto ? null : h.AskSkill); b.great = Square_(b, right + Pict + 10, h.Kit.Ultimate, "great" + i, own, () => { if (h.Alive) h.Ask(); });
         }
         Slot Square_(Block b, float x, Skill s, string name, Color own, Action act)
         {
-            const float d = Pict, round = 7; var r = At(b.at, x, High - d, d, d); places[name] = r; var k = new Slot { great = s == b.who.Kit.Ultimate, auto = s.auto, own = own };
-            if (k.great) { k.glow = Flat(At(r, 0, 0, d, d), A(own, .95f)).Round(round).Soft(26); k.glow.enabled = false; }
+            const float d = Pict, round = 7; var r = At(b.at, x, High - d, d, d); places[name] = r; var k = new Slot { great = s == b.who.Kit.Ultimate, auto = s.auto };
             k.art = Draw(At(r, 0, 0, d, d), Small(b.who.Kit, s, 1), Color.white).Round(round); k.veil = At(r, 0, 0, d, d).gameObject.AddComponent<Veil>(); k.veil.picture = icons; k.veil.blank = Cell("").center; k.veil.raycastTarget = false; k.line = Flat(At(r, 0, 0, d, d), White).Round(round).Line(2);
-            if (k.auto) { k.run = Flat(At(r, -4, -4, d + 8, d + 8), Fire).Round(10).Line(4.5f).Soft(11); k.run.run = true; k.run.enabled = false; }
+            if (k.auto) { k.run = Flat(At(r, -2, -2, d + 4, d + 4), Fire).Round(9).Line(3).Soft(4); k.run.run = true; k.run.enabled = false; }
+            if (k.great) { k.plate = At(r, 2, d - 30, d - 4, 28); Flat(k.plate, A(Night, .90f)).Round(5); k.banner = Word(At(k.plate, 0, 0, d - 4, 28), "READY", 21, Gold, TextAnchor.MiddleCenter, true, false); k.plate.gameObject.SetActive(false); }
             k.wait = Number(At(r, 0, d * .27f, d, d * .46f), "", White, .5f);
             OnHold(Flat(At(r, 0, 0, d, d), Clear), act, p => { if (p is { } at) Tell(Spot_(r), at, s.name, Cell(s.icon), own, s.text, b.who.Kit, k.great ? "100 mana" : b.who.Kit.rest.ToString("0.#") + " s", null); else Hush(); }); return k;
         }
@@ -69,21 +69,20 @@ public partial class Hud
     {
         var h = b.who; if (!h) return; float life = h.Health / h.maxHealth; b.life.Fill = life; b.toll.Show(h, life, dt); b.late.Fill = b.late.Fill < life ? life : Mathf.MoveTowards(b.late.Fill, life, dt * .5f); b.mana.Fill = h.Power;
         int hp = Mathf.CeilToInt(h.Health), mp = Mathf.FloorToInt(h.Power * 100 + .01f); if (hp != b.hp) { b.hp = hp; b.health.Text = hp.ToString(); b.health.color = life < .3f && h.Alive ? new Color(1, .45f, .40f) : White; b.most.rectTransform.anchoredPosition = new Vector2(Side + 15.9f * b.health.Text.Length + 5, -4); } if (mp != b.mp) { b.mp = mp; b.magic.Text = mp.ToString(); }
-        // The line around the picture slowly warms to orange while her Last Ember is awake. No pulse.
-        float was = b.heat; b.heat = Mathf.MoveTowards(was, h.Alive ? h.Ember : 0, dt * .6f);
-        if (leads != b.leads || b.heat != was) { b.leads = leads; b.line.color = Color.Lerp(leads ? White : A(White, .42f), Fire, b.heat); b.line.line = Mathf.Lerp(leads ? 3 : 2, 4, b.heat); b.line.SetVerticesDirty(); b.glow.enabled = leads; } var p = b.at.anchoredPosition; float y = Mathf.Lerp(p.y, leads ? 12 : 0, 1 - Mathf.Exp(-14 * dt)); if (Mathf.Abs(y - p.y) > .05f) b.at.anchoredPosition = new Vector2(p.x, y);
+        // The leader has a white edge and stands a little higher, the others a faint one. Last Ember has its sign and does not colour the edge. Never a glow (owner, 27 December 2026).
+        if (leads != b.leads) { b.leads = leads; b.line.color = leads ? White : A(White, .42f); b.line.line = leads ? 3 : 2; b.line.SetVerticesDirty(); } var p = b.at.anchoredPosition; float y = Mathf.Lerp(p.y, leads ? 12 : 0, 1 - Mathf.Exp(-14 * dt)); if (Mathf.Abs(y - p.y) > .05f) b.at.anchoredPosition = new Vector2(p.x, y);
         if (h.Alive != b.stands) { b.stands = h.Alive; b.fallen.enabled = !h.Alive; b.face.Grey(h.Alive ? 0 : 1); b.face.color = h.Alive ? Color.white : new Color(.42f, .42f, .44f); }
-        Gather(h, b.signs, false);
+        // Only where signs are a finger is caught; beside them it reaches the stick below.
+        Gather(h, b.signs, false); var all = b.signs.spots; float end = all.Count == 0 ? 0 : all[^1].at.xMax + 8; if (b.touch.raycastTarget != end > 0) b.touch.raycastTarget = end > 0; if (end > 0 && b.area.sizeDelta.x != end) b.area.sizeDelta = new Vector2(end, 50);
         Paint(b.skill, !h.Alive ? Phase.Down : h.Wait > 0 ? Phase.Wait : Phase.Ready, h.Wait / h.Kit.rest, h.Wait); Paint(b.great, !h.Alive ? Phase.Down : h.Ready && !h.Casting ? Phase.Ready : Phase.Mana, h.Power, 0);
     }
 
-    /// <summary>Ready: full picture. Waiting: grey, a dark piece like on a clock, the seconds. Too little mana: it fills from below. An ultimate that is ready glows in the colour of the hero's element; around a skill that works by itself runs a light, only while it is ready.</summary>
+    /// <summary>Ready: full picture. Waiting: grey, a dark piece like on a clock, the seconds. Too little mana: it fills from below. An ultimate that is ready only says so on a small banner, without any glow (owner, 27 December 2026); around a skill that works by itself runs a light, only while it is ready.</summary>
     void Paint(Slot k, Phase now, float part, float seconds)
     {
         k.veil.Show(now == Phase.Wait ? 1 : now == Phase.Mana ? 2 : 0, part); k.wait.Text = now == Phase.Wait ? Mathf.CeilToInt(seconds).ToString() : "";
-        if (now == Phase.Ready && k.great) k.glow.color = A(k.own, .80f + .15f * Mathf.Sin(Time.unscaledTime * 2.6f));
         if (now == k.phase) return; k.phase = now; bool ready = now == Phase.Ready, down = now == Phase.Down; k.art.Grey(ready ? 0 : down ? 1 : .8f); k.art.color = ready ? Color.white : down ? new Color(.35f, .35f, .37f) : new Color(.85f, .85f, .87f);
-        k.line.color = down ? new Color(.29f, .31f, .35f) : !ready ? new Color(.52f, .55f, .61f) : k.great ? k.own : k.auto ? new Color(k.own.r * .5f, k.own.g * .5f, k.own.b * .55f) : White; k.line.line = ready && k.great ? 4 : 2; k.line.SetVerticesDirty(); if (k.glow) k.glow.enabled = ready; if (k.run) k.run.enabled = ready;
+        k.line.color = down ? new Color(.29f, .31f, .35f) : !ready ? new Color(.52f, .55f, .61f) : White; k.line.SetVerticesDirty(); if (k.plate) k.plate.gameObject.SetActive(ready); if (k.run) k.run.enabled = ready;
     }
 
     // ---------------------------------------------------------------- signs of what is on a fighter
