@@ -23,7 +23,7 @@ public static class HolyCheck
         // Who is kept where: everybody at full health, she and the ally at the share the check wants (below zero: left alone).
         float hers = 1, his = 1; void Nurse() { foreach (var f in Fighter.All) if (f != healer && f != ally) f.Leave(1); if (hers > 0) healer.Leave(hers); if (his > 0) ally.Leave(his); }
         IEnumerator Pass(float seconds) { for (float from = Time.time; Time.time - from < seconds;) { Nurse(); yield return null; } }
-        Foe Someone() { Foe best = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true, Giant: false, Dashing: false, Safe: false } x && (!best || Gap(x, healer) < Gap(best, healer))) best = x; return best; }
+        Foe Someone() { Foe best = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true, Giant: false, Dashing: false, Safe: false, Downed: false } x && (!best || Gap(x, healer) < Gap(best, healer))) best = x; return best; }
         IEnumerator Free() { for (float from = Time.time; Time.time - from < 8 && (healer.Sheltered || healer.Safe || healer.Stunned || healer.Striking || !Someone());) { Nurse(); yield return null; } }
         Vector3 Beside(float far) => healer.transform.position + (healer.transform.position.x > 0 ? Vector3.left : Vector3.right) * far;
         const float full = 999; Fighter.Strike Blow(float damage) => new() { damage = damage, push = 5, weight = 2, heavy = true, freeze = .05f };
@@ -44,10 +44,11 @@ public static class HolyCheck
 
         // Sanctuary, with an enemy at her side. From here on nobody uses a skill by himself.
         Hero.Plain = true; his = .5f; yield return Free(); var foe = Someone(); if (!foe) { log.WriteLine("celeste: WRONG, no enemy left"); yield break; }
-        foe.Put(Beside(.9f)); if (Gap(ally, healer) > Celeste.SanctuaryReach - 2) ally.Put(Beside(-2)); Nurse(); healer.Pray(false); int warded = 0; foreach (var h in Hero.Team) if (h.Sheltered) warded++; bool dizzy = foe.Dizzy; float had = healer.Health; healer.Hurt(foe, Blow(20), healer.transform.position + Vector3.up * .7f); float lost = had - healer.Health; yield return Pass(.4f); float off = Gap(foe, healer); yield return shot("celeste1");
+        foe.Put(Beside(.9f)); if (Gap(ally, healer) > Celeste.SanctuaryReach - 2) ally.Put(Beside(-2)); Nurse(); healer.Pray(false); int warded = 0; foreach (var h in Hero.Team) if (h.Sheltered) warded++; bool dizzy = foe.Dizzy; var stood = healer.transform.position; stood.y = 0; float had = healer.Health; healer.Hurt(foe, Blow(20), healer.transform.position + Vector3.up * .7f); float lost = had - healer.Health; yield return Pass(.4f); var lies = foe.transform.position; lies.y = 0; float off = (lies - stood).magnitude;          // from where she stood: while nobody uses a skill by himself she walks to her place beside the leader, perhaps past him
+        yield return shot("celeste1");
         bool behind = healer.Sheltered; had = healer.Health; Weather.Smite(healer.transform.position); log.WriteLine($"celeste, lightning on Sanctuary: took {had - healer.Health:0.0}, stunned {healer.Stunned} {Say(behind && had - healer.Health < .01f && !healer.Stunned)}");
         float up = 0; for (float from = Time.time; healer.Sheltered && Time.time - from < 5;) { Nurse(); yield return null; up = Time.time - from; }
-        log.WriteLine($"celeste, Sanctuary: around {warded} {Say(warded == 2)}, enemy beside her stunned {Say(dizzy)} and {off:0.0} m away {Say(off > 1.2f)}, a blow took {lost:0.0} {Say(lost < .01f)}, gone after {up + .47f:0.0} s {Say(up is > 1.8f and < 3.1f)}");
+        log.WriteLine($"celeste, Sanctuary: around {warded} {Say(warded == 2)}, enemy beside her stunned {Say(dizzy)} and thrown to {off:0.0} m {Say(off > 1.2f)}, a blow took {lost:0.0} {Say(lost < .01f)}, gone after {up + .47f:0.0} s {Say(up is > 1.8f and < 3.1f)}");
 
         // When she uses it: each reason by itself, a touch, not while she is stunned. Somebody else may get at her first, so every reason has a few tries.
         IEnumerator Reason(Celeste.Why why, float since, Action stage, float wait, bool[] came)

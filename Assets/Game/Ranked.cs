@@ -40,12 +40,12 @@ public abstract class Ranked : Fighter
     public bool Rivals(Ranked other) => Rival == other && other.Rival == this;
     void Meet(Ranked other, float seconds) { rival = other; until = Time.time + seconds; look_ = 0; }
     const float Shuns = 3, Rather = 6;                // seconds somebody driven off does not go back to the one it was driven off from, and how many metres farther away it rather takes another one
-    Ranked shunned; float shuns;                      // who that is, and until when
-    bool Shuns_(Ranked r) => r && r == shunned && Time.time < shuns;
+    Ranked shunned, shunned2; float shuns, shuns2;    // who that is, and until when; two, because Sanctuary covers two and may throw the same one off both
+    bool Shuns_(Ranked r) => r && (r == shunned && Time.time < shuns || r == shunned2 && Time.time < shuns2);
     /// <summary>Driven off: it loses its opponent, whoever had chosen it looks for a new one, and a duel, a dash and close combat between them are over. avoid: whom it does not choose again for some seconds as long as somebody else is there.</summary>
     public void Unlock(Ranked avoid = null)
     {
-        shunned = avoid; shuns = Time.time + Shuns; dash = 0; mark = null; if (quarry) { quarry.hunter = null; quarry = null; } Loosen(); Forget(); rival = null;
+        if (shunned != avoid) { shunned2 = shunned; shuns2 = shuns; } shunned = avoid; shuns = Time.time + Shuns; dash = 0; mark = null; if (quarry) { quarry.hunter = null; quarry = null; } Loosen(); Forget(); rival = null;
         foreach (var f in All) if (Foe_(f, out var r)) { if (r.Against == this) r.Forget(); if (r.rival == this) r.rival = null; if (r.Holder == this) r.Loosen(); if (r.quarry == this) r.quarry = null; if (r.mark == this) { r.dash = 0; r.mark = null; } }
     }
     /// <summary>Has nobody to fight until it chooses again.</summary>
@@ -55,7 +55,7 @@ public abstract class Ranked : Fighter
     void Loosen() { if (!Close) return; Loosened = Time.time; Close = false; Holder = null; clinch = Cling; }
 
     /// <summary>The fight is over.</summary>
-    protected void Calm() { dash = 0; shunned = null; rival = quarry = ward = keeper = null; }
+    protected void Calm() { dash = 0; shunned = shunned2 = null; rival = quarry = ward = keeper = null; }
 
     /// <summary>Somebody fights this one from close by.</summary>
     public bool Engaged { get { foreach (var f in All) if (Foe_(f, out var r) && !r.Far && r.Against == this && Flat(r.transform.position - transform.position).magnitude < Melee) return true; return false; } }
