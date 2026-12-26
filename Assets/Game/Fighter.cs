@@ -34,7 +34,7 @@ public class Fighter : MonoBehaviour
     bool bounced = true, flying;
     Renderer[] skins; MaterialPropertyBlock place;
     float low;                                        // 0..1, how deep she is in the running posture
-    const float Drop = .19f, Lean = 33;               // share of the leg length the hips sink, degrees the body leans forward
+    const float Drop = .07f, Lean = 9;               // share of the leg length the hips sink, degrees the body leans forward
     protected string current;                         // name of the move that is shown
 
     /// <summary>What a special blow does besides hitting.</summary>
@@ -67,7 +67,7 @@ public class Fighter : MonoBehaviour
         look = Quaternion.Inverse(Quaternion.Inverse(head.rotation) * transform.rotation);
         poser = new Poser(body); pose = Poses.Guard; joints = GetComponent<Joints>(); if (!joints) joints = gameObject.AddComponent<Joints>(); joints.Wake(); poser.Size(true);
         body.SetBool("Swap", true);
-        skins = GetComponentsInChildren<SkinnedMeshRenderer>(true); place = new MaterialPropertyBlock();
+        skins = GetComponentsInChildren<SkinnedMeshRenderer>(true); Round(true); place = new MaterialPropertyBlock();
         // Heel and ball of both shoes, taken from the standing rest pose, where the soles lie on the floor.
         foreach (var b in new[] { HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, HumanBodyBones.LeftToes, HumanBodyBones.RightToes })
         {
@@ -165,6 +165,12 @@ public class Fighter : MonoBehaviour
     static float TurnOf(string state) => state switch { "idle" or "rest" => 12, "block" => 10, "run" => 14, "win" => 40, "react" or "body" => 12, _ => 0 };
     static float FaceOf(string state) => state switch { "react" or "body" => .35f, "fall" => 0, "dodge" => .6f, _ => 1 };
 
+    /// <summary>The chibi has a rounder face.</summary>
+    void Round(bool on) { foreach (var r in skins) if (r is SkinnedMeshRenderer s) for (int i = 0; i < s.sharedMesh.blendShapeCount; i++) if (s.sharedMesh.GetBlendShapeName(i).EndsWith("Round")) s.SetBlendShapeWeight(i, on ? 100 : 0); }
+
+    /// <summary>How the chibi head is held: level, the eyes on the enemy, never up to the camera.</summary>
+    public static Vector3 Gaze(Vector3 nod) => new(nod.x * .5f + 1, nod.y * .8f + 4, nod.z * .6f);
+
     bool small = true;                                // wears the chibi build of the fight
 
     void Present()
@@ -197,8 +203,8 @@ public class Fighter : MonoBehaviour
 
         if (facing < .01f) return;
         var nod_ = nod;
-        // The chibi head is large enough to be read: it only turns a little to us, it never looks up at the sky.
-        if (small) { nod_.x = nod_.x * .6f - 17; nod_.y += 10; }
+        // The chibi head is large enough to be read: it stays level and never looks up at the sky.
+        if (small) nod_ = Gaze(nod_);
         var aim = Quaternion.LookRotation(Quaternion.AngleAxis(nod_.y * Side, Vector3.up) * transform.forward) * Quaternion.Euler(nod_.x, 0, nod_.z * Side) * Quaternion.Inverse(look);
         aim = Quaternion.Slerp(head.rotation, Quaternion.RotateTowards(head.rotation, aim, 80), facing * (current == "run" ? .85f : .92f));          // a little of the recorded head stays
         if (neck) neck.rotation = Quaternion.Slerp(Quaternion.identity, aim * Quaternion.Inverse(head.rotation), .4f) * neck.rotation;
@@ -208,6 +214,9 @@ public class Fighter : MonoBehaviour
     // --- Key poses. The recordings stay for running, dodging, falling down and resting; stance, blows, guard and being hit are posed by us (Poses.cs).
     Poser poser; Pose pose, start; float posed, hurting, beat;            // the pose shown now; the one the blow began in; 0..1 posed instead of recorded; seconds since the last hit taken
     Joints joints;
+
+    /// <summary>Fire on the limbs, for those who have it.</summary>
+    protected virtual void Burn() { }
 
     /// <summary>How she guards herself.</summary>
     protected virtual Pose Shelter => Poses.Cover;
@@ -284,6 +293,7 @@ public class Fighter : MonoBehaviour
         place.SetVector("_Stand", new Vector4(transform.position.x, transform.position.z, shake, stretch));
         place.SetFloat("_Gone", gone);
         foreach (var s in skins) s.SetPropertyBlock(place);
+        Burn();
         if (echo) { echo = false; Fx.Echo(this, Tone, strike.weight); }
         if (smear) { smear = false; Fx.Trail(this, Tone, strike.weight); }
         if (!cut || move == null || Poses.Find(move.name) is not { } b) return;
@@ -300,7 +310,7 @@ public class Fighter : MonoBehaviour
         {
             bool two = false; foreach (var s in f.skins) two |= s.name == "Full"; if (!two) continue;
             foreach (var s in f.skins) if (s.name is "Full" or "Body") s.gameObject.SetActive(s.name == "Full" == on);
-            f.small = !on; f.poser.Size(!on);
+            f.small = !on; f.poser.Size(!on); f.Round(!on);
         }
     }
 

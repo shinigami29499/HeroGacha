@@ -245,6 +245,16 @@ public class Hero : Fighter
         Fine(false);
     }
 
+    Flames flames;
+
+    /// <summary>Her element: fists always burn a little in a fight, the striking limb blazes, quick steps leave fire.</summary>
+    protected override void Burn()
+    {
+        if (!flames) { flames = gameObject.AddComponent<Flames>(); flames.Wake(GetComponent<Animator>()); }
+        bool calm = move == null && (Foe.Left == 0 || !Alive), quick = move != null || current == "dodge", run = current == "run" && move == null;
+        flames.Show(move != null && clock < move.impact + .22f ? Limb(move) : null, calm ? 0 : move != null || Guarding ? .30f : .22f, quick ? .22f : run ? .20f : 0, quick || run && !calm, Tone);
+    }
+
     /// <summary>Only for checks: the finisher is ready.</summary>
     public void Fill() => Power = 1;
 

@@ -1,6 +1,6 @@
 // Effects as round, dense bodies in the room: colour flows softly from white heat to deep red, fine streaks run along the movement, edges melt away.
 // _Burst: age 0..1, shape, kind (0 arc of a blow, 1 splash, 2 ring, 3 fire column, 4 feathers of the phoenix, 5 ribbon of wind, 6 plain body, 7 flames along an edge, 8 flash,
-// 9 torn shell, 10 crown of rays, 11 lace of sparks on the floor, 12 whirl on the floor, 13 loose strands), extra (shell: 0 fire .. 1 second colour; arc: 1 = flies as a whole; ribbon: how hot; feathers: how far shown)
+// 9 torn shell, 10 crown of rays, 11 lace of sparks on the floor, 12 whirl on the floor, 13 loose strands, 14 fire behind a limb, here age = how strongly it burns, 15 small fire on the floor), extra (shell: 0 fire .. 1 second colour; arc: 1 = flies as a whole; ribbon: how hot; feathers: how far shown)
 Shader "Game/Cel"
 {
     SubShader
@@ -16,9 +16,9 @@ Shader "Game/Cel"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Noise.hlsl"
             float4 _Burst; half4 _Edge, _Core;
-            struct V { float4 p : SV_POSITION; float2 uv : TEXCOORD0; float3 n : TEXCOORD1; float3 to : TEXCOORD2; };
+            struct V { float4 p : SV_POSITION; float2 uv : TEXCOORD0; float3 n : TEXCOORD1; float3 to : TEXCOORD2; float far : TEXCOORD3; };
             float Flow(float2 p) { return Noise(p) * .55 + Noise(p.yx * 2.03 + 7.7) * .29 + Noise(p * 4.1 + 3.1) * .16; }
-            V vert(float4 p : POSITION, float3 n : NORMAL, float2 uv : TEXCOORD0)
+            V vert(float4 p : POSITION, float3 n : NORMAL, float2 uv : TEXCOORD0, float2 more : TEXCOORD1)
             {
                 V o; float a = _Burst.x, s = _Burst.y, kind = _Burst.z;
                 if (kind > 2.5 && kind < 3.5)
@@ -26,7 +26,7 @@ Shader "Game/Cel"
                     float2 w = float2(sin(uv.x * 6.2832), cos(uv.x * 6.2832)) * 1.3 + s; float swell = Noise(w + float2(0, uv.y * 2.6 - a * 5)) - .45;
                     p.xz *= 1 + swell * 1.1 * saturate(uv.y * 4 + .3); p.x += (Noise(float2(s + 9, uv.y * 2.2 - a * 4)) - .5) * .6 * uv.y; p.y *= smoothstep(0, .25, a) * .75 + .35 * a;
                 }
-                float3 w = TransformObjectToWorld(p.xyz); o.p = TransformWorldToHClip(w); o.uv = uv; o.n = TransformObjectToWorldNormal(n); o.to = GetWorldSpaceViewDir(w); return o;
+                float3 w = TransformObjectToWorld(p.xyz); o.p = TransformWorldToHClip(w); o.uv = uv; o.far = more.x; o.n = TransformObjectToWorldNormal(n); o.to = GetWorldSpaceViewDir(w); return o;
             }
             // heat 0..1: deep, plain colour, orange, warm, white
             half3 Heat(float h)
@@ -116,6 +116,18 @@ Shader "Game/Cel"
                     float2 d = i.uv * 2 - 1; float r = length(d), w = atan2(d.y, d.x) + 2.6 * log(max(r, .02)) + a * 7 + s; float2 o = float2(cos(w), sin(w));
                     float n = Noise(o * 2.1 + s) * .6 + Noise(o * 4.6 + float2(r * 5, s)) * .4, c = lerp(.42, .85, a * a); m = Cut(c, n) * smoothstep(1, .72, r + (n - .5) * .4) * smoothstep(.10 + a * .5, .24 + a * .5, r) * smoothstep(0, .12, a) * .9;
                     h = saturate(1.15 - r * 1.1 - (n - c) * 1.2); cold = smoothstep(.50, .90, r);
+                }
+                else if (kind > 14.5)
+                {
+                    float up_ = sin(saturate(pow(a, .55)) * 3.1416), n = Flow(round_ * 1.5 + float2(s, y * 1.1 - a * 5.5)), tall = saturate(n * 2.1 - .42) * up_ * 1.25;
+                    m = smoothstep(0, .14, tall - y) * smoothstep(.02, .30, face); h = saturate((tall - y) / max(tall, .01) * .70 + .10);
+                }
+                else if (kind > 13.5)
+                {
+                    // hot and dense at the limb, torn into licking tongues towards its end
+                    float side = abs(y - .5) * 2, t = _Time.y, l = i.far, n = Flow(float2(y * 1.7 + s, l * 5.5 + t * 3.4)), lick = Noise(float2(y * 4.2 + s, l * 13 + t * 7)), fine = Noise(float2(y * 11 + s, l * 9 + t * 5));
+                    float body = 1.0 - x * .95 - side * (.55 + .75 * x) + (n - .5) * (.5 + 2.0 * x) + (lick - .5) * (.35 + 1.1 * x) + (fine - .5) * .8 * x;
+                    m = smoothstep(.12, .24, body) * smoothstep(0, .08, x + .05) * saturate(a * 3); h = saturate(body * (.50 + .42 * a) + (fine - .5) * .25);
                 }
                 else if (kind > 12.5)
                 {

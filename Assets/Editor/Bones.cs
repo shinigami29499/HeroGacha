@@ -29,7 +29,10 @@ public static class Bones
                 foreach (var t in go.GetComponentsInChildren<Transform>(true)) if (t.name is "Full" or "Body") t.gameObject.SetActive(t.name == "Full" == full);
                 var block = new MaterialPropertyBlock(); block.SetVector("_Stand", new Vector4(at.x, 0, 0, 0)); block.SetFloat("_Gone", 0); foreach (var s in go.GetComponentsInChildren<SkinnedMeshRenderer>(true)) { s.SetPropertyBlock(block); s.updateWhenOffscreen = true; }
                 var poser = new Poser(body) { East = !left }; var joints = go.AddComponent<Joints>(); joints.Wake(); joints.Build(!full); poser.Size(!full);
+                var head = body.GetBoneTransform(HumanBodyBones.Head); var rest = Quaternion.Inverse(Quaternion.Inverse(head.rotation) * go.transform.rotation);
                 poser.Apply(all[i], 1, 0); joints.Fit();
+                if (!full) foreach (var s in go.GetComponentsInChildren<SkinnedMeshRenderer>(true)) for (int k = 0; k < s.sharedMesh.blendShapeCount; k++) if (s.sharedMesh.GetBlendShapeName(k).EndsWith("Round")) s.SetBlendShapeWeight(k, 100);
+                if (!full) { var nod = Fighter.Gaze(new Vector3(2, 52, 0)); head.rotation = Quaternion.LookRotation(Quaternion.AngleAxis(nod.y * (left ? -1 : 1), Vector3.up) * go.transform.forward) * Quaternion.Euler(nod.x, 0, 0) * Quaternion.Inverse(rest); }
                 eye.transform.SetPositionAndRotation(at + Vector3.up * (full ? .72f : .6f) + look * Vector3.back * 17.5f, look);
                 cam.Render(); RenderTexture.active = rt; sheet.ReadPixels(new Rect(0, 0, Cell, Cell), i % Wide * Cell, (rows - 1 - i / Wide) * Cell);
             }

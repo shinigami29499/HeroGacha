@@ -63,6 +63,23 @@ for o in (body, face):
             for k in o.data.shape_keys.key_blocks: k.data[v.index].co = moved(k.data[v.index].co)
         v.co = moved(v.co)
 
+def round_face():
+    """The shape key "Round": the short, round face of the chibi in the fight (Fighter.cs switches it on). The outline below the eyes goes towards half a circle."""
+    m, back = face.matrix_world.copy(), face.matrix_world.inverted(); base = face.data.shape_keys.key_blocks[0]; at = [m @ k.co for k in base.data]
+    ease = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1, max(0, (x - a) / (b - a))))
+    middle, chin = 1.530, min(p.z for p in at); wide = max(abs(p.x) for p in at if abs(p.z - middle) < .012); rows = np.linspace(chin, middle, 24)
+    now = np.array([max([abs(p.x) for p in at if abs(p.z - z) < .006] or [.01]) for z in rows]); low = chin + .010
+    want = np.array([wide * 1.03 * math.sqrt(max(.02, 1 - ((middle - z) / (middle - chin + .004)) ** 2)) for z in rows]); grow = np.clip(want / now, 1, 1.9)
+    for _ in range(3): grow[1:-1] = (grow[:-2] + 2 * grow[1:-1] + grow[2:]) / 4
+    print("ROUND chin", round(chin, 3), "half width", round(wide, 3), [round(float(x), 2) for x in grow[::4]])
+    key = face.shape_key_add(name="Round", from_mix=False)
+    for i, p in enumerate(at):
+        if p.z >= middle: continue
+        # mouth and nose keep their size, only cheeks and jaw fill up
+        g = 1 + (float(np.interp(p.z, rows, grow)) - 1) * .85 * ease(.012, .040, abs(p.x)); up = (middle - p.z) * .10
+        key.data[i].co = back @ Vector((p.x * g, p.y, p.z + up))
+round_face()
+
 MID, SIZE = Vector((0, .020, 1.588)), Vector((.127, .139, .131))
 def skull(az, el, off=0):
     """az = 0 is the front, positive to her left; el in radians above the ears."""

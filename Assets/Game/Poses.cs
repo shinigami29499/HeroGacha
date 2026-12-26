@@ -38,8 +38,8 @@ public static class Poses
     static Vector3 P(float x, float y, float z = 0) => new(x, y, z);
 
     public static readonly Pose
-        Guard = new() { hip = H(-.05f, .87f), pelvis = 2, turn = 64, chest = 6, twist = 66, lead = P(.72f, -.02f, .14f), leadElbow = P(-.1f, -1, .5f), rear = P(.40f, .10f, .16f), rearElbow = P(-.75f, -1, .35f), leadFoot = P(.40f, 0, -.05f), rearFoot = P(-.44f, 0, .10f), rearHeel = 30 },
-        Sink = new() { hip = H(0, .82f), pelvis = 4, turn = 68, chest = 10, twist = 72, lead = P(.70f, -.09f, .14f), leadElbow = P(-.1f, -1, .5f), rear = P(.40f, .05f, .16f), rearElbow = P(-.75f, -1, .35f), leadFoot = P(.40f, 0, -.05f), rearFoot = P(-.44f, 0, .10f), rearHeel = 36, leadHeel = 4 },
+        Guard = new() { hip = H(-.03f, .88f), pelvis = 3, turn = 50, chest = 7, twist = 52, lead = P(.66f, .10f, .22f), leadElbow = P(.05f, -1, .25f), rear = P(.34f, -.02f, .40f), rearElbow = P(-.35f, -1, .55f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 14, leadKnee = P(1, 0, .22f), rearKnee = P(.18f, 0, 1) },
+        Sink = new() { hip = H(.01f, .82f), pelvis = 5, turn = 54, chest = 11, twist = 57, lead = P(.64f, .04f, .22f), leadElbow = P(.05f, -1, .25f), rear = P(.34f, -.07f, .40f), rearElbow = P(-.35f, -1, .55f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 20, leadHeel = 3, leadKnee = P(1, 0, .22f), rearKnee = P(.18f, 0, 1) },
         // Dome: a wide low stance, one open palm at the enemy, the other raised behind.
         Dome = new() { hip = H(0, .63f), pelvis = 0, turn = 80, chest = 3, twist = 78, lead = P(.90f, .20f, .15f), rear = P(-.72f, .52f, .2f), leadElbow = P(0, -1, .2f), rearElbow = P(-.3f, -1, .1f), leadFoot = P(.66f, 0, 0), rearFoot = P(-.64f, 0, .04f), leadKnee = P(1, 0, .5f), rearKnee = P(-.7f, 0, .8f), open = 1 },
         Cover = new() { hip = H(-.14f, .74f), pelvis = 10, turn = 50, chest = 18, twist = 40, lead = P(.34f, .26f, .16f), rear = P(.50f, .20f, -.30f), leadFoot = P(.34f, 0), rearFoot = P(-.52f, 0, .08f), rearHeel = 34 },

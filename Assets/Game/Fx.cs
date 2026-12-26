@@ -75,7 +75,7 @@ public class Fx : MonoBehaviour
 
         dust = Balls("Dust", puff, 90); blaze = Balls("Blaze", fire, 90);
         swing = Arc(-190, 6, true); flash = Quad(); thrust = Thrust(); plates = Plates(); crown = Crown(); ribbon = Turned(128, 8, t => new Vector2(.97f + .07f * Mathf.Sin(t * Mathf.PI), .10f * t - .05f)); star = Star(); wing = Wing(); bird = Bird(); wave = Arc(-88, 88, false); splash = Burst(); ring = Turned(128, 12, t => new Vector2(.78f + .24f * t, .10f * Mathf.Sin(t * Mathf.PI))); column = Turned(72, 40, t => new Vector2(.20f + .22f * Mathf.Exp(-t * 14) - .17f * t * t * t, 2.2f * t));
-        shell = Turned(48, 24, t => new Vector2(Mathf.Sin(t * Mathf.PI), -Mathf.Cos(t * Mathf.PI))); rays = Turned(96, 10, t => new Vector2(.42f + .68f * Mathf.Pow(t, 1.25f), .95f * Mathf.Pow(t, .8f))); strands = Strands();
+        shell = Turned(48, 24, t => new Vector2(Mathf.Sin(t * Mathf.PI), -Mathf.Cos(t * Mathf.PI))); rays = Turned(96, 10, t => new Vector2(.42f + .68f * Mathf.Pow(t, 1.25f), .95f * Mathf.Pow(t, .8f))); strands = Strands(); pyre = Turned(40, 8, t => new Vector2(.62f + .38f * Mathf.Sqrt(1 - t) - .35f * t, t * 1.9f));
         disc = new Mesh { vertices = new[] { new Vector3(-1, 0, -1), new Vector3(-1, 0, 1), new Vector3(1, 0, 1), new Vector3(1, 0, -1) }, uv = new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right }, normals = new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up }, triangles = new[] { 0, 1, 2, 0, 2, 3 } };
         curls = new GameObject("Curls").AddComponent<ParticleSystem>(); curls.Stop();
         var q = curls.main; q.simulationSpace = ParticleSystemSimulationSpace.World; q.maxParticles = 60; q.loop = true; q.gravityModifier = -.12f; var non = curls.emission; non.enabled = false;
@@ -87,8 +87,8 @@ public class Fx : MonoBehaviour
         UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += DrawTrail;
     }
 
-    Mesh swing, wave, thrust, plates, crown, ribbon, star, wing, bird, splash, flash, ring, column, shell, rays, disc, strands;
-    const int Swing = 0, Splash = 1, Shock = 2, Column = 3, Feather = 4, Ribbon = 5, Facet = 6, Flames = 7, Flash = 8, Shell = 9, Rays = 10, Lace = 11, Whirl = 12, Strand = 13;               // kinds in Cel.shader
+    Mesh swing, wave, thrust, plates, crown, ribbon, star, wing, bird, splash, flash, ring, column, shell, rays, disc, strands, pyre;
+    const int Swing = 0, Splash = 1, Shock = 2, Column = 3, Feather = 4, Ribbon = 5, Facet = 6, Flames = 7, Flash = 8, Shell = 9, Rays = 10, Lace = 11, Whirl = 12, Strand = 13, Tail = 14, Floor = 15;               // kinds in Cel.shader
 
     /// <summary>Burning threads that curl away from a spot; every third one in the cold second colour.</summary>
     static void Curl(Vector3 at, Vector3 away, Color tone, int count, float speed)
@@ -96,7 +96,7 @@ public class Fx : MonoBehaviour
         for (int i = 0; i < count; i++)
         {
             var way = (Random.onUnitSphere + away * .7f + Vector3.up * .35f).normalized;
-            one.curls.Emit(new ParticleSystem.EmitParams { position = at + way * .12f, velocity = way * speed * Random.Range(.6f, 1.3f), startSize = Random.Range(.02f, .05f), startLifetime = Random.Range(.25f, .6f), startColor = i % 3 == 2 ? Cold(tone) : Warm(tone) }, 1);
+            one.curls.Emit(new ParticleSystem.EmitParams { position = at + way * .12f, velocity = way * speed * Random.Range(.6f, 1.3f), startSize = Random.Range(.035f, .07f), startLifetime = Random.Range(.25f, .6f), startColor = i % 3 == 2 ? Cold(tone) : Warm(tone) }, 1);
         }
     }
 
@@ -120,6 +120,22 @@ public class Fx : MonoBehaviour
             look.SetVector(Age, new Vector4(.45f - .4f * a, own, Flash, .5f)); Graphics.DrawMesh(flash, Matrix4x4.TRS(limb.position + FollowCam.Near * .15f, FollowCam.View, Vector3.one * (.3f + .5f * a)), cel, 0, null, 0, look, false, false);
             yield return null;
         }
+    }
+
+    /// <summary>One tongue of fire behind a limb, for one picture (see Flames).</summary>
+    public static void Tongue(Mesh shape, float heat, float own, Color tone)
+    {
+        if (!one) return;
+        var look = one.look ??= new MaterialPropertyBlock(); var core = Warm(tone); if (tone.r > tone.g) tone = new Color(1.05f, .07f, .05f);
+        look.SetVector(Age, new Vector4(heat, own, Tail, 0)); look.SetColor(Edge, tone); look.SetColor(Core, core); Graphics.DrawMesh(shape, Matrix4x4.identity, one.cel, 0, null, 0, look, false, false);
+    }
+
+    /// <summary>A quick step leaves a small fire on the floor.</summary>
+    public static void Track(Vector3 at, float size, Color tone)
+    {
+        if (!one) return;
+        at.y = .015f; Solid(one.pyre, Floor, at, Quaternion.Euler(0, Random.Range(0, 360), 0), .13f * size, .62f, tone, .15f);
+        if (Random.value < .6f) Flakes(at + Vector3.up * .1f, Vector3.up * .3f, tone, 1, .1f);
     }
 
     /// <summary>A blow lands. weight: 0 light, 1 heavy .. 4 finisher. First a white heart in a torn shell, then petals and curling threads; strong blows raise a crown of rays from the floor that opens from the middle, so the bodies are free again at once.</summary>
@@ -609,8 +625,8 @@ public class Fx : MonoBehaviour
         for (int i = 0; i < n; i++)
             for (int k = 0; k < m; k++)
             {
-                float a = i * Mathf.PI * 2 / (n - 1), x = k / (m - 1f), r = .02f + .17f * Mathf.Pow(x, .6f) * (1 - .25f * Mathf.Pow(x, 6));
-                v[i * m + k] = new Vector3(-1.05f + 1.15f * x, Mathf.Sin(a) * r, Mathf.Cos(a) * r); uv[i * m + k] = new Vector2(x, .5f + .45f * Mathf.Cos(a * 2));
+                float a = i * Mathf.PI * 2 / (n - 1), x = k / (m - 1f), r = .012f + .20f * Mathf.Pow(x, .8f) * Mathf.Sqrt(Mathf.Max(0, 1 - Mathf.Pow(x, 4)));
+                v[i * m + k] = new Vector3(-1.05f + 1.30f * x, Mathf.Sin(a) * r, Mathf.Cos(a) * r); uv[i * m + k] = new Vector2(x, .5f + .45f * Mathf.Cos(a * 2));
                 if (i < n - 1 && k < m - 1) { int q = i * m + k; tri.AddRange(new[] { q, q + 1, q + m, q + 1, q + m + 1, q + m }); }
             }
         var mesh = new Mesh { vertices = v, uv = uv, triangles = tri.ToArray() }; mesh.RecalculateNormals(); mesh.RecalculateBounds(); return mesh;
