@@ -2,19 +2,32 @@
 
 One session writes all of them: `Kit.cs` and `Celeste.cs` (skills), `Glossary.cs` (explained words). The page draws them, `WordCheck.cs` checks what they say, `BookCheck.cs` whether they fit.
 
-## Two levels, never mixed
+## Ground rules
 
-- **Explanation** (opens on press and hold): what a word means in the whole game, for every hero, enemy and future skill. Never a hero, a skill or the effect of one skill. It tells what happens, never how long, how much or how likely (owner, 27 December 2026).
-- **Skill text**: what is special here. Which effect, how much, how many, how long, where.
+Learned from League of Legends (Riot's own ability texts), Slay the Spire and writing on keywords in card games. The owner's words of 27 December 2026 come first.
 
-## Style
+**Explanation** (opens on press and hold): what a word means in the whole game.
 
-- Order: when, what, how much, how long, where. One thought to a line.
-- Short plain sentences, about 12 words at most. No flowery lines.
-- One word for one thing, the same as over the heads (`Texts.cs`). If a rule and a text disagree, the rule counts.
-- A named move, like the giant fire fist, is no general word. The skill text says in a sentence what it does.
-- "Hit" for everything that strikes, "Enemies", "All heroes", "the ally". Percent of health is always a part of the full health.
-- Damage is the usual number, before stacks and other bonuses.
+1. Say what it does, nothing else. One sentence, 2 to 8 words: "Unable to act." Only a word with rules of its own, like burn, gets more, four short sentences at most.
+2. Never what one sees anyway: no stars, no bars, no colours.
+3. Never how long, how much or how likely. Never a hero or a skill. (Rules of the word itself may hold a number: 5 stacks become 1 level.)
+4. Do not explain the word with itself, and give no examples.
+5. A new word only if at least two skills could use it.
+
+**Skill text**: what is special here.
+
+1. Start with the verb. The hero is the one who acts: "Leaps", "Deals", "Stuns", never "Enemies are stunned by".
+2. The trigger stands first, in colour, with a colon: "After a block:". A skill the player can touch tells its effect first.
+3. The number stands beside its effect: "Stuns for 2.4 s", "Deals 34 damage".
+4. Over time, always the same way: "2 damage/sec for 6 s", "heals 5 health/sec for 4 s". The rate first, then the time. Never a sum the player has to divide.
+5. The number the player sees is finished: no sum to work out. It is the usual damage, before stacks and other bonuses.
+6. One line, one thing that happens, in the order in which it happens.
+7. One word for one thing, the same as over the heads (`Texts.cs`). Use the known word, do not describe it again.
+8. Same effect, same sentence, in every skill.
+9. No flowery words, nothing vague ("briefly", "massive"). If it can be left out and nobody misses it, leave it out.
+10. Nothing false. If a rule and a text disagree, the rule counts.
+
+Percent of health is always a part of the full health.
 
 ## Notation
 
@@ -71,13 +84,15 @@ No icon: mini stun, knock away and drag are over at once; Gentle Flame is always
 
 ## Good and bad
 
-- Bad explanation: "Stacks: every hit adds one, up to 12. Together +60% attack speed." That is one skill of Lin's.
-  Good: "The same effect added up. The skill says how often, and when they are lost."
-- Bad explanation: "Unable to act for 1.6 s." The time stands in the skill text.
-  Good: "Unable to act."
-- Bad skill text: "Stuns and burns everybody around." How long, how far?
-  Good: "Enemies around the impact take 34 damage. They are stunned for 2.4 s and burn for 4 s, 6 health a second."
-- Bad: "resistance and healing for 8 s". Good: "for 8 s: 30% less damage taken, heals 2% every second".
+| Bad | Good |
+|---|---|
+| Stands dizzy and cannot act. Stars and a white bar show it. | Unable to act. |
+| Not affected by what the skill names, for example a stun. | Unaffected by the named effect. |
+| Unable to act for 1.6 s. (in an explanation) | Unable to act. |
+| Stacks: every hit adds one, up to 12. (one skill of Lin's) | The same effect, added up. |
+| Burns for 6 s, 2 health a second. | 1 burn level: 2 damage/sec for 6 s. |
+| Heals 20 health in 4 s. | Heals 5 health/sec for 4 s. |
+| Enemies around the impact take 34 damage. They are stunned for 2.4 s. | Deals 34 damage around the impact and stuns for 2.4 s. |
 
 ## A new hero
 
