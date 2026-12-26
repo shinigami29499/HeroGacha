@@ -26,7 +26,9 @@ HEROES = {
     # Until her skills are drawn: her face out of the owner's picture, both skills out of celeste_marks.py.
     "celeste": dict(source="Design/celeste",
         faces=[("owner-picture", (262, 84, 330, 493))], eyes=[("owner-picture", (212, 205, 440, 162))],
-        skill=("sanctuary", (0, 0, 744, 744)), ultimate=("return", (0, 0, 760, 1131))),
+        skill=("sanctuary", (0, 0, 744, 744)), ultimate=("return", (0, 0, 760, 1131)),
+        # For the page: pieces of the same pictures, without the lantern (the owner does not want one), until her new pictures are there.
+        portrait=("owner-picture", (129, 0, 703, 1216)), cards=[("owner-picture", (500, 400, 190, 388)), ("sanctuary", (0, -200, 744, 1518)), ("owner-picture", (440, 0, 300, 612)), ("owner-picture", (236, 0, 420, 857))]),
 }
 SHEET = 1024
 FACE, EYES, SKILL, ULTIMATE = (200, 299), (504, 186), (186, 186), (125, 186)

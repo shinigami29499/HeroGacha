@@ -12,7 +12,7 @@ public class Slab : MaskableGraphic
     public float round, line, soft, grey;             // round: radius of the corners; line: only an outline of this width; soft: only a glow that reaches this far; grey: 1 = no colour
     public bool free;                                 // foot keeps its own strength; otherwise it fades together with the colour
     public bool up;                                   // fills from below instead of from the left
-    float begin, fill = 1, start, stop; Color foot; int way;              // way: 1 fades to foot downwards, 2 to the right
+    float begin, fill = 1, start, stop; protected Color foot; protected int way;              // way: 1 fades to foot downwards, 2 to the right
 
     public override Texture mainTexture => picture ? picture : s_WhiteTexture;
     public override Material defaultMaterial => Look ? Look : base.defaultMaterial;
@@ -26,6 +26,8 @@ public class Slab : MaskableGraphic
     /// <summary>The change to the colour of Foot or Far lies only between these two shares of the way, and is soft at both ends.</summary>
     public Slab Ramp(float from, float to) { start = from; stop = to; SetVerticesDirty(); return this; }
     public Slab Round(float r) { round = r; return this; }
+    /// <summary>Corners cut off straight. Half the size of a square makes a diamond.</summary>
+    public Slab Cut(float c) { round = -c; return this; }
     public Slab Line(float w) { line = w; return this; }
     public Slab Soft(float w) { soft = w; return this; }
     public void Grey(float v) { if (Mathf.Abs(grey - v) < .01f) return; grey = v; SetVerticesDirty(); }
@@ -47,6 +49,26 @@ public class Slab : MaskableGraphic
             void Two(float t) { if (way == 1) { Corner(0, 1 - t); Corner(1, 1 - t); } else { Corner(t, 0); Corner(t, 1); } int q = vh.currentVertCount; if (q > 2) { vh.AddTriangle(q - 4, q - 3, q - 2); vh.AddTriangle(q - 2, q - 3, q - 1); } }
         }
         Corner(begin, 0); Corner(begin, h); Corner(w, h); Corner(w, 0); vh.AddTriangle(0, 1, 2); vh.AddTriangle(2, 3, 0);
+    }
+}
+
+/// <summary>A pointed window with a ring of coloured glass around a picture, see Glass.shader. color: the glass; part: what of the picture lies behind the whole window.</summary>
+public class Pane : Slab
+{
+    static Material look; static Material Look_ => look ? look : look = new Material(Resources.Load<Shader>("Glass")) { name = "Glass", hideFlags = HideFlags.DontSave };
+    public float ring = 20, rise = 100, lit = 1, level = 1; public bool open, sky;          // open: nothing behind the ring, what lies below shines through; sky: filled with its own colour, down to that of Foot; ring: width of the glass; rise: height of the pointed part; lit: 0 = grey and dead; level: how far the light has risen
+    public override Material defaultMaterial => Look_;
+    public float Level { get => level; set { value = Mathf.Clamp01(value); if (Mathf.Abs(value - level) < .002f && (value < 1 || level == 1)) return; level = value; SetVerticesDirty(); } }
+
+    protected override void OnPopulateMesh(VertexHelper vh)
+    {
+        vh.Clear(); var r = rectTransform.rect; Vector2 half = r.size / 2, mid = r.center;
+        for (int i = 0; i < 4; i++)
+        {
+            float x = i >> 1, y = i is 1 or 2 ? 1 : 0; var v = UIVertex.simpleVert; var at = new Vector2(r.x + r.width * x, r.y + r.height * y); v.position = at; v.color = sky ? Color.Lerp(foot, color, y) : color; v.uv0 = new Vector4(part.x + part.width * x, part.y + part.height * y, level, grey);
+            v.uv1 = new Vector4(at.x - mid.x, at.y - mid.y, half.x, half.y); v.uv2 = new Vector4(ring, Mathf.Min(rise, r.height), lit, sky ? 3 : open ? 2 : picture ? 1 : 0); vh.AddVert(v);
+        }
+        vh.AddTriangle(0, 1, 2); vh.AddTriangle(2, 3, 0);
     }
 }
 
@@ -73,13 +95,22 @@ public class Figure : MaskableGraphic
 }
 
 /// <summary>A place that can be touched. Reacts to the touch itself, not to letting go: in a fight that is quicker.</summary>
-public class Tap : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
+public class Tap : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerClickHandler
 {
-    public Action act; float held;
-    public void OnPointerDown(PointerEventData e) { held = 1; act?.Invoke(); }
+    public Action act; public bool late; float held;          // late: only when the finger lets go without having moved, for lists that can be pushed
+    public void OnPointerDown(PointerEventData e) { held = 1; if (!late) act?.Invoke(); }
     public void OnPointerUp(PointerEventData e) { }
+    public void OnPointerClick(PointerEventData e) { if (late) act?.Invoke(); }
     void OnDisable() { held = 0; transform.localScale = Vector3.one; }
     void Update() { if (held <= 0) return; held = Mathf.Max(0, held - Time.unscaledDeltaTime * 6); transform.localScale = Vector3.one * (1 - .08f * held); }
+}
+
+/// <summary>A picture that can be pushed aside with the finger. act: -1 to the one before, 1 to the next.</summary>
+public class Swipe : MonoBehaviour, IPointerDownHandler, IDragHandler
+{
+    public Action<int> act; Vector2 from; bool done; const float Far = .055f;          // of the width of the glass
+    public void OnPointerDown(PointerEventData e) { from = e.position; done = false; }
+    public void OnDrag(PointerEventData e) { float x = e.position.x - from.x; if (done || Mathf.Abs(x) < Screen.width * Far || Mathf.Abs(x) < Mathf.Abs(e.position.y - from.y) * 1.5f) return; done = true; act?.Invoke(x < 0 ? 1 : -1); }
 }
 
 /// <summary>The left half of the glass: the stick begins where the thumb lands.</summary>

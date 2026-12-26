@@ -5,7 +5,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
-/// <summary>Everything on the screen. In the fight: no frames, only cards full of picture with a coloured edge, thin bars, squared numbers and white signs over a dark fade. Pages: light paper, thin lines, dark letters, orange for the main button, the blurred fight behind.
+/// <summary>Everything on the screen. In the fight: no frames, only cards full of picture with a coloured edge, thin bars, squared numbers and white signs over a dark fade. Pages: forged iron, thin gold lines and pictures in windows of coloured glass (HudParts, HudPages, HudBook, HudTeam).
 /// Five blocks belong to the five heroes (picture = lead this hero, health, mana, the skill and the ultimate to touch). Built in code; sizes are for a picture 1080 high.</summary>
 public partial class Hud : MonoBehaviour
 {
@@ -17,77 +17,6 @@ public partial class Hud : MonoBehaviour
         Paper = new(.935f, .94f, .95f), Ink = new(.11f, .12f, .15f), Lead = new(.42f, .45f, .50f), Hair = new(.62f, .65f, .70f);
     static Color A(Color c, float a) => new(c.r, c.g, c.b, a);
 
-    static Rect Cell(string name) { int i = name == "" ? 63 : Array.IndexOf(Names, name); if (i < 0) i = 63; var r = new Rect(i % 8 / 8f, 1 - (i / 8 + 1) / 8f, 1 / 8f, 1 / 8f); return i == 63 ? new Rect(r.center, Vector2.zero) : r; }
-    // ---------------------------------------------------------------- pictures of the heroes
-
-    /// <summary>A picture or a part of one. old: a render that stands in because the drawing is missing.</summary>
-    struct Pic { public Texture from; public Rect part; public bool old; public float shape; }
-    readonly Dictionary<string, Texture> drawn = new(); OldPictures older;
-    /// <summary>The renders from before the drawings. Loaded only when one is needed.</summary>
-    OldPictures Older => older ? older : older = Resources.Load<OldPictures>("OldPictures");
-    static string File(Kit k, string name) => "Cards/" + k.art + "/" + name;
-    /// <summary>The sheet with everything the fight shows of this hero, or null.</summary>
-    Texture Fight(Kit k) { if (k.art == null) return null; string f = File(k, "fight"); if (!drawn.TryGetValue(f, out var t)) drawn[f] = t = Resources.Load<Texture>(f); return t; }
-    /// <summary>A field of that sheet as Tools/cards.py lays it out: 1024 x 1024 points, y from the top.</summary>
-    static Pic Field(Texture sheet, float x, float y, float w, float h) => new() { from = sheet, part = new Rect(x / 1024, 1 - (y + h) / 1024, w / 1024, h / 1024), shape = w / h };
-    static Pic Fit(Pic p, float shape, float at = .55f) { p.part = Cut(p.part, shape, p.shape, at); return p; }
-    /// <summary>Whose portrait: her own, else Lin's.</summary>
-    Kit Whose(Kit k) => Fight(k) ? k : Kit.Of(Job.Warrior);
-    Pic Portrait(Kit k, int place, float shape, float at = .55f) { k = Whose(k); return Fight(k) is { } t ? Fit(Field(t, 2 + place % k.faces * 204, 2, 200, 299), shape, at) : OldFace(place, shape); }
-    /// <summary>Her eyes, for the band that names the ultimate.</summary>
-    Pic Eyes(Kit k, int place, float shape) { k = Whose(k); int i = place % k.faces; return Fight(k) is { } t ? Fit(Field(t, 2 + i % 2 * 508, 306 + i / 2 * 190, 504, 186), shape) : OldFace(place, shape, .58f); }
-    /// <summary>The picture of a skill in the fight: the ultimate, or the skill beside it.</summary>
-    Pic Small(Kit k, Skill s, float shape) => Fight(k) is { } t ? Fit(s == k.Ultimate ? Field(t, 700, 686, 125, 186) : Field(t, 510, 686, 186, 186), shape) : OldSkill(s, shape);
-    Pic OldFace(int place, float shape, float at = .55f) => new() { from = Older ? Older.faces : null, part = Cut(Face(place), shape, .8f, at), old = true };
-    Pic OldSkill(Skill s, float shape) => new() { from = Older ? Older.skills : null, part = Cut(Art(s.art), shape, 1), old = true };
-
-    static Rect Face(int i) => new(i % 4 / 4f, i % 8 < 4 ? .5f : 0, .25f, .5f);
-    static Rect Art(int i) { const float e = .004f; return new Rect(i % 2 / 2f + e, (i < 2 ? .5f : 0) + e, .5f - 2 * e, .5f - 2 * e); }
-    /// <summary>A part of a picture in another shape. shape: width by height; own: that of the picture; at: how far up the part lies.</summary>
-    static Rect Cut(Rect r, float shape, float own = .8f, float at = .55f) { if (shape < own) { float w = r.width * shape / own; return new Rect(r.x + (r.width - w) / 2, r.y, w, r.height); } float h = r.height * own / shape; return new Rect(r.x, r.y + (r.height - h) * at, r.width, h); }
-
-    // ---------------------------------------------------------------- building blocks
-
-    static readonly Vector2 Mid = new(.5f, .5f), Corner = new(0, 1);
-    static RectTransform Box(Transform on, Vector2 anchor, float x, float y, float w, float h, Vector2? pivot = null)
-    {
-        var r = (RectTransform)new GameObject("Box", typeof(RectTransform)).transform; r.SetParent(on, false); r.anchorMin = r.anchorMax = anchor; r.pivot = pivot ?? Mid; r.sizeDelta = new Vector2(w, h); r.anchoredPosition = new Vector2(x, y); return r;
-    }
-    /// <summary>A box measured from the upper left corner of what it stands on.</summary>
-    static RectTransform At(Transform on, float x, float y, float w, float h) => Box(on, Corner, x, -y, w, h, Corner);
-    static RectTransform Whole(Transform on, string name) { var r = (RectTransform)new GameObject(name, typeof(RectTransform)).transform; r.SetParent(on, false); r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero; return r; }
-
-    static Slab Draw(RectTransform r, Texture from, Rect part, Color c) { var s = r.gameObject.AddComponent<Slab>(); s.picture = from; s.part = part; s.color = c; s.raycastTarget = false; return s; }
-    static Slab Draw(RectTransform r, Pic p, Color c) => Draw(r, p.from, p.part, c);
-    Slab Flat(RectTransform r, Color c) => Draw(r, icons, Cell(""), c);
-    Slab Sign(RectTransform r, string name, Color c) => Draw(r, icons, Cell(name), c);
-    Figure Number(RectTransform r, string text, Color c, float side = 0) { var f = r.gameObject.AddComponent<Figure>(); f.picture = icons; f.side = side; f.color = c; f.raycastTarget = false; f.Text = text; return f; }
-    /// <summary>Letters. dark: they stand over the fight and get a soft shadow.</summary>
-    Text Word(RectTransform r, string text, int size, Color c, TextAnchor side = TextAnchor.MiddleLeft, bool thick = false, bool dark = true, bool wrap = false)
-    {
-        var t = r.gameObject.AddComponent<Text>(); t.font = thick ? heavy : plain; t.fontSize = size; t.color = c; t.alignment = side; t.text = text; t.raycastTarget = false; t.horizontalOverflow = wrap ? HorizontalWrapMode.Wrap : HorizontalWrapMode.Overflow; t.verticalOverflow = VerticalWrapMode.Overflow; t.lineSpacing = 1.08f;
-        if (dark) { var o = r.gameObject.AddComponent<Shadow>(); o.effectColor = new Color(0, 0, .03f, .75f); o.effectDistance = new Vector2(1.5f, -1.5f); } return t;
-    }
-    static void OnTap(Graphic g, Action act) { g.raycastTarget = true; g.gameObject.AddComponent<Tap>().act = act; }
-    Canvas Sheet(string name, int order)
-    {
-        var go = new GameObject(name); go.transform.SetParent(transform, false); var c = go.AddComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = order; c.additionalShaderChannels = AdditionalCanvasShaderChannels.TexCoord1 | AdditionalCanvasShaderChannels.TexCoord2;
-        var s = go.AddComponent<CanvasScaler>(); s.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; s.referenceResolution = new Vector2(1920, 1080); s.matchWidthOrHeight = 1; return c;
-    }
-    /// <summary>The part of the glass without camera hole and round corners.</summary>
-    static RectTransform Safe(Canvas c) { var r = Whole(c.transform, "Safe"); var a = Screen.safeArea; r.anchorMin = new Vector2(a.xMin / Screen.width, a.yMin / Screen.height); r.anchorMax = new Vector2(a.xMax / Screen.width, a.yMax / Screen.height); return r; }
-
-    readonly Dictionary<string, RectTransform> places = new();
-    /// <summary>Only for checks: where a button is on the glass.</summary>
-    public static Vector2 Where(string name) => one.places.TryGetValue(name, out var r) ? (Vector2)r.TransformPoint(r.rect.center) : new Vector2(-1, -1);
-
-    /// <summary>The coloured edge of a card with its little marks.</summary>
-    void Edge(RectTransform card, float wide, Color c)
-    {
-        float h = card.sizeDelta.y; Flat(At(card, 0, 0, wide, h), c).Round(Mathf.Min(8, wide * .8f)).Foot(new Color(c.r * .72f, c.g * .35f, c.b * .5f)); float d = wide * .34f; for (int i = 0; i < 3; i++) Flat(At(card, (wide - d) / 2, h * .10f + i * d * 2.4f, d, d), A(White, .85f)).Round(d / 2); for (int i = 0; i < 5; i++) Flat(At(card, (wide - d) / 2, h * .70f + i * d * 2, d, d * .7f), A(White, .35f));
-    }
-    /// <summary>The thin divider of the pages: a line, thicker in the middle, three points below.</summary>
-    void Divider(Transform on, float y, float w) { Flat(Box(on, new Vector2(.5f, 1), 0, -y, w, 2), Hair); Flat(Box(on, new Vector2(.5f, 1), 0, -y, 54, 5), Lead); for (int i = -1; i < 2; i++) Flat(Box(on, new Vector2(.5f, 1), i * 11, -y - 11, 4, 4), Hair).Round(2); }
 
     // ---------------------------------------------------------------- the fight
 
@@ -116,8 +45,8 @@ public partial class Hud : MonoBehaviour
     static Rect Star { get { var r = Cell("supporter"); return new Rect(r.x + r.width * .234f, r.y + r.height * .406f, r.width * .531f, r.height * .516f); } }
 
     RectTransform row; readonly List<Block> blocks = new(); readonly List<Bar> bars = new(); readonly Dictionary<Text, int> numbers = new();
-    readonly Slab[] nodes = new Slab[5]; Slab giant, autoSign, autoGlow, callFace, menuBack, endBack; Figure round, pace, bigRound, endRound, menuRound, menuBest; Text left, best, small, callName, callWho, endBest;
-    RectTransform fight, over, texts, menu, book, team, end, call, big; CanvasGroup bigFade; Transform pages; RenderTexture blur; CanvasGroup callFade; Transform callHips; const float CallLow = 262, CallSize = .72f; float callTime, ended; Hero called;
+    readonly Slab[] nodes = new Slab[5]; Slab giant, autoSign, autoGlow, callFace, menuBack, endBack; Figure round, pace, bigRound; Text endRound, menuRound, left, best, small, callName, callWho, endBest;
+    RectTransform fight, over, texts, menu, gallery, book, team, end, call, big; CanvasGroup bigFade; Transform pages; RenderTexture blur; CanvasGroup callFade; Transform callHips; const float CallLow = 262, CallSize = .72f; float callTime, ended; Hero called;
 
     void Awake()
     {
@@ -193,19 +122,20 @@ public partial class Hud : MonoBehaviour
     public static void Choose(Hero h) { if (h && h.Alive) Hero.One = h; }
 
     /// <summary>The back key: into the menu, out of a page.</summary>
-    public static void Back() { if (!one || one.end && one.end.gameObject.activeSelf) return; Open(one.team && one.team.gameObject.activeSelf ? one.cameFrom : one.book && one.book.gameObject.activeSelf || !Fx.Paused ? "pause" : ""); }
+    public static void Back() { if (!one || one.end && one.end.gameObject.activeSelf) return; Open(Page switch { "team" => one.cameFrom, "hero" => "heroes", "heroes" => "pause", "pause" => "", _ => "pause" }); }
 
     string cameFrom = "heroes";                       // where the page with the places was opened from: its way back
     /// <summary>The page that is open, "" in the fight.</summary>
-    public static string Page { get { bool On(RectTransform r) => r && r.gameObject.activeSelf; return On(one.end) ? "end" : On(one.team) ? "team" : On(one.book) ? "heroes" : On(one.menu) ? "pause" : ""; } }
+    public static string Page { get { bool On(RectTransform r) => r && r.gameObject.activeSelf; return On(one.end) ? "end" : On(one.team) ? "team" : On(one.book) ? "hero" : On(one.gallery) ? "heroes" : On(one.menu) ? "pause" : ""; } }
 
-    /// <summary>Shows a page: "pause", "heroes", "team", "end" or none.</summary>
+    /// <summary>Shows a page: "pause", "heroes" (all of them), "hero" (one of them), "team", "end" or none.</summary>
     public static void Open(string what)
     {
-        if (!one) return; var h = one; if (what == "team" && Page != "team") h.cameFrom = Page == "heroes" ? "heroes" : "pause"; if (what is "pause" or "end" && !(h.book && h.book.gameObject.activeSelf)) h.Blur(); if (what == "pause" && !h.menu) h.Menu(); if (what == "heroes" && !h.book) h.Book(); if (what == "team") h.Positions(); if (what == "end" && !h.end) h.End();
-        if (what == "pause") { h.menuRound.Text = Mathf.Max(1, Arena.Round).ToString(); h.menuBest.Text = Mathf.Max(1, Arena.Best).ToString(); }
-        if (h.menu) h.menu.gameObject.SetActive(what == "pause"); if (h.book) h.book.gameObject.SetActive(what == "heroes"); h.Hold(what == "heroes"); if (h.team) h.team.gameObject.SetActive(what == "team"); if (h.end) h.end.gameObject.SetActive(what == "end");
-        Fx.Paused = what is "pause" or "heroes" or "team"; h.fight.parent.gameObject.SetActive(what == "");
+        if (!one) return; var h = one; string was = Page; if (what == "team" && was != "team") h.cameFrom = was == "heroes" ? "heroes" : "pause"; if (what == "end" || what == "pause" && was is "" or "pause") h.Blur();
+        if (what == "pause") { if (!h.menu) h.Menu(); h.menuRound.text = $"Round <color=#FFD98A>{Mathf.Max(1, Arena.Round)}</color>   ·   Best <color=#FFD98A>{Mathf.Max(1, Arena.Best)}</color>"; } if (what == "heroes") h.Gallery(); if (what == "hero") h.Book(); if (what == "team") h.Positions(); if (what == "end" && !h.end) h.End();
+        if (h.menu) h.menu.gameObject.SetActive(what == "pause"); if (h.gallery) h.gallery.gameObject.SetActive(what == "heroes"); if (h.book) h.book.gameObject.SetActive(what == "hero"); h.Hold(what); if (h.team) h.team.gameObject.SetActive(what == "team"); if (h.end) h.end.gameObject.SetActive(what == "end");
+        if (what == "heroes") h.places["back"] = h.galleryBack; if (what == "hero") h.places["back"] = h.bookBack;
+        Fx.Paused = what is "pause" or "heroes" or "hero" or "team"; h.fight.parent.gameObject.SetActive(what == "");
     }
 
     /// <summary>One small picture of the fight, made soft; it lies behind the pages.</summary>
@@ -233,7 +163,7 @@ public partial class Hud : MonoBehaviour
         }
         Bars(lead, dt);
         // First the last fall is seen.
-        if (Hero.Beaten) { ended += dt; if (ended > 2 && (!end || !end.gameObject.activeSelf)) { Open("end"); endRound.Text = Arena.Round.ToString(); endBest.text = Arena.Round >= Arena.Best ? "Your best so far" : "Best: round " + Arena.Best; } } else ended = 0;
+        if (Hero.Beaten) { ended += dt; if (ended > 2 && (!end || !end.gameObject.activeSelf)) { Open("end"); endRound.text = Arena.Round.ToString(); endBest.text = Arena.Round >= Arena.Best ? "Your best so far" : "Best: round " + Arena.Best; } } else ended = 0;
     }
 
     /// <summary>Changes a text only if the number is another one.</summary>
@@ -316,143 +246,4 @@ public partial class Hud : MonoBehaviour
 
     /// <summary>Only for checks: how warm the line of her block is, 0 to 1.</summary>
     public static float Heat(Hero h) { foreach (var b in one.blocks) if (b.who == h) return b.heat; return -1; }
-
-    // ---------------------------------------------------------------- pages
-
-    /// <summary>The soft picture of the fight and a light panel in the middle of it.</summary>
-    RectTransform Panel(string name, float w, float h, string title, out Slab back)
-    {
-        var r = Whole(pages, name); back = Draw(Whole(r, "Back"), blur, new Rect(0, 0, 1, 1), new Color(.62f, .66f, .74f)); back.raycastTarget = true; var p = Box(r, Mid, 0, 0, w, h); Flat(At(p, 0, 0, w, h), new Color(0, 0, .04f, .55f)).Round(14).Soft(46); Flat(At(p, 0, 0, w, h), Paper).Round(14).Foot(new Color(.86f, .87f, .89f)); Flat(At(p, 12, 12, w - 24, h - 24), A(Hair, .55f)).Round(9).Line(1.5f);
-        foreach (var (x, y) in new[] { (0f, 0f), (1f, 0f), (0f, 1f), (1f, 1f) }) Flat(At(p, 22 + (w - 50) * x, 22 + (h - 50) * y, 6, 6), Hair).Round(3);
-        Word(At(p, 0, 30, w, 48), title, 38, Ink, TextAnchor.MiddleCenter, true, false); Divider(p, 92, w - 72); return p;
-    }
-
-    /// <summary>A long round button: orange for what is meant, white for the rest.</summary>
-    void Pill(Transform on, float y, float w, string sign, string text, bool main, string name, Action act)
-    {
-        const float h = 84; var r = Box(on, new Vector2(.5f, 1), 0, -y, w, h, new Vector2(.5f, 1)); places[name] = r; Flat(At(r, 2, 5, w - 4, h), new Color(.1f, .1f, .16f, .30f)).Round(h / 2).Soft(14); var plate = Flat(At(r, 0, 0, w, h), main ? new Color(.96f, .49f, .14f) : Color.white).Round(h / 2); if (main) plate.Foot(new Color(.90f, .38f, .09f));
-        var ink = main ? Color.white : Ink; Flat(At(r, 18, 17, 50, 50), main ? Color.white : Lead).Round(25).Line(3); Sign(At(r, 28, 27, 30, 30), sign, ink); Word(At(r, 0, 0, w, h), text, 31, ink, TextAnchor.MiddleCenter, main, false); for (int i = 0; i < 3; i++) Flat(At(r, w - 50, 30 + i * 11, 4, 4), A(ink, .45f)).Round(2); OnTap(Flat(At(r, 0, 0, w, h), Clear), act);
-    }
-
-    /// <summary>Left what to do (play, team), right how it looks (settings, weather). Wide instead of high, so that everything stays large enough for a thumb.</summary>
-    void Menu()
-    {
-        const float half = 550; var p = Panel("Pause", 1240, 700, "Paused", out menuBack); menu = (RectTransform)p.parent;
-        Flat(At(p, 50, 118, 1140, 62), Plate).Round(6); Word(At(p, 74, 118, 120, 62), "Round", 25, Lead, dark: false); menuRound = Number(At(p, 380, 134, 194, 30), "1", Ink, 1); Flat(At(p, 619, 132, 2, 34), Hair); Word(At(p, 664, 118, 120, 62), "Best", 25, Lead, dark: false); menuBest = Number(At(p, 970, 134, 194, 30), "1", Fire, 1);
-        var left = At(p, 50, 0, half, 700); Pill(left, 208, half, "play", "Resume", true, "resume", () => Open("")); Pill(left, 310, half, "again", "Start again", false, "restart", Again); Divider(left, 422, half - 40); Pill(left, 458, half, "heroes", "Heroes and skills", false, "heroes", () => Open("heroes")); Pill(left, 560, half, "melee", "Team positions", false, "team", () => Open("team"));
-        Switch(208, "Damage numbers", "numbers", () => Texts.Numbers, on => Texts.Numbers = on); Switch(290, "Status words", "words", () => Texts.Words, on => Texts.Words = on); Switch(372, "Screen shake", "shake", () => FollowCam.Shaking, on => FollowCam.Shaking = on);
-        // The weathers. The soft picture behind the panel shows the choice at once.
-        Word(At(p, 664, 466, 300, 40), "Weather", 25, Lead, dark: false); var plates_ = new Slab[5]; var words = new Text[5];
-        for (int i = 0; i < 5; i++) { int k = i; var r = At(p, 640 + i * 111, 514, 106, 130); places["weather" + i] = r; plates_[i] = Flat(At(r, 0, 0, 106, 130), Color.white).Round(10); Flat(At(r, 0, 0, 106, 130), Hair).Round(10).Line(1.5f); words[i] = Word(At(r, 0, 0, 106, 130), Weather.Names[i], 22, Ink, TextAnchor.MiddleCenter, true, false); OnTap(Flat(At(r, 0, 0, 106, 130), Clear), () => { Weather.Set(k); Pick(); Blur(); }); }
-        void Pick() { for (int i = 0; i < 5; i++) { bool on = i == Weather.Kind; plates_[i].color = on ? Fire : Color.white; words[i].color = on ? Color.white : Ink; } } Pick();
-        void Switch(float y, string text, string name, Func<bool> get, Action<bool> set)
-        {
-            var line = At(p, 640, y, half, 72); places[name] = line; Flat(line, Plate).Round(6); Word(At(line, 24, 0, 300, 72), text, 26, Ink, dark: false); var rail = Flat(At(line, 440, 17, 84, 38), Lead).Round(19); var dot = Flat(At(line, 444, 21, 30, 30), Color.white).Round(15); var word = Word(At(line, 360, 0, 62, 72), "", 24, Lead, TextAnchor.MiddleRight, dark: false);
-            void Show() { bool on = get(); rail.color = on ? Fire : Hair; dot.rectTransform.anchoredPosition = new Vector2(on ? 490 : 444, -21); word.text = on ? "On" : "Off"; } Show(); OnTap(Flat(At(line, 0, 0, half, 72), Clear), () => { set(!get()); Show(); });
-        }
-    }
-    static readonly Color Plate = new(.86f, .875f, .895f);
-
-    static void Again() { Fx.Paused = false; Arena.Restart(); }
-
-    void End()
-    {
-        var p = Panel("End", 660, 520, "Defeated", out endBack); end = (RectTransform)p.parent; Word(At(p, 0, 124, 660, 30), "ROUND", 24, Lead, TextAnchor.MiddleCenter, true, false); endRound = Number(At(p, 0, 164, 660, 116), "1", Ink, .5f); Flat(At(p, 80, 221, 130, 2), Hair); Flat(At(p, 450, 221, 130, 2), Hair);
-        endBest = Word(At(p, 0, 298, 660, 40), "", 27, Fire, TextAnchor.MiddleCenter, true, false); Pill(p, 378, 560, "again", "Fight again", true, "again", Again);
-    }
-
-    // ---------------------------------------------------------------- team positions
-
-    class Card { public Hero who; public RectTransform at; public Slab line; public Vector2 goal; public bool held; }
-    class Lane { public Slab plate, line, sign; public Figure number; public Text name, who; }
-    readonly List<Card> cards = new(); readonly Lane[] lanes = new Lane[Formation.Columns + 1]; Card picked; Text advice, when; RectTransform redo;
-    const float LaneW = 380, LaneGap = 24, LaneY = 146, LaneH = 880, CardW = 340, CardH = 140;
-    /// <summary>Column 1 is on the right, next to the enemies, as in the fight.</summary>
-    static float LaneX(int column) => 500 + (Formation.Columns - column) * (LaneW + LaneGap);
-
-    /// <summary>Three columns seen as in the fight, the enemies on the right. Drag a hero into a column, or touch the hero and then the column.</summary>
-    void Positions()
-    {
-        if (!team)
-        {
-            team = Whole(pages, "Team"); Draw(Whole(team, "Ground"), page, new Rect(0, 0, 1, 1), Color.white).raycastTarget = true; var all = Box(team, Mid, 0, 0, 1920, 1080); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / 1920);
-            var back = At(all, 40, 28, 118, 64); places["teamback"] = back; Flat(back, Ink).Round(8); Sign(At(back, 40, 13, 38, 38), "back", White); OnTap(Flat(At(back, 0, 0, 118, 64), Clear), () => Open(cameFrom)); Word(At(all, 184, 28, 500, 64), "Team positions", 36, Ink, dark: false);
-            // What the rule is, and the answer to the last touch.
-            Rule(LaneY, "melee", "Melee", "Column 1 or 2"); Rule(LaneY + 118, "range", "Ranged and support", "Column 2 or 3");
-            advice = Word(At(all, 76, LaneY + 268, 380, 200), "", 28, Ink, TextAnchor.UpperLeft, dark: false, wrap: true); when = Word(At(all, 76, LaneY + 590, 380, 170), "", 23, Lead, TextAnchor.LowerLeft, dark: false, wrap: true); redo = At(all, 70, LaneY + LaneH - 100, 390, 90); Pill(redo, 0, 390, "again", "Restart round", true, "redo", Arena.Redo);
-            string[] names = { "", "Front", "Middle", "Back" }, whom = { "", "Melee", "Everybody", "Ranged, support" };
-            for (int i = 1; i <= Formation.Columns; i++)
-            {
-                int c = i; var r = At(all, LaneX(c), LaneY, LaneW, LaneH); places["column" + c] = At(r, 0, 0, LaneW, 104); var l = lanes[c] = new Lane { plate = Flat(At(r, 0, 0, LaneW, LaneH), Color.white).Round(14), line = Flat(At(r, 0, 0, LaneW, LaneH), Hair).Round(14) }; l.line.line = 1.5f;
-                l.number = Number(At(r, 28, 26, 60, 54), c.ToString(), Ink); l.name = Word(At(r, 86, 18, 220, 40), names[c], 30, Ink, thick: true, dark: false); l.who = Word(At(r, 86, 56, 240, 30), whom[c], 22, Lead, dark: false); l.sign = Sign(At(r, LaneW - 66, 32, 38, 38), "lock", Lead); Flat(At(r, 24, 103, LaneW - 48, 1.5f), Hair);
-                OnTap(Flat(At(r, 0, 0, LaneW, LaneH), Clear), () => { if (picked == null) advice.text = "First touch a hero."; else Send(picked, c); });
-            }
-            // Where the enemies are.
-            var foes = At(all, LaneX(1) + LaneW + LaneGap, LaneY, 138, LaneH); Flat(foes, new Color(.80f, .81f, .84f)).Round(14); Sign(At(foes, 41, LaneH / 2 - 62, 56, 56), "skull", Ink); Word(At(foes, 0, LaneH / 2 + 6, 138, 40), "Enemies", 25, Ink, TextAnchor.MiddleCenter, dark: false);
-            for (int i = 0; i < Hero.Team.Count; i++)
-            {
-                var h = Hero.Team[i]; var r = At(all, 0, 0, CardW, CardH); places["card" + i] = r; var k = new Card { who = h, at = r }; cards.Add(k); Flat(At(r, 0, 5, CardW, CardH), new Color(.1f, .1f, .18f, .35f)).Round(12).Soft(18); Flat(At(r, 0, 0, CardW, CardH), new Color(.16f, .10f, .13f)).Round(12);
-                Draw(At(r, 10, 0, 118, CardH), Portrait(h.Kit, i, 118 / CardH, .80f), Color.white); Edge(r, 11, Fire); Number(At(r, 148, 20, 40, 32), (i + 1).ToString(), White); Word(At(r, 184, 14, 140, 42), h.Kit.hero, 33, White, thick: true); Sign(At(r, 148, 78, 34, 34), Names[(int)h.job], Gold); Word(At(r, 192, 74, 140, 42), h.Kit.Name, 25, Dim);
-                k.line = Flat(At(r, 0, 0, CardW, CardH), White).Round(12); var glass = Flat(At(r, 0, 0, CardW, CardH), Clear); OnTap(glass, () => Pick(k)); var grip = glass.gameObject.AddComponent<Grip>(); grip.board = all; grip.moved = at => { k.held = true; k.at.SetAsLastSibling(); k.at.anchoredPosition = at + new Vector2(-CardW / 2, CardH / 2); }; grip.dropped = () => Drop(k);
-            }
-            void Rule(float y, string sign, string text, string more) { var r = At(all, 70, y, 390, 100); Flat(r, A(Color.white, .75f)).Round(8); Flat(At(r, 20, 22, 56, 56), Ink).Round(8); Sign(At(r, 29, 31, 38, 38), sign, White); Word(At(r, 94, 14, 290, 38), text, 27, Ink, thick: true, dark: false); Word(At(r, 94, 52, 290, 32), more, 24, Lead, dark: false); }
-        }
-        Pick(null); Settle(); Ask(); foreach (var k in cards) { k.held = false; k.at.anchoredPosition = k.goal; }
-    }
-
-    /// <summary>This hero is meant. Columns the class may not take turn grey and show a lock.</summary>
-    void Pick(Card k)
-    {
-        picked = k; foreach (var x in cards) { bool on = x == k; x.line.color = on ? Fire : A(White, .30f); x.line.line = on ? 5 : 2; x.line.SetVerticesDirty(); }
-        for (int c = 1; c <= Formation.Columns; c++)
-        {
-            bool open = k == null || Formation.Allowed(k.who.job, c), good = open && k != null; var l = lanes[c]; l.plate.color = open ? A(Color.white, .85f) : new Color(.70f, .715f, .745f); l.line.color = good ? Fire : Hair; l.line.line = good ? 3 : 1.5f; l.line.SetVerticesDirty(); l.sign.enabled = !open; l.number.color = l.name.color = open ? Ink : A(Ink, .40f); l.who.color = open ? Lead : A(Lead, .55f);
-        }
-        advice.text = k == null ? "Drag a hero into a column. Or touch the hero, then the column." : "Now choose a column\nfor " + Title(k) + ".";
-    }
-    /// <summary>What becomes of the change. In a fight the player chooses: wait for the next round, or begin this one again with the new places.</summary>
-    void Ask()
-    {
-        bool moved = false; foreach (var k in cards) moved |= Formation.Of(k.who.Place, k.who.job) != k.who.Column; moved &= Arena.Fighting; redo.gameObject.SetActive(moved);
-        when.text = !Arena.Fighting ? "Your heroes go there at once." : moved ? "The new places count from the next round. To use them now, restart this round: everybody is as at its beginning." : "Changes count from the next round.";
-    }
-    static string Title(Card k) => Called(k.who);
-    /// <summary>The name of a hero, with the number of the place only if the same hero stands in the team more than once.</summary>
-    public static string Called(Hero h) { int n = 0; foreach (var x in Hero.Team) if (x.Kit.hero == h.Kit.hero) n++; return n > 1 ? h.Kit.hero + " " + (h.Place + 1) : h.Kit.hero; }
-
-    void Send(Card k, int column)
-    {
-        bool was = Formation.Of(k.who.Place, k.who.job) == column, done = Formation.Put(k.who.Place, k.who.job, column); Settle(); Ask();
-        advice.text = !done ? k.who.Kit.Far ? "Ranged and support heroes never stand in front." : "Melee heroes never stand in the back." : was ? Title(k) + " stays\nin column " + column + "." : Title(k) + " now stands\nin column " + column + ".";
-    }
-
-    /// <summary>The finger lets go: the column under the middle of the card counts, else the card goes back.</summary>
-    void Drop(Card k)
-    {
-        if (!k.held) return; k.held = false; float x = k.at.anchoredPosition.x + CardW / 2;
-        for (int c = 1; c <= Formation.Columns; c++) if (x >= LaneX(c) - LaneGap / 2 && x < LaneX(c) + LaneW + LaneGap / 2) { Send(k, c); return; }
-    }
-
-    /// <summary>Whoever shares a column is spread evenly, in the same order as on the court.</summary>
-    void Settle()
-    {
-        for (int c = 1; c <= Formation.Columns; c++)
-        {
-            int n = 0, i = 0; foreach (var k in cards) if (Formation.Of(k.who.Place, k.who.job) == c) n++; float room = Mathf.Min(CardH + 40, (LaneH - 124 - CardH) / Mathf.Max(1, n - 1)), mid = LaneY + 104 + (LaneH - 104) / 2;
-            foreach (var k in cards) if (Formation.Of(k.who.Place, k.who.job) == c) k.goal = new Vector2(LaneX(c) + (LaneW - CardW) / 2, -(mid + (i++ - (n - 1) / 2f) * room - CardH / 2));
-        }
-    }
-    void Glide(float dt) { foreach (var k in cards) if (!k.held && k.at.anchoredPosition != k.goal) { var p = Vector2.Lerp(k.at.anchoredPosition, k.goal, 1 - Mathf.Exp(-14 * dt)); k.at.anchoredPosition = (p - k.goal).sqrMagnitude < .2f ? k.goal : p; } }
-}
-
-/// <summary>Something a finger can carry over a page. moved: where the finger is, measured from the upper left corner of the board.</summary>
-public class Grip : MonoBehaviour, IDragHandler, IPointerUpHandler
-{
-    public RectTransform board; public Action<Vector2> moved; public Action dropped; int id = int.MinValue;
-    public void OnDrag(PointerEventData e)
-    {
-        if (id == int.MinValue) id = e.pointerId; if (id != e.pointerId || !RectTransformUtility.ScreenPointToLocalPointInRectangle(board, e.position, null, out var p)) return; var r = board.rect; moved(new Vector2(p.x - r.xMin, p.y - r.yMax));
-    }
-    public void OnPointerUp(PointerEventData e) { if (e.pointerId == id) { id = int.MinValue; dropped(); } }
-    void OnDisable() => id = int.MinValue;          // the page was closed: nothing was dropped
 }

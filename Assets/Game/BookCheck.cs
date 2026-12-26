@@ -5,7 +5,7 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-/// <summary>Only for checks (Autopilot, "touch"): the page of the hero and its explanations. Every text of every class fits and knows its marks; every marked word opens its explanation under a finger that stays, not under a short tap; the panel lies inside the glass and beside the word; it closes. Begins and ends in the pause menu. About 15 s.</summary>
+/// <summary>Only for checks (Autopilot, "touch"): the page of the hero and its explanations. Every text of every class fits and knows its marks; every marked word opens its explanation under a finger that stays, not under a short tap; the panel lies inside the glass and beside the word; it closes. Begins and ends in the pause menu. About 20 s.</summary>
 public static class BookCheck
 {
     static string Say(bool ok) => ok ? "ok" : "WRONG";
@@ -13,25 +13,28 @@ public static class BookCheck
     // Celeste's texts, as long as her page (Design/celeste/CELESTE.md) will need them. Not in the game: they only prove that there is room.
     static readonly (string name, float width, float size, float room, string text)[] later =
     {
-        ("Sanctuary", 284, 24, 358, "A holy barrier around herself and the ally in most danger, for [n:3 s].\n[on:When it opens:] [knock:knocks away] every enemy close to them.\n[dim:Also in close combat.]"),
-        ("Return to Light", 334, 25, 342, "[revive:Revives] a fallen ally with [n:50%] health. A beam of light carries them up and back into the fight.\n[on:If nobody is down:] [heal:heals] the weakest ally by [n:50%].\nThen [resist:resistance] and healing for some seconds."),
-        ("Third Light", 286, 22, 168, "[on:Every third attack:] a small holy light [heal:heals] the ally with the least health."),
-        ("Unbroken Vow", 286, 22, 168, "[on:At 66% and 33% health:] the hit stops there. She [safe:cannot be hurt] for a moment, enemies near her are [stun:stunned].\n[dim:Each once in 45 s.]"),
-        ("Gentle Flame", 286, 22, 141, "[heal:Heals] herself by [n:@mend%] of full health every second."),
+        ("Sanctuary", 260, 28, 420, "A holy barrier around herself and the ally in most danger, for [n:3 s].\n[on:When it opens:] [knock:knocks away] every enemy close to them.\n[dim:Also in close combat.]"),
+        ("Return to Light", 264, 28, 416, "[revive:Revives] a fallen ally with [n:50%] health. A beam of light carries them up and back into the fight.\n[on:If nobody is down:] [heal:heals] the weakest ally by [n:50%].\nThen [resist:resistance] and healing for some seconds."),
+        ("Third Light", 288, 24, 204, "[on:Every third attack:] a small holy light [heal:heals] the ally with the least health."),
+        ("Unbroken Vow", 288, 24, 204, "[on:At 66% and 33% health:] the hit stops there. She [safe:cannot be hurt] for a moment, enemies near her are [stun:stunned].\n[dim:Each once in 45 s.]"),
+        ("Gentle Flame", 288, 24, 204, "[heal:Heals] herself by [n:@mend%] of full health every second."),
     };
 
     /// <param name="touch">Touches a button by its name.</param>
     /// <param name="shot">Saves a picture under this name.</param>
     public static IEnumerator Run(StringWriter log, Func<string, string> touch, Func<string, IEnumerator> shot)
     {
-        log.WriteLine($"page, {touch("heroes")}"); yield return null; yield return null;
+        log.WriteLine($"gallery, {touch("heroes")}"); yield return null; yield return null; var who = Hud.Heroes; var hung = Hud.Larges("heroes"); log.WriteLine($"gallery: {who.Count} heroes, large pictures {hung.drawn} of {hung.all} {Say(hung.all == hung.drawn && (who.Count > 8 || hung.all == who.Count))}"); yield return shot("gallery");
+        // Each hero out of the gallery, then once around with the arrow.
+        foreach (var job in who) { string s = touch("hero" + job); yield return null; yield return null; var p = Hud.Larges(); bool good = Hud.Page == "hero" && Hud.Shown == job && p.all == p.drawn; yield return shot("hero-" + job); string t = touch("back"); yield return null; log.WriteLine($"gallery, {s}, pictures {p.drawn} of {p.all}, {t} to {Hud.Page} {Say(good && Hud.Page == "heroes")}"); }
+        touch("hero" + who[0]); yield return null; string round = ""; for (int i = 0; i < who.Count; i++) { round += " " + touch("next"); yield return null; round += " " + Hud.Shown; } log.WriteLine($"next hero:{round} {Say(Hud.Shown == who[0])}"); if (who.Count > 1) { touch("before"); yield return null; log.WriteLine($"hero before: {Hud.Shown} {Say(Hud.Shown == who[^1])}"); }
         // Texts: every class once.
         foreach (Job job in Enum.GetValues(typeof(Job)))
         {
             Hud.Turn(job); yield return null; int bad = 0; float least = 99; foreach (var f in Hud.Fits) { least = Mathf.Min(least, f.size); if (f.ok) continue; bad++; log.WriteLine($"page {job}, {f.name}: size {f.size:0}, needs {f.high:0} of {f.room:0}, unknown marks: {(f.wrong == "" ? "none" : f.wrong)} WRONG"); }
             log.WriteLine($"page {job}: {Hud.Fits.Count} texts, smallest {least:0}, unfit {bad} {Say(bad == 0 && Hud.Fits.Count == (Kit.Of(job).Own == null ? 4 : 5))}"); if (job == Job.Healer) yield return shot("page-healer");
         }
-        foreach (var (name, width, size, room, text) in later) { float s = size; var p = Hud.Try(text, width, s); while (p.high > room && s > Hud.Smallest) p = Hud.Try(text, width, --s); log.WriteLine($"page, later text {name}: size {s:0}, needs {p.high:0} of {room:0}, unknown marks {p.wrong.Count} {Say(p.high <= room && !p.torn && p.wrong.Count == 0)}"); }
+        foreach (var (name, width, size, room, text) in later) { float s = size; var p = Hud.Try(text, width, s); while ((p.high > room || p.torn) && s > Hud.Smallest) p = Hud.Try(text, width, --s); log.WriteLine($"page, later text {name}: size {s:0}, needs {p.high:0} of {room:0}, unknown marks {p.wrong.Count} {Say(p.high <= room && !p.torn && p.wrong.Count == 0)}"); }
         foreach (var e in Glossary.All) { var p = Hud.Try(e.text, 418, 23); if (p.wrong.Count > 0) log.WriteLine($"explanation {e.id}: unknown {string.Join(" ", p.wrong)} WRONG"); }
 
         Hud.Turn(Job.Warrior); yield return null; yield return null; var pane = Hud.Held; var finger = new PointerEventData(EventSystem.current) { pointerId = 1 }; var hits = new List<RaycastResult>(); GameObject on = null;
@@ -56,7 +59,7 @@ public static class BookCheck
         {
             var a = pane.words[0]; var b = pane.words.Find(w => w.id != a.id && w.group != a.group); Down(a.at.center); yield return null; Up(); yield return Wait(Hint.Hold + .2f); log.WriteLine($"hold, short tap opens nothing {Say(pane.Clear)}");
             Down(a.at.center); yield return Opened(); string first = pane.Shown; Move(b.at.center); string then = pane.Shown; Up(); yield return Wait(.2f); log.WriteLine($"hold, sliding from {first} to {then} {Say(first == a.id && then == b.id && pane.Shown == null)}");
-            Down(a.at.center); yield return Opened(); bool was = pane.Shown != null; string back = touch("back"); yield return null; bool gone = pane.Clear; Up(); touch("heroes"); yield return null; yield return null; log.WriteLine($"hold, {back} while a panel is open: closed {Say(was && gone && pane.Clear)}");
+            Down(a.at.center); yield return Opened(); bool was = pane.Shown != null; string back = touch("back"); yield return null; bool gone = pane.Clear; Up(); touch("heroWarrior"); yield return null; yield return null; log.WriteLine($"hold, {back} while a panel is open: closed {Say(was && gone && pane.Clear)}");
         }
 
         // The place of the panel for every word and every explanation on other glasses, also with the finger at the edge of the word.
@@ -73,7 +76,7 @@ public static class BookCheck
 
         // Pictures of two explanations.
         int n = 0; foreach (string id in new[] { "fist", "stun" }) { var w = pane.words.Find(x => x.id == id); if (w.id == null) { log.WriteLine($"picture of {id}: no such word WRONG"); continue; } Down(w.at.center); yield return Opened(); yield return Wait(.15f); yield return shot("explain" + ++n); Up(); yield return Wait(.2f); }
-        log.WriteLine($"page, {touch("back")}"); yield return null; yield return null;
+        log.WriteLine($"page, {touch("back")}"); yield return null; yield return null; log.WriteLine($"gallery, {touch("back")}, {Hud.Page} {Say(Hud.Page == "pause")}"); yield return null;
     }
 
     static bool Inside(Rect view, Rect p) => p.xMin >= view.xMin - .5f && p.xMax <= view.xMax + .5f && p.yMin >= view.yMin - .5f && p.yMax <= view.yMax + .5f;
