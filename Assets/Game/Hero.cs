@@ -323,10 +323,11 @@ public class Hero : Fighter
 
     public Fighter Chosen => chosen;
     /// <summary>Which way she and her opponents circle now: 1 or -1. Changes every few seconds and at the edge of the court.</summary>
-    public float Spin { get; private set; } = 1; float swap; float breath;          // breath: seconds of footwork before the next chain
-    void Turn(Vector3 going)
+    public float Spin { get; private set; } = 1; float swap, settled, wide = 1.75f; float breath;          // settled: seconds until she may turn at the edge again; wide: how far from the opponent she circles now; breath: seconds of footwork before the next chain
+    void Turn(Vector3 to, bool circling)
     {
-        float z = transform.position.z; swap -= Time.deltaTime; bool edge = z > Back - .25f && going.z > .2f || z < Front_ + .25f && going.z < -.2f; if (swap > 0 && !(edge && swap < 2.4f)) return; Spin = -Spin; swap = Random.Range(2.2f, 4.5f);
+        var side = Vector3.Cross(Vector3.up, to.normalized) * Spin; swap -= Time.deltaTime; settled -= Time.deltaTime; bool edge = circling && settled <= 0 && Outward(side); if (swap > 0 && !edge) return;
+        swap = Random.Range(2.2f, 4.5f); if (!edge && circling && Outward(-side)) return; Spin = -Spin; settled = .9f;
     }
 
     /// <summary>Whom she fights: the nearest one that is not taken yet, best the one who is after her; the assassin the weakest.</summary>
@@ -363,15 +364,22 @@ public class Hero : Fighter
         Safe = answering || casting;
         if (guard >= 0) { guard += dt; if (guard > DomeTime) guard = -1; }
 
-        if ((look_ -= dt) < 0 || !chosen || !chosen.Alive) { look_ = .4f; chosen = Pick(); }
+        if ((look_ -= dt) < 0 || !chosen || !chosen.Alive) { look_ = .4f; var old = chosen; chosen = Pick(); if (chosen != old) { locked = false; if (!old || !old.Alive) breath = 0; } }          // a new opponent: run there first, and at once if the last one fell
         var foe = chosen; var to = foe ? Flat(foe.transform.position - transform.position) : Vector3.zero; float far = to.magnitude;
         // The stick leads the leader; everybody else goes where the class wants to be.
         var stick = leads ? TouchPad.Stick : Vector2.zero; bool led = stick.magnitude > .25f; float keep = Kit.Far ? Kit.reach * .86f : 2.1f; var dir = Vector3.zero; var step = Vector3.zero;
-        if (led) dir = TouchPad.World(stick) * Mathf.Max(.6f, stick.magnitude);
-        else if (foe && !Plain | leads) { if (Kit.Far) dir = Aloof(foe, keep); else if (breath > 0 && far < 3.4f) step = Circle(to, Spin, 1.75f, 1.35f); else if (far > keep) dir = to.normalized; }
-        else if (!leads && One && One.Alive) { var spot = One.transform.position + new Vector3(Spots[Place % 7].x, 0, Spots[Place % 7].y) * 1.0f; spot.z = Mathf.Clamp(spot.z, Front_ + .2f, Back - .2f); var gap = Flat(spot - transform.position); if (gap.magnitude > (current == "run" ? .15f : .7f)) dir = Vector3.ClampMagnitude(gap * 1.5f, 1); }
+        bool thrower = foe is Foe { Thrower: true };
+        if (led) { dir = TouchPad.World(stick) * Mathf.Max(.6f, stick.magnitude); locked = false; }
+        else if (foe && !Plain | leads)
+        {
+            if (Kit.Far) dir = Aloof(foe, keep);
+            else if (Plain) { if (far > keep) dir = to.normalized; }
+            else if (!Lock(far, thrower ? 1.6f : keep, 2.9f)) dir = Past(to, foe);          // throwers draw back, so she goes closer before she stops running
+            else { wide = Mathf.MoveTowards(wide, breath > 0 || next > .3f ? 1.75f : 1.5f, 1.6f * dt); step = Kerb(Circle(to, Spin, wide, 1.35f)); }
+        }
+        else if (!leads && One && One.Alive) { var spot = One.transform.position + new Vector3(Spots[Place % 7].x, 0, Spots[Place % 7].y) * 1.0f; spot.z = Mathf.Clamp(spot.z, Front_ + .2f, Back - .2f); var gap = Flat(spot - transform.position); if (gap.magnitude > (current == "run" ? .15f : .7f)) dir = gap.normalized * Mathf.Clamp(gap.magnitude * 1.5f, .4f, 1); }          // never slower than the running legs can show
         if (guard >= 0) dir = step = Vector3.zero;
-        Turn(step); if (move == null) breath -= dt; bool free = Tick(dir * Kit.pace + step);
+        Turn(to, step != Vector3.zero); if (move == null) breath -= dt; bool free = Tick(dir * Kit.pace + step);
         if (!Alive || Stunned) { chain = 0; answering = false; if (job != Job.Assassin) casting = false; if (!Alive) { guard = -1; casting = asked = false; } return; }
         if (job == Job.Assassin && casting) return;
 
@@ -399,7 +407,7 @@ public class Hero : Fighter
                 if (idle > 1.2f) chain = 0; else if (++chain >= Combo.Length) { chain = 0; kicks = !kicks; }
                 running = 0; next = Kit.interval / Haste; Attack(kicks && chain >= 2 ? Kicks[chain - 2] : Combo[chain], foe);
                 // After a chain, now and then in the middle of it, both step around each other before it goes on.
-                if (!Plain && Foe.Left > 0) breath = chain == Combo.Length - 1 ? Random.Range(.7f, 1.15f) : chain == 1 && Random.value < .4f ? Random.Range(.35f, .6f) : 0; return;
+                if (!Plain && Foe.Left > 0 && !thrower) breath = chain == Combo.Length - 1 ? Random.Range(.7f, 1.15f) : chain == 1 && Random.value < .4f ? Random.Range(.35f, .6f) : 0; return;
             }
         }
         if (!free) return;
