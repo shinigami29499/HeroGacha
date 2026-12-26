@@ -243,5 +243,8 @@ Asked for by the owner; where older parts of this file differ, this part is righ
 - Never draw a mesh with a negative size: Unity shows it inside out. Use a mirrored mesh.
 - `touch` measures the slam (`slam:` lines, pictures `slam0` to `slam4`). In the `demo` log, `ms` is the last picture without a saved screenshot; saving one costs about 65 ms and is not the game being slow.
 - The dragon's body winds by itself wherever its path looks straight (`Dragon.Wind` in `Forge.cs`); only the head is led. The health bar cuts burn and poison each to the health that is left, then both together; the `status` check in `touch` uses the same rule.
+- Ground marks (owner, 26 December 2026: "environment impact for any spell or environment like lightning"): `Marks.cs` with a pass of `Crater.shader`, a fixed pool of at most 12 marks beside the four craters, oldest closes first. Lightning leaves a black hole with scorch lines, the giant fist cracks, shots and fire small burns, normal blows nothing. Looks only, they never block walking. `touch` checks them (`marks:` lines, pictures `mark0` to `mark5`).
+- Fire behind a limb (`Flames.cs`): a tongue drawn long by a dive or a dash winds, narrows to nothing and is torn by its length, and burns out in about 0.2 s, also in slow motion. Never count its age only by old places: after hanging in the air that gives straight logs with a cut end.
+- One slow `demo` is no proof: other programs on the PC can double `ms`. Measure old and new in turn before blaming a change.
 - A paused game has a frame time of 0. Never divide by it: blows froze for good that way (`Fighter.Tick`). `touch` pauses often and logs `STUCK`, `IDLE` and how far fallen bodies are dragged.
 - About 7 ms a picture on the PC. Still not tried on a phone.
