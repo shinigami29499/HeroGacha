@@ -32,7 +32,7 @@ Shader "Game/Ground"
                 c *= 1 - split * .6 * near;
                 // Puddles catch the red sky, most of all below the black sun (it stands left of the middle of the picture).
                 half wet = smoothstep(.54, .58, Noise(i.w.xz * float2(.55, 1.1) + 3));
-                float side = (i.w.x - _WorldSpaceCameraPos.x) / (i.w.z - _WorldSpaceCameraPos.z) + .075;
+                float side = (i.w.x - _WorldSpaceCameraPos.x) / (i.w.z - _WorldSpaceCameraPos.z) + .125;
                 half ripple = Noise(float2(i.w.x * 1.2, i.w.z * 7));
                 c = lerp(c, half3(.055, .04, .06) + half3(.9, .07, .06) * exp(-abs(side) * 22) * smoothstep(.35, .7, ripple), wet * .75);
                 return half4(c, 1);

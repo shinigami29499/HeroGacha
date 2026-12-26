@@ -30,6 +30,7 @@ public static class Vrm
         try
         {
             foreach (Transform t in go.transform) { t.localPosition = Quaternion.Euler(0, 180, 0) * t.localPosition; t.localRotation = Quaternion.Euler(0, 180, 0) * t.localRotation; }   // she comes in with her back to us
+            ClothRig.Make(go, folder + "/HeroCloth.asset");
             var all = go.GetComponentsInChildren<Transform>(true);
             var human = new HumanDescription
             {

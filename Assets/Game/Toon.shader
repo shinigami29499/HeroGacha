@@ -35,12 +35,12 @@ Shader "Game/Toon"
         float4 _BaseMap_ST; half4 _Tint, _Shade, _Accent, _Plain, _Rim, _Crack; half _Grade, _Dye, _Void, _Dense, _Windows, _Eye, _Fighter, _Cutoff, _Line, _Face, _Cover, _Shine; float _Front;
         CBUFFER_END
 
-        // Fighters are drawn as if they were a flat picture standing at z = 0: parts nearer to the camera do not get bigger.
+        // Fighters are drawn almost as a flat picture standing at z = 0: only a part of their depth is left.
         float4 Flat(float3 w)
         {
             float4 own = TransformWorldToHClip(w + normalize(_WorldSpaceCameraPos - w) * _Front);
             if (_Fighter < .5) return own;
-            float4 flat = TransformWorldToHClip(float3(w.xy, 0));
+            float4 flat = TransformWorldToHClip(float3(w.xy, w.z * .4));
             flat.z = own.z / own.w * flat.w;
             return flat;
         }

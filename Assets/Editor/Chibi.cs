@@ -12,12 +12,15 @@ public static class Chibi
     // Length along the bone and thickness across it, compared with the original.
     // The first set fits Unity-chan. Our own hero is taller and has a smaller head, so she needs more.
     static float Head = 1.32f, Hair = 1.02f, Hand = 1.25f, Foot = 1.2f;
+    static float collar = .75f;                        // where the skin between top and collar begins, set anew for our own hero
+    static bool own;
     static Vector2 Torso = new(.95f, 1.02f), Neck = new(.45f, .95f), Shoulder = new(.86f, .95f), Arm = new(.76f, 1.14f), Leg = new(.56f, 1.12f);
 
     public static void SizesForOwnHero()
     {
-        Head = 1.7f; Hair = 1.5f; Hand = 1.3f; Foot = 1.2f;
-        Torso = new(.9f, 1.04f); Neck = new(.4f, 1); Shoulder = new(.86f, .95f); Arm = new(.68f, 1.14f); Leg = new(.42f, 1.16f);
+        own = true;
+        Head = 1.55f; Hair = 1.42f; Hand = 1.25f; Foot = 1.15f;
+        Torso = new(.92f, 1.03f); Neck = new(.5f, 1); Shoulder = new(.88f, .96f); Arm = new(.74f, 1.12f); Leg = new(.5f, 1.12f);
     }
 
     class Part
@@ -58,6 +61,7 @@ public static class Chibi
             Shape(hips, hips.position + Vector3.up * drop, Matrix4x4.identity, body, bones, known, parts);
             foreach (var b in bones) if (!parts.ContainsKey(b)) parts[b] = new Part { from = b.position, to = b.position, stretch = Matrix4x4.identity };
 
+            if (own) collar = parts[body.GetBoneTransform(HumanBodyBones.Head)].to.y - .18f;
             var before = bones.ToDictionary(b => b, b => b.localToWorldMatrix);
             // Things that hang on a bone as a whole, such as eyes and mouth: they grow with it.
             var loose = all.Where(t => t != go.transform && !bones.Contains(t) && t.parent && bones.Contains(t.parent)).Select(t => (t, at: parts[t.parent].Move(t.position), size: parts[t.parent].stretch.MultiplyVector(Vector3.up).magnitude)).ToArray();
@@ -154,6 +158,7 @@ public static class Chibi
     {
         string name = t.name.ToLowerInvariant();
         if (known.TryGetValue(t, out var b)) stretch = Stretch(b, t, body);
+        else if (name.StartsWith("cloth_skirt")) stretch = Matrix4x4.Scale(new Vector3(1, .78f, 1));                // ends between knee and ankle
         else if (name.Contains("hair") || name.Contains("tail")) stretch = Matrix4x4.Scale(Vector3.one * Hair);   // hair does not grow with the head, or it would reach the ground
         var p = parts[t] = new Part { from = t.position, to = to, stretch = stretch };
         foreach (Transform c in t) if (bones.Contains(c)) Shape(c, p.Move(c.position), stretch, body, bones, known, parts);
@@ -204,7 +209,7 @@ public static class Chibi
         {
             Vector3 p = Vector3.zero, d = Vector3.zero;
             foreach (var (k, x) in Of(w[i])) { p += x * part[k].Move(rest[k].MultiplyPoint3x4(v[i])); if (n.Length > 0) d += x * turn[k].MultiplyVector(rest[k].MultiplyVector(n[i])); }
-            bare[i] = p.y > .75f && p.y < .9f && Mathf.Abs(p.x) < .1f ? Color.black : Color.white;
+            bare[i] = p.y > collar && p.y < collar + .15f && Mathf.Abs(p.x) < .1f ? Color.black : Color.white;
             newV[i] = back.MultiplyPoint3x4(p); if (n.Length > 0) newN[i] = back.MultiplyVector(d).normalized;
         }
         mesh.colors = bare;

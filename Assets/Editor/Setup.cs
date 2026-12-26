@@ -50,8 +50,13 @@ public static class Setup
             if (state == "idle") machine.defaultState = s;
         }
 
+        // The recorded dodge is a hop: crouch, spring, fly, land. Its middle part is played once for every hop.
+        var spring = clips.FirstOrDefault(c => c.state == "dodge").clip;
+        if (spring) { var s = machine.AddState("hop"); s.motion = spring; s.mirrorParameterActive = true; s.mirrorParameter = "Mirror"; s.iKOnFeet = true; }
+
         var set = ScriptableObject.CreateInstance<MoveSet>();
         set.moves = clips.Select(c => Measure(hero, c.state, c.clip)).ToArray();
+        if (spring) set.moves = set.moves.Append(new MoveSet.Move { name = "hop", length = spring.length }).ToArray();
         AssetDatabase.CreateAsset(set, Out + "/Moves.asset");
         foreach (var m in set.moves) Debug.Log($"{m.name}: {m.length:0.00}s, hit at {m.impact:0.00}s with {m.limb}, reach {m.reach:0.00}m, pace {m.pace:0.00}m/s");
 
@@ -107,7 +112,7 @@ public static class Setup
                 c.loopTime = loop; c.loopPose = loop;
                 c.lockRootRotation = true; c.keepOriginalOrientation = true;      // turns stay visible in the body
                 // Seen a little from the front, or the hair hides the face. Facing left is a mirror image, so it fits there too.
-                if (state == "run" || state == "finisher" || state.StartsWith("hit")) c.rotationOffset = -24;
+                if (state is "run" or "dodge" or "finisher" || state.StartsWith("hit")) c.rotationOffset = -24;
                 c.lockRootHeightY = true; c.heightFromFeet = true;
                 c.lockRootPositionXZ = loop;                                      // travel is left to the game; swaying on the spot stays in the body, or the feet slide
             }
@@ -299,7 +304,7 @@ public static class Setup
             }).ToArray();
         var a = go.GetComponent<Animator>();
         a.runtimeAnimatorController = moves; a.applyRootMotion = false; a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-        go.AddComponent<Sway>();
+        go.AddComponent<Sway>(); go.AddComponent<Cloth>();
         var blob = GameObject.CreatePrimitive(PrimitiveType.Quad);
         UnityEngine.Object.DestroyImmediate(blob.GetComponent<Collider>());
         blob.name = "Shadow"; blob.transform.SetParent(go.transform, false);

@@ -16,7 +16,7 @@ Shader "Game/Sky"
             V vert(float4 p : POSITION) { V o; o.p = TransformObjectToHClip(p.xyz); o.d = p.xyz; return o; }
             half4 frag(V i) : SV_Target
             {
-                float2 s = i.d.xy / max(i.d.z, .01), c = s - float2(-.075, .062);
+                float2 s = i.d.xy / max(i.d.z, .01) * .6, c = s - float2(-.075, .047);   // .6: fits the wider lens
                 float r = length(c), a = atan2(c.y, c.x);
                 if (_Impact > .5) return half4(ImpactBack * (.8 + .5 * step(.55, Noise(float2(a * 14, 3)))), 1);
 

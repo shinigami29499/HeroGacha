@@ -1,9 +1,9 @@
 using UnityEngine;
 
-/// <summary>Side camera for the 2D view: far away with a narrow lens, slides along the fight, shakes on hits.</summary>
+/// <summary>2.25D camera: from the side and a little from above, so the ground has depth; slides along the fight, shakes on hits.</summary>
 public class FollowCam : MonoBehaviour
 {
-    const float High = 3, Lens = 17, Tilt = 2;     // metres of the world from top to bottom of the picture
+    const float High = 2.9f, Lens = 30, Tilt = 7;     // metres of the world from top to bottom of the picture
     static float shake;
     float x;
 

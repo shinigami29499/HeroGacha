@@ -24,7 +24,9 @@ public class Fighter : MonoBehaviour
 
     Strike strike;
     float freeze, stun, fall;
-    Vector3 push;
+    Vector3 push, hopWay;
+    float hop = -1;                                   // 0..1 inside one hop, below 0: on the ground
+    const float HopTime = .36f, HopFrom = .24f, HopTo = .78f, Leave = .17f, Touch = .85f;   // From, To: part of the recorded dodge; Leave, Touch: when the feet are off the ground
     string current;
 
     /// <summary>How one attack is played: seconds before the hit, seconds after it, strength.</summary>
@@ -82,6 +84,18 @@ public class Fighter : MonoBehaviour
         Play(s.name, .09f, Mathf.Max(clock, .0001f));
     }
 
+    protected bool Hopping => hop >= 0;
+
+    /// <summary>Travel goes in hops. A hop that has begun is finished, except when she turns round. way: wanted mean speed.</summary>
+    protected void Hop(Vector3 way)
+    {
+        if (hop >= 0 && way.x * hopWay.x > 0 || !Has("hop")) return;
+        hop = 0; hopWay = way; current = null;
+        Play("hop", .05f, HopFrom * set.Find("hop").length);
+    }
+
+    protected void Stay() => hop = -1;
+
     protected void Cancel() { move = null; body.speed = 1; }
 
     /// <summary>True once the hit is out and the next attack or dodge may cut in.</summary>
@@ -119,6 +133,8 @@ public class Fighter : MonoBehaviour
 
         push = Vector3.Lerp(push, Vector3.zero, 1 - Mathf.Exp(-7 * dt));
         bool free = true;
+        float lift = -1;
+        if (stun > 0 || move != null) hop = -1;
         if (stun > 0)
         {
             stun -= dt; free = false; body.speed = 1; walk = Vector3.zero;
@@ -139,10 +155,18 @@ public class Fighter : MonoBehaviour
             }
             else if (clock >= move.impact + Mathf.Min(move.length - move.impact, .6f)) { Cancel(); free = true; }
         }
-        // Running legs move as fast as the body travels, so the feet do not slide.
-        else body.speed = current == "run" && set.Find("run").pace > .5f ? Mathf.Clamp(walk.magnitude / set.Find("run").pace, .5f, 1.6f) : 1;
+        else if (hop >= 0)
+        {
+            body.speed = (HopTo - HopFrom) * set.Find("hop").length / HopTime;
+            hop += dt / HopTime;
+            float air = Mathf.Clamp01((hop - Leave) / (Touch - Leave));
+            walk = hopWay * (air > 0 && air < 1 ? 1.36f : .3f);                // fast in the air, almost still on the ground, so no foot slides
+            lift = 4 * air * (1 - air) * Mathf.Lerp(.07f, .2f, hopWay.magnitude / 5);
+            if (hop >= 1) hop = -1;
+        }
+        else { body.speed = 1; walk = Vector3.zero; }
 
-        fall = walker.isGrounded ? -1 : fall - 20 * dt;
+        fall = lift >= 0 && dt > 0 ? (lift + walker.skinWidth * .1f - transform.position.y) / dt : walker.isGrounded ? -1 : Mathf.Min(fall, 0) - 20 * dt;
         var go = walk + push; go.z = 0;
         if (!Safe) go.x += Apart();
         walker.Move((go + Vector3.up * fall) * dt);

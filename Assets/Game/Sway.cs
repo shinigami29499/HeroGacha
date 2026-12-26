@@ -33,7 +33,7 @@ public class Sway : MonoBehaviour
         {
             string n = c.name.ToLowerInvariant();
             bool hair = n.Contains("hair") || n.Contains("tail") || n.Contains("ribbon"), cloth = n.Contains("skirt");
-            if (!human.Contains(c) && (hair || cloth) && !n.Contains("_end"))
+            if (!human.Contains(c) && (hair || cloth) && !n.StartsWith("cloth_") && !n.Contains("_end"))
             {
                 var tip = c.childCount > 0 ? c.GetChild(0).localPosition : c.localPosition;
                 if (tip.sqrMagnitude > 1e-8f)

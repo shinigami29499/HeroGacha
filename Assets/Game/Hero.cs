@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>The player: run, dodge, four-hit combo, finisher.</summary>
+/// <summary>The player: hop, dodge, four-hit combo, finisher.</summary>
 public class Hero : Fighter
 {
     public static Hero One;
@@ -39,13 +39,13 @@ public class Hero : Fighter
         }
         Safe = finishing && move != null;
 
-        bool free = Tick(dir * 5.6f);
+        bool free = Tick(Vector3.zero);
         if (!Alive || Stunned) { chain = 0; return; }
         if (!free && !CanChain) return;
 
         if (TouchPad.Take(TouchPad.Key.Dodge))
         {
-            Cancel();
+            Cancel(); Stay();
             chain = 0; finishing = false;
             rollDir = dir.sqrMagnitude > .04f ? dir.normalized : -transform.forward;
             transform.rotation = Quaternion.LookRotation(rollDir);
@@ -66,7 +66,8 @@ public class Hero : Fighter
         if (!free) return;
 
         idle += Time.deltaTime;
-        if (dir.sqrMagnitude > .02f) { Face(dir, 16); Play("run", .14f); }
+        if (dir.sqrMagnitude > .02f) { Face(dir, 16); Hop(dir * 5.2f); }
+        else if (Hopping) { }
         else if (!won && Foe.Left == 0 && Foe.Seen) { won = true; Play("win", .2f); }
         else if (!won) Play("idle", .26f);
         if (won) Face(new Vector3(.05f, 0, -1), 7);           // cheer toward the player

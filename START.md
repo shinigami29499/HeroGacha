@@ -10,7 +10,10 @@ The owner said "Yes, playable 3D": a controllable hero (run, dodge, four-hit com
 # The hero is our own now (26 December 2026)
 The owner asked for a better body, face and dress and said "Yes, new hero". She is a clearly adult fighter made in VRoid Studio, with a closed collar, dark dress with gold edges and red hair.
 - Change her: open `hero.vroid` (main folder) in VRoid Studio, export as VRM 1.0 to `hero.vrm`, then `blender -b --factory-startup -P Tools/vrm2fbx.py -- hero.vrm Assets/Hero`, then Game / Build test fight.
-- `Assets/Editor/Vrm.cs` makes her human skeleton and sets colours (`_Dye` turns only the red cloth dark, gold stays). Chibi sizes: `Chibi.SizesForOwnHero` (3.6 heads, legs 40%); face: `Chibi.OwnFace`. `Sway` lets the lower skirt hang down.
+- `Assets/Editor/Vrm.cs` makes her human skeleton and sets colours (`_Dye` turns only the red cloth dark, gold stays). Chibi sizes: `Chibi.SizesForOwnHero` (4.1 heads, legs 43%; the owner asked for a bit less chibi); face: `Chibi.OwnFace`.
+- Nobody runs: the owner wants hops. `Fighter.Hop` plays the middle of the recorded dodge (state "hop") once per hop; the code only carries the body along a low arc.
+- Cloth: `ClothRig` (setup) puts rings of bones into skirt and sleeves, `Cloth` (game) lets them fall, swing and stay outside legs and arms. `Sway` now moves only the hair.
+- Camera: 2.25D, from the side and 7 degrees from above (`FollowCam`). A steeper tilt pushes the black sun out of the picture; `Sky` and `Ground` are fitted to the lens.
 - Without `Assets/Hero` the build falls back to Unity-chan. The enemy is still the same model as a dark body.
 
 # Start here (26 December 2026)
