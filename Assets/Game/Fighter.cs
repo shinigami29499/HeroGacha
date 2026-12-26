@@ -65,7 +65,7 @@ public class Fighter : MonoBehaviour
         Health = maxHealth;
         head = body.GetBoneTransform(HumanBodyBones.Head); neck = body.GetBoneTransform(HumanBodyBones.Neck);
         look = Quaternion.Inverse(Quaternion.Inverse(head.rotation) * transform.rotation);
-        poser = new Poser(body); pose = Poses.Guard; joints = GetComponent<Joints>(); if (!joints) joints = gameObject.AddComponent<Joints>(); joints.Wake();
+        poser = new Poser(body); pose = Poses.Guard; joints = GetComponent<Joints>(); if (!joints) joints = gameObject.AddComponent<Joints>(); joints.Wake(); poser.Size(true);
         body.SetBool("Swap", true);
         skins = GetComponentsInChildren<SkinnedMeshRenderer>(true); place = new MaterialPropertyBlock();
         // Heel and ball of both shoes, taken from the standing rest pose, where the soles lie on the floor.
@@ -165,12 +165,17 @@ public class Fighter : MonoBehaviour
     static float TurnOf(string state) => state switch { "idle" or "rest" => 12, "block" => 10, "run" => 14, "win" => 40, "react" or "body" => 12, _ => 0 };
     static float FaceOf(string state) => state switch { "react" or "body" => .35f, "fall" => 0, "dodge" => .6f, _ => 1 };
 
+    bool small = true;                                // wears the chibi build of the fight
+
     void Present()
     {
+        joints.Build(small);
         float dt = Time.deltaTime, want = move != null ? move.turn : TurnOf(current);
         turned = move != null && skipped ? want : Mathf.Lerp(turned, want, 1 - Mathf.Exp(-(move != null ? 30 : 11) * dt));
         facing = Mathf.Lerp(facing, move != null ? 1 : FaceOf(current), 1 - Mathf.Exp(-14 * dt));
         var hips = body.GetBoneTransform(HumanBodyBones.Hips);
+        // The recordings are for long legs.
+        hips.position = transform.position + (hips.position - transform.position) * poser.Height;
         var q = Quaternion.AngleAxis(turned * Side, Vector3.up);
         hips.SetPositionAndRotation(transform.position + q * (hips.position - transform.position), q * hips.rotation);
         // Whatever the recording does with the trunk: we see her chest, never her back. The blow itself is stretched along the line afterwards.
@@ -190,10 +195,10 @@ public class Fighter : MonoBehaviour
         Nod(hips.position.y - transform.position.y);
         Stage(hips);
 
-        head.localScale = Vector3.one; if (facing < .01f) return;
+        if (facing < .01f) return;
         var nod_ = nod;
-        // Seen from above she lifts her face to us, and her head is a little larger, as in drawn figures of this size.
-        float above = 1 - FollowCam.Closeup; head.localScale = Vector3.one * (1 + .22f * above); nod_.x -= 35 * above; nod_.y += 14 * above;
+        // The chibi head is large enough to be read: it only turns a little to us, it never looks up at the sky.
+        if (small) { nod_.x = nod_.x * .6f - 17; nod_.y += 10; }
         var aim = Quaternion.LookRotation(Quaternion.AngleAxis(nod_.y * Side, Vector3.up) * transform.forward) * Quaternion.Euler(nod_.x, 0, nod_.z * Side) * Quaternion.Inverse(look);
         aim = Quaternion.Slerp(head.rotation, Quaternion.RotateTowards(head.rotation, aim, 80), facing * (current == "run" ? .85f : .92f));          // a little of the recorded head stays
         if (neck) neck.rotation = Quaternion.Slerp(Quaternion.identity, aim * Quaternion.Inverse(head.rotation), .4f) * neck.rotation;
@@ -210,7 +215,6 @@ public class Fighter : MonoBehaviour
     void Stage(Transform hips)
     {
         float dt = Time.deltaTime; beat += dt; if (freeze <= 0) hurting += dt;
-        joints.Build(1 - FollowCam.Closeup);
         var blow = move != null ? Poses.Find(move.name) : null; Pose goal = null; float speed = 12;
         if (blow != null) pose = Throw(blow, out _);
         else if (Alive && flying) { goal = Poses.Flung; speed = 16; }
@@ -289,11 +293,15 @@ public class Fighter : MonoBehaviour
         if (b.swing is { } roll) Fx.Sweep(this, from, tip, roll, strike.weight, Tone); else Fx.Thrusts(this, from, tip, strike.weight, strike.heavy, Tone);
     }
 
-    /// <summary>Shows the complete body (close-ups) or the simple one (fights). Both hang on the same bones.</summary>
-    protected void Fine(bool on)
+    /// <summary>Two models for everybody: the complete grown one (close-ups) or the chibi one (fights). Both hang on the same bones.</summary>
+    protected static void Fine(bool on)
     {
-        bool two = false; foreach (var s in skins) two |= s.name == "Full"; if (!two) return;
-        foreach (var s in skins) if (s.name is "Full" or "Body") s.gameObject.SetActive(s.name == "Full" == on);
+        foreach (var f in All)
+        {
+            bool two = false; foreach (var s in f.skins) two |= s.name == "Full"; if (!two) continue;
+            foreach (var s in f.skins) if (s.name is "Full" or "Body") s.gameObject.SetActive(s.name == "Full" == on);
+            f.small = !on; f.poser.Size(!on);
+        }
     }
 
     /// <summary>Colour of smear and afterimage.</summary>

@@ -336,6 +336,24 @@ for v in body.data.vertices:
     for name, x in leg(p.x)(p).items():
         if x > .001: (body.vertex_groups.get(name) or body.vertex_groups.new(name=name)).add([v.index], x, "REPLACE")
 
+def stout(one):
+    """The body for the fight is a chibi one. Joints.cs makes its limbs much shorter, all sizes alike, so here they get thicker around their bones to stay round; the chest gets narrower."""
+    lines = {}
+    for k in "LR":
+        J = lambda n: JOINT[f"J_Bip_{k}_{n}"]
+        for names, a, b, f in ((("J_Bip_{}_UpperArm", "Fix_{}_ArmTop"), "UpperArm", "LowerArm", 1.16), (("Fix_{}_Deltoid",), "UpperArm", "LowerArm", 1.06), (("Fix_{}_Elbow",), "UpperArm", "LowerArm", 1.18), (("J_Bip_{}_LowerArm",), "LowerArm", "Hand", 1.20),
+                               (("J_Bip_{}_UpperLeg",), "UpperLeg", "LowerLeg", 1.22), (("Fix_{}_Hip",), "UpperLeg", "LowerLeg", 1.10), (("Fix_{}_Knee",), "LowerLeg", "Foot", 1.28), (("J_Bip_{}_LowerLeg",), "LowerLeg", "Foot", 1.32)):
+            for n in names: lines[n.format(k)] = (J(a), (J(b) - J(a)).normalized(), f)
+    names = [g.name for g in one.vertex_groups]; w2, back = one.matrix_world.copy(), one.matrix_world.inverted()
+    for v in one.data.vertices:
+        p = w2 @ v.co; q = Vector(); total = 0
+        for g in v.groups:
+            n = names[g.group]; total += g.weight
+            if n in lines: a, d, f = lines[n]; on = a + d * (p - a).dot(d); q += (on + (p - on) * f) * g.weight
+            elif n in ("J_Bip_C_Spine", "J_Bip_C_Chest", "J_Bip_C_UpperChest"): q += Vector((p.x * .93, p.y * .95, p.z)) * g.weight
+            else: q += p * g.weight
+        if total > 0: v.co = back @ (q / total)
+
 def finish(one, name, low):
     dress(low)
     mesh = bpy.data.meshes.new("Added"); mesh.from_pydata(V, [], F); layer = mesh.uv_layers.new(name=one.data.uv_layers.active.name)
@@ -360,6 +378,7 @@ def finish(one, name, low):
     for i in range(len(one.data.materials) - 1, -1, -1):
         if not any(p.material_index == i for p in one.data.polygons): one.data.materials.pop(index=i)
     for g in [g for g in one.vertex_groups if g.name not in known]: one.vertex_groups.remove(g)
+    if low: stout(one)
     print("RED", name, len(one.data.polygons), "faces, open edges", open_edges, "materials", [m.name for m in one.data.materials])
     one.name = one.data.name = name
 simple = body.copy(); simple.data = body.data.copy(); bpy.context.scene.collection.objects.link(simple)

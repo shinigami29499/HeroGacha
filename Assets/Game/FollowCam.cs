@@ -3,7 +3,7 @@ using UnityEngine;
 /// <summary>Looks down on the fight at a steep slant, like in League of Legends. Follows the middle between her and the enemies near her; goes down to her face for the finisher.</summary>
 public class FollowCam : MonoBehaviour
 {
-    public const float Slope = 50; const float Tilt = Slope, High = 4.25f, Away = 12;    // degrees down, metres: height of the picture, distance. Steep and with some perspective, like the view of League of Legends
+    public const float Slope = 44; const float Tilt = Slope, High = 4.0f, Away = 12;    // degrees down, metres: height of the picture, distance. Steep and with some perspective, like the view of League of Legends
 
     static readonly int Pan = Shader.PropertyToID("_Pan");
     static float shake, push, roll, close, closing; static Fighter star;      // close: 0 the fight .. 1 her face; closing: seconds the close-up lasts
@@ -41,7 +41,7 @@ public class FollowCam : MonoBehaviour
         var face = star ? star.transform.position + new Vector3(side * .22f, 1.10f, 0) : Vector3.zero;
         float away = Mathf.Lerp(Away, 2.25f, close), high = Mathf.Lerp(High * (1 - .10f * push), 1.35f, close);
         lens.fieldOfView = 2 * Mathf.Atan(high / 2 / away) * Mathf.Rad2Deg;
-        var turn = Quaternion.Euler(Mathf.Lerp(Tilt, 3, close), 0, roll * .6f - 5 * side * close); var look = Vector3.Lerp(mid + Vector3.up * .45f, face, close);
+        var turn = Quaternion.Euler(Mathf.Lerp(Tilt, 3, close), 0, roll * .6f - 5 * side * close); var look = Vector3.Lerp(mid + Vector3.up * .38f, face, close);
         View = Quaternion.Euler(Mathf.Lerp(Tilt, 3, close), 0, 0);
         transform.SetPositionAndRotation(look + turn * (jolt + Vector3.back * away), turn);
         Shader.SetGlobalVector(Pan, new Vector4(look.x, 0, high / 2 * lens.aspect, high / 2));

@@ -55,7 +55,7 @@ public class Foe : Fighter
     static System.Collections.IEnumerator Fly(Foe by)
     {
         var hero = Hero.One; var way = by.Aim; bool back = false; var tone = by.Tone; var met = new System.Collections.Generic.HashSet<Fighter>();
-        var at = by.transform.position + way * .6f + Vector3.up * .92f;
+        var at = by.transform.position + way * .6f + Vector3.up * .74f;
         for (float t = 0; t < 1.6f && by; t += Time.deltaTime)
         {
             at += way * ((back ? 13 : 7.5f) * Time.deltaTime); Fx.Dart(at, way, tone);
@@ -104,7 +104,7 @@ public class Foe : Fighter
         wait -= Time.deltaTime;
         if (hero.Alive && far < 2.3f && wait <= 0)
         {
-            wait = Random.Range(1.2f, 2.6f); Fx.Warn(transform.position + Vector3.up * 1.5f); target = hero;
+            wait = Random.Range(1.2f, 2.6f); Fx.Warn(transform.position + Vector3.up * 1.4f); target = hero;
             if (blow < 0) blow = Random.Range(0, Blows.Length);
             var s = Blows[blow++ % Blows.Length]; if (!Has(s.name)) s.name = "hit3";
             s.step = Mathf.Clamp(far - Reach(s.name) - .22f, 0, 1.7f);

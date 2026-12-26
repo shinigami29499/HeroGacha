@@ -38,8 +38,8 @@ public static class Poses
     static Vector3 P(float x, float y, float z = 0) => new(x, y, z);
 
     public static readonly Pose
-        Guard = new() { hip = H(-.05f, .82f), pelvis = 4, turn = 64, chest = 10, twist = 66, lead = P(.72f, -.02f, .14f), leadElbow = P(-.1f, -1, .5f), rear = P(.40f, .10f, .16f), rearElbow = P(-.75f, -1, .35f), leadFoot = P(.40f, 0, -.05f), rearFoot = P(-.44f, 0, .10f), rearHeel = 30 },
-        Sink = new() { hip = H(0, .76f), pelvis = 7, turn = 68, chest = 15, twist = 72, lead = P(.70f, -.09f, .14f), leadElbow = P(-.1f, -1, .5f), rear = P(.40f, .05f, .16f), rearElbow = P(-.75f, -1, .35f), leadFoot = P(.40f, 0, -.05f), rearFoot = P(-.44f, 0, .10f), rearHeel = 36, leadHeel = 4 },
+        Guard = new() { hip = H(-.05f, .87f), pelvis = 2, turn = 64, chest = 6, twist = 66, lead = P(.72f, -.02f, .14f), leadElbow = P(-.1f, -1, .5f), rear = P(.40f, .10f, .16f), rearElbow = P(-.75f, -1, .35f), leadFoot = P(.40f, 0, -.05f), rearFoot = P(-.44f, 0, .10f), rearHeel = 30 },
+        Sink = new() { hip = H(0, .82f), pelvis = 4, turn = 68, chest = 10, twist = 72, lead = P(.70f, -.09f, .14f), leadElbow = P(-.1f, -1, .5f), rear = P(.40f, .05f, .16f), rearElbow = P(-.75f, -1, .35f), leadFoot = P(.40f, 0, -.05f), rearFoot = P(-.44f, 0, .10f), rearHeel = 36, leadHeel = 4 },
         // Dome: a wide low stance, one open palm at the enemy, the other raised behind.
         Dome = new() { hip = H(0, .63f), pelvis = 0, turn = 80, chest = 3, twist = 78, lead = P(.90f, .20f, .15f), rear = P(-.72f, .52f, .2f), leadElbow = P(0, -1, .2f), rearElbow = P(-.3f, -1, .1f), leadFoot = P(.66f, 0, 0), rearFoot = P(-.64f, 0, .04f), leadKnee = P(1, 0, .5f), rearKnee = P(-.7f, 0, .8f), open = 1 },
         Cover = new() { hip = H(-.14f, .74f), pelvis = 10, turn = 50, chest = 18, twist = 40, lead = P(.34f, .26f, .16f), rear = P(.50f, .20f, -.30f), leadFoot = P(.34f, 0), rearFoot = P(-.52f, 0, .08f), rearHeel = 34 },
@@ -135,7 +135,7 @@ public class Poser
     readonly Transform root; readonly Animator body; readonly Dictionary<HumanBodyBones, (Transform bone, Quaternion rest)> all = new();
     readonly List<(Transform bone, Quaternion rest)> leftFingers = new(), rightFingers = new();
     readonly Dictionary<HumanBodyBones, Quaternion> line = new();                                 // direction of a limb bone and of its joint in the rest pose
-    readonly float leg, ankle, foot; readonly Vector3 socket;                              // socket: from the hips bone to the middle of the hip joints
+    readonly float leg0, ankle0, foot0; readonly Vector3 socket0; float leg, ankle, foot; Vector3 socket;                              // socket: from the hips bone to the middle of the hip joints
 
     static readonly HumanBodyBones[] Trunk = { HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.UpperChest, HumanBodyBones.LeftShoulder, HumanBodyBones.RightShoulder };
     static readonly HumanBodyBones[] Left = { HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.LeftToes };
@@ -149,11 +149,18 @@ public class Poser
         foreach (var list in new[] { Trunk, Left, Right }) foreach (var b in list) Keep(b);
         foreach (var s in new[] { Left, Right })
             foreach (var (i, hint) in new[] { (0, Vector3.back), (1, Vector3.back), (3, Vector3.forward), (4, Vector3.forward) }) line[s[i]] = Quaternion.Inverse(Quaternion.LookRotation(back * (At(s[i + 1]) - At(s[i])), hint));
-        leg = Vector3.Distance(At(Left[3]), At(Left[4])) + Vector3.Distance(At(Left[4]), At(Left[5]));
-        ankle = At(Left[5]).y - root.position.y; foot = all.ContainsKey(Left[6]) ? Vector3.Distance(At(Left[5]), At(Left[6])) : .1f;
-        socket = back * ((At(Left[3]) + At(Right[3])) / 2 - At(HumanBodyBones.Hips));
+        leg0 = Vector3.Distance(At(Left[3]), At(Left[4])) + Vector3.Distance(At(Left[4]), At(Left[5]));
+        ankle0 = At(Left[5]).y - root.position.y; foot0 = all.ContainsKey(Left[6]) ? Vector3.Distance(At(Left[5]), At(Left[6])) : .1f;
+        socket0 = back * ((At(Left[3]) + At(Right[3])) / 2 - At(HumanBodyBones.Hips));
         for (var b = HumanBodyBones.LeftThumbProximal; b <= HumanBodyBones.RightLittleDistal; b++) { var t = a.GetBoneTransform(b); if (t) (b < HumanBodyBones.RightThumbProximal ? leftFingers : rightFingers).Add((t, t.localRotation)); }
+        Size(false);
     }
+
+    bool small;
+    /// <summary>Lengths of the build that is worn now (see Joints).</summary>
+    public void Size(bool chibi) { small = chibi; leg = leg0 * (chibi ? Joints.Legs : 1); ankle = ankle0 * (chibi ? Joints.Feet : 1); foot = foot0 * (chibi ? Joints.Feet : 1); socket = socket0 * (chibi ? Joints.Hips : 1); }
+    /// <summary>How high the hips are against the grown body, for recorded moves.</summary>
+    public float Height => (leg + ankle) / (leg0 + ankle0);
 
     Vector3 At(HumanBodyBones b) => body.GetBoneTransform(b).position;
 
@@ -188,7 +195,7 @@ public class Poser
         void Put(HumanBodyBones b, Quaternion q) { if (all.TryGetValue(b, out var t)) t.bone.rotation = share >= 1 ? q * t.rest : Quaternion.Slerp(was[b], q * t.rest, share); }
 
         var hips = all[HumanBodyBones.Hips].bone; var low = Frame(p.pelvis, p.turn);
-        hips.position = Vector3.Lerp(hips.position, from + ahead * (p.hip.x * leg) + up * (p.hip.y * leg + ankle) - low * socket, share);
+        hips.position = Vector3.Lerp(hips.position, from + ahead * (p.hip.x * leg) + up * ((small ? Mathf.Lerp(p.hip.y, .95f, .22f) : p.hip.y) * leg + ankle) - low * socket, share);
         Quaternion Between(float t) => Frame(Mathf.LerpUnclamped(p.pelvis, p.chest, t), Mathf.LerpUnclamped(p.turn, p.twist, t));
         Put(HumanBodyBones.Hips, low); Put(HumanBodyBones.Spine, Between(.35f)); Put(HumanBodyBones.Chest, Between(.7f)); Put(HumanBodyBones.UpperChest, Between(1));
         bool right = East; HumanBodyBones[] lead = right ? Left : Right, rear = right ? Right : Left;
@@ -211,7 +218,7 @@ public class Poser
             var hip = all[s[3]].bone.position; var toes = World(new Vector3(knee.x, 0, knee.z)); if (toes.sqrMagnitude < .01f) toes = ahead;
             float a = Mathf.Max(0, heel) * Mathf.Deg2Rad; var flat = Quaternion.LookRotation(toes, up);
             var floor = from + World(spot) * leg + up * (ankle + Mathf.Sin(a) * foot) + flat * Vector3.forward * ((1 - Mathf.Cos(a)) * foot);
-            Bend(s[3], s[4], s[5], Vector3.Lerp(floor, hip + World(spot) * (leg * all[s[4]].bone.localScale.x), free), World(knee), out var shin);
+            Bend(s[3], s[4], s[5], Vector3.Lerp(floor, hip + World(spot) * leg, free), World(knee), out var shin);
             var hang = Quaternion.AngleAxis(heel, shin * Vector3.right) * shin * line[s[4]]; var stand = flat * Quaternion.Euler(heel, 0, 0);
             Put(s[5], Quaternion.Slerp(stand, hang, free)); Put(s[6], Quaternion.Slerp(heel > 0 ? flat : stand, hang, free));
         }

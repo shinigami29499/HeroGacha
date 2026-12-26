@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>Keeps shoulders, elbows, hips and knees full. The skin around a joint hangs on helper bones (made by Tools/make_red.py) that turn only half as far as the limb,
-/// and the twist of the upper arm runs out along the arm, so nothing is wrung or pinched. Also gives the build for the view from above: larger head, hands and boots.</summary>
+/// and the twist of the upper arm runs out along the arm, so nothing is wrung or pinched. Also holds the two builds on one skeleton: grown-up in close-ups, chibi in the fight.</summary>
 public class Joints : MonoBehaviour
 {
     class Half
@@ -21,6 +21,8 @@ public class Joints : MonoBehaviour
     }
 
     readonly System.Collections.Generic.List<Half> all = new(); (Transform bone, float size)[] build;
+    /// <summary>The fight's build in parts of the grown one: length of the legs, feet, hips.</summary>
+    public const float Legs = .68f, Feet = .90f, Hips = .80f;
 
     /// <summary>To be called while the body stands in its rest pose.</summary>
     public void Wake()
@@ -36,16 +38,23 @@ public class Joints : MonoBehaviour
             Add("Deltoid", "UpperArm", "LowerArm", .5f, .12f); Add("ArmTop", "UpperArm", "LowerArm", 1, .45f, true); Add("Elbow", "LowerArm", "Hand", .5f, .5f); Add("Hip", "UpperLeg", "LowerLeg", .5f, .4f); Add("Knee", "LowerLeg", "Foot", .5f, .5f);
         }
         Transform B(HumanBodyBones b) => body.GetBoneTransform(b);
-        build = new[]
+        // Sizes against the grown body; every bone is set against the one above it. Small chest, short limbs, large head, fists and boots.
+        var made = new System.Collections.Generic.List<(Transform, float)>(); var size = new System.Collections.Generic.Dictionary<Transform, float>();
+        void Part(Transform t, float s) { if (!t) return; float up = 1; for (var p = t.parent; p; p = p.parent) if (size.TryGetValue(p, out up)) break; else up = 1; size[t] = s; made.Add((t, s / up)); }
+        Part(B(HumanBodyBones.Hips), Hips); Part(B(HumanBodyBones.Spine), .74f); Part(B(HumanBodyBones.Chest), .72f); Part(B(HumanBodyBones.UpperChest), .71f); Part(B(HumanBodyBones.Neck), .62f); Part(B(HumanBodyBones.Head), 1.12f);
+        foreach (var l in new[] { true, false })
         {
-            (B(HumanBodyBones.LeftUpperArm), .10f), (B(HumanBodyBones.RightUpperArm), .10f), (B(HumanBodyBones.LeftLowerArm), .08f), (B(HumanBodyBones.RightLowerArm), .08f),
-            (B(HumanBodyBones.LeftHand), .22f), (B(HumanBodyBones.RightHand), .22f), (B(HumanBodyBones.LeftFoot), .12f), (B(HumanBodyBones.RightFoot), .12f), (B(HumanBodyBones.LeftLowerLeg), .05f), (B(HumanBodyBones.RightLowerLeg), .05f),
-        };
+            Part(B(l ? HumanBodyBones.LeftShoulder : HumanBodyBones.RightShoulder), .70f); Part(B(l ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm), .72f); Part(B(l ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm), .74f); Part(B(l ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand), .92f);
+            Part(B(l ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg), Legs); Part(B(l ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg), Legs); Part(B(l ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot), Feet);
+        }
+        if (bones.TryGetValue("Hair_tail_0", out var braid)) Part(braid, .74f);
+        for (int i = 0; i < 7; i++) if (bones.TryGetValue($"Hair_lock_front{i}_0", out var lock_)) Part(lock_, i < 3 ? .90f : .94f);          // a shorter fringe: from above it would hide her eyes
+        build = made.ToArray();
         foreach (var s in GetComponentsInChildren<SkinnedMeshRenderer>(true)) s.quality = SkinQuality.Bone4;
     }
 
-    /// <summary>Seen from above a body needs large hands and feet to be read; amount 0 gives her true build, for close-ups. Before the pose is made.</summary>
-    public void Build(float amount) { foreach (var (b, size) in build) b.localScale = Vector3.one * (1 + size * amount); }
+    /// <summary>Sets the chibi or the grown build. Before the pose is made, every picture.</summary>
+    public void Build(bool small) { foreach (var (b, size) in build) b.localScale = Vector3.one * (small ? size : 1); }
 
     /// <summary>After the pose is made.</summary>
     public void Fit() { foreach (var h in all) h.Fit(); }

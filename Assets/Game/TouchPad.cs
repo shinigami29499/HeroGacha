@@ -166,7 +166,7 @@ public class TouchPad : MonoBehaviour
         foreach (var f in Fighter.All)
         {
             if (!f.Alive) continue;
-            var s = Camera.main.WorldToScreenPoint(f.transform.position + Vector3.up * 1.84f); if (s.z <= 0) continue;
+            var s = Camera.main.WorldToScreenPoint(f.transform.position + Vector3.up * 1.62f); if (s.z <= 0) continue;
             float x = s.x, y = Screen.height - s.y - 2 * Unit;
             if (f != hero) { Strip(new Rect(x - 5 * Unit, y, 10 * Unit, 1.0f * Unit), f.Health / f.maxHealth, 1, new Color(.92f, .20f, .16f)); continue; }
             // Hers: green fields, below it the finisher, a badge in front.

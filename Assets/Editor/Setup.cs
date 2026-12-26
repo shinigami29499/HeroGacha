@@ -322,8 +322,8 @@ public static class Setup
         foreach (var b in go.GetComponentsInChildren<Rigidbody>(true)) UnityEngine.Object.DestroyImmediate(b);
         // The blush needs soft see-through edges, which this shader does not draw: it came out as hard stripes.
         foreach (var r in go.GetComponentsInChildren<Renderer>(true)) if (r.name == "cheek") r.gameObject.SetActive(false);
-        // Two bodies on one skeleton: "Body" is the simple one for fights, "Full" the complete one for close-ups. Enemies only have the simple one.
-        foreach (var r in go.GetComponentsInChildren<Renderer>(true)) if (r.name == "Full") { if (foe) { UnityEngine.Object.DestroyImmediate(r.gameObject); break; } r.gameObject.SetActive(false); }
+        // Two bodies on one skeleton: "Body" is the chibi one for fights, "Full" the complete grown one for close-ups.
+        foreach (var r in go.GetComponentsInChildren<Renderer>(true)) if (r.name == "Full") r.gameObject.SetActive(false);
         foreach (var r in go.GetComponentsInChildren<Renderer>(true))
             r.sharedMaterials = r.sharedMaterials.Select(old =>
             {

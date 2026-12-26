@@ -28,9 +28,9 @@ public static class Bones
                 var body = go.GetComponent<Animator>(); body.enabled = false;
                 foreach (var t in go.GetComponentsInChildren<Transform>(true)) if (t.name is "Full" or "Body") t.gameObject.SetActive(t.name == "Full" == full);
                 var block = new MaterialPropertyBlock(); block.SetVector("_Stand", new Vector4(at.x, 0, 0, 0)); block.SetFloat("_Gone", 0); foreach (var s in go.GetComponentsInChildren<SkinnedMeshRenderer>(true)) { s.SetPropertyBlock(block); s.updateWhenOffscreen = true; }
-                var poser = new Poser(body) { East = !left }; var joints = go.AddComponent<Joints>(); joints.Wake(); joints.Build(front ? 0 : 1); if (!front) body.GetBoneTransform(HumanBodyBones.Head).localScale = Vector3.one * 1.22f;
+                var poser = new Poser(body) { East = !left }; var joints = go.AddComponent<Joints>(); joints.Wake(); joints.Build(!full); poser.Size(!full);
                 poser.Apply(all[i], 1, 0); joints.Fit();
-                eye.transform.SetPositionAndRotation(at + Vector3.up * .72f + look * Vector3.back * 17.5f, look);
+                eye.transform.SetPositionAndRotation(at + Vector3.up * (full ? .72f : .6f) + look * Vector3.back * 17.5f, look);
                 cam.Render(); RenderTexture.active = rt; sheet.ReadPixels(new Rect(0, 0, Cell, Cell), i % Wide * Cell, (rows - 1 - i / Wide) * Cell);
             }
             RenderTexture.active = null; File.WriteAllBytes("Logs/bones.png", sheet.EncodeToPNG()); Object.DestroyImmediate(sheet);
