@@ -16,6 +16,7 @@ Shader "Game/Dome"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Noise.hlsl"
             #include "Lava.hlsl"
+            #include "Ink.hlsl"
             float4 _Burst, _HitAt; float _Side;
             struct A { float4 p : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; float2 q : TEXCOORD1; };       // n: middle of the plate; uv: 0 in its middle .. 1 at its rim, own number; q: place on the plate
             struct V { float4 p : SV_POSITION; float2 uv : TEXCOORD0; float2 q : TEXCOORD1; float3 w : TEXCOORD2; float3 n : TEXCOORD3; float lit : TEXCOORD4; };
@@ -57,6 +58,10 @@ Shader "Game/Dome"
                 half solid = max(max(seam, hot), max(rune, max(frame * .8, crack * .7))); a = max(a, solid * lerp(1, .85, away)); c *= lerp(1, .62, away);
                 // It stands in the floor (which cuts it off): a clear burning line at its foot.
                 float base = smoothstep(.20, .02, i.w.y + (fine - .5) * .08) * (1 - b); c = lerp(c, lerp(gold, white, .25 * base), base * .85); a = max(a, base * .92 * lerp(1, .8, away));
+                float3 wide = float3(length(UNITY_MATRIX_M._m00_m10_m20), length(UNITY_MATRIX_M._m01_m11_m21), length(UNITY_MATRIX_M._m02_m12_m22)); float bowl = abs(dot(normalize((i.w - UNITY_MATRIX_M._m03_m13_m23) / (wide * wide)), normalize(_WorldSpaceCameraPos - i.w)));          // as if it were smooth; the plates themselves are flat
+                // The drawn line: along both sides of the hot seams, and where the bowl turns away from us.
+                float ink = max(smoothstep(.945 - 3.2 * e, .945 - 1.8 * e, d + (fine - .5) * .05) * (1 - hot) * .70, max((1 - smoothstep(.13, .19, bowl)) * step(b, .001) * .80, smoothstep(.975 - e, .985, d) * step(.03, b) * .85)) * away * (1 - base);          // broken plates have it all around
+                c = lerp(c, InkFire, ink); a = max(a, ink * .9);
                 // just lit plates and struck ones glow white
                 float fresh = smoothstep(1, .55, i.lit) * step(.01, i.lit), flare = saturate(near * 1.2 + wave * .9 + fresh * .8); c = lerp(c, lerp(gold, white, flare), smoothstep(.25, .6, flare) * lerp(.55, 1, solid)); a = max(a, smoothstep(.25, .6, flare) * .9);
                 clip(1.02 - b - n * b * .8); a = max(a, step(.03, b) * .95);                                      // broken plates are solid and burn away
