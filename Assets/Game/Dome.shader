@@ -55,6 +55,8 @@ Shader "Game/Dome"
                 float rune = sign ? smoothstep(.05 + .02, .05, Rune(i.q * 1.05, own)) : 0, frame = sign ? smoothstep(.03, .012, abs(d - .70)) : 0;
                 c = lerp(c, red, saturate(seam + crack * .8)); c = lerp(c, gold * lerp(.75, 1, beat), max(rune, frame * .7)); c = lerp(c, lerp(gold, white, .35), hot);
                 half solid = max(max(seam, hot), max(rune, max(frame * .8, crack * .7))); a = max(a, solid * lerp(1, .85, away)); c *= lerp(1, .62, away);
+                // It stands in the floor (which cuts it off): a clear burning line at its foot.
+                float base = smoothstep(.20, .02, i.w.y + (fine - .5) * .08) * (1 - b); c = lerp(c, lerp(gold, white, .25 * base), base * .85); a = max(a, base * .92 * lerp(1, .8, away));
                 // just lit plates and struck ones glow white
                 float fresh = smoothstep(1, .55, i.lit) * step(.01, i.lit), flare = saturate(near * 1.2 + wave * .9 + fresh * .8); c = lerp(c, lerp(gold, white, flare), smoothstep(.25, .6, flare) * lerp(.55, 1, solid)); a = max(a, smoothstep(.25, .6, flare) * .9);
                 clip(1.02 - b - n * b * .8); a = max(a, step(.03, b) * .95);                                      // broken plates are solid and burn away

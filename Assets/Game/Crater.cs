@@ -22,6 +22,8 @@ public class Crater : MonoBehaviour
     public static int Seen { get { int n = 0; if (one) foreach (var h in one.holes) if (h.on) n++; return n; } }
     /// <summary>Those of the open ones that are not from a lightning.</summary>
     public static int Big { get { int n = 0; if (one) foreach (var h in one.holes) if (h.on && h.gone <= 0 && !h.Small) n++; return n; } }
+    /// <summary>For the checks: a hole is open at this place.</summary>
+    public static bool At(Vector3 at) { at.y = 0; if (one) foreach (var h in one.holes) if (h.on && h.gone <= 0 && (h.at - at).magnitude < .05f) return true; return false; }
     /// <summary>Triangles of the hole and of its stones, for the notes.</summary>
     public static (int ground, int stones) Cost => one ? ((int)one.ground.GetIndexCount(0) / 3, (int)one.stones.GetIndexCount(0) / 3) : default;
 

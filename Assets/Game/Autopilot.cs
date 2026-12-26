@@ -152,10 +152,10 @@ public class Autopilot : MonoBehaviour
         photo.ReadPixels(new Rect(0, 0, photo.width, photo.height), 0, 0); var px = photo.GetPixelData<byte>(0); float sum = 0; int n = 0, wide = px.Length / photo.height; for (int y = 4; y < photo.height; y += 9) for (int x = 4 + y % 7; x < photo.width; x += 9) { int i = y * wide + x * 3; sum += .3f * px[i] + .59f * px[i + 1] + .11f * px[i + 2]; n++; } return sum / n;
     }
 
-    /// <summary>What spells and weather leave on the floor: a lightning, a giant fist and a dome, each at its place and gone in time; the ring after the dome; the dome in snow; the limit for all marks. About 14 s of play.</summary>
+    /// <summary>What spells and weather leave on the floor: a lightning, a giant fist and a dome, each at its place and gone in time; the ring after the dome; the dome in snow; the limit for all marks. About 15 s of play.</summary>
     IEnumerator Traces(StringWriter log)
     {
-        bool plain = Hero.Plain; int sky = Weather.Kind; Hero.Plain = true; Hero hero = null; for (int i = 0; i < 90 && !hero; i++) { bool Free(Hero h) => h && h.Alive && !h.Casting && !h.Guarding; hero = Free(Hero.One) ? Hero.One : i > 45 ? Hero.Team.Find(Free) : null; yield return null; }
+        bool plain = Hero.Plain; int sky = Weather.Kind; Hero.Plain = true; Hero hero = null; yield return Busy(); for (int i = 0; i < 90 && !hero; i++) { bool Free(Hero h) => h && h.Alive && !h.Casting && !h.Guarding; hero = Free(Hero.One) ? Hero.One : i > 45 ? Hero.Team.Find(Free) : null; yield return null; }
         if (!hero) { log.WriteLine("marks: nobody was free for it"); Hero.Plain = plain; yield break; }
         static string Say(bool ok) => ok ? "ok" : "WRONG"; static float Away(Vector3 a, Vector3 b) { a.y = b.y = 0; return (a - b).magnitude; }
         var end = new WaitForEndOfFrame(); var photo = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); float last = -1, worst = 0, dark = 999, bright = 0; string worstAt = "-", part = ""; int before = Draws, most = 0, shots = 0;
@@ -167,12 +167,18 @@ public class Autopilot : MonoBehaviour
         IEnumerator Pass(float seconds) { for (float from = Time.time; Time.time - from < seconds;) yield return Step(); }
         IEnumerator Sky(int k) { Weather.Set(k); yield return null; yield return null; last = -1; }          // changing the weather in the menu may change the picture at once
 
-        // Lightning, and a second later the fist, in the storm.
-        yield return Sky(2); part = "lightning"; int round = Arena.Round, old = Marks.Newest(Marks.Kind.Bolt), holes = Crater.Seen; Weather.Thunder(); int bolt = 0; for (float from = Time.time; Time.time - from < 3 && bolt == 0;) { yield return Step(); if (Marks.Newest(Marks.Kind.Bolt) is var now and not 0 && now != old) bolt = now; }
+        // How well a place can be seen: 0 outside the picture or under the cards, else how far the next fighter (not: herself) is away, at most 2.5 m.
+        static float Seen(Vector3 at, Fighter self = null) { var v = Camera.main.WorldToViewportPoint(at); if (v.x < .18f || v.x > .82f || v.y < .38f || v.y > .78f) return 0; float room = 2.5f; foreach (var f in Fighter.All) if (f && f != self) room = Mathf.Min(room, Away(f.transform.position, at)); return room + .01f; }
+        Hero Best() { Hero best = null; float most_ = -1; foreach (var h in Hero.Team) if (h.Alive && !h.Casting && !h.Guarding && Seen(h.transform.position, h) is var s && s > most_) { most_ = s; best = h; } return best; }
+
+        // Lightning, and a second later the fist, in the storm. No crater may be open, or the hole would find no room.
+        yield return Sky(2); part = "lightning"; Crater.Shut(); for (float from = Time.time; Time.time - from < 1.5f && Crater.Seen > 0;) yield return Step();
+        Vector3 goal = hero.transform.position; float open_ = -1; for (int i = 0; i < 77; i++) { var p = new Vector3(hero.transform.position.x + (i % 11 - 5) * .8f, 0, -1.8f + i / 11 * .7f); float s = Seen(p) - .05f * Away(p, hero.transform.position); if (s > open_ && Mathf.Abs(p.x) < Fighter.Edge) { open_ = s; goal = p; } }
+        int round = Arena.Round, old = Marks.Newest(Marks.Kind.Bolt); Weather.Thunder(goal); int bolt = 0; for (float from = Time.time; Time.time - from < 3 && bolt == 0;) { yield return Step(); if (Marks.Newest(Marks.Kind.Bolt) is var now and not 0 && now != old) bolt = now; }
         if (!Marks.Find(bolt, out var struck)) log.WriteLine("marks: WRONG, the lightning left nothing");
         else
         {
-            float born = Time.time, gone = -1, fistBorn = -1, fistGone = -1; bool hole = Crater.Seen > holes; int fist = 0, step = 0; Vector3 aim = default, dent = default; float place = Away(struck, Weather.Struck);
+            float born = Time.time, gone = -1, fistBorn = -1, fistGone = -1; bool hole = Crater.At(struck); int fist = 0, step = 0; Vector3 aim = default, dent = default; float place = Away(struck, Weather.Struck);
             while (Time.time - born < 7 && (gone < 0 || fistGone < 0))
             {
                 float t = Time.time - born; string picture = null;
@@ -183,18 +189,18 @@ public class Autopilot : MonoBehaviour
                 if (fist != 0 && fistGone < 0 && !Marks.Find(fist, out _)) fistGone = Time.time - fistBorn;
             }
             bool same = Arena.Round == round; string early = same ? "" : ", a new round began and closed them early";
-            log.WriteLine($"marks: lightning {place:0.00} m from where it struck {Say(place < .05f)}, with a hole {(hole ? "ok" : "no: a big crater was open there, or WRONG")}, seen for {gone:0.00} s {Say(gone is > 0 and < 5 && (gone > 3 || !same))}{early}");
+            log.WriteLine($"marks: lightning {place:0.00} m from where it struck {Say(place < .05f)}, with a hole {(hole ? "ok" : Crater.Big > 0 ? "not checked, somebody slammed there" : "WRONG")}, seen for {gone:0.00} s {Say(gone is > 0 and < 5 && (gone > 3 || !same))}{early}");
             log.WriteLine(fist == 0 ? "marks: WRONG, the giant fist left nothing" : $"marks: giant fist {Away(dent, aim):0.00} m from its end {Say(Away(dent, aim) < .9f)}, seen for {fistGone:0.00} s {Say(fistGone is > 0 and < 4.5f)}{early}");
         }
 
         // The dome and what it leaves, in the evening.
-        yield return Sky(0); part = "after the storm"; yield return Pass(.5f); part = "dome"; if (!hero || !hero.Alive) hero = Hero.Team.Find(h => h.Alive);
+        yield return Sky(0); part = "after the storm"; yield return Pass(.5f); part = "dome"; hero = Best();          // the one who stands most alone, so that the ground around her can be seen
         if (hero)
         {
             int circles = Marks.Circles, rings = Marks.Rings; Fx.Shield(hero, 1.5f); yield return Pass(.95f); float off = Marks.Off(hero.transform.position); Fx.Block(hero.transform.position + hero.transform.forward * .9f + Vector3.up * .7f, hero.transform.forward, true, hero); yield return Pass(.08f); yield return Step("mark3");
-            for (float from = Time.time; Time.time - from < 4 && Marks.Rings <= rings;) yield return Step(); bool left = Marks.Rings > rings; float began = Time.time, stayed = -1; part = "ring"; yield return Pass(.3f); yield return Step("mark4"); while (Time.time - began < 4 && stayed < 0) { yield return Step(); if (Marks.Circles <= circles) stayed = Time.time - began; }
+            for (float from = Time.time; Time.time - from < 4 && Marks.Rings <= rings;) yield return Step(); bool left = Marks.Rings > rings; float began = Time.time, stayed = -1; part = "ring"; yield return Pass(.35f); yield return Step("mark4"); while (Time.time - began < 4 && stayed < 0) { yield return Step(); if (Marks.Circles <= circles) stayed = Time.time - began; }
             log.WriteLine($"marks: circle of the dome {off:0.00} m from her feet {Say(off < .1f)}, leaves a ring {Say(left)}, seen for {stayed:0.00} s {Say(stayed is > 0 and < 2.6f)}");
-            yield return Sky(3); part = "snow"; if (hero && hero.Alive) { Fx.Shield(hero, 1.2f); yield return Pass(1.05f); yield return Step("mark5"); }
+            yield return Sky(3); part = "snow"; hero = Best(); if (hero) { Fx.Shield(hero, 1.2f); yield return Pass(1.05f); yield return Step("mark5"); }
         }
 
         // More than there is room for. Big craters must stay.
@@ -206,17 +212,24 @@ public class Autopilot : MonoBehaviour
         Destroy(photo); Hero.Plain = plain; Weather.Set(sky);
     }
 
+    /// <summary>Waits for a fight that will last for some seconds more: a new round closes all craters and marks.</summary>
+    static IEnumerator Busy() { for (float from = Time.time; Time.time - from < 25 && !Hero.Beaten && (!Arena.Fighting || Foe.Left + Arena.Coming < 6 || Foe.Left < 2);) yield return null; }
+
     /// <summary>One slam of a hero with its crater: pictures, how long the hole stays, how much the brightness changes from one picture to the next; then five holes at once.</summary>
     IEnumerator Slams(StringWriter log)
     {
-        bool plain = Hero.Plain; int sky = Weather.Kind; Hero.Plain = true; Hero hero = null; Weather.Set(0);          // evening: no lightning in between
+        bool plain = Hero.Plain; int sky = Weather.Kind; Hero.Plain = true; Hero hero = null; Weather.Set(0); yield return Busy();          // evening: no lightning in between
         for (int i = 0; i < 90 && !hero; i++) { bool Free(Hero h) => h && h.Alive && !h.Casting && !h.Guarding && !h.Safe && !h.Stunned; hero = Free(Hero.One) ? Hero.One : i > 45 ? Hero.Team.Find(Free) : null; yield return null; }
         if (!hero) { log.WriteLine("slam: nobody was free for it"); Hero.Plain = plain; Weather.Set(sky); yield break; }
         var end = new WaitForEndOfFrame(); var photo = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
         // Picture and measure come from the same copy of the screen, taken as in Show. ScreenCapture into a texture and ScreenCapture into a file disturbed each other: all pictures were black.
-        int round = Arena.Round, before = Hero.Slams, holes = Crater.Seen, shown = 0, drawn = Draws, most = 0; float[] when = { 0, .15f, .6f, 2 }; float hit = -1, dug = -1, life = -1, last = -1, worst = 0, at = 0, dark = 999, bright = 0; hero.Show(5);
+        int round = Arena.Round, before = Hero.Slams, holes = Crater.Seen, shown = 0, drawn = Draws, most = 0; float[] when = { 0, .15f, .6f, 2 }; float hit = -1, dug = -1, life = -1, last = -1, worst = 0, at = 0, dark = 999, bright = 0; bool again = false;
+        void Start_() { round = Arena.Round; before = Hero.Slams; holes = Crater.Seen; shown = 0; hit = dug = life = last = -1; hero.Show(5); }
+        Start_();
         for (int f = 0; f < 480 && life < 0; f++)
         {
+            // A new round has closed the crater before its time: once more, in the new fight.
+            if (!again && Arena.Round != round) { again = true; yield return Busy(); if (hero && hero.Alive) { Start_(); f = 0; } }
             yield return null; float now = Time.time; if (hit < 0 && Hero.Slams > before) hit = now; if (hit < 0 && f > 200) break;
             if (hit >= 0 && dug < 0 && Crater.Seen > holes) dug = now; if (dug >= 0 && Crater.Seen <= holes) life = now - dug; if (hit >= 0 && now - hit > 1 && dug < 0) break;
             most = Mathf.Max(most, Draws); yield return end; float mean = Mean(photo); dark = Mathf.Min(dark, mean); bright = Mathf.Max(bright, mean); if (life >= 0) File.WriteAllBytes(folder + "/slam4.png", photo.EncodeToPNG()); else if (hit >= 0 && shown < when.Length && now - hit >= when[shown] - .001f) File.WriteAllBytes($"{folder}/slam{shown++}.png", photo.EncodeToPNG()); if (hit >= 0 && last > 0 && Mathf.Abs(mean / last - 1) > worst) { worst = Mathf.Abs(mean / last - 1); at = now - hit; } last = mean;
