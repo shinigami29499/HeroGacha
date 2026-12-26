@@ -1,3 +1,11 @@
+# 2 1.2
+- Fire Dome bursts when it breaks: a blast of fire with 2 burn stacks on everybody near
+- If its time runs out, it spins and Lin strikes back with one strong punch
+- Counters after a block or an evade rest for 1 second
+- Lin has new cards in red fire, Celeste three new skill pictures
+- New page What's new, with the changes of every version
+- Stunned fighters keep their heads down
+
 # 1 1.1
 - Lin and Celeste fight together, each with two skills and two passives
 - Fire Dome has a barrier: hits wear it down, then Lin strikes back
