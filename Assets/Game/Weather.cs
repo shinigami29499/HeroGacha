@@ -109,7 +109,7 @@ public class Weather : MonoBehaviour
     IEnumerator Thunderbolt(Vector3 mid)
     {
         Foe aim = null; foreach (var f in Fighter.All) if (f is Foe e && e.Alive && (e.transform.position - mid).magnitude < 5.5f && (!aim || Random.value < .4f)) aim = e;
-        foot = aim ? aim.transform.position : new Vector3(mid.x + Random.Range(-3.5f, 3.5f), 0, Random.Range(-.8f, 2.6f)); foot.y = 0; foot.x = Mathf.Clamp(foot.x, -Fighter.Edge, Fighter.Edge);
+        foot = wish is { } there ? there : aim ? aim.transform.position : new Vector3(mid.x + Random.Range(-3.5f, 3.5f), 0, Random.Range(-.8f, 2.6f)); foot.y = 0; foot.x = Mathf.Clamp(foot.x, -Fighter.Edge, Fighter.Edge); wish = null;
         // Lines 0..5: the bolt and its branches, 6..7 rings, 8..17 small arcs over the ground.
         void Arcs(float near, float far) { for (int i = 8; i < 18; i++) { float w = (i - 8) * .628f + Random.Range(-.25f, .25f); var d = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)); float r = far * Random.Range(.6f, 1); Line(i, Jag(foot + d * near + Vector3.up * .05f, foot + d * r + Vector3.up * .05f, r * .22f, 3), .22f, .4f); } }
         Arcs(.9f, .35f); for (float t = 0; t < .6f; t += Time.deltaTime) { float a = t / .6f; Bright(8, 18, a * a * .55f); glow = a * a * .10f; yield return null; }
@@ -137,6 +137,7 @@ public class Weather : MonoBehaviour
         }
     }
 
-    /// <summary>Only for checks: lightning now.</summary>
-    public static void Thunder() { if (one) one.next = 0; }
+    /// <summary>Only for checks: lightning now, and where.</summary>
+    public static void Thunder(Vector3? at = null) { if (one) { one.next = 0; one.wish = at; } }
+    Vector3? wish;
 }
