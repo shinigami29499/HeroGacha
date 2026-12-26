@@ -120,9 +120,15 @@ public partial class Hud
         Word(At(card, 48, H - 142, 300, 84), k.hero, (int)Mathf.Min(82, 82 * 420 / Measure(k.hero, 82)), White, thick: true); Word(At(card, 52, H - 60, 420, 32), e.word + " " + k.Name.ToLowerInvariant(), 27, Gold); if (Fights(k)) { Member(card, 282, H - 58, 26, Gold); Word(At(card, 316, H - 62, 170, 36), "In the team", 25, Gold); }
         for (int i = 0; i < 2; i++) { Flat(At(card, 38, 24 + i * 62, 52, 52), i == 0 ? Ink : e.strip).Cut(10); Sign(At(card, 45, 31 + i * 62, 38, 38), i == 0 ? Names[(int)k.job] : e.sign, i == 0 || e.sign == "burn" ? White : Ink); }
         Others(all, card, W, H, k);
-        // Numbers.
-        (string sign, string name, float v, string text)[] list = { ("health", "Health", k.health / 200, k.health.ToString("0")), ("power", "Attack", (k.Far ? k.shot / 13 : 1) * k.might / 1.3f, k.Far ? $"{k.shot * k.might:0}" : $"{7 * k.might:0} - {20 * k.might:0}"), ("guard", "Evade", k.evade / .6f, (k.evade * 100).ToString("0") + "%"), ("pace", "Speed", k.pace / 7, k.pace.ToString("0.0")) };
-        for (int i = 0; i < 4; i++) { var r = At(all, 620 + i * 312, 142, 294, 60); Flat(r, A(Color.white, .75f)).Round(6); Sign(At(r, 14, 9, 32, 32), list[i].sign, Lead); Word(At(r, 56, 0, 130, 50), list[i].name, 25, Lead, dark: false); Flat(At(r, 16, 48, 262, 5), new Color(.80f, .82f, .85f)).Round(2.5f); var v = Flat(At(r, 16, 48, 262, 5), Fire).Far(Gold); v.round = 2.5f; v.Fill = list[i].v; Word(At(r, 182, 0, 96, 50), list[i].text, 26, Ink, TextAnchor.MiddleRight, true, false); }
+        // Numbers: seven in one row (owner, 27 December 2026). The name above over the whole width, below it sign and value. Defense is the part of the damage that never arrives; the chance to block is a rule of the hero, 0 as long as there is none.
+        float block = k.job == Job.Warrior ? Glossary.Rule("BlockChance") : 0; if (float.IsNaN(block)) block = 0; string Part(float v) => (v * 100).ToString("0") + "%";
+        (string sign, string name, float v, string text)[] list = { ("health", "Health", k.health / 200, k.health.ToString("0")), ("power", "Attack", (k.Far ? k.shot / 13 : 1) * k.might / 1.3f, k.Far ? $"{k.shot * k.might:0}" : $"{7 * k.might:0} - {20 * k.might:0}"), ("knight", "Defense", (1 - k.soak) / .6f, Part(1 - k.soak)), ("vanish", "Evade", k.evade / .6f, Part(k.evade)), ("guard", "Block", block / .6f, Part(block)), ("assassin", "Attack speed", 1 / k.interval / 1.8f, (1 / k.interval).ToString("0.0") + "/sec"), ("step", "Movement speed", k.pace / 7, k.pace.ToString("0.0") + " m/sec") };
+        const float statH = 72, fast = 191, few = (1230 - 6 * 12 - 2 * fast) / 5; float statX = 620;          // the two speeds have long names and get wider plates
+        for (int i = 0; i < list.Length; i++)
+        {
+            float statW = i < 5 ? few : fast; var r = At(all, statX, 134, statW, statH); statX += statW + 12; Flat(r, A(Color.white, .75f)).Round(6); Word(At(r, 12, 5, statW - 16, 24), list[i].name, 20, Lead, dark: false); Sign(At(r, 11, 32, 26, 26), list[i].sign, Lead); Word(At(r, 44, 28, statW - 56, 34), list[i].text, 25, Ink, TextAnchor.MiddleRight, true, false);
+            Flat(At(r, 12, 63, statW - 24, 4), new Color(.80f, .82f, .85f)).Round(2); var v = Flat(At(r, 12, 63, statW - 24, 4), Fire).Far(Gold); v.round = 2; v.Fill = Mathf.Clamp01(list[i].v);
+        }
         // Cards.
         // Both skills in the same size, the two passives in two rows beside them, the passive of the class as a flat card below, as wide as all of them (owner, 27 December 2026).
         const float skillW = 375, passiveX = 620 + 2 * (skillW + 20), passiveW = 1850 - passiveX; float high = k.Own != null ? CardsH - Strip - Between : CardsH;
