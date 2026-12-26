@@ -12,9 +12,9 @@ public partial class Hud
     // ---------------------------------------------------------------- the large pictures
 
     /// <summary>A large picture. In memory only while its page is open. part: what is seen of the drawing.</summary>
-    class Large { public string page; public Slab on; public string file; public Rect part; public Func<Pic> old; public Texture held; }
+    class Large { public string page; public Slab on; public string file; public Rect part; public Func<Pic> old; public Texture held; public Slab film; public string loop, hero; }          // film, loop: the video over it (HudFilm.cs), only for the picture "portrait"
     readonly List<Large> larges = new();
-    void Late(string page, Slab s, Kit k, string name, Func<Pic> old) => larges.Add(new Large { page = page, on = s, file = k.art == null ? null : File(k, name), part = s.part, old = old });
+    void Late(string page, Slab s, Kit k, string name, Func<Pic> old) { var l = new Large { page = page, on = s, file = k.art == null ? null : File(k, name), part = s.part, old = old }; larges.Add(l); if (name == "portrait") Film(l, k); }
     /// <summary>Loads the pictures of this page. They are given back when nothing of the page is seen any more (Away).</summary>
     void Hold(string page)
     {
@@ -22,10 +22,11 @@ public partial class Hud
         {
             if (l.page != page || l.on.picture) continue; l.held = l.file == null ? null : Resources.Load<Texture>(l.file); var p = l.held ? new Pic { from = l.held, part = l.part } : l.old(); l.on.picture = p.from; l.on.part = p.part; l.on.SetAllDirty();
         }
+        Choose(page);
     }
     void Leave(Large l)
     {
-        if (!l.on.picture) return; l.on.picture = null; l.on.SetAllDirty(); var t = l.held; l.held = null; if (!t) return; foreach (var x in larges) if (x.held == t) return; Resources.UnloadAsset(t);          // another page may still show the same drawing
+        Dark(l); if (!l.on.picture) return; l.on.picture = null; l.on.SetAllDirty(); var t = l.held; l.held = null; if (!t) return; foreach (var x in larges) if (x.held == t) return; Resources.UnloadAsset(t);          // another page may still show the same drawing
     }
 
     /// <summary>Only for checks: how many large pictures a page has ("hero" or "heroes"), how many show their drawing now, how many show nothing, and how many of the drawings are in memory (known by name and size).</summary>
