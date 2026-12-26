@@ -76,13 +76,22 @@ def chain_at(name, parent, points):
 skeleton(grow)
 
 def soften():
-    """Her quiet face is tender, not stern: a little of the soft brows goes into the face itself, and so into every expression."""
-    keys = face.data.shape_keys.key_blocks; base = [k.co.copy() for k in keys[0].data]; add_ = [Vector() for _ in base]
-    for n, x in (("Fcl_BRW_Sorrow", .30), ("Fcl_BRW_Joy", .45)):
+    """Her quiet face is tender, not stern: brows and lids a little of the soft expressions, wider irises, corners of the mouth up. It goes into the face itself, and so into every expression."""
+    m, back = face.matrix_world, face.matrix_world.inverted().to_3x3(); keys = face.data.shape_keys.key_blocks; base = [k.co.copy() for k in keys[0].data]; add_ = [Vector() for _ in base]
+    for n, x in (("Fcl_BRW_Sorrow", .22), ("Fcl_BRW_Joy", .75), ("Fcl_EYE_Close", -.10), ("Fcl_EYE_Sorrow", .22)):
         for i, q in enumerate(keys[n].data): add_[i] += (q.co - base[i]) * x
+    brow = {i for p in face.data.polygons if "FaceBrow" in face.data.materials[p.material_index].name for i in p.vertices}
+    iris = {i for p in face.data.polygons if "EyeIris" in face.data.materials[p.material_index].name for i in p.vertices}; put = lambda i, d: add_[i].__iadd__(back @ d)
+    for i, q in enumerate(base):
+        p = m @ q
+        if i in iris: s = 1 if p.x > 0 else -1; put(i, Vector(((p.x - s * .0502) * .24, 0, (p.z - 1.536) * .05)))
+        z = MOUTH; near = math.exp(-((p.z - z) / .013) ** 2) * step(.034, .018, abs(p.x)) * step(-.04, -.07, p.y); put(i, Vector((0, 0, near * (.0062 * min(1, abs(p.x) / .018) ** 2 - .0016))))
     for k in keys:
         for q, d in zip(k.data, add_): q.co += d
+        if k.name in ("Fcl_BRW_Sorrow", "Fcl_BRW_Angry"):            # her brows are longer and rounder than those of the source: keep them off the lids
+            for i in brow: k.data[i].co += back @ Vector((0, -.0035, .0050))
     for v, k in zip(face.data.vertices, keys[0].data): v.co = k.co
+MOUTH = float(np.mean([(face.matrix_world @ face.data.vertices[i].co).z for p in face.data.polygons if "FaceMouth" in face.data.materials[p.material_index].name for i in p.vertices if abs((face.matrix_world @ face.data.vertices[i].co).x) > .012]))
 soften()
 parts("celeste_parts.py")
 

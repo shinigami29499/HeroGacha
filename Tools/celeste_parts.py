@@ -152,7 +152,7 @@ def lock(points, wide, colour="hair", thick=.34, weight=HEADW, centre=None, shap
     for i in range(n):
         u = i / (n - 1); p = U(q[i]); d = U(q[min(i + 1, n - 1)] - q[max(i - 1, 0)]).normalized(); out = p - (centre or MID); out = (out - d * out.dot(d)).normalized(); a = d.cross(out); r = max(.0008, wide * shape(u))
         rings.append([p + a * math.cos(g) * r + out * math.sin(g) * r * thick for g in np.linspace(0, math.tau, 8, False)])
-    loft(rings, colour, weight, "HAIR")
+    first = len(V); loft(rings, colour, weight, "HAIR"); shade(first, n, 8, lambda u, g: max(0, .54 + .22 * math.exp(-((u - .35) / .16) ** 2) * (math.sin(g) > .3) - .46 * max(0, math.cos(g)) ** 1.5 - .15 * u))
 def line(az):
     return deg(float(np.interp(abs(math.degrees(az)), [0, 40, 62, 82, 100, 125, 180], [44, 38, 20, 12, -6, -34, -48])))
 M_ = 40 if LOW else 56; A = np.linspace(-math.pi, math.pi, M_, False)
@@ -166,7 +166,7 @@ def on_mane(p, u):
         for r, g in ((i, 1 - y), (n, y)): w[f"Hair_tail_{'RML'[a]}_{r}"] = w.get(f"Hair_tail_{'RML'[a]}_{r}", 0) + q * g * (1 - h)
     best = sorted(w.items(), key=lambda q: -q[1])[:4]; total = sum(q for _, q in best) or 1; return {a: q / total for a, q in best}
 def mantle(off, long_, colour, cols, rows):
-    ends = lambda u: (.68 + .21 * math.sin(math.pi * u) ** .7 + .012 * math.cos(u * 38)) * long_
+    ends = lambda u: ((.56 if colour == "hair" else .66) + .20 * math.sin(math.pi * u) ** .7 + .012 * math.cos(u * 38)) * long_
     us = sorted({round(float(x), 4) for x in np.linspace(0, 1, cols)}); g = [[(u, .02 + (ends(u) - .02) * t) for u in us] for t in np.linspace(0, 1, rows)]
     pts = [[mane(u, v, off) + U((0, .0045 * math.cos(u * 40) * step(0, .5, v), 0)) for u, v in r] for r in g]; G = np.array([[tuple(p) for p in r] for r in pts]); R, N = G.shape[:2]
     nrm = np.cross(np.gradient(G, axis=1), np.gradient(G, axis=0)); nrm /= np.linalg.norm(nrm, axis=2, keepdims=True) + 1e-9; nrm *= 1 if nrm[R // 2, N // 2, 1] > 0 else -1
@@ -180,33 +180,36 @@ mantle(-.020, .96, "deep", 24 if LOW else 36, 10 if LOW else 14)
 def hanging(u):
     f = lambda p: on_mane(U(p), u); f.region = None; return f
 #          across, from, to, half width, how far the tip bends to the middle: wide soft locks over the mantle, their tips end round like a bow
-for i, (u, v0, v1, wide, bend) in enumerate(((.03, .20, .74, .024, .04), (.14, .28, .87, .032, .04), (.27, .24, .95, .036, .03), (.41, .34, .99, .036, .02), (.55, .26, 1.0, .037, -.01), (.69, .34, .96, .036, -.03), (.82, .25, .89, .033, -.04), (.95, .20, .76, .025, -.04))):
-    lock([mane(u + bend * t * t, v0 + (v1 - v0) * t, -.006 + .013 * math.sin(t * math.pi) ** .6) for t in np.linspace(0, 1, 9)], wide, "hair", .26, hanging(u), U((0, -.10, 1.05)), lambda u: min(1, .15 + 2.2 * u) * (1 - max(0, (u - .62) / .38) ** 1.7), 12 if LOW else 20)
+for i, (u, v0, v1, wide, bend) in enumerate(((.03, .20, .76, .026, .05), (.13, .28, .90, .034, .05), (.25, .24, .98, .038, .04), (.38, .30, 1.0, .038, .02), (.50, .26, 1.03, .038, 0), (.62, .30, 1.0, .038, -.02), (.75, .24, .97, .038, -.04), (.87, .28, .90, .034, -.05), (.97, .20, .77, .026, -.05))):
+    lock([mane(u + bend * t * t, v0 + (v1 - v0) * t, -.006 + .013 * math.sin(t * math.pi) ** .6) for t in np.linspace(0, 1, 9)], wide, "hair", .26, hanging(u), U((0, -.10, 1.05)), lambda u: min(1, .15 + 2.2 * u) * (1 - max(0, (u - .57) / .43) ** 1.35), 14 if LOW else 22)
 # the crown of the head behind the braid: flat strands from the middle down, so that it is no smooth ball from above
 for i, az in enumerate((78, 104, 130, 156, 182, 208, 234, 260, 286)):
-    lock([skull(deg(az), deg(84 + (max(4, math.degrees(line(deg(az if az <= 180 else az - 360))) + 26) - 84) * t), -.005 + .009 * math.sin(math.pi * t) ** .6) for t in np.linspace(0, 1, 7)], .030, "hair", .16, shape=lambda u: math.sin(math.pi * min(1, .05 + .93 * u)) ** .8, n=8)
+    first = len(V); lock([skull(deg(az), deg(84 + (max(4, math.degrees(line(deg(az if az <= 180 else az - 360))) + 26) - 84) * t), -.005 + .009 * math.sin(math.pi * t) ** .6) for t in np.linspace(0, 1, 7)], .034, "hair", .17, shape=lambda u: math.sin(math.pi * min(1, .05 + .93 * u)) ** .8, n=10)
+    shade(first, 10, 8, lambda u, g: max(0, .60 + .30 * math.exp(-((u - .48) / .13) ** 2) * (math.sin(g) > .3) - .70 * max(0, math.cos(g) + .2) ** .9 - .25 * u))
 
 # fringe parted a little to her left: a wide sweep to her right, a shorter one to her left, long strands before the ears
-PART = 13
 TO_RIGHT, TO_LEFT = along("Hair_lock_front0", LOCKS["Hair_lock_front0"]), along("Hair_lock_front1", LOCKS["Hair_lock_front1"])
-#          tip: angle, height, half width, bend: over 1 the lock falls first and sweeps to the side at its end. All above the brows; towards the temples they get longer and run into the long strands
-for az, tip, wide, bend in ((-10, 1.601, .025, 1.5), (-28, 1.595, .030, 1.4), (-47, 1.586, .030, 1.3), (-65, 1.548, .025, 1.1), (-19, 1.606, .010, 1.4)): strand(PART - 3, az, tip, wide, "hair", TO_RIGHT, 63, bend=bend, bow=.012 if wide > .012 else .016)
-for az, tip, wide, bend in ((31, 1.599, .023, 1.6), (47, 1.590, .026, 1.4), (63, 1.555, .023, 1.2), (39, 1.605, .010, 1.5)): strand(PART + 3, az, tip, wide, "hair", TO_LEFT, 63, bend=bend, bow=.012 if wide > .012 else .016)
-for az, tip, w in ((-4, 1.624, TO_RIGHT), (-22, 1.614, TO_RIGHT), (-42, 1.606, TO_RIGHT), (-60, 1.575, TO_RIGHT), (25, 1.620, TO_LEFT), (42, 1.610, TO_LEFT), (59, 1.580, TO_LEFT)): strand(PART, az, tip, .026, "deep", w, 63, -.014, -.008, .007, 1.1)
-for s, k, wide in ((1, "L", .014), (-1, "R", .017)):
+# the great sweep of the sheet: from the parting over her left eye to her right; above the brows, only the outer locks run down beside the eye
+for pts, wide, lift, dark, side, w in (
+    (((20, 1.690), (9, 1.655), (2, 1.625), (1, 1.603)), .036, -.002, .34, 1, TO_RIGHT), (((16, 1.695), (-14, 1.660), (-28, 1.625), (-33, 1.600)), .040, -.002, .34, 1, TO_RIGHT), (((12, 1.700), (-36, 1.668), (-54, 1.620), (-60, 1.565)), .038, -.002, .34, 1, TO_RIGHT), (((26, 1.692), (44, 1.655), (51, 1.615), (52, 1.580)), .036, -.002, .34, -1, TO_LEFT),
+    (((8, 1.704), (-42, 1.684), (-64, 1.632), (-70, 1.560), (-70, 1.505)), .027, .018, 0, 1, TO_RIGHT), (((11, 1.704), (-18, 1.688), (-43, 1.642), (-65, 1.556)), .035, .0145, 0, 1, TO_RIGHT), (((14, 1.700), (-3, 1.678), (-23, 1.638), (-50, 1.580)), .035, .011, 0, 1, TO_RIGHT), (((17, 1.696), (7, 1.668), (-7, 1.633), (-32, 1.592)), .031, .0075, 0, 1, TO_RIGHT), (((20, 1.692), (15, 1.660), (6, 1.630), (-12, 1.600)), .023, .004, 0, 1, TO_RIGHT),
+    (((30, 1.700), (60, 1.676), (71, 1.625), (72, 1.545)), .026, .014, 0, -1, TO_LEFT), (((27, 1.697), (47, 1.668), (57, 1.625), (62, 1.566)), .029, .010, 0, -1, TO_LEFT), (((25, 1.692), (34, 1.658), (41, 1.625), (47, 1.590)), .024, .006, 0, -1, TO_LEFT)):
+    sweep(pts, wide, w, lift, dark=dark, side=side)
+fall = lambda u: min(1, .04 + 2.6 * u) * (1 - max(0, (u - .34) / .66) ** 1.35)
+for s, k, wide in ((1, "L", .013), (-1, "R", .017)):                                                     # long soft strands before the ears, in an easy curve
     name = f"Hair_lock_long{k}"; w = along(name, LOCKS[name])
-    lock([skull(s * deg(56), deg(42), -.010)] + LOCKS[name], wide, weight=w, shape=sharp)
-    lock([skull(s * deg(62), deg(40), -.010), skull(s * deg(64), deg(20), .012), U((s * .128, -.036, 1.500)), U((s * .114, -.050, 1.390))], wide * .8, "deep", weight=w, shape=sharp)
-    lock([skull(s * deg(72), deg(36), -.010), skull(s * deg(82), deg(8), .012), U((s * .126, .004, 1.520)), U((s * .116, -.012, 1.420))], wide * .9, weight=w, shape=sharp)
+    lock([skull(s * deg(50), deg(50), -.010), skull(s * deg(60), deg(26), .012), U((s * .131, -.046, 1.560)), U((s * .134, -.056, 1.500)), U((s * .118, -.070, 1.430)), U((s * .106, -.080, 1.360)), U((s * .122, -.082, 1.295))], wide, weight=w, shape=fall)
+    lock([skull(s * deg(66), deg(42), -.010), skull(s * deg(70), deg(20), .010), U((s * .134, -.022, 1.530)), U((s * .128, -.034, 1.460)), U((s * .134, -.042, 1.395))], wide * .85, "deep", weight=w, shape=fall)
 
 # braid round the head like a crown: high over the forehead, low at the back
 def crown(az): return deg(float(np.interp(abs(math.degrees(az)), [0, 30, 60, 90, 120, 150, 180], [66, 60, 44, 23, 3, -11, -16])))
-ring_ = [skull(az, crown(az), .004) for az in np.linspace(-math.pi, math.pi, 181)]; ring_ = eased(ring_, 181); size_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(ring_, axis=0), axis=1))]; count = 30 if LOW else 34
+ring_ = [skull(az, crown(az), .004) for az in np.linspace(-math.pi, math.pi, 181)]; ring_ = eased(ring_, 181); size_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(ring_, axis=0), axis=1))]; count = 40 if LOW else 46
 on = lambda d: U([float(np.interp(d % size_[-1], size_, ring_[:, i])) for i in range(3)])
 for i in range(count):
-    d = size_[-1] * i / count; c = on(d); way = (on(d + .01) - on(d - .01)).normalized(); out = (c - MID).normalized(); side = way.cross(out).normalized(); s = 1 if i % 2 else -1; half = size_[-1] / count * 1.25
-    a, b = c + side * s * .0125 - way * half, c - side * s * .0045 + way * half
-    WHOLE = True; tube([a.lerp(b, t) + side * s * .006 * math.sin(t * math.pi) + out * .006 * math.sin(t * math.pi) for t in np.linspace(0, 1, 7)], lambda t: .0145 * math.sin(math.pi * min(1, .08 + t * .90)) ** .7 + .001, "hair" if s > 0 else "deep", HEADW, "HAIR", 7); WHOLE = False
+    d = size_[-1] * i / count; c = on(d); way = (on(d + .01) - on(d - .01)).normalized(); out = (c - MID).normalized(); side = way.cross(out).normalized(); s = 1 if i % 2 else -1; half = size_[-1] / count * 1.75
+    a, b = c + side * s * .0125 - way * half, c - side * s * .0015 + way * half; first = len(V)                       # each lobe comes from outside and slips under the next one in the middle: a woven plait
+    WHOLE = True; tube([a.lerp(b, t) + side * s * .0045 * math.sin(t * math.pi) + out * .0055 * math.sin(t * math.pi) for t in np.linspace(0, 1, 7)], lambda t: .0098 * math.sin(math.pi * min(1, .10 + t * .86)) ** .65 + .001, "hair", HEADW, "HAIR", 7); WHOLE = False
+    shade(first, 7, 7, lambda u, g: .72 - .72 * step(.40, .95, u) - .35 * step(.25, 0, u))
 
 # rose and ribbon over her left ear
 OUT = U((.80, -.58, .12)).normalized(); EA = OUT.cross(U((0, 0, 1))).normalized(); EB = EA.cross(OUT).normalized(); WHOLE = True

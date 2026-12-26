@@ -10,13 +10,13 @@ exec(compile(open(os.path.join(here, "hero_base.py"), encoding="utf-8").read(), 
 LOOSE = []
 # The fringe (owner, 27 December 2026): short, above the brows, thin strands in two layers from a parting a little to her left. Seven chains of bones carry it.
 PARTING = 6
-FRINGE = (0, -14, 16, -34, 36, -58, 58)                                                   # where the chains end, in degrees
+FRINGE = (-14, 16, -34, 36, -58, 58)                                                   # where the chains end, in degrees
 for i, az in enumerate(FRINGE):
     LOOSE.append((f"Hair_lock_front{i}", 2, [skull(deg(PARTING + (az - PARTING) * t), deg(66 - (62 if abs(az) < 50 else 78) * t), .006) for t in np.linspace(0, 1, 8)], 0, "hair"))
-#          tip: angle, height, half width, bend: over 1 the lock falls first and sweeps to the side at its end
-STRANDS = ((-15, 1.597, .023, 1.7), (-31, 1.592, .027, 1.6), (-49, 1.586, .027, 1.4), (-66, 1.552, .022, 1.2), (-5, 1.600, .010, .9), (-40, 1.600, .010, 1.6),
-           (25, 1.597, .024, 1.7), (42, 1.590, .027, 1.5), (60, 1.572, .024, 1.3), (72, 1.545, .018, 1.1), (34, 1.602, .010, 1.6))
-UNDER = ((-9, 1.622), (-26, 1.612), (-46, 1.606), (-62, 1.580), (20, 1.618), (37, 1.610), (56, 1.590))
+#          way from the parting to the tip (angle, height); half width, lift, how much deeper, side in the shade
+STRANDS = ((((4, 1.692), (-6, 1.655), (-9, 1.625), (-9, 1.606)), .034, -.002, .30, 1), (((2, 1.696), (-28, 1.660), (-40, 1.625), (-44, 1.596)), .038, -.002, .30, 1), (((8, 1.692), (18, 1.655), (22, 1.625), (22, 1.606)), .034, -.002, .30, -1), (((10, 1.696), (40, 1.660), (52, 1.625), (56, 1.590)), .038, -.002, .30, -1),
+           (((0, 1.704), (-44, 1.684), (-66, 1.625), (-74, 1.535)), .026, .018, 0, 1), (((2, 1.702), (-25, 1.684), (-46, 1.636), (-62, 1.562)), .030, .0145, 0, 1), (((3, 1.698), (-10, 1.674), (-27, 1.634), (-48, 1.585)), .029, .011, 0, 1), (((4, 1.694), (-3, 1.664), (-13, 1.630), (-31, 1.592)), .026, .0075, 0, 1), (((5, 1.690), (2, 1.656), (-3, 1.625), (-14, 1.597)), .018, .004, 0, 1),
+           (((12, 1.704), (52, 1.684), (71, 1.625), (77, 1.540)), .026, .0155, 0, -1), (((10, 1.700), (34, 1.680), (52, 1.634), (66, 1.566)), .030, .012, 0, -1), (((9, 1.695), (20, 1.668), (33, 1.630), (51, 1.586)), .028, .0085, 0, -1), (((7, 1.690), (11, 1.658), (17, 1.627), (30, 1.594)), .021, .005, 0, -1))
 for s, k in ((1, "L"), (-1, "R")):
     # long strands in front of the ears, down to the collar; flicks to the outside at eye height
     LOOSE += [(f"Hair_lock_long{k}", 4, [skull(s * deg(52), deg(50), -.010), skull(s * deg(64), deg(22), .014), Vector((s * .122, -.040, 1.560)), Vector((s * .112, -.050, 1.490)), Vector((s * .098, -.056, 1.415))], .016, "hair"),

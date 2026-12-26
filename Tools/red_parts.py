@@ -182,7 +182,8 @@ def lock(points, wide, colour="hair", thick=.34, weight=HEADW, centre=None, shap
         u = i / (n - 1); p = Vector(q[i]); d = Vector(q[min(i + 1, n - 1)] - q[max(i - 1, 0)]).normalized()
         out = p - (centre or MID); out = (out - d * out.dot(d)).normalized(); a = d.cross(out); r = max(.0008, wide * shape(u))
         rings.append([p + a * math.cos(g) * r + out * math.sin(g) * r * thick for g in np.linspace(0, math.tau, 8, False)])
-    loft(rings, colour, weight, "HAIR")
+    first = len(V); loft(rings, colour, weight, "HAIR")
+    if shape is sharp: shade(first, n, 8, lambda u, g: max(0, .54 + .22 * math.exp(-((u - .35) / .16) ** 2) * (math.sin(g) > .3) - .46 * max(0, math.cos(g)) ** 1.5 - .15 * u))
 
 # cap: hair combed back to the bun; hairline high in front, above the ear at the side, low in the neck
 def line(az):
@@ -219,8 +220,7 @@ for name, _, points, wide, colour in LOOSE:
     if wide: lock(points, wide, colour, weight=along(name, CHAINS[name]), shape=sharp)
 def carried(az):
     name = f"Hair_lock_front{min(range(len(FRINGE)), key=lambda i: abs(FRINGE[i] - az))}"; return along(name, CHAINS[name])
-for az, tip, wide, bend in STRANDS: strand(PARTING + (3 if az > PARTING else -3), az, tip, wide, "hair", carried(az), bend=bend, bow=.012 if wide > .012 else .015)
-for az, tip in UNDER: strand(PARTING, az, tip, .026, "mid", carried(az), start=-.014, end=-.008, bow=.007, bend=1.1)
+for way, wide, lift, dark, side in STRANDS: sweep(way, wide, carried(way[-1][0]), lift, dark=dark, side=side)
 for s, k in ((1, "L"), (-1, "R")):                     # a second, thinner strand beside each long one
     name = f"Hair_lock_long{k}"; lock([skull(s * deg(57), deg(48), -.010), skull(s * deg(70), deg(20), .012), Vector((s * .131, -.030, 1.555)), Vector((s * .124, -.040, 1.500)), Vector((s * .114, -.046, 1.452))], .011, "mid", weight=along(name, CHAINS[name]), shape=sharp)
 

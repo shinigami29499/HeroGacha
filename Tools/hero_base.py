@@ -66,7 +66,7 @@ def round_face():
     """The owner's choice of 27 December 2026 ("B1 a"): below the eyes the outline is a circle with a small soft chin, no sharp cheek. Goes into the face itself and into every expression, the same in both builds."""
     m, back = face.matrix_world.copy(), face.matrix_world.inverted(); keys = face.data.shape_keys.key_blocks; at = [m @ k.co for k in keys[0].data]
     ease = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1, max(0, (x - a) / (b - a))))
-    MIDDLE, HALF, FULL, SOFT, LONG, DOWN, OUT = 1.532, .101, 1.95, 1.68, 1.11, .007, .004             # widest height, half width, fullness of the cheeks, roundness, length of the lower face, chin down and forward
+    MIDDLE, HALF, FULL, SOFT, LONG, DOWN, OUT = 1.532, .101, 1.95, 1.78, 1.11, .0055, .003             # widest height, half width, fullness of the cheeks, roundness, length of the lower face, chin down and forward
     chin = min(p.z for p in at); skin = [p for p in face.data.polygons if "_Face_00_SKIN" in face.data.materials[p.material_index].name]
     # corners that lie on each other count as one, so that no seam opens
     one, spots, own = {}, [], {}
@@ -264,6 +264,22 @@ def loft(rings, colour, weight, kind="CLOTH"):
         f += [(k * n + i, k * n + (i + 1) % n, c) for i in range(n)]
     add(v, f, colour, weight, kind)
 
+TONE = {}                                              # corner of a new shape: its painted light (0 shade, .5 the plain colour, 1 light); without a word paint() finds it alone
+def shade(first, rows, sides, light):
+    """light(u, g): u along the shape, g the angle around it."""
+    if len(V) == first: return                          # too small for the fight body, was left out
+    for i in range(rows):
+        for q in range(sides): TONE[first + i * sides + q] = light(i / (rows - 1), math.tau * q / sides)
+def onhead(az, z, off=0):
+    """A point over the skull at an angle (degrees) and a height."""
+    return skull(math.radians(az), math.asin(max(-1, min(1, (z - MID.z) / (SIZE.z + off)))), off)
+def sweep(points, wide, weight, lift=.010, end=.0035, dark=0, side=1, colour="hair"):
+    """A large curved lock of the fringe. points: (angle, height) from the parting to the tip. One edge lies in the shade, so every lock can be told from the next, and the outer ones lie higher, step by step, so that no two share one height; dark: how much deeper the whole lock lies."""
+    q = [onhead(az, z) for az, z in points]; n = 14 if LOW else 20; line_ = [Vector(p) for p in eased(q, n)]; out = []
+    for i, p in enumerate(line_):
+        t = i / (n - 1); d = (p - MID).normalized(); out.append(skull(math.atan2(d.x, -d.y), math.asin(max(-1, min(1, d.z))), -.006 * (1 - t) ** 4 + lift * math.sin(math.pi * min(1, t * 1.05 + .02)) ** .55 * (1 - .5 * t) + end * t ** 2))
+    first = len(V); lock(out, wide, colour, .27, weight, shape=lambda u: min(1, .28 + 2.6 * u) * (1 - max(0, (u - .34) / .66) ** 1.12), n=n)
+    shade(first, n, 8, lambda u, g: max(0, .58 - dark + .36 * math.exp(-((u - .36) / .10) ** 2) * (math.sin(g) > .3) - .75 * max(0, side * math.cos(g) + .25) ** .8 - .45 * max(0, 1 - u / .20)))
 def strand(az0, az1, tip, wide, colour, weight, top=68, start=-.004, end=-.004, bow=.012, bend=.85):
     """A thin lock of the fringe: comes out of the parting (az0, top) and ends in a sharp point at the height tip. It lies close to the forehead there, so that from the camera above it hides neither brows nor eyes. Angles in degrees; lock() stands in the parts of each hero."""
     e = math.degrees(math.asin((tip - MID.z) / (SIZE.z + end)))
@@ -464,6 +480,8 @@ def paint(one, at):
     near = [[] for _ in at]
     for e in me.edges: near[e.vertices[0]].append(e.vertices[1]); near[e.vertices[1]].append(e.vertices[0])
     light = [(light[i] * 2 + sum(light[j] for j in q)) / (2 + len(q)) for i, q in enumerate(near)]
+    first = len(light) - len(V)
+    for i, x in TONE.items(): light[first + i] = .80 * x + .20 * light[first + i]
     for p in me.polygons:
         if f"_{MARK}_" not in names[p.material_index]: continue
         for l in p.loop_indices:
@@ -474,7 +492,7 @@ def seen(one, low):
     return [worn(one.matrix_world @ v.co, w) for v, w in ties(one)] if low else [one.matrix_world @ v.co for v in one.data.vertices]
 
 def finish(one, name, low):
-    dress(low)
+    TONE.clear(); dress(low)
     if low:
         for i, w in enumerate(W):
             if P[i] is None: continue
