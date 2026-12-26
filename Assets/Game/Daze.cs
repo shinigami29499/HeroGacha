@@ -190,9 +190,9 @@ public class Tumble
 /// <summary>Which of the three motions runs. The rules only know the stun: as long as somebody lies or gets up, the stun does not end, so nothing else has to ask.</summary>
 public partial class Fighter
 {
-    /// <summary>A push from this speed on, metres a second, knocks somebody off the feet; and how deep inside a dome that opens one has to stand for it, metres.</summary>
-    const float Knock = 3.5f, Deep = .30f;
-    Tumble tumble; Fighter shover; bool knocked;
+    /// <summary>A push from this speed on, metres a second, knocks somebody off the feet; so Sanctuary (7) and Unbroken Vow (6) do; the Fire Dome only pushes away.</summary>
+    const float Knock = 5.5f;
+    Tumble tumble; bool knocked;
     /// <summary>On the floor after a knock, from the landing until upright: may not act, can be hit, is not thrown again and is in nobody's way.</summary>
     public bool Downed => tumble != null && tumble.Down;
     /// <summary>For the checks: what runs now.</summary>
@@ -217,7 +217,7 @@ public partial class Fighter
     /// <summary>Shows dizzy, flying, lying and getting up. True: the whole body is posed here. To be asked once a picture, before the other key poses.</summary>
     bool Dazed()
     {
-        float dt = Time.deltaTime; if (tumble == null) return false; bool out_ = ouster && ouster != shover && Flat(ouster.transform.position + exit - transform.position).magnitude > Deep; shover = ouster;
+        float dt = Time.deltaTime; if (tumble == null) return false;
         if (swept) { tumble.Clear(); knocked = false; return false; }
         if (!Alive)
         {
@@ -226,10 +226,10 @@ public partial class Fighter
         }
         // Called back to the feet, by a revival or the vow.
         if (tumble.Now is not (Tumble.Part.None or Tumble.Part.Reels) && stun <= 0) { tumble.Clear(); knocked = false; pose = tumble.Shown; return false; }
-        bool thrown = tossed > 0 || flying && !bounced, own = knocked || out_; knocked = false; bool off = (thrown || own) && !Steadfast;
+        bool thrown = tossed > 0 || flying && !bounced, own = knocked; knocked = false; bool off = (thrown || own) && !Steadfast;
         if (off && tumble.Now != Tumble.Part.Flies && (!tumble.Down || tossed > 0))
         {
-            if (own && !thrown) { if (out_) Face(ouster.transform.position - transform.position); Cancel(); current = null; Play("react", .03f, .0001f); }
+            if (own && !thrown) { Cancel(); current = null; Play("react", .03f, .0001f); }
             tumble.Throw(Posed, thrown ? 0 : .16f); hurting = 0;
         }
         else if (tumble.Now == Tumble.Part.None && Dizzy && !flying && tossed <= 0 && move == null && hurting > .18f && freeze <= 0) tumble.Reel(Posed);
