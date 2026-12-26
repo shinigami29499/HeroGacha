@@ -384,6 +384,21 @@ def material(kind):
     b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"); m.node_tree.links.new(t.outputs[0], b.inputs[0]); m.node_tree.nodes.active = t
     return m
 
+def even_rim(bm, index):
+    """The scalp of the source ends in steps (a see-through picture hid them): its rim becomes an even line."""
+    key = lambda v: tuple(round(c, 5) for c in v.co); count, at, near = {}, {}, {}
+    for f in bm.faces:
+        if f.material_index != index: continue
+        for v in f.verts: at.setdefault(key(v), []).append(v)
+        for e in f.edges: k = tuple(sorted((key(e.verts[0]), key(e.verts[1])))); count[k] = count.get(k, 0) + 1
+    for (a, b), n in count.items():
+        if n == 1 and a != b: near.setdefault(a, []).append(b); near.setdefault(b, []).append(a)
+    place = {k: Vector(k) for k in near}
+    for i in range(30): place = {k: q.lerp(sum((place[j] for j in near[k]), Vector()) / len(near[k]), .5) if len(near[k]) == 2 else q for k, q in place.items()}
+    turn = mw.to_3x3().inverted()
+    for k, q in place.items():
+        p = mw @ q; out = Vector((p.x, p.y - .02, 0)).normalized() * (.004 if p.z < 1.50 and p.y > .02 else 0)           # at the nape it lies over the neck and does not cut through it
+        for v in at[k]: v.co = q + turn @ out
 def cut(kept):
     """Takes the old body apart. kept(middle of a face, its old material) gives (kind, colour) of what stays, or None."""
     global im, KINDS, mats
@@ -399,7 +414,7 @@ def cut(kept):
         kind, colour = stay
         f.material_index = len(old) + KINDS.index(kind)
         for l in f.loops: l[uv].uv = spot(colour, mw @ l.vert.co)
-    bmesh.ops.delete(bm, geom=gone, context="FACES"); bm.to_mesh(body.data); bm.free()
+    bmesh.ops.delete(bm, geom=gone, context="FACES"); even_rim(bm, len(old) + KINDS.index("HAIR")); bm.to_mesh(body.data); bm.free()
     # the legs that stay follow the same helpers as the clothes over them
     for v in body.data.vertices:
         p = mw @ v.co
@@ -573,7 +588,16 @@ def smaller_head(k=HEADSIZE):
     for n, (a, b) in new.items(): rig.data.edit_bones[n].head, rig.data.edit_bones[n].tail = a, b
     bpy.ops.object.mode_set(mode="OBJECT")
     for n, w in way.items(): JOINT[n] = w @ JOINT[n]
-    fight_build()
+    fight_build(); chin_back()
+
+def chin_back(far=.006):
+    """The owner's choice of 27 December 2026: the chin of both heroes lies 6 mm further back, the jaw follows softly. In the face itself and in every expression."""
+    m, turn = face.matrix_world, face.matrix_world.inverted().to_3x3(); keys = face.data.shape_keys.key_blocks; at = [m @ q.co for q in keys[0].data]
+    ease = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1, max(0, (x - a) / (b - a)))); low = min(at[i].z for p in face.data.polygons if "_Face_00_SKIN" in face.data.materials[p.material_index].name for i in p.vertices)
+    for i, p in enumerate(at):
+        d = turn @ Vector((0, far * ease(low + .030, low + .006, p.z) * ease(.075, .012, abs(p.x)) * ease(.02, -.045, p.y), 0))
+        for k in keys: k.data[i].co += d
+        face.data.vertices[i].co = keys[0].data[i].co
 
 def save(iris):
     """Lists, eyes and the FBX. iris(grey): colours of the eyes from their light and dark."""
