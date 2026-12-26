@@ -141,3 +141,23 @@ On branch `claude/designer-ba6add`, folder `Assets/Art/lin/moving` (no .meta fil
 - `still.png`: one frame of it, for places where nothing should move and while the video loads.
 - the layers as see-through pictures of 720 x 1280, `dragon-straight.png` as a strip, and `joints.json` with their order, bones, the dragon's path and the timing of the blink, for building it with bones or a shader later.
 How each layer moves: `moving-card/live4.py`. Not done: the smaller cut-outs in `Assets/UI/Resources/Cards/lin`, `ASSETS.md`, anything in Unity or on the phone. Lin's other cards still have the old style.
+
+## Third set: all of Lin's cards in the new art rule (27 December 2026)
+
+Owner: "Yes, do the rest". All nine pictures in `Assets/Art/lin` replaced under their old names and size on `claude/designer-ba6add`; `.meta` files untouched. Not yet seen by the owner as a set. All Nano Banana 2.1 in Flow, enlarged to 2K, free; balance still 245.
+
+| file | Flow name |
+|---|---|
+| portrait | `moving/still.png`, enlarged from 720 x 1280 |
+| portrait2 | `Lin_performing_kung_fu_salute_d713181e` |
+| portrait3 | `Lin_tightens_bracer_near_fire_05e2ca35` |
+| portrait4 | `Kung_fu_fighter_holding_sparrow_c82c08eb` |
+| portrait5 | `Lin_standing_with_crossed_arms_ad95c322` |
+| ember | `Kung_fu_fighter_lunges_forward_2d780287` |
+| rising | `Woman_forearm_with_fire_ribbon_c8149c67` |
+| dome | `Spear_striking_stone_dome_with_982967ed` |
+| dragon | `Editing_dragon_in_picture_a609d6cc` |
+
+What we learnt: only the old card as reference and the style in words is better than old card plus new card as style (that came out flat). Several cards in one order work when each prompt names its one reference. "No halo, no red glow" is needed. The ultimate's dragon became one of pure fire by an edit with the main card as second picture. Skin moved to the light peach of the main card with `lin-skin-tone.py`.
+
+For the main session: the areas in `Tools/cards.py` fit unchanged. Run `python Tools/cards.py` after the merge, or copy the trial cut from `lin-third-set-cut/` over `Assets/UI/Resources/Cards/lin` (it was not written there, that folder is not the designer's). `ASSETS.md` needs: the dome is now also from Nano Banana 2.1, and the folder `moving`.
