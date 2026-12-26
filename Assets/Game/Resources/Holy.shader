@@ -1,5 +1,6 @@
 // The one light of Celeste: every holy effect is drawn with it, all together in one mesh (HolyArt.cs), as Game/Fire is for Lin.
 // White-gold light on the bright side, gold at every edge, rose and violet in the shadows. The gold edge and the violet side keep it readable in snow, where plain white would be lost.
+// Around petals, feathers, stars and the light that flies runs a thin brown-gold line, thicker below (Ink.hlsl).
 // Nothing here blinks: brightness only follows the age that HolyArt gives, and the movement inside the light is slow.
 // a: x along (or -1..1 to the side), y across -1..1, z kind, w own number. b: x burnt away 0..1, y light on this spot 0..1, z strength 0..1, w depends on the kind.
 Shader "Game/Holy"
@@ -16,11 +17,12 @@ Shader "Game/Holy"
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "../Noise.hlsl"
+            #include "../Ink.hlsl"
             float4 _Air;          // z: snow, set by Weather
             float Snowy() { return saturate(_Air.z * 1.6); }          // on white ground gold gets deeper and shadows violet-grey; without snow nothing changes
             struct A { float3 p : POSITION; float4 a : TEXCOORD0; float4 b : TEXCOORD1; };
-            struct V { float4 p : SV_POSITION; float2 a : TEXCOORD0; float4 b : TEXCOORD1; nointerpolation float2 what : TEXCOORD2; };          // what: kind, own number; never blended, or the noise jumps between two rows
-            V vert(A i) { V o; o.p = TransformWorldToHClip(i.p); o.a = i.a.xy; o.what = i.a.zw; o.b = i.b; return o; }          // the mesh lies in the world already
+            struct V { float4 p : SV_POSITION; float2 a : TEXCOORD0; float4 b : TEXCOORD1; nointerpolation float2 what : TEXCOORD2; float high : TEXCOORD3; };          // what: kind, own number; never blended, or the noise jumps between two rows
+            V vert(A i) { V o; o.p = TransformWorldToHClip(i.p); o.a = i.a.xy; o.what = i.a.zw; o.b = i.b; o.high = i.p.y; return o; }          // the mesh lies in the world already
 
             // Violet, rose, gold, pale gold, cream. The steps melt into each other.
             half3 Grace(float h)
@@ -44,7 +46,7 @@ Shader "Game/Holy"
             {
                 float x = i.a.x, y = abs(i.a.y), s = i.what.y, t = _Time.y, n = Noise(float2(i.a.y * 1.6 + s, x * 5 - t * 1.5 + s)) * .65 + Noise(float2(i.a.y * 4 - s, x * 11 - t * 2.4)) * .35;
                 float body = 1.05 - y * (.72 + .55 * x) - x * .55 + (n - .5) * (.45 + 1.1 * x) * (.4 + i.b.w) - i.b.x * (.6 + n);
-                float m = smoothstep(.02, .55, body); return Paint(Grace(saturate(body * .95 + .10 * i.b.y + .12 * i.a.y)), m * i.b.z * (1 - .35 * x));
+                float m = smoothstep(.02, .45, body); half ink = Drawn(body - .10, i.high, max(smoothstep(.35, .80, x), i.b.x)) * .8; return Paint(lerp(Grace(Steps(saturate(body * .95 + .10 * i.b.y + .12 * i.a.y), .5)), InkHoly, ink), max(m, ink * smoothstep(.04, .10, body)) * i.b.z * (1 - .35 * x));
             }
 
             // Petal: a clear pane with a golden edge, a vein, painted streaks and her star in it. b.w: 0 clear like glass .. 1 full.
@@ -64,6 +66,7 @@ Shader "Game/Holy"
                     float edge = smoothstep(.80, .90, side + (n - .5) * .08), gold = smoothstep(.54, .70, side + (n - .5) * .12) * (1 - edge); c = lerp(c, c * lerp(half3(.52, .44, .74), half3(.86, .80, .94), saturate(light)), snow); c = lerp(c, half3(.92, .43, .06), gold * snow * .95); c = lerp(c, half3(.13, .08, .21), edge * snow * .95);
                     a = lerp(a, max(a, max(.52 + .20 * foot, max(gold, edge) * .97)) * smoothstep(1, 1 - soft * 2, side), snow);
                 }
+                half ink = Drawn((1 - side) * .32, i.high, max(smoothstep(.70, 1, x) * .7, step(.01, i.b.x) * smoothstep(.3, .0, left))) * lerp(.85, .3, snow); c = lerp(c, InkHoly, ink); a = max(a, ink * .95);          // open towards the tip
                 return Paint(c, saturate(a + seam * .4) * keep * i.b.z * smoothstep(1, .55, i.b.x));
             }
 
@@ -99,7 +102,7 @@ Shader "Game/Holy"
             {
                 float d = Star(i.a.xy, .92), e = fwidth(d) + .004; float2 p = i.a.xy; float facet = (p.x * p.y > 0 ? .5 : -.5) * (abs(p.x) > abs(p.y) ? 1 : -1), core = exp(-dot(p, p) * 14);
                 half3 c = Grace(saturate(.62 + .16 * facet + .5 * core - smoothstep(-.10, 0, d) * .22 + .2 * i.b.y)); float glow = exp(-max(d, 0) * 9) * smoothstep(1, .45, length(p)) * .34, a = smoothstep(e, -e, d);
-                return Paint(lerp(Grace(.44), c, a), max(a * .96, glow) * i.b.z * (1 - i.b.x));
+                c = lerp(c, InkHoly, Drawn(-d, i.high, 0) * .85); return Paint(lerp(Grace(.44), c, a), max(a * .96, glow) * i.b.z * (1 - i.b.x));
             }
 
             // The broken sun behind her. b.w: 1 one ray is lost, 2 two rays and a second gap. b.y: how far it has opened.
@@ -115,7 +118,7 @@ Shader "Game/Holy"
                 float2 p = i.a.xy; float d = HaloD(p, i.b.w), e = fwidth(d) + .003, n = Noise(p * 3 + i.what.y), h = .012;
                 float2 g = float2(HaloD(p + float2(h, 0), i.b.w) - d, HaloD(p + float2(0, h), i.b.w) - d) / h; float light = dot(g, float2(-.45, .80)) * smoothstep(-.045, -.004, d);          // round like a bent rod: lit from above, violet below
                 half3 c = Grace(saturate(.66 + .34 * light + .14 * (n - .5))); float a = smoothstep(e, -e, d), glow = exp(-max(d, 0) * 13) * .42, veil = smoothstep(.62, .1, length(p)) * .10;
-                float shown = smoothstep(0, .2, i.b.y * 1.3 - length(p) * .9), keep = shown * smoothstep(0, .16, 1.12 - i.b.x * 1.35 - n * .3);
+                c = lerp(c, InkHoly, Drawn(-d, i.high, 0) * .75); float shown = smoothstep(0, .2, i.b.y * 1.3 - length(p) * .9), keep = shown * smoothstep(0, .16, 1.12 - i.b.x * 1.35 - n * .3);
                 return Paint(lerp(Grace(.36), c, a), max(a * .97, max(glow, veil) * smoothstep(1, .7, length(p))) * keep * i.b.z);
             }
 
@@ -138,7 +141,7 @@ Shader "Game/Holy"
             {
                 float x = i.a.x, y = i.a.y, side = abs(y), s = i.what.y, barb = Noise(float2((x * 1.0 - side * .32) * 15 + s, s * 3)), cut = smoothstep(.62, .80, Noise(float2((x - side * .32) * 5 + s * 7, sign(y) * 3 + s))) * smoothstep(.25, .8, side);
                 float d = 1 - side - .28 * barb * side - cut; half a = smoothstep(0, .16, d) * smoothstep(0, .06, x); half3 c = Silk(saturate(.34 + .62 * i.b.y - .18 * smoothstep(.45, 1, side) + (barb - .5) * .30 + .18 * y)); c = lerp(c, Grace(.46), smoothstep(.62, .92, side + .2 * barb) * .8);
-                c = lerp(c, Grace(.55), smoothstep(.10, .03, side)); return Paint(c, a * .95 * i.b.z * (1 - i.b.x));
+                c = lerp(c, Grace(.55), smoothstep(.10, .03, side)); c = lerp(c, InkHoly, Drawn(d - .05, i.high, smoothstep(.6, 1, x)) * .8); return Paint(c, a * .95 * i.b.z * (1 - i.b.x));
             }
 
             // The light that stays on a blessed body: a soft outline behind it, wisps rise at its edges.

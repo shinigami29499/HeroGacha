@@ -15,6 +15,7 @@ Shader "Game/Crack"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Noise.hlsl"
             #include "Lava.hlsl"
+            #include "Ink.hlsl"
             float4 _Burst; half _Cold;                     // _Cold 1: struck by lightning, it glows blue
             half3 Heat(float h) { return _Cold > .5 ? lerp(lerp(half3(.05, .07, .42), half3(.22, .42, 1.5), smoothstep(0, .5, h)), half3(1.3, 1.6, 2.1), smoothstep(.45, 1, h)) : Lava(h); }
             struct V { float4 p : SV_POSITION; float2 uv : TEXCOORD0; };
@@ -31,6 +32,7 @@ Shader "Game/Crack"
                 half burnt = smoothstep(1, .35, r + (n - .5) * .5) * .62 * on * (1 - smoothstep(.7, 1, cool));
                 half3 lava = Heat(.10 + .78 * heat * heat);
                 half a = max(burnt, line_ * (1 - smoothstep(.75, 1, cool))); half3 c = half3(.045, .03, .035) * burnt * (1 - line_) + lava * line_ * (1 - smoothstep(.75, 1, cool)) + Heat(.24) * halo * .6 * (1 - line_);
+                half ink = smoothstep(wide * 1.5 + e * 2.5, wide + e * .5, gap) * on * (1 - line_) * (1 - smoothstep(.6, 1, cool)) * .70; c = c * (1 - ink) + (_Cold > .5 ? InkCold : InkFire) * ink; a = max(a, ink);          // the drawn edge of the glowing cracks
                 return half4(lerp(c, a, _Impact), a);
             }
             ENDHLSL

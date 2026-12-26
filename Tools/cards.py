@@ -2,7 +2,7 @@
 The originals are only read. After a change run it again and let Unity import the files; no setup is needed.
 
   fight.png     all that the fight and the page of the team positions show, one sheet of 1024 x 1024. Its fields are the same for every hero and stand in Hud.cs (Pictures):
-                five portraits, five bands with the eyes for the call of the ultimate, the skill as a square (round medal), the ultimate as a small card
+                five portraits, five bands with the eyes for the call of the ultimate, the skill and the ultimate as squares with the face or the main sign in the middle, the ultimate also as a small card
   portrait.png  the large card of the hero page
   skill0-3.png  the four skill cards of the hero page, in the order of Kit.skills
 
@@ -21,14 +21,13 @@ HEROES = {
     "lin": dict(
         faces=[("portrait", (190, 120, 600, 897)), ("portrait2", (290, 170, 560, 837)), ("portrait3", (290, 130, 600, 897)), ("portrait4", (310, 110, 600, 897)), ("portrait5", (290, 180, 560, 837))],
         eyes=[("portrait", (140, 370, 720, 266)), ("portrait2", (205, 365, 700, 258)), ("portrait3", (190, 350, 700, 258)), ("portrait4", (310, 385, 700, 258)), ("portrait5", (205, 370, 700, 258))],
-        skill=("dome", (76, 440, 1000, 1000)), ultimate=("dragon", (200, 50, 920, 1369)),
+        skill=("dome", (116, 480, 920, 920)), great=("dragon", (214, 250, 780, 780)), ultimate=("dragon", (200, 50, 920, 1369)),
         portrait=("portrait", (0, 0, 1152, 1995)), cards=[("rising", CARD), ("dome", CARD), ("ember", CARD), ("dragon", CARD)]),
-    # Until her skills are drawn: her face out of the owner's picture, both skills out of celeste_marks.py.
-    "celeste": dict(source="Design/celeste",
-        faces=[("owner-picture", (262, 84, 330, 493))], eyes=[("owner-picture", (212, 205, 440, 162))],
-        skill=("sanctuary", (0, 0, 744, 744)), ultimate=("return", (0, 0, 760, 1131)),
-        # For the page: pieces of the same pictures, without the lantern (the owner does not want one), until her new pictures are there. None: no drawing, the page shows the sign (Drawn in HudBook.cs).
-        portrait=("owner-picture", (129, 0, 703, 1216)), cards=[None, ("sanctuary", (0, -200, 744, 1518)), None, ("owner-picture", (236, 0, 420, 857))]),
+    "celeste": dict(
+        faces=[("portrait", (250, 155, 600, 897)), ("portrait2", (279, 203, 600, 897)), ("portrait3", (241, 238, 600, 897)), ("portrait4", (353, 230, 600, 897)), ("portrait5", (283, 296, 600, 897))],
+        eyes=[("portrait", (198, 329, 700, 258)), ("portrait2", (228, 359, 700, 258)), ("portrait3", (191, 415, 700, 258)), ("portrait4", (303, 440, 700, 258)), ("portrait5", (233, 465, 700, 258))],
+        skill=("sanctuary", (170, 430, 800, 800)), great=("return", (140, 440, 880, 880)), ultimate=("return", (116, 340, 920, 1369)),
+        portrait=("portrait", (0, 0, 1152, 1995)), cards=[("third", CARD), ("sanctuary", CARD), ("vow", CARD), ("return", (18, 140, 1116, 2278))]),
 }
 SHEET = 1024
 FACE, EYES, SKILL, ULTIMATE = (200, 299), (504, 186), (186, 186), (125, 186)
@@ -48,7 +47,7 @@ def fields():
     """The places on the sheet, x and y of the upper left corner. Pictures.* in Hud.cs says the same."""
     f = {f"face{i}": (2 + i * 204, 2, *FACE) for i in range(5)}
     f |= {f"eyes{i}": (2 + i % 2 * 508, 306 + i // 2 * 190, *EYES) for i in range(5)}
-    f["skill"] = (510, 686, *SKILL); f["ultimate"] = (700, 686, *ULTIMATE); return f
+    f["skill"] = (510, 686, *SKILL); f["ultimate"] = (700, 686, *ULTIMATE); f["great"] = (829, 686, *SKILL); return f
 
 
 META = """fileFormatVersion: 2
@@ -119,7 +118,7 @@ if __name__ == "__main__":
         def put(key, what):
             x, y, w, t = place[key]; one = np.pad(np.asarray(cut(hero, what, (w, t))), ((2, 2), (2, 2), (0, 0)), "edge"); sheet.paste(Image.fromarray(one), (x - 2, y - 2))      # two points of edge, so that no neighbour shines through
         for i in range(5): put(f"face{i}", h["faces"][i % len(h["faces"])]); put(f"eyes{i}", h["eyes"][i % len(h["eyes"])])
-        put("skill", h["skill"]); put("ultimate", h["ultimate"]); fight = save(sheet, OUT / hero / "fight.png")
+        put("skill", h["skill"]); put("ultimate", h["ultimate"]); put("great", h["great"]); fight = save(sheet, OUT / hero / "fight.png")
         if "cards" not in h: continue
         page = save(cut(hero, h["portrait"], PORTRAIT), OUT / hero / "portrait.png") + sum(save(cut(hero, c, LARGE), OUT / hero / f"skill{i}.png") for i, c in enumerate(h["cards"]) if c)
         print(f"  in the fight {fight / 1048576:.2f} MB, hero page {page / 1048576:.2f} MB more while it is open")

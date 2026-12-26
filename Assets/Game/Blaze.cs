@@ -51,16 +51,16 @@ public class Blaze : MonoBehaviour
 
     // ---------------------------------------------------------------- strips for one picture
 
-    /// <summary>Lays a strip of flame along the first n points of P. from, to: how old the flame is at root and end (a high end is torn, a low one solid); own: use the widths in W instead of the usual tongue.</summary>
-    public static void Strip(int n, float wide, float from, float to, float heat, float seed, float gone = 0, bool cold = false, Vector3 eye = default, bool shaped = false, bool white = false)
+    /// <summary>Lays a strip of flame along the first n points of P. from, to: how old the flame is at root and end (a high end is torn, a low one solid); shaped: use the widths in W, or the ones given here, instead of the usual tongue.</summary>
+    public static void Strip(int n, float wide, float from, float to, float heat, float seed, float gone = 0, bool cold = false, Vector3 eye = default, bool shaped = false, bool white = false, float[] widths = null)
     {
         if (gone >= 1 || wide <= .001f || v.Count > 60000) return;
-        if (eye == default) eye = FollowCam.Near; Vector3 side = Vector3.zero; float far = 0; int first = v.Count; var tint = new Color(heat, gone, Healing ? .5f : cold ? 1 : 0, white ? 1 : 0);
+        if (eye == default) eye = FollowCam.Near; var form = widths ?? W; shaped |= widths != null; Vector3 side = Vector3.zero; float far = 0; int first = v.Count; var tint = new Color(heat, gone, Healing ? .5f : cold ? 1 : 0, white ? 1 : 0);
         for (int i = 0; i < n; i++)
         {
             var go = P[Mathf.Min(n - 1, i + 1)] - P[Mathf.Max(0, i - 1)]; var s = Vector3.Cross(go, eye); if (s.sqrMagnitude > 1e-9f) { s = s.normalized; if (i > 0 && Vector3.Dot(s, side) < 0) s = -s; side = s; }
             if (i > 0) far += (P[i] - P[i - 1]).magnitude;
-            float t = i / (n - 1f), w = wide * (shaped ? W[i] : Mathf.Lerp(.42f, 1, Mathf.SmoothStep(0, 1, t * 3.2f)) * (1 + .30f * Mathf.Sin(Mathf.Min(1, t * 1.5f) * Mathf.PI)));
+            float t = i / (n - 1f), w = wide * (shaped ? form[i] : Mathf.Lerp(.42f, 1, Mathf.SmoothStep(0, 1, t * 3.2f)) * (1 + .30f * Mathf.Sin(Mathf.Min(1, t * 1.5f) * Mathf.PI)));
             if (!shaped && !white && t < .16f) { float e = 1 - t / .16f; w *= Mathf.Sqrt(Mathf.Max(.0004f, 1 - e * e)); }                              // no cut-off roots
             if (!shaped && !white && to < .95f && t > .55f) { float e = (t - .55f) / .45f; w *= Mathf.Sqrt(Mathf.Max(.0004f, 1 - e * e)); }          // solid feathers end in a point
             for (int k = 0; k < 3; k++) { v.Add(P[i] + side * (w * (k - 1)) + eye * (k == 1 ? w * .4f : 0)); uv.Add(new Vector2(Mathf.Lerp(from, to, t), k * .5f)); more.Add(new Vector2(far * .105f / wide * grain, seed)); c.Add(tint); }
