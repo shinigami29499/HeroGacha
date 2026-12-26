@@ -12,7 +12,7 @@ public class Slab : MaskableGraphic
     public float round, line, soft, grey;             // round: radius of the corners; line: only an outline of this width; soft: only a glow that reaches this far; grey: 1 = no colour
     public bool free;                                 // foot keeps its own strength; otherwise it fades together with the colour
     public bool up;                                   // fills from below instead of from the left
-    float begin, fill = 1; Color foot; int way;              // way: 1 fades to foot downwards, 2 to the right
+    float begin, fill = 1, start, stop; Color foot; int way;              // way: 1 fades to foot downwards, 2 to the right
 
     public override Texture mainTexture => picture ? picture : s_WhiteTexture;
     public override Material defaultMaterial => Look ? Look : base.defaultMaterial;
@@ -23,6 +23,8 @@ public class Slab : MaskableGraphic
     public float Wide => fill - begin;
     public Slab Foot(Color c) { foot = c; way = 1; SetVerticesDirty(); return this; }
     public Slab Far(Color c) { foot = c; way = 2; SetVerticesDirty(); return this; }
+    /// <summary>The change to the colour of Foot or Far lies only between these two shares of the way, and is soft at both ends.</summary>
+    public Slab Ramp(float from, float to) { start = from; stop = to; SetVerticesDirty(); return this; }
     public Slab Round(float r) { round = r; return this; }
     public Slab Line(float w) { line = w; return this; }
     public Slab Soft(float w) { soft = w; return this; }
@@ -35,7 +37,14 @@ public class Slab : MaskableGraphic
         void Corner(float x, float y)
         {
             var v = UIVertex.simpleVert; var at = new Vector2(r.x + r.width * x + (x > .5f || x == w && w > 0 && x != 0 ? soft : -soft), r.y + r.height * y + (y > .5f || y == h && y != 0 ? soft : -soft));
-            v.position = at; v.color = way == 0 ? color : Color.Lerp(color, low, way == 1 ? 1 - y : x); v.uv0 = new Vector4(part.x + part.width * x, part.y + part.height * y); v.uv1 = new Vector4(at.x - mid.x, at.y - mid.y, half.x, half.y); v.uv2 = new Vector4(Mathf.Min(round, Mathf.Min(half.x, half.y)), line, soft, grey); vh.AddVert(v);
+            v.position = at; v.color = way == 0 ? color : Color.Lerp(color, low, Share(way == 1 ? 1 - y : x)); v.uv0 = new Vector4(part.x + part.width * x, part.y + part.height * y); v.uv1 = new Vector4(at.x - mid.x, at.y - mid.y, half.x, half.y); v.uv2 = new Vector4(Mathf.Min(round, Mathf.Min(half.x, half.y)), line, soft, grey); vh.AddVert(v);
+        }
+        float Share(float t) => stop > start ? Mathf.SmoothStep(0, 1, (t - start) / (stop - start)) : t;
+        if (way > 0 && stop > start)
+        {
+            // A soft change needs a few steps on the way.
+            const int n = 8; Two(0); for (int i = 0; i <= n; i++) { float t = Mathf.Lerp(start, stop, i / (float)n); if (t > 0 && t < 1) Two(t); } Two(1); return;
+            void Two(float t) { if (way == 1) { Corner(0, 1 - t); Corner(1, 1 - t); } else { Corner(t, 0); Corner(t, 1); } int q = vh.currentVertCount; if (q > 2) { vh.AddTriangle(q - 4, q - 3, q - 2); vh.AddTriangle(q - 2, q - 3, q - 1); } }
         }
         Corner(begin, 0); Corner(begin, h); Corner(w, h); Corner(w, 0); vh.AddTriangle(0, 1, 2); vh.AddTriangle(2, 3, 0);
     }

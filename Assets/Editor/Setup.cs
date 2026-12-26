@@ -409,7 +409,8 @@ public static class Setup
         var weather = game.AddComponent<Weather>(); weather.drops = Mat("Rain", "Game/Rain", _ => { }); weather.bolt = Mat("Bolt", "Game/Bolt", _ => { }); weather.beam = Mat("Beam", "Game/Beam", _ => { });
         var arena = game.AddComponent<Arena>(); arena.foe = foe; arena.hero = hero;
         if (!File.Exists(Faces.Path)) Faces.Sheet();
-        var hud = game.AddComponent<Hud>(); hud.icons = Faces.Load("Assets/UI/icons.png"); hud.faces = Faces.Load(Faces.Path); hud.page = Faces.Load("Assets/UI/page.png"); hud.plates = Mat("Slab", "Game/Slab", _ => { }); hud.skills = Faces.Load("Assets/UI/skills.png"); hud.heavy = AssetDatabase.LoadAssetAtPath<Font>("Assets/UI/Fonts/Roboto-Bold.ttf"); hud.plain = AssetDatabase.LoadAssetAtPath<Font>("Assets/UI/Fonts/Roboto-Medium.ttf");
+        Faces.Load(Faces.Path); Faces.Load("Assets/UI/skills.png");          // only the import settings; the Hud finds them through Resources/OldPictures
+        var hud = game.AddComponent<Hud>(); hud.icons = Faces.Load("Assets/UI/icons.png"); hud.page = Faces.Load("Assets/UI/page.png"); hud.plates = Mat("Slab", "Game/Slab", _ => { }); hud.heavy = AssetDatabase.LoadAssetAtPath<Font>("Assets/UI/Fonts/Roboto-Bold.ttf"); hud.plain = AssetDatabase.LoadAssetAtPath<Font>("Assets/UI/Fonts/Roboto-Medium.ttf");
 
         const string path = "Assets/Scenes/Fight.unity";
         EditorSceneManager.SaveScene(scene, path);

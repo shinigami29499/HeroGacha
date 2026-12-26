@@ -4,7 +4,7 @@ using UnityEngine;
 public enum Role { Melee, Range, Support }
 public enum Job { Warrior, Knight, Assassin, Mage, Ranger, Healer, Supporter }
 
-/// <summary>One skill as the player reads it. art: number of its picture in Assets/UI/skills.png; auto: it triggers by itself and cannot be touched, the screen shows it as a round medal instead of a card.</summary>
+/// <summary>One skill as the player reads it. art: number of its old picture in Assets/UI/skills.png, for heroes without drawings (see Kit.art); auto: it triggers by itself and cannot be touched, the screen shows it as a round medal instead of a card.</summary>
 public class Skill { public string name, tag, text, icon; public int art; public bool auto; }
 
 /// <summary>Everything that makes a class. The owner's rule: every hero shows one skill with a short waiting time and one ultimate that costs mana, and has two passives; the plain attack does not count as a skill. Besides that every class has a passive of its own that fits how it fights (Own; Last Ember for the warrior). The page of the hero tells it.
@@ -18,6 +18,8 @@ public class Kit
     public const float EmberMight = .40f, EmberGuard = .40f, EmberFull = .20f;
     /// <summary>How far the passive of the class is awake at this share of the health: 0 to 1, always 0 for the other classes.</summary>
     public float Ember(float life) => job == Job.Warrior ? Mathf.Clamp01((1 - life) / (1 - EmberFull)) : 0;
+    /// <summary>The drawn pictures of the hero: the folder in Assets/UI/Resources/Cards and how many different portraits it has. No folder: her portrait is Lin's and the skills keep their old pictures. How the drawings are cut stands in Tools/cards.py.</summary>
+    public string art; public int faces = 1;
     public Second second; public Skill[] skills;       // passive, skill, passive, ultimate
     public Skill Own;                                  // the passive of the class, null while it has none
     public Skill Active => skills[1]; public Skill Ultimate => skills[3]; public Skill First => skills[0]; public Skill Other => skills[2];
@@ -28,7 +30,7 @@ public class Kit
 
     static readonly Kit[] all =
     {
-        new() { job = Job.Warrior, role = Role.Melee, about = "Gets faster and stronger with every hit.", health = 130, soak = .85f, evade = .40f, rest = 7, second = Second.Dome, skills = new[] {
+        new() { job = Job.Warrior, role = Role.Melee, about = "Gets faster and stronger with every hit.", health = 130, soak = .85f, evade = .40f, rest = 7, second = Second.Dome, art = "lin", faces = 5, skills = new[] {
             S("Rising Flame", "Passive", "fist", "Every hit raises attack speed by 5% and damage by 4%, up to 12 times. Fades after 4 s without a hit."),
             S("Fire Dome", "7 s", "dome", "Rises by itself when a blow would hit. Stops it, stuns the attacker, throws shots back, then heals 20 health in 4 s."),
             S("Ember Step", "Passive", "step", "40% chance to step aside. After a step or a block she answers with a giant fist of fire."),
