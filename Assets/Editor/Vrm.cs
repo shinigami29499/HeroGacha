@@ -26,9 +26,9 @@ public static class Vrm
             t.maxTextureSize = 1024; t.alphaIsTransparency = true; t.SaveAndReimport();
         }
         var im = (ModelImporter)AssetImporter.GetAtPath(File_);
-        if (!im.isReadable || !im.bakeAxisConversion)
+        if (!im.isReadable || !im.bakeAxisConversion || !im.importBlendShapes)
         {
-            im.isReadable = true; im.bakeAxisConversion = true; im.importBlendShapes = false; im.importAnimation = false;
+            im.isReadable = true; im.bakeAxisConversion = true; im.importBlendShapes = true; im.importBlendShapeNormals = ModelImporterNormals.None; im.importAnimation = false;
             im.animationType = ModelImporterAnimationType.Generic; im.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
             im.SaveAndReimport();
         }
@@ -107,7 +107,7 @@ public static class Vrm
         m.SetColor("_Rim", foe ? new Color(.12f, .8f, .72f, .6f) : new Color(1, .9f, .85f, .4f));
         m.SetFloat("_Void", foe ? 1 : 0); m.SetColor("_Crack", new Color(.08f, 1.5f, 1.25f)); m.SetFloat("_Dense", hair ? .1f : 1); m.SetFloat("_Eye", foe && iris ? 1 : 0);
         m.SetFloat("_Shine", 0); m.SetFloat("_Cover", 0);
-        m.SetFloat("_Front", iris ? .005f : light ? .008f : ink ? .006f : 0);
+        m.SetFloat("_Front", iris ? .005f : light ? .008f : Is("FaceBrow") ? .035f : ink ? .006f : 0);        // brows show through the fringe, as in drawn figures
         m.SetFloat("_Cutoff", ink || iris ? .35f : .5f); m.SetFloat("_Line", Is("_Face_00_SKIN") ? .8f : face ? 0 : hair ? 1.15f : 1); m.SetFloat("_Face", face ? 1 : 0);
     }
 

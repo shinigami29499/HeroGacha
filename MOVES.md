@@ -20,3 +20,11 @@ Put the files into `Assets/Moves`. Names may stay as Mixamo gives them; the setu
 
 Then in Unity: menu Game / Build test fight, and press Play. PC keys: WASD, J hit, K dodge, L finisher, I block (hold).
 Raw Mixamo files must not be handed out as files (Adobe staff post, 2022); they stay out of git.
+
+## Added by the owner on 26 December 2026 (Mixamo, not in git)
+Copied into `Assets/Moves` under these names, which `Setup.cs` looks for:
+- `Illegal Knee.fbx` as `X Bot@Illegal Knee.fbx` (hit7: knee, flying knee)
+- `Right Hook.fbx` as `X Bot@Right Hook.fbx` (hit8)
+- `Hook.fbx` as `X Bot@Step Hook.fbx` (hit9: hook with a step)
+- `Hit To Body.fbx` as `X Bot@Hit To Body.fbx` (body: folds up after a knee)
+- `Lead Jab.fbx` and `Head Hit.fbx` were there already.

@@ -24,7 +24,18 @@ NEW = [0, .113, .482, .820, .870, .905, .965, 1.10, 1.21, 1.331, 1.365, 1.432, 1
 HEAD, ARM = 1.26, 1.15
 
 def on_body(p): return Vector((p.x * 1.15, p.y * 1.08, float(np.interp(p.z, OLD, NEW))))
-def on_head(p): return Vector((p.x * HEAD, .008 + (p.y - .02) * HEAD, 1.432 + (p.z - 1.495) * HEAD))
+def on_head(p): return cute(Vector((p.x * HEAD, .008 + (p.y - .02) * HEAD, 1.432 + (p.z - 1.495) * HEAD)))
+
+def cute(q):
+    """A short round face with big eyes: chin up, jaw and cheeks full, eyes taller. The neck and the back of the head stay. Expressions pass through the same change, so they fit."""
+    ease = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1, max(0, (x - a) / (b - a))))
+    hill = lambda x, mid, wide: math.exp(-((x - mid) / wide) ** 2)
+    front = ease(.045, -.03, q.y); x, z = q.x, q.z
+    x *= 1 + front * (.40 * hill(q.z, 1.431, .017) + .10 * hill(q.z, 1.466, .022))
+    if q.z < 1.522: z += (1.522 - q.z) * .24 * front * ease(1.402, 1.430, q.z)
+    eye = front * hill(abs(q.x), .050, .045); d = q.z - 1.538
+    z += d * .36 * math.exp(-(d / .042) ** 2) * eye; x += math.copysign(abs(q.x) - .050, q.x) * .10 * eye
+    return Vector((x, q.y, z))
 def on_arm(p):
     s = 1 if p.x > 0 else -1
     return Vector((s * (.105 + (abs(p.x) - .09) * ARM), .022 + (p.y - .024) * ARM, 1.331 + (p.z - 1.41) * ARM))
@@ -34,15 +45,49 @@ def group(name):
     if any(k in name for k in ("Head", "Eye", "Hair")): return on_head
     return on_body
 
+# expressions that Assets/Game/Mood.cs plays; the others are left out
+MOODS = {"Fcl_" + n for n in ("EYE_Close EYE_Angry EYE_Joy EYE_Sorrow EYE_Surprised EYE_Iris_Hide EYE_Highlight_Hide BRW_Angry BRW_Joy BRW_Sorrow BRW_Surprised MTH_A MTH_I MTH_O MTH_Angry MTH_Joy MTH_Sorrow").split()}
+if body.data.shape_keys: body.shape_key_clear()
+for k in list(face.data.shape_keys.key_blocks)[1:]:
+    if k.name not in MOODS: face.shape_key_remove(k)
+    else: k.value = 0
 for o in (body, face):
-    if o.data.shape_keys: o.shape_key_clear()
     names = [g.name for g in o.vertex_groups]
     m, back = o.matrix_world.copy(), o.matrix_world.inverted()
     for v in o.data.vertices:
-        p, q, total = m @ v.co, Vector(), 0
-        for g in v.groups:
-            q += group(names[g.group])(p) * g.weight; total += g.weight
-        v.co = back @ (q / total if total > 0 else on_body(p))
+        ties = [(group(names[g.group]), g.weight) for g in v.groups]; total = sum(w for _, w in ties)
+        def moved(co):
+            p = m @ co
+            return back @ (sum((f(p) * w for f, w in ties), Vector()) / total if total > 0 else on_body(p))
+        if o.data.shape_keys:
+            for k in o.data.shape_keys.key_blocks: k.data[v.index].co = moved(k.data[v.index].co)
+        v.co = moved(v.co)
+
+MID, SIZE = Vector((0, .020, 1.588)), Vector((.127, .139, .139))
+def skull(az, el, off=0):
+    """az = 0 is the front, positive to her left; el in radians above the ears."""
+    return MID + Vector((math.sin(az) * math.cos(el) * (SIZE.x + off), -math.cos(az) * math.cos(el) * (SIZE.y + off), math.sin(el) * (SIZE.z + off)))
+
+deg = math.radians
+
+def eased(points, n=14):
+    P = np.array([tuple(p) for p in points], float); t = np.linspace(0, len(P) - 1, n)
+    q = np.stack([np.interp(t, range(len(P)), P[:, i]) for i in range(3)], 1)
+    for _ in range(4): q[1:-1] = (q[:-2] + q[1:-1] * 2 + q[2:]) / 4
+    return q
+
+# loose strands of the head: name, points, width, colour. Each hangs on bones of its own, so it swings (Assets/Game/Sway.cs).
+LOOSE = []
+for i, (az0, az1, tip, wide, colour) in enumerate(((-6, -20, 1.584, .037, "hair"), (6, 20, 1.581, .037, "hair"), (-18, -40, 1.582, .037, "mid"), (18, 40, 1.582, .037, "mid"), (2, 3, 1.572, .032, "light"), (-30, -58, 1.566, .034, "hair"), (30, 58, 1.566, .034, "hair"))):
+    e = math.asin((tip - MID.z) / (SIZE.z + .012)); a0, a1 = deg(az0), deg(az1)
+    LOOSE.append((f"Hair_lock_front{i}", 2, [skull(a0 + (a1 - a0) * t ** .8, deg(66) + (e - deg(66)) * t, .007 + .008 * math.sin(t * math.pi)) for t in np.linspace(0, 1, 8)], wide, "hair"))
+for s, k in ((1, "L"), (-1, "R")):
+    # long strands in front of the ears, down to the collar; flicks to the outside at eye height
+    LOOSE += [(f"Hair_lock_long{k}", 4, [skull(s * deg(52), deg(48), .008), skull(s * deg(64), deg(22), .014), Vector((s * .122, -.040, 1.560)), Vector((s * .112, -.050, 1.490)), Vector((s * .098, -.056, 1.415))], .024, "hair"),
+              (f"Hair_lock_under{k}", 3, [skull(s * deg(70), deg(38), .008), skull(s * deg(78), deg(12), .012), Vector((s * .127, -.012, 1.545)), Vector((s * .119, -.022, 1.485)), Vector((s * .110, -.030, 1.440))], .017, "deep"),
+              (f"Hair_lock_flick{k}", 2, [skull(s * deg(58), deg(44), .010), skull(s * deg(74), deg(20), .016), Vector((s * .146, -.020, 1.578)), Vector((s * .172, -.022, 1.572))], .021, "hair"),
+              (f"Hair_lock_back{k}", 2, [skull(s * deg(88), deg(34), .008), skull(s * deg(98), deg(8), .012), Vector((s * .143, .030, 1.545)), Vector((s * .158, .034, 1.520))], .016, "hair")]
+CHAINS = {name: [tuple(q) for q in eased(p)[np.linspace(0, 13, pieces + 1).round().astype(int)]] for name, pieces, p, _, _ in LOOSE}
 
 bpy.context.view_layer.objects.active = rig
 bpy.ops.object.mode_set(mode="EDIT")
@@ -63,6 +108,8 @@ def chain(name, parent, points):
 
 BRAID = [(0, .150, 1.640), (0, .185, 1.560), (0, .212, 1.470), (0, .230, 1.380), (0, .243, 1.290), (0, .253, 1.200), (0, .262, 1.115), (0, .270, 1.020), (0, .278, .925)]
 chain("Hair_tail", "J_Bip_C_Head", BRAID)
+chain("Hair_bun", "J_Bip_C_Head", [(0, .100, 1.672), (0, .124, 1.780)])
+for name, points in CHAINS.items(): chain(name, "J_Bip_C_Head", points)
 for s, k in ((1, "L"), (-1, "R")):
     chain(f"Panel_tail_{k}", f"J_Bip_{k}_UpperLeg", [(s * .165, .02, .93), (s * .195, .02, .85), (s * .222, .02, .78), (s * .240, .02, .72)])
     chain(f"Tassel_tail_{k}", "J_Bip_C_Hips", [(s * .078, -.128, .955), (s * .078, -.134, .905), (s * .078, -.136, .845)])
@@ -372,16 +419,9 @@ for s in (1, -1):
     sole((-.03, 0, .03, .06), .034, .054, "sole"); sole((.022, .045, .070, .084), 0, .060, "sole")
 
 # ---------------------------------------------------------------- hair
-MID, SIZE = Vector((0, .020, 1.588)), Vector((.127, .139, .139))
-def skull(az, el, off=0):
-    """az = 0 is the front, positive to her left; el in radians above the ears."""
-    return MID + Vector((math.sin(az) * math.cos(el) * (SIZE.x + off), -math.cos(az) * math.cos(el) * (SIZE.y + off), math.sin(el) * (SIZE.z + off)))
-
 def lock(points, wide, colour="hair", thick=.34, weight=HEADW, centre=None, shape=None, n=14):
     """A strand: flat towards the head, pointed at the end. Points are smoothed."""
-    P = np.array([tuple(p) for p in points], float); t = np.linspace(0, len(P) - 1, n)
-    q = np.stack([np.interp(t, range(len(P)), P[:, i]) for i in range(3)], 1)
-    for _ in range(4): q[1:-1] = (q[:-2] + q[1:-1] * 2 + q[2:]) / 4
+    q = eased(points, n)
     shape = shape or (lambda u: min(1, .55 + 1.6 * u) * (1 - max(0, (u - .45) / .55) ** 1.5)); rings = []
     for i in range(n):
         u = i / (n - 1); p = Vector(q[i]); d = Vector(q[min(i + 1, n - 1)] - q[max(i - 1, 0)]).normalized()
@@ -403,28 +443,21 @@ for az in (-2.7, -2.3, -1.85, -1.4, -.95, -.5, .5, .95, 1.4, 1.85, 2.3, 2.7):   
         d = (a.lerp(BUN, t) - MID).normalized(); el, z2 = math.asin(max(-1, min(1, d.z))), math.atan2(d.x, -d.y); pts.append(skull(z2, el, .0045))
     tube(pts, lambda t: .0024 * (1 - t) + .0006, "deep", HEADW, "HAIR", 4)
 
+BUNW = rigid("Hair_bun_0")
 # bun: ball with three twisted strands around it, small loose tip
-ball(BUN, (.062, .060, .060), "hair", HEADW, "HAIR", n=18, m=12)
+ball(BUN, (.062, .060, .060), "hair", BUNW, "HAIR", n=18, m=12)
 for i in range(4):                                    # a coil that winds up from the root, seen from the side as slanting bands
     turn = Matrix.Rotation(.35, 3, "X") @ Matrix.Rotation(.45 * (-1) ** i, 3, "Y"); h = (-.034, -.008, .018, .040)[i]; r = (.050, .056, .050, .032)[i]
-    tube([BUN + turn @ Vector((math.cos(a) * r, math.sin(a) * r, h)) for a in np.linspace(0, math.tau, 24, False)], .0155, ("mid", "hair", "mid", "hair")[i], HEADW, "HAIR", 8, True)
-tube([BUN + Vector((math.cos(a) * .050, .0 - .010, -.044 + .004 * math.sin(3 * a)) ) + Vector((0, math.sin(a) * .050, 0)) for a in np.linspace(0, math.tau, 20, False)], .010, "deep", HEADW, "HAIR", 6, True)
-lock([BUN + Vector((-.030, -.01, .030)), BUN + Vector((-.066, -.012, .020)), BUN + Vector((-.076, -.014, .050))], .009, centre=BUN)
-lock([BUN + Vector((.030, .01, .010)), BUN + Vector((.066, .008, .006)), BUN + Vector((.074, .006, .034))], .008, centre=BUN)
+    tube([BUN + turn @ Vector((math.cos(a) * r, math.sin(a) * r, h)) for a in np.linspace(0, math.tau, 24, False)], .0155, ("mid", "hair", "mid", "hair")[i], BUNW, "HAIR", 8, True)
+tube([BUN + Vector((math.cos(a) * .050, .0 - .010, -.044 + .004 * math.sin(3 * a)) ) + Vector((0, math.sin(a) * .050, 0)) for a in np.linspace(0, math.tau, 20, False)], .010, "deep", BUNW, "HAIR", 6, True)
+lock([BUN + Vector((-.030, -.01, .030)), BUN + Vector((-.066, -.012, .020)), BUN + Vector((-.076, -.014, .050))], .009, weight=BUNW, centre=BUN)
+lock([BUN + Vector((.030, .01, .010)), BUN + Vector((.066, .008, .006)), BUN + Vector((.074, .006, .034))], .008, weight=BUNW, centre=BUN)
 
-# fringe: tips between and beside the eyes
-deg = math.radians
-for az0, az1, tip, wide, colour in ((-6, -20, 1.560, .037, "hair"), (6, 20, 1.556, .037, "hair"), (-18, -40, 1.560, .037, "mid"), (18, 40, 1.560, .037, "mid"), (2, 3, 1.543, .032, "light"), (-30, -58, 1.545, .034, "hair"), (30, 58, 1.545, .034, "hair")):
-    e = math.asin((tip - MID.z) / (SIZE.z + .012)); a0, a1 = deg(az0), deg(az1)
-    lock([skull(a0 + (a1 - a0) * t ** .8, deg(66) + (e - deg(66)) * t, .007 + .008 * math.sin(t * math.pi)) for t in np.linspace(0, 1, 8)], wide)
-    tube([skull(a0 + (a1 - a0) * t ** .8 + .03, deg(58) + (e - deg(58)) * t, .018) for t in np.linspace(.05, .55, 6)], .0012, "deep", HEADW, "HAIR", 4)
-for s in (1, -1):
-    # long strands in front of the ears, down to the collar
-    lock([skull(s * deg(52), deg(48), .008), skull(s * deg(64), deg(22), .014), Vector((s * .122, -.040, 1.560)), Vector((s * .112, -.050, 1.490)), Vector((s * .098, -.056, 1.415))], .024)
-    lock([skull(s * deg(70), deg(38), .008), skull(s * deg(78), deg(12), .012), Vector((s * .127, -.012, 1.545)), Vector((s * .119, -.022, 1.485)), Vector((s * .110, -.030, 1.440))], .017, "deep")
-    # flicks to the outside at eye height
-    lock([skull(s * deg(58), deg(44), .010), skull(s * deg(74), deg(20), .016), Vector((s * .146, -.020, 1.578)), Vector((s * .172, -.022, 1.572))], .021)
-    lock([skull(s * deg(88), deg(34), .008), skull(s * deg(98), deg(8), .012), Vector((s * .143, .030, 1.545)), Vector((s * .158, .034, 1.520))], .016)
+# fringe, side strands and flicks
+for name, _, points, wide, colour in LOOSE: lock(points, wide, colour, weight=along(name, CHAINS[name]))
+for i, (az0, az1, tip) in enumerate(((-6, -20, 1.584), (6, 20, 1.581), (-18, -40, 1.582), (18, 40, 1.582), (2, 3, 1.572), (-30, -58, 1.566), (30, 58, 1.566))):
+    e = math.asin((tip - MID.z) / (SIZE.z + .012)); a0, a1 = deg(az0), deg(az1); name = f"Hair_lock_front{i}"
+    tube([skull(a0 + (a1 - a0) * t ** .8 + .03, deg(58) + (e - deg(58)) * t, .018) for t in np.linspace(.05, .55, 6)], .0012, "deep", along(name, CHAINS[name]), "HAIR", 4)
 
 # braid: two rows of lobes leaning into each other
 tied = along("Hair_tail", BRAID)

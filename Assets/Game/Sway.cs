@@ -16,6 +16,8 @@ public class Sway : MonoBehaviour
         public float[] length, hold;                  // hold: how strongly a piece returns to the cut, per second
         public Vector3[] now, last;                   // end of each piece
         public float bend, drag, beat;                // bend: most a piece may turn away, radians
+        public bool tail;                             // a long one that hangs; the others are cut in shape and only swing
+        public float[] round;                         // short ones: distance from the middle of the head in the cut, they never sink into it
     }
 
     readonly List<Strand> strands = new();
@@ -60,13 +62,23 @@ public class Sway : MonoBehaviour
             s.rest[i] = bones[i].localRotation; s.axis[i] = tip.normalized; s.length[i] = bones[i].TransformVector(tip).magnitude;
             s.now[i] = s.last[i] = bones[i].TransformPoint(tip); all += s.length[i];
         }
+        s.tail = n > 3 && !first.name.Contains("lock");
+        s.round = new float[n]; for (int i = 0; i < n; i++) s.round[i] = (s.now[i] - Skull).magnitude;
         // A fringe is short and keeps its shape, a long tail swings.
         float loose = Mathf.InverseLerp(.12f, .5f, all);
         for (int i = 0; i < n; i++) s.hold[i] = Mathf.Lerp(26, Mathf.Lerp(9, .5f, Mathf.Sqrt((i + .5f) / n)), loose);
         s.bend = Mathf.Lerp(.35f, .62f, loose); s.drag = 3 + strands.Count % 3 * .5f; s.beat = strands.Count * 1.9f;
+        if (!s.tail)
+        {
+            bool bun = first.name.Contains("bun");
+            for (int i = 0; i < n; i++) s.hold[i] = bun ? 20 : Mathf.Lerp(17, 6, (i + .5f) / n);
+            s.bend = bun ? .17f : first.name.Contains("front") ? .24f : .42f; s.drag = 6.5f;
+        }
         strands.Add(s);
         foreach (var b in beside) Grow(b);
     }
+
+    Vector3 Skull => head.position + head.up * .15f;
 
     void LateUpdate()
     {
@@ -76,7 +88,7 @@ public class Sway : MonoBehaviour
         // Most of a dash is left behind, so the hair streams. When she flips to the other side it goes along, or it would end up in front of the face.
         float along = Vector3.Dot(before.GetColumn(2), transform.forward) < 0 ? 1 : .62f;
         // Running, the air pulls it back.
-        float rush = Mathf.Min(Mathf.Abs(transform.position.x - before.m03) / dt, 7) * 3.2f;
+        float rush = Mathf.Min(Mathf.Abs(transform.position.x - before.m03) / dt, 7) * 4.5f;
         before = transform.localToWorldMatrix;
         int steps = Mathf.CeilToInt(dt * 120 - .01f); float h = dt / steps;
         Vector3 low = hips.position, spine = chest.position - low, skull = head.position + head.up * .09f, ahead = transform.forward, front = fighter ? fighter.Front : ahead;
@@ -85,8 +97,9 @@ public class Sway : MonoBehaviour
             int n = s.bone.Length;
             for (int i = 0; i < n; i++)
             {
-                s.now[i] = Vector3.Lerp(s.now[i], carry.MultiplyPoint3x4(s.now[i]), along);
-                s.last[i] = Vector3.Lerp(s.last[i], carry.MultiplyPoint3x4(s.last[i]), along);
+                float with = s.tail ? along : Mathf.Max(along, .84f);
+                s.now[i] = Vector3.Lerp(s.now[i], carry.MultiplyPoint3x4(s.now[i]), with);
+                s.last[i] = Vector3.Lerp(s.last[i], carry.MultiplyPoint3x4(s.last[i]), with);
             }
             var top = s.bone[0].position; var holder = s.bone[0].parent.rotation;
             float keep = Mathf.Exp(-s.drag * h);
@@ -100,11 +113,18 @@ public class Sway : MonoBehaviour
                     var p = s.now[i];
                     // A breath of wind that runs down the strand.
                     float wind = Mathf.Sin(Time.time * 2.1f - i * .55f + s.beat) * .9f;
-                    var next = p + Vector3.ClampMagnitude(p - s.last[i], .12f) * keep + (Vector3.down * 9.5f - ahead * (1.2f + wind + rush)) * (h * h);
+                    var air = s.tail ? Vector3.down * 9.5f - ahead * (1.2f + wind + rush) : ahead * (-.25f * rush - wind * 1.6f) + Vector3.up * (.12f * rush);        // the cut already hangs
+                    var next = p + Vector3.ClampMagnitude(p - s.last[i], .12f) * keep + air * (h * h);
                     // What the cut, the body and the bend limit move must not become speed, or the hair never comes to rest.
                     var free = next;
                     next = Vector3.Lerp(next, root + want * s.length[i], 1 - Mathf.Exp(-s.hold[i] * h));
-                    if (n > 3 && i > 0)
+                    if (!s.tail)
+                    {
+                        free = Vector3.Lerp(free, next, .16f);                     // part of the pull back to the cut becomes speed: it swings past and settles
+                        var off = next - Skull; float least = s.round[i] * .97f;
+                        if (off.sqrMagnitude < least * least) next = Skull + off.normalized * least;
+                    }
+                    else if (i > 0)
                     {
                         var off = next - skull;
                         if (off.sqrMagnitude < .0144f) next = skull + off.normalized * .12f;
@@ -112,9 +132,12 @@ public class Sway : MonoBehaviour
                         float up = Mathf.Clamp01(Vector3.Dot(next - low, spine) / spine.sqrMagnitude);
                         off = next - (low + spine * up);
                         if (up < 1) { float over = Vector3.Dot(off, front) + .04f; if (over > 0) next -= front * (over * (1 - Mathf.Exp(-30 * h))); }
-                        // Never across the face: beside or behind the head.
+                        // Never across the face, and never standing up over the head: such a swing is stopped, its speed too.
                         off = next - head.position;
-                        if (off.y > -.12f && off.sqrMagnitude < .12f) { float over = Vector3.Dot(off, ahead) + .05f; if (over > 0) next -= ahead * (over * (1 - Mathf.Exp(-40 * h))); }
+                        var stop = Vector3.zero;
+                        if (off.y > -.45f) stop -= ahead * Mathf.Max(0, Vector3.Dot(off, ahead) + .06f);
+                        stop.y -= Mathf.Max(0, off.y - .1f);
+                        stop *= 1 - Mathf.Exp(-60 * h); next += stop; free += stop;
                         off = next - (low + spine * up);
                         if (off.sqrMagnitude < .0169f) next += off.normalized * (.13f - off.magnitude);
                     }

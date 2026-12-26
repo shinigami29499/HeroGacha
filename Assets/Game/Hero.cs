@@ -6,19 +6,32 @@ public class Hero : Fighter
     public static Hero One;
     public float Power { get; private set; }          // 0..1, full = finisher ready
 
+    // Every blow travels: it drives the enemy back and she presses after. Ends in the MMA kick.
     static readonly Strike[] Combo =
     {
-        new() { name = "hit1", windup = .15f, hold = .08f, recover = .26f, damage = 7,  freeze = .06f, push = 2.5f, step = .45f },
-        new() { name = "hit2", windup = .16f, hold = .09f, recover = .28f, damage = 8,  freeze = .07f, push = 2.5f, step = .5f },
-        new() { name = "hit6", windup = .22f, hold = .13f, recover = .36f, damage = 11, freeze = .09f, push = 4,    step = .55f },
-        new() { name = "hit4", windup = .28f, hold = .24f, recover = .50f, damage = 20, freeze = .16f, push = 5.5f,   step = .8f, heavy = true, weight = 1 },
+        new() { name = "hit1", windup = .15f, hold = .07f, recover = .26f, damage = 7,  freeze = .06f, push = 4.2f, step = .7f, follow = 1.6f },
+        new() { name = "hit9", windup = .26f, hold = .09f, recover = .28f, damage = 8,  freeze = .07f, push = 4.6f, step = 1,   follow = 1.8f, flow = true },
+        new() { name = "hit7", windup = .28f, hold = .12f, recover = .28f, damage = 10, freeze = .09f, push = 4.6f, step = 1.1f, follow = 1.2f, flow = true, low = true, hop = .14f },
+        new() { name = "hit8", windup = .27f, hold = .12f, recover = .3f,  damage = 10, freeze = .09f, push = 4.4f, step = .9f, follow = 1.6f, flow = true },
+        new() { name = "hit5", windup = .30f, hold = .26f, recover = .50f, damage = 20, freeze = .17f, push = 6.5f, step = .9f, heavy = true, weight = 2 },
     };
+    // The same, from the third blow on, while the stick points at the enemy: kicks.
+    static readonly Strike[] Kicks =
+    {
+        new() { name = "hit6", windup = .22f, hold = .13f, recover = .36f, damage = 11, freeze = .09f, push = 5, step = .9f, follow = 1.4f },
+        new() { name = "hit4", windup = .28f, hold = .2f, recover = .4f, damage = 13, freeze = .13f, push = 6, step = 1, follow = 2 },
+        Combo[4],
+    };
+    // Hit while running: she flies in with the knee.
+    static readonly Strike Flying = new() { name = "hit7", windup = .36f, hold = .2f, recover = .34f, damage = 14, freeze = .13f, push = 5, step = 2.4f, follow = 1.5f, flow = true, low = true, hop = .34f, weight = 1 };
+    float running;                                    // seconds she has been running
+
     static readonly Strike[] Rush =
     {
         new() { name = "hit1", windup = .07f, recover = .2f, damage = 5, freeze = .04f, push = .6f, weight = 1 },
         new() { name = "hit2", windup = .07f, recover = .2f, damage = 5, freeze = .04f, push = .6f, weight = 1 },
-        new() { name = "hit1", windup = .06f, recover = .2f, damage = 5, freeze = .03f, push = .6f, weight = 1 },
-        new() { name = "hit2", windup = .06f, recover = .2f, damage = 5, freeze = .03f, push = .6f, weight = 1 },
+        new() { name = "hit7", windup = .16f, recover = .2f, damage = 6, freeze = .05f, push = 1, weight = 1, flow = true, low = true, hop = .08f },
+        new() { name = "hit8", windup = .14f, recover = .2f, damage = 6, freeze = .05f, push = 1, weight = 1, flow = true },
         new() { name = "hit3", windup = .32f, hold = .3f, recover = .6f, damage = 25, freeze = .24f, push = 7.5f, heavy = true, weight = 3, art = Art.Phoenix },
     };
 
@@ -32,6 +45,7 @@ public class Hero : Fighter
     float rest;                                       // seconds until the next move of fire
     public bool CanWave => roll > 0 && rest <= 0;
     public bool CanLava => Guarding && rest <= 0;
+    public static int Flights;
     public static int Fires;                          // for the checks
 
     int chain, rush = -1;                             // rush: which punch of the finisher is under way
@@ -192,7 +206,10 @@ public class Hero : Fighter
         {
             wish = -1;
             if (!free) chain = (chain + 1) % Combo.Length; else if (idle > .35f) chain = 0; else chain = (chain + 1) % Combo.Length;
-            Attack(Combo[chain]);
+            var front = free && running > .16f ? Nearest(5.2f, Mathf.Sign(transform.forward.x)) : null;
+            if (free && running > .16f && (!front || Mathf.Abs(front.transform.position.x - transform.position.x) > 1.5f)) { chain = 0; Flights++; Attack(Flying, front); }
+            else Attack(chain >= 2 && Mathf.Abs(stick.x) > .25f ? Kicks[chain - 2] : Combo[chain]);
+            running = 0;
             Power = Mathf.Min(1, Power + .09f);
             return;
         }
@@ -200,7 +217,8 @@ public class Hero : Fighter
 
         idle += Time.deltaTime;
         if (idle > .5f) row = home;
-        if (dir.sqrMagnitude > .02f) { Face(dir); Play("run", .14f); }
+        if (dir.sqrMagnitude <= .02f) running = 0;
+        if (dir.sqrMagnitude > .02f) { Face(dir); Play("run", .14f); running += Time.deltaTime; }
         else if (!won && Foe.Left == 0 && Foe.Seen) { won = true; cheer = 1.2f; Play("win", .2f); }
         else if (won && current == "win" && (cheer -= Time.deltaTime) > 0) { }
         else Play(Foe.Left == 0 && Has("rest") ? "rest" : "idle", .26f);         // relaxed as long as nobody is there to fight
@@ -218,7 +236,14 @@ public class Hero : Fighter
     public void Fill() => Power = 1;
 
     /// <summary>Only for checks: plays one attack into the air.</summary>
-    public void Show(int n) { var s = n < Combo.Length ? Combo[n] : n == Combo.Length ? Counter : n == 6 ? WaveKick : n == 7 ? LavaKick : Rush[^1]; if (n == Combo.Length && Has("hit5")) s.name = "hit5"; Cancel(); Attack(s); if (s.art == Art.Phoenix) Call(); }
+    public void Show(int n)
+    {
+        var s = n < Combo.Length ? Combo[n] : n switch { 6 => WaveKick, 7 => LavaKick, 8 => Flying, 9 => Kicks[0], 10 => Kicks[1], _ => Rush[^1] };
+        Cancel(); Attack(s); if (s.art == Art.Phoenix) Call();
+    }
+
+    /// <summary>A chance to strike back makes her smile.</summary>
+    public override Mind Feels => CanCounter && move == null && !Stunned ? Mind.Sly : base.Feels;
 
     void Attack(Strike s, Fighter at = null)
     {

@@ -17,7 +17,8 @@ public static class Setup
     // Our state name and the words that identify a downloaded file. The first match wins.
     static readonly (string state, string words)[] Names =
     {
-        ("win", "victory|cheer"), ("block", "block|guard"), ("hit5", "counter|uppercut|elbow|mma kick"), ("fall", "death|knocked|falling"), ("react", "head hit|reaction|big hit"),
+        ("win", "victory|cheer"), ("hit7", "knee"), ("hit8", "right hook"), ("hit9", "step hook"), ("body", "hit to body"),
+        ("block", "block|guard"), ("hit5", "counter|uppercut|elbow|mma kick"), ("fall", "death|knocked|falling"), ("react", "head hit|reaction|big hit"),
         ("dodge", "dodge|roll|dash"), ("hit6", "roundhouse"), ("hit4", "^(?!.*hurricane).*kick"),
         ("hit3", "hook"), ("hit2", "cross|straight"), ("hit1", "jab"), ("run", "run|sprint|jog"), ("rest", "^(x bot@)?idle$"), ("idle", "idle|stance"),
     };
@@ -138,6 +139,7 @@ public static class Setup
             body.applyRootMotion = false;
             var limbs = state is "hit4" or "hit6"
                 ? new[] { HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot }
+                : state is "hit7" ? new[] { HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg }        // the knee itself
                 : state is "hit5" ? new[] { HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, HumanBodyBones.LeftHand, HumanBodyBones.RightHand }        // the counter may be a kick or a punch
                 : new[] { HumanBodyBones.LeftHand, HumanBodyBones.RightHand };
             var hips = body.GetBoneTransform(HumanBodyBones.Hips);
@@ -152,6 +154,7 @@ public static class Setup
                 {
                     var d = body.GetBoneTransform(limb).position - hips.position;
                     if (limb is HumanBodyBones.LeftFoot or HumanBodyBones.RightFoot && d.y < -.52f * tall) continue;   // standing leg
+                    if (limb is HumanBodyBones.LeftLowerLeg or HumanBodyBones.RightLowerLeg && d.y < -.15f * tall) continue;
                     d.y = 0;
                     if (d.magnitude > m.reach) { m.reach = d.magnitude; m.impact = t; m.limb = limb; }
                 }
@@ -165,7 +168,7 @@ public static class Setup
             float open = Mathf.DeltaAngle(aim, Vector3.SignedAngle(Vector3.forward, chest, Vector3.up));
             m.swap = open < 0; m.turn = m.swap ? aim : -aim;
             // The raised pose: hand or foot closest to its own shoulder or hip in the last moments before the hit.
-            bool foot = m.limb is HumanBodyBones.LeftFoot or HumanBodyBones.RightFoot, isLeft = m.limb is HumanBodyBones.LeftFoot or HumanBodyBones.LeftHand;
+            bool foot = m.limb is not (HumanBodyBones.LeftHand or HumanBodyBones.RightHand), isLeft = m.limb is HumanBodyBones.LeftFoot or HumanBodyBones.LeftHand or HumanBodyBones.LeftLowerLeg;
             var root = body.GetBoneTransform(foot ? isLeft ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg : isLeft ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm);
             float least = 9; m.raise = Mathf.Max(0, m.impact - .2f);
             for (float t = Mathf.Max(0, m.impact - .6f); t < m.impact - .08f; t += 1 / 60f)
@@ -348,7 +351,7 @@ public static class Setup
             }).ToArray();
         var a = go.GetComponent<Animator>();
         a.runtimeAnimatorController = moves; a.applyRootMotion = false; a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-        go.AddComponent<Sway>(); go.AddComponent<Cloth>();
+        go.AddComponent<Sway>(); go.AddComponent<Cloth>(); go.AddComponent<Mood>();
         var blob = GameObject.CreatePrimitive(PrimitiveType.Quad);
         UnityEngine.Object.DestroyImmediate(blob.GetComponent<Collider>());
         blob.name = "Shadow"; blob.transform.SetParent(go.transform, false);

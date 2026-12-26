@@ -9,7 +9,12 @@ Finished art lies in `Storage`, one folder per hero (first: `red-hero`). The own
 - Effects: the owner's sheets `Design/fx`, turned into `Assets/Fx` by `Tools/fx.py`, played by `Fx.Run` with `Flip.shader`. They stand in the room: they lean, pass behind and in front of bodies, light the bodies (`Hot` in `Toon.shader`) and the stage (`_Flare`, `_Dim`). The last cell of each sheet carries the mark of the picture tool: never play it.
 - Seen in Chaos Zero Nightmare and Epic Seven videos: white-hot heart with soft glow, curled tongues that dissolve from inside, a star at the contact, colour on the floor, a darker stage for a moment, embers and smoke afterwards. The owner found hard ink splashes too sharp.
 - Moves of fire: Hit during a dodge = Wave, Hit while blocking = Lava, finisher = Phoenix. The Hit button shows the name.
-- Checks: `bash Tools/live.sh show` plays every attack once into `Logs/show`, `Tools/moves.py 0` joins them; `demo` is the automatic fight.
+- The owner wants blows that travel, not standing ones. `Strike.flow` plays the recorded steps into the blow while the body moves; `follow` makes her press after a hit; `hop` lifts her. Chain: jab, step hook, knee, right hook, MMA kick (the owner likes this kick: keep it as the ender). Stick towards the enemy from the third blow on: roundhouse, side kick, MMA kick. Hit while running: flying knee. Enemies use the same moves and sometimes block light blows. The owner named Battle Realms as a good example of two-character combat.
+- Head: `Fighter.Nod` holds it on a spring, so it dips with the steps, coils before a blow and whips into it. The owner cares about head movement; never let her look up while running.
+- Face: `Mood.cs` plays the VRoid expressions that `Tools/make_red.py` keeps (anger, shout, pain, joy, blinking). The owner wants a short, round, cute face: `cute()` in `make_red.py`.
+- Hair: fringe, side strands and bun hang on bones of their own (`LOOSE` in `make_red.py`, `Sway.cs`). The braid may not cross the face.
+- The stage moves a little (clouds, flags, fires, lava) by shifted reading in `Sky.shader` only. The owner wants no more cost than that.
+- Checks: `bash Tools/live.sh show` plays every attack once into `Logs/show`, `Tools/moves.py 0` joins them; `demo` is the automatic fight, `combo` only the plain chain; `Tools/faces.py` enlarges her face from the `show` pictures. Do not build while the game plays: the hero then loses her skeleton until the next build.
 
 # Current direction (26 December 2026): playable 2D side-view fight with 3D bodies
 The owner said "Yes, playable 3D": a controllable hero (run, dodge, four-hit combo, finisher), touch controls. First only a test of whether it feels good.
