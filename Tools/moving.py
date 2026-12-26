@@ -3,16 +3,16 @@
   moving.png     all layers in one packed picture. Colours times cover, values as painted (not linear), no smaller copies
   moving.bytes   the net that is laid over the layers and how each of its points moves. Puppet.cs in the game only plays it and knows nothing of any hero
 
-The way of moving is that of the designer's renderer (Lin: recipes/lin-moving-card.py on the branch art-storage, Celeste: Design/celeste/moving_card.py). Here it is worked out for every point of the net
+The way of moving is that of the designer's renderer (Lin: recipes/lin-moving-card-red.py in the art storage, Celeste: Design/celeste/moving_card.py). Here it is worked out for every point of the net
 and written as a sum of swings with 1 to N turns in a loop. So the end always fits the beginning. Order, bones, the path of the dragon and the blink come out of joints.json.
-A new hero: a function like lin() that calls the helpers of Card, and an entry in HEROES. All places are pixels of the layers, y from the top; u runs from 0 to 1 in a loop."""
+A new hero: a function like lin() that calls the helpers of Card, and an entry in HEROES. All places are pixels of the card, y from the top, unless a hero is drawn on a larger sheet ("card" in joints.json gives its scale, Card.size); u runs from 0 to 1 in a loop."""
 import json, struct, sys, uuid
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
-W, H, SEEN = 720, 1280, 1247                    # the layers; the drawing "portrait" is the upper 1247 lines of them
+W, H, SEEN = 720, 1280, 1247                    # the card; the drawing "portrait" is the upper 1247 lines of them
 SCALE = 668 / 720                               # one point of the card is one point of the packed picture
 N, T = 6, 32                                    # swings with 1 to N turns; moments of the loop that are worked out for them
 STEPS = 72                                      # entries of a table of strength over the loop
@@ -37,14 +37,15 @@ def turned(x, y, cx, cy, a): c, s = np.cos(a), np.sin(a); p, q = x - cx, y - cy;
 class Card:
     def __init__(s, hero, start):
         s.hero, s.start = hero, start; s.dir = ROOT / "Assets/Art" / hero / "moving"; s.j = json.loads((s.dir / "joints.json").read_text()); s.tiles = []; s.points = []; s.faces = []; s.groups = []; s.bits = []; s.count = 0
-        s.flame = s.noise = None; b = s.j["blink"]; s.blink = (b.get("starts") or b["starts_at_frame"], b["down"], b["shut"], b["up"])
+        s.size = 1.; s.flame = s.noise = None; b = s.j["blink"]; s.blink = (b.get("starts") or b["starts_at_frame"], b["down"], b["shut"], b["up"])
 
     def load(s, name):
         """A layer, colour times cover."""
         a = np.asarray(Image.open(s.dir / f"{name}.png").convert("RGBA"), np.float32) / 255; return np.dstack([a[..., :3] * a[..., 3:], a[..., 3]])
 
-    def tile(s, a, scale=SCALE):
+    def tile(s, a, scale=None):
         """Puts a picture on the packed sheet. Gives a number; at() turns places in it into places on the sheet once all is packed."""
+        scale = scale or SCALE * s.size          # size: how large the layers now are on the card
         if scale != 1: a = np.clip(sized(a, max(2, round(a.shape[1] * scale)), max(2, round(a.shape[0] * scale))), 0, 1); a[..., :3] = np.minimum(a[..., :3], np.maximum(a[..., 3:], a[..., :3].max(-1, keepdims=True) * (a[..., 3:] < .001)))
         s.tiles.append(a); return len(s.tiles) - 1
 
@@ -61,7 +62,7 @@ class Card:
     def layer(s, a, move, grid=30, alpha=None, power=1., cover=1., band=4, side=0):
         """A picture as large as the card under a net of squares. Cut into strips, so that empty places need no room. move(x, y) gives the paths of these places. side: so many mirrored columns more left and right, for what reaches the edge of the card and sways."""
         if side: a = np.pad(a, ((0, 0), (side, side), (0, 0)), "reflect")
-        g = s.group(power, cover); x0, x1, y0, y1 = box(a); y1 = min(y1, H)
+        g = s.group(power, cover); x0, x1, y0, y1 = box(a); 
         for top in range(y0, y1, grid * band):
             low = min(top + grid * band, y1); bx = np.where(a[max(0, top - 1):low + 1, :, 3].max(0) > .004)[0]
             if not len(bx): continue
@@ -93,6 +94,7 @@ class Card:
                 rows = [(top, top, 0.), (top + soft, top + soft * (own - lash - top) / np.maximum(o - lash - top, 1), 1.), (None, own - lash, 1.), (0, own, 1.), (1, own + 1, 0.)]; p, uv, al, ex = [], [], [], []
                 for k, (yo, src, a) in enumerate(rows):
                     a0, a1 = (yo, yo) if k < 2 else ((o - lash, z - lash) if k == 2 else (o + yo, z + yo)); p.append(np.stack([xs, a0], 1)); ex.append(np.stack([0 * xs, a1 - a0], 1)); uv.append(at(xs, src)); al.append(a * edge)
+                ex = [e * s.size for e in ex]
                 q = np.concatenate(p); s.net(s.group(), pic[name], np.concatenate(uv), move(q[:, 0], q[:, 1]), quads(5, 15), np.concatenate(al), kind, np.concatenate(ex))
             q = np.concatenate([np.stack([xs, v], 1) for v in (top, top + soft, (top + z) / 2, z, z + 14, z + 20)]); s.net(s.group(), pic["z"], at(q[:, 0], q[:, 1]), move(q[:, 0], q[:, 1]), quads(6, 15), np.concatenate([0 * edge, edge, edge, edge, edge, 0 * edge]), REST)
 
@@ -163,25 +165,31 @@ def chain(bones, bend, body, n=40, soft=16.):
 # ---------------------------------------------------------------- Lin
 
 def lin():
-    c = Card("lin", 60 / 180); K = W / 1152; bones = c.j["bones"]; R = np.random.default_rng(4)
-    # ---- dark ground, slow flat drifts of smoke
-    far = np.hypot((X - 380) / 560, (Y - 480) / 860); g = np.array([.062, .046, .060]) + (1 - step(0, 1.25, far))[..., None] * np.array([.090, .062, .072]); c.layer(np.dstack([sized(g, W, H), np.ones((H, W))])[::1], still, 1280, band=1); c.tiles[-1] = np.clip(sized(c.tiles[-1], 167, 289), 0, 1)
+    c = Card("lin", 75 / 180); K = W / 1152; R = np.random.default_rng(4)
+    # She is drawn on a larger sheet that is made smaller for the card. Everything about her below is in the pixels of the first drawing, which lies on the sheet at OX, OY.
+    PART = c.j["card"]["scale"]; OX, OY = 114, 40; bones = {n: np.array(b) - (OX, OY) for n, b in c.j["bones"].items()}
+    def her(go): return lambda x, y: (go(x - OX, y - OY) + np.array([OX, OY])) * PART
+    # ---- nearly black wine red, blood red below, slow flat drifts of smoke
+    far = np.hypot((X - 380) / 560, (Y - 480) / 860); g = np.array([.050, .010, .030]) + step(150, 1280, Y)[..., None] * np.array([.190, .012, .018]) + (1 - step(0, 1.25, far))[..., None] * np.array([.075, .010, .014]); c.layer(np.dstack([sized(g, W, H), np.ones((H, W))])[::1], still, 1280, band=1); c.tiles[-1] = np.clip(sized(c.tiles[-1], 167, 289), 0, 1)
     white = c.tile(np.ones((8, 8, 4), np.float32), 1); xs = np.linspace(0, W, 25)
     for k, (h, a, l) in enumerate(((330, 70, .035), (620, 90, .030), (930, 80, .040), (1160, 60, .030))):
         x = xs[:, None]; mid = h + a * np.sin(x / 210 + k * 1.9 + TAU * U) + .4 * a * np.sin(x / 95 + k * 2.7 - TAU * U); t = 46 + 26 * np.sin(x / 160 + k + TAU * U); p, al = [], []
         for o, e, v in ((-1, -3, 0), (-1, 3, 1), (0, 0, 1), (1, -3, 1), (1, 3, 0)): yy = mid + o * t + e; p.append(np.stack([x + 0 * yy, yy], 2)); al.append(v * l * (1 - .7 * step(.5, 1.3, np.hypot((xs - 380) / 560, (yy.mean(1) - 480) / 860))) * 4)
-        c.net(c.group(.25, 0), white, np.full((125, 2), .5), np.concatenate(p), quads(5, 25), np.concatenate(al), colour=(.62, .46, .52))
+        c.net(c.group(.25, 0), white, np.full((125, 2), .5), np.concatenate(p), quads(5, 25), np.concatenate(al), colour=(.95, .10, .12))
     leaf = c.tile(flame_leaf(), 1)
     P = [(R.uniform(-40, W), R.uniform(.2, 1.05) * H, R.uniform(.3, .75) * H, R.uniform(0, 1), int(R.integers(1, 3)), R.uniform(3, 7.5), R.uniform(10, 30), R.uniform(0, TAU), int(R.integers(1, 4)), i % 5 == 0) for i in range(34)]
     def petals(near): c.drift(leaf, [(x, y, 60, -rise, off, rate, r * (1.5 if near else 1), sway, sw, ph, -.9, .7, .35, 0, 1 if near else .85, .6, *((320, 330, 150, 190, .9, 1.35) if near else (0, 0, 0, 0, 0, 0)), 0) for x, y, rise, off, rate, r, sway, ph, sw, nr in P if nr == near], (2.2, 1.3))
     petals(False)
     # ---- the dragon: a straight strip laid along its path. The path in joints.json stops one step before its end, 45, 338 in the renderer
-    d = c.j["dragon"]; strip = c.load("dragon-straight"); strip[..., :3] = strip[..., :3] * .84 + strip[..., 3:] * np.array([.30, .17, .15]) * .16; way, sig = smooth([*d["path"], (45, 338)], 700); L = sig[-1]; axis, across = d["axis_y"], d["scale_across"]; dn = np.gradient(way, sig, axis=0); dn /= np.hypot(*dn.T)[:, None]
+    d = c.j["dragon"]; strip = c.load("dragon-straight"); strip[..., :3] = strip[..., :3] * .94 + strip[..., 3:] * np.array([.30, .17, .15]) * .06; way, sig = smooth([*d["path"], (45, 338)], 700); L = sig[-1]; axis, across = d["axis_y"], d["scale_across"]; dn = np.gradient(way, sig, axis=0); dn /= np.hypot(*dn.T)[:, None]
     def spine(s):
         at = np.clip(L - s + 7 * w(1, 1), 0, L); p = np.stack([np.interp(at, sig, way[:, i]) for i in (0, 1)], -1); t = np.stack([np.interp(at, sig, dn[:, i]) for i in (0, 1)], -1); amp = 4 + 7 * step(120, 700, s); return p + np.stack([-t[..., 1], t[..., 0]], -1) * (amp * np.sin(s / 170 + TAU * U) + 5 * w(1, .4))[..., None]
     def dragon(x, y):
         a, v = x[:, None] - 28, (axis - y)[:, None]; out = step(26, 95, abs(v)) * step(230, 420, a); body = step(250, 420, a); v = v - body * 1.2 * np.sin(a / 40 + TAU * 3 * U) - (1 - body) * step(20, 60, -v) * 5 * np.sin(a / 40 - TAU * 2 * U); v = v * (1 + out * (.13 * np.sin(a / 60 + TAU * 2 * U) + .05 * np.sin(a / 31 + TAU * 4 * U + np.sign(v))))
         a = a - out * (6 * np.sin(a / 45 + TAU * 2 * U) + 2 * np.sin(a / 24 + TAU * 3 * U)); s0 = np.maximum(a, 0); q = spine(s0); tg = spine(s0 + 26) - spine(np.maximum(s0 - 26, 0)); tg /= np.hypot(tg[..., 0], tg[..., 1])[..., None]; up = v * across * (1 + .16 * step(330, 600, a)); return q + tg * (a - s0)[..., None] + np.stack([tg[..., 1], -tg[..., 0]], -1) * up[..., None]
+    # its light on the ground: soft and wide, so it may stand still while the dragon only sways
+    sy, sx = np.nonzero(strip[::3, ::3, 3] > .5); q = (dragon(sx * 3., sy * 3.).mean(1) / 4).round().astype(int); ok = (q >= 0).all(1) & (q[:, 0] < W // 4) & (q[:, 1] < H // 4); lit = np.zeros((H // 4, W // 4)); np.maximum.at(lit, (q[ok, 1], q[ok, 0]), (np.abs(strip[::3, ::3, :3] - g[::4, ::4].mean((0, 1))).max(-1)[sy, sx] * 1.6).clip(0, 1)[ok])
+    lit = blur(np.asarray(Image.fromarray((lit * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3)), np.float32) / 255, 11); lit = lit * (1 - .3 * lit); k = c.tile(np.dstack([lit[..., None] * np.array([1, .035 / .30, .012 / .30]), lit]), 1); c.sprite(k, W / 2, H / 2, W / 2, H / 2, .30, 0)
     dl = np.zeros((max(H, strip.shape[0]), strip.shape[1], 4), np.float32); dl[:strip.shape[0]] = strip; c.layer(dl, dragon, 23, lambda x, y: step(0, 34, L - x + 28), band=20)
     # ---- how the whole figure moves: the chest breathes, the head follows a little
     chest, up_ = (lambda y: 1 - step(880, 1330, y / K)), (lambda y: 1 - step(610, 850, y / K))
@@ -190,24 +198,24 @@ def lin():
     M = {"arm-far": lambda q: .016 * w(2, -.8) * step(.02, .25, q) + .020 * w(1, .8) * step(.35, .62, q), "arm-near": lambda q: -.013 * w(2, -.5) * step(.02, .25, q) + .024 * w(1, .2) * step(.33, .6, q) + .02 * w(1, 1.4) * step(.72, .9, q),
          "tassel-near": lambda q: .10 * (np.sin(TAU * 2 * U - .6 - q * 1.1) + .4 * np.sin(TAU * 3 * U - q * 1.6)) * step(0, .35, q), "tassel-far": lambda q: .10 * (np.sin(TAU * 2 * U - 1.4 - q * 1.1) + .4 * np.sin(TAU * 3 * U - .8 - q * 1.6)) * step(0, .35, q),
          "lock-left": lambda q: .17 * q ** .8 * (wind(.4 + 1.3 * q) + .35), "lock-right": lambda q: .14 * q ** .8 * (wind(.9 + 1.3 * q) + .1), "braid": lambda q: .135 * step(.05, .5, q) * (wind(.5 + 2.6 * q) - .25) * (1 + .5 * q)}
-    A = {n: c.load(n) for n in [*M, "body"]}; fire = c.load("fire-near")[..., 3]; sm = lambda a: sized(a, W // 4, H // 4)[..., 0]; bg = lambda a: sized(a, W, H)[..., 0]          # her painted white edges stay white: no light of the fire on her (owner)
+    A = {n: c.load(n) for n in [*M, "body"]}; fire = c.load("fire-near")[..., 3]; big = A["body"].shape; sm = lambda a: sized(a, big[1] // 4, big[0] // 4)[..., 0]; bg = lambda a: sized(a, big[1], big[0])[..., 0]; c.size = PART          # her painted white edges stay white: no light of the fire on her (owner)
     # ---- she herself, in the order of joints.json
     ends = {}; solid = np.maximum(A["body"][..., 3], np.maximum(A["arm-near"][..., 3], A["arm-far"][..., 3]))
     for n in c.j["order"]:
         if n in M:
             hair = n in ("braid", "lock-left", "lock-right"); go, ends[n] = chain(bones[n], M[n], body, *((60, 13.) if n == "braid" else (26, 26.) if n.startswith("arm") else (24, 11.)))
             if hair:                             # its soft shadow on what lies below, cut to her outline
-                sh = np.roll(bg(blur(sm(A[n][..., 3]), 2.5)), (7, 6), (0, 1)) * solid * (.3 if n == "braid" else .22); sh[sh < .008] = 0; k = len(c.tiles); c.layer(np.dstack([0 * sh, 0 * sh, 0 * sh, sh]), go, 40)
+                sh = np.roll(bg(blur(sm(A[n][..., 3]), 2.5)), (7, 6), (0, 1)) * solid * (.3 if n == "braid" else .22); sh[sh < .008] = 0; k = len(c.tiles); c.layer(np.dstack([0 * sh, 0 * sh, 0 * sh, sh]), her(go), 40)
                 for i in range(k, len(c.tiles)): t = c.tiles[i]; c.tiles[i] = np.clip(sized(t, max(4, t.shape[1] // 3), max(4, t.shape[0] // 3)), 0, 1)
-            c.layer(A[n], go, 22 if hair or "tassel" in n else 34)
-        elif n == "body": c.layer(A["body"], body, 34)
+            c.layer(A[n], her(go), 22 if hair or "tassel" in n else 34)
+        elif n == "body": c.layer(A["body"], her(body), 34)
         elif n == "eyes-closed":
-            z = c.load(n); c.lids(A["body"], np.where(z[..., 3:] > .5, z, A["body"]), EYES, (222, 400, 268, 362), 9., 15., 5., body, (9, 7.5))
+            z = c.load(n); own = lambda a: a[OY:OY + H, OX:OX + W]; c.lids(own(A["body"]), own(np.where(z[..., 3:] > .5, z, A["body"])), EYES, (222, 400, 268, 362), 9., 15., 5., lambda x, y: her(body)(x + OX, y + OY), (9, 7.5))
         elif n == "fire":
-            c.flame = c.tile(np.repeat(blur(fire, 2.6)[760:1280, 0:292, None], 4, 2) * np.array([1, 1, 1, 0]) + np.array([0, 0, 0, 1]), .5); c.noise = c.tile(noises(), 1); corners = np.array([(4, 760), (290, 760), (290, 1279), (4, 1279)], float)
+            c.flame = c.tile(np.repeat(blur(fire, 2.6)[760 + OY:1280 + OY, OX:292 + OX, None], 4, 2) * np.array([1, 1, 1, 0]) + np.array([0, 0, 0, 1]), .5); c.noise = c.tile(noises(), 1); corners = np.array([(4, 760), (290, 760), (290, 1279), (4, 1279)], float)
             for hand, off, there in (("arm-near", 0, lambda x, y: (x, y)), ("arm-far", .31, lambda x, y: (616 - (x - 98) * .78, 1166 + (y - 1186) * .78))):
-                x, y = there(corners[:, 0], corners[:, 1]); end = body(*(np.array([[v]]) + ends[hand][None, :, i] for i, v in enumerate(there(98, 1186)))) - np.array(there(98, 1186)); c.net(c.group(), None, corners, np.stack([x, y], 1)[:, None] + end, [0, 1, 2, 2, 3, 0], kind=FIRE, extra=(off, 0))
-    petals(True); return c
+                x, y = there(corners[:, 0], corners[:, 1]); end = body(*(np.array([[v]]) + ends[hand][None, :, i] for i, v in enumerate(there(98, 1186)))) - np.array(there(98, 1186)); c.net(c.group(), None, corners, (np.stack([x, y], 1)[:, None] + end + np.array([OX, OY])) * PART, [0, 1, 2, 2, 3, 0], kind=FIRE, extra=(off, 0))
+    c.size = 1.; petals(True); return c
 
 
 # Edge of the lid along each eye, open and shut; joints.json has only the times of the blink.
@@ -217,7 +225,7 @@ EYES = [dict(x=[241, 246, 250, 256, 262, 268, 274, 279], o=[322, 322.5, 321, 320
 def flame_leaf(r=9.):
     """A small flat flame, middle in the middle, 2.2 r to each side and 1.3 r up and down."""
     x, y = np.meshgrid(np.linspace(-2.2, 2.2, 40), np.linspace(-1.3, 1.3, 24)); u, v = x / 2, y; d = np.abs(v + .35 * (u * u - .4)) - .46 * np.clip(1 - u * u, 0, 1) * (1 - .35 * u); m = (1 - step(-.6 / r, .6 / r, d)) * (np.abs(u) < 1); e = step(-1.9 / r, -.6 / r, d)[..., None]
-    return np.dstack([((1 - e) * np.array([.995, .83, .55]) + e * np.array([.975, .60, .39])) * m[..., None], m]).astype(np.float32)
+    return np.dstack([((1 - e) * np.array([1., .79, .27]) + e * np.array([.95, .38, .10])) * m[..., None], m]).astype(np.float32)
 
 
 def noises(n=128):
