@@ -3,31 +3,35 @@
 After every finished and tested piece of work the main session runs, on committed `main`:
 
 ```powershell
-python Tools/release.py "What is new" "a second line, if needed"
+python Tools/release.py "What is new" "another line, if needed"
 ```
 
-The lines are for players: short, plain, at most 70 letters each. `--check` only looks whether everything is ready. Then push `main` (the script commits `version.json`).
+The lines are the patch notes, for players: short, plain, one to six lines of at most 120 letters. The first two also stand in the update notice. `--check` only looks whether everything is ready. Then push `main` (the script commits `version.json` and the patch notes).
 
 ## What happens
 
 1. Version = the last one + 1 (`version.json`; name `1.<build>`).
 2. The commit is checked out in a second, clean copy, `E:\Project\HeroGacha-Build`, a worktree of this repository. `Assets/Moves` is copied there, because it is not in Git. `Assets/Guest` and the assistant package never get there.
 3. A Unity without a window builds there (`Release.Batch` in `Assets/Editor/Release.cs`): first the fight as always (`Setup.Build`), then the file: IL2CPP, ARM64, landscape.
-4. The script signs the file with our key and checks it: key, package `com.herogacha.game`, version, not a test build, only ARM64, no loose models or logs.
-5. It is copied to `E:\Project\HeroGacha-Releases`; the note `android.json` is written last. The newest five builds stay, older ones are deleted.
+4. The script signs the file and checks it: key, package `com.herogacha.game`, version, not a test build, only ARM64, no loose models or logs.
+5. It is copied to `E:\Project\HeroGacha-Releases`; the note `android.json` is written last. The newest five builds stay there. Every build is also copied to the owner's Google Drive of 400 GB, `I:\My Drive\HeroGacha\App versions`, and stays there.
 6. The script asks the server as a phone would and says whether the phones can load it.
 
 If a step fails, it says `NOT RELEASED`, and neither the version nor the note changes. Unity's log: `E:\Project\HeroGacha-Build\Logs\apk.log`. What the game consists of: `Build\contents.txt` in the same copy.
 
 ## In the game
 
-`Updates.cs` asks at the start and then at most once an hour. The Hud shows the notice on its pages, never in the fight. `Updates.java` downloads, checks size, SHA-256, package, signature and version, and opens Android's installer. No connection: nothing is said. In the editor a file `Logs/update.txt` plays it (first line `1.23`, then up to two lines of news; a line `fail` tries the error), read when the game starts.
+`Updates.cs` asks at the start and then at most once an hour. The Hud shows the notice on its pages, never in the fight. `Updates.java` downloads, checks size, SHA-256, package, signature and version, and opens Android's installer. No connection: nothing is said. In the editor a file `Logs/update.txt` plays it (first line `1.23`, then the lines of news; a line `fail` tries the error), read when the game starts.
+
+Patch notes, as in the ShinigaCim app: `Notes.cs` reads `Assets/Game/Resources/notes.txt`. `Notes.All` is the whole history for a page, `Notes.New` what to show once after an update, `Updates.Missed` what the offered update brings. The Hud draws them.
+
+Unlike ShinigaCim the game cannot go back to an older version: there only the pages are exchanged, here Android would have to install an older file, which it refuses. An older build from the drive needs the game to be removed first, and its progress with it.
 
 ## Why a second copy
 
 | | Second copy | Open window (`live.sh apk`) |
 | --- | --- | --- |
-| Work in the window | goes on; no heavy test meanwhile | blocked for the whole build, and for the change to Android and back |
+| Work in the window | goes on if there is enough memory; with 32 GB there usually is not, so close the window for the build | blocked for the whole build, and for the change to Android and back |
 | What is in the build | exactly the commit | whatever lies in the folder; refuses as long as the assistant is in `Packages/manifest.json` |
 | Memory | a second Unity, a guess of 4 to 6 GB at the peak | about 2 to 3 GB less |
 | Disk on E: | a guess of 10 to 15 GB | about 5 GB |
@@ -36,7 +40,7 @@ The second copy is the way to go. The script does not begin with less than 6 GB 
 
 ## Once: Unity's Android part
 
-Unity Hub, Installs, 6000.6.7f1, Add modules, tick Android Build Support with OpenJDK and SDK & NDK Tools. The owner does it: Google's licence has to be accepted and Windows asks for permission. The Hub fetches 2.65 GB and needs about 9 GB on C:. The open Unity can stay open during the download; close it for the installation to be safe. It sees the new part only after a restart.
+Installed on 27 December 2026. To do it again: Unity Hub, Installs, 6000.6.7f1, Add modules, Android Build Support with both parts below it. Unity must be closed for it.
 
 What the Hub fetches, from `modules.json` of the editor, if it ever has to be done by hand, in this order. Folders are under `Editor\Data\PlaybackEngines\AndroidPlayer`. Checksums of the Google files are from `https://dl.google.com/android/repository/repository2-3.xml`.
 
@@ -54,17 +58,13 @@ What the Hub fetches, from `modules.json` of the editor, if it ever has to be do
 
 The first build also fetches the usual Android libraries from Google and Maven into `E:\JDK-SDK\Gradle`, a guess of a few hundred MB.
 
-## Once: the key
+## The key
 
-```powershell
-powershell -ExecutionPolicy Bypass -File E:\Project\HeroGacha\Tools\make-key.ps1
-```
-
-The owner runs it. It makes `E:\Secrets\HeroGacha` with the key, its password (made by chance), the fingerprint and the secret address. Copy the whole folder to a second place, such as a USB stick. If the key is lost, no phone can install an update any more: the game would have to be removed first, and its progress with it. Whoever has the folder can make updates that our phones accept. Never put it into the repository, a chat or an open cloud folder.
+As ShinigaCim does (owner, 27 December 2026: "no need encrypt"): the test key of this PC, `C:\Users\hangu\.android\debug.keystore`. Nobody has to make or remember anything. If the file is lost or made anew, no phone can install an update of either app any more; the script notices a changed one and stops.
 
 ## Once: the server
 
-The game is handed out by the ShinigaCim server, under an address with a random key of 40 letters, without sign-in, listed nowhere. The address is inside the APK, so whoever gets the file could find it; it keeps strangers and search engines away and is no real lock.
+The game is handed out by the ShinigaCim server, under an address with a random key of 40 letters, which the script makes by itself in `E:\Secrets\HeroGacha\link.txt`, without sign-in, listed nowhere. The address is inside the APK, so whoever gets the file could find it; it keeps strangers and search engines away and is no real lock.
 
 To change in ShinigaCim, only after the owner's yes and by a session of that project: one new file, `Backend/Apis/Controllers/HeroGachaController.cs`, and two settings, then one restart of the server. Nothing of ShinigaCim's own builds, storage or database is touched.
 

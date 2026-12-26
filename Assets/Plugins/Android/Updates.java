@@ -43,7 +43,7 @@ public final class Updates {
 
     /** The same numbers as in Updates.cs. */
     private static final int NONE = 0, OFFER = 1, LOADING = 2, READY = 3, FAILED = 4;
-    private static final int MOST_NOTE = 16 * 1024;
+    private static final int MOST_NOTE = 64 * 1024;
     private static final long MOST_FILE = 1024L * 1024 * 1024;
 
     /** One at a time: a question never meets a download. */
@@ -196,9 +196,17 @@ public final class Updates {
             found.size = json.getLong("size");
             found.name = json.getString("name");
             found.sha256 = json.getString("sha256");
-            JSONArray lines = json.optJSONArray("news");
+            // Every version that this phone has missed, in the form of notes.txt, which Notes.cs reads.
+            JSONArray notes = json.optJSONArray("notes");
             StringBuilder news = new StringBuilder();
-            for (int i = 0; lines != null && i < Math.min(lines.length(), 2); i++) news.append(i > 0 ? "\n" : "").append(lines.getString(i));
+            long own = ownBuild(context);
+            for (int i = 0; notes != null && i < notes.length(); i++) {
+                JSONObject one = notes.getJSONObject(i);
+                if (one.getInt("build") <= own) continue;
+                news.append("# ").append(one.getInt("build")).append(' ').append(one.getString("name")).append('\n');
+                JSONArray lines = one.getJSONArray("lines");
+                for (int k = 0; k < lines.length(); k++) news.append("- ").append(lines.getString(k).replace('\n', ' ')).append('\n');
+            }
             found.news = news.toString();
             if (found.build <= 0 || found.size <= 0 || found.size > MOST_FILE || !found.sha256.matches("[0-9a-f]{64}")) throw new Trouble("invalid");
             return found;

@@ -1,11 +1,16 @@
 """Ships a build to the phones. Only the main session runs it, on the tested and committed state of main:
-    python Tools/release.py "What is new" ["a second line"]
+    python Tools/release.py "What is new" ["another line" ...]
     python Tools/release.py --check         looks whether everything is there, builds nothing
 It builds that commit in a second, clean copy of the project, signs it, checks it, puts it where the server hands it out and only then writes the note that phones read.
 If anything fails, the phones hear nothing and the version stays. How it all fits together: RELEASE.md."""
-import ctypes, hashlib, json, os, re, shutil, subprocess, sys, time, urllib.request, zipfile
+import ctypes, hashlib, json, os, re, secrets, shutil, subprocess, sys, time, urllib.request, zipfile
 
-MAIN, COPY, PLACE, SECRETS = "E:/Project/HeroGacha", "E:/Project/HeroGacha-Build", "E:/Project/HeroGacha-Releases", "E:/Secrets/HeroGacha"
+MAIN, COPY, PLACE, DRIVE = "E:/Project/HeroGacha", "E:/Project/HeroGacha-Build", "E:/Project/HeroGacha-Releases", "I:/My Drive/HeroGacha/App versions"
+# The same key as ShinigaCim: the test key of this PC. Its password is known to everybody ("android"), the file itself is what counts. Phones only take updates made with it, so a changed one is noticed here.
+KEY, FINGERPRINT = os.path.expanduser("~/.android/debug.keystore").replace("\\", "/"), "46f355ab8d09850619b06e23c9f5cee413a681b47dcb6cc4792b419aadb2a5cc"
+# The address of the note: hard to guess, in no list, not in the repository. Made by itself the first time.
+SERVER, LINK = "https://api.shinigami.id.vn/api/hero-gacha/", "E:/Secrets/HeroGacha/link.txt"
+NOTES, TOLD = "Assets/Game/Resources/notes.txt", 12
 EDITOR = "C:/Program Files/Unity/Hub/Editor/6000.6.7f1/Editor"
 ANDROID = EDITOR + "/Data/PlaybackEngines/AndroidPlayer"
 TOOLS, JAVA = "E:/JDK-SDK/Android/SDK/build-tools/36.0.0", "E:/JDK-SDK/Java/jdk-17/bin/java.exe"
@@ -34,9 +39,30 @@ def git(*rest, at=MAIN):
     return run("git", "-C", at, *rest).strip()
 
 
-def secret(name):
-    with open(f"{SECRETS}/{name}", encoding="utf-8") as f:
+def link():
+    if not os.path.exists(LINK):
+        os.makedirs(os.path.dirname(LINK), exist_ok=True)
+        with open(LINK, "x", encoding="utf-8") as f:
+            f.write(SERVER + secrets.token_hex(20))
+    with open(LINK, encoding="utf-8") as f:
         return f.read().strip()
+
+
+def told(text):
+    """The patch notes, newest first. Notes.cs and Updates.java know the same form: "# 12 1.12", then one line per change with "- "."""
+    out = []
+    for l in text.splitlines():
+        if m := re.match(r"# (\d+) (\S+)$", l):
+            out.append({"build": int(m[1]), "name": m[2], "lines": []})
+        elif l.startswith("- ") and out:
+            out[-1]["lines"].append(l[2:])
+    return out
+
+
+def with_notes(folder, version, news):
+    with open(f"{folder}/{NOTES}", encoding="utf-8") as f:
+        old = f.read()
+    return f"# {version['build']} {version['name']}\n" + "".join(f"- {l}\n" for l in news) + ("\n" + old if old.strip() else "")
 
 
 def free_memory():
@@ -51,8 +77,7 @@ def missing():
     """Everything that is not ready yet, in words."""
     out = []
     for path, what in [(ANDROID + "/Variations", "Android Build Support of Unity"), (ANDROID + "/OpenJDK/bin", "OpenJDK of Unity"), (ANDROID + "/NDK/source.properties", "NDK of Unity"),
-                       (ANDROID + "/SDK/platform-tools", "Android SDK of Unity"), (TOOLS + "/lib/apksigner.jar", "apksigner"), (JAVA, "Java"),
-                       *((f"{SECRETS}/{n}", f"{n} (Tools/make-key.ps1)") for n in ("herogacha.keystore", "password.txt", "fingerprint.txt", "link.txt"))]:
+                       (ANDROID + "/SDK/platform-tools", "Android SDK of Unity"), (TOOLS + "/lib/apksigner.jar", "apksigner"), (JAVA, "Java"), (KEY, "the key of this PC")]:
         if not os.path.exists(path):
             out.append(f"missing: {what}: {path}")
     if free_memory() < FREE_GB:
@@ -78,7 +103,7 @@ def note_now():
         return {"build": 0}
 
 
-def fresh_copy(commit, version):
+def fresh_copy(commit, version, notes):
     """The second copy holds exactly this commit, plus the moves that must not be in Git. Its Library stays, so only the first build is slow."""
     if not os.path.exists(COPY + "/.git"):
         need(not os.path.exists(COPY), f"{COPY} is there but is no copy of the project")
@@ -99,6 +124,8 @@ def fresh_copy(commit, version):
             shutil.copy2(a, b)
     with open(COPY + "/version.json", "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(version, separators=(",", ":")) + "\n")
+    with open(f"{COPY}/{NOTES}", "w", encoding="utf-8", newline="\n") as f:
+        f.write(notes)
 
 
 def unity():
@@ -123,16 +150,16 @@ def unity():
     return said
 
 
-def sign(raw, out, folder=SECRETS):
-    run(JAVA, "-jar", TOOLS + "/lib/apksigner.jar", "sign", "--ks", folder + "/herogacha.keystore", "--ks-key-alias", "herogacha", "--ks-pass", f"file:{folder}/password.txt", "--out", out, raw)
+def sign(raw, out):
+    run(JAVA, "-jar", TOOLS + "/lib/apksigner.jar", "sign", "--ks", KEY, "--ks-key-alias", "androiddebugkey", "--ks-pass", "pass:android", "--out", out, raw)
 
 
-def check(apk, build, name, fingerprint, package=PACKAGE):
+def check(apk, build, name, fingerprint=FINGERPRINT):
     """The things a phone would refuse, or that must never leave this PC."""
     certs = run(JAVA, "-jar", TOOLS + "/lib/apksigner.jar", "verify", "--print-certs", apk)
     need(re.findall(r"certificate SHA-256 digest: ([0-9a-f]{64})", certs) and set(re.findall(r"certificate SHA-256 digest: ([0-9a-f]{64})", certs)) == {fingerprint}, "signed with another key")
     about = run(TOOLS + "/aapt2.exe", "dump", "badging", apk)
-    need(f"package: name='{package}' versionCode='{build}' versionName='{name}'" in about, "wrong package or version: " + about.splitlines()[0])
+    need(f"package: name='{PACKAGE}' versionCode='{build}' versionName='{name}'" in about, "wrong package or version: " + about.splitlines()[0])
     need("application-debuggable" not in about, "it is a test build (debuggable)")
     run(TOOLS + "/zipalign.exe", "-c", "-P", "16", "4", apk)
     with zipfile.ZipFile(apk) as z:
@@ -157,13 +184,13 @@ def sha256(path):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
-def publish(apk, version, news, place=PLACE):
+def publish(apk, version, notes, place=PLACE):
     """The file first, the note last and in one step: phones never hear of a file that is not complete."""
     os.makedirs(place, exist_ok=True)
     file = f"HeroGacha-{version['name']}.apk"
     shutil.copyfile(apk, f"{place}/{file}.part")
     os.replace(f"{place}/{file}.part", f"{place}/{file}")
-    note = {**version, "file": file, "size": os.path.getsize(f"{place}/{file}"), "sha256": sha256(f"{place}/{file}"), "news": news}
+    note = {**version, "file": file, "size": os.path.getsize(f"{place}/{file}"), "sha256": sha256(f"{place}/{file}"), "notes": told(notes)[:TOLD]}
     need(note["sha256"] == sha256(apk), "the copy differs from the file")
     with open(place + "/android.json.new", "w", encoding="utf-8", newline="\n") as f:
         json.dump(note, f, ensure_ascii=False)
@@ -174,10 +201,22 @@ def publish(apk, version, news, place=PLACE):
     return note
 
 
+def to_drive(note, place=PLACE, drive=DRIVE):
+    """The owner's Google Drive of 400 GB keeps every build. It does not matter for the phones, so a failure is only told."""
+    try:
+        need(os.path.isdir(os.path.dirname(os.path.dirname(drive))), "the drive is not there")
+        os.makedirs(drive, exist_ok=True)
+        shutil.copyfile(f"{place}/{note['file']}", f"{drive}/{note['file']}.part")
+        os.replace(f"{drive}/{note['file']}.part", f"{drive}/{note['file']}")
+        return f"Copied to {drive}"
+    except (OSError, Stop) as e:
+        return f"WARNING: not copied to {drive}: {e}"
+
+
 def heard(note):
     """Asks the server as a phone would."""
     try:
-        with urllib.request.urlopen(urllib.request.Request(secret("link.txt"), headers={"User-Agent": "HeroGacha"}), timeout=20) as r:
+        with urllib.request.urlopen(urllib.request.Request(link(), headers={"User-Agent": "HeroGacha"}), timeout=20) as r:
             return json.load(r).get("build") == note["build"]
     except (OSError, ValueError):
         return False
@@ -188,7 +227,7 @@ def main(args):
         out = missing()
         print("\n".join(out) if out else "Ready to ship.")
         return 1 if out else 0
-    need(1 <= len(args) <= 2 and all(0 < len(a) <= 70 and not a.startswith("-") and not set("<>\n") & set(a) for a in args), "say what is new in one or two lines of at most 70 letters, for players")
+    need(1 <= len(args) <= 6 and all(0 < len(a) <= 120 and not a.startswith("-") and not set("<>\n") & set(a) for a in args), "say what is new in one to six lines of at most 120 letters, for players")
     out = missing()
     need(not out, "\n".join(out))
     commit = git("rev-parse", "HEAD")
@@ -197,23 +236,28 @@ def main(args):
     version = {"build": build, "name": f"1.{build}"}
     print(f"Building {version['name']} from {commit[:7]}", flush=True)
     began = time.time()
-    fresh_copy(commit, version)
+    link()
+    notes = with_notes(MAIN, version, args)
+    fresh_copy(commit, version, notes)
     said = unity()
     raw, signed = COPY + "/Build/HeroGacha.apk", COPY + "/Build/HeroGacha-signed.apk"
     if os.path.exists(signed):
         os.remove(signed)
     sign(raw, signed)
-    entries = check(signed, build, version["name"], secret("fingerprint.txt"))
-    note = publish(signed, version, args)
+    entries = check(signed, build, version["name"])
+    note = publish(signed, version, notes)
     with open(MAIN + "/version.json", "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(version, separators=(",", ":")) + "\n")
+    with open(f"{MAIN}/{NOTES}", "w", encoding="utf-8", newline="\n") as f:
+        f.write(notes)
     print(f"Released {version['name']}: {note['size'] / 2**20:.0f} MB, {(time.time() - began) / 60:.0f} min ({said})")
     for kind, size in groups(entries):
         print(f"  {size / 2**20:6.1f} MB  {kind}")
     print("  The largest pictures and models: " + COPY + "/Build/contents.txt")
+    print(to_drive(note))
     print("The phones can load it." if heard(note) else "WARNING: the server does not hand it out yet. The file is ready in " + PLACE)
-    git("commit", "-q", "-m", f"Version {version['name']}: {args[0]}\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>", "--", "version.json")
-    print("version.json is committed. Push main.")
+    git("commit", "-q", "-m", f"Version {version['name']}: {args[0]}\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>", "--", "version.json", NOTES)
+    print("Version and patch notes are committed. Push main.")
     return 0
 
 
