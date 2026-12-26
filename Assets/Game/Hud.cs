@@ -27,7 +27,8 @@ public partial class Hud : MonoBehaviour
 
     void Awake()
     {
-        one = this; Slab.Look = plates; Hero.Auto = PlayerPrefs.GetInt("auto", 0) == 1; Fx.Speed = PlayerPrefs.GetInt("speed", 1);
+        one = this; played = null; _ = Notes.New;          // asked at the very start, so that a phone remembers the version it was installed with, even if nobody opens the menu
+        Slab.Look = plates; Hero.Auto = PlayerPrefs.GetInt("auto", 0) == 1; Fx.Speed = PlayerPrefs.GetInt("speed", 1);
         if (!EventSystem.current) new GameObject("Touch", typeof(EventSystem), typeof(InputSystemUIInputModule));
         over = (RectTransform)Sheet("Bars", 0).transform; texts = (RectTransform)Sheet("Texts", 1).transform; Print.Begin(texts, icons, heavy); var main = glass = Sheet("Fight", 2); main.gameObject.AddComponent<GraphicRaycaster>();
         // The fades reach to the edge of the glass.
@@ -68,7 +69,7 @@ public partial class Hud : MonoBehaviour
     public static void Choose(Hero h) { if (h && h.Alive) Hero.One = h; }
 
     /// <summary>The back key: into the menu, out of a page.</summary>
-    public static void Back() { if (!one || Page == "end") return; Open(Page switch { "team" => one.cameFrom, "hero" => "heroes", "heroes" => "pause", "pause" => "", _ => "pause" }); }
+    public static void Back() { if (!one || Page == "end") return; if (one.sheet && Page == "pause") { one.Got(); return; } Open(Page switch { "team" => one.cameFrom, "hero" => "heroes", "heroes" => "pause", "pause" => "", _ => "pause" }); }
 
     string cameFrom = "heroes";                       // where the page with the places was opened from: its way back
 
@@ -76,10 +77,10 @@ public partial class Hud : MonoBehaviour
     public static void Open(string what)
     {
         if (!one) return; var h = one; string was = Page; if (what == "team" && was != "team") h.cameFrom = was == "heroes" ? "heroes" : "pause"; if (what == "end" || what == "pause" && was is "" or "pause") h.Blur();
-        if (what == "pause") { if (!h.menu) h.Menu(); h.menuRound.Text = Mathf.Max(1, Arena.Round).ToString(); h.menuBest.Text = Mathf.Max(1, Arena.Best).ToString(); } if (what == "heroes") h.Gallery(); if (what == "hero") h.Book(); if (what == "team") h.Positions(); if (what == "end" && !h.end) h.End();
+        if (what == "pause") { if (!h.menu) h.Menu(); h.menuRound.Text = Mathf.Max(1, Arena.Round).ToString(); h.menuBest.Text = Mathf.Max(1, Arena.Best).ToString(); h.Fresh_(); } if (what == "news") h.News(); if (what == "heroes") h.Gallery(); if (what == "hero") h.Book(); if (what == "team") h.Positions(); if (what == "end" && !h.end) h.End();
         h.Show(what);
         if (what == "heroes") h.places["back"] = h.galleryBack; if (what == "hero") h.places["back"] = h.bookBack;
-        Fx.Paused = what is "pause" or "heroes" or "hero" or "team"; if (what == "") h.fight.parent.gameObject.SetActive(true);
+        Fx.Paused = what is "pause" or "news" or "heroes" or "hero" or "team"; if (what == "") h.fight.parent.gameObject.SetActive(true);
     }
 
     /// <summary>One small picture of the fight, made soft; it lies behind the pages.</summary>
@@ -105,7 +106,7 @@ public partial class Hud : MonoBehaviour
             if (say) { bigRound.Text = Arena.Round.ToString(); bigFade.alpha = Mathf.Min(since * 6, 1) * Mathf.Min(1, (1.8f - since) * 4); small.text = Arena.Round % 5 == 0 ? "A giant is coming" : Arena.Round == 1 ? "Endless fight" : "Stronger enemies"; big.localScale = new Vector3(1 + .25f * Mathf.Pow(1 - Mathf.Min(1, since * 5), 2), 1, 1); }
             Call();
         }
-        Bars(lead, dt); Notices(dt);
+        Bars(lead, dt); Notices(dt); Newsy();
         // First the last fall is seen.
         if (Hero.Beaten) { ended += dt; if (ended > 2 && Page != "end") { Open("end"); endRound.Text = Arena.Round.ToString(); endBest.text = Arena.Round >= Arena.Best ? "Your best so far" : "Best: round " + Arena.Best; } } else ended = 0;
     }
