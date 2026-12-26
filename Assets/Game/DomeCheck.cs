@@ -63,7 +63,7 @@ public static class DomeCheck
                     while (h.Guarding && t < 3)
                     {
                         if (late && !came && t > .12f && late.Alive) { late.Put(at + Vector3.left * .4f); was[late] = late.transform.position; came = true; }
-                        if (t > blow) { blow += .12f; blows++; h.Nudge(Vector3.right * 6); h.Hurt(inside[0], new Fighter.Strike { damage = 20, push = 9, heavy = true, weight = 2 }, h.transform.position + Vector3.up * .8f); foreach (var x in Hero.Team) if (x != h && x.Alive && !x.Safe) x.Nudge(Flat(h.transform.position - x.transform.position)); }
+                        if (t > blow) { blow += .12f; blows++; h.Nudge(Vector3.right * 6); h.Hurt(inside[0], new Fighter.Strike { damage = h.BarrierFull > 0 ? 0 : 20, push = 9, heavy = true, weight = 2 }, h.transform.position + Vector3.up * .8f); foreach (var x in Hero.Team) if (x != h && x.Alive && !x.Safe) x.Nudge(Flat(h.transform.position - x.transform.position)); }
                         yield return null; if (!h.Guarding) break; t += Time.deltaTime;
                         slid = Mathf.Max(slid, Flat(h.transform.position - at).magnitude);
                         foreach (var f in Fighter.All)
