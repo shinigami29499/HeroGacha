@@ -32,12 +32,12 @@ public class Foe : Fighter
             float keep = wait > .35f ? 2.1f : 1.25f;
             foreach (var f in All)
                 if (f != this && f is Foe && f.Alive && Mathf.Sign(f.transform.position.x - transform.position.x) == Mathf.Sign(to.x) && Mathf.Abs(f.transform.position.x - hero.transform.position.x) < far) keep += .95f;
-            if (far > keep + .3f) walk = to.normalized * Mathf.Min(3.6f, (far - keep) / .36f);   // the last hop ends exactly there
+            if (far > keep + .1f) walk = to.normalized * (far > keep + 1 ? 3.4f : 2.2f);
             Face(to, 8);
         }
-        if (!Tick(Vector3.zero)) return;
+        if (!Tick(walk)) return;
         wait -= Time.deltaTime;
         if (hero.Alive && far < 1.9f && wait <= 0) { wait = Random.Range(1.2f, 2.6f); Fx.Warn(transform.position + Vector3.up * 1.7f); Begin(Punch); return; }
-        if (walk != Vector3.zero) Hop(walk); else if (!Hopping) Play("idle", .15f);
+        Play(walk.sqrMagnitude > 2 ? "run" : "idle", .15f);
     }
 }

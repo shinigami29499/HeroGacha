@@ -10,7 +10,7 @@ public class Sway : MonoBehaviour
         public Transform bone;
         public Quaternion rest;
         public Vector3 axis, tip, last;               // axis: rest direction to the tip in bone space
-        public float length, stiff, hang;             // hang: how much cloth falls straight down instead of following the thigh
+        public float length, stiff, hang, bend;             // hang: how much cloth falls straight down instead of following the thigh
     }
 
     readonly List<Link> links = new();
@@ -38,7 +38,7 @@ public class Sway : MonoBehaviour
                 var tip = c.childCount > 0 ? c.GetChild(0).localPosition : c.localPosition;
                 if (tip.sqrMagnitude > 1e-8f)
                 {
-                    var l = new Link { bone = c, rest = c.localRotation, axis = tip.normalized, stiff = cloth ? 140 : 70, hang = !cloth ? 0 : n.Contains("0_") && !n.Contains("coat") ? .25f : .75f };
+                    var l = new Link { bone = c, bend = n.StartsWith("hair_") ? .3f : 1.1f,   /* a long tail of many links must not fold upwards */ rest = c.localRotation, axis = tip.normalized, stiff = cloth ? 140 : 70, hang = !cloth ? 0 : n.Contains("0_") && !n.Contains("coat") ? .25f : .75f };
                     l.length = c.TransformVector(tip).magnitude;
                     l.tip = l.last = c.TransformPoint(tip);
                     links.Add(l);
@@ -82,7 +82,7 @@ public class Sway : MonoBehaviour
                 p = axis + off;
             }
             // A lock never folds back on itself.
-            p = root + Vector3.RotateTowards((want - root).normalized, (p - root).normalized, 1.1f, 0) * l.length;
+            p = root + Vector3.RotateTowards((want - root).normalized, (p - root).normalized, l.bend, 0) * l.length;
             l.tip = p;
             l.bone.rotation = Quaternion.FromToRotation(l.bone.TransformDirection(l.axis), p - root) * l.bone.rotation;
         }

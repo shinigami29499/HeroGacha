@@ -112,7 +112,7 @@ public static class Chibi
     }
 
     /// <summary>For the ink line: the mean direction of all corners at one spot, kept in the tangents. Corners of the other side of thin cloth do not count.</summary>
-    static void Round(Mesh mesh)
+    public static void Round(Mesh mesh)
     {
         Vector3[] v = mesh.vertices, n = mesh.normals;
         var spots = Enumerable.Range(0, v.Length).ToLookup(i => Vector3Int.RoundToInt(v[i] * 1e4f / Mathf.Max(mesh.bounds.size.magnitude, 1e-4f)));

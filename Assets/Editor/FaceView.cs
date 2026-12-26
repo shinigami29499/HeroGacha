@@ -34,8 +34,8 @@ public static class FaceView
         for (int i = 0; i < 4; i++)
         {
             hero.transform.rotation = Quaternion.Euler(0, new[] { 180, 215, 260, 200 }[i], 0);
-            float high = i < 3 ? .62f : 1.7f;
-            var mid = i < 3 ? head.position + Vector3.up * .16f : hero.transform.position + Vector3.up * .72f;
+            float high = i < 3 ? .62f : 1.9f;
+            var mid = i < 3 ? head.position + Vector3.up * .16f : hero.transform.position + Vector3.up * .84f;
             cam.transform.SetPositionAndRotation(mid + Vector3.back * (high / 2 / Mathf.Tan(6 * Mathf.Deg2Rad)), Quaternion.identity);
             cam.Render();
             RenderTexture.active = tex;

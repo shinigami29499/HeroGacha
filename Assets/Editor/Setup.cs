@@ -28,10 +28,10 @@ public static class Setup
         Directory.CreateDirectory(Out);
         AssetDatabase.Refresh();
         Pipeline();
-        var hero = Vrm.Load(Out);
-        if (hero) Chibi.SizesForOwnHero(); else hero = FindHero();
+        var hero = Guest.Load(Out); bool guest = hero;                    // a guest keeps her own size
+        if (!hero) { hero = Vrm.Load(Out); if (hero) Chibi.SizesForOwnHero(); else hero = FindHero(); }
         if (!hero) { Debug.LogError("No humanoid hero found. Import one first (Asset Store: Unity-Chan! Model)."); return; }
-        original = hero; hero = Chibi.Make(hero, Out);
+        original = hero; if (!guest) hero = Chibi.Make(hero, Out);
         Skeleton();
         var clips = Names.Select(n => (n.state, clip: Import(n.state, n.words))).Where(x => x.clip).ToList();
         var missing = Names.Select(n => n.state).Except(clips.Select(c => c.state)).ToArray();
@@ -50,13 +50,10 @@ public static class Setup
             if (state == "idle") machine.defaultState = s;
         }
 
-        // The recorded dodge is a hop: crouch, spring, fly, land. Its middle part is played once for every hop.
-        var spring = clips.FirstOrDefault(c => c.state == "dodge").clip;
-        if (spring) { var s = machine.AddState("hop"); s.motion = spring; s.mirrorParameterActive = true; s.mirrorParameter = "Mirror"; s.iKOnFeet = true; }
+        var layers = controller.layers; layers[0].iKPass = true; controller.layers = layers;        // Fighter lowers the body while running
 
         var set = ScriptableObject.CreateInstance<MoveSet>();
         set.moves = clips.Select(c => Measure(hero, c.state, c.clip)).ToArray();
-        if (spring) set.moves = set.moves.Append(new MoveSet.Move { name = "hop", length = spring.length }).ToArray();
         AssetDatabase.CreateAsset(set, Out + "/Moves.asset");
         foreach (var m in set.moves) Debug.Log($"{m.name}: {m.length:0.00}s, hit at {m.impact:0.00}s with {m.limb}, reach {m.reach:0.00}m, pace {m.pace:0.00}m/s");
 
@@ -280,6 +277,7 @@ public static class Setup
             r.sharedMaterials = r.sharedMaterials.Select(old =>
             {
                 if (!old) return null;
+                if (Guest.Owns(old)) return Mat($"{name}-{old.name}", "Game/Toon", m => Guest.Colour(m, old.name, old.GetTexture("_BaseMap"), foe));
                 if (Vrm.Owns(old)) return Mat($"{name}-{old.name}", "Game/Toon", m => Vrm.Colour(m, old.name, Vrm.Picture(old), foe));
                 var tex = Picture(original, old);
                 bool iris = Regex.IsMatch(old.name, "^eye_[LR]"), lash = Regex.IsMatch(old.name, "eyeline");

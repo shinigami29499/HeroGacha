@@ -24,9 +24,9 @@ public class Fighter : MonoBehaviour
 
     Strike strike;
     float freeze, stun, fall;
-    Vector3 push, hopWay;
-    float hop = -1;                                   // 0..1 inside one hop, below 0: on the ground
-    const float HopTime = .36f, HopFrom = .24f, HopTo = .78f, Leave = .17f, Touch = .85f;   // From, To: part of the recorded dodge; Leave, Touch: when the feet are off the ground
+    Vector3 push;
+    float low;                                        // 0..1, how deep she is in the running posture
+    const float Drop = .19f, Lean = 33;               // share of the leg length the hips sink, degrees the body leans forward
     string current;
 
     /// <summary>How one attack is played: seconds before the hit, seconds after it, strength.</summary>
@@ -84,17 +84,25 @@ public class Fighter : MonoBehaviour
         Play(s.name, .09f, Mathf.Max(clock, .0001f));
     }
 
-    protected bool Hopping => hop >= 0;
-
-    /// <summary>Travel goes in hops. A hop that has begun is finished, except when she turns round. way: wanted mean speed.</summary>
-    protected void Hop(Vector3 way)
+    /// <summary>The recorded run is upright. The hips sink and the body leans forward; the feet stay where the recording has them, so the knees bend more.</summary>
+    void OnAnimatorIK(int layer)
     {
-        if (hop >= 0 && way.x * hopWay.x > 0 || !Has("hop")) return;
-        hop = 0; hopWay = way; current = null;
-        Play("hop", .05f, HopFrom * set.Find("hop").length);
+        low = Mathf.MoveTowards(low, current == "run" && move == null && stun <= 0 ? 1 : 0, Time.deltaTime * 7);
+        float w = Mathf.SmoothStep(0, 1, low);
+        var feet = new[] { AvatarIKGoal.LeftFoot, AvatarIKGoal.RightFoot };
+        foreach (var f in feet)
+        {
+            body.SetIKPosition(f, body.GetIKPosition(f)); body.SetIKRotation(f, body.GetIKRotation(f));
+            body.SetIKPositionWeight(f, w); body.SetIKRotationWeight(f, w);
+        }
+        body.SetLookAtWeight(w * .75f, 0, 1);
+        if (w <= 0) return;
+        Vector3 ahead = transform.forward;
+        float leg = body.GetBoneTransform(HumanBodyBones.LeftUpperLeg).position.y - transform.position.y;
+        body.bodyPosition += (Vector3.down * Drop + ahead * .05f) * (leg * w);
+        body.bodyRotation = Quaternion.AngleAxis(Lean * w, Vector3.Cross(Vector3.up, ahead)) * body.bodyRotation;
+        body.SetLookAtPosition(body.bodyPosition + ahead * 6 + Vector3.back * 2 + Vector3.up * .35f);        // eyes on the enemy, face a little to us
     }
-
-    protected void Stay() => hop = -1;
 
     protected void Cancel() { move = null; body.speed = 1; }
 
@@ -133,8 +141,6 @@ public class Fighter : MonoBehaviour
 
         push = Vector3.Lerp(push, Vector3.zero, 1 - Mathf.Exp(-7 * dt));
         bool free = true;
-        float lift = -1;
-        if (stun > 0 || move != null) hop = -1;
         if (stun > 0)
         {
             stun -= dt; free = false; body.speed = 1; walk = Vector3.zero;
@@ -155,18 +161,10 @@ public class Fighter : MonoBehaviour
             }
             else if (clock >= move.impact + Mathf.Min(move.length - move.impact, .6f)) { Cancel(); free = true; }
         }
-        else if (hop >= 0)
-        {
-            body.speed = (HopTo - HopFrom) * set.Find("hop").length / HopTime;
-            hop += dt / HopTime;
-            float air = Mathf.Clamp01((hop - Leave) / (Touch - Leave));
-            walk = hopWay * (air > 0 && air < 1 ? 1.36f : .3f);                // fast in the air, almost still on the ground, so no foot slides
-            lift = 4 * air * (1 - air) * Mathf.Lerp(.07f, .2f, hopWay.magnitude / 5);
-            if (hop >= 1) hop = -1;
-        }
-        else { body.speed = 1; walk = Vector3.zero; }
+        // Running legs move as fast as the body travels, so the feet do not slide.
+        else body.speed = current == "run" && set.Find("run").pace > .5f ? Mathf.Clamp(walk.magnitude / set.Find("run").pace, .5f, 1.6f) : 1;
 
-        fall = lift >= 0 && dt > 0 ? (lift + walker.skinWidth * .1f - transform.position.y) / dt : walker.isGrounded ? -1 : Mathf.Min(fall, 0) - 20 * dt;
+        fall = walker.isGrounded ? -1 : fall - 20 * dt;
         var go = walk + push; go.z = 0;
         if (!Safe) go.x += Apart();
         walker.Move((go + Vector3.up * fall) * dt);
