@@ -14,7 +14,9 @@ The lines are the patch notes, for players: short, plain, one to six lines of at
 2. The commit is checked out in a second, clean copy, `E:\Project\HeroGacha-Build`, a worktree of this repository. `Assets/Moves` is copied there, because it is not in Git. `Assets/Guest` and the assistant package never get there.
 3. A Unity without a window builds there (`Release.Batch` in `Assets/Editor/Release.cs`): first the fight as always (`Setup.Build`), then the file: IL2CPP, ARM64, landscape.
 4. The script signs the file and checks it: key, package `com.herogacha.game`, version, not a test build, only ARM64, no loose models or logs.
-5. It is copied to the owner's Google Drive of 400 GB, `I:\My Drive\HeroGacha\App versions` (owner, 27 December 2026: "I just need to u sent the apk in my drive"). Every build stays there. Google uploads it by itself. Nothing else is written, and never anything of ShinigaCim.
+5. It goes into the owner's Google Drive of 400 GB (owner, 27 December 2026: "I just need to u sent the apk in my drive", "make sure the apk in orgranzied folder"). Google uploads it by itself. Nothing outside `I:\My Drive\HeroGacha` is touched, and never anything of ShinigaCim.
+   - `Latest\HeroGacha.apk`: always the newest one.
+   - `App versions\1.12 (2026-12-27)\`: one folder for each version with `HeroGacha-1.12.apk` and `What is new.txt`. They are never deleted.
 
 If a step fails, it says `NOT RELEASED`, and the version does not change. Unity's log: `E:\Project\HeroGacha-Build\Logs\apk.log`. What the game consists of: `Build\contents.txt` in the same copy.
 
@@ -141,7 +143,7 @@ GitHub releases of our private repository need a sign-in on the phone, so they d
 
 ## The first time on a phone
 
-Open the Google Drive app, folder `HeroGacha / App versions`, and tap the newest file. Android asks once whether Google Drive may install apps. A newer file is installed the same way, over the old one; the progress stays. Play Protect may warn about an unknown app.
+Open the Google Drive app, folder `HeroGacha / Latest`, and tap `HeroGacha.apk`. Android asks once whether Google Drive may install apps. A newer file is installed the same way, over the old one; the progress stays. Play Protect may warn about an unknown app.
 
 ## What must not go out
 

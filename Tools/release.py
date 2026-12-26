@@ -5,7 +5,7 @@ It builds that commit in a second, clean copy of the project, signs it, checks i
 If anything fails, the version stays. How it all fits together: RELEASE.md."""
 import ctypes, hashlib, json, os, re, shutil, subprocess, sys, time, urllib.request, zipfile
 
-MAIN, COPY, PLACE, DRIVE = "E:/Project/HeroGacha", "E:/Project/HeroGacha-Build", "E:/Project/HeroGacha-Releases", "I:/My Drive/HeroGacha/App versions"
+MAIN, COPY, PLACE, DRIVE = "E:/Project/HeroGacha", "E:/Project/HeroGacha-Build", "E:/Project/HeroGacha-Releases", "I:/My Drive/HeroGacha"
 # The same key as ShinigaCim: the test key of this PC. Its password is known to everybody ("android"), the file itself is what counts. Phones only take updates made with it, so a changed one is noticed here.
 KEY, FINGERPRINT = os.path.expanduser("~/.android/debug.keystore").replace("\\", "/"), "46f355ab8d09850619b06e23c9f5cee413a681b47dcb6cc4792b419aadb2a5cc"
 # Only if this file ever holds the https address of a note, the phones are told as well, through PLACE (RELEASE.md, "A server later"). Without it nothing but the drive is written and the game asks nobody.
@@ -18,6 +18,7 @@ PACKAGE, KEEP, FREE_GB, MINUTES = "com.herogacha.game", 5, 6, 90
 # What the open window writes by itself. The scene and the stage are built anew in the copy; the assistant in Packages must stay out.
 UNITYS = re.compile(r"^(Assets/Scenes/|Assets/Stage/Arena\.asset|ProjectSettings/|Packages/)|\.meta$")
 OURS = re.compile(r"^HeroGacha-1\.([1-9]\d{0,5})\.apk$")
+FOLDER = re.compile(r"^1\.([1-9]\d{0,5}) \([\d-]+\)$")          # "1.12 (2026-12-27)"
 
 
 class Stop(Exception):
@@ -79,9 +80,9 @@ def missing():
                        (ANDROID + "/SDK/platform-tools", "Android SDK of Unity"), (TOOLS + "/lib/apksigner.jar", "apksigner"), (JAVA, "Java"), (KEY, "the key of this PC")]:
         if not os.path.exists(path):
             out.append(f"missing: {what}: {path}")
-    if not os.path.isdir(os.path.dirname(os.path.dirname(DRIVE))):
+    if not os.path.isdir(os.path.dirname(DRIVE)):
         out.append(f"the Google Drive is not there: {DRIVE}")
-    elif shutil.disk_usage(os.path.dirname(os.path.dirname(DRIVE))).free < 2**30:
+    elif shutil.disk_usage(os.path.dirname(DRIVE)).free < 2**30:
         out.append("less than 1 GB free in the Google Drive")
     if free_memory() < FREE_GB:
         out.append(f"only {free_memory():.1f} GB of memory free, {FREE_GB} are needed: no test in the Unity window meanwhile, close what is not needed")
@@ -98,9 +99,10 @@ def missing():
     return out
 
 
-def newest(*folders):
+def newest():
     """The highest build that was ever handed out, so that no number comes twice."""
-    return max((int(m[1]) for d in folders if os.path.isdir(d) for f in os.listdir(d) if (m := OURS.match(f))), default=0)
+    names = [(p, f) for d, p in ((DRIVE + "/App versions", FOLDER), (PLACE, OURS)) if os.path.isdir(d) for f in os.listdir(d)]
+    return max((int(m[1]) for p, f in names if (m := p.match(f))), default=0)
 
 
 def fresh_copy(commit, version, notes):
@@ -201,14 +203,47 @@ def publish(apk, version, notes, place=PLACE):
     return note
 
 
-def to_drive(apk, version, drive=DRIVE):
-    """The owner's Google Drive of 400 GB keeps every build."""
-    os.makedirs(drive, exist_ok=True)
-    file = f"{drive}/HeroGacha-{version['name']}.apk"
-    shutil.copyfile(apk, file + ".part")
-    need(sha256(file + ".part") == sha256(apk), "the copy in the drive differs from the file")
-    os.replace(file + ".part", file)
-    return file
+def rename(old, new):
+    """Google Drive may still hold a new file for a moment."""
+    for wait in (1, 2, 4, 8, 0):
+        try:
+            return os.replace(old, new)
+        except PermissionError:
+            if not wait:
+                raise
+            time.sleep(wait)
+
+
+def same(copy, apk):
+    need(os.path.getsize(copy) == os.path.getsize(apk) and sha256(copy) == sha256(apk), f"the copy in the drive differs from the file: {copy}")
+
+
+def to_drive(apk, version, news):
+    """The owner's Google Drive of 400 GB: one folder for each version, which stays for ever, and the newest one again in Latest.
+    Everything gets its real name only when it is complete. Nothing outside HeroGacha is touched."""
+    today, name = time.localtime(), version["name"]
+    folder = f"{DRIVE}/App versions/{name} ({time.strftime('%Y-%m-%d', today)})"
+    need(not os.path.exists(folder), f"{folder} is there already")
+    part = folder + ".part"
+    need(not os.path.exists(part), f"{part} is left from a release that was cut off; take it away first")
+    os.makedirs(part)
+    try:
+        shutil.copyfile(apk, f"{part}/HeroGacha-{name}.apk")
+        same(f"{part}/HeroGacha-{name}.apk", apk)
+    except (OSError, Stop):
+        shutil.rmtree(part, ignore_errors=True)          # only what was made here a moment ago
+        raise
+    with open(part + "/What is new.txt", "w", encoding="utf-8", newline="\r\n") as f:
+        f.write(f"Hero Gacha {name}\n{today.tm_mday} {time.strftime('%B %Y', today)}\n\nWhat is new:\n" + "".join(f"- {l}\n" for l in news))
+    rename(part, folder)
+    same(f"{folder}/HeroGacha-{name}.apk", apk)
+    latest = DRIVE + "/Latest/HeroGacha.apk"
+    os.makedirs(DRIVE + "/Latest", exist_ok=True)
+    shutil.copyfile(apk, latest + ".part")
+    same(latest + ".part", apk)
+    rename(latest + ".part", latest)
+    same(latest, apk)
+    return f"{folder}\n              {latest}"
 
 
 def heard(note):
@@ -230,7 +265,7 @@ def main(args):
     need(not out, "\n".join(out))
     commit = git("rev-parse", "HEAD")
     with open(MAIN + "/version.json", encoding="utf-8") as f:
-        build = max(json.load(f)["build"], newest(DRIVE, PLACE)) + 1
+        build = max(json.load(f)["build"], newest()) + 1
     version = {"build": build, "name": f"1.{build}"}
     print(f"Building {version['name']} from {commit[:7]}", flush=True)
     began = time.time()
@@ -243,7 +278,7 @@ def main(args):
     sign(raw, signed)
     entries = check(signed, build, version["name"])
     size = os.path.getsize(signed)
-    there = to_drive(signed, version)
+    there = to_drive(signed, version, args)
     note = publish(signed, version, notes) if link() else None
     with open(MAIN + "/version.json", "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(version, separators=(",", ":")) + "\n")
@@ -253,7 +288,8 @@ def main(args):
     for kind, size in groups(entries):
         print(f"  {size / 2**20:6.1f} MB  {kind}")
     print("  The largest pictures and models: " + COPY + "/Build/contents.txt")
-    print("In the drive: " + there + " (Google uploads it by itself, that can take some minutes)")
+    print("In the drive: " + there)
+    print("Google uploads both by itself, that can take some minutes.")
     if note:
         print("The phones can load it." if heard(note) else "WARNING: the server does not hand it out yet. The file is ready in " + PLACE)
     git("commit", "-q", "-m", f"Version {version['name']}: {args[0]}\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>", "--", "version.json", NOTES)
