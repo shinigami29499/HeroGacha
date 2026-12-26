@@ -27,16 +27,6 @@ public class Fx : MonoBehaviour
         var draw = sparks.GetComponent<ParticleSystemRenderer>();
         draw.renderMode = ParticleSystemRenderMode.Stretch; draw.velocityScale = .04f; draw.lengthScale = 1; draw.sharedMaterial = glow;
 
-        // Embers and ash that rise, so the air is never empty.
-        var dust = new GameObject("Dust").AddComponent<ParticleSystem>();
-        dust.Stop();
-        var d = dust.main; d.startLifetime = 7; d.startSpeed = .12f; d.gravityModifier = -.006f; d.startSize = new ParticleSystem.MinMaxCurve(.012f, .035f); d.prewarm = true; d.maxParticles = 160;
-        d.startColor = new Color(1, .16f, .1f, .8f); d.simulationSpace = ParticleSystemSimulationSpace.World;
-        var rate = dust.emission; rate.rateOverTime = 20;
-        var box = dust.shape; box.shapeType = ParticleSystemShapeType.Box; box.scale = new Vector3(30, 3.4f, 6); box.position = new Vector3(0, 1.7f, 1.5f);
-        dust.GetComponent<ParticleSystemRenderer>().sharedMaterial = glow;
-        dust.Play();
-
         trail = new GameObject("Trail").AddComponent<TrailRenderer>();
         trail.time = .13f; trail.minVertexDistance = .02f; trail.sharedMaterial = glow; trail.emitting = false;
         trail.widthCurve = new AnimationCurve(new Keyframe(0, .06f), new Keyframe(1, 0));

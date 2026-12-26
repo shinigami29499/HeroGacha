@@ -26,8 +26,11 @@ public class Cloth : MonoBehaviour
     readonly List<Sheet> sheets = new();
     Matrix4x4 before;
 
+    Fighter figure;
+
     void Start()
     {
+        figure = GetComponent<Fighter>();
         var body = GetComponent<Animator>();
         Limb L(HumanBodyBones a, HumanBodyBones b, float r, float longer = 0) => new() { a = body.GetBoneTransform(a), b = body.GetBoneTransform(b), radius = r, longer = longer };
         var legs = new[]
@@ -55,8 +58,9 @@ public class Cloth : MonoBehaviour
 
     void LateUpdate()
     {
-        float dt = Mathf.Min(Time.deltaTime, 1 / 30f);
+        float dt = Mathf.Min(figure.Drawn, .1f);
         if (dt <= 0) return;
+        int steps = Mathf.CeilToInt(dt * 120 - .01f);
         var carry = transform.localToWorldMatrix * before.inverse;
         bool flip = Vector3.Dot(before.GetColumn(2), transform.forward) < 0;
         before = transform.localToWorldMatrix;
@@ -69,7 +73,7 @@ public class Cloth : MonoBehaviour
                 s.now[i] = Vector3.Lerp(s.now[i], carry.MultiplyPoint3x4(s.now[i]), along); s.last[i] = Vector3.Lerp(s.last[i], carry.MultiplyPoint3x4(s.last[i]), along);
                 if ((s.now[i] - s.aim[i]).sqrMagnitude > .6f) s.now[i] = s.last[i] = s.aim[i];
             }
-            Step(s, dt / 2); Step(s, dt / 2);
+            for (int k = 0; k < steps; k++) Step(s, dt / steps);
             for (int i = 0; i < s.now.Length; i++)
             {
                 bool tip = i % s.rows == s.rows - 1;

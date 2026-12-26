@@ -1,4 +1,4 @@
-// Flat painted shadow under a fighter. Always faces the camera, so it costs one small quad and no shadow map.
+// Soft painted shadow under a fighter. Always faces the camera, so it costs one small quad and no shadow map.
 Shader "Game/Blob"
 {
     SubShader
@@ -20,7 +20,7 @@ Shader "Game/Blob"
                 o.p = TransformWorldToHClip(w + float3(o.q.x * .5, o.q.y * .085, 0));
                 return o;
             }
-            half4 frag(V i) : SV_Target { return half4(.012, .01, .025, step(dot(i.q, i.q), 1) * .72); }
+            half4 frag(V i) : SV_Target { return half4(.03, .03, .06, smoothstep(1, .25, dot(i.q, i.q)) * .62); }
             ENDHLSL
         }
     }

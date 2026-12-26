@@ -25,6 +25,7 @@ public class Fighter : MonoBehaviour
     Strike strike;
     float freeze, stun, fall;
     Vector3 push;
+    float calm;                                       // 0..1, standing: the head comes up, or the fringe hides the face
     float low;                                        // 0..1, how deep she is in the running posture
     const float Drop = .19f, Lean = 33;               // share of the leg length the hips sink, degrees the body leans forward
     string current;
@@ -41,7 +42,7 @@ public class Fighter : MonoBehaviour
     {
         body = GetComponent<Animator>();
         walker = GetComponent<CharacterController>();
-        body.applyRootMotion = false;
+        body.applyRootMotion = false; body.enabled = false;      // LateUpdate moves it, drawing by drawing
         Health = maxHealth;
     }
 
@@ -54,7 +55,7 @@ public class Fighter : MonoBehaviour
     {
         if (current == state && from == 0) return;
         if (!Has(state)) return;
-        current = state;
+        current = state; due = true;
         // Offsets in seconds are scaled by the animator speed of that moment, so shares of the clip are used instead.
         float now = body.GetCurrentAnimatorStateInfo(0).length;
         body.CrossFade(state, now > .05f && now < 30 ? blend / now : .05f, 0, from / set.Find(state).length);
@@ -69,7 +70,24 @@ public class Fighter : MonoBehaviour
         _ => HumanBodyBones.LeftFoot,
     });
 
-    void LateUpdate() => body.SetBool("Mirror", transform.forward.x < 0);
+    /// <summary>Seconds covered by the drawing made in this frame, 0 while the last one is held. Hair and cloth move only with a new drawing.</summary>
+    public float Drawn { get; private set; }
+    float held, pose;
+    bool due = true;
+
+    /// <summary>Poses are held for a moment like drawings, while the body still travels smoothly. Running needs more of them, or the feet seem to slide.</summary>
+    void LateUpdate()
+    {
+        bool left = transform.forward.x < 0;
+        if (body.GetBool("Mirror") != left) { body.SetBool("Mirror", left); due = true; }
+        held += Time.deltaTime; pose += Time.deltaTime * body.speed;
+        Drawn = 0;
+        if (!due && held < 1f / (current == "run" ? 24 : 15) - .002f) return;
+        Drawn = held;
+        float speed = body.speed;
+        body.speed = 1; body.Update(pose); body.speed = speed;
+        held = pose = 0; due = false;
+    }
 
     protected void Begin(Strike s)
     {
@@ -87,7 +105,8 @@ public class Fighter : MonoBehaviour
     /// <summary>The recorded run is upright. The hips sink and the body leans forward; the feet stay where the recording has them, so the knees bend more.</summary>
     void OnAnimatorIK(int layer)
     {
-        low = Mathf.MoveTowards(low, current == "run" && move == null && stun <= 0 ? 1 : 0, Time.deltaTime * 7);
+        low = Mathf.MoveTowards(low, current == "run" && move == null && stun <= 0 ? 1 : 0, Drawn * 7);
+        calm = Mathf.MoveTowards(calm, move == null && stun <= 0 && current is "idle" or "win" ? 1 : 0, Drawn * 4);
         float w = Mathf.SmoothStep(0, 1, low);
         var feet = new[] { AvatarIKGoal.LeftFoot, AvatarIKGoal.RightFoot };
         foreach (var f in feet)
@@ -95,13 +114,13 @@ public class Fighter : MonoBehaviour
             body.SetIKPosition(f, body.GetIKPosition(f)); body.SetIKRotation(f, body.GetIKRotation(f));
             body.SetIKPositionWeight(f, w); body.SetIKRotationWeight(f, w);
         }
-        body.SetLookAtWeight(w * .75f, 0, 1);
-        if (w <= 0) return;
+        body.SetLookAtWeight(Mathf.Max(w * .75f, calm * .7f), 0, 1);
         Vector3 ahead = transform.forward;
+        body.SetLookAtPosition(body.bodyPosition + ahead * 6 + Vector3.back * 2 + Vector3.up * .5f);        // eyes on the enemy, face a little to us
+        if (w <= 0) return;
         float leg = body.GetBoneTransform(HumanBodyBones.LeftUpperLeg).position.y - transform.position.y;
         body.bodyPosition += (Vector3.down * Drop + ahead * .05f) * (leg * w);
         body.bodyRotation = Quaternion.AngleAxis(Lean * w, Vector3.Cross(Vector3.up, ahead)) * body.bodyRotation;
-        body.SetLookAtPosition(body.bodyPosition + ahead * 6 + Vector3.back * 2 + Vector3.up * .35f);        // eyes on the enemy, face a little to us
     }
 
     protected void Cancel() { move = null; body.speed = 1; }

@@ -3,6 +3,7 @@
 #define GAME_NOISE
 float _Impact;                                        // set by Fx: 1 during the impact picture
 static const half3 ImpactBack = half3(.62, .015, .04);
+static const half3 StageFar = half3(.50, .58, .68);     // where floor and backdrop meet
 
 float Hash(float2 p) { p = frac(p * float2(.1031, .1030)); p += dot(p, p.yx + 33.33); return frac((p.x + p.y) * p.x); }
 float Noise(float2 p)

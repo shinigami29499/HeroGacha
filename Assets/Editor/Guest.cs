@@ -182,9 +182,9 @@ public static class Guest
     {
         bool hair = name.Contains("Hair"), face = Regex.IsMatch(name, "Face|Eye|expression");
         m.SetTexture("_BaseMap", picture); m.SetFloat("_Fighter", 1); m.renderQueue = 2010;
-        m.SetColor("_Tint", Color.white); m.SetFloat("_Grade", 0); m.SetFloat("_Dye", 0);
-        m.SetColor("_Shade", face ? new Color(.7f, .52f, .62f) : foe ? new Color(.2f, .2f, .3f) : new Color(.55f, .45f, .6f));
-        m.SetColor("_Rim", foe ? new Color(.12f, .8f, .72f, .6f) : new Color(1, .24f, .2f, .85f));
+        m.SetColor("_Tint", foe ? Color.white : new Color(1.2f, 1.17f, 1.17f)); m.SetFloat("_Grade", 0); m.SetFloat("_Dye", 0);
+        m.SetColor("_Shade", face ? new Color(.8f, .64f, .7f) : foe ? new Color(.2f, .2f, .3f) : new Color(.72f, .6f, .74f));
+        m.SetColor("_Rim", foe ? new Color(.12f, .8f, .72f, .6f) : new Color(1, .93f, .85f, .35f));
         m.SetFloat("_Void", foe ? 1 : 0); m.SetColor("_Crack", new Color(.08f, 1.5f, 1.25f)); m.SetFloat("_Dense", hair ? .1f : 1); m.SetFloat("_Eye", foe && name.Contains("Eye") ? 1 : 0);
         m.SetFloat("_Cutoff", .4f); m.SetFloat("_Line", face ? 0 : hair ? 1 : .7f); m.SetFloat("_Face", face ? 1 : 0);
     }

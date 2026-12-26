@@ -1,4 +1,4 @@
-// Meant to look drawn, not 3D: flat colours, one hard shadow at the far side, ink outline, scenery as cut-out shapes. Light enough for phones.
+// Meant to look drawn, not 3D: flat colours, one painted shadow at the far side, thin line in a darker tone of the colour beside it. Light enough for phones.
 Shader "Game/Toon"
 {
     Properties
@@ -14,7 +14,6 @@ Shader "Game/Toon"
         _Void ("Void body with glowing cracks", Range(0,1)) = 0
         [HDR] _Crack ("Crack glow", Color) = (.1,1.6,1.4,1)
         _Dense ("How many cracks", Range(0,1)) = 1
-        _Windows ("Building with windows", Range(0,1)) = 0
         _Eye ("Glowing eye", Range(0,1)) = 0
         _Fighter ("Fighter, not scenery", Range(0,1)) = 0
         _Cutoff ("Cut-out", Range(0,1)) = 0
@@ -32,7 +31,7 @@ Shader "Game/Toon"
         #include "Noise.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         CBUFFER_START(UnityPerMaterial)
-        float4 _BaseMap_ST; half4 _Tint, _Shade, _Accent, _Plain, _Rim, _Crack; half _Grade, _Dye, _Void, _Dense, _Windows, _Eye, _Fighter, _Cutoff, _Line, _Face, _Cover, _Shine; float _Front;
+        float4 _BaseMap_ST; half4 _Tint, _Shade, _Accent, _Plain, _Rim, _Crack; half _Grade, _Dye, _Void, _Dense, _Eye, _Fighter, _Cutoff, _Line, _Face, _Cover, _Shine; float _Front;
         CBUFFER_END
 
         // Fighters are drawn almost as a flat picture standing at z = 0: only a part of their depth is left.
@@ -40,7 +39,7 @@ Shader "Game/Toon"
         {
             float4 own = TransformWorldToHClip(w + normalize(_WorldSpaceCameraPos - w) * _Front);
             if (_Fighter < .5) return own;
-            float4 flat = TransformWorldToHClip(float3(w.xy, w.z * .4));
+            float4 flat = TransformWorldToHClip(float3(w.xy, w.z * .15));
             flat.z = own.z / own.w * flat.w;
             return flat;
         }
@@ -82,10 +81,10 @@ Shader "Game/Toon"
 
                 c.rgb = Recolour(c.rgb) * _Tint.rgb;
                 c.rgb = lerp(c.rgb, half3(.085, .08, .115), _Cover * step(i.bare, .5));
-                // One hard shadow, seen from the picture and not from the world: it stays at the lower left like in a drawing.
+                // One shadow with a slightly soft edge, seen from the picture and not from the world: it stays at the lower left like in a drawing.
                 float3 face = mul((float3x3)UNITY_MATRIX_V, n);
                 half turn = dot(face, float3(.5, .62, .6));
-                half lit = _Fighter > .5 ? max(_Face, step(.02, turn)) : .55 + .12 * step(.6, n.y);
+                half lit = _Fighter > .5 ? max(_Face, smoothstep(-.05, .09, turn)) : .55 + .12 * step(.6, n.y);
                 half3 o = c.rgb * lerp(_Shade.rgb, 1, lit);
                 // Painted light on the hair: one torn band around the head.
                 half band = abs(face.y - .55 + (Noise(i.uv * 16) - .5) * .16);
@@ -102,12 +101,6 @@ Shader "Game/Toon"
                 half rim = step(.74, edge) * step(.45, face.x) * _Fighter * (1 - _Face);
                 o += _Rim.rgb * rim * (.12 + light * .35) * _Rim.a;
                 o = lerp(o, _Crack.rgb * (.5 + light), _Eye);
-                // Rows of dead windows, very few still burning; mist lies at the foot of everything far away.
-                float2 room = i.w.xy * float2(3.2, 2.4), cell = floor(room), hole = abs(frac(room) - .5);
-                half window = step(hole.x, .27) * step(hole.y, .3) * step(.25, Hash(cell + 3)) * _Windows * step(.5, abs(n.z));
-                o = lerp(o, Hash(cell + 17) > .965 ? half3(2.2, .35, .2) : o * .35, window);
-                half far = saturate((i.w.z - 6) / 14) * (1 - _Fighter);
-                o = lerp(o, unity_FogColor.rgb, far * smoothstep(2.2, -.2, i.w.y) * .8);
                 return half4(MixFog(o, i.fog), 1);
             }
             ENDHLSL
@@ -129,7 +122,7 @@ Shader "Game/Toon"
                 V o; float3 w = TransformObjectToWorld(i.p.xyz);
                 float d = min(distance(w, _WorldSpaceCameraPos), 8);
                 // The line swells and thins like a pen stroke.
-                w += normalize(TransformObjectToWorldDir(i.round.xyz)) * _Line * (.0012 + .0008 * Noise(i.uv * 9)) * d;
+                w += normalize(TransformObjectToWorldDir(i.round.xyz)) * _Line * (.0006 + .0006 * Noise(i.uv * 9)) * d;
                 o.p = Flat(w); o.uv = TRANSFORM_TEX(i.uv, _BaseMap); o.fog = ComputeFogFactor(TransformWorldToHClip(w).z);
                 return o;
             }
@@ -138,7 +131,7 @@ Shader "Game/Toon"
                 clip(_Line - .01);
                 if (_Impact > .5) return 1;
                 half4 c = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
-                return half4(MixFog(Recolour(c.rgb) * _Tint.rgb * half3(.07, .05, .09), i.fog), 1);
+                return half4(MixFog(Recolour(c.rgb) * _Tint.rgb * lerp(half3(.26, .14, .18), .05, _Void), i.fog), 1);
             }
             ENDHLSL
         }

@@ -222,10 +222,9 @@ public static class Setup
         var p = ScriptableObject.CreateInstance<VolumeProfile>();
         AssetDatabase.CreateAsset(p, path);
         var tone = p.Add<Tonemapping>(); tone.mode.Override(TonemappingMode.Neutral);
-        var glow = p.Add<Bloom>(); glow.threshold.Override(1); glow.intensity.Override(.55f); glow.scatter.Override(.55f);
-        var grade = p.Add<ColorAdjustments>(); grade.postExposure.Override(.35f); grade.contrast.Override(20); grade.saturation.Override(-6);
-        var edge = p.Add<Vignette>(); edge.intensity.Override(.36f); edge.smoothness.Override(.55f); edge.color.Override(new Color(.01f, .01f, .03f));
-        p.Add<ChromaticAberration>().intensity.Override(.12f);
+        var glow = p.Add<Bloom>(); glow.threshold.Override(1); glow.intensity.Override(.3f); glow.scatter.Override(.55f);
+        var grade = p.Add<ColorAdjustments>(); grade.postExposure.Override(.2f); grade.contrast.Override(6); grade.saturation.Override(16);
+        var edge = p.Add<Vignette>(); edge.intensity.Override(.12f); edge.smoothness.Override(.55f); edge.color.Override(new Color(.01f, .01f, .03f));
         foreach (var c in p.components) AssetDatabase.AddObjectToAsset(c, p);
         EditorUtility.SetDirty(p);
         return p;
@@ -317,50 +316,12 @@ public static class Setup
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
         floor.transform.localScale = Vector3.one * 6;
-        floor.GetComponent<Renderer>().sharedMaterial = Mat("Floor", "Game/Ground", m => { m.SetColor("_Near", new Color(.12f, .13f, .17f)); m.SetColor("_Far", new Color(.36f, .27f, .33f)); });
-        var wall = Mat("Pillar", "Game/Toon", m => { m.SetColor("_Tint", new Color(.19f, .2f, .26f)); m.SetColor("_Shade", new Color(.3f, .3f, .42f)); m.SetColor("_Rim", new Color(.8f, .2f, .18f, .4f)); m.SetFloat("_Line", 0); });
-        var house = Mat("House", "Game/Toon", m => { m.SetColor("_Tint", new Color(.17f, .18f, .24f)); m.SetColor("_Shade", new Color(.3f, .3f, .42f)); m.SetColor("_Rim", Color.clear); m.SetFloat("_Line", 0); m.SetFloat("_Windows", 1); });
-        // A dead city in rows: they slide past at different speeds when the camera follows. Same numbers every time, so the place stays the same.
-        var dice = new System.Random(7);
-        float R(float a, float b) => a + (float)dice.NextDouble() * (b - a);
-        var city = new GameObject("City").transform;
-        void Block(Vector3 at, Vector3 size, Vector3 turn, Material mat, bool shadow = false)
-        {
-            var p = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            UnityEngine.Object.DestroyImmediate(p.GetComponent<Collider>());
-            p.transform.SetParent(city); p.transform.SetPositionAndRotation(at, Quaternion.Euler(turn)); p.transform.localScale = size;
-            var r = p.GetComponent<Renderer>(); r.sharedMaterial = mat;
-            r.shadowCastingMode = shadow ? ShadowCastingMode.On : ShadowCastingMode.Off;
-        }
-        // Towers: a few upright slabs of different height side by side, so the top is torn; bare rods and a hanging floor.
-        void Tower(float x, float z, float w, float h)
-        {
-            float lean = R(0, 1) < .25f ? R(-9, 9) : R(-1.5f, 1.5f);
-            var turn = Quaternion.Euler(0, 0, lean);
-            Vector3 At(float side, float up) => new Vector3(x, -.4f, z) + turn * new Vector3(side, up, 0);
-            int parts = dice.Next(3, 6);
-            for (int k = 0; k < parts; k++)
-            {
-                float tall = h * (k == parts / 2 ? 1 : R(.45f, .95f)), wide = w / parts;
-                Block(At((k + .5f) * wide - w / 2, tall / 2), new Vector3(wide * 1.02f, tall, w * R(.5f, .8f)), new Vector3(0, 0, lean), house);
-                for (int n = 0; n < 2; n++) Block(At((k + R(.1f, .9f)) * wide - w / 2, tall), new Vector3(.05f, R(.2f, .8f), .05f), new Vector3(0, 0, lean + R(-20, 20)), wall);
-            }
-            if (R(0, 1) < .5f) Block(At(w * .55f, h * R(.4f, .7f)), new Vector3(w * .6f, .1f, w * .4f), new Vector3(0, 0, lean - R(4, 24)), wall);
-        }
-        // Mostly low, so the black sun stays in sight; now and then one that reaches out of the picture.
-        float Tall(float low, float high, float giant) => R(0, 1) < .16f ? giant : R(low, high);
-        for (float x = -44; x < 44; x += R(3.4f, 6)) Tower(x, R(34, 38), R(2.2f, 4), Tall(1.6f, 3.4f, 7.5f));
-        for (float x = -36; x < 36; x += R(5, 10)) Tower(x, R(20, 24), R(1.6f, 2.6f), Tall(1.2f, 2.9f, 6.5f));
-        for (float x = -28; x < 28; x += R(7, 14)) Tower(x, R(9, 12), R(.9f, 1.5f), Tall(.6f, 1.7f, 5.5f));
-        // Rubble behind the fighters, and pieces hanging in the air as if gravity had stopped.
-        for (float x = -22; x < 22; x += R(.7f, 1.9f)) { float s = R(.18f, .62f); Block(new Vector3(x, s * .22f, R(2.4f, 4.4f)), new Vector3(s * R(1, 2.2f), s, s), new Vector3(R(-20, 20), R(0, 90), R(-32, 32)), wall); }
-        for (int k = 0; k < 34; k++) { float s = R(.08f, .5f); Block(new Vector3(R(-30, 30), R(2.4f, 5), R(8, 22)), new Vector3(s * R(1, 2.4f), s, s), new Vector3(R(0, 90), R(0, 90), R(0, 90)), wall); }
-
+        floor.GetComponent<Renderer>().sharedMaterial = Mat("Floor", "Game/Ground", _ => { });
         var sun = new GameObject("Sun").AddComponent<Light>();
         sun.type = LightType.Directional; sun.intensity = 1.2f; sun.color = new Color(.9f, .95f, 1); sun.shadows = LightShadows.None;
         sun.transform.rotation = Quaternion.Euler(48, -35, 0);
         RenderSettings.ambientMode = AmbientMode.Flat; RenderSettings.ambientLight = new Color(.5f, .56f, .7f);
-        RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogStartDistance = 14; RenderSettings.fogEndDistance = 58; RenderSettings.fogColor = new Color(.36f, .27f, .33f);
+        RenderSettings.fog = false;
 
         var cam = new GameObject("Camera") { tag = "MainCamera" }.AddComponent<Camera>();
         cam.clearFlags = CameraClearFlags.Skybox; RenderSettings.skybox = Mat("Sky", "Game/Sky", _ => { }); cam.fieldOfView = 42; cam.nearClipPlane = .1f;
