@@ -190,16 +190,7 @@ def lin():
     M = {"arm-far": lambda q: .016 * w(2, -.8) * step(.02, .25, q) + .020 * w(1, .8) * step(.35, .62, q), "arm-near": lambda q: -.013 * w(2, -.5) * step(.02, .25, q) + .024 * w(1, .2) * step(.33, .6, q) + .02 * w(1, 1.4) * step(.72, .9, q),
          "tassel-near": lambda q: .10 * (np.sin(TAU * 2 * U - .6 - q * 1.1) + .4 * np.sin(TAU * 3 * U - q * 1.6)) * step(0, .35, q), "tassel-far": lambda q: .10 * (np.sin(TAU * 2 * U - 1.4 - q * 1.1) + .4 * np.sin(TAU * 3 * U - .8 - q * 1.6)) * step(0, .35, q),
          "lock-left": lambda q: .17 * q ** .8 * (wind(.4 + 1.3 * q) + .35), "lock-right": lambda q: .14 * q ** .8 * (wind(.9 + 1.3 * q) + .1), "braid": lambda q: .135 * step(.05, .5, q) * (wind(.5 + 2.6 * q) - .25) * (1 + .5 * q)}
-    A = {n: c.load(n) for n in [*M, "body"]}; fire = c.load("fire-near")[..., 3]; mirror = np.zeros((H, W), np.float32); yy, xx = np.mgrid[0:H, 0:W]; mx, my = (98 - (xx - 616) / .78).astype(int), (1186 + (yy - 1166) / .78).astype(int); ok = (mx >= 0) & (mx < W) & (my >= 0) & (my < H); mirror[ok] = fire[my[ok], mx[ok]]
-    # ---- only the painted white edges take the red of the fire, where they face it
-    sm = lambda a: sized(a, W // 4, H // 4)[..., 0]; bg = lambda a: sized(a, W, H)[..., 0]; her = np.zeros((H, W), np.float32)
-    for a in A.values(): her = her * (1 - a[..., 3]) + a[..., 3]
-    glow = np.zeros((H, W), np.float32); gx, gy = np.meshgrid(np.arange(60, 1990, 6.), np.arange(170, 330, 6.)); q = dragon(gx.ravel(), gy.ravel())[:, round(c.start * T) % T].astype(int); on = strip[gy.ravel().astype(int), gx.ravel().astype(int), 3] > .5; q = q[on]; q = q[(q[:, 0] >= 3) & (q[:, 0] < W - 3) & (q[:, 1] >= 3) & (q[:, 1] < H - 3)]
-    for i in range(-3, 4):
-        for k in range(-3, 4): glow[q[:, 1] + i, q[:, 0] + k] = 1
-    e = np.maximum(sm(glow), np.maximum(sm(fire), sm(mirror))); near = np.clip(bg(blur(e, 22)) * 2.6, 0, 1); f = blur(sm(her), 2.); ay, ax = np.gradient(f); ly, lx = np.gradient(blur(e, 15)); to = bg(blur(np.clip(.35 - (ax * lx + ay * ly) / np.maximum(np.hypot(ax, ay) * np.hypot(lx, ly), 1e-5), 0, 1), 1.2)); red = np.clip(near * to * 1.25, 0, 1)[..., None]
-    face = (step(232, 244, X) * (1 - step(378, 390, X)) * step(285, 297, Y) * (1 - step(428, 440, Y)))[..., None]
-    for n, a in A.items(): col = a[..., :3] / np.maximum(a[..., 3:], .01); white_ = step(.60, .86, col.min(-1, keepdims=True)) * (1 - face); a[..., :3] = np.clip(a[..., :3] * (1 - white_ * (1 - (np.array([.93, .90, .88]) * (1 - red) + np.array([1., .60, .40]) * red))), 0, 1)
+    A = {n: c.load(n) for n in [*M, "body"]}; fire = c.load("fire-near")[..., 3]; sm = lambda a: sized(a, W // 4, H // 4)[..., 0]; bg = lambda a: sized(a, W, H)[..., 0]          # her painted white edges stay white: no light of the fire on her (owner)
     # ---- she herself, in the order of joints.json
     ends = {}; solid = np.maximum(A["body"][..., 3], np.maximum(A["arm-near"][..., 3], A["arm-far"][..., 3]))
     for n in c.j["order"]:
