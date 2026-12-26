@@ -218,5 +218,5 @@ public partial class Hud
     /// <summary>Only for checks: how this text would be broken into lines.</summary>
     public static Passage Try(string text, float width, float size) => Passage.Lay(text, Kit.Of(one.shown), width, size, one.ruler);
     /// <summary>Only for checks: a place on the page in points of the glass.</summary>
-    public static Vector2 OnGlass(Vector2 board) { var r = one.hint.board.rect; return one.hint.board.TransformPoint(new Vector3(r.xMin + board.x, r.yMax - board.y)); }
+    public static Vector2 OnGlass(Vector2 board) { if (!one || !one.hint || !one.hint.board) return default; var r = one.hint.board.rect; return one.hint.board.TransformPoint(new Vector3(r.xMin + board.x, r.yMax - board.y)); }
 }

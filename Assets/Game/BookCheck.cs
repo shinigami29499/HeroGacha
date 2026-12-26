@@ -28,32 +28,43 @@ public static class BookCheck
         }
         var marks = WordCheck.Run(log);
 
-        Hud.Turn(Job.Warrior); yield return null; yield return null; var pane = Hud.Held; var finger = new PointerEventData(EventSystem.current) { pointerId = 1 }; var hits = new List<RaycastResult>(); GameObject on = null;
+        Hint pane = null; int anew = 0; yield return Ready(); var finger = new PointerEventData(EventSystem.current) { pointerId = 1 }; var hits = new List<RaycastResult>(); GameObject on = null;
         void Down(Vector2 at) { finger.position = Hud.OnGlass(at); hits.Clear(); EventSystem.current.RaycastAll(finger, hits); on = hits.Count == 0 ? null : ExecuteEvents.ExecuteHierarchy(hits[0].gameObject, finger, ExecuteEvents.pointerDownHandler); }
         void Move(Vector2 at) { finger.position = Hud.OnGlass(at); if (on) ExecuteEvents.Execute(on, finger, ExecuteEvents.dragHandler); }
         void Up() { if (on) ExecuteEvents.Execute(on, finger, ExecuteEvents.pointerUpHandler); on = null; }
         IEnumerator Wait(float seconds) { int i = 0; for (float t = 0; t < seconds || i < 8; t += Time.unscaledDeltaTime, i++) yield return null; }
         IEnumerator Opened() { int i = 0; for (float t = 0; (t < 1.5f || i < 30) && pane.Shown == null; t += Time.unscaledDeltaTime, i++) yield return null; }
 
-        // Every marked word, by a finger beside its middle.
-        var done = new HashSet<int>(); int fine = 0; string seen = "";
-        foreach (var w in pane.words)
+        // The page of the warrior, looked up anew each time: it may have been made anew meanwhile, by a real finger or mouse on the glass or by a scene that was loaded.
+        IEnumerator Ready()
         {
-            if (!done.Add(w.group)) continue; seen += " " + w.id; var at = w.at.center + new Vector2(0, 12); Down(at); bool caught = on == pane.gameObject; yield return Opened(); string open = pane.Shown; var p = pane.Place; bool inside = Inside(pane.View, p), free = Free(p, at, pane.words, w.group);
-            yield return Wait(.15f); bool drawn = pane.panel.gameObject.activeSelf && pane.fade.alpha > .99f; Up(); bool shut = pane.Shown == null; yield return Wait(.2f); shut &= pane.Clear;
+            if (pane && pane.Whole && pane == Hud.Held && Hud.Page == "hero" && Hud.Shown == Job.Warrior) yield break;
+            if (pane is not null) { anew++; log.WriteLine($"hold: the page was made anew or left meanwhile, now {(Hud.Page == "" ? "fight" : Hud.Page)} of {Hud.Shown}, paused {Fx.Paused}; opened again"); }
+            do { Hud.Turn(Job.Warrior); yield return null; yield return null; pane = Hud.Held; } while (!pane || !pane.Whole);
+        }
+        bool Same() => pane && pane.Whole && pane == Hud.Held && Hud.Page == "hero";
+
+        // Every marked word, by a finger beside its middle. A word during which the page went is tried once more.
+        var done = new HashSet<int>(); int fine = 0; string seen = "";
+        var all_ = new List<Hint.Word>(pane.words); for (int k = 0; k < all_.Count; k++)
+        {
+            var w = all_[k]; if (!done.Add(w.group)) continue; yield return Ready(); var at = w.at.center + new Vector2(0, 12); Down(at); bool caught = on == pane.gameObject; yield return Opened(); string open = pane.Shown; var p = pane.Place; bool inside = Inside(pane.View, p), free = Free(p, at, pane.words, w.group);
+            yield return Wait(.15f); bool drawn = pane.Whole && pane.panel.gameObject.activeSelf && pane.fade.alpha > .99f; Up(); bool shut = pane.Shown == null; yield return Wait(.2f); shut &= pane.Clear; if (!Same() && anew < 5) { done.Remove(w.group); k--; continue; } seen += " " + w.id;
             if (caught && open == w.id && inside && free && drawn && shut) fine++; else log.WriteLine($"hold {w.id}: caught {caught}, opened {open ?? "nothing"}, inside {inside}, beside word and finger {free}, drawn {drawn}, closed {shut} WRONG");
         }
         log.WriteLine($"hold: {fine} of {done.Count} marked words explain themselves:{seen} {Say(fine == done.Count && fine > 0)}");
 
         // A short tap; sliding; the back button while a panel is open.
+        yield return Ready();
         if (pane.words.Count > 1)
         {
             var a = pane.words[0]; var b = pane.words.Find(w => w.id != a.id && w.group != a.group); Down(a.at.center); yield return null; Up(); yield return Wait(Hint.Hold + .2f); log.WriteLine($"hold, short tap opens nothing {Say(pane.Clear)}");
             Down(a.at.center); yield return Opened(); string first = pane.Shown; Move(b.at.center); string then = pane.Shown; Up(); yield return Wait(.2f); log.WriteLine($"hold, sliding from {first} to {then} {Say(first == a.id && then == b.id && pane.Shown == null)}");
-            Down(a.at.center); yield return Opened(); bool was = pane.Shown != null; string back = touch("back"); yield return null; bool gone = pane.Clear; Up(); touch("heroWarrior"); yield return null; yield return null; log.WriteLine($"hold, {back} while a panel is open: closed {Say(was && gone && pane.Clear)}");
+            Down(a.at.center); yield return Opened(); bool was = pane.Shown != null; string back = touch("back"); yield return null; bool gone = pane.Clear; Up(); touch("heroWarrior"); yield return null; yield return null; pane = Hud.Held; log.WriteLine($"hold, {back} while a panel is open: closed {Say(was && gone && pane && pane.Clear)}");
         }
 
         // The place of the panel for every word and every explanation on other glasses, also with the finger at the edge of the word.
+        yield return Ready();
         foreach (var (name, wide, high) in new[] { ("16:9", 1920f, 1080f), ("20:9", 2400f, 1080f), ("4:3", 1920f, 1440f) })
         {
             var view = Hint.Shrink(new Rect(960 - wide / 2, 540 - high / 2, wide, high)); int all = 0, bad = 0;
@@ -66,7 +77,7 @@ public static class BookCheck
         }
 
         // Pictures of two explanations.
-        int n = 0; foreach (string id in new[] { "area", "stun" }) { var w = pane.words.Find(x => Glossary.Head(x.id) == id); if (w.id == null) { log.WriteLine($"picture of {id}: no such word WRONG"); continue; } Down(w.at.center); yield return Opened(); yield return Wait(.15f); yield return shot("explain" + ++n); Up(); yield return Wait(.2f); }
+        int n = 0; foreach (string id in new[] { "area", "stun" }) { yield return Ready(); var w = pane.words.Find(x => Glossary.Head(x.id) == id); if (w.id == null) { log.WriteLine($"picture of {id}: no such word WRONG"); continue; } Down(w.at.center); yield return Opened(); yield return Wait(.15f); yield return shot("explain" + ++n); Up(); yield return Wait(.2f); }
         log.WriteLine($"page, {touch("back")}"); yield return null; yield return null; log.WriteLine($"gallery, {touch("back")}, {Hud.Page} {Say(Hud.Page == "pause")}"); yield return null;
     }
 
