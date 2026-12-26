@@ -383,7 +383,7 @@ public class Autopilot : MonoBehaviour
         Fighter[] both = { hero, foe }; string[] names = { "hero", "enemy" };
         // First everything at once.
         for (int k = 0; k < 2; k++) if (both[k] && both[k].Alive) { var f = both[k]; var by = both[1 - k]; f.Ignite(by, 8, k == 0 ? 4 : 3); f.Poison(by, 9, k == 0 ? 4 : 3); f.Stagger(Vector3.zero, 2.4f); }
-        yield return Wait(.3f); Look("start"); yield return shot("status0");
+        yield return Wait(.3f); yield return Even(); Look("start"); yield return shot("status0");
         // A shorter stun changes nothing, a longer one takes over.
         for (int k = 0; k < 2; k++)
             if (both[k] && both[k].Alive && both[k].Dizzy)
@@ -392,28 +392,42 @@ public class Autopilot : MonoBehaviour
                 log.WriteLine($"status {names[k]}: shorter stun {(kept ? "ok" : "WRONG")}, longer stun {(longer ? "ok" : "WRONG")}");
             }
             else log.WriteLine($"status {names[k]}: stun over too early, second stun not tried");
+        // A weaker and shorter one changes nothing, a stronger one makes it stronger but not shorter.
+        for (int k = 0; k < 2; k++)
+            if (both[k] && both[k].Alive && both[k].Burning && both[k].Poisoned)
+            {
+                var f = both[k]; var by = both[1 - k]; float time = f.BurnTime, left = f.BurnLeft, sick = f.PoisonTime, ill = f.PoisonLeft; f.Ignite(by, .5f, .5f); f.Poison(by, .5f, .5f); bool kept = f.BurnTime == time && f.BurnLeft == left && f.PoisonTime == sick && f.PoisonLeft == ill;
+                f.Ignite(by, .5f, left / time + 1); bool strong = f.BurnTime == time && Mathf.Abs(f.BurnLeft - left - time) < .01f; log.WriteLine($"status {names[k]}: weaker burn and poison {(kept ? "ok" : "WRONG")}, stronger burn {(strong ? "ok" : "WRONG")}");
+            }
         var stun = new float[2]; var burn = new float[2]; var venom = new float[2]; for (int k = 0; k < 2; k++) if (both[k]) { stun[k] = both[k].StunLeft; burn[k] = both[k].BurnTime; venom[k] = both[k].PoisonTime; }
         float went = 0; for (float real = 0; went < 1 || real < .3f && went < 2; real += Time.unscaledDeltaTime) { went += Time.deltaTime; yield return null; }
         for (int k = 0; k < 2; k++)
         {
             if (!both[k] || !both[k].Alive) { log.WriteLine($"status {names[k]}: fell before the end"); continue; }
-            var f = both[k]; bool dots = Mathf.Abs(burn[k] - f.BurnTime - went) < .02f && Mathf.Abs(venom[k] - f.PoisonTime - went) < .02f; float ran = stun[k] - f.StunLeft;          // while a blow freezes the body the stun stands still too, so it may run less than the clock
+            var f = both[k]; const float fresh = 4; bool Ran(float was, float now) => now > was - went - .02f && now < Mathf.Max(was - went, fresh) + .02f; bool dots = Ran(burn[k], f.BurnTime) && Ran(venom[k], f.PoisonTime);          // fresh: the longest burn of a hero, who may hit in between; it may lengthen the time, never shorten it
+            float ran = stun[k] - f.StunLeft;          // while a blow freezes the body the stun stands still too, so it may run less than the clock
             log.WriteLine($"status {names[k]} after {went:0.00} s: burn {burn[k]:0.00} to {f.BurnTime:0.00}, poison {venom[k]:0.00} to {f.PoisonTime:0.00} {(dots ? "ok" : "WRONG")}, stun {stun[k]:0.00} to {f.StunLeft:0.00} {(ran > 0 && ran < went + .02f ? "ok" : "WRONG")}");
         }
-        Look("later"); yield return shot("status1");
-        for (int i = 0; i < 240 && (hero.Dizzy || foe && foe.Dizzy); i++) yield return null; yield return Wait(.35f); Look("after the stun"); yield return shot("status2");
+        yield return Even(); Look("later"); yield return shot("status1");
+        for (int i = 0; i < 240 && (hero.Dizzy || foe && foe.Dizzy); i++) yield return null; yield return Wait(.35f); yield return Even(); Look("after the stun"); yield return shot("status2");
         // More poison than health: the segments end where the health ends.
         if (hero.Alive)
         {
             hero.Ignite(foe, 5, 4); hero.Poison(foe, 100, 3); yield return Wait(1.3f);
             foreach (bool below in new[] { false, true }) { var d = Hud.Drawn(hero, below); if (d.life < 0) log.WriteLine("status too much poison: bar not drawn"); else log.WriteLine($"status too much poison, {(below ? "block" : "bar")}: segments {d.burn + d.poison:0.000} of life {d.life:0.000} {(Mathf.Abs(d.burn + d.poison - d.life) < .01f ? "ok" : "WRONG")}"); }
-            hero.Ignite(foe, 0, 0); hero.Poison(foe, 0, 0);
+            hero.Ignite(foe, 0, 0); hero.Poison(foe, 0, 0); if (hero.Alive) log.WriteLine($"status taken away: {(hero.BurnTime == 0 && hero.PoisonTime == 0 ? "ok" : "WRONG")}");
         }
         // Poison kills, and is over then.
         Foe last = null; for (int i = 0; i < 900 && !last; i++) { foreach (var f in Fighter.All) if (f is Foe x && x.Alive) last = x; if (!last) yield return null; }
         if (last) { last.Poison(hero, 5, 9999); for (int i = 0; i < 4; i++) yield return null; log.WriteLine($"status deadly poison: {(!last.Alive && last.PoisonTime == 0 && last.StunLeft == 0 ? "ok" : "WRONG")}"); }
         Hero.Plain = plain;
 
+        // A fresh burn in between makes the segments grow for a moment. Usually nothing is waited for; half a second at most, then Look tells what is wrong.
+        IEnumerator Even() { for (float t = 0; t < .5f && (Grows(both[0]) || Grows(both[1])); t += Time.unscaledDeltaTime) yield return null; }
+        bool Grows(Fighter f)
+        {
+            if (!f || !f.Alive) return false; var d = Hud.Drawn(f); if (d.life < 0) return false; return d.burn + d.poison < Mathf.Min(f.Health, f.BurnLeft + f.PoisonLeft) / f.maxHealth - .008f;
+        }
         // The bars move by the real clock, which runs differently from the clock of the test.
         IEnumerator Wait(float seconds) { for (float t = 0; t < seconds; t += Time.unscaledDeltaTime) yield return null; }
         void Look(string when)

@@ -562,10 +562,17 @@ public class Fighter : MonoBehaviour
     public float PoisonLeft => PoisonTime * venom;
 
     /// <summary>Sets the body on fire: it loses health every second and flames stand on it.</summary>
-    public void Ignite(Fighter by, float seconds, float damage) { if (!Alive) return; lighter = by; burning = seconds; burnt = damage; }
+    public void Ignite(Fighter by, float seconds, float damage) { if (Alive) Lay(ref burning, ref burnt, ref lighter, by, seconds, damage); }
 
     /// <summary>Poisons the body: it loses health every second. Runs beside the fire.</summary>
-    public void Poison(Fighter by, float seconds, float damage) { if (!Alive) return; poisoner = by; poisoned = seconds; venom = damage; }
+    public void Poison(Fighter by, float seconds, float damage) { if (Alive) Lay(ref poisoned, ref venom, ref poisoner, by, seconds, damage); }
+
+    /// <summary>A new burn or poison never shortens or weakens one that still runs: the longer time and the higher damage a second stay, and the stronger one counts for whoever caused it. No seconds: it is taken away.</summary>
+    static void Lay(ref float left, ref float hurt, ref Fighter cause, Fighter by, float seconds, float damage)
+    {
+        if (seconds <= 0 || left <= 0) { left = Mathf.Max(0, seconds); hurt = damage; cause = by; return; }
+        if (damage >= hurt || !cause) cause = by; left = Mathf.Max(left, seconds); hurt = Mathf.Max(hurt, damage);
+    }
 
     void Scorch()
     {
