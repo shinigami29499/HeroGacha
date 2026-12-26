@@ -64,7 +64,7 @@ public class Kit
             S("Leap Back", "Skill", "leap", "[on:When an enemy comes too close:] leaps away. No hit lands during the leap."),
             S("Keen Eye", "Passive", "eye", "[on:One in @sharp arrows:] [n:@sharptimes] times the damage."),
             S("Arrow Storm", "Ultimate", "storm", "Shoots [n:@fans] times [n:@fan] arrows.\nThey fly through every enemy in their way.") } },
-        new() { job = Job.Healer, role = Role.Support, about = "Heals and protects the team.", hero = "Celeste", health = 90, might = .55f, pace = 5, interval = 1.2f, reach = 7, shot = 9, mend = .01f, rest = Celeste.SanctuaryRest, charge = 26, second = Second.Sanctuary, art = "celeste", skills = new[] { Hers(0, "light"), Hers(1, "aura"), Hers(2, "guard"), Hers(3, "rebirth") }, Own = Hers(4, "heart") },
+        new() { job = Job.Healer, role = Role.Support, about = "Heals and protects the team.", hero = "Celeste", health = 90, might = .55f, pace = 5, interval = 1.2f, reach = 7, shot = 9, mend = .01f, rest = Celeste.SanctuaryRest, charge = 26, second = Second.Sanctuary, art = "celeste", faces = 5, skills = new[] { Hers(0, "light"), Hers(1, "aura"), Hers(2, "guard"), Hers(3, "rebirth") }, Own = Hers(4, "heart") },
         new() { job = Job.Supporter, role = Role.Support, about = "Makes the whole team stronger.", health = 95, might = .65f, pace = 5.2f, interval = 1.05f, reach = 7, shot = 9, evade = .15f, rest = 9, charge = 24, second = Second.Song, skills = new[] {
             S("Spark", "Attack", "spark", "Throws a spark at an enemy, [range:from afar].\n[n:@shot] damage."),
             S("War Song", "Skill", "song", "[on:When an enemy is near:] all heroes get [n:+@songhaste%] [speed:attack speed] for [n:@songtime s]."),
