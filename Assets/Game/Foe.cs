@@ -14,6 +14,8 @@ public class Foe : Ranked
         new() { name = "hit8", windup = .54f, hold = .12f, recover = .65f, damage = 8, freeze = .09f, push = 4.5f, flow = true },
         new() { name = "hit7", windup = .6f, hold = .12f, recover = .7f, damage = 8.8f, freeze = .1f, push = 5, flow = true, low = true, hop = .1f },
     };
+    // A thrower held in close combat: a weak blow by hand, a third of a star.
+    static readonly Strike Hand = new() { name = "hit3", windup = .5f, hold = .1f, recover = .5f, freeze = .06f, push = 2 };
     // From further away they throw a turning star.
     static readonly Strike Throw = new() { name = "hit3", windup = .6f, hold = .12f, recover = .6f, damage = 0, stay = true, art = Art.Wave };
     static readonly Strike Star = new() { damage = 6.4f, freeze = .1f, push = 3.6f }, Returned = new() { name = "star sent back", damage = 18, freeze = .16f, push = 5.5f, heavy = true, weight = 1 };
@@ -38,17 +40,19 @@ public class Foe : Ranked
     public Vector3 Spot;
     public const float March = 4.2f;                  // metres a second it goes there
     public bool Settled => !Alive || Flat(Spot - transform.position).magnitude < .5f;
-    /// <summary>Everybody looks for an own opponent: near, not yet taken by others, best the one who is after this one too. A knight draws them on. A duel and, for throwers, a knight whom nobody fights come first.</summary>
+    /// <summary>Everybody looks for an own opponent: near, not yet taken by others, best the one who is after this one too. A knight draws them on. A duel, whoever holds this one in close combat, for a warrior the one who is on a thrower, and for throwers a knight whom nobody fights come first.</summary>
     Hero Pick()
     {
-        if (Rival is Hero rival) return rival; if (Must is Hero knight) return knight; Hero best = null; float least = 1e9f;
+        if (Rival is Hero rival) return rival; if (Close && Holder is Hero held) return held; if (Help() is Hero threat) return threat; if (Must is Hero knight) return knight; Hero best = null; float least = 1e9f;
         foreach (var h in Hero.Team) if (h.Alive) { float v = Flat(h.transform.position - transform.position).magnitude - (h.job == Job.Knight ? 2.4f : 0) - (h == prey ? 1.5f : 0) - (h.Chosen == this ? 1.2f : 0); foreach (var f in All) if (f != this && f is Foe o && o.Alive && o.prey == h) v += 1.1f; v += Taste(h); if (v < least) { least = v; best = h; } }
         return best ? best : prey ? prey : Hero.One;
     }
 
+    /// <summary>Only for checks: it is after this hero, for the next seconds.</summary>
+    public void After(Hero h) { prey = h; look_ = 9; }
+
     float wait = 1.5f, down;
     bool outer; float change, ring = 2.05f;           // outer: waits in the second ring; change: seconds until it may take the other ring, or change between running and steps; ring: how far away it wants to be now
-    Vector3 flee = Vector3.right;                     // which way a thrower runs
     float turn = 1, sway, kept;                       // turn: which way it goes around, 1 or -1; sway: the same, smoothed, with the push of its neighbours; kept: seconds it stays with a turn made at the edge
 
     /// <summary>Which way and how fast it goes around its opponent: never quite still, not to and fro, and not into the edge of the court. to: the way to the opponent, length 1.</summary>
@@ -62,7 +66,7 @@ public class Foe : Ranked
     protected override void Awake() { base.Awake(); Light(2); Left++; Seen = true; wait = Random.Range(.5f, 1.8f); shoot = Random.Range(3f, 7f); quiet = 0; }
     void OnDestroy() { if (Alive) Left--; }
 
-    public override Defence Toughness => Giant ? Defence.Giant : Defence.Foe;
+    public override Defence Toughness => Giant ? Defence.Giant : Thrower ? Defence.FoeAfar : Defence.Foe;
     public override float Normal => 7.8f * Fury;                // the middle of Blows
 
     protected override void OnHurt()
@@ -86,9 +90,10 @@ public class Foe : Ranked
     }
 
     /// <summary>Throws a star at her.</summary>
-    public void Shoot() { shoot = Thrower ? Random.Range(2.2f, 3.4f) : Random.Range(6f, 10f); quiet = Time.time + (Thrower ? .8f : 2); if (!Alive || Stunned) return; Fx.Warn(transform.position + Vector3.up * 1.5f); Cancel(); target = null; Begin(Throw); }
+    public void Shoot() { shoot = Thrower ? Random.Range(2.2f, 3.4f) : Random.Range(6f, 10f); quiet = Time.time + (Thrower ? .8f : 2); if (!Alive || Stunned) return; Fx.Warn(transform.position + Vector3.up * 1.5f); Cancel(); target = null; ByHand = false; since = 0; Begin(Throw); }
+    protected override void Caught() => wait = Mathf.Min(wait, .4f);
 
-    protected override void Struck(Strike s) { if (s.art == Art.Wave && prey) prey.StartCoroutine(Fly(this)); }
+    protected override void Struck(Strike s) { if (s.art == Art.Wave && prey && !Close) prey.StartCoroutine(Fly(this)); }
 
     static System.Collections.IEnumerator Fly(Foe by)
     {
@@ -115,7 +120,7 @@ public class Foe : Ranked
 
     void Update()
     {
-        shoot -= Time.deltaTime;
+        shoot -= Time.deltaTime; Grapple();
         guard -= Time.deltaTime; tired -= Time.deltaTime;
         if (!Alive) 
         {
@@ -137,8 +142,8 @@ public class Foe : Ranked
         }
         Safe = false; if (Eager) { Eager = false; if (!Stunned) Charge(); }
         if (Dashing) { if (Rush()) { Safe = true; return; } wait = .1f; }
-        else if (!Stunned && move == null && StepIn()) { wait = .1f; return; }
-        if ((look_ -= Time.deltaTime) < 0 || !prey || !prey.Alive) { look_ = Random.Range(.5f, .9f); var old = prey; prey = Pick(); if (prey != old && !Thrower) locked = outer = false; }          // a new opponent: run there first
+        else if (!Stunned && (move == null || landed) && StepIn()) { wait = .1f; return; }
+        Relieve(); if ((look_ -= Time.deltaTime) < 0 || !prey || !prey.Alive) { look_ = Random.Range(.5f, .9f); var old = prey; prey = Pick(); if (prey != old && !Thrower) locked = outer = false; }          // a new opponent: run there first
         var hero = prey; if (!hero) return;
         var to = Flat(hero.transform.position - transform.position);
         float far = to.magnitude;
@@ -155,12 +160,8 @@ public class Foe : Ranked
             spin = Around(way, spin);
             if (Thrower)
             {
-                // Keeps away; far enough off it goes slowly to the side instead of standing there. Runs only as fast as running legs can show, or steps.
-                // Whichever it does, it keeps to it for a moment.
-                walk = Kerb(Aloof(hero, 5.4f) * 3.1f); float fast = walk.magnitude; var aside = Vector3.Cross(Vector3.up, way) * turn;
-                if ((change -= Time.deltaTime) < 0 && locked != fast < (locked ? 2 : 1.3f)) { locked = !locked; change = locked ? .7f : .5f; }
-                if (runs = !locked) { if (fast > .3f) flee = walk / fast; flee = Kerb(flee); flee = flee.magnitude > .1f ? flee.normalized : aside; walk = Past(flee * 2, null) * Mathf.Max(2.2f, fast); }
-                else walk = fast > .3f ? Vector3.ClampMagnitude(walk, Stride) : Kerb(Vector3.ClampMagnitude(aside * .9f + Behind(hero, 5.4f), Stride));
+                // Keeps away; where the place is good it goes slowly to the side instead of standing there. Caught, it strikes by hand, then breaks away.
+                away_ -= Time.deltaTime; if (Close && away_ <= 0) walk = Kerb(Circle(to, turn, 1.35f, 1)); else if (runs = Retreat(hero, 5.8f, out var go)) walk = Past(go * 2, null) * 3.6f; else walk = Kerb(Vector3.ClampMagnitude(go + Vector3.Cross(Vector3.up, way) * (turn * .7f), Stride)); locked = !runs;
             }
             else if (Holds(hero)) { locked = false; walk = Kerb(Patrol()); }
             else
@@ -169,11 +170,15 @@ public class Foe : Ranked
                 float keep = outer ? 3.15f : wait > .35f ? 2.05f : 1.55f; runs = !Lock(far, outer ? 3.4f : 2.3f, outer ? 4.2f : 3.1f);
                 ring = runs ? keep : Mathf.MoveTowards(ring, keep, 1.6f * Time.deltaTime); walk = runs ? Past(to, hero) * (job == Job.Assassin ? 4.6f : 3.6f) : Kerb(Circle(to, spin, ring, 1.15f));
             }
-            if (runs) Head(walk); else Face(to);
+            if (Firm) { walk = Vector3.zero; runs = false; } if (runs) Head(walk); else Face(to);
         }
         if (!Tick(walk)) return;
         wait -= Time.deltaTime;
-        if (hero.Alive && far < 2.3f && wait <= 0 && (!Thrower || far < 1.4f))
+        if (Thrower && Close)
+        {
+            if (hero.Alive && far < 2.2f && wait <= 0 && away_ <= 0) { wait = Random.Range(.8f, 1.7f); away_ = Escape; Fx.Warn(transform.position + Vector3.up * 1.4f); target = hero; var s = Hand; s.damage = Star.damage * Weak * Fury; s.step = Mathf.Clamp(far - Reach(s.name) - .22f, 0, 1.2f); ByHand = true; since = 0; Begin(s); return; }
+        }
+        else if (hero.Alive && far < 2.3f && wait <= 0 && !Thrower)
         {
             wait = Random.Range(.8f, 1.7f); Fx.Warn(transform.position + Vector3.up * 1.4f); target = hero;
             if (blow < 0) blow = Random.Range(0, Blows.Length);
@@ -181,7 +186,7 @@ public class Foe : Ranked
             s.step = Mathf.Clamp(far - Reach(s.name) - .22f, 0, 1.7f);
             Begin(s); return;
         }
-        if (hero.Alive && far > 2.2f && far < (Thrower ? 7 : 5.5f) && shoot <= 0 && Time.time > quiet) { Shoot(); return; }
+        if (hero.Alive && !Close && (Thrower || far > 2.2f) && far < (Thrower ? 7 : 5.5f) && shoot <= 0 && Time.time > quiet && (shoot < -2 || !Pressed)) { Shoot(); return; }
         Play(runs ? "run" : !hero.Alive && Has("win") ? "win" : "idle", .15f);
     }
 }

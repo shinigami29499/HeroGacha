@@ -34,6 +34,8 @@ public class Hero : Ranked
     static readonly Strike Flying = new() { name = "hit7", windup = .36f, hold = .2f, recover = .34f, damage = 14, freeze = .13f, push = 5, step = 2.4f, follow = 1.5f, flow = true, low = true, hop = .34f, weight = 1 };
     // Shots: the straight throws fire.
     static readonly Strike Shoot_ = new() { name = "hit1", windup = .24f, hold = .08f, recover = .26f, stay = true, art = Art.Bolt };
+    // Those who fight from afar, held in close combat: a weak blow by hand, a third of a shot.
+    static readonly Strike Hand = new() { name = "hit3", windup = .30f, hold = .08f, recover = .30f, freeze = .06f, push = 2 };
     // Leaps up, hangs in the air for a moment, dives.
     static readonly Strike Slam = new() { name = "hit2", pose = "slam", windup = 1.22f, hold = .62f, recover = .5f, freeze = .14f, hop = 1.75f, heavy = true, stay = true, weight = 3, art = Art.Slam };
     static readonly Strike Quake = new() { name = "dragon", damage = 34, freeze = .16f, push = 3, weight = 3 };
@@ -50,11 +52,12 @@ public class Hero : Ranked
     public static bool Sung => Time.time < songEnd; public static bool Blessed => Time.time < blessEnd; public static bool Walled => Time.time < wallEnd;
     float Haste => (1 + Faster * Stacks) * (Sung ? 1.25f : 1) * (Blessed ? 1.4f : 1); float Might => Kit.might * (1 + Stronger * Stacks) * (Blessed ? 1.3f : 1) * Wrath;
     public override float Normal => 9 * Might;                      // the middle of the chain without its last blow
+    public override Defence Toughness => Kit.Far ? Defence.HeroAfar : Defence.Hero;
     protected override float Soak => Kit.soak * (Walled ? .4f : 1) * (1 - Kit.EmberGuard * Ember);
     /// <summary>How far her Last Ember is awake: 0 at full health, 1 at a fifth of it and below. It counts for blows, skills and the burn she lights, and for every blow, shot and lightning against her; not for shots the dome sends back, nor for burn and poison on her.</summary>
     public float Ember => Kit.Ember(Health / maxHealth); float Wrath => 1 + Kit.EmberMight * Ember;
 
-    const float DomeTime = 1.5f, HealTime = 4, HealRate = 5, SlamWide = 3.4f, SlamStun = 2.4f;
+    const float DomeTime = 1.5f, HealTime = 4, HealRate = 5, SlamWide = 3.4f, SlamStun = 2.4f, FistStun = 1.2f;
     public float Wait { get; private set; } float healing, spark;    // Wait: seconds until skill 2 works again
     public float Power { get; private set; }                         // 0..1, full = the ultimate is ready
     /// <summary>Ultimates are used by themselves as soon as they are worth it.</summary>
@@ -76,6 +79,8 @@ public class Hero : Ranked
 
     bool CanCounter => open > 0 && prey && prey.Alive && !Kit.Far;
     public bool Guarding => guard >= 0 && Alive;
+    /// <summary>The dome does not slide, so whoever is in it does not either.</summary>
+    public override bool Firm => Guarding || base.Firm;
     public bool Ready => Power >= 1 && Alive;
     public bool Casting => casting;
     protected override Pose Shelter => Poses.Dome;
@@ -92,6 +97,7 @@ public class Hero : Ranked
     protected override void Scored(Fighter other, float loss)
     {
         if (job == Job.Warrior) { Stacks = Mathf.Min(Most, Stacks + 1); fresh = Fresh; }
+        if (job == Job.Warrior && loss * Kit.EmberLeech * Ember is > 0 and var drunk) { bool hurt = Health < maxHealth - .5f; Heal(drunk); if (hurt) Kindle.Back(this, other.transform.position + Vector3.up * .7f, drunk); }          // Last Ember: life steal
         if (job == Job.Knight) Heal(2); if (!casting) Power = Mathf.Min(1, Power + .012f);
     }
 
@@ -99,7 +105,8 @@ public class Hero : Ranked
     /// <summary>For the checks: she got health back.</summary>
     public event System.Action<float> Got;
     /// <summary>Back on her feet.</summary>
-    public void Rise(float share) { if (Alive) return; Health = maxHealth * share; Recover(); Down = 0; current = null; guard = -1; roll = 0; casting = answering = false; Play("idle", .3f); Fx.Bless(transform, 1.1f); }
+    /// <param name="bless">False: without the light of the old effect, whoever calls shows an own one.</param>
+    public void Rise(float share, bool bless = true) { if (Alive) return; Health = maxHealth * share; Recover(); Down = 0; current = null; guard = -1; roll = 0; casting = answering = false; Play("idle", .3f); if (bless) Fx.Bless(transform, 1.1f); }
 
     /// <summary>Every blow against her comes here first: an open dome stops it, else she may step aside, else skill 2 may save her.</summary>
     protected override bool Parry(Fighter by, Strike s, Vector3 point)
@@ -107,8 +114,9 @@ public class Hero : Ranked
         if (guard < 0 && !Plain && !casting)
         {
             if (!Stunned && Random.value < Kit.evade) { Slip(by); return true; }
-            if (Wait <= 0 && Kit.second == Kit.Second.Slip) { Wait = Kit.rest; Slip(by); return true; }
-            if (Wait <= 0 && Kit.second == Kit.Second.Dome) Raise(by);
+            if (!Can(Kit.Active)) { }
+            else if (Wait <= 0 && Kit.second == Kit.Second.Slip) { Wait = Kit.rest; Slip(by); return true; }
+            else if (Wait <= 0 && Kit.second == Kit.Second.Dome) Raise(by);
         }
         if (guard < 0) return false;
         Face(by.transform.position - transform.position); var away = -Aim;
@@ -124,8 +132,11 @@ public class Hero : Ranked
     public void Shot(Fighter by)
     {
         if (!Alive || Safe || Guarding || Plain || casting) return;
-        if (!Stunned && Random.value < Kit.evade) Slip(by); else if (Wait <= 0 && Kit.second == Kit.Second.Dome) Raise(by);
+        if (!Stunned && Random.value < Kit.evade) Slip(by); else if (Wait <= 0 && Kit.second == Kit.Second.Dome && Can(Kit.Active)) Raise(by);
     }
+
+    /// <summary>In close combat every skill can be used, unless it says no.</summary>
+    public bool Can(Skill s) => !Close || !s.afar;
 
     void Raise(Fighter by)
     {
@@ -162,7 +173,7 @@ public class Hero : Ranked
         var at = transform.position + Aim * .5f + Vector3.up * .55f; Slams++; bool knight = job == Job.Knight, lead = this == One; Fx.Dust(transform.position, Aim, knight ? 14 : 6);
         if (knight) { Fx.Quake(at, Right ? 1 : -1, Tone, .8f); FollowCam.Kick(lead ? .5f : .15f); if (lead) Fx.Slow(.30f, .30f); } else Fx.Slam(at, Right ? 1 : -1, Tone, dragon, 1, lead);
         dragon = null;          // from here on the effect leads it
-        var hard = Quake; hard.damage *= Might; if (knight) { hard.damage *= .5f; wallEnd = Time.time + 6; Fx.Shield(this, 1.6f); foreach (var h in Team) if (h != this && h.Alive) Fx.Bless(h.transform, 1.4f, 1.2f); }
+        var hard = Quake; hard.damage *= Might; if (knight) { hard.damage *= .5f; wallEnd = Time.time + 6; Stand(1.6f); Fx.Shield(this, 1.6f); foreach (var h in Team) if (h != this && h.Alive) Fx.Bless(h.transform, 1.4f, 1.2f); }
         foreach (var f in All.ToArray())
             if (f is Foe && f.Alive && Flat(f.transform.position - at).magnitude < SlamWide + (knight ? .8f : 0))
             {
@@ -183,7 +194,7 @@ public class Hero : Ranked
         for (float t = 0; t < seconds; t += Time.deltaTime)
         {
             var at = from + dir * (.8f + way * t / seconds);
-            foreach (var f in All.ToArray()) if (f is Foe && f.Alive && !met.Contains(f) && Flat(f.transform.position - at).magnitude < 1.0f) { met.Add(f); var s = Strong(Great); s.mild = f != main; f.Hurt(this, s, f.transform.position + Vector3.up * .8f); }
+            foreach (var f in All.ToArray()) if (f is Foe && f.Alive && !met.Contains(f) && Flat(f.transform.position - at).magnitude < 1.0f) { met.Add(f); var s = Strong(Great); s.mild = f != main; bool open_ = !f.Safe; f.Hurt(this, s, f.transform.position + Vector3.up * .8f); if (f == main && f.Alive && open_) f.Stagger(dir * s.push, FistStun); }          // the one it was meant for is stunned
             yield return null;
         }
         Shake(.3f);
@@ -196,13 +207,13 @@ public class Hero : Ranked
 
     void Loose()
     {
-        var foe = target && target.Alive ? target : Pick(); if (!foe) return; shots++;
+        if (Close) return; var foe = target && target.Alive ? target : Pick(); if (!foe) return; shots++;
         var from = transform.position + Aim * .55f + Vector3.up * .85f;
         switch (job)
         {
-            case Job.Mage: StartCoroutine(Bolt(foe, from, 8.5f, .30f, 13, 1.2f, 3)); break;
-            case Job.Ranger: StartCoroutine(Bolt(foe, from, 15, shots % 3 == 0 ? .19f : .13f, shots % 3 == 0 ? 14 : 7, 0, 0)); break;
-            default: StartCoroutine(Bolt(foe, from, 9.5f, .16f, 9, 0, 0)); break;
+            case Job.Mage: StartCoroutine(Bolt(foe, from, 8.5f, .30f, Kit.shot, 1.2f, 3)); break;
+            case Job.Ranger: StartCoroutine(Bolt(foe, from, 15, shots % 3 == 0 ? .19f : .13f, Kit.shot * (shots % 3 == 0 ? 2 : 1), 0, 0)); break;
+            default: StartCoroutine(Bolt(foe, from, 9.5f, .16f, Kit.shot, 0, 0)); break;
         }
     }
 
@@ -337,10 +348,10 @@ public class Hero : Ranked
         swap = Random.Range(2.2f, 4.5f); if (!edge && circling && Outward(-side)) return; Spin = -Spin; settled = .9f;
     }
 
-    /// <summary>Whom she fights: the nearest one that is not taken yet, best the one who is after her; the assassin the weakest of the last column. A duel and a knight whom nobody fights come first.</summary>
+    /// <summary>Whom she fights: the nearest one that is not taken yet, best the one who is after her; the assassin the weakest of the last column. A duel, whoever holds her in close combat, for a warrior the one who is on an ally behind him, and a knight whom nobody fights come first.</summary>
     Fighter Pick()
     {
-        if (Rival is { } rival) return rival; if (Must is { } knight) return knight; Fighter best = null; float least = 1e9f;
+        if (Rival is { } rival) return rival; if (Close) return Holder; if (Help() is { } threat) return threat; if (Must is { } knight) return knight; Fighter best = null; float least = 1e9f;
         foreach (var f in All) if (f is Foe && f.Alive) { float d = Flat(f.transform.position - transform.position).magnitude, v = job == Job.Assassin ? f.Health * .06f + d : d - (f == chosen ? 1.2f : 0) - (((Foe)f).Prey == this ? .9f : 0); foreach (var h in Team) if (h != this && h.chosen == f && h.Alive) v += 1.3f; if (this != One && One) v += Mathf.Max(0, Flat(f.transform.position - One.transform.position).magnitude - 4) * .8f; v += Taste((Foe)f); if (v < least) { least = v; best = f; } }
         return best;
     }
@@ -357,11 +368,11 @@ public class Hero : Ranked
 
     void Update()
     {
-        float dt = Time.deltaTime; bool leads = this == One; Light(leads ? 1 : 2);
+        float dt = Time.deltaTime; bool leads = this == One; Light(leads ? 1 : 2); Grapple();
         open -= dt; next -= dt; Wait = Mathf.Max(0, Wait - dt);
         if (!casting && Foe.Left > 0) Power = Mathf.Min(1, Power + dt / Kit.charge * (Team.Any(h => h.job == Job.Supporter && h.Alive) ? 1.2f : 1));
         if ((fresh -= dt) < 0) Stacks = 0;
-        if (job == Job.Healer && Alive) foreach (var h in Team) h.Heal(dt);
+        if (Kit.mend > 0) Heal(maxHealth * Kit.mend * dt);
         if (healing > 0 && Alive && guard < 0) { bool hurt = Health < maxHealth - 1; if (healing >= HealTime && hurt) Fx.Cure(transform); healing -= dt; Heal(HealRate * dt); if (hurt && (spark -= dt) < 0) { spark = .22f; Fx.Mend(transform.position, .8f); } }          // it begins when the dome falls, or nobody would see it
         if (!Alive) Down += dt;
 
@@ -385,24 +396,24 @@ public class Hero : Ranked
             if (!able) Halt(); else if (Rush()) { Safe = true; idle = 0; return; }
             running = .5f; next = breath = 0;
         }
-        else if (able && move == null && StepIn()) { next = breath = 0; return; }
+        else if (able && (move == null || landed) && StepIn()) { next = breath = 0; return; }
 
-        if (!Arena.Fighting) { }
+        if (able) Relieve(); if (!Arena.Fighting) { }
         else if ((look_ -= dt) < 0 || !chosen || !chosen.Alive) { look_ = .4f; var old = chosen; chosen = Pick(); if (chosen != old) { locked = false; if (!old || !old.Alive) breath = 0; } }          // a new opponent: run there first, and at once if the last one fell
         var foe = chosen; var to = foe ? Flat(foe.transform.position - transform.position) : Vector3.zero; float far = to.magnitude;
-        float keep = Kit.Far ? Kit.reach * .86f : 2.1f; var dir = Vector3.zero; var step = Vector3.zero;
+        float keep = Kit.Far ? Kit.reach - .2f : 2.1f; var dir = Vector3.zero; var step = Vector3.zero;
         bool thrower = foe is Foe { Thrower: true };
         if (led) { dir = TouchPad.World(stick) * Mathf.Max(.6f, stick.magnitude); locked = false; }
         else if (foe && !Plain | leads)
         {
-            if (Kit.Far) { dir = Aloof(foe, keep); if (dir == Vector3.zero) step = Kerb(Behind(foe, keep)); }
+            if (Kit.Far && !Plain) { if (move == null) away_ -= dt; if (Close && away_ <= 0) step = Kerb(Circle(to, Spin, 1.35f, 1)); else if (Retreat(foe, keep, out var go)) dir = Past(go * 2, null); else step = go; }          // caught: she strikes by hand, then breaks away
             else if (Plain) { if (far > keep) dir = to.normalized; }
             else if (Holds(foe)) { locked = false; step = Kerb(Patrol()); }
             else if (!Lock(far, thrower ? 1.6f : keep, 2.9f)) dir = Past(to, foe);          // throwers draw back, so she goes closer before she stops running
             else { wide = Mathf.MoveTowards(wide, breath > 0 || next > .3f ? 1.75f : 1.5f, 1.6f * dt); step = Kerb(Circle(to, Spin, wide, 1.35f)); }
         }
         else if (!Plain || !leads && One && One.Alive) { var spot = Plain ? One.transform.position + new Vector3(Spots[Place % 7].x, 0, Spots[Place % 7].y) : Spot; spot.z = Mathf.Clamp(spot.z, Front_ + .2f, Back - .2f); var gap = Flat(spot - transform.position); if (gap.magnitude > (current == "run" ? .15f : .7f)) dir = gap.normalized * Mathf.Clamp(gap.magnitude * 1.5f, .4f, 1); }          // never slower than the running legs can show
-        if (guard >= 0) dir = step = Vector3.zero;
+        if (Firm) dir = step = Vector3.zero;
         Turn(to, step != Vector3.zero); if (move == null) breath -= dt; bool free = Tick(dir * Kit.pace + step);
         if (!Alive || Stunned) { chain = 0; answering = false; if (job != Job.Assassin) casting = false; if (!Alive) { guard = -1; casting = asked = false; } return; }
         if (job == Job.Assassin && casting) return;
@@ -417,12 +428,16 @@ public class Hero : Ranked
             body.speed = guard < raise ? 1 : .05f;
             return;
         }
-        if (!free && !CanChain) return;
-        if (Power >= 1 && !Plain && !answering && (asked || Auto && Foe.Left > 0 && Time.time - called > 1.1f && Worth(foe, far))) { Cast(foe); return; }
+        if (!free && !CanChain) return; bool alert = able && Alert;
+        if (Power >= 1 && !Plain && !answering && Can(Kit.Ultimate) && (asked || Auto && Foe.Left > 0 && Time.time - called > 1.1f && Worth(foe, far) && !alert)) { Cast(foe); return; }
         if (!Plain && Wait <= 0) Second(foe, far);
         if (roll > 0) return;
-        if (foe && !answering && next <= 0 && Kit.Far && far < Kit.reach && !led) { next = Kit.interval / Haste; Attack(Shoot_, foe); return; }
-        if (foe && !answering && next <= 0 && breath <= 0 && !Kit.Far && (!led || free && far < 1.6f))
+        if (Kit.Far && Close)
+        {
+            if (foe && next <= 0 && far < 2.2f && (led ? free : away_ <= 0)) { next = Kit.interval / Haste; since = 0; away_ = Escape; var blow = Hand; blow.damage = Kit.shot * Weak; Attack(blow, foe); ByHand = true; return; }
+        }
+        else if (foe && !answering && next <= 0 && Kit.Far && far < Kit.reach && !led && (since > 2.2f || !Pressed)) { next = Kit.interval / Haste; since = 0; Attack(Shoot_, foe); return; }          // with somebody at her heels she runs first, but not for ever
+        if (foe && !alert && !answering && next <= 0 && breath <= 0 && !Kit.Far && (!led || free && far < 1.6f))
         {
             // A long run ends in a flying knee, otherwise the next blow of the chain.
             if (free && running > .30f && far < 3.1f && far > 1.5f) { chain = 0; Flights++; running = 0; next = Kit.interval / Haste; Attack(Flying, foe); return; }
@@ -448,6 +463,7 @@ public class Hero : Ranked
     /// <summary>Second skills that are not a guard.</summary>
     void Second(Fighter foe, float far)
     {
+        if (!Can(Kit.Active)) return;
         if (Kit.second == Kit.Second.Leap && foe && far < 1.7f) { Wait = Kit.rest; var away = Flat(transform.position - foe.transform.position).normalized; if (Mathf.Abs(transform.position.x + away.x * 3) > Edge) away.x = -away.x; Roll((away + Vector3.back * (transform.position.z * .3f)).normalized); }
         if (Kit.second == Kit.Second.Song && foe && far < 8) { Wait = Kit.rest; songEnd = Time.time + 5; foreach (var h in Team) if (h.Alive) Fx.Bless(h.transform, .7f, .6f); }
         if (Kit.second != Kit.Second.Mend) return;
@@ -463,13 +479,11 @@ public class Hero : Ranked
         if (!flames) { flames = gameObject.AddComponent<Flames>(); flames.Wake(GetComponent<Animator>()); }
         bool leads = this == One, calm = move == null && (Foe.Left == 0 || !Alive), quick = move != null || current == "dodge", run = current == "run" && move == null;
         float full = Stacks / (float)Most + (Blessed ? .4f : 0), part = leads ? 1 : .45f;             // the fire on her limbs grows with every blow that lands
-        flames.Show(move != null && clock < move.impact + .22f ? Limb(move) : null, calm ? 0 : part * ((move != null || Guarding ? .30f : .22f) + .38f * full), calm ? 0 : part * ((quick ? .22f : run ? .20f : 0) + .26f * full), leads && (quick || run && !calm), Tone);
+        if (job == Job.Warrior) Kindle.Wake(); flames.Show(move != null && clock < move.impact + .22f ? Limb(move) : null, calm ? 0 : part * ((move != null || Guarding ? .30f : .22f) + .38f * full), calm ? 0 : part * ((quick ? .22f : run ? .20f : 0) + .26f * full), leads && (quick || run && !calm), Tone);
     }
 
     /// <summary>Only for checks: the ultimate is ready.</summary>
     public void Fill() => Power = 1;
-    /// <summary>Only for checks: so much of her health is left.</summary>
-    public void Leave(float share) { if (Alive) Health = maxHealth * share; }
 
     /// <summary>Only for checks: plays one attack into the air.</summary>
     public void Show(int n)
@@ -481,10 +495,12 @@ public class Hero : Ranked
     /// <summary>A chance to strike back makes her smile.</summary>
     public override Mind Feels => CanCounter && move == null && !Stunned ? Mind.Sly : base.Feels;
 
+    protected override void Caught() => next = Mathf.Min(next, .2f);
+
     void Attack(Strike s, Fighter at = null)
     {
         if (!Has(s.name)) s.name = "hit3";
-        idle = 0;
+        idle = 0; ByHand = false;
         var foe = at ? at : Nearest(3.6f);
         target = s.stay && s.art != Art.Bolt ? null : foe;
         if (foe) { var to = Flat(foe.transform.position - transform.position); Face(to); if (!s.stay) s.step = Mathf.Clamp(to.magnitude - Reach(s.name) - .22f, -.55f, at ? 4.5f : 2.6f); }        // too near: slide back a little
