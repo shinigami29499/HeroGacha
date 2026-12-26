@@ -139,14 +139,13 @@ public class Autopilot : MonoBehaviour
     IEnumerator Flinches(StringWriter log, Func<string, IEnumerator> shot)
     {
         Fighter who = null; bool own = false, other = false; Fighter.Impact last = default; string[] names = { "hero", "enemy" }; bool auto = Hero.Auto; Hero.Auto = false;
-        Fighter.Met = (x, what, _) => { if (x != who) return; if (own) last = what; else other = true; };
-        float Force(Fighter x, float force) => force / Mathf.Max(.05f, x.Open);
+        Fighter.Met = (x, what, _, _) => { if (x != who) return; if (own) last = what; else other = true; };
         void Hit(Fighter x, float force, bool heavy = false)
         {
             Fighter by = null; foreach (var y in Fighter.All) if (y.Alive && y is Hero != x is Hero && (!by || (y.transform.position - x.transform.position).sqrMagnitude < (by.transform.position - x.transform.position).sqrMagnitude)) by = y; if (!by) by = x is Foe ? Hero.One : x;
-            own = true; x.Take(by, new Fighter.Strike { damage = Force(x, force), push = 3, freeze = .1f, heavy = heavy, weight = heavy ? 1 : 0 }, x.transform.position + Vector3.up * .8f); own = false;
+            own = true; x.Take(by, new Fighter.Strike { damage = 1, force = force / Mathf.Max(.05f, x.Open), push = 3, freeze = .1f, heavy = heavy, weight = heavy ? 1 : 0 }, x.transform.position + Vector3.up * .8f); own = false;
         }
-        bool Ready(Fighter x, int side) => x.Alive && x is Hero == (side == 0) && x is not Foe { Giant: true } && x.Unworn && !x.Stunned && !x.Carried && !x.Safe && x is not Hero { Guarding: true } and not Hero { Casting: true } && x.Health > x.Toughness.single * 1.5f;
+        bool Ready(Fighter x, int side) => x.Alive && x is Hero == (side == 0) && x is not Foe { Giant: true } && x.Unworn && !x.Stunned && !x.Carried && !x.Safe && x is not Hero { Guarding: true } and not Hero { Casting: true } && x.Health > 20;
         // A dodge, a guard or a stopped blow ends what somebody does as well; that is not the flinch.
         bool Disturbed() => other |= !who || !who.Alive || who.Safe || who.Dizzy || who is Hero { Guarding: true } || who.Showing is "block" or "dodge";
         IEnumerator Find(int side, Func<Fighter, bool> fits, int frames)
@@ -175,8 +174,8 @@ public class Autopilot : MonoBehaviour
             string many = "not tried";
             for (int n = 0; n < 8; n++)
             {
-                yield return Find(side, x => x.Health > x.Toughness.poise * 1.4f, 240); if (!who) break; int hits = 0; float part = who.Toughness.poise * .28f;
-                for (; hits < 6 && !other && who.Alive;) { Hit(who, part); hits++; if (last != Fighter.Impact.Flinch) break; for (int i = 0; i < 12; i++) yield return null; }
+                yield return Find(side, x => true, 240); if (!who) break; int hits = 0; float part = who.Toughness.poise * .28f;
+                for (; hits < 6 && !Disturbed() && who.Alive;) { Hit(who, part); hits++; if (last != Fighter.Impact.Flinch) break; for (int i = 0; i < 12 && !Disturbed(); i++) yield return null; }
                 if (other || last == Fighter.Impact.Fall) continue; many = $"{(last == Fighter.Impact.Stun && hits == 4 && who.Stunned ? "ok" : "WRONG")}, through with number {hits} of 28 % each"; break;
             }
             log.WriteLine($"flinch {names[side]}, light blows in a row: {many}");
@@ -205,13 +204,18 @@ public class Autopilot : MonoBehaviour
     /// <summary>Counts in the rounds what blows do to heroes and to enemies.</summary>
     class Blows
     {
-        class Sum { public float alive, longest; public int hits, flinches, stuns, heavies, blows, cut; }
+        class Sum { public float alive, longest; public int hits, flinches, stuns, heavies, falls, blows, cut; }
+        readonly System.Collections.Generic.SortedDictionary<int, int[]> rounds = new(); readonly System.Collections.Generic.SortedDictionary<string, int[]> kinds = new();          // hits by what they did: in every round, heroes first, then enemies; by the name of the blow
         readonly Sum[] sums = { new(), new() }; readonly System.Collections.Generic.Dictionary<Fighter, float> held = new(); readonly System.Collections.Generic.HashSet<Fighter> swinging = new();
         static int Side(Fighter x) => x is Hero ? 0 : 1;
-        public Blows() => Fighter.Met = (x, what, striking) =>
+        static string Name(Fighter.Strike s) => s.name switch { null => "lightning, shots, last of a burn", "hit5" => "last of the chain", "hit7" when s.weight > 0 => "flying knee", _ => s.name };
+        static string Shares(int[] n, int from = 0) { float all = Mathf.Max(1, n[from] + n[from + 1] + n[from + 2] + n[from + 3]) / 100f; return $"{n[from] + n[from + 1] + n[from + 2] + n[from + 3]} hits, {n[from] / all:0} % flinch, {n[from + 1] / all:0} % mini stun, {n[from + 2] / all:0} % heavy, {n[from + 3] / all:0} % deadly"; }
+        public Blows() => Fighter.Met = (x, what, striking, blow) =>
         {
+            if (!rounds.TryGetValue(Arena.Round, out var r)) rounds[Arena.Round] = r = new int[8]; r[Side(x) * 4 + (int)what]++;
+            string name = $"on {(x is Hero ? "heroes" : "enemies")}, {Name(blow)}"; if (!kinds.TryGetValue(name, out var k)) kinds[name] = k = new int[4]; k[(int)what]++;
             var s = sums[Side(x)]; s.hits++; if (what == Fighter.Impact.Flinch) { s.flinches++; return; } if (striking) { s.cut++; if (swinging.Add(x)) s.blows++; }
-            if (what == Fighter.Impact.Stun) { s.stuns++; if (!x.Dizzy) held.TryAdd(x, 0); } else { if (what == Fighter.Impact.Heavy) s.heavies++; held.Remove(x); }
+            if (what == Fighter.Impact.Stun) { s.stuns++; if (!x.Dizzy) held.TryAdd(x, 0); } else { if (what == Fighter.Impact.Heavy) s.heavies++; else s.falls++; held.Remove(x); }
         };
         public void Look()
         {
@@ -224,7 +228,9 @@ public class Autopilot : MonoBehaviour
         public void Tell(StringWriter log)
         {
             Fighter.Met = null;
-            for (int i = 0; i < 2; i++) { var s = sums[i]; log.WriteLine($"blows on {(i == 0 ? "heroes" : "enemies")}: {s.hits} hits, {100f * s.flinches / Mathf.Max(1, s.hits):0} % only flinched, {s.stuns} mini stuns ({s.stuns / Mathf.Max(.01f, s.alive) * 60:0.0} a minute each), {s.heavies} heavy, longest mini stun without a break {s.longest:0.00} s; own blows {s.blows}, interrupted {100f * s.cut / Mathf.Max(1, s.blows):0} %"); }
+            for (int i = 0; i < 2; i++) { var s = sums[i]; log.WriteLine($"blows on {(i == 0 ? "heroes" : "enemies")}: {s.hits} hits, {100f * s.flinches / Mathf.Max(1, s.hits):0} % only flinched, {s.stuns} mini stuns ({s.stuns / Mathf.Max(.01f, s.alive) * 60:0.0} a minute each), {s.heavies} heavy, {s.falls} deadly, longest mini stun without a break {s.longest:0.00} s; own blows {s.blows}, interrupted {100f * s.cut / Mathf.Max(1, s.blows):0} %"); }
+            foreach (var r in rounds) for (int i = 0; i < 2; i++) log.WriteLine($"blows in round {r.Key} on {(i == 0 ? "heroes" : "enemies")}: {Shares(r.Value, i * 4)}");
+            foreach (var k in kinds) log.WriteLine($"blows {k.Key}: {Shares(k.Value)}");
         }
     }
 
@@ -306,7 +312,7 @@ public class Autopilot : MonoBehaviour
         }
         if (!hero || !foe) { log.WriteLine("status: nobody to try it on"); Hero.Plain = plain; yield break; }
         hero.Heal(999); foe.Hurt(hero, new Fighter.Strike { damage = 1, push = 1, weight = 1 }, foe.transform.position + Vector3.up * .7f); for (int i = 0; i < 6; i++) yield return null;
-        if (foe && foe.Alive) log.WriteLine($"status flinch: stunned {foe.Stunned}, control bar {(Hud.Drawn(foe).stun < 0 ? "hidden, ok" : "SHOWN, wrong")}");
+        if (foe && foe.Alive) log.WriteLine(foe.Dizzy ? "status flinch: somebody else stunned it meanwhile, not judged" : $"status flinch: stunned {foe.Stunned}, control bar {(Hud.Drawn(foe).stun < 0 ? "hidden, ok" : "SHOWN, wrong")}");
         Fighter[] both = { hero, foe }; string[] names = { "hero", "enemy" };
         // First everything at once.
         for (int k = 0; k < 2; k++) if (both[k] && both[k].Alive) { var f = both[k]; var by = both[1 - k]; f.Ignite(by, 8, k == 0 ? 4 : 3); f.Poison(by, 9, k == 0 ? 4 : 3); f.Stagger(Vector3.zero, 2.4f); }

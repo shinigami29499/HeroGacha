@@ -9,14 +9,14 @@ public class Foe : Fighter
     // They step in with the blow, so distance alone does not keep her safe.
     static readonly Strike[] Blows =
     {
-        new() { name = "hit3", windup = .5f, hold = .1f, recover = .7f, damage = 9, freeze = .08f, push = 4 },
-        new() { name = "hit9", windup = .56f, hold = .1f, recover = .6f, damage = 9, freeze = .08f, push = 4.5f, flow = true },
-        new() { name = "hit8", windup = .54f, hold = .12f, recover = .65f, damage = 10, freeze = .09f, push = 4.5f, flow = true },
-        new() { name = "hit7", windup = .6f, hold = .12f, recover = .7f, damage = 11, freeze = .1f, push = 5, flow = true, low = true, hop = .1f },
+        new() { name = "hit3", windup = .5f, hold = .1f, recover = .7f, damage = 7.2f, freeze = .08f, push = 4 },
+        new() { name = "hit9", windup = .56f, hold = .1f, recover = .6f, damage = 7.2f, freeze = .08f, push = 4.5f, flow = true },
+        new() { name = "hit8", windup = .54f, hold = .12f, recover = .65f, damage = 8, freeze = .09f, push = 4.5f, flow = true },
+        new() { name = "hit7", windup = .6f, hold = .12f, recover = .7f, damage = 8.8f, freeze = .1f, push = 5, flow = true, low = true, hop = .1f },
     };
     // From further away they throw a turning star.
     static readonly Strike Throw = new() { name = "hit3", windup = .6f, hold = .12f, recover = .6f, damage = 0, stay = true, art = Art.Wave };
-    static readonly Strike Star = new() { damage = 8, freeze = .1f, push = 3.6f }, Returned = new() { damage = 18, freeze = .16f, push = 5.5f, heavy = true, weight = 1 };
+    static readonly Strike Star = new() { damage = 6.4f, freeze = .1f, push = 3.6f }, Returned = new() { name = "star sent back", damage = 18, freeze = .16f, push = 5.5f, heavy = true, weight = 1 };
     float shoot = 4; static float quiet;              // seconds until the next throw; no two at once
     int blow = -1; float guard, tired;                // next blow; seconds the arms stay up; seconds until the next block
     public static int Guards;                         // for the checks
@@ -52,7 +52,8 @@ public class Foe : Fighter
     protected override void Awake() { base.Awake(); Light(2); Left++; Seen = true; wait = Random.Range(.5f, 1.8f); shoot = Random.Range(3f, 7f); quiet = 0; }
     void OnDestroy() { if (Alive) Left--; }
 
-    public override Defence Toughness => Defence.OfFoe(Giant);
+    public override Defence Toughness => Giant ? Defence.Giant : Defence.Foe;
+    public override float Normal => 7.8f * Fury;                // the middle of Blows
 
     protected override void OnHurt()
     {

@@ -20,7 +20,7 @@ public class Hero : Fighter
         new() { name = "hit9", windup = .25f, hold = .07f, recover = .28f, damage = 8,  freeze = .12f, push = 4.6f, step = 1,   follow = 1.8f, flow = true },
         new() { name = "hit7", windup = .27f, hold = .08f, recover = .28f, damage = 10, freeze = .15f, push = 4.6f, step = 1.1f, follow = 1.2f, flow = true, low = true, hop = .14f },
         new() { name = "hit8", windup = .27f, hold = .08f, recover = .3f,  damage = 10, freeze = .15f, push = 4.4f, step = .9f, follow = 1.6f, flow = true },
-        new() { name = "hit5", windup = .32f, hold = .20f, recover = .46f, damage = 20, freeze = .25f, push = 6.5f, step = .9f, heavy = true, weight = 2 },
+        new() { name = "hit5", windup = .32f, hold = .20f, recover = .46f, damage = 20, freeze = .25f, push = 6.5f, step = .9f, heavy = true, mild = true, weight = 2 },
     };
     // Every other chain ends in kicks.
     static readonly Strike[] Kicks =
@@ -35,12 +35,12 @@ public class Hero : Fighter
     static readonly Strike Shoot_ = new() { name = "hit1", windup = .24f, hold = .08f, recover = .26f, stay = true, art = Art.Bolt };
     // Leaps up, hangs in the air for a moment, dives.
     static readonly Strike Slam = new() { name = "hit2", pose = "slam", windup = 1.22f, hold = .62f, recover = .5f, freeze = .14f, hop = 1.75f, heavy = true, stay = true, weight = 3, art = Art.Slam };
-    static readonly Strike Quake = new() { damage = 34, freeze = .16f, push = 3, weight = 3 };
+    static readonly Strike Quake = new() { name = "dragon", damage = 34, freeze = .16f, push = 3, weight = 3 };
     // Arms up: ultimates that are called, not struck.
     static readonly Strike Raise_ = new() { name = "hit1", pose = "cast", windup = .55f, hold = .45f, recover = .4f, stay = true, art = Art.Call };
     // Counter attack after a step or a block: a giant fist of fire.
     static readonly Strike FistBlow = new() { name = "hit2", windup = .42f, hold = .26f, recover = .42f, damage = 10, freeze = .06f, push = 4, heavy = true, stay = true, weight = 2, art = Art.Fist };
-    static readonly Strike Great = new() { damage = 22, freeze = .12f, push = 7, heavy = true, weight = 1 };
+    static readonly Strike Great = new() { name = "giant fist", damage = 22, freeze = .12f, push = 7, heavy = true, weight = 1 };
 
     const float Faster = .05f, Fresh = 4; public const float Stronger = .04f; public const int Most = 12;
     public int Stacks { get; private set; } float fresh, next;       // fresh: seconds until the stacks are lost; next: seconds until the next blow
@@ -48,6 +48,7 @@ public class Hero : Fighter
     static float songEnd, blessEnd, wallEnd;
     public static bool Sung => Time.time < songEnd; public static bool Blessed => Time.time < blessEnd; public static bool Walled => Time.time < wallEnd;
     float Haste => (1 + Faster * Stacks) * (Sung ? 1.25f : 1) * (Blessed ? 1.4f : 1); float Might => Kit.might * (1 + Stronger * Stacks) * (Blessed ? 1.3f : 1) * Wrath;
+    public override float Normal => 9 * Might;                      // the middle of the chain without its last blow
     protected override float Soak => Kit.soak * (Walled ? .4f : 1) * (1 - Kit.EmberGuard * Ember);
     /// <summary>How far her Last Ember is awake: 0 at full health, 1 at a fifth of it and below. It counts for blows, skills and the burn she lights, and for every blow, shot and lightning against her; not for shots the dome sends back, nor for burn and poison on her.</summary>
     public float Ember => Kit.Ember(Health / maxHealth); float Wrath => 1 + Kit.EmberMight * Ember;
@@ -175,11 +176,11 @@ public class Hero : Fighter
 
     IEnumerator FlyFist(Vector3 dir)
     {
-        Fires++; const float way = 4.6f, seconds = .40f; var from = transform.position; var met = new HashSet<Fighter>(); Fx.Fist(from + dir * .75f + Vector3.up * .78f, dir * way, seconds); Shake(.22f);
+        Fires++; var main = prey; const float way = 4.6f, seconds = .40f; var from = transform.position; var met = new HashSet<Fighter>(); Fx.Fist(from + dir * .75f + Vector3.up * .78f, dir * way, seconds); Shake(.22f);
         for (float t = 0; t < seconds; t += Time.deltaTime)
         {
             var at = from + dir * (.8f + way * t / seconds);
-            foreach (var f in All.ToArray()) if (f is Foe && f.Alive && !met.Contains(f) && Flat(f.transform.position - at).magnitude < 1.0f) { met.Add(f); f.Hurt(this, Strong(Great), f.transform.position + Vector3.up * .8f); }
+            foreach (var f in All.ToArray()) if (f is Foe && f.Alive && !met.Contains(f) && Flat(f.transform.position - at).magnitude < 1.0f) { met.Add(f); var s = Strong(Great); s.mild = f != main; f.Hurt(this, s, f.transform.position + Vector3.up * .8f); }
             yield return null;
         }
         Shake(.3f);

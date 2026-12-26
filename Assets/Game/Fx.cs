@@ -203,10 +203,10 @@ public class Fx : MonoBehaviour
     }
 
     /// <summary>A light blow that only makes somebody flinch: a small tongue of fire, a few flakes, a breath of smoke. No flash and no light, because many of them come at once.</summary>
-    public static void Graze(Vector3 at, Vector3 away, Color tone)
+    public static void Graze(Vector3 at, Vector3 away, Color tone, float size = 1)
     {
         if (!one) return; at += FollowCam.Near * .35f; bool cold = Cold(tone);
-        Flakes(at, away, tone, 3, .10f); Blaze.Burst(at, away, 4, .27f, .28f, cold); if (!cold) Puffs(at + Vector3.up * .08f, 1, .10f);
+        Flakes(at, away, tone, 3, .10f); Blaze.Burst(at, away, 4, .27f * size, .28f, cold); if (!cold) Puffs(at + Vector3.up * .08f, 1, .10f);
     }
 
     /// <summary>Balls of smoke or fire that roll away from a spot.</summary>

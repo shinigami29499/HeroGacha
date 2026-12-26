@@ -1,17 +1,17 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>How much somebody takes before a blow stops what they do. Light blows use up the poise and only make them flinch; the blow that empties it, or a single one as hard as single, is a mini stun.
-/// All numbers of it stand here. Heavy blows always go through.</summary>
+/// <summary>How much somebody takes before a blow stops what they do. Counted in normal blows of the one who strikes (Fighter.Normal), so stacks, passives and late rounds do not turn every blow into a hard one.
+/// Light blows use up the poise and only make them flinch; the blow that empties it, or a single one as hard as single, is a mini stun. All numbers of it stand here. Heavy blows always go through.</summary>
 public struct Defence
 {
-    public float poise, single, steady;               // damage that light blows may do in a row; damage of one blow that is enough; seconds after a stun in which light blows cannot stun again
-    public const float Rest = 1.5f, Refill = .8f, Stun = .38f;          // seconds without a blow until the poise comes back; seconds it needs for that; length of the mini stun
+    public float poise, single, steady, rest;         // normal blows in a row; one blow so many times as hard as a normal one; seconds after a stun in which light blows cannot stun again; seconds without a blow until the poise comes back
+    public const float Refill = .8f, Stun = .38f;     // seconds the poise needs to come back; length of the mini stun
 
-    /// <summary>Heroes: parts of the full health, because enemies hit harder every round.</summary>
-    public static Defence OfHero(float health) => new() { poise = health * .45f, single = health * .34f, steady = 1.2f };
-    /// <summary>Enemies: plain damage, because heroes do not hit harder every round. The fourth blow of a chain goes through, with many stacks the third.</summary>
-    public static Defence OfFoe(bool giant) => giant ? new() { poise = 110, single = 60, steady = 2.5f } : new() { poise = 30, single = 21, steady = .8f };
+    /// <summary>Heroes are hit seldom, so the second blow soon after another goes through; the third, when Last Ember protects them.</summary>
+    public static readonly Defence Hero = new() { poise = 1.5f, single = 2, steady = 1.2f, rest = 5 };
+    /// <summary>A whole chain of one hero is about six normal blows: its last blow goes through if all the others landed.</summary>
+    public static readonly Defence Foe = new() { poise = 6, single = 3, steady = 1.5f, rest = 1.5f }, Giant = new() { poise = 14, single = 5, steady = 3, rest = 1.5f };
 }
 
 /// <summary>Shared body of hero and enemy: moves, hit freeze, push, health.</summary>
@@ -60,6 +60,8 @@ public class Fighter : MonoBehaviour
     {
         public string name;
         public float windup, hold, recover, damage, freeze, push, step;       // hold: the stretched pose stands still this long, so everybody sees the hit
+        public bool mild;                             // looks heavy, but only stuns for a moment and knocks nobody down, and only if the defence gives way
+        public float force;                           // how hard it counts against the defence, in normal blows; 0: from the damage
         public bool heavy, stay;                      // stay: struck from where she stands, for blows that fly by themselves
         public Art art;
         public string pose;                           // key poses of their own on top of the recorded move, e.g. the slam
@@ -466,24 +468,24 @@ public class Fighter : MonoBehaviour
     /// <summary>The blow lands and cannot be parried. by is the one who struck, or the struck one itself if it was nobody, like lightning.</summary>
     public void Take(Fighter by, Strike s, Vector3 point)
     {
-        float force = s.damage * Soak, loss = Mathf.Min(Health, force); bool striking = Striking; Health -= loss; if (by != this) by.Scored(this, loss);
+        float force = (s.force > 0 ? s.force : s.damage / by.Normal) * Soak, loss = Mathf.Min(Health, s.damage * Soak); bool striking = Striking; Health -= loss; if (by != this) by.Scored(this, loss);
         var away = Flat(transform.position - by.transform.position); away = away == Vector3.zero ? by.Aim : away.normalized;
-        bool through = Breaks(s, force); Met?.Invoke(this, !through ? Impact.Flinch : !Alive ? Impact.Fall : s.heavy ? Impact.Heavy : Impact.Stun, striking);
-        if (!through) { Flinch(s.low ? away * -.7f : away); Fx.Graze(point, away, by.Tone); return; }
+        bool heavy = s.heavy && (!s.mild || !Alive), through = Breaks(heavy, force); Met?.Invoke(this, !through ? Impact.Flinch : !Alive ? Impact.Fall : heavy ? Impact.Heavy : Impact.Stun, striking, s);
+        if (!through) { Flinch(s.low ? away * -.7f : away); Fx.Graze(point, away, by.Tone, s.heavy ? 1.5f : 1); return; }
         Cancel();
         Face(-away);
         push = away * s.push * (Alive ? 1 : .5f);      // the last fall stays in the picture
         // Heavy hits throw the body into the air; whoever is up already is kept up by every further hit.
         // The higher it already is, the less it is lifted.
-        launch = (s.heavy ? Alive ? 3.9f : 4.4f : flying || !Alive ? 2.6f : 0) * Mathf.Clamp01(1.1f - transform.position.y * 1.4f);
+        launch = (heavy ? Alive ? 3.9f : 4.4f : flying || !Alive ? 2.6f : 0) * Mathf.Clamp01(1.1f - transform.position.y * 1.4f);
         if (flying && launch < 1) launch = 1;
         if (launch > 0) { bounced = false; flying = true; stretch = .12f; Fx.Dust(transform.position, away * .8f, s.heavy ? 8 : 0); }
         if (s.heavy) Fx.Shade(this, Tone, .45f, .34f, true, .36f + .1f * s.weight);
         freeze = s.freeze;                            // the body reacts only after the freeze
-        stun = Alive ? Mathf.Max(dizzy, s.heavy ? .95f : Defence.Stun) : 99;       // a stunned one stays stunned under blows
+        stun = Alive ? Mathf.Max(dizzy, heavy ? .95f : Defence.Stun) : 99;       // a stunned one stays stunned under blows
         current = null;
         // The hurt pose stands from the first picture on and trembles through the freeze; only then the body flies.
-        string hurt = !Alive || s.heavy && !Has("react") ? "fall" : s.low && Has("body") ? "body" : "react"; current = hurt; started = Time.frameCount;
+        string hurt = !Alive || heavy && !Has("react") ? "fall" : s.low && Has("body") ? "body" : "react"; current = hurt; started = Time.frameCount;
         body.Play(hurt, 0, (hurt == "fall" ? .05f : hurt == "body" ? .2f : .14f) / set.Find(hurt).length); body.speed = 0;
         hurting = 0; pose = hurt == "body" ? Poses.Fold : Poses.Reel; posed = 1;
         nodding = new Vector3(s.low ? 420 : -420, -160, 260);          // the head is thrown by the blow
@@ -496,21 +498,24 @@ public class Fighter : MonoBehaviour
 
     /// <summary>What a blow did to somebody.</summary>
     public enum Impact { Flinch, Stun, Heavy, Fall }
-    /// <summary>Only for checks: who was hit, what it did, and whether an own blow was on its way.</summary>
-    public static System.Action<Fighter, Impact, bool> Met;
+    /// <summary>Only for checks: who was hit, what it did, whether an own blow was on its way, and the blow.</summary>
+    public static System.Action<Fighter, Impact, bool, Strike> Met;
+
+    /// <summary>Damage of a normal blow of this one at this moment.</summary>
+    public virtual float Normal => 9;
 
     /// <summary>How much this one takes before a light blow stops it.</summary>
-    public virtual Defence Toughness => Defence.OfHero(maxHealth);
+    public virtual Defence Toughness => Defence.Hero;
     float worn, rested, steady;                       // poise used up; seconds since the last blow that used some; seconds light blows cannot stun
     /// <summary>For the checks: nothing of the poise is used up, and light blows count. Share of a blow that comes through.</summary>
     public bool Unworn => worn <= 0 && steady <= 0;
     public float Open => Soak;
 
     /// <summary>Does this blow stop what the one who is hit does? If not, it is only a flinch.</summary>
-    bool Breaks(Strike s, float force)
+    bool Breaks(bool heavy, float force)
     {
         if (!Alive) return true; var d = Toughness;
-        if (!s.heavy && !flying && !Dizzy)            // whoever flies or is stunned for long is thrown about by every blow
+        if (!heavy && !flying)                        // whoever flies is kept up by every blow
         {
             if (stun > 0 || steady > 0) return false;
             rested = 0; worn += force; if (worn < d.poise && force < d.single) return false;
@@ -527,7 +532,7 @@ public class Fighter : MonoBehaviour
     /// <summary>Lays the flinch over whatever the body shows, on a spring that never jumps, however many blows come. In an own blow the chest hardly moves, so the blow keeps its line.</summary>
     void Recoil()
     {
-        float dt = Time.deltaTime; if (stun <= 0) steady -= dt; if ((rested += dt) > Defence.Rest) worn = Mathf.Max(0, worn - Toughness.poise / Defence.Refill * dt);
+        float dt = Time.deltaTime; if (stun <= 0) steady -= dt; if ((rested += dt) > Toughness.rest) worn = Mathf.Max(0, worn - Toughness.poise / Defence.Refill * dt);
         var pull = jolting + jolt * Quick; float fade = Mathf.Exp(-Quick * dt); jolt = Vector3.ClampMagnitude((jolt + pull * dt) * fade, Jolt * 1.3f); jolting = (jolting - pull * (Quick * dt)) * fade;
         float much = jolt.magnitude; if (much < .05f || !Alive) return; var axis = Vector3.Cross(Vector3.up, jolt / much);
         var chest = body.GetBoneTransform(HumanBodyBones.Chest); if (chest) chest.rotation = Quaternion.AngleAxis(much * (move != null ? .3f : 1), axis) * chest.rotation;
@@ -544,7 +549,7 @@ public class Fighter : MonoBehaviour
     protected virtual void Scored(Fighter other, float loss) { }
 
     /// <summary>On her feet again at once.</summary>
-    protected void Recover() { Cancel(); stun = dizzy = freeze = worn = 0; push = Vector3.zero; }
+    protected void Recover() { Cancel(); stun = dizzy = freeze = 0; push = Vector3.zero; }
 
     float burning, burnt, scorch; Fighter lighter;      // seconds it still burns, damage a second, seconds to the next flame; who set it on fire
     float poisoned, venom; Fighter poisoner;            // the same for poison: seconds, damage a second, who did it
