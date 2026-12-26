@@ -49,16 +49,14 @@ public class Foe : Fighter
         return turn * Mathf.Max(.6f, sway * turn);
     }
 
-    protected override void Awake() { base.Awake(); Light(2); Left++; Seen = true; nerve = Random.value; wait = Random.Range(.5f, 1.8f); shoot = Random.Range(3f, 7f); quiet = 0; }
+    protected override void Awake() { base.Awake(); Light(2); Left++; Seen = true; wait = Random.Range(.5f, 1.8f); shoot = Random.Range(3f, 7f); quiet = 0; }
     void OnDestroy() { if (Alive) Left--; }
 
-    float nerve;                       // low: strikes on through light blows; new after every blow that stopped it
-    /// <summary>Some strike on through light blows, more of them in later rounds; otherwise nobody would ever get a blow in against five heroes. Heavy blows always stop them.</summary>
-    protected override bool Firm(Strike s) => move != null && !s.heavy && (Giant || nerve < Mathf.Min(.75f, .35f + .03f * Arena.Round));
+    public override Defence Toughness => Defence.OfFoe(Giant);
 
     protected override void OnHurt()
     {
-        nerve = Random.value; wait = Mathf.Min(wait, Random.Range(.3f, 1.1f));          // a hit never makes them wait longer
+        wait = Mathf.Min(wait, Random.Range(.3f, 1.1f));          // a hit never makes them wait longer
         if (!Alive) { Left--; if (Left == 0 && Arena.Coming == 0) Fx.Slow(.3f, .45f); }       // the last one falls in slow motion
     }
 
