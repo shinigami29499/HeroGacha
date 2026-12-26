@@ -56,6 +56,7 @@ Damage is the usual number, before stacks and other bonuses. Percent of health i
 | `revive` | Revive | | `pull` | Drag, to one point |
 | `more` | More damage | | `regen` | Healing, bit by bit |
 | `push` | Push away, nobody falls | | `point` | Weak point: always critical |
+| `barrier` | Barrier: absorbs damage | | | |
 
 Immune and invulnerable are two things. Always say to what somebody is immune: "immune to stuns".
 
@@ -75,7 +76,8 @@ Each icon shows the name and the explanation of its word (`Glossary.Of`). How st
 | Good: Attack speed | `speed` | Rising Flame, War Song, Dragon Blessing |
 | Good: Less damage taken | `less` | Last Ember, Return to Light, Dragon Wall |
 | Good: Life steal | `leech` | Last Ember |
-| Good: Block | `block` | Fire Dome, Sanctuary |
+| Good: Barrier, with its strength | `barrier` | Fire Dome of Lin |
+| Good: Block | `block` | Fire Dome of knight and mage, Sanctuary |
 | Good: Invulnerable | `safe` | Unbroken Vow |
 | Good: Immune | `immune` | Fire Dome, to push and knock away |
 | Good: Healing | `regen` | Fire Dome, Return to Light |
