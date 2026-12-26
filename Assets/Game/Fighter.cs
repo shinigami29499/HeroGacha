@@ -610,6 +610,8 @@ public partial class Fighter : MonoBehaviour
     Vector3 jolt, jolting;                            // flinch: degrees chest and head lean away, as a direction over the floor, and their speed
     const float Jolt = 9, Quick = 16;                // degrees of one blow, many at once a third more; how quickly it comes and goes: at its peak after 1 / Quick seconds
 
+    /// <summary>For the checks: chest and head are still jerked by a light blow.</summary>
+    public bool Jerked => jolt.magnitude + jolting.magnitude / Quick > .3f;
     /// <summary>A light blow: head and chest are jerked, everything else goes on.</summary>
     void Flinch(Vector3 way) => jolting = Vector3.ClampMagnitude(jolting + way * (Jolt * Quick * 2.72f), Jolt * Quick * 2.72f * 1.3f);
 
