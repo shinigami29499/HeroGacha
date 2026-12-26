@@ -744,7 +744,7 @@ public class Fx : MonoBehaviour
     class Guard { public Hero who; public bool still; public float struck, left; public Vector3 met, at; }
     readonly System.Collections.Generic.List<Guard> guards = new(); Material far_, near_;
 
-    /// <summary>The barrier rises around her as long as the guard is up (or for some seconds): a ball of plates of cooled lava with runes, which catch fire one after the other, with a burning edge. It flares where it is hit and burns away plate by plate at the end.</summary>
+    /// <summary>The barrier rises around her as long as the guard is up (or for some seconds): a ball of plates of cooled lava with runes, which catch fire one after the other, flames stand on the edge. It flares where it is hit and breaks into its plates at the end.</summary>
     public static void Shield(Hero h, float seconds = 0) { if (!one) return; var g = one.guards.Find(x => x.who == h && (!x.still || h.Firm)); if (g != null) { g.left = Mathf.Max(g.left, seconds); return; } one.StartCoroutine(one.Shine(h, seconds)); }
 
     /// <summary>Only for checks: where the dome of this one is drawn.</summary>
@@ -752,33 +752,32 @@ public class Fx : MonoBehaviour
 
     static readonly int HitAt = Shader.PropertyToID("_HitAt"), Turn = Shader.PropertyToID("_Side");
 
-    /// <summary>The barrier is a ball: its radius, how high its middle is above the floor (so high that its whole outline is seen), and the radius of the circle where it stands in the floor.</summary>
-    public const float BallWide = 1.10f, BallHigh = .84f, BallFoot = .71f;
+    /// <summary>The barrier is a ball around the middle of the body: its radius, just big enough for her in the raised guard, and how high the middle of a standing body is. Its mark on the floor is as wide as the place it keeps free of enemies (Hero.Rim less half a body).</summary>
+    public const float BallWide = .84f, BallHigh = .72f, BallMark = 1.10f;
 
     static readonly float[] even = System.Array.ConvertAll(new float[64], _ => 1f);
-    /// <summary>The barrier for one picture. at: the place on the floor; up: how far it has risen; apart: how far it has burnt away; struck: 1..0 after a blow at the place met. However the camera looks, its outline is a true circle: Dome.shader draws it as if it stood in the middle of the picture, and the burning edge is a circle that faces us.</summary>
-    public static void Ball(Vector3 at, float turn, float own, float up, float apart, float struck, Vector3 met, MaterialPropertyBlock look, bool foot = false)
+    /// <summary>The barrier for one picture. mid: the middle of the ball; up: how far it has risen; apart: how far it has broken; struck: 1..0 after a blow at the place met. However the camera looks, its outline is a true circle: Dome.shader draws it as if it stood in the middle of the picture, and the burning edge is a circle that faces us. flames: the small ones on the edge.</summary>
+    public static void Ball(Vector3 mid, float turn, float own, float up, float apart, float struck, Vector3 met, MaterialPropertyBlock look, bool flames = true)
     {
         if (!one || !one.dome) return; if (!one.far_) { one.far_ = new Material(one.dome) { renderQueue = 2990 }; one.near_ = new Material(one.dome) { renderQueue = 3012 }; one.far_.SetFloat(Turn, 1); one.near_.SetFloat(Turn, 2); }
-        float r = BallWide * (1 + .05f * struck + .05f * apart); var mid = at + Vector3.up * BallHigh; look.SetVector(Age, new Vector4(up, own, apart, struck)); look.SetVector(HitAt, met); var place = Matrix4x4.TRS(mid, Quaternion.Euler(0, turn, 0), Vector3.one * r);
+        float r = BallWide * (1 + .05f * struck); look.SetVector(Age, new Vector4(up, own, apart, struck)); look.SetVector(HitAt, met); var place = Matrix4x4.TRS(mid, Quaternion.Euler(0, turn, 0), Vector3.one * r);
         Graphics.DrawMesh(one.plates, place, one.far_, 0, null, 0, look, false, false); Graphics.DrawMesh(one.plates, place, one.near_, 0, null, 0, look, false, false);
-        // The burning edge: whole from the first moment to the last, the same width all around. Short flames run along inside it, never out of the circle.
-        float burn = Mathf.InverseLerp(0, .25f, up) * (1 - apart); var view = FollowCam.View; Vector3 right = view * Vector3.right, top = view * Vector3.up; Vector3 Rim(float w, float by) => mid + (right * Mathf.Cos(w) + top * Mathf.Sin(w)) * by;
-        if (burn > .02f)
-        {
-            const int n = 44; for (int half = 0; half < 2; half++) { for (int k = 0; k < n; k++) P(k, Rim((half + .25f + 1.02f * k / (n - 1f)) * Mathf.PI, r * .985f)); Blaze.Strip(n, (.024f + .012f * struck) * Mathf.Lerp(.6f, 1, burn), .12f, .12f, 1, own + half * 7, apart * apart * .8f, widths: even); }
-            for (int i = 0; i < 12; i++)
+        // The burning edge closes the circle from the first moment on.
+        float lit = Mathf.InverseLerp(0, .25f, up) * Mathf.InverseLerp(.35f, 0, apart), burn = Mathf.InverseLerp(.45f, 1, up) * (1 - apart) * (.62f + .38f * struck); var view = FollowCam.View; Vector3 right = view * Vector3.right, top = view * Vector3.up;
+        Vector3 Rim(float w, float by) => mid + (right * Mathf.Cos(w) + top * Mathf.Sin(w)) * by;
+        if (lit > .02f) { const int n = 44; for (int half = 0; half < 2; half++) { for (int k = 0; k < n; k++) P(k, Rim((half + .25f + 1.02f * k / (n - 1f)) * Mathf.PI, r * .985f)); Blaze.Strip(n, (.020f + .010f * struck) * Mathf.Lerp(.6f, 1, lit), .12f, .12f, 1, own + half * 7, apart, widths: even); } }
+        // Flames stand on the upper edge as we see it and lean along it towards the top, so that the circle stays a circle.
+        if (flames && burn > .05f)
+            for (int i = 0; i < 15; i++)
             {
-                float w = i * Mathf.PI / 6 + turn * .02f + .2f * Mathf.Sin(own + i * 2.4f), way = i % 2 == 0 ? 1 : -1, far = (.26f + .14f * Mathf.PerlinNoise(own + i * 1.7f, Time.time * 2.4f)) * burn * (1 + .5f * struck);
-                for (int k = 0; k < 7; k++) { float q = k / 6f; P(k, Rim(w + way * far * q, r * (.955f - .10f * q * q))); } Blaze.Strip(7, .050f * burn, .02f, 1, .9f, own + i * 3, apart);
+                float w = Mathf.Lerp(-.08f, 1.08f, i / 14f) * Mathf.PI, lean = Mathf.Cos(w), tall = (.20f + .16f * Mathf.PerlinNoise(own + i * 1.7f, Time.time * 3.2f)) * burn, sway = Mathf.Sin(Time.time * 8 + i * 2.1f) * .05f;
+                for (int k = 0; k < 6; k++) { float q = k / 5f; P(k, Rim(w + (lean * .9f * q + sway * q * q) * tall / r, r * .97f + tall * .42f * (q - .12f))); } Blaze.Strip(6, .066f * (.6f + .4f * burn), .02f, 1, .95f, own + i * 3, apart);
             }
-        }
-        if (foot) for (int i = 0; i < 2; i++) { const int n = 40; for (int k = 0; k < n; k++) { float w = turn * .02f + i * Mathf.PI + k / (n - 1f) * 3.4f; P(k, at + new Vector3(Mathf.Cos(w) * BallFoot, .05f, Mathf.Sin(w) * BallFoot)); } Blaze.Strip(n, .055f, 0, .7f, .9f, own + 50 + i, Mathf.Max(1 - up, apart)); }       // a burning ring on the floor, where the painted circle is missing
     }
 
     IEnumerator Shine(Hero h, float seconds)
     {
-        var g = new Guard { who = h, left = seconds }; guards.Add(g); var look = new MaterialPropertyBlock(); bool loud = h == Hero.One || h.Guarding; float age = 0, up = 0, apart = 0, turn = Random.Range(0, 360f), own = Random.Range(0, 50f), side = h.Right ? 1 : -1, next = 0; Vector3 stand = h.transform.position, at = h.Drawn; int circle = Marks.Lay();
+        var g = new Guard { who = h, left = seconds }; guards.Add(g); var look = new MaterialPropertyBlock(); bool loud = h == Hero.One || h.Guarding; float age = 0, up = 0, apart = 0, turn = Random.Range(0, 360f), own = Random.Range(0, 50f), side = h.Right ? 1 : -1, next = 0; Vector3 stand = h.transform.position, at = h.Drawn, body = h.Middle - at; int circle = Marks.Lay();
         Solid(flash, Flash, at + Vector3.up * 1.0f + FollowCam.Near * .9f, FollowCam.View, 1.5f, .20f, Color.red, .3f, whole: 1);
         while (apart < 1)
         {
@@ -786,8 +785,10 @@ public class Fx : MonoBehaviour
             if (held || up < 1) up = Mathf.MoveTowards(up, 1, dt * 3.4f);
             else { if (apart == 0) { Flakes(at + Vector3.up * .7f, Vector3.up * .6f, Color.red, loud ? 22 : 8, .9f); for (int i = 0; i < (loud ? 6 : 2); i++) { float w = i * 1.05f + own; Curl(at + new Vector3(Mathf.Cos(w) * .95f, .2f, Mathf.Sin(w) * .95f), .6f); if (loud) Puffs(at + new Vector3(Mathf.Cos(w) * .8f, .5f, Mathf.Sin(w) * .8f), 1, .13f); } } apart = Mathf.MoveTowards(apart, 1, dt * 2.1f); }
             g.struck = Mathf.MoveTowards(g.struck, 0, dt * 2.6f); if (h && apart == 0 && !(g.still && !h.Firm)) stand = h.transform.position; g.at = stand; at = stand + (h && (h.transform.position - stand).sqrMagnitude < .01f ? h.Shift : Crater.Shift(stand)); turn += (10 + 90 * g.struck) * dt * side;
-            Marks.Dome(circle, stand, BallFoot, up, apart, g.struck, g.met - at + stand); Ball(at, turn, own, up, apart, g.struck, g.met, look, circle < 0);
-            if (loud && (next -= dt) < 0 && apart == 0) { next = .10f; Flakes(at + Vector3.up * 1.6f, Vector3.up * .5f, Color.red, 1, .7f); }
+            if (h && h.Alive && apart == 0 && !(g.still && !h.Firm)) body = Vector3.Lerp(body, h.Middle - h.Drawn, 1 - Mathf.Exp(-18 * dt));          // the ball goes with the middle of her body
+            Marks.Dome(circle, stand, BallMark, up, apart, g.struck, g.met - at + stand); Ball(at + body, turn, own, up, apart, g.struck, g.met, look);
+            if (circle < 0) for (int i = 0; i < 2; i++) { const int n = 40; for (int k = 0; k < n; k++) { float w = turn * .02f + i * Mathf.PI + k / (n - 1f) * 3.4f; P(k, at + new Vector3(Mathf.Cos(w) * BallMark, .05f, Mathf.Sin(w) * BallMark)); } Blaze.Strip(n, .055f, 0, .7f, .9f, own + 50 + i, Mathf.Max(1 - up, apart)); }       // a burning ring on the floor, where the painted circle is missing
+            if (loud && (next -= dt) < 0 && apart == 0) { next = .10f; Flakes(at + body + Vector3.up * .7f, Vector3.up * .5f, Color.red, 1, .7f); }
             yield return null;
         }
         guards.Remove(g); Marks.Leave(circle);

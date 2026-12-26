@@ -116,15 +116,15 @@ Shader "Game/Crater"
                 half3 soot = (half3(.050, .042, .046) + .035 * fine) * light + .004; float glow = 0; half3 hot = 0;
                 [branch] if (dome)
                 {
-                    // The plates of the barrier (Dome.shader), seen flat: they catch fire from her feet outwards up to where the ball stands in the floor (r = 1), only a little past it: more would look like a flat foot under the ball. Calmer than the dome; one plate after the other fades out at the edge.
+                    // The plates of the barrier (Dome.shader), seen flat: they catch fire from her feet outwards and reach past the place it keeps free (r = 1) by a third: a mark under the ball, calmer than it; one plate after the other fades out at the edge.
                     const float cell = .36; float2 s = float2(1, 1.7320508), h = s * .5, p = q * size / cell, a = p - s * floor(p / s) - h, b = p - h - s * floor((p - h) / s) - h, g = dot(a, a) < dot(b, b) ? a : b, id = p - g; float ap = abs(g.x) * 2, d = max(ap, dot(abs(g), h) * 2), e = pix * 2 / cell + .002;
-                    float apart = i.met.z, plate = Hash(id + own), lit = saturate((t * 2.1 - length(id) * cell / size - plate * .15) * 3.2), dim = lerp(.35, 1, smoothstep(.45, .95, r)), in_ = smoothstep(1.24, 1.04, r + (plate - .5) * .22 + (n - .5) * .10), cool = 1 - smoothstep(0, .9, apart + (n - .5) * .3);
+                    float apart = i.met.z, plate = Hash(id + own), lit = saturate((t * 2.1 - length(id) * cell / size - plate * .15) * 3.2), dim = lerp(.35, 1, smoothstep(.45, .95, r)), in_ = smoothstep(1.58, 1.30, r + (plate - .5) * .22 + (n - .5) * .10), cool = 1 - smoothstep(0, .9, apart + (n - .5) * .3);
                     float seam = smoothstep(.80, .97, d + (fine - .5) * .16), heart = smoothstep(.945 - e, .945 + e, d + (fine - .5) * .05), beat = .5 + .5 * sin(_Time.y * 3 + plate * 6.28);
-                    float ring = r + (fine - .5) * .05, band = ring > 1 ? exp((1 - ring) * 5) : smoothstep(.86, 1, ring), core = smoothstep(.06, .0, abs(ring - 1.0)), on = smoothstep(.5, .95, t), ash = smoothstep(.36, .08, abs(r - 1.06) + (n - .5) * .24) * smoothstep(1.50, 1.38, r);          // where the dome stands: a bright line, its light on the ground outside
+                    float ring = r + (fine - .5) * .05, band = ring > 1 ? exp((1 - ring) * 5) : smoothstep(.86, 1, ring), core = smoothstep(.06, .0, abs(ring - 1.0)), on = smoothstep(.5, .95, t), ash = smoothstep(.36, .08, abs(r - 1.06) + (n - .5) * .24) * smoothstep(1.50, 1.38, r);          // the place it keeps free: a quiet line, a little light on the ground outside
                     float near = i.life.w * i.life.w * smoothstep(1.1, .1, distance(i.w.xz, i.met.xy)), fresh = smoothstep(1, .4, lit) * step(.01, lit);
                     Lay(o, soot * .8, max(ash * .92, seam * in_ * .50) * smoothstep(0, .5, apart) * (1 - smoothstep(.65, 1, back)));          // what stays: a scorched ring and the burnt seams
                     Lay(o, lerp(half3(.075, .026, .026), half3(.17, .035, .02), smoothstep(.42, .60, n)) * (.2 + light * .9), in_ * lit * lerp(.55, .86, smoothstep(.2, .9, r)) * cool);
-                    glow = max(max(seam * .30 * dim, heart * (.52 + .12 * beat) * dim) * in_ * lit, max(band * .46, core * .80) * on); glow = saturate(glow + (near * .5 + fresh * .30) * in_ * (.25 + seam)) * cool; glow = max(glow, smoothstep(.60, .95, fine) * ash * smoothstep(.4, .9, apart) * .55 * (1 - smoothstep(.1, .6, back)));
+                    glow = max(max(seam * .30 * dim, heart * (.52 + .12 * beat) * dim) * in_ * lit, max(band * .20, core * .26) * on); glow = saturate(glow + (near * .5 + fresh * .30) * in_ * (.25 + seam)) * cool; glow = max(glow, smoothstep(.60, .95, fine) * ash * smoothstep(.4, .9, apart) * .55 * (1 - smoothstep(.1, .6, back)));
                     hot = Lava(glow * .80);
                 }
                 else
