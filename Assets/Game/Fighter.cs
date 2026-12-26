@@ -56,8 +56,11 @@ public class Fighter : MonoBehaviour
         public int weight;                            // 0 normal .. 3 finisher: how strong the afterimages are
     }
 
-    float dizzy;                                      // seconds the stars still circle after a blocked blow
+    float dizzy, dazed;                               // seconds the stars still circle after a blocked blow; how long that stun was when it began
     public bool Dizzy => dizzy > 0 && Alive;
+    /// <summary>Seconds this one is still stunned, and the whole length of that stun. The short flinch after a blow does not count.</summary>
+    public float StunLeft => Dizzy ? dizzy : 0;
+    public float StunFull => Dizzy ? dazed : 0;
     protected float gone;                             // 0..1, dissolved
 
     protected virtual void Awake()
@@ -427,11 +430,12 @@ public class Fighter : MonoBehaviour
     /// <summary>Pushed off without being hurt.</summary>
     public void Nudge(Vector3 speed) { if (Alive && move == null) push = speed; }
 
-    /// <summary>The own blow was stopped: thrown off balance, open for a counter.</summary>
+    /// <summary>The own blow was stopped: thrown off balance, open for a counter. A shorter stun never cuts a longer one that still runs.</summary>
     public void Stagger(Vector3 speed, float seconds)
     {
-        Cancel(); push = speed; stun = seconds; freeze = .1f; current = null; Play("react", .03f, .0001f);
-        dizzy = seconds; hurting = 0; pose = Poses.Reel; Fx.Stars(this);
+        if (!Alive) return; if (seconds >= dizzy) dizzy = dazed = seconds;
+        Cancel(); push = speed; stun = dizzy; freeze = .1f; current = null; Play("react", .03f, .0001f);
+        hurting = 0; pose = Poses.Reel; Fx.Stars(this);
     }
 
     public void Hurt(Fighter by, Strike s, Vector3 point)
@@ -485,17 +489,37 @@ public class Fighter : MonoBehaviour
     protected void Recover() { Cancel(); stun = dizzy = freeze = 0; push = Vector3.zero; }
 
     float burning, burnt, scorch; Fighter lighter;      // seconds it still burns, damage a second, seconds to the next flame; who set it on fire
+    float poisoned, venom; Fighter poisoner;            // the same for poison: seconds, damage a second, who did it
     public bool Burning => burning > 0 && Alive;
+    public bool Poisoned => poisoned > 0 && Alive;
+    /// <summary>Seconds that burn and poison still run, and the damage they will still do in that time.</summary>
+    public float BurnTime => Burning ? burning : 0;
+    public float PoisonTime => Poisoned ? poisoned : 0;
+    public float BurnLeft => BurnTime * burnt;
+    public float PoisonLeft => PoisonTime * venom;
 
     /// <summary>Sets the body on fire: it loses health every second and flames stand on it.</summary>
     public void Ignite(Fighter by, float seconds, float damage) { if (!Alive) return; lighter = by; burning = seconds; burnt = damage; }
 
+    /// <summary>Poisons the body: it loses health every second. Runs beside the fire.</summary>
+    public void Poison(Fighter by, float seconds, float damage) { if (!Alive) return; poisoner = by; poisoned = seconds; venom = damage; }
+
     void Scorch()
     {
-        if (!Burning) return;
-        burning -= Time.deltaTime; float loss = burnt * Time.deltaTime;
-        if (Health > loss) Health -= loss; else { Safe = false; Hurt(lighter, new Strike { damage = 99, push = 1, weight = 1 }, transform.position + Vector3.up * .6f); }
-        if ((scorch -= Time.deltaTime) < 0) { scorch = .15f; Fx.Ablaze(transform, lighter.Tone); }
+        if (!Alive) { burning = poisoned = 0; return; }        // who gets up again does not go on burning
+        if (Burning)
+        {
+            Wither(lighter, burnt * Mathf.Min(burning, Time.deltaTime)); burning -= Time.deltaTime;
+            if ((scorch -= Time.deltaTime) < 0) { scorch = .15f; Fx.Ablaze(transform, lighter.Tone); }
+        }
+        if (Poisoned) { Wither(poisoner, venom * Mathf.Min(poisoned, Time.deltaTime)); poisoned -= Time.deltaTime; }
+    }
+
+    /// <summary>Health that burn or poison takes. The last of it falls as a blow of the one who caused it; if that one is gone from the field, as a blow of nobody.</summary>
+    void Wither(Fighter by, float loss)
+    {
+        if (Health > loss) { Health -= loss; return; }
+        Safe = false; var last = new Strike { damage = 99, push = 1, weight = 1 }; var at = transform.position + Vector3.up * .6f; if (by) Hurt(by, last, at); else Take(this, last, at);
     }
 
     /// <summary>Runs the attack and the push. Returns false while the body is frozen, stunned or attacking.</summary>
