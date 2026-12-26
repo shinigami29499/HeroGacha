@@ -97,6 +97,7 @@ public static class BookCheck
     static IEnumerator Moving(StringWriter log, Func<string, string> touch, Func<string, IEnumerator> shot)
     {
         IEnumerator Until(Func<bool> done, float seconds) { float t = Time.realtimeSinceStartup; int i = 0; while (!done() && (Time.realtimeSinceStartup - t < seconds || i < 30)) { i++; yield return null; } }
+        if (!Hud.Lively) { foreach (var job in Hud.Heroes) { Hud.Turn(job); yield return null; } for (int i = 0; i < 30; i++) yield return null; var none = Hud.Films("hero"); log.WriteLine($"moving card: switched off (Hud.Lively), the drawing stays, in memory {none.held} {Say(none.file == "" && none.held == 0)}"); yield break; }
         foreach (var job in Hud.Heroes)
         {
             Hud.Turn(job); yield return null; var f = Hud.Films("hero"); if (f.file == "") { log.WriteLine($"moving card, {Hud.Shown}: none, the drawing stays{(Hud.Broken == "" ? "" : ", failed: " + Hud.Broken + " WRONG")}"); continue; }
