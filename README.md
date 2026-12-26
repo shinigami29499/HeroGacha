@@ -31,7 +31,8 @@ Made in Google Flow on 26 December 2026 with Nano Banana 3; the two `build-betwe
 | `celeste/new/model-sheet.png` | sheet for the 3D model: front, side, back, staff. In the back view the gap of the halo is missing, it belongs at the upper left there | yes, on 27 December 2026 |
 | `celeste/new/portrait2.png` to `portrait5.png` | four more avatars: smile, looking back, quiet, wonder; 2K, Google Flow, Nano Banana 2.1 | yes, on 27 December 2026 |
 | `celeste/new/third.png`, `sanctuary.png`, `vow.png`, `return.png` | skill cards Third Light, Sanctuary, Unbroken Vow, Return to Light; 2K, the same tool | yes, on 27 December 2026 |
-| `celeste/moving-card/*.webp` | the six paintings behind her moving main card, 2K, Google Flow, Nano Banana 2.1; packed without loss as WebP to save room. Recipe: `recipes/celeste-moving-card.py` and `celeste-moving-export.py`, prompts 34 and 35. The script reads the PNG files from `F:/`: turn these back into PNG first and set its FILES | the moving card, yes, on 27 December 2026 |
+| `celeste/new/sanctuary-square.png`, `vow-square.png`, `return-square.png` | the same skills painted as squares, 2048 x 2048, the same tool, prompts 36 to 38. Third Light stays a cut from `third.png` | yes, on 27 December 2026 |
+| `celeste/moving-card/*.webp` | the six paintings behind her moving main card (and `hair-unused.webp`, a seventh one that was not needed), 2K, Google Flow, Nano Banana 2.1; packed without loss as WebP to save room. Recipe: `recipes/celeste-moving-card.py` and `celeste-moving-export.py`, prompts 34 and 35. The script reads the PNG files from `F:/`: turn these back into PNG first and set its FILES | the moving card, yes, on 27 December 2026 |
 | `celeste/p-liorah-12.png` | second try of the same prompt | no |
 | `celeste/old` | all other old pictures of her: small figures, coats, cards | no |
 
