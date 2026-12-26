@@ -111,7 +111,7 @@ public class Foe : Ranked
                 if (back || !h.Alive) continue; float far = Flat(h.transform.position - at).magnitude;
                 if (far < 1.3f && warned.Add(h)) h.Shot(by);                                                   // she may step aside or raise the dome in time
                 if (far >= (h.Guarding ? 1.2f : .42f)) continue;
-                if (h.Guarding) { h.Deflect(by, at, ride); hero = h; back = true; way = Flat(by.transform.position - at).normalized; tone = Color.red; t = 0; }
+                if (h.Guarding) { h.Deflect(by, at, ride, star.damage); hero = h; back = true; way = Flat(by.transform.position - at).normalized; tone = Color.red; t = 0; }
                 else if (!h.Safe) { h.Hurt(by, star, at + ride); yield break; }
             }
             if (back) foreach (var f in All.ToArray()) if (f is Foe && f.Alive && !met.Contains(f) && Flat(f.transform.position - at).magnitude < .55f) { met.Add(f); f.Hurt(hero, again, at + ride); if (f == by) yield break; }
