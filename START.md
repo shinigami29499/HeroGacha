@@ -18,7 +18,7 @@ The owner asked for a better body, face and dress and said "Yes, new hero". She 
 - Feet: `Fighter.Stand` lifts the body whenever a recorded pose puts a sole below the floor.
 - Hair (`Sway`): strands with weight, fixed length, a bend limit and collisions with head, trunk and floor; short strands keep their cut. The skirt is `Cloth`.
 - Shades are kept quiet so she stands out: `Fx.Soften` collects them, `Soft.shader` softens only their edge and lays them behind all figures; a "ghost trail" as the owner asked: copies in the figure's own colours (pass `Ghost` in `Toon.shader`), each in its own pose, fading towards the tail. Refused before: strong blur, one flat colour, too few copies. The look follows "Ghost Trail Effect" in the Asset Store (paid, not used).
-- Block (hold) and counter in `Hero`: `Parry`, `Answer`. Blocked in the first .2 s: no damage and the enemy staggers. A dodge while an enemy strikes opens a counter too. The Hit button then says Counter. Until there is a recorded block, the fighting stance is the guard; until there is a counter move (`hit5`), the hook is used.
+- Block (hold) and counter in `Hero`: `Parry`, `Answer`. Blocked in the first .2 s: no damage and the enemy staggers. A dodge while an enemy strikes opens a counter too. The Hit button then says Counter. Until there is a recorded block, the fighting stance is the guard; the counter move is `hit5` (Mma High Kick).
 - Fight physics in `Fighter`: heavy hits launch, bodies bounce once, slide, and knock over friends (`Bowl`); hits in the air keep a body up; `_Stand` in `Toon.shader` squashes, stretches and shakes the drawing.
 - The spinning kick is out, the owner does not want it. The finisher is a rush of four quick punches and a heavy hook (`Hero.Rush`).
 - Stand-in for now: `Guest` shows Mei Lin instead of our hero, because the owner wants to judge the size. She came with 1.63 m and 5.7 heads; the owner asked for a slightly smaller body, so `Chibi.SizesForGuest` shortens body, arms and legs, slims the thighs and leaves the head. Set `Guest.Wanted` to false for our own hero, and always before a release: see ASSETS.md.
@@ -81,7 +81,7 @@ Recorded motion on a 3D hero, corrected, captured from the side as flat pictures
 
 ## Moves in use (26 Dec 2026)
 
-Eleven Mixamo moves are in `Assets/Moves` (not in git: raw files must not be passed on): Fighting Idle, Fast Run (In Place), Standing Dodge Forward, Lead Jab, Cross Punch, Hook Punch, Roundhouse Kick, Hurricane Kick, Head Hit, Falling Back Death, Victory. Settings: FBX for Unity, Without Skin, 60 fps. The owner is signed in to Mixamo in their own Chrome; Chrome saves to `F:\`.
+Thirteen Mixamo moves are in `Assets/Moves` (not in git: raw files must not be passed on): Fighting Idle, Fast Run (In Place), Standing Dodge Forward, Lead Jab, Cross Punch, Hook Punch, Side Kick (combo end), Mma Kick (the one described "Mma High Kick", counter), Roundhouse Kick and Hurricane Kick (both unused), Head Hit, Falling Back Death, Victory. Settings: FBX for Unity, Without Skin, 60 fps. The owner is signed in to Mixamo in their own Chrome; Chrome saves to `F:\`.
 
 ## Feet (26 Dec 2026)
 
