@@ -1,6 +1,6 @@
 # Celeste card art: notes from the designer
 
-State on 27 December 2026: the main picture is approved and in `Assets/Art/celeste/portrait.png`. The other eight are shown to the owner in `board-set.png` and wait for the answer; they are not saved from Flow yet.
+State on 27 December 2026: the owner approved the whole set ("good ship it"). All nine files are in `Assets/Art/celeste`, 1152 x 2048, without .meta files yet. The 2K originals are in `D:/AnimeArt/HeroGacha/celeste/new`.
 
 All pictures: Google Flow, Nano Banana 2.1, 0 credits (245 before and after), 1K, enlarged to 2K by Flow when saved, then `card.py` makes 1152 x 2048. Prompts: `prompts.md`, numbers 26 to 33.
 
@@ -18,7 +18,7 @@ All pictures: Google Flow, Nano Banana 2.1, 0 credits (245 before and after), 1K
 
 ## Crop areas
 
-x, y, width, height in pixels of 1152 x 2048, y from the top. Measured on screen copies of the pictures; check again once the files are saved.
+x, y, width, height in pixels of 1152 x 2048, y from the top. Tried on the saved files with the script of `main`, no area is stretched: `crops-trial.png`. This entry replaces the old one of celeste, `source` goes away.
 
 ```python
 "celeste": dict(
