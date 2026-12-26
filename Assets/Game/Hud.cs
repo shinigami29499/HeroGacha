@@ -216,7 +216,7 @@ public partial class Hud : MonoBehaviour
         {
             if (!f.Alive || f is Hero { Casting: true }) continue; var h = f as Hero; Bar b = null, idle = null; foreach (var x in bars) if (x.who == f) { b = x; break; } else if (!x.who) idle = x;
             float left = f.StunLeft; bool role = f is Foe { Marked: true }, want = h || role || f.Health < f.maxHealth || left > 0; if (b == null && !want) continue;          // unhurt enemies carry no bar, unless they are stunned or have a class to show
-            float up = f.transform.lossyScale.y * 1.62f; var s = cam.WorldToScreenPoint(f.transform.position + Vector3.up * up); if (s.z <= 0 || s.x < -60 || s.x > Screen.width + 60) continue;
+            float up = f.transform.lossyScale.y * 1.62f; var s = cam.WorldToScreenPoint(f.Drawn + Vector3.up * up); if (s.z <= 0 || s.x < -60 || s.x > Screen.width + 60) continue;
             float v = f.Health / f.maxHealth;
             if (b == null)
             {

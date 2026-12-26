@@ -190,9 +190,10 @@ public class Poser
     public float Reach(Blow b)
     {
         var hips = body.GetBoneTransform(HumanBodyBones.Hips); var at = hips.localPosition; var old = new List<(Transform, Quaternion)>(); foreach (var (t, _) in all.Values) old.Add((t, t.localRotation));
+        var (shift, rough, soles, down) = (Shift, Rough, (sole[0], sole[1]), bent); Shift = Vector3.zero; Rough = false;          // always measured on the flat floor
         Apply(b.hit, 1, 0); float far = Vector3.Dot(At(Bone(b.part, East)) - root.position, root.forward);
         hips.localPosition = at; foreach (var (t, q) in old) t.localRotation = q;
-        return far;
+        (Shift, Rough, (sole[0], sole[1]), bent) = (shift, rough, soles, down); return Mathf.Round(far * 1000) / 1000;
     }
 
     readonly Dictionary<HumanBodyBones, Quaternion> was = new();
@@ -201,18 +202,37 @@ public class Poser
     /// <summary>A speed over the floor as the poses count: x towards the enemy, z towards the viewer, in leg lengths.</summary>
     public Vector3 Along(Vector3 v) { var ahead = root.forward; var near = East ? Vector3.Cross(Vector3.up, ahead) : Vector3.Cross(ahead, Vector3.up); return new Vector3(Vector3.Dot(v, ahead), 0, Vector3.Dot(v, near)) / leg; }
 
+    // Uneven ground (Crater.cs). Shift: where the body is drawn; Seat: how high it stands; Late: what is still to fall after the ground gave way.
+    public Vector3 Shift; public float Seat, Late; public bool Rough; readonly float[] sole = new float[2]; readonly Vector3[] trod = new Vector3[2]; float bent;
+    readonly (Vector3 spot, Vector3 ankle, Transform bone, bool stands)[] feet = new (Vector3, Vector3, Transform, bool)[2];
+    /// <summary>For the checks: metres between a foot (0 the leading, 1 the rear one) and the drawn ground at the place where it stands; below 0: it does not stand now.</summary>
+    public float Off(int i) { var f = feet[i]; return f.stands && f.bone ? (f.bone.position - f.ankle - Crater.Shift(f.spot)).magnitude : -1; }
+
+    /// <summary>How far a foot is drawn from where it would be if the whole body stood on one height: each foot finds its own ground.</summary>
+    Vector3 Sole(int i, Vector3 spot, float lift, float free)
+    {
+        if (!Rough) { sole[i] = 0; return Vector3.zero; }
+        float goal = Mathf.Lerp(Crater.Ground(spot) - Late, Seat, Mathf.Clamp01(Mathf.Max(free, lift * 4))); sole[i] = Mathf.MoveTowards(sole[i], goal, 3 * Time.deltaTime + 2.5f * (spot - trod[i]).magnitude); trod[i] = spot;          // a foot that is thrown to a new spot is on its ground at once, a standing one is never pulled
+        return Crater.Shift(spot, sole[i]) - Shift;
+    }
+
     public void Apply(Pose p, float share, float lift)
     {
         if (share <= 0) return;
-        Vector3 ahead = root.forward, up = Vector3.up, near = East ? Vector3.Cross(up, ahead) : Vector3.Cross(ahead, up), from = root.position + up * lift;
+        Vector3 ahead = root.forward, up = Vector3.up, near = East ? Vector3.Cross(up, ahead) : Vector3.Cross(ahead, up), from = root.position + Shift + up * lift;
         Vector3 World(Vector3 v) => ahead * v.x + up * v.y + near * v.z;
         Quaternion Flat(float turn) => Quaternion.LookRotation(ahead * Mathf.Cos(turn * Mathf.Deg2Rad) + near * Mathf.Sin(turn * Mathf.Deg2Rad), up);
         Quaternion Frame(float lean, float turn) => Quaternion.AngleAxis(lean, Vector3.Cross(up, ahead)) * Quaternion.AngleAxis(p.roll, Vector3.Cross(up, near)) * Flat(turn);
         was.Clear(); foreach (var b in all) was[b.Key] = b.Value.bone.rotation;
         void Put(HumanBodyBones b, Quaternion q) { if (all.TryGetValue(b, out var t)) t.bone.rotation = share >= 1 ? q * t.rest : Quaternion.Slerp(was[b], q * t.rest, share); }
 
+        Vector3 leadAt = World(new Vector3(p.leadFoot.x, 0, p.leadFoot.z)) * leg, rearAt = World(new Vector3(p.rearFoot.x, 0, p.rearFoot.z)) * leg, leadOff = Sole(0, root.position + leadAt, lift, p.leadFree), rearOff = Sole(1, root.position + rearAt, lift, p.rearFree);
+        // Where one foot stands far down the hips give, just so far that the leg reaches it.
+        float high = (small ? Mathf.Lerp(p.hip.y, .95f, .22f) : p.hip.y) * leg, give = 0;
+        float Needs(Vector3 to) { float far = (to - ahead * (p.hip.x * leg)).magnitude + .02f, most = .985f * leg; return Mathf.Max(0, high - Mathf.Sqrt(Mathf.Max(0, most * most - far * far))); }
+        if (Rough) { if (p.leadFree <= 0) give = Needs(leadAt + leadOff) - Needs(leadAt); if (p.rearFree <= 0) give = Mathf.Max(give, Needs(rearAt + rearOff) - Needs(rearAt)); bent = Mathf.MoveTowards(bent, Mathf.Clamp(give, 0, .45f * leg), 1.8f * Time.deltaTime); } else bent = 0;
         var hips = all[HumanBodyBones.Hips].bone; var low = Frame(p.pelvis, p.turn);
-        hips.position = Vector3.Lerp(hips.position, from + ahead * (p.hip.x * leg) + up * ((small ? Mathf.Lerp(p.hip.y, .95f, .22f) : p.hip.y) * leg + ankle) - low * socket, share);
+        hips.position = Vector3.Lerp(hips.position, from + ahead * (p.hip.x * leg) + up * (high + ankle - bent) - low * socket, share);
         Quaternion Between(float t) => Frame(Mathf.LerpUnclamped(p.pelvis, p.chest, t), Mathf.LerpUnclamped(p.turn, p.twist, t));
         Put(HumanBodyBones.Hips, low); Put(HumanBodyBones.Spine, Between(.35f)); Put(HumanBodyBones.Chest, Between(.7f)); Put(HumanBodyBones.UpperChest, Between(1));
         bool right = East; HumanBodyBones[] lead = right ? Left : Right, rear = right ? Right : Left;
@@ -230,11 +250,12 @@ public class Poser
             float now = Vector3.Distance(all[s[0]].bone.position, all[s[1]].bone.position) + Vector3.Distance(all[s[1]].bone.position, all[s[2]].bone.position);         // the build for the fight has longer arms
             Bend(s[0], s[1], s[2], all[s[0]].bone.position + way * now, World(elbow), out var fore); Put(s[2], fore * line[s[1]]);
         }
-        void Leg(HumanBodyBones[] s, Vector3 spot, Vector3 knee, float heel, float free)
+        void Leg(HumanBodyBones[] s, Vector3 spot, Vector3 knee, float heel, float free, Vector3 off, int i)
         {
             var hip = all[s[3]].bone.position; var toes = World(new Vector3(knee.x, 0, knee.z)); if (toes.sqrMagnitude < .01f) toes = ahead;
             float a = Mathf.Max(0, heel) * Mathf.Deg2Rad; var flat = Quaternion.LookRotation(toes, up);
-            var floor = from + World(spot) * leg + up * (ankle + Mathf.Sin(a) * foot) + flat * Vector3.forward * ((1 - Mathf.Cos(a)) * foot);
+            var floor = from + World(spot) * leg + up * (ankle + Mathf.Sin(a) * foot) + flat * Vector3.forward * ((1 - Mathf.Cos(a)) * foot) + off;
+            feet[i] = (root.position + World(new Vector3(spot.x, 0, spot.z)) * leg, floor - off - Shift, all[s[5]].bone, share >= 1 && free <= 0 && lift <= 0 && spot.y <= .001f);
             Bend(s[3], s[4], s[5], Vector3.Lerp(floor, hip + World(spot) * leg, free), World(knee), out var shin);
             var hang = Quaternion.AngleAxis(heel, shin * Vector3.right) * shin * line[s[4]]; var stand = flat * Quaternion.Euler(heel, 0, 0);
             Put(s[5], Quaternion.Slerp(stand, hang, free)); Put(s[6], Quaternion.Slerp(heel > 0 ? flat : stand, hang, free));
@@ -248,7 +269,7 @@ public class Poser
         }
 
         Arm(lead, right ? HumanBodyBones.LeftShoulder : HumanBodyBones.RightShoulder, p.lead, p.leadElbow); Arm(rear, right ? HumanBodyBones.RightShoulder : HumanBodyBones.LeftShoulder, p.rear, p.rearElbow);
-        Leg(lead, p.leadFoot, p.leadKnee, p.leadHeel, p.leadFree); Leg(rear, p.rearFoot, p.rearKnee, p.rearHeel, p.rearFree);
+        Leg(lead, p.leadFoot, p.leadKnee, p.leadHeel, p.leadFree, leadOff, 0); Leg(rear, p.rearFoot, p.rearKnee, p.rearHeel, p.rearFree, rearOff, 1);
         if (p.open > 0) foreach (var list in new[] { leftFingers, rightFingers }) foreach (var (t, rest) in list) t.localRotation = Quaternion.Slerp(t.localRotation, rest, p.open * share * .85f);
     }
 }

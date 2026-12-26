@@ -90,7 +90,7 @@ public static class Texts
     }
     static float Pause(Kind k) => k == Kind.Heal ? .6f : 1;
 
-    static void Follow(Note n) { if (!n.who) return; n.at = n.who.transform.position; n.tall = n.who.transform.lossyScale.y; }
+    static void Follow(Note n) { if (!n.who) return; n.at = n.who.Drawn; n.tall = n.who.transform.lossyScale.y; }
 
     /// <summary>Once a picture, with the time of the game.</summary>
     public static void Step(float dt)
