@@ -22,7 +22,7 @@ public partial class Hero
     /// <summary>Every picture, for every hero, before anything else.</summary>
     void Hallow(float dt)
     {
-        haven -= dt; unhurt -= dt; blest -= dt; vowed = false; if (!Alive) { haven = blest = 0; return; }
+        Smoulder(dt); haven -= dt; unhurt -= dt; blest -= dt; vowed = false; if (!Alive) { haven = blest = 0; return; }
         if (haven > 0) foreach (var f in All) if (f is Foe && f.Alive && !f.Stunned && !f.Safe && Flat(f.transform.position - transform.position) is var d && d.sqrMagnitude < Celeste.SanctuaryTouch * Celeste.SanctuaryTouch) Off(f, d);
         if (blest > 0 && (beat_ -= dt) <= 0) { beat_ += Celeste.Beat; Heal(maxHealth * Celeste.BlessMend * Celeste.Beat); }
     }
