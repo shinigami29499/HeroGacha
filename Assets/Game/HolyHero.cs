@@ -8,6 +8,8 @@ public partial class Hero
     float haven, unhurt, blest, beat_; bool vowed; float unused, touched;        // seconds left: behind the petals of Sanctuary, nobody can hurt her, white light; beat_: seconds to the next bit of health from it; vowed: the blow that lands now was stopped by the vow; unused: seconds Sanctuary has been ready and not used; touched: seconds a touch of the player still waits
     /// <summary>Behind the petals of Sanctuary: no blow and no shot reaches this one.</summary>
     public bool Sheltered => haven > 0 && Alive;
+    /// <summary>For the picture of the dome: seconds until its time is over.</summary>
+    public float DomeLeft => Guarding ? DomeTime - guard : 0;
     /// <summary>The white light of Return to Light is on this one.</summary>
     public bool Hallowed => blest > 0 && Alive;
     /// <summary>For the checks: how often each of her skills was used, and what it did.</summary>

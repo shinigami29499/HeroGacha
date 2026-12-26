@@ -28,6 +28,7 @@ public static class Glossary
         E("poison", "Poison", "skull", Poison, "Takes damage every second."),
         // what keeps damage away
         E("block", "Block", "guard", Event, "Stops a hit. No damage taken."),
+        E("barrier", "Barrier", "dome", Event, "Absorbs damage until its strength is used up."),
         E("evade", "Evade", "vanish", Event, "Avoids a hit. No damage taken."),
         E("safe", "Invulnerable", "wall", Event, "Cannot be damaged."),
         E("immune", "Immune", "lock", Event, "Unaffected by the named effect."),
@@ -103,7 +104,7 @@ public static class Glossary
             "evade" => k.evade * 100, "rest" => k.rest, "charge" => k.charge, "mend" => k.mend * 100, "guard" => (1 - k.soak) * 100, "reach" => k.reach, "shot" => Mathf.Round(k.shot * k.might), "often" => k.often * 100, "times" => k.times,
             // the warrior
             "haste" => Rule("Faster") * 100, "might" => Hero.Stronger * 100, "most" => Hero.Most, "fresh" => Rule("Fresh"),
-            "dometime" => Rule("DomeTime"), "domestun" => Stunned(Rule("DomeStun")), "domeheal" => Rule("HealRate"), "domeseconds" => Rule("HealTime"),
+            "dometime" => Rule("DomeTime"), "barrier" => Rule("DomeStrength"), "domeleast" => Mathf.Round(Rule("DomeLeast") * k.might), "domemost" => Mathf.Round(Rule("DomeMost") * k.might), "domestun" => Stunned(Rule("DomeStun")), "domeheal" => Rule("HealRate"), "domeseconds" => Rule("HealTime"),
             "fist" => Mathf.Round(Blow("Great") * k.might), "fiststun" => Stunned(Rule("FistStun")),
             "leap" => Rule("Reach_"), "slam" => Mathf.Round(Blow("Quake") * k.might), "area" => Rule("SlamWide"), "cyclone" => Rule("CycloneWide"), "slamstun" => Stunned(Rule("SlamStun")), "slamlevel" => Rule("SlamLevel"),
             "block" => Rule("BlockChance") * 100, "punch" => Mathf.Round(Blow("Crescent") * k.might), "point" => Mathf.Round(Blow("Point") * k.might * k.times), "fistburn" => Rule("FistBurn"), "pointburn" => Rule("PointBurn"), "hitburn" => Rule("HitBurn"), "burnevery" => Rule("BurnEvery"),

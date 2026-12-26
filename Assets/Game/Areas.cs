@@ -83,7 +83,7 @@ public class Areas : MonoBehaviour
     }
     void OnDestroy() { Destroy(mesh); Destroy(skin); if (one == this) { one = null; System.Array.Clear(all, 0, Most); } }
 
-    void LateUpdate() { if (skin && Step(Hand >= 0 ? Hand : Time.deltaTime)) Graphics.DrawMesh(mesh, Matrix4x4.identity, skin, 0, null, 0, block, false, false); }
+    void LateUpdate() { foreach (var h in Hero.Team) if (h) h.Follow(); if (skin && Step(Hand >= 0 ? Hand : Time.deltaTime)) Graphics.DrawMesh(mesh, Matrix4x4.identity, skin, 0, null, 0, block, false, false); }
 
     static float Soft(float t) { t = Mathf.Clamp01(t); return t * t * (3 - 2 * t); }
 

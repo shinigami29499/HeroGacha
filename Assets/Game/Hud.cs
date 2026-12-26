@@ -20,7 +20,7 @@ public partial class Hud : MonoBehaviour
 
     // ---------------------------------------------------------------- the fight
 
-    class Bar { public RectTransform at; public Slab life, late, mana, trough, stun, sign, disc; public Figure number; public Fighter who; public Toll toll; public CanvasGroup fade, held; public Badges signs; public int seen; }
+    class Bar { public RectTransform at; public Slab life, late, mana, trough, stun, sign, disc; public Figure number; public Fighter who; public Toll toll; public Ward ward; public CanvasGroup fade, held; public Badges signs; public int seen; }
     Canvas glass; readonly List<Bar> bars = new(); readonly Dictionary<Text, int> numbers = new();
     readonly Slab[] nodes = new Slab[5]; Slab giant, autoSign, autoGlow, callFace, menuBack, endBack; Figure round, pace, bigRound, endRound, menuRound, menuBest; Text left, best, small, callName, callWho, endBest;
     RectTransform fight, over, texts, menu, gallery, book, team, end, call, big; CanvasGroup bigFade; Transform pages; RenderTexture blur; CanvasGroup callFade; Transform callHips; const float CallLow = 262, CallSize = .72f; float callTime, ended; Hero called;
@@ -105,7 +105,7 @@ public partial class Hud : MonoBehaviour
             if (say) { bigRound.Text = Arena.Round.ToString(); bigFade.alpha = Mathf.Min(since * 6, 1) * Mathf.Min(1, (1.8f - since) * 4); small.text = Arena.Round % 5 == 0 ? "A giant is coming" : Arena.Round == 1 ? "Endless fight" : "Stronger enemies"; big.localScale = new Vector3(1 + .25f * Mathf.Pow(1 - Mathf.Min(1, since * 5), 2), 1, 1); }
             Call();
         }
-        Bars(lead, dt);
+        Bars(lead, dt); Notices(dt);
         // First the last fall is seen.
         if (Hero.Beaten) { ended += dt; if (ended > 2 && Page != "end") { Open("end"); endRound.Text = Arena.Round.ToString(); endBest.text = Arena.Round >= Arena.Best ? "Your best so far" : "Best: round " + Arena.Best; } } else ended = 0;
     }
@@ -131,13 +131,14 @@ public partial class Hud : MonoBehaviour
 
     /// <summary>What is on this fighter now, into the list of states.</summary>
     int Read(Fighter f) => f.States(states);
-    const float Low = -38, Up = -56;                  // where the signs over a health bar stand: right above it, or above the bar of a stun
+    const float Low = -42, Up = -56;                  // where the signs over a health bar stand: a little above it, with room for the bar of a barrier, or above the bar of a stun
 
     Bar NewBar()
     {
         var r = Box(over, Vector2.zero, 0, 0, 100, 12); var b = new Bar { at = r, fade = r.gameObject.AddComponent<CanvasGroup>(), trough = Flat(At(r, -1.5f, -1.5f, 103, 15), A(Night, .85f)) }; b.late = Flat(At(r, 0, 0, 100, 12), White); b.life = Flat(At(r, 0, 0, 100, 12), White); b.toll = Segments(r, 0, 0, 100, 12);
         b.mana = Flat(At(r, 0, 14, 100, 4), Sky); b.number = Number(Box(r, new Vector2(0, .5f), -8, -1, 20, 22, new Vector2(1, .5f)), "", White, 1);
         b.disc = Flat(At(r, -42, -12, 36, 36), A(Night, .82f)).Round(18); b.sign = Sign(At(r, -37, -7, 26, 26), "warrior", White);          // enemies: the class
+        b.ward = Warded(r, 0, -8, 100, 4.5f);          // between the health and the signs over it
         // Crowd control: a white bar of its own above the health, clearly shorter and thinner than that, a star at its end. The dark ground keeps it readable on snow and before fire.
         var c = At(r, 0, -11, 66, 4); b.held = c.gameObject.AddComponent<CanvasGroup>(); Flat(At(c, -2, -2, 70, 8), A(Night, .92f)); b.stun = Flat(At(c, 0, 0, 66, 4), Color.white); Flat(At(c, 69, -13, 22, 22), A(Night, .92f)).Round(11); Draw(At(c, 71.5f, -10.5f, 17, 16.5f), icons, Star, Texts.Dazed); b.signs = Signs(At(r, 0, Low, 150, 28), 28, 5); b.signs.more = false; bars.Add(b); return b;
     }
@@ -154,12 +155,12 @@ public partial class Hud : MonoBehaviour
             float v = f.Health / f.maxHealth;
             if (b == null)
             {
-                b = idle ?? NewBar(); b.who = f; b.late.Fill = v; b.toll.Clear(); b.fade.alpha = b.held.alpha = 0; b.held.gameObject.SetActive(false); b.mana.enabled = b.number.enabled = h; if (h) b.number.Text = (h.Place + 1).ToString(); b.sign.enabled = b.disc.enabled = role; if (role) { b.sign.part = Cell(Names[(int)((Foe)f).job]); b.sign.SetVerticesDirty(); }
+                b = idle ?? NewBar(); b.who = f; b.late.Fill = v; b.toll.Clear(); b.ward.Clear(); b.fade.alpha = b.held.alpha = 0; b.held.gameObject.SetActive(false); b.mana.enabled = b.number.enabled = h; if (h) b.number.Text = (h.Place + 1).ToString(); b.sign.enabled = b.disc.enabled = role; if (role) { b.sign.part = Cell(Names[(int)((Foe)f).job]); b.sign.SetVerticesDirty(); }
                 b.life.color = h ? new Color(.45f, .95f, .42f) : new Color(.90f, .12f, .20f); b.life.Far(h ? new Color(.22f, .86f, .66f) : new Color(.72f, .08f, .24f));          // a deep red, so that the orange of a burn stands out
                 b.at.gameObject.SetActive(true);
             }
             Fade(b.fade, want, dt); if (!want && b.fade.alpha <= 0) continue; b.seen = now;
-            b.at.anchoredPosition = new Vector2(s.x, s.y) * k; b.at.localScale = Vector3.one * (f == leader ? 1.2f : f is Foe { Giant: true } ? 1.8f : h ? .95f : .85f); b.life.Fill = v; b.toll.Show(f, v, dt); b.late.Fill = b.late.Fill < v ? v : Mathf.MoveTowards(b.late.Fill, v, dt * .6f); if (h) { b.mana.Fill = h.Power; b.number.color = h == leader ? Gold : White; }
+            b.at.anchoredPosition = new Vector2(s.x, s.y) * k; b.at.localScale = Vector3.one * (f == leader ? 1.2f : f is Foe { Giant: true } ? 1.8f : h ? .95f : .85f); b.life.Fill = v; b.toll.Show(f, v, dt); b.ward.Show(h, dt); b.late.Fill = b.late.Fill < v ? v : Mathf.MoveTowards(b.late.Fill, v, dt * .6f); if (h) { b.mana.Fill = h.Power; b.number.color = h == leader ? Gold : White; }
             Gather(f, b.signs, true); if (b.signs.spots.Count > 0) { var sign = b.signs.rectTransform; float y = Mathf.MoveTowards(sign.anchoredPosition.y, left > 0 ? -Up : -Low, dt * 160); if (y != sign.anchoredPosition.y) sign.anchoredPosition = new Vector2(0, y); }
             bool held = b.held.gameObject.activeSelf; if (left <= 0 && !held) continue;
             if (left > 0) { float part = left / f.StunFull; b.stun.Fill = !held || part < b.stun.Fill ? part : Mathf.MoveTowards(b.stun.Fill, part, dt * 5); if (!held) b.held.gameObject.SetActive(true); }          // a new stun fills it up again quickly, but not in a jump
@@ -177,6 +178,6 @@ public partial class Hud : MonoBehaviour
         return (0, 0, -1, -1);
     }
 
-    /// <summary>Only for checks: how warm the line of her block is, 0 to 1.</summary>
-    public static float Heat(Hero h) { foreach (var b in one.blocks) if (b.who == h) return b.heat; return -1; }
+    /// <summary>Only for checks: what the sign of Last Ember in her block shows, 0 to 1.</summary>
+    public static float Heat(Hero h) { foreach (var b in one.blocks) if (b.who == h) return b.signs.Share(EmberMark); return -1; }
 }

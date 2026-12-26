@@ -16,7 +16,16 @@ Shader "Game/Puppet"
             sampler2D _MainTex; float4 _Flame, _Noise; float _Moment;          // where the shape of the flames and the two noises lie on the packed picture: corner, size; moment of the loop, 0 to 1
             struct A { float4 p : POSITION; float4 c : COLOR; float4 t : TEXCOORD0; };
             struct V { float4 p : SV_POSITION; float4 c : COLOR; float4 t : TEXCOORD0; };
-            V vert(A i) { V o; o.p = UnityObjectToClipPos(i.p.xyz); o.c = i.c; o.t = i.t; return o; }
+            // The card is 0 to 1 in both directions and fills the picture; no matrix of a camera is asked. Where pictures begin at the top, Unity keeps those it draws into upside down.
+            float4 Place(float2 p)
+            {
+                p = p * 2 - 1;
+                #if UNITY_UV_STARTS_AT_TOP
+                p.y = -p.y;
+                #endif
+                return float4(p, .5, 1);
+            }
+            V vert(A i) { V o; o.p = Place(i.p.xy); o.c = i.c; o.t = i.t; return o; }
             //<
             float Shape(float2 p) { p = saturate((p - float2(0, 760)) / float2(292, 520)); return tex2Dlod(_MainTex, float4(_Flame.xy + p * _Flame.zw, 0, 0)).r; }
             float2 Soft(float2 p) { return tex2Dlod(_MainTex, float4(_Noise.xy + (frac(p) * 128 + 2) / 132 * _Noise.zw, 0, 0)).rg; }

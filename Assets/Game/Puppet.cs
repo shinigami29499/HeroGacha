@@ -67,18 +67,21 @@ public class Puppet
 public class Stage
 {
     static readonly VertexAttributeDescriptor[] Form = { new(VertexAttribute.Position), new(VertexAttribute.Color, VertexAttributeFormat.UNorm8, 4), new(VertexAttribute.TexCoord0, VertexAttributeFormat.Float32, 4) };
-    public readonly Puppet Who; public RenderTexture Into; readonly Mesh mesh; readonly Material look; readonly Puppet.Point[] points;
+    public readonly Puppet Who; public RenderTexture Into; readonly Mesh mesh; readonly Material look; readonly Puppet.Point[] points; readonly CommandBuffer orders;
     public Stage(Puppet who, Texture layers, Shader shader, int wide, int high)
     {
         Who = who; Into = new RenderTexture(wide, high, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear) { name = "Film", useMipMap = false }; look = new Material(shader) { mainTexture = layers, hideFlags = HideFlags.DontSave }; look.SetVector("_Flame", who.Flame); look.SetVector("_Noise", who.Noise);
         points = new Puppet.Point[who.Points]; mesh = new Mesh { hideFlags = HideFlags.DontSave, name = "Puppet" }; mesh.MarkDynamic(); mesh.SetVertexBufferParams(points.Length, Form); mesh.SetIndexBufferParams(who.Order.Length, IndexFormat.UInt16); mesh.SetIndexBufferData(who.Order, 0, 0, who.Order.Length);
-        mesh.subMeshCount = 1; mesh.SetSubMesh(0, new SubMeshDescriptor(0, who.Order.Length), MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices);
+        // Unity is told not to look at the points, so it has to be told how many there are and how far they reach; otherwise it takes the net for empty.
+        var all = new Bounds(Vector3.zero, Vector3.one * 1e4f); mesh.subMeshCount = 1; mesh.SetSubMesh(0, new SubMeshDescriptor(0, who.Order.Length) { firstVertex = 0, baseVertex = 0, vertexCount = points.Length, bounds = all }, MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices); mesh.bounds = all;
+        // A list of orders of its own depends on no camera and on nothing that URP has left behind. The shader places the points by itself.
+        orders = new CommandBuffer { name = "Puppet" }; orders.SetRenderTarget(Into); orders.ClearRenderTarget(false, true, Color.black); orders.DrawMesh(mesh, Matrix4x4.identity, look, 0, 0);
     }
     public void Draw(float u)
     {
         Who.Pose(u, points); mesh.SetVertexBufferData(points, 0, 0, points.Length, 0, MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices); look.SetFloat("_Moment", u);
-        var old = RenderTexture.active; Graphics.SetRenderTarget(Into); GL.Clear(false, true, Color.black); GL.PushMatrix(); GL.LoadOrtho(); if (look.SetPass(0)) Graphics.DrawMeshNow(mesh, Matrix4x4.identity); GL.PopMatrix(); RenderTexture.active = old;
+        var old = RenderTexture.active; Graphics.ExecuteCommandBuffer(orders); RenderTexture.active = old;
     }
     /// <summary>Gives back all but the picture, which may still be seen.</summary>
-    public void Close() { UnityEngine.Object.Destroy(mesh); UnityEngine.Object.Destroy(look); }
+    public void Close() { orders.Release(); UnityEngine.Object.Destroy(mesh); UnityEngine.Object.Destroy(look); }
 }

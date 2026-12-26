@@ -45,8 +45,18 @@ In `Assets/Art/celeste/moving`, in the format of Lin's folder, without .meta fil
 The owner asked for the main card to be animated in the way of Lin's. `moving_card.py` draws it, `moving-card.mp4` shows the entrance and two rounds of the loop (720 x 1280, 60 pictures a second), the loop alone is `loop.mp4`.
 
 - Entrance, 170 frames: eyes closed, sparks gather over her palm, the flower opens, the halo lights up from its gap round, she opens her eyes. Loop, 360 frames: breathing, hair as a slow wave, sleeves and hem, tassel, staff in her hand, flower and magic circle, two blinks, petals.
-- Layers in `F:/`, painted from the main picture (prompts 34 and 35), they lie on each other to within 0.3 pixels: `606da443` figure, `21b59456` body, `5ccf7da4` arms with staff, `e6d9ddc3` closed eyes, `44daf1fc` hall, `b934d26e` halo with flower. They are not in the art storage yet: it would pass its limit of 300 MB.
+- Layers in `F:/`, painted from the main picture (prompts 34 and 35), they lie on each other to within 0.3 pixels: `606da443` figure, `21b59456` body, `5ccf7da4` arms with staff, `e6d9ddc3` closed eyes, `44daf1fc` hall, `b934d26e` halo with flower. The same six are in the art storage, `celeste/moving-card`, as WebP without loss.
 - Learnt: inside, use the approved picture itself and only the edges from the cut-outs, so her face and colours stay exactly the same. Let each limb reach some way under the part above it with the same picture there, then no seam can open.
 - Checked: all 530 frames, no jump at the start of the loop or at its seam (0.32 against 0.29 on average between neighbouring frames, 0.35 at most). Not tried in Unity or on the phone.
 
 Text for ASSETS.md: `Assets/Art/celeste/moving` comes from the same main picture; its layers were painted with Nano Banana 2.1 in Google Flow and moved by our own script `Design/celeste/moving_card.py`.
+
+## Square skill pictures, approved by the owner on 27 December 2026 ("ship")
+
+`Assets/Art/celeste/sanctuary-square.png`, `vow-square.png`, `return-square.png`, each 2048 x 2048, the untouched files from Google Flow (Nano Banana 2.1, prompts 36 to 38). Third Light stays the cut from `third.png`: in small size its hand and face are bigger there. `board-squares.png` shows old and new.
+
+Entry for `cards` of `celeste` in `Tools/cards.py`, tried in a scratch folder, nothing is stretched:
+
+    cards=[("third", (60, 170, 1000, 1000)), ("sanctuary-square", (0, 0, 2048, 2048)), ("vow-square", (0, 0, 2048, 2048)), ("return-square", (0, 0, 2048, 2048))]
+
+`ultimate` stays on the tall `return.png`. Not seen in the running game. The originals are not in the art storage, it stood at 298 of 300 MB; the files here are the originals.

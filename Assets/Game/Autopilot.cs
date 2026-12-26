@@ -516,7 +516,7 @@ public class Autopilot : MonoBehaviour
                 foreach (var y in Fighter.All) { if (y is not Ranked { Alive: true } o || o is Hero == r is Hero) continue; float d = Gap(o, r); if (o.Class != Job.Assassin) gap = Mathf.Min(gap, d); if (o.Far || o.Dashing) continue; if (o.Class != Job.Assassin) hand = Mathf.Min(hand, d); if (o.Against == r && !o.Stunned) on |= d < 2.6f; else if (d < 1.6f) beside = true; }
                 if (gap < 90) { s.far += gap * dt; s.seen += dt; } if (hand < 90) { s.hand += hand * dt; s.met += dt; } if (on) e.on = Time.time; if (r.Close) s.held += dt;
                 if (beside && !on && Time.time - e.on > .8f) { s.beside++; if (r.Close) s.forced++; }
-                if (r.Close != e.close) { if (e.changed > 0) s.shortest = Mathf.Min(s.shortest, Time.time - e.changed); e.close = r.Close; e.changed = Time.time; s.changes++; }
+                if (r.Close != e.close) { if (e.changed > 0) { if (!r.Close && Time.time - r.Loosened < .1f) s.driven++; else s.shortest = Mathf.Min(s.shortest, Time.time - e.changed); } e.close = r.Close; e.changed = Time.time; s.changes++; }
                 bool swings = r.Striking && r is not Hero { Casting: true }; if (swings && !e.swings) { s.blows++; if (r.ByHand) s.hands++; } if (swings && r.Close && !r.ByHand && e.swings && r is not Hero { Sheltered: true }) s.shots++; e.swings = swings;
                 if (swings || r.Stunned || gap > 90 || r is Hero { Casting: true } or Hero { Guarding: true }) e.struck = Time.time; s.longest = Mathf.Max(s.longest, Time.time - e.struck);
             }
@@ -526,7 +526,7 @@ public class Autopilot : MonoBehaviour
         {
             var s = sums[i]; string who = i == 0 ? "heroes" : "enemies"; if (s.alive < 5) { log.WriteLine($"afar, {who}: hardly seen, not judged"); continue; } float minutes = s.alive / 60, far = s.far / Mathf.Max(.01f, s.seen), often = s.blows / minutes;
             log.WriteLine($"afar, {who}: {far:0.0} m from the nearest opponent, {s.hand / Mathf.Max(.01f, s.met):0.0} m from the nearest who fights hand to hand, the assassins left out {(i == 0 ? Say(far > 2.7f) + " (over many fights 4.5, limit 2.7)" : "")}; {often:0} attacks a minute, {s.hands} of {s.blows} by hand, longest time without one {s.longest:0.0} s {Say(often > (i == 0 ? 25 : 8) && s.longest < (i == 0 ? 7 : 16))}");
-            log.WriteLine($"afar, {who}: {s.held / s.alive * 100:0} % of the time in close combat, changes {s.changes / minutes:0.0} times a minute, shortest time between two changes {(s.shortest > 90 ? "-" : $"{s.shortest:0.00} s")} {Say(s.changes / minutes < 60 && s.shortest > .4f)}; shots in close combat {s.shots} {Say(s.shots == 0)}; an enemy of somebody else beside them in {s.beside} pictures, forced by it in {s.forced} {Say(s.forced == 0)}");
+            log.WriteLine($"afar, {who}: {s.held / s.alive * 100:0} % of the time in close combat, changes {s.changes / minutes:0.0} times a minute, shortest time between two changes {(s.shortest > 90 ? "-" : $"{s.shortest:0.00} s")}, {s.driven} times ended at once because somebody was driven off, {Say(s.changes / minutes < 60 && s.shortest > .4f)}; shots in close combat {s.shots} {Say(s.shots == 0)}; an enemy of somebody else beside them in {s.beside} pictures, forced by it in {s.forced} {Say(s.forced == 0)}");
         }
         log.WriteLine($"blows by hand of heroes: {hands} landed, at most {weak * 100:0} % of a shot {(hands == 0 ? "not seen" : Say(weak < .35f))}"); log.WriteLine($"dashes of enemies in {Arena.Round - fight + 1} rounds: {broken} of {broken + through} broken up {(broken + through < 6 ? "too few to judge" : Say(broken > 0))}; allies freed by the warriors of both sides: {freed}");
         log.WriteLine($"hand to hand: {left} left a duel for somebody from afar {Say(left == 0)}; {taken} of {chances} who chose anew near one took that one"); log.WriteLine($"Gentle Flame: healer got {mended:0.0} of {due:0.0} health {(due < 2 ? "too little to judge" : Say(mended > due * .85f && mended < due * 1.3f))}, the mage from it {wrong:0.0} {Say(wrong == 0)}");
@@ -611,7 +611,7 @@ public class Autopilot : MonoBehaviour
     }
 
     /// <summary>What Afar notes about one fighter, or adds up for a side.</summary>
-    class Eye { public bool close, swings, duel; public Fighter against; public float changed, struck, on = -9, alive, far, seen, hand, met, held, longest, shortest = 99; public int changes, blows, hands, shots, beside, forced; }
+    class Eye { public bool close, swings, duel; public Fighter against; public float changed, struck, on = -9, alive, far, seen, hand, met, held, longest, shortest = 99; public int driven, changes, blows, hands, shots, beside, forced; }
 
     /// <summary>Light blows on heroes and enemies: what they do goes on. Enough of them, or a hard one, stop it. Others fight on meanwhile, so whoever is hit by somebody else in between is tried again.</summary>
     IEnumerator Flinches(StringWriter log, Func<string, IEnumerator> shot)

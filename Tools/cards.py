@@ -26,7 +26,7 @@ HEROES = {
         faces=[("portrait", (250, 155, 600, 897)), ("portrait2", (279, 203, 600, 897)), ("portrait3", (241, 238, 600, 897)), ("portrait4", (353, 230, 600, 897)), ("portrait5", (283, 296, 600, 897))],
         eyes=[("portrait", (198, 329, 700, 258)), ("portrait2", (228, 359, 700, 258)), ("portrait3", (191, 415, 700, 258)), ("portrait4", (303, 440, 700, 258)), ("portrait5", (233, 465, 700, 258))],
         ultimate=("return", (116, 340, 920, 1369)),
-        portrait=("moving/still", (0, 0, 720, 1247)), cards=[("third", (60, 170, 1000, 1000)), ("sanctuary", (116, 340, 920, 920)), ("vow", (76, 250, 1060, 1060)), ("return", (140, 440, 880, 880))]),
+        portrait=("moving/still", (0, 0, 720, 1247)), cards=[("third", (60, 170, 1000, 1000)), ("sanctuary-square", (0, 0, 2048, 2048)), ("vow-square", (0, 0, 2048, 2048)), ("return-square", (0, 0, 2048, 2048))]),
 }
 SHEET = 1024
 FACE, EYES, SKILL, ULTIMATE = (200, 299), (504, 186), (186, 186), (125, 186)
