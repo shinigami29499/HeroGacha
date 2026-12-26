@@ -40,7 +40,7 @@ public partial class Hero
     {
         if (unhurt > 0) return 0; if (!Healer || !Alive) return loss;
         float left = Rules.Hold(Health, Health - loss, maxHealth, Time.time, out int line); if (line == 0) return loss;
-        vowed = true; unhurt = Celeste.VowSafe; Safe = true; Stand(Celeste.VowSafe); Vows++; Holy.Vow(this, line); Texts.Say(this, Texts.Immune, Texts.Event, 3); Celeste.Repel(this, Celeste.VowWide, Celeste.VowPush, Celeste.VowStun); Shake(.3f); return Health - left;
+        vowed = true; unhurt = Celeste.VowSafe; Safe = true; Stand(Celeste.VowSafe); Vows++; Holy.Vow(this, line); Texts.Say(this, Texts.Invulnerable, Texts.Event, 3); Celeste.Repel(this, Celeste.VowWide, Celeste.VowPush, Celeste.VowStun); Shake(.3f); return Health - left;
     }
     /// <summary>The blow has landed. True if the vow stopped it: then she stands, whatever hit her.</summary>
     bool Unbroken() { if (!vowed) return false; vowed = false; Recover(); return true; }

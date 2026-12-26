@@ -29,7 +29,7 @@ public static class HolyCheck
         const float full = 999; Fighter.Strike Blow(float damage) => new() { damage = damage, push = 5, weight = 2, heavy = true, freeze = .05f };
 
         // What is printed over the heads.
-        int holy = 0, block = 0, immune = 0, revive = 0; void Read(Fighter who, Texts.Kind kind, int much, string word) { if (kind == Texts.Kind.Holy && who is Foe) holy++; if (word == Texts.Block && who == healer) block++; if (word == Texts.Immune && who == healer) immune++; if (word == Texts.Revive && who == ally) revive++; } Texts.Printed += Read;
+        int holy = 0, block = 0, unhurt = 0, revive = 0; void Read(Fighter who, Texts.Kind kind, int much, string word) { if (kind == Texts.Kind.Holy && who is Foe) holy++; if (word == Texts.Block && who == healer) block++; if (word == Texts.Invulnerable && who == healer) unhurt++; if (word == Texts.Revive && who == ally) revive++; } Texts.Printed += Read;
 
         // Name, place, colours.
         int Dressed(Hero h) { int n = 0; foreach (var r in h.GetComponentsInChildren<SkinnedMeshRenderer>(true)) foreach (var m in r.sharedMaterials) if (m && m.name.EndsWith("(Celeste)")) n++; return n; }
@@ -70,6 +70,6 @@ public static class HolyCheck
         // And for one who stands.
         yield return Pass(1); his = .2f; Nurse(); var who = Celeste.Called(healer); his = -1; healer.Pray(true); float after = ally.Health / ally.maxHealth; yield return Pass(.35f); yield return shot("celeste5");
         his = 1; Nurse(); hers = .3f; Nurse(); var not = Celeste.Called(healer); log.WriteLine($"celeste, Return to Light on the weakest: {(who ? who.name : "nobody")} {Say(who == ally)}, {after * 100:0} % after 20 % {Say(after > .69f)}, white light {Say(ally.Hallowed)}; never on herself {Say(not && not != healer)}");
-        log.WriteLine($"celeste, texts: {holy} holy numbers {Say(holy > 0)}, Block {block} {Say(block > 0)}, Immune {immune} {Say(immune > 0)}, Revive {revive} {Say(revive == 1)}");
+        log.WriteLine($"celeste, texts: {holy} holy numbers {Say(holy > 0)}, Block {block} {Say(block > 0)}, Invulnerable {unhurt} {Say(unhurt > 0)}, Revive {revive} {Say(revive == 1)}");
     }
 }

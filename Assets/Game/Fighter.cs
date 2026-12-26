@@ -535,7 +535,7 @@ public class Fighter : MonoBehaviour
 
     public void Hurt(Fighter by, Strike s, Vector3 point)
     {
-        if (!Alive) return; if (Safe) { if (Untouched) Texts.Say(this, Texts.Immune, Texts.Event, 3); return; }
+        if (!Alive) return; if (Safe) { if (Untouched) Texts.Say(this, Texts.Invulnerable, Texts.Event, 3); return; }
         if (!Parry(by, s, point)) Take(by, by.Chance(s), point);
     }
 
