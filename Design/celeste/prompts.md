@@ -1,6 +1,6 @@
 # Prompts typed into Google Flow for Celeste
 
-Flow project: https://flow.google.com/project/c134984d-1c1c-4865-9231-81080d6e3440 ("Hero Gacha - Celeste"). 27 December 2026, model Nano Banana 2.1, 1K, 0 credits: the balance was 250 after round 1 and after round 9. As typed, in order of time. File names are Flow's own.
+Flow project: https://flow.google.com/project/c134984d-1c1c-4865-9231-81080d6e3440 ("Hero Gacha - Celeste"). 27 December 2026, model Nano Banana 2.1, 1K, credits: 250 after round 9, 245 after round 18. Not known what took the 5; the account is shared with the owner and other sessions. As typed, in order of time. File names are Flow's own.
 
 Learnt: an attached picture locks pose and proportions, a finished sheet even more than anything else. To change the body, attach a drawn guide (`guide.py`) without an older sheet. To change one detail, attach only the picture and say that everything else stays. Shapes that must be exact (halo, staff head, star) come from `signs2.png` (`halo.py`). To change the art style, attach only the style picture and describe the design in words.
 
