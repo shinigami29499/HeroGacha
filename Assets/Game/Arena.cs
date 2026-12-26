@@ -20,6 +20,8 @@ public class Arena : MonoBehaviour
     public static bool Fighting { get; private set; }
     /// <summary>Only for checks: a team of five different classes instead of four times Lin and Celeste. Counts from the next start.</summary>
     public static bool Mixed;
+    /// <summary>Only for checks: five times Lin, without Celeste. Counts from the next start.</summary>
+    public static bool Lins;
     static readonly Job[] Mix = { Job.Knight, Job.Warrior, Job.Assassin, Job.Mage, Job.Healer };
     static readonly Job[] Team = { Job.Warrior, Job.Warrior, Job.Warrior, Job.Warrior, Job.Healer };       // four times Lin and Celeste, until the owner has designed more heroes
 
@@ -32,7 +34,7 @@ public class Arena : MonoBehaviour
 
     void Awake()
     {
-        Physics.IgnoreLayerCollision(8, 8); Foe.Left = 0; Foe.Seen = false; Round = 0; Coming = 0; Hero.Clear(); Fighting = false; Formation.Load(); var team = Mixed ? Mix : Team; var count = new int[Formation.Columns + 1]; var next = new int[Formation.Columns + 1];
+        Physics.IgnoreLayerCollision(8, 8); Foe.Left = 0; Foe.Seen = false; Round = 0; Coming = 0; Hero.Clear(); Fighting = false; Formation.Load(); var team = Mixed ? Mix : Lins ? System.Array.ConvertAll(Team, _ => Job.Warrior) : Team; var count = new int[Formation.Columns + 1]; var next = new int[Formation.Columns + 1];
         for (int i = 0; i < team.Length; i++) count[Formation.Of(i, team[i])]++;
         for (int i = 0; i < team.Length; i++)
         {

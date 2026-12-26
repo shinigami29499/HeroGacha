@@ -16,7 +16,7 @@ public static class HolyDress
         if (sewn.TryGetValue(old, out var m) && m) return m; string name = old.name; bool hair = name.Contains("Red_HAIR"), cloth = name.Contains("Red_CLOTH"), iris = name.Contains("EyeIris"), brow = name.Contains("FaceBrow"); if (!hair && !cloth && !iris && !brow) return old;
         m = new Material(old) { name = name + " (Celeste)", hideFlags = HideFlags.DontSave };
         if (hair || cloth) { var palette = Resources.Load<Texture>("celeste"); if (palette) m.SetTexture("_BaseMap", palette); else Debug.LogError("celeste.png is missing in Assets/Game/Resources"); }
-        if (cloth) { m.SetColor("_Tint", Color.white); m.SetColor("_Shade", new Color(.66f, .62f, .78f)); }          // Lin's dark cloth is lifted, white must not be
+        if (cloth) { m.SetColor("_Tint", new Color(.94f, 1, 1.14f)); m.SetColor("_Shade", new Color(.62f, .64f, .84f)); }          // Lin's dark cloth is lifted, white must not be; a little blue, or the warm light turns it into skin
         if (hair) m.SetColor("_Shade", new Color(.74f, .60f, .60f));
         if (iris || brow) { var tone = iris ? new Color(.86f, .46f, .92f) : new Color(.66f, .50f, .34f); m.SetFloat("_Grade", 1); m.SetColor("_Accent", tone); m.SetColor("_Plain", iris ? Color.white : tone); }
         sewn[old] = m; return m;

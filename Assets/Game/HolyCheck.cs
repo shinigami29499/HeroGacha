@@ -55,11 +55,11 @@ public static class HolyCheck
 
         // Return to Light for one who has fallen.
         hers = 1; his = -1; yield return Free(); foe = Someone(); for (float from = Time.time; ally.Safe && Time.time - from < 3;) { Nurse(); yield return null; }
-        ally.Leave(.01f); if (foe) ally.Take(foe, Blow(full), ally.transform.position + Vector3.up * .7f); bool fell = !ally.Alive; yield return Pass(1.2f); healer.Pray(true); bool way = Holy.Returning(ally); float called = Time.time, back = -1, got = 0; void Add(float much) { if (much < 3) got += much; }          // Third Light is more at once
+        ally.Leave(.01f); if (foe) ally.Take(foe, Blow(full), ally.transform.position + Vector3.up * .7f); bool fell = !ally.Alive; yield return Pass(1.2f); healer.Pray(true); bool way = Holy.Returning(ally); float called = Time.time, back = -1, got = 0, other = 0, bit = ally.maxHealth * Celeste.BlessMend * Celeste.Beat; void Add(float much) { if (Mathf.Abs(much - bit) < .01f) got += much; else other += much; }          // one bit of the white light; everything else is Last Ember, the dome or Third Light
         bool early = false, seen = false;
         for (; Time.time - called < 4 && back < 0;) { Nurse(); yield return null; if (ally.Alive) back = Time.time - called; else if (!seen && Time.time - called > .85f) { seen = true; yield return shot("celeste3"); early |= ally.Alive; } }
         float share = ally.Health / ally.maxHealth; bool safe = ally.Safe, white = ally.Hallowed; yield return Pass(.1f); yield return shot("celeste4"); his = .5f; ally.Got += Add; yield return Pass(2.05f); ally.Got -= Add; float due = ally.maxHealth * Celeste.BlessMend * 2;
-        log.WriteLine($"celeste, Return to Light: fell {Say(fell)}, on the way {Say(way)}, stands after {back:0.00} s {Say(Mathf.Abs(back - HolyArt.Stands) < .12f && !early)} with {share * 100:0} % {Say(share is > .49f and < .54f)}, cannot be hurt yet {Say(safe)}, white light {Say(white)}, wins {got:0.0} of {due:0.0} health in 2 s {Say(got > due * .7f && got < due * 1.35f)}");
+        log.WriteLine($"celeste, Return to Light: fell {Say(fell)}, on the way {Say(way)}, stands after {back:0.00} s {Say(Mathf.Abs(back - HolyArt.Stands) < .12f && !early)} with {share * 100:0} % {Say(share is > .49f and < .54f)}, cannot be hurt yet {Say(safe)}, white light {Say(white)}, wins {got:0.0} of {due:0.0} health in 2 s from it {Say(got > due * .7f && got < due * 1.3f)} ({other:0.0} from elsewhere)");
 
         // And for one who stands.
         yield return Pass(1); his = .2f; Nurse(); var who = Celeste.Called(healer); his = -1; healer.Pray(true); float after = ally.Health / ally.maxHealth; yield return Pass(.35f); yield return shot("celeste5");

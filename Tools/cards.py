@@ -23,10 +23,10 @@ HEROES = {
         eyes=[("portrait", (140, 370, 720, 266)), ("portrait2", (205, 365, 700, 258)), ("portrait3", (190, 350, 700, 258)), ("portrait4", (310, 385, 700, 258)), ("portrait5", (205, 370, 700, 258))],
         skill=("dome", (76, 440, 1000, 1000)), ultimate=("dragon", (200, 50, 920, 1369)),
         portrait=("portrait", (0, 0, 1152, 1995)), cards=[("rising", CARD), ("dome", CARD), ("ember", CARD), ("dragon", CARD)]),
-    # Until her skills are drawn, everything comes out of the owner's picture: her face, the golden star of her cape for Sanctuary, the lantern for Return to Light.
+    # Until her skills are drawn: her face out of the owner's picture, both skills out of celeste_marks.py.
     "celeste": dict(source="Design/celeste",
         faces=[("owner-picture", (262, 84, 330, 493))], eyes=[("owner-picture", (212, 205, 440, 162))],
-        skill=("owner-picture", (520, 436, 170, 170)), ultimate=("owner-picture", (0, 172, 245, 364))),
+        skill=("sanctuary", (0, 0, 744, 744)), ultimate=("return", (0, 0, 760, 1131))),
 }
 SHEET = 1024
 FACE, EYES, SKILL, ULTIMATE = (200, 299), (504, 186), (186, 186), (125, 186)
