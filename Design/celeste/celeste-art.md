@@ -38,11 +38,15 @@ x, y, width, height in pixels of 1152 x 2048, y from the top. Tried on the saved
 
 - **Card art of Celeste** (`Assets/Art/celeste`): made on 27 December 2026 in Google Flow with the picture model Nano Banana 2.1, from the owner's own picture of her (painted on this PC with Animagine XL 4.0), a style picture given by the owner and our own drawings and prompts; enlarged to 2K by Flow. The terms, the invisible SynthID mark and Google's visible star are as described at the card art of Lin.
 
-## Moving main avatar (27 December 2026), a trial, nothing of it in the game
+## Moving main avatar, approved by the owner on 27 December 2026 ("Yes, ship it")
 
-The owner asked for the main card to be animated in the way of Lin's. `moving_card.py` draws it, `moving-card.mp4` shows the entrance and two rounds of the loop (720 x 1280, 60 pictures a second), `moving-loop.mp4` is the loop alone in the format of Lin's `loop.mp4` (30 a second, 6 s, no sound).
+In `Assets/Art/celeste/moving`, in the format of Lin's folder, without .meta files: `loop.mp4` (720 x 1280, 30 a second, 6 s, repeats without a jump, no sound), `still.png`, the layers as see-through pictures and `joints.json` with order, joints, waves and blink. `moving_export.py` makes the layers; laid on each other at rest they differ from the approved figure by 0.77 of 255 on average, only along thin edges. The entrance is only in `moving-card.mp4`. Nothing is wired into the game.
+
+The owner asked for the main card to be animated in the way of Lin's. `moving_card.py` draws it, `moving-card.mp4` shows the entrance and two rounds of the loop (720 x 1280, 60 pictures a second), the loop alone is `loop.mp4`.
 
 - Entrance, 170 frames: eyes closed, sparks gather over her palm, the flower opens, the halo lights up from its gap round, she opens her eyes. Loop, 360 frames: breathing, hair as a slow wave, sleeves and hem, tassel, staff in her hand, flower and magic circle, two blinks, petals.
 - Layers in `F:/`, painted from the main picture (prompts 34 and 35), they lie on each other to within 0.3 pixels: `606da443` figure, `21b59456` body, `5ccf7da4` arms with staff, `e6d9ddc3` closed eyes, `44daf1fc` hall, `b934d26e` halo with flower. They are not in the art storage yet: it would pass its limit of 300 MB.
 - Learnt: inside, use the approved picture itself and only the edges from the cut-outs, so her face and colours stay exactly the same. Let each limb reach some way under the part above it with the same picture there, then no seam can open.
 - Checked: all 530 frames, no jump at the start of the loop or at its seam (0.32 against 0.29 on average between neighbouring frames, 0.35 at most). Not tried in Unity or on the phone.
+
+Text for ASSETS.md: `Assets/Art/celeste/moving` comes from the same main picture; its layers were painted with Nano Banana 2.1 in Google Flow and moved by our own script `Design/celeste/moving_card.py`.
