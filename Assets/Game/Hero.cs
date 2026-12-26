@@ -261,8 +261,6 @@ public class Hero : Fighter
         Fx.Night = 0;
     }
 
-    float wings; Transform spine;                     // 0..1: at full strength of skill 1 she carries small wings of fire
-
     Flames flames;
 
     /// <summary>Her element: fists always burn a little in a fight, the striking limb blazes, quick steps leave fire.</summary>
@@ -270,10 +268,8 @@ public class Hero : Fighter
     {
         if (!flames) { flames = gameObject.AddComponent<Flames>(); flames.Wake(GetComponent<Animator>()); }
         bool calm = move == null && (Foe.Left == 0 || !Alive), quick = move != null || current == "dodge", run = current == "run" && move == null;
-        flames.Show(move != null && clock < move.impact + .22f ? Limb(move) : null, calm ? 0 : move != null || Guarding ? .30f : .22f, quick ? .22f : run ? .20f : 0, quick || run && !calm, Tone);
-        wings = Mathf.MoveTowards(wings, Stacks == Most && Alive && !slamming && !calm && FollowCam.Closeup < .02f ? 1 : 0, Time.deltaTime * 4); if (wings <= 0) return;
-        if (!spine) spine = GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Chest);
-        var f = Blaze.Flap.Mix(Blaze.Flap.Shut, Blaze.Flap.Beat(Time.time * 6, 15, 20), wings); for (int s = -1; s < 2; s += 2) Blaze.Wing(spine.position - FollowCam.Near * .16f + Vector3.up * .05f, FollowCam.View, .44f * wings, s, f, .9f, 5 + s);
+        float full = Stacks / (float)Most;             // the fire on her limbs grows with every blow that lands
+        flames.Show(move != null && clock < move.impact + .22f ? Limb(move) : null, calm ? 0 : (move != null || Guarding ? .30f : .22f) + .38f * full, calm ? 0 : (quick ? .22f : run ? .20f : 0) + .26f * full, quick || run && !calm, Tone);
     }
 
     /// <summary>Only for checks: skill 4 is ready.</summary>

@@ -152,7 +152,7 @@ Shader "Game/Toon"
                 o += _Fighter * (1 - _Void) * (1 - _Face) * step(.70, edge) * step(.30, -face.x) * step(-.5, face.y) * (c.rgb * .9 + .10) * half3(1.7, .62, .20);
                 o += _Fighter * Hot(i.w, n, c.rgb) * (1 - .6 * _Face);
                 half line_ = _Fighter * Contour(i.p);
-                o = lerp(o, c.rgb * half3(.17, .08, .10) + half3(.02, .008, .012), line_ * (_Face > .5 ? .85 : 1));
+                o = lerp(o, c.rgb * half3(.36, .22, .26), line_ * (_Face > .5 ? .75 : .9));
                 // Painted light on the hair: one torn band around the head.
                 half band = abs(face.y - .55 + (Noise(i.uv * 16) - .5) * .16);
                 o += _Shine * lit * step(band, .035) * half3(.3, .28, .24);
@@ -193,7 +193,7 @@ Shader "Game/Toon"
                 o.w = w;
                 float d = min(distance(w, _WorldSpaceCameraPos), 8);
                 // An even line, a bit stronger than inside the figure.
-                w += normalize(TransformObjectToWorldDir(i.round.xyz)) * _Line * (.0012 + .0009 * Noise(i.uv * 9 + i.p.y * 14)) * d * 3 / abs(UNITY_MATRIX_P._m11);          // swells like a brush line
+                w += normalize(TransformObjectToWorldDir(i.round.xyz)) * _Line * (.0008 + .0006 * Noise(i.uv * 9 + i.p.y * 14)) * d * 3 / abs(UNITY_MATRIX_P._m11);          // swells like a brush line
                 o.p = Flat(w); o.uv = TRANSFORM_TEX(i.uv, _BaseMap); o.fog = ComputeFogFactor(TransformWorldToHClip(w).z);
                 return o;
             }
@@ -202,7 +202,7 @@ Shader "Game/Toon"
                 clip(_Line - .01); Left(i.w);
                 if (_Impact > .5) return 1;
                 half4 c = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
-                return half4(MixFog(Recolour(c.rgb) * _Tint.rgb * lerp(half3(.13, .06, .08), .05, _Void), i.fog), 1);
+                return half4(MixFog(Recolour(c.rgb) * _Tint.rgb * lerp(half3(.34, .20, .24), half3(.16, .16, .24), _Void), i.fog), 1);
             }
             ENDHLSL
         }

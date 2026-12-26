@@ -5,7 +5,7 @@ using UnityEngine;
 public class Fx : MonoBehaviour
 {
     static Fx one;
-    public Material glow, rock, soft, puff, fire, cel, flame;
+    public Material glow, rock, soft, puff, fire, cel, flame, shell;
 
     ParticleSystem sparks, dust, lines, embers, rocks;
 
@@ -74,12 +74,12 @@ public class Fx : MonoBehaviour
         rocks.Play(); 
 
         dust = Balls("Dust", puff, 90); gameObject.AddComponent<Blaze>().skin = flame;
-        flash = Quad(); star = Star(); pyre = Turned(32, 14, t => new Vector2(.66f * Mathf.Sin(Mathf.PI * Mathf.Pow(t, .42f)) * (1 - .45f * t), t * 2.7f));          // a closed drop, so no ring is seen from above
+        bowl = Turned(48, 14, t => new Vector2(Mathf.Cos(t * Mathf.PI * .5f), Mathf.Sin(t * Mathf.PI * .5f))); flash = Quad(); star = Star(); pyre = Turned(32, 14, t => new Vector2(.66f * Mathf.Sin(Mathf.PI * Mathf.Pow(t, .42f)) * (1 - .45f * t), t * 2.7f));          // a closed drop, so no ring is seen from above
         plane = new Mesh { vertices = new[] { new Vector3(-.5f, -.5f), new Vector3(-.5f, .5f), new Vector3(.5f, .5f), new Vector3(.5f, -.5f) }, triangles = new[] { 0, 1, 2, 0, 2, 3 }, bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f) };
         UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += DrawTrail;
     }
 
-    Mesh star, flash, pyre;
+    Mesh star, flash, pyre, bowl;
     const int Facet = 6, Flash = 8, Tail = 14, Floor = 15;               // kinds in Cel.shader
     static bool Cold(Color tone) => tone.g > tone.r;
 
@@ -461,6 +461,8 @@ public class Fx : MonoBehaviour
     /// <summary>A whirl of fire closes around her as long as the guard is up: strips of flame race from the floor to the top. It flares when it is hit and flies apart at the end.</summary>
     public static void Shield(Hero h) { if (one && !one.shining) one.StartCoroutine(one.Shine(h)); }
 
+    MaterialPropertyBlock glass; Vector3 met; static readonly int HitAt = Shader.PropertyToID("_HitAt");
+
     IEnumerator Shine(Hero h)
     {
         shining = true; struck = 0; float age = 0, up = 0, apart = 0, turn = 0, speed = 16, own = Random.Range(0, 50f), side = h.Right ? 1 : -1, next = 0; var at = h.transform.position; Blaze.Wall(at, .3f, 1.5f, .35f, 16, .4f, false);
@@ -470,6 +472,9 @@ public class Fx : MonoBehaviour
             if (held || up < .6f) up = Mathf.MoveTowards(up, 1, dt * 5); else { if (apart == 0) { Blaze.Wall(at, .8f, 2.0f, .55f, 18, .45f, false); Flakes(at + Vector3.up, Vector3.up * .5f, Color.red, 12, .9f); } apart = Mathf.MoveTowards(apart, 1, dt * 3.2f); }
             struck = Mathf.MoveTowards(struck, 0, dt * 2.8f); if (h) at = h.transform.position; speed = Mathf.Lerp(speed, 5 + 13 * struck, 1 - Mathf.Exp(-7 * dt)); turn += speed * dt * side;
             float r = .98f * (1 + .10f * struck + .7f * apart), high = 1.62f * (1 + .05f * struck + .3f * apart);
+            // the wall itself: a clear glowing bowl, the fire only runs over it
+            glass ??= new MaterialPropertyBlock(); glass.SetVector(Age, new Vector4(up, apart, struck, 0)); glass.SetVector(HitAt, met);
+            Graphics.DrawMesh(bowl, Matrix4x4.TRS(at + Vector3.up * .02f, Quaternion.identity, new Vector3(r * .96f, high * .98f, r * .96f)), shell, 0, null, 0, glass, false, false);
             for (int i = 0; i < 7; i++)
             {
                 const int n = 30; float a0 = turn + i * .8976f;
@@ -514,7 +519,7 @@ public class Fx : MonoBehaviour
         if (!one) return;
         one.sparks.transform.SetPositionAndRotation(at, Quaternion.LookRotation(away));
         one.sparks.Emit(new ParticleSystem.EmitParams { startColor = perfect ? new Color(1, .8f, .4f) : new Color(.7f, .9f, 1) }, perfect ? 34 : 14);
-        one.struck = 1; if (one.shining) at = new Vector3(at.x, Mathf.Clamp(at.y, .5f, 1.2f), at.z); bool cold = !one.shining; at += FollowCam.Near * .3f;
+        one.struck = 1; one.met = at; if (one.shining) at = new Vector3(at.x, Mathf.Clamp(at.y, .5f, 1.2f), at.z); bool cold = !one.shining; at += FollowCam.Near * .3f;
         Blaze.Burst(at, away, perfect ? 13 : 8, perfect ? .85f : .5f, .36f, cold); Solid(one.flash, Flash, at + FollowCam.Near * .1f, FollowCam.View, perfect ? 2.6f : 1.5f, .24f, cold ? Color.cyan : Color.red, .3f, whole: .8f);
     }
 

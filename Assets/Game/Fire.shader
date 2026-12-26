@@ -1,4 +1,4 @@
-// The one flame of the game: hot and dense at its root, torn into licking tongues towards its end, a dark drawn line around it, a shadow side. All strips of Blaze.cs are drawn with it in one go.
+// The one flame of the game: hot and dense at its root, torn into licking tongues towards its end, a thin deeper tone at its edge, a shadow side. All strips of Blaze.cs are drawn with it in one go.
 // uv: x how old the flame is here (0 root .. 1 torn away), y across; uv2: x length along it in its own widths, y own number; colour: r how hot, g burnt away, b 1 = cold fire of the enemies, a 1 = plain white glow (eyes).
 Shader "Game/Fire"
 {
@@ -28,9 +28,9 @@ Shader "Game/Fire"
                 half3 edge = lerp(half3(1.05, .07, .05), half3(.03, .50, .52), i.c.b), core = lerp(half3(1.7, .74, .16), half3(.55, 1.5, 1.3), i.c.b);
                 half3 c = lerp(edge * .38, edge, smoothstep(.02, .24, h)); c = lerp(c, lerp(edge, core, .45), smoothstep(.30, .46, h)); c = lerp(c, core, smoothstep(.52, .66, h)); c = lerp(c, core * .5 + 1.35, smoothstep(.76, .94, h));
                 // shadow side below, then the drawn line, always the same width on the screen
-                float2 grow = float2(ddx(m), ddy(m) * -sign(ddy(i.high) + 1e-9) * -1); float wide = 1.7 * _ScreenParams.y / 720, d = (m - .10) / max(abs(grow.x) + abs(grow.y), .0008);
+                float2 grow = float2(ddx(m), ddy(m) * -sign(ddy(i.high) + 1e-9) * -1); float wide = .9 * _ScreenParams.y / 720, d = (m - .10) / max(abs(grow.x) + abs(grow.y), .0008);
                 float under = smoothstep(.15, .75, dot(normalize(grow + 1e-6), float2(.63, .78))) * (1 - smoothstep(.30, .80, m)); c = lerp(c, c * half3(.52, .30, .40), under * .8 * (1 - smoothstep(.74, .96, h)));
-                half line_ = 1 - smoothstep(wide, wide + 1, d), full = saturate(d + .5) * saturate(.30 + m * 1.7); c = lerp(c, edge * .10 + half3(.05, .004, .02), line_ * .92);
+                half line_ = 1 - smoothstep(wide, wide + 1, d), full = saturate(d + .5) * saturate(.30 + m * 1.7); c = lerp(c, edge * .50, line_ * .75);          // no ink on light: only a deeper tone of itself
                 return half4(lerp(c, 1, _Impact) * full, full);
             }
             ENDHLSL

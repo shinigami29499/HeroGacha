@@ -113,7 +113,7 @@ public class Blaze : MonoBehaviour
                 Strip(n, wide * size, 0, torn, heat, seed + i * 3.1f + near * 50, gone, cold, eye);
             }
         }
-        if (size < .6f) { Row(8, 1.12f, .20f, 0, 0, .72f); Row(5, .52f, .18f, .05f, .01f, .60f); } else { Row(14, 1.10f, .135f, 0, 0, .74f); Row(10, .52f, .12f, .05f, .01f, .66f); }
+        Row(14, 1.10f, .135f, 0, 0, .74f); Row(10, .52f, .12f, .05f, .01f, .66f);
         for (int k = 0; k < 14; k++) P[k] = World(Spot(k / 13f), .10f); Strip(14, .092f * size, 0, .50f, Mathf.Min(1, heat + .3f), seed + 77, gone, cold, eye); grain = 1;
     }
 
