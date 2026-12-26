@@ -44,7 +44,7 @@ public static class HolyCheck
 
         // Sanctuary, with an enemy at her side. From here on nobody uses a skill by himself.
         Hero.Plain = true; his = .5f; yield return Free(); var foe = Someone(); if (!foe) { log.WriteLine("celeste: WRONG, no enemy left"); yield break; }
-        foe.Put(Beside(.9f)); Nurse(); healer.Pray(false); int warded = 0; foreach (var h in Hero.Team) if (h.Sheltered) warded++; bool dizzy = foe.Dizzy; float had = healer.Health; healer.Hurt(foe, Blow(20), healer.transform.position + Vector3.up * .7f); float lost = had - healer.Health; yield return Pass(.4f); float off = Gap(foe, healer); yield return shot("celeste1");
+        foe.Put(Beside(.9f)); if (Gap(ally, healer) > Celeste.SanctuaryReach - 2) ally.Put(Beside(-2)); Nurse(); healer.Pray(false); int warded = 0; foreach (var h in Hero.Team) if (h.Sheltered) warded++; bool dizzy = foe.Dizzy; float had = healer.Health; healer.Hurt(foe, Blow(20), healer.transform.position + Vector3.up * .7f); float lost = had - healer.Health; yield return Pass(.4f); float off = Gap(foe, healer); yield return shot("celeste1");
         bool behind = healer.Sheltered; had = healer.Health; Weather.Smite(healer.transform.position); log.WriteLine($"celeste, lightning on Sanctuary: took {had - healer.Health:0.0}, stunned {healer.Stunned} {Say(behind && had - healer.Health < .01f && !healer.Stunned)}");
         float up = 0; for (float from = Time.time; healer.Sheltered && Time.time - from < 5;) { Nurse(); yield return null; up = Time.time - from; }
         log.WriteLine($"celeste, Sanctuary: around {warded} {Say(warded == 2)}, enemy beside her stunned {Say(dizzy)} and {off:0.0} m away {Say(off > 1.2f)}, a blow took {lost:0.0} {Say(lost < .01f)}, gone after {up + .47f:0.0} s {Say(up is > 1.8f and < 3.1f)}");
@@ -67,6 +67,15 @@ public static class HolyCheck
         yield return Reason(Celeste.Why.Asked, 0, () => { Nurse(); healer.AskSkill(); }, .4f, touch);
         Hero.Plain = true; yield return Free(); int still = Hero.Havens; healer.Refresh(99); healer.Stagger(Vector3.zero, 1); Hero.Plain = false; his = .5f; Nurse(); Near_(ally); healer.AskSkill(); bool kept_ = true; while (healer.Stunned) { Nurse(); kept_ &= Hero.Havens == still; yield return null; } Hero.Plain = true; his = 1;
         log.WriteLine($"celeste, Sanctuary by herself: ally under {Celeste.SanctuaryHurt * 100:0} % {Say(hurt[0])} once {Say(hurt[1])}, unused {Say(idle[0])} once {Say(idle[1])}, struck by hand {Say(struck[0])} once {Say(struck[1])}, that blow took {took:0.0} {Say(took < .01f)}, touched {Say(touch[0])} once {Say(touch[1])}, not while stunned {Say(kept_)}, card to touch {Say(!healer.Kit.Active.auto)}");
+
+        // Whoever is pushed off loses the target, and does not take her again at once while somebody else is near.
+        yield return Pass(Celeste.SanctuaryTime); yield return Free(); Foe pushed = null; for (float from = Time.time; !pushed && Time.time - from < 8;) { Nurse(); foreach (var f in Fighter.All) if (f is Foe { Alive: true, Far: false, Safe: false, Stunned: false, Giant: false } x && x.Against == healer) pushed = x; yield return null; }
+        if (!pushed) log.WriteLine("celeste, lock: not seen, nobody who fights by hand went for her");
+        else
+        {
+            pushed.Put(Beside(.9f)); healer.Pray(false); bool lost_ = pushed.Against != healer, mine = healer.Against != pushed; while (pushed.Alive && pushed.Stunned) { Nurse(); yield return null; } Nurse(); yield return null; yield return null; bool someone = false; foreach (var h in Hero.Team) someone |= h != healer && h.Alive && Gap(h, pushed) < 3;
+            log.WriteLine($"celeste, lock: the enemy pushed off her lets go {Say(lost_)}, she lets go {Say(mine)}, afterwards he fights {(pushed.Against ? pushed.Against.name : "nobody")} {Say(!someone || pushed.Against != healer)}");
+        }
 
         // Unbroken Vow: one blow through both lines, a blow right after it, then fire down to the second line, then a small blow that nothing stops.
         yield return Free(); foe = Someone(); if (!foe) { log.WriteLine("celeste, vow: WRONG, no enemy left"); yield break; }

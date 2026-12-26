@@ -39,8 +39,21 @@ public abstract class Ranked : Fighter
     /// <summary>Only for checks: these two are in a duel.</summary>
     public bool Rivals(Ranked other) => Rival == other && other.Rival == this;
     void Meet(Ranked other, float seconds) { rival = other; until = Time.time + seconds; look_ = 0; }
+    const float Shuns = 3, Rather = 6;                // seconds somebody driven off does not go back to the one it was driven off from, and how many metres farther away it rather takes another one
+    Ranked shunned; float shuns;                      // who that is, and until when
+    bool Shuns_(Ranked r) => r && r == shunned && Time.time < shuns;
+    /// <summary>Driven off: it loses its opponent, whoever had chosen it looks for a new one, and a duel, a dash and close combat between them are over. avoid: whom it does not choose again for some seconds as long as somebody else is there.</summary>
+    public void Unlock(Ranked avoid = null)
+    {
+        shunned = avoid; shuns = Time.time + Shuns; dash = 0; mark = null; if (quarry) { quarry.hunter = null; quarry = null; } Loosen(); Forget(); rival = null;
+        foreach (var f in All) if (Foe_(f, out var r)) { if (r.Against == this) r.Forget(); if (r.rival == this) r.rival = null; if (r.Holder == this) r.Loosen(); if (r.quarry == this) r.quarry = null; if (r.mark == this) { r.dash = 0; r.mark = null; } }
+    }
+    /// <summary>Has nobody to fight until it chooses again.</summary>
+    protected abstract void Forget();
+    void Loosen() { if (!Close) return; Close = false; Holder = null; clinch = Cling; }
+
     /// <summary>The fight is over.</summary>
-    protected void Calm() { dash = 0; rival = quarry = ward = keeper = null; }
+    protected void Calm() { dash = 0; shunned = null; rival = quarry = ward = keeper = null; }
 
     /// <summary>Somebody fights this one from close by.</summary>
     public bool Engaged { get { foreach (var f in All) if (Foe_(f, out var r) && !r.Far && r.Against == this && Flat(r.transform.position - transform.position).magnitude < Melee) return true; return false; } }
@@ -51,13 +64,14 @@ public abstract class Ranked : Fighter
         get
         {
             if (!Far || Close) return null; Ranked best = null; float least = 1e9f;
-            foreach (var f in All) if (Foe_(f, out var r) && r.Class == Job.Knight && !r.Engaged) { float d = Flat(r.transform.position - transform.position).magnitude - (r == Against ? 1.5f : 0); if (d < least) { least = d; best = r; } }
+            foreach (var f in All) if (Foe_(f, out var r) && r.Class == Job.Knight && !r.Engaged && !Shuns_(r)) { float d = Flat(r.transform.position - transform.position).magnitude - (r == Against ? 1.5f : 0); if (d < least) { least = d; best = r; } }
             return best;
         }
     }
 
     /// <summary>What the class adds to the distance when it chooses: the assassin wants the last column first, the knight nobody far behind the enemy's front. Whoever fights hand to hand and is free likes somebody close by who fights from afar; out of a duel nobody goes for one.</summary>
-    protected float Taste(Ranked of)
+    protected float Taste(Ranked of) => Shuns_(of) ? Liked(of) + Rather + (Class == Job.Assassin ? 100 * of.Column : 0) : Liked(of);
+    float Liked(Ranked of)
     {
         if (Class == Job.Assassin) return -100 * of.Column; if (Class == Job.Knight && Beyond(of) is > 0 and var d && Company()) return 3 + 3 * d;
         if (Far || !of.Far || of == Against) return 0; return Duel ? 99 : Flat(of.transform.position - transform.position).magnitude < Small ? -Liking : 0;
@@ -97,7 +111,7 @@ public abstract class Ranked : Fighter
     protected void Grapple()
     {
         if (!Far) return; since += Time.deltaTime; if (!Close && (clinch -= Time.deltaTime) > 0) return; Ranked by = null; float least = Close ? Slip : Grip;          // free again, she cannot be caught at once
-        if (Alive && Arena.Fighting) foreach (var f in All) if (Foe_(f, out var r) && !r.Far && r.Against == this && !r.Dashing && !r.Stunned && !r.Lying) { float d = Flat(r.transform.position - transform.position).magnitude; if (d >= (Close ? Slip : Grip)) continue; if (r == Holder) d -= .5f; if (d < least) { least = d; by = r; } }
+        if (Alive && Arena.Fighting) foreach (var f in All) if (Foe_(f, out var r) && !r.Far && r.Against == this && !r.Dashing && !r.Stunned && !r.Lying && !Shuns_(r)) { float d = Flat(r.transform.position - transform.position).magnitude; if (d >= (Close ? Slip : Grip)) continue; if (r == Holder) d -= .5f; if (d < least) { least = d; by = r; } }
         if (by) { clinch = Cling; if (Holder != by) { Holder = by; look_ = 0; } if (Close) return; Close = true; away_ = 0; Caught(); if (move != null && !landed && strike.art is Art.Bolt or Art.Wave) Cancel(); }
         else if (Close && (!Alive || !Arena.Fighting || (clinch -= Time.deltaTime) <= 0)) { Close = false; Holder = null; look_ = 0; clinch = Cling; }
     }

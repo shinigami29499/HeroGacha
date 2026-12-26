@@ -7,15 +7,16 @@ using UnityEngine;
 public static class RunCheck
 {
     static readonly HumanBodyBones[] Parts = { HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.UpperChest, HumanBodyBones.Neck, HumanBodyBones.Head }; static readonly string[] Names = { "pelvis", "lower back", "chest", "neck", "head" };
+    static readonly WaitForEndOfFrame End = new();          // only then body and legs belong to the same picture
     static string Say(bool ok) => ok ? "ok" : "WRONG"; static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
 
     class Seen { public int pictures; public readonly float[] low = { 99, 99, 99, 99, 99 }, high = { -99, -99, -99, -99, -99 }; public float fold, side, slide, hipLow = 99, hipHigh = -99; }
-    class Last { public float runs, health; public readonly bool[] stood = new bool[2]; public readonly Vector3[] foot = new Vector3[2], spot = new Vector3[2]; }
+    class Last { public float runs; public readonly bool[] stood = new bool[2]; public readonly Vector3[] foot = new Vector3[2], spot = new Vector3[2]; }
 
     /// <summary>Looks at one fighter for one picture. Only after a third of a second of running, and not right after a blow: that jerks chest and head.</summary>
     static void Look(Fighter f, Seen s, Last l)
     {
-        bool hurt = f.Health < l.health - .01f; l.health = f.Health; l.runs = !f.Runs || f.Carried ? 0 : hurt ? -.4f : l.runs + Time.deltaTime; if (l.runs < .33f) { l.stood[0] = l.stood[1] = false; return; }
+        l.runs = !f.Runs || f.Carried || f.Jerked ? 0 : l.runs + Time.deltaTime; if (l.runs < .33f) { l.stood[0] = l.stood[1] = false; return; }
         var body = f.GetComponent<Animator>(); s.pictures++; float pelvis = f.Frame.Tilt(HumanBodyBones.Hips).x, chest = f.Frame.Tilt(HumanBodyBones.UpperChest).x; s.fold = Mathf.Max(s.fold, Mathf.Abs(pelvis - chest), Mathf.Abs(pelvis - f.Frame.Tilt(HumanBodyBones.Spine).x));
         for (int i = 0; i < Parts.Length; i++) { var t = f.Frame.Tilt(Parts[i]); s.low[i] = Mathf.Min(s.low[i], t.x); s.high[i] = Mathf.Max(s.high[i], t.x); if (i < 3) s.side = Mathf.Max(s.side, Mathf.Abs(t.y)); }
         float hip = (body.GetBoneTransform(HumanBodyBones.LeftUpperLeg).position.y - f.Drawn.y) / f.Frame.Leg; s.hipLow = Mathf.Min(s.hipLow, hip); s.hipHigh = Mathf.Max(s.hipHigh, hip);
@@ -39,7 +40,7 @@ public static class RunCheck
         met.Clear(); lasts.Clear();
         while (true)
         {
-            yield return null; if (Time.deltaTime <= 0) continue;
+            yield return End; if (Time.deltaTime <= 0) continue;
             foreach (var f in Fighter.All)
             {
                 if (f is not Ranked r || led && f == Hero.One) continue; if (!lasts.TryGetValue(f, out var l)) lasts[f] = l = new Last();
@@ -59,8 +60,8 @@ public static class RunCheck
             for (int tries = 0; tries < 5 && s.pictures < 24; tries++)
             {
                 TouchPad.Demo = Vector2.zero; for (int i = 0; i < 200 && (!h.Alive || h.Stunned || h.Casting || h.Safe || h.Guarding || h.Striking || h.Carried); i++) { foreach (var f in Fighter.All) f.Leave(1); yield return null; }
-                h.Put(new Vector3(-way.x * 2, 0, .3f - way.y * 2.2f)); var l = new Last { health = h.Health }; TouchPad.Demo = way;
-                for (int i = 0; i < 52; i++) { yield return null; Look(h, s, l); foreach (var f in Fighter.All) f.Leave(1); l.health = h.Health; }
+                h.Put(new Vector3(-way.x * 2, 0, .3f - way.y * 2.2f)); var l = new Last(); TouchPad.Demo = way;
+                for (int i = 0; i < 52; i++) { yield return End; Look(h, s, l); foreach (var f in Fighter.All) f.Leave(1); }
             }
             log.WriteLine($"run of the leader ({h.job.ToString().ToLower()}), {d * 45} degrees: {Tell(s)}");
         }

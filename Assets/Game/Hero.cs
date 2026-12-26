@@ -176,6 +176,7 @@ public partial class Hero : Ranked
         var at = transform.position + Aim * .5f + Vector3.up * .55f; Slams++; bool knight = job == Job.Knight, lead = this == One; Fx.Dust(transform.position, Aim, knight ? 14 : 6);
         if (knight) { Fx.Quake(at, Right ? 1 : -1, Tone, .8f); FollowCam.Kick(lead ? .5f : .15f); if (lead) Fx.Slow(.30f, .30f); } else Fx.Slam(at, Right ? 1 : -1, Tone, dragon, 1, lead);
         dragon = null;          // from here on the effect leads it
+        if (leap) { var full = Quake; full.damage *= Might; Burst(at, full); return; }
         var hard = Quake; hard.damage *= Might; if (knight) { hard.damage *= WallPart; wallEnd = Time.time + WallTime; Stand(1.6f); Fx.Shield(this, 1.6f); foreach (var h in Team) if (h != this && h.Alive) Fx.Bless(h.transform, 1.4f, 1.2f); }
         foreach (var f in All.ToArray())
             if (f is Foe && f.Alive && Flat(f.transform.position - at).magnitude < SlamWide + (knight ? WallMore : 0))
@@ -264,7 +265,7 @@ public partial class Hero : Ranked
 
     // The leap of Dragon Flame: crouch, up and forwards in an arc, a short hold in the air, then down at a slant. transform goes over the floor, the height comes from the blow (Fighter.lift).
     const float Reach_ = 7, Dive = 2.4f;              // metres she leaps at most; metres of it that are left for the dive
-    bool leap, off, falls; Vector3 leapt, first, peak, land, drop; Fighter wish; float look;          // off: has left the floor; leapt: from where; first: the way at the start; peak: above which place she hangs; land: where she will come down; drop: where the dive began; look: seconds until she looks for a better place
+    bool leap, off, falls; Vector3 leapt, first, peak, land, drop; Fighter wish; // off: has left the floor; leapt: from where; first: the way at the start; peak: above which place she hangs; land: where she will come down; drop: where the dive began
     protected override bool Leaps => leap && strike.art == Art.Slam;
     /// <summary>Share of the wind-up of a leap that has passed, -1 without one; where she comes down.</summary>
     public float Leapt => Leaps && Striking ? raised / strike.windup : -1;
@@ -273,7 +274,8 @@ public partial class Hero : Ranked
 
     void Spring(Fighter foe)
     {
-        leap = true; off = falls = false; look = 0; leapt = transform.position; if (!Pays(leapt, Reach_, foe, out var mid)) mid = leapt + Aim * 1.5f; wish = foe;
+        leap = true; off = falls = false; whirl.Clear(); Stand(strike.windup * Crouch);          // nobody pushes her about while she crouches
+        leapt = transform.position; if (!Pays(leapt, Reach_, foe, out var mid)) mid = leapt + Aim * 1.5f; wish = foe;
         Settle(leapt, mid); first = Aim; float far = Flat(land - leapt).magnitude; peak = Inside(land - Aim * Mathf.Clamp(far * .36f, .9f, Dive));          // never straight up and down: from close by she leaps back a little first
         if (Flat(land - peak).magnitude < .6f) peak = Inside(land + new Vector3(0, 0, land.z > .3f ? -1 : 1));          // no room behind her at the edge
     }
@@ -281,7 +283,7 @@ public partial class Hero : Ranked
     /// <summary>She comes down half a metre before the middle of the blow and faces it.</summary>
     void Settle(Vector3 from, Vector3 mid) { var way = Flat(mid - from); if (way.magnitude > .3f) Face(way); land = Inside(mid - Aim * .5f); }
 
-    /// <summary>The middle of the blow that pays most: where the most enemies stand together, otherwise the chosen one, otherwise the nearest, as far as she can get. False: nobody is there.</summary>
+    /// <summary>The middle of the blow that pays most: where the cyclone reaches the most enemies, otherwise the chosen one, otherwise the nearest, as far as she can get. False: nobody is there.</summary>
     bool Pays(Vector3 from, float most, Fighter wish, out Vector3 mid)
     {
         mid = default; Fighter near = null; float least = 1e9f, best = 0; foreach (var f in All) if (f is Foe && f.Alive) { float d = Flat(f.transform.position - from).magnitude; if (d < least) { least = d; near = f; } } if (!near) return false;
@@ -289,7 +291,7 @@ public partial class Hero : Ranked
             for (int k = i; k < All.Count; k++)
             {
                 if (All[i] is not Foe { Alive: true } a || All[k] is not Foe { Alive: true } b) continue; var c = Flat(a.transform.position + b.transform.position) / 2; float way = (c - Flat(from)).magnitude, sum = 0; int n = 0; if (way > most) continue;
-                foreach (var f in All) if (f is Foe && f.Alive) { float d = Flat(f.transform.position - c).magnitude; if (d > SlamWide - .3f) continue; n++; sum += 1 - .3f * d / SlamWide + (f == wish ? .3f : 0); }
+                foreach (var f in All) if (f is Foe && f.Alive) { float d = Flat(f.transform.position - c).magnitude; if (d > CycloneWide - .2f) continue; n++; sum += 1 - .3f * d / CycloneWide + (f == wish ? .3f : 0); }
                 sum -= way * .02f; if (n > 1 && sum > best) { best = sum; mid = c; }
             }
         if (best > 0) return true; if (wish && wish.Alive && Flat(wish.transform.position - from).magnitude <= most) near = wish;
@@ -299,16 +301,13 @@ public partial class Hero : Ranked
     protected override Vector3 Glide(float u, float dt)
     {
         if (u < Crouch) return Vector3.zero; var at = transform.position; if (!off) { off = true; Fx.Dust(at, -Aim * 1.4f, 9); }
+        Whirl_(Mathf.InverseLerp(Crouch, 1, u));          // the place is chosen once, the cyclone brings them there
         if (u < Fall)
         {
-            // In the air she still turns to where they are now, softly and not far; from the first moment of the fall the place is fixed.
-            if (u > Top - .1f && (look -= dt) < 0) { look = .1f; aim_ = Pays(peak, Dive + .7f, wish, out var mid) && Flat(mid - peak) is var way && way.magnitude > 1.3f && Vector3.Angle(way, first) < 35 && Flat(mid - leapt).magnitude < Reach_ + .5f && way.x * first.x > 0 ? Inside(mid - way.normalized * .5f) : land; }
-            if (u > Top - .1f) { land = Vector3.MoveTowards(land, aim_, 5 * dt); if (Flat(land - peak).magnitude > .3f) Face(land - peak); }
             float rise = Mathf.InverseLerp(Crouch, Top, u); drop = Vector3.Lerp(leapt, peak, .93f * Mathf.Sin(rise * Mathf.PI / 2) + .07f * Mathf.InverseLerp(Crouch, Fall, u)); return Flat(drop - at) / dt;
         }
         falls = true; return Flat(Vector3.Lerp(drop, land, Mathf.Pow(Mathf.InverseLerp(Fall, 1, u), 1.5f)) - at) / dt;
     }
-    Vector3 aim_;                                     // where she would like to come down now
 
     IEnumerator Rain()
     {
@@ -391,6 +390,7 @@ public partial class Hero : Ranked
     // ---------------------------------------------------------------- every picture
 
     public Fighter Chosen => chosen;
+    protected override void Forget() { chosen = null; locked = false; look_ = 0; }
     /// <summary>Which way she and her opponents circle now: 1 or -1. Changes every few seconds and at the edge of the court.</summary>
     public float Spin { get; private set; } = 1; float swap, settled, wide = 1.75f; float breath;          // settled: seconds until she may turn at the edge again; wide: how far from the opponent she circles now; breath: seconds of footwork before the next chain
     void Turn(Vector3 to, bool circling)
@@ -523,7 +523,6 @@ public partial class Hero : Ranked
         if (!Can(Kit.Active)) return;
         if (Kit.second == Kit.Second.Leap && foe && far < 1.7f) { Wait = Kit.rest; var away = Flat(transform.position - foe.transform.position).normalized; if (Mathf.Abs(transform.position.x + away.x * 3) > Edge) away.x = -away.x; Roll((away + Vector3.back * (transform.position.z * .3f)).normalized); }
         if (Kit.second == Kit.Second.Song && foe && far < 8) { Wait = Kit.rest; songEnd = Time.time + SongTime; foreach (var h in Team) if (h.Alive) Fx.Bless(h.transform, .7f, .6f); }
-        if (Kit.second == Kit.Second.Sanctuary) Shelter_();
     }
 
     Flames flames;
