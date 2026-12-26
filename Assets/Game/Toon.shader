@@ -32,6 +32,7 @@ Shader "Game/Toon"
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry" }
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
         #include "Noise.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         CBUFFER_START(UnityPerMaterial)
@@ -81,6 +82,27 @@ Shader "Game/Toon"
             return max(_Face, smoothstep(-w, w, turn));
         }
 
+        // A line wherever one part of the figure lies in front of another, seen from the viewer: chin over neck, nose over cheek, hair over face, arm over body.
+        float Deep(float2 at) { return LinearEyeDepth(LoadSceneDepth(at), _ZBufferParams); }
+        half Contour(float4 at)
+        {
+            float wide = max(1, _ScaledScreenParams.y / 820), step_ = _Face > .5 ? .007 : .02, here = Deep(at.xy);
+            float4 d = here - float4(Deep(at.xy + float2(wide, 0)), Deep(at.xy - float2(wide, 0)), Deep(at.xy + float2(0, wide)), Deep(at.xy - float2(0, wide)));
+            d = d < -.12 ? 0 : d;                     // the stage behind
+            float2 jump = min(max(d.xz, d.yw), d.xz + d.yw);         // a slope goes on to the other side, an edge does not
+            return smoothstep(step_, step_ * 1.6, max(jump.x, jump.y));
+        }
+
+        // Light of a hit on the bodies: one hard edge like the shadow, so it shapes them.
+        float4 _HotAt, _Flare; half4 _FlareTone;
+        half3 Hot(float3 w, float3 n, half3 c)
+        {
+            float3 at = Side(w, _Stand.y, 1), to = _HotAt.xyz - at; float far = length(to) / (_HotAt.w + .01);
+            float3 round = float3(n.x, 0, 0) + UNITY_MATRIX_V[1].xyz * n.y - UNITY_MATRIX_V[2].xyz * n.z;
+            half on = smoothstep(.18, .26, dot(round, normalize(to)));
+            return (c + .08) * _FlareTone.rgb * (on * _Flare.z * 1.5 * exp(-far * far));
+        }
+
         // A beaten enemy falls apart in torn flakes. Returns what is left at this spot, 0 = just gone.
         float Left(float3 w)
         {
@@ -121,6 +143,9 @@ Shader "Game/Toon"
                 float3 face = float3(n.xy, -n.z);
                 half lit = _Fighter > .5 ? Lit(n) : .55 + .12 * step(.6, n.y);
                 half3 o = c.rgb * lerp(_Shade.rgb, 1, lit);
+                o += _Fighter * Hot(i.w, n, c.rgb) * (1 - .6 * _Face);
+                half line_ = _Fighter * Contour(i.p);
+                o = lerp(o, c.rgb * half3(.30, .15, .17), line_ * (_Face > .5 ? .85 : 1));
                 // Painted light on the hair: one torn band around the head.
                 half band = abs(face.y - .55 + (Noise(i.uv * 16) - .5) * .16);
                 o += _Shine * lit * step(band, .035) * half3(.3, .28, .24);
@@ -211,12 +236,13 @@ Shader "Game/Toon"
         Pass
         {
             Tags { "LightMode"="DepthOnly" }
-            ColorMask R
+            ColorMask R Cull Off
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            float4 vert(float4 p : POSITION) : SV_POSITION { return Flat(TransformObjectToWorld(p.xyz)); }
-            half4 frag() : SV_Target { return 0; }
+            struct V { float4 p : SV_POSITION; float2 uv : TEXCOORD0; };
+            V vert(float4 p : POSITION, float2 uv : TEXCOORD0) { V o; o.p = Flat(TransformObjectToWorld(p.xyz)); o.uv = TRANSFORM_TEX(uv, _BaseMap); return o; }
+            half4 frag(V i) : SV_Target { clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a - _Cutoff); return 0; }
             ENDHLSL
         }
     }

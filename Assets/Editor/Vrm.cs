@@ -102,13 +102,13 @@ public static class Vrm
         bool Is(string words) => Regex.IsMatch(name, words);
         bool hair = Is("HAIR"), face = Is("_Face|_Eye"), skin = Is("SKIN"), iris = Is("EyeIris"), light = Is("EyeHighlight"), ink = Is("FaceBrow|FaceEyelash|FaceEyeline");
         m.SetTexture("_BaseMap", picture); m.SetFloat("_Fighter", 1); m.renderQueue = 2010;
-        m.SetColor("_Tint", Is("CLOTH") && !Is("_Red_") ? new Color(1.25f, 1.22f, 1.35f) : Color.white); m.SetFloat("_Grade", 0); m.SetFloat("_Dye", 0);
+        m.SetColor("_Tint", Is("SKIN") ? new Color(.95f, .86f, .82f) : Is("CLOTH") ? Is("_Red_") ? new Color(1.32f, 1.28f, 1.3f) : new Color(1.25f, 1.22f, 1.35f) : Color.white); m.SetFloat("_Grade", 0); m.SetFloat("_Dye", 0);
         m.SetColor("_Shade", foe ? new Color(.2f, .2f, .3f) : face ? new Color(.8f, .64f, .7f) : skin ? new Color(.74f, .58f, .66f) : hair ? new Color(.6f, .42f, .55f) : new Color(.55f, .52f, .7f));
         m.SetColor("_Rim", foe ? new Color(.12f, .8f, .72f, .6f) : new Color(1, .9f, .85f, .4f));
         m.SetFloat("_Void", foe ? 1 : 0); m.SetColor("_Crack", new Color(.08f, 1.5f, 1.25f)); m.SetFloat("_Dense", hair ? .1f : 1); m.SetFloat("_Eye", foe && iris ? 1 : 0);
         m.SetFloat("_Shine", 0); m.SetFloat("_Cover", 0);
         m.SetFloat("_Front", iris ? .005f : light ? .008f : ink ? .006f : 0);
-        m.SetFloat("_Cutoff", ink || iris ? .35f : .5f); m.SetFloat("_Line", face ? 0 : hair ? 1 : .7f); m.SetFloat("_Face", face ? 1 : 0);
+        m.SetFloat("_Cutoff", ink || iris ? .35f : .5f); m.SetFloat("_Line", Is("_Face_00_SKIN") ? .8f : face ? 0 : hair ? 1.15f : 1); m.SetFloat("_Face", face ? 1 : 0);
     }
 
     /// <summary>Dark dress with gold edges, red hair. The enemy is the same body made of darkness.</summary>

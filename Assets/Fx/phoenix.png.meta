@@ -1,0 +1,3668 @@
+fileFormatVersion: 2
+guid: 66e1eb9e96bb35140bc5e5333d8f71b1
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2554913593723263831
+    second: phoenix_0
+  - first:
+      213: 2709242892945654914
+    second: phoenix_1
+  - first:
+      213: -3203648102257179148
+    second: phoenix_2
+  - first:
+      213: -7137383548675325358
+    second: phoenix_3
+  - first:
+      213: 1665831351097893520
+    second: phoenix_4
+  - first:
+      213: -8432687086734864242
+    second: phoenix_5
+  - first:
+      213: 4781919011114878601
+    second: phoenix_6
+  - first:
+      213: 3455781707492308810
+    second: phoenix_7
+  - first:
+      213: 1699954883569162725
+    second: phoenix_8
+  - first:
+      213: 4131547676593653461
+    second: phoenix_9
+  - first:
+      213: 4940509634800878371
+    second: phoenix_10
+  - first:
+      213: 2578020904512716073
+    second: phoenix_11
+  - first:
+      213: 6255660397286393544
+    second: phoenix_12
+  - first:
+      213: -2927303111660463283
+    second: phoenix_13
+  - first:
+      213: -2934399924916633854
+    second: phoenix_14
+  - first:
+      213: -7905134862864162728
+    second: phoenix_15
+  - first:
+      213: -6370787065571935240
+    second: phoenix_16
+  - first:
+      213: -216706993829823815
+    second: phoenix_17
+  - first:
+      213: 4678828452764762088
+    second: phoenix_18
+  - first:
+      213: 9002915086683803212
+    second: phoenix_19
+  - first:
+      213: -4417829944384873353
+    second: phoenix_20
+  - first:
+      213: 8245038247084179924
+    second: phoenix_21
+  - first:
+      213: -451320354089735566
+    second: phoenix_22
+  - first:
+      213: -1531943297710256882
+    second: phoenix_23
+  - first:
+      213: 116929501567463649
+    second: phoenix_24
+  - first:
+      213: -7500054637232886709
+    second: phoenix_25
+  - first:
+      213: 1737500359891253629
+    second: phoenix_26
+  - first:
+      213: 2446690206709696915
+    second: phoenix_27
+  - first:
+      213: 3783889878117559881
+    second: phoenix_28
+  - first:
+      213: -7975431749185575797
+    second: phoenix_29
+  - first:
+      213: 6290581398691207411
+    second: phoenix_30
+  - first:
+      213: 1534914417097598684
+    second: phoenix_31
+  - first:
+      213: -2311365171769064712
+    second: phoenix_32
+  - first:
+      213: -4638359940395863379
+    second: phoenix_33
+  - first:
+      213: 65633454858406387
+    second: phoenix_34
+  - first:
+      213: -6254287214059970857
+    second: phoenix_35
+  - first:
+      213: 1278828858645564212
+    second: phoenix_36
+  - first:
+      213: -4195219123466207485
+    second: phoenix_37
+  - first:
+      213: -3334171886504963241
+    second: phoenix_38
+  - first:
+      213: 6341426621408715164
+    second: phoenix_39
+  - first:
+      213: 3633301607387768626
+    second: phoenix_40
+  - first:
+      213: 6954982706859088096
+    second: phoenix_41
+  - first:
+      213: 5958341824455294971
+    second: phoenix_42
+  - first:
+      213: 688924058423997907
+    second: phoenix_43
+  - first:
+      213: 266446318952271029
+    second: phoenix_44
+  - first:
+      213: -4205449230243031242
+    second: phoenix_45
+  - first:
+      213: -5687479767193371836
+    second: phoenix_46
+  - first:
+      213: -8578070006913600357
+    second: phoenix_47
+  - first:
+      213: -1482916287622009134
+    second: phoenix_48
+  - first:
+      213: -5031845306442257942
+    second: phoenix_49
+  - first:
+      213: -654833023838886956
+    second: phoenix_50
+  - first:
+      213: -6060121698723060471
+    second: phoenix_51
+  - first:
+      213: -2443178759616779133
+    second: phoenix_52
+  - first:
+      213: -8056583188535144531
+    second: phoenix_53
+  - first:
+      213: 4717769063140808666
+    second: phoenix_54
+  - first:
+      213: -964557496200754657
+    second: phoenix_55
+  - first:
+      213: 1010557654605363911
+    second: phoenix_56
+  - first:
+      213: 8294604532377015613
+    second: phoenix_57
+  - first:
+      213: 9081649214739092118
+    second: phoenix_58
+  - first:
+      213: -7871693322291991773
+    second: phoenix_59
+  - first:
+      213: -8348848844424235556
+    second: phoenix_60
+  - first:
+      213: 6997741183932989267
+    second: phoenix_61
+  - first:
+      213: 1034574835271474749
+    second: phoenix_62
+  - first:
+      213: 3112891896371864019
+    second: phoenix_63
+  - first:
+      213: 5623799862100319513
+    second: phoenix_64
+  - first:
+      213: 3972323721776019306
+    second: phoenix_65
+  - first:
+      213: -9154048839868511857
+    second: phoenix_66
+  - first:
+      213: 3174471828307618397
+    second: phoenix_67
+  - first:
+      213: 609848782496870744
+    second: phoenix_68
+  - first:
+      213: 4465543126011974982
+    second: phoenix_69
+  - first:
+      213: 806464553729587423
+    second: phoenix_70
+  - first:
+      213: 9026570429175937488
+    second: phoenix_71
+  - first:
+      213: 7870587008479685186
+    second: phoenix_72
+  - first:
+      213: -9027795789146471793
+    second: phoenix_73
+  - first:
+      213: -6900239664953603384
+    second: phoenix_74
+  - first:
+      213: 5461658960799141518
+    second: phoenix_75
+  - first:
+      213: -5495276222375312266
+    second: phoenix_76
+  - first:
+      213: 2873097624489824185
+    second: phoenix_77
+  - first:
+      213: -1180654324573219261
+    second: phoenix_78
+  - first:
+      213: -4580112928370107943
+    second: phoenix_79
+  - first:
+      213: -1779035005649225762
+    second: phoenix_80
+  - first:
+      213: -1206076624846283700
+    second: phoenix_81
+  - first:
+      213: -2521623313114805702
+    second: phoenix_82
+  - first:
+      213: -3587358385962605965
+    second: phoenix_83
+  - first:
+      213: -374283506879289493
+    second: phoenix_84
+  - first:
+      213: 4988514935124352361
+    second: phoenix_85
+  - first:
+      213: -4466393352095845881
+    second: phoenix_86
+  - first:
+      213: -7532118676848310564
+    second: phoenix_87
+  - first:
+      213: 3413179676818949652
+    second: phoenix_88
+  - first:
+      213: -6416821787842943286
+    second: phoenix_89
+  - first:
+      213: 9197085115247731638
+    second: phoenix_90
+  - first:
+      213: -6636801171788442690
+    second: phoenix_91
+  - first:
+      213: 8257991870051119122
+    second: phoenix_92
+  - first:
+      213: 5831696881064473351
+    second: phoenix_93
+  - first:
+      213: -5507549568612025821
+    second: phoenix_94
+  - first:
+      213: -5285773093863677183
+    second: phoenix_95
+  - first:
+      213: -7801610611495617047
+    second: phoenix_96
+  - first:
+      213: -782881167658346684
+    second: phoenix_97
+  - first:
+      213: 7692507353878218205
+    second: phoenix_98
+  - first:
+      213: 8042748087719970163
+    second: phoenix_99
+  - first:
+      213: -601021231510095891
+    second: phoenix_100
+  - first:
+      213: -5690564516115885675
+    second: phoenix_101
+  - first:
+      213: -4543799546264039455
+    second: phoenix_102
+  - first:
+      213: -1359142301394575255
+    second: phoenix_103
+  - first:
+      213: -1953379488208654520
+    second: phoenix_104
+  - first:
+      213: 3568919500742553450
+    second: phoenix_105
+  - first:
+      213: 8022166161226063726
+    second: phoenix_106
+  - first:
+      213: -6382753338375081897
+    second: phoenix_107
+  - first:
+      213: 3779666737308379900
+    second: phoenix_108
+  - first:
+      213: -6921377586213730912
+    second: phoenix_109
+  - first:
+      213: 6220098317852424938
+    second: phoenix_110
+  - first:
+      213: -57269138371083968
+    second: phoenix_111
+  - first:
+      213: 2170424936777257886
+    second: phoenix_112
+  - first:
+      213: -3964167754782188234
+    second: phoenix_113
+  - first:
+      213: 7349263129386976077
+    second: phoenix_114
+  - first:
+      213: 5419805161733023261
+    second: phoenix_115
+  - first:
+      213: 993280552635613599
+    second: phoenix_116
+  - first:
+      213: 7919069381768628300
+    second: phoenix_117
+  - first:
+      213: 6720870946353741138
+    second: phoenix_118
+  - first:
+      213: 1764606491543586914
+    second: phoenix_119
+  - first:
+      213: 8489859930831942064
+    second: phoenix_120
+  - first:
+      213: -8905534172859859305
+    second: phoenix_121
+  - first:
+      213: 3458245894408741996
+    second: phoenix_122
+  - first:
+      213: -1944070366868910408
+    second: phoenix_123
+  - first:
+      213: -6633066931454523600
+    second: phoenix_124
+  - first:
+      213: 4555265260090213333
+    second: phoenix_125
+  - first:
+      213: 5751771349415938148
+    second: phoenix_126
+  - first:
+      213: -623062759216426640
+    second: phoenix_127
+  - first:
+      213: -5891271532498050045
+    second: phoenix_128
+  - first:
+      213: -1870706978342973212
+    second: phoenix_129
+  - first:
+      213: -4351144542323144959
+    second: phoenix_130
+  - first:
+      213: 4372262994636458589
+    second: phoenix_131
+  - first:
+      213: -6391010412391105671
+    second: phoenix_132
+  - first:
+      213: -8561767526619819494
+    second: phoenix_133
+  - first:
+      213: -1513796371283459609
+    second: phoenix_134
+  - first:
+      213: 6925470278315910482
+    second: phoenix_135
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 2
+    wrapV: 2
+    wrapW: 2
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 0
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 0
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: phoenix_0
+      rect:
+        serializedVersion: 2
+        x: 183
+        y: 1160
+        width: 322
+        height: 324
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a4ee4e7f9f1b8cd0800000000000000
+      internalID: -2554913593723263831
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_1
+      rect:
+        serializedVersion: 2
+        x: 823
+        y: 1138
+        width: 386
+        height: 369
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28407449e0a299520800000000000000
+      internalID: 2709242892945654914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_2
+      rect:
+        serializedVersion: 2
+        x: 1472
+        y: 1136
+        width: 456
+        height: 376
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f54b9f460b5a83d0800000000000000
+      internalID: -3203648102257179148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_3
+      rect:
+        serializedVersion: 2
+        x: 2070
+        y: 1135
+        width: 524
+        height: 375
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2528d7b5a7be2fc90800000000000000
+      internalID: -7137383548675325358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_4
+      rect:
+        serializedVersion: 2
+        x: 763
+        y: 1136
+        width: 19
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09226e1b9c83e1710800000000000000
+      internalID: 1665831351097893520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_5
+      rect:
+        serializedVersion: 2
+        x: 1446
+        y: 1136
+        width: 26
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e80152dd5c319fa80800000000000000
+      internalID: -8432687086734864242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_6
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 756
+        width: 482
+        height: 375
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9868032410acc5240800000000000000
+      internalID: 4781919011114878601
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_7
+      rect:
+        serializedVersion: 2
+        x: 688
+        y: 756
+        width: 617
+        height: 378
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a473f58472765ff20800000000000000
+      internalID: 3455781707492308810
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_8
+      rect:
+        serializedVersion: 2
+        x: 1346
+        y: 758
+        width: 620
+        height: 375
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e99459b5f3779710800000000000000
+      internalID: 1699954883569162725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_9
+      rect:
+        serializedVersion: 2
+        x: 2018
+        y: 774
+        width: 598
+        height: 360
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d684f3d8b4365930800000000000000
+      internalID: 4131547676593653461
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_10
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 379
+        width: 634
+        height: 375
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32383bf3657309440800000000000000
+      internalID: 4940509634800878371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_11
+      rect:
+        serializedVersion: 2
+        x: 674
+        y: 378
+        width: 668
+        height: 377
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92df20d8a58f6c320800000000000000
+      internalID: 2578020904512716073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_12
+      rect:
+        serializedVersion: 2
+        x: 1346
+        y: 372
+        width: 668
+        height: 384
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c60cb7ccf190d650800000000000000
+      internalID: 6255660397286393544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_13
+      rect:
+        serializedVersion: 2
+        x: 2039
+        y: 380
+        width: 609
+        height: 370
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4b159754512067d0800000000000000
+      internalID: -2927303111660463283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_14
+      rect:
+        serializedVersion: 2
+        x: 69
+        y: 6
+        width: 540
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20f396eb0dae647d0800000000000000
+      internalID: -2934399924916633854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_15
+      rect:
+        serializedVersion: 2
+        x: 851
+        y: 255
+        width: 73
+        height: 98
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 850ec65b9b15b4290800000000000000
+      internalID: -7905134862864162728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_16
+      rect:
+        serializedVersion: 2
+        x: 1088
+        y: 239
+        width: 89
+        height: 122
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8fb7ee0faea6697a0800000000000000
+      internalID: -6370787065571935240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_17
+      rect:
+        serializedVersion: 2
+        x: 1719
+        y: 180
+        width: 112
+        height: 168
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ba3e64232a1efcf0800000000000000
+      internalID: -216706993829823815
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_18
+      rect:
+        serializedVersion: 2
+        x: 1755
+        y: 347
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8efb80430b98ee040800000000000000
+      internalID: 4678828452764762088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_19
+      rect:
+        serializedVersion: 2
+        x: 949
+        y: 295
+        width: 35
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c4e0bc46297c0fc70800000000000000
+      internalID: 9002915086683803212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_20
+      rect:
+        serializedVersion: 2
+        x: 1062
+        y: 310
+        width: 20
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77c1bde7217b0b2c0800000000000000
+      internalID: -4417829944384873353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_21
+      rect:
+        serializedVersion: 2
+        x: 1083
+        y: 312
+        width: 26
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d146f40a924c6270800000000000000
+      internalID: 8245038247084179924
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_22
+      rect:
+        serializedVersion: 2
+        x: 1535
+        y: 184
+        width: 111
+        height: 146
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27ae39677869cb9f0800000000000000
+      internalID: -451320354089735566
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_23
+      rect:
+        serializedVersion: 2
+        x: 1706
+        y: 319
+        width: 21
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0d80f3ffa17dbae0800000000000000
+      internalID: -1531943297710256882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_24
+      rect:
+        serializedVersion: 2
+        x: 2446
+        y: 326
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e031bc13ca6f9100800000000000000
+      internalID: 116929501567463649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_25
+      rect:
+        serializedVersion: 2
+        x: 2463
+        y: 325
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4c66bf5b047ae790800000000000000
+      internalID: -7500054637232886709
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_26
+      rect:
+        serializedVersion: 2
+        x: 2439
+        y: 317
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d797e642f57dc1810800000000000000
+      internalID: 1737500359891253629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_27
+      rect:
+        serializedVersion: 2
+        x: 2447
+        y: 302
+        width: 21
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 399cb56a7c364f120800000000000000
+      internalID: 2446690206709696915
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_28
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 254
+        width: 35
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94ea466dbc3138430800000000000000
+      internalID: 3783889878117559881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_29
+      rect:
+        serializedVersion: 2
+        x: 985
+        y: 243
+        width: 69
+        height: 70
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b84eb6b6413915190800000000000000
+      internalID: -7975431749185575797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_30
+      rect:
+        serializedVersion: 2
+        x: 1085
+        y: 290
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f85ba30472ac4750800000000000000
+      internalID: 6290581398691207411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_31
+      rect:
+        serializedVersion: 2
+        x: 1192
+        y: 230
+        width: 40
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd66abfa78c1d4510800000000000000
+      internalID: 1534914417097598684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_32
+      rect:
+        serializedVersion: 2
+        x: 2233
+        y: 287
+        width: 28
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f2ce765f916cefd0800000000000000
+      internalID: -2311365171769064712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_33
+      rect:
+        serializedVersion: 2
+        x: 2233
+        y: 290
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da27d44953c31afb0800000000000000
+      internalID: -4638359940395863379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_34
+      rect:
+        serializedVersion: 2
+        x: 2340
+        y: 280
+        width: 14
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f9873a874d29e000800000000000000
+      internalID: 65633454858406387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_35
+      rect:
+        serializedVersion: 2
+        x: 2469
+        y: 288
+        width: 14
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7de10ba5aee4439a0800000000000000
+      internalID: -6254287214059970857
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_36
+      rect:
+        serializedVersion: 2
+        x: 1663
+        y: 239
+        width: 30
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43b461842105fb110800000000000000
+      internalID: 1278828858645564212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_37
+      rect:
+        serializedVersion: 2
+        x: 1855
+        y: 248
+        width: 27
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30ffed63f6697c5c0800000000000000
+      internalID: -4195219123466207485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_38
+      rect:
+        serializedVersion: 2
+        x: 2234
+        y: 264
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75317cc9554aab1d0800000000000000
+      internalID: -3334171886504963241
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_39
+      rect:
+        serializedVersion: 2
+        x: 2463
+        y: 274
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c91a542f9e5410850800000000000000
+      internalID: 6341426621408715164
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_40
+      rect:
+        serializedVersion: 2
+        x: 799
+        y: 238
+        width: 42
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2372436df841c6230800000000000000
+      internalID: 3633301607387768626
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_41
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 260
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e8125d3cef058060800000000000000
+      internalID: 6954982706859088096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_42
+      rect:
+        serializedVersion: 2
+        x: 1047
+        y: 191
+        width: 28
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bffb209125840b250800000000000000
+      internalID: 5958341824455294971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_43
+      rect:
+        serializedVersion: 2
+        x: 1487
+        y: 241
+        width: 33
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d53593f7cc8f8900800000000000000
+      internalID: 688924058423997907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_44
+      rect:
+        serializedVersion: 2
+        x: 2257
+        y: 264
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5bc4cd0f38b92b300800000000000000
+      internalID: 266446318952271029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_45
+      rect:
+        serializedVersion: 2
+        x: 2281
+        y: 264
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6379c6ed43e33a5c0800000000000000
+      internalID: -4205449230243031242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_46
+      rect:
+        serializedVersion: 2
+        x: 2416
+        y: 246
+        width: 20
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 44bb73909430211b0800000000000000
+      internalID: -5687479767193371836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_47
+      rect:
+        serializedVersion: 2
+        x: 2447
+        y: 249
+        width: 14
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b947b7bf6c294f880800000000000000
+      internalID: -8578070006913600357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_48
+      rect:
+        serializedVersion: 2
+        x: 1697
+        y: 242
+        width: 17
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2de26a44e7f9b6be0800000000000000
+      internalID: -1482916287622009134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_49
+      rect:
+        serializedVersion: 2
+        x: 1706
+        y: 256
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae9eac88a5b4b2ab0800000000000000
+      internalID: -5031845306442257942
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_50
+      rect:
+        serializedVersion: 2
+        x: 914
+        y: 235
+        width: 16
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d363e295d099e6f0800000000000000
+      internalID: -654833023838886956
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_51
+      rect:
+        serializedVersion: 2
+        x: 926
+        y: 175
+        width: 51
+        height: 73
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 905a9f34c6f16eba0800000000000000
+      internalID: -6060121698723060471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_52
+      rect:
+        serializedVersion: 2
+        x: 1149
+        y: 173
+        width: 68
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38c2346dcd5181ed0800000000000000
+      internalID: -2443178759616779133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_53
+      rect:
+        serializedVersion: 2
+        x: 1482
+        y: 225
+        width: 22
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: daf8aff8644413090800000000000000
+      internalID: -8056583188535144531
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_54
+      rect:
+        serializedVersion: 2
+        x: 2160
+        y: 227
+        width: 16
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad7d5d497f1e87140800000000000000
+      internalID: 4717769063140808666
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_55
+      rect:
+        serializedVersion: 2
+        x: 2271
+        y: 241
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1a838151143d92f0800000000000000
+      internalID: -964557496200754657
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_56
+      rect:
+        serializedVersion: 2
+        x: 2274
+        y: 218
+        width: 33
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7cafdcb25d8360e00800000000000000
+      internalID: 1010557654605363911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_57
+      rect:
+        serializedVersion: 2
+        x: 2399
+        y: 212
+        width: 8
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d355da020ea5c1370800000000000000
+      internalID: 8294604532377015613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_58
+      rect:
+        serializedVersion: 2
+        x: 831
+        y: 220
+        width: 17
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6929a3b18df780e70800000000000000
+      internalID: 9081649214739092118
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_59
+      rect:
+        serializedVersion: 2
+        x: 1063
+        y: 156
+        width: 82
+        height: 77
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32ba8ff11a022c290800000000000000
+      internalID: -7871693322291991773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_60
+      rect:
+        serializedVersion: 2
+        x: 2304
+        y: 232
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd5b9a8c53ee22c80800000000000000
+      internalID: -8348848844424235556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_61
+      rect:
+        serializedVersion: 2
+        x: 742
+        y: 134
+        width: 123
+        height: 95
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35f727af788fc1160800000000000000
+      internalID: 6997741183932989267
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_62
+      rect:
+        serializedVersion: 2
+        x: 1423
+        y: 167
+        width: 49
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3e1aedc45c8b5e00800000000000000
+      internalID: 1034574835271474749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_63
+      rect:
+        serializedVersion: 2
+        x: 1464
+        y: 109
+        width: 141
+        height: 117
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d1ef6bdfa6333b20800000000000000
+      internalID: 3112891896371864019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_64
+      rect:
+        serializedVersion: 2
+        x: 1807
+        y: 184
+        width: 75
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91d516cad20cb0e40800000000000000
+      internalID: 5623799862100319513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_65
+      rect:
+        serializedVersion: 2
+        x: 1896
+        y: 197
+        width: 23
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a673151f067802730800000000000000
+      internalID: 3972323721776019306
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_66
+      rect:
+        serializedVersion: 2
+        x: 2174
+        y: 183
+        width: 34
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f898f03941946f080800000000000000
+      internalID: -9154048839868511857
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_67
+      rect:
+        serializedVersion: 2
+        x: 2276
+        y: 208
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5aa2cb0f4dfd0c20800000000000000
+      internalID: 3174471828307618397
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_68
+      rect:
+        serializedVersion: 2
+        x: 2502
+        y: 212
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8513e6f8c3e967800800000000000000
+      internalID: 609848782496870744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_69
+      rect:
+        serializedVersion: 2
+        x: 2504
+        y: 168
+        width: 37
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 645912b40dbc8fd30800000000000000
+      internalID: 4465543126011974982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_70
+      rect:
+        serializedVersion: 2
+        x: 2529
+        y: 208
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd8fef02d33213b00800000000000000
+      internalID: 806464553729587423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_71
+      rect:
+        serializedVersion: 2
+        x: 847
+        y: 118
+        width: 96
+        height: 92
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d9b3130bf1d44d70800000000000000
+      internalID: 9026570429175937488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_72
+      rect:
+        serializedVersion: 2
+        x: 2140
+        y: 192
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24a6c3e1f21f93d60800000000000000
+      internalID: 7870587008479685186
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_73
+      rect:
+        serializedVersion: 2
+        x: 2536
+        y: 200
+        width: 24
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f824823af83d6b280800000000000000
+      internalID: -9027795789146471793
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_74
+      rect:
+        serializedVersion: 2
+        x: 1142
+        y: 185
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ca4161759c6d30a0800000000000000
+      internalID: -6900239664953603384
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_75
+      rect:
+        serializedVersion: 2
+        x: 1791
+        y: 175
+        width: 16
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8e03c243e5bbcb40800000000000000
+      internalID: 5461658960799141518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_76
+      rect:
+        serializedVersion: 2
+        x: 1840
+        y: 171
+        width: 17
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6744ba6146bdcb3b0800000000000000
+      internalID: -5495276222375312266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_77
+      rect:
+        serializedVersion: 2
+        x: 1855
+        y: 161
+        width: 20
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9bf0cb0311b4fd720800000000000000
+      internalID: 2873097624489824185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_78
+      rect:
+        serializedVersion: 2
+        x: 2128
+        y: 177
+        width: 15
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 346d84da5297d9fe0800000000000000
+      internalID: -1180654324573219261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_79
+      rect:
+        serializedVersion: 2
+        x: 2195
+        y: 175
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d95351ee8b2070c0800000000000000
+      internalID: -4580112928370107943
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_80
+      rect:
+        serializedVersion: 2
+        x: 2536
+        y: 167
+        width: 18
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed7fa4d86199f47e0800000000000000
+      internalID: -1779035005649225762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_81
+      rect:
+        serializedVersion: 2
+        x: 2553
+        y: 175
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c4c922423b7234fe0800000000000000
+      internalID: -1206076624846283700
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_82
+      rect:
+        serializedVersion: 2
+        x: 1887
+        y: 163
+        width: 18
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3ac274f4f4610dd0800000000000000
+      internalID: -2521623313114805702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_83
+      rect:
+        serializedVersion: 2
+        x: 2145
+        y: 145
+        width: 32
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3722eaafd84273ec0800000000000000
+      internalID: -3587358385962605965
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_84
+      rect:
+        serializedVersion: 2
+        x: 2223
+        y: 175
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b672c2f22274ecaf0800000000000000
+      internalID: -374283506879289493
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_85
+      rect:
+        serializedVersion: 2
+        x: 1223
+        y: 139
+        width: 40
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96d51d837e3ca3540800000000000000
+      internalID: 4988514935124352361
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_86
+      rect:
+        serializedVersion: 2
+        x: 1743
+        y: 162
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 702392509ee2402c0800000000000000
+      internalID: -4466393352095845881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_87
+      rect:
+        serializedVersion: 2
+        x: 1775
+        y: 143
+        width: 25
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd60f5468f9887790800000000000000
+      internalID: -7532118676848310564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_88
+      rect:
+        serializedVersion: 2
+        x: 2183
+        y: 158
+        width: 15
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 416406f05dc0e5f20800000000000000
+      internalID: 3413179676818949652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_89
+      rect:
+        serializedVersion: 2
+        x: 2209
+        y: 151
+        width: 15
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac662ace49ed2f6a0800000000000000
+      internalID: -6416821787842943286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_90
+      rect:
+        serializedVersion: 2
+        x: 2406
+        y: 159
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6b3af5f1f2c92af70800000000000000
+      internalID: 9197085115247731638
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_91
+      rect:
+        serializedVersion: 2
+        x: 2523
+        y: 59
+        width: 106
+        height: 106
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb357ae5f7855e3a0800000000000000
+      internalID: -6636801171788442690
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_92
+      rect:
+        serializedVersion: 2
+        x: 1044
+        y: 95
+        width: 48
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 210f5746ad74a9270800000000000000
+      internalID: 8257991870051119122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_93
+      rect:
+        serializedVersion: 2
+        x: 2255
+        y: 151
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 703f9996a695ee050800000000000000
+      internalID: 5831696881064473351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_94
+      rect:
+        serializedVersion: 2
+        x: 2417
+        y: 151
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32a360cf8d04193b0800000000000000
+      internalID: -5507549568612025821
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_95
+      rect:
+        serializedVersion: 2
+        x: 2472
+        y: 147
+        width: 12
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10320f8506925a6b0800000000000000
+      internalID: -5285773093863677183
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_96
+      rect:
+        serializedVersion: 2
+        x: 2480
+        y: 129
+        width: 16
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9edb2e9cb7c1bb390800000000000000
+      internalID: -7801610611495617047
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_97
+      rect:
+        serializedVersion: 2
+        x: 1131
+        y: 54
+        width: 114
+        height: 95
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4479164d9b5a225f0800000000000000
+      internalID: -782881167658346684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_98
+      rect:
+        serializedVersion: 2
+        x: 1532
+        y: 7
+        width: 113
+        height: 138
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd5cdf38ea641ca60800000000000000
+      internalID: 7692507353878218205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_99
+      rect:
+        serializedVersion: 2
+        x: 1706
+        y: 19
+        width: 152
+        height: 123
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 375408206c49d9f60800000000000000
+      internalID: 8042748087719970163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_100
+      rect:
+        serializedVersion: 2
+        x: 1885
+        y: 112
+        width: 26
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de77f51df5eb8a7f0800000000000000
+      internalID: -601021231510095891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_101
+      rect:
+        serializedVersion: 2
+        x: 2191
+        y: 133
+        width: 17
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5915875f8bd0701b0800000000000000
+      internalID: -5690564516115885675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_102
+      rect:
+        serializedVersion: 2
+        x: 2452
+        y: 137
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1efc952036e21f0c0800000000000000
+      internalID: -4543799546264039455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_103
+      rect:
+        serializedVersion: 2
+        x: 803
+        y: 105
+        width: 15
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9606b26274b532de0800000000000000
+      internalID: -1359142301394575255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_104
+      rect:
+        serializedVersion: 2
+        x: 856
+        y: 109
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 84fe9c574b334e4e0800000000000000
+      internalID: -1953379488208654520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_105
+      rect:
+        serializedVersion: 2
+        x: 935
+        y: 79
+        width: 42
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6f69b18069578130800000000000000
+      internalID: 3568919500742553450
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_106
+      rect:
+        serializedVersion: 2
+        x: 1007
+        y: 86
+        width: 42
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6fd901de95745f60800000000000000
+      internalID: 8022166161226063726
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_107
+      rect:
+        serializedVersion: 2
+        x: 1091
+        y: 112
+        width: 22
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 750f631f7a7eb67a0800000000000000
+      internalID: -6382753338375081897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_108
+      rect:
+        serializedVersion: 2
+        x: 1121
+        y: 116
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cfa20ae3fd2147430800000000000000
+      internalID: 3779666737308379900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_109
+      rect:
+        serializedVersion: 2
+        x: 1630
+        y: 103
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a54161a1c352ff90800000000000000
+      internalID: -6921377586213730912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_110
+      rect:
+        serializedVersion: 2
+        x: 2367
+        y: 115
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aea399fe67a325650800000000000000
+      internalID: 6220098317852424938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_111
+      rect:
+        serializedVersion: 2
+        x: 2463
+        y: 105
+        width: 24
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0418cc6a50a843ff0800000000000000
+      internalID: -57269138371083968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_112
+      rect:
+        serializedVersion: 2
+        x: 847
+        y: 9
+        width: 85
+        height: 104
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9312480bf5ee1e10800000000000000
+      internalID: 2170424936777257886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_113
+      rect:
+        serializedVersion: 2
+        x: 1090
+        y: 93
+        width: 15
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63d562a1e627cf8c0800000000000000
+      internalID: -3964167754782188234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_114
+      rect:
+        serializedVersion: 2
+        x: 1687
+        y: 80
+        width: 17
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d438cfbc0e3ddf560800000000000000
+      internalID: 7349263129386976077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_115
+      rect:
+        serializedVersion: 2
+        x: 2249
+        y: 96
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d16ece84414073b40800000000000000
+      internalID: 5419805161733023261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_116
+      rect:
+        serializedVersion: 2
+        x: 2259
+        y: 109
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9146266667d8cd00800000000000000
+      internalID: 993280552635613599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_117
+      rect:
+        serializedVersion: 2
+        x: 2359
+        y: 94
+        width: 26
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c48cdfb45af26ed60800000000000000
+      internalID: 7919069381768628300
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_118
+      rect:
+        serializedVersion: 2
+        x: 2414
+        y: 73
+        width: 18
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25d78aa5484554d50800000000000000
+      internalID: 6720870946353741138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_119
+      rect:
+        serializedVersion: 2
+        x: 2463
+        y: 106
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 268cdc831442d7810800000000000000
+      internalID: 1764606491543586914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_120
+      rect:
+        serializedVersion: 2
+        x: 2488
+        y: 101
+        width: 17
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b17f0a30aa02d570800000000000000
+      internalID: 8489859930831942064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_121
+      rect:
+        serializedVersion: 2
+        x: 799
+        y: 71
+        width: 35
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 79ef5937adf296480800000000000000
+      internalID: -8905534172859859305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_122
+      rect:
+        serializedVersion: 2
+        x: 1112
+        y: 93
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c64af2281582eff20800000000000000
+      internalID: 3458245894408741996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_123
+      rect:
+        serializedVersion: 2
+        x: 2304
+        y: 89
+        width: 8
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8be4a6c2d464505e0800000000000000
+      internalID: -1944070366868910408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_124
+      rect:
+        serializedVersion: 2
+        x: 1039
+        y: 38
+        width: 74
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0374343f4cc92f3a0800000000000000
+      internalID: -6633066931454523600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_125
+      rect:
+        serializedVersion: 2
+        x: 1040
+        y: 81
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d3ca558e9d873f30800000000000000
+      internalID: 4555265260090213333
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_126
+      rect:
+        serializedVersion: 2
+        x: 1126
+        y: 22
+        width: 41
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 468c43f619562df40800000000000000
+      internalID: 5751771349415938148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_127
+      rect:
+        serializedVersion: 2
+        x: 1471
+        y: 63
+        width: 34
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 071512cb8bf6a57f0800000000000000
+      internalID: -623062759216426640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_128
+      rect:
+        serializedVersion: 2
+        x: 2235
+        y: 71
+        width: 14
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 304251621cffd3ea0800000000000000
+      internalID: -5891271532498050045
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_129
+      rect:
+        serializedVersion: 2
+        x: 2256
+        y: 75
+        width: 20
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e0d5052ae9e906e0800000000000000
+      internalID: -1870706978342973212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_130
+      rect:
+        serializedVersion: 2
+        x: 979
+        y: 44
+        width: 20
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10703749711ad93c0800000000000000
+      internalID: -4351144542323144959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_131
+      rect:
+        serializedVersion: 2
+        x: 2226
+        y: 60
+        width: 21
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5a44e347066dac30800000000000000
+      internalID: 4372262994636458589
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_132
+      rect:
+        serializedVersion: 2
+        x: 2396
+        y: 64
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97bfa9514e19e47a0800000000000000
+      internalID: -6391010412391105671
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_133
+      rect:
+        serializedVersion: 2
+        x: 2434
+        y: 60
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a12d956fbcd7e2980800000000000000
+      internalID: -8561767526619819494
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_134
+      rect:
+        serializedVersion: 2
+        x: 2414
+        y: 39
+        width: 12
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e1cf53883aedfae0800000000000000
+      internalID: -1513796371283459609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: phoenix_135
+      rect:
+        serializedVersion: 2
+        x: 1009
+        y: 8
+        width: 20
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 255ab8186863c1060800000000000000
+      internalID: 6925470278315910482
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      phoenix_0: -2554913593723263831
+      phoenix_1: 2709242892945654914
+      phoenix_10: 4940509634800878371
+      phoenix_100: -601021231510095891
+      phoenix_101: -5690564516115885675
+      phoenix_102: -4543799546264039455
+      phoenix_103: -1359142301394575255
+      phoenix_104: -1953379488208654520
+      phoenix_105: 3568919500742553450
+      phoenix_106: 8022166161226063726
+      phoenix_107: -6382753338375081897
+      phoenix_108: 3779666737308379900
+      phoenix_109: -6921377586213730912
+      phoenix_11: 2578020904512716073
+      phoenix_110: 6220098317852424938
+      phoenix_111: -57269138371083968
+      phoenix_112: 2170424936777257886
+      phoenix_113: -3964167754782188234
+      phoenix_114: 7349263129386976077
+      phoenix_115: 5419805161733023261
+      phoenix_116: 993280552635613599
+      phoenix_117: 7919069381768628300
+      phoenix_118: 6720870946353741138
+      phoenix_119: 1764606491543586914
+      phoenix_12: 6255660397286393544
+      phoenix_120: 8489859930831942064
+      phoenix_121: -8905534172859859305
+      phoenix_122: 3458245894408741996
+      phoenix_123: -1944070366868910408
+      phoenix_124: -6633066931454523600
+      phoenix_125: 4555265260090213333
+      phoenix_126: 5751771349415938148
+      phoenix_127: -623062759216426640
+      phoenix_128: -5891271532498050045
+      phoenix_129: -1870706978342973212
+      phoenix_13: -2927303111660463283
+      phoenix_130: -4351144542323144959
+      phoenix_131: 4372262994636458589
+      phoenix_132: -6391010412391105671
+      phoenix_133: -8561767526619819494
+      phoenix_134: -1513796371283459609
+      phoenix_135: 6925470278315910482
+      phoenix_14: -2934399924916633854
+      phoenix_15: -7905134862864162728
+      phoenix_16: -6370787065571935240
+      phoenix_17: -216706993829823815
+      phoenix_18: 4678828452764762088
+      phoenix_19: 9002915086683803212
+      phoenix_2: -3203648102257179148
+      phoenix_20: -4417829944384873353
+      phoenix_21: 8245038247084179924
+      phoenix_22: -451320354089735566
+      phoenix_23: -1531943297710256882
+      phoenix_24: 116929501567463649
+      phoenix_25: -7500054637232886709
+      phoenix_26: 1737500359891253629
+      phoenix_27: 2446690206709696915
+      phoenix_28: 3783889878117559881
+      phoenix_29: -7975431749185575797
+      phoenix_3: -7137383548675325358
+      phoenix_30: 6290581398691207411
+      phoenix_31: 1534914417097598684
+      phoenix_32: -2311365171769064712
+      phoenix_33: -4638359940395863379
+      phoenix_34: 65633454858406387
+      phoenix_35: -6254287214059970857
+      phoenix_36: 1278828858645564212
+      phoenix_37: -4195219123466207485
+      phoenix_38: -3334171886504963241
+      phoenix_39: 6341426621408715164
+      phoenix_4: 1665831351097893520
+      phoenix_40: 3633301607387768626
+      phoenix_41: 6954982706859088096
+      phoenix_42: 5958341824455294971
+      phoenix_43: 688924058423997907
+      phoenix_44: 266446318952271029
+      phoenix_45: -4205449230243031242
+      phoenix_46: -5687479767193371836
+      phoenix_47: -8578070006913600357
+      phoenix_48: -1482916287622009134
+      phoenix_49: -5031845306442257942
+      phoenix_5: -8432687086734864242
+      phoenix_50: -654833023838886956
+      phoenix_51: -6060121698723060471
+      phoenix_52: -2443178759616779133
+      phoenix_53: -8056583188535144531
+      phoenix_54: 4717769063140808666
+      phoenix_55: -964557496200754657
+      phoenix_56: 1010557654605363911
+      phoenix_57: 8294604532377015613
+      phoenix_58: 9081649214739092118
+      phoenix_59: -7871693322291991773
+      phoenix_6: 4781919011114878601
+      phoenix_60: -8348848844424235556
+      phoenix_61: 6997741183932989267
+      phoenix_62: 1034574835271474749
+      phoenix_63: 3112891896371864019
+      phoenix_64: 5623799862100319513
+      phoenix_65: 3972323721776019306
+      phoenix_66: -9154048839868511857
+      phoenix_67: 3174471828307618397
+      phoenix_68: 609848782496870744
+      phoenix_69: 4465543126011974982
+      phoenix_7: 3455781707492308810
+      phoenix_70: 806464553729587423
+      phoenix_71: 9026570429175937488
+      phoenix_72: 7870587008479685186
+      phoenix_73: -9027795789146471793
+      phoenix_74: -6900239664953603384
+      phoenix_75: 5461658960799141518
+      phoenix_76: -5495276222375312266
+      phoenix_77: 2873097624489824185
+      phoenix_78: -1180654324573219261
+      phoenix_79: -4580112928370107943
+      phoenix_8: 1699954883569162725
+      phoenix_80: -1779035005649225762
+      phoenix_81: -1206076624846283700
+      phoenix_82: -2521623313114805702
+      phoenix_83: -3587358385962605965
+      phoenix_84: -374283506879289493
+      phoenix_85: 4988514935124352361
+      phoenix_86: -4466393352095845881
+      phoenix_87: -7532118676848310564
+      phoenix_88: 3413179676818949652
+      phoenix_89: -6416821787842943286
+      phoenix_9: 4131547676593653461
+      phoenix_90: 9197085115247731638
+      phoenix_91: -6636801171788442690
+      phoenix_92: 8257991870051119122
+      phoenix_93: 5831696881064473351
+      phoenix_94: -5507549568612025821
+      phoenix_95: -5285773093863677183
+      phoenix_96: -7801610611495617047
+      phoenix_97: -782881167658346684
+      phoenix_98: 7692507353878218205
+      phoenix_99: 8042748087719970163
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

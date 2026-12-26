@@ -9,21 +9,58 @@ public class Autopilot : MonoBehaviour
     [RuntimeInitializeOnLoadMethod]
     static void Begin()
     {
+        bool show = false;
         var args = Environment.GetCommandLineArgs();
         int i = Array.IndexOf(args, "-demo");
         string folder = i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
-        if (Application.isEditor && File.Exists("Logs/demo.txt")) { File.Delete("Logs/demo.txt"); folder = "Logs/demo"; }
+        if (Application.isEditor && File.Exists("Logs/demo.txt")) { show = File.ReadAllText("Logs/demo.txt").Trim() == "show"; File.Delete("Logs/demo.txt"); folder = show ? "Logs/show" : "Logs/demo"; }
         if (folder == null) return;
         var a = new GameObject("Autopilot").AddComponent<Autopilot>();
         a.folder = folder;
         DontDestroyOnLoad(a.gameObject);
-        a.StartCoroutine(a.Run());
+        a.StartCoroutine(show ? a.Show() : a.Run());
     }
 
     string folder;
     int shots, since, turn, ago, until, single;
     bool blown;
     readonly System.Collections.Generic.Dictionary<string, float> sunk = new();
+
+    /// <summary>Every attack once to the right and once to the left, without enemies, each picture cut out around her.</summary>
+    IEnumerator Show()
+    {
+        Directory.CreateDirectory(folder);
+        foreach (var old in Directory.GetFiles(folder, "*.png")) File.Delete(old);
+        Time.captureFramerate = 60;
+        var end = new WaitForEndOfFrame();
+        yield return null;
+        FindAnyObjectByType<Arena>().enabled = false;
+        foreach (var f in FindObjectsByType<Foe>(FindObjectsSortMode.None)) f.gameObject.SetActive(false);
+        var hero = Hero.One;
+        for (int side = 0; side < 2; side++)          // the left side is the mirror image: fewer pictures
+            for (int n = -1; n < 8; n++)
+            {
+                TouchPad.Demo = Vector2.right * (side == 0 ? 1 : -1);
+                for (int f = 0; f < 14; f++) yield return null;
+                if (n < 0) { yield return Cut($"{side}-run"); }
+                TouchPad.Demo = Vector2.zero;
+                for (int f = 0; f < (n < 0 ? 40 : 22); f++) yield return null;
+                if (n < 0) { yield return Cut($"{side}-idle"); continue; }
+                hero.Show(n);
+                for (int f = 0; f < (n == 5 ? 78 : 48); f++) { yield return null; if (f % 3 == 0 && (side == 0 || f is 3 or 15 or 24)) yield return Cut($"{side}-{n}-{f:00}"); }
+            }
+        Time.captureFramerate = 0;
+        File.WriteAllText(folder + "/done.txt", "");
+
+        IEnumerator Cut(string name)
+        {
+            yield return end;
+            var cam = Camera.main; var at = cam.WorldToScreenPoint(FollowCam.Side(hero.transform.position + Vector3.up * .7f, hero.transform.position.z));
+            int h = (int)(Screen.height * .62f), x = Mathf.Clamp((int)at.x - h / 2, 0, Screen.width - h), y = Mathf.Clamp((int)at.y - h / 2, 0, Screen.height - h);
+            var t = new Texture2D(h, h, TextureFormat.RGB24, false); t.ReadPixels(new Rect(x, y, h, h), 0, 0);
+            File.WriteAllBytes($"{folder}/{name}.png", t.EncodeToPNG()); Destroy(t);
+        }
+    }
 
     IEnumerator Run()
     {
@@ -50,9 +87,13 @@ public class Autopilot : MonoBehaviour
                 if (wait && blow && ++ago == 16 && turn % 3 != 2) { if (turn % 3 == 1) TouchPad.Press(TouchPad.Key.Block); else TouchPad.Press(TouchPad.Key.Dodge); }
                 blown = blow;
                 if (f > 880 && near && hero.Alive) hero.Hurt(near, new Fighter.Strike { damage = 999, push = 4, freeze = .1f, heavy = true }, hero.transform.position + Vector3.up);     // at the end her defeat is seen
-                if (hero.Power >= 1) TouchPad.Press(TouchPad.Key.Power);
+                if (f == 30) hero.Fill();
+                if (near && best < 2.5f && hero.Power >= 1) TouchPad.Press(TouchPad.Key.Power);
                 if (!wait && f % 210 == 200) TouchPad.Press(TouchPad.Key.Dodge);
-                if (f % 30 == 0) log.WriteLine($"{f}: hero {hero.Health:0} power {hero.Power:0.00} foes {Foe.Left} near {best:0.0} blocks {Hero.Blocks} dodges {Hero.Dodges} counters {Hero.Counters}");
+                // Between the waiting and the end: the moves of fire in turn.
+                if (f is > 620 and < 860 && hero.Alive) { int p = f % 120; if (p == 20) TouchPad.Press(TouchPad.Key.Dodge); if (p == 80) { TouchPad.Press(TouchPad.Key.Block); TouchPad.DemoBlock = Time.time + .4f; } if (p is 34 or 90) TouchPad.Press(TouchPad.Key.Hit); }
+                if (f % 30 == 0) log.WriteLine($"{f}: hero {hero.Health:0} power {hero.Power:0.00} foes {Foe.Left} near {best:0.0} blocks {Hero.Blocks} dodges {Hero.Dodges} counters {Hero.Counters} fires {Hero.Fires}");
+                if (Foe.Left > 0) foreach (var x in Fighter.All) if (x is Foe && x.Health < x.maxHealth && f % 10 == 0) log.WriteLine($"  {f} {hero.Showing}: enemy {x.Health:0} at {x.transform.position.x - hero.transform.position.x:0.0}");
             }
             if (f < until && single++ < 230) ScreenCapture.CaptureScreenshot($"{folder}/f{f}.png");      // one stretch without gaps, to judge single frames
             else if (f > 60 && f % 5 == 0 && shots < 230) { ScreenCapture.CaptureScreenshot($"{folder}/{shots++:000}.png"); }

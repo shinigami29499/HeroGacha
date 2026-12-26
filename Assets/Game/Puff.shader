@@ -1,4 +1,4 @@
-// Drawn dust: a round cloud with a hard uneven edge that is eaten from below.
+// Drawn dust: a round soft cloud in two tones, warm like the stage.
 Shader "Game/Puff"
 {
     SubShader
@@ -17,9 +17,9 @@ Shader "Game/Puff"
             V vert(float4 p : POSITION, float2 uv : TEXCOORD0, half4 c : COLOR) { V o; o.p = TransformObjectToHClip(p.xyz); o.uv = uv; o.c = c; return o; }
             half4 frag(V i) : SV_Target
             {
-                float2 q = i.uv * 2 - 1; float r = length(q) + (Noise(i.uv * 5 + i.c.r * 40) - .5) * .45;
-                clip(.8 - r - (1 - i.c.a) * .8);
-                return half4(lerp(half3(.42, .44, .5), half3(.78, .8, .85), smoothstep(-.1, .1, q.y + .15 - q.x * .3)), .85);
+                float2 q = i.uv * 2 - 1; float r = length(q) + (Noise(i.uv * 3 + i.c.r * 40) - .5) * .5;
+                half a = smoothstep(0, .3, .82 - r - (1 - i.c.a) * .5) * i.c.a;
+                return half4(lerp(half3(.30, .23, .23), half3(.72, .60, .54), smoothstep(-.5, .6, q.y - q.x * .3)), a * .6);
             }
             ENDHLSL
         }

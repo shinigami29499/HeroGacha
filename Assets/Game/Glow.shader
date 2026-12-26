@@ -16,9 +16,9 @@ Shader "Game/Glow"
             V vert(A i) { V o; o.p = TransformObjectToHClip(i.p.xyz); o.uv = i.uv; o.c = i.c; return o; }
             half4 frag(V i) : SV_Target
             {
-                half2 e = 1 - abs(i.uv * 2 - 1);
-                half a = saturate(e.y * 1.6) * saturate(e.x * 4) * i.c.a;
-                return half4(i.c.rgb * a * 1.6 + a * a * .5, 1);
+                float2 q = i.uv * 2 - 1;
+                half a = exp(-q.y * q.y * 5) * pow(saturate(1 - q.x * q.x), 2) * saturate(3 - 3 * abs(q.y)) * i.c.a;
+                return half4(i.c.rgb * a * 1.5 + a * a * a * .9, 1);
             }
             ENDHLSL
         }

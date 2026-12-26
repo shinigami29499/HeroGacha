@@ -19,7 +19,7 @@ public class Sway : MonoBehaviour
     }
 
     readonly List<Strand> strands = new();
-    Transform hips, chest, head;
+    Transform hips, chest, head; Fighter fighter;
     Matrix4x4 before;
 
     static bool Hair(Transform t)
@@ -30,7 +30,7 @@ public class Sway : MonoBehaviour
 
     void Start()
     {
-        var body = GetComponent<Animator>();
+        var body = GetComponent<Animator>(); fighter = GetComponent<Fighter>();
         hips = body.GetBoneTransform(HumanBodyBones.Hips); head = body.GetBoneTransform(HumanBodyBones.Head);
         chest = body.GetBoneTransform(HumanBodyBones.Neck); if (!chest) chest = head;
         Collect(hips);
@@ -75,9 +75,11 @@ public class Sway : MonoBehaviour
         var carry = transform.localToWorldMatrix * before.inverse;
         // Most of a dash is left behind, so the hair streams. When she flips to the other side it goes along, or it would end up in front of the face.
         float along = Vector3.Dot(before.GetColumn(2), transform.forward) < 0 ? 1 : .62f;
+        // Running, the air pulls it back.
+        float rush = Mathf.Min(Mathf.Abs(transform.position.x - before.m03) / dt, 7) * 3.2f;
         before = transform.localToWorldMatrix;
         int steps = Mathf.CeilToInt(dt * 120 - .01f); float h = dt / steps;
-        Vector3 low = hips.position, spine = chest.position - low, skull = head.position + head.up * .09f, ahead = transform.forward;
+        Vector3 low = hips.position, spine = chest.position - low, skull = head.position + head.up * .09f, ahead = transform.forward, front = fighter ? fighter.Front : ahead;
         foreach (var s in strands)
         {
             int n = s.bone.Length;
@@ -98,7 +100,7 @@ public class Sway : MonoBehaviour
                     var p = s.now[i];
                     // A breath of wind that runs down the strand.
                     float wind = Mathf.Sin(Time.time * 2.1f - i * .55f + s.beat) * .9f;
-                    var next = p + Vector3.ClampMagnitude(p - s.last[i], .12f) * keep + (Vector3.down * 9.5f - ahead * (1.2f + wind)) * (h * h);
+                    var next = p + Vector3.ClampMagnitude(p - s.last[i], .12f) * keep + (Vector3.down * 9.5f - ahead * (1.2f + wind + rush)) * (h * h);
                     // What the cut, the body and the bend limit move must not become speed, or the hair never comes to rest.
                     var free = next;
                     next = Vector3.Lerp(next, root + want * s.length[i], 1 - Mathf.Exp(-s.hold[i] * h));
@@ -109,7 +111,10 @@ public class Sway : MonoBehaviour
                         // Back and shoulders: outside the trunk, and not in front of it.
                         float up = Mathf.Clamp01(Vector3.Dot(next - low, spine) / spine.sqrMagnitude);
                         off = next - (low + spine * up);
-                        if (up < 1) { float front = Vector3.Dot(off, ahead) + .04f; if (front > 0) next -= ahead * (front * (1 - Mathf.Exp(-30 * h))); }
+                        if (up < 1) { float over = Vector3.Dot(off, front) + .04f; if (over > 0) next -= front * (over * (1 - Mathf.Exp(-30 * h))); }
+                        // Never across the face: beside or behind the head.
+                        off = next - head.position;
+                        if (off.y > -.12f && off.sqrMagnitude < .12f) { float over = Vector3.Dot(off, ahead) + .05f; if (over > 0) next -= ahead * (over * (1 - Mathf.Exp(-40 * h))); }
                         off = next - (low + spine * up);
                         if (off.sqrMagnitude < .0169f) next += off.normalized * (.13f - off.magnitude);
                     }

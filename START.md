@@ -1,6 +1,16 @@
 # Art storage
 Finished art lies in `Storage`, one folder per hero (first: `red-hero`). The owner asks for it by name; how to put it back: `Storage/README.md`. Never change stored files, only copy them out.
 
+# Face, stage and fire (26 December 2026, afternoon): this replaces older notes below where they differ
+- The owner wants to see her face. `Fighter.Present` turns body and face towards us (`FaceTurn`), never shows her back (`extra`), and stretches the hitting limb along the fight line (`Stretch`). The setup measures for each blow the raised pose, the turn and whether its mirror image is used (`MoveSet`). This replaces "figures face only left or right" and "never turn toward the viewer".
+- Blows must read like karate for judges: raised pose, fast hit, then the stretched pose is held (`Strike.hold`), deep stance for punches.
+- Lines: `Contour` in `Toon.shader` draws a line wherever one part lies in front of another, seen from us (needs the depth texture, set in `Setup.Pipeline`). Mouth and nose are painted by `Tools/paint_face.py` (run it after `make_red.py`).
+- Stage: the owner's picture `Design/stage/layers.webp`, cut by `Tools/stage.py` into `Assets/Stage`; `Sky.shader` paints sky, ruins and floor in one pass, moving at different speeds (`_Pan` from `FollowCam`).
+- Effects: the owner's sheets `Design/fx`, turned into `Assets/Fx` by `Tools/fx.py`, played by `Fx.Run` with `Flip.shader`. They stand in the room: they lean, pass behind and in front of bodies, light the bodies (`Hot` in `Toon.shader`) and the stage (`_Flare`, `_Dim`). The last cell of each sheet carries the mark of the picture tool: never play it.
+- Seen in Chaos Zero Nightmare and Epic Seven videos: white-hot heart with soft glow, curled tongues that dissolve from inside, a star at the contact, colour on the floor, a darker stage for a moment, embers and smoke afterwards. The owner found hard ink splashes too sharp.
+- Moves of fire: Hit during a dodge = Wave, Hit while blocking = Lava, finisher = Phoenix. The Hit button shows the name.
+- Checks: `bash Tools/live.sh show` plays every attack once into `Logs/show`, `Tools/moves.py 0` joins them; `demo` is the automatic fight.
+
 # Current direction (26 December 2026): playable 2D side-view fight with 3D bodies
 The owner said "Yes, playable 3D": a controllable hero (run, dodge, four-hit combo, finisher), touch controls. First only a test of whether it feels good.
 - Code: `Assets/Game`; one-click setup: `Assets/Editor/Setup.cs` (menu Game / Build test fight). It runs: hero, enemy, combo, finisher, hits, hair springs, camera, touch buttons were checked by picture in the editor.

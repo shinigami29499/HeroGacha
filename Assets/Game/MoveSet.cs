@@ -17,6 +17,12 @@ public class MoveSet : ScriptableObject
         public float reach;
         /// <summary>Running only: ground speed in metres a second at which the feet do not slide.</summary>
         public float pace;
+        /// <summary>Second in the clip where the hitting limb is drawn in most, before the hit: the raised pose.</summary>
+        public float raise;
+        /// <summary>Degrees the body is turned towards us when it faces right, so that the limb stretches exactly along the fight line.</summary>
+        public float turn;
+        /// <summary>Played as its mirror image, because the recorded side would show her back.</summary>
+        public bool swap;
     }
 
     public Move[] moves = Array.Empty<Move>();

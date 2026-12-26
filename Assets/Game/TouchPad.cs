@@ -146,10 +146,11 @@ public class TouchPad : MonoBehaviour
             bool ready = i != 2 || hero.Power >= 1;
             float r = Size(i) * 1.18f;
             bool answer = i == 0 && hero.CanCounter;
-            GUI.color = ready ? (i == 2 || answer ? Red : Bone) : new Color(1, 1, 1, .35f);
+            string word = answer ? "Counter" : i == 0 && hero.CanLava ? "Lava" : i == 0 && hero.CanWave ? "Wave" : Labels[i];
+            GUI.color = ready ? (i == 2 || word != Labels[i] ? Red : Bone) : new Color(1, 1, 1, .35f);
             GUI.DrawTexture(new Rect(Spot(i).x - r, Screen.height - Spot(i).y - r, r * 2, r * 2), plate);
             GUI.color = new Color(1, 1, 1, ready ? 1 : .4f);
-            GUI.Label(new Rect(Spot(i).x - Size(i), Screen.height - Spot(i).y - Size(i), Size(i) * 2, Size(i) * 2), answer ? "Counter" : Labels[i], text);
+            GUI.Label(new Rect(Spot(i).x - Size(i), Screen.height - Spot(i).y - Size(i), Size(i) * 2, Size(i) * 2), word, text);
         }
         if (stickId != -1) { Disc(start, 13 * Unit, new Color(1, 1, 1, .5f)); Disc(start + Stick * 11 * Unit, 6 * Unit, Color.white); }
         Bar(new Rect(4 * Unit, 4 * Unit, 60 * Unit, 2.4f * Unit), hero.Health / hero.maxHealth, Bone);

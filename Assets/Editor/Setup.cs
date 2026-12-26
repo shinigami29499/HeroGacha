@@ -18,7 +18,7 @@ public static class Setup
     static readonly (string state, string words)[] Names =
     {
         ("win", "victory|cheer"), ("block", "block|guard"), ("hit5", "counter|uppercut|elbow|mma kick"), ("fall", "death|knocked|falling"), ("react", "head hit|reaction|big hit"),
-        ("dodge", "dodge|roll|dash"), ("hit4", "^(?!.*hurricane).*kick"),
+        ("dodge", "dodge|roll|dash"), ("hit6", "roundhouse"), ("hit4", "^(?!.*hurricane).*kick"),
         ("hit3", "hook"), ("hit2", "cross|straight"), ("hit1", "jab"), ("run", "run|sprint|jog"), ("rest", "^(x bot@)?idle$"), ("idle", "idle|stance"),
     };
 
@@ -43,12 +43,13 @@ public static class Setup
 
         var controller = AnimatorController.CreateAnimatorControllerAtPath(Out + "/Fight.controller");
         var machine = controller.layers[0].stateMachine;
-        controller.AddParameter("Mirror", AnimatorControllerParameterType.Bool);
+        controller.AddParameter("Mirror", AnimatorControllerParameterType.Bool); controller.AddParameter("Swap", AnimatorControllerParameterType.Bool);
+        var moves = clips.Select(c => Measure(hero, c.state, c.clip)).ToArray();
         foreach (var (state, clip) in clips)
         {
             var s = machine.AddState(state);
             s.motion = clip;
-            s.mirrorParameterActive = true; s.mirrorParameter = "Mirror";
+            s.mirrorParameterActive = true; s.mirrorParameter = moves.First(m => m.name == state).swap ? "Swap" : "Mirror";
             s.iKOnFeet = true;                        // feet stay planted after moving the clip to another body
             if (state == "idle") machine.defaultState = s;
         }
@@ -56,9 +57,9 @@ public static class Setup
         var layers = controller.layers; layers[0].iKPass = true; controller.layers = layers;        // Fighter lowers the body while running
 
         var set = ScriptableObject.CreateInstance<MoveSet>();
-        set.moves = clips.Select(c => Measure(hero, c.state, c.clip)).ToArray();
+        set.moves = moves;
         AssetDatabase.CreateAsset(set, Out + "/Moves.asset");
-        foreach (var m in set.moves) Debug.Log($"{m.name}: {m.length:0.00}s, hit at {m.impact:0.00}s with {m.limb}, reach {m.reach:0.00}m, pace {m.pace:0.00}m/s");
+        foreach (var m in set.moves) Debug.Log($"{m.name}: {m.length:0.00}s, hit at {m.impact:0.00}s with {m.limb}, reach {m.reach:0.00}m, pace {m.pace:0.00}m/s, raised at {m.raise:0.00}s, turn {m.turn:0}, swapped {m.swap}");
 
         PlayerSettings.runInBackground = true;
         Scene(hero, controller, set);
@@ -95,7 +96,7 @@ public static class Setup
     static AnimationClip Import(string state, string words)
     {
         if (!Directory.Exists("Assets/Moves")) return null;
-        foreach (var path in Directory.GetFiles("Assets/Moves", "*.fbx").Select(p => p.Replace('\\', '/')).OrderBy(p => p.Contains("Roundhouse Kick")).ThenBy(p => p))        // the first kick is used only as long as there is no other
+        foreach (var path in Directory.GetFiles("Assets/Moves", "*.fbx").Select(p => p.Replace('\\', '/')).OrderBy(p => p))
         {
             string file = Path.GetFileNameWithoutExtension(path).ToLowerInvariant();
             if (Names.FirstOrDefault(n => Regex.IsMatch(file, n.words)).state != state) continue;
@@ -135,7 +136,7 @@ public static class Setup
         {
             var body = go.GetComponent<Animator>();
             body.applyRootMotion = false;
-            var limbs = state is "hit4"
+            var limbs = state is "hit4" or "hit6"
                 ? new[] { HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot }
                 : state is "hit5" ? new[] { HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, HumanBodyBones.LeftHand, HumanBodyBones.RightHand }        // the counter may be a kick or a punch
                 : new[] { HumanBodyBones.LeftHand, HumanBodyBones.RightHand };
@@ -155,6 +156,24 @@ public static class Setup
                     if (d.magnitude > m.reach) { m.reach = d.magnitude; m.impact = t; m.limb = limb; }
                 }
             }
+            void At(float t) { AnimationMode.BeginSampling(); AnimationMode.SampleAnimationClip(go, clip, t); AnimationMode.EndSampling(); }
+            Vector3 Level(Vector3 v) { v.y = 0; return v; }
+            // The limb must stretch exactly to the side in the picture, and we must see her chest, not her back.
+            At(m.impact);
+            float aim = Vector3.SignedAngle(Vector3.forward, Level(body.GetBoneTransform(m.limb).position - hips.position), Vector3.up);
+            var chest = Vector3.Cross(Level(body.GetBoneTransform(HumanBodyBones.RightUpperArm).position - body.GetBoneTransform(HumanBodyBones.LeftUpperArm).position), Vector3.up);
+            float open = Mathf.DeltaAngle(aim, Vector3.SignedAngle(Vector3.forward, chest, Vector3.up));
+            m.swap = open < 0; m.turn = m.swap ? aim : -aim;
+            // The raised pose: hand or foot closest to its own shoulder or hip in the last moments before the hit.
+            bool foot = m.limb is HumanBodyBones.LeftFoot or HumanBodyBones.RightFoot, isLeft = m.limb is HumanBodyBones.LeftFoot or HumanBodyBones.LeftHand;
+            var root = body.GetBoneTransform(foot ? isLeft ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg : isLeft ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm);
+            float least = 9; m.raise = Mathf.Max(0, m.impact - .2f);
+            for (float t = Mathf.Max(0, m.impact - .6f); t < m.impact - .08f; t += 1 / 60f)
+            {
+                At(t); float d = Vector3.Distance(body.GetBoneTransform(m.limb).position, root.position);
+                if (d < least) { least = d; m.raise = t; }
+            }
+            Debug.Log($"{state}: limb points {aim:0} degrees, chest opens {open:0} to us");
         }
         finally { AnimationMode.StopAnimationMode(); UnityEngine.Object.DestroyImmediate(go); }
         if (m.impact <= 0) { m.impact = clip.length * .4f; m.reach = 1; }
@@ -233,8 +252,9 @@ public static class Setup
         var pipe = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(p);
         if (!pipe) { pipe = UniversalRenderPipelineAsset.Create(data); pipe.msaaSampleCount = 4; AssetDatabase.CreateAsset(pipe, p); }
         if (!data.postProcessData) data.postProcessData = AssetDatabase.LoadAssetAtPath<PostProcessData>("Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset");
+        data.copyDepthMode = CopyDepthMode.ForcePrepass;                    // the figures read the depth while they are drawn, for the lines inside them
         EditorUtility.SetDirty(data);
-        pipe.supportsHDR = true; pipe.shadowDistance = 26; EditorUtility.SetDirty(pipe);
+        pipe.supportsCameraDepthTexture = true; pipe.supportsHDR = true; pipe.shadowDistance = 26; EditorUtility.SetDirty(pipe);
         GraphicsSettings.defaultRenderPipeline = pipe;
         int now = QualitySettings.GetQualityLevel();
         for (int i = 0; i < QualitySettings.names.Length; i++) { QualitySettings.SetQualityLevel(i, false); QualitySettings.renderPipeline = pipe; }
@@ -338,12 +358,26 @@ public static class Setup
         return go;
     }
 
+    /// <summary>A layer of the painted stage, cut by Tools/stage.py. It repeats as its own mirror image.</summary>
+    static Texture Layer(string name)
+    {
+        string path = name.StartsWith("../") ? $"Assets/{name.Substring(3)}.png" : $"Assets/Stage/{name}.png";
+        var t = (TextureImporter)AssetImporter.GetAtPath(path);
+        if (t.wrapMode != TextureWrapMode.Mirror || t.npotScale != TextureImporterNPOTScale.None)
+        {
+            t.textureType = TextureImporterType.Default; t.wrapMode = TextureWrapMode.Mirror; t.npotScale = TextureImporterNPOTScale.None; t.maxTextureSize = 4096; t.mipmapEnabled = false; t.alphaIsTransparency = false;
+            t.SaveAndReimport();
+        }
+        return AssetDatabase.LoadAssetAtPath<Texture>(path);
+    }
+
     static void Scene(GameObject source, RuntimeAnimatorController moves, MoveSet set)
     {
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        // The floor is painted by the sky shader; this one is only to stand on.
         var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
         floor.transform.localScale = Vector3.one * 6;
-        floor.GetComponent<Renderer>().sharedMaterial = Mat("Floor", "Game/Ground", _ => { });
+        UnityEngine.Object.DestroyImmediate(floor.GetComponent<Renderer>());
         var sun = new GameObject("Sun").AddComponent<Light>();
         sun.type = LightType.Directional; sun.intensity = 1.2f; sun.color = new Color(.9f, .95f, 1); sun.shadows = LightShadows.None;
         sun.transform.rotation = Quaternion.Euler(48, -35, 0);
@@ -351,7 +385,7 @@ public static class Setup
         RenderSettings.fog = false;
 
         var cam = new GameObject("Camera") { tag = "MainCamera" }.AddComponent<Camera>();
-        cam.clearFlags = CameraClearFlags.Skybox; RenderSettings.skybox = Mat("Sky", "Game/Sky", _ => { }); cam.fieldOfView = 42; cam.nearClipPlane = .1f;
+        cam.clearFlags = CameraClearFlags.Skybox; RenderSettings.skybox = Mat("Sky", "Game/Sky", m => { m.SetTexture("_SkyMap", Layer("sky")); m.SetTexture("_Ruins", Layer("ruins")); m.SetTexture("_Floor", Layer("floor")); }); cam.fieldOfView = 42; cam.nearClipPlane = .1f;
         var view = cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
         view.renderPostProcessing = true; view.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
         new GameObject("Look").AddComponent<Volume>().sharedProfile = Look();
@@ -364,7 +398,7 @@ public static class Setup
 
         var game = new GameObject("Game");
         game.AddComponent<TouchPad>();
-        var fx = game.AddComponent<Fx>(); fx.glow = Mat("Glow", "Game/Glow", _ => { }); fx.ink = Mat("Ink", "Game/Ink", _ => { }); fx.smear = Mat("Smear", "Game/Smear", _ => { }); fx.soft = Mat("Soft", "Game/Soft", _ => { }); fx.puff = Mat("Puff", "Game/Puff", _ => { }); fx.guard = Mat("Guard", "Game/Guard", _ => { });
+        var fx = game.AddComponent<Fx>(); fx.glow = Mat("Glow", "Game/Glow", _ => { }); fx.flip = Mat("Flip", "Game/Flip", _ => { }); fx.rock = Mat("Rock", "Game/Rock", _ => { }); fx.strikes = Layer("../Fx/strikes"); fx.phoenix = Layer("../Fx/phoenix"); fx.smear = Mat("Smear", "Game/Smear", _ => { }); fx.soft = Mat("Soft", "Game/Soft", _ => { }); fx.puff = Mat("Puff", "Game/Puff", _ => { }); fx.guard = Mat("Guard", "Game/Guard", _ => { });
         game.AddComponent<Arena>().foe = foe;
 
         const string path = "Assets/Scenes/Fight.unity";

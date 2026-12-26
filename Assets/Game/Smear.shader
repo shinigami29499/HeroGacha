@@ -1,4 +1,4 @@
-// Painted smear of a fast hand or foot: white core, coloured torn edge, eaten away from its tail.
+// Painted smear of a fast hand or foot: glowing core, colour towards a soft streaky edge, eaten away from its tail.
 Shader "Game/Smear"
 {
     SubShader
@@ -7,7 +7,7 @@ Shader "Game/Smear"
         Pass
         {
             Tags { "LightMode"="UniversalForward" }
-            Blend SrcAlpha OneMinusSrcAlpha ZWrite Off ZTest Always Cull Off
+            Blend One OneMinusSrcAlpha ZWrite Off ZTest Always Cull Off
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
@@ -18,11 +18,11 @@ Shader "Game/Smear"
             V vert(float4 p : POSITION, float2 uv : TEXCOORD0) { V o; o.p = TransformWorldToHClip(p.xyz); o.uv = uv; return o; }
             half4 frag(V i) : SV_Target
             {
-                float torn = Noise(float2(i.uv.x * 3 + _Burst.y, i.uv.y * 9)), side = abs(i.uv.y * 2 - 1);
-                float left = i.uv.x - _Burst.x * 1.25 - torn * .4 * (1 - i.uv.x);          // what the brush has not lost yet
-                clip(min(left, 1 - side - torn * .25));
-                half core = smoothstep(.62, .5, side + torn * .25) * smoothstep(.05, .25, left);
-                return half4(lerp(_Edge.rgb, 1.15, core), 1);
+                float x = i.uv.x, side = abs(i.uv.y * 2 - 1), hair = Noise(float2(x * 2.2 + _Burst.y, i.uv.y * 8)), left = x - _Burst.x * 1.2 - hair * .45 * (1 - x);
+                half a = smoothstep(1, .45, side + hair * .55 * (1.1 - x)) * smoothstep(0, .3, left) * smoothstep(1, .93, x);
+                half heat = a * (.35 + x * .8) * (1 - side * .75) * (1.1 - _Burst.x);
+                half3 c = lerp(_Edge.rgb, _Edge.rgb * 1.2 + half3(.45, .32, .05), smoothstep(.2, .5, heat)); c = lerp(c, 1.9, smoothstep(.5, .85, heat));
+                return half4(c * a * (1 - _Impact * .5), a * .8);
             }
             ENDHLSL
         }

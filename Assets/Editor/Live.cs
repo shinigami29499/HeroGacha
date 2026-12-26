@@ -103,7 +103,7 @@ public static class Live
                 case "build": Setup.Build(); break;
                 case "play": EditorApplication.EnterPlaymode(); break;
                 case "state": Write(Answer, $"playing {EditorApplication.isPlaying} paused {EditorApplication.isPaused} frame {Time.frameCount} time {Time.time:0.00} hero {(Hero.One ? Hero.One.transform.position.ToString() : "none")} foes {Foe.Left} autopilot {UnityEngine.Object.FindAnyObjectByType<Autopilot>()}\n{Beats()}\n"); break;
-                case "demo": EditorApplication.isPaused = false; EditorApplication.ExecuteMenuItem("Window/General/Game"); File.WriteAllText("Logs/demo.txt", ""); EditorApplication.EnterPlaymode(); break;
+                case "demo": case "show": EditorApplication.isPaused = false; EditorApplication.ExecuteMenuItem("Window/General/Game"); File.WriteAllText("Logs/demo.txt", word); EditorApplication.EnterPlaymode(); break;
                 case "stop": EditorApplication.ExitPlaymode(); break;
                 case "quit": Write(Answer, "quit ok\n"); AssetDatabase.SaveAssets(); EditorApplication.Exit(0); return;
                 case "window": Write(Answer, $"dark {EditorGUIUtility.isProSkin} scale {EditorGUIUtility.pixelsPerPoint} text {TextMode.Invoke(null, null)} idle {EditorPrefs.GetInt("ApplicationIdleTime", -1)} mode {EditorPrefs.GetInt("InteractionMode", -1)}\n"); break;

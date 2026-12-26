@@ -9,6 +9,7 @@ public class FollowCam : MonoBehaviour
     /// <summary>Where a point of a figure is seen: the figure stands upright in the picture on its spot of the floor. row: z of the figure.</summary>
     public static Vector3 Side(Vector3 p, float row) => new Vector3(p.x, 0, row) + Up * p.y;
 
+    static readonly int Pan = Shader.PropertyToID("_Pan");
     static float shake;
     float x;
 
@@ -28,6 +29,8 @@ public class FollowCam : MonoBehaviour
         var turn = Quaternion.Euler(Tilt, 0, 0);
         float away = High * (1 - Mathf.Min(shake, .32f) * .22f) / 2 / Mathf.Tan(Lens / 2 * Mathf.Deg2Rad);
         var jolt = Random.insideUnitCircle * shake * .3f;
+        float half = High * (1 - Mathf.Min(shake, .32f) * .22f) / 2;
+        Shader.SetGlobalVector(Pan, new Vector4(x + jolt.x, jolt.y, half * GetComponent<Camera>().aspect, half));       // the painted stage moves with it
         transform.SetPositionAndRotation(new Vector3(x + jolt.x, 1.2f + jolt.y, 0) - turn * Vector3.forward * away, turn);
     }
 }
