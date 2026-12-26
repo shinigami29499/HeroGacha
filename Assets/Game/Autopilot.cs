@@ -83,14 +83,24 @@ public class Autopilot : MonoBehaviour
             UnityEngine.EventSystems.EventSystem.current.RaycastAll(e, hits); if (hits.Count == 0) return name + ": nothing there"; var on = UnityEngine.EventSystems.ExecuteEvents.ExecuteHierarchy(hits[0].gameObject, e, UnityEngine.EventSystems.ExecuteEvents.pointerDownHandler); return name + (on && on.GetComponent<Tap>() ? ": ok" : ": no button");
         }
         IEnumerator Shot(string name) { yield return null; yield return null; ScreenCapture.CaptureScreenshot(folder + "/" + name + ".png"); yield return null; yield return null; }
+        // The ring under the finger: does it come, also while the time stands, does it go again, and does the button below it still react? The finger itself is not simulated: Press is what a real touch calls.
+        IEnumerator Taps(string shot, Vector2 at, string button, Func<bool> state)
+        {
+            string when = $"tap {shot}, {(Fx.Paused ? "paused" : "in the fight")}, time scale {Time.timeScale}"; int i; for (i = 0; i < 120 && Touches.Alive > 0; i++) yield return null;
+            Touches.Press(at); bool shown = Touches.Alive == 1; for (i = 0; i < 120 && Touches.Youngest is >= 0 and < .4f; i++) yield return null; float share = Touches.Youngest; ScreenCapture.CaptureScreenshot(folder + "/" + shot + ".png"); yield return null; yield return null;
+            for (i = 0; i < 120 && Touches.Alive > 0; i++) yield return null; log.WriteLine($"{when}: shown {(shown ? "ok" : "WRONG")}, picture at {share * 100:0} % of it {(share is >= .4f and < .8f ? "ok" : "WRONG")}, gone again {(Touches.Alive == 0 ? "ok" : "WRONG")}");
+            bool was = state(); Touches.Press(Hud.Where(button)); yield return null; yield return null; string hit = At(button); bool turned = state() != was; At(button); yield return null; log.WriteLine($"{when}: button below the ring, {hit}, reacts {(turned && state() == was ? "ok" : "WRONG")}");
+            for (i = 0; i < 20; i++) Touches.Press(at + Vector2.right * i); int most = Touches.Alive; for (i = 0; i < 120 && Touches.Alive > 0; i++) yield return null; log.WriteLine($"{when}: 20 touches at once draw {most} rings {(most is > 0 and <= Touches.Most ? "ok" : "WRONG")}");
+        }
         Hero.Auto = false; Fx.Speed = 1; var third = Hero.Team[2]; string s = At("face2"); yield return null; log.WriteLine($"{s}, leader {Hero.One.name}");
         while (Foe.Left < 2) yield return null; third.Ignite(FindAnyObjectByType<Foe>(), .4f, 170); for (int i = 0; i < 30; i++) yield return null; log.WriteLine($"burnt down to {third.Health:0}");
         while (third.Wait > 0 || third.Guarding) yield return null; s = At("skill2"); yield return null; log.WriteLine($"{s}, must do nothing: guard {third.Guarding}"); for (int i = 0; i < 260 && !third.Guarding; i++) { third.Hurt(FindAnyObjectByType<Foe>(), new Fighter.Strike { damage = 1, push = 1 }, third.transform.position + Vector3.up * .7f); yield return null; }
         for (int i = 0; i < 24; i++) yield return null; log.WriteLine($"triggered by a blow, guard {third.Guarding}, wait {third.Wait:0.0}"); yield return Shot("dome");
         s = At("great2"); yield return null; yield return null; log.WriteLine($"{s} without mana, calls {Hero.Calls}"); while (third.Guarding) yield return null; for (int i = 0; i < 26; i++) yield return null; yield return Shot("heal"); for (int i = 0; i < 26; i++) yield return null; yield return Shot("heal2"); log.WriteLine($"after the dome {third.Health:0}"); third.Fill(); yield return null; At("great2"); for (int i = 0; i < 40; i++) yield return null; log.WriteLine($"with mana: caller {(Hero.Caller ? Hero.Caller.name : "none")}, calls {Hero.Calls}, mana {third.Power * 100:0}"); yield return Shot("ultimate");
-        yield return Status(log, Shot);
+        yield return Status(log, Shot); yield return Embers(log, Shot);
+        yield return Taps("tap0", new Vector2(Screen.width * .5f, Screen.height * .56f), "auto", () => Hero.Auto);
         s = At("speed"); yield return null; log.WriteLine($"{s} {Fx.Speed}"); s = At("auto"); yield return null; log.WriteLine($"{s} {Hero.Auto}");
-        s = At("pause"); yield return Shot("pause"); float held = Time.time; for (int i = 0; i < 10; i++) yield return null; log.WriteLine($"{s} {Fx.Paused}, time stands {Mathf.Approximately(held, Time.time)}");
+        s = At("pause"); yield return Shot("pause"); float held = Time.time; for (int i = 0; i < 10; i++) yield return null; log.WriteLine($"{s} {Fx.Paused}, time stands {Mathf.Approximately(held, Time.time)}"); yield return Taps("tap1", Hud.Where("shake"), "shake", () => FollowCam.Shaking);
         bool shook = FollowCam.Shaking; s = At("shake"); yield return null; log.WriteLine($"{s}, shaking {shook} to {FollowCam.Shaking}"); At("shake"); yield return null; int sky = Weather.Kind; for (int k = 0; k < 5; k++) { s = At("weather" + k); yield return null; log.WriteLine($"{s}, weather {Weather.Names[Weather.Kind]}"); if (k == 2) yield return Shot("pause-storm"); At("resume"); for (int i = 0; i < 78; i++) { if (i == 24 && k == 2) Weather.Thunder(); yield return null; } yield return Shot("weather" + k); At("pause"); yield return null; }
         Weather.Set(sky); s = At("heroes"); yield return Shot("heroes"); log.WriteLine(s); s = At("back"); yield return null; log.WriteLine(s); s = At("resume"); yield return null; yield return null; log.WriteLine($"{s}, paused {Fx.Paused}, time scale {Time.timeScale}");
         TouchPad.Glass = Vector2.right; yield return null; yield return null; log.WriteLine($"stick {TouchPad.Stick}"); TouchPad.Glass = Vector2.zero;
@@ -245,6 +255,27 @@ public class Autopilot : MonoBehaviour
                 }
             }
         }
+    }
+
+    /// <summary>Last Ember: one blow given and one taken at full, middle and low health, against the numbers in Kit. Each pair happens within one picture, so nothing else of the fight counts in.</summary>
+    IEnumerator Embers(StringWriter log, Func<string, IEnumerator> shot)
+    {
+        bool plain = Hero.Plain; Hero.Plain = true; Hero hero = null; Foe foe = null;
+        for (int i = 0; i < 1500; i++) { hero = Hero.Team.Find(h => h.Alive && !h.Casting && !h.Guarding && !h.Safe); foe = null; foreach (var f in Fighter.All) if (f is Foe x && x.Alive && (!foe || x.Health > foe.Health)) foe = x; if (hero && foe && foe.Health > 40) break; yield return null; }
+        if (!hero || !foe || foe.Health <= 40) { log.WriteLine("ember: nobody to try it on"); Hero.Plain = plain; yield break; }
+        float had = hero.Health / hero.maxHealth; var k = hero.Kit;
+        foreach (float life in new[] { 1, .6f, .2f })
+        {
+            if (!hero.Alive || !foe || !foe.Alive) { log.WriteLine($"ember at {life * 100:0} %: somebody fell, not tried"); continue; }
+            float awake = Mathf.Clamp01((1 - life) / (1 - Kit.EmberFull)), give = 4 * k.might * (1 + Hero.Stronger * hero.Stacks) * (1 + Kit.EmberMight * awake), take = 10 * k.soak * (1 - Kit.EmberGuard * awake); hero.Leave(life);
+            float a = foe.Health, own = hero.Health; foe.Take(hero, hero.Strong(new Fighter.Strike { damage = 4, push = 1 }), foe.transform.position + Vector3.up * .7f); float gave = a - foe.Health; bool same = hero.Health == own;
+            own = hero.Health; hero.Take(foe, new Fighter.Strike { damage = 10, push = 1 }, hero.transform.position + Vector3.up * .7f); float took = own - hero.Health; hero.Leave(life);
+            log.WriteLine($"ember at {life * 100:0} % health, {hero.Stacks} stacks after the blow: dealt {gave:0.00} of {give:0.00} {(Mathf.Abs(gave - give) < .02f ? "ok" : "WRONG")}, taken {took:0.00} of {take:0.00} {(Mathf.Abs(took - take) < .02f ? "ok" : "WRONG")}, life steal {(same ? "gone, ok" : "STILL THERE, wrong")}"); for (int i = 0; i < 30; i++) yield return null;
+        }
+        // The line of her block grows warm in its own time.
+        for (float t = 0; t < 1.9f; t += Time.unscaledDeltaTime) { hero.Leave(.2f); yield return null; }
+        if (hero.Alive) { float heat = Hud.Heat(hero); log.WriteLine($"ember line of the block {heat:0.00} of {hero.Ember:0.00} {(Mathf.Abs(heat - hero.Ember) < .05f ? "ok" : "WRONG")}"); yield return shot("ember"); hero.Leave(had); } else { log.WriteLine("ember: she fell before the picture"); hero.Rise(had); }
+        Hero.Plain = plain;
     }
 
     /// <summary>Takes the pictures of the four skills out of the real effects: Assets/UI/skills.png, two by two fields.</summary>
