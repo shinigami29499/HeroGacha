@@ -525,7 +525,7 @@ public class Fighter : MonoBehaviour
     /// <summary>Runs the attack and the push. Returns false while the body is frozen, stunned or attacking.</summary>
     protected bool Tick(Vector3 walk)
     {
-        float dt = Time.deltaTime;
+        float dt = Time.deltaTime; if (dt <= 0) return false;          // paused: a blow divides by this time and would never end
         if (freeze > 0)
         {
             freeze -= dt;

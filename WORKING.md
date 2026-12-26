@@ -4,8 +4,9 @@ The owner on 26 December 2026: work as ShinigaCim does. "u the orchestrator. any
 
 ## Main session: the orchestrator
 
-- Takes the owner's wishes, splits them into tasks, gives each to a child session, takes the finished work over, tests it, ships it, tells the owner. It does not design or build features.
-- Does itself: merging, conflicts, one-line repairs, notes, answers to questions, small number changes the owner asks for.
+- Takes the owner's wishes, splits them into tasks, gives each to a child session, takes the finished work over, tests it, ships it, tells the owner. It never writes game code, however small the change (owner, reminded on 26 December 2026: "never work, only act as orchestrator").
+- Does itself only: merging, conflicts, running the tests in the Unity window, notes, answers to questions. Bugs, one-line repairs and number changes go to a child, too; a failed test goes back to the child with the exact lines.
+- A bug that shows only in play: a child writes the measuring code, the main session runs it and sends the log back.
 - Is the only one that uses the Unity window and `Tools/live.sh`, edits the main folder `E:\Project\HeroGacha`, and pushes `main`.
 - A search or review whose answer is needed at once goes to a subagent, not to a child session.
 - Taste, names and whether to commit are decided without asking. Ask only before spending money, signing in, downloading or installing, deleting for good, messages to people.

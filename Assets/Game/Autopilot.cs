@@ -98,8 +98,17 @@ public class Autopilot : MonoBehaviour
         var fell = new System.Collections.Generic.Dictionary<Fighter, (float when, Vector3 at)>(); float dragged = 0; int bodies = 0;          // how far a dead body still moves once it has come to rest
         float farSum = 0, nearSum = 0; int farN = 0, nearN = 0;          // how far throwers and the others stay from the nearest hero
         int own = Weather.Kind; Weather.Set(2);          // under lightning, the hardest weather
+        // Who does nothing for too long? stuck: a blow that never ends; idle: stands still, unhurt, with every opponent out of reach. Short pauses in between, as a player makes them.
+        var busy = new System.Collections.Generic.Dictionary<Fighter, (float when, Vector3 at)>(); var swing = new System.Collections.Generic.Dictionary<Fighter, float>(); int stuck = 0, idles = 0, pauses = 0, tick = 0;
         while (!Hero.Beaten && Time.realtimeSinceStartup - start < 26)
         {
+            if (++tick % 45 == 0) { bool was = Fx.Paused; Fx.Paused = true; pauses++; yield return null; yield return null; yield return null; Fx.Paused = was; yield return null; }
+            foreach (var x in Fighter.All)
+            {
+                if (!x.Alive) continue; if (!x.Striking || x is Hero { Casting: true }) swing[x] = Time.time; else if (swing.TryGetValue(x, out var since) && Time.time - since > 4) { stuck++; log.WriteLine($"STUCK in a blow: {x.name} {x.Showing} at {Time.time:0.0}"); swing[x] = Time.time + 999; }
+                float gap = 99; foreach (var y in Fighter.All) if (y.Alive && y is Hero != x is Hero) gap = Mathf.Min(gap, (y.transform.position - x.transform.position).magnitude);
+                if (gap > 90 || gap < 3.4f || x.Stunned || x.Striking || !busy.TryGetValue(x, out var b) || (x.transform.position - b.at).magnitude > .4f) busy[x] = (Time.time, x.transform.position); else if (Time.time - b.when > 3) { idles++; log.WriteLine($"IDLE: {x.name} {x.Showing} at {Time.time:0.0}, place {x.transform.position.x:0.0} {x.transform.position.z:0.0}, nearest opponent {gap:0.0} m"); busy[x] = (Time.time, x.transform.position); }
+            }
             foreach (var x in Fighter.All)
             {
                 if (!x.Alive) { if (!fell.TryGetValue(x, out var v)) fell[x] = (Time.time + 1.5f, Vector3.positiveInfinity); else if (Time.time > v.when) { var p = x.transform.position; p.y = 0; if (float.IsInfinity(v.at.x)) { fell[x] = (v.when, p); bodies++; } else dragged = Mathf.Max(dragged, (p - v.at).magnitude); } }
@@ -109,7 +118,7 @@ public class Autopilot : MonoBehaviour
             if (Arena.Round != round) { round = Arena.Round; if (round == 3) Arena.Jump(late); log.WriteLine($"round {round} at {Time.time:0} s, lowest {Hero.Team.ConvertAll(h => low.TryGetValue(h, out var v) ? v : 130).ConvertAll(v => v.ToString("0")).Aggregate((a, b) => a + " " + b)}: " + string.Join(" ", Hero.Team.ConvertAll(h => $"{h.Health:0}")) + $", calls {Hero.Calls} blocks {Hero.Blocks} dodges {Hero.Dodges} counters {Hero.Counters} healed {healed:0}"); }
             if (Arena.Round != round) low.Clear(); foreach (var h in Hero.Team) low[h] = Mathf.Min(low.TryGetValue(h, out var v) ? v : 999, h.Health); yield return null;
         }
-        log.WriteLine($"fallen bodies {bodies}, dragged at most {dragged:0.00} m"); Weather.Set(own); log.WriteLine($"lightning {Weather.Strikes}, enemies hit {Weather.Hits}, heroes hit {Weather.Burnt}"); log.WriteLine($"throwers stay {farSum / Mathf.Max(1, farN):0.0} m away, the others {nearSum / Mathf.Max(1, nearN):0.0} m"); log.WriteLine($"end: round {Arena.Round}, beaten {Hero.Beaten}, {Time.time:0} s of play"); Arena.Forget(before); Hud.SetAuto(auto); Fx.Speed = speed; Time.captureFramerate = 0;
+        log.WriteLine($"stuck in a blow {stuck}, standing idle {idles}, after {pauses} pauses"); log.WriteLine($"fallen bodies {bodies}, dragged at most {dragged:0.00} m"); Weather.Set(own); log.WriteLine($"lightning {Weather.Strikes}, enemies hit {Weather.Hits}, heroes hit {Weather.Burnt}"); log.WriteLine($"throwers stay {farSum / Mathf.Max(1, farN):0.0} m away, the others {nearSum / Mathf.Max(1, nearN):0.0} m"); log.WriteLine($"end: round {Arena.Round}, beaten {Hero.Beaten}, {Time.time:0} s of play"); Arena.Forget(before); Hud.SetAuto(auto); Fx.Speed = speed; Time.captureFramerate = 0;
         if (Hero.Beaten) { for (float t = 0; t < 2.6f; t += Time.unscaledDeltaTime) yield return null; yield return Shot("end"); s = At("again"); yield return null; yield return null; yield return null; log.WriteLine($"{s}, round {Arena.Round}, heroes {Hero.Team.Count}, alive {!Hero.Beaten}"); }
         File.WriteAllText(folder + "/log.txt", log.ToString());
     }
@@ -158,7 +167,7 @@ public class Autopilot : MonoBehaviour
             hero.Ignite(foe, 0, 0); hero.Poison(foe, 0, 0);
         }
         // Poison kills, and is over then.
-        Foe last = null; foreach (var f in Fighter.All) if (f is Foe x && x.Alive) last = x;
+        Foe last = null; for (int i = 0; i < 900 && !last; i++) { foreach (var f in Fighter.All) if (f is Foe x && x.Alive) last = x; if (!last) yield return null; }
         if (last) { last.Poison(hero, 5, 9999); for (int i = 0; i < 4; i++) yield return null; log.WriteLine($"status deadly poison: {(!last.Alive && last.PoisonTime == 0 && last.StunLeft == 0 ? "ok" : "WRONG")}"); }
         Hero.Plain = plain;
 
