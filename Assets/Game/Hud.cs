@@ -13,7 +13,7 @@ public class Hud : MonoBehaviour
 
     // The order of Tools/ui.py.
     static readonly string[] Names = "warrior knight assassin mage ranger healer supporter melee range support pause play again heroes back auto speed skull stick fist dome step dragon hammer taunt wall fangs vanish hunt ball burn rain arrow leap eye storm light heart aura rebirth spark song inner bless health power guard pace reach lock".Split(' ');
-    static readonly Color White = new(.97f, .98f, 1), Dim = new(.72f, .76f, .82f), Night = new(.03f, .035f, .055f), Clear = new(1, 1, 1, 0), Fire = new(1, .50f, .13f), Gold = new(1, .78f, .36f), Sky = new(.50f, .87f, 1), Leaf = new(.60f, 1, .45f),
+    static readonly Color White = new(.97f, .98f, 1), Dim = new(.72f, .76f, .82f), Night = new(.03f, .035f, .055f), Clear = new(1, 1, 1, 0), Fire = new(1, .50f, .13f), Gold = new(1, .78f, .36f), Sky = new(.50f, .87f, 1), Leaf = new(.60f, 1, .45f), Ember = new(1, .62f, .10f), Venom = new(.56f, .34f, 1), Daze = new(1, .84f, .30f),
         Paper = new(.935f, .94f, .95f), Ink = new(.11f, .12f, .15f), Lead = new(.42f, .45f, .50f), Hair = new(.62f, .65f, .70f);
     static Color A(Color c, float a) => new(c.r, c.g, c.b, a);
 
@@ -69,8 +69,24 @@ public class Hud : MonoBehaviour
 
     /// <summary>One skill in a block: its picture, grey and dark as long as it waits.</summary>
     class Slot { public Slab art, dark, line, glow, tag; public Figure wait; public bool ready = true; }
-    class Block { public Hero who; public RectTransform at; public Slab face, life, late, mana, line, glow, veil; public Figure health, magic; public Text most, fallen; public Slot skill, great; public bool leads = true; public int hp = -1, mp = -1; }
-    class Bar { public RectTransform at; public Slab life, late, mana, trough; public Figure number; public Fighter who; }
+    class Block { public Hero who; public RectTransform at; public Slab face, life, late, mana, line, glow, veil; public Toll toll; public Figure health, magic; public Text most, fallen; public Slot skill, great; public bool leads = true; public int hp = -1, mp = -1; }
+    class Bar { public RectTransform at; public Slab life, late, mana, trough, stun; public Figure number; public Fighter who; public Toll toll; public CanvasGroup fade, held; public int seen; }
+    /// <summary>The end of a health bar that burn and poison will still take, each in its own colour. It grows softly and shrinks with the damage.</summary>
+    class Toll
+    {
+        public Slab fire, venom; float burn, poison;
+        public void Clear() { burn = poison = 0; fire.Span(0, 0); venom.Span(0, 0); }
+        public void Show(Fighter f, float life, float dt)
+        {
+            burn = Grow(burn, Mathf.Min(life, f.BurnLeft / f.maxHealth), dt); poison = Grow(poison, Mathf.Min(life, f.PoisonLeft / f.maxHealth), dt);
+            float both = burn + poison, k = both > life ? life / both : 1, mid = life - burn * k; fire.Span(mid, life); venom.Span(life - both * k, mid);      // together never more than the health that is left
+        }
+        static float Grow(float was, float to, float dt) => to < was ? to : Mathf.MoveTowards(was, to, dt * 1.2f);
+    }
+    /// <summary>Both segments, laid over a health bar of the same size.</summary>
+    Toll Segments(Transform on, float x, float y, float w, float h) { var t = new Toll { venom = Flat(At(on, x, y, w, h), Venom), fire = Flat(At(on, x, y, w, h), Ember) }; t.Clear(); return t; }
+    /// <summary>The star out of the sign of the supporter: the sign for a stun.</summary>
+    static Rect Star { get { var r = Cell("supporter"); return new Rect(r.x + r.width * .234f, r.y + r.height * .406f, r.width * .531f, r.height * .516f); } }
     class Rising { public RectTransform at; public Figure word; public float age = 9; public Vector3 from; }
 
     RectTransform row; readonly List<Block> blocks = new(); readonly List<Bar> bars = new(); readonly List<Rising> risers = new(); readonly Dictionary<Text, int> numbers = new();
@@ -126,7 +142,7 @@ public class Hud : MonoBehaviour
             Number(At(face, 20, 12, 40, 32), (i + 1).ToString(), White); Flat(At(face, 20, 49, 19, 3), White); Word(At(face, 22, high - 42, 80, 32), "Lin", 27, White, thick: true); Flat(At(face, fw - 36, high - 38, 26, 26), A(Night, .9f)).Round(5); Sign(At(face, fw - 34, high - 36, 22, 22), "warrior", White);
             b.line = Flat(At(face, 0, 0, fw, high), White).Round(10); b.line.line = 3; OnTap(Flat(At(face, 0, 0, fw, high), Clear), () => Hero.One = h.Alive ? h : Hero.One);
             b.health = Number(At(b.at, right, 2, 90, 23), "", White); b.most = Word(At(b.at, right + 54, 4, 70, 22), "/" + Mathf.RoundToInt(h.maxHealth), 18, Dim); b.magic = Number(At(b.at, w - 80, 7, 80, 17), "", Sky, 1);
-            Flat(At(b.at, right, 31, rest, 10), A(Night, .85f)); b.late = Flat(At(b.at, right, 31, rest, 10), new Color(1, .42f, .36f)); b.life = Flat(At(b.at, right, 31, rest, 10), new Color(.45f, .95f, .42f)).Far(new Color(.22f, .86f, .66f));
+            Flat(At(b.at, right, 31, rest, 10), A(Night, .85f)); b.late = Flat(At(b.at, right, 31, rest, 10), new Color(1, .42f, .36f)); b.life = Flat(At(b.at, right, 31, rest, 10), new Color(.45f, .95f, .42f)).Far(new Color(.22f, .86f, .66f)); b.toll = Segments(b.at, right, 31, rest, 10);
             Flat(At(b.at, right, 46, rest, 7), A(Night, .85f)); b.mana = Flat(At(b.at, right, 46, rest, 7), new Color(.30f, .66f, 1)).Far(new Color(.62f, .94f, 1)); for (int k = 1; k < 10; k++) Flat(At(b.at, right + rest * k / 10 - 1.5f, 46, 3, 7), Night);
             float cw = (rest - 10) / 2; b.skill = Medal(b, right, cw, h.Kit.Active, "skill" + i); b.great = Place(b, right + cw + 10, cw, h.Kit.Ultimate, "great" + i, () => { if (h.Alive) h.Ask(); });
             b.veil = Flat(At(b.at, -3, -3, w + 6, high + 6), A(Night, .72f)); b.fallen = Word(At(b.at, 0, 84, fw, 40), "DOWN", 28, White, TextAnchor.MiddleCenter, true); b.veil.enabled = b.fallen.enabled = false;
@@ -195,7 +211,7 @@ public class Hud : MonoBehaviour
 
     void Live(Block b, bool leads, float beat, float dt)
     {
-        var h = b.who; if (!h) return; float life = h.Health / h.maxHealth; b.life.Fill = life; b.late.Fill = b.late.Fill < life ? life : Mathf.MoveTowards(b.late.Fill, life, dt * .5f); b.mana.Fill = h.Power;
+        var h = b.who; if (!h) return; float life = h.Health / h.maxHealth; b.life.Fill = life; b.toll.Show(h, life, dt); b.late.Fill = b.late.Fill < life ? life : Mathf.MoveTowards(b.late.Fill, life, dt * .5f); b.mana.Fill = h.Power;
         int hp = Mathf.CeilToInt(h.Health), mp = Mathf.FloorToInt(h.Power * 100 + .01f); if (hp != b.hp) { b.hp = hp; b.health.Text = hp.ToString(); b.health.color = life < .3f ? new Color(1, .45f, .40f) : White; b.most.rectTransform.anchoredPosition = new Vector2(148 + 15.2f * b.health.Text.Length + 4, -5); } if (mp != b.mp) { b.mp = mp; b.magic.Text = mp.ToString(); }
         if (leads != b.leads) { b.leads = leads; b.line.color = leads ? White : A(White, .30f); b.line.line = leads ? 3 : 1.5f; b.line.SetVerticesDirty(); b.glow.enabled = leads; } var p = b.at.anchoredPosition; float y = Mathf.Lerp(p.y, leads ? 12 : 0, 1 - Mathf.Exp(-14 * dt)); if (Mathf.Abs(y - p.y) > .05f) b.at.anchoredPosition = new Vector2(p.x, y);
         b.veil.enabled = b.fallen.enabled = !h.Alive; b.face.Grey(h.Alive ? 0 : 1);
@@ -214,19 +230,45 @@ public class Hud : MonoBehaviour
         float x = t < .16f ? Mathf.Lerp(-880, 0, 1 - Mathf.Pow(1 - t / .16f, 3)) : t < 1.3f ? (t - .16f) * 8 : Mathf.Lerp(10, -880, (t - 1.3f) / .2f); call.anchoredPosition = new Vector2(x - 12, 130);
     }
 
-    /// <summary>Thin bars over the heads; the heroes carry the number of their block.</summary>
+    Bar NewBar()
+    {
+        var r = Box(over, Vector2.zero, 0, 0, 100, 9); var b = new Bar { at = r, fade = r.gameObject.AddComponent<CanvasGroup>(), trough = Flat(At(r, -1.5f, -1.5f, 103, 12), A(Night, .85f)) }; b.late = Flat(At(r, 0, 0, 100, 9), White); b.life = Flat(At(r, 0, 0, 100, 9), White); b.toll = Segments(r, 0, 0, 100, 9);
+        b.mana = Flat(At(r, 0, 11, 100, 4), Sky); b.number = Number(Box(r, new Vector2(0, .5f), -8, -1, 20, 22, new Vector2(1, .5f)), "", White, 1);
+        // The stun: a bar of its own above the health, a star beside it.
+        var c = At(r, 0, -11, 100, 6); b.held = c.gameObject.AddComponent<CanvasGroup>(); Flat(At(c, -1.5f, -1.5f, 103, 9), A(Night, .85f)); b.stun = Flat(At(c, 0, 0, 100, 6), Daze).Far(new Color(1, .95f, .66f)); Flat(At(c, 104, -9, 24, 24), A(Night, .7f)).Round(12); Draw(At(c, 107, -6.5f, 18, 17.5f), icons, Star, White); bars.Add(b); return b;
+    }
+
+    /// <summary>Thin bars over the heads; the heroes carry the number of their block. A bar stays with its fighter as long as it is seen.</summary>
     void Bars(Hero leader, float dt)
     {
-        var cam = Camera.main; if (!cam) return; float k = 1080f / Screen.height; int n = 0; bool see = fight.gameObject.activeInHierarchy; if (over.gameObject.activeSelf != see) over.gameObject.SetActive(see); if (!see) return;
+        var cam = Camera.main; if (!cam) return; float k = 1080f / Screen.height; int now = Time.frameCount; bool see = fight.gameObject.activeInHierarchy; if (over.gameObject.activeSelf != see) over.gameObject.SetActive(see); if (!see) return;
         foreach (var f in Fighter.All)
         {
-            if (!f.Alive || f is Hero { Casting: true }) continue; var h = f as Hero; if (!h && f.Health >= f.maxHealth) continue; float up = f.transform.lossyScale.y * 1.62f; var s = cam.WorldToScreenPoint(f.transform.position + Vector3.up * up); if (s.z <= 0 || s.x < -60 || s.x > Screen.width + 60) continue;
-            if (n == bars.Count) { var r = Box(over, Vector2.zero, 0, 0, 100, 9); var b_ = new Bar { at = r, trough = Flat(At(r, -1.5f, -1.5f, 103, 12), A(Night, .85f)) }; b_.late = Flat(At(r, 0, 0, 100, 9), White); b_.life = Flat(At(r, 0, 0, 100, 9), White); b_.mana = Flat(At(r, 0, 11, 100, 4), Sky); b_.number = Number(Box(r, new Vector2(0, .5f), -8, -1, 20, 22, new Vector2(1, .5f)), "", White, 1); bars.Add(b_); }
-            var b = bars[n++]; if (!b.at.gameObject.activeSelf) b.at.gameObject.SetActive(true); float v = f.Health / f.maxHealth;
-            if (b.who != f) { b.who = f; b.late.Fill = v; b.mana.enabled = b.number.enabled = h; if (h) b.number.Text = (h.Place + 1).ToString(); b.life.color = h ? new Color(.45f, .95f, .42f) : new Color(1, .27f, .38f); b.life.Far(h ? new Color(.22f, .86f, .66f) : new Color(.84f, .24f, .62f)); }
-            b.at.anchoredPosition = new Vector2(s.x, s.y) * k; b.at.localScale = Vector3.one * (f == leader ? 1.2f : f is Foe { Giant: true } ? 1.8f : h ? .95f : .75f); b.life.Fill = v; b.late.Fill = b.late.Fill < v ? v : Mathf.MoveTowards(b.late.Fill, v, dt * .6f); if (h) { b.mana.Fill = h.Power; b.number.color = h == leader ? Gold : White; }
+            if (!f.Alive || f is Hero { Casting: true }) continue; var h = f as Hero; Bar b = null, idle = null; foreach (var x in bars) if (x.who == f) { b = x; break; } else if (!x.who) idle = x;
+            float left = f.StunLeft; bool want = h || f.Health < f.maxHealth || left > 0; if (b == null && !want) continue;          // unhurt enemies carry no bar, unless they are stunned
+            float up = f.transform.lossyScale.y * 1.62f; var s = cam.WorldToScreenPoint(f.transform.position + Vector3.up * up); if (s.z <= 0 || s.x < -60 || s.x > Screen.width + 60) continue;
+            float v = f.Health / f.maxHealth;
+            if (b == null)
+            {
+                b = idle ?? NewBar(); b.who = f; b.late.Fill = v; b.toll.Clear(); b.fade.alpha = b.held.alpha = 0; b.held.gameObject.SetActive(false); b.mana.enabled = b.number.enabled = h; if (h) b.number.Text = (h.Place + 1).ToString();
+                b.life.color = h ? new Color(.45f, .95f, .42f) : new Color(1, .27f, .38f); b.life.Far(h ? new Color(.22f, .86f, .66f) : new Color(.84f, .24f, .62f)); b.at.gameObject.SetActive(true);
+            }
+            Fade(b.fade, want, dt); if (!want && b.fade.alpha <= 0) continue; b.seen = now;
+            b.at.anchoredPosition = new Vector2(s.x, s.y) * k; b.at.localScale = Vector3.one * (f == leader ? 1.2f : f is Foe { Giant: true } ? 1.8f : h ? .95f : .75f); b.life.Fill = v; b.toll.Show(f, v, dt); b.late.Fill = b.late.Fill < v ? v : Mathf.MoveTowards(b.late.Fill, v, dt * .6f); if (h) { b.mana.Fill = h.Power; b.number.color = h == leader ? Gold : White; }
+            bool held = b.held.gameObject.activeSelf; if (left <= 0 && !held) continue;
+            if (left > 0) { float part = left / f.StunFull; b.stun.Fill = !held || part < b.stun.Fill ? part : Mathf.MoveTowards(b.stun.Fill, part, dt * 5); if (!held) b.held.gameObject.SetActive(true); }          // a new stun fills it up again quickly, but not in a jump
+            Fade(b.held, left > 0, dt); if (left <= 0 && b.held.alpha <= 0) b.held.gameObject.SetActive(false);
         }
-        for (; n < bars.Count; n++) if (bars[n].at.gameObject.activeSelf) { bars[n].at.gameObject.SetActive(false); bars[n].who = null; }
+        foreach (var b in bars) if (b.seen != now && b.at.gameObject.activeSelf) { b.at.gameObject.SetActive(false); b.who = null; }
+    }
+    static void Fade(CanvasGroup g, bool on, float dt) { float to = on ? 1 : 0; if (g.alpha != to) g.alpha = Mathf.MoveTowards(g.alpha, to, dt * 5); }
+
+    /// <summary>Only for checks: shares of the bar over the head, or of the block below, as they are drawn. -1: not drawn.</summary>
+    public static (float burn, float poison, float life, float stun) Drawn(Fighter f, bool below = false)
+    {
+        if (below) { foreach (var b in one.blocks) if (b.who == f) return (b.toll.fire.Wide, b.toll.venom.Wide, b.life.Fill, -1); }
+        else foreach (var b in one.bars) if (b.who == f) return (b.toll.fire.Wide, b.toll.venom.Wide, b.life.Fill, b.held.gameObject.activeSelf ? b.stun.Fill : -1);
+        return (0, 0, -1, -1);
     }
 
     /// <summary>Health that comes back floats up as a green number, twice a second at most.</summary>

@@ -12,11 +12,15 @@ public class Slab : MaskableGraphic
     public float round, line, soft, grey;             // round: radius of the corners; line: only an outline of this width; soft: only a glow that reaches this far; grey: 1 = no colour
     public bool free;                                 // foot keeps its own strength; otherwise it fades together with the colour
     public bool up;                                   // fills from below instead of from the left
-    float fill = 1; Color foot; int way;              // way: 1 fades to foot downwards, 2 to the right
+    float begin, fill = 1; Color foot; int way;              // way: 1 fades to foot downwards, 2 to the right
 
     public override Texture mainTexture => picture ? picture : s_WhiteTexture;
     public override Material defaultMaterial => Look ? Look : base.defaultMaterial;
     public float Fill { get => fill; set { value = Mathf.Clamp01(value); if (Mathf.Abs(value - fill) > .002f || value != fill && value is 0 or 1) { fill = value; SetVerticesDirty(); } } }
+    /// <summary>Only the piece between two shares of the width; nothing if it is too small to see.</summary>
+    public void Span(float from, float to) { from = Mathf.Clamp01(from); to = Mathf.Clamp01(to); if (to - from < .002f) from = to = 0; if (Mathf.Abs(from - begin) < .001f && Mathf.Abs(to - fill) < .001f) return; begin = from; fill = to; SetVerticesDirty(); }
+    /// <summary>Share of the width that is drawn.</summary>
+    public float Wide => fill - begin;
     public Slab Foot(Color c) { foot = c; way = 1; SetVerticesDirty(); return this; }
     public Slab Far(Color c) { foot = c; way = 2; SetVerticesDirty(); return this; }
     public Slab Round(float r) { round = r; return this; }
@@ -26,14 +30,14 @@ public class Slab : MaskableGraphic
 
     protected override void OnPopulateMesh(VertexHelper vh)
     {
-        vh.Clear(); if (fill <= 0) return; var r = rectTransform.rect; Vector2 half = r.size / 2, mid = r.center;
+        vh.Clear(); if (fill <= begin) return; var r = rectTransform.rect; Vector2 half = r.size / 2, mid = r.center;
         float w = up ? 1 : fill, h = up ? fill : 1; var low = free ? foot : foot * new Color(1, 1, 1, color.a);
         void Corner(float x, float y)
         {
             var v = UIVertex.simpleVert; var at = new Vector2(r.x + r.width * x + (x > .5f || x == w && w > 0 && x != 0 ? soft : -soft), r.y + r.height * y + (y > .5f || y == h && y != 0 ? soft : -soft));
             v.position = at; v.color = way == 0 ? color : Color.Lerp(color, low, way == 1 ? 1 - y : x); v.uv0 = new Vector4(part.x + part.width * x, part.y + part.height * y); v.uv1 = new Vector4(at.x - mid.x, at.y - mid.y, half.x, half.y); v.uv2 = new Vector4(Mathf.Min(round, Mathf.Min(half.x, half.y)), line, soft, grey); vh.AddVert(v);
         }
-        Corner(0, 0); Corner(0, h); Corner(w, h); Corner(w, 0); vh.AddTriangle(0, 1, 2); vh.AddTriangle(2, 3, 0);
+        Corner(begin, 0); Corner(begin, h); Corner(w, h); Corner(w, 0); vh.AddTriangle(0, 1, 2); vh.AddTriangle(2, 3, 0);
     }
 }
 

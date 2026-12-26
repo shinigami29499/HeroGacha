@@ -88,6 +88,7 @@ public class Autopilot : MonoBehaviour
         while (third.Wait > 0 || third.Guarding) yield return null; s = At("skill2"); yield return null; log.WriteLine($"{s}, must do nothing: guard {third.Guarding}"); for (int i = 0; i < 260 && !third.Guarding; i++) { third.Hurt(FindAnyObjectByType<Foe>(), new Fighter.Strike { damage = 1, push = 1 }, third.transform.position + Vector3.up * .7f); yield return null; }
         for (int i = 0; i < 24; i++) yield return null; log.WriteLine($"triggered by a blow, guard {third.Guarding}, wait {third.Wait:0.0}"); yield return Shot("dome");
         s = At("great2"); yield return null; yield return null; log.WriteLine($"{s} without mana, calls {Hero.Calls}"); while (third.Guarding) yield return null; for (int i = 0; i < 26; i++) yield return null; yield return Shot("heal"); for (int i = 0; i < 26; i++) yield return null; yield return Shot("heal2"); log.WriteLine($"after the dome {third.Health:0}"); third.Fill(); yield return null; At("great2"); for (int i = 0; i < 40; i++) yield return null; log.WriteLine($"with mana: caller {(Hero.Caller ? Hero.Caller.name : "none")}, calls {Hero.Calls}, mana {third.Power * 100:0}"); yield return Shot("ultimate");
+        yield return Status(log, Shot);
         s = At("speed"); yield return null; log.WriteLine($"{s} {Fx.Speed}"); s = At("auto"); yield return null; log.WriteLine($"{s} {Hero.Auto}");
         s = At("pause"); yield return Shot("pause"); float held = Time.time; for (int i = 0; i < 10; i++) yield return null; log.WriteLine($"{s} {Fx.Paused}, time stands {Mathf.Approximately(held, Time.time)}");
         bool shook = FollowCam.Shaking; s = At("shake"); yield return null; log.WriteLine($"{s}, shaking {shook} to {FollowCam.Shaking}"); At("shake"); yield return null; int sky = Weather.Kind; for (int k = 0; k < 5; k++) { s = At("weather" + k); yield return null; log.WriteLine($"{s}, weather {Weather.Names[Weather.Kind]}"); if (k == 2) yield return Shot("pause-storm"); At("resume"); for (int i = 0; i < 78; i++) { if (i == 24 && k == 2) Weather.Thunder(); yield return null; } yield return Shot("weather" + k); At("pause"); yield return null; }
@@ -113,6 +114,70 @@ public class Autopilot : MonoBehaviour
         File.WriteAllText(folder + "/log.txt", log.ToString());
     }
     const int late = 12;
+
+    /// <summary>Burn, poison and a stun on a hero and on an enemy: are the segments and the remaining times on the screen right?</summary>
+    IEnumerator Status(StringWriter log, Func<string, IEnumerator> shot)
+    {
+        bool plain = Hero.Plain; Hero.Plain = true; Hero hero = null; Foe foe = null; var cam = Camera.main;          // plain: no dome and no dodge that would end the stun
+        bool Seen(Fighter f) { var v = cam.WorldToViewportPoint(f.transform.position + Vector3.up); return v.z > 0 && v.x > .1f && v.x < .9f; }
+        for (int i = 0; i < 1500; i++)
+        {
+            hero = Hero.Team.Find(h => h.Alive && !h.Casting && !h.Guarding && !h.Safe && Seen(h)); foe = null; foreach (var f in Fighter.All) if (f is Foe x && x.Alive && !x.Dizzy && x.Health > 60 && Seen(x) && (!foe || x.Health > foe.Health)) foe = x;
+            if (hero && foe) break; yield return null;
+        }
+        if (!hero || !foe) { log.WriteLine("status: nobody to try it on"); Hero.Plain = plain; yield break; }
+        hero.Heal(999); foe.Hurt(hero, new Fighter.Strike { damage = 1, push = 1, weight = 1 }, foe.transform.position + Vector3.up * .7f); for (int i = 0; i < 6; i++) yield return null;
+        if (foe && foe.Alive) log.WriteLine($"status flinch: stunned {foe.Stunned}, control bar {(Hud.Drawn(foe).stun < 0 ? "hidden, ok" : "SHOWN, wrong")}");
+        Fighter[] both = { hero, foe }; string[] names = { "hero", "enemy" };
+        // First everything at once.
+        for (int k = 0; k < 2; k++) if (both[k] && both[k].Alive) { var f = both[k]; var by = both[1 - k]; f.Ignite(by, 8, k == 0 ? 4 : 3); f.Poison(by, 9, k == 0 ? 4 : 3); f.Stagger(Vector3.zero, 2.4f); }
+        yield return Wait(.3f); Look("start"); yield return shot("status0");
+        // A shorter stun changes nothing, a longer one takes over.
+        for (int k = 0; k < 2; k++)
+            if (both[k] && both[k].Alive && both[k].Dizzy)
+            {
+                var f = both[k]; float left = f.StunLeft, full = f.StunFull; f.Stagger(Vector3.zero, .2f); bool kept = f.StunLeft == left && f.StunFull == full; f.Stagger(Vector3.zero, 3); bool longer = f.StunLeft == 3 && f.StunFull == 3;
+                log.WriteLine($"status {names[k]}: shorter stun {(kept ? "ok" : "WRONG")}, longer stun {(longer ? "ok" : "WRONG")}");
+            }
+            else log.WriteLine($"status {names[k]}: stun over too early, second stun not tried");
+        var stun = new float[2]; var burn = new float[2]; var venom = new float[2]; for (int k = 0; k < 2; k++) if (both[k]) { stun[k] = both[k].StunLeft; burn[k] = both[k].BurnTime; venom[k] = both[k].PoisonTime; }
+        float went = 0; for (float real = 0; went < 1 || real < .3f && went < 2; real += Time.unscaledDeltaTime) { went += Time.deltaTime; yield return null; }
+        for (int k = 0; k < 2; k++)
+        {
+            if (!both[k] || !both[k].Alive) { log.WriteLine($"status {names[k]}: fell before the end"); continue; }
+            var f = both[k]; bool dots = Mathf.Abs(burn[k] - f.BurnTime - went) < .02f && Mathf.Abs(venom[k] - f.PoisonTime - went) < .02f; float ran = stun[k] - f.StunLeft;          // while a blow freezes the body the stun stands still too, so it may run less than the clock
+            log.WriteLine($"status {names[k]} after {went:0.00} s: burn {burn[k]:0.00} to {f.BurnTime:0.00}, poison {venom[k]:0.00} to {f.PoisonTime:0.00} {(dots ? "ok" : "WRONG")}, stun {stun[k]:0.00} to {f.StunLeft:0.00} {(ran > 0 && ran < went + .02f ? "ok" : "WRONG")}");
+        }
+        Look("later"); yield return shot("status1");
+        for (int i = 0; i < 240 && (hero.Dizzy || foe && foe.Dizzy); i++) yield return null; yield return Wait(.35f); Look("after the stun"); yield return shot("status2");
+        // More poison than health: the segments end where the health ends.
+        if (hero.Alive)
+        {
+            hero.Ignite(foe, 5, 4); hero.Poison(foe, 100, 3); yield return Wait(1.3f);
+            foreach (bool below in new[] { false, true }) { var d = Hud.Drawn(hero, below); if (d.life < 0) log.WriteLine("status too much poison: bar not drawn"); else log.WriteLine($"status too much poison, {(below ? "block" : "bar")}: segments {d.burn + d.poison:0.000} of life {d.life:0.000} {(Mathf.Abs(d.burn + d.poison - d.life) < .01f ? "ok" : "WRONG")}"); }
+            hero.Ignite(foe, 0, 0); hero.Poison(foe, 0, 0);
+        }
+        // Poison kills, and is over then.
+        Foe last = null; foreach (var f in Fighter.All) if (f is Foe x && x.Alive) last = x;
+        if (last) { last.Poison(hero, 5, 9999); for (int i = 0; i < 4; i++) yield return null; log.WriteLine($"status deadly poison: {(!last.Alive && last.PoisonTime == 0 && last.StunLeft == 0 ? "ok" : "WRONG")}"); }
+        Hero.Plain = plain;
+
+        // The bars move by the real clock, which runs differently from the clock of the test.
+        IEnumerator Wait(float seconds) { for (float t = 0; t < seconds; t += Time.unscaledDeltaTime) yield return null; }
+        void Look(string when)
+        {
+            for (int k = 0; k < 2; k++)
+            {
+                var f = both[k]; if (!f || !f.Alive) { log.WriteLine($"status {when}, {names[k]}: fell"); continue; }
+                foreach (bool below in new[] { false, true })
+                {
+                    if (below && k == 1) continue; var d = Hud.Drawn(f, below); if (d.life < 0) { log.WriteLine($"status {when}, {names[k]}: bar not drawn"); continue; }
+                    float life = f.Health / f.maxHealth, fire = f.BurnLeft / f.maxHealth, sick = f.PoisonLeft / f.maxHealth, part = f.StunFull > 0 ? f.StunLeft / f.StunFull : -1; float k_ = fire + sick > life ? life / (fire + sick) : 1; bool same = Mathf.Abs(d.burn - fire * k_) < .012f && Mathf.Abs(d.poison - sick * k_) < .012f && (below || part < 0 && d.stun < 0 || Mathf.Abs(d.stun - part) < .03f);
+                    log.WriteLine($"status {when}, {names[k]} {(below ? "block" : "bar")}: life {d.life:0.000}, burn {d.burn:0.000} of {fire:0.000}, poison {d.poison:0.000} of {sick:0.000}, stun {d.stun:0.00} of {part:0.00} {(same ? "ok" : "WRONG")}");
+                }
+            }
+        }
+    }
 
     /// <summary>Takes the pictures of the four skills out of the real effects: Assets/UI/skills.png, two by two fields.</summary>
     IEnumerator Skills()
