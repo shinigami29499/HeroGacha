@@ -23,8 +23,12 @@ public class Weather : MonoBehaviour
 
     static Weather one; static int kind = -1;
     public static int Kind { get { if (kind < 0) kind = Mathf.Clamp(PlayerPrefs.GetInt("weather", 0), 0, all.Length - 1); return kind; } }
-    /// <summary>Changes the weather at once.</summary>
-    public static void Set(int k) { kind = k; PlayerPrefs.SetInt("weather", k); if (one) one.Apply(); }
+    /// <summary>What falls on the ground now.</summary>
+    public static bool Raining => all[Kind].fall > 0 && !Snowing; public static bool Snowing => all[Kind].snow > 0;
+    /// <summary>Only for checks: where the last lightning came down.</summary>
+    public static Vector3 Struck => one ? one.foot : default;
+    /// <summary>Changes the weather at once. Marks and craters of the old one close.</summary>
+    public static void Set(int k) { if (k != Kind) { Crater.Shut(); Marks.Shut(); } kind = k; PlayerPrefs.SetInt("weather", k); if (one) one.Apply(); }
 
     Mesh mesh, strips; ColorAdjustments grade; float next = 4, glow; LineRenderer[] lines; Vector3 foot; Vector2 drift; readonly Vector4[] fires = new Vector4[6]; MaterialPropertyBlock look;
     public static int Strikes, Hits, Burnt;                  // for the checks

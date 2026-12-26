@@ -83,7 +83,7 @@ public class Fx : MonoBehaviour
         dust = Balls("Dust", puff, 90); blast = Balls("Blast", fire, 80); smoke = Balls("Smoke", fume, 110); var swell = smoke.sizeOverLifetime; swell.size = new ParticleSystem.MinMaxCurve(1, new AnimationCurve(new Keyframe(0, .35f, 0, 3), new Keyframe(.35f, .9f), new Keyframe(1, 1.35f))); plates = Forge.Plates(); fist = Forge.Fist(); slowTo = 1; slowLeft = 0; Paused = false; gameObject.AddComponent<Blaze>().skin = flame;
         bowl = Turned(48, 14, t => new Vector2(Mathf.Cos(t * Mathf.PI * .5f), Mathf.Sin(t * Mathf.PI * .5f))); flash = Quad(); star = Star(); pyre = Turned(32, 14, t => new Vector2(.66f * Mathf.Sin(Mathf.PI * Mathf.Pow(t, .42f)) * (1 - .45f * t), t * 2.7f));          // a closed drop, so no ring is seen from above
         plane = new Mesh { vertices = new[] { new Vector3(-.5f, -.5f), new Vector3(-.5f, .5f), new Vector3(.5f, .5f), new Vector3(.5f, -.5f) }, triangles = new[] { 0, 1, 2, 0, 2, 3 }, bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f) };
-        Crater.Begin(gameObject, crater); if (surge) roll = Roller();
+        Crater.Begin(gameObject, crater); Marks.Begin(gameObject, crater); if (surge) roll = Roller();
         UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += DrawTrail;
     }
 
@@ -232,9 +232,9 @@ public class Fx : MonoBehaviour
     }
 
     /// <summary>The floor breaks open: flames wind up as a pillar, a ring of fire runs out around its foot, splinters fly.</summary>
-    public static void Erupt(Vector3 foot, Color tone, float size)
+    public static void Erupt(Vector3 foot, Color tone, float size, bool mark = true)
     {
-        if (!one) return;
+        if (!one) return; if (mark) Marks.Put(Marks.Kind.Cracks, foot, .85f * size, Cold(tone) ? 2 : 0);
         one.StartCoroutine(one.Pillar(foot, 1.9f * size, .30f * size, .62f, Cold(tone))); Blaze.Wall(foot, .1f, .95f * size, .42f * size, 11, .50f, Cold(tone)); Splinters(foot, tone, size, 5 + (int)(5 * size)); Flakes(foot, Vector3.up * .8f, tone, 8, .3f);
     }
 
@@ -305,7 +305,7 @@ public class Fx : MonoBehaviour
                 float w = side * t * 8.5f + own, r = (.78f + .25f * a) * Mathf.SmoothStep(0, 1, t / .2f); dragon.Go(foot + new Vector3(Mathf.Cos(w) * r, .15f + (high + 1.0f) * Mathf.SmoothStep(0, 1, a * 1.05f), Mathf.Sin(w) * r));          // out of the hole in a widening circle, without a corner
                 dragon.Draw(molten, .155f, 6, Mathf.InverseLerp(.72f, 1, a));
             }
-            if (!three && t > .42f) { three = true; for (int i = 0; i < 3; i++) { var spot = foot + new Vector3((i - 1) * 1.75f, 0, i == 1 ? 1.1f : -.55f) * size; Erupt(spot, Color.red, dragon != null ? .65f : .85f); Puffs(spot + Vector3.up * .8f, dragon != null ? 2 : 3, .22f); } if (dragon == null) FollowCam.Kick(.2f); }
+            if (!three && t > .42f) { three = true; for (int i = 0; i < 3; i++) { var spot = foot + new Vector3((i - 1) * 1.75f, 0, i == 1 ? 1.1f : -.55f) * size; Erupt(spot, Color.red, dragon != null ? .65f : .85f, false); Puffs(spot + Vector3.up * .8f, dragon != null ? 2 : 3, .22f); } if (dragon == null) FollowCam.Kick(.2f); }
             yield return null;
         }
         dragon?.Free();
@@ -325,10 +325,16 @@ public class Fx : MonoBehaviour
         for (int i = 0; i < count; i++) one.smoke.Emit(new ParticleSystem.EmitParams { position = at + Random.insideUnitSphere * size - FollowCam.Near * .35f, velocity = Vector3.up * Random.Range(.7f, 1.5f) + Random.insideUnitSphere * .35f, startSize = size * Random.Range(.9f, 1.7f), startLifetime = Random.Range(1.1f, 1.9f), startColor = Color.Lerp(new Color(.26f, .23f, .27f), new Color(.40f, .35f, .38f), Random.value), rotation3D = Random.insideUnitSphere * 180 }, 1);
     }
 
-    /// <summary>Lightning has struck the floor: slabs burst and glow blue, stones and sparks fly, steam and dust roll outwards.</summary>
+    /// <summary>A thin breath from hot ground: smoke, or steam in the rain.</summary>
+    public static void Fume(Vector3 at, bool steam) { if (one) one.smoke.Emit(new ParticleSystem.EmitParams { position = at, velocity = Vector3.up * Random.Range(.5f, .9f) + Random.insideUnitSphere * .15f, startSize = Random.Range(.10f, .18f) * (steam ? 1.3f : 1), startLifetime = Random.Range(.8f, 1.4f), startColor = steam ? new Color(.52f, .56f, .62f) : new Color(.24f, .23f, .27f), rotation3D = Random.insideUnitSphere * 180 }, 1); }
+
+    /// <summary>A shot that met nobody comes down: a small fire and a scorched spot. size: of the shot.</summary>
+    public static void Land(Vector3 at, Color tone, float size) { at.y = .05f; Marks.Put(Marks.Kind.Scorch, at, .14f + 1.2f * size, Cold(tone) ? 2 : 0); Graze(at, Vector3.up, tone, .5f + size); }
+
+    /// <summary>Lightning has struck the floor: a small black hole with burns around it glows blue, stones and sparks fly, steam and dust roll outwards.</summary>
     public static void Struck(Vector3 foot, bool wet)
     {
-        if (!one) return; one.StartCoroutine(one.Burst_(foot, 1.7f, true)); var up = foot + Vector3.up * .15f;
+        if (!one) return; if (Crater.Dig(foot, .55f, 2)) Marks.Put(Marks.Kind.Bolt, foot, 2.0f, 1); else one.StartCoroutine(one.Burst_(foot, 1.7f, true)); var up = foot + Vector3.up * .15f;
         Blaze.Burst(up, Vector3.up, 12, 1.0f, .5f, true); for (int i = 0; i < 9; i++) { float w = i * .698f; var d = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)); Dust(foot + d * .5f, d * 2.4f, 2); }
         for (int i = 0; i < 14; i++) one.rocks.Emit(new ParticleSystem.EmitParams { position = up + Random.insideUnitSphere * .3f, velocity = new Vector3(Random.Range(-2.6f, 2.6f), Random.Range(2.6f, 5.8f), Random.Range(-2.2f, 1.6f)), startSize = Random.Range(.06f, .17f), startLifetime = Random.Range(.6f, 1f), startColor = new Color(.5f, .7f, 1.4f), rotation3D = Random.insideUnitSphere * 360, angularVelocity3D = Random.insideUnitSphere * 700 }, 1);
         Puffs(up, wet ? 9 : 5, .42f); FollowCam.Kick(.34f);
@@ -393,7 +399,7 @@ public class Fx : MonoBehaviour
             if (t > next && rings < 3) { rings++; next += .09f; Ring(at - dir * .55f, .35f, .95f, .30f, .055f, dir, -dir * .5f); }
             yield return null;
         }
-        Boom(from + way + dir * .2f, 1.25f); Ring(from + way, .3f, 1.5f, .32f, .07f, dir);
+        Boom(from + way + dir * .2f, 1.25f); Marks.Put(Marks.Kind.Cracks, from + way, 1.15f); Ring(from + way, .3f, 1.5f, .32f, .07f, dir);
     }
 
     /// <summary>An explosion: balls of fire, spikes, a ring of flames, smoke that stays a moment.</summary>
@@ -667,7 +673,7 @@ public class Fx : MonoBehaviour
     IEnumerator Shine(Hero h, float seconds)
     {
         if (!far_) { far_ = new Material(dome) { renderQueue = 2990 }; near_ = new Material(dome) { renderQueue = 3012 }; far_.SetFloat(Turn, 1); near_.SetFloat(Turn, 2); }
-        var g = new Guard { who = h, left = seconds }; guards.Add(g); var look = new MaterialPropertyBlock(); bool loud = h == Hero.One || h.Guarding; float age = 0, up = 0, apart = 0, turn = Random.Range(0, 360f), own = Random.Range(0, 50f), side = h.Right ? 1 : -1, next = 0; var at = h.transform.position;
+        var g = new Guard { who = h, left = seconds }; guards.Add(g); var look = new MaterialPropertyBlock(); bool loud = h == Hero.One || h.Guarding; float age = 0, up = 0, apart = 0, turn = Random.Range(0, 360f), own = Random.Range(0, 50f), side = h.Right ? 1 : -1, next = 0; var at = h.transform.position; int circle = Marks.Lay();
         Solid(flash, Flash, at + Vector3.up * 1.0f + FollowCam.Near * .9f, FollowCam.View, 1.5f, .20f, Color.red, .3f, whole: 1);
         while (apart < 1)
         {
@@ -676,7 +682,7 @@ public class Fx : MonoBehaviour
             else { if (apart == 0) { Flakes(at + Vector3.up * .7f, Vector3.up * .6f, Color.red, loud ? 22 : 8, .9f); for (int i = 0; i < (loud ? 6 : 2); i++) { float w = i * 1.05f + own; Curl(at + new Vector3(Mathf.Cos(w) * .95f, .2f, Mathf.Sin(w) * .95f), .6f); if (loud) Puffs(at + new Vector3(Mathf.Cos(w) * .8f, .5f, Mathf.Sin(w) * .8f), 1, .13f); } } apart = Mathf.MoveTowards(apart, 1, dt * 2.1f); }
             g.struck = Mathf.MoveTowards(g.struck, 0, dt * 2.6f); if (h && apart == 0) at = h.transform.position; turn += (10 + 90 * g.struck) * dt * side;
             float r = 1.10f * (1 + .06f * g.struck), high = 1.50f * (1 + .04f * g.struck);
-            look.SetVector(Age, new Vector4(up, own, apart, g.struck)); look.SetVector(HitAt, g.met); var place = Matrix4x4.TRS(at, Quaternion.Euler(0, turn, 0), new Vector3(r, high, r));
+            look.SetVector(Age, new Vector4(up, own, apart, g.struck)); look.SetVector(HitAt, g.met); Marks.Dome(circle, at, r, up, apart, g.struck, g.met); var place = Matrix4x4.TRS(at, Quaternion.Euler(0, turn, 0), new Vector3(r, high, r));
             Graphics.DrawMesh(plates, place, far_, 0, null, 0, look, false, false); Graphics.DrawMesh(plates, place, near_, 0, null, 0, look, false, false);
             // flames stand on the outline, as we see it
             float burn = Mathf.InverseLerp(.45f, 1, up) * (1 - apart) * (.62f + .38f * g.struck); var eye = FollowCam.Near; var flat = new Vector3(eye.x, 0, eye.z).normalized; var right = Vector3.Cross(Vector3.up, flat).normalized;
@@ -686,11 +692,11 @@ public class Fx : MonoBehaviour
                     float w = Mathf.Lerp(-.08f, 1.08f, i / 14f) * Mathf.PI, c = Mathf.Cos(w), s = Mathf.Max(0, Mathf.Sin(w)); var foot = at + right * (c * r) - flat * (s * r * .42f) + Vector3.up * (s * high * .92f + .03f); var out_ = (right * c * .55f + Vector3.up * (.35f + s)).normalized; float tall = (.24f + .20f * Mathf.PerlinNoise(own + i * 1.7f, Time.time * 3.2f)) * burn * (.75f + .5f * s), sway = Mathf.Sin(Time.time * 8 + i * 2.1f) * .10f;
                     for (int k = 0; k < 6; k++) { float q = k / 5f; P(k, foot + out_ * (tall * (q - .12f)) + right * (sway * q * q)); } Blaze.Strip(6, .085f * (.6f + .4f * burn), .02f, 1, .95f, own + i * 3, apart);
                 }
-            for (int i = 0; i < 2; i++) { const int n = 40; for (int k = 0; k < n; k++) { float w = turn * .02f + i * Mathf.PI + k / (n - 1f) * 3.4f; P(k, at + new Vector3(Mathf.Cos(w) * r * 1.02f, .05f, Mathf.Sin(w) * r * 1.02f)); } Blaze.Strip(n, .055f, 0, .7f, .9f, own + 50 + i, Mathf.Max(1 - up, apart)); }       // a burning ring on the floor
+            if (circle < 0) for (int i = 0; i < 2; i++) { const int n = 40; for (int k = 0; k < n; k++) { float w = turn * .02f + i * Mathf.PI + k / (n - 1f) * 3.4f; P(k, at + new Vector3(Mathf.Cos(w) * r * 1.02f, .05f, Mathf.Sin(w) * r * 1.02f)); } Blaze.Strip(n, .055f, 0, .7f, .9f, own + 50 + i, Mathf.Max(1 - up, apart)); }       // a burning ring on the floor, where the painted circle is missing
             if (loud && (next -= dt) < 0 && apart == 0) { next = .10f; Flakes(at + Vector3.up * high * .8f, Vector3.up * .5f, Color.red, 1, .7f); }
             yield return null;
         }
-        guards.Remove(g);
+        guards.Remove(g); Marks.Leave(circle);
     }
 
     /// <summary>Draws a thrown shot for one picture: a turning star with a tail. way: -1 or 1.</summary>

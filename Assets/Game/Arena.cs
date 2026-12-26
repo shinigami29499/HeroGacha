@@ -47,7 +47,7 @@ public class Arena : MonoBehaviour
         yield return new WaitForSeconds(.6f);
         while (true)
         {
-            Round++; Began = Time.unscaledTime; if (Round > Best) Best = Round;
+            Round++; Began = Time.unscaledTime; Crater.Shut(); Marks.Shut(); if (Round > Best) Best = Round;
             Coming = Mathf.Min(4 + Round * 2, 40); bool giant = Round % 5 == 0; Foe.Hard = Mathf.Pow(1.12f, Round - 1); Foe.Fury = 2.5f * Mathf.Pow(1.10f, Round - 1); int sent = 0;
             // The first of them come in as a team.
             int first = Mathf.Min(Coming, Mathf.Min(Crowd, 4 + Round)); var count = new int[Formation.Columns + 1]; var next = new int[Formation.Columns + 1]; for (int i = 0; i < first; i++) count[Formation.Usual(Post(i, Round, giant && i == 0).job)]++;

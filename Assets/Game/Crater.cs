@@ -12,7 +12,7 @@ public class Crater : MonoBehaviour
     /// <summary>Seconds a hole stays, and how long it takes to close: at its own time, or early because of a new one.</summary>
     public const float Stay = 3.4f, Close = .9f, Early = .7f;
 
-    class Hole { public Vector3 at; public float size, side, fire, own, age, gone, pace; public bool on; }
+    class Hole { public Vector3 at; public float size, side, fire, own, age, gone, pace; public bool on; public bool Small => fire > 1; }
     readonly Hole[] holes = new Hole[Most * 3]; static Crater one;
     Mesh ground, mirrored, stones; Material skin, solid; MaterialPropertyBlock look;
     static readonly int Life = Shader.PropertyToID("_Life"), Write = Shader.PropertyToID("_Write");
@@ -20,30 +20,36 @@ public class Crater : MonoBehaviour
     /// <summary>Holes that are open and stay; all that are still seen, also those that are closing.</summary>
     public static int Open { get { int n = 0; if (one) foreach (var h in one.holes) if (h.on && h.gone <= 0) n++; return n; } }
     public static int Seen { get { int n = 0; if (one) foreach (var h in one.holes) if (h.on) n++; return n; } }
+    /// <summary>Those of the open ones that are not from a lightning.</summary>
+    public static int Big { get { int n = 0; if (one) foreach (var h in one.holes) if (h.on && h.gone <= 0 && !h.Small) n++; return n; } }
     /// <summary>Triangles of the hole and of its stones, for the notes.</summary>
     public static (int ground, int stones) Cost => one ? ((int)one.ground.GetIndexCount(0) / 3, (int)one.stones.GetIndexCount(0) / 3) : default;
 
     /// <summary>Without a material (the scene has not been built again) nothing is made, and Dig says so.</summary>
     public static void Begin(GameObject on, Material skin)
     {
-        if (!skin) return; var c = on.AddComponent<Crater>(); one = c; c.skin = skin; c.solid = new Material(skin) { renderQueue = 2020 }; c.solid.SetFloat(Write, 1); c.look = new MaterialPropertyBlock();
+        if (!skin) return; var c = on.AddComponent<Crater>(); one = c; c.skin = Pass(skin, false, 2002); c.solid = Pass(skin, false, 2020); c.solid.SetFloat(Write, 1); c.look = new MaterialPropertyBlock();
         for (int i = 0; i < c.holes.Length; i++) c.holes[i] = new Hole(); c.ground = Clay.Ground().Make("Crater"); c.mirrored = Clay.Ground().Mirror().Make("Crater, mirrored"); c.stones = Clay.Stones().Make("Crater stones");
     }
 
-    void OnDestroy() { if (one == this) one = null; Destroy(ground); Destroy(mirrored); Destroy(stones); Destroy(solid); }
+    /// <summary>A copy of the material that draws only craters or only the flat marks of Marks.cs.</summary>
+    public static Material Pass(Material skin, bool flat, int queue) { var m = new Material(skin) { renderQueue = queue }; m.SetShaderPassEnabled("UniversalForward", !flat); m.SetShaderPassEnabled("UniversalForwardOnly", flat); return m; }
 
-    /// <summary>The floor gives way. size: radius of the hole in metres; fire: 1 embers glow in it, 0 none. False: there is nothing to draw it with.</summary>
+    void OnDestroy() { if (one == this) one = null; Destroy(ground); Destroy(skin); Destroy(mirrored); Destroy(stones); Destroy(solid); }
+
+    /// <summary>The floor gives way. size: radius of the hole in metres; fire: 1 embers glow in it, 0 none, 2 struck by lightning; such a small hole never makes a big one close. False: there is nothing to draw it with.</summary>
     public static bool Dig(Vector3 at, float size, float fire)
     {
-        if (!one) return false; at.y = 0; Hole free = null, first = null; int open = 0;
+        if (!one) return false; at.y = 0; Hole free = null, first = null; int open = 0; bool small = fire > 1;
+        if (small) { int big = 0; foreach (var h in one.holes) if (h.on && h.gone <= 0 && !h.Small) { big++; if ((h.at - at).magnitude < h.size * 1.3f + size) return true; } if (big >= Most) return true; }          // no room beside the big ones: its burns are enough
         foreach (var h in one.holes)
         {
             if (!h.on) { if (free == null || free.on) free = h; continue; } if (h.gone > 0) { if (free == null || free.on && h.gone > free.gone) free = h; continue; }
             if ((h.at - at).magnitude < (h.size + size) * .55f) { h.gone = .001f; h.pace = 1 / Early; continue; }          // two holes in one place would only disturb each other
-            open++; if (first == null || h.age > first.age) first = h;
+            open++; if (first == null || h.Small == first.Small ? first == null || h.age > first.age : h.Small) first = h;          // the oldest, small ones before big ones
         }
         if (open >= Most) { first.gone = .001f; first.pace = 1 / Early; }
-        free ??= first; free.at = at; free.size = size; free.fire = fire; free.side = Random.value < .5f ? -1 : 1; free.own = Mathf.Floor(Random.Range(0, 40f)); free.age = free.gone = 0; free.pace = 1 / Close; free.on = true; return true;
+        free ??= first; free.at = at; free.size = size; free.fire = fire; free.side = Random.value < .5f ? -1 : 1; free.own = Mathf.Floor(Random.Range(0, 40f)); free.age = free.gone = 0; free.pace = 1 / Close; free.on = true; if (Weather.Raining || Weather.Snowing) Marks.Put(Marks.Kind.Melt, at, size * 1.55f); return true;
     }
 
     /// <summary>All of them close now, softly.</summary>

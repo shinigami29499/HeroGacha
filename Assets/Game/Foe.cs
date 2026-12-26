@@ -94,9 +94,10 @@ public class Foe : Ranked
     {
         Hero hero = by.prey; var way = by.Aim; bool back = false; var warned = new System.Collections.Generic.HashSet<Hero>(); var star = Star; star.damage *= Fury; var again = Returned; again.damage *= Fury; var tone = by.Tone; var met = new System.Collections.Generic.HashSet<Fighter>();
         var at = by.transform.position + way * .6f + Vector3.up * .74f;
-        for (float t = 0; t < 1.6f && by; t += Time.deltaTime)
+        const float air = 1.6f; float t = 0;
+        for (; t < air && by; t += Time.deltaTime)
         {
-            at += way * ((back ? 13 : 7.5f) * Time.deltaTime); Fx.Dart(at, way, tone);
+            at += way * ((back ? 13 : 7.5f) * Time.deltaTime); Fx.Dart(new Vector3(at.x, Mathf.Lerp(at.y, .10f, Mathf.InverseLerp(air - .25f, air, t)), at.z), way, tone);          // at the end it comes down
             // Whoever stands in the way is hit.
             foreach (var h in Hero.Team.ToArray())
             {
@@ -109,6 +110,7 @@ public class Foe : Ranked
             if (back) foreach (var f in All.ToArray()) if (f is Foe && f.Alive && !met.Contains(f) && Flat(f.transform.position - at).magnitude < .55f) { met.Add(f); f.Hurt(hero, again, at); if (f == by) yield break; }
             yield return null;
         }
+        if (t >= air && Mathf.Abs(at.x) < Edge) Fx.Land(at, tone, .10f);
     }
 
     void Update()
