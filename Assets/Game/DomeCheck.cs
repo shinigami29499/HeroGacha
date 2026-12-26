@@ -71,7 +71,7 @@ public static class DomeCheck
                             if (f is not Foe { Alive: true } x) continue; var now = x.transform.position; if (was.TryGetValue(x, out var old)) jump = Mathf.Max(jump, Flat(now - old).magnitude / Mathf.Max(1, Time.deltaTime * 60)); was[x] = now; off |= Mathf.Abs(now.x) > Fighter.Edge + .01f || now.z > Fighter.Back + .01f || now.z < Fighter.Front_ - .01f;
                             entered[x] = Flat(now - at).magnitude < Drawn ? entered.GetValueOrDefault(x) + Time.deltaTime : 0; longest = Mathf.Max(longest, entered[x]);
                         }
-                        if (t is > Soon and < Soon + .1f) foreach (var a in inside) foreach (var b in inside) if (a && b && a != b && a.Alive && b.Alive) tight = Mathf.Min(tight, Flat(a.transform.position - b.transform.position).magnitude);
+                        if (t is > Soon and < Soon + .1f) foreach (var a in inside) foreach (var b in inside) if (a && b && a != b && a.Alive && b.Alive && !a.Downed && !b.Downed) tight = Mathf.Min(tight, Flat(a.transform.position - b.transform.position).magnitude);
                         Nurse();
                     }
                     Fighter.Landed -= Hurt; if (t < Soon + .1f) continue;

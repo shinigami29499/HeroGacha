@@ -45,7 +45,7 @@ public partial class Hero
     {
         if (weak && job == Job.Warrior && Flat(prey.transform.position - transform.position).magnitude > 2.4f) { open = 0; return; }
         open = 0; if (job != Job.Warrior) guard = -1; chain = 0; roll = 0; answering = true; Counters++; Texts.Say(this, Texts.Counter, Texts.Event);
-        if (job != Job.Warrior) { Attack(FistBlow, prey); return; } if (!weak) { rest = FistRest; Attack(Punch, prey); return; }
+        if (job != Job.Warrior) { Attack(FistBlow, prey); return; } if (!weak) { rest = FistRest; Attack(Punch, prey); Ahead(FistWide, FistHalf); return; }
         var s = Point; s.force = s.damage * Might / Normal; s.damage *= Kit.times; s.critical = true; Points++; Attack(s, prey);          // no harder a push than a usual blow of this strength
     }
 
