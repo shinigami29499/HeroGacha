@@ -13,7 +13,7 @@ public class Kit
 {
     /// <summary>Critical blows of heroes and usual enemies: how often, and how many times the damage. A class may have its own: often, times.</summary>
     public const float Often = .10f, Times = 1.5f;
-    public float often = Often, times = Times;
+    public float often = Often, times = Times, flame = 2;          // flame: health a second that one level of her burn takes, before anything makes her stronger
     public enum Second { Dome, Slip, Leap, Sanctuary, Song }
     public Job job; public Role role; public string about;
     public float health = 100, might = 1, soak = 1, pace = 5.6f, interval = .85f, reach = 2.35f, evade, rest = 9, charge = 20, shot, mend;       // soak: part of the damage that comes through; charge: seconds until the ultimate is full; shot: damage of the plain attack of those who fight from afar; mend: part of the full health that comes back every second
@@ -54,7 +54,7 @@ public class Kit
             S("Vanish", "Skill", "vanish", "[on:When a hit would land:] [evade:evades] it for sure."),
             S("Ember Step", "Passive", "step", "[n:@evade%] chance to [evade:evade] a hit.\n[on:After evading:] [counter:counters] with a giant fire fist. [n:@fist] damage to every enemy in its way. [stun:Stuns] the attacker for [n:@fiststun s]."),
             S("Burning Hunt", "Ultimate", "hunt", "Jumps from enemy to enemy.\n[n:@strikes] strong strikes in a row.") } },
-        new() { job = Job.Mage, role = Role.Range, about = "Burns whole groups from afar.", health = 80, might = 1.1f, pace = 4.8f, interval = 1.35f, reach = 7.2f, shot = 13, evade = .10f, rest = 13, charge = 22, second = Second.Dome, skills = new[] {
+        new() { job = Job.Mage, role = Role.Range, about = "Burns whole groups from afar.", health = 80, might = 1.1f, pace = 4.8f, interval = 1.35f, reach = 7.2f, shot = 13, flame = 3, evade = .10f, rest = 13, charge = 22, second = Second.Dome, skills = new[] {
             S("Fireball", "Attack", "ball", "A slow ball of fire, [range:from afar].\n[n:@shot] damage to [area m=@ballwide:enemies around the impact]."),
             S("Fire Dome", "Skill", "dome", "[on:When a hit would land:] a dome [block:blocks] all hits for up to [n:@dometime s]. Shots fly back.\n[knock:Knocks away] enemies inside.\nStands still, [immune:immune] to [knock:knock away].\nWhoever strikes it is [stun:stunned] for [n:@domestun s]."),
             S("Kindle", "Passive", "burn", "[on:Each fireball that lands:] its target [burn:burns] for [n:@ballburn s], [n:@ballfire] health a second."),

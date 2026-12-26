@@ -76,11 +76,11 @@ public class Autopilot : MonoBehaviour
     /// <summary>Touches the buttons like a finger would, then lets the endless fight run quickly until the team falls.</summary>
     IEnumerator Touch()
     {
-        Directory.CreateDirectory(folder); HitCheck.Begin(); StartCoroutine(BodyCheck.Watch()); StartCoroutine(RunCheck.Watch()); StartCoroutine(DomeCheck.Watch()); var log = new StringWriter(); int before = Arena.Best; bool auto = Hero.Auto; float speed = Fx.Speed; Time.captureFramerate = 60; for (int i = 0; i < 90; i++) yield return null;
+        Directory.CreateDirectory(folder); HitCheck.Begin(); StartCoroutine(BodyCheck.Watch()); StartCoroutine(RunCheck.Watch()); StartCoroutine(DomeCheck.Watch()); StartCoroutine(LinCheck.Watch()); var log = new StringWriter(); int before = Arena.Best; bool auto = Hero.Auto; float speed = Fx.Speed; Time.captureFramerate = 60; for (int i = 0; i < 90; i++) yield return null;
         string At(string name)
         {
             var e = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current) { position = Hud.Where(name), pointerId = 1 }; var hits = new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>();
-            UnityEngine.EventSystems.EventSystem.current.RaycastAll(e, hits); if (hits.Count == 0) return name + ": nothing there"; var on = UnityEngine.EventSystems.ExecuteEvents.ExecuteHierarchy(hits[0].gameObject, e, UnityEngine.EventSystems.ExecuteEvents.pointerDownHandler); return name + (on && on.GetComponent<Tap>() ? ": ok" : ": no button");
+            UnityEngine.EventSystems.EventSystem.current.RaycastAll(e, hits); if (hits.Count == 0) return name + ": nothing there"; var on = UnityEngine.EventSystems.ExecuteEvents.ExecuteHierarchy(hits[0].gameObject, e, UnityEngine.EventSystems.ExecuteEvents.pointerDownHandler); if (on) UnityEngine.EventSystems.ExecuteEvents.Execute(on, e, UnityEngine.EventSystems.ExecuteEvents.pointerUpHandler); return name + (on && on.GetComponent<Tap>() ? ": ok" : ": no button");
         }
         IEnumerator Shot(string name) { yield return null; yield return null; while (Hud.Fading) yield return null; ScreenCapture.CaptureScreenshot(folder + "/" + name + ".png"); yield return null; yield return null; }
         // The ring under the finger: does it come, also while the time stands, does it go again, and does the button below it still react? The finger itself is not simulated: Press is what a real touch calls.
@@ -114,7 +114,7 @@ public class Autopilot : MonoBehaviour
         while (third.Wait > 0 || third.Guarding) yield return null; s = At("skill2"); yield return null; log.WriteLine($"{s}, must do nothing: guard {third.Guarding}"); for (int i = 0; i < 260 && !third.Guarding; i++) { third.Hurt(FindAnyObjectByType<Foe>(), new Fighter.Strike { damage = 1, push = 1 }, third.transform.position + Vector3.up * .7f); yield return null; }
         for (int i = 0; i < 24; i++) yield return null; log.WriteLine($"triggered by a blow, guard {third.Guarding}, wait {third.Wait:0.0}"); yield return Shot("dome");
         s = At("great2"); yield return null; yield return null; log.WriteLine($"{s} without mana, calls {Hero.Calls}"); while (third.Guarding) yield return null; for (int i = 0; i < 26; i++) yield return null; yield return Shot("heal"); for (int i = 0; i < 26; i++) yield return null; yield return Shot("heal2"); log.WriteLine($"after the dome {third.Health:0}"); third.Fill(); yield return null; At("great2"); for (int i = 0; i < 40; i++) yield return null; log.WriteLine($"with mana: caller {(Hero.Caller ? Hero.Caller.name : "none")}, calls {Hero.Calls}, mana {third.Power * 100:0}"); yield return Shot("ultimate");
-        yield return Status(log, Shot); yield return Flinches(log, Shot); yield return Embers(log, Shot);
+        yield return Status(log, Shot); yield return RowCheck.Run(log, Shot); yield return Flinches(log, Shot); yield return Embers(log, Shot);
         yield return Slams(log); yield return GroundCheck.Run(log, Shot, Busy); yield return BodyCheck.Run(log); yield return DodgeCheck.Run(log, n => ScreenCapture.CaptureScreenshot(folder + "/" + n + ".png"), Busy); yield return Leap(log); yield return Prints(log, Shot); yield return HitCheck.Run(log, folder, Mean, () => Draws, InPicture); yield return Traces(log);
         yield return Sure("the buttons", ""); yield return Taps("tap0", new Vector2(Screen.width * .5f, Screen.height * .56f), "auto", () => Hero.Auto);
         s = At("speed"); yield return null; log.WriteLine($"{s} {Fx.Speed}"); s = At("auto"); yield return null; log.WriteLine($"{s} {Hero.Auto}");
@@ -440,7 +440,7 @@ public class Autopilot : MonoBehaviour
         Ranked.Ended = null; log.WriteLine($"dash of the hero, no warrior near: {dash ?? "WRONG, none seen"}"); log.WriteLine($"dash of the enemy, a warrior near: {stop ?? "WRONG, none seen"}");
         log.WriteLine($"knight nobody fights: ranged shoot at him in {forced - broken} of {forced} pictures {(forced == 0 ? "not seen" : Say(broken == 0))}; knight in a melee: {free} pictures of free choice, in {elsewhere} of them somebody else {(free == 0 ? "not seen" : "ok")}");
         for (int i = 0; i < 2; i++) { float far = sum[i] / Mathf.Max(1, n[i]); log.WriteLine($"ranged {(i == 0 ? "heroes" : "enemies")} stay {far:0.0} m from the nearest opponent (assassins do not count, they come on purpose), at least {close[i]:0.0} m, in these few seconds (judged below, over a longer time)"); }
-        yield return Afar(log); yield return Firm(log); yield return DomeCheck.Run(log); yield return BallCheck.Run(log, folder, Mean); yield return RunCheck.Run(log); yield return CycloneCheck.Run(log, n => ScreenCapture.CaptureScreenshot(folder + "/" + n + ".png")); HitCheck.Tell(log); BodyCheck.Tell(log); RunCheck.Tell(log); DomeCheck.Tell(log);
+        yield return Afar(log); yield return Firm(log); yield return DomeCheck.Run(log); yield return BallCheck.Run(log, folder, Mean); yield return DazeCheck.Run(log, folder); yield return RunCheck.Run(log); yield return LinCheck.Run(log); yield return CycloneCheck.Run(log, n => ScreenCapture.CaptureScreenshot(folder + "/" + n + ".png")); HitCheck.Tell(log); BodyCheck.Tell(log); RunCheck.Tell(log); DomeCheck.Tell(log); LinCheck.Tell(log);
         // Everything as it was: four times Lin, Celeste and the places of the player.
         Arena.Mixed = false; Formation.Restore(saved); Arena.Forget(best); Hud.SetAuto(auto); Fx.Speed = speed; Weather.Set(sky); Arena.Restart(); for (int i = 0; i < 6; i++) yield return null; log.WriteLine($"columns, back to the normal team: {string.Join(" ", Hero.Team.ConvertAll(h => h.job + " " + h.Column))} {Say(Hero.Team.Count == 5 && Hero.Team.FindAll(h => h.job == Job.Warrior).Count == 4 && Hero.Team[4].job == Job.Healer)}"); Time.captureFramerate = 0;
     }
@@ -778,7 +778,7 @@ public class Autopilot : MonoBehaviour
         if (foe && foe.Alive) log.WriteLine(foe.Dizzy ? "status flinch: somebody else stunned it meanwhile, not judged" : $"status flinch: stunned {foe.Stunned}, control bar {(Hud.Drawn(foe).stun < 0 ? "hidden, ok" : "SHOWN, WRONG")}");
         Fighter[] both = { hero, foe }; string[] names = { "hero", "enemy" };
         // First everything at once.
-        for (int k = 0; k < 2; k++) if (both[k] && both[k].Alive) { var f = both[k]; var by = both[1 - k]; f.Ignite(by, 8, k == 0 ? 4 : 3); f.Poison(by, 9, k == 0 ? 4 : 3); f.Stagger(Vector3.zero, 2.4f); }
+        for (int k = 0; k < 2; k++) if (both[k] && both[k].Alive) { var f = both[k]; var by = both[1 - k]; f.Ignite(by, 0, 0); f.Ignite(by, 8, k == 0 ? 4 : 3); f.Poison(by, 9, k == 0 ? 4 : 3); f.Stagger(Vector3.zero, 2.4f); }
         yield return Wait(.3f); yield return Even(); Look("start"); yield return shot("status0");
         // A shorter stun changes nothing, a longer one takes over.
         for (int k = 0; k < 2; k++)
