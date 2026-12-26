@@ -107,7 +107,7 @@ public class Autopilot : MonoBehaviour
         for (int i = 0; i < 24; i++) yield return null; log.WriteLine($"triggered by a blow, guard {third.Guarding}, wait {third.Wait:0.0}"); yield return Shot("dome");
         s = At("great2"); yield return null; yield return null; log.WriteLine($"{s} without mana, calls {Hero.Calls}"); while (third.Guarding) yield return null; for (int i = 0; i < 26; i++) yield return null; yield return Shot("heal"); for (int i = 0; i < 26; i++) yield return null; yield return Shot("heal2"); log.WriteLine($"after the dome {third.Health:0}"); third.Fill(); yield return null; At("great2"); for (int i = 0; i < 40; i++) yield return null; log.WriteLine($"with mana: caller {(Hero.Caller ? Hero.Caller.name : "none")}, calls {Hero.Calls}, mana {third.Power * 100:0}"); yield return Shot("ultimate");
         yield return Status(log, Shot); yield return Flinches(log, Shot); yield return Embers(log, Shot);
-        yield return Slams(log); yield return Traces(log);
+        yield return Slams(log); yield return Leap(log); yield return Traces(log);
         yield return Taps("tap0", new Vector2(Screen.width * .5f, Screen.height * .56f), "auto", () => Hero.Auto);
         s = At("speed"); yield return null; log.WriteLine($"{s} {Fx.Speed}"); s = At("auto"); yield return null; log.WriteLine($"{s} {Hero.Auto}");
         s = At("pause"); yield return Shot("pause"); float held = Time.time; for (int i = 0; i < 10; i++) yield return null; log.WriteLine($"{s} {Fx.Paused}, time stands {Mathf.Approximately(held, Time.time)}"); yield return Taps("tap1", Hud.Where("shake"), "shake", () => FollowCam.Shaking);
@@ -244,6 +244,41 @@ public class Autopilot : MonoBehaviour
             log.WriteLine($"slam: after five holes {open} stay open, at most {peak} {(open == Crater.Most && peak <= Crater.Most ? "ok" : "WRONG")}, {seen} still seen while the oldest closes, {Crater.Seen} later {(Crater.Seen == Crater.Most ? "ok" : Arena.Round != fight ? "not judged, a new round closed them" : "WRONG")} (after {waited} pictures, {Hero.Slams - struck} slams meanwhile)"); Crater.Shut();
         }
         Hero.Plain = plain; Weather.Set(sky);
+    }
+
+    /// <summary>Dragon Flame from far off, from close by, and with nobody in reach: how far she leaps, where she lands, whom she hits, whether anything slides or jumps. Pictures of the far one. About 12 s.</summary>
+    IEnumerator Leap(StringWriter log)
+    {
+        static string Say(bool ok) => ok ? "ok" : "WRONG"; static float Gap(Vector3 a, Vector3 b) { a.y = b.y = 0; return (a - b).magnitude; }
+        bool plain = Hero.Plain, auto = Hero.Auto; int sky = Weather.Kind; Hero.Plain = true; Hero.Auto = false; Weather.Set(0);
+        foreach (string way in new[] { "far", "near", "out of reach" })
+        {
+            string said = "not tried, nobody was free for it";
+            for (int n = 0; n < 4 && said[0] == 'n'; n++)
+            {
+                yield return Busy(); Hero hero = null; for (int i = 0; i < 240 && !hero; i++) { bool Free(Hero h) => h && h.job == Job.Warrior && h.Alive && !h.Casting && !h.Safe && !h.Stunned && !h.Carried && !h.Firm; hero = Free(Hero.One) ? Hero.One : i > 60 ? Hero.Team.Find(Free) : null; if (!hero) yield return null; } if (!hero) break;
+                Foe nearest = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true } x && Mathf.Abs(x.transform.position.x) < Fighter.Edge && (!nearest || x.transform.position.x < nearest.transform.position.x)) nearest = x; if (!nearest) continue;
+                float want = way == "far" ? 6 : way == "near" ? .9f : 10; var goal = nearest.transform.position; bool turn = goal.x - want < -Fighter.Edge + .8f; if (turn) { foreach (var f in Fighter.All) if (f is Foe { Alive: true } x && x.transform.position.x > goal.x) goal = x.transform.position; } if (turn && goal.x + want > Fighter.Edge - .8f) continue;
+                foreach (var h in Hero.Team) h.Leave(1); hero.Put(new Vector3(goal.x + (turn ? want : -want), 0, Mathf.Clamp(goal.z, -1.5f, 2.3f))); yield return null; float least = 99; foreach (var f in Fighter.All) if (f is Foe { Alive: true }) least = Mathf.Min(least, Gap(f.transform.position, hero.transform.position));
+                var from = hero.transform.position; var last = from; int before = Hero.Slams, holes = Crater.Seen, shot = 0; Vector3 aim = default; bool aimed = false, moved = false, outside = false; float floor = 0, fast = 0, turned = 0, over = 0, start = Time.time, angle = 0; var look = hero.Aim; hero.Show(5); float height = 0; var first = hero.Aim;
+                float[] when = { .26f, .64f, .92f }; Vector3 view = Camera.main.transform.position; float swing = 0;
+                while (Hero.Slams == before && Time.time - start < 3 && hero.Alive)
+                {
+                    yield return null; float dt = Mathf.Max(.0001f, Time.deltaTime), u = hero.Leapt; var at = hero.transform.position; float step = Gap(at, last); last = at; if (Hero.Slams != before) break; if (u is >= 0 and < .15f) floor += step; fast = Mathf.Max(fast, step / dt);
+                    if (u > .2f) { turned = Mathf.Max(turned, Vector3.Angle(look, hero.Aim)); angle = Mathf.Max(angle, Vector3.Angle(first, hero.Aim)); } look = hero.Aim; if (hero.Aimed) { if (!aimed) { aimed = true; aim = hero.Landing; } else moved |= Gap(aim, hero.Landing) > .001f; } outside |= Mathf.Abs(at.x) > Fighter.Edge || at.z < Fighter.Front_ || at.z > Fighter.Back;
+                    height = Mathf.Max(height, Gap(at, from)); over = Mathf.Max(over, Mathf.Min(Gap(at, from), Gap(at, hero.Landing))); var now = Camera.main.transform.position; swing = Mathf.Max(swing, (now - view).magnitude); view = now;
+                    if (way == "far" && shot < 3 && u >= when[shot]) ScreenCapture.CaptureScreenshot($"{folder}/leap{shot++}.png");
+                }
+                if (Hero.Slams == before) { said = hero.Alive ? "WRONG, she never landed" : "not tried, she fell"; continue; }
+                float took = Time.time - start; var land = hero.transform.position; var mid = land + hero.Aim * .5f; int hit = 0, near = 0, missed = 0; foreach (var f in Fighter.All) if (f is Foe x && (x.Alive || Gap(x.transform.position, mid) < 3.6f)) { bool there = Gap(x.transform.position, mid) < 3.2f; if (there) near++; if (x.Alive && x.Dizzy && x.Burning) hit++; else if (there && x.Alive && !x.Safe) missed++; }
+                bool hole = false; for (int i = 0; i < 24; i++) { yield return null; hole |= Crater.At(mid); if (way == "far" && i == 7) ScreenCapture.CaptureScreenshot($"{folder}/leap{shot++}.png"); } float slid = Gap(hero.transform.position, land), body = 9; foreach (var f in Fighter.All) if (f != hero && f.Alive && !f.Carried && !f.Safe) body = Mathf.Min(body, Gap(f.transform.position, hero.transform.position));
+                float leapt = Gap(land, from); bool right = way == "far" ? leapt > 3 : way == "near" ? leapt < 7.1f : leapt > 6;
+                said = $"nearest enemy {least:0.0} m away, leapt {leapt:0.0} m {Say(right && leapt < 7.6f)}, arc {over:0.0} m {Say(over > .3f)}, {Gap(land, aim):0.00} m from the aim {Say(aimed && Gap(land, aim) < .05f)}, aim fixed in the fall {Say(!moved)}, {took:0.00} s {Say(took is > .9f and < 1.9f)}; {near} enemies stood there, {hit} stunned and burning, {missed} untouched, the others fell {Say(missed == 0 && (near > 0 || way == "out of reach"))}; on the floor {floor:0.00} m {Say(floor < .05f)}, after landing {slid:0.00} m {Say(slid < .05f)}, at most {fast:0.0} m/s {Say(fast < 26)}, turns {turned:0} degrees a picture {Say(turned < 12)}, {angle:0} in all; inside the court {Say(!outside)}, nobody closer than {body:0.00} m {Say(body > .3f)}, crater {(hole ? "at the place, ok" : "NOT THERE, wrong")}, camera at most {swing:0.00} m a picture {Say(swing < .5f)}";
+                for (int i = 0; i < 60; i++) yield return null;
+            }
+            log.WriteLine($"leap, {way}: {said}");
+        }
+        Hero.Plain = plain; Hero.Auto = auto; Weather.Set(sky);
     }
 
     /// <summary>The three columns: the rule, the page, the places at the start of a round, and with a mixed team what every class does. The fight of the mixed team lasts less than 10 s; what was saved before is put back at the end.</summary>
