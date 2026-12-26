@@ -56,16 +56,17 @@ Shader "Game/Stone"
             V vert(A i) { V o; o.w = Place(i); o.p = TransformWorldToHClip(o.w); o.n = TransformObjectToWorldNormal(i.n); o.c = i.c; o.uv = i.uv; o.size = i.size; return o; }
             half4 frag(V i) : SV_Target
             {
-                half s = SAMPLE_TEXTURE2D(_Brush, sampler_Brush, i.uv * .55).r * 2 - 1; float3 n = normalize(i.n);
+                half s = SAMPLE_TEXTURE2D(_Brush, sampler_Brush, i.uv * .55).r * 2 - 1; float3 n = dot(i.n, i.n) > 1e-6 ? normalize(i.n) : float3(0, 1, 0);          // the tips of leaves have no direction
                 int kind = round(i.size.w); half3 base = i.c.rgb * (1 + s * (kind == 6 ? .2 : .55)), glow = Surface(kind, i.uv, i.size.xy, s, base);
-                float turn = dot(n, float3(.5, .62, -.6)) - .12 + s * .45, soft = fwidth(turn) + .16;
+                float turn = dot(n, _Sun.xyz) - .06 + s * .45, soft = fwidth(turn) + .16;
                 half lit = smoothstep(-soft, soft, turn), high = smoothstep(.62, .62 + soft, turn);
-                half3 o = base * lerp(half3(.50, .49, .66), half3(1.02, .98, .94), lit); o += base * high * half3(.30, .20, .08);           // violet shadow, gold light
+                half snow = Cover(i.w, n.y); base = lerp(base, half3(.56, .63, .74), snow * .92) * lerp(1, .80, _Air.y); float open = Open(i.w);
+                half3 o = base * (_SkyTone.rgb * lerp(.62, .92, n.y * .5 + .5) + _SunTone.rgb * open * (lit * 1.05 + high * .30) + half3(.18, .22, .42) * _Air.w);           // the sky lights everything, the sun only what looks to it
                 float2 e = min(i.uv, i.size.xy - i.uv); float side = min(e.x, e.y);
-                if (kind == 0 || kind == 3) o = lerp(o, base * 1.45 + .03, step(side, .014 + s * .045) * (.08 + .25 * lit));
+                if (kind == 0 || kind == 3) o = lerp(o, base * 1.45 + .03, step(side, .014 + s * .045) * (.08 + .25 * lit * open));
                 o *= lerp(.72, 1, smoothstep(-.2, 1.4, i.w.y));                                                    // darker towards the ground
                 o += i.c.rgb * half3(1.4, .42, .10) * saturate(.5 - n.y) * exp(-max(0, i.w.y) * 2.4) * .35;        // glow of the lava from below
-                o = lerp(o, half3(.55, .63, .77) * (.70 + .30 * lit), Cover(i.w, n.y) * .92) * lerp(1, .74, _Air.y); o += _Air.y * smoothstep(.7, 1, n.y) * base * half3(.35, .42, .55); o = o * Above(i.w) + (base + .02) * Pools(i.w, n) * 1.3;
+                o += _Air.y * smoothstep(.7, 1, n.y) * base * (_SkyTone.rgb * .35 + _SunTone.rgb * open * .5); o += (base + .02) * Pools(i.w, n) * 1.3;
                 o = lerp(i.c.rgb * 2.2, o, i.c.a) + glow;
                 return half4(Air(o, i.w), 1);
             }

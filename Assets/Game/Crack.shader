@@ -15,7 +15,8 @@ Shader "Game/Crack"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Noise.hlsl"
             #include "Lava.hlsl"
-            float4 _Burst;
+            float4 _Burst; half _Cold;                     // _Cold 1: struck by lightning, it glows blue
+            half3 Heat(float h) { return _Cold > .5 ? lerp(lerp(half3(.05, .07, .42), half3(.22, .42, 1.5), smoothstep(0, .5, h)), half3(1.3, 1.6, 2.1), smoothstep(.45, 1, h)) : Lava(h); }
             struct V { float4 p : SV_POSITION; float2 uv : TEXCOORD0; };
             V vert(float4 p : POSITION, float2 uv : TEXCOORD0) { V o; o.p = TransformObjectToHClip(p.xyz); o.uv = uv * 2 - 1; return o; }
             float2 Spot(float2 c) { return float2(Hash(c + _Burst.z), Hash(c.yx + 7.3 + _Burst.z)) * .8 + .1; }
@@ -28,8 +29,8 @@ Shader "Game/Crack"
                 float front = _Burst.x * 1.05, wide = lerp(.17, .015, saturate(r / max(front, .01))) * lerp(1, .35, cool), e = fwidth(gap) + .004;
                 float on = step(r + (n - .5) * .25, front), line_ = smoothstep(wide + e, wide - e, gap) * on, heat = saturate(1.25 - r * .9 - cool * 1.5 + (n - .5) * .5), halo = smoothstep(wide * 3.5 + .06, 0, gap) * on * heat;
                 half burnt = smoothstep(1, .35, r + (n - .5) * .5) * .62 * on * (1 - smoothstep(.7, 1, cool));
-                half3 lava = Lava(.10 + .78 * heat * heat);
-                half a = max(burnt, line_ * (1 - smoothstep(.75, 1, cool))); half3 c = half3(.045, .03, .035) * burnt * (1 - line_) + lava * line_ * (1 - smoothstep(.75, 1, cool)) + Lava(.24) * halo * .6 * (1 - line_);
+                half3 lava = Heat(.10 + .78 * heat * heat);
+                half a = max(burnt, line_ * (1 - smoothstep(.75, 1, cool))); half3 c = half3(.045, .03, .035) * burnt * (1 - line_) + lava * line_ * (1 - smoothstep(.75, 1, cool)) + Heat(.24) * halo * .6 * (1 - line_);
                 return half4(lerp(c, a, _Impact), a);
             }
             ENDHLSL

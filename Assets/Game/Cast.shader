@@ -15,12 +15,12 @@ Shader "Game/Cast"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Noise.hlsl"
             #include "Light.hlsl"
-            struct V { float4 p : SV_POSITION; float up : TEXCOORD0; };
+            struct V { float4 p : SV_POSITION; float up : TEXCOORD0; float3 w : TEXCOORD1; };
             V vert(float4 p : POSITION)
             {
-                float3 w = TransformObjectToWorld(p.xyz); float y = clamp(w.y, 0, 1.7); w.x -= y * .42; w.z += y * .55; w.y = .010; V o; o.p = TransformWorldToHClip(w); o.up = y; return o;
+                float3 w = TransformObjectToWorld(p.xyz); float y = clamp(w.y, 0, 1.7); float2 off = -_Sun.xz / max(_Sun.y, .3), away = (w.xz - _Strike.xz) * .4; off = lerp(off, away / max(1, length(away)), saturate(_Strike.w * 1.4)); w.xz += off * y; w.y = .010; V o; o.p = TransformWorldToHClip(w); o.up = y; o.w = w; return o;
             }
-            half4 frag(V i) : SV_Target { return half4(1 - (1 - half3(.44, .42, .56)) * lerp(1, .55, saturate(i.up / 1.7)) * lerp(.45, 1, _Air.x), 1); }
+            half4 frag(V i) : SV_Target { return half4(1 - (1 - half3(.44, .42, .56)) * lerp(1, .55, saturate(i.up / 1.7)) * max(.30 + .70 * Open(i.w) * saturate(dot(_SunTone.rgb, .9)), _Strike.w * .8), 1); }
             ENDHLSL
         }
     }

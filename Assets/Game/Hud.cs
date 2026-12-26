@@ -276,9 +276,9 @@ public class Hud : MonoBehaviour
         var line = At(p, 50, 530, 560, 72); places["shake"] = line; Flat(line, new Color(.86f, .875f, .895f)).Round(6); Word(At(line, 24, 0, 300, 72), "Screen shake", 26, Ink, dark: false); var rail = Flat(At(line, 446, 17, 84, 38), Lead).Round(19); var dot = Flat(At(line, 450, 21, 30, 30), Color.white).Round(15); var word = Word(At(line, 370, 0, 60, 72), "", 24, Lead, TextAnchor.MiddleRight, dark: false);
         void Show() { bool on = FollowCam.Shaking; rail.color = on ? Fire : Hair; dot.rectTransform.anchoredPosition = new Vector2(on ? 496 : 450, -21); word.text = on ? "On" : "Off"; } Show(); OnTap(Flat(At(line, 0, 0, 560, 72), Clear), () => { FollowCam.Shaking = !FollowCam.Shaking; Show(); });
         // The four weathers. The soft picture behind the panel shows the choice at once.
-        Word(At(p, 74, 616, 300, 34), "Weather", 25, Lead, dark: false); var plates_ = new Slab[4]; var words = new Text[4];
-        for (int i = 0; i < 4; i++) { int k = i; var r = At(p, 50 + i * 142, 656, 134, 84); places["weather" + i] = r; plates_[i] = Flat(At(r, 0, 0, 134, 84), Color.white).Round(10); Flat(At(r, 0, 0, 134, 84), Hair).Round(10).Line(1.5f); words[i] = Word(At(r, 0, 0, 134, 84), Weather.Names[i], 25, Ink, TextAnchor.MiddleCenter, true, false); OnTap(Flat(At(r, 0, 0, 134, 84), Clear), () => { Weather.Set(k); Pick(); Blur(); }); }
-        void Pick() { for (int i = 0; i < 4; i++) { bool on = i == Weather.Kind; plates_[i].color = on ? Fire : Color.white; words[i].color = on ? Color.white : Ink; } } Pick();
+        Word(At(p, 74, 616, 300, 34), "Weather", 25, Lead, dark: false); var plates_ = new Slab[5]; var words = new Text[5];
+        for (int i = 0; i < 5; i++) { int k = i; var r = At(p, 50 + i * 113.5f, 656, 106, 84); places["weather" + i] = r; plates_[i] = Flat(At(r, 0, 0, 106, 84), Color.white).Round(10); Flat(At(r, 0, 0, 106, 84), Hair).Round(10).Line(1.5f); words[i] = Word(At(r, 0, 0, 106, 84), Weather.Names[i], 22, Ink, TextAnchor.MiddleCenter, true, false); OnTap(Flat(At(r, 0, 0, 106, 84), Clear), () => { Weather.Set(k); Pick(); Blur(); }); }
+        void Pick() { for (int i = 0; i < 5; i++) { bool on = i == Weather.Kind; plates_[i].color = on ? Fire : Color.white; words[i].color = on ? Color.white : Ink; } } Pick();
     }
 
     static void Again() { Fx.Paused = false; Arena.Restart(); }

@@ -29,15 +29,18 @@ Shader "Game/Floor"
                 if (_Size.x > 9) o = lerp(dot(o, half3(.3, .59, .11)), o, .68) * half3(.80, .81, .84);                // duller and darker than the fighters, as in League of Legends
                 else o *= lerp(half3(.62, .56, .66), half3(1.04, 1, .96), smoothstep(-2.3, .2, i.w.z));
                 o = lerp(o, f.rgb * (1.9 + .45 * sin(t * 1.7 + i.w.x * 1.3) + .3 * sin(t * 3.1 - i.w.x * 2.9 + i.w.z * 2)), fire);
-                half3 light = Above(i.w), pools = Pools(i.w, float3(0, 1, 0));
+                half3 light = Above(i.w, float3(0, 1, 0)), pools = Pools(i.w, float3(0, 1, 0));
                 if (_Size.x > 9)
                 {
                     half snow = Cover(i.w, 1) * smoothstep(.0, .16, .30 - dot(f.rgb, .33) + Noise(i.w.xz * 5) * .10); float wet = _Air.y; o = lerp(o, half3(.52, .60, .74), snow * .90);
                     if (wet > .01)
                     {
                         // Wet stone is darker and shines; in the low places water stands: it shows the sky and the fires upside down.
-                        float n = Noise(i.w.xz * .62 + 3) * .7 + Noise(i.w.xz * 2.1) * .3, pool = smoothstep(.585, .625, n + (.12 - dot(f.rgb, .33)) * .25) * wet, rings = Rings(i.w.xz * 1.7, t) + Rings(i.w.xz * 2.3 + 9.4, t + .4); o *= lerp(1, .70, wet);
-                        float2 q = i.w.xz + (Noise(i.w.xz * 5 + t * 1.3) - .5) * .16 + rings * .05; half3 mirror = lerp(half3(.05, .075, .11), half3(.20, .26, .34), smoothstep(.35, .75, Noise(q * float2(.5, 1.1) + t * .05))) + half3(.12, .15, .26) * _Air.w;
+                        float n = Noise(i.w.xz * .62 + 3) * .7 + Noise(i.w.xz * 2.1) * .3, pool = smoothstep(.585, .625, n + (.12 - dot(f.rgb, .33)) * .25) * wet, rings = Rings(i.w.xz * 1.7, t) + Rings(i.w.xz * 2.3 + 9.4, t + .4); o *= lerp(1, .78, wet);
+                        float2 q = i.w.xz + (Noise(i.w.xz * 5 + t * 1.3) - .5) * .16 + rings * .05; half3 mirror = lerp(_SkyTone.rgb * half3(.10, .12, .15), _SkyTone.rgb * .20 + _SunTone.rgb * .36, smoothstep(_Cloud.z - .16, _Cloud.z + .16, Noise(q * float2(.5, .9) + _Cloud.xy * 3) * .8 + .1)) + half3(.12, .15, .26) * _Air.w;
+                        // The moon or a low sun itself, mirrored: a disc in calm water, a trail of glitter where drops stir it.
+                        float3 look = normalize(i.w - _WorldSpaceCameraPos); float2 stir = (float2(Noise(i.w.xz * 7 + t * 1.1), Noise(i.w.zx * 7 - t * .9 + 5)) - .5) * .07 + rings * .03; float3 back = normalize(float3(look.x + stir.x, -look.y, look.z + stir.y)); float hit = saturate(dot(back, _Sun.xyz));
+                        mirror += _SunTone.rgb * (pow(hit, 1400) * 7 + pow(hit, 90) * .8);
                         for (int k = 0; k < 6; k++)
                         {
                             float2 d = Lamps[k].xz - float2(0, 2.6) - q; mirror += half3(1.25, .56, .15) * exp(-d.x * d.x * 2.4 - d.y * d.y * .32);

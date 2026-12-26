@@ -406,7 +406,7 @@ public static class Setup
         var game = new GameObject("Game");
         game.AddComponent<TouchPad>();
         var fx = game.AddComponent<Fx>(); fx.glow = Mat("Glow", "Game/Glow", _ => { }); fx.rock = Mat("Rock", "Game/Rock", _ => { }); fx.cel = Mat("Cel", "Game/Cel", _ => { }); fx.fume = Mat("Smoke", "Game/Smoke", _ => { }); fx.fire = Mat("Fire", "Game/Puff", m => { m.SetFloat("_Heat", 1); m.SetFloat("_Lump", .13f); }); fx.flame = Mat("Fire flame", "Game/Fire", _ => { }); fx.shell = Mat("Barrier", "Game/Shell", _ => { }); fx.molten = Mat("Molten", "Game/Molten", _ => { }); fx.dome = Mat("Dome", "Game/Dome", _ => { }); fx.crack = Mat("Crack", "Game/Crack", _ => { }); fx.soft = Mat("Soft", "Game/Soft", _ => { }); fx.puff = Mat("Puff", "Game/Puff", m => m.SetFloat("_Lump", .05f));
-        var weather = game.AddComponent<Weather>(); weather.drops = Mat("Rain", "Game/Rain", _ => { }); weather.bolt = Mat("Bolt", "Game/Bolt", _ => { });
+        var weather = game.AddComponent<Weather>(); weather.drops = Mat("Rain", "Game/Rain", _ => { }); weather.bolt = Mat("Bolt", "Game/Bolt", _ => { }); weather.beam = Mat("Beam", "Game/Beam", _ => { });
         var arena = game.AddComponent<Arena>(); arena.foe = foe; arena.hero = hero;
         if (!File.Exists(Faces.Path)) Faces.Sheet();
         var hud = game.AddComponent<Hud>(); hud.icons = Faces.Load("Assets/UI/icons.png"); hud.faces = Faces.Load(Faces.Path); hud.page = Faces.Load("Assets/UI/page.png"); hud.plates = Mat("Slab", "Game/Slab", _ => { }); hud.skills = Faces.Load("Assets/UI/skills.png"); hud.heavy = AssetDatabase.LoadAssetAtPath<Font>("Assets/UI/Fonts/Roboto-Bold.ttf"); hud.plain = AssetDatabase.LoadAssetAtPath<Font>("Assets/UI/Fonts/Roboto-Medium.ttf");

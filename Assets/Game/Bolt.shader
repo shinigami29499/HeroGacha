@@ -14,7 +14,7 @@ Shader "Game/Bolt"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             struct V { float4 p : SV_POSITION; float2 uv : TEXCOORD0; half4 c : COLOR; };
             V vert(float4 p : POSITION, float2 uv : TEXCOORD0, half4 c : COLOR) { V o; o.p = TransformObjectToHClip(p.xyz); o.uv = uv; o.c = c; return o; }
-            half4 frag(V i) : SV_Target { float r = abs(i.uv.y * 2 - 1); return half4((half3(.30, .34, .85) * exp(-r * r * 7) * .5 + half3(.95, 1.0, 1.25) * smoothstep(.20, .06, r)) * i.c.a * smoothstep(1, .8, r), 1); }
+            half4 frag(V i) : SV_Target { float r = abs(i.uv.y * 2 - 1); half3 c = half3(.20, .22, .95) * exp(-r * r * 6) * .34 + half3(.42, .55, 1.6) * exp(-r * r * 60) * .9 + half3(1.5, 1.6, 1.9) * smoothstep(.11, .04, r); return half4(c * i.c.a * i.c.a * smoothstep(1, .75, r), 1); }
             ENDHLSL
         }
     }

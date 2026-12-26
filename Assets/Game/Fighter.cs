@@ -307,6 +307,8 @@ public class Fighter : MonoBehaviour
         return p;
     }
 
+    Vector4 light_, drop_; bool shone;
+
     void LateUpdate()
     {
         Flip();
@@ -318,6 +320,9 @@ public class Fighter : MonoBehaviour
         float shake = freeze > 0 && stun > 0 ? (Time.frameCount / 2 % 2 * 2 - 1) * Mathf.Min(.06f, .02f + freeze * .22f) : 0;
         place.SetVector("_Stand", new Vector4(transform.position.x, transform.position.z, shake, stretch));
         place.SetFloat("_Gone", gone);
+        // The light where they stand: sun or moon if there is a gap in the clouds, else the nearest fire, or a lightning.
+        Weather.Lit(transform.position, out var way, out var tone, out var drop); float soft = shone ? 1 - Mathf.Exp(-9 * Time.deltaTime) : 1; shone = true; light_ = Vector4.Lerp(light_, way, soft); drop_ = Vector4.Lerp(drop_, drop, soft);
+        place.SetVector("_Key", light_); place.SetVector("_KeyTone", tone); place.SetVector("_Drop", drop_);
         foreach (var s in skins) s.SetPropertyBlock(place);
         Burn(); Scorch();
         if (echo) { echo = false; Fx.Echo(this, Tone, strike.weight); }

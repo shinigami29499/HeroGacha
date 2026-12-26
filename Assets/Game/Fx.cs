@@ -292,10 +292,19 @@ public class Fx : MonoBehaviour
         for (int i = 0; i < count; i++) one.smoke.Emit(new ParticleSystem.EmitParams { position = at + Random.insideUnitSphere * size - FollowCam.Near * .35f, velocity = Vector3.up * Random.Range(.7f, 1.5f) + Random.insideUnitSphere * .35f, startSize = size * Random.Range(.9f, 1.7f), startLifetime = Random.Range(1.1f, 1.9f), startColor = Color.Lerp(new Color(.26f, .23f, .27f), new Color(.40f, .35f, .38f), Random.value), rotation3D = Random.insideUnitSphere * 180 }, 1);
     }
 
-    /// <summary>The floor bursts: cracks run out from the spot, glow, and cool down.</summary>
-    IEnumerator Burst_(Vector3 foot, float size)
+    /// <summary>Lightning has struck the floor: slabs burst and glow blue, stones and sparks fly, steam and dust roll outwards.</summary>
+    public static void Struck(Vector3 foot, bool wet)
     {
-        var look = new MaterialPropertyBlock(); float own = Mathf.Floor(Random.Range(0, 50f)); foot.y = .02f;
+        if (!one) return; one.StartCoroutine(one.Burst_(foot, 1.7f, true)); var up = foot + Vector3.up * .15f;
+        Blaze.Burst(up, Vector3.up, 12, 1.0f, .5f, true); for (int i = 0; i < 9; i++) { float w = i * .698f; var d = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)); Dust(foot + d * .5f, d * 2.4f, 2); }
+        for (int i = 0; i < 14; i++) one.rocks.Emit(new ParticleSystem.EmitParams { position = up + Random.insideUnitSphere * .3f, velocity = new Vector3(Random.Range(-2.6f, 2.6f), Random.Range(2.6f, 5.8f), Random.Range(-2.2f, 1.6f)), startSize = Random.Range(.06f, .17f), startLifetime = Random.Range(.6f, 1f), startColor = new Color(.5f, .7f, 1.4f), rotation3D = Random.insideUnitSphere * 360, angularVelocity3D = Random.insideUnitSphere * 700 }, 1);
+        Puffs(up, wet ? 9 : 5, .42f); FollowCam.Kick(.34f);
+    }
+
+    /// <summary>The floor bursts: cracks run out from the spot, glow, and cool down.</summary>
+    IEnumerator Burst_(Vector3 foot, float size, bool cold = false)
+    {
+        var look = new MaterialPropertyBlock(); float own = Mathf.Floor(Random.Range(0, 50f)); foot.y = .02f; if (cold) look.SetFloat("_Cold", 1);
         for (float t = 0; t < 2.7f; t += Time.deltaTime)
         {
             look.SetVector(Age, new Vector4(1 - Mathf.Pow(1 - Mathf.Min(1, t / .22f), 3), Mathf.InverseLerp(.4f, 2.7f, t), own, 0));
