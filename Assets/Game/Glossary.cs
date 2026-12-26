@@ -21,7 +21,7 @@ public static class Glossary
         // what happens to a body
         E("stun", "Stun", "star", Stun, "Unable to act."),
         E("mini", "Mini stun", "hammer", Stun, "Interrupts the current action."),
-        E("knock", "Knock away", "hammer", Event, "Thrown back."),
+        E("knock", "Knock away", "hammer", Event, "Thrown to the ground. Unable to act until up again. Giants stay standing."),
         E("push", "Push away", "speed", Event, "Moved back, without falling."),
         E("pull", "Drag", "again", Event, "Pulled to one point."),
         E("burn", "Burn", "burn", Burn, "Takes damage every second for each burn level. Every [n:@burnstep] stacks become 1 level. New burn restarts the time. Each hero's burn counts on its own."),
@@ -31,18 +31,18 @@ public static class Glossary
         E("evade", "Evade", "vanish", Event, "Avoids a hit. No damage taken."),
         E("safe", "Invulnerable", "wall", Event, "Cannot be damaged."),
         E("immune", "Immune", "lock", Event, "Unaffected by the named effect."),
-        E("less", "Less damage taken", "knight", Event, "Hits deal less damage. Burn and poison are unchanged."),
+        E("less", "Less damage taken", "knight", Event, "Reduces damage from hits. Burn and poison are unchanged."),
         // health
         E("heal", "Heal", "healer", Heal, "Restores lost health."),
         E("regen", "Healing", "aura", Heal, "Restores health every second."),
-        E("leech", "Life steal", "heart", Heal, "Damage dealt restores health."),
+        E("leech", "Life steal", "heart", Heal, "Restores health from damage dealt."),
         E("revive", "Revive", "rebirth", Heal, "Returns a fallen hero to the fight."),
         E("weak", "Lowest health", "health", Strong, "The smallest percentage of health left."),
         // blows
         E("counter", "Counter", "fist", Event, "Strikes back after a block or an evade."),
-        E("crit", "Critical hit", "power", Number, "Deals extra damage. Burn and poison are never critical."),
+        E("crit", "Critical hit", "power", Number, "Increases the damage of a hit. Burn and poison are never critical."),
         E("point", "Weak point", "hunt", Number, "Hits here are always critical."),
-        E("more", "More damage", "hammer", Number, "Deals extra damage."),
+        E("more", "More damage", "hammer", Number, "Increases damage dealt."),
         E("speed", "Attack speed", "fangs", Strong, "How fast attacks follow each other."),
         E("stacks", "Stacks", "bless", Strong, "The same effect, added up."),
         // where

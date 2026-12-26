@@ -4,30 +4,30 @@ One session writes all of them: `Kit.cs` and `Celeste.cs` (skills), `Glossary.cs
 
 ## Ground rules
 
-Learned from League of Legends (Riot's own ability texts), Slay the Spire and writing on keywords in card games. The owner's words of 27 December 2026 come first.
+Learned from Chaos Zero Nightmare (cards: the number first, one effect to a line, nothing else), Arknights (terms: "Unable to ...", plus and minus signs) and Epic Seven (states: "Unaffected by ..."). The owner chose these three on 27 December 2026; the owner's own words come before them.
 
 **Explanation** (opens on press and hold): what a word means in the whole game.
 
-1. Say what it does, nothing else. One sentence, 2 to 8 words: "Unable to act." Only a word with rules of its own, like burn, gets more, four short sentences at most.
+1. Only the effect, 2 to 8 words: "Unable to act." Only a word with rules of its own, like burn, gets more, four short sentences at most.
 2. Never what one sees anyway: no stars, no bars, no colours.
-3. Never how long, how much or how likely. Never a hero or a skill. (Rules of the word itself may hold a number: 5 stacks become 1 level.)
+3. Never how long, how much or how likely. Never a hero or a skill. (A rule of the word itself may hold a number: 5 stacks become 1 level.)
 4. Do not explain the word with itself, and give no examples.
 5. A new word only if at least two skills could use it.
 
 **Skill text**: what is special here.
 
-1. Start with the verb. The hero is the one who acts: "Leaps", "Deals", "Stuns", never "Enemies are stunned by".
-2. The trigger stands first, in colour, with a colon: "After a block:". A skill the player can touch tells its effect first.
-3. The number stands beside its effect: "Stuns for 2.4 s", "Deals 34 damage".
-4. Over time, always the same way: "2 damage/sec for 6 s", "heals 5 health/sec for 4 s". The rate first, then the time. Never a sum the player has to divide.
-5. The number the player sees is finished: no sum to work out. It is the usual damage, before stacks and other bonuses.
-6. One line, one thing that happens, in the order in which it happens.
-7. One word for one thing, the same as over the heads (`Texts.cs`). Use the known word, do not describe it again.
-8. Same effect, same sentence, in every skill.
-9. No flowery words, nothing vague ("briefly", "massive"). If it can be left out and nobody misses it, leave it out.
+1. One effect, one line, in the order in which it happens.
+2. The number first, then what it is, then who gets it: "34 damage to enemies around the impact", "1 burn stack". No "deals", no "applies".
+3. The trigger stands before it, in colour, with a colon: "On hit:", "After a block:", "When it ends:".
+4. What goes up or down gets a sign: "+5% attack speed", "-40% damage taken".
+5. A state is a verb with its time: "stuns for 2.4 s". The hero is always the one who acts.
+6. Over time, always the same way: "2 damage/sec for 6 s", "heals 5 health/sec for 4 s". Never a sum the player has to divide.
+7. A chance is a number and a word: "40% evade chance".
+8. Same effect, same words, in every skill, and the same as over the heads (`Texts.cs`).
+9. How it looks does not belong here. If nobody misses a word, it goes.
 10. Nothing false. If a rule and a text disagree, the rule counts.
 
-Percent of health is always a part of the full health.
+Damage is the usual number, before stacks and other bonuses. Percent of health is always a part of the full health.
 
 ## Notation
 
@@ -92,7 +92,8 @@ No icon: mini stun, knock away and drag are over at once; Gentle Flame is always
 | Stacks: every hit adds one, up to 12. (one skill of Lin's) | The same effect, added up. |
 | Burns for 6 s, 2 health a second. | 1 burn level: 2 damage/sec for 6 s. |
 | Heals 20 health in 4 s. | Heals 5 health/sec for 4 s. |
-| Enemies around the impact take 34 damage. They are stunned for 2.4 s. | Deals 34 damage around the impact and stuns for 2.4 s. |
+| Enemies around the impact take 34 damage. They are stunned for 2.4 s. | 34 damage to enemies around the impact. Stuns for 2.4 s. |
+| 30% less damage taken | -30% damage taken |
 
 ## A new hero
 

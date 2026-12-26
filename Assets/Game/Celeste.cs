@@ -86,9 +86,9 @@ public class Celeste
     public static readonly (string name, string tag, string text)[] Texts =
     {
         ("Third Light", "Passive", "[on:Every third attack:] [heal:heals] the ally with the [weak:lowest health] by [n:@third%].\n[dim:Heals herself only if nobody else is hurt.]"),
-        ("Sanctuary", "Skill", "Petals cover her and the ally in most danger for [n:@shelter s]. They [block:block] all hits.\n[knock:Knocks away] and [stun:stuns] [near m=@shelterwide:nearby enemies] for [n:@shelterstun s]. They lose their target.\n[on:Used when] an enemy reaches her, threatens an ally below [n:@shelterhurt%] health, or is near after [n:@shelteridle s] unused."),
+        ("Sanctuary", "Skill", "Petals cover her and the ally in most danger for [n:@shelter s]. [block:Blocks] all hits.\n[knock:Knocks away] and [stun:stuns] [near m=@shelterwide:nearby enemies] for [n:@shelterstun s]. They lose their target.\n[on:Used when:] an enemy reaches her, threatens an ally below [n:@shelterhurt%] health, or is near after [n:@shelteridle s] unused."),
         ("Unbroken Vow", "Passive", "[on:At @vowfirst% and @vowsecond% health:] [safe:invulnerable] for [n:@vowsafe s].\n[knock:Knocks away] and [stun:stuns] [near m=@vowwide:nearby enemies] for [n:@vowstun s].\n[dim:Each once every @vowrest s.]"),
-        ("Return to Light", "Ultimate", "[on:If an ally is down:] [revive:revives] one with [n:@back%] health.\n[on:Otherwise:] [heal:heals] the ally with the [weak:lowest health] by [n:@grace%].\n[on:Then for @light s:] [n:@lightguard%] [less:less damage taken] and [heal:heals] [n:@lightmend% health/sec]."),
+        ("Return to Light", "Ultimate", "[on:If an ally is down:] [revive:revives] one with [n:@back%] health.\n[on:Otherwise:] [heal:heals] the ally with the [weak:lowest health] by [n:@grace%].\n[on:Then for @light s:] [n:-@lightguard%] [less:damage taken], [heal:heals] [n:@lightmend% health/sec]."),
         ("Gentle Flame", "Healer passive", "[heal:Heals] herself by [n:@mend% health/sec]."),
     };
 }
