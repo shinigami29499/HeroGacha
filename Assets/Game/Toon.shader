@@ -22,6 +22,7 @@ Shader "Game/Toon"
         _Cover ("Undershirt closes the neckline", Range(0,1)) = 0
         _Shine ("Band of light on the hair", Range(0,1)) = 0
         _Stand ("Figure: x, row in depth, shake sideways, stretch upwards", Vector) = (0,0,0,0)
+        _Gone ("Dissolved", Range(0,1)) = 0
         _Front ("Pulled to the front, metres", Range(0,.05)) = 0
     }
     SubShader
@@ -32,7 +33,7 @@ Shader "Game/Toon"
         #include "Noise.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         CBUFFER_START(UnityPerMaterial)
-        float4 _BaseMap_ST; half4 _Tint, _Shade, _Accent, _Plain, _Rim, _Crack; half _Grade, _Dye, _Void, _Dense, _Eye, _Fighter, _Cutoff, _Line, _Face, _Cover, _Shine; float _Front; float4 _Stand;
+        float4 _BaseMap_ST; half4 _Tint, _Shade, _Accent, _Plain, _Rim, _Crack; half _Grade, _Dye, _Void, _Dense, _Eye, _Fighter, _Cutoff, _Line, _Face, _Cover, _Shine; float _Front, _Gone; float4 _Stand;
         CBUFFER_END
 
         // Fighters are drawn almost as a flat picture seen from the side, whatever the camera does.
@@ -53,6 +54,13 @@ Shader "Game/Toon"
             c = lerp(c, _Accent.rgb * (.35 + c.r * 1.3), red);
             half strong = smoothstep(.25, .6, (top - low) / max(top, .01));
             return lerp(c, lerp(_Plain.rgb * light, _Accent.rgb * (.25 + top * .85), strong), _Grade);
+        }
+
+        // A beaten enemy falls apart in torn flakes. Returns what is left at this spot, 0 = just gone.
+        float Left(float3 w)
+        {
+            float left = _Gone > 0 ? Noise(w.xy * 9) * .7 + Noise(w.xy * 27) * .3 - _Gone * 1.02 : 1;
+            clip(left); return left;
         }
         ENDHLSL
 
@@ -77,6 +85,7 @@ Shader "Game/Toon"
             {
                 half4 c = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
                 clip(c.a - _Cutoff);
+                float left = Left(i.w);
                 float3 n = normalize(i.n), v = _Fighter > .5 ? float3(0, 0, -1) : normalize(GetWorldSpaceViewDir(i.w));
                 half edge = 1 - saturate(dot(n, v));
                 if (_Impact > .5) return half4(_Fighter > .5 ? (half3)(step(.7, edge) * (1 - _Face)) : ImpactBack * .45, 1);
@@ -103,6 +112,7 @@ Shader "Game/Toon"
                 half rim = step(.74, edge) * step(.45, face.x) * _Fighter * (1 - _Face);
                 o += _Rim.rgb * rim * (.12 + light * .35) * _Rim.a;
                 o = lerp(o, _Crack.rgb * (.5 + light), _Eye);
+                o = lerp(o, _Crack.rgb * 1.3, smoothstep(.09, .03, left));
                 return half4(MixFog(o, i.fog), 1);
             }
             ENDHLSL
@@ -119,10 +129,11 @@ Shader "Game/Toon"
             #pragma fragment frag
             #pragma multi_compile_fog
             struct A { float4 p : POSITION; float4 round : TANGENT; float2 uv : TEXCOORD0; };   // round: direction shared by all corners at one spot, so the line has no gaps
-            struct V { float4 p : SV_POSITION; float2 uv : TEXCOORD0; half fog : TEXCOORD1; };
+            struct V { float4 p : SV_POSITION; float2 uv : TEXCOORD0; half fog : TEXCOORD1; float3 w : TEXCOORD2; };
             V vert(A i)
             {
                 V o; float3 w = TransformObjectToWorld(i.p.xyz);
+                o.w = w;
                 float d = min(distance(w, _WorldSpaceCameraPos), 8);
                 // The line swells and thins like a pen stroke.
                 w += normalize(TransformObjectToWorldDir(i.round.xyz)) * _Line * (.0006 + .0006 * Noise(i.uv * 9)) * d;
@@ -131,7 +142,7 @@ Shader "Game/Toon"
             }
             half4 frag(V i) : SV_Target
             {
-                clip(_Line - .01);
+                clip(_Line - .01); Left(i.w);
                 if (_Impact > .5) return 1;
                 half4 c = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
                 return half4(MixFog(Recolour(c.rgb) * _Tint.rgb * lerp(half3(.26, .14, .18), .05, _Void), i.fog), 1);
@@ -148,7 +159,7 @@ Shader "Game/Toon"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            half4 _Edge; float4 _Copy;                    // colour and strength; row in depth, how many copies are newer
+            half4 _Edge; float4 _Copy;                    // colour and strength; row in depth, how many copies are newer, share of the trail colour
             struct A { float4 p : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; };
             struct V { float4 p : SV_POSITION; float2 uv : TEXCOORD0; float3 n : TEXCOORD1; };
             V vert(A i)
@@ -167,7 +178,7 @@ Shader "Game/Toon"
                 float3 n = normalize(i.n);
                 half lit = max(_Face, smoothstep(-.05, .09, dot(float3(n.xy, -n.z), float3(.5, .62, .6))));
                 c.rgb *= lerp(_Shade.rgb, 1, lit);
-                c.rgb = lerp(lerp(c.rgb, _Edge.rgb, .14), _Edge.rgb * (.3 + dot(c.rgb, half3(.3, .55, .15)) + lit * .3), _Void);       // the dark enemies trail in their glow colour
+                c.rgb = lerp(lerp(c.rgb, _Edge.rgb, _Copy.z), _Edge.rgb * (.3 + dot(c.rgb, half3(.3, .55, .15)) + lit * .3), _Void);       // the dark enemies trail in their glow colour
                 return half4(saturate(c.rgb) * _Edge.a, _Edge.a);
             }
             ENDHLSL

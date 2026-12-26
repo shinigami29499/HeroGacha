@@ -17,8 +17,8 @@ The owner asked for a better body, face and dress and said "Yes, new hero". She 
 - Attacks skip frames: raised pose, then at once the hit (`Fighter.Skip`), hidden by shades and a painted smear (`Fx.Shade`, `Fx.Smear`). Dodges and thrown bodies leave shades too. The step forward happens inside the skip.
 - Feet: `Fighter.Stand` lifts the body whenever a recorded pose puts a sole below the floor.
 - Hair (`Sway`): strands with weight, fixed length, a bend limit and collisions with head, trunk and floor; short strands keep their cut. The skirt is `Cloth`.
-- Shades are kept quiet so she stands out: `Fx.Soften` collects them, `Soft.shader` softens only their edge and lays them behind all figures; a "ghost trail" as the owner asked: copies in the figure's own colours (pass `Ghost` in `Toon.shader`), each in its own pose, fading towards the tail. Refused before: strong blur, one flat colour, too few copies. The look follows "Ghost Trail Effect" in the Asset Store (paid, not used).
-- Block (hold) and counter in `Hero`: `Parry`, `Answer`. Blocked in the first .2 s: no damage and the enemy staggers. A dodge while an enemy strikes opens a counter too. The Hit button then says Counter. Until there is a recorded block, the fighting stance is the guard; the counter move is `hit5` (Mma High Kick).
+- Shades are kept quiet so she stands out: `Fx.DrawTrail` collects them, `Soft.shader` lays them behind all figures, without blur (the owner took the blur out); a "ghost trail" as the owner asked: copies in the figure's own colours (pass `Ghost` in `Toon.shader`), each in its own pose, fading towards the tail. Refused before: strong blur, one flat colour, too few copies. The look follows "Ghost Trail Effect" in the Asset Store (paid, not used).
+- Block (hold) and counter in `Hero`: `Parry`, `Answer`. Blocked in the first .2 s: no damage and the enemy staggers. A dodge while an enemy strikes opens a counter too. The Hit button then says Counter. The guard is Mixamo's High Center Block, held at the moment both hands are up (`Setup.Guard`); the counter move is `hit5` (Mma High Kick).
 - Fight physics in `Fighter`: heavy hits launch, bodies bounce once, slide, and knock over friends (`Bowl`); hits in the air keep a body up; `_Stand` in `Toon.shader` squashes, stretches and shakes the drawing.
 - The spinning kick is out, the owner does not want it. The finisher is a rush of four quick punches and a heavy hook (`Hero.Rush`).
 - Stand-in for now: `Guest` shows Mei Lin instead of our hero, because the owner wants to judge the size. She came with 1.63 m and 5.7 heads; the owner asked for a slightly smaller body, so `Chibi.SizesForGuest` shortens body, arms and legs, slims the thighs and leaves the head. Set `Guest.Wanted` to false for our own hero, and always before a release: see ASSETS.md.
@@ -81,7 +81,7 @@ Recorded motion on a 3D hero, corrected, captured from the side as flat pictures
 
 ## Moves in use (26 Dec 2026)
 
-Thirteen Mixamo moves are in `Assets/Moves` (not in git: raw files must not be passed on): Fighting Idle, Fast Run (In Place), Standing Dodge Forward, Lead Jab, Cross Punch, Hook Punch, Side Kick (combo end), Mma Kick (the one described "Mma High Kick", counter), Roundhouse Kick and Hurricane Kick (both unused), Head Hit, Falling Back Death, Victory. Settings: FBX for Unity, Without Skin, 60 fps. The owner is signed in to Mixamo in their own Chrome; Chrome saves to `F:\`.
+Fifteen Mixamo moves are in `Assets/Moves` (not in git: raw files must not be passed on): Fighting Idle (in a fight), Idle (nobody to fight), Center Block (the one described "High Center Block"), Fast Run (In Place), Standing Dodge Forward, Lead Jab, Cross Punch, Hook Punch, Side Kick (combo end), Mma Kick (the one described "Mma High Kick", counter), Roundhouse Kick and Hurricane Kick (both unused), Head Hit, Falling Back Death, Victory. Settings: FBX for Unity, Without Skin, 60 fps. The owner is signed in to Mixamo in their own Chrome; Chrome saves to `F:\`.
 
 ## Feet (26 Dec 2026)
 
@@ -111,3 +111,7 @@ The owner asked for this direction. Muted dark world, one strong red, ink black.
 ## View (26 Dec 2026)
 
 The owner asked for a 2D view: `FollowCam` is a side camera with a narrow lens, everyone fights on one line (x), fighters facing left are mirrored with the animator parameter "Mirror" so the chest always shows. The owner said it looked old and felt wonky; fixes: colour grading and glow (`Setup.Look`), foot IK on every state, hair carried by the body in `Sway`, no hair shadows on the face, `Ground.shader`. The hero model is from 2014, which still limits the look.
+
+Effects by weight: `Strike.weight` (0 normal, 1 combo end, 2 counter, 3 finisher) sets how many, how long and how coloured the afterimages are (`Fx.Trail`), and how often the pose bursts outwards on a hit (`Fx.Echo`). The dash has its own dense trail with speed lines.
+Block: painted shield while the guard is up (`Guard.shader`), blue for a late block, gold for a perfect one. Every blocked enemy is stunned with stars over the head: 0.8 s, after a perfect block 1.5 s, also while being hit.
+Defeat: Falling Back Death. Enemies then dissolve (`_Gone` in `Toon.shader`), the last one falls in slow motion; "Try again" waits until the hero's fall was seen.

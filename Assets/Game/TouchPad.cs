@@ -160,7 +160,7 @@ public class TouchPad : MonoBehaviour
             var s = Camera.main.WorldToScreenPoint(FollowCam.Side(f.transform.position + Vector3.up * 1.56f, f.transform.position.z));
             if (s.z > 0) Bar(new Rect(s.x - 6 * Unit, Screen.height - s.y, 12 * Unit, .9f * Unit), f.Health / f.maxHealth, new Color(.2f, .9f, .8f));
         }
-        if (!hero.Alive)
+        if (hero.Down > 1.7f)                         // first her fall is seen
         {
             GUI.color = Ink; GUI.DrawTexture(new Rect(0, Screen.height / 2f - 13 * Unit, Screen.width, 26 * Unit), Texture2D.whiteTexture);
             GUI.color = Red; GUI.DrawTexture(new Rect(0, Screen.height / 2f - 13 * Unit, Screen.width, .5f * Unit), Texture2D.whiteTexture);

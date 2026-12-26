@@ -19,7 +19,7 @@ public static class Setup
     {
         ("win", "victory|cheer"), ("block", "block|guard"), ("hit5", "counter|uppercut|elbow|mma kick"), ("fall", "death|knocked|falling"), ("react", "head hit|reaction|big hit"),
         ("dodge", "dodge|roll|dash"), ("hit4", "^(?!.*hurricane).*kick"),
-        ("hit3", "hook"), ("hit2", "cross|straight"), ("hit1", "jab"), ("run", "run|sprint|jog"), ("idle", "idle|stance"),
+        ("hit3", "hook"), ("hit2", "cross|straight"), ("hit1", "jab"), ("run", "run|sprint|jog"), ("rest", "^(x bot@)?idle$"), ("idle", "idle|stance"),
     };
 
     [MenuItem("Game/Build test fight")]
@@ -106,11 +106,11 @@ public static class Setup
             var list = im.defaultClipAnimations;
             foreach (var c in list)
             {
-                bool loop = state is "idle" or "run";
+                bool loop = state is "idle" or "rest" or "run";
                 c.loopTime = loop; c.loopPose = loop;
                 c.lockRootRotation = true; c.keepOriginalOrientation = true;      // turns stay visible in the body
                 // Seen a little from the front, or the hair hides the face. Facing left is a mirror image, so it fits there too.
-                if (state is "run" or "dodge" or "win" || state.StartsWith("hit")) c.rotationOffset = -24;
+                if (state is "run" or "dodge" or "win" or "block" || state.StartsWith("hit")) c.rotationOffset = -24;
                 c.lockRootHeightY = true; c.heightFromFeet = true;
                 c.lockRootPositionXZ = loop;                                      // travel is left to the game; swaying on the spot stays in the body, or the feet slide
             }
@@ -126,6 +126,7 @@ public static class Setup
     {
         var m = new MoveSet.Move { name = state, length = clip.length, limb = HumanBodyBones.RightHand };
         if (state == "run") m.pace = Pace(hero, clip);
+        if (state == "block") m.impact = Guard(hero, clip);
         if (!state.StartsWith("hit")) return m;
         var go = (GameObject)UnityEngine.Object.Instantiate(hero);
         try
@@ -156,6 +157,28 @@ public static class Setup
         finally { AnimationMode.StopAnimationMode(); UnityEngine.Object.DestroyImmediate(go); }
         if (m.impact <= 0) { m.impact = clip.length * .4f; m.reach = 1; }
         return m;
+    }
+
+    /// <summary>The moment she stands tall with both hands in front of the face: this pose is held while blocking.</summary>
+    static float Guard(GameObject hero, AnimationClip clip)
+    {
+        var go = (GameObject)UnityEngine.Object.Instantiate(hero);
+        try
+        {
+            var body = go.GetComponent<Animator>();
+            Transform l = body.GetBoneTransform(HumanBodyBones.LeftHand), r = body.GetBoneTransform(HumanBodyBones.RightHand), head = body.GetBoneTransform(HumanBodyBones.Head);
+            float best = -9, at = 0;
+            AnimationMode.StartAnimationMode();
+            for (float t = 0; t < clip.length * .9f; t += 1 / 60f)
+            {
+                AnimationMode.BeginSampling(); AnimationMode.SampleAnimationClip(go, clip, t); AnimationMode.EndSampling();
+                float up = head.position.y * 2 - (Vector3.Distance(l.position, head.position) + Vector3.Distance(r.position, head.position)) / 2;
+                if (up > best) { best = up; at = t; }
+            }
+            Debug.Log($"block: guard is up at {at:0.00}s of {clip.length:0.00}s");
+            return at;
+        }
+        finally { AnimationMode.StopAnimationMode(); UnityEngine.Object.DestroyImmediate(go); }
     }
 
     /// <summary>How fast the running feet push the ground back, in metres a second. At this speed they do not slide.</summary>
@@ -339,7 +362,7 @@ public static class Setup
 
         var game = new GameObject("Game");
         game.AddComponent<TouchPad>();
-        var fx = game.AddComponent<Fx>(); fx.glow = Mat("Glow", "Game/Glow", _ => { }); fx.ink = Mat("Ink", "Game/Ink", _ => { }); fx.smear = Mat("Smear", "Game/Smear", _ => { }); fx.soft = Mat("Soft", "Game/Soft", _ => { }); fx.puff = Mat("Puff", "Game/Puff", _ => { });
+        var fx = game.AddComponent<Fx>(); fx.glow = Mat("Glow", "Game/Glow", _ => { }); fx.ink = Mat("Ink", "Game/Ink", _ => { }); fx.smear = Mat("Smear", "Game/Smear", _ => { }); fx.soft = Mat("Soft", "Game/Soft", _ => { }); fx.puff = Mat("Puff", "Game/Puff", _ => { }); fx.guard = Mat("Guard", "Game/Guard", _ => { });
         game.AddComponent<Arena>().foe = foe;
 
         const string path = "Assets/Scenes/Fight.unity";

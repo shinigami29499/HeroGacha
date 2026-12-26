@@ -5,9 +5,9 @@ using UnityEngine;
 public class Fx : MonoBehaviour
 {
     static Fx one;
-    public Material glow, ink, smear, soft, puff;
+    public Material glow, ink, smear, soft, puff, guard;
 
-    ParticleSystem sparks, dust;
+    ParticleSystem sparks, dust, lines;
 
     void Awake()
     {
@@ -26,6 +26,15 @@ public class Fx : MonoBehaviour
         var draw = sparks.GetComponent<ParticleSystemRenderer>();
         draw.renderMode = ParticleSystemRenderMode.Stretch; draw.velocityScale = .04f; draw.lengthScale = 1; draw.sharedMaterial = glow;
 
+        lines = new GameObject("Speed lines").AddComponent<ParticleSystem>();
+        lines.Stop();
+        var l = lines.main; l.simulationSpace = ParticleSystemSimulationSpace.World; l.maxParticles = 80; l.loop = true;
+        var no = lines.emission; no.enabled = false;
+        var thin = lines.sizeOverLifetime; thin.enabled = true; thin.size = new ParticleSystem.MinMaxCurve(1, AnimationCurve.Linear(0, 1, 1, 0));
+        var long_ = lines.GetComponent<ParticleSystemRenderer>();
+        long_.renderMode = ParticleSystemRenderMode.Stretch; long_.velocityScale = .22f; long_.lengthScale = 1; long_.sharedMaterial = glow;
+        lines.Play();
+
         dust = new GameObject("Dust").AddComponent<ParticleSystem>();
         dust.Stop();
         var m = dust.main; m.simulationSpace = ParticleSystemSimulationSpace.World; m.maxParticles = 120; m.loop = true;
@@ -37,7 +46,7 @@ public class Fx : MonoBehaviour
         dust.GetComponent<ParticleSystemRenderer>().sharedMaterial = puff;
         dust.Play();
         plane = new Mesh { vertices = new[] { new Vector3(-.5f, -.5f), new Vector3(-.5f, .5f), new Vector3(.5f, .5f), new Vector3(.5f, -.5f) }, triangles = new[] { 0, 1, 2, 0, 2, 3 }, bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f) };
-        UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += Soften;
+        UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += DrawTrail;
     }
 
     public static void Hit(Vector3 at, float row, Vector3 away, bool heavy)
@@ -96,41 +105,64 @@ public class Fx : MonoBehaviour
         Destroy(mesh);
     }
 
-    // --- Shades are collected, drawn into a small picture, blurred and laid behind all figures, so the fighters stay the sharpest thing.
+    // --- Shades are collected, drawn into a picture of their own and laid behind all figures, so the fighters stay the sharpest thing.
     readonly System.Collections.Generic.List<(Mesh mesh, int part, Matrix4x4 at, Material skin, Color tone, Vector4 copy)> shown = new();
-    RenderTexture small, half; Mesh plane;
+    RenderTexture trail; Mesh plane;
     static readonly int Shades = Shader.PropertyToID("_Shades");
 
     void Update() => shown.Clear();                   // the traces run right after this and fill it again
 
     void LateUpdate() { if (shown.Count > 0) Graphics.DrawMesh(plane, Matrix4x4.identity, soft, 0, null, 0, null, false, false); }
 
-    void Soften(UnityEngine.Rendering.ScriptableRenderContext context, Camera cam)
+    void DrawTrail(UnityEngine.Rendering.ScriptableRenderContext context, Camera cam)
     {
         if (shown.Count == 0 || cam != Camera.main) return;
-        int h = Mathf.Min(540, cam.pixelHeight), w = h * cam.pixelWidth / cam.pixelHeight;
-        if (!small || small.width != w || small.height != h)
+        int h = Mathf.Min(1080, cam.pixelHeight), w = h * cam.pixelWidth / cam.pixelHeight;
+        if (!trail || trail.width != w || trail.height != h)
         {
-            if (small) { small.Release(); half.Release(); }
-            small = new RenderTexture(w, h, 24); half = new RenderTexture(w, h, 0);
+            if (trail) trail.Release();
+            trail = new RenderTexture(w, h, 24) { antiAliasing = 4 };         // clean edges, no blur
         }
         var c = UnityEngine.Rendering.CommandBufferPool.Get("Shades");
-        c.SetRenderTarget(small); c.ClearRenderTarget(true, true, Color.clear);
+        c.SetRenderTarget(trail); c.ClearRenderTarget(true, true, Color.clear);
         c.SetViewProjectionMatrices(cam.worldToCameraMatrix, cam.projectionMatrix);
         foreach (var s in shown) { c.SetGlobalColor(Edge, s.tone); c.SetGlobalVector(Copy, s.copy); c.DrawMesh(s.mesh, s.at, s.skin, s.part, s.skin.FindPass("Ghost")); }
-        c.SetGlobalTexture(Shades, small); c.SetRenderTarget(half); c.DrawProcedural(Matrix4x4.identity, soft, 0, MeshTopology.Triangles, 3);
-        c.SetGlobalTexture(Shades, half); c.SetRenderTarget(small); c.DrawProcedural(Matrix4x4.identity, soft, 1, MeshTopology.Triangles, 3);
-        c.SetGlobalTexture(Shades, small);
+        c.SetGlobalTexture(Shades, trail);
         context.ExecuteCommandBuffer(c); context.Submit();
         UnityEngine.Rendering.CommandBufferPool.Release(c);
     }
 
-    class Stamp { public (Mesh mesh, Matrix4x4 at, Material[] skin)[] shapes; public Vector3 move; public float row, age; }
+    class Stamp { public (Mesh mesh, Matrix4x4 at, Material[] skin)[] shapes; public Vector3 move, middle; public float row, age; }
 
     /// <summary>Leaves the pose of this moment standing as a shade, and for some seconds one more for every bit of the way. fresh: each with the pose of its own moment.</summary>
-    public static void Shade(Fighter f, Color tone, float seconds = 0, float gap = .4f, bool fresh = false, float life = .26f) { if (one) one.StartCoroutine(one.Trace(f, tone, seconds, gap, fresh, life)); }
+    public static void Shade(Fighter f, Color tone, float seconds = 0, float gap = .4f, bool fresh = false, float life = .26f, float tint = .14f, float swell = 0, float step = .07f) { if (one) one.StartCoroutine(one.Trace(f, tone, seconds, gap, fresh, life, tint, swell, step)); }
 
-    IEnumerator Trace(Fighter f, Color tone, float seconds, float gap, bool fresh, float life)
+    /// <summary>The trail of a move by its weight: 0 normal, 1 heavy, 2 counter, 3 finisher. The weightier, the closer, longer and more coloured the copies, and with speed lines.</summary>
+    public static void Trail(Fighter f, Color tone, int weight)
+    {
+        if (weight == 0) Shade(f, tone, .2f, .36f, true, .5f);
+        else Shade(f, tone, .3f, .32f - .03f * weight, true, .55f + .12f * weight, .18f + .09f * weight, .04f * weight, .05f);
+    }
+
+    /// <summary>The pose of a landed blow bursts outwards from the body, once to three times.</summary>
+    public static void Echo(Fighter f, Color tone, int weight)
+    {
+        for (int i = 1; i <= weight; i++) Shade(f, tone, 0, 1, false, .3f + .07f * i, .3f + .12f * i, .22f * i);
+    }
+
+    /// <summary>Thin lines that rush past a dashing body.</summary>
+    void Lines(Vector3 at, Vector3 way, Color tone, int count)
+    {
+        for (int i = 0; i < count; i++)
+            lines.Emit(new ParticleSystem.EmitParams
+            {
+                position = FollowCam.Side(at + new Vector3(Random.Range(-.3f, .3f), Random.Range(.1f, 1.45f), 0), at.z),
+                velocity = way * Random.Range(2.5f, 6), startSize = Random.Range(.012f, .035f), startLifetime = Random.Range(.12f, .26f),
+                startColor = Color.Lerp(tone, Color.white, Random.Range(.2f, .8f)),
+            }, 1);
+    }
+
+    IEnumerator Trace(Fighter f, Color tone, float seconds, float gap, bool fresh, float life, float tint, float swell, float step)
     {
         var skins = f.GetComponentsInChildren<SkinnedMeshRenderer>();
         var made = new System.Collections.Generic.List<Mesh>(); var stamps = new System.Collections.Generic.List<Stamp>();
@@ -142,7 +174,7 @@ public class Fx : MonoBehaviour
         }
         var shapes = Bake(); Vector3 baked = f.transform.position, last = baked;
         // A ghost trail: with every new copy the ones before it fade a step, so the tail thins out also when a dash takes only a few frames.
-        void Put(Vector3 at) { foreach (var s in stamps) s.age += .07f; stamps.Add(new Stamp { shapes = shapes, move = at - baked, row = at.z }); }
+        void Put(Vector3 at) { foreach (var s in stamps) s.age += step; stamps.Add(new Stamp { shapes = shapes, move = at - baked, middle = at + Vector3.up * .7f, row = at.z }); }
         Put(baked);
         for (float t = 0; t < seconds || stamps.Count > 0; t += Time.deltaTime)
         {
@@ -150,14 +182,15 @@ public class Fx : MonoBehaviour
             {
                 var now = f.transform.position;
                 if ((now - last).magnitude > gap && fresh) { shapes = Bake(); baked = now; }
-                while ((now - last).magnitude > gap) { last += (now - last).normalized * gap; Put(last); }
+                while ((now - last).magnitude > gap) { var way = (now - last).normalized; last += way * gap; Put(last); if (tint > .2f) Lines(last, way, tone, 3); }
             }
             for (int s = stamps.Count - 1; s >= 0; s--)                        // the newest first, it lies on top of the older ones
             {
                 var a = stamps[s]; a.age += Time.deltaTime / life;
                 if (a.age >= 1) { stamps.RemoveAt(s); continue; }
                 tone.a = .72f * (1 - Mathf.Pow(a.age, 1.3f));
-                foreach (var (mesh, at, skin) in a.shapes) for (int k = 0; k < mesh.subMeshCount && k < skin.Length; k++) shown.Add((mesh, k, Matrix4x4.Translate(a.move) * at, skin[k], tone, new Vector4(a.row, stamps.Count - 1 - s)));
+                var place = Matrix4x4.Translate(a.middle) * Matrix4x4.Scale(Vector3.one * (1 + swell * Mathf.Sqrt(a.age))) * Matrix4x4.Translate(a.move - a.middle);
+                foreach (var (mesh, at, skin) in a.shapes) for (int k = 0; k < mesh.subMeshCount && k < skin.Length; k++) shown.Add((mesh, k, place * at, skin[k], tone, new Vector4(a.row, stamps.Count - 1 - s, tint)));
             }
             yield return null;
         }
@@ -180,13 +213,87 @@ public class Fx : MonoBehaviour
         }
     }
 
-    /// <summary>A blow that is stopped: cold sparks and a flash, no ink.</summary>
+    static readonly Color Cold = new(.35f, .75f, 1.25f, 1), Gold = new(1.35f, .85f, .3f, 1);
+    float struck; bool shining, gold;                 // struck: 1..0 flash of the shield after a stopped blow
+
+    /// <summary>A painted shield in front of her as long as the guard is up.</summary>
+    public static void Shield(Hero h) { if (one && !one.shining) one.StartCoroutine(one.Shine(h)); }
+
+    IEnumerator Shine(Hero h)
+    {
+        shining = true; struck = 0; gold = false;
+        var q = Quad(guard); var block = new MaterialPropertyBlock();
+        float up = 0, shape = Random.Range(0, 50f);
+        do
+        {
+            // It stays until the flash of the last blow is over, also when she already strikes back.
+            up = Mathf.MoveTowards(up, h && (h.Guarding || struck > .3f) ? 1 : 0, Time.deltaTime * 11);
+            struck = Mathf.MoveTowards(struck, 0, Time.deltaTime * 3.2f);
+            if (h)
+            {
+                float side = Mathf.Sign(h.transform.forward.x), size = 1.75f * (1 + struck * .16f);
+                q.transform.SetPositionAndRotation(FollowCam.Side(h.transform.position + new Vector3(-side * .12f, .72f, 0), h.transform.position.z), Camera.main.transform.rotation);
+                q.transform.localScale = new Vector3(size * side, size, 1);
+            }
+            var c = gold ? Gold : Cold; c.a = up;
+            block.SetVector(Age, new Vector4(up, shape, struck, 0)); block.SetColor(Edge, c); q.SetPropertyBlock(block);
+            yield return null;
+        }
+        while (up > 0);
+        Destroy(q.gameObject); shining = false;
+    }
+
+    /// <summary>Stars over the head of a stunned fighter.</summary>
+    public static void Stars(Fighter f) { if (one) one.StartCoroutine(one.Circle(f)); }
+
+    IEnumerator Circle(Fighter f)
+    {
+        var q = Quad(guard); var block = new MaterialPropertyBlock();
+        float turn = 0, size = 0;
+        while (f && (f.Dizzy || size > 0))
+        {
+            turn += Time.deltaTime * 6; size = Mathf.MoveTowards(size, f.Dizzy ? .8f : 0, Time.deltaTime * 5);
+            var head = f.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Head).position + Vector3.up * .3f;
+            q.transform.SetPositionAndRotation(FollowCam.Side(head, f.transform.position.z), Camera.main.transform.rotation);
+            q.transform.localScale = Vector3.one * size;
+            block.SetVector(Age, new Vector4(turn, 0, 0, 2)); block.SetColor(Edge, Gold); q.SetPropertyBlock(block);
+            yield return null;
+        }
+        Destroy(q.gameObject);
+    }
+
+    /// <summary>A torn ring that runs outwards.</summary>
+    IEnumerator Ring(Vector3 at, float size, Color tone, float life)
+    {
+        var q = Quad(guard); var block = new MaterialPropertyBlock(); block.SetColor(Edge, tone);
+        float shape = Random.Range(0, 50f);
+        q.transform.localScale = Vector3.one * size;
+        for (float t = 0; t < life; t += Time.deltaTime)
+        {
+            q.transform.SetPositionAndRotation(at, Camera.main.transform.rotation);
+            block.SetVector(Age, new Vector4(t / life, shape, 0, 1)); q.SetPropertyBlock(block);
+            yield return null;
+        }
+        Destroy(q.gameObject);
+    }
+
+    static Renderer Quad(Material skin)
+    {
+        var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        Destroy(q.GetComponent<Collider>());
+        var r = q.GetComponent<Renderer>(); r.sharedMaterial = skin; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        return r;
+    }
+
+    /// <summary>A blow that is stopped: the shield flashes, a ring runs out, sparks fly. Blue for a late block, gold for a perfect one.</summary>
     public static void Block(Vector3 at, float row, Vector3 away, bool perfect)
     {
         if (!one) return;
         at = FollowCam.Side(at, row);
         one.sparks.transform.SetPositionAndRotation(at, Quaternion.LookRotation(away));
-        one.sparks.Emit(new ParticleSystem.EmitParams { startColor = new Color(.7f, .9f, 1) }, perfect ? 26 : 10);
+        one.sparks.Emit(new ParticleSystem.EmitParams { startColor = perfect ? new Color(1, .8f, .4f) : new Color(.7f, .9f, 1) }, perfect ? 34 : 14);
+        one.struck = 1; one.gold = perfect;
+        one.StartCoroutine(one.Ring(at, perfect ? 2 : 1.2f, perfect ? Gold : Cold, perfect ? .28f : .2f));
         one.StartCoroutine(one.Flash(at, perfect ? 1.2f : .7f));
     }
 
@@ -250,7 +357,7 @@ public class Fx : MonoBehaviour
 
     void OnDestroy()
     {
-        UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= Soften;
-        if (small) { small.Release(); half.Release(); }
+        UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= DrawTrail;
+        if (trail) trail.Release();
         Time.timeScale = 1; Shader.SetGlobalFloat(Impact, 0); }
 }

@@ -44,7 +44,12 @@ public class Fighter : MonoBehaviour
         public string name;
         public float windup, recover, damage, freeze, push, step;
         public bool heavy;
+        public int weight;                            // 0 normal .. 3 finisher: how strong the afterimages are
     }
+
+    float dizzy;                                      // seconds the stars still circle after a blocked blow
+    public bool Dizzy => dizzy > 0 && Alive;
+    protected float gone;                             // 0..1, dissolved
 
     protected virtual void Awake()
     {
@@ -106,17 +111,19 @@ public class Fighter : MonoBehaviour
         // While the picture is frozen on a hit, only the one who was hit trembles.
         float shake = freeze > 0 && stun > 0 ? (Time.frameCount / 2 % 2 * 2 - 1) * .035f : 0;
         place.SetVector("_Stand", new Vector4(transform.position.x, transform.position.z, shake, stretch));
+        place.SetFloat("_Gone", gone);
         foreach (var s in skins) s.SetPropertyBlock(place);
+        if (echo) { echo = false; Fx.Echo(this, Tone, strike.weight); }
         if (!smear) return;
         smear = false;                                // the new pose stands since this frame
-        Fx.Shade(this, Tone, .2f, .36f, true, .5f);
+        Fx.Trail(this, Tone, strike.weight);
         Fx.Smear(smearFrom, Limb(move ?? smearMove), body.GetBoneTransform(HumanBodyBones.Spine), transform.forward, strike.heavy, Tone);
     }
 
     /// <summary>Colour of smear and afterimage.</summary>
     protected virtual Color Tone => new(.95f, .1f, .16f);
 
-    bool skipped, smear;
+    bool skipped, smear, echo;
     float raised;                                     // seconds since the attack began
     Vector3 smearFrom;
     MoveSet.Move smearMove;
@@ -127,7 +134,7 @@ public class Fighter : MonoBehaviour
     {
         skipped = true; smear = true; smearMove = move;
         smearFrom = Limb(move).position;
-        Fx.Shade(this, Tone, 0, 1, false, .42f);
+        Fx.Shade(this, Tone, 0, 1, false, .42f + .1f * strike.weight, .14f + .1f * strike.weight);
         stretch = -.13f;                              // long and low, like a drawn dash
         if (Mathf.Abs(strike.step) > .5f) Fx.Dust(transform.position, transform.forward * -1.6f, 6);
         clock = Mathf.Max(clock, move.impact - Ahead);
@@ -153,7 +160,7 @@ public class Fighter : MonoBehaviour
     void OnAnimatorIK(int layer)
     {
         low = Mathf.MoveTowards(low, current == "run" && move == null && stun <= 0 ? 1 : 0, Time.deltaTime * 7);
-        calm = Mathf.MoveTowards(calm, move == null && stun <= 0 && current is "idle" or "win" ? 1 : 0, Time.deltaTime * 4);
+        calm = Mathf.MoveTowards(calm, move == null && stun <= 0 && current is "idle" or "rest" or "win" ? 1 : 0, Time.deltaTime * 4);
         float w = Mathf.SmoothStep(0, 1, low);
         var feet = new[] { AvatarIKGoal.LeftFoot, AvatarIKGoal.RightFoot };
         foreach (var f in feet)
@@ -190,6 +197,7 @@ public class Fighter : MonoBehaviour
     public void Stagger(Vector3 speed, float seconds)
     {
         Cancel(); push = speed; stun = seconds; freeze = .1f; current = null; Play("react", .03f, .0001f);
+        dizzy = seconds; Fx.Stars(this);
     }
 
     public void Hurt(Fighter by, Strike s, Vector3 point)
@@ -199,19 +207,19 @@ public class Fighter : MonoBehaviour
         Cancel();
         var away = Vector3.right * (transform.position.x < by.transform.position.x ? -1 : 1);
         transform.rotation = Quaternion.LookRotation(-away);
-        push = away * s.push;
+        push = away * s.push * (Alive ? 1 : .5f);      // the last fall stays in the picture
         // Heavy hits throw the body into the air; whoever is up already is kept up by every further hit.
         // The higher it already is, the less it is lifted.
-        launch = (s.heavy ? Alive ? 3.9f : 4.4f : flying ? 2.6f : 0) * Mathf.Clamp01(1.1f - transform.position.y * 1.4f);
+        launch = (s.heavy ? Alive ? 3.9f : 4.4f : flying || !Alive ? 2.6f : 0) * Mathf.Clamp01(1.1f - transform.position.y * 1.4f);
         if (flying && launch < 1) launch = 1;
         if (launch > 0) { bounced = false; flying = true; stretch = .12f; Fx.Dust(transform.position, away * .8f, s.heavy ? 8 : 0); }
-        if (s.heavy) Fx.Shade(this, Tone, .45f, .34f, true, .36f);
+        if (s.heavy) Fx.Shade(this, Tone, .45f, .34f, true, .36f + .1f * s.weight);
         freeze = s.freeze;                            // the body reacts only after the freeze
-        stun = Alive ? (s.heavy ? .95f : .38f) : 99;
+        stun = Alive ? Mathf.Max(dizzy, s.heavy ? .95f : .38f) : 99;       // a stunned one stays stunned under blows
         current = null;
         Play(!Alive || s.heavy && !Has("react") ? "fall" : "react", .03f, .0001f);
         Fx.Hit(point, by.transform.position.z, away, s.heavy);
-        FollowCam.Kick(s.heavy ? .32f : .12f);
+        FollowCam.Kick(s.heavy ? .26f + .06f * s.weight : .12f);
         OnHurt();
     }
 
@@ -232,7 +240,7 @@ public class Fighter : MonoBehaviour
         bool free = true;
         if (stun > 0)
         {
-            stun -= dt; free = false; body.speed = 1; walk = Vector3.zero;
+            stun -= dt; dizzy -= dt; free = false; body.speed = 1; walk = Vector3.zero;
         }
         else if (move != null)
         {
@@ -319,7 +327,7 @@ public class Fighter : MonoBehaviour
             if (to.magnitude > move.reach + .75f || Vector3.Angle(transform.forward, to) > (strike.heavy ? 100 : 65)) continue;
             float health = other.Health;
             other.Hurt(this, strike, point);
-            if (other.Health < health) freeze = strike.freeze;
+            if (other.Health < health) { freeze = strike.freeze; echo = strike.weight > 0; }
             if (move == null) return;                       // thrown off by a perfect block
         }
     }

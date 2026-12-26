@@ -30,7 +30,7 @@ public class Autopilot : MonoBehaviour
         Directory.CreateDirectory(folder);
         Time.captureFramerate = 60;                   // every picture is exactly 1/60 s of play
         var log = new StringWriter();
-        for (int f = 0; f < 900; f++)
+        for (int f = 0; f < 1080; f++)
         {
             var hero = Hero.One;
             if (hero)
@@ -49,12 +49,13 @@ public class Autopilot : MonoBehaviour
                 if (wait && blow && !blown) { turn++; ago = 0; until = f + 75; if (turn % 3 == 2) { TouchPad.Press(TouchPad.Key.Block); TouchPad.DemoBlock = Time.time + .6f; } }
                 if (wait && blow && ++ago == 16 && turn % 3 != 2) { if (turn % 3 == 1) TouchPad.Press(TouchPad.Key.Block); else TouchPad.Press(TouchPad.Key.Dodge); }
                 blown = blow;
+                if (f > 880 && near && hero.Alive) hero.Hurt(near, new Fighter.Strike { damage = 999, push = 4, freeze = .1f, heavy = true }, hero.transform.position + Vector3.up);     // at the end her defeat is seen
                 if (hero.Power >= 1) TouchPad.Press(TouchPad.Key.Power);
                 if (!wait && f % 210 == 200) TouchPad.Press(TouchPad.Key.Dodge);
                 if (f % 30 == 0) log.WriteLine($"{f}: hero {hero.Health:0} power {hero.Power:0.00} foes {Foe.Left} near {best:0.0} blocks {Hero.Blocks} dodges {Hero.Dodges} counters {Hero.Counters}");
             }
             if (f < until && single++ < 230) ScreenCapture.CaptureScreenshot($"{folder}/f{f}.png");      // one stretch without gaps, to judge single frames
-            else if (f > 60 && f % 5 == 0 && shots < 170) { ScreenCapture.CaptureScreenshot($"{folder}/{shots++:000}.png"); }
+            else if (f > 60 && f % 5 == 0 && shots < 230) { ScreenCapture.CaptureScreenshot($"{folder}/{shots++:000}.png"); }
             yield return null;
         }
         foreach (var s in sunk) log.WriteLine($"soles below the floor before lifting: {s.Key} {s.Value * 100:0.0} cm");

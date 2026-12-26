@@ -10,7 +10,7 @@ public class Foe : Fighter
 
     protected override Color Tone => new(.05f, .75f, .68f);
 
-    float wait = 1.5f;
+    float wait = 1.5f, down;
 
     protected override void Awake() { base.Awake(); Left++; Seen = true; wait = Random.Range(1f, 3f); }
     void OnDestroy() { if (Alive) Left--; }
@@ -18,12 +18,20 @@ public class Foe : Fighter
     protected override void OnHurt()
     {
         wait = Random.Range(.5f, 1.4f);
-        if (!Alive) { Left--; Destroy(gameObject, 4); }
+        if (!Alive) { Left--; if (Left == 0) Fx.Slow(.3f, .45f); }       // the last one falls in slow motion
     }
 
     void Update()
     {
-        if (!Alive) { Tick(Vector3.zero); return; }        // the fallen still fly, bounce and slide
+        if (!Alive) 
+        {
+            Tick(Vector3.zero);                       // the fallen still fly, bounce and slide
+            // The whole recorded fall is seen, then the body falls apart.
+            down += Time.deltaTime; gone = Mathf.Clamp01((down - set.Find("fall").length - .3f) / .8f);
+            if (gone > .3f) foreach (var r in GetComponentsInChildren<MeshRenderer>()) r.enabled = false;       // the painted shadow
+            if (gone >= 1) Destroy(gameObject);
+            return;
+        }
         var hero = Hero.One;
         var to = hero.transform.position - transform.position; to.y = to.z = 0;
         float far = to.magnitude;
@@ -41,6 +49,6 @@ public class Foe : Fighter
         wait -= Time.deltaTime;
         if (hero.Alive && far < 1.9f && wait <= 0) { wait = Random.Range(1.2f, 2.6f); Fx.Warn(transform.position + Vector3.up * 1.5f); target = hero; Begin(Punch); return; }
         row = home;
-        Play(walk.sqrMagnitude > 2 ? "run" : "idle", .15f);
+        Play(walk.sqrMagnitude > 2 ? "run" : !hero.Alive && Has("win") ? "win" : "idle", .15f);
     }
 }
