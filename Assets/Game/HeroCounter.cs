@@ -6,6 +6,7 @@ public partial class Hero
     public const int BurnStep = 5, HitBurn = 1, BurnEvery = 2, FistBurn = 1, PointBurn = 2, SlamLevel = 1, BallStacks = 2, RainStacks = 3;          // stacks that make a level; stacks of a usual hit, and every so many hits; of the counter punch; of the blow at the weak point; levels of Dragon Flame; stacks of the mage's fireball and of a ball of her rain
     public const float BurnLasts = 6;                 // seconds a burn lasts without anything new
     public const float BlockChance = .15f, FistWide = 3, FistHalf = 55, CounterRest = 1, DomeStrength = 36, DomeLeast = 8, DomeMost = 40, DomeBlast = 30, DomeBlastWide = Fx.BlastWide;          // chance to block; the punch: metres, half of its opening angle in degrees; seconds until a block, or an evade, is answered again; then the barrier of her dome: damage it catches before it breaks, damage of the punch at its end if nothing was caught and if nearly all of it was used up; damage of the blast when it breaks, and how far it reaches in metres
+    public const float PointFar = 2.4f;          // metres: an attacker who is farther away after an evade gets no counter
     public const int DomeBurn = 2;          // stacks of burn of the blast
     const float Braced = .15f;          // seconds the guard is seen before she strikes back
 
@@ -78,7 +79,7 @@ public partial class Hero
     /// <summary>Strikes back: after a block the wide punch, after an evade the blow at the weak point, if the attacker is within reach. The other classes have their giant fist.</summary>
     void Answer(bool weak = false)
     {
-        if (weak && job == Job.Warrior && Flat(prey.transform.position - transform.position).magnitude > 2.4f) { open = 0; return; }
+        if (weak && job == Job.Warrior && Flat(prey.transform.position - transform.position).magnitude > PointFar) { open = 0; return; }
         open = 0; if (job != Job.Warrior) guard = -1; chain = 0; roll = 0; answering = true; Counters++; Answers++; Texts.Say(this, Texts.Counter, Texts.Event);
         if (job != Job.Warrior) { Attack(FistBlow, prey); return; } if (!weak) { repay = 0; Attack(Punch, prey); Ahead(FistWide, FistHalf); return; }
         var s = Point; s.force = s.damage * Might / Normal; s.damage *= Kit.times; s.critical = true; Points++; Attack(s, prey);          // no harder a push than a usual blow of this strength
