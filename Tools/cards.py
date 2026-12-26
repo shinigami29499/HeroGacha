@@ -27,7 +27,7 @@ HEROES = {
         faces=[("portrait", (250, 155, 600, 897)), ("portrait2", (279, 203, 600, 897)), ("portrait3", (241, 238, 600, 897)), ("portrait4", (353, 230, 600, 897)), ("portrait5", (283, 296, 600, 897))],
         eyes=[("portrait", (198, 329, 700, 258)), ("portrait2", (228, 359, 700, 258)), ("portrait3", (191, 415, 700, 258)), ("portrait4", (303, 440, 700, 258)), ("portrait5", (233, 465, 700, 258))],
         ultimate=("return", (116, 340, 920, 1369)),
-        portrait=("portrait", (0, 0, 1152, 1995)), cards=[("third", (60, 170, 1000, 1000)), ("sanctuary", (116, 340, 920, 920)), ("vow", (76, 250, 1060, 1060)), ("return", (140, 440, 880, 880))]),
+        portrait=("moving/still", (0, 0, 720, 1247)), loop=("moving/loop.mp4", 15), cards=[("third", (60, 170, 1000, 1000)), ("sanctuary", (116, 340, 920, 920)), ("vow", (76, 250, 1060, 1060)), ("return", (140, 440, 880, 880))]),
 }
 SHEET = 1024
 FACE, EYES, SKILL, ULTIMATE = (200, 299), (504, 186), (186, 186), (125, 186)
@@ -113,12 +113,12 @@ def save(im, path):
 
 
 def film(hero, what):
-    """H.264, profile Main, level 3.1, 4:2:0: every Android phone must be able to play that. A new file only if there is none or the original is newer."""
+    """H.264, profile Baseline, level 3.1, 4:2:0, no B-pictures: every Android phone must be able to play that, and Unity on Windows reads the times of the pictures right only like this. A new file only if there is none or the original is newer."""
     name, first = what; old = ROOT / "Assets/Art" / hero / name; new = OUT / hero / "loop.mp4"
     if not new.exists() or new.stat().st_mtime < old.stat().st_mtime:
         new.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(old), "-an", "-filter_complex", f"[0]scale=in_color_matrix=bt601:out_color_matrix=bt709:in_range=tv:out_range=tv:flags=accurate_rnd+full_chroma_int+full_chroma_inp+bicubic,format=yuv420p,split[a][b];[a]trim=start_frame={first},setpts=PTS-STARTPTS[c];[b]trim=end_frame={first},setpts=PTS-STARTPTS[d];[c][d]concat",
-            "-c:v", "libx264", "-profile:v", "main", "-level", "3.1", "-preset", "veryslow", "-crf", "21", "-g", "30", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv", "-movflags", "+faststart", str(new)], check=True)
+            "-c:v", "libx264", "-profile:v", "baseline", "-level", "3.1", "-preset", "veryslow", "-bf", "0", "-crf", "20", "-g", "600", "-sc_threshold", "0", "-x264-params", "colorprim=bt709:transfer=bt709:colormatrix=bt709:fullrange=off", "-video_track_timescale", "30000", "-r", "30", "-movflags", "+faststart", str(new)], check=True)
     meta = Path(str(new) + ".meta")
     if not meta.exists(): meta.write_text(f"fileFormatVersion: 2\nguid: {uuid.uuid4().hex}\n", newline="\n")
     print(f"  loop.mp4      {new.stat().st_size / 1048576:.2f} MB in the game")
