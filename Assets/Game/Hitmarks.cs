@@ -8,10 +8,12 @@ public class Hitmarks : MonoBehaviour
 
     /// <summary>For the checks: the shader is there and the signs are drawn.</summary>
     public static bool Ready { get; private set; }
+    /// <summary>For the checks: everything is as usual, only the signs are not drawn.</summary>
+    public static bool Hidden;
 
     public static void Begin(GameObject on)
     {
-        Hits.Clear(); Ready = false; var shader = Resources.Load<Shader>("Hit"); if (!shader || !shader.isSupported) { Debug.LogWarning("Hit.shader is missing"); return; }
+        Hits.Clear(); Ready = Hidden = false; var shader = Resources.Load<Shader>("Hit"); if (!shader || !shader.isSupported) { Debug.LogWarning("Hit.shader is missing"); return; }
         var h = on.AddComponent<Hitmarks>(); h.skin = new Material(shader); h.mesh = new Mesh { name = "Hits" }; h.mesh.MarkDynamic(); var tri = new int[Hits.Most * 12];
         for (int i = 0; i < Hits.Most * 2; i++) { int q = i * 4, t = i * 6; tri[t] = q; tri[t + 1] = q + 1; tri[t + 2] = q + 2; tri[t + 3] = q; tri[t + 4] = q + 2; tri[t + 5] = q + 3; }
         h.mesh.vertices = h.v; h.mesh.SetUVs(0, h.uv); h.mesh.SetUVs(1, h.more); h.mesh.triangles = tri; h.mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f); Ready = true;
@@ -33,6 +35,6 @@ public class Hitmarks : MonoBehaviour
                 for (int k = 0; k < 4; k++) { float a = k is 0 or 1 ? -.70f : 1.45f, b = k is 0 or 3 ? -1.0f : 1.0f; v[q + k] = none ? Vector3.zero : at + along * a + across * b; uv[q + k] = new Vector4(a, b, half, (int)m.form); more[q + k] = data; }
             }
         }
-        mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetUVs(1, more); Graphics.DrawMesh(mesh, Matrix4x4.identity, skin, 0, null, 0, null, false, false);
+        mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetUVs(1, more); if (!Hidden) Graphics.DrawMesh(mesh, Matrix4x4.identity, skin, 0, null, 0, null, false, false);
     }
 }
