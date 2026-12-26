@@ -4,12 +4,12 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-/// <summary>Only for checks (Autopilot.Touch): counts for every kind of blow how many landed and how many signs were made for them, over the whole run, and shows some of them one by one with pictures hit0 to hit5.</summary>
+/// <summary>Only for checks (Autopilot.Touch): counts for every kind of blow how many landed and how many signs were made for them, over the whole run, and shows some of them one by one with pictures hit0 to hit5, and one large one alone in a picture that stands still, film0 to film3.</summary>
 public static class HitCheck
 {
     class Kind { public int landed, shown; public float far, wide, life; }
     static readonly SortedDictionary<string, Kind> kinds = new();
-    static int waiting, strange; static Hits.Mark newest; static Fighter newestBy, newestWho;
+    static int waiting, strange; static Hits.Mark newest, found; static Fighter wanted; static string wish; static int struck;          // wanted, wish: whose blow of which name the check waits for; the first sign of it is found, however many others strike in the same picture
     static readonly HumanBodyBones[] Bones = { HumanBodyBones.Hips, HumanBodyBones.Chest, HumanBodyBones.Head, HumanBodyBones.LeftUpperLeg, HumanBodyBones.RightUpperLeg, HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm };
 
     public static void Begin() { kinds.Clear(); waiting = strange = 0; Hits.Gone = 0; Fighter.Landed = Landed; Hits.Made = Made; }
@@ -25,12 +25,12 @@ public static class HitCheck
     static void Landed(Fighter who, Fighter by, Fighter.Strike s) { Of(by, who, s).landed++; if (s.critical) { if (!kinds.TryGetValue("(of all: critical)", out var c)) kinds["(of all: critical)"] = c = new Kind(); c.landed++; } waiting++; }
     static void Made(Fighter who, Fighter by, Fighter.Strike s, Hits.Mark m)
     {
-        newest = m; newestBy = by; newestWho = who; if (waiting == 0) { strange++; return; } waiting = 0;
+        newest = m; if (by == wanted && wanted) { struck++; if (found == null && (wish == null || s.name == wish)) found = m; } if (waiting == 0) { strange++; return; } waiting = 0;
         var k = Of(by, who, s); k.shown++; if (s.critical && kinds.TryGetValue("(of all: critical)", out var c)) { c.shown++; c.wide = Mathf.Max(c.wide, m.wide); c.life = Mathf.Max(c.life, m.life); c.far = Mathf.Max(c.far, Far(who, m.at)); }
         k.wide = Mathf.Max(k.wide, m.wide); k.life = Mathf.Max(k.life, m.life); k.far = Mathf.Max(k.far, Far(who, m.at));
     }
-    /// <summary>Metres from the nearest part of the body.</summary>
-    static float Far(Fighter who, Vector3 at) { var body = who.GetComponent<Animator>(); float far = 99; foreach (var b in Bones) { var t = body.GetBoneTransform(b); if (t) far = Mathf.Min(far, (t.position - at).magnitude); } return far; }
+    /// <summary>Metres from the nearest part of the body; for a giant as if it had the usual size.</summary>
+    static float Far(Fighter who, Vector3 at) { var body = who.GetComponent<Animator>(); float far = 99; foreach (var b in Bones) { var t = body.GetBoneTransform(b); if (t) far = Mathf.Min(far, (t.position - at).magnitude); } return far / Mathf.Max(1, who.transform.lossyScale.y); }
     static string Say(bool ok) => ok ? "ok" : "WRONG";
 
     /// <summary>The counts of everything since Begin.</summary>
@@ -49,7 +49,12 @@ public static class HitCheck
     {
         bool plain = Hero.Plain, auto = Hero.Auto; int sky = Weather.Kind; Hero.Plain = true; Hero.Auto = false; Weather.Set(0); var end = new WaitForEndOfFrame(); var photo = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
         float last = -1, worst = 0; string worstAt = "-", part = ""; int before = draws(), most = 0, shots = 0; log.WriteLine($"hits: drawing {(Hitmarks.Ready ? "ok" : "WRONG, Hit.shader is missing")}");
-        IEnumerator Step(string picture = null) { yield return null; most = Mathf.Max(most, draws()); yield return end; float now = mean(photo); if (last > 0 && Mathf.Abs(now / last - 1) > worst) { worst = Mathf.Abs(now / last - 1); worstAt = part; } last = now; if (picture != null) { shots++; File.WriteAllBytes($"{folder}/{picture}.png", photo.EncodeToPNG()); } }
+        string where = "", was = ""; var cam = Camera.main; Vector3 eye = default; float lens = 0; int drawn = 0; Texture2D before_ = null;          // what else changed when the brightness jumped
+        string State() { var p = cam.transform.position; string s = $"camera moved {(p - eye).magnitude:0.00} m, lens {lens:0.0} to {cam.fieldOfView:0.0}, draws {drawn} to {draws()}, signs {Hits.Live}, round {Arena.Round}, enemies {Foe.Left}, leader {(Hero.One ? Hero.One.name : "-")}, page \"{Hud.Page}\", shade {Shader.GetGlobalFloat("_Dim"):0.00}, lamp {Shader.GetGlobalVector("_Flare").z:0.00}, impact {Shader.GetGlobalFloat("_Impact"):0}"; eye = p; lens = cam.fieldOfView; drawn = draws(); return s; }
+        IEnumerator Step(string picture = null)
+        {
+            yield return null; most = Mathf.Max(most, draws()); if (!before_) before_ = new Texture2D(photo.width, photo.height, TextureFormat.RGB24, false); if (last > 0) before_.LoadRawTextureData(photo.GetRawTextureData<byte>()); yield return end; float now = mean(photo), jump = last > 0 ? Mathf.Abs(now / last - 1) : 0; string state = State(); if (jump > worst) { worst = jump; worstAt = part; where = state; was = $"{last:0.0} to {now:0.0}"; if (jump > .08f) { File.WriteAllBytes(folder + "/hitjump0.png", before_.EncodeToPNG()); File.WriteAllBytes(folder + "/hitjump1.png", photo.EncodeToPNG()); } } last = now; if (picture != null) { shots++; File.WriteAllBytes($"{folder}/{picture}.png", photo.EncodeToPNG()); }
+        }
         string[] names = { "usual blow", "last of the chain", "critical", "giant fist", "enemy's blow", "stopped blow" };
         for (int kind = 0; kind < names.Length; kind++)
         {
@@ -60,20 +65,35 @@ public static class HitCheck
                 for (int i = 0; i < 400 && (!hero || !foe); i++)
                 {
                     hero = null; foe = null; foreach (var h in Hero.Team) if (h.Alive && h.job == Job.Warrior && !h.Safe && !h.Casting && !h.Guarding && !h.Stunned && !h.Carried && seen(h)) hero = h;
-                    foreach (var f in Fighter.All) if (f is Foe { Alive: true, Safe: false, Giant: false, Carried: false } x && x.Health > 45 && seen(x)) foe = x; if (!hero || !foe) yield return Step();
+                    foreach (var f in Fighter.All) if (f is Foe { Alive: true, Safe: false, Giant: false, Carried: false } x && seen(x)) foe = x; if (!hero || !foe) yield return Step();
                 }
-                if (!hero || !foe) break; tried = true; newest = null; Hits.Mark sign = null; var at = foe.transform.position; float side = at.x > Fighter.Edge - 2 ? 1 : at.x < 2 - Fighter.Edge ? -1 : hero.transform.position.x > at.x ? 1 : -1; hero.Put(at + new Vector3(side * .95f, 0, 0));
-                bool Mine() => newest != null && newest.on && newestBy == hero && (kind == 0 || newest.size >= Hits.Size.Strong);
-                if (kind is 0 or 1 or 3) { hero.Show(kind == 0 ? 0 : kind == 1 ? 4 : 6); for (int i = 0; i < 110 && sign == null && hero.Alive; i++) { yield return Step(); if (Mine()) sign = newest; } }
-                else if (kind == 2) { foe.Take(hero, new Fighter.Strike { damage = 12, push = 2, freeze = .1f, critical = true }, at + Vector3.up * .8f); sign = newest; }
+                if (!hero || !foe) break; tried = true; foe.Leave(1); wish = kind == 1 ? "hit5" : kind == 3 ? "giant fist" : null; wanted = hero; found = null; struck = 0; Hits.Mark sign = null; var at = foe.transform.position; float side = at.x > Fighter.Edge - 2 ? 1 : at.x < 2 - Fighter.Edge ? -1 : hero.transform.position.x > at.x ? 1 : -1; hero.Put(at + new Vector3(side * .95f, 0, 0));
+                if (kind is 0 or 1 or 3) { hero.Show(kind == 0 ? 0 : kind == 1 ? 4 : 6); for (int i = 0; i < 110 && sign == null && hero.Alive; i++) { yield return Step(); if (found != null) sign = found; } }
+                else if (kind == 2) { foe.Take(hero, new Fighter.Strike { damage = 12, push = 2, freeze = .1f, critical = true }, at + Vector3.up * .8f); sign = found; }
                 else if (kind == 4) { hero.Take(foe, new Fighter.Strike { damage = 4, push = 2, freeze = .08f }, hero.transform.position + Vector3.up * .8f); sign = newest; }
                 else { Fx.Block(foe.Middle + new Vector3(side * .3f, 0, 0), new Vector3(-side, 0, 0), false); foreach (var m in Hits.All) if (m.on && m.size == Hits.Size.Block && m.age == 0) sign = m; }
-                if (sign == null) continue; float own = sign.own; string look = $"{sign.size}, {sign.look}, {sign.wide * 200:0} cm across, {sign.life:0.00} s"; bool right = sign.look == (kind >= 4 ? Hits.Look.Cold : Hits.Look.Fire);
-                while (sign.on && sign.own == own && sign.age < sign.life * .22f) yield return Step(); bool there = sign.on && sign.own == own; yield return Step("hit" + kind); said = $"{look} {Say(there && right)}"; for (int i = 0; i < 30; i++) yield return Step();
+                wanted = null; if (sign == null) { said = $"WRONG, not shown: {(hero.Alive ? struck : -1)} other blows of hers landed meanwhile, enemy {(foe && foe.Alive ? (foe.transform.position - hero.transform.position).magnitude.ToString("0.0") + " m away" : "fell")}"; continue; } float own = sign.own; string look = $"{sign.size}, {sign.look}, {sign.wide * 200:0} cm across, {sign.life:0.00} s"; bool right = sign.look == (kind >= 4 ? Hits.Look.Cold : Hits.Look.Fire);
+                while (sign.on && sign.own == own && sign.age < sign.life * .28f) yield return Step(); bool there = sign.on && sign.own == own; yield return Step("hit" + kind); said = $"{look} {Say(there && right)}"; for (int i = 0; i < 30; i++) yield return Step();
             }
             log.WriteLine($"hits, {names[kind]}: {(tried ? said : "not tried, nobody was free for it")}");
         }
-        log.WriteLine($"hits: greatest change of brightness between two pictures {worst * 100:0.0} % ({worstAt}) {Say(worst <= .08f)}, pictures {shots} of 6 {Say(shots == 6)}, draws {before} before, at most {most}");
+        log.WriteLine($"hits: greatest change of brightness between two pictures {worst * 100:0.0} % ({worstAt}; {was}; {where}) {Say(worst <= .08f)}, pictures {shots} of 6 {Say(shots == 6)}, draws {before} before, at most {most}");
+        // The signs alone: everything else stands still, so every change of brightness comes from them.
+        {
+            Fighter on = null, other = null; foreach (var f in Fighter.All) if (f.Alive && seen(f)) { if (f is Foe) on = f; else other = f; }
+            if (on && other)
+            {
+                int gone = Hits.Gone, odd = strange; Hits.Clear(); Hits.Hand = 0; Fx.Paused = true; for (int i = 0; i < 4; i++) yield return null; yield return end; float still = mean(photo); yield return null; yield return end; float idle = Mathf.Abs(mean(photo) / still - 1); var red = Color.red; var blue = new Color(.1f, .8f, .9f); var gold = new Color(1, .8f, .4f);
+                var cases = new (string name, Fighter.Strike s, Fighter.Impact what, Color tone, int many)[] { ("usual", default, Fighter.Impact.Flinch, red, 1), ("strong", new() { critical = true }, Fighter.Impact.Mini, red, 1), ("great", new() { weight = 3 }, Fighter.Impact.Heavy, red, 1), ("cold", new() { heavy = true }, Fighter.Impact.Heavy, blue, 1), ("holy", new() { critical = true, kind = Texts.Kind.Holy }, Fighter.Impact.Mini, gold, 1), ("usual on everybody", default, Fighter.Impact.Flinch, red, 99), ("great on everybody", new() { weight = 3 }, Fighter.Impact.Heavy, red, 99) };
+                foreach (var c in cases)
+                {
+                    Hits.Clear(); int n = 0; foreach (var f in Fighter.All) if (n < c.many && f.Alive && seen(f) && (c.many > 1 || f == on)) { n++; Hits.Land(f, f == on ? other : on, c.s, c.what, f.Middle, f.transform.position.x > other.transform.position.x ? Vector3.right : Vector3.left, c.tone); }
+                    Hits.Hand = 1 / 60f; float prior = still, step = 0, all = 0; int film = 0; for (int i = 0; i < 60 && Hits.Live > 0; i++) { yield return null; yield return end; float now = mean(photo); step = Mathf.Max(step, Mathf.Abs(now / prior - 1)); all = Mathf.Max(all, Mathf.Abs(now / still - 1)); prior = now; if (c.name == "great" && film < 4 && i == new[] { 3, 9, 17, 25 }[film]) File.WriteAllBytes($"{folder}/film{film++}.png", photo.EncodeToPNG()); }
+                    log.WriteLine($"hits alone, {c.name}, {n} at once: at most {step * 100:0.00} % from one picture to the next, {all * 100:0.00} % in all, without them {idle * 100:0.00} % {Say(step <= .08f && idle < .005f)}"); Hits.Hand = 0;
+                }
+                Hits.Hand = -1; Fx.Paused = false; Hits.Clear(); Hits.Gone = gone; strange = odd; for (int i = 0; i < 3; i++) yield return null;
+            }
+        }
         // Far too many at once: the great one must stay, the small ones give way.
         Fighter a = null, b = null; foreach (var f in Fighter.All) if (f.Alive) { if (f is Hero) a = f; else b = f; }
         if (a && b)
@@ -81,6 +101,6 @@ public static class HitCheck
             int gone = Hits.Gone, odd = strange; Hits.Land(b, a, new Fighter.Strike { weight = 3 }, Fighter.Impact.Heavy, b.Middle, Vector3.right, Color.red); var great = newest; float mark = great.own; for (int i = 0; i < 80; i++) Hits.Land(b, a, default, Fighter.Impact.Flinch, b.Middle, Vector3.right, Color.red);
             log.WriteLine($"hits, 81 in one picture: {Hits.Live} live {Say(Hits.Live == Hits.Most)}, {Hits.Gone - gone} gave way, the great one stays {Say(great.on && great.own == mark)}"); Hits.Clear(); Hits.Gone = gone; strange = odd; yield return Step();
         }
-        UnityEngine.Object.Destroy(photo); Hero.Plain = plain; Hero.Auto = auto; Weather.Set(sky);
+        UnityEngine.Object.Destroy(photo); UnityEngine.Object.Destroy(before_); wanted = null; Hero.Plain = plain; Hero.Auto = auto; Weather.Set(sky);
     }
 }
