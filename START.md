@@ -168,3 +168,11 @@ Effects by weight: `Strike.weight` (0 normal, 1 combo end, 2 counter, 3 finisher
 Block: dome while the guard is up, red for a late block, gold for a perfect one. Every blocked enemy is stunned with stars over the head: 0.8 s, after a perfect block 1.5 s, also while being hit.
 Defeat: Falling Back Death. Enemies then dissolve (`_Gone` in `Toon.shader`), the last one falls in slow motion; "Try again" waits until the hero's fall was seen.
 Very flat look (the owner asked "very very flat"): `Areas` in `Toon.shader` turns the pictures into plain colour areas, hair and skin are one colour each (`Vrm.Flat`, `_One`), one hard shadow, an even outline, no light edge on the hero, no depth at all in the drawn body (`Side` with 0).
+
+## Skills, running, body, effects (26 December 2026)
+
+- She fights by herself (`Hero.cs`); the stick only leads her. Skill 1 Flame Fists: every hit adds 5 % speed and 4 % damage, up to 12 times, lost after 4 s without a hit. Skill 2 Fire Dome: rises by itself when a blow or shot would hit, stuns, sends shots back, heals 5 a second for 4 s, rests 9 s. Skill 3 Ember Step: 40 % chance to step aside; after a step or a block she strikes back. Skill 4 Dragon Flame: cutscene, then a slam that stuns and burns everybody within 3.4 m; ready every 14 s, by itself while Auto is on. All numbers stand at the top of the skill block.
+- Running turns the whole body into the direction (`Fighter.Head`), only chest and head look a little to us; the bent recorded sprint is raised to 9 degrees. `show` takes pictures of all eight directions (`Logs/show/run-*`).
+- Phoenix: `Phoenix.cs` (feathers, wing bones, beat) and `Phoenix.shader`; live command `bird` draws it into `Logs/bird.png` without playing.
+- Effects have a dark line and a shadow side (end of `Cel.shader`). The background has the same more quietly: line and shadow around the slabs (`Tools/ground.py`), shadows of the plants (`Cast.shader`).
+- Building bodies, learned from the owner's video (youtube ZZeHMUVg9I4): one drawing per layer, first the bare body, judge its outline in a pose in plain grey, then dress it piece by piece, paint with the colours of the sheet, animate last. `Tools/silhouette.py` makes the grey outline after `bones front`. Use this order for the next hero.

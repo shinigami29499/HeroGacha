@@ -272,7 +272,9 @@ public class Fx : MonoBehaviour
     {
         if (!one) return;
         float side = way.x < 0 ? -1 : 1, row = at.z;
-        one.StartCoroutine(one.Fly(at + new Vector3(0, .25f, .7f), 1.05f, .85f, tone, side, true));
+        one.StartCoroutine(one.Fly(at + new Vector3(0, .25f, .7f), 1.15f, 1.15f, tone, side, true));
+        // the ground burns on where the slam hit
+        for (int i = 0; i < 22; i++) { float a = i * 2.4f, r = .5f + 2.5f * Mathf.Sqrt(i / 22f); Solid(one.pyre, Floor, new Vector3(at.x + Mathf.Cos(a) * r, .015f, at.z + Mathf.Sin(a) * r * .8f), Quaternion.Euler(0, i * 77, 0), Random.Range(.16f, .30f), Random.Range(.9f, 1.4f), tone, .15f, wait: .12f + .11f * i); }
         Roll(one.blaze, at, way * 1.5f + Vector3.up * .6f, 18, .34f, new Color(.30f, .20f, .20f), 3); Solid(one.splash, Splash, at + FollowCam.Near * .4f, FollowCam.View, 1.0f, .40f, tone); Solid(one.flash, Flash, at + FollowCam.Near * .6f, FollowCam.View, 3.6f, .36f, tone, .3f, whole: 1); Solid(one.ring, Shock, new Vector3(at.x, .04f, row + .3f), Quaternion.identity, .8f, .5f, tone, 1.1f);
         var floor = new Vector3(at.x, .035f, row); Solid(one.disc, Whirl, floor, Quaternion.identity, 2.6f, .95f, tone, .2f); Solid(one.disc, Lace, floor + Vector3.up * .01f, Quaternion.identity, 2.3f, .7f, tone, .3f); Curl(at, way, tone, 26, 7.5f);
         Solid(one.rays, Rays, floor, Quaternion.identity, 1.5f, .6f, tone, .5f); for (int i = 0; i < 2; i++) Solid(one.shell, Shell, at, Quaternion.Euler(25 - 60 * i, 0, 30 - 50 * i), .62f + .12f * i, .5f - .08f * i, tone, .8f, whole: i);
@@ -283,7 +285,7 @@ public class Fx : MonoBehaviour
     IEnumerator Fly(Vector3 at, float size, float life, Color tone, float way, bool burst)
     {
         feathers ??= new MaterialPropertyBlock(); float own = Random.Range(0, 50f), next = 0;
-        for (float t = 0; t < life; t += Time.unscaledDeltaTime)
+        for (float t = 0; t < life; t += burst ? Time.deltaTime : Time.unscaledDeltaTime)
         {
             float a = t / life; global::Phoenix.Place(a, burst, at, size, way, FollowCam.View, own, feathers, out var trunk, out var right, out var left);
             Graphics.DrawMesh(global::Phoenix.Trunk, trunk, bird, 0, null, 0, feathers, false, false); Graphics.DrawMesh(global::Phoenix.Wing, right, bird, 0, null, 0, feathers, false, false); Graphics.DrawMesh(global::Phoenix.Wing, left, bird, 0, null, 0, feathers, false, false);

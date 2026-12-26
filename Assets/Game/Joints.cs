@@ -41,7 +41,7 @@ public class Joints : MonoBehaviour
         // Sizes against the grown body; every bone is set against the one above it. Small chest, short limbs, large head, fists and boots.
         var made = new System.Collections.Generic.List<(Transform, float)>(); var size = new System.Collections.Generic.Dictionary<Transform, float>();
         void Part(Transform t, float s) { if (!t) return; float up = 1; for (var p = t.parent; p; p = p.parent) if (size.TryGetValue(p, out up)) break; else up = 1; size[t] = s; made.Add((t, s / up)); }
-        Part(B(HumanBodyBones.Hips), Hips); Part(B(HumanBodyBones.Spine), .83f); Part(B(HumanBodyBones.Chest), .88f); Part(B(HumanBodyBones.UpperChest), .89f); Part(B(HumanBodyBones.Neck), .66f); Part(B(HumanBodyBones.Head), 1.12f);
+        Part(B(HumanBodyBones.Hips), Hips); Part(B(HumanBodyBones.Spine), .83f); Part(B(HumanBodyBones.Chest), .88f); Part(B(HumanBodyBones.UpperChest), .89f); Part(B(HumanBodyBones.Neck), .66f); Part(B(HumanBodyBones.Head), 1.22f);
         foreach (var l in new[] { true, false })
         {
             Part(B(l ? HumanBodyBones.LeftShoulder : HumanBodyBones.RightShoulder), .84f); Part(B(l ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm), .78f); Part(B(l ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm), .78f); Part(B(l ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand), .92f);
