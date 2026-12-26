@@ -22,6 +22,7 @@ Shader "Game/Toon"
         _Cover ("Undershirt closes the neckline", Range(0,1)) = 0
         _Shine ("Band of light on the hair", Range(0,1)) = 0
         _Stand ("Figure: x, row in depth, shake sideways, stretch upwards", Vector) = (0,0,0,0)
+        _One ("One plain colour; strength 1: all of it, .5: only the bright part, which is skin", Color) = (1,1,1,0)
         _Gone ("Dissolved", Range(0,1)) = 0
         _Front ("Pulled to the front, metres", Range(0,.05)) = 0
     }
@@ -33,7 +34,7 @@ Shader "Game/Toon"
         #include "Noise.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         CBUFFER_START(UnityPerMaterial)
-        float4 _BaseMap_ST; half4 _Tint, _Shade, _Accent, _Plain, _Rim, _Crack; half _Grade, _Dye, _Void, _Dense, _Eye, _Fighter, _Cutoff, _Line, _Face, _Cover, _Shine; float _Front, _Gone; float4 _Stand;
+        float4 _BaseMap_ST; half4 _Tint, _One, _Shade, _Accent, _Plain, _Rim, _Crack; half _Grade, _Dye, _Void, _Dense, _Eye, _Fighter, _Cutoff, _Line, _Face, _Cover, _Shine; float _Front, _Gone; float4 _Stand;
         CBUFFER_END
 
         // Fighters are drawn almost as a flat picture seen from the side, whatever the camera does.
@@ -41,7 +42,7 @@ Shader "Game/Toon"
         {
             if (_Fighter < .5) return TransformWorldToHClip(w);
             w.y *= 1 + _Stand.w; w.x = _Stand.x + (w.x - _Stand.x) * (1 - _Stand.w * .8) + _Stand.z;
-            float4 own = TransformWorldToHClip(Side(w, _Stand.y, 1) + UNITY_MATRIX_V[2].xyz * _Front), flat = TransformWorldToHClip(Side(w, _Stand.y, .15));
+            float4 own = TransformWorldToHClip(Side(w, _Stand.y, 1) + UNITY_MATRIX_V[2].xyz * _Front), flat = TransformWorldToHClip(Side(w, _Stand.y, 0));
             flat.z = own.z / own.w * flat.w;
             return flat;
         }
@@ -54,6 +55,29 @@ Shader "Game/Toon"
             c = lerp(c, _Accent.rgb * (.35 + c.r * 1.3), red);
             half strong = smoothstep(.25, .6, (top - low) / max(top, .01));
             return lerp(c, lerp(_Plain.rgb * light, _Accent.rgb * (.25 + top * .85), strong), _Grade);
+        }
+
+        // The picture as plain areas of colour: fine shading and strands are wiped away, strong drawn lines stay, light falls into few steps.
+        half4 Areas(float2 uv)
+        {
+            half4 c = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv);
+            if (_Fighter < .5) return c;
+            half3 wide = SAMPLE_TEXTURE2D_BIAS(_BaseMap, sampler_BaseMap, uv, 3).rgb, fine = c.rgb - wide;
+            half3 plain = wide + fine * smoothstep(.1, .22, length(fine));
+            half tone = sqrt(dot(plain, half3(.3, .55, .15)) + 1e-4), steps = 5, k = tone * steps, w = fwidth(k) + .02;
+            half flat = (floor(k) + smoothstep(.5 - w, .5 + w, frac(k))) / steps;
+            flat = max(flat, .5 / steps);
+            if (_One.a > .7) return half4(_One.rgb, c.a);
+            if (_One.a > .2 && tone > .62) return half4(_One.rgb, c.a);
+            c.rgb = lerp(plain * (flat * flat) / (tone * tone), c.rgb, _Face);          // eyes and mouth stay as drawn
+            return c;
+        }
+
+        // One hard shadow, only on what is really turned away.
+        half Lit(float3 n)
+        {
+            float turn = dot(float3(n.xy, -n.z), float3(.5, .62, .6)) + .36, w = fwidth(turn);
+            return max(_Face, smoothstep(-w, w, turn));
         }
 
         // A beaten enemy falls apart in torn flakes. Returns what is left at this spot, 0 = just gone.
@@ -83,7 +107,7 @@ Shader "Game/Toon"
             }
             half4 frag(V i) : SV_Target
             {
-                half4 c = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
+                half4 c = Areas(i.uv);
                 clip(c.a - _Cutoff);
                 float left = Left(i.w);
                 float3 n = normalize(i.n), v = _Fighter > .5 ? float3(0, 0, -1) : normalize(GetWorldSpaceViewDir(i.w));
@@ -92,10 +116,9 @@ Shader "Game/Toon"
 
                 c.rgb = Recolour(c.rgb) * _Tint.rgb;
                 c.rgb = lerp(c.rgb, half3(.085, .08, .115), _Cover * step(i.bare, .5));
-                // One shadow with a slightly soft edge, seen from the picture and not from the world: it stays at the lower left like in a drawing.
+                // One hard shadow, seen from the picture and not from the world: it stays at the lower left like in a drawing.
                 float3 face = float3(n.xy, -n.z);
-                half turn = dot(face, float3(.5, .62, .6));
-                half lit = _Fighter > .5 ? max(_Face, smoothstep(-.05, .09, turn)) : .55 + .12 * step(.6, n.y);
+                half lit = _Fighter > .5 ? Lit(n) : .55 + .12 * step(.6, n.y);
                 half3 o = c.rgb * lerp(_Shade.rgb, 1, lit);
                 // Painted light on the hair: one torn band around the head.
                 half band = abs(face.y - .55 + (Noise(i.uv * 16) - .5) * .16);
@@ -109,7 +132,7 @@ Shader "Game/Toon"
                 dark += _Crack.rgb * crack * (.75 + .35 * sin(_Time.y * 2.4 + i.w.y * 5)) * (1 - _Face);
                 o = lerp(o, dark, _Void);
 
-                half rim = step(.74, edge) * step(.45, face.x) * _Fighter * (1 - _Face);
+                half rim = step(.74, edge) * step(.45, face.x) * _Void * (1 - _Face);          // only the dark enemies need a light edge
                 o += _Rim.rgb * rim * (.12 + light * .35) * _Rim.a;
                 o = lerp(o, _Crack.rgb * (.5 + light), _Eye);
                 o = lerp(o, _Crack.rgb * 1.3, smoothstep(.09, .03, left));
@@ -135,8 +158,8 @@ Shader "Game/Toon"
                 V o; float3 w = TransformObjectToWorld(i.p.xyz);
                 o.w = w;
                 float d = min(distance(w, _WorldSpaceCameraPos), 8);
-                // The line swells and thins like a pen stroke.
-                w += normalize(TransformObjectToWorldDir(i.round.xyz)) * _Line * (.0006 + .0006 * Noise(i.uv * 9)) * d;
+                // An even line, a bit stronger than inside the figure.
+                w += normalize(TransformObjectToWorldDir(i.round.xyz)) * _Line * .0013 * d;
                 o.p = Flat(w); o.uv = TRANSFORM_TEX(i.uv, _BaseMap); o.fog = ComputeFogFactor(TransformWorldToHClip(w).z);
                 return o;
             }
@@ -166,17 +189,17 @@ Shader "Game/Toon"
             {
                 V o; float3 w = TransformObjectToWorld(i.p.xyz);
                 float4 own = TransformWorldToHClip(Side(w, _Copy.x, 1) + UNITY_MATRIX_V[2].xyz * (_Front - _Copy.y * .8));       // newer copies lie in front of older ones
-                o.p = TransformWorldToHClip(Side(w, _Copy.x, .15)); o.p.z = own.z / own.w * o.p.w;
+                o.p = TransformWorldToHClip(Side(w, _Copy.x, 0)); o.p.z = own.z / own.w * o.p.w;
                 o.n = TransformObjectToWorldNormal(i.n); o.uv = TRANSFORM_TEX(i.uv, _BaseMap);
                 return o;
             }
             half4 frag(V i) : SV_Target
             {
-                half4 c = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
+                half4 c = Areas(i.uv);
                 clip(c.a - _Cutoff);
                 c.rgb = Recolour(c.rgb) * _Tint.rgb;
                 float3 n = normalize(i.n);
-                half lit = max(_Face, smoothstep(-.05, .09, dot(float3(n.xy, -n.z), float3(.5, .62, .6))));
+                half lit = Lit(n);
                 c.rgb *= lerp(_Shade.rgb, 1, lit);
                 c.rgb = lerp(lerp(c.rgb, _Edge.rgb, _Copy.z), _Edge.rgb * (.3 + dot(c.rgb, half3(.3, .55, .15)) + lit * .3), _Void);       // the dark enemies trail in their glow colour
                 return half4(saturate(c.rgb) * _Edge.a, _Edge.a);

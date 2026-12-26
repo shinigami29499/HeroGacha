@@ -91,6 +91,9 @@ public class Fighter : MonoBehaviour
         current = state;
         // Offsets in seconds are scaled by the animator speed of that moment, so shares of the clip are used instead.
         float now = body.GetCurrentAnimatorStateInfo(0).length;
+        started = Time.frameCount;
+        // Just turned round: a cut, because a blend from the mirrored side would keep that side and show her back.
+        if (flipped == Time.frameCount) { body.Play(state, 0, from / set.Find(state).length); return; }
         body.CrossFade(state, now > .05f && now < 30 ? blend / now : .05f, 0, from / set.Find(state).length);
     }
 
@@ -106,7 +109,7 @@ public class Fighter : MonoBehaviour
     void LateUpdate()
     {
         Stand();
-        body.SetBool("Mirror", transform.forward.x < 0);
+        Flip();
         stretch = Mathf.Lerp(stretch, 0, 1 - Mathf.Exp(-11 * Time.deltaTime));
         // While the picture is frozen on a hit, only the one who was hit trembles.
         float shake = freeze > 0 && stun > 0 ? (Time.frameCount / 2 % 2 * 2 - 1) * .035f : 0;
@@ -140,6 +143,7 @@ public class Fighter : MonoBehaviour
         clock = Mathf.Max(clock, move.impact - Ahead);
         if (target) row = target.transform.position.z - .1f;                // a little nearer to us, so the attacker is in front
         cross = Mathf.Abs(row - transform.position.z) / (strike.windup * (1 - Hold) * .7f);
+        started = Time.frameCount;
         body.Play(strike.name, 0, clock / move.length);
     }
 
@@ -345,12 +349,24 @@ public class Fighter : MonoBehaviour
         return best;
     }
 
-    protected void Face(Vector3 dir, float rate)
+    protected void Face(Vector3 dir)
     {
-        dir.y = 0;
-        // To the side it flips at once, like a drawn figure; turning round slowly would show that the body is 3D.
-        if (Mathf.Abs(dir.x) > Mathf.Abs(dir.z)) transform.rotation = Quaternion.LookRotation(Vector3.right * Mathf.Sign(dir.x));
-        else if (dir.sqrMagnitude > .001f)
-            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), 1 - Mathf.Exp(-rate * Time.deltaTime));
+        // Only ever left or right, and at once, like a drawn figure. Turning into the picture would show her back and that the body is 3D.
+        if (Mathf.Abs(dir.x) > .05f) transform.rotation = Quaternion.LookRotation(Vector3.right * Mathf.Sign(dir.x));
+        Flip();
+    }
+
+    bool left; int started = -1, flipped = -1;        // which way the pose looks; the frames of the last start of a move and of the last turn
+
+    /// <summary>The pose is mirrored in the same moment as the body turns, or her back would show.
+    /// A running move keeps the side it began with, so it is started again at the same point.</summary>
+    void Flip()
+    {
+        bool now = transform.forward.x < 0;
+        if (now == left) return;
+        left = now; flipped = Time.frameCount; body.SetBool("Mirror", now);
+        if (started == Time.frameCount) return;       // a move that begins in this frame takes the new side by itself
+        var s = body.IsInTransition(0) ? body.GetNextAnimatorStateInfo(0) : body.GetCurrentAnimatorStateInfo(0);
+        body.Play(s.fullPathHash, 0, s.normalizedTime);
     }
 }

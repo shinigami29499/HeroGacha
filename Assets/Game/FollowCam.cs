@@ -4,10 +4,10 @@ using UnityEngine;
 public class FollowCam : MonoBehaviour
 {
     const float High = 4.4f, Lens = 26, Tilt = 22;     // metres of the world from top to bottom of the picture
-    static readonly Vector3 Up = Quaternion.Euler(Tilt, 0, 0) * Vector3.up, Far = Quaternion.Euler(Tilt, 0, 0) * Vector3.forward;
+    static readonly Vector3 Up = Quaternion.Euler(Tilt, 0, 0) * Vector3.up;
 
     /// <summary>Where a point of a figure is seen: the figure stands upright in the picture on its spot of the floor. row: z of the figure.</summary>
-    public static Vector3 Side(Vector3 p, float row) => new Vector3(p.x, 0, row) + Up * p.y + Far * ((p.z - row) * .15f);
+    public static Vector3 Side(Vector3 p, float row) => new Vector3(p.x, 0, row) + Up * p.y;
 
     static float shake;
     float x;

@@ -42,7 +42,7 @@ public class Hero : Fighter
     protected override bool Parry(Fighter by, Strike s, Vector3 point)
     {
         if (guard < 0) return false;
-        Face(Vector3.right * (by.transform.position.x < transform.position.x ? -1 : 1), 99);        // a blow from behind is blocked too
+        Face(Vector3.right * (by.transform.position.x < transform.position.x ? -1 : 1));        // a blow from behind is blocked too
         bool perfect = guard < Perfect;
         var away = -transform.forward;
         if (!perfect) Spend(s.damage * .15f);
@@ -121,8 +121,9 @@ public class Hero : Fighter
         if (CanCounter && wish > 0) { Answer(); return; }
         if (TouchPad.Take(TouchPad.Key.Block))
         {
-            Cancel(); chain = 0; guard = 0; free = true; current = null; Fx.Shield(this);
-            var foe = Nearest(4); if (foe) Face(foe.transform.position - transform.position, 99);
+            Cancel(); chain = 0; guard = 0; free = true; current = null;
+            var foe = Nearest(4); if (foe) Face(foe.transform.position - transform.position);
+            Fx.Shield(this);
         }
         if (guard >= 0)
         {
@@ -147,7 +148,7 @@ public class Hero : Fighter
 
         idle += Time.deltaTime;
         if (idle > .5f) row = home;
-        if (dir.sqrMagnitude > .02f) { Face(dir, 16); Play("run", .14f); }
+        if (dir.sqrMagnitude > .02f) { Face(dir); Play("run", .14f); }
         else if (!won && Foe.Left == 0 && Foe.Seen) { won = true; cheer = 1.2f; Play("win", .2f); }
         else if (won && current == "win" && (cheer -= Time.deltaTime) > 0) { }
         else Play(Foe.Left == 0 && Has("rest") ? "rest" : "idle", .26f);         // relaxed as long as nobody is there to fight

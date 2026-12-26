@@ -65,6 +65,31 @@ public static class Vrm
         return line == null ? null : AssetDatabase.LoadAssetAtPath<Texture>(Home + "/" + line.Split('=')[1]);
     }
 
+    /// <summary>The main colour of a picture (a bright one, but not its highlights). bright: only its light part, which is skin.</summary>
+    static Color Usual(string material, bool bright)
+    {
+        string line = File.ReadAllLines(Home + "/materials.txt").FirstOrDefault(l => l.StartsWith(material + "="));
+        if (line == null) return Color.clear;
+        var t = new Texture2D(2, 2);
+        try
+        {
+            t.LoadImage(File.ReadAllBytes(Home + "/" + line.Split('=')[1]));
+            var p = t.GetPixels32(); int step = Mathf.Max(1, p.Length / 20000);
+            var all = Enumerable.Range(0, p.Length / step).Select(i => (Color)p[i * step]).Where(c => c.a > .9f && (!bright || c.grayscale > .7f)).OrderBy(c => c.grayscale).ToArray();
+            return all.Length == 0 ? Color.clear : all[all.Length * 4 / 5];
+        }
+        finally { Object.DestroyImmediate(t); }
+    }
+
+    /// <summary>Very flat look: hair and skin are one colour each, light and folds do not show in them.</summary>
+    static void Flat(Material m, string name)
+    {
+        var c = Color.clear;
+        if (name.Contains("HAIR")) { c = Usual("N00_000_Hair_00_HAIR", false); if (c.a > 0) c.a = 1; }
+        else if (name.Contains("Body_00_SKIN")) { c = Usual("N00_000_00_Face_00_SKIN", true); if (c.a > 0) c.a = .5f; }
+        m.SetColor("_One", c);
+    }
+
     /// <summary>Her own colours, only drawn in the style of the game.</summary>
     static void Lent(Material m, string name, Texture picture, bool foe)
     {
@@ -83,6 +108,7 @@ public static class Vrm
     /// <summary>Dark dress with gold edges, red hair. The enemy is the same body made of darkness.</summary>
     public static void Colour(Material m, string name, Texture picture, bool foe)
     {
+        Flat(m, name);
         if (Borrowed) { Lent(m, name, picture, foe); return; }
         bool Is(string words) => Regex.IsMatch(name, words);
         bool hair = Is("HAIR"), face = Is("_Face|_Eye"), skin = Is("SKIN"), iris = Is("EyeIris"), light = Is("EyeHighlight"), ink = Is("FaceBrow|FaceEyelash|FaceEyeline");

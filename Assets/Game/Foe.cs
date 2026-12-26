@@ -43,7 +43,7 @@ public class Foe : Fighter
             foreach (var f in All)
                 if (f != this && f is Foe && f.Alive && Mathf.Abs(((Foe)f).home - home) < .5f && Mathf.Sign(f.transform.position.x - transform.position.x) == Mathf.Sign(to.x) && Mathf.Abs(f.transform.position.x - hero.transform.position.x) < far) keep += .95f;
             if (far > keep + .1f) walk = to.normalized * (far > keep + 1 ? 3.4f : 2.2f);
-            Face(to, 8);
+            Face(to);
         }
         if (!Tick(walk)) return;
         wait -= Time.deltaTime;
