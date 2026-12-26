@@ -282,6 +282,7 @@ def loft(rings, colour, weight, kind="CLOTH"):
         f += [(k * n + i, k * n + (i + 1) % n, c) for i in range(n)]
     add(v, f, colour, weight, kind)
 
+FLAT = set()                                           # faces of open sheets that lie on a shape; they keep the side they were made with
 TONE = {}                                              # corner of a new shape: its painted light (0 shade, .5 the plain colour, 1 light); without a word paint() finds it alone
 def shade(first, rows, sides, light):
     """light(u, g): u along the shape, g the angle around it."""
@@ -525,7 +526,7 @@ def seen(one, low):
     return [worn(one.matrix_world @ v.co, w) for v, w in ties(one)] if low else [one.matrix_world @ v.co for v in one.data.vertices]
 
 def finish(one, name, low):
-    TONE.clear(); dress(low)
+    TONE.clear(); FLAT.clear(); dress(low)
     if low:
         for i, w in enumerate(W):
             if P[i] is None: continue
@@ -535,8 +536,8 @@ def finish(one, name, low):
     for p, colour, kind, smooth in zip(mesh.polygons, C, K, S):
         p.material_index = KINDS.index(kind); p.use_smooth = smooth
         for l in p.loop_indices: layer.data[l].uv = spot(colour, V[mesh.loops[l].vertex_index])
-    bm = bmesh.new(); bm.from_mesh(mesh); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    open_edges = sum(1 for e in bm.edges if len(e.link_faces) != 2); bm.to_mesh(mesh); bm.free()
+    bm = bmesh.new(); bm.from_mesh(mesh); bmesh.ops.recalc_face_normals(bm, faces=[f for f in bm.faces if f.index not in FLAT])
+    open_edges = sum(1 for e in bm.edges if len(e.link_faces) != 2 and not any(f.index in FLAT for f in e.link_faces)); bm.to_mesh(mesh); bm.free()
     extra = bpy.data.objects.new("Added", mesh); bpy.context.scene.collection.objects.link(extra); extra.matrix_world = Matrix.Identity(4)
     groups = {}
     for i, w in enumerate(W):

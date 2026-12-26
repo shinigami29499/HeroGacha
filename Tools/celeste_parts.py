@@ -40,6 +40,37 @@ def cloth(point, vs, cols, thick, tie, out, inner, shape, trim=.018, hem=True, s
     flat = [q for r in uv for q in r]; ways = iter([tie(u, v, U(p)) for (u, v), p in zip(flat + flat, v_)]); w = lambda p: next(ways); w.region = shape
     k = len(C); add(v_, f, out, w); C[k:] = c
 
+class Skin:
+    """The outer side of a shape that has just been made (from corner v0, face f0 on), to lay ornaments on it: where a point meets it, and the weights there."""
+    def __init__(self, v0, f0):
+        from mathutils.bvhtree import BVHTree
+        self.tri = [(f[0], f[i], f[i + 1]) for f in F[f0:] for i in range(1, len(f) - 1)]; self.tree = BVHTree.FromPolygons([U(q) for q in V], self.tri); self.shape = P[v0] if len(P) > v0 else None
+    def at(self, p, out):
+        """p: a point close to the surface; out: roughly outwards. Gives the place, the normal and the weights."""
+        q, n, i, _ = self.tree.find_nearest(p + out * .012); a, b, c = self.tri[i]; A_, B_, C_ = U(V[a]), U(V[b]), U(V[c]); d = (B_ - A_).cross(C_ - A_); k = d.dot(d) or 1
+        x, y = (C_ - B_).cross(q - B_).dot(d) / k, (A_ - C_).cross(q - C_).dot(d) / k; w = {}
+        for j, s in ((a, x), (b, y), (c, 1 - x - y)):
+            for m, h in W[j].items(): w[m] = w.get(m, 0) + max(0, s) * h
+        best = sorted(w.items(), key=lambda e: -e[1])[:4]; total = sum(h for _, h in best) or 1; return q, (n if n.dot(out) > 0 else -n), {m: h / total for m, h in best}
+def inlay(skin, on, path, wide, colour, middle, tone=None, thick=0, lift=.0028, piece=None):
+    """A ribbon that lies on the cloth and moves with it. path: points of the plane that on(x, y) puts on the surface; wide: metres, or a function along the ribbon. Without thickness it is one open sheet, so it gets no outline: vines and drawn folds."""
+    global WHOLE
+    piece = piece or (.040 if LOW else .018); q = []
+    for a, b in zip(path, path[1:]):
+        n = max(1, math.ceil((on(*b) - on(*a)).length / piece)); q += [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(n)]
+    c = [on(*p) for p in q + [path[-1]]]; n = len(c); mid = U(middle); v_, ways, under = [], [], []
+    for i, p in enumerate(c):
+        out = U((p.x - mid.x, p.y - mid.y, (p.z - mid.z) * (abs(p.z - mid.z) < .2))).normalized(); a, b = (p - c[i - 1]).normalized() if i else None, (c[i + 1] - p).normalized() if i < n - 1 else None
+        t = ((a or b) + (b or a)).normalized(); _, m, _ = skin.at(p, out); side = m.cross(t).normalized(); far = 1 / max(.5, (a or b).dot(t)); h = max(.0003, (wide(i / (n - 1)) if callable(wide) else wide) / 2 * far)
+        for s in (-1, 1): e, m2, w = skin.at(p + side * s * h, out); v_.append(e + m2 * lift); under.append(e + m2 * (lift - thick)); ways.append(w)
+    f = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(n - 1)]; a, b, d = (U(v_[k]) for k in f[len(f) // 2][:3]); p = c[len(f) // 2]
+    if (b - a).cross(d - a).dot(U((p.x - mid.x, p.y - mid.y, 0))) < 0: f = [tuple(reversed(k)) for k in f]
+    if thick:
+        o = 2 * n; rim = [2 * i for i in range(n)] + [2 * i + 1 for i in range(n - 1, -1, -1)]; f += [tuple(o + i for i in reversed(k)) for k in f] + [(rim[i], rim[(i + 1) % o], o + rim[(i + 1) % o], o + rim[i]) for i in range(o)]; v_ += under; ways += ways
+    it = iter(ways); w = lambda p: next(it); w.region = skin.shape; first, face0 = len(V), len(F); old, WHOLE = WHOLE, True; add(v_, f, colour, w); WHOLE = old
+    if not thick: FLAT.update(range(face0, len(F)))
+    if tone is not None: TONE.update({i: tone for i in range(first, len(V))})
+fold = lambda u: math.sin(math.pi * min(1, u ** .8)) ** 1.2                            # a drawn fold: pointed at both ends
 # how her wide clothes get into the small build
 def small_robe(p):
     top, low = small_trunk(U((0, 0, BELT))).z, .150; t = (BELT - p.z) / (BELT - HEM); return U((p.x * mix(t, .98, .93), .010 + (p.y - .010) * mix(t, 1.0, .92), top + (low - top) * t))
@@ -66,12 +97,8 @@ for s in (1, -1):
 def ring_band(z0, z1, off, colour, rim=None, dip=0, rows=4):
     r = [[around(z0 + (z1 - z0) * t - dip * t * math.exp(-(((a + math.pi) % math.tau - math.pi) / .32) ** 2), a, o) for a in ANGLES] for t, o in [(0, off - .008)] + [(t, off) for t in ([0, .13] + list(np.linspace(.13, .87, rows)[1:-1]) + [.87, 1])] + [(1, off - .008)]]
     bands(r, [rim or colour, rim or colour] + [colour] * (rows - 1) + [rim or colour] * 2, trunk)
-ring_band(1.137, 1.046, .010, "navy", "bronze", .010)
-for s in (1, -1):
-    for x0, x1 in ((.004, .040), (.040, .076)):
-        k = 1 if x0 < .01 else -1; WHOLE = True
-        tube([front(s * (x0 if k > 0 else x1), 1.122, .012), front(s * (x0 + x1) / 2 + s * k * (x1 - x0) * .30, 1.092, .013), front(s * (x0 if k > 0 else x1), 1.062, .012)], .0042, "bronze", trunk, sides=5); WHOLE = False
-
+v0, f0 = len(V), len(F); ring_band(1.137, 1.046, .010, "navy", "bronze", .010); belt = Skin(v0, f0); on_belt = lambda x, z: front(x, z, .010)
+for way in [((-.044, 1.127), (0, 1.080), (.044, 1.127))] + [q for s in (1, -1) for q in (((s * .046, 1.055), (s * .014, 1.090)), ((s * .073, 1.127), (s * .052, 1.092), (s * .080, 1.055)))]: inlay(belt, on_belt, way, .0085, "bronze", (0, .0, 1.09), thick=.003, piece=.06)
 # high collar: white, navy rim that runs down in front
 def neck(z, r, a): return U((math.sin(a) * r, .030 - math.cos(a) * r - .5 * max(0, 1.40 - z) * max(0, math.cos(a)), z))
 A = np.linspace(0, math.tau, 28, False); dip = lambda a: .016 * math.exp(-(((a + math.pi) % math.tau - math.pi) / .34) ** 2)
@@ -81,8 +108,18 @@ tube([neck(z, r, 0) + U((0, -.002, 0)) for z, r in ((1.414, .0550), (1.395, .057
 # ---------------------------------------------------------------- robe
 ROWS = np.linspace(0, 1, 9 if LOW else 14)
 tie_front, tie_back = hang("Front", HANGS["Front"][1], 3), hang("Back", HANGS["Back"][1], 3)
-cloth(robe_back, ROWS, 30 if LOW else 46, .005, lambda u, v, p: tie_back(u, v), "robe", "lining", small_robe, trim=.020, middle=(0, .06, .6))
-cloth(lambda u, v: robe_front(u, v) + U((0, -.004, 0)), ROWS, 9 if LOW else 13, .005, lambda u, v, p: tie_front(u, v), "robe", "lining", small_robe, trim=.018, middle=(0, .2, .6))
+v0, f0 = len(V), len(F); cloth(robe_back, ROWS, 30 if LOW else 46, .005, lambda u, v, p: tie_back(u, v), "robe", "lining", small_robe, trim=.020, middle=(0, .06, .6)); back_ = Skin(v0, f0); v0, f0 = len(V), len(F)
+cloth(lambda u, v: robe_front(u, v) + U((0, -.004, 0)), ROWS, 9 if LOW else 13, .005, lambda u, v, p: tie_front(u, v), "robe", "lining", small_robe, trim=.018, middle=(0, .2, .6)); panel = Skin(v0, f0)
+def on_front(x, z):
+    v = (BELT - z) / (BELT - HEM - .012); return robe_front((x / mix(v, .121, .117, .104, .089, .076) + 1) / 2, v)
+IN = (0, .2, .6)
+for s in (1, -1):
+    inlay(panel, on_front, ((0, .512), (s * .023, .447), (0, .383)), .0105, "bronze", IN, thick=.003); inlay(panel, on_front, ((0, .383), (s * .018, .335), (s * .061, .232)), .0105, "bronze", IN, thick=.003)      # diamond and gable over the hem
+    inlay(panel, on_front, ((s * .054, 1.036), (s * .076, 1.012), (s * .098, 1.036)), .0075, "bronze", IN, thick=.003); inlay(panel, on_front, ((s * .076, 1.040), (s * .076, 1.018)), lambda u: .036 * (1 - u), "navy", IN, lift=.0022)       # the pointed tabs that carry the tassels
+# folds, drawn as in the sheet: soft violet wedges with sharp ends
+for way, wide in ((((-.058, .895), (-.035, .815), (.018, .735)), .016), (((.066, .80), (.058, .70), (.030, .60)), .012), (((-.080, .62), (-.070, .50), (-.052, .40)), .012), (((-.052, 1.030), (0, 1.012), (.052, 1.030)), .012)): inlay(panel, on_front, way, lambda u, w=wide: w * fold(u), "robe", IN, tone=0, lift=.0016)
+IN = (0, .06, .6)
+for way, wide in ((((.37, .36), (.44, .56), (.565, .82)), .040), (((.60, .30), (.64, .50), (.70, .74)), .026), (((.24, .28), (.225, .50), (.20, .78)), .028), (((.80, .22), (.82, .44), (.85, .70)), .024), (((.07, .20), (.085, .42), (.10, .66)), .018), (((.95, .30), (.935, .50), (.91, .76)), .018)): inlay(back_, robe_back, way, lambda u, w=wide: w * fold(u ** 1.3), "robe", IN, tone=0, lift=.0020)
 
 # ---------------------------------------------------------------- cape with round collar and brooch
 tie_cape = hang("Cape", HANGS["Cape"][1], 1)
@@ -90,7 +127,29 @@ def on_cape(u, v, p):
     t = step(.12, .50, v); w = {n: x * (1 - t) for n, x in trunk(p).items()}
     for n, x in tie_cape(u, v).items(): w[n] = w.get(n, 0) + x * t
     best = sorted(w.items(), key=lambda q: -q[1])[:4]; total = sum(x for _, x in best); return {n: x / total for n, x in best}
-cloth(cape, np.linspace(0, 1, 9 if LOW else 14), 30 if LOW else 48, .005, on_cape, "robe", "lining", small_cape, trim=.020, middle=(0, .02, 1.1))
+v0, f0 = len(V), len(F); cloth(cape, np.linspace(0, 1, 9 if LOW else 14), 30 if LOW else 48, .005, on_cape, "robe", "lining", small_cape, trim=.020, middle=(0, .02, 1.1)); wrap = Skin(v0, f0); IN = (0, .02, 1.1)
+for u0, u1, wide in ((.10, .125, .016), (.205, .19, .022), (.30, .33, .020), (.42, .40, .018)):
+    for m in (0, 1): inlay(wrap, cape, [(abs(m - q), v) for q, v in ((u0, .38), ((u0 + u1) / 2, .62), (u1, .86))], lambda u, w=wide: w * fold(u ** 1.2), "robe", IN, tone=0, lift=.0018)
+# the vine over the hem: a wave with curling tendrils and small leaves, from the front edge round to the back
+hem_u = np.linspace(0, .5, 61); hem_l = np.r_[0, np.cumsum([(cape(b, .9) - cape(a, .9)).length for a, b in zip(hem_u, hem_u[1:])])]
+def on_hem(m):
+    def f(x, y): u = float(np.interp(x, hem_l, hem_u)); return cape(1 - u if m else u, 1 - y / ((cape(u, 1) - cape(u, .7)).length / .3))
+    return f
+stem = lambda x: .041 + .010 * math.sin(math.tau * (x - .045) / .112)
+def tendril(x, y, way, turn_, long_=.046, k0=30, k1=330, n=12):
+    p = [(x, y)]; ds = long_ / n
+    for i in range(n): way += turn_ * mix(i / n, k0, k1) * ds; x += math.cos(way) * ds; y += math.sin(way) * ds; p.append((x, y))
+    return p
+END = min(.40, hem_l[-1] - .02); thin = .0052 if LOW else .0030
+for m in (0, 1):
+    on = on_hem(m); put = lambda way, wide: inlay(wrap, on, way, wide, "bronze", IN, lift=.0026, piece=.05)
+    put([(x, stem(x)) for x in np.linspace(.050, END, 22 if LOW else 44)], lambda u: thin * (1.15 - .4 * u))
+    put(tendril(.050, stem(.050), math.pi + .55, 1, .050, 25, 240, 7 if LOW else 12), lambda u: thin * (1.1 - .4 * u))              # the curl it begins with
+    for i, x in enumerate(np.arange(.084, END - .03, .056)):
+        up = 1 if i % 2 else -1; slope = math.atan(.010 * math.tau / .112 * math.cos(math.tau * (x - .045) / .112))
+        put(tendril(x, stem(x), slope + up * .75, -up, .044, 20, 300, 7 if LOW else 12), lambda u: thin * (1 - .45 * u))
+        for a in ((1.9,) if LOW else (1.15, 2.0)):
+            w = slope - up * a; put([(x + .010 + math.cos(w) * r, stem(x + .010) + math.sin(w) * r) for r in (0, .006, .012, .019)], lambda u: (.0095 if LOW else .0070) * math.sin(math.pi * min(1, .12 + .88 * u)) + .0004)
 def shawl(u, v):
     """The flat round collar that lies on the cape; its ends meet under the brooch."""
     a0 = deg(4); a = a0 + (math.tau - 2 * a0) * u; w = v * .34; a1 = deg(mix(w, 26, 32, 28, 24, 21)); q = cape((a - a1) / (math.tau - 2 * a1), w, 0); f = max(0, math.cos(a))
@@ -100,9 +159,17 @@ def fixed(region):
     f = lambda p: trunk((0, p[1], 1.30)); f.region = region; return f
 BROOCH = U((0, -.126, 1.318)); LEAN = Matrix.Rotation(deg(-20), 3, "X"); pin = fixed(small_cape); v_ = [BROOCH + LEAN @ U((0, -.014, 0)), BROOCH + LEAN @ U((0, .006, 0))]
 for i in range(8):
-    a = math.radians(45 * i); r = (.068, .021)[i % 2] if i != 4 else .082; v_.append(BROOCH + LEAN @ U((math.sin(a) * r, .002, math.cos(a) * r)))
+    a = math.radians(45 * i); r = (.063, .0265)[i % 2] if i != 4 else .078; v_.append(BROOCH + LEAN @ U((math.sin(a) * r, .002, math.cos(a) * r)))
 add(v_, [(0, 2 + i, 2 + (i + 1) % 8) for i in range(8)] + [(1, 2 + (i + 1) % 8, 2 + i) for i in range(8)], "bronze", pin, smooth=False)
-WHOLE = True; v_ = [BROOCH + LEAN @ U(q) for q in ((0, -.021, 0), (0, -.012, .021), (.016, -.012, 0), (0, -.012, -.021), (-.016, -.012, 0))]; add(v_, [(0, 1, 2), (0, 2, 3), (0, 3, 4), (0, 4, 1), (4, 3, 2, 1)], "crystal", pin, smooth=False); WHOLE = False
+def facets(v_, tones, colour):
+    """Every cut face with a light of its own, laid over the solid shape."""
+    global WHOLE
+    WHOLE = True
+    for i, x in enumerate(tones): first = len(V); add([U(q) + LEAN @ U((0, -.0008, 0)) for q in (v_[0], v_[1 + i], v_[1 + (i + 1) % len(tones)])], [(0, 2, 1)], colour, pin, smooth=False); FLAT.add(len(F) - 1); TONE.update({j: x for j in range(first, len(V))})
+    WHOLE = False
+facets([v_[0]] + v_[2:], (.35, .9, .1, .3, .05, .75, .5, 1), "bronze")
+WHOLE = True; v_ = [BROOCH + LEAN @ U(q) for q in ((0, -.024, 0), (0, -.012, .021), (.016, -.012, 0), (0, -.012, -.021), (-.016, -.012, 0))]; add(v_, [(0, 1, 2), (0, 2, 3), (0, 3, 4), (0, 4, 1), (4, 3, 2, 1)], "crystal", pin, smooth=False); WHOLE = False
+facets(v_, (.55, .1, .4, 1), "crystal")
 
 # ---------------------------------------------------------------- sleeves
 N = 20 if LOW else 28; A = np.linspace(0, math.tau, N, False)
@@ -117,13 +184,14 @@ for s in (1, -1):
     vs = [0, .10, .22, .36, .50, .64, .78, .915, 1] ; rows = [(v, 0) for v in vs] + [(1, -.006), (.915, -.006), (.5, -.007), (.25, -.009)]
     rings = [[sleeve(s, v, a, off) for a in A] for v, off in rows]; ways = [tie(p, v, a) for (v, _), r in zip(rows, rings) for a, p in zip(A, r)]
     ways += [w(np.mean([tuple(p) for p in rings[i]], axis=0)) for i in (0, -1)]; it = iter(ways); f = lambda p: next(it); f.region = "arm"
-    bands(rings, ["robe"] * 7 + ["bronze"] * 2 + ["bronze"] + ["lining"] * 2, f)
+    v0, f0 = len(V), len(F); bands(rings, ["robe"] * 7 + ["bronze"] * 2 + ["bronze"] + ["lining"] * 2, f); cuff_ = Skin(v0, f0); on = lambda a, v: sleeve(s, v, a)
+    for way, wide in ((((1.35, .02), (1.75, .22), (2.35, .50)), .018), (((4.95, .02), (4.55, .24), (3.95, .52)), .018), (((1.0, .30), (1.35, .50), (1.75, .78)), .014), (((5.3, .30), (4.95, .52), (4.55, .80)), .014)): inlay(cuff_, on, way, lambda u, w=wide: w * fold(u), "robe", (s * .44, .022, 1.30), tone=0, lift=.0018)
 
 # ---------------------------------------------------------------- tassels
 for s, colour in ((1, "rose"), (-1, "navy")):
     k = "L" if s > 0 else "R"; pts = [(s * .076, -.128, 1.030), (s * .076, -.150, .815)]; tw = along(f"Tassel_tail_{k}", pts); tw.region = None; WHOLE = True
     at = lambda z: U((s * .076, float(np.interp(-z, [-1.03, -.905, -.815], [-.128, -.146, -.150])) - .006, z))
-    tube([at(z) for z in (1.036, 1.0, .96, .935)], .0030, "bronze", tw, sides=4)
+    tube([at(z) for z in (1.010, 1.0, .96, .935)], .0030, "bronze", tw, sides=4)
     for z, r, h in ((1.002, .008, .009), (.975, .016, .026), (.944, .009, .009)): loft([[at(z + dz) + U((math.cos(a) * q, math.sin(a) * q * .8, 0)) for a in np.linspace(0, math.tau, 4 if r > .01 else 6, False)] for dz, q in ((h, .001), (0, r), (-h, .001))], "bronze", tw)
     ball(at(.927), (.012, .012, .012), colour, tw, n=8, m=6)
     tube([at(z) for z in (.922, .912, .880, .820)], lambda t: float(np.interp(t, [0, .2, .6, 1], [.009, .013, .016, .019])), "tassel" if s > 0 else "navy", tw, sides=9); tube([at(.914), at(.907)], .0135, "bronze", tw, sides=8); WHOLE = False

@@ -19,7 +19,7 @@ def tones(name, base):
 mix = lambda t, *q: float(np.interp(t, np.linspace(0, 1, len(q)), q))
 BELT, HEM = 1.050, .195
 def robe_front(u, v):
-    s = 2 * u - 1; z = BELT + (HEM + .012 - BELT) * v; half = mix(v, .121, .117, .104, .089, .076)
+    s = 2 * u - 1; z = BELT + (HEM + .012 - BELT) * v - .012 * (1 - s * s) * v ** 3; half = mix(v, .121, .117, .104, .089, .076)
     return Vector((s * half, mix(v, -.110, -.128, -.138, -.143, -.146) + abs(s) ** 2.6 * mix(v, .060, .058, .052, .046, .040), z))
 def robe_back(u, v):
     a0 = math.radians(mix(v, 64, 43, 45, 44, 41)); a = a0 + (math.tau - 2 * a0) * u; s, c = math.sin(a), math.cos(a); e = .92
