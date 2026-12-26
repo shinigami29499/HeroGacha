@@ -99,7 +99,7 @@ public partial class Hud : MonoBehaviour
             b.health = Number(At(b.at, right, 2, 90, 23), "", White); b.most = Word(At(b.at, right + 54, 4, 70, 22), "/" + Mathf.RoundToInt(h.maxHealth), 18, Dim); b.magic = Number(At(b.at, w - 80, 7, 80, 17), "", Sky, 1);
             Flat(At(b.at, right, 30, rest, 13), A(Night, .85f)); b.late = Flat(At(b.at, right, 30, rest, 13), new Color(1, .42f, .36f)); b.life = Flat(At(b.at, right, 30, rest, 13), new Color(.45f, .95f, .42f)).Far(new Color(.22f, .86f, .66f)); b.toll = Segments(b.at, right, 30, rest, 13);
             Flat(At(b.at, right, 46, rest, 7), A(Night, .85f)); b.mana = Flat(At(b.at, right, 46, rest, 7), new Color(.30f, .66f, 1)).Far(new Color(.62f, .94f, 1)); for (int k = 1; k < 10; k++) Flat(At(b.at, right + rest * k / 10 - 1.5f, 46, 3, 7), Night);
-            float cw = (rest - 10) / 2; b.skill = Medal(b, right, cw, h.Kit.Active, "skill" + i); b.great = Place(b, right + cw + 10, cw, h.Kit.Ultimate, "great" + i, () => { if (h.Alive) h.Ask(); });
+            float cw = (rest - 10) / 2; b.skill = h.Kit.Active.auto ? Medal(b, right, cw, h.Kit.Active, "skill" + i) : Place(b, right, cw, h.Kit.Active, "skill" + i, h.AskSkill); b.great = Place(b, right + cw + 10, cw, h.Kit.Ultimate, "great" + i, () => { if (h.Alive) h.Ask(); });
             b.veil = Flat(At(b.at, -3, -3, w + 6, high + 6), A(Night, .72f)); b.fallen = Word(At(b.at, 0, 84, fw, 40), "DOWN", 28, White, TextAnchor.MiddleCenter, true); b.veil.enabled = b.fallen.enabled = false;
         }
         // A skill that triggers by itself: a round medal with a turning sign. No frame, no button.
@@ -178,7 +178,7 @@ public partial class Hud : MonoBehaviour
         Slot_(b.skill, 1 - h.Wait / h.Kit.rest, h.Wait > 0 ? Mathf.CeilToInt(h.Wait).ToString() : "", h.Alive && h.Wait <= 0); Slot_(b.great, h.Power, "", h.Alive && h.Ready && !h.Casting);
         void Slot_(Slot k, float full, string wait, bool ready)
         {
-            bool great = k == b.great; k.dark.Fill = 1 - full; k.wait.Text = wait; k.art.Grey(ready ? 0 : great ? .15f : .85f); if (great) k.art.color = ready ? Color.white : new Color(.62f, .58f, .62f); if (ready != k.ready) { k.ready = ready; k.line.color = ready ? great ? Gold : Sky : A(great ? White : Sky, .28f); k.glow.enabled = ready; if (!great) k.glow.color = A(Sky, .45f); }
+            bool great = k == b.great; var own = k.tag ? Sky : Fire; k.dark.Fill = 1 - full; k.wait.Text = wait; k.art.Grey(ready ? 0 : great ? .15f : .85f); if (great) k.art.color = ready ? Color.white : new Color(.62f, .58f, .62f); if (ready != k.ready) { k.ready = ready; k.line.color = ready ? great ? Gold : own : A(great ? White : own, .28f); k.glow.enabled = ready; if (!great) k.glow.color = A(own, .45f); }
             if (ready && great) { k.glow.color = new Color(1, .44f + .30f * beat, .12f, .55f + .45f * beat); k.line.color = Color.Lerp(Gold, White, beat); }
         }
     }
