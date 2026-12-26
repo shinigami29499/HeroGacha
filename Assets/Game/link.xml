@@ -1,0 +1,6 @@
+<linker>
+  <!-- Glossary.cs reads the constants of the rules by their names, so that the texts never name a second, different number. -->
+  <assembly fullname="Assembly-CSharp">
+    <type fullname="Hero" preserve="fields"/>
+  </assembly>
+</linker>
