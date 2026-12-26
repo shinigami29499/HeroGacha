@@ -74,6 +74,7 @@ public partial class Fighter : MonoBehaviour
         public bool flow;                             // the recorded steps into the blow are seen, instead of a jump from the raised pose
         public bool low;                              // into the body: whoever is hit folds up
         public float hop, follow;                     // hop: metres she leaves the floor; follow: metres a second she presses after a hit
+        public int burn; public bool basic, single;    // burn: stacks of burn it gives; basic: of the usual attack; single: meets nobody but the one it is meant for
         public bool critical; public Texts.Kind kind;  // a lucky blow; what its number looks like
         public int weight;                            // 0 normal .. 3 finisher: how strong the afterimages are
     }
@@ -424,7 +425,7 @@ public partial class Fighter : MonoBehaviour
         Weather.Lit(transform.position, out var way, out var tone, out var drop); float soft = shone ? 1 - Mathf.Exp(-9 * Time.deltaTime) : 1; shone = true; light_ = Vector4.Lerp(light_, way, soft); drop_ = Vector4.Lerp(drop_, drop, soft);
         place.SetVector("_Key", light_); place.SetVector("_KeyTone", tone); place.SetVector("_Drop", drop_);
         foreach (var s in skins) s.SetPropertyBlock(place);
-        Burn(); Scorch();
+        Burn(); Smart(); Sicken();
         if (echo) { echo = false; Fx.Echo(this, Tone, strike.weight); }
         if (smear) { smear = false; Fx.Trail(this, Tone, strike.weight); }
         if (!cut || move == null || Keys(move) is not { } b) return;
@@ -545,7 +546,7 @@ public partial class Fighter : MonoBehaviour
     public void Take(Fighter by, Strike s, Vector3 point)
     {
         Landed?.Invoke(this, by, s);
-        float force = (s.force > 0 ? s.force : s.damage / by.Normal) * Soak, loss = Bear(Mathf.Min(Health, s.damage * Soak)); bool striking = Striking; Health -= loss; Texts.Number(this, loss, s.kind, s.critical); if (by != this) by.Scored(this, loss);
+        float force = (s.force > 0 ? s.force : s.damage / by.Normal) * Soak, loss = Bear(Mathf.Min(Health, s.damage * Soak)); bool striking = Striking; Health -= loss; Texts.Number(this, loss, s.kind, s.critical); if (by != this) { by.Scored(this, loss); if (Alive && s.burn + by.Sparks(this, s, point) is > 0 and var lit) Sear(by, lit); }
         var away = Flat(transform.position - by.transform.position); away = away == Vector3.zero ? by.Aim : away.normalized;
         bool heavy = s.heavy && (!s.mild && !Firm || !Alive), through = Breaks(heavy, force); Met?.Invoke(this, !through ? Impact.Flinch : !Alive ? Impact.Fall : heavy ? Impact.Heavy : Impact.Mini, striking, s);
         if (!through) { Flinch(s.low ? away * -.7f : away); Fx.Graze(Hits.Land(this, by, s, Impact.Flinch, point, away, by.Tone), away, by.Tone, s.heavy ? 1.5f : 1); return; }
@@ -640,37 +641,25 @@ public partial class Fighter : MonoBehaviour
     /// <summary>On her feet again at once.</summary>
     protected void Recover() { Cancel(); stun = dizzy = freeze = 0; push = Vector3.zero; }
 
-    float burning, burnt, scorch; Fighter lighter;      // seconds it still burns, damage a second, seconds to the next flame; who set it on fire
-    float poisoned, venom, dripping; Fighter poisoner;            // the same for poison: seconds, damage a second, who did it
-    public bool Burning => burning > 0 && Alive;
+    float poisoned, venom, dripping; Fighter poisoner;            // seconds it is still poisoned, damage a second, seconds to the next drop; who did it (the burn: Burn.cs)
     public bool Poisoned => poisoned > 0 && Alive;
-    /// <summary>Seconds that burn and poison still run, and the damage they will still do in that time.</summary>
-    public float BurnTime => Burning ? burning : 0;
+    /// <summary>Seconds that the poison still runs, and the damage it will still do in that time.</summary>
     public float PoisonTime => Poisoned ? poisoned : 0;
-    public float BurnLeft => BurnTime * burnt;
     public float PoisonLeft => PoisonTime * venom;
-
-    /// <summary>Sets the body on fire: it loses health every second and flames stand on it.</summary>
-    public void Ignite(Fighter by, float seconds, float damage) { if (!Alive) return; if (!Burning && seconds > 0) Texts.Say(this, Texts.Burn, Texts.Fire); Lay(ref burning, ref burnt, ref lighter, by, seconds, damage); }
 
     /// <summary>Poisons the body: it loses health every second. Runs beside the fire.</summary>
     public void Poison(Fighter by, float seconds, float damage) { if (!Alive) return; if (!Poisoned && seconds > 0) Texts.Say(this, Texts.Poison, Texts.Venom); Lay(ref poisoned, ref venom, ref poisoner, by, seconds, damage); }
 
-    /// <summary>A new burn or poison never shortens or weakens one that still runs: the longer time and the higher damage a second stay, and the stronger one counts for whoever caused it. No seconds: it is taken away.</summary>
+    /// <summary>A new poison never shortens or weakens one that still runs: the longer time and the higher damage a second stay, and the stronger one counts for whoever caused it. No seconds: it is taken away.</summary>
     static void Lay(ref float left, ref float hurt, ref Fighter cause, Fighter by, float seconds, float damage)
     {
         if (seconds <= 0 || left <= 0) { left = Mathf.Max(0, seconds); hurt = damage; cause = by; return; }
         if (damage >= hurt || !cause) cause = by; left = Mathf.Max(left, seconds); hurt = Mathf.Max(hurt, damage);
     }
 
-    void Scorch()
+    void Sicken()
     {
-        if (!Alive) { burning = poisoned = 0; return; }        // who gets up again does not go on burning
-        if (Burning)
-        {
-            Wither(lighter, burnt * Mathf.Min(burning, Time.deltaTime), Texts.Kind.Burn); burning -= Time.deltaTime;
-            if ((scorch -= Time.deltaTime) < 0) { scorch = .15f; Fx.Ablaze(transform, lighter.Tone); }
-        }
+        if (!Alive) { poisoned = 0; return; }
         if (Poisoned) { Wither(poisoner, venom * Mathf.Min(poisoned, Time.deltaTime), Texts.Kind.Poison); poisoned -= Time.deltaTime; if ((dripping -= Time.deltaTime) < 0) { dripping = .4f; Hits.Drip(this); } }
     }
 
@@ -919,7 +908,7 @@ public partial class Fighter : MonoBehaviour
             if (other == this || !other.Alive || other.GetType() == GetType()) continue;
             var to = Flat(other.transform.position - transform.position);
             // Bodies that touch are hit from every side; the one the blow was meant for may have drawn back a little.
-            bool meant = other == target; float away = to.magnitude - Mathf.Max(0, other.Rim - Stone);          // a blow at a dome ends at its edge
+            bool meant = other == target; if (strike.single && !meant) continue; float away = to.magnitude - Mathf.Max(0, other.Rim - Stone);          // a blow at a dome ends at its edge
             if (away > Reach(move.name) + (meant && this is Hero ? .75f : .6f) || to.magnitude > (meant ? .6f : .3f) && Vector3.Angle(Aim, to) > (strike.heavy ? 80 : 50)) continue;
             float health = other.Health;
             other.Hurt(this, strike, point);

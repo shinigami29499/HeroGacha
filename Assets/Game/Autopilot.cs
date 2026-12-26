@@ -76,7 +76,7 @@ public class Autopilot : MonoBehaviour
     /// <summary>Touches the buttons like a finger would, then lets the endless fight run quickly until the team falls.</summary>
     IEnumerator Touch()
     {
-        Directory.CreateDirectory(folder); HitCheck.Begin(); StartCoroutine(BodyCheck.Watch()); StartCoroutine(RunCheck.Watch()); StartCoroutine(DomeCheck.Watch()); var log = new StringWriter(); int before = Arena.Best; bool auto = Hero.Auto; float speed = Fx.Speed; Time.captureFramerate = 60; for (int i = 0; i < 90; i++) yield return null;
+        Directory.CreateDirectory(folder); HitCheck.Begin(); StartCoroutine(BodyCheck.Watch()); StartCoroutine(RunCheck.Watch()); StartCoroutine(DomeCheck.Watch()); StartCoroutine(LinCheck.Watch()); var log = new StringWriter(); int before = Arena.Best; bool auto = Hero.Auto; float speed = Fx.Speed; Time.captureFramerate = 60; for (int i = 0; i < 90; i++) yield return null;
         string At(string name)
         {
             var e = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current) { position = Hud.Where(name), pointerId = 1 }; var hits = new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>();
@@ -432,7 +432,7 @@ public class Autopilot : MonoBehaviour
         Ranked.Ended = null; log.WriteLine($"dash of the hero, no warrior near: {dash ?? "WRONG, none seen"}"); log.WriteLine($"dash of the enemy, a warrior near: {stop ?? "WRONG, none seen"}");
         log.WriteLine($"knight nobody fights: ranged shoot at him in {forced - broken} of {forced} pictures {(forced == 0 ? "not seen" : Say(broken == 0))}; knight in a melee: {free} pictures of free choice, in {elsewhere} of them somebody else {(free == 0 ? "not seen" : "ok")}");
         for (int i = 0; i < 2; i++) { float far = sum[i] / Mathf.Max(1, n[i]); log.WriteLine($"ranged {(i == 0 ? "heroes" : "enemies")} stay {far:0.0} m from the nearest opponent (assassins do not count, they come on purpose), at least {close[i]:0.0} m, in these few seconds (judged below, over a longer time)"); }
-        yield return Afar(log); yield return Firm(log); yield return DomeCheck.Run(log); yield return BallCheck.Run(log, folder, Mean); yield return RunCheck.Run(log); yield return CycloneCheck.Run(log, n => ScreenCapture.CaptureScreenshot(folder + "/" + n + ".png")); HitCheck.Tell(log); BodyCheck.Tell(log); RunCheck.Tell(log); DomeCheck.Tell(log);
+        yield return Afar(log); yield return Firm(log); yield return DomeCheck.Run(log); yield return BallCheck.Run(log, folder, Mean); yield return RunCheck.Run(log); yield return LinCheck.Run(log); yield return CycloneCheck.Run(log, n => ScreenCapture.CaptureScreenshot(folder + "/" + n + ".png")); HitCheck.Tell(log); BodyCheck.Tell(log); RunCheck.Tell(log); DomeCheck.Tell(log); LinCheck.Tell(log);
         // Everything as it was: four times Lin, Celeste and the places of the player.
         Arena.Mixed = false; Formation.Restore(saved); Arena.Forget(best); Hud.SetAuto(auto); Fx.Speed = speed; Weather.Set(sky); Arena.Restart(); for (int i = 0; i < 6; i++) yield return null; log.WriteLine($"columns, back to the normal team: {string.Join(" ", Hero.Team.ConvertAll(h => h.job + " " + h.Column))} {Say(Hero.Team.Count == 5 && Hero.Team.FindAll(h => h.job == Job.Warrior).Count == 4 && Hero.Team[4].job == Job.Healer)}"); Time.captureFramerate = 0;
     }
@@ -770,7 +770,7 @@ public class Autopilot : MonoBehaviour
         if (foe && foe.Alive) log.WriteLine(foe.Dizzy ? "status flinch: somebody else stunned it meanwhile, not judged" : $"status flinch: stunned {foe.Stunned}, control bar {(Hud.Drawn(foe).stun < 0 ? "hidden, ok" : "SHOWN, WRONG")}");
         Fighter[] both = { hero, foe }; string[] names = { "hero", "enemy" };
         // First everything at once.
-        for (int k = 0; k < 2; k++) if (both[k] && both[k].Alive) { var f = both[k]; var by = both[1 - k]; f.Ignite(by, 8, k == 0 ? 4 : 3); f.Poison(by, 9, k == 0 ? 4 : 3); f.Stagger(Vector3.zero, 2.4f); }
+        for (int k = 0; k < 2; k++) if (both[k] && both[k].Alive) { var f = both[k]; var by = both[1 - k]; f.Ignite(by, 0, 0); f.Ignite(by, 8, k == 0 ? 4 : 3); f.Poison(by, 9, k == 0 ? 4 : 3); f.Stagger(Vector3.zero, 2.4f); }
         yield return Wait(.3f); yield return Even(); Look("start"); yield return shot("status0");
         // A shorter stun changes nothing, a longer one takes over.
         for (int k = 0; k < 2; k++)
