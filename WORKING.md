@@ -48,3 +48,7 @@ As soon as its work is in `main`, without asking. Check first: idle, no unanswer
 ## The computer
 
 It is shared with the ShinigaCim sessions and has crashed from too many heavy jobs. At most two children writing code at once, the designer beside them. No heavy job beside a test in the Unity window. Stop only programs you started.
+
+## The interface
+
+One standing child session designs and builds the whole interface (owner, 27 December 2026: "pass the ui design and creating job to 1 session"): menus, hero pages, team positions, the blocks in the fight. Designs are shown to the owner as drawings before anything is built. The look must be our own, clearly different from Chaos Zero Nightmare and other games (owner: "so we don't get copy right issued").
