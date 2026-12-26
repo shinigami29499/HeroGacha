@@ -67,13 +67,13 @@ public class Celeste
     }
     static Vector3 Way(Fighter a, Fighter b) { var d = b.transform.position - a.transform.position; d.y = 0; return d; }
 
-    /// <summary>Her skills as the player reads them, in the order of Kit.skills, then the passive of the healer.</summary>
+    /// <summary>Her skills as the player reads them, in the order of Kit.skills, then the passive of the healer. The marks in brackets are explained in Glossary.</summary>
     public static readonly (string name, string tag, string text)[] Texts =
     {
-        ("Third Light", "Passive", $"Every third attack also heals the ally with the least health by {Third * 100:0}%."),
-        ("Sanctuary", $"{SanctuaryRest:0} s", $"Holy petals rise around her and the ally in most danger for {SanctuaryTime:0} s. No blow or shot gets in, and enemies who come close are knocked away."),
-        ("Unbroken Vow", "Passive", $"At {Lines[0] * 100:0}% and {Lines[1] * 100:0}% health a blow stops there. She cannot be hurt for a moment, and enemies nearby are knocked out. Each once in {VowRest:0} s."),
-        ("Return to Light", "100 mana", $"Calls a fallen ally back with {Back * 100:0}% health, or heals the weakest by {Mend * 100:0}%. For {BlessTime:0} s that ally takes less damage and heals."),
-        ("Gentle Flame", "Healer passive", "Regains 1% of full health every second."),
+        ("Third Light", "Passive", $"[on:Every third attack:] also [heal:heals] the ally with the least health by [n:{Third * 100:0}%]."),
+        ("Sanctuary", "Skill", $"Holy petals rise around her and the ally in most danger for [n:{SanctuaryTime:0} s].\n[block:Blocks] every blow and shot.\n[knock:Knocks away] enemies who come close."),
+        ("Unbroken Vow", "Passive", $"[on:At {Lines[0] * 100:0}% and {Lines[1] * 100:0}% health:] the blow stops there. She [safe:cannot be hurt] for a moment, enemies nearby are [stun:stunned].\n[dim:Each once in {VowRest:0} s.]"),
+        ("Return to Light", "Ultimate", $"[revive:Revives] a fallen ally with [n:{Back * 100:0}%] health.\n[on:If nobody is down:] [heal:heals] the weakest by [n:{Mend * 100:0}%].\nThen [resist:resistance] and healing for [n:{BlessTime:0} s]."),
+        ("Gentle Flame", "Healer passive", "[heal:Heals] herself by [n:@mend%] of full health every second."),
     };
 }
