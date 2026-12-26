@@ -711,23 +711,29 @@ public class Fx : MonoBehaviour
         Graphics.DrawMesh(one.star, Matrix4x4.TRS(at + FollowCam.Near * .2f, FollowCam.View * Quaternion.Euler(0, 0, -Time.time * 1100), Vector3.one * .17f), one.cel, 0, null, 0, look, false, false);
     }
 
-    /// <summary>Stars over the head of a stunned fighter.</summary>
-    public static void Stars(Fighter f) { if (one) one.StartCoroutine(one.Circle(f)); }
+    /// <summary>Stars over the head of a stunned fighter: one ring for each, however often it is stunned. A new stun only keeps the running ring.</summary>
+    public static void Stars(Fighter f) { if (one && !one.circled.Contains(f)) one.StartCoroutine(one.Circle(f)); }
+    readonly System.Collections.Generic.List<Fighter> circled = new();          // one entry for every ring that is drawn
+    /// <summary>For the checks: how many stars circle over this head.</summary>
+    public static int StarsOver(Fighter f) { int n = 0; if (one) foreach (var x in one.circled) if (x == f) n += 3; return n; }
+    /// <summary>More than six are stunned close together: then two stars each are enough.</summary>
+    static bool Crowd(Fighter f) { int n = 0; foreach (var x in one.circled) if (x && (x.transform.position - f.transform.position).sqrMagnitude < 16) n++; return n > 6; }
 
     IEnumerator Circle(Fighter f)
     {
         if (!dizzy) { var shader = Resources.Load<Shader>("Stun"); if (!shader || !shader.isSupported) { Debug.LogWarning("Stun.shader is missing"); yield break; } dizzy = new Material(shader); ring = Ring_(); }
-        float turn = 0, size = 0; var own = new MaterialPropertyBlock(); var skull = f.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Head);
+        circled.Add(f); float turn = 0, size = 0, third = Crowd(f) ? 0 : 1; var own = new MaterialPropertyBlock(); var skull = f.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Head);
         while (f && (f.Dizzy || size > 0))
         {
-            turn += Time.deltaTime * 5; size = Mathf.MoveTowards(size, f.Dizzy ? .17f : 0, Time.deltaTime);
-            var head = skull.position + Vector3.up * .36f; own.SetVector(Head_, new Vector4(head.x, head.y, f.transform.position.z, size)); own.SetFloat(Turn_, turn);
+            turn += Time.deltaTime * 5; size = Mathf.MoveTowards(size, f.Dizzy ? .094f : 0, Time.deltaTime * .6f); third = Mathf.MoveTowards(third, Crowd(f) ? 0 : 1, Time.deltaTime * 3);
+            var head = skull.position + Vector3.up * .42f; own.SetVector(Head_, new Vector4(head.x, head.y, f.transform.position.z, size)); own.SetFloat(Turn_, turn); own.SetFloat(Third_, third);
             Graphics.DrawMesh(ring, Matrix4x4.identity, dizzy, 0, null, 0, own, false, false);
             yield return null;
         }
+        circled.Remove(f);
     }
 
-    static Material dizzy; static Mesh ring; static readonly int Head_ = Shader.PropertyToID("_Head"), Turn_ = Shader.PropertyToID("_Turn");
+    static Material dizzy; static Mesh ring; static readonly int Head_ = Shader.PropertyToID("_Head"), Turn_ = Shader.PropertyToID("_Turn"), Third_ = Shader.PropertyToID("_Third");
     /// <summary>Three flat stars with five points, placed on their ring by Stun.shader.</summary>
     static Mesh Ring_()
     {
