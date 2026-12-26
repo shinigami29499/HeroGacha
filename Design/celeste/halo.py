@@ -1,4 +1,4 @@
-"""Draws Celeste's sign sheet: the halo with one missing ray, the lost ray in the lantern, the four-pointed star.
+"""Draws Celeste's sign sheet: the halo with one missing ray, the staff head, the star brooch.
 Use: python Design/celeste/halo.py out.png"""
 import sys, math
 from PIL import Image, ImageDraw
@@ -20,15 +20,13 @@ def halo(c, k):
     for a in (0, 90, 135, 180, 225, 270, 315): ray(c, a, R-6*k, R+(150 if a % 90 == 0 else 80)*k, 15*k)
 def star(c, r, f=GOLD): poly([at(c, math.radians(45*i), r if i % 2 == 0 else r*.24) for i in range(8)], f)
 halo((400, 430), 1)
-# lantern head: six-sided glass cage, hook, collar, the lost ray inside
-x, y = 960, 400
-d.ellipse([(x-44)*S, (y-330)*S, (x+44)*S, (y-242)*S], None, LINE, 26*S); d.ellipse([(x-41)*S, (y-327)*S, (x+41)*S, (y-245)*S], None, GOLD, 19*S)
-poly([(x-22, y-246), (x+22, y-246), (x+120, y-160), (x-120, y-160)], GOLD)
-poly([(x-88, y-160), (x+88, y-160), (x+70, y+110), (x-70, y+110)], "#ffd873")
-poly([(x, y-140), (x+22, y-10), (x, y+92), (x-22, y-10)], "#fffbe6")
-for a, b in ((-88, -70), (88, 70)): poly([(x+a-9, y-160), (x+a+9, y-160), (x+b+9, y+110), (x+b-9, y+110)], GOLD)
-poly([(x-86, y+110), (x+86, y+110), (x+40, y+170), (x-40, y+170)], GOLD)
-poly([(x-28, y+170), (x+28, y+170), (x+20, y+250), (x-20, y+250)], GOLD)
-poly([(x-14, y+250), (x+14, y+250), (x+14, y+440), (x-14, y+440)], NAVY)
+# staff head: open ring, white-gold crystal floating in it, collar, dark shaft
+x, y = 960, 300
+d.ellipse([(x-150)*S, (y-150)*S, (x+150)*S, (y+150)*S], None, LINE, 34*S); d.ellipse([(x-147)*S, (y-147)*S, (x+147)*S, (y+147)*S], None, GOLD, 28*S)
+poly([(x, y-92), (x+34, y-38), (x+26, y+52), (x, y+92), (x-30, y+44), (x-34, y-34)], "#ffe08a")
+poly([(x, y-92), (x+34, y-38), (x+4, y-14), (x-34, y-34)], "#fffdf2")
+poly([(x-24, y+146), (x+24, y+146), (x+34, y+184), (x-34, y+184)], GOLD); poly([(x-18, y+184), (x+18, y+184), (x+18, y+300), (x-18, y+300)], GOLD)
+poly([(x-13, y+300), (x+13, y+300), (x+13, y+540), (x-13, y+540)], NAVY)
 star((1320, 400), 130)
+poly([(1320, 372), (1342, 400), (1320, 428), (1298, 400)], "#e0699f")
 im.resize((W, H), 1).save(sys.argv[1])
