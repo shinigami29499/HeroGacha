@@ -14,12 +14,13 @@ public static class Chibi
     static float Head = 1.32f, Hair = 1.02f, Hand = 1.25f, Foot = 1.2f;
     static float collar = .75f;                        // where the skin between top and collar begins, set anew for our own hero
     static bool own;
+    static float Thigh = 1;                            // thickness of the thigh, on top of Leg
     static float Skirt = .78f;                         // our own hero's ends between knee and ankle
     static Vector2 Torso = new(.95f, 1.02f), Neck = new(.45f, .95f), Shoulder = new(.86f, .95f), Arm = new(.76f, 1.14f), Leg = new(.56f, 1.12f);
 
     public static void SizesForOwnHero()
     {
-        own = true; Skirt = .78f;
+        own = true; Skirt = .78f; Thigh = 1;
         Head = 1.55f; Hair = 1.42f; Hand = 1.25f; Foot = 1.15f;
         Torso = new(.92f, 1.03f); Neck = new(.5f, 1); Shoulder = new(.88f, .96f); Arm = new(.74f, 1.12f); Leg = new(.5f, 1.12f);
     }
@@ -27,9 +28,9 @@ public static class Chibi
     /// <summary>The stand-in keeps her head; body, arms and legs get a bit shorter. About five heads tall, as in team games.</summary>
     public static void SizesForGuest()
     {
-        own = false; Skirt = .88f;
+        own = false; Skirt = .88f; Thigh = .75f;
         Head = Hand = Foot = 1; Hair = .86f;
-        Torso = new(.9f, .97f); Neck = new(.8f, 1); Shoulder = new(.92f, .97f); Arm = new(.85f, 1); Leg = new(.8f, 1);
+        Torso = new(.9f, .97f); Neck = new(.8f, 1); Shoulder = new(.92f, .97f); Arm = new(.85f, 1); Leg = new(.8f, .92f);
     }
 
     class Part
@@ -186,7 +187,7 @@ public static class Chibi
             "LeftShoulder" or "RightShoulder" => (Shoulder, side + "UpperArm"),
             "LeftUpperArm" or "RightUpperArm" => (Arm, side + "LowerArm"),
             "LeftLowerArm" or "RightLowerArm" => (Arm, side + "Hand"),
-            "LeftUpperLeg" or "RightUpperLeg" => (Leg, side + "LowerLeg"),
+            "LeftUpperLeg" or "RightUpperLeg" => (new Vector2(Leg.x, Leg.y * Thigh), side + "LowerLeg"),
             "LeftLowerLeg" or "RightLowerLeg" => (Leg, side + "Foot"),
             _ => (Torso, null),
         };
