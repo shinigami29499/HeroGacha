@@ -10,7 +10,7 @@ public partial class Hud
     // ---------------------------------------------------------------- team positions
 
     class Card { public Hero who; public RectTransform at; public Slab line; public Vector2 goal; public bool held; }
-    class Lane { public Slab plate, line, sign; public Text number, name, who; }
+    class Lane { public Slab plate, line, sign; public Figure number; public Text name, who; }
     readonly List<Card> cards = new(); readonly Lane[] lanes = new Lane[Formation.Columns + 1]; Card picked; Text advice, when; RectTransform redo;
     const float LaneW = 380, LaneGap = 24, LaneY = 146, LaneH = 880, CardW = 340, CardH = 140;
     /// <summary>Column 1 is on the right, next to the enemies, as in the fight.</summary>
@@ -21,27 +21,26 @@ public partial class Hud
     {
         if (!team)
         {
-            var all = Hall("Team", out team);
-            Header(all, "teamback", "Team positions", () => Open(cameFrom));
+            var all = Hall("Team", out team); Header(all, "teamback", "Team positions", () => Open(cameFrom));
             // What the rule is, and the answer to the last touch.
             Rule(LaneY, "melee", "Melee", "Column 1 or 2"); Rule(LaneY + 118, "range", "Ranged and support", "Column 2 or 3");
-            advice = Word(At(all, 76, LaneY + 268, 380, 200), "", 30, Bright, TextAnchor.UpperLeft, wrap: true); when = Word(At(all, 76, LaneY + 590, 380, 170), "", 25, Soft, TextAnchor.LowerLeft, wrap: true); redo = Bar_(all, 70, LaneY + LaneH - 100, 400, 100, "again", "Restart round", true, "redo", Arena.Redo);
+            advice = Word(At(all, 76, LaneY + 268, 380, 200), "", 28, Ink, TextAnchor.UpperLeft, dark: false, wrap: true); when = Word(At(all, 76, LaneY + 590, 380, 170), "", 23, Lead, TextAnchor.LowerLeft, dark: false, wrap: true); redo = At(all, 70, LaneY + LaneH - 100, 390, 90); Pill(redo, 0, 390, "again", "Restart round", true, "redo", Arena.Redo);
             string[] names = { "", "Front", "Middle", "Back" }, whom = { "", "Melee", "Everybody", "Ranged, support" };
             for (int i = 1; i <= Formation.Columns; i++)
             {
-                int c = i; var r = At(all, LaneX(c), LaneY, LaneW, LaneH); places["column" + c] = At(r, 0, 0, LaneW, 104); var l = lanes[c] = new Lane(); (l.plate, l.line) = Forged(r, 0, 0, LaneW, LaneH, cut: 16);
-                Gem(r, 18, 16, 72, Blue); l.number = Word(At(r, 18, 16, 72, 72), c.ToString(), 34, Bright, TextAnchor.MiddleCenter, true); l.name = Word(At(r, 106, 14, 200, 42), names[c], 32, Bright, thick: true); l.who = Word(At(r, 106, 54, 220, 32), whom[c], 24, Soft); l.sign = Sign(At(r, LaneW - 66, 32, 38, 38), "lock", Soft); Flat(At(r, 24, 103, LaneW - 48, 1.5f), Brass);
+                int c = i; var r = At(all, LaneX(c), LaneY, LaneW, LaneH); places["column" + c] = At(r, 0, 0, LaneW, 104); var l = lanes[c] = new Lane { plate = Flat(At(r, 0, 0, LaneW, LaneH), Color.white).Round(14), line = Flat(At(r, 0, 0, LaneW, LaneH), Hair).Round(14) }; l.line.line = 1.5f;
+                l.number = Number(At(r, 28, 26, 60, 54), c.ToString(), Ink); l.name = Word(At(r, 86, 18, 220, 40), names[c], 30, Ink, thick: true, dark: false); l.who = Word(At(r, 86, 56, 240, 30), whom[c], 22, Lead, dark: false); l.sign = Sign(At(r, LaneW - 66, 32, 38, 38), "lock", Lead); Flat(At(r, 24, 103, LaneW - 48, 1.5f), Hair);
                 OnTap(Flat(At(r, 0, 0, LaneW, LaneH), Clear), () => { if (picked == null) advice.text = "First touch a hero."; else Send(picked, c); });
             }
             // Where the enemies are.
-            var foes = At(all, LaneX(1) + LaneW + LaneGap, LaneY, 138, LaneH); Forged(foes, 0, 0, 138, LaneH, cut: 16); Gem(foes, 19, LaneH / 2 - 100, 100, Ruby); Sign(At(foes, 45, LaneH / 2 - 74, 48, 48), "skull", Color.white); Word(At(foes, 0, LaneH / 2 + 10, 138, 40), "Enemies", 26, Bright, TextAnchor.MiddleCenter);
+            var foes = At(all, LaneX(1) + LaneW + LaneGap, LaneY, 138, LaneH); Flat(foes, new Color(.80f, .81f, .84f)).Round(14); Sign(At(foes, 41, LaneH / 2 - 62, 56, 56), "skull", Ink); Word(At(foes, 0, LaneH / 2 + 6, 138, 40), "Enemies", 25, Ink, TextAnchor.MiddleCenter, dark: false);
             for (int i = 0; i < Hero.Team.Count; i++)
             {
-                var h = Hero.Team[i]; var r = At(all, 0, 0, CardW, CardH); places["card" + i] = r; var k = new Card { who = h, at = r }; cards.Add(k); var (_, edge) = Forged(r, 0, 0, CardW, CardH); edge.enabled = false;
-                Window(At(r, 10, 8, 92, CardH - 16), Portrait(h.Kit, i, 92f / (CardH - 16), .80f), Glass_(h.Kit), 9, 58); Word(At(r, 118, 18, 210, 50), Called(h), 34, Bright, thick: true); Sign(At(r, 118, 78, 34, 34), Names[(int)h.job], Glow); Word(At(r, 162, 74, 170, 42), h.Kit.Name, 26, Soft);
-                k.line = Flat(At(r, 0, 0, CardW, CardH), White).Cut(12); var glass = Flat(At(r, 0, 0, CardW, CardH), Clear); OnTap(glass, () => Pick(k)); var grip = glass.gameObject.AddComponent<Grip>(); grip.board = all; grip.moved = at => { k.held = true; k.at.SetAsLastSibling(); k.at.anchoredPosition = at + new Vector2(-CardW / 2, CardH / 2); }; grip.dropped = () => Drop(k);
+                var h = Hero.Team[i]; var r = At(all, 0, 0, CardW, CardH); places["card" + i] = r; var k = new Card { who = h, at = r }; cards.Add(k); Flat(At(r, 0, 5, CardW, CardH), new Color(.1f, .1f, .18f, .35f)).Round(12).Soft(18); Flat(At(r, 0, 0, CardW, CardH), new Color(.16f, .10f, .13f)).Round(12);
+                Draw(At(r, 10, 0, 118, CardH), Portrait(h.Kit, i, 118 / CardH, .80f), Color.white); Edge(r, 11, Element(h.Kit).strip); Number(At(r, 148, 20, 40, 32), (i + 1).ToString(), White); Word(At(r, 184, 14, 140, 42), h.Kit.hero, 33, White, thick: true); Sign(At(r, 148, 78, 34, 34), Names[(int)h.job], Gold); Word(At(r, 192, 74, 140, 42), h.Kit.Name, 25, Dim);
+                k.line = Flat(At(r, 0, 0, CardW, CardH), White).Round(12); var glass = Flat(At(r, 0, 0, CardW, CardH), Clear); OnTap(glass, () => Pick(k)); var grip = glass.gameObject.AddComponent<Grip>(); grip.board = all; grip.moved = at => { k.held = true; k.at.SetAsLastSibling(); k.at.anchoredPosition = at + new Vector2(-CardW / 2, CardH / 2); }; grip.dropped = () => Drop(k);
             }
-            void Rule(float y, string sign, string text, string more) { var r = At(all, 70, y, 400, 104); Forged(r, 0, 0, 400, 104); Gem(r, 16, 16, 72, Blue); Sign(At(r, 35, 35, 34, 34), sign, Color.white); Word(At(r, 104, 12, 290, 42), text, 28, Bright, thick: true); Word(At(r, 104, 54, 290, 34), more, 25, Soft); }
+            void Rule(float y, string sign, string text, string more) { var r = At(all, 70, y, 390, 100); Flat(r, A(Color.white, .75f)).Round(8); Flat(At(r, 20, 22, 56, 56), Ink).Round(8); Sign(At(r, 29, 31, 38, 38), sign, White); Word(At(r, 94, 14, 290, 38), text, 27, Ink, thick: true, dark: false); Word(At(r, 94, 52, 290, 32), more, 24, Lead, dark: false); }
         }
         Pick(null); Settle(); Ask(); foreach (var k in cards) { k.held = false; k.at.anchoredPosition = k.goal; }
     }
@@ -49,10 +48,10 @@ public partial class Hud
     /// <summary>This hero is meant. Columns the class may not take turn grey and show a lock.</summary>
     void Pick(Card k)
     {
-        picked = k; foreach (var x in cards) { bool on = x == k; x.line.color = on ? Glow : A(Brass, .75f); x.line.line = on ? 5 : 2; x.line.SetVerticesDirty(); }
+        picked = k; foreach (var x in cards) { bool on = x == k; x.line.color = on ? Fire : A(White, .30f); x.line.line = on ? 5 : 2; x.line.SetVerticesDirty(); }
         for (int c = 1; c <= Formation.Columns; c++)
         {
-            bool open = k == null || Formation.Allowed(k.who.job, c), good = open && k != null; var l = lanes[c]; Heat(l.plate, l.line, false); if (good) { l.line.color = Glow; l.line.Foot(new Color(.80f, .47f, .18f)); } l.line.line = good ? 4 : 2; if (!open) { l.plate.color = new Color(.07f, .078f, .10f); l.plate.Foot(new Color(.05f, .056f, .075f)); } l.line.SetVerticesDirty(); l.sign.enabled = !open; l.number.color = l.name.color = open ? Bright : A(Bright, .40f); l.who.color = open ? Soft : A(Soft, .55f);
+            bool open = k == null || Formation.Allowed(k.who.job, c), good = open && k != null; var l = lanes[c]; l.plate.color = open ? A(Color.white, .85f) : new Color(.70f, .715f, .745f); l.line.color = good ? Fire : Hair; l.line.line = good ? 3 : 1.5f; l.line.SetVerticesDirty(); l.sign.enabled = !open; l.number.color = l.name.color = open ? Ink : A(Ink, .40f); l.who.color = open ? Lead : A(Lead, .55f);
         }
         advice.text = k == null ? "Drag a hero into a column. Or touch the hero, then the column." : "Now choose a column\nfor " + Title(k) + ".";
     }

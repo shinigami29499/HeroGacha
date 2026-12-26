@@ -13,11 +13,11 @@ public static class BookCheck
     // Celeste's texts, as long as her page (Design/celeste/CELESTE.md) will need them. Not in the game: they only prove that there is room.
     static readonly (string name, float width, float size, float room, string text)[] later =
     {
-        ("Sanctuary", 260, 28, 420, "A holy barrier around herself and the ally in most danger, for [n:3 s].\n[on:When it opens:] [knock:knocks away] every enemy close to them.\n[dim:Also in close combat.]"),
-        ("Return to Light", 264, 28, 416, "[revive:Revives] a fallen ally with [n:50%] health. A beam of light carries them up and back into the fight.\n[on:If nobody is down:] [heal:heals] the weakest ally by [n:50%].\nThen [resist:resistance] and healing for some seconds."),
-        ("Third Light", 288, 24, 204, "[on:Every third attack:] a small holy light [heal:heals] the ally with the least health."),
-        ("Unbroken Vow", 288, 24, 204, "[on:At 66% and 33% health:] the hit stops there. She [safe:cannot be hurt] for a moment, enemies near her are [stun:stunned].\n[dim:Each once in 45 s.]"),
-        ("Gentle Flame", 288, 24, 204, "[heal:Heals] herself by [n:@mend%] of full health every second."),
+        ("Sanctuary", 284, 24, 358, "A holy barrier around herself and the ally in most danger, for [n:3 s].\n[on:When it opens:] [knock:knocks away] every enemy close to them.\n[dim:Also in close combat.]"),
+        ("Return to Light", 334, 25, 342, "[revive:Revives] a fallen ally with [n:50%] health. A beam of light carries them up and back into the fight.\n[on:If nobody is down:] [heal:heals] the weakest ally by [n:50%].\nThen [resist:resistance] and healing for some seconds."),
+        ("Third Light", 286, 22, 168, "[on:Every third attack:] a small holy light [heal:heals] the ally with the least health."),
+        ("Unbroken Vow", 286, 22, 168, "[on:At 66% and 33% health:] the hit stops there. She [safe:cannot be hurt] for a moment, enemies near her are [stun:stunned].\n[dim:Each once in 45 s.]"),
+        ("Gentle Flame", 286, 22, 141, "[heal:Heals] herself by [n:@mend%] of full health every second."),
     };
 
     /// <param name="touch">Touches a button by its name.</param>

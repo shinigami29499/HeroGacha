@@ -74,42 +74,14 @@ public partial class Hud
     /// <summary>The coloured edge of a card with its little marks.</summary>
     void Edge(RectTransform card, float wide, Color c)
     {
-        float h = card.sizeDelta.y; Flat(At(card, 0, 0, wide, h), c).Round(Mathf.Min(8, wide * .8f)).Foot(new Color(c.r * .72f, c.g * .35f, c.b * .5f)); float d = wide * .34f; for (int i = 0; i < 3; i++) Flat(At(card, (wide - d) / 2, h * .10f + i * d * 2.4f, d, d), A(White, .85f)).Round(d / 2); for (int i = 0; i < 5; i++) Flat(At(card, (wide - d) / 2, h * .70f + i * d * 2, d, d * .7f), A(White, .35f));
+        float h = card.sizeDelta.y; Flat(At(card, 0, 0, wide, h), c).Round(Mathf.Min(8, wide * .8f)).Foot(new Color(c.r * .72f, c.g * .35f, c.b * .5f)); float d = wide * .62f; for (int i = 0; i < 3; i++) Flat(At(card, (wide - d) / 2, h * .10f + i * d * 1.5f, d, d), A(White, i == 1 ? 1 : .6f)).Cut(d / 2);
     }
-
-    // ---------------------------------------------------------------- forged iron and coloured glass
-
-    static readonly Color Ground = new(.055f, .067f, .098f), Bright = new(.94f, .93f, .90f), Soft = new(.70f, .73f, .79f), Brass = new(.83f, .68f, .40f), Glow = new(1, .85f, .54f),
-        Iron = new(.175f, .20f, .25f), IronLow = new(.098f, .114f, .155f), IronLine = new(.40f, .435f, .51f), Heated = new(.74f, .29f, .125f), HeatedLow = new(.48f, .135f, .08f),
-        Ruby = new(.72f, .20f, .20f), Amber = new(.80f, .60f, .24f), Blue = new(.20f, .43f, .66f);
-
-    /// <summary>A plate of iron with cut corners; lit: glowing, for what is meant or chosen. Returns its plate and its line.</summary>
-    (Slab plate, Slab line) Forged(Transform on, float x, float y, float w, float h, bool lit = false, float cut = 12)
-    {
-        Flat(At(on, x, y + 4, w, h), A(Color.black, .45f)).Round(cut).Soft(14); var plate = Flat(At(on, x, y, w, h), Color.white).Cut(cut); var line = Flat(At(on, x, y, w, h), Color.white).Cut(cut).Line(2); Heat(plate, line, lit); return (plate, line);
-    }
-    static void Heat(Slab plate, Slab line, bool lit) { plate.color = lit ? Heated : Iron; plate.Foot(lit ? HeatedLow : IronLow).free = true; line.color = lit ? Glow : IronLine; line.Foot(lit ? new Color(.80f, .47f, .18f) : new Color(.19f, .215f, .27f)).free = true; }
-    /// <summary>A diamond of glass in a gold line.</summary>
-    Slab Gem(Transform on, float x, float y, float s, Color c) { Flat(At(on, x, y, s, s), Brass).Cut(s / 2); Flat(At(on, x + 3, y + 3, s - 6, s - 6), Ground).Cut(s / 2 - 3); var g = Flat(At(on, x + 6, y + 6, s - 12, s - 12), c * 1.12f).Cut(s / 2 - 6).Foot(c * .72f); return g; }
-    /// <summary>A pointed window. Its picture stands behind the whole of it; nothing in it: dark.</summary>
-    Pane Window(RectTransform r, Texture from, Rect part, Color glass, float ring, float rise) { var p = r.gameObject.AddComponent<Pane>(); p.picture = from; p.part = part; p.color = glass; p.ring = ring; p.rise = rise; p.raycastTarget = false; return p; }
-    Pane Window(RectTransform r, Pic p, Color glass, float ring, float rise) => Window(r, p.from, p.part, glass, ring, rise);
+    /// <summary>The thin divider of the pages: a line, thicker in the middle, three small diamonds below.</summary>
+    void Divider(Transform on, float y, float w) { Flat(Box(on, new Vector2(.5f, 1), 0, -y, w, 2), Hair); Flat(Box(on, new Vector2(.5f, 1), 0, -y, 54, 5), Lead); for (int i = -1; i < 2; i++) Flat(Box(on, new Vector2(.5f, 1), i * 14, -y - 12, i == 0 ? 9 : 6, i == 0 ? 9 : 6), i == 0 ? Fire : Hair).Cut(i == 0 ? 4.5f : 3); }
     /// <summary>The star: this hero is in the team.</summary>
-    void Member(Transform on, float x, float y, float s) { var star = Sign(At(on, x, y, s, s), "supporter", Glow); star.part = Star; }
-
-    /// <summary>The dark ground of a whole page with a few beams of coloured light, and the board of 1920 x 1080 on it. On narrow glass the board becomes smaller.</summary>
-    RectTransform Hall(string name, out RectTransform page)
-    {
-        page = Whole(pages, name); Flat(Whole(page, "Ground"), new Color(.105f, .13f, .19f)).Foot(Ground).free = true; page.GetChild(0).GetComponent<Slab>().raycastTarget = true;
-        foreach (var (x, w, c) in new[] { (-560f, 110f, Amber), (-110f, 80f, Blue), (350f, 40f, Ruby) }) { var b = Box(page, Mid, x, 0, w, 2600); b.localRotation = Quaternion.Euler(0, 0, -24); Flat(b, A(c, .085f)).Foot(A(c, .02f)).Soft(150).free = true; }
-        var all = Box(page, Mid, 0, 0, 1920, 1080); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / 1920); return all;
-    }
+    void Member(Transform on, float x, float y, float s, Color c) { var star = Sign(At(on, x, y, s, s), "supporter", c); star.part = Star; }
+    /// <summary>The light ground of a whole page and the board of 1920 x 1080 on it. On narrow glass the board becomes smaller.</summary>
+    RectTransform Hall(string name, out RectTransform on) { on = Whole(pages, name); Draw(Whole(on, "Ground"), page, new Rect(0, 0, 1, 1), Color.white).raycastTarget = true; var all = Box(on, Mid, 0, 0, 1920, 1080); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / 1920); return all; }
     /// <summary>The way back in the upper left corner, and the name of the page.</summary>
-    RectTransform Header(RectTransform all, string place, string title, Action act) { var r = At(all, 40, 32, 116, 76); places[place] = r; Forged(r, 0, 0, 116, 76); Sign(At(r, 38, 18, 40, 40), "back", Bright); OnTap(Flat(At(r, -20, -20, 156, 116), Clear), act); if (title != null) Word(At(all, 190, 32, 700, 76), title, 52, Bright, thick: true); return r; }
-    /// <summary>A long button of iron with its sign in a diamond.</summary>
-    RectTransform Bar_(Transform on, float x, float y, float w, float h, string sign, string text, bool main, string name, Action act)
-    {
-        var r = At(on, x, y, w, h); places[name] = r; Forged(r, 0, 0, w, h, main); float s = h * .60f; Gem(r, h * .24f, (h - s) / 2, s, main ? new Color(.85f, .30f, .16f) : Blue); Sign(At(r, h * .24f + s * .26f, (h - s * .48f) / 2, s * .48f, s * .48f), sign, Color.white);
-        Word(At(r, h * 1.06f, 0, w - h * 1.1f, h), text, (int)Mathf.Min(40, h * .36f), Bright, thick: true); OnTap(Flat(At(r, 0, 0, w, h), Clear), act); return r;
-    }
+    RectTransform Header(RectTransform all, string place, string title, Action act) { var r = At(all, 40, 28, 118, 64); places[place] = r; Flat(r, Ink).Cut(12); Sign(At(r, 40, 13, 38, 38), "back", White); OnTap(Flat(At(r, -16, -20, 150, 104), Clear), act); Word(At(all, 184, 28, 420, 64), title, 36, Ink, dark: false); return r; }
 }

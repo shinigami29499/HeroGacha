@@ -12,7 +12,7 @@ public class Slab : MaskableGraphic
     public float round, line, soft, grey;             // round: radius of the corners; line: only an outline of this width; soft: only a glow that reaches this far; grey: 1 = no colour
     public bool free;                                 // foot keeps its own strength; otherwise it fades together with the colour
     public bool up;                                   // fills from below instead of from the left
-    float begin, fill = 1, start, stop; protected Color foot; protected int way;              // way: 1 fades to foot downwards, 2 to the right
+    float begin, fill = 1, start, stop; Color foot; int way;              // way: 1 fades to foot downwards, 2 to the right
 
     public override Texture mainTexture => picture ? picture : s_WhiteTexture;
     public override Material defaultMaterial => Look ? Look : base.defaultMaterial;
@@ -49,26 +49,6 @@ public class Slab : MaskableGraphic
             void Two(float t) { if (way == 1) { Corner(0, 1 - t); Corner(1, 1 - t); } else { Corner(t, 0); Corner(t, 1); } int q = vh.currentVertCount; if (q > 2) { vh.AddTriangle(q - 4, q - 3, q - 2); vh.AddTriangle(q - 2, q - 3, q - 1); } }
         }
         Corner(begin, 0); Corner(begin, h); Corner(w, h); Corner(w, 0); vh.AddTriangle(0, 1, 2); vh.AddTriangle(2, 3, 0);
-    }
-}
-
-/// <summary>A pointed window with a ring of coloured glass around a picture, see Glass.shader. color: the glass; part: what of the picture lies behind the whole window.</summary>
-public class Pane : Slab
-{
-    static Material look; static Material Look_ => look ? look : look = new Material(Resources.Load<Shader>("Glass")) { name = "Glass", hideFlags = HideFlags.DontSave };
-    public float ring = 20, rise = 100, lit = 1, level = 1; public bool open, sky;          // open: nothing behind the ring, what lies below shines through; sky: filled with its own colour, down to that of Foot; ring: width of the glass; rise: height of the pointed part; lit: 0 = grey and dead; level: how far the light has risen
-    public override Material defaultMaterial => Look_;
-    public float Level { get => level; set { value = Mathf.Clamp01(value); if (Mathf.Abs(value - level) < .002f && (value < 1 || level == 1)) return; level = value; SetVerticesDirty(); } }
-
-    protected override void OnPopulateMesh(VertexHelper vh)
-    {
-        vh.Clear(); var r = rectTransform.rect; Vector2 half = r.size / 2, mid = r.center;
-        for (int i = 0; i < 4; i++)
-        {
-            float x = i >> 1, y = i is 1 or 2 ? 1 : 0; var v = UIVertex.simpleVert; var at = new Vector2(r.x + r.width * x, r.y + r.height * y); v.position = at; v.color = sky ? Color.Lerp(foot, color, y) : color; v.uv0 = new Vector4(part.x + part.width * x, part.y + part.height * y, level, grey);
-            v.uv1 = new Vector4(at.x - mid.x, at.y - mid.y, half.x, half.y); v.uv2 = new Vector4(ring, Mathf.Min(rise, r.height), lit, sky ? 3 : open ? 2 : picture ? 1 : 0); vh.AddVert(v);
-        }
-        vh.AddTriangle(0, 1, 2); vh.AddTriangle(2, 3, 0);
     }
 }
 
