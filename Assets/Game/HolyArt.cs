@@ -187,6 +187,16 @@ public static class HolyArt
         Sign(at + axis * (size * .30f), size * .30f, a * .8f, own, strong * S(.10f, .35f, a) * S(.95f, .6f, a), .6f);
     }
 
+    /// <summary>The light from above that shines on the healed ally: seconds it lasts, and how long before the mote arrives it begins, so that it stands when the flower opens.</summary>
+    public const float ShineTime = 1.30f, ShineLead = .28f;
+    /// <summary>Third Light on the ally: a slender shaft of light, much smaller than the beam of Return to Light, a soft pool of it on the floor, two ribbons that wind up. t: seconds.</summary>
+    public static void Shine(Vector3 at, float own, float t)
+    {
+        float on = S(0, .20f, t), gone = S(.72f, ShineTime, t); if (t < 0 || gone >= 1) return;
+        Pillar(at, .47f, own, t / .30f, gone, 1.05f * on, 3.4f); Card(Kind.Haze, at + Vector3.up * .03f, Right * .72f, Vector3.forward * .62f, own + 3, 0, .74f, .46f * S(.14f, .40f, t) * (1 - gone), 0, true);
+        for (int i = 0; i < 2; i++) { for (int k = 0; k < 16; k++) { float s = k / 15f, a = i * Mathf.PI + own + t * 4.6f - s * 3.2f, high = Mathf.Lerp(.15f, 1.45f, S(.15f, 1.05f, t)); line[k] = at + Side(a) * (.42f - .06f * s) + Vector3.up * Mathf.Max(.05f, high - .75f * s); wide[k] = .050f * Taper(s); } Ribbon(16, Kind.Ribbon, own + i * 9, 0, .5f, .85f * S(.15f, .38f, t) * S(1.10f, .75f, t), .35f); }
+    }
+
     // ---------------------------------------------------------------- Sanctuary
 
     public const float Wide = .92f, Rising = .62f, Falling = .70f, Linger = .30f;          // radius of the ring of petals; seconds it takes to rise and to go, and how long it is still seen after its end
@@ -270,17 +280,17 @@ public static class HolyArt
         if (t > .22f) { float u = Mathf.Clamp01((t - .22f) / 1.05f); Lotus(at, .56f, own, u); Winding(at, at + Vector3.up * .8f, own, t, S(0, .2f, u) * S(1, .55f, u)); }
     }
 
-    /// <summary>The great beam: one veil behind the body, a faint one before it. come: 0..1 it falls; close: 0..1 it gets thin and goes.</summary>
-    static void Pillar(Vector3 at, float broad, float own, float come, float close, float strong)
+    /// <summary>The great beam: one veil behind the body, a faint one before it. come: 0..1 it falls; close: 0..1 it gets thin and goes; tall: a shorter one fades out towards its upper end.</summary>
+    static void Pillar(Vector3 at, float broad, float own, float come, float close, float strong, float tall = 8.2f)
     {
-        if (close >= 1) return; float low = 8.2f * (1 - Out(come)) - .9f; const int n = 14; broad *= 1 - .72f * close; strong *= 1 - close;
+        if (close >= 1) return; float low = tall * (1 - Out(come)) - .9f; bool brief = tall < 8; const int n = 14; broad *= 1 - .72f * close; strong *= 1 - close;
         for (int v = 0; v < 2; v++)
         {
             float part = v == 0 ? 1 : .34f; if (strong * part <= .004f || !Fits(n * 3)) return; int first = points; var mid = at + new Vector3(0, 0, v == 0 ? .38f : -.42f);
             for (int i = 0; i < n; i++)
             {
-                float s = i / (n - 1f), h = 8.2f * s * (.35f + .65f * s), w = broad * (1 + .10f * h) * (1 + .22f * Mathf.Exp(-h * 3)); 
-                for (int k = -1; k < 2; k++) Put(mid + new Vector3(w * k, h - (k == 0 && i == 0 ? .10f : 0), 0), h, k, Kind.Beam, own + v * 13, low, 0, strong * part, 0);
+                float s = i / (n - 1f), h = tall * s * (.35f + .65f * s), w = broad * (1 + .10f * h) * (1 + .22f * Mathf.Exp(-h * 3)); 
+                for (int k = -1; k < 2; k++) Put(mid + new Vector3(w * k, h - (k == 0 && i == 0 ? .10f : 0), 0), h, k, Kind.Beam, own + v * 13, low, 0, strong * part * (brief ? S(1, .30f, s) : 1), 0);
                 if (i > 0) { int q = first + i * 3; Four(q - 3, q - 2, q, q + 1); Four(q - 2, q - 1, q + 1, q + 2); }
             }
         }
