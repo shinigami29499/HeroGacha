@@ -19,20 +19,23 @@ public class FollowCam : MonoBehaviour
     public static void Close(Fighter f, float seconds) { star = f; closing = seconds; }
 
     /// <summary>The player may switch the shaking off in the menu.</summary>
-    public static bool Shaking { get => shaking ??= PlayerPrefs.GetInt("shake", 1) == 1; set { shaking = value; PlayerPrefs.SetInt("shake", value ? 1 : 0); if (!value) shake = push = roll = 0; } }
+    public static bool Shaking { get => shaking ??= PlayerPrefs.GetInt("shake", 1) == 1; set { shaking = value; PlayerPrefs.SetInt("shake", value ? 1 : 0); if (!value) { shake = push = roll = drop = 0; } } }
     static bool? shaking;
 
-    /// <summary>A blow shakes the picture; a heavy one also pushes in and tilts it.</summary>
-    public static void Kick(float amount)
+    static float drop, fallen = 9;          // drop: metres of the push down; fallen: seconds since it
+
+    /// <summary>A blow shakes the picture; a heavy one also pushes in and tilts it. down: one short hard push down, in metres, that swings out softly.</summary>
+    public static void Kick(float amount, float down = 0)
     {
         if (!Shaking) return;
+        if (down > drop * Mathf.Exp(-Damp * fallen)) { drop = down; fallen = 0; }
         shake = Mathf.Max(shake, amount); if (amount < .25f) return;
         push = Mathf.Max(push, Mathf.Min(1, amount * 2)); roll = (Random.value < .5f ? -1 : 1) * Mathf.Min(2, amount * 5);
     }
 
-    Camera lens; Vector3 mid; float room = 1;
+    const float Damp = 6; Camera lens; Vector3 mid; float room = 1;
 
-    void Awake() { shake = push = roll = close = closing = Wide = wide = 0; Zoom = 1; lens = GetComponent<Camera>(); lens.nearClipPlane = .3f; lens.farClipPlane = 160; }
+    void Awake() { shake = push = roll = drop = close = closing = Wide = wide = 0; Zoom = 1; lens = GetComponent<Camera>(); lens.nearClipPlane = .3f; lens.farClipPlane = 160; }
 
     void LateUpdate()
     {
@@ -42,12 +45,12 @@ public class FollowCam : MonoBehaviour
         foreach (var f in Fighter.All) if (f is Foe && f.Alive && (f.transform.position - hero.transform.position).magnitude < 5) { sum += f.transform.position * .4f; n += .4f; }
         sum /= n; sum.y = 0; float behind = Mathf.Clamp(low - (sum.z - 2.1f), -1.5f, 0);          // whoever stands nearest to us must not disappear behind the blocks
         mid = Vector3.Lerp(mid, new Vector3(sum.x, 0, Mathf.Clamp(sum.z, -1.2f, 2.1f) + behind), 1 - Mathf.Exp(-4.5f * dt));
-        room = Mathf.Lerp(room, 1 + .42f * Mathf.InverseLerp(2.6f, 7.5f, spread), 1 - Mathf.Exp(-1.5f * dt)); shake *= Mathf.Exp(-9 * dt); push *= Mathf.Exp(-4.5f * dt); roll *= Mathf.Exp(-5 * dt);
+        room = Mathf.Lerp(room, 1 + .42f * Mathf.InverseLerp(2.6f, 7.5f, spread), 1 - Mathf.Exp(-1.5f * dt)); shake *= Mathf.Exp(-9 * dt); push *= Mathf.Exp(-4.5f * dt); roll *= Mathf.Exp(-5 * dt); fallen += dt; float swing = drop * Mathf.Exp(-Damp * fallen) * Mathf.Sin(15 * fallen);
         // A cut in, a slow drift closer, a quick way back.
         Wide -= dt; wide = Mathf.Lerp(wide, Wide > 0 ? 1 : 0, 1 - Mathf.Exp(-(Wide > 0 ? 14 : 2.2f) * dt)); closing -= dt; close = closing > 0 && star ? Mathf.Max(close, .86f) + (1 - Mathf.Max(close, .86f)) * (1 - Mathf.Exp(-2.5f * dt)) : Mathf.MoveTowards(close, 0, dt * 9);
-        Vector3 jolt = Random.insideUnitCircle * shake * .3f; float side = star ? star.Right ? 1 : -1 : 0;
+        Vector3 jolt = Random.insideUnitCircle * shake * .3f; jolt.y -= swing * (1 - close); float side = star ? star.Right ? 1 : -1 : 0;
         var face = star ? star.transform.position + new Vector3(side * .22f, 1.10f, 0) : Vector3.zero;
-        float away = Mathf.Lerp(Away, 2.25f * Zoom, close), high = Mathf.Lerp(High * room * (1 - .10f * push) * (1 + .22f * wide), 1.35f * Zoom, close);
+        float away = Mathf.Lerp(Away, 2.25f * Zoom, close), high = Mathf.Lerp(High * room * (1 - .10f * push - .15f * swing) * (1 + .22f * wide), 1.35f * Zoom, close);
         lens.fieldOfView = 2 * Mathf.Atan(high / 2 / away) * Mathf.Rad2Deg;
         var turn = Quaternion.Euler(Mathf.Lerp(Tilt, 3, close), 0, roll * .6f - 5 * side * close); var look = Vector3.Lerp(mid + Vector3.up * .38f + Vector3.back * .62f, face, close);          // a little below the fight: the cards cover the lower edge
         View = Quaternion.Euler(Mathf.Lerp(Tilt, 3, close), 0, 0);

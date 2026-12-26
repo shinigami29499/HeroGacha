@@ -5,7 +5,7 @@ using UnityEngine;
 public class Fx : MonoBehaviour
 {
     static Fx one;
-    public Material glow, rock, soft, puff, fire, cel, flame, shell, molten, dome, crack; public Material fume;
+    public Material glow, rock, soft, puff, fire, cel, flame, shell, molten, dome, crack; public Material fume; public Material crater, surge;          // crater, surge: may be missing in an old scene, then the slam falls back on crack and shell
     public static Material Molten => one.molten; public static Material Plates => one.dome;
 
     ParticleSystem sparks, dust, lines, embers, rocks, blast, smoke, crosses;
@@ -83,10 +83,11 @@ public class Fx : MonoBehaviour
         dust = Balls("Dust", puff, 90); blast = Balls("Blast", fire, 80); smoke = Balls("Smoke", fume, 110); var swell = smoke.sizeOverLifetime; swell.size = new ParticleSystem.MinMaxCurve(1, new AnimationCurve(new Keyframe(0, .35f, 0, 3), new Keyframe(.35f, .9f), new Keyframe(1, 1.35f))); plates = Forge.Plates(); fist = Forge.Fist(); slowTo = 1; slowLeft = 0; Paused = false; gameObject.AddComponent<Blaze>().skin = flame;
         bowl = Turned(48, 14, t => new Vector2(Mathf.Cos(t * Mathf.PI * .5f), Mathf.Sin(t * Mathf.PI * .5f))); flash = Quad(); star = Star(); pyre = Turned(32, 14, t => new Vector2(.66f * Mathf.Sin(Mathf.PI * Mathf.Pow(t, .42f)) * (1 - .45f * t), t * 2.7f));          // a closed drop, so no ring is seen from above
         plane = new Mesh { vertices = new[] { new Vector3(-.5f, -.5f), new Vector3(-.5f, .5f), new Vector3(.5f, .5f), new Vector3(.5f, -.5f) }, triangles = new[] { 0, 1, 2, 0, 2, 3 }, bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f) };
+        Crater.Begin(gameObject, crater); if (surge) roll = Roller();
         UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += DrawTrail;
     }
 
-    Mesh star, flash, pyre, bowl, plates, fist;
+    Mesh star, flash, pyre, bowl, plates, fist, roll;
     const int Facet = 6, Flash = 8, Tail = 14, Floor = 15;               // kinds in Cel.shader
     static bool Cold(Color tone) => tone.g > tone.r;
 
@@ -259,35 +260,60 @@ public class Fx : MonoBehaviour
         }
     }
 
-    /// <summary>The slam: black picture, white spikes, a ring of light and a half ball of heat run out, a pillar of fire with the dragon winding up around it, three more pillars, smoke, loose tongues; the floor stays burst and glowing.</summary>
-    public static void Quake(Vector3 foot, float side, Color tone, Dragon dragon = null, float size = 1)
+    /// <summary>The slam of the dragon. Its weight comes from the order: everything holds for a blink, the floor gives way to a crater, dust rolls outwards low over the ground, stones fly and fall, then a pillar of fire with the dragon around it rises and settles, three small ones at the rim, smoke, loose tongues.
+    /// lead: it is the leader's, so the time slows for a moment. Nothing brightens the whole picture.</summary>
+    public static void Slam(Vector3 foot, float side, Color tone, Dragon dragon, float size, bool lead) { if (one) one.StartCoroutine(one.Slammed(foot, side, tone, dragon, size, lead)); }
+
+    IEnumerator Slammed(Vector3 foot, float side, Color tone, Dragon dragon, float size, bool lead)
+    {
+        foot.y = .03f; var at = foot + Vector3.up * .3f + FollowCam.Near * .4f; Solid(flash, Flash, at + FollowCam.Near * 1.5f, FollowCam.View, 1.9f * size, .22f, tone, .3f, whole: .8f); Flakes(foot, Vector3.up, tone, 10, .4f);
+        if (lead) Slow(.08f, Hold); for (float t = 0; t < Hold; t += Blaze.Real) { dragon?.Draw(molten, .155f, 6, 0); yield return null; }
+        if (lead) Slow(.42f, .24f); FollowCam.Kick(lead ? .24f : .05f, lead ? .30f : .04f); if (!Crater.Dig(foot, 1.4f * size, 1)) StartCoroutine(Burst_(foot, 3.3f * size)); Light(at, tone, 1.4f, 4.2f * size, 1.2f, 0); StartCoroutine(After(foot, side, dragon, size, true));
+        StartCoroutine(Spikes(foot + Vector3.up * .05f, 7, 1.7f * size, .30f, true)); Ring(foot + Vector3.up * .06f, .3f, 3.4f * size, .55f, .09f);
+        Blaze.Burst(at, Vector3.up, 10, 1.6f * size, .55f, false); Blaze.Wall(foot, .5f, 2.9f * size, .60f, 20, .85f, false); Flakes(foot, Vector3.up * 2.5f, tone, 26, 1.4f);
+    }
+    const float Hold = .07f;          // real seconds between the contact and the floor giving way
+
+    /// <summary>The ring of points for Surge.shader: x, z the direction, y the place across the roll of dust.</summary>
+    static Mesh Roller()
+    {
+        const int n = 44, m = 6; var v = new Vector3[(n + 1) * (m + 1)]; var tri = new int[n * m * 6]; int q = 0;
+        for (int i = 0; i <= n; i++) for (int k = 0; k <= m; k++) { float a = i * Mathf.PI * 2 / n; int p = i * (m + 1) + k; v[p] = new Vector3(Mathf.Cos(a), k / (float)m, Mathf.Sin(a)); if (i < n && k < m) foreach (int d in new[] { 0, 1, m + 1, 1, m + 2, m + 1 }) tri[q++] = p + d; }
+        return new Mesh { name = "Surge", vertices = v, triangles = tri, bounds = new Bounds(Vector3.zero, new Vector3(12, 3, 12)) };
+    }
+
+    /// <summary>The slam of the knight: white spikes, a ring of light and a half ball of heat run out, a pillar of fire, three more pillars, smoke, loose tongues; a small crater without embers stays.</summary>
+    public static void Quake(Vector3 foot, float side, Color tone, float size = 1)
     {
         if (!one) return;
-        foot.y = .03f; var at = foot + Vector3.up * .4f + FollowCam.Near * .4f; one.Light(at, tone, 2.2f, 4.6f * size, 1.5f, .45f); one.StartCoroutine(one.Burst_(foot, 3.3f * size)); one.StartCoroutine(one.After(foot, side, dragon, size));
+        foot.y = .03f; var at = foot + Vector3.up * .4f + FollowCam.Near * .4f; one.Light(at, tone, 2.2f, 4.6f * size, 1.5f, .45f); if (!Crater.Dig(foot, 1.05f * size, 0)) one.StartCoroutine(one.Burst_(foot, 3.3f * size)); one.StartCoroutine(one.After(foot, side, null, size, false));
         Solid(one.flash, Flash, at + FollowCam.Near * 2.0f, FollowCam.View, 3.6f * size, .22f, tone, .3f, whole: 1); one.StartCoroutine(one.Spikes(foot + Vector3.up * .05f, 11, 2.7f * size, .26f, true)); Ring(foot + Vector3.up * .35f, .5f, 3.9f * size, .45f, .10f); Ring(foot + Vector3.up * .06f, .3f, 3.1f * size, .60f, .13f);
         Blaze.Burst(at, Vector3.up, 13, 1.9f * size, .50f, false); Blaze.Wall(foot, .4f, 3.3f * size, .85f, 34, .95f, false); Splinters(foot, tone, 1.9f * size, 26); Flakes(foot, Vector3.up * 2.5f, tone, 50, 1.6f);
     }
 
-    IEnumerator After(Vector3 foot, float side, Dragon dragon, float size)
+    IEnumerator After(Vector3 foot, float side, Dragon dragon, float size, bool great)
     {
-        float own = Random.Range(0, 50f), life = dragon != null ? 1.35f : .8f, high = 3.3f * size; bool three = false; float puffed = 0; var bump = new MaterialPropertyBlock();
+        float own = Random.Range(0, 50f), life = dragon != null ? 1.35f : .8f, high = 3.3f * size; bool three = false; float puffed = 0; int strips = great ? 6 : 7; var bump = new MaterialPropertyBlock(); great &= roll;          // great: with the roll of dust instead of the ball of heat
         for (float t = 0; t < life; t += Time.deltaTime)
         {
-            float a = t / life, up = 1 - Mathf.Pow(1 - Mathf.Min(1, a * 2.4f), 3), low = Mathf.InverseLerp(.50f, 1, a); low *= low;
-            for (int i = 0; i < 7; i++) Blaze.Spiral(foot, high * up, (.42f + .16f * a) * size, (.26f + .30f * a) * size, .10f, i * .8976f - side * t * 7, .55f, .27f * size, 1, 1, own + i * 5, Mathf.InverseLerp(.62f, 1, a), false, Mathf.Min(.95f, low));
+            float a = t / life, up = 1 - Mathf.Pow(1 - Mathf.Min(1, a * 2.4f), 3), low = Mathf.InverseLerp(.50f, 1, a); low *= low; if (dragon != null) up *= 1 - .40f * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.45f, 1, a));          // it rises and settles
+            for (int i = 0; i < strips; i++) Blaze.Spiral(foot, high * up, (.42f + .16f * a) * size, (.26f + .30f * a) * size, .10f, i * 6.2832f / strips - side * t * 7, .55f, .27f * size, 1, 1, own + i * 5, Mathf.InverseLerp(.62f, 1, a), false, Mathf.Min(.95f, low));
             if ((puffed -= Time.deltaTime) < 0) { puffed = .07f; Puffs(foot + Vector3.up * (high * up * Random.Range(.25f, .95f)), 1, .42f * size); }
-            if (t < .5f) { bump.SetVector(Age, new Vector4(1, Mathf.InverseLerp(.15f, .5f, t), .3f, 0)); bump.SetVector(HitAt, foot); float r = 2.9f * size * (1 - Mathf.Pow(1 - t / .5f, 3)); Graphics.DrawMesh(bowl, Matrix4x4.TRS(foot, Quaternion.identity, new Vector3(r, r * .55f, r)), shell, 0, null, 0, bump, false, false); }
+            if (great && t < Rush) { float w = t / Rush; bump.SetVector(Life, new Vector4(w, size * (.5f + 3.1f * (1 - Mathf.Pow(1 - w, 2.2f))), own, 1)); Graphics.DrawMesh(roll, Matrix4x4.Translate(foot), surge, 0, null, 0, bump, false, false); }
+            else if (!great && t < .5f) { bump.SetVector(Age, new Vector4(1, Mathf.InverseLerp(.15f, .5f, t), .3f, 0)); bump.SetVector(HitAt, foot); float r = 2.9f * size * (1 - Mathf.Pow(1 - t / .5f, 3)); Graphics.DrawMesh(bowl, Matrix4x4.TRS(foot, Quaternion.identity, new Vector3(r, r * .55f, r)), shell, 0, null, 0, bump, false, false); }
             if (dragon != null)
             {
                 float w = side * t * 8.5f + own; dragon.Go(foot + new Vector3(Mathf.Cos(w) * (.78f + .25f * a), .15f + (high + 1.0f) * Mathf.SmoothStep(0, 1, a * 1.05f), Mathf.Sin(w) * (.78f + .25f * a))); dragon.Draw(molten, .155f, 6, Mathf.InverseLerp(.72f, 1, a));
             }
-            if (!three && t > .42f) { three = true; for (int i = 0; i < 3; i++) { var spot = foot + new Vector3((i - 1) * 1.75f, 0, i == 1 ? 1.1f : -.55f) * size; Erupt(spot, Color.red, .85f); Puffs(spot + Vector3.up * .8f, 3, .22f); } FollowCam.Kick(.2f); }
+            if (!three && t > .42f) { three = true; for (int i = 0; i < 3; i++) { var spot = foot + new Vector3((i - 1) * 1.75f, 0, i == 1 ? 1.1f : -.55f) * size; Erupt(spot, Color.red, dragon != null ? .65f : .85f); Puffs(spot + Vector3.up * .8f, dragon != null ? 2 : 3, .22f); } if (dragon == null) FollowCam.Kick(.2f); }
             yield return null;
         }
         dragon?.Free();
         for (int i = 0; i < 7; i++) { float w = i * .9f + own; Puffs(foot + new Vector3(Mathf.Cos(w) * 1.7f, .15f, Mathf.Sin(w) * 1.1f) * size, 1, .2f); Curl(foot + new Vector3(Mathf.Cos(w) * 1.9f, .05f, Mathf.Sin(w) * 1.3f) * size, .75f); }
         yield return new WaitForSeconds(.35f); for (int i = 0; i < 5; i++) { float w = i * 1.257f + own; Curl(foot + new Vector3(Mathf.Cos(w) * 1.5f, .05f, Mathf.Sin(w) * 1.0f) * size, .5f); }
     }
+
+    const float Rush = .85f; static readonly int Life = Shader.PropertyToID("_Life");          // seconds the dust rolls
 
     /// <summary>A loose tongue that rolls itself up while it burns out.</summary>
     static void Curl(Vector3 at, float size) { float w = Random.Range(0, 6.28f); var d = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)); Blaze.Throw(at, Vector3.up * size + d * size * .35f, -d * size * .9f + Vector3.up * size * .1f, d * .3f + Vector3.up * .35f, size * .19f, Random.Range(.5f, .8f), false); }
@@ -780,7 +806,7 @@ public class Fx : MonoBehaviour
     void OnDestroy()
     {
         UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= DrawTrail;
-        if (trail) trail.Release();
+        if (trail) trail.Release(); if (roll) Destroy(roll);
         Time.timeScale = 1; Shader.SetGlobalFloat(Impact, 0); Shader.SetGlobalFloat(Dim, 0); Shader.SetGlobalVector(Flare, Vector4.zero);
     }
 }

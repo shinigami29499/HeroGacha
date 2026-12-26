@@ -159,14 +159,16 @@ public class Hero : Ranked
         if (s.art == Art.Bolt) Loose();
         if (s.art == Art.Call) StartCoroutine(job switch { Job.Mage => Rain(), Job.Ranger => Storm(), _ => Bless() });
         if (s.art != Art.Slam) return;
-        var at = transform.position + Aim * .5f + Vector3.up * .55f; Slams++; Fx.Dust(transform.position, Aim, 14); bool knight = job == Job.Knight;
-        Fx.Quake(at, Right ? 1 : -1, Tone, dragon, knight ? .8f : 1); dragon = null; FollowCam.Kick(knight ? .5f : .75f); if (this == One) Fx.Slow(.30f, .30f);
+        var at = transform.position + Aim * .5f + Vector3.up * .55f; Slams++; bool knight = job == Job.Knight, lead = this == One; Fx.Dust(transform.position, Aim, knight ? 14 : 6);
+        if (knight) { Fx.Quake(at, Right ? 1 : -1, Tone, .8f); FollowCam.Kick(lead ? .5f : .15f); if (lead) Fx.Slow(.30f, .30f); } else Fx.Slam(at, Right ? 1 : -1, Tone, dragon, 1, lead);
+        dragon = null;          // from here on the effect leads it
         var hard = Quake; hard.damage *= Might; if (knight) { hard.damage *= .5f; wallEnd = Time.time + 6; Fx.Shield(this, 1.6f); foreach (var h in Team) if (h != this && h.Alive) Fx.Bless(h.transform, 1.4f, 1.2f); }
         foreach (var f in All.ToArray())
             if (f is Foe && f.Alive && Flat(f.transform.position - at).magnitude < SlamWide + (knight ? .8f : 0))
             {
                 f.Hurt(this, hard, f.transform.position + Vector3.up * .6f); if (!f.Alive) continue;
-                f.Stagger(Flat(f.transform.position - at).normalized * 3.5f, SlamStun); if (!knight) f.Ignite(this, 4, 6 * Wrath);
+                var off = Flat(f.transform.position - at); f.Stagger(off.normalized * Mathf.Lerp(5, 2.2f, off.magnitude / SlamWide), SlamStun);          // whoever stood close is thrown further
+                if (!knight) f.Ignite(this, 4, 6 * Wrath);
             }
     }
 
