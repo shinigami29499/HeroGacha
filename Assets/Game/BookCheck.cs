@@ -17,9 +17,10 @@ public static class BookCheck
     {
         yield return Soft(log, mean, touch);
         log.WriteLine($"gallery, {touch("heroes")}"); yield return null; yield return null; var who = Hud.Heroes; var hung = Hud.Larges("heroes"); log.WriteLine($"gallery: {who.Count} heroes, large pictures {hung.drawn} of {hung.all} {Say(hung.all == hung.drawn && (who.Count > 8 || hung.all == who.Count))}"); yield return shot("gallery");
-        // Each hero out of the gallery, then once around with the arrow.
+        // Each hero out of the gallery, then along the small portraits, and once around by pushing the card.
         foreach (var job in who) { string s = touch("hero" + job); yield return null; yield return null; var p = Hud.Larges(); bool good = Hud.Page == "hero" && Hud.Shown == job && p.all == p.drawn; yield return shot("hero-" + job); string t = touch("back"); yield return null; log.WriteLine($"gallery, {s}, pictures {p.drawn} of {p.all}, {t} to {Hud.Page} {Say(good && Hud.Page == "heroes")}"); }
-        touch("hero" + who[0]); yield return null; string round = ""; for (int i = 0; i < who.Count; i++) { round += " " + touch("next"); yield return null; round += " " + Hud.Shown; } log.WriteLine($"next hero:{round} {Say(Hud.Shown == who[0])}"); if (who.Count > 1) { touch("before"); yield return null; log.WriteLine($"hero before: {Hud.Shown} {Say(Hud.Shown == who[^1])}"); }
+        touch("hero" + who[0]); yield return null; string round = ""; bool right = true; for (int i = 1; i < who.Count; i++) { round += " " + touch("to" + who[i]); yield return null; round += " " + Hud.Shown; right &= Hud.Shown == who[i]; } log.WriteLine($"next hero:{round} {Say(right)}");
+        if (who.Count > 1) { Hud.Push(1); yield return null; var first = Hud.Shown; Hud.Push(-1); yield return null; log.WriteLine($"card pushed: {first}, back {Hud.Shown} {Say(first == who[0] && Hud.Shown == who[^1])}"); }
         yield return Moving(log, touch);
         // Texts: every class once.
         foreach (Job job in Enum.GetValues(typeof(Job)))
