@@ -33,12 +33,14 @@ public static class Glossary
         E("less", "Less damage taken", "knight", Event, "Hits do less damage. Burn and poison do as much as before."),
         // health
         E("heal", "Heal", "healer", Heal, "Gives lost health back, never more than full health."),
+        E("regen", "Healing", "aura", Heal, "Gets lost health back bit by bit."),
         E("leech", "Life steal", "heart", Heal, "A part of the damage dealt comes back as health."),
         E("revive", "Revive", "rebirth", Heal, "A fallen hero gets up again and fights on."),
         E("weak", "Lowest health", "health", Strong, "The one with the smallest part of full health left."),
         // blows
         E("counter", "Counter", "fist", Event, "A strike back, right after evading or blocking a hit."),
         E("crit", "Critical hit", "power", Number, "A lucky hit that does more damage. Burn and poison are never critical."),
+        E("more", "More damage", "hammer", Number, "Does more damage than usual."),
         E("speed", "Attack speed", "fangs", Strong, "How fast attacks follow each other. It does not change how fast one walks."),
         E("stacks", "Stacks", "bless", Strong, "The same effect added up. The skill says how often, and when they are lost."),
         // where

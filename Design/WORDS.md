@@ -41,10 +41,32 @@ One session writes all of them: `Kit.cs` and `Celeste.cs` (skills), `Glossary.cs
 | `heal` | Heal | | `passive` | Passive |
 | `leech` | Life steal | | `weak` | Lowest health |
 | `revive` | Revive | | `pull` | Drag, to one point |
+| `more` | More damage | | `regen` | Healing, bit by bit |
 
 Immune and invulnerable are two things. Always say to what somebody is immune: "immune to stuns".
 
 Not used: resistance (say less damage taken), dodge (evade), cannot be hurt (invulnerable), knocked out (stunned).
+
+## States, for the icons
+
+Each icon shows the name and the explanation of its word (`Glossary.Of`). How strong and how long stands in the skill text.
+
+| State | Mark | From today |
+|---|---|---|
+| Bad: Stun | `stun` | dome, slam, fist, Celeste's skills, lightning |
+| Bad: Burn | `burn` | Dragon Flame, fireballs |
+| Bad: Poison | `poison` | nobody yet |
+| Good: Stacks, with their number | `stacks` | Rising Flame |
+| Good: More damage | `more` | Rising Flame, Last Ember, Dragon Blessing |
+| Good: Attack speed | `speed` | Rising Flame, War Song, Dragon Blessing |
+| Good: Less damage taken | `less` | Last Ember, Return to Light, Dragon Wall |
+| Good: Life steal | `leech` | Last Ember |
+| Good: Block | `block` | Fire Dome, Sanctuary |
+| Good: Invulnerable | `safe` | Unbroken Vow |
+| Good: Immune | `immune` | Fire Dome, to knock away |
+| Good: Healing | `regen` | Fire Dome, Return to Light |
+
+No icon: mini stun, knock away and drag are over at once; Gentle Flame is always on.
 
 ## Good and bad
 
