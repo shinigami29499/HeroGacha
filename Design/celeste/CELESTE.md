@@ -8,10 +8,11 @@ The owner: a fantasy world of angels, a goddess, monsters and knights. All art f
 
 ## Who she is
 
-- Adult woman. Look: `owner-picture.png` (painted on this PC, see "Where her picture comes from"). Very long pale blonde hair with a crown braid, a pink rose with a dark ribbon, rose-violet eyes, broken golden sun halo, white robe with short cape, gold borders, dark belt, a dark staff that carries a lantern.
-- Mood (ours): warm and calm, a little teasing, never afraid. The opposite of Lin, who never smiles. A small smile is hers.
-- Idea (ours): the lantern holds the last spark of the goddess. All her light comes out of the lantern: shots, healing, barrier, and the beam that calls the fallen back.
-- Improvements we suggest (ours, the owner decides on the picture): a halo of her own shape, a ring with one ray missing, whose lost ray burns in the lantern; the four-pointed star as her sign everywhere instead of any real church sign; the robe open at the side over dark leggings and boots so that she can run; the cape and halo large and simple enough to be read when she is 60 pixels tall.
+- Adult woman. Look: `owner-picture.png` (painted on this PC, see "Where her picture comes from"). Very long pale blonde hair with a crown braid, a pink rose with a dark ribbon, rose-violet eyes, broken golden sun halo, white robe with short cape, gold borders, dark belt. No lantern and no staff any more (owner, 27 December 2026: "carrying a latern is not quite good").
+- **In her hand (owner, 27 December 2026):** "i want she hold a white bloom divine flower spell in her hand. represent life". A large white blossom of light, golden heart, floating just above her palm.
+- **Mood (owner, 27 December 2026):** "naive, soft, full of hope". Big open eyes, tender smile; naive in mood, but clearly an adult. The opposite of Lin, who never smiles.
+- Idea (ours): the flower grows from the last spark of the goddess. All her light comes out of it: shots, healing, barrier, and the beam that calls the fallen back. Where this page or the game still says lantern or staff, the flower takes its place once the owner has approved the design.
+- Improvements we suggest (ours, the owner decides on the picture): a halo of her own shape, a ring with one ray missing; detail as rich as in Lin's final cards: embroidery, stitched leather, buckle, tassels; the four-pointed star as her sign everywhere instead of any real church sign; the robe open at the side over dark leggings and boots so that she can run; the cape and halo large and simple enough to be read when she is 60 pixels tall.
 - Never sexualised, closed clothes.
 
 ## Skills, in the order the game shows them
