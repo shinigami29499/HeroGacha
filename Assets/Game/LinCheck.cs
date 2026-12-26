@@ -39,10 +39,11 @@ public static class LinCheck
         Foe foe = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true } x && x.BurnSum == default) foe = x;
         if (foe && other)
         {
+            bool said_ = Texts.Words; Texts.Words = true; Texts.Clear();          // the word is said at most once a second for one body, and not at all while many others are to be read
             Nurse(); foe.Ignite(lin, 0, 0); int words = 0; void Word(Fighter who, Texts.Kind kind, int much, string word) { if (who == foe && word == Texts.Burn) words++; } Texts.Printed += Word;
             foe.Sear(lin, 4); bool quiet_ = foe.BurnOf(lin) == (0, 4) && !foe.Burning && foe.BurnLeft == 0 && words == 0; foe.Sear(lin, 3); bool up = foe.BurnOf(lin) == (1, 2) && foe.Burning && words == 1; foe.Sear(other, 3); bool own = foe.BurnOf(lin) == (1, 2) && foe.BurnOf(other) == (0, 3) && foe.BurnSum == (1, 5) && foe.BurnTop == (1, 2);
-            foe.Sear(lin, 0, 20); bool high = foe.BurnOf(lin) == (21, 2) && foe.BurnTop == (21, 2); float power = lin.Flame, left = foe.BurnLeft; bool follows = Mathf.Abs(left - 21 * power * Hero.BurnLasts) < .5f; Texts.Printed -= Word;
-            log.WriteLine($"burn: 4 stacks only wait {Say(quiet_)}, 7 are 1 level and 2 stacks with one word {Say(up)}, an entry for each attacker {Say(own)}, no upper limit {Say(high)}, one level takes {power:0.0} a second {Say(follows)}");
+            foe.Sear(lin, 0, 20); bool high = foe.BurnOf(lin) == (21, 2) && foe.BurnTop == (21, 2); float power = lin.Flame, left = foe.BurnLeft; bool follows = Mathf.Abs(left - 21 * power * Hero.BurnLasts) < .5f; Texts.Printed -= Word; Texts.Words = said_;
+            log.WriteLine($"burn: 4 stacks only wait {Say(quiet_)}, 7 are 1 level and 2 stacks with one word ({words}) {Say(up)}, an entry for each attacker {Say(own)}, no upper limit {Say(high)}, one level takes {power:0.0} a second {Say(follows)}");
             string took = "somebody struck in between, not judged";
             for (int tries = 0; tries < 8 && took.EndsWith("judged") && foe.Alive; tries++)
             {
