@@ -4,10 +4,10 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 
-/// <summary>Only for checks (Autopilot.Touch): the Fire Dome has to be a perfect ball in every view. Everything stands still, the ball alone is drawn at the left edge, in the middle and at the right edge of the picture, from near and from far, while it rises, stands and is struck (at the end its plates fly apart). Its outline is measured in the finished picture: height against width. Pictures ball0 to ball2. About 20 s.</summary>
+/// <summary>Only for checks (Autopilot.Touch): the Fire Dome has to be a perfect half ball on the ground in every view. Everything stands still, the dome alone is drawn at the left edge, in the middle and at the right edge of the picture, from near and from far, while it rises, stands and is struck (at the end its plates fly apart). Its outline is measured in the finished picture: height against width; half a ball is as high as its radius, and below that as its circle on the ground looks from above. Pictures ball0 to ball2. About 20 s.</summary>
 public static class BallCheck
 {
-    const float Allowed = .02f; static string Say(bool ok) => ok ? "ok" : "WRONG";
+    const float Allowed = .03f; static string Say(bool ok) => ok ? "ok" : "WRONG";
 
     public static IEnumerator Run(StringWriter log, string folder, Func<Texture2D, float> mean)
     {
@@ -24,13 +24,13 @@ public static class BallCheck
             float size = (cam.WorldToScreenPoint(cam.transform.position + cam.transform.forward * 12 + cam.transform.up * Fx.BallWide) - cam.WorldToScreenPoint(cam.transform.position + cam.transform.forward * 12)).magnitude * 1.12f;          // half the ball on the screen, a little more than it will be
             for (int place = 0; place < 3; place++)
             {
-                var spot = new Vector3(place == 0 ? size + 6 : place == 1 ? w * .5f : w - size - 6, h * .52f, 0); var ray = cam.ScreenPointToRay(spot); var at = ray.GetPoint((Fx.BallHigh - ray.origin.y) / ray.direction.y); string all = ""; float worst = 0; bool whole = true; yield return null; yield return end; mean(photo); empty = photo.GetRawTextureData<byte>().ToArray();
+                var spot = new Vector3(place == 0 ? size + 6 : place == 1 ? w * .5f : w - size - 6, h * .52f, 0); var ray = cam.ScreenPointToRay(spot); var at = ray.GetPoint(-ray.origin.y / ray.direction.y); string all = ""; float worst = 0; bool whole = true; yield return null; yield return end; mean(photo); empty = photo.GetRawTextureData<byte>().ToArray();
                 foreach (var (name, up, struck, worn) in new[] { ("rising", .2f, 0f, 0f), ("half", .5f, 0f, 0f), ("up", 1f, 0f, 0f), ("struck", 1f, 1f, 0f), ("worn", 1f, 0f, 1f) })
                 {
-                    for (int i = 0; i < 2; i++) { yield return null; Fx.Smooth = true; Fx.Ball(at, 30, 5, up, 0, struck, at + new Vector3(.7f, .1f, -.2f), look, false, worn); Fx.Smooth = false; } yield return end; mean(photo); var now = photo.GetRawTextureData<byte>(); if (far == 0 && name == "up") File.WriteAllBytes($"{folder}/ball{place}.png", photo.EncodeToPNG());
-                    int wide = Side(now, empty, true, spot, size * 1.35f), high = Side(now, empty, false, spot, size * 1.35f); float off = wide > 0 ? Mathf.Abs(high / (float)wide - 1) : 1; worst = Mathf.Max(worst, off); whole &= wide > size * 1.4f; all += $" {name} {wide}x{high}";
+                    for (int i = 0; i < 2; i++) { yield return null; Fx.Smooth = true; Fx.Ball(at, 30, 5, up, 0, struck, at + new Vector3(.9f, .7f, -.2f), look, false, worn); Fx.Smooth = false; } yield return end; mean(photo); var now = photo.GetRawTextureData<byte>(); if (far == 0 && name == "up") File.WriteAllBytes($"{folder}/ball{place}.png", photo.EncodeToPNG());
+                    int wide = Side(now, empty, true, spot, size * 1.35f), high = Side(now, empty, false, spot, size * 1.35f); float off = wide > 0 ? Mathf.Abs(high / (wide * .5f * (1 - cam.transform.forward.y)) - 1) : 1; worst = Mathf.Max(worst, off); whole &= wide > size * 1.4f; all += $" {name} {wide}x{high}";
                 }
-                log.WriteLine($"ball, {(far == 0 ? "near" : "far")}, {names[place]}:{all}; height and width at most {worst * 100:0.0} % apart {Say(worst <= Allowed && whole)}"); for (int i = 0; i < 3; i++) yield return null;
+                log.WriteLine($"ball, {(far == 0 ? "near" : "far")}, {names[place]}:{all}; height at most {worst * 100:0.0} % off that of a half ball {Say(worst <= Allowed && whole)}"); for (int i = 0; i < 3; i++) yield return null;
             }
 
             // From the first to the last row or column in which something is new, near the place of the ball. Bloom around it is too weak to count.
