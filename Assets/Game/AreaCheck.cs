@@ -50,21 +50,34 @@ public static class AreaCheck
         IEnumerator Turn(float by) { yield return null; Areas.Hand = by; yield return null; Areas.Hand = 0; yield return null; }
         var spot = cam.ScreenPointToRay(new Vector3(w * .5f, h * .45f)); var mid = spot.GetPoint(-spot.origin.y / spot.direction.y); mid.y = 0;
 
-        // The rim: from outside inwards, the first place where the picture has changed.
+        // The rim: from outside inwards, the first place where the picture has changed. rays: how many found it; sides: in how many quarters of the circle.
+        const float reach = 1.6f, wide = .6f, angle = 70; var way = Vector3.right;
+        (int rays, int sides, float most) Rim(int shape, Vector3 at)
+        {
+            var now = photo.GetRawTextureData<byte>(); float most = 0; int rays = 0, sides = 0, count = shape == 0 ? 48 : 24;
+            for (int i = 0; i < count; i++)
+            {
+                float a = shape == 0 ? i * 360f / count : shape == 1 ? Mathf.Lerp(-angle * .5f + 6, angle * .5f - 6, i / 23f) : Mathf.Lerp(-wide + .15f, wide - .15f, i / 23f); var start = at; var dir = way;
+                if (shape == 2) start += Vector3.forward * a; else dir = new Vector3(Mathf.Cos(a * Mathf.Deg2Rad), 0, Mathf.Sin(a * Mathf.Deg2Rad));
+                float found = -1; for (float r = reach * 1.12f; r > reach * .85f && found < 0; r -= .002f) { var p = cam.WorldToScreenPoint(start + dir * r); int x = (int)p.x, y = (int)p.y; if (x < 0 || y < 0 || x >= w || y >= h || moves[y / 8 * wide8 + x / 8]) break; int q = (y * w + x) * 3; if (Mathf.Abs(now[q] - empty[q]) + Mathf.Abs(now[q + 1] - empty[q + 1]) + Mathf.Abs(now[q + 2] - empty[q + 2]) > 24) found = r; }
+                if (found < 0) continue; rays++; sides |= 1 << i * 4 / count; most = Mathf.Max(most, Mathf.Abs(found / reach - 1));
+            }
+            return (rays, (sides & 1) + (sides >> 1 & 1) + (sides >> 2 & 1) + (sides >> 3 & 1), most);
+        }
+        // Where the least covers it (figures, cards, fire). Chosen only by how much of a circle is seen, never by how well it fits.
+        var free = mid; int best = -1;
+        for (int i = 0; i < 15; i++)
+        {
+            var ray = cam.ScreenPointToRay(new Vector3(w * (.3f + .1f * (i % 5)), h * (.38f + .07f * (i / 5)))); var at = ray.GetPoint(-ray.origin.y / ray.direction.y); at.y = 0; int id = Areas.Show(Areas.Kind.Danger, Areas.Sign.None, at, reach, 10);
+            yield return Turn(9); yield return end; mean(photo); int rays = Rim(0, at).rays; if (rays > best) { best = rays; free = at; } Areas.Drop(id); yield return Turn(1);
+        }
         float worst = 0; int judged = 0, drawn = 0; string all = "";
         for (int kind = 0; kind < 3; kind++)
             for (int shape = 0; shape < 3; shape++)
             {
-                var k = (Areas.Kind)kind; const float reach = 1.6f, wide = .6f, angle = 70; var way = Vector3.right; int id = shape == 0 ? Areas.Show(k, Areas.Sign.None, mid, reach, 10) : shape == 1 ? Areas.Fan(k, Areas.Sign.None, mid, way, reach, angle, 10) : Areas.Line(k, Areas.Sign.None, mid, way, reach, wide, 10);
-                yield return Turn(9); drawn = Mathf.Max(drawn, draws() - before); yield return end; mean(photo); var now = photo.GetRawTextureData<byte>(); float most = 0; int rays = 0;
-                for (int i = 0; i < 24; i++)
-                {
-                    float a = shape == 0 ? i * 15 : shape == 1 ? Mathf.Lerp(-angle * .5f + 6, angle * .5f - 6, i / 23f) : Mathf.Lerp(-wide + .15f, wide - .15f, i / 23f); var start = mid; var dir = way;
-                    if (shape == 2) start += Vector3.forward * a; else dir = new Vector3(Mathf.Cos(a * Mathf.Deg2Rad), 0, Mathf.Sin(a * Mathf.Deg2Rad));
-                    float found = -1; for (float r = reach * 1.12f; r > reach * .85f && found < 0; r -= .002f) { var p = cam.WorldToScreenPoint(start + dir * r); int x = (int)p.x, y = (int)p.y; if (x < 0 || y < 0 || x >= w || y >= h || moves[y / 8 * wide8 + x / 8]) break; int q = (y * w + x) * 3; if (Mathf.Abs(now[q] - empty[q]) + Mathf.Abs(now[q + 1] - empty[q + 1]) + Mathf.Abs(now[q + 2] - empty[q + 2]) > 24) found = r; }
-                    if (found < 0) continue; rays++; most = Mathf.Max(most, Mathf.Abs(found / reach - 1));
-                }
-                worst = Mathf.Max(worst, most); judged += rays; all += $" {k} {(Areas.Shape)shape} {most * 100:0.0} % ({rays} rays)"; if (rays < 12) worst = 1; Areas.Drop(id); yield return Turn(1);
+                var k = (Areas.Kind)kind; int id = shape == 0 ? Areas.Show(k, Areas.Sign.None, free, reach, 10) : shape == 1 ? Areas.Fan(k, Areas.Sign.None, free, way, reach, angle, 10) : Areas.Line(k, Areas.Sign.None, free, way, reach, wide, 10);
+                yield return Turn(9); drawn = Mathf.Max(drawn, draws() - before); yield return end; mean(photo); var (rays, sides, most) = Rim(shape, free);
+                worst = Mathf.Max(worst, most); judged += rays; all += $" {k} {(Areas.Shape)shape} {most * 100:0.0} % ({rays} rays{(shape == 0 ? $" on {sides} of 4 sides" : "")})"; if (rays < 12 || shape == 0 && sides < 3) { worst = 1; all += " too few"; } Areas.Drop(id); yield return Turn(1);
             }
         log.WriteLine($"areas: rim against the reach:{all}; at most {worst * 100:0.0} % {Say(worst <= Off && judged > 100)}; {drawn} more draws {Say(drawn <= 2)}");
 

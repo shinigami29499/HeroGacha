@@ -32,6 +32,8 @@ public class Puppet
         Order = new ushort[corners]; for (int i = 0; i < corners; i++) Order[i] = r.ReadUInt16(); bits = new Bit[loose]; for (int i = 0; i < loose; i++) bits[i] = new Bit { first = r.ReadInt32(), v = Some(25) };
     }
 
+    /// <summary>The moments at which the eyes begin to shut, 0 to 1.</summary>
+    public float[] Blinks => blinks;
     static float Step(float a, float b, float x) { x = Mathf.Clamp01((x - a) / (b - a)); return x * x * (3 - 2 * x); }
     /// <summary>How far the eyes are shut at this moment, 0 to 1.</summary>
     public float Shut(float u) { float c = 0; foreach (float b in blinks) { float t = u - b; if (t <= 0 || t >= down + shut + up) continue; c = t < down ? Step(0, down, t) : t < down + shut ? 1 : 1 - Step(0, up, t - down - shut); } return c; }
@@ -68,9 +70,10 @@ public class Stage
 {
     static readonly VertexAttributeDescriptor[] Form = { new(VertexAttribute.Position), new(VertexAttribute.Color, VertexAttributeFormat.UNorm8, 4), new(VertexAttribute.TexCoord0, VertexAttributeFormat.Float32, 4) };
     public readonly Puppet Who; public RenderTexture Into; readonly Mesh mesh; readonly Material look; readonly Puppet.Point[] points; readonly CommandBuffer orders;
-    public Stage(Puppet who, Texture layers, Shader shader, int wide, int high)
+    /// <summary>window: the part of the card that is seen, 0 to 1, y upwards; only this is drawn. wide, high: the picture for it.</summary>
+    public Stage(Puppet who, Texture layers, Shader shader, int wide, int high, Rect window)
     {
-        Who = who; Into = new RenderTexture(wide, high, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear) { name = "Film", useMipMap = false }; look = new Material(shader) { mainTexture = layers, hideFlags = HideFlags.DontSave }; look.SetVector("_Flame", who.Flame); look.SetVector("_Noise", who.Noise);
+        Who = who; Into = new RenderTexture(wide, high, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear) { name = "Film", useMipMap = false }; look = new Material(shader) { mainTexture = layers, hideFlags = HideFlags.DontSave }; look.SetVector("_Flame", who.Flame); look.SetVector("_Noise", who.Noise); look.SetVector("_Window", new Vector4(window.x, window.y, window.width, window.height));
         points = new Puppet.Point[who.Points]; mesh = new Mesh { hideFlags = HideFlags.DontSave, name = "Puppet" }; mesh.MarkDynamic(); mesh.SetVertexBufferParams(points.Length, Form); mesh.SetIndexBufferParams(who.Order.Length, IndexFormat.UInt16); mesh.SetIndexBufferData(who.Order, 0, 0, who.Order.Length);
         // Unity is told not to look at the points, so it has to be told how many there are and how far they reach; otherwise it takes the net for empty.
         var all = new Bounds(Vector3.zero, Vector3.one * 1e4f); mesh.subMeshCount = 1; mesh.SetSubMesh(0, new SubMeshDescriptor(0, who.Order.Length) { firstVertex = 0, baseVertex = 0, vertexCount = points.Length, bounds = all }, MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices); mesh.bounds = all;

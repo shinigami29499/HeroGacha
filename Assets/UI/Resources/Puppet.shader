@@ -13,13 +13,13 @@ Shader "Game/Puppet"
             #pragma fragment frag
             #pragma target 3.0
             #include "UnityCG.cginc"
-            sampler2D _MainTex; float4 _Flame, _Noise; float _Moment;          // where the shape of the flames and the two noises lie on the packed picture: corner, size; moment of the loop, 0 to 1
+            sampler2D _MainTex; float4 _Flame, _Noise, _Window; float _Moment;          // _Window: the part of the card that is drawn: corner, size; _Flame, _Noise: where the shape of the flames and the two noises lie on the packed picture: corner, size; moment of the loop, 0 to 1
             struct A { float4 p : POSITION; float4 c : COLOR; float4 t : TEXCOORD0; };
             struct V { float4 p : SV_POSITION; float4 c : COLOR; float4 t : TEXCOORD0; };
-            // The card is 0 to 1 in both directions and fills the picture; no matrix of a camera is asked. Where pictures begin at the top, Unity keeps those it draws into upside down.
+            // The card is 0 to 1 in both directions and its window fills the picture; no matrix of a camera is asked. Where pictures begin at the top, Unity keeps those it draws into upside down.
             float4 Place(float2 p)
             {
-                p = p * 2 - 1;
+                p = (p - _Window.xy) / _Window.zw * 2 - 1;
                 #if UNITY_UV_STARTS_AT_TOP
                 p.y = -p.y;
                 #endif
