@@ -44,7 +44,8 @@ Shader "Game/Crater"
                 o.glow.x = i.start.w * heat * (i.kind.x > .5 ? facing * (1 - cool) * (1 - cool) * .5 : saturate(1.25 - cool * 1.35 / (.35 + .65 * i.start.w)));
                 float front = saturate(1 - exp(-11 * max(0, t - .02))) * 1.1; o.glow.y = 0; if (crack) { o.glow.y = saturate((front - i.start.w) * 7); o.glow.x = heat * saturate(1.05 - i.start.w * .75 - cool * 1.35); }
                 o.glow.z = Cover(w, n.y) * lerp(1, smoothstep(1.5, 2.1, length(i.p.xz)), stone ? 0 : heat);          // around hot ground the snow is gone
-                o.glow.w = 1 - smoothstep(.45, 1, _Life.y); return o;
+                o.glow.w = 1 - smoothstep(.45, 1, _Life.y); if (!stone) o.glow.w *= saturate((.45 + t * 24 - length(i.was.xz)) * 2);          // it opens from the middle outwards within a few pictures: all at once would be a jump of brightness, most of all in snow
+                return o;
             }
             half4 frag(V i) : SV_Target
             {
