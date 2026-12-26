@@ -1,0 +1,152 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+/// <summary>Celeste's light in the scene. Every effect is one call that needs only fighters, places and times; it plays by itself, follows whom it belongs to and goes away. The shapes stand in HolyArt.cs.
+/// Everything that shines at one moment is one mesh and one draw call. The shader lies in a Resources folder, so nothing in the scene has to know it.</summary>
+[DefaultExecutionOrder(510)]          // after the bodies stand, after the camera
+public class Holy : MonoBehaviour
+{
+    public const float Swift = 11, Carry = .55f, Opening = 1.05f, Bursting = .55f;          // metres a second of a bolt; seconds the small heal flies, its flower stands, a hit is seen
+    enum Kind { Bolt, Hit, Mote, Flower, Sanctuary, Vow, Return, Grace, Blessed }
+
+    class Act
+    {
+        public Kind kind; public Fighter who; public Transform mark; public bool tied; public Vector3 from, at, way, goal; public float own, t, life, struck, blessing; public int line, shed; public System.Action<Fighter> then;
+    }
+
+    static Holy one; readonly List<Act> acts = new(); readonly Stack<Act> spare = new(); static float seed;
+    Mesh mesh; Material skin; static readonly Bounds Everywhere = new(Vector3.zero, Vector3.one * 400);
+    const MeshUpdateFlags Quiet = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontResetBoneBounds;
+
+    /// <summary>For the checks: how many effects play now, how large the last picture's mesh was.</summary>
+    public static int Playing => one ? one.acts.Count : 0;
+    public static int Corners { get; private set; }
+
+    /// <summary>Loads shader and mesh. Every effect does it by itself; calling it early keeps the first one from stopping the game for a moment.</summary>
+    public static Holy Ready()
+    {
+        if (one) return one; one = new GameObject("Holy").AddComponent<Holy>(); var shader = Resources.Load<Shader>("Holy"); if (!shader) Debug.LogError("Holy.shader is missing in Assets/Game/Resources"); else one.skin = new Material(shader) { hideFlags = HideFlags.DontSave };
+        one.mesh = new Mesh { name = "Holy", hideFlags = HideFlags.DontSave }; one.mesh.MarkDynamic();
+        one.mesh.SetVertexBufferParams(HolyArt.Room, new VertexAttributeDescriptor(VertexAttribute.Position), new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.Float32, 4), new VertexAttributeDescriptor(VertexAttribute.TexCoord1, VertexAttributeFormat.Float32, 4));
+        one.mesh.SetIndexBufferParams(HolyArt.Corners, IndexFormat.UInt16); one.mesh.subMeshCount = 1; one.mesh.bounds = Everywhere; return one;
+    }
+    void OnDestroy() { if (mesh) Destroy(mesh); if (skin) Destroy(skin); if (one == this) one = null; }
+
+    static Act Start_(Kind kind, Fighter who, float life)
+    {
+        var h = Ready(); var a = h.spare.Count > 0 ? h.spare.Pop() : new Act(); a.kind = kind; a.who = who; a.tied = who; a.mark = null; a.at = who ? who.transform.position : Vector3.zero; a.from = a.way = Vector3.zero;
+        a.own = seed = (seed + 7.31f) % 60; a.t = a.struck = a.blessing = 0; a.life = life; a.line = a.shed = 0; a.then = null; h.acts.Add(a); return a;
+    }
+
+    // ---------------------------------------------------------------- the calls
+
+    /// <summary>Where her light comes from: the bone or object called "Lantern" on her model; as long as there is none, a little above the hand on the side of the enemy.</summary>
+    public static Vector3 Lantern(Fighter f)
+    {
+        if (Find(f.transform, "Lantern") is { } l) return l.position;
+        var hand = f.GetComponent<Animator>().GetBoneTransform(f.Right ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand); return (hand ? hand.position : f.transform.position + Vector3.up * .8f) + Vector3.up * .35f;
+    }
+    static Transform Find(Transform t, string name) { if (t.name == name) return t; for (int i = 0; i < t.childCount; i++) if (Find(t.GetChild(i), name) is { } found) return found; return null; }
+
+    /// <summary>A bolt of light flies to somebody and bursts there. Gives back the seconds it flies. met: called when it arrives, with whom it was meant for; that one may have fallen meanwhile.</summary>
+    public static float Shoot(Vector3 from, Fighter target, System.Action<Fighter> met = null)
+    {
+        var a = Start_(Kind.Bolt, target, 0); a.from = a.at = from; a.goal = target.transform.position + Chest; a.way = (target.transform.position + Chest - from).normalized; a.then = met; return a.life = Mathf.Max(.12f, (target.transform.position + Chest - from).magnitude / Swift);
+    }
+    static readonly Vector3 Chest = Vector3.up * .72f;
+
+    /// <summary>Only the burst of a bolt. away: where it flew.</summary>
+    public static void Hit(Vector3 at, Vector3 away) { var a = Start_(Kind.Hit, null, Bursting); a.at = at; a.way = away.sqrMagnitude > .001f ? away.normalized : Vector3.right; }
+
+    /// <summary>Third Light: a mote flies from the lantern to an ally and opens there as a flower. healed: called when it arrives.</summary>
+    public static void Third(Vector3 from, Fighter ally, System.Action<Fighter> healed = null) { var a = Start_(Kind.Mote, ally, Carry); a.from = from; a.at = ally.transform.position; a.then = healed; }
+
+    /// <summary>Sanctuary around one body. Call it for her and for the ally. seconds: how long it protects; it is seen a moment longer.</summary>
+    public static void Sanctuary(Fighter who, float seconds) => Start_(Kind.Sanctuary, who, seconds + HolyArt.Linger);
+    /// <summary>A blow met the barrier of somebody: the petals on that side give way and shine. from: where the blow came from.</summary>
+    public static void Met(Fighter who, Vector3 from) { if (one) foreach (var a in one.acts) if (a.kind == Kind.Sanctuary && a.who == who) { var d = from - a.at; d.y = 0; a.way = d.sqrMagnitude > .001f ? d.normalized : Vector3.right; a.line = 1; } }
+    /// <summary>The barrier goes before its time, for example at the end of a round.</summary>
+    public static void Close(Fighter who) { if (one) foreach (var a in one.acts) if (a.kind == Kind.Sanctuary && a.who == who) a.life = Mathf.Min(a.life, a.t + HolyArt.Falling); }
+
+    /// <summary>Unbroken Vow. line: 1 at 66 %, 2 at 33 %.</summary>
+    public static void Vow(Fighter who, int line) { var a = Start_(Kind.Vow, who, HolyArt.VowTime); a.line = line; a.mark = Bone(who, HumanBodyBones.Head); }
+
+    /// <summary>Return to Light for somebody who has fallen: the beam, the way up, the landing. blessing: seconds the white light stays afterwards.
+    /// stands: called when the body is on its way up from the knee (HolyArt.Stands). That is the moment to give the health back; before it the fighter must neither move nor be hurt.</summary>
+    public static void Return(Fighter fallen, float blessing, System.Action<Fighter> stands = null)
+    {
+        foreach (var x in Ready().acts) if (x.kind == Kind.Return && x.who == fallen) return;          // already on the way
+        var a = Start_(Kind.Return, fallen, HolyArt.Done); a.mark = Bone(fallen, HumanBodyBones.Hips); a.blessing = blessing; a.then = stands; Entrance.Begin(fallen);
+    }
+    public static bool Returning(Fighter f) { if (one) foreach (var a in one.acts) if (a.kind == Kind.Return && a.who == f) return true; return false; }
+
+    /// <summary>Return to Light for somebody who still stands: the short form, then the white light.</summary>
+    public static void Grace(Fighter ally, float blessing) { Start_(Kind.Grace, ally, HolyArt.GraceTime); if (blessing > 0) Bless(ally, blessing); }
+
+    /// <summary>The white light of the buff. A new one never shortens one that still runs.</summary>
+    public static void Bless(Fighter who, float seconds)
+    {
+        foreach (var x in Ready().acts) if (x.kind == Kind.Blessed && x.who == who) { x.life = Mathf.Max(x.life, x.t + seconds); return; } Start_(Kind.Blessed, who, seconds);
+    }
+
+    /// <summary>Everything goes at once: a new game begins.</summary>
+    public static void Clear() { if (!one) return; foreach (var a in one.acts) one.Give(a); one.acts.Clear(); }
+
+    static Transform Bone(Fighter f, HumanBodyBones b) => f.GetComponent<Animator>().GetBoneTransform(b);
+    void Give(Act a) { a.who = null; a.mark = null; a.then = null; spare.Push(a); }
+
+    // ---------------------------------------------------------------- one picture
+
+    void LateUpdate()
+    {
+        float dt = Time.deltaTime; HolyArt.Clear(); HolyArt.Near = FollowCam.Near; HolyArt.Up = FollowCam.View * Vector3.up;
+        for (int i = 0; i < acts.Count; i++)          // an effect may start another one while it plays; that one is drawn in the same picture
+        {
+            var a = acts[i]; a.t += dt; bool gone = a.tied && !a.who; if (!gone && a.who && a.kind != Kind.Bolt) a.at = a.who.transform.position;
+            // Whoever leaves the field takes the light along, but softly.
+            if (a.kind is Kind.Sanctuary or Kind.Blessed && (gone || !a.who.Alive)) a.life = Mathf.Min(a.life, a.t + HolyArt.Falling);
+            Draw(a, dt);
+        }
+        for (int i = acts.Count - 1; i >= 0; i--) if (acts[i].t >= acts[i].life) { Give(acts[i]); acts.RemoveAt(i); }
+        HolyArt.Drift(dt); int n = Corners = HolyArt.Bake(); if (n == 0 || !skin) return;
+        mesh.SetVertexBufferData(HolyArt.Points, 0, 0, HolyArt.Count, 0, Quiet); mesh.SetIndexBufferData(HolyArt.Order, 0, 0, n, Quiet); mesh.SetSubMesh(0, new SubMeshDescriptor(0, n) { vertexCount = HolyArt.Count, bounds = Everywhere }, Quiet);
+        Graphics.DrawMesh(mesh, Matrix4x4.identity, skin, 0, null, 0, null, false, false);
+    }
+
+    /// <summary>True once, when the effect passes this moment.</summary>
+    static bool Passed(Act a, int step, float when) { if (a.shed != step || a.t < when) return false; a.shed++; return true; }
+
+    void Draw(Act a, float dt)
+    {
+        Vector3 up = Vector3.up, near = HolyArt.Near; float u = Mathf.Clamp01(a.t / Mathf.Max(.01f, a.life));
+        switch (a.kind)
+        {
+            case Kind.Bolt:
+                if (a.who) a.goal = a.who.transform.position + Chest; var goal = a.goal; var was = a.at; a.at = Vector3.Lerp(a.from, goal, u) + up * (.18f * Mathf.Sin(u * Mathf.PI)); if ((a.at - was).sqrMagnitude > 1e-6f) a.way = (a.at - was).normalized;
+                if (u >= 1) { Hit(goal - a.way * .12f, a.way); HolyArt.Scatter(goal, a.way * .9f, 4, 4, 5, 1.3f, .12f); var then = a.then; a.then = null; if (a.who) then?.Invoke(a.who); return; }
+                HolyArt.Bolt(a.at, a.way, .16f, a.own, a.t); break;
+            case Kind.Hit: HolyArt.Hit(a.at, a.way, .62f, a.own, u); break;
+            case Kind.Mote:
+                HolyArt.Mote(a.from, a.at + up * .80f + near * .38f, a.own, u);
+                if (u >= 1) { var ally = a.who; var then = a.then; a.then = null; var f = Start_(Kind.Flower, ally, Opening); f.at = a.at; HolyArt.Scatter(a.at + up * .80f + near * .38f, up * .5f, 0, 3, 8, .55f, .22f); if (ally) then?.Invoke(ally); }
+                break;
+            case Kind.Flower: HolyArt.Flower(a.at + up * .80f + near * .38f, (near + up * .5f).normalized, .46f, a.own, u); break;
+            case Kind.Sanctuary:
+                if (Passed(a, 0, .15f)) HolyArt.Scatter(a.at + up * .3f, up * .8f, 4, 3, 4, .7f, .9f);
+                // Swells within a few pictures instead of jumping, then dies away.
+                if (a.line == 1) { a.struck = Mathf.MoveTowards(a.struck, 1, dt * 14); if (a.struck >= 1) a.line = 0; } else a.struck *= Mathf.Exp(-5 * dt);
+                HolyArt.Sanctuary(a.at, a.t, a.life - a.t, a.struck, a.way, a.own); break;
+            case Kind.Vow:
+                if (Passed(a, 0, .1f)) HolyArt.Scatter(a.at + up * .5f, up * .6f, 8, 4, 4, 1.5f, .3f);
+                HolyArt.Vow(a.at, a.mark ? a.mark.position + up * .10f : a.at + up * 1.05f, a.line, a.own, a.t); break;
+            case Kind.Return:
+                if (Passed(a, 0, .5f)) HolyArt.Scatter(a.at + up * .4f, up * 1.6f, 5, 3, 6, .6f, .5f);
+                if (Passed(a, 1, HolyArt.Lands)) { HolyArt.Scatter(a.at + up * .2f, up * .5f, 7, 6, 6, 1.4f, .4f); FollowCam.Kick(.10f); }
+                if (Passed(a, 2, HolyArt.Stands)) { var then = a.then; a.then = null; if (a.who) { then?.Invoke(a.who); if (a.blessing > 0) Bless(a.who, a.blessing); } }
+                HolyArt.Return(a.at, a.mark ? a.mark.position : a.at + up * .5f, a.own, a.t); break;
+            case Kind.Grace: if (Passed(a, 0, .3f)) HolyArt.Scatter(a.at + up * .4f, up * .9f, 3, 3, 6, .5f, .45f); HolyArt.Grace(a.at, a.own, a.t); break;
+            case Kind.Blessed: HolyArt.Blessed(a.at, 1.4f, a.own, a.t, a.life - a.t); break;
+        }
+    }
+}
