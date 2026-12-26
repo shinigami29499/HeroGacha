@@ -23,7 +23,7 @@ The owner on 26 December 2026: work as ShinigaCim does. "u the orchestrator. any
 
 ### The designer
 
-One standing child session makes all card and character art, in the owner's Google Flow project through Claude in Chrome (owner, 26 December 2026). Other children may use placeholder art; the redesign goes to the designer through the main session. It owns `Assets/Art/` and writes no code: another child puts the pictures into the interface. Credits: only when really needed, less than 200 in total, and at least 50 stay with the owner. It is not archived after a task, only when the owner says so.
+One standing child session per hero makes the card and character art (owner, 26 December 2026: Lin's designer shall not be overloaded, Celeste gets her own, with a Flow project of her own). It works in the owner's Google Flow project through Claude in Chrome or paints on this PC. Other children may use placeholder art; the redesign goes to the designer through the main session. It owns `Assets/Art/` and writes no code: another child puts the pictures into the interface. Credits: only when really needed, less than 200 in total, and at least 50 stay with the owner. It is not archived after a task, only when the owner says so.
 
 ### Brief
 
