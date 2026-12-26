@@ -57,7 +57,7 @@ public partial class Hud : MonoBehaviour
         var low = Whole(main.transform, "Low"); low.anchorMax = new Vector2(1, 0); low.sizeDelta = new Vector2(0, 330); low.pivot = new Vector2(.5f, 0); low.anchoredPosition = Vector2.zero; Flat(low, A(Night, 0)).Foot(A(Night, .97f)).free = true; var high = Whole(main.transform, "High"); high.anchorMin = new Vector2(0, 1); high.sizeDelta = new Vector2(0, 170); high.pivot = new Vector2(.5f, 1); high.anchoredPosition = Vector2.zero; Flat(high, A(Night, .62f)).Foot(A(Night, 0));
         fight = Safe(main); var top = Sheet("Pages", 3); top.gameObject.AddComponent<GraphicRaycaster>(); pages = top.transform; Touches.On(Sheet("Touches", 9)); Stick(); Top();
     }
-    void OnDestroy() { if (blur) blur.Release(); }
+    void OnDestroy() { if (blur) blur.Release(); if (former) former.Release(); }
 
     void Stick()
     {
