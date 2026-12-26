@@ -147,7 +147,7 @@ public partial class Hud
 
         void Tall(float x, float w, Skill s, bool great)
         {
-            var from = new Vector2(x, CardsY); var r = At(all, x, CardsY, w, CardsH); const float round = 14, left = 26, foot = 28; float inner = w - left - 20; var line = great ? frame : s.auto ? Sky : Fire;
+            var from = new Vector2(x, CardsY); var r = At(all, x, CardsY, w, CardsH); const float round = 14, left = 26, foot = 28; float inner = w - left - 20; var line = great ? frame : s.auto ? Sky : light ? plate : Fire;
             Flat(At(r, 0, 6, w, CardsH), great ? light ? new Color(.74f, .58f, .26f, .55f) : new Color(.80f, .34f, .10f, .62f) : new Color(.1f, .1f, .18f, .38f)).Round(round).Soft(great ? 38 : 26); Flat(At(r, 0, 0, w, CardsH), Deep).Round(round);
             float full = w * Long, cut = great ? 24 : 0, seen = Mathf.Min(CardsH, full - cut); Late("hero", Draw(At(r, 0, 0, w, seen), null, new Rect(0, 1 - (cut + seen) / full, 1, seen / full), Color.white).Round(round), k, "skill" + Array.IndexOf(k.skills, s), () => OldSkill(s, w / seen));
             // The text stands at the foot of the card; a longer one reaches further up.
