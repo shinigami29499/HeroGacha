@@ -76,7 +76,7 @@ public class Autopilot : MonoBehaviour
     /// <summary>Touches the buttons like a finger would, then lets the endless fight run quickly until the team falls.</summary>
     IEnumerator Touch()
     {
-        Directory.CreateDirectory(folder); HitCheck.Begin(); StartCoroutine(BodyCheck.Watch()); StartCoroutine(RunCheck.Watch()); var log = new StringWriter(); int before = Arena.Best; bool auto = Hero.Auto; float speed = Fx.Speed; Time.captureFramerate = 60; for (int i = 0; i < 90; i++) yield return null;
+        Directory.CreateDirectory(folder); HitCheck.Begin(); StartCoroutine(BodyCheck.Watch()); StartCoroutine(RunCheck.Watch()); StartCoroutine(DomeCheck.Watch()); var log = new StringWriter(); int before = Arena.Best; bool auto = Hero.Auto; float speed = Fx.Speed; Time.captureFramerate = 60; for (int i = 0; i < 90; i++) yield return null;
         string At(string name)
         {
             var e = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current) { position = Hud.Where(name), pointerId = 1 }; var hits = new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>();
@@ -262,6 +262,7 @@ public class Autopilot : MonoBehaviour
                 Foe nearest = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true } x && Mathf.Abs(x.transform.position.x) < Fighter.Edge && (!nearest || x.transform.position.x < nearest.transform.position.x)) nearest = x; if (!nearest) continue;
                 float want = way == "far" ? 6 : way == "near" ? .9f : 10; var goal = nearest.transform.position; bool turn = goal.x - want < -Fighter.Edge + .8f; if (turn) { foreach (var f in Fighter.All) if (f is Foe { Alive: true } x && x.transform.position.x > goal.x) goal = x.transform.position; } if (turn && goal.x + want > Fighter.Edge - .8f) continue;
                 foreach (var h in Hero.Team) h.Leave(1); hero.Put(new Vector3(goal.x + (turn ? want : -want), 0, Mathf.Clamp(goal.z, -1.5f, 2.3f))); yield return null; float least = 99; foreach (var f in Fighter.All) if (f is Foe { Alive: true }) least = Mathf.Min(least, Gap(f.transform.position, hero.transform.position));
+                if (way == "near") for (int i = 0; i < 70; i++) { nearest = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true } x && (!nearest || Gap(x.transform.position, hero.transform.position) < Gap(nearest.transform.position, hero.transform.position))) nearest = x; if (!nearest) break; foreach (var f in Fighter.All) f.Leave(1); goal = nearest.transform.position; hero.Put(new Vector3(goal.x + (goal.x < -Fighter.Edge + 2 ? want : -want), 0, Mathf.Clamp(goal.z, -1.5f, 2.3f))); yield return null; }          // the camera first has to come after her, or its way is measured too
                 var from = hero.transform.position; var last = from; int before = Hero.Slams, holes = Crater.Seen, shot = 0; Vector3 aim = default; bool aimed = false, moved = false, outside = false; float floor = 0, fast = 0, turned = 0, over = 0, start = Time.time, angle = 0; var look = hero.Aim; hero.Show(5); float height = 0; var first = hero.Aim;
                 float hidden = 0; float[] when = { .26f, .64f, .92f }; Vector3 view = Camera.main.transform.position; float swing = 0;
                 while (Hero.Slams == before && Time.time - start < 3 && hero.Alive)
@@ -431,7 +432,7 @@ public class Autopilot : MonoBehaviour
         Ranked.Ended = null; log.WriteLine($"dash of the hero, no warrior near: {dash ?? "WRONG, none seen"}"); log.WriteLine($"dash of the enemy, a warrior near: {stop ?? "WRONG, none seen"}");
         log.WriteLine($"knight nobody fights: ranged shoot at him in {forced - broken} of {forced} pictures {(forced == 0 ? "not seen" : Say(broken == 0))}; knight in a melee: {free} pictures of free choice, in {elsewhere} of them somebody else {(free == 0 ? "not seen" : "ok")}");
         for (int i = 0; i < 2; i++) { float far = sum[i] / Mathf.Max(1, n[i]); log.WriteLine($"ranged {(i == 0 ? "heroes" : "enemies")} stay {far:0.0} m from the nearest opponent (assassins do not count, they come on purpose), at least {close[i]:0.0} m, in these few seconds (judged below, over a longer time)"); }
-        yield return Afar(log); yield return Firm(log); yield return DomeCheck.Run(log); yield return RunCheck.Run(log); HitCheck.Tell(log); BodyCheck.Tell(log); RunCheck.Tell(log);
+        yield return Afar(log); yield return Firm(log); yield return DomeCheck.Run(log); yield return RunCheck.Run(log); HitCheck.Tell(log); BodyCheck.Tell(log); RunCheck.Tell(log); DomeCheck.Tell(log);
         // Everything as it was: four times Lin, Celeste and the places of the player.
         Arena.Mixed = false; Formation.Restore(saved); Arena.Forget(best); Hud.SetAuto(auto); Fx.Speed = speed; Weather.Set(sky); Arena.Restart(); for (int i = 0; i < 6; i++) yield return null; log.WriteLine($"columns, back to the normal team: {string.Join(" ", Hero.Team.ConvertAll(h => h.job + " " + h.Column))} {Say(Hero.Team.Count == 5 && Hero.Team.FindAll(h => h.job == Job.Warrior).Count == 4 && Hero.Team[4].job == Job.Healer)}"); Time.captureFramerate = 0;
     }

@@ -400,7 +400,7 @@ public class Fighter : MonoBehaviour
     Pose Circle(Pose at)
     {
         float a = beat * 5; var p = Pose.Mix(at, at, 0);
-        p.lead += new Vector3(-.10f + .10f * Mathf.Cos(a), .16f * Mathf.Sin(a), 0); p.rear += new Vector3(.10f * Mathf.Cos(a + 2.6f), .16f * Mathf.Sin(a + 2.6f), 0); p.twist += 7 * Mathf.Sin(a); p.hip.y += .02f * Mathf.Sin(a);
+        p.lead += new Vector3(-.10f + .10f * Mathf.Cos(a), .16f * Mathf.Sin(a), 0); p.rear += new Vector3(.10f * Mathf.Cos(a + 2.6f), .16f * Mathf.Sin(a + 2.6f), 0); p.twist += 7 * Mathf.Sin(a);
         return p;
     }
 
@@ -511,7 +511,7 @@ public class Fighter : MonoBehaviour
     protected void Spend(float damage) => Health = Mathf.Max(1, Health - damage);        // a blocked blow never kills
 
     /// <summary>A stopped blow: both stand still for a blink, then the defender slides back.</summary>
-    protected void Shove(Vector3 speed, float hold) { push = speed; freeze = hold; stretch = -.06f; }
+    protected void Shove(Vector3 speed, float hold) { push = speed; freeze = hold; if (speed != Vector3.zero) stretch = -.06f; }          // whoever does not give way, as in the dome, is not pressed down either
 
     /// <summary>Pushed off without being hurt.</summary>
     public void Nudge(Vector3 speed) { if (Alive && move == null) push = speed; }

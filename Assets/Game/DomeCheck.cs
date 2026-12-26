@@ -9,6 +9,33 @@ public static class DomeCheck
     const float Drawn = 1.10f, Soon = .35f;           // metres: the edge as it is drawn; seconds until everybody has to be out
     static string Say(bool ok) => ok ? "ok" : "WRONG"; static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
 
+    // How tall everybody with a dome is drawn, in the stance and inside the dome, on flat ground.
+    class Tall { public float hips, head, size; public int n; public void Add(float a, float b, float c) { hips += a; head += b; size += c; n++; } }
+    static readonly Dictionary<Job, (Tall stance, Tall dome)> tall = new(); static readonly WaitForEndOfFrame End = new();
+    /// <summary>Runs beside all other checks.</summary>
+    public static IEnumerator Watch()
+    {
+        tall.Clear(); var since = new Dictionary<Hero, float>(); var size = new Dictionary<Hero, float>();
+        while (true)
+        {
+            yield return End; if (Time.deltaTime <= 0) continue;
+            foreach (var h in Hero.Team)
+            {
+                bool up = h.Guarding, calm = up || h.Alive && h.Showing == "idle" && !h.Stunned && !h.Safe && !h.Carried && h.Steps.magnitude < .25f; float t = since[h] = calm && h.Seat == 0 && size.GetValueOrDefault(h) == (up ? 1 : 2) ? since.GetValueOrDefault(h) + Time.deltaTime : 0; size[h] = up ? 1 : 2; if (t < .35f) continue;
+                var body = h.GetComponent<Animator>(); if (!tall.TryGetValue(h.job, out var both)) tall[h.job] = both = (new Tall(), new Tall()); var hips = body.GetBoneTransform(HumanBodyBones.Hips); (up ? both.dome : both.stance).Add(hips.position.y - h.Drawn.y, body.GetBoneTransform(HumanBodyBones.Head).position.y - h.Drawn.y, hips.lossyScale.y);
+            }
+        }
+    }
+    public static void Tell(StringWriter log)
+    {
+        foreach (var (job, (a, b)) in tall)
+        {
+            if (b.n == 0) continue; if (a.n < 20 || b.n < 20) { log.WriteLine($"dome of the {job.ToString().ToLower()}, height: {a.n} pictures in the stance, {b.n} in the dome, too few to judge"); continue; }
+            float hips = (b.hips / b.n - a.hips / a.n) * 100, head = (b.head / b.n - a.head / a.n) * 100, size = b.size / b.n - a.size / a.n;
+            log.WriteLine($"dome of the {job.ToString().ToLower()}, against the stance on flat ground: hips {hips:0.0} cm {Say(Mathf.Abs(hips) < 2)}, head {head:0.0} cm {Say(Mathf.Abs(head) < 2)}, size {size:0.000} {Say(Mathf.Abs(size) < .0005f)}");
+        }
+    }
+
     public static IEnumerator Run(StringWriter log)
     {
         bool auto = Hero.Auto; Hero.Auto = false; int sky = Weather.Kind; void Nurse() { foreach (var f in Fighter.All) f.Leave(1); }
