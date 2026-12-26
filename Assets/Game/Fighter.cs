@@ -293,6 +293,7 @@ public class Fighter : MonoBehaviour
         var nod_ = nod;
         // The chibi head is large enough to be read: it stays level and never looks up at the sky.
         if (small) nod_ = Gaze(nod_);
+        if (Eyes is { } eyes) nod_.y = eyes;
         var aim = Quaternion.LookRotation(Quaternion.AngleAxis(Mathf.Lerp(nod_.y * Side, glance * .80f, ran), Vector3.up) * transform.forward) * Quaternion.Euler(nod_.x, 0, nod_.z * Side) * Quaternion.Inverse(look);
         aim = Quaternion.Slerp(head.rotation, Quaternion.RotateTowards(head.rotation, aim, 80), facing * (current == "run" ? .85f : .92f));          // a little of the recorded head stays
         if (neck) neck.rotation = Quaternion.Slerp(Quaternion.identity, aim * Quaternion.Inverse(head.rotation), .4f) * neck.rotation;
@@ -311,11 +312,16 @@ public class Fighter : MonoBehaviour
     /// <summary>How she guards herself.</summary>
     protected virtual Pose Shelter => Poses.Cover;
 
+    /// <summary>The pose of a dodge at this moment, its feet already where they stand; null: no dodge. Eyes: degrees the face is turned to us meanwhile.</summary>
+    protected virtual Pose Evading => null; protected virtual float? Eyes => null; protected Pose Posed => pose ?? Poses.Guard;
+
     void Stage(Transform hips)
     {
         float dt = Time.deltaTime; beat += dt; if (freeze <= 0) hurting += dt;
         var blow = move != null ? Keys(move) : null; Pose goal = null; float speed = 12;
+        var duck = blow == null && Alive && stun <= 0 ? Evading : null;
         if (blow != null) pose = Throw(blow, out _);
+        else if (duck != null) pose = duck;
         else if (Alive && flying) { goal = Poses.Flung; speed = 16; }
         else if (Alive && stun > 0)
         {
@@ -326,8 +332,8 @@ public class Fighter : MonoBehaviour
         else if (current == "block") { goal = Shelter; speed = 24; if (goal == Poses.Dome) goal = Circle(goal); }
         else if (current == "win") { goal = Pose.Mix(Poses.Cheer, Poses.Guard, .05f + .05f * Mathf.Sin(beat * 2.4f)); speed = 9; }
         if (goal != null) pose = Pose.Mix(pose, goal, 1 - Mathf.Exp(-speed * dt));
-        bool own = blow != null || goal != null;
-        posed = freeze > 0 && own && posed > 0 && blow == null ? 1 : Mathf.MoveTowards(posed, own ? 1 : 0, dt * (own ? blow != null ? 26 : 15 : 8));
+        bool own = blow != null || goal != null || duck != null;
+        posed = freeze > 0 && own && posed > 0 && blow == null ? 1 : Mathf.MoveTowards(posed, own ? 1 : 0, dt * (own ? blow != null || duck != null ? 26 : 15 : 8));
         if (posed <= 0) { pose = Poses.Guard; hips.position += Vector3.up * lift + Shift; return; }
         hips.position += Shift;
         poser.Apply(blow == null && current == "idle" ? Stepping(pose) : pose, Mathf.SmoothStep(0, 1, posed), lift);

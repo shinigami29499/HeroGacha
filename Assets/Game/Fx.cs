@@ -564,6 +564,9 @@ public class Fx : MonoBehaviour
 
     void LateUpdate() { if (shown.Count > 0) Graphics.DrawMesh(plane, Matrix4x4.identity, soft, 0, Camera.main, 0, null, false, false); }
 
+    /// <summary>One more shade in this picture, with a look of its own. The mesh has one part.</summary>
+    public static void Ghost(Mesh mesh, Matrix4x4 at, Material skin, Color tone, Vector4 copy) { if (one) one.shown.Add((mesh, 0, at, skin, tone, copy)); }
+
     void DrawTrail(UnityEngine.Rendering.ScriptableRenderContext context, Camera cam)
     {
         if (shown.Count == 0 || cam != Camera.main) return;
