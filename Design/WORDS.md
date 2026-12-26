@@ -1,6 +1,6 @@
 # Words: how texts of skills and explanations are written
 
-One session writes all of them: `Kit.cs` and `Celeste.cs` (skills), `Glossary.cs` (explained words). The page draws them, `BookCheck.cs` checks them.
+One session writes all of them: `Kit.cs` and `Celeste.cs` (skills), `Glossary.cs` (explained words). The page draws them, `WordCheck.cs` checks what they say, `BookCheck.cs` whether they fit.
 
 ## Two levels, never mixed
 
@@ -55,5 +55,5 @@ Not used: resistance (say less damage taken), evade (dodge), cannot be hurt (imm
 
 1. Name every number of the rules as a constant and add it to `Fact`.
 2. Write the texts. A new word only if at least two skills could use it; otherwise a sentence in the skill.
-3. Add an example with its rule to `BookCheck.examples` for each new word with values.
+3. Add an example with its rule to `WordCheck.examples` for each new word with values.
 4. Run `touch`: every text must fit its card at 20 or larger, every explanation its panel.
