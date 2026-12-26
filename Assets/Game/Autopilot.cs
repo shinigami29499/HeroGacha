@@ -41,7 +41,7 @@ public class Autopilot : MonoBehaviour
         yield return null;
         FindAnyObjectByType<Arena>().StopAllCoroutines();
         foreach (var f in FindObjectsByType<Foe>(FindObjectsSortMode.None)) f.gameObject.SetActive(false);
-        var hero = Hero.One; Hero.Plain = true; foreach (var h in Hero.Team) if (h != hero) h.gameObject.SetActive(false);
+        var hero = Hero.One; Hero.Plain = true; foreach (var h in Hero.Team) if (h != hero) Destroy(h.gameObject);
         for (int d = 0; d < 8; d++)                   // running in all eight directions
         {
             TouchPad.Demo = new Vector2(Mathf.Cos(d * Mathf.PI / 4), Mathf.Sin(d * Mathf.PI / 4));
@@ -115,7 +115,7 @@ public class Autopilot : MonoBehaviour
                 Fighter near = null; float best = 99;
                 foreach (var x in Fighter.All) if (x is Foe && x.Alive && (x.transform.position - hero.transform.position).magnitude is var d && d < best) { best = d; near = x; }
                 TouchPad.Demo = Vector2.zero;                                      // she fights by herself; here only the moments that must be seen are called
-                if (f == 1) { Hero.Plain = combo; Hero.Auto = !combo; Fx.Speed = 1; if (combo) foreach (var h in Hero.Team) if (h != hero) h.gameObject.SetActive(false); }
+                if (f == 1) { Hero.Plain = combo; Hero.Auto = !combo; Fx.Speed = 1; if (combo) foreach (var h in Hero.Team) if (h != hero) Destroy(h.gameObject); }
                 if (!combo && f == 60) hero.Fill(); if (!combo && f == 1080) Hud.Open("pause"); if (!combo && f == 1100) Hud.Open("heroes"); if (!combo && f == 1120) Hud.Open("");
                 foreach (var h in Hero.Team) if (h.Showing is "idle" or "run" && f % 60 == 0 && f < 1080) log.WriteLine($"  {f} {h.job} {h.Health:0}/{h.maxHealth:0} power {h.Power:0.00} at {h.transform.position.x:0.0} {h.transform.position.z:0.0}");
                 if (Hero.Blocks + Hero.Dodges + Hero.Slams is var done && done != turn) { turn = done; until = f + 50; }
