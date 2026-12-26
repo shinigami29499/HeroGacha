@@ -18,10 +18,10 @@ public class Arena : MonoBehaviour
     static readonly float[] Rows = { 1.6f, -1.5f, 2.6f, .2f, -.7f, 2.1f, .9f, -2f };
     /// <summary>The round is being fought. False while both teams take their places.</summary>
     public static bool Fighting { get; private set; }
-    /// <summary>Only for checks: a team of five different classes instead of five times Lin. Counts from the next start.</summary>
+    /// <summary>Only for checks: a team of five different classes instead of four times Lin and Celeste. Counts from the next start.</summary>
     public static bool Mixed;
     static readonly Job[] Mix = { Job.Knight, Job.Warrior, Job.Assassin, Job.Mage, Job.Healer };
-    static readonly Job[] Team = { Job.Warrior, Job.Warrior, Job.Warrior, Job.Warrior, Job.Warrior };       // five times Lin, until the owner has designed more heroes
+    static readonly Job[] Team = { Job.Warrior, Job.Warrior, Job.Warrior, Job.Warrior, Job.Healer };       // four times Lin and Celeste, until the owner has designed more heroes
 
     /// <summary>What number i of a round is. From round 2 on every fourth throws, from round 3 on every eighth is a knight, an assassin or a warrior who breaks up dashes. That warrior stands in the middle in even rounds and at the edge in odd ones.</summary>
     static (Job job, bool drilled) Post(int i, int round, bool giant)
@@ -37,17 +37,22 @@ public class Arena : MonoBehaviour
         for (int i = 0; i < team.Length; i++)
         {
             int c = Formation.Of(i, team[i]); var at = Formation.Spot(c, next[c]++, count[c], -1);
-            var h = Instantiate(hero, at, Quaternion.LookRotation(Vector3.right)); h.name = (Mixed ? team[i].ToString() : "Lin") + " " + (i + 1); h.job = team[i]; h.Column = c; h.home = at.z + i; h.gameObject.SetActive(true);
+            var h = Instantiate(hero, at, Quaternion.LookRotation(Vector3.right)); h.name = Mixed ? team[i] + " " + (i + 1) : team[i] == Job.Healer ? "Celeste" : "Lin " + (i + 1); h.job = team[i]; h.Column = c; h.home = at.z + i; h.gameObject.SetActive(true);
         }
-        Hero.One = Hero.Team[0];
+        Hero.One = Hero.Team[0]; if (again > 0) { Round = again - 1; again = 0; foreach (var h in Hero.Team) h.Resume(life[h.Place], power[h.Place]); if (!Hero.One.Alive) Hero.One = Hero.Team.Find(h => h.Alive) ?? Hero.One; }
     }
+
+    // How every hero was when the round began, and the round that is to begin again.
+    static readonly float[] life = new float[5], power = new float[5]; static int again;
+    /// <summary>The same round once more, with the places the player has chosen. Health, mana and the fallen are as they were when it began, so nobody is healed by it.</summary>
+    public static void Redo() { again = Round; Restart(); }
 
     IEnumerator Start()
     {
         yield return new WaitForSeconds(.6f);
         while (true)
         {
-            Round++; Began = Time.unscaledTime; Crater.Shut(); Marks.Shut(); if (Round > Best) Best = Round;
+            Round++; foreach (var h in Hero.Team) { life[h.Place] = h.Alive ? h.Health / h.maxHealth : 0; power[h.Place] = h.Power; } Began = Time.unscaledTime; Crater.Shut(); Marks.Shut(); if (Round > Best) Best = Round;
             Coming = Mathf.Min(4 + Round * 2, 40); bool giant = Round % 5 == 0; Foe.Hard = Mathf.Pow(1.12f, Round - 1); Foe.Fury = 2.5f * Mathf.Pow(1.12f, Round - 1); int sent = 0;
             // The first of them come in as a team.
             int first = Mathf.Min(Coming, Mathf.Min(Crowd, 4 + Round)); var count = new int[Formation.Columns + 1]; var next = new int[Formation.Columns + 1]; for (int i = 0; i < first; i++) count[Formation.Usual(Post(i, Round, giant && i == 0).job)]++;

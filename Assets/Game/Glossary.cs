@@ -3,11 +3,11 @@ using System.Globalization;
 using System.Reflection;
 using UnityEngine;
 
-/// <summary>What the coloured words of the skill texts mean, for all heroes: one colour for one thing in the whole game, the explanation that opens on press and hold, and the numbers the texts name.
+/// <summary>What the coloured words of the skill texts mean, for all heroes: one colour for one thing in the whole game (shared with the numbers and words over the heads, Texts.cs), the explanation that opens on press and hold, and the numbers the texts name.
 /// How a text is written (Kit.cs, and the explanations here): [stun:Stuns] is the word "Stuns" in the colour of stun, bold, and with its explanation; marks without one: on (when something happens), n (a number), dim (a quiet addition). @evade is a number out of the rules, see Fact. A new line is a new thought.</summary>
 public static class Glossary
 {
-    public static readonly Color Event = Hex(0x84CBF5), Number = Hex(0xFFD45E), Stun = Hex(0xC9B6FF), Burn = Hex(0xFF9440), Heal = Hex(0x7FE59A), Poison = Hex(0xA84DF2), Quiet = Hex(0x9EA3AE), Plain = Hex(0xD5D8DE), Strong = Hex(0xF7FAFF);
+    public static readonly Color Event = Texts.Event, Number = Texts.Gold, Stun = Texts.Dazed, Burn = Texts.Fire, Heal = Texts.Life, Poison = Texts.Venom, Quiet = Hex(0x9EA3AE), Plain = Hex(0xD5D8DE), Strong = Hex(0xF7FAFF);
     static Color Hex(int c) => new((c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f);
 
     /// <summary>One explained word. sign: a name out of the sheet of signs (Hud), or "star".</summary>

@@ -8,10 +8,13 @@ public enum Job { Warrior, Knight, Assassin, Mage, Ranger, Healer, Supporter }
 public class Skill { public string name, tag, text, icon; public int art; public bool auto, afar; }
 
 /// <summary>Everything that makes a class. The owner's rule: every hero shows one skill with a short waiting time and one ultimate that costs mana, and has two passives; the plain attack does not count as a skill. Besides that every class has a passive of its own that fits how it fights (Own; Last Ember for the warrior, Gentle Flame for the healer). The page of the hero tells it.
-/// Only the warrior is designed (Lin). The other six are drafts that are not in the game: wait for the owner's design.</summary>
+/// The warrior (Lin) and the healer (Celeste, Design/celeste/CELESTE.md) are designed. The other five are drafts that are not in the game: wait for the owner's design.</summary>
 public class Kit
 {
-    public enum Second { Dome, Slip, Leap, Mend, Song }
+    /// <summary>Critical blows of heroes and usual enemies: how often, and how many times the damage. A class may have its own: often, times.</summary>
+    public const float Often = .10f, Times = 1.5f;
+    public float often = Often, times = Times;
+    public enum Second { Dome, Slip, Leap, Sanctuary, Song }
     public Job job; public Role role; public string about;
     public float health = 100, might = 1, soak = 1, pace = 5.6f, interval = .85f, reach = 2.35f, evade, rest = 9, charge = 20, shot, mend;       // soak: part of the damage that comes through; charge: seconds until the ultimate is full; shot: damage of the plain attack of those who fight from afar; mend: part of the full health that comes back every second
     /// <summary>Passive of the warrior, Last Ember: so much more damage dealt and so much less taken once the health is down to the share EmberFull. Above that it grows evenly from nothing at full health.</summary>
@@ -22,13 +25,16 @@ public class Kit
     public float Ember(float life) => job == Job.Warrior ? Mathf.Clamp01((1 - life) / (1 - EmberFull)) : 0;
     /// <summary>The drawn pictures of the hero: the folder in Assets/UI/Resources/Cards and how many different portraits it has. No folder: her portrait is Lin's and the skills keep their old pictures. How the drawings are cut stands in Tools/cards.py.</summary>
     public string art; public int faces = 1;
+    /// <summary>The name of the hero who fights in this class.</summary>
+    public string hero = "Lin";
     public Second second; public Skill[] skills;       // passive, skill, passive, ultimate
     public Skill Own;                                  // the passive of the class, null while it has none
     public Skill Active => skills[1]; public Skill Ultimate => skills[3]; public Skill First => skills[0]; public Skill Other => skills[2];
     public bool Far => role != Role.Melee;
     public string Name => job.ToString();
 
-    static Skill S(string name, string tag, string icon, string text) => new() { name = name, tag = tag, icon = icon, text = text, art = icon switch { "dome" => 0, "dragon" => 1, "fist" => 2, _ => 3 }, auto = icon == "dome" };
+    static Skill S(string name, string tag, string icon, string text) => new() { name = name, tag = tag, icon = icon, text = text, art = icon switch { "dome" => 0, "dragon" => 1, "fist" => 2, _ => 3 }, auto = icon is "dome" or "aura" };
+    static Skill Hers(int i, string icon) { var t = Celeste.Texts[i]; return S(t.name, t.tag, icon, t.text); }
 
     static readonly Kit[] all =
     {
@@ -43,7 +49,7 @@ public class Kit
             S("Fire Dome", "Skill", "dome", "[on:When a hit would land:] [block:blocks] it and throws shots back.\n[stun:Stuns] the attacker."),
             S("Challenge", "Passive", "taunt", "Enemies go for the knight first.\nTakes [n:@guard%] less damage."),
             S("Dragon Wall", "Ultimate", "wall", "Strikes the floor and [stun:stuns] enemies nearby.\nAll heroes take [n:60%] less damage for [n:6 s].") } },
-        new() { job = Job.Assassin, role = Role.Melee, about = "Hunts the weakest enemy.", health = 95, might = 1.05f, pace = 6.6f, interval = .62f, evade = .50f, rest = 8, charge = 18, second = Second.Slip, skills = new[] {
+        new() { job = Job.Assassin, role = Role.Melee, about = "Hunts the weakest enemy.", health = 95, might = 1.05f, pace = 6.6f, interval = .62f, evade = .50f, rest = 8, charge = 18, often = .25f, times = 2, second = Second.Slip, skills = new[] {
             S("Twin Fangs", "Attack", "fangs", "Very fast blows at the enemy with the least health.\n[n:25%] chance for [n:double] damage."),
             S("Vanish", "Skill", "vanish", "[on:When a hit would land:] [dodge:dodges] it."),
             S("Ember Step", "Passive", "step", "[n:@evade%] chance to [dodge:dodge].\n[on:After a dodge:] strikes back with a [fist:giant fire fist]."),
@@ -58,12 +64,7 @@ public class Kit
             S("Leap Back", "Skill", "leap", "[on:When an enemy comes too close:] leaps away."),
             S("Keen Eye", "Passive", "eye", "[on:Every third arrow:] [n:double] damage."),
             S("Arrow Storm", "Ultimate", "storm", "[n:3] fans of [n:7] arrows that fly through everybody.") } },
-        new() { job = Job.Healer, role = Role.Support, about = "Keeps the team standing.", health = 90, might = .55f, pace = 5, interval = 1.2f, reach = 7, shot = 9, mend = .01f, evade = .12f, rest = 5, charge = 26, second = Second.Mend, skills = new[] {
-            S("Warm Light", "Attack", "light", "A small ball of light at the nearest enemy."),
-            S("Mending Flame", "Skill", "heart", "[heal:Heals] the hero with the least health by [n:24]."),
-            S("Light Step", "Passive", "step", "[n:@evade%] chance to [dodge:dodge]."),
-            S("Rebirth", "Ultimate", "rebirth", "[heal:Heals] all heroes by [n:45%].\n[revive:Revives] the fallen with [n:40%] health.") },
-            Own = S("Gentle Flame", "Healer passive", "heart", "[heal:Heals] herself by [n:@mend%] of full health every second.") },
+        new() { job = Job.Healer, role = Role.Support, about = "Keeps the team standing.", hero = "Celeste", health = 90, might = .55f, pace = 5, interval = 1.2f, reach = 7, shot = 9, mend = .01f, rest = Celeste.SanctuaryRest, charge = 26, second = Second.Sanctuary, art = "celeste", skills = new[] { Hers(0, "light"), Hers(1, "aura"), Hers(2, "guard"), Hers(3, "rebirth") }, Own = Hers(4, "heart") },
         new() { job = Job.Supporter, role = Role.Support, about = "Makes everybody else better.", health = 95, might = .65f, pace = 5.2f, interval = 1.05f, reach = 7, shot = 9, evade = .15f, rest = 9, charge = 24, second = Second.Song, skills = new[] {
             S("Spark", "Attack", "spark", "Throws a spark at the nearest enemy."),
             S("War Song", "Skill", "song", "All heroes attack [n:25%] faster for [n:5 s]."),

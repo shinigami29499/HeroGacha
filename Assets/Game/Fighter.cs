@@ -76,6 +76,7 @@ public class Fighter : MonoBehaviour
         public bool flow;                             // the recorded steps into the blow are seen, instead of a jump from the raised pose
         public bool low;                              // into the body: whoever is hit folds up
         public float hop, follow;                     // hop: metres she leaves the floor; follow: metres a second she presses after a hit
+        public bool critical; public Texts.Kind kind;  // a lucky blow; what its number looks like
         public int weight;                            // 0 normal .. 3 finisher: how strong the afterimages are
     }
 
@@ -484,20 +485,32 @@ public class Fighter : MonoBehaviour
     /// <summary>The real stun, with stars and bar, only for skills: dome, slam, giant fist, a broken dash, lightning. Never shorter than Defence.Least. A shorter stun never cuts a longer one that still runs.</summary>
     public void Stagger(Vector3 speed, float seconds)
     {
-        if (!Alive) return; seconds = Mathf.Max(Defence.Least, seconds); if (seconds >= dizzy) dizzy = dazed = seconds;
+        if (!Alive) return; if (!Dizzy) Texts.Say(this, Texts.Stun, Texts.Dazed); seconds = Mathf.Max(Defence.Least, seconds); if (seconds >= dizzy) dizzy = dazed = seconds;
         Cancel(); worn = 0; steady = Toughness.steady; push = speed; stun = dizzy; freeze = .1f; current = null; Play("react", .03f, .0001f);
         hurting = 0; pose = Poses.Reel; Fx.Stars(this);
     }
 
     public void Hurt(Fighter by, Strike s, Vector3 point)
     {
-        if (!Alive || Safe || Parry(by, s, point)) return; Take(by, s, point);
+        if (!Alive) return; if (Safe) { if (Untouched) Texts.Say(this, Texts.Immune, Texts.Event, 3); return; }
+        if (!Parry(by, s, point)) Take(by, by.Chance(s), point);
+    }
+
+    /// <summary>Safe for a reason the player should read, not only because a step aside or a dash is under way.</summary>
+    protected virtual bool Untouched => false;
+    /// <summary>How often a blow of this one is critical, and how many times the damage it then does.</summary>
+    protected virtual (float often, float times) Lucky => (Kit.Often, Kit.Times);
+    /// <summary>Every blow that lands may be critical; burn and poison never are. It pushes and stuns no harder than usual.</summary>
+    Strike Chance(Strike s)
+    {
+        if (s.critical || s.damage <= 0 || s.kind is Texts.Kind.Burn or Texts.Kind.Poison) return s; var (often, times) = Lucky; if (Random.value >= often) return s;
+        if (s.force <= 0) s.force = s.damage / Normal; s.damage *= times; s.critical = true; return s;
     }
 
     /// <summary>The blow lands and cannot be parried. by is the one who struck, or the struck one itself if it was nobody, like lightning.</summary>
     public void Take(Fighter by, Strike s, Vector3 point)
     {
-        float force = (s.force > 0 ? s.force : s.damage / by.Normal) * Soak, loss = Mathf.Min(Health, s.damage * Soak); bool striking = Striking; Health -= loss; if (by != this) by.Scored(this, loss);
+        float force = (s.force > 0 ? s.force : s.damage / by.Normal) * Soak, loss = Bear(Mathf.Min(Health, s.damage * Soak)); bool striking = Striking; Health -= loss; Texts.Number(this, loss, s.kind, s.critical); if (by != this) by.Scored(this, loss);
         var away = Flat(transform.position - by.transform.position); away = away == Vector3.zero ? by.Aim : away.normalized;
         bool heavy = s.heavy && (!s.mild && !Firm || !Alive), through = Breaks(heavy, force); Met?.Invoke(this, !through ? Impact.Flinch : !Alive ? Impact.Fall : heavy ? Impact.Heavy : Impact.Mini, striking, s);
         if (!through) { Flinch(s.low ? away * -.7f : away); Fx.Graze(point, away, by.Tone, s.heavy ? 1.5f : 1); return; }
@@ -522,6 +535,9 @@ public class Fighter : MonoBehaviour
         FollowCam.Kick((s.heavy ? .26f + .06f * s.weight : .12f) * Felt(this, by));
         OnHurt();
     }
+
+    /// <summary>What a blow, burn or poison really takes from the health. Somebody may hold it off.</summary>
+    protected virtual float Bear(float loss) => loss;
 
     protected virtual void OnHurt() { }
 
@@ -579,6 +595,9 @@ public class Fighter : MonoBehaviour
     /// <summary>An own blow, fire or returned shot has hurt somebody; loss: health it cost.</summary>
     protected virtual void Scored(Fighter other, float loss) { }
 
+    /// <summary>Has fallen some time ago and lies on the floor.</summary>
+    protected void Lie() { Cancel(); Health = 0; stun = 99; Play("fall", 0, set.Find("fall").length - .05f); }
+
     /// <summary>On her feet again at once.</summary>
     protected void Recover() { Cancel(); stun = dizzy = freeze = 0; push = Vector3.zero; }
 
@@ -593,10 +612,10 @@ public class Fighter : MonoBehaviour
     public float PoisonLeft => PoisonTime * venom;
 
     /// <summary>Sets the body on fire: it loses health every second and flames stand on it.</summary>
-    public void Ignite(Fighter by, float seconds, float damage) { if (Alive) Lay(ref burning, ref burnt, ref lighter, by, seconds, damage); }
+    public void Ignite(Fighter by, float seconds, float damage) { if (!Alive) return; if (!Burning && seconds > 0) Texts.Say(this, Texts.Burn, Texts.Fire); Lay(ref burning, ref burnt, ref lighter, by, seconds, damage); }
 
     /// <summary>Poisons the body: it loses health every second. Runs beside the fire.</summary>
-    public void Poison(Fighter by, float seconds, float damage) { if (Alive) Lay(ref poisoned, ref venom, ref poisoner, by, seconds, damage); }
+    public void Poison(Fighter by, float seconds, float damage) { if (!Alive) return; if (!Poisoned && seconds > 0) Texts.Say(this, Texts.Poison, Texts.Venom); Lay(ref poisoned, ref venom, ref poisoner, by, seconds, damage); }
 
     /// <summary>A new burn or poison never shortens or weakens one that still runs: the longer time and the higher damage a second stay, and the stronger one counts for whoever caused it. No seconds: it is taken away.</summary>
     static void Lay(ref float left, ref float hurt, ref Fighter cause, Fighter by, float seconds, float damage)
@@ -610,17 +629,17 @@ public class Fighter : MonoBehaviour
         if (!Alive) { burning = poisoned = 0; return; }        // who gets up again does not go on burning
         if (Burning)
         {
-            Wither(lighter, burnt * Mathf.Min(burning, Time.deltaTime)); burning -= Time.deltaTime;
+            Wither(lighter, burnt * Mathf.Min(burning, Time.deltaTime), Texts.Kind.Burn); burning -= Time.deltaTime;
             if ((scorch -= Time.deltaTime) < 0) { scorch = .15f; Fx.Ablaze(transform, lighter.Tone); }
         }
-        if (Poisoned) { Wither(poisoner, venom * Mathf.Min(poisoned, Time.deltaTime)); poisoned -= Time.deltaTime; }
+        if (Poisoned) { Wither(poisoner, venom * Mathf.Min(poisoned, Time.deltaTime), Texts.Kind.Poison); poisoned -= Time.deltaTime; }
     }
 
     /// <summary>Health that burn or poison takes. The last of it falls as a blow of the one who caused it; if that one is gone from the field, as a blow of nobody.</summary>
-    void Wither(Fighter by, float loss)
+    void Wither(Fighter by, float loss, Texts.Kind kind)
     {
-        if (Health > loss) { Health -= loss; return; }
-        Safe = false; var last = new Strike { damage = 99, push = 1, weight = 1 }; var at = transform.position + Vector3.up * .6f; if (by) Hurt(by, last, at); else Take(this, last, at);
+        loss = Bear(loss); if (Health > loss) { Health -= loss; Texts.Number(this, loss, kind); return; }
+        Safe = false; var last = new Strike { damage = 99, push = 1, weight = 1, kind = kind }; var at = transform.position + Vector3.up * .6f; if (by) Hurt(by, last, at); else Take(this, last, at);
     }
 
     /// <summary>Runs the attack and the push. Returns false while the body is frozen, stunned or attacking.</summary>

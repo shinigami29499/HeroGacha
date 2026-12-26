@@ -716,15 +716,28 @@ public class Fx : MonoBehaviour
 
     IEnumerator Circle(Fighter f)
     {
-        float turn = 0, size = 0; look ??= new MaterialPropertyBlock();
+        if (!dizzy) { var shader = Resources.Load<Shader>("Stun"); if (!shader || !shader.isSupported) { Debug.LogWarning("Stun.shader is missing"); yield break; } dizzy = new Material(shader); ring = Ring_(); }
+        float turn = 0, size = 0; var own = new MaterialPropertyBlock(); var skull = f.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Head);
         while (f && (f.Dizzy || size > 0))
         {
-            turn += Time.deltaTime * 5; size = Mathf.MoveTowards(size, f.Dizzy ? .13f : 0, Time.deltaTime);
-            var head = f.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Head).position + Vector3.up * .36f;
-            look.SetVector(Age, new Vector4(0, 0, Facet, 0)); look.SetColor(Edge, new Color(1, .4f, .08f)); look.SetColor(Core, new Color(1.3f, .86f, .22f));
-            for (int k = 0; k < 3; k++) { float a = turn + k * 2.094f; Graphics.DrawMesh(star, Matrix4x4.TRS(new Vector3(head.x + Mathf.Cos(a) * .27f, head.y + Mathf.Sin(a) * .04f, f.transform.position.z + Mathf.Sin(a) * .27f), Quaternion.Euler(0, turn * 90 + k * 40, 12), Vector3.one * size), cel, 0, null, 0, look, false, false); }
+            turn += Time.deltaTime * 5; size = Mathf.MoveTowards(size, f.Dizzy ? .17f : 0, Time.deltaTime);
+            var head = skull.position + Vector3.up * .36f; own.SetVector(Head_, new Vector4(head.x, head.y, f.transform.position.z, size)); own.SetFloat(Turn_, turn);
+            Graphics.DrawMesh(ring, Matrix4x4.identity, dizzy, 0, null, 0, own, false, false);
             yield return null;
         }
+    }
+
+    static Material dizzy; static Mesh ring; static readonly int Head_ = Shader.PropertyToID("_Head"), Turn_ = Shader.PropertyToID("_Turn");
+    /// <summary>Three flat stars with five points, placed on their ring by Stun.shader.</summary>
+    static Mesh Ring_()
+    {
+        var v = new Vector3[33]; var uv = new Vector2[33]; var tri = new int[90];
+        for (int k = 0; k < 3; k++)
+        {
+            float place = k * Mathf.PI * 2 / 3; int m = k * 11; uv[m] = new Vector2(place, 0);
+            for (int i = 0; i < 10; i++) { float a = Mathf.PI / 2 + i * Mathf.PI / 5, r = i % 2 == 0 ? 1 : .52f; v[m + 1 + i] = new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r); uv[m + 1 + i] = new Vector2(place, 1); int t = (k * 10 + i) * 3; tri[t] = m; tri[t + 1] = m + 1 + (i + 1) % 10; tri[t + 2] = m + 1 + i; }
+        }
+        return new Mesh { name = "Stun", vertices = v, uv = uv, triangles = tri, bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f) };
     }
 
     /// <summary>A blow that is stopped: sparks and spikes fly; on a barrier rings of light run over it as well.</summary>

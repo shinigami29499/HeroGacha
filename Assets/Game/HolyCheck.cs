@@ -1,0 +1,69 @@
+using System;
+using System.Collections;
+using System.IO;
+using UnityEngine;
+
+/// <summary>Only for checks: Celeste's skills in the normal team, one after the other, about 25 s of play. Everybody else is kept at full health, so no round ends in between. Part of the word touch.</summary>
+public static class HolyCheck
+{
+    static string Say(bool ok) => ok ? "ok" : "WRONG";
+    static float Gap(Fighter a, Fighter b) { var d = a.transform.position - b.transform.position; d.y = 0; return d.magnitude; }
+
+    public static IEnumerator Run(StringWriter log, Func<string, IEnumerator> shot)
+    {
+        bool auto = Hero.Auto, plain = Hero.Plain, words = Texts.Words, numbers = Texts.Numbers; var printed = Texts.Printed; Texts.Words = Texts.Numbers = true; float speed = Fx.Speed; int frames = Time.captureFramerate, sky = Weather.Kind; Hero.Auto = false; Hero.Plain = false; Fx.Speed = 1; Time.captureFramerate = 60; Arena.Restart(); for (int i = 0; i < 6; i++) yield return null;
+        Weather.Set(0); Arena.Jump(3); for (float from = Time.time; !Arena.Fighting && Time.time - from < 8;) yield return null;
+        Hero healer = null, ally = null; foreach (var h in Hero.Team) if (h.job == Job.Healer) healer = h; else ally = h;
+        if (healer && ally && Arena.Fighting) yield return Skills(log, shot, healer, ally); else log.WriteLine("celeste: WRONG, she is not in the team or nobody fights");
+        Texts.Printed = printed; Texts.Words = words; Texts.Numbers = numbers; Hero.Auto = auto; Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Arena.Restart(); for (int i = 0; i < 6; i++) yield return null; Time.captureFramerate = frames;
+    }
+
+    static IEnumerator Skills(StringWriter log, Func<string, IEnumerator> shot, Hero healer, Hero ally)
+    {
+        // Who is kept where: everybody at full health, she and the ally at the share the check wants (below zero: left alone).
+        float hers = 1, his = 1; void Nurse() { foreach (var f in Fighter.All) if (f != healer && f != ally) f.Leave(1); if (hers > 0) healer.Leave(hers); if (his > 0) ally.Leave(his); }
+        IEnumerator Pass(float seconds) { for (float from = Time.time; Time.time - from < seconds;) { Nurse(); yield return null; } }
+        Foe Someone() { Foe best = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true, Giant: false, Dashing: false, Safe: false } x && (!best || Gap(x, healer) < Gap(best, healer))) best = x; return best; }
+        IEnumerator Free() { for (float from = Time.time; Time.time - from < 8 && (healer.Sheltered || healer.Safe || healer.Stunned || healer.Striking || !Someone());) { Nurse(); yield return null; } }
+        Vector3 Beside(float far) => healer.transform.position + (healer.transform.position.x > 0 ? Vector3.left : Vector3.right) * far;
+        const float full = 999; Fighter.Strike Blow(float damage) => new() { damage = damage, push = 5, weight = 2, heavy = true, freeze = .05f };
+
+        // What is printed over the heads.
+        int holy = 0, block = 0, immune = 0, revive = 0; void Read(Fighter who, Texts.Kind kind, int much, string word) { if (kind == Texts.Kind.Holy && who is Foe) holy++; if (word == Texts.Block && who == healer) block++; if (word == Texts.Immune && who == healer) immune++; if (word == Texts.Revive && who == ally) revive++; } Texts.Printed += Read;
+
+        // Name, place, colours.
+        int Dressed(Hero h) { int n = 0; foreach (var r in h.GetComponentsInChildren<SkinnedMeshRenderer>(true)) foreach (var m in r.sharedMaterials) if (m && m.name.EndsWith("(Celeste)")) n++; return n; }
+        log.WriteLine($"celeste: called {healer.name}, column {healer.Column} {Say(healer.name == "Celeste" && healer.Column is 2 or 3)}, own colours on {Dressed(healer)} materials, on {Dressed(ally)} of Lin's {Say(Dressed(healer) >= 2 && Dressed(ally) == 0)}");
+
+        // Attack and Third Light.
+        int bolts = Hero.Bolts, thirds = Hero.Thirds, hits = 0, lights = 0; var met = Fighter.Met; Fighter.Met = (who, _, _, s) => { if (who is Foe && s.kind == Texts.Kind.Holy) hits++; };
+        void Lit(float much) { if (Mathf.Abs(much - ally.maxHealth * Celeste.Third) < .5f) lights++; } ally.Got += Lit; his = .5f; yield return Pass(4.5f); yield return shot("celeste0"); for (float from = Time.time; Hero.Thirds - thirds < 2 && Time.time - from < 7;) { Nurse(); yield return null; } yield return Pass(1); ally.Got -= Lit; Fighter.Met = met;
+        bolts = Hero.Bolts - bolts; thirds = Hero.Thirds - thirds; log.WriteLine($"celeste, attack: {bolts} bolts, {hits} landed {Say(bolts > 3 && hits > bolts / 2)}; every third one a light: {thirds} sent, {lights} healed the weakest by {Celeste.Third * 100:0} % {Say(thirds > 0 && lights >= thirds - 1)}");
+
+        // Sanctuary, with an enemy at her side. From here on nobody uses a skill by himself.
+        Hero.Plain = true; his = .5f; yield return Free(); var foe = Someone(); if (!foe) { log.WriteLine("celeste: WRONG, no enemy left"); yield break; }
+        foe.Put(Beside(.9f)); Nurse(); healer.Pray(false); int warded = 0; foreach (var h in Hero.Team) if (h.Sheltered) warded++; bool dizzy = foe.Dizzy; float had = healer.Health; healer.Hurt(foe, Blow(20), healer.transform.position + Vector3.up * .7f); float lost = had - healer.Health; yield return Pass(.4f); float off = Gap(foe, healer); yield return shot("celeste1");
+        float up = 0; for (float from = Time.time; healer.Sheltered && Time.time - from < 5;) { Nurse(); yield return null; up = Time.time - from; }
+        log.WriteLine($"celeste, Sanctuary: around {warded} {Say(warded == 2)}, enemy beside her stunned {Say(dizzy)} and {off:0.0} m away {Say(off > 1.2f)}, a blow took {lost:0.0} {Say(lost < .01f)}, gone after {up + .47f:0.0} s {Say(up is > 1.8f and < 3.1f)}");
+
+        // Unbroken Vow: one blow through both lines, a blow right after it, then fire down to the second line, then a small blow that nothing stops.
+        yield return Free(); foe = Someone(); if (!foe) { log.WriteLine("celeste, vow: WRONG, no enemy left"); yield break; }
+        foe.Put(Beside(1)); hers = 1; Nurse(); hers = -1; float all = healer.maxHealth; int vows = Hero.Vows; healer.Hurt(foe, Blow(full), healer.transform.position + Vector3.up * .7f); float first = healer.Health / all; bool stands = !healer.Stunned && !healer.Lying, thrown = foe.Dizzy; healer.Hurt(foe, Blow(full), healer.transform.position); float kept = healer.Health / all;
+        yield return Pass(.2f); yield return shot("celeste2"); yield return Pass(1.1f); healer.Ignite(foe, .4f, full); for (float from = Time.time; Hero.Vows - vows < 2 && Time.time - from < 1;) { Nurse(); yield return null; } float second = healer.Health / all; yield return Pass(1.3f);
+        for (float from = Time.time; healer.Safe && Time.time - from < 2;) { Nurse(); yield return null; } float before = healer.Health; healer.Take(foe, new Fighter.Strike { damage = 5 }, healer.transform.position + Vector3.up * .7f); float small = before - healer.Health;
+        log.WriteLine($"celeste, Unbroken Vow: a deadly blow stops at {first * 100:0} % {Say(Mathf.Abs(first - .66f) < .01f)}, she stands {Say(stands)}, the enemy beside her is stunned {Say(thrown)}, a second blow leaves {kept * 100:0} % {Say(Mathf.Abs(kept - first) < .001f)}; burning stops at {second * 100:0} % {Say(second is > .32f and < .35f)}; vows {Hero.Vows - vows} {Say(Hero.Vows - vows == 2)}, afterwards a small blow takes {small:0.0} {Say(small > 1)}, waits {healer.VowWait(1):0} and {healer.VowWait(2):0} s {Say(healer.VowWait(1) > 35 && healer.VowWait(2) > 35)}");
+
+        // Return to Light for one who has fallen.
+        hers = 1; his = -1; yield return Free(); foe = Someone(); for (float from = Time.time; ally.Safe && Time.time - from < 3;) { Nurse(); yield return null; }
+        ally.Leave(.01f); if (foe) ally.Take(foe, Blow(full), ally.transform.position + Vector3.up * .7f); bool fell = !ally.Alive; yield return Pass(1.2f); healer.Pray(true); bool way = Holy.Returning(ally); float called = Time.time, back = -1, got = 0; void Add(float much) { if (much < 3) got += much; }          // Third Light is more at once
+        bool early = false, seen = false;
+        for (; Time.time - called < 4 && back < 0;) { Nurse(); yield return null; if (ally.Alive) back = Time.time - called; else if (!seen && Time.time - called > .85f) { seen = true; yield return shot("celeste3"); early |= ally.Alive; } }
+        float share = ally.Health / ally.maxHealth; bool safe = ally.Safe, white = ally.Hallowed; yield return Pass(.1f); yield return shot("celeste4"); his = .5f; ally.Got += Add; yield return Pass(2.05f); ally.Got -= Add; float due = ally.maxHealth * Celeste.BlessMend * 2;
+        log.WriteLine($"celeste, Return to Light: fell {Say(fell)}, on the way {Say(way)}, stands after {back:0.00} s {Say(Mathf.Abs(back - HolyArt.Stands) < .12f && !early)} with {share * 100:0} % {Say(share is > .49f and < .54f)}, cannot be hurt yet {Say(safe)}, white light {Say(white)}, wins {got:0.0} of {due:0.0} health in 2 s {Say(got > due * .7f && got < due * 1.35f)}");
+
+        // And for one who stands.
+        yield return Pass(1); his = .2f; Nurse(); var who = Celeste.Called(healer); his = -1; healer.Pray(true); float after = ally.Health / ally.maxHealth; yield return Pass(.35f); yield return shot("celeste5");
+        his = 1; Nurse(); hers = .3f; Nurse(); var not = Celeste.Called(healer); log.WriteLine($"celeste, Return to Light on the weakest: {(who ? who.name : "nobody")} {Say(who == ally)}, {after * 100:0} % after 20 % {Say(after > .69f)}, white light {Say(ally.Hallowed)}; never on herself {Say(not && not != healer)}");
+        log.WriteLine($"celeste, texts: {holy} holy numbers {Say(holy > 0)}, Block {block} {Say(block > 0)}, Immune {immune} {Say(immune > 0)}, Revive {revive} {Say(revive == 1)}");
+    }
+}
