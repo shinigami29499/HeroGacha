@@ -167,7 +167,7 @@ public partial class Hud
 
         void Lying(float y, Skill s)
         {
-            const float x = 1382, w = 468, h = (CardsH - 2 * 18) / 3, round = 14, wide = 152, left = 168, inner = w - left - 14; var from = new Vector2(x, y); var r = At(all, x, y, w, h); bool own = s == k.Own, bare = own || !Drawn(k, s);
+            const float x = 1382, w = 468, h = (CardsH - 2 * 18) / 3, round = 14, wide = 152, left = 168, inner = w - left - 10; var from = new Vector2(x, y); var r = At(all, x, y, w, h); bool own = s == k.Own, bare = own || !Drawn(k, s);
             Flat(At(r, 0, 5, w, h), new Color(.1f, .1f, .18f, .38f)).Round(round).Soft(26); Flat(At(r, 0, 0, w, h), Deep).Round(round);
             if (bare) { Flat(At(r, 32, (h - 96) / 2, 96, 96), own ? plate : new Color(.20f, .16f, .19f)).Cut(16); Sign(At(r, 48, (h - 64) / 2, 64, 64), s.icon, own ? onPlate : Color.white); }
             else
