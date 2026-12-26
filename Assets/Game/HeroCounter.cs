@@ -13,7 +13,7 @@ public partial class Hero
     static readonly Strike Crescent = new() { name = "giant fist", damage = 10, freeze = .08f, push = 5, heavy = true, weight = 1, burn = FistBurn };
     static readonly Strike Point = new() { name = "hit1", windup = .20f, hold = .16f, recover = .24f, damage = 18, freeze = .16f, push = 3, weight = 2, burn = PointBurn, single = true };
 
-    float ward = -1, rest; bool pointed; int hits;          // ward: seconds since she blocked by chance, -1: no; rest: seconds until the next punch; pointed: the blow at the weak point is on its way; hits: usual hits that landed
+    float ward = -1, rest; int hits;          // ward: seconds since she blocked by chance, -1: no; rest: seconds until the next punch; hits: usual hits that landed
     /// <summary>For the checks: she holds her arms up after a block by chance.</summary>
     public bool Warding => ward >= 0; public static int Wards, Points;
     protected override Pose Shelter => Guarding ? Poses.Dome : base.Shelter;
@@ -44,9 +44,9 @@ public partial class Hero
     void Answer(bool weak = false)
     {
         if (weak && job == Job.Warrior && Flat(prey.transform.position - transform.position).magnitude > 2.4f) { open = 0; return; }
-        open = 0; if (job != Job.Warrior) guard = -1; chain = 0; roll = 0; answering = true; Counters++; Texts.Say(this, Texts.Counter, Texts.Event); pointed = false;
+        open = 0; if (job != Job.Warrior) guard = -1; chain = 0; roll = 0; answering = true; Counters++; Texts.Say(this, Texts.Counter, Texts.Event);
         if (job != Job.Warrior) { Attack(FistBlow, prey); return; } if (!weak) { rest = FistRest; Attack(Punch, prey); return; }
-        var s = Point; s.force = s.damage * Might / Normal; s.damage *= Kit.times; s.critical = pointed = true; Points++; Attack(s, prey);          // no harder a push than a usual blow of this strength
+        var s = Point; s.force = s.damage * Might / Normal; s.damage *= Kit.times; s.critical = true; Points++; Attack(s, prey);          // no harder a push than a usual blow of this strength
     }
 
     /// <summary>The punch lands: everybody in the crescent is hit once.</summary>
@@ -60,8 +60,9 @@ public partial class Hero
         }
     }
 
+    protected override void Pinned(Fighter foe, Vector3 point) => Fx.Weak(foe, point, Aim);          // its mark sits on the sign of the blow, so it comes after it
     protected override int Sparks(Fighter foe, in Strike s, Vector3 point)
     {
-        if (job != Job.Warrior) return 0; if (pointed && s.burn == PointBurn) { pointed = false; Fx.Weak(foe, point, Aim); } return s.basic && ++hits % BurnEvery == 0 ? HitBurn : 0;
+        return job == Job.Warrior && s.basic && ++hits % BurnEvery == 0 ? HitBurn : 0;
     }
 }

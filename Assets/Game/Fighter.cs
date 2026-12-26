@@ -912,6 +912,7 @@ public partial class Fighter : MonoBehaviour
             if (away > Reach(move.name) + (meant && this is Hero ? .75f : .6f) || to.magnitude > (meant ? .6f : .3f) && Vector3.Angle(Aim, to) > (strike.heavy ? 80 : 50)) continue;
             float health = other.Health;
             other.Hurt(this, strike, point);
+            if (strike.single && other.Health < health) Pinned(other, point);
             if (other.Health < health) { bool through = other.Stunned; freeze = strike.freeze * (through ? 1 : .6f); echo = strike.weight > 0; push = Aim * (strike.follow * (through ? 1 : .3f)); }          // who only flinches is not driven back, so she does not press after
             if (move == null) return;                       // thrown off by a perfect block
         }
