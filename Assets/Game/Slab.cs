@@ -3,35 +3,59 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-/// <summary>A plate, bar or picture of the screen, cut out of one of the painted sheets. With an edge it is drawn in nine pieces, so corners and frame keep their size on every plate.</summary>
+/// <summary>A plate, line, glow, bar or picture of the screen. Corners, lines and glows are worked out by Slab.shader, so they stay sharp at any size.</summary>
 [RequireComponent(typeof(CanvasRenderer))]
 public class Slab : MaskableGraphic
 {
+    public static Material Look;                      // Slab.shader, shared by all, so that they are drawn together
     public Texture picture; public Rect part = new(0, 0, 1, 1);
-    public float edge, cut;                           // edge: width of the frame on the screen; cut: its width in the picture, as a part of the field
+    public float round, line, soft, grey;             // round: radius of the corners; line: only an outline of this width; soft: only a glow that reaches this far; grey: 1 = no colour
+    public bool free;                                 // foot keeps its own strength; otherwise it fades together with the colour
     public bool up;                                   // fills from below instead of from the left
-    float fill = 1; Color32 foot; bool two;           // foot: another colour at the lower edge
+    float fill = 1; Color foot; int way;              // way: 1 fades to foot downwards, 2 to the right
 
     public override Texture mainTexture => picture ? picture : s_WhiteTexture;
+    public override Material defaultMaterial => Look ? Look : base.defaultMaterial;
     public float Fill { get => fill; set { value = Mathf.Clamp01(value); if (Mathf.Abs(value - fill) > .002f || value != fill && value is 0 or 1) { fill = value; SetVerticesDirty(); } } }
-    public Slab Foot(Color c) { foot = c; two = true; SetVerticesDirty(); return this; }
-    public void Show(Texture p, Rect r) { picture = p; part = r; SetAllDirty(); }
+    public Slab Foot(Color c) { foot = c; way = 1; SetVerticesDirty(); return this; }
+    public Slab Far(Color c) { foot = c; way = 2; SetVerticesDirty(); return this; }
+    public Slab Round(float r) { round = r; return this; }
+    public Slab Line(float w) { line = w; return this; }
+    public Slab Soft(float w) { soft = w; return this; }
+    public void Grey(float v) { if (Mathf.Abs(grey - v) < .01f) return; grey = v; SetVerticesDirty(); }
 
     protected override void OnPopulateMesh(VertexHelper vh)
     {
-        vh.Clear(); if (fill <= 0) return;
-        var r = GetPixelAdjustedRect(); Color32 top = color, low = two ? (Color32)((Color)foot * new Color(1, 1, 1, color.a)) : top;
-        void Put(float x, float y, float u, float v) => vh.AddVert(new Vector3(x, y), Color32.Lerp(low, top, (y - r.y) / Mathf.Max(.01f, r.height)), new Vector2(part.x + part.width * u, part.y + part.height * v));
-        if (edge > 0)
+        vh.Clear(); if (fill <= 0) return; var r = rectTransform.rect; Vector2 half = r.size / 2, mid = r.center;
+        float w = up ? 1 : fill, h = up ? fill : 1; var low = free ? foot : foot * new Color(1, 1, 1, color.a);
+        void Corner(float x, float y)
         {
-            float e = Mathf.Min(edge, Mathf.Min(r.width, r.height) / 2); float X(int i) => i switch { 0 => r.x, 1 => r.x + e, 2 => r.xMax - e, _ => r.xMax }; float Y(int i) => i switch { 0 => r.y, 1 => r.y + e, 2 => r.yMax - e, _ => r.yMax }; float U(int i) => i switch { 0 => 0, 1 => cut, 2 => 1 - cut, _ => 1 };
-            for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++) Put(X(x), Y(y), U(x), U(y));
-            for (int y = 0; y < 3; y++) for (int x = 0; x < 3; x++) { int q = y * 4 + x; vh.AddTriangle(q, q + 4, q + 5); vh.AddTriangle(q, q + 5, q + 1); }
-            return;
+            var v = UIVertex.simpleVert; var at = new Vector2(r.x + r.width * x + (x > .5f || x == w && w > 0 && x != 0 ? soft : -soft), r.y + r.height * y + (y > .5f || y == h && y != 0 ? soft : -soft));
+            v.position = at; v.color = way == 0 ? color : Color.Lerp(color, low, way == 1 ? 1 - y : x); v.uv0 = new Vector4(part.x + part.width * x, part.y + part.height * y); v.uv1 = new Vector4(at.x - mid.x, at.y - mid.y, half.x, half.y); v.uv2 = new Vector4(Mathf.Min(round, Mathf.Min(half.x, half.y)), line, soft, grey); vh.AddVert(v);
         }
-        float w = up ? 1 : fill, h = up ? fill : 1;
-        void Corner(float x, float y) => Put(r.x + r.width * x, r.y + r.height * y, x, y);
         Corner(0, 0); Corner(0, h); Corner(w, h); Corner(w, 0); vh.AddTriangle(0, 1, 2); vh.AddTriangle(2, 3, 0);
+    }
+}
+
+/// <summary>Squared numbers like on an instrument, out of the sheet of signs.</summary>
+[RequireComponent(typeof(CanvasRenderer))]
+public class Figure : MaskableGraphic
+{
+    public Texture picture; public float side;        // 0 begins at the left, .5 stands in the middle, 1 ends at the right
+    string shown = ""; const string Known = "0123456789/x+"; const int First = 50;
+    public override Texture mainTexture => picture ? picture : s_WhiteTexture;
+    public override Material defaultMaterial => Slab.Look ? Slab.Look : base.defaultMaterial;
+    public string Text { get => shown; set { if (shown == value) return; shown = value; SetVerticesDirty(); } }
+
+    protected override void OnPopulateMesh(VertexHelper vh)
+    {
+        vh.Clear(); var r = rectTransform.rect; float high = r.height, wide = high * .60f, step = high * .66f, x = r.x + (r.width - step * shown.Length + step - wide) * side;
+        foreach (char c in shown)
+        {
+            int i = Known.IndexOf(c); if (i < 0) { x += step; continue; } i += First; var cell = new Vector2(i % 8 / 8f, 1 - (i / 8 + 1) / 8f); int q = vh.currentVertCount;
+            for (int k = 0; k < 4; k++) { float a = k >> 1, b = k is 1 or 2 ? 1 : 0; vh.AddVert(new Vector3(x + wide * a, r.y + high * b), color, new Vector2(cell.x + (.20f + .60f * a) / 8, cell.y + b / 8f)); }
+            vh.AddTriangle(q, q + 1, q + 2); vh.AddTriangle(q + 2, q + 3, q); x += step;
+        }
     }
 }
 

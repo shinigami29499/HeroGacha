@@ -24,13 +24,13 @@ Shader "Game/Stone"
             if (kind == 1)
             {
                 float u = uv.x / .30, v = uv.y / .42, f = fwidth(u), round = abs(frac(u) - .5) * 2; half t = round < .42 ? 1.22 : round < .78 ? .92 : .42;
-                c *= lerp(t, .92, saturate(f * 2.4 - .4)) * (1 - .5 * Line(v, .05)) * (.86 + .3 * Hash(floor(float2(u, v)) + .5));
+                c *= lerp(t, .92, saturate(f * 2.4 - .4)) * (1 - .3 * Line(v, .05)) * (.86 + .3 * Hash(floor(float2(u, v)) + .5));
             }
-            else if (kind == 2) c *= (1 - .55 * Line(uv.x / .34, .035)) * (.9 + .2 * Hash(floor(uv.x / .34).xx + 3.5));
+            else if (kind == 2) c *= (1 - .3 * Line(uv.x / .34, .035)) * (.9 + .2 * Hash(floor(uv.x / .34).xx + 3.5));
             else if (kind == 3)
             {
                 float v = uv.y / .36, u = uv.x / .82 + floor(v) * .5;
-                c *= (.84 + .32 * Hash(floor(float2(u, v)) + 7.5)) * (1 - .55 * max(Line(u, .018), Line(v, .04)));
+                c *= (.84 + .32 * Hash(floor(float2(u, v)) + 7.5)) * (1 - .3 * max(Line(u, .018), Line(v, .04)));
             }
             else if (kind == 4)
             {
@@ -58,13 +58,14 @@ Shader "Game/Stone"
             {
                 half s = SAMPLE_TEXTURE2D(_Brush, sampler_Brush, i.uv * .55).r * 2 - 1; float3 n = normalize(i.n);
                 int kind = round(i.size.w); half3 base = i.c.rgb * (1 + s * (kind == 6 ? .2 : .55)), glow = Surface(kind, i.uv, i.size.xy, s, base);
-                float turn = dot(n, float3(.5, .62, -.6)) - .12 + s * .45, soft = fwidth(turn) + .02;
+                float turn = dot(n, float3(.5, .62, -.6)) - .12 + s * .45, soft = fwidth(turn) + .16;
                 half lit = smoothstep(-soft, soft, turn), high = smoothstep(.62, .62 + soft, turn);
-                half3 o = base * lerp(half3(.36, .33, .56), half3(1.08, 1.0, .92), lit); o += base * high * half3(.30, .20, .08);           // violet shadow, gold light
+                half3 o = base * lerp(half3(.50, .49, .66), half3(1.02, .98, .94), lit); o += base * high * half3(.30, .20, .08);           // violet shadow, gold light
                 float2 e = min(i.uv, i.size.xy - i.uv); float side = min(e.x, e.y);
-                if (kind == 0 || kind == 3) o = lerp(o, base * 1.45 + .03, step(side, .014 + s * .045) * (.2 + .6 * lit));
+                if (kind == 0 || kind == 3) o = lerp(o, base * 1.45 + .03, step(side, .014 + s * .045) * (.08 + .25 * lit));
                 o *= lerp(.72, 1, smoothstep(-.2, 1.4, i.w.y));                                                    // darker towards the ground
                 o += i.c.rgb * half3(1.4, .42, .10) * saturate(.5 - n.y) * exp(-max(0, i.w.y) * 2.4) * .35;        // glow of the lava from below
+                o = lerp(o, half3(.55, .63, .77) * (.70 + .30 * lit), Cover(i.w, n.y) * .92) * lerp(1, .74, _Air.y); o += _Air.y * smoothstep(.7, 1, n.y) * base * half3(.35, .42, .55); o = o * Above(i.w) + (base + .02) * Pools(i.w, n) * 1.3;
                 o = lerp(i.c.rgb * 2.2, o, i.c.a) + glow;
                 return half4(Air(o, i.w), 1);
             }
@@ -78,8 +79,8 @@ Shader "Game/Stone"
             #pragma vertex vert
             #pragma fragment frag
             struct V { float4 p : SV_POSITION; float3 w : TEXCOORD0; };
-            V vert(A i) { V o; o.w = Place(i); o.w += TransformObjectToWorldDir(i.round.xyz) * (.0048 / abs(UNITY_MATRIX_P._m11) * distance(o.w, _WorldSpaceCameraPos)); o.p = TransformWorldToHClip(o.w); return o; }
-            half4 frag(V i) : SV_Target { return half4(Air(half3(.075, .055, .085), i.w), 1); }
+            V vert(A i) { V o; o.w = Place(i); o.w += TransformObjectToWorldDir(i.round.xyz) * (.0026 / abs(UNITY_MATRIX_P._m11) * distance(o.w, _WorldSpaceCameraPos)); o.p = TransformWorldToHClip(o.w); return o; }
+            half4 frag(V i) : SV_Target { return half4(Air(half3(.13, .12, .17), i.w), 1); }
             ENDHLSL
         }
     }

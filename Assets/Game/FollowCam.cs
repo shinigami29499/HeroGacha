@@ -18,9 +18,14 @@ public class FollowCam : MonoBehaviour
     /// <summary>Goes up to a fighter for a moment.</summary>
     public static void Close(Fighter f, float seconds) { star = f; closing = seconds; }
 
+    /// <summary>The player may switch the shaking off in the menu.</summary>
+    public static bool Shaking { get => shaking ??= PlayerPrefs.GetInt("shake", 1) == 1; set { shaking = value; PlayerPrefs.SetInt("shake", value ? 1 : 0); if (!value) shake = push = roll = 0; } }
+    static bool? shaking;
+
     /// <summary>A blow shakes the picture; a heavy one also pushes in and tilts it.</summary>
     public static void Kick(float amount)
     {
+        if (!Shaking) return;
         shake = Mathf.Max(shake, amount); if (amount < .25f) return;
         push = Mathf.Max(push, Mathf.Min(1, amount * 2)); roll = (Random.value < .5f ? -1 : 1) * Mathf.Min(2, amount * 5);
     }
@@ -37,7 +42,7 @@ public class FollowCam : MonoBehaviour
         foreach (var f in Fighter.All) if (f is Foe && f.Alive && (f.transform.position - hero.transform.position).magnitude < 5) { sum += f.transform.position * .4f; n += .4f; }
         sum /= n; sum.y = 0; float behind = Mathf.Clamp(low - (sum.z - 2.1f), -1.5f, 0);          // whoever stands nearest to us must not disappear behind the blocks
         mid = Vector3.Lerp(mid, new Vector3(sum.x, 0, Mathf.Clamp(sum.z, -1.2f, 2.1f) + behind), 1 - Mathf.Exp(-4.5f * dt));
-        room = Mathf.Lerp(room, 1 + .22f * Mathf.InverseLerp(3, 6.5f, spread), 1 - Mathf.Exp(-1.5f * dt)); shake *= Mathf.Exp(-9 * dt); push *= Mathf.Exp(-4.5f * dt); roll *= Mathf.Exp(-5 * dt);
+        room = Mathf.Lerp(room, 1 + .42f * Mathf.InverseLerp(2.6f, 7.5f, spread), 1 - Mathf.Exp(-1.5f * dt)); shake *= Mathf.Exp(-9 * dt); push *= Mathf.Exp(-4.5f * dt); roll *= Mathf.Exp(-5 * dt);
         // A cut in, a slow drift closer, a quick way back.
         Wide -= dt; wide = Mathf.Lerp(wide, Wide > 0 ? 1 : 0, 1 - Mathf.Exp(-(Wide > 0 ? 14 : 2.2f) * dt)); closing -= dt; close = closing > 0 && star ? Mathf.Max(close, .86f) + (1 - Mathf.Max(close, .86f)) * (1 - Mathf.Exp(-2.5f * dt)) : Mathf.MoveTowards(close, 0, dt * 9);
         Vector3 jolt = Random.insideUnitCircle * shake * .3f; float side = star ? star.Right ? 1 : -1 : 0;

@@ -16,6 +16,12 @@ Shader "Game/Floor"
             TEXTURE2D(_Map); SAMPLER(sampler_Map); half _Deep; float4 _Size;
             struct V { float4 p : SV_POSITION; float3 w : TEXCOORD0; };
             V vert(float4 p : POSITION) { V o; o.w = TransformObjectToWorld(p.xyz); o.p = TransformWorldToHClip(o.w); return o; }
+            // Rings where drops fall: every cell has one drop at a time.
+            float Rings(float2 p, float t)
+            {
+                float2 c = floor(p), f = frac(p) - .5; float own = Hash(c + .5), age = frac(t * .9 + own * 7), gen = floor(t * .9 + own * 7); float2 at = float2(Hash(c + gen * 1.7), Hash(c.yx + gen * 2.3 + 4)) * .5 - .25;
+                float r = length(f - at), e = r - age * .24; return smoothstep(.035, .0, abs(e)) * (1 - age) * (1 - age) * 1.4;
+            }
             half4 frag(V i) : SV_Target
             {
                 half4 f = SAMPLE_TEXTURE2D(_Map, sampler_Map, (i.w.xz - float2(0, _Size.z)) / _Size.xy); half fire = 1 - f.a; float t = _Time.y;      // alpha: lava in the cracks
@@ -23,7 +29,24 @@ Shader "Game/Floor"
                 if (_Size.x > 9) o = lerp(dot(o, half3(.3, .59, .11)), o, .68) * half3(.80, .81, .84);                // duller and darker than the fighters, as in League of Legends
                 else o *= lerp(half3(.62, .56, .66), half3(1.04, 1, .96), smoothstep(-2.3, .2, i.w.z));
                 o = lerp(o, f.rgb * (1.9 + .45 * sin(t * 1.7 + i.w.x * 1.3) + .3 * sin(t * 3.1 - i.w.x * 2.9 + i.w.z * 2)), fire);
-                return half4(Air(o, i.w), 1);
+                half3 light = Above(i.w), pools = Pools(i.w, float3(0, 1, 0));
+                if (_Size.x > 9)
+                {
+                    half snow = Cover(i.w, 1) * smoothstep(.0, .16, .30 - dot(f.rgb, .33) + Noise(i.w.xz * 5) * .10); float wet = _Air.y; o = lerp(o, half3(.52, .60, .74), snow * .90);
+                    if (wet > .01)
+                    {
+                        // Wet stone is darker and shines; in the low places water stands: it shows the sky and the fires upside down.
+                        float n = Noise(i.w.xz * .62 + 3) * .7 + Noise(i.w.xz * 2.1) * .3, pool = smoothstep(.585, .625, n + (.12 - dot(f.rgb, .33)) * .25) * wet, rings = Rings(i.w.xz * 1.7, t) + Rings(i.w.xz * 2.3 + 9.4, t + .4); o *= lerp(1, .70, wet);
+                        float2 q = i.w.xz + (Noise(i.w.xz * 5 + t * 1.3) - .5) * .16 + rings * .05; half3 mirror = lerp(half3(.05, .075, .11), half3(.20, .26, .34), smoothstep(.35, .75, Noise(q * float2(.5, 1.1) + t * .05))) + half3(.12, .15, .26) * _Air.w;
+                        for (int k = 0; k < 6; k++)
+                        {
+                            float2 d = Lamps[k].xz - float2(0, 2.6) - q; mirror += half3(1.25, .56, .15) * exp(-d.x * d.x * 2.4 - d.y * d.y * .32);
+                            d = _Fires[k].xz - float2(0, .75) - q; mirror += half3(1.3, .46, .10) * _Fires[k].w * exp(-d.x * d.x * 9 - d.y * d.y * 1.8);
+                        }
+                        o = lerp(o, mirror, pool * .62 + wet * .07); o += half3(.30, .36, .44) * rings * wet * (.35 + .65 * pool);
+                    }
+                }
+                return half4(Air(o * light + (o + .02) * pools * 1.5, i.w), 1);
             }
             ENDHLSL
         }

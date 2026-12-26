@@ -204,3 +204,18 @@ Asked for by the owner; where older parts of this file differ, this part is righ
 - Interface: straight boxes only. `Tools/ui.py` paints signs (`icons.png`, 256 px a sign) and frames, plates, bars (`frames.png`, drawn in nine pieces). Portraits come from the live command `faces` (512 x 640 each), the four skill pictures are shot from the real effects by `live.sh skills`. Letters: Roboto.
 - Balance: enemies hold through some light blows (`Foe.Firm`) and a hit no longer resets their waiting time; before, nobody ever got a blow in. Health x1.12 and damage x1.10 a round, starting at x2.2. In tests with automatic ultimates single heroes fell in round 12. Nobody has judged it by hand.
 - The camera keeps the hero nearest to us above the blocks.
+
+## Light interface, soft fire, duels, weather (26 December 2026, night)
+
+Asked for by the owner; where older parts of this file differ, this part is right.
+- NO FLASHING. The owner reacts badly to it. Never brighten or darken the whole picture in a jump, no one-frame pictures, no popping stars. Hit light (`Fx.Light`, `Fx.Glimmer`) swells and fades, stars of light appear at most twice a second, lightning rises in 0.2 s, fades for over a second and comes at most every 7 seconds. Measured over a test fight: the brightness of the picture changes by about 10 % at most, apart from menus.
+- Screen shake can be switched off in the pause menu (`FollowCam.Shaking`).
+- Interface in the manner of Chaos Zero Nightmare, own design: no frames in the fight, cards with a coloured stripe, squared digits, thin bars; light grey pages over a soft picture of the fight. Shapes are drawn by `Slab.shader`, signs and digits by `Tools/ui.py`. The painted gold frames are gone.
+- A skill that triggers by itself (`Skill.auto`, now Fire Dome) is a round medal with a blue ring and the word AUTO and cannot be touched. What can be touched is a card.
+- Fire: `Lava.hlsl` melts from yellow over orange to red, no lines and hardly any shadow on flames, edges fade away. Soft grey smoke behind it (`Smoke.shader`, `Fx.Puffs`), bloom in `Setup.Look`.
+- Less ink: thin light outlines, soft shadow edge, lighter lines on the stage, a cool mist over the ground (`Stage.hlsl`).
+- Fight as in Battle Realms: everybody looks for an own opponent (`Hero.Pick`, `Foe.Pick`), both circle each other (`Fighter.Circle`, `Hero.Spin`), after a chain there is a moment of footwork (`breath`), further enemies spread around or wait in a second ring. The feet really step in the stance (`Fighter.Stepping`). Bodies are no walls any more, the fallen block nobody, neighbours are pushed apart softly (`Apart`).
+- Those who fight from afar keep away (`Fighter.Aloof`): from round 2 on every fourth enemy is a thrower. The classes for range use the same rule as soon as such heroes are in the game. In tests throwers stayed 4.5 m away, others 1.9 m.
+- Light (`Light.hlsl`): warm pools around fire bowls, lanterns and burning heroes, slow shadows of clouds and leaves, thrown shadows that get lighter away from the feet. No light sources or shadow maps of the engine.
+- Weather (`Weather.cs`, `Rain.shader`, `Bolt.shader`): evening, rain, thunder, snow, chosen in the pause menu. Wet ground with puddles that show the fires, snow on ground and stones.
+- About 7 ms a picture on the PC in all four weathers. Still not tried on a phone.

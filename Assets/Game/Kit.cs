@@ -4,8 +4,8 @@ using UnityEngine;
 public enum Role { Melee, Range, Support }
 public enum Job { Warrior, Knight, Assassin, Mage, Ranger, Healer, Supporter }
 
-/// <summary>One skill as the player reads it. art: number of its picture in Assets/UI/skills.png.</summary>
-public class Skill { public string name, tag, text, icon; public int art; }
+/// <summary>One skill as the player reads it. art: number of its picture in Assets/UI/skills.png; auto: it triggers by itself and cannot be touched, the screen shows it as a round medal instead of a card.</summary>
+public class Skill { public string name, tag, text, icon; public int art; public bool auto; }
 
 /// <summary>Everything that makes a class. The owner's rule: every hero shows one skill with a short waiting time and one ultimate that costs mana, and has two passives; the plain attack does not count as a skill. Besides that every class has a hidden passive that fits how it fights (steal for the warrior); it is not told on the screen.
 /// Only the warrior is designed (Lin). The other six are drafts that are not in the game: wait for the owner's design.</summary>
@@ -20,13 +20,13 @@ public class Kit
     public bool Far => role != Role.Melee;
     public string Name => job.ToString();
 
-    static Skill S(string name, string tag, string icon, string text) => new() { name = name, tag = tag, icon = icon, text = text, art = icon switch { "dome" => 0, "dragon" => 1, "fist" => 2, _ => 3 } };
+    static Skill S(string name, string tag, string icon, string text) => new() { name = name, tag = tag, icon = icon, text = text, art = icon switch { "dome" => 0, "dragon" => 1, "fist" => 2, _ => 3 }, auto = icon == "dome" };
 
     static readonly Kit[] all =
     {
         new() { job = Job.Warrior, role = Role.Melee, about = "Gets faster and stronger with every hit.", health = 130, soak = .85f, evade = .40f, rest = 7, steal = .10f, second = Second.Dome, skills = new[] {
             S("Rising Flame", "Passive", "fist", "Every hit raises attack speed by 5% and damage by 4%, up to 12 times. Fades after 4 s without a hit."),
-            S("Fire Dome", "7 s", "dome", "Raises a barrier, by itself when a blow would hit. Stops blows, stuns the attacker, throws shots back, then heals 20 health in 4 s."),
+            S("Fire Dome", "7 s", "dome", "Rises by itself when a blow would hit. Stops it, stuns the attacker, throws shots back, then heals 20 health in 4 s."),
             S("Ember Step", "Passive", "step", "40% chance to step aside. After a step or a block she answers with a giant fist of fire."),
             S("Dragon Flame", "100 mana", "dragon", "Leaps up, hangs in the air and slams down with the fire dragon. Stuns and burns everybody around.") } },
         new() { job = Job.Knight, role = Role.Melee, about = "Stands in front and takes the blows.", health = 210, might = .75f, soak = .55f, pace = 5, interval = 1.05f, evade = .08f, rest = 7, charge = 22, second = Second.Dome, skills = new[] {

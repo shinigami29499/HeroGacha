@@ -1,5 +1,5 @@
-"""Paints the screen: signs in worked gold (Assets/UI/icons.png, 8 x 8 fields of 256 px) and the frames, plates and bars (Assets/UI/frames.png, 4 x 4 fields of 512 px).
-The order of NAMES and the numbers of the fields must be the same as in Assets/Game/Hud.cs."""
+"""Draws the signs and squared numbers of the screen, white on clear (Assets/UI/icons.png, 8 x 8 fields of 256 px), and the light ground of the hero page (Assets/UI/page.png).
+Plates, lines and glows are not painted but worked out by Assets/Game/Slab.shader. The order of NAMES must be the same as in Assets/Game/Hud.cs; the numbers follow from field 50 on."""
 import math, os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -54,7 +54,7 @@ def draw(n):
     elif n == "melee": blade(s, 45); blade(s, -45)
     elif n == "range": s.ring(0, 0, .62, .11).disc(0, 0, .16); [s.line((.5 * x, .5 * y), (.95 * x, .95 * y), w=.11) for x, y in ((1, 0), (-1, 0), (0, 1), (0, -1))]
     elif n == "support": s.line((0, .7), (0, -.7), w=.42).line((-.7, 0), (.7, 0), w=.42)
-    elif n == "pause": s.line((-.35, .6), (-.35, -.6), w=.32).line((.35, .6), (.35, -.6), w=.32)
+    elif n == "pause": [s.line((-.72, y), (.72, y), w=.17) for y in (.5, 0, -.5)]          # the menu
     elif n == "play": s.poly((-.5, .8), (.85, 0), (-.5, -.8))
     elif n == "again": s.ring(0, 0, .62, .17, 60, 360).poly((.30, .98), (.92, .62), (.28, .22))
     elif n == "heroes": s.disc(0, .42, .32).poly((-.55, -.75), (-.45, -.15), (0, .02), (.45, -.15), (.55, -.75)).disc(-.68, .28, .2).disc(.68, .28, .2).poly((-1, -.55), (-.92, -.12), (-.62, .0), (-.62, -.55)).poly((1, -.55), (.92, -.12), (.62, .0), (.62, -.55))
@@ -96,72 +96,40 @@ def draw(n):
     elif n == "lock": s.ring(0, .25, .42, .15, 0, 180).poly((-.65, .2), (.65, .2), (.65, -.8), (-.65, -.8)).disc(0, -.25, .14, 0)
     return s.im
 
-# ---------------------------------------------------------------- worked metal
+# ---------------------------------------------------------------- squared numbers: one stroke on a grid, 1 wide and 2 high
 
-def soft(m, r): return np.asarray(Image.fromarray(np.uint8(np.clip(m, 0, 1) * 255)).filter(ImageFilter.GaussianBlur(r)), float) / 255
-def grown(m, r): return np.asarray(Image.fromarray(np.uint8(np.clip(m, 0, 1) * 255)).filter(ImageFilter.MaxFilter(2 * r + 1)), float) / 255
-def noise(h, w, cell, seed):
-    g = np.random.default_rng(seed).random((max(2, int(h / cell[0]) + 2), max(2, int(w / cell[1]) + 2))); return np.asarray(Image.fromarray(np.uint8(g * 255)).resize((w, h), Image.BICUBIC), float) / 255
-def ramp(v, stops):
-    v = np.clip(v, 0, 1); x = [s[0] for s in stops]; return np.stack([np.interp(v, x, [s[1][k] / 255 for s in stops]) for k in range(3)], -1)
-GOLD = [(0, (58, 24, 16)), (.25, (122, 62, 28)), (.5, (201, 132, 58)), (.72, (246, 205, 122)), (1, (255, 248, 218))]
-def light(height, power=9):
-    """Light from the upper left on a relief."""
-    gy, gx = np.gradient(height); return (-gx * .6 - gy * .8) * -power
-def lay(base, colour, a): base[..., :3] = base[..., :3] * (1 - a[..., None]) + colour * a[..., None]; base[..., 3] = base[..., 3] + a * (1 - base[..., 3])
+FIGURES = {"0": [[(.5, 0), (1, 0), (1, 2), (0, 2), (0, 0), (.5, 0)]], "1": [[(.12, 0), (.62, 0), (.62, 2)]], "2": [[(0, 0), (1, 0), (1, 1), (0, 1), (0, 2), (1, 2)]], "3": [[(0, 0), (1, 0), (1, 2), (0, 2)], [(.28, 1), (1, 1)]], "4": [[(0, 0), (0, 1.15), (1, 1.15)], [(1, 0), (1, 2)]],
+    "5": [[(1, 0), (0, 0), (0, 1), (1, 1), (1, 2), (0, 2)]], "6": [[(1, 0), (0, 0), (0, 2), (1, 2), (1, 1), (0, 1)]], "7": [[(0, 0), (1, 0), (1, .55), (.45, 1.15), (.45, 2)]], "8": [[(.5, 0), (1, 0), (1, 2), (0, 2), (0, 0), (.5, 0)], [(0, 1), (1, 1)]], "9": [[(0, 2), (1, 2), (1, 0), (0, 0), (0, 1), (1, 1)]],
+    "/": [[(.12, 2.05), (.88, -.05)]], "x": [[(.05, .75), (.95, 1.75)], [(.95, .75), (.05, 1.75)]], "+": [[(0, 1), (1, 1)], [(.5, .5), (.5, 1.5)]]}
 
-def metal(mask, rise=5):
-    """A sign as a raised piece of gold with an ink line and a shadow. Returns colours with alpha."""
-    h, w = mask.shape; out = np.zeros((h, w, 4)); out[..., :3] = (.05, .02, .03); y = np.linspace(1, 0, h)[:, None]
-    relief = soft(mask, rise) * .6 + soft(mask, rise * .4) * .4; shine = -light(relief, 11)
-    shade = np.roll(soft(grown(mask, 5), 7), (8, 5), (0, 1)) * .75; out[..., 3] = shade; lay(out, np.array([.07, .025, .03]), soft(grown(mask, 6), 1.2))
-    lay(out, ramp(.60 + .62 * (y - .5) + shine * .70 + (noise(h, w, (3, 60), 4) - .5) * .02, GOLD), mask); return out
+def figure(c):
+    k = 4; im = Image.new("L", (256 * k, 256 * k), 0); d = ImageDraw.Draw(im)
+    for path in FIGURES[c]: d.line([((77 + x * 102) * k, (30 + y * 98) * k) for x, y in path], fill=255, width=33 * k, joint="curve")
+    for path in FIGURES[c]:                                     # square ends
+        for (x, y), (u, v) in ((path[0], path[1]), (path[-1], path[-2])):
+            if path[0] == path[-1] or x != u and y != v: continue
+            a, b = (77 + x * 102) * k, (30 + y * 98) * k; d.rectangle((a - 16.5 * k, b - 16.5 * k, a + 16.5 * k, b + 16.5 * k), fill=255)
+    return im.resize((256, 256), Image.LANCZOS)
 
-def panel(w, h, lit=0, red=0, seed=1, hole=0):
-    """A straight plate of dark lacquer with a worked gold edge and stepped corners. lit: the edge glows; red: red lacquer; hole: only the frame."""
-    y, x = np.mgrid[0:h, 0:w].astype(float); d = np.minimum(np.minimum(x, w - 1 - x), np.minimum(y, h - 1 - y)); v = y / h; out = np.zeros((h, w, 4)); inside = np.clip(d - 3, 0, 1)
-    grain = (noise(h, w, (2, 90), seed) - .5) * .035 + (noise(h, w, (60, 80), seed + 1) - .5) * .05; low = np.clip((v - .35) / .65, 0, 1) ** 2; mid = 1 - np.abs(x / w - .5) * 1.5
-    if red: c = ramp(.62 - v * .55 + grain * 2.2 + .18 * np.exp(-((v - .14) / .07) ** 2), [(0, (70, 6, 14)), (.35, (142, 14, 22)), (.65, (206, 34, 30)), (1, (246, 96, 58))])
-    else: c = ramp(.30 - .14 * v + grain * 1.6 + .10 * np.exp(-((v - .10) / .06) ** 2), [(0, (14, 8, 12)), (.3, (38, 22, 28)), (.6, (74, 40, 42)), (1, (130, 70, 60))]) + low[..., None] * np.clip(mid, 0, 1)[..., None] * np.array([.17, .030, .012])
-    c = c * (.55 + .45 * np.clip((d - 22) / 46, 0, 1))[..., None]                     # darker towards the edge, so the plate looks sunk in
-    lay(out, c, inside * (0 if hole else 1))
-    # the edge: a raised band, an ink gap, a thin inner line, stepped corners
-    band = np.clip(np.minimum(d - 5, 20 - d), 0, 1); cx, cy = np.minimum(x, w - 1 - x), np.minimum(y, h - 1 - y)
-    step = np.clip(np.minimum(np.minimum(cx, cy) - 5, np.where((cx < 62) & (cy < 62), 1e3, -1)), 0, 1) * np.clip(np.minimum(66 - np.maximum(cx, cy), 32 - np.minimum(cx, cy)), 0, 1)
-    gem = np.clip(12 - (np.abs(cx - 46) + np.abs(cy - 46)), 0, 1); line = np.clip(np.minimum(d - 27, 30.5 - d), 0, 1) * ((cx > 66) | (cy > 66)); gold = np.maximum(np.maximum(band, step), np.maximum(gem, line))
-    lay(out, np.array([.035, .015, .02]), np.clip(soft(grown(gold, 4), 1.4) * 1.2, 0, 1) * np.clip(d, 0, 1)); relief = soft(gold, 4) * .55 + soft(gold, 1.6) * .45; shine = -light(relief, 7)
-    tone = .40 + .20 * (1 - v) + shine * .8 + (noise(h, w, (2, 40), seed + 5) - .5) * .10 + .14 * np.sin((x + y) / 90) + .22 * lit; stops = [(0, (92, 26, 8)), (.3, (206, 82, 20)), (.6, (255, 176, 62)), (1, (255, 250, 214))] if lit else GOLD
-    lay(out, ramp(tone, stops), gold); lay(out, np.array([.75, .08, .06]) if not lit else np.array([1, .95, .7]), np.clip(7 - (np.abs(cx - 46) + np.abs(cy - 46)), 0, 1)); return out
-
-def bar(w, h, stops, seed):
-    """The filling of a bar: glossy, with streaks."""
-    y, x = np.mgrid[0:h, 0:w].astype(float); v = y / h; out = np.zeros((h, w, 4)); s = noise(h, w, (h / 3, 70), seed); out[..., :3] = ramp(.62 - .50 * v + .30 * np.exp(-((v - .24) / .10) ** 2) + (s - .5) * .22, stops); out[..., 3] = 1; return out
-
-def frames():
-    sheet = np.zeros((2048, 2048, 4)); C = 512
-    def put(i, a, dx=0, dy=0): y, x = i // 4 * C + dy, i % 4 * C + dx; sheet[y:y + a.shape[0], x:x + a.shape[1]] = a
-    put(0, panel(C, C)); put(1, panel(C, C, lit=1, seed=9)); put(2, panel(C, C, red=1, seed=17)); put(3, panel(C, C, hole=1, seed=23)); put(4, panel(C, C, lit=1, hole=1, seed=29))
-    # bars, one below the other in field 5, 512 x 64 each: trough, health, low health, mana, light, fire
-    y, x = np.mgrid[0:64, 0:C].astype(float); t = np.zeros((64, C, 4)); t[..., :3] = ramp(.15 + .55 * (y / 64) ** 2, [(0, (6, 4, 8)), (1, (48, 34, 42))]); t[..., 3] = 1; put(5, t)
-    for k, stops in enumerate(([(0, (14, 74, 26)), (.35, (52, 158, 44)), (.65, (134, 222, 74)), (1, (236, 255, 190))], [(0, (92, 8, 12)), (.35, (196, 26, 26)), (.65, (255, 98, 58)), (1, (255, 226, 190))], [(0, (14, 38, 112)), (.35, (28, 98, 206)), (.65, (72, 178, 255)), (1, (222, 248, 255))], [(0, (190, 150, 96)), (1, (255, 246, 220))], [(0, (120, 20, 8)), (.35, (226, 78, 18)), (.65, (255, 176, 56)), (1, (255, 250, 206))])): put(5, bar(C, 64, stops, 40 + k), 0, 64 * (k + 1))
-    # a soft light behind a straight box, a shadow, ember glow behind a portrait
-    y, x = np.mgrid[0:C, 0:C].astype(float); d = np.minimum(np.minimum(x, C - 1 - x), np.minimum(y, C - 1 - y)); g = np.ones((C, C, 4)); g[..., 3] = np.clip(d / 96, 0, 1) ** 2.2; put(6, g)
-    r = np.hypot((x - 256) / 256, (y - 330) / 300); n = noise(C, C, (70, 70), 61) * .6 + noise(C, C, (26, 26), 62) * .4; e = np.zeros((C, C, 4)); e[..., :3] = ramp(.78 - r * .72 + (n - .5) * .34, [(0, (22, 6, 14)), (.3, (74, 10, 20)), (.6, (164, 34, 24)), (.85, (232, 104, 44)), (1, (255, 190, 104))]); e[..., 3] = 1; put(7, e)
-    # stick: ring and knob
-    r = np.hypot(x - 255.5, y - 255.5); ring = np.clip(np.minimum(r - 214, 240 - r), 0, 1); a = 45; 
-    for k in range(4): w = k * math.pi / 2; px, py = 255.5 + 200 * math.cos(w), 255.5 + 200 * math.sin(w); ring = np.maximum(ring, np.clip(16 - (np.abs(x - px) + np.abs(y - py)), 0, 1))
-    m = metal(ring, 4); under = np.zeros((C, C, 4)); under[..., :3] = (.05, .02, .03); under[..., 3] = np.clip(216 - r, 0, 1) * .42; al = m[..., 3:]; under[..., :3] = under[..., :3] * (1 - al) + m[..., :3] * al; under[..., 3] = np.maximum(under[..., 3], m[..., 3]); put(8, under)
-    disc = np.clip(238 - r, 0, 1); k = metal(disc * np.clip(r - 196, 0, 1), 5); red = ramp(.75 - r / 300 - (y - 256) / 900, [(0, (60, 6, 12)), (.5, (176, 26, 26)), (1, (255, 140, 80))]); inner = np.clip(200 - r, 0, 1); lay(k, red, inner); f = np.asarray(draw("burn").resize((230, 230), Image.LANCZOS), float) / 255; fm = np.zeros((C, C)); fm[141:371, 141:371] = f; fl = metal(fm, 5); k[..., :3] = k[..., :3] * (1 - fl[..., 3:]) + fl[..., :3] * fl[..., 3:]; put(9, k)
-    # an ornament line that thins out to both sides, with a stone in the middle
-    y, x = np.mgrid[0:128, 0:C].astype(float); o = np.clip(3.4 * (1 - np.abs(x - 256) / 256) ** .7 - np.abs(y - 64) + .5, 0, 1); o = np.maximum(o, np.clip(22 - np.abs(x - 256) - np.abs(y - 64), 0, 1)); 
-    for s in (-1, 1): o = np.maximum(o, np.clip(9 - np.abs(x - 256 - s * 40) - np.abs(y - 64), 0, 1))
-    put(10, metal(o, 3)); return sheet
-
-def save(a, path): Image.fromarray(np.uint8(np.clip(a, 0, 1) * 255 + .5), "RGBA").save(path)
+def page():
+    """Cool white paper with the thin rings and marks of an instrument, warm light from one corner."""
+    W, H, k = 1920, 1080, 2; y, x = np.mgrid[0:H, 0:W].astype(float); u = (x / W * .6 + y / H * .4)
+    c = np.stack([240 - 24 * u, 241 - 21 * u, 244 - 17 * u], -1); warm = np.exp(-(((x - 180) / 760) ** 2 + ((y - 1000) / 520) ** 2)); c += warm[..., None] * np.array([10, -8, -24]); g = np.random.default_rng(3).normal(0, .8, (H, W, 1)); c += g
+    ink = Image.new("L", (W * k, H * k), 0); d = ImageDraw.Draw(ink)
+    def ring(cx, cy, r, w, a=0, b=360, v=60): d.arc([(cx - r) * k, (cy - r) * k, (cx + r) * k, (cy + r) * k], a, b, fill=v, width=w)
+    for r, w, v in ((150, 2, 40), (300, 2, 70), (312, 8, 36), (420, 2, 60), (560, 2, 44), (575, 2, 30), (760, 3, 34)): ring(290, 560, r, w, v=v)
+    for a in range(0, 360, 3): r0, r1 = (420, 436 if a % 15 else 450); d.line([((290 + r * math.cos(R(a))) * k, (560 + r * math.sin(R(a))) * k) for r in (r0, r1)], fill=60, width=2)
+    for a, b in ((20, 75), (200, 250)): ring(290, 560, 500, 14, a, b, 34)
+    for px in range(60, W, 120):
+        for py in range(60, H, 120): d.line([(px * k - 8, py * k), (px * k + 8, py * k)], fill=44, width=2); d.line([(px * k, py * k - 8), (px * k, py * k + 8)], fill=44, width=2)
+    d.line([(0, 118 * k), (W * k, 118 * k)], fill=46, width=2)
+    for i in range(12): d.rectangle([(1640 + i * 20) * k, 1046 * k, (1652 + i * 20) * k, 1050 * k], fill=70 if i % 3 else 130)
+    a = np.asarray(ink.resize((W, H), Image.LANCZOS), float)[..., None] / 255; c = c * (1 - a) + np.array([92, 100, 116]) * a; return Image.fromarray(np.uint8(np.clip(c, 0, 255)))
 
 if __name__ == "__main__":
-    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.makedirs(here + "/Assets/UI", exist_ok=True); out = np.zeros((2048, 2048, 4)); out[..., :3] = (.05, .02, .03)
-    for i, n in enumerate(NAMES): out[i // 8 * 256:i // 8 * 256 + 256, i % 8 * 256:i % 8 * 256 + 256] = metal(np.asarray(draw(n).resize((256, 256), Image.LANCZOS), float) / 255)
-    out[1792:, 1792:] = 1                                     # the last field is plain white
-    f = frames(); save(out, here + "/Assets/UI/icons.png"); save(f, here + "/Assets/UI/frames.png")
-    look = Image.new("RGBA", (2048, 1024), (52, 74, 60, 255)); look.alpha_composite(Image.open(here + "/Assets/UI/icons.png").resize((1024, 1024), Image.LANCZOS)); look.alpha_composite(Image.open(here + "/Assets/UI/frames.png").resize((1024, 1024), Image.LANCZOS), (1024, 0)); look.save(here + "/Logs/look.png")
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.makedirs(here + "/Assets/UI", exist_ok=True); mask = Image.new("L", (2048, 2048), 0)
+    for i, n in enumerate(NAMES): mask.paste(draw(n).resize((256, 256), Image.LANCZOS), (i % 8 * 256, i // 8 * 256))
+    assert len(NAMES) <= 50
+    for i, c in enumerate("0123456789/x+"): mask.paste(figure(c), ((50 + i) % 8 * 256, (50 + i) // 8 * 256))
+    mask.paste(255, (1792, 1792, 2048, 2048)); out = Image.new("RGBA", mask.size, (255, 255, 255, 0)); out.putalpha(mask); out.save(here + "/Assets/UI/icons.png"); page().save(here + "/Assets/UI/page.png")
+    look = Image.new("RGBA", (2900, 1024), (40, 44, 52, 255)); look.alpha_composite(out.resize((1024, 1024), Image.LANCZOS)); look.paste(page().resize((1820, 1024)), (1050, 0)); look.save(here + "/Logs/look.png")

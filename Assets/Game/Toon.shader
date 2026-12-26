@@ -34,6 +34,7 @@ Shader "Game/Toon"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
         #include "Noise.hlsl"
+        #include "Light.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         CBUFFER_START(UnityPerMaterial)
         float4 _BaseMap_ST; half4 _Tint, _One, _Shade, _Accent, _Plain, _Rim, _Crack; half _Grade, _Dye, _Void, _Dense, _Eye, _Fighter, _Cutoff, _Line, _Face, _Cover, _Shine, _Painted; float _Front, _Gone; float4 _Stand;
@@ -72,19 +73,19 @@ Shader "Game/Toon"
             return c;
         }
 
-        // One hard shadow, only on what is really turned away.
+        // One soft shadow, only on what is really turned away.
         half Lit(float3 n)
         {
-            float turn = dot(float3(n.xy, -n.z), float3(.5, .62, .6)) + .10, w = fwidth(turn);
+            float turn = dot(float3(n.xy, -n.z), float3(.5, .62, .6)) + .10, w = fwidth(turn) + .16;
             return max(_Face, smoothstep(-w, w, turn));
         }
 
         // Colour in light and shadow: a big plain shadow, a second darker one deep in it, and less light towards the feet.
         half3 Paint(half3 c, float3 n, half lit, float high)
         {
-            float turn = dot(float3(n.xy, -n.z), float3(.5, .62, .6)) + .52, w = fwidth(turn);
+            float turn = dot(float3(n.xy, -n.z), float3(.5, .62, .6)) + .52, w = fwidth(turn) + .20;
             half deep = smoothstep(w, -w, turn) * (1 - _Face);
-            return c * lerp(_Shade.rgb, 1, lit) * lerp(1, half3(.66, .56, .66), deep) * lerp(half3(.80, .70, .70), 1, smoothstep(0, .75, high));
+            return c * lerp(_Shade.rgb, 1, lit) * lerp(1, half3(.84, .78, .84), deep) * lerp(half3(.80, .70, .70), 1, smoothstep(0, .75, high));
         }
 
         // A line wherever one part of the figure lies in front of another, seen from the viewer: chin over neck, nose over cheek, hair over face, arm over body.
@@ -149,13 +150,15 @@ Shader "Game/Toon"
                 half lit = _Fighter > .5 ? Lit(n) : .55 + .12 * step(.6, n.y);
                 half3 o = _Fighter > .5 ? Paint(c.rgb, n, lit, i.w.y) : c.rgb * lerp(_Shade.rgb, 1, lit);
                 // The burning city behind her draws a hard warm edge on the side away from the light.
-                o += _Fighter * (1 - _Void) * (1 - _Face) * step(.70, edge) * step(.30, -face.x) * step(-.5, face.y) * (c.rgb * .9 + .10) * half3(1.7, .62, .20);
+                o += _Fighter * (1 - _Void) * (1 - _Face) * smoothstep(.55, .85, edge) * smoothstep(.15, .45, -face.x) * step(-.5, face.y) * (c.rgb * .9 + .10) * half3(1.0, .50, .28);
                 o += _Fighter * Hot(i.w, n, c.rgb) * (1 - .6 * _Face);
+                // They stand in the same light as the ground: warm near a fire, cool under a cloud.
+                if (_Fighter > .5) { half3 light = Above(float3(_Stand.x, 0, _Stand.y)); o = o * lerp(1, light, .55) + c.rgb * Pools(i.w, n) * lerp(1, .45, _Face) * .75; }
                 half line_ = _Fighter * Contour(i.p);
-                o = lerp(o, c.rgb * half3(.36, .22, .26), line_ * (_Face > .5 ? .75 : .9));
+                o = lerp(o, c.rgb * half3(.36, .22, .26), line_ * (_Face > .5 ? .55 : .42));
                 // Painted light on the hair: one torn band around the head.
                 half band = abs(face.y - .55 + (Noise(i.uv * 16) - .5) * .16);
-                o += _Shine * lit * step(band, .035) * half3(.3, .28, .24);
+                o += _Shine * lit * smoothstep(.09, 0, band) * half3(.20, .19, .17);
 
                 // Void body: almost black, glowing cracks that breathe.
                 half light = dot(c.rgb, half3(.3, .55, .15));
@@ -202,7 +205,7 @@ Shader "Game/Toon"
                 clip(_Line - .01); Left(i.w);
                 if (_Impact > .5) return 1;
                 half4 c = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
-                return half4(MixFog(Recolour(c.rgb) * _Tint.rgb * lerp(half3(.34, .20, .24), half3(.16, .16, .24), _Void), i.fog), 1);
+                return half4(MixFog(Recolour(c.rgb) * _Tint.rgb * lerp(half3(.50, .36, .40), half3(.24, .25, .34), _Void), i.fog), 1);
             }
             ENDHLSL
         }
@@ -253,14 +256,14 @@ Shader "Game/Toon"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            struct V { float4 p : SV_POSITION; float high : TEXCOORD0; };
+            struct V { float4 p : SV_POSITION; float high : TEXCOORD0; float2 at : TEXCOORD1; };
             V vert(float4 p : POSITION)
             {
                 V o; float3 w = TransformObjectToWorld(p.xyz); o.high = w.y;
                 w.x = _Stand.x + (w.x - _Stand.x) + _Stand.z - w.y * .42; w.z += w.y * .55; w.y = .012;
-                o.p = _Fighter > .5 ? TransformWorldToHClip(w) : 0; return o;
+                o.at = w.xz; o.p = _Fighter > .5 ? TransformWorldToHClip(w) : 0; return o;
             }
-            half4 frag(V i) : SV_Target { clip(_Line - .01 + _Face); clip(.5 - _Gone); clip(i.high + .05); return half4(lerp(half3(.34, .24, .30), 1, _Impact), 1); }
+            half4 frag(V i) : SV_Target { clip(_Line - .01 + _Face); clip(.5 - _Gone); clip(i.high + .05); float far = saturate(dot(i.at - _Stand.xy, float2(-.607, .795)) * .85); return half4(1 - (1 - half3(.36, .33, .47)) * lerp(1, .42, far) * lerp(.45, 1, _Air.x), 1); }          // deep at the feet, lighter further away; weak under a grey sky
             ENDHLSL
         }
 

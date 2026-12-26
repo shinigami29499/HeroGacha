@@ -34,7 +34,7 @@ public class Arena : MonoBehaviour
         while (true)
         {
             Round++; Began = Time.unscaledTime; if (Round > Best) Best = Round;
-            Coming = Mathf.Min(4 + Round * 2, 40); bool giant = Round % 5 == 0; Foe.Hard = Mathf.Pow(1.12f, Round - 1); Foe.Fury = 2.2f * Mathf.Pow(1.10f, Round - 1); int sent = 0;
+            Coming = Mathf.Min(4 + Round * 2, 40); bool giant = Round % 5 == 0; Foe.Hard = Mathf.Pow(1.12f, Round - 1); Foe.Fury = 2.5f * Mathf.Pow(1.10f, Round - 1); int sent = 0;
             while (Coming > 0 || Foe.Left > 0)
             {
                 if (Coming > 0 && Foe.Left < Mathf.Min(Crowd, 4 + Round) && !Hero.Beaten) { Send(sent++, giant); giant = false; Coming--; yield return new WaitForSeconds(.22f); }
@@ -51,7 +51,7 @@ public class Arena : MonoBehaviour
         float mid = Hero.One ? Hero.One.transform.position.x : 0, side = (i + Round) % 2 == 0 ? -1 : 1, x = mid + side * (7.5f + i % 3);
         if (Mathf.Abs(x) > Fighter.Edge) x -= side * 2 * (7.5f + i % 3);
         var f = Instantiate(foe, new Vector3(x, 0, Rows[i % Rows.Length]), Quaternion.LookRotation(Vector3.right * Mathf.Sign(mid - x)));
-        f.home = Rows[i % Rows.Length] + i; f.maxHealth = foe.maxHealth * Foe.Hard * (giant ? 6 : 1); if (giant) { f.Giant = true; f.transform.localScale = Vector3.one * 1.45f; } f.gameObject.SetActive(true);
+        f.home = Rows[i % Rows.Length] + i; f.maxHealth = foe.maxHealth * Foe.Hard * (giant ? 6 : 1); f.Thrower = !giant && Round > 1 && i % 4 == 3; if (giant) { f.Giant = true; f.transform.localScale = Vector3.one * 1.45f; } f.gameObject.SetActive(true);
     }
 
     public static void Restart() { Fx.Paused = false; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); }

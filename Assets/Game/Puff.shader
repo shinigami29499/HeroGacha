@@ -28,7 +28,7 @@ Shader "Game/Puff"
                 float left = s * .9 + .30 - old * 1.35, mask = saturate(left / max(fwidth(left) * 1.5, .001)); clip(mask - .02);
                 float turn = dot(n, float3(.5, .62, -.6)) + (s - .5) * .5;
                 half3 smoke = i.c.rgb * lerp(lerp(.50, .74, smoothstep(-.25, .05, turn)), 1, smoothstep(.22, .50, turn));
-                float hot = saturate(1.02 - old * 1.05) * .72 + turn * .22 + (s - .5) * .55;          // it burns until it is gone, no black balls stay behind
+                float hot = saturate(1.02 - old * 1.05) * .74 + turn * .16 + (s - .5) * .25;          // it burns until it is gone, no black balls stay behind
                 half3 fire = Lava(hot);
                 half3 c = lerp(smoke, fire, _Heat);
                 c *= lerp(lerp(.72, .60 + .4 * saturate(hot), _Heat), 1, smoothstep(.12, .42, -n.z));

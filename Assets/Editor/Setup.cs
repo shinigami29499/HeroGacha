@@ -272,8 +272,8 @@ public static class Setup
         var p = ScriptableObject.CreateInstance<VolumeProfile>();
         AssetDatabase.CreateAsset(p, path);
         var tone = p.Add<Tonemapping>(); tone.mode.Override(TonemappingMode.Neutral);
-        var glow = p.Add<Bloom>(); glow.threshold.Override(1); glow.intensity.Override(.3f); glow.scatter.Override(.55f);
-        var grade = p.Add<ColorAdjustments>(); grade.postExposure.Override(.2f); grade.contrast.Override(12); grade.saturation.Override(8);
+        var glow = p.Add<Bloom>(); glow.threshold.Override(.95f); glow.intensity.Override(.85f); glow.scatter.Override(.66f); glow.clamp.Override(3); glow.tint.Override(new Color(1, .86f, .74f)); glow.maxIterations.Override(5);
+        var grade = p.Add<ColorAdjustments>(); grade.postExposure.Override(.2f); grade.contrast.Override(0); grade.saturation.Override(-5);
         var edge = p.Add<Vignette>(); edge.intensity.Override(.2f); edge.smoothness.Override(.55f); edge.color.Override(new Color(.01f, .01f, .03f));
         foreach (var c in p.components) AssetDatabase.AddObjectToAsset(c, p);
         EditorUtility.SetDirty(p);
@@ -342,12 +342,12 @@ public static class Setup
                     m.SetFloat("_Grade", skin && !lash ? 0 : 1);
                     m.SetColor("_Accent", lash ? new Color(.2f, .13f, .22f) : hair ? new Color(.76f, .78f, .89f) : new Color(.78f, .07f, .13f));
                     m.SetColor("_Plain", lash ? new Color(.2f, .13f, .22f) : hair ? new Color(.7f, .72f, .82f) : new Color(.36f, .37f, .44f));
-                    m.SetColor("_Shade", skin ? new Color(.66f, .5f, .62f) : foe ? new Color(.2f, .2f, .3f) : new Color(.36f, .37f, .55f));
+                    m.SetColor("_Shade", skin ? new Color(.80f, .66f, .72f) : foe ? new Color(.30f, .31f, .42f) : new Color(.58f, .57f, .70f));
                     m.SetFloat("_Dense", hair ? .1f : 1); m.SetFloat("_Shine", hair && !foe ? 1 : 0);
                     m.SetColor("_Rim", foe ? new Color(.12f, .8f, .72f, .6f) : new Color(1, .24f, .2f, .85f));
                     m.SetFloat("_Void", foe ? 1 : 0); m.SetColor("_Crack", new Color(.08f, 1.5f, 1.25f));
                     m.SetFloat("_Eye", foe && Regex.IsMatch(old.name, "eye_|eyebase", RegexOptions.IgnoreCase) ? 1 : 0);
-                    m.SetFloat("_Cutoff", cut ? .35f : 0); m.SetFloat("_Line", cut || Regex.IsMatch(old.name, "eye|face", RegexOptions.IgnoreCase) ? 0 : hair ? 1 : .7f);
+                    m.SetFloat("_Cutoff", cut ? .35f : 0); m.SetFloat("_Line", cut || Regex.IsMatch(old.name, "eye|face", RegexOptions.IgnoreCase) ? 0 : hair ? .60f : .45f);
                     m.SetFloat("_Face", Regex.IsMatch(old.name, "face|eye|mouth|cheek", RegexOptions.IgnoreCase) ? 1 : 0);
                 });
             }).ToArray();
@@ -405,10 +405,11 @@ public static class Setup
 
         var game = new GameObject("Game");
         game.AddComponent<TouchPad>();
-        var fx = game.AddComponent<Fx>(); fx.glow = Mat("Glow", "Game/Glow", _ => { }); fx.rock = Mat("Rock", "Game/Rock", _ => { }); fx.cel = Mat("Cel", "Game/Cel", _ => { }); fx.fire = Mat("Fire", "Game/Puff", m => { m.SetFloat("_Heat", 1); m.SetFloat("_Lump", .13f); }); fx.flame = Mat("Fire flame", "Game/Fire", _ => { }); fx.shell = Mat("Barrier", "Game/Shell", _ => { }); fx.molten = Mat("Molten", "Game/Molten", _ => { }); fx.dome = Mat("Dome", "Game/Dome", _ => { }); fx.crack = Mat("Crack", "Game/Crack", _ => { }); fx.soft = Mat("Soft", "Game/Soft", _ => { }); fx.puff = Mat("Puff", "Game/Puff", m => m.SetFloat("_Lump", .05f));
+        var fx = game.AddComponent<Fx>(); fx.glow = Mat("Glow", "Game/Glow", _ => { }); fx.rock = Mat("Rock", "Game/Rock", _ => { }); fx.cel = Mat("Cel", "Game/Cel", _ => { }); fx.fume = Mat("Smoke", "Game/Smoke", _ => { }); fx.fire = Mat("Fire", "Game/Puff", m => { m.SetFloat("_Heat", 1); m.SetFloat("_Lump", .13f); }); fx.flame = Mat("Fire flame", "Game/Fire", _ => { }); fx.shell = Mat("Barrier", "Game/Shell", _ => { }); fx.molten = Mat("Molten", "Game/Molten", _ => { }); fx.dome = Mat("Dome", "Game/Dome", _ => { }); fx.crack = Mat("Crack", "Game/Crack", _ => { }); fx.soft = Mat("Soft", "Game/Soft", _ => { }); fx.puff = Mat("Puff", "Game/Puff", m => m.SetFloat("_Lump", .05f));
+        var weather = game.AddComponent<Weather>(); weather.drops = Mat("Rain", "Game/Rain", _ => { }); weather.bolt = Mat("Bolt", "Game/Bolt", _ => { });
         var arena = game.AddComponent<Arena>(); arena.foe = foe; arena.hero = hero;
         if (!File.Exists(Faces.Path)) Faces.Sheet();
-        var hud = game.AddComponent<Hud>(); hud.icons = Faces.Load("Assets/UI/icons.png"); hud.faces = Faces.Load(Faces.Path); hud.frames = Faces.Load("Assets/UI/frames.png"); hud.skills = Faces.Load("Assets/UI/skills.png"); hud.heavy = AssetDatabase.LoadAssetAtPath<Font>("Assets/UI/Fonts/Roboto-Black.ttf"); hud.plain = AssetDatabase.LoadAssetAtPath<Font>("Assets/UI/Fonts/Roboto-Medium.ttf");
+        var hud = game.AddComponent<Hud>(); hud.icons = Faces.Load("Assets/UI/icons.png"); hud.faces = Faces.Load(Faces.Path); hud.page = Faces.Load("Assets/UI/page.png"); hud.plates = Mat("Slab", "Game/Slab", _ => { }); hud.skills = Faces.Load("Assets/UI/skills.png"); hud.heavy = AssetDatabase.LoadAssetAtPath<Font>("Assets/UI/Fonts/Roboto-Bold.ttf"); hud.plain = AssetDatabase.LoadAssetAtPath<Font>("Assets/UI/Fonts/Roboto-Medium.ttf");
 
         const string path = "Assets/Scenes/Fight.unity";
         EditorSceneManager.SaveScene(scene, path);

@@ -198,6 +198,9 @@ public class Poser
     readonly Dictionary<HumanBodyBones, Quaternion> was = new();
 
     /// <summary>share: how much of the recorded pose is replaced. lift: metres off the floor.</summary>
+    /// <summary>A speed over the floor as the poses count: x towards the enemy, z towards the viewer, in leg lengths.</summary>
+    public Vector3 Along(Vector3 v) { var ahead = root.forward; var near = East ? Vector3.Cross(Vector3.up, ahead) : Vector3.Cross(ahead, Vector3.up); return new Vector3(Vector3.Dot(v, ahead), 0, Vector3.Dot(v, near)) / leg; }
+
     public void Apply(Pose p, float share, float lift)
     {
         if (share <= 0) return;

@@ -61,7 +61,7 @@ public class Fighter : MonoBehaviour
     protected virtual void Awake()
     {
         body = GetComponent<Animator>();
-        walker = GetComponent<CharacterController>();
+        walker = GetComponent<CharacterController>(); walker.detectCollisions = false;          // nobody is a wall for others, least of all the fallen; Apart keeps bodies apart softly
         body.applyRootMotion = false;
         Health = maxHealth;
         head = body.GetBoneTransform(HumanBodyBones.Head); neck = body.GetBoneTransform(HumanBodyBones.Neck);
@@ -253,7 +253,7 @@ public class Fighter : MonoBehaviour
         bool own = blow != null || goal != null;
         posed = freeze > 0 && own && posed > 0 && blow == null ? 1 : Mathf.MoveTowards(posed, own ? 1 : 0, dt * (own ? blow != null ? 26 : 15 : 8));
         if (posed <= 0) { pose = Poses.Guard; hips.position += Vector3.up * lift; return; }
-        poser.Apply(pose, Mathf.SmoothStep(0, 1, posed), lift);
+        poser.Apply(blow == null && current == "idle" ? Stepping(pose) : pose, Mathf.SmoothStep(0, 1, posed), lift);
         if (blow == null) return;
         // The hitting hand or foot comes towards us: it grows, and the limb gets longer than it is.
         Throw(blow, out float out_); out_ *= strike.heavy ? 1 : .75f; if (out_ <= .01f || blow.part is Blow.Part.LeadKnee or Blow.Part.RearKnee) return;
@@ -279,6 +279,18 @@ public class Fighter : MonoBehaviour
         // A kick comes back over its chamber, not straight down.
         return b.way != null && b.part is Blow.Part.LeadFoot or Blow.Part.RearFoot ? let < .45f ? Pose.Mix(out_, b.way, let / .45f) : Pose.Mix(b.way, Poses.Guard, (let - .45f) / .55f) : Pose.Mix(out_, Poses.Guard, let);
     }
+
+    Vector3 drift; float gait;                        // smoothed speed of the footwork; place in the step, 0..1
+    /// <summary>Footwork: in the stance the feet really step where the body goes, forwards, backwards and sideways. The foot on the floor stays where it is, the other one is lifted and set down ahead.</summary>
+    Pose Stepping(Pose at)
+    {
+        float dt = Time.deltaTime; drift = Vector3.Lerp(drift, stroll, 1 - Mathf.Exp(-12 * dt)); var v = poser.Along(drift); float speed = v.magnitude; if (speed < .25f) return at;
+        const float stand = .58f; float time = Mathf.Clamp(.95f / (speed * stand), .22f, .52f); gait = (gait + dt / time) % 1; var p = Pose.Mix(at, at, 0); var way = v * (time * stand); float part = Mathf.Clamp01(speed / .9f);
+        Vector3 Foot(float u) { u %= 1; if (u < stand) return way * (.5f - u / stand); float s = (u - stand) / (1 - stand); return way * (Mathf.SmoothStep(0, 1, s) - .5f) + Vector3.up * (Mathf.Sin(s * Mathf.PI) * .17f * part); }
+        p.leadFoot += Foot(gait); p.rearFoot += Foot(gait + .5f); p.hip.y += (.02f * Mathf.Cos(gait * 4 * Mathf.PI) - .03f) * part; p.chest += 3 * part; p.roll += Mathf.Clamp(v.z * 1.4f, -5, 5);
+        return p;
+    }
+    Vector3 stroll;                                   // where the body goes by itself this picture
 
     Pose Sway()
     {
@@ -530,7 +542,7 @@ public class Fighter : MonoBehaviour
             if (fall <= 0) fall = -1;
         }
         if (flying && push.magnitude > 3) Bowl();
-        var go = walk + push; go.y = 0;
+        stroll = move == null && !flying ? walk : Vector3.zero; var go = walk + push; go.y = 0;
         if (!Safe) go += Apart();
         walker.Move((go + Vector3.up * fall) * dt);
         var at = transform.position; transform.position = new Vector3(Mathf.Clamp(at.x, -Edge, Edge), at.y, Mathf.Clamp(at.z, Front_, Back));
@@ -544,7 +556,7 @@ public class Fighter : MonoBehaviour
         {
             if (f == this || !f.Alive || f.Safe || f.flying || f.GetType() != GetType()) continue;
             var d = Flat(f.transform.position - transform.position);
-            if (d.magnitude > .6f || Vector3.Dot(d, push) < 0) continue;
+            if (d.magnitude > .42f || Vector3.Dot(d, push) < 0) continue;
             f.Cancel(); f.push = push * .7f; f.launch = 2.4f; f.flying = true; f.bounced = true; f.stun = Mathf.Max(f.stun, .7f);
             f.current = null; f.Play("react", .03f, .0001f);
             push *= .5f;
@@ -558,11 +570,30 @@ public class Fighter : MonoBehaviour
         var v = Vector3.zero;
         foreach (var f in All)
         {
-            if (f == this || !f.Alive || f.Safe) continue;
-            var d = Flat(transform.position - f.transform.position); float far = d.magnitude, room = f.GetType() == GetType() ? .95f : .66f;
-            if (far < room) v += (far < .01f ? Vector3.forward * (All.IndexOf(this) > All.IndexOf(f) ? 1 : -1) : d / far) * ((room - far) * 14);
+            if (f == this || !f.Alive || f.Safe || f.flying || flying) continue;
+            var d = Flat(transform.position - f.transform.position); float far = d.magnitude, room = f.GetType() == GetType() ? .80f : .52f;
+            if (far < room) v += (far < .01f ? Vector3.forward * (All.IndexOf(this) > All.IndexOf(f) ? 1 : -1) : d / far) * ((room - far) * 6);
         }
         return v;
+    }
+
+    /// <summary>Two who fight each other never stand still: they circle, come closer, draw back. to: the way to the other; wide: how far apart they want to be.</summary>
+    protected Vector3 Circle(Vector3 to, float spin, float wide, float speed)
+    {
+        float t = Time.time + home * 3.7f, far = to.magnitude; if (far < .01f) return Vector3.zero; wide += .30f * Mathf.Sin(t * 1.9f) + .12f * Mathf.Sin(t * 4.3f); to /= far;
+        return Vector3.ClampMagnitude(to * Mathf.Clamp((far - wide) * 2.6f, -1.7f, 2.2f) + Vector3.Cross(Vector3.up, to) * (spin * speed * (1 + .35f * Mathf.Sin(t * 1.3f))), 1.95f);
+    }
+
+    /// <summary>How those who fight from afar move: away from everybody who comes near, not into a corner, and only as close to the target as they need to be. 0..1 of the full speed.</summary>
+    protected Vector3 Aloof(Fighter target, float reach)
+    {
+        var v = Vector3.zero; float near = 99; var at = transform.position;
+        foreach (var f in All) { if (!f.Alive || f.GetType() == GetType()) continue; var d = Flat(at - f.transform.position); float far = Mathf.Max(.5f, d.magnitude); near = Mathf.Min(near, far); if (far < reach * .85f) v += d / far * (1 / far); }
+        float gap = target ? Flat(target.transform.position - at).magnitude : 0; if (gap > reach) v += Flat(target.transform.position - at) / gap * Mathf.Min(1, gap - reach); else if (near > reach * .85f) return Vector3.zero;
+        // Walls push back; whoever is cornered slips out along them.
+        float side = Mathf.InverseLerp(Edge - 3, Edge - .3f, Mathf.Abs(at.x)), deep = at.z > (Front_ + Back) / 2 ? Mathf.InverseLerp(Back - 1, Back, at.z) : -Mathf.InverseLerp(Front_ + 1, Front_, at.z);
+        v.x -= Mathf.Sign(at.x) * side * 1.1f; v.z -= deep * .7f; if (side > .5f && near < 3) v.z += (at.z > .3f ? -1 : 1) * side * .8f;
+        return v.magnitude < .12f ? Vector3.zero : Vector3.ClampMagnitude(v * 2.4f, 1);
     }
 
     /// <summary>Along the floor.</summary>

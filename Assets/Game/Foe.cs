@@ -25,11 +25,14 @@ public class Foe : Fighter
     public static float Hard = 1, Fury = 1; public bool Giant { get; set; }       // how much health and how much damage this round brings
 
     Hero prey; float look_;                           // whom it is after
-    /// <summary>The nearest hero; a knight draws them on.</summary>
+    public Hero Prey => prey;
+    /// <summary>Fights from afar: keeps away and throws stars.</summary>
+    public bool Thrower;
+    /// <summary>Everybody looks for an own opponent: near, not yet taken by others, best the one who is after this one too. A knight draws them on.</summary>
     Hero Pick()
     {
         Hero best = null; float least = 1e9f;
-        foreach (var h in Hero.Team) if (h.Alive) { float v = Flat(h.transform.position - transform.position).magnitude - (h.job == Job.Knight ? 2.4f : 0) - (h == prey ? .7f : 0); if (v < least) { least = v; best = h; } }
+        foreach (var h in Hero.Team) if (h.Alive) { float v = Flat(h.transform.position - transform.position).magnitude - (h.job == Job.Knight ? 2.4f : 0) - (h == prey ? 1.5f : 0) - (h.Chosen == this ? 1.2f : 0); foreach (var f in All) if (f != this && f is Foe o && o.Alive && o.prey == h) v += 1.1f; if (v < least) { least = v; best = h; } }
         return best ? best : prey ? prey : Hero.One;
     }
 
@@ -63,7 +66,7 @@ public class Foe : Fighter
     }
 
     /// <summary>Throws a star at her.</summary>
-    public void Shoot() { shoot = Random.Range(4.5f, 8f); quiet = Time.time + 2; if (!Alive || Stunned) return; Fx.Warn(transform.position + Vector3.up * 1.5f); Cancel(); target = null; Begin(Throw); }
+    public void Shoot() { shoot = Thrower ? Random.Range(2.2f, 3.4f) : Random.Range(6f, 10f); quiet = Time.time + (Thrower ? .8f : 2); if (!Alive || Stunned) return; Fx.Warn(transform.position + Vector3.up * 1.5f); Cancel(); target = null; Begin(Throw); }
 
     protected override void Struck(Strike s) { if (s.art == Art.Wave && prey) prey.StartCoroutine(Fly(this)); }
 
@@ -110,26 +113,28 @@ public class Foe : Fighter
         if (guard > 0) { if (Tick(Vector3.zero)) body.speed = .05f; return; }
         if (hero.Alive && !Stunned && move == null)
         {
-            // Wait a step away, come close only to strike; those behind another enemy stay further back.
-            float keep = wait > .35f ? 2.5f : 1.9f;
+            // A step away while waiting, close only to strike. Several around one hero spread out; the third and later ones wait in a second ring.
+            float keep = wait > .35f ? 2.05f : 1.55f, spin = hero.Spin; int ahead = 0;
             foreach (var f in All)
-                if (f != this && f is Foe && f.Alive && Vector3.Angle(f.transform.position - hero.transform.position, -to) < 40 && Flat(f.transform.position - hero.transform.position).magnitude < far) keep += .8f;
-            if (far > keep + .1f) walk = to.normalized * (far > keep + 1 ? 3.4f : 2.2f);
-            // Those who wait walk around her, so they come from all sides.
-            else if (wait > .5f) walk = Vector3.Cross(Vector3.up, to.normalized) * (Mathf.Sin(home * 5) > 0 ? .7f : -.7f);
+            {
+                if (f == this || f is not Foe o || !o.Alive || o.prey != hero) continue; var d = Flat(o.transform.position - hero.transform.position); if (d.magnitude < far - .15f) ahead++;
+                float angle = Vector3.SignedAngle(-to, d, Vector3.up); if (Mathf.Abs(angle) < 75) spin -= Mathf.Sign(angle) * (1 - Mathf.Abs(angle) / 75) * 1.7f;
+            }
+            if (ahead > 1) keep += 1.1f;
+            if (Thrower) walk = Aloof(hero, 5.4f) * 3.1f; else if (far > keep + 1.2f) walk = to.normalized * 3.6f; else walk = Circle(to, spin, keep, 1.15f);
             if (walk.sqrMagnitude > 4) Head(walk); else Face(to);
         }
         if (!Tick(walk)) return;
         wait -= Time.deltaTime;
-        if (hero.Alive && far < 2.3f && wait <= 0)
+        if (hero.Alive && far < 2.3f && wait <= 0 && (!Thrower || far < 1.4f))
         {
-            wait = Random.Range(.9f, 2f); Fx.Warn(transform.position + Vector3.up * 1.4f); target = hero;
+            wait = Random.Range(.8f, 1.7f); Fx.Warn(transform.position + Vector3.up * 1.4f); target = hero;
             if (blow < 0) blow = Random.Range(0, Blows.Length);
             var s = Blows[blow++ % Blows.Length]; if (!Has(s.name)) s.name = "hit3"; s.damage *= Fury * (Giant ? 1.4f : 1); if (Giant) { s.heavy = true; s.windup *= 1.25f; }
             s.step = Mathf.Clamp(far - Reach(s.name) - .22f, 0, 1.7f);
             Begin(s); return;
         }
-        if (hero.Alive && far is > 2.2f and < 5.5f && shoot <= 0 && Time.time > quiet) { Shoot(); return; }
+        if (hero.Alive && far > 2.2f && far < (Thrower ? 7 : 5.5f) && shoot <= 0 && Time.time > quiet) { Shoot(); return; }
         Play(walk.sqrMagnitude > 4 ? "run" : !hero.Alive && Has("win") ? "win" : "idle", .15f);
     }
 }

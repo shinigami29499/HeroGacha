@@ -85,19 +85,27 @@ public class Autopilot : MonoBehaviour
         IEnumerator Shot(string name) { yield return null; yield return null; ScreenCapture.CaptureScreenshot(folder + "/" + name + ".png"); yield return null; yield return null; }
         Hero.Auto = false; Fx.Speed = 1; var third = Hero.Team[2]; string s = At("face2"); yield return null; log.WriteLine($"{s}, leader {Hero.One.name}");
         while (Foe.Left < 2) yield return null; third.Ignite(FindAnyObjectByType<Foe>(), .4f, 170); for (int i = 0; i < 30; i++) yield return null; log.WriteLine($"burnt down to {third.Health:0}");
-        while (third.Wait > 0 || third.Guarding) yield return null; s = At("skill2"); for (int i = 0; i < 24; i++) yield return null; log.WriteLine($"{s}, guard {third.Guarding}, wait {third.Wait:0.0}"); yield return Shot("dome");
+        while (third.Wait > 0 || third.Guarding) yield return null; s = At("skill2"); yield return null; log.WriteLine($"{s}, must do nothing: guard {third.Guarding}"); for (int i = 0; i < 260 && !third.Guarding; i++) { third.Hurt(FindAnyObjectByType<Foe>(), new Fighter.Strike { damage = 1, push = 1 }, third.transform.position + Vector3.up * .7f); yield return null; }
+        for (int i = 0; i < 24; i++) yield return null; log.WriteLine($"triggered by a blow, guard {third.Guarding}, wait {third.Wait:0.0}"); yield return Shot("dome");
         s = At("great2"); yield return null; yield return null; log.WriteLine($"{s} without mana, calls {Hero.Calls}"); while (third.Guarding) yield return null; for (int i = 0; i < 26; i++) yield return null; yield return Shot("heal"); for (int i = 0; i < 26; i++) yield return null; yield return Shot("heal2"); log.WriteLine($"after the dome {third.Health:0}"); third.Fill(); yield return null; At("great2"); for (int i = 0; i < 40; i++) yield return null; log.WriteLine($"with mana: caller {(Hero.Caller ? Hero.Caller.name : "none")}, calls {Hero.Calls}, mana {third.Power * 100:0}"); yield return Shot("ultimate");
         s = At("speed"); yield return null; log.WriteLine($"{s} {Fx.Speed}"); s = At("auto"); yield return null; log.WriteLine($"{s} {Hero.Auto}");
         s = At("pause"); yield return Shot("pause"); float held = Time.time; for (int i = 0; i < 10; i++) yield return null; log.WriteLine($"{s} {Fx.Paused}, time stands {Mathf.Approximately(held, Time.time)}");
-        s = At("heroes"); yield return Shot("heroes"); log.WriteLine(s); s = At("back"); yield return null; log.WriteLine(s); s = At("resume"); yield return null; yield return null; log.WriteLine($"{s}, paused {Fx.Paused}, time scale {Time.timeScale}");
+        bool shook = FollowCam.Shaking; s = At("shake"); yield return null; log.WriteLine($"{s}, shaking {shook} to {FollowCam.Shaking}"); At("shake"); yield return null; int sky = Weather.Kind; for (int k = 0; k < 4; k++) { s = At("weather" + k); yield return null; log.WriteLine($"{s}, weather {Weather.Names[Weather.Kind]}"); if (k == 2) yield return Shot("pause-storm"); At("resume"); for (int i = 0; i < 40; i++) { if (i == 20) Weather.Thunder(); yield return null; } yield return Shot("weather" + k); At("pause"); yield return null; }
+        Weather.Set(sky); s = At("heroes"); yield return Shot("heroes"); log.WriteLine(s); s = At("back"); yield return null; log.WriteLine(s); s = At("resume"); yield return null; yield return null; log.WriteLine($"{s}, paused {Fx.Paused}, time scale {Time.timeScale}");
         TouchPad.Glass = Vector2.right; yield return null; yield return null; log.WriteLine($"stick {TouchPad.Stick}"); TouchPad.Glass = Vector2.zero;
         Hero.Auto = true; Fx.Speed = 2; int round = 0; var low = new System.Collections.Generic.Dictionary<Hero, float>(); float start = Time.realtimeSinceStartup, healed = 0; Time.captureFramerate = 30; foreach (var h in Hero.Team) h.Got += v => healed += v;
+        float farSum = 0, nearSum = 0; int farN = 0, nearN = 0;          // how far throwers and the others stay from the nearest hero
         while (!Hero.Beaten && Time.realtimeSinceStartup - start < 26)
         {
+            foreach (var x in Fighter.All)
+            {
+                if (x is not Foe f || !f.Alive || Mathf.Abs(f.transform.position.x) > Fighter.Edge) continue; float d = 99; foreach (var h in Hero.Team) if (h.Alive) d = Mathf.Min(d, (h.transform.position - f.transform.position).magnitude); if (d > 9) continue;
+                if (f.Thrower) { farSum += d; farN++; } else { nearSum += d; nearN++; }
+            }
             if (Arena.Round != round) { round = Arena.Round; if (round == 3) Arena.Jump(late); log.WriteLine($"round {round} at {Time.time:0} s, lowest {Hero.Team.ConvertAll(h => low.TryGetValue(h, out var v) ? v : 130).ConvertAll(v => v.ToString("0")).Aggregate((a, b) => a + " " + b)}: " + string.Join(" ", Hero.Team.ConvertAll(h => $"{h.Health:0}")) + $", calls {Hero.Calls} blocks {Hero.Blocks} dodges {Hero.Dodges} counters {Hero.Counters} healed {healed:0}"); }
             if (Arena.Round != round) low.Clear(); foreach (var h in Hero.Team) low[h] = Mathf.Min(low.TryGetValue(h, out var v) ? v : 999, h.Health); yield return null;
         }
-        log.WriteLine($"end: round {Arena.Round}, beaten {Hero.Beaten}, {Time.time:0} s of play"); Arena.Forget(before); Hud.SetAuto(auto); Fx.Speed = speed; Time.captureFramerate = 0;
+        log.WriteLine($"throwers stay {farSum / Mathf.Max(1, farN):0.0} m away, the others {nearSum / Mathf.Max(1, nearN):0.0} m"); log.WriteLine($"end: round {Arena.Round}, beaten {Hero.Beaten}, {Time.time:0} s of play"); Arena.Forget(before); Hud.SetAuto(auto); Fx.Speed = speed; Time.captureFramerate = 0;
         if (Hero.Beaten) { for (float t = 0; t < 2.6f; t += Time.unscaledDeltaTime) yield return null; yield return Shot("end"); s = At("again"); yield return null; yield return null; yield return null; log.WriteLine($"{s}, round {Arena.Round}, heroes {Hero.Team.Count}, alive {!Hero.Beaten}"); }
         File.WriteAllText(folder + "/log.txt", log.ToString());
     }
@@ -144,7 +152,7 @@ public class Autopilot : MonoBehaviour
     {
         Directory.CreateDirectory(folder);
         Time.captureFramerate = 60;                   // every picture is exactly 1/60 s of play
-        var log = new StringWriter(); int before = Arena.Best;
+        var log = new StringWriter(); int before = Arena.Best, sky = Weather.Kind;
         for (int f = 0; f < (combo ? 660 : 1420); f++)
         {
             var hero = Hero.One;
@@ -153,6 +161,7 @@ public class Autopilot : MonoBehaviour
                 sunk.TryGetValue(hero.Showing, out var was); sunk[hero.Showing] = Mathf.Max(was, hero.Sunk);
                 Fighter near = null; float best = 99;
                 foreach (var x in Fighter.All) if (x is Foe && x.Alive && (x.transform.position - hero.transform.position).magnitude is var d && d < best) { best = d; near = x; }
+                if (!combo && f % 270 == 0) Weather.Set(f / 270 % 4); if (!combo && f == 700) Weather.Thunder();          // every weather is seen once
                 TouchPad.Demo = Vector2.zero;                                      // she fights by herself; here only the moments that must be seen are called
                 if (f == 1) { Hero.Plain = combo; Hero.Auto = !combo; Fx.Speed = 1; if (combo) foreach (var h in Hero.Team) if (h != hero) Destroy(h.gameObject); }
                 if (!combo && f == 60) hero.Fill(); if (!combo && f == 1080) Hud.Open("pause"); if (!combo && f == 1100) Hud.Open("heroes"); if (!combo && f == 1120) Hud.Open("");
@@ -169,7 +178,7 @@ public class Autopilot : MonoBehaviour
             yield return null;
         }
         foreach (var s in sunk) log.WriteLine($"soles below the floor before lifting: {s.Key} {s.Value * 100:0.0} cm");
-        Arena.Forget(before); ScreenCapture.CaptureScreenshot(folder + "/end.png"); yield return null; yield return null;
+        Weather.Set(sky); Arena.Forget(before); ScreenCapture.CaptureScreenshot(folder + "/end.png"); yield return null; yield return null;
         File.WriteAllText(folder + "/log.txt", log.ToString());
         Time.captureFramerate = 0;
         TouchPad.Demo = Vector2.zero;

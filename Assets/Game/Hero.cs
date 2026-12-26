@@ -299,9 +299,6 @@ public class Hero : Fighter
     /// <summary>The player wants the ultimate now.</summary>
     public void Ask() { if (Ready) asked = true; }
 
-    /// <summary>The player wants the skill now.</summary>
-    public void Use() { if (Alive && Wait <= 0 && !casting && guard < 0 && Kit.second == Kit.Second.Dome) Raise(null); }
-
     void Cast(Fighter foe)
     {
         Cancel(); Power = 0; chain = 0; guard = -1; roll = 0; asked = false; casting = Safe = true; Caller = this; CalledAt = Time.unscaledTime; called = Time.time; Calls++;
@@ -324,11 +321,19 @@ public class Hero : Fighter
 
     // ---------------------------------------------------------------- every picture
 
-    /// <summary>Whom she fights: the nearest, the assassin the weakest. Not all go for the same one.</summary>
+    public Fighter Chosen => chosen;
+    /// <summary>Which way she and her opponents circle now: 1 or -1. Changes every few seconds and at the edge of the court.</summary>
+    public float Spin { get; private set; } = 1; float swap; float breath;          // breath: seconds of footwork before the next chain
+    void Turn(Vector3 going)
+    {
+        float z = transform.position.z; swap -= Time.deltaTime; bool edge = z > Back - .25f && going.z > .2f || z < Front_ + .25f && going.z < -.2f; if (swap > 0 && !(edge && swap < 2.4f)) return; Spin = -Spin; swap = Random.Range(2.2f, 4.5f);
+    }
+
+    /// <summary>Whom she fights: the nearest one that is not taken yet, best the one who is after her; the assassin the weakest.</summary>
     Fighter Pick()
     {
         Fighter best = null; float least = 1e9f;
-        foreach (var f in All) if (f is Foe && f.Alive) { float d = Flat(f.transform.position - transform.position).magnitude, v = job == Job.Assassin ? f.Health * .06f + d : d - (f == chosen ? .6f : 0); foreach (var h in Team) if (h != this && h.chosen == f && h.Alive) v += .9f; if (v < least) { least = v; best = f; } }
+        foreach (var f in All) if (f is Foe && f.Alive) { float d = Flat(f.transform.position - transform.position).magnitude, v = job == Job.Assassin ? f.Health * .06f + d : d - (f == chosen ? 1.2f : 0) - (((Foe)f).Prey == this ? .9f : 0); foreach (var h in Team) if (h != this && h.chosen == f && h.Alive) v += 1.3f; if (this != One && One) v += Mathf.Max(0, Flat(f.transform.position - One.transform.position).magnitude - 4) * .8f; if (v < least) { least = v; best = f; } }
         return best;
     }
 
@@ -361,12 +366,12 @@ public class Hero : Fighter
         if ((look_ -= dt) < 0 || !chosen || !chosen.Alive) { look_ = .4f; chosen = Pick(); }
         var foe = chosen; var to = foe ? Flat(foe.transform.position - transform.position) : Vector3.zero; float far = to.magnitude;
         // The stick leads the leader; everybody else goes where the class wants to be.
-        var stick = leads ? TouchPad.Stick : Vector2.zero; bool led = stick.magnitude > .25f; float keep = Kit.Far ? Kit.reach * .86f : 2.1f; var dir = Vector3.zero;
+        var stick = leads ? TouchPad.Stick : Vector2.zero; bool led = stick.magnitude > .25f; float keep = Kit.Far ? Kit.reach * .86f : 2.1f; var dir = Vector3.zero; var step = Vector3.zero;
         if (led) dir = TouchPad.World(stick) * Mathf.Max(.6f, stick.magnitude);
-        else if (foe && !Plain | leads) { if (far > keep) dir = to.normalized; else if (Kit.Far && far < 2.4f && next > .1f) dir = Vector3.ClampMagnitude(-to.normalized + Vector3.back * (transform.position.z * .25f), 1) * .8f; }
+        else if (foe && !Plain | leads) { if (Kit.Far) dir = Aloof(foe, keep); else if (breath > 0 && far < 3.4f) step = Circle(to, Spin, 1.75f, 1.35f); else if (far > keep) dir = to.normalized; }
         else if (!leads && One && One.Alive) { var spot = One.transform.position + new Vector3(Spots[Place % 7].x, 0, Spots[Place % 7].y) * 1.0f; spot.z = Mathf.Clamp(spot.z, Front_ + .2f, Back - .2f); var gap = Flat(spot - transform.position); if (gap.magnitude > (current == "run" ? .15f : .7f)) dir = Vector3.ClampMagnitude(gap * 1.5f, 1); }
-        if (guard >= 0) dir = Vector3.zero;
-        bool free = Tick(dir * Kit.pace);
+        if (guard >= 0) dir = step = Vector3.zero;
+        Turn(step); if (move == null) breath -= dt; bool free = Tick(dir * Kit.pace + step);
         if (!Alive || Stunned) { chain = 0; answering = false; if (job != Job.Assassin) casting = false; if (!Alive) { guard = -1; casting = asked = false; } return; }
         if (job == Job.Assassin && casting) return;
 
@@ -385,14 +390,16 @@ public class Hero : Fighter
         if (!Plain && Wait <= 0) Second(foe, far);
         if (roll > 0) return;
         if (foe && !answering && next <= 0 && Kit.Far && far < Kit.reach && !led) { next = Kit.interval / Haste; Attack(Shoot_, foe); return; }
-        if (foe && !answering && next <= 0 && !Kit.Far && (!led || free && far < 1.6f))
+        if (foe && !answering && next <= 0 && breath <= 0 && !Kit.Far && (!led || free && far < 1.6f))
         {
             // A long run ends in a flying knee, otherwise the next blow of the chain.
             if (free && running > .30f && far < 3.1f && far > 1.5f) { chain = 0; Flights++; running = 0; next = Kit.interval / Haste; Attack(Flying, foe); return; }
             if (far < 2.35f)
             {
                 if (idle > 1.2f) chain = 0; else if (++chain >= Combo.Length) { chain = 0; kicks = !kicks; }
-                running = 0; next = Kit.interval / Haste; Attack(kicks && chain >= 2 ? Kicks[chain - 2] : Combo[chain], foe); return;
+                running = 0; next = Kit.interval / Haste; Attack(kicks && chain >= 2 ? Kicks[chain - 2] : Combo[chain], foe);
+                // After a chain, now and then in the middle of it, both step around each other before it goes on.
+                if (!Plain && Foe.Left > 0) breath = chain == Combo.Length - 1 ? Random.Range(.7f, 1.15f) : chain == 1 && Random.value < .4f ? Random.Range(.35f, .6f) : 0; return;
             }
         }
         if (!free) return;

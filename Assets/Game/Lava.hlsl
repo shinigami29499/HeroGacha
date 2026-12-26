@@ -2,10 +2,11 @@
 // Deep red, red, orange, yellow, cream; little blue, or bright places turn pink.
 #ifndef GAME_LAVA
 #define GAME_LAVA
+// The steps melt into each other and lie close together: a flame is one glowing body, not rings of colour.
 half3 Lava(float h)
 {
-    half3 c = lerp(half3(.24, .012, .008), half3(.82, .055, .012), smoothstep(0, .24, h));
-    c = lerp(c, half3(1.28, .24, .018), smoothstep(.24, .44, h)); c = lerp(c, half3(1.62, .66, .06), smoothstep(.46, .66, h)); return lerp(c, half3(2.0, 1.50, .52), smoothstep(.74, .96, h));
+    half3 c = lerp(half3(.62, .04, .015), half3(1.10, .13, .02), smoothstep(-.05, .32, h));
+    c = lerp(c, half3(1.45, .34, .03), smoothstep(.20, .62, h)); c = lerp(c, half3(1.66, .76, .08), smoothstep(.50, .90, h)); return lerp(c, half3(1.9, 1.36, .40), smoothstep(.80, 1.12, h));
 }
 // The same steps for healing: moss, leaf, spring green, pale gold.
 half3 Leaf(float h)

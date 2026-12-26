@@ -139,7 +139,7 @@ Shader "Game/Cel"
                 else
                 {
                     float2 d = i.uv * 2 - 1; float r = length(d), ray = exp(-abs(d.x) * 26) * exp(-abs(d.y) * 2.6) + exp(-abs(d.y) * 26) * exp(-abs(d.x) * 2.6);
-                    float left = (1 - a) * (1 - a); m = (exp(-r * r * 9) * .8 + ray * _Burst.w) * left * smoothstep(1, .7, r); h = saturate(m * 1.5 + .2); half3 c = Heat(h) * m; return half4(lerp(c, m, _Impact), m * .55);
+                    float left = (1 - a) * (1 - a); m = (exp(-r * r * 6) * .55 + ray * _Burst.w * .6) * smoothstep(0, .25, a) * left * smoothstep(1, .5, r); h = saturate(m * 1.5 + .2); half3 c = Heat(h) * m; return half4(lerp(c, m, _Impact), m * .55);
                 }
                 // Drawn like the figures: a dark line around every shape, a shadow on the side away from the light. Loose sparks, wind and thin strands stay without.
                 m = saturate(m); half ink = kind < 4.5 ? 1 : kind < 5.5 ? 0 : kind < 6.5 ? 1 : kind < 7.5 ? 1 : kind < 9.5 ? .85 : kind < 10.5 ? .45 : kind < 11.5 ? 0 : kind < 12.5 ? .6 : kind < 13.5 ? 0 : 1;
@@ -148,7 +148,7 @@ Shader "Game/Cel"
                 half line_ = ink * (1 - smoothstep(wide, wide + 1, d)), full = lerp(m, saturate(d + .5) * saturate(.30 + m * 1.7), ink);
                 float3 nn = normalize(i.n); if (dot(nn, i.to) < 0) nn = -nn;
                 float under = max(smoothstep(.15, .75, dot(normalize(grow + 1e-6), float2(.63, .78))) * (1 - smoothstep(.30, .80, m)), .55 * (1 - smoothstep(-.35, .15, dot(nn, normalize(float3(.5, .62, -.6))))));
-                half3 c = lerp(Heat(h), Second(h), saturate(cold)); c = lerp(c, c * half3(.52, .30, .40), under * .85 * ink * (1 - smoothstep(.74, .96, h))); c = lerp(c, _Edge.r > _Edge.g ? Lava(.10) : _Edge.rgb * .50, line_ * .92);
+                half3 c = lerp(Heat(h), Second(h), saturate(cold)); c = lerp(c, c * half3(.72, .50, .50), under * .35 * ink * (1 - smoothstep(.74, .96, h))); c = lerp(c, _Edge.r > _Edge.g ? Lava(.10) : _Edge.rgb * .50, line_ * .22);
                 return half4(lerp(c, 1, _Impact) * full, full);
             }
             ENDHLSL
