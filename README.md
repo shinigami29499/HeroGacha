@@ -26,6 +26,8 @@ Made in Google Flow on 26 December 2026 with Nano Banana 3; the two `build-betwe
 | `celeste/fine-p-liorah-11.png` | the same in 1248 x 1824 | same picture |
 | `celeste/new/main-picture.png` | main picture in the new art style, 2K, Google Flow, Nano Banana 2.1 | yes, on 27 December 2026 |
 | `celeste/new/model-sheet.png` | sheet for the 3D model: front, side, back, staff. In the back view the gap of the halo is missing, it belongs at the upper left there | yes, on 27 December 2026 |
+| `celeste/new/portrait2.png` to `portrait5.png` | four more avatars: smile, looking back, quiet, wonder; 2K, Google Flow, Nano Banana 2.1 | yes, on 27 December 2026 |
+| `celeste/new/third.png`, `sanctuary.png`, `vow.png`, `return.png` | skill cards Third Light, Sanctuary, Unbroken Vow, Return to Light; 2K, the same tool | yes, on 27 December 2026 |
 | `celeste/p-liorah-12.png` | second try of the same prompt | no |
 | `celeste/old` | all other old pictures of her: small figures, coats, cards | no |
 
