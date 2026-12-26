@@ -2,7 +2,8 @@
 // All markers are squares of one mesh. They lie on the floor, above craters and burns, under all figures and their shadows. The outer rim of the drawn edge is exactly the reach of the rule.
 // Ours: one line that swells like a brush stroke. Danger: broad rounded dashes and a striped surface, so it is known without its colour. Help: two thin lines with pearls between them.
 // _Place: x z of the middle (circle) or of the point it starts from (fan, line), reach in metres, shape 0 circle 1 fan 2 line. _Look: x z the way it points, half the angle (fan, radians) or half the width (line, metres), kind + a tenth of the sign.
-// _Now: how far the surface has grown 0..1, how far the marker is there 0..1, the soft pulse 0..1, 1 only an edge.
+// _Now: how far the surface has grown 0..1, how far the marker is there 0..1, the soft pulse 0..1, 1 only an edge + twice the add-on.
+// On top of the common marker every skill of a hero has a drawing of its own between edge and sign (Extra), in the same tones: thin while it waits, full where the surface has reached it.
 Shader "Game/Area"
 {
     SubShader
@@ -43,9 +44,46 @@ Shader "Game/Area"
             float Half(float2 p) { return max(max(dot(p - float2(.15, 1.0), float2(-.865, .502)), dot(p - float2(.15, 1.0), float2(.997, -.080))), -.12 - p.y); }
             float Bolt(float2 p) { return min(Half(p), Half(-p)); }
 
+            // The drawing of a skill: metres to it, below 0 inside. a: the angle, r: metres from the middle, u: the same as a share of the reach. Everything turns slowly or not at all.
+            float Leaf_(float u, float from, float to, float side, float wide) { float t = saturate((u - from) / (to - from)); return side - wide * sqrt(t) * (1.0 - t) * 2.6 + .02 * step(.001, abs(u - clamp(u, from, to))); }
+            // One dragon seen from above, in shares of the reach: the snout at the angle 0, the body behind it in a spiral that gets wider, the tail at the edge. Fins on its back, scales as thin gaps, two horns.
+            float Dragon(float u, float a)
+            {
+                float back = frac(a / 6.28318) * 6.28318; back -= 6.28318 * step(6.0, back); float x = back * (.40 + .05 * back), side = (u - .40 - .10 * back) * .97, y = abs(side);          // x: from the snout backwards
+                float fin = frac(x * 7.0) * step(0.0, side) * smoothstep(.20, .30, x) * smoothstep(2.4, 1.2, x), body = .044 * smoothstep(2.45, .35, x) + .026 * fin, gap = abs(frac(x * 14.0 - y * 9.0) - .5) / 14.0;
+                float shape = max(max(y - body, .16 - x), max((.0035 - gap) * step(.22, x), x - 2.4)), head = max(y - .020 - .042 * smoothstep(.0, .11, x) * smoothstep(.24, .13, x), max(-x, x - .20));
+                head = max(head, .011 - length(float2(x - .10, y - .030))); float horn = max(abs(y - .050 - (x - .15) * .40) - .013 * saturate((.34 - x) / .18), max(.15 - x, x - .34)); return min(min(shape, head), horn);
+            }
+            float Extra(float add, float2 q, float reach, float halfway)
+            {
+                float r = length(q), a = atan2(q.y, q.x), u = r / reach, t = _Time.y;
+                if (add < 1.5) return min(Dragon(u, a + t * .5), Dragon(u, a + t * .5 + 3.14159)) * reach;          // they coil inwards
+                if (add < 2.5)          // the burning fist: tongues of fire that shoot out of it
+                {
+                    float gap = halfway * .40, i = clamp(floor(a / gap + .5), -2.0, 2.0), far = .92 - .07 * abs(i), v = saturate((u - .26) / (far - .26)); return Leaf_(u, .26, far, abs(a - i * gap - .07 * sin(v * 5.0 + i)) * r, reach * .042);
+                }
+                if (add < 3.5)          // the wall: two rows of scales, each a round shield that lies over the next row
+                {
+                    float n = floor(6.2832 * reach * .80 / .80 + .5), row = r > .80 * reach ? 0.0 : .5, wide = 6.2832 / n * .80 * reach, cell = (frac(a / 6.2832 * n + row) - .5) * wide, high = r - (row < .25 ? .80 : .66) * reach, round_ = wide * .5;
+                    float arc = abs(length(float2(cell, high * 1.05)) - round_ + .024) - .020; return max(min(arc, max(abs(cell) - .012, high - round_ * .55)), -high);
+                }
+                if (add < 4.5)          // the rain: drops of fire that point at the middle
+                {
+                    float i = (frac(a / 2.0944 + .25) - .5) * 2.0944; return Leaf_(1.0 - u, .16, .62, abs(i) * r, reach * .075);
+                }
+                if (add < 5.5)          // the shelter: an open flower of eight petals, drawn in one line, a smaller one turned in it
+                {
+                    float w = (a + t * .10) * 4.0, c0 = abs(cos(w)), c1 = abs(sin(w)); float2 way = float2(.50 + .32 * sqrt(c0 + .02), .34 + .22 * sqrt(c1 + .02)); float2 g = float2(.64 * sin(w * 2.0) / sqrt(c0 + .02) / max(c0, .15), .44 * sin(w * 2.0) / sqrt(c1 + .02) / max(c1, .15)) * .5 / max(u, .1);
+                    float large = abs(u - way.x) / sqrt(1.0 + g.x * g.x) * reach - .016, small_ = abs(u - way.y) / sqrt(1.0 + g.y * g.y) * reach - .011, vein = max(abs(sin(w)) * r * .25 * step(.7, c0) + 9.0 * step(c0, .7) - .007, abs(u - .66) * reach - .07 * reach); return min(min(large, small_), vein);
+                }
+                // The vow: feathers of light that spread outwards from her, every second one shorter, with a quill.
+                float w6 = a / .5236 + .5, i6 = (frac(w6) - .5) * .5236, small = abs(frac(floor(w6) * .5) - .5) * 2.0, bow = i6 - .05 * sin((u - .3) * 5.0); float side6 = abs(bow) * r, leaf = Leaf_(u, .28, .90 - .16 * small, side6, reach * .046);
+                return max(max(leaf, (.007 - side6) * step(u, .74 - .14 * small)), (.006 - abs(frac((u + side6 * .5) * 9.0) - .5) * reach / 9.0) * step(.45, u) * step(0.0, bow));
+            }
+
             half4 Paint(float2 q, float3 w, float4 place, float4 look, float4 now)
             {
-                float on, run, kind = floor(look.w + .01), sign = floor(frac(look.w + .01) * 10.0 + .5), d = Edge(q, place, look, on, run), in_ = -d, px = max(length(float2(ddx(d), ddy(d))), .0005);
+                float on, run, kind = floor(look.w + .01), add = floor(now.w * .5 + .01), thin = now.w - 2.0 * add, sign = floor(frac(look.w + .01) * 10.0 + .5), d = Edge(q, place, look, on, run), in_ = -d, px = max(length(float2(ddx(d), ddy(d))), .0005);
                 if (d > px) return half4(0, 0, 0, 0);
                 float n = Noise(w.xz * 3.1 + 7.0), snow = saturate(_Air.z * 1.6), grown = now.x, there = now.y, pulse = now.z, dash = abs(frac(on) - .5);
                 // Three flat tones for each kind: edge, surface, dark line.
@@ -58,7 +96,7 @@ Shader "Game/Area"
                 float front = grown + (n - .5) * .05 * saturate(grown * 6.0) * saturate((1.0 - grown) * 6.0), soft = .045 / place.z, full = smoothstep(front + soft, front - soft, run) * step(.001, grown), lip = full * smoothstep(front - .10, front, run) * saturate((1.0 - grown) * 9.0);
                 float a = lerp(.15, .36, full) + .18 * lip; if (kind > .5 && kind < 1.5) { float stripe = abs(frac((w.x + w.z) * 1.35) - .5) * 2.0; a += (.20 * full + .08) * smoothstep(.40, .52, stripe); }
                 if (place.w < 1.5) a *= lerp(1.0, .66, smoothstep(1.2, 3.4, place.z));          // a large one covers much of the picture: calmer
-                a *= 1.0 - now.w; half3 c = ground; half4 o = half4(c * a, a);
+                a *= 1.0 - thin; half3 c = ground; half4 o = half4(c * a, a);
 
                 // The edge. Its outer rim is the reach. body: metres from the rim inwards to the middle of the line, less half its width.
                 float body, bed = 0.0;
@@ -68,8 +106,13 @@ Shader "Game/Area"
                 float line_ = smoothstep(px * .6, -px * .6, body), dark = smoothstep(.012 + px, .0, body) * (1.0 - line_) * .62;
                 float lit = (.90 + .22 * pulse); dark = max(dark, bed * (1.0 - line_)); o = o * (1.0 - dark) + half4(ink, 1) * dark; o = o * (1.0 - line_ * .94) + half4(edge * lit, 1) * line_ * .94;
 
+                if (add > .5)
+                {
+                    float f = Extra(add, q, place.z, look.z), e = px * .8, shape = smoothstep(e, -e, f), rim = smoothstep(.012 + e, .0, f) * (1.0 - shape) * .42, shown = lerp(.34, .78, max(full, thin)) * step(d, -.10);
+                    o = o * (1.0 - rim * shown) + half4(ink, 1) * (rim * shown); o = o * (1.0 - shape * shown) + half4(edge * lit, 1) * (shape * shown);
+                }
                 // The sign of the element, upright for us whatever way the marker points.
-                if (sign > .5 && now.w < .5)
+                if (sign > .5 && thin < .5)
                 {
                     float size = place.w < .5 ? place.z * .22 : place.w < 1.5 ? place.z * .30 * sin(look.z) : look.z * .50; size = clamp(size, .13, .42); float2 mid = place.w < .5 ? float2(0, 0) : float2(place.z * (place.w < 1.5 ? .62 : .5), 0), p = q - mid; p = look.xy * p.x + float2(-look.y, look.x) * p.y; p = float2(p.x, p.y * .74) / size;
                     if (max(abs(p.x), abs(p.y)) < 1.4)
