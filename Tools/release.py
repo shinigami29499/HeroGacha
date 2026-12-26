@@ -1,0 +1,226 @@
+"""Ships a build to the phones. Only the main session runs it, on the tested and committed state of main:
+    python Tools/release.py "What is new" ["a second line"]
+    python Tools/release.py --check         looks whether everything is there, builds nothing
+It builds that commit in a second, clean copy of the project, signs it, checks it, puts it where the server hands it out and only then writes the note that phones read.
+If anything fails, the phones hear nothing and the version stays. How it all fits together: RELEASE.md."""
+import ctypes, hashlib, json, os, re, shutil, subprocess, sys, time, urllib.request, zipfile
+
+MAIN, COPY, PLACE, SECRETS = "E:/Project/HeroGacha", "E:/Project/HeroGacha-Build", "E:/Project/HeroGacha-Releases", "E:/Secrets/HeroGacha"
+EDITOR = "C:/Program Files/Unity/Hub/Editor/6000.6.7f1/Editor"
+ANDROID = EDITOR + "/Data/PlaybackEngines/AndroidPlayer"
+TOOLS, JAVA = "E:/JDK-SDK/Android/SDK/build-tools/36.0.0", "E:/JDK-SDK/Java/jdk-17/bin/java.exe"
+PACKAGE, KEEP, FREE_GB, MINUTES = "com.herogacha.game", 5, 6, 90
+# What the open window writes by itself. The scene and the stage are built anew in the copy; the assistant in Packages must stay out.
+UNITYS = re.compile(r"^(Assets/Scenes/|Assets/Stage/Arena\.asset|ProjectSettings/|Packages/)|\.meta$")
+OURS = re.compile(r"^HeroGacha-1\.([1-9]\d{0,5})\.apk$")
+
+
+class Stop(Exception):
+    pass
+
+
+def need(good, why):
+    if not good:
+        raise Stop(why)
+
+
+def run(*command, cwd=None):
+    r = subprocess.run(command, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    need(r.returncode == 0, f"{os.path.basename(command[0])} {command[1] if len(command) > 1 else ''}: {(r.stderr or r.stdout).strip()[-1500:]}")
+    return r.stdout
+
+
+def git(*rest, at=MAIN):
+    return run("git", "-C", at, *rest).strip()
+
+
+def secret(name):
+    with open(f"{SECRETS}/{name}", encoding="utf-8") as f:
+        return f.read().strip()
+
+
+def free_memory():
+    class Status(ctypes.Structure):
+        _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong)] + [(n, ctypes.c_ulonglong) for n in "total free page page_free virtual virtual_free extended".split()]
+    s = Status(length=ctypes.sizeof(Status))
+    ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(s))
+    return s.free / 2**30
+
+
+def missing():
+    """Everything that is not ready yet, in words."""
+    out = []
+    for path, what in [(ANDROID + "/Variations", "Android Build Support of Unity"), (ANDROID + "/OpenJDK/bin", "OpenJDK of Unity"), (ANDROID + "/NDK/source.properties", "NDK of Unity"),
+                       (ANDROID + "/SDK/platform-tools", "Android SDK of Unity"), (TOOLS + "/lib/apksigner.jar", "apksigner"), (JAVA, "Java"),
+                       *((f"{SECRETS}/{n}", f"{n} (Tools/make-key.ps1)") for n in ("herogacha.keystore", "password.txt", "fingerprint.txt", "link.txt"))]:
+        if not os.path.exists(path):
+            out.append(f"missing: {what}: {path}")
+    if free_memory() < FREE_GB:
+        out.append(f"only {free_memory():.1f} GB of memory free, {FREE_GB} are needed: no test in the Unity window meanwhile, close what is not needed")
+    if shutil.disk_usage("E:/").free < 25 * 2**30:
+        out.append("less than 25 GB free on E:")
+    changed = [l.split(maxsplit=1)[1] for l in git("status", "--porcelain", "--untracked-files=no").splitlines()]
+    ours = [f for f in changed if not UNITYS.search(f)]
+    if ours:
+        out.append("not committed in the main folder, so it would not be in the build: " + ", ".join(ours[:8]))
+    elif changed:
+        print("Not in the build, because Unity changed it in the main folder and nobody committed it: " + ", ".join(changed))
+    if git("rev-parse", "--abbrev-ref", "HEAD") != "main":
+        out.append("the main folder is not on main")
+    return out
+
+
+def note_now():
+    try:
+        with open(PLACE + "/android.json", encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {"build": 0}
+
+
+def fresh_copy(commit, version):
+    """The second copy holds exactly this commit, plus the moves that must not be in Git. Its Library stays, so only the first build is slow."""
+    if not os.path.exists(COPY + "/.git"):
+        need(not os.path.exists(COPY), f"{COPY} is there but is no copy of the project")
+        git("worktree", "add", "--detach", COPY, commit)
+    need(os.path.normcase(os.path.abspath(git("rev-parse", "--show-toplevel", at=COPY))) == os.path.normcase(os.path.abspath(COPY)), f"{COPY} is not a checkout of its own")
+    git("checkout", "--detach", "--force", commit, at=COPY)
+    src, dst = MAIN + "/Assets/Moves", COPY + "/Assets/Moves"
+    os.makedirs(dst, exist_ok=True)
+    wanted = {f for f in os.listdir(src) if f.lower().endswith((".fbx", ".fbx.meta"))}
+    need(any(f.lower().endswith(".fbx") for f in wanted), "no moves in Assets/Moves of the main folder")
+    for f in os.listdir(dst):
+        if f.lower().endswith((".fbx", ".fbx.meta")) and f not in wanted:
+            os.remove(f"{dst}/{f}")
+    for f in wanted:
+        a, b = f"{src}/{f}", f"{dst}/{f}"
+        # The metas are written anew by every build; only what is missing is taken over.
+        if not os.path.exists(b) or (f.lower().endswith(".fbx") and os.path.getsize(a) != os.path.getsize(b)):
+            shutil.copy2(a, b)
+    with open(COPY + "/version.json", "w", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(version, separators=(",", ":")) + "\n")
+
+
+def unity():
+    """One Unity without a window, slower than everything else on this PC."""
+    result, log = COPY + "/Build/result.txt", COPY + "/Logs/apk.log"
+    os.makedirs(COPY + "/Logs", exist_ok=True)
+    if os.path.exists(result):
+        os.remove(result)
+    env = {**os.environ, "GRADLE_USER_HOME": "E:/JDK-SDK/Gradle"}
+    p = subprocess.Popen([EDITOR + "/Unity.exe", "-batchmode", "-projectPath", COPY, "-buildTarget", "Android", "-executeMethod", "Release.Batch", "-logFile", log],
+                         env=env, creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS)
+    try:
+        p.wait(MINUTES * 60)
+    except (subprocess.TimeoutExpired, KeyboardInterrupt):
+        subprocess.run(["taskkill", "/PID", str(p.pid), "/T", "/F"], capture_output=True)
+        raise Stop(f"Unity was stopped after more than {MINUTES} minutes or by hand, see {log}")
+    said = open(result, encoding="utf-8").read().strip() if os.path.exists(result) else "Unity ended without a result"
+    if not said.startswith("ok"):
+        lines = open(log, encoding="utf-8", errors="replace").read().splitlines() if os.path.exists(log) else []
+        found = [l for l in lines if re.search(r"error CS|Shader error|BuildFailedException|^Error|FAILURE:|What went wrong|OutOfMemory", l)]
+        raise Stop(said + "\n" + "\n".join(dict.fromkeys(found[-15:])) + f"\nLog: {log}")
+    return said
+
+
+def sign(raw, out, folder=SECRETS):
+    run(JAVA, "-jar", TOOLS + "/lib/apksigner.jar", "sign", "--ks", folder + "/herogacha.keystore", "--ks-key-alias", "herogacha", "--ks-pass", f"file:{folder}/password.txt", "--out", out, raw)
+
+
+def check(apk, build, name, fingerprint, package=PACKAGE):
+    """The things a phone would refuse, or that must never leave this PC."""
+    certs = run(JAVA, "-jar", TOOLS + "/lib/apksigner.jar", "verify", "--print-certs", apk)
+    need(re.findall(r"certificate SHA-256 digest: ([0-9a-f]{64})", certs) and set(re.findall(r"certificate SHA-256 digest: ([0-9a-f]{64})", certs)) == {fingerprint}, "signed with another key")
+    about = run(TOOLS + "/aapt2.exe", "dump", "badging", apk)
+    need(f"package: name='{package}' versionCode='{build}' versionName='{name}'" in about, "wrong package or version: " + about.splitlines()[0])
+    need("application-debuggable" not in about, "it is a test build (debuggable)")
+    run(TOOLS + "/zipalign.exe", "-c", "-P", "16", "4", apk)
+    with zipfile.ZipFile(apk) as z:
+        entries = z.infolist()
+    libs = {e.filename.split("/")[1] for e in entries if e.filename.startswith("lib/")}
+    need(libs == {"arm64-v8a"}, f"wrong processors: {libs}")
+    bad = [e.filename for e in entries if re.search(r"\.(fbx|vrm|vroid|pmx|psd|blend|log|cs|pdb|keystore)$|password", e.filename, re.I)]
+    need(not bad, "must not be in the game: " + ", ".join(bad[:5]))
+    return entries
+
+
+def groups(entries):
+    size = {}
+    for e in entries:
+        kind = "program (lib)" if e.filename.startswith("lib/") else "pictures, models, scene (assets/bin/Data)" if e.filename.startswith("assets/bin/Data") else "other"
+        size[kind] = size.get(kind, 0) + e.compress_size
+    return sorted(size.items(), key=lambda x: -x[1])
+
+
+def sha256(path):
+    with open(path, "rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def publish(apk, version, news, place=PLACE):
+    """The file first, the note last and in one step: phones never hear of a file that is not complete."""
+    os.makedirs(place, exist_ok=True)
+    file = f"HeroGacha-{version['name']}.apk"
+    shutil.copyfile(apk, f"{place}/{file}.part")
+    os.replace(f"{place}/{file}.part", f"{place}/{file}")
+    note = {**version, "file": file, "size": os.path.getsize(f"{place}/{file}"), "sha256": sha256(f"{place}/{file}"), "news": news}
+    need(note["sha256"] == sha256(apk), "the copy differs from the file")
+    with open(place + "/android.json.new", "w", encoding="utf-8", newline="\n") as f:
+        json.dump(note, f, ensure_ascii=False)
+    os.replace(place + "/android.json.new", place + "/android.json")
+    old = sorted((f for f in os.listdir(place) if OURS.match(f)), key=lambda f: -int(OURS.match(f)[1]))
+    for f in old[KEEP:]:
+        os.remove(f"{place}/{f}")
+    return note
+
+
+def heard(note):
+    """Asks the server as a phone would."""
+    try:
+        with urllib.request.urlopen(urllib.request.Request(secret("link.txt"), headers={"User-Agent": "HeroGacha"}), timeout=20) as r:
+            return json.load(r).get("build") == note["build"]
+    except (OSError, ValueError):
+        return False
+
+
+def main(args):
+    if args == ["--check"]:
+        out = missing()
+        print("\n".join(out) if out else "Ready to ship.")
+        return 1 if out else 0
+    need(1 <= len(args) <= 2 and all(0 < len(a) <= 70 and not a.startswith("-") and not set("<>\n") & set(a) for a in args), "say what is new in one or two lines of at most 70 letters, for players")
+    out = missing()
+    need(not out, "\n".join(out))
+    commit = git("rev-parse", "HEAD")
+    with open(MAIN + "/version.json", encoding="utf-8") as f:
+        build = max(json.load(f)["build"], note_now()["build"]) + 1
+    version = {"build": build, "name": f"1.{build}"}
+    print(f"Building {version['name']} from {commit[:7]}", flush=True)
+    began = time.time()
+    fresh_copy(commit, version)
+    said = unity()
+    raw, signed = COPY + "/Build/HeroGacha.apk", COPY + "/Build/HeroGacha-signed.apk"
+    if os.path.exists(signed):
+        os.remove(signed)
+    sign(raw, signed)
+    entries = check(signed, build, version["name"], secret("fingerprint.txt"))
+    note = publish(signed, version, args)
+    with open(MAIN + "/version.json", "w", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(version, separators=(",", ":")) + "\n")
+    print(f"Released {version['name']}: {note['size'] / 2**20:.0f} MB, {(time.time() - began) / 60:.0f} min ({said})")
+    for kind, size in groups(entries):
+        print(f"  {size / 2**20:6.1f} MB  {kind}")
+    print("  The largest pictures and models: " + COPY + "/Build/contents.txt")
+    print("The phones can load it." if heard(note) else "WARNING: the server does not hand it out yet. The file is ready in " + PLACE)
+    git("commit", "-q", "-m", f"Version {version['name']}: {args[0]}\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>", "--", "version.json")
+    print("version.json is committed. Push main.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except Stop as e:
+        print(f"NOT RELEASED. {e}")
+        sys.exit(1)
