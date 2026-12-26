@@ -174,11 +174,19 @@ public static class HolyArt
     // ---------------------------------------------------------------- Sanctuary
 
     public const float Wide = .92f, Rising = .62f, Falling = .70f, Linger = .30f;          // radius of the ring of petals; seconds it takes to rise and to go, and how long it is still seen after its end
-    /// <summary>The barrier: a crown of tall petals stands open around somebody, a row of small ones outside, her circle on the floor. t: seconds since it began; left: seconds until it is over; struck: 1..0 after a blow from the side met.</summary>
+    /// <summary>The other barriers that stand near the next one that is drawn: place, and in w how far each is there (0..1). Sanctuary empties the list again.</summary>
+    public static readonly Vector4[] Others = new Vector4[8]; public static int Beside;
+    static float Press(Vector3 at, int i) { float x = Others[i].x - at.x, z = Others[i].z - at.z; return Others[i].w * S(2.9f, 2.1f, Mathf.Sqrt(x * x + z * z)); }
+    /// <summary>How much a petal with this root stands before a body, as we see it.</summary>
+    static float Before(Vector3 root, float x, float z) => S(.80f, .35f, Mathf.Abs(root.x - x)) * S(.05f, .30f, z - root.z) * S(1.9f, 1.3f, z - root.z);
+
+    /// <summary>The barrier: a crown of tall petals stands open around somebody, a row of small ones outside, her circle on the floor. Two that touch share the ground like two flowers side by side: each keeps a whole circle of its own, no petal stands inside the other one, and those before a body are low and clear. t: seconds since it began; left: seconds until it is over; struck: 1..0 after a blow from the side met.</summary>
     public static void Sanctuary(Vector3 at, float t, float left, float struck, Vector3 met, float own, bool strong = true)
     {
-        float end = 1 - Mathf.Clamp01(left / Falling), turn = own + t * .16f, gone = S(.05f, 1, end); int n = 8;
-        Ground(Kind.Circle, at, 1.78f, -t * .10f + own, own, gone, S(0, .55f, t), 1);
+        float end = 1 - Mathf.Clamp01(left / Falling), turn = own + t * .16f, gone = S(.05f, 1, end), size = 1.78f, crowd = 0; int n = 8;
+        for (int i = 0; i < Beside; i++) { float p = Press(at, i), x = Others[i].x - at.x, z = Others[i].z - at.z; crowd = Mathf.Max(crowd, p); size = Mathf.Min(size, Mathf.Lerp(1.78f, Mathf.Clamp(Mathf.Sqrt(x * x + z * z) * .5f / .74f, .98f, 1.78f), p)); }
+        float slim = Mathf.Max(.80f, size / 1.78f);
+        Ground(Kind.Circle, at, size, -t * .10f + own, own, gone, S(0, .55f, t), 1, .45f * crowd);
         if (t < .75f) Ground(Kind.Wave, at, 2.7f, own, own + 5, 0, Out(t / .75f), .9f * S(0, .10f, t));
         for (int half = 0; half < 2; half++)                    // first what stands behind, then what stands before the body
             for (int row = 0; row < 2; row++)
@@ -186,12 +194,15 @@ public static class HolyArt
                 {
                     float a = turn + (i + (row == half ? .5f : 0)) * 6.283f / n; var d = Side(a); bool front = Vector3.Dot(d, Near) > 0; if (front != (half == 1)) continue; bool inner = row == half;
                     float wait = .032f * (i * 3 % n) + (inner ? 0 : .10f), up = Over(Mathf.Clamp01((t - wait) / .42f)); if (t <= wait) continue; float hit = struck * Mathf.Max(0, Vector3.Dot(d, met));
+                    var root = at + d * ((inner ? Wide * .86f : Wide * 1.02f) * slim) + Vector3.up * .01f; float here = 1, low = crowd > 0 ? crowd * Before(root, at.x, at.z) : 0;
+                    for (int k = 0; k < Beside; k++) { float p = Press(at, k); if (p <= 0) continue; float x = Others[k].x - root.x, z = Others[k].z - root.z; here *= Mathf.Lerp(1, S(.02f, .34f, Mathf.Sqrt(x * x + z * z) - (root - at).magnitude), p); low = Mathf.Max(low, p * Before(root, Others[k].x, Others[k].z)); }
                     // it shoots up closed like a bud, opens a little too far, and stands
-                    float lean = (inner ? .10f : .62f) - .75f * (1 - S(.05f, .42f, t - wait)) + .03f * Mathf.Sin(t * 1.7f + i * 2) + .22f * hit + 1.0f * end * end, high = (inner ? 1.12f : .58f) * up;
-                    Petal(at + d * (inner ? Wide * .86f : Wide * 1.02f) + Vector3.up * .01f, Vector3.up, d, high, inner ? .37f : .27f, lean, inner ? .42f : .55f, .42f, own + i * 1.7f + row * 9, gone, S(0, .14f, t - wait) * (front && inner ? .86f : 1), (inner ? .0f : .16f) + .30f * hit, .06f + .22f * hit);
+                    float lean = (inner ? .10f : .62f) - .75f * (1 - S(.05f, .42f, t - wait)) + .03f * Mathf.Sin(t * 1.7f + i * 2) + .22f * hit + 1.0f * end * end, high = (inner ? 1.12f : .58f) * up * (1 - (inner ? .58f : .35f) * low);
+                    Petal(root, Vector3.up, d, high, inner ? .37f : .27f, lean, inner ? .42f : .55f, .42f, own + i * 1.7f + row * 9, gone, S(0, .14f, t - wait) * (front && inner ? .86f : 1) * here * (1 - .30f * low), (inner ? .0f : .16f) + .30f * hit, .06f + .22f * hit);
                 }
         // the push: low petals run outwards over the floor
         if (t < .62f) for (int i = 0; i < 13; i++) { float a = i * .4833f + own * 2, u = Out(t / .62f); var d = Side(a); Petal(at + d * Mathf.Lerp(.55f, 2.05f + .25f * R(i + own), u), Vector3.up, d, .40f * S(0, .3f, t / .62f) * (.8f + .4f * R(i * 3 + own)), .15f, .55f, .75f, .5f, own + i * 5, S(.35f, 1, t / .62f), .95f, .40f, .05f); }
+        Beside = 0;
     }
 
     // ---------------------------------------------------------------- Unbroken Vow
