@@ -180,15 +180,7 @@ public partial class Hud
         void Panel_(Kit kit, List<Hint.Word> held)
         {
             var r = At(all, 610, CardsY - 10, 1250, CardsH + 20); hint = r.gameObject.AddComponent<Hint>(); hint.board = all; hint.words.AddRange(held); hint.lights = new Graphic[2]; for (int i = 0; i < 2; i++) { hint.lights[i] = Flat(At(all, 0, 0, 10, 10), A(White, .16f)).Round(7); hint.lights[i].enabled = false; }
-            const float w = 470, side = 26; var p = hint.panel = At(all, 0, 0, w, 200); hint.fade = p.gameObject.AddComponent<CanvasGroup>(); hint.fade.blocksRaycasts = false; hint.fade.alpha = 0;
-            Slab Fill_(Color c, float drop = 0) { var f = Whole(p, "Plate"); f.offsetMin = f.offsetMax = new Vector2(0, -drop); return Flat(f, c).Round(14); }
-            Fill_(new Color(0, 0, .03f, .75f), 6).Soft(34); Fill_(new Color(.085f, .08f, .13f)); var line = Fill_(White).Line(2.5f); var disc = Flat(At(p, side - 3, 17, 54, 54), White).Cut(27); var sign = Sign(At(p, side + 10, 30, 28, 28), "", new Color(.085f, .08f, .13f)); var name = Word(At(p, side + 62, 20, w - side * 2 - 62, 48), "", 29, White, thick: true, dark: false);
-            var thin = At(p, side, 82, w - 2 * side, 10); var usual = thin.gameObject.AddComponent<Prose>(); var fat = At(p, side, 82, w - 2 * side, 10); var thick = fat.gameObject.AddComponent<Prose>(); usual.raycastTarget = thick.raycastTarget = false;
-            hint.fill = id =>
-            {
-                var g = Glossary.Of(id); var t = Passage.Lay(g.text, kit, w - 2 * side, 23, ruler, flat: true); name.text = g.name; name.color = line.color = disc.color = g.color; sign.part = g.sign == "star" ? Star : Cell(g.sign); sign.SetVerticesDirty(); usual.Say(t, plain, false); thick.Say(t, heavy, true); return new Vector2(w, 82 + t.high + 22);
-            };
-            p.gameObject.SetActive(false);
+            var n = NewPane(all); hint.panel = n.at; hint.fade = n.fade; hint.fill = id => { var g = Glossary.Of(id); return n.Say(g.name, g.sign == "star" ? Star : Cell(g.sign), g.color, Passage.Lay(g.text, kit, Pane.Wide - 2 * Pane.Side, 23, ruler, flat: true)); };
         }
     }
 

@@ -4,8 +4,8 @@ using UnityEngine;
 public partial class Fighter
 {
     public enum Mark { Stun, Burn, Poison, Flame, Dome, Sanctuary, Light, Invulnerable, Song, Blessing, Wall }
-    /// <summary>left: seconds it still lasts; full: how long it lasted when it began, 0 if nobody knows; count: stacks, 1 for whatever does not stack.</summary>
-    public readonly struct State { public readonly Mark what; public readonly float left, full; public readonly int count; public State(Mark what, float left, float full = 0, int count = 1) { this.what = what; this.left = left; this.full = full; this.count = count; } }
+    /// <summary>left: seconds it still lasts; full: how long it lasted when it began, 0 if nobody knows; count: stacks, 1 for whatever does not stack; level: of the burn, 0 for everything else. The burn is the highest entry; it stands here as soon as there are stacks, level 0 while it only builds up.</summary>
+    public readonly struct State { public readonly Mark what; public readonly float left, full; public readonly int count, level; public State(Mark what, float left, float full = 0, int count = 1, int level = 0) { this.what = what; this.left = left; this.full = full; this.count = count; this.level = level; } }
     /// <summary>As many states as somebody can have at once.</summary>
     public const int MostStates = 11;
 
