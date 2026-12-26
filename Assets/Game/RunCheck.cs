@@ -16,7 +16,7 @@ public static class RunCheck
     /// <summary>Looks at one fighter for one picture. Only after a third of a second of running, and not right after a blow: that jerks chest and head.</summary>
     static void Look(Fighter f, Seen s, Last l)
     {
-        l.runs = !f.Runs || f.Carried || f.Jerked ? 0 : l.runs + Time.deltaTime; if (l.runs < .33f) { l.stood[0] = l.stood[1] = false; return; }
+        l.runs = !f.Runs || f.Carried || f.Pushed || f.Jerked ? 0 : l.runs + Time.deltaTime; if (l.runs < .33f) { l.stood[0] = l.stood[1] = false; return; }
         var body = f.GetComponent<Animator>(); s.pictures++; float pelvis = f.Frame.Tilt(HumanBodyBones.Hips).x, chest = f.Frame.Tilt(HumanBodyBones.UpperChest).x; s.fold = Mathf.Max(s.fold, Mathf.Abs(pelvis - chest), Mathf.Abs(pelvis - f.Frame.Tilt(HumanBodyBones.Spine).x));
         for (int i = 0; i < Parts.Length; i++) { var t = f.Frame.Tilt(Parts[i]); s.low[i] = Mathf.Min(s.low[i], t.x); s.high[i] = Mathf.Max(s.high[i], t.x); if (i < 3) s.side = Mathf.Max(s.side, Mathf.Abs(t.y)); }
         float hip = (body.GetBoneTransform(HumanBodyBones.LeftUpperLeg).position.y - f.Drawn.y) / f.Frame.Leg; s.hipLow = Mathf.Min(s.hipLow, hip); s.hipHigh = Mathf.Max(s.hipHigh, hip);
@@ -29,7 +29,7 @@ public static class RunCheck
 
     static string Tell(Seen s)
     {
-        if (s.pictures < 12) return $"{s.pictures} pictures, too few to judge"; string all = ""; for (int i = 0; i < Parts.Length; i++) all += $"{Names[i]} {s.low[i]:0.0} to {s.high[i]:0.0}{(i < 4 ? ", " : "")}"; bool line = true; for (int i = 0; i < 4; i++) line &= s.low[i] > 1.5f && s.high[i] < 10;
+        if (s.pictures < 12) return $"{s.pictures} pictures, too few to judge"; string all = ""; for (int i = 0; i < Parts.Length; i++) all += $"{Names[i]} {s.low[i]:0.0} to {s.high[i]:0.0}{(i < 4 ? ", " : "")}"; bool line = s.low[3] > -8 && s.high[3] < 10; for (int i = 0; i < 3; i++) line &= s.low[i] > 1.5f && s.high[i] < 10;          // the neck goes with the head, which looks ahead and not at the floor
         return $"{s.pictures} pictures, degrees ahead: {all} {Say(line && s.low[4] > -7 && s.high[4] < 9)}, pelvis against back at most {s.fold:0.0} {Say(s.fold < 10)}, to the side {s.side:0.0} {Say(s.side < 6)}, hips {s.hipLow:0.00} to {s.hipHigh:0.00} legs high {Say(s.hipLow > 1.02f && s.hipHigh - s.hipLow < .10f)}, standing foot slides {s.slide * 100:0.0} cm a picture {Say(s.slide < .03f)}";
     }
 

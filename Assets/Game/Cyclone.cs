@@ -119,7 +119,7 @@ public partial class Hero
         {
             if (i >= All.Count || All[i] is not Foe { Alive: true } f) continue; var d = Flat(f.transform.position - at); float far = d.magnitude; if (far >= SlamWide) continue; var way = far > .01f ? d / far : Aim; Hit++;
             f.Hurt(this, hard, f.Drawn + Vector3.up * .6f); if (!f.Alive) { f.Fling(way * Mathf.Max(1.5f, (2.4f - far) / .49f)); continue; }
-            f.Ignite(this, SlamBurn, SlamFire * Wrath); thrown.Add((f, Mathf.Atan2(way.z, way.x), far)); if (far < Outside_ - .5f) inner++;
+            f.Sear(this, 0, SlamLevel); thrown.Add((f, Mathf.Atan2(way.z, way.x), far)); if (far < Outside_ - .5f) inner++;
         }
         thrown.Sort(static (a, b) => a.angle.CompareTo(b.angle));
         foreach (var (f, angle, far) in thrown) if (far >= Outside_ - .5f) { float a = Free(at, angle, Mathf.Clamp(far + .5f, Outside_, 3.6f), Mathf.Clamp(far + 1.1f, Farther, 4.2f), Apart_, out float r); f.Toss(Out(at, a, r), SlamStun); }          // those further out go straight on
