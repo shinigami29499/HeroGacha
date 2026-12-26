@@ -26,8 +26,8 @@ public partial class Hud
 
     /// <summary>The time from one picture to the next, never so long that a hitch would make the page jump.</summary>
     static float Tick => Time.captureFramerate > 0 ? 1f / Time.captureFramerate : Mathf.Min(Time.unscaledDeltaTime, 1 / 30f);
-    /// <summary>How much of a page is seen. Colours are mixed in linear light, where a little white over a dark picture already looks bright; bent like this the brightness changes evenly. Measured with the real pages: at most about 7 of 255 from one picture to the next at 60 a second, a straight line gave twice as much.</summary>
-    public static float Seen(float share) => Mathf.Pow(Mathf.Clamp01(share), 1.5f);
+    /// <summary>How much of a page is seen. Colours are mixed in linear light, so a little light over dark is seen at once, and the last bit of light under dark is seen until the end: the change must be gentle at both ends, a little more at the beginning. Measured with the real pages: at most about 6 of 255 from one picture to the next at 60 a second; share^1.5, gentle only at the beginning, gave 11 where dark cards cover the light page.</summary>
+    public static float Seen(float share) => 1 - Mathf.Pow(1 - Mathf.Pow(Mathf.Clamp01(share), 1.8f), 1.5f);
 
     /// <summary>From now on this page is the open one. It has been made already.</summary>
     void Show(string what)
