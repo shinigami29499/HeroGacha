@@ -152,24 +152,22 @@ public class Autopilot : MonoBehaviour
         bool plain = Hero.Plain; int sky = Weather.Kind; Hero.Plain = true; Hero hero = null; Weather.Set(0);          // evening: no lightning in between
         for (int i = 0; i < 90 && !hero; i++) { bool Free(Hero h) => h && h.Alive && !h.Casting && !h.Guarding && !h.Safe && !h.Stunned; hero = Free(Hero.One) ? Hero.One : i > 45 ? Hero.Team.Find(Free) : null; yield return null; }
         if (!hero) { log.WriteLine("slam: nobody was free for it"); Hero.Plain = plain; Weather.Set(sky); yield break; }
-        var end = new WaitForEndOfFrame(); var sizes = new[] { 1f, .5f, .25f, .125f, .0625f }; var step = new RenderTexture[sizes.Length]; for (int i = 0; i < step.Length; i++) step[i] = RenderTexture.GetTemporary(Mathf.Max(16, (int)(Screen.width * sizes[i])), Mathf.Max(9, (int)(Screen.height * sizes[i])), 0);
-        var small = new Texture2D(step[^1].width, step[^1].height, TextureFormat.RGB24, false);
-        float Mean()          // of the whole picture, as the eye sees it
+        var end = new WaitForEndOfFrame(); var photo = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
+        // Picture and measure come from the same copy of the screen, taken as in Show. ScreenCapture into a texture and ScreenCapture into a file disturbed each other: all pictures were black.
+        float Mean()
         {
-            ScreenCapture.CaptureScreenshotIntoRenderTexture(step[0]); for (int i = 1; i < step.Length; i++) Graphics.Blit(step[i - 1], step[i]); var was = RenderTexture.active; RenderTexture.active = step[^1]; small.ReadPixels(new Rect(0, 0, small.width, small.height), 0, 0); RenderTexture.active = was;
-            float sum = 0; var px = small.GetPixels32(); foreach (var c in px) sum += .3f * c.r + .59f * c.g + .11f * c.b; return sum / px.Length;
+            photo.ReadPixels(new Rect(0, 0, photo.width, photo.height), 0, 0); var px = photo.GetPixelData<byte>(0); float sum = 0; int n = 0, wide = px.Length / photo.height; for (int y = 4; y < photo.height; y += 9) for (int x = 4 + y % 7; x < photo.width; x += 9) { int i = y * wide + x * 3; sum += .3f * px[i] + .59f * px[i + 1] + .11f * px[i + 2]; n++; } return sum / n;
         }
-        int before = Hero.Slams, holes = Crater.Seen, shown = 0, drawn = Draws, most = 0; float[] when = { 0, .15f, .6f, 2 }; float hit = -1, dug = -1, life = -1, last = -1, worst = 0, at = 0; hero.Show(5);
+        int before = Hero.Slams, holes = Crater.Seen, shown = 0, drawn = Draws, most = 0; float[] when = { 0, .15f, .6f, 2 }; float hit = -1, dug = -1, life = -1, last = -1, worst = 0, at = 0, dark = 999, bright = 0; hero.Show(5);
         for (int f = 0; f < 480 && life < 0; f++)
         {
             yield return null; float now = Time.time; if (hit < 0 && Hero.Slams > before) hit = now; if (hit < 0 && f > 200) break;
-            if (hit >= 0 && shown < when.Length && now - hit >= when[shown] - .001f) ScreenCapture.CaptureScreenshot($"{folder}/slam{shown++}.png");
             if (hit >= 0 && dug < 0 && Crater.Seen > holes) dug = now; if (dug >= 0 && Crater.Seen <= holes) life = now - dug; if (hit >= 0 && now - hit > 1 && dug < 0) break;
-            most = Mathf.Max(most, Draws); yield return end; float mean = Mean(); if (hit >= 0 && last > 0 && Mathf.Abs(mean / last - 1) > worst) { worst = Mathf.Abs(mean / last - 1); at = now - hit; } last = mean;
+            most = Mathf.Max(most, Draws); yield return end; float mean = Mean(); dark = Mathf.Min(dark, mean); bright = Mathf.Max(bright, mean); if (life >= 0) File.WriteAllBytes(folder + "/slam4.png", photo.EncodeToPNG()); else if (hit >= 0 && shown < when.Length && now - hit >= when[shown] - .001f) File.WriteAllBytes($"{folder}/slam{shown++}.png", photo.EncodeToPNG()); if (hit >= 0 && last > 0 && Mathf.Abs(mean / last - 1) > worst) { worst = Mathf.Abs(mean / last - 1); at = now - hit; } last = mean;
         }
-        ScreenCapture.CaptureScreenshot(folder + "/slam4.png"); yield return null; yield return null; foreach (var r in step) RenderTexture.ReleaseTemporary(r); Destroy(small);
+        Destroy(photo);
         if (hit < 0) log.WriteLine("slam: WRONG, it never landed"); else if (dug < 0) log.WriteLine("slam: WRONG, no crater. Has the scene been built since Crater.shader came?");
-        else log.WriteLine($"slam: crater open for {life:0.00} s of play {(life is > 3 and < 5 ? "ok" : "WRONG")}, greatest change of brightness between two pictures {worst * 100:0.0} % at {at:0.00} s {(worst <= .08f ? "ok" : "WRONG")}, draws {drawn} before, at most {most}, triangles of hole and stones {Crater.Cost.ground} + {Crater.Cost.stones}");
+        else log.WriteLine($"slam: crater open for {life:0.00} s of play {(life is > 3 and < 5 ? "ok" : "WRONG")}, greatest change of brightness between two pictures {worst * 100:0.0} % at {at:0.00} s {(worst <= .08f && dark > 8 ? "ok" : "WRONG")}, mean brightness {dark:0} to {bright:0} of 255 {(dark > 8 ? "ok" : "WRONG, the picture is black")}, pictures {shown} of {when.Length} {(shown == when.Length ? "ok" : "WRONG")}, draws {drawn} before, at most {most}, triangles of hole and stones {Crater.Cost.ground} + {Crater.Cost.stones}");
         if (dug >= 0)
         {
             // Five holes side by side, dug directly: five heroes would need far longer.
@@ -550,10 +548,10 @@ public class Autopilot : MonoBehaviour
     {
         Directory.CreateDirectory(folder);
         Time.captureFramerate = 60;                   // every picture is exactly 1/60 s of play
-        var log = new StringWriter(); int before = Arena.Best, sky = Weather.Kind;
+        var log = new StringWriter(); int before = Arena.Best, sky = Weather.Kind; bool saved = false; float calm = 0, slow = 0; int slowAt = 0;          // saving a picture takes about 65 ms: time is told apart for pictures that were saved and those that were not
         for (int f = 0; f < (combo ? 660 : 1420); f++)
         {
-            var hero = Hero.One;
+            var hero = Hero.One; float took = Time.unscaledDeltaTime * 1000; if (!saved && f > 0) { calm = took; if (took > slow) { slow = took; slowAt = f; } }
             if (hero)
             {
                 sunk.TryGetValue(hero.Showing, out var was); sunk[hero.Showing] = Mathf.Max(was, hero.Sunk);
@@ -568,11 +566,11 @@ public class Autopilot : MonoBehaviour
                 if (f % 170 == 120 && !combo && near is Foe thrower) thrower.Shoot();
                 if (f > 1140 && !combo && f % 8 == 0 && hero.Alive && FindAnyObjectByType<Foe>() is { } last) { Hero.Plain = true; hero.Hurt(last, new Fighter.Strike { damage = 9999, push = 4, freeze = .1f, heavy = true }, hero.transform.position + Vector3.up); }     // at the end her defeat is seen
                 if (combo && hero.Showing != said) log.WriteLine($"{f} {said = hero.Showing} at {hero.transform.position.x:0.0}");
-                if (f % 30 == 0) log.WriteLine($"{f}: hero {hero.Health:0} power {hero.Power:0.00} foes {Foe.Left} near {best:0.0} blocks {Hero.Blocks} dodges {Hero.Dodges} counters {Hero.Counters} fires {Hero.Fires} flights {Hero.Flights} foe blocks {Foe.Guards} deflects {Hero.Deflects} slams {Hero.Slams} calls {Hero.Calls} round {Arena.Round} coming {Arena.Coming} ms {Time.unscaledDeltaTime * 1000:0} tris {Triangles / 1000}k draws {Draws} stacks {hero.Stacks}");
+                if (f % 30 == 0) log.WriteLine($"{f}: hero {hero.Health:0} power {hero.Power:0.00} foes {Foe.Left} near {best:0.0} blocks {Hero.Blocks} dodges {Hero.Dodges} counters {Hero.Counters} fires {Hero.Fires} flights {Hero.Flights} foe blocks {Foe.Guards} deflects {Hero.Deflects} slams {Hero.Slams} calls {Hero.Calls} round {Arena.Round} coming {Arena.Coming} ms {calm:0}{(saved ? $" (now {took:0}, a picture was saved)" : "")} slowest {slow:0} at {slowAt} tris {Triangles / 1000}k draws {Draws} stacks {hero.Stacks}"); if (f % 30 == 0) slow = 0;
                 if (Foe.Left > 0) foreach (var x in Fighter.All) if (x is Foe && x.Health < x.maxHealth && f % 10 == 0) log.WriteLine($"  {f} {hero.Showing}: enemy {x.Health:0} at {x.transform.position.x - hero.transform.position.x:0.0}");
             }
-            if (f < until && single++ < 130) ScreenCapture.CaptureScreenshot($"{folder}/f{f}.png");      // one stretch without gaps, to judge single frames
-            else if (f > 60 && f % 5 == 0 && shots < 280) { ScreenCapture.CaptureScreenshot($"{folder}/{shots++:000}.png"); }
+            saved = false; if (f < until && single++ < 130) { saved = true; ScreenCapture.CaptureScreenshot($"{folder}/f{f}.png"); }      // one stretch without gaps, to judge single frames
+            else if (f > 60 && f % 5 == 0 && shots < 280) { saved = true; ScreenCapture.CaptureScreenshot($"{folder}/{shots++:000}.png"); }
             yield return null;
         }
         foreach (var s in sunk) log.WriteLine($"soles below the floor before lifting: {s.Key} {s.Value * 100:0.0} cm");

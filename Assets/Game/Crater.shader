@@ -39,7 +39,7 @@ Shader "Game/Crater"
                 float3 place = w; if (!stone) { float3 eye = _WorldSpaceCameraPos; place = eye + (w - eye) * ((.004 - eye.y) / min(w.y - eye.y, -.05)); } o.p = TransformWorldToHClip(place);
                 half shade = crack ? .8 : lerp(1, i.kind.w, stone ? 1 : 1 - back); o.light = Above(w, n) * shade; o.pools = Pools(w, n) * shade; o.kind = half4(i.kind.x, crack ? 1 : i.kind.y, i.kind.w, stone ? 1 : i.kind.z);
                 // The embers cool from the rim inwards. Faces that look into the hole take their light.
-                float cool = saturate(t / 3.0), facing = saturate(dot(n, normalize(float3(UNITY_MATRIX_M._m03 - w.x, .35, UNITY_MATRIX_M._m23 - w.z))) * .8 + .2), heat = smoothstep(0, .12, t) * _Life.w * (1 - back);
+                float cool = smoothstep(.7, 3.5, t), facing = saturate(dot(n, normalize(float3(UNITY_MATRIX_M._m03 - w.x, .35, UNITY_MATRIX_M._m23 - w.z))) * .8 + .2), heat = smoothstep(0, .12, t) * _Life.w * (1 - back);
                 o.glow.x = i.start.w * heat * (i.kind.x > .5 ? facing * (1 - cool) * (1 - cool) * .5 : saturate(1.25 - cool * 1.35 / (.35 + .65 * i.start.w)));
                 float front = saturate(1 - exp(-11 * max(0, t - .02))) * 1.1; o.glow.y = 0; if (crack) { o.glow.y = saturate((front - i.start.w) * 7); o.glow.x = heat * saturate(1.05 - i.start.w * .75 - cool * 1.35); }
                 o.glow.z = Cover(w, n.y); o.glow.w = 1 - smoothstep(.45, 1, _Life.y); return o;
