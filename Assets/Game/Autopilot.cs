@@ -222,7 +222,14 @@ public class Autopilot : MonoBehaviour
     class Footwork
     {
         class One { public Vector3 at; public bool seen, ran, free, waits; public float still, changed = -9, fell, loose; public Fighter target; }
-        class Sum { public float alive, free, slide, pushed, spot, still, longest, near = 99, far, begun, wait, worst, loose; public int stills, changes, quick, begins, waits, lost; }
+        class Sum { public float alive, free, slide, pushed, spot, still, longest, near = 99, far, begun, wait, worst, loose; public int stills, changes, quick, begins, waits, lost; public readonly float[] why = new float[5]; public readonly int[] pictures = new int[5]; }
+        // Why somebody ran on the spot: the picture in which the run begins (after a blow or a stun, or out of circling), the edge of the court, neighbours who hold the runner back, a run that was meant to be slow, none of these.
+        static readonly string[] causes = { "first picture of a run", "edge of the court", "held back by neighbours", "meant to be slow", "unknown" };
+        static int Cause(Fighter x, bool begins)
+        {
+            if (begins) return 0; var p = x.transform.position; if (Mathf.Abs(p.x) > Fighter.Edge - .1f || p.z > Fighter.Back - .1f || p.z < Fighter.Front_ + .1f) return 1; if (x.Going.magnitude >= 1.2f) return 4;
+            foreach (var y in Fighter.All) if (y != x && !y.Lying && Gap(x, y) < .8f) return 2; return 3;
+        }
         readonly System.Collections.Generic.Dictionary<Fighter, One> all = new(); readonly Sum[] sums = { new(), new(), new() }; static readonly string[] names = { "heroes", "enemies", "throwers" }; readonly Blows blows = new();
 
         public static Fighter Target(Fighter x) => x is Hero h ? h.Chosen : x is Foe f ? f.Prey : null;
@@ -252,7 +259,7 @@ public class Autopilot : MonoBehaviour
                 o.target = target;
                 if (!free || !target || !known) { o.free = false; o.still = 0; continue; }
                 s.free += dt; float gap = Gap(x, target), own = x.Going.magnitude;
-                if (!runs && own > Fighter.Stride + .1f) s.slide += dt; if (!runs && (x.Going - x.Steps).magnitude > .4f) s.pushed += dt; if (runs && speed < 1) s.spot += dt;
+                if (!runs && own > Fighter.Stride + .1f) s.slide += dt; if (!runs && (x.Going - x.Steps).magnitude > .4f) s.pushed += dt; if (runs && speed < 1) { s.spot += dt; int why = Cause(x, !(o.free && o.ran)); s.why[why] += dt; s.pictures[why]++; }
                 float near = 99; foreach (var y in Fighter.All) if (y.Alive && y is Hero != x is Hero) near = Mathf.Min(near, Gap(x, y));
                 if (!runs && speed < .2f && near < 2.9f) { float was = o.still; o.still += dt; if (o.still > 1) { s.still += was > 1 ? dt : o.still; if (was <= 1) s.stills++; s.longest = Mathf.Max(s.longest, o.still); } } else o.still = 0;
                 if (o.free && runs != o.ran)
@@ -270,6 +277,7 @@ public class Autopilot : MonoBehaviour
             {
                 var s = sums[i]; float free = Mathf.Max(.01f, s.free) / 100; if (s.alive <= 0) { log.WriteLine($"footwork {names[i]}: none seen"); continue; }
                 log.WriteLine($"footwork {names[i]}: {s.alive:0} s alive, {s.free:0} s of it free to move; of that sliding {s.slide / free:0.0} %, pushed without steps {s.pushed / free:0.0} %, running on the spot {s.spot / free:0.0} %, standing over 1 s in reach {s.still / free:0.0} % ({s.stills} times, longest {s.longest:0.0} s)");
+                if (s.spot > 0) log.WriteLine($"footwork {names[i]}: on the spot because of: " + string.Join(", ", causes.Select((c, k) => $"{c} {s.why[k] / s.spot * 100:0} % ({s.pictures[k]} pictures)")));
                 log.WriteLine($"footwork {names[i]}: run and circle change {s.changes / s.alive * 60:0.0} times a minute, {s.quick} of {s.changes} within half a second; circling begins at {(s.begins > 0 ? $"{s.begun / s.begins:0.00} m ({s.near:0.00} to {s.far:0.00})" : "-")}");
                 log.WriteLine($"footwork {names[i]}: next opponent after {(s.waits > 0 ? $"{s.wait / s.waits:0.00} s, free to move {s.loose / s.waits:0.00} s of it, longest {s.worst:0.00} s" : "-")} ({s.waits} times, {s.lost} times nobody was left)");
             }
