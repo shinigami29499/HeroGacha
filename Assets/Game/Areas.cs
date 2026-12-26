@@ -19,13 +19,13 @@ public class Areas : MonoBehaviour
     public const float Opens = .26f, Closes = .45f, Leaves = .22f, Quick = .35f, Patience = .3f;
     const int Side = 12;                              // the squares have points in between, so that they can follow a crater
 
-    struct Mark { public bool on, thin, lasts; public int id; public Shape shape; public Kind kind; public Sign sign; public Add add; public Vector3 at, way; public float reach, wide, seconds, age, grown, there, fed, hit, gone, calm; }          // seconds 0: the skill feeds it; hit: seconds since the impact, gone: since it was dropped, both -1 before; calm: how strong it is beside a danger
+    struct Mark { public bool on, thin, lasts; public int id; public Shape shape; public Kind kind; public Sign sign; public Add add; public Vector3 at, way; public float reach, wide, seconds, age, grown, there, fed, hit, gone, calm, hush; }          // seconds 0: the skill feeds it; hit: seconds since the impact, gone: since it was dropped, both -1 before; calm: how strong it is beside a danger; hush: 1 its drawing is gone, because an older one with the same lies close by
     static readonly Mark[] all = new Mark[Most]; static Areas one; static int count;
     readonly Vector4[] place = new Vector4[Most], look = new Vector4[Most], now = new Vector4[Most]; Vector3[] points; Vector2[] ride; Mesh mesh; Material skin; MaterialPropertyBlock block; bool bent;
     static readonly int Place = Shader.PropertyToID("_Place"), Look = Shader.PropertyToID("_Look"), Now = Shader.PropertyToID("_Now");
 
-    /// <summary>Only for checks: a step of time by hand while the game stands still, below 0 the time of the game; the shader is there; markers that are seen.</summary>
-    public static float Hand = -1; public static bool Ready => one && one.skin; public static int Live { get { int n = 0; foreach (var m in all) if (m.on) n++; return n; } }
+    /// <summary>For checks: a step of time by hand while the game stands still, below 0 the time of the game; markers that are seen. Ready: the shader is there, true before the first marker too, so others may ask it to decide whether they draw a circle of their own.</summary>
+    public static float Hand = -1; public static bool Ready { get { Wake(); return one && one.skin; } } public static int Live { get { int n = 0; foreach (var m in all) if (m.on) n++; return n; } }
 
     // ---------------------------------------------------------------- calls
 
@@ -57,11 +57,12 @@ public class Areas : MonoBehaviour
     public static int Newest(Kind kind, Add add) { int id = 0; foreach (var m in all) if (m.on && m.kind == kind && m.add == add && m.id > id) id = m.id; return id; }
     public static (Vector3 at, float reach) Where(int id) { int i = Find(id); return i < 0 ? default : (all[i].at, all[i].reach); }
 
+    static void Wake() { if (!one && Application.isPlaying) new GameObject("Areas").AddComponent<Areas>(); }
     static int Find(int id) { if (id <= 0) return -1; int i = id % Most; return all[i].on && all[i].id == id ? i : -1; }
 
     static int Put(Shape shape, Kind kind, Sign sign, Vector3 at, Vector3 way, float reach, float wide, float seconds, bool lasts, Add add = Add.None)
     {
-        if (!one) new GameObject("Areas").AddComponent<Areas>(); if (!one.skin || reach <= 0) return 0;
+        if (!Ready || reach <= 0) return 0;
         // A free place, else the one that is closing or the oldest.
         int from = kind == Kind.Danger ? Ours : 0, to = kind == Kind.Danger ? Most : Ours, best = from; float most = -1; for (int i = from; i < to; i++) { ref var m = ref all[i]; float v = !m.on ? 1e9f : m.age + (m.hit >= 0 || m.gone >= 0 ? 1e6f : 0); if (v > most) { most = v; best = i; } }
         at.y = way.y = 0; way = way.sqrMagnitude > .0001f ? way.normalized : Vector3.right; int id = ++count * Most + best;
@@ -102,7 +103,9 @@ public class Areas : MonoBehaviour
             if (m.hit >= Closes || m.gone >= Leaves) { m.on = false; continue; }
             // Where a danger touches one of ours, ours steps back.
             float want = 1; if (m.kind != Kind.Danger) for (int k = Ours; k < Most; k++) if (all[k].on && Meet(m, all[k])) want = m.kind == Kind.Help ? .8f : .6f; m.calm = Mathf.MoveTowards(m.calm, want, dt * 3);
-            place[i] = new Vector4(m.at.x, m.at.z, m.reach, (int)m.shape); look[i] = new Vector4(m.way.x, m.way.z, m.wide, (int)m.kind + .1f * (int)m.sign); now[i] = new Vector4(m.grown, m.there * m.calm, pulse, (m.thin ? 1 : 0) + 2 * (int)m.add); any = true;
+            // Two of the same drawings through each other would be a tangle: the newer one keeps only its edge.
+            float quiet = 0; if (m.add != Add.None) for (int k = 0; k < Ours; k++) if (all[k].on && all[k].add == m.add && all[k].id < m.id && (all[k].at - m.at).sqrMagnitude < 1.7f * m.reach * m.reach) quiet = 1; m.hush = m.age <= dt ? quiet : Mathf.MoveTowards(m.hush, quiet, dt * 4);
+            place[i] = new Vector4(m.at.x, m.at.z, m.reach, (int)m.shape); look[i] = new Vector4(m.way.x, m.way.z, m.wide, (int)m.kind + .1f * (int)m.sign); now[i] = new Vector4(m.grown, m.there * m.calm, pulse, (m.thin ? 1 : 0) + .4f * m.hush + 2 * (int)m.add); any = true;
         }
         if (!any) return false; Bend(); block.SetVectorArray(Place, place); block.SetVectorArray(Look, look); block.SetVectorArray(Now, now); return true;
     }

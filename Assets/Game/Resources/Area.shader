@@ -2,7 +2,7 @@
 // All markers are squares of one mesh. They lie on the floor, above craters and burns, under all figures and their shadows. The outer rim of the drawn edge is exactly the reach of the rule.
 // Ours: one line that swells like a brush stroke. Danger: broad rounded dashes and a striped surface, so it is known without its colour. Help: two thin lines with pearls between them.
 // _Place: x z of the middle (circle) or of the point it starts from (fan, line), reach in metres, shape 0 circle 1 fan 2 line. _Look: x z the way it points, half the angle (fan, radians) or half the width (line, metres), kind + a tenth of the sign.
-// _Now: how far the surface has grown 0..1, how far the marker is there 0..1, the soft pulse 0..1, 1 only an edge + twice the add-on.
+// _Now: how far the surface has grown 0..1, how far the marker is there 0..1, the soft pulse 0..1, 1 only an edge + twice the add-on + .4 if that is hidden.
 // On top of the common marker every skill of a hero has a drawing of its own between edge and sign (Extra), in the same tones: thin while it waits, full where the surface has reached it.
 Shader "Game/Area"
 {
@@ -83,7 +83,7 @@ Shader "Game/Area"
 
             half4 Paint(float2 q, float3 w, float4 place, float4 look, float4 now)
             {
-                float on, run, kind = floor(look.w + .01), add = floor(now.w * .5 + .01), thin = now.w - 2.0 * add, sign = floor(frac(look.w + .01) * 10.0 + .5), d = Edge(q, place, look, on, run), in_ = -d, px = max(length(float2(ddx(d), ddy(d))), .0005);
+                float on, run, kind = floor(look.w + .01), add = floor(now.w * .5 + .01), rest = now.w - 2.0 * add, thin = floor(rest + .01), hush = saturate((rest - thin) * 2.5), sign = floor(frac(look.w + .01) * 10.0 + .5), d = Edge(q, place, look, on, run), in_ = -d, px = max(length(float2(ddx(d), ddy(d))), .0005);
                 if (d > px) return half4(0, 0, 0, 0);
                 float n = Noise(w.xz * 3.1 + 7.0), snow = saturate(_Air.z * 1.6), grown = now.x, there = now.y, pulse = now.z, dash = abs(frac(on) - .5);
                 // Three flat tones for each kind: edge, surface, dark line.
@@ -108,7 +108,7 @@ Shader "Game/Area"
 
                 if (add > .5)
                 {
-                    float f = Extra(add, q, place.z, look.z), e = px * .8, shape = smoothstep(e, -e, f), rim = smoothstep(.012 + e, .0, f) * (1.0 - shape) * .42, shown = lerp(.34, .78, max(full, thin)) * step(d, -.10);
+                    float f = Extra(add, q, place.z, look.z), e = px * .8, shape = smoothstep(e, -e, f), rim = smoothstep(.012 + e, .0, f) * (1.0 - shape) * .42, shown = lerp(.34, .78, max(full, thin)) * step(d, -.10) * (1.0 - hush);
                     o = o * (1.0 - rim * shown) + half4(ink, 1) * (rim * shown); o = o * (1.0 - shape * shown) + half4(edge * lit, 1) * (shape * shown);
                 }
                 // The sign of the element, upright for us whatever way the marker points.
