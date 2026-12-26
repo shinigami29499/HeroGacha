@@ -7,15 +7,19 @@ public enum Job { Warrior, Knight, Assassin, Mage, Ranger, Healer, Supporter }
 /// <summary>One skill as the player reads it. art: number of its picture in Assets/UI/skills.png; auto: it triggers by itself and cannot be touched, the screen shows it as a round medal instead of a card.</summary>
 public class Skill { public string name, tag, text, icon; public int art; public bool auto; }
 
-/// <summary>Everything that makes a class. The owner's rule: every hero shows one skill with a short waiting time and one ultimate that costs mana, and has two passives; the plain attack does not count as a skill. Besides that every class has a hidden passive that fits how it fights (steal for the warrior); it is not told on the screen.
+/// <summary>Everything that makes a class. The owner's rule: every hero shows one skill with a short waiting time and one ultimate that costs mana, and has two passives; the plain attack does not count as a skill. Besides that every class has a passive of its own that fits how it fights (Own; Last Ember for the warrior). The page of the hero tells it.
 /// Only the warrior is designed (Lin). The other six are drafts that are not in the game: wait for the owner's design.</summary>
 public class Kit
 {
     public enum Second { Dome, Slip, Leap, Mend, Song }
     public Job job; public Role role; public string about;
     public float health = 100, might = 1, soak = 1, pace = 5.6f, interval = .85f, reach = 2.35f, evade, rest = 9, charge = 20;       // soak: part of the damage that comes through; charge: seconds until the ultimate is full
-    public float steal;                               // hidden passive of the warrior: this part of the damage she deals comes back as health
+    /// <summary>Passive of the warrior, Last Ember: so much more damage dealt and so much less taken once the health is down to the share EmberFull. Above that it grows evenly from nothing at full health.</summary>
+    public const float EmberMight = .40f, EmberGuard = .40f, EmberFull = .20f;
+    /// <summary>How far the passive of the class is awake at this share of the health: 0 to 1, always 0 for the other classes.</summary>
+    public float Ember(float life) => job == Job.Warrior ? Mathf.Clamp01((1 - life) / (1 - EmberFull)) : 0;
     public Second second; public Skill[] skills;       // passive, skill, passive, ultimate
+    public Skill Own;                                  // the passive of the class, null while it has none
     public Skill Active => skills[1]; public Skill Ultimate => skills[3]; public Skill First => skills[0]; public Skill Other => skills[2];
     public bool Far => role != Role.Melee;
     public string Name => job.ToString();
@@ -24,11 +28,12 @@ public class Kit
 
     static readonly Kit[] all =
     {
-        new() { job = Job.Warrior, role = Role.Melee, about = "Gets faster and stronger with every hit.", health = 130, soak = .85f, evade = .40f, rest = 7, steal = .10f, second = Second.Dome, skills = new[] {
+        new() { job = Job.Warrior, role = Role.Melee, about = "Gets faster and stronger with every hit.", health = 130, soak = .85f, evade = .40f, rest = 7, second = Second.Dome, skills = new[] {
             S("Rising Flame", "Passive", "fist", "Every hit raises attack speed by 5% and damage by 4%, up to 12 times. Fades after 4 s without a hit."),
             S("Fire Dome", "7 s", "dome", "Rises by itself when a blow would hit. Stops it, stuns the attacker, throws shots back, then heals 20 health in 4 s."),
             S("Ember Step", "Passive", "step", "40% chance to step aside. After a step or a block she answers with a giant fist of fire."),
-            S("Dragon Flame", "100 mana", "dragon", "Leaps up, hangs in the air and slams down with the fire dragon. Stuns and burns everybody around.") } },
+            S("Dragon Flame", "100 mana", "dragon", "Leaps up, hangs in the air and slams down with the fire dragon. Stuns and burns everybody around.") },
+            Own = S("Last Ember", "Warrior passive", "warrior", $"Attack and defence rise as health falls: up to {EmberMight * 100:0}% more damage dealt and {EmberGuard * 100:0}% less damage taken at {EmberFull * 100:0}% health and below.") },
         new() { job = Job.Knight, role = Role.Melee, about = "Stands in front and takes the blows.", health = 210, might = .75f, soak = .55f, pace = 5, interval = 1.05f, evade = .08f, rest = 7, charge = 22, second = Second.Dome, skills = new[] {
             S("Guard Breaker", "Attack", "hammer", "Steady heavy blows. Each hit gives back 2 health."),
             S("Fire Dome", "7 s", "dome", "Rises when a blow would hit. Stops it, stuns the attacker and throws shots back."),

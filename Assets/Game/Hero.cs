@@ -42,13 +42,15 @@ public class Hero : Fighter
     static readonly Strike FistBlow = new() { name = "hit2", windup = .42f, hold = .26f, recover = .42f, damage = 10, freeze = .06f, push = 4, heavy = true, stay = true, weight = 2, art = Art.Fist };
     static readonly Strike Great = new() { damage = 22, freeze = .12f, push = 7, heavy = true, weight = 1 };
 
-    const float Faster = .05f, Stronger = .04f, Fresh = 4; public const int Most = 12;
+    const float Faster = .05f, Fresh = 4; public const float Stronger = .04f; public const int Most = 12;
     public int Stacks { get; private set; } float fresh, next;       // fresh: seconds until the stacks are lost; next: seconds until the next blow
     // What supporters give to everybody: until when it lasts.
     static float songEnd, blessEnd, wallEnd;
     public static bool Sung => Time.time < songEnd; public static bool Blessed => Time.time < blessEnd; public static bool Walled => Time.time < wallEnd;
-    float Haste => (1 + Faster * Stacks) * (Sung ? 1.25f : 1) * (Blessed ? 1.4f : 1); float Might => Kit.might * (1 + Stronger * Stacks) * (Blessed ? 1.3f : 1);
-    protected override float Soak => Kit.soak * (Walled ? .4f : 1);
+    float Haste => (1 + Faster * Stacks) * (Sung ? 1.25f : 1) * (Blessed ? 1.4f : 1); float Might => Kit.might * (1 + Stronger * Stacks) * (Blessed ? 1.3f : 1) * Wrath;
+    protected override float Soak => Kit.soak * (Walled ? .4f : 1) * (1 - Kit.EmberGuard * Ember);
+    /// <summary>How far her Last Ember is awake: 0 at full health, 1 at a fifth of it and below. It counts for blows, skills and the burn she lights, and for every blow, shot and lightning against her; not for shots the dome sends back, nor for burn and poison on her.</summary>
+    public float Ember => Kit.Ember(Health / maxHealth); float Wrath => 1 + Kit.EmberMight * Ember;
 
     const float DomeTime = 1.5f, HealTime = 4, HealRate = 5, SlamWide = 3.4f, SlamStun = 2.4f;
     public float Wait { get; private set; } float healing, spark;    // Wait: seconds until skill 2 works again
@@ -81,13 +83,12 @@ public class Hero : Fighter
     /// <summary>A new game begins.</summary>
     public static void Clear() { Team.Clear(); leader = null; songEnd = blessEnd = wallEnd = 0; called = CalledAt = -9; Caller = null; }
 
-    float wisp, gain;                                  // wisp: seconds until the next life steal is shown; gain: health got since Taken was asked
+    float gain;                                        // health got since Taken was asked
     /// <summary>Health won since the last call, for the number on the screen.</summary>
     public float Taken(bool look = false) { float g = gain; if (!look) gain = 0; return g; }
 
     protected override void Scored(Fighter other, float loss)
     {
-        if (Kit.steal > 0 && Alive && Health < maxHealth) { Heal(loss * Kit.steal); if (wisp <= 0) { wisp = .16f; Fx.Leech(other.transform.position + Vector3.up * .7f, transform); } }
         if (job == Job.Warrior) { Stacks = Mathf.Min(Most, Stacks + 1); fresh = Fresh; }
         if (job == Job.Knight) Heal(2); if (!casting) Power = Mathf.Min(1, Power + .012f);
     }
@@ -163,11 +164,12 @@ public class Hero : Fighter
             if (f is Foe && f.Alive && Flat(f.transform.position - at).magnitude < SlamWide + (knight ? .8f : 0))
             {
                 f.Hurt(this, hard, f.transform.position + Vector3.up * .6f); if (!f.Alive) continue;
-                f.Stagger(Flat(f.transform.position - at).normalized * 3.5f, SlamStun); if (!knight) f.Ignite(this, 4, 6);
+                f.Stagger(Flat(f.transform.position - at).normalized * 3.5f, SlamStun); if (!knight) f.Ignite(this, 4, 6 * Wrath);
             }
     }
 
-    Strike Strong(Strike s) { s.damage *= Might; return s; }
+    /// <summary>The blow with everything that makes her stronger now.</summary>
+    public Strike Strong(Strike s) { s.damage *= Might; return s; }
 
     // ---------------------------------------------------------------- counter: the giant fist
 
@@ -346,7 +348,7 @@ public class Hero : Fighter
     void Update()
     {
         float dt = Time.deltaTime; bool leads = this == One; Light(leads ? 1 : 2);
-        open -= dt; next -= dt; wisp -= dt; Wait = Mathf.Max(0, Wait - dt);
+        open -= dt; next -= dt; Wait = Mathf.Max(0, Wait - dt);
         if (!casting && Foe.Left > 0) Power = Mathf.Min(1, Power + dt / Kit.charge * (Team.Any(h => h.job == Job.Supporter && h.Alive) ? 1.2f : 1));
         if ((fresh -= dt) < 0) Stacks = 0;
         if (job == Job.Healer && Alive) foreach (var h in Team) h.Heal(dt);
@@ -444,6 +446,8 @@ public class Hero : Fighter
 
     /// <summary>Only for checks: the ultimate is ready.</summary>
     public void Fill() => Power = 1;
+    /// <summary>Only for checks: so much of her health is left.</summary>
+    public void Leave(float share) { if (Alive) Health = maxHealth * share; }
 
     /// <summary>Only for checks: plays one attack into the air.</summary>
     public void Show(int n)
