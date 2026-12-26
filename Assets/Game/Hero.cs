@@ -57,7 +57,7 @@ public class Hero : Ranked
     /// <summary>How far her Last Ember is awake: 0 at full health, 1 at a fifth of it and below. It counts for blows, skills and the burn she lights, and for every blow, shot and lightning against her; not for shots the dome sends back, nor for burn and poison on her.</summary>
     public float Ember => Kit.Ember(Health / maxHealth); float Wrath => 1 + Kit.EmberMight * Ember;
 
-    const float DomeTime = 1.5f, HealTime = 4, HealRate = 5, SlamWide = 3.4f, SlamStun = 2.4f;
+    const float DomeTime = 1.5f, HealTime = 4, HealRate = 5, SlamWide = 3.4f, SlamStun = 2.4f, FistStun = 1.2f;
     public float Wait { get; private set; } float healing, spark;    // Wait: seconds until skill 2 works again
     public float Power { get; private set; }                         // 0..1, full = the ultimate is ready
     /// <summary>Ultimates are used by themselves as soon as they are worth it.</summary>
@@ -79,6 +79,8 @@ public class Hero : Ranked
 
     bool CanCounter => open > 0 && prey && prey.Alive && !Kit.Far;
     public bool Guarding => guard >= 0 && Alive;
+    /// <summary>The dome does not slide, so whoever is in it does not either.</summary>
+    public override bool Firm => Guarding || base.Firm;
     public bool Ready => Power >= 1 && Alive;
     public bool Casting => casting;
     protected override Pose Shelter => Poses.Dome;
@@ -170,7 +172,7 @@ public class Hero : Ranked
         var at = transform.position + Aim * .5f + Vector3.up * .55f; Slams++; bool knight = job == Job.Knight, lead = this == One; Fx.Dust(transform.position, Aim, knight ? 14 : 6);
         if (knight) { Fx.Quake(at, Right ? 1 : -1, Tone, .8f); FollowCam.Kick(lead ? .5f : .15f); if (lead) Fx.Slow(.30f, .30f); } else Fx.Slam(at, Right ? 1 : -1, Tone, dragon, 1, lead);
         dragon = null;          // from here on the effect leads it
-        var hard = Quake; hard.damage *= Might; if (knight) { hard.damage *= .5f; wallEnd = Time.time + 6; Fx.Shield(this, 1.6f); foreach (var h in Team) if (h != this && h.Alive) Fx.Bless(h.transform, 1.4f, 1.2f); }
+        var hard = Quake; hard.damage *= Might; if (knight) { hard.damage *= .5f; wallEnd = Time.time + 6; Stand(1.6f); Fx.Shield(this, 1.6f); foreach (var h in Team) if (h != this && h.Alive) Fx.Bless(h.transform, 1.4f, 1.2f); }
         foreach (var f in All.ToArray())
             if (f is Foe && f.Alive && Flat(f.transform.position - at).magnitude < SlamWide + (knight ? .8f : 0))
             {
@@ -191,7 +193,7 @@ public class Hero : Ranked
         for (float t = 0; t < seconds; t += Time.deltaTime)
         {
             var at = from + dir * (.8f + way * t / seconds);
-            foreach (var f in All.ToArray()) if (f is Foe && f.Alive && !met.Contains(f) && Flat(f.transform.position - at).magnitude < 1.0f) { met.Add(f); var s = Strong(Great); s.mild = f != main; f.Hurt(this, s, f.transform.position + Vector3.up * .8f); }
+            foreach (var f in All.ToArray()) if (f is Foe && f.Alive && !met.Contains(f) && Flat(f.transform.position - at).magnitude < 1.0f) { met.Add(f); var s = Strong(Great); s.mild = f != main; bool open_ = !f.Safe; f.Hurt(this, s, f.transform.position + Vector3.up * .8f); if (f == main && f.Alive && open_) f.Stagger(dir * s.push, FistStun); }          // the one it was meant for is stunned
             yield return null;
         }
         Shake(.3f);
@@ -410,7 +412,7 @@ public class Hero : Ranked
             else { wide = Mathf.MoveTowards(wide, breath > 0 || next > .3f ? 1.75f : 1.5f, 1.6f * dt); step = Kerb(Circle(to, Spin, wide, 1.35f)); }
         }
         else if (!Plain || !leads && One && One.Alive) { var spot = Plain ? One.transform.position + new Vector3(Spots[Place % 7].x, 0, Spots[Place % 7].y) : Spot; spot.z = Mathf.Clamp(spot.z, Front_ + .2f, Back - .2f); var gap = Flat(spot - transform.position); if (gap.magnitude > (current == "run" ? .15f : .7f)) dir = gap.normalized * Mathf.Clamp(gap.magnitude * 1.5f, .4f, 1); }          // never slower than the running legs can show
-        if (guard >= 0) dir = step = Vector3.zero;
+        if (Firm) dir = step = Vector3.zero;
         Turn(to, step != Vector3.zero); if (move == null) breath -= dt; bool free = Tick(dir * Kit.pace + step);
         if (!Alive || Stunned) { chain = 0; answering = false; if (job != Job.Assassin) casting = false; if (!Alive) { guard = -1; casting = asked = false; } return; }
         if (job == Job.Assassin && casting) return;

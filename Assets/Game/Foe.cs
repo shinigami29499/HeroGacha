@@ -170,7 +170,7 @@ public class Foe : Ranked
                 float keep = outer ? 3.15f : wait > .35f ? 2.05f : 1.55f; runs = !Lock(far, outer ? 3.4f : 2.3f, outer ? 4.2f : 3.1f);
                 ring = runs ? keep : Mathf.MoveTowards(ring, keep, 1.6f * Time.deltaTime); walk = runs ? Past(to, hero) * (job == Job.Assassin ? 4.6f : 3.6f) : Kerb(Circle(to, spin, ring, 1.15f));
             }
-            if (runs) Head(walk); else Face(to);
+            if (Firm) { walk = Vector3.zero; runs = false; } if (runs) Head(walk); else Face(to);
         }
         if (!Tick(walk)) return;
         wait -= Time.deltaTime;

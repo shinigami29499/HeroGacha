@@ -4,7 +4,7 @@ using UnityEngine;
 public abstract class Ranked : Fighter
 {
     const float Speed = 10, Near = 1.5f;              // dash: metres a second; so near to the goal it is over
-    public const float Catch = 1.3f; const float Sees = 2.8f, Lunge = 8, Stop = .7f, Together = 4;          // for a warrior in a duel: a dash that passes so near is broken up; from how far off he reacts; metres a second he steps in; seconds the assassin is stunned; seconds both then fight only each other
+    public const float Catch = 1.3f; const float Sees = 2.8f, Lunge = 8, Stop = 1.1f, Together = 4;          // for a warrior in a duel: a dash that passes so near is broken up; from how far off he reacts; metres a second he steps in; seconds the assassin is stunned; seconds both then fight only each other
     const float Watches = 6.5f, Across = 3.2f, Notice = .65f;          // the same for a warrior who is free: from how far off he sees it, how far he crosses into its way; so many of all dashes are seen that early
     bool seen_; protected override void Awake() { base.Awake(); seen_ = Random.value < Notice; }          // seen_: the next dash of this one is seen early
     const float Limit = Formation.Front + .9f, Melee = 2.5f;          // so far beyond the middle a knight still goes; so near somebody fights a knight
