@@ -1,0 +1,319 @@
+package com.herogacha.game;
+
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.Signature;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.provider.Settings;
+import androidx.core.content.FileProvider;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/**
+ * Asks for the note about the newest version, downloads it and hands it to Android's own installer. Updates.cs reads the fields and speaks to the player.
+ * Only a file that can really update this game is kept: size and SHA-256 as in the note, same package, same signature, higher version.
+ * The address of the note stands in the manifest (Assets/Editor/Release.cs puts it there). Without one nothing is ever asked.
+ */
+public final class Updates {
+
+    /** The same numbers as in Updates.cs. */
+    private static final int NONE = 0, OFFER = 1, LOADING = 2, READY = 3, FAILED = 4;
+    private static final int MOST_NOTE = 64 * 1024;
+    private static final long MOST_FILE = 1024L * 1024 * 1024;
+
+    /** One at a time: a question never meets a download. */
+    private static final ExecutorService worker = Executors.newSingleThreadExecutor();
+    private static volatile int step = NONE;
+    private static volatile long loaded;
+    private static volatile String trouble = "";
+    private static volatile Note note;
+
+    private static final class Note {
+        int build;
+        long size;
+        String name, sha256, news;
+    }
+
+    private static final class Trouble extends Exception {
+        Trouble(String code) { super(code); }
+    }
+
+    private Updates() { }
+
+    public static int step() { return step; }
+    public static long loaded() { return loaded; }
+    /** "network", "space" or "invalid" after a download that failed. */
+    public static String trouble() { return trouble; }
+    public static long size() { Note n = note; return n == null ? 0 : n.size; }
+    public static String name() { Note n = note; return n == null ? "" : n.name; }
+    public static String news() { Note n = note; return n == null ? "" : n.news; }
+
+    /** Quiet: whatever goes wrong here, the player hears nothing of it. */
+    public static void ask(Activity activity) {
+        Context context = activity.getApplicationContext();
+        worker.execute(() -> {
+            if (step == LOADING) return;
+            try {
+                Note found = read(context);
+                boolean newer = found.build > ownBuild(context);
+                File ready = newer ? file(context, found.build) : null;
+                // What is left of an update that was installed, or of an older one that never was.
+                for (File old : files(context)) if (!old.equals(ready)) old.delete();
+                if (!newer) { step = NONE; note = null; return; }
+                note = found;
+                step = ready.exists() && fits(context, ready, found) ? READY : OFFER;
+            } catch (Trouble | IOException | JSONException | RuntimeException exception) {
+                // No connection, or the server is off. An offer that is already there stays.
+            }
+        });
+    }
+
+    public static void load(Activity activity) {
+        Context context = activity.getApplicationContext();
+        Note wanted = note;
+        if (wanted == null || step == LOADING || step == READY) return;
+        loaded = 0;
+        trouble = "";
+        step = LOADING;
+        worker.execute(() -> {
+            try {
+                fetch(context, wanted);
+                step = READY;
+            } catch (Trouble exception) {
+                fail(exception.getMessage());
+            } catch (IOException | RuntimeException exception) {
+                fail("network");
+            }
+        });
+    }
+
+    private static void fail(String code) {
+        trouble = code;
+        step = FAILED;
+    }
+
+    public static boolean allowed(Activity activity) {
+        return activity.getPackageManager().canRequestPackageInstalls();
+    }
+
+    /** Android's screen for "install unknown apps". Some versions close the game when the switch is turned; the downloaded file is found again. */
+    public static void allow(Activity activity) {
+        try {
+            activity.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + activity.getPackageName())));
+        } catch (ActivityNotFoundException exception) {
+            fail("invalid");
+        }
+    }
+
+    /** Android asks the player itself, and checks the signature once more. */
+    public static void install(Activity activity) {
+        Context context = activity.getApplicationContext();
+        Note wanted = note;
+        if (wanted == null || step != READY) return;
+        worker.execute(() -> {
+            File file = file(context, wanted.build);
+            // The phone may have cleared its cache meanwhile.
+            if (!fits(context, file, wanted)) {
+                file.delete();
+                step = OFFER;
+                return;
+            }
+            Uri shared = FileProvider.getUriForFile(context, context.getPackageName() + ".updates", file);
+            Intent installer = new Intent(Intent.ACTION_VIEW)
+                .setDataAndType(shared, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            try {
+                activity.startActivity(installer);
+            } catch (ActivityNotFoundException | SecurityException exception) {
+                fail("invalid");
+            }
+        });
+    }
+
+    private static String address(Context context) throws Trouble {
+        try {
+            Bundle about = context.getPackageManager().getApplicationInfo(context.getPackageName(), PackageManager.GET_META_DATA).metaData;
+            String address = about == null ? null : about.getString("com.herogacha.updates");
+            if (address == null || !address.startsWith("https://")) throw new Trouble("invalid");
+            return address;
+        } catch (PackageManager.NameNotFoundException exception) {
+            throw new Trouble("invalid");
+        }
+    }
+
+    /** A redirect is refused, so only the one server is ever asked. */
+    private static HttpURLConnection open(String address) throws IOException {
+        HttpURLConnection connection = (HttpURLConnection) new URL(address).openConnection();
+        connection.setInstanceFollowRedirects(false);
+        connection.setUseCaches(false);
+        connection.setConnectTimeout(15_000);
+        connection.setReadTimeout(30_000);
+        // Without this Android asks for a packed answer and the size is unknown.
+        connection.setRequestProperty("Accept-Encoding", "identity");
+        return connection;
+    }
+
+    private static Note read(Context context) throws Trouble, IOException, JSONException {
+        HttpURLConnection connection = open(address(context));
+        try {
+            if (connection.getResponseCode() != 200) throw new Trouble("network");
+            ByteArrayOutputStream text = new ByteArrayOutputStream();
+            try (InputStream from = connection.getInputStream()) {
+                byte[] buffer = new byte[4096];
+                for (int count; (count = from.read(buffer)) >= 0; ) {
+                    text.write(buffer, 0, count);
+                    if (text.size() > MOST_NOTE) throw new Trouble("invalid");
+                }
+            }
+            JSONObject json = new JSONObject(new String(text.toByteArray(), StandardCharsets.UTF_8));
+            Note found = new Note();
+            found.build = json.getInt("build");
+            found.size = json.getLong("size");
+            found.name = json.getString("name");
+            found.sha256 = json.getString("sha256");
+            // Every version that this phone has missed, in the form of notes.txt, which Notes.cs reads.
+            JSONArray notes = json.optJSONArray("notes");
+            StringBuilder news = new StringBuilder();
+            long own = ownBuild(context);
+            for (int i = 0; notes != null && i < notes.length(); i++) {
+                JSONObject one = notes.getJSONObject(i);
+                if (one.getInt("build") <= own) continue;
+                news.append("# ").append(one.getInt("build")).append(' ').append(one.getString("name")).append('\n');
+                JSONArray lines = one.getJSONArray("lines");
+                for (int k = 0; k < lines.length(); k++) news.append("- ").append(lines.getString(k).replace('\n', ' ')).append('\n');
+            }
+            found.news = news.toString();
+            if (found.build <= 0 || found.size <= 0 || found.size > MOST_FILE || !found.sha256.matches("[0-9a-f]{64}")) throw new Trouble("invalid");
+            return found;
+        } finally {
+            connection.disconnect();
+        }
+    }
+
+    private static void fetch(Context context, Note wanted) throws Trouble, IOException {
+        File file = file(context, wanted.build);
+        if (file.exists() && fits(context, file, wanted)) return;
+        for (File old : files(context)) old.delete();
+        if (wanted.size + 32L * 1024 * 1024 > folder(context).getUsableSpace()) throw new Trouble("space");
+        File part = new File(folder(context), file.getName() + ".part");
+        HttpURLConnection connection = open(address(context) + "/apk?build=" + wanted.build);
+        try {
+            if (connection.getResponseCode() != 200) throw new Trouble("network");
+            try (InputStream from = connection.getInputStream(); OutputStream to = new FileOutputStream(part)) {
+                byte[] buffer = new byte[64 * 1024];
+                long sum = 0;
+                for (int count; (count = from.read(buffer)) >= 0; ) {
+                    sum += count;
+                    if (sum > wanted.size) throw new Trouble("invalid");
+                    to.write(buffer, 0, count);
+                    loaded = sum;
+                }
+                if (sum < wanted.size) throw new Trouble("network");
+            }
+            if (!fits(context, part, wanted) || !part.renameTo(file)) throw new Trouble("invalid");
+        } finally {
+            connection.disconnect();
+            part.delete();
+        }
+    }
+
+    private static File folder(Context context) {
+        File folder = new File(context.getCacheDir(), "updates");
+        folder.mkdirs();
+        return folder;
+    }
+
+    private static File[] files(Context context) {
+        File[] files = folder(context).listFiles();
+        return files == null ? new File[0] : files;
+    }
+
+    private static File file(Context context, int build) {
+        return new File(folder(context), "HeroGacha-" + build + ".apk");
+    }
+
+    private static long ownBuild(Context context) {
+        try {
+            return version(context.getPackageManager().getPackageInfo(context.getPackageName(), 0));
+        } catch (PackageManager.NameNotFoundException exception) {
+            return Long.MAX_VALUE;
+        }
+    }
+
+    /** The file of the note, and one that Android will take as an update of this game. */
+    private static boolean fits(Context context, File file, Note wanted) {
+        if (file.length() != wanted.size || !wanted.sha256.equals(sha256(file))) return false;
+        PackageManager packages = context.getPackageManager();
+        String name = context.getPackageName();
+        try {
+            PackageInfo found = packages.getPackageArchiveInfo(file.getPath(), 0);
+            if (found == null || !name.equals(found.packageName) || version(found) != wanted.build || version(found) <= ownBuild(context)) return false;
+            Set<Signature> own = signers(flags -> packages.getPackageInfo(name, flags));
+            return !own.isEmpty() && own.equals(signers(flags -> packages.getPackageArchiveInfo(file.getPath(), flags)));
+        } catch (PackageManager.NameNotFoundException | RuntimeException exception) {
+            return false;
+        }
+    }
+
+    private static String sha256(File file) {
+        try (InputStream from = new FileInputStream(file)) {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] buffer = new byte[64 * 1024];
+            for (int count; (count = from.read(buffer)) >= 0; ) digest.update(buffer, 0, count);
+            StringBuilder text = new StringBuilder();
+            for (byte b : digest.digest()) text.append(String.format("%02x", b));
+            return text.toString();
+        } catch (IOException | NoSuchAlgorithmException exception) {
+            return "";
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private static long version(PackageInfo info) {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ? info.getLongVersionCode() : info.versionCode;
+    }
+
+    private interface Reader {
+        PackageInfo read(int flags) throws PackageManager.NameNotFoundException;
+    }
+
+    /** Some versions of Android give the newer kind of answer only for installed apps, not for a file. */
+    @SuppressWarnings("deprecation")
+    private static Set<Signature> signers(Reader reader) throws PackageManager.NameNotFoundException {
+        Signature[] signers = null;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            PackageInfo info = reader.read(PackageManager.GET_SIGNING_CERTIFICATES);
+            if (info != null && info.signingInfo != null) signers = info.signingInfo.getApkContentsSigners();
+        }
+        if (signers == null || signers.length == 0) {
+            PackageInfo info = reader.read(PackageManager.GET_SIGNATURES);
+            signers = info == null ? null : info.signatures;
+        }
+        return signers == null ? Collections.emptySet() : new HashSet<>(Arrays.asList(signers));
+    }
+}

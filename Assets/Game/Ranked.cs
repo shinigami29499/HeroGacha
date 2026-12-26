@@ -50,7 +50,9 @@ public abstract class Ranked : Fighter
     }
     /// <summary>Has nobody to fight until it chooses again.</summary>
     protected abstract void Forget();
-    void Loosen() { if (!Close) return; Close = false; Holder = null; clinch = Cling; }
+    /// <summary>For the checks: when it was last driven off or its attacker was, which ends close combat at once.</summary>
+    public float Loosened { get; private set; } = -9;
+    void Loosen() { if (!Close) return; Loosened = Time.time; Close = false; Holder = null; clinch = Cling; }
 
     /// <summary>The fight is over.</summary>
     protected void Calm() { dash = 0; shunned = null; rival = quarry = ward = keeper = null; }
@@ -70,7 +72,9 @@ public abstract class Ranked : Fighter
     }
 
     /// <summary>What the class adds to the distance when it chooses: the assassin wants the last column first, the knight nobody far behind the enemy's front. Whoever fights hand to hand and is free likes somebody close by who fights from afar; out of a duel nobody goes for one.</summary>
-    protected float Taste(Ranked of) => Shuns_(of) ? Liked(of) + Rather + (Class == Job.Assassin ? 100 * of.Column : 0) : Liked(of);
+    protected float Taste(Ranked of) => Shuns_(of) ? Liked(of) + (Others_(of) ? 100 : Rather) + (Class == Job.Assassin ? 100 * of.Column : 0) : Liked(of);
+    /// <summary>Somebody else is near enough to fight. Then however many are after that one already, it does not go back to whom it was driven off from.</summary>
+    bool Others_(Ranked than) { foreach (var f in All) if (f != than && f.Alive && Foe_(f, out _) && Flat(f.transform.position - transform.position).magnitude < Rather) return true; return false; }
     float Liked(Ranked of)
     {
         if (Class == Job.Assassin) return -100 * of.Column; if (Class == Job.Knight && Beyond(of) is > 0 and var d && Company()) return 3 + 3 * d;

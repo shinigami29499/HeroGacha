@@ -26,20 +26,20 @@ public static class DodgeCheck
                 if (n == 2) other.Put(there + Vector3.right * .8f); if (n == 0) foreach (var h in Fighter.All) if (h is Ranked r && r.Alive && r != hero && r != foe) { r.Put(there + Vector3.right * .8f); break; }          // without somebody there she would slip behind
 
                 Weather.Set(0); int ghosts = Ghosts.Left, answers = Hero.Counters, most = 0, shot = 0; var origin = Flat(foe.transform.position); var to = (origin - Flat(hero.transform.position)).normalized; hero.Elude(foe); bool behind = hero.Behind; float planned = hero.EvadeWay, time = 0, way = 0, slide = 0, near = 9, jump = 0; var at = Flat(hero.transform.position); var stood = new Vector3[2]; var down = new bool[2]; bool whole = true; var body = hero.GetComponent<Animator>();
-                while (hero.Evades)
+                float sofar = 0; while (hero.Evades)
                 {
                     if (n < 2 && shot < 3 && hero.Evaded > .16f + .29f * shot) picture("dodge" + (n * 3 + shot++));
-                    yield return End; if (!hero || !hero.Alive || hero.Stunned) { whole = false; break; } time += Time.deltaTime; var now = Flat(hero.transform.position); float step = (now - at).magnitude; way += step; jump = Mathf.Max(jump, step); at = now; near = Mathf.Min(near, Flat(foe.transform.position - now).magnitude); most = Mathf.Max(most, Ghosts.Seen);
+                    yield return End; if (!hero || !hero.Alive || hero.Stunned || hero.Evades && hero.Evaded < sofar) { whole = false; break; } sofar = hero.Evaded; time += Time.deltaTime; var now = Flat(hero.transform.position); float step = (now - at).magnitude; way += step; jump = Mathf.Max(jump, step); at = now; near = Mathf.Min(near, Flat(foe.transform.position - now).magnitude); most = Mathf.Max(most, Ghosts.Seen);
                     // Measured when the picture is finished: right after Update the body has moved already, but its legs still stand as in the picture before.
-                    for (int k = 0; k < 2; k++) { var bone = body.GetBoneTransform(k == 0 ? HumanBodyBones.LeftToes : HumanBodyBones.RightToes); if (!bone) continue; var p = Flat(bone.position); hero.Tread(k, out float up); if (down[k] && up <= 0 && hero.Evades && time > .08f) slide = Mathf.Max(slide, (p - stood[k]).magnitude); down[k] = up <= 0; stood[k] = p; }
+                    for (int k = 0; k < 2; k++) { var bone = body.GetBoneTransform(k == 0 ? HumanBodyBones.LeftToes : HumanBodyBones.RightToes); if (!bone) continue; var p = Flat(bone.position); hero.Tread(k, out float up); if (hero.Shift == Vector3.zero && down[k] && up <= 0 && hero.Evades && time > .08f) slide = Mathf.Max(slide, (p - stood[k]).magnitude / Mathf.Max(1, Time.deltaTime * 60)); down[k] = up <= 0; stood[k] = p; }
                 }
-                bool should = n == 1; if (!whole || tries < 9 && (behind != should || (Flat(foe.transform.position) - origin).magnitude > .3f && near < .5f)) continue;          // somebody came in between, or the attacker was pushed after her: once more
+                bool should = n == 1; if (!whole || tries < 9 && (behind != should || (Flat(foe.transform.position) - origin).magnitude > .3f && near < .5f)) continue;          // somebody came in between, the attacker was pushed after her, or she dodged a second time at once: once more
                 var gap = Flat(foe.transform.position - at); bool back = Vector3.Dot(origin - at, to) < 0, faces = Vector3.Dot(hero.Aim, gap) > 0; for (int i = 0; i < 12; i++) { yield return null; most = Mathf.Max(most, Ghosts.Seen); } for (int i = 0; i < 40; i++) yield return null;
                 int wanted = should ? 6 : 4, drawn = Ghosts.Left - ghosts;
                 said = $"{way:0.00} m in {time:0.00} s {Say(time is > .33f and < .54f && Mathf.Abs(way - planned) < .1f)}, ends {(back ? "behind" : "beside")} the attacker {Say(behind == should && back == should)}, {gap.magnitude:0.00} m away, facing it {Say(faces)}, nearest {near:0.00} m {Say(near > .35f)}, fastest {jump * 100:0} cm a picture, standing feet slide at most {slide * 100:0.0} cm {Say(slide < .04f)}, after-images {drawn} {Say(drawn >= wanted)}, {most} at once, answers with the fist {Say(Hero.Counters > answers)}";
             }
             log.WriteLine($"dodge, {kind}: {said}");
         }
-        for (int i = 0; i < 40; i++) yield return null; log.WriteLine($"dodge, after-images left at the end: {Ghosts.Seen} {Say(Ghosts.Seen == 0)}"); Weather.Set(sky); Hero.Auto = auto;
+        for (int i = 0; i < 150 && (i < 40 || Ghosts.Seen > 0); i++) yield return null; log.WriteLine($"dodge, after-images left at the end: {Ghosts.Seen} {Say(Ghosts.Seen == 0)}"); Weather.Set(sky); Hero.Auto = auto;
     }
 }

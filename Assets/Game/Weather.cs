@@ -31,6 +31,7 @@ public class Weather : MonoBehaviour
     public static void Set(int k) { if (k != Kind) { Crater.Shut(); Marks.Shut(); } kind = k; PlayerPrefs.SetInt("weather", k); if (one) one.Apply(); }
 
     Mesh mesh, strips; ColorAdjustments grade; float next = 4, glow; LineRenderer[] lines; Vector3 foot; Vector2 drift; readonly Vector4[] fires = new Vector4[6]; MaterialPropertyBlock look;
+    public const float Reach = 1.9f, Gathers = .6f, Falls = .05f;          // metres around the lightning in which it hits; seconds it gathers, seconds from the bolt to the blow
     public static int Strikes, Hits, Burnt;                  // for the checks
 
     void Awake()
@@ -110,9 +111,10 @@ public class Weather : MonoBehaviour
     {
         Foe aim = null; foreach (var f in Fighter.All) if (f is Foe e && e.Alive && (e.transform.position - mid).magnitude < 5.5f && (!aim || Random.value < .4f)) aim = e;
         foot = wish is { } there ? there : aim ? aim.transform.position : new Vector3(mid.x + Random.Range(-3.5f, 3.5f), 0, Random.Range(-.8f, 2.6f)); foot.y = 0; foot.x = Mathf.Clamp(foot.x, -Fighter.Edge, Fighter.Edge); wish = null;
+        Areas.Show(Areas.Kind.Danger, Areas.Sign.Bolt, foot, Reach, Gathers + Falls);
         // Lines 0..5: the bolt and its branches, 6..7 rings, 8..17 small arcs over the ground.
         void Arcs(float near, float far) { for (int i = 8; i < 18; i++) { float w = (i - 8) * .628f + Random.Range(-.25f, .25f); var d = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)); float r = far * Random.Range(.6f, 1); Line(i, Jag(foot + d * near + Vector3.up * .05f, foot + d * r + Vector3.up * .05f, r * .22f, 3), .22f, .4f); } }
-        Arcs(.9f, .35f); for (float t = 0; t < .6f; t += Time.deltaTime) { float a = t / .6f; Bright(8, 18, a * a * .55f); glow = a * a * .10f; yield return null; }
+        Arcs(.9f, .35f); for (float t = 0; t < Gathers; t += Time.deltaTime) { float a = t / Gathers; Bright(8, 18, a * a * .55f); glow = a * a * .10f; yield return null; }
         var top = foot + new Vector3(Random.Range(-2.2f, 2.2f), 10.5f, 2.6f); var way = Jag(top, foot + Vector3.up * .02f, 1.15f, 6); Line(0, way, .95f, .75f);
         for (int b = 1; b < 6; b++) { int from = Random.Range(14, 54); float side = b % 2 == 0 ? 1 : -1, l = Random.Range(.9f, 2.2f); Line(b, Jag(way[from], way[from] + new Vector3(side * l, -l * Random.Range(.5f, .9f), Random.Range(-.3f, .3f)), l * .28f, 4), .50f, .15f); }
         Arcs(.15f, 2.5f); Strikes++; bool hit = false;
@@ -120,7 +122,7 @@ public class Weather : MonoBehaviour
         {
             float rise = Mathf.SmoothStep(0, 1, t / .2f); glow = Mathf.Max(glow * (t < .2f ? 1 : 0), rise * Mathf.Exp(-Mathf.Max(0, t - .22f) * 2.5f)); Bright(0, 6, rise * Mathf.Exp(-Mathf.Max(0, t - .22f) * 4.2f)); Bright(8, 18, rise * Mathf.Exp(-Mathf.Max(0, t - .25f) * 3.2f) * .85f);
             for (int r = 0; r < 2; r++) { float a = Mathf.Clamp01((t - .05f - r * .10f) / .6f), wide = Mathf.Lerp(.2f, 3.3f - r * 1.1f, 1 - (1 - a) * (1 - a)); var p = new Vector3[49]; for (int i = 0; i < 49; i++) { float w = i * Mathf.PI / 24; p[i] = foot + new Vector3(Mathf.Cos(w) * wide, .06f + r * .22f, Mathf.Sin(w) * wide); } Line(6 + r, p, .55f * (1 - .5f * a), 1); Bright(6 + r, 7 + r, a > 0 ? (1 - a) * .8f : 0); }
-            if (!hit && t > .05f) { hit = true; Impact(); }
+            if (!hit && t > Falls) { hit = true; Impact(); }
             yield return null;
         }
         glow = 0; Bright(0, 18, 0);
@@ -131,8 +133,8 @@ public class Weather : MonoBehaviour
         Fx.Struck(foot, true); var by = Hero.One; if (!by) return;
         foreach (var f in Fighter.All.ToArray())
         {
-            if (!f.Alive || f.Safe) continue; var d = f.transform.position - foot; d.y = 0; if (d.magnitude > 1.9f) continue; var high = f.Drawn + Vector3.up * .7f;
-            if (f is Hero { Guarding: true } h) { Fx.Block(high, Vector3.up, true, h); continue; } var hero = f as Hero; if (hero && hero.Warded(hero)) continue; if (hero) Burnt++; else Hits++;
+            if (!f.Alive || f.Safe) continue; var d = f.transform.position - foot; d.y = 0; if (d.magnitude > Reach) continue; var high = f.Drawn + Vector3.up * .7f;
+            if (f is Hero { Guarding: true } h) { Fx.Block(high, Vector3.up, true, h); h.Absorb(h.maxHealth * .28f); continue; } var hero = f as Hero; if (hero && hero.Warded(hero)) continue; if (hero) Burnt++; else Hits++;
             f.Take(f is Hero ? f : by, new Fighter.Strike { damage = f.maxHealth * .28f, freeze = .1f, push = 4, heavy = true, weight = 1 }, high); if (f.Alive && !f.Safe) f.Stagger((d.sqrMagnitude < .01f ? Vector3.right : d.normalized) * 3.2f, 1.6f);          // safe now: Unbroken Vow has held, and she stands
         }
     }

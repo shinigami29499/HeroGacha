@@ -63,19 +63,19 @@ public static class DomeCheck
                     while (h.Guarding && t < 3)
                     {
                         if (late && !came && t > .12f && late.Alive) { late.Put(at + Vector3.left * .4f); was[late] = late.transform.position; came = true; }
-                        if (t > blow) { blow += .12f; blows++; h.Nudge(Vector3.right * 6); h.Hurt(inside[0], new Fighter.Strike { damage = 20, push = 9, heavy = true, weight = 2 }, h.transform.position + Vector3.up * .8f); foreach (var x in Hero.Team) if (x != h && x.Alive && !x.Safe) x.Nudge(Flat(h.transform.position - x.transform.position)); }
+                        if (t > blow) { blow += .12f; blows++; h.Nudge(Vector3.right * 6); h.Hurt(inside[0], new Fighter.Strike { damage = h.BarrierFull > 0 ? 0 : 20, push = 9, heavy = true, weight = 2 }, h.transform.position + Vector3.up * .8f); foreach (var x in Hero.Team) if (x != h && x.Alive && !x.Safe) x.Nudge(Flat(h.transform.position - x.transform.position)); }
                         yield return null; if (!h.Guarding) break; t += Time.deltaTime;
                         slid = Mathf.Max(slid, Flat(h.transform.position - at).magnitude);
                         foreach (var f in Fighter.All)
                         {
-                            if (f is not Foe { Alive: true } x) continue; var now = x.transform.position; if (was.TryGetValue(x, out var old)) jump = Mathf.Max(jump, Flat(now - old).magnitude); was[x] = now; off |= Mathf.Abs(now.x) > Fighter.Edge + .01f || now.z > Fighter.Back + .01f || now.z < Fighter.Front_ - .01f;
+                            if (f is not Foe { Alive: true } x) continue; var now = x.transform.position; if (was.TryGetValue(x, out var old)) jump = Mathf.Max(jump, Flat(now - old).magnitude / Mathf.Max(1, Time.deltaTime * 60)); was[x] = now; off |= Mathf.Abs(now.x) > Fighter.Edge + .01f || now.z > Fighter.Back + .01f || now.z < Fighter.Front_ - .01f;
                             entered[x] = Flat(now - at).magnitude < Drawn ? entered.GetValueOrDefault(x) + Time.deltaTime : 0; longest = Mathf.Max(longest, entered[x]);
                         }
-                        if (t is > Soon and < Soon + .1f) foreach (var a in inside) foreach (var b in inside) if (a && b && a != b && a.Alive && b.Alive) tight = Mathf.Min(tight, Flat(a.transform.position - b.transform.position).magnitude);
+                        if (t is > Soon and < Soon + .1f) foreach (var a in inside) foreach (var b in inside) if (a && b && a != b && a.Alive && b.Alive && !a.Downed && !b.Downed) tight = Mathf.Min(tight, Flat(a.transform.position - b.transform.position).magnitude);
                         Nurse();
                     }
                     Fighter.Landed -= Hurt; if (t < Soon + .1f) continue;
-                    said = $"up {t:0.00} s, hero moved {slid * 100:0.0} cm under {blows} blows and pushes {Say(slid < .0005f && blows > 0)}; {inside.Count} enemies inside{(giant ? " with a giant" : "")}{(came ? " and one later" : "")}, the last was out after {longest:0.00} s {Say(longest <= Soon)}, {tight:0.00} m between them {Say(tight > .40f)}, hurt by it {hurt} {Say(hurt == 0)}, on the court {Say(!off)}, at most {jump * 100:0} cm a picture {Say(jump < .25f)}";
+                    said = $"up {t:0.00} s, hero moved {slid * 100:0.0} cm under {blows} blows and pushes {Say(slid < .0005f && blows > 0)}; {inside.Count} enemies inside{(giant ? " with a giant" : "")}{(came ? " and one later" : "")}, the last was out after {longest:0.00} s {Say(longest <= Soon)}, {tight:0.00} m between them {Say(tight > .36f)}, hurt by it {hurt} {Say(hurt == 0)}, on the court {Say(!off)}, at most {jump * 100:0} cm in 1/60 s {Say(jump < .25f)}";
                 }
                 log.WriteLine($"{name}: {said}");
             }

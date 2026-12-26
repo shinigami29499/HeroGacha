@@ -19,39 +19,42 @@ public static class Glossary
     public static readonly Entry[] All =
     {
         // what happens to a body
-        E("stun", "Stun", "star", Stun, "Unable to act. Stars and a white bar show it."),
-        E("mini", "Mini stun", "hammer", Stun, "Breaks off what the other one is doing. No stars and no bar."),
-        E("knock", "Knock away", "speed", Event, "Pushed back. The push itself does no damage."),
-        E("pull", "Drag", "again", Event, "Pulled to one point. The drag itself does no damage."),
-        E("burn", "Burn", "burn", Burn, "Loses health every second. Orange on the health bar is what it will still take."),
-        E("poison", "Poison", "skull", Poison, "Loses health every second. Purple on the health bar is what it will still take."),
+        E("stun", "Stun", "star", Stun, "Unable to act."),
+        E("mini", "Mini stun", "hammer", Stun, "Interrupts the current action."),
+        E("knock", "Knock away", "hammer", Event, "Thrown to the ground. Unable to act until up again. Giants stay standing."),
+        E("push", "Push away", "speed", Event, "Moved back, without falling."),
+        E("pull", "Drag", "again", Event, "Pulled to one point."),
+        E("burn", "Burn", "burn", Burn, "Takes damage every second for each burn level. Every [n:@burnstep] stacks become 1 level. New burn restarts the time. Each hero's burn counts on its own."),
+        E("poison", "Poison", "skull", Poison, "Takes damage every second."),
         // what keeps damage away
-        E("block", "Block", "guard", Event, "The hit is stopped. It does no damage."),
-        E("evade", "Evade", "vanish", Event, "Slips out of the way. The hit misses and does no damage."),
+        E("block", "Block", "guard", Event, "Stops a hit. No damage taken."),
+        E("barrier", "Barrier", "dome", Event, "Absorbs damage until its strength is used up."),
+        E("evade", "Evade", "vanish", Event, "Avoids a hit. No damage taken."),
         E("safe", "Invulnerable", "wall", Event, "Cannot be damaged."),
-        E("immune", "Immune", "lock", Event, "Not affected by what the skill names, for example a stun."),
-        E("less", "Less damage taken", "knight", Event, "Hits do less damage. Burn and poison do as much as before."),
+        E("immune", "Immune", "lock", Event, "Unaffected by the named effect."),
+        E("less", "Less damage taken", "knight", Event, "Reduces damage from hits. Burn and poison are unchanged."),
         // health
-        E("heal", "Heal", "healer", Heal, "Gives lost health back, never more than full health."),
-        E("regen", "Healing", "aura", Heal, "Gets lost health back bit by bit."),
-        E("leech", "Life steal", "heart", Heal, "A part of the damage dealt comes back as health."),
-        E("revive", "Revive", "rebirth", Heal, "A fallen hero gets up again and fights on."),
-        E("weak", "Lowest health", "health", Strong, "The one with the smallest part of full health left."),
+        E("heal", "Heal", "healer", Heal, "Restores lost health."),
+        E("regen", "Healing", "aura", Heal, "Restores health every second."),
+        E("leech", "Life steal", "heart", Heal, "Restores health from damage dealt."),
+        E("revive", "Revive", "rebirth", Heal, "Returns a fallen hero to the fight."),
+        E("weak", "Lowest health", "health", Strong, "The smallest percentage of health left."),
         // blows
-        E("counter", "Counter", "fist", Event, "A strike back, right after evading or blocking a hit."),
-        E("crit", "Critical hit", "power", Number, "A lucky hit that does more damage. Burn and poison are never critical."),
-        E("more", "More damage", "hammer", Number, "Does more damage than usual."),
-        E("speed", "Attack speed", "fangs", Strong, "How fast attacks follow each other. It does not change how fast one walks."),
-        E("stacks", "Stacks", "bless", Strong, "The same effect added up. The skill says how often, and when they are lost."),
+        E("counter", "Counter", "fist", Event, "Strikes back after a block or an evade."),
+        E("crit", "Critical hit", "power", Number, "Increases the damage of a hit. Burn and poison are never critical."),
+        E("point", "Weak point", "hunt", Number, "Hits here are always critical."),
+        E("more", "More damage", "hammer", Number, "Increases damage dealt."),
+        E("speed", "Attack speed", "fangs", Strong, "How fast attacks follow each other."),
+        E("stacks", "Stacks", "bless", Strong, "The same effect, added up."),
         // where
-        E("area", "Around the impact", "range", Strong, "Every enemy {within [n:$m m] of|close to} the point of impact."),
-        E("near", "Nearby", "lock", Strong, "Every enemy {within [n:$m m] of|close to} the hero."),
-        E("range", "Range", "reach", Strong, "How far away the target may be. The field is [n:@field m] wide."),
+        E("area", "Around the impact", "range", Strong, "Enemies {within [n:$m m] of|close to} the point of impact."),
+        E("near", "Nearby", "lock", Strong, "Enemies {within [n:$m m] of|close to} the hero."),
+        E("range", "Range", "reach", Strong, "How far the skill reaches."),
         // using skills
-        E("mana", "Mana", "spark", Event, "Full mana makes the ultimate ready. It fills by itself in a fight. Every hit that lands adds more."),
-        E("wait", "Waiting time", "again", Event, "The skill can be used again after this time."),
-        E("ultimate", "Ultimate", "storm", Burn, "The strongest skill of a hero. It uses all the mana. No hit does damage to the hero meanwhile."),
-        E("passive", "Passive", "auto", Event, "Works by itself. It needs no button and no mana."),
+        E("mana", "Mana", "spark", Event, "Fills over time and with every hit. When full, the ultimate is ready."),
+        E("wait", "Waiting time", "again", Event, "Time until the skill can be used again."),
+        E("ultimate", "Ultimate", "storm", Burn, "The strongest skill. Uses all mana. Invulnerable while using it."),
+        E("passive", "Passive", "auto", Event, "Always active. No button, no mana."),
     };
 
     /// <summary>The explained word of a mark, without its values.</summary>
@@ -101,9 +104,11 @@ public static class Glossary
             "evade" => k.evade * 100, "rest" => k.rest, "charge" => k.charge, "mend" => k.mend * 100, "guard" => (1 - k.soak) * 100, "reach" => k.reach, "shot" => Mathf.Round(k.shot * k.might), "often" => k.often * 100, "times" => k.times,
             // the warrior
             "haste" => Rule("Faster") * 100, "might" => Hero.Stronger * 100, "most" => Hero.Most, "fresh" => Rule("Fresh"),
-            "dometime" => Rule("DomeTime"), "domestun" => Stunned(Rule("DomeStun")), "domeheal" => Rule("HealTime") * Rule("HealRate"), "domeseconds" => Rule("HealTime"),
+            "dometime" => Rule("DomeTime"), "barrier" => Rule("DomeStrength"), "domeleast" => Mathf.Round(Rule("DomeLeast") * k.might), "domemost" => Mathf.Round(Rule("DomeMost") * k.might), "domestun" => Stunned(Rule("DomeStun")), "domeheal" => Rule("HealRate"), "domeseconds" => Rule("HealTime"),
             "fist" => Mathf.Round(Blow("Great") * k.might), "fiststun" => Stunned(Rule("FistStun")),
-            "leap" => Rule("Reach_"), "slam" => Mathf.Round(Blow("Quake") * k.might), "area" => Rule("SlamWide"), "cyclone" => Rule("CycloneWide"), "slamstun" => Stunned(Rule("SlamStun")), "slamburn" => Rule("SlamBurn"), "slamfire" => Rule("SlamFire"),
+            "leap" => Rule("Reach_"), "slam" => Mathf.Round(Blow("Quake") * k.might), "area" => Rule("SlamWide"), "cyclone" => Rule("CycloneWide"), "slamstun" => Stunned(Rule("SlamStun")), "slamlevel" => Rule("SlamLevel"),
+            "block" => Rule("BlockChance") * 100, "punch" => Mathf.Round(Blow("Crescent") * k.might), "point" => Mathf.Round(Blow("Point") * k.might * k.times), "fistburn" => Rule("FistBurn"), "pointburn" => Rule("PointBurn"), "hitburn" => Rule("HitBurn"), "burnevery" => Rule("BurnEvery"),
+            "burnstep" => Rule("BurnStep"), "burnlasts" => Rule("BurnLasts"), "flame" => k.flame * k.might,
             "emberfull" => Kit.EmberFull * 100, "embermight" => Kit.EmberMight * 100, "emberguard" => Kit.EmberGuard * 100, "leech" => Kit.EmberLeech * 100,
             // the healer
             "third" => Celeste.Third * 100, "shelter" => Celeste.SanctuaryTime, "shelterhurt" => Celeste.SanctuaryHurt * 100, "shelteridle" => Celeste.SanctuaryIdle, "shelterwide" => Celeste.SanctuaryWide, "shelterstun" => Stunned(Celeste.SanctuaryStun),
@@ -111,11 +116,10 @@ public static class Glossary
             "back" => Celeste.Back * 100, "grace" => Celeste.Mend * 100, "light" => Celeste.BlessTime, "lightguard" => Celeste.BlessGuard * 100, "lightmend" => Celeste.BlessMend * 100,
             // the drafts
             "knightheal" => Rule("KnightHeal"), "walltime" => Rule("WallTime"), "wallguard" => (1 - Rule("WallSoak")) * 100, "wallslam" => Mathf.Round(Blow("Quake") * k.might * Rule("WallPart")), "wallarea" => Rule("SlamWide") + Rule("WallMore"),
-            "strikes" => Rule("Strikes"), "ballwide" => Rule("BallWide"), "ballburn" => Rule("BallBurn"), "ballfire" => Rule("BallFire"), "rainballs" => Rule("RainBalls"), "rainwide" => Rule("RainWide"), "rainburn" => Rule("RainBurn"), "rainfire" => Rule("RainFire"),
+            "strikes" => Rule("Strikes"), "ballwide" => Rule("BallWide"), "ballstacks" => Rule("BallStacks"), "rainballs" => Rule("RainBalls"), "rainwide" => Rule("RainWide"), "rainstacks" => Rule("RainStacks"),
             "sharp" => Rule("Sharp"), "sharptimes" => Rule("SharpTimes"), "fans" => Rule("Fans"), "fan" => Rule("Fan"),
             "songtime" => Rule("SongTime"), "songhaste" => (Rule("SongHaste") - 1) * 100, "inner" => (Rule("InnerFire") - 1) * 100, "blesstime" => Rule("BlessTime"), "blesshaste" => (Rule("BlessHaste") - 1) * 100, "blessmight" => (Rule("BlessMight") - 1) * 100,
-            // everybody
-            "field" => Fighter.Edge * 2, _ => float.NaN,
+            _ => float.NaN,
         };
         return float.IsNaN(v) ? null : v.ToString("0.##", CultureInfo.InvariantCulture);
     }

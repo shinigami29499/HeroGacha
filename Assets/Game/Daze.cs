@@ -137,7 +137,9 @@ public class Tumble
     /// <summary>How far the lowest point of trunk and head is above the floor; below 0: in it.</summary>
     float Low(float lift) { float low = 9; foreach (var (bone, at) in skin) low = Mathf.Min(low, bone.TransformPoint(at).y); return low - root.position.y - lift; }
     /// <summary>For the checks: a foot is being set down somewhere else; and how far trunk and head are above the floor in the picture that is shown.</summary>
-    public bool Treads => step[0] < 1 || step[1] < 1;
+    public bool Treads { get; private set; }
+    /// <summary>For the checks: where the face looks. The bone of the head has axes of its own.</summary>
+    public Vector3 Face => head.rotation * Quaternion.Inverse(headRest) * Vector3.forward;
     public float Gap => Low(0);
 
     /// <summary>Hips and chest go round in a slow circle, the arms hang and come after, the knees give in turn.</summary>
@@ -148,15 +150,18 @@ public class Tumble
         p.lead += new Vector3(.20f * late, .02f * later, .16f * later); p.rear += new Vector3(.22f * Mathf.Sin(a - 1.1f), .02f * later, .18f * Mathf.Cos(a - 1.2f)); p.rearHeel = 7 + 7 * s; p.leadHeel = Mathf.Max(0, -6 * s); return p;
     }
 
-    /// <summary>The soles stay where they stand in the world. Only when somebody pushes the body along, a foot is lifted and set down again under it, one after the other.</summary>
+    /// <summary>The soles stay where they stand in the world. Only when somebody pushes the body along, a foot is lifted and set down again under it, one after the other, quicker the harder the push.</summary>
     void Feet(float dt)
     {
+        Treads = false;
         for (int i = 0; i < 2; i++)
         {
             var want = i == 0 ? Swim.leadFoot : Swim.rearFoot; want.y = 0; var goal = root.position + poser.Spot(want); goal.y = 0; var gap = goal - foot[i]; float far = gap.magnitude / poser.Leg;
             if (step[i] >= 1 && step[1 - i] >= 1 && far > .30f) { step[i] = 0; stepFrom[i] = foot[i]; }
-            float up = 0; if (step[i] < 1) { step[i] = Mathf.Min(1, step[i] + dt / .20f); foot[i] = Vector3.Lerp(stepFrom[i], goal, Ease(step[i])); up = .16f * Mathf.Sin(step[i] * Mathf.PI); }
-            if (far > 1.2f) { foot[i] = goal; step[i] = 1; }          // was set to another place
+            float up = 0; if (step[i] < 1) { Treads = true; step[i] = Mathf.Min(1, step[i] + dt / .20f * (1 + 1.6f * Mathf.Max(0, far - .5f))); foot[i] = Vector3.Lerp(stepFrom[i], goal, Ease(step[i])); up = .16f * Mathf.Sin(step[i] * Mathf.PI); }
+            gap = goal - foot[i]; far = gap.magnitude / poser.Leg;
+            if (far > 4) { foot[i] = goal; step[i] = 1; Treads = true; }          // was set to another place
+            else if (far > .62f) { foot[i] = goal - gap * (.62f / far); Treads = true; }          // pushed hard: a leg only reaches so far, the foot is dragged along
             var at = poser.Along(foot[i] - root.position); at.y = up; if (i == 0) { Shown.leadFoot = at; Shown.leadFree = 0; } else { Shown.rearFoot = at; Shown.rearFree = 0; }
         }
     }
@@ -237,6 +242,8 @@ public partial class Fighter
 
         float t = freeze > 0 ? 0 : dt; beat += dt; hurting += t;
         bool up = tumble.Step(Dizzy, flying || tossed > 0, true, t); if (tumble.Now != Tumble.Part.Reels) stun = up ? Mathf.Max(0, dizzy) : Mathf.Max(stun, .5f);          // may act again from here on
+        // Off the feet a blow only jerks the body a little, or the flinch would lift it off the floor and whip the head about.
+        if (tumble.Now is Tumble.Part.Flies or Tumble.Part.Lies or Tumble.Part.Rises) jolting = Vector3.ClampMagnitude(jolting, Jolt * Quick * 2.72f * .3f);
         tumble.Show(lift, t); posed = facing = 1; pose = tumble.Shown; if (up) tumble.Clear(); return true;
     }
 }

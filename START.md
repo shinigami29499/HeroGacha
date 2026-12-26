@@ -266,5 +266,19 @@ Asked for by the owner; where older parts of this file differ, this part is righ
 - Errors in the log in the one frame when scripts are swapped while the game stops are harmless; errors during play are not.
 - **Ground of a crater:** `Crater.Ground(at)` is the height of the drawn ground, `Crater.Level(at)` the evened one for a body, `Crater.Shift(at)` how far away the lowered ground is seen on the flat floor. The rules know only the flat floor (`transform.position`). Everything that is only drawn on or around a fighter uses `Fighter.Drawn`, never for distances. `Fighter.Settle` makes the body follow, `Poser.Sole` each foot. Check: `GroundCheck.cs`, lines `ground` in the log of `touch`, pictures `ground0`, `ground1`.
 - **Pages fade** in and out over 0.35 s of real time (`HudFade.cs`), so that a page never opens in one bright step. Check: lines `soft,`.
+- Evade (27 December 2026): Lin steps aside or slips behind the attacker, with after-images and the word "Evaded", then strikes a weak point: always critical, 2 burn stacks, one target (`DodgeCheck`).
+- Block (27 December 2026): Lin blocks 15 % of hits without the dome (`Hero.BlockChance`). Every block, also in the Fire Dome, is answered by a fire punch that hits all in front, 1 burn stack each, no stun.
+- Burn (27 December 2026, owner's rule): 5 stacks make 1 level, no upper limit, only levels do damage. Every attacker keeps an own entry on every target, damage follows their attack. Every second basic hit gives 1 stack, Dragon Flame 1 level.
+- Lin's fire on fists and feet shows her stacks of Rising Flame: none at 0, full at 12.
+- Fire Dome: nobody moves whoever is in it, enemies inside are pushed out but do not fall, a stunned hero cannot raise it. It is a ball around the middle of the body, its outline a true circle in every view (`Dome.shader`, `BallCheck`), in the old design with plates. The owner did not want it set down on the ground.
+- Dragon Flame: a cyclone (reach `CycloneWide`) stuns and drags enemies to the landing point, the slam throws them out and stuns them (`Cyclone.cs`, `CycloneCheck`).
+- Stun and falls (`Daze.cs`, `DazeCheck`): stunned = dizzy on the feet; knocked away = has to stand up before acting; both = dizzy on the floor first. The mini stun stays a short flinch.
+- Sanctuary is a normal skill: touch it, or Celeste uses it when an enemy threatens an ally below 80 %, after 8 s unused, or at once when a melee enemy gets at her. Enemies pushed off by it lose their target and leave that hero alone for 3 s while anybody else is within 6 m.
+- Ground markers (`Areas.cs`, approved by the owner on 27 December 2026): every area skill uses the same marker; shape = where, colour and edge = who, growing surface = when. Always pass the skill's own reach constant. Each hero skill has a drawing of its own in it (`Areas.Add`, `HeroAreas.cs`).
+- Edges of effects come from `Ink.hlsl`: thin and dark, like the figures. Measured cost: nearly none (8.3 ms a picture in the demo).
+- Lin runs upright on key poses of our own (`Runner.cs`), not on the recording.
+- Moving cards: the drawn layers are moved by code (`Puppet.cs`, `joints.json`). Videos were tried and refused by Windows (error 0xc00d36b4), also in Baseline.
+- Unity keeps method names like `Start` for itself: with parameters it logs "Script error".
+- `touch` can lose the fight before the menu checks; they now start with a living team. The owner sometimes clicks in the window while a check runs.
 - A paused game has a frame time of 0. Never divide by it: blows froze for good that way (`Fighter.Tick`). `touch` pauses often and logs `STUCK`, `IDLE` and how far fallen bodies are dragged.
 - About 7 ms a picture on the PC. Still not tried on a phone.
