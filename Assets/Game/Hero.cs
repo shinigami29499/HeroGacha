@@ -105,7 +105,8 @@ public class Hero : Ranked
     /// <summary>For the checks: she got health back.</summary>
     public event System.Action<float> Got;
     /// <summary>Back on her feet.</summary>
-    public void Rise(float share) { if (Alive) return; Health = maxHealth * share; Recover(); Down = 0; current = null; guard = -1; roll = 0; casting = answering = false; Play("idle", .3f); Fx.Bless(transform, 1.1f); }
+    /// <param name="bless">False: without the light of the old effect, whoever calls shows an own one.</param>
+    public void Rise(float share, bool bless = true) { if (Alive) return; Health = maxHealth * share; Recover(); Down = 0; current = null; guard = -1; roll = 0; casting = answering = false; Play("idle", .3f); if (bless) Fx.Bless(transform, 1.1f); }
 
     /// <summary>Every blow against her comes here first: an open dome stops it, else she may step aside, else skill 2 may save her.</summary>
     protected override bool Parry(Fighter by, Strike s, Vector3 point)

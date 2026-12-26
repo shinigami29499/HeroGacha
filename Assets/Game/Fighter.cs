@@ -254,6 +254,8 @@ public class Fighter : MonoBehaviour
     }
 
     // --- Key poses. The recordings stay for running, dodging, falling down and resting; stance, blows, guard and being hit are posed by us (Poses.cs).
+    /// <summary>Lays key poses over the body, for effects that show it themselves.</summary>
+    public Poser Frame => poser;
     Poser poser; Pose pose, start; float posed, hurting, beat;            // the pose shown now; the one the blow began in; 0..1 posed instead of recorded; seconds since the last hit taken
     Joints joints;
 
