@@ -269,7 +269,6 @@ public class Fx : MonoBehaviour
         foot.y = .03f; var at = foot + Vector3.up * .3f + FollowCam.Near * .4f; Solid(flash, Flash, at + FollowCam.Near * 1.5f, FollowCam.View, 1.9f * size, .22f, tone, .3f, whole: .8f); Flakes(foot, Vector3.up, tone, 10, .4f);
         if (lead) Slow(.08f, Hold); for (float t = 0; t < Hold; t += Blaze.Real) { dragon?.Draw(molten, .155f, 6, 0); yield return null; }
         if (lead) Slow(.42f, .24f); FollowCam.Kick(lead ? .24f : .05f, lead ? .30f : .04f); if (!Crater.Dig(foot, 1.4f * size, 1)) StartCoroutine(Burst_(foot, 3.3f * size)); Light(at, tone, 1.4f, 4.2f * size, 1.2f, 0); StartCoroutine(After(foot, side, dragon, size, true));
-        StartCoroutine(Spikes(foot + Vector3.up * .05f, 7, 1.7f * size, .30f, true)); Ring(foot + Vector3.up * .06f, .3f, 3.4f * size, .55f, .09f);
         Blaze.Burst(at, Vector3.up, 10, 1.6f * size, .55f, false); Blaze.Wall(foot, .5f, 2.9f * size, .60f, 20, .85f, false); Flakes(foot, Vector3.up * 2.5f, tone, 26, 1.4f);
     }
     const float Hold = .07f;          // real seconds between the contact and the floor giving way
@@ -293,12 +292,12 @@ public class Fx : MonoBehaviour
 
     IEnumerator After(Vector3 foot, float side, Dragon dragon, float size, bool great)
     {
-        float own = Random.Range(0, 50f), life = dragon != null ? 1.35f : .8f, high = 3.3f * size; bool three = false; float puffed = 0; int strips = great ? 6 : 7; var bump = new MaterialPropertyBlock(); great &= roll;          // great: with the roll of dust instead of the ball of heat
+        float own = Random.Range(0, 50f), life = dragon != null ? 1.35f : .8f, high = 3.3f * size; bool three = false; float puffed = 0; var bump = new MaterialPropertyBlock(); great &= roll;          // great: with the roll of dust instead of the ball of heat
         for (float t = 0; t < life; t += Time.deltaTime)
         {
-            float a = t / life, up = 1 - Mathf.Pow(1 - Mathf.Min(1, a * 2.4f), 3), low = Mathf.InverseLerp(.50f, 1, a); low *= low; if (dragon != null) up *= 1 - .40f * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.45f, 1, a));          // it rises and settles
-            for (int i = 0; i < strips; i++) Blaze.Spiral(foot, high * up, (.42f + .16f * a) * size, (.26f + .30f * a) * size, .10f, i * 6.2832f / strips - side * t * 7, .55f, .27f * size, 1, 1, own + i * 5, Mathf.InverseLerp(.62f, 1, a), false, Mathf.Min(.95f, low));
-            if ((puffed -= Time.deltaTime) < 0) { puffed = .07f; Puffs(foot + Vector3.up * (high * up * Random.Range(.25f, .95f)), 1, .42f * size); }
+            float a = t / life, up = 1 - Mathf.Pow(1 - Mathf.Min(1, a * 2.4f), 3), power = up * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.45f, 1, a)));          // it rises and settles
+            Blaze.Column(foot, high * (.35f + .65f * up), 1.05f * size, t, power, own);
+            if ((puffed -= Time.deltaTime) < 0) { puffed = .07f; float h = Random.Range(.30f, 1.05f); Puffs(foot + Vector3.up * (high * up * h) + Vector3.right * (Random.Range(-.3f, .3f) * h), 1, (.26f + .26f * h) * size); }
             if (great && t < Rush) { float w = t / Rush; bump.SetVector(Life, new Vector4(w, size * (.5f + 3.1f * (1 - Mathf.Pow(1 - w, 2.2f))), own, 1)); Graphics.DrawMesh(roll, Matrix4x4.Translate(foot), surge, 0, null, 0, bump, false, false); }
             else if (!great && t < .5f) { bump.SetVector(Age, new Vector4(1, Mathf.InverseLerp(.15f, .5f, t), .3f, 0)); bump.SetVector(HitAt, foot); float r = 2.9f * size * (1 - Mathf.Pow(1 - t / .5f, 3)); Graphics.DrawMesh(bowl, Matrix4x4.TRS(foot, Quaternion.identity, new Vector3(r, r * .55f, r)), shell, 0, null, 0, bump, false, false); }
             if (dragon != null)

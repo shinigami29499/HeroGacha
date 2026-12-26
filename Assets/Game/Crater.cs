@@ -14,7 +14,7 @@ public class Crater : MonoBehaviour
 
     class Hole { public Vector3 at; public float size, side, fire, own, age, gone, pace; public bool on; }
     readonly Hole[] holes = new Hole[Most * 3]; static Crater one;
-    Mesh ground, stones; Material skin, solid; MaterialPropertyBlock look;
+    Mesh ground, mirrored, stones; Material skin, solid; MaterialPropertyBlock look;
     static readonly int Life = Shader.PropertyToID("_Life"), Write = Shader.PropertyToID("_Write");
 
     /// <summary>Holes that are open and stay; all that are still seen, also those that are closing.</summary>
@@ -27,10 +27,10 @@ public class Crater : MonoBehaviour
     public static void Begin(GameObject on, Material skin)
     {
         if (!skin) return; var c = on.AddComponent<Crater>(); one = c; c.skin = skin; c.solid = new Material(skin) { renderQueue = 2020 }; c.solid.SetFloat(Write, 1); c.look = new MaterialPropertyBlock();
-        for (int i = 0; i < c.holes.Length; i++) c.holes[i] = new Hole(); c.ground = Clay.Ground().Make("Crater"); c.stones = Clay.Stones().Make("Crater stones");
+        for (int i = 0; i < c.holes.Length; i++) c.holes[i] = new Hole(); c.ground = Clay.Ground().Make("Crater"); c.mirrored = Clay.Ground().Mirror().Make("Crater, mirrored"); c.stones = Clay.Stones().Make("Crater stones");
     }
 
-    void OnDestroy() { if (one == this) one = null; Destroy(ground); Destroy(stones); Destroy(solid); }
+    void OnDestroy() { if (one == this) one = null; Destroy(ground); Destroy(mirrored); Destroy(stones); Destroy(solid); }
 
     /// <summary>The floor gives way. size: radius of the hole in metres; fire: 1 embers glow in it, 0 none. False: there is nothing to draw it with.</summary>
     public static bool Dig(Vector3 at, float size, float fire)
@@ -55,8 +55,8 @@ public class Crater : MonoBehaviour
         foreach (var h in holes)
         {
             if (!h.on) continue; h.age += dt; if (h.gone > 0 || h.age > Stay) h.gone += dt * h.pace; if (h.gone >= 1) { h.on = false; continue; }
-            look.SetVector(Life, new Vector4(h.age, h.gone, h.own, h.fire)); var place = Matrix4x4.TRS(h.at, Quaternion.identity, new Vector3(h.size * h.side, h.size, h.size));          // never turned: the mesh is sorted for our view, only mirrored
-            Graphics.DrawMesh(ground, place, skin, 0, null, 0, look, false, false); Graphics.DrawMesh(stones, place, solid, 0, null, 0, look, false, false);
+            look.SetVector(Life, new Vector4(h.age, h.gone, h.own, h.fire)); var place = Matrix4x4.TRS(h.at, Quaternion.identity, Vector3.one * h.size);          // never turned: the mesh is sorted for our view
+            Graphics.DrawMesh(h.side < 0 ? mirrored : ground, place, skin, 0, null, 0, look, false, false); Graphics.DrawMesh(stones, place, solid, 0, null, 0, look, false, false);
         }
     }
 
@@ -169,6 +169,13 @@ public class Crater : MonoBehaviour
                 c.Lump(default, big, new Vector4(3, .55f, big * .55f, .95f), d * r, 0, .5f, true, new Vector4(d.x * v, up, d.z * v, c.R(5, 11) * (i % 2 == 0 ? 1 : -1)));
             }
             return c;
+        }
+
+        /// <summary>Left and right changed. A negative size of the drawn mesh will not do: Unity then leaves out the front faces instead of the back ones, and there is no hole to be seen.</summary>
+        public Clay Mirror()
+        {
+            for (int i = 0; i < v.Count; i++) { var p = v[i]; p.x = -p.x; v[i] = p; p = n[i]; p.x = -p.x; n[i] = p; var f = flat[i]; f.x = -f.x; flat[i] = f; }
+            for (int i = 0; i < tri.Count; i += 3) (tri[i + 1], tri[i + 2]) = (tri[i + 2], tri[i + 1]); return this;
         }
 
         public Mesh Make(string name)

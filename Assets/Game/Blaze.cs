@@ -76,6 +76,24 @@ public class Blaze : MonoBehaviour
         Strip(n, wide, 0, to, heat, seed, gone, cold);
     }
 
+    /// <summary>A standing fire, for one picture: tongues that are born broad at the foot, sway and curl in while they climb, tear off and are eaten, each in its own time. Never straight.
+    /// t: seconds it burns already; power: 0 out .. 1 full; high, wide: metres.</summary>
+    public static void Column(Vector3 foot, float high, float wide, float t, float power, float seed, bool cold = false)
+    {
+        if (power <= .02f) return; const int n = 16, count = 11; var x = FollowCam.View * Vector3.right; static float R(float s) { s = Mathf.Sin(s) * 43758.5f; return s - Mathf.Floor(s); }
+        for (int i = 0; i < count; i++)
+        {
+            float age = t * 1.25f + i * .618f, turn = Mathf.Floor(age), a = age - turn, own = seed + i * 7.3f + turn * 3.1f, r0 = R(own), r1 = R(own + 1), r2 = R(own + 2), side = r1 < .5f ? -1 : 1;
+            float root = high * .38f * a * a, tall = high * (.34f + .42f * r0) * Mathf.SmoothStep(.25f, 1, a * 2.4f) * (.35f + .65f * power), start = r1 * 6.283f + t * 1.1f * side, r = wide * (.15f + .62f * r2), fat = wide * (.36f + .20f * r1) * (.45f + .55f * power);
+            for (int k = 0; k < n; k++)
+            {
+                float s = k / (n - 1f), w = start + side * s * 1.9f, near = r * (1 - .72f * s) * (1 - .5f * a), curl = side * s * s * wide * (.30f + .55f * r2) * Mathf.Sin(s * 4.4f - t * 5.5f + own) + wide * .20f * s * Mathf.Sin(s * 8 - t * 8 + own * 2);
+                P[k] = foot + new Vector3(Mathf.Cos(w) * near, root + tall * s, Mathf.Sin(w) * near) + x * curl; float e = Mathf.Clamp01(s / .22f); W[k] = Mathf.Sqrt(Mathf.Max(.002f, 1 - (1 - e) * (1 - e))) * Mathf.Lerp(1, .22f, Mathf.Pow(s, .9f)) * (1 + .16f * Mathf.Sin(s * 9 - t * 9 + own));
+            }
+            Strip(n, fat, .02f + .16f * a, 1.05f, .80f, own, Mathf.Max(Mathf.InverseLerp(.42f, 1, a), (1 - power) * .8f), cold, default, true);
+        }
+    }
+
     // ---------------------------------------------------------------- wings and the phoenix
 
     /// <summary>How the wings are held. beat: degrees the arm is raised; lag: degrees the hand hangs behind; sweep: how the feathers bend against the air; fold: 0 spread .. 1 closed.</summary>
