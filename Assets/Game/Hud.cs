@@ -157,7 +157,7 @@ public class Hud : MonoBehaviour
         {
             const float y = 62, h = 144; var r = At(b.at, x, y, w, h); places[name] = r; var k = new Slot(); bool great = s == b.who.Kit.Ultimate; k.glow = Flat(At(r, 0, 0, w, h), Fire).Round(8).Soft(26); k.art = Draw(At(r, 0, 0, w, h), skills, Cut(Art(s.art), w / h, 1), Color.white).Round(8);
             Flat(At(r, 0, h - 62, w, 62), A(Night, 0)).Foot(A(Night, .95f)).Round(8).free = true; k.dark = Flat(At(r, 0, 0, w, h), A(Night, .66f)).Round(8); k.dark.up = true; Edge(r, 7, great ? Gold : Fire); k.line = Flat(At(r, 0, 0, w, h), White).Round(8).Line(2);
-            Word(At(r, 7, h - 48, w - 7, 20), s.name.Split(' ')[0], 16, White, TextAnchor.MiddleCenter, true); Word(At(r, 7, h - 28, w - 7, 20), s.name.Split(' ')[^1], 16, White, TextAnchor.MiddleCenter, true); k.wait = Number(At(r, 4, 32, w - 4, 46), "", White, .5f); OnTap(Flat(At(r, 0, 0, w, h), Clear), act); return k;
+            int cut = s.name.LastIndexOf(' '); if (cut > 0) Word(At(r, 7, h - 48, w - 7, 20), s.name[..cut], 16, White, TextAnchor.MiddleCenter, true); Word(At(r, 7, h - 28, w - 7, 20), s.name[(cut + 1)..], 16, White, TextAnchor.MiddleCenter, true); k.wait = Number(At(r, 4, 32, w - 4, 46), "", White, .5f); OnTap(Flat(At(r, 0, 0, w, h), Clear), act); return k;
         }
     }
 
@@ -417,14 +417,14 @@ public class Hud : MonoBehaviour
         {
             bool open = k == null || Formation.Allowed(k.who.job, c), good = open && k != null; var l = lanes[c]; l.plate.color = open ? A(Color.white, .85f) : new Color(.70f, .715f, .745f); l.line.color = good ? Fire : Hair; l.line.line = good ? 3 : 1.5f; l.line.SetVerticesDirty(); l.sign.enabled = !open; l.number.color = l.name.color = open ? Ink : A(Ink, .40f); l.who.color = open ? Lead : A(Lead, .55f);
         }
-        advice.text = k == null ? "Drag a hero into a column. Or touch the hero, then the column." : "Now choose a column for " + Title(k) + ".";
+        advice.text = k == null ? "Drag a hero into a column. Or touch the hero, then the column." : "Now choose a column\nfor " + Title(k) + ".";
     }
     static string Title(Card k) => "Lin " + (k.who.Place + 1);
 
     void Send(Card k, int column)
     {
         bool was = Formation.Of(k.who.Place, k.who.job) == column, done = Formation.Put(k.who.Place, k.who.job, column); Settle();
-        advice.text = !done ? k.who.Kit.Far ? "Ranged and support heroes never stand in front." : "Melee heroes never stand in the back." : was ? Title(k) + " stays in column " + column + "." : Title(k) + " now stands in column " + column + ".";
+        advice.text = !done ? k.who.Kit.Far ? "Ranged and support heroes never stand in front." : "Melee heroes never stand in the back." : was ? Title(k) + " stays\nin column " + column + "." : Title(k) + " now stands\nin column " + column + ".";
     }
 
     /// <summary>The finger lets go: the column under the middle of the card counts, else the card goes back.</summary>
