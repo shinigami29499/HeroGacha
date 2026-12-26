@@ -7,8 +7,8 @@ using UnityEngine.UI;
 /// The pages lie one above the other in a fixed order. A page further up comes over the one below and lets it go once it covers it; on the way back it fades away and the lower one is already there. Whatever is touched next, no page ever jumps.</summary>
 public partial class Hud
 {
-    /// <summary>Seconds a page needs to come or to go.</summary>
-    public const float Soft = .35f;
+    /// <summary>Seconds a page needs to come or to go; the same after the scene was loaded anew, from a light page straight into the dark fight; and seconds until another weather is seen behind the menu.</summary>
+    public const float Soft = .45f, Leaving = .75f, Turning = .5f;
     static readonly string[] Order = { "pause", "heroes", "hero", "team", "end" };          // from the lowest to the highest
 
     /// <summary>One page on its way. share: 0 away, 1 fully there. going: it was made anew, this is the old one that only fades away.</summary>
@@ -18,15 +18,15 @@ public partial class Hud
 
     /// <summary>The page that is open or coming, "" in the fight.</summary>
     public static string Page => one ? one.open : "";
-    /// <summary>Whether a page is still coming or going.</summary>
-    public static bool Fading { get { if (one) foreach (var l in one.leaves) if (l.share > 0 && (l.share < 1 || !one.Mine(l))) return true; return false; } }
+    /// <summary>Whether a page is still coming or going, or the weather behind the menu still changing.</summary>
+    public static bool Fading { get { if (one && one.mist > 0 || Parting.Left) return true; if (one) foreach (var l in one.leaves) if (l.share > 0 && (l.share < 1 || !one.Mine(l))) return true; return false; } }
 
     bool Mine(Leaf l) => !l.going && open != "" && Order[l.rank] == open;
     RectTransform Root(string name) => name switch { "pause" => menu, "heroes" => gallery, "hero" => book, "team" => team, "end" => end, _ => null };
 
     /// <summary>The time from one picture to the next, never so long that a hitch would make the page jump.</summary>
     static float Tick => Time.captureFramerate > 0 ? 1f / Time.captureFramerate : Mathf.Min(Time.unscaledDeltaTime, 1 / 30f);
-    /// <summary>How much of a page is seen. Colours are mixed in linear light, where a little white over a dark picture already looks bright; bent like this the brightness changes evenly. Measured with the real pages: at most about 7 of 255 from one picture to the next at 60 a second, a straight line gave 16.</summary>
+    /// <summary>How much of a page is seen. Colours are mixed in linear light, where a little white over a dark picture already looks bright; bent like this the brightness changes evenly. Measured with the real pages: at most about 7 of 255 from one picture to the next at 60 a second, a straight line gave twice as much.</summary>
     public static float Seen(float share) => Mathf.Pow(Mathf.Clamp01(share), 1.5f);
 
     /// <summary>From now on this page is the open one. It has been made already.</summary>
@@ -51,8 +51,21 @@ public partial class Hud
         var tone = Weather.Snowing ? Color.white : new Color(.93f, .93f, .94f); grounds.RemoveAll(g => !g); foreach (var g in grounds) if (g.color != tone) g.color = tone;
     }
 
+    // Another weather behind the menu: the old soft picture lies over the new one and fades away.
+    RenderTexture former; Slab veil; float mist; bool stale;          // mist: how much of the old picture is left; stale: chosen once more meanwhile, comes afterwards
+
+    /// <summary>The weather is another one: the soft picture follows without a jump.</summary>
+    void Change()
+    {
+        if (mist > 0) { stale = true; return; } if (!blur || !menuBack) { Blur(); return; }
+        if (!former) former = new RenderTexture(blur.width, blur.height, 0) { name = "Former" }; Graphics.Blit(blur, former); Blur();
+        if (!veil) { var r = Whole(menuBack.transform, "Former"); veil = Draw(r, former, new Rect(0, 0, 1, 1), menuBack.color); } mist = 1; Thin();
+    }
+    void Thin() { veil.color = A(menuBack.color, Mathf.SmoothStep(0, 1, mist)); if (veil.enabled != mist > 0) veil.enabled = mist > 0; }
+
     void LateUpdate()
     {
+        if (mist > 0) { mist = Mathf.MoveTowards(mist, 0, Tick / Turning); Thin(); if (mist <= 0 && stale) { stale = false; Change(); } }
         bool covered = false; float step = Tick / Soft; int now = Array.IndexOf(Order, open);
         for (int i = leaves.Count - 1; i >= 0; i--)
         {
@@ -81,15 +94,17 @@ public partial class Hud
     public static void Part()
     {
         if (!one || !one.leaves.Exists(l => l.share > 0)) return; var go = one.pages.gameObject; go.transform.SetParent(null, false); DontDestroyOnLoad(go); go.GetComponent<GraphicRaycaster>().enabled = false; go.GetComponent<Canvas>().sortingOrder = 4;
-        go.AddComponent<Parting>().blur = one.blur; one.blur = null;
+        var p = go.AddComponent<Parting>(); p.blur = one.blur; p.former = one.former; one.blur = one.former = null; one.mist = 0;
     }
 
     /// <summary>The pages of the scene before, on their way out.</summary>
     class Parting : MonoBehaviour
     {
-        public RenderTexture blur; CanvasGroup group; float share = 1; int wait = 3;          // the first pictures of the new scene are not finished yet
-        void Awake() => group = gameObject.AddComponent<CanvasGroup>();
-        void LateUpdate() { if (wait-- > 0) return; share -= Tick / Soft; if (share <= 0) Destroy(gameObject); else group.alpha = Seen(share); }
-        void OnDestroy() { if (blur) { blur.Release(); Destroy(blur); } }
+        /// <summary>Whether pages of the scene before are still on the glass.</summary>
+        public static bool Left => left > 0; static int left;
+        public RenderTexture blur, former; CanvasGroup group; float share = 1; int wait = 3;          // the first pictures of the new scene are not finished yet
+        void Awake() { left++; group = gameObject.AddComponent<CanvasGroup>(); }
+        void LateUpdate() { if (wait-- > 0) return; share -= Tick / Leaving; if (share <= 0) Destroy(gameObject); else group.alpha = Seen(share); }
+        void OnDestroy() { left--; foreach (var t in new[] { blur, former }) if (t) { t.Release(); Destroy(t); } }
     }
 }

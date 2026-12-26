@@ -15,7 +15,7 @@ public static class BookCheck
     /// <param name="mean">Takes the screen into a picture and gives its mean brightness, 0 to 255.</param>
     public static IEnumerator Run(StringWriter log, Func<string, string> touch, Func<string, IEnumerator> shot, Func<Texture2D, float> mean)
     {
-        yield return Soft(log, mean);
+        yield return Soft(log, mean, touch);
         log.WriteLine($"gallery, {touch("heroes")}"); yield return null; yield return null; var who = Hud.Heroes; var hung = Hud.Larges("heroes"); log.WriteLine($"gallery: {who.Count} heroes, large pictures {hung.drawn} of {hung.all} {Say(hung.all == hung.drawn && (who.Count > 8 || hung.all == who.Count))}"); yield return shot("gallery");
         // Each hero out of the gallery, then once around with the arrow.
         foreach (var job in who) { string s = touch("hero" + job); yield return null; yield return null; var p = Hud.Larges(); bool good = Hud.Page == "hero" && Hud.Shown == job && p.all == p.drawn; yield return shot("hero-" + job); string t = touch("back"); yield return null; log.WriteLine($"gallery, {s}, pictures {p.drawn} of {p.all}, {t} to {Hud.Page} {Say(good && Hud.Page == "heroes")}"); }
@@ -70,8 +70,8 @@ public static class BookCheck
         log.WriteLine($"page, {touch("back")}"); yield return null; yield return null; log.WriteLine($"gallery, {touch("back")}, {Hud.Page} {Say(Hud.Page == "pause")}"); yield return null;
     }
 
-    /// <summary>The pages come and go without a flash: every way between them, in the evening and at night, and how much the brightness changes at most from one picture to the next. The fight stands still meanwhile. Begins and ends in the pause menu. About 12 s.</summary>
-    static IEnumerator Soft(StringWriter log, Func<Texture2D, float> mean)
+    /// <summary>The pages come and go without a flash: every way between them, in the evening and at night, and every weather after the other behind the menu; how much the brightness changes at most from one picture to the next. The fight stands still meanwhile. Begins and ends in the pause menu. About 12 s.</summary>
+    static IEnumerator Soft(StringWriter log, Func<Texture2D, float> mean, Func<string, string> touch)
     {
         int sky = Weather.Kind; string[] way = { "", "pause", "team", "pause", "heroes", "hero", "next", "heroes", "", "pause" };
         foreach (int kind in new[] { 0, 4 })
@@ -82,6 +82,9 @@ public static class BookCheck
                 string from = Hud.Page; yield return Watch(log, $"{Weather.Names[kind]}, {(from == "" ? "fight" : from)} to {(to == "" ? "fight" : to)}", mean, 0, () => { if (to == "next") { var all = Hud.Heroes; Hud.Turn(all[(all.IndexOf(Hud.Shown) + 1) % all.Count]); } else Hud.Open(to); Fx.Paused = true; });
             }
         }
+        // From night to evening, through all of them, from snow back to night; then two quickly after each other.
+        foreach (int k in new[] { 0, 1, 2, 3, 4, 3, 0 }) { string from = Weather.Names[Weather.Kind], said = ""; yield return Watch(log, $"menu, {from} to {Weather.Names[k]}", mean, 0, () => said = touch("weather" + k)); if (Weather.Kind != k) log.WriteLine($"soft, {said}: weather is {Weather.Names[Weather.Kind]} WRONG"); }
+        yield return Watch(log, "menu, two weathers at once", mean, 0, () => { touch("weather3"); touch("weather4"); });
         Weather.Set(sky); Hud.Open("pause"); yield return null;
     }
 
@@ -89,8 +92,8 @@ public static class BookCheck
     public static IEnumerator Watch(StringWriter log, string name, Func<Texture2D, float> mean, int least, Action act)
     {
         var end = new WaitForEndOfFrame(); var photo = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); yield return end; float first = mean(photo), last = first, worst = 0; int at = 0, n = 0, still = 0; act();
-        while (n < 90 && (n < least || still < 3)) { yield return end; n++; float now = mean(photo), jump = Mathf.Abs(now - last); if (jump > worst) { worst = jump; at = n; } last = now; still = Hud.Fading ? 0 : still + 1; }
-        log.WriteLine($"soft, {name}: {first:0} to {last:0} of 255 in {n} pictures, greatest change between two {worst:0.0} (picture {at}) {Say(worst <= 8 && Mathf.Min(first, last) > 8 && still >= 3)}"); UnityEngine.Object.Destroy(photo);
+        string all = $"{first:0}"; while (n < 120 && (n < least || still < 3)) { yield return end; n++; float now = mean(photo), jump = Mathf.Abs(now - last); if (jump > worst) { worst = jump; at = n; } last = now; all += $" {now:0}"; still = Hud.Fading ? 0 : still + 1; }
+        log.WriteLine($"soft, {name}: {first:0} to {last:0} of 255 in {n} pictures, greatest change between two {worst:0.0} (picture {at}) {Say(worst <= 8 && Mathf.Min(first, last) > 8 && still >= 3)}"); if (worst > 8) log.WriteLine("  brightness of all pictures: " + all); UnityEngine.Object.Destroy(photo);
     }
 
     static bool Inside(Rect view, Rect p) => p.xMin >= view.xMin - .5f && p.xMax <= view.xMax + .5f && p.yMin >= view.yMin - .5f && p.yMax <= view.yMax + .5f;
