@@ -13,6 +13,13 @@ public class Pose
     public Vector3 leadKnee = new(1, 0, .25f), rearKnee = new(.7f, 0, .75f);
     public float leadHeel, rearHeel, leadFree, rearFree, open;                                    // degrees the heel is up (free foot: toes stretched); 1 = the foot is in the air; open: hands open instead of fists
 
+    /// <summary>The same pose told from the other side: the other foot leads, the viewer stands on the other hand.</summary>
+    public Pose Flipped()
+    {
+        static Vector3 N(Vector3 v) => new(v.x, v.y, -v.z);
+        return new Pose { hip = hip, pelvis = pelvis, turn = -turn, chest = chest, twist = -twist, roll = -roll, lead = N(rear), rear = N(lead), leadElbow = N(rearElbow), rearElbow = N(leadElbow), leadFoot = N(rearFoot), rearFoot = N(leadFoot), leadKnee = N(rearKnee), rearKnee = N(leadKnee), leadHeel = rearHeel, rearHeel = leadHeel, leadFree = rearFree, rearFree = leadFree, open = open };
+    }
+
     /// <summary>A mixture; t over 1 goes past the second pose.</summary>
     public static Pose Mix(Pose a, Pose b, float t)
     {
@@ -160,11 +167,12 @@ public class Poser
     {
         body = a; root = a.transform; var back = Quaternion.Inverse(root.rotation);
         void Keep(HumanBodyBones b) { var t = a.GetBoneTransform(b); if (t) all[b] = (t, back * t.rotation); }
-        foreach (var list in new[] { Trunk, Left, Right }) foreach (var b in list) Keep(b);
+        foreach (var list in new[] { Trunk, Left, Right }) foreach (var b in list) Keep(b); foreach (var b in new[] { HumanBodyBones.Neck, HumanBodyBones.Head }) { var t = a.GetBoneTransform(b); if (t) skull[b] = (t, back * t.rotation); }
         foreach (var s in new[] { Left, Right })
             foreach (var (i, hint) in new[] { (0, Vector3.back), (1, Vector3.back), (3, Vector3.forward), (4, Vector3.forward) }) line[s[i]] = Quaternion.Inverse(Quaternion.LookRotation(back * (At(s[i + 1]) - At(s[i])), hint));
         leg0 = Vector3.Distance(At(Left[3]), At(Left[4])) + Vector3.Distance(At(Left[4]), At(Left[5]));
         ankle0 = At(Left[5]).y - root.position.y; foot0 = all.ContainsKey(Left[6]) ? Vector3.Distance(At(Left[5]), At(Left[6])) : .1f;
+        toes0 = all.ContainsKey(Left[6]) ? At(Left[5]).y - At(Left[6]).y : 0;
         socket0 = back * ((At(Left[3]) + At(Right[3])) / 2 - At(HumanBodyBones.Hips));
         for (var b = HumanBodyBones.LeftThumbProximal; b <= HumanBodyBones.RightLittleDistal; b++) { var t = a.GetBoneTransform(b); if (t) (b < HumanBodyBones.RightThumbProximal ? leftFingers : rightFingers).Add((t, t.localRotation)); }
         Size(false);
@@ -175,6 +183,14 @@ public class Poser
     public void Size(bool chibi) { small = chibi; leg = leg0 * (chibi ? Joints.Legs : 1); ankle = ankle0 * (chibi ? Joints.Feet : 1); foot = foot0 * (chibi ? Joints.Feet : 1); socket = socket0 * (chibi ? Joints.Hips : 1); }
     /// <summary>Metres of a leg; and a place of a pose (x towards the enemy, z towards the viewer, in leg lengths) as a way over the floor.</summary>
     public float Leg => leg; public Vector3 Spot(Vector3 p) { var ahead = root.forward; var near = East ? Vector3.Cross(Vector3.up, ahead) : Vector3.Cross(ahead, Vector3.up); return (ahead * p.x + near * p.z) * leg; }
+    /// <summary>From the ankle to the toes along the floor, leg lengths.</summary>
+    public float Toe { get { float d = toes0 * (foot / foot0); return Mathf.Sqrt(Mathf.Max(0, foot * foot - d * d)) / leg; } }
+    readonly float toes0;                             // how far the toe joint lies below the ankle
+    /// <summary>So far, in leg lengths ahead and up, a foot has to be set differently to roll exactly over its toes when the heel comes up.</summary>
+    public Vector2 Roll(float heel) { float a = Mathf.Max(0, heel) * Mathf.Deg2Rad, s = Mathf.Sin(a), c = 1 - Mathf.Cos(a), d = toes0 * (foot / foot0), f = Mathf.Sqrt(Mathf.Max(0, foot * foot - d * d)); return new Vector2(((f - foot) * c + d * s) / leg, ((f - foot) * s - d * c) / leg); }
+    readonly Dictionary<HumanBodyBones, (Transform bone, Quaternion rest)> skull = new();          // neck and head, which no pose moves
+    /// <summary>For the checks: how far this bone is bent ahead, and to our side, against standing upright, degrees.</summary>
+    public Vector2 Tilt(HumanBodyBones b) { if (!all.TryGetValue(b, out var t) && !skull.TryGetValue(b, out t)) return new Vector2(999, 999); var up = t.bone.rotation * Quaternion.Inverse(t.rest) * Vector3.up; return new Vector2(Mathf.Atan2(Vector3.Dot(up, root.forward), up.y), Mathf.Atan2(Vector3.Dot(up, root.right), up.y)) * Mathf.Rad2Deg; }
     /// <summary>How high the hips are against the grown body, for recorded moves.</summary>
     public float Height => (leg + ankle) / (leg0 + ankle0);
 
