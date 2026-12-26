@@ -107,6 +107,7 @@ public class Autopilot : MonoBehaviour
         for (int i = 0; i < 24; i++) yield return null; log.WriteLine($"triggered by a blow, guard {third.Guarding}, wait {third.Wait:0.0}"); yield return Shot("dome");
         s = At("great2"); yield return null; yield return null; log.WriteLine($"{s} without mana, calls {Hero.Calls}"); while (third.Guarding) yield return null; for (int i = 0; i < 26; i++) yield return null; yield return Shot("heal"); for (int i = 0; i < 26; i++) yield return null; yield return Shot("heal2"); log.WriteLine($"after the dome {third.Health:0}"); third.Fill(); yield return null; At("great2"); for (int i = 0; i < 40; i++) yield return null; log.WriteLine($"with mana: caller {(Hero.Caller ? Hero.Caller.name : "none")}, calls {Hero.Calls}, mana {third.Power * 100:0}"); yield return Shot("ultimate");
         yield return Status(log, Shot); yield return Flinches(log, Shot); yield return Embers(log, Shot);
+        yield return Slams(log);
         yield return Taps("tap0", new Vector2(Screen.width * .5f, Screen.height * .56f), "auto", () => Hero.Auto);
         s = At("speed"); yield return null; log.WriteLine($"{s} {Fx.Speed}"); s = At("auto"); yield return null; log.WriteLine($"{s} {Hero.Auto}");
         s = At("pause"); yield return Shot("pause"); float held = Time.time; for (int i = 0; i < 10; i++) yield return null; log.WriteLine($"{s} {Fx.Paused}, time stands {Mathf.Approximately(held, Time.time)}"); yield return Taps("tap1", Hud.Where("shake"), "shake", () => FollowCam.Shaking);
@@ -144,6 +145,39 @@ public class Autopilot : MonoBehaviour
         File.WriteAllText(folder + "/log.txt", log.ToString());
     }
     const int late = 12;
+
+    /// <summary>One slam of a hero with its crater: pictures, how long the hole stays, how much the brightness changes from one picture to the next; then five holes at once.</summary>
+    IEnumerator Slams(StringWriter log)
+    {
+        bool plain = Hero.Plain; int sky = Weather.Kind; Hero.Plain = true; Hero hero = null; Weather.Set(0);          // evening: no lightning in between
+        for (int i = 0; i < 90 && !hero; i++) { bool Free(Hero h) => h && h.Alive && !h.Casting && !h.Guarding && !h.Safe && !h.Stunned; hero = Free(Hero.One) ? Hero.One : i > 45 ? Hero.Team.Find(Free) : null; yield return null; }
+        if (!hero) { log.WriteLine("slam: nobody was free for it"); Hero.Plain = plain; Weather.Set(sky); yield break; }
+        var end = new WaitForEndOfFrame(); var sizes = new[] { 1f, .5f, .25f, .125f, .0625f }; var step = new RenderTexture[sizes.Length]; for (int i = 0; i < step.Length; i++) step[i] = RenderTexture.GetTemporary(Mathf.Max(16, (int)(Screen.width * sizes[i])), Mathf.Max(9, (int)(Screen.height * sizes[i])), 0);
+        var small = new Texture2D(step[^1].width, step[^1].height, TextureFormat.RGB24, false);
+        float Mean()          // of the whole picture, as the eye sees it
+        {
+            ScreenCapture.CaptureScreenshotIntoRenderTexture(step[0]); for (int i = 1; i < step.Length; i++) Graphics.Blit(step[i - 1], step[i]); var was = RenderTexture.active; RenderTexture.active = step[^1]; small.ReadPixels(new Rect(0, 0, small.width, small.height), 0, 0); RenderTexture.active = was;
+            float sum = 0; var px = small.GetPixels32(); foreach (var c in px) sum += .3f * c.r + .59f * c.g + .11f * c.b; return sum / px.Length;
+        }
+        int before = Hero.Slams, holes = Crater.Seen, shown = 0, drawn = Draws, most = 0; float[] when = { 0, .15f, .6f, 2 }; float hit = -1, dug = -1, life = -1, last = -1, worst = 0, at = 0; hero.Show(5);
+        for (int f = 0; f < 480 && life < 0; f++)
+        {
+            yield return null; float now = Time.time; if (hit < 0 && Hero.Slams > before) hit = now; if (hit < 0 && f > 200) break;
+            if (hit >= 0 && shown < when.Length && now - hit >= when[shown] - .001f) ScreenCapture.CaptureScreenshot($"{folder}/slam{shown++}.png");
+            if (hit >= 0 && dug < 0 && Crater.Seen > holes) dug = now; if (dug >= 0 && Crater.Seen <= holes) life = now - dug; if (hit >= 0 && now - hit > 1 && dug < 0) break;
+            most = Mathf.Max(most, Draws); yield return end; float mean = Mean(); if (hit >= 0 && last > 0 && Mathf.Abs(mean / last - 1) > worst) { worst = Mathf.Abs(mean / last - 1); at = now - hit; } last = mean;
+        }
+        ScreenCapture.CaptureScreenshot(folder + "/slam4.png"); yield return null; yield return null; foreach (var r in step) RenderTexture.ReleaseTemporary(r); Destroy(small);
+        if (hit < 0) log.WriteLine("slam: WRONG, it never landed"); else if (dug < 0) log.WriteLine("slam: WRONG, no crater. Has the scene been built since Crater.shader came?");
+        else log.WriteLine($"slam: crater open for {life:0.00} s of play {(life is > 3 and < 5 ? "ok" : "WRONG")}, greatest change of brightness between two pictures {worst * 100:0.0} % at {at:0.00} s {(worst <= .08f ? "ok" : "WRONG")}, draws {drawn} before, at most {most}, triangles of hole and stones {Crater.Cost.ground} + {Crater.Cost.stones}");
+        if (dug >= 0)
+        {
+            // Five holes side by side, dug directly: five heroes would need far longer.
+            var mid = hero.transform.position; int peak = 0; for (int i = 0; i < 5; i++) { Crater.Dig(new Vector3(mid.x + (i - 2) * 2.4f, 0, mid.z), 1, 1); yield return null; peak = Mathf.Max(peak, Crater.Open); } int open = Crater.Open, seen = Crater.Seen; for (int i = 0; i < 50; i++) yield return null;
+            log.WriteLine($"slam: after five holes {open} stay open, at most {peak} {(open == Crater.Most && peak <= Crater.Most ? "ok" : "WRONG")}, {seen} still seen while the oldest closes, {Crater.Seen} later {(Crater.Seen == Crater.Most ? "ok" : "WRONG")}"); Crater.Shut();
+        }
+        Hero.Plain = plain; Weather.Set(sky);
+    }
 
     /// <summary>The three columns: the rule, the page, the places at the start of a round, and with a mixed team what every class does. The fight of the mixed team lasts less than 10 s; what was saved before is put back at the end.</summary>
     IEnumerator Columns(StringWriter log, Func<string, string> touch, Func<string, IEnumerator> shot, int best)
