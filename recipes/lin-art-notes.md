@@ -64,3 +64,43 @@ over the shoulder `Woman_looking_over_shoulder_174829be.png`, bracer `Warrior_st
 To do: redraw five avatars (different head angles: over the shoulder, side profile, sparrow looking down, front with fist-in-palm salute, arms crossed) and three skill cards with the chosen build; show the owner; after their yes scale to 1152 x 2048 over the same names, find new crop areas for `HEROES` in `Tools/cards.py`, commit.
 
 Limit: Nano Banana 3 has a daily limit of pictures in Flow. It was used up on 26 December; Flow said it resets in about 22 hours. Credits still 250, nothing spent.
+
+## New set, drawn in the night to 27 December 2026 (shown to the owner, waiting for the answer; not in the project)
+
+Made with Nano Banana 2.1 (0 credits, 1K enlarged to 2K by Flow, 1536 x 2752), build "in between". Balance after it: 250. The owner also asked: no fire on the braid tip, fire on both hands and a dragon behind her on the over-the-shoulder avatar.
+
+| Name in the project | File in F:/ (all end in _2K.png) |
+|---|---|
+| portrait | `Woman_with_burning_hands_and_6b819f5e` (calm dragon) or `Modify_woman_painting_with_fire_e70c5f89` (roaring dragon) |
+| portrait2 | `Woman_performing_kung_fu_salute_6331f735` |
+| portrait3 | `Kung_fu_warrior_adjusting_bracer_4a8ff132` |
+| portrait4 | `Woman_holding_tiny_sparrow_e59a0ec5` |
+| portrait5 | `Woman_crossing_arms_with_fire_c4509f01` |
+| dragon | `Kung_fu_warrior_punching_downward_07009117` |
+| ember | `Kung_fu_warrior_counter_attacking_e888c6b4` |
+| rising | `Warrior_delivering_rising_punch_155144a4` |
+| dome | old file stays |
+
+Main avatar, newer: the owner wants the dragon made of pure fire like the skill, not a real animal. This replaces both files named for `portrait` above. Candidates, also Nano Banana 2.1: `Woman_with_fire_dragon_a3b7431c_2K.png` (1, calm) and `Woman_summoning_fire_dragon_f7bd8848_2K.png` (2, roaring; one flame crosses her back). Waiting for the owner's pick.
+
+## Final: in the project since 27 December 2026
+
+The owner chose the calm fire dragon (`Woman_with_fire_dragon_a3b7431c_2K.png`) as `portrait` and said yes to the whole set in the table above. Eight files in `Assets/Art/lin` were replaced under their old names, `.meta` files untouched; `dome.png` is unchanged. This replaces the crop table at the top of this file.
+
+New entry for `HEROES` in `Tools/cards.py` (tried in the designer's scratch folder, result in `lin-new-crops.png` beside this file). `Tools/cards.py` and `Assets/UI/Resources/Cards/lin` were not touched, so the screens show the old cards until someone enters this, runs the script and lets Unity import:
+
+```python
+"lin": dict(
+    faces=[("portrait", (190, 120, 600, 897)), ("portrait2", (290, 170, 560, 837)), ("portrait3", (290, 130, 600, 897)), ("portrait4", (310, 110, 600, 897)), ("portrait5", (290, 180, 560, 837))],
+    eyes=[("portrait", (140, 370, 720, 266)), ("portrait2", (205, 365, 700, 258)), ("portrait3", (190, 350, 700, 258)), ("portrait4", (310, 385, 700, 258)), ("portrait5", (205, 370, 700, 258))],
+    skill=("dome", (76, 440, 1000, 1000)), ultimate=("dragon", (200, 50, 920, 1369)),
+    portrait=("portrait", (0, 0, 1152, 1995)), cards=[("rising", CARD), ("dome", CARD), ("ember", CARD), ("dragon", CARD)]),
+```
+
+The star is out of view in the faces, the eye bands and the small ultimate card. It shows on the skill cards and, over the burning far hand, on the large portrait.
+
+Moods changed: portrait2 is now the salute, 3 the profile, 4 the sparrow, 5 the crossed arms. If `Kit.cs` or `Hud.cs` picks a face by mood (shout, laugh, glare), check that it still fits.
+
+Known small flaws, told to the owner: brighter sash on dragon and ember, no band on the visible upper arm in the sparrow picture.
+
+Change for ASSETS.md: the card art of Lin was redrawn on 26 and 27 December 2026 in Google Flow with Nano Banana 2.1 (all files except `dome.png`, which is still from Nano Banana 3), from our own earlier pictures and our own prompts; enlarged to 2K by Flow. The rest of the entry stays true.

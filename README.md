@@ -10,12 +10,13 @@ Never in here: pictures of other games or artists, MMD, VRM or Mixamo files, pai
 
 | Folder | What | Approved |
 |---|---|---|
-| `lin/in-game` | the nine pictures the game uses now, 1152 x 2048 | in the game; the owner has asked for a softer redraw |
-| `lin/candidates` | the best of the softer redraw, original size | not yet. The look over the shoulder was called okay. The chosen build is "in between": see `build-between-*` |
-| `lin/first-set-originals` | the first set at original size, with two pictures that were not used | no |
+| `lin/in-game` | the nine pictures the game uses now, 1152 x 2048 | yes, on 27 December 2026 |
+| `lin/second-set-originals` | the eight redrawn pictures of `in-game` at original size, 1536 x 2752 | yes |
+| `lin/candidates` | the best of the softer redraw, original size | no, steps on the way to the second set |
+| `lin/first-set-originals` | the first set at original size, with two pictures that were not used | replaced, only the dome is still used |
 | `lin/tries` | other tries of the redraw | no |
 
-Made in Google Flow on 26 December 2026 with Nano Banana 3; the two `build-between-*` with Nano Banana 2.1, enlarged to 2K by Flow. The prompts are in `recipes/lin-flow-prompts.md`, the notes in `recipes/lin-art-notes.md`. The eight characters at the end of a file name are Flow's own. Google's star in the lower right corner must stay.
+Made in Google Flow on 26 December 2026 with Nano Banana 3; the two `build-between-*` with Nano Banana 2.1, enlarged to 2K by Flow. The second set was made on 26 and 27 December 2026 with Nano Banana 2.1, enlarged the same way. The prompts are in `recipes/lin-flow-prompts.md`, the notes in `recipes/lin-art-notes.md`. The eight characters at the end of a file name are Flow's own. Google's star in the lower right corner must stay.
 
 ## Celeste, the healer
 
