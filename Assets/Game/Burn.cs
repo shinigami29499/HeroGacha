@@ -48,6 +48,8 @@ public partial class Fighter
         }
     }
 
+    /// <summary>A blow meant for one alone has hurt it.</summary>
+    protected virtual void Pinned(Fighter foe, Vector3 point) { }
     /// <summary>Stacks of burn that this blow of the attacker gives besides its own (Strike.burn).</summary>
     protected virtual int Sparks(Fighter foe, in Strike s, Vector3 point) => 0;
 }

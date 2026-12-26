@@ -1,5 +1,5 @@
-// The barrier of the guard: a ball of hexagon plates of cooled lava, glowing seams between them, runes on most of them. Plate after plate catches fire, a blow sends a wave through the seams, at the end the plates burn away.
-// Its outline is a true circle on the screen, wherever it stands and however the camera looks: every point is drawn as if the ball stood in the middle of the picture (Round), without the stretching of the lens. The depth stays the real one, so whoever stands inside or before it is seen right.
+// The barrier of the guard: a ball around the middle of the body, of hexagon plates of cooled lava, glowing seams between them, runes on most of them. Plate after plate catches fire, a blow sends a wave through the seams, at the end the plates fly apart.
+// Its outline is a true circle on the screen, wherever it stands and however the camera looks: every point is drawn as if the ball stood in the middle of the picture (Round), without the stretching of the lens. The depth stays the real one, so whoever stands inside or before it is seen right; only what is below the floor is drawn as if it lay on it, so the floor never cuts the ball.
 // _Burst: how far it is up 0..1, own number, breaking apart 0..1, flash of a stopped blow 1..0. _HitAt: where the blow met it.
 Shader "Game/Dome"
 {
@@ -24,15 +24,18 @@ Shader "Game/Dome"
             float4 Round(float3 w, out float3 v)
             {
                 float3 mid = UNITY_MATRIX_M._m03_m13_m23, d = mul((float3x3)UNITY_MATRIX_V, w - mid), c = mul(UNITY_MATRIX_V, float4(mid, 1)).xyz; float2 off = (c.xy + d.xy) * ((c.z + d.z) / c.z) - (c.xy + d.xy);
-                float4 p = TransformWorldToHClip(w + mul(float3(off, 0), (float3x3)UNITY_MATRIX_V)); v = float3(d.xy / length(UNITY_MATRIX_M._m00_m10_m20) * p.w, p.w); return p;
+                float3 at = w + mul(float3(off, 0), (float3x3)UNITY_MATRIX_V), eye = _WorldSpaceCameraPos; float4 p = TransformWorldToHClip(at), on = TransformWorldToHClip(eye + (at - eye) * ((.03 - eye.y) / min(at.y - eye.y, -.05))); if (at.y < .03) p.z = on.z / on.w * p.w;
+                v = float3(d.xy / length(UNITY_MATRIX_M._m00_m10_m20) * p.w, p.w); return p;
             }
             V vert(A i)
             {
                 float own = i.uv.y, b = _Burst.z; float3 c = i.n, d = i.p.xyz - c; V o;
                 // the fire runs over the plates from one side of the top
                 float far = distance(c, normalize(float3(.55, .75, -.35))) * .5; o.lit = saturate((_Burst.x * 1.5 - far - own * .12) * 3.2);
-                d *= lerp(.55, 1, smoothstep(0, .5, o.lit)) * step(.001, o.lit) * (1 - b * b * .8);
-                o.w = TransformObjectToWorld(normalize(c + d)); o.p = Round(o.w, o.v); o.n = normalize(TransformObjectToWorldNormal(i.n)); o.uv = i.uv; o.q = i.q; return o;
+                d *= lerp(.55, 1, smoothstep(0, .5, o.lit)) * step(.001, o.lit) * (1 - b * b * .8); c = lerp(normalize(c + d) - d, c, saturate(b * 4));          // whole, it is bent like the ball
+                float s, k; sincos(b * (2 + 6 * own) * (own > .5 ? 1 : -1), s, k); d.xy = float2(d.x * k - d.y * s, d.x * s + d.y * k); d.yz = float2(d.y * k - d.z * s, d.y * s + d.z * k);
+                c *= 1 + b * (.25 + .75 * own); c.y -= b * b * .7 * own;
+                o.w = TransformObjectToWorld(c + d); o.p = Round(o.w, o.v); o.n = normalize(TransformObjectToWorldNormal(i.n)); o.uv = i.uv; o.q = i.q; return o;
             }
             float Bar(float2 p, float2 a, float2 b) { p -= a; b -= a; return length(p - b * saturate(dot(p, b) / dot(b, b))); }
             // Six signs of our own, made of a few strokes each.
@@ -49,7 +52,7 @@ Shader "Game/Dome"
             half4 frag(V i) : SV_Target
             {
                 float round_ = length(i.q), own = i.uv.y, d = i.uv.x, e = fwidth(d) + .002, b = _Burst.z, t = _Time.y; half away = _Side > 1.5 ? 0 : 1;          // away: the half behind her
-                float2 q = i.w.xy * 4 + i.w.z * 3 + own * 20; float n = Noise(q), fine = Noise(q * 3.1 + 4), out_ = length(i.v.xy / i.v.z), bowl = sqrt(saturate(1 - out_ * out_)), face = bowl, rim = smoothstep(.50, .12, face);
+                float2 q = i.w.xy * 4 + i.w.z * 3 + own * 20; float n = Noise(q), fine = Noise(q * 3.1 + 4), out_ = length(i.v.xy / i.v.z), bowl = sqrt(saturate(1 - out_ * out_)), face = abs(dot(normalize(i.n), normalize(_WorldSpaceCameraPos - i.w))), rim = smoothstep(.50, .12, face);
                 float far = distance(i.w, _HitAt.xyz), near = _Burst.w * _Burst.w * smoothstep(1.0, .1, far), wave = _Burst.w * smoothstep(.20, 0, abs(far - (1 - _Burst.w) * 2.8));
                 half3 rock = half3(.17, .025, .02), ember = Lava(.16), red = Lava(.34), gold = Lava(.66), white = Lava(1); bool sign = frac(own * 3.77) > .30;
                 float beat = .5 + .5 * sin(t * 3 + own * 6.28);
@@ -60,11 +63,9 @@ Shader "Game/Dome"
                 float rune = sign ? smoothstep(.05 + .02, .05, Rune(i.q * 1.05, own)) : 0, frame = sign ? smoothstep(.03, .012, abs(d - .70)) : 0;
                 c = lerp(c, red, saturate(seam + crack * .8)); c = lerp(c, gold * lerp(.75, 1, beat), max(rune, frame * .7)); c = lerp(c, lerp(gold, white, .35), hot);
                 half solid = max(max(seam, hot), max(rune, max(frame * .8, crack * .7))); a = max(a, solid * lerp(1, .85, away)); c *= lerp(1, .62, away);
-                a *= lerp(1, lerp(.48, 1, smoothstep(.25, .85, out_)), (1 - away) * (1 - solid)); c *= lerp(.66, 1.12, smoothstep(-.75, .85, dot(i.v.xy / i.v.z, float2(-.28, .80)) + .30 * bowl));          // a ball: clearer in the middle, so that she is seen, lighter above, in the shade below
-                // It stands in the floor (which cuts it off): a clear burning line at its foot.
-                float base = smoothstep(.20, .02, i.w.y + (fine - .5) * .08) * (1 - b); c = lerp(c, lerp(gold, white, .25 * base), base * .85); a = max(a, base * .92 * lerp(1, .8, away));
+                a *= lerp(1, lerp(.20, 1, smoothstep(.35, .92, out_)), (1 - away) * (1 - .75 * solid) * step(b, .001));          // clearer in the middle, so that she is seen
                 // The drawn line: along both sides of the hot seams, and where the bowl turns away from us.
-                float ink = max(smoothstep(.945 - 3.2 * e, .945 - 1.8 * e, d + (fine - .5) * .05) * (1 - hot) * .70, max((1 - smoothstep(.13, .19, bowl)) * .80, smoothstep(.975 - e, .985, d) * step(.03, b) * .85)) * away * (1 - base);          // broken plates have it all around
+                float ink = max(smoothstep(.945 - 3.2 * e, .945 - 1.8 * e, d + (fine - .5) * .05) * (1 - hot) * .70, max((1 - smoothstep(.13, .19, bowl)) * step(b, .001) * .80, smoothstep(.975 - e, .985, d) * step(.03, b) * .85)) * away;          // broken plates have it all around
                 c = lerp(c, InkFire, ink); a = max(a, ink * .9);
                 // just lit plates and struck ones glow white
                 float fresh = smoothstep(1, .55, i.lit) * step(.01, i.lit), flare = saturate(near * 1.2 + wave * .9 + fresh * .8); c = lerp(c, lerp(gold, white, flare), smoothstep(.25, .6, flare) * lerp(.55, 1, solid)); a = max(a, smoothstep(.25, .6, flare) * .9);

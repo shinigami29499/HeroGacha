@@ -13,6 +13,8 @@ public class Flames : MonoBehaviour
     public float Lit = 1; public bool Full; const float Half = .5f;
     /// <summary>For the checks: how hot the hotter limb of a pair is (0 fists, 2 feet); burning steps so far.</summary>
     public float Heat(int pair) => Mathf.Max(limbs[pair].heat, limbs[pair + 1].heat); public int Steps { get; private set; }
+    /// <summary>For the checks: how strongly a foot burns that does not strike.</summary>
+    public float Tread { get; private set; }
     readonly List<Limb> limbs = new(); Vector3 step, before; bool left;
     readonly List<Vector3> v = new(), way = new(); readonly List<Vector2> uv = new(), more = new(); readonly List<int> tri = new(); readonly List<float> old = new();
 
@@ -26,7 +28,7 @@ public class Flames : MonoBehaviour
     /// <summary>After the pose of this picture is final. striking: the limb that hits, or null; fists: how strongly the fists burn; feet: the same for the feet; steps: quick steps burn the floor.</summary>
     public void Show(Transform striking, float fists, float feet, bool steps, Color tone)
     {
-        float hands = Mathf.Pow(Lit, .75f), legs = Lit < Half ? 0 : Mathf.Pow(Mathf.InverseLerp(.42f, 1, Lit), .6f); fists *= hands; feet *= legs; steps &= Lit >= Half;
+        float hands = Mathf.Pow(Lit, .75f), legs = Lit < Half ? 0 : Mathf.Pow(Mathf.InverseLerp(.42f, 1, Lit), .6f); fists *= hands; feet *= legs; Tread = feet; steps &= Lit >= Half;
         float dt = Time.deltaTime, near = 1 - FollowCam.Closeup; var drag = (transform.position - before) * Drag;
         for (int i = 0; i < limbs.Count; i++)
         {
