@@ -132,7 +132,7 @@ public partial class Hero : Ranked
         if (guard < 0) return false;
         if (move == null) Face(by.transform.position - transform.position); var away = Flat(transform.position - by.transform.position) is { sqrMagnitude: > .01f } back ? back.normalized : -Aim;
         if (move == null) Shove(Vector3.zero, .08f); Fx.Block(point, away, true, this); Fx.Dust(transform.position, away, 5); Shake(.2f, .35f, .28f);
-        by.Stagger((Flat(by.transform.position - transform.position) is { sqrMagnitude: > .01f } off ? off.normalized : -away) * 4.5f, DomeStun); if (move == null) prey = by; open = 1.4f; Blocks++; Texts.Say(this, Texts.Block, Texts.Event); Absorb(s.damage);
+        by.Stagger((Flat(by.transform.position - transform.position) is { sqrMagnitude: > .01f } off ? off.normalized : -away) * 4.5f, DomeStun); if (move == null) prey = by; if (job != Job.Warrior) open = 1.4f; Blocks++; Texts.Say(this, Texts.Block, Texts.Event); Absorb(s.damage);
         return true;
     }
 
@@ -151,7 +151,7 @@ public partial class Hero : Ranked
 
     void Raise(Fighter by)
     {
-        Recover(); chain = 0; roll = 0; evade = -1; guard = 0; due = false; Wait = Kit.rest; if (job == Job.Warrior) { healing = HealTime; Barrier = BarrierFull = DomeStrength; } current = null; if (by) Face(by.transform.position - transform.position); Fx.Shield(this);          // enemies inside are pushed out: Fighter.Ousted
+        Recover(); chain = 0; roll = 0; evade = -1; guard = 0; due = false; Wait = Kit.rest; if (job == Job.Warrior) { healing = HealTime; open = 0; Barrier = BarrierFull = DomeStrength; } current = null; if (by) Face(by.transform.position - transform.position); Fx.Shield(this);          // enemies inside are pushed out: Fighter.Ousted
     }
 
     void Roll(Vector3 way)
@@ -164,7 +164,7 @@ public partial class Hero : Ranked
     public void Deflect(Fighter by, Vector3 point, Vector3 seen, float damage)
     {
         var away = Flat(transform.position - point).normalized;
-        if (move == null) Shove(Vector3.zero, .07f); Fx.Block(point + seen, away, true, this); Shake(.16f, .4f, .16f); if (move == null) prey = by; open = 1.4f; Deflects++; Texts.Say(this, Texts.Block, Texts.Event); Absorb(damage);
+        if (move == null) Shove(Vector3.zero, .07f); Fx.Block(point + seen, away, true, this); Shake(.16f, .4f, .16f); if (move == null) prey = by; if (job != Job.Warrior) open = 1.4f; Deflects++; Texts.Say(this, Texts.Block, Texts.Event); Absorb(damage);
     }
 
     protected override void Struck(Strike s)
@@ -438,7 +438,7 @@ public partial class Hero : Ranked
         {
             roll -= dt; Safe = true; Tick(rollDir * Mathf.Lerp(2.5f, 9f, roll / .40f));
             body.speed = 2.1f;                        // the recorded dodge is slower than ours
-            if (roll <= .08f) { roll = 0; if (CanCounter) Answer(); }
+            if (roll <= .08f) { roll = 0; if (CanCounter && Passive(ref evadeAt)) Answer(); }
             return;
         }
         if (move == null) { answering = false; if (job != Job.Assassin) casting = false; }
