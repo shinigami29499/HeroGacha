@@ -14,17 +14,17 @@ Shader "Game/Slab"
             #pragma target 3.0
             #include "UnityCG.cginc"
             sampler2D _MainTex;
-            // box: place from the middle, half size. form: round corner, width of the line (0 = full plate), width of the glow, how grey the picture is.
+            // box: place from the middle, half size. form: round corner (below 0: cut straight), width of the line (0 = full plate), width of the glow, how grey the picture is.
             struct A { float4 p : POSITION; half4 c : COLOR; float2 uv : TEXCOORD0; float4 box : TEXCOORD1; float4 form : TEXCOORD2; };
             struct V { float4 p : SV_POSITION; half4 c : COLOR; float2 uv : TEXCOORD0; float4 box : TEXCOORD1; float4 form : TEXCOORD2; };
             V vert(A i) { V o; o.p = UnityObjectToClipPos(i.p); o.c = i.c; o.uv = i.uv; o.box = i.box; o.form = i.form; return o; }
             half4 frag(V i) : SV_Target
             {
                 half4 c = tex2D(_MainTex, i.uv); c.rgb = lerp(c.rgb, dot(c.rgb, half3(.3, .59, .11)), i.form.w); c *= i.c;
-                float r = i.form.x; float2 q = abs(i.box.xy) - i.box.zw + r; float d = length(max(q, 0)) + min(max(q.x, q.y), 0) - r, w = max(fwidth(d), 1e-4);
+                float r = i.form.x; float2 e = abs(i.box.xy) - i.box.zw, q = e + r; float d = r < 0 ? max(max(e.x, e.y), (e.x + e.y - r) * .7071) : length(max(q, 0)) + min(max(q.x, q.y), 0) - r, w = max(fwidth(d), 1e-4);
                 if (i.form.z > 0) { float g = saturate(1 - max(d, 0) / i.form.z); c.a *= g * g * (d < 0 ? saturate(1 + d / (i.form.z * .3)) : 1); }
                 else if (i.form.y > 0) c.a *= saturate(.5 - (abs(d + i.form.y * .5) - i.form.y * .5) / w);
-                else if (r > 0) c.a *= saturate(.5 - d / w);
+                else if (r != 0) c.a *= saturate(.5 - d / w);
                 return c;
             }
             ENDHLSL

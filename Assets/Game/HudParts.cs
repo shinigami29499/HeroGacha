@@ -1,0 +1,87 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+/// <summary>What the screens are made of: the pictures of the heroes, boxes, plates, signs, letters and buttons.</summary>
+public partial class Hud
+{
+    static Rect Cell(string name) { int i = name == "" ? 63 : Array.IndexOf(Names, name); if (i < 0) i = 63; var r = new Rect(i % 8 / 8f, 1 - (i / 8 + 1) / 8f, 1 / 8f, 1 / 8f); return i == 63 ? new Rect(r.center, Vector2.zero) : r; }
+    // ---------------------------------------------------------------- pictures of the heroes
+
+    /// <summary>A picture or a part of one. old: a render that stands in because the drawing is missing.</summary>
+    struct Pic { public Texture from; public Rect part; public bool old; public float shape; }
+    readonly Dictionary<string, Texture> drawn = new(); OldPictures older;
+    /// <summary>The renders from before the drawings. Loaded only when one is needed.</summary>
+    OldPictures Older => older ? older : older = Resources.Load<OldPictures>("OldPictures");
+    static string File(Kit k, string name) => "Cards/" + k.art + "/" + name;
+    /// <summary>The sheet with everything the fight shows of this hero, or null.</summary>
+    Texture Fight(Kit k) { if (k.art == null) return null; string f = File(k, "fight"); if (!drawn.TryGetValue(f, out var t)) drawn[f] = t = Resources.Load<Texture>(f); return t; }
+    /// <summary>A field of that sheet as Tools/cards.py lays it out: 1024 x 1024 points, y from the top.</summary>
+    static Pic Field(Texture sheet, float x, float y, float w, float h) => new() { from = sheet, part = new Rect(x / 1024, 1 - (y + h) / 1024, w / 1024, h / 1024), shape = w / h };
+    static Pic Fit(Pic p, float shape, float at = .55f) { p.part = Cut(p.part, shape, p.shape, at); return p; }
+    /// <summary>Whose portrait: her own, else Lin's.</summary>
+    Kit Whose(Kit k) => Fight(k) ? k : Kit.Of(Job.Warrior);
+    Pic Portrait(Kit k, int place, float shape, float at = .55f) { k = Whose(k); return Fight(k) is { } t ? Fit(Field(t, 2 + place % k.faces * 204, 2, 200, 299), shape, at) : OldFace(place, shape); }
+    /// <summary>Her eyes, for the band that names the ultimate.</summary>
+    Pic Eyes(Kit k, int place, float shape) { k = Whose(k); int i = place % k.faces; return Fight(k) is { } t ? Fit(Field(t, 2 + i % 2 * 508, 306 + i / 2 * 190, 504, 186), shape) : OldFace(place, shape, .58f); }
+    /// <summary>The picture of a skill in the fight: the ultimate, or the skill beside it.</summary>
+    Pic Small(Kit k, Skill s, float shape) => Fight(k) is { } t ? Fit(s == k.Ultimate ? Field(t, 700, 686, 125, 186) : Field(t, 510, 686, 186, 186), shape) : OldSkill(s, shape);
+    Pic OldFace(int place, float shape, float at = .55f) => new() { from = Older ? Older.faces : null, part = Cut(Face(place), shape, .8f, at), old = true };
+    Pic OldSkill(Skill s, float shape) => new() { from = Older ? Older.skills : null, part = Cut(Art(s.art), shape, 1), old = true };
+
+    static Rect Face(int i) => new(i % 4 / 4f, i % 8 < 4 ? .5f : 0, .25f, .5f);
+    static Rect Art(int i) { const float e = .004f; return new Rect(i % 2 / 2f + e, (i < 2 ? .5f : 0) + e, .5f - 2 * e, .5f - 2 * e); }
+    /// <summary>A part of a picture in another shape. shape: width by height; own: that of the picture; at: how far up the part lies.</summary>
+    static Rect Cut(Rect r, float shape, float own = .8f, float at = .55f) { if (shape < own) { float w = r.width * shape / own; return new Rect(r.x + (r.width - w) / 2, r.y, w, r.height); } float h = r.height * own / shape; return new Rect(r.x, r.y + (r.height - h) * at, r.width, h); }
+
+    // ---------------------------------------------------------------- building blocks
+
+    static readonly Vector2 Mid = new(.5f, .5f), Corner = new(0, 1);
+    static RectTransform Box(Transform on, Vector2 anchor, float x, float y, float w, float h, Vector2? pivot = null)
+    {
+        var r = (RectTransform)new GameObject("Box", typeof(RectTransform)).transform; r.SetParent(on, false); r.anchorMin = r.anchorMax = anchor; r.pivot = pivot ?? Mid; r.sizeDelta = new Vector2(w, h); r.anchoredPosition = new Vector2(x, y); return r;
+    }
+    /// <summary>A box measured from the upper left corner of what it stands on.</summary>
+    static RectTransform At(Transform on, float x, float y, float w, float h) => Box(on, Corner, x, -y, w, h, Corner);
+    static RectTransform Whole(Transform on, string name) { var r = (RectTransform)new GameObject(name, typeof(RectTransform)).transform; r.SetParent(on, false); r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero; return r; }
+
+    static Slab Draw(RectTransform r, Texture from, Rect part, Color c) { var s = r.gameObject.AddComponent<Slab>(); s.picture = from; s.part = part; s.color = c; s.raycastTarget = false; return s; }
+    static Slab Draw(RectTransform r, Pic p, Color c) => Draw(r, p.from, p.part, c);
+    Slab Flat(RectTransform r, Color c) => Draw(r, icons, Cell(""), c);
+    Slab Sign(RectTransform r, string name, Color c) => Draw(r, icons, Cell(name), c);
+    Figure Number(RectTransform r, string text, Color c, float side = 0) { var f = r.gameObject.AddComponent<Figure>(); f.picture = icons; f.side = side; f.color = c; f.raycastTarget = false; f.Text = text; return f; }
+    /// <summary>Letters. dark: they stand over the fight and get a soft shadow.</summary>
+    Text Word(RectTransform r, string text, int size, Color c, TextAnchor side = TextAnchor.MiddleLeft, bool thick = false, bool dark = true, bool wrap = false)
+    {
+        var t = r.gameObject.AddComponent<Text>(); t.font = thick ? heavy : plain; t.fontSize = size; t.color = c; t.alignment = side; t.text = text; t.raycastTarget = false; t.horizontalOverflow = wrap ? HorizontalWrapMode.Wrap : HorizontalWrapMode.Overflow; t.verticalOverflow = VerticalWrapMode.Overflow; t.lineSpacing = 1.08f;
+        if (dark) { var o = r.gameObject.AddComponent<Shadow>(); o.effectColor = new Color(0, 0, .03f, .75f); o.effectDistance = new Vector2(1.5f, -1.5f); } return t;
+    }
+    static void OnTap(Graphic g, Action act) { g.raycastTarget = true; g.gameObject.AddComponent<Tap>().act = act; }
+    Canvas Sheet(string name, int order)
+    {
+        var go = new GameObject(name); go.transform.SetParent(transform, false); var c = go.AddComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = order; c.additionalShaderChannels = AdditionalCanvasShaderChannels.TexCoord1 | AdditionalCanvasShaderChannels.TexCoord2;
+        var s = go.AddComponent<CanvasScaler>(); s.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; s.referenceResolution = new Vector2(1920, 1080); s.matchWidthOrHeight = 1; return c;
+    }
+    /// <summary>The part of the glass without camera hole and round corners.</summary>
+    static RectTransform Safe(Canvas c) { var r = Whole(c.transform, "Safe"); var a = Screen.safeArea; r.anchorMin = new Vector2(a.xMin / Screen.width, a.yMin / Screen.height); r.anchorMax = new Vector2(a.xMax / Screen.width, a.yMax / Screen.height); return r; }
+
+    readonly Dictionary<string, RectTransform> places = new();
+    /// <summary>Only for checks: where a button is on the glass.</summary>
+    public static Vector2 Where(string name) => one.places.TryGetValue(name, out var r) && r ? (Vector2)r.TransformPoint(r.rect.center) : new Vector2(-1, -1);
+
+    /// <summary>The coloured edge of a card with its little marks.</summary>
+    void Edge(RectTransform card, float wide, Color c)
+    {
+        float h = card.sizeDelta.y; Flat(At(card, 0, 0, wide, h), c).Round(Mathf.Min(8, wide * .8f)).Foot(new Color(c.r * .72f, c.g * .35f, c.b * .5f)); float d = wide * .62f; for (int i = 0; i < 3; i++) Flat(At(card, (wide - d) / 2, h * .10f + i * d * 1.5f, d, d), A(White, i == 1 ? 1 : .6f)).Cut(d / 2);
+    }
+    /// <summary>The thin divider of the pages: a line, thicker in the middle, three small diamonds below.</summary>
+    void Divider(Transform on, float y, float w) { Flat(Box(on, new Vector2(.5f, 1), 0, -y, w, 2), Hair); Flat(Box(on, new Vector2(.5f, 1), 0, -y, 54, 5), Lead); for (int i = -1; i < 2; i++) Flat(Box(on, new Vector2(.5f, 1), i * 14, -y - 12, i == 0 ? 9 : 6, i == 0 ? 9 : 6), i == 0 ? Fire : Hair).Cut(i == 0 ? 4.5f : 3); }
+    /// <summary>The star: this hero is in the team.</summary>
+    void Member(Transform on, float x, float y, float s, Color c) { var star = Sign(At(on, x, y, s, s), "supporter", c); star.part = Star; }
+    /// <summary>The light ground of a whole page and the board of 1920 x 1080 on it. On narrow glass the board becomes smaller.</summary>
+    RectTransform Hall(string name, out RectTransform on) { on = Whole(pages, name); Draw(Whole(on, "Ground"), page, new Rect(0, 0, 1, 1), Color.white).raycastTarget = true; var all = Box(on, Mid, 0, 0, 1920, 1080); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / 1920); return all; }
+    /// <summary>The way back in the upper left corner, and the name of the page.</summary>
+    RectTransform Header(RectTransform all, string place, string title, Action act) { var r = At(all, 40, 28, 118, 64); places[place] = r; Flat(r, Ink).Cut(12); Sign(At(r, 40, 13, 38, 38), "back", White); OnTap(Flat(At(r, -16, -20, 150, 104), Clear), act); Word(At(all, 184, 28, 420, 64), title, 36, Ink, dark: false); return r; }
+}

@@ -97,7 +97,7 @@ public class Autopilot : MonoBehaviour
         {
             for (int i = 1; i < 3; i++)
             {
-                At("heroes"); yield return null; yield return null; var open = Hud.Larges(); At("back"); yield return null; yield return null; var shut = Hud.Larges();
+                At("heroes"); yield return null; At("heroWarrior"); yield return null; yield return null; var open = Hud.Larges(); At("back"); yield return null; At("back"); yield return null; yield return null; var shut = Hud.Larges();
                 log.WriteLine($"hero page, opened again {i}: {open.drawn} of {open.all} large pictures drawn {(open.all == 5 && open.drawn == 5 ? "ok" : "WRONG")}; closed: {shut.empty} of {shut.all} given back {(shut.all == 5 && shut.empty == 5 ? "ok" : "WRONG")}; in memory {open.loaded} open, {shut.loaded} closed");
             }
         }

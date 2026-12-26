@@ -26,7 +26,9 @@ HEROES = {
     # Until her skills are drawn: her face out of the owner's picture, both skills out of celeste_marks.py.
     "celeste": dict(source="Design/celeste",
         faces=[("owner-picture", (262, 84, 330, 493))], eyes=[("owner-picture", (212, 205, 440, 162))],
-        skill=("sanctuary", (0, 0, 744, 744)), ultimate=("return", (0, 0, 760, 1131))),
+        skill=("sanctuary", (0, 0, 744, 744)), ultimate=("return", (0, 0, 760, 1131)),
+        # For the page: pieces of the same pictures, without the lantern (the owner does not want one), until her new pictures are there. None: no drawing, the page shows the sign (Drawn in HudBook.cs).
+        portrait=("owner-picture", (129, 0, 703, 1216)), cards=[None, ("sanctuary", (0, -200, 744, 1518)), None, ("owner-picture", (236, 0, 420, 857))]),
 }
 SHEET = 1024
 FACE, EYES, SKILL, ULTIMATE = (200, 299), (504, 186), (186, 186), (125, 186)
@@ -119,5 +121,5 @@ if __name__ == "__main__":
         for i in range(5): put(f"face{i}", h["faces"][i % len(h["faces"])]); put(f"eyes{i}", h["eyes"][i % len(h["eyes"])])
         put("skill", h["skill"]); put("ultimate", h["ultimate"]); fight = save(sheet, OUT / hero / "fight.png")
         if "cards" not in h: continue
-        page = save(cut(hero, h["portrait"], PORTRAIT), OUT / hero / "portrait.png") + sum(save(cut(hero, c, LARGE), OUT / hero / f"skill{i}.png") for i, c in enumerate(h["cards"]))
+        page = save(cut(hero, h["portrait"], PORTRAIT), OUT / hero / "portrait.png") + sum(save(cut(hero, c, LARGE), OUT / hero / f"skill{i}.png") for i, c in enumerate(h["cards"]) if c)
         print(f"  in the fight {fight / 1048576:.2f} MB, hero page {page / 1048576:.2f} MB more while it is open")

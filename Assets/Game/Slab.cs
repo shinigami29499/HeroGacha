@@ -26,6 +26,8 @@ public class Slab : MaskableGraphic
     /// <summary>The change to the colour of Foot or Far lies only between these two shares of the way, and is soft at both ends.</summary>
     public Slab Ramp(float from, float to) { start = from; stop = to; SetVerticesDirty(); return this; }
     public Slab Round(float r) { round = r; return this; }
+    /// <summary>Corners cut off straight. Half the size of a square makes a diamond.</summary>
+    public Slab Cut(float c) { round = -c; return this; }
     public Slab Line(float w) { line = w; return this; }
     public Slab Soft(float w) { soft = w; return this; }
     public void Grey(float v) { if (Mathf.Abs(grey - v) < .01f) return; grey = v; SetVerticesDirty(); }
@@ -73,13 +75,22 @@ public class Figure : MaskableGraphic
 }
 
 /// <summary>A place that can be touched. Reacts to the touch itself, not to letting go: in a fight that is quicker.</summary>
-public class Tap : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
+public class Tap : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerClickHandler
 {
-    public Action act; float held;
-    public void OnPointerDown(PointerEventData e) { held = 1; act?.Invoke(); }
+    public Action act; public bool late; float held;          // late: only when the finger lets go without having moved, for lists that can be pushed
+    public void OnPointerDown(PointerEventData e) { held = 1; if (!late) act?.Invoke(); }
     public void OnPointerUp(PointerEventData e) { }
+    public void OnPointerClick(PointerEventData e) { if (late) act?.Invoke(); }
     void OnDisable() { held = 0; transform.localScale = Vector3.one; }
     void Update() { if (held <= 0) return; held = Mathf.Max(0, held - Time.unscaledDeltaTime * 6); transform.localScale = Vector3.one * (1 - .08f * held); }
+}
+
+/// <summary>A picture that can be pushed aside with the finger. act: -1 to the one before, 1 to the next.</summary>
+public class Swipe : MonoBehaviour, IPointerDownHandler, IDragHandler
+{
+    public Action<int> act; Vector2 from; bool done; const float Far = .055f;          // of the width of the glass
+    public void OnPointerDown(PointerEventData e) { from = e.position; done = false; }
+    public void OnDrag(PointerEventData e) { float x = e.position.x - from.x; if (done || Mathf.Abs(x) < Screen.width * Far || Mathf.Abs(x) < Mathf.Abs(e.position.y - from.y) * 1.5f) return; done = true; act?.Invoke(x < 0 ? 1 : -1); }
 }
 
 /// <summary>The left half of the glass: the stick begins where the thumb lands.</summary>
