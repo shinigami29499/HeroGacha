@@ -135,7 +135,7 @@ hem_u = np.linspace(0, .5, 61); hem_l = np.r_[0, np.cumsum([(cape(b, .9) - cape(
 def on_hem(m):
     def f(x, y): u = float(np.interp(x, hem_l, hem_u)); return cape(1 - u if m else u, 1 - y / ((cape(u, 1) - cape(u, .7)).length / .3))
     return f
-stem = lambda x: .041 + .010 * math.sin(math.tau * (x - .045) / .112)
+stem = lambda x: .046 + .010 * math.sin(math.tau * (x - .045) / .112)
 def tendril(x, y, way, turn_, long_=.046, k0=30, k1=330, n=12):
     p = [(x, y)]; ds = long_ / n
     for i in range(n): way += turn_ * mix(i / n, k0, k1) * ds; x += math.cos(way) * ds; y += math.sin(way) * ds; p.append((x, y))
@@ -145,11 +145,12 @@ for m in (0, 1):
     on = on_hem(m); put = lambda way, wide: inlay(wrap, on, way, wide, "bronze", IN, lift=.0026, piece=.05)
     put([(x, stem(x)) for x in np.linspace(.050, END, 22 if LOW else 44)], lambda u: thin * (1.15 - .4 * u))
     put(tendril(.050, stem(.050), math.pi + .55, 1, .050, 25, 240, 7 if LOW else 12), lambda u: thin * (1.1 - .4 * u))              # the curl it begins with
-    for i, x in enumerate(np.arange(.084, END - .03, .056)):
-        up = 1 if i % 2 else -1; slope = math.atan(.010 * math.tau / .112 * math.cos(math.tau * (x - .045) / .112))
-        put(tendril(x, stem(x), slope + up * .75, -up, .044, 20, 300, 7 if LOW else 12), lambda u: thin * (1 - .45 * u))
-        for a in ((1.9,) if LOW else (1.15, 2.0)):
-            w = slope - up * a; put([(x + .010 + math.cos(w) * r, stem(x + .010) + math.sin(w) * r) for r in (0, .006, .012, .019)], lambda u: (.0095 if LOW else .0070) * math.sin(math.pi * min(1, .12 + .88 * u)) + .0004)
+    for i, x in enumerate(np.arange(.100, END - .03, .056)):   # up out of every hollow, down from every crest
+        up = -1 if i % 2 else 1; slope = lambda x: math.atan(.010 * math.tau / .112 * math.cos(math.tau * (x - .045) / .112))
+        put(tendril(x, stem(x), slope(x) + up * .25, up, .058, 15, 175, 8 if LOW else 14), lambda u: thin * (1 - .45 * u))
+        if up > 0: continue
+        for a, far in ((1.45, .020),) if LOW else ((.85, .017), (1.75, .020)):      # two leaves stand on the crest
+            q = x + .012; w = slope(q) + a; put([(q + math.cos(w) * r * far, stem(q) + math.sin(w) * r * far) for r in (0, .25, .5, .75, 1)], lambda u: (.0095 if LOW else .0070) * math.sin(math.pi * min(1, .1 + .9 * u)) + .0004)
 def shawl(u, v):
     """The flat round collar that lies on the cape; its ends meet under the brooch."""
     a0 = deg(4); a = a0 + (math.tau - 2 * a0) * u; w = v * .34; a1 = deg(mix(w, 26, 32, 28, 24, 21)); q = cape((a - a1) / (math.tau - 2 * a1), w, 0); f = max(0, math.cos(a))
@@ -204,12 +205,16 @@ for s in (1, -1):
     k = "L" if s > 0 else "R"; w = leg(s); A = np.linspace(-math.pi, math.pi, 20 if LOW else 28, False)
     loft([[limb(s, z, a, .001) for a in A] for z in np.r_[np.linspace(.84, .53, 8), np.linspace(.51, .43, 5), np.linspace(.40, .12, 7)]], "navy", w)
     X = float(np.interp(.12, heights, table[:, 0])); fw = lambda p: (lambda up, t: {f"J_Bip_{k}_LowerLeg": up, f"J_Bip_{k}_Foot": (1 - t) * (1 - up), f"J_Bip_{k}_ToeBase": t * (1 - up)})(step(.115, .165, p[2]), step(-.045, -.085, p[1]))
-    lift = lambda a: -.026 * math.exp(-((a / .42) ** 2)); cuffz = lambda z, a, off: limb(s, z + lift(a), a, off)
-    bands([[cuffz(.182, a, .003) for a in A], [cuffz(.182, a, .0125) for a in A], [cuffz(.168, a, .0125) for a in A], [limb(s, .135, a, .0095) for a in A], [limb(s, .112, a, .0095) for a in A], [limb(s, .085, a, .002) for a in A]], ["bronze", "bronze", "robe", "robe", "robe"], fw)
+    lift = lambda a: -.030 * max(0, 1 - abs(a) / .48); cuffz = lambda z, a, off: limb(s, z + lift(a), a, off)
+    v0, f0 = len(V), len(F)
+    bands([[cuffz(.190, a, .003) for a in A], [cuffz(.190, a, .0130) for a in A], [cuffz(.174, a, .0130) for a in A], [cuffz(.173, a, .0095) for a in A], [limb(s, .128, a, .0095) for a in A], [limb(s, .108, a, .0095) for a in A], [limb(s, .085, a, .002) for a in A]], ["bronze", "bronze", "bronze", "robe", "robe", "robe"], fw)
     def hoop2(y, half, z0, z1, n=18):
         c, h = (z0 + z1) / 2, (z1 - z0) / 2; return [U((s * X + math.copysign(abs(math.cos(a)) ** .8, math.cos(a)) * half, y, c + math.copysign(abs(math.sin(a)) ** .8, math.sin(a)) * h)) for a in np.linspace(0, math.tau, n, False)]
     shoe = [(.074, .018, .050, .112), (.068, .031, .040, .135), (.045, .037, .034, .150), (.012, .038, .030, .148), (-.018, .039, .024, .124), (-.048, .041, .014, .098), (-.082, .043, .006, .077), (-.112, .039, .004, .062), (-.134, .028, .006, .048), (-.146, .013, .010, .034)]
     dark = 6; bands([hoop2(*r) for r in shoe], ["robe"] * dark + ["navy"] * (len(shoe) - 1 - dark), fw)
+    if not LOW:                                            # the seam down the middle, from the cuff to the toe cap
+        seam = [limb(s, .141, 0, .0095), limb(s, .122, 0, .0095), U((s * X, -.048, .099)), U((s * X, -.078, .080))]
+        inlay(Skin(v0, f0), lambda i, _: seam[int(i)].lerp(seam[min(3, int(i) + 1)], i - int(i)), [(q, 0) for q in range(4)], .0016, "robe", (s * X, .03, .05), tone=0, lift=.0008)
     def sole(y0, y1, z0, z1, grow=0): return [[U((s * X + sx * (float(np.interp(-y, [-r[0] for r in shoe], [r[1] for r in shoe])) * .93 + grow), y, z)) for sx, y in ((1, y0), (1, (y0 + y1) / 2), (1, y1), (-1, y1), (-1, (y0 + y1) / 2), (-1, y0))] for z in (z0, z1)]
     loft(sole(.026, .066, 0, .048), "navy", fw)
     loft([[U((s * X + sx * (float(np.interp(-y, [-r[0] for r in shoe], [r[1] for r in shoe])) * .96), y, z)) for sx, y in [(1, y) for y in (.026, 0, -.03, -.07, -.11, -.142)] + [(-1, y) for y in (-.142, -.11, -.07, -.03, 0, .026)]] for z in (0, .014)] if False else sole(-.144, -.060, 0, .012), "navy", fw)
