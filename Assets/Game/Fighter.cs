@@ -514,7 +514,7 @@ public class Fighter : MonoBehaviour
     public void Take(Fighter by, Strike s, Vector3 point)
     {
         Landed?.Invoke(this, by, s);
-        float force = (s.force > 0 ? s.force : s.damage / by.Normal) * Soak, loss = Mathf.Min(Health, s.damage * Soak); bool striking = Striking; Health -= loss; Texts.Number(this, loss, s.kind, s.critical); if (by != this) by.Scored(this, loss);
+        float force = (s.force > 0 ? s.force : s.damage / by.Normal) * Soak, loss = Bear(Mathf.Min(Health, s.damage * Soak)); bool striking = Striking; Health -= loss; Texts.Number(this, loss, s.kind, s.critical); if (by != this) by.Scored(this, loss);
         var away = Flat(transform.position - by.transform.position); away = away == Vector3.zero ? by.Aim : away.normalized;
         bool heavy = s.heavy && (!s.mild && !Firm || !Alive), through = Breaks(heavy, force); Met?.Invoke(this, !through ? Impact.Flinch : !Alive ? Impact.Fall : heavy ? Impact.Heavy : Impact.Mini, striking, s);
         if (!through) { Flinch(s.low ? away * -.7f : away); Fx.Graze(Hits.Land(this, by, s, Impact.Flinch, point, away, by.Tone), away, by.Tone, s.heavy ? 1.5f : 1); return; }
@@ -539,6 +539,9 @@ public class Fighter : MonoBehaviour
         FollowCam.Kick((s.heavy ? .26f + .06f * s.weight : .12f) * Felt(this, by));
         OnHurt();
     }
+
+    /// <summary>What a blow, burn or poison really takes from the health. Somebody may hold it off.</summary>
+    protected virtual float Bear(float loss) => loss;
 
     protected virtual void OnHurt() { }
 
@@ -641,7 +644,7 @@ public class Fighter : MonoBehaviour
     /// <summary>Health that burn or poison takes. The last of it falls as a blow of the one who caused it; if that one is gone from the field, as a blow of nobody.</summary>
     void Wither(Fighter by, float loss, Texts.Kind kind)
     {
-        if (Health > loss) { Health -= loss; Texts.Number(this, loss, kind); return; }
+        loss = Bear(loss); if (Health > loss) { Health -= loss; Texts.Number(this, loss, kind); return; }
         Safe = false; var last = new Strike { damage = 99, push = 1, weight = 1, kind = kind }; var at = transform.position + Vector3.up * .6f; if (by) Hurt(by, last, at); else Take(this, last, at);
     }
 
@@ -706,6 +709,7 @@ public class Fighter : MonoBehaviour
         }
         if (flying && push.magnitude > 3) Bowl();
         var apart = !Safe && !Lying ? Apart() : Vector3.zero;          // nobody pushes a fallen body along
+        if (aside != 0 && !Safe && Vector3.Dot(walk, apart) < 0) walk -= apart * (Vector3.Dot(walk, apart) / apart.sqrMagnitude);          // caught between a dome and the edge: out first, nobody runs against the way out
         // In the stance the feet also step where a neighbour pushes, and both together are never faster than the steps.
         if (move == null && !flying && stun <= 0 && walk.magnitude <= Stride + .01f) { apart = Vector3.ClampMagnitude(walk + apart, Stride) - walk; stroll = walk + apart; } else stroll = Vector3.zero;
         var spot = transform.position; if (firm) walk = push = apart = stroll = Vector3.zero; var go = walk + push; go.y = 0; go += apart; Going = walk + apart;
@@ -800,6 +804,7 @@ public class Fighter : MonoBehaviour
     {
         landed = cut = true;
         Struck(strike); if (strike.art is Art.Slam or Art.Bolt or Art.Call or Art.Fist) { freeze = strike.freeze; return; }          // hits all around by itself
+        if (move == null) return;                           // the own shot met a barrier at once and threw this one off
         var bone = Limb(move);
         var point = bone ? bone.position : transform.position + Vector3.up + Aim * Reach(move.name);
         foreach (var other in All.ToArray())
