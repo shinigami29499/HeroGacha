@@ -72,7 +72,7 @@ public class Sway : MonoBehaviour
         {
             bool bun = first.name.Contains("bun");
             for (int i = 0; i < n; i++) s.hold[i] = bun ? 20 : Mathf.Lerp(17, 6, (i + .5f) / n);
-            s.bend = bun ? .17f : first.name.Contains("front") ? .24f : .42f; s.drag = 6.5f;
+            s.bend = bun ? .17f : first.name.Contains("front") ? .10f : first.name.Contains("long") || first.name.Contains("under") ? .15f : .3f; s.drag = 6.5f;
         }
         strands.Add(s);
         foreach (var b in beside) Grow(b);

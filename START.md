@@ -1,19 +1,30 @@
 # Art storage
 Finished art lies in `Storage`, one folder per hero (first: `red-hero`). The owner asks for it by name; how to put it back: `Storage/README.md`. Never change stored files, only copy them out.
 
+# One 2.5D look (26 December 2026, evening): the newest notes, they replace older ones where they differ
+- Aim named by the owner: Guilty Gear Strive. Figures, stage and effects must look like one drawn 3D world: hard plain tones, ink lines, no blur, nothing that looks like a flat picture stuck on.
+- Stage: real 3D, built by `Assets/Editor/Stage.cs` (temples, gate, trees, lanterns, volcano; meshes in `Assets/Stage/Arena.asset`, about 104,500 corners; far pieces have no ink line). Shaders: `Stone`, `Floor`, `Flame`, `Haze`, `Sky`, common air and light in `Stage.hlsl`. Drawn textures: `Tools/floor.py` (paving), `Tools/clouds.py`, `Tools/stage.py` (stone brushwork from the owner's picture).
+- Camera (`FollowCam`): low, with a shifted lens, pushes in on heavy hits. `FollowCam.Side` and `Side` in `Noise.hlsl` are now the plain place in the room.
+- Effects: solid meshes made in `Fx.cs`, drawn by `Cel.shader` (swing, spikes, ring, fire column, phoenix, shield, stars) and `Puff.shader` (balls of fire and dust). They are eaten away, never faded. Painted sheets are gone (last in commit b4ea97d), the owner found them too 2D.
+- The fire flicker in the vertex part of `Cel.shader` is for the fire column only; on other shapes it tears them.
+- Hero: trained but slim build (`muscle` in `make_red.py`: round shoulder, biceps, triceps; stronger back, thighs and calves). The bun sits low at the back of the head, or the head looks too long. The fringe follows the owner's drawing. `palette.png` has room for 16 colours only.
+- Guard: boxing hands, front fist at mouth height, the other beside the chin, set in `Fighter.OnAnimatorIK`.
+- Held poses were tried a second time and removed: the owner wants smooth motion.
+- Not measured on a phone: what the 3D stage costs.
+
 # Face, stage and fire (26 December 2026, afternoon): this replaces older notes below where they differ
 - The owner wants to see her face. `Fighter.Present` turns body and face towards us (`FaceTurn`), never shows her back (`extra`), and stretches the hitting limb along the fight line (`Stretch`). The setup measures for each blow the raised pose, the turn and whether its mirror image is used (`MoveSet`). This replaces "figures face only left or right" and "never turn toward the viewer".
 - Blows must read like karate for judges: raised pose, fast hit, then the stretched pose is held (`Strike.hold`), deep stance for punches.
 - Lines: `Contour` in `Toon.shader` draws a line wherever one part lies in front of another, seen from us (needs the depth texture, set in `Setup.Pipeline`). Mouth and nose are painted by `Tools/paint_face.py` (run it after `make_red.py`).
-- Stage: the owner's picture `Design/stage/layers.webp`, cut by `Tools/stage.py` into `Assets/Stage`; `Sky.shader` paints sky, ruins and floor in one pass, moving at different speeds (`_Pan` from `FollowCam`).
-- Effects: the owner's sheets `Design/fx`, turned into `Assets/Fx` by `Tools/fx.py`, played by `Fx.Run` with `Flip.shader`. They stand in the room: they lean, pass behind and in front of bodies, light the bodies (`Hot` in `Toon.shader`) and the stage (`_Flare`, `_Dim`). The last cell of each sheet carries the mark of the picture tool: never play it.
+- Stage: see "One 2.5D look" above. The owner's picture `Design/stage/layers.webp` is only the model for it.
+- Effects: see "One 2.5D look" above. The owner's sheets `Design/fx` are only the model for them.
 - Seen in Chaos Zero Nightmare and Epic Seven videos: white-hot heart with soft glow, curled tongues that dissolve from inside, a star at the contact, colour on the floor, a darker stage for a moment, embers and smoke afterwards. The owner found hard ink splashes too sharp.
 - Moves of fire: Hit during a dodge = Wave, Hit while blocking = Lava, finisher = Phoenix. The Hit button shows the name.
 - The owner wants blows that travel, not standing ones. `Strike.flow` plays the recorded steps into the blow while the body moves; `follow` makes her press after a hit; `hop` lifts her. Chain: jab, step hook, knee, right hook, MMA kick (the owner likes this kick: keep it as the ender). Stick towards the enemy from the third blow on: roundhouse, side kick, MMA kick. Hit while running: flying knee. Enemies use the same moves and sometimes block light blows. The owner named Battle Realms as a good example of two-character combat.
 - Head: `Fighter.Nod` holds it on a spring, so it dips with the steps, coils before a blow and whips into it. The owner cares about head movement; never let her look up while running.
 - Face: `Mood.cs` plays the VRoid expressions that `Tools/make_red.py` keeps (anger, shout, pain, joy, blinking). The owner wants a short, round, cute face: `cute()` in `make_red.py`.
 - Hair: fringe, side strands and bun hang on bones of their own (`LOOSE` in `make_red.py`, `Sway.cs`). The braid may not cross the face.
-- The stage moves a little (clouds, flags, fires, lava) by shifted reading in `Sky.shader` only. The owner wants no more cost than that.
+- The stage moves a little (clouds, lanterns, fires, lava). The owner wants life in it, but no heavy cost.
 - Checks: `bash Tools/live.sh show` plays every attack once into `Logs/show`, `Tools/moves.py 0` joins them; `demo` is the automatic fight, `combo` only the plain chain; `Tools/faces.py` enlarges her face from the `show` pictures. Do not build while the game plays: the hero then loses her skeleton until the next build.
 
 # Current direction (26 December 2026): playable 2D side-view fight with 3D bodies

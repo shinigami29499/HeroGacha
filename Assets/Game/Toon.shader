@@ -78,8 +78,16 @@ Shader "Game/Toon"
         // One hard shadow, only on what is really turned away.
         half Lit(float3 n)
         {
-            float turn = dot(float3(n.xy, -n.z), float3(.5, .62, .6)) + .36, w = fwidth(turn);
+            float turn = dot(float3(n.xy, -n.z), float3(.5, .62, .6)) + .10, w = fwidth(turn);
             return max(_Face, smoothstep(-w, w, turn));
+        }
+
+        // Colour in light and shadow: a big plain shadow, a second darker one deep in it, and less light towards the feet.
+        half3 Paint(half3 c, float3 n, half lit, float high)
+        {
+            float turn = dot(float3(n.xy, -n.z), float3(.5, .62, .6)) + .52, w = fwidth(turn);
+            half deep = smoothstep(w, -w, turn) * (1 - _Face);
+            return c * lerp(_Shade.rgb, 1, lit) * lerp(1, half3(.66, .56, .66), deep) * lerp(half3(.80, .70, .70), 1, smoothstep(0, .75, high));
         }
 
         // A line wherever one part of the figure lies in front of another, seen from the viewer: chin over neck, nose over cheek, hair over face, arm over body.
@@ -142,10 +150,12 @@ Shader "Game/Toon"
                 // One hard shadow, seen from the picture and not from the world: it stays at the lower left like in a drawing.
                 float3 face = float3(n.xy, -n.z);
                 half lit = _Fighter > .5 ? Lit(n) : .55 + .12 * step(.6, n.y);
-                half3 o = c.rgb * lerp(_Shade.rgb, 1, lit);
+                half3 o = _Fighter > .5 ? Paint(c.rgb, n, lit, i.w.y) : c.rgb * lerp(_Shade.rgb, 1, lit);
+                // The burning city behind her draws a hard warm edge on the side away from the light.
+                o += _Fighter * (1 - _Void) * (1 - _Face) * step(.70, edge) * step(.30, -face.x) * step(-.5, face.y) * (c.rgb * .9 + .10) * half3(1.7, .62, .20);
                 o += _Fighter * Hot(i.w, n, c.rgb) * (1 - .6 * _Face);
                 half line_ = _Fighter * Contour(i.p);
-                o = lerp(o, c.rgb * half3(.30, .15, .17), line_ * (_Face > .5 ? .85 : 1));
+                o = lerp(o, c.rgb * half3(.17, .08, .10) + half3(.02, .008, .012), line_ * (_Face > .5 ? .85 : 1));
                 // Painted light on the hair: one torn band around the head.
                 half band = abs(face.y - .55 + (Noise(i.uv * 16) - .5) * .16);
                 o += _Shine * lit * step(band, .035) * half3(.3, .28, .24);
@@ -185,7 +195,7 @@ Shader "Game/Toon"
                 o.w = w;
                 float d = min(distance(w, _WorldSpaceCameraPos), 8);
                 // An even line, a bit stronger than inside the figure.
-                w += normalize(TransformObjectToWorldDir(i.round.xyz)) * _Line * .0013 * d;
+                w += normalize(TransformObjectToWorldDir(i.round.xyz)) * _Line * (.0012 + .0009 * Noise(i.uv * 9 + i.p.y * 14)) * d;          // swells like a brush line
                 o.p = Flat(w); o.uv = TRANSFORM_TEX(i.uv, _BaseMap); o.fog = ComputeFogFactor(TransformWorldToHClip(w).z);
                 return o;
             }
@@ -194,7 +204,7 @@ Shader "Game/Toon"
                 clip(_Line - .01); Left(i.w);
                 if (_Impact > .5) return 1;
                 half4 c = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
-                return half4(MixFog(Recolour(c.rgb) * _Tint.rgb * lerp(half3(.26, .14, .18), .05, _Void), i.fog), 1);
+                return half4(MixFog(Recolour(c.rgb) * _Tint.rgb * lerp(half3(.13, .06, .08), .05, _Void), i.fog), 1);
             }
             ENDHLSL
         }
@@ -226,10 +236,31 @@ Shader "Game/Toon"
                 c.rgb = Recolour(c.rgb) * _Tint.rgb;
                 float3 n = normalize(i.n);
                 half lit = Lit(n);
-                c.rgb *= lerp(_Shade.rgb, 1, lit);
-                c.rgb = lerp(lerp(c.rgb, _Edge.rgb, _Copy.z), _Edge.rgb * (.3 + dot(c.rgb, half3(.3, .55, .15)) + lit * .3), _Void);       // the dark enemies trail in their glow colour
+                c.rgb = Paint(c.rgb, n, lit, 1);
+                c.rgb = lerp(lerp(c.rgb, _Edge.rgb, _Copy.z), lerp(half3(.02, .025, .06), _Edge.rgb * .55, smoothstep(.35, .75, 1 - abs(n.z))), _Void);       // the dark enemies trail as dark shapes with an edge in their glow colour
                 return half4(saturate(c.rgb) * _Edge.a, _Edge.a);
             }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            // The body thrown flat onto the floor as one dark shape: it ties the figure to the ground.
+            Name "Cast"
+            Tags { "LightMode"="UniversalForwardOnly" }
+            Cull Off ZWrite Off Blend DstColor Zero
+            Stencil { Ref 16 ReadMask 16 WriteMask 16 Comp NotEqual Pass Replace }
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            struct V { float4 p : SV_POSITION; float high : TEXCOORD0; };
+            V vert(float4 p : POSITION)
+            {
+                V o; float3 w = TransformObjectToWorld(p.xyz); o.high = w.y;
+                w.x = _Stand.x + (w.x - _Stand.x) + _Stand.z - w.y * .42; w.z += w.y * .55; w.y = .012;
+                o.p = _Fighter > .5 ? TransformWorldToHClip(w) : 0; return o;
+            }
+            half4 frag(V i) : SV_Target { clip(_Line - .01 + _Face); clip(.5 - _Gone); clip(i.high + .05); return half4(lerp(half3(.34, .24, .30), 1, _Impact), 1); }
             ENDHLSL
         }
 

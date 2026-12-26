@@ -273,8 +273,8 @@ public static class Setup
         AssetDatabase.CreateAsset(p, path);
         var tone = p.Add<Tonemapping>(); tone.mode.Override(TonemappingMode.Neutral);
         var glow = p.Add<Bloom>(); glow.threshold.Override(1); glow.intensity.Override(.3f); glow.scatter.Override(.55f);
-        var grade = p.Add<ColorAdjustments>(); grade.postExposure.Override(.2f); grade.contrast.Override(6); grade.saturation.Override(16);
-        var edge = p.Add<Vignette>(); edge.intensity.Override(.12f); edge.smoothness.Override(.55f); edge.color.Override(new Color(.01f, .01f, .03f));
+        var grade = p.Add<ColorAdjustments>(); grade.postExposure.Override(.2f); grade.contrast.Override(12); grade.saturation.Override(8);
+        var edge = p.Add<Vignette>(); edge.intensity.Override(.2f); edge.smoothness.Override(.55f); edge.color.Override(new Color(.01f, .01f, .03f));
         foreach (var c in p.components) AssetDatabase.AddObjectToAsset(c, p);
         EditorUtility.SetDirty(p);
         return p;
@@ -361,14 +361,15 @@ public static class Setup
         return go;
     }
 
-    /// <summary>A layer of the painted stage, cut by Tools/stage.py. It repeats as its own mirror image.</summary>
+    /// <summary>A drawn texture of the stage (Tools/floor.py, clouds.py, stage.py).</summary>
     static Texture Layer(string name)
     {
         string path = name.StartsWith("../") ? $"Assets/{name.Substring(3)}.png" : $"Assets/Stage/{name}.png";
         var t = (TextureImporter)AssetImporter.GetAtPath(path);
-        if (t.wrapMode != TextureWrapMode.Mirror || t.npotScale != TextureImporterNPOTScale.None)
+        var wrap = name is "clouds" or "floor" ? TextureWrapMode.Repeat : TextureWrapMode.Mirror;
+        if (t.wrapMode != wrap || t.mipmapEnabled != (name is "floor" or "stone") || t.npotScale != TextureImporterNPOTScale.None)
         {
-            t.textureType = TextureImporterType.Default; t.wrapMode = TextureWrapMode.Mirror; t.npotScale = TextureImporterNPOTScale.None; t.maxTextureSize = 4096; t.mipmapEnabled = false; t.alphaIsTransparency = false;
+            t.textureType = TextureImporterType.Default; t.wrapMode = wrap; t.npotScale = TextureImporterNPOTScale.None; t.maxTextureSize = 4096; t.mipmapEnabled = name is "floor" or "stone"; t.filterMode = t.mipmapEnabled ? FilterMode.Trilinear : FilterMode.Bilinear; t.anisoLevel = t.mipmapEnabled ? 6 : 1; t.alphaIsTransparency = false;
             t.SaveAndReimport();
         }
         return AssetDatabase.LoadAssetAtPath<Texture>(path);
@@ -377,7 +378,7 @@ public static class Setup
     static void Scene(GameObject source, RuntimeAnimatorController moves, MoveSet set)
     {
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-        // The floor is painted by the sky shader; this one is only to stand on.
+        // Only to stand on; the one that is seen belongs to the stage.
         var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
         floor.transform.localScale = Vector3.one * 6;
         UnityEngine.Object.DestroyImmediate(floor.GetComponent<Renderer>());
@@ -388,12 +389,13 @@ public static class Setup
         RenderSettings.fog = false;
 
         var cam = new GameObject("Camera") { tag = "MainCamera" }.AddComponent<Camera>();
-        cam.clearFlags = CameraClearFlags.Skybox; RenderSettings.skybox = Mat("Sky", "Game/Sky", m => { m.SetTexture("_SkyMap", Layer("sky")); m.SetTexture("_Ruins", Layer("ruins")); m.SetTexture("_Floor", Layer("floor")); }); cam.fieldOfView = 42; cam.nearClipPlane = .1f;
+        cam.clearFlags = CameraClearFlags.Skybox; RenderSettings.skybox = Mat("Sky", "Game/Sky", m => m.SetTexture("_Clouds", Layer("clouds"))); cam.fieldOfView = 42; cam.nearClipPlane = .1f;
         var view = cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
         view.renderPostProcessing = true; view.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
         new GameObject("Look").AddComponent<Volume>().sharedProfile = Look();
         cam.gameObject.AddComponent<AudioListener>(); cam.gameObject.AddComponent<FollowCam>();
 
+        Stage.Build(Mat, Layer);
         var hero = Body(source, "Hero", false, moves).AddComponent<Hero>();
         hero.set = set; hero.maxHealth = 100; hero.transform.rotation = Quaternion.LookRotation(Vector3.right);
         var foe = Body(source, "Foe", true, moves).AddComponent<Foe>();
@@ -401,7 +403,7 @@ public static class Setup
 
         var game = new GameObject("Game");
         game.AddComponent<TouchPad>();
-        var fx = game.AddComponent<Fx>(); fx.glow = Mat("Glow", "Game/Glow", _ => { }); fx.flip = Mat("Flip", "Game/Flip", _ => { }); fx.rock = Mat("Rock", "Game/Rock", _ => { }); fx.strikes = Layer("../Fx/strikes"); fx.phoenix = Layer("../Fx/phoenix"); fx.smear = Mat("Smear", "Game/Smear", _ => { }); fx.soft = Mat("Soft", "Game/Soft", _ => { }); fx.puff = Mat("Puff", "Game/Puff", _ => { }); fx.guard = Mat("Guard", "Game/Guard", _ => { });
+        var fx = game.AddComponent<Fx>(); fx.glow = Mat("Glow", "Game/Glow", _ => { }); fx.rock = Mat("Rock", "Game/Rock", _ => { }); fx.cel = Mat("Cel", "Game/Cel", _ => { }); fx.fire = Mat("Fire", "Game/Puff", m => m.SetFloat("_Heat", 1)); fx.smear = Mat("Smear", "Game/Smear", _ => { }); fx.soft = Mat("Soft", "Game/Soft", _ => { }); fx.puff = Mat("Puff", "Game/Puff", _ => { });
         game.AddComponent<Arena>().foe = foe;
 
         const string path = "Assets/Scenes/Fight.unity";

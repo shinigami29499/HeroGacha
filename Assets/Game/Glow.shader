@@ -1,4 +1,4 @@
-// Additive light for sparks, trails and flashes: soft edges from the texture coordinate.
+// Sparks, embers and speed lines: small drawn slivers in two plain colours.
 Shader "Game/Glow"
 {
     SubShader
@@ -6,7 +6,7 @@ Shader "Game/Glow"
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Transparent" "Queue"="Transparent" }
         Pass
         {
-            Blend One One ZWrite Off Cull Off
+            ZWrite Off Cull Off
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
@@ -17,8 +17,8 @@ Shader "Game/Glow"
             half4 frag(V i) : SV_Target
             {
                 float2 q = i.uv * 2 - 1;
-                half a = exp(-q.y * q.y * 5) * pow(saturate(1 - q.x * q.x), 2) * saturate(3 - 3 * abs(q.y)) * i.c.a;
-                return half4(i.c.rgb * a * 1.5 + a * a * a * .9, 1);
+                half a = i.c.a * exp(-q.y * q.y * 5) * pow(saturate(1 - q.x * q.x), 2) * saturate(3 - 3 * abs(q.y)); clip(a - .22);
+                return half4(a > .62 ? i.c.rgb * 1.2 + .8 : i.c.rgb * 1.25, 1);
             }
             ENDHLSL
         }

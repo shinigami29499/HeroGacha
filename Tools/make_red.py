@@ -63,7 +63,7 @@ for o in (body, face):
             for k in o.data.shape_keys.key_blocks: k.data[v.index].co = moved(k.data[v.index].co)
         v.co = moved(v.co)
 
-MID, SIZE = Vector((0, .020, 1.588)), Vector((.127, .139, .139))
+MID, SIZE = Vector((0, .020, 1.588)), Vector((.127, .139, .131))
 def skull(az, el, off=0):
     """az = 0 is the front, positive to her left; el in radians above the ears."""
     return MID + Vector((math.sin(az) * math.cos(el) * (SIZE.x + off), -math.cos(az) * math.cos(el) * (SIZE.y + off), math.sin(el) * (SIZE.z + off)))
@@ -78,9 +78,14 @@ def eased(points, n=14):
 
 # loose strands of the head: name, points, width, colour. Each hangs on bones of its own, so it swings (Assets/Game/Sway.cs).
 LOOSE = []
-for i, (az0, az1, tip, wide, colour) in enumerate(((-6, -20, 1.584, .037, "hair"), (6, 20, 1.581, .037, "hair"), (-18, -40, 1.582, .037, "mid"), (18, 40, 1.582, .037, "mid"), (2, 3, 1.572, .032, "light"), (-30, -58, 1.566, .034, "hair"), (30, 58, 1.566, .034, "hair"))):
-    e = math.asin((tip - MID.z) / (SIZE.z + .012)); a0, a1 = deg(az0), deg(az1)
-    LOOSE.append((f"Hair_lock_front{i}", 2, [skull(a0 + (a1 - a0) * t ** .8, deg(66) + (e - deg(66)) * t, .007 + .008 * math.sin(t * math.pi)) for t in np.linspace(0, 1, 8)], wide, "hair"))
+# The fringe of the drawing: one long pointed lock down between the eyes, a shorter one on each side of it, then an open notch over each eye, then wide locks that sweep out past the eyes.
+# start and end angle, height of the tip, width
+FRINGE = ((3, 8, 1.536, .040), (-5, -9, 1.560, .034), (12, 21, 1.566, .030), (-21, -50, 1.549, .043), (23, 51, 1.549, .043), (-37, -66, 1.548, .036), (38, 66, 1.548, .036))
+def fringe(i, t, off, top=66):
+    az0, az1, tip, _ = FRINGE[i]; e = math.asin((tip - MID.z) / (SIZE.z + .012))
+    return skull(deg(az0) + deg(az1 - az0) * t ** (.8 if i < 3 else 1.25), deg(top) + (e - deg(top)) * t, off)
+for i, f in enumerate(FRINGE):
+    LOOSE.append((f"Hair_lock_front{i}", 2, [fringe(i, t, .008 + (.016 if i == 0 else .012) * math.sin(t * math.pi) ** .8) for t in np.linspace(0, 1, 8)], f[3], "hair"))
 for s, k in ((1, "L"), (-1, "R")):
     # long strands in front of the ears, down to the collar; flicks to the outside at eye height
     LOOSE += [(f"Hair_lock_long{k}", 4, [skull(s * deg(52), deg(48), .008), skull(s * deg(64), deg(22), .014), Vector((s * .122, -.040, 1.560)), Vector((s * .112, -.050, 1.490)), Vector((s * .098, -.056, 1.415))], .024, "hair"),
@@ -108,7 +113,7 @@ def chain(name, parent, points):
 
 BRAID = [(0, .150, 1.640), (0, .185, 1.560), (0, .212, 1.470), (0, .230, 1.380), (0, .243, 1.290), (0, .253, 1.200), (0, .262, 1.115), (0, .270, 1.020), (0, .278, .925)]
 chain("Hair_tail", "J_Bip_C_Head", BRAID)
-chain("Hair_bun", "J_Bip_C_Head", [(0, .100, 1.672), (0, .124, 1.780)])
+chain("Hair_bun", "J_Bip_C_Head", [(0, .112, 1.640), (0, .158, 1.712)])
 for name, points in CHAINS.items(): chain(name, "J_Bip_C_Head", points)
 for s, k in ((1, "L"), (-1, "R")):
     chain(f"Panel_tail_{k}", f"J_Bip_{k}_UpperLeg", [(s * .165, .02, .93), (s * .195, .02, .85), (s * .222, .02, .78), (s * .240, .02, .72)])
@@ -118,7 +123,7 @@ bpy.ops.object.mode_set(mode="OBJECT")
 
 # ---------------------------------------------------------------- colours
 COLOURS = dict(skin="f8e3d5", vest="3b363d", red="7e2732", gold="a88c62", brown="5b4a3f", tan="716052", dark="3a2e2b", shorts="4a4853",
-               stocking="54483f", wrap="41352f", boot="403a3b", sole="66544a", hair="b52f2f", deep="78222a", light="c23c3a", metal="8f8272", mid="972a2c")
+               stocking="54483f", wrap="41352f", boot="403a3b", sole="66544a", hair="b52f2f", deep="78222a", metal="8f8272", mid="972a2c")
 NAMES = list(COLOURS)
 
 def picture():
@@ -254,6 +259,7 @@ def box(c, size, colour, weight, turn=None):
 #        z     front  back  half width
 TRUNK = [(.80, -.090, .095, .150), (.86, -.104, .108, .148), (.92, -.106, .104, .149), (.98, -.104, .072, .134), (1.02, -.100, .052, .116), (1.045, -.097, .045, .101), (1.07, -.096, .042, .096),
          (1.12, -.106, .050, .106), (1.17, -.126, .066, .124), (1.22, -.143, .078, .132), (1.255, -.134, .084, .132), (1.30, -.098, .085, .124), (1.335, -.055, .082, .104), (1.365, -.024, .078, .072), (1.40, -.018, .072, .056)]
+TRUNK = [(*r[:3], r[3] * (1 + .055 * math.exp(-((r[0] - 1.28) / .06) ** 2)), *r[4:]) for r in TRUNK]          # broader back
 Z = [r[0] for r in TRUNK]
 
 def around(z, a, off=0):
@@ -323,13 +329,21 @@ for s in (1, -1):
 for s in (1, -1):
     k = "L" if s > 0 else "R"; w = arm(s)
     def cuff(x, ry, rz, z=1.329, y=.022, n=20): return [Vector((s * x, y + ry * math.cos(a), z + rz * math.sin(a))) for a in np.linspace(0, math.tau, n, False)]
-    loft([cuff(.060, .044, .040, 1.312), cuff(.085, .049, .046, 1.318), cuff(.105, .049, .047, 1.322), cuff(.125, .046, .044, 1.326), cuff(.155, .041, .040), cuff(.20, .038, .037), cuff(.26, .035, .034),
-          cuff(.31, .032, .031), cuff(.35, .031, .031), cuff(.38, .033, .033), cuff(.43, .033, .032)], "skin", w, "SKIN")
-    tube([Vector((s * (.104 - .020 * math.sin(a)), .024 + .056 * math.cos(a), 1.312 + .055 * math.sin(a))) for a in np.linspace(0, math.tau, 24, False)], .0045, "gold", trunk, sides=6, closed=True)
+    # A trained arm: round shoulder muscle that narrows to a point on the upper arm, biceps in front, triceps behind, slim elbow.
+    def muscle(x, n=24):
+        y0, z0 = .022, float(np.interp(x, [.06, .085, .105, .125, .155], [1.312, 1.318, 1.322, 1.326, 1.329])); hill = lambda mid, wide: math.exp(-((x - mid) / wide) ** 2)
+        ry = float(np.interp(x, [.06, .085, .105, .125, .155, .20, .26, .31, .35, .38, .43], [.044, .049, .049, .047, .042, .038, .0355, .0325, .0315, .034, .0335])); rz = ry - float(np.interp(x, [.06, .105, .155, .3], [.004, .002, .001, .001])); ring = []
+        for a in np.linspace(0, math.tau, n, False):
+            back, up = math.cos(a), math.sin(a)
+            r = .0165 * hill(.142, .036) * (.42 + .58 * max(0, up)) + .0095 * hill(.272, .040) * max(0, -back) ** 1.3 + .0095 * hill(.252, .046) * max(0, back * .8 - up * .35) - .0028 * hill(.200, .014) * (1 - .4 * max(0, -up))
+            ring.append(Vector((s * x, y0 + (ry + r) * back, z0 + (rz + r) * up)))
+        return ring
+    loft([muscle(x) for x in (.060, .078, .092, .105, .118, .131, .144, .157, .170, .183, .196, .209, .224, .240, .256, .272, .288, .304, .320, .336, .352, .368, .385, .43)], "skin", w, "SKIN")
+    tube([Vector((s * (.104 - .020 * math.sin(a)), .024 + .060 * math.cos(a), 1.313 + .060 * math.sin(a))) for a in np.linspace(0, math.tau, 24, False)], .0045, "gold", trunk, sides=6, closed=True)
     def band(x0, x1, r0, r1, colour, trim=None, weight=w):
         loft([cuff(x0, r0 - .008, r0 - .008), cuff(x0, r0, r0), cuff((x0 + x1) / 2, (r0 + r1) / 2, (r0 + r1) / 2), cuff(x1, r1, r1), cuff(x1, r1 - .008, r1 - .008)], colour, weight)
         if trim: [tube(cuff(x, r + .0005, r + .0005), .0026, trim, weight, sides=5, closed=True) for x, r in ((x0, r0), (x1, r1))]
-    band(.208, .246, .0425, .041, "dark"); band(.221, .233, .044, .0435, "brown")
+    band(.206, .240, .0445, .0465, "dark"); band(.217, .229, .0465, .0475, "brown")
     fore = rigid(f"J_Bip_{k}_LowerArm")
     band(.392, .420, .0405, .0410, "dark", None, fore); band(.415, .572, .0425, .0355, "brown", "gold", fore)
     band(.566, .598, .0335, .0315, "dark", None, fore)
@@ -373,6 +387,9 @@ def calf(z):
     lo, hi = q.min(0), q.max(0); return (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (hi[0] - lo[0]) / 2, (hi[1] - lo[1]) / 2
 heights = np.linspace(.12, .77, 27); table = np.array([calf(z) for z in heights])
 for _ in range(2): table[1:-1] = (table[:-2] + table[1:-1] * 2 + table[2:]) / 4
+# strong thighs and calves
+for i, z in enumerate(heights):
+    more = .0065 * math.exp(-((z - .62) / .085) ** 2) + .0060 * math.exp(-((z - .325) / .055) ** 2); table[i, 2] += more; table[i, 3] += more * 1.15
 def limb(s, z, a, off):
     x, y, rx, ry = (float(np.interp(z, heights, table[:, k])) for k in range(4))
     return Vector((s * (x + math.sin(a) * (rx + off)), y - math.cos(a) * (ry + off), z))       # a = 0 is the front, positive to the outside
@@ -394,7 +411,7 @@ for s in (1, -1):
         grid = [[limb(s, (z0 + tip * (1 - (abs(u)) ** 1.2)) * (1 - t) + z1 * t, u * half * (1 + (narrow - 1) * t), off) for u in np.linspace(-1, 1, 9)] for t in np.linspace(0, 1, rows)]
         slab(grid, .004, colour, shin, edge="gold", edge_r=.0030)
     shield(.335, .175, .95, .0135, "tan", .0, .72)
-    shield(.372, .335, 1.0, .0165, "tan", .045, 1.0, 5)
+    shield(.372, .335, 1.0, .0205, "tan", .045, 1.0, 5)
     for z, off in ((.345, .0165), (.168, .0150)):
         sock(z + .012, z - .012, off, "dark", 3, shin)
         for a in (-2.4, -1.7, -1.0, 1.0, 1.7, 2.4): ball(limb(s, z, a, off + .001), (.0045,) * 3, "gold", shin, n=6, m=5)
@@ -436,8 +453,8 @@ N = 48; A = np.linspace(-math.pi, math.pi, N, False)
 def comb(az, t): return .004 * abs(math.sin(az * 8)) * (1 - t)
 rings = [[skull(az, line(az) + (math.radians(84) - line(az)) * t, comb(az, t)) for az in A] for t in np.linspace(0, 1, 12)]
 loft([[skull(az, line(az), -.016) for az in A]] + rings, "hair", HEADW, "HAIR")
-BUN = Vector((0, .116, 1.720))
-for az in (-2.7, -2.3, -1.85, -1.4, -.95, -.5, .5, .95, 1.4, 1.85, 2.3, 2.7):                          # drawn lines from the hairline to the bun
+BUN = Vector((0, .142, 1.671)); TIGHT = .84                            # low at the back of the head, or the head looks too long
+for az in (-2.6, -1.9, -1.2, 1.2, 1.9, 2.6):                          # drawn lines from the hairline to the bun
     a = skull(az, line(az) + .05, .003); pts = []
     for t in np.linspace(0, .86, 9):
         d = (a.lerp(BUN, t) - MID).normalized(); el, z2 = math.asin(max(-1, min(1, d.z))), math.atan2(d.x, -d.y); pts.append(skull(z2, el, .0045))
@@ -445,19 +462,19 @@ for az in (-2.7, -2.3, -1.85, -1.4, -.95, -.5, .5, .95, 1.4, 1.85, 2.3, 2.7):   
 
 BUNW = rigid("Hair_bun_0")
 # bun: ball with three twisted strands around it, small loose tip
-ball(BUN, (.062, .060, .060), "hair", BUNW, "HAIR", n=18, m=12)
+ball(BUN, (.062 * TIGHT, .060 * TIGHT, .060 * TIGHT), "hair", BUNW, "HAIR", n=18, m=12)
 for i in range(4):                                    # a coil that winds up from the root, seen from the side as slanting bands
     turn = Matrix.Rotation(.35, 3, "X") @ Matrix.Rotation(.45 * (-1) ** i, 3, "Y"); h = (-.034, -.008, .018, .040)[i]; r = (.050, .056, .050, .032)[i]
-    tube([BUN + turn @ Vector((math.cos(a) * r, math.sin(a) * r, h)) for a in np.linspace(0, math.tau, 24, False)], .0155, ("mid", "hair", "mid", "hair")[i], BUNW, "HAIR", 8, True)
-tube([BUN + Vector((math.cos(a) * .050, .0 - .010, -.044 + .004 * math.sin(3 * a)) ) + Vector((0, math.sin(a) * .050, 0)) for a in np.linspace(0, math.tau, 20, False)], .010, "deep", BUNW, "HAIR", 6, True)
-lock([BUN + Vector((-.030, -.01, .030)), BUN + Vector((-.066, -.012, .020)), BUN + Vector((-.076, -.014, .050))], .009, weight=BUNW, centre=BUN)
-lock([BUN + Vector((.030, .01, .010)), BUN + Vector((.066, .008, .006)), BUN + Vector((.074, .006, .034))], .008, weight=BUNW, centre=BUN)
+    tube([BUN + turn @ Vector((math.cos(a) * r, math.sin(a) * r, h)) * TIGHT for a in np.linspace(0, math.tau, 24, False)], .0155 * TIGHT, ("mid", "hair", "mid", "hair")[i], BUNW, "HAIR", 8, True)
+tube([BUN + Vector((math.cos(a) * .050, -.010 + math.sin(a) * .050, -.044 + .004 * math.sin(3 * a))) * TIGHT for a in np.linspace(0, math.tau, 20, False)], .010, "deep", BUNW, "HAIR", 6, True)
+lock([BUN + Vector((-.030, -.01, .030)) * TIGHT, BUN + Vector((-.066, -.012, .020)) * TIGHT, BUN + Vector((-.076, -.014, .050)) * TIGHT], .009, weight=BUNW, centre=BUN)
+lock([BUN + Vector((.030, .01, .010)) * TIGHT, BUN + Vector((.066, .008, .006)) * TIGHT, BUN + Vector((.074, .006, .034)) * TIGHT], .008, weight=BUNW, centre=BUN)
 
 # fringe, side strands and flicks
 for name, _, points, wide, colour in LOOSE: lock(points, wide, colour, weight=along(name, CHAINS[name]))
-for i, (az0, az1, tip) in enumerate(((-6, -20, 1.584), (6, 20, 1.581), (-18, -40, 1.582), (18, 40, 1.582), (2, 3, 1.572), (-30, -58, 1.566), (30, 58, 1.566))):
-    e = math.asin((tip - MID.z) / (SIZE.z + .012)); a0, a1 = deg(az0), deg(az1); name = f"Hair_lock_front{i}"
-    tube([skull(a0 + (a1 - a0) * t ** .8 + .03, deg(58) + (e - deg(58)) * t, .018) for t in np.linspace(.05, .55, 6)], .0012, "deep", along(name, CHAINS[name]), "HAIR", 4)
+for i in (0, 3, 4):                                    # few drawn lines, or the head turns dark from afar
+    name = f"Hair_lock_front{i}"
+    tube([fringe(i, t, .012 + (.016 if i == 0 else .012) * math.sin(t * math.pi) ** .8 + FRINGE[i][3] * .30) for t in np.linspace(.12, .62, 7)], .0011, "deep", along(name, CHAINS[name]), "HAIR", 4)
 
 # braid: two rows of lobes leaning into each other
 tied = along("Hair_tail", BRAID)

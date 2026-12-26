@@ -9,7 +9,7 @@ public class Autopilot : MonoBehaviour
     [RuntimeInitializeOnLoadMethod]
     static void Begin()
     {
-        bool show = false, combo = false;
+        bool show = false, combo = false; TouchPad.DemoBlock = 0;      // the editor keeps it from the last run
         var args = Environment.GetCommandLineArgs();
         int i = Array.IndexOf(args, "-demo");
         string folder = i >= 0 && i + 1 < args.Length ? args[i + 1] : null;

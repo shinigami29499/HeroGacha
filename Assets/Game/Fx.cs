@@ -5,10 +5,23 @@ using UnityEngine;
 public class Fx : MonoBehaviour
 {
     static Fx one;
-    public Material glow, flip, rock, smear, soft, puff, guard;
+    public Material glow, rock, smear, soft, puff, fire, cel;
 
-    ParticleSystem sparks, dust, lines, embers, rocks;
-    public Texture strikes, phoenix;                  // painted sheets: crescent, eruption, ring (6 x 3); phoenix (4 x 4)
+    ParticleSystem sparks, dust, blaze, lines, embers, rocks;
+
+    /// <summary>Solid balls of smoke that swell and are eaten away.</summary>
+    static ParticleSystem Balls(string name, Material skin, int most)
+    {
+        var p = new GameObject(name).AddComponent<ParticleSystem>(); p.Stop();
+        var m = p.main; m.simulationSpace = ParticleSystemSimulationSpace.World; m.maxParticles = most; m.loop = true; m.gravityModifier = -.06f; m.startRotation3D = true;
+        var none = p.emission; none.enabled = false;
+        var drag = p.limitVelocityOverLifetime; drag.enabled = true; drag.limit = .35f; drag.dampen = .13f;
+        var grow = p.sizeOverLifetime; grow.enabled = true; grow.size = new ParticleSystem.MinMaxCurve(1, new AnimationCurve(new Keyframe(0, .35f, 0, 5), new Keyframe(.3f, 1), new Keyframe(1, .8f)));
+        var fade = p.colorOverLifetime; fade.enabled = true;
+        var g = new Gradient(); g.SetKeys(new[] { new GradientColorKey(Color.white, 0) }, new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(0, 1) }); fade.color = g;
+        var r = p.GetComponent<ParticleSystemRenderer>(); r.renderMode = ParticleSystemRenderMode.Mesh; r.mesh = Ball(); r.sharedMaterial = skin; r.alignment = ParticleSystemRenderSpace.World;
+        p.Play(); return p;
+    }
 
     void Awake()
     {
@@ -58,41 +71,46 @@ public class Fx : MonoBehaviour
         var cool = rocks.colorOverLifetime; cool.enabled = true;
         var cg = new Gradient(); cg.SetKeys(new[] { new GradientColorKey(Color.white, 0) }, new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(.35f, 1) }); cool.color = cg;
         var stone = rocks.GetComponent<ParticleSystemRenderer>(); stone.renderMode = ParticleSystemRenderMode.Mesh; stone.mesh = Splinter(); stone.sharedMaterial = rock; stone.alignment = ParticleSystemRenderSpace.World;
-        rocks.Play(); sheet = Grid(8);
+        rocks.Play(); 
 
-        dust = new GameObject("Dust").AddComponent<ParticleSystem>();
-        dust.Stop();
-        var m = dust.main; m.simulationSpace = ParticleSystemSimulationSpace.World; m.maxParticles = 120; m.loop = true;
-        var none = dust.emission; none.enabled = false;
-        var drag = dust.limitVelocityOverLifetime; drag.enabled = true; drag.limit = .3f; drag.dampen = .12f;
-        var grow = dust.sizeOverLifetime; grow.enabled = true; grow.size = new ParticleSystem.MinMaxCurve(1, AnimationCurve.EaseInOut(0, .5f, 1, 1.3f));
-        var fade = dust.colorOverLifetime; fade.enabled = true;
-        var g = new Gradient(); g.SetKeys(new[] { new GradientColorKey(Color.white, 0) }, new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(.8f, .4f), new GradientAlphaKey(0, 1) }); fade.color = g;
-        dust.GetComponent<ParticleSystemRenderer>().sharedMaterial = puff;
-        dust.Play();
+        dust = Balls("Dust", puff, 90); blaze = Balls("Blaze", fire, 90);
+        swing = Arc(135, -62, true); bow = Arc(68, -68, false, .20f); star = Star(); wing = Wing(); bird = Bird(); wave = Arc(88, -88, false); spikes = Spikes(18); ring = Turned(56, .84f, 0, .94f, .09f, 1.0f, 0); column = Turned(36, .40f, 0, .27f, .12f, .22f, .28f, .20f, .46f, .20f, .66f, .21f, .86f, .21f, 1.08f, .20f, 1.30f, .18f, 1.52f, .15f, 1.74f, .10f, 1.96f, .05f, 2.2f);
         plane = new Mesh { vertices = new[] { new Vector3(-.5f, -.5f), new Vector3(-.5f, .5f), new Vector3(.5f, .5f), new Vector3(.5f, -.5f) }, triangles = new[] { 0, 1, 2, 0, 2, 3 }, bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f) };
         UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += DrawTrail;
     }
 
-    const int Crescent = 0, Eruption = 6, Halo = 12;  // first picture of each row in the sheet
+    Mesh swing, wave, bow, star, wing, bird, spikes, ring, column;
+    const int Swing = 0, Spike = 1, Shock = 2, Column = 3, Feather = 4, Bow = 5, Facet = 6;               // kinds in Cel.shader
 
-    /// <summary>A blow lands. weight: 0 light, 1 heavy .. 4 finisher. The ring stands across the blow, so it is seen half from its side.</summary>
+    /// <summary>A blow lands. weight: 0 light, 1 heavy .. 4 finisher. Spikes burst out in all directions of the room, a ring stands across the blow, another runs over the floor, balls of fire roll off.</summary>
     public static void Hit(Vector3 at, float row, Vector3 away, int weight, Color tone)
     {
         if (!one) return;
-        var near = Camera.main.transform.forward * -.3f; var foot = FollowCam.Side(new Vector3(at.x, 0, 0) + away * .15f, row);
-        at = FollowCam.Side(at, row) + near;
-        bool heavy = weight > 0; float size = heavy ? 2.3f + .25f * weight : 1.45f, side = Mathf.Sign(away.x);
+        var foot = new Vector3(at.x, .03f, row) + away * .15f; at = new Vector3(at.x, at.y, row - .22f);
+        bool heavy = weight > 0; float side = Mathf.Sign(away.x), size = heavy ? .95f + .16f * weight : .55f;
         one.sparks.transform.SetPositionAndRotation(at, Quaternion.LookRotation(away));
-        one.sparks.Emit(new ParticleSystem.EmitParams { startColor = Warm(tone) }, heavy ? 14 + 4 * weight : 6);
-        Flakes(at, away, tone, heavy ? 12 + 6 * weight : 5, size * .16f);
-        Play(at, size, new Vector3(0, 38 * side, 0), Halo, 5, heavy ? .34f : .22f, tone, side);
-        one.StartCoroutine(one.Light(at, tone, heavy ? .9f + .25f * weight : .4f, size, heavy ? .5f : .25f, heavy ? .3f + .06f * weight : 0));
+        one.sparks.Emit(new ParticleSystem.EmitParams { startColor = Warm(tone) }, heavy ? 12 + 4 * weight : 6);
+        Flakes(at, away, tone, heavy ? 10 + 5 * weight : 4, size * .4f);
+        Solid(one.spikes, Spike, at, Quaternion.Euler(Random.Range(-20, 20), 12 * side, Random.Range(0, 360)), size, heavy ? .26f : .17f, tone);
+        var across = Quaternion.Euler(0, 0, 90) * Quaternion.Euler(-38 * side, 0, 0);
+        Solid(one.ring, Shock, at, across, size * .42f, heavy ? .28f : .18f, tone, 1.1f);
+        one.StartCoroutine(one.Light(at, tone, heavy ? .9f + .25f * weight : .4f, heavy ? 2.3f + .25f * weight : 1.45f, heavy ? .5f : .25f, heavy ? .3f + .06f * weight : 0));
         if (!heavy) return;
-        Play(at - near * 2.5f, size * 1.3f, new Vector3(0, 38 * side, 25), Halo + 1, 4, .4f, tone, side, .05f, .55f);        // its echo behind the bodies gives depth
-        Play(foot, size * 1.5f, new Vector3(66, 0, 0), Halo + 1, 4, .42f, tone, side, .03f, .7f);                            // and one runs over the floor
-        Erupt(foot, tone, .8f + .12f * weight);
+        Solid(one.ring, Shock, foot, Quaternion.identity, size * .6f, .36f, tone, 1);
+        Roll(one.blaze, at + away * .15f, away * 2.2f, 5 + 2 * weight, .20f + .03f * weight, new Color(.30f, .20f, .20f), 1.9f);
+        if (weight > 1) Erupt(foot + Vector3.forward * .45f, tone, .6f + .08f * weight);
         if (weight > 3) one.StartCoroutine(one.Frame());
+    }
+
+    /// <summary>Balls of smoke or fire that roll away from a spot.</summary>
+    static void Roll(ParticleSystem what, Vector3 at, Vector3 way, int count, float size, Color tone, float wild)
+    {
+        for (int i = 0; i < count; i++)
+            what.Emit(new ParticleSystem.EmitParams
+            {
+                position = at + Random.insideUnitSphere * size * .7f, velocity = way * Random.Range(.4f, 1.2f) + Random.insideUnitSphere * wild + Vector3.up * wild * .3f,
+                startSize = size * Random.Range(.6f, 1.5f), startLifetime = Random.Range(.38f, .7f), startColor = tone, rotation3D = Random.insideUnitSphere * 360,
+            }, 1);
     }
 
     static void Flakes(Vector3 at, Vector3 away, Color tone, int count, float wide)
@@ -105,13 +123,13 @@ public class Fx : MonoBehaviour
             }, 1);
     }
 
-    /// <summary>The floor breaks open: fire behind the body, a smaller flame in front of its feet, splinters fly. foot: spot on the floor as it is seen.</summary>
+    /// <summary>The floor breaks open: a column of fire, balls of fire around its foot, splinters fly.</summary>
     public static void Erupt(Vector3 foot, Color tone, float size)
     {
         if (!one) return;
-        var back = Camera.main.transform.forward; var up = Camera.main.transform.up;
-        Play(foot + up * (.78f * size) + back * .35f, 2.1f * size, Vector3.zero, Eruption, 6, .55f, tone, 1);
-        Play(foot + up * (.36f * size - .1f) - back * .4f, 1.15f * size, Vector3.zero, Eruption + 1, 5, .42f, tone, -1, .04f);
+        Solid(one.column, Column, foot, Quaternion.Euler(0, Random.Range(0, 360), Random.Range(-7, 7)), size, .5f, tone);
+        Solid(one.ring, Shock, foot + Vector3.up * .02f, Quaternion.identity, .42f * size, .32f, tone, 1);
+        Roll(one.blaze, foot + Vector3.up * .12f, Vector3.up * .5f, 5, .34f * size, new Color(.30f, .20f, .20f), 1.7f * size);
         for (int i = 0; i < 5 + 5 * size; i++)
             one.rocks.Emit(new ParticleSystem.EmitParams
             {
@@ -121,38 +139,75 @@ public class Fx : MonoBehaviour
         Flakes(foot, Vector3.up * .8f, tone, 8, .3f);
     }
 
-    /// <summary>A kick draws a crescent of fire around her: its upper end lies behind the body, its lower end in front.</summary>
+    /// <summary>A kick draws a crescent around her: it starts behind the body and comes out in front of it.</summary>
     public static void Sweep(Fighter f, Transform foot, int weight, Color tone)
     {
         if (!one) return;
-        float side = Mathf.Sign(f.transform.forward.x), size = 1.75f + .2f * weight, high = Mathf.Clamp(foot.position.y - f.transform.position.y, .5f, 1.1f);
-        Play(FollowCam.Side(f.transform.position + new Vector3(side * .35f, high, 0), f.transform.position.z), size, new Vector3(-42, -18 * side, 0), Crescent + 1, 5, .34f, tone, side, 0, 1, f.transform);
-        Play(FollowCam.Side(f.transform.position + new Vector3(side * .28f, high, 0), f.transform.position.z) + Camera.main.transform.forward * .3f, size * 1.16f, new Vector3(-42, -18 * side, 8 * side), Crescent + 1, 5, .4f, tone, side, .04f, .45f, f.transform);
+        float side = Mathf.Sign(f.transform.forward.x), size = .98f + .1f * weight, high = Mathf.Clamp(foot.position.y - f.transform.position.y, .5f, 1.15f); var at = f.transform.position + new Vector3(side * .12f, high, 0);
+        Solid(one.swing, Swing, at, Quaternion.Euler(66, 0, 13 * side), size, .30f, tone, .12f, side, f.transform);
+        if (weight > 0) Solid(one.swing, Swing, at + Vector3.up * .1f, Quaternion.Euler(60, 0, 24 * side), size * .78f, .34f, tone, .12f, side, f.transform, default, .04f);
     }
 
     /// <summary>One thrown crescent. way: how far it flies.</summary>
     public static void Wave(Vector3 from, float row, float way, float seconds, Color tone)
     {
         if (!one) return;
-        float side = Mathf.Sign(way); var at = FollowCam.Side(from, row) - Camera.main.transform.forward * .3f;
-        for (int i = 0; i < 3; i++) Play(at, 2 - .22f * i, new Vector3(-30, -24 * side, 0), Crescent + 1, 5, seconds * 1.25f, tone, side, .035f * i, 1 - .3f * i, null, Vector3.right * way);
+        float side = Mathf.Sign(way); var at = new Vector3(from.x, from.y, row - .2f);
+        for (int i = 0; i < 3; i++) Solid(one.wave, Swing, at, Quaternion.Euler(0, 34 * side, (i - 1) * 16), .95f - .16f * i, seconds * 1.2f, tone, .15f, side, null, Vector3.right * way, .045f * i, 1);
+    }
+
+    MaterialPropertyBlock look;
+
+    /// <summary>Shows a solid effect. grow: how much it swells; with: goes along with this body; way: flies this far.</summary>
+    static void Solid(Mesh shape, int kind, Vector3 at, Quaternion turn, float size, float life, Color tone, float grow = .35f, float side = 1, Transform with = null, Vector3 way = default, float wait = 0, float whole = 0) =>
+        one.StartCoroutine(one.Last(shape, kind, at, turn, size, life, tone, grow, side, with, way, wait, whole));
+
+    IEnumerator Last(Mesh shape, int kind, Vector3 at, Quaternion turn, float size, float life, Color tone, float grow, float side, Transform with, Vector3 way, float wait, float whole)
+    {
+        var from = with ? with.position : default; look ??= new MaterialPropertyBlock();
+        while ((wait -= Time.unscaledDeltaTime) > 0) yield return null;
+        float own = Random.Range(0, 50f); tone.a = 1; var core = Warm(tone); if (tone.r > tone.g) tone = new Color(1.05f, .07f, .05f);
+        for (float t = 0; t < life; t += Time.unscaledDeltaTime)
+        {
+            float a = t / life, big = size * (kind == Spike ? Mathf.Min(1, .45f + a * 5) : 1 + grow * (1 - (1 - a) * (1 - a)));
+            look.SetVector(Age, new Vector4(a, own, kind, whole)); look.SetColor(Edge, tone); look.SetColor(Core, core);
+            Graphics.DrawMesh(shape, Matrix4x4.TRS(at + (with ? with.position - from : way * a), turn, new Vector3(big * side, big, big)), cel, 0, null, 0, look, false, false);
+            yield return null;
+        }
     }
 
     /// <summary>The phoenix rises behind her and dives into the enemy. It ends where the blow lands.</summary>
     public static void Phoenix(Vector3 from, float row, float way, float seconds, Color tone)
     {
         if (!one) return;
-        var at = FollowCam.Side(from + Vector3.up * 1.15f, row); float side = Mathf.Sign(way);
-        one.StartCoroutine(one.Run(at + Camera.main.transform.forward * .7f, 3.4f, new Vector3(0, 14 * side, 0), 0, 8, seconds, tone, side, 0, 1, null, Vector3.right * way, true));
-        one.StartCoroutine(one.Light(at, tone, .8f, 2.6f, seconds * 1.3f, .5f));
+        var at = new Vector3(from.x, from.y + 1.15f, row + .75f);
+        one.StartCoroutine(one.Fly(at, .78f, seconds, tone, way, false)); one.StartCoroutine(one.Light(at, tone, .8f, 2.6f, seconds * 1.3f, .5f));
+        Roll(one.blaze, at + Vector3.down * .9f, Vector3.up * 1.2f, 8, .24f, new Color(.30f, .20f, .20f), 1.4f);
     }
 
     public static void PhoenixHit(Vector3 at, float row, float side, Color tone)
     {
         if (!one) return;
-        at = FollowCam.Side(at, row);
-        one.StartCoroutine(one.Run(at + Camera.main.transform.forward * .55f, 4.8f, Vector3.zero, 8, 7, .8f, tone, side, 0, 1, null, default, true));
-        one.StartCoroutine(one.Run(at + Camera.main.transform.forward * .9f, 6.2f, new Vector3(0, 0, 9 * side), 9, 5, .75f, tone, side, .06f, .5f, null, default, true));
+        at = new Vector3(at.x, at.y, row);
+        one.StartCoroutine(one.Fly(at + new Vector3(0, .25f, .7f), 1.05f, .85f, tone, side, true));
+        Roll(one.blaze, at, new Vector3(side * 1.5f, .6f, 0), 18, .34f, new Color(.30f, .20f, .20f), 3); Solid(one.spikes, Spike, at + Vector3.back * .3f, Quaternion.identity, 1.5f, .3f, tone); Solid(one.ring, Shock, new Vector3(at.x, .04f, row + .3f), Quaternion.identity, .8f, .5f, tone, 1.1f);
+        for (int i = -1; i < 2; i += 2) Solid(one.column, Column, new Vector3(at.x + i * 1.15f, .02f, row + .5f), Quaternion.Euler(0, 0, -9 * i), .85f, .55f, tone, .35f, 1, null, default, .08f);
+    }
+
+    /// <summary>The solid phoenix: a body and two beating wings. burst: it rears up over the enemy and burns away; otherwise it rises and then dives.</summary>
+    IEnumerator Fly(Vector3 at, float size, float life, Color tone, float way, bool burst)
+    {
+        look ??= new MaterialPropertyBlock(); var core = Warm(tone); tone = new Color(1.05f, .07f, .05f, 1); float side = Mathf.Sign(way), own = Random.Range(0, 50f);
+        for (float t = 0; t < life; t += Time.unscaledDeltaTime)
+        {
+            float a = t / life, dive = burst ? 0 : Mathf.SmoothStep(0, 1, (a - .5f) * 2), up = Mathf.SmoothStep(0, 1, a * 2.6f), big = size * (burst ? .75f + .5f * Mathf.Sqrt(a) : .35f + .65f * up);
+            float beat = burst ? 16 * Mathf.Sin(a * 9) - 6 : Mathf.Lerp(34 * Mathf.Sin(a * 13), 42, dive);                       // wings swept up in the dive
+            var spot = at + new Vector3(way * dive, burst ? .35f * a : -.35f + .65f * up - .55f * dive, 0); var turn = Quaternion.Euler(0, side * (burst ? 6 : 18), side * -68 * dive);
+            look.SetVector(Age, new Vector4(burst ? .15f + .85f * a : Mathf.Min(a, .72f), own, Feather, 0)); look.SetColor(Edge, tone); look.SetColor(Core, core);
+            Graphics.DrawMesh(bird, Matrix4x4.TRS(spot, turn, Vector3.one * big), cel, 0, null, 0, look, false, false);
+            for (int s = -1; s < 2; s += 2) Graphics.DrawMesh(wing, Matrix4x4.TRS(spot + turn * new Vector3(.12f * s, .12f, .02f) * big, turn * Quaternion.Euler(0, -14 * s, beat * s), new Vector3(big * s, big, big)), cel, 0, null, 0, look, false, false);
+            yield return null;
+        }
     }
 
     /// <summary>The middle colour of the glow: gold for red, pale for the cold colours of the enemies.</summary>
@@ -176,7 +231,7 @@ public class Fx : MonoBehaviour
         if (me == lit) { Shader.SetGlobalVector(Flare, Vector4.zero); Shader.SetGlobalFloat(Dim, 0); }
     }
 
-    public static void Warn(Vector3 at) { if (one) Play(FollowCam.Side(at, at.z), 1, default, Halo, 1, .22f, Color.red, 1); }
+    public static void Warn(Vector3 at) { if (one) Solid(one.spikes, Spike, at + Vector3.back * .3f, Quaternion.identity, .38f, .24f, Color.red); }
 
     /// <summary>Paints a bent brush stroke from where the hand or foot was to where it is. It bulges away from the body and stays on the limb while she dashes.</summary>
     public static void Smear(Vector3 from, Transform limb, Transform body, Vector3 ahead, bool heavy, Color edge) { if (one) one.StartCoroutine(one.Paint(from, limb, body, ahead, heavy, edge)); }
@@ -320,16 +375,7 @@ public class Fx : MonoBehaviour
     public static void Dust(Vector3 at, Vector3 way, int count)
     {
         if (!one) return;
-        for (int i = 0; i < count; i++)
-        {
-            float a = Random.Range(0, 1f);
-            one.dust.Emit(new ParticleSystem.EmitParams
-            {
-                position = FollowCam.Side(at + new Vector3(Random.Range(-.25f, .25f), Random.Range(.02f, .1f), 0), at.z),
-                velocity = way * (.3f + a) + new Vector3(Random.Range(-.7f, .7f), Random.Range(.3f, 1.1f), 0),
-                startSize = Random.Range(.14f, .34f), startLifetime = Random.Range(.22f, .45f), startColor = new Color(Random.value, 1, 1, 1),
-            }, 1);
-        }
+        Roll(one.dust, at + Vector3.up * .06f, way * .8f + Vector3.up * .25f, count, .10f, new Color(.72f, .64f, .66f), 1.1f);
     }
 
     static readonly Color Cold = new(.35f, .75f, 1.25f, 1), Gold = new(1.35f, .85f, .3f, 1);
@@ -340,8 +386,7 @@ public class Fx : MonoBehaviour
 
     IEnumerator Shine(Hero h)
     {
-        shining = true; struck = 0; gold = false;
-        var q = Quad(guard); var block = new MaterialPropertyBlock();
+        shining = true; struck = 0; gold = false; look ??= new MaterialPropertyBlock();
         float up = 0, shape = Random.Range(0, 50f);
         do
         {
@@ -350,16 +395,14 @@ public class Fx : MonoBehaviour
             struck = Mathf.MoveTowards(struck, 0, Time.deltaTime * 3.2f);
             if (h)
             {
-                float side = Mathf.Sign(h.transform.forward.x), size = 1.75f * (1 + struck * .16f);
-                q.transform.SetPositionAndRotation(FollowCam.Side(h.transform.position + new Vector3(-side * .12f, .72f, 0), h.transform.position.z), Camera.main.transform.rotation);
-                q.transform.localScale = new Vector3(size * side, size, 1);
+                float side = Mathf.Sign(h.transform.forward.x), size = .84f * (1 + struck * .12f);
+                look.SetVector(Age, new Vector4(up, shape, Bow, struck)); look.SetColor(Edge, gold ? new Color(1.0f, .36f, .06f) : new Color(.10f, .38f, .95f)); look.SetColor(Core, gold ? Gold : Cold);
+                for (int i = 0; i < 2; i++) Graphics.DrawMesh(bow, Matrix4x4.TRS(h.transform.position + new Vector3(-side * .08f * i, .80f, -.12f), Quaternion.Euler(0, (26 + 22 * i) * side, 0), new Vector3(side, 1, 1) * (size * (1 - .13f * i))), cel, 0, null, 0, look, false, false);
             }
-            var c = gold ? Gold : Cold; c.a = up;
-            block.SetVector(Age, new Vector4(up, shape, struck, 0)); block.SetColor(Edge, c); q.SetPropertyBlock(block);
             yield return null;
         }
         while (up > 0);
-        Destroy(q.gameObject); shining = false;
+        shining = false;
     }
 
     /// <summary>Stars over the head of a stunned fighter.</summary>
@@ -367,41 +410,15 @@ public class Fx : MonoBehaviour
 
     IEnumerator Circle(Fighter f)
     {
-        var q = Quad(guard); var block = new MaterialPropertyBlock();
-        float turn = 0, size = 0;
+        float turn = 0, size = 0; look ??= new MaterialPropertyBlock();
         while (f && (f.Dizzy || size > 0))
         {
-            turn += Time.deltaTime * 6; size = Mathf.MoveTowards(size, f.Dizzy ? .8f : 0, Time.deltaTime * 5);
-            var head = f.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Head).position + Vector3.up * .3f;
-            q.transform.SetPositionAndRotation(FollowCam.Side(head, f.transform.position.z), Camera.main.transform.rotation);
-            q.transform.localScale = Vector3.one * size;
-            block.SetVector(Age, new Vector4(turn, 0, 0, 2)); block.SetColor(Edge, Gold); q.SetPropertyBlock(block);
+            turn += Time.deltaTime * 5; size = Mathf.MoveTowards(size, f.Dizzy ? .13f : 0, Time.deltaTime);
+            var head = f.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Head).position + Vector3.up * .36f;
+            look.SetVector(Age, new Vector4(0, 0, Facet, 0)); look.SetColor(Edge, new Color(1, .4f, .08f)); look.SetColor(Core, new Color(1.3f, .86f, .22f));
+            for (int k = 0; k < 3; k++) { float a = turn + k * 2.094f; Graphics.DrawMesh(star, Matrix4x4.TRS(new Vector3(head.x + Mathf.Cos(a) * .27f, head.y + Mathf.Sin(a) * .04f, f.transform.position.z + Mathf.Sin(a) * .27f), Quaternion.Euler(0, turn * 90 + k * 40, 12), Vector3.one * size), cel, 0, null, 0, look, false, false); }
             yield return null;
         }
-        Destroy(q.gameObject);
-    }
-
-    /// <summary>A torn ring that runs outwards.</summary>
-    IEnumerator Ring(Vector3 at, float size, Color tone, float life)
-    {
-        var q = Quad(guard); var block = new MaterialPropertyBlock(); block.SetColor(Edge, tone);
-        float shape = Random.Range(0, 50f);
-        q.transform.localScale = Vector3.one * size;
-        for (float t = 0; t < life; t += Time.deltaTime)
-        {
-            q.transform.SetPositionAndRotation(at, Camera.main.transform.rotation);
-            block.SetVector(Age, new Vector4(t / life, shape, 0, 1)); q.SetPropertyBlock(block);
-            yield return null;
-        }
-        Destroy(q.gameObject);
-    }
-
-    static Renderer Quad(Material skin)
-    {
-        var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
-        Destroy(q.GetComponent<Collider>());
-        var r = q.GetComponent<Renderer>(); r.sharedMaterial = skin; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        return r;
     }
 
     /// <summary>A blow that is stopped: the shield flashes, a ring runs out, sparks fly. Blue for a late block, gold for a perfect one.</summary>
@@ -412,8 +429,9 @@ public class Fx : MonoBehaviour
         one.sparks.transform.SetPositionAndRotation(at, Quaternion.LookRotation(away));
         one.sparks.Emit(new ParticleSystem.EmitParams { startColor = perfect ? new Color(1, .8f, .4f) : new Color(.7f, .9f, 1) }, perfect ? 34 : 14);
         one.struck = 1; one.gold = perfect;
-        one.StartCoroutine(one.Ring(at, perfect ? 2 : 1.2f, perfect ? Gold : Cold, perfect ? .28f : .2f));
-        Play(at, perfect ? 1.9f : 1.1f, default, Halo, 1, .16f, perfect ? Color.red : Color.cyan, 1);
+        var shine = perfect ? Color.red : Color.cyan; float s = Mathf.Sign(away.x); at.z -= .25f;
+        Solid(one.ring, Shock, at, Quaternion.Euler(0, 0, 90) * Quaternion.Euler(-40 * s, 0, 0), perfect ? .9f : .55f, perfect ? .32f : .22f, shine, .7f);
+        Solid(one.spikes, Spike, at, Quaternion.Euler(0, 0, Random.Range(0, 360)), perfect ? .9f : .5f, .2f, shine);
     }
 
     /// <summary>Slows the whole game for a moment (real seconds).</summary>
@@ -426,7 +444,7 @@ public class Fx : MonoBehaviour
         Time.timeScale = 1;
     }
 
-    static readonly int Impact = Shader.PropertyToID("_Impact"), Age = Shader.PropertyToID("_Burst"), Edge = Shader.PropertyToID("_Edge"), Copy = Shader.PropertyToID("_Copy");
+    static readonly int Impact = Shader.PropertyToID("_Impact"), Age = Shader.PropertyToID("_Burst"), Edge = Shader.PropertyToID("_Edge"), Core = Shader.PropertyToID("_Core"), Copy = Shader.PropertyToID("_Copy");
     float lastFrame = -9;
 
     /// <summary>The finisher: for a blink the whole picture is only black, white and red. At most about once a second, so it never flickers.</summary>
@@ -439,46 +457,109 @@ public class Fx : MonoBehaviour
         Shader.SetGlobalFloat(Impact, 0);
     }
 
-    static void Play(Vector3 at, float size, Vector3 lean, int first, int count, float life, Color tone, float side, float wait = 0, float bright = 1, Transform with = null, Vector3 way = default) =>
-        one.StartCoroutine(one.Run(at, size, lean, first, count, life, tone, side, wait, bright, with, way, false));
-
-    /// <summary>Plays pictures of a sheet. lean: degrees out of the picture plane; side: -1 mirrors it; with: goes along with this body; way: flies this far.</summary>
-    IEnumerator Run(Vector3 at, float size, Vector3 lean, int first, int count, float life, Color tone, float side, float wait, float bright, Transform with, Vector3 way, bool bird)
+    /// <summary>Collects feathers: pointed leaves with a ridge.</summary>
+    class Plume
     {
-        var from = with ? with.position : default;
-        while ((wait -= Time.unscaledDeltaTime) > 0) yield return null;
-        var q = Quad(flip); q.GetComponent<MeshFilter>().sharedMesh = sheet; var block = new MaterialPropertyBlock();
-        int cols = bird ? 4 : 6, rows = bird ? 4 : 3; float wide = bird ? 336f / 189 : 224f / 252;
-        block.SetTexture(Sheet, bird ? phoenix : strikes);
-        for (float t = 0; t < life; t += Time.unscaledDeltaTime)
+        readonly System.Collections.Generic.List<Vector3> v = new(); readonly System.Collections.Generic.List<Vector2> uv = new(); readonly System.Collections.Generic.List<int> tri = new();
+        /// <summary>angle: 0 points outwards, 90 up; droop: degrees it bends on its way.</summary>
+        public void Add(Vector3 root, float angle, float length, float wide, float droop)
         {
-            float a = t / life; int n = first + Mathf.Min(count - 1, (int)(a * count));
-            block.SetVector(Cell, new Vector4(n % cols / (float)cols, 1 - (n / cols + 1f) / rows, 1f / cols, 1f / rows));
-            block.SetVector(Kind, new Vector4(bird ? .5f : .3f, tone.r > tone.g ? 0 : 1, bright * 1.15f, Mathf.Clamp01((1 - a) * (bird ? 12 : 6)) * Mathf.Lerp(.75f, 1, bright)));
-            q.SetPropertyBlock(block);
-            var go = with ? with.position - from : way * Mathf.Clamp01(bird ? (a - .45f) / .55f : a);
-            q.transform.SetPositionAndRotation(at + go, Camera.main.transform.rotation * Quaternion.Euler(lean));
-            float big = size * (1 + .1f * a);
-            q.transform.localScale = new Vector3(big * wide * side, big, 1);
-            yield return null;
+            const int n = 8; int first = v.Count; var p = root;
+            for (int i = 0; i <= n; i++)
+            {
+                float t = i / (float)n, a = (angle - droop * t * t) * Mathf.Deg2Rad, w = wide * Mathf.Sin(Mathf.PI * Mathf.Pow(t * .94f + .06f, .62f)) + .004f; var way = new Vector3(Mathf.Cos(a), Mathf.Sin(a)); var across = new Vector3(-way.y, way.x);
+                if (i > 0) p += way * length / n;
+                for (int k = 0; k < 3; k++) { v.Add(p + across * (w * (k - 1)) + Vector3.back * (k == 1 ? w * .35f : 0)); uv.Add(new Vector2(k / 2f, t)); }
+                if (i < n) for (int k = 0; k < 2; k++) { int q = first + i * 3 + k; tri.AddRange(new[] { q, q + 3, q + 1, q + 1, q + 3, q + 4 }); }
+            }
         }
-        Destroy(q.gameObject);
+        public Mesh Make() { var m = new Mesh { vertices = v.ToArray(), uv = uv.ToArray(), triangles = tri.ToArray() }; m.RecalculateNormals(); m.bounds = new Bounds(Vector3.zero, Vector3.one * 6); return m; }
     }
 
-    static readonly int Sheet = Shader.PropertyToID("_Sheet"), Cell = Shader.PropertyToID("_Cell"), Kind = Shader.PropertyToID("_Kind");
-    Mesh sheet;                                       // a grid, so the picture can bend
-
-    static Mesh Grid(int n)
+    /// <summary>One wing, spread to the right: long flight feathers, a middle row and short ones on top, each row nearer to us.</summary>
+    static Mesh Wing()
     {
-        var v = new Vector3[(n + 1) * (n + 1)]; var uv = new Vector2[v.Length]; var tri = new int[n * n * 6];
-        for (int y = 0, k = 0; y <= n; y++)
-            for (int x = 0; x <= n; x++)
+        var p = new Plume(); Vector3 Arm(float t, float z) => new(1.05f * t, .62f * Mathf.Sin(t * 2.1f), z);
+        for (int i = 0; i < 10; i++) { float t = i / 9f; p.Add(Arm(.15f + .85f * t, .03f), Mathf.Lerp(-72, 58, t), Mathf.Lerp(.75f, 1.55f, Mathf.Sin(t * 2.3f)), .115f, Mathf.Lerp(-10, 34, t)); }
+        for (int i = 0; i < 9; i++) { float t = i / 8f; p.Add(Arm(.05f + .92f * t, -.03f), Mathf.Lerp(-66, 50, t), Mathf.Lerp(.5f, .85f, t), .095f, 14); }
+        for (int i = 0; i < 9; i++) { float t = i / 8f; p.Add(Arm(.98f * t, -.08f) + Vector3.up * .05f, Mathf.Lerp(-48, 44, t), .40f, .085f, 8); }
+        return p.Make();
+    }
+
+    /// <summary>Head with crest and beak, breast and a long tail.</summary>
+    static Mesh Bird()
+    {
+        var p = new Plume();
+        for (int i = -3; i <= 3; i++) p.Add(new Vector3(.03f * i, -.42f, .04f), -90 + i * 11, 1.55f - .13f * Mathf.Abs(i), .085f, -i * 9);
+        for (int r = 0; r < 4; r++) for (int i = -1; i <= 1; i++) p.Add(new Vector3(i * (.11f - .012f * r), .34f - r * .20f, -.05f - .02f * (3 - r)), -90 + i * 14, .42f, .12f, 0);
+        p.Add(new Vector3(0, .18f, -.08f), 90, .55f, .15f, 0);                      // neck and head
+        for (int i = -1; i <= 1; i++) p.Add(new Vector3(.03f * i, .60f, -.02f), 90 + i * -32, .46f - .06f * Mathf.Abs(i), .045f, i * 26);
+        p.Add(new Vector3(.02f, .60f, -.15f), -14, .20f, .045f, 30);              // beak
+        return p.Make();
+    }
+
+    /// <summary>A star with four points and plain facets.</summary>
+    static Mesh Star()
+    {
+        var v = new System.Collections.Generic.List<Vector3>(); var tri = new System.Collections.Generic.List<int>(); Vector3 P(int i) { float a = i * Mathf.PI / 4, r = i % 2 == 0 ? 1 : .34f; return new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r); }
+        foreach (float z in new[] { -.32f, .32f }) for (int i = 0; i < 8; i++) { int f = v.Count; Vector3 a = P(i), b = P(i + 1); v.AddRange(z < 0 ? new[] { new Vector3(0, 0, z), b, a } : new[] { new Vector3(0, 0, z), a, b }); tri.AddRange(new[] { f, f + 1, f + 2 }); }
+        var m = new Mesh { vertices = v.ToArray(), triangles = tri.ToArray(), uv = new Vector2[v.Count] }; m.RecalculateNormals(); m.RecalculateBounds(); return m;
+    }
+
+    /// <summary>A crescent blade with a ridge. From one angle to the other around the middle; heavy: thick at its front end.</summary>
+    static Mesh Arc(float from, float to, bool heavy, float thick = .5f)
+    {
+        const int n = 30, m = 4; var v = new Vector3[(n + 1) * (m + 1)]; var uv = new Vector2[v.Length]; var tri = new System.Collections.Generic.List<int>();
+        for (int i = 0; i <= n; i++)
+            for (int k = 0; k <= m; k++)
             {
-                int i = y * (n + 1) + x; uv[i] = new Vector2(x, y) / n; v[i] = uv[i] - Vector2.one * .5f;
-                if (x == n || y == n) continue;
-                tri[k++] = i; tri[k++] = i + n + 1; tri[k++] = i + 1; tri[k++] = i + 1; tri[k++] = i + n + 1; tri[k++] = i + n + 2;
+                float s = i / (float)n, y = k / (float)m, a = Mathf.Lerp(from, to, s) * Mathf.Deg2Rad, w = (heavy ? .62f * Mathf.Pow(s, .7f) * Mathf.Max(0, 1 - Mathf.Pow(s, 7)) : thick * Mathf.Pow(Mathf.Max(0, Mathf.Sin(s * Mathf.PI)), .8f)) + .01f, r = 1 - w * (1 - y);
+                int q = i * (m + 1) + k; v[q] = new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, -Mathf.Sin(y * Mathf.PI) * w * .32f); uv[q] = new Vector2(s, y);
+                if (i < n && k < m) tri.AddRange(new[] { q, q + 1, q + m + 1, q + 1, q + m + 2, q + m + 1 });
             }
-        return new Mesh { vertices = v, uv = uv, triangles = tri };
+        var mesh = new Mesh { vertices = v, uv = uv, triangles = tri.ToArray() }; mesh.RecalculateNormals(); mesh.RecalculateBounds(); return mesh;
+    }
+
+    /// <summary>Thin spikes from one point into the whole room, most of them across the view.</summary>
+    static Mesh Spikes(int count)
+    {
+        var v = new System.Collections.Generic.List<Vector3>(); var uv = new System.Collections.Generic.List<Vector2>(); var tri = new System.Collections.Generic.List<int>(); var dice = new System.Random(3); float R(float a, float b) => a + (float)dice.NextDouble() * (b - a);
+        for (int i = 0; i < count; i++)
+        {
+            float a = (i + R(-.35f, .35f)) * Mathf.PI * 2 / count, l = i % 3 == 0 ? R(.95f, 1.3f) : R(.45f, .8f), w = l * R(.045f, .075f); var way = new Vector3(Mathf.Cos(a), Mathf.Sin(a), R(-.7f, .5f)).normalized;
+            Vector3 x = Vector3.Cross(way, Vector3.forward).normalized, y = Vector3.Cross(way, x);
+            for (int k = 0; k < 4; k++)
+            {
+                float p = k * Mathf.PI / 2, q = p + Mathf.PI / 2; Vector3 P(float g) => way * l * .3f + (x * Mathf.Cos(g) + y * Mathf.Sin(g)) * w; int f = v.Count;
+                v.AddRange(new[] { way * .04f, P(p), P(q), way * l }); uv.AddRange(new[] { new Vector2(0, 0), new Vector2(0, .3f), new Vector2(0, .3f), new Vector2(0, 1) }); tri.AddRange(new[] { f, f + 1, f + 2, f + 1, f + 3, f + 2 });
+            }
+        }
+        var m = new Mesh { vertices = v.ToArray(), uv = uv.ToArray(), triangles = tri.ToArray() }; m.RecalculateNormals(); m.RecalculateBounds(); return m;
+    }
+
+    /// <summary>A turned body: pairs of radius and height.</summary>
+    static Mesh Turned(int sides, params float[] shape)
+    {
+        int m = shape.Length / 2; var v = new Vector3[(sides + 1) * m]; var uv = new Vector2[v.Length]; var tri = new System.Collections.Generic.List<int>();
+        for (int i = 0; i <= sides; i++)
+            for (int k = 0; k < m; k++)
+            {
+                float a = i * Mathf.PI * 2 / sides; int q = i * m + k; v[q] = new Vector3(Mathf.Cos(a) * shape[k * 2], shape[k * 2 + 1], Mathf.Sin(a) * shape[k * 2]); uv[q] = new Vector2(i / (float)sides, k / (m - 1f));
+                if (i < sides && k < m - 1) tri.AddRange(new[] { q, q + 1, q + m, q + 1, q + m + 1, q + m });
+            }
+        var mesh = new Mesh { vertices = v, uv = uv, triangles = tri.ToArray() }; mesh.RecalculateNormals(); mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 6); return mesh;
+    }
+
+    static Mesh Ball()
+    {
+        const int n = 12, h = 8; var v = new Vector3[(n + 1) * (h + 1)]; var tri = new System.Collections.Generic.List<int>();
+        for (int i = 0; i <= n; i++)
+            for (int k = 0; k <= h; k++)
+            {
+                float a = i * Mathf.PI * 2 / n, b = k * Mathf.PI / h; int q = i * (h + 1) + k; v[q] = new Vector3(Mathf.Cos(a) * Mathf.Sin(b), Mathf.Cos(b), Mathf.Sin(a) * Mathf.Sin(b)) * .5f;
+                if (i < n && k < h) tri.AddRange(new[] { q, q + h + 1, q + 1, q + 1, q + h + 1, q + h + 2 });
+            }
+        var m = new Mesh { vertices = v, normals = System.Array.ConvertAll(v, p => p.normalized), triangles = tri.ToArray() }; m.RecalculateBounds(); return m;
     }
 
     /// <summary>A splinter with plain facets.</summary>

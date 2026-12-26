@@ -1,21 +1,27 @@
 using UnityEngine;
 
-/// <summary>2.25D camera: looks down on the floor, so several rows of fighters fit. The fighters themselves are still drawn exactly from the side (Side, and Flat in Toon.shader); slides along the fight, shakes on hits.</summary>
+/// <summary>2.5D camera: stands low like in a fighting game, with the horizon above the middle of the picture (the lens is shifted, so everything upright stays upright). Slides along the fight, pushes in and tilts on heavy hits.</summary>
 public class FollowCam : MonoBehaviour
 {
-    const float High = 4.4f, Lens = 26, Tilt = 22;     // metres of the world from top to bottom of the picture
-    static readonly Vector3 Up = Quaternion.Euler(Tilt, 0, 0) * Vector3.up;
+    const float High = 3.4f, Away = 6, Eye = 1.25f, Middle = 1.02f;     // metres: height of the picture at the fight, distance, height of the eye, height of the middle of the picture
 
-    /// <summary>Where a point of a figure is seen: the figure stands upright in the picture on its spot of the floor. row: z of the figure.</summary>
-    public static Vector3 Side(Vector3 p, float row) => new Vector3(p.x, 0, row) + Up * p.y;
+    /// <summary>Where a point of a figure is seen. row: z of the figure.</summary>
+    public static Vector3 Side(Vector3 p, float row) => new(p.x, p.y, row);
 
     static readonly int Pan = Shader.PropertyToID("_Pan");
-    static float shake;
+    static float shake, push, roll;
     float x;
 
-    public static void Kick(float amount) => shake = Mathf.Max(shake, amount);
+    /// <summary>A blow shakes the picture; a heavy one also pushes in and tilts it.</summary>
+    public static void Kick(float amount)
+    {
+        shake = Mathf.Max(shake, amount); if (amount < .25f) return;
+        push = Mathf.Max(push, Mathf.Min(1, amount * 2)); roll = (Random.value < .5f ? -1 : 1) * Mathf.Min(3, amount * 7);
+    }
 
-    void Awake() { shake = 0; GetComponent<Camera>().fieldOfView = Lens; }
+    Camera lens;
+
+    void Awake() { shake = push = roll = 0; lens = GetComponent<Camera>(); lens.fieldOfView = 2 * Mathf.Atan(High / 2 / Away) * Mathf.Rad2Deg; }
 
     void LateUpdate()
     {
@@ -26,11 +32,11 @@ public class FollowCam : MonoBehaviour
             if (f != hero && f.Alive && Mathf.Abs(f.transform.position.x - me) < near) { near = Mathf.Abs(f.transform.position.x - me); lean = (f.transform.position.x - me) * .4f; }
         x = Mathf.Lerp(x, me + lean, 1 - Mathf.Exp(-6 * dt));
         shake *= Mathf.Exp(-9 * dt);
-        var turn = Quaternion.Euler(Tilt, 0, 0);
-        float away = High * (1 - Mathf.Min(shake, .32f) * .22f) / 2 / Mathf.Tan(Lens / 2 * Mathf.Deg2Rad);
+        push *= Mathf.Exp(-4.5f * dt); roll *= Mathf.Exp(-5 * dt);
         var jolt = Random.insideUnitCircle * shake * .3f;
-        float half = High * (1 - Mathf.Min(shake, .32f) * .22f) / 2;
-        Shader.SetGlobalVector(Pan, new Vector4(x + jolt.x, jolt.y, half * GetComponent<Camera>().aspect, half));       // the painted stage moves with it
-        transform.SetPositionAndRotation(new Vector3(x + jolt.x, 1.2f + jolt.y, 0) - turn * Vector3.forward * away, turn);
+        float near_ = lens.nearClipPlane, away = Away - push * 1.1f, half = High / 2 / Away, low = (Middle - Eye) / Away, wide = half * lens.aspect;
+        lens.projectionMatrix = Matrix4x4.Frustum(-wide * near_, wide * near_, (low - half) * near_, (low + half) * near_, near_, lens.farClipPlane);
+        Shader.SetGlobalVector(Pan, new Vector4(x + jolt.x, jolt.y, High / 2 * lens.aspect, High / 2));       // the painted sky moves with it
+        transform.SetPositionAndRotation(new Vector3(x + jolt.x, Eye + jolt.y - push * .1f, -away), Quaternion.Euler(0, 0, roll * .6f));
     }
 }

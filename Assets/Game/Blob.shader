@@ -20,7 +20,7 @@ Shader "Game/Blob"
                 o.p = TransformWorldToHClip(w + float3(o.q.x * .5, 0, o.q.y * .32));
                 return o;
             }
-            half4 frag(V i) : SV_Target { return half4(.03, .03, .06, smoothstep(1, .25, dot(i.q, i.q)) * .62); }
+            half4 frag(V i) : SV_Target { return half4(.03, .03, .06, smoothstep(.42, .38, dot(i.q, i.q)) * .34); }
             ENDHLSL
         }
     }

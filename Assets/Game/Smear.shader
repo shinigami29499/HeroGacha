@@ -21,8 +21,9 @@ Shader "Game/Smear"
                 float x = i.uv.x, side = abs(i.uv.y * 2 - 1), hair = Noise(float2(x * 2.2 + _Burst.y, i.uv.y * 8)), left = x - _Burst.x * 1.2 - hair * .45 * (1 - x);
                 half a = smoothstep(1, .45, side + hair * .55 * (1.1 - x)) * smoothstep(0, .3, left) * smoothstep(1, .93, x);
                 half heat = a * (.35 + x * .8) * (1 - side * .75) * (1.1 - _Burst.x);
-                half3 c = lerp(_Edge.rgb, _Edge.rgb * 1.2 + half3(.45, .32, .05), smoothstep(.2, .5, heat)); c = lerp(c, 1.9, smoothstep(.5, .85, heat));
-                return half4(c * a * (1 - _Impact * .5), a * .8);
+                clip(a - .3);              // plain colours with hard edges, like the solid effects
+                half3 c = heat > .74 ? 1.8 : heat > .46 ? _Edge.rgb * 1.2 + half3(.45, .32, .05) : heat > .22 ? _Edge.rgb : _Edge.rgb * .12;
+                return half4(c * (1 - _Impact * .5), 1);
             }
             ENDHLSL
         }

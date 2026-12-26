@@ -273,8 +273,13 @@ public class Fighter : MonoBehaviour
         calm = Mathf.MoveTowards(calm, move == null && stun <= 0 && current == "idle" ? 1 : 0, Time.deltaTime * 6);
         foreach (var h in new[] { AvatarIKGoal.LeftHand, AvatarIKGoal.RightHand })
         {
-            var at = body.GetIKPosition(h); float chin = head.position.y - .1f;
-            body.SetIKPosition(h, at + Vector3.down * Mathf.Max(0, at.y - chin + .1f) + transform.forward * .05f); body.SetIKPositionWeight(h, calm);
+            // Boxing guard: the front fist at mouth height, the other one beside the chin, elbows down. The breathing of the recording stays.
+            var at = body.GetIKPosition(h); float chin = head.position.y; var other = body.GetIKPosition(h == AvatarIKGoal.LeftHand ? AvatarIKGoal.RightHand : AvatarIKGoal.LeftHand);
+            float far = Vector3.Dot(at - head.position, transform.forward); bool lead = far > Vector3.Dot(other - head.position, transform.forward);
+            float reach = Mathf.Clamp(far, lead ? .30f : .15f, lead ? .36f : .19f), tall = chin + (lead ? -.015f : -.055f) + Mathf.Clamp((at.y - chin + .2f) * .25f, -.02f, .02f);
+            at += transform.forward * (reach - far); at.y = tall;
+            body.SetIKPosition(h, at); body.SetIKPositionWeight(h, calm);
+            var elbow = h == AvatarIKGoal.LeftHand ? AvatarIKHint.LeftElbow : AvatarIKHint.RightElbow; body.SetIKHintPosition(elbow, at + Vector3.down * .4f - transform.forward * .1f); body.SetIKHintPositionWeight(elbow, calm * .8f);
         }
         float w = Mathf.SmoothStep(0, 1, low);
         var feet = new[] { AvatarIKGoal.LeftFoot, AvatarIKGoal.RightFoot };
