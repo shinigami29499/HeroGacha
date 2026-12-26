@@ -18,7 +18,7 @@ public abstract class Ranked : Fighter
     protected abstract bool Watchful { get; }
     public int Column { get; set; } = 1;
     /// <summary>Only for checks: stands there at once.</summary>
-    public void Put(Vector3 at) { walker.enabled = false; transform.position = at; walker.enabled = true; }
+    public void Put(Vector3 at) => Place_(at);
     /// <summary>The round begins now: an assassin dashes, if it is free to.</summary>
     public bool Eager;
     public bool Far => Kit.Of(Class).Far;

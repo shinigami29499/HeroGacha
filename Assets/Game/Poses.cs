@@ -173,6 +173,8 @@ public class Poser
     bool small;
     /// <summary>Lengths of the build that is worn now (see Joints).</summary>
     public void Size(bool chibi) { small = chibi; leg = leg0 * (chibi ? Joints.Legs : 1); ankle = ankle0 * (chibi ? Joints.Feet : 1); foot = foot0 * (chibi ? Joints.Feet : 1); socket = socket0 * (chibi ? Joints.Hips : 1); }
+    /// <summary>Metres of a leg; and a place of a pose (x towards the enemy, z towards the viewer, in leg lengths) as a way over the floor.</summary>
+    public float Leg => leg; public Vector3 Spot(Vector3 p) { var ahead = root.forward; var near = East ? Vector3.Cross(Vector3.up, ahead) : Vector3.Cross(ahead, Vector3.up); return (ahead * p.x + near * p.z) * leg; }
     /// <summary>How high the hips are against the grown body, for recorded moves.</summary>
     public float Height => (leg + ankle) / (leg0 + ankle0);
 
@@ -250,7 +252,7 @@ public class Poser
             float now = Vector3.Distance(all[s[0]].bone.position, all[s[1]].bone.position) + Vector3.Distance(all[s[1]].bone.position, all[s[2]].bone.position);         // the build for the fight has longer arms
             Bend(s[0], s[1], s[2], all[s[0]].bone.position + way * now, World(elbow), out var fore); Put(s[2], fore * line[s[1]]);
         }
-        void Leg(HumanBodyBones[] s, Vector3 spot, Vector3 knee, float heel, float free, Vector3 off, int i)
+        void Limb(HumanBodyBones[] s, Vector3 spot, Vector3 knee, float heel, float free, Vector3 off, int i)
         {
             var hip = all[s[3]].bone.position; var toes = World(new Vector3(knee.x, 0, knee.z)); if (toes.sqrMagnitude < .01f) toes = ahead;
             float a = Mathf.Max(0, heel) * Mathf.Deg2Rad; var flat = Quaternion.LookRotation(toes, up);
@@ -269,7 +271,7 @@ public class Poser
         }
 
         Arm(lead, right ? HumanBodyBones.LeftShoulder : HumanBodyBones.RightShoulder, p.lead, p.leadElbow); Arm(rear, right ? HumanBodyBones.RightShoulder : HumanBodyBones.LeftShoulder, p.rear, p.rearElbow);
-        Leg(lead, p.leadFoot, p.leadKnee, p.leadHeel, p.leadFree, leadOff, 0); Leg(rear, p.rearFoot, p.rearKnee, p.rearHeel, p.rearFree, rearOff, 1);
+        Limb(lead, p.leadFoot, p.leadKnee, p.leadHeel, p.leadFree, leadOff, 0); Limb(rear, p.rearFoot, p.rearKnee, p.rearHeel, p.rearFree, rearOff, 1);
         if (p.open > 0) foreach (var list in new[] { leftFingers, rightFingers }) foreach (var (t, rest) in list) t.localRotation = Quaternion.Slerp(t.localRotation, rest, p.open * share * .85f);
     }
 }

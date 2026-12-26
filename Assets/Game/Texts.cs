@@ -12,7 +12,7 @@ public static class Texts
     public static readonly Color Dazed = Hex(0xFFF0A8), Fire = Hex(0xFF9440), Venom = Hex(0xA84DF2), Life = Hex(0x7FE59A), Gold = Hex(0xFFD45E), Event = Hex(0x84CBF5), Light = Hex(0xFFEDB3), Red = Hex(0xFF6A5C), White = Hex(0xF6F8FF);
     static Color Hex(int c) => new((c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f);
 
-    public const string Stun = "Stun", Burn = "Burn", Poison = "Poison", Block = "Block", Dodge = "Dodge", Counter = "Counter", Immune = "Immune", Revive = "Revive", Interrupted = "Interrupted";
+    public const string Stun = "Stun", Burn = "Burn", Poison = "Poison", Block = "Block", Evaded = "Evaded", Counter = "Counter", Invulnerable = "Invulnerable", Revive = "Revive", Interrupted = "Interrupted";
     /// <summary>All letters the font needs from the start. Words of others may use them too.</summary>
     public const string Letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz ";
 

@@ -76,7 +76,7 @@ public class Autopilot : MonoBehaviour
     /// <summary>Touches the buttons like a finger would, then lets the endless fight run quickly until the team falls.</summary>
     IEnumerator Touch()
     {
-        Directory.CreateDirectory(folder); HitCheck.Begin(); var log = new StringWriter(); int before = Arena.Best; bool auto = Hero.Auto; float speed = Fx.Speed; Time.captureFramerate = 60; for (int i = 0; i < 90; i++) yield return null;
+        Directory.CreateDirectory(folder); HitCheck.Begin(); StartCoroutine(BodyCheck.Watch()); var log = new StringWriter(); int before = Arena.Best; bool auto = Hero.Auto; float speed = Fx.Speed; Time.captureFramerate = 60; for (int i = 0; i < 90; i++) yield return null;
         string At(string name)
         {
             var e = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current) { position = Hud.Where(name), pointerId = 1 }; var hits = new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>();
@@ -107,7 +107,7 @@ public class Autopilot : MonoBehaviour
         for (int i = 0; i < 24; i++) yield return null; log.WriteLine($"triggered by a blow, guard {third.Guarding}, wait {third.Wait:0.0}"); yield return Shot("dome");
         s = At("great2"); yield return null; yield return null; log.WriteLine($"{s} without mana, calls {Hero.Calls}"); while (third.Guarding) yield return null; for (int i = 0; i < 26; i++) yield return null; yield return Shot("heal"); for (int i = 0; i < 26; i++) yield return null; yield return Shot("heal2"); log.WriteLine($"after the dome {third.Health:0}"); third.Fill(); yield return null; At("great2"); for (int i = 0; i < 40; i++) yield return null; log.WriteLine($"with mana: caller {(Hero.Caller ? Hero.Caller.name : "none")}, calls {Hero.Calls}, mana {third.Power * 100:0}"); yield return Shot("ultimate");
         yield return Status(log, Shot); yield return Flinches(log, Shot); yield return Embers(log, Shot);
-        yield return Slams(log); yield return GroundCheck.Run(log, Shot, Busy); yield return Leap(log); yield return Prints(log, Shot); yield return HitCheck.Run(log, folder, Mean, () => Draws, InPicture); yield return Traces(log);
+        yield return Slams(log); yield return GroundCheck.Run(log, Shot, Busy); yield return BodyCheck.Run(log); yield return DodgeCheck.Run(log, n => ScreenCapture.CaptureScreenshot(folder + "/" + n + ".png"), Busy); yield return Leap(log); yield return Prints(log, Shot); yield return HitCheck.Run(log, folder, Mean, () => Draws, InPicture); yield return Traces(log);
         yield return Taps("tap0", new Vector2(Screen.width * .5f, Screen.height * .56f), "auto", () => Hero.Auto);
         s = At("speed"); yield return null; log.WriteLine($"{s} {Fx.Speed}"); s = At("auto"); yield return null; log.WriteLine($"{s} {Hero.Auto}");
         s = At("pause"); yield return Shot("pause"); float held = Time.time; for (int i = 0; i < 10; i++) yield return null; log.WriteLine($"{s} {Fx.Paused}, time stands {Mathf.Approximately(held, Time.time)}"); yield return Taps("tap1", Hud.Where("shake"), "shake", () => FollowCam.Shaking);
@@ -322,14 +322,14 @@ public class Autopilot : MonoBehaviour
         {
             seen.Clear(); foe.Stagger(Vector3.zero, 1.6f); second.Stagger(Vector3.zero, 1.6f); second.Ignite(hero, 1, 1); yield return Pass(.25f); if (foe) foe.Stagger(Vector3.zero, 1.6f); yield return Pass(.35f); yield return shot("text2"); yield return Pass(.5f); if (foe) foe.Stagger(Vector3.zero, 1); int stuns = Got(foe, Texts.Kind.Word, Texts.Stun).count;
             hero.Heal(999); Hero fallen = Hero.Team.Find(h => h != Hero.One && h.Alive && !h.Safe && !h.Casting && !h.Guarding); string rose = "not judged, nobody was free"; if (fallen) { fallen.Take(fallen, new Fighter.Strike { damage = 9999, push = 1 }, fallen.transform.position); yield return Pass(.8f); fallen.Rise(1); rose = Say(Got(fallen, Texts.Kind.Word, Texts.Revive).count == 1); }
-            string immune = "not judged"; for (int i = 0; i < 200 && immune[0] == 'n'; i++) { yield return null; var h = Hero.Team.Find(x => x.Alive && !x.Casting && !x.Safe && !x.Stunned && !x.Guarding); if (!h) continue; Foe by = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) by = x; if (!by) continue; h.Show(5); yield return null; if (!h.Casting || !by) continue; h.Hurt(by, new Fighter.Strike { damage = 5 }, h.transform.position); h.Hurt(by, new Fighter.Strike { damage = 5 }, h.transform.position); immune = Say(Got(h, Texts.Kind.Word, Texts.Immune).count == 1); }
-            log.WriteLine($"texts, stunned three times in one go: word {stuns} time {Say(stuns == 1)}, risen {rose}, struck in the ultimate {immune}");
+            string unhurt = "not judged"; for (int i = 0; i < 200 && unhurt[0] == 'n'; i++) { yield return null; var h = Hero.Team.Find(x => x.Alive && !x.Casting && !x.Safe && !x.Stunned && !x.Guarding); if (!h) continue; Foe by = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) by = x; if (!by) continue; h.Show(5); yield return null; if (!h.Casting || !by) continue; h.Hurt(by, new Fighter.Strike { damage = 5 }, h.transform.position); h.Hurt(by, new Fighter.Strike { damage = 5 }, h.transform.position); unhurt = Say(Got(h, Texts.Kind.Word, Texts.Invulnerable).count == 1); }
+            log.WriteLine($"texts, stunned three times in one go: word {stuns} time {Say(stuns == 1)}, risen {rose}, struck in the ultimate {unhurt}");
         }
         // A piece of the fight: what is printed against what the enemies lose.
         {
             Hero.Auto = true; yield return Busy(); seen.Clear(); Texts.Clear(); float lost = 0; int printed = 0, most = 0, draws = 0; var was = new System.Collections.Generic.Dictionary<Fighter, float>(); var kinds = new int[8]; foreach (var f in Fighter.All) was[f] = f.Health;
             for (float t = 0; t < 6; t += Time.deltaTime) { yield return null; foreach (var f in Fighter.All) { if (f is not Foe) continue; if (was.TryGetValue(f, out float h)) lost += Mathf.Max(0, h - f.Health); else lost += f.maxHealth - f.Health; was[f] = f.Health; } most = Mathf.Max(most, Texts.Live); draws = Mathf.Max(draws, Draws); }
-            Hero.Auto = false; int all = 0; foreach (var s in seen) { kinds[(int)s.kind]++; if (s.who is Foe && s.kind != Texts.Kind.Word) { printed += s.much; all++; } } int block = 0, dodge = 0, counter = 0, broken = 0; foreach (var s in seen) { if (s.word == Texts.Block) block++; if (s.word == Texts.Dodge) dodge++; if (s.word == Texts.Counter) counter++; if (s.word == Texts.Interrupted) broken++; }
+            Hero.Auto = false; int all = 0; foreach (var s in seen) { kinds[(int)s.kind]++; if (s.who is Foe && s.kind != Texts.Kind.Word) { printed += s.much; all++; } } int block = 0, dodge = 0, counter = 0, broken = 0; foreach (var s in seen) { if (s.word == Texts.Block) block++; if (s.word == Texts.Evaded) dodge++; if (s.word == Texts.Counter) counter++; if (s.word == Texts.Interrupted) broken++; }
             log.WriteLine($"texts, 6 s of the fight: enemies lost {lost:0}, printed {printed} in {all} numbers {Say(Mathf.Abs(lost - printed) <= all * .5f + 12 + lost * .02f)}; usual {kinds[0]}, critical {kinds[1]}, burn {kinds[2]}, poison {kinds[3]}, to heroes {kinds[5]}, healing {kinds[6]}, words {kinds[7]}, of these block {block}, dodge {dodge}, counter {counter}, interrupted {broken}; at most {most} at once {Say(most <= Texts.Most)}, draws at most {draws}");
         }
         // One ring of stars over a head, also when it is stunned again, in the middle and right at the end. Two beside each other, and beside fire. No word over the buttons.
@@ -347,7 +347,7 @@ public class Autopilot : MonoBehaviour
         // Far too much at once.
         yield return Find(); if (foe)
         {
-            int before = Draws; for (int i = 0; i < 90; i++) { int j = 0; foreach (var f in Fighter.All) if (f.Alive) { Texts.Number(f, 5 + i % 90, (Texts.Kind)((i + j++) % 6), i % 5 == 0); if (i % 9 == j % 9) Texts.Say(f, i % 2 == 0 ? Texts.Block : Texts.Dodge, Texts.Event, 0); } } yield return null; yield return null; int live = Texts.Live, drawn = Draws; log.WriteLine($"texts, hundreds at once: {live} in the air {Say(live <= Texts.Most && live > 12)}, draws {before} before, {drawn} with them, {Print.Corners} corners");
+            int before = Draws; for (int i = 0; i < 90; i++) { int j = 0; foreach (var f in Fighter.All) if (f.Alive) { Texts.Number(f, 5 + i % 90, (Texts.Kind)((i + j++) % 6), i % 5 == 0); if (i % 9 == j % 9) Texts.Say(f, i % 2 == 0 ? Texts.Block : Texts.Evaded, Texts.Event, 0); } } yield return null; yield return null; int live = Texts.Live, drawn = Draws; log.WriteLine($"texts, hundreds at once: {live} in the air {Say(live <= Texts.Most && live > 12)}, draws {before} before, {drawn} with them, {Print.Corners} corners");
             var first = System.Array.Find(Texts.All, n => n.on); Fx.Paused = true; for (int i = 0; i < 3; i++) yield return null; float age = first.age; for (int i = 0; i < 6; i++) yield return null; bool still = first.age == age; Fx.Paused = false; log.WriteLine($"texts, in the menu they stand still {Say(still)}");
             Texts.Numbers = false; yield return null; int left = 0; foreach (var n in Texts.All) if (n.on && n.kind != Texts.Kind.Word) left++; seen.Clear(); foreach (var f in Fighter.All) { Texts.Number(f, 9); Texts.Number(f, 9, Texts.Kind.Burn); } yield return Pass(1.3f); int more = 0; foreach (var s in seen) if (s.kind != Texts.Kind.Word) more++;
             Texts.Words = false; yield return null; int alive = Texts.Live; seen.Clear(); foreach (var f in Fighter.All) Texts.Say(f, Texts.Block, Texts.Event, 0); yield return Pass(.3f); log.WriteLine($"texts, switched off: numbers left {left}, new {more} {Say(left == 0 && more == 0)}, words left {alive}, new {seen.Count} {Say(alive == 0 && seen.Count == 0)}"); Texts.Numbers = Texts.Words = true;
@@ -431,7 +431,7 @@ public class Autopilot : MonoBehaviour
         Ranked.Ended = null; log.WriteLine($"dash of the hero, no warrior near: {dash ?? "WRONG, none seen"}"); log.WriteLine($"dash of the enemy, a warrior near: {stop ?? "WRONG, none seen"}");
         log.WriteLine($"knight nobody fights: ranged shoot at him in {forced - broken} of {forced} pictures {(forced == 0 ? "not seen" : Say(broken == 0))}; knight in a melee: {free} pictures of free choice, in {elsewhere} of them somebody else {(free == 0 ? "not seen" : "ok")}");
         for (int i = 0; i < 2; i++) { float far = sum[i] / Mathf.Max(1, n[i]); log.WriteLine($"ranged {(i == 0 ? "heroes" : "enemies")} stay {far:0.0} m from the nearest opponent (assassins do not count, they come on purpose), at least {close[i]:0.0} m, in these few seconds (judged below, over a longer time)"); }
-        yield return Afar(log); yield return Firm(log); HitCheck.Tell(log);
+        yield return Afar(log); yield return Firm(log); HitCheck.Tell(log); BodyCheck.Tell(log);
         // Everything as it was: four times Lin, Celeste and the places of the player.
         Arena.Mixed = false; Formation.Restore(saved); Arena.Forget(best); Hud.SetAuto(auto); Fx.Speed = speed; Weather.Set(sky); Arena.Restart(); for (int i = 0; i < 6; i++) yield return null; log.WriteLine($"columns, back to the normal team: {string.Join(" ", Hero.Team.ConvertAll(h => h.job + " " + h.Column))} {Say(Hero.Team.Count == 5 && Hero.Team.FindAll(h => h.job == Job.Warrior).Count == 4 && Hero.Team[4].job == Job.Healer)}"); Time.captureFramerate = 0;
     }
@@ -532,6 +532,20 @@ public class Autopilot : MonoBehaviour
             foreach (var r in close) if (r && r.Alive && !r.Safe && !r.Carried && !r.Firm && !r.Showing.StartsWith("hit") && Gap(r.transform.position, at) < .45f) inside++; float longest = 0; foreach (float t in left) longest = Mathf.Max(longest, t);
             bool still = true; var end = h.transform.position; float jerk = 0; for (int i = 0; i < 8 && still; i++) { yield return null; still = !h.Safe && !h.Striking && !h.Stunned; if (still) jerk = Mathf.Max(jerk, Gap(h.transform.position, end) / Mathf.Max(.001f, Time.deltaTime)); end = h.transform.position; }
             log.WriteLine($"{name}, {friends} friends and {foes} enemies looked at, {close.Count} pressed against: in {seconds:0.00} s hero slid {slid:0.000} m, dome {dome:0.000} m {Say(slid < .02f && dome < .02f && seconds > .5f)}; {inside} inside at the end, longest {longest:0.00} s {Say(inside == 0)}; others moved at most {jump:0.0} m/s {Say(jump < 12)}; afterwards at most {jerk:0.0} m/s {Say(jerk < 9)}");
+        }
+        // Stunned means unable to act: skill 2 is ready, a blow and a star come, and it does not save the hero. Right after the stun it does.
+        foreach (var h in Hero.Team.ToArray())
+        {
+            if (h.Kit.second is not (Kit.Second.Dome or Kit.Second.Slip)) continue; string said = "not tried"; Foe Near_() { foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) return x; return null; }
+            void Blow(Foe by) => h.Hurt(by, new Fighter.Strike { damage = .1f, force = .01f, push = 0 }, h.transform.position + Vector3.up * .8f);
+            for (float from = Time.time; said == "not tried" && Time.time - from < 25;)
+            {
+                Nurse(); yield return null; var by = Near_(); if (!by || !h.Alive || h.Wait > 0 || h.Guarding || h.Casting || h.Safe || h.Stunned || h.Carried || h.Sheltered) continue;
+                h.Stagger(Vector3.zero, 1); float life = h.Health; Blow(by); bool saved = h.Guarding || h.Wait > 0; if (saved) { said = "CAME with the blow, WRONG"; break; } if (h.Health >= life) continue; h.Shot(by); bool held = h.Stunned && !h.Guarding && h.Wait <= 0; while (h.Alive && h.Stunned && !h.Safe) { Nurse(); held &= !h.Guarding && h.Wait <= 0; yield return null; }
+                bool after = false; for (float t = 0; t < 2 && !after; t += Time.deltaTime) { Nurse(); by = Near_(); if (by && !h.Stunned && !h.Safe && !h.Guarding) Blow(by); after = h.Wait > 0; if (!after) yield return null; }
+                if (held && !after) continue; said = $"{(held ? "did not come" : "CAME")} {Say(held)}, came with a blow after the stun {Say(after)}";
+            }
+            log.WriteLine($"skill 2 of the {h.job.ToString().ToLower()} while stunned: {said}");
         }
         // One body between two who stand firm.
         {
