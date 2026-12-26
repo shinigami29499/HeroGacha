@@ -15,7 +15,7 @@ public static class BookCheck
     /// <param name="mean">Takes the screen into a picture and gives its mean brightness, 0 to 255.</param>
     public static IEnumerator Run(StringWriter log, Func<string, string> touch, Func<string, IEnumerator> shot, Func<Texture2D, float> mean)
     {
-        yield return Soft(log, mean, touch); yield return Notice(log, touch, shot);
+        yield return Soft(log, mean, touch); yield return Notice(log, touch, shot); yield return Patch(log, mean, touch, shot);
         log.WriteLine($"gallery, {touch("heroes")}"); yield return null; yield return null; var who = Hud.Heroes; var hung = Hud.Larges("heroes"); log.WriteLine($"gallery: {who.Count} heroes, large pictures {hung.drawn} of {hung.all} {Say(hung.all == hung.drawn && (who.Count > 8 || hung.all == who.Count))}"); yield return shot("gallery");
         // Each hero out of the gallery, then along the small portraits, and once around by pushing the card.
         foreach (var job in who) { string s = touch("hero" + job); yield return null; yield return null; var p = Hud.Larges(); bool good = Hud.Page == "hero" && Hud.Shown == job && p.all == p.drawn; yield return shot("hero-" + job); string t = touch("back"); yield return null; log.WriteLine($"gallery, {s}, pictures {p.drawn} of {p.all}, {t} to {Hud.Page} {Say(good && Hud.Page == "heroes")}"); }
@@ -90,7 +90,23 @@ public static class BookCheck
         if (Updates.Now == Updates.Step.None) { log.WriteLine($"notice: nothing new, not judged; seen {Hud.Noted.seen} {Say(!Hud.Noted.seen)}"); yield break; }
         yield return Until(() => Hud.Noted.seen, 2); var n = Hud.Noted; log.WriteLine($"notice: \"{n.words}\" {Say(n.seen && n.inside)}"); yield return shot("notice");
         if (Updates.Now is Updates.Step.Offer or Updates.Step.Failed) { string s = touch("pauseUpdate"); yield return Until(() => Updates.Share > .3f || Updates.Now != Updates.Step.Loading, 8); yield return Until(() => false, .3f); n = Hud.Noted; log.WriteLine($"notice, {s}: \"{n.words}\" {Say(Updates.Now is Updates.Step.Loading or Updates.Step.Failed)}"); yield return shot("notice-load"); }
+        string all = touch("pauseNews"); yield return null; string there = Hud.Page; yield return Until(() => !Hud.Fading, 2); touch("newsback"); yield return Until(() => !Hud.Fading, 2); log.WriteLine($"notice, all changes, {all}: page {there} {Say(there == "news" || Updates.Missed.Count == 0)}, back to {Hud.Page} {Say(Hud.Page == "pause")}");
         Hud.Open(""); yield return Until(() => !Hud.Fading, 2); yield return null; bool none = !Hud.Noted.seen; Hud.Open("pause"); yield return Until(() => !Hud.Fading, 2); yield return null; log.WriteLine($"notice, in the fight: none {Say(none)}");
+    }
+
+    /// <summary>The patch notes. First the real ones of the game: without any there is no way to the page. Then fourteen played versions: page, tickets, all changes, the sheet after an update. What the player has seen is not touched. Begins and ends in the pause menu.</summary>
+    static IEnumerator Patch(StringWriter log, Func<Texture2D, float> mean, Func<string, string> touch, Func<string, IEnumerator> shot)
+    {
+        IEnumerator Calm() { yield return null; for (int i = 0; i < 200 && Hud.Fading; i++) yield return null; for (int i = 0; i < 40; i++) yield return null; }
+        yield return Calm(); var n = Hud.Newest; log.WriteLine($"notes: {Notes.All.Count} versions in the game, way to them {(n.way ? "there" : "hidden")} {Say(n.way == Notes.All.Count > 0)}, no sheet during checks {Say(!n.sheet)}, notice of a new version {(Updates.Now == Updates.Step.None ? "silent" : "plays " + Updates.Now)}, seen {Hud.Noted.seen} {Say(Hud.Noted.seen == (Updates.Now != Updates.Step.None))}");
+        foreach (var v in Notes.All) if (v.lines.Count == 0 || v.lines.Exists(l => l.Length > 120)) log.WriteLine($"notes, version {v.name}: no changes, or one above 120 letters WRONG");
+        const string Long = "- The bottom row is calmer to read, the signs of all states stand in a line of their own, and a long press explains it now"; string text = "# 14 1.14\n- One\n- Two\n- Three\n- Four\n- Five\n# 13 1.13\n"; for (int i = 0; i < 6; i++) text += Long + "\n"; for (int i = 12; i > 0; i--) text += $"# {i} 1.{i}\n- One\n" + (i == 12 ? "- Two\n- Three\n" : ""); var play = Notes.Read(text);
+        Hud.Play(play); yield return null; string s = "", more = ""; yield return Watch(log, "menu to the notes", mean, 0, () => s = touch("whatsnew")); yield return Calm(); n = Hud.Newest;
+        log.WriteLine($"notes, {s}: page {Hud.Page}, {n.tickets} tickets, version {n.build}, {n.lines} changes {Say(Hud.Page == "news" && n.tickets == 14 && n.build == 14 && n.lines == 2 && n.fits)}"); yield return shot("notes");
+        Hud.Choose(13); yield return Calm(); more = touch("newsmore"); yield return Calm(); n = Hud.Newest; log.WriteLine($"notes, the longest version, {more}: {n.lines} changes, end at {n.low:0} of 1080 {Say(n.build == 13 && n.lines == 6 && n.fits)}"); yield return shot("notes-all");
+        Hud.Choose(1); yield return Calm(); n = Hud.Newest; float x = Hud.Where("ticket1").x; log.WriteLine($"notes, the oldest version: {n.lines} change, its ticket at {x:0} of {Screen.width} {Say(n.build == 1 && n.lines == 1 && x > 0 && x < Screen.width)}"); s = touch("newsback"); yield return Calm(); log.WriteLine($"notes, {s}, page {Hud.Page} {Say(Hud.Page == "pause")}");
+        yield return Watch(log, "sheet after an update", mean, 0, () => Hud.Sheeted(play[1])); yield return Calm(); n = Hud.Newest; log.WriteLine($"notes, sheet: there {n.sheet}, fits {n.fits} {Say(n.sheet && n.fits)}"); yield return shot("notes-sheet");
+        yield return Watch(log, "sheet closed", mean, 0, () => s = touch("gotit")); yield return Calm(); log.WriteLine($"notes, {s}: sheet gone {Say(!Hud.Newest.sheet)}, still in the menu {Say(Hud.Page == "pause")}"); Hud.Play(null); yield return null;
     }
 
     /// <summary>The large card that moves: comes over the drawing, goes on, also while the time of the game stands still, is the only one, and is gone from the memory after the page. Begins and ends on the page of a hero.</summary>
