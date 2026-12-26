@@ -302,7 +302,8 @@ public class Fx : MonoBehaviour
             else if (!great && t < .5f) { bump.SetVector(Age, new Vector4(1, Mathf.InverseLerp(.15f, .5f, t), .3f, 0)); bump.SetVector(HitAt, foot); float r = 2.9f * size * (1 - Mathf.Pow(1 - t / .5f, 3)); Graphics.DrawMesh(bowl, Matrix4x4.TRS(foot, Quaternion.identity, new Vector3(r, r * .55f, r)), shell, 0, null, 0, bump, false, false); }
             if (dragon != null)
             {
-                float w = side * t * 8.5f + own; dragon.Go(foot + new Vector3(Mathf.Cos(w) * (.78f + .25f * a), .15f + (high + 1.0f) * Mathf.SmoothStep(0, 1, a * 1.05f), Mathf.Sin(w) * (.78f + .25f * a))); dragon.Draw(molten, .155f, 6, Mathf.InverseLerp(.72f, 1, a));
+                float w = side * t * 8.5f + own, r = (.78f + .25f * a) * Mathf.SmoothStep(0, 1, t / .2f); dragon.Go(foot + new Vector3(Mathf.Cos(w) * r, .15f + (high + 1.0f) * Mathf.SmoothStep(0, 1, a * 1.05f), Mathf.Sin(w) * r));          // out of the hole in a widening circle, without a corner
+                dragon.Draw(molten, .155f, 6, Mathf.InverseLerp(.72f, 1, a));
             }
             if (!three && t > .42f) { three = true; for (int i = 0; i < 3; i++) { var spot = foot + new Vector3((i - 1) * 1.75f, 0, i == 1 ? 1.1f : -.55f) * size; Erupt(spot, Color.red, dragon != null ? .65f : .85f); Puffs(spot + Vector3.up * .8f, dragon != null ? 2 : 3, .22f); } if (dragon == null) FollowCam.Kick(.2f); }
             yield return null;

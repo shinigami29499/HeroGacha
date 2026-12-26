@@ -106,18 +106,19 @@ public static class Forge
     }
 }
 
-/// <summary>A dragon of fire. Only its head is led; the body follows exactly on the way the head has taken.</summary>
+/// <summary>A dragon of fire. Only its head is led; the body follows on the way the head has taken, and winds wherever that way looks straight.</summary>
 public class Dragon
 {
     const int Rings = 52, Sides = 10; static Mesh head; static readonly int Age = Shader.PropertyToID("_Burst");
     readonly List<Vector3> way = new(); readonly float own = Random.Range(0, 50f); Mesh body; Vector3 up = Vector3.up; readonly MaterialPropertyBlock look = new();
-    readonly Vector3[] at = new Vector3[Rings], back = new Vector3[Rings]; readonly List<Vector3> v = new(), n = new(); readonly List<Vector2> uv = new(), more = new(); static int[] tri;
+    readonly Vector3[] at = new Vector3[Rings], back = new Vector3[Rings]; readonly List<Vector3> v = new(), n = new(); readonly List<Vector2> uv = new(), more = new(); static int[] tri; float run;          // run: metres the head has gone
+    static readonly Vector3[] plain = new Vector3[Rings]; static readonly float[] lies = new float[Rings];
 
     /// <summary>The head moves to this place.</summary>
     public void Go(Vector3 to)
     {
         if (way.Count == 0) { way.Add(to); return; }
-        var last = way[^1]; float far = (to - last).magnitude; for (float s = .04f; s < far; s += .04f) way.Add(Vector3.Lerp(last, to, s / far)); if (far > .02f) way.Add(to);
+        var last = way[^1]; float far = (to - last).magnitude; for (float s = .04f; s < far; s += .04f) way.Add(Vector3.Lerp(last, to, s / far)); if (far > .02f) { way.Add(to); run += far; }
         if (way.Count > 900) way.RemoveRange(0, 300);
     }
 
@@ -130,7 +131,7 @@ public class Dragon
         while (used < Rings && k > 0) { float d = (way[k] - way[k - 1]).magnitude; while (left + d >= step * used && used < Rings) { at[used] = Vector3.Lerp(way[k], way[k - 1], d > 0 ? (step * used - left) / d : 0); used++; } left += d; k--; }
         for (int i = used; i < Rings; i++) at[i] = at[used - 1];
         for (int pass = 0; pass < 2; pass++) for (int i = 1; i < used - 1; i++) at[i] = (at[i - 1] + at[i] * 2 + at[i + 1]) / 4;
-        if (used < 6) return;
+        if (used < 6) return; Wind(used, step, thick);
         if (!body) { body = new Mesh { name = "Dragon" }; body.MarkDynamic(); }
         if (tri == null) { var t = new List<int>(); for (int i = 0; i < Rings - 1; i++) for (int s = 0; s < Sides; s++) { int q = i * (Sides + 1) + s; t.AddRange(new[] { q, q + 1, q + Sides + 1, q + 1, q + Sides + 2, q + Sides + 1 }); } tri = t.ToArray(); }
         v.Clear(); n.Clear(); uv.Clear(); more.Clear(); var eye = FollowCam.Near; var ridge = up; float grown = Mathf.Clamp01(used / (float)Rings * 1.2f);
@@ -159,6 +160,21 @@ public class Dragon
                 for (int c = -1; c < 2; c++) { for (int j = 0; j < 4; j++) { float q = j / 3f; P[j] = paw + (go * .8f + x * (.45f * c) - back[i] * (.5f * q)) * (thick * .75f * q); } Blaze.Strip(4, thick * .13f, 0, .2f, 1, own + 70 + c, gone); }
             }
         var end = at[used - 1]; var tail = (end - at[Mathf.Max(0, used - 5)]).normalized; for (int i = -1; i < 2; i++) { for (int j = 0; j < 6; j++) { float q = j / 5f; P[j] = end + tail * (thick * 3.4f * q) + back[used - 2] * (thick * (i * 1.1f * q + .5f * Mathf.Sin(time * 8 + q * 3) * q)); } Blaze.Strip(6, thick * .42f, 0, .96f, 1, own + 80 + i, gone); }
+    }
+
+    /// <summary>A snake never lies straight. Where the body looks straight from our side it swings to the left and right of its way, all the more the straighter it is. The bends belong to the place, so the body glides through them; the head stays on its way.</summary>
+    void Wind(int used, float step, float thick)
+    {
+        const int w = 5; if (used < 14) return; var eye = FollowCam.Near; float time = Time.time; System.Array.Copy(at, plain, used);
+        for (int i = w; i < used - w; i++) lies[i] = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.03f, .15f, Vector3.ProjectOnPlane(plain[i] - (plain[i - w] + plain[i + w]) / 2, eye).magnitude));
+        for (int i = 0; i < w; i++) { lies[i] = lies[w]; lies[used - 1 - i] = lies[used - 1 - w]; }
+        for (int pass = 0; pass < 6; pass++) { float was = lies[0]; for (int i = 1; i < used - 1; i++) { float now = lies[i]; lies[i] = (was + now * 2 + lies[i + 1]) / 4; was = now; } }
+        for (int i = 1; i < used; i++)
+        {
+            var side = Vector3.Cross((plain[Mathf.Max(0, i - 2)] - plain[Mathf.Min(used - 1, i + 2)]).normalized, eye); side /= Mathf.Max(side.magnitude, .5f);          // little where it comes straight at us
+            float x = run - i * step, swing = Mathf.Sin(x * 2.9f - time * 2.5f) + .25f * Mathf.Sin(x * 1.7f + time * 1.7f); at[i] = plain[i] + side * (thick * 1.5f * lies[i] * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.2f, 1.1f, i * step)) * swing);
+            at[i].y = Mathf.Max(at[i].y, Mathf.Min(plain[i].y, .1f));          // not into the floor
+        }
     }
 
     public void Free() { if (body) Object.Destroy(body); }

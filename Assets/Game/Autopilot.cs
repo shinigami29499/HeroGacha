@@ -463,11 +463,13 @@ public class Autopilot : MonoBehaviour
         if (last) { last.Poison(hero, 5, 9999); for (int i = 0; i < 4; i++) yield return null; log.WriteLine($"status deadly poison: {(!last.Alive && last.PoisonTime == 0 && last.StunLeft == 0 ? "ok" : "WRONG")}"); }
         Hero.Plain = plain;
 
-        // A fresh burn in between makes the segments grow for a moment. Usually nothing is waited for; half a second at most, then Look tells what is wrong.
-        IEnumerator Even() { for (float t = 0; t < .5f && (Grows(both[0]) || Grows(both[1])); t += Time.unscaledDeltaTime) yield return null; }
+        // How wide burn and poison must be, as the bar cuts them (Toll in Hud.cs): each at most the health that is left, then both together too.
+        (float burn, float poison) Due(Fighter f) { float life = f.Health / f.maxHealth, fire = Mathf.Min(life, f.BurnLeft / f.maxHealth), sick = Mathf.Min(life, f.PoisonLeft / f.maxHealth), cut = fire + sick > life ? life / (fire + sick) : 1; return (fire * cut, sick * cut); }
+        // A fresh burn in between makes the segments grow for a moment. Usually nothing is waited for; a second at most, then Look tells what is wrong.
+        IEnumerator Even() { for (float t = 0; t < 1 && (Grows(both[0]) || Grows(both[1])); t += Time.unscaledDeltaTime) yield return null; }
         bool Grows(Fighter f)
         {
-            if (!f || !f.Alive) return false; var d = Hud.Drawn(f); if (d.life < 0) return false; return d.burn + d.poison < Mathf.Min(f.Health, f.BurnLeft + f.PoisonLeft) / f.maxHealth - .008f;
+            if (!f || !f.Alive) return false; var d = Hud.Drawn(f); if (d.life < 0) return false; var due = Due(f); return Mathf.Abs(d.burn - due.burn) > .008f || Mathf.Abs(d.poison - due.poison) > .008f;
         }
         // The bars move by the real clock, which runs differently from the clock of the test.
         IEnumerator Wait(float seconds) { for (float t = 0; t < seconds; t += Time.unscaledDeltaTime) yield return null; }
@@ -479,7 +481,7 @@ public class Autopilot : MonoBehaviour
                 foreach (bool below in new[] { false, true })
                 {
                     if (below && k == 1) continue; var d = Hud.Drawn(f, below); if (d.life < 0) { log.WriteLine($"status {when}, {names[k]}: bar not drawn"); continue; }
-                    float life = f.Health / f.maxHealth, fire = f.BurnLeft / f.maxHealth, sick = f.PoisonLeft / f.maxHealth, part = f.StunFull > 0 ? f.StunLeft / f.StunFull : -1; float k_ = fire + sick > life ? life / (fire + sick) : 1; bool same = Mathf.Abs(d.burn - fire * k_) < .012f && Mathf.Abs(d.poison - sick * k_) < .012f && (below || part < 0 && d.stun < 0 || Mathf.Abs(d.stun - part) < .03f);
+                    var (fire, sick) = Due(f); float part = f.StunFull > 0 ? f.StunLeft / f.StunFull : -1; bool same = Mathf.Abs(d.burn - fire) < .012f && Mathf.Abs(d.poison - sick) < .012f && (below || part < 0 && d.stun < 0 || Mathf.Abs(d.stun - part) < .03f);
                     log.WriteLine($"status {when}, {names[k]} {(below ? "block" : "bar")}: life {d.life:0.000}, burn {d.burn:0.000} of {fire:0.000}, poison {d.poison:0.000} of {sick:0.000}, stun {d.stun:0.00} of {part:0.00} {(same ? "ok" : "WRONG")}");
                 }
             }

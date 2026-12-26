@@ -238,7 +238,7 @@ public class Hero : Ranked
             {
                 const float dive = .80f; var foot = transform.position; float u = Mathf.Min(r / dive, 1), a = a0 + side * u * 13.5f, wide = Mathf.Lerp(.95f, .62f, u);
                 var p = foot + new Vector3(Mathf.Cos(a) * wide, .08f + (Mathf.SmoothStep(0, 1, u * 1.15f)) * 2.75f, Mathf.Sin(a) * wide);
-                if (r < dive) last = p; else p = Vector3.Lerp(last, foot + Aim * .5f + Vector3.up * .1f, Mathf.Pow(Mathf.InverseLerp(dive, .97f, r), 1.6f));
+                if (r < dive) last = p; else { float q = Mathf.Pow(Mathf.InverseLerp(dive, .97f, r), 1.6f); p = Vector3.Lerp(last, foot + Aim * .5f + Vector3.up * .1f, q) + new Vector3(-Mathf.Sin(a), 0, Mathf.Cos(a)) * (side * .55f * Mathf.Sin(Mathf.PI * q)); }          // it leaves the circle in a bow
                 if (!slowed && r > .50f) { slowed = true; if (this == One) Fx.Slow(.5f, .30f); }
                 d.Go(p);
             }
