@@ -18,6 +18,8 @@ The lines are the patch notes, for players: short, plain, one to six lines of at
    - `Latest\HeroGacha.apk`: always the newest one.
    - `App versions\1.12 (2026-12-27)\`: one folder for each version with `HeroGacha-1.12.apk` and `What is new.txt`. They are never deleted.
 
+A copy in the drive is looked at again for about a minute and made anew twice before the script gives up; the drive has once answered with something unfinished. If the file was built and signed but did not reach the drive, `python Tools/release.py --deliver` with the same lines hands it out without Unity.
+
 If a step fails, it says `NOT RELEASED`, and the version does not change. Unity's log: `E:\Project\HeroGacha-Build\Logs\apk.log`. What the game consists of: `Build\contents.txt` in the same copy.
 
 ## In the game
