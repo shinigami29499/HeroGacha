@@ -296,6 +296,12 @@ public class Fighter : MonoBehaviour
         return p;
     }
     Vector3 stroll;                                   // where the body goes by itself this picture
+    /// <summary>The fastest the footwork goes, metres a second. Whoever is faster has to run.</summary>
+    public const float Stride = 1.95f;
+    /// <summary>For the checks: how fast the body goes without being hit, what of it the feet show, and whether a blow still carries it.</summary>
+    public Vector3 Going { get; private set; }
+    public Vector3 Steps => stroll;
+    public bool Carried => freeze > 0 || flying || push.magnitude > .5f;
 
     Pose Sway()
     {
@@ -579,7 +585,7 @@ public class Fighter : MonoBehaviour
         }
         if (flying && push.magnitude > 3) Bowl();
         stroll = move == null && !flying ? walk : Vector3.zero; var go = walk + push; go.y = 0;
-        if (!Safe && !Lying) go += Apart();          // nobody pushes a fallen body along
+        var apart = !Safe && !Lying ? Apart() : Vector3.zero; go += apart; Going = walk + apart;          // nobody pushes a fallen body along
         walker.Move((go + Vector3.up * fall) * dt);
         var at = transform.position; transform.position = new Vector3(Mathf.Clamp(at.x, -Edge, Edge), at.y, Mathf.Clamp(at.z, Front_, Back));
         return free;
@@ -617,7 +623,7 @@ public class Fighter : MonoBehaviour
     protected Vector3 Circle(Vector3 to, float spin, float wide, float speed)
     {
         float t = Time.time + home * 3.7f, far = to.magnitude; if (far < .01f) return Vector3.zero; wide += .30f * Mathf.Sin(t * 1.9f) + .12f * Mathf.Sin(t * 4.3f); to /= far;
-        return Vector3.ClampMagnitude(to * Mathf.Clamp((far - wide) * 2.6f, -1.7f, 2.2f) + Vector3.Cross(Vector3.up, to) * (spin * speed * (1 + .35f * Mathf.Sin(t * 1.3f))), 1.95f);
+        return Vector3.ClampMagnitude(to * Mathf.Clamp((far - wide) * 2.6f, -1.7f, 2.2f) + Vector3.Cross(Vector3.up, to) * (spin * speed * (1 + .35f * Mathf.Sin(t * 1.3f))), Stride);
     }
 
     /// <summary>How those who fight from afar move: away from everybody who comes near, not into a corner, and only as close to the target as they need to be. 0..1 of the full speed.</summary>
