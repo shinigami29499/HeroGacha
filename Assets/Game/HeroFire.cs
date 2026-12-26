@@ -14,5 +14,6 @@ public partial class Hero
 
     /// <summary>Only for checks: so many stacks now; what burns on her: the hotter fist, the hotter foot, burning steps so far.</summary>
     public void Stack(int n) { Stacks = Mathf.Clamp(n, 0, Most); fresh = Fresh; }
+    public float Treading => flames ? flames.Tread : 0;
     public (float fists, float feet, int steps) Burning => flames ? (flames.Heat(0), flames.Heat(2), flames.Steps) : default;
 }
