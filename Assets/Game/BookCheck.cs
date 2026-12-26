@@ -10,20 +10,12 @@ public static class BookCheck
 {
     static string Say(bool ok) => ok ? "ok" : "WRONG";
 
-    // Celeste's texts, as long as her page (Design/celeste/CELESTE.md) will need them. Not in the game: they only prove that there is room.
-    static readonly (string name, float width, float size, float room, string text)[] later =
-    {
-        ("Sanctuary", 284, 24, 358, "A holy barrier around herself and the ally in most danger, for [n:3 s].\n[on:When it opens:] [knock:knocks away] every enemy close to them.\n[dim:Also in close combat.]"),
-        ("Return to Light", 334, 25, 342, "[revive:Revives] a fallen ally with [n:50%] health. A beam of light carries them up and back into the fight.\n[on:If nobody is down:] [heal:heals] the weakest ally by [n:50%].\nThen [resist:resistance] and healing for some seconds."),
-        ("Third Light", 286, 22, 168, "[on:Every third attack:] a small holy light [heal:heals] the ally with the least health."),
-        ("Unbroken Vow", 286, 22, 168, "[on:At 66% and 33% health:] the hit stops there. She [safe:cannot be hurt] for a moment, enemies near her are [stun:stunned].\n[dim:Each once in 45 s.]"),
-        ("Gentle Flame", 286, 22, 141, "[heal:Heals] herself by [n:@mend%] of full health every second."),
-    };
-
     /// <param name="touch">Touches a button by its name.</param>
     /// <param name="shot">Saves a picture under this name.</param>
-    public static IEnumerator Run(StringWriter log, Func<string, string> touch, Func<string, IEnumerator> shot)
+    /// <param name="mean">Takes the screen into a picture and gives its mean brightness, 0 to 255.</param>
+    public static IEnumerator Run(StringWriter log, Func<string, string> touch, Func<string, IEnumerator> shot, Func<Texture2D, float> mean)
     {
+        yield return Soft(log, mean);
         log.WriteLine($"gallery, {touch("heroes")}"); yield return null; yield return null; var who = Hud.Heroes; var hung = Hud.Larges("heroes"); log.WriteLine($"gallery: {who.Count} heroes, large pictures {hung.drawn} of {hung.all} {Say(hung.all == hung.drawn && (who.Count > 8 || hung.all == who.Count))}"); yield return shot("gallery");
         // Each hero out of the gallery, then once around with the arrow.
         foreach (var job in who) { string s = touch("hero" + job); yield return null; yield return null; var p = Hud.Larges(); bool good = Hud.Page == "hero" && Hud.Shown == job && p.all == p.drawn; yield return shot("hero-" + job); string t = touch("back"); yield return null; log.WriteLine($"gallery, {s}, pictures {p.drawn} of {p.all}, {t} to {Hud.Page} {Say(good && Hud.Page == "heroes")}"); }
@@ -34,8 +26,7 @@ public static class BookCheck
             Hud.Turn(job); yield return null; int bad = 0; float least = 99; foreach (var f in Hud.Fits) { least = Mathf.Min(least, f.size); if (f.ok) continue; bad++; log.WriteLine($"page {job}, {f.name}: size {f.size:0}, needs {f.high:0} of {f.room:0}, unknown marks: {(f.wrong == "" ? "none" : f.wrong)} WRONG"); }
             log.WriteLine($"page {job}: {Hud.Fits.Count} texts, smallest {least:0}, unfit {bad} {Say(bad == 0 && Hud.Fits.Count == (Kit.Of(job).Own == null ? 4 : 5))}"); if (job == Job.Healer) yield return shot("page-healer");
         }
-        foreach (var (name, width, size, room, text) in later) { float s = size; var p = Hud.Try(text, width, s); while ((p.high > room || p.torn) && s > Hud.Smallest) p = Hud.Try(text, width, --s); log.WriteLine($"page, later text {name}: size {s:0}, needs {p.high:0} of {room:0}, unknown marks {p.wrong.Count} {Say(p.high <= room && !p.torn && p.wrong.Count == 0)}"); }
-        foreach (var e in Glossary.All) { var p = Hud.Try(e.text, 418, 23); if (p.wrong.Count > 0) log.WriteLine($"explanation {e.id}: unknown {string.Join(" ", p.wrong)} WRONG"); }
+        var marks = WordCheck.Run(log);
 
         Hud.Turn(Job.Warrior); yield return null; yield return null; var pane = Hud.Held; var finger = new PointerEventData(EventSystem.current) { pointerId = 1 }; var hits = new List<RaycastResult>(); GameObject on = null;
         void Down(Vector2 at) { finger.position = Hud.OnGlass(at); hits.Clear(); EventSystem.current.RaycastAll(finger, hits); on = hits.Count == 0 ? null : ExecuteEvents.ExecuteHierarchy(hits[0].gameObject, finger, ExecuteEvents.pointerDownHandler); }
@@ -66,17 +57,40 @@ public static class BookCheck
         foreach (var (name, wide, high) in new[] { ("16:9", 1920f, 1080f), ("20:9", 2400f, 1080f), ("4:3", 1920f, 1440f) })
         {
             var view = Hint.Shrink(new Rect(960 - wide / 2, 540 - high / 2, wide, high)); int all = 0, bad = 0;
-            foreach (var e in Glossary.All)
+            foreach (string mark in marks)
             {
-                var size = pane.fill(e.id);
+                var size = pane.fill(mark);
                 foreach (var w in pane.words) foreach (var at in new[] { w.at.center, new Vector2(w.at.xMin - 30, w.at.yMax + 20), new Vector2(w.at.xMax + 30, w.at.yMin - 20) }) { all++; var p = new Rect(Hint.Beside(view, size, at, Whole(pane.words, w.group)), size); if (!Inside(view, p) || !Free(p, at, pane.words, w.group)) bad++; }
             }
             log.WriteLine($"explanations on {name}: {all} places, outside or over the word {bad} {Say(bad == 0)}");
         }
 
         // Pictures of two explanations.
-        int n = 0; foreach (string id in new[] { "fist", "stun" }) { var w = pane.words.Find(x => x.id == id); if (w.id == null) { log.WriteLine($"picture of {id}: no such word WRONG"); continue; } Down(w.at.center); yield return Opened(); yield return Wait(.15f); yield return shot("explain" + ++n); Up(); yield return Wait(.2f); }
+        int n = 0; foreach (string id in new[] { "area", "stun" }) { var w = pane.words.Find(x => Glossary.Head(x.id) == id); if (w.id == null) { log.WriteLine($"picture of {id}: no such word WRONG"); continue; } Down(w.at.center); yield return Opened(); yield return Wait(.15f); yield return shot("explain" + ++n); Up(); yield return Wait(.2f); }
         log.WriteLine($"page, {touch("back")}"); yield return null; yield return null; log.WriteLine($"gallery, {touch("back")}, {Hud.Page} {Say(Hud.Page == "pause")}"); yield return null;
+    }
+
+    /// <summary>The pages come and go without a flash: every way between them, in the evening and at night, and how much the brightness changes at most from one picture to the next. The fight stands still meanwhile. Begins and ends in the pause menu. About 12 s.</summary>
+    static IEnumerator Soft(StringWriter log, Func<Texture2D, float> mean)
+    {
+        int sky = Weather.Kind; string[] way = { "", "pause", "team", "pause", "heroes", "hero", "next", "heroes", "", "pause" };
+        foreach (int kind in new[] { 0, 4 })
+        {
+            Weather.Set(kind); Hud.Open(""); Fx.Paused = true; for (int i = 0; i < 40; i++) yield return null; Hud.Open("pause"); for (int i = 0; i < 40; i++) yield return null;
+            foreach (string to in way)
+            {
+                string from = Hud.Page; yield return Watch(log, $"{Weather.Names[kind]}, {(from == "" ? "fight" : from)} to {(to == "" ? "fight" : to)}", mean, 0, () => { if (to == "next") { var all = Hud.Heroes; Hud.Turn(all[(all.IndexOf(Hud.Shown) + 1) % all.Count]); } else Hud.Open(to); Fx.Paused = true; });
+            }
+        }
+        Weather.Set(sky); Hud.Open("pause"); yield return null;
+    }
+
+    /// <summary>Does something and watches the brightness until no page moves any more, but at least so many pictures.</summary>
+    public static IEnumerator Watch(StringWriter log, string name, Func<Texture2D, float> mean, int least, Action act)
+    {
+        var end = new WaitForEndOfFrame(); var photo = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); yield return end; float first = mean(photo), last = first, worst = 0; int at = 0, n = 0, still = 0; act();
+        while (n < 90 && (n < least || still < 3)) { yield return end; n++; float now = mean(photo), jump = Mathf.Abs(now - last); if (jump > worst) { worst = jump; at = n; } last = now; still = Hud.Fading ? 0 : still + 1; }
+        log.WriteLine($"soft, {name}: {first:0} to {last:0} of 255 in {n} pictures, greatest change between two {worst:0.0} (picture {at}) {Say(worst <= 8 && Mathf.Min(first, last) > 8 && still >= 3)}"); UnityEngine.Object.Destroy(photo);
     }
 
     static bool Inside(Rect view, Rect p) => p.xMin >= view.xMin - .5f && p.xMax <= view.xMax + .5f && p.yMin >= view.yMin - .5f && p.yMax <= view.yMax + .5f;

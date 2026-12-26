@@ -74,14 +74,14 @@ public partial class Hud
     /// <summary>The coloured edge of a card with its little marks.</summary>
     void Edge(RectTransform card, float wide, Color c)
     {
-        float h = card.sizeDelta.y; Flat(At(card, 0, 0, wide, h), c).Round(Mathf.Min(8, wide * .8f)).Foot(new Color(c.r * .72f, c.g * .35f, c.b * .5f)); float d = wide * .62f; for (int i = 0; i < 3; i++) Flat(At(card, (wide - d) / 2, h * .10f + i * d * 1.5f, d, d), A(White, i == 1 ? 1 : .6f)).Cut(d / 2);
+        float h = card.sizeDelta.y; Flat(At(card, 0, 0, wide, h), c).Round(Mathf.Min(8, wide * .8f)).Foot(c.g > .6f ? new Color(c.r * .80f, c.g * .72f, c.b * .55f) : new Color(c.r * .72f, c.g * .35f, c.b * .5f)); float d = wide * .62f; for (int i = 0; i < 3; i++) Flat(At(card, (wide - d) / 2, h * .10f + i * d * 1.5f, d, d), A(White, i == 1 ? 1 : .6f)).Cut(d / 2);
     }
     /// <summary>The thin divider of the pages: a line, thicker in the middle, three small diamonds below.</summary>
     void Divider(Transform on, float y, float w) { Flat(Box(on, new Vector2(.5f, 1), 0, -y, w, 2), Hair); Flat(Box(on, new Vector2(.5f, 1), 0, -y, 54, 5), Lead); for (int i = -1; i < 2; i++) Flat(Box(on, new Vector2(.5f, 1), i * 14, -y - 12, i == 0 ? 9 : 6, i == 0 ? 9 : 6), i == 0 ? Fire : Hair).Cut(i == 0 ? 4.5f : 3); }
     /// <summary>The star: this hero is in the team.</summary>
     void Member(Transform on, float x, float y, float s, Color c) { var star = Sign(At(on, x, y, s, s), "supporter", c); star.part = Star; }
     /// <summary>The light ground of a whole page and the board of 1920 x 1080 on it. On narrow glass the board becomes smaller.</summary>
-    RectTransform Hall(string name, out RectTransform on) { on = Whole(pages, name); Draw(Whole(on, "Ground"), page, new Rect(0, 0, 1, 1), Color.white).raycastTarget = true; var all = Box(on, Mid, 0, 0, 1920, 1080); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / 1920); return all; }
+    RectTransform Hall(string name, out RectTransform on) { on = Whole(pages, name); var ground = Draw(Whole(on, "Ground"), page, new Rect(0, 0, 1, 1), Color.white); ground.raycastTarget = true; grounds.Add(ground); var all = Box(on, Mid, 0, 0, 1920, 1080); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / 1920); return all; }
     /// <summary>The way back in the upper left corner, and the name of the page.</summary>
     RectTransform Header(RectTransform all, string place, string title, Action act) { var r = At(all, 40, 28, 118, 64); places[place] = r; Flat(r, Ink).Cut(12); Sign(At(r, 40, 13, 38, 38), "back", White); OnTap(Flat(At(r, -16, -20, 150, 104), Clear), act); Word(At(all, 184, 28, 420, 64), title, 36, Ink, dark: false); return r; }
 }

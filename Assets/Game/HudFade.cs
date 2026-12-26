@@ -1,0 +1,95 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>How the pages come and go: softly, because the step from the dark fight to the light paper would be a flash. Time does not matter here, the fight stands still behind them.
+/// The pages lie one above the other in a fixed order. A page further up comes over the one below and lets it go once it covers it; on the way back it fades away and the lower one is already there. Whatever is touched next, no page ever jumps.</summary>
+public partial class Hud
+{
+    /// <summary>Seconds a page needs to come or to go.</summary>
+    public const float Soft = .35f;
+    static readonly string[] Order = { "pause", "heroes", "hero", "team", "end" };          // from the lowest to the highest
+
+    /// <summary>One page on its way. share: 0 away, 1 fully there. going: it was made anew, this is the old one that only fades away.</summary>
+    class Leaf { public int rank; public RectTransform root; public CanvasGroup group; public float share; public bool going; }
+    readonly List<Leaf> leaves = new();              // from the lowest to the highest
+    readonly List<Slab> grounds = new(); string open = "";
+
+    /// <summary>The page that is open or coming, "" in the fight.</summary>
+    public static string Page => one ? one.open : "";
+    /// <summary>Whether a page is still coming or going.</summary>
+    public static bool Fading { get { if (one) foreach (var l in one.leaves) if (l.share > 0 && (l.share < 1 || !one.Mine(l))) return true; return false; } }
+
+    bool Mine(Leaf l) => !l.going && open != "" && Order[l.rank] == open;
+    RectTransform Root(string name) => name switch { "pause" => menu, "heroes" => gallery, "hero" => book, "team" => team, "end" => end, _ => null };
+
+    /// <summary>The time from one picture to the next, never so long that a hitch would make the page jump.</summary>
+    static float Tick => Time.captureFramerate > 0 ? 1f / Time.captureFramerate : Mathf.Min(Time.unscaledDeltaTime, 1 / 30f);
+    /// <summary>How much of a page is seen. Colours are mixed in linear light, where a little white over a dark picture already looks bright; bent like this the brightness changes evenly. Measured with the real pages: at most about 7 of 255 from one picture to the next at 60 a second, a straight line gave 16.</summary>
+    public static float Seen(float share) => Mathf.Pow(Mathf.Clamp01(share), 1.5f);
+
+    /// <summary>From now on this page is the open one. It has been made already.</summary>
+    void Show(string what)
+    {
+        open = what; bool made = false;
+        for (int i = 0; i < Order.Length; i++)
+        {
+            var root = Root(Order[i]); if (!root || leaves.Exists(l => l.root == root)) continue; made = true;
+            int at = leaves.FindIndex(l => l.rank >= i); var leaf = new Leaf { rank = i, root = root, group = root.gameObject.AddComponent<CanvasGroup>() }; root.gameObject.SetActive(false); leaves.Insert(at < 0 ? leaves.Count : at, leaf);          // below the old one of the same page
+        }
+        if (made) foreach (var l in leaves) l.root.SetAsLastSibling();
+        bool covered = false;
+        for (int i = leaves.Count - 1; i >= 0; i--)
+        {
+            var l = leaves[i]; bool mine = Mine(l); l.group.blocksRaycasts = mine;
+            if (mine) { if (covered) l.share = 1; l.group.alpha = Seen(l.share); l.root.gameObject.SetActive(true); }          // under a page that covers everything it may be there at once
+            covered |= l.share >= 1;
+        }
+        if (hint) hint.enabled = what == "hero"; Hold(what);
+        // Paper is a little darker while the light outside is low.
+        var tone = Weather.Snowing ? Color.white : new Color(.93f, .93f, .94f); grounds.RemoveAll(g => !g); foreach (var g in grounds) if (g.color != tone) g.color = tone;
+    }
+
+    void LateUpdate()
+    {
+        bool covered = false; float step = Tick / Soft; int now = Array.IndexOf(Order, open);
+        for (int i = leaves.Count - 1; i >= 0; i--)
+        {
+            var l = leaves[i]; if (l.share <= 0 && !Mine(l)) { if (l.root.gameObject.activeSelf || l.going) Away(l); continue; }
+            if (Mine(l)) { l.share = Mathf.MoveTowards(l.share, 1, step); covered = l.share >= 1; } else if (covered) l.share = 0; else if (l.going || l.rank > now) l.share = Mathf.MoveTowards(l.share, 0, step);          // one further down waits until it is covered
+            if (l.share <= 0) Away(l); else if (l.group.alpha != Seen(l.share)) l.group.alpha = Seen(l.share);
+        }
+        var hud = fight.parent.gameObject; bool see = open == "" || !covered; if (hud.activeSelf != see) hud.SetActive(see);
+    }
+
+    /// <summary>Nothing of this page is seen any more: its large pictures go, and an old one goes altogether.</summary>
+    void Away(Leaf l)
+    {
+        foreach (var x in larges) if (x.on && x.on.transform.IsChildOf(l.root)) Leave(x); l.root.gameObject.SetActive(false); if (!l.going) return;
+        larges.RemoveAll(x => !x.on || x.on.transform.IsChildOf(l.root)); leaves.Remove(l); Destroy(l.root.gameObject);
+    }
+
+    /// <summary>A page is made anew: the old one fades away above the new one, or goes at once if nobody sees it.</summary>
+    void Forget(string page, ref RectTransform it)
+    {
+        if (!it) return; var root = it; it = null; foreach (var x in larges) if (x.page == page) x.page = "old"; if (page == "hero" && hint) { hint.enabled = false; hint = null; }
+        var leaf = leaves.Find(l => l.root == root); if (leaf == null) { Destroy(root.gameObject); return; } leaf.going = true; leaf.group.blocksRaycasts = false; if (leaf.share <= 0) Away(leaf); else if (leaf.share >= 1) foreach (var g in grounds) if (g && g.transform.IsChildOf(root)) g.enabled = false;          // the new page has the same paper; a second one would shine through the cards for a moment
+    }
+
+    /// <summary>The scene is about to be loaded anew: the open page stays on the glass and fades away over the new fight.</summary>
+    public static void Part()
+    {
+        if (!one || !one.leaves.Exists(l => l.share > 0)) return; var go = one.pages.gameObject; go.transform.SetParent(null, false); DontDestroyOnLoad(go); go.GetComponent<GraphicRaycaster>().enabled = false; go.GetComponent<Canvas>().sortingOrder = 4;
+        go.AddComponent<Parting>().blur = one.blur; one.blur = null;
+    }
+
+    /// <summary>The pages of the scene before, on their way out.</summary>
+    class Parting : MonoBehaviour
+    {
+        public RenderTexture blur; CanvasGroup group; float share = 1; int wait = 3;          // the first pictures of the new scene are not finished yet
+        void Awake() => group = gameObject.AddComponent<CanvasGroup>();
+        void LateUpdate() { if (wait-- > 0) return; share -= Tick / Soft; if (share <= 0) Destroy(gameObject); else group.alpha = Seen(share); }
+        void OnDestroy() { if (blur) { blur.Release(); Destroy(blur); } }
+    }
+}
