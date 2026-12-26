@@ -22,7 +22,7 @@ public static class Glossary
         E("stun", "Stun", "star", Stun, "Unable to act. Stars and a white bar show it."),
         E("mini", "Mini stun", "hammer", Stun, "Breaks off what the other one is doing. No stars and no bar."),
         E("knock", "Knock away", "speed", Event, "Pushed back. The push itself does no damage."),
-        E("pull", "Drag", "again", Event, "Dragged to one point, unable to act on the way. The drag itself does no damage."),
+        E("pull", "Drag", "again", Event, "Pulled to one point. The drag itself does no damage."),
         E("burn", "Burn", "burn", Burn, "Loses health every second. Orange on the health bar is what it will still take."),
         E("poison", "Poison", "skull", Poison, "Loses health every second. Purple on the health bar is what it will still take."),
         // what keeps damage away
