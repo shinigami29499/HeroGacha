@@ -18,9 +18,9 @@ OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "Assets/UI/Resources/Ca
 CARD = (18, 0, 1116, 2278)                      # full width of the drawing, a little longer than it is
 HEROES = {
     "lin": dict(
-        faces=[("portrait", (400, 390, 560, 837)), ("portrait2", (330, 300, 620, 926)), ("portrait3", (230, 340, 620, 926)), ("portrait4", (300, 330, 620, 926)), ("portrait5", (280, 400, 620, 926))],
-        eyes=[("portrait", (258, 566, 894, 330)), ("portrait2", (170, 700, 1000, 369)), ("portrait3", (130, 550, 1000, 369)), ("portrait4", (170, 620, 960, 354)), ("portrait5", (170, 740, 960, 354))],
-        skill=("dome", (76, 440, 1000, 1000)), ultimate=("dragon", (350, 380, 800, 1190)),
+        faces=[("portrait", (190, 120, 600, 897)), ("portrait2", (290, 170, 560, 837)), ("portrait3", (290, 130, 600, 897)), ("portrait4", (310, 110, 600, 897)), ("portrait5", (290, 180, 560, 837))],
+        eyes=[("portrait", (140, 370, 720, 266)), ("portrait2", (205, 365, 700, 258)), ("portrait3", (190, 350, 700, 258)), ("portrait4", (310, 385, 700, 258)), ("portrait5", (205, 370, 700, 258))],
+        skill=("dome", (76, 440, 1000, 1000)), ultimate=("dragon", (200, 50, 920, 1369)),
         portrait=("portrait", (0, 0, 1152, 1995)), cards=[("rising", CARD), ("dome", CARD), ("ember", CARD), ("dragon", CARD)]),
 }
 SHEET = 1024
