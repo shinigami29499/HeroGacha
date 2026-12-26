@@ -2,19 +2,32 @@
 
 One session writes all of them: `Kit.cs` and `Celeste.cs` (skills), `Glossary.cs` (explained words). The page draws them, `WordCheck.cs` checks what they say, `BookCheck.cs` whether they fit.
 
-## Two levels, never mixed
+## Ground rules
 
-- **Explanation** (opens on press and hold): what a word means in the whole game, for every hero, enemy and future skill. Never a hero, a skill or the effect of one skill. It tells what happens, never how long, how much or how likely (owner, 27 December 2026).
-- **Skill text**: what is special here. Which effect, how much, how many, how long, where.
+Learned from Chaos Zero Nightmare (cards: the number first, one effect to a line, nothing else), Arknights (terms: "Unable to ...", plus and minus signs) and Epic Seven (states: "Unaffected by ..."). The owner chose these three on 27 December 2026; the owner's own words come before them.
 
-## Style
+**Explanation** (opens on press and hold): what a word means in the whole game.
 
-- Order: when, what, how much, how long, where. One thought to a line.
-- Short plain sentences, about 12 words at most. No flowery lines.
-- One word for one thing, the same as over the heads (`Texts.cs`). If a rule and a text disagree, the rule counts.
-- A named move, like the giant fire fist, is no general word. The skill text says in a sentence what it does.
-- "Hit" for everything that strikes, "Enemies", "All heroes", "the ally". Percent of health is always a part of the full health.
-- Damage is the usual number, before stacks and other bonuses.
+1. Only the effect, 2 to 8 words: "Unable to act." Only a word with rules of its own, like burn, gets more, four short sentences at most.
+2. Never what one sees anyway: no stars, no bars, no colours.
+3. Never how long, how much or how likely. Never a hero or a skill. (A rule of the word itself may hold a number: 5 stacks become 1 level.)
+4. Do not explain the word with itself, and give no examples.
+5. A new word only if at least two skills could use it.
+
+**Skill text**: what is special here.
+
+1. One effect, one line, in the order in which it happens.
+2. The number first, then what it is, then who gets it: "34 damage to enemies around the impact", "1 burn stack". No "deals", no "applies".
+3. The trigger stands before it, in colour, with a colon: "On hit:", "After a block:", "When it ends:".
+4. What goes up or down gets a sign: "+5% attack speed", "-40% damage taken".
+5. A state is a verb with its time: "stuns for 2.4 s". The hero is always the one who acts.
+6. Over time, always the same way: "2 damage/sec for 6 s", "heals 5 health/sec for 4 s". Never a sum the player has to divide.
+7. A chance is a number and a word: "40% evade chance".
+8. Same effect, same words, in every skill, and the same as over the heads (`Texts.cs`).
+9. How it looks does not belong here. If nobody misses a word, it goes.
+10. Nothing false. If a rule and a text disagree, the rule counts.
+
+Damage is the usual number, before stacks and other bonuses. Percent of health is always a part of the full health.
 
 ## Notation
 
@@ -42,6 +55,7 @@ One session writes all of them: `Kit.cs` and `Celeste.cs` (skills), `Glossary.cs
 | `leech` | Life steal | | `weak` | Lowest health |
 | `revive` | Revive | | `pull` | Drag, to one point |
 | `more` | More damage | | `regen` | Healing, bit by bit |
+| `push` | Push away, nobody falls | | `point` | Weak point: always critical |
 
 Immune and invulnerable are two things. Always say to what somebody is immune: "immune to stuns".
 
@@ -54,7 +68,7 @@ Each icon shows the name and the explanation of its word (`Glossary.Of`). How st
 | State | Mark | From today |
 |---|---|---|
 | Bad: Stun | `stun` | dome, slam, fist, Celeste's skills, lightning |
-| Bad: Burn | `burn` | Dragon Flame, fireballs |
+| Bad: Burn, with its level | `burn` | Rising Flame, Ember Step, Dragon Flame, fireballs |
 | Bad: Poison | `poison` | nobody yet |
 | Good: Stacks, with their number | `stacks` | Rising Flame |
 | Good: More damage | `more` | Rising Flame, Last Ember, Dragon Blessing |
@@ -63,20 +77,23 @@ Each icon shows the name and the explanation of its word (`Glossary.Of`). How st
 | Good: Life steal | `leech` | Last Ember |
 | Good: Block | `block` | Fire Dome, Sanctuary |
 | Good: Invulnerable | `safe` | Unbroken Vow |
-| Good: Immune | `immune` | Fire Dome, to knock away |
+| Good: Immune | `immune` | Fire Dome, to push and knock away |
 | Good: Healing | `regen` | Fire Dome, Return to Light |
 
 No icon: mini stun, knock away and drag are over at once; Gentle Flame is always on.
 
 ## Good and bad
 
-- Bad explanation: "Stacks: every hit adds one, up to 12. Together +60% attack speed." That is one skill of Lin's.
-  Good: "The same effect added up. The skill says how often, and when they are lost."
-- Bad explanation: "Unable to act for 1.6 s." The time stands in the skill text.
-  Good: "Unable to act."
-- Bad skill text: "Stuns and burns everybody around." How long, how far?
-  Good: "Enemies around the impact take 34 damage. They are stunned for 2.4 s and burn for 4 s, 6 health a second."
-- Bad: "resistance and healing for 8 s". Good: "for 8 s: 30% less damage taken, heals 2% every second".
+| Bad | Good |
+|---|---|
+| Stands dizzy and cannot act. Stars and a white bar show it. | Unable to act. |
+| Not affected by what the skill names, for example a stun. | Unaffected by the named effect. |
+| Unable to act for 1.6 s. (in an explanation) | Unable to act. |
+| Stacks: every hit adds one, up to 12. (one skill of Lin's) | The same effect, added up. |
+| Burns for 6 s, 2 health a second. | 1 burn level: 2 damage/sec for 6 s. |
+| Heals 20 health in 4 s. | Heals 5 health/sec for 4 s. |
+| Enemies around the impact take 34 damage. They are stunned for 2.4 s. | 34 damage to enemies around the impact. Stuns for 2.4 s. |
+| 30% less damage taken | -30% damage taken |
 
 ## A new hero
 
