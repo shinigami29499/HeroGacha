@@ -7,6 +7,8 @@ public class Flames : MonoBehaviour
     class Limb { public Transform bone, joint; public float heat, reach; public readonly List<(Vector3 at, float age)> way = new(); public Mesh mesh; public float own, pull; }          // pull: 0..1 drawn long by a dive or a dash
 
     const float Life = .30f; const int Fine = 3;
+    /// <summary>How much of the body's own way the flames go along with: a dash alone does not pull them long, a dive does.</summary>
+    public float Drag = .72f;
     readonly List<Limb> limbs = new(); Vector3 step, before; bool left;
     readonly List<Vector3> v = new(), way = new(); readonly List<Vector2> uv = new(), more = new(); readonly List<int> tri = new(); readonly List<float> old = new();
 
@@ -20,7 +22,7 @@ public class Flames : MonoBehaviour
     /// <summary>After the pose of this picture is final. striking: the limb that hits, or null; fists: how strongly the fists burn; feet: the same for the feet; steps: quick steps burn the floor.</summary>
     public void Show(Transform striking, float fists, float feet, bool steps, Color tone)
     {
-        float dt = Time.deltaTime, near = 1 - FollowCam.Closeup; var drag = (transform.position - before) * .72f;          // a dash alone does not pull the flames long
+        float dt = Time.deltaTime, near = 1 - FollowCam.Closeup; var drag = (transform.position - before) * Drag;
         for (int i = 0; i < limbs.Count; i++)
         {
             var l = limbs[i]; float want = l.bone == striking || l.joint == striking ? 1 : i < 2 ? fists : feet; l.heat = Mathf.MoveTowards(l.heat, want * near, dt * (want > l.heat ? 9 : 3.5f));

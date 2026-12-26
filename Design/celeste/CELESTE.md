@@ -38,4 +38,4 @@ She can be brought back by another healer, not by herself.
 
 ## Where her picture comes from
 
-`D:/AnimeArt/out/p-liorah-11.png`, painted on this PC with `D:/AnimeArt/paint.py`, job `p-liorah` in `heroes.json`, seed 11, model Animagine XL 4.0. It was first a hero called Liorah for another game of the owner. `fine-p-liorah-11.png` is the same picture in 1248 x 1824. In the same folder lie more pictures of her (`c-`, `a-`, `r-`, `z-`, `b-liorah`) and of an archer, a knight, a swordswoman and a mage in the same style.
+`D:/AnimeArt/out/p-liorah-11.png`, painted on this PC with `D:/AnimeArt/paint.py`, job `p-liorah` in `D:/AnimeArt/jobs/heroes.json`, seed 11, model Animagine XL 4.0. It was first a hero called Liorah for another game of the owner. `fine-p-liorah-11.png` is the same picture in 1248 x 1824. More pictures of her lie in `D:/AnimeArt/Gallery/Heroes/Celeste, healer`; an archer, a knight, a swordswoman and a mage in the same style lie beside her folder.

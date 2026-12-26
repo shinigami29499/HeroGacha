@@ -662,11 +662,14 @@ public class Fx : MonoBehaviour
         Roll(one.dust, at + Vector3.up * .06f, way * .8f + Vector3.up * .25f, count, .10f, new Color(.72f, .64f, .66f), 1.1f);
     }
 
-    class Guard { public Hero who; public float struck, left; public Vector3 met; }
+    class Guard { public Hero who; public bool still; public float struck, left; public Vector3 met, at; }
     readonly System.Collections.Generic.List<Guard> guards = new(); Material far_, near_;
 
     /// <summary>The barrier rises around her as long as the guard is up (or for some seconds): plates of cooled lava with runes catch fire one after the other, flames stand on the edge. It flares where it is hit and breaks into its plates at the end.</summary>
-    public static void Shield(Hero h, float seconds = 0) { if (!one) return; var g = one.guards.Find(x => x.who == h); if (g != null) { g.left = Mathf.Max(g.left, seconds); return; } one.StartCoroutine(one.Shine(h, seconds)); }
+    public static void Shield(Hero h, float seconds = 0) { if (!one) return; var g = one.guards.Find(x => x.who == h && (!x.still || h.Firm)); if (g != null) { g.left = Mathf.Max(g.left, seconds); return; } one.StartCoroutine(one.Shine(h, seconds)); }
+
+    /// <summary>Only for checks: where the dome of this one is drawn.</summary>
+    public static bool DomeAt(Hero h, out Vector3 at) { var g = one ? one.guards.FindLast(x => x.who == h) : null; at = g != null ? g.at : default; return g != null; }
 
     static readonly int HitAt = Shader.PropertyToID("_HitAt"), Turn = Shader.PropertyToID("_Side");
 
@@ -677,10 +680,10 @@ public class Fx : MonoBehaviour
         Solid(flash, Flash, at + Vector3.up * 1.0f + FollowCam.Near * .9f, FollowCam.View, 1.5f, .20f, Color.red, .3f, whole: 1);
         while (apart < 1)
         {
-            float dt = Time.deltaTime; age += dt; g.left -= dt; bool held = h && h.Alive && (h.Guarding || g.left > 0 || g.struck > .3f || age < .85f) && apart == 0;
+            float dt = Time.deltaTime; age += dt; g.left -= dt; g.still |= h && h.Firm; bool held = h && h.Alive && (h.Firm || !g.still && (g.left > 0 || g.struck > .3f || age < .85f)) && apart == 0;          // still: its hero stood firm in it, so it stays where it is and breaks as soon as she is free
             if (held || up < 1) up = Mathf.MoveTowards(up, 1, dt * 3.4f);
             else { if (apart == 0) { Flakes(at + Vector3.up * .7f, Vector3.up * .6f, Color.red, loud ? 22 : 8, .9f); for (int i = 0; i < (loud ? 6 : 2); i++) { float w = i * 1.05f + own; Curl(at + new Vector3(Mathf.Cos(w) * .95f, .2f, Mathf.Sin(w) * .95f), .6f); if (loud) Puffs(at + new Vector3(Mathf.Cos(w) * .8f, .5f, Mathf.Sin(w) * .8f), 1, .13f); } } apart = Mathf.MoveTowards(apart, 1, dt * 2.1f); }
-            g.struck = Mathf.MoveTowards(g.struck, 0, dt * 2.6f); if (h && apart == 0) at = h.transform.position; turn += (10 + 90 * g.struck) * dt * side;
+            g.struck = Mathf.MoveTowards(g.struck, 0, dt * 2.6f); if (h && apart == 0 && !(g.still && !h.Firm)) at = h.transform.position; g.at = at; turn += (10 + 90 * g.struck) * dt * side;
             float r = 1.10f * (1 + .06f * g.struck), high = 1.50f * (1 + .04f * g.struck);
             look.SetVector(Age, new Vector4(up, own, apart, g.struck)); look.SetVector(HitAt, g.met); Marks.Dome(circle, at, r, up, apart, g.struck, g.met); var place = Matrix4x4.TRS(at, Quaternion.Euler(0, turn, 0), new Vector3(r, high, r));
             Graphics.DrawMesh(plates, place, far_, 0, null, 0, look, false, false); Graphics.DrawMesh(plates, place, near_, 0, null, 0, look, false, false);
@@ -730,7 +733,7 @@ public class Fx : MonoBehaviour
         if (!one) return;
         one.sparks.transform.SetPositionAndRotation(at, Quaternion.LookRotation(away));
         one.sparks.Emit(new ParticleSystem.EmitParams { startColor = perfect ? new Color(1, .8f, .4f) : new Color(.7f, .9f, 1) }, perfect ? 34 : 14);
-        var g = who ? one.guards.Find(x => x.who == who) : null; bool cold = g == null;
+        var g = who ? one.guards.FindLast(x => x.who == who) : null; bool cold = g == null;
         if (g != null)
         {
             var mid = who.transform.position + Vector3.up * .3f; var out_ = (at - mid).normalized; if (out_.y < .1f) out_.y = .35f; out_.Normalize(); at = mid + Vector3.Scale(out_, new Vector3(1.10f, 1.2f, 1.10f)); g.struck = 1; g.met = at;
