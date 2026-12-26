@@ -212,7 +212,7 @@ public class Hero : Ranked
         var way = Aim; var s = Strong(new Strike { damage = damage, freeze = .05f, push = wide > 0 ? 3 : 1.6f, weight = 0 }); float own = Random.Range(0, 50f);
         for (float t = 0; t < 1.6f; t += Time.deltaTime)
         {
-            if (foe && foe.Alive) way = (foe.transform.position + Vector3.up * .7f - at).normalized;
+            if (foe && foe.Alive) way = (foe.transform.position + Vector3.up * .7f - at).normalized; else { way = (way + Vector3.down * (2.5f * Time.deltaTime)).normalized; if (at.y < .08f) { Fx.Land(at, Tone, size); yield break; } }          // its target has fallen: it comes down
             at += way * (speed * Time.deltaTime); Fx.Comet(at, way, size, own);
             if (foe && foe.Alive && (foe.transform.position + Vector3.up * .7f - at).magnitude < .30f + speed * Time.deltaTime)
             {
@@ -268,17 +268,18 @@ public class Hero : Ranked
         for (int round = 0; round < 3; round++)
         {
             var foe = Pick(); var dir = foe ? Flat(foe.transform.position - transform.position).normalized : Aim; Face(dir);
-            for (int i = -3; i <= 3; i++) StartCoroutine(Arrow(Quaternion.AngleAxis(i * 9 + (round - 1) * 4, Vector3.up) * dir)); FollowCam.Kick(.08f); yield return new WaitForSeconds(.22f);
+            for (int i = -3; i <= 3; i++) StartCoroutine(Arrow(Quaternion.AngleAxis(i * 9 + (round - 1) * 4, Vector3.up) * dir, i % 3 == 0)); FollowCam.Kick(.08f); yield return new WaitForSeconds(.22f);
         }
-        IEnumerator Arrow(Vector3 dir)
+        IEnumerator Arrow(Vector3 dir, bool trace)          // trace: only some leave a mark, 21 would be too many
         {
             var at = transform.position + dir * .5f + Vector3.up * .75f; var met = new HashSet<Fighter>(); float own = Random.Range(0, 50f); var s = Strong(new Strike { damage = 9, freeze = .04f, push = 2.6f, weight = 0 });
             for (float t = 0; t < .62f; t += Time.deltaTime)
             {
-                at += dir * (14 * Time.deltaTime); Fx.Comet(at, dir, .13f, own);
+                at += dir * (14 * Time.deltaTime); Fx.Comet(new Vector3(at.x, Mathf.Lerp(at.y, .08f, Mathf.InverseLerp(.40f, .62f, t)), at.z), dir, .13f, own);
                 foreach (var f in All.ToArray()) if (f is Foe && f.Alive && !met.Contains(f) && Flat(f.transform.position - at).magnitude < .55f) { met.Add(f); f.Hurt(this, s, at); }
                 yield return null;
             }
+            if (met.Count == 0 && trace) Fx.Land(at, Tone, .10f);
         }
     }
 
