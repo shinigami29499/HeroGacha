@@ -88,9 +88,9 @@ public static class BookCheck
         IEnumerator Until(Func<bool> done, float seconds) { float t = Time.realtimeSinceStartup; int i = 0; while (!done() && (Time.realtimeSinceStartup - t < seconds || i < 30)) { i++; yield return null; } }
         foreach (var job in Hud.Heroes)
         {
-            Hud.Turn(job); yield return null; var f = Hud.Films("hero"); if (f.file == "") { log.WriteLine($"moving card, {Hud.Shown}: no video, the drawing stays"); continue; }
+            Hud.Turn(job); yield return null; var f = Hud.Films("hero"); if (f.file == "") { log.WriteLine($"moving card, {Hud.Shown}: no video, the drawing stays{(Hud.Broken == "" ? "" : ", given up: " + Hud.Broken + " WRONG")}"); continue; }
             float t = Time.realtimeSinceStartup; yield return Until(() => Hud.Films("hero").seen == 1, 6); t = Time.realtimeSinceStartup - t; f = Hud.Films("hero"); long at = f.frame; yield return Until(() => Hud.Films("hero").frame > at + 5, 3); long then = Hud.Films("hero").frame; yield return Until(() => Hud.Films("hero").held == 1 && !Hud.Fading, 3); f = Hud.Films("hero");
-            log.WriteLine($"moving card, {Hud.Shown}: {f.file}, over the drawing after {t:0.0} s, picture {at} then {then}, time scale {Time.timeScale}, in memory {f.held} {Say(f.seen == 1 && then > at && f.held == 1)}");
+            log.WriteLine($"moving card, {Hud.Shown}: {f.file}, over the drawing after {t:0.0} s, picture {at} then {then}, time scale {Time.timeScale}, in memory {f.held}{(Hud.Broken == "" ? "" : ", given up: " + Hud.Broken)} {Say(f.seen == 1 && then > at && f.held == 1)}");
         }
         touch("back"); yield return Until(() => !Hud.Fading && Hud.Films("heroes").held <= 1, 3); var g = Hud.Films("heroes"); Hud.Open("pause"); yield return Until(() => !Hud.Fading && Hud.Films("pause").held == 0, 3); yield return null; int left = 0; foreach (var x in Resources.FindObjectsOfTypeAll<RenderTexture>()) if (x.name == "Film") left++;
         log.WriteLine($"moving card, gallery: {(g.file == "" ? "none" : g.file)}, in memory {g.held}; after closing {Hud.Films("pause").held}, pictures left {left} {Say(g.held <= 1 && Hud.Films("pause").held == 0 && left == 0)}"); Hud.Open("hero"); yield return null;
