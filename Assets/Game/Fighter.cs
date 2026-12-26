@@ -23,7 +23,7 @@ public class Fighter : MonoBehaviour
     protected float clock;                            // second inside that clip
     protected bool landed;
 
-    Strike strike;
+    protected Strike strike;
     float freeze, stun, fall;
     Vector3 push;
     protected Fighter target;                         // whom the attack is meant for
@@ -211,7 +211,7 @@ public class Fighter : MonoBehaviour
             hips.SetPositionAndRotation(transform.position + q * (hips.position - transform.position), q * hips.rotation);
         }
         bool up = move != null && strike.hop > 0 && held < strike.hold;
-        if (!up) lift = Mathf.Max(0, lift - dt * 3.2f); else if (!landed) { float r = raised / strike.windup; lift = strike.hop * (strike.art == Art.Phoenix ? r < .86f ? Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.22f, .62f, r)) : 1 - Mathf.Pow(Mathf.InverseLerp(.86f, 1, r), 2) : Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.35f, 1, r))); }          // a slam hangs in the air and falls at once
+        if (landed && strike.art == Art.Phoenix) lift = 0; else if (!up) lift = Mathf.Max(0, lift - dt * 3.2f); else if (!landed) { float r = raised / strike.windup; lift = strike.hop * (strike.art == Art.Phoenix ? r < .86f ? Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.22f, .62f, r)) : 1 - Mathf.Pow(Mathf.InverseLerp(.86f, 1, r), 2) : Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.35f, 1, r))); }          // a slam hangs in the air and falls at once
         Nod(hips.position.y - transform.position.y);
         Stage(hips);
 
@@ -332,7 +332,7 @@ public class Fighter : MonoBehaviour
     protected virtual Color Tone => new(.95f, .1f, .16f);
 
     bool skipped, smear, cut, echo;
-    float raised;                                     // seconds since the attack began
+    protected float raised;                                     // seconds since the attack began
     const float Approach = .46f;                      // seconds of the recording that lead up to a flowing blow
     const float Hold = .82f, Ahead = .03f;            // share of the wind-up spent in the raised pose; seconds of the clip left after the skip
 

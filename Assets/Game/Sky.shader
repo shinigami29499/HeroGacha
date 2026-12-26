@@ -29,7 +29,7 @@ Shader "Game/Sky"
                 float2 s = at - float2(.42 - _Pan.x * .045, 1.02); float d = length(s);
                 c += half3(.65, .26, .08) * exp(-d * d * 1.6); c = lerp(c, half3(1.45, 1.02, .52), smoothstep(.405, .40, d));
                 c = Layer(c, float2((at.x + _Pan.x * .09) / 6.2 + .37 + t * .0021, (h - .42) / 1.5), half3(.12, .055, .16), half3(.27, .10, .21), half3(.86, .33, .24));
-                c *= 1 - _Dim * .8;
+                c *= 1 - _Dim * .8; c = lerp(c, (dot(c, .33) * .7 + c * .3) * half3(.62, .14, .24), _Night * .9);
                 if (_Impact > .5) c = ImpactBack * (.25 + dot(c, .6));
                 return half4(c, 1);
             }

@@ -26,8 +26,8 @@ public class Hero : Fighter
     float running;                                    // seconds she has been running
 
     // Skill 4: from high in the air both fists into the floor.
-    static readonly Strike Slam = new() { name = "hit2", pose = "slam", windup = .80f, hold = .42f, recover = .5f, freeze = .12f, hop = .95f, heavy = true, stay = true, weight = 3, art = Art.Phoenix };
-    static readonly Strike Blaze = new() { damage = 34, freeze = .16f, push = 3, weight = 3 };
+    static readonly Strike Slam = new() { name = "hit2", pose = "slam", windup = 1.08f, hold = .62f, recover = .5f, freeze = .14f, hop = 1.75f, heavy = true, stay = true, weight = 3, art = Art.Phoenix };
+    static readonly Strike Quake = new() { damage = 34, freeze = .16f, push = 3, weight = 3 };
 
     // Counter attacks. After stepping aside: a crescent flies at the enemy. Out of the dome: the floor breaks open in front of her.
     static readonly Strike WaveKick = new() { name = "hit6", windup = .2f, hold = .18f, recover = .4f, damage = 9, freeze = .05f, push = 4, heavy = true, stay = true, weight = 1, art = Art.Wave };
@@ -119,8 +119,8 @@ public class Hero : Fighter
         if (s.art == Art.Phoenix)
         {
             var at = transform.position + Aim * .5f + Vector3.up * .55f;
-            Fx.PhoenixHit(at, Aim, Tone);
-            Slams++; FollowCam.Kick(.55f); Fx.Dust(transform.position, Aim, 14); var hard = Blaze; hard.damage *= Might;
+            Fx.Quake(at, Right ? 1 : -1, Tone); Fx.Slow(.30f, .32f);
+            Slams++; FollowCam.Kick(.75f); Fx.Dust(transform.position, Aim, 14); var hard = Quake; hard.damage *= Might;
             foreach (var f in All.ToArray())
                 if (f is Foe && f.Alive && Flat(f.transform.position - at).magnitude < SlamWide)
                 {
@@ -233,12 +233,35 @@ public class Hero : Fighter
 
     System.Collections.IEnumerator Scene()
     {
-        const float seconds = .95f; float side = Right ? 1 : -1;
-        Fine(true); Fx.Slow(.12f, seconds); FollowCam.Close(this, seconds);
-        Fx.Phoenix(transform.position - Aim * .35f, side * 2f, seconds + .30f, Tone);
-        for (float t = 0; t < seconds + .15f && Alive; t += Time.unscaledDeltaTime) yield return null;
-        Fine(false);
+        // 1 night falls, flames climb around her; 2 wings of fire burst from her back; 3 the phoenix raises its head behind her; then the cut.
+        const float seconds = 2.2f; float side = Right ? 1 : -1, own = Random.Range(0, 50f); bool open = false; float Ease(float a, float b, float t) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, t));
+        var chest = GetComponent<Animator>().GetBoneTransform(HumanBodyBones.UpperChest); if (!chest) chest = GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Chest);
+        Fine(true); Fx.Slow(.09f, seconds); FollowCam.Zoom = 1; FollowCam.Close(this, seconds); Fx.Night = 1;
+        for (float t = 0; t < seconds && Alive; t += Blaze.Real)
+        {
+            FollowCam.Zoom = 1 + 1.30f * Ease(.50f, 1.25f, t) - .12f * Ease(1.6f, 2.2f, t); var back = -FollowCam.Near;
+            for (int i = 0; i < 5; i++) Blaze.Spiral(transform.position, 2.0f, .62f, .30f, .12f, i * 1.257f + t * 6.5f, 1.15f, .075f, 1, 1, own + i * 6, Ease(1.0f, 1.5f, t), false, .92f * Ease(.30f, 1.3f, t), Mathf.Max(.02f, Ease(0, .60f, t)));
+            if (t > .50f)
+            {
+                if (!open) { open = true; FollowCam.Kick(.35f); Blaze.Wall(transform.position, .3f, 2.6f, .7f, 26, .09f * .9f, false); }
+                float spread = Mathf.Clamp01((t - .50f) / .28f) - 1; spread = 1 + 2.6f * spread * spread * spread + 1.6f * spread * spread;
+                var f = Blaze.Flap.Mix(Blaze.Flap.Shut, Blaze.Flap.Beat((t - .62f) * 4.6f, 20, 16), spread); float shown = Ease(1.0f, 1.5f, t);
+                Blaze.Bird(chest.position + back * (.55f + .1f * shown) + Vector3.up * (-.12f + .26f * shown), FollowCam.View, .80f + .22f * Ease(.5f, 1.5f, t), side, f, shown, 1, own + 40);
+            }
+            yield return null;
+        }
+        Fine(false); FollowCam.Zoom = 1; FollowCam.Wide = 3.4f;
+        // In the air she is the heart of the phoenix; it folds its wings and dives with her.
+        while (Alive && slamming && move != null && !landed)
+        {
+            float r = raised / strike.windup, dive = Ease(.80f, .90f, r); var f = Blaze.Flap.Mix(Blaze.Flap.Beat(r * 13, 26, 14), Blaze.Flap.Dive, dive);
+            Blaze.Bird(chest.position - FollowCam.Near * .25f, FollowCam.View * Quaternion.Euler(0, 0, -side * 62 * dive), .95f, side, f, 1, 1, own + 40); yield return null;
+        }
+        for (float t = 0; t < 1.5f; t += Time.deltaTime) yield return null;
+        Fx.Night = 0;
     }
+
+    float wings; Transform spine;                     // 0..1: at full strength of skill 1 she carries small wings of fire
 
     Flames flames;
 
@@ -248,6 +271,9 @@ public class Hero : Fighter
         if (!flames) { flames = gameObject.AddComponent<Flames>(); flames.Wake(GetComponent<Animator>()); }
         bool calm = move == null && (Foe.Left == 0 || !Alive), quick = move != null || current == "dodge", run = current == "run" && move == null;
         flames.Show(move != null && clock < move.impact + .22f ? Limb(move) : null, calm ? 0 : move != null || Guarding ? .30f : .22f, quick ? .22f : run ? .20f : 0, quick || run && !calm, Tone);
+        wings = Mathf.MoveTowards(wings, Stacks == Most && Alive && !slamming && !calm && FollowCam.Closeup < .02f ? 1 : 0, Time.deltaTime * 4); if (wings <= 0) return;
+        if (!spine) spine = GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Chest);
+        var f = Blaze.Flap.Mix(Blaze.Flap.Shut, Blaze.Flap.Beat(Time.time * 6, 15, 20), wings); for (int s = -1; s < 2; s += 2) Blaze.Wing(spine.position - FollowCam.Near * .16f + Vector3.up * .05f, FollowCam.View, .44f * wings, s, f, .9f, 5 + s);
     }
 
     /// <summary>Only for checks: skill 4 is ready.</summary>
