@@ -30,10 +30,10 @@ public partial class Hud
         Large best = null; string name = Kit.Of(shown).hero;
         if (broken.Count < 2) foreach (var l in larges) if (l.film && l.page == page && l.held && !broken.Contains(l.loop) && (best == null || l.hero == name && best.hero != name) && (reel?.file == l.loop || Resources.Load<VideoClip>(l.loop))) best = l;
         if (best != null && reel?.file == best.loop) return; if (reel != null) { reel.player.Pause(); spent.Add(reel); reel = null; }
-        if (best != null && !Saving) reel = Start(best.loop);
+        if (best != null && !Saving) reel = Thread(best.loop);
     }
 
-    Reel Start(string file)
+    Reel Thread(string file)
     {
         var clip = Resources.Load<VideoClip>(file); var r = new Reel { file = file, clip = clip, into = new RenderTexture((int)clip.width, (int)clip.height, 0) { name = "Film" } };
         var go = new GameObject("Film"); go.transform.SetParent(transform, false); var p = r.player = go.AddComponent<VideoPlayer>(); p.playOnAwake = false; p.source = VideoSource.VideoClip; p.clip = clip; p.audioOutputMode = VideoAudioOutputMode.None; p.isLooping = true; p.skipOnDrop = true; p.waitForFirstFrame = true;
