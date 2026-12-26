@@ -1,3 +1,6 @@
+# Art storage
+Finished art lies in `Storage`, one folder per hero (first: `red-hero`). The owner asks for it by name; how to put it back: `Storage/README.md`. Never change stored files, only copy them out.
+
 # Current direction (26 December 2026): playable 2D side-view fight with 3D bodies
 The owner said "Yes, playable 3D": a controllable hero (run, dodge, four-hit combo, finisher), touch controls. First only a test of whether it feels good.
 - Code: `Assets/Game`; one-click setup: `Assets/Editor/Setup.cs` (menu Game / Build test fight). It runs: hero, enemy, combo, finisher, hits, hair springs, camera, touch buttons were checked by picture in the editor.

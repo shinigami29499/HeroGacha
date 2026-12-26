@@ -25,3 +25,6 @@
 # Sources of our hero, kept beside the project
 /hero.vroid
 /hero.vrm
+
+# VRoid sources in the art storage: on this PC only
+/Storage/*/source/
