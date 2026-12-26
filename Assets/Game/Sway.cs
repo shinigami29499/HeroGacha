@@ -10,7 +10,7 @@ public class Sway : MonoBehaviour
         public Transform bone;
         public Quaternion rest;
         public Vector3 axis, tip, last;               // axis: rest direction to the tip in bone space
-        public float length, stiff;
+        public float length, stiff, hang;             // hang: how much cloth falls straight down instead of following the thigh
     }
 
     readonly List<Link> links = new();
@@ -33,12 +33,12 @@ public class Sway : MonoBehaviour
         {
             string n = c.name.ToLowerInvariant();
             bool hair = n.Contains("hair") || n.Contains("tail") || n.Contains("ribbon"), cloth = n.Contains("skirt");
-            if (!human.Contains(c) && (hair || cloth))
+            if (!human.Contains(c) && (hair || cloth) && !n.Contains("_end"))
             {
                 var tip = c.childCount > 0 ? c.GetChild(0).localPosition : c.localPosition;
                 if (tip.sqrMagnitude > 1e-8f)
                 {
-                    var l = new Link { bone = c, rest = c.localRotation, axis = tip.normalized, stiff = cloth ? 140 : 70 };
+                    var l = new Link { bone = c, rest = c.localRotation, axis = tip.normalized, stiff = cloth ? 140 : 70, hang = !cloth ? 0 : n.Contains("0_") && !n.Contains("coat") ? .25f : .75f };
                     l.length = c.TransformVector(tip).magnitude;
                     l.tip = l.last = c.TransformPoint(tip);
                     links.Add(l);
@@ -63,7 +63,9 @@ public class Sway : MonoBehaviour
             l.bone.localRotation = l.rest;
             l.tip = Vector3.Lerp(l.tip, carry.MultiplyPoint3x4(l.tip), along); l.last = Vector3.Lerp(l.last, carry.MultiplyPoint3x4(l.last), along);
             var root = l.bone.position;
-            var want = root + l.bone.TransformDirection(l.axis) * l.length;
+            var way = l.bone.TransformDirection(l.axis);
+            if (l.hang > 0) way = Vector3.Slerp(way, (Vector3.down + new Vector3(way.x, 0, way.z) * .35f).normalized, l.hang);
+            var want = root + way * l.length;
             var speed = (l.tip - l.last) * Mathf.Exp(-9 * dt);
             l.last = l.tip;
             var p = l.tip + speed + ((want - l.tip) * l.stiff + Vector3.down * 7) * dt * dt;

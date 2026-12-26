@@ -28,7 +28,8 @@ public static class Setup
         Directory.CreateDirectory(Out);
         AssetDatabase.Refresh();
         Pipeline();
-        var hero = FindHero();
+        var hero = Vrm.Load(Out);
+        if (hero) Chibi.SizesForOwnHero(); else hero = FindHero();
         if (!hero) { Debug.LogError("No humanoid hero found. Import one first (Asset Store: Unity-Chan! Model)."); return; }
         original = hero; hero = Chibi.Make(hero, Out);
         Skeleton();
@@ -274,6 +275,7 @@ public static class Setup
             r.sharedMaterials = r.sharedMaterials.Select(old =>
             {
                 if (!old) return null;
+                if (Vrm.Owns(old)) return Mat($"{name}-{old.name}", "Game/Toon", m => Vrm.Colour(m, old.name, Vrm.Picture(old), foe));
                 var tex = Picture(original, old);
                 bool iris = Regex.IsMatch(old.name, "^eye_[LR]"), lash = Regex.IsMatch(old.name, "eyeline");
                 bool cut = iris || Regex.IsMatch(old.name + old.shader.name, "eyelash|eyeline|cheek|blush|transparent|cutout", RegexOptions.IgnoreCase);

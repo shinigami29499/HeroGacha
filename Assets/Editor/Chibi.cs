@@ -10,8 +10,15 @@ using UnityEngine;
 public static class Chibi
 {
     // Length along the bone and thickness across it, compared with the original.
-    const float Head = 1.32f, Hair = 1.02f, Hand = 1.25f, Foot = 1.2f;
-    static readonly Vector2 Torso = new(.95f, 1.02f), Neck = new(.45f, .95f), Shoulder = new(.86f, .95f), Arm = new(.76f, 1.14f), Leg = new(.56f, 1.12f);
+    // The first set fits Unity-chan. Our own hero is taller and has a smaller head, so she needs more.
+    static float Head = 1.32f, Hair = 1.02f, Hand = 1.25f, Foot = 1.2f;
+    static Vector2 Torso = new(.95f, 1.02f), Neck = new(.45f, .95f), Shoulder = new(.86f, .95f), Arm = new(.76f, 1.14f), Leg = new(.56f, 1.12f);
+
+    public static void SizesForOwnHero()
+    {
+        Head = 1.7f; Hair = 1.5f; Hand = 1.3f; Foot = 1.2f;
+        Torso = new(.9f, 1.04f); Neck = new(.4f, 1); Shoulder = new(.86f, .95f); Arm = new(.68f, 1.14f); Leg = new(.42f, 1.16f);
+    }
 
     class Part
     {
@@ -84,6 +91,12 @@ public static class Chibi
                 AssetDatabase.AddObjectToAsset(mesh, path);
                 if (skin) skin.sharedMesh = mesh; else filter.sharedMesh = mesh;
             }
+            // Our own hero's face is one skinned mesh. It gets the same treatment, but milder: she stays a grown-up.
+            foreach (var r in skins.Where(r => r.name == "Face"))
+            {
+                r.sharedMesh.vertices = r.sharedMesh.vertices.Select(v => r.transform.InverseTransformPoint(skull.position + OwnFace((r.transform.TransformPoint(v) - skull.position) / Head) * Head)).ToArray();
+                Round(r.sharedMesh);
+            }
             AssetDatabase.SaveAssets();
             var head = body.GetBoneTransform(HumanBodyBones.Head);
             float top = skins.SelectMany(r => r.sharedMesh.vertices.Select(v => r.transform.TransformPoint(v).y))
@@ -122,6 +135,18 @@ public static class Chibi
         float low = Mathf.Max(0, line - p.y);
         p.x *= 1 + .16f * Mathf.SmoothStep(0, 1, low / .045f) * Mathf.SmoothStep(0, 1, (p.z + .06f) / .06f);
         p.y += low * .3f;
+        return p;
+    }
+
+    /// <summary>Eyes a little bigger, chin a little higher. In metres of the original head, seen from the head bone.</summary>
+    static Vector3 OwnFace(Vector3 p)
+    {
+        float front = Mathf.SmoothStep(0, 1, (p.z - .01f) / .03f);
+        var d = new Vector2(Mathf.Abs(p.x) - .045f, p.y - .052f);
+        float r = new Vector2(d.x / .06f, d.y / .055f).sqrMagnitude, grow = r < 1 ? (1 - r) * (1 - r) * front : 0;
+        p.x += Mathf.Sign(p.x) * d.x * .28f * grow;
+        p.y += d.y * .6f * grow;
+        p.y += Mathf.Max(0, .03f - p.y) * .28f;
         return p;
     }
 

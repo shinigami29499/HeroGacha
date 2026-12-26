@@ -9,6 +9,7 @@ Shader "Game/Toon"
         _Accent ("Colour that replaces strong colours", Color) = (.8,.08,.12,1)
         _Plain ("Colour that replaces white and grey", Color) = (.3,.31,.37,1)
         _Grade ("How much is recoloured", Range(0,1)) = 0
+        _Dye ("Only red cloth takes the accent colour", Range(0,1)) = 0
         _Rim ("Edge light", Color) = (.9,.95,1,1)
         _Void ("Void body with glowing cracks", Range(0,1)) = 0
         [HDR] _Crack ("Crack glow", Color) = (.1,1.6,1.4,1)
@@ -31,7 +32,7 @@ Shader "Game/Toon"
         #include "Noise.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         CBUFFER_START(UnityPerMaterial)
-        float4 _BaseMap_ST; half4 _Tint, _Shade, _Accent, _Plain, _Rim, _Crack; half _Grade, _Void, _Dense, _Windows, _Eye, _Fighter, _Cutoff, _Line, _Face, _Cover, _Shine; float _Front;
+        float4 _BaseMap_ST; half4 _Tint, _Shade, _Accent, _Plain, _Rim, _Crack; half _Grade, _Dye, _Void, _Dense, _Windows, _Eye, _Fighter, _Cutoff, _Line, _Face, _Cover, _Shine; float _Front;
         CBUFFER_END
 
         // Fighters are drawn as if they were a flat picture standing at z = 0: parts nearer to the camera do not get bigger.
@@ -48,6 +49,8 @@ Shader "Game/Toon"
         half3 Recolour(half3 c)
         {
             half top = max(c.r, max(c.g, c.b)), low = min(c.r, min(c.g, c.b)), light = dot(c, half3(.3, .55, .15));
+            half red = smoothstep(.4, .6, (c.r - max(c.g, c.b)) / max(c.r, .01)) * _Dye;
+            c = lerp(c, _Accent.rgb * (.35 + c.r * 1.3), red);
             half strong = smoothstep(.25, .6, (top - low) / max(top, .01));
             return lerp(c, lerp(_Plain.rgb * light, _Accent.rgb * (.25 + top * .85), strong), _Grade);
         }

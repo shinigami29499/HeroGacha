@@ -1,0 +1,5 @@
+# Assets and licences
+
+- **Hero (`Assets/Hero`)**: our own character, made in VRoid Studio 2.3.0 on 26 December 2026 from the built-in presets (female base, crimson dress set, single ponytail, face set). The VRoid guidelines (https://vroid.com/en/studio/guidelines) allow commercial use of the models and preset items in games unless an item has special terms. The program showed no special terms for the items used, but the same dress is worn by the sample "AvatarSample_I": read that sample's terms before release. Sources, not in git: `hero.vroid` (to edit her) and `hero.vrm` in the main folder. The permission fields inside the .vrm are only VRoid's strict defaults for other people.
+- **Unity-chan "Candy Rock Star"** (`Assets/UnityChan`, not in git): no longer shown when `Assets/Hero` exists. Licence texts in `Assets/UnityChan/License`; its conditions are in START.md.
+- **Moves** (`Assets/Moves`, not in git): Mixamo, free in games, raw files must not be passed on. See START.md and MOVES.md.

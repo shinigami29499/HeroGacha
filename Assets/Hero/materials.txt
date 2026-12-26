@@ -1,0 +1,17 @@
+N00_000_00_FaceMouth_00_FACE=picture0.png
+N00_000_00_EyeIris_00_EYE=picture3.png
+N00_000_00_EyeHighlight_00_EYE=picture4.png
+N00_000_00_Face_00_SKIN=picture5.png
+N00_000_00_EyeWhite_00_EYE=picture7.png
+N00_000_00_FaceBrow_00_FACE=picture8.png
+N00_000_00_FaceEyelash_00_FACE=picture9.png
+N00_000_00_FaceEyeline_00_FACE=picture10.png
+N00_000_00_Body_00_SKIN=picture11.png
+N00_002_03_Tops_01_CLOTH_01=picture13.png
+N00_002_03_Tops_01_CLOTH_02=picture14.png
+N00_007_01_Tops_01_CLOTH_01=picture15.png
+N00_000_00_HairBack_00_HAIR=picture16.png
+N00_007_01_Tops_01_CLOTH_02=picture18.png
+N00_002_03_Tops_01_CLOTH_03=picture19.png
+N00_008_01_Shoes_01_CLOTH=picture20.png
+N00_000_Hair_00_HAIR=picture21.png

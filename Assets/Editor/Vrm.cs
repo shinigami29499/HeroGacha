@@ -1,0 +1,78 @@
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using UnityEditor;
+using UnityEngine;
+
+/// <summary>Our own hero from VRoid Studio. Tools/vrm2fbx.py turns the .vrm file into Assets/Hero; this gives her a human skeleton and her colours.</summary>
+public static class Vrm
+{
+    const string Home = "Assets/Hero", File_ = Home + "/Hero.fbx";
+
+    public static GameObject Load(string folder)
+    {
+        if (!File.Exists(File_)) return null;
+        foreach (var p in Directory.GetFiles(Home, "*.png").Select(p => p.Replace('\\', '/')))
+        {
+            var t = (TextureImporter)AssetImporter.GetAtPath(p);
+            if (t.maxTextureSize == 1024 && t.alphaIsTransparency) continue;
+            t.maxTextureSize = 1024; t.alphaIsTransparency = true; t.SaveAndReimport();
+        }
+        var im = (ModelImporter)AssetImporter.GetAtPath(File_);
+        if (!im.isReadable || !im.bakeAxisConversion)
+        {
+            im.isReadable = true; im.bakeAxisConversion = true; im.importBlendShapes = false; im.importAnimation = false;
+            im.animationType = ModelImporterAnimationType.Generic; im.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
+            im.SaveAndReimport();
+        }
+        var go = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(File_), Vector3.zero, Quaternion.identity);
+        go.name = "Hero";                             // the avatar finds the top of the skeleton by its name
+        try
+        {
+            foreach (Transform t in go.transform) { t.localPosition = Quaternion.Euler(0, 180, 0) * t.localPosition; t.localRotation = Quaternion.Euler(0, 180, 0) * t.localRotation; }   // she comes in with her back to us
+            var all = go.GetComponentsInChildren<Transform>(true);
+            var human = new HumanDescription
+            {
+                human = File.ReadAllLines(Home + "/bones.txt").Where(l => l.Contains('=')).Select(l => l.Split('='))
+                    .Select(l => new HumanBone { humanName = HumanTrait.BoneName.First(n => n.Replace(" ", "") == l[0]), boneName = l[1], limit = new HumanLimit { useDefaultValues = true } }).ToArray(),
+                skeleton = all.Select(t => new SkeletonBone { name = t.name, position = t.localPosition, rotation = t.localRotation, scale = t.localScale }).ToArray(),
+                upperArmTwist = .5f, lowerArmTwist = .5f, upperLegTwist = .5f, lowerLegTwist = .5f, armStretch = .05f, legStretch = .05f,
+            };
+            var avatar = AvatarBuilder.BuildHumanAvatar(go, human);
+            if (!avatar.isValid || !avatar.isHuman) { Debug.LogError("The skeleton of Assets/Hero is not valid."); return null; }
+            avatar.name = "HeroAvatar";
+            AssetDatabase.DeleteAsset(folder + "/HeroAvatar.asset");
+            AssetDatabase.CreateAsset(avatar, folder + "/HeroAvatar.asset");
+            var body = go.GetComponent<Animator>(); if (!body) body = go.AddComponent<Animator>();
+            body.avatar = avatar;
+            Debug.Log("Hero: " + File_);
+            return PrefabUtility.SaveAsPrefabAsset(go, folder + "/Hero.prefab");
+        }
+        finally { Object.DestroyImmediate(go); }
+    }
+
+    public static bool Owns(Material m) => m.name.StartsWith("N00_");
+
+    public static Texture Picture(Material m)
+    {
+        string line = File.ReadAllLines(Home + "/materials.txt").FirstOrDefault(l => l.StartsWith(m.name + "="));
+        return line == null ? null : AssetDatabase.LoadAssetAtPath<Texture>(Home + "/" + line.Split('=')[1]);
+    }
+
+    /// <summary>Dark dress with gold edges, red hair. The enemy is the same body made of darkness.</summary>
+    public static void Colour(Material m, string name, Texture picture, bool foe)
+    {
+        bool Is(string words) => Regex.IsMatch(name, words);
+        bool hair = Is("HAIR"), face = Is("_Face|_Eye"), skin = Is("SKIN"), iris = Is("EyeIris"), light = Is("EyeHighlight"), ink = Is("FaceBrow|FaceEyelash|FaceEyeline");
+        m.SetTexture("_BaseMap", picture); m.SetFloat("_Fighter", 1); m.renderQueue = 2010;                          // after the painted shadow
+        m.SetColor("_Tint", skin ? new Color(.97f, .92f, .97f) : iris ? new Color(1.6f, 1.35f, 1.1f) : Is("EyeWhite") ? new Color(1.15f, 1.12f, 1.15f) : Color.white);
+        m.SetFloat("_Grade", 0); m.SetFloat("_Dye", Is("CLOTH") && !Is("007_01_Tops_01_CLOTH_02") ? 1 : 0);           // the flower on her shoulder stays red
+        m.SetColor("_Accent", new Color(.2f, .19f, .27f));
+        m.SetColor("_Shade", skin || face ? new Color(.7f, .52f, .62f) : foe ? new Color(.2f, .2f, .3f) : hair ? new Color(.52f, .36f, .5f) : new Color(.42f, .42f, .6f));
+        m.SetColor("_Rim", foe ? new Color(.12f, .8f, .72f, .6f) : new Color(1, .24f, .2f, .85f));
+        m.SetFloat("_Void", foe ? 1 : 0); m.SetColor("_Crack", new Color(.08f, 1.5f, 1.25f)); m.SetFloat("_Dense", hair ? .1f : 1); m.SetFloat("_Eye", foe && iris ? 1 : 0);
+        m.SetFloat("_Shine", hair && !foe ? 1 : 0); m.SetFloat("_Cover", Is("Body_00_SKIN") ? 1 : 0);
+        m.SetFloat("_Front", iris ? .005f : light ? .008f : ink ? .006f : 0);
+        m.SetFloat("_Cutoff", ink || iris ? .35f : .5f); m.SetFloat("_Line", face ? 0 : hair ? 1 : .7f); m.SetFloat("_Face", face ? 1 : 0);
+    }
+}

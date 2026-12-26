@@ -7,6 +7,12 @@ The owner said "Yes, playable 3D": a controllable hero (run, dodge, four-hit com
 - Moves: `MOVES.md`.
 - Android Build Support is not installed for 6000.6.7f1.
 
+# The hero is our own now (26 December 2026)
+The owner asked for a better body, face and dress and said "Yes, new hero". She is a clearly adult fighter made in VRoid Studio, with a closed collar, dark dress with gold edges and red hair.
+- Change her: open `hero.vroid` (main folder) in VRoid Studio, export as VRM 1.0 to `hero.vrm`, then `blender -b --factory-startup -P Tools/vrm2fbx.py -- hero.vrm Assets/Hero`, then Game / Build test fight.
+- `Assets/Editor/Vrm.cs` makes her human skeleton and sets colours (`_Dye` turns only the red cloth dark, gold stays). Chibi sizes: `Chibi.SizesForOwnHero` (3.6 heads, legs 40%); face: `Chibi.OwnFace`. `Sway` lets the lower skirt hang down.
+- Without `Assets/Hero` the build falls back to Unity-chan. The enemy is still the same model as a dark body.
+
 # Start here (26 December 2026)
 
 ## What the owner wants
