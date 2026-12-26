@@ -38,6 +38,8 @@ On this PC, free, with `recipes/paint.py`: model Animagine XL 4.0 (`animagine-xl
 
 `python paint.py <job file> [part of a name]`; set `SMALL=1` to use about half the graphics memory. The number at the end of a file name is the seed, the part before it the job:
 
+On the PC the job files lie in `D:/AnimeArt/jobs`.
+
 | Pictures | Job file |
 |---|---|
 | `p-*` | `heroes.json` |
