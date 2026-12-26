@@ -7,7 +7,7 @@ using UnityEngine;
 public static class BodyCheck
 {
     const float Thrown = 1.5f, Slow = .3f, Goal = .8f;          // seconds a fallen body may fly, bounce and slide; slower than so many metres a second is standing; nearer to the place nobody has to walk any more
-    class Look { public Vector3 at, hips; public float down, still, spot, slow, way, seen, left; public bool dead; public void Rest() => still = spot = slow = left = 0; }
+    class Look { public Vector3 at, hips, bed; public float down, still, spot, slow, way, seen, left; public bool dead; public void Rest() => still = spot = slow = left = 0; }
     static readonly Dictionary<Fighter, Look> looks = new(); static readonly List<Fighter> lost = new();
     static int heroes, foes, walkers, stops, walls; static float heroWay, foeWay, heroSeen, foeSeen, longest, slowest, onSpot, nearest, farthest, longestDown; static string worst;
 
@@ -40,11 +40,11 @@ public static class BodyCheck
         {
             var at = Flat(f.transform.position); var hips = Flat(f.Middle - f.Shift); if (!looks.TryGetValue(f, out var l)) looks[f] = l = new Look { at = at, hips = hips };
             if (f.Wall) walls++;
-            float went = (at - l.at).magnitude, moved = (hips - l.hips).magnitude; l.at = at; l.hips = hips; if (went > .6f) { l.Rest(); continue; }          // put there by another check
+            float went = (at - l.at).magnitude; l.at = at; l.hips = hips; if (went > .6f) { l.Rest(); continue; }          // put there by another check
             if (!f.Alive)
             {
-                if (!l.dead) { l.dead = true; l.down = l.way = l.seen = 0; if (f is Hero) heroes++; else foes++; }
-                l.down += dt; l.Rest(); if (l.down < Thrown || f.Carried) continue; l.way += went; if (l.down > f.set.Find("fall").length + .3f && !Crater.Any) l.seen += moved;          // the clip itself still lets the body sink down
+                if (!l.dead) { l.dead = true; l.down = l.way = 0; l.seen = -1; if (f is Hero) heroes++; else foes++; }
+                l.down += dt; l.Rest(); if (l.down < Thrown || f.Carried) continue; l.way += went; if (l.down > f.set.Find("fall").length + .3f && !Crater.Any) { if (l.seen < 0) { l.seen = 0; l.bed = hips; } l.seen = Mathf.Max(l.seen, (hips - l.bed).magnitude); }          // the clip itself still lets the body sink down
                 if (f is Hero) { heroWay = Mathf.Max(heroWay, l.way); heroSeen = Mathf.Max(heroSeen, l.seen); longestDown = Mathf.Max(longestDown, l.down); } else { foeWay = Mathf.Max(foeWay, l.way); foeSeen = Mathf.Max(foeSeen, l.seen); }
                 continue;
             }

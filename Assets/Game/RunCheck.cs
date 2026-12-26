@@ -13,10 +13,10 @@ public static class RunCheck
     class Seen { public int pictures; public readonly float[] low = { 99, 99, 99, 99, 99 }, high = { -99, -99, -99, -99, -99 }; public float fold, side, slide, hipLow = 99, hipHigh = -99; }
     class Last { public float runs; public readonly bool[] stood = new bool[2]; public readonly Vector3[] foot = new Vector3[2], spot = new Vector3[2]; }
 
-    /// <summary>Looks at one fighter for one picture. Only after a third of a second of running, and not right after a blow: that jerks chest and head.</summary>
+    /// <summary>Looks at one fighter for one picture. Only after a third of a second of running, not right after a blow, which jerks chest and head, and not over a hole in the floor, where knees and feet follow the ground.</summary>
     static void Look(Fighter f, Seen s, Last l)
     {
-        l.runs = !f.Runs || f.Carried || f.Pushed || f.Jerked ? 0 : l.runs + Time.deltaTime; if (l.runs < .33f) { l.stood[0] = l.stood[1] = false; return; }
+        l.runs = !f.Runs || f.Carried || f.Pushed || f.Jerked || f.Seat != 0 || f.Shift != Vector3.zero ? 0 : l.runs + Time.deltaTime; if (l.runs < .33f) { l.stood[0] = l.stood[1] = false; return; }
         var body = f.GetComponent<Animator>(); s.pictures++; float pelvis = f.Frame.Tilt(HumanBodyBones.Hips).x, chest = f.Frame.Tilt(HumanBodyBones.UpperChest).x; s.fold = Mathf.Max(s.fold, Mathf.Abs(pelvis - chest), Mathf.Abs(pelvis - f.Frame.Tilt(HumanBodyBones.Spine).x));
         for (int i = 0; i < Parts.Length; i++) { var t = f.Frame.Tilt(Parts[i]); s.low[i] = Mathf.Min(s.low[i], t.x); s.high[i] = Mathf.Max(s.high[i], t.x); if (i < 3) s.side = Mathf.Max(s.side, Mathf.Abs(t.y)); }
         float hip = (body.GetBoneTransform(HumanBodyBones.LeftUpperLeg).position.y - f.Drawn.y) / f.Frame.Leg; s.hipLow = Mathf.Min(s.hipLow, hip); s.hipHigh = Mathf.Max(s.hipHigh, hip);

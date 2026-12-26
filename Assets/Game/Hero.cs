@@ -71,6 +71,8 @@ public partial class Hero : Ranked
     /// <summary>For the screen: who has just called an ultimate.</summary>
     public static Hero Caller; public static float CalledAt = -9;
     bool asked;                                                      // the player tapped the ultimate
+    /// <summary>Only for checks: this one stands in the stance, does nothing, and no blow and no shot touches her. Her stacks do not run out. Has to be set to null afterwards.</summary>
+    public static Hero Held;
     /// <summary>Only for checks: nothing but skill 1.</summary>
     public static bool Plain;
     public static int Flights, Fires, Blocks, Dodges, Counters, Deflects, Slams, Calls;          // for the checks
@@ -272,6 +274,7 @@ public partial class Hero : Ranked
         leap = true; off = falls = false; whirl.Clear(); Stand(strike.windup * Crouch);          // nobody pushes her about while she crouches
         leapt = transform.position; if (!Pays(leapt, Reach_, foe, out var mid)) mid = leapt + Aim * 1.5f; wish = foe;
         Settle(leapt, mid); first = Aim; float far = Flat(land - leapt).magnitude; peak = Inside(land - Aim * Mathf.Clamp(far * .36f, .9f, Dive));          // never straight up and down: from close by she leaps back a little first
+        FollowCam.Include(land, 2.4f);
         if (Flat(land - peak).magnitude < .6f) peak = Inside(land + new Vector3(0, 0, land.z > .3f ? -1 : 1));          // no room behind her at the edge
     }
     static Vector3 Inside(Vector3 v) => new(Mathf.Clamp(v.x, -Edge + .6f, Edge - .6f), 0, Mathf.Clamp(v.z, Front_ + .4f, Back - .2f));
@@ -415,6 +418,7 @@ public partial class Hero : Ranked
     void Update()
     {
         float dt = Time.deltaTime; bool leads = this == One; Light(leads ? 1 : 2); Grapple(); Hallow(dt);
+        if (this == Held) { Safe = true; if (evade >= 0) evade = -1; Tick(Vector3.zero); if (move == null && !Stunned) Play("idle", .2f); return; }
         open -= dt; next -= dt; rest -= dt; Wait = Mathf.Max(0, Wait - dt);
         if (!casting && Foe.Left > 0) Power = Mathf.Min(1, Power + dt / Kit.charge * (Team.Any(h => h.job == Job.Supporter && h.Alive) ? InnerFire : 1));
         if ((fresh -= dt) < 0) Stacks = 0;
