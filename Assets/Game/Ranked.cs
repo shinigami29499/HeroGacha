@@ -10,6 +10,7 @@ public abstract class Ranked : Fighter
     const float Limit = Formation.Front + .9f, Melee = 2.5f;          // so far beyond the middle a knight still goes; so near somebody fights a knight
 
     public abstract Job Class { get; }
+    protected override float Softly => Class == Job.Healer ? 1 : 0;
     /// <summary>Whom this one fights.</summary>
     public abstract Fighter Against { get; }
     /// <summary>-1: the side of the heroes, 1: the side of the enemies.</summary>

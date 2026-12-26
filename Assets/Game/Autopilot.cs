@@ -76,7 +76,7 @@ public class Autopilot : MonoBehaviour
     /// <summary>Touches the buttons like a finger would, then lets the endless fight run quickly until the team falls.</summary>
     IEnumerator Touch()
     {
-        Directory.CreateDirectory(folder); HitCheck.Begin(); StartCoroutine(BodyCheck.Watch()); var log = new StringWriter(); int before = Arena.Best; bool auto = Hero.Auto; float speed = Fx.Speed; Time.captureFramerate = 60; for (int i = 0; i < 90; i++) yield return null;
+        Directory.CreateDirectory(folder); HitCheck.Begin(); StartCoroutine(BodyCheck.Watch()); StartCoroutine(RunCheck.Watch()); var log = new StringWriter(); int before = Arena.Best; bool auto = Hero.Auto; float speed = Fx.Speed; Time.captureFramerate = 60; for (int i = 0; i < 90; i++) yield return null;
         string At(string name)
         {
             var e = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current) { position = Hud.Where(name), pointerId = 1 }; var hits = new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>();
@@ -431,7 +431,7 @@ public class Autopilot : MonoBehaviour
         Ranked.Ended = null; log.WriteLine($"dash of the hero, no warrior near: {dash ?? "WRONG, none seen"}"); log.WriteLine($"dash of the enemy, a warrior near: {stop ?? "WRONG, none seen"}");
         log.WriteLine($"knight nobody fights: ranged shoot at him in {forced - broken} of {forced} pictures {(forced == 0 ? "not seen" : Say(broken == 0))}; knight in a melee: {free} pictures of free choice, in {elsewhere} of them somebody else {(free == 0 ? "not seen" : "ok")}");
         for (int i = 0; i < 2; i++) { float far = sum[i] / Mathf.Max(1, n[i]); log.WriteLine($"ranged {(i == 0 ? "heroes" : "enemies")} stay {far:0.0} m from the nearest opponent (assassins do not count, they come on purpose), at least {close[i]:0.0} m, in these few seconds (judged below, over a longer time)"); }
-        yield return Afar(log); yield return Firm(log); yield return DomeCheck.Run(log); HitCheck.Tell(log); BodyCheck.Tell(log);
+        yield return Afar(log); yield return Firm(log); yield return DomeCheck.Run(log); yield return RunCheck.Run(log); HitCheck.Tell(log); BodyCheck.Tell(log); RunCheck.Tell(log);
         // Everything as it was: four times Lin, Celeste and the places of the player.
         Arena.Mixed = false; Formation.Restore(saved); Arena.Forget(best); Hud.SetAuto(auto); Fx.Speed = speed; Weather.Set(sky); Arena.Restart(); for (int i = 0; i < 6; i++) yield return null; log.WriteLine($"columns, back to the normal team: {string.Join(" ", Hero.Team.ConvertAll(h => h.job + " " + h.Column))} {Say(Hero.Team.Count == 5 && Hero.Team.FindAll(h => h.job == Job.Warrior).Count == 4 && Hero.Team[4].job == Job.Healer)}"); Time.captureFramerate = 0;
     }
