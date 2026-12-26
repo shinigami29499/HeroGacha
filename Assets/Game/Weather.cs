@@ -27,11 +27,11 @@ public class Weather : MonoBehaviour
     public static void Set(int k) { kind = k; PlayerPrefs.SetInt("weather", k); if (one) one.Apply(); }
 
     Mesh mesh, strips; ColorAdjustments grade; float next = 4, glow; LineRenderer[] lines; Vector3 foot; Vector2 drift; readonly Vector4[] fires = new Vector4[6]; MaterialPropertyBlock look;
-    public static int Strikes, Hits;                  // for the checks
+    public static int Strikes, Hits, Burnt;                  // for the checks
 
     void Awake()
     {
-        one = this; Strikes = Hits = 0; look = new MaterialPropertyBlock(); mesh = Squares(620, "Drops"); strips = Squares(26, "Beams"); drift = new Vector2(Random.Range(0, 40f), Random.Range(0, 40f));
+        one = this; Strikes = Hits = Burnt = 0; look = new MaterialPropertyBlock(); mesh = Squares(620, "Drops"); strips = Squares(26, "Beams"); drift = new Vector2(Random.Range(0, 40f), Random.Range(0, 40f));
         var volume = FindAnyObjectByType<Volume>(); if (volume) volume.profile.TryGet(out grade); lines = new LineRenderer[18];
         for (int i = 0; i < lines.Length; i++) { var g = new GameObject("Lightning"); g.transform.SetParent(transform); var l = lines[i] = g.AddComponent<LineRenderer>(); l.sharedMaterial = bolt; l.useWorldSpace = true; l.shadowCastingMode = ShadowCastingMode.Off; l.enabled = false; }
         Apply();
@@ -101,7 +101,7 @@ public class Weather : MonoBehaviour
     void Line(int i, Vector3[] p, float wide, float thin = .35f) { var l = lines[i]; l.positionCount = p.Length; l.SetPositions(p); l.widthMultiplier = wide; l.widthCurve = AnimationCurve.Linear(0, 1, 1, thin); }
     void Bright(int from, int to, float a) { a = Mathf.Clamp01(a); for (int i = from; i < to; i++) { lines[i].enabled = a > .02f; lines[i].startColor = lines[i].endColor = new Color(1, 1, 1, a); } }
 
-    /// <summary>It gathers over a spot, comes down, bursts the floor and throws down the enemies who stand there. Heroes are spared.</summary>
+    /// <summary>It gathers over a spot, comes down, bursts the floor and throws down everybody who stands there, enemies and heroes. A standing Fire Dome holds it off.</summary>
     IEnumerator Thunderbolt(Vector3 mid)
     {
         Foe aim = null; foreach (var f in Fighter.All) if (f is Foe e && e.Alive && (e.transform.position - mid).magnitude < 5.5f && (!aim || Random.value < .4f)) aim = e;
@@ -127,8 +127,9 @@ public class Weather : MonoBehaviour
         Fx.Struck(foot, true); var by = Hero.One; if (!by) return;
         foreach (var f in Fighter.All.ToArray())
         {
-            if (f is not Foe || !f.Alive) continue; var d = f.transform.position - foot; d.y = 0; if (d.magnitude > 1.9f) continue; Hits++;
-            f.Hurt(by, new Fighter.Strike { damage = f.maxHealth * .28f, freeze = .1f, push = 4, heavy = true, weight = 1 }, f.transform.position + Vector3.up * .7f); if (f.Alive) f.Stagger((d.sqrMagnitude < .01f ? Vector3.right : d.normalized) * 3.2f, 1.6f);
+            if (!f.Alive || f.Safe) continue; var d = f.transform.position - foot; d.y = 0; if (d.magnitude > 1.9f) continue; var high = f.transform.position + Vector3.up * .7f;
+            if (f is Hero { Guarding: true } h) { Fx.Block(high, Vector3.up, true, h); continue; } if (f is Hero) Burnt++; else Hits++;
+            f.Take(f is Hero ? f : by, new Fighter.Strike { damage = f.maxHealth * .28f, freeze = .1f, push = 4, heavy = true, weight = 1 }, high); if (f.Alive) f.Stagger((d.sqrMagnitude < .01f ? Vector3.right : d.normalized) * 3.2f, 1.6f);
         }
     }
 

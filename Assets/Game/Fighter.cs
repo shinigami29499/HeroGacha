@@ -434,8 +434,13 @@ public class Fighter : MonoBehaviour
 
     public void Hurt(Fighter by, Strike s, Vector3 point)
     {
-        if (!Alive || Safe || Parry(by, s, point)) return;
-        float loss = Mathf.Min(Health, s.damage * Soak); Health -= loss; by.Scored(this, loss);
+        if (!Alive || Safe || Parry(by, s, point)) return; Take(by, s, point);
+    }
+
+    /// <summary>The blow lands and cannot be parried. by is the one who struck, or the struck one itself if it was nobody, like lightning.</summary>
+    public void Take(Fighter by, Strike s, Vector3 point)
+    {
+        float loss = Mathf.Min(Health, s.damage * Soak); Health -= loss; if (by != this) by.Scored(this, loss);
         if (Alive && Firm(s)) { Fx.Hit(point, Flat(transform.position - by.transform.position).normalized, 0, by.Tone); return; }
         Cancel();
         var away = Flat(transform.position - by.transform.position); away = away == Vector3.zero ? by.Aim : away.normalized;

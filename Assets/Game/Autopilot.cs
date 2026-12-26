@@ -95,6 +95,7 @@ public class Autopilot : MonoBehaviour
         TouchPad.Glass = Vector2.right; yield return null; yield return null; log.WriteLine($"stick {TouchPad.Stick}"); TouchPad.Glass = Vector2.zero;
         Hero.Auto = true; Fx.Speed = 2; int round = 0; var low = new System.Collections.Generic.Dictionary<Hero, float>(); float start = Time.realtimeSinceStartup, healed = 0; Time.captureFramerate = 30; foreach (var h in Hero.Team) h.Got += v => healed += v;
         float farSum = 0, nearSum = 0; int farN = 0, nearN = 0;          // how far throwers and the others stay from the nearest hero
+        int own = Weather.Kind; Weather.Set(2);          // under lightning, the hardest weather
         while (!Hero.Beaten && Time.realtimeSinceStartup - start < 26)
         {
             foreach (var x in Fighter.All)
@@ -105,7 +106,7 @@ public class Autopilot : MonoBehaviour
             if (Arena.Round != round) { round = Arena.Round; if (round == 3) Arena.Jump(late); log.WriteLine($"round {round} at {Time.time:0} s, lowest {Hero.Team.ConvertAll(h => low.TryGetValue(h, out var v) ? v : 130).ConvertAll(v => v.ToString("0")).Aggregate((a, b) => a + " " + b)}: " + string.Join(" ", Hero.Team.ConvertAll(h => $"{h.Health:0}")) + $", calls {Hero.Calls} blocks {Hero.Blocks} dodges {Hero.Dodges} counters {Hero.Counters} healed {healed:0}"); }
             if (Arena.Round != round) low.Clear(); foreach (var h in Hero.Team) low[h] = Mathf.Min(low.TryGetValue(h, out var v) ? v : 999, h.Health); yield return null;
         }
-        log.WriteLine($"lightning {Weather.Strikes}, enemies hit {Weather.Hits}"); log.WriteLine($"throwers stay {farSum / Mathf.Max(1, farN):0.0} m away, the others {nearSum / Mathf.Max(1, nearN):0.0} m"); log.WriteLine($"end: round {Arena.Round}, beaten {Hero.Beaten}, {Time.time:0} s of play"); Arena.Forget(before); Hud.SetAuto(auto); Fx.Speed = speed; Time.captureFramerate = 0;
+        Weather.Set(own); log.WriteLine($"lightning {Weather.Strikes}, enemies hit {Weather.Hits}, heroes hit {Weather.Burnt}"); log.WriteLine($"throwers stay {farSum / Mathf.Max(1, farN):0.0} m away, the others {nearSum / Mathf.Max(1, nearN):0.0} m"); log.WriteLine($"end: round {Arena.Round}, beaten {Hero.Beaten}, {Time.time:0} s of play"); Arena.Forget(before); Hud.SetAuto(auto); Fx.Speed = speed; Time.captureFramerate = 0;
         if (Hero.Beaten) { for (float t = 0; t < 2.6f; t += Time.unscaledDeltaTime) yield return null; yield return Shot("end"); s = At("again"); yield return null; yield return null; yield return null; log.WriteLine($"{s}, round {Arena.Round}, heroes {Hero.Team.Count}, alive {!Hero.Beaten}"); }
         File.WriteAllText(folder + "/log.txt", log.ToString());
     }
