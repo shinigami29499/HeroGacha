@@ -5,9 +5,9 @@ using UnityEngine;
 public class Fx : MonoBehaviour
 {
     static Fx one;
-    public Material glow, ink, smear, ghost;
+    public Material glow, ink, smear, ghost, soft, puff;
 
-    ParticleSystem sparks;
+    ParticleSystem sparks, dust;
 
     void Awake()
     {
@@ -26,6 +26,18 @@ public class Fx : MonoBehaviour
         var draw = sparks.GetComponent<ParticleSystemRenderer>();
         draw.renderMode = ParticleSystemRenderMode.Stretch; draw.velocityScale = .04f; draw.lengthScale = 1; draw.sharedMaterial = glow;
 
+        dust = new GameObject("Dust").AddComponent<ParticleSystem>();
+        dust.Stop();
+        var m = dust.main; m.simulationSpace = ParticleSystemSimulationSpace.World; m.maxParticles = 120; m.loop = true;
+        var none = dust.emission; none.enabled = false;
+        var drag = dust.limitVelocityOverLifetime; drag.enabled = true; drag.limit = .3f; drag.dampen = .12f;
+        var grow = dust.sizeOverLifetime; grow.enabled = true; grow.size = new ParticleSystem.MinMaxCurve(1, AnimationCurve.EaseInOut(0, .5f, 1, 1.3f));
+        var fade = dust.colorOverLifetime; fade.enabled = true;
+        var g = new Gradient(); g.SetKeys(new[] { new GradientColorKey(Color.white, 0) }, new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(.8f, .4f), new GradientAlphaKey(0, 1) }); fade.color = g;
+        dust.GetComponent<ParticleSystemRenderer>().sharedMaterial = puff;
+        dust.Play();
+        plane = new Mesh { vertices = new[] { new Vector3(-.5f, -.5f), new Vector3(-.5f, .5f), new Vector3(.5f, .5f), new Vector3(.5f, -.5f) }, triangles = new[] { 0, 1, 2, 0, 2, 3 }, bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f) };
+        UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += Soften;
     }
 
     public static void Hit(Vector3 at, float row, Vector3 away, bool heavy)
@@ -84,23 +96,100 @@ public class Fx : MonoBehaviour
         Destroy(mesh);
     }
 
-    /// <summary>Leaves the pose of this moment standing for a blink.</summary>
-    public static void Ghost(Fighter f, Color tone) { if (one) one.StartCoroutine(one.Fade(f, tone)); }
+    // --- Shades are collected, drawn into a small picture, blurred and laid behind all figures, so the fighters stay the sharpest thing.
+    readonly System.Collections.Generic.List<(Mesh mesh, int part, Matrix4x4 at, Color tone, float row)> shown = new();
+    RenderTexture small, half; Mesh plane;
+    static readonly int Shades = Shader.PropertyToID("_Shades");
 
-    IEnumerator Fade(Fighter f, Color tone)
+    void Update() => shown.Clear();                   // the traces run right after this and fill it again
+
+    void LateUpdate() { if (shown.Count > 0) Graphics.DrawMesh(plane, Matrix4x4.identity, soft, 0, null, 0, null, false, false); }
+
+    void Soften(UnityEngine.Rendering.ScriptableRenderContext context, Camera cam)
+    {
+        if (shown.Count == 0 || cam != Camera.main) return;
+        int h = Mathf.Min(540, cam.pixelHeight), w = h * cam.pixelWidth / cam.pixelHeight;
+        if (!small || small.width != w || small.height != h)
+        {
+            if (small) { small.Release(); half.Release(); }
+            small = new RenderTexture(w, h, 24); half = new RenderTexture(w, h, 0);
+        }
+        var c = UnityEngine.Rendering.CommandBufferPool.Get("Shades");
+        c.SetRenderTarget(small); c.ClearRenderTarget(true, true, Color.clear);
+        c.SetViewProjectionMatrices(cam.worldToCameraMatrix, cam.projectionMatrix);
+        foreach (var s in shown) { c.SetGlobalColor(Edge, s.tone); c.SetGlobalFloat(Row, s.row); c.DrawMesh(s.mesh, s.at, ghost, s.part, 0); }
+        c.SetGlobalTexture(Shades, small); c.SetRenderTarget(half); c.DrawProcedural(Matrix4x4.identity, soft, 0, MeshTopology.Triangles, 3);
+        c.SetGlobalTexture(Shades, half); c.SetRenderTarget(small); c.DrawProcedural(Matrix4x4.identity, soft, 1, MeshTopology.Triangles, 3);
+        c.SetGlobalTexture(Shades, small);
+        context.ExecuteCommandBuffer(c); context.Submit();
+        UnityEngine.Rendering.CommandBufferPool.Release(c);
+    }
+
+    class Stamp { public (Mesh mesh, Matrix4x4 at)[] shapes; public Vector3 move; public float row, age; }
+
+    /// <summary>Leaves the pose of this moment standing as a shade, and for some seconds one more for every bit of the way. fresh: each with the pose of its own moment.</summary>
+    public static void Shade(Fighter f, Color tone, float seconds = 0, float gap = .4f, bool fresh = false, float life = .26f) { if (one) one.StartCoroutine(one.Trace(f, tone, seconds, gap, fresh, life)); }
+
+    IEnumerator Trace(Fighter f, Color tone, float seconds, float gap, bool fresh, float life)
     {
         var skins = f.GetComponentsInChildren<SkinnedMeshRenderer>();
-        var shapes = new (Mesh mesh, Matrix4x4 at)[skins.Length];
-        for (int i = 0; i < skins.Length; i++) { shapes[i] = (new Mesh(), skins[i].transform.localToWorldMatrix); skins[i].BakeMesh(shapes[i].mesh, true); }
-        var block = new MaterialPropertyBlock(); block.SetFloat(Row, f.transform.position.z);
-        const float life = .16f;
-        for (float t = 0; t < life; t += Time.deltaTime)
+        var made = new System.Collections.Generic.List<Mesh>(); var stamps = new System.Collections.Generic.List<Stamp>();
+        (Mesh, Matrix4x4)[] Bake()
         {
-            tone.a = .55f * (1 - t / life); block.SetColor(Edge, tone);
-            foreach (var (mesh, at) in shapes) for (int s = 0; s < mesh.subMeshCount; s++) Graphics.DrawMesh(mesh, at, ghost, 0, null, s, block, false, false);
+            var all = new (Mesh, Matrix4x4)[skins.Length];
+            for (int i = 0; i < skins.Length; i++) { var m = new Mesh(); made.Add(m); skins[i].BakeMesh(m, true); all[i] = (m, skins[i].transform.localToWorldMatrix); }
+            return all;
+        }
+        var shapes = Bake(); Vector3 baked = f.transform.position, last = baked;
+        // A ghost trail: with every new copy the ones before it fade a step, so the tail thins out also when a dash takes only a few frames.
+        void Put(Vector3 at) { foreach (var s in stamps) s.age += .085f; stamps.Add(new Stamp { shapes = shapes, move = at - baked, row = at.z }); }
+        Put(baked);
+        tone = Color.Lerp(tone, new Color(.62f, .66f, .74f), .12f);            // a little of the stage, so she keeps the strongest colour
+        for (float t = 0; t < seconds || stamps.Count > 0; t += Time.deltaTime)
+        {
+            if (t < seconds && f)
+            {
+                var now = f.transform.position;
+                if ((now - last).magnitude > gap && fresh) { shapes = Bake(); baked = now; }
+                while ((now - last).magnitude > gap) { last += (now - last).normalized * gap; Put(last); }
+            }
+            for (int s = stamps.Count - 1; s >= 0; s--)                        // the newest first, it lies on top of the older ones
+            {
+                var a = stamps[s]; a.age += Time.deltaTime / life;
+                if (a.age >= 1) { stamps.RemoveAt(s); continue; }
+                // Older ones are paler, so every pose stays readable beside the next.
+                var paint = Color.Lerp(tone, new Color(.8f, .82f, .88f), a.age * .55f); paint.a = .74f * (1 - Mathf.Pow(a.age, 1.6f));
+                foreach (var (mesh, at) in a.shapes) for (int k = 0; k < mesh.subMeshCount; k++) shown.Add((mesh, k, Matrix4x4.Translate(a.move) * at, paint, a.row));
+            }
             yield return null;
         }
-        foreach (var (mesh, _) in shapes) Destroy(mesh);
+        foreach (var m in made) Destroy(m);
+    }
+
+    /// <summary>Dust from the floor. at: spot on the floor, way: where it is blown.</summary>
+    public static void Dust(Vector3 at, Vector3 way, int count)
+    {
+        if (!one) return;
+        for (int i = 0; i < count; i++)
+        {
+            float a = Random.Range(0, 1f);
+            one.dust.Emit(new ParticleSystem.EmitParams
+            {
+                position = FollowCam.Side(at + new Vector3(Random.Range(-.25f, .25f), Random.Range(.02f, .1f), 0), at.z),
+                velocity = way * (.3f + a) + new Vector3(Random.Range(-.7f, .7f), Random.Range(.3f, 1.1f), 0),
+                startSize = Random.Range(.14f, .34f), startLifetime = Random.Range(.22f, .45f), startColor = new Color(Random.value, 1, 1, 1),
+            }, 1);
+        }
+    }
+
+    /// <summary>A blow that is stopped: cold sparks and a flash, no ink.</summary>
+    public static void Block(Vector3 at, float row, Vector3 away, bool perfect)
+    {
+        if (!one) return;
+        at = FollowCam.Side(at, row);
+        one.sparks.transform.SetPositionAndRotation(at, Quaternion.LookRotation(away));
+        one.sparks.Emit(new ParticleSystem.EmitParams { startColor = new Color(.7f, .9f, 1) }, perfect ? 26 : 10);
+        one.StartCoroutine(one.Flash(at, perfect ? 1.2f : .7f));
     }
 
     /// <summary>Slows the whole game for a moment (real seconds).</summary>
@@ -161,5 +250,9 @@ public class Fx : MonoBehaviour
         Destroy(q);
     }
 
-    void OnDestroy() { Time.timeScale = 1; Shader.SetGlobalFloat(Impact, 0); }
+    void OnDestroy()
+    {
+        UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= Soften;
+        if (small) { small.Release(); half.Release(); }
+        Time.timeScale = 1; Shader.SetGlobalFloat(Impact, 0); }
 }

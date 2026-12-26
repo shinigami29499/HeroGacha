@@ -21,7 +21,7 @@ Shader "Game/Toon"
         _Face ("No shadows from hair", Range(0,1)) = 0
         _Cover ("Undershirt closes the neckline", Range(0,1)) = 0
         _Shine ("Band of light on the hair", Range(0,1)) = 0
-        _Row ("Where the figure stands in depth", Float) = 0
+        _Stand ("Figure: x, row in depth, shake sideways, stretch upwards", Vector) = (0,0,0,0)
         _Front ("Pulled to the front, metres", Range(0,.05)) = 0
     }
     SubShader
@@ -32,14 +32,15 @@ Shader "Game/Toon"
         #include "Noise.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         CBUFFER_START(UnityPerMaterial)
-        float4 _BaseMap_ST; half4 _Tint, _Shade, _Accent, _Plain, _Rim, _Crack; half _Grade, _Dye, _Void, _Dense, _Eye, _Fighter, _Cutoff, _Line, _Face, _Cover, _Shine; float _Front, _Row;
+        float4 _BaseMap_ST; half4 _Tint, _Shade, _Accent, _Plain, _Rim, _Crack; half _Grade, _Dye, _Void, _Dense, _Eye, _Fighter, _Cutoff, _Line, _Face, _Cover, _Shine; float _Front; float4 _Stand;
         CBUFFER_END
 
         // Fighters are drawn almost as a flat picture seen from the side, whatever the camera does.
         float4 Flat(float3 w)
         {
             if (_Fighter < .5) return TransformWorldToHClip(w);
-            float4 own = TransformWorldToHClip(Side(w, _Row, 1) + UNITY_MATRIX_V[2].xyz * _Front), flat = TransformWorldToHClip(Side(w, _Row, .15));
+            w.y *= 1 + _Stand.w; w.x = _Stand.x + (w.x - _Stand.x) * (1 - _Stand.w * .8) + _Stand.z;
+            float4 own = TransformWorldToHClip(Side(w, _Stand.y, 1) + UNITY_MATRIX_V[2].xyz * _Front), flat = TransformWorldToHClip(Side(w, _Stand.y, .15));
             flat.z = own.z / own.w * flat.w;
             return flat;
         }
@@ -59,6 +60,7 @@ Shader "Game/Toon"
         {
             Tags { "LightMode"="UniversalForward" }
             Cull Off
+            Stencil { Ref 8 WriteMask 8 Pass Replace }     // marks the figures: shades are painted only beside them
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
@@ -111,6 +113,7 @@ Shader "Game/Toon"
             Name "Outline"
             Tags { "LightMode"="SRPDefaultUnlit" }
             Cull Front
+            Stencil { Ref 8 WriteMask 8 Pass Replace }
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag

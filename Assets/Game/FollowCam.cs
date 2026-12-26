@@ -26,7 +26,7 @@ public class FollowCam : MonoBehaviour
         x = Mathf.Lerp(x, me + lean, 1 - Mathf.Exp(-6 * dt));
         shake *= Mathf.Exp(-9 * dt);
         var turn = Quaternion.Euler(Tilt, 0, 0);
-        float away = High / 2 / Mathf.Tan(Lens / 2 * Mathf.Deg2Rad);
+        float away = High * (1 - Mathf.Min(shake, .32f) * .22f) / 2 / Mathf.Tan(Lens / 2 * Mathf.Deg2Rad);
         var jolt = Random.insideUnitCircle * shake * .3f;
         transform.SetPositionAndRotation(new Vector3(x + jolt.x, 1.2f + jolt.y, 0) - turn * Vector3.forward * away, turn);
     }

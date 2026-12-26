@@ -21,7 +21,8 @@ public class Autopilot : MonoBehaviour
     }
 
     string folder;
-    int shots;
+    int shots, since, turn, ago, until, single;
+    bool blown;
 
     IEnumerator Run()
     {
@@ -36,12 +37,21 @@ public class Autopilot : MonoBehaviour
                 Fighter near = null; float best = 99;
                 foreach (var x in Fighter.All) if (x != hero && x.Alive && Mathf.Abs(x.transform.position.x - hero.transform.position.x) is var d && d < best) { best = d; near = x; }
                 TouchPad.Demo = near && best > 2.2f ? Vector2.right * Mathf.Sign(near.transform.position.x - hero.transform.position.x) : Vector2.zero;
-                if (near && best < 2.4f && f % 9 == 0) TouchPad.Press(TouchPad.Key.Hit);
+                // From the second second on she waits for blows and answers them: block at the last moment, late block, dodge, in turn.
+                bool wait = f is > 90 and < 620;
+                if (near && best < 2.4f && f % 9 == 0 && !wait) TouchPad.Press(TouchPad.Key.Hit);
+                if (wait) TouchPad.Demo = Vector2.zero;
+                if (wait && hero.CanCounter && ++since > 14) { TouchPad.Press(TouchPad.Key.Hit); since = 0; }
+                bool blow = false;
+                foreach (var x in Fighter.All) blow |= x is Foe && x.Striking;
+                if (wait && blow && !blown) { turn++; ago = 0; until = f + 75; if (turn % 3 == 2) { TouchPad.Press(TouchPad.Key.Block); TouchPad.DemoBlock = Time.time + .6f; } }
+                if (wait && blow && ++ago == 16 && turn % 3 != 2) { if (turn % 3 == 1) TouchPad.Press(TouchPad.Key.Block); else TouchPad.Press(TouchPad.Key.Dodge); }
+                blown = blow;
                 if (hero.Power >= 1) TouchPad.Press(TouchPad.Key.Power);
-                if (f % 210 == 200) TouchPad.Press(TouchPad.Key.Dodge);
-                if (f % 30 == 0) log.WriteLine($"{f}: hero {hero.Health:0} power {hero.Power:0.00} foes {Foe.Left} near {best:0.0} y {hero.transform.position.y:0.00}");
+                if (!wait && f % 210 == 200) TouchPad.Press(TouchPad.Key.Dodge);
+                if (f % 30 == 0) log.WriteLine($"{f}: hero {hero.Health:0} power {hero.Power:0.00} foes {Foe.Left} near {best:0.0} blocks {Hero.Blocks} dodges {Hero.Dodges} counters {Hero.Counters}");
             }
-            if (f is >= 200 and < 290) ScreenCapture.CaptureScreenshot($"{folder}/f{f}.png");      // one stretch without gaps, to judge single frames
+            if (f < until && single++ < 230) ScreenCapture.CaptureScreenshot($"{folder}/f{f}.png");      // one stretch without gaps, to judge single frames
             else if (f > 60 && f % 5 == 0 && shots < 170) { ScreenCapture.CaptureScreenshot($"{folder}/{shots++:000}.png"); }
             yield return null;
         }

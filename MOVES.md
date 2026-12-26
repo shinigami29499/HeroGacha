@@ -11,11 +11,12 @@ Put the files into `Assets/Moves`. Names may stay as Mixamo gives them; the setu
 | jab | hit 1 | jab |
 | cross punch | hit 2 | cross |
 | hook punch | hit 3, also the enemy's punch | hook |
-| roundhouse kick | hit 4 | roundhouse |
-| hurricane kick | finisher | hurricane |
+| side kick (description "Side Kick") | hit 4 | kick; the roundhouse is used only while there is no other |
+| mma kick | counter after a block or dodge | mma kick |
+| center block | block | block |
 | head hit | being hit | head hit |
 | falling back death | knocked out | death |
 | victory | win | victory |
 
-Then in Unity: menu Game / Build test fight, and press Play. PC keys: WASD, J hit, K dodge, L finisher.
+Then in Unity: menu Game / Build test fight, and press Play. PC keys: WASD, J hit, K dodge, L finisher, I block (hold).
 Raw Mixamo files must not be handed out as files (Adobe staff post, 2022); they stay out of git.

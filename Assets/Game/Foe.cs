@@ -18,12 +18,12 @@ public class Foe : Fighter
     protected override void OnHurt()
     {
         wait = Random.Range(.5f, 1.4f);
-        if (!Alive) { Left--; GetComponent<CharacterController>().enabled = false; Destroy(gameObject, 4); }
+        if (!Alive) { Left--; Destroy(gameObject, 4); }
     }
 
     void Update()
     {
-        if (!Alive) { body.speed = 1; return; }
+        if (!Alive) { Tick(Vector3.zero); return; }        // the fallen still fly, bounce and slide
         var hero = Hero.One;
         var to = hero.transform.position - transform.position; to.y = to.z = 0;
         float far = to.magnitude;

@@ -17,9 +17,9 @@ public static class Setup
     // Our state name and the words that identify a downloaded file. The first match wins.
     static readonly (string state, string words)[] Names =
     {
-        ("win", "victory|cheer"), ("fall", "death|knocked|falling"), ("react", "head hit|reaction|big hit"),
-        ("dodge", "dodge|roll|dash"), ("hit4", "roundhouse|round kick"),
-        ("hit3", "hook|uppercut"), ("hit2", "cross|straight"), ("hit1", "jab"), ("run", "run|sprint|jog"), ("idle", "idle|stance"),
+        ("win", "victory|cheer"), ("block", "block|guard"), ("hit5", "counter|uppercut|elbow|mma kick"), ("fall", "death|knocked|falling"), ("react", "head hit|reaction|big hit"),
+        ("dodge", "dodge|roll|dash"), ("hit4", "^(?!.*hurricane).*kick"),
+        ("hit3", "hook"), ("hit2", "cross|straight"), ("hit1", "jab"), ("run", "run|sprint|jog"), ("idle", "idle|stance"),
     };
 
     [MenuItem("Game/Build test fight")]
@@ -93,7 +93,7 @@ public static class Setup
     static AnimationClip Import(string state, string words)
     {
         if (!Directory.Exists("Assets/Moves")) return null;
-        foreach (var path in Directory.GetFiles("Assets/Moves", "*.fbx").Select(p => p.Replace('\\', '/')).OrderBy(p => p))
+        foreach (var path in Directory.GetFiles("Assets/Moves", "*.fbx").Select(p => p.Replace('\\', '/')).OrderBy(p => p.Contains("Roundhouse Kick")).ThenBy(p => p))        // the first kick is used only as long as there is no other
         {
             string file = Path.GetFileNameWithoutExtension(path).ToLowerInvariant();
             if (Names.FirstOrDefault(n => Regex.IsMatch(file, n.words)).state != state) continue;
@@ -134,6 +134,7 @@ public static class Setup
             body.applyRootMotion = false;
             var limbs = state is "hit4"
                 ? new[] { HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot }
+                : state is "hit5" ? new[] { HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, HumanBodyBones.LeftHand, HumanBodyBones.RightHand }        // the counter may be a kick or a punch
                 : new[] { HumanBodyBones.LeftHand, HumanBodyBones.RightHand };
             var hips = body.GetBoneTransform(HumanBodyBones.Hips);
             float tall = hips.position.y;
@@ -338,7 +339,7 @@ public static class Setup
 
         var game = new GameObject("Game");
         game.AddComponent<TouchPad>();
-        var fx = game.AddComponent<Fx>(); fx.glow = Mat("Glow", "Game/Glow", _ => { }); fx.ink = Mat("Ink", "Game/Ink", _ => { }); fx.smear = Mat("Smear", "Game/Smear", _ => { }); fx.ghost = Mat("Ghost", "Game/Ghost", _ => { });
+        var fx = game.AddComponent<Fx>(); fx.glow = Mat("Glow", "Game/Glow", _ => { }); fx.ink = Mat("Ink", "Game/Ink", _ => { }); fx.smear = Mat("Smear", "Game/Smear", _ => { }); fx.ghost = Mat("Ghost", "Game/Ghost", _ => { }); fx.soft = Mat("Soft", "Game/Soft", _ => { }); fx.puff = Mat("Puff", "Game/Puff", _ => { });
         game.AddComponent<Arena>().foe = foe;
 
         const string path = "Assets/Scenes/Fight.unity";

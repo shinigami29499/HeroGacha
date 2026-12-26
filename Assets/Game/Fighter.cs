@@ -28,6 +28,9 @@ public class Fighter : MonoBehaviour
     Vector3 push;
     protected Fighter target;                         // whom the attack is meant for: the skip also crosses to that row
     protected float row;                              // the row to go to now
+    float stretch;                                    // drawn taller (+) or flatter (-), swings back to 0
+    float launch;                                     // upward speed waiting to be used
+    bool bounced = true, flying;
     float cross;                                      // speed between the rows during a skip
     Renderer[] skins; MaterialPropertyBlock place;
     float calm;                                       // 0..1, standing: the head comes up, or the fringe hides the face
@@ -79,10 +82,14 @@ public class Fighter : MonoBehaviour
     void LateUpdate()
     {
         body.SetBool("Mirror", transform.forward.x < 0);
-        place.SetFloat("_Row", transform.position.z);
+        stretch = Mathf.Lerp(stretch, 0, 1 - Mathf.Exp(-11 * Time.deltaTime));
+        // While the picture is frozen on a hit, only the one who was hit trembles.
+        float shake = freeze > 0 && stun > 0 ? (Time.frameCount / 2 % 2 * 2 - 1) * .035f : 0;
+        place.SetVector("_Stand", new Vector4(transform.position.x, transform.position.z, shake, stretch));
         foreach (var s in skins) s.SetPropertyBlock(place);
         if (!smear) return;
         smear = false;                                // the new pose stands since this frame
+        Fx.Shade(this, Tone, .2f, .32f, true, .45f);
         Fx.Smear(smearFrom, Limb(move ?? smearMove), body.GetBoneTransform(HumanBodyBones.Spine), transform.forward, strike.heavy, Tone);
     }
 
@@ -100,7 +107,9 @@ public class Fighter : MonoBehaviour
     {
         skipped = true; smear = true; smearMove = move;
         smearFrom = Limb(move).position;
-        Fx.Ghost(this, Tone);
+        Fx.Shade(this, Tone, 0, 1, false, .42f);
+        stretch = -.13f;                              // long and low, like a drawn dash
+        if (Mathf.Abs(strike.step) > .5f) Fx.Dust(transform.position, transform.forward * -1.6f, 6);
         clock = Mathf.Max(clock, move.impact - Ahead);
         if (target) row = target.transform.position.z - .1f;                // a little nearer to us, so the attacker is in front
         cross = Mathf.Abs(row - transform.position.z) / (strike.windup * (1 - Hold) * .7f);
@@ -146,14 +155,37 @@ public class Fighter : MonoBehaviour
     /// <summary>True once the hit is out and the next attack or dodge may cut in.</summary>
     protected bool CanChain => move != null && landed && freeze <= 0;
 
+    /// <summary>An attack is on its way but has not hit yet.</summary>
+    public bool Striking => Alive && move != null && !landed;
+
+    /// <summary>True when the blow is stopped or avoided.</summary>
+    protected virtual bool Parry(Fighter by, Strike s, Vector3 point) => false;
+
+    protected void Spend(float damage) => Health = Mathf.Max(1, Health - damage);        // a blocked blow never kills
+
+    /// <summary>A stopped blow: both stand still for a blink, then the defender slides back.</summary>
+    protected void Shove(Vector3 speed, float hold) { push = speed; freeze = hold; stretch = -.06f; }
+
+    /// <summary>The own blow was stopped: thrown off balance, open for a counter.</summary>
+    public void Stagger(Vector3 speed, float seconds)
+    {
+        Cancel(); push = speed; stun = seconds; freeze = .1f; current = null; Play("react", .03f, .0001f);
+    }
+
     public void Hurt(Fighter by, Strike s, Vector3 point)
     {
-        if (!Alive || Safe) return;
+        if (!Alive || Safe || Parry(by, s, point)) return;
         Health = Mathf.Max(0, Health - s.damage);
         Cancel();
         var away = Vector3.right * (transform.position.x < by.transform.position.x ? -1 : 1);
         transform.rotation = Quaternion.LookRotation(-away);
         push = away * s.push;
+        // Heavy hits throw the body into the air; whoever is up already is kept up by every further hit.
+        // The higher it already is, the less it is lifted.
+        launch = (s.heavy ? Alive ? 3.9f : 4.4f : flying ? 2.6f : 0) * Mathf.Clamp01(1.1f - transform.position.y * 1.4f);
+        if (flying && launch < 1) launch = 1;
+        if (launch > 0) { bounced = false; flying = true; stretch = .12f; Fx.Dust(transform.position, away * .8f, s.heavy ? 8 : 0); }
+        if (s.heavy) Fx.Shade(this, Tone, .45f, .34f, true, .36f);
         freeze = s.freeze;                            // the body reacts only after the freeze
         stun = Alive ? (s.heavy ? .95f : .38f) : 99;
         current = null;
@@ -176,7 +208,7 @@ public class Fighter : MonoBehaviour
             return false;
         }
 
-        push = Vector3.Lerp(push, Vector3.zero, 1 - Mathf.Exp(-7 * dt));
+        push = Vector3.Lerp(push, Vector3.zero, 1 - Mathf.Exp((flying ? -1.2f : -7) * dt));       // little drag in the air, much on the floor
         bool free = true;
         if (stun > 0)
         {
@@ -195,14 +227,27 @@ public class Fighter : MonoBehaviour
                 raised += dt;
                 if (!skipped && raised >= strike.windup * Hold) Skip();
                 if (skipped) walk = transform.forward * (strike.step / (strike.windup * (1 - Hold)));      // the whole step happens inside the skip
-                if (clock >= move.impact) Land();
+                if (clock >= move.impact) { Land(); if (move == null) return false; }
             }
             else if (clock >= move.impact + Mathf.Min(move.length - move.impact, .6f)) { Cancel(); free = true; }
         }
         // Running legs move as fast as the body travels, so the feet do not slide.
         else body.speed = current == "run" && set.Find("run").pace > .5f ? Mathf.Clamp(walk.magnitude / set.Find("run").pace, .5f, 1.6f) : 1;
 
-        fall = walker.isGrounded ? -1 : fall - 20 * dt;
+        if (launch > 0) { fall = launch; launch = 0; }
+        else if (!walker.isGrounded || fall > 0) fall -= 19 * dt;
+        else
+        {
+            if (flying)
+            {
+                // First touch: up again a little. Second: slide and lie or stand.
+                Fx.Dust(transform.position, push * .35f, bounced ? 4 : 9);
+                stretch = -.15f; FollowCam.Kick(.08f);
+                if (bounced) flying = false; else { bounced = true; push *= .65f; fall = 1.9f; }
+            }
+            if (fall <= 0) fall = -1;
+        }
+        if (flying && push.magnitude > 3) Bowl();
         var go = walk + push; go.z = 0;
         if (!Safe) go.x += Apart();
         walker.Move((go + Vector3.up * fall) * dt);
@@ -210,6 +255,21 @@ public class Fighter : MonoBehaviour
         var at = transform.position;
         transform.position = new Vector3(Mathf.Clamp(at.x, -Edge, Edge), at.y, Mathf.MoveTowards(at.z, row, (move != null && skipped && !landed ? cross : 2.2f) * dt));
         return free;
+    }
+
+    /// <summary>A flying body knocks over friends it meets and loses speed.</summary>
+    void Bowl()
+    {
+        foreach (var f in All)
+        {
+            if (f == this || !f.Alive || f.Safe || f.flying || f.GetType() != GetType() || Mathf.Abs(f.transform.position.z - transform.position.z) > 1.05f) continue;
+            float d = f.transform.position.x - transform.position.x;
+            if (Mathf.Abs(d) > .55f || d * push.x < 0) continue;
+            f.Cancel(); f.push = push * .7f; f.launch = 2.4f; f.flying = true; f.bounced = true; f.stun = Mathf.Max(f.stun, .7f);
+            f.current = null; f.Play("react", .03f, .0001f);
+            push *= .5f;
+            Fx.Dust(f.transform.position, push * .3f, 5); FollowCam.Kick(.12f);
+        }
     }
 
     /// <summary>Speed that keeps two bodies from standing inside each other. A dodge may pass through.</summary>
@@ -237,9 +297,10 @@ public class Fighter : MonoBehaviour
             if (Mathf.Abs(to.z) > .5f) continue;            // another row
             to.y = to.z = 0;
             if (to.magnitude > move.reach + .75f || Vector3.Angle(transform.forward, to) > (strike.heavy ? 100 : 65)) continue;
-            bool safe = other.Safe;
+            float health = other.Health;
             other.Hurt(this, strike, point);
-            if (!safe) freeze = strike.freeze;
+            if (other.Health < health) freeze = strike.freeze;
+            if (move == null) return;                       // thrown off by a perfect block
         }
     }
 

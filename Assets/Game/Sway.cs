@@ -1,90 +1,127 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>Lets hair, tails and skirt bones trail behind the body like soft springs.</summary>
+/// <summary>
+/// Hair as strands with weight: each piece hangs on the one before it, keeps its length, falls, trails behind fast moves, swings out and settles.
+/// Near the head it holds its cut, the tips are almost free. It stays outside head, back and floor.
+/// </summary>
 [DefaultExecutionOrder(200)]
 public class Sway : MonoBehaviour
 {
-    class Link
+    class Strand
     {
-        public Transform bone;
-        public Quaternion rest;
-        public Vector3 axis, tip, last;               // axis: rest direction to the tip in bone space
-        public float length, stiff, hang, bend;             // hang: how much cloth falls straight down instead of following the thigh
+        public Transform[] bone;
+        public Quaternion[] rest;
+        public Vector3[] axis;                        // rest direction to the next piece, in bone space
+        public float[] length, hold;                  // hold: how strongly a piece returns to the cut, per second
+        public Vector3[] now, last;                   // end of each piece
+        public float bend, drag, beat;                // bend: most a piece may turn away, radians
     }
 
-    readonly List<Link> links = new();
-    Transform hips;
+    readonly List<Strand> strands = new();
+    Transform hips, chest, head;
     Matrix4x4 before;
+
+    static bool Hair(Transform t)
+    {
+        string n = t.name.ToLowerInvariant();
+        return (n.Contains("hair") || n.Contains("tail") || n.Contains("ribbon")) && !n.Contains("_end");
+    }
 
     void Start()
     {
         var body = GetComponent<Animator>();
-        hips = body.GetBoneTransform(HumanBodyBones.Hips);
-        var human = new HashSet<Transform>();
-        for (var b = HumanBodyBones.Hips; b < HumanBodyBones.LastBone; b++) { var t = body.GetBoneTransform(b); if (t) human.Add(t); }
-        Collect(hips, human);
+        hips = body.GetBoneTransform(HumanBodyBones.Hips); head = body.GetBoneTransform(HumanBodyBones.Head);
+        chest = body.GetBoneTransform(HumanBodyBones.Neck); if (!chest) chest = head;
+        Collect(hips);
         before = transform.localToWorldMatrix;
     }
 
-    void Collect(Transform t, HashSet<Transform> human)
+    void Collect(Transform t)
     {
-        foreach (Transform c in t)
+        foreach (Transform c in t) if (Hair(c)) Grow(c); else Collect(c);
+    }
+
+    void Grow(Transform first)
+    {
+        var bones = new List<Transform>(); var beside = new List<Transform>();
+        for (var t = first; t;)
         {
-            string n = c.name.ToLowerInvariant();
-            bool hair = n.Contains("hair") || n.Contains("tail") || n.Contains("ribbon"), cloth = n.Contains("skirt");
-            if (!human.Contains(c) && (hair || cloth) && !n.StartsWith("cloth_") && !n.Contains("_end"))
-            {
-                var tip = c.childCount > 0 ? c.GetChild(0).localPosition : c.localPosition;
-                if (tip.sqrMagnitude > 1e-8f)
-                {
-                    var l = new Link { bone = c, bend = n.StartsWith("hair_") ? .3f : 1.1f,   /* a long tail of many links must not fold upwards */ rest = c.localRotation, axis = tip.normalized, stiff = cloth ? 140 : 70, hang = !cloth ? 0 : n.Contains("0_") && !n.Contains("coat") ? .25f : .75f };
-                    l.length = c.TransformVector(tip).magnitude;
-                    l.tip = l.last = c.TransformPoint(tip);
-                    links.Add(l);
-                }
-            }
-            Collect(c, human);
+            bones.Add(t); Transform next = null;
+            foreach (Transform c in t) if (Hair(c)) { if (next) beside.Add(c); else next = c; }
+            t = next;
         }
+        int n = bones.Count; float all = 0;
+        var s = new Strand { bone = bones.ToArray(), rest = new Quaternion[n], axis = new Vector3[n], length = new float[n], hold = new float[n], now = new Vector3[n], last = new Vector3[n] };
+        for (int i = 0; i < n; i++)
+        {
+            var tip = bones[i].childCount > 0 ? bones[i].GetChild(0).localPosition : bones[i].localPosition;
+            if (tip.sqrMagnitude < 1e-8f) tip = Vector3.down * .02f;
+            s.rest[i] = bones[i].localRotation; s.axis[i] = tip.normalized; s.length[i] = bones[i].TransformVector(tip).magnitude;
+            s.now[i] = s.last[i] = bones[i].TransformPoint(tip); all += s.length[i];
+        }
+        // A fringe is short and keeps its shape, a long tail swings.
+        float loose = Mathf.InverseLerp(.12f, .5f, all);
+        for (int i = 0; i < n; i++) s.hold[i] = Mathf.Lerp(26, Mathf.Lerp(9, .5f, Mathf.Sqrt((i + .5f) / n)), loose);
+        s.bend = Mathf.Lerp(.35f, .62f, loose); s.drag = 3 + strands.Count % 3 * .5f; s.beat = strands.Count * 1.9f;
+        strands.Add(s);
+        foreach (var b in beside) Grow(b);
     }
 
     void LateUpdate()
     {
         float dt = Mathf.Min(Time.deltaTime, 1 / 30f);
         if (dt <= 0) return;
-        // Hair follows most of the body's own travel and turns; only the rest makes it swing. Quick turns no longer throw it.
         var carry = transform.localToWorldMatrix * before.inverse;
-        // When the body flips to the other side the hair goes along completely, or it would end up in front of the face.
-        float along = Vector3.Dot(before.GetColumn(2), transform.forward) < 0 ? 1 : .8f;
+        // Most of a dash is left behind, so the hair streams. When she flips to the other side it goes along, or it would end up in front of the face.
+        float along = Vector3.Dot(before.GetColumn(2), transform.forward) < 0 ? 1 : .62f;
         before = transform.localToWorldMatrix;
-        var chest = hips.position + Vector3.up * .22f;
-        foreach (var l in links)
+        int steps = Mathf.CeilToInt(dt * 120 - .01f); float h = dt / steps;
+        Vector3 low = hips.position, spine = chest.position - low, skull = head.position + head.up * .09f, ahead = transform.forward;
+        foreach (var s in strands)
         {
-            l.bone.localRotation = l.rest;
-            l.tip = Vector3.Lerp(l.tip, carry.MultiplyPoint3x4(l.tip), along); l.last = Vector3.Lerp(l.last, carry.MultiplyPoint3x4(l.last), along);
-            var root = l.bone.position;
-            var way = l.bone.TransformDirection(l.axis);
-            if (l.hang > 0) way = Vector3.Slerp(way, (Vector3.down + new Vector3(way.x, 0, way.z) * .35f).normalized, l.hang);
-            var want = root + way * l.length;
-            var speed = (l.tip - l.last) * Mathf.Exp(-9 * dt);
-            l.last = l.tip;
-            var p = l.tip + speed + ((want - l.tip) * l.stiff + Vector3.down * 7) * dt * dt;
-            p = Vector3.Lerp(p, want, 1 - Mathf.Exp(-(l.stiff > 100 ? 14 : 5) * dt));
-            // Keep out of the body: one upright capsule around hips and chest.
-            var axis = new Vector3(chest.x, Mathf.Clamp(p.y, chest.y - .45f, chest.y + .3f), chest.z);
-            var off = p - axis;
-            if (l.stiff < 100)
+            int n = s.bone.Length;
+            for (int i = 0; i < n; i++)
             {
-                // Below the shoulders hair stays behind: a leaning body would else carry a lock in front of its chest.
-                float ahead = Vector3.Dot(off, transform.forward) + .03f;
-                if (ahead > 0 && p.y < chest.y + .16f) off -= transform.forward * ahead;
-                if (off.magnitude < .13f) off = off.normalized * .13f;
-                p = axis + off;
+                s.now[i] = Vector3.Lerp(s.now[i], carry.MultiplyPoint3x4(s.now[i]), along);
+                s.last[i] = Vector3.Lerp(s.last[i], carry.MultiplyPoint3x4(s.last[i]), along);
             }
-            // A lock never folds back on itself.
-            p = root + Vector3.RotateTowards((want - root).normalized, (p - root).normalized, l.bend, 0) * l.length;
-            l.tip = p;
-            l.bone.rotation = Quaternion.FromToRotation(l.bone.TransformDirection(l.axis), p - root) * l.bone.rotation;
+            var top = s.bone[0].position; var holder = s.bone[0].parent.rotation;
+            float keep = Mathf.Exp(-s.drag * h);
+            for (int step = 0; step < steps; step++)
+            {
+                var root = top; var turn = holder;
+                for (int i = 0; i < n; i++)
+                {
+                    turn *= s.rest[i];
+                    var want = turn * s.axis[i];
+                    var p = s.now[i];
+                    // A breath of wind that runs down the strand.
+                    float wind = Mathf.Sin(Time.time * 2.1f - i * .55f + s.beat) * .9f;
+                    var next = p + Vector3.ClampMagnitude(p - s.last[i], .12f) * keep + (Vector3.down * 9.5f - ahead * (1.2f + wind)) * (h * h);
+                    // What the cut, the body and the bend limit move must not become speed, or the hair never comes to rest.
+                    var free = next;
+                    next = Vector3.Lerp(next, root + want * s.length[i], 1 - Mathf.Exp(-s.hold[i] * h));
+                    if (n > 3 && i > 0)
+                    {
+                        var off = next - skull;
+                        if (off.sqrMagnitude < .0144f) next = skull + off.normalized * .12f;
+                        // Back and shoulders: outside the trunk, and not in front of it.
+                        float up = Mathf.Clamp01(Vector3.Dot(next - low, spine) / spine.sqrMagnitude);
+                        off = next - (low + spine * up);
+                        if (up < 1) { float front = Vector3.Dot(off, ahead) + .04f; if (front > 0) next -= ahead * (front * (1 - Mathf.Exp(-30 * h))); }
+                        off = next - (low + spine * up);
+                        if (off.sqrMagnitude < .0169f) next += off.normalized * (.13f - off.magnitude);
+                    }
+                    if (next.y < .03f) next.y = .03f;
+                    var way = Vector3.RotateTowards(want, (next - root).normalized, s.bend, 0);
+                    s.last[i] = p + (next - free) + (way - (next - root).normalized) * s.length[i];
+                    s.now[i] = root + way * s.length[i];
+                    turn = Quaternion.FromToRotation(want, way) * turn;
+                    root = s.now[i];
+                    if (step == steps - 1) s.bone[i].rotation = turn;
+                }
+            }
         }
     }
 }
