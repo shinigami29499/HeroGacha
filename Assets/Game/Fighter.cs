@@ -291,12 +291,22 @@ public class Fighter : MonoBehaviour
         end.parent.localScale *= (1 + (foot ? .13f : .18f) * out_); end.localScale *= (1 + (foot ? .16f : .30f) * out_);
     }
 
+    /// <summary>Diving at a slant, the rear fist first, the legs behind.</summary>
+    static readonly Pose Plunge = new() { hip = new(.05f, .98f), pelvis = 48, turn = 40, chest = 66, twist = 20, lead = new(-.55f, .35f, .2f), leadElbow = new(-.6f, .8f, .3f), rear = new(.64f, -.72f, .05f), rearElbow = new(-.4f, .3f, 1), leadFoot = new(-.38f, -.55f, .05f), leadFree = 1, leadHeel = 60, leadKnee = new(1, .1f, .2f), rearFoot = new(-.85f, -.30f, .1f), rearFree = 1, rearHeel = 70, rearKnee = new(.6f, -.8f, .3f) };
+
     /// <summary>The blow at this moment: quickly drawn back, there almost at rest but still winding up, thrown within a few pictures and a little too far, held, let go.</summary>
     Pose Throw(Blow b, out float thrown)
     {
         const float back = .40f, go = .72f; float u = raised / strike.windup; thrown = 0;
         if (!landed)
         {
+            if (Leaps && u < Fall + .18f)
+            {
+                // Down on bent knees, off, bent like a bow; then head and fist first along the way of the dive, and only at the floor onto the knee.
+                var squat = Poses.Find("hit5").coil; if (u < Crouch) return Pose.Mix(start, squat, Mathf.SmoothStep(0, 1, u / (Crouch * .85f)));
+                var arch = Pose.Mix(squat, b.coil, 1 - Mathf.Pow(1 - Mathf.InverseLerp(Crouch, Top, u), 3)); if (u < Fall - .07f) return arch;
+                thrown = Mathf.InverseLerp(.93f, 1, u); return Pose.Mix(Pose.Mix(arch, Plunge, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Fall - .07f, .90f, u))), b.hit, thrown);
+            }
             if (u < back) return Pose.Mix(start, b.coil, 1 - Mathf.Pow(1 - u / back, 3));
             var tight = Pose.Mix(Poses.Guard, b.coil, 1 + .10f * Mathf.InverseLerp(back, go, u)); if (u < go) return tight;
             float t = Mathf.Pow(Mathf.InverseLerp(go, 1, u), 1.35f); thrown = t * t;
@@ -442,6 +452,12 @@ public class Fighter : MonoBehaviour
         body.bodyPosition += (Vector3.down * Drop + ahead * .05f) * (leg * w);
         body.bodyRotation = Quaternion.AngleAxis(Lean * w, Vector3.Cross(Vector3.up, ahead)) * body.bodyRotation;
     }
+
+    /// <summary>This blow is a leap: crouch, away over the others, a dive onto the place. Glide says how fast the body travels over the floor then; u: share of the wind-up.</summary>
+    protected virtual bool Leaps => false;
+    protected virtual Vector3 Glide(float u, float dt) => Vector3.zero;
+    /// <summary>The parts of a leap, as shares of the wind-up: until then she crouches, is at the top, hangs there and falls.</summary>
+    protected const float Crouch = .16f, Top = .46f, Fall = .82f;
 
     protected void Cancel() { move = null; body.speed = 1; }
 
@@ -646,7 +662,8 @@ public class Fighter : MonoBehaviour
                 if (!skipped && raised >= strike.windup * Hold) Skip();
                 if (strike.flow) walk = Aim * (strike.step * (Dash(Mathf.Clamp01(raised / strike.windup)) - Dash(Mathf.Clamp01((raised - dt) / strike.windup))) / dt);        // travels as the legs do
                 else if (skipped) walk = Aim * (strike.step / (strike.windup * (1 - Hold)));      // the whole step happens inside the skip
-                if (clock >= move.impact) { Land(); if (move == null) return false; }
+                bool flies = Leaps; if (flies) { walk = Glide(raised / strike.windup, dt); if (!skipped) clock = Mathf.Min(clock, move.impact - Ahead); }          // however short the recording is, she lands at the end of the leap
+                if (clock >= move.impact) { Land(); if (move == null) return false; if (flies) walk = Vector3.zero; }
             }
             else if (clock >= move.impact + Mathf.Min(move.length - move.impact, .6f)) { Cancel(); free = true; walk = wish; }          // the body goes on in the same picture in which the run or the steps begin
         }

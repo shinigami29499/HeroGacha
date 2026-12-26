@@ -171,6 +171,7 @@ public partial class Hero : Ranked
         if (s.art == Art.Bolt) Loose();
         if (s.art == Art.Call && casting) StartCoroutine(job switch { Job.Mage => Rain(), Job.Ranger => Storm(), Job.Healer => Beckon(), _ => Bless() });
         if (s.art != Art.Slam) return;
+        if (leap) { walker.enabled = false; transform.position = new Vector3(land.x, transform.position.y, land.z); walker.enabled = true; Stand(.6f); }          // exactly on the place; whoever stands there gives way
         var at = transform.position + Aim * .5f + Vector3.up * .55f; Slams++; bool knight = job == Job.Knight, lead = this == One; Fx.Dust(transform.position, Aim, knight ? 14 : 6);
         if (knight) { Fx.Quake(at, Right ? 1 : -1, Tone, .8f); FollowCam.Kick(lead ? .5f : .15f); if (lead) Fx.Slow(.30f, .30f); } else Fx.Slam(at, Right ? 1 : -1, Tone, dragon, 1, lead);
         dragon = null;          // from here on the effect leads it
@@ -240,7 +241,7 @@ public partial class Hero : Ranked
 
     Dragon dragon;
 
-    /// <summary>The dragon winds itself around her while she rises, circles over her as long as she hangs in the air, then dives ahead of her into the floor.</summary>
+    /// <summary>The dragon winds itself around her while she rises, circles over her as long as she hangs in the air, then dives ahead of her onto the place where she will land.</summary>
     IEnumerator Coil()
     {
         var d = dragon = new Dragon(); float side = Right ? 1 : -1, a0 = Random.Range(0, 6.28f), gone = 0; var last = Vector3.zero; bool slowed = false; FollowCam.Wide = 2.4f; Fx.Burst(transform.position + Vector3.up * .5f, .8f);
@@ -249,9 +250,9 @@ public partial class Hero : Ranked
             float r = raised / strike.windup; bool alive = Alive && casting && move != null; if (!alive) gone += Time.deltaTime * 4; if (gone >= 1) { dragon = null; break; }
             if (alive)
             {
-                const float dive = .80f; var foot = transform.position; float u = Mathf.Min(r / dive, 1), a = a0 + side * u * 13.5f, wide = Mathf.Lerp(.95f, .62f, u);
+                const float dive = Fall; var foot = transform.position; float u = Mathf.Min(r / dive, 1), a = a0 + side * u * 13.5f, wide = Mathf.Lerp(.95f, .62f, u);
                 var p = foot + new Vector3(Mathf.Cos(a) * wide, .08f + (Mathf.SmoothStep(0, 1, u * 1.15f)) * 2.75f, Mathf.Sin(a) * wide);
-                if (r < dive) last = p; else { float q = Mathf.Pow(Mathf.InverseLerp(dive, .97f, r), 1.6f); p = Vector3.Lerp(last, foot + Aim * .5f + Vector3.up * .1f, q) + new Vector3(-Mathf.Sin(a), 0, Mathf.Cos(a)) * (side * .55f * Mathf.Sin(Mathf.PI * q)); }          // it leaves the circle in a bow
+                if (r < dive) last = p; else { float q = Mathf.Pow(Mathf.InverseLerp(dive, .97f, r), 1.6f); p = Vector3.Lerp(last, land + Aim * .5f + Vector3.up * .1f, q) + new Vector3(-Mathf.Sin(a), 0, Mathf.Cos(a)) * (side * .55f * Mathf.Sin(Mathf.PI * q)); }          // it leaves the circle in a bow
                 if (!slowed && r > .50f) { slowed = true; if (this == One) Fx.Slow(.5f, .30f); }
                 d.Go(p);
             }
@@ -259,6 +260,54 @@ public partial class Hero : Ranked
         }
         if (gone >= 1) d.Free();
     }
+
+    // The leap of Dragon Flame: crouch, up and forwards in an arc, a short hold in the air, then down at a slant. transform goes over the floor, the height comes from the blow (Fighter.lift).
+    const float Reach_ = 7, Dive = 2.4f;              // metres she leaps at most; metres of it that are left for the dive
+    bool leap, off, falls; Vector3 leapt, first, peak, land, drop; Fighter wish; float look;          // off: has left the floor; leapt: from where; first: the way at the start; peak: above which place she hangs; land: where she will come down; drop: where the dive began; look: seconds until she looks for a better place
+    protected override bool Leaps => leap && strike.art == Art.Slam;
+    /// <summary>Share of the wind-up of a leap that has passed, -1 without one; where she comes down.</summary>
+    public float Leapt => Leaps && Striking ? raised / strike.windup : -1;
+    public Vector3 Landing => land;
+    public bool Aimed => falls;
+
+    void Spring(Fighter foe)
+    {
+        leap = true; off = falls = false; look = 0; leapt = transform.position; if (!Pays(leapt, Reach_, foe, out var mid)) mid = leapt + Aim * 1.5f; wish = foe;
+        Settle(leapt, mid); first = Aim; float far = Flat(land - leapt).magnitude; peak = Inside(land - Aim * Mathf.Clamp(far * .36f, .9f, Dive));          // never straight up and down: from close by she leaps back a little first
+        if (Flat(land - peak).magnitude < .6f) peak = Inside(land + new Vector3(0, 0, land.z > .3f ? -1 : 1));          // no room behind her at the edge
+    }
+    static Vector3 Inside(Vector3 v) => new(Mathf.Clamp(v.x, -Edge + .6f, Edge - .6f), 0, Mathf.Clamp(v.z, Front_ + .4f, Back - .2f));
+    /// <summary>She comes down half a metre before the middle of the blow and faces it.</summary>
+    void Settle(Vector3 from, Vector3 mid) { var way = Flat(mid - from); if (way.magnitude > .3f) Face(way); land = Inside(mid - Aim * .5f); }
+
+    /// <summary>The middle of the blow that pays most: where the most enemies stand together, otherwise the chosen one, otherwise the nearest, as far as she can get. False: nobody is there.</summary>
+    bool Pays(Vector3 from, float most, Fighter wish, out Vector3 mid)
+    {
+        mid = default; Fighter near = null; float least = 1e9f, best = 0; foreach (var f in All) if (f is Foe && f.Alive) { float d = Flat(f.transform.position - from).magnitude; if (d < least) { least = d; near = f; } } if (!near) return false;
+        for (int i = 0; i < All.Count; i++)
+            for (int k = i; k < All.Count; k++)
+            {
+                if (All[i] is not Foe { Alive: true } a || All[k] is not Foe { Alive: true } b) continue; var c = Flat(a.transform.position + b.transform.position) / 2; float way = (c - Flat(from)).magnitude, sum = 0; int n = 0; if (way > most) continue;
+                foreach (var f in All) if (f is Foe && f.Alive) { float d = Flat(f.transform.position - c).magnitude; if (d > SlamWide - .3f) continue; n++; sum += 1 - .3f * d / SlamWide + (f == wish ? .3f : 0); }
+                sum -= way * .02f; if (n > 1 && sum > best) { best = sum; mid = c; }
+            }
+        if (best > 0) return true; if (wish && wish.Alive && Flat(wish.transform.position - from).magnitude <= most) near = wish;
+        mid = Flat(from) + Vector3.ClampMagnitude(Flat(near.transform.position - from), most); return true;
+    }
+
+    protected override Vector3 Glide(float u, float dt)
+    {
+        if (u < Crouch) return Vector3.zero; var at = transform.position; if (!off) { off = true; Fx.Dust(at, -Aim * 1.4f, 9); }
+        if (u < Fall)
+        {
+            // In the air she still turns to where they are now, softly and not far; from the first moment of the fall the place is fixed.
+            if (u > Top - .1f && (look -= dt) < 0) { look = .1f; aim_ = Pays(peak, Dive + .7f, wish, out var mid) && Flat(mid - peak) is var way && way.magnitude > 1.3f && Vector3.Angle(way, first) < 35 && Flat(mid - leapt).magnitude < Reach_ + .5f && way.x * first.x > 0 ? Inside(mid - way.normalized * .5f) : land; }
+            if (u > Top - .1f) { land = Vector3.MoveTowards(land, aim_, 5 * dt); if (Flat(land - peak).magnitude > .3f) Face(land - peak); }
+            float rise = Mathf.InverseLerp(Crouch, Top, u); drop = Vector3.Lerp(leapt, peak, .93f * Mathf.Sin(rise * Mathf.PI / 2) + .07f * Mathf.InverseLerp(Crouch, Fall, u)); return Flat(drop - at) / dt;
+        }
+        falls = true; return Flat(Vector3.Lerp(drop, land, Mathf.Pow(Mathf.InverseLerp(Fall, 1, u), 1.5f)) - at) / dt;
+    }
+    Vector3 aim_;                                     // where she would like to come down now
 
     IEnumerator Rain()
     {
@@ -324,8 +373,8 @@ public partial class Hero : Ranked
         float far = foe ? Flat(foe.transform.position - transform.position).magnitude : 0;
         switch (job)
         {
-            case Job.Warrior: { var s = Slam; s.step = Mathf.Clamp(far - .8f, 0, 4.5f); Attack(s, foe); StartCoroutine(Coil()); break; }
-            case Job.Knight: { var s = Slam; s.windup = .85f; s.hop = 1; s.step = Mathf.Clamp(far - .8f, 0, 3.5f); Attack(s, foe); break; }
+            case Job.Warrior: { var s = Slam; Attack(s, foe); Spring(foe); StartCoroutine(Coil()); break; }
+            case Job.Knight: { var s = Slam; s.windup = .85f; s.hop = 1; leap = false; s.step = Mathf.Clamp(far - .8f, 0, 3.5f); Attack(s, foe); break; }
             case Job.Assassin: StartCoroutine(Hunt()); break;
             default: Attack(Raise_, foe); break;
         }
@@ -335,7 +384,7 @@ public partial class Hero : Ranked
     bool Worth(Fighter foe, float far) => job switch
     {
         Job.Healer => Celeste.Worth(this),
-        Job.Warrior or Job.Knight => foe && far < 3.2f, Job.Assassin => foe && far < 6, _ => foe && far < 7,
+        Job.Warrior => foe && far < Reach_, Job.Knight => foe && far < 3.2f, Job.Assassin => foe && far < 6, _ => foe && far < 7,
     };
 
     // ---------------------------------------------------------------- every picture
@@ -479,7 +528,7 @@ public partial class Hero : Ranked
         if (!flames) { flames = gameObject.AddComponent<Flames>(); flames.Wake(GetComponent<Animator>()); }
         bool leads = this == One, calm = move == null && (Foe.Left == 0 || !Alive), quick = move != null || current == "dodge", run = current == "run" && move == null;
         float full = Stacks / (float)Most + (Blessed ? .4f : 0), part = leads ? 1 : .45f;             // the fire on her limbs grows with every blow that lands
-        if (job == Job.Warrior) Kindle.Wake(); flames.Show(move != null && clock < move.impact + .22f ? Limb(move) : null, calm ? 0 : part * ((move != null || Guarding ? .30f : .22f) + .38f * full), calm ? 0 : part * ((quick ? .22f : run ? .20f : 0) + .26f * full), leads && (quick || run && !calm), Tone);
+        bool air = Leapt > Crouch; flames.Drag = Leapt >= Fall ? .15f : .72f; if (job == Job.Warrior) Kindle.Wake(); flames.Show(move != null && clock < move.impact + .22f ? Limb(move) : null, calm ? 0 : part * ((move != null || Guarding ? .30f : .22f) + .38f * full), calm ? 0 : part * ((quick ? .22f : run ? .20f : 0) + .26f * full), leads && !air && (quick || run && !calm), Tone);
     }
 
     /// <summary>Only for checks: the ultimate is ready.</summary>
