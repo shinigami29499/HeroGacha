@@ -45,7 +45,7 @@ public partial class Hero
             if (evadeWide == 0) { evadeWide = .45f; evadeSide = first; }
         }
 
-        evadeTime = behind ? Around_ : Aside; Recover(); chain = 0; roll = 0; evade = 0; Safe = true; evadeStart = Posed; Face(evadeTo); current = null; Play("dodge", .05f, .0001f); Plan();
+        evadeTime = behind ? Around_ : Aside; Recover(); chain = 0; roll = 0; ward = -1; evade = 0; Safe = true; evadeStart = Posed; Face(evadeTo); current = null; Play("dodge", .05f, .0001f); Plan();
         EvadeWay = 0; var last = Way(0); for (int i = 1; i <= 16; i++) { var p = Way(i / 16f); EvadeWay += (p - last).magnitude; last = p; }
         Fx.Dust(transform.position, Flat(at - Way(.2f)).normalized * 1.8f, 8); Ghosts.Leave(this, behind ? 6 : 4, EvadeWay, evadeTime); if (this == One) Fx.Slow(.4f, .28f);
     }
@@ -79,7 +79,7 @@ public partial class Hero
         float dt = Time.deltaTime; if (dt <= 0) return; Safe = true; evade += dt; float u = Evaded; var by = evadeBy; var look = Passed(u) ? -evadeTo : evadeTo;
         if (u > .8f && by && Flat(by.transform.position - transform.position) is var d && Vector3.Dot(d, look) > 0) look = d; Face(look);
         Tick(Flat(Way(u) - transform.position) / dt); if (u < 1) return;
-        evade = -1; Safe = false; Play("idle", .1f); if (CanCounter) Answer();
+        evade = -1; Safe = false; Play("idle", .1f); if (CanCounter) Answer(true);
     }
 
     // Towards the side she goes to; the lean is turned round for the other side. Leaning is seen from the attacker: chest and hips turn out of its line, the head goes first.

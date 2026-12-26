@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>Being carried along by the cyclone of Dragon Flame and thrown out by its slam. The look is in Whirl.cs.</summary>
 public partial class Fighter
 {
-    const float Quick_ = 13; protected const float Flight = .38f;           // metres a second at most; seconds from the slam until a thrown one comes to rest
+    const float Quick_ = 9.5f; protected const float Flight = .38f;           // metres a second at most; seconds from the slam until a thrown one comes to rest
     /// <summary>Seconds the stun of the drag still lasts for whoever is let go without being hit by the slam.</summary>
     protected const float DragStun = 1;
     bool swept; float sweptAt, had, hover, tossed; Vector3 haul, tossFrom, tossTo;          // sweptAt: when the cyclone last said where this one is; had: until when an older stun would have lasted; hover: metres off the floor; tossed: seconds of the flight left; haul: the place in the whirl
@@ -119,7 +119,7 @@ public partial class Hero
         {
             if (i >= All.Count || All[i] is not Foe { Alive: true } f) continue; var d = Flat(f.transform.position - at); float far = d.magnitude; if (far >= SlamWide) continue; var way = far > .01f ? d / far : Aim; Hit++;
             f.Hurt(this, hard, f.Drawn + Vector3.up * .6f); if (!f.Alive) { f.Fling(way * Mathf.Max(1.5f, (2.4f - far) / .49f)); continue; }
-            f.Ignite(this, SlamBurn, SlamFire * Wrath); thrown.Add((f, Mathf.Atan2(way.z, way.x), far)); if (far < Outside_ - .5f) inner++;
+            f.Sear(this, 0, SlamLevel); thrown.Add((f, Mathf.Atan2(way.z, way.x), far)); if (far < Outside_ - .5f) inner++;
         }
         thrown.Sort(static (a, b) => a.angle.CompareTo(b.angle));
         foreach (var (f, angle, far) in thrown) if (far >= Outside_ - .5f) { float a = Free(at, angle, Mathf.Clamp(far + .5f, Outside_, 3.6f), Mathf.Clamp(far + 1.1f, Farther, 4.2f), Apart_, out float r); f.Toss(Out(at, a, r), SlamStun); }          // those further out go straight on

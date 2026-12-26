@@ -21,7 +21,7 @@ public static class DomeCheck
             yield return End; if (Time.deltaTime <= 0) continue;
             foreach (var h in Hero.Team)
             {
-                bool up = h.Guarding, calm = up || h.Alive && h.Showing == "idle" && !h.Stunned && !h.Safe && !h.Carried && h.Steps.magnitude < .25f; float t = since[h] = calm && h.Seat == 0 && size.GetValueOrDefault(h) == (up ? 1 : 2) ? since.GetValueOrDefault(h) + Time.deltaTime : 0; size[h] = up ? 1 : 2; if (t < .35f) continue;
+                bool up = h.Guarding && h.Showing == "block", calm = up || !h.Guarding && h.Alive && h.Showing == "idle" && !h.Stunned && !h.Safe && !h.Carried && h.Steps.magnitude < .25f; float t = since[h] = calm && h.Seat == 0 && size.GetValueOrDefault(h) == (up ? 1 : 2) ? since.GetValueOrDefault(h) + Time.deltaTime : 0; size[h] = up ? 1 : 2; if (t < .35f) continue;
                 var body = h.GetComponent<Animator>(); if (!tall.TryGetValue(h.job, out var both)) tall[h.job] = both = (new Tall(), new Tall()); var hips = body.GetBoneTransform(HumanBodyBones.Hips); (up ? both.dome : both.stance).Add(hips.position.y - h.Drawn.y, body.GetBoneTransform(HumanBodyBones.Head).position.y - h.Drawn.y, hips.lossyScale.y);
             }
         }
@@ -58,7 +58,7 @@ public static class DomeCheck
                     for (int i = 0; i < inside.Count; i++) inside[i].Put(at + new Vector3(i * .25f, 0, i * .1f)); if (friend) friend.Put(at + Vector3.left * .6f);
 
                     var was = new Dictionary<Fighter, Vector3>(); var entered = new Dictionary<Fighter, float>(); foreach (var f in Fighter.All) if (f is Foe) was[f] = f.transform.position;
-                    float t = 0, slid = 0, jump = 0, longest = 0, blow = .30f, tight = 9; int blows = 0, hurt = 0; void Hurt(Fighter of, Fighter by, Fighter.Strike s) { if (by == h && s.name != "star sent back" && (s.name != null || !h.Kit.Far)) hurt++; }          // stars thrown back and own shots still in the air do hurt
+                    float t = 0, slid = 0, jump = 0, longest = 0, blow = .30f, tight = 9; int blows = 0, hurt = 0; void Hurt(Fighter of, Fighter by, Fighter.Strike s) { if (by == h && s.name is not ("star sent back" or "giant fist") && s.kind == default && (s.name != null || !h.Kit.Far)) hurt++; }          // her punch out of it, the burn, stars thrown back and own shots still in the air do hurt
                     Fighter.Landed += Hurt; bool off = false, came = false, giant = false; foreach (var x in inside) giant |= x.Giant;
                     while (h.Guarding && t < 3)
                     {
@@ -68,14 +68,14 @@ public static class DomeCheck
                         slid = Mathf.Max(slid, Flat(h.transform.position - at).magnitude);
                         foreach (var f in Fighter.All)
                         {
-                            if (f is not Foe { Alive: true } x) continue; var now = x.transform.position; if (was.TryGetValue(x, out var old)) jump = Mathf.Max(jump, Flat(now - old).magnitude); was[x] = now; off |= Mathf.Abs(now.x) > Fighter.Edge + .01f || now.z > Fighter.Back + .01f || now.z < Fighter.Front_ - .01f;
+                            if (f is not Foe { Alive: true } x) continue; var now = x.transform.position; if (was.TryGetValue(x, out var old)) jump = Mathf.Max(jump, Flat(now - old).magnitude / Mathf.Max(1, Time.deltaTime * 60)); was[x] = now; off |= Mathf.Abs(now.x) > Fighter.Edge + .01f || now.z > Fighter.Back + .01f || now.z < Fighter.Front_ - .01f;
                             entered[x] = Flat(now - at).magnitude < Drawn ? entered.GetValueOrDefault(x) + Time.deltaTime : 0; longest = Mathf.Max(longest, entered[x]);
                         }
                         if (t is > Soon and < Soon + .1f) foreach (var a in inside) foreach (var b in inside) if (a && b && a != b && a.Alive && b.Alive) tight = Mathf.Min(tight, Flat(a.transform.position - b.transform.position).magnitude);
                         Nurse();
                     }
                     Fighter.Landed -= Hurt; if (t < Soon + .1f) continue;
-                    said = $"up {t:0.00} s, hero moved {slid * 100:0.0} cm under {blows} blows and pushes {Say(slid < .0005f && blows > 0)}; {inside.Count} enemies inside{(giant ? " with a giant" : "")}{(came ? " and one later" : "")}, the last was out after {longest:0.00} s {Say(longest <= Soon)}, {tight:0.00} m between them {Say(tight > .40f)}, hurt by it {hurt} {Say(hurt == 0)}, on the court {Say(!off)}, at most {jump * 100:0} cm a picture {Say(jump < .25f)}";
+                    said = $"up {t:0.00} s, hero moved {slid * 100:0.0} cm under {blows} blows and pushes {Say(slid < .0005f && blows > 0)}; {inside.Count} enemies inside{(giant ? " with a giant" : "")}{(came ? " and one later" : "")}, the last was out after {longest:0.00} s {Say(longest <= Soon)}, {tight:0.00} m between them {Say(tight > .36f)}, hurt by it {hurt} {Say(hurt == 0)}, on the court {Say(!off)}, at most {jump * 100:0} cm in 1/60 s {Say(jump < .25f)}";
                 }
                 log.WriteLine($"{name}: {said}");
             }

@@ -226,7 +226,7 @@ public class Poser
     public Vector3 Shift; public float Seat, Late; public bool Rough; readonly float[] sole = new float[2]; readonly Vector3[] trod = new Vector3[2]; float bent;
     readonly (Vector3 spot, Vector3 ankle, Transform bone, bool stands)[] feet = new (Vector3, Vector3, Transform, bool)[2];
     /// <summary>For the checks: metres between a foot (0 the leading, 1 the rear one) and the drawn ground at the place where it stands; below 0: it does not stand now.</summary>
-    public float Off(int i) { var f = feet[i]; return f.stands && f.bone ? (f.bone.position - f.ankle - Crater.Shift(f.spot)).magnitude : -1; }
+    public float Off(int i) { var f = feet[i]; return f.stands && f.bone && Time.frameCount - applied < 2 ? (f.bone.position - f.ankle - Crater.Shift(f.spot)).magnitude : -1; }
 
     /// <summary>How far a foot is drawn from where it would be if the whole body stood on one height: each foot finds its own ground.</summary>
     Vector3 Sole(int i, Vector3 spot, float lift, float free)
@@ -236,9 +236,10 @@ public class Poser
         return Crater.Shift(spot, sole[i]) - Shift;
     }
 
+    int applied = -9;                                 // the last picture in which a pose was laid over the body
     public void Apply(Pose p, float share, float lift)
     {
-        if (share <= 0) return;
+        if (share <= 0) return; applied = Time.frameCount;
         Vector3 ahead = root.forward, up = Vector3.up, near = East ? Vector3.Cross(up, ahead) : Vector3.Cross(ahead, up), from = root.position + Shift + up * lift;
         Vector3 World(Vector3 v) => ahead * v.x + up * v.y + near * v.z;
         Quaternion Flat(float turn) => Quaternion.LookRotation(ahead * Mathf.Cos(turn * Mathf.Deg2Rad) + near * Mathf.Sin(turn * Mathf.Deg2Rad), up);

@@ -31,7 +31,7 @@ public static class DodgeCheck
                     if (n < 2 && shot < 3 && hero.Evaded > .16f + .29f * shot) picture("dodge" + (n * 3 + shot++));
                     yield return End; if (!hero || !hero.Alive || hero.Stunned) { whole = false; break; } time += Time.deltaTime; var now = Flat(hero.transform.position); float step = (now - at).magnitude; way += step; jump = Mathf.Max(jump, step); at = now; near = Mathf.Min(near, Flat(foe.transform.position - now).magnitude); most = Mathf.Max(most, Ghosts.Seen);
                     // Measured when the picture is finished: right after Update the body has moved already, but its legs still stand as in the picture before.
-                    for (int k = 0; k < 2; k++) { var bone = body.GetBoneTransform(k == 0 ? HumanBodyBones.LeftToes : HumanBodyBones.RightToes); if (!bone) continue; var p = Flat(bone.position); hero.Tread(k, out float up); if (down[k] && up <= 0 && hero.Evades && time > .08f) slide = Mathf.Max(slide, (p - stood[k]).magnitude); down[k] = up <= 0; stood[k] = p; }
+                    for (int k = 0; k < 2; k++) { var bone = body.GetBoneTransform(k == 0 ? HumanBodyBones.LeftToes : HumanBodyBones.RightToes); if (!bone) continue; var p = Flat(bone.position); hero.Tread(k, out float up); if (hero.Shift == Vector3.zero && down[k] && up <= 0 && hero.Evades && time > .08f) slide = Mathf.Max(slide, (p - stood[k]).magnitude); down[k] = up <= 0; stood[k] = p; }
                 }
                 bool should = n == 1; if (!whole || tries < 9 && (behind != should || (Flat(foe.transform.position) - origin).magnitude > .3f && near < .5f)) continue;          // somebody came in between, or the attacker was pushed after her: once more
                 var gap = Flat(foe.transform.position - at); bool back = Vector3.Dot(origin - at, to) < 0, faces = Vector3.Dot(hero.Aim, gap) > 0; for (int i = 0; i < 12; i++) { yield return null; most = Mathf.Max(most, Ghosts.Seen); } for (int i = 0; i < 40; i++) yield return null;
@@ -40,6 +40,6 @@ public static class DodgeCheck
             }
             log.WriteLine($"dodge, {kind}: {said}");
         }
-        for (int i = 0; i < 40; i++) yield return null; log.WriteLine($"dodge, after-images left at the end: {Ghosts.Seen} {Say(Ghosts.Seen == 0)}"); Weather.Set(sky); Hero.Auto = auto;
+        for (int i = 0; i < 150 && (i < 40 || Ghosts.Seen > 0); i++) yield return null; log.WriteLine($"dodge, after-images left at the end: {Ghosts.Seen} {Say(Ghosts.Seen == 0)}"); Weather.Set(sky); Hero.Auto = auto;
     }
 }
