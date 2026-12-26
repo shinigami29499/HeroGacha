@@ -34,12 +34,12 @@ public static class HitCheck
     static float Far(Fighter who, Vector3 at) { var body = who.GetComponent<Animator>(); float far = 99; foreach (var b in Bones) { var t = body.GetBoneTransform(b); if (t) far = Mathf.Min(far, (t.position - at).magnitude); } return far / Mathf.Max(1, who.transform.lossyScale.y); }
     /// <summary>The size against the body: a usual blow about a third, a strong or heavy one at most two thirds, only great ones more.</summary>
     static bool Fits(Hits.Mark m) => Hits.Part(m) <= (m.size switch { Hits.Size.Flinch or Hits.Size.Stop => .42f, Hits.Size.Great => 9, _ => .67f }) || m.form == Hits.Form.Giant;
-    /// <summary>What a sign really covers in the picture against the height of the body there: the larger side of the box around everything that changed, without the outermost 2 % (sparks). Only the surroundings of the body are looked at, and nothing that moves by itself (moves).</summary>
-    static float Covered(byte[] was, Texture2D photo, Fighter who, bool[] moves)
+    /// <summary>What a sign really covers in the picture against the height of the body there: the larger side of the box around everything that changed, without the outermost 2 % (sparks). Only the surroundings of the body are looked at. was, after: the same moment without the sign, right before and right after; only what differs from both is the sign, everything else may move.</summary>
+    static float Covered(byte[] was, byte[] now, byte[] after, int w, int h, Fighter who)
     {
-        int w = photo.width, h = photo.height, n = 0; var now = photo.GetRawTextureData<byte>(); if (was.Length < w * h * 3 || now.Length < w * h * 3) return 0; var across = new int[w]; var up = new int[h];
+        int n = 0; bool Off(byte[] a, int i) => Mathf.Abs(now[i] - a[i]) + Mathf.Abs(now[i + 1] - a[i + 1]) + Mathf.Abs(now[i + 2] - a[i + 2]) > 60; if (was.Length < w * h * 3 || now.Length < w * h * 3 || after.Length < w * h * 3) return 0; var across = new int[w]; var up = new int[h];
         var cam = Camera.main; var foot = cam.WorldToScreenPoint(who.transform.position); var top = cam.WorldToScreenPoint(who.transform.position + Vector3.up * 1.45f * who.transform.lossyScale.y); float tall = Mathf.Max(1, (top - foot).magnitude); int x0 = Mathf.Clamp((int)(foot.x - 1.6f * tall), 0, w) & ~1, x1 = Mathf.Clamp((int)(foot.x + 1.6f * tall), 0, w), y0 = Mathf.Clamp((int)(foot.y - tall), 0, h) & ~1, y1 = Mathf.Clamp((int)(foot.y + 2.2f * tall), 0, h);
-        for (int y = y0; y < y1; y += 2) for (int x = x0; x < x1; x += 2) { int i = (y * w + x) * 3; if (moves[y * w + x]) continue; if (Mathf.Abs(now[i] - was[i]) + Mathf.Abs(now[i + 1] - was[i + 1]) + Mathf.Abs(now[i + 2] - was[i + 2]) > 60) { across[x]++; up[y]++; n++; } }
+        for (int y = y0; y < y1; y += 2) for (int x = x0; x < x1; x += 2) { int i = (y * w + x) * 3; if (Off(was, i) && Off(after, i)) { across[x]++; up[y]++; n++; } }
         int Side(int[] many) { int sum = 0, from = -1, to = 0; for (int i = 0; i < many.Length; i++) { sum += many[i]; if (from < 0 && sum > n * .02f) from = i; if (sum <= n * .98f) to = i; } return to - from; }
         if (n < 20) return 0; return Mathf.Max(Side(across), Side(up)) / tall;
     }
@@ -52,12 +52,6 @@ public static class HitCheck
             yield return null; yield return end; if (n % 3 != 2) continue; mean(photo); var now = photo.GetRawTextureData<byte>();
             for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) { int i = (y * w + x) * 3; if (Mathf.Abs(now[i] - was[i]) + Mathf.Abs(now[i + 1] - was[i + 1]) + Mathf.Abs(now[i + 2] - was[i + 2]) > 24) for (int b = Mathf.Max(0, y - 3); b <= Mathf.Min(h - 1, y + 3); b++) for (int a = Mathf.Max(0, x - 3); a <= Mathf.Min(w - 1, x + 3); a++) moves[b * w + a] = true; }
         }
-    }
-    /// <summary>How much of the surroundings of the body is left out because it moves by itself, 0..1.</summary>
-    static float Hidden(Texture2D photo, Fighter who, bool[] moves)
-    {
-        int w = photo.width, h = photo.height, n = 0, all = 0; var cam = Camera.main; var foot = cam.WorldToScreenPoint(who.transform.position); float tall = Mathf.Max(1, (cam.WorldToScreenPoint(who.transform.position + Vector3.up * 1.45f * who.transform.lossyScale.y) - foot).magnitude);
-        for (int y = Mathf.Max(0, (int)foot.y); y < Mathf.Min(h, foot.y + tall); y += 2) for (int x = Mathf.Max(0, (int)(foot.x - .5f * tall)); x < Mathf.Min(w, foot.x + .5f * tall); x += 2) { all++; if (moves[y * w + x]) n++; } return all > 0 ? n / (float)all : 1;
     }
     static string Say(bool ok) => ok ? "ok" : "WRONG";
 
@@ -117,12 +111,15 @@ public static class HitCheck
                     var mid = Hero.One ? Hero.One.transform.position : Vector3.zero; Vector3 best = on.transform.position; float room = -1; for (float x = -3; x <= 3; x += .5f) for (float z = -.5f; z <= 2; z += .5f) { var p = new Vector3(Mathf.Clamp(mid.x + x, 1 - Fighter.Edge, Fighter.Edge - 1), 0, z); float near = 99; foreach (var f in Fighter.All) if (f != on) near = Mathf.Min(near, (f.transform.position - p).magnitude); if (near > room) { room = near; best = p; } }
                     on.Leave(1); on.Stagger(Vector3.zero, 1); free.Put(best); for (int i = 0; i < 12; i++) yield return null;
                 }
-                int gone = Hits.Gone, odd = strange; Hits.Clear(); Hits.Hand = 0; Fx.Paused = true; for (int i = 0; i < 4; i++) yield return null; yield return end; float still = mean(photo); var empty = photo.GetRawTextureData<byte>().ToArray(); yield return null; yield return end; float idle = Mathf.Abs(mean(photo) / still - 1); var moves = new bool[photo.width * photo.height]; yield return Restless(empty, mean, photo, moves); float hidden = Hidden(photo, on, moves); log.WriteLine($"hits alone: {hidden * 100:0} % of the place around the body moves by itself {Say(hidden < .3f)}"); var red = Color.red; var blue = new Color(.1f, .8f, .9f); var gold = new Color(1, .8f, .4f);
+                int gone = Hits.Gone, odd = strange; Hits.Clear(); Hits.Hand = 0; Fx.Paused = true; for (int i = 0; i < 4; i++) yield return null; yield return end; float still = mean(photo); yield return null; yield return end; float idle = Mathf.Abs(mean(photo) / still - 1); var red = Color.red; var blue = new Color(.1f, .8f, .9f); var gold = new Color(1, .8f, .4f);
                 var cases = new (string name, Fighter.Strike s, Fighter.Impact what, Color tone, int many)[] { ("usual", default, Fighter.Impact.Flinch, red, 1), ("strong", new() { critical = true }, Fighter.Impact.Mini, red, 1), ("great", new() { weight = 3 }, Fighter.Impact.Heavy, red, 1), ("cold", new() { heavy = true }, Fighter.Impact.Heavy, blue, 1), ("holy", new() { critical = true, kind = Texts.Kind.Holy }, Fighter.Impact.Mini, gold, 1), ("usual on everybody", default, Fighter.Impact.Flinch, red, 99), ("great on everybody", new() { weight = 3 }, Fighter.Impact.Heavy, red, 99) };
                 foreach (var c in cases)
                 {
                     Hits.Clear(); int n = 0; foreach (var f in Fighter.All) if (n < c.many && f.Alive && seen(f) && (c.many > 1 || f == on)) { n++; Hits.Land(f, f == on ? other : on, c.s, c.what, f.Middle, f.transform.position.x > other.transform.position.x ? Vector3.right : Vector3.left, c.tone); }
-                    Hits.Hand = 1 / 60f; float prior = still, step = 0, all = 0, covers = 0; int film = 0; for (int i = 0; i < 60 && Hits.Live > 0; i++) { yield return null; yield return end; float now = mean(photo); step = Mathf.Max(step, Mathf.Abs(now / prior - 1)); all = Mathf.Max(all, Mathf.Abs(now / still - 1)); prior = now; if (c.many == 1 && i % 4 == 0) covers = Mathf.Max(covers, Covered(empty, photo, on, moves)); if (c.name == "great" && film < 4 && i == new[] { 3, 9, 17, 25 }[film]) File.WriteAllBytes($"{folder}/film{film++}.png", photo.EncodeToPNG()); }
+                    Hits.Hand = 1 / 60f; float prior = still, step = 0, all = 0, covers = 0; int film = 0; for (int i = 0; i < 60 && Hits.Live > 0; i++) { yield return null; yield return end; float now = mean(photo); step = Mathf.Max(step, Mathf.Abs(now / prior - 1)); all = Mathf.Max(all, Mathf.Abs(now / still - 1)); prior = now; if (c.name == "great" && film < 4 && i == new[] { 3, 9, 17, 25 }[film]) File.WriteAllBytes($"{folder}/film{film++}.png", photo.EncodeToPNG());
+                        // The sign stands still for three pictures: without it, with it, without it.
+                        if (c.many == 1 && i % 4 == 2 && Hits.Live > 0) { var three = new byte[3][]; float hand = Hits.Hand; Hits.Hand = 0; for (int k = 0; k < 3; k++) { Hitmarks.Hidden = k != 1; yield return null; yield return end; mean(photo); three[k] = photo.GetRawTextureData<byte>().ToArray(); } Hitmarks.Hidden = false; Hits.Hand = hand; covers = Mathf.Max(covers, Covered(three[0], three[1], three[2], photo.width, photo.height, on)); }
+                    }
                     log.WriteLine($"hits alone, {c.name}, {n} at once: at most {step * 100:0.00} % from one picture to the next, {all * 100:0.00} % in all, without them {idle * 100:0.00} % {Say(step <= .08f && idle < .005f)}{(c.many == 1 ? $", covers {covers * 100:0} % of the body in the picture {Say(covers > .1f && (c.name == "great" || covers < (c.name == "usual" ? .6f : .85f)))}" : "")}"); Hits.Hand = 0;
                 }
                 Hits.Hand = -1; Fx.Paused = false; Hits.Clear(); Hits.Gone = gone; strange = odd; for (int i = 0; i < 3; i++) yield return null;
@@ -142,6 +139,7 @@ public static class HitCheck
     static IEnumerator Stacks(StringWriter log)
     {
         Hero lin = null; foreach (var h in Hero.Team) if (h.job == Job.Warrior && h.Alive) { lin = h; break; } if (!lin) { log.WriteLine("fire of the stacks: WRONG, nobody to look at"); yield break; }
+        Hero.Held = lin;          // she stands still and nobody touches her; then the fists of the leader burn up to .60, those of the others up to .27
         float most = 0, feet = 0; int steps = 0;
         IEnumerator Hold(int stacks, float settle, float seconds)
         {
@@ -153,6 +151,6 @@ public static class HitCheck
             yield return Hold(n, .7f, 1.6f); all += $" {n}: fists {most:0.00}, feet {feet:0.00}, steps {steps};"; if (n == 0) none = most < .1f && feet < .01f && steps == 0; if (n is > 0 and < 6) late &= feet < .01f && steps == 0; if (n == 6) late &= feet > 0; grows &= most > last - .05f; last = most;
         }
         float gone = 0; do { lin.Stack(0); lin.Leave(1); yield return null; gone += Time.deltaTime; } while (gone < 2 && (lin.Burning.fists > .02f || lin.Burning.feet > .02f));
-        log.WriteLine($"fire of the stacks:{all} none without stacks {Say(none)}, grows {Say(grows && last > .3f)}, feet only from half on {Say(late)}, out after {gone:0.00} s {Say(gone < .6f)}");
+        Hero.Held = null; log.WriteLine($"fire of the stacks:{all} none without stacks {Say(none)}, grows {Say(grows && last > (lin == Hero.One ? .5f : .2f))}, feet only from half on {Say(late)}, out after {gone:0.00} s {Say(gone < .6f)}");
     }
 }

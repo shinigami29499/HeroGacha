@@ -781,7 +781,7 @@ public partial class Fighter : MonoBehaviour
                 if (Mathf.Abs(at.x) > Edge || at.z > Back || at.z < Front_) cost += 100;
                 foreach (var f in All)
                 {
-                    if (f == this || f == by || !f.Alive || f.Lying) continue; var there = Flat(f.ouster == by ? mid + f.exit : f.transform.position); float near = Flat(there - at).magnitude;
+                    if (f == this || f == by || !f.Alive || f.Lying && !f.Downed) continue; var there = Flat(f.ouster == by ? mid + f.exit : f.transform.position); float near = Flat(there - at).magnitude;
                     if (!close && near < Body + .06f) cost += 4 + 10 * (Body + .06f - near); if (f.Rim > 0 && f.GetType() != GetType() && near < f.Rim) cost += 50;
                 }
                 if (cost < least) { least = cost; best = spot; }

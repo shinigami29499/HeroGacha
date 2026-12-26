@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>Being carried along by the cyclone of Dragon Flame and thrown out by its slam. The look is in Whirl.cs.</summary>
 public partial class Fighter
 {
-    const float Quick_ = 13; protected const float Flight = .38f;           // metres a second at most; seconds from the slam until a thrown one comes to rest
+    const float Quick_ = 9.5f; protected const float Flight = .38f;           // metres a second at most; seconds from the slam until a thrown one comes to rest
     /// <summary>Seconds the stun of the drag still lasts for whoever is let go without being hit by the slam.</summary>
     protected const float DragStun = 1;
     bool swept; float sweptAt, had, hover, tossed; Vector3 haul, tossFrom, tossTo;          // sweptAt: when the cyclone last said where this one is; had: until when an older stun would have lasted; hover: metres off the floor; tossed: seconds of the flight left; haul: the place in the whirl

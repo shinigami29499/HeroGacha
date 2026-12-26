@@ -12,6 +12,7 @@ public class Slab : MaskableGraphic
     public float round, line, soft, grey;             // round: radius of the corners; line: only an outline of this width; soft: only a glow that reaches this far; grey: 1 = no colour
     public bool free;                                 // foot keeps its own strength; otherwise it fades together with the colour
     public bool run;                                  // a light that runs around the outline (line: its width, soft: its glow); Hud turns it for all at once
+    public bool painted;                              // the picture holds its colours as painted, not linear (Puppet.cs)
     public bool up;                                   // fills from below instead of from the left
     float begin, fill = 1, start, stop; Color foot; int way;              // way: 1 fades to foot downwards, 2 to the right
 
@@ -40,7 +41,7 @@ public class Slab : MaskableGraphic
         void Corner(float x, float y)
         {
             var v = UIVertex.simpleVert; var at = new Vector2(r.x + r.width * x + (x > .5f || x == w && w > 0 && x != 0 ? soft : -soft), r.y + r.height * y + (y > .5f || y == h && y != 0 ? soft : -soft));
-            v.position = at; v.color = way == 0 ? color : Color.Lerp(color, low, Share(way == 1 ? 1 - y : x)); v.uv0 = new Vector4(part.x + part.width * x, part.y + part.height * y, run ? 1 : 0); v.uv1 = new Vector4(at.x - mid.x, at.y - mid.y, half.x, half.y); v.uv2 = new Vector4(Mathf.Min(round, Mathf.Min(half.x, half.y)), line, soft, grey); vh.AddVert(v);
+            v.position = at; v.color = way == 0 ? color : Color.Lerp(color, low, Share(way == 1 ? 1 - y : x)); v.uv0 = new Vector4(part.x + part.width * x, part.y + part.height * y, run ? 1 : 0, painted ? 1 : 0); v.uv1 = new Vector4(at.x - mid.x, at.y - mid.y, half.x, half.y); v.uv2 = new Vector4(Mathf.Min(round, Mathf.Min(half.x, half.y)), line, soft, grey); vh.AddVert(v);
         }
         float Share(float t) => stop > start ? Mathf.SmoothStep(0, 1, (t - start) / (stop - start)) : t;
         if (way > 0 && stop > start)

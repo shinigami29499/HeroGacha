@@ -1,0 +1,72 @@
+using System;
+using System.Collections;
+using System.IO;
+using UnityEngine;
+
+/// <summary>Only for checks (Autopilot.Touch): the markers of Areas.cs. Measured in the finished picture while the game stands still: the rim of every shape and kind against its reach; the brightness from picture to picture through a whole life, in every weather; also the moment at which the surface touches the edge, draws, time and memory. Pictures areas0 to areas4, one for each weather.</summary>
+public static class AreaCheck
+{
+    const float Off = .03f, Late = .05f, Jump = .02f, Slow = .3f;          // share of the reach; seconds; share of the brightness; milliseconds
+    static string Say(bool ok) => ok ? "ok" : "WRONG";
+
+    public static IEnumerator Run(StringWriter log, string folder, Func<Texture2D, float> mean, Func<int> draws)
+    {
+        bool auto = Hero.Auto, plain = Hero.Plain, paused = Fx.Paused; int sky = Weather.Kind; Hero.Auto = false; Hero.Plain = true; Weather.Set(0); for (float t = 0; t < 2; t += Time.deltaTime) { foreach (var f in Fighter.All) f.Leave(1); yield return null; }
+
+        // The clock of the game: the surface has to touch the edge at the impact.
+        int timed = Areas.Show(Areas.Kind.Attack, Areas.Sign.Fire, new Vector3(0, 0, .3f), 1, 1); if (timed == 0) { log.WriteLine("areas: WRONG, no marker. Is Area.shader there?"); Hero.Auto = auto; Hero.Plain = plain; Weather.Set(sky); yield break; }
+        float from = Time.time, touch = -1; for (int i = 0; i < 400 && touch < 0; i++) { foreach (var f in Fighter.All) f.Leave(1); yield return new WaitForEndOfFrame(); if (Areas.State(timed).grown is >= 1 or < 0) touch = Time.time - from; }
+        log.WriteLine($"areas: the surface touches the edge {(touch - 1) * 1000:0} ms after the impact {Say(Mathf.Abs(touch - 1) <= Late)}"); while (Areas.Live > 0) yield return null;
+
+        // The skills themselves: right place and reach, and the surface touches the edge when the blow comes down.
+        IEnumerator Watch(string name, Areas.Kind kind, Areas.Add add, float reach, Func<Vector3> place, Func<bool> struck, bool lasts)
+        {
+            float begun = Time.time, hit = -1, full = -1, off = 0, wide = 0; int id = 0; while (Time.time - begun < 4 && (hit < 0 || !lasts && full < 0))
+            {
+                foreach (var f in Fighter.All) f.Leave(1); yield return new WaitForEndOfFrame(); if (id == 0) id = Areas.Newest(kind, add); var (grown, there) = Areas.State(id); if (id > 0 && there >= 0) { var (at, r) = Areas.Where(id); wide = r; if (full < 0) { var d = at - place(); d.y = 0; off = Mathf.Max(off, d.magnitude); } if (grown >= 1 && full < 0) full = Time.time; } if (hit < 0 && struck()) hit = Time.time;
+            }
+            bool ok = id > 0 && Mathf.Abs(wide / reach - 1) <= Off && off < .12f && (lasts || hit > 0 && full > 0 && Mathf.Abs(full - hit) <= Late); log.WriteLine($"areas, {name}: {(id > 0 ? "seen" : "missing")}, reach {wide:0.00} of {reach:0.00} m, {off * 100:0} cm off its place{(lasts ? "" : $", touches the edge {(full - hit) * 1000:0} ms after the blow")} {Say(ok)}"); while (Areas.Live > 0 && Time.time - begun < 9) { foreach (var f in Fighter.All) f.Leave(1); yield return null; }
+        }
+        bool Free(Hero h) => h && h.Alive && !h.Casting && !h.Safe && !h.Stunned && !h.Firm && !h.Striking; Hero one = null, light = null;
+        for (int i = 0; i < 300 && !one; i++) { foreach (var f in Fighter.All) f.Leave(1); one = Hero.Team.Find(h => Free(h) && h.job == Job.Warrior); yield return null; }
+        if (one) { int slams = Hero.Slams; one.Show(5); yield return Watch("Dragon Flame", Areas.Kind.Attack, Areas.Add.Dragons, 3.8f, () => one.Eye, () => Hero.Slams > slams, false); } else log.WriteLine("areas: nobody was free for Dragon Flame, not judged");
+        for (int i = 0; i < 300 && !light; i++) { foreach (var f in Fighter.All) f.Leave(1); light = Hero.Team.Find(h => Free(h) && h.job == Job.Healer); yield return null; }
+        if (light) { light.Pray(false); float began = Time.time; yield return Watch("Sanctuary", Areas.Kind.Help, Areas.Add.Petals, Celeste.SanctuaryTouch, () => Nearest(Areas.Where(Areas.Newest(Areas.Kind.Help, Areas.Add.Petals)).at), () => Time.time - began > 1, true); } else log.WriteLine("areas: nobody was free for Sanctuary, not judged");
+        static Vector3 Nearest(Vector3 at) { var best = Vector3.one * 99; foreach (var h in Hero.Team) if (h.Sheltered && Flat(h.transform.position - at).sqrMagnitude < Flat(best - at).sqrMagnitude) best = h.transform.position; return best; }
+        static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
+        int bolts = Weather.Hits + Weather.Burnt; Weather.Set(2); yield return null; var under = one ? one.transform.position : Vector3.zero; under.y = 0; Vector3 Struck() => Weather.Struck; Weather.Thunder(under); yield return Watch("lightning", Areas.Kind.Danger, Areas.Add.None, Weather.Reach, Struck, () => Weather.Hits + Weather.Burnt > bolts, false); Weather.Set(0);
+
+        var cam = Camera.main; var end = new WaitForEndOfFrame(); var photo = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); int w = photo.width, h = photo.height;
+        int n = 0; foreach (var f in Fighter.All.ToArray()) if (f is Ranked r) r.Put(new Vector3(-6 + 12f * n++ / Mathf.Max(1, Fighter.All.Count - 1), 0, Fighter.Back - .1f)); for (int i = 0; i < 40; i++) yield return null;
+        Fx.Paused = true; Areas.Hand = 0; for (int i = 0; i < 120; i++) yield return null; yield return end; mean(photo); var empty = photo.GetRawTextureData<byte>().ToArray(); int before = draws();
+        var spot = cam.ScreenPointToRay(new Vector3(w * .5f, h * .45f)); var mid = spot.GetPoint(-spot.origin.y / spot.direction.y); mid.y = 0;
+
+        // The rim: from outside inwards, the first place where the picture has changed.
+        float worst = 0; int judged = 0, drawn = 0; string all = "";
+        for (int kind = 0; kind < 3; kind++)
+            for (int shape = 0; shape < 3; shape++)
+            {
+                var k = (Areas.Kind)kind; const float reach = 1.6f, wide = .6f, angle = 70; var way = Vector3.right; int id = shape == 0 ? Areas.Show(k, Areas.Sign.None, mid, reach, 10) : shape == 1 ? Areas.Fan(k, Areas.Sign.None, mid, way, reach, angle, 10) : Areas.Line(k, Areas.Sign.None, mid, way, reach, wide, 10);
+                Areas.Hand = 9; yield return null; Areas.Hand = 0; yield return null; drawn = Mathf.Max(drawn, draws() - before); yield return end; mean(photo); var now = photo.GetRawTextureData<byte>(); float most = 0; int rays = 0;
+                for (int i = 0; i < 24; i++)
+                {
+                    float a = shape == 0 ? i * 15 : shape == 1 ? Mathf.Lerp(-angle * .5f + 6, angle * .5f - 6, i / 23f) : Mathf.Lerp(-wide + .15f, wide - .15f, i / 23f); var start = mid; var dir = way;
+                    if (shape == 2) start += Vector3.forward * a; else dir = new Vector3(Mathf.Cos(a * Mathf.Deg2Rad), 0, Mathf.Sin(a * Mathf.Deg2Rad));
+                    float found = -1; for (float r = reach * 1.12f; r > reach * .85f && found < 0; r -= .002f) { var p = cam.WorldToScreenPoint(start + dir * r); int x = (int)p.x, y = (int)p.y; if (x < 0 || y < 0 || x >= w || y >= h) break; int q = (y * w + x) * 3; if (Mathf.Abs(now[q] - empty[q]) + Mathf.Abs(now[q + 1] - empty[q + 1]) + Mathf.Abs(now[q + 2] - empty[q + 2]) > 24) found = r; }
+                    if (found < 0) continue; rays++; most = Mathf.Max(most, Mathf.Abs(found / reach - 1));
+                }
+                worst = Mathf.Max(worst, most); judged += rays; all += $" {k} {(Areas.Shape)shape} {most * 100:0.0} % ({rays} rays)"; if (rays < 12) worst = 1; Areas.Drop(id); Areas.Hand = 1; yield return null; Areas.Hand = 0; yield return null;
+            }
+        log.WriteLine($"areas: rim against the reach:{all}; at most {worst * 100:0.0} % {Say(worst <= Off && judged > 100)}; {drawn} more draws {Say(drawn <= 2)}");
+
+        // A whole life of three at once, in steps of a picture, in every weather.
+        for (int kind = 0; kind < Weather.Names.Length; kind++)
+        {
+            Weather.Set(kind); for (int i = 0; i < 4; i++) yield return null; Areas.Show(Areas.Kind.Attack, Areas.Sign.Fire, mid + Vector3.left * .3f, 3.4f, 1); Areas.Show(Areas.Kind.Danger, Areas.Sign.Bolt, mid + Vector3.right * 2, 1.9f, .8f); Areas.Last(Areas.Kind.Help, Areas.Sign.Light, mid + Vector3.left * 2.4f, 1.6f, 1.1f);
+            float last = -1, jump = 0; int step = 0, at = 0; Areas.Hand = 1 / 30f; while (Areas.Live > 0 && step < 90) { yield return end; float m = mean(photo); if (last > 0 && Mathf.Abs(m / last - 1) > jump) { jump = Mathf.Abs(m / last - 1); at = step; } last = m; if (++step == 18) File.WriteAllBytes($"{folder}/areas{kind}.png", photo.EncodeToPNG()); yield return null; }
+            log.WriteLine($"areas, {Weather.Names[kind]}: brightness changes at most {jump * 100:0.0} % from picture to picture (picture {at} of {step}) {Say(jump <= Jump && step is > 20 and < 90)}"); Areas.Hand = 0;
+        }
+        var (ms, bytes) = Areas.Cost(300); log.WriteLine($"areas: {Areas.Most} at once {ms:0.000} ms a picture {Say(ms < Slow)}, memory left behind by 300 pictures {bytes} bytes {Say(bytes < 65536)}");
+        Areas.Hand = -1; UnityEngine.Object.Destroy(photo); Fx.Paused = paused; Hero.Auto = auto; Hero.Plain = plain; Weather.Set(sky); for (int i = 0; i < 10; i++) yield return null;
+    }
+}
