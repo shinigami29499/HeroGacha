@@ -12,6 +12,8 @@ public class Print : MaskableGraphic
     const int Sheet = 48, Digit = 50, Plus = 62, Blades = 7;             // size the letters are kept in; fields of the sheet of signs
     const float Low = 292;                                               // nothing stands lower than this, of 1080: there are the cards
     bool empty = true, moved;
+    /// <summary>For the checks: while Watch is on, how many texts lay over a button at the top.</summary>
+    public static bool Watch; public static int Covered;
     /// <summary>For the checks: corners of both meshes in the last picture.</summary>
     public static int Corners => numbers_ + letters_; static int numbers_, letters_;
 
@@ -37,11 +39,12 @@ public class Print : MaskableGraphic
         SetVerticesDirty(); other.SetVerticesDirty(); if (other.moved) { other.moved = false; other.SetMaterialDirty(); }
     }
 
+    const float Signs = 104; static readonly string[] Buttons = { "speed", "auto", "pause" };          // Signs: how far the signs at the top reach down, of 1080
     static float Soft(float t) => Mathf.SmoothStep(0, 1, t);
 
     protected override void OnPopulateMesh(VertexHelper vh)
     {
-        vh.Clear(); var cam = Camera.main; if (!cam || !signs && !font) return; float k = 1080f / Screen.height; var r = rectTransform.rect;
+        vh.Clear(); var cam = Camera.main; if (!cam || !signs && !font) return; float k = 1080f / Screen.height; var r = rectTransform.rect; var safe = Screen.safeArea; float top = safe.yMax * k - 8, right = safe.xMax * k - 345, left = safe.xMin * k + 425;
         foreach (var n in Texts.All)
         {
             if (!n.on || n.age < 0 || n.kind == Texts.Kind.Word == (signs != null)) continue;
@@ -59,7 +62,10 @@ public class Print : MaskableGraphic
             }
             if (n.kind != Texts.Kind.Word) { y *= n.tall; x += n.place switch { 1 => .32f, 2 => -.32f, 3 => .18f, 4 => -.18f, _ => 0 }; y += n.place switch { 0 => 0, 1 or 2 => .13f, _ => .30f }; }
             var s = cam.WorldToScreenPoint(n.at + new Vector3(x, y, 0)); if (s.z <= 0 || s.x < -40 || s.x > Screen.width + 40) continue;
-            var mid = new Vector2(r.xMin + s.x * k, r.yMin + Mathf.Max(Low, s.y * k)); if (font) Letters(vh, n, mid, size * grow, fade); else Digits(vh, n, mid, size * grow, fade);
+            // The whole way of a text is moved down if its end would lie over the signs and buttons at the top, so words over one head keep their order.
+            float wide = size * (n.kind == Texts.Kind.Word ? n.word.Length * .30f : n.big ? 1.6f : 1), end = cam.WorldToScreenPoint(n.at + new Vector3(x, n.kind == Texts.Kind.Word ? 1.62f * n.tall + .70f : 1.86f * n.tall, 0)).y * k + size * .6f, near = Mathf.Max(Mathf.InverseLerp(right - 90, right, s.x * k + wide), Mathf.InverseLerp(left + 90, left, s.x * k - wide));
+            float high = s.y * k - Mathf.Max(0, end - Mathf.Lerp(top, top - Signs, near)); if (Watch) foreach (string b in Buttons) { var at = Hud.Where(b) * k; if (Mathf.Abs(at.x - s.x * k) < wide + 40 && Mathf.Abs(at.y - high) < size * .5f + 40) Covered++; }
+            var mid = new Vector2(r.xMin + s.x * k, r.yMin + Mathf.Max(Low, high)); if (font) Letters(vh, n, mid, size * grow, fade); else Digits(vh, n, mid, size * grow, fade);
         }
         if (signs) numbers_ = vh.currentVertCount; else letters_ = vh.currentVertCount;
     }
