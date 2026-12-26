@@ -17,7 +17,7 @@ Shader "Game/Blob"
             {
                 V o; o.q = p.xy * 2;
                 float3 w = float3(UNITY_MATRIX_M._m03, .01, UNITY_MATRIX_M._m23);
-                o.p = TransformWorldToHClip(w + float3(o.q.x * .5, o.q.y * .085, 0));
+                o.p = TransformWorldToHClip(w + float3(o.q.x * .5, 0, o.q.y * .32));
                 return o;
             }
             half4 frag(V i) : SV_Target { return half4(.03, .03, .06, smoothstep(1, .25, dot(i.q, i.q)) * .62); }

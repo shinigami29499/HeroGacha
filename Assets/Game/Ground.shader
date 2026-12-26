@@ -19,7 +19,8 @@ Shader "Game/Ground"
                 if (_Impact > .5) return half4(ImpactBack * .3, 1);
                 half stroke = smoothstep(.45, .8, Noise(i.w.xz * float2(.8, 5))) * .13;
                 half3 c = half3(.27, .28, .33) * (1 - stroke);
-                return half4(lerp(c, StageFar, smoothstep(.5, 12, i.w.z)), 1);
+                c = lerp(c, StageFar, smoothstep(1.5, 5, i.w.z));
+                return half4(lerp(c, half3(.34, .44, .58), smoothstep(5, 18, i.w.z)), 1);
             }
             ENDHLSL
         }

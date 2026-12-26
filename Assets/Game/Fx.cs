@@ -28,9 +28,10 @@ public class Fx : MonoBehaviour
 
     }
 
-    public static void Hit(Vector3 at, Vector3 away, bool heavy)
+    public static void Hit(Vector3 at, float row, Vector3 away, bool heavy)
     {
         if (!one) return;
+        at = FollowCam.Side(at, row);
         one.sparks.transform.SetPositionAndRotation(at, Quaternion.LookRotation(away));
         var p = new ParticleSystem.EmitParams { startColor = heavy ? new Color(1, .22f, .16f) : new Color(1, .8f, .76f) };
         one.sparks.Emit(p, heavy ? 44 : 18);
@@ -39,7 +40,7 @@ public class Fx : MonoBehaviour
         if (heavy) one.StartCoroutine(one.Frame());
     }
 
-    public static void Warn(Vector3 at) { if (one) one.StartCoroutine(one.Flash(at, .5f)); }
+    public static void Warn(Vector3 at) { if (one) one.StartCoroutine(one.Flash(FollowCam.Side(at, at.z), .5f)); }
 
     /// <summary>Paints a bent brush stroke from where the hand or foot was to where it is. It bulges away from the body and stays on the limb while she dashes.</summary>
     public static void Smear(Vector3 from, Transform limb, Transform body, Vector3 ahead, bool heavy, Color edge) { if (one) one.StartCoroutine(one.Paint(from, limb, body, ahead, heavy, edge)); }
@@ -57,10 +58,12 @@ public class Fx : MonoBehaviour
         var mesh = new Mesh { vertices = at, uv = uv, triangles = tri };
         var block = new MaterialPropertyBlock(); block.SetColor(Edge, edge);
         float shape = Random.Range(0, 50f), life = heavy ? .22f : .15f;
-        Vector3 Flat(Vector3 p) => new(p.x, p.y, p.z * .15f);              // figures are drawn this flat, see Toon.shader
+        var root = limb.root; from = FollowCam.Side(from, root.position.z);
+        Vector3 Flat(Vector3 p) => FollowCam.Side(p, root.position.z);
+        var far = Camera.main.transform.forward;
         for (float t = 0; t < life && limb; t += Time.deltaTime)
         {
-            Vector3 to = Flat(limb.position), tail = Flat(from);
+            Vector3 to = Flat(limb.position), tail = from;
             // A stroke never comes from the front, also when she slides back to get room.
             float lead = Vector3.Dot(to - tail, ahead);
             if (lead < .5f) tail -= ahead * (.5f - lead);
@@ -70,7 +73,7 @@ public class Fx : MonoBehaviour
             {
                 float s = i / (n - 1f), wide = (heavy ? .22f : .13f) * s * (1 - Mathf.Pow(s, 9) * .8f) * (1 - t / life * .6f);
                 var p = Vector3.Lerp(Vector3.Lerp(tail, bend, s), Vector3.Lerp(bend, to, s), s);
-                var along = Vector3.Lerp(bend - tail, to - bend, s).normalized; var side = new Vector3(-along.y, along.x, 0) * wide;
+                var along = Vector3.Lerp(bend - tail, to - bend, s).normalized; var side = Vector3.Cross(far, along) * wide;
                 at[i * 2] = p - side; at[i * 2 + 1] = p + side;
             }
             mesh.vertices = at; mesh.RecalculateBounds();
@@ -89,7 +92,7 @@ public class Fx : MonoBehaviour
         var skins = f.GetComponentsInChildren<SkinnedMeshRenderer>();
         var shapes = new (Mesh mesh, Matrix4x4 at)[skins.Length];
         for (int i = 0; i < skins.Length; i++) { shapes[i] = (new Mesh(), skins[i].transform.localToWorldMatrix); skins[i].BakeMesh(shapes[i].mesh, true); }
-        var block = new MaterialPropertyBlock();
+        var block = new MaterialPropertyBlock(); block.SetFloat(Row, f.transform.position.z);
         const float life = .16f;
         for (float t = 0; t < life; t += Time.deltaTime)
         {
@@ -110,7 +113,7 @@ public class Fx : MonoBehaviour
         Time.timeScale = 1;
     }
 
-    static readonly int Impact = Shader.PropertyToID("_Impact"), Age = Shader.PropertyToID("_Burst"), Edge = Shader.PropertyToID("_Edge");
+    static readonly int Impact = Shader.PropertyToID("_Impact"), Age = Shader.PropertyToID("_Burst"), Edge = Shader.PropertyToID("_Edge"), Row = Shader.PropertyToID("_Row");
     float lastFrame = -9;
 
     /// <summary>Heavy hits: for a blink the whole picture is only black, white and red. At most about once a second, so it never flickers.</summary>

@@ -21,6 +21,7 @@ Shader "Game/Toon"
         _Face ("No shadows from hair", Range(0,1)) = 0
         _Cover ("Undershirt closes the neckline", Range(0,1)) = 0
         _Shine ("Band of light on the hair", Range(0,1)) = 0
+        _Row ("Where the figure stands in depth", Float) = 0
         _Front ("Pulled to the front, metres", Range(0,.05)) = 0
     }
     SubShader
@@ -31,15 +32,14 @@ Shader "Game/Toon"
         #include "Noise.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         CBUFFER_START(UnityPerMaterial)
-        float4 _BaseMap_ST; half4 _Tint, _Shade, _Accent, _Plain, _Rim, _Crack; half _Grade, _Dye, _Void, _Dense, _Eye, _Fighter, _Cutoff, _Line, _Face, _Cover, _Shine; float _Front;
+        float4 _BaseMap_ST; half4 _Tint, _Shade, _Accent, _Plain, _Rim, _Crack; half _Grade, _Dye, _Void, _Dense, _Eye, _Fighter, _Cutoff, _Line, _Face, _Cover, _Shine; float _Front, _Row;
         CBUFFER_END
 
-        // Fighters are drawn almost as a flat picture standing at z = 0: only a part of their depth is left.
+        // Fighters are drawn almost as a flat picture seen from the side, whatever the camera does.
         float4 Flat(float3 w)
         {
-            float4 own = TransformWorldToHClip(w + normalize(_WorldSpaceCameraPos - w) * _Front);
-            if (_Fighter < .5) return own;
-            float4 flat = TransformWorldToHClip(float3(w.xy, w.z * .15));
+            if (_Fighter < .5) return TransformWorldToHClip(w);
+            float4 own = TransformWorldToHClip(Side(w, _Row, 1) + UNITY_MATRIX_V[2].xyz * _Front), flat = TransformWorldToHClip(Side(w, _Row, .15));
             flat.z = own.z / own.w * flat.w;
             return flat;
         }
@@ -75,14 +75,14 @@ Shader "Game/Toon"
             {
                 half4 c = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
                 clip(c.a - _Cutoff);
-                float3 n = normalize(i.n), v = normalize(GetWorldSpaceViewDir(i.w));
+                float3 n = normalize(i.n), v = _Fighter > .5 ? float3(0, 0, -1) : normalize(GetWorldSpaceViewDir(i.w));
                 half edge = 1 - saturate(dot(n, v));
                 if (_Impact > .5) return half4(_Fighter > .5 ? (half3)(step(.7, edge) * (1 - _Face)) : ImpactBack * .45, 1);
 
                 c.rgb = Recolour(c.rgb) * _Tint.rgb;
                 c.rgb = lerp(c.rgb, half3(.085, .08, .115), _Cover * step(i.bare, .5));
                 // One shadow with a slightly soft edge, seen from the picture and not from the world: it stays at the lower left like in a drawing.
-                float3 face = mul((float3x3)UNITY_MATRIX_V, n);
+                float3 face = float3(n.xy, -n.z);
                 half turn = dot(face, float3(.5, .62, .6));
                 half lit = _Fighter > .5 ? max(_Face, smoothstep(-.05, .09, turn)) : .55 + .12 * step(.6, n.y);
                 half3 o = c.rgb * lerp(_Shade.rgb, 1, lit);

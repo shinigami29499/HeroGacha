@@ -34,8 +34,8 @@ public class Autopilot : MonoBehaviour
             if (hero)
             {
                 Fighter near = null; float best = 99;
-                foreach (var x in Fighter.All) if (x != hero && x.Alive && Vector3.Distance(x.transform.position, hero.transform.position) is var d && d < best) { best = d; near = x; }
-                TouchPad.Demo = near && best > 2.2f ? Flat(near.transform.position - hero.transform.position) : Vector2.zero;
+                foreach (var x in Fighter.All) if (x != hero && x.Alive && Mathf.Abs(x.transform.position.x - hero.transform.position.x) is var d && d < best) { best = d; near = x; }
+                TouchPad.Demo = near && best > 2.2f ? Vector2.right * Mathf.Sign(near.transform.position.x - hero.transform.position.x) : Vector2.zero;
                 if (near && best < 2.4f && f % 9 == 0) TouchPad.Press(TouchPad.Key.Hit);
                 if (hero.Power >= 1) TouchPad.Press(TouchPad.Key.Power);
                 if (f % 210 == 200) TouchPad.Press(TouchPad.Key.Dodge);
@@ -49,12 +49,5 @@ public class Autopilot : MonoBehaviour
         Time.captureFramerate = 0;
         TouchPad.Demo = Vector2.zero;
         if (!Application.isEditor) Application.Quit();
-    }
-
-    static Vector2 Flat(Vector3 to)
-    {
-        var cam = Camera.main.transform;
-        var r = Vector3.ProjectOnPlane(cam.right, Vector3.up).normalized; var u = Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized;
-        return new Vector2(Vector3.Dot(to, r), Vector3.Dot(to, u)).normalized;
     }
 }

@@ -10,6 +10,7 @@ public class Fighter : MonoBehaviour
 
     public MoveSet set;
     public float maxHealth = 100;
+    public float home;                                // the row (z) where this fighter belongs
 
     public float Health { get; private set; }
     public bool Alive => Health > 0;
@@ -25,6 +26,10 @@ public class Fighter : MonoBehaviour
     Strike strike;
     float freeze, stun, fall;
     Vector3 push;
+    protected Fighter target;                         // whom the attack is meant for: the skip also crosses to that row
+    protected float row;                              // the row to go to now
+    float cross;                                      // speed between the rows during a skip
+    Renderer[] skins; MaterialPropertyBlock place;
     float calm;                                       // 0..1, standing: the head comes up, or the fringe hides the face
     float low;                                        // 0..1, how deep she is in the running posture
     const float Drop = .19f, Lean = 33;               // share of the leg length the hips sink, degrees the body leans forward
@@ -44,6 +49,7 @@ public class Fighter : MonoBehaviour
         walker = GetComponent<CharacterController>();
         body.applyRootMotion = false;
         Health = maxHealth;
+        row = home; skins = GetComponentsInChildren<SkinnedMeshRenderer>(); place = new MaterialPropertyBlock();
     }
 
     void OnEnable() => All.Add(this);
@@ -73,6 +79,8 @@ public class Fighter : MonoBehaviour
     void LateUpdate()
     {
         body.SetBool("Mirror", transform.forward.x < 0);
+        place.SetFloat("_Row", transform.position.z);
+        foreach (var s in skins) s.SetPropertyBlock(place);
         if (!smear) return;
         smear = false;                                // the new pose stands since this frame
         Fx.Smear(smearFrom, Limb(move ?? smearMove), body.GetBoneTransform(HumanBodyBones.Spine), transform.forward, strike.heavy, Tone);
@@ -94,6 +102,8 @@ public class Fighter : MonoBehaviour
         smearFrom = Limb(move).position;
         Fx.Ghost(this, Tone);
         clock = Mathf.Max(clock, move.impact - Ahead);
+        if (target) row = target.transform.position.z - .1f;                // a little nearer to us, so the attacker is in front
+        cross = Mathf.Abs(row - transform.position.z) / (strike.windup * (1 - Hold) * .7f);
         body.Play(strike.name, 0, clock / move.length);
     }
 
@@ -141,14 +151,14 @@ public class Fighter : MonoBehaviour
         if (!Alive || Safe) return;
         Health = Mathf.Max(0, Health - s.damage);
         Cancel();
-        var away = transform.position - by.transform.position; away.y = 0; away.Normalize();
+        var away = Vector3.right * (transform.position.x < by.transform.position.x ? -1 : 1);
         transform.rotation = Quaternion.LookRotation(-away);
         push = away * s.push;
         freeze = s.freeze;                            // the body reacts only after the freeze
         stun = Alive ? (s.heavy ? .95f : .38f) : 99;
         current = null;
         Play(!Alive || s.heavy && !Has("react") ? "fall" : "react", .03f, .0001f);
-        Fx.Hit(point, away, s.heavy);
+        Fx.Hit(point, by.transform.position.z, away, s.heavy);
         FollowCam.Kick(s.heavy ? .32f : .12f);
         OnHurt();
     }
@@ -196,9 +206,9 @@ public class Fighter : MonoBehaviour
         var go = walk + push; go.z = 0;
         if (!Safe) go.x += Apart();
         walker.Move((go + Vector3.up * fall) * dt);
-        // Everyone stays on one line, so the fight can be seen from the side.
+        // Left and right is the fight; between the rows they only step over.
         var at = transform.position;
-        transform.position = new Vector3(Mathf.Clamp(at.x, -Edge, Edge), at.y, 0);
+        transform.position = new Vector3(Mathf.Clamp(at.x, -Edge, Edge), at.y, Mathf.MoveTowards(at.z, row, (move != null && skipped && !landed ? cross : 2.2f) * dt));
         return free;
     }
 
@@ -208,7 +218,7 @@ public class Fighter : MonoBehaviour
         float v = 0;
         foreach (var f in All)
         {
-            if (f == this || !f.Alive || f.Safe) continue;
+            if (f == this || !f.Alive || f.Safe || Mathf.Abs(f.transform.position.z - transform.position.z) > .45f) continue;
             float d = transform.position.x - f.transform.position.x;
             if (Mathf.Abs(d) < .62f) v += (d == 0 ? (All.IndexOf(this) > All.IndexOf(f) ? 1 : -1) : Mathf.Sign(d)) * (.62f - Mathf.Abs(d)) * 14;
         }
@@ -223,7 +233,9 @@ public class Fighter : MonoBehaviour
         foreach (var other in All.ToArray())
         {
             if (other == this || !other.Alive || other.GetType() == GetType()) continue;
-            var to = other.transform.position - transform.position; to.y = 0;
+            var to = other.transform.position - transform.position;
+            if (Mathf.Abs(to.z) > .5f) continue;            // another row
+            to.y = to.z = 0;
             if (to.magnitude > move.reach + .75f || Vector3.Angle(transform.forward, to) > (strike.heavy ? 100 : 65)) continue;
             bool safe = other.Safe;
             other.Hurt(this, strike, point);
@@ -238,7 +250,7 @@ public class Fighter : MonoBehaviour
         foreach (var f in All)
         {
             if (!f.Alive || f.GetType() == GetType() || side * (f.transform.position.x - transform.position.x) < 0) continue;
-            float d = Vector3.Distance(f.transform.position, transform.position);
+            float d = Mathf.Abs(f.transform.position.x - transform.position.x) + .25f * Mathf.Abs(f.transform.position.z - transform.position.z);
             if (d < range) { range = d; best = f; }
         }
         return best;

@@ -1,9 +1,14 @@
 using UnityEngine;
 
-/// <summary>2.25D camera: from the side and a little from above, so the ground has depth; slides along the fight, shakes on hits.</summary>
+/// <summary>2.25D camera: looks down on the floor, so several rows of fighters fit. The fighters themselves are still drawn exactly from the side (Side, and Flat in Toon.shader); slides along the fight, shakes on hits.</summary>
 public class FollowCam : MonoBehaviour
 {
-    const float High = 2.9f, Lens = 30, Tilt = 7;     // metres of the world from top to bottom of the picture
+    const float High = 4.4f, Lens = 26, Tilt = 22;     // metres of the world from top to bottom of the picture
+    static readonly Vector3 Up = Quaternion.Euler(Tilt, 0, 0) * Vector3.up, Far = Quaternion.Euler(Tilt, 0, 0) * Vector3.forward;
+
+    /// <summary>Where a point of a figure is seen: the figure stands upright in the picture on its spot of the floor. row: z of the figure.</summary>
+    public static Vector3 Side(Vector3 p, float row) => new Vector3(p.x, 0, row) + Up * p.y + Far * ((p.z - row) * .15f);
+
     static float shake;
     float x;
 
@@ -23,6 +28,6 @@ public class FollowCam : MonoBehaviour
         var turn = Quaternion.Euler(Tilt, 0, 0);
         float away = High / 2 / Mathf.Tan(Lens / 2 * Mathf.Deg2Rad);
         var jolt = Random.insideUnitCircle * shake * .3f;
-        transform.SetPositionAndRotation(new Vector3(x + jolt.x, .96f + jolt.y, 0) - turn * Vector3.forward * away, turn);
+        transform.SetPositionAndRotation(new Vector3(x + jolt.x, 1.2f + jolt.y, 0) - turn * Vector3.forward * away, turn);
     }
 }

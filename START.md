@@ -18,7 +18,8 @@ The owner asked for a better body, face and dress and said "Yes, new hero". She 
 - The spinning kick is out, the owner does not want it. The finisher is a rush of four quick punches and a heavy hook (`Hero.Rush`).
 - Stand-in for now: `Guest` shows Mei Lin at her real size (1.63 m, 5.7 heads) instead of our hero, because the owner wants to judge the size. Set `Guest.Wanted` to false for our own hero, and always before a release: see ASSETS.md.
 - Cloth: `ClothRig` (setup) puts rings of bones into skirt and sleeves, `Cloth` (game) lets them fall, swing and stay outside legs and arms. `Sway` now moves only the hair.
-- Camera: 2.25D, from the side and 7 degrees from above (`FollowCam`). A steeper tilt pushes the black sun out of the picture; `Sky` and `Ground` are fitted to the lens.
+- Camera (`FollowCam`): looks 22 degrees down and shows 4.4 m, so a team fits; a figure fills about 37% of the picture height. Figures are still drawn exactly from the side: `Side` in `Noise.hlsl` stands them upright in the picture, `FollowCam.Side` does the same for effects and bars. Everything new that belongs to a figure must go through it.
+- Rows: fighters stand at different depths (`Fighter.home`), the hero in row 0. An attack crosses to the target's row inside the skip; hits count only within one row.
 - Without `Assets/Hero` the build falls back to Unity-chan. The enemy is still the same model as a dark body.
 
 # Start here (26 December 2026)

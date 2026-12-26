@@ -13,11 +13,12 @@ Shader "Game/Ghost"
             #pragma vertex vert
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-            half4 _Edge;
+            #include "Noise.hlsl"
+            half4 _Edge; float _Row;
             float4 vert(float4 p : POSITION) : SV_POSITION
             {
                 float3 w = TransformObjectToWorld(p.xyz);
-                float4 o = TransformWorldToHClip(float3(w.xy, w.z * .15)), far = TransformWorldToHClip(w + float3(0, 0, .5));
+                float4 o = TransformWorldToHClip(Side(w, _Row, .15)), far = TransformWorldToHClip(Side(w, _Row, 1) - UNITY_MATRIX_V[2].xyz * .5);
                 o.z = far.z / far.w * o.w;
                 return o;
             }
