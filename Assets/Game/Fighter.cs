@@ -592,7 +592,7 @@ public class Fighter : MonoBehaviour
         }
 
         push = Vector3.Lerp(push, Vector3.zero, 1 - Mathf.Exp((flying ? -1.2f : -7) * dt));       // little drag in the air, much on the floor
-        bool free = true;
+        bool free = true; var wish = walk;
         if (stun > 0)
         {
             stun -= dt; dizzy -= dt; free = false; body.speed = 1; walk = Vector3.zero;
@@ -617,7 +617,7 @@ public class Fighter : MonoBehaviour
                 else if (skipped) walk = Aim * (strike.step / (strike.windup * (1 - Hold)));      // the whole step happens inside the skip
                 if (clock >= move.impact) { Land(); if (move == null) return false; }
             }
-            else if (clock >= move.impact + Mathf.Min(move.length - move.impact, .6f)) { Cancel(); free = true; }
+            else if (clock >= move.impact + Mathf.Min(move.length - move.impact, .6f)) { Cancel(); free = true; walk = wish; }          // the body goes on in the same picture in which the run or the steps begin
         }
         // Running legs move as fast as the body travels, so the feet do not slide.
         else body.speed = current == "run" && set.Find("run").pace > .5f ? Mathf.Clamp(walk.magnitude / set.Find("run").pace, .5f, 1.6f) : 1;
