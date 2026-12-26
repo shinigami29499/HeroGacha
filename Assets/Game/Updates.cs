@@ -1,24 +1,27 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
 /// <summary>Tells the player about a newer version of the game and installs it. Only logic and texts: the Hud draws them, and only on its pages, never in the fight.
 /// The work is done on the phone's side by Assets/Plugins/Android/Updates.java. No connection or no server: nothing is said.
-/// In the editor a file Logs/update.txt plays a new version: first line its name, then up to two lines of news; a line "fail" lets the first download fail.</summary>
+/// In the editor a file Logs/update.txt plays a new version: first line its name, then the lines of news; a line "fail" lets the first download fail.</summary>
 public class Updates : MonoBehaviour
 {
     /// <summary>None: nothing to say. Offer: there is a new one. Loading, Ready (to install), Failed.</summary>
     public enum Step { None, Offer, Loading, Ready, Failed }
     const float Often = 3600;                         // seconds between two questions
-    static Step now; static string fresh = "", news = "", trouble = ""; static long size, loaded; static bool waits, asked; static float next, look;
+    static Step now; static string fresh = "", trouble = ""; static List<Notes.Note> missed = new(); static long size, loaded; static bool waits, asked; static float next, look;
 
     /// <summary>Where the update stands. The notice is shown for everything but None.</summary>
     public static Step Now => now;
     /// <summary>For the pause menu: "Version 1.22".</summary>
     public static string Installed => "Version " + Application.version;
     public static string Title => "New version " + fresh;
-    /// <summary>What is new, one or two lines.</summary>
-    public static string News => news;
+    /// <summary>What is new in short: the first one or two lines of the newest version.</summary>
+    public static string News { get { if (missed.Count == 0) return ""; var l = missed[0].lines; return string.Join("\n", l.GetRange(0, Mathf.Min(2, l.Count))); } }
+    /// <summary>What is new in every version this phone has missed, the newest first.</summary>
+    public static IReadOnlyList<Notes.Note> Missed => missed;
     /// <summary>The small line beside the button: size, progress, what to do, or what went wrong.</summary>
     public static string Line => now switch
     {
@@ -49,7 +52,7 @@ public class Updates : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Begin()
     {
-        now = Step.None; fresh = news = trouble = ""; size = loaded = 0; waits = asked = false; next = look = 0;          // the editor keeps them from the last run
+        now = Step.None; fresh = trouble = ""; missed = new(); size = loaded = 0; waits = asked = false; next = look = 0;          // the editor keeps them from the last run
         if (Application.platform != RuntimePlatform.Android && !(Application.isEditor && File.Exists(Play))) return;
         var go = new GameObject("Updates"); DontDestroyOnLoad(go); go.AddComponent<Updates>();
     }
@@ -82,14 +85,14 @@ public class Updates : MonoBehaviour
     static void Read()
     {
         var before = now; now = (Step)Java.CallStatic<int>("step"); if (now == Step.Loading) loaded = Java.CallStatic<long>("loaded"); if (now == before) return;
-        fresh = Plain(Java.CallStatic<string>("name")); news = Plain(Java.CallStatic<string>("news")); size = Java.CallStatic<long>("size"); trouble = Java.CallStatic<string>("trouble");
+        fresh = Plain(Java.CallStatic<string>("name")); missed = Notes.Read(Java.CallStatic<string>("news")); size = Java.CallStatic<long>("size"); trouble = Java.CallStatic<string>("trouble");
     }
 #else
     static float began = -1; static bool fails;
     static void Ask()
     {
         var lines = File.ReadAllLines(Play); fails = Array.IndexOf(lines, "fail") >= 0; lines = Array.FindAll(lines, l => l.Trim() != "" && l != "fail");
-        fresh = lines.Length > 0 ? Plain(lines[0]) : "1.23"; news = Plain(string.Join("\n", lines, Math.Min(1, lines.Length), Mathf.Clamp(lines.Length - 1, 0, 2))); size = 96L << 20; now = Step.Offer;
+        fresh = lines.Length > 0 ? Plain(lines[0]) : "1.23"; missed = Notes.Read("# 9999 " + fresh + "\n- " + string.Join("\n- ", lines, Math.Min(1, lines.Length), Mathf.Max(lines.Length - 1, 0))); size = 96L << 20; now = Step.Offer;
     }
     static void Load() => began = Time.realtimeSinceStartup;
     static bool Allowed() => true;
@@ -103,5 +106,5 @@ public class Updates : MonoBehaviour
 #endif
     const string Play = "Logs/update.txt";
     /// <summary>The texts of the Hud read marks in angle brackets.</summary>
-    static string Plain(string s) => (s ?? "").Replace("<", "").Replace(">", "");
+    public static string Plain(string s) => (s ?? "").Replace("<", "").Replace(">", "");
 }
