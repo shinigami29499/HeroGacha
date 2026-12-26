@@ -89,7 +89,7 @@ public partial class Hero : Ranked
     public bool Guarding => guard >= 0 && Alive;
     /// <summary>The dome does not slide, so whoever is in it does not either.</summary>
     public override bool Firm => Guarding || base.Firm;
-    /// <summary>The dome is drawn 1.10 m wide (Fx.Shine); the rest is half a body.</summary>
+    /// <summary>The mark of the dome on the floor is 1.10 m wide (Fx.BallMark), the ball itself is smaller; the rest is half a body.</summary>
     public override float Rim => Guarding ? 1.34f : 0;
     public bool Ready => Power >= 1 && Alive;
     public bool Casting => casting;
