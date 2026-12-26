@@ -519,7 +519,7 @@ public class Fighter : MonoBehaviour
     }
 
     Vector3 jolt, jolting;                            // flinch: degrees chest and head lean away, as a direction over the floor, and their speed
-    const float Jolt = 11, Quick = 16;                // degrees at the most; how quickly it comes and goes: at its peak after 1 / Quick seconds
+    const float Jolt = 9, Quick = 16;                // degrees of one blow, many at once a third more; how quickly it comes and goes: at its peak after 1 / Quick seconds
 
     /// <summary>A light blow: head and chest are jerked, everything else goes on.</summary>
     void Flinch(Vector3 way) => jolting = Vector3.ClampMagnitude(jolting + way * (Jolt * Quick * 2.72f), Jolt * Quick * 2.72f * 1.3f);
@@ -528,10 +528,10 @@ public class Fighter : MonoBehaviour
     void Recoil()
     {
         float dt = Time.deltaTime; if (stun <= 0) steady -= dt; if ((rested += dt) > Defence.Rest) worn = Mathf.Max(0, worn - Toughness.poise / Defence.Refill * dt);
-        var pull = jolting + jolt * Quick; float fade = Mathf.Exp(-Quick * dt); jolt = (jolt + pull * dt) * fade; jolting = (jolting - pull * (Quick * dt)) * fade;
+        var pull = jolting + jolt * Quick; float fade = Mathf.Exp(-Quick * dt); jolt = Vector3.ClampMagnitude((jolt + pull * dt) * fade, Jolt * 1.3f); jolting = (jolting - pull * (Quick * dt)) * fade;
         float much = jolt.magnitude; if (much < .05f || !Alive) return; var axis = Vector3.Cross(Vector3.up, jolt / much);
         var chest = body.GetBoneTransform(HumanBodyBones.Chest); if (chest) chest.rotation = Quaternion.AngleAxis(much * (move != null ? .3f : 1), axis) * chest.rotation;
-        if (neck) neck.rotation = Quaternion.AngleAxis(much * .5f, axis) * neck.rotation; if (head) head.rotation = Quaternion.AngleAxis(much * .8f, axis) * head.rotation;
+        if (neck) neck.rotation = Quaternion.AngleAxis(much * .4f, axis) * neck.rotation; if (head) head.rotation = Quaternion.AngleAxis(much * .6f, axis) * head.rotation;
     }
 
     /// <summary>The part of the damage that comes through.</summary>
