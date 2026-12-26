@@ -141,7 +141,7 @@ public class Autopilot : MonoBehaviour
         }
         log.WriteLine($"stuck in a blow {stuck}, standing idle {idles}, after {pauses} pauses"); watch.Tell(log); log.WriteLine($"fallen bodies {bodies}, dragged at most {dragged:0.00} m"); Weather.Set(own); log.WriteLine($"lightning {Weather.Strikes}, enemies hit {Weather.Hits}, heroes hit {Weather.Burnt}"); log.WriteLine($"throwers stay {farSum / Mathf.Max(1, farN):0.0} m away, the others {nearSum / Mathf.Max(1, nearN):0.0} m"); log.WriteLine($"end: round {Arena.Round}, beaten {Hero.Beaten}, {Time.time:0} s of play"); Arena.Forget(before); Hud.SetAuto(auto); Fx.Speed = speed; Time.captureFramerate = 0;
         if (Hero.Beaten) { for (float t = 0; t < 2.6f; t += Time.unscaledDeltaTime) yield return null; yield return Shot("end"); s = At("again"); yield return null; yield return null; yield return null; log.WriteLine($"{s}, round {Arena.Round}, heroes {Hero.Team.Count}, alive {!Hero.Beaten}"); }
-        yield return Teams(log, At); yield return Columns(log, At, Shot, before);
+        yield return Teams(log, At); yield return Columns(log, At, Shot, before); yield return HolyCheck.Run(log, Shot);
         File.WriteAllText(folder + "/log.txt", log.ToString());
     }
     const int late = 12;
@@ -294,7 +294,7 @@ public class Autopilot : MonoBehaviour
             yield return Busy(); foe = second = null; hero = null;
             for (int i = 0; i < 300 && (!foe || !second || !hero); i++)
             {
-                foe = second = null; hero = null; foreach (var h in Hero.Team) { if (h.Alive && !h.Safe && !h.Casting && !h.Guarding && InPicture(h)) hero = h; }
+                foe = second = null; hero = null; foreach (var h in Hero.Team) { if (h.job == Job.Warrior && h.Alive && !h.Safe && !h.Casting && !h.Guarding && InPicture(h)) hero = h; }
                 foreach (var f in Fighter.All) if (f is Foe { Alive: true, Safe: false, Dizzy: false, Burning: false, Poisoned: false, Giant: false } x && x.Health > 70 && InPicture(x)) { if (!foe) foe = x; else second = x; } if (!foe || !second || !hero) yield return null;
             }
         }
@@ -306,7 +306,8 @@ public class Autopilot : MonoBehaviour
             bool One(Fighter who, Texts.Kind kind, int much) { int c = 0; foreach (var s in seen) if (s.who == who && s.kind == kind && s.much == much) c++; return c == 1; }
             Vector3 At(Fighter f) => f.transform.position + Vector3.up * .7f; Fighter.Strike Of(float d, bool lucky = false, Texts.Kind kind = Texts.Kind.Plain) => new() { damage = d, push = 1, critical = lucky, kind = kind };
             seen.Clear(); hero.Leave(.6f); foe.Take(hero, Of(23), At(foe)); second.Take(hero, Of(37, true), At(second)); hero.Take(foe, Of(11 / hero.Open), At(hero)); log.WriteLine($"texts, usual {Say(One(foe, Texts.Kind.Plain, 23))}, critical {Say(One(second, Texts.Kind.Critical, 37))}, damage to a hero {Say(One(hero, Texts.Kind.Hurt, 11))}");
-            yield return Pass(.2f); yield return shot("text0"); yield return Pass(.4f); seen.Clear(); if (hero.Alive) { hero.Leave(.5f); hero.Heal(17); } if (foe) foe.Take(hero, Of(13, false, Texts.Kind.Holy), At(foe)); bool holy = One(foe, Texts.Kind.Holy, 13); yield return Pass(.7f); var got = Got(hero, Texts.Kind.Heal); log.WriteLine($"texts, holy {Say(holy)}, healing {got.sum} in {got.count} numbers {(hero.Alive ? Say(got.count == 1 && got.sum >= 17) : "not judged, the hero fell")}");
+            bool plain = Hero.Plain; Hero.Plain = true; yield return Pass(.2f); yield return shot("text0"); yield return Pass(.4f); seen.Clear(); if (hero.Alive)          // Plain: no Third Light of Celeste in between
+                { hero.Leave(.5f); hero.Heal(17); } if (foe) foe.Take(hero, Of(13, false, Texts.Kind.Holy), At(foe)); bool holy = One(foe, Texts.Kind.Holy, 13); yield return Pass(.7f); Hero.Plain = plain; var got = Got(hero, Texts.Kind.Heal); log.WriteLine($"texts, holy {Say(holy)}, healing {got.sum} in {got.count} numbers {(hero.Alive ? Say(got.count == 1 && got.sum >= 17) : "not judged, the hero fell")}");
         }
         // Burn and poison: one word, one number a second, all of the damage.
         for (int n = 0; n < 4; n++)
@@ -419,8 +420,8 @@ public class Autopilot : MonoBehaviour
         log.WriteLine($"knight nobody fights: ranged shoot at him in {forced - broken} of {forced} pictures {(forced == 0 ? "not seen" : Say(broken == 0))}; knight in a melee: {free} pictures of free choice, in {elsewhere} of them somebody else {(free == 0 ? "not seen" : "ok")}");
         for (int i = 0; i < 2; i++) { float far = sum[i] / Mathf.Max(1, n[i]); log.WriteLine($"ranged {(i == 0 ? "heroes" : "enemies")} stay {far:0.0} m from the nearest opponent (assassins do not count, they come on purpose), at least {close[i]:0.0} m, in these few seconds (judged below, over a longer time)"); }
         yield return Afar(log); yield return Firm(log);
-        // Everything as it was: five times Lin and the places of the player.
-        Arena.Mixed = false; Formation.Restore(saved); Arena.Forget(best); Hud.SetAuto(auto); Fx.Speed = speed; Weather.Set(sky); Arena.Restart(); for (int i = 0; i < 6; i++) yield return null; log.WriteLine($"columns, back to the normal team: {string.Join(" ", Hero.Team.ConvertAll(h => h.job + " " + h.Column))} {Say(Hero.Team.Count == 5 && Hero.Team.TrueForAll(h => h.job == Job.Warrior))}"); Time.captureFramerate = 0;
+        // Everything as it was: four times Lin, Celeste and the places of the player.
+        Arena.Mixed = false; Formation.Restore(saved); Arena.Forget(best); Hud.SetAuto(auto); Fx.Speed = speed; Weather.Set(sky); Arena.Restart(); for (int i = 0; i < 6; i++) yield return null; log.WriteLine($"columns, back to the normal team: {string.Join(" ", Hero.Team.ConvertAll(h => h.job + " " + h.Column))} {Say(Hero.Team.Count == 5 && Hero.Team.FindAll(h => h.job == Job.Warrior).Count == 4 && Hero.Team[4].job == Job.Healer)}"); Time.captureFramerate = 0;
     }
 
     /// <summary>Those who fight from afar and everybody's rules about them, with the mixed team: first by hand with one enemy put beside the healer, then half a minute of fight in which nobody may fall for good, then dashes. About a minute of play.</summary>

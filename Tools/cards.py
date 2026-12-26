@@ -6,6 +6,7 @@ The originals are only read. After a change run it again and let Unity import th
   portrait.png  the large card of the hero page
   skill0-3.png  the four skill cards of the hero page, in the order of Kit.skills
 
+A hero without skill cards leaves out portrait and cards: then only fight.png is made. source: another place of the originals than Assets/Art/<hero>.
 A new hero: add an entry to HEROES here, run the script, set art and faces in Kit.cs.
 Areas are x, y, width, height in pixels of the original, y from the top. An area may reach below the picture: the last line goes on there."""
 import sys, uuid
@@ -22,6 +23,10 @@ HEROES = {
         eyes=[("portrait", (140, 370, 720, 266)), ("portrait2", (205, 365, 700, 258)), ("portrait3", (190, 350, 700, 258)), ("portrait4", (310, 385, 700, 258)), ("portrait5", (205, 370, 700, 258))],
         skill=("dome", (76, 440, 1000, 1000)), ultimate=("dragon", (200, 50, 920, 1369)),
         portrait=("portrait", (0, 0, 1152, 1995)), cards=[("rising", CARD), ("dome", CARD), ("ember", CARD), ("dragon", CARD)]),
+    # Until her skills are drawn, everything comes out of the owner's picture: her face, the golden star of her cape for Sanctuary, the lantern for Return to Light.
+    "celeste": dict(source="Design/celeste",
+        faces=[("owner-picture", (262, 84, 330, 493))], eyes=[("owner-picture", (212, 205, 440, 162))],
+        skill=("owner-picture", (520, 436, 170, 170)), ultimate=("owner-picture", (0, 172, 245, 364))),
 }
 SHEET = 1024
 FACE, EYES, SKILL, ULTIMATE = (200, 299), (504, 186), (186, 186), (125, 186)
@@ -30,7 +35,7 @@ PORTRAIT, LARGE = (668, 1156), (392, 800)       # about 1.33 times the place on 
 
 def cut(hero, what, size):
     name, (x, y, w, h) = what
-    a = np.asarray(Image.open(ROOT / f"Assets/Art/{hero}/{name}.png").convert("RGB")); H, W = a.shape[:2]
+    a = np.asarray(Image.open(ROOT / HEROES[hero].get("source", f"Assets/Art/{hero}") / f"{name}.png").convert("RGB")); H, W = a.shape[:2]
     a = np.pad(a, ((max(0, -y), max(0, y + h - H)), (max(0, -x), max(0, x + w - W)), (0, 0)), "edge")
     x, y = max(x, 0), max(y, 0)
     if abs(w / h - size[0] / size[1]) > .01: print(f"  {hero}/{name}: area {w / h:.3f}, field {size[0] / size[1]:.3f}: it will be stretched")
@@ -113,5 +118,6 @@ if __name__ == "__main__":
             x, y, w, t = place[key]; one = np.pad(np.asarray(cut(hero, what, (w, t))), ((2, 2), (2, 2), (0, 0)), "edge"); sheet.paste(Image.fromarray(one), (x - 2, y - 2))      # two points of edge, so that no neighbour shines through
         for i in range(5): put(f"face{i}", h["faces"][i % len(h["faces"])]); put(f"eyes{i}", h["eyes"][i % len(h["eyes"])])
         put("skill", h["skill"]); put("ultimate", h["ultimate"]); fight = save(sheet, OUT / hero / "fight.png")
+        if "cards" not in h: continue
         page = save(cut(hero, h["portrait"], PORTRAIT), OUT / hero / "portrait.png") + sum(save(cut(hero, c, LARGE), OUT / hero / f"skill{i}.png") for i, c in enumerate(h["cards"]))
         print(f"  in the fight {fight / 1048576:.2f} MB, hero page {page / 1048576:.2f} MB more while it is open")

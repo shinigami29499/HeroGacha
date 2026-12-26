@@ -18,10 +18,10 @@ public class Arena : MonoBehaviour
     static readonly float[] Rows = { 1.6f, -1.5f, 2.6f, .2f, -.7f, 2.1f, .9f, -2f };
     /// <summary>The round is being fought. False while both teams take their places.</summary>
     public static bool Fighting { get; private set; }
-    /// <summary>Only for checks: a team of five different classes instead of five times Lin. Counts from the next start.</summary>
+    /// <summary>Only for checks: a team of five different classes instead of four times Lin and Celeste. Counts from the next start.</summary>
     public static bool Mixed;
     static readonly Job[] Mix = { Job.Knight, Job.Warrior, Job.Assassin, Job.Mage, Job.Healer };
-    static readonly Job[] Team = { Job.Warrior, Job.Warrior, Job.Warrior, Job.Warrior, Job.Warrior };       // five times Lin, until the owner has designed more heroes
+    static readonly Job[] Team = { Job.Warrior, Job.Warrior, Job.Warrior, Job.Warrior, Job.Healer };       // four times Lin and Celeste, until the owner has designed more heroes
 
     /// <summary>What number i of a round is. From round 2 on every fourth throws, from round 3 on every eighth is a knight, an assassin or a warrior who breaks up dashes. That warrior stands in the middle in even rounds and at the edge in odd ones.</summary>
     static (Job job, bool drilled) Post(int i, int round, bool giant)
@@ -37,7 +37,7 @@ public class Arena : MonoBehaviour
         for (int i = 0; i < team.Length; i++)
         {
             int c = Formation.Of(i, team[i]); var at = Formation.Spot(c, next[c]++, count[c], -1);
-            var h = Instantiate(hero, at, Quaternion.LookRotation(Vector3.right)); h.name = (Mixed ? team[i].ToString() : "Lin") + " " + (i + 1); h.job = team[i]; h.Column = c; h.home = at.z + i; h.gameObject.SetActive(true);
+            var h = Instantiate(hero, at, Quaternion.LookRotation(Vector3.right)); h.name = Mixed ? team[i] + " " + (i + 1) : team[i] == Job.Healer ? "Celeste" : "Lin " + (i + 1); h.job = team[i]; h.Column = c; h.home = at.z + i; h.gameObject.SetActive(true);
         }
         Hero.One = Hero.Team[0]; if (again > 0) { Round = again - 1; again = 0; foreach (var h in Hero.Team) h.Resume(life[h.Place], power[h.Place]); if (!Hero.One.Alive) Hero.One = Hero.Team.Find(h => h.Alive) ?? Hero.One; }
     }
