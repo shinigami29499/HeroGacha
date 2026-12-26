@@ -31,7 +31,7 @@ public partial class Hero
     /// <summary>A blow or a shot comes. The petals stop it; whoever struck by hand is thrown off.</summary>
     bool Warded(Fighter by)
     {
-        if (!Sheltered) return false; Holy.Met(this, by.transform.position); var d = Flat(by.transform.position - transform.position);
+        if (!Sheltered) return false; Texts.Say(this, Texts.Block, Texts.Event); Holy.Met(this, by.transform.position); var d = Flat(by.transform.position - transform.position);
         if (by != this && !by.Safe && d.magnitude < Celeste.SanctuaryWide + .6f) Off(by, d); return true;
     }
 
@@ -40,7 +40,7 @@ public partial class Hero
     {
         if (unhurt > 0) return 0; if (!Healer || !Alive) return loss;
         float left = Rules.Hold(Health, Health - loss, maxHealth, Time.time, out int line); if (line == 0) return loss;
-        vowed = true; unhurt = Celeste.VowSafe; Safe = true; Stand(Celeste.VowSafe); Vows++; Holy.Vow(this, line); Celeste.Repel(this, Celeste.VowWide, Celeste.VowPush, Celeste.VowStun); Shake(.3f); return Health - left;
+        vowed = true; unhurt = Celeste.VowSafe; Safe = true; Stand(Celeste.VowSafe); Vows++; Holy.Vow(this, line); Texts.Say(this, Texts.Immune, Texts.Event, 3); Celeste.Repel(this, Celeste.VowWide, Celeste.VowPush, Celeste.VowStun); Shake(.3f); return Health - left;
     }
     /// <summary>The blow has landed. True if the vow stopped it: then she stands, whatever hit her.</summary>
     bool Unbroken() { if (!vowed) return false; vowed = false; Recover(); return true; }
@@ -49,13 +49,13 @@ public partial class Hero
 
     void Shine(Fighter foe)
     {
-        Bolts++; var s = Strong(new Strike { damage = Kit.shot, freeze = .05f, push = 1.6f, weight = 0 });
+        Bolts++; var s = Strong(new Strike { damage = Kit.shot, freeze = .05f, push = 1.6f, weight = 0, kind = Texts.Kind.Holy });
         Holy.Shoot(Holy.Lantern(this), foe, f => { if (this && f && f.Alive) f.Hurt(this, s, f.transform.position + Vector3.up * .72f); }); Gleam();
     }
     /// <summary>To be called with every plain attack, from afar or by hand: each third one sends a small light to the ally with the least health.</summary>
     void Gleam()
     {
-        if (!Healer || !Rules.Attack()) return; Thirds++;
+        if (!Healer || Plain || !Rules.Attack()) return; Thirds++;
         Holy.Third(Holy.Lantern(this), Celeste.Weakest(this), f => { if (f && f.Alive) ((Hero)f).Heal(f.maxHealth * Celeste.Third); });
     }
 

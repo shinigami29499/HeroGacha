@@ -11,6 +11,9 @@ public class Skill { public string name, tag, text, icon; public int art; public
 /// The warrior (Lin) and the healer (Celeste, Design/celeste/CELESTE.md) are designed. The other five are drafts that are not in the game: wait for the owner's design.</summary>
 public class Kit
 {
+    /// <summary>Critical blows of heroes and usual enemies: how often, and how many times the damage. A class may have its own: often, times.</summary>
+    public const float Often = .10f, Times = 1.5f;
+    public float often = Often, times = Times;
     public enum Second { Dome, Slip, Leap, Sanctuary, Song }
     public Job job; public Role role; public string about;
     public float health = 100, might = 1, soak = 1, pace = 5.6f, interval = .85f, reach = 2.35f, evade, rest = 9, charge = 20, shot, mend;       // soak: part of the damage that comes through; charge: seconds until the ultimate is full; shot: damage of the plain attack of those who fight from afar; mend: part of the full health that comes back every second
@@ -46,7 +49,7 @@ public class Kit
             S("Fire Dome", "7 s", "dome", "Rises when a blow would hit. Stops it, stuns the attacker and throws shots back."),
             S("Challenge", "Passive", "taunt", "Enemies go for the knight first. Takes 45% less damage."),
             S("Dragon Wall", "Ultimate", "wall", "Strikes the floor. Enemies nearby are stunned, all heroes take 60% less damage for 6 s.") } },
-        new() { job = Job.Assassin, role = Role.Melee, about = "Hunts the weakest enemy.", health = 95, might = 1.05f, pace = 6.6f, interval = .62f, evade = .50f, rest = 8, charge = 18, second = Second.Slip, skills = new[] {
+        new() { job = Job.Assassin, role = Role.Melee, about = "Hunts the weakest enemy.", health = 95, might = 1.05f, pace = 6.6f, interval = .62f, evade = .50f, rest = 8, charge = 18, often = .25f, times = 2, second = Second.Slip, skills = new[] {
             S("Twin Fangs", "Attack", "fangs", "Very fast blows at the enemy with the least health. 25% chance for double damage."),
             S("Vanish", "8 s", "vanish", "Slips away from a blow that would have hit."),
             S("Ember Step", "Passive", "step", "50% chance to step aside and answer with a giant fist of fire."),

@@ -11,11 +11,11 @@ public static class HolyCheck
 
     public static IEnumerator Run(StringWriter log, Func<string, IEnumerator> shot)
     {
-        bool auto = Hero.Auto, plain = Hero.Plain; float speed = Fx.Speed; int frames = Time.captureFramerate, sky = Weather.Kind; Hero.Auto = false; Hero.Plain = false; Fx.Speed = 1; Time.captureFramerate = 60; Arena.Restart(); for (int i = 0; i < 6; i++) yield return null;
+        bool auto = Hero.Auto, plain = Hero.Plain, words = Texts.Words, numbers = Texts.Numbers; var printed = Texts.Printed; Texts.Words = Texts.Numbers = true; float speed = Fx.Speed; int frames = Time.captureFramerate, sky = Weather.Kind; Hero.Auto = false; Hero.Plain = false; Fx.Speed = 1; Time.captureFramerate = 60; Arena.Restart(); for (int i = 0; i < 6; i++) yield return null;
         Weather.Set(0); Arena.Jump(3); for (float from = Time.time; !Arena.Fighting && Time.time - from < 8;) yield return null;
         Hero healer = null, ally = null; foreach (var h in Hero.Team) if (h.job == Job.Healer) healer = h; else ally = h;
         if (healer && ally && Arena.Fighting) yield return Skills(log, shot, healer, ally); else log.WriteLine("celeste: WRONG, she is not in the team or nobody fights");
-        Hero.Auto = auto; Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Arena.Restart(); for (int i = 0; i < 6; i++) yield return null; Time.captureFramerate = frames;
+        Texts.Printed = printed; Texts.Words = words; Texts.Numbers = numbers; Hero.Auto = auto; Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Arena.Restart(); for (int i = 0; i < 6; i++) yield return null; Time.captureFramerate = frames;
     }
 
     static IEnumerator Skills(StringWriter log, Func<string, IEnumerator> shot, Hero healer, Hero ally)
@@ -28,12 +28,15 @@ public static class HolyCheck
         Vector3 Beside(float far) => healer.transform.position + (healer.transform.position.x > 0 ? Vector3.left : Vector3.right) * far;
         const float full = 999; Fighter.Strike Blow(float damage) => new() { damage = damage, push = 5, weight = 2, heavy = true, freeze = .05f };
 
+        // What is printed over the heads.
+        int holy = 0, block = 0, immune = 0, revive = 0; void Read(Fighter who, Texts.Kind kind, int much, string word) { if (kind == Texts.Kind.Holy && who is Foe) holy++; if (word == Texts.Block && who == healer) block++; if (word == Texts.Immune && who == healer) immune++; if (word == Texts.Revive && who == ally) revive++; } Texts.Printed += Read;
+
         // Name, place, colours.
         int Dressed(Hero h) { int n = 0; foreach (var r in h.GetComponentsInChildren<SkinnedMeshRenderer>(true)) foreach (var m in r.sharedMaterials) if (m && m.name.EndsWith("(Celeste)")) n++; return n; }
         log.WriteLine($"celeste: called {healer.name}, column {healer.Column} {Say(healer.name == "Celeste" && healer.Column is 2 or 3)}, own colours on {Dressed(healer)} materials, on {Dressed(ally)} of Lin's {Say(Dressed(healer) >= 2 && Dressed(ally) == 0)}");
 
         // Attack and Third Light.
-        int bolts = Hero.Bolts, thirds = Hero.Thirds, hits = 0, lights = 0; float might = healer.Strong(new Fighter.Strike { damage = healer.Kit.shot }).damage; var met = Fighter.Met; Fighter.Met = (who, _, _, s) => { if (who is Foe && Mathf.Abs(s.damage - might) < .01f) hits++; };
+        int bolts = Hero.Bolts, thirds = Hero.Thirds, hits = 0, lights = 0; var met = Fighter.Met; Fighter.Met = (who, _, _, s) => { if (who is Foe && s.kind == Texts.Kind.Holy) hits++; };
         void Lit(float much) { if (Mathf.Abs(much - ally.maxHealth * Celeste.Third) < .5f) lights++; } ally.Got += Lit; his = .5f; yield return Pass(4.5f); yield return shot("celeste0"); for (float from = Time.time; Hero.Thirds - thirds < 2 && Time.time - from < 7;) { Nurse(); yield return null; } yield return Pass(1); ally.Got -= Lit; Fighter.Met = met;
         bolts = Hero.Bolts - bolts; thirds = Hero.Thirds - thirds; log.WriteLine($"celeste, attack: {bolts} bolts, {hits} landed {Say(bolts > 3 && hits > bolts / 2)}; every third one a light: {thirds} sent, {lights} healed the weakest by {Celeste.Third * 100:0} % {Say(thirds > 0 && lights >= thirds - 1)}");
 
@@ -61,5 +64,6 @@ public static class HolyCheck
         // And for one who stands.
         yield return Pass(1); his = .2f; Nurse(); var who = Celeste.Called(healer); his = -1; healer.Pray(true); float after = ally.Health / ally.maxHealth; yield return Pass(.35f); yield return shot("celeste5");
         his = 1; Nurse(); hers = .3f; Nurse(); var not = Celeste.Called(healer); log.WriteLine($"celeste, Return to Light on the weakest: {(who ? who.name : "nobody")} {Say(who == ally)}, {after * 100:0} % after 20 % {Say(after > .69f)}, white light {Say(ally.Hallowed)}; never on herself {Say(not && not != healer)}");
+        log.WriteLine($"celeste, texts: {holy} holy numbers {Say(holy > 0)}, Block {block} {Say(block > 0)}, Immune {immune} {Say(immune > 0)}, Revive {revive} {Say(revive == 1)}");
     }
 }

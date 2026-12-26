@@ -90,9 +90,7 @@ public partial class Hero : Ranked
     /// <summary>A new game begins.</summary>
     public static void Clear() { Team.Clear(); Holy.Clear(); leader = null; songEnd = blessEnd = wallEnd = 0; called = CalledAt = -9; Caller = null; }
 
-    float gain;                                        // health got since Taken was asked
-    /// <summary>Health won since the last call, for the number on the screen.</summary>
-    public float Taken(bool look = false) { float g = gain; if (!look) gain = 0; return g; }
+    protected override bool Untouched => casting || unhurt > 0; protected override (float often, float times) Lucky => (Kit.often, Kit.times);
 
     protected override void Scored(Fighter other, float loss)
     {
@@ -101,12 +99,15 @@ public partial class Hero : Ranked
         if (job == Job.Knight) Heal(2); if (!casting) Power = Mathf.Min(1, Power + .012f);
     }
 
-    public void Heal(float much) { if (!Alive) return; much = Mathf.Min(much, maxHealth - Health); Health += much; gain += much; Got?.Invoke(much); }
+    public void Heal(float much) { if (!Alive) return; much = Mathf.Min(much, maxHealth - Health); Health += much; Texts.Number(this, much, Texts.Kind.Heal); Got?.Invoke(much); }
     /// <summary>For the checks: she got health back.</summary>
     public event System.Action<float> Got;
     /// <summary>Back on her feet.</summary>
     /// <param name="bless">False: without the light of the old effect, whoever calls shows an own one.</param>
-    public void Rise(float share, bool bless = true) { if (Alive) return; Health = maxHealth * share; Recover(); Down = 0; current = null; guard = -1; roll = 0; casting = answering = false; Play("idle", .3f); if (bless) Fx.Bless(transform, 1.1f); }
+    public void Rise(float share, bool bless = true) { if (Alive) return; Health = maxHealth * share; Texts.Say(this, Texts.Revive, Texts.Event); Recover(); Down = 0; current = null; guard = -1; roll = 0; casting = answering = false; Play("idle", .3f); if (bless) Fx.Bless(transform, 1.1f); }
+
+    /// <summary>A round begins again: she is as she was at its beginning. No life: she had already fallen and lies there.</summary>
+    public void Resume(float life, float power) { Power = power; if (life > 0) { Leave(life); return; } Lie(); }
 
     /// <summary>Every blow against her comes here first: an open dome stops it, else she may step aside, else skill 2 may save her.</summary>
     protected override bool Parry(Fighter by, Strike s, Vector3 point)
@@ -122,7 +123,7 @@ public partial class Hero : Ranked
         if (guard < 0) return false;
         Face(by.transform.position - transform.position); var away = -Aim;
         Shove(away * 1.2f, .08f); Fx.Block(point, away, true, this); Fx.Dust(transform.position, away, 5); Shake(.2f, .35f, .28f);
-        by.Stagger(-away * 4.5f, 1.6f); prey = by; open = 1.4f; Blocks++;
+        by.Stagger(-away * 4.5f, 1.6f); prey = by; open = 1.4f; Blocks++; Texts.Say(this, Texts.Block, Texts.Event);
         return true;
     }
 
@@ -149,7 +150,7 @@ public partial class Hero : Ranked
     void Slip(Fighter by)
     {
         var to = Flat(by.transform.position - transform.position).normalized; var side = Vector3.Cross(Vector3.up, to) * (transform.position.z > .5f == to.x > 0 ? 1 : -1);
-        prey = by; open = 1.2f; Dodges++; Roll((to * (Kit.Far ? -.9f : .55f) + side).normalized); if (this == One) Fx.Slow(.4f, .28f);
+        prey = by; open = 1.2f; Dodges++; Texts.Say(this, Texts.Dodge, Texts.Event); Roll((to * (Kit.Far ? -.9f : .55f) + side).normalized); if (this == One) Fx.Slow(.4f, .28f);
     }
 
     void Roll(Vector3 way)
@@ -162,7 +163,7 @@ public partial class Hero : Ranked
     public void Deflect(Fighter by, Vector3 point)
     {
         var away = Flat(transform.position - point).normalized;
-        Shove(away * 1.2f, .07f); Fx.Block(point, away, true, this); Shake(.16f, .4f, .16f); prey = by; open = 1.4f; Deflects++;
+        Shove(away * 1.2f, .07f); Fx.Block(point, away, true, this); Shake(.16f, .4f, .16f); prey = by; open = 1.4f; Deflects++; Texts.Say(this, Texts.Block, Texts.Event);
     }
 
     protected override void Struck(Strike s)
@@ -203,7 +204,7 @@ public partial class Hero : Ranked
     }
 
     /// <summary>Strikes back after a step or out of the dome.</summary>
-    void Answer() { open = 0; guard = -1; chain = 0; roll = 0; answering = true; Counters++; Attack(FistBlow, prey); }
+    void Answer() { open = 0; guard = -1; chain = 0; roll = 0; answering = true; Counters++; Texts.Say(this, Texts.Counter, Texts.Event); Attack(FistBlow, prey); }
 
     // ---------------------------------------------------------------- shots
 
@@ -553,7 +554,7 @@ public partial class Hero : Ranked
         var foe = at ? at : Nearest(3.6f);
         target = s.stay && s.art != Art.Bolt ? null : foe;
         if (foe) { var to = Flat(foe.transform.position - transform.position); Face(to); if (!s.stay) s.step = Mathf.Clamp(to.magnitude - Reach(s.name) - .22f, -.55f, at ? 4.5f : 2.6f); }        // too near: slide back a little
-        s.damage *= Might; if (job == Job.Assassin && Random.value < .25f) s.damage *= 2;
+        s.damage *= Might;
         if (s.art is not (Art.Slam or Art.Call)) { s.windup /= Haste; s.hold /= Haste; s.recover /= Haste; s.freeze /= Haste; }
         Begin(s);
     }
