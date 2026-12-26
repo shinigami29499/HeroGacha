@@ -1,0 +1,132 @@
+[
+ {
+  "name": "a-rhosyn-attack",
+  "prompt": "1girl, solo, adult, black purple hair, gradient hair, crimson hair tips, very long high ponytail, red eyes, black high collar coat, crimson sash, gold shoulder armor, black gloves, dual wielding, two curved silver swords, attacking, leaping slash, lunging forward, swords swung forward, motion, facing left, from side, chibi, super deformed, full body, dynamic pose, mobile game battle sprite, clean lineart, cel shading, simple background, plain light grey background, ",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   51,
+   52,
+   53
+  ]
+ },
+ {
+  "name": "a-rhosyn-cast",
+  "prompt": "1girl, solo, adult, black purple hair, gradient hair, crimson hair tips, very long high ponytail, red eyes, black high collar coat, crimson sash, gold shoulder armor, black gloves, dual wielding, two curved silver swords, crouching, swords crossed in front, dark violet aura, glowing eyes, charging power, facing left, from side, chibi, super deformed, full body, dynamic pose, mobile game battle sprite, clean lineart, cel shading, simple background, plain light grey background, ",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   51,
+   52,
+   53
+  ]
+ },
+ {
+  "name": "a-thessaly-attack",
+  "prompt": "1girl, solo, adult, big wavy orange hair, green eyes, round gold glasses, wide red witch hat with star, red cloak, cream blouse, holding open book, casting spell, arm outstretched forward, fireball from hand, cloak blowing, open mouth, facing left, from side, chibi, super deformed, full body, dynamic pose, mobile game battle sprite, clean lineart, cel shading, simple background, plain light grey background, ",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   51,
+   52,
+   53
+  ]
+ },
+ {
+  "name": "a-thessaly-cast",
+  "prompt": "1girl, solo, adult, big wavy orange hair, green eyes, round gold glasses, wide red witch hat with star, red cloak, cream blouse, holding open book, floating, arms raised, large glowing sun above head, book floating, cloak spreading, eyes glowing, facing left, chibi, super deformed, full body, dynamic pose, mobile game battle sprite, clean lineart, cel shading, simple background, plain light grey background, ",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   51,
+   52,
+   53
+  ]
+ },
+ {
+  "name": "a-maren-attack",
+  "prompt": "1girl, solo, adult, dark-skinned female, silver blue hair, bob cut, single braid, teal eyes, white plate armor, gold trim, sea green cape, gold spear, tower shield with lighthouse emblem, attacking, thrusting spear forward, lunge, shield at side, cape blowing, facing right, from side, chibi, super deformed, full body, dynamic pose, mobile game battle sprite, clean lineart, cel shading, simple background, plain light grey background, ",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   51,
+   52,
+   53
+  ]
+ },
+ {
+  "name": "a-maren-cast",
+  "prompt": "1girl, solo, adult, dark-skinned female, silver blue hair, bob cut, single braid, teal eyes, white plate armor, gold trim, sea green cape, gold spear, tower shield with lighthouse emblem, shield raised in front, bracing, blue glowing barrier, water splash, determined, facing right, from side, chibi, super deformed, full body, dynamic pose, mobile game battle sprite, clean lineart, cel shading, simple background, plain light grey background, ",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   51,
+   52,
+   53
+  ]
+ },
+ {
+  "name": "a-liorah-attack",
+  "prompt": "1girl, solo, adult, very long pale blonde hair, crown braid, pink flower in hair, pink eyes, white robe, white capelet, pink skirt, gold trim, golden sun halo, holding golden staff with pink gem, casting spell, staff pointed forward, glowing pink light, robe blowing, facing left, from side, chibi, super deformed, full body, dynamic pose, mobile game battle sprite, clean lineart, cel shading, simple background, plain light grey background, ",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   51,
+   52,
+   53
+  ]
+ },
+ {
+  "name": "a-liorah-cast",
+  "prompt": "1girl, solo, adult, very long pale blonde hair, crown braid, pink flower in hair, pink eyes, white robe, white capelet, pink skirt, gold trim, golden sun halo, holding golden staff with pink gem, praying, floating, staff raised high, golden light rays, eyes closed, petals, facing left, chibi, super deformed, full body, dynamic pose, mobile game battle sprite, clean lineart, cel shading, simple background, plain light grey background, ",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   51,
+   52,
+   53
+  ]
+ },
+ {
+  "name": "a-evander-attack",
+  "prompt": "1boy, solo, adult, brown hair, low ponytail, short beard, green eyes, green cloak, green tunic, belt, beige pants, brown boots, bracers, wooden longbow, releasing arrow, bow arm extended, bowstring released, recoil, cloak blowing back, facing right, from side, chibi, super deformed, full body, dynamic pose, mobile game battle sprite, clean lineart, cel shading, simple background, plain light grey background, ",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   51,
+   52,
+   53
+  ]
+ },
+ {
+  "name": "a-evander-cast",
+  "prompt": "1boy, solo, adult, brown hair, low ponytail, short beard, green eyes, green cloak, green tunic, belt, beige pants, brown boots, bracers, wooden longbow, jumping, aiming bow, three glowing green arrows, leaves swirling, facing right, from side, chibi, super deformed, full body, dynamic pose, mobile game battle sprite, clean lineart, cel shading, simple background, plain light grey background, ",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   51,
+   52,
+   53
+  ]
+ }
+]

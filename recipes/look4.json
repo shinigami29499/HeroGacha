@@ -1,0 +1,156 @@
+[
+ {
+  "name": "z-marenbig",
+  "size": [
+   832,
+   1216
+  ],
+  "seeds": [
+   203,
+   204,
+   205
+  ],
+  "prompt": "1girl, dark skin, short pale blue bob hair, teal eyes, long white military coat with slate lining and teal accent, high collar, dark navy pants, steel gauntlets, steel breastplate, cowboy shot, from behind, three-quarter back view, looking away to the right, profile, arms at sides, confident, wind, solo, adult, mature, tall, thin delicate lineart, detailed layered clothing, monochrome outfit with one accent color, desaturated, soft shading, simple background, plain light grey background",
+  "negative": "chibi, thick outline, weapon, looking at viewer, skirt, shadow"
+ },
+ {
+  "name": "z-marencard",
+  "size": [
+   832,
+   1216
+  ],
+  "seeds": [
+   201,
+   202,
+   203
+  ],
+  "prompt": "1girl, dark skin, short pale blue bob hair, teal eyes, long white military coat with slate lining and teal accent, high collar, dark navy pants, steel gauntlets, steel breastplate, solo, adult, dynamic pose, tower shield, teal crystal light shockwave, action, foreshortening, black background, dramatic, thin delicate lineart, high contrast",
+  "negative": "chibi, text, frame, border, skirt"
+ },
+ {
+  "name": "z-evander",
+  "size": [
+   832,
+   1216
+  ],
+  "seeds": [
+   201,
+   202,
+   203
+  ],
+  "prompt": "1boy, handsome, dark brown hair, swept back hair, low ponytail, short beard, green eyes, long black hooded coat, hood down, emerald green lining, torn hem, dark grey vest, straps, buckles, quiver, black pants, black boots, bracers, full body, a-pose, arms away from body, arms spread down, empty hands, legs apart, standing, three-quarter view, looking to the side, solo, adult, mature, tall, thin delicate lineart, detailed layered clothing, monochrome outfit with one accent color, desaturated, soft shading, simple background, plain light grey background",
+  "negative": "chibi, thick outline, holding, weapon, hands in pockets, arms behind back, shadow, skirt"
+ },
+ {
+  "name": "z-evanderbig",
+  "size": [
+   832,
+   1216
+  ],
+  "seeds": [
+   203,
+   204,
+   205
+  ],
+  "prompt": "1boy, handsome, dark brown hair, swept back hair, low ponytail, short beard, green eyes, long black hooded coat, hood down, emerald green lining, torn hem, dark grey vest, straps, buckles, quiver, black pants, black boots, bracers, cowboy shot, from behind, three-quarter back view, looking away to the right, profile, arms at sides, confident, wind, solo, adult, mature, tall, thin delicate lineart, detailed layered clothing, monochrome outfit with one accent color, desaturated, soft shading, simple background, plain light grey background",
+  "negative": "chibi, thick outline, weapon, looking at viewer, skirt, shadow"
+ },
+ {
+  "name": "z-evandercard",
+  "size": [
+   832,
+   1216
+  ],
+  "seeds": [
+   201,
+   202,
+   203
+  ],
+  "prompt": "1boy, handsome, dark brown hair, swept back hair, low ponytail, short beard, green eyes, long black hooded coat, hood down, emerald green lining, torn hem, dark grey vest, straps, buckles, quiver, black pants, black boots, bracers, solo, adult, dynamic pose, drawing longbow, emerald green arrow of light, action, foreshortening, black background, dramatic, thin delicate lineart, high contrast",
+  "negative": "chibi, text, frame, border, skirt"
+ },
+ {
+  "name": "z-liorah",
+  "size": [
+   832,
+   1216
+  ],
+  "seeds": [
+   201,
+   202,
+   203
+  ],
+  "prompt": "1girl, very long pale blonde hair, crown braid, pink eyes, calm, long white and black priest coat, gold trim, rose pink lining, high collar, black pants, white gloves, gold sun ornament, full body, a-pose, arms away from body, arms spread down, empty hands, legs apart, standing, three-quarter view, looking to the side, solo, adult, mature, tall, thin delicate lineart, detailed layered clothing, monochrome outfit with one accent color, desaturated, soft shading, simple background, plain light grey background",
+  "negative": "chibi, thick outline, holding, weapon, hands in pockets, arms behind back, shadow, skirt"
+ },
+ {
+  "name": "z-liorahbig",
+  "size": [
+   832,
+   1216
+  ],
+  "seeds": [
+   203,
+   204,
+   205
+  ],
+  "prompt": "1girl, very long pale blonde hair, crown braid, pink eyes, calm, long white and black priest coat, gold trim, rose pink lining, high collar, black pants, white gloves, gold sun ornament, cowboy shot, from behind, three-quarter back view, looking away to the right, profile, arms at sides, confident, wind, solo, adult, mature, tall, thin delicate lineart, detailed layered clothing, monochrome outfit with one accent color, desaturated, soft shading, simple background, plain light grey background",
+  "negative": "chibi, thick outline, weapon, looking at viewer, skirt, shadow"
+ },
+ {
+  "name": "z-liorahcard",
+  "size": [
+   832,
+   1216
+  ],
+  "seeds": [
+   201,
+   202,
+   203
+  ],
+  "prompt": "1girl, very long pale blonde hair, crown braid, pink eyes, calm, long white and black priest coat, gold trim, rose pink lining, high collar, black pants, white gloves, gold sun ornament, solo, adult, dynamic pose, holding staff with lantern, rose gold light rays, action, foreshortening, black background, dramatic, thin delicate lineart, high contrast",
+  "negative": "chibi, text, frame, border, skirt"
+ },
+ {
+  "name": "z-thessaly",
+  "size": [
+   832,
+   1216
+  ],
+  "seeds": [
+   201,
+   202,
+   203
+  ],
+  "prompt": "1girl, big wavy copper orange hair, green eyes, round gold glasses, freckles, smirk, wide brim black witch hat, long black coat with orange lining, white high neck blouse, dark grey vest, black pants, black boots, gold star ornaments, full body, a-pose, arms away from body, arms spread down, empty hands, legs apart, standing, three-quarter view, looking to the side, solo, adult, mature, tall, thin delicate lineart, detailed layered clothing, monochrome outfit with one accent color, desaturated, soft shading, simple background, plain light grey background",
+  "negative": "chibi, thick outline, holding, weapon, hands in pockets, arms behind back, shadow, skirt"
+ },
+ {
+  "name": "z-thessalybig",
+  "size": [
+   832,
+   1216
+  ],
+  "seeds": [
+   203,
+   204,
+   205
+  ],
+  "prompt": "1girl, big wavy copper orange hair, green eyes, round gold glasses, freckles, smirk, wide brim black witch hat, long black coat with orange lining, white high neck blouse, dark grey vest, black pants, black boots, gold star ornaments, cowboy shot, from behind, three-quarter back view, looking away to the right, profile, arms at sides, confident, wind, solo, adult, mature, tall, thin delicate lineart, detailed layered clothing, monochrome outfit with one accent color, desaturated, soft shading, simple background, plain light grey background",
+  "negative": "chibi, thick outline, weapon, looking at viewer, skirt, shadow"
+ },
+ {
+  "name": "z-thessalycard",
+  "size": [
+   832,
+   1216
+  ],
+  "seeds": [
+   201,
+   202,
+   203
+  ],
+  "prompt": "1girl, big wavy copper orange hair, green eyes, round gold glasses, freckles, smirk, wide brim black witch hat, long black coat with orange lining, white high neck blouse, dark grey vest, black pants, black boots, gold star ornaments, solo, adult, dynamic pose, open book, orange fire suns, casting spell, action, foreshortening, black background, dramatic, thin delicate lineart, high contrast",
+  "negative": "chibi, text, frame, border, skirt"
+ }
+]

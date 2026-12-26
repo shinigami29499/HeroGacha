@@ -1,0 +1,131 @@
+[
+ {
+  "name": "r-thessaly",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   81,
+   82,
+   83,
+   84
+  ],
+  "prompt": "1girl, solo, adult, shoulder length wavy orange hair, green eyes, round gold glasses, wide red witch hat with star, cream blouse, red short vest, dark green knee length skirt, black tights, brown boots, chibi, super deformed, full body, a-pose, arms away from body, arms spread down, empty hands, open hands, legs apart, straight standing, looking to the right, three-quarter view, game character reference, clean lineart, cel shading, simple background, plain light grey background",
+  "negative": "cape, cloak, long hair, holding, weapon, crossed arms, hands on hips, arms behind back, from side, profile, shadow"
+ },
+ {
+  "name": "r-liorah",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   81,
+   82,
+   83,
+   84
+  ],
+  "prompt": "1girl, solo, adult, pale blonde hair, crown braid, pink flower in hair, pink eyes, white robe top, white sleeves, pink knee length skirt, gold trim, white tights, brown shoes, chibi, super deformed, full body, a-pose, arms away from body, arms spread down, empty hands, open hands, legs apart, straight standing, looking to the right, three-quarter view, game character reference, clean lineart, cel shading, simple background, plain light grey background",
+  "negative": "cape, cloak, long hair, holding, weapon, crossed arms, hands on hips, arms behind back, from side, profile, shadow"
+ },
+ {
+  "name": "r-evander",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   81,
+   82,
+   83,
+   84
+  ],
+  "prompt": "1boy, solo, adult, brown hair, short beard, green eyes, green tunic, belt, beige pants, brown boots, leather bracers, chibi, super deformed, full body, a-pose, arms away from body, arms spread down, empty hands, open hands, legs apart, straight standing, looking to the right, three-quarter view, game character reference, clean lineart, cel shading, simple background, plain light grey background",
+  "negative": "cape, cloak, long hair, holding, weapon, crossed arms, hands on hips, arms behind back, from side, profile, shadow"
+ },
+ {
+  "name": "i-spear",
+  "size": [
+   768,
+   1344
+  ],
+  "seeds": [
+   91,
+   92,
+   93
+  ],
+  "prompt": "long straight golden spear, polearm, no humans, single object, game item, clean lineart, cel shading, simple background, plain light grey background, centered, vertical",
+  "negative": "person, hand, holding, two, multiple"
+ },
+ {
+  "name": "i-shield",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   91,
+   92,
+   93
+  ],
+  "prompt": "tall white tower shield with gold trim, lighthouse emblem, front view, no humans, single object, game item, clean lineart, cel shading, simple background, plain light grey background, centered, vertical",
+  "negative": "person, hand, holding, two, multiple"
+ },
+ {
+  "name": "i-sword",
+  "size": [
+   768,
+   1344
+  ],
+  "seeds": [
+   91,
+   92,
+   93
+  ],
+  "prompt": "curved silver one-handed sword, ornate gold guard, black grip, no humans, single object, game item, clean lineart, cel shading, simple background, plain light grey background, centered, vertical",
+  "negative": "person, hand, holding, two, multiple"
+ },
+ {
+  "name": "i-bow",
+  "size": [
+   768,
+   1344
+  ],
+  "seeds": [
+   91,
+   92,
+   93
+  ],
+  "prompt": "wooden longbow, unstrung, leather grip, gold tips, no humans, single object, game item, clean lineart, cel shading, simple background, plain light grey background, centered, vertical",
+  "negative": "person, hand, holding, two, multiple"
+ },
+ {
+  "name": "i-staff",
+  "size": [
+   768,
+   1344
+  ],
+  "seeds": [
+   91,
+   92,
+   93
+  ],
+  "prompt": "tall golden magic staff, sun halo ring at the top, pink gem, no humans, single object, game item, clean lineart, cel shading, simple background, plain light grey background, centered, vertical",
+  "negative": "person, hand, holding, two, multiple"
+ },
+ {
+  "name": "i-book",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   91,
+   92,
+   93
+  ],
+  "prompt": "open magic book, red leather cover, gold corners, glowing pages, no humans, single object, game item, clean lineart, cel shading, simple background, plain light grey background, centered, vertical",
+  "negative": "person, hand, holding, two, multiple"
+ }
+]

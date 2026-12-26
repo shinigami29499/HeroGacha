@@ -1,0 +1,111 @@
+[
+ {
+  "name": "fine-p-maren",
+  "prompt": "1girl, solo, mature female, adult, tall, tan, dark-skinned female, silver blue hair, bob cut, single thin braid, teal eyes, sharp eyes, small scar on cheek, calm, confident, white plate armor, full armor, gold trim, pauldrons, sea green cape, holding spear, large tower shield with lighthouse emblem, gauntlets, cowboy shot, standing, looking at viewer, game character illustration, official art, gacha game splash art, dramatic rim lighting, detailed eyes, detailed clothes, simple background, plain light grey background",
+  "seeds": [
+   11
+  ],
+  "fine": 1.5
+ },
+ {
+  "name": "fine-p-rhosyn",
+  "prompt": "1girl, solo, mature female, adult, black purple hair, gradient hair, crimson hair tips, very long high ponytail, red amber eyes, narrow eyes, smirk, dark high collar long coat, closed coat, crimson sash, single dark shoulder armor, gold embroidery, black gloves, dual wielding, curved swords, dynamic pose, cowboy shot, standing, looking at viewer, game character illustration, official art, gacha game splash art, dramatic rim lighting, detailed eyes, detailed clothes, simple background, plain light grey background",
+  "seeds": [
+   12
+  ],
+  "fine": 1.5
+ },
+ {
+  "name": "fine-p-thessaly",
+  "prompt": "1girl, solo, mature female, adult, big wavy copper orange hair, long hair, green eyes, round eyewear, gold rimmed glasses, freckles, playful smile, wide brim wine red witch hat, feather on hat, wine red cloak, cream blouse, high neck, gold star ornaments, holding open book, small glowing sun floating above hand, embers, cowboy shot, standing, looking at viewer, game character illustration, official art, gacha game splash art, dramatic rim lighting, detailed eyes, detailed clothes, simple background, plain light grey background",
+  "seeds": [
+   11
+  ],
+  "fine": 1.5
+ },
+ {
+  "name": "fine-p-liorah",
+  "prompt": "1girl, solo, mature female, adult, very long pale blonde hair, crown braid, pink flowers in hair, pink eyes, gentle smile, white and rose priest robe, capelet, long sleeves, gold trim, golden sun halo behind head, holding staff with hanging lantern, warm glow, cowboy shot, standing, looking at viewer, game character illustration, official art, gacha game splash art, dramatic rim lighting, detailed eyes, detailed clothes, simple background, plain light grey background",
+  "seeds": [
+   11
+  ],
+  "fine": 1.5
+ },
+ {
+  "name": "fine-p-evander",
+  "prompt": "1boy, solo, mature male, adult, handsome, dark brown hair, swept back hair, low ponytail, short beard, green eyes, green hooded cloak, hood down, brown leather jerkin, bracers, quiver, holding wooden longbow with small leaves, wind, cowboy shot, standing, looking at viewer, game character illustration, official art, gacha game splash art, dramatic rim lighting, detailed eyes, detailed clothes, simple background, plain light grey background",
+  "seeds": [
+   11
+  ],
+  "fine": 1.5
+ },
+ {
+  "name": "f-guard",
+  "prompt": "1other, solo, ambiguous gender, living armor, full armor, closed helmet, rusty blue green plate armor, seaweed on shoulders, barnacles, glowing cyan eyes in helmet, holding huge round shield, holding short sword, dripping water, full body, standing, facing left, mobile game enemy battle sprite, chibi, clean lineart, cel shading, simple background, plain light grey background",
+  "seeds": [
+   41,
+   42,
+   43
+  ],
+  "size": [
+   1024,
+   1024
+  ],
+  "negative": "human face, hair, skin"
+ },
+ {
+  "name": "f-dirge",
+  "prompt": "ghost, hooded specter, tattered violet robe, floating, no legs, wearing white porcelain theater mask, two more white masks floating beside it, singing, music notes, dark smoke, glowing violet eyes, solo, full body, floating, facing left, mobile game enemy battle sprite, chibi, clean lineart, cel shading, simple background, plain light grey background",
+  "seeds": [
+   41,
+   42,
+   43
+  ],
+  "size": [
+   1024,
+   1024
+  ],
+  "negative": "human face, skin, skull"
+ },
+ {
+  "name": "f-wick",
+  "prompt": "candle monster, white melting wax body, small arms and legs, flame on head, mischievous grin, glowing orange eyes, holding candlestick, solo, cute, full body, standing, facing left, mobile game enemy battle sprite, chibi, clean lineart, cel shading, simple background, plain light grey background",
+  "seeds": [
+   41,
+   42
+  ],
+  "size": [
+   1024,
+   1024
+  ],
+  "negative": "human"
+ },
+ {
+  "name": "b-road",
+  "prompt": "wide paved stone road plaza, lantern posts on both sides, flower meadow, huge setting sun on the horizon, no humans, scenery, game battle background, painterly, straight-on, eye level, wide empty flat ground filling the lower half, horizon in upper half, dusk, orange and violet sky, long shadows, atmospheric",
+  "seeds": [
+   41,
+   42,
+   43
+  ],
+  "size": [
+   832,
+   1216
+  ],
+  "negative": "river, water, hill, slope"
+ },
+ {
+  "name": "b-town",
+  "prompt": "wide wet stone town square with shallow puddles, half drowned old town houses, tall bell tower behind, stone bridge in distance, lanterns, no humans, scenery, game battle background, painterly, straight-on, eye level, wide empty flat ground filling the lower half, horizon in upper half, dusk, orange and violet sky, long shadows, atmospheric",
+  "seeds": [
+   41,
+   42,
+   43
+  ],
+  "size": [
+   832,
+   1216
+  ],
+  "negative": "river, canal, slope"
+ }
+]

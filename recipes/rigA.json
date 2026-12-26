@@ -1,0 +1,137 @@
+[
+ {
+  "name": "r-rhosyn",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   81,
+   82,
+   83,
+   84
+  ],
+  "prompt": "1girl, solo, adult, black purple hair, crimson hair tips, hair pulled back, red eyes, black high collar short jacket, crimson sash belt, gold shoulder armor, black pants, black gloves, black boots, chibi, super deformed, full body, a-pose, arms away from body, arms spread down, empty hands, open hands, legs apart, straight standing, looking to the right, three-quarter view, game character reference, clean lineart, cel shading, simple background, plain light grey background",
+  "negative": "cape, cloak, long hair, holding, weapon, crossed arms, hands on hips, arms behind back, from side, profile, shadow"
+ },
+ {
+  "name": "r-maren",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   81,
+   82,
+   83,
+   84
+  ],
+  "prompt": "1girl, solo, adult, dark-skinned female, silver blue hair, bob cut, teal eyes, white plate armor, full armor, gold trim, armored gauntlets, armored boots, chibi, super deformed, full body, a-pose, arms away from body, arms spread down, empty hands, open hands, legs apart, straight standing, looking to the right, three-quarter view, game character reference, clean lineart, cel shading, simple background, plain light grey background",
+  "negative": "cape, cloak, long hair, holding, weapon, crossed arms, hands on hips, arms behind back, from side, profile, shadow"
+ },
+ {
+  "name": "w-road",
+  "size": [
+   1344,
+   768
+  ],
+  "seeds": [
+   61,
+   62,
+   63
+  ],
+  "prompt": "stone road plaza between lantern posts, flower meadow, distant hills, huge sun on the horizon, side view game battle background, wide empty flat paved ground filling the lower half, horizon in the middle, no humans, scenery, painterly, highly detailed, dusk, orange and violet sky, atmospheric, cinematic wide shot"
+ },
+ {
+  "name": "w-town",
+  "size": [
+   1344,
+   768
+  ],
+  "seeds": [
+   61,
+   62,
+   63
+  ],
+  "prompt": "wet stone square with puddles, half drowned old town houses, bell tower, stone bridge, lanterns, side view game battle background, wide empty flat paved ground filling the lower half, horizon in the middle, no humans, scenery, painterly, highly detailed, dusk, orange and violet sky, atmospheric, cinematic wide shot"
+ },
+ {
+  "name": "w-palace",
+  "size": [
+   1344,
+   768
+  ],
+  "seeds": [
+   61,
+   62,
+   63
+  ],
+  "prompt": "vast palace hall interior, tall pillars, huge round window with sun, polished floor, violet banners, gold light, side view game battle background, wide empty flat paved ground filling the lower half, horizon in the middle, no humans, scenery, painterly, highly detailed, dusk, orange and violet sky, atmospheric, cinematic wide shot"
+ },
+ {
+  "name": "s-sun",
+  "size": [
+   1344,
+   768
+  ],
+  "seeds": [
+   61,
+   62,
+   63
+  ],
+  "prompt": "enormous sun resting on dark hills, tiny village with lit lanterns below, long shadows, frozen birds in the sky, no humans, scenery, painterly, highly detailed, dusk, orange and violet sky, atmospheric, cinematic wide shot"
+ },
+ {
+  "name": "s-queen",
+  "size": [
+   1344,
+   768
+  ],
+  "seeds": [
+   61,
+   62,
+   63
+  ],
+  "prompt": "1girl, solo, adult, tall shadow queen seen from behind, from distance, black sun crown, black violet robe, long trailing cape, standing before a giant golden clock in a palace hall, reaching for the clock hand, giant sun in window, painterly, highly detailed, dramatic light, cinematic wide shot"
+ },
+ {
+  "name": "s-shadows",
+  "size": [
+   1344,
+   768
+  ],
+  "seeds": [
+   61,
+   62,
+   63
+  ],
+  "prompt": "long living shadows crawling over an empty village street, glowing eyes in the dark, lanterns going out one by one, smoke, no humans, scenery, painterly, highly detailed, dusk, orange and violet sky, atmospheric, cinematic wide shot"
+ },
+ {
+  "name": "s-lamp",
+  "size": [
+   1344,
+   768
+  ],
+  "seeds": [
+   61,
+   62,
+   63
+  ],
+  "prompt": "one single glowing lantern on a post at a dark crossroad, long stone road leading to a distant palace on a hill under a huge sun, no humans, scenery, painterly, highly detailed, dusk, orange and violet sky, atmospheric, cinematic wide shot"
+ },
+ {
+  "name": "s-title",
+  "size": [
+   1344,
+   768
+  ],
+  "seeds": [
+   61,
+   62,
+   63,
+   64
+  ],
+  "prompt": "road of glowing lanterns leading to a colossal black palace in front of a gigantic setting sun, violet clouds, fireflies, dark foreground, epic, no humans, scenery, painterly, highly detailed, dusk, orange and violet sky, atmospheric, cinematic wide shot"
+ }
+]

@@ -1,0 +1,42 @@
+[
+ {
+  "name": "p-maren",
+  "prompt": "1girl, solo, mature female, adult, tall, tan, dark-skinned female, silver blue hair, bob cut, single thin braid, teal eyes, sharp eyes, small scar on cheek, calm, confident, white plate armor, full armor, gold trim, pauldrons, sea green cape, holding spear, large tower shield with lighthouse emblem, gauntlets, cowboy shot, standing, looking at viewer, game character illustration, official art, gacha game splash art, dramatic rim lighting, detailed eyes, detailed clothes, simple background, plain light grey background",
+  "seeds": [
+   11,
+   12
+  ]
+ },
+ {
+  "name": "p-rhosyn",
+  "prompt": "1girl, solo, mature female, adult, black purple hair, gradient hair, crimson hair tips, very long high ponytail, red amber eyes, narrow eyes, smirk, dark high collar long coat, closed coat, crimson sash, single dark shoulder armor, gold embroidery, black gloves, dual wielding, curved swords, dynamic pose, cowboy shot, standing, looking at viewer, game character illustration, official art, gacha game splash art, dramatic rim lighting, detailed eyes, detailed clothes, simple background, plain light grey background",
+  "seeds": [
+   11,
+   12
+  ]
+ },
+ {
+  "name": "p-thessaly",
+  "prompt": "1girl, solo, mature female, adult, big wavy copper orange hair, long hair, green eyes, round eyewear, gold rimmed glasses, freckles, playful smile, wide brim wine red witch hat, feather on hat, wine red cloak, cream blouse, high neck, gold star ornaments, holding open book, small glowing sun floating above hand, embers, cowboy shot, standing, looking at viewer, game character illustration, official art, gacha game splash art, dramatic rim lighting, detailed eyes, detailed clothes, simple background, plain light grey background",
+  "seeds": [
+   11,
+   12
+  ]
+ },
+ {
+  "name": "p-liorah",
+  "prompt": "1girl, solo, mature female, adult, very long pale blonde hair, crown braid, pink flowers in hair, pink eyes, gentle smile, white and rose priest robe, capelet, long sleeves, gold trim, golden sun halo behind head, holding staff with hanging lantern, warm glow, cowboy shot, standing, looking at viewer, game character illustration, official art, gacha game splash art, dramatic rim lighting, detailed eyes, detailed clothes, simple background, plain light grey background",
+  "seeds": [
+   11,
+   12
+  ]
+ },
+ {
+  "name": "p-evander",
+  "prompt": "1boy, solo, mature male, adult, handsome, dark brown hair, swept back hair, low ponytail, short beard, green eyes, green hooded cloak, hood down, brown leather jerkin, bracers, quiver, holding wooden longbow with small leaves, wind, cowboy shot, standing, looking at viewer, game character illustration, official art, gacha game splash art, dramatic rim lighting, detailed eyes, detailed clothes, simple background, plain light grey background",
+  "seeds": [
+   11,
+   12
+  ]
+ }
+]

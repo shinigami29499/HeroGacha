@@ -1,0 +1,51 @@
+# Hero Gacha: art storage
+
+Copies of the art of Hero Gacha, kept apart from the game code so that nothing is lost if the PC breaks. This is the branch `art-storage`; it shares no history with the game. The originals stay where they were made.
+
+Adding something: copy it in, add a line here (what, how made, approved or not), keep the whole folder below 300 MB and every file below 50 MB. Chosen pictures as PNG, others as WebP.
+
+Never in here: pictures of other games or artists, MMD, VRM or Mixamo files, painter models, private things.
+
+## Lin, the fighter
+
+| Folder | What | Approved |
+|---|---|---|
+| `lin/in-game` | the nine pictures the game uses now, 1152 x 2048 | in the game; the owner has asked for a softer redraw |
+| `lin/candidates` | the best of the softer redraw, original size | not yet. The look over the shoulder was called okay. The chosen build is "in between": see `build-between-*` |
+| `lin/first-set-originals` | the first set at original size, with two pictures that were not used | no |
+| `lin/tries` | other tries of the redraw | no |
+
+Made in Google Flow on 26 December 2026 with Nano Banana 3; the two `build-between-*` with Nano Banana 2.1, enlarged to 2K by Flow. The prompts are in `recipes/lin-flow-prompts.md`, the notes in `recipes/lin-art-notes.md`. The eight characters at the end of a file name are Flow's own. Google's star in the lower right corner must stay.
+
+## Celeste, the healer
+
+| File | What | Approved |
+|---|---|---|
+| `celeste/p-liorah-11.png` | the picture the owner chose as her base | yes, as the direction |
+| `celeste/fine-p-liorah-11.png` | the same in 1248 x 1824 | same picture |
+| `celeste/p-liorah-12.png` | second try of the same prompt | no |
+| `celeste/old` | all other old pictures of her: small figures, coats, cards | no |
+
+She was first called Liorah. Who she is: `Design/celeste/CELESTE.md` in the game's repository.
+
+## Other heroes in the same style
+
+`world/heroes/archer`, `knight`, `swordswoman`, `mage`: candidates for later heroes, none approved. The `fine-p-*` picture is the best start of each. Their old names in the recipes: archer Evander, knight Maren, swordswoman Rhosyn, mage Thessaly.
+
+## How the painted pictures were made
+
+On this PC, free, with `recipes/paint.py`: model Animagine XL 4.0 (`animagine-xl-4.0-opt.safetensors` from huggingface.co/cagliostrolab/animagine-xl-4.0, SHA-256 `6327eca98bfb6538dd7a4edce22484a1bbc57a8cff6b11d075d40da1afb847ac`), Python with torch 2.11.0+cu128, diffusers 0.39.0, transformers 4.57.6. `paint.py` expects the model beside it, the configuration folder of the model in `config`, and writes to `out`.
+
+`python paint.py <job file> [part of a name]`; set `SMALL=1` to use about half the graphics memory. The number at the end of a file name is the seed, the part before it the job:
+
+| Pictures | Job file |
+|---|---|
+| `p-*` | `heroes.json` |
+| `fine-p-*` | `third.json` |
+| `c-*` | `chibi.json` (21, 22), `more.json` (31 to 33) |
+| `a-*` | `poses.json` |
+| `r-*` | `rigA.json`, `rigB.json` |
+| `z-*` | `look3.json`, `look4.json`, `look5.json` |
+| `b-*` | no job file found; they look like cleaned copies of the matching `z-*big` picture |
+
+`look.json` holds earlier tries (`q-*`) of the same look, whose pictures are not kept here.

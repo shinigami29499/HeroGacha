@@ -1,0 +1,213 @@
+[
+ {
+  "name": "c-liorah",
+  "prompt": "1girl, solo, adult, very long pale blonde hair, crown braid, small pink flowers in hair, pink eyes, gentle smile, white robe, white capelet, rose pink trim, gold trim, golden sun halo behind head, holding one long staff with a single hanging lantern, chibi, super deformed, full body, standing, battle stance, facing left, from side, three-quarter view, mobile game battle sprite, clean lineart, cel shading, simple background, plain light grey background",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   31,
+   32,
+   33
+  ],
+  "negative": "black clothes, black robe, multiple lanterns"
+ },
+ {
+  "name": "c-maren",
+  "prompt": "1girl, solo, adult, tan, dark-skinned female, silver blue hair, bob cut, single thin braid, teal eyes, white plate armor, gold trim, sea green cape, holding long spear in one hand, large tower shield in other hand, lighthouse emblem, chibi, super deformed, full body, standing, battle stance, facing left, from side, three-quarter view, mobile game battle sprite, clean lineart, cel shading, simple background, plain light grey background",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   31,
+   32,
+   33
+  ],
+  "negative": "rock, pedestal, sword"
+ },
+ {
+  "name": "c-evander",
+  "prompt": "1boy, solo, adult, dark brown swept back hair, low ponytail, short beard, green eyes, green hooded cloak, brown leather jerkin, bracers, quiver on back, holding wooden longbow upright, aiming, drawing bow, arrow, chibi, super deformed, full body, standing, battle stance, facing left, from side, three-quarter view, mobile game battle sprite, clean lineart, cel shading, simple background, plain light grey background",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   31,
+   32,
+   33
+  ],
+  "negative": ""
+ },
+ {
+  "name": "f-wick",
+  "prompt": "small imp with a candle for a head, burning flame on top, melting wax body, mischievous grin, glowing eyes, tiny claws, no humans, monster, solo, full body, facing left, from side, mobile game enemy battle sprite, chibi proportions, clean lineart, cel shading, simple background, plain light grey background",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   31,
+   32
+  ],
+  "negative": ""
+ },
+ {
+  "name": "f-hound",
+  "prompt": "wolf made of thorny brambles and vines, green glowing eyes, leaves, snarling, no humans, monster, solo, full body, facing left, from side, mobile game enemy battle sprite, chibi proportions, clean lineart, cel shading, simple background, plain light grey background",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   31,
+   32
+  ],
+  "negative": ""
+ },
+ {
+  "name": "f-guard",
+  "prompt": "haunted empty knight armor, rusty blue green, water flowing inside the helmet, seaweed, barnacles, large round shield, no humans, monster, solo, full body, facing left, from side, mobile game enemy battle sprite, chibi proportions, clean lineart, cel shading, simple background, plain light grey background",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   31,
+   32
+  ],
+  "negative": ""
+ },
+ {
+  "name": "f-moth",
+  "prompt": "giant moth with stained glass wings, pastel gold and pink, glowing, flying, no humans, monster, solo, full body, facing left, from side, mobile game enemy battle sprite, chibi proportions, clean lineart, cel shading, simple background, plain light grey background",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   31,
+   32
+  ],
+  "negative": ""
+ },
+ {
+  "name": "f-crow",
+  "prompt": "anthropomorphic crow scribe, violet robe, holding giant quill pen, scroll, spectacles, no humans, monster, solo, full body, facing left, from side, mobile game enemy battle sprite, chibi proportions, clean lineart, cel shading, simple background, plain light grey background",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   31,
+   32
+  ],
+  "negative": ""
+ },
+ {
+  "name": "f-bow",
+  "prompt": "clockwork walking crossbow machine on four legs, rusty brass, gears, glowing orange core, no humans, monster, solo, full body, facing left, from side, mobile game enemy battle sprite, chibi proportions, clean lineart, cel shading, simple background, plain light grey background",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   31,
+   32
+  ],
+  "negative": ""
+ },
+ {
+  "name": "f-dirge",
+  "prompt": "three floating porcelain theater masks, ragged violet cloth, ghostly choir, dark smoke, no humans, monster, solo, full body, facing left, from side, mobile game enemy battle sprite, chibi proportions, clean lineart, cel shading, simple background, plain light grey background",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   31,
+   32
+  ],
+  "negative": ""
+ },
+ {
+  "name": "f-toll",
+  "prompt": "giant hulking bridge keeper golem, stone and wet moss, hooded, carrying a huge bronze bell on a chain, teal glow, boss monster, imposing, no humans, monster, solo, full body, facing left, from side, mobile game enemy battle sprite, clean lineart, cel shading, simple background, plain light grey background",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   31,
+   32
+  ],
+  "negative": ""
+ },
+ {
+  "name": "f-queen",
+  "prompt": "1girl, solo, adult, tall regal shadow queen, black sun crown, spiky crown halo, fully covering black violet robe, high collar, long sleeves, very long trailing shadow cape, pale skin, glowing gold eyes, boss, imposing, full body, facing left, game enemy sprite, clean lineart, cel shading, simple background, plain light grey background",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   31,
+   32
+  ],
+  "negative": ""
+ },
+ {
+  "name": "b-road",
+  "prompt": "stone road with glowing lanterns through a flower meadow, huge sun on the horizon, no humans, scenery, game background, painterly, detailed, wide open flat ground in foreground, dusk, orange and violet sky, long shadows, atmospheric",
+  "size": [
+   832,
+   1216
+  ],
+  "seeds": [
+   31,
+   32
+  ],
+  "negative": ""
+ },
+ {
+  "name": "b-town",
+  "prompt": "half drowned old town, shallow water, bell tower, stone bridge, lanterns, no humans, scenery, game background, painterly, detailed, wide open flat ground in foreground, dusk, orange and violet sky, long shadows, atmospheric",
+  "size": [
+   832,
+   1216
+  ],
+  "seeds": [
+   31,
+   32
+  ],
+  "negative": ""
+ },
+ {
+  "name": "b-palace",
+  "prompt": "vast palace hall interior, tall pillars, huge round window with a black sun, polished floor, violet and gold light, no humans, scenery, game background, painterly, detailed, wide open flat ground in foreground, dusk, orange and violet sky, long shadows, atmospheric",
+  "size": [
+   832,
+   1216
+  ],
+  "seeds": [
+   31,
+   32
+  ],
+  "negative": ""
+ },
+ {
+  "name": "b-home",
+  "prompt": "camp fire on a grassy hill, tent, view over a valley with a road of lanterns, no humans, scenery, game background, painterly, detailed, wide open flat ground in foreground, dusk, orange and violet sky, long shadows, atmospheric",
+  "size": [
+   832,
+   1216
+  ],
+  "seeds": [
+   31,
+   32
+  ],
+  "negative": ""
+ }
+]
