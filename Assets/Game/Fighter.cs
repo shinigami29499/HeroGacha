@@ -418,7 +418,8 @@ public class Fighter : MonoBehaviour
     public void Hurt(Fighter by, Strike s, Vector3 point)
     {
         if (!Alive || Safe || Parry(by, s, point)) return;
-        Health = Mathf.Max(0, Health - s.damage * Soak); by.Scored(this);
+        float loss = Mathf.Min(Health, s.damage * Soak); Health -= loss; by.Scored(this, loss);
+        if (Alive && Firm(s)) { Fx.Hit(point, Flat(transform.position - by.transform.position).normalized, 0, by.Tone); return; }
         Cancel();
         var away = Flat(transform.position - by.transform.position); away = away == Vector3.zero ? by.Aim : away.normalized;
         Face(-away);
@@ -444,14 +445,17 @@ public class Fighter : MonoBehaviour
 
     protected virtual void OnHurt() { }
 
+    /// <summary>The blow costs health but does not stop what this one is doing.</summary>
+    protected virtual bool Firm(Strike s) => false;
+
     /// <summary>The part of the damage that comes through.</summary>
     protected virtual float Soak => 1;
 
     /// <summary>In a fight of many only what touches the leader moves the camera.</summary>
     static float Felt(Fighter a, Fighter b) => a == Hero.One || b == Hero.One ? 1 : .25f;
 
-    /// <summary>An own blow, fire or returned shot has hurt somebody.</summary>
-    protected virtual void Scored(Fighter other) { }
+    /// <summary>An own blow, fire or returned shot has hurt somebody; loss: health it cost.</summary>
+    protected virtual void Scored(Fighter other, float loss) { }
 
     /// <summary>On her feet again at once.</summary>
     protected void Recover() { Cancel(); stun = dizzy = freeze = 0; push = Vector3.zero; }

@@ -15,6 +15,7 @@ Shader "Game/Cel"
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Noise.hlsl"
+            #include "Lava.hlsl"
             float4 _Burst; half4 _Edge, _Core;
             struct V { float4 p : SV_POSITION; float2 uv : TEXCOORD0; float3 n : TEXCOORD1; float3 to : TEXCOORD2; float far : TEXCOORD3; };
             float Flow(float2 p) { return Noise(p) * .55 + Noise(p.yx * 2.03 + 7.7) * .29 + Noise(p * 4.1 + 3.1) * .16; }
@@ -31,11 +32,12 @@ Shader "Game/Cel"
             // heat 0..1: deep, plain colour, orange, warm, white
             half3 Heat(float h)
             {
+                if (_Edge.r > _Edge.g) return Lava(h);
                 half3 mid = lerp(_Edge.rgb, _Core.rgb, .45), c = lerp(_Edge.rgb * .38, _Edge.rgb, smoothstep(.02, .24, h));
                 c = lerp(c, mid, smoothstep(.30, .46, h)); c = lerp(c, _Core.rgb, smoothstep(.52, .66, h)); return lerp(c, _Core.rgb * .5 + 1.35, smoothstep(.74, .92, h));
             }
             // The second, cold colour against the fire: violet for red, blue for the enemies' green.
-            half3 Second(float h) { half3 c = _Edge.r > _Edge.g ? half3(.30, .07, .92) : half3(.16, .26, 1.25); return lerp(lerp(c * .45, c, smoothstep(.05, .4, h)), c * .5 + 1.25, smoothstep(.6, .95, h)); }
+            half3 Second(float h) { if (_Edge.r > _Edge.g) return Lava(h * .5); half3 c = half3(.16, .26, 1.25); return lerp(lerp(c * .45, c, smoothstep(.05, .4, h)), c * .5 + 1.25, smoothstep(.6, .95, h)); }
             float Cut(float edge, float v) { float w = max(fwidth(v), .012) * 1.2; return smoothstep(edge - w, edge + w, v); }          // a clean edge that never gets jagged
 
             half4 frag(V i) : SV_Target
@@ -146,7 +148,7 @@ Shader "Game/Cel"
                 half line_ = ink * (1 - smoothstep(wide, wide + 1, d)), full = lerp(m, saturate(d + .5) * saturate(.30 + m * 1.7), ink);
                 float3 nn = normalize(i.n); if (dot(nn, i.to) < 0) nn = -nn;
                 float under = max(smoothstep(.15, .75, dot(normalize(grow + 1e-6), float2(.63, .78))) * (1 - smoothstep(.30, .80, m)), .55 * (1 - smoothstep(-.35, .15, dot(nn, normalize(float3(.5, .62, -.6))))));
-                half3 c = lerp(Heat(h), Second(h), saturate(cold)); c = lerp(c, c * half3(.52, .30, .40), under * .85 * ink * (1 - smoothstep(.74, .96, h))); c = lerp(c, _Edge.rgb * .50, line_ * .92);
+                half3 c = lerp(Heat(h), Second(h), saturate(cold)); c = lerp(c, c * half3(.52, .30, .40), under * .85 * ink * (1 - smoothstep(.74, .96, h))); c = lerp(c, _Edge.r > _Edge.g ? Lava(.10) : _Edge.rgb * .50, line_ * .92);
                 return half4(lerp(c, 1, _Impact) * full, full);
             }
             ENDHLSL

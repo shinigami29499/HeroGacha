@@ -35,12 +35,16 @@ public class Foe : Fighter
 
     float wait = 1.5f, down;
 
-    protected override void Awake() { base.Awake(); Light(2); Left++; Seen = true; wait = Random.Range(1f, 3f); shoot = Random.Range(3f, 7f); quiet = 0; }
+    protected override void Awake() { base.Awake(); Light(2); Left++; Seen = true; nerve = Random.value; wait = Random.Range(.5f, 1.8f); shoot = Random.Range(3f, 7f); quiet = 0; }
     void OnDestroy() { if (Alive) Left--; }
+
+    float nerve;                       // low: strikes on through light blows; new after every blow that stopped it
+    /// <summary>Some strike on through light blows, more of them in later rounds; otherwise nobody would ever get a blow in against five heroes. Heavy blows always stop them.</summary>
+    protected override bool Firm(Strike s) => move != null && !s.heavy && (Giant || nerve < Mathf.Min(.75f, .35f + .03f * Arena.Round));
 
     protected override void OnHurt()
     {
-        wait = Random.Range(.5f, 1.4f);
+        nerve = Random.value; wait = Mathf.Min(wait, Random.Range(.3f, 1.1f));          // a hit never makes them wait longer
         if (!Alive) { Left--; if (Left == 0 && Arena.Coming == 0) Fx.Slow(.3f, .45f); }       // the last one falls in slow motion
     }
 
@@ -119,9 +123,9 @@ public class Foe : Fighter
         wait -= Time.deltaTime;
         if (hero.Alive && far < 2.3f && wait <= 0)
         {
-            wait = Random.Range(1.2f, 2.6f); Fx.Warn(transform.position + Vector3.up * 1.4f); target = hero;
+            wait = Random.Range(.9f, 2f); Fx.Warn(transform.position + Vector3.up * 1.4f); target = hero;
             if (blow < 0) blow = Random.Range(0, Blows.Length);
-            var s = Blows[blow++ % Blows.Length]; if (!Has(s.name)) s.name = "hit3"; s.damage *= Fury * (Giant ? 1.8f : 1); if (Giant) { s.heavy = true; s.windup *= 1.25f; }
+            var s = Blows[blow++ % Blows.Length]; if (!Has(s.name)) s.name = "hit3"; s.damage *= Fury * (Giant ? 1.4f : 1); if (Giant) { s.heavy = true; s.windup *= 1.25f; }
             s.step = Mathf.Clamp(far - Reach(s.name) - .22f, 0, 1.7f);
             Begin(s); return;
         }

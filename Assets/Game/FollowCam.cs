@@ -33,9 +33,10 @@ public class FollowCam : MonoBehaviour
     {
         var hero = Hero.One;
         if (!hero) return;
-        float dt = Blaze.Real; var sum = hero.transform.position * 3; float n = 3, spread = 0; foreach (var h in Hero.Team) if (h != hero && h.Alive) { sum += h.transform.position * .5f; n += .5f; spread = Mathf.Max(spread, Mathf.Abs(h.transform.position.x - hero.transform.position.x)); }
+        float dt = Blaze.Real; var sum = hero.transform.position * 3; float n = 3, spread = 0, low = hero.transform.position.z; foreach (var h in Hero.Team) if (h != hero && h.Alive) { sum += h.transform.position * .5f; n += .5f; spread = Mathf.Max(spread, Mathf.Abs(h.transform.position.x - hero.transform.position.x), 1.5f * Mathf.Abs(h.transform.position.z - hero.transform.position.z)); low = Mathf.Min(low, h.transform.position.z); }
         foreach (var f in Fighter.All) if (f is Foe && f.Alive && (f.transform.position - hero.transform.position).magnitude < 5) { sum += f.transform.position * .4f; n += .4f; }
-        sum /= n; sum.y = 0; mid = Vector3.Lerp(mid, new Vector3(sum.x, 0, Mathf.Clamp(sum.z, -1.2f, 2.1f)), 1 - Mathf.Exp(-4.5f * dt));
+        sum /= n; sum.y = 0; float behind = Mathf.Clamp(low - (sum.z - 2.1f), -1.5f, 0);          // whoever stands nearest to us must not disappear behind the blocks
+        mid = Vector3.Lerp(mid, new Vector3(sum.x, 0, Mathf.Clamp(sum.z, -1.2f, 2.1f) + behind), 1 - Mathf.Exp(-4.5f * dt));
         room = Mathf.Lerp(room, 1 + .22f * Mathf.InverseLerp(3, 6.5f, spread), 1 - Mathf.Exp(-1.5f * dt)); shake *= Mathf.Exp(-9 * dt); push *= Mathf.Exp(-4.5f * dt); roll *= Mathf.Exp(-5 * dt);
         // A cut in, a slow drift closer, a quick way back.
         Wide -= dt; wide = Mathf.Lerp(wide, Wide > 0 ? 1 : 0, 1 - Mathf.Exp(-(Wide > 0 ? 14 : 2.2f) * dt)); closing -= dt; close = closing > 0 && star ? Mathf.Max(close, .86f) + (1 - Mathf.Max(close, .86f)) * (1 - Mathf.Exp(-2.5f * dt)) : Mathf.MoveTowards(close, 0, dt * 9);

@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>Puts the team of seven on the field and sends minions in rounds without end. Every round brings more and stronger ones, every fifth a giant.</summary>
+/// <summary>Puts the team of five on the field and sends minions in rounds without end. Every round brings more and stronger ones, every fifth a giant.</summary>
 public class Arena : MonoBehaviour
 {
     public Foe foe; public Hero hero;
@@ -15,15 +15,15 @@ public class Arena : MonoBehaviour
     /// <summary>Only for checks: the next round is a later one.</summary>
     public static void Jump(int round) => Round = Mathf.Max(Round, round - 1);
     static readonly float[] Rows = { 1.6f, -1.5f, 2.6f, .2f, -.7f, 2.1f, .9f, -2f };
-    static readonly Job[] Team = { Job.Warrior, Job.Knight, Job.Assassin, Job.Mage, Job.Ranger, Job.Healer, Job.Supporter };
-    static readonly Vector2[] Places = { new(.6f, .2f), new(1.6f, 1.2f), new(1.4f, -1.2f), new(-1.1f, 1.7f), new(-1.6f, -1.4f), new(-2.4f, .2f), new(-.6f, -.6f) };
+    static readonly Job[] Team = { Job.Warrior, Job.Warrior, Job.Warrior, Job.Warrior, Job.Warrior };       // five times Lin, until the owner has designed more heroes
+    static readonly Vector2[] Places = { new(.6f, .2f), new(1.7f, 1.4f), new(1.6f, -1.2f), new(-1.1f, 1.5f), new(-1.2f, -1.2f) };
 
     void Awake()
     {
         Physics.IgnoreLayerCollision(8, 8); Foe.Left = 0; Foe.Seen = false; Round = 0; Coming = 0; Hero.Clear();
         for (int i = 0; i < Team.Length; i++)
         {
-            var h = Instantiate(hero, new Vector3(Places[i].x, 0, Places[i].y), Quaternion.LookRotation(Vector3.right)); h.name = Team[i].ToString(); h.job = Team[i]; h.home = Places[i].y + i; h.gameObject.SetActive(true);
+            var h = Instantiate(hero, new Vector3(Places[i].x, 0, Places[i].y), Quaternion.LookRotation(Vector3.right)); h.name = "Lin " + (i + 1); h.job = Team[i]; h.home = Places[i].y + i; h.gameObject.SetActive(true);
         }
         Hero.One = Hero.Team[0];
     }
@@ -34,7 +34,7 @@ public class Arena : MonoBehaviour
         while (true)
         {
             Round++; Began = Time.unscaledTime; if (Round > Best) Best = Round;
-            Coming = Mathf.Min(4 + Round * 2, 40); bool giant = Round % 5 == 0; Foe.Hard = Mathf.Pow(1.10f, Round - 1); Foe.Fury = Mathf.Pow(1.25f, Round - 1); int sent = 0;
+            Coming = Mathf.Min(4 + Round * 2, 40); bool giant = Round % 5 == 0; Foe.Hard = Mathf.Pow(1.12f, Round - 1); Foe.Fury = 2.2f * Mathf.Pow(1.10f, Round - 1); int sent = 0;
             while (Coming > 0 || Foe.Left > 0)
             {
                 if (Coming > 0 && Foe.Left < Mathf.Min(Crowd, 4 + Round) && !Hero.Beaten) { Send(sent++, giant); giant = false; Coming--; yield return new WaitForSeconds(.22f); }

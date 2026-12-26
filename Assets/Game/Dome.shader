@@ -15,6 +15,7 @@ Shader "Game/Dome"
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Noise.hlsl"
+            #include "Lava.hlsl"
             float4 _Burst, _HitAt; float _Side;
             struct A { float4 p : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; float2 q : TEXCOORD1; };       // n: middle of the plate; uv: 0 in its middle .. 1 at its rim, own number; q: place on the plate
             struct V { float4 p : SV_POSITION; float2 uv : TEXCOORD0; float2 q : TEXCOORD1; float3 w : TEXCOORD2; float3 n : TEXCOORD3; float lit : TEXCOORD4; };
@@ -45,7 +46,7 @@ Shader "Game/Dome"
                 float round_ = length(i.q), own = i.uv.y, d = i.uv.x, e = fwidth(d) + .002, b = _Burst.z, t = _Time.y; half away = _Side > 1.5 ? 0 : 1;          // away: the half behind her
                 float2 q = i.w.xy * 4 + i.w.z * 3 + own * 20; float n = Noise(q), fine = Noise(q * 3.1 + 4), face = abs(dot(normalize(i.n), normalize(_WorldSpaceCameraPos - i.w))), rim = smoothstep(.50, .12, face);
                 float far = distance(i.w, _HitAt.xyz), near = _Burst.w * _Burst.w * smoothstep(1.0, .1, far), wave = _Burst.w * smoothstep(.20, 0, abs(far - (1 - _Burst.w) * 2.8));
-                half3 rock = half3(.17, .025, .02), ember = half3(.62, .07, .025), red = half3(1.15, .17, .04), gold = half3(1.75, .85, .20), white = half3(2.2, 1.8, 1.05); bool sign = frac(own * 3.77) > .30;
+                half3 rock = half3(.17, .025, .02), ember = Lava(.16), red = Lava(.34), gold = Lava(.66), white = Lava(1); bool sign = frac(own * 3.77) > .30;
                 float beat = .5 + .5 * sin(t * 3 + own * 6.28);
                 half3 c = lerp(rock, ember, smoothstep(.42, .58, n * .7 + fine * .3 + rim * .25)); half a = lerp(.40, .70, away) + .10 * smoothstep(.42, .58, n);
                 a = max(a, rim * .92); c = lerp(c, red * .75, rim * .55);

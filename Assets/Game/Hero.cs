@@ -81,13 +81,20 @@ public class Hero : Fighter
     /// <summary>A new game begins.</summary>
     public static void Clear() { Team.Clear(); leader = null; songEnd = blessEnd = wallEnd = 0; called = CalledAt = -9; Caller = null; }
 
-    protected override void Scored(Fighter other)
+    float wisp, gain;                                  // wisp: seconds until the next life steal is shown; gain: health got since Taken was asked
+    /// <summary>Health won since the last call, for the number on the screen.</summary>
+    public float Taken(bool look = false) { float g = gain; if (!look) gain = 0; return g; }
+
+    protected override void Scored(Fighter other, float loss)
     {
+        if (Kit.steal > 0 && Alive && Health < maxHealth) { Heal(loss * Kit.steal); if (wisp <= 0) { wisp = .16f; Fx.Leech(other.transform.position + Vector3.up * .7f, transform); } }
         if (job == Job.Warrior) { Stacks = Mathf.Min(Most, Stacks + 1); fresh = Fresh; }
         if (job == Job.Knight) Heal(2); if (!casting) Power = Mathf.Min(1, Power + .012f);
     }
 
-    public void Heal(float much) { if (Alive) Health = Mathf.Min(maxHealth, Health + much); }
+    public void Heal(float much) { if (!Alive) return; much = Mathf.Min(much, maxHealth - Health); Health += much; gain += much; Got?.Invoke(much); }
+    /// <summary>For the checks: she got health back.</summary>
+    public event System.Action<float> Got;
     /// <summary>Back on her feet.</summary>
     public void Rise(float share) { if (Alive) return; Health = maxHealth * share; Recover(); Down = 0; current = null; guard = -1; roll = 0; casting = answering = false; Play("idle", .3f); Fx.Bless(transform, 1.1f); }
 
@@ -119,7 +126,7 @@ public class Hero : Fighter
 
     void Raise(Fighter by)
     {
-        Recover(); chain = 0; roll = 0; guard = 0; Wait = Kit.rest; if (job == Job.Warrior) healing = HealTime; current = null; Face(by.transform.position - transform.position); Fx.Shield(this);
+        Recover(); chain = 0; roll = 0; guard = 0; Wait = Kit.rest; if (job == Job.Warrior) healing = HealTime; current = null; if (by) Face(by.transform.position - transform.position); Fx.Shield(this);
         foreach (var f in All) if (f is Foe && f != by && Flat(f.transform.position - transform.position).magnitude < 1.35f) f.Nudge(Flat(f.transform.position - transform.position).normalized * 4);       // the growing dome pushes them off
     }
 
@@ -273,7 +280,7 @@ public class Hero : Fighter
     IEnumerator Bless()
     {
         if (job == Job.Supporter) blessEnd = Time.time + 8;
-        foreach (var h in Team.ToArray()) { if (job == Job.Healer) { if (h.Alive) h.Heal(h.maxHealth * .45f); else h.Rise(.4f); } if (h.Alive) { Fx.Bless(h.transform, 1.2f); for (int i = 0; i < 6 && job == Job.Healer; i++) Fx.Mend(h.transform.position); } yield return new WaitForSeconds(.05f); }
+        foreach (var h in Team.ToArray()) { if (job == Job.Healer) { if (h.Alive) h.Heal(h.maxHealth * .45f); else h.Rise(.4f); } if (h.Alive) { if (job == Job.Healer) Fx.Cure(h.transform, 1.2f); else Fx.Bless(h.transform, 1.2f); for (int i = 0; i < 6 && job == Job.Healer; i++) Fx.Mend(h.transform.position); } yield return new WaitForSeconds(.05f); }
     }
 
     /// <summary>The assassin: from enemy to enemy.</summary>
@@ -291,6 +298,9 @@ public class Hero : Fighter
 
     /// <summary>The player wants the ultimate now.</summary>
     public void Ask() { if (Ready) asked = true; }
+
+    /// <summary>The player wants the skill now.</summary>
+    public void Use() { if (Alive && Wait <= 0 && !casting && guard < 0 && Kit.second == Kit.Second.Dome) Raise(null); }
 
     void Cast(Fighter foe)
     {
@@ -314,11 +324,11 @@ public class Hero : Fighter
 
     // ---------------------------------------------------------------- every picture
 
-    /// <summary>Whom she fights: the nearest, the assassin the weakest.</summary>
+    /// <summary>Whom she fights: the nearest, the assassin the weakest. Not all go for the same one.</summary>
     Fighter Pick()
     {
         Fighter best = null; float least = 1e9f;
-        foreach (var f in All) if (f is Foe && f.Alive) { float d = Flat(f.transform.position - transform.position).magnitude, v = job == Job.Assassin ? f.Health * .06f + d : d - (f == chosen ? .6f : 0); if (v < least) { least = v; best = f; } }
+        foreach (var f in All) if (f is Foe && f.Alive) { float d = Flat(f.transform.position - transform.position).magnitude, v = job == Job.Assassin ? f.Health * .06f + d : d - (f == chosen ? .6f : 0); foreach (var h in Team) if (h != this && h.chosen == f && h.Alive) v += .9f; if (v < least) { least = v; best = f; } }
         return best;
     }
 
@@ -330,11 +340,11 @@ public class Hero : Fighter
     void Update()
     {
         float dt = Time.deltaTime; bool leads = this == One; Light(leads ? 1 : 2);
-        open -= dt; next -= dt; Wait = Mathf.Max(0, Wait - dt);
+        open -= dt; next -= dt; wisp -= dt; Wait = Mathf.Max(0, Wait - dt);
         if (!casting && Foe.Left > 0) Power = Mathf.Min(1, Power + dt / Kit.charge * (Team.Any(h => h.job == Job.Supporter && h.Alive) ? 1.2f : 1));
         if ((fresh -= dt) < 0) Stacks = 0;
         if (job == Job.Healer && Alive) foreach (var h in Team) h.Heal(dt);
-        if (healing > 0 && Alive) { healing -= dt; Heal(HealRate * dt); if ((spark -= dt) < 0) { spark = .07f; Fx.Mend(transform.position); } }
+        if (healing > 0 && Alive && guard < 0) { bool hurt = Health < maxHealth - 1; if (healing >= HealTime && hurt) Fx.Cure(transform); healing -= dt; Heal(HealRate * dt); if (hurt && (spark -= dt) < 0) { spark = .22f; Fx.Mend(transform.position, .8f); } }          // it begins when the dome falls, or nobody would see it
         if (!Alive) Down += dt;
 
         if (roll > 0)
@@ -403,7 +413,7 @@ public class Hero : Fighter
         if (Kit.second == Kit.Second.Song && foe && far < 8) { Wait = Kit.rest; songEnd = Time.time + 5; foreach (var h in Team) if (h.Alive) Fx.Bless(h.transform, .7f, .6f); }
         if (Kit.second != Kit.Second.Mend) return;
         Hero worst = null; foreach (var h in Team) if (h.Alive && h.Health < h.maxHealth * .8f && (!worst || h.Health / h.maxHealth < worst.Health / worst.maxHealth)) worst = h; if (!worst) return;
-        Wait = Kit.rest; worst.Heal(24); Fx.Bless(worst.transform, .7f, .8f); for (int i = 0; i < 9; i++) Fx.Mend(worst.transform.position);
+        Wait = Kit.rest; worst.Heal(24); Fx.Cure(worst.transform); for (int i = 0; i < 9; i++) Fx.Mend(worst.transform.position);
     }
 
     Flames flames;

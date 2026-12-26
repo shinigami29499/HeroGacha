@@ -1,40 +1,49 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
-/// <summary>Everything on the screen: the seven hero cards (touch = lead this hero, and call the ultimate when it is ready), the leader's skills, round, pause menu, the page of heroes and skills, the end of a game. Built in code; sizes are for a picture 1080 high.</summary>
+/// <summary>Everything on the screen: a block for each of the five heroes (picture = lead this hero, health, mana, the skill and the ultimate to touch), round, pause menu, the page of the hero, the end of a game. Built in code from the painted sheets of Tools/ui.py; sizes are for a picture 1080 high.</summary>
 public class Hud : MonoBehaviour
 {
-    public Texture icons, faces; static Hud one;
+    public Texture icons, frames, faces, skills; public Font heavy, plain; static Hud one;
 
     // The order of Tools/ui.py.
     static readonly string[] Names = "warrior knight assassin mage ranger healer supporter melee range support pause play again heroes back auto speed skull stick fist dome step dragon hammer taunt wall fangs vanish hunt ball burn rain arrow leap eye storm light heart aura rebirth spark song inner bless health power guard pace reach lock".Split(' ');
-    static readonly Color Red = new(.88f, .12f, .15f), Deep = new(.42f, .03f, .08f), Bone = new(.96f, .92f, .86f), Dim = new(.66f, .60f, .60f), Ink = new(.055f, .035f, .055f, .90f), Fire = new(1, .66f, .20f), Leaf = new(.46f, .84f, .30f);
-    /// <summary>One colour a main class.</summary>
-    static Color Tint(Role r) => r switch { Role.Melee => new(.93f, .24f, .20f), Role.Range => new(1, .64f, .18f), _ => new(.24f, .80f, .66f) };
+    static readonly Color Bone = new(.98f, .94f, .86f), Dim = new(.74f, .66f, .60f), Ink = new(.06f, .03f, .05f, 1), Fire = new(1, .72f, .30f), Leaf = new(.60f, 1, .45f), Sea = new(.55f, .82f, 1), Clear = new(1, 1, 1, 0);
+    enum Kind { Dark = 0, Lit = 1, Red = 2, Frame = 3, LitFrame = 4, Glow = 6, Ember = 7, Ring = 8, Knob = 9, Line = 10 }
+    enum Fill { Trough, Health, Low, Mana, Light, Fire }
 
-    static Rect Cell(string name) { int i = name == "" ? 63 : Array.IndexOf(Names, name); if (i < 0) i = 63; const float e = .004f; var r = new Rect(i % 8 / 8f, 1 - (i / 8 + 1) / 8f, 1 / 8f, 1 / 8f); return i == 63 ? new Rect(r.center, Vector2.zero) : new Rect(r.x + e, r.y + e, r.width - 2 * e, r.height - 2 * e); }
-    static Rect Face(Job j) { int i = (int)j; return new Rect(i % 4 / 4f, i < 4 ? .5f : 0, .25f, .5f); }
+    static Rect Cell(string name) { int i = name == "" ? 63 : Array.IndexOf(Names, name); if (i < 0) i = 63; var r = new Rect(i % 8 / 8f, 1 - (i / 8 + 1) / 8f, 1 / 8f, 1 / 8f); return i == 63 ? new Rect(r.center, Vector2.zero) : r; }
+    static Rect Field(int i) { const float e = .0008f; return new Rect(i % 4 / 4f + e, 1 - (i / 4 + 1) / 4f + e, .25f - 2 * e, .25f - 2 * e); }
+    static Rect Face(int i) => new(i % 4 / 4f, i % 8 < 4 ? .5f : 0, .25f, .5f);
+    static Rect Art(int i) { const float e = .004f; return new Rect(i % 2 / 2f + e, (i < 2 ? .5f : 0) + e, .5f - 2 * e, .5f - 2 * e); }
 
     // ---------------------------------------------------------------- building blocks
 
-    Font font;
+    static readonly Vector2 Mid = new(.5f, .5f), Corner = new(0, 1);
     static RectTransform Box(Transform on, Vector2 anchor, float x, float y, float w, float h, Vector2? pivot = null)
     {
-        var r = (RectTransform)new GameObject("Box", typeof(RectTransform)).transform; r.SetParent(on, false); r.anchorMin = r.anchorMax = anchor; r.pivot = pivot ?? new Vector2(.5f, .5f); r.sizeDelta = new Vector2(w, h); r.anchoredPosition = new Vector2(x, y); return r;
+        var r = (RectTransform)new GameObject("Box", typeof(RectTransform)).transform; r.SetParent(on, false); r.anchorMin = r.anchorMax = anchor; r.pivot = pivot ?? Mid; r.sizeDelta = new Vector2(w, h); r.anchoredPosition = new Vector2(x, y); return r;
     }
+    /// <summary>A box measured from the upper left corner of what it stands on.</summary>
+    static RectTransform At(Transform on, float x, float y, float w, float h) => Box(on, Corner, x, -y, w, h, Corner);
     static RectTransform Whole(Transform on, string name) { var r = (RectTransform)new GameObject(name, typeof(RectTransform)).transform; r.SetParent(on, false); r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero; return r; }
-    Slab Plate(RectTransform r, Color c, float skew = 0, string sign = "", bool touch = false) { var s = r.gameObject.AddComponent<Slab>(); s.picture = icons; s.part = Cell(sign); s.color = c; s.skew = skew; s.raycastTarget = touch; return s; }
-    Slab Plate(Transform on, float x, float y, float w, float h, Color c, float skew = 0, string sign = "") => Plate(Box(on, new Vector2(.5f, .5f), x, y, w, h), c, skew, sign);
-    Text Word(Transform on, float x, float y, float w, float h, string text, int size, Color c, TextAnchor side = TextAnchor.MiddleCenter, bool bold = true)
+
+    static Slab Draw(RectTransform r, Texture from, Rect part, Color c) { var s = r.gameObject.AddComponent<Slab>(); s.picture = from; s.part = part; s.color = c; s.raycastTarget = false; return s; }
+    Slab Flat(RectTransform r, Color c) => Draw(r, icons, Cell(""), c);
+    Slab Sign(RectTransform r, string name) => Draw(r, icons, Cell(name), Color.white);
+    /// <summary>A painted plate. edge: width of its frame on the screen.</summary>
+    Slab Plate(RectTransform r, Kind kind, float edge = 0) { var s = Draw(r, frames, Field((int)kind), Color.white); s.edge = edge; s.cut = kind == Kind.Glow ? .19f : .135f; return s; }
+    Slab Strip(RectTransform r, Fill fill) { return Draw(r, frames, Strip_(fill), Color.white); }
+    Text Word(RectTransform r, string text, int size, Color c, TextAnchor side = TextAnchor.MiddleCenter, bool thick = true, bool line = true)
     {
-        var t = Box(on, new Vector2(.5f, .5f), x, y, w, h).gameObject.AddComponent<Text>(); t.font = font; t.fontSize = size; t.fontStyle = bold ? FontStyle.BoldAndItalic : FontStyle.Normal; t.color = c; t.alignment = side; t.text = text; t.raycastTarget = false; t.horizontalOverflow = bold ? HorizontalWrapMode.Overflow : HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Overflow; return t;
+        var t = r.gameObject.AddComponent<Text>(); t.font = thick ? heavy : plain; t.fontSize = size; t.color = c; t.alignment = side; t.text = text; t.raycastTarget = false; t.horizontalOverflow = thick ? HorizontalWrapMode.Overflow : HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Overflow; t.lineSpacing = 1.05f;
+        if (line) { var o = r.gameObject.AddComponent<Outline>(); o.effectColor = new Color(.05f, .02f, .03f, .9f); o.effectDistance = size > 60 ? new Vector2(3, -3) : new Vector2(1.6f, -1.6f); } return t;
     }
-    static void OnTap(Component c, Action act) { foreach (var g in c.GetComponents<Graphic>()) g.raycastTarget = true; c.gameObject.AddComponent<Tap>().act = act; }
+    static void OnTap(Graphic g, Action act) { g.raycastTarget = true; g.gameObject.AddComponent<Tap>().act = act; }
     Canvas Sheet(string name, int order)
     {
         var go = new GameObject(name); go.transform.SetParent(transform, false); var c = go.AddComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = order;
@@ -43,68 +52,73 @@ public class Hud : MonoBehaviour
     /// <summary>The part of the glass without camera hole and round corners.</summary>
     static RectTransform Safe(Canvas c) { var r = Whole(c.transform, "Safe"); var a = Screen.safeArea; r.anchorMin = new Vector2(a.xMin / Screen.width, a.yMin / Screen.height); r.anchorMax = new Vector2(a.xMax / Screen.width, a.yMax / Screen.height); return r; }
 
+    readonly Dictionary<string, RectTransform> places = new();
+    /// <summary>Only for checks: where a button is on the glass.</summary>
+    public static Vector2 Where(string name) => one.places.TryGetValue(name, out var r) ? (Vector2)r.TransformPoint(r.rect.center) : new Vector2(-1, -1);
+
     // ---------------------------------------------------------------- the fight
 
-    class Card { public RectTransform at; public Slab edge, face, dark, life, late, power, glow; public Text ready; public Hero who; public float lift; }
-    class Icon { public Slab plate, full, sign; public Text wait, name; public string shown = ""; }
-    class Bar { public RectTransform at; public Slab back, life, late, power, sign; public Fighter who; }
+    /// <summary>One skill in a block: its picture, dark as long as it waits.</summary>
+    class Slot { public Slab art, dark, frame, glow; public Text wait; public string shown = ""; public bool ready = true; }
+    class Block { public Hero who; public RectTransform at; public Slab plate, face, life, late, mana, veil; public Text health, magic, fallen; public Slot skill, great; public bool leads; public int hp = -1, mp = -1; }
+    class Bar { public RectTransform at; public Slab life, late, mana; public Text number; public Fighter who; }
+    class Rising { public RectTransform at; public Text word; public float age = 9; public Vector3 from; }
 
-    readonly List<Card> cards = new(); readonly List<Icon> skills = new(); readonly List<Bar> bars = new(); readonly Dictionary<Text, int> numbers = new();
-    RectTransform fight, over, menu, page, end, call; Text round, left, best, big, small, callName, callWho, endRound, endBest; Slab callFace, auto_, speed_, flash; Text speedWord;
-    float callTime, ended; Hero shownLeader; Hero called;
+    RectTransform row; readonly List<Block> blocks = new(); readonly List<Bar> bars = new(); readonly List<Rising> risers = new(); readonly Dictionary<Text, int> numbers = new();
+    RectTransform fight, over, menu, page, end, call; Transform pages; Text round, left, best, big, small, callName, callWho, endRound, endBest; Slab callFace, auto_, speed_; float callTime, ended, tally; Hero called;
 
     void Awake()
     {
-        one = this; font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); Hero.Auto = PlayerPrefs.GetInt("auto", 0) == 1; Fx.Speed = PlayerPrefs.GetInt("speed", 1);
+        one = this; Hero.Auto = PlayerPrefs.GetInt("auto", 0) == 1; Fx.Speed = PlayerPrefs.GetInt("speed", 1);
         if (!EventSystem.current) new GameObject("Touch", typeof(EventSystem), typeof(InputSystemUIInputModule));
         over = (RectTransform)Sheet("Bars", 1).transform; var main = Sheet("Fight", 2); main.gameObject.AddComponent<GraphicRaycaster>(); fight = Safe(main); var top = Sheet("Pages", 3); top.gameObject.AddComponent<GraphicRaycaster>(); pages = top.transform;
-        Stick_(); Top();
+        Stick(); Top();
     }
-    Transform pages;
 
-    void Stick_()
+    void Stick()
     {
-        var r = Whole(fight, "Stick"); r.anchorMax = new Vector2(.42f, .80f); var pad = r.gameObject.AddComponent<Pad>(); Plate(r, Color.clear, 0, "", true);
-        pad.ring = Box(r, new Vector2(.5f, .5f), 0, 0, 280, 280); Plate(pad.ring, new Color(1, 1, 1, .55f), 0, "stick").part = Cell("stick"); pad.knob = Box(pad.ring, new Vector2(.5f, .5f), 0, 0, 120, 120); Plate(pad.knob, new Color(1, 1, 1, .9f), 0, "light"); pad.ring.gameObject.SetActive(false);
+        var r = Whole(fight, "Stick"); r.anchorMax = new Vector2(.42f, .80f); var pad = r.gameObject.AddComponent<Pad>(); Flat(r, Clear).raycastTarget = true;
+        pad.ring = Box(r, Mid, 0, 0, 290, 290); Plate(pad.ring, Kind.Ring).color = new Color(1, 1, 1, .85f); pad.knob = Box(pad.ring, Mid, 0, 0, 130, 130); Plate(pad.knob, Kind.Knob); pad.ring.gameObject.SetActive(false);
     }
 
     void Top()
     {
-        var a = Box(fight, new Vector2(0, 1), 40, -34, 380, 92, new Vector2(0, 1)); Plate(a, Ink, 26); Plate(a, -184, 0, 10, 92, Red, 26);
-        round = Word(a, 8, 14, 330, 50, "Round 1", 44, Bone, TextAnchor.MiddleLeft); left = Word(a, 0, -25, 330, 30, "", 24, Dim, TextAnchor.MiddleLeft); best = Word(a, -6, -25, 320, 30, "", 24, Dim, TextAnchor.MiddleRight);
-        Slab Button(int i, string sign, Action act) { var r = Box(fight, new Vector2(1, 1), -40 - i * 112, -34, 98, 92, new Vector2(1, 1)); var p = Plate(r, Ink, 20, "", true); OnTap(p, act); return Plate(r, 0, 0, 58, 58, Bone, 0, sign); }
-        Button(0, "pause", () => Open("pause")); auto_ = Button(1, "auto", () => SetAuto(!Hero.Auto)); speed_ = Button(2, "speed", () => { Fx.Speed = Fx.Speed > 1 ? 1 : 2; PlayerPrefs.SetInt("speed", (int)Fx.Speed); });
-        big = Word(fight, 0, 356, 1000, 130, "", 118, Bone); small = Word(fight, 0, 278, 1000, 50, "", 36, Fire); foreach (var t in new[] { big, small }) { var o = t.gameObject.AddComponent<Outline>(); o.effectColor = Ink; o.effectDistance = new Vector2(4, -4); }
-        // Who calls the ultimate: a strip that shoots in from the left.
-        call = Box(fight, new Vector2(0, .5f), 0, 120, 640, 150, new Vector2(0, .5f)); Plate(call, Ink, 60).Foot(Deep); Plate(call, 316, 0, 12, 150, Red, 60); callFace = Plate(call, -190, 0, 188, 150, Color.white, 60); callFace.picture = faces;
-        callName = Word(call, 96, 20, 360, 60, "", 46, Bone, TextAnchor.MiddleLeft); callWho = Word(call, 80, -34, 360, 40, "", 28, Fire, TextAnchor.MiddleLeft); call.gameObject.SetActive(false);
+        var a = At(fight, 28, 24, 372, 104); Plate(a, Kind.Dark, 34); round = Word(At(a, 28, 16, 300, 44), "Round 1", 40, Bone, TextAnchor.MiddleLeft); left = Word(At(a, 28, 60, 200, 28), "", 23, Fire, TextAnchor.MiddleLeft); best = Word(At(a, 144, 60, 200, 28), "", 23, Dim, TextAnchor.MiddleRight);
+        Slab Button(int i, string sign, string name, Action act) { var r = Box(fight, Vector2.one, -28 - i * 112, -24, 104, 104, Vector2.one); places[name] = r; OnTap(Plate(r, Kind.Dark, 34), act); return Sign(Box(r, Mid, 0, 0, 72, 72), sign); }
+        Button(0, "pause", "pause", () => Open("pause")); auto_ = Button(1, "auto", "auto", () => SetAuto(!Hero.Auto)); speed_ = Button(2, "speed", "speed", () => { Fx.Speed = Fx.Speed > 1 ? 1 : 2; PlayerPrefs.SetInt("speed", (int)Fx.Speed); });
+        big = Word(Box(fight, Mid, 0, 404, 1000, 110), "", 92, Bone); small = Word(Box(fight, Mid, 0, 338, 1000, 44), "", 32, Fire);
+        // Who calls the ultimate: a plate that shoots in from the left.
+        call = Box(fight, new Vector2(0, .5f), 0, 130, 600, 164, new Vector2(0, .5f)); Plate(call, Kind.Red, 40); Plate(At(call, 14, 14, 150, 136), Kind.Ember); callFace = Draw(At(call, 14, 14, 150, 136), faces, Face(0), Color.white); Plate(At(call, 8, 8, 162, 148), Kind.LitFrame, 22);
+        callName = Word(At(call, 192, 34, 380, 56), "", 46, Bone, TextAnchor.MiddleLeft); callWho = Word(At(call, 192, 92, 380, 36), "", 28, Fire, TextAnchor.MiddleLeft); call.gameObject.SetActive(false);
     }
 
-    /// <summary>Seven cards along the lower edge, the leader's skills to the right of them.</summary>
-    void Cards()
+    /// <summary>Five blocks along the lower edge. Each holds all that belongs to one hero.</summary>
+    void Blocks()
     {
-        for (int i = 0; i < Hero.Team.Count; i++)
+        const float w = 350, high = 184, gap = 12; int n = Hero.Team.Count; var row = Box(fight, new Vector2(.5f, 0), 0, 14, n * w + (n - 1) * gap, high, new Vector2(.5f, 0)); this.row = row;
+        for (int i = 0; i < n; i++)
         {
-            var h = Hero.Team[i]; var c = new Card { who = h }; cards.Add(c); const float w = 126, high = 158; c.at = Box(fight, new Vector2(.5f, 0), -212 + (i - 3) * (w + 12), 26, w, high, new Vector2(.5f, 0));
-            c.glow = Plate(c.at, 0, 0, w + 26, high + 26, Fire, 22); c.edge = Plate(c.at, 0, 0, w + 8, high + 8, Dim, 20); var back = Plate(c.at, 0, 0, w, high, Tint(h.Kit.role) * .55f, 18); back.color = Color.Lerp(Ink, Tint(h.Kit.role), .42f); back.Foot(new Color(.10f, .05f, .08f));
-            c.face = Plate(c.at, 0, 0, w, high, Color.white, 18); c.face.picture = faces; c.face.part = Face(h.job); c.dark = Plate(c.at, 0, 0, w, high, new Color(.03f, .01f, .03f, .72f), 18); c.dark.up = true;
-            Plate(c.at, -6, -high / 2 + 17, w, 34, Ink, 4); c.late = Plate(c.at, -8, -high / 2 + 23, w - 12, 11, new Color(1, .85f, .6f), 1.3f); c.life = Plate(c.at, -8, -high / 2 + 23, w - 12, 11, Leaf, 1.3f); c.power = Plate(c.at, -9, -high / 2 + 9, w - 12, 7, Fire, 1);
-            Plate(c.at, -w / 2 + 25, high / 2 - 20, 44, 40, Ink, 5); Plate(c.at, -w / 2 + 26, high / 2 - 20, 32, 32, Tint(h.Kit.role), 0, h.Kit.Name.ToLower()); c.ready = Word(c.at, 0, -28, w, 34, "READY", 27, Bone); var o = c.ready.gameObject.AddComponent<Outline>(); o.effectColor = Deep; o.effectDistance = new Vector2(3, -3);
-            var hit = Box(c.at, new Vector2(.5f, .5f), 0, 0, w + 10, high + 30); Plate(hit, Color.clear, 18, "", true); hit.gameObject.AddComponent<Tap>().act = () => Choose(h);
+            var h = Hero.Team[i]; var b = new Block { who = h }; blocks.Add(b); b.at = At(row, i * (w + gap), 0, w, high); b.plate = Plate(b.at, Kind.Dark, 34);
+            var face = At(b.at, 13, 13, 124, 158); places["face" + i] = face; Plate(face, Kind.Ember); b.face = Draw(At(face, 0, 0, 124, 158), faces, Cut(Face(i), 124f / 158), Color.white); var tag = At(face, 0, 122, 124, 36); Flat(tag, new Color(.05f, .02f, .03f, .72f)); Word(At(tag, 0, 0, 124, 36), $"Lin  {i + 1}", 25, Bone); Plate(At(b.at, 9, 9, 132, 166), Kind.Frame, 17); OnTap(Flat(At(face, 0, 0, 124, 158), Clear), () => Hero.One = h.Alive ? h : Hero.One);
+            Slab Line(float y, float tall, Fill what) { Flat(At(b.at, 146, y - 2, 190, tall + 4), Ink); Strip(At(b.at, 148, y, 186, tall), Fill.Trough); if (what == Fill.Health) b.late = Strip(At(b.at, 148, y, 186, tall), Fill.Light); return Strip(At(b.at, 148, y, 186, tall), what); }
+            b.life = Line(17, 24, Fill.Health); b.mana = Line(47, 18, Fill.Mana); b.health = Word(At(b.at, 148, 17, 186, 24), "", 19, Bone); b.magic = Word(At(b.at, 148, 47, 186, 18), "", 15, Bone);
+            b.skill = Place(b, 147, 74, h.Kit.Active.art, "skill" + i, () => { if (h.Alive) h.Use(); }); b.great = Place(b, 241, 74, h.Kit.Ultimate.art, "great" + i, () => { if (h.Alive) h.Ask(); });
+            b.veil = Flat(At(b.at, 8, 8, w - 16, high - 16), new Color(.05f, .02f, .04f, .66f)); b.fallen = Word(At(b.at, 13, 60, 124, 40), "Down", 32, Fire); b.veil.enabled = b.fallen.enabled = false;
         }
-        for (int i = 0; i < 4; i++)
+        Slot Place(Block b, float x, float y, int art, string name, Action act)
         {
-            bool great = i == 3; float s = great ? 168 : 104; var r = Box(fight, new Vector2(1, 0), great ? -44 : -238 - (2 - i) * 118, great ? 30 : 52, s, s, new Vector2(1, 0)); var k = new Icon(); skills.Add(k); int n = i;
-            r.sizeDelta = new Vector2(s + 8, s + 8); k.plate = Plate(r, new Color(.52f, .42f, .42f, .9f), s * .165f, "", true); Plate(r, 0, 0, s, s, new Color(.10f, .06f, .09f, 1), s * .16f); k.full = Plate(r, 0, 0, s, s, Red, s * .16f).Foot(Deep); k.full.up = true; k.sign = Plate(r, 0, great ? 10 : 6, s * .60f, s * .60f, Bone);
-            k.wait = Word(r, 0, great ? 10 : 6, s, s, "", great ? 60 : 46, Bone); var o = k.wait.gameObject.AddComponent<Outline>(); o.effectColor = Ink; o.effectDistance = new Vector2(3, -3); k.name = Word(r, 0, -s / 2 - 13, s, 24, "", 19, Bone); k.name.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(2, -2);
-            OnTap(k.plate, () => { if (n == 3 && Hero.One && Hero.One.Ready) Hero.One.Ask(); else Open("heroes"); });
+            const float s = 96; var r = At(b.at, x, y, s, s); places[name] = r; var k = new Slot(); k.glow = Plate(Box(r, Mid, 0, 0, s + 34, s + 34), Kind.Glow, 26); k.glow.color = new Color(1, .55f, .12f, .9f); k.art = Draw(Box(r, Mid, 0, 0, s - 8, s - 8), skills, Art(art), Color.white); k.dark = Flat(Box(r, Mid, 0, 0, s - 8, s - 8), new Color(.03f, .01f, .03f, .74f)); k.dark.up = true; k.frame = Plate(Box(r, Mid, 0, 0, s, s), Kind.Frame, 15);
+            k.wait = Word(Box(r, Mid, 0, 0, s, s), "", 38, Bone); OnTap(Flat(Box(r, Mid, 0, 0, s, s), Clear), act); return k;
         }
     }
+
+    /// <summary>The middle of a picture in another shape.</summary>
+    static Rect Cut(Rect r, float shape, float own = .8f) { if (shape < own) { float w = r.width * shape / own; return new Rect(r.x + (r.width - w) / 2, r.y, w, r.height); } float h = r.height * own / shape; return new Rect(r.x, r.y + (r.height - h) * .55f, r.width, h); }
 
     public static void SetAuto(bool on) { Hero.Auto = on; PlayerPrefs.SetInt("auto", on ? 1 : 0); }
 
-    /// <summary>A card was touched: this hero leads now; is the ultimate ready, it is called.</summary>
-    public static void Choose(Hero h) { if (!h || !h.Alive) return; Hero.One = h; if (h.Ready) h.Ask(); }
+    /// <summary>This hero leads now.</summary>
+    public static void Choose(Hero h) { if (h && h.Alive) Hero.One = h; }
 
     /// <summary>The back key: into the menu, out of a page.</summary>
     public static void Back() { if (!one || one.end && one.end.gameObject.activeSelf) return; Open(Fx.Paused ? one.page && one.page.gameObject.activeSelf ? "pause" : "" : "pause"); }
@@ -113,25 +127,24 @@ public class Hud : MonoBehaviour
     public static void Open(string what)
     {
         if (!one) return; var h = one; if (what == "pause" && !h.menu) h.Menu(); if (what == "heroes" && !h.page) h.Page(); if (what == "end" && !h.end) h.End();
-        if (what == "heroes") h.Read(Hero.One ? Hero.One.job : Job.Warrior);
         if (h.menu) h.menu.gameObject.SetActive(what == "pause"); if (h.page) h.page.gameObject.SetActive(what == "heroes"); if (h.end) h.end.gameObject.SetActive(what == "end");
         Fx.Paused = what is "pause" or "heroes"; h.fight.gameObject.SetActive(what == "");
     }
 
     void Update()
     {
-        if (Hero.Team.Count == 0) return; if (cards.Count == 0) Cards();
-        float dt = Time.unscaledDeltaTime, beat = .5f + .5f * Mathf.Sin(Time.unscaledTime * 7); var one_ = Hero.One; if (!one_) return;
+        if (Hero.Team.Count == 0) return; if (blocks.Count == 0) Blocks();
+        float dt = Time.unscaledDeltaTime, beat = .5f + .5f * Mathf.Sin(Time.unscaledTime * 6); var lead = Hero.One; if (!lead) return;
         if (fight.gameObject.activeSelf)
         {
-            Say(round, Mathf.Max(1, Arena.Round), "Round "); Say(left, Foe.Left + Arena.Coming, "Enemies "); Say(best, Arena.Best, "Best "); auto_.color = Hero.Auto ? Fire : Dim; speed_.color = Fx.Speed > 1 ? Fire : Dim;
-            foreach (var c in cards) Live(c, c.who == one_, beat, dt);
-            Skills(one_, beat);
-            float since = Time.unscaledTime - Arena.Began; bool say = since < 1.6f; big.gameObject.SetActive(say); small.gameObject.SetActive(say);
+            Say(round, Mathf.Max(1, Arena.Round), "Round "); Say(left, Foe.Left + Arena.Coming, "Enemies "); Say(best, Arena.Best, "Best "); auto_.color = Hero.Auto ? Color.white : new Color(.45f, .42f, .45f, .8f); speed_.color = Fx.Speed > 1 ? Color.white : new Color(.45f, .42f, .45f, .8f);
+            float fit = Mathf.Min(1.06f, (fight.rect.width - 24) / row.sizeDelta.x); if (Mathf.Abs(row.localScale.x - fit) > .001f) row.localScale = Vector3.one * fit;       // narrow glass: smaller blocks
+            foreach (var b in blocks) Live(b, b.who == lead, beat, dt);
+            float since = Time.unscaledTime - Arena.Began; bool say = Arena.Round > 0 && since < 1.6f; big.gameObject.SetActive(say); small.gameObject.SetActive(say);
             if (say) { Say(big, Arena.Round, "Round "); float a = Mathf.Min(since * 6, 1) * Mathf.Min(1, (1.6f - since) * 4); big.color = new Color(Bone.r, Bone.g, Bone.b, a); small.color = new Color(Fire.r, Fire.g, Fire.b, a); small.text = Arena.Round % 5 == 0 ? "A giant is coming" : Arena.Round == 1 ? "Endless fight" : "Stronger enemies"; big.transform.localScale = Vector3.one * (1 + .5f * Mathf.Pow(1 - Mathf.Min(1, since * 5), 2)); }
             Call();
         }
-        Bars(one_, dt);
+        Bars(lead, dt); Numbers();
         // First the last fall is seen.
         if (Hero.Beaten) { ended += dt; if (ended > 2 && (!end || !end.gameObject.activeSelf)) { Open("end"); endRound.text = "Round " + Arena.Round; endBest.text = Arena.Round >= Arena.Best ? "Your best so far" : "Best: round " + Arena.Best; } } else ended = 0;
     }
@@ -139,103 +152,102 @@ public class Hud : MonoBehaviour
     /// <summary>Changes a text only if the number is another one.</summary>
     void Say(Text t, int n, string before) { if (numbers.TryGetValue(t, out var old) && old == n) return; numbers[t] = n; t.text = before + n; }
 
-    void Live(Card c, bool leads, float beat, float dt)
+    void Live(Block b, bool leads, float beat, float dt)
     {
-        var h = c.who; bool ready = h.Ready && !h.Casting; float life = h.Health / h.maxHealth; c.life.Fill = life; c.late.Fill = c.late.Fill < life ? life : Mathf.MoveTowards(c.late.Fill, life, dt * .5f); c.life.color = life < .3f ? Red : Leaf; c.power.Fill = h.Power;
-        c.lift = Mathf.Lerp(c.lift, (leads ? 14 : 0) + (ready ? 8 : 0), 1 - Mathf.Exp(-14 * dt)); var p = c.at.anchoredPosition; if (Mathf.Abs(p.y - 26 - c.lift) > .2f) c.at.anchoredPosition = new Vector2(p.x, 26 + c.lift);
-        c.edge.color = leads ? Bone : new Color(.35f, .28f, .30f, .9f); c.glow.enabled = ready; if (ready) c.glow.color = new Color(1, .45f + .25f * beat, .15f, .55f + .45f * beat); c.ready.enabled = ready; c.dark.Fill = h.Alive ? 0 : 1; c.face.color = h.Alive ? Color.white : new Color(.55f, .5f, .55f);
-    }
-
-    void Skills(Hero h, float beat)
-    {
-        if (h != shownLeader) { shownLeader = h; for (int i = 0; i < 4; i++) { var s = h.Kit.skills[i]; skills[i].sign.part = Cell(s.icon); skills[i].sign.SetVerticesDirty(); skills[i].name.text = s.name; } }
-        for (int i = 0; i < 4; i++)
+        var h = b.who; if (!h) return; float life = h.Health / h.maxHealth; b.life.Fill = life; b.late.Fill = b.late.Fill < life ? life : Mathf.MoveTowards(b.late.Fill, life, dt * .5f); b.mana.Fill = h.Power;
+        int hp = Mathf.CeilToInt(h.Health), mp = Mathf.FloorToInt(h.Power * 100 + .01f); if (hp != b.hp) { b.hp = hp; b.health.text = hp + " / " + Mathf.RoundToInt(h.maxHealth); } if (mp != b.mp) { b.mp = mp; b.magic.text = mp + " / 100"; }
+        if (leads != b.leads) { b.leads = leads; b.plate.part = Field(leads ? 1 : 0); b.plate.SetVerticesDirty(); } var p = b.at.anchoredPosition; float y = Mathf.Lerp(p.y, leads ? 10 : 0, 1 - Mathf.Exp(-14 * dt)); if (Mathf.Abs(y - p.y) > .05f) b.at.anchoredPosition = new Vector2(p.x, y);
+        b.veil.enabled = b.fallen.enabled = !h.Alive;
+        Slot_(b.skill, 1 - h.Wait / h.Kit.rest, h.Wait > 0 ? Mathf.CeilToInt(h.Wait).ToString() : "", h.Alive && h.Wait <= 0, 0); Slot_(b.great, h.Power, "", h.Alive && h.Ready && !h.Casting, beat);
+        void Slot_(Slot k, float full, string wait, bool ready, float shine)
         {
-            var k = skills[i]; float full = i == 1 ? 1 - h.Wait / h.Kit.rest : i == 3 ? h.Power : i == 0 && h.job == Job.Warrior ? h.Stacks / (float)Hero.Most : 1; bool on = full >= 1 || i == 0; string wait = i == 1 && h.Wait > 0 ? Mathf.CeilToInt(h.Wait).ToString() : i == 3 && !on ? Mathf.FloorToInt(full * 100) + "%" : "";
-            k.full.Fill = full; k.full.color = i == 3 && on ? Color.Lerp(Red, Fire, beat * .8f) : i == 3 || i == 1 ? Red : i == 0 ? new Color(.70f, .22f, .16f) : new Color(.34f, .25f, .27f); k.sign.color = new Color(1, .96f, .9f, wait == "" ? 1 : .28f); if (k.shown != wait) { k.shown = wait; k.wait.text = wait; }
+            k.dark.Fill = 1 - full; if (ready != k.ready) { k.ready = ready; k.frame.part = Field(ready ? 4 : 3); k.frame.SetVerticesDirty(); k.glow.enabled = ready && k == b.great; k.art.color = ready ? Color.white : new Color(.72f, .68f, .70f); } if (k == b.skill) k.glow.enabled = false;
+            if (ready && k == b.great) k.glow.color = new Color(1, .42f + .30f * shine, .10f, .45f + .55f * shine); if (k.shown != wait) { k.shown = wait; k.wait.text = wait; }
         }
     }
 
     void Call()
     {
-        if (Hero.Caller && Hero.CalledAt != callTime) { callTime = Hero.CalledAt; called = Hero.Caller; callFace.part = Face(called.job); callFace.SetVerticesDirty(); callName.text = called.Kit.skills[3].name; callWho.text = called.Kit.Name; }
+        if (Hero.Caller && Hero.CalledAt != callTime) { callTime = Hero.CalledAt; called = Hero.Caller; callFace.part = Cut(Face(called.Place), 150f / 136); callFace.SetVerticesDirty(); callName.text = called.Kit.Ultimate.name; callWho.text = "Lin " + (called.Place + 1); }
         float t = Time.unscaledTime - callTime; bool on = called && t < 1.5f; if (call.gameObject.activeSelf != on) call.gameObject.SetActive(on); if (!on) return;
-        float x = t < .16f ? Mathf.Lerp(-720, 30, 1 - Mathf.Pow(1 - t / .16f, 3)) : t < 1.3f ? 30 + (t - .16f) * 12 : Mathf.Lerp(44, -720, (t - 1.3f) / .2f); call.anchoredPosition = new Vector2(x, 120);
+        float x = t < .16f ? Mathf.Lerp(-660, 28, 1 - Mathf.Pow(1 - t / .16f, 3)) : t < 1.3f ? 28 + (t - .16f) * 8 : Mathf.Lerp(38, -660, (t - 1.3f) / .2f); call.anchoredPosition = new Vector2(x, 130);
     }
 
-    /// <summary>Small bars over the heads.</summary>
+    /// <summary>Small bars over the heads; the heroes carry the number of their block.</summary>
     void Bars(Hero leader, float dt)
     {
         var cam = Camera.main; if (!cam) return; float k = 1080f / Screen.height; int n = 0; bool see = fight.gameObject.activeSelf; if (over.gameObject.activeSelf != see) over.gameObject.SetActive(see); if (!see) return;
         foreach (var f in Fighter.All)
         {
-            if (!f.Alive || f is Hero { Casting: true }) continue; var h = f as Hero; float up = f.transform.lossyScale.y * 1.62f; var s = cam.WorldToScreenPoint(f.transform.position + Vector3.up * up); if (s.z <= 0 || s.x < -60 || s.x > Screen.width + 60) continue; if (!h && f.Health >= f.maxHealth) continue;
-            if (n == bars.Count) { var r = Box(over, Vector2.zero, 0, 0, 96, 12); bars.Add(new Bar { at = r, back = Plate(r, Ink, 4), late = Plate(r, 0, 0, 92, 8, new Color(1, .85f, .6f), 3), life = Plate(r, 0, 0, 92, 8, Leaf, 3), power = Plate(r, 0, -8, 92, 3, Fire, 1), sign = Plate(r, -62, 0, 30, 30, Color.white) }); }
-            var b = bars[n++]; if (!b.at.gameObject.activeSelf) b.at.gameObject.SetActive(true); float v = f.Health / f.maxHealth; if (b.who != f) { b.who = f; b.late.Fill = v; if (h) { b.sign.part = Cell(h.Kit.Name.ToLower()); b.sign.SetVerticesDirty(); } }
-            b.at.anchoredPosition = new Vector2(s.x, s.y) * k; b.at.localScale = Vector3.one * (f == leader ? 1.25f : f is Foe { Giant: true } ? 1.8f : h ? .95f : .75f); b.life.Fill = v; b.late.Fill = b.late.Fill < v ? v : Mathf.MoveTowards(b.late.Fill, v, dt * .6f); b.life.color = h ? v < .3f ? Fire : Leaf : Red; b.sign.enabled = h; b.power.enabled = h; if (h) { b.power.Fill = h.Power; b.sign.color = h == leader ? Bone : Tint(h.Kit.role); }
+            if (!f.Alive || f is Hero { Casting: true }) continue; var h = f as Hero; if (!h && f.Health >= f.maxHealth) continue; float up = f.transform.lossyScale.y * 1.62f; var s = cam.WorldToScreenPoint(f.transform.position + Vector3.up * up); if (s.z <= 0 || s.x < -60 || s.x > Screen.width + 60) continue;
+            if (n == bars.Count) { var r = Box(over, Vector2.zero, 0, 0, 104, 16); Flat(r, Ink); var b_ = new Bar { at = r }; Strip(At(r, 2, 2, 100, 12), Fill.Trough); b_.late = Strip(At(r, 2, 2, 100, 12), Fill.Light); b_.life = Strip(At(r, 2, 2, 100, 12), Fill.Health); b_.mana = Strip(At(r, 2, 15, 100, 5), Fill.Mana); b_.number = Word(Box(r, new Vector2(0, .5f), -14, -1, 24, 24), "", 25, Bone); bars.Add(b_); }
+            var b = bars[n++]; if (!b.at.gameObject.activeSelf) b.at.gameObject.SetActive(true); float v = f.Health / f.maxHealth;
+            if (b.who != f) { b.who = f; b.late.Fill = v; b.mana.enabled = b.number.enabled = h; if (h) b.number.text = (h.Place + 1).ToString(); var from = Strip_(h ? Fill.Health : Fill.Low); b.life.part = from; b.life.SetVerticesDirty(); }
+            b.at.anchoredPosition = new Vector2(s.x, s.y) * k; b.at.localScale = Vector3.one * (f == leader ? 1.2f : f is Foe { Giant: true } ? 1.8f : h ? .95f : .75f); b.life.Fill = v; b.late.Fill = b.late.Fill < v ? v : Mathf.MoveTowards(b.late.Fill, v, dt * .6f); if (h) { b.mana.Fill = h.Power; b.number.color = h == leader ? Fire : Bone; }
         }
         for (; n < bars.Count; n++) if (bars[n].at.gameObject.activeSelf) { bars[n].at.gameObject.SetActive(false); bars[n].who = null; }
+    }
+    static Rect Strip_(Fill fill) { const float e = .0012f; var f = Field(5); return new Rect(f.x, .75f - (int)fill * .03125f - .03125f + e, f.width, .03125f - 2 * e); }
+
+    /// <summary>Health that comes back floats up as a green number, twice a second at most.</summary>
+    void Numbers()
+    {
+        float dt = Time.deltaTime; var cam = Camera.main; if (!cam) return; tally += dt;
+        if (tally > .5f)
+        {
+            tally = 0;
+            foreach (var h in Hero.Team)
+            {
+                if (h.Taken(true) < 1) continue; int much = Mathf.RoundToInt(h.Taken()); if (!h.Alive) continue; var r = risers.Find(x => x.age > 1);
+                if (r == null) { r = new Rising { at = Box(over, Vector2.zero, 0, 0, 120, 40) }; r.word = Word(r.at, "", 34, Leaf); risers.Add(r); }
+                r.age = 0; r.from = h.transform.position + new Vector3(UnityEngine.Random.Range(.25f, .45f), 1.1f, 0); r.word.text = "+" + much; r.word.fontSize = much > 9 ? 40 : 30; r.at.gameObject.SetActive(true);
+            }
+        }
+        foreach (var r in risers)
+        {
+            if (r.age > 1) continue; r.age += dt * 1.1f; if (r.age > 1) { r.at.gameObject.SetActive(false); continue; }
+            var s = cam.WorldToScreenPoint(r.from + Vector3.up * (.55f * (1 - (1 - r.age) * (1 - r.age)))); r.at.anchoredPosition = new Vector2(s.x, s.y) * (1080f / Screen.height); r.at.localScale = Vector3.one * (r.age < .12f ? .6f + r.age * 5 : 1.2f - .2f * Mathf.Min(1, (r.age - .12f) * 6)); r.word.color = new Color(Leaf.r, Leaf.g, Leaf.b, Mathf.Min(1, (1 - r.age) * 3));
+        }
     }
 
     // ---------------------------------------------------------------- pages
 
-    RectTransform Paper(string name, float dark) { var r = Whole(pages, name); Plate(r, new Color(.04f, .02f, .04f, dark), 0, "", true); return r; }
+    RectTransform Paper(string name, float dark) { var r = Whole(pages, name); Flat(r, new Color(.05f, .02f, .04f, dark)).raycastTarget = true; return r; }
 
-    /// <summary>A wide slanted button with a sign.</summary>
-    void Wide(Transform on, float x, float y, string sign, string text, bool main, Action act)
+    void Button(Transform on, float x, float y, string sign, string text, bool main, string name, Action act)
     {
-        var r = Box(on, new Vector2(.5f, .5f), x, y, 530, 110); var p = Plate(r, main ? Fire : new Color(.42f, .34f, .36f, 1), 36, "", true); OnTap(p, act); var q = Plate(r, 0, 0, 520, 100, main ? Red : new Color(.09f, .05f, .08f, 1), 34); if (main) q.Foot(Deep);
-        Plate(r, -190, 0, 56, 56, Bone, 0, sign); Word(r, 40, 0, 360, 80, text, 40, Bone, TextAnchor.MiddleLeft);
+        var r = Box(on, Mid, x, y, 540, 112); places[name] = r; OnTap(Plate(r, main ? Kind.Red : Kind.Dark, 38), act); Sign(At(r, 32, 24, 64, 64), sign); Word(At(r, 118, 0, 390, 110), text, 38, Bone, TextAnchor.MiddleLeft);
     }
 
     void Menu()
     {
-        menu = Paper("Pause", .78f); Plate(menu, -40, 258, 640, 8, Red, 4); Word(menu, 0, 330, 900, 120, "Paused", 96, Bone);
-        Wide(menu, 20, 140, "play", "Resume", true, () => Open("")); Wide(menu, 0, 10, "heroes", "Heroes and skills", false, () => Open("heroes")); Wide(menu, -20, -120, "again", "Start again", false, Again);
+        menu = Paper("Pause", .66f); Plate(Box(menu, Mid, 0, 0, 700, 660), Kind.Dark, 62); Word(Box(menu, Mid, 0, 232, 600, 100), "Paused", 78, Bone); Ornament(menu, 0, 166, 520);
+        Button(menu, 0, 76, "play", "Resume", true, "resume", () => Open("")); Button(menu, 0, -52, "heroes", "Heroes and skills", false, "heroes", () => Open("heroes")); Button(menu, 0, -180, "again", "Start again", false, "restart", Again);
     }
+    void Ornament(Transform on, float x, float y, float w) { var f = Field(10); Draw(Box(on, Mid, x, y, w, w / 4), frames, new Rect(f.x, f.y + f.height * .75f, f.width, f.height * .25f), Color.white); }
 
     static void Again() { Fx.Paused = false; Arena.Restart(); }
 
     void End()
     {
-        end = Paper("End", .72f); Plate(end, -40, 188, 720, 8, Red, 4); Word(end, 0, 262, 1000, 120, "Defeated", 104, Bone); endRound = Word(end, 0, 112, 900, 90, "", 72, Fire); endBest = Word(end, 0, 40, 900, 50, "", 34, Dim);
-        Wide(end, 10, -90, "again", "Fight again", true, Again);
+        end = Paper("End", .60f); Plate(Box(end, Mid, 0, 0, 760, 600), Kind.Dark, 62); Word(Box(end, Mid, 0, 196, 700, 110), "Defeated", 86, Bone); Ornament(end, 0, 124, 560); endRound = Word(Box(end, Mid, 0, 52, 700, 80), "", 64, Fire); endBest = Word(Box(end, Mid, 0, -16, 700, 44), "", 30, Dim);
+        Button(end, 0, -150, "again", "Fight again", true, "again", Again);
     }
 
-    readonly List<(Job job, Slab edge)> list = new(); Slab pageFace, pageSign; Text pageName, pageRole, pageAbout; readonly List<(Slab plate, Slab sign, Text name, Text tag, Text text)> rows = new(); readonly List<(Slab fill, Text number)> marks = new();
-
-    /// <summary>All heroes by main class on the left, the chosen one in the middle, the four skills on the right.</summary>
+    /// <summary>The hero: picture and numbers on the left, skill, ultimate and the two passives on the right.</summary>
     void Page()
     {
-        page = Paper("Heroes", .93f); var back = Box(page, new Vector2(0, 1), 50, -34, 98, 92, new Vector2(0, 1)); OnTap(Plate(back, Ink, 20), () => Open("pause")); Plate(back, 0, 0, 54, 54, Bone, 0, "back"); var head = Box(page, new Vector2(0, 1), 180, -34, 600, 92, new Vector2(0, 1)); Word(head, 0, 0, 600, 92, "Heroes and skills", 50, Bone, TextAnchor.MiddleLeft);
-        var body = Box(page, new Vector2(.5f, .5f), 0, -40, 1800, 900); float y = 350;
-        foreach (Role role in Enum.GetValues(typeof(Role)))
-        {
-            Plate(body, -845, y, 40, 40, Tint(role), 0, role.ToString().ToLower()); Word(body, -640, y, 340, 44, role.ToString(), 32, Tint(role), TextAnchor.MiddleLeft); y -= 118; int x = 0;
-            foreach (Job j in Enum.GetValues(typeof(Job))) if (Kit.Of(j).role == role)
-                {
-                    var r = Box(body, new Vector2(.5f, .5f), -800 + x++ * 146, y, 128, 160); var e = Plate(r, 0, 0, 136, 168, Dim, 20); Plate(r, 0, 0, 128, 160, Color.Lerp(Ink, Tint(role), .42f), 19).Foot(new Color(.10f, .05f, .08f)); var f = Plate(r, Color.white, 19, "", true); f.picture = faces; f.part = Face(j); list.Add((j, e)); f.transform.SetAsLastSibling(); var face = Plate(r, 0, 0, 128, 160, Color.white, 19); face.picture = faces; face.part = Face(j); f.color = Color.clear;
-                    Plate(r, -4, -64, 128, 32, Ink, 4); Word(r, -4, -64, 128, 32, Kit.Of(j).Name, 21, Bone); OnTap(f, () => Read(j));
-                }
-            y -= 142;
-        }
-        // The chosen one.
-        var mid = Box(body, new Vector2(.5f, .5f), -120, 0, 470, 860); Plate(mid, new Color(.12f, .06f, .09f, 1), 0).Foot(new Color(.30f, .05f, .08f)); pageFace = Plate(mid, 0, 150, 440, 550, Color.white); pageFace.picture = faces; Plate(mid, 0, -95, 470, 120, new Color(.055f, .035f, .055f), 0);
-        pageSign = Plate(mid, -180, -84, 70, 70, Bone); pageName = Word(mid, 40, -68, 340, 60, "", 52, Bone, TextAnchor.MiddleLeft); pageRole = Word(mid, 40, -116, 340, 40, "", 26, Fire, TextAnchor.MiddleLeft); pageAbout = Word(mid, 0, -186, 420, 60, "", 24, Dim, TextAnchor.MiddleLeft, false);
-        string[] what = { "Health", "Power", "Guard", "Speed", "Reach" }, sign = { "health", "power", "guard", "pace", "reach" };
-        for (int i = 0; i < 5; i++) { float at = -240 - i * 40; Plate(mid, -204, at, 28, 28, Bone, 0, sign[i]); Word(mid, -120, at, 120, 30, what[i], 22, Bone, TextAnchor.MiddleLeft, false); Plate(mid, 72, at, 264, 14, new Color(0, 0, 0, .6f), 5); marks.Add((Plate(mid, 72, at, 264, 14, Fire, 5), null)); }
+        var k = Kit.Of(Job.Warrior); page = Paper("Heroes", .80f); var body = Box(page, Mid, 0, 0, 1640, 960); Plate(body, Kind.Dark, 62);
+        var back = Box(page, Corner, 28, -24, 104, 104, Corner); places["back"] = back; OnTap(Plate(back, Kind.Dark, 34), () => Open("pause")); Sign(Box(back, Mid, -4, 0, 68, 68), "back");
+        var pic = At(body, 56, 56, 520, 600); Plate(pic, Kind.Ember); Draw(At(pic, 0, 0, 520, 600), faces, Cut(Face(0), 520f / 600), Color.white); Plate(At(body, 48, 48, 536, 616), Kind.Frame, 44);
+        Word(At(body, 60, 668, 300, 76), "Lin", 70, Bone, TextAnchor.MiddleLeft); Sign(At(body, 392, 676, 60, 60), "warrior"); Word(At(body, 460, 676, 130, 60), "Warrior\nMelee", 25, Fire, TextAnchor.MiddleLeft);
+        (string sign, string name, float v, string text)[] all = { ("health", "Health", k.health / 200, k.health.ToString("0")), ("power", "Attack", k.might / 1.3f, "7 - 20"), ("guard", "Evade", k.evade / .6f, (k.evade * 100).ToString("0") + "%"), ("pace", "Speed", k.pace / 7, k.pace.ToString("0.0")) };
+        for (int i = 0; i < all.Length; i++) { float y = 758 + i * 36; Sign(At(body, 60, y, 32, 32), all[i].sign); Word(At(body, 102, y, 110, 32), all[i].name, 23, Dim, TextAnchor.MiddleLeft, false); Flat(At(body, 212, y + 7, 274, 18), Ink); Strip(At(body, 214, y + 9, 270, 14), Fill.Trough); Strip(At(body, 214, y + 9, 270, 14), Fill.Fire).Fill = all[i].v; Word(At(body, 496, y, 88, 32), all[i].text, 23, Bone, TextAnchor.MiddleRight); }
+        Skill[] list = { k.Active, k.Ultimate, k.First, k.Other }; string[] kind = { "Skill", "Ultimate", "Passive", "Passive" };
         for (int i = 0; i < 4; i++)
         {
-            var r = Box(body, new Vector2(.5f, .5f), 520, 326 - i * 217, 740, 200); Plate(r, new Color(.12f, .06f, .09f, .95f), 0); Plate(r, -365, 0, 10, 200, i == 3 ? Fire : Red); var p = Plate(r, -282, 0, 116, 116, i == 3 ? Fire : Red, 18).Foot(Deep); var s = Plate(r, -282, 0, 74, 74, Bone);
-            rows.Add((p, s, Word(r, 70, 62, 540, 44, "", 34, Bone, TextAnchor.MiddleLeft), Word(r, 70, 62, 540, 44, "", 24, Fire, TextAnchor.MiddleRight), Word(r, 70, -24, 540, 110, "", 25, new Color(.86f, .81f, .79f), TextAnchor.UpperLeft, false)));
+            var r = At(body, 624, 52 + i * 216, 960, 204); Plate(r, Kind.Dark, 34); Draw(At(r, 26, 26, 152, 152), skills, Art(list[i].art), Color.white); Plate(At(r, 20, 20, 164, 164), i < 2 ? Kind.LitFrame : Kind.Frame, 22);
+            Word(At(r, 212, 24, 480, 48), list[i].name, 38, Bone, TextAnchor.MiddleLeft); Word(At(r, 620, 24, 306, 48), i < 2 ? kind[i] + "  ·  " + list[i].tag : kind[i], 25, i == 1 ? Fire : i == 0 ? Sea : Dim, TextAnchor.MiddleRight); Word(At(r, 212, 80, 714, 104), list[i].text, 27, new Color(.90f, .85f, .80f), TextAnchor.UpperLeft, false, false);
         }
-    }
-
-    void Read(Job j)
-    {
-        var k = Kit.Of(j); foreach (var (job, edge) in list) edge.color = job == j ? Bone : new Color(.35f, .28f, .30f, .9f);
-        pageFace.part = Face(j); pageFace.SetVerticesDirty(); pageSign.part = Cell(k.Name.ToLower()); pageSign.color = Tint(k.role); pageSign.SetVerticesDirty(); pageName.text = k.Name; pageRole.text = k.role.ToString(); pageRole.color = Tint(k.role); pageAbout.text = k.about;
-        float[] v = { k.health / 210, k.might / k.interval / 1.75f, (1 - k.soak) * 1.2f + k.evade * .9f + .08f, (k.pace - 4) / 2.8f, k.reach / 6.6f }; for (int i = 0; i < 5; i++) marks[i].fill.Fill = Mathf.Clamp(v[i], .06f, 1);
-        for (int i = 0; i < 4; i++) { var s = k.skills[i]; rows[i].sign.part = Cell(s.icon); rows[i].sign.SetVerticesDirty(); rows[i].name.text = s.name; rows[i].tag.text = s.tag; rows[i].text.text = s.text; }
     }
 }

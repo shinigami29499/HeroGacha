@@ -3,12 +3,12 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-/// <summary>A slanted plate, bar or picture of the screen. All plates and signs use one picture, so they are drawn together.</summary>
+/// <summary>A plate, bar or picture of the screen, cut out of one of the painted sheets. With an edge it is drawn in nine pieces, so corners and frame keep their size on every plate.</summary>
 [RequireComponent(typeof(CanvasRenderer))]
 public class Slab : MaskableGraphic
 {
     public Texture picture; public Rect part = new(0, 0, 1, 1);
-    public float skew;                                // how far the top edge stands to the right of the lower edge
+    public float edge, cut;                           // edge: width of the frame on the screen; cut: its width in the picture, as a part of the field
     public bool up;                                   // fills from below instead of from the left
     float fill = 1; Color32 foot; bool two;           // foot: another colour at the lower edge
 
@@ -20,9 +20,18 @@ public class Slab : MaskableGraphic
     protected override void OnPopulateMesh(VertexHelper vh)
     {
         vh.Clear(); if (fill <= 0) return;
-        var r = GetPixelAdjustedRect(); float w = up ? 1 : fill, h = up ? fill : 1; Color32 top = color, low = two ? (Color32)((Color)foot * new Color(1, 1, 1, color.a)) : top;
-        void Put(float x, float y) => vh.AddVert(new Vector3(r.x + r.width * x + skew * (y - .5f), r.y + r.height * y), Color32.Lerp(low, top, y), new Vector2(part.x + part.width * x, part.y + part.height * y));
-        Put(0, 0); Put(0, h); Put(w, h); Put(w, 0); vh.AddTriangle(0, 1, 2); vh.AddTriangle(2, 3, 0);
+        var r = GetPixelAdjustedRect(); Color32 top = color, low = two ? (Color32)((Color)foot * new Color(1, 1, 1, color.a)) : top;
+        void Put(float x, float y, float u, float v) => vh.AddVert(new Vector3(x, y), Color32.Lerp(low, top, (y - r.y) / Mathf.Max(.01f, r.height)), new Vector2(part.x + part.width * u, part.y + part.height * v));
+        if (edge > 0)
+        {
+            float e = Mathf.Min(edge, Mathf.Min(r.width, r.height) / 2); float X(int i) => i switch { 0 => r.x, 1 => r.x + e, 2 => r.xMax - e, _ => r.xMax }; float Y(int i) => i switch { 0 => r.y, 1 => r.y + e, 2 => r.yMax - e, _ => r.yMax }; float U(int i) => i switch { 0 => 0, 1 => cut, 2 => 1 - cut, _ => 1 };
+            for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++) Put(X(x), Y(y), U(x), U(y));
+            for (int y = 0; y < 3; y++) for (int x = 0; x < 3; x++) { int q = y * 4 + x; vh.AddTriangle(q, q + 4, q + 5); vh.AddTriangle(q, q + 5, q + 1); }
+            return;
+        }
+        float w = up ? 1 : fill, h = up ? fill : 1;
+        void Corner(float x, float y) => Put(r.x + r.width * x, r.y + r.height * y, x, y);
+        Corner(0, 0); Corner(0, h); Corner(w, h); Corner(w, 0); vh.AddTriangle(0, 1, 2); vh.AddTriangle(2, 3, 0);
     }
 }
 

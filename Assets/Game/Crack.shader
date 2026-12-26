@@ -14,6 +14,7 @@ Shader "Game/Crack"
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Noise.hlsl"
+            #include "Lava.hlsl"
             float4 _Burst;
             struct V { float4 p : SV_POSITION; float2 uv : TEXCOORD0; };
             V vert(float4 p : POSITION, float2 uv : TEXCOORD0) { V o; o.p = TransformObjectToHClip(p.xyz); o.uv = uv * 2 - 1; return o; }
@@ -27,8 +28,8 @@ Shader "Game/Crack"
                 float front = _Burst.x * 1.05, wide = lerp(.17, .015, saturate(r / max(front, .01))) * lerp(1, .35, cool), e = fwidth(gap) + .004;
                 float on = step(r + (n - .5) * .25, front), line_ = smoothstep(wide + e, wide - e, gap) * on, heat = saturate(1.25 - r * .9 - cool * 1.5 + (n - .5) * .5), halo = smoothstep(wide * 3.5 + .06, 0, gap) * on * heat;
                 half burnt = smoothstep(1, .35, r + (n - .5) * .5) * .62 * on * (1 - smoothstep(.7, 1, cool));
-                half3 lava = lerp(half3(.55, .04, .02), half3(1.3, .25, .04), smoothstep(.1, .4, heat)); lava = lerp(lava, half3(1.9, 1.1, .3), smoothstep(.5, .85, heat));
-                half a = max(burnt, line_ * (1 - smoothstep(.75, 1, cool))); half3 c = half3(.045, .03, .035) * burnt * (1 - line_) + lava * line_ * (1 - smoothstep(.75, 1, cool)) + half3(.75, .10, .02) * halo * .6 * (1 - line_);
+                half3 lava = Lava(.10 + .78 * heat * heat);
+                half a = max(burnt, line_ * (1 - smoothstep(.75, 1, cool))); half3 c = half3(.045, .03, .035) * burnt * (1 - line_) + lava * line_ * (1 - smoothstep(.75, 1, cool)) + Lava(.24) * halo * .6 * (1 - line_);
                 return half4(lerp(c, a, _Impact), a);
             }
             ENDHLSL

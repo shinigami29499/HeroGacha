@@ -192,3 +192,15 @@ Asked for by the owner; where older parts of this file differ, this part is righ
 - Running looked slanted because the import turned the recording by 24 degrees. That offset is gone; `Stride.cs` measures where the feet push. On the screen the stick is corrected for the slanted view (`TouchPad.World`).
 - Weight: Unity makes lighter versions of the body at build time (`Chibi.cs`), the leader is drawn with version 1, the others with 2, afterimages with the lightest. That took a full fight from 2.8 million to under 0.9 million triangles. Still not tried on a phone.
 - Checks: `live.sh touch` touches the buttons and plays late rounds until the team falls (result in `Logs/demo/log.txt`), besides `show`, `demo` and `combo`. Wait until `state` says "playing False" before building.
+
+## Five heroes, Lin, one fire, painted interface (26 December 2026, late)
+
+Asked for by the owner; where older parts of this file differ, this part is right.
+- Five heroes in a game, not seven. The first hero is called Lin. Until the owner designs more heroes the team is five times Lin; do not invent others. The other six classes in `Kit.cs` are old drafts and are not in the game.
+- Rule for every hero: one skill with a short waiting time and one ultimate, both on the hero's block; two passives, only on the hero page; the plain attack does not count. Every class also has a hidden passive that fits how it fights and is not told on the screen. Warrior: life steal, 10 % of the damage dealt (`Kit.steal`). The other classes' hidden passives are for the owner to decide.
+- Lin: skill Fire Dome (7 s, rises by itself or by touch, then heals 20 in 4 s), ultimate Dragon Flame (100 mana; mana grows with time and with hits), passives Rising Flame and Ember Step.
+- One fire: all fire takes its colours from `Lava.hlsl` (deep red, red, orange, yellow, cream). Never give an effect its own fire colours again; before this, six different ramps made her spells look like different fires. `Leaf` in the same file is the same ramp in green for healing.
+- Healing (`Fx.Cure`, `Fx.Mend`, `Fx.Leech`): ring on the floor, green ribbons, crosses, a green number; life steal is a green wisp from the enemy to her. Only shown when health is missing.
+- Interface: straight boxes only. `Tools/ui.py` paints signs (`icons.png`, 256 px a sign) and frames, plates, bars (`frames.png`, drawn in nine pieces). Portraits come from the live command `faces` (512 x 640 each), the four skill pictures are shot from the real effects by `live.sh skills`. Letters: Roboto.
+- Balance: enemies hold through some light blows (`Foe.Firm`) and a hit no longer resets their waiting time; before, nobody ever got a blow in. Health x1.12 and damage x1.10 a round, starting at x2.2. In tests with automatic ultimates single heroes fell in round 12. Nobody has judged it by hand.
+- The camera keeps the hero nearest to us above the blocks.

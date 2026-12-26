@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.Collections;
 using System.IO;
@@ -9,16 +10,16 @@ public class Autopilot : MonoBehaviour
     [RuntimeInitializeOnLoadMethod]
     static void Begin()
     {
-        bool show = false, combo = false, touch = false; Hero.Plain = false; Hero.Blocks = Hero.Dodges = Hero.Counters = Hero.Deflects = Hero.Slams = Hero.Fires = Hero.Flights = Hero.Calls = 0;      // the editor keeps them from the last run
+        bool show = false, combo = false, touch = false, skills = false; Hero.Plain = false; Hero.Blocks = Hero.Dodges = Hero.Counters = Hero.Deflects = Hero.Slams = Hero.Fires = Hero.Flights = Hero.Calls = 0;      // the editor keeps them from the last run
         var args = Environment.GetCommandLineArgs();
         int i = Array.IndexOf(args, "-demo");
         string folder = i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
-        if (Application.isEditor && File.Exists("Logs/demo.txt")) { string word = File.ReadAllText("Logs/demo.txt").Trim(); show = word == "show"; combo = word == "combo"; touch = word == "touch"; File.Delete("Logs/demo.txt"); folder = show ? "Logs/show" : "Logs/demo"; }
+        if (Application.isEditor && File.Exists("Logs/demo.txt")) { string word = File.ReadAllText("Logs/demo.txt").Trim(); show = word == "show"; combo = word == "combo"; touch = word == "touch"; skills = word == "skills"; File.Delete("Logs/demo.txt"); folder = show ? "Logs/show" : "Logs/demo"; }
         if (folder == null) return;
         var a = new GameObject("Autopilot").AddComponent<Autopilot>();
         a.folder = folder; a.combo = combo;
         DontDestroyOnLoad(a.gameObject);
-        a.StartCoroutine(touch ? a.Touch() : show ? a.Show() : a.Run());
+        Directory.CreateDirectory(folder); a.StartCoroutine(skills ? a.Skills() : touch ? a.Touch() : show ? a.Show() : a.Run());
     }
 
 #if UNITY_EDITOR
@@ -76,29 +77,67 @@ public class Autopilot : MonoBehaviour
     IEnumerator Touch()
     {
         Directory.CreateDirectory(folder); var log = new StringWriter(); int before = Arena.Best; bool auto = Hero.Auto; float speed = Fx.Speed; Time.captureFramerate = 60; for (int i = 0; i < 90; i++) yield return null;
-        string At(float x, float y)           // x from the left, y from below, in parts of the screen; tells what was touched
+        string At(string name)
         {
-            var e = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current) { position = new Vector2(x * Screen.width, y * Screen.height), pointerId = 1 }; var hits = new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>();
-            UnityEngine.EventSystems.EventSystem.current.RaycastAll(e, hits); if (hits.Count == 0) return "nothing"; var on = UnityEngine.EventSystems.ExecuteEvents.ExecuteHierarchy(hits[0].gameObject, e, UnityEngine.EventSystems.ExecuteEvents.pointerDownHandler); return on ? on.GetComponent<Tap>() ? "button" : on.name : "no handler";
+            var e = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current) { position = Hud.Where(name), pointerId = 1 }; var hits = new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>();
+            UnityEngine.EventSystems.EventSystem.current.RaycastAll(e, hits); if (hits.Count == 0) return name + ": nothing there"; var on = UnityEngine.EventSystems.ExecuteEvents.ExecuteHierarchy(hits[0].gameObject, e, UnityEngine.EventSystems.ExecuteEvents.pointerDownHandler); return name + (on && on.GetComponent<Tap>() ? ": ok" : ": no button");
         }
-        float Card(int i) => .5f + (-212 + (i - 3) * 138) / 1080f / ((float)Screen.width / Screen.height); float Right(float x) => 1 - x / 1080f / ((float)Screen.width / Screen.height);
-        Hero.Auto = false; Fx.Speed = 1; var mage = Hero.Team[3]; string s = At(Card(3), .1f); yield return null; log.WriteLine($"card 4 not ready: {s}, leader {Hero.One.job}, calls {Hero.Calls}");
-        while (Foe.Left < 2) yield return null; mage.Fill(); At(Card(3), .1f); for (int i = 0; i < 70; i++) yield return null; log.WriteLine($"card 4 ready: caller {(Hero.Caller ? Hero.Caller.job.ToString() : "none")}, calls {Hero.Calls}, power {mage.Power:0.00}");
-        At(Card(0), .1f); yield return null; Hero.One.Fill(); yield return null; At(Right(110), .1f); for (int i = 0; i < 40; i++) yield return null; log.WriteLine($"big button: caller {Hero.Caller.job}, calls {Hero.Calls}, power {Hero.Team[0].Power:0.00}");
-        At(Right(310), .93f); yield return null; log.WriteLine($"speed {Fx.Speed}"); At(Right(200), .93f); yield return null; log.WriteLine($"auto {Hero.Auto}");
-        At(Right(90), .93f); yield return null; yield return null; float held = Time.time; for (int i = 0; i < 10; i++) yield return null; ScreenCapture.CaptureScreenshot(folder + "/pause.png"); yield return null; yield return null; log.WriteLine($"paused {Fx.Paused}, time stands {Mathf.Approximately(held, Time.time)}");
-        At(.5f, .51f); yield return null; At(.15f, .30f); yield return null; yield return null; ScreenCapture.CaptureScreenshot(folder + "/heroes.png"); yield return null; yield return null; At(.05f, .93f); yield return null; At(.5f, .63f); yield return null; yield return null; log.WriteLine($"resumed {!Fx.Paused}, time scale {Time.timeScale}");
-        s = At(.2f, .4f); TouchPad.Glass = Vector2.right; yield return null; yield return null; log.WriteLine($"left side: {s}, stick {TouchPad.Stick}"); TouchPad.Glass = Vector2.zero;
-        Hero.Auto = true; Fx.Speed = 2; Arena.Jump(16); int round = 0; float start = Time.realtimeSinceStartup; Time.captureFramerate = 45;
-        while (!Hero.Beaten && Time.realtimeSinceStartup - start < 38)
+        IEnumerator Shot(string name) { yield return null; yield return null; ScreenCapture.CaptureScreenshot(folder + "/" + name + ".png"); yield return null; yield return null; }
+        Hero.Auto = false; Fx.Speed = 1; var third = Hero.Team[2]; string s = At("face2"); yield return null; log.WriteLine($"{s}, leader {Hero.One.name}");
+        while (Foe.Left < 2) yield return null; third.Ignite(FindAnyObjectByType<Foe>(), .4f, 170); for (int i = 0; i < 30; i++) yield return null; log.WriteLine($"burnt down to {third.Health:0}");
+        while (third.Wait > 0 || third.Guarding) yield return null; s = At("skill2"); for (int i = 0; i < 24; i++) yield return null; log.WriteLine($"{s}, guard {third.Guarding}, wait {third.Wait:0.0}"); yield return Shot("dome");
+        s = At("great2"); yield return null; yield return null; log.WriteLine($"{s} without mana, calls {Hero.Calls}"); while (third.Guarding) yield return null; for (int i = 0; i < 26; i++) yield return null; yield return Shot("heal"); for (int i = 0; i < 26; i++) yield return null; yield return Shot("heal2"); log.WriteLine($"after the dome {third.Health:0}"); third.Fill(); yield return null; At("great2"); for (int i = 0; i < 40; i++) yield return null; log.WriteLine($"with mana: caller {(Hero.Caller ? Hero.Caller.name : "none")}, calls {Hero.Calls}, mana {third.Power * 100:0}"); yield return Shot("ultimate");
+        s = At("speed"); yield return null; log.WriteLine($"{s} {Fx.Speed}"); s = At("auto"); yield return null; log.WriteLine($"{s} {Hero.Auto}");
+        s = At("pause"); yield return Shot("pause"); float held = Time.time; for (int i = 0; i < 10; i++) yield return null; log.WriteLine($"{s} {Fx.Paused}, time stands {Mathf.Approximately(held, Time.time)}");
+        s = At("heroes"); yield return Shot("heroes"); log.WriteLine(s); s = At("back"); yield return null; log.WriteLine(s); s = At("resume"); yield return null; yield return null; log.WriteLine($"{s}, paused {Fx.Paused}, time scale {Time.timeScale}");
+        TouchPad.Glass = Vector2.right; yield return null; yield return null; log.WriteLine($"stick {TouchPad.Stick}"); TouchPad.Glass = Vector2.zero;
+        Hero.Auto = true; Fx.Speed = 2; int round = 0; var low = new System.Collections.Generic.Dictionary<Hero, float>(); float start = Time.realtimeSinceStartup, healed = 0; Time.captureFramerate = 30; foreach (var h in Hero.Team) h.Got += v => healed += v;
+        while (!Hero.Beaten && Time.realtimeSinceStartup - start < 26)
         {
-            if (Arena.Round != round) { round = Arena.Round; log.WriteLine($"round {round} at {Time.time:0} s: " + string.Join(" ", Hero.Team.ConvertAll(h => $"{h.job.ToString()[..3]} {h.Health:0}")) + $", calls {Hero.Calls} blocks {Hero.Blocks} dodges {Hero.Dodges} counters {Hero.Counters}"); }
-            foreach (var f in Fighter.All) if (f is Foe { Giant: true, Alive: true } && Time.frameCount % 60 == 0) ScreenCapture.CaptureScreenshot(folder + "/giant.png");
-            yield return null;
+            if (Arena.Round != round) { round = Arena.Round; if (round == 3) Arena.Jump(late); log.WriteLine($"round {round} at {Time.time:0} s, lowest {Hero.Team.ConvertAll(h => low.TryGetValue(h, out var v) ? v : 130).ConvertAll(v => v.ToString("0")).Aggregate((a, b) => a + " " + b)}: " + string.Join(" ", Hero.Team.ConvertAll(h => $"{h.Health:0}")) + $", calls {Hero.Calls} blocks {Hero.Blocks} dodges {Hero.Dodges} counters {Hero.Counters} healed {healed:0}"); }
+            if (Arena.Round != round) low.Clear(); foreach (var h in Hero.Team) low[h] = Mathf.Min(low.TryGetValue(h, out var v) ? v : 999, h.Health); yield return null;
         }
         log.WriteLine($"end: round {Arena.Round}, beaten {Hero.Beaten}, {Time.time:0} s of play"); Arena.Forget(before); Hud.SetAuto(auto); Fx.Speed = speed; Time.captureFramerate = 0;
-        if (Hero.Beaten) { for (float t = 0; t < 2.6f; t += Time.unscaledDeltaTime) yield return null; At(.5f, .42f); yield return null; yield return null; yield return null; log.WriteLine($"again: round {Arena.Round}, heroes {Hero.Team.Count}, alive {!Hero.Beaten}"); }
+        if (Hero.Beaten) { for (float t = 0; t < 2.6f; t += Time.unscaledDeltaTime) yield return null; yield return Shot("end"); s = At("again"); yield return null; yield return null; yield return null; log.WriteLine($"{s}, round {Arena.Round}, heroes {Hero.Team.Count}, alive {!Hero.Beaten}"); }
         File.WriteAllText(folder + "/log.txt", log.ToString());
+    }
+    const int late = 12;
+
+    /// <summary>Takes the pictures of the four skills out of the real effects: Assets/UI/skills.png, two by two fields.</summary>
+    IEnumerator Skills()
+    {
+        FindAnyObjectByType<Arena>().StopAllCoroutines(); Time.captureFramerate = 60; Hero.Plain = true; for (int i = 1; i < Hero.Team.Count; i++) Destroy(Hero.Team[i].gameObject); const int Size = 512; yield return null;
+        var at = new Vector3(400, 0, 0); var eye = new GameObject("Eye").AddComponent<Camera>(); eye.clearFlags = CameraClearFlags.SolidColor; eye.backgroundColor = new Color(.085f, .008f, .016f); eye.fieldOfView = 14; eye.farClipPlane = 60; eye.enabled = false; var rt = new RenderTexture(Size * 2, Size * 2, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 }; eye.targetTexture = rt; eye.enabled = true;
+        var sheet = new Texture2D(Size * 2, Size * 2, TextureFormat.RGB24, false); var end = new WaitForEndOfFrame(); var P = Blaze.P; var skin = new MaterialPropertyBlock(); var burst = Shader.PropertyToID("_Burst"); var fist = Forge.Fist(); var plates = Forge.Plates(); var far = new Material(Fx.Plates) { renderQueue = 2990 }; var near = new Material(Fx.Plates) { renderQueue = 3012 }; far.SetFloat("_Side", 1); near.SetFloat("_Side", 2); var dragon = new Dragon();
+        for (int n = 0; n < 4; n++)
+        {
+            for (int f = 0; f < 60; f++)
+            {
+                var view = FollowCam.View; Vector3 u = view * Vector3.right, w = view * Vector3.up, back = FollowCam.Near; float t = f / 60f; float wide = 3; var mid = at + Vector3.up * .5f;
+                if (n == 0)
+                {
+                    wide = 2.75f; mid = at + Vector3.up * .48f; skin.SetVector(burst, new Vector4(1, 7, 0, .25f)); skin.SetVector("_HitAt", at + new Vector3(.7f, .9f, -.8f)); var m = Matrix4x4.TRS(at, Quaternion.Euler(0, 20, 0), new Vector3(1.05f, 1.35f, 1.05f)); Graphics.DrawMesh(plates, m, far, 0, null, 0, skin, false, false); Graphics.DrawMesh(plates, m, near, 0, null, 0, skin, false, false);
+                    for (int i = 0; i < 19; i++) { float a = Mathf.PI * i / 18, c = Mathf.Cos(a), s = Mathf.Sin(a); var foot = mid + u * c * 1.06f + w * (s * 1.02f - .26f) - back * .2f; var up = (u * c * .5f + w * (.4f + s)).normalized; for (int k = 0; k < 6; k++) P[k] = foot + up * (.46f * (k / 5f - .2f)) + u * (.1f * Mathf.Sin(t * 9 + i * 2) * k * k / 25f); Blaze.Strip(6, .13f, .02f, 1, .95f, i * 3); }
+                }
+                else if (n == 1)
+                {
+                    // It comes winding out of the depth and turns its head to us.
+                    float a = -5.6f + 7.4f * t, bend = Mathf.Lerp(.86f, .10f, Mathf.SmoothStep(0, 1, (t - .55f) / .45f)), out_ = Mathf.Max(0, t - .55f) / .45f; wide = 2.3f; mid = at + w * .04f; dragon.Go(at + u * (Mathf.Cos(a) * bend - .16f * out_) + w * (Mathf.Sin(a) * bend * .92f + .02f * out_) + back * (t * .5f + 1.5f * out_ * out_)); dragon.Draw(Fx.Molten, .20f, 5.4f, 0);
+                    for (int i = 0; i < 12; i++) { float q = i * .5236f + 1, r = .55f + .25f * Mathf.Sin(i * 2.4f); for (int k = 0; k < 9; k++) { float s = k / 8f; P[k] = at - back * .8f + u * (Mathf.Cos(q + s * .8f) * r * (.8f + s)) + w * (Mathf.Sin(q + s * .8f) * r * (.8f + s)); } Blaze.Strip(9, .16f, .25f, 1, .35f, i * 4); }
+                }
+                else
+                {
+                    // 2: the fist raised in a flame. 3: it flies past with a long tail.
+                    var way = n == 2 ? w : (u * .92f + w * .28f + back * .45f).normalized; mid = at + (n == 2 ? -w * .02f : -way * .32f); wide = n == 2 ? 2.35f : 2.3f; float big = n == 2 ? .98f : 1.0f; skin.SetVector(burst, new Vector4(0, 0, 3 + n, 0)); Graphics.DrawMesh(fist, Matrix4x4.TRS(at, Quaternion.LookRotation(way, n == 2 ? back : back * .8f + w * .5f), Vector3.one * big), Fx.Molten, 0, null, 0, skin, false, false); Vector3 x = Vector3.Cross(way, back).normalized, y = Vector3.Cross(way, x);
+                    for (int i = 0; i < 16; i++) { float a = i * .3927f, r = n == 2 ? .62f : .50f; var rim = x * Mathf.Cos(a) + y * Mathf.Sin(a); for (int k = 0; k < 11; k++) { float s = k / 10f, sway = 1 + .22f * Mathf.Sin(s * 8 - t * 20 + i); P[k] = n == 2 ? at - way * (.85f - 1.95f * s) - back * 1.1f + rim * (r * 1.25f * sway * (1.05f - .75f * s * s)) : at + way * (.25f - 2.1f * s) + rim * (r * sway * (1 - .7f * s)); } Blaze.Strip(11, .22f, .04f, 1, .85f, i * 4); }
+                }
+                Vector4 none = Vector4.zero; Shader.SetGlobalFloat("_Impact", 0); eye.transform.SetPositionAndRotation(mid + back * (wide / 2 / Mathf.Tan(7 * Mathf.Deg2Rad)), view); if (f < 59) yield return null;          // the last one is read in the same picture it is drawn in
+            }
+            yield return end; var was = RenderTexture.active; RenderTexture.active = rt; var one = new Texture2D(Size * 2, Size * 2, TextureFormat.RGB24, false); one.ReadPixels(new Rect(0, 0, Size * 2, Size * 2), 0, 0); RenderTexture.active = was; var px = one.GetPixels(); var small = new Color[Size * Size];
+            for (int y = 0; y < Size; y++) for (int x = 0; x < Size; x++) { int q = y * 2 * Size * 2 + x * 2; var c = (px[q] + px[q + 1] + px[q + Size * 2] + px[q + Size * 2 + 1]) / 4; float dx = x / (Size - 1f) - .5f, dy = y / (Size - 1f) - .5f, r = dx * dx + dy * dy; small[y * Size + x] = c + new Color(.34f, .05f, .03f) * (Mathf.Max(0, 1 - r * 4.5f) * Mathf.Clamp01(1 - c.maxColorComponent * 2)); }
+            sheet.SetPixels(n % 2 * Size, (1 - n / 2) * Size, Size, Size, small);
+        }
+        File.WriteAllBytes("Assets/UI/skills.png", sheet.EncodeToPNG()); File.WriteAllText(folder + "/log.txt", "skills ok"); Time.captureFramerate = 0;
     }
 
     IEnumerator Run()
