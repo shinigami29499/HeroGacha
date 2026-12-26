@@ -2,7 +2,7 @@
 
 Copies of the art of Hero Gacha, kept apart from the game code so that nothing is lost if the PC breaks. This is the branch `art-storage`; it shares no history with the game. The originals stay where they were made.
 
-Adding something: copy it in, add a line here (what, how made, approved or not), keep the whole folder below 300 MB and every file below 50 MB. Chosen pictures as PNG, others as WebP.
+Adding something: copy it in, add a line here (what, how made, approved or not), there is no limit for the whole folder (owner, 27 December 2026); only keep every single file below 50 MB, GitHub refuses files over 100 MB. Chosen pictures as PNG, others as WebP.
 
 Never in here: pictures of other games or artists, MMD, VRM or Mixamo files, painter models, private things.
 
