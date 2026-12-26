@@ -98,7 +98,8 @@ def ring_band(z0, z1, off, colour, rim=None, dip=0, rows=4):
     r = [[around(z0 + (z1 - z0) * t - dip * t * math.exp(-(((a + math.pi) % math.tau - math.pi) / .32) ** 2), a, o) for a in ANGLES] for t, o in [(0, off - .008)] + [(t, off) for t in ([0, .13] + list(np.linspace(.13, .87, rows)[1:-1]) + [.87, 1])] + [(1, off - .008)]]
     bands(r, [rim or colour, rim or colour] + [colour] * (rows - 1) + [rim or colour] * 2, trunk)
 v0, f0 = len(V), len(F); ring_band(1.137, 1.046, .010, "navy", "bronze", .010); belt = Skin(v0, f0); on_belt = lambda x, z: front(x, z, .010)
-for way in [((-.044, 1.127), (0, 1.080), (.044, 1.127))] + [q for s in (1, -1) for q in (((s * .046, 1.055), (s * .014, 1.090)), ((s * .073, 1.127), (s * .052, 1.092), (s * .080, 1.055)))]: inlay(belt, on_belt, way, .0085, "bronze", (0, .0, 1.09), thick=.003, piece=.06)
+for way in [((-.044, 1.122), (0, 1.082), (.044, 1.122))] + [q for s in (1, -1) for q in (((s * .046, 1.060), (s * .016, 1.090)), ((s * .073, 1.122), (s * .052, 1.092), (s * .078, 1.060)))]: inlay(belt, on_belt, way, .0085, "bronze", (0, .0, 1.09), thick=.003, piece=.06)
+ring_band(1.052, 1.038, .021, "bronze", rows=2)        # the lower rim lies over the top of the robe
 # high collar: white, navy rim that runs down in front
 def neck(z, r, a): return U((math.sin(a) * r, .030 - math.cos(a) * r - .5 * max(0, 1.40 - z) * max(0, math.cos(a)), z))
 A = np.linspace(0, math.tau, 28, False); dip = lambda a: .016 * math.exp(-(((a + math.pi) % math.tau - math.pi) / .34) ** 2)
@@ -114,8 +115,8 @@ def on_front(x, z):
     v = (BELT - z) / (BELT - HEM - .012); return robe_front((x / mix(v, .121, .117, .104, .089, .076) + 1) / 2, v)
 IN = (0, .2, .6)
 for s in (1, -1):
-    inlay(panel, on_front, ((0, .512), (s * .023, .447), (0, .383)), .0105, "bronze", IN, thick=.003); inlay(panel, on_front, ((0, .383), (s * .018, .335), (s * .061, .232)), .0105, "bronze", IN, thick=.003)      # diamond and gable over the hem
-    inlay(panel, on_front, ((s * .054, 1.036), (s * .076, 1.012), (s * .098, 1.036)), .0075, "bronze", IN, thick=.003); inlay(panel, on_front, ((s * .076, 1.040), (s * .076, 1.018)), lambda u: .036 * (1 - u), "navy", IN, lift=.0022)       # the pointed tabs that carry the tassels
+    inlay(panel, on_front, ((0, .512), (s * .023, .447), (0, .383)), .0120, "bronze", IN, thick=.003); inlay(panel, on_front, ((0, .383), (s * .018, .335), (s * .061, .232)), .0120, "bronze", IN, thick=.003)      # diamond and gable over the hem
+    inlay(panel, on_front, ((s * .052, 1.042), (s * .076, 1.012), (s * .100, 1.042)), .0085, "bronze", IN, thick=.003); inlay(panel, on_front, ((s * .076, 1.044), (s * .076, 1.018)), lambda u: .044 * (1 - u), "navy", IN, lift=.0022)       # the pointed tabs that carry the tassels
 # folds, drawn as in the sheet: soft violet wedges with sharp ends
 for way, wide in ((((-.058, .895), (-.035, .815), (.018, .735)), .016), (((.066, .80), (.058, .70), (.030, .60)), .012), (((-.080, .62), (-.070, .50), (-.052, .40)), .012), (((-.052, 1.030), (0, 1.012), (.052, 1.030)), .012)): inlay(panel, on_front, way, lambda u, w=wide: w * fold(u), "robe", IN, tone=0, lift=.0016)
 IN = (0, .06, .6)
@@ -158,7 +159,7 @@ def shawl(u, v):
 cloth(shawl, np.linspace(0, 1, 5), 24 if LOW else 36, .004, lambda u, v, p: on_cape(u, v * .36, p), "robe", "robe", small_cape, trim=.0, hem=False, sides=False, middle=(0, .02, 1.2))
 def fixed(region):
     f = lambda p: trunk((0, p[1], 1.30)); f.region = region; return f
-BROOCH = U((0, -.126, 1.318)); LEAN = Matrix.Rotation(deg(-20), 3, "X"); pin = fixed(small_cape); v_ = [BROOCH + LEAN @ U((0, -.014, 0)), BROOCH + LEAN @ U((0, .006, 0))]
+BROOCH = U((0, -.136, 1.318)); LEAN = Matrix.Rotation(deg(-20), 3, "X"); pin = fixed(small_cape); v_ = [BROOCH + LEAN @ U((0, -.014, 0)), BROOCH + LEAN @ U((0, .006, 0))]
 for i in range(8):
     a = math.radians(45 * i); r = (.063, .0265)[i % 2] if i != 4 else .078; v_.append(BROOCH + LEAN @ U((math.sin(a) * r, .002, math.cos(a) * r)))
 add(v_, [(0, 2 + i, 2 + (i + 1) % 8) for i in range(8)] + [(1, 2 + (i + 1) % 8, 2 + i) for i in range(8)], "bronze", pin, smooth=False)
@@ -168,7 +169,7 @@ def facets(v_, tones, colour):
     WHOLE = True
     for i, x in enumerate(tones): first = len(V); add([U(q) + LEAN @ U((0, -.0008, 0)) for q in (v_[0], v_[1 + i], v_[1 + (i + 1) % len(tones)])], [(0, 2, 1)], colour, pin, smooth=False); FLAT.add(len(F) - 1); TONE.update({j: x for j in range(first, len(V))})
     WHOLE = False
-facets([v_[0]] + v_[2:], (.35, .9, .1, .3, .05, .75, .5, 1), "bronze")
+facets([v_[0]] + v_[2:], (.45, 1, 0, .15, 0, .8, .5, 1), "bronze")
 WHOLE = True; v_ = [BROOCH + LEAN @ U(q) for q in ((0, -.024, 0), (0, -.012, .021), (.016, -.012, 0), (0, -.012, -.021), (-.016, -.012, 0))]; add(v_, [(0, 1, 2), (0, 2, 3), (0, 3, 4), (0, 4, 1), (4, 3, 2, 1)], "crystal", pin, smooth=False); WHOLE = False
 facets(v_, (.55, .1, .4, 1), "crystal")
 
@@ -217,7 +218,8 @@ for s in (1, -1):
         inlay(Skin(v0, f0), lambda i, _: seam[int(i)].lerp(seam[min(3, int(i) + 1)], i - int(i)), [(q, 0) for q in range(4)], .0016, "robe", (s * X, .03, .05), tone=0, lift=.0008)
     def sole(y0, y1, z0, z1, grow=0): return [[U((s * X + sx * (float(np.interp(-y, [-r[0] for r in shoe], [r[1] for r in shoe])) * .93 + grow), y, z)) for sx, y in ((1, y0), (1, (y0 + y1) / 2), (1, y1), (-1, y1), (-1, (y0 + y1) / 2), (-1, y0))] for z in (z0, z1)]
     loft(sole(.026, .066, 0, .048), "navy", fw)
-    loft([[U((s * X + sx * (float(np.interp(-y, [-r[0] for r in shoe], [r[1] for r in shoe])) * .96), y, z)) for sx, y in [(1, y) for y in (.026, 0, -.03, -.07, -.11, -.142)] + [(-1, y) for y in (-.142, -.11, -.07, -.03, 0, .026)]] for z in (0, .014)] if False else sole(-.144, -.060, 0, .012), "navy", fw)
+    half = lambda y: float(np.interp(-y, [-r[0] for r in shoe], [r[1] for r in shoe])) * .97 + .002
+    toe = (-.03, -.06, -.09, -.115, -.135, -.147); loft([[U((s * X + sx * half(y), y, z + .010 * step(-.055, -.03, y))) for sx, y in [(1, y) for y in toe] + [(-1, y) for y in reversed(toe)]] for z in (0, .013)], "navy", fw)
 
 # ---------------------------------------------------------------- hair
 def lock(points, wide, colour="hair", thick=.34, weight=HEADW, centre=None, shape=None, n=None):
