@@ -33,7 +33,7 @@ public partial class Hud
     public static (int all, int drawn, int empty, int loaded) Larges(string page = "hero")
     {
         int all = 0, n = 0, bare = 0, there = 0; foreach (var l in one.larges) { if (l.page != page) continue; all++; if (l.on.picture == null) bare++; else if (l.held && l.on.picture == l.held) n++; }
-        foreach (var t in Resources.FindObjectsOfTypeAll<Texture2D>()) if (t.name == "portrait" && t.width == 668 || t.name.StartsWith("skill") && t.width == 392) there++;
+        foreach (var t in Resources.FindObjectsOfTypeAll<Texture2D>()) if (t.name == "portrait" && t.width == 668 || t.name.StartsWith("skill") && t.width is 440 or 176) there++;
         return (all, n, bare, there);
     }
 
@@ -99,7 +99,7 @@ public partial class Hud
     // ---------------------------------------------------------------- the page of one hero
 
     public const float Smallest = 20;                 // no text of a skill is smaller than this, of 1080
-    const float CardsY = 262, CardsH = 750, Long = 800f / 392;          // where the cards begin and how high they are; height of a drawing by its width
+    const float CardsY = 262, CardsH = 750;          // where the cards begin and how high they are
     static readonly Color Deep = new(.071f, .024f, .035f);
     Job shown = Job.Warrior; (Job, Vector2, float, bool) built; Hint hint; Func<char, bool, float, float> ruler;
     (Job, Vector2, float, bool) Glass() { var r = ((RectTransform)pages).rect; return (shown, r.size, pages.GetComponent<Canvas>().scaleFactor, Fights(Kit.Of(shown))); }
@@ -144,14 +144,16 @@ public partial class Hud
         Passage Best(string text, float width, float room, float size, float least = Smallest) { while (true) { var p = Passage.Lay(text, k, width, size, ruler); if (p.high <= room && !p.torn || size <= least) return p; size = Mathf.Max(least, size - 1); } }
         void Note(string name, Passage p, float room) => fits.Add(new Fitted { name = name, wrong = string.Join(" ", p.wrong), size = p.size, high = p.high, room = room, ok = p.high <= room + .5f && !p.torn && p.size >= Smallest && p.wrong.Count == 0 });
 
+        // The picture of a skill as a square, in the form of the tiles of the fight.
+        void Square(RectTransform r, Skill s, Color edge, float thick) { float w = r.sizeDelta.x; Late("hero", Draw(At(r, 0, 0, w, w), null, new Rect(0, 0, 1, 1), Color.white).Round(10), k, "skill" + Array.IndexOf(k.skills, s), () => OldSkill(s, 1)); Flat(At(r, 0, 0, w, w), A(edge, .9f)).Round(10).Line(thick); }
+
         void Tall(float x, float w, Skill s, bool great)
         {
-            var from = new Vector2(x, CardsY); var r = At(all, x, CardsY, w, CardsH); const float round = 14, left = 26, foot = 28; float inner = w - left - 20; var line = great ? frame : s.auto ? Sky : light ? plate : Fire;
+            var from = new Vector2(x, CardsY); var r = At(all, x, CardsY, w, CardsH); const float round = 14, left = 26, foot = 28; float inner = w - left - 18; var line = great ? frame : s.auto ? Sky : light ? plate : Fire;
             Flat(At(r, 0, 6, w, CardsH), great ? light ? new Color(.74f, .58f, .26f, .55f) : new Color(.80f, .34f, .10f, .62f) : new Color(.1f, .1f, .18f, .38f)).Round(round).Soft(great ? 38 : 26); Flat(At(r, 0, 0, w, CardsH), Deep).Round(round);
-            float full = w * Long, cut = great ? 24 : 0, seen = Mathf.Min(CardsH, full - cut); Late("hero", Draw(At(r, 0, 0, w, seen), null, new Rect(0, 1 - (cut + seen) / full, 1, seen / full), Color.white).Round(round), k, "skill" + Array.IndexOf(k.skills, s), () => OldSkill(s, w / seen));
-            // The text stands at the foot of the card; a longer one reaches further up.
-            float big = Title(s.name, great ? 42 : 34, inner), head = big + 41; const float highest = 270; float room = CardsH - foot - highest - head; var p = Best(s.text, inner, room, great ? 25 : 24); Note(s.name, p, room); float y = Mathf.Min(great ? 492 : 430, CardsH - foot - head - p.high);
-            float fade = y - 120; Flat(At(r, 0, fade, w, CardsH - fade), A(Deep, 0)).Foot(Deep).Ramp(0, 132 / (CardsH - fade)).Round(round).free = true;
+            // The picture is a square like the tile of the fight. Below it the name and the text.
+            float side = w - 2 * left; Square(At(r, left, left, side, side), s, White, 3);
+            float big = Title(s.name, great ? 42 : 34, inner), head = big + 41; float y = left + side + 16, room = CardsH - foot - y - head; var p = Best(s.text, inner, room, great ? 25 : 24); Note(s.name, p, room);
             Word(At(r, left, y, inner, big), s.name, (int)big, great ? new Color(1, .784f, .31f) : White, thick: true, dark: false); Word(At(r, left, y + big + 6, inner, 24), great ? "ULTIMATE" : s.auto ? "AUTO SKILL" : "SKILL", 20, great ? light ? plate : Glossary.Burn : Glossary.Event, thick: true, dark: false); Write(r, from, left, y + head, p);
             Cost(r, from, great ? "100" : k.rest.ToString("0.#"), great ? "[mana:mana]" : "[wait:sec]", great); Flat(At(r, 0, 0, w, CardsH), s.auto || great ? line : A(line, .8f)).Round(round).Line(great ? 4 : 3);
         }
@@ -160,20 +162,15 @@ public partial class Hud
         // What it costs, in the upper corner, never beside the name.
         void Cost(RectTransform r, Vector2 from, string number, string unit, bool great)
         {
-            float n = Measure(number, 38); var p = Passage.Lay(unit, k, 200, Smallest, ruler, great ? onPlate : null); var c = At(r, 16, 16, 14 + n + 8 + p.wide + 14, 60); Flat(c, great ? A(plate, .95f) : new Color(.047f, .04f, .08f, .88f)).Round(12);
-            Word(At(c, 14, 0, n, 60), number, 38, great ? onPlate : Color.white, thick: true, dark: false); Write(c, from + new Vector2(16, 16), 14 + n + 8, 19, p);
+            float n = Measure(number, 38); var p = Passage.Lay(unit, k, 200, Smallest, ruler, great ? onPlate : null); var c = At(r, 34, 34, 14 + n + 8 + p.wide + 14, 60); Flat(c, great ? A(plate, .95f) : new Color(.047f, .04f, .08f, .95f)).Round(12);
+            Word(At(c, 14, 0, n, 60), number, 38, great ? onPlate : Color.white, thick: true, dark: false); Write(c, from + new Vector2(34, 34), 14 + n + 8, 19, p);
         }
 
         void Lying(float y, Skill s)
         {
-            const float x = 1382, w = 468, h = (CardsH - 2 * 18) / 3, round = 14, wide = 152, left = 168, inner = w - left - 10; var from = new Vector2(x, y); var r = At(all, x, y, w, h); bool own = s == k.Own, bare = own;
+            const float x = 1382, w = 468, h = (CardsH - 2 * 18) / 3, round = 14, wide = 132, left = 168, inner = w - left - 10; var from = new Vector2(x, y); var r = At(all, x, y, w, h); bool own = s == k.Own;
             Flat(At(r, 0, 5, w, h), new Color(.1f, .1f, .18f, .38f)).Round(round).Soft(26); Flat(At(r, 0, 0, w, h), Deep).Round(round);
-            if (bare) { Flat(At(r, 32, (h - 96) / 2, 96, 96), own ? plate : new Color(.20f, .16f, .19f)).Cut(16); Sign(At(r, 48, (h - 64) / 2, 64, 64), s.icon, own ? onPlate : Color.white); }
-            else
-            {
-                // The heart of the drawing, large enough to be read in the small field.
-                const float part = .94f; float high = part * h / wide / Long; Late("hero", Draw(At(r, 0, 0, wide, h), null, new Rect(.04f, 1 - .07f - high, part, high), Color.white).Round(round), k, "skill" + Array.IndexOf(k.skills, s), () => OldSkill(s, wide / h)); Flat(At(r, 84, 0, wide - 83, h), A(Deep, 0)).Far(Deep).Ramp(0, .92f).free = true;
-            }
+            var field = At(r, 18, (h - wide) / 2, wide, wide); if (own) { Flat(field, plate).Round(10); Sign(At(field, 28, 28, 76, 76), s.icon, onPlate); } else Square(field, s, White, 2);
             string tag = own ? s.tag.ToUpperInvariant() : s.tag == "Passive" ? "" : s.tag.ToUpperInvariant(); float big = Title(s.name, 28, inner), top = 16 + big + 9; Word(At(r, left, 16, inner, big), s.name, (int)big, White, thick: true, dark: false);
             if (tag != "") { Word(At(r, left, top - 3, inner, 24), tag, 20, own ? new Color(.957f, .76f, .353f) : Dim, thick: true, dark: false); top += 27; }
             float room = h - 14 - top; var p = Best(s.text, inner, room, 22); Note(s.name, p, room); Write(r, from, left, top, p); Flat(At(r, 0, 0, w, h), own ? plate : A(White, .5f)).Round(round).Line(own ? 3 : 2);
