@@ -15,6 +15,7 @@ Never in here: pictures of other games or artists, MMD, VRM or Mixamo files, pai
 | `lin/candidates` | the best of the softer redraw, original size | no, steps on the way to the second set |
 | `lin/moving-card` | the main avatar in the new art rule as a moving card: `paintings` (original size), `layers`, the loop and a still. Made by `recipes/lin-moving-card.py` | yes, on 27 December 2026 |
 | `lin/third-set-originals` | the other eight cards in the new art rule, 1536 x 2752, WebP to save space. Skin moved to the main card's tone afterwards with `recipes/lin-skin-tone.py` | not yet seen by the owner |
+| `lin/neutral-light-originals` | the cards without any fire colour on her, and her main figure on green, 1536 x 2752, WebP. Replaces the third set except the dome. Moving card by `recipes/lin-moving-card-neutral.py` | not yet seen by the owner |
 | `lin/first-set-originals` | the first set at original size, with two pictures that were not used | replaced, only the dome is still used |
 | `lin/tries` | other tries of the redraw | no |
 

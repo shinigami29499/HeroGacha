@@ -161,3 +161,13 @@ Owner: "Yes, do the rest". All nine pictures in `Assets/Art/lin` replaced under 
 What we learnt: only the old card as reference and the style in words is better than old card plus new card as style (that came out flat). Several cards in one order work when each prompt names its one reference. "No halo, no red glow" is needed. The ultimate's dragon became one of pure fire by an edit with the main card as second picture. Skin moved to the light peach of the main card with `lin-skin-tone.py`.
 
 For the main session: the areas in `Tools/cards.py` fit unchanged. Run `python Tools/cards.py` after the merge, or copy the trial cut from `lin-third-set-cut/` over `Assets/UI/Resources/Cards/lin` (it was not written there, that folder is not the designer's). `ASSETS.md` needs: the dome is now also from Nano Banana 2.1, and the folder `moving`.
+
+## Neutral light: no fire tint on her (27 December 2026)
+
+Owner: "rework. remove all fire tint coloring effect". The fire itself stays, but it colours nothing on her. White light from behind with pure white edges, skin fair light peach, hair clear crimson, cloth charcoal black, leather plain brown. All of Lin's cards were changed except the dome, which does not show her.
+
+Way: one free edit per picture in Flow with Nano Banana 2.1, "EDIT the attached picture. Keep the drawing exactly. Change ONLY the colours and the light on the woman, so that nothing on her is tinted by the fire", followed by her true colours one by one. It lines up with the old picture to the pixel. `lin-skin-tone.py` is no longer needed. Balance still 245.
+
+Moving card: `lin-moving-card-neutral.py` takes the shapes from the old green pictures and the colours from the neutral figure `main_green_6dc46e79`; hidden places get the nearest known colours. The fire light on her edges is gone from the script. 360 frames, no jumps, the seam is as smooth as the rest.
+
+Files: `lin/neutral-light-originals` (WebP, original size). Rule for new pictures of Lin: never "warm orange edge", never "coral where light shines through".
