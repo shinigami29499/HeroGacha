@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 /// <summary>Everything on the screen. In the fight: no frames, only cards full of picture with a coloured edge, thin bars, squared numbers and white signs over a dark fade. Pages: light paper, thin lines, dark letters, orange for the main button, the blurred fight behind.
 /// Five blocks belong to the five heroes (picture = lead this hero, health, mana, the skill and the ultimate to touch). Built in code; sizes are for a picture 1080 high.</summary>
-public class Hud : MonoBehaviour
+public partial class Hud : MonoBehaviour
 {
     public Texture icons, page; public Material plates; public Font heavy, plain; static Hud one;
 
@@ -40,29 +40,6 @@ public class Hud : MonoBehaviour
     Pic Small(Kit k, Skill s, float shape) => Fight(k) is { } t ? Fit(s == k.Ultimate ? Field(t, 700, 686, 125, 186) : Field(t, 510, 686, 186, 186), shape) : OldSkill(s, shape);
     Pic OldFace(int place, float shape, float at = .55f) => new() { from = Older ? Older.faces : null, part = Cut(Face(place), shape, .8f, at), old = true };
     Pic OldSkill(Skill s, float shape) => new() { from = Older ? Older.skills : null, part = Cut(Art(s.art), shape, 1), old = true };
-
-    /// <summary>A large picture of the hero page. In memory only while the page is open.</summary>
-    class Large { public Slab on; public string file; public Func<Pic> old; public Texture held; }
-    readonly List<Large> larges = new();
-    Slab Late(RectTransform r, Kit k, string name, Func<Pic> old) { var s = Draw(r, null, new Rect(0, 0, 1, 1), Color.white); larges.Add(new Large { on = s, file = k.art == null ? null : File(k, name), old = old }); return s; }
-    void Hold(bool open)
-    {
-        foreach (var l in larges)
-        {
-            if (open == (l.on.picture != null)) continue;
-            if (open) { l.held = l.file == null ? null : Resources.Load<Texture>(l.file); var p = l.held ? new Pic { from = l.held, part = new Rect(0, 0, 1, 1) } : l.old(); l.on.picture = p.from; l.on.part = p.part; }
-            else { l.on.picture = null; if (l.held) Resources.UnloadAsset(l.held); l.held = null; }
-            l.on.SetAllDirty();
-        }
-    }
-
-    /// <summary>Only for checks: how many large pictures the hero page has, how many show their drawing now, how many show nothing, and how many of the drawings are in memory (known by name and size).</summary>
-    public static (int all, int drawn, int empty, int loaded) Larges()
-    {
-        int n = 0, bare = 0, there = 0; foreach (var l in one.larges) { if (l.on.picture == null) bare++; else if (l.held && l.on.picture == l.held) n++; }
-        foreach (var t in Resources.FindObjectsOfTypeAll<Texture2D>()) if (t.name == "portrait" && t.width == 668 || t.name.StartsWith("skill") && t.width == 392) there++;
-        return (one.larges.Count, n, bare, there);
-    }
 
     static Rect Face(int i) => new(i % 4 / 4f, i % 8 < 4 ? .5f : 0, .25f, .5f);
     static Rect Art(int i) { const float e = .004f; return new Rect(i % 2 / 2f + e, (i < 2 ? .5f : 0) + e, .5f - 2 * e, .5f - 2 * e); }
@@ -386,41 +363,6 @@ public class Hud : MonoBehaviour
     {
         var p = Panel("End", 660, 520, "Defeated", out endBack); end = (RectTransform)p.parent; Word(At(p, 0, 124, 660, 30), "ROUND", 24, Lead, TextAnchor.MiddleCenter, true, false); endRound = Number(At(p, 0, 164, 660, 116), "1", Ink, .5f); Flat(At(p, 80, 221, 130, 2), Hair); Flat(At(p, 450, 221, 130, 2), Hair);
         endBest = Word(At(p, 0, 298, 660, 40), "", 27, Fire, TextAnchor.MiddleCenter, true, false); Pill(p, 378, 560, "again", "Fight again", true, "again", Again);
-    }
-
-    /// <summary>The hero: large picture on the left, numbers on top, below them four cards: skill, ultimate and the two passives, and a strip with the passive of the class.</summary>
-    void Book()
-    {
-        var k = Kit.Of(Job.Warrior); book = Whole(pages, "Heroes"); Draw(Whole(book, "Ground"), page, new Rect(0, 0, 1, 1), Color.white).raycastTarget = true; var all = Box(book, Mid, 0, 0, 1920, 1080); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / 1920);
-        var back = At(all, 40, 28, 118, 64); places["back"] = back; Flat(back, Ink).Round(8); Sign(At(back, 40, 13, 38, 38), "back", White); OnTap(Flat(At(back, 0, 0, 118, 64), Clear), () => Open("pause")); Word(At(all, 184, 28, 500, 64), "Heroes", 36, Ink, dark: false);
-        var where = At(all, 1470, 28, 380, 64); places["positions"] = where; Flat(where, Color.white).Round(32); Flat(At(where, 0, 0, 380, 64), Hair).Round(32).Line(1.5f); Sign(At(where, 30, 15, 34, 34), "melee", Fire); Word(At(where, 82, 0, 270, 64), "Team positions", 29, Ink, dark: false); OnTap(Flat(At(where, 0, 0, 380, 64), Clear), () => Open("team"));
-        // The large card.
-        const float W = 500, H = 866; var card = At(all, 70, 146, W, H); Flat(At(card, 0, 6, W, H), new Color(.1f, .1f, .18f, .4f)).Round(16).Soft(40); var deep = new Color(.045f, .015f, .025f); Flat(At(card, 0, 0, W, H), new Color(.40f, .16f, .15f)).Round(16).Foot(deep);
-        Late(At(card, 0, 0, W, H), k, "portrait", () => OldFace(0, W / H)).Round(16); Flat(At(card, 0, H - 330, W, 330), A(deep, 0)).Foot(A(deep, .93f)).Ramp(0, .8f).Round(16).free = true; Edge(card, 20, Fire); Flat(At(card, -12, -12, W + 24, H + 24), A(Lead, .55f)).Round(26).Line(1.5f); Flat(At(card, 0, 0, W, H), A(Color.white, .9f)).Round(16).Line(4);
-        Word(At(card, 48, H - 142, 300, 84), "Lin", 82, White, thick: true); Word(At(card, 52, H - 60, 300, 32), "Fire warrior", 25, Gold);
-        for (int i = 0; i < 2; i++) { Flat(At(card, 38, 24 + i * 62, 52, 52), i == 0 ? Ink : Fire).Round(8); Sign(At(card, 45, 31 + i * 62, 38, 38), i == 0 ? "warrior" : "burn", White); }
-        // Numbers.
-        Head(620, 132, "Stats", "power", 1230); (string sign, string name, float v, string text)[] list = { ("health", "Health", k.health / 200, k.health.ToString("0")), ("power", "Attack", k.might / 1.3f, "7 - 20"), ("guard", "Evade", k.evade / .6f, (k.evade * 100).ToString("0") + "%"), ("pace", "Speed", k.pace / 7, k.pace.ToString("0.0")) };
-        for (int i = 0; i < 4; i++) { var r = At(all, 620 + i * 312, 184, 294, 66); Flat(r, A(Color.white, .75f)).Round(6); Sign(At(r, 14, 11, 32, 32), list[i].sign, Lead); Word(At(r, 56, 2, 130, 50), list[i].name, 25, Lead, dark: false); Flat(At(r, 16, 52, 262, 6), new Color(.80f, .82f, .85f)).Round(3); var v = Flat(At(r, 16, 52, 262, 6), Fire).Far(Gold); v.round = 3; v.Fill = list[i].v; Word(At(r, 182, 2, 96, 50), list[i].text, 26, Ink, TextAnchor.MiddleRight, true, false); }
-        // Cards.
-        Head(620, 266, "Skills", "burn", 606); Head(1244, 266, "Passives", "aura", 606); Skill[] cards = { k.Active, k.Ultimate, k.First, k.Other }; string[] kind = { k.Active.auto ? "Triggers by itself" : "Skill", "Ultimate", "Passive", "Passive" };
-        for (int i = 0; i < 4; i++)
-        {
-            // The picture fills the card. Below, where the drawing is calm, it fades into the dark, and there stand name, cost and text.
-            const float w = 294, h = 600, y = 342; var s = cards[i]; var r = At(all, 620 + i * 312, 326, w, h); Flat(At(r, 0, 5, w, h), new Color(.1f, .1f, .18f, .38f)).Round(12).Soft(26); Late(At(r, 0, 0, w, h), k, "skill" + Array.IndexOf(k.skills, s), () => OldSkill(s, w / h)).Round(12);
-            Flat(At(r, 0, 205, w, h - 205), A(deep, 0)).Foot(A(deep, .94f)).Ramp(0, .46f).Round(12).free = true; Edge(r, 13, i == 1 ? Gold : i == 0 ? s.auto ? Sky : Fire : new Color(.55f, .62f, .74f));
-            const float x = 26, right = w - 14; Word(At(r, x, y, w - 40, 36), s.name, 29, i == 1 ? Gold : White, thick: true); Word(At(r, x, y + 39, 200, 28), kind[i], 21, i == 0 ? Sky : i == 1 ? Fire : Dim);
-            if (i < 2) { var unit = Word(At(r, right - 80, y + 58, 80, 24), i == 0 ? "sec" : "mana", 20, Sky, TextAnchor.MiddleRight); Number(At(r, x, y + 36, right - x - unit.preferredWidth - 7, 42), i == 0 ? k.rest.ToString("0") : "100", White, 1); }
-            Flat(At(r, x, y + 85, right - x, 1.5f), A(White, .4f)); Word(At(r, x, y + 93, w - x - 10, 160), s.text, 23, new Color(.93f, .94f, .96f), TextAnchor.UpperLeft, wrap: true); Flat(At(r, 0, 0, w, h), A(White, .5f)).Round(12).Line(2);
-        }
-        // The passive that belongs to the class: a strip below the cards, as wide as all four.
-        if (k.Own != null)
-        {
-            const float w = 1230, h = 82; var r = At(all, 620, 942, w, h); var dark = new Color(.06f, .02f, .03f); Flat(At(r, 0, 5, w, h), new Color(.1f, .1f, .18f, .38f)).Round(12).Soft(26); Flat(At(r, 0, 0, w, h), dark).Round(12); Flat(At(r, 0, 0, 13, h), Fire).Round(8).Foot(new Color(.72f, .18f, .07f));
-            Flat(At(r, 30, 15, 52, 52), Fire).Round(8); Sign(At(r, 37, 22, 38, 38), k.Own.icon, White); Word(At(r, 100, 9, 220, 36), k.Own.name, 29, White, thick: true); Word(At(r, 100, 43, 220, 28), k.Own.tag, 21, Gold); Flat(At(r, 296, 17, 1.5f, h - 34), A(White, .4f));
-            Word(At(r, 322, 0, w - 350, h), k.Own.text, 23, new Color(.88f, .90f, .93f), wrap: true); Flat(At(r, 0, 0, w, h), A(White, .5f)).Round(12).Line(2);
-        }
-        void Head(float x, float y, string text, string sign, float w) { Sign(At(all, x, y + 6, 32, 32), sign, Ink); Word(At(all, x + 42, y, 300, 44), text, 27, Ink, thick: true, dark: false); Flat(At(all, x + 190, y + 22, w - 190, 1.5f), Hair); Flat(At(all, x + w - 40, y + 20, 40, 5), Lead); }
     }
 
     // ---------------------------------------------------------------- team positions
