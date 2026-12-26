@@ -122,7 +122,7 @@ public partial class Hud
         for (int i = 0; i < 2; i++) { Flat(At(card, 38, 24 + i * 62, 52, 52), i == 0 ? Ink : e.strip).Cut(10); Sign(At(card, 45, 31 + i * 62, 38, 38), i == 0 ? Names[(int)k.job] : e.sign, i == 0 || e.sign == "burn" ? White : Ink); }
         Others(all, card, W, H, k);
         // Numbers.
-        (string sign, string name, float v, string text)[] list = { ("health", "Health", k.health / 200, k.health.ToString("0")), ("power", "Attack", (k.Far ? k.shot / 13 : 1) * k.might / 1.3f, k.Far ? $"{k.shot * k.might:0}" : $"{7 * k.might:0} - {20 * k.might:0}"), ("guard", "Dodge", k.evade / .6f, (k.evade * 100).ToString("0") + "%"), ("pace", "Speed", k.pace / 7, k.pace.ToString("0.0")) };
+        (string sign, string name, float v, string text)[] list = { ("health", "Health", k.health / 200, k.health.ToString("0")), ("power", "Attack", (k.Far ? k.shot / 13 : 1) * k.might / 1.3f, k.Far ? $"{k.shot * k.might:0}" : $"{7 * k.might:0} - {20 * k.might:0}"), ("guard", "Evade", k.evade / .6f, (k.evade * 100).ToString("0") + "%"), ("pace", "Speed", k.pace / 7, k.pace.ToString("0.0")) };
         for (int i = 0; i < 4; i++) { var r = At(all, 620 + i * 312, 142, 294, 60); Flat(r, A(Color.white, .75f)).Round(6); Sign(At(r, 14, 9, 32, 32), list[i].sign, Lead); Word(At(r, 56, 0, 130, 50), list[i].name, 25, Lead, dark: false); Flat(At(r, 16, 48, 262, 5), new Color(.80f, .82f, .85f)).Round(2.5f); var v = Flat(At(r, 16, 48, 262, 5), Fire).Far(Gold); v.round = 2.5f; v.Fill = list[i].v; Word(At(r, 182, 0, 96, 50), list[i].text, 26, Ink, TextAnchor.MiddleRight, true, false); }
         // Cards.
         Head(620, "Skills", 730); Head(1382, "Passives", 468);
