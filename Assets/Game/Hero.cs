@@ -80,7 +80,7 @@ public class Hero : Fighter
         idle += Time.deltaTime;
         if (dir.sqrMagnitude > .02f) { Face(dir, 16); Play("run", .14f); }
         else if (!won && Foe.Left == 0 && Foe.Seen) { won = true; Play("win", .2f); }
-        else if (!won) Play("idle", .26f);
+        else if (!won || current == "dodge") Play("idle", .26f);
         if (dir.sqrMagnitude > .02f) won = false;
     }
 

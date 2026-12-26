@@ -28,7 +28,7 @@ public class Fighter : MonoBehaviour
     float calm;                                       // 0..1, standing: the head comes up, or the fringe hides the face
     float low;                                        // 0..1, how deep she is in the running posture
     const float Drop = .19f, Lean = 33;               // share of the leg length the hips sink, degrees the body leans forward
-    string current;
+    protected string current;                         // name of the move that is shown
 
     /// <summary>How one attack is played: seconds before the hit, seconds after it, strength.</summary>
     public struct Strike

@@ -41,7 +41,7 @@ public class Autopilot : MonoBehaviour
                 if (f % 210 == 200) TouchPad.Press(TouchPad.Key.Dodge);
                 if (f % 30 == 0) log.WriteLine($"{f}: hero {hero.Health:0} power {hero.Power:0.00} foes {Foe.Left} near {best:0.0} y {hero.transform.position.y:0.00}");
             }
-            if (f is >= 60 and < 210) ScreenCapture.CaptureScreenshot($"{folder}/f{f}.png");      // one stretch without gaps, to judge single frames
+            if (f is >= 200 and < 290) ScreenCapture.CaptureScreenshot($"{folder}/f{f}.png");      // one stretch without gaps, to judge single frames
             else if (f > 60 && f % 5 == 0 && shots < 170) { ScreenCapture.CaptureScreenshot($"{folder}/{shots++:000}.png"); }
             yield return null;
         }
