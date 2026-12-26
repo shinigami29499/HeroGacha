@@ -110,7 +110,7 @@ public partial class Hero : Ranked
     public event System.Action<float> Got;
     /// <summary>Back on her feet.</summary>
     /// <param name="bless">False: without the light of the old effect, whoever calls shows an own one.</param>
-    public void Rise(float share, bool bless = true) { if (Alive) return; Health = maxHealth * share; Texts.Say(this, Texts.Revive, Texts.Event); Recover(); Down = 0; current = null; guard = -1; roll = 0; casting = answering = false; Play("idle", .3f); if (bless) Fx.Bless(transform, 1.1f); }
+    public void Rise(float share, bool bless = true) { if (Alive) return; Health = maxHealth * share; Texts.Say(this, Texts.Revive, Texts.Event); Recover(); Down = 0; current = null; guard = evade = -1; roll = 0; casting = answering = false; Play("idle", .3f); if (bless) Fx.Bless(transform, 1.1f); }
 
     /// <summary>A round begins again: she is as she was at its beginning. No life: she had already fallen and lies there.</summary>
     public void Resume(float life, float power) { Power = power; if (life > 0) { Leave(life); return; } Lie(); }
@@ -148,21 +148,14 @@ public partial class Hero : Ranked
 
     void Raise(Fighter by)
     {
-        Recover(); chain = 0; roll = 0; guard = 0; Wait = Kit.rest; if (job == Job.Warrior) healing = HealTime; current = null; if (by) Face(by.transform.position - transform.position); Fx.Shield(this);
+        Recover(); chain = 0; roll = 0; evade = -1; guard = 0; Wait = Kit.rest; if (job == Job.Warrior) healing = HealTime; current = null; if (by) Face(by.transform.position - transform.position); Fx.Shield(this);
         foreach (var f in All) if (f is Foe && f != by && Flat(f.transform.position - transform.position).magnitude < 1.35f) f.Nudge(Flat(f.transform.position - transform.position).normalized * 4);       // the growing dome pushes them off
-    }
-
-    /// <summary>Slips past the enemy to its other side; shooters jump away from it.</summary>
-    void Slip(Fighter by)
-    {
-        var to = Flat(by.transform.position - transform.position).normalized; var side = Vector3.Cross(Vector3.up, to) * (transform.position.z > .5f == to.x > 0 ? 1 : -1);
-        prey = by; open = 1.2f; Dodges++; Texts.Say(this, Texts.Dodge, Texts.Event); Roll((to * (Kit.Far ? -.9f : .55f) + side).normalized); if (this == One) Fx.Slow(.4f, .28f);
     }
 
     void Roll(Vector3 way)
     {
-        Recover(); chain = 0; Safe = true; rollDir = way; Face(way); roll = .40f; current = null; Play("dodge", .05f, .0001f);
-        Fx.Shade(this, Tone, .42f, .27f, true, .7f, .3f, 0, .045f); Fx.Dust(transform.position, -way * 1.8f, 8);
+        Recover(); chain = 0; evade = -1; Safe = true; rollDir = way; Face(way); roll = .40f; current = null; Play("dodge", .05f, .0001f);
+        Ghosts.Leave(this, 5, 1.9f, .32f); Fx.Dust(transform.position, -way * 1.8f, 8);
     }
 
     /// <summary>A shot meets the dome: it goes back to whoever threw it. seen: how far from its place on the flat floor it is drawn.</summary>
@@ -376,7 +369,7 @@ public partial class Hero : Ranked
 
     void Cast(Fighter foe)
     {
-        Cancel(); Power = 0; chain = 0; guard = -1; roll = 0; asked = false; casting = Safe = true; Caller = this; CalledAt = Time.unscaledTime; called = Time.time; Calls++;
+        Cancel(); Power = 0; chain = 0; guard = evade = -1; roll = 0; asked = false; casting = Safe = true; Caller = this; CalledAt = Time.unscaledTime; called = Time.time; Calls++;
         float far = foe ? Flat(foe.transform.position - transform.position).magnitude : 0;
         switch (job)
         {
@@ -434,10 +427,11 @@ public partial class Hero : Ranked
         if (!Alive)
         {
             // She lies there: thrown to the end, then nothing moves her, neither a step that was begun nor the way back to her place.
-            Down += dt; roll = idle = running = 0; chain = 0; guard = -1; answering = casting = asked = Eager = locked = Safe = false; chosen = prey = null; Calm(); if (!Arena.Fighting) Column = Formation.Of(Place, job);
+            Down += dt; roll = idle = running = 0; chain = 0; guard = evade = -1; answering = casting = asked = Eager = locked = Safe = false; chosen = prey = null; Calm(); if (!Arena.Fighting) Column = Formation.Of(Place, job);
             Tick(Vector3.zero); return;
         }
 
+        if (evade >= 0) { if (!Stunned) { Elude(); return; } evade = -1; }          // lightning may still stop her
         if (roll > 0)
         {
             roll -= dt; Safe = true; Tick(rollDir * Mathf.Lerp(2.5f, 9f, roll / .40f));
