@@ -1,6 +1,8 @@
 """Ships a build to the phones. Only the main session runs it, on the tested and committed state of main:
     python Tools/release.py "What is new" ["another line" ...]
     python Tools/release.py --check         looks whether everything is there, builds nothing
+    python Tools/release.py --deliver "What is new" ...     the file of the last build, signed but not handed out; needs no Unity.
+                                            It commits in the checkout this script lies in, so it also works from another branch.
 It builds that commit in a second, clean copy of the project, signs it, checks it and puts it into the owner's Google Drive, from where they install it by hand.
 If anything fails, the version stays. How it all fits together: RELEASE.md."""
 import ctypes, hashlib, json, os, re, shutil, subprocess, sys, time, urllib.request, zipfile
@@ -14,6 +16,8 @@ NOTES, TOLD = "Assets/Game/Resources/notes.txt", 12
 EDITOR = "C:/Program Files/Unity/Hub/Editor/6000.6.7f1/Editor"
 ANDROID = EDITOR + "/Data/PlaybackEngines/AndroidPlayer"
 TOOLS, JAVA = "E:/JDK-SDK/Android/SDK/build-tools/36.0.0", "E:/JDK-SDK/Java/jdk-17/bin/java.exe"
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\", "/")
+WAITS, COPIES = (0, 2, 4, 8, 16, 30), 3          # seconds before each look at a copy in the drive, a minute in all; so often it is copied
 PACKAGE, KEEP, FREE_GB, MINUTES = "com.herogacha.game", 5, 6, 90
 # What the open window writes by itself. The scene and the stage are built anew in the copy; the assistant in Packages must stay out.
 UNITYS = re.compile(r"^(Assets/Scenes/|Assets/Stage/Arena\.asset|ProjectSettings/|Packages/)|\.meta$")
@@ -214,8 +218,37 @@ def rename(old, new):
             time.sleep(wait)
 
 
+def differs(copy, apk):
+    """What is wrong with a copy, or nothing. The drive can answer with something unfinished for a moment, so it is asked again for about a minute."""
+    want, right = os.path.getsize(apk), sha256(apk)
+    for wait in WAITS:
+        time.sleep(wait)
+        try:
+            size = os.path.getsize(copy)
+            if size != want:
+                why = f"size: {size} instead of {want}"
+            elif (got := sha256(copy)) != right:
+                why = f"checksum: {got[:12]} instead of {right[:12]}, the size is right"
+            else:
+                return ""
+        except OSError as e:
+            why = f"it cannot be read: {e}"
+    return why
+
+
 def same(copy, apk):
-    need(os.path.getsize(copy) == os.path.getsize(apk) and sha256(copy) == sha256(apk), f"the copy in the drive differs from the file: {copy}")
+    why = differs(copy, apk)
+    need(not why, f"the copy in the drive differs, {why}: {copy}")
+
+
+def copy_to(apk, target):
+    for i in range(COPIES):
+        shutil.copyfile(apk, target)
+        why = differs(target, apk)
+        if not why:
+            return
+        print(f"Copy {i + 1} of {COPIES} differs, {why}", flush=True)
+    raise Stop(f"{COPIES} copies in the drive differ from the file, {why}: {target}")
 
 
 def to_drive(apk, version, news):
@@ -228,8 +261,7 @@ def to_drive(apk, version, news):
     need(not os.path.exists(part), f"{part} is left from a release that was cut off; take it away first")
     os.makedirs(part)
     try:
-        shutil.copyfile(apk, f"{part}/HeroGacha-{name}.apk")
-        same(f"{part}/HeroGacha-{name}.apk", apk)
+        copy_to(apk, f"{part}/HeroGacha-{name}.apk")
     except (OSError, Stop):
         shutil.rmtree(part, ignore_errors=True)          # only what was made here a moment ago
         raise
@@ -239,8 +271,7 @@ def to_drive(apk, version, news):
     same(f"{folder}/HeroGacha-{name}.apk", apk)
     latest = DRIVE + "/Latest/HeroGacha.apk"
     os.makedirs(DRIVE + "/Latest", exist_ok=True)
-    shutil.copyfile(apk, latest + ".part")
-    same(latest + ".part", apk)
+    copy_to(apk, latest + ".part")
     rename(latest + ".part", latest)
     same(latest, apk)
     return f"{folder}\n              {latest}"
@@ -255,45 +286,76 @@ def heard(note):
         return False
 
 
+def hand_out(signed, version, news, notes, home, said):
+    """From the signed file to the owner's drive and the commit in this checkout."""
+    entries, size = check(signed, version["build"], version["name"]), os.path.getsize(signed)
+    there = to_drive(signed, version, news)
+    note = publish(signed, version, notes) if link() else None
+    with open(home + "/version.json", "w", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(version, separators=(",", ":")) + "\n")
+    with open(f"{home}/{NOTES}", "w", encoding="utf-8", newline="\n") as f:
+        f.write(notes)
+    print(f"Released {version['name']}: {size / 2**20:.0f} MB, {said}")
+    for kind, part in groups(entries):
+        print(f"  {part / 2**20:6.1f} MB  {kind}")
+    print("  The largest pictures and models: " + COPY + "/Build/contents.txt")
+    print("In the drive: " + there)
+    print("Google uploads both by itself, that can take some minutes.")
+    if note:
+        print("The phones can load it." if heard(note) else "WARNING: the server does not hand it out yet. The file is ready in " + PLACE)
+    git("commit", "-q", "-m", f"Version {version['name']}: {news[0]}\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>", "--", "version.json", NOTES, at=home)
+    print(f"Version and patch notes are committed in {home}. Push main.")
+
+
+def version_in(folder):
+    with open(folder + "/version.json", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def deliver(news):
+    """A file that was built and signed, but did not reach the drive."""
+    version, signed = version_in(COPY), COPY + "/Build/HeroGacha-signed.apk"
+    build = max(version_in(HERE)["build"], newest()) + 1
+    need(version == {"build": build, "name": f"1.{build}"}, f"the last build is {version['name']}, but 1.{build} would be next")
+    commit = git("rev-parse", "HEAD", at=COPY)
+    need(subprocess.run(["git", "-C", MAIN, "merge-base", "--is-ancestor", commit, "main"], capture_output=True).returncode == 0, f"the commit of the build, {commit[:7]}, is not in main")
+    with open(COPY + "/Build/result.txt", encoding="utf-8") as f:
+        said = f.read().strip()
+    need(said.startswith(f"ok {build} "), "the last build did not end well: " + said)
+    need(os.path.exists(signed), f"there is no signed file: {signed}")
+    with open(f"{COPY}/{NOTES}", encoding="utf-8") as f:
+        inside = told(f.read())
+    need(inside and inside[0] == {**version, "lines": news}, "the lines are not the ones inside the game: " + " | ".join(inside[0]["lines"] if inside else []))
+    print(f"Delivering {version['name']}, built from {commit[:7]}, sha256 {sha256(signed)}", flush=True)
+    hand_out(signed, version, news, with_notes(HERE, version, news), HERE, said)
+
+
 def main(args):
     if args == ["--check"]:
         out = missing()
         print("\n".join(out) if out else "Ready to ship.")
         return 1 if out else 0
-    need(1 <= len(args) <= 6 and all(0 < len(a) <= 120 and not a.startswith("-") and not set("<>\n") & set(a) for a in args), "say what is new in one to six lines of at most 120 letters, for players")
+    built = args[:1] == ["--deliver"]
+    news = args[1:] if built else args
+    need(1 <= len(news) <= 6 and all(0 < len(a) <= 120 and not a.startswith("-") and not set("<>\n") & set(a) for a in news), "say what is new in one to six lines of at most 120 letters, for players")
+    if built:
+        deliver(news)
+        return 0
     out = missing()
     need(not out, "\n".join(out))
     commit = git("rev-parse", "HEAD")
-    with open(MAIN + "/version.json", encoding="utf-8") as f:
-        build = max(json.load(f)["build"], newest()) + 1
+    build = max(version_in(MAIN)["build"], newest()) + 1
     version = {"build": build, "name": f"1.{build}"}
     print(f"Building {version['name']} from {commit[:7]}", flush=True)
     began = time.time()
-    notes = with_notes(MAIN, version, args)
+    notes = with_notes(MAIN, version, news)
     fresh_copy(commit, version, notes)
     said = unity()
     raw, signed = COPY + "/Build/HeroGacha.apk", COPY + "/Build/HeroGacha-signed.apk"
     if os.path.exists(signed):
         os.remove(signed)
     sign(raw, signed)
-    entries = check(signed, build, version["name"])
-    size = os.path.getsize(signed)
-    there = to_drive(signed, version, args)
-    note = publish(signed, version, notes) if link() else None
-    with open(MAIN + "/version.json", "w", encoding="utf-8", newline="\n") as f:
-        f.write(json.dumps(version, separators=(",", ":")) + "\n")
-    with open(f"{MAIN}/{NOTES}", "w", encoding="utf-8", newline="\n") as f:
-        f.write(notes)
-    print(f"Released {version['name']}: {size / 2**20:.0f} MB, {(time.time() - began) / 60:.0f} min ({said})")
-    for kind, size in groups(entries):
-        print(f"  {size / 2**20:6.1f} MB  {kind}")
-    print("  The largest pictures and models: " + COPY + "/Build/contents.txt")
-    print("In the drive: " + there)
-    print("Google uploads both by itself, that can take some minutes.")
-    if note:
-        print("The phones can load it." if heard(note) else "WARNING: the server does not hand it out yet. The file is ready in " + PLACE)
-    git("commit", "-q", "-m", f"Version {version['name']}: {args[0]}\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>", "--", "version.json", NOTES)
-    print("Version and patch notes are committed. Push main.")
+    hand_out(signed, version, news, notes, MAIN, f"{(time.time() - began) / 60:.0f} min ({said})")
     return 0
 
 
