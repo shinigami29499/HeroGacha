@@ -23,6 +23,7 @@ public class Autopilot : MonoBehaviour
     string folder;
     int shots, since, turn, ago, until, single;
     bool blown;
+    readonly System.Collections.Generic.Dictionary<string, float> sunk = new();
 
     IEnumerator Run()
     {
@@ -34,6 +35,7 @@ public class Autopilot : MonoBehaviour
             var hero = Hero.One;
             if (hero)
             {
+                sunk.TryGetValue(hero.Showing, out var was); sunk[hero.Showing] = Mathf.Max(was, hero.Sunk);
                 Fighter near = null; float best = 99;
                 foreach (var x in Fighter.All) if (x != hero && x.Alive && Mathf.Abs(x.transform.position.x - hero.transform.position.x) is var d && d < best) { best = d; near = x; }
                 TouchPad.Demo = near && best > 2.2f ? Vector2.right * Mathf.Sign(near.transform.position.x - hero.transform.position.x) : Vector2.zero;
@@ -55,6 +57,7 @@ public class Autopilot : MonoBehaviour
             else if (f > 60 && f % 5 == 0 && shots < 170) { ScreenCapture.CaptureScreenshot($"{folder}/{shots++:000}.png"); }
             yield return null;
         }
+        foreach (var s in sunk) log.WriteLine($"soles below the floor before lifting: {s.Key} {s.Value * 100:0.0} cm");
         File.WriteAllText(folder + "/log.txt", log.ToString());
         Time.captureFramerate = 0;
         TouchPad.Demo = Vector2.zero;

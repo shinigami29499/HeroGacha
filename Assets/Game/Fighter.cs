@@ -53,6 +53,25 @@ public class Fighter : MonoBehaviour
         body.applyRootMotion = false;
         Health = maxHealth;
         row = home; skins = GetComponentsInChildren<SkinnedMeshRenderer>(); place = new MaterialPropertyBlock();
+        // Heel and ball of both shoes, taken from the standing rest pose, where the soles lie on the floor.
+        foreach (var b in new[] { HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, HumanBodyBones.LeftToes, HumanBodyBones.RightToes })
+        {
+            var t = body.GetBoneTransform(b); if (!t) continue;
+            var p = t.position; p.y = transform.position.y; soles.Add((t, t.InverseTransformPoint(p)));
+        }
+    }
+
+    readonly List<(Transform bone, Vector3 at)> soles = new();
+    public float Sunk { get; private set; }           // how far the recorded pose had a sole below the floor, metres
+    public string Showing => current ?? move?.name ?? "";
+
+    /// <summary>The recorded moves were made by another body, so a sole can dip below the floor. The whole body is lifted by exactly that much.</summary>
+    void Stand()
+    {
+        float low = 0;
+        foreach (var (bone, at) in soles) low = Mathf.Min(low, bone.TransformPoint(at).y - transform.position.y);
+        Sunk = -low;
+        if (low < 0) body.GetBoneTransform(HumanBodyBones.Hips).position += Vector3.up * -low;
     }
 
     void OnEnable() => All.Add(this);
@@ -81,6 +100,7 @@ public class Fighter : MonoBehaviour
 
     void LateUpdate()
     {
+        Stand();
         body.SetBool("Mirror", transform.forward.x < 0);
         stretch = Mathf.Lerp(stretch, 0, 1 - Mathf.Exp(-11 * Time.deltaTime));
         // While the picture is frozen on a hit, only the one who was hit trembles.
