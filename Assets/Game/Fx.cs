@@ -193,11 +193,11 @@ public class Fx : MonoBehaviour
     {
         if (!one) return;
         var foot = new Vector3(at.x, .03f, at.z) + away * .15f; at += FollowCam.Near * .35f;
-        bool heavy = weight > 0, cold = Cold(tone), giant = Hits.Newest is { } m && (m.size == Hits.Size.Great || m.form == Hits.Form.Giant); float size = giant ? .80f + .10f * weight : heavy ? .46f : .30f;
+        bool heavy = weight > 0, cold = Cold(tone), giant = Hits.Newest is { } m && (m.size == Hits.Size.Great || m.form == Hits.Form.Giant); float size = giant ? .80f + .10f * weight : heavy ? .46f : .30f, lit = Hits.Newest is { } n ? n.lit : 1;
         one.sparks.transform.SetPositionAndRotation(at, Quaternion.LookRotation(away));
-        one.sparks.Emit(new ParticleSystem.EmitParams { startColor = Warm(tone) }, giant ? 14 : heavy ? 7 : 3);
-        Flakes(at, away, tone, giant ? 22 : heavy ? 9 : 3, size * .3f);
-        if (giant) Blaze.Burst(at, away, 8, size, .46f, cold); else if (heavy) Loose(at, away, 3, size, cold);
+        one.sparks.Emit(new ParticleSystem.EmitParams { startColor = Warm(tone) }, giant ? 14 : Mathf.CeilToInt((heavy ? 7 : 3) * Mathf.Lerp(.4f, 1, lit)));
+        Flakes(at, away, tone, giant ? 22 : Mathf.CeilToInt((heavy ? 9 : 3) * Mathf.Lerp(.4f, 1, lit)), size * .3f);
+        if (giant) Blaze.Burst(at, away, 8, size, .46f, cold); else if (heavy && lit > .25f) Loose(at, away, 3, size * Mathf.Lerp(.7f, 1, lit), cold);
         // No star of light here: only two a second are allowed in the whole picture, so most blows would go without. The sign of every blow is drawn by Hits.
         one.Light(at, tone, heavy ? .9f + .25f * weight : .4f, heavy ? 2.3f + .25f * weight : 1.45f, heavy ? .5f : .25f, heavy ? .3f + .06f * weight : 0);
         if (!cold && heavy) Puffs(at + Vector3.up * size * .3f, giant ? 4 : 1, size * .24f);
@@ -460,14 +460,16 @@ public class Fx : MonoBehaviour
     }
 
     /// <summary>A swung blow draws arcs of fire that end at the fist or foot. roll: where it came from: 0 below, 90 from our side, 180 over the top, -90 from the far side.</summary>
-    public static void Sweep(Fighter f, Vector3 middle, Vector3 tip, float roll, int weight, Color tone) { if (one) one.StartCoroutine(one.Arc(f, middle, tip, roll, weight, Cold(tone))); }
+    public static void Sweep(Fighter f, Vector3 middle, Vector3 tip, float roll, int weight, Color tone) { if (one && Fire_(f) > .02f) one.StartCoroutine(one.Arc(f, middle, tip, roll, weight, Cold(tone))); }
+    /// <summary>How much fire a blow drags behind it: a hero without stacks strikes with bare hands (Hero.Flare).</summary>
+    static float Fire_(Fighter f) => f is Hero h ? h.Flare : 1;
 
     IEnumerator Arc(Fighter f, Vector3 middle, Vector3 tip, float roll, int weight, bool cold)
     {
-        var way = tip - middle; float side = f.Right ? 1 : -1, size = way.magnitude * 1.02f, life = weight > 0 ? .36f : .26f, own = Random.Range(0, 50f); way = way.normalized;
+        var way = tip - middle; float side = f.Right ? 1 : -1, size = way.magnitude * 1.02f, life = weight > 0 ? .36f : .26f, thin = Mathf.Lerp(.25f, 1, Mathf.Sqrt(Fire_(f))), own = Random.Range(0, 50f); way = way.normalized;
         var turn = Quaternion.AngleAxis(roll * side, way) * Along(way, f); var body = f.transform; var from = body.position; int rows = weight > 0 ? 2 : 1;
         Vector3 Spot(float degrees, float r) => middle + turn * new Vector3(Mathf.Cos(degrees * Mathf.Deg2Rad) * r, Mathf.Sin(degrees * Mathf.Deg2Rad) * r, 0);
-        for (int i = 0; i < 1 + weight && i < 3; i++) { float d = -18 - 24 * i; var spot = Spot(d, size * .95f); Blaze.Throw(spot, (spot - middle).normalized * size * .24f, (Spot(d + 40, size) - spot) * .24f, Vector3.up * .3f, size * .055f, .30f, cold, .8f, .03f * i); }
+        for (int i = 0; i < 1 + weight && i < 3; i++) { float d = -18 - 24 * i; var spot = Spot(d, size * .95f); Blaze.Throw(spot, (spot - middle).normalized * size * .24f, (Spot(d + 40, size) - spot) * .24f, Vector3.up * .3f, size * .055f * thin, .30f, cold, .8f, .03f * i); }
         for (float t = 0; t < life; t += Time.deltaTime)
         {
             float a = t / life, go = 1 - (1 - a) * (1 - a); var with = body ? body.position - from : Vector3.zero;
@@ -475,7 +477,7 @@ public class Fx : MonoBehaviour
             {
                 const int n = 24; float head = 5 - 12 * j + 8 * go, far = (weight > 0 ? 125 - 30 * j : 95) * (1 - .70f * go), r = size * (1 - .15f * j) * (1 + .07f * go);
                 for (int k = 0; k < n; k++) P(k, Spot(head - far * k / (n - 1f), r) + with + FollowCam.Near * (.05f - .03f * j));
-                Blaze.Strip(n, size * ((weight > 0 ? .115f : .085f) - .03f * j), .02f + .25f * a, 1, 1 - .2f * j, own + j * 9, Mathf.InverseLerp(.30f, 1, a), cold);
+                Blaze.Strip(n, size * thin * ((weight > 0 ? .115f : .085f) - .03f * j), .02f + .25f * a, 1, 1 - .2f * j, own + j * 9, Mathf.InverseLerp(.30f, 1, a), cold);
             }
             yield return null;
         }
@@ -555,7 +557,7 @@ public class Fx : MonoBehaviour
     public static void Warn(Vector3 at) { if (one) one.StartCoroutine(one.Last(one.flash, Flash, at + FollowCam.Near * .3f, FollowCam.View, .8f, .45f, Color.red, .2f, 1, null, default, 0, .5f)); }
 
     /// <summary>A straight blow drives a lance of fire ahead of fist or foot, two thin flames wind around it.</summary>
-    public static void Thrusts(Fighter f, Vector3 from, Vector3 tip, int weight, bool heavy, Color tone) { if (one) one.StartCoroutine(one.Lance(f, from, tip, heavy ? .90f + .08f * weight : .62f, heavy ? .32f : .22f, Cold(tone))); }
+    public static void Thrusts(Fighter f, Vector3 from, Vector3 tip, int weight, bool heavy, Color tone) { if (one && Fire_(f) is > .02f and var lit) one.StartCoroutine(one.Lance(f, from, tip, (heavy ? .90f + .08f * weight : .62f) * Mathf.Lerp(.2f, 1, Mathf.Sqrt(lit)), heavy ? .32f : .22f, Cold(tone))); }
 
     IEnumerator Lance(Fighter f, Vector3 from, Vector3 tip, float big, float life, bool cold)
     {
