@@ -28,8 +28,8 @@ public partial class Hero
     }
     void Off(Fighter f, Vector3 d) { f.Stagger((d.sqrMagnitude > .0001f ? d.normalized : Aim) * Celeste.SanctuaryPush, Celeste.SanctuaryStun); Holy.Met(this, f.transform.position); }
 
-    /// <summary>A blow or a shot comes. The petals stop it; whoever struck by hand is thrown off.</summary>
-    bool Warded(Fighter by)
+    /// <summary>A blow, a shot or lightning comes (then by is the hero itself). The petals stop it; whoever struck by hand is thrown off.</summary>
+    public bool Warded(Fighter by)
     {
         if (!Sheltered) return false; Texts.Say(this, Texts.Block, Texts.Event); Holy.Met(this, by.transform.position); var d = Flat(by.transform.position - transform.position);
         if (by != this && !by.Safe && d.magnitude < Celeste.SanctuaryWide + .6f) Off(by, d); return true;
@@ -79,6 +79,8 @@ public partial class Hero
     }
     void Hallowed_() { blest = Celeste.BlessTime; beat_ = Celeste.Beat; }
 
+    /// <summary>Only for checks: both lines of the vow are ready again.</summary>
+    public void Renew() => holy = null;
     /// <summary>Only for checks: casts one of her skills now, whatever the rules for using it say.</summary>
     public void Pray(bool ultimate) { if (ultimate) StartCoroutine(Beckon()); else Cover(); }
 }
