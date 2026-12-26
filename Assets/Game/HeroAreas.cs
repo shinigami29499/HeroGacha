@@ -11,17 +11,24 @@ public partial class Hero
         // Dragon Flame and Dragon Wall: a circle where the slam will come down, from the crouch to the impact.
         if (Striking && strike.art == Art.Slam)
         {
-            var at = leap ? Eye : Flat(transform.position + Aim * .5f); if (blow_ == 0) { fan = false; blow_ = leap ? Areas.Show(Areas.Kind.Attack, Areas.Sign.Fire, at, CycloneWide, 0, Areas.Add.Dragons) : Areas.Show(Areas.Kind.Attack, Areas.Sign.Fire, at, SlamWide + (job == Job.Knight ? WallMore : 0), 0, job == Job.Knight ? Areas.Add.Scales : Areas.Add.Dragons); }
-            Areas.Move(blow_, at);
+            var at = Centre; if (blow_ == 0) { fan = false; blow_ = leap ? Areas.Show(Areas.Kind.Attack, Areas.Sign.Fire, at, CycloneWide, 0, Areas.Add.Dragons) : Areas.Show(Areas.Kind.Attack, Areas.Sign.Fire, at, SlamWide + (job == Job.Knight ? WallMore : 0), 0, job == Job.Knight ? Areas.Add.Scales : Areas.Add.Dragons); }
         }
         if (blow_ != 0)
         {
-            if (Striking) { if (fan) Areas.Move(blow_, transform.position, Aim); Areas.Grow(blow_, Mathf.Min(raised / strike.windup, .999f)); }
+            if (Striking) Areas.Grow(blow_, Mathf.Min(raised / strike.windup, .999f));
             else { if (Alive && move != null && landed) Areas.Hit(blow_); else Areas.Drop(blow_); blow_ = 0; }
         }
         // Sanctuary: as long as the petals stand, as wide as they push enemies off.
         if (haven > Mathf.Max(0, shelterHad)) { Areas.Drop(shelter_); shelter_ = Areas.Last(Areas.Kind.Help, Areas.Sign.Light, transform.position, Celeste.SanctuaryTouch, haven, Areas.Add.Petals); }
-        if (shelter_ != 0) { if (Sheltered) Areas.Move(shelter_, transform.position); else { Areas.Drop(shelter_); shelter_ = 0; } } shelterHad = haven;
+        if (shelter_ != 0) { if (!Sheltered) { Areas.Drop(shelter_); shelter_ = 0; } } shelterHad = haven;
+    }
+
+    Vector3 Centre => leap ? Eye : Flat(transform.position + Aim * .5f);          // of the slam
+    /// <summary>Every picture, after everybody has moved (Areas calls it): the markers that go with this hero lie where the hero stands now. Also in the picture in which the blow lands.</summary>
+    public void Follow()
+    {
+        if (blow_ != 0 && Alive && move != null) { if (fan) Areas.Move(blow_, transform.position, Aim); else if (Striking || !leap) Areas.Move(blow_, Centre); }
+        if (shelter_ != 0 && Sheltered) Areas.Move(shelter_, transform.position);
     }
 
     /// <summary>To be called right after the punch of the counter has begun: the fan in front of her. half: half of its angle, degrees. So quick that only the edge is drawn.</summary>
