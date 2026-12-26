@@ -33,11 +33,11 @@ public static class BallCheck
                 log.WriteLine($"ball, {(far == 0 ? "near" : "far")}, {names[place]}:{all}; height at most {worst * 100:0.0} % off that of a true ball {Say(worst <= Allowed && whole)}"); for (int i = 0; i < 3; i++) yield return null;
             }
 
-            // From the first to the last row or column in which something is new, near the place of the ball. Bloom around it is too weak to count.
+            // From the middle of the ball outwards to the last row or column in which something is new; behind a gap it is something else. Bloom around it is too weak to count.
             int Side(Unity.Collections.NativeArray<byte> now, byte[] was, bool across, Vector3 mid, float near)
             {
-                int x0 = Mathf.Max(0, (int)(mid.x - near)), x1 = Mathf.Min(w, (int)(mid.x + near)), y0 = Mathf.Max(0, (int)(mid.y - near)), y1 = Mathf.Min(h, (int)(mid.y + near)), first = -1, last = -1; for (int a = across ? x0 : y0; a < (across ? x1 : y1); a++) { int many = 0; for (int b = across ? y0 : x0; b < (across ? y1 : x1) && many < 3; b++) { int p = across ? b * w + a : a * w + b, i = p * 3; if (!moves[p] && Mathf.Abs(now[i] - was[i]) + Mathf.Abs(now[i + 1] - was[i + 1]) + Mathf.Abs(now[i + 2] - was[i + 2]) > 110) many++; } if (many >= 3) { if (first < 0) first = a; last = a; } }
-                return first < 0 ? 0 : last - first + 1;
+                int x0 = Mathf.Max(0, (int)(mid.x - near)), x1 = Mathf.Min(w, (int)(mid.x + near)), y0 = Mathf.Max(0, (int)(mid.y - near)), y1 = Mathf.Min(h, (int)(mid.y + near)), from = across ? x0 : y0, to = across ? x1 : y1, start = (int)(across ? mid.x : mid.y), first = start, last = start, gap = (int)(near * .06f); bool New(int a) { int many = 0; for (int b = across ? y0 : x0; b < (across ? y1 : x1) && many < 3; b++) { int p = across ? b * w + a : a * w + b, i = p * 3; if (!moves[p] && Mathf.Abs(now[i] - was[i]) + Mathf.Abs(now[i + 1] - was[i + 1]) + Mathf.Abs(now[i + 2] - was[i + 2]) > 110) many++; } return many >= 3; }
+                for (int a = start; a < to && a - last <= gap; a++) if (New(a)) last = a; for (int a = start; a >= from && first - a <= gap; a--) if (New(a)) first = a; return last - first + 1;
             }
         }
         UnityEngine.Object.Destroy(photo); FollowCam.Wide = 0; Fx.Paused = paused; Hero.Auto = auto; Hero.Plain = plain; Weather.Set(sky); for (int i = 0; i < 10; i++) yield return null;

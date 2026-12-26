@@ -108,7 +108,7 @@ public class Tumble
         switch (Now)
         {
             case Part.Reels:
-                goal = Swaying(a); nod = new Vector3(18 + 12 * Mathf.Sin(a - .9f), 42 + 10 * Mathf.Sin(a * .5f), 24 * Mathf.Cos(a - .9f)); Follow(goal, nod, 1, 9, dt); Feet(dt); break;
+                goal = Swaying(a); nod = new Vector3(25 + 10 * Mathf.Sin(a - .9f), 42 + 10 * Mathf.Sin(a * .5f), 24 * Mathf.Cos(a - .9f)); Follow(goal, nod, 1, 9, dt); Feet(dt); break;
             case Part.Flies:
             {
                 float u = Mathf.Clamp01(Time_ / Air); goal = Pose.Mix(from, Thrown, Ease(Time_ / .20f)); if (arc > 0) lift += arc * 4 * u * (1 - u); nod = new Vector3(18, 30, 6); Follow(goal, nod, 0, 30, dt); break;
@@ -242,8 +242,8 @@ public partial class Fighter
 
         float t = freeze > 0 ? 0 : dt; beat += dt; hurting += t;
         bool up = tumble.Step(Dizzy, flying || tossed > 0, true, t); if (tumble.Now != Tumble.Part.Reels) stun = up ? Mathf.Max(0, dizzy) : Mathf.Max(stun, .5f);          // may act again from here on
-        // Off the feet a blow only jerks the body a little, or the flinch would lift it off the floor and whip the head about.
-        if (tumble.Now is Tumble.Part.Flies or Tumble.Part.Lies or Tumble.Part.Rises) jolting = Vector3.ClampMagnitude(jolting, Jolt * Quick * 2.72f * .3f);
+        // Dizzy or off the feet a blow only jerks the body a little, or the flinch would throw the face up to the sky, lift the body off the floor and whip the head about.
+        jolting = Vector3.ClampMagnitude(jolting, Jolt * Quick * 2.72f * .3f);
         tumble.Show(lift, t); posed = facing = 1; pose = tumble.Shown; if (up) tumble.Clear(); return true;
     }
 }
