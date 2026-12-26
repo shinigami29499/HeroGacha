@@ -115,13 +115,13 @@ public partial class Hero : Ranked
     /// <summary>A round begins again: she is as she was at its beginning. No life: she had already fallen and lies there.</summary>
     public void Resume(float life, float power) { Power = power; if (life > 0) { Leave(life); return; } Lie(); }
 
-    /// <summary>Every blow against her comes here first: an open dome stops it, else she may step aside, else skill 2 may save her.</summary>
+    /// <summary>Every blow against her comes here first: an open dome stops it, else she may step aside, else skill 2 may save her. Whoever is stunned can do neither; a dome that already stands still stops it.</summary>
     protected override bool Parry(Fighter by, Strike s, Vector3 point)
     {
         if (Warded(by)) return true;
-        if (guard < 0 && !Plain && !casting)
+        if (guard < 0 && !Plain && !casting && !Stunned)
         {
-            if (!Stunned && Random.value < Kit.evade) { Slip(by); return true; }
+            if (Random.value < Kit.evade) { Slip(by); return true; }
             if (!Can(Kit.Active)) { }
             else if (Wait <= 0 && Kit.second == Kit.Second.Slip) { Wait = Kit.rest; Slip(by); return true; }
             else if (Wait <= 0 && Kit.second == Kit.Second.Dome) Raise(by);
@@ -139,8 +139,8 @@ public partial class Hero : Ranked
     /// <summary>A thrown star is about to hit her.</summary>
     public void Shot(Fighter by)
     {
-        if (!Alive || Safe || Guarding || Sheltered || Plain || casting) return;
-        if (!Stunned && Random.value < Kit.evade) Slip(by); else if (Wait <= 0 && Kit.second == Kit.Second.Dome && Can(Kit.Active)) Raise(by);
+        if (!Alive || Safe || Guarding || Sheltered || Plain || casting || Stunned) return;
+        if (Random.value < Kit.evade) Slip(by); else if (Wait <= 0 && Kit.second == Kit.Second.Dome && Can(Kit.Active)) Raise(by);
     }
 
     /// <summary>In close combat every skill can be used, unless it says no.</summary>

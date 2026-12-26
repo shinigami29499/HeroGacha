@@ -533,6 +533,20 @@ public class Autopilot : MonoBehaviour
             bool still = true; var end = h.transform.position; float jerk = 0; for (int i = 0; i < 8 && still; i++) { yield return null; still = !h.Safe && !h.Striking && !h.Stunned; if (still) jerk = Mathf.Max(jerk, Gap(h.transform.position, end) / Mathf.Max(.001f, Time.deltaTime)); end = h.transform.position; }
             log.WriteLine($"{name}, {friends} friends and {foes} enemies looked at, {close.Count} pressed against: in {seconds:0.00} s hero slid {slid:0.000} m, dome {dome:0.000} m {Say(slid < .02f && dome < .02f && seconds > .5f)}; {inside} inside at the end, longest {longest:0.00} s {Say(inside == 0)}; others moved at most {jump:0.0} m/s {Say(jump < 12)}; afterwards at most {jerk:0.0} m/s {Say(jerk < 9)}");
         }
+        // Stunned means unable to act: skill 2 is ready, a blow and a star come, and it does not save the hero. Right after the stun it does.
+        foreach (var h in Hero.Team.ToArray())
+        {
+            if (h.Kit.second is not (Kit.Second.Dome or Kit.Second.Slip)) continue; string said = "not tried"; Foe Near_() { foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) return x; return null; }
+            void Blow(Foe by) => h.Hurt(by, new Fighter.Strike { damage = .1f, force = .01f, push = 0 }, h.transform.position + Vector3.up * .8f);
+            for (float from = Time.time; said == "not tried" && Time.time - from < 25;)
+            {
+                Nurse(); yield return null; var by = Near_(); if (!by || !h.Alive || h.Wait > 0 || h.Guarding || h.Casting || h.Safe || h.Stunned || h.Carried || h.Sheltered) continue;
+                h.Stagger(Vector3.zero, 1); float life = h.Health; Blow(by); bool saved = h.Guarding || h.Wait > 0; if (saved) { said = "CAME with the blow, WRONG"; break; } if (h.Health >= life) continue; h.Shot(by); bool held = h.Stunned && !h.Guarding && h.Wait <= 0; while (h.Alive && h.Stunned && !h.Safe) { Nurse(); held &= !h.Guarding && h.Wait <= 0; yield return null; }
+                bool after = false; for (float t = 0; t < 2 && !after; t += Time.deltaTime) { Nurse(); by = Near_(); if (by && !h.Stunned && !h.Safe && !h.Guarding) Blow(by); after = h.Wait > 0; if (!after) yield return null; }
+                if (held && !after) continue; said = $"{(held ? "did not come" : "CAME")} {Say(held)}, came with a blow after the stun {Say(after)}";
+            }
+            log.WriteLine($"skill 2 of the {h.job.ToString().ToLower()} while stunned: {said}");
+        }
         // One body between two who stand firm.
         {
             var a = Hero.Team.Find(x => x.job == Job.Warrior); var b = Hero.Team.Find(x => x.job == Job.Knight); string said = "not tried";
