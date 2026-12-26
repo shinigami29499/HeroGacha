@@ -322,6 +322,8 @@ public static class Setup
         foreach (var b in go.GetComponentsInChildren<Rigidbody>(true)) UnityEngine.Object.DestroyImmediate(b);
         // The blush needs soft see-through edges, which this shader does not draw: it came out as hard stripes.
         foreach (var r in go.GetComponentsInChildren<Renderer>(true)) if (r.name == "cheek") r.gameObject.SetActive(false);
+        // Two bodies on one skeleton: "Body" is the simple one for fights, "Full" the complete one for close-ups. Enemies only have the simple one.
+        foreach (var r in go.GetComponentsInChildren<Renderer>(true)) if (r.name == "Full") { if (foe) { UnityEngine.Object.DestroyImmediate(r.gameObject); break; } r.gameObject.SetActive(false); }
         foreach (var r in go.GetComponentsInChildren<Renderer>(true))
             r.sharedMaterials = r.sharedMaterials.Select(old =>
             {
@@ -403,7 +405,7 @@ public static class Setup
 
         var game = new GameObject("Game");
         game.AddComponent<TouchPad>();
-        var fx = game.AddComponent<Fx>(); fx.glow = Mat("Glow", "Game/Glow", _ => { }); fx.rock = Mat("Rock", "Game/Rock", _ => { }); fx.cel = Mat("Cel", "Game/Cel", _ => { }); fx.fire = Mat("Fire", "Game/Puff", m => m.SetFloat("_Heat", 1)); fx.smear = Mat("Smear", "Game/Smear", _ => { }); fx.soft = Mat("Soft", "Game/Soft", _ => { }); fx.puff = Mat("Puff", "Game/Puff", _ => { });
+        var fx = game.AddComponent<Fx>(); fx.glow = Mat("Glow", "Game/Glow", _ => { }); fx.rock = Mat("Rock", "Game/Rock", _ => { }); fx.cel = Mat("Cel", "Game/Cel", _ => { }); fx.fire = Mat("Fire", "Game/Puff", m => { m.SetFloat("_Heat", 1); m.SetFloat("_Lump", .13f); }); fx.dome = Mat("Dome", "Game/Dome", _ => { }); fx.soft = Mat("Soft", "Game/Soft", _ => { }); fx.puff = Mat("Puff", "Game/Puff", m => m.SetFloat("_Lump", .05f));
         game.AddComponent<Arena>().foe = foe;
 
         const string path = "Assets/Scenes/Fight.unity";

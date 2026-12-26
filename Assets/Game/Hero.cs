@@ -9,17 +9,17 @@ public class Hero : Fighter
     // Every blow travels: it drives the enemy back and she presses after. Ends in the MMA kick.
     static readonly Strike[] Combo =
     {
-        new() { name = "hit1", windup = .15f, hold = .07f, recover = .26f, damage = 7,  freeze = .06f, push = 4.2f, step = .7f, follow = 1.6f },
-        new() { name = "hit9", windup = .26f, hold = .09f, recover = .28f, damage = 8,  freeze = .07f, push = 4.6f, step = 1,   follow = 1.8f, flow = true },
-        new() { name = "hit7", windup = .28f, hold = .12f, recover = .28f, damage = 10, freeze = .09f, push = 4.6f, step = 1.1f, follow = 1.2f, flow = true, low = true, hop = .14f },
-        new() { name = "hit8", windup = .27f, hold = .12f, recover = .3f,  damage = 10, freeze = .09f, push = 4.4f, step = .9f, follow = 1.6f, flow = true },
-        new() { name = "hit5", windup = .30f, hold = .26f, recover = .50f, damage = 20, freeze = .17f, push = 6.5f, step = .9f, heavy = true, weight = 2 },
+        new() { name = "hit1", windup = .16f, hold = .06f, recover = .24f, damage = 7,  freeze = .10f, push = 4.2f, step = .7f, follow = 1.6f },
+        new() { name = "hit9", windup = .25f, hold = .07f, recover = .28f, damage = 8,  freeze = .12f, push = 4.6f, step = 1,   follow = 1.8f, flow = true },
+        new() { name = "hit7", windup = .27f, hold = .08f, recover = .28f, damage = 10, freeze = .15f, push = 4.6f, step = 1.1f, follow = 1.2f, flow = true, low = true, hop = .14f },
+        new() { name = "hit8", windup = .27f, hold = .08f, recover = .3f,  damage = 10, freeze = .15f, push = 4.4f, step = .9f, follow = 1.6f, flow = true },
+        new() { name = "hit5", windup = .32f, hold = .20f, recover = .46f, damage = 20, freeze = .25f, push = 6.5f, step = .9f, heavy = true, weight = 2 },
     };
     // The same, from the third blow on, while the stick points at the enemy: kicks.
     static readonly Strike[] Kicks =
     {
-        new() { name = "hit6", windup = .22f, hold = .13f, recover = .36f, damage = 11, freeze = .09f, push = 5, step = .9f, follow = 1.4f },
-        new() { name = "hit4", windup = .28f, hold = .2f, recover = .4f, damage = 13, freeze = .13f, push = 6, step = 1, follow = 2 },
+        new() { name = "hit6", windup = .24f, hold = .10f, recover = .36f, damage = 11, freeze = .14f, push = 5, step = .9f, follow = 1.4f },
+        new() { name = "hit4", windup = .28f, hold = .14f, recover = .4f, damage = 13, freeze = .19f, push = 6, step = 1, follow = 2 },
         Combo[4],
     };
     // Hit while running: she flies in with the knee.
@@ -32,11 +32,11 @@ public class Hero : Fighter
         new() { name = "hit2", windup = .07f, recover = .2f, damage = 5, freeze = .04f, push = .6f, weight = 1 },
         new() { name = "hit7", windup = .16f, recover = .2f, damage = 6, freeze = .05f, push = 1, weight = 1, flow = true, low = true, hop = .08f },
         new() { name = "hit8", windup = .14f, recover = .2f, damage = 6, freeze = .05f, push = 1, weight = 1, flow = true },
-        new() { name = "hit3", windup = .32f, hold = .3f, recover = .6f, damage = 25, freeze = .24f, push = 7.5f, heavy = true, weight = 3, art = Art.Phoenix },
+        new() { name = "hit2", windup = .40f, hold = .34f, recover = .6f, damage = 25, freeze = .34f, push = 7.5f, step = .8f, heavy = true, weight = 3, art = Art.Phoenix },
     };
 
     // After a block or a dodge at the last moment. A counter move of its own (hit5) is used as soon as there is one.
-    static readonly Strike Counter = new() { name = "hit3", windup = .22f, hold = .24f, recover = .5f, damage = 28, freeze = .22f, push = 7, heavy = true, weight = 2 };
+    static readonly Strike Counter = new() { name = "hit3", windup = .26f, hold = .20f, recover = .5f, damage = 28, freeze = .30f, push = 7, heavy = true, weight = 2 };
 
     // Moves of fire. Hit during a dodge: a crescent flies ahead. Hit while blocking: the floor breaks open in front of her.
     static readonly Strike WaveKick = new() { name = "hit6", windup = .2f, hold = .18f, recover = .4f, damage = 9, freeze = .05f, push = 4, heavy = true, stay = true, weight = 1, art = Art.Wave };
@@ -60,7 +60,7 @@ public class Hero : Fighter
 
     public bool CanCounter => open > 0 && prey && prey.Alive;
     public bool Guarding => guard >= 0 && Alive;
-    public static int Blocks, Dodges, Counters;       // for the checks
+    public static int Blocks, Dodges, Counters, Deflects;       // for the checks
 
     protected override bool Parry(Fighter by, Strike s, Vector3 point)
     {
@@ -73,10 +73,18 @@ public class Hero : Fighter
         Fx.Block(point, by.transform.position.z, away, perfect); Fx.Dust(transform.position, away, 5);
         FollowCam.Kick(perfect ? .2f : .1f);
         if (perfect) Fx.Slow(.35f, .3f);
-        by.Stagger(-away * (perfect ? 2.5f : 1.2f), perfect ? 1.5f : .8f);        // whoever is blocked is stunned, longer after a perfect block
+        by.Stagger(-away * (perfect ? 5 : 3.6f), perfect ? 1.5f : .8f);        // whoever is blocked is stunned, longer after a perfect block
         prey = by; open = perfect ? 1.4f : .75f; Blocks++;
         Power = Mathf.Min(1, Power + (perfect ? .2f : .08f));
         return true;
+    }
+
+    /// <summary>A shot meets the dome: it goes back to whoever threw it.</summary>
+    public void Deflect(Fighter by, Vector3 point)
+    {
+        bool perfect = guard < Perfect * 1.5f; var away = Vector3.right * Mathf.Sign(transform.position.x - point.x);
+        Shove(away * 1.2f, .07f); Fx.Block(point, transform.position.z, away, perfect); Fx.Slow(.4f, .16f); FollowCam.Kick(.16f);
+        prey = by; Deflects++; Power = Mathf.Min(1, Power + .15f);
     }
 
     protected override void Struck(Strike s)
@@ -189,6 +197,7 @@ public class Hero : Fighter
             Cancel(); chain = 0; guard = 0; free = true; current = null;
             var foe = Nearest(4); if (foe) Face(foe.transform.position - transform.position);
             Fx.Shield(this);
+            foreach (var f in All) if (f is Foe && Mathf.Abs(f.transform.position.x - transform.position.x) < 1.35f) f.Nudge(Vector3.right * (Mathf.Sign(f.transform.position.x - transform.position.x) * 4));       // the growing dome pushes them off
         }
         if (guard >= 0 && wish > 0 && rest <= 0) { wish = -1; guard = -1; rest = 1.6f; chain = 0; Attack(LavaKick); return; }
         if (guard >= 0)
@@ -225,11 +234,16 @@ public class Hero : Fighter
         if (dir.sqrMagnitude > .02f) won = false;
     }
 
-    /// <summary>Before the last punch of the finisher time slows and the phoenix rises.</summary>
-    void Call()
+    /// <summary>Before the last punch of the finisher: a close-up of her complete body, the phoenix rises behind her, then back to the fight and the blow.</summary>
+    void Call() => StartCoroutine(Scene());
+
+    System.Collections.IEnumerator Scene()
     {
-        Fx.Slow(.36f, .6f);
-        Fx.Phoenix(transform.position - transform.forward * .5f, transform.position.z, transform.forward.x * 1.7f, .84f, Tone);
+        const float seconds = .95f; float side = Mathf.Sign(transform.forward.x);
+        Fine(true); Fx.Slow(.12f, seconds); FollowCam.Close(this, seconds);
+        Fx.Phoenix(transform.position - transform.forward * .35f, transform.position.z, side * 2f, seconds + .30f, Tone);
+        for (float t = 0; t < seconds + .15f && Alive; t += Time.unscaledDeltaTime) yield return null;
+        Fine(false);
     }
 
     /// <summary>Only for checks: the finisher is ready.</summary>

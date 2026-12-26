@@ -141,6 +141,13 @@ public class TouchPad : MonoBehaviour
         text.fontSize = Mathf.RoundToInt(2.6f * Unit);
         var hero = Hero.One;
         if (!hero) return;
+        if (FollowCam.Closeup > .02f)
+        {
+            // Close-up: no buttons, only two dark bars that slide in.
+            float bar = Screen.height * .11f * Mathf.Min(1, FollowCam.Closeup * 1.15f); GUI.color = Color.black;
+            GUI.DrawTexture(new Rect(0, 0, Screen.width, bar), Texture2D.whiteTexture); GUI.DrawTexture(new Rect(0, Screen.height - bar, Screen.width, bar), Texture2D.whiteTexture); GUI.color = Color.white;
+            return;
+        }
         for (int i = 0; i < 4; i++)
         {
             bool ready = i != 2 || hero.Power >= 1;

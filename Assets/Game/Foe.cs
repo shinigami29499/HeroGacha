@@ -14,6 +14,10 @@ public class Foe : Fighter
         new() { name = "hit8", windup = .54f, hold = .12f, recover = .65f, damage = 10, freeze = .09f, push = 4.5f, flow = true },
         new() { name = "hit7", windup = .6f, hold = .12f, recover = .7f, damage = 11, freeze = .1f, push = 5, flow = true, low = true, hop = .1f },
     };
+    // From further away they throw a turning star.
+    static readonly Strike Throw = new() { name = "hit3", windup = .6f, hold = .12f, recover = .6f, damage = 0, stay = true, art = Art.Wave };
+    static readonly Strike Star = new() { damage = 8, freeze = .1f, push = 3.6f }, Back = new() { damage = 18, freeze = .16f, push = 5.5f, heavy = true, weight = 1 };
+    float shoot = 4; static float quiet;              // seconds until the next throw; no two at once
     int blow = -1; float guard, tired;                // next blow; seconds the arms stay up; seconds until the next block
     public static int Guards;                         // for the checks
 
@@ -21,7 +25,7 @@ public class Foe : Fighter
 
     float wait = 1.5f, down;
 
-    protected override void Awake() { base.Awake(); Left++; Seen = true; wait = Random.Range(1f, 3f); }
+    protected override void Awake() { base.Awake(); Left++; Seen = true; wait = Random.Range(1f, 3f); shoot = Random.Range(3f, 7f); quiet = 0; }
     void OnDestroy() { if (Alive) Left--; }
 
     protected override void OnHurt()
@@ -43,8 +47,33 @@ public class Foe : Fighter
         return true;
     }
 
+    /// <summary>Throws a star at her.</summary>
+    public void Shoot() { shoot = Random.Range(4.5f, 8f); quiet = Time.time + 2; if (!Alive || Stunned) return; Fx.Warn(transform.position + Vector3.up * 1.5f); Cancel(); target = null; Begin(Throw); }
+
+    protected override void Struck(Strike s) { if (s.art == Art.Wave) Hero.One.StartCoroutine(Fly(this)); }
+
+    static System.Collections.IEnumerator Fly(Foe by)
+    {
+        var hero = Hero.One; float way = Mathf.Sign(by.transform.forward.x), row = hero.transform.position.z - .1f; bool back = false; var tone = by.Tone; var met = new System.Collections.Generic.HashSet<Fighter>();
+        var at = new Vector3(by.transform.position.x + way * .6f, .92f, by.transform.position.z);
+        for (float t = 0; t < 1.6f && by; t += Time.deltaTime)
+        {
+            at.x += way * (back ? 13 : 7.5f) * Time.deltaTime; at.z = Mathf.MoveTowards(at.z, back ? by.transform.position.z : row, 3 * Time.deltaTime);
+            Fx.Dart(at, way, tone);
+            float to = hero.transform.position.x - at.x;
+            if (!back && hero.Alive && to * way > -.3f && Mathf.Abs(to) < (hero.Guarding ? 1.15f : .35f))
+            {
+                if (hero.Guarding) { hero.Deflect(by, at); back = true; way = -way; tone = Color.red; t = 0; }
+                else if (!hero.Safe) { hero.Hurt(by, Star, at); yield break; }
+            }
+            if (back) foreach (var f in All.ToArray()) if (f is Foe && f.Alive && !met.Contains(f) && Mathf.Abs(f.transform.position.x - at.x) < .4f && Mathf.Abs(f.transform.position.z - at.z) < .8f) { met.Add(f); f.Hurt(hero, Back, at); if (f == by) yield break; }
+            yield return null;
+        }
+    }
+
     void Update()
     {
+        shoot -= Time.deltaTime;
         guard -= Time.deltaTime; tired -= Time.deltaTime;
         if (!Alive) 
         {
@@ -80,6 +109,7 @@ public class Foe : Fighter
             s.step = Mathf.Clamp(far - set.Find(s.name).reach - .22f, 0, 1.7f);
             Begin(s); return;
         }
+        if (hero.Alive && far is > 2.2f and < 5.5f && shoot <= 0 && Time.time > quiet) { Shoot(); return; }
         row = home;
         Play(walk.sqrMagnitude > 2 ? "run" : !hero.Alive && Has("win") ? "win" : "idle", .15f);
     }

@@ -1,7 +1,7 @@
 // Round balls of smoke and fire: light and shadow in plain colours, a dark edge, boiling outline; they are eaten away at the end. Colour alpha: life left; _Heat: starts as fire.
 Shader "Game/Puff"
 {
-    Properties { _Heat ("Fire", Range(0,1)) = 0 }
+    Properties { _Heat ("Fire", Range(0,1)) = 0 _Lump ("Lumps, metres", Float) = .06 }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="TransparentCutout" "Queue"="AlphaTest+10" }
@@ -13,12 +13,12 @@ Shader "Game/Puff"
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Noise.hlsl"
-            half _Heat;
+            half _Heat, _Lump;
             struct V { float4 p : SV_POSITION; float3 n : TEXCOORD0; float3 w : TEXCOORD1; half4 c : COLOR; };
             V vert(float4 p : POSITION, float3 n : NORMAL, half4 c : COLOR)
             {
                 V o; o.w = TransformObjectToWorld(p.xyz); o.n = normalize(TransformObjectToWorldNormal(n));
-                o.w += o.n * (Noise(o.w.xy * 6 + o.w.z * 5) - .4) * .16 * (1 + _Heat); o.p = TransformWorldToHClip(o.w); o.c = c; return o;
+                o.w += o.n * (abs(Noise(o.n.xy * 2.6 + o.n.z * 1.9 + floor(o.w.z * 2)) - .5) * 2.4 - .5) * _Lump; o.p = TransformWorldToHClip(o.w); o.c = c; return o;
             }
             half4 frag(V i) : SV_Target
             {

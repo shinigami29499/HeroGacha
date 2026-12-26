@@ -9,7 +9,11 @@ public class FollowCam : MonoBehaviour
     public static Vector3 Side(Vector3 p, float row) => new(p.x, p.y, row);
 
     static readonly int Pan = Shader.PropertyToID("_Pan");
-    static float shake, push, roll;
+    static float shake, push, roll, close, closing; static Fighter star;      // close: 0 the fight .. 1 her face; closing: seconds the close-up lasts
+    public static float Closeup => close;
+
+    /// <summary>Goes up to a fighter for a moment.</summary>
+    public static void Close(Fighter f, float seconds) { star = f; closing = seconds; }
     float x;
 
     /// <summary>A blow shakes the picture; a heavy one also pushes in and tilts it.</summary>
@@ -21,7 +25,7 @@ public class FollowCam : MonoBehaviour
 
     Camera lens;
 
-    void Awake() { shake = push = roll = 0; lens = GetComponent<Camera>(); lens.fieldOfView = 2 * Mathf.Atan(High / 2 / Away) * Mathf.Rad2Deg; }
+    void Awake() { shake = push = roll = close = closing = 0; lens = GetComponent<Camera>(); lens.fieldOfView = 2 * Mathf.Atan(High / 2 / Away) * Mathf.Rad2Deg; }
 
     void LateUpdate()
     {
@@ -33,10 +37,13 @@ public class FollowCam : MonoBehaviour
         x = Mathf.Lerp(x, me + lean, 1 - Mathf.Exp(-6 * dt));
         shake *= Mathf.Exp(-9 * dt);
         push *= Mathf.Exp(-4.5f * dt); roll *= Mathf.Exp(-5 * dt);
+        // A cut in, a slow drift closer, a quick way back.
+        closing -= dt; close = closing > 0 && star ? Mathf.Max(close, .86f) + (1 - Mathf.Max(close, .86f)) * (1 - Mathf.Exp(-2.5f * dt)) : Mathf.MoveTowards(close, 0, dt * 9);
         var jolt = Random.insideUnitCircle * shake * .3f;
-        float near_ = lens.nearClipPlane, away = Away - push * 1.1f, half = High / 2 / Away, low = (Middle - Eye) / Away, wide = half * lens.aspect;
+        float near_ = lens.nearClipPlane, away = Mathf.Lerp(Away - push * 1.1f, 2.25f, close), half = High / 2 / Away, low = Mathf.Lerp((Middle - Eye) / Away, 0, close), wide = half * lens.aspect;
         lens.projectionMatrix = Matrix4x4.Frustum(-wide * near_, wide * near_, (low - half) * near_, (low + half) * near_, near_, lens.farClipPlane);
         Shader.SetGlobalVector(Pan, new Vector4(x + jolt.x, jolt.y, High / 2 * lens.aspect, High / 2));       // the painted sky moves with it
-        transform.SetPositionAndRotation(new Vector3(x + jolt.x, Eye + jolt.y - push * .1f, -away), Quaternion.Euler(0, 0, roll * .6f));
+        var face = star ? star.transform.position + new Vector3(Mathf.Sign(star.transform.forward.x) * .22f, 1.12f, 0) : Vector3.zero;
+        transform.SetPositionAndRotation(new Vector3(Mathf.Lerp(x, face.x, close) + jolt.x, Mathf.Lerp(Eye - push * .1f, face.y, close) + jolt.y, Mathf.Lerp(0, face.z, close) - away), Quaternion.Euler(0, 0, roll * .6f + (star ? -5 * Mathf.Sign(star.transform.forward.x) : 0) * close));
     }
 }

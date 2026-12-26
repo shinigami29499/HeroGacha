@@ -1,5 +1,5 @@
 // Effects as solid bodies: plain hard colours, dark ink inside, eaten away instead of faded. They stand in the room, so they pass behind and in front of the fighters.
-// _Burst: age 0..1, shape, kind (0 swing, 1 spikes, 2 shock ring, 3 fire column, 4 feathers of the phoenix, 5 shield, 6 plain facets), 1 = the swing flies as a whole; for the shield: flash of a blow
+// _Burst: age 0..1, shape, kind (0 swing, 1 spikes, 2 shock ring, 3 fire column, 4 feathers of the phoenix, 5 ribbon of wind, 6 plain facets, 7 flames along an edge), 1 = the swing flies as a whole; for the ribbon: how hot
 Shader "Game/Cel"
 {
     SubShader
@@ -49,14 +49,14 @@ Shader "Game/Cel"
                 {
                     float n = Noise(float2(x * 13 + s, y * 3.2 - a * 8)) * .6 + Noise(float2(x * 31 + s, y * 8 - a * 15)) * .4;
                     float heat = 1.18 - y * 1.05 - a * a * 1.05 + (n - .5) * 1.9 * (.45 + y); clip(heat - .22);
-                    c = heat > .95 ? _Core.rgb + .6 : heat > .62 ? _Core.rgb : heat > .38 ? _Edge.rgb * 1.1 : heat > .28 ? deep : ink;
+                    c = heat > .95 ? _Core.rgb + .6 : heat > .70 ? _Core.rgb : heat > .52 ? lerp(_Edge.rgb, _Core.rgb, .42) : heat > .38 ? _Edge.rgb * 1.05 : heat > .28 ? deep : ink;
                 }
                 else if (_Burst.z < 4.5)
                 {
                     float n = Noise(float2(x * 3 + s, y * 4 - _Time.y * 5)), out_ = saturate(a * 3.2 - 2.2); half side = abs(x - .5) * 2;
                     clip(saturate(a * 7) * 1.3 - y * (1 - _Burst.w) + _Burst.w); clip(n + 1.02 - y * .25 - out_ * 1.5); clip(1.02 - y - (n - .5) * .35);
                     float heat = 1.12 - y * .92 - side * .28 + (n - .5) * .5;
-                    c = heat > .82 ? _Core.rgb + .55 : heat > .50 ? _Core.rgb : heat > .20 ? _Edge.rgb : deep;
+                    c = heat > .82 ? _Core.rgb + .55 : heat > .56 ? _Core.rgb : heat > .40 ? lerp(_Edge.rgb, _Core.rgb, .42) : heat > .20 ? _Edge.rgb : deep;
                     c = side > .80 && y > .12 ? ink : side < .07 && y > .2 && y < .8 ? deep : c;
                 }
                 else if (_Burst.z < 5.5)
@@ -64,6 +64,11 @@ Shader "Game/Cel"
                     float n = Noise(float2(x * 9 + s, y * 3 - _Time.y * 3)); half ends = 1 - pow(abs(x * 2 - 1), 3);
                     clip(a * 1.02 - abs(x * 2 - 1)); clip(y - lerp(.62, .12, _Burst.w) - n * .3);
                     c = y > .90 ? _Core.rgb + .7 : y > .78 ? _Core.rgb : y > .5 ? _Edge.rgb : y > .36 ? deep : ink; c = _Burst.w > .55 ? _Core.rgb + .9 : c;
+                }
+                else if (_Burst.z > 6.5)
+                {
+                    float n = Noise(float2(x * 15 + s, y * 1.5 - _Time.y * 2.6)) * .62 + Noise(float2(x * 33 + s, y * 3 - _Time.y * 4.6)) * .38, high = (n * 1.7 - .42) * a, heat = (high - y) / max(high, .001);
+                    clip(high - y); c = heat > .80 ? _Core.rgb + .5 : heat > .52 ? _Core.rgb : heat > .32 ? lerp(_Edge.rgb, _Core.rgb, .42) : heat > .10 ? _Edge.rgb : deep;
                 }
                 else { float turn = dot(normalize(i.n), float3(.5, .62, -.6)); c = turn > .55 ? _Core.rgb + .5 : turn > .05 ? _Core.rgb : _Edge.rgb * .6; }
                 return half4(lerp(c, 1, _Impact), 1);
