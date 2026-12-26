@@ -16,6 +16,7 @@ Shader "Game/Cel"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Noise.hlsl"
             #include "Lava.hlsl"
+            #include "Ink.hlsl"
             float4 _Burst; half4 _Edge, _Core;
             struct V { float4 p : SV_POSITION; float2 uv : TEXCOORD0; float3 n : TEXCOORD1; float3 to : TEXCOORD2; float far : TEXCOORD3; };
             float Flow(float2 p) { return Noise(p) * .55 + Noise(p.yx * 2.03 + 7.7) * .29 + Noise(p * 4.1 + 3.1) * .16; }
@@ -141,14 +142,14 @@ Shader "Game/Cel"
                     float2 d = i.uv * 2 - 1; float r = length(d), ray = exp(-abs(d.x) * 26) * exp(-abs(d.y) * 2.6) + exp(-abs(d.y) * 26) * exp(-abs(d.x) * 2.6);
                     float left = (1 - a) * (1 - a); m = (exp(-r * r * 6) * .55 + ray * _Burst.w * .6) * smoothstep(0, .25, a) * left * smoothstep(1, .5, r); h = saturate(m * 1.5 + .2); half3 c = Heat(h) * m; return half4(lerp(c, m, _Impact), m * .55);
                 }
-                // Drawn like the figures: a dark line around every shape, a shadow on the side away from the light. Loose sparks, wind and thin strands stay without.
+                // Drawn like the figures: a thin dark line around every shape (Ink.hlsl), a shadow on the side away from the light. Loose sparks, wind and thin strands stay without.
                 m = saturate(m); half ink = kind < 4.5 ? 1 : kind < 5.5 ? 0 : kind < 6.5 ? 1 : kind < 7.5 ? 1 : kind < 9.5 ? .85 : kind < 10.5 ? .45 : kind < 11.5 ? 0 : kind < 12.5 ? .6 : kind < 13.5 ? 0 : 1;
-                float2 grow = float2(ddx(m), ddy(m) * -sign(ddy(i.to.y) + 1e-9)); float wide = .9 * _ScreenParams.y / 720, d = (m - .10) / max(abs(grow.x) + abs(grow.y), .0008);        // pixels from the edge
+                float2 grow = float2(ddx(m), ddy(m) * -sign(ddy(i.to.y) + 1e-9)); float d = (m - .10) / max(abs(grow.x) + abs(grow.y), .0008);        // pixels from the edge
                 if (kind > 5.5 && kind < 6.5) d = (face - .18) / max(fwidth(face), .001);
-                half line_ = ink * (1 - smoothstep(wide, wide + 1, d)), full = lerp(m, saturate(d + .5) * saturate(.30 + m * 1.7), ink);
+                half line_ = ink * Ink(max(d - .5, 0), smoothstep(-.55, .85, dot(normalize(grow + 1e-6), float2(.50, .86))), kind > 13.5 && kind < 14.5 ? smoothstep(.55, .95, x) : 0), full = lerp(m, saturate(d + .5) * saturate(.30 + m * 1.7), ink);
                 float3 nn = normalize(i.n); if (dot(nn, i.to) < 0) nn = -nn;
                 float under = max(smoothstep(.15, .75, dot(normalize(grow + 1e-6), float2(.63, .78))) * (1 - smoothstep(.30, .80, m)), .55 * (1 - smoothstep(-.35, .15, dot(nn, normalize(float3(.5, .62, -.6))))));
-                half3 c = lerp(Heat(h), Second(h), saturate(cold)); c = lerp(c, c * half3(.72, .50, .50), under * .35 * ink * (1 - smoothstep(.74, .96, h))); c = lerp(c, _Edge.r > _Edge.g ? Lava(.10) : _Edge.rgb * .50, line_ * .22);
+                h = lerp(h, Steps(h, .60), ink); half3 c = lerp(Heat(h), Second(h), saturate(cold)); c = lerp(c, c * half3(.72, .50, .50), under * .35 * ink * (1 - smoothstep(.74, .96, h))); c = lerp(c, _Edge.r > _Edge.g ? InkFire : InkCold, line_);
                 return half4(lerp(c, 1, _Impact) * full, full);
             }
             ENDHLSL
