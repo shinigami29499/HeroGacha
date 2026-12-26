@@ -150,18 +150,19 @@ COLOURS = dict(skin="f8e3d5", vest="3b363d", red="7e2732", gold="a88c62", brown=
 NAMES = list(COLOURS)
 
 def picture():
-    size, cell = 256, 64
-    a = np.ones((size, size, 4), np.float32)
-    for i, c in enumerate(COLOURS.values()):
-        x, y = i % 4 * cell, i // 4 * cell
-        a[y:y + cell, x:x + cell, :3] = [int(c[k:k + 2], 16) / 255 for k in (0, 2, 4)]
+    """Every colour is a field that runs from its shadow (below) over the plain colour to its light (above); paint() chooses the height."""
+    size, cell = 512, 128; a = np.ones((size, size, 4), np.float32); up = np.linspace(-.04, 1.04, cell)
+    for i, (name, c) in enumerate(COLOURS.items()):
+        x, y = i % 4 * cell, i // 4 * cell; base = np.array([int(c[k:k + 2], 16) / 255 for k in (0, 2, 4)])
+        dark = base * ((.80, .58, .56) if name == "skin" else (.62, .30, .42) if name in ("hair", "mid", "deep", "red") else (.50, .43, .54)); light = np.clip(base * (1.02, 1.03, 1.02) if name == "skin" else base * (1.22, 1.20, 1.12) + (.03, .02, .0), 0, 1)
+        for ch in range(3): a[y:y + cell, x:x + cell, ch] = np.interp(up, [0, .46, .60, 1], [dark[ch], base[ch], base[ch], light[ch]])[:, None]
     im = bpy.data.images.new("palette", size, size); im.pixels.foreach_set(a.ravel()); im.filepath_raw = os.path.join(folder, "palette.png"); im.file_format = "PNG"; im.save()
     return im
 
-def spot(colour, p):
-    """Place in the palette. It wanders a little inside the field, so the dark enemies get cracks."""
+def spot(colour, p, light=.6):
+    """Place in the palette. Sideways it wanders inside the field, so the dark enemies get cracks; its height is the painted light."""
     i = NAMES.index(colour)
-    return ((i % 4 + .5 + .33 * math.sin(p[0] * 9 + p[1] * 7)) / 4, (i // 4 + .5 + .33 * math.sin(p[2] * 8 + p[1] * 3)) / 4)
+    return ((i % 4 + .5 + .33 * math.sin(p[0] * 9 + p[1] * 7 + p[2] * 8)) / 4, (i // 4 + .08 + .84 * light) / 4)
 
 # ---------------------------------------------------------------- weights
 def step(a, b, x):
@@ -181,10 +182,14 @@ def trunk(p):
         w = {n: v * (1 - arm) for n, v in w.items()}; w[f"J_Bip_{k}_Shoulder"] = arm * .62; w[f"Fix_{k}_Deltoid"] = arm * .38
     return w
 
+trunk.region = "trunk"
+
 def pelvis(p):
     left = step(-.03, .03, p[0]); half = step(.94, .86, p[2]); leg = step(.86, .785, p[2]); w = {n: v * (1 - half) for n, v in trunk(p).items()}
     for k, v in (("L", left), ("R", 1 - left)): w[f"Fix_{k}_Hip"] = v * half * (1 - leg); w[f"J_Bip_{k}_UpperLeg"] = v * half * leg
     return w
+
+pelvis.region = "pelvis"
 
 def between(places, x):
     """places: (bone, spot). Each point follows the two bones it lies between."""
@@ -197,7 +202,7 @@ def arm(s):
     def f(p):
         a, e = abs(JOINT[f"J_Bip_{k}_UpperArm"].x), abs(JOINT[f"J_Bip_{k}_LowerArm"].x)
         return between([(f"J_Bip_{k}_Shoulder", a - .040), (f"Fix_{k}_Deltoid", a + .012), (f"Fix_{k}_ArmTop", a + .075), (f"J_Bip_{k}_UpperArm", e - .060), (f"Fix_{k}_Elbow", e), (f"J_Bip_{k}_LowerArm", e + .045)], abs(p[0]))
-    return f
+    f.region = "arm"; return f
 
 def leg(s):
     k = "L" if s > 0 else "R"
@@ -206,9 +211,10 @@ def leg(s):
         w = between([(f"Fix_{k}_Hip", -.86), (f"J_Bip_{k}_UpperLeg", -.785), (f"J_Bip_{k}_UpperLeg", -n - .065), (f"Fix_{k}_Knee", -n), (f"J_Bip_{k}_LowerLeg", -n + .055)], -p[2])
         w = {b: v * (1 - foot) for b, v in w.items()}; w[f"J_Bip_{k}_Foot"] = foot - toe; w[f"J_Bip_{k}_ToeBase"] = toe
         return w
-    return f
+    f.region = "leg"; return f
 
-def rigid(name): return lambda p: {name: 1}
+def rigid(name):
+    f = lambda p: {name: 1}; f.region = "arm" if "LowerArm" in name else "leg" if "LowerLeg" in name else None; return f
 
 def along(name, points, top=None):
     """Tied to a chain of bones: every point follows the two nearest pieces."""
@@ -220,27 +226,21 @@ def along(name, points, top=None):
         if top:
             h = step(z[0] - .03, z[0] + .02, p[2]); w = {k: v * (1 - h) for k, v in w.items()}; w[top] = h
         return w
-    return f
+    f.region = "panel" if "Panel" in name or "Tassel" in name else None; return f
 
 HEADW = rigid("J_Bip_C_Head")
 
 # ---------------------------------------------------------------- shapes. Every one is closed, so the drawn outline has an inside.
-V, F, C, K, W, S = [], [], [], [], [], []           # corners, faces, colour, kind of material, weights, smooth
+V, F, C, K, W, S, P = [], [], [], [], [], [], []           # corners, faces, colour, kind of material, weights, smooth, region of the body
 
 def add(verts, faces, colour, weight, kind="CLOTH", smooth=True):
     vs = [tuple(float(c) for c in v) for v in verts]
-    if LOW and np.ptp(np.array(vs), axis=0).max() < .042: return
+    if LOW and not WHOLE and np.ptp(np.array(vs), axis=0).max() < .024: return
     n = len(V)
-    V.extend(vs); W.extend(weight(v) for v in vs)
+    V.extend(vs); W.extend(weight(v) for v in vs); P.extend([getattr(weight, "region", "leg")] * len(vs))
     for f in faces: F.append([n + i for i in f]); C.append(colour); K.append(kind); S.append(smooth)
 
-def fewer(q): return q if len(q) < 7 else list(q[:-1:2]) + [q[-1]]
-
 def loft(rings, colour, weight, kind="CLOTH"):
-    if LOW:
-        rings = fewer(rings)
-        if len(rings[0]) >= 8:                          # fewer corners, a little further out, so nothing below looks through
-            rings = [[m + (Vector(q) - m) * 1.03 for q in r[::2]] for r in rings for m in [sum((Vector(q) for q in r), Vector()) / len(r)]]
     n, v = len(rings[0]), [p for r in rings for p in r]
     f = [(a * n + i, a * n + (i + 1) % n, (a + 1) * n + (i + 1) % n, (a + 1) * n + i) for a in range(len(rings) - 1) for i in range(n)]
     for k, r in ((0, rings[0]), (len(rings) - 1, rings[-1])):
@@ -276,7 +276,6 @@ def tube(points, r, colour, weight, kind="CLOTH", sides=6, closed=False):
 
 def slab(grid, thick, colour, weight, kind="CLOTH", edge=None, edge_r=.0032):
     """A sheet with thickness. grid[row][column]; its thickness grows away from the outer side. edge: colour of a cord around it."""
-    if LOW: grid = fewer([fewer(r) for r in grid])
     g = np.array([[tuple(p) for p in r] for r in grid], float); R, N = g.shape[:2]
     n = np.cross(np.gradient(g, axis=1), np.gradient(g, axis=0)); n /= np.linalg.norm(n, axis=2, keepdims=True) + 1e-9
     mid = g.reshape(-1, 3).mean(0); axis = np.array([0, .01, mid[2]])
@@ -316,10 +315,10 @@ for i, z in enumerate(heights):
 
 PARTS = compile(open(os.path.join(here, "red_parts.py"), encoding="utf-8").read(), "red_parts.py", "exec")
 def dress(low):
-    """All parts of one body. The simple one for fights has half the corners and none of the small things (buttons, studs, thin cords, drawn hairs)."""
-    global LOW, V, F, C, K, W, S
-    LOW, V, F, C, K, W, S = low, [], [], [], [], [], []; exec(PARTS, globals())
-LOW = False
+    """All parts of one body. The one for fights has none of the small things (studs, thin cords, drawn hairs)."""
+    global LOW, V, F, C, K, W, S, P
+    LOW, V, F, C, K, W, S, P = low, [], [], [], [], [], [], []; exec(PARTS, globals())
+LOW, WHOLE = False, False                              # WHOLE: also the small things of this part, in both bodies
 
 # ---------------------------------------------------------------- put together
 im = picture()
@@ -353,28 +352,101 @@ for v in body.data.vertices:
     for name, x in leg(p.x)(p).items():
         if x > .001: (body.vertex_groups.get(name) or body.vertex_groups.new(name=name)).add([v.index], x, "REPLACE")
 
-def stout(one):
-    """The body for the fight is a chibi one. Joints.cs makes its limbs much shorter, all sizes alike, so here they get thicker around their bones to stay round; the chest gets narrower."""
-    lines = {}
-    for k in "LR":
-        J = lambda n: JOINT[f"J_Bip_{k}_{n}"]
-        for names, a, b, f in ((("J_Bip_{}_UpperArm", "Fix_{}_ArmTop"), "UpperArm", "LowerArm", 1.42), (("Fix_{}_Deltoid",), "UpperArm", "LowerArm", 1.30), (("Fix_{}_Elbow",), "UpperArm", "LowerArm", 1.38), (("J_Bip_{}_LowerArm",), "LowerArm", "Hand", 1.30),
-                               (("J_Bip_{}_UpperLeg",), "UpperLeg", "LowerLeg", 1.50), (("Fix_{}_Hip",), "UpperLeg", "LowerLeg", 1.34), (("Fix_{}_Knee",), "LowerLeg", "Foot", 1.28), (("J_Bip_{}_LowerLeg",), "LowerLeg", "Foot", 1.50)):
-            for n in names: lines[n.format(k)] = (J(a), (J(b) - J(a)).normalized(), f)
-    names = [g.name for g in one.vertex_groups]; w2, back = one.matrix_world.copy(), one.matrix_world.inverted()
+# ---------------------------------------------------------------- the build of the fight, drawn in its own proportions
+# Sizes of the bones there; must be the same as in Assets/Game/Joints.cs (Wake).
+SIZES = {"C_Hips": .92, "C_Spine": .74, "C_Chest": .82, "C_UpperChest": .87, "C_Neck": .72, "C_Head": 1.28}
+for k in "LR": SIZES |= {f"{k}_Shoulder": .84, f"{k}_UpperArm": .78, f"{k}_LowerArm": .78, f"{k}_Hand": 1.02, f"{k}_UpperLeg": .68, f"{k}_LowerLeg": .68, f"{k}_Foot": .90}
+SIZES = {"J_Bip_" + k: v for k, v in SIZES.items()} | {"Hair_tail_0": .98} | {f"Hair_lock_front{i}_0": 1.02 if i < 3 else 1.08 for i in range(7)}
+SMALL = {}                                             # bone: its place and size in the fight
+def place(b):
+    up = b.parent and SMALL[b.parent.name]; at = JOINT[b.name]; size = SIZES.get(b.name, up[1] if up else 1)
+    if b.name.startswith("Fix_"):
+        k, part = b.name[4], b.name[6:]; limb, over = {"Deltoid": ("UpperArm", "Shoulder"), "Elbow": ("LowerArm", "UpperArm"), "Hip": ("UpperLeg", None), "Knee": ("LowerLeg", "UpperLeg")}.get(part, (None, None))
+        if limb: size = up[1] * (1 + SIZES[f"J_Bip_{k}_{limb}"] / SIZES[f"J_Bip_{k}_{over}" if over else "J_Bip_C_Hips"]) / 2
+    SMALL[b.name] = (up[0] + (at - JOINT[b.parent.name]) * up[1] if up else at.copy(), size)
+    for c in b.children: place(c)
+for b in rig.data.bones:
+    if not b.parent: place(b)
+floor_ = SMALL["J_Bip_L_Foot"][0].z - JOINT["J_Bip_L_Foot"].z * SIZES["J_Bip_L_Foot"]
+SMALL = {n: (Vector((p.x, p.y, p.z - floor_)), s) for n, (p, s) in SMALL.items()}
+def stand(n): return SMALL["J_Bip_" + n][0]
+print("SMALL", {n: tuple(round(c, 3) for c in stand(n)) for n in ("C_Hips", "C_Neck", "C_Head", "L_UpperArm", "L_LowerArm", "L_Hand", "L_UpperLeg", "L_LowerLeg", "L_Foot")})
+
+def curve(x, xs, ys):
+    """Smooth way through the points, without overshoot."""
+    if x <= xs[0]: return ys[0] + (x - xs[0]) * (ys[1] - ys[0]) / (xs[1] - xs[0])
+    if x >= xs[-1]: return ys[-1] + (x - xs[-1]) * (ys[-1] - ys[-2]) / (xs[-1] - xs[-2])
+    d = np.diff(ys) / np.diff(xs); g = [d[0]] + [0 if a * b <= 0 else 2 * a * b / (a + b) for a, b in zip(d, d[1:])] + [d[-1]]
+    i = min(len(xs) - 2, int(np.searchsorted(xs, x, "right")) - 1); h = xs[i + 1] - xs[i]; u = (x - xs[i]) / h
+    return float((1 + 2 * u) * (1 - u) ** 2 * ys[i] + u * (1 - u) ** 2 * h * g[i] + u * u * (3 - 2 * u) * ys[i + 1] + u * u * (u - 1) * h * g[i + 1])
+
+TALL = ["L_UpperLeg", "C_Spine", "C_Chest", "C_UpperChest", "C_Neck", "C_Head"]
+TZ, SZ = [JOINT["J_Bip_" + n].z for n in TALL], [stand(n).z for n in TALL]
+def small_trunk(p):
+    z = p.z; wide = curve(z, [.80, .90, 1.07, 1.21, 1.32, 1.42], [1.00, 1.02, .97, .99, .90, .80]); deep = curve(z, [.80, .90, 1.07, 1.21, 1.32, 1.42], [1.0, 1.0, .98, .95, .90, .82])
+    return Vector((p.x * wide, .012 + (p.y - .012) * deep, curve(z, TZ, SZ)))
+def small_leg(p):
+    s = 1 if p.x > 0 else -1; J, Q = [JOINT[f"J_Bip_L_{n}"] for n in ("Foot", "LowerLeg", "UpperLeg")], [stand("L_" + n) for n in ("Foot", "LowerLeg", "UpperLeg")]
+    z = p.z; zs, qs = [0] + [j.z for j in J], [0] + [q.z for q in Q]
+    k = curve(z, [0, .10, .20, .345, .48, .62, .80], [1.14, 1.12, 1.02, .97, .90, .90, .92]); ky = curve(z, [0, .10, .20, .345, .48, .62, .80], [1.0, 1.0, .98, .95, .92, .94, .98])
+    yg, yq = float(np.interp(z, zs, [J[0].y] + [j.y for j in J])), float(np.interp(z, zs, [Q[0].y] + [q.y for q in Q]))
+    return Vector((s * (Q[2].x + .006 * step(.70, .35, z) + (abs(p.x) - J[2].x) * k), yq + (p.y - yg) * ky, curve(z, zs, qs)))
+def small_arm(p):
+    s = 1 if p.x > 0 else -1; J, Q = [JOINT[f"J_Bip_L_{n}"] for n in ("Shoulder", "UpperArm", "LowerArm", "Hand")], [stand("L_" + n) for n in ("Shoulder", "UpperArm", "LowerArm", "Hand")]
+    x = abs(p.x); k = curve(x, [.06, .11, .20, .33, .42, .56, .60], [.92, .98, 1.02, 1.00, 1.10, 1.12, 1.06])
+    return Vector((s * curve(x, [j.x for j in J], [q.x for q in Q]), Q[1].y + (p.y - J[1].y) * k, Q[1].z + (p.z - J[1].z) * k))
+def small_panel(p):
+    top = small_trunk(Vector((p.x, p.y, 1.0))).z; s = 1 if p.x > 0 else -1; x = abs(p.x)
+    if x < .10: return Vector((p.x * 1.0, .012 + (p.y - .012) * 1.04, top - (1.0 - p.z) * .82))                       # tassels
+    return Vector((s * (.147 + (x - .142) * 1.10), p.y * 1.08, top - (1.0 - p.z) * .92))
+def small(p, region):
+    p = Vector(p)
+    if region == "trunk": return small_trunk(p)
+    if region == "arm": return small_arm(p)
+    if region == "panel": return small_panel(p)
+    if region == "pelvis": u = step(.91, .84, p.z); return small_trunk(p) * (1 - u) + small_leg(p) * u
+    return small_leg(p)
+
+def ties(one):
+    names = [g.name for g in one.vertex_groups]
     for v in one.data.vertices:
-        p = w2 @ v.co; q = Vector(); total = 0
-        for g in v.groups:
-            n = names[g.group]; total += g.weight
-            if n in lines: a, d, f = lines[n]; on = a + d * (p - a).dot(d); q += (on + (p - on) * f) * g.weight
-            elif n == "J_Bip_C_Spine": q += Vector((p.x * .95, p.y * .98, p.z)) * g.weight          # the waist stays slim between fuller hips and chest
-            elif n in ("J_Bip_C_Chest", "J_Bip_C_UpperChest"): q += Vector((p.x * 1.08, p.y * 1.14, p.z)) * g.weight
-            elif n == "J_Bip_C_Hips": q += Vector((p.x * 1.14, p.y * 1.10, p.z)) * g.weight
-            else: q += p * g.weight
-        if total > 0: v.co = back @ (q / total)
+        w = [(names[g.group], g.weight) for g in v.groups if names[g.group] in SMALL]; total = sum(x for _, x in w) or 1; yield v, [(n, x / total) for n, x in w]
+def worn(p, w):
+    """Where a corner stands in the fight when the bones take their sizes there."""
+    return sum(((SMALL[n][0] + (p - JOINT[n]) * SMALL[n][1]) * x for n, x in w), Vector())
+def undo(q, w):
+    """The other way round: where a corner must be in the grown file, so that it stands at q in the fight."""
+    return (q - sum(((SMALL[n][0] - JOINT[n] * SMALL[n][1]) * x for n, x in w), Vector())) / sum(SMALL[n][1] * x for n, x in w)
+
+def paint(one, at):
+    """The painted layer: folds and undersides go into the shadow tone, what looks up and out goes into the light. at: places of the corners as they are seen."""
+    from mathutils.bvhtree import BVHTree
+    me = one.data; tree = BVHTree.FromPolygons(at, [tuple(p.vertices) for p in me.polygons]); normal = [Vector() for _ in at]
+    for p in me.polygons:
+        a = [at[i] for i in p.vertices]; n = (a[1] - a[0]).cross(a[2] - a[0]) if len(a) == 3 else (a[2] - a[0]).cross(a[3] - a[1])
+        for i in p.vertices: normal[i] += n
+    golden = [(math.sqrt(1 - z * z), i * 2.39996, z) for i in range(18) for z in [(i + .5) / 18]]; light = []
+    for p, n in zip(at, normal):
+        if n.length < 1e-12: light.append(.6); continue
+        n = n.normalized(); a = n.orthogonal().normalized(); b = n.cross(a); free = total = 0
+        for r, turn, z in golden:
+            d = (a * math.cos(turn) + b * math.sin(turn)) * r + n * z; hit = tree.ray_cast(p + n * .0025, d, .13); free += z * (1 if hit[0] is None else min(1, hit[3] / .13) * .7); total += z
+        light.append(min(1, max(0, .00 + .70 * (free / total) ** 1.7 + .16 * n.z + .05 * -n.y)))
+    uv = me.uv_layers.active.data; names = [m.name if m else "" for m in me.materials]
+    near = [[] for _ in at]
+    for e in me.edges: near[e.vertices[0]].append(e.vertices[1]); near[e.vertices[1]].append(e.vertices[0])
+    light = [(light[i] * 2 + sum(light[j] for j in q)) / (2 + len(q)) for i, q in enumerate(near)]
+    for p in me.polygons:
+        if "_Red_" not in names[p.material_index]: continue
+        for l in p.loop_indices:
+            row = int(uv[l].uv.y * 4); uv[l].uv.y = (row + .08 + .84 * light[me.loops[l].vertex_index]) / 4
 
 def finish(one, name, low):
     dress(low)
+    if low:
+        for i, w in enumerate(W):
+            if P[i] is None: continue
+            best = sorted(((v, n) for n, v in w.items() if v > .001), reverse=True)[:4]; total = sum(v for v, _ in best); V[i] = tuple(undo(small(V[i], P[i]), [(n, v / total) for v, n in best]))
     mesh = bpy.data.meshes.new("Added"); mesh.from_pydata(V, [], F); layer = mesh.uv_layers.new(name=one.data.uv_layers.active.name)
     for k in KINDS: mesh.materials.append(mats[k])
     for p, colour, kind, smooth in zip(mesh.polygons, C, K, S):
@@ -397,10 +469,12 @@ def finish(one, name, low):
     for i in range(len(one.data.materials) - 1, -1, -1):
         if not any(p.material_index == i for p in one.data.polygons): one.data.materials.pop(index=i)
     for g in [g for g in one.vertex_groups if g.name not in known]: one.vertex_groups.remove(g)
-    if low: stout(one)
+    paint(one, [worn(one.matrix_world @ v.co, w) for v, w in ties(one)] if low else [one.matrix_world @ v.co for v in one.data.vertices])
     print("RED", name, len(one.data.polygons), "faces, open edges", open_edges, "materials", [m.name for m in one.data.materials])
     one.name = one.data.name = name
 simple = body.copy(); simple.data = body.data.copy(); bpy.context.scene.collection.objects.link(simple)
+# the fight body gets legs of its own (red_parts.py), closed and round
+bm = bmesh.new(); bm.from_mesh(simple.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if (mw @ f.calc_center_median()).z < .83 and abs((mw @ f.calc_center_median()).x) < .3], context="FACES"); bm.to_mesh(simple.data); bm.free()
 finish(body, "Full", False); finish(simple, "Body", True)
 
 # eyes: red-brown like in the sheet
@@ -420,10 +494,15 @@ bpy.ops.export_scene.fbx(filepath=os.path.join(folder, "Hero.fbx"), object_types
 # ---------------------------------------------------------------- pictures to compare with the sheet, same frame as Design/ref crops
 if review:
     body.hide_render = SHOW_LOW = "--low" in args; simple.hide_render = not SHOW_LOW
+    if SHOW_LOW:
+        face.shape_key_clear() if face.data.shape_keys else None
+        for one in (simple, face):
+            m, back = one.matrix_world.copy(), one.matrix_world.inverted()
+            for v, w in list(ties(one)): v.co = back @ worn(m @ v.co, w)
     os.makedirs(review, exist_ok=True); sc = bpy.context.scene
     sc.render.engine = "BLENDER_WORKBENCH"; sh = sc.display.shading; sh.light = "FLAT"; sh.color_type = "TEXTURE"; sh.show_object_outline = True; sh.show_cavity = True; sh.cavity_type = "SCREEN"; sh.curvature_valley_factor = 2
     sc.view_settings.view_transform = "Standard"; sc.render.film_transparent = True; sc.render.resolution_x, sc.render.resolution_y = 940, 1290
-    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); cam.data.type = "ORTHO"; cam.data.ortho_scale = 1290 * .001439; sc.collection.objects.link(cam); sc.camera = cam
+    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); cam.data.type = "ORTHO"; cam.data.ortho_scale = 1.62 if SHOW_LOW else 1290 * .001439; sc.collection.objects.link(cam); sc.camera = cam
     for name, d in (("front", (0, -1, 0)), ("left", (1, 0, 0)), ("back", (0, 1, 0)), ("quarter", (-.6, -.75, .1))):
-        d = Vector(d).normalized(); cam.location = Vector((0, 0, (1270 - 645) * .001439)) + d * 5; cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
+        d = Vector(d).normalized(); cam.location = Vector((0, 0, .76 if SHOW_LOW else (1270 - 645) * .001439)) + d * 5; cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
         sc.render.filepath = os.path.join(review, name + ".png"); bpy.ops.render.render(write_still=True)

@@ -18,15 +18,16 @@ def front(x, z, off=0):
     w = float(np.interp(z, Z, [r[3] for r in TRUNK])) + off
     s = max(-1, min(1, x / w)); return around(z, math.copysign(math.asin(abs(s) ** (1 / .88)), s), off)
 
-ANGLES = np.linspace(0, math.tau, 40, False)
-def wrap(top, bottom, off, colour, weight=trunk, rows=5, n=40):
+ROUND = 28 if LOW else 40                              # the same corners on every layer of the trunk, so none looks through another
+ANGLES = np.linspace(0, math.tau, ROUND, False)
+def wrap(top, bottom, off, colour, weight=trunk, rows=5, n=ROUND):
     A = np.linspace(-math.pi, math.pi, n, False)
     outer = [[around(top(a) + (bottom(a) - top(a)) * t, a, off) for a in A] for t in np.linspace(0, 1, rows)]
     inner = [[around(top(a) + (bottom(a) - top(a)) * t, a, off - .006) for a in A] for t in np.linspace(1, 0, rows)]
     r = outer + inner; k = len(r)
     v = [p for q in r for p in q]
     add(v, [(a * n + i, a * n + (i + 1) % n, (a + 1) % k * n + (i + 1) % n, (a + 1) % k * n + i) for a in range(k) for i in range(n)], colour, weight)
-def cord(z, off, r, colour, weight=trunk, n=40): tube([around(z(a), a, off) for a in np.linspace(-math.pi, math.pi, n, False)], r, colour, weight, sides=5, closed=True)
+def cord(z, off, r, colour, weight=trunk, n=ROUND): tube([around(z(a), a, off) for a in np.linspace(-math.pi, math.pi, n, False)], r, colour, weight, sides=5, closed=True)
 
 loft([[around(z, a) for a in ANGLES] for z in (1.0, 1.04, 1.08, 1.12, 1.16, 1.19, 1.22, 1.245, 1.27, 1.295, 1.32, 1.34, 1.355, 1.368, 1.38)], "vest", trunk)
 # shorts
@@ -116,11 +117,12 @@ for s in (1, -1):
     upper = lambda u: .915 + .034 * abs(u) ** 1.4
     slab([[side(u, 1.022 + (upper(u) - 1.022) * t, .020 - .012 * (1 - t), .098) for u in np.linspace(-1, 1, 11)] for t in np.linspace(0, 1, 6)], .005, "brown", tie, edge="gold", edge_r=.0036)
     tp = [(s * .078, -.128, .955), (s * .078, -.134, .905), (s * .078, -.136, .845)]; tw = along(f"Tassel_tail_{k}", tp)
-    if LOW: continue                                   # no tassels in fights
-    tube([front(s * .052, 1.02, .012), Vector((s * .068, -.124, .985)), Vector((s * .078, -.128, .950))], .003, "gold", trunk, sides=5)
+    WHOLE = True
+    tube([front(s * .052, 1.02, .012), Vector((s * .068, -.124, .985)), Vector((s * .078, -.128, .950))], .003, "gold", tw, sides=5)
     ball((s * .078, -.129, .944), (.009, .009, .009), "metal", tw, n=10, m=7); ball((s * .078, -.131, .927), (.010, .010, .012), "red", tw, n=10, m=7)
     tube([(s * .078, -.131, .922), (s * .078, -.133, .905), (s * .078, -.134, .880), (s * .078, -.135, .850)], lambda t: .0085 + .0055 * t, "red", tw, sides=8)
     tube([(s * .078, -.1313, .916), (s * .078, -.1315, .910)], .0105, "gold", tw, sides=8)
+    WHOLE = False
 
 # ---------------------------------------------------------------- legs: ellipses measured on the reshaped body
 def limb(s, z, a, off):
@@ -134,6 +136,9 @@ for s in (1, -1):
         zs = np.linspace(z0, z1, rows)
         loft([[limb(s, z0 + lift(a), a, off - .007) for a in A]] + [[limb(s, z + lift(a) * (1 - i / (rows - 1)), a, off) for a in A] for i, z in enumerate(zs)] + [[limb(s, z1, a, off - .007) for a in A]], colour, weight)
         if trim: tube([limb(s, z0 + lift(a), a, off) for a in A], .0028, trim, weight, sides=5, closed=True)
+    if LOW:
+        def skin(z0, z1, colour, kind, rows): loft([[limb(s, z, a, 0) for a in A] for z in np.linspace(z0, z1, rows)], colour, w, kind)
+        skin(.786, .690, "skin", "SKIN", 7); skin(.712, .30, "stocking", "CLOTH", 16)
     sock(.718, .628, .0075, "wrap", 7)
     for z0, z1, t in ((.700, .650, 0), (.650, .700, 0), (.640, .672, 1.5)):
         tube([limb(s, z0 + (z1 - z0) * (.5 - .5 * math.cos(a + t)), a, .0085) for a in A], .0024, "dark", w, sides=5, closed=True)
@@ -183,7 +188,7 @@ def lock(points, wide, colour="hair", thick=.34, weight=HEADW, centre=None, shap
 def line(az):
     a = abs(math.degrees(az)); return math.radians(float(np.interp(a, [0, 40, 70, 95, 120, 180], [38, 34, 16, 14, -30, -47])))
 N = 48; A = np.linspace(-math.pi, math.pi, N, False)
-def comb(az, t): return -.007 if LOW else .004 * abs(math.sin(az * 8)) * (1 - t)
+def comb(az, t): return .004 * abs(math.sin(az * 8)) * (1 - t)
 rings = [[skull(az, line(az) + (math.radians(84) - line(az)) * t, comb(az, t)) for az in A] for t in np.linspace(0, 1, 12)]
 loft([[skull(az, line(az), -.016) for az in A]] + rings, "hair", HEADW, "HAIR")
 BUN = Vector((0, .142, 1.671)); TIGHT = .84                            # low at the back of the head, or the head looks too long
