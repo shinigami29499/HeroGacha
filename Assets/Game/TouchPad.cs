@@ -26,8 +26,7 @@ public class TouchPad : MonoBehaviour
 
     static readonly Color Red = new(.86f, .09f, .15f), Bone = new(.93f, .92f, .9f), Ink = new(.03f, .03f, .05f, .82f);
 
-    Texture2D disc, plate;
-    static Texture2D slant;
+    Texture2D disc, plate, badge;
     GUIStyle text;
     int stickId = -1, lookId = -1;
     Vector2 start, now;
@@ -43,12 +42,12 @@ public class TouchPad : MonoBehaviour
     static float Unit => Screen.height / 100f;
     static Vector2 Spot(int i) => i switch
     {
-        0 => new Vector2(Screen.width - 21 * Unit, 23 * Unit),
-        1 => new Vector2(Screen.width - 45 * Unit, 15 * Unit),
-        2 => new Vector2(Screen.width - 17 * Unit, 52 * Unit),
-        _ => new Vector2(Screen.width - 43 * Unit, 40 * Unit),
+        0 => new Vector2(Screen.width - 17 * Unit, 18 * Unit),
+        1 => new Vector2(Screen.width - 36 * Unit, 12 * Unit),
+        2 => new Vector2(Screen.width - 13 * Unit, 41 * Unit),
+        _ => new Vector2(Screen.width - 34 * Unit, 32 * Unit),
     };
-    static float Size(int i) => (i == 0 ? 13 : 9.5f) * Unit;
+    static float Size(int i) => (i == 0 ? 10.5f : 7.5f) * Unit;
 
     void Awake()
     {
@@ -68,8 +67,12 @@ public class TouchPad : MonoBehaviour
             bool edge = d > .93f || d is > .84f and < .865f;
             return d > 1 ? Color.clear : edge ? Color.white : new Color(.04f, .04f, .06f, .72f);
         });
-        // Bar: a strip cut at a slant.
-        if (!slant) slant = Shape(512, 24, (x, y) => x * 512 - y * 12 is > 0 and < 500 ? Color.white : Color.clear);
+        // Badge of a fighter: a red disc with a white fist-like diamond.
+        badge = Shape(96, 96, (x, y) =>
+        {
+            float r = Vector2.Distance(new Vector2(x, y), new Vector2(.5f, .5f)) * 2, d = Mathf.Abs(x - .5f) + Mathf.Abs(y - .5f);
+            return r > 1 ? Color.clear : r > .84f ? new Color(.96f, .93f, .86f) : d < .26f && d > .13f || d < .07f ? Color.white : new Color(.78f, .16f, .14f);
+        });
     }
 
     static Texture2D Shape(int w, int h, System.Func<float, float, Color> at)
@@ -138,7 +141,7 @@ public class TouchPad : MonoBehaviour
     void OnGUI()
     {
         text ??= new GUIStyle { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, normal = { textColor = Color.white } };
-        text.fontSize = Mathf.RoundToInt(2.6f * Unit);
+        text.fontSize = Mathf.RoundToInt(2.2f * Unit);
         var hero = Hero.One;
         if (!hero) return;
         if (FollowCam.Closeup > .02f)
@@ -160,13 +163,15 @@ public class TouchPad : MonoBehaviour
             GUI.Label(new Rect(Spot(i).x - Size(i), Screen.height - Spot(i).y - Size(i), Size(i) * 2, Size(i) * 2), word, text);
         }
         if (stickId != -1) { Disc(start, 13 * Unit, new Color(1, 1, 1, .5f)); Disc(start + Stick * 11 * Unit, 6 * Unit, Color.white); }
-        Bar(new Rect(4 * Unit, 4 * Unit, 60 * Unit, 2.4f * Unit), hero.Health / hero.maxHealth, Bone);
-        Bar(new Rect(4 * Unit, 7.4f * Unit, 40 * Unit, 1.4f * Unit), hero.Power, Red);
         foreach (var f in Fighter.All)
         {
-            if (f == hero || !f.Alive) continue;
-            var s = Camera.main.WorldToScreenPoint(FollowCam.Side(f.transform.position + Vector3.up * 1.74f, f.transform.position.z));
-            if (s.z > 0) Bar(new Rect(s.x - 6 * Unit, Screen.height - s.y, 12 * Unit, .9f * Unit), f.Health / f.maxHealth, new Color(.2f, .9f, .8f));
+            if (!f.Alive) continue;
+            var s = Camera.main.WorldToScreenPoint(f.transform.position + Vector3.up * 1.84f); if (s.z <= 0) continue;
+            float x = s.x, y = Screen.height - s.y - 2 * Unit;
+            if (f != hero) { Strip(new Rect(x - 5 * Unit, y, 10 * Unit, 1.0f * Unit), f.Health / f.maxHealth, 1, new Color(.92f, .20f, .16f)); continue; }
+            // Hers: green fields, below it the finisher, a badge in front.
+            var bar = new Rect(x - 6 * Unit, y - .8f * Unit, 15 * Unit, 1.75f * Unit); Strip(bar, hero.Health / hero.maxHealth, 4, new Color(.42f, .82f, .20f)); Strip(new Rect(bar.x, bar.yMax + .35f * Unit, bar.width, .6f * Unit), hero.Power, 1, new Color(1, .72f, .18f));
+            var c = new Vector2(bar.x - 1.9f * Unit, bar.center.y + .2f * Unit); GUI.color = Color.white; GUI.DrawTexture(new Rect(c.x - 2.6f * Unit, c.y - 2.6f * Unit, 5.2f * Unit, 5.2f * Unit), badge);
         }
         if (hero.Down > 1.7f)                         // first her fall is seen
         {
@@ -179,13 +184,15 @@ public class TouchPad : MonoBehaviour
         }
     }
 
-    static void Bar(Rect r, float v, Color c)
+    /// <summary>A bar of some fields in a dark frame.</summary>
+    static void Strip(Rect r, float v, int fields, Color c)
     {
-        float e = r.height * .28f;
-        GUI.color = Ink; GUI.DrawTexture(new Rect(r.x - e, r.y - e, r.width + e * 2, r.height + e * 2), slant);
-        // The full strip is drawn through a window as wide as the value, so its slant stays the same.
-        GUI.BeginGroup(new Rect(r.x, r.y, r.width * Mathf.Clamp01(v), r.height));
-        GUI.color = c; GUI.DrawTexture(new Rect(0, 0, r.width, r.height), slant);
-        GUI.EndGroup();
+        float e = Mathf.Max(1, .22f * Unit); GUI.color = new Color(.05f, .07f, .08f, .85f); GUI.DrawTexture(new Rect(r.x - e, r.y - e, r.width + 2 * e, r.height + 2 * e), Texture2D.whiteTexture);
+        float w = (r.width - e * (fields - 1)) / fields;
+        for (int i = 0; i < fields; i++)
+        {
+            float full = Mathf.Clamp01(v * fields - i); if (full <= 0) break; var p = new Rect(r.x + i * (w + e), r.y, w * full, r.height);
+            GUI.color = c; GUI.DrawTexture(p, Texture2D.whiteTexture); GUI.color = new Color(1, 1, 1, .35f); GUI.DrawTexture(new Rect(p.x, p.y, p.width, p.height * .38f), Texture2D.whiteTexture);
+        }
     }
 }

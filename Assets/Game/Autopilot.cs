@@ -55,8 +55,8 @@ public class Autopilot : MonoBehaviour
         IEnumerator Cut(string name)
         {
             yield return end;
-            var cam = Camera.main; var at = cam.WorldToScreenPoint(FollowCam.Side(hero.transform.position + Vector3.up * .7f, hero.transform.position.z));
-            int h = (int)(Screen.height * .62f), x = Mathf.Clamp((int)at.x - h / 2, 0, Screen.width - h), y = Mathf.Clamp((int)at.y - h / 2, 0, Screen.height - h);
+            var cam = Camera.main; var at = cam.WorldToScreenPoint(hero.transform.position + Vector3.up * .7f);
+            int h = (int)(Screen.height * .52f), x = Mathf.Clamp((int)at.x - h / 2, 0, Screen.width - h), y = Mathf.Clamp((int)at.y - h / 2, 0, Screen.height - h);
             var t = new Texture2D(h, h, TextureFormat.RGB24, false); t.ReadPixels(new Rect(x, y, h, h), 0, 0);
             File.WriteAllBytes($"{folder}/{name}.png", t.EncodeToPNG()); Destroy(t);
         }
@@ -74,8 +74,8 @@ public class Autopilot : MonoBehaviour
             {
                 sunk.TryGetValue(hero.Showing, out var was); sunk[hero.Showing] = Mathf.Max(was, hero.Sunk);
                 Fighter near = null; float best = 99;
-                foreach (var x in Fighter.All) if (x != hero && x.Alive && Mathf.Abs(x.transform.position.x - hero.transform.position.x) is var d && d < best) { best = d; near = x; }
-                TouchPad.Demo = near && best > 2.2f ? Vector2.right * Mathf.Sign(near.transform.position.x - hero.transform.position.x) : Vector2.zero;
+                foreach (var x in Fighter.All) if (x != hero && x.Alive && (x.transform.position - hero.transform.position).magnitude is var d && d < best) { best = d; near = x; }
+                TouchPad.Demo = near && best > 2.2f ? new Vector2(near.transform.position.x - hero.transform.position.x, near.transform.position.z - hero.transform.position.z).normalized : Vector2.zero;
                 // From the second second on she waits for blows and answers them: block at the last moment, late block, dodge, in turn.
                 bool wait = f is > 90 and < 620 && !combo;
                 if (near && best < (hero.Showing == "run" ? 4.2f : 2.4f) && f % 9 == 0 && !wait) TouchPad.Press(TouchPad.Key.Hit);

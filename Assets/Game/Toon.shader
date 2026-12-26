@@ -39,14 +39,11 @@ Shader "Game/Toon"
         float4 _BaseMap_ST; half4 _Tint, _One, _Shade, _Accent, _Plain, _Rim, _Crack; half _Grade, _Dye, _Void, _Dense, _Eye, _Fighter, _Cutoff, _Line, _Face, _Cover, _Shine, _Painted; float _Front, _Gone; float4 _Stand;
         CBUFFER_END
 
-        // Fighters are drawn almost as a flat picture seen from the side, whatever the camera does.
         float4 Flat(float3 w)
         {
             if (_Fighter < .5) return TransformWorldToHClip(w);
             w.y *= 1 + _Stand.w; w.x = _Stand.x + (w.x - _Stand.x) * (1 - _Stand.w * .8) + _Stand.z;
-            float4 own = TransformWorldToHClip(Side(w, _Stand.y, 1) + UNITY_MATRIX_V[2].xyz * _Front), flat = TransformWorldToHClip(Side(w, _Stand.y, 0));
-            flat.z = own.z / own.w * flat.w;
-            return flat;
+            return TransformWorldToHClip(w + UNITY_MATRIX_V[2].xyz * _Front);
         }
 
         // Strong colours of the picture become the accent, white and grey become the plain colour; light and dark stay.
@@ -105,7 +102,7 @@ Shader "Game/Toon"
         float4 _HotAt, _Flare; half4 _FlareTone;
         half3 Hot(float3 w, float3 n, half3 c)
         {
-            float3 at = Side(w, _Stand.y, 1), to = _HotAt.xyz - at; float far = length(to) / (_HotAt.w + .01);
+            float3 to = _HotAt.xyz - w; float far = length(to) / (_HotAt.w + .01);
             float3 round = float3(n.x, 0, 0) + UNITY_MATRIX_V[1].xyz * n.y - UNITY_MATRIX_V[2].xyz * n.z;
             half on = smoothstep(.18, .26, dot(round, normalize(to)));
             return (c + .08) * _FlareTone.rgb * (on * _Flare.z * 1.5 * exp(-far * far));
@@ -164,7 +161,7 @@ Shader "Game/Toon"
                 half light = dot(c.rgb, half3(.3, .55, .15));
                 float2 at = i.uv * (1 - .45 * _Painted), q = at * 26;          // on a palette the places lie wider apart
                 half crack = smoothstep(.07, .015, abs(Noise(q + Noise(q * .7) * 2) - .5)) * smoothstep(.42, .62, Noise(at * 7 + 4) - (1 - _Dense) * .3);
-                half3 dark = half3(.012, .01, .024) + light * half3(.05, .05, .085) * (.25 + lit * .75);
+                half3 dark = half3(.026, .024, .058) + light * half3(.15, .16, .30) * (.25 + lit * .75);
                 dark += _Crack.rgb * crack * (.75 + .35 * sin(_Time.y * 2.4 + i.w.y * 5)) * (1 - _Face);
                 o = lerp(o, dark, _Void);
 
@@ -195,7 +192,7 @@ Shader "Game/Toon"
                 o.w = w;
                 float d = min(distance(w, _WorldSpaceCameraPos), 8);
                 // An even line, a bit stronger than inside the figure.
-                w += normalize(TransformObjectToWorldDir(i.round.xyz)) * _Line * (.0012 + .0009 * Noise(i.uv * 9 + i.p.y * 14)) * d;          // swells like a brush line
+                w += normalize(TransformObjectToWorldDir(i.round.xyz)) * _Line * (.0012 + .0009 * Noise(i.uv * 9 + i.p.y * 14)) * d * 3 / abs(UNITY_MATRIX_P._m11);          // swells like a brush line
                 o.p = Flat(w); o.uv = TRANSFORM_TEX(i.uv, _BaseMap); o.fog = ComputeFogFactor(TransformWorldToHClip(w).z);
                 return o;
             }
@@ -224,8 +221,7 @@ Shader "Game/Toon"
             V vert(A i)
             {
                 V o; float3 w = TransformObjectToWorld(i.p.xyz);
-                float4 own = TransformWorldToHClip(Side(w, _Copy.x, 1) + UNITY_MATRIX_V[2].xyz * (_Front - _Copy.y * .8));       // newer copies lie in front of older ones
-                o.p = TransformWorldToHClip(Side(w, _Copy.x, 0)); o.p.z = own.z / own.w * o.p.w;
+                o.p = TransformWorldToHClip(w + UNITY_MATRIX_V[2].xyz * (_Front - _Copy.y * .8));       // newer copies lie in front of older ones
                 o.n = TransformObjectToWorldNormal(i.n); o.uv = TRANSFORM_TEX(i.uv, _BaseMap);
                 return o;
             }

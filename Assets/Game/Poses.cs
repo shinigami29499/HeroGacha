@@ -131,6 +131,7 @@ public static class Poses
 /// <summary>Puts the bones of a body into key poses. Works on every body of the same build, facing left or right.</summary>
 public class Poser
 {
+    public bool East = true;                          // which way the pose looks
     readonly Transform root; readonly Animator body; readonly Dictionary<HumanBodyBones, (Transform bone, Quaternion rest)> all = new();
     readonly List<(Transform bone, Quaternion rest)> leftFingers = new(), rightFingers = new();
     readonly Dictionary<HumanBodyBones, Quaternion> line = new();                                 // direction of a limb bone and of its joint in the rest pose
@@ -168,7 +169,7 @@ public class Poser
     public float Reach(Blow b)
     {
         var hips = body.GetBoneTransform(HumanBodyBones.Hips); var at = hips.localPosition; var old = new List<(Transform, Quaternion)>(); foreach (var (t, _) in all.Values) old.Add((t, t.localRotation));
-        Apply(b.hit, 1, 0); float far = Vector3.Dot(At(Bone(b.part, root.forward.x >= 0)) - root.position, root.forward);
+        Apply(b.hit, 1, 0); float far = Vector3.Dot(At(Bone(b.part, East)) - root.position, root.forward);
         hips.localPosition = at; foreach (var (t, q) in old) t.localRotation = q;
         return far;
     }
@@ -179,7 +180,7 @@ public class Poser
     public void Apply(Pose p, float share, float lift)
     {
         if (share <= 0) return;
-        Vector3 ahead = root.forward, up = Vector3.up, near = Vector3.back, from = root.position + up * lift;
+        Vector3 ahead = root.forward, up = Vector3.up, near = East ? Vector3.Cross(up, ahead) : Vector3.Cross(ahead, up), from = root.position + up * lift;
         Vector3 World(Vector3 v) => ahead * v.x + up * v.y + near * v.z;
         Quaternion Flat(float turn) => Quaternion.LookRotation(ahead * Mathf.Cos(turn * Mathf.Deg2Rad) + near * Mathf.Sin(turn * Mathf.Deg2Rad), up);
         Quaternion Frame(float lean, float turn) => Quaternion.AngleAxis(lean, Vector3.Cross(up, ahead)) * Quaternion.AngleAxis(p.roll, Vector3.Cross(up, near)) * Flat(turn);
@@ -190,7 +191,7 @@ public class Poser
         hips.position = Vector3.Lerp(hips.position, from + ahead * (p.hip.x * leg) + up * (p.hip.y * leg + ankle) - low * socket, share);
         Quaternion Between(float t) => Frame(Mathf.LerpUnclamped(p.pelvis, p.chest, t), Mathf.LerpUnclamped(p.turn, p.twist, t));
         Put(HumanBodyBones.Hips, low); Put(HumanBodyBones.Spine, Between(.35f)); Put(HumanBodyBones.Chest, Between(.7f)); Put(HumanBodyBones.UpperChest, Between(1));
-        bool right = ahead.x >= 0; HumanBodyBones[] lead = right ? Left : Right, rear = right ? Right : Left;
+        bool right = East; HumanBodyBones[] lead = right ? Left : Right, rear = right ? Right : Left;
 
         void Arm(HumanBodyBones[] s, HumanBodyBones shoulder, Vector3 hand, Vector3 elbow)
         {

@@ -78,7 +78,7 @@ Shader "Game/Stone"
             #pragma vertex vert
             #pragma fragment frag
             struct V { float4 p : SV_POSITION; float3 w : TEXCOORD0; };
-            V vert(A i) { V o; o.w = Place(i); o.w += TransformObjectToWorldDir(i.round.xyz) * (.0017 * distance(o.w, _WorldSpaceCameraPos)); o.p = TransformWorldToHClip(o.w); return o; }
+            V vert(A i) { V o; o.w = Place(i); o.w += TransformObjectToWorldDir(i.round.xyz) * (.0048 / abs(UNITY_MATRIX_P._m11) * distance(o.w, _WorldSpaceCameraPos)); o.p = TransformWorldToHClip(o.w); return o; }
             half4 frag(V i) : SV_Target { return half4(Air(half3(.055, .03, .035), i.w), 1); }
             ENDHLSL
         }

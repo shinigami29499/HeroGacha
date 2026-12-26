@@ -66,12 +66,12 @@ public class Hero : Fighter
     protected override bool Parry(Fighter by, Strike s, Vector3 point)
     {
         if (guard < 0) return false;
-        Face(Vector3.right * (by.transform.position.x < transform.position.x ? -1 : 1));        // a blow from behind is blocked too
+        Face(by.transform.position - transform.position);        // a blow from behind is blocked too
         bool perfect = guard < Perfect;
-        var away = -transform.forward;
+        var away = -Aim;
         if (!perfect) Spend(s.damage * .15f);
         Shove(away * (perfect ? .8f : 3), perfect ? .1f : .06f);
-        Fx.Block(point, by.transform.position.z, away, perfect); Fx.Dust(transform.position, away, 5);
+        Fx.Block(point, away, perfect); Fx.Dust(transform.position, away, 5);
         FollowCam.Kick(perfect ? .2f : .1f);
         if (perfect) Fx.Slow(.35f, .3f);
         by.Stagger(-away * (perfect ? 5 : 3.6f), perfect ? 1.5f : .8f);        // whoever is blocked is stunned, longer after a perfect block
@@ -83,48 +83,47 @@ public class Hero : Fighter
     /// <summary>A shot meets the dome: it goes back to whoever threw it.</summary>
     public void Deflect(Fighter by, Vector3 point)
     {
-        bool perfect = guard < Perfect * 1.5f; var away = Vector3.right * Mathf.Sign(transform.position.x - point.x);
-        Shove(away * 1.2f, .07f); Fx.Block(point, transform.position.z, away, perfect); Fx.Slow(.4f, .16f); FollowCam.Kick(.16f);
+        bool perfect = guard < Perfect * 1.5f; var away = Flat(transform.position - point).normalized;
+        Shove(away * 1.2f, .07f); Fx.Block(point, away, perfect); Fx.Slow(.4f, .16f); FollowCam.Kick(.16f);
         prey = by; Deflects++; Power = Mathf.Min(1, Power + .15f);
     }
 
     protected override void Struck(Strike s)
     {
-        float side = Mathf.Sign(transform.forward.x);
-        if (s.art == Art.Wave) StartCoroutine(FlyWave(side));
-        if (s.art == Art.Lava) StartCoroutine(OpenFloor(side));
+        if (s.art == Art.Wave) StartCoroutine(FlyWave(Aim));
+        if (s.art == Art.Lava) StartCoroutine(OpenFloor(Aim));
         if (s.art == Art.Phoenix)
         {
-            var at = transform.position + new Vector3(side * 1.1f, .9f, 0);
-            Fx.PhoenixHit(at, transform.position.z, side, Tone);
-            foreach (var f in All.ToArray()) if (f != target && f is Foe && f.Alive && Mathf.Abs(f.transform.position.x - at.x) < 2.6f) f.Hurt(this, Flame, f.transform.position + Vector3.up * .8f);        // the wings reach everybody near
+            var at = transform.position + Aim * 1.1f + Vector3.up * .9f;
+            Fx.PhoenixHit(at, Aim, Tone);
+            foreach (var f in All.ToArray()) if (f != target && f is Foe && f.Alive && Flat(f.transform.position - at).magnitude < 2.6f) f.Hurt(this, Flame, f.transform.position + Vector3.up * .8f);        // the wings reach everybody near
         }
     }
 
-    System.Collections.IEnumerator FlyWave(float side)
+    System.Collections.IEnumerator FlyWave(Vector3 dir)
     {
         Fires++;
-        const float way = 5.5f, seconds = .42f; var from = transform.position; float row = from.z; var met = new System.Collections.Generic.HashSet<Fighter>();
-        Fx.Wave(from + new Vector3(side * .7f, .75f, 0), row, side * way, seconds, Tone);
+        const float way = 5.5f, seconds = .42f; var from = transform.position; var met = new System.Collections.Generic.HashSet<Fighter>();
+        Fx.Wave(from + dir * .7f + Vector3.up * .75f, dir * way, seconds, Tone);
         for (float t = 0; t < seconds; t += Time.deltaTime)
         {
-            float x = from.x + side * (.7f + way * t / seconds);
+            var at = from + dir * (.7f + way * t / seconds);
             foreach (var f in All.ToArray())
-                if (f is Foe && f.Alive && !met.Contains(f) && Mathf.Abs(f.transform.position.x - x) < .6f && Mathf.Abs(f.transform.position.z - row) < 1.5f) { met.Add(f); f.Hurt(this, Flame, f.transform.position + Vector3.up * .8f); }
+                if (f is Foe && f.Alive && !met.Contains(f) && Flat(f.transform.position - at).magnitude < .9f) { met.Add(f); f.Hurt(this, Flame, f.transform.position + Vector3.up * .8f); }
             yield return null;
         }
     }
 
-    System.Collections.IEnumerator OpenFloor(float side)
+    System.Collections.IEnumerator OpenFloor(Vector3 dir)
     {
         Fires++;
-        var from = transform.position; var met = new System.Collections.Generic.HashSet<Fighter>();
+        var from = transform.position; var met = new System.Collections.Generic.HashSet<Fighter>(); var across = Vector3.Cross(Vector3.up, dir);
         for (int i = 0; i < 4; i++)
         {
-            float x = from.x + side * (.95f + 1.05f * i);
-            Fx.Erupt(FollowCam.Side(new Vector3(x, 0, 0), from.z + (i % 2 == 0 ? -.15f : .35f)), Tone, 1 + .14f * i); FollowCam.Kick(.14f + .03f * i);
+            var at = from + dir * (.95f + 1.05f * i);
+            Fx.Erupt(at + across * (i % 2 == 0 ? -.25f : .25f), Tone, 1 + .14f * i); FollowCam.Kick(.14f + .03f * i);
             foreach (var f in All.ToArray())
-                if (f is Foe && f.Alive && !met.Contains(f) && Mathf.Abs(f.transform.position.x - x) < .75f && Mathf.Abs(f.transform.position.z - from.z) < 1.6f) { met.Add(f); f.Hurt(this, Magma, f.transform.position + Vector3.up * .5f); }
+                if (f is Foe && f.Alive && !met.Contains(f) && Flat(f.transform.position - at).magnitude < 1.05f) { met.Add(f); f.Hurt(this, Magma, f.transform.position + Vector3.up * .5f); }
             yield return new WaitForSeconds(.085f);
         }
     }
@@ -144,7 +143,7 @@ public class Hero : Fighter
     void Update()
     {
         var stick = TouchPad.Stick;
-        var dir = Vector3.right * (Mathf.Abs(stick.x) > .25f ? Mathf.Sign(stick.x) * Mathf.Max(.6f, Mathf.Abs(stick.x)) : 0);
+        var dir = stick.magnitude > .25f ? new Vector3(stick.x, 0, stick.y).normalized * Mathf.Max(.6f, stick.magnitude) : Vector3.zero;
         if (TouchPad.Take(TouchPad.Key.Hit)) wish = .28f;
         wish -= Time.deltaTime; open -= Time.deltaTime; rest -= Time.deltaTime;
         if (wish > 0) won = false;
@@ -184,9 +183,9 @@ public class Hero : Fighter
             chain = 0; guard = -1; answering = false;
             // At the last moment before a blow: time slows and she may strike back.
             foreach (var f in All)
-                if (f is Foe && f.Striking && Mathf.Abs(f.transform.position.x - transform.position.x) < 2.6f) { prey = f; open = 1.2f; Dodges++; Fx.Slow(.35f, .35f); break; }
-            rollDir = dir.sqrMagnitude > .04f ? dir.normalized : -transform.forward;
-            transform.rotation = Quaternion.LookRotation(rollDir);
+                if (f is Foe && f.Striking && Flat(f.transform.position - transform.position).magnitude < 2.6f) { prey = f; open = 1.2f; Dodges++; Fx.Slow(.35f, .35f); break; }
+            rollDir = dir.sqrMagnitude > .04f ? dir.normalized : -Aim;
+            Face(rollDir);
             roll = .42f;
             Play("dodge", .05f, .0001f);
             Fx.Shade(this, Tone, .42f, .27f, true, .7f, .3f, 0, .045f); Fx.Echo(this, Tone, 1); Fx.Dust(transform.position, -rollDir * 1.8f, 8);
@@ -198,7 +197,7 @@ public class Hero : Fighter
             Cancel(); chain = 0; guard = 0; free = true; current = null;
             var foe = Nearest(4); if (foe) Face(foe.transform.position - transform.position);
             Fx.Shield(this);
-            foreach (var f in All) if (f is Foe && Mathf.Abs(f.transform.position.x - transform.position.x) < 1.35f) f.Nudge(Vector3.right * (Mathf.Sign(f.transform.position.x - transform.position.x) * 4));       // the growing dome pushes them off
+            foreach (var f in All) if (f is Foe && Flat(f.transform.position - transform.position).magnitude < 1.35f) f.Nudge(Flat(f.transform.position - transform.position).normalized * 4);       // the growing dome pushes them off
         }
         if (guard >= 0 && wish > 0 && rest <= 0) { wish = -1; guard = -1; rest = 1.6f; chain = 0; Attack(LavaKick); return; }
         if (guard >= 0)
@@ -216,9 +215,9 @@ public class Hero : Fighter
         {
             wish = -1;
             if (!free) chain = (chain + 1) % Combo.Length; else if (idle > .35f) chain = 0; else chain = (chain + 1) % Combo.Length;
-            var front = free && running > .16f ? Nearest(5.2f, Mathf.Sign(transform.forward.x)) : null;
-            if (free && running > .16f && (!front || Mathf.Abs(front.transform.position.x - transform.position.x) > 1.5f)) { chain = 0; Flights++; Attack(Flying, front); }
-            else Attack(chain >= 2 && Mathf.Abs(stick.x) > .25f ? Kicks[chain - 2] : Combo[chain]);
+            var front = free && running > .16f ? Nearest(5.2f, Aim) : null;
+            if (free && running > .16f && (!front || Flat(front.transform.position - transform.position).magnitude > 1.5f)) { chain = 0; Flights++; Attack(Flying, front); }
+            else Attack(chain >= 2 && dir != Vector3.zero ? Kicks[chain - 2] : Combo[chain]);
             running = 0;
             Power = Mathf.Min(1, Power + .09f);
             return;
@@ -226,7 +225,6 @@ public class Hero : Fighter
         if (!free) return;
 
         idle += Time.deltaTime;
-        if (idle > .5f) row = home;
         if (dir.sqrMagnitude <= .02f) running = 0;
         if (dir.sqrMagnitude > .02f) { Face(dir); Play("run", .14f); running += Time.deltaTime; }
         else if (!won && Foe.Left == 0 && Foe.Seen) { won = true; cheer = 1.2f; Play("win", .2f); }
@@ -240,9 +238,9 @@ public class Hero : Fighter
 
     System.Collections.IEnumerator Scene()
     {
-        const float seconds = .95f; float side = Mathf.Sign(transform.forward.x);
+        const float seconds = .95f; float side = Right ? 1 : -1;
         Fine(true); Fx.Slow(.12f, seconds); FollowCam.Close(this, seconds);
-        Fx.Phoenix(transform.position - transform.forward * .35f, transform.position.z, side * 2f, seconds + .30f, Tone);
+        Fx.Phoenix(transform.position - Aim * .35f, side * 2f, seconds + .30f, Tone);
         for (float t = 0; t < seconds + .15f && Alive; t += Time.unscaledDeltaTime) yield return null;
         Fine(false);
     }
@@ -265,11 +263,10 @@ public class Hero : Fighter
         if (!Has(s.name)) s.name = "hit3";
         idle = 0;
         // First the enemy on the side the stick points to, then the one in front, then any.
-        float stick = TouchPad.Stick.x;
-        var foe = at ? at : (Mathf.Abs(stick) > .25f ? Nearest(3.6f, Mathf.Sign(stick)) : null) ?? Nearest(3.2f, Mathf.Sign(transform.forward.x)) ?? Nearest(3.6f);
+        var stick = new Vector3(TouchPad.Stick.x, 0, TouchPad.Stick.y);
+        var foe = at ? at : (stick.magnitude > .25f ? Nearest(3.6f, stick) : null) ?? Nearest(3.2f, Aim) ?? Nearest(3.6f);
         target = s.stay ? null : foe;
-        if (foe && s.stay) Face(foe.transform.position - transform.position);
-        else if (foe) { var to = foe.transform.position - transform.position; to.y = to.z = 0; if (to.x == 0) to.x = .01f; transform.rotation = Quaternion.LookRotation(to); s.step = Mathf.Clamp(to.magnitude - Reach(s.name) - .22f, -.55f, at ? 4.5f : 2.6f); } // too near: slide back a little
+        if (foe) { var to = Flat(foe.transform.position - transform.position); Face(to); if (!s.stay) s.step = Mathf.Clamp(to.magnitude - Reach(s.name) - .22f, -.55f, at ? 4.5f : 2.6f); }        // too near: slide back a little
         Begin(s);
     }
 }

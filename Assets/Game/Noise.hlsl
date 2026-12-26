@@ -10,9 +10,4 @@ float Noise(float2 p)
     float2 i = floor(p), f = frac(p); f = f * f * (3 - 2 * f);
     return lerp(lerp(Hash(i), Hash(i + float2(1, 0)), f.x), lerp(Hash(i + float2(0, 1)), Hash(i + 1), f.x), f.y);
 }
-// A figure on its spot of the floor. depth: how much of its own depth is left.
-float3 Side(float3 w, float row, float depth)
-{
-    return float3(w.x, w.y, row + (w.z - row) * depth);
-}
 #endif

@@ -7,7 +7,7 @@ public class Arena : MonoBehaviour
 {
     public Foe foe;
     int wave;
-    static readonly float[] Rows = { 1, -.8f, 1.9f, .1f };                // the hero stands in row 0
+    static readonly float[] Rows = { 1.6f, -1.5f, 2.6f, .2f };
 
     void Awake() { Physics.IgnoreLayerCollision(8, 8); Foe.Left = 0; Foe.Seen = false; }
 

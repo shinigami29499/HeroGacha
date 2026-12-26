@@ -145,7 +145,7 @@ public static class Stage
         }
         // rubble: behind the fight, and a few dark ones close to us
         for (int i = 0; i < 11; i++) { float b = R(.10f, .42f); m.Rock(new Vector3(R(-7, 7), b * .12f, R(3.9f, 5.9f)), b, i % 3 == 0 ? Dark : Grey, dice); }
-        for (int i = 0; i < 4; i++) { float b = R(.16f, .34f); m.Rock(new Vector3(-5.6f + i * 3.7f + R(-1, 1), -.02f, R(-2.25f, -1.95f)), b, C("4c4858"), dice); }
+        for (int i = 0; i < 4; i++) { float b = R(.16f, .34f); m.Rock(new Vector3(-5.6f + i * 3.7f + R(-1, 1), -.02f, R(-3.6f, -3.1f)), b, C("6f7f78"), dice); }
         return (m.Bake("Stretch " + kind), f.Bake("Fire " + kind));
     }
 
@@ -246,6 +246,37 @@ public static class Stage
         if (lava) { m.look = 0; m.Lathe(Vector3.up * high * .95f, C("ff8a2a", 0), 16, default, wide * .13f, 0, 0, .3f); }
     }
 
+    /// <summary>A plant of broad bent leaves around one spot; flower: a ball of petals in its middle.</summary>
+    static void Plant(Clay m, float big, Color low, Color high, Random dice, bool flower)
+    {
+        float R(float a, float b) => a + (float)dice.NextDouble() * (b - a); m.look = 6;
+        for (int ring = 0; ring < 3; ring++)
+        {
+            int n = 8 - ring * 2;
+            for (int i = 0; i < n; i++)
+            {
+                float a = (i + ring * .5f + R(-.25f, .25f)) * Mathf.PI * 2 / n, l = big * R(.8f, 1.15f) * (1 - .22f * ring), rise = .35f + .38f * ring, wide = l * R(.17f, .23f); var way = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); var side = new Vector3(-way.z, 0, way.x);
+                m.Sheet((x, t) => { float w = wide * Mathf.Pow(Mathf.Max(0, Mathf.Sin(Mathf.PI * Mathf.Clamp01(t * .93f + .07f))), .75f), u = x * 2 - 1; return way * (l * t) + side * (w * u) + Vector3.up * (l * (rise * 1.7f * t - (rise + .55f) * t * t) + .06f + Mathf.Abs(u) * w * .35f); }, 4, 8, wide * 2, l, Color.Lerp(low, high, ring * .38f + R(0, .25f)));
+            }
+        }
+        if (!flower) { m.look = 0; return; }
+        Color petal = C("8c6aa6"), light = C("d8a9d6");
+        for (int ring = 0; ring < 4; ring++)
+            for (int i = 0; i < 9 - ring; i++)
+            {
+                float a = (i + ring * .5f) * Mathf.PI * 2 / (9 - ring), up = .15f + ring * .42f, l = big * .44f; var way = new Vector3(Mathf.Cos(a) * Mathf.Cos(up), Mathf.Sin(up), Mathf.Sin(a) * Mathf.Cos(up)); var side = new Vector3(-Mathf.Sin(a), 0, Mathf.Cos(a)); var foot = Vector3.up * big * .30f;
+                m.Sheet((x, t) => foot + way * (l * t) + side * (l * .30f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t * .85f + .12f)) * (x * 2 - 1)) + Vector3.up * (l * .12f * t * t), 3, 5, l * .5f, l, Color.Lerp(petal, light, ring / 3f));
+            }
+        m.look = 0;
+    }
+
+    /// <summary>A sunken pillar of pale green stone, hollow on top.</summary>
+    static void Stump(Clay m, float r, float h)
+    {
+        Color stone = C("8fae9d"), dark = C("5f8076"); m.look = 0; m.Lathe(Vector3.zero, dark, 20, default, r * 1.22f, 0, r * 1.18f, h * .16f, r * .96f, h * .22f); m.Lathe(Vector3.zero, stone, 20, default, r * .94f, h * .2f, r * .88f, h * .74f, r * 1.08f, h * .80f, r * 1.12f, h * .97f, r * 1.02f, h, r * .74f, h, r * .70f, h * .90f, 0, h * .89f);
+        for (int i = 0; i < 6; i++) { float a = i * Mathf.PI / 3 + .3f; m.Box(new Vector3(Mathf.Cos(a) * r * .92f, h * .28f, Mathf.Sin(a) * r * .92f), new Vector3(r * .10f, h * .40f, r * .30f), dark, Quaternion.Euler(0, -a * Mathf.Rad2Deg, 0)); }
+    }
+
     static void Burn(Clay f, Vector3 at, float wide, float high, float own) { int i = f.v.Count; f.Face(at - Vector3.right * wide / 2, Vector3.right * wide, Vector3.up * high, new Color(own, 0, 0), at + Vector3.forward); for (int k = 0; k < 4; k++) f.uv[i + k] = new Vector2(k % 2, k / 2); }
 
     public static void Build(Func<string, string, Action<Material>, Material> mat, Func<string, Texture> layer)
@@ -260,7 +291,7 @@ public static class Stage
             var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = skin; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
         }
         Mesh Plane(float z0, float z1, float wide) { var c = new Clay(); c.Face(new Vector3(-wide, 0, z0), Vector3.right * wide * 2, Vector3.forward * (z1 - z0), Color.white, Vector3.down); return c.Bake("Plane"); }
-        Put("Floor", Plane(-3.4f, 6.5f, 26), mat("Floor", "Game/Floor", m => { m.SetTexture("_Map", layer("floor")); m.SetFloat("_Deep", 0); }), Vector3.zero);
+        Put("Floor", Plane(-7, 6.9f, 30), mat("Floor", "Game/Floor", m => { m.SetTexture("_Map", layer("ground")); m.SetFloat("_Deep", 0); m.SetVector("_Size", new Vector4(20, 14, -7, 0)); }), Vector3.zero);
         const float low = -.7f; Put("Lower court", Plane(6.5f, 90, 90), mat("Ground", "Game/Floor", m => { m.SetTexture("_Map", layer("floor")); m.SetFloat("_Deep", 1); m.renderQueue = -1; }), Vector3.up * low);
 
         var stone = mat("Stone", "Game/Stone", m => m.SetTexture("_Brush", layer("stone"))); var flame = mat("Flame", "Game/Flame", _ => { });
@@ -290,6 +321,19 @@ public static class Stage
                 for (int k = 1; k < 6; k++) { var p = Rope(k / 6f) + Vector3.down * .62f; var tone = k % 2 == 0 ? C("ff9a3c", .35f) : C("ff5a34", .45f); m.Lathe(p, Gold, 8, default, .09f, -.03f, .10f, .03f); m.Lathe(p, tone, 12, default, .10f, .03f, .20f, .12f, .24f, .24f, .20f, .37f, .10f, .46f); m.Lathe(p, Gold, 8, default, .10f, .46f, .09f, .52f, 0, .53f); m.Lathe(p, Cloth, 5, default, .012f, -.28f, .035f, -.03f); }
             }
         }, (Vector3.zero, 0, 1));
+        // The garden around the court, seen from above: dense at the far edge, a few plants close to us, the middle stays free.
+        Color deep = C("1f4a4c"), fresh = C("4f8f63"), violet = C("4b4670"), lilac = C("8579a6"); float D(float a, float b) => a + (float)dice.NextDouble() * (b - a);
+        for (int part = 0; part < 5; part++)
+        {
+            var m = new Clay(); float x0 = -22.5f + part * 9;
+            for (int i = 0; i < 13; i++)
+            {
+                bool front = i >= 9; float x = x0 + (front ? (i - 9) * 2.25f : i) + D(-.4f, .4f), z = front ? D(-4.3f, -3.5f) : i % 2 == 0 ? D(4.6f, 5.7f) : D(3.6f, 4.5f), big = front ? D(.55f, .85f) : D(.65f, 1.15f); bool cold = D(0, 1) < .32f;
+                if (i % 5 == 3) { Stump(m, D(.38f, .52f), D(.55f, 1.05f)); m.Set(new Vector3(x, -.03f, z)); continue; }
+                Plant(m, big, cold ? violet : deep, cold ? lilac : fresh, dice, D(0, 1) < .30f); m.Set(new Vector3(x, 0, z), D(0, 360));
+            }
+            Put("Garden " + part, m.Bake("Garden " + part), stone, Vector3.zero);
+        }
         // Weapons of earlier fights.
         Piece("Weapons", m =>
         {

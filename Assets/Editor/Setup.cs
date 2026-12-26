@@ -368,10 +368,10 @@ public static class Setup
     {
         string path = name.StartsWith("../") ? $"Assets/{name.Substring(3)}.png" : $"Assets/Stage/{name}.png";
         var t = (TextureImporter)AssetImporter.GetAtPath(path);
-        var wrap = name is "clouds" or "floor" ? TextureWrapMode.Repeat : TextureWrapMode.Mirror;
-        if (t.wrapMode != wrap || t.mipmapEnabled != (name is "floor" or "stone") || t.npotScale != TextureImporterNPOTScale.None)
+        var wrap = name is "clouds" or "floor" or "ground" ? TextureWrapMode.Repeat : TextureWrapMode.Mirror;
+        if (t.wrapMode != wrap || t.mipmapEnabled != (name is "floor" or "ground" or "stone") || t.npotScale != TextureImporterNPOTScale.None)
         {
-            t.textureType = TextureImporterType.Default; t.wrapMode = wrap; t.npotScale = TextureImporterNPOTScale.None; t.maxTextureSize = 4096; t.mipmapEnabled = name is "floor" or "stone"; t.filterMode = t.mipmapEnabled ? FilterMode.Trilinear : FilterMode.Bilinear; t.anisoLevel = t.mipmapEnabled ? 6 : 1; t.alphaIsTransparency = false;
+            t.textureType = TextureImporterType.Default; t.wrapMode = wrap; t.npotScale = TextureImporterNPOTScale.None; t.maxTextureSize = 4096; t.mipmapEnabled = name is "floor" or "ground" or "stone"; t.filterMode = t.mipmapEnabled ? FilterMode.Trilinear : FilterMode.Bilinear; t.anisoLevel = t.mipmapEnabled ? 6 : 1; t.alphaIsTransparency = false;
             t.SaveAndReimport();
         }
         return AssetDatabase.LoadAssetAtPath<Texture>(path);

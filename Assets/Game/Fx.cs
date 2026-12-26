@@ -83,17 +83,17 @@ public class Fx : MonoBehaviour
     const int Swing = 0, Splash = 1, Shock = 2, Column = 3, Feather = 4, Ribbon = 5, Facet = 6, Flames = 7, Flash = 8;               // kinds in Cel.shader
 
     /// <summary>A blow lands. weight: 0 light, 1 heavy .. 4 finisher. Petals of flame burst out, a ring stands across the blow, another runs over the floor, balls of fire roll off.</summary>
-    public static void Hit(Vector3 at, float row, Vector3 away, int weight, Color tone)
+    public static void Hit(Vector3 at, Vector3 away, int weight, Color tone)
     {
         if (!one) return;
-        var foot = new Vector3(at.x, .03f, row) + away * .15f; at = new Vector3(at.x, at.y, row - .22f);
+        var foot = new Vector3(at.x, .03f, at.z) + away * .15f; at += FollowCam.Near * .35f;
         bool heavy = weight > 0; float side = Mathf.Sign(away.x), size = heavy ? .95f + .16f * weight : .55f;
         one.sparks.transform.SetPositionAndRotation(at, Quaternion.LookRotation(away));
         one.sparks.Emit(new ParticleSystem.EmitParams { startColor = Warm(tone) }, heavy ? 12 + 4 * weight : 6);
         Flakes(at, away, tone, heavy ? 10 + 5 * weight : 4, size * .4f);
-        Solid(one.splash, Splash, at, Quaternion.Euler(0, 18 * side, Random.Range(0, 360)), size * .8f, heavy ? .36f : .22f, tone, .25f);
-        Solid(one.flash, Flash, at + Vector3.back * .15f, Quaternion.identity, size * 2.5f, heavy ? .26f : .15f, tone, .3f, whole: heavy ? 1 : .5f);
-        var across = Quaternion.Euler(0, 0, 90) * Quaternion.Euler(-38 * side, 0, 0);
+        Solid(one.splash, Splash, at, FollowCam.View * Quaternion.Euler(0, 18 * side, Random.Range(0, 360)), size * .8f, heavy ? .36f : .22f, tone, .25f);
+        Solid(one.flash, Flash, at + FollowCam.Near * .15f, FollowCam.View, size * 2.5f, heavy ? .26f : .15f, tone, .3f, whole: heavy ? 1 : .5f);
+        var across = Quaternion.LookRotation(Vector3.Cross(away, Vector3.up), away) * Quaternion.Euler(-30, 0, 0);
         Solid(one.ring, Shock, at, across, size * .42f, heavy ? .28f : .18f, tone, 1.1f);
         one.StartCoroutine(one.Light(at, tone, heavy ? .9f + .25f * weight : .4f, heavy ? 2.3f + .25f * weight : 1.45f, heavy ? .5f : .25f, heavy ? .3f + .06f * weight : 0));
         if (!heavy) return;
@@ -140,22 +140,28 @@ public class Fx : MonoBehaviour
         Flakes(foot, Vector3.up * .8f, tone, 8, .3f);
     }
 
+    /// <summary>Turns local x to a direction and local z away from us, seen by a fighter from its side.</summary>
+    static Quaternion Along(Vector3 way, Fighter f)
+    {
+        var far = Vector3.Cross(f.transform.forward, Vector3.up); far = Vector3.ProjectOnPlane(far, way).normalized; return Quaternion.LookRotation(far, Vector3.Cross(far, way));
+    }
+
     /// <summary>A swung blow draws an arc that ends at the fist or foot. roll: where it came from: 0 below, 90 from our side, 180 over the top, -90 from the far side.</summary>
-    public static void Sweep(Transform body, Vector3 middle, Vector3 tip, float roll, int weight, Color tone)
+    public static void Sweep(Fighter f, Vector3 middle, Vector3 tip, float roll, int weight, Color tone)
     {
         if (!one) return;
-        var way = tip - middle; way.z *= .3f; float side = Mathf.Sign(body.forward.x), size = way.magnitude * 1.10f; way = way.normalized; var up = Vector3.Cross(Vector3.forward, way) * side;       // local x to the tip, the arc comes from local -y
-        var turn = Quaternion.AngleAxis(roll * side, way) * Quaternion.LookRotation(Vector3.forward * side, up); if (side < 0) turn = Quaternion.AngleAxis(roll * side, way) * Quaternion.LookRotation(Vector3.back, up);
+        var way = tip - middle; float side = f.Right ? 1 : -1, size = way.magnitude * 1.10f; way = way.normalized;
+        var turn = Quaternion.AngleAxis(roll * side, way) * Along(way, f); var body = f.transform;
         Solid(one.swing, Swing, middle, turn, size, weight > 0 ? .42f : .32f, tone, .06f, 1, body);
         if (weight > 0) Solid(one.swing, Swing, middle, turn * Quaternion.Euler(9, 0, -14), size * .82f, .46f, tone, .06f, 1, body, default, .03f);
     }
 
     /// <summary>One thrown crescent. way: how far it flies.</summary>
-    public static void Wave(Vector3 from, float row, float way, float seconds, Color tone)
+    public static void Wave(Vector3 from, Vector3 way, float seconds, Color tone)
     {
         if (!one) return;
-        float side = Mathf.Sign(way); var at = new Vector3(from.x, from.y, row - .2f);
-        for (int i = 0; i < 3; i++) Solid(one.wave, Swing, at, Quaternion.Euler(0, 34 * side, (i - 1) * 16), 1.05f - .16f * i, seconds * 1.25f, tone, .15f, side, null, Vector3.right * way, .045f * i, 1);
+        var turn = Quaternion.LookRotation(Vector3.Cross(way, Vector3.up), Vector3.up);        // local x flies ahead
+        for (int i = 0; i < 3; i++) Solid(one.wave, Swing, from, turn * Quaternion.Euler(-34 + 30 * i, 0, 0), 1.05f - .16f * i, seconds * 1.25f, tone, .15f, 1, null, way, .045f * i, 1);
     }
 
     MaterialPropertyBlock look;
@@ -179,20 +185,20 @@ public class Fx : MonoBehaviour
     }
 
     /// <summary>The phoenix rises behind her and dives into the enemy. It ends where the blow lands.</summary>
-    public static void Phoenix(Vector3 from, float row, float way, float seconds, Color tone)
+    public static void Phoenix(Vector3 from, float way, float seconds, Color tone)
     {
         if (!one) return;
-        var at = new Vector3(from.x, from.y + 1.15f, row + .75f);
+        var at = from + new Vector3(0, 1.15f, .75f);
         one.StartCoroutine(one.Fly(at, .78f, seconds, tone, way, false)); one.StartCoroutine(one.Light(at, tone, .8f, 2.6f, seconds * 1.3f, .5f));
         Roll(one.blaze, at + Vector3.down * .9f, Vector3.up * 1.2f, 8, .24f, new Color(.30f, .20f, .20f), 1.4f);
     }
 
-    public static void PhoenixHit(Vector3 at, float row, float side, Color tone)
+    public static void PhoenixHit(Vector3 at, Vector3 way, Color tone)
     {
         if (!one) return;
-        at = new Vector3(at.x, at.y, row);
+        float side = way.x < 0 ? -1 : 1, row = at.z;
         one.StartCoroutine(one.Fly(at + new Vector3(0, .25f, .7f), 1.05f, .85f, tone, side, true));
-        Roll(one.blaze, at, new Vector3(side * 1.5f, .6f, 0), 18, .34f, new Color(.30f, .20f, .20f), 3); Solid(one.splash, Splash, at + Vector3.back * .3f, Quaternion.identity, 1.15f, .40f, tone); Solid(one.flash, Flash, at + Vector3.back * .5f, Quaternion.identity, 4, .36f, tone, .3f, whole: 1); Solid(one.ring, Shock, new Vector3(at.x, .04f, row + .3f), Quaternion.identity, .8f, .5f, tone, 1.1f);
+        Roll(one.blaze, at, way * 1.5f + Vector3.up * .6f, 18, .34f, new Color(.30f, .20f, .20f), 3); Solid(one.splash, Splash, at + FollowCam.Near * .4f, FollowCam.View, 1.0f, .40f, tone); Solid(one.flash, Flash, at + FollowCam.Near * .6f, FollowCam.View, 3.6f, .36f, tone, .3f, whole: 1); Solid(one.ring, Shock, new Vector3(at.x, .04f, row + .3f), Quaternion.identity, .8f, .5f, tone, 1.1f);
         for (int i = -1; i < 2; i += 2) Solid(one.column, Column, new Vector3(at.x + i * 1.15f, .02f, row + .5f), Quaternion.Euler(0, 0, -9 * i), .85f, .55f, tone, .35f, 1, null, default, .08f);
     }
 
@@ -204,7 +210,7 @@ public class Fx : MonoBehaviour
         {
             float a = t / life, dive = burst ? 0 : Mathf.SmoothStep(0, 1, (a - .5f) * 2), up = Mathf.SmoothStep(0, 1, a * 2.6f), big = size * (burst ? .75f + .5f * Mathf.Sqrt(a) : .35f + .65f * up);
             float beat = burst ? 16 * Mathf.Sin(a * 9) - 6 : Mathf.Lerp(34 * Mathf.Sin(a * 13), 42, dive);                       // wings swept up in the dive
-            var spot = at + new Vector3(way * dive, burst ? .35f * a : -.35f + .65f * up - .55f * dive, 0); var turn = Quaternion.Euler(0, side * (burst ? 6 : 18), side * -68 * dive);
+            var spot = at + new Vector3(way * dive, burst ? .35f * a : -.35f + .65f * up - .55f * dive, 0); var turn = Quaternion.Slerp(Quaternion.identity, FollowCam.View, .7f) * Quaternion.Euler(0, side * (burst ? 6 : 18), side * -68 * dive);
             look.SetVector(Age, new Vector4(burst ? .15f + .85f * a : Mathf.Min(a, .72f), own, Feather, 0)); look.SetColor(Edge, tone); look.SetColor(Core, core);
             Graphics.DrawMesh(bird, Matrix4x4.TRS(spot, turn, Vector3.one * big), cel, 0, null, 0, look, false, false);
             for (int s = -1; s < 2; s += 2) Graphics.DrawMesh(wing, Matrix4x4.TRS(spot + turn * new Vector3(.12f * s, .12f, .02f) * big, turn * Quaternion.Euler(0, -14 * s, beat * s), new Vector3(big * s, big, big)), cel, 0, null, 0, look, false, false);
@@ -233,14 +239,14 @@ public class Fx : MonoBehaviour
         if (me == lit) { Shader.SetGlobalVector(Flare, Vector4.zero); Shader.SetGlobalFloat(Dim, 0); }
     }
 
-    public static void Warn(Vector3 at) { if (one) Solid(one.flash, Flash, at + Vector3.back * .3f, Quaternion.identity, 1.5f, .30f, Color.red, .2f, whole: 1.6f); }
+    public static void Warn(Vector3 at) { if (one) Solid(one.flash, Flash, at + FollowCam.Near * .3f, FollowCam.View, 1.3f, .30f, Color.red, .2f, whole: 1.6f); }
 
     /// <summary>A straight blow drives a cone of wind along arm or leg; a strong one also a ring at the end.</summary>
-    public static void Thrusts(Transform body, Vector3 from, Vector3 tip, int weight, bool heavy, Color tone)
+    public static void Thrusts(Fighter f, Vector3 from, Vector3 tip, int weight, bool heavy, Color tone)
     {
         if (!one) return;
-        var way = tip - from; way.z *= .3f; var turn = Quaternion.FromToRotation(Vector3.right, way.normalized); if (way.x < 0) turn = Quaternion.AngleAxis(Vector3.SignedAngle(Vector3.left, way, Vector3.forward), Vector3.forward) * Quaternion.Euler(0, 180, 0);
-        var at = tip + way.normalized * .20f + Vector3.forward * .22f;
+        var way = tip - from; var turn = Along(way, f); var body = f.transform;
+        var at = tip + way.normalized * .20f - FollowCam.Near * .22f;
         Solid(one.thrust, Swing, at, turn, heavy ? 1.3f + .12f * weight : 1, heavy ? .34f : .24f, tone, .15f, 1, body);
         Solid(one.ring, Shock, at, turn * Quaternion.Euler(0, 0, 90) * Quaternion.Euler(-34, 0, 0), heavy ? .34f + .05f * weight : .20f, heavy ? .32f : .22f, tone, 1.1f, 1, body);
     }
@@ -300,7 +306,7 @@ public class Fx : MonoBehaviour
         for (int i = 0; i < count; i++)
             lines.Emit(new ParticleSystem.EmitParams
             {
-                position = FollowCam.Side(at + new Vector3(Random.Range(-.3f, .3f), Random.Range(.1f, 1.45f), 0), at.z),
+                position = at + new Vector3(Random.Range(-.3f, .3f), Random.Range(.1f, 1.45f), Random.Range(-.2f, .2f)),
                 velocity = way * Random.Range(2.5f, 6), startSize = Random.Range(.012f, .035f), startLifetime = Random.Range(.12f, .26f),
                 startColor = Color.Lerp(tone, Color.white, Random.Range(.2f, .8f)),
             }, 1);
@@ -359,8 +365,8 @@ public class Fx : MonoBehaviour
     {
         shining = true; struck = 0; gold = false; look ??= new MaterialPropertyBlock();
         if (!far) { far = new Material(dome) { renderQueue = 3000 }; near = new Material(dome) { renderQueue = 3010 }; far.SetFloat(Turn, 1); near.SetFloat(Turn, 2); }
-        float up = 0, apart = 0, turn = 0, speed = 1100, shape = Random.Range(0, 50f), side = Mathf.Sign(h.transform.forward.x); var at = h.transform.position;
-        Solid(ring, Shock, at + Vector3.up * .03f, Quaternion.identity, .7f, .34f, Color.red, 1.1f); Solid(flash, Flash, at + Vector3.up * 1.5f + Vector3.back * .4f, Quaternion.identity, 1.8f, .24f, Color.red, .3f, whole: 1);
+        float up = 0, apart = 0, turn = 0, speed = 1100, shape = Random.Range(0, 50f), side = h.Right ? 1 : -1; var at = h.transform.position;
+        Solid(ring, Shock, at + Vector3.up * .03f, Quaternion.identity, .7f, .34f, Color.red, 1.1f); Solid(flash, Flash, at + Vector3.up * 1.5f + FollowCam.Near * .4f, FollowCam.View, 1.8f, .24f, Color.red, .3f, whole: 1);
         Roll(dust, at + Vector3.up * .06f, Vector3.right * 1.6f, 4, .11f, new Color(.72f, .64f, .66f), .6f); Roll(dust, at + Vector3.up * .06f, Vector3.left * 1.6f, 4, .11f, new Color(.72f, .64f, .66f), .6f);
         while (apart < 1)
         {
@@ -375,7 +381,7 @@ public class Fx : MonoBehaviour
             Graphics.DrawMesh(plates, place, far, 0, null, 0, look, false, false); Graphics.DrawMesh(plates, place, near, 0, null, 0, look, false, false);
             // Flames along the outline while it grows and after a blow; ribbons of wind race round it.
             float wild = Mathf.Clamp01(Mathf.Max((speed - 150) / 700, struck)) * (1 - apart), burn = up * (1 - apart) * (.42f + .58f * wild);
-            look.SetVector(Age, new Vector4(burn, shape, Flames, 0)); Graphics.DrawMesh(crown, Matrix4x4.TRS(at + Vector3.forward * .1f, Quaternion.identity, size), cel, 0, null, 0, look, false, false);
+            look.SetVector(Age, new Vector4(burn, shape, Flames, 0)); Graphics.DrawMesh(crown, Matrix4x4.TRS(at, Quaternion.Euler(21.6f, 0, 0), new Vector3(size.x, size.y * .93f, 1)), cel, 0, null, 0, look, false, false);
             if (wild > .12f)
                 for (int i = 0; i < 3; i++)
                 {
@@ -389,14 +395,14 @@ public class Fx : MonoBehaviour
     }
 
     /// <summary>Draws a thrown shot for one picture: a turning star with a tail. way: -1 or 1.</summary>
-    public static void Dart(Vector3 at, float way, Color tone)
+    public static void Dart(Vector3 at, Vector3 way, Color tone)
     {
         if (!one) return;
-        one.look ??= new MaterialPropertyBlock(); var look = one.look; var core = Warm(tone); if (tone.r > tone.g) tone = new Color(1.05f, .07f, .05f);
+        one.look ??= new MaterialPropertyBlock(); var look = one.look; var core = Warm(tone); if (tone.r > tone.g) tone = new Color(1.05f, .07f, .05f); var turn = Quaternion.LookRotation(Vector3.Cross(way, Vector3.up), Vector3.up);
         look.SetColor(Edge, tone); look.SetColor(Core, core); look.SetVector(Age, new Vector4(0, 0, Facet, 0));
-        for (int i = 0; i < 2; i++) Graphics.DrawMesh(one.star, Matrix4x4.TRS(at, Quaternion.Euler(0, 25 * way, -way * Time.time * 1100 + 45 * i), Vector3.one * (.30f - .09f * i)), one.cel, 0, null, 0, look, false, false);
+        Graphics.DrawMesh(one.star, Matrix4x4.TRS(at, FollowCam.View * Quaternion.Euler(0, 0, -Time.time * 1100), Vector3.one * .32f), one.cel, 0, null, 0, look, false, false);
         look.SetVector(Age, new Vector4(.18f, Mathf.Floor(Time.time * 24) * 3.7f, Swing, 1));
-        Graphics.DrawMesh(one.thrust, Matrix4x4.TRS(at + Vector3.right * (way * .1f), Quaternion.identity, new Vector3(1.25f * way, 1.5f, 1.5f)), one.cel, 0, null, 0, look, false, false);
+        Graphics.DrawMesh(one.thrust, Matrix4x4.TRS(at + way * .1f, turn, new Vector3(1.25f, 1.5f, 1.5f)), one.cel, 0, null, 0, look, false, false);
     }
 
     /// <summary>Stars over the head of a stunned fighter.</summary>
@@ -416,16 +422,15 @@ public class Fx : MonoBehaviour
     }
 
     /// <summary>A blow that is stopped: the shield flashes, a ring runs out, sparks fly. Blue for a late block, gold for a perfect one.</summary>
-    public static void Block(Vector3 at, float row, Vector3 away, bool perfect)
+    public static void Block(Vector3 at, Vector3 away, bool perfect)
     {
         if (!one) return;
-        at = FollowCam.Side(at, row);
         one.sparks.transform.SetPositionAndRotation(at, Quaternion.LookRotation(away));
         one.sparks.Emit(new ParticleSystem.EmitParams { startColor = perfect ? new Color(1, .8f, .4f) : new Color(.7f, .9f, 1) }, perfect ? 34 : 14);
-        one.struck = 1; one.gold = perfect; if (one.shining) at = one.met = new Vector3(at.x, Mathf.Clamp(at.y, .5f, 1.2f), row - .5f);
-        var shine = one.shining ? Color.red : Color.cyan; float s = Mathf.Sign(away.x); at.z -= .25f;
-        Solid(one.ring, Shock, at, Quaternion.Euler(0, 0, 90) * Quaternion.Euler(-40 * s, 0, 0), perfect ? .62f : .45f, perfect ? .28f : .2f, shine, .7f);
-        Solid(one.splash, Splash, at, Quaternion.Euler(0, 0, Random.Range(0, 360)), perfect ? .8f : .5f, .28f, shine); Solid(one.flash, Flash, at + Vector3.back * .1f, Quaternion.identity, perfect ? 3.4f : 2, .28f, shine, .3f, whole: 1);
+        one.struck = 1; one.gold = perfect; if (one.shining) at = one.met = new Vector3(at.x, Mathf.Clamp(at.y, .5f, 1.2f), at.z);
+        var shine = one.shining ? Color.red : Color.cyan; at += FollowCam.Near * .3f;
+        Solid(one.ring, Shock, at, Quaternion.LookRotation(Vector3.Cross(away, Vector3.up), away), perfect ? .62f : .45f, perfect ? .28f : .2f, shine, .7f);
+        Solid(one.splash, Splash, at, FollowCam.View * Quaternion.Euler(0, 0, Random.Range(0, 360)), perfect ? .8f : .5f, .28f, shine); Solid(one.flash, Flash, at + FollowCam.Near * .1f, FollowCam.View, perfect ? 3.4f : 2, .28f, shine, .3f, whole: 1);
     }
 
     /// <summary>Slows the whole game for a moment (real seconds).</summary>
