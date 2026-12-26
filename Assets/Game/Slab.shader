@@ -21,7 +21,7 @@ Shader "Game/Slab"
             V vert(A i) { V o; o.p = UnityObjectToClipPos(i.p); o.c = i.c; o.uv = i.uv; o.box = i.box; o.form = i.form; return o; }
             half4 frag(V i) : SV_Target
             {
-                half4 c = tex2D(_MainTex, i.uv.xy); c.rgb = lerp(c.rgb, dot(c.rgb, half3(.3, .59, .11)), i.form.w); c *= i.c;
+                half4 c = tex2D(_MainTex, i.uv.xy); if (i.uv.w > .5) c.rgb = GammaToLinearSpace(c.rgb); c.rgb = lerp(c.rgb, dot(c.rgb, half3(.3, .59, .11)), i.form.w); c *= i.c;
                 float r = i.form.x; float2 e = abs(i.box.xy) - i.box.zw, q = e + r; float d = r < 0 ? max(max(e.x, e.y), (e.x + e.y - r) * .7071) : length(max(q, 0)) + min(max(q.x, q.y), 0) - r, w = max(fwidth(d), 1e-4);
                 if (i.uv.z > 0)
                 {
