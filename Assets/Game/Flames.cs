@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>Fire that lives on her fists and feet. Every limb remembers where it was a moment ago; the old places rise like hot air. So a still fist carries a small flame, a fast one draws a tongue of fire behind it, and quick steps leave burning spots on the floor.</summary>
 public class Flames : MonoBehaviour
 {
-    class Limb { public Transform bone, joint; public float heat, reach; public readonly List<(Vector3 at, float age)> way = new(); public Mesh mesh; public float own; }
+    class Limb { public Transform bone, joint; public float heat, reach; public readonly List<(Vector3 at, float age)> way = new(); public Mesh mesh; public float own, pull; }          // pull: 0..1 drawn long by a dive or a dash
 
     const float Life = .30f; const int Fine = 3;
     readonly List<Limb> limbs = new(); Vector3 step, before; bool left;
@@ -25,9 +25,10 @@ public class Flames : MonoBehaviour
         {
             var l = limbs[i]; float want = l.bone == striking || l.joint == striking ? 1 : i < 2 ? fists : feet; l.heat = Mathf.MoveTowards(l.heat, want * near, dt * (want > l.heat ? 9 : 3.5f));
             var at = l.bone.position + (l.bone.position - l.joint.position).normalized * l.reach;
-            for (int k = l.way.Count - 1; k >= 0; k--) { var (p, age) = l.way[k]; age += dt; if (age > Life * (.45f + .55f * l.heat)) l.way.RemoveAt(k); else l.way[k] = (p + drag + Vector3.up * dt * (.55f + 1.1f * age / Life), age); }
+            float burn = Mathf.Lerp(dt, Mathf.Max(dt, Blaze.Real) * 1.6f, l.pull);          // a long one burns out quickly, also in slow motion
+            for (int k = l.way.Count - 1; k >= 0; k--) { var (p, age) = l.way[k]; age += burn; if (age > Life * (.45f + .55f * l.heat)) l.way.RemoveAt(k); else l.way[k] = (p + drag + Vector3.up * burn * (.55f + 1.1f * age / Life), age); }
             if (dt > 0) l.way.Insert(0, (at, 0));
-            if (l.heat > .03f && l.way.Count > 2) Draw(l, tone);
+            if (l.heat > .03f && l.way.Count > 2) Draw(l, tone); else l.pull = 0;
         }
         before = transform.position; var far = transform.position - step; far.y = 0;
         if (far.magnitude > (steps ? .42f : .9f))
@@ -47,13 +48,21 @@ public class Flames : MonoBehaviour
             for (int k = 0; k < Fine; k++) { float t = k / (float)Fine; way.Add(.5f * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t)); old.Add(Mathf.Lerp(l.way[i].age, l.way[i + 1].age, t) / (Life * (.45f + .55f * l.heat))); }
         }
         v.Clear(); uv.Clear(); more.Clear(); tri.Clear(); float gone = 0; var eye = FollowCam.Near; Vector3 side = Vector3.right; float wide = Mathf.Lerp(.045f, .105f, l.heat);
+        // Drawn long, it is no log: it winds, gets thin and torn, counted by its length. Where the limb hung still before, many old places lie on one spot, and counted by them the end would be cut off.
+        float all = 0; for (int i = 1; i < way.Count; i++) all += (way[i] - way[i - 1]).magnitude; float pull = l.pull = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.55f, 1.2f, all));
+        if (pull > 0)
+        {
+            var off = Vector3.Cross(way[0] - way[^1], eye).normalized; float run = 0, time = Time.time * 8; var last = way[0];
+            for (int i = 0; i < way.Count; i++) { run += (way[i] - last).magnitude; last = way[i]; float u = run / all; way[i] += off * (pull * Mathf.Min(all, 1.8f) * u * (.13f * Mathf.Sin(l.own + u * 5.5f - time) + .05f * Mathf.Sin(l.own * 2.3f + u * 12 - time * 1.7f))); }
+            all = 0; for (int i = 1; i < way.Count; i++) all += (way[i] - way[i - 1]).magnitude;
+        }
         // A round head in front of the limb.
-        var first = way.Count > 1 ? way[0] - way[1] : Vector3.down; way.Insert(0, way[0] + (first.sqrMagnitude > 1e-6f ? first.normalized : Vector3.down) * wide * .7f); old.Insert(0, 0);
+        var first = way.Count > 1 ? way[0] - way[1] : Vector3.down; way.Insert(0, way[0] + (first.sqrMagnitude > 1e-6f ? first.normalized : Vector3.down) * wide * .7f); old.Insert(0, 0); all += wide * .7f;
         for (int i = 0; i < way.Count; i++)
         {
             var go = way[Mathf.Min(way.Count - 1, i + 1)] - way[Mathf.Max(0, i - 1)]; var s = Vector3.Cross(go, eye); if (s.sqrMagnitude > 1e-7f) { s = s.normalized; if (i > 0 && Vector3.Dot(s, side) < 0) s = -s; side = s; }
             if (i > 0) gone += (way[i] - way[i - 1]).magnitude;
-            float t = i / (way.Count - 1f), w = wide * (i == 0 ? .35f : 1) * (1 + .35f * Mathf.Sin(Mathf.Min(1, t * 1.6f) * Mathf.PI));
+            float t = i / (way.Count - 1f), u = Mathf.Clamp01(gone / Mathf.Max(all, .001f)), w = wide * (i == 0 ? .35f : 1) * (1 + .35f * Mathf.Sin(Mathf.Min(1, t * 1.6f) * Mathf.PI)); w = Mathf.Lerp(w, wide * (i == 0 ? .35f : .90f) * Mathf.Pow(1 - u, .7f), pull); t = Mathf.Lerp(t, Mathf.Pow(u, .75f), pull);
             for (int k = 0; k < 3; k++) { v.Add(way[i] + side * (w * (k - 1)) + eye * (k == 1 ? .05f : 0)); uv.Add(new Vector2(Mathf.Max(t, old[i]), k * .5f)); more.Add(new Vector2(gone, 0)); }
             if (i > 0) { int q = i * 3; tri.AddRange(new[] { q - 3, q, q - 2, q - 2, q, q + 1, q - 2, q + 1, q - 1, q - 1, q + 1, q + 2 }); }
         }
