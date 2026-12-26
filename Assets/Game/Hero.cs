@@ -274,7 +274,8 @@ public partial class Hero : Ranked
 
     void Spring(Fighter foe)
     {
-        leap = true; off = falls = false; whirl.Clear(); leapt = transform.position; if (!Pays(leapt, Reach_, foe, out var mid)) mid = leapt + Aim * 1.5f; wish = foe;
+        leap = true; off = falls = false; whirl.Clear(); Stand(strike.windup * Crouch);          // nobody pushes her about while she crouches
+        leapt = transform.position; if (!Pays(leapt, Reach_, foe, out var mid)) mid = leapt + Aim * 1.5f; wish = foe;
         Settle(leapt, mid); first = Aim; float far = Flat(land - leapt).magnitude; peak = Inside(land - Aim * Mathf.Clamp(far * .36f, .9f, Dive));          // never straight up and down: from close by she leaps back a little first
         if (Flat(land - peak).magnitude < .6f) peak = Inside(land + new Vector3(0, 0, land.z > .3f ? -1 : 1));          // no room behind her at the edge
     }
