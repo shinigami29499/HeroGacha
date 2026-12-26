@@ -1,0 +1,62 @@
+using UnityEngine;
+
+/// <summary>The three main classes and their seven sub classes (owner, 26 December 2026).</summary>
+public enum Role { Melee, Range, Support }
+public enum Job { Warrior, Knight, Assassin, Mage, Ranger, Healer, Supporter }
+
+/// <summary>One skill as the player reads it. rest: seconds until it works again, 0 = always on.</summary>
+public class Skill { public string name, tag, text, icon; }
+
+/// <summary>Everything that makes a class: numbers for the fight and the four skills. Skill 1 is the attack, 2 has a cooldown, 3 is always on, 4 is the ultimate.</summary>
+public class Kit
+{
+    public enum Second { Dome, Slip, Leap, Mend, Song }
+    public Job job; public Role role; public string about;
+    public float health = 100, might = 1, soak = 1, pace = 5.6f, interval = .85f, reach = 2.35f, evade, rest = 9, charge = 20;       // soak: part of the damage that comes through; charge: seconds until the ultimate is full
+    public Second second; public Skill[] skills;
+    public bool Far => role != Role.Melee;
+    public string Name => job.ToString();
+
+    static Skill S(string name, string tag, string icon, string text) => new() { name = name, tag = tag, icon = icon, text = text };
+
+    static readonly Kit[] all =
+    {
+        new() { job = Job.Warrior, role = Role.Melee, about = "Gets faster and stronger with every hit.", health = 130, soak = .85f, evade = .40f, rest = 9, second = Second.Dome, skills = new[] {
+            S("Flame Fists", "Attack", "fist", "Fast blows. Every hit raises attack speed by 5% and damage by 4%, up to 12 times."),
+            S("Fire Dome", "9 s", "dome", "Rises when a blow would hit. Stops it, stuns the attacker, throws shots back, then heals for 4 s."),
+            S("Ember Step", "Passive", "step", "40% chance to step aside. After a step or a block she answers with a giant fist of fire."),
+            S("Dragon Flame", "Ultimate", "dragon", "Leaps up, hangs in the air and slams down with the fire dragon. Stuns and burns everybody around.") } },
+        new() { job = Job.Knight, role = Role.Melee, about = "Stands in front and takes the blows.", health = 210, might = .75f, soak = .55f, pace = 5, interval = 1.05f, evade = .08f, rest = 7, charge = 22, second = Second.Dome, skills = new[] {
+            S("Guard Breaker", "Attack", "hammer", "Steady heavy blows. Each hit gives back 2 health."),
+            S("Fire Dome", "7 s", "dome", "Rises when a blow would hit. Stops it, stuns the attacker and throws shots back."),
+            S("Challenge", "Passive", "taunt", "Enemies go for the knight first. Takes 45% less damage."),
+            S("Dragon Wall", "Ultimate", "wall", "Strikes the floor. Enemies nearby are stunned, all heroes take 60% less damage for 6 s.") } },
+        new() { job = Job.Assassin, role = Role.Melee, about = "Hunts the weakest enemy.", health = 95, might = 1.05f, pace = 6.6f, interval = .62f, evade = .50f, rest = 8, charge = 18, second = Second.Slip, skills = new[] {
+            S("Twin Fangs", "Attack", "fangs", "Very fast blows at the enemy with the least health. 25% chance for double damage."),
+            S("Vanish", "8 s", "vanish", "Slips away from a blow that would have hit."),
+            S("Ember Step", "Passive", "step", "50% chance to step aside and answer with a giant fist of fire."),
+            S("Burning Hunt", "Ultimate", "hunt", "Leaps from enemy to enemy, five strikes, each for heavy damage.") } },
+        new() { job = Job.Mage, role = Role.Range, about = "Burns whole groups from afar.", health = 80, might = 1.1f, pace = 4.8f, interval = 1.35f, reach = 5.6f, evade = .10f, rest = 13, charge = 22, second = Second.Dome, skills = new[] {
+            S("Fireball", "Attack", "ball", "A slow ball of fire that bursts and hits everybody close by."),
+            S("Fire Dome", "13 s", "dome", "Rises when a blow would hit. Stops it and stuns the attacker."),
+            S("Kindle", "Passive", "burn", "Every fireball sets its target on fire for 3 s."),
+            S("Rain of Fire", "Ultimate", "rain", "Ten fireballs fall on the enemies. The floor breaks open where they land.") } },
+        new() { job = Job.Ranger, role = Role.Range, about = "Quick shots, keeps a distance.", health = 85, might = .95f, pace = 5.8f, interval = .70f, reach = 6.4f, evade = .22f, rest = 5, charge = 19, second = Second.Leap, skills = new[] {
+            S("Fire Arrows", "Attack", "arrow", "Quick arrows of fire from a long way off."),
+            S("Leap Back", "5 s", "leap", "Leaps away when an enemy comes too close."),
+            S("Keen Eye", "Passive", "eye", "Every third arrow deals double damage."),
+            S("Arrow Storm", "Ultimate", "storm", "Three fans of seven arrows that fly through everybody.") } },
+        new() { job = Job.Healer, role = Role.Support, about = "Keeps the team standing.", health = 90, might = .55f, pace = 5, interval = 1.2f, reach = 5.2f, evade = .12f, rest = 5, charge = 26, second = Second.Mend, skills = new[] {
+            S("Warm Light", "Attack", "light", "A small ball of light at the nearest enemy."),
+            S("Mending Flame", "5 s", "heart", "Heals the hero with the least health by 24."),
+            S("Kind Fire", "Passive", "aura", "All heroes get back 1 health every second."),
+            S("Rebirth", "Ultimate", "rebirth", "Heals all heroes by 45% and brings fallen heroes back with 40% health.") } },
+        new() { job = Job.Supporter, role = Role.Support, about = "Makes everybody else better.", health = 95, might = .65f, pace = 5.2f, interval = 1.05f, reach = 5.0f, evade = .15f, rest = 9, charge = 24, second = Second.Song, skills = new[] {
+            S("Spark", "Attack", "spark", "Throws a spark at the nearest enemy."),
+            S("War Song", "9 s", "song", "All heroes attack 25% faster for 5 s."),
+            S("Inner Fire", "Passive", "inner", "The ultimates of all heroes fill 20% faster."),
+            S("Dragon Blessing", "Ultimate", "bless", "For 8 s all heroes attack 40% faster and deal 30% more damage.") } },
+    };
+
+    public static Kit Of(Job j) => all[(int)j];
+}

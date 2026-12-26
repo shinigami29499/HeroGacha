@@ -24,7 +24,7 @@ public static class Bones
             int rows = (all.Count + Wide - 1) / Wide; var sheet = new Texture2D(Cell * Wide, Cell * rows, TextureFormat.RGB24, false);
             for (int i = 0; i < all.Count; i++)
             {
-                var at = new Vector3(300 + i * 12, 0, 0); var go = Object.Instantiate(from.gameObject, at, Quaternion.LookRotation(left ? Vector3.left : Vector3.right)); go.hideFlags = HideFlags.HideAndDontSave; made.Add(go);
+                var at = new Vector3(300 + i * 12, 0, 0); var go = Object.Instantiate(from.gameObject, at, Quaternion.LookRotation(left ? Vector3.left : Vector3.right)); go.SetActive(true); go.hideFlags = HideFlags.HideAndDontSave; made.Add(go);
                 var body = go.GetComponent<Animator>(); body.enabled = false;
                 foreach (var t in go.GetComponentsInChildren<Transform>(true)) if (t.name is "Full" or "Body") t.gameObject.SetActive(t.name == "Full" == full);
                 var block = new MaterialPropertyBlock(); block.SetVector("_Stand", new Vector4(at.x, 0, 0, 0)); block.SetFloat("_Gone", 0); foreach (var s in go.GetComponentsInChildren<SkinnedMeshRenderer>(true)) { s.SetPropertyBlock(block); s.updateWhenOffscreen = true; }

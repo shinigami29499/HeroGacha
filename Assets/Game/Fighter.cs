@@ -38,7 +38,7 @@ public class Fighter : MonoBehaviour
     protected string current;                         // name of the move that is shown
 
     /// <summary>What a special blow does besides hitting.</summary>
-    public enum Art { None, Wave, Lava, Phoenix }
+    public enum Art { None, Wave, Slam, Fist, Bolt, Call }
 
     /// <summary>How one attack is played: seconds before the hit, seconds after it, strength.</summary>
     public struct Strike
@@ -152,7 +152,7 @@ public class Fighter : MonoBehaviour
         var goal = move != null ? !skipped ? new Vector3(8, 60, -7) : new Vector3(2, 46, 8)                      // coiled with the chin down, then whipped into the blow
             : current switch
             {
-                "run" => new Vector3(0, 42, 0), "block" => new Vector3(8, 48, 5), "dodge" => new Vector3(8, 44, 8), "win" => new Vector3(-3, 66, 7),
+                "run" => new Vector3(0, 20, 0), "block" => new Vector3(8, 48, 5), "dodge" => new Vector3(8, 44, 8), "win" => new Vector3(-3, 66, 7),
                 "rest" => new Vector3(3 + 2 * Mathf.Sin(t * .8f), 54 + 9 * Mathf.Sin(t * .47f), 3 * Mathf.Sin(t * .6f)),
                 _ => new Vector3(2 + 1.6f * Mathf.Sin(t * 2.1f), 52 + 3 * Mathf.Sin(t * .9f), 2.5f * Mathf.Sin(t * 1.3f)),
             };
@@ -162,7 +162,7 @@ public class Fighter : MonoBehaviour
     }
 
     /// <summary>Where the body really looks, for hair and cloth.</summary>
-    public Vector3 Front => Quaternion.AngleAxis(Mathf.Lerp(turned + extra, (pose ?? Poses.Guard).twist, posed) * Side + glance * .55f * ran, Vector3.up) * transform.forward;
+    public Vector3 Front => Quaternion.AngleAxis(Mathf.Lerp(turned + extra, (pose ?? Poses.Guard).twist, posed) * Side + glance * .20f * ran, Vector3.up) * transform.forward;
     float Side => Right ? 1 : -1;
 
     static float TurnOf(string state) => state switch { "idle" or "rest" => 12, "block" => 10, "win" => 40, "react" or "body" => 12, _ => 0 };
@@ -179,7 +179,7 @@ public class Fighter : MonoBehaviour
     void Present()
     {
         joints.Build(small);
-        float dt = Time.deltaTime, want = move != null ? move.turn : TurnOf(current);
+        float dt = Time.deltaTime, want = move != null ? move.turn : current == "run" ? set.Find("run").turn : TurnOf(current);          // running: the small error of the recording, so the feet push exactly backwards
         turned = move != null && skipped ? want : Mathf.Lerp(turned, want, 1 - Mathf.Exp(-(move != null ? 30 : 11) * dt));
         facing = Mathf.Lerp(facing, move != null ? 1 : FaceOf(current), 1 - Mathf.Exp(-14 * dt));
         var hips = body.GetBoneTransform(HumanBodyBones.Hips);
@@ -200,7 +200,7 @@ public class Fighter : MonoBehaviour
             var trunk = neck.position - spine.position; float lean = Mathf.Atan2(Vector3.Dot(trunk, transform.forward), trunk.y) * Mathf.Rad2Deg;
             spine.rotation = Quaternion.AngleAxis(-Mathf.Clamp(lean - Upright, 0, 60) * ran, transform.right) * spine.rotation;
         }
-        if (ran > 0 && body.GetBoneTransform(HumanBodyBones.Chest) is { } chest) chest.rotation = Quaternion.AngleAxis(glance * .55f * ran, Vector3.up) * chest.rotation;
+        if (ran > 0 && body.GetBoneTransform(HumanBodyBones.Chest) is { } chest) chest.rotation = Quaternion.AngleAxis(glance * .20f * ran, Vector3.up) * chest.rotation;
         upright *= 1 - ran;
         if (upright > 0 && wide.sqrMagnitude > .002f)
         {
@@ -211,7 +211,7 @@ public class Fighter : MonoBehaviour
             hips.SetPositionAndRotation(transform.position + q * (hips.position - transform.position), q * hips.rotation);
         }
         bool up = move != null && strike.hop > 0 && held < strike.hold;
-        if (landed && strike.art == Art.Phoenix) lift = 0; else if (!up) lift = Mathf.Max(0, lift - dt * 3.2f); else if (!landed) { float r = raised / strike.windup; lift = strike.hop * (strike.art == Art.Phoenix ? r < .86f ? Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.22f, .62f, r)) : 1 - Mathf.Pow(Mathf.InverseLerp(.86f, 1, r), 2) : Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.35f, 1, r))); }          // a slam hangs in the air and falls at once
+        if (landed && strike.art == Art.Slam) lift = 0; else if (!up) lift = Mathf.Max(0, lift - dt * 3.2f); else if (!landed) { float r = raised / strike.windup; lift = strike.hop * (strike.art == Art.Slam ? r < .82f ? Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.16f, .44f, r)) + .05f * Mathf.InverseLerp(.44f, .82f, r) : 1.05f * (1 - Mathf.Pow(Mathf.InverseLerp(.82f, 1, r), 2.2f)) : Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.35f, 1, r))); }          // a slam hangs in the air and falls at once
         Nod(hips.position.y - transform.position.y);
         Stage(hips);
 
@@ -219,7 +219,7 @@ public class Fighter : MonoBehaviour
         var nod_ = nod;
         // The chibi head is large enough to be read: it stays level and never looks up at the sky.
         if (small) nod_ = Gaze(nod_);
-        var aim = Quaternion.LookRotation(Quaternion.AngleAxis(Mathf.Lerp(nod_.y * Side, glance * 1.15f, ran), Vector3.up) * transform.forward) * Quaternion.Euler(nod_.x, 0, nod_.z * Side) * Quaternion.Inverse(look);
+        var aim = Quaternion.LookRotation(Quaternion.AngleAxis(Mathf.Lerp(nod_.y * Side, glance * .80f, ran), Vector3.up) * transform.forward) * Quaternion.Euler(nod_.x, 0, nod_.z * Side) * Quaternion.Inverse(look);
         aim = Quaternion.Slerp(head.rotation, Quaternion.RotateTowards(head.rotation, aim, 80), facing * (current == "run" ? .85f : .92f));          // a little of the recorded head stays
         if (neck) neck.rotation = Quaternion.Slerp(Quaternion.identity, aim * Quaternion.Inverse(head.rotation), .4f) * neck.rotation;
         head.rotation = aim;
@@ -316,6 +316,10 @@ public class Fighter : MonoBehaviour
         bool hand = b.part is Blow.Part.LeadHand or Blow.Part.RearHand; var from = hand ? chest : hips;
         if (b.swing is { } roll) Fx.Sweep(this, from, tip, roll, strike.weight, Tone); else Fx.Thrusts(this, from, tip, strike.weight, strike.heavy, Tone);
     }
+
+    /// <summary>How light the body is drawn: 0 everything, more = fewer triangles.</summary>
+    protected void Light(int step) { if (step == drawn) return; drawn = step; foreach (var s in skins) if (s is SkinnedMeshRenderer { sharedMesh: { } m }) s.forceMeshLod = (short)Mathf.Min(step, m.lodCount - 1); }
+    int drawn = -1;
 
     /// <summary>Two models for everybody: the complete grown one (close-ups) or the chibi one (fights). Both hang on the same bones.</summary>
     protected static void Fine(bool on)
@@ -414,7 +418,7 @@ public class Fighter : MonoBehaviour
     public void Hurt(Fighter by, Strike s, Vector3 point)
     {
         if (!Alive || Safe || Parry(by, s, point)) return;
-        Health = Mathf.Max(0, Health - s.damage); by.Scored(this);
+        Health = Mathf.Max(0, Health - s.damage * Soak); by.Scored(this);
         Cancel();
         var away = Flat(transform.position - by.transform.position); away = away == Vector3.zero ? by.Aim : away.normalized;
         Face(-away);
@@ -433,12 +437,18 @@ public class Fighter : MonoBehaviour
         body.Play(hurt, 0, (hurt == "fall" ? .05f : hurt == "body" ? .2f : .14f) / set.Find(hurt).length); body.speed = 0;
         hurting = 0; pose = hurt == "body" ? Poses.Fold : Poses.Reel; posed = 1;
         nodding = new Vector3(s.low ? 420 : -420, -160, 260);          // the head is thrown by the blow
-        Fx.Hit(point, away, s.heavy ? 1 + s.weight : 0, by.Tone);
-        FollowCam.Kick(s.heavy ? .26f + .06f * s.weight : .12f);
+        Fx.Hit(point, away, !s.heavy ? 0 : Felt(this, by) < 1 ? 1 : 1 + s.weight, by.Tone);
+        FollowCam.Kick((s.heavy ? .26f + .06f * s.weight : .12f) * Felt(this, by));
         OnHurt();
     }
 
     protected virtual void OnHurt() { }
+
+    /// <summary>The part of the damage that comes through.</summary>
+    protected virtual float Soak => 1;
+
+    /// <summary>In a fight of many only what touches the leader moves the camera.</summary>
+    static float Felt(Fighter a, Fighter b) => a == Hero.One || b == Hero.One ? 1 : .25f;
 
     /// <summary>An own blow, fire or returned shot has hurt somebody.</summary>
     protected virtual void Scored(Fighter other) { }
@@ -510,7 +520,7 @@ public class Fighter : MonoBehaviour
             {
                 // First touch: up again a little. Second: slide and lie or stand.
                 Fx.Dust(transform.position, push * .35f, bounced ? 4 : 9);
-                stretch = -.15f; FollowCam.Kick(.08f);
+                stretch = -.15f; FollowCam.Kick(.02f);
                 if (bounced) flying = false; else { bounced = true; push *= .65f; fall = 1.9f; }
             }
             if (fall <= 0) fall = -1;
@@ -560,7 +570,7 @@ public class Fighter : MonoBehaviour
     void Land()
     {
         landed = cut = true;
-        Struck(strike); if (strike.art == Art.Phoenix) { freeze = strike.freeze; return; }          // hits all around by itself
+        Struck(strike); if (strike.art is Art.Slam or Art.Bolt or Art.Call or Art.Fist) { freeze = strike.freeze; return; }          // hits all around by itself
         var bone = Limb(move);
         var point = bone ? bone.position : transform.position + Vector3.up + Aim * Reach(move.name);
         foreach (var other in All.ToArray())

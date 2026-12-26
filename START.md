@@ -160,7 +160,6 @@ The owner asked for this direction. Muted dark world, one strong red, ink black.
 
 ## Open
 - The owner said Unity's own window ("not the game but the ui") looks old and feels wonky. Not confirmed yet whether they mean the editor window or the buttons and bars in the game (`TouchPad.cs`). Checked: dark theme on, scale 100 percent, 2560x1440 at 164 Hz, RTX 3070, DX12. Done: `Live.cs` redraws only the game picture; the game sits big on top in 16:9 with the other panels below (`live.sh "layout BigGame"`); Unity's text is drawn as Bitmap, which is crisper. Old values: `live.sh "layout Old"` and `live.sh "text SDF"` (stop the game before a layout change). Side effect of Bitmap: the words on the game's buttons are thinner in the editor. Still to try: G-Sync fixed refresh for unity.exe; the game is capped at 60 pictures a second, which does not divide evenly into 164 Hz. `Tools/window.ps1` saves a picture of only this Unity window to `Logs/window.png`; `state` also shows how evenly the window runs.
-- "Try again" is tinted red and see-through, because `GUI.color` is not reset after the enemy bars (`TouchPad.OnGUI`).
 - Not done: play by hand with touch, sound, own enemy, phone test, the licence logo in the credits. The autopilot never got hit: enemies may be too easy.
 
 ## View (26 Dec 2026)
@@ -179,3 +178,17 @@ Very flat look (the owner asked "very very flat"): `Areas` in `Toon.shader` turn
 - Phoenix: `Phoenix.cs` (feathers, wing bones, beat) and `Phoenix.shader`; live command `bird` draws it into `Logs/bird.png` without playing.
 - Effects have a dark line and a shadow side (end of `Cel.shader`). The background has the same more quietly: line and shadow around the slabs (`Tools/ground.py`), shadows of the plants (`Cast.shader`).
 - Building bodies, learned from the owner's video (youtube ZZeHMUVg9I4): one drawing per layer, first the bare body, judge its outline in a pose in plain grey, then dress it piece by piece, paint with the colours of the sheet, animate last. `Tools/silhouette.py` makes the grey outline after `bones front`. Use this order for the next hero. The red hero herself was NOT rebuilt this way: only her outline was checked.
+
+## Team of seven, classes, endless rounds, new interface (26 December 2026)
+
+Asked for by the owner; where older parts of this file differ, this part is right.
+- Classes (`Kit.cs`): melee = warrior, knight, assassin; range = mage, ranger; support = healer, supporter. One hero each, all with the same body for now. Each has an attack, a skill with a waiting time, a passive and an ultimate; numbers and texts stand together in `Kit.cs`. The warrior keeps the kit the owner designed.
+- `Hero.Team` holds all seven, `Hero.One` is the leader: the stick and the camera follow the leader. Only what touches the leader shakes the camera or slows the time.
+- Rounds (`Arena.cs`): no end. 4 + 2 x round enemies, at most 8 at once, health x1.10 and damage x1.25 a round, a giant every fifth round, 25 % healing between rounds. In tests the automatic team started to lose health around round 11 and fell in round 16. Nobody has judged the balance by hand.
+- Interface (`Hud.cs`, `Slab.cs`): built in code with Unity's own UI. Touching a card makes that hero the leader and calls the ultimate when it is ready. Pause menu, page of heroes and skills, end page. "Auto" only means that ultimates are called by themselves; it starts switched off. Signs come from `Tools/ui.py`, portraits from the live command `faces` (deleting `Assets/UI/faces.png` and building also makes them anew).
+- No cutscene for ultimates at the moment: the owner dislikes the close-up model. A strip with portrait and name slides in instead. The complete model stays in the project.
+- Effects after three sheets of the owner (`Design/fx/barrier`, `counter`, `slam`): barrier of hexagon plates (`Dome.shader`, `Forge.Plates`), flying fist and dragon (`Forge.cs`, `Molten.shader`), burst floor (`Crack.shader`). The dragon took the place of the phoenix.
+- The body of the fight was rebuilt layer by layer after the owner's video (`Tools/make_red.py`).
+- Running looked slanted because the import turned the recording by 24 degrees. That offset is gone; `Stride.cs` measures where the feet push. On the screen the stick is corrected for the slanted view (`TouchPad.World`).
+- Weight: Unity makes lighter versions of the body at build time (`Chibi.cs`), the leader is drawn with version 1, the others with 2, afterimages with the lightest. That took a full fight from 2.8 million to under 0.9 million triangles. Still not tried on a phone.
+- Checks: `live.sh touch` touches the buttons and plays late rounds until the team falls (result in `Logs/demo/log.txt`), besides `show`, `demo` and `combo`. Wait until `state` says "playing False" before building.

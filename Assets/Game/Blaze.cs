@@ -13,7 +13,7 @@ public class Blaze : MonoBehaviour
     public static readonly Vector3[] P = new Vector3[64]; static readonly float[] W = new float[64];
 
     /// <summary>Seconds of the picture, not slowed down. In the checks every picture counts the same.</summary>
-    public static float Real => Time.captureFramerate > 0 ? 1f / Time.captureFramerate : Time.unscaledDeltaTime;
+    public static float Real => Fx.Paused ? 0 : Time.captureFramerate > 0 ? 1f / Time.captureFramerate : Time.unscaledDeltaTime;
 
     /// <summary>How deep a bird is layered: 1 in the air, almost 0 lying on the floor.</summary>
     public static float Flat = 1;

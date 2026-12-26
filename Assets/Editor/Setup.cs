@@ -114,7 +114,7 @@ public static class Setup
                 c.loopTime = loop; c.loopPose = loop;
                 c.lockRootRotation = true; c.keepOriginalOrientation = true;      // turns stay visible in the body
                 // Seen a little from the front, or the hair hides the face. Facing left is a mirror image, so it fits there too.
-                if (state is "run" or "dodge" or "win" or "block" || state.StartsWith("hit")) c.rotationOffset = -24;
+                if (state is "dodge" or "win" or "block" || state.StartsWith("hit")) c.rotationOffset = -24;
                 c.lockRootHeightY = true; c.heightFromFeet = true;
                 c.lockRootPositionXZ = loop;                                      // travel is left to the game; swaying on the spot stays in the body, or the feet slide
             }
@@ -129,7 +129,7 @@ public static class Setup
     static MoveSet.Move Measure(GameObject hero, string state, AnimationClip clip)
     {
         var m = new MoveSet.Move { name = state, length = clip.length, limb = HumanBodyBones.RightHand };
-        if (state == "run") m.pace = Pace(hero, clip);
+        if (state == "run") { m.pace = Pace(hero, clip); var (feet, turn) = Stride.Measure(hero, clip); m.turn = -feet; Debug.Log($"run: feet point {feet:0.0} degrees aside, hips {turn:0.0}"); }
         if (state == "block") m.impact = Guard(hero, clip);
         if (!state.StartsWith("hit")) return m;
         var go = (GameObject)UnityEngine.Object.Instantiate(hero);
@@ -399,14 +399,16 @@ public static class Setup
 
         Stage.Build(Mat, Layer);
         var hero = Body(source, "Hero", false, moves).AddComponent<Hero>();
-        hero.set = set; hero.maxHealth = 100; hero.transform.rotation = Quaternion.LookRotation(Vector3.right);
+        hero.set = set; hero.gameObject.SetActive(false); hero.maxHealth = 100; hero.transform.rotation = Quaternion.LookRotation(Vector3.right);
         var foe = Body(source, "Foe", true, moves).AddComponent<Foe>();
         foe.set = set; foe.maxHealth = 110; foe.transform.position = new Vector3(30, 0, 0); foe.gameObject.SetActive(false);
 
         var game = new GameObject("Game");
         game.AddComponent<TouchPad>();
-        var fx = game.AddComponent<Fx>(); fx.glow = Mat("Glow", "Game/Glow", _ => { }); fx.rock = Mat("Rock", "Game/Rock", _ => { }); fx.cel = Mat("Cel", "Game/Cel", _ => { }); fx.fire = Mat("Fire", "Game/Puff", m => { m.SetFloat("_Heat", 1); m.SetFloat("_Lump", .13f); }); fx.flame = Mat("Fire flame", "Game/Fire", _ => { }); fx.shell = Mat("Barrier", "Game/Shell", _ => { }); fx.soft = Mat("Soft", "Game/Soft", _ => { }); fx.puff = Mat("Puff", "Game/Puff", m => m.SetFloat("_Lump", .05f));
-        game.AddComponent<Arena>().foe = foe;
+        var fx = game.AddComponent<Fx>(); fx.glow = Mat("Glow", "Game/Glow", _ => { }); fx.rock = Mat("Rock", "Game/Rock", _ => { }); fx.cel = Mat("Cel", "Game/Cel", _ => { }); fx.fire = Mat("Fire", "Game/Puff", m => { m.SetFloat("_Heat", 1); m.SetFloat("_Lump", .13f); }); fx.flame = Mat("Fire flame", "Game/Fire", _ => { }); fx.shell = Mat("Barrier", "Game/Shell", _ => { }); fx.molten = Mat("Molten", "Game/Molten", _ => { }); fx.dome = Mat("Dome", "Game/Dome", _ => { }); fx.crack = Mat("Crack", "Game/Crack", _ => { }); fx.soft = Mat("Soft", "Game/Soft", _ => { }); fx.puff = Mat("Puff", "Game/Puff", m => m.SetFloat("_Lump", .05f));
+        var arena = game.AddComponent<Arena>(); arena.foe = foe; arena.hero = hero;
+        if (!File.Exists(Faces.Path)) Faces.Sheet();
+        var hud = game.AddComponent<Hud>(); hud.icons = Faces.Load("Assets/UI/icons.png"); hud.faces = Faces.Load(Faces.Path);
 
         const string path = "Assets/Scenes/Fight.unity";
         EditorSceneManager.SaveScene(scene, path);

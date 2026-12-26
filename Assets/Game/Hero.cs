@@ -1,9 +1,17 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
-/// <summary>The fire boxer. She fights by herself with four skills; the stick leads her, skill 4 can be called by hand.</summary>
+/// <summary>One hero of the team. All seven share the body of the fire boxer for now; the class (Kit) decides how they fight. The leader follows the stick, everybody else fights alone.</summary>
 public class Hero : Fighter
 {
-    public static Hero One;
+    public static readonly List<Hero> Team = new(); static Hero leader;
+    /// <summary>The leader: chosen by the player, or the first one who still stands.</summary>
+    public static Hero One { get { if (leader && leader.Alive) return leader; foreach (var h in Team) if (h && h.Alive) return h; return leader ? leader : Team.Count > 0 ? Team[0] : null; } set => leader = value; }
+    public static bool Beaten { get { foreach (var h in Team) if (h && h.Alive) return false; return Team.Count > 0; } }
+
+    public Job job; public Kit Kit { get; private set; } public int Place { get; private set; }
 
     // Every blow travels: it drives the enemy back and she presses after. Ends in the MMA kick.
     static readonly Strike[] Combo =
@@ -14,7 +22,7 @@ public class Hero : Fighter
         new() { name = "hit8", windup = .27f, hold = .08f, recover = .3f,  damage = 10, freeze = .15f, push = 4.4f, step = .9f, follow = 1.6f, flow = true },
         new() { name = "hit5", windup = .32f, hold = .20f, recover = .46f, damage = 20, freeze = .25f, push = 6.5f, step = .9f, heavy = true, weight = 2 },
     };
-    // The same, from the third blow on, while the stick points at the enemy: kicks.
+    // Every other chain ends in kicks.
     static readonly Strike[] Kicks =
     {
         new() { name = "hit6", windup = .24f, hold = .10f, recover = .36f, damage = 11, freeze = .14f, push = 5, step = .9f, follow = 1.4f },
@@ -23,179 +31,339 @@ public class Hero : Fighter
     };
     // Hit while running: she flies in with the knee.
     static readonly Strike Flying = new() { name = "hit7", windup = .36f, hold = .2f, recover = .34f, damage = 14, freeze = .13f, push = 5, step = 2.4f, follow = 1.5f, flow = true, low = true, hop = .34f, weight = 1 };
-    float running;                                    // seconds she has been running
-
-    // Skill 4: from high in the air both fists into the floor.
-    static readonly Strike Slam = new() { name = "hit2", pose = "slam", windup = 1.08f, hold = .62f, recover = .5f, freeze = .14f, hop = 1.75f, heavy = true, stay = true, weight = 3, art = Art.Phoenix };
+    // Shots: the straight throws fire.
+    static readonly Strike Shoot_ = new() { name = "hit1", windup = .24f, hold = .08f, recover = .26f, stay = true, art = Art.Bolt };
+    // Leaps up, hangs in the air for a moment, dives.
+    static readonly Strike Slam = new() { name = "hit2", pose = "slam", windup = 1.22f, hold = .62f, recover = .5f, freeze = .14f, hop = 1.75f, heavy = true, stay = true, weight = 3, art = Art.Slam };
     static readonly Strike Quake = new() { damage = 34, freeze = .16f, push = 3, weight = 3 };
+    // Arms up: ultimates that are called, not struck.
+    static readonly Strike Raise_ = new() { name = "hit1", pose = "cast", windup = .55f, hold = .45f, recover = .4f, stay = true, art = Art.Call };
+    // Counter attack after a step or a block: a giant fist of fire.
+    static readonly Strike FistBlow = new() { name = "hit2", windup = .42f, hold = .26f, recover = .42f, damage = 10, freeze = .06f, push = 4, heavy = true, stay = true, weight = 2, art = Art.Fist };
+    static readonly Strike Great = new() { damage = 22, freeze = .12f, push = 7, heavy = true, weight = 1 };
 
-    // Counter attacks. After stepping aside: a crescent flies at the enemy. Out of the dome: the floor breaks open in front of her.
-    static readonly Strike WaveKick = new() { name = "hit6", windup = .2f, hold = .18f, recover = .4f, damage = 9, freeze = .05f, push = 4, heavy = true, stay = true, weight = 1, art = Art.Wave };
-    static readonly Strike LavaKick = new() { name = "hit5", windup = .3f, hold = .3f, recover = .5f, damage = 10, freeze = .06f, push = 3, heavy = true, stay = true, weight = 2, art = Art.Lava };
-    static readonly Strike Flame = new() { damage = 14, freeze = .08f, push = 4.5f, heavy = true, weight = 1 }, Magma = new() { damage = 16, freeze = .1f, push = 2, heavy = true, weight = 1 };
-
-    // --- The four skills, designed by the owner on 26 December 2026.
-    // 1 Flame Fists: attacks by herself; every hit that lands makes her faster and stronger for a while.
-    const float Interval = .85f, Faster = .05f, Stronger = .04f, Fresh = 4; public const int Most = 12;
+    const float Faster = .05f, Stronger = .04f, Fresh = 4; public const int Most = 12;
     public int Stacks { get; private set; } float fresh, next;       // fresh: seconds until the stacks are lost; next: seconds until the next blow
-    float Haste => 1 + Faster * Stacks; float Might => 1 + Stronger * Stacks;
-    // 2 Fire Dome: rises by itself when a blow or shot would hit; stops it, stuns, throws shots back; then she heals.
-    public const float DomeRest = 9; const float DomeTime = 1.5f, HealTime = 4, HealRate = 5;
-    public float DomeWait { get; private set; } float healing, spark;
-    // 3 Ember Step (always on): steps aside very often. After a step or a block she strikes back.
-    public const float Evade = .40f;
-    // 4 Dragon Flame: calls the phoenix and slams the floor: stuns and burns everybody around.
-    const float SlamRest = 14, SlamWide = 3.4f, SlamStun = 2.4f, BurnTime = 4, BurnRate = 6;
-    public float Power { get; private set; } = .45f;                 // 0..1, full = skill 4 is ready
-    /// <summary>Skill 4 is used by itself as soon as it is worth it.</summary>
-    public static bool Auto = true;
+    // What supporters give to everybody: until when it lasts.
+    static float songEnd, blessEnd, wallEnd;
+    public static bool Sung => Time.time < songEnd; public static bool Blessed => Time.time < blessEnd; public static bool Walled => Time.time < wallEnd;
+    float Haste => (1 + Faster * Stacks) * (Sung ? 1.25f : 1) * (Blessed ? 1.4f : 1); float Might => Kit.might * (1 + Stronger * Stacks) * (Blessed ? 1.3f : 1);
+    protected override float Soak => Kit.soak * (Walled ? .4f : 1);
+
+    const float DomeTime = 1.5f, HealTime = 4, HealRate = 5, SlamWide = 3.4f, SlamStun = 2.4f;
+    public float Wait { get; private set; } float healing, spark;    // Wait: seconds until skill 2 works again
+    public float Power { get; private set; }                         // 0..1, full = the ultimate is ready
+    /// <summary>Ultimates are used by themselves as soon as they are worth it.</summary>
+    public static bool Auto = true; static float called = -9;        // when somebody last called one by itself
+    /// <summary>For the screen: who has just called an ultimate.</summary>
+    public static Hero Caller; public static float CalledAt = -9;
+    bool asked;                                                      // the player tapped the ultimate
     /// <summary>Only for checks: nothing but skill 1.</summary>
     public static bool Plain;
+    public static int Flights, Fires, Blocks, Dodges, Counters, Deflects, Slams, Calls;          // for the checks
 
-    public static int Flights, Fires, Blocks, Dodges, Counters, Deflects, Slams;          // for the checks
-
-    int chain; bool kicks;                            // where she is in the chain; every other chain has kicks
-    float idle, roll; Vector3 rollDir;
-    bool won;
-    float cheer;                                      // seconds of the victory move left; later its raised arms hide her face
+    int chain, shots; bool kicks;                     // where she is in the chain; every other chain has kicks
+    float running, idle, roll; Vector3 rollDir;
+    bool won; float cheer;                            // seconds of the victory move left; later its raised arms hide her face
     float guard = -1, open;                           // guard: seconds since the dome went up, -1 = down; open: seconds left to strike back
-    Fighter prey;                                     // whom the counter goes to
-    bool answering, slamming;
+    Fighter prey, chosen; float look_;                // prey: whom the counter goes to; chosen: whom she fights; look_: seconds until she chooses again
+    bool answering, casting;
+    public float Down { get; private set; }           // seconds since she was beaten
 
-    bool CanCounter => open > 0 && prey && prey.Alive;
+    bool CanCounter => open > 0 && prey && prey.Alive && !Kit.Far;
     public bool Guarding => guard >= 0 && Alive;
+    public bool Ready => Power >= 1 && Alive;
+    public bool Casting => casting;
     protected override Pose Shelter => Poses.Dome;
 
-    protected override void Scored(Fighter other) { Stacks = Mathf.Min(Most, Stacks + 1); fresh = Fresh; }
+    protected override void Awake() { Kit = Kit.Of(job); maxHealth = Kit.health; base.Awake(); Place = Team.Count; Team.Add(this); Power = .25f + .06f * (Place * 3 % 7); }
+    void OnDestroy() => Team.Remove(this);
+    /// <summary>A new game begins.</summary>
+    public static void Clear() { Team.Clear(); leader = null; songEnd = blessEnd = wallEnd = 0; called = CalledAt = -9; Caller = null; }
 
-    /// <summary>Every blow against her comes here first: an open dome stops it, else she may step aside, else a ready dome rises.</summary>
+    protected override void Scored(Fighter other)
+    {
+        if (job == Job.Warrior) { Stacks = Mathf.Min(Most, Stacks + 1); fresh = Fresh; }
+        if (job == Job.Knight) Heal(2); if (!casting) Power = Mathf.Min(1, Power + .012f);
+    }
+
+    public void Heal(float much) { if (Alive) Health = Mathf.Min(maxHealth, Health + much); }
+    /// <summary>Back on her feet.</summary>
+    public void Rise(float share) { if (Alive) return; Health = maxHealth * share; Recover(); Down = 0; current = null; guard = -1; roll = 0; casting = answering = false; Play("idle", .3f); Fx.Bless(transform, 1.1f); }
+
+    /// <summary>Every blow against her comes here first: an open dome stops it, else she may step aside, else skill 2 may save her.</summary>
     protected override bool Parry(Fighter by, Strike s, Vector3 point)
     {
-        if (guard < 0 && !Plain)
+        if (guard < 0 && !Plain && !casting)
         {
-            if (!Stunned && Random.value < Evade) { Slip(by); return true; }
-            if (DomeWait <= 0) Raise(by);
+            if (!Stunned && Random.value < Kit.evade) { Slip(by); return true; }
+            if (Wait <= 0 && Kit.second == Kit.Second.Slip) { Wait = Kit.rest; Slip(by); return true; }
+            if (Wait <= 0 && Kit.second == Kit.Second.Dome) Raise(by);
         }
         if (guard < 0) return false;
         Face(by.transform.position - transform.position); var away = -Aim;
-        Shove(away * 1.2f, .08f); Fx.Block(point, away, true); Fx.Dust(transform.position, away, 5); FollowCam.Kick(.2f); Fx.Slow(.35f, .28f);
+        Shove(away * 1.2f, .08f); Fx.Block(point, away, true, this); Fx.Dust(transform.position, away, 5); Shake(.2f, .35f, .28f);
         by.Stagger(-away * 4.5f, 1.6f); prey = by; open = 1.4f; Blocks++;
         return true;
     }
 
+    /// <summary>Only what the leader does shakes the camera and slows the time; with seven fighting it would never stop.</summary>
+    void Shake(float kick, float slow = 0, float seconds = 0) { if (this != One) { FollowCam.Kick(kick * .3f); return; } FollowCam.Kick(kick); if (seconds > 0) Fx.Slow(slow, seconds); }
+
     /// <summary>A thrown star is about to hit her.</summary>
     public void Shot(Fighter by)
     {
-        if (!Alive || Safe || Guarding || Plain) return;
-        if (!Stunned && Random.value < Evade) Slip(by); else if (DomeWait <= 0) Raise(by);
+        if (!Alive || Safe || Guarding || Plain || casting) return;
+        if (!Stunned && Random.value < Kit.evade) Slip(by); else if (Wait <= 0 && Kit.second == Kit.Second.Dome) Raise(by);
     }
 
     void Raise(Fighter by)
     {
-        Recover(); chain = 0; roll = 0; guard = 0; DomeWait = DomeRest; healing = HealTime; current = null; Face(by.transform.position - transform.position); Fx.Shield(this);
+        Recover(); chain = 0; roll = 0; guard = 0; Wait = Kit.rest; if (job == Job.Warrior) healing = HealTime; current = null; Face(by.transform.position - transform.position); Fx.Shield(this);
         foreach (var f in All) if (f is Foe && f != by && Flat(f.transform.position - transform.position).magnitude < 1.35f) f.Nudge(Flat(f.transform.position - transform.position).normalized * 4);       // the growing dome pushes them off
     }
 
-    /// <summary>Slips past the enemy to its other side.</summary>
+    /// <summary>Slips past the enemy to its other side; shooters jump away from it.</summary>
     void Slip(Fighter by)
     {
-        Recover(); chain = 0; Safe = true; prey = by; open = 1.2f; Dodges++; Fx.Slow(.4f, .28f);
         var to = Flat(by.transform.position - transform.position).normalized; var side = Vector3.Cross(Vector3.up, to) * (transform.position.z > .5f == to.x > 0 ? 1 : -1);
-        rollDir = (to * .55f + side).normalized; Face(rollDir); roll = .40f; current = null; Play("dodge", .05f, .0001f);
-        Fx.Shade(this, Tone, .42f, .27f, true, .7f, .3f, 0, .045f); Fx.Echo(this, Tone, 1); Fx.Dust(transform.position, -rollDir * 1.8f, 8);
+        prey = by; open = 1.2f; Dodges++; Roll((to * (Kit.Far ? -.9f : .55f) + side).normalized); if (this == One) Fx.Slow(.4f, .28f);
+    }
+
+    void Roll(Vector3 way)
+    {
+        Recover(); chain = 0; Safe = true; rollDir = way; Face(way); roll = .40f; current = null; Play("dodge", .05f, .0001f);
+        Fx.Shade(this, Tone, .42f, .27f, true, .7f, .3f, 0, .045f); Fx.Dust(transform.position, -way * 1.8f, 8);
     }
 
     /// <summary>A shot meets the dome: it goes back to whoever threw it.</summary>
     public void Deflect(Fighter by, Vector3 point)
     {
         var away = Flat(transform.position - point).normalized;
-        Shove(away * 1.2f, .07f); Fx.Block(point, away, true); Fx.Slow(.4f, .16f); FollowCam.Kick(.16f); prey = by; open = 1.4f; Deflects++;
+        Shove(away * 1.2f, .07f); Fx.Block(point, away, true, this); Shake(.16f, .4f, .16f); prey = by; open = 1.4f; Deflects++;
     }
 
     protected override void Struck(Strike s)
     {
-        if (s.art == Art.Wave) StartCoroutine(FlyWave(Aim));
-        if (s.art == Art.Lava) StartCoroutine(OpenFloor(Aim));
-        if (s.art == Art.Phoenix)
-        {
-            var at = transform.position + Aim * .5f + Vector3.up * .55f;
-            Fx.Quake(at, Right ? 1 : -1, Tone); Fx.Slow(.30f, .32f);
-            Slams++; FollowCam.Kick(.75f); Fx.Dust(transform.position, Aim, 14); var hard = Quake; hard.damage *= Might;
-            foreach (var f in All.ToArray())
-                if (f is Foe && f.Alive && Flat(f.transform.position - at).magnitude < SlamWide)
-                {
-                    f.Hurt(this, hard, f.transform.position + Vector3.up * .6f); if (!f.Alive) continue;
-                    f.Stagger(Flat(f.transform.position - at).normalized * 3.5f, SlamStun); f.Ignite(this, BurnTime, BurnRate);
-                }
-        }
-    }
-
-    System.Collections.IEnumerator FlyWave(Vector3 dir)
-    {
-        Fires++;
-        const float way = 5.5f, seconds = .42f; var from = transform.position; var met = new System.Collections.Generic.HashSet<Fighter>();
-        Fx.Wave(from + dir * .7f + Vector3.up * .75f, dir * way, seconds, Tone);
-        for (float t = 0; t < seconds; t += Time.deltaTime)
-        {
-            var at = from + dir * (.7f + way * t / seconds);
-            foreach (var f in All.ToArray())
-                if (f is Foe && f.Alive && !met.Contains(f) && Flat(f.transform.position - at).magnitude < .9f) { met.Add(f); f.Hurt(this, Strong(Flame), f.transform.position + Vector3.up * .8f); }
-            yield return null;
-        }
-    }
-
-    System.Collections.IEnumerator OpenFloor(Vector3 dir)
-    {
-        Fires++;
-        var from = transform.position; var met = new System.Collections.Generic.HashSet<Fighter>(); var across = Vector3.Cross(Vector3.up, dir);
-        for (int i = 0; i < 4; i++)
-        {
-            var at = from + dir * (.95f + 1.05f * i);
-            Fx.Erupt(at + across * (i % 2 == 0 ? -.25f : .25f), Tone, 1 + .14f * i); FollowCam.Kick(.14f + .03f * i);
-            foreach (var f in All.ToArray())
-                if (f is Foe && f.Alive && !met.Contains(f) && Flat(f.transform.position - at).magnitude < 1.05f) { met.Add(f); f.Hurt(this, Strong(Magma), f.transform.position + Vector3.up * .5f); }
-            yield return new WaitForSeconds(.085f);
-        }
+        if (s.art == Art.Fist) StartCoroutine(FlyFist(Aim));
+        if (s.art == Art.Bolt) Loose();
+        if (s.art == Art.Call) StartCoroutine(job switch { Job.Mage => Rain(), Job.Ranger => Storm(), _ => Bless() });
+        if (s.art != Art.Slam) return;
+        var at = transform.position + Aim * .5f + Vector3.up * .55f; Slams++; Fx.Dust(transform.position, Aim, 14); bool knight = job == Job.Knight;
+        Fx.Quake(at, Right ? 1 : -1, Tone, dragon, knight ? .8f : 1); dragon = null; FollowCam.Kick(knight ? .5f : .75f); if (this == One) Fx.Slow(.30f, .30f);
+        var hard = Quake; hard.damage *= Might; if (knight) { hard.damage *= .5f; wallEnd = Time.time + 6; Fx.Shield(this, 1.6f); foreach (var h in Team) if (h != this && h.Alive) Fx.Bless(h.transform, 1.4f, 1.2f); }
+        foreach (var f in All.ToArray())
+            if (f is Foe && f.Alive && Flat(f.transform.position - at).magnitude < SlamWide + (knight ? .8f : 0))
+            {
+                f.Hurt(this, hard, f.transform.position + Vector3.up * .6f); if (!f.Alive) continue;
+                f.Stagger(Flat(f.transform.position - at).normalized * 3.5f, SlamStun); if (!knight) f.Ignite(this, 4, 6);
+            }
     }
 
     Strike Strong(Strike s) { s.damage *= Might; return s; }
 
-    /// <summary>Strikes back: with the crescent after a step, with the breaking floor out of the dome.</summary>
-    void Answer(Strike s) { open = 0; guard = -1; chain = 0; roll = 0; answering = true; Counters++; Attack(s, prey); }
+    // ---------------------------------------------------------------- counter: the giant fist
 
-    protected override void Awake() { base.Awake(); One = this; }
-    public float Down { get; private set; }           // seconds since she was beaten
-    protected override void OnHurt() { if (!Alive) Fx.Slow(.3f, .6f); }
+    IEnumerator FlyFist(Vector3 dir)
+    {
+        Fires++; const float way = 4.6f, seconds = .40f; var from = transform.position; var met = new HashSet<Fighter>(); Fx.Fist(from + dir * .75f + Vector3.up * .78f, dir * way, seconds); Shake(.22f);
+        for (float t = 0; t < seconds; t += Time.deltaTime)
+        {
+            var at = from + dir * (.8f + way * t / seconds);
+            foreach (var f in All.ToArray()) if (f is Foe && f.Alive && !met.Contains(f) && Flat(f.transform.position - at).magnitude < 1.0f) { met.Add(f); f.Hurt(this, Strong(Great), f.transform.position + Vector3.up * .8f); }
+            yield return null;
+        }
+        Shake(.3f);
+    }
+
+    /// <summary>Strikes back after a step or out of the dome.</summary>
+    void Answer() { open = 0; guard = -1; chain = 0; roll = 0; answering = true; Counters++; Attack(FistBlow, prey); }
+
+    // ---------------------------------------------------------------- shots
+
+    void Loose()
+    {
+        var foe = target && target.Alive ? target : Pick(); if (!foe) return; shots++;
+        var from = transform.position + Aim * .55f + Vector3.up * .85f;
+        switch (job)
+        {
+            case Job.Mage: StartCoroutine(Bolt(foe, from, 8.5f, .30f, 13, 1.2f, 3)); break;
+            case Job.Ranger: StartCoroutine(Bolt(foe, from, 15, shots % 3 == 0 ? .19f : .13f, shots % 3 == 0 ? 14 : 7, 0, 0)); break;
+            default: StartCoroutine(Bolt(foe, from, 9.5f, .16f, 9, 0, 0)); break;
+        }
+    }
+
+    /// <summary>A ball of fire flies after its target. wide: it bursts and hits everybody so near; burn: seconds the target burns.</summary>
+    IEnumerator Bolt(Fighter foe, Vector3 at, float speed, float size, float damage, float wide, float burn)
+    {
+        var way = Aim; var s = Strong(new Strike { damage = damage, freeze = .05f, push = wide > 0 ? 3 : 1.6f, weight = 0 }); float own = Random.Range(0, 50f);
+        for (float t = 0; t < 1.6f; t += Time.deltaTime)
+        {
+            if (foe && foe.Alive) way = (foe.transform.position + Vector3.up * .7f - at).normalized;
+            at += way * (speed * Time.deltaTime); Fx.Comet(at, way, size, own);
+            if (foe && foe.Alive && (foe.transform.position + Vector3.up * .7f - at).magnitude < .30f + speed * Time.deltaTime)
+            {
+                if (wide > 0) { Fx.Boom(at, wide * .75f); foreach (var f in All.ToArray()) if (f is Foe && f != foe && f.Alive && Flat(f.transform.position - at).magnitude < wide) f.Hurt(this, s, f.transform.position + Vector3.up * .7f); }
+                foe.Hurt(this, s, at); if (burn > 0) foe.Ignite(this, burn, 4); yield break;
+            }
+            yield return null;
+        }
+    }
+
+    // ---------------------------------------------------------------- ultimates
+
+    Dragon dragon;
+
+    /// <summary>The dragon winds itself around her while she rises, circles over her as long as she hangs in the air, then dives ahead of her into the floor.</summary>
+    IEnumerator Coil()
+    {
+        var d = dragon = new Dragon(); float side = Right ? 1 : -1, a0 = Random.Range(0, 6.28f), gone = 0; var last = Vector3.zero; bool slowed = false; FollowCam.Wide = 2.4f; Fx.Burst(transform.position + Vector3.up * .5f, .8f);
+        while (dragon == d)
+        {
+            float r = raised / strike.windup; bool alive = Alive && casting && move != null; if (!alive) gone += Time.deltaTime * 4; if (gone >= 1) { dragon = null; break; }
+            if (alive)
+            {
+                const float dive = .80f; var foot = transform.position; float u = Mathf.Min(r / dive, 1), a = a0 + side * u * 13.5f, wide = Mathf.Lerp(.95f, .62f, u);
+                var p = foot + new Vector3(Mathf.Cos(a) * wide, .08f + (Mathf.SmoothStep(0, 1, u * 1.15f)) * 2.75f, Mathf.Sin(a) * wide);
+                if (r < dive) last = p; else p = Vector3.Lerp(last, foot + Aim * .5f + Vector3.up * .1f, Mathf.Pow(Mathf.InverseLerp(dive, .97f, r), 1.6f));
+                if (!slowed && r > .50f) { slowed = true; if (this == One) Fx.Slow(.5f, .30f); }
+                d.Go(p);
+            }
+            d.Draw(Fx.Molten, .155f, 6, gone); yield return null;
+        }
+        if (gone >= 1) d.Free();
+    }
+
+    IEnumerator Rain()
+    {
+        for (int i = 0; i < 10; i++)
+        {
+            var near = All.Where(f => f is Foe && f.Alive && Flat(f.transform.position - transform.position).magnitude < 10).ToArray(); if (near.Length == 0) break;
+            var foe = near[i % near.Length]; var spot = foe.transform.position + Flat(Random.insideUnitSphere) * .35f; spot.y = 0; StartCoroutine(Drop(spot)); yield return new WaitForSeconds(.13f);
+        }
+        IEnumerator Drop(Vector3 spot)
+        {
+            var from = spot + new Vector3(-1.6f, 5, .8f); float own = Random.Range(0, 50f); var way = (spot - from).normalized;
+            for (float t = 0; t < .42f; t += Time.deltaTime) { Fx.Comet(Vector3.Lerp(from, spot, t * t / (.42f * .42f)), way, .34f, own); yield return null; }
+            Fx.Erupt(spot, Tone, .95f); Fx.Boom(spot + Vector3.up * .3f, .8f); FollowCam.Kick(.12f); var s = Strong(new Strike { damage = 20, freeze = .06f, push = 2, weight = 0 });
+            foreach (var f in All.ToArray()) if (f is Foe && f.Alive && Flat(f.transform.position - spot).magnitude < 1.15f) { f.Hurt(this, s, f.transform.position + Vector3.up * .6f); f.Ignite(this, 3, 4); }
+        }
+    }
+
+    IEnumerator Storm()
+    {
+        for (int round = 0; round < 3; round++)
+        {
+            var foe = Pick(); var dir = foe ? Flat(foe.transform.position - transform.position).normalized : Aim; Face(dir);
+            for (int i = -3; i <= 3; i++) StartCoroutine(Arrow(Quaternion.AngleAxis(i * 9 + (round - 1) * 4, Vector3.up) * dir)); FollowCam.Kick(.08f); yield return new WaitForSeconds(.22f);
+        }
+        IEnumerator Arrow(Vector3 dir)
+        {
+            var at = transform.position + dir * .5f + Vector3.up * .75f; var met = new HashSet<Fighter>(); float own = Random.Range(0, 50f); var s = Strong(new Strike { damage = 9, freeze = .04f, push = 2.6f, weight = 0 });
+            for (float t = 0; t < .62f; t += Time.deltaTime)
+            {
+                at += dir * (14 * Time.deltaTime); Fx.Comet(at, dir, .13f, own);
+                foreach (var f in All.ToArray()) if (f is Foe && f.Alive && !met.Contains(f) && Flat(f.transform.position - at).magnitude < .55f) { met.Add(f); f.Hurt(this, s, at); }
+                yield return null;
+            }
+        }
+    }
+
+    /// <summary>Healer and supporter: fire winds up around every hero.</summary>
+    IEnumerator Bless()
+    {
+        if (job == Job.Supporter) blessEnd = Time.time + 8;
+        foreach (var h in Team.ToArray()) { if (job == Job.Healer) { if (h.Alive) h.Heal(h.maxHealth * .45f); else h.Rise(.4f); } if (h.Alive) { Fx.Bless(h.transform, 1.2f); for (int i = 0; i < 6 && job == Job.Healer; i++) Fx.Mend(h.transform.position); } yield return new WaitForSeconds(.05f); }
+    }
+
+    /// <summary>The assassin: from enemy to enemy.</summary>
+    IEnumerator Hunt()
+    {
+        for (int i = 0; i < 5 && Alive; i++)
+        {
+            var foe = Pick(); if (!foe) break; var side = Flat(transform.position - foe.transform.position).normalized; if (side == Vector3.zero) side = Vector3.left;
+            Fx.Shade(this, Tone, .22f, .30f, true, .55f, .4f, 0, .05f); walker.enabled = false; transform.position = foe.transform.position - side * .85f + Vector3.up * .02f; walker.enabled = true;
+            Cancel(); var s = i == 4 ? Combo[4] : Kicks[i % 2]; s.windup = .11f; s.hold = .05f; s.recover = .08f; s.damage = 24; s.freeze = .05f; s.step = 0; s.stay = true; Attack(s, foe);
+            for (float t = 0; t < .24f; t += Time.deltaTime) yield return null;
+        }
+        casting = false;
+    }
+
+    /// <summary>The player wants the ultimate now.</summary>
+    public void Ask() { if (Ready) asked = true; }
+
+    void Cast(Fighter foe)
+    {
+        Cancel(); Power = 0; chain = 0; guard = -1; roll = 0; asked = false; casting = Safe = true; Caller = this; CalledAt = Time.unscaledTime; called = Time.time; Calls++;
+        float far = foe ? Flat(foe.transform.position - transform.position).magnitude : 0;
+        switch (job)
+        {
+            case Job.Warrior: { var s = Slam; s.step = Mathf.Clamp(far - .8f, 0, 4.5f); Attack(s, foe); StartCoroutine(Coil()); break; }
+            case Job.Knight: { var s = Slam; s.windup = .85f; s.hop = 1; s.step = Mathf.Clamp(far - .8f, 0, 3.5f); Attack(s, foe); break; }
+            case Job.Assassin: StartCoroutine(Hunt()); break;
+            default: Attack(Raise_, foe); break;
+        }
+    }
+
+    /// <summary>Is it worth calling the ultimate by herself?</summary>
+    bool Worth(Fighter foe, float far) => job switch
+    {
+        Job.Healer => Team.Any(h => !h.Alive) || Team.Average(h => h.Health / h.maxHealth) < .6f,
+        Job.Warrior or Job.Knight => foe && far < 3.2f, Job.Assassin => foe && far < 6, _ => foe && far < 7,
+    };
+
+    // ---------------------------------------------------------------- every picture
+
+    /// <summary>Whom she fights: the nearest, the assassin the weakest.</summary>
+    Fighter Pick()
+    {
+        Fighter best = null; float least = 1e9f;
+        foreach (var f in All) if (f is Foe && f.Alive) { float d = Flat(f.transform.position - transform.position).magnitude, v = job == Job.Assassin ? f.Health * .06f + d : d - (f == chosen ? .6f : 0); if (v < least) { least = v; best = f; } }
+        return best;
+    }
+
+    protected override void OnHurt() { if (!Alive) { FollowCam.Kick(.2f); if (Beaten) Fx.Slow(.3f, .6f); } }
+
+    // Where the others stand around the leader while nobody is there to fight.
+    static readonly Vector2[] Spots = { new(0, 0), new(1.3f, -.5f), new(-1.2f, .7f), new(-2.3f, -.5f), new(2.3f, .8f), new(-3.2f, .6f), new(.5f, 1.3f) };
 
     void Update()
     {
-        float dt = Time.deltaTime; if (TouchPad.Take(TouchPad.Key.Auto)) Auto = !Auto;
-        open -= dt; next -= dt; DomeWait = Mathf.Max(0, DomeWait - dt); if (!slamming) Power = Mathf.Min(1, Power + dt / SlamRest);
+        float dt = Time.deltaTime; bool leads = this == One; Light(leads ? 1 : 2);
+        open -= dt; next -= dt; Wait = Mathf.Max(0, Wait - dt);
+        if (!casting && Foe.Left > 0) Power = Mathf.Min(1, Power + dt / Kit.charge * (Team.Any(h => h.job == Job.Supporter && h.Alive) ? 1.2f : 1));
         if ((fresh -= dt) < 0) Stacks = 0;
-        if (healing > 0 && Alive) { healing -= dt; Health = Mathf.Min(maxHealth, Health + HealRate * dt); if ((spark -= dt) < 0) { spark = .07f; Fx.Mend(transform.position); } }
+        if (job == Job.Healer && Alive) foreach (var h in Team) h.Heal(dt);
+        if (healing > 0 && Alive) { healing -= dt; Heal(HealRate * dt); if ((spark -= dt) < 0) { spark = .07f; Fx.Mend(transform.position); } }
         if (!Alive) Down += dt;
 
         if (roll > 0)
         {
             roll -= dt; Safe = true; Tick(rollDir * Mathf.Lerp(2.5f, 9f, roll / .40f));
             body.speed = 2.1f;                        // the recorded dodge is slower than ours
-            if (roll <= .08f) { roll = 0; if (CanCounter) Answer(WaveKick); }
+            if (roll <= .08f) { roll = 0; if (CanCounter) Answer(); }
             return;
         }
-        if (move == null) answering = slamming = false;
-        Safe = answering || slamming;
+        if (move == null) { answering = false; if (job != Job.Assassin) casting = false; }
+        Safe = answering || casting;
         if (guard >= 0) { guard += dt; if (guard > DomeTime) guard = -1; }
 
-        // The stick leads her; without it she goes to the nearest enemy by herself.
-        var stick = TouchPad.Stick; bool led = stick.magnitude > .25f; var foe = Nearest(99); var to = foe ? Flat(foe.transform.position - transform.position) : Vector3.zero;
-        var dir = led ? new Vector3(stick.x, 0, stick.y).normalized * Mathf.Max(.6f, stick.magnitude) : foe && to.magnitude > 2.1f ? to.normalized : Vector3.zero; if (guard >= 0) dir = Vector3.zero;
-        bool free = Tick(dir * 5.6f);
-        if (!Alive || Stunned) { chain = 0; answering = slamming = false; if (!Alive) guard = -1; return; }
+        if ((look_ -= dt) < 0 || !chosen || !chosen.Alive) { look_ = .4f; chosen = Pick(); }
+        var foe = chosen; var to = foe ? Flat(foe.transform.position - transform.position) : Vector3.zero; float far = to.magnitude;
+        // The stick leads the leader; everybody else goes where the class wants to be.
+        var stick = leads ? TouchPad.Stick : Vector2.zero; bool led = stick.magnitude > .25f; float keep = Kit.Far ? Kit.reach * .86f : 2.1f; var dir = Vector3.zero;
+        if (led) dir = TouchPad.World(stick) * Mathf.Max(.6f, stick.magnitude);
+        else if (foe && !Plain | leads) { if (far > keep) dir = to.normalized; else if (Kit.Far && far < 2.4f && next > .1f) dir = Vector3.ClampMagnitude(-to.normalized + Vector3.back * (transform.position.z * .25f), 1) * .8f; }
+        else if (!leads && One && One.Alive) { var spot = One.transform.position + new Vector3(Spots[Place % 7].x, 0, Spots[Place % 7].y) * 1.0f; spot.z = Mathf.Clamp(spot.z, Front_ + .2f, Back - .2f); var gap = Flat(spot - transform.position); if (gap.magnitude > (current == "run" ? .15f : .7f)) dir = Vector3.ClampMagnitude(gap * 1.5f, 1); }
+        if (guard >= 0) dir = Vector3.zero;
+        bool free = Tick(dir * Kit.pace);
+        if (!Alive || Stunned) { chain = 0; answering = false; if (job != Job.Assassin) casting = false; if (!Alive) { guard = -1; casting = asked = false; } return; }
+        if (job == Job.Assassin && casting) return;
 
         if (guard >= 0)
         {
             idle = 0;
-            if (guard > .55f && CanCounter) { Answer(LavaKick); return; }
+            if (guard > .55f && CanCounter) { Answer(); return; }
             var m = set.Find("block"); if (m == null) { Play("idle", .05f); return; }                       // the fighting stance is a guard too
             const float raise = .1f;                                             // only the last bit of raising the arms, then the pose is held
             if (current != "block") Play("block", .04f, Mathf.Max(.0001f, m.impact - raise));
@@ -203,15 +371,18 @@ public class Hero : Fighter
             return;
         }
         if (!free && !CanChain) return;
-        if (Power >= 1 && !Plain && foe && to.magnitude < SlamWide - .4f && !answering && (TouchPad.Take(TouchPad.Key.Power) || Auto)) { Cast(); return; }
-        if (foe && !answering && next <= 0 && (!led || free && to.magnitude < 1.6f))
+        if (Power >= 1 && !Plain && !answering && (asked || Auto && Foe.Left > 0 && Time.time - called > 1.1f && Worth(foe, far))) { Cast(foe); return; }
+        if (!Plain && Wait <= 0) Second(foe, far);
+        if (roll > 0) return;
+        if (foe && !answering && next <= 0 && Kit.Far && far < Kit.reach && !led) { next = Kit.interval / Haste; Attack(Shoot_, foe); return; }
+        if (foe && !answering && next <= 0 && !Kit.Far && (!led || free && far < 1.6f))
         {
             // A long run ends in a flying knee, otherwise the next blow of the chain.
-            if (free && running > .30f && to.magnitude < 3.1f && to.magnitude > 1.5f) { chain = 0; Flights++; running = 0; next = Interval / Haste; Attack(Flying, foe); return; }
-            if (to.magnitude < 2.35f)
+            if (free && running > .30f && far < 3.1f && far > 1.5f) { chain = 0; Flights++; running = 0; next = Kit.interval / Haste; Attack(Flying, foe); return; }
+            if (far < 2.35f)
             {
                 if (idle > 1.2f) chain = 0; else if (++chain >= Combo.Length) { chain = 0; kicks = !kicks; }
-                running = 0; next = Interval / Haste; Attack(kicks && chain >= 2 ? Kicks[chain - 2] : Combo[chain], foe); return;
+                running = 0; next = Kit.interval / Haste; Attack(kicks && chain >= 2 ? Kicks[chain - 2] : Combo[chain], foe); return;
             }
         }
         if (!free) return;
@@ -225,61 +396,35 @@ public class Hero : Fighter
         if (dir.sqrMagnitude > .02f || Foe.Left > 0) won = false;
     }
 
-    /// <summary>Skill 4.</summary>
-    void Cast() { Cancel(); Power = 0; chain = 0; slamming = Safe = true; Attack(Slam); Call(); }
-
-    /// <summary>Skill 4 begins with a close-up of her complete body, the phoenix rises behind her, then back to the fight and the slam.</summary>
-    void Call() => StartCoroutine(Scene());
-
-    System.Collections.IEnumerator Scene()
+    /// <summary>Second skills that are not a guard.</summary>
+    void Second(Fighter foe, float far)
     {
-        // 1 night falls, flames climb around her; 2 wings of fire burst from her back; 3 the phoenix raises its head behind her; then the cut.
-        const float seconds = 2.2f; float side = Right ? 1 : -1, own = Random.Range(0, 50f); bool open = false; float Ease(float a, float b, float t) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, t));
-        var chest = GetComponent<Animator>().GetBoneTransform(HumanBodyBones.UpperChest); if (!chest) chest = GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Chest);
-        Fine(true); Fx.Slow(.09f, seconds); FollowCam.Zoom = 1; FollowCam.Close(this, seconds); Fx.Night = 1;
-        for (float t = 0; t < seconds && Alive; t += Blaze.Real)
-        {
-            FollowCam.Zoom = 1 + 1.30f * Ease(.50f, 1.25f, t) - .12f * Ease(1.6f, 2.2f, t); var back = -FollowCam.Near;
-            for (int i = 0; i < 5; i++) Blaze.Spiral(transform.position, 2.0f, .62f, .30f, .12f, i * 1.257f + t * 6.5f, 1.15f, .075f, 1, 1, own + i * 6, Ease(1.0f, 1.5f, t), false, .92f * Ease(.30f, 1.3f, t), Mathf.Max(.02f, Ease(0, .60f, t)));
-            if (t > .50f)
-            {
-                if (!open) { open = true; FollowCam.Kick(.35f); Blaze.Wall(transform.position, .3f, 2.6f, .7f, 26, .09f * .9f, false); }
-                float spread = Mathf.Clamp01((t - .50f) / .28f) - 1; spread = 1 + 2.6f * spread * spread * spread + 1.6f * spread * spread;
-                var f = Blaze.Flap.Mix(Blaze.Flap.Shut, Blaze.Flap.Beat((t - .62f) * 4.6f, 20, 16), spread); float shown = Ease(1.0f, 1.5f, t);
-                Blaze.Bird(chest.position + back * (.55f + .1f * shown) + Vector3.up * (-.12f + .26f * shown), FollowCam.View, .80f + .22f * Ease(.5f, 1.5f, t), side, f, shown, 1, own + 40);
-            }
-            yield return null;
-        }
-        Fine(false); FollowCam.Zoom = 1; FollowCam.Wide = 3.4f;
-        // In the air she is the heart of the phoenix; it folds its wings and dives with her.
-        while (Alive && slamming && move != null && !landed)
-        {
-            float r = raised / strike.windup, dive = Ease(.80f, .90f, r); var f = Blaze.Flap.Mix(Blaze.Flap.Beat(r * 13, 26, 14), Blaze.Flap.Dive, dive);
-            Blaze.Bird(chest.position - FollowCam.Near * .25f, FollowCam.View * Quaternion.Euler(0, 0, -side * 62 * dive), .95f, side, f, 1, 1, own + 40); yield return null;
-        }
-        for (float t = 0; t < 1.5f; t += Time.deltaTime) yield return null;
-        Fx.Night = 0;
+        if (Kit.second == Kit.Second.Leap && foe && far < 1.7f) { Wait = Kit.rest; var away = Flat(transform.position - foe.transform.position).normalized; if (Mathf.Abs(transform.position.x + away.x * 3) > Edge) away.x = -away.x; Roll((away + Vector3.back * (transform.position.z * .3f)).normalized); }
+        if (Kit.second == Kit.Second.Song && foe && far < 8) { Wait = Kit.rest; songEnd = Time.time + 5; foreach (var h in Team) if (h.Alive) Fx.Bless(h.transform, .7f, .6f); }
+        if (Kit.second != Kit.Second.Mend) return;
+        Hero worst = null; foreach (var h in Team) if (h.Alive && h.Health < h.maxHealth * .8f && (!worst || h.Health / h.maxHealth < worst.Health / worst.maxHealth)) worst = h; if (!worst) return;
+        Wait = Kit.rest; worst.Heal(24); Fx.Bless(worst.transform, .7f, .8f); for (int i = 0; i < 9; i++) Fx.Mend(worst.transform.position);
     }
 
     Flames flames;
 
-    /// <summary>Her element: fists always burn a little in a fight, the striking limb blazes, quick steps leave fire.</summary>
+    /// <summary>Fists always burn a little in a fight, the striking limb blazes, quick steps leave fire. The others burn less than the leader, so the picture stays readable.</summary>
     protected override void Burn()
     {
         if (!flames) { flames = gameObject.AddComponent<Flames>(); flames.Wake(GetComponent<Animator>()); }
-        bool calm = move == null && (Foe.Left == 0 || !Alive), quick = move != null || current == "dodge", run = current == "run" && move == null;
-        float full = Stacks / (float)Most;             // the fire on her limbs grows with every blow that lands
-        flames.Show(move != null && clock < move.impact + .22f ? Limb(move) : null, calm ? 0 : (move != null || Guarding ? .30f : .22f) + .38f * full, calm ? 0 : (quick ? .22f : run ? .20f : 0) + .26f * full, quick || run && !calm, Tone);
+        bool leads = this == One, calm = move == null && (Foe.Left == 0 || !Alive), quick = move != null || current == "dodge", run = current == "run" && move == null;
+        float full = Stacks / (float)Most + (Blessed ? .4f : 0), part = leads ? 1 : .45f;             // the fire on her limbs grows with every blow that lands
+        flames.Show(move != null && clock < move.impact + .22f ? Limb(move) : null, calm ? 0 : part * ((move != null || Guarding ? .30f : .22f) + .38f * full), calm ? 0 : part * ((quick ? .22f : run ? .20f : 0) + .26f * full), leads && (quick || run && !calm), Tone);
     }
 
-    /// <summary>Only for checks: skill 4 is ready.</summary>
+    /// <summary>Only for checks: the ultimate is ready.</summary>
     public void Fill() => Power = 1;
 
     /// <summary>Only for checks: plays one attack into the air.</summary>
     public void Show(int n)
     {
-        var s = n < Combo.Length ? Combo[n] : n switch { 6 => WaveKick, 7 => LavaKick, 8 => Flying, 9 => Kicks[0], 10 => Kicks[1], _ => Slam };
-        Cancel(); if (s.art == Art.Phoenix) Cast(); else Attack(s);
+        var s = n < Combo.Length ? Combo[n] : n switch { 6 or 7 => FistBlow, 8 => Flying, 9 => Kicks[0], 10 => Kicks[1], _ => Slam };
+        Cancel(); if (s.art == Art.Slam) Cast(null); else Attack(s);
     }
 
     /// <summary>A chance to strike back makes her smile.</summary>
@@ -290,9 +435,10 @@ public class Hero : Fighter
         if (!Has(s.name)) s.name = "hit3";
         idle = 0;
         var foe = at ? at : Nearest(3.6f);
-        target = s.stay ? null : foe;
+        target = s.stay && s.art != Art.Bolt ? null : foe;
         if (foe) { var to = Flat(foe.transform.position - transform.position); Face(to); if (!s.stay) s.step = Mathf.Clamp(to.magnitude - Reach(s.name) - .22f, -.55f, at ? 4.5f : 2.6f); }        // too near: slide back a little
-        s.damage *= Might; if (s.art != Art.Phoenix) { s.windup /= Haste; s.hold /= Haste; s.recover /= Haste; s.freeze /= Haste; }
+        s.damage *= Might; if (job == Job.Assassin && Random.value < .25f) s.damage *= 2;
+        if (s.art is not (Art.Slam or Art.Call)) { s.windup /= Haste; s.hold /= Haste; s.recover /= Haste; s.freeze /= Haste; }
         Begin(s);
     }
 }

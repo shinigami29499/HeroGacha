@@ -1,0 +1,66 @@
+// The barrier of the guard: a dome of hexagon plates of cooled lava, glowing seams between them, runes on most of them. Plate after plate catches fire, a blow sends a wave through the seams, at the end the plates fly apart.
+// _Burst: how far it is up 0..1, own number, breaking apart 0..1, flash of a stopped blow 1..0. _HitAt: where the blow met it.
+Shader "Game/Dome"
+{
+    Properties { _Side ("Side", Float) = 2 }
+    SubShader
+    {
+        Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Transparent" "Queue"="Transparent" }
+        Pass
+        {
+            Tags { "LightMode"="UniversalForward" }
+            Blend One OneMinusSrcAlpha ZWrite Off Cull [_Side]
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Noise.hlsl"
+            float4 _Burst, _HitAt; float _Side;
+            struct A { float4 p : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; float2 q : TEXCOORD1; };       // n: middle of the plate; uv: 0 in its middle .. 1 at its rim, own number; q: place on the plate
+            struct V { float4 p : SV_POSITION; float2 uv : TEXCOORD0; float2 q : TEXCOORD1; float3 w : TEXCOORD2; float3 n : TEXCOORD3; float lit : TEXCOORD4; };
+            V vert(A i)
+            {
+                float own = i.uv.y, b = _Burst.z; float3 c = i.n, d = i.p.xyz - c; V o;
+                // the fire runs over the plates from one side of the top
+                float far = distance(c, normalize(float3(.55, .75, -.35))) * .5; o.lit = saturate((_Burst.x * 1.5 - far - own * .12) * 3.2);
+                d *= lerp(.55, 1, smoothstep(0, .5, o.lit)) * step(.001, o.lit) * (1 - b * b * .8);
+                float s, k; sincos(b * (2 + 6 * own) * (own > .5 ? 1 : -1), s, k); d.xy = float2(d.x * k - d.y * s, d.x * s + d.y * k); d.yz = float2(d.y * k - d.z * s, d.y * s + d.z * k);
+                c *= 1 + b * (.25 + .75 * own); c.y -= b * b * .7 * own;
+                o.w = TransformObjectToWorld(c + d); o.p = TransformWorldToHClip(o.w); o.n = normalize(TransformObjectToWorldNormal(i.n)); o.uv = i.uv; o.q = i.q; return o;
+            }
+            float Bar(float2 p, float2 a, float2 b) { p -= a; b -= a; return length(p - b * saturate(dot(p, b) / dot(b, b))); }
+            // Six signs of our own, made of a few strokes each.
+            float Rune(float2 p, float own)
+            {
+                float k = floor(frac(own * 7.31) * 6), g = abs(abs(p.x) + abs(p.y) - .22);
+                if (k < 1) return min(g, min(Bar(p, float2(0, .22), float2(0, .42)), Bar(p, float2(.11, -.11), float2(.26, -.36))));
+                if (k < 2) return min(min(Bar(p, float2(-.22, -.34), float2(-.22, .26)), Bar(p, float2(-.22, .26), float2(.22, .26))), min(Bar(p, float2(.22, .26), float2(.22, -.08)), Bar(p, float2(.22, -.08), float2(0, -.08))));
+                if (k < 3) return min(min(Bar(p, float2(-.24, .06), float2(0, .34)), Bar(p, float2(0, .34), float2(.24, .06))), min(g, Bar(p, float2(0, -.22), float2(0, -.42))));
+                if (k < 4) return min(min(Bar(p, float2(-.2, .3), float2(.2, .3)), Bar(p, float2(.2, .3), float2(-.16, -.02))), min(Bar(p, float2(-.16, -.02), float2(.2, -.02)), Bar(p, float2(.2, -.02), float2(-.08, -.38))));
+                if (k < 5) return min(abs(max(abs(p.x), abs(p.y - .04)) - .24), min(Bar(p, float2(0, .1), float2(0, -.38)), Bar(p, float2(0, -.38), float2(.16, -.30))));
+                return min(min(Bar(p, float2(0, .4), float2(0, -.4)), Bar(p, float2(0, .3), float2(.24, .1))), min(Bar(p, float2(0, .02), float2(-.24, -.16)), Bar(p, float2(-.24, -.16), float2(-.24, .1))));
+            }
+            half4 frag(V i) : SV_Target
+            {
+                float round_ = length(i.q), own = i.uv.y, d = i.uv.x, e = fwidth(d) + .002, b = _Burst.z, t = _Time.y; half away = _Side > 1.5 ? 0 : 1;          // away: the half behind her
+                float2 q = i.w.xy * 4 + i.w.z * 3 + own * 20; float n = Noise(q), fine = Noise(q * 3.1 + 4), face = abs(dot(normalize(i.n), normalize(_WorldSpaceCameraPos - i.w))), rim = smoothstep(.50, .12, face);
+                float far = distance(i.w, _HitAt.xyz), near = _Burst.w * _Burst.w * smoothstep(1.0, .1, far), wave = _Burst.w * smoothstep(.20, 0, abs(far - (1 - _Burst.w) * 2.8));
+                half3 rock = half3(.17, .025, .02), ember = half3(.62, .07, .025), red = half3(1.15, .17, .04), gold = half3(1.75, .85, .20), white = half3(2.2, 1.8, 1.05); bool sign = frac(own * 3.77) > .30;
+                float beat = .5 + .5 * sin(t * 3 + own * 6.28);
+                half3 c = lerp(rock, ember, smoothstep(.42, .58, n * .7 + fine * .3 + rim * .25)); half a = lerp(.40, .70, away) + .10 * smoothstep(.42, .58, n);
+                a = max(a, rim * .92); c = lerp(c, red * .75, rim * .55);
+                float seam = smoothstep(.80, .97, d + (fine - .5) * .16), hot = smoothstep(.945 - e, .945 + e, d + (fine - .5) * .05);             // wide glow, thin bright heart
+                float crack = smoothstep(.05, .0, abs(n - .5)) * smoothstep(.35, .75, fine) * (sign ? .35 : 1) * smoothstep(.2, .7, d);
+                float rune = sign ? smoothstep(.05 + .02, .05, Rune(i.q * 1.05, own)) : 0, frame = sign ? smoothstep(.03, .012, abs(d - .70)) : 0;
+                c = lerp(c, red, saturate(seam + crack * .8)); c = lerp(c, gold * lerp(.75, 1, beat), max(rune, frame * .7)); c = lerp(c, lerp(gold, white, .35), hot);
+                half solid = max(max(seam, hot), max(rune, max(frame * .8, crack * .7))); a = max(a, solid * lerp(1, .85, away)); c *= lerp(1, .62, away);
+                // just lit plates and struck ones glow white
+                float fresh = smoothstep(1, .55, i.lit) * step(.01, i.lit), flare = saturate(near * 1.2 + wave * .9 + fresh * .8); c = lerp(c, lerp(gold, white, flare), smoothstep(.25, .6, flare) * lerp(.55, 1, solid)); a = max(a, smoothstep(.25, .6, flare) * .9);
+                clip(1.02 - b - n * b * .8); a = max(a, step(.03, b) * .95);                                      // broken plates are solid and burn away
+                a *= smoothstep(0, .25, i.lit);
+                return half4(lerp(c, 1, _Impact) * a, a);
+            }
+            ENDHLSL
+        }
+    }
+}

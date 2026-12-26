@@ -123,6 +123,8 @@ public static class Chibi
             }
             AssetDatabase.SaveAssets();
             var head = body.GetBoneTransform(HumanBodyBones.Head);
+            // Lighter copies of the triangles inside the same mesh: seven heroes and eight enemies at full weight are too much for a phone.
+            foreach (var r in skins) { MeshLodUtility.GenerateMeshLods(r.sharedMesh, 3); EditorUtility.SetDirty(r.sharedMesh); Debug.Log($"Mesh {r.name}: " + string.Join(", ", Enumerable.Range(0, r.sharedMesh.lodCount).Select(l => Enumerable.Range(0, r.sharedMesh.subMeshCount).Sum(s => r.sharedMesh.GetIndexCount(s, l)) / 3)) + " triangles"); }
             float top = skins.SelectMany(r => r.sharedMesh.vertices.Select(v => r.transform.TransformPoint(v).y))
                 .Concat(go.GetComponentsInChildren<MeshFilter>(true).Where(f => f.sharedMesh).SelectMany(f => f.sharedMesh.vertices.Select(v => f.transform.TransformPoint(v).y))).Max();
             Debug.Log($"Chibi: {top:0.00} m tall, head from {head.position.y:0.00}, {top / (top - head.position.y):0.0} heads, legs {body.GetBoneTransform(HumanBodyBones.LeftUpperLeg).position.y / top:P0} of the height");

@@ -8,3 +8,4 @@
 - **Moves** (`Assets/Moves`, not in git): Mixamo, free in games, raw files must not be passed on. See START.md and MOVES.md.
 - **Stage picture and effect sheets** (`Design/stage`, `Design/fx`): supplied by the owner on 26 December 2026. They carry the star mark of Google's Gemini picture tool. They serve as models only; the one thing in the game taken from them is the grey stone brushwork `Assets/Stage/stone.png` (`Tools/stage.py`). Before release: read Google's terms for generated pictures.
 - **Stage and effects in the game**: our own. Buildings and effect shapes are made by our code, garden ground, paving and clouds are drawn by `Tools/ground.py`, `Tools/floor.py` and `Tools/clouds.py`.
+- **Signs and portraits of the interface** (`Assets/UI`): our own. The signs are drawn by `Tools/ui.py`, the portraits are pictures of our own hero taken in the editor. The letters are Unity's built-in font.

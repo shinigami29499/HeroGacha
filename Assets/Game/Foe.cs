@@ -22,27 +22,38 @@ public class Foe : Fighter
     public static int Guards;                         // for the checks
 
     protected override Color Tone => new(.05f, .75f, .68f);
+    public static float Hard = 1, Fury = 1; public bool Giant { get; set; }       // how much health and how much damage this round brings
+
+    Hero prey; float look_;                           // whom it is after
+    /// <summary>The nearest hero; a knight draws them on.</summary>
+    Hero Pick()
+    {
+        Hero best = null; float least = 1e9f;
+        foreach (var h in Hero.Team) if (h.Alive) { float v = Flat(h.transform.position - transform.position).magnitude - (h.job == Job.Knight ? 2.4f : 0) - (h == prey ? .7f : 0); if (v < least) { least = v; best = h; } }
+        return best ? best : prey ? prey : Hero.One;
+    }
 
     float wait = 1.5f, down;
 
-    protected override void Awake() { base.Awake(); Left++; Seen = true; wait = Random.Range(1f, 3f); shoot = Random.Range(3f, 7f); quiet = 0; }
+    protected override void Awake() { base.Awake(); Light(2); Left++; Seen = true; wait = Random.Range(1f, 3f); shoot = Random.Range(3f, 7f); quiet = 0; }
     void OnDestroy() { if (Alive) Left--; }
 
     protected override void OnHurt()
     {
         wait = Random.Range(.5f, 1.4f);
-        if (!Alive) { Left--; if (Left == 0) Fx.Slow(.3f, .45f); }       // the last one falls in slow motion
+        if (!Alive) { Left--; if (Left == 0 && Arena.Coming == 0) Fx.Slow(.3f, .45f); }       // the last one falls in slow motion
     }
 
     /// <summary>Now and then one gets the arms up against a light blow, and strikes back at once. Heavy blows and fire go through.</summary>
     protected override bool Parry(Fighter by, Strike s, Vector3 point)
     {
+        if (Giant) return false;
         if (guard > 0 && !s.heavy) { }
         else if (s.heavy || s.weight > 0 || Stunned || move != null || tired > 0 || !Has("block") || Random.value > .4f) return false;
         guard = .34f; tired = 4; wait = .1f; Guards++;
         Face(by.transform.position - transform.position);
         var away = -Aim;
-        Shove(away * 3, .06f); Fx.Block(point, away, false); Fx.Dust(transform.position, away, 4); FollowCam.Kick(.08f);
+        Shove(away * 3, .06f); Fx.Block(point, away, false); Fx.Dust(transform.position, away, 4); FollowCam.Kick(.03f);
         current = null; Play("block", .03f, Mathf.Max(.0001f, set.Find("block").impact - .05f));
         return true;
     }
@@ -50,23 +61,25 @@ public class Foe : Fighter
     /// <summary>Throws a star at her.</summary>
     public void Shoot() { shoot = Random.Range(4.5f, 8f); quiet = Time.time + 2; if (!Alive || Stunned) return; Fx.Warn(transform.position + Vector3.up * 1.5f); Cancel(); target = null; Begin(Throw); }
 
-    protected override void Struck(Strike s) { if (s.art == Art.Wave) Hero.One.StartCoroutine(Fly(this)); }
+    protected override void Struck(Strike s) { if (s.art == Art.Wave && prey) prey.StartCoroutine(Fly(this)); }
 
     static System.Collections.IEnumerator Fly(Foe by)
     {
-        var hero = Hero.One; var way = by.Aim; bool back = false, seen = false; var tone = by.Tone; var met = new System.Collections.Generic.HashSet<Fighter>();
+        Hero hero = by.prey; var way = by.Aim; bool back = false; var warned = new System.Collections.Generic.HashSet<Hero>(); var star = Star; star.damage *= Fury; var again = Returned; again.damage *= Fury; var tone = by.Tone; var met = new System.Collections.Generic.HashSet<Fighter>();
         var at = by.transform.position + way * .6f + Vector3.up * .74f;
         for (float t = 0; t < 1.6f && by; t += Time.deltaTime)
         {
             at += way * ((back ? 13 : 7.5f) * Time.deltaTime); Fx.Dart(at, way, tone);
-            var to = Flat(hero.transform.position - at);
-            if (!back && !seen && hero.Alive && to.magnitude < 1.3f) { seen = true; hero.Shot(by); }                      // she may step aside or raise the dome in time
-            if (!back && hero.Alive && to.magnitude < (hero.Guarding ? 1.2f : .42f))
+            // Whoever stands in the way is hit.
+            foreach (var h in Hero.Team.ToArray())
             {
-                if (hero.Guarding) { hero.Deflect(by, at); back = true; way = Flat(by.transform.position - at).normalized; tone = Color.red; t = 0; }
-                else if (!hero.Safe) { hero.Hurt(by, Star, at); yield break; }
+                if (back || !h.Alive) continue; float far = Flat(h.transform.position - at).magnitude;
+                if (far < 1.3f && warned.Add(h)) h.Shot(by);                                                   // she may step aside or raise the dome in time
+                if (far >= (h.Guarding ? 1.2f : .42f)) continue;
+                if (h.Guarding) { h.Deflect(by, at); hero = h; back = true; way = Flat(by.transform.position - at).normalized; tone = Color.red; t = 0; }
+                else if (!h.Safe) { h.Hurt(by, star, at); yield break; }
             }
-            if (back) foreach (var f in All.ToArray()) if (f is Foe && f.Alive && !met.Contains(f) && Flat(f.transform.position - at).magnitude < .55f) { met.Add(f); f.Hurt(hero, Returned, at); if (f == by) yield break; }
+            if (back) foreach (var f in All.ToArray()) if (f is Foe && f.Alive && !met.Contains(f) && Flat(f.transform.position - at).magnitude < .55f) { met.Add(f); f.Hurt(hero, again, at); if (f == by) yield break; }
             yield return null;
         }
     }
@@ -84,7 +97,8 @@ public class Foe : Fighter
             if (gone >= 1) Destroy(gameObject);
             return;
         }
-        var hero = Hero.One;
+        if ((look_ -= Time.deltaTime) < 0 || !prey || !prey.Alive) { look_ = Random.Range(.5f, .9f); prey = Pick(); }
+        var hero = prey; if (!hero) return;
         var to = Flat(hero.transform.position - transform.position);
         float far = to.magnitude;
         var walk = Vector3.zero;
@@ -107,7 +121,7 @@ public class Foe : Fighter
         {
             wait = Random.Range(1.2f, 2.6f); Fx.Warn(transform.position + Vector3.up * 1.4f); target = hero;
             if (blow < 0) blow = Random.Range(0, Blows.Length);
-            var s = Blows[blow++ % Blows.Length]; if (!Has(s.name)) s.name = "hit3";
+            var s = Blows[blow++ % Blows.Length]; if (!Has(s.name)) s.name = "hit3"; s.damage *= Fury * (Giant ? 1.8f : 1); if (Giant) { s.heavy = true; s.windup *= 1.25f; }
             s.step = Mathf.Clamp(far - Reach(s.name) - .22f, 0, 1.7f);
             Begin(s); return;
         }

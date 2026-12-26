@@ -3,7 +3,7 @@ using UnityEngine;
 /// <summary>Looks down on the fight at a steep slant, like in League of Legends. Follows the middle between her and the enemies near her; goes down to her face for the finisher.</summary>
 public class FollowCam : MonoBehaviour
 {
-    public const float Slope = 44; const float Tilt = Slope, High = 4.0f, Away = 12;    // degrees down, metres: height of the picture, distance. Steep and with some perspective, like the view of League of Legends
+    public const float Slope = 44; const float Tilt = Slope, High = 4.7f, Away = 12;    // degrees down, metres: height of the picture, distance. Steep and with some perspective, like the view of League of Legends
 
     static readonly int Pan = Shader.PropertyToID("_Pan");
     static float shake, push, roll, close, closing; static Fighter star;      // close: 0 the fight .. 1 her face; closing: seconds the close-up lasts
@@ -25,7 +25,7 @@ public class FollowCam : MonoBehaviour
         push = Mathf.Max(push, Mathf.Min(1, amount * 2)); roll = (Random.value < .5f ? -1 : 1) * Mathf.Min(2, amount * 5);
     }
 
-    Camera lens; Vector3 mid;
+    Camera lens; Vector3 mid; float room = 1;
 
     void Awake() { shake = push = roll = close = closing = Wide = wide = 0; Zoom = 1; lens = GetComponent<Camera>(); lens.nearClipPlane = .3f; lens.farClipPlane = 160; }
 
@@ -33,17 +33,17 @@ public class FollowCam : MonoBehaviour
     {
         var hero = Hero.One;
         if (!hero) return;
-        float dt = Blaze.Real; var sum = hero.transform.position * 2; float n = 2;
-        foreach (var f in Fighter.All) if (f != hero && f.Alive && (f.transform.position - hero.transform.position).magnitude < 5) { sum += f.transform.position; n++; }
-        sum /= n; sum.y = 0; mid = Vector3.Lerp(mid, new Vector3(sum.x, 0, Mathf.Clamp(sum.z, -.9f, 2.1f)), 1 - Mathf.Exp(-4.5f * dt));
-        shake *= Mathf.Exp(-9 * dt); push *= Mathf.Exp(-4.5f * dt); roll *= Mathf.Exp(-5 * dt);
+        float dt = Blaze.Real; var sum = hero.transform.position * 3; float n = 3, spread = 0; foreach (var h in Hero.Team) if (h != hero && h.Alive) { sum += h.transform.position * .5f; n += .5f; spread = Mathf.Max(spread, Mathf.Abs(h.transform.position.x - hero.transform.position.x)); }
+        foreach (var f in Fighter.All) if (f is Foe && f.Alive && (f.transform.position - hero.transform.position).magnitude < 5) { sum += f.transform.position * .4f; n += .4f; }
+        sum /= n; sum.y = 0; mid = Vector3.Lerp(mid, new Vector3(sum.x, 0, Mathf.Clamp(sum.z, -1.2f, 2.1f)), 1 - Mathf.Exp(-4.5f * dt));
+        room = Mathf.Lerp(room, 1 + .22f * Mathf.InverseLerp(3, 6.5f, spread), 1 - Mathf.Exp(-1.5f * dt)); shake *= Mathf.Exp(-9 * dt); push *= Mathf.Exp(-4.5f * dt); roll *= Mathf.Exp(-5 * dt);
         // A cut in, a slow drift closer, a quick way back.
         Wide -= dt; wide = Mathf.Lerp(wide, Wide > 0 ? 1 : 0, 1 - Mathf.Exp(-(Wide > 0 ? 14 : 2.2f) * dt)); closing -= dt; close = closing > 0 && star ? Mathf.Max(close, .86f) + (1 - Mathf.Max(close, .86f)) * (1 - Mathf.Exp(-2.5f * dt)) : Mathf.MoveTowards(close, 0, dt * 9);
         Vector3 jolt = Random.insideUnitCircle * shake * .3f; float side = star ? star.Right ? 1 : -1 : 0;
         var face = star ? star.transform.position + new Vector3(side * .22f, 1.10f, 0) : Vector3.zero;
-        float away = Mathf.Lerp(Away, 2.25f * Zoom, close), high = Mathf.Lerp(High * (1 - .10f * push) * (1 + .30f * wide), 1.35f * Zoom, close);
+        float away = Mathf.Lerp(Away, 2.25f * Zoom, close), high = Mathf.Lerp(High * room * (1 - .10f * push) * (1 + .22f * wide), 1.35f * Zoom, close);
         lens.fieldOfView = 2 * Mathf.Atan(high / 2 / away) * Mathf.Rad2Deg;
-        var turn = Quaternion.Euler(Mathf.Lerp(Tilt, 3, close), 0, roll * .6f - 5 * side * close); var look = Vector3.Lerp(mid + Vector3.up * .38f, face, close);
+        var turn = Quaternion.Euler(Mathf.Lerp(Tilt, 3, close), 0, roll * .6f - 5 * side * close); var look = Vector3.Lerp(mid + Vector3.up * .38f + Vector3.back * .62f, face, close);          // a little below the fight: the cards cover the lower edge
         View = Quaternion.Euler(Mathf.Lerp(Tilt, 3, close), 0, 0);
         transform.SetPositionAndRotation(look + turn * (jolt + Vector3.back * away), turn);
         Shader.SetGlobalVector(Pan, new Vector4(look.x, 0, high / 2 * lens.aspect, high / 2));

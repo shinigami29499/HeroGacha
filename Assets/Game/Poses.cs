@@ -115,6 +115,13 @@ public static class Poses
             coil = new() { hip = H(-.10f, .96f), pelvis = -22, turn = 62, chest = -40, twist = 70, lead = P(.18f, .96f, .25f), leadElbow = P(.8f, .1f, .5f), rear = P(-.30f, .94f, .25f), rearElbow = P(-1, .1f, .4f), leadFoot = P(.10f, -.42f, .05f), leadFree = 1, leadHeel = 40, leadKnee = P(1, .5f, .2f), rearFoot = P(-.55f, -.45f, .1f), rearFree = 1, rearHeel = 60, rearKnee = P(.4f, -1, .3f) },
             hit = new() { hip = H(-.02f, .40f), pelvis = 34, turn = 42, chest = 62, twist = 22, roll = 4, lead = P(-.62f, .50f, .15f), leadElbow = P(-.6f, .8f, .3f), rear = P(.42f, -.92f, .05f), rearElbow = P(-.4f, .3f, 1), leadFoot = P(.42f, 0, -.08f), rearFoot = P(-.55f, 0, .12f), rearHeel = 62, rearKnee = P(.5f, -.9f, .5f) },
         },
+        // Calling: bent over crossed arms, then both hands open to the sky.
+        ["cast"] = new()
+        {
+            part = Blow.Part.RearHand,
+            coil = new() { hip = H(-.04f, .66f), pelvis = 14, turn = 72, chest = 34, twist = 70, lead = P(.34f, -.34f, .5f), rear = P(.30f, -.40f, .4f), leadElbow = P(.5f, -.6f, .6f), rearElbow = P(-.6f, -.5f, .6f), leadFoot = P(.40f, 0), rearFoot = P(-.42f, 0, .08f), leadKnee = P(.9f, 0, .5f), rearKnee = P(-.1f, 0, 1) },
+            hit = new() { hip = H(0, .95f), pelvis = -4, turn = 78, chest = -14, twist = 76, lead = P(.50f, .82f, .15f), rear = P(-.46f, .84f, .15f), leadElbow = P(.8f, .1f, .3f), rearElbow = P(-.8f, .1f, .3f), leadFoot = P(.34f, 0), rearFoot = P(-.34f, 0, .06f), leadHeel = 12, rearHeel = 16, open = 1 },
+        },
         // Side kick: the body lies flat behind the leg.
         ["hit4"] = new()
         {
