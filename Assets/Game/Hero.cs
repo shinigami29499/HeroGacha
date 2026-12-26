@@ -87,6 +87,8 @@ public partial class Hero : Ranked
     public bool Guarding => guard >= 0 && Alive;
     /// <summary>The dome does not slide, so whoever is in it does not either.</summary>
     public override bool Firm => Guarding || base.Firm;
+    /// <summary>The dome is drawn 1.10 m wide (Fx.Shine); the rest is half a body.</summary>
+    public override float Rim => Guarding ? 1.34f : 0;
     public bool Ready => Power >= 1 && Alive;
     public bool Casting => casting;
     protected override Pose Shelter => Poses.Dome;
@@ -128,8 +130,8 @@ public partial class Hero : Ranked
         }
         if (guard < 0) return false;
         Face(by.transform.position - transform.position); var away = -Aim;
-        Shove(away * 1.2f, .08f); Fx.Block(point, away, true, this); Fx.Dust(transform.position, away, 5); Shake(.2f, .35f, .28f);
-        by.Stagger(-away * 4.5f, DomeStun); prey = by; open = 1.4f; Blocks++; Texts.Say(this, Texts.Block, Texts.Event);
+        Shove(Vector3.zero, .08f); Fx.Block(point, away, true, this); Fx.Dust(transform.position, away, 5); Shake(.2f, .35f, .28f);
+        by.Stagger((Flat(by.transform.position - transform.position) is { sqrMagnitude: > .01f } off ? off.normalized : -away) * 4.5f, DomeStun); prey = by; open = 1.4f; Blocks++; Texts.Say(this, Texts.Block, Texts.Event);
         return true;
     }
 
@@ -148,8 +150,7 @@ public partial class Hero : Ranked
 
     void Raise(Fighter by)
     {
-        Recover(); chain = 0; roll = 0; evade = -1; guard = 0; Wait = Kit.rest; if (job == Job.Warrior) healing = HealTime; current = null; if (by) Face(by.transform.position - transform.position); Fx.Shield(this);
-        foreach (var f in All) if (f is Foe && f != by && Flat(f.transform.position - transform.position).magnitude < 1.35f) f.Nudge(Flat(f.transform.position - transform.position).normalized * 4);       // the growing dome pushes them off
+        Recover(); chain = 0; roll = 0; evade = -1; guard = 0; Wait = Kit.rest; if (job == Job.Warrior) healing = HealTime; current = null; if (by) Face(by.transform.position - transform.position); Fx.Shield(this);          // enemies inside are pushed out: Fighter.Ousted
     }
 
     void Roll(Vector3 way)
@@ -162,7 +163,7 @@ public partial class Hero : Ranked
     public void Deflect(Fighter by, Vector3 point, Vector3 seen)
     {
         var away = Flat(transform.position - point).normalized;
-        Shove(away * 1.2f, .07f); Fx.Block(point + seen, away, true, this); Shake(.16f, .4f, .16f); prey = by; open = 1.4f; Deflects++; Texts.Say(this, Texts.Block, Texts.Event);
+        Shove(Vector3.zero, .07f); Fx.Block(point + seen, away, true, this); Shake(.16f, .4f, .16f); prey = by; open = 1.4f; Deflects++; Texts.Say(this, Texts.Block, Texts.Event);
     }
 
     protected override void Struck(Strike s)
@@ -470,7 +471,7 @@ public partial class Hero : Ranked
         }
         else if (!Plain || !leads && One && One.Alive) { var spot = Plain ? One.transform.position + new Vector3(Spots[Place % 7].x, 0, Spots[Place % 7].y) : Spot; spot.z = Mathf.Clamp(spot.z, Front_ + .2f, Back - .2f); var gap = Flat(spot - transform.position); if (gap.magnitude > (current == "run" ? .15f : .7f)) dir = gap.normalized * Mathf.Clamp(gap.magnitude * 1.5f, .4f, 1); }          // never slower than the running legs can show
         if (Firm) dir = step = Vector3.zero;
-        Turn(to, step != Vector3.zero); if (move == null) breath -= dt; bool free = Tick(dir * Kit.pace + step);
+        if (!Guarding) Turn(to, step != Vector3.zero); if (move == null) breath -= dt; bool free = Tick(dir * Kit.pace + step);
         if (Stunned) { chain = 0; answering = false; if (job != Job.Assassin) casting = false; return; }
         if (job == Job.Assassin && casting) return;
 
