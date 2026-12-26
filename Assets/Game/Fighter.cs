@@ -120,6 +120,11 @@ public class Fighter : MonoBehaviour
     /// <summary>The place nearest to p on the line from the thighs through hips and head, however the body stands, bends or lies.</summary>
     public Vector3 Trunk(Vector3 p) { var a = Middle; if (!hips || !head) return a; a = hips.position; var line = head.position - a; float along = line.sqrMagnitude; return along < .0001f ? a : a + line * Mathf.Clamp(Vector3.Dot(p - a, line) / along, -.35f, 1); }
 
+    /// <summary>Is somewhere else at once, without a way.</summary>
+    protected void Place_(Vector3 at) { walker.enabled = false; transform.position = at; walker.enabled = true; walker.detectCollisions = false; }          // switched on again it must not come back as a wall
+    /// <summary>For the checks: others would run against this body.</summary>
+    public bool Wall => walker.detectCollisions;
+
     float dizzy, dazed;                               // seconds the stars still circle after a blocked blow; how long that stun was when it began
     public bool Dizzy => dizzy > 0 && Alive;
     /// <summary>Seconds this one is still stunned, and the whole length of that stun. The short flinch after a blow does not count.</summary>
@@ -701,8 +706,9 @@ public class Fighter : MonoBehaviour
         }
 
         push = Vector3.Lerp(push, Vector3.zero, 1 - Mathf.Exp((flying ? -1.2f : -7) * dt));       // little drag in the air, much on the floor
+        if (!Alive && !flying) push = Vector3.MoveTowards(push, Vector3.zero, 1.5f * dt);          // the last of it would creep on for a second
         bool free = true; var wish = walk;
-        if (stun > 0)
+        if (stun > 0 || !Alive)          // the fallen never walk, however long they lie
         {
             stun -= dt; dizzy -= dt; free = false; body.speed = 1; walk = Vector3.zero;
         }
@@ -748,7 +754,7 @@ public class Fighter : MonoBehaviour
             if (fall <= 0) fall = -1;
         }
         if (flying && push.magnitude > 3) Bowl();
-        var apart = !Safe && !Lying ? Apart() : Vector3.zero;          // nobody pushes a fallen body along
+        var apart = !Safe && !Lying ? Apart(walk) : Vector3.zero;          // nobody pushes a fallen body along
         if (aside != 0 && !Safe && Vector3.Dot(walk, apart) < 0) walk -= apart * (Vector3.Dot(walk, apart) / apart.sqrMagnitude);          // caught between a dome and the edge: out first, nobody runs against the way out
         // In the stance the feet also step where a neighbour pushes, and both together are never faster than the steps.
         if (move == null && !flying && stun <= 0 && walk.magnitude <= Stride + .01f) { apart = Vector3.ClampMagnitude(walk + apart, Stride) - walk; stroll = walk + apart; } else stroll = Vector3.zero;
@@ -775,21 +781,32 @@ public class Fighter : MonoBehaviour
 
     float aside;                                      // 1 or -1: along which side it leaves a place it cannot leave straight
     const float Stone = .80f;                         // metres around somebody who stands firm that stay free
-    /// <summary>Speed that keeps two bodies from standing inside each other. A dodge may pass through.</summary>
-    Vector3 Apart()
+    const float Body = .52f, Elbow = .80f;            // metres between the middles of two bodies that just touch; the wider room enemies leave each other while they surround somebody
+    /// <summary>Speed that keeps two bodies from standing inside each other. A dodge may pass through. Friends give way softly and never hold each other up: whoever runs, or walks to its place, is only led past them.</summary>
+    Vector3 Apart(Vector3 walk)
     {
+        bool calm = !Arena.Fighting, passes = walk.magnitude > Stride + .01f || calm && walk.sqrMagnitude > .01f; var ahead = passes ? walk.normalized : Vector3.zero;
         var v = Vector3.zero; if (flying) return v; Vector3 out_ = v, open = v; int stones = 0;
         foreach (var f in All)
         {
             if (f == this || f.Lying || f.flying) continue;
-            if (f.Firm)
+            bool friend = f.GetType() == GetType();
+            if (f.Firm && !(friend && calm))
             {
                 // It does not give way, so this one goes the whole way, on every side as far.
                 var off = Flat(transform.position - f.transform.position); float near = off.magnitude; if (near >= Stone) continue; off = near < .01f ? new Vector3(-Aim.x, 0, -Aim.z) : off / near;
                 stones++; out_ += off * ((Stone - near) * 8); open = Vector3.Cross(Vector3.up, off); continue;
             }
-            if (f.Safe) continue; var d = Flat(transform.position - f.transform.position); float far = d.magnitude, room = f.GetType() == GetType() ? .80f : .52f;
-            if (far < room) v += (far < .01f ? Vector3.forward * (All.IndexOf(this) > All.IndexOf(f) ? 1 : -1) : d / far) * ((room - far) * 6);
+            if (f.Safe) continue; var d = Flat(transform.position - f.transform.position); float far = d.magnitude, room = friend && !calm && this is not Hero ? Elbow : Body;
+            if (far >= room) continue; var give = (far < .01f ? Vector3.forward * (All.IndexOf(this) > All.IndexOf(f) ? 1 : -1) : d / far) * ((room - far) * 6);
+            if (friend && passes)
+            {
+                // Nothing of it against the way; straight behind each other they pass on opposite sides.
+                float back = Vector3.Dot(give, ahead); if (back < 0) give -= ahead * back; var across = Vector3.Cross(Vector3.up, ahead); float side = Vector3.Dot(d, across);
+                give += across * ((side > .02f ? 1 : side < -.02f ? -1 : All.IndexOf(this) > All.IndexOf(f) ? 1 : -1) * (room - far) * 1.5f);
+            }
+            else if (friend && calm) give *= .5f;
+            v += give;
         }
         if (stones == 0) { aside = 0; return v; }
         // At the edge of the court, or between two who stand firm, the way out leads along the side.
