@@ -35,7 +35,8 @@ Shader "Game/Puppet"
                 float rise = smoothstep(0, 1, (1230 - p.y) / 300), k = 3 + 7 * rise, v = 0; float2 h = (p - float2(98, 1190)) / 52; float hold = dot(h, h); hold = 1 - .8 * exp(-.5 * hold * hold);
                 for (int i = 0; i < 2; i++) { float q = frac(u * 7 + i * .5), x = p.x + k * sin(p.y / 19 + 6.28319 * 8 * u + i * 2) + k * .5 * sin(p.y / 9 + p.x / 21 + 6.28319 * 13 * u); v += (1 - abs(2 * q - 1)) * Shape(float2(x, p.y + (q - .5) * 64 * hold)); }
                 float n = Soft(float2(p.x / 170, p.y / 210 + 5 * u)).x * .6 + Soft(float2(p.x / 105 + .3, p.y / 150 + 9 * u)).y * .4; v += (n - .5) * .34 * smoothstep(.05, .3, v);
-                float3 c = lerp(float3(.78, .36, .22), lerp(float3(.975, .60, .39), float3(.995, .83, .55), smoothstep(.70, .78, v)), smoothstep(.44, .53, v)); float a = smoothstep(.36, .44, v); return float4(c * a, a);
+                float e = fwidth(v) * .75, r = max(.04, e), s = max(.045, e);          // edges are never thinner than a point of the picture, or they would look torn
+                float3 c = lerp(float3(.68, .10, .05), lerp(float3(.95, .38, .10), lerp(float3(1, .79, .27), float3(1, .95, .70), smoothstep(.84, .93, v)), smoothstep(.70, .78, v)), smoothstep(.485 - s, .485 + s, v)); float a = smoothstep(.40 - r, .40 + r, v); return float4(c * a, a);
             }
             float4 Look(float4 c, float4 t)
             {
