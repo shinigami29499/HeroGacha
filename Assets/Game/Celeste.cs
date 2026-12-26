@@ -8,6 +8,10 @@ public class Celeste
     public const float Third = .08f;
     /// <summary>Sanctuary: waiting time, how long it protects, how far enemies are thrown from when it rises and afterwards (metres), how fast, how long they are stunned (Defence.Least, the shortest there is).</summary>
     public const float SanctuaryRest = 10, SanctuaryTime = 3, SanctuaryWide = 1.6f, SanctuaryTouch = 1.05f, SanctuaryPush = 7, SanctuaryStun = 1;
+    /// <summary>When she uses it by herself (owner): an ally below this share of the health; ready but unused for so many seconds; at once when an enemy is at her by hand. Reach: so far away the ally may stand whom it protects besides her (metres).</summary>
+    public const float SanctuaryHurt = .8f, SanctuaryIdle = 8, SanctuaryReach = 8;
+    /// <summary>Why Sanctuary was used. Asked: the player touched it.</summary>
+    public enum Why { None, Hurt, Idle, Struck, Asked }
     /// <summary>Unbroken Vow: the lines (owner), waiting time of each, seconds she cannot be hurt, how far and how long enemies are knocked out.</summary>
     public const float VowRest = 45, VowSafe = 1.0f, VowWide = 2.4f, VowPush = 6, VowStun = 1.6f; public static readonly float[] Lines = { .66f, .33f };
     /// <summary>Return to Light: health of the one who comes back, least healing of one who stands (owner: 50 %), then the white light: seconds, part of the damage that is kept away, part of the full health won each second, seconds from one bit of it to the next.</summary>
@@ -35,10 +39,10 @@ public class Celeste
         return best ? best : self;
     }
 
-    /// <summary>Who shares Sanctuary with her: the ally in most danger. Lost health counts, and so does every enemy close by. Null if nobody else stands.</summary>
-    public static Hero Endangered(Hero self)
+    /// <summary>Who shares Sanctuary with her: the ally in most danger. Lost health counts, and so does every enemy close by. hurt: only somebody below SanctuaryHurt whom an enemy threatens. Null if nobody else stands in reach.</summary>
+    public static Hero Endangered(Hero self, bool hurt = false)
     {
-        Hero best = null; float most = -9; foreach (var h in Hero.Team) if (h && h != self && h.Alive) { float v = 1.6f * (1 - h.Health / h.maxHealth) + .35f * Near(h, SanctuaryWide) - (h.Guarding || h.Sheltered ? 1 : 0); if (v > most) { most = v; best = h; } }
+        Hero best = null; float most = -9; foreach (var h in Hero.Team) if (h && h != self && h.Alive && Way(self, h).sqrMagnitude < SanctuaryReach * SanctuaryReach && (!hurt || h.Health < h.maxHealth * SanctuaryHurt && !h.Guarding && !h.Sheltered && Threatened(h))) { float v = 1.6f * (1 - h.Health / h.maxHealth) + .35f * Near(h, SanctuaryWide) - (h.Guarding || h.Sheltered ? 1 : 0); if (v > most) { most = v; best = h; } }
         return best;
     }
 
@@ -53,8 +57,19 @@ public class Celeste
     /// <summary>Is Return to Light worth its mana now? Somebody is down and lies still, or an ally has lost at least as much as it heals.</summary>
     public static bool Worth(Hero self) { var h = Called(self); return h && (!h.Alive && h.Down > .8f || h.Alive && h.Health <= h.maxHealth * (1 - Mend)); }
 
-    /// <summary>Should Sanctuary be cast now? An enemy is at her, or the ally in most danger is hurt and in a fight.</summary>
-    public static bool Shelter(Hero self) { if (Near(self, SanctuaryWide) > 0) return true; var h = Endangered(self); return h && h.Health < h.maxHealth * .6f && Near(h, SanctuaryWide) > 0; }
+    /// <summary>Should she use Sanctuary by herself now, and why? unused: seconds it has been ready. ally: who shares it with her.</summary>
+    public static Why Shelter(Hero self, float unused, out Hero ally)
+    {
+        ally = Endangered(self); if (Grabbed(self)) return Why.Struck;
+        if (Endangered(self, true) is { } hurt && hurt) { ally = hurt; return Why.Hurt; }
+        return unused >= SanctuaryIdle && (Threatened(self) || ally && !ally.Guarding && Threatened(ally)) ? Why.Idle : Why.None;
+    }
+
+    /// <summary>An enemy who fights by hand has chosen her and stands at her, or strikes at her already.</summary>
+    static bool Grabbed(Hero self) { foreach (var f in Fighter.All) if (f is Foe { Alive: true, Far: false, Dashing: false } r && !r.Stunned && r.Against == self && Way(self, r).sqrMagnitude is var d && (d < SanctuaryWide * SanctuaryWide || r.Striking && d < Blow * Blow)) return true; return false; }
+    const float Blow = 2.4f, Shots = 7;               // metres: so far a blow reaches with its step, so far a thrower
+    /// <summary>Somebody whom Sanctuary would help now: an enemy is near, or a thrower aims at this one.</summary>
+    static bool Threatened(Hero h) { if (Near(h, SanctuaryWide) > 0) return true; foreach (var f in Fighter.All) if (f is Foe { Alive: true } r && !r.Stunned && r.Against == h && Way(h, r).sqrMagnitude is var d && d < (r.Far ? Shots * Shots : Blow * Blow)) return true; return false; }
 
     /// <summary>Living enemies around somebody.</summary>
     public static int Near(Fighter who, float wide) { int n = 0; foreach (var f in Fighter.All) if (f is Foe && f.Alive && Way(who, f).sqrMagnitude < wide * wide) n++; return n; }

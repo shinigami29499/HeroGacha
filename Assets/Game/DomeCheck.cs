@@ -1,0 +1,57 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+/// <summary>Only for checks (Autopilot.Touch): whoever is in an open Fire Dome does not move, however hard she is struck and pushed, and the enemies inside are pushed out, all at once, one that comes later, and at the edge of the court.</summary>
+public static class DomeCheck
+{
+    const float Drawn = 1.10f, Soon = .35f;           // metres: the edge as it is drawn; seconds until everybody has to be out
+    static string Say(bool ok) => ok ? "ok" : "WRONG"; static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
+
+    public static IEnumerator Run(StringWriter log)
+    {
+        bool auto = Hero.Auto; Hero.Auto = false; int sky = Weather.Kind; void Nurse() { foreach (var f in Fighter.All) f.Leave(1); }
+        foreach (var job in new[] { Job.Warrior, Job.Knight, Job.Mage })
+            foreach (bool wall in new[] { false, true })
+            {
+                var h = Hero.Team.Find(x => x.job == job); string name = $"dome of the {job.ToString().ToLower()}{(wall ? " at the edge of the court" : "")}, pushed out"; if (!h) continue; string said = "not judged";
+                for (int tries = 0; tries < 6 && said == "not judged"; tries++)
+                {
+                    Weather.Set(0); int Foes() { int n = 0; foreach (var f in Fighter.All) if (f is Foe { Alive: true }) n++; return n; }
+                    if (!Arena.Fighting || Foes() < 3) { Arena.Jump(3); for (float from = Time.time; (!Arena.Fighting || Foes() < 3) && Time.time - from < 8;) { Nurse(); yield return null; } }
+                    while (h.Guarding) { Nurse(); yield return null; }
+                    for (float from = Time.time; !h.Guarding && Time.time - from < 20;) { Nurse(); if (h.Wait <= 0 && !h.Casting && !h.Safe) foreach (var f in Fighter.All) if (f is Foe { Alive: true }) { h.Hurt(f, new Fighter.Strike { damage = .1f, force = .01f, push = 0 }, h.transform.position + Vector3.up * .8f); break; } if (!h.Guarding) yield return null; }
+                    if (!h.Guarding) continue;
+
+                    // Three enemies right inside, a giant among them if there is one, and a friend.
+                    h.Put(new Vector3(Mathf.Clamp(h.transform.position.x, -8, 8), 0, wall ? Fighter.Back - .25f : .3f)); var at = Flat(h.transform.position); var inside = new List<Foe>(); Hero friend = null;
+                    foreach (var f in Fighter.All) if (f is Foe { Alive: true, Dashing: false } x) { if (x.Giant) inside.Insert(0, x); else inside.Add(x); } if (inside.Count > 4) inside.RemoveRange(4, inside.Count - 4); if (inside.Count < 2) continue;
+                    foreach (var x in Hero.Team) if (x != h && x.Alive && !x.Safe && !x.Guarding && !x.Casting) friend = x; Foe late = inside.Count > 2 ? inside[^1] : null; if (late) { inside.Remove(late); late.Put(at + Vector3.left * 3); }
+                    for (int i = 0; i < inside.Count; i++) inside[i].Put(at + new Vector3(i * .25f, 0, i * .1f)); if (friend) friend.Put(at + Vector3.left * .6f);
+
+                    var was = new Dictionary<Fighter, Vector3>(); var entered = new Dictionary<Fighter, float>(); foreach (var f in Fighter.All) if (f is Foe) was[f] = f.transform.position;
+                    float t = 0, slid = 0, jump = 0, longest = 0, blow = .30f, tight = 9; int blows = 0, hurt = 0; void Hurt(Fighter of, Fighter by, Fighter.Strike s) { if (by == h && s.name != "star sent back" && (s.name != null || !h.Kit.Far)) hurt++; }          // stars thrown back and own shots still in the air do hurt
+                    Fighter.Landed += Hurt; bool off = false, came = false, giant = false; foreach (var x in inside) giant |= x.Giant;
+                    while (h.Guarding && t < 3)
+                    {
+                        if (late && !came && t > .12f && late.Alive) { late.Put(at + Vector3.left * .4f); was[late] = late.transform.position; came = true; }
+                        if (t > blow) { blow += .12f; blows++; h.Nudge(Vector3.right * 6); h.Hurt(inside[0], new Fighter.Strike { damage = 20, push = 9, heavy = true, weight = 2 }, h.transform.position + Vector3.up * .8f); foreach (var x in Hero.Team) if (x != h && x.Alive && !x.Safe) x.Nudge(Flat(h.transform.position - x.transform.position)); }
+                        yield return null; if (!h.Guarding) break; t += Time.deltaTime;
+                        slid = Mathf.Max(slid, Flat(h.transform.position - at).magnitude);
+                        foreach (var f in Fighter.All)
+                        {
+                            if (f is not Foe { Alive: true } x) continue; var now = x.transform.position; if (was.TryGetValue(x, out var old)) jump = Mathf.Max(jump, Flat(now - old).magnitude); was[x] = now; off |= Mathf.Abs(now.x) > Fighter.Edge + .01f || now.z > Fighter.Back + .01f || now.z < Fighter.Front_ - .01f;
+                            entered[x] = Flat(now - at).magnitude < Drawn ? entered.GetValueOrDefault(x) + Time.deltaTime : 0; longest = Mathf.Max(longest, entered[x]);
+                        }
+                        if (t is > Soon and < Soon + .1f) foreach (var a in inside) foreach (var b in inside) if (a && b && a != b && a.Alive && b.Alive) tight = Mathf.Min(tight, Flat(a.transform.position - b.transform.position).magnitude);
+                        Nurse();
+                    }
+                    Fighter.Landed -= Hurt; if (t < Soon + .1f) continue;
+                    said = $"up {t:0.00} s, hero moved {slid * 100:0.0} cm under {blows} blows and pushes {Say(slid < .0005f && blows > 0)}; {inside.Count} enemies inside{(giant ? " with a giant" : "")}{(came ? " and one later" : "")}, the last was out after {longest:0.00} s {Say(longest <= Soon)}, {tight:0.00} m between them {Say(tight > .40f)}, hurt by it {hurt} {Say(hurt == 0)}, on the court {Say(!off)}, at most {jump * 100:0} cm a picture {Say(jump < .25f)}";
+                }
+                log.WriteLine($"{name}: {said}");
+            }
+        Weather.Set(sky); Hero.Auto = auto;
+    }
+}

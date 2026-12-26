@@ -112,6 +112,24 @@ public static class HitCheck
             int gone = Hits.Gone, odd = strange; Hits.Land(b, a, new Fighter.Strike { weight = 3 }, Fighter.Impact.Heavy, b.Middle, Vector3.right, Color.red); var great = newest; float mark = great.own; for (int i = 0; i < 80; i++) Hits.Land(b, a, default, Fighter.Impact.Flinch, b.Middle, Vector3.right, Color.red);
             log.WriteLine($"hits, 81 in one picture: {Hits.Live} live {Say(Hits.Live == Hits.Most)}, {Hits.Gone - gone} gave way, the great one stays {Say(great.on && great.own == mark)}"); Hits.Clear(); Hits.Gone = gone; strange = odd; yield return Step();
         }
-        UnityEngine.Object.Destroy(photo); UnityEngine.Object.Destroy(before_); wanted = null; Hero.Plain = plain; Hero.Auto = auto; Weather.Set(sky);
+        UnityEngine.Object.Destroy(photo); UnityEngine.Object.Destroy(before_); wanted = null; yield return Stacks(log); Hero.Plain = plain; Hero.Auto = auto; Weather.Set(sky);
+    }
+
+    /// <summary>The fire on Lin's hands and feet belongs to her stacks: nothing without them, all of it with the most, and out again within half a second.</summary>
+    static IEnumerator Stacks(StringWriter log)
+    {
+        Hero lin = null; foreach (var h in Hero.Team) if (h.job == Job.Warrior && h.Alive) { lin = h; break; } if (!lin) { log.WriteLine("fire of the stacks: WRONG, nobody to look at"); yield break; }
+        float most = 0, feet = 0; int steps = 0;
+        IEnumerator Hold(int stacks, float settle, float seconds)
+        {
+            for (float t = 0; t < settle; t += Time.deltaTime) { lin.Stack(stacks); lin.Leave(1); yield return null; }
+            most = feet = 0; int from = lin.Burning.steps; for (float t = 0; t < seconds; t += Time.deltaTime) { lin.Stack(stacks); lin.Leave(1); yield return null; if (lin.Casting) continue; var b = lin.Burning; most = Mathf.Max(most, b.fists); feet = Mathf.Max(feet, b.feet); } steps = lin.Burning.steps - from;
+        }
+        string all = ""; float last = -1; bool grows = true, none = false, late = true; foreach (int n in new[] { 0, 1, 4, 6, Hero.Most })
+        {
+            yield return Hold(n, .7f, 1.6f); all += $" {n}: fists {most:0.00}, feet {feet:0.00}, steps {steps};"; if (n == 0) none = most < .1f && feet < .01f && steps == 0; if (n is > 0 and < 6) late &= feet < .01f && steps == 0; if (n == 6) late &= feet > 0; grows &= most > last - .05f; last = most;
+        }
+        float gone = 0; do { lin.Stack(0); lin.Leave(1); yield return null; gone += Time.deltaTime; } while (gone < 2 && (lin.Burning.fists > .02f || lin.Burning.feet > .02f));
+        log.WriteLine($"fire of the stacks:{all} none without stacks {Say(none)}, grows {Say(grows && last > .3f)}, feet only from half on {Say(late)}, out after {gone:0.00} s {Say(gone < .6f)}");
     }
 }

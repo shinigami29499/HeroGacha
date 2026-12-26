@@ -43,8 +43,6 @@ public partial class Hud
     static bool Fights(Kit k) { foreach (var h in Hero.Team) if (h.Kit.hero == k.hero) return true; return false; }
     /// <summary>The element of a hero: its sign, its word, the colour of the word on dark cards and of the strip.</summary>
     static (string sign, string word, Color tone, Color strip) Element(Kit k) => k.hero == "Celeste" ? ("light", "Light", new Color(1, .90f, .66f), new Color(.96f, .76f, .34f)) : ("burn", "Fire", Gold, Fire);
-    /// <summary>Whether this skill has a drawing of its own. Without one the page shows its sign, never the picture of another hero.</summary>
-    static bool Drawn(Kit k, Skill s) => k.hero != "Celeste" || s == k.Active || s == k.Ultimate;
     /// <summary>The part of a drawing that fills a window of this shape. at: middle of the picture, from the left; top: how much of it is left out above; zoom: 1 = as much as possible is seen.</summary>
     static Rect Behind(float shape, float own, float at, float top, float zoom) { float w = Mathf.Min(1, shape / own) / zoom, h = w * own / shape; return new Rect(Mathf.Clamp(at - w / 2, 0, 1 - w), 1 - top - h, w, h); }
 
@@ -89,7 +87,7 @@ public partial class Hud
     {
         var k = Kit.Of(job); var e = Element(k); float edge = large ? 14 : 10, round = large ? 16 : 12, left = edge + (large ? 22 : 14), big = large ? 54 : 34, small = large ? 28 : 23, sign = small * 1.3f; var r = At(on, x, y, w, h); places["hero" + job] = r; var deep = new Color(.045f, .015f, .025f);
         Flat(At(r, 0, 6, w, h), new Color(.1f, .1f, .18f, .4f)).Round(round).Soft(large ? 34 : 20); Flat(At(r, 0, 0, w, h), deep).Round(round);
-        if (large) Late("heroes", Draw(At(r, 0, 0, w, h), null, k.hero == "Celeste" ? Behind(w / h, 668f / 1156, .53f, .015f, 1.05f) : Behind(w / h, 668f / 1156, .40f, 0, 1.05f), Color.white).Round(round), k, "portrait", () => OldFace(0, w / h)); else Draw(At(r, 0, 0, w, h), Portrait(k, 0, w / h, .72f), Color.white).Round(round);
+        if (large) Late("heroes", Draw(At(r, 0, 0, w, h), null, Behind(w / h, 668f / 1156, .40f, 0, 1.05f), Color.white).Round(round), k, "portrait", () => OldFace(0, w / h)); else Draw(At(r, 0, 0, w, h), Portrait(k, 0, w / h, .72f), Color.white).Round(round);
         float fade = large ? 330 : 190; Flat(At(r, 0, h - fade, w, fade), A(deep, 0)).Foot(A(deep, .95f)).Ramp(0, .7f).Round(round).free = true; Edge(r, edge, e.strip);
         float foot = h - (large ? 40 : 26), line = foot - sign, name = line - big * 1.35f; if (Fights(k)) { if (large) { Member(r, left, foot - 22, 26, Gold); Word(At(r, left + 36, foot - 28, 200, 38), "In the team", 25, Gold); line -= 48; name -= 48; } else { Flat(At(r, w - 48, 12, 36, 36), A(Ink, .85f)).Cut(8); Member(r, w - 42, 18, 24, Gold); } }
         Word(At(r, left, name, w - left - 10, big * 1.25f), k.hero, (int)big, White, thick: true); float at = left; Sign(At(r, at, line, sign, sign), Names[(int)job], White); at += sign + 8; Word(At(r, at, line, 160, sign), k.Name, (int)small, White); at += Wide(k.Name, small) + (large ? 26 : 14); Sign(At(r, at, line, sign, sign), e.sign, e.tone); if (large) Word(At(r, at + sign + 8, line, 120, sign), e.word, (int)small, e.tone);
@@ -117,7 +115,7 @@ public partial class Hud
         hint = null; var words = new List<Hint.Word>();
         // The large card.
         const float W = 500, H = 866; var card = At(all, 70, 146, W, H); Flat(At(card, 0, 6, W, H), new Color(.1f, .1f, .18f, .4f)).Round(16).Soft(40); var deep = new Color(.045f, .015f, .025f); Flat(At(card, 0, 0, W, H), new Color(.40f, .16f, .15f)).Round(16).Foot(deep);
-        Late("hero", Draw(At(card, 0, 0, W, H), null, k.hero == "Celeste" ? new Rect(.10f, .10f, .90f, .90f) : new Rect(0, 0, 1, 1), Color.white).Round(16), k, "portrait", () => OldFace(0, W / H)); Flat(At(card, 0, H - 330, W, 330), A(deep, 0)).Foot(A(deep, .93f)).Ramp(0, .8f).Round(16).free = true; Edge(card, 20, e.strip); Flat(At(card, -12, -12, W + 24, H + 24), A(Lead, .55f)).Round(26).Line(1.5f); Flat(At(card, 0, 0, W, H), A(Color.white, .9f)).Round(16).Line(4);
+        Late("hero", Draw(At(card, 0, 0, W, H), null, new Rect(0, 0, 1, 1), Color.white).Round(16), k, "portrait", () => OldFace(0, W / H)); Flat(At(card, 0, H - 330, W, 330), A(deep, 0)).Foot(A(deep, .93f)).Ramp(0, .8f).Round(16).free = true; Edge(card, 20, e.strip); Flat(At(card, -12, -12, W + 24, H + 24), A(Lead, .55f)).Round(26).Line(1.5f); Flat(At(card, 0, 0, W, H), A(Color.white, .9f)).Round(16).Line(4);
         Word(At(card, 48, H - 142, 300, 84), k.hero, (int)Mathf.Min(82, 82 * 420 / Measure(k.hero, 82)), White, thick: true); Word(At(card, 52, H - 60, 420, 32), e.word + " " + k.Name.ToLowerInvariant(), 27, Gold); if (Fights(k)) { Member(card, 282, H - 58, 26, Gold); Word(At(card, 316, H - 62, 170, 36), "In the team", 25, Gold); }
         for (int i = 0; i < 2; i++) { Flat(At(card, 38, 24 + i * 62, 52, 52), i == 0 ? Ink : e.strip).Cut(10); Sign(At(card, 45, 31 + i * 62, 38, 38), i == 0 ? Names[(int)k.job] : e.sign, i == 0 || e.sign == "burn" ? White : Ink); }
         Others(all, card, W, H, k);
@@ -147,7 +145,7 @@ public partial class Hud
 
         void Tall(float x, float w, Skill s, bool great)
         {
-            var from = new Vector2(x, CardsY); var r = At(all, x, CardsY, w, CardsH); const float round = 14, left = 26, foot = 28; float inner = w - left - 20; var line = great ? frame : s.auto ? Sky : Fire;
+            var from = new Vector2(x, CardsY); var r = At(all, x, CardsY, w, CardsH); const float round = 14, left = 26, foot = 28; float inner = w - left - 20; var line = great ? frame : s.auto ? Sky : light ? plate : Fire;
             Flat(At(r, 0, 6, w, CardsH), great ? light ? new Color(.74f, .58f, .26f, .55f) : new Color(.80f, .34f, .10f, .62f) : new Color(.1f, .1f, .18f, .38f)).Round(round).Soft(great ? 38 : 26); Flat(At(r, 0, 0, w, CardsH), Deep).Round(round);
             float full = w * Long, cut = great ? 24 : 0, seen = Mathf.Min(CardsH, full - cut); Late("hero", Draw(At(r, 0, 0, w, seen), null, new Rect(0, 1 - (cut + seen) / full, 1, seen / full), Color.white).Round(round), k, "skill" + Array.IndexOf(k.skills, s), () => OldSkill(s, w / seen));
             // The text stands at the foot of the card; a longer one reaches further up.
@@ -167,13 +165,13 @@ public partial class Hud
 
         void Lying(float y, Skill s)
         {
-            const float x = 1382, w = 468, h = (CardsH - 2 * 18) / 3, round = 14, wide = 152, left = 168, inner = w - left - 10; var from = new Vector2(x, y); var r = At(all, x, y, w, h); bool own = s == k.Own, bare = own || !Drawn(k, s);
+            const float x = 1382, w = 468, h = (CardsH - 2 * 18) / 3, round = 14, wide = 152, left = 168, inner = w - left - 10; var from = new Vector2(x, y); var r = At(all, x, y, w, h); bool own = s == k.Own, bare = own;
             Flat(At(r, 0, 5, w, h), new Color(.1f, .1f, .18f, .38f)).Round(round).Soft(26); Flat(At(r, 0, 0, w, h), Deep).Round(round);
             if (bare) { Flat(At(r, 32, (h - 96) / 2, 96, 96), own ? plate : new Color(.20f, .16f, .19f)).Cut(16); Sign(At(r, 48, (h - 64) / 2, 64, 64), s.icon, own ? onPlate : Color.white); }
             else
             {
                 // The heart of the drawing, large enough to be read in the small field.
-                const float part = .94f; float high = part * h / wide / Long; Late("hero", Draw(At(r, 0, 0, wide, h), null, new Rect(.04f, 1 - .07f - high, part, high), Color.white).Round(round), k, "skill" + Array.IndexOf(k.skills, s), () => OldSkill(s, wide / h)); Flat(At(r, 104, 0, wide - 103, h), A(Deep, 0)).Far(Deep);
+                const float part = .94f; float high = part * h / wide / Long; Late("hero", Draw(At(r, 0, 0, wide, h), null, new Rect(.04f, 1 - .07f - high, part, high), Color.white).Round(round), k, "skill" + Array.IndexOf(k.skills, s), () => OldSkill(s, wide / h)); Flat(At(r, 84, 0, wide - 83, h), A(Deep, 0)).Far(Deep).Ramp(0, .92f).free = true;
             }
             string tag = own ? s.tag.ToUpperInvariant() : s.tag == "Passive" ? "" : s.tag.ToUpperInvariant(); float big = Title(s.name, 28, inner), top = 16 + big + 9; Word(At(r, left, 16, inner, big), s.name, (int)big, White, thick: true, dark: false);
             if (tag != "") { Word(At(r, left, top - 3, inner, 24), tag, 20, own ? new Color(.957f, .76f, .353f) : Dim, thick: true, dark: false); top += 27; }
