@@ -401,11 +401,11 @@ public static class Setup
         var hero = Body(source, "Hero", false, moves).AddComponent<Hero>();
         hero.set = set; hero.maxHealth = 100; hero.transform.rotation = Quaternion.LookRotation(Vector3.right);
         var foe = Body(source, "Foe", true, moves).AddComponent<Foe>();
-        foe.set = set; foe.maxHealth = 70; foe.transform.position = new Vector3(30, 0, 0); foe.gameObject.SetActive(false);
+        foe.set = set; foe.maxHealth = 110; foe.transform.position = new Vector3(30, 0, 0); foe.gameObject.SetActive(false);
 
         var game = new GameObject("Game");
         game.AddComponent<TouchPad>();
-        var fx = game.AddComponent<Fx>(); fx.glow = Mat("Glow", "Game/Glow", _ => { }); fx.rock = Mat("Rock", "Game/Rock", _ => { }); fx.cel = Mat("Cel", "Game/Cel", _ => { }); fx.fire = Mat("Fire", "Game/Puff", m => { m.SetFloat("_Heat", 1); m.SetFloat("_Lump", .13f); }); fx.dome = Mat("Dome", "Game/Dome", _ => { }); fx.soft = Mat("Soft", "Game/Soft", _ => { }); fx.puff = Mat("Puff", "Game/Puff", m => m.SetFloat("_Lump", .05f));
+        var fx = game.AddComponent<Fx>(); fx.glow = Mat("Glow", "Game/Glow", _ => { }); fx.rock = Mat("Rock", "Game/Rock", _ => { }); fx.cel = Mat("Cel", "Game/Cel", _ => { }); fx.fire = Mat("Fire", "Game/Puff", m => { m.SetFloat("_Heat", 1); m.SetFloat("_Lump", .13f); }); fx.dome = Mat("Dome", "Game/Dome", _ => { }); fx.bird = Mat("Phoenix", "Game/Phoenix", _ => { }); fx.soft = Mat("Soft", "Game/Soft", _ => { }); fx.puff = Mat("Puff", "Game/Puff", m => m.SetFloat("_Lump", .05f));
         game.AddComponent<Arena>().foe = foe;
 
         const string path = "Assets/Scenes/Fight.unity";

@@ -16,7 +16,7 @@ public class Arena : MonoBehaviour
         while (true)
         {
             wave++;
-            for (int i = 0; i < Mathf.Min(wave + 1, 4); i++)
+            for (int i = 0; i < Mathf.Min(wave + 2, 4); i++)
             {
                 // From both sides in turn, starting outside the picture.
                 float side = (i + wave) % 2 == 0 ? -1 : 1, x = (Hero.One ? Hero.One.transform.position.x : 0) + side * (6 + i);

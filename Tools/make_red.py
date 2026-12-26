@@ -358,8 +358,8 @@ def stout(one):
     lines = {}
     for k in "LR":
         J = lambda n: JOINT[f"J_Bip_{k}_{n}"]
-        for names, a, b, f in ((("J_Bip_{}_UpperArm", "Fix_{}_ArmTop"), "UpperArm", "LowerArm", 1.16), (("Fix_{}_Deltoid",), "UpperArm", "LowerArm", 1.06), (("Fix_{}_Elbow",), "UpperArm", "LowerArm", 1.18), (("J_Bip_{}_LowerArm",), "LowerArm", "Hand", 1.20),
-                               (("J_Bip_{}_UpperLeg",), "UpperLeg", "LowerLeg", 1.22), (("Fix_{}_Hip",), "UpperLeg", "LowerLeg", 1.10), (("Fix_{}_Knee",), "LowerLeg", "Foot", 1.28), (("J_Bip_{}_LowerLeg",), "LowerLeg", "Foot", 1.32)):
+        for names, a, b, f in ((("J_Bip_{}_UpperArm", "Fix_{}_ArmTop"), "UpperArm", "LowerArm", 1.42), (("Fix_{}_Deltoid",), "UpperArm", "LowerArm", 1.30), (("Fix_{}_Elbow",), "UpperArm", "LowerArm", 1.38), (("J_Bip_{}_LowerArm",), "LowerArm", "Hand", 1.30),
+                               (("J_Bip_{}_UpperLeg",), "UpperLeg", "LowerLeg", 1.50), (("Fix_{}_Hip",), "UpperLeg", "LowerLeg", 1.34), (("Fix_{}_Knee",), "LowerLeg", "Foot", 1.28), (("J_Bip_{}_LowerLeg",), "LowerLeg", "Foot", 1.50)):
             for n in names: lines[n.format(k)] = (J(a), (J(b) - J(a)).normalized(), f)
     names = [g.name for g in one.vertex_groups]; w2, back = one.matrix_world.copy(), one.matrix_world.inverted()
     for v in one.data.vertices:
@@ -367,7 +367,9 @@ def stout(one):
         for g in v.groups:
             n = names[g.group]; total += g.weight
             if n in lines: a, d, f = lines[n]; on = a + d * (p - a).dot(d); q += (on + (p - on) * f) * g.weight
-            elif n in ("J_Bip_C_Spine", "J_Bip_C_Chest", "J_Bip_C_UpperChest"): q += Vector((p.x * .93, p.y * .95, p.z)) * g.weight
+            elif n == "J_Bip_C_Spine": q += Vector((p.x * .95, p.y * .98, p.z)) * g.weight          # the waist stays slim between fuller hips and chest
+            elif n in ("J_Bip_C_Chest", "J_Bip_C_UpperChest"): q += Vector((p.x * 1.08, p.y * 1.14, p.z)) * g.weight
+            elif n == "J_Bip_C_Hips": q += Vector((p.x * 1.14, p.y * 1.10, p.z)) * g.weight
             else: q += p * g.weight
         if total > 0: v.co = back @ (q / total)
 

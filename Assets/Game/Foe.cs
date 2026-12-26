@@ -54,12 +54,13 @@ public class Foe : Fighter
 
     static System.Collections.IEnumerator Fly(Foe by)
     {
-        var hero = Hero.One; var way = by.Aim; bool back = false; var tone = by.Tone; var met = new System.Collections.Generic.HashSet<Fighter>();
+        var hero = Hero.One; var way = by.Aim; bool back = false, seen = false; var tone = by.Tone; var met = new System.Collections.Generic.HashSet<Fighter>();
         var at = by.transform.position + way * .6f + Vector3.up * .74f;
         for (float t = 0; t < 1.6f && by; t += Time.deltaTime)
         {
             at += way * ((back ? 13 : 7.5f) * Time.deltaTime); Fx.Dart(at, way, tone);
             var to = Flat(hero.transform.position - at);
+            if (!back && !seen && hero.Alive && to.magnitude < 1.3f) { seen = true; hero.Shot(by); }                      // she may step aside or raise the dome in time
             if (!back && hero.Alive && to.magnitude < (hero.Guarding ? 1.2f : .42f))
             {
                 if (hero.Guarding) { hero.Deflect(by, at); back = true; way = Flat(by.transform.position - at).normalized; tone = Color.red; t = 0; }
@@ -98,7 +99,7 @@ public class Foe : Fighter
             if (far > keep + .1f) walk = to.normalized * (far > keep + 1 ? 3.4f : 2.2f);
             // Those who wait walk around her, so they come from all sides.
             else if (wait > .5f) walk = Vector3.Cross(Vector3.up, to.normalized) * (Mathf.Sin(home * 5) > 0 ? .7f : -.7f);
-            Face(to);
+            if (walk.sqrMagnitude > 4) Head(walk); else Face(to);
         }
         if (!Tick(walk)) return;
         wait -= Time.deltaTime;
@@ -111,6 +112,6 @@ public class Foe : Fighter
             Begin(s); return;
         }
         if (hero.Alive && far is > 2.2f and < 5.5f && shoot <= 0 && Time.time > quiet) { Shoot(); return; }
-        Play(walk.sqrMagnitude > 2 ? "run" : !hero.Alive && Has("win") ? "win" : "idle", .15f);
+        Play(walk.sqrMagnitude > 4 ? "run" : !hero.Alive && Has("win") ? "win" : "idle", .15f);
     }
 }

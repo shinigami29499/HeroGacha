@@ -108,6 +108,13 @@ public static class Poses
             way = new() { hip = H(0, .92f), pelvis = -14, turn = 55, chest = -6, twist = 50, lead = P(.10f, -.4f, .1f), rear = P(-.30f, .1f, .4f), leadFoot = P(.04f, 0), leadHeel = 20, rearFoot = P(.10f, -.28f, .50f), rearFree = 1, rearHeel = 40, rearKnee = P(1, .4f, .6f) },
             hit = new() { hip = H(.08f, .95f), pelvis = -36, turn = 30, chest = -56, twist = 34, lead = P(-.62f, -.55f, .1f), leadElbow = P(-.6f, -.4f, .6f), rear = P(-.70f, .34f, .35f), rearElbow = P(-.6f, .7f, .4f), leadFoot = P(.02f, 0), leadHeel = 30, leadKnee = P(.5f, 0, .9f), rearFoot = P(.96f, .24f, 0), rearFree = 1, rearHeel = 58, rearKnee = P(0, 1, .4f) },
         },
+        // Slam: high in the air, bent like a bow with both fists overhead, then on one knee with the fist in the floor.
+        ["slam"] = new()
+        {
+            part = Blow.Part.RearHand, swing = 172,
+            coil = new() { hip = H(-.10f, .96f), pelvis = -22, turn = 62, chest = -40, twist = 70, lead = P(.18f, .96f, .25f), leadElbow = P(.8f, .1f, .5f), rear = P(-.30f, .94f, .25f), rearElbow = P(-1, .1f, .4f), leadFoot = P(.10f, -.42f, .05f), leadFree = 1, leadHeel = 40, leadKnee = P(1, .5f, .2f), rearFoot = P(-.55f, -.45f, .1f), rearFree = 1, rearHeel = 60, rearKnee = P(.4f, -1, .3f) },
+            hit = new() { hip = H(-.02f, .40f), pelvis = 34, turn = 42, chest = 62, twist = 22, roll = 4, lead = P(-.62f, .50f, .15f), leadElbow = P(-.6f, .8f, .3f), rear = P(.42f, -.92f, .05f), rearElbow = P(-.4f, .3f, 1), leadFoot = P(.42f, 0, -.08f), rearFoot = P(-.55f, 0, .12f), rearHeel = 62, rearKnee = P(.5f, -.9f, .5f) },
+        },
         // Side kick: the body lies flat behind the leg.
         ["hit4"] = new()
         {

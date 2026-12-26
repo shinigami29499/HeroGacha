@@ -2,10 +2,10 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 
-/// <summary>Touch stick and buttons drawn on screen. On a PC: A and D, J hit, K dodge, L finisher, I block (hold).</summary>
+/// <summary>Touch stick, the four skills and their waiting times drawn on screen. On a PC: W A S D, J skill 4, K auto.</summary>
 public class TouchPad : MonoBehaviour
 {
-    public enum Key { Hit, Dodge, Power, Block }
+    public enum Key { Power, Auto }
 
     public static Vector2 Stick { get; private set; }
     public static Vector2 Look { get; private set; }
@@ -14,15 +14,8 @@ public class TouchPad : MonoBehaviour
     public static Vector2 Demo;
     public static void Press(Key k) => pressed[(int)k] = Time.unscaledTime;
 
-    static readonly float[] pressed = { -1, -1, -1, -1 };
-    static readonly string[] Labels = { "Hit", "Dodge", "Finisher", "Block" };
-    static readonly int[] finger = new int[4];        // which finger holds the button, 0 = none
-    static readonly bool[] held = new bool[4];
-
-    /// <summary>Button that the autopilot holds until this second.</summary>
-    public static float DemoBlock;
-    public static bool Held(Key k) => held[(int)k] || k == Key.Block && Time.time < DemoBlock;
-    static readonly UnityEngine.InputSystem.Key[] Keys = { UnityEngine.InputSystem.Key.J, UnityEngine.InputSystem.Key.K, UnityEngine.InputSystem.Key.L, UnityEngine.InputSystem.Key.I };
+    static readonly float[] pressed = { -1, -1 };
+    static readonly UnityEngine.InputSystem.Key[] Keys = { UnityEngine.InputSystem.Key.J, UnityEngine.InputSystem.Key.K };
 
     static readonly Color Red = new(.86f, .09f, .15f), Bone = new(.93f, .92f, .9f), Ink = new(.03f, .03f, .05f, .82f);
 
@@ -40,14 +33,14 @@ public class TouchPad : MonoBehaviour
     }
 
     static float Unit => Screen.height / 100f;
+    /// <summary>Buttons: 0 skill 4, 1 auto. The other skills work by themselves and are only shown: 2, 3, 4 = skills 1, 2, 3.</summary>
     static Vector2 Spot(int i) => i switch
     {
-        0 => new Vector2(Screen.width - 17 * Unit, 18 * Unit),
-        1 => new Vector2(Screen.width - 36 * Unit, 12 * Unit),
-        2 => new Vector2(Screen.width - 13 * Unit, 41 * Unit),
-        _ => new Vector2(Screen.width - 34 * Unit, 32 * Unit),
+        0 => new Vector2(Screen.width - 16 * Unit, 17 * Unit),
+        1 => new Vector2(Screen.width - 10 * Unit, 36 * Unit),
+        _ => new Vector2(Screen.width - (69 - 15.5f * (i - 2)) * Unit, 10 * Unit),
     };
-    static float Size(int i) => (i == 0 ? 10.5f : 7.5f) * Unit;
+    static float Size(int i) => (i == 0 ? 10.5f : i == 1 ? 4.6f : 6.4f) * Unit;
 
     void Awake()
     {
@@ -102,7 +95,7 @@ public class TouchPad : MonoBehaviour
                 if (t.press.wasPressedThisFrame) Down(id, p);
                 if (t.press.isPressed && id == stickId) now = p;
                 if (t.press.isPressed && id == lookId) Look = t.delta.ReadValue();
-                if (t.press.wasReleasedThisFrame) { if (id == stickId) stickId = -1; if (id == lookId) lookId = -1; for (int i = 0; i < 4; i++) if (finger[i] == id) finger[i] = 0; }
+                if (t.press.wasReleasedThisFrame) { if (id == stickId) stickId = -1; if (id == lookId) lookId = -1; }
             }
         if (stickId != -1) stick = Vector2.ClampMagnitude((now - start) / (11 * Unit), 1);
 
@@ -111,7 +104,7 @@ public class TouchPad : MonoBehaviour
         {
             var w = new Vector2((k.dKey.isPressed ? 1 : 0) - (k.aKey.isPressed ? 1 : 0), (k.wKey.isPressed ? 1 : 0) - (k.sKey.isPressed ? 1 : 0));
             if (w != Vector2.zero) stick = w.normalized;
-            for (int i = 0; i < 4; i++) if (k[Keys[i]].wasPressedThisFrame) pressed[i] = Time.unscaledTime;
+            for (int i = 0; i < 2; i++) if (k[Keys[i]].wasPressedThisFrame) pressed[i] = Time.unscaledTime;
         }
         var m = Mouse.current;
         if (m != null && Touchscreen.current == null)
@@ -119,16 +112,15 @@ public class TouchPad : MonoBehaviour
             if (m.leftButton.wasPressedThisFrame) Down(-7, m.position.ReadValue());
             if (m.leftButton.isPressed && lookId == -7) Look = m.delta.ReadValue();
             if (m.leftButton.isPressed && stickId == -7) now = m.position.ReadValue();
-            if (m.leftButton.wasReleasedThisFrame) { if (stickId == -7) stickId = -1; if (lookId == -7) lookId = -1; for (int i = 0; i < 4; i++) if (finger[i] == -7) finger[i] = 0; }
+            if (m.leftButton.wasReleasedThisFrame) { if (stickId == -7) stickId = -1; if (lookId == -7) lookId = -1; }
         }
-        for (int i = 0; i < 4; i++) held[i] = finger[i] != 0 || k != null && k[Keys[i]].isPressed;
         Stick = Demo != Vector2.zero ? Demo : stick;
     }
 
     void Down(int id, Vector2 p)
     {
-        for (int i = 0; i < 4; i++)
-            if (Vector2.Distance(p, Spot(i)) < Size(i) * 1.15f) { pressed[i] = Time.unscaledTime; finger[i] = id; return; }
+        for (int i = 0; i < 2; i++)
+            if (Vector2.Distance(p, Spot(i)) < Size(i) * 1.15f) { pressed[i] = Time.unscaledTime; return; }
         if (p.x < Screen.width * .45f) { stickId = id; start = now = p; } else lookId = id;
     }
 
@@ -151,17 +143,11 @@ public class TouchPad : MonoBehaviour
             GUI.DrawTexture(new Rect(0, 0, Screen.width, bar), Texture2D.whiteTexture); GUI.DrawTexture(new Rect(0, Screen.height - bar, Screen.width, bar), Texture2D.whiteTexture); GUI.color = Color.white;
             return;
         }
-        for (int i = 0; i < 4; i++)
-        {
-            bool ready = i != 2 || hero.Power >= 1;
-            float r = Size(i) * 1.18f;
-            bool answer = i == 0 && hero.CanCounter;
-            string word = answer ? "Counter" : i == 0 && hero.CanLava ? "Lava" : i == 0 && hero.CanWave ? "Wave" : Labels[i];
-            GUI.color = ready ? (i == 2 || word != Labels[i] ? Red : Bone) : new Color(1, 1, 1, .35f);
-            GUI.DrawTexture(new Rect(Spot(i).x - r, Screen.height - Spot(i).y - r, r * 2, r * 2), plate);
-            GUI.color = new Color(1, 1, 1, ready ? 1 : .4f);
-            GUI.Label(new Rect(Spot(i).x - Size(i), Screen.height - Spot(i).y - Size(i), Size(i) * 2, Size(i) * 2), word, text);
-        }
+        Skill(2, "Flame\nFists", hero.Stacks > 0 ? "x" + hero.Stacks : "", 1, hero.Stacks == Hero.Most ? Red : Bone);
+        Skill(3, "Fire\nDome", hero.DomeWait > 0 ? Mathf.CeilToInt(hero.DomeWait).ToString() : "", 1 - hero.DomeWait / Hero.DomeRest, hero.Guarding ? Red : Bone);
+        Skill(4, "Ember\nStep", Mathf.RoundToInt(Hero.Evade * 100) + "%", 1, Bone);
+        Skill(0, "Dragon\nFlame", "", hero.Power, hero.Power >= 1 ? Red : Bone);
+        Skill(1, "Auto", "", Hero.Auto ? 1 : 0, Hero.Auto ? Red : Bone);
         if (stickId != -1) { Disc(start, 13 * Unit, new Color(1, 1, 1, .5f)); Disc(start + Stick * 11 * Unit, 6 * Unit, Color.white); }
         foreach (var f in Fighter.All)
         {
@@ -182,6 +168,16 @@ public class TouchPad : MonoBehaviour
             GUI.Label(all, "Try again", text);
             if (GUI.Button(all, GUIContent.none, GUIStyle.none)) Arena.Restart();
         }
+    }
+
+    /// <summary>One skill: a square on its corner that fills up from below while it waits; a small number under the name.</summary>
+    void Skill(int i, string name, string number, float ready, Color c)
+    {
+        float r = Size(i) * 1.18f; var at = new Rect(Spot(i).x - r, Screen.height - Spot(i).y - r, r * 2, r * 2); ready = Mathf.Clamp01(ready);
+        GUI.color = new Color(1, 1, 1, .38f); GUI.DrawTexture(at, plate);
+        GUI.color = c; GUI.DrawTextureWithTexCoords(new Rect(at.x, at.yMax - at.height * ready, at.width, at.height * ready), plate, new Rect(0, 0, 1, ready));
+        GUI.color = new Color(1, 1, 1, ready >= 1 ? 1 : .55f); text.fontSize = Mathf.RoundToInt((i == 0 ? 2.5f : 1.75f) * Unit); GUI.Label(number == "" ? at : new Rect(at.x, at.y - 1.1f * Unit, at.width, at.height), name, text);
+        if (number != "") { GUI.color = new Color(1, .80f, .30f); GUI.Label(new Rect(at.x, at.y + 3.1f * Unit, at.width, at.height), number, text); }
     }
 
     /// <summary>A bar of some fields in a dark frame.</summary>

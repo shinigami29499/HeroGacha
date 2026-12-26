@@ -289,6 +289,7 @@ public static class Stage
             if (!AssetDatabase.Contains(mesh)) AssetDatabase.AddObjectToAsset(mesh, store);
             var g = new GameObject(name); g.transform.SetParent(root); g.transform.position = at; g.AddComponent<MeshFilter>().sharedMesh = mesh; corners += mesh.vertexCount;
             var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = skin; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+            if (name.StartsWith("Garden") || name == "Weapons") r.sharedMaterials = new[] { skin, mat("Cast", "Game/Cast", _ => { }) };          // these stand on the court: they throw a shadow like the figures
         }
         Mesh Plane(float z0, float z1, float wide) { var c = new Clay(); c.Face(new Vector3(-wide, 0, z0), Vector3.right * wide * 2, Vector3.forward * (z1 - z0), Color.white, Vector3.down); return c.Bake("Plane"); }
         Put("Floor", Plane(-7, 6.9f, 30), mat("Floor", "Game/Floor", m => { m.SetTexture("_Map", layer("ground")); m.SetFloat("_Deep", 0); m.SetVector("_Size", new Vector4(20, 14, -7, 0)); }), Vector3.zero);

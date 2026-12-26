@@ -5,7 +5,7 @@ using UnityEngine;
 public class Fx : MonoBehaviour
 {
     static Fx one;
-    public Material glow, rock, soft, puff, fire, cel, dome;
+    public Material glow, rock, soft, puff, fire, cel, dome, bird; MaterialPropertyBlock feathers;
 
     ParticleSystem sparks, dust, blaze, lines, embers, rocks, curls;
 
@@ -74,8 +74,8 @@ public class Fx : MonoBehaviour
         rocks.Play(); 
 
         dust = Balls("Dust", puff, 90); blaze = Balls("Blaze", fire, 90);
-        swing = Arc(-190, 6, true); flash = Quad(); thrust = Thrust(); plates = Plates(); crown = Crown(); ribbon = Turned(128, 8, t => new Vector2(.97f + .07f * Mathf.Sin(t * Mathf.PI), .10f * t - .05f)); star = Star(); wing = Wing(); bird = Bird(); wave = Arc(-88, 88, false); splash = Burst(); ring = Turned(128, 12, t => new Vector2(.78f + .24f * t, .10f * Mathf.Sin(t * Mathf.PI))); column = Turned(72, 40, t => new Vector2(.20f + .22f * Mathf.Exp(-t * 14) - .17f * t * t * t, 2.2f * t));
-        shell = Turned(48, 24, t => new Vector2(Mathf.Sin(t * Mathf.PI), -Mathf.Cos(t * Mathf.PI))); rays = Turned(96, 10, t => new Vector2(.42f + .68f * Mathf.Pow(t, 1.25f), .95f * Mathf.Pow(t, .8f))); strands = Strands(); pyre = Turned(40, 8, t => new Vector2(.62f + .38f * Mathf.Sqrt(1 - t) - .35f * t, t * 1.9f));
+        swing = Arc(-190, 6, true); flash = Quad(); thrust = Thrust(); plates = Plates(); crown = Crown(); ribbon = Turned(128, 8, t => new Vector2(.97f + .07f * Mathf.Sin(t * Mathf.PI), .10f * t - .05f)); star = Star(); wave = Arc(-88, 88, false); splash = Burst(); ring = Turned(128, 12, t => new Vector2(.78f + .24f * t, .10f * Mathf.Sin(t * Mathf.PI))); column = Turned(72, 40, t => new Vector2(.20f + .22f * Mathf.Exp(-t * 14) - .17f * t * t * t, 2.2f * t));
+        shell = Turned(48, 24, t => new Vector2(Mathf.Sin(t * Mathf.PI), -Mathf.Cos(t * Mathf.PI))); rays = Turned(96, 10, t => new Vector2(.42f + .68f * Mathf.Pow(t, 1.25f), .95f * Mathf.Pow(t, .8f))); strands = Strands(); pyre = Turned(32, 14, t => new Vector2(.66f * Mathf.Sin(Mathf.PI * Mathf.Pow(t, .42f)) * (1 - .45f * t), t * 2.7f));          // a closed drop, so no ring is seen from above
         disc = new Mesh { vertices = new[] { new Vector3(-1, 0, -1), new Vector3(-1, 0, 1), new Vector3(1, 0, 1), new Vector3(1, 0, -1) }, uv = new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right }, normals = new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up }, triangles = new[] { 0, 1, 2, 0, 2, 3 } };
         curls = new GameObject("Curls").AddComponent<ParticleSystem>(); curls.Stop();
         var q = curls.main; q.simulationSpace = ParticleSystemSimulationSpace.World; q.maxParticles = 60; q.loop = true; q.gravityModifier = -.12f; var non = curls.emission; non.enabled = false;
@@ -87,7 +87,7 @@ public class Fx : MonoBehaviour
         UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += DrawTrail;
     }
 
-    Mesh swing, wave, thrust, plates, crown, ribbon, star, wing, bird, splash, flash, ring, column, shell, rays, disc, strands, pyre;
+    Mesh swing, wave, thrust, plates, crown, ribbon, star, splash, flash, ring, column, shell, rays, disc, strands, pyre;
     const int Swing = 0, Splash = 1, Shock = 2, Column = 3, Feather = 4, Ribbon = 5, Facet = 6, Flames = 7, Flash = 8, Shell = 9, Rays = 10, Lace = 11, Whirl = 12, Strand = 13, Tail = 14, Floor = 15;               // kinds in Cel.shader
 
     /// <summary>Burning threads that curl away from a spot; every third one in the cold second colour.</summary>
@@ -128,6 +128,21 @@ public class Fx : MonoBehaviour
         if (!one) return;
         var look = one.look ??= new MaterialPropertyBlock(); var core = Warm(tone); if (tone.r > tone.g) tone = new Color(1.05f, .07f, .05f);
         look.SetVector(Age, new Vector4(heat, own, Tail, 0)); look.SetColor(Edge, tone); look.SetColor(Core, core); Graphics.DrawMesh(shape, Matrix4x4.identity, one.cel, 0, null, 0, look, false, false);
+    }
+
+    /// <summary>A flame on a burning body; called again and again.</summary>
+    public static void Ablaze(Transform body, Color tone)
+    {
+        if (!one) return;
+        var off = new Vector3(Random.Range(-.16f, .16f), Random.Range(.05f, .75f), Random.Range(-.12f, .02f)); Solid(one.pyre, Floor, body.position + off, Quaternion.Euler(0, Random.Range(0, 360), 0), Random.Range(.13f, .20f), .5f, tone, .2f, 1, body);
+        Flakes(body.position + off, Vector3.up * .5f, tone, 1, .1f);
+    }
+
+    /// <summary>Warm sparks rise around a body that heals.</summary>
+    public static void Mend(Vector3 at)
+    {
+        if (!one) return;
+        float a = Random.Range(0, 6.28f); one.embers.Emit(new ParticleSystem.EmitParams { position = at + new Vector3(Mathf.Cos(a) * .4f, Random.Range(.05f, .5f), Mathf.Sin(a) * .4f), velocity = Vector3.up * 1.1f, startSize = Random.Range(.05f, .09f), startLifetime = .8f, startColor = new Color(.75f, 1.5f, .35f) }, 1);
     }
 
     /// <summary>A quick step leaves a small fire on the floor.</summary>
@@ -250,7 +265,7 @@ public class Fx : MonoBehaviour
         if (!one) return;
         var at = from + new Vector3(0, 1.15f, .75f);
         one.StartCoroutine(one.Fly(at, .78f, seconds, tone, way, false)); one.StartCoroutine(one.Light(at, tone, .8f, 2.6f, seconds * 1.3f, .5f));
-        Roll(one.blaze, at + Vector3.down * .9f, Vector3.up * 1.2f, 8, .24f, new Color(.30f, .20f, .20f), 1.4f);
+        Curl(at + Vector3.down * .6f, Vector3.up, tone, 14, 4);
     }
 
     public static void PhoenixHit(Vector3 at, Vector3 way, Color tone)
@@ -267,15 +282,12 @@ public class Fx : MonoBehaviour
     /// <summary>The solid phoenix: a body and two beating wings. burst: it rears up over the enemy and burns away; otherwise it rises and then dives.</summary>
     IEnumerator Fly(Vector3 at, float size, float life, Color tone, float way, bool burst)
     {
-        look ??= new MaterialPropertyBlock(); var core = Warm(tone); tone = new Color(1.05f, .07f, .05f, 1); float side = Mathf.Sign(way), own = Random.Range(0, 50f);
+        feathers ??= new MaterialPropertyBlock(); float own = Random.Range(0, 50f), next = 0;
         for (float t = 0; t < life; t += Time.unscaledDeltaTime)
         {
-            float a = t / life, dive = burst ? 0 : Mathf.SmoothStep(0, 1, (a - .5f) * 2), up = Mathf.SmoothStep(0, 1, a * 2.6f), big = size * (burst ? .75f + .5f * Mathf.Sqrt(a) : .35f + .65f * up);
-            float beat = burst ? 16 * Mathf.Sin(a * 9) - 6 : Mathf.Lerp(34 * Mathf.Sin(a * 13), 42, dive);                       // wings swept up in the dive
-            var spot = at + new Vector3(way * dive, burst ? .35f * a : -.35f + .65f * up - .55f * dive, 0); var turn = Quaternion.Slerp(Quaternion.identity, FollowCam.View, .7f) * Quaternion.Euler(0, side * (burst ? 6 : 18), side * -68 * dive);
-            look.SetVector(Age, new Vector4(burst ? .15f + .85f * a : Mathf.Min(a, .72f), own, Feather, 0)); look.SetColor(Edge, tone); look.SetColor(Core, core);
-            Graphics.DrawMesh(bird, Matrix4x4.TRS(spot, turn, Vector3.one * big), cel, 0, null, 0, look, false, false);
-            for (int s = -1; s < 2; s += 2) Graphics.DrawMesh(wing, Matrix4x4.TRS(spot + turn * new Vector3(.12f * s, .12f, .02f) * big, turn * Quaternion.Euler(0, -14 * s, beat * s), new Vector3(big * s, big, big)), cel, 0, null, 0, look, false, false);
+            float a = t / life; global::Phoenix.Place(a, burst, at, size, way, FollowCam.View, own, feathers, out var trunk, out var right, out var left);
+            Graphics.DrawMesh(global::Phoenix.Trunk, trunk, bird, 0, null, 0, feathers, false, false); Graphics.DrawMesh(global::Phoenix.Wing, right, bird, 0, null, 0, feathers, false, false); Graphics.DrawMesh(global::Phoenix.Wing, left, bird, 0, null, 0, feathers, false, false);
+            if (t >= next) { next = t + .05f; for (int i = 0; i < 3; i++) Flakes((i == 0 ? trunk : i == 1 ? right : left).MultiplyPoint3x4(i == 0 ? new Vector3(0, -.8f, 0) : new Vector3(Random.Range(.2f, 1.5f), Random.Range(-.6f, .3f), 0)), Vector3.up * .4f, tone, 2, .25f * size); }
             yield return null;
         }
     }
@@ -535,28 +547,6 @@ public class Fx : MonoBehaviour
             }
         }
         public Mesh Make() { var m = new Mesh { vertices = v.ToArray(), uv = uv.ToArray(), triangles = tri.ToArray() }; m.RecalculateNormals(); m.bounds = new Bounds(Vector3.zero, Vector3.one * 6); return m; }
-    }
-
-    /// <summary>One wing, spread to the right: long flight feathers, a middle row and short ones on top, each row nearer to us.</summary>
-    static Mesh Wing()
-    {
-        var p = new Plume(); Vector3 Arm(float t, float z) => new(1.05f * t, .62f * Mathf.Sin(t * 2.1f), z);
-        for (int i = 0; i < 10; i++) { float t = i / 9f; p.Add(Arm(.15f + .85f * t, .03f), Mathf.Lerp(-72, 58, t), Mathf.Lerp(.75f, 1.55f, Mathf.Sin(t * 2.3f)), .115f, Mathf.Lerp(-10, 34, t)); }
-        for (int i = 0; i < 9; i++) { float t = i / 8f; p.Add(Arm(.05f + .92f * t, -.03f), Mathf.Lerp(-66, 50, t), Mathf.Lerp(.5f, .85f, t), .095f, 14); }
-        for (int i = 0; i < 9; i++) { float t = i / 8f; p.Add(Arm(.98f * t, -.08f) + Vector3.up * .05f, Mathf.Lerp(-48, 44, t), .40f, .085f, 8); }
-        return p.Make();
-    }
-
-    /// <summary>Head with crest and beak, breast and a long tail.</summary>
-    static Mesh Bird()
-    {
-        var p = new Plume();
-        for (int i = -3; i <= 3; i++) p.Add(new Vector3(.03f * i, -.42f, .04f), -90 + i * 11, 1.55f - .13f * Mathf.Abs(i), .085f, -i * 9);
-        for (int r = 0; r < 4; r++) for (int i = -1; i <= 1; i++) p.Add(new Vector3(i * (.11f - .012f * r), .34f - r * .20f, -.05f - .02f * (3 - r)), -90 + i * 14, .42f, .12f, 0);
-        p.Add(new Vector3(0, .18f, -.08f), 90, .55f, .15f, 0);                      // neck and head
-        for (int i = -1; i <= 1; i++) p.Add(new Vector3(.03f * i, .60f, -.02f), 90 + i * -32, .46f - .06f * Mathf.Abs(i), .045f, i * 26);
-        p.Add(new Vector3(.02f, .60f, -.15f), -14, .20f, .045f, 30);              // beak
-        return p.Make();
     }
 
     /// <summary>A puffed-up star with four round points.</summary>

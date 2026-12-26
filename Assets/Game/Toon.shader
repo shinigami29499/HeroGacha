@@ -237,8 +237,8 @@ Shader "Game/Toon"
                 c.rgb = lerp(lerp(c.rgb, _Edge.rgb, _Copy.z), lerp(half3(.02, .025, .06), _Edge.rgb * .55, smoothstep(.35, .75, 1 - abs(n.z))), _Void);       // the dark enemies trail as dark shapes with an edge in their glow colour
                 // The copy burns away: holes with a glowing edge eat upwards through it, what is left glows.
                 float gone = 1 - saturate(_Edge.a / .72), n_ = Noise(float2(i.w.x * 7 + i.w.z * 5, i.w.y * 6 - _Time.y * 2.6)) * .65 + Noise(float2(i.w.x * 17 - i.w.z * 13, i.w.y * 14 - _Time.y * 4)) * .35, left = n_ - gone * 1.05 + .10; clip(left);
-                half3 hot = _Edge.r > _Edge.g ? half3(1.0, .50, .06) : half3(.45, 1.0, .9), ember = lerp(_Edge.rgb * .8, lerp(_Edge.rgb, hot, .55), saturate(lit * .8 + .1 - gone * .5)); c.rgb = lerp(c.rgb, ember, saturate(.45 + gone * 1.5));
-                c.rgb = lerp(c.rgb, hot, 1 - smoothstep(0, .06, left)); float see = saturate(_Edge.a * 1.25); return half4(saturate(c.rgb) * see, see);
+                half3 hot = _Edge.r > _Edge.g ? half3(1.0, .30, .03) : half3(.45, 1.0, .9), ember = lerp(_Edge.rgb * .55, lerp(_Edge.rgb, hot, .55), saturate(lit * .8 + .1 - gone * .5)); c.rgb = lerp(c.rgb, ember, saturate(.72 + gone));
+                c.rgb = lerp(c.rgb, hot, 1 - smoothstep(0, .06, left)); float see = saturate(_Edge.a * 1.05); return half4(saturate(c.rgb) * see, see);
             }
             ENDHLSL
         }

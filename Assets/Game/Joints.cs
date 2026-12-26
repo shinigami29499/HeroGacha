@@ -22,7 +22,7 @@ public class Joints : MonoBehaviour
 
     readonly System.Collections.Generic.List<Half> all = new(); (Transform bone, float size)[] build;
     /// <summary>The fight's build in parts of the grown one: length of the legs, feet, hips.</summary>
-    public const float Legs = .68f, Feet = .90f, Hips = .80f;
+    public const float Legs = .68f, Feet = .90f, Hips = .92f;
 
     /// <summary>To be called while the body stands in its rest pose.</summary>
     public void Wake()
@@ -41,10 +41,10 @@ public class Joints : MonoBehaviour
         // Sizes against the grown body; every bone is set against the one above it. Small chest, short limbs, large head, fists and boots.
         var made = new System.Collections.Generic.List<(Transform, float)>(); var size = new System.Collections.Generic.Dictionary<Transform, float>();
         void Part(Transform t, float s) { if (!t) return; float up = 1; for (var p = t.parent; p; p = p.parent) if (size.TryGetValue(p, out up)) break; else up = 1; size[t] = s; made.Add((t, s / up)); }
-        Part(B(HumanBodyBones.Hips), Hips); Part(B(HumanBodyBones.Spine), .74f); Part(B(HumanBodyBones.Chest), .72f); Part(B(HumanBodyBones.UpperChest), .71f); Part(B(HumanBodyBones.Neck), .62f); Part(B(HumanBodyBones.Head), 1.12f);
+        Part(B(HumanBodyBones.Hips), Hips); Part(B(HumanBodyBones.Spine), .83f); Part(B(HumanBodyBones.Chest), .88f); Part(B(HumanBodyBones.UpperChest), .89f); Part(B(HumanBodyBones.Neck), .66f); Part(B(HumanBodyBones.Head), 1.12f);
         foreach (var l in new[] { true, false })
         {
-            Part(B(l ? HumanBodyBones.LeftShoulder : HumanBodyBones.RightShoulder), .70f); Part(B(l ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm), .72f); Part(B(l ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm), .74f); Part(B(l ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand), .92f);
+            Part(B(l ? HumanBodyBones.LeftShoulder : HumanBodyBones.RightShoulder), .84f); Part(B(l ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm), .78f); Part(B(l ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm), .78f); Part(B(l ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand), .92f);
             Part(B(l ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg), Legs); Part(B(l ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg), Legs); Part(B(l ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot), Feet);
         }
         if (bones.TryGetValue("Hair_tail_0", out var braid)) Part(braid, .74f);

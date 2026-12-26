@@ -9,7 +9,7 @@ public class Autopilot : MonoBehaviour
     [RuntimeInitializeOnLoadMethod]
     static void Begin()
     {
-        bool show = false, combo = false; TouchPad.DemoBlock = 0;      // the editor keeps it from the last run
+        bool show = false, combo = false; Hero.Plain = false; Hero.Blocks = Hero.Dodges = Hero.Counters = Hero.Deflects = Hero.Slams = Hero.Fires = Hero.Flights = 0;      // the editor keeps them from the last run
         var args = Environment.GetCommandLineArgs();
         int i = Array.IndexOf(args, "-demo");
         string folder = i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
@@ -22,8 +22,8 @@ public class Autopilot : MonoBehaviour
     }
 
     string folder, said;
-    int shots, since, turn, ago, until, single;
-    bool blown, combo;                                // combo: she only attacks, to see the plain chain
+    int shots, turn, until, single;
+    bool combo;                                // combo: she only attacks, to see the plain chain
     readonly System.Collections.Generic.Dictionary<string, float> sunk = new();
 
     /// <summary>Every attack once to the right and once to the left, without enemies, each picture cut out around her.</summary>
@@ -37,6 +37,11 @@ public class Autopilot : MonoBehaviour
         FindAnyObjectByType<Arena>().enabled = false;
         foreach (var f in FindObjectsByType<Foe>(FindObjectsSortMode.None)) f.gameObject.SetActive(false);
         var hero = Hero.One;
+        for (int d = 0; d < 8; d++)                   // running in all eight directions
+        {
+            TouchPad.Demo = new Vector2(Mathf.Cos(d * Mathf.PI / 4), Mathf.Sin(d * Mathf.PI / 4));
+            for (int f = 0; f < 27; f++) { yield return null; if (f is 16 or 21 or 26) yield return Cut($"run-{d}-{f}"); }
+        }
         for (int side = 0; side < 2; side++)          // the left side is the mirror image: fewer pictures
             for (int n = -1; n < (side == 0 ? 11 : 3); n++)
             {
@@ -75,27 +80,13 @@ public class Autopilot : MonoBehaviour
                 sunk.TryGetValue(hero.Showing, out var was); sunk[hero.Showing] = Mathf.Max(was, hero.Sunk);
                 Fighter near = null; float best = 99;
                 foreach (var x in Fighter.All) if (x != hero && x.Alive && (x.transform.position - hero.transform.position).magnitude is var d && d < best) { best = d; near = x; }
-                TouchPad.Demo = near && best > 2.2f ? new Vector2(near.transform.position.x - hero.transform.position.x, near.transform.position.z - hero.transform.position.z).normalized : Vector2.zero;
-                // From the second second on she waits for blows and answers them: block at the last moment, late block, dodge, in turn.
-                bool wait = f is > 90 and < 620 && !combo;
-                if (near && best < (hero.Showing == "run" ? 4.2f : 2.4f) && f % 9 == 0 && !wait) TouchPad.Press(TouchPad.Key.Hit);
-                if (wait) TouchPad.Demo = Vector2.zero;
-                if (wait && hero.CanCounter && ++since > 14) { TouchPad.Press(TouchPad.Key.Hit); since = 0; }
-                bool blow = false;
-                foreach (var x in Fighter.All) blow |= x is Foe && x.Striking;
-                if (wait && blow && !blown) { turn++; ago = 0; until = f + 75; if (turn % 3 == 2) { TouchPad.Press(TouchPad.Key.Block); TouchPad.DemoBlock = Time.time + .6f; } }
-                if (wait && blow && ++ago == 16 && turn % 3 != 2) { if (turn % 3 == 1) TouchPad.Press(TouchPad.Key.Block); else TouchPad.Press(TouchPad.Key.Dodge); }
-                blown = blow;
-                if (f == 540 && !combo && near is Foe thrower) thrower.Shoot();                                  // a shot, and the dome that sends it back
-                if (f == 578 && !combo) { TouchPad.Press(TouchPad.Key.Block); TouchPad.DemoBlock = Time.time + 1.1f; }
-                if (f > 880 && near && hero.Alive) hero.Hurt(near, new Fighter.Strike { damage = 999, push = 4, freeze = .1f, heavy = true }, hero.transform.position + Vector3.up);     // at the end her defeat is seen
-                if (f == 30 && !combo) hero.Fill();
-                if (near && best < 2.5f && hero.Power >= 1 && !combo) TouchPad.Press(TouchPad.Key.Power);
-                if (!wait && !combo && f % 210 == 200) TouchPad.Press(TouchPad.Key.Dodge);
-                // Between the waiting and the end: the moves of fire in turn.
-                if (f is > 620 and < 860 && hero.Alive && !combo) { int p = f % 120; if (p == 20) TouchPad.Press(TouchPad.Key.Dodge); if (p == 80) { TouchPad.Press(TouchPad.Key.Block); TouchPad.DemoBlock = Time.time + .4f; } if (p is 34 or 90) TouchPad.Press(TouchPad.Key.Hit); }
+                TouchPad.Demo = Vector2.zero;                                      // she fights by herself; here only the moments that must be seen are called
+                if (f == 1) { Hero.Plain = combo; Hero.Auto = true; if (!combo) hero.Fill(); }
+                if (Hero.Blocks + Hero.Dodges + Hero.Slams is var done && done != turn) { turn = done; until = f + 50; }
+                if (f % 170 == 120 && !combo && near is Foe thrower) thrower.Shoot();
+                if (f > 960 && !combo && near && hero.Alive) hero.Hurt(near, new Fighter.Strike { damage = 999, push = 4, freeze = .1f, heavy = true }, hero.transform.position + Vector3.up);     // at the end her defeat is seen
                 if (combo && hero.Showing != said) log.WriteLine($"{f} {said = hero.Showing} at {hero.transform.position.x:0.0}");
-                if (f % 30 == 0) log.WriteLine($"{f}: hero {hero.Health:0} power {hero.Power:0.00} foes {Foe.Left} near {best:0.0} blocks {Hero.Blocks} dodges {Hero.Dodges} counters {Hero.Counters} fires {Hero.Fires} flights {Hero.Flights} foe blocks {Foe.Guards} deflects {Hero.Deflects}");
+                if (f % 30 == 0) log.WriteLine($"{f}: hero {hero.Health:0} power {hero.Power:0.00} foes {Foe.Left} near {best:0.0} blocks {Hero.Blocks} dodges {Hero.Dodges} counters {Hero.Counters} fires {Hero.Fires} flights {Hero.Flights} foe blocks {Foe.Guards} deflects {Hero.Deflects} slams {Hero.Slams} stacks {hero.Stacks}");
                 if (Foe.Left > 0) foreach (var x in Fighter.All) if (x is Foe && x.Health < x.maxHealth && f % 10 == 0) log.WriteLine($"  {f} {hero.Showing}: enemy {x.Health:0} at {x.transform.position.x - hero.transform.position.x:0.0}");
             }
             if (f < until && single++ < 230) ScreenCapture.CaptureScreenshot($"{folder}/f{f}.png");      // one stretch without gaps, to judge single frames

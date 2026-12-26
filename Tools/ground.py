@@ -45,7 +45,9 @@ for px, py in pts:
     if len(cell) < 3: continue
     for _ in range(2): cell = np.stack([cell * .82 + np.roll(cell, -1, 0) * .18, cell * .18 + np.roll(cell, -1, 0) * .82], 1).reshape(-1, 2)      # round corners
     at = np.array((px, py)); q = (cell + at + r.normal(0, .008, cell.shape)) * P; tone = mix(col("7d9180"), col("a39f86"), np.array(r.uniform(0, 1))) * r.uniform(.88, 1.06)
-    poly(q + (1.5, 7), col("24443c"), .75); poly(q + (0, 3), tone * .62); poly(q, tone * 1.14 + 5); poly((cell * .955 + at) * P + (0, 2.2), tone)
+    mid_ = cell.mean(0); grown = lambda k: ((cell - mid_) * k + mid_ + at) * P
+    poly(grown(1.03) + (-11, -9), col("1f3b38"), .42); poly(grown(1.035) + (0, 5), col("1c2f30"), .92); poly(grown(1.022), col("22302f"), .92)          # shadow, thickness and drawn line
+    poly(q, tone * 1.20 + 8); poly(grown(.955) + (-3, 2.5), tone * .80); poly(grown(.925) + (-.5, .5), tone)
     for _ in range(13):                                                  # brushwork and moss on the slab
         c = cell[r.integers(len(cell))] * r.uniform(.1, .72) + at; s = r.uniform(.05, .17) * P; rough = r.uniform(.7, 1.2, 8); green = r.random() < .5
         poly(np.stack([c[0] * P + np.cos(t8) * s * 1.7 * rough, c[1] * P + np.sin(t8) * s * .7 * rough], 1), col("6d9465") if green else tone * r.uniform(.9, 1.1), .55)

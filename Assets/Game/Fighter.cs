@@ -12,7 +12,7 @@ public class Fighter : MonoBehaviour
     public float maxHealth = 100;
     public float home;                                // a number of its own, so that not all move in step
 
-    public float Health { get; private set; }
+    public float Health { get; protected set; }
     public bool Alive => Health > 0;
     public bool Safe { get; protected set; }          // cannot be hit (dodging)
     public bool Stunned => stun > 0;
@@ -34,7 +34,7 @@ public class Fighter : MonoBehaviour
     bool bounced = true, flying;
     Renderer[] skins; MaterialPropertyBlock place;
     float low;                                        // 0..1, how deep she is in the running posture
-    const float Drop = .07f, Lean = 9;               // share of the leg length the hips sink, degrees the body leans forward
+    const float Drop = .03f, Lean = 3, Upright = 9;               // share of the leg length the hips sink, degrees the body leans forward
     protected string current;                         // name of the move that is shown
 
     /// <summary>What a special blow does besides hitting.</summary>
@@ -47,6 +47,7 @@ public class Fighter : MonoBehaviour
         public float windup, hold, recover, damage, freeze, push, step;       // hold: the stretched pose stands still this long, so everybody sees the hit
         public bool heavy, stay;                      // stay: struck from where she stands, for blows that fly by themselves
         public Art art;
+        public string pose;                           // key poses of their own on top of the recorded move, e.g. the slam
         public bool flow;                             // the recorded steps into the blow are seen, instead of a jump from the raised pose
         public bool low;                              // into the body: whoever is hit folds up
         public float hop, follow;                     // hop: metres she leaves the floor; follow: metres a second she presses after a hit
@@ -124,7 +125,8 @@ public class Fighter : MonoBehaviour
     }
     readonly Dictionary<string, float> reaches = new();
 
-    HumanBodyBones Bone(MoveSet.Move m) => Poses.Find(m.name) is { } b ? Poser.Bone(b.part, Right) : Right != m.swap ? m.limb : m.limb switch
+    Blow Keys(MoveSet.Move m) => Poses.Find(m == move && strike.pose != null ? strike.pose : m.name);
+    HumanBodyBones Bone(MoveSet.Move m) => Keys(m) is { } b ? Poser.Bone(b.part, Right) : Right != m.swap ? m.limb : m.limb switch
     {
         HumanBodyBones.LeftHand => HumanBodyBones.RightHand,
         HumanBodyBones.RightHand => HumanBodyBones.LeftHand,
@@ -137,6 +139,7 @@ public class Fighter : MonoBehaviour
     // --- Shown to the viewer: body and face are turned towards us, the blow is stretched along the fight line.
     Transform head, neck;
     Quaternion look;                                  // from "looks ahead, upright" to the rotation of the head bone
+    float ran, glance;                                // 0..1 running; degrees chest and head may turn to us meanwhile
     float extra;                                      // further degrees towards us, or her back would show
     float turned, facing, held;                       // degrees towards us; 0..1 face to us; seconds the hit is held
     const float FaceTurn = 52;                        // 0 = pure side view, 90 = straight into the camera
@@ -149,7 +152,7 @@ public class Fighter : MonoBehaviour
         var goal = move != null ? !skipped ? new Vector3(8, 60, -7) : new Vector3(2, 46, 8)                      // coiled with the chin down, then whipped into the blow
             : current switch
             {
-                "run" => new Vector3(6, 42, 0), "block" => new Vector3(8, 48, 5), "dodge" => new Vector3(8, 44, 8), "win" => new Vector3(-3, 66, 7),
+                "run" => new Vector3(0, 42, 0), "block" => new Vector3(8, 48, 5), "dodge" => new Vector3(8, 44, 8), "win" => new Vector3(-3, 66, 7),
                 "rest" => new Vector3(3 + 2 * Mathf.Sin(t * .8f), 54 + 9 * Mathf.Sin(t * .47f), 3 * Mathf.Sin(t * .6f)),
                 _ => new Vector3(2 + 1.6f * Mathf.Sin(t * 2.1f), 52 + 3 * Mathf.Sin(t * .9f), 2.5f * Mathf.Sin(t * 1.3f)),
             };
@@ -159,10 +162,10 @@ public class Fighter : MonoBehaviour
     }
 
     /// <summary>Where the body really looks, for hair and cloth.</summary>
-    public Vector3 Front => Quaternion.AngleAxis(Mathf.Lerp(turned + extra, pose.twist, posed) * Side, Vector3.up) * transform.forward;
+    public Vector3 Front => Quaternion.AngleAxis(Mathf.Lerp(turned + extra, (pose ?? Poses.Guard).twist, posed) * Side + glance * .55f * ran, Vector3.up) * transform.forward;
     float Side => Right ? 1 : -1;
 
-    static float TurnOf(string state) => state switch { "idle" or "rest" => 12, "block" => 10, "run" => 14, "win" => 40, "react" or "body" => 12, _ => 0 };
+    static float TurnOf(string state) => state switch { "idle" or "rest" => 12, "block" => 10, "win" => 40, "react" or "body" => 12, _ => 0 };
     static float FaceOf(string state) => state switch { "react" or "body" => .35f, "fall" => 0, "dodge" => .6f, _ => 1 };
 
     /// <summary>The chibi has a rounder face.</summary>
@@ -188,6 +191,17 @@ public class Fighter : MonoBehaviour
         extra = 0;
         var wide = body.GetBoneTransform(HumanBodyBones.RightUpperArm).position - body.GetBoneTransform(HumanBodyBones.LeftUpperArm).position; wide.y = 0;
         float upright = current is "fall" or "dodge" || flying ? 0 : Mathf.InverseLerp(.3f, .7f, (body.GetBoneTransform(HumanBodyBones.LeftUpperArm).position - hips.position).normalized.y);
+        // Running, hips and legs stay in the line of the run; only chest and head turn a little to us.
+        bool runs = current == "run" && move == null && !flying && stun <= 0; ran = Mathf.MoveTowards(ran, runs ? 1 : 0, dt * 8);
+        float away = Vector3.SignedAngle(transform.forward, Vector3.back, Vector3.up); glance = Mathf.Lerp(glance, Mathf.Clamp(away, -36, 36) * Mathf.InverseLerp(176, 125, Mathf.Abs(away)), 1 - Mathf.Exp(-14 * dt));
+        if (ran > 0 && neck && body.GetBoneTransform(HumanBodyBones.Spine) is { } spine)
+        {
+            // The recorded sprint is bent far forward; the trunk is raised until she runs upright.
+            var trunk = neck.position - spine.position; float lean = Mathf.Atan2(Vector3.Dot(trunk, transform.forward), trunk.y) * Mathf.Rad2Deg;
+            spine.rotation = Quaternion.AngleAxis(-Mathf.Clamp(lean - Upright, 0, 60) * ran, transform.right) * spine.rotation;
+        }
+        if (ran > 0 && body.GetBoneTransform(HumanBodyBones.Chest) is { } chest) chest.rotation = Quaternion.AngleAxis(glance * .55f * ran, Vector3.up) * chest.rotation;
+        upright *= 1 - ran;
         if (upright > 0 && wide.sqrMagnitude > .002f)
         {
             float open = Vector3.SignedAngle(transform.forward, Vector3.Cross(wide, Vector3.up), Vector3.up) * Side;
@@ -197,7 +211,7 @@ public class Fighter : MonoBehaviour
             hips.SetPositionAndRotation(transform.position + q * (hips.position - transform.position), q * hips.rotation);
         }
         bool up = move != null && strike.hop > 0 && held < strike.hold;
-        if (!up) lift = Mathf.Max(0, lift - dt * 3.2f); else if (!landed) lift = strike.hop * Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.35f, 1, raised / strike.windup));
+        if (!up) lift = Mathf.Max(0, lift - dt * 3.2f); else if (!landed) { float r = raised / strike.windup; lift = strike.hop * (strike.art == Art.Phoenix ? r < .86f ? Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.22f, .62f, r)) : 1 - Mathf.Pow(Mathf.InverseLerp(.86f, 1, r), 2) : Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.35f, 1, r))); }          // a slam hangs in the air and falls at once
         Nod(hips.position.y - transform.position.y);
         Stage(hips);
 
@@ -205,7 +219,7 @@ public class Fighter : MonoBehaviour
         var nod_ = nod;
         // The chibi head is large enough to be read: it stays level and never looks up at the sky.
         if (small) nod_ = Gaze(nod_);
-        var aim = Quaternion.LookRotation(Quaternion.AngleAxis(nod_.y * Side, Vector3.up) * transform.forward) * Quaternion.Euler(nod_.x, 0, nod_.z * Side) * Quaternion.Inverse(look);
+        var aim = Quaternion.LookRotation(Quaternion.AngleAxis(Mathf.Lerp(nod_.y * Side, glance * 1.15f, ran), Vector3.up) * transform.forward) * Quaternion.Euler(nod_.x, 0, nod_.z * Side) * Quaternion.Inverse(look);
         aim = Quaternion.Slerp(head.rotation, Quaternion.RotateTowards(head.rotation, aim, 80), facing * (current == "run" ? .85f : .92f));          // a little of the recorded head stays
         if (neck) neck.rotation = Quaternion.Slerp(Quaternion.identity, aim * Quaternion.Inverse(head.rotation), .4f) * neck.rotation;
         head.rotation = aim;
@@ -224,7 +238,7 @@ public class Fighter : MonoBehaviour
     void Stage(Transform hips)
     {
         float dt = Time.deltaTime; beat += dt; if (freeze <= 0) hurting += dt;
-        var blow = move != null ? Poses.Find(move.name) : null; Pose goal = null; float speed = 12;
+        var blow = move != null ? Keys(move) : null; Pose goal = null; float speed = 12;
         if (blow != null) pose = Throw(blow, out _);
         else if (Alive && flying) { goal = Poses.Flung; speed = 16; }
         else if (Alive && stun > 0)
@@ -293,10 +307,10 @@ public class Fighter : MonoBehaviour
         place.SetVector("_Stand", new Vector4(transform.position.x, transform.position.z, shake, stretch));
         place.SetFloat("_Gone", gone);
         foreach (var s in skins) s.SetPropertyBlock(place);
-        Burn();
+        Burn(); Scorch();
         if (echo) { echo = false; Fx.Echo(this, Tone, strike.weight); }
         if (smear) { smear = false; Fx.Trail(this, Tone, strike.weight); }
-        if (!cut || move == null || Poses.Find(move.name) is not { } b) return;
+        if (!cut || move == null || Keys(move) is not { } b) return;
         cut = false;                                  // the thrown pose stands since this picture
         var tip = Limb(move).position; var hips = body.GetBoneTransform(HumanBodyBones.Hips).position; var chest = (body.GetBoneTransform(HumanBodyBones.LeftUpperArm).position + body.GetBoneTransform(HumanBodyBones.RightUpperArm).position) / 2;
         bool hand = b.part is Blow.Part.LeadHand or Blow.Part.RearHand; var from = hand ? chest : hips;
@@ -400,7 +414,7 @@ public class Fighter : MonoBehaviour
     public void Hurt(Fighter by, Strike s, Vector3 point)
     {
         if (!Alive || Safe || Parry(by, s, point)) return;
-        Health = Mathf.Max(0, Health - s.damage);
+        Health = Mathf.Max(0, Health - s.damage); by.Scored(this);
         Cancel();
         var away = Flat(transform.position - by.transform.position); away = away == Vector3.zero ? by.Aim : away.normalized;
         Face(-away);
@@ -425,6 +439,26 @@ public class Fighter : MonoBehaviour
     }
 
     protected virtual void OnHurt() { }
+
+    /// <summary>An own blow, fire or returned shot has hurt somebody.</summary>
+    protected virtual void Scored(Fighter other) { }
+
+    /// <summary>On her feet again at once.</summary>
+    protected void Recover() { Cancel(); stun = dizzy = freeze = 0; push = Vector3.zero; }
+
+    float burning, burnt, scorch; Fighter lighter;      // seconds it still burns, damage a second, seconds to the next flame; who set it on fire
+    public bool Burning => burning > 0 && Alive;
+
+    /// <summary>Sets the body on fire: it loses health every second and flames stand on it.</summary>
+    public void Ignite(Fighter by, float seconds, float damage) { if (!Alive) return; lighter = by; burning = seconds; burnt = damage; }
+
+    void Scorch()
+    {
+        if (!Burning) return;
+        burning -= Time.deltaTime; float loss = burnt * Time.deltaTime;
+        if (Health > loss) Health -= loss; else { Safe = false; Hurt(lighter, new Strike { damage = 99, push = 1, weight = 1 }, transform.position + Vector3.up * .6f); }
+        if ((scorch -= Time.deltaTime) < 0) { scorch = .15f; Fx.Ablaze(transform, lighter.Tone); }
+    }
 
     /// <summary>Runs the attack and the push. Returns false while the body is frozen, stunned or attacking.</summary>
     protected bool Tick(Vector3 walk)
@@ -526,7 +560,7 @@ public class Fighter : MonoBehaviour
     void Land()
     {
         landed = cut = true;
-        Struck(strike);
+        Struck(strike); if (strike.art == Art.Phoenix) { freeze = strike.freeze; return; }          // hits all around by itself
         var bone = Limb(move);
         var point = bone ? bone.position : transform.position + Vector3.up + Aim * Reach(move.name);
         foreach (var other in All.ToArray())
@@ -554,6 +588,13 @@ public class Fighter : MonoBehaviour
         return best;
     }
 
+    /// <summary>Runs in a direction: here the body turns all the way, so the legs always run where she goes.</summary>
+    protected void Head(Vector3 dir)
+    {
+        dir.y = 0; if (dir.sqrMagnitude < .0025f) return;
+        Aim = dir.normalized; transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(Aim), 900 * Time.deltaTime);
+    }
+
     /// <summary>Goes for a direction. The body itself never turns quite away from us or straight to us, so the pose stays clear.</summary>
     protected void Face(Vector3 dir)
     {
@@ -569,7 +610,7 @@ public class Fighter : MonoBehaviour
     /// A running move keeps the side it began with, so it is started again at the same point.</summary>
     void Flip()
     {
-        bool now = transform.forward.x < 0;
+        bool now = transform.forward.x < (left ? .15f : -.15f);          // running straight up or down keeps its side
         if (now == left) return;
         left = now; poser.East = !now; flipped = Time.frameCount; body.SetBool("Mirror", now); body.SetBool("Swap", !now);
         if (started == Time.frameCount) return;       // a move that begins in this frame takes the new side by itself
