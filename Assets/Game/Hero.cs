@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 
 /// <summary>One hero of the team. All seven share the body of the fire boxer for now; the class (Kit) decides how they fight. The leader follows the stick, everybody else fights alone.</summary>
-public class Hero : Fighter
+public class Hero : Ranked
 {
     public static readonly List<Hero> Team = new(); static Hero leader;
     /// <summary>The leader: chosen by the player, or the first one who still stands.</summary>
@@ -12,6 +12,7 @@ public class Hero : Fighter
     public static bool Beaten { get { foreach (var h in Team) if (h && h.Alive) return false; return Team.Count > 0; } }
 
     public Job job; public Kit Kit { get; private set; } public int Place { get; private set; }
+    public override Job Class => job; public override Fighter Against => chosen; protected override float Flank => -1; protected override bool Watchful => job == Job.Warrior;
 
     // Every blow travels: it drives the enemy back and she presses after. Ends in the MMA kick.
     static readonly Strike[] Combo =
@@ -68,7 +69,7 @@ public class Hero : Fighter
     float running, idle, roll; Vector3 rollDir;
     bool won; float cheer;                            // seconds of the victory move left; later its raised arms hide her face
     float guard = -1, open;                           // guard: seconds since the dome went up, -1 = down; open: seconds left to strike back
-    Fighter prey, chosen; float look_;                // prey: whom the counter goes to; chosen: whom she fights; look_: seconds until she chooses again
+    Fighter prey, chosen;                             // prey: whom the counter goes to; chosen: whom she fights
     bool answering, casting;
     public float Down { get; private set; }           // seconds since she was beaten
 
@@ -332,17 +333,22 @@ public class Hero : Fighter
         swap = Random.Range(2.2f, 4.5f); if (!edge && circling && Outward(-side)) return; Spin = -Spin; settled = .9f;
     }
 
-    /// <summary>Whom she fights: the nearest one that is not taken yet, best the one who is after her; the assassin the weakest.</summary>
+    /// <summary>Whom she fights: the nearest one that is not taken yet, best the one who is after her; the assassin the weakest of the last column. A duel and a knight whom nobody fights come first.</summary>
     Fighter Pick()
     {
-        Fighter best = null; float least = 1e9f;
-        foreach (var f in All) if (f is Foe && f.Alive) { float d = Flat(f.transform.position - transform.position).magnitude, v = job == Job.Assassin ? f.Health * .06f + d : d - (f == chosen ? 1.2f : 0) - (((Foe)f).Prey == this ? .9f : 0); foreach (var h in Team) if (h != this && h.chosen == f && h.Alive) v += 1.3f; if (this != One && One) v += Mathf.Max(0, Flat(f.transform.position - One.transform.position).magnitude - 4) * .8f; if (v < least) { least = v; best = f; } }
+        if (Rival is { } rival) return rival; if (Must is { } knight) return knight; Fighter best = null; float least = 1e9f;
+        foreach (var f in All) if (f is Foe && f.Alive) { float d = Flat(f.transform.position - transform.position).magnitude, v = job == Job.Assassin ? f.Health * .06f + d : d - (f == chosen ? 1.2f : 0) - (((Foe)f).Prey == this ? .9f : 0); foreach (var h in Team) if (h != this && h.chosen == f && h.Alive) v += 1.3f; if (this != One && One) v += Mathf.Max(0, Flat(f.transform.position - One.transform.position).magnitude - 4) * .8f; v += Taste((Foe)f); if (v < least) { least = v; best = f; } }
         return best;
     }
 
     protected override void OnHurt() { if (!Alive) { FollowCam.Kick(.2f); if (Beaten) Fx.Slow(.3f, .6f); } }
 
-    // Where the others stand around the leader while nobody is there to fight.
+    /// <summary>Her place in the team. The fallen leave no gap.</summary>
+    public Vector3 Spot { get { int k = 0, n = 0; foreach (var h in Team) if ((h.Alive || h == this) && h.Column == Column) { n++; if (h.Place < Place) k++; } return Formation.Spot(Column, k, n, Flank); } }
+    /// <summary>In her place, or led by the player.</summary>
+    public bool Settled => !Alive || this == One && TouchPad.Stick.magnitude > .25f || Flat(Spot - transform.position).magnitude < .8f;
+
+    // Only for checks (Plain): where the others stand around the leader.
     static readonly Vector2[] Spots = { new(0, 0), new(1.3f, -.5f), new(-1.2f, .7f), new(-2.3f, -.5f), new(2.3f, .8f), new(-3.2f, .6f), new(.5f, 1.3f) };
 
     void Update()
@@ -366,20 +372,32 @@ public class Hero : Fighter
         Safe = answering || casting;
         if (guard >= 0) { guard += dt; if (guard > DomeTime) guard = -1; }
 
-        if ((look_ -= dt) < 0 || !chosen || !chosen.Alive) { look_ = .4f; var old = chosen; chosen = Pick(); if (chosen != old) { locked = false; if (!old || !old.Alive) breath = 0; } }          // a new opponent: run there first, and at once if the last one fell
-        var foe = chosen; var to = foe ? Flat(foe.transform.position - transform.position) : Vector3.zero; float far = to.magnitude;
         // The stick leads the leader; everybody else goes where the class wants to be.
-        var stick = leads ? TouchPad.Stick : Vector2.zero; bool led = stick.magnitude > .25f; float keep = Kit.Far ? Kit.reach * .86f : 2.1f; var dir = Vector3.zero; var step = Vector3.zero;
+        var stick = leads ? TouchPad.Stick : Vector2.zero; bool led = stick.magnitude > .25f, able = !led && !Plain && guard < 0 && !casting && !Stunned && Alive;
+        if (!Arena.Fighting) { Column = Formation.Of(Place, job); chosen = null; locked = false; look_ = 0; Calm(); }          // before the round everybody has a place in the team
+        if (Eager && Arena.Fighting) { Eager = false; if (able) Charge(); }
+        if (Dashing)
+        {
+            if (!able) Halt(); else if (Rush()) { Safe = true; idle = 0; return; }
+            running = .5f; next = breath = 0;
+        }
+        else if (able && move == null && StepIn()) { next = breath = 0; return; }
+
+        if (!Arena.Fighting) { }
+        else if ((look_ -= dt) < 0 || !chosen || !chosen.Alive) { look_ = .4f; var old = chosen; chosen = Pick(); if (chosen != old) { locked = false; if (!old || !old.Alive) breath = 0; } }          // a new opponent: run there first, and at once if the last one fell
+        var foe = chosen; var to = foe ? Flat(foe.transform.position - transform.position) : Vector3.zero; float far = to.magnitude;
+        float keep = Kit.Far ? Kit.reach * .86f : 2.1f; var dir = Vector3.zero; var step = Vector3.zero;
         bool thrower = foe is Foe { Thrower: true };
         if (led) { dir = TouchPad.World(stick) * Mathf.Max(.6f, stick.magnitude); locked = false; }
         else if (foe && !Plain | leads)
         {
-            if (Kit.Far) dir = Aloof(foe, keep);
+            if (Kit.Far) { dir = Aloof(foe, keep); if (dir == Vector3.zero) step = Kerb(Behind(foe, keep)); }
             else if (Plain) { if (far > keep) dir = to.normalized; }
+            else if (Holds(foe)) { locked = false; step = Kerb(Patrol()); }
             else if (!Lock(far, thrower ? 1.6f : keep, 2.9f)) dir = Past(to, foe);          // throwers draw back, so she goes closer before she stops running
             else { wide = Mathf.MoveTowards(wide, breath > 0 || next > .3f ? 1.75f : 1.5f, 1.6f * dt); step = Kerb(Circle(to, Spin, wide, 1.35f)); }
         }
-        else if (!leads && One && One.Alive) { var spot = One.transform.position + new Vector3(Spots[Place % 7].x, 0, Spots[Place % 7].y) * 1.0f; spot.z = Mathf.Clamp(spot.z, Front_ + .2f, Back - .2f); var gap = Flat(spot - transform.position); if (gap.magnitude > (current == "run" ? .15f : .7f)) dir = gap.normalized * Mathf.Clamp(gap.magnitude * 1.5f, .4f, 1); }          // never slower than the running legs can show
+        else if (!Plain || !leads && One && One.Alive) { var spot = Plain ? One.transform.position + new Vector3(Spots[Place % 7].x, 0, Spots[Place % 7].y) : Spot; spot.z = Mathf.Clamp(spot.z, Front_ + .2f, Back - .2f); var gap = Flat(spot - transform.position); if (gap.magnitude > (current == "run" ? .15f : .7f)) dir = gap.normalized * Mathf.Clamp(gap.magnitude * 1.5f, .4f, 1); }          // never slower than the running legs can show
         if (guard >= 0) dir = step = Vector3.zero;
         Turn(to, step != Vector3.zero); if (move == null) breath -= dt; bool free = Tick(dir * Kit.pace + step);
         if (!Alive || Stunned) { chain = 0; answering = false; if (job != Job.Assassin) casting = false; if (!Alive) { guard = -1; casting = asked = false; } return; }
@@ -419,7 +437,7 @@ public class Hero : Fighter
         if (dir.sqrMagnitude > .02f) { Head(dir); Play("run", .14f); running += dt; }
         else if (!won && Foe.Left == 0 && Foe.Seen) { won = true; cheer = 1.2f; Play("win", .2f); }
         else if (won && current == "win" && (cheer -= dt) > 0) { }
-        else { Face(foe ? to : Aim); Play(Foe.Left == 0 && Has("rest") ? "rest" : "idle", .26f); }         // relaxed as long as nobody is there to fight
+        else { Face(foe ? to : Plain ? Aim : Vector3.right); Play(Foe.Left == 0 && Has("rest") ? "rest" : "idle", .26f); }         // relaxed as long as nobody is there to fight
         if (dir.sqrMagnitude > .02f || Foe.Left > 0) won = false;
     }
 

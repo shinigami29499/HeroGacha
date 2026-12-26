@@ -1,7 +1,7 @@
 using UnityEngine;
 
-/// <summary>A simple enemy: walk up, circle, warn, strike.</summary>
-public class Foe : Fighter
+/// <summary>A simple enemy: walk up, circle, warn, strike. Some have a class (job) and do what it does in the team.</summary>
+public class Foe : Ranked
 {
     public static int Left;
     public static bool Seen;
@@ -24,15 +24,25 @@ public class Foe : Fighter
     protected override Color Tone => new(.05f, .75f, .68f);
     public static float Hard = 1, Fury = 1; public bool Giant { get; set; }       // how much health and how much damage this round brings
 
-    Hero prey; float look_;                           // whom it is after
+    Hero prey;                                        // whom it is after
     public Hero Prey => prey;
+    public Job job = Job.Warrior;
+    /// <summary>A real warrior, who breaks up dashes. The plain ones only fight like him.</summary>
+    public bool Drilled;
+    /// <summary>Has a class that the player should see.</summary>
+    public bool Marked => job != Job.Warrior || Drilled;
+    public override Job Class => job; public override Fighter Against => prey; protected override float Flank => 1; protected override bool Watchful => Drilled;
     /// <summary>Fights from afar: keeps away and throws stars.</summary>
-    public bool Thrower;
-    /// <summary>Everybody looks for an own opponent: near, not yet taken by others, best the one who is after this one too. A knight draws them on.</summary>
+    public bool Thrower => job == Job.Ranger;
+    /// <summary>Its place in the team while the round has not begun yet.</summary>
+    public Vector3 Spot;
+    public const float March = 4.2f;                  // metres a second it goes there
+    public bool Settled => !Alive || Flat(Spot - transform.position).magnitude < .5f;
+    /// <summary>Everybody looks for an own opponent: near, not yet taken by others, best the one who is after this one too. A knight draws them on. A duel and, for throwers, a knight whom nobody fights come first.</summary>
     Hero Pick()
     {
-        Hero best = null; float least = 1e9f;
-        foreach (var h in Hero.Team) if (h.Alive) { float v = Flat(h.transform.position - transform.position).magnitude - (h.job == Job.Knight ? 2.4f : 0) - (h == prey ? 1.5f : 0) - (h.Chosen == this ? 1.2f : 0); foreach (var f in All) if (f != this && f is Foe o && o.Alive && o.prey == h) v += 1.1f; if (v < least) { least = v; best = h; } }
+        if (Rival is Hero rival) return rival; if (Must is Hero knight) return knight; Hero best = null; float least = 1e9f;
+        foreach (var h in Hero.Team) if (h.Alive) { float v = Flat(h.transform.position - transform.position).magnitude - (h.job == Job.Knight ? 2.4f : 0) - (h == prey ? 1.5f : 0) - (h.Chosen == this ? 1.2f : 0); foreach (var f in All) if (f != this && f is Foe o && o.Alive && o.prey == h) v += 1.1f; v += Taste(h); if (v < least) { least = v; best = h; } }
         return best ? best : prey ? prey : Hero.One;
     }
 
@@ -113,13 +123,23 @@ public class Foe : Fighter
             if (gone >= 1) Destroy(gameObject);
             return;
         }
+        if (Stunned) guard = 0;
+        if (guard > 0) { Halt(); Safe = false; if (Tick(Vector3.zero)) body.speed = .05f; return; }
+        if (!Arena.Fighting)
+        {
+            // The team comes in and takes its places; the fight begins when they stand.
+            prey = null; locked = outer = false; look_ = 0; Calm(); var gap = Flat(Spot - transform.position); bool go = gap.magnitude > (current == "run" ? .12f : .5f);
+            if (!Tick(go ? gap.normalized * Mathf.Clamp(gap.magnitude * 6, 2, March) : Vector3.zero)) return;
+            if (go) { Head(gap); Play("run", .15f); } else { Face(Vector3.left); Play("idle", .15f); } return;
+        }
+        Safe = false; if (Eager) { Eager = false; if (!Stunned) Charge(); }
+        if (Dashing) { if (Rush()) { Safe = true; return; } wait = .1f; }
+        else if (!Stunned && move == null && StepIn()) { wait = .1f; return; }
         if ((look_ -= Time.deltaTime) < 0 || !prey || !prey.Alive) { look_ = Random.Range(.5f, .9f); var old = prey; prey = Pick(); if (prey != old && !Thrower) locked = outer = false; }          // a new opponent: run there first
         var hero = prey; if (!hero) return;
         var to = Flat(hero.transform.position - transform.position);
         float far = to.magnitude;
         var walk = Vector3.zero; bool runs = false;
-        if (Stunned) guard = 0;
-        if (guard > 0) { if (Tick(Vector3.zero)) body.speed = .05f; return; }
         if (hero.Alive && !Stunned && move == null)
         {
             // A step away while waiting, close only to strike. Several around one hero spread out; the third and later ones wait in a second ring.
@@ -137,13 +157,14 @@ public class Foe : Fighter
                 walk = Kerb(Aloof(hero, 5.4f) * 3.1f); float fast = walk.magnitude; var aside = Vector3.Cross(Vector3.up, way) * turn;
                 if ((change -= Time.deltaTime) < 0 && locked != fast < (locked ? 2 : 1.3f)) { locked = !locked; change = locked ? .7f : .5f; }
                 if (runs = !locked) { if (fast > .3f) flee = walk / fast; flee = Kerb(flee); flee = flee.magnitude > .1f ? flee.normalized : aside; walk = Past(flee * 2, null) * Mathf.Max(2.2f, fast); }
-                else walk = fast > .3f ? Vector3.ClampMagnitude(walk, Stride) : Kerb(aside * .9f);
+                else walk = fast > .3f ? Vector3.ClampMagnitude(walk, Stride) : Kerb(Vector3.ClampMagnitude(aside * .9f + Behind(hero, 5.4f), Stride));
             }
+            else if (Holds(hero)) { locked = false; walk = Kerb(Patrol()); }
             else
             {
                 bool back = ahead > 1 && hero.Chosen != this; if (back == outer) change = .35f; else if ((change -= Time.deltaTime) < 0) { outer = back; change = .35f; }          // the one she fights never draws back into the second ring
                 float keep = outer ? 3.15f : wait > .35f ? 2.05f : 1.55f; runs = !Lock(far, outer ? 3.4f : 2.3f, outer ? 4.2f : 3.1f);
-                ring = runs ? keep : Mathf.MoveTowards(ring, keep, 1.6f * Time.deltaTime); walk = runs ? Past(to, hero) * 3.6f : Kerb(Circle(to, spin, ring, 1.15f));
+                ring = runs ? keep : Mathf.MoveTowards(ring, keep, 1.6f * Time.deltaTime); walk = runs ? Past(to, hero) * (job == Job.Assassin ? 4.6f : 3.6f) : Kerb(Circle(to, spin, ring, 1.15f));
             }
             if (runs) Head(walk); else Face(to);
         }

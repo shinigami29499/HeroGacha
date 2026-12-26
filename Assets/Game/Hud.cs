@@ -70,7 +70,7 @@ public class Hud : MonoBehaviour
     /// <summary>One skill in a block: its picture, grey and dark as long as it waits.</summary>
     class Slot { public Slab art, dark, line, glow, tag; public Figure wait; public bool ready = true; }
     class Block { public Hero who; public RectTransform at; public Slab face, life, late, mana, line, glow, veil; public Toll toll; public Figure health, magic; public Text most, fallen; public Slot skill, great; public bool leads = true; public float heat; public int hp = -1, mp = -1; }
-    class Bar { public RectTransform at; public Slab life, late, mana, trough, stun; public Figure number; public Fighter who; public Toll toll; public CanvasGroup fade, held; public int seen; }
+    class Bar { public RectTransform at; public Slab life, late, mana, trough, stun, sign, disc; public Figure number; public Fighter who; public Toll toll; public CanvasGroup fade, held; public int seen; }
     /// <summary>The end of a health bar that burn and poison will still take, each in its own colour. It grows softly and shrinks with the damage.</summary>
     class Toll
     {
@@ -91,7 +91,7 @@ public class Hud : MonoBehaviour
 
     RectTransform row; readonly List<Block> blocks = new(); readonly List<Bar> bars = new(); readonly List<Rising> risers = new(); readonly Dictionary<Text, int> numbers = new();
     readonly Slab[] nodes = new Slab[5]; Slab giant, autoSign, autoGlow, callFace, menuBack, endBack; Figure round, pace, bigRound, endRound, menuRound, menuBest; Text left, best, small, callName, callWho, endBest;
-    RectTransform fight, over, menu, book, end, call, big; CanvasGroup bigFade; Transform pages; RenderTexture blur; float callTime, ended, tally; Hero called;
+    RectTransform fight, over, menu, book, team, end, call, big; CanvasGroup bigFade; Transform pages; RenderTexture blur; float callTime, ended, tally; Hero called;
 
     void Awake()
     {
@@ -139,7 +139,7 @@ public class Hud : MonoBehaviour
             var h = Hero.Team[i]; var b = new Block { who = h }; blocks.Add(b); b.at = At(row, i * (w + gap), 0, w, high);
             var face = At(b.at, 0, 0, fw, high); places["face" + i] = face; b.glow = Flat(At(face, 0, 0, fw, high), A(Fire, .9f)).Round(10).Soft(24); Flat(At(face, 0, 0, fw, high), new Color(.46f, .15f, .13f)).Round(10).Foot(new Color(.10f, .04f, .07f));
             b.face = Draw(At(face, 0, 0, fw, high), faces, Cut(Face(i), fw / high), Color.white).Round(10); var fade = Flat(At(face, 0, high - 84, fw, 84), A(Night, 0)).Foot(A(Night, .95f)).Round(10); fade.free = true; Edge(face, 10, Fire);
-            Number(At(face, 20, 12, 40, 32), (i + 1).ToString(), White); Flat(At(face, 20, 49, 19, 3), White); Word(At(face, 22, high - 42, 80, 32), "Lin", 27, White, thick: true); Flat(At(face, fw - 36, high - 38, 26, 26), A(Night, .9f)).Round(5); Sign(At(face, fw - 34, high - 36, 22, 22), "warrior", White);
+            Number(At(face, 20, 12, 40, 32), (i + 1).ToString(), White); Flat(At(face, 20, 49, 19, 3), White); Word(At(face, 22, high - 42, 80, 32), "Lin", 27, White, thick: true); Flat(At(face, fw - 36, high - 38, 26, 26), A(Night, .9f)).Round(5); Sign(At(face, fw - 34, high - 36, 22, 22), Names[(int)h.job], White);
             b.line = Flat(At(face, 0, 0, fw, high), White).Round(10); b.line.line = 3; OnTap(Flat(At(face, 0, 0, fw, high), Clear), () => Hero.One = h.Alive ? h : Hero.One);
             b.health = Number(At(b.at, right, 2, 90, 23), "", White); b.most = Word(At(b.at, right + 54, 4, 70, 22), "/" + Mathf.RoundToInt(h.maxHealth), 18, Dim); b.magic = Number(At(b.at, w - 80, 7, 80, 17), "", Sky, 1);
             Flat(At(b.at, right, 31, rest, 10), A(Night, .85f)); b.late = Flat(At(b.at, right, 31, rest, 10), new Color(1, .42f, .36f)); b.life = Flat(At(b.at, right, 31, rest, 10), new Color(.45f, .95f, .42f)).Far(new Color(.22f, .86f, .66f)); b.toll = Segments(b.at, right, 31, rest, 10);
@@ -167,15 +167,15 @@ public class Hud : MonoBehaviour
     public static void Choose(Hero h) { if (h && h.Alive) Hero.One = h; }
 
     /// <summary>The back key: into the menu, out of a page.</summary>
-    public static void Back() { if (!one || one.end && one.end.gameObject.activeSelf) return; Open(Fx.Paused ? one.book && one.book.gameObject.activeSelf ? "pause" : "" : "pause"); }
+    public static void Back() { if (!one || one.end && one.end.gameObject.activeSelf) return; Open(one.team && one.team.gameObject.activeSelf ? "heroes" : one.book && one.book.gameObject.activeSelf || !Fx.Paused ? "pause" : ""); }
 
-    /// <summary>Shows a page: "pause", "heroes", "end" or none.</summary>
+    /// <summary>Shows a page: "pause", "heroes", "team", "end" or none.</summary>
     public static void Open(string what)
     {
-        if (!one) return; var h = one; if (what is "pause" or "end" && !(h.book && h.book.gameObject.activeSelf)) h.Blur(); if (what == "pause" && !h.menu) h.Menu(); if (what == "heroes" && !h.book) h.Book(); if (what == "end" && !h.end) h.End();
+        if (!one) return; var h = one; if (what is "pause" or "end" && !(h.book && h.book.gameObject.activeSelf)) h.Blur(); if (what == "pause" && !h.menu) h.Menu(); if (what == "heroes" && !h.book) h.Book(); if (what == "team") h.Positions(); if (what == "end" && !h.end) h.End();
         if (what == "pause") { h.menuRound.Text = Mathf.Max(1, Arena.Round).ToString(); h.menuBest.Text = Mathf.Max(1, Arena.Best).ToString(); }
-        if (h.menu) h.menu.gameObject.SetActive(what == "pause"); if (h.book) h.book.gameObject.SetActive(what == "heroes"); if (h.end) h.end.gameObject.SetActive(what == "end");
-        Fx.Paused = what is "pause" or "heroes"; h.fight.parent.gameObject.SetActive(what == "");
+        if (h.menu) h.menu.gameObject.SetActive(what == "pause"); if (h.book) h.book.gameObject.SetActive(what == "heroes"); if (h.team) h.team.gameObject.SetActive(what == "team"); if (h.end) h.end.gameObject.SetActive(what == "end");
+        Fx.Paused = what is "pause" or "heroes" or "team"; h.fight.parent.gameObject.SetActive(what == "");
     }
 
     /// <summary>One small picture of the fight, made soft; it lies behind the pages.</summary>
@@ -190,7 +190,7 @@ public class Hud : MonoBehaviour
     void Update()
     {
         if (Hero.Team.Count == 0) return; if (blocks.Count == 0) Blocks();
-        float dt = Time.unscaledDeltaTime, beat = .5f + .5f * Mathf.Sin(Time.unscaledTime * 6); var lead = Hero.One; if (!lead) return;
+        float dt = Time.unscaledDeltaTime, beat = .5f + .5f * Mathf.Sin(Time.unscaledTime * 6); var lead = Hero.One; if (!lead) return; if (team && team.gameObject.activeSelf) Glide(dt);
         if (fight.gameObject.activeInHierarchy)
         {
             int now = Mathf.Max(1, Arena.Round), step = (now - 1) % 5; round.Text = now.ToString(); Say(left, Foe.Left + Arena.Coming, "Enemies  "); Say(best, Arena.Best, "Best  "); autoSign.color = Hero.Auto ? White : A(White, .5f); autoGlow.enabled = Hero.Auto; pace.Text = Fx.Speed > 1 ? "x2" : "x1"; pace.color = Fx.Speed > 1 ? Sky : A(White, .6f);
@@ -236,6 +236,7 @@ public class Hud : MonoBehaviour
     {
         var r = Box(over, Vector2.zero, 0, 0, 100, 9); var b = new Bar { at = r, fade = r.gameObject.AddComponent<CanvasGroup>(), trough = Flat(At(r, -1.5f, -1.5f, 103, 12), A(Night, .85f)) }; b.late = Flat(At(r, 0, 0, 100, 9), White); b.life = Flat(At(r, 0, 0, 100, 9), White); b.toll = Segments(r, 0, 0, 100, 9);
         b.mana = Flat(At(r, 0, 11, 100, 4), Sky); b.number = Number(Box(r, new Vector2(0, .5f), -8, -1, 20, 22, new Vector2(1, .5f)), "", White, 1);
+        b.disc = Flat(At(r, -42, -13, 36, 36), A(Night, .82f)).Round(18); b.sign = Sign(At(r, -37, -8, 26, 26), "warrior", White);          // enemies: the class
         // The stun: a bar of its own above the health, a star beside it.
         var c = At(r, 0, -11, 100, 6); b.held = c.gameObject.AddComponent<CanvasGroup>(); Flat(At(c, -1.5f, -1.5f, 103, 9), A(Night, .85f)); b.stun = Flat(At(c, 0, 0, 100, 6), Daze).Far(new Color(1, .95f, .66f)); Flat(At(c, 104, -9, 24, 24), A(Night, .7f)).Round(12); Draw(At(c, 107, -6.5f, 18, 17.5f), icons, Star, White); bars.Add(b); return b;
     }
@@ -247,12 +248,12 @@ public class Hud : MonoBehaviour
         foreach (var f in Fighter.All)
         {
             if (!f.Alive || f is Hero { Casting: true }) continue; var h = f as Hero; Bar b = null, idle = null; foreach (var x in bars) if (x.who == f) { b = x; break; } else if (!x.who) idle = x;
-            float left = f.StunLeft; bool want = h || f.Health < f.maxHealth || left > 0; if (b == null && !want) continue;          // unhurt enemies carry no bar, unless they are stunned
+            float left = f.StunLeft; bool role = f is Foe { Marked: true }, want = h || role || f.Health < f.maxHealth || left > 0; if (b == null && !want) continue;          // unhurt enemies carry no bar, unless they are stunned or have a class to show
             float up = f.transform.lossyScale.y * 1.62f; var s = cam.WorldToScreenPoint(f.transform.position + Vector3.up * up); if (s.z <= 0 || s.x < -60 || s.x > Screen.width + 60) continue;
             float v = f.Health / f.maxHealth;
             if (b == null)
             {
-                b = idle ?? NewBar(); b.who = f; b.late.Fill = v; b.toll.Clear(); b.fade.alpha = b.held.alpha = 0; b.held.gameObject.SetActive(false); b.mana.enabled = b.number.enabled = h; if (h) b.number.Text = (h.Place + 1).ToString();
+                b = idle ?? NewBar(); b.who = f; b.late.Fill = v; b.toll.Clear(); b.fade.alpha = b.held.alpha = 0; b.held.gameObject.SetActive(false); b.mana.enabled = b.number.enabled = h; if (h) b.number.Text = (h.Place + 1).ToString(); b.sign.enabled = b.disc.enabled = role; if (role) { b.sign.part = Cell(Names[(int)((Foe)f).job]); b.sign.SetVerticesDirty(); }
                 b.life.color = h ? new Color(.45f, .95f, .42f) : new Color(1, .27f, .38f); b.life.Far(h ? new Color(.22f, .86f, .66f) : new Color(.84f, .24f, .62f)); b.at.gameObject.SetActive(true);
             }
             Fade(b.fade, want, dt); if (!want && b.fade.alpha <= 0) continue; b.seen = now;
@@ -341,6 +342,7 @@ public class Hud : MonoBehaviour
     {
         var k = Kit.Of(Job.Warrior); book = Whole(pages, "Heroes"); Draw(Whole(book, "Ground"), page, new Rect(0, 0, 1, 1), Color.white).raycastTarget = true; var all = Box(book, Mid, 0, 0, 1920, 1080); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / 1920);
         var back = At(all, 40, 28, 118, 64); places["back"] = back; Flat(back, Ink).Round(8); Sign(At(back, 40, 13, 38, 38), "back", White); OnTap(Flat(At(back, 0, 0, 118, 64), Clear), () => Open("pause")); Word(At(all, 184, 28, 500, 64), "Heroes", 36, Ink, dark: false);
+        var where = At(all, 1470, 28, 380, 64); places["positions"] = where; Flat(where, Color.white).Round(32); Flat(At(where, 0, 0, 380, 64), Hair).Round(32).Line(1.5f); Sign(At(where, 30, 15, 34, 34), "melee", Fire); Word(At(where, 82, 0, 270, 64), "Team positions", 29, Ink, dark: false); OnTap(Flat(At(where, 0, 0, 380, 64), Clear), () => Open("team"));
         // The large card.
         const float W = 500, H = 866; var card = At(all, 70, 146, W, H); Flat(At(card, 0, 6, W, H), new Color(.1f, .1f, .18f, .4f)).Round(16).Soft(40); Flat(At(card, 0, 0, W, H), new Color(.80f, .82f, .86f)).Round(16).Foot(new Color(.40f, .16f, .15f)); var ghost = Number(At(card, 60, 60, W - 90, 330), "01", A(White, .38f), .5f);
         Draw(At(card, 0, H - 640, W, 640), faces, Cut(Face(0), W / 640f), Color.white).Round(16); Flat(At(card, 0, H - 260, W, 260), A(Night, 0)).Foot(A(Night, .92f)).Round(16).free = true; Edge(card, 20, Fire); Flat(At(card, -12, -12, W + 24, H + 24), A(Lead, .55f)).Round(26).Line(1.5f); Flat(At(card, 0, 0, W, H), A(Color.white, .9f)).Round(16).Line(4);
@@ -367,4 +369,91 @@ public class Hud : MonoBehaviour
         }
         void Head(float x, float y, string text, string sign, float w) { Sign(At(all, x, y + 6, 32, 32), sign, Ink); Word(At(all, x + 42, y, 300, 44), text, 27, Ink, thick: true, dark: false); Flat(At(all, x + 190, y + 22, w - 190, 1.5f), Hair); Flat(At(all, x + w - 40, y + 20, 40, 5), Lead); }
     }
+
+    // ---------------------------------------------------------------- team positions
+
+    class Card { public Hero who; public RectTransform at; public Slab line; public Vector2 goal; public bool held; }
+    class Lane { public Slab plate, line, sign; public Figure number; public Text name, who; }
+    readonly List<Card> cards = new(); readonly Lane[] lanes = new Lane[Formation.Columns + 1]; Card picked; Text advice, when;
+    const float LaneW = 380, LaneGap = 24, LaneY = 146, LaneH = 880, CardW = 340, CardH = 140;
+    /// <summary>Column 1 is on the right, next to the enemies, as in the fight.</summary>
+    static float LaneX(int column) => 500 + (Formation.Columns - column) * (LaneW + LaneGap);
+
+    /// <summary>Three columns seen as in the fight, the enemies on the right. Drag a hero into a column, or touch the hero and then the column.</summary>
+    void Positions()
+    {
+        if (!team)
+        {
+            team = Whole(pages, "Team"); Draw(Whole(team, "Ground"), page, new Rect(0, 0, 1, 1), Color.white).raycastTarget = true; var all = Box(team, Mid, 0, 0, 1920, 1080); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / 1920);
+            var back = At(all, 40, 28, 118, 64); places["teamback"] = back; Flat(back, Ink).Round(8); Sign(At(back, 40, 13, 38, 38), "back", White); OnTap(Flat(At(back, 0, 0, 118, 64), Clear), () => Open("heroes")); Word(At(all, 184, 28, 500, 64), "Team positions", 36, Ink, dark: false);
+            // What the rule is, and the answer to the last touch.
+            Rule(LaneY, "melee", "Melee", "Column 1 or 2"); Rule(LaneY + 118, "range", "Ranged and support", "Column 2 or 3");
+            advice = Word(At(all, 76, LaneY + 268, 380, 200), "", 28, Ink, TextAnchor.UpperLeft, dark: false, wrap: true); when = Word(At(all, 76, LaneY + LaneH - 80, 380, 80), "", 23, Lead, TextAnchor.LowerLeft, dark: false, wrap: true);
+            string[] names = { "", "Front", "Middle", "Back" }, whom = { "", "Melee", "Everybody", "Ranged, support" };
+            for (int i = 1; i <= Formation.Columns; i++)
+            {
+                int c = i; var r = At(all, LaneX(c), LaneY, LaneW, LaneH); places["column" + c] = At(r, 0, 0, LaneW, 104); var l = lanes[c] = new Lane { plate = Flat(At(r, 0, 0, LaneW, LaneH), Color.white).Round(14), line = Flat(At(r, 0, 0, LaneW, LaneH), Hair).Round(14) }; l.line.line = 1.5f;
+                l.number = Number(At(r, 28, 26, 60, 54), c.ToString(), Ink); l.name = Word(At(r, 86, 18, 220, 40), names[c], 30, Ink, thick: true, dark: false); l.who = Word(At(r, 86, 56, 240, 30), whom[c], 22, Lead, dark: false); l.sign = Sign(At(r, LaneW - 66, 32, 38, 38), "lock", Lead); Flat(At(r, 24, 103, LaneW - 48, 1.5f), Hair);
+                OnTap(Flat(At(r, 0, 0, LaneW, LaneH), Clear), () => { if (picked == null) advice.text = "First touch a hero."; else Send(picked, c); });
+            }
+            // Where the enemies are.
+            var foes = At(all, LaneX(1) + LaneW + LaneGap, LaneY, 138, LaneH); Flat(foes, new Color(.80f, .81f, .84f)).Round(14); Sign(At(foes, 41, LaneH / 2 - 62, 56, 56), "skull", Ink); Word(At(foes, 0, LaneH / 2 + 6, 138, 40), "Enemies", 25, Ink, TextAnchor.MiddleCenter, dark: false);
+            for (int i = 0; i < Hero.Team.Count; i++)
+            {
+                var h = Hero.Team[i]; var r = At(all, 0, 0, CardW, CardH); places["card" + i] = r; var k = new Card { who = h, at = r }; cards.Add(k); Flat(At(r, 0, 5, CardW, CardH), new Color(.1f, .1f, .18f, .35f)).Round(12).Soft(18); Flat(At(r, 0, 0, CardW, CardH), new Color(.16f, .10f, .13f)).Round(12);
+                Draw(At(r, 10, 0, 118, CardH), faces, Cut(Face(i), 118 / CardH), Color.white); Edge(r, 11, Fire); Number(At(r, 148, 20, 40, 32), (i + 1).ToString(), White); Word(At(r, 184, 14, 140, 42), "Lin", 33, White, thick: true); Sign(At(r, 148, 78, 34, 34), Names[(int)h.job], Gold); Word(At(r, 192, 74, 140, 42), h.Kit.Name, 25, Dim);
+                k.line = Flat(At(r, 0, 0, CardW, CardH), White).Round(12); var glass = Flat(At(r, 0, 0, CardW, CardH), Clear); OnTap(glass, () => Pick(k)); var grip = glass.gameObject.AddComponent<Grip>(); grip.board = all; grip.moved = at => { k.held = true; k.at.SetAsLastSibling(); k.at.anchoredPosition = at + new Vector2(-CardW / 2, CardH / 2); }; grip.dropped = () => Drop(k);
+            }
+            void Rule(float y, string sign, string text, string more) { var r = At(all, 70, y, 390, 100); Flat(r, A(Color.white, .75f)).Round(8); Flat(At(r, 20, 22, 56, 56), Ink).Round(8); Sign(At(r, 29, 31, 38, 38), sign, White); Word(At(r, 94, 14, 290, 38), text, 27, Ink, thick: true, dark: false); Word(At(r, 94, 52, 290, 32), more, 24, Lead, dark: false); }
+        }
+        Pick(null); when.text = Arena.Fighting ? "Changes count from the next round." : "Your heroes go there at once."; Settle(); foreach (var k in cards) { k.held = false; k.at.anchoredPosition = k.goal; }
+    }
+
+    /// <summary>This hero is meant. Columns the class may not take turn grey and show a lock.</summary>
+    void Pick(Card k)
+    {
+        picked = k; foreach (var x in cards) { bool on = x == k; x.line.color = on ? Fire : A(White, .30f); x.line.line = on ? 5 : 2; x.line.SetVerticesDirty(); }
+        for (int c = 1; c <= Formation.Columns; c++)
+        {
+            bool open = k == null || Formation.Allowed(k.who.job, c), good = open && k != null; var l = lanes[c]; l.plate.color = open ? A(Color.white, .85f) : new Color(.70f, .715f, .745f); l.line.color = good ? Fire : Hair; l.line.line = good ? 3 : 1.5f; l.line.SetVerticesDirty(); l.sign.enabled = !open; l.number.color = l.name.color = open ? Ink : A(Ink, .40f); l.who.color = open ? Lead : A(Lead, .55f);
+        }
+        advice.text = k == null ? "Drag a hero into a column. Or touch the hero, then the column." : "Now choose a column for " + Title(k) + ".";
+    }
+    static string Title(Card k) => "Lin " + (k.who.Place + 1);
+
+    void Send(Card k, int column)
+    {
+        bool was = Formation.Of(k.who.Place, k.who.job) == column, done = Formation.Put(k.who.Place, k.who.job, column); Settle();
+        advice.text = !done ? k.who.Kit.Far ? "Ranged and support heroes never stand in front." : "Melee heroes never stand in the back." : was ? Title(k) + " stays in column " + column + "." : Title(k) + " now stands in column " + column + ".";
+    }
+
+    /// <summary>The finger lets go: the column under the middle of the card counts, else the card goes back.</summary>
+    void Drop(Card k)
+    {
+        if (!k.held) return; k.held = false; float x = k.at.anchoredPosition.x + CardW / 2;
+        for (int c = 1; c <= Formation.Columns; c++) if (x >= LaneX(c) - LaneGap / 2 && x < LaneX(c) + LaneW + LaneGap / 2) { Send(k, c); return; }
+    }
+
+    /// <summary>Whoever shares a column is spread evenly, in the same order as on the court.</summary>
+    void Settle()
+    {
+        for (int c = 1; c <= Formation.Columns; c++)
+        {
+            int n = 0, i = 0; foreach (var k in cards) if (Formation.Of(k.who.Place, k.who.job) == c) n++; float room = Mathf.Min(CardH + 40, (LaneH - 124 - CardH) / Mathf.Max(1, n - 1)), mid = LaneY + 104 + (LaneH - 104) / 2;
+            foreach (var k in cards) if (Formation.Of(k.who.Place, k.who.job) == c) k.goal = new Vector2(LaneX(c) + (LaneW - CardW) / 2, -(mid + (i++ - (n - 1) / 2f) * room - CardH / 2));
+        }
+    }
+    void Glide(float dt) { foreach (var k in cards) if (!k.held && k.at.anchoredPosition != k.goal) { var p = Vector2.Lerp(k.at.anchoredPosition, k.goal, 1 - Mathf.Exp(-14 * dt)); k.at.anchoredPosition = (p - k.goal).sqrMagnitude < .2f ? k.goal : p; } }
+}
+
+/// <summary>Something a finger can carry over a page. moved: where the finger is, measured from the upper left corner of the board.</summary>
+public class Grip : MonoBehaviour, IDragHandler, IPointerUpHandler
+{
+    public RectTransform board; public Action<Vector2> moved; public Action dropped; int id = int.MinValue;
+    public void OnDrag(PointerEventData e)
+    {
+        if (id == int.MinValue) id = e.pointerId; if (id != e.pointerId || !RectTransformUtility.ScreenPointToLocalPointInRectangle(board, e.position, null, out var p)) return; var r = board.rect; moved(new Vector2(p.x - r.xMin, p.y - r.yMax));
+    }
+    public void OnPointerUp(PointerEventData e) { if (e.pointerId == id) { id = int.MinValue; dropped(); } }
+    void OnDisable() => id = int.MinValue;          // the page was closed: nothing was dropped
 }

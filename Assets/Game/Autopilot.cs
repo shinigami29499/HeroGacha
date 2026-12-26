@@ -131,9 +131,76 @@ public class Autopilot : MonoBehaviour
         }
         log.WriteLine($"stuck in a blow {stuck}, standing idle {idles}, after {pauses} pauses"); watch.Tell(log); log.WriteLine($"fallen bodies {bodies}, dragged at most {dragged:0.00} m"); Weather.Set(own); log.WriteLine($"lightning {Weather.Strikes}, enemies hit {Weather.Hits}, heroes hit {Weather.Burnt}"); log.WriteLine($"throwers stay {farSum / Mathf.Max(1, farN):0.0} m away, the others {nearSum / Mathf.Max(1, nearN):0.0} m"); log.WriteLine($"end: round {Arena.Round}, beaten {Hero.Beaten}, {Time.time:0} s of play"); Arena.Forget(before); Hud.SetAuto(auto); Fx.Speed = speed; Time.captureFramerate = 0;
         if (Hero.Beaten) { for (float t = 0; t < 2.6f; t += Time.unscaledDeltaTime) yield return null; yield return Shot("end"); s = At("again"); yield return null; yield return null; yield return null; log.WriteLine($"{s}, round {Arena.Round}, heroes {Hero.Team.Count}, alive {!Hero.Beaten}"); }
+        yield return Columns(log, At, Shot, before);
         File.WriteAllText(folder + "/log.txt", log.ToString());
     }
     const int late = 12;
+
+    /// <summary>The three columns: the rule, the page, the places at the start of a round, and with a mixed team what every class does. The fight of the mixed team lasts less than 10 s; what was saved before is put back at the end.</summary>
+    IEnumerator Columns(StringWriter log, Func<string, string> touch, Func<string, IEnumerator> shot, int best)
+    {
+        static string Say(bool ok) => ok ? "ok" : "WRONG"; static float Gap(Fighter a, Fighter b) { var d = a.transform.position - b.transform.position; d.y = 0; return d.magnitude; }
+        // The rule, written down once more by hand.
+        (Job job, string may, int usual)[] rule = { (Job.Warrior, "12", 1), (Job.Knight, "12", 1), (Job.Assassin, "12", 2), (Job.Mage, "23", 3), (Job.Ranger, "23", 3), (Job.Healer, "23", 3), (Job.Supporter, "23", 3) };
+        foreach (var (job, may, usual) in rule) { string got = ""; for (int c = 0; c < 5; c++) if (Formation.Allowed(job, c)) got += c; log.WriteLine($"columns {job}: may stand in {got}, usually {Formation.Usual(job)} {Say(got == may && Formation.Usual(job) == usual)}"); }
+        var saved = Formation.Saved(); bool auto = Hero.Auto; float speed = Fx.Speed; int sky = Weather.Kind; Hero.Auto = false; Fx.Speed = 1; Time.captureFramerate = 60; Formation.Restore(new int[5]); Arena.Mixed = true; Arena.Restart(); for (int i = 0; i < 6; i++) yield return null;
+        Weather.Set(0); int Stands(int i) => Formation.Of(i, Hero.Team[i].job);
+
+        // The page. Team: knight, warrior, assassin, mage, healer.
+        touch("pause"); yield return null; touch("heroes"); yield return null; log.WriteLine($"columns page: {touch("positions")}, paused {Fx.Paused} {Say(Fx.Paused)}"); yield return null; yield return null;
+        void Try(int hero, int column, int want) { string a = touch("card" + hero), b = touch("column" + column); log.WriteLine($"columns page, touch {Hero.Team[hero].job} to {column}: {a}, {b}, stands in {Stands(hero)} {Say(Stands(hero) == want)}"); }
+        Try(0, 3, 1); Try(3, 1, 3); Try(0, 2, 2); for (int i = 0; i < 40; i++) yield return null;
+        IEnumerator Drag(int hero, int column, int want)
+        {
+            var events = UnityEngine.EventSystems.EventSystem.current; var from = Hud.Where("card" + hero); var to = Hud.Where("column" + column); var e = new UnityEngine.EventSystems.PointerEventData(events) { position = from, pointerId = 1 }; var hits = new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>(); events.RaycastAll(e, hits);
+            var on = hits.Count > 0 ? UnityEngine.EventSystems.ExecuteEvents.ExecuteHierarchy(hits[0].gameObject, e, UnityEngine.EventSystems.ExecuteEvents.pointerDownHandler) : null; if (!on) { log.WriteLine($"columns page, drag {Hero.Team[hero].job}: WRONG, nothing to hold"); yield break; }
+            for (int i = 1; i <= 10; i++) { e.position = Vector2.Lerp(from, to, i / 10f); UnityEngine.EventSystems.ExecuteEvents.Execute(on, e, UnityEngine.EventSystems.ExecuteEvents.dragHandler); yield return null; }
+            float off = (Hud.Where("card" + hero) - to).magnitude; UnityEngine.EventSystems.ExecuteEvents.Execute(on, e, UnityEngine.EventSystems.ExecuteEvents.pointerUpHandler); log.WriteLine($"columns page, drag {Hero.Team[hero].job} to {column}: card {off:0} points from the finger {Say(off < 5)}, stands in {Stands(hero)} {Say(Stands(hero) == want)}"); for (int i = 0; i < 40; i++) yield return null;
+        }
+        yield return Drag(3, 2, 2); yield return Drag(4, 1, 3); yield return Drag(1, 2, 2); touch("card3"); yield return shot("team0");
+        touch("teamback"); yield return null; touch("back"); yield return null; touch("resume"); yield return null; log.WriteLine($"columns page closed, paused {Fx.Paused} {Say(!Fx.Paused)}");
+        // A new start keeps them; taking them back counts at once, because nobody fights yet.
+        Arena.Restart(); for (int i = 0; i < 6; i++) yield return null; string Now() => string.Join(" ", Hero.Team.ConvertAll(h => h.Column.ToString())); string kept = Now(); Formation.Restore(new int[5]); yield return null; yield return null; string reset = Now();
+        log.WriteLine($"columns after a new start: {kept} {Say(kept == "2 2 2 2 3")}, changed while nobody fights: {reset} {Say(reset == "1 1 2 3 3")}");
+
+        // The start of a round: everybody stands where the rule says.
+        Weather.Set(0); Arena.Jump(3); float wait = Time.time; while (!Arena.Fighting && Time.time - wait < 6) yield return null; if (!Arena.Fighting) log.WriteLine("columns: WRONG, the round does not begin");
+        float began = Time.time, worst = 0; bool right = true, sides = true; int seen = 0, all = 0; var text = ""; var cam = Camera.main;
+        foreach (var f in Fighter.All)
+        {
+            if (f is not Ranked r || !r.Alive) continue; var spot = r is Hero h ? h.Spot : ((Foe)r).Spot; var p = r.transform.position; float side = r is Hero ? -1 : 1; worst = Mathf.Max(worst, new Vector2(p.x - spot.x, p.z - spot.z).magnitude); right &= Formation.Allowed(r.Class, r.Column) && Mathf.Abs(spot.x - side * (Formation.Front + Formation.Step * (r.Column - 1))) < .01f; sides &= p.x * side > 0;
+            all++; var v = cam.WorldToViewportPoint(p + Vector3.up * .7f); if (v.x > 0 && v.x < 1 && v.y > 0 && v.y < 1) seen++; text += $" {(r is Hero ? "hero" : "enemy")} {r.Class} {r.Column} ({p.x:0.0} {p.z:0.0})";
+        }
+        log.WriteLine($"columns at the start of round {Arena.Round}: right column {Say(right)}, heroes left and enemies right {Say(sides)}, farthest from the place {worst:0.00} m {Say(worst < 1)}, in the picture {seen} of {all} {Say(seen == all)}:{text}");
+
+        // No enemy warrior is on guard, so the assassin of the heroes gets through; the warrior of the heroes stops the one of the enemies.
+        foreach (var f in Fighter.All) if (f is Foe x) x.Drilled = false;
+        string dash = null, stop = null; Ranked stopped = null; Ranked.Ended = (who, by) => { if (who is Hero) dash ??= by ? "WRONG, stopped by " + by.name : $"ok after {Time.time - began:0.00} s, {Who(who)}"; else { stop ??= by ? $"ok after {Time.time - began:0.00} s by {by.name}, stunned {who.Stunned}, both fight each other {(who.Rivals(by) ? "ok" : "WRONG")}" : "WRONG, it got through"; if (by) stopped = who; } };
+        string Who(Ranked who) { Ranked near = null; foreach (var f in Fighter.All) if (f is Foe x && x.Alive && (!near || Gap(x, who) < Gap(near, who))) near = x; return near ? $"nearest enemy {near.Class} of column {near.Column} {(near.Column == 3 ? "ok" : "WRONG")}" : "nobody there, WRONG"; }
+        // At the first look nobody fights a knight yet, so all who fight from afar must have chosen him.
+        yield return null; yield return null; int aims = 0, afar = 0; foreach (var f in Fighter.All) if (f is Ranked { Far: true, Alive: true } r) { afar++; if (r.Against is Ranked { Class: Job.Knight }) aims++; } log.WriteLine($"knight nobody fights, first look: {aims} of {afar} ranged choose him {Say(afar > 0 && aims == afar)}");
+        yield return shot("team1");
+        // Those who fight from afar: must they shoot at a knight, do they, and how far do they stay away?
+        float[] sum = new float[2], close = { 99, 99 }; int[] n = new int[2]; int forced = 0, broken = 0, free = 0, elsewhere = 0; bool pictured = false; var since = new System.Collections.Generic.Dictionary<Ranked, (Ranked must, float when)>();
+        while (Time.time - began < 7 && !Hero.Beaten && (Foe.Left > 0 || Arena.Coming > 0))
+        {
+            foreach (var f in Fighter.All)
+            {
+                if (f is not Ranked r || !r.Alive || !r.Far) continue; int side = r is Hero ? 0 : 1; float near = 99; foreach (var y in Fighter.All) if (y is Ranked { Alive: true } o && o.Class != Job.Assassin && y is Hero != f is Hero) near = Mathf.Min(near, Gap(f, y)); if (near < 90) { sum[side] += near; close[side] = Mathf.Min(close[side], near); n[side]++; }
+                var must = r.Must; if (!since.TryGetValue(r, out var was) || was.must != must) since[r] = was = (must, Time.time); if (r.Stunned || r.Dashing) { since[r] = (must, Time.time); continue; }
+                if (Time.time - was.when < 1) continue;          // they look around only now and then
+                if (must) { forced++; if (r.Against != must) broken++; }
+                else foreach (var y in Fighter.All) if (y is Ranked { Class: Job.Knight, Alive: true } k && y is Hero != f is Hero) { free++; if (r.Against != k) elsewhere++; break; }
+            }
+            if (stopped && !pictured) { pictured = true; for (int i = 0; i < 5; i++) yield return null; yield return shot("team2"); }
+            yield return null;
+        }
+        Ranked.Ended = null; log.WriteLine($"dash of the hero, no warrior near: {dash ?? "WRONG, none seen"}"); log.WriteLine($"dash of the enemy, a warrior near: {stop ?? "WRONG, none seen"}");
+        log.WriteLine($"knight nobody fights: ranged shoot at him in {forced - broken} of {forced} pictures {(forced == 0 ? "not seen" : Say(broken == 0))}; knight in a melee: {free} pictures of free choice, in {elsewhere} of them somebody else {(free == 0 ? "not seen" : "ok")}");
+        for (int i = 0; i < 2; i++) { float far = sum[i] / Mathf.Max(1, n[i]); log.WriteLine($"ranged {(i == 0 ? "heroes" : "enemies")} stay {far:0.0} m from the nearest opponent (assassins do not count, they come on purpose), at least {close[i]:0.0} m {(n[i] == 0 ? "not seen" : Say(far > 2.6f))}"); }
+        // Everything as it was: five times Lin and the places of the player.
+        Arena.Mixed = false; Formation.Restore(saved); Arena.Forget(best); Hud.SetAuto(auto); Fx.Speed = speed; Weather.Set(sky); Arena.Restart(); for (int i = 0; i < 6; i++) yield return null; log.WriteLine($"columns, back to the normal team: {string.Join(" ", Hero.Team.ConvertAll(h => h.job + " " + h.Column))} {Say(Hero.Team.Count == 5 && Hero.Team.TrueForAll(h => h.job == Job.Warrior))}"); Time.captureFramerate = 0;
+    }
 
     /// <summary>Light blows on heroes and enemies: what they do goes on. Enough of them, or a hard one, stop it. Others fight on meanwhile, so whoever is hit by somebody else in between is tried again.</summary>
     IEnumerator Flinches(StringWriter log, Func<string, IEnumerator> shot)
