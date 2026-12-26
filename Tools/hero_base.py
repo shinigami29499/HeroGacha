@@ -63,20 +63,55 @@ for o in (body, face):
         v.co = moved(v.co)
 
 def round_face():
-    """The shape key "Round": the short, round face of the chibi in the fight (Fighter.cs switches it on). The outline below the eyes goes towards half a circle."""
-    m, back = face.matrix_world.copy(), face.matrix_world.inverted(); base = face.data.shape_keys.key_blocks[0]; at = [m @ k.co for k in base.data]
+    """The owner's choice of 27 December 2026 ("B1 a"): below the eyes the outline is a circle with a small soft chin, no sharp cheek. Goes into the face itself and into every expression, the same in both builds."""
+    m, back = face.matrix_world.copy(), face.matrix_world.inverted(); keys = face.data.shape_keys.key_blocks; at = [m @ k.co for k in keys[0].data]
     ease = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1, max(0, (x - a) / (b - a))))
-    middle, chin = 1.530, min(p.z for p in at); wide = max(abs(p.x) for p in at if abs(p.z - middle) < .012); rows = np.linspace(chin, middle, 24)
-    now = np.array([max([abs(p.x) for p in at if abs(p.z - z) < .006] or [.01]) for z in rows]); low = chin + .010
-    want = np.array([wide * 1.03 * math.sqrt(max(.02, 1 - ((middle - z) / (middle - chin + .004)) ** 2)) for z in rows]); grow = np.clip(want / now, 1, 1.9)
-    for _ in range(3): grow[1:-1] = (grow[:-2] + 2 * grow[1:-1] + grow[2:]) / 4
-    print("ROUND chin", round(chin, 3), "half width", round(wide, 3), [round(float(x), 2) for x in grow[::4]])
-    key = face.shape_key_add(name="Round", from_mix=False)
-    for i, p in enumerate(at):
-        if p.z >= middle: continue
-        # mouth and nose keep their size, only cheeks and jaw fill up
-        g = 1 + (float(np.interp(p.z, rows, grow)) - 1) * .85 * ease(.012, .040, abs(p.x)); up = (middle - p.z) * .10
-        key.data[i].co = back @ Vector((p.x * g, p.y, p.z + up))
+    MIDDLE, HALF, FULL, SOFT, LONG, DOWN, OUT = 1.532, .101, 1.95, 1.78, 1.11, .005, .003             # widest height, half width, fullness of the cheeks, roundness, length of the lower face, chin down and forward
+    chin = min(p.z for p in at); skin = [p for p in face.data.polygons if "_Face_00_SKIN" in face.data.materials[p.material_index].name]
+    # corners that lie on each other count as one, so that no seam opens
+    one, spots, own = {}, [], {}
+    for i in sorted({i for p in skin for i in p.vertices}):
+        k = tuple(round(c, 5) for c in at[i])
+        if k not in one: one[k] = len(spots); spots.append(at[i])
+        own[i] = one[k]
+    count = {}
+    for p in skin:
+        for a, b in p.edge_keys:
+            e = tuple(sorted((own[a], own[b])))
+            if e[0] != e[1]: count[e] = count.get(e, 0) + 1
+    near = [[] for _ in spots]
+    for a, b in count: near[a].append(b); near[b].append(a)
+    rim = {i for e, n in count.items() if n == 1 for i in e}
+    ear = lambda p: ease(.0, .02, p.y) * ease(.092, .104, abs(p.x))
+    rows = np.arange(chin + .0005, 1.566, .002)
+    def outline(q):
+        """Half width of the face at every height, cut through its edges."""
+        wide = np.full(len(rows), .004)
+        for a, b in count:
+            u, v = sorted((q[a], q[b]), key=lambda p: p.z)
+            if max(u.y, v.y) > .01 or v.z - u.z < 1e-6: continue
+            for n in np.nonzero((rows >= u.z) & (rows <= v.z))[0]: wide[n] = max(wide[n], abs(u.lerp(v, (rows[n] - u.z) / (v.z - u.z)).x))
+        return wide
+    def widen(p, wide):
+        now = float(np.interp(p.z, rows, wide)); t = min(1, max(0, (MIDDLE - p.z) / (MIDDLE - chin))); want = max(.004, HALF * (1 - t ** FULL) ** (1 / SOFT))
+        return 1 + (want / now - 1) * ease(1.535, 1.518, p.z) * ease(.10, .95, abs(p.x) / now)
+    first = outline(spots)
+    def shaped(p):
+        if p.z > 1.545: return p.copy()
+        e = ear(p); g = 1 + (widen(p, first) - 1) * (1 - e * ease(1.47, 1.485, p.z)); d = max(0, MIDDLE - p.z)
+        c = math.exp(-(p.x / .024) ** 2) * ease(1.468, 1.448, p.z) * ease(.0, -.05, p.y)
+        return Vector((p.x * g, p.y - OUT * c, p.z - d * (LONG - 1) * (1 - e) + e * .35 * d - DOWN * c))
+    way = [shaped(p) - p for p in at]; new = [shaped(p) for p in spots]
+    # the few large faces of cheek and jaw made corners: the surface itself is smoothed there, mouth, nose, eyes and ears stay
+    soft = [0 if i in rim else ease(.034, .052, abs(p.x)) * ease(1.522, 1.506, p.z) * (1 - ear(p)) for i, p in enumerate(spots)]
+    for i in range(24):
+        new = [q if not s else q + (sum((new[j] for j in near[n]), Vector()) / len(near[n]) - q) * (.55 if i % 2 == 0 else -.45) * s for n, (q, s) in enumerate(zip(new, soft))]
+    for i, n in own.items(): way[i] = new[n] - at[i]
+    turn = back.to_3x3()
+    for k in keys:
+        for q, d in zip(k.data, way): q.co += turn @ d
+    for v, k in zip(face.data.vertices, keys[0].data): v.co = k.co
+    print("ROUND chin", round(min(q.z for q in new), 4), "half width", round(float(outline(new).max()), 4))
 round_face()
 
 MID, SIZE = Vector((0, .020, 1.588)), Vector((.127, .139, .131))
@@ -337,7 +372,9 @@ def cut(kept):
 # Sizes of the bones there; must be the same as in Assets/Game/Joints.cs (Wake).
 SIZES = {"C_Hips": .92, "C_Spine": .74, "C_Chest": .82, "C_UpperChest": .87, "C_Neck": .72, "C_Head": 1.28}
 for k in "LR": SIZES |= {f"{k}_Shoulder": .84, f"{k}_UpperArm": .78, f"{k}_LowerArm": .78, f"{k}_Hand": 1.02, f"{k}_UpperLeg": .68, f"{k}_LowerLeg": .68, f"{k}_Foot": .90}
-SIZES = {"J_Bip_" + k: v for k, v in SIZES.items()} | {"Hair_tail_0": .98} | {f"Hair_lock_front{i}_0": 1.02 if i < 3 else 1.08 for i in range(7)}
+LESS = .25                                             # less chibi (owner, 27 December 2026): so far do trunk and limbs go from the old short build towards the grown one; head, hands and hair stay
+def longer(v): return round(v + (1 - v) * LESS, 2)
+SIZES = {"J_Bip_" + k: v if k in ("C_Head", "L_Hand", "R_Hand") else longer(v) for k, v in SIZES.items()} | {"Hair_tail_0": .98} | {f"Hair_lock_front{i}_0": 1.02 if i < 3 else 1.08 for i in range(7)}
 
 def place(b):
     up = b.parent and SMALL[b.parent.name]; at = JOINT[b.name]; size = SIZES.get(b.name, up[1] if up else 1)
@@ -469,6 +506,32 @@ def both():
     # the fight body gets legs of its own (red_parts.py), closed and round
     bm = bmesh.new(); bm.from_mesh(simple.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if (mw @ f.calc_center_median()).z < .83 and abs((mw @ f.calc_center_median()).x) < .3], context="FACES"); bm.to_mesh(simple.data); bm.free()
     finish(body, "Full", False); finish(simple, "Body", True)
+
+HEADSIZE = .88                                        # owner, 27 December 2026: "12%" smaller than before, in both builds
+def smaller_head(k=HEADSIZE):
+    """Head, face and what sits on them shrink around the joint of the head; braid and long hair (Hair_tail) keep their length and only move along. Bones and all corners change alike, so the sizes in Joints.cs stay as they are. Call after both()."""
+    at = JOINT["J_Bip_C_Head"].copy(); less = Matrix.Translation(at) @ Matrix.Scale(k, 4) @ Matrix.Translation(-at); way = {}
+    def go(b, m):
+        if b.name.startswith("Hair_tail") and not b.parent.name.startswith("Hair_tail"): m = Matrix.Translation(less @ JOINT[b.name] - JOINT[b.name])
+        way[b.name] = m
+        for c in b.children: go(c, m)
+    go(rig.data.bones["J_Bip_C_Head"], less)
+    for one in (body, simple, face):
+        names = [g.name for g in one.vertex_groups]; m, back = one.matrix_world.copy(), one.matrix_world.inverted(); keys = one.data.shape_keys
+        for v in one.data.vertices:
+            w = [(names[g.group], g.weight) for g in v.groups if g.weight > 0]; total = sum(x for _, x in w)
+            if not any(n in way for n, _ in w): continue
+            own = Matrix(np.array(sum(np.array(way.get(n, Matrix.Identity(4))) * (x / total) for n, x in w)).tolist()); own = back @ own @ m
+            if keys:
+                for q in keys.key_blocks: q.data[v.index].co = own @ q.data[v.index].co
+            v.co = own @ v.co
+    bpy.ops.object.select_all(action="DESELECT"); bpy.context.view_layer.objects.active = rig; rig.select_set(True); bpy.ops.object.mode_set(mode="EDIT")
+    m, back = rig.matrix_world.copy(), rig.matrix_world.inverted(); new = {n: (back @ (w @ (m @ rig.data.edit_bones[n].head)), back @ (w @ (m @ rig.data.edit_bones[n].tail))) for n, w in way.items()}
+    for n in way: rig.data.edit_bones[n].use_connect = False
+    for n, (a, b) in new.items(): rig.data.edit_bones[n].head, rig.data.edit_bones[n].tail = a, b
+    bpy.ops.object.mode_set(mode="OBJECT")
+    for n, w in way.items(): JOINT[n] = w @ JOINT[n]
+    fight_build()
 
 def save(iris):
     """Lists, eyes and the FBX. iris(grey): colours of the eyes from their light and dark."""

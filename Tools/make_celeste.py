@@ -93,11 +93,11 @@ def kept(c, name):
 cut(kept)
 
 # sizes of her own bones in the fight, against the grown body; the same numbers must stand in Assets/Game/Joints.cs
-SIZES |= {f"Cloth_{n}_{c}_0": .74 for n in ("Front", "Back") for c in range(6)} | {f"Cloth_Cape_{c}_0": .80 for c in range(6)} | {f"Hair_tail_{k}_0": .90 for k in "LMR"} | {"Halo": 1.12, "Staff": .80} | {f"Tassel_tail_{k}_0": .80 for k in "LR"}
+SIZES |= {f"Cloth_{n}_{c}_0": longer(.74) for n in ("Front", "Back") for c in range(6)} | {f"Cloth_Cape_{c}_0": longer(.80) for c in range(6)} | {f"Hair_tail_{k}_0": .90 for k in "LMR"} | {"Halo": 1.12, "Staff": .80} | {f"Tassel_tail_{k}_0": longer(.80) for k in "LR"}
 SIZES = {n: v for n, v in SIZES.items() if n in JOINT}
 fight_build()
 exec(compile(open(os.path.join(here, "hero_view.py"), encoding="utf-8").read(), "hero_view.py", "exec"))
 def seen(one, low): return skinned(one, frame_of(REST, low))
-both()
+both(); smaller_head()
 save(lambda g: np.clip(np.where(g < .45, np.array([.70, .37, .71]) * (.45 + .55 * g / .45) + .03, np.array([.73, .40, .74]) + (g - .45) / .55 * np.array([.26, .50, .25])), 0, 1))
 exec(compile(open(os.path.join(here, "celeste_show.py"), encoding="utf-8").read(), "celeste_show.py", "exec"))
