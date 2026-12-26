@@ -11,7 +11,7 @@ Learned from Chaos Zero Nightmare (cards: the number first, one effect to a line
 1. Only the effect, 2 to 8 words: "Unable to act." Only a word with rules of its own, like burn, gets more, four short sentences at most.
 2. Never what one sees anyway: no stars, no bars, no colours.
 3. Never how long, how much or how likely. Never a hero or a skill. (A rule of the word itself may hold a number: 5 stacks become 1 level.)
-4. Do not explain the word with itself, and give no examples.
+4. Do not explain the word with itself, and give no examples. Another explained word inside it gets its mark, so that it has its colour: "Hits here are always [crit:critical]."
 5. A new word only if at least two skills could use it.
 
 **Skill text**: what is special here.
@@ -55,8 +55,10 @@ Damage is the usual number, before stacks and other bonuses. Percent of health i
 | `leech` | Life steal | | `weak` | Lowest health |
 | `revive` | Revive | | `pull` | Drag, to one point |
 | `more` | More damage | | `regen` | Healing, bit by bit |
-| `push` | Push away, nobody falls | | `point` | Weak point: always critical |
-| `barrier` | Barrier: absorbs damage | | | |
+| `push` | Push back, on the feet | | `point` | Weak point: always critical |
+| `barrier` | Barrier: absorbs damage | | `down` | Knockdown, to the ground |
+
+Knock away = push back + knockdown (owner, 27 December 2026). A skill that does only one of them uses only that word.
 
 Immune and invulnerable are two things. Always say to what somebody is immune: "immune to stuns".
 
@@ -79,7 +81,7 @@ Each icon shows the name and the explanation of its word (`Glossary.Of`). How st
 | Good: Barrier, with its strength | `barrier` | Fire Dome of Lin |
 | Good: Block | `block` | Fire Dome of knight and mage, Sanctuary |
 | Good: Invulnerable | `safe` | Unbroken Vow |
-| Good: Immune | `immune` | Fire Dome, to push and knock away |
+| Good: Immune | `immune` | Fire Dome, to push back and knockdown |
 | Good: Healing | `regen` | Fire Dome, Return to Light |
 
 No icon: mini stun, knock away and drag are over at once; Gentle Flame is always on.
