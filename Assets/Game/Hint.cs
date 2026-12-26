@@ -15,10 +15,12 @@ public class Hint : Graphic, IPointerDownHandler, IInitializePotentialDragHandle
 
     public const float Hold = .3f, Room = 44, Margin = 22; const float Finger = 66, Gap = 16;          // seconds; so far beside a word still counts as the word; the panel stays so far away from the edge; what a finger hides to each side; room to the panel
     int id = int.MinValue, group = -1; float held; Vector2 finger; bool open;
+    /// <summary>The page with the explanation is still there. When the page is made anew or the scene goes, somebody may still hold the old pane; then it opens nothing and says that it is clear.</summary>
+    public bool Whole => this && board && panel && fade;
     /// <summary>Nothing is open and nothing is fading any more.</summary>
-    public bool Clear => !open && fade.alpha == 0;
+    public bool Clear => !Whole || !open && fade.alpha == 0;
     /// <summary>The word that is explained now, or null; and where the panel is.</summary>
-    public string Shown => open ? words[Any(group)].id : null; public Rect Place { get; private set; }
+    public string Shown => Whole && open && Any(group) is >= 0 and var i ? words[i].id : null; public Rect Place { get; private set; }
 
     protected override void OnPopulateMesh(VertexHelper vh) => vh.Clear();
 
@@ -30,7 +32,7 @@ public class Hint : Graphic, IPointerDownHandler, IInitializePotentialDragHandle
     }
 
     Vector2 At(PointerEventData e) => On(e.position);
-    Vector2 On(Vector2 screen) { RectTransformUtility.ScreenPointToLocalPointInRectangle(board, screen, null, out var p); var r = board.rect; return new Vector2(p.x - r.xMin, r.yMax - p.y); }
+    Vector2 On(Vector2 screen) { if (!board) return default; RectTransformUtility.ScreenPointToLocalPointInRectangle(board, screen, null, out var p); var r = board.rect; return new Vector2(p.x - r.xMin, r.yMax - p.y); }
     /// <summary>The part of the glass that can be seen, without camera hole and round corners.</summary>
     public Rect View { get { var a = Screen.safeArea; Vector2 low = On(new Vector2(a.xMin, a.yMax)), far = On(new Vector2(a.xMax, a.yMin)); return Shrink(Rect.MinMaxRect(low.x, low.y, far.x, far.y)); } }
     public static Rect Shrink(Rect r) => Rect.MinMaxRect(r.xMin + Margin, r.yMin + Margin, r.xMax - Margin, r.yMax - Margin);
@@ -50,7 +52,7 @@ public class Hint : Graphic, IPointerDownHandler, IInitializePotentialDragHandle
 
     void Open()
     {
-        var word = Rect.zero; int n = 0; foreach (var l in lights) l.enabled = false;
+        if (!Whole || Any(group) < 0) { Close(); return; } var word = Rect.zero; int n = 0; foreach (var l in lights) l.enabled = false;
         foreach (var w in words)
         {
             if (w.group != group) continue; word = n == 0 ? w.at : Around(word, w.at);
@@ -72,7 +74,7 @@ public class Hint : Graphic, IPointerDownHandler, IInitializePotentialDragHandle
 
     void Update()
     {
-        float dt = Mathf.Min(Time.unscaledDeltaTime, .05f); if (id != int.MinValue && !open && group >= 0 && (held += dt) >= Hold) Open();
+        if (!Whole) return; float dt = Mathf.Min(Time.unscaledDeltaTime, .05f); if (id != int.MinValue && !open && group >= 0 && (held += dt) >= Hold) Open();
         float to = open ? 1 : 0; if (fade.alpha != to) { fade.alpha = Mathf.MoveTowards(fade.alpha, to, dt * 9); } if (!open && fade.alpha == 0 && panel.gameObject.activeSelf) panel.gameObject.SetActive(false);
     }
 }
