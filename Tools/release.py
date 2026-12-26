@@ -1,15 +1,15 @@
 """Ships a build to the phones. Only the main session runs it, on the tested and committed state of main:
     python Tools/release.py "What is new" ["another line" ...]
     python Tools/release.py --check         looks whether everything is there, builds nothing
-It builds that commit in a second, clean copy of the project, signs it, checks it, puts it where the server hands it out and only then writes the note that phones read.
-If anything fails, the phones hear nothing and the version stays. How it all fits together: RELEASE.md."""
-import ctypes, hashlib, json, os, re, secrets, shutil, subprocess, sys, time, urllib.request, zipfile
+It builds that commit in a second, clean copy of the project, signs it, checks it and puts it into the owner's Google Drive, from where they install it by hand.
+If anything fails, the version stays. How it all fits together: RELEASE.md."""
+import ctypes, hashlib, json, os, re, shutil, subprocess, sys, time, urllib.request, zipfile
 
 MAIN, COPY, PLACE, DRIVE = "E:/Project/HeroGacha", "E:/Project/HeroGacha-Build", "E:/Project/HeroGacha-Releases", "I:/My Drive/HeroGacha/App versions"
 # The same key as ShinigaCim: the test key of this PC. Its password is known to everybody ("android"), the file itself is what counts. Phones only take updates made with it, so a changed one is noticed here.
 KEY, FINGERPRINT = os.path.expanduser("~/.android/debug.keystore").replace("\\", "/"), "46f355ab8d09850619b06e23c9f5cee413a681b47dcb6cc4792b419aadb2a5cc"
-# The address of the note: hard to guess, in no list, not in the repository. Made by itself the first time.
-SERVER, LINK = "https://api.shinigami.id.vn/api/hero-gacha/", "E:/Secrets/HeroGacha/link.txt"
+# Only if this file ever holds the https address of a note, the phones are told as well, through PLACE (RELEASE.md, "A server later"). Without it nothing but the drive is written and the game asks nobody.
+LINK = "E:/Secrets/HeroGacha/link.txt"
 NOTES, TOLD = "Assets/Game/Resources/notes.txt", 12
 EDITOR = "C:/Program Files/Unity/Hub/Editor/6000.6.7f1/Editor"
 ANDROID = EDITOR + "/Data/PlaybackEngines/AndroidPlayer"
@@ -41,11 +41,10 @@ def git(*rest, at=MAIN):
 
 def link():
     if not os.path.exists(LINK):
-        os.makedirs(os.path.dirname(LINK), exist_ok=True)
-        with open(LINK, "x", encoding="utf-8") as f:
-            f.write(SERVER + secrets.token_hex(20))
+        return ""
     with open(LINK, encoding="utf-8") as f:
-        return f.read().strip()
+        text = f.read().strip()
+    return text if text.startswith("https://") else ""
 
 
 def told(text):
@@ -80,6 +79,10 @@ def missing():
                        (ANDROID + "/SDK/platform-tools", "Android SDK of Unity"), (TOOLS + "/lib/apksigner.jar", "apksigner"), (JAVA, "Java"), (KEY, "the key of this PC")]:
         if not os.path.exists(path):
             out.append(f"missing: {what}: {path}")
+    if not os.path.isdir(os.path.dirname(os.path.dirname(DRIVE))):
+        out.append(f"the Google Drive is not there: {DRIVE}")
+    elif shutil.disk_usage(os.path.dirname(os.path.dirname(DRIVE))).free < 2**30:
+        out.append("less than 1 GB free in the Google Drive")
     if free_memory() < FREE_GB:
         out.append(f"only {free_memory():.1f} GB of memory free, {FREE_GB} are needed: no test in the Unity window meanwhile, close what is not needed")
     if shutil.disk_usage("E:/").free < 25 * 2**30:
@@ -95,12 +98,9 @@ def missing():
     return out
 
 
-def note_now():
-    try:
-        with open(PLACE + "/android.json", encoding="utf-8") as f:
-            return json.load(f)
-    except FileNotFoundError:
-        return {"build": 0}
+def newest(*folders):
+    """The highest build that was ever handed out, so that no number comes twice."""
+    return max((int(m[1]) for d in folders if os.path.isdir(d) for f in os.listdir(d) if (m := OURS.match(f))), default=0)
 
 
 def fresh_copy(commit, version, notes):
@@ -201,16 +201,14 @@ def publish(apk, version, notes, place=PLACE):
     return note
 
 
-def to_drive(note, place=PLACE, drive=DRIVE):
-    """The owner's Google Drive of 400 GB keeps every build. It does not matter for the phones, so a failure is only told."""
-    try:
-        need(os.path.isdir(os.path.dirname(os.path.dirname(drive))), "the drive is not there")
-        os.makedirs(drive, exist_ok=True)
-        shutil.copyfile(f"{place}/{note['file']}", f"{drive}/{note['file']}.part")
-        os.replace(f"{drive}/{note['file']}.part", f"{drive}/{note['file']}")
-        return f"Copied to {drive}"
-    except (OSError, Stop) as e:
-        return f"WARNING: not copied to {drive}: {e}"
+def to_drive(apk, version, drive=DRIVE):
+    """The owner's Google Drive of 400 GB keeps every build."""
+    os.makedirs(drive, exist_ok=True)
+    file = f"{drive}/HeroGacha-{version['name']}.apk"
+    shutil.copyfile(apk, file + ".part")
+    need(sha256(file + ".part") == sha256(apk), "the copy in the drive differs from the file")
+    os.replace(file + ".part", file)
+    return file
 
 
 def heard(note):
@@ -232,11 +230,10 @@ def main(args):
     need(not out, "\n".join(out))
     commit = git("rev-parse", "HEAD")
     with open(MAIN + "/version.json", encoding="utf-8") as f:
-        build = max(json.load(f)["build"], note_now()["build"]) + 1
+        build = max(json.load(f)["build"], newest(DRIVE, PLACE)) + 1
     version = {"build": build, "name": f"1.{build}"}
     print(f"Building {version['name']} from {commit[:7]}", flush=True)
     began = time.time()
-    link()
     notes = with_notes(MAIN, version, args)
     fresh_copy(commit, version, notes)
     said = unity()
@@ -245,17 +242,20 @@ def main(args):
         os.remove(signed)
     sign(raw, signed)
     entries = check(signed, build, version["name"])
-    note = publish(signed, version, notes)
+    size = os.path.getsize(signed)
+    there = to_drive(signed, version)
+    note = publish(signed, version, notes) if link() else None
     with open(MAIN + "/version.json", "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(version, separators=(",", ":")) + "\n")
     with open(f"{MAIN}/{NOTES}", "w", encoding="utf-8", newline="\n") as f:
         f.write(notes)
-    print(f"Released {version['name']}: {note['size'] / 2**20:.0f} MB, {(time.time() - began) / 60:.0f} min ({said})")
+    print(f"Released {version['name']}: {size / 2**20:.0f} MB, {(time.time() - began) / 60:.0f} min ({said})")
     for kind, size in groups(entries):
         print(f"  {size / 2**20:6.1f} MB  {kind}")
     print("  The largest pictures and models: " + COPY + "/Build/contents.txt")
-    print(to_drive(note))
-    print("The phones can load it." if heard(note) else "WARNING: the server does not hand it out yet. The file is ready in " + PLACE)
+    print("In the drive: " + there + " (Google uploads it by itself, that can take some minutes)")
+    if note:
+        print("The phones can load it." if heard(note) else "WARNING: the server does not hand it out yet. The file is ready in " + PLACE)
     git("commit", "-q", "-m", f"Version {version['name']}: {args[0]}\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>", "--", "version.json", NOTES)
     print("Version and patch notes are committed. Push main.")
     return 0
@@ -265,6 +265,6 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     try:
         sys.exit(main(sys.argv[1:]))
-    except Stop as e:
+    except (Stop, OSError) as e:
         print(f"NOT RELEASED. {e}")
         sys.exit(1)

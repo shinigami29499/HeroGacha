@@ -14,12 +14,13 @@ The lines are the patch notes, for players: short, plain, one to six lines of at
 2. The commit is checked out in a second, clean copy, `E:\Project\HeroGacha-Build`, a worktree of this repository. `Assets/Moves` is copied there, because it is not in Git. `Assets/Guest` and the assistant package never get there.
 3. A Unity without a window builds there (`Release.Batch` in `Assets/Editor/Release.cs`): first the fight as always (`Setup.Build`), then the file: IL2CPP, ARM64, landscape.
 4. The script signs the file and checks it: key, package `com.herogacha.game`, version, not a test build, only ARM64, no loose models or logs.
-5. It is copied to `E:\Project\HeroGacha-Releases`; the note `android.json` is written last. The newest five builds stay there. Every build is also copied to the owner's Google Drive of 400 GB, `I:\My Drive\HeroGacha\App versions`, and stays there.
-6. The script asks the server as a phone would and says whether the phones can load it.
+5. It is copied to the owner's Google Drive of 400 GB, `I:\My Drive\HeroGacha\App versions` (owner, 27 December 2026: "I just need to u sent the apk in my drive"). Every build stays there. Google uploads it by itself. Nothing else is written, and never anything of ShinigaCim.
 
-If a step fails, it says `NOT RELEASED`, and neither the version nor the note changes. Unity's log: `E:\Project\HeroGacha-Build\Logs\apk.log`. What the game consists of: `Build\contents.txt` in the same copy.
+If a step fails, it says `NOT RELEASED`, and the version does not change. Unity's log: `E:\Project\HeroGacha-Build\Logs\apk.log`. What the game consists of: `Build\contents.txt` in the same copy.
 
 ## In the game
+
+Without a server address the game asks nobody and shows no notice; that is how it is built now. The rest of this part counts only with a server.
 
 `Updates.cs` asks at the start and then at most once an hour. The Hud shows the notice on its pages, never in the fight. `Updates.java` downloads, checks size, SHA-256, package, signature and version, and opens Android's installer. No connection: nothing is said. In the editor a file `Logs/update.txt` plays it (first line `1.23`, then the lines of news; a line `fail` tries the error), read when the game starts.
 
@@ -62,9 +63,11 @@ The first build also fetches the usual Android libraries from Google and Maven i
 
 As ShinigaCim does (owner, 27 December 2026: "no need encrypt"): the test key of this PC, `C:\Users\hangu\.android\debug.keystore`. Nobody has to make or remember anything. If the file is lost or made anew, no phone can install an update of either app any more; the script notices a changed one and stops.
 
-## Once: the server
+## A server later
 
-The game is handed out by the ShinigaCim server, under an address with a random key of 40 letters, which the script makes by itself in `E:\Secrets\HeroGacha\link.txt`, without sign-in, listed nowhere. The address is inside the APK, so whoever gets the file could find it; it keeps strangers and search engines away and is no real lock.
+Not wanted now (owner, 27 December 2026); kept in case that changes. It begins with a file `E:\Secrets\HeroGacha\link.txt` that holds `https://api.shinigami.id.vn/api/hero-gacha/` and 40 random letters. As long as that file is missing, all of this is off.
+
+The game is handed out by the ShinigaCim server, under an address with a random key of 40 letters, without sign-in, listed nowhere. The address is inside the APK, so whoever gets the file could find it; it keeps strangers and search engines away and is no real lock.
 
 To change in ShinigaCim, only after the owner's yes and by a session of that project: one new file, `Backend/Apis/Controllers/HeroGachaController.cs`, and two settings, then one restart of the server. Nothing of ShinigaCim's own builds, storage or database is touched.
 
@@ -138,11 +141,11 @@ GitHub releases of our private repository need a sign-in on the phone, so they d
 
 ## The first time on a phone
 
-Open the address from `link.txt` with `/apk` at its end in the phone's browser. Android asks once whether the browser may install apps, and later once whether Hero Gacha may. Play Protect may warn about an unknown app.
+Open the Google Drive app, folder `HeroGacha / App versions`, and tap the newest file. Android asks once whether Google Drive may install apps. A newer file is installed the same way, over the old one; the progress stays. Play Protect may warn about an unknown app.
 
 ## What must not go out
 
 - `Assets/Guest`, `Assets/UnityChan`, the assistant package: the build stops if it finds one of them.
 - Mixamo moves are inside the game only in Unity's own form, never as loose files.
 - The check code (`Autopilot`, `*Check.cs`) is in the game. It is small, and it only starts with files or commands that a phone does not have.
-- The link is for the owner and friends. Before anything is public, read Google's terms for the generated pictures again and go through `ASSETS.md`.
+- The folder in the drive is for the owner and friends. Before anything is public, read Google's terms for the generated pictures again and go through `ASSETS.md`.
