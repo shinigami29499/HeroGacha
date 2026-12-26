@@ -14,6 +14,8 @@ public class Blaze : MonoBehaviour
 
     /// <summary>Seconds of the picture, not slowed down. In the checks every picture counts the same.</summary>
     public static float Real => Fx.Paused ? 0 : Time.captureFramerate > 0 ? 1f / Time.captureFramerate : Time.unscaledDeltaTime;
+    /// <summary>The clock of the flames that go on in slow motion. It stands still while the game is paused.</summary>
+    static float Now { get { if (seen != Time.frameCount) { seen = Time.frameCount; now += Real; } return now; } } static float now; static int seen = -1;
 
     /// <summary>While this is on, strips are laid in the green of healing.</summary>
     public static bool Healing;
@@ -117,7 +119,7 @@ public class Blaze : MonoBehaviour
     /// <summary>A wing of flames. at: the shoulder; view: its plane, x to the side, z away from us; side: 1 right, -1 left.</summary>
     public static void Wing(Vector3 at, Quaternion view, float size, float side, Flap f, float heat, float seed, float gone = 0, bool cold = false)
     {
-        grain = .42f; var eye = view * Vector3.back; float time = Time.unscaledTime, hand = f.lag - 66 * f.fold; Vector2 wrist = Bones[2];
+        grain = .42f; var eye = view * Vector3.back; float time = Now, hand = f.lag - 66 * f.fold; Vector2 wrist = Bones[2];
         float Bent(float t) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.42f, .85f, t));
         Vector2 Spot(float t) { var p = Arm(t) * new Vector2(1 - .25f * f.fold, 1); p = Vector2.Lerp(p, wrist + Turn(p - wrist, hand), Bent(t)); return Turn(p, f.beat); }
         Vector3 World(Vector2 p, float near) => at + view * new Vector3(p.x * side * size, p.y * size, -near * size * Flat);
@@ -143,7 +145,7 @@ public class Blaze : MonoBehaviour
     /// <summary>The phoenix, nothing but flames in the shape of a bird. at: its breast; view: its plane; side: which way it looks; shown: 0 only the wings, then the neck grows out .. 1 whole bird.</summary>
     public static void Bird(Vector3 at, Quaternion view, float size, float side, Flap f, float shown, float heat, float seed, float gone = 0)
     {
-        var eye = view * Vector3.back; float time = Time.unscaledTime; Vector3 World(float x, float y, float near) => at + view * new Vector3(x * side * size, y * size, -near * size * Flat);
+        var eye = view * Vector3.back; float time = Now; Vector3 World(float x, float y, float near) => at + view * new Vector3(x * side * size, y * size, -near * size * Flat);
         float Grow(float y) => y > .2f ? Mathf.Lerp(.2f, y, shown) : y;
         grain = .40f;
         if (shown > .02f)

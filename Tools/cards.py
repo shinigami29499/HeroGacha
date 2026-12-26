@@ -19,8 +19,8 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "Assets/UI/Resources/Cards"
 HEROES = {
     "lin": dict(
-        faces=[("moving/still", (119, 75, 375, 561)), ("portrait2", (290, 170, 560, 837)), ("portrait3", (290, 130, 600, 897)), ("portrait4", (310, 110, 600, 897)), ("portrait5", (290, 180, 560, 837))],
-        eyes=[("moving/still", (88, 231, 450, 166)), ("portrait2", (205, 365, 700, 258)), ("portrait3", (190, 350, 700, 258)), ("portrait4", (310, 385, 700, 258)), ("portrait5", (205, 370, 700, 258))],
+        faces=[("moving/still", (176, 87, 284, 425)), ("portrait2", (290, 170, 560, 837)), ("portrait3", (290, 130, 600, 897)), ("portrait4", (310, 110, 600, 897)), ("portrait5", (290, 180, 560, 837))],
+        eyes=[("moving/still", (152, 205, 341, 126)), ("portrait2", (205, 365, 700, 258)), ("portrait3", (190, 350, 700, 258)), ("portrait4", (310, 385, 700, 258)), ("portrait5", (205, 370, 700, 258))],
         portrait=("moving/still", (0, 0, 720, 1247)), cards=[("rising", (60, 330, 1090, 1090)), ("dome", (76, 440, 1030, 1030)), ("ember", (60, 300, 1080, 1080)), ("dragon", (154, 190, 900, 900))], ultimate=("dragon", (200, 50, 920, 1369))),
     "celeste": dict(
         faces=[("portrait", (250, 155, 600, 897)), ("portrait2", (279, 203, 600, 897)), ("portrait3", (241, 238, 600, 897)), ("portrait4", (353, 230, 600, 897)), ("portrait5", (283, 296, 600, 897))],
