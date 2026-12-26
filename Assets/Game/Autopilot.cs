@@ -99,15 +99,16 @@ public class Autopilot : MonoBehaviour
         float farSum = 0, nearSum = 0; int farN = 0, nearN = 0;          // how far throwers and the others stay from the nearest hero
         int own = Weather.Kind; Weather.Set(2);          // under lightning, the hardest weather
         // Who does nothing for too long? stuck: a blow that never ends; idle: stands still, unhurt, with every opponent out of reach. Short pauses in between, as a player makes them.
-        var busy = new System.Collections.Generic.Dictionary<Fighter, (float when, Vector3 at)>(); var swing = new System.Collections.Generic.Dictionary<Fighter, float>(); int stuck = 0, idles = 0, pauses = 0, tick = 0;
+        var busy = new System.Collections.Generic.Dictionary<Fighter, (float when, Vector3 at)>(); var swing = new System.Collections.Generic.Dictionary<Fighter, float>(); int stuck = 0, idles = 0, pauses = 0, tick = 0; var watch = new Footwork();
         while (!Hero.Beaten && Time.realtimeSinceStartup - start < 26)
         {
-            if (++tick % 45 == 0) { bool was = Fx.Paused; Fx.Paused = true; pauses++; yield return null; yield return null; yield return null; Fx.Paused = was; yield return null; }
+            if (++tick % 45 == 0) { bool was = Fx.Paused; Fx.Paused = true; pauses++; yield return null; yield return null; yield return null; Fx.Paused = was; yield return null; watch.Skip(); }
+            watch.Look(log);
             foreach (var x in Fighter.All)
             {
                 if (!x.Alive) continue; if (!x.Striking || x is Hero { Casting: true }) swing[x] = Time.time; else if (swing.TryGetValue(x, out var since) && Time.time - since > 4) { stuck++; log.WriteLine($"STUCK in a blow: {x.name} {x.Showing} at {Time.time:0.0}"); swing[x] = Time.time + 999; }
                 float gap = 99; foreach (var y in Fighter.All) if (y.Alive && y is Hero != x is Hero) gap = Mathf.Min(gap, (y.transform.position - x.transform.position).magnitude);
-                if (gap > 90 || gap < 3.4f || x.Stunned || x.Striking || !busy.TryGetValue(x, out var b) || (x.transform.position - b.at).magnitude > .4f) busy[x] = (Time.time, x.transform.position); else if (Time.time - b.when > 3) { idles++; log.WriteLine($"IDLE: {x.name} {x.Showing} at {Time.time:0.0}, place {x.transform.position.x:0.0} {x.transform.position.z:0.0}, nearest opponent {gap:0.0} m"); busy[x] = (Time.time, x.transform.position); }
+                if (gap > 90 || gap < 3.4f || x.Stunned || x.Striking || !busy.TryGetValue(x, out var b) || (x.transform.position - b.at).magnitude > .4f) busy[x] = (Time.time, x.transform.position); else if (Time.time - b.when > 3) { idles++; log.WriteLine($"IDLE: {x.name} {x.Showing} at {Time.time:0.0}, place {x.transform.position.x:0.0} {x.transform.position.z:0.0}, nearest opponent {gap:0.0} m, {(x is Foe { Thrower: true } ? "a thrower" : "no thrower")}, after {Footwork.Name(Footwork.Target(x))}{(Footwork.Target(x) is { } goal ? $" {(goal.transform.position - x.transform.position).magnitude:0.0} m away" : "")}"); busy[x] = (Time.time, x.transform.position); }
             }
             foreach (var x in Fighter.All)
             {
@@ -118,11 +119,69 @@ public class Autopilot : MonoBehaviour
             if (Arena.Round != round) { round = Arena.Round; if (round == 3) Arena.Jump(late); log.WriteLine($"round {round} at {Time.time:0} s, lowest {Hero.Team.ConvertAll(h => low.TryGetValue(h, out var v) ? v : 130).ConvertAll(v => v.ToString("0")).Aggregate((a, b) => a + " " + b)}: " + string.Join(" ", Hero.Team.ConvertAll(h => $"{h.Health:0}")) + $", calls {Hero.Calls} blocks {Hero.Blocks} dodges {Hero.Dodges} counters {Hero.Counters} healed {healed:0}"); }
             if (Arena.Round != round) low.Clear(); foreach (var h in Hero.Team) low[h] = Mathf.Min(low.TryGetValue(h, out var v) ? v : 999, h.Health); yield return null;
         }
-        log.WriteLine($"stuck in a blow {stuck}, standing idle {idles}, after {pauses} pauses"); log.WriteLine($"fallen bodies {bodies}, dragged at most {dragged:0.00} m"); Weather.Set(own); log.WriteLine($"lightning {Weather.Strikes}, enemies hit {Weather.Hits}, heroes hit {Weather.Burnt}"); log.WriteLine($"throwers stay {farSum / Mathf.Max(1, farN):0.0} m away, the others {nearSum / Mathf.Max(1, nearN):0.0} m"); log.WriteLine($"end: round {Arena.Round}, beaten {Hero.Beaten}, {Time.time:0} s of play"); Arena.Forget(before); Hud.SetAuto(auto); Fx.Speed = speed; Time.captureFramerate = 0;
+        log.WriteLine($"stuck in a blow {stuck}, standing idle {idles}, after {pauses} pauses"); watch.Tell(log); log.WriteLine($"fallen bodies {bodies}, dragged at most {dragged:0.00} m"); Weather.Set(own); log.WriteLine($"lightning {Weather.Strikes}, enemies hit {Weather.Hits}, heroes hit {Weather.Burnt}"); log.WriteLine($"throwers stay {farSum / Mathf.Max(1, farN):0.0} m away, the others {nearSum / Mathf.Max(1, nearN):0.0} m"); log.WriteLine($"end: round {Arena.Round}, beaten {Hero.Beaten}, {Time.time:0} s of play"); Arena.Forget(before); Hud.SetAuto(auto); Fx.Speed = speed; Time.captureFramerate = 0;
         if (Hero.Beaten) { for (float t = 0; t < 2.6f; t += Time.unscaledDeltaTime) yield return null; yield return Shot("end"); s = At("again"); yield return null; yield return null; yield return null; log.WriteLine($"{s}, round {Arena.Round}, heroes {Hero.Team.Count}, alive {!Hero.Beaten}"); }
         File.WriteAllText(folder + "/log.txt", log.ToString());
     }
     const int late = 12;
+
+    /// <summary>Measures how the fighters move while they are free to: do they slide, run on the spot, stand about, jump between running and circling?</summary>
+    class Footwork
+    {
+        class One { public Vector3 at; public bool seen, ran, free, waits; public float still, changed = -9, fell, loose; public Fighter target; }
+        class Sum { public float alive, free, slide, pushed, spot, still, longest, near = 99, far, begun, wait, worst, loose; public int stills, changes, quick, begins, waits, lost; }
+        readonly System.Collections.Generic.Dictionary<Fighter, One> all = new(); readonly Sum[] sums = { new(), new(), new() }; static readonly string[] names = { "heroes", "enemies", "throwers" };
+
+        public static Fighter Target(Fighter x) => x is Hero h ? h.Chosen : x is Foe f ? f.Prey : null;
+        public static string Name(Fighter x) => x ? x.name + (x is Foe { Thrower: true } ? " (thrower)" : "") : "nobody";
+        static float Gap(Fighter a, Fighter b) { var d = a.transform.position - b.transform.position; d.y = 0; return d.magnitude; }
+
+        /// <summary>After a pause the last places are too old to tell a speed.</summary>
+        public void Skip() { foreach (var o in all.Values) o.seen = false; }
+
+        public void Look(StringWriter log)
+        {
+            float dt = Time.deltaTime; if (dt <= 0) return;
+            foreach (var x in Fighter.All)
+            {
+                if (!all.TryGetValue(x, out var o)) all[x] = o = new One(); if (!x.Alive) { o.waits = o.seen = false; o.target = null; continue; }
+                var s = sums[x is Hero ? 0 : x is Foe { Thrower: true } ? 2 : 1]; var target = Target(x); if (target && !target.Alive) target = null; s.alive += dt;
+                var gone = x.transform.position - o.at; gone.y = 0; float speed = gone.magnitude / dt; bool known = o.seen; o.at = x.transform.position; o.seen = true;
+                // The own opponent has fallen: how long until this one goes for the next?
+                if (!o.waits && o.target is { Alive: false }) { o.waits = true; o.fell = Time.time; o.loose = 0; }
+                bool runs = x.Showing == "run", free = (runs || x.Showing == "idle") && !x.Stunned && !x.Carried && x is not Hero { Guarding: true } and not Hero { Casting: true };
+                if (o.waits)
+                {
+                    if (free) o.loose += dt;
+                    if (target && (runs || x.Striking || Gap(x, target) < 2.9f && x.Going.magnitude > .25f)) { float t = Time.time - o.fell; s.wait += t; s.worst = Mathf.Max(s.worst, t); s.loose += o.loose; s.waits++; o.waits = false; }
+                    else if (!target && Foe.Left == 0) { s.lost++; o.waits = false; }          // the round is over
+                }
+                o.target = target;
+                if (!free || !target || !known) { o.free = false; o.still = 0; continue; }
+                s.free += dt; float gap = Gap(x, target), own = x.Going.magnitude;
+                if (!runs && own > Fighter.Stride + .1f) s.slide += dt; if (!runs && (x.Going - x.Steps).magnitude > .4f) s.pushed += dt; if (runs && speed < 1) s.spot += dt;
+                float near = 99; foreach (var y in Fighter.All) if (y.Alive && y is Hero != x is Hero) near = Mathf.Min(near, Gap(x, y));
+                if (!runs && speed < .2f && near < 2.9f) { float was = o.still; o.still += dt; if (o.still > 1) { s.still += was > 1 ? dt : o.still; if (was <= 1) s.stills++; s.longest = Mathf.Max(s.longest, o.still); } } else o.still = 0;
+                if (o.free && runs != o.ran)
+                {
+                    s.changes++; if (Time.time - o.changed < .5f) s.quick++; o.changed = Time.time;
+                    if (!runs) { s.begins++; s.begun += gap; s.near = Mathf.Min(s.near, gap); s.far = Mathf.Max(s.far, gap); }
+                }
+                o.free = true; o.ran = runs;
+            }
+        }
+
+        public void Tell(StringWriter log)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                var s = sums[i]; float free = Mathf.Max(.01f, s.free) / 100; if (s.alive <= 0) { log.WriteLine($"footwork {names[i]}: none seen"); continue; }
+                log.WriteLine($"footwork {names[i]}: {s.alive:0} s alive, {s.free:0} s of it free to move; of that sliding {s.slide / free:0.0} %, pushed without steps {s.pushed / free:0.0} %, running on the spot {s.spot / free:0.0} %, standing over 1 s in reach {s.still / free:0.0} % ({s.stills} times, longest {s.longest:0.0} s)");
+                log.WriteLine($"footwork {names[i]}: run and circle change {s.changes / s.alive * 60:0.0} times a minute, {s.quick} of {s.changes} within half a second; circling begins at {(s.begins > 0 ? $"{s.begun / s.begins:0.00} m ({s.near:0.00} to {s.far:0.00})" : "-")}");
+                log.WriteLine($"footwork {names[i]}: next opponent after {(s.waits > 0 ? $"{s.wait / s.waits:0.00} s, free to move {s.loose / s.waits:0.00} s of it, longest {s.worst:0.00} s" : "-")} ({s.waits} times, {s.lost} times nobody was left)");
+            }
+        }
+    }
 
     /// <summary>Burn, poison and a stun on a hero and on an enemy: are the segments and the remaining times on the screen right?</summary>
     IEnumerator Status(StringWriter log, Func<string, IEnumerator> shot)
