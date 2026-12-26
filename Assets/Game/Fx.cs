@@ -431,29 +431,29 @@ public class Fx : MonoBehaviour
         Boom(from + way + dir * .2f, 1.25f); Marks.Put(Marks.Kind.Cracks, from + way, 1.15f); Ring(from + way, .3f, 1.3f, .32f, .06f, (dir + FollowCam.Near * .7f).normalized);
     }
 
-    /// <summary>The wide counter punch: the fist of fire thrusts forward and a low crescent of flames runs out from it over everything it hits. from: her place on the floor; dir: where she strikes; reach: metres; half: half the opening angle in degrees; seconds: until the front is at its end. It covers exactly the area of the rule and does not flash.</summary>
-    public static void Fan(Vector3 from, Vector3 dir, float reach, float half, float seconds) { if (one) one.StartCoroutine(one.Sweep_(from, dir, reach, half, seconds)); }
+    /// <summary>The wide counter punch: the fist of fire thrusts forward and a low crescent of flames runs out from it over everything it hits. from: her place on the floor; dir: where she strikes; reach: metres; half: half the opening angle in degrees; seconds: until the front is at its end; might: 0 usual .. 1, a larger fist and more and higher fire on the same area. It covers exactly the area of the rule and does not flash.</summary>
+    public static void Fan(Vector3 from, Vector3 dir, float reach, float half, float seconds, float might = 0) { if (one) one.StartCoroutine(one.Sweep_(from, dir, reach, half, seconds, Mathf.Clamp01(might))); }
 
-    IEnumerator Sweep_(Vector3 from, Vector3 dir, float reach, float half, float seconds)
+    IEnumerator Sweep_(Vector3 from, Vector3 dir, float reach, float half, float seconds, float might)
     {
-        const float after = .30f; const int n = 30; dir.y = 0; dir = dir.normalized; var side = Vector3.Cross(Vector3.up, dir); float own = Random.Range(0, 50f), next = 0; var look = new MaterialPropertyBlock(); var turn = Quaternion.LookRotation(dir, FollowCam.Near * .8f + Vector3.up * .5f); int thrown = 0;
+        const float after = .30f; const int n = 30; dir.y = 0; dir = dir.normalized; var side = Vector3.Cross(Vector3.up, dir); float own = Random.Range(0, 50f), next = 0; var look = new MaterialPropertyBlock(); var turn = Quaternion.LookRotation(dir, FollowCam.Near * .8f + Vector3.up * .5f); int thrown = 0, lines = 3 + Mathf.RoundToInt(2 * might), tongues = 9 + Mathf.RoundToInt(9 * might);
         Vector3 Way(float share) { float w = share * half * Mathf.Deg2Rad; return dir * Mathf.Cos(w) + side * Mathf.Sin(w); }
         for (float t = 0; t < seconds + after; t += Time.deltaTime)
         {
             float a = Mathf.Min(1, t / seconds), go = 1 - (1 - a) * (1 - a), gone = Mathf.InverseLerp(seconds, seconds + after, t), front = Mathf.Lerp(.45f, reach, go);
-            // the front: three lines of flame behind each other, the first one high, thinner towards both ends
-            for (int j = 2; j >= 0; j--)
+            // the front: three lines of flame behind each other, five with all the might, the first one high, thinner towards both ends
+            for (int j = lines - 1; j >= 0; j--)
             {
-                float r = Mathf.Max(.3f, front - .34f * j * go), high = .34f - .10f * j;
+                float r = Mathf.Max(.3f, front - .34f * j * go), high = Mathf.Max(.06f, .34f - .10f * j) * (1 + .8f * might), late = Mathf.Min(j, 2) + .4f * Mathf.Max(0, j - 2);
                 for (int k = 0; k < n; k++) { float s = k / (n - 1f) * 2 - 1; P(k, from + Way(s) * r + Vector3.up * (high * (1 - .55f * s * s) + .03f)); crest[k] = Mathf.Sqrt(Mathf.Max(.02f, 1 - s * s * s * s)); }
-                Blaze.Strip(n, (.21f - .045f * j) * Mathf.SmoothStep(.4f, 1, a * 3), .20f + .10f * j, .20f + .10f * j, 1 - .15f * j, own + j * 9, Mathf.Max(gone, .10f * j), widths: crest);
+                Blaze.Strip(n, (.21f - .045f * late) * (1 + .55f * might) * Mathf.SmoothStep(.4f, 1, a * 3), .20f + .10f * late, .20f + .10f * late, 1 - .15f * late, own + j * 9, Mathf.Max(gone, .10f * late), widths: crest);
             }
             // tongues torn off the front, from the middle to both sides
-            for (; t >= next && thrown < 9; thrown++, next += seconds / 9) { float s = (thrown % 2 == 0 ? 1 : -1) * ((thrown + 1) / 2) / 4.6f; var way = Way(s); Blaze.Throw(from + way * front + Vector3.up * .15f, way * .42f + Vector3.up * .16f, Vector3.up * .22f, way * 1.1f + Vector3.up * .4f, .12f, .36f, false); }
-            if (t < seconds + .06f) { float big = .72f * Mathf.SmoothStep(.35f, 1, a * 4), burnt = Mathf.InverseLerp(seconds * .55f, seconds + .06f, t); look.SetVector(Age, new Vector4(burnt, 0, own, 0)); Graphics.DrawMesh(fist, Matrix4x4.TRS(from + dir * Mathf.Lerp(.55f, reach * .72f, go) + Vector3.up * .62f, turn, Vector3.one * big), molten, 0, null, 0, look, false, false); }
+            for (; t >= next && thrown < tongues; thrown++, next += seconds / tongues) { float s = (thrown % 2 == 0 ? 1 : -1) * ((thrown + 1) / 2) / (tongues / 2 + .6f); var way = Way(s); Blaze.Throw(from + way * front + Vector3.up * .15f, way * .42f * (1 + .4f * might) + Vector3.up * .16f * (1 + 1.2f * might), Vector3.up * .22f, way * 1.1f + Vector3.up * .4f, .12f * (1 + .4f * might), .36f, false); }
+            if (t < seconds + .06f) { float big = .72f * (1 + .55f * might) * Mathf.SmoothStep(.35f, 1, a * 4), burnt = Mathf.InverseLerp(seconds * .55f, seconds + .06f, t); look.SetVector(Age, new Vector4(burnt, 0, own, 0)); Graphics.DrawMesh(fist, Matrix4x4.TRS(from + dir * Mathf.Lerp(.55f, reach * .72f, go) + Vector3.up * (.62f + .16f * might), turn, Vector3.one * big), molten, 0, null, 0, look, false, false); }
             yield return null;
         }
-        for (int i = -1; i < 2; i++) Marks.Put(Marks.Kind.Scorch, from + Way(i * .6f) * (reach * .85f), .34f);
+        for (int i = -1; i < 2; i++) Marks.Put(Marks.Kind.Scorch, from + Way(i * .6f) * (reach * .85f), .34f * (1 + .5f * might));
     }
     static readonly float[] crest = new float[64];
 
@@ -741,54 +741,107 @@ public class Fx : MonoBehaviour
         at += Crater.Shift(at); Roll(one.dust, at + Vector3.up * .06f, way * .8f + Vector3.up * .25f, count, .10f, new Color(.72f, .64f, .66f), 1.1f);
     }
 
-    class Guard { public Hero who; public bool still; public float struck, left; public Vector3 met, at; }
-    readonly System.Collections.Generic.List<Guard> guards = new(); Material far_, near_;
+    class Guard { public Hero who; public bool still, burst; public float spin = -1; public float struck, left, used, worn; public Vector3 met, at; }
+    readonly System.Collections.Generic.List<Guard> guards = new(); Material far_, near_, loose_;
 
-    /// <summary>The barrier rises around her as long as the guard is up (or for some seconds): a ball of plates of cooled lava with runes, which catch fire one after the other, flames stand on the edge. It flares where it is hit and breaks into its plates at the end.</summary>
-    public static void Shield(Hero h, float seconds = 0) { if (!one) return; var g = one.guards.Find(x => x.who == h && (!x.still || h.Firm)); if (g != null) { g.left = Mathf.Max(g.left, seconds); return; } one.StartCoroutine(one.Shine(h, seconds)); }
+    /// <summary>The barrier rises around her as long as the guard is up (or for some seconds): a ball of plates of cooled lava, cut off by the ground, with runes, which catch fire one after the other, flames stand on the edge. It flares where it is hit; at the end it spins and breaks into its plates.
+    /// How worn it looks is told by Wear, that it is broken by force by Shatter.</summary>
+    public static void Shield(Hero h, float seconds = 0) { if (!one) return; var g = one.guards.Find(x => x.who == h && !x.burst && x.spin < 0 && (!x.still || h.Firm)); if (g != null) { g.left = Mathf.Max(g.left, seconds); return; } one.StartCoroutine(one.Shine(h, seconds)); }
+
+    /// <summary>How much of the strength of the barrier is used up, 0..1. To be called whenever it changes, or every picture.</summary>
+    public static void Wear(Hero h, float used) { var g = one ? one.guards.FindLast(x => x.who == h) : null; if (g != null) g.used = Mathf.Clamp01(used); }
+    /// <summary>The barrier is broken by force: its plates burst outwards. To be called in the moment in which it ends; without it the plates fall apart calmly.</summary>
+    public static void Shatter(Hero h, float reach = BlastWide) { var g = one ? one.guards.FindLast(x => x.who == h) : null; if (g != null) { g.burst = true; g.used = 1; g.left = 0; one.StartCoroutine(one.Blast_(g.at, reach)); } }
+    /// <summary>How far the fire of the breaking barrier runs out, metres.</summary>
+    public const float BlastWide = 2.6f;
+    /// <summary>The time of the barrier is over: it spins faster and faster for SpinTime seconds, then its plates fly off. To be called that long before the counter; without it the spin begins when she drops the guard.</summary>
+    public static void Spin(Hero h) { var g = one ? one.guards.FindLast(x => x.who == h) : null; if (g != null && !g.burst && g.spin < 0) g.spin = 0; }
+    public const float SpinTime = .45f;
 
     /// <summary>Only for checks: where the dome of this one is drawn.</summary>
     public static bool DomeAt(Hero h, out Vector3 at) { var g = one ? one.guards.FindLast(x => x.who == h) : null; at = g != null ? g.at : default; return g != null; }
 
-    static readonly int HitAt = Shader.PropertyToID("_HitAt"), Turn = Shader.PropertyToID("_Side");
+    static readonly int HitAt = Shader.PropertyToID("_HitAt"), Turn = Shader.PropertyToID("_Side"), Worn = Shader.PropertyToID("_Wear"), Piece = Shader.PropertyToID("_Part");
+    /// <summary>Only for checks: no plate stands out of the ball, so that its outline can be measured.</summary>
+    public static bool Smooth;
 
-    /// <summary>The barrier is a ball around the middle of the body: its radius, just big enough for her in the raised guard, and how high the middle of a standing body is. Its mark on the floor is as wide as the place it keeps free of enemies (Hero.Rim less half a body).</summary>
-    public const float BallWide = .84f, BallHigh = .72f, BallMark = 1.10f;
+    /// <summary>The barrier is a ball cut off by the ground: its radius and how high its middle is, so that it is 1.65 m high, with room over her head (she is 1.37 m tall there), and on the ground as wide as its mark. Dome.shader (Cut) and Forge.Plates know the same numbers. Its mark on the floor is as wide as the place it keeps free of enemies (Hero.Rim less half a body).</summary>
+    public const float BallWide = 1.20f, BallHigh = .45f, BallMark = 1.10f;
 
     static readonly float[] even = System.Array.ConvertAll(new float[64], _ => 1f);
-    /// <summary>The barrier for one picture. mid: the middle of the ball; up: how far it has risen; apart: how far it has broken; struck: 1..0 after a blow at the place met. However the camera looks, its outline is a true circle: Dome.shader draws it as if it stood in the middle of the picture, and the burning edge is a circle that faces us. flames: the small ones on the edge.</summary>
-    public static void Ball(Vector3 mid, float turn, float own, float up, float apart, float struck, Vector3 met, MaterialPropertyBlock look, bool flames = true)
+    /// <summary>The barrier for one picture. mid: her place on the ground; up: how far it has risen; apart: how far it has broken; struck: 1..0 after a blow at the place met. However the camera looks, its outline is that of a true ball: Dome.shader draws it as if it stood in the middle of the picture, and the burning edge is a circle that faces us, closed below by the front of the circle on the ground. flames: the small ones on the edge; worn: how much of its strength is used up; burst: broken by force; spin: how far it spins at the end, below 0 the other way round.</summary>
+    public static void Ball(Vector3 mid, float turn, float own, float up, float apart, float struck, Vector3 met, MaterialPropertyBlock look, bool flames = true, float worn = 0, bool burst = false, float spin = 0)
     {
-        if (!one || !one.dome) return; if (!one.far_) { one.far_ = new Material(one.dome) { renderQueue = 2990 }; one.near_ = new Material(one.dome) { renderQueue = 3012 }; one.far_.SetFloat(Turn, 1); one.near_.SetFloat(Turn, 2); }
-        float r = BallWide * (1 + .05f * struck); look.SetVector(Age, new Vector4(up, own, apart, struck)); look.SetVector(HitAt, met); var place = Matrix4x4.TRS(mid, Quaternion.Euler(0, turn, 0), Vector3.one * r);
-        Graphics.DrawMesh(one.plates, place, one.far_, 0, null, 0, look, false, false); Graphics.DrawMesh(one.plates, place, one.near_, 0, null, 0, look, false, false);
+        if (!one || !one.dome) return; if (!one.far_) { one.far_ = new Material(one.dome) { renderQueue = 2990 }; one.near_ = new Material(one.dome) { renderQueue = 3012 }; one.loose_ = new Material(one.dome) { renderQueue = 3013 }; one.far_.SetFloat(Turn, 1); one.near_.SetFloat(Turn, 2); one.loose_.SetFloat(Turn, 2); one.near_.SetFloat(Piece, 1); one.loose_.SetFloat(Piece, 2); }
+        float r = BallWide * (1 + .05f * struck); var floor = mid; mid += Vector3.up * (r * BallHigh / BallWide); look.SetVector(Age, new Vector4(up, own, apart, struck)); look.SetVector(HitAt, met); look.SetVector(Worn, new Vector4(worn, burst ? 1 : 0, Smooth ? 1 : 0, Mathf.Abs(spin))); var place = Matrix4x4.TRS(mid, Quaternion.Euler(0, turn, 0), Vector3.one * r);
+        Graphics.DrawMesh(one.plates, place, one.far_, 0, null, 0, look, false, false); Graphics.DrawMesh(one.plates, place, one.near_, 0, null, 0, look, false, false); if (!Smooth) Graphics.DrawMesh(one.plates, place, one.loose_, 0, null, 0, look, false, false);
         // The burning edge closes the circle from the first moment on.
-        float lit = Mathf.InverseLerp(0, .25f, up) * Mathf.InverseLerp(.35f, 0, apart), burn = Mathf.InverseLerp(.45f, 1, up) * (1 - apart) * (.62f + .38f * struck); var view = FollowCam.View; Vector3 right = view * Vector3.right, top = view * Vector3.up;
+        float lit = Mathf.InverseLerp(0, .25f, up) * Mathf.InverseLerp(burst ? .10f : .35f, 0, apart), burn = Mathf.InverseLerp(.45f, 1, up) * (1 - apart) * (.62f + .38f * struck) * (1 - .45f * worn); var view = FollowCam.View; Vector3 right = view * Vector3.right, top = view * Vector3.up;
         Vector3 Rim(float w, float by) => mid + (right * Mathf.Cos(w) + top * Mathf.Sin(w)) * by;
-        if (lit > .02f) { const int n = 44; for (int half = 0; half < 2; half++) { for (int k = 0; k < n; k++) P(k, Rim((half + .25f + 1.02f * k / (n - 1f)) * Mathf.PI, r * .985f)); Blaze.Strip(n, (.020f + .010f * struck) * Mathf.Lerp(.6f, 1, lit), .12f, .12f, 1, own + half * 7, apart, widths: even); } }
+        // A place on the ground circle, moved like Round in Dome.shader does it.
+        var eye = Camera.main.transform.position; var ahead = view * Vector3.forward; float deep = Vector3.Dot(mid - eye, ahead);
+        Vector3 Base(float w, float by, float up_) { var p = floor + new Vector3(Mathf.Cos(w) * by, up_, Mathf.Sin(w) * by); float z = Vector3.Dot(p - mid, ahead); var off = p - eye; off -= ahead * Vector3.Dot(off, ahead); p += off * (z / deep); if (p.y < .03f) p = eye + (p - eye) * ((.03f - eye.y) / (p.y - eye.y)); return p; }
+        // Where the outline of the ball meets the ground, as an angle on the outline and on the ground circle.
+        float cut = BallHigh / BallWide, low = cut / top.y, foot = Mathf.Sqrt(1 - cut * cut), meet = Mathf.Asin(Mathf.Min(1, low)), meets = Mathf.Acos(Mathf.Min(1, Mathf.Cos(meet) / foot));
+        if (lit > .02f) { const int n = 44; for (int half = 0; half < 2; half++) { for (int k = 0; k < n; k++) { float u = k / (n - 1f); P(k, half == 0 ? Rim(Mathf.Lerp(-meet, Mathf.PI + meet, u), r * .985f) : Base(Mathf.Lerp(Mathf.PI + meets, Mathf.PI * 2 - meets, u), r * foot * .985f, .03f)); } Blaze.Strip(n, (.020f + .010f * struck) * Mathf.Lerp(.6f, 1, lit), .12f, .12f, 1, own + half * 7, apart, widths: even); } }
         // Flames stand on the upper edge as we see it and lean along it towards the top, so that the circle stays a circle.
         if (flames && burn > .05f)
             for (int i = 0; i < 15; i++)
             {
-                float w = Mathf.Lerp(-.08f, 1.08f, i / 14f) * Mathf.PI, lean = Mathf.Cos(w), tall = (.20f + .16f * Mathf.PerlinNoise(own + i * 1.7f, Time.time * 3.2f)) * burn, sway = Mathf.Sin(Time.time * 8 + i * 2.1f) * .05f;
+                float w = Mathf.Lerp(.02f, .98f, i / 14f) * Mathf.PI, lean = Mathf.Cos(w), tall = (.20f + .16f * Mathf.PerlinNoise(own + i * 1.7f, Time.time * 3.2f)) * burn, sway = Mathf.Sin(Time.time * 8 + i * 2.1f) * .05f;
                 for (int k = 0; k < 6; k++) { float q = k / 5f; P(k, Rim(w + (lean * .9f * q + sway * q * q) * tall / r, r * .97f + tall * .42f * (q - .12f))); } Blaze.Strip(6, .066f * (.6f + .4f * burn), .02f, 1, .95f, own + i * 3, apart);
             }
+        // Spinning: bands of fire run round the shell and rise.
+        if (Mathf.Abs(spin) > .02f)
+            for (int i = 0; i < 4; i++)
+            {
+                const int n = 22; float high = (.14f + .32f * i) * r, over = high - r * cut, wide = Mathf.Sqrt(r * r - over * over) * 1.04f, from = -turn * Mathf.Deg2Rad + i * 1.9f, way = spin >= 0 ? 1 : -1; for (int k = 0; k < n; k++) { float q = k / (n - 1f); P(k, Base(from + way * q * (1.0f + 1.1f * Mathf.Abs(spin)), wide, high - .10f * q)); }
+                Blaze.Strip(n, .13f * Mathf.Abs(spin), .02f, 1, .9f, own + 70 + i * 5, Mathf.Max(apart, .15f));
+            }
+    }
+
+    /// <summary>What flies between the bursting plates: tongues of fire, straight away from the middle, and flakes.</summary>
+    static void BurstPlates(Vector3 mid, float own)
+    {
+        for (int i = 0; i < 14; i++) { float w = i * Mathf.PI / 7 + .3f * Mathf.Sin(own + i * 2.7f), up = .35f + .35f * Mathf.Sin(own * 3 + i * 1.9f); var way = new Vector3(Mathf.Cos(w), up, Mathf.Sin(w)).normalized; Blaze.Throw(mid + Vector3.up * BallHigh + way * BallWide * .95f, way * .46f, Vector3.up * .16f, way * 2.6f + Vector3.up * .3f, .12f, .30f, false); }
+        Flakes(mid + Vector3.up * .6f, Vector3.up * .8f, Color.red, 24, 1.3f); for (int i = 0; i < 6; i++) { float w = i * 1.05f + own; var way = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)); Puffs(mid + Vector3.up * .2f + way, 1, .16f); }
+    }
+
+    /// <summary>The breaking barrier: rings of fire run out over the ground from its foot to the reach of the rule and die there.</summary>
+    IEnumerator Blast_(Vector3 at, float reach)
+    {
+        const float seconds = .26f, after = .26f; const int n = 40; at.y = 0; at += Crater.Shift(at); float own = Random.Range(0, 50f), next = 0; int thrown = 0;
+        for (float t = 0; t < seconds + after; t += Time.deltaTime)
+        {
+            float a = Mathf.Min(1, t / seconds), go = 1 - (1 - a) * (1 - a), gone = Mathf.InverseLerp(seconds, seconds + after, t), front = Mathf.Lerp(BallMark * .8f, reach, go);
+            for (int j = 2; j >= 0; j--)
+            {
+                float r = Mathf.Max(BallMark * .7f, front - .36f * j * go), high = .30f - .10f * j;
+                for (int half = 0; half < 2; half++) { for (int k = 0; k < n; k++) { float w = (half + 1.03f * k / (n - 1f)) * Mathf.PI; P(k, at + new Vector3(Mathf.Cos(w) * r, high * (.75f + .25f * Mathf.Sin(w * 5 + own + j * 2)) + .03f, Mathf.Sin(w) * r)); } Blaze.Strip(n, (.23f - .05f * j) * Mathf.SmoothStep(.4f, 1, a * 3), .10f + .06f * j, .10f + .06f * j, 1 - .15f * j, own + j * 9 + half * 5, Mathf.Max(gone, .10f * j), widths: even); }
+            }
+            for (; t >= next && thrown < 16; thrown++, next += seconds / 16) { float w = thrown * 2.4f + own; var way = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)); Blaze.Throw(at + way * front + Vector3.up * .12f, way * .40f + Vector3.up * .26f, Vector3.up * .24f, way * 1.1f + Vector3.up * .4f, .13f, .36f, false); }
+            yield return null;
+        }
+        for (int i = 0; i < 5; i++) { float w = i * 1.257f + own; Marks.Put(Marks.Kind.Scorch, at + new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)) * (reach * .8f), .36f); }
     }
 
     IEnumerator Shine(Hero h, float seconds)
     {
-        var g = new Guard { who = h, left = seconds }; guards.Add(g); var look = new MaterialPropertyBlock(); bool loud = h == Hero.One || h.Guarding; float age = 0, up = 0, apart = 0, turn = Random.Range(0, 360f), own = Random.Range(0, 50f), side = h.Right ? 1 : -1, next = 0; Vector3 stand = h.transform.position, at = h.Drawn, body = h.Middle - at; int circle = Marks.Lay();
+        var g = new Guard { who = h, left = seconds }; guards.Add(g); var look = new MaterialPropertyBlock(); bool loud = h == Hero.One || h.Guarding; float born = Time.time, age = 0, up = 0, apart = 0, turn = Random.Range(0, 360f), own = Random.Range(0, 50f), side = h.Right ? 1 : -1, next = 0; Vector3 stand = h.transform.position, at = h.Drawn; int circle = Marks.Lay();
         Solid(flash, Flash, at + Vector3.up * 1.0f + FollowCam.Near * .9f, FollowCam.View, 1.5f, .20f, Color.red, .3f, whole: 1);
         while (apart < 1)
         {
-            float dt = Time.deltaTime; age += dt; g.left -= dt; g.still |= h && h.Firm; bool held = h && h.Alive && (h.Firm || !g.still && (g.left > 0 || g.struck > .3f || age < .85f)) && apart == 0;          // still: its hero stood firm in it, so it stays where it is and breaks as soon as she is free
+            // The barrier of the rule: how much is used up, broken by force, or in the last moments of its time.
+            if (h && h.BarrierFull > 0 && h.Guarding && apart == 0) { g.used = h.BarrierSpent; if (h.DomeLeft <= SpinTime) Spin(h); }
+            if (h && !g.burst && apart == 0 && h.BarrierFull > 0 && h.BarrierBroke >= born) Shatter(h);
+            float dt = Time.deltaTime; age += dt; g.left -= dt; g.still |= h && h.Firm; bool wants = h && h.Alive && !g.burst && (h.Firm || !g.still && (g.left > 0 || g.struck > .3f || age < .85f)) && apart == 0; if (!wants && !g.burst && up >= 1 && apart == 0 && g.spin < 0) g.spin = 0; if (g.spin >= 0) g.spin += dt; float whirl = g.burst ? 0 : Mathf.SmoothStep(0, 1, g.spin / SpinTime); bool held = !g.burst && apart == 0 && (g.spin >= 0 ? g.spin < SpinTime : wants);          // still: its hero stood firm in it, so it stays where it is and spins to its end as soon as she is free
             if (held || up < 1) up = Mathf.MoveTowards(up, 1, dt * 3.4f);
-            else { if (apart == 0) { Flakes(at + Vector3.up * .7f, Vector3.up * .6f, Color.red, loud ? 22 : 8, .9f); for (int i = 0; i < (loud ? 6 : 2); i++) { float w = i * 1.05f + own; Curl(at + new Vector3(Mathf.Cos(w) * .95f, .2f, Mathf.Sin(w) * .95f), .6f); if (loud) Puffs(at + new Vector3(Mathf.Cos(w) * .8f, .5f, Mathf.Sin(w) * .8f), 1, .13f); } } apart = Mathf.MoveTowards(apart, 1, dt * 2.1f); }
-            g.struck = Mathf.MoveTowards(g.struck, 0, dt * 2.6f); if (h && apart == 0 && !(g.still && !h.Firm)) stand = h.transform.position; g.at = stand; at = stand + (h && (h.transform.position - stand).sqrMagnitude < .01f ? h.Shift : Crater.Shift(stand)); turn += (10 + 90 * g.struck) * dt * side;
-            if (h && h.Alive && apart == 0 && !(g.still && !h.Firm)) body = Vector3.Lerp(body, h.Middle - h.Drawn, 1 - Mathf.Exp(-18 * dt));          // the ball goes with the middle of her body
-            Marks.Dome(circle, stand, BallMark, up, apart, g.struck, g.met - at + stand); Ball(at + body, turn, own, up, apart, g.struck, g.met, look);
+            else if (g.burst && apart == 0) { apart = .001f; BurstPlates(at, own); }
+            else { if (apart == 0) { Flakes(at + Vector3.up * .7f, Vector3.up * .6f, Color.red, loud ? 22 : 8, .9f); for (int i = 0; i < (loud ? 6 : 2); i++) { float w = i * 1.05f + own; Curl(at + new Vector3(Mathf.Cos(w) * .95f, .2f, Mathf.Sin(w) * .95f), .6f); if (loud) Puffs(at + new Vector3(Mathf.Cos(w) * .8f, .5f, Mathf.Sin(w) * .8f), 1, .13f); } } apart = Mathf.MoveTowards(apart, 1, dt * (g.burst ? 2.9f : 2.1f)); }
+            g.worn = Mathf.MoveTowards(g.worn, g.used, dt * .9f); g.struck = Mathf.MoveTowards(g.struck, 0, dt * 2.6f); if (h && apart == 0 && !(g.still && !h.Firm)) stand = h.transform.position; g.at = stand; at = stand + (h && (h.transform.position - stand).sqrMagnitude < .01f ? h.Shift : Crater.Shift(stand)); turn += (10 + 90 * g.struck + 610 * whirl) * dt * side;
+            Marks.Dome(circle, stand, BallMark, up, apart, g.struck, g.met - at + stand); Ball(at, turn, own, up, apart, g.struck, g.met, look, true, g.worn, g.burst, whirl * side);
             if (circle < 0) for (int i = 0; i < 2; i++) { const int n = 40; for (int k = 0; k < n; k++) { float w = turn * .02f + i * Mathf.PI + k / (n - 1f) * 3.4f; P(k, at + new Vector3(Mathf.Cos(w) * BallMark, .05f, Mathf.Sin(w) * BallMark)); } Blaze.Strip(n, .055f, 0, .7f, .9f, own + 50 + i, Mathf.Max(1 - up, apart)); }       // a burning ring on the floor, where the painted circle is missing
-            if (loud && (next -= dt) < 0 && apart == 0) { next = .10f; Flakes(at + body + Vector3.up * .7f, Vector3.up * .5f, Color.red, 1, .7f); }
+            if (loud && (next -= dt) < 0 && apart == 0) { next = .10f; Flakes(at + Vector3.up * .7f, Vector3.up * .5f, Color.red, 1, .7f); }
             yield return null;
         }
         guards.Remove(g); Marks.Leave(circle);

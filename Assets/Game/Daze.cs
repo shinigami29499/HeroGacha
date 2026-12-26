@@ -242,6 +242,8 @@ public partial class Fighter
 
         float t = freeze > 0 ? 0 : dt; beat += dt; hurting += t;
         bool up = tumble.Step(Dizzy, flying || tossed > 0, true, t); if (tumble.Now != Tumble.Part.Reels) stun = up ? Mathf.Max(0, dizzy) : Mathf.Max(stun, .5f);          // may act again from here on
+        // Off the feet a blow only jerks the body a little, or the flinch would lift it off the floor and whip the head about.
+        if (tumble.Now is Tumble.Part.Flies or Tumble.Part.Lies or Tumble.Part.Rises) jolting = Vector3.ClampMagnitude(jolting, Jolt * Quick * 2.72f * .3f);
         tumble.Show(lift, t); posed = facing = 1; pose = tumble.Shown; if (up) tumble.Clear(); return true;
     }
 }
