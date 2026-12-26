@@ -186,7 +186,7 @@ public static class HolyArt
         float end = 1 - Mathf.Clamp01(left / Falling), turn = own + t * .16f, gone = S(.05f, 1, end), size = 1.78f, crowd = 0; int n = 8;
         for (int i = 0; i < Beside; i++) { float p = Press(at, i), x = Others[i].x - at.x, z = Others[i].z - at.z; crowd = Mathf.Max(crowd, p); size = Mathf.Min(size, Mathf.Lerp(1.78f, Mathf.Clamp(Mathf.Sqrt(x * x + z * z) * .5f / .74f, .98f, 1.78f), p)); }
         float slim = Mathf.Max(.80f, size / 1.78f);
-        Ground(Kind.Circle, at, size, -t * .10f + own, own, gone, S(0, .55f, t), 1, .45f * crowd);
+        if (!Areas.Ready) Ground(Kind.Circle, at, size, -t * .10f + own, own, gone, S(0, .55f, t), 1, .45f * crowd);          // the common marker shows the real reach (HeroAreas); a second circle over it would only confuse
         if (t < .75f) Ground(Kind.Wave, at, 2.7f, own, own + 5, 0, Out(t / .75f), .9f * S(0, .10f, t));
         for (int half = 0; half < 2; half++)                    // first what stands behind, then what stands before the body
             for (int row = 0; row < 2; row++)
@@ -211,7 +211,7 @@ public static class HolyArt
     /// <summary>A line of her health holds. line: 1 at 66 %, 2 at 33 %: the halo behind her has lost one ray or two. head: the middle of her head.</summary>
     public static void Vow(Vector3 at, Vector3 head, int line_, float own, float t)
     {
-        Ground(Kind.Wave, at, 3.1f, own, own, 0, Out(t / .85f), S(0, .10f, t)); Ground(Kind.Circle, at, 1.35f, own, own, S(.55f, 1.2f, t), S(0, .3f, t), .85f);
+        Ground(Kind.Wave, at, 3.1f, own, own, 0, Out(t / .85f), S(0, .10f, t)); if (!Areas.Ready) Ground(Kind.Circle, at, 1.35f, own, own, S(.55f, 1.2f, t), S(0, .3f, t), .85f);
         if (t < .70f) for (int row = 0; row < 2; row++) for (int i = 0; i < 12; i++)
         {
             float a = (i + row * .5f) * .5236f + own, w = Mathf.Clamp01((t - .05f * row) / .62f), u = Out(w); var d = Side(a);

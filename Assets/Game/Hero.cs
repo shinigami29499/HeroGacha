@@ -59,10 +59,10 @@ public partial class Hero : Ranked
 
     const float DomeTime = 1.5f, HealTime = 4, HealRate = 5, SlamWide = 3.4f, SlamStun = 2.4f, FistStun = 1.2f;
     // Numbers the skill texts name as well (Glossary.Fact reads them by their names).
-    const float DomeStun = 1.6f, SlamBurn = 4, SlamFire = 6;          // stun of whoever strikes the dome; burn of Dragon Flame: seconds, damage a second
+    const float DomeStun = 1.6f;          // stun of whoever strikes the dome
     const float KnightHeal = 2, WallTime = 6, WallSoak = .4f, WallPart = .5f, WallMore = .8f;          // knight: health for a hit; Dragon Wall: seconds, part of the damage that comes through, part of the damage of the slam, metres it reaches further
     const int Strikes = 5, RainBalls = 10, Sharp = 3, Fans = 3, Fan = 7;          // blows of the hunt; balls of the rain; every so many arrows one is stronger; fans of the storm, arrows of each
-    const float BallWide = 1.2f, BallBurn = 3, BallFire = 4, RainWide = 1.15f, RainFlight = .42f, RainBurn = 3, RainFire = 4, SharpTimes = 2;          // fireball and rain: metres, seconds of burn, damage a second; the stronger arrow: times the damage
+    const float BallWide = 1.2f, RainWide = 1.15f, RainFlight = .42f, SharpTimes = 2;          // fireball and rain: metres; the stronger arrow: times the damage
     const float SongTime = 5, SongHaste = 1.25f, BlessTime = 8, BlessHaste = 1.4f, BlessMight = 1.3f, InnerFire = 1.2f;          // supporter: seconds, times the speed, times the damage, times the mana
     public float Wait { get; private set; } float healing, spark;    // Wait: seconds until skill 2 works again
     public float Power { get; private set; }                         // 0..1, full = the ultimate is ready
