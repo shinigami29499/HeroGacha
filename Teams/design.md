@@ -76,3 +76,10 @@ New (from the Fight lead): Lin's two basic attacks redesigned. Owner: "lin need 
 Owner 28 December, 05:30: "stop doing task at 6:00am . logur work ... and stand by".
 
 New: Lin posture. Owner: "lin model fix. this is more like good posture for boxing / also apply to her running motion as well . also I want current detoild of her model to be slightlt smaller and have more curveness" (picture `D:\AnimeArt\HeroGacha\work\lin-posture\boxing-guard-2026-12-28.webp`). Held by worker `local_d1e4cdf2-2159-413e-82bd-9a0b2da09115` (`Teams/work/lin-posture.md` on its branch). Poses/run files are the Fight team's: patch only until agreed. No Blender before the release lead frees it. Owner sees a picture before it counts.
+
+State at the 6:00 stop (28 December):
+- Lin posture: `be390cd` on `claude/lin-posture` (on `claude/lin-dome` `a34d0ef`). Compiles with `Teams/work/lin-posture.patch` applied, comments.py silent; stick picture shown to the owner; not seen in Unity. Left: put the patch's Fighter.cs change on a branch from `3617c7c` (Fight lead agreed), Blender rebuild with `make_red.py` for the shoulders, Unity pictures.
+- Liver shot: `3d60ae2` on `claude/liver-shot`, with the Fight lead. Open owner points: front hand hook has no recording; Mma Kick is head high.
+- Block looks: `c694657`, with the Fight lead for the owner.
+- Celestia staff: `905e7b3`; quick check 3000 of 4746 moments without crossing; baseline, full run, film left. Waits for the release lead to free Blender.
+- Six new blow poses: pictures with the owner, not judged.
