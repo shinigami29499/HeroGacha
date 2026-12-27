@@ -2,15 +2,16 @@
 
 The owner on 26 December 2026: work as ShinigaCim does. "u the orchestrator. any sub task please create child flow. child flow then do work and report back, then u delete it." [CLAUDE.md](CLAUDE.md) wins over this file.
 
-## Main session: the orchestrator
+## Main session: it only divides the work
 
-- Takes the owner's wishes, gives each to the lead of its area (limits: "Starting sessions"), takes the finished work over, tests it, ships it, tells the owner. It never writes game code, however small the change (owner, reminded on 26 December 2026: "never work, only act as orchestrator").
-- Does itself only: merging, conflicts, running the tests in the Unity window, notes, answers to questions. Bugs, one-line repairs and number changes go to the lead of that area, too; a failed test goes back to it with the exact lines.
-- A bug that shows only in play: a child writes the measuring code, the main session runs it and sends the log back.
-- Is the only one that uses the Unity window and `Tools/live.sh`, edits the main folder `E:\Project\HeroGacha`, and pushes `main`.
-- A search or review whose answer is needed at once goes to a subagent, not to a child session.
+The owner on 27 December 2026: "I think we need a tester team lead. Since I want ur only job is the divinding task [...] if a new request come to u, u should assign task or create another team that suit for that job".
+
+- Takes each wish, gives it to the lead whose area it is, and passes on what comes back: READY to the test lead, a failed test to the area's lead (if the test lead has not sent it itself), a passed one to the release lead for the APK.
+- A wish that fits no team gets a new team: a new lead under the main session, with its area in the table below. Say so to the owner in one line, within "Starting sessions".
+- Keeps [STATE.md](STATE.md) and these rules, commits them (notes only, never game files) and answers the owner from them.
+- Does no other work: no game code, no art, no merge of game code, no Unity window, no tests, no release. However small the job.
+- Several wishes in one message are several tasks. Drop none.
 - Taste, names and whether to commit are decided without asking. Ask only before spending money, signing in, downloading or installing, deleting for good, messages to people.
-- Several wishes in one message are several tasks. Drop none. A new wish for an area goes to the child that already knows it.
 
 ## Teams
 
@@ -22,6 +23,7 @@ Since 27 December 2026 (owner, after the design lead worked well: "re organzied 
 | Fight team lead | rules, skills, effects, ground markers, camera, their checks | rules; effects; one for a single task |
 | Interface team lead | menus, pages, blocks in the fight, texts, patch notes | pages; words and patch notes |
 | Release lead | builds, download server, tunnel, updates; works alone | none |
+| Test team lead | merges READY work, builds and tests in the Unity window, reads logs and pictures, pushes, `START.md` and `ASSETS.md`; works alone | none |
 
 A lead:
 - Splits the wish, starts one worker for each task that stands alone (limits: "Starting sessions"), answers its questions, reads its diff, joins its branch into the lead's own branch, compiles outside Unity, and reports READY to the main session: one branch, one commit. It writes no code or art itself, except to solve conflicts.
@@ -33,17 +35,17 @@ A lead:
 
 Children decide open points themselves and go on ("predict and go"). They may look things up on the web with Claude in Chrome.
 
-Only the main session merges into `main`, uses the Unity window, pushes and gives the order for a build. Everything under "Child sessions" counts for leads and workers alike; where it says "main session" for reports, a worker reports to its lead.
+Only the test team lead merges game code into `main`, uses the Unity window and `Tools/live.sh` and pushes; the main session gives the order for a release build. Everything under "Child sessions" counts for leads and workers alike; where it says "main session" for reports, a worker reports to its lead.
 
 ## Starting sessions
 
 These limits come before every other rule about sessions.
 
-1. **Picking up starts no session.** "continue" or a new account means: read the notes, then do what the main session does itself (merge, test, notes, answers).
+1. **Picking up starts at most one session.** "continue" or a new account means: read the notes, then give the first open step to its lead (untested work: the test lead).
 2. **Start one only when the next step needs it:** product code or art that no open session can do. One at a time. The next one only when the next step needs it too.
 3. **Look first.** A session that is open, or archived and fit to reopen, gets the job by message. There is never a second lead for one area.
 4. **Always under the one who starts it.** The main session is the only top-level session: leads stand under it, workers under their lead. A tool that cannot do that starts none and does the roles itself, one after another.
-5. **Never more than:** one lead for each area, two workers in a team, and six sessions open besides the main one, leads and workers together. More needs the owner's yes.
+5. **Never more than:** one lead for each area, two workers in a team, and eight sessions open besides the main one, leads and workers together. More needs the owner's yes.
 6. **Say it** in one line before starting: which session, for what.
 7. **Close what is finished** ("Closing a child") at once after its work is joined, and look through the list again when picking up and before starting another.
 
@@ -66,6 +68,7 @@ Find the tiers in the tool's own model list, never from memory, and take the new
 | Interface team lead | Middle | medium |
 | Design team lead | Middle | medium |
 | Release lead | Middle | high |
+| Test team lead | Middle | high |
 | Every worker | Middle; Light only if the owner allows it for that tool | low for texts and small fixes, medium as a rule, high for hard code; never more |
 
 For a new task ask four things: what does a mistake cost, would a check catch it, how unclear is it, how much must be held in mind at once. Raise the effort one step before raising the tier. If facts are missing, neither helps: give the files and notes.
@@ -124,13 +127,13 @@ For a new account or a new session. One request such as "continue" is enough; as
 3. Read each open branch's note: `git show <branch>:Teams/<team>.md`, or the file in its folder, which may be newer. Then the logs of its open workers: `Teams/work/<task>.md` on their branches.
 4. Look at the session list. Leads that are there and answer go on as they are. Leads of another account are not there. Do not start them all: start one only when the next step needs it ("Starting sessions"), with `Teams/<team>.md` and the branch in its brief. It makes its own worktree from that branch. Uncommitted work in the old folder is committed there first as `WIP`, never thrown away.
 5. Make sure no old session still works on the same files.
-6. Build and test live as in "Taking over and shipping".
-7. Write the new session ids and the test result into STATE.md, go on with its first open step, and tell the owner in a few lines where things stand.
+6. Work that was not tested live goes to the test lead first ("Taking over and shipping").
+7. Write the new session ids into STATE.md and tell the owner in a few lines where things stand.
 
 ## Child sessions
 
 - One per task or area, in its own worktree and branch. No two children own the same file. If two tasks need the same file, they go one after the other.
-- Only the main session changes `Assets/Scenes/`, prefabs, `Assets/Stage/Arena.asset` (built by `Setup.cs`), `ProjectSettings/`, `Packages/`, `START.md`, `ASSETS.md`. A child sends the text for the notes in its report.
+- Only the test team lead changes `Assets/Scenes/`, prefabs, `Assets/Stage/Arena.asset` (built by `Setup.cs`), `ProjectSettings/`, `Packages/`, `START.md`, `ASSETS.md`. A child sends the text for the notes in its report.
 - A child has no Unity window. It writes scripts, shaders, art and data, reads its own diff again, and says plainly that nothing was compiled or played. Never open a second Unity window.
 - A fresh worktree does not hold what Git ignores, such as `Library`, `Assets/Guest` and `Assets/Moves`. Read those in the main folder, change nothing there, commit none of it, and make no junctions.
 - `.meta` files are committed together with their files.
@@ -151,10 +154,10 @@ One message that starts with READY: branch, commit, what changed, what was check
 ## Taking over and shipping
 
 The owner on 27 December 2026: "it is importance for any work to be build and tested live on start up". So:
-- A main session begins by building `main` in the Unity window, starting the game and running `touch`. Only then does it know what works. The result goes into STATE.md. If `main` has not changed since the last test that ran to its end, build and start are enough.
+- After a stop, the test lead begins by building `main` in the Unity window, starting the game and running `touch`. Only then does it know what works. The result goes into STATE.md. If `main` has not changed since the last test that ran to its end, build and start are enough.
 - Work that is READY is built and tested in the running game at once, one branch after the other. It does not wait for other teams.
 - Nothing counts as done, is pushed as game code or goes into an APK before it ran live. "Compiles outside Unity" is not a test.
-- Leads and workers have no Unity window. They say in READY what to look at in the running game, and the main session does it.
+- Other leads and workers have no Unity window. They say in READY what to look at in the running game, and the test lead does it.
 - After every build the game is left running for the owner.
 
 
@@ -163,7 +166,7 @@ The owner on 27 December 2026: "it is importance for any work to be build and te
 3. If it fails, send the exact error lines back to the child.
 4. If it passes, commit, push `main`, update START.md, leave the game running for the owner.
 5. One small delivery at a time. Never let finished work wait; look at every lead's last report now and then, messages can get lost.
-6. After every good tested update also build and ship an APK with a new version, its notes and the update notice, by the release lead (`RELEASE.md`). Pushing tested updates and shipping them needs no question.
+6. After every good tested update the main session orders an APK with a new version, its notes and the update notice from the release lead (`RELEASE.md`). Pushing tested updates and shipping them needs no question.
 
 ## Closing a child
 

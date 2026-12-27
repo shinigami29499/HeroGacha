@@ -4,10 +4,8 @@ Written by the main session only, kept true all the time. Last change: 27 Decemb
 
 ## Next step
 
-1. Local `main` (`5db990c`, not pushed) holds both READY branches: interface `f483015` and fight `bf0a3c0` (leaps, cyclone, Fire Dome rule). `Lin Fast Run.fbx` is back in `Assets/Moves`. NOT tested live. Next: wait until no `blender` runs (only 1.4 GB was free), then build AGAIN, because the build ran while Unity was still compiling and did not log `run: ok, from the recording`. Then the four tests. The Celeste staff worker (local_85b6ad3b-ec0a-49da-95af-45fa5af60dcd) starts no Blender job until the main session says the test is done: tell it. Commit the four `.meta` files of Lin's squares, push when it passes.
-2. Two lines may still be WRONG, the fight lead has them open in `Teams/fight.md`: "one between two who stand firm" and the neck angle of "run of the other heroes".
-3. A test is `bash Tools/live.sh build`, then `touch`, `demo`, `show`, `combo`; the end of `Logs/demo/progress.txt` is `--- end`. After a test that hung, compile or restart Unity first: the editor keeps old values between plays.
-4. Good: push, bring START.md and ASSETS.md up to date with the texts below, then order APK 1.3 from the release lead when both are in. Wrong: the exact lines go to the lead.
+1. The test team lead (local_7a698b2b-ecad-45ca-8cbc-7bb147924780, note `Teams/test.md` on its branch) is testing `main` `64d09d6`: fight `bf0a3c0` and interface `8855d41`, not pushed. It builds, runs the four tests, commits the `.meta` files of Lin's squares, pushes on a pass and updates START.md and ASSETS.md with the texts below. It then tells the Celeste staff worker that Blender is free again.
+2. Its report: pass, order APK 1.3 from the release lead; fail, the lines go to the area's lead.
 
 ## Game
 
@@ -28,16 +26,18 @@ Tiers and who gets which: [WORKING.md](WORKING.md), "Agent budget". Checked on 2
 
 | Team | Session | Branch, folder under `.claude/worktrees/` | State |
 | --- | --- | --- | --- |
-| Main | local_a4b52b19-3a37-4872-af5c-d1177acc397a | `claude/wonderful-jones-648e01` | notes, Lin's squares |
+| Main | local_a4b52b19-3a37-4872-af5c-d1177acc397a | `claude/wonderful-jones-648e01` | only divides the work, keeps the notes |
 | Fight | local_7b4b30c7-db77-4216-b75e-dca98d03b760 | `claude/rules-30db51` | READY `bf0a3c0`, merged locally, untested; two check lines open |
 | Interface | local_1f35bd18-1559-4f19-982d-59e2e6f09ce3 | `claude/interface-e197ac` | READY `f483015`, merged locally, untested |
 | Design | local_4f44660a-4681-4433-bb4b-5434ae25ca4d | `claude/lin-art-5c379c`, `claude/celeste-model-9471d5` (`7ce3b72`) | worker local_85b6ad3b-ec0a-49da-95af-45fa5af60dcd keeps the staff off Celeste's face; film only when Unity is free |
 | Release | local_7d82a21d-3bea-4bc0-a823-d90fd629ab12 | `claude/apk-63ff67` | READY `76a894a`: server and tunnel no longer hang on a terminal; waits for the order for 1.3 |
+| Test | local_7a698b2b-ecad-45ca-8cbc-7bb147924780 | its own, from `main` | started 27 December; merges, tests, pushes |
 
 Closed on 27 December, work joined into the leads' branches: Celeste and effects (`holy-2cc73f`), Ground markers (`markers-e0b62e`), Free camera (`camera-0ddf8e`), Words (`words-7033e2`), Celeste's art (`celeste-art-2abe3f`). Older `claude/*` branches are history.
 
 ## Open wishes of the owner
 
+- Bug: "celeste card not start animated instantly on menu open". With the interface lead, being fixed (`HudFilm.cs`).
 - Fire Dome: "lin fire dom now no longer aaply damage when time run out". Time over: no punch, no damage, it closes softly. Broken by hits: the blast with 2 burn stacks stays. Rounds reached before and after are measured. With the fight lead.
 - Free camera: "allow screen drag to tempori disabled auto camera and move by user wannted direction". Built, untested.
 - Heroes page and What's new: layouts chosen by the owner (C and A), built, untested.
