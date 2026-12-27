@@ -74,7 +74,7 @@
 ## Block | guard
 - [on:Stops:] a hit, no damage taken
 - [on:Who:] Lin, and some enemies
-- [on:Enemies:] [block:block] light blows only, giants never
+- [on:Enemies:] light blows only, giants never
 
 ## Evade | vanish
 - [on:Avoids:] a hit, no damage taken
@@ -101,7 +101,7 @@
 - [on:Means:] not affected by the named effect
 - [on:Inside Fire Dome:] no [down:knockdown]; blows the dome stops never push
 - [on:Under Sanctuary:] no [push:push back], no [down:knockdown]
-- [on:Stun:] [stun:stun] still works
+- [on:Still works:] [stun:stun]
 
 ## Counter | fist
 - [on:Lin:] strikes back after a [block:block] or an [evade:evade]
