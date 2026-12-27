@@ -1,6 +1,6 @@
 # State of the work
 
-Written by the main session only, kept true all the time. Last change: 28 December 2026, 06:00. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
+Written by the main session only, kept true all the time. Last change: 28 December 2026. The four leads were started anew in Orca on the owner's ask ("start building work env first") and stand by. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
 
 ## Next step
 
@@ -12,12 +12,14 @@ When the owner says go:
 2. Interface: 1.3 fails (help, playground lines; `Teams/interface.md`), then the new playground list once the owner approves the drawing.
 3. Design: Lin's boxing posture (`d9e56a5`, needs new run limits, not joined), shoulders (Blender rebuild), Celestia's staff (`f0eac16`, unfinished, no film).
 
-Waiting for the owner: the playground list drawing (`D:\AnimeArt\HeroGacha\interface\pictures\playground-draft-*.png`); six class-stat points (passives on top? enemy archers 5 m? 10 % healing only heals? giants and knights have defense? dome holds 55? stars roll dodge once?); the knight's block and design; Lin's block look; Lin's step while attacking; knight and assassin attacks too?; did "no crater" include the ultimate, and is the fire dragon part of the swirl?; six new pose pictures.
+Waiting for the owner: the playground list drawing (`D:\AnimeArt\HeroGacha\interface\pictures\playground-draft2-*.png`); six class-stat points (passives on top? enemy archers 5 m? 10 % healing only heals? giants and knights have defense? dome holds 55? stars roll dodge once?); the knight's block and design; Lin's block look; Lin's step while attacking; knight and assassin attacks too?; did "no crater" include the ultimate, and is the fire dragon part of the swirl?; six new pose pictures.
 
 ## Game
 
 - **1.3 (build 3) is out** since 28 December 05:37 (Drive and download route), `main` pushed. Known minor bugs: `Teams/release.md`, "1.3 is out". Not tried on a phone.
 - The main folder is on `main` with uncommitted files Unity changed (scene, settings, packages, `.meta`): the release lead's to sort out, do not throw away unseen.
+
+- `Assets/_Recovery/` in the main folder is untracked (Unity's scene recovery): look before touching.
 
 ## Models now
 
@@ -33,11 +35,11 @@ Tiers and who gets which: [WORKING.md](WORKING.md), "Agent budget". Checked on 2
 
 | Team | Session | Branch, folder under `.claude/worktrees/` | State |
 | --- | --- | --- | --- |
-| Main | local_a4b52b19-3a37-4872-af5c-d1177acc397a | `claude/wonderful-jones-648e01` | only divides the work, keeps the notes |
-| Fight | local_7b4b30c7-db77-4216-b75e-dca98d03b760 | `claude/rules-30db51` | stands by; `claude/lin-attacks` holds the newest work |
-| Interface | local_1f35bd18-1559-4f19-982d-59e2e6f09ce3 | `claude/interface-e197ac` | stands by; playground drawing waits for the owner |
-| Design | local_4f44660a-4681-4433-bb4b-5434ae25ca4d | `claude/lin-art-5c379c`, `claude/celeste-model-9471d5` (`7ce3b72`) | stands by; posture, shoulders, staff open |
-| Release | local_7d82a21d-3bea-4bc0-a823-d90fd629ab12 | `claude/apk-63ff67` | stands by; 1.3 out |
+| Main | orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5 | `main` (main folder) | only divides the work, keeps the notes |
+| Fight | orca_session_id:194897b1-39f8-40e5-bd19-e6e23c6d0166 | `claude/lin-attacks` (folder `rules-30db51`) | stands by; holds the newest work |
+| Interface | orca_session_id:8fefd2d2-bce5-4c7e-ab5a-5834ff579170 | `claude/interface-e197ac` | stands by; playground drawing waits for the owner |
+| Design | orca_session_id:385643b8-cb76-454d-81ce-ba9746e3a5b9 | `claude/lin-art-5c379c`, `claude/celeste-model-9471d5` (`7ce3b72`) | stands by; posture, shoulders, staff open |
+| Release | orca_session_id:461d3576-d55e-4083-ae17-dacbd91b8e96 | `claude/apk-63ff67` | stands by; 1.3 out |
 | Test | local_7a698b2b-ecad-45ca-8cbc-7bb147924780 | retired | handed over to Release; archive it when the app lets it |
 
 Closed on 27 December, work joined into the leads' branches: Celestia and effects (`holy-2cc73f`), Ground markers (`markers-e0b62e`), Free camera (`camera-0ddf8e`), Words (`words-7033e2`), Celestia's art (`celeste-art-2abe3f`). Older `claude/*` branches are history.
