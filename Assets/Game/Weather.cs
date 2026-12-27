@@ -86,7 +86,7 @@ public class Weather : MonoBehaviour
     void LateUpdate()
     {
         var cam = Camera.main; if (!cam) return; var s = all[Kind]; float dt = Time.deltaTime; var mid = Hero.One ? Hero.One.transform.position : Vector3.zero; drift += new Vector2(s.drift, s.drift * .35f) * dt;
-        if (Kind == 2 && (next -= dt) < 0) { next = Random.Range(7.5f, 13f); StartCoroutine(Thunderbolt(mid)); }
+        if ((Playground.On ? wish != null : Kind == 2) && (next -= dt) < 0) { next = Random.Range(7.5f, 13f); StartCoroutine(Thunderbolt(mid)); }
         Tell();
         for (int i = 0; i < 6; i++) { var h = i < Hero.Team.Count ? Hero.Team[i] : null; float want = h && h.Alive ? Foe.Left > 0 ? .30f + .45f * h.Stacks / Hero.Most + (h.Casting ? .6f : 0) : .16f : 0; var p = h ? h.transform.position + Vector3.up * .55f : Vector3.zero; fires[i] = new Vector4(p.x, p.y, p.z, Mathf.Lerp(fires[i].w, want * Mathf.Lerp(1.5f, 1, s.day), 1 - Mathf.Exp(-5 * dt))); }
         Shader.SetGlobalVectorArray(Fires, fires); float far = 1 - FollowCam.Closeup; float x = cam.transform.position.x;

@@ -9,7 +9,7 @@ public partial class Hero : Ranked
     public static readonly List<Hero> Team = new(); static Hero leader;
     /// <summary>The leader: chosen by the player, or the first one who still stands.</summary>
     public static Hero One { get { if (leader && leader.Alive) return leader; foreach (var h in Team) if (h && h.Alive) return h; return leader ? leader : Team.Count > 0 ? Team[0] : null; } set => leader = value; }
-    public static bool Beaten { get { foreach (var h in Team) if (h && (h.Alive || Holy.Returning(h))) return false; return Team.Count > 0; } }
+    public static bool Beaten { get { if (Playground.On) return false; foreach (var h in Team) if (h && (h.Alive || Holy.Returning(h))) return false; return Team.Count > 0; } }
 
     public Job job; public Kit Kit { get; private set; } public int Place { get; private set; }
     public override Job Class => job; public override Fighter Against => chosen; protected override float Flank => -1; protected override bool Watchful => job == Job.Warrior;
@@ -122,7 +122,8 @@ public partial class Hero : Ranked
     protected override bool Parry(Fighter by, Strike s, Vector3 point)
     {
         if (Warded(by)) return true;
-        if (guard < 0 && !Plain && !casting && !Stunned)
+        if (Waits) { if (Meet_(by, point)) return true; }
+        else if (guard < 0 && !Plain && !casting && !Stunned)
         {
             float luck = Random.value; if (luck < Kit.evade) { Slip(by); return true; } if (job == Job.Warrior && luck < Kit.evade + BlockChance) { Brace(by, point); return true; }
             if (!Can(Kit.Active)) { }
@@ -143,7 +144,7 @@ public partial class Hero : Ranked
     public void Shot(Fighter by)
     {
         if (!Alive || Safe || Guarding || Plain || casting || Stunned) return;
-        if (Random.value < Kit.evade) Slip(by); else if (Wait <= 0 && Kit.second == Kit.Second.Dome && Can(Kit.Active)) Raise(by);
+        if (Waits) Meet_(by, by.Drawn, true); else if (Random.value < Kit.evade) Slip(by); else if (Wait <= 0 && Kit.second == Kit.Second.Dome && Can(Kit.Active)) Raise(by);
     }
 
     /// <summary>In close combat every skill can be used, unless it says no.</summary>
@@ -449,7 +450,7 @@ public partial class Hero : Ranked
         if (Rushing_(dt)) { Safe = answering; idle = 0; return; }
 
         // The stick leads the leader; everybody else goes where the class wants to be.
-        var stick = leads ? TouchPad.Stick : Vector2.zero; bool led = stick.magnitude > .25f, able = !led && !Plain && guard < 0 && !casting && !Stunned && Alive;
+        var stick = leads ? TouchPad.Stick : Vector2.zero; bool led = stick.magnitude > .25f, able = !led && !Plain && !Waits && guard < 0 && !casting && !Stunned && Alive;
         if (!Arena.Fighting) { Column = Formation.Of(Place, job); chosen = null; locked = false; look_ = 0; Calm(); }          // before the round everybody has a place in the team
         if (Eager && Arena.Fighting) { Eager = false; if (able) Charge(); }
         if (Dashing)
@@ -464,7 +465,9 @@ public partial class Hero : Ranked
         var foe = chosen; var to = foe ? Flat(foe.transform.position - transform.position) : Vector3.zero; float far = to.magnitude;
         float keep = Kit.Far ? Kit.reach - .2f : 2.1f; var dir = Vector3.zero; var step = Vector3.zero;
         bool thrower = foe is Foe { Thrower: true };
-        if (led) { dir = TouchPad.World(stick) * Mathf.Max(.6f, stick.magnitude); locked = false; }
+        if (led) { dir = TouchPad.World(stick) * Mathf.Max(.6f, stick.magnitude); locked = false; Post = Flat(transform.position); }
+        else if (Waits && drill <= 0) { var gap = Flat(Post - transform.position); if (!asked && gap.magnitude > (current == "run" ? .15f : .7f)) dir = gap.normalized * Mathf.Clamp(gap.magnitude * 1.5f, .4f, 1); }          // back to where she was
+        else if (backing > 0 && foe) { backing -= dt; locked = false; dir = -to.normalized; if (far > 4.6f || Mathf.Abs(transform.position.x) > Edge - 1) backing = 0; }          // room for the run-up
         else if (foe && !Plain | leads)
         {
             if (Kit.Far && !Plain) { if (move == null) away_ -= dt; if (Close && away_ <= 0) step = Kerb(Circle(to, Spin, 1.35f, 1)); else if (Retreat(foe, keep, out var go)) dir = Past(go * 2, null); else step = go; }          // caught: she strikes by hand, then breaks away
@@ -490,24 +493,24 @@ public partial class Hero : Ranked
             return;
         }
         if (!free && !CanChain) return; bool alert = able && Alert;
-        if (Power >= 1 && !Plain && !answering && Can(Kit.Ultimate) && (asked || Auto && Foe.Left > 0 && Time.time - called > 1.1f && Worth(foe, far) && !alert)) { Cast(foe); return; }
-        if (!Plain && Wait <= 0) Second(foe, far);
+        if (Power >= 1 && !Plain && !answering && Can(Kit.Ultimate) && (asked || Auto && !Waits && Foe.Left > 0 && Time.time - called > 1.1f && Worth(foe, far) && !alert)) { Cast(foe); return; }
+        if (Waits) { if (drill <= 0 || backing > 0) next = .05f; } else if (!Plain && Wait <= 0) Second(foe, far);
         if (roll > 0 || free && move != null) return;          // the skill has begun a move of its own
         if (Kit.Far && Close)
         {
-            if (foe && next <= 0 && far < 2.2f && (led ? free : away_ <= 0)) { next = Kit.interval / Haste; since = 0; away_ = Escape; var blow = Walking ? StaffPush : Hand; blow.damage = Kit.shot * Weak; Attack(blow, foe); ByHand = true; Gleam(); return; }
+            if (foe && next <= 0 && far < 2.2f && (led ? free : away_ <= 0)) { next = Pause(); since = 0; away_ = Escape; var blow = Walking ? StaffPush : Hand; blow.damage = Kit.shot * Weak; Attack(blow, foe); ByHand = true; Gleam(); return; }
         }
-        else if (foe && !answering && next <= 0 && Kit.Far && far < Kit.reach && !led && (since > 2.2f || Walking || !Pressed)) { next = Kit.interval / Haste; since = 0; Attack(Walking ? StaffShot : Shoot_, foe); return; }          // with somebody at her heels she runs first, but not for ever
+        else if (foe && !answering && next <= 0 && Kit.Far && far < Kit.reach && !led && (since > 2.2f || Walking || !Pressed)) { next = Pause(); since = 0; Attack(Walking ? StaffShot : Shoot_, foe); return; }          // with somebody at her heels she runs first, but not for ever
         if (foe && !alert && !answering && next <= 0 && breath <= 0 && !Kit.Far && (!led || free && far < 1.6f))
         {
             // A long run ends in a flying knee, otherwise the next blow of the chain.
-            if (free && running > .30f && far < 3.1f && far > 1.5f) { chain = 0; Flights++; running = 0; next = Kit.interval / Haste; Attack(Flying, foe); return; }
+            if ((!Waits || knee) && free && running > .30f && far < 3.1f && far > 1.5f) { chain = 0; Flights++; running = 0; next = Pause(); Attack(Flying, foe); return; }
             if (far < 2.35f)
             {
                 if (idle > 1.2f) chain = 0; else if (++chain >= Combo.Length) { chain = 0; kicks = !kicks; }
-                running = 0; next = Kit.interval / Haste; Attack(kicks && chain >= 2 ? Kicks[chain - 2] : Combo[chain], foe);
+                running = 0; next = Pause(); Attack(kicks && chain >= 2 ? Kicks[chain - 2] : Combo[chain], foe);
                 // After a chain, now and then in the middle of it, both step around each other before it goes on.
-                if (!Plain && Foe.Left > 0 && !thrower) breath = chain == Combo.Length - 1 ? Random.Range(.7f, 1.15f) : chain == 1 && Random.value < .4f ? Random.Range(.35f, .6f) : 0; return;
+                if (!Plain && !Waits && Foe.Left > 0 && !thrower) breath = chain == Combo.Length - 1 ? Random.Range(.7f, 1.15f) : chain == 1 && Random.value < .4f ? Random.Range(.35f, .6f) : 0; return;
             }
         }
         if (!free) return;
