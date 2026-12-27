@@ -38,6 +38,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- (picture of the playground buttons) "fix this UI": `D:\AnimeArt\HeroGacha\work\ui\playground-buttons-2026-12-28.png`. With the interface lead.
 - "remove all current check defined movement, stat stuff for all sub class , only keep ass , warrior, healer or their class I will defined as we go . so touch does not test work that will be reworked". Read as: checks only, the game unchanged; keep the movement and stat checks of assassin, warrior and healer/support. With the fight lead.
 - "lin dom lin body animation change: refer this motion. like from standing then like that. dom should be smaller ulti mate remove the swirling and pull up effect. dom spear should not create cradle and lower ground". Motion: `D:\AnimeArt\HeroGacha\work\lin-dome\` (Mixamo, never in Git). Read as: dome pose from standing into that crouch block, smaller dome; ultimate loses both the swirl and the pulling up of enemies; the spear strike leaves no crater. With the fight lead (design helps). The earlier pull-up place bug and marker are dropped with it.
 - "also team lead need to take more responsible. don't ask my perms for obvious stuff anymore. like no need to ask me to create a member for their task". Done in the rules.
