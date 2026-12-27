@@ -17,7 +17,7 @@ public static class BallCheck
         {
             Fx.Paused = false; FollowCam.Wide = far == 1 ? 99 : 0; for (int i = 0; i < 90; i++) yield return null;
             // Nobody acts any more, so that shots and leaps are over before the picture is taken.
-            float next = 0; for (float t = 0; t < 4.5f; t += Time.deltaTime) { bool again = t >= next; if (again) next += .5f; foreach (var f in Fighter.All.ToArray()) { f.Leave(1); if (again && f.Alive && !f.Safe) f.Stagger(Vector3.zero, .9f); } yield return null; }
+            float next = 0; for (float t = 0; t < 4.5f; t += Time.deltaTime) { bool again = t >= next; if (again) next += .5f; foreach (var f in Fighter.All.ToArray()) { f.Leave(1); if (again && f.Alive && !f.Safe) f.Fresh().Stagger(Vector3.zero, .9f); } yield return null; }
             // Everybody goes to the back, so that nobody hides a part of the outline.
             int n = 0; foreach (var f in Fighter.All.ToArray()) if (f is Ranked r) r.Put(new Vector3(-6 + 12f * n++ / Mathf.Max(1, Fighter.All.Count - 1), 0, Fighter.Back - .1f)); Fx.Paused = true; for (int i = 0; i < 180; i++) yield return null;
             yield return end; mean(photo); var empty = photo.GetRawTextureData<byte>().ToArray(); yield return HitCheck.Restless(empty, mean, photo, moves);
