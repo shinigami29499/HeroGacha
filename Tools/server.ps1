@@ -1,11 +1,13 @@
 # The download server of the phones and its own Cloudflare tunnel (RELEASE.md, "The download server").
 #   server.ps1 setup      once: the address, the tunnel "hero-gacha" and its name in the DNS, then start. The owner clicks "Authorize" in the browser.
-#   server.ps1 start      starts the server and the tunnel, if they do not run yet
+#   server.ps1 start      starts the server and the tunnel, if they do not run yet. Windows Explorer starts them, not the window
+#                         this is typed in, so they go on when that window, or the program around it, is closed
 #   server.ps1 stop       stops these two, and nothing else
 #   server.ps1 status
 #   server.ps1 auto-on    start them with Windows (a shortcut in the Startup folder); auto-off takes it away
 # The Cloudflared service that already runs on this PC is another tunnel and is never touched.
-param([Parameter(Mandatory = $true)][ValidateSet("setup", "start", "stop", "status", "auto-on", "auto-off")][string]$Do)
+#   ("run" is what "start" asks Explorer for; it is not typed by hand.)
+param([Parameter(Mandatory = $true)][ValidateSet("setup", "start", "run", "stop", "status", "auto-on", "auto-off")][string]$Do)
 $ErrorActionPreference = "Stop"
 
 $Name = "hero-gacha"; $HostName = "hero.shinigami.id.vn"; $Port = 8377
@@ -13,6 +15,7 @@ $Folder = "E:\Project\HeroGacha-Releases"; $Secrets = "E:\Secrets\HeroGacha"
 $Link = "$Secrets\link.txt"; $Cert = "$Secrets\cert.pem"; $Credentials = "$Secrets\tunnel.json"; $Config = "$Secrets\tunnel.yml"
 $Cloudflared = "C:\Program Files (x86)\cloudflared\cloudflared.exe"
 $Startup = Join-Path ([Environment]::GetFolderPath("Startup")) "Hero Gacha downloads.lnk"
+$Ask = "$Folder\run.lnk"; $Said = "$Folder\start.log"
 
 function Get-Ours($program, $mark) { @(Get-CimInstance Win32_Process -Filter "Name='$program'" | Where-Object { $_.CommandLine -and $_.CommandLine.Contains($mark) }) }
 function Get-Server { @(Get-Ours "pythonw.exe" "$Folder\server.py") + @(Get-Ours "python.exe" "$Folder\server.py") }
@@ -35,8 +38,24 @@ function New-Link {
     [IO.File]::WriteAllText($Link, "https://$HostName/$key")
 }
 
+function New-Shortcut($at, $do) {
+    $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($at)
+    $shortcut.TargetPath = "powershell.exe"; $shortcut.Arguments = "-NoProfile -WindowStyle Hidden -ExecutionPolicy RemoteSigned -File `"$Folder\server.ps1`" $do"; $shortcut.WindowStyle = 7; $shortcut.Save()
+}
+
+# A program started from a terminal of an app ends with that terminal. Explorer belongs to Windows: what it starts goes on.
 function Start-Ours {
     foreach ($need in $Link, $Config) { if (-not (Test-Path $need)) { throw "$need is not there: run 'server.ps1 setup' first" } }
+    Copy-Files
+    if (-not ((Get-Server) -and (Get-Tunnel))) {
+        New-Shortcut $Ask "run"
+        Start-Process explorer.exe -ArgumentList "`"$Ask`""
+        for ($i = 0; $i -lt 30 -and -not ((Get-Server) -and (Get-Tunnel)); $i++) { Start-Sleep -Seconds 1 }
+    }
+    Show-State
+}
+
+function Start-Here {
     if (-not (Get-Server)) {
         $python = & python -c "import os,sys; print(os.path.join(os.path.dirname(sys.executable), 'pythonw.exe'))"
         Start-Process $python -ArgumentList "`"$Folder\server.py`"" -WorkingDirectory $Folder -WindowStyle Hidden
@@ -46,8 +65,6 @@ function Start-Ours {
         if (Test-Path "$Folder\tunnel.log") { Remove-Item "$Folder\tunnel.log" -Confirm:$false }
         Start-Process $Cloudflared -ArgumentList "tunnel", "--config", "`"$Config`"", "--no-autoupdate", "--loglevel", "fatal", "--logfile", "`"$Folder\tunnel.log`"", "run" -WorkingDirectory $Folder -WindowStyle Hidden
     }
-    Start-Sleep -Seconds 2
-    Show-State
 }
 
 function Show-State {
@@ -83,12 +100,17 @@ switch ($Do) {
         "Check from outside: python Tools/release.py --check"
     }
     "start" { Start-Ours }
+    # Nobody sees this window, so what happens is written down.
+    "run" {
+        $parent = (Get-CimInstance Win32_Process -Filter "ProcessId=$((Get-CimInstance Win32_Process -Filter "ProcessId=$PID").ParentProcessId)").Name
+        try { Start-Here; "$(Get-Date -Format s) started, asked by $parent, starts with Windows: $(Test-Path $Startup)" | Set-Content $Said }
+        catch { "$(Get-Date -Format s) failed, asked by ${parent}: $($_.Exception.Message)" | Set-Content $Said }
+    }
     "stop" { @(Get-Server) + @(Get-Tunnel) | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -Confirm:$false }; Show-State }
     "status" { Show-State }
     "auto-on" {
         Copy-Files
-        $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($Startup)
-        $shortcut.TargetPath = "powershell.exe"; $shortcut.Arguments = "-NoProfile -WindowStyle Hidden -ExecutionPolicy RemoteSigned -File `"$Folder\server.ps1`" start"; $shortcut.WindowStyle = 7; $shortcut.Save()
+        New-Shortcut $Startup "start"
         Show-State
     }
     "auto-off" { if (Test-Path $Startup) { Remove-Item $Startup -Confirm:$false }; Show-State }

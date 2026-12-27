@@ -1,6 +1,6 @@
 # Release lead
 
-Note of 27 December 2026, 15:41. Area: builds, download server, tunnel, updates. Works alone, reports to the main session. Branch `claude/apk-63ff67`, worktree `.claude/worktrees/apk-63ff67`.
+Note of 27 December 2026, 15:46. Area: builds, download server, tunnel, updates. Works alone, reports to the main session. Branch `claude/apk-63ff67`, worktree `.claude/worktrees/apk-63ff67`.
 
 ## The task, in the owner's words
 
@@ -20,7 +20,8 @@ The branch goes in through the Interface team lead with the next merge.
 
 ## State now
 
-- **Server and tunnel are off.** Windows has not restarted (up since 26 December, 16:02). They were started from a terminal tab of the Claude app, and that tab is gone: most likely they ended with it. This happened twice.
+- Server and tunnel run. `server.ps1 start` has Windows Explorer start them (`run.lnk` in the release folder), so they no longer hang on a terminal of the app. Before that they ended twice with the terminal that started them.
+- Checked: both stayed on after the app terminal tab that asked for them was closed; after `stop`, opening the Startup shortcut through Explorer brought both up (`start.log`); the outside test with a stand-in file passed again, and the file is removed.
 - Nothing is published: `E:\Project\HeroGacha-Releases` holds no APK and no `android.json`. Keep it so until 1.3.
 - Last delivered version: 1.2 (`version.json`), without any address inside.
 
@@ -40,7 +41,7 @@ python Tools/release.py --check
 
 `--check` should say "nothing is published yet" before 1.3. "It answers 530" means the tunnel is off.
 
-Run `start` in a PowerShell window of Windows itself, not in a terminal tab of the app.
+`start` may be typed anywhere. A change of `server.py` or `server.ps1` takes effect with `stop`, then `Tools/server.ps1 start` from the project (it copies both into the release folder).
 
 ## Where the secrets lie (never write the values)
 
@@ -48,7 +49,10 @@ Run `start` in a PowerShell window of Windows itself, not in a terminal tab of t
 
 ## Not tried
 
-- Start after a restart of Windows.
+- Start after a restart of Windows (only the shortcut itself was opened).
+- Closing the whole Claude app or ending this session.
+- A restart of one of the two after it has crashed: nothing watches them until the next Windows start or `start`.
+- Windows starting while the network is not up yet.
 - Anything on a phone: update, notification, permission, resume, install.
 - Anything in Unity: the Java and C# compile outside it only, the Android manifest was never built.
 - A real `release.py` run since the changes.
@@ -56,5 +60,4 @@ Run `start` in a PowerShell window of Windows itself, not in a terminal tab of t
 
 ## Next
 
-1. When ordered: make `server.ps1 start` keep the two running after the terminal that started them is closed, and check it.
-2. 1.3, only on the main session's order, after the Unity test. `link.txt` is in place, so 1.3 gets the address. Phones with 1.2 install 1.3 once by hand from the Drive: say so in the patch notes.
+1. 1.3, only on the main session's order, after the Unity test. `link.txt` is in place, so 1.3 gets the address. Phones with 1.2 install 1.3 once by hand from the Drive: say so in the patch notes.
