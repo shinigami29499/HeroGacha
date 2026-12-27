@@ -667,7 +667,7 @@ public class Autopilot : MonoBehaviour
                 string said = "not tried";
                 for (int n = 0; n < 8; n++)
                 {
-                    yield return Find(side, x => x.Striking, 240); if (!who) break; Hit(who, heavy ? 1 : who.Toughness.single * 1.05f, heavy); var want = heavy ? Fighter.Impact.Heavy : Fighter.Impact.Mini; bool ok = last == want && who.Stunned && !who.Striking; yield return null;
+                    yield return Find(side, x => x.Striking && !x.Unmovable && !x.Breathes, 240); if (!who) break; Hit(who, heavy ? 1 : who.Toughness.single * 1.05f, heavy); var want = heavy ? Fighter.Impact.Heavy : Fighter.Impact.Mini; bool ok = last == want && who.Stunned && !who.Striking; yield return null;
                     if (other) continue; said = ok && who.Stunned ? "ok" : $"WRONG ({last}, {who.Showing}, stunned {who.Stunned})"; break;
                 }
                 log.WriteLine($"flinch {names[side]}, {(heavy ? "heavy blow" : "one blow above the threshold")} during an own blow: {said}");
@@ -789,7 +789,7 @@ public class Autopilot : MonoBehaviour
         bool Seen(Fighter f) { var v = cam.WorldToViewportPoint(f.transform.position + Vector3.up); return v.z > 0 && v.x > .1f && v.x < .9f; }
         for (int i = 0; i < 1500; i++)
         {
-            hero = Hero.Team.Find(h => h.Alive && !h.Casting && !h.Guarding && !h.Safe && Seen(h)); foe = null; foreach (var f in Fighter.All) if (f is Foe x && x.Alive && !x.Dizzy && x.Health > 60 && Seen(x) && (!foe || x.Health > foe.Health)) foe = x;
+            hero = Hero.Team.Find(h => h.Alive && !h.Casting && !h.Guarding && !h.Safe && Seen(h)); foe = null; foreach (var f in Fighter.All) if (f is Foe x && x.Alive && !x.Dizzy && Hud.Drawn(x).stun < 0 && x.Health > 60 && Seen(x) && (!foe || x.Health > foe.Health)) foe = x;
             if (hero && foe) break; yield return null;
         }
         if (!hero || !foe) { log.WriteLine("status: nobody to try it on"); Hero.Plain = plain; yield break; }
@@ -828,7 +828,7 @@ public class Autopilot : MonoBehaviour
         // More poison than health: the segments end where the health ends.
         if (hero.Alive)
         {
-            hero.Ignite(foe, 5, 4); hero.Poison(foe, 100, 3); yield return Wait(1.3f);
+            hero.Ignite(foe, 5, 4); hero.Poison(foe, 100, hero.maxHealth * .02f); yield return Wait(1.3f);
             foreach (bool below in new[] { false, true }) { var d = Hud.Drawn(hero, below); if (d.life < 0) log.WriteLine("status too much poison: bar not drawn"); else log.WriteLine($"status too much poison, {(below ? "block" : "bar")}: segments {d.burn + d.poison:0.000} of life {d.life:0.000} {(Mathf.Abs(d.burn + d.poison - d.life) < .01f ? "ok" : "WRONG")}"); }
             hero.Ignite(foe, 0, 0); hero.Poison(foe, 0, 0); if (hero.Alive) log.WriteLine($"status taken away: {(hero.BurnTime == 0 && hero.PoisonTime == 0 ? "ok" : "WRONG")}");
         }

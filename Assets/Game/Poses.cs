@@ -278,8 +278,8 @@ public class Poser
         Vector3 leadAt = World(new Vector3(p.leadFoot.x, 0, p.leadFoot.z)) * leg, rearAt = World(new Vector3(p.rearFoot.x, 0, p.rearFoot.z)) * leg, leadOff = Sole(0, root.position + leadAt, lift, p.leadFree), rearOff = Sole(1, root.position + rearAt, lift, p.rearFree);
         // Where one foot stands far down the hips give, just so far that the leg reaches it.
         float tall = (small ? Mathf.Lerp(p.hip.y, .95f, .22f) : p.hip.y) * leg, give = 0;
-        float Needs(Vector3 to) { float far = (to - ahead * (p.hip.x * leg)).magnitude + .02f, most = .985f * leg; return Mathf.Max(0, tall - Mathf.Sqrt(Mathf.Max(0, most * most - far * far))); }
-        if (Rough) { if (p.leadFree <= 0) give = Needs(leadAt + leadOff); if (p.rearFree <= 0) give = Mathf.Max(give, Needs(rearAt + rearOff)); bent = Mathf.MoveTowards(bent, Mathf.Clamp(give, 0, .45f * leg), 1.8f * Time.deltaTime); } else bent = 0;
+        float Needs(Vector3 to) { float far = (to - ahead * (p.hip.x * leg)).magnitude + .02f, most = .985f * leg; return Mathf.Max(0, tall - Mathf.Sqrt(Mathf.Max(0, most * most - far * far))); }          // only what the hole adds: in the run the legs fall short of the floor on flat ground too, and near any crater she would sink to the knees
+        if (Rough) { if (p.leadFree <= 0) give = Needs(leadAt + leadOff) - Needs(leadAt); if (p.rearFree <= 0) give = Mathf.Max(give, Needs(rearAt + rearOff) - Needs(rearAt)); bent = Mathf.MoveTowards(bent, Mathf.Clamp(give, 0, .45f * leg), 1.8f * Time.deltaTime); } else bent = 0;
         var hips = all[HumanBodyBones.Hips].bone; var low = Frame(p.pelvis, p.turn);
         hips.position = Vector3.Lerp(hips.position, from + ahead * (p.hip.x * leg) + up * (tall + ankle - bent) - low * socket, share);
         Quaternion Between(float t) => Frame(Mathf.LerpUnclamped(p.pelvis, p.chest, t), Mathf.LerpUnclamped(p.turn, p.twist, t));

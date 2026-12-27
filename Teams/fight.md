@@ -6,8 +6,8 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 
 | Open task | Holder | Branch | Log | Status |
 | --- | --- | --- | --- | --- |
-| Rules and movement | lead, until the member starts | `claude/rules-30db51` | `Teams/work/rules-movement.md` | card proposed on 28 December |
-| Effects | lead, until the member starts | `claude/rules-30db51` | `Teams/work/effects.md` | card proposed on 28 December |
+| Rules and movement | background agent of the lead | its own worktree | `Teams/work/rules-movement.md` | started 28 December |
+| Effects | background agent of the lead | its own worktree | `Teams/work/effects.md` | started 28 December |
 | Reactions, joining, balance, READY | lead | `claude/rules-30db51` | this note | reactions done (`2f07e6f`), not in Unity yet |
 
 ## Next step
