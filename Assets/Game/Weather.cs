@@ -106,7 +106,7 @@ public class Weather : MonoBehaviour
     void Line(int i, Vector3[] p, float wide, float thin = .35f) { var l = lines[i]; l.positionCount = p.Length; l.SetPositions(p); l.widthMultiplier = wide; l.widthCurve = AnimationCurve.Linear(0, 1, 1, thin); }
     void Bright(int from, int to, float a) { a = Mathf.Clamp01(a); for (int i = from; i < to; i++) { lines[i].enabled = a > .02f; lines[i].startColor = lines[i].endColor = new Color(1, 1, 1, a); } }
 
-    /// <summary>It gathers over a spot, comes down, bursts the floor and throws down everybody who stands there, enemies and heroes. A standing Fire Dome or Sanctuary holds it off.</summary>
+    /// <summary>It gathers over a spot, comes down, bursts the floor and throws down everybody who stands there, enemies and heroes. A standing Fire Dome holds it off; under the petals of Sanctuary it hurts less and throws nobody.</summary>
     IEnumerator Thunderbolt(Vector3 mid)
     {
         Foe aim = null; foreach (var f in Fighter.All) if (f is Foe e && e.Alive && (e.transform.position - mid).magnitude < 5.5f && (!aim || Random.value < .4f)) aim = e;
