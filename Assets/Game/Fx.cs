@@ -861,6 +861,8 @@ public class Fx : MonoBehaviour
     readonly System.Collections.Generic.List<Fighter> circled = new();          // one entry for every ring that is drawn
     /// <summary>For the checks: how many stars circle over this head.</summary>
     public static int StarsOver(Fighter f) { int n = 0; if (one) foreach (var x in one.circled) if (x == f) n += 3; return n; }
+    /// <summary>For the checks: the stars are not drawn, so that two pictures of the same moment are alike.</summary>
+    public static bool Unstarred;
     /// <summary>More than six are stunned close together: then two stars each are enough.</summary>
     static bool Crowd(Fighter f) { int n = 0; foreach (var x in one.circled) if (x && (x.transform.position - f.transform.position).sqrMagnitude < 16) n++; return n > 6; }
 
@@ -872,7 +874,7 @@ public class Fx : MonoBehaviour
         {
             turn += Time.deltaTime * 5; size = Mathf.MoveTowards(size, f.Dizzy ? .094f : 0, Time.deltaTime * .6f); third = Mathf.MoveTowards(third, Crowd(f) ? 0 : 1, Time.deltaTime * 3);
             laid = Mathf.MoveTowards(laid, f.Downed ? 1 : 0, Time.deltaTime * 5); var head = skull.position + Vector3.up * Mathf.Lerp(.42f, .30f, laid); own.SetVector(Head_, new Vector4(head.x, head.y, Mathf.Lerp(f.Drawn.z, head.z, laid), size));          // on the floor they stand over the head itself own.SetFloat(Turn_, turn); own.SetFloat(Third_, third);
-            Graphics.DrawMesh(ring, Matrix4x4.identity, dizzy, 0, null, 0, own, false, false);
+            if (!Unstarred) Graphics.DrawMesh(ring, Matrix4x4.identity, dizzy, 0, null, 0, own, false, false);
             yield return null;
         }
         circled.Remove(f);
