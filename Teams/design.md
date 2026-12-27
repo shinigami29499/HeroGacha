@@ -54,3 +54,5 @@ Owner: "fix lin running motion. head tit down a bit like a boxing master. need t
 ## New wish: two basic attacks and one animation per skill (design in charge)
 
 Owner: "each model should have . 2 basic attack animation. which both should share same keyfram timmer (like lin for now) each other skill should have 1 animation". Both basics of a hero share wind-up, hit and recovery times. Step 1: table by worker `local_d1e4cdf2-2159-413e-82bd-9a0b2da09115` (`Teams/work/move-table.md` on its branch). Files and order to settle with the Fight lead (asked). Own key poses need no yes; new recordings need the owner's yes before download. Films to the owner before done; then READY to test lead, tell main.
+
+Addition, owner: "movement animation shared same for all all character . animation fall into defined type I mention some special charac with diff animation will be defined as we developing the game, if not mention then use common". One common animation per movement type of `Design/MOVEMENT.md`; own ones only when the owner names them (so far Lin's flying knee as dash, Lin's head-down run). The table lists the common set first.
