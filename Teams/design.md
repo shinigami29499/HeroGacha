@@ -1,0 +1,38 @@
+# Design team (lead note)
+
+Lead: "Hero Gacha · Design team lead", branch `claude/lin-art-5c379c`. Area: card and character art, 3D models, their moves and cloth. Written 27 December 2026. Picking up: read this, WORKING.md (Teams, designer) and `D:/AnimeArt/HeroGacha/README.md`.
+
+## Now
+
+- Celeste's 3D moves: worker branch `claude/celeste-model-9471d5`, `fc07d78`, READY. Film `Design/celeste/model/celeste-moves.mp4`, code steps in `PLAN.md` there (same branch). Not joined, not in the game. Waits for the owner's yes.
+  - Flaws seen by the lead: staff crosses her face in some attack and heal frames; leggings show through the robe slit.
+  - Next: owner judges the film. Then a new worker under this lead (the old one is closed by the main session). Settle Fighter.cs, Hero.cs, Joints.cs with the Fight lead.
+- Lin's square skill pictures: done (`5a9500a`, in `Assets/Art/lin`), used by `Tools/cards.py`. The owner has not judged them in the game.
+- No art worker is running. The example child "Design · Celeste · halo art" was stopped and archived on the owner's "okay close it"; how far it got in Flow was not checked.
+
+## Open ideas (start only when the owner asks)
+
+- Celeste: the halo gap belongs at the upper left but moves or is missing (`portrait5`, `third`, `sanctuary`, others in `Design/celeste/celeste-art.md`).
+- Celeste: the back view of the model sheet misses the halo gap.
+- Celeste: the robe is bluer in the main picture than in the avatars.
+- Lin: nothing open.
+
+## Flow and credits
+
+- Lin: https://flow.google.com/project/b0e369c4-da02-4686-861a-f22f0532fd7b
+- Celeste: https://flow.google.com/project/c134984d-1c1c-4865-9231-81080d6e3440
+- 245 credits on 27 December, reset shown as 26 January. Credits need the owner's yes. Nano Banana 2.1 pictures have cost 0.
+- Claude in Chrome was not connected; the built-in browser is signed in to Flow. Each download there opened a save dialog.
+
+## What the owner said about pictures
+
+- "use nano banana whenever possible" (card and character art).
+- "plz don't ask me save location every time". Downloading needs the owner's yes first.
+- Art rule: thin lines, flat muted colours, light from behind. Heroes adults, never sexualised. Own designs.
+- Lin: always serious lone warrior, loves small things, smaller head, slightly muscular.
+- Lin's red set: "Yes, looks good".
+- "ur work is only for lin" was said while the squares were painted; since then this session leads all design.
+
+## Storage
+
+Originals in `D:/AnimeArt/HeroGacha`, copied with robocopy (never `/MIR`) to `I:/My Drive/HeroGacha/Art storage`. Prompts in `recipes/` there and in `Design/celeste/`.
