@@ -18,6 +18,7 @@ In code: `Slab.Round` cuts the corner, `Slab.Capsule` keeps it round. A new long
 - The above, built. `HudFade` NullReference cured (`7e4ae76`). Weaken, Barrier and `less` signs explain themselves.
 - Lin's four square skill pictures (`f915680`).
 - Words and apk branches joined (`c78d3bf`, `2e34f1a`).
+- Celeste is Celestia (owner: "rename: celeste -> celestia"): everything the player reads. Code, file and folder names stay `celeste`; unmerged branches use them. Project notes still to change by their owners: START.md, ASSETS.md, STATE.md, Design/celeste, Teams/fight.md.
 - Owner bug "celeste card not start animated instantly on menu open": the second moving card stood still up to 1.2 s to keep blinks apart; it now moves at once, slower until the gap is there (`HudFilm.cs`). Not run in Unity.
 - Fire Dome text: no damage when the time runs out (owner: "lin fire dom now no longer aaply damage when time run out"). The rule itself is on `claude/rules-30db51`. For the notes of 1.3: "Lin, Fire Dome: no longer deals damage when its time runs out. Broken by hits, it still bursts into fire."
 - Compiles outside Unity. Screens drawn outside Unity only. The main session is testing `6e51fab` in Unity now.
@@ -31,7 +32,7 @@ In code: `Slab.Round` cuts the corner, `Slab.Capsule` keeps it round. A new long
 
 - Not played on a phone. "Check for updates" never tried against a real server.
 - Google's star shows on Lin's Dome, Ember and Dragon skill pictures (designer's source; do not paint out).
-- Lin's card picture ends above the knees; Celeste's halo tip, hem and staff end are cut off (design team).
+- Lin's card picture ends above the knees; Celestia's halo tip, hem and staff end are cut off (design team).
 - `Hud.Stick()` line for the camera is put in by the Fight team lead.
 
 ## Pictures and drawing screens without Unity
