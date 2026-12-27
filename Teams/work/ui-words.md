@@ -10,3 +10,4 @@
 ## Steps
 - 28 Dec: tested the help page at 4078f38 (compile, comments.py, both layouts drawn, menu and hero entries): pass.
 - 28 Dec: tested the one-column help book at c98c062: fit, compile, comments pass; FAIL: Slab.shader has no UI clipping, so scrolled card plates are not cut by RectMask2D (read in code, not seen in Unity).
+- 28 Dec: Unity turn (db2b0fc) not finished: stopped by the user, then held by the lead; main folder left on main. Playground panel fix 731407c tested outside Unity: pass (compile, comments, mock drawings with the stub button list, code read). Not seen in Unity. Old behaviour noted: a button fires on finger down, so pushing the list from a button also runs it.
