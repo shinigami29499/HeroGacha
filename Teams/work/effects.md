@@ -10,8 +10,8 @@
 Lines of the live test: `E:/Project/HeroGacha/Logs/live-11caecd/touch.txt` (build `11caecd`, which holds the fight team's `5bca802`; not `2f07e6f` with the reactions).
 
 - [x] "hits alone": the check was wrong. The two squares of a strong sign cannot put more than about 132 % of a body on screen, older builds logged 174 to 244 %. `Covered` now looks only inside the sign's square (`Hitmarks.Corner`) and leaves out what moves without any sign (`HitCheck.Restless`); it saves `cover-<kind>-off/on.png`. What moved is not proven (no pictures of that moment). Compiles; not run in Unity.
-- [ ] "marks: lightning ... seen for 2.08 s"
-- [ ] "areas: rim against the reach: ... Circle 4.2 %", single rays at 32 to 38 only
+- [x] "marks: lightning ... seen for 2.08 s": the check was wrong. It drops the giant fist 3.2 m beside a hero after 1 s; when that lands on the lightning's burns, the new mark closes the old one, as `Marks.Put` is meant to (1.4 s + 0.6 s). `Autopilot.cs` now picks a place for the fist at least 1.8 m away. Compiles; not run in Unity.
+- [x] "areas: rim against the reach ... Circle 4.2 %": the check, as far as can be told without Unity. Only rays 32 to 38 (the near side) read short, and the pictures show the bottom cards and their gradient there. A wrong reach would move all rays. `AreaCheck.cs` now takes only places whose near rim is above 28 % of the screen height. Compiles; not run in Unity.
 - [ ] Two lines of `holy`, now and then: "Sanctuary: cleansed both", petals let 100 % through to the ally; the check seems to look at an ally another one covers. In the simulator `holy 0 12 lin`
 - [ ] Waits for the owner's yes to the cyclone: the other fire effects one by one, `Teams/work/fire-vfx.md`
 
