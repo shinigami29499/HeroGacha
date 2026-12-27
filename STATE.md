@@ -44,7 +44,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 - Demo playground, glass tooltips, small card: owner picked A; READY `76573f3` (holds fight `0b1b2d7`), with the test lead, untested.
 - "remove counter text when counter is triggered" (the word "Counter" over the fighter). With the fight lead.
 - "add ui glorassy for skill tooltips" (glassy look, skill tooltips only). With the interface lead; drawing first.
-- "lin ulti update ground mark should have 2 area .cradle area (take more damage) get knocked down outer are will take less dmage and get knocked away" (cradle read as central). With the fight lead.
+- "lin ulti update ground mark should have 2 area .cradle area (take more damage) get knocked down outer are will take less dmage and get knocked away" (cradle read as central). With the fight lead. Then: "reduce lin ulti outer area."
 - "counter should be triggered by projectile only when the enemy is in hit range". With the fight lead.
 - "fix by doing research. I don't want char to slide on ground just be cause they got push by body blocking". With the fight lead.
 - "this card design can be better. no need number" (picture: `D:\AnimeArt\HeroGacha\work\card-design\owner-card-2026-12-27.png`). With the interface lead.
