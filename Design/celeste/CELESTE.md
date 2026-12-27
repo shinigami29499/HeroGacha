@@ -39,6 +39,16 @@ She can be brought back by another healer, not by herself.
 - **Warrior:** protects the ones in the back line. Tries to step into the way of an assassin's dash and forces a fight.
 - **Last Ember** (passive of the warrior): as health falls, besides attack and defence, a growing part of the damage dealt comes back as health, and an effect shows it.
 
+## Her staff (rules prepared, switched off)
+
+For the model with the staff (owner: she walks only, never runs, and strikes with her staff; about 1.7 to 2.2 m/s, so she stands further back and leaves earlier). The switch is `Celeste.Staff`, off until that model is in the game. The numbers are ours:
+
+- She walks 1.7 m/s, and 2.2 m/s while somebody who is after her is nearer than 4 m.
+- She wants 2 m more room to every enemy, likes to stand 3 m (not 1.8 m) behind the own warriors, and shoots also with somebody at her heels.
+- Her light leaves the staff after 0.38 s (before: 0.24 s); the blow by hand is a push with the staff that lands after 0.34 s (before: 0.30 s).
+
+Still needed before it can be switched on: the lines in `Hero.cs`, `Ranked.cs` and `BodyCheck.cs` that ask these rules, her walk as a picture in the game, and a point called `Lantern` at the head of the staff.
+
 ## Where her picture comes from
 
 `D:/AnimeArt/out/p-liorah-11.png`, painted on this PC with `D:/AnimeArt/paint.py`, job `p-liorah` in `D:/AnimeArt/jobs/heroes.json`, seed 11, model Animagine XL 4.0. It was first a hero called Liorah for another game of the owner. `fine-p-liorah-11.png` is the same picture in 1248 x 1824. More pictures of her lie in `D:/AnimeArt/Gallery/Heroes/Celeste, healer`; an archer, a knight, a swordswoman and a mage in the same style lie beside her folder.

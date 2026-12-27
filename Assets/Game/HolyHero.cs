@@ -51,6 +51,20 @@ public partial class Hero
     protected override void Spared() => Unbroken();          // the vow makes her firm, so the blow is only a flinch; a stun she already had ends all the same
     bool Unbroken() { if (!vowed) return false; vowed = false; Recover(); return true; }
 
+    // ---------------------------------------------------------------- her staff (Celeste.Staff; Hero and Ranked ask here)
+
+    // The light leaves the staff, or the staff lands, when the windup ends: the moments of her own key poses.
+    static readonly Strike StaffShot = new() { name = "hit1", windup = .38f, hold = .10f, recover = .37f, stay = true, art = Art.Bolt };
+    static readonly Strike StaffPush = new() { name = "hit3", windup = .34f, hold = .08f, recover = .40f, freeze = .06f, push = 2 };
+
+    /// <summary>She goes with her staff: she walks only.</summary>
+    public bool Walking => Healer && Celeste.Staff;
+    /// <summary>Metres a second on her way.</summary>
+    public float Gait => !Walking ? Kit.pace : Hunted(Celeste.Hurried) ? Celeste.Hurry : Celeste.Walk;
+    /// <summary>For finding a good place: more room to every enemy, and how far behind the own warriors she likes to be (the usual: 0 and 1.8).</summary>
+    public float Room => Walking ? Celeste.Early : 0; public float Lag => Walking ? Celeste.Behind : 1.8f;
+    bool Hunted(float near) { foreach (var f in All) if (f is Foe { Alive: true, Far: false } x && x.Against == this && Flat(x.transform.position - transform.position).magnitude < near) return true; return false; }
+
     // ---------------------------------------------------------------- her attack
 
     /// <summary>Every attack of hers that lands lays Weaken on the enemy.</summary>
