@@ -18,3 +18,8 @@ Worker of the Design team lead. Branch `claude/angry-moser-adf22d` (holds a merg
 - Both only test three points near the staff head (not the lower shaft, not the hands) and skip lying.
 - Python uses a fixed camera direction (.72, .69, .25); C# uses the camera forward without perspective.
 - Game camera (`FollowCam.cs`): 44 degrees down, 12 m away; she faces up to about 50 degrees into or out of the picture, mirrored to the west.
+
+## Log (27 December 2026)
+Work copy for files Git does not take: `D:\AnimeArt\HeroGacha\work\celeste-staff\`.
+- start: merged model branch, wrote face check; commit f4bd4cb; result: check too slow, no numbers; next: vectorise.
+- resumed: log rule read (bcc1ed6); half done: `Tools/celeste_faces.py` (`_cover`); next: vectorise, measure before.
