@@ -93,7 +93,7 @@ public partial class Hud
     /// <summary>The scene is about to be loaded anew: the open page stays on the glass and fades away over the new fight.</summary>
     public static void Part()
     {
-        if (!one || !one.leaves.Exists(l => l.share > 0)) return; var go = one.pages.gameObject; go.transform.SetParent(null, false); DontDestroyOnLoad(go); go.GetComponent<GraphicRaycaster>().enabled = false; go.GetComponent<Canvas>().sortingOrder = 4;
+        if (!one || one.pages.GetComponent<Parting>() || !one.leaves.Exists(l => l.share > 0)) return; var go = one.pages.gameObject; go.transform.SetParent(null, false); DontDestroyOnLoad(go); go.GetComponent<GraphicRaycaster>().enabled = false; go.GetComponent<Canvas>().sortingOrder = 4;          // the first test: a second restart before the scene is loaded finds them on their way already
         var p = go.AddComponent<Parting>(); p.blur = one.blur; p.former = one.former; p.films = one.Hand(); one.blur = one.former = null; one.mist = 0;
     }
 
