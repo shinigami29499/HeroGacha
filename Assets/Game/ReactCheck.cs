@@ -8,12 +8,14 @@ public static class ReactCheck
 {
     static string Say(bool ok) => ok ? "ok" : "WRONG"; static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
     const float Held = 1.5f, Rest = 1;          // told once more on purpose: seconds of a stun, and after it without a new one
+    const int Most = 900;          // pictures: no wait lasts longer, also when the time of the game stands
     struct Seen { public float way, high, stunned, lain, stop, free, health; public bool down, dizzy, struck; }          // metres along the wish, off the floor; seconds dizzy, until it lay, until it no longer flew, until it could act
 
     public static IEnumerator Run(StringWriter log)
     {
         bool auto = Hero.Auto, plain = Hero.Plain; int sky = Weather.Kind; Hero.Auto = false; Hero.Plain = true; Weather.Set(0); Ranked x = null; Seen s = default; var way = Vector3.right;
-        if (!Arena.Fighting) { Arena.Jump(3); for (float from = Time.time; !Arena.Fighting && Time.time - from < 8;) { Nurse(); yield return null; } }
+        bool shut = false;
+        if (!Arena.Fighting) { Arena.Jump(3); for (int i = 0; !Arena.Fighting && i < Most; i++) { Nurse(); yield return null; } }
         for (int side = 0; side < 2; side++)
         {
             string who = side == 0 ? "hero" : "enemy";
@@ -32,13 +34,13 @@ public static class ReactCheck
             // No stun without end: a second one in the middle of the first changes nothing, one right after it neither, one after the breath counts.
             yield return Find(side == 0); if (x)
             {
-                x.React(Reaction.None, default, true); yield return Pass(.7f); float left = x.StunLeft; x.React(Reaction.None, default, true); bool same = x.StunLeft <= left + .001f; while (x && x.Dizzy) { Nurse(); Room(); yield return null; }
+                x.React(Reaction.None, default, true); yield return Pass(.7f); float left = x.StunLeft; x.React(Reaction.None, default, true); bool same = x.StunLeft <= left + .001f; for (int i = 0; x && x.Dizzy && i < Most; i++) { Nurse(); Room(); yield return null; } if (x && x.Dizzy) log.WriteLine($"reactions, {who}, one stun after another: still dizzy after {Most} pictures WRONG");
                 yield return Pass(.3f); x.React(Reaction.None, default, true); bool calm = !x.Dizzy; yield return Pass(Rest - .15f); x.React(Reaction.None, default, true); bool again = x.Dizzy; log.WriteLine($"reactions, {who}, one stun after another: not longer {Say(same)}, none 0.3 s after it {Say(calm)}, again after {Rest + .15f:0.00} s {Say(again)}"); yield return Pass(1.7f);
             }
             // The stronger Move wins, whoever lies is not moved.
             yield return Find(side == 0); if (x)
             {
-                var from = Flat(x.transform.position); x.React(Reaction.Throw, way * 1.7f); yield return Pass(.1f); bool weaker = x.React(Reaction.Push, -way * .8f), up = x.React(Reaction.Launch, default); bool slam = x.React(Reaction.Slam, default); for (float t = 0; t < 1 && !x.Downed; t += Time.deltaTime) { Nurse(); yield return null; }
+                var from = Flat(x.transform.position); x.React(Reaction.Throw, way * 1.7f); yield return Pass(.1f); bool weaker = x.React(Reaction.Push, -way * .8f), up = x.React(Reaction.Launch, default); bool slam = x.React(Reaction.Slam, default); float waited = 0; for (int i = 0; waited < 1 && !x.Downed && i < Most; i++) { Nurse(); yield return null; waited += Time.deltaTime; }
                 bool lay = x.Downed; var at = Flat(x.transform.position); bool moved = x.React(Reaction.Throw, way * 1.7f), dazed = x.React(Reaction.Throw, way * 1.7f, true) && x.Dizzy; yield return Pass(.25f); log.WriteLine($"reactions, {who}, in the flight of a Throw: no Push {Say(!weaker)}, no Launch {Say(!up)}, a Slam {Say(slam && lay)}; lying: not moved {Say(!moved && (Flat(x.transform.position) - at).magnitude < .1f)}, but stunned {Say(dazed)}"); yield return Pass(2.6f);
             }
         }
@@ -50,10 +52,17 @@ public static class ReactCheck
         }
         Hero.Auto = auto; Hero.Plain = plain; Weather.Set(sky);
 
-        void Nurse() { foreach (var f in Fighter.All) f.Leave(1); }
+        void Nurse() { Close(); foreach (var f in Fighter.All) f.Leave(1); }
+        // The check opens no page. An open one stops the time of the game, and what waits here would wait for ever.
+        void Close()
+        {
+            if (Hud.Page is "" or "end" && !Fx.Paused) return;
+            if (!shut) log.WriteLine($"reactions: page \"{Hud.Page}\" opened in the middle of the check, which opens none (a touch on the Game window, or a fault of the game); closed, goes on WRONG");
+            shut = true; Hud.Open(""); Fx.Paused = false;
+        }
         // Nobody else comes near the one that is watched.
         void Room() { foreach (var f in Fighter.All) if (f != x && f is Ranked { Alive: true } r && Flat(r.transform.position - x.transform.position).magnitude < 3.5f) r.Put(new Vector3(x.transform.position.x + (x.transform.position.x > 0 ? -7 : 7), 0, r.transform.position.z)); }
-        IEnumerator Pass(float seconds) { for (float t = 0; t < seconds && x; t += Time.deltaTime) { Nurse(); Room(); yield return null; } }
+        IEnumerator Pass(float seconds) { float t = 0; for (int i = 0; t < seconds && x && i < Most; i++) { Nurse(); Room(); yield return null; t += Time.deltaTime; } }
         IEnumerator Find(bool hero)
         {
             x = null; for (int i = 0; i < 600 && !x; i++) { Nurse(); foreach (var f in Fighter.All) if (f is Ranked { Alive: true, Stunned: false, Safe: false, Carried: false, Firm: false, Dashing: false, Breathes: false, Downed: false } r && Judged.It(r) && r is Hero == hero && r is not Hero { Casting: true } and not Hero { Sheltered: true } and not Foe { Giant: true }) { x = r; break; } if (!x) yield return null; }
@@ -62,7 +71,7 @@ public static class ReactCheck
         IEnumerator Watch(float most)
         {
             s = default; var from = Flat(x.transform.position); float t = 0; bool ended = false; s.lain = -1; var landed = Fighter.Landed; Fighter.Landed = (of, by, blow) => { landed?.Invoke(of, by, blow); if (of == x) s.struck = true; };          // somebody else came in between
-            while (t < most && x && x.Alive && !ended)
+            for (int i = 0; t < most && x && x.Alive && !ended && i < Most; i++)
             {
                 Nurse(); Room(); yield return null; t += Time.deltaTime; if (x.Stunned || t < .1f) s.way = Vector3.Dot(Flat(x.transform.position) - from, way); s.high = Mathf.Max(s.high, x.transform.position.y, x.Aloft); s.dizzy |= x.Dizzy; if (x.Downed && !s.down) { s.down = true; s.lain = t; s.stop = t; } if (x.transform.position.y > .06f) s.stop = t; if (x.Dizzy) s.stunned = t;
                 if (!x.Stunned && t > .1f) { ended = true; s.free = t; }

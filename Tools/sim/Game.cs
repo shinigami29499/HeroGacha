@@ -20,7 +20,7 @@ public class Holy:MonoBehaviour{public static void Barrier(Fighter who,float sec
  public static void Clear(){back.Clear();me=null;}public static bool Returning(Fighter f)=>back.Contains(f);public static void Met(Fighter a,Vector3 b){}public static void Sanctuary(Fighter a,float s){}public static void Vow(Fighter a,int l){}public static void Grace(Fighter a,float s){}
  public static Vector3 Lantern(Fighter f)=>f.transform.position+Vector3.up;public static float Shoot(Vector3 a,Fighter t,System.Action<Fighter> m=null){Me.StartCoroutine(Then((t.transform.position-a).magnitude/9.5f,()=>m?.Invoke(t)));return 0;}
  public static int Rays;public static void Call(Fighter a,float s){}public static void Third(Fighter t,System.Action<Fighter> m=null){Rays++;Me.StartCoroutine(Then(.3f,()=>m?.Invoke(t)));}public static void Return(Fighter f,float b,System.Action<Fighter> m=null){Entrance.Begin(f);back.Add(f);Me.StartCoroutine(Then(HolyArt.Stands,()=>{back.Remove(f);m?.Invoke(f);}));}}
-public static class Hud{public static void Part(){}}
+public static class Hud{public static void Part(){}public static string Page="";public static void Open(string w){Page=w;Fx.Paused=w!="";}}
 public static class Ghosts{public static int Left,Seen;public static void Leave(Hero h,int n,float w,float t){Left+=n;}}
 public static class ScreenCapture{public static void CaptureScreenshot(string s){}}
 

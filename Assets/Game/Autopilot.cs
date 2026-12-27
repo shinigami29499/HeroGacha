@@ -310,10 +310,10 @@ public class Autopilot : MonoBehaviour
                     if (way == "far" && shot < 3 && u >= when[shot]) ScreenCapture.CaptureScreenshot($"{folder}/leap{shot++}.png");
                 }
                 if (Hero.Slams == before) { said = hero.Alive ? "WRONG, she never landed" : "not tried, she fell"; continue; }
-                float took = Time.time - start; var land = hero.transform.position; var mid = land + hero.Aim * .5f; int hit = 0, near = 0, missed = 0; foreach (var f in Fighter.All) if (f is Foe x && (x.Alive || Gap(x.transform.position, mid) < 3.6f)) { bool there = Gap(x.transform.position, mid) < 3.2f; if (there) near++; if (x.Alive && x.Dizzy && x.Burning) hit++; else if (there && x.Alive && !x.Safe) missed++; }
+                float took = Time.time - start; var land = hero.transform.position; var mid = land + hero.Aim * .5f; /* the slam reaches 2.4 m from here, told once more on purpose */ int hit = 0, near = 0, missed = 0; foreach (var f in Fighter.All) if (f is Foe x && (x.Alive || Gap(x.transform.position, mid) < 3.6f)) { bool there = Gap(x.transform.position, mid) < 2.2f; if (there) near++; if (x.Alive && x.Dizzy && x.Burning) hit++; else if (there && x.Alive && !x.Safe) missed++; }
                 bool hole = false; for (int i = 0; i < 24; i++) { yield return null; hole |= Crater.At(mid); if (way == "far" && i == 7) ScreenCapture.CaptureScreenshot($"{folder}/leap{shot++}.png"); } float slid = Gap(hero.transform.position, land), body = 9; foreach (var f in Fighter.All) if (f != hero && f.Alive && !f.Carried && !f.Safe) body = Mathf.Min(body, Gap(f.transform.position, hero.transform.position));
                 float leapt = Gap(land, from); bool right = way == "far" ? leapt > 3 : way == "near" ? leapt < 7.1f : leapt > 4;          // the enemies may come towards her while she is in the air
-                said = $"nearest enemy {least:0.0} m away, leapt {leapt:0.0} m {Say(right && leapt < 7.6f)}, arc {over:0.0} m {Say(over > .3f)}, {Gap(land, aim):0.00} m from the aim {Say(aimed && Gap(land, aim) < .05f)}, aim fixed in the fall {Say(!moved)}, {took:0.00} s {Say(took is > .9f and < 1.9f)}; {near} enemies stood there, {hit} stunned and burning, {missed} untouched, the others fell {Say(missed == 0 && (near > 0 || way == "out of reach"))}; on the floor {floor:0.00} m {Say(floor < .05f)}, after landing {slid:0.00} m {Say(slid < .05f)}, at most {fast:0.0} m/s {Say(fast < 26)}, turns {turned:0} degrees a picture {Say(turned < 12)}, {angle:0} in all; inside the court {Say(!outside)}, nobody closer than {body:0.00} m {Say(body > .2f)}, crater {(hole ? "at the place, ok" : "NOT THERE, WRONG")}, camera at most {swing:0.00} m a picture {Say(swing < .5f)}, banner over her {hidden * 100:0} % {Say(hidden < .35f)}";
+                said = $"nearest enemy {least:0.0} m away, leapt {leapt:0.0} m {Say(right && leapt < 7.6f)}, arc {over:0.0} m {Say(over > .3f)}, {Gap(land, aim):0.00} m from the aim {Say(aimed && Gap(land, aim) < .05f)}, aim fixed in the fall {Say(!moved)}, {took:0.00} s {Say(took is > .9f and < 1.9f)}; {near} enemies stood within 2.2 m, {hit} stunned and burning, {missed} of those untouched, the others fell {Say(missed == 0 && (near > 0 || hit > 0 || way == "out of reach"))}; on the floor {floor:0.00} m {Say(floor < .05f)}, after landing {slid:0.00} m {Say(slid < .05f)}, at most {fast:0.0} m/s {Say(fast < 26)}, turns {turned:0} degrees a picture {Say(turned < 12)}, {angle:0} in all; inside the court {Say(!outside)}, nobody closer than {body:0.00} m {Say(body > .2f)}, crater {(hole ? "at the place, ok" : "NOT THERE, WRONG")}, camera at most {swing:0.00} m a picture {Say(swing < .5f)}, banner over her {hidden * 100:0} % {Say(hidden < .35f)}";
                 for (int i = 0; i < 60; i++) yield return null;
             }
             log.WriteLine($"leap, {way}: {said}");
@@ -608,8 +608,8 @@ public class Autopilot : MonoBehaviour
             for (int n = 0; n < 8 && real == "not tried"; n++)
             {
                 yield return Find(); if (!x) break; if (!InPicture(x)) { x.Put(Hero.One.transform.position + Vector3.right * (side == 0 ? -2 : 2)); yield return null; if (!x || !x.Alive || x.Safe || x.Firm) continue; }          // a bar is drawn only in the picture; mage and healer often stand further back
-                x.Fresh().Stagger(Vector3.zero, .3f); float t = 0; bool stars = true, bar = false; float cut = x.StunLeft; Blow(x.Toughness.single * 1.2f, 0); both = $"after a hard blow {x.StunLeft:0.00} of {cut:0.00} s left {Say(x.StunLeft == cut)}";
-                while (x && x.Alive && x.Stunned && t < 4) { stars &= x.Dizzy || t > Defence.Held - .05f; bar |= Hud.Drawn(x).stun >= 0; Nurse(); yield return null; t += Time.deltaTime; } if (heavier || t > Defence.Held + .5f || !x || !x.Alive || x.Safe || x.Firm) continue; real = $"asked for .3 s: {t:0.00} s {Say(Mathf.Abs(t - Defence.Held) < .1f)}, stars {(stars ? "ok" : "MISSING, WRONG")}, bar {(bar ? "shown, ok" : $"MISSING, WRONG, in the picture {InPicture(x)}")}";
+                x.Fresh().Stagger(Vector3.zero, .3f); float t = 0, air = 0; bool stars = true, bar = false, freed = false; Fighter.Cleaned = f => freed |= f == x; float cut = x.StunLeft; Blow(x.Toughness.single * 1.2f, 0); both = $"after a hard blow {x.StunLeft:0.00} of {cut:0.00} s left {Say(x.StunLeft == cut)}";
+                while (x && x.Alive && x.Stunned && t < 4) { stars &= x.Dizzy || t > Defence.Held - .05f; bar |= Hud.Drawn(x).stun >= 0; Nurse(); yield return null; t += Time.deltaTime; if (x && (x.transform.position.y > .01f || x.Aloft > .01f)) air += Time.deltaTime; } Fighter.Cleaned = null; float floor = t - air; if (heavier || freed || floor > Defence.Held + .5f || !x || !x.Alive || x.Safe || x.Firm) continue; real = $"asked for .3 s: {floor:0.00} s on the floor and {air:0.00} s in the air {Say(Mathf.Abs(floor - Defence.Held) < .1f)}, stars {(stars ? "ok" : "MISSING, WRONG")}, bar {(bar ? "shown, ok" : $"MISSING, WRONG, in the picture {InPicture(x)}")}";
             }
             // Normal blows without end: how long is the body held by mini stuns alone?
             for (int n = 0; n < 5 && held == "not tried"; n++)
@@ -807,12 +807,12 @@ public class Autopilot : MonoBehaviour
         // First everything at once.
         for (int k = 0; k < 2; k++) if (both[k] && both[k].Alive) { var f = both[k]; var by = both[1 - k]; f.Ignite(by, 0, 0); f.Ignite(by, 8, k == 0 ? 4 : 3); f.Poison(by, 9, k == 0 ? 4 : 3); f.Fresh().Stagger(Vector3.zero, 2.4f); }
         yield return Wait(.3f); yield return Even(); Look("start"); yield return shot("status0");
-        // Every stun lasts Defence.Held, whatever is asked for; a new one begins it anew.
+        // Every stun lasts Defence.Held, whatever is asked for; a second one while it runs does not make it longer (Design/REACTIONS.md).
         for (int k = 0; k < 2; k++)
             if (both[k] && both[k].Alive && both[k].Dizzy)
             {
-                var f = both[k]; f.Fresh().Stagger(Vector3.zero, .2f); bool least = f.StunLeft == Defence.Held && f.StunFull == Defence.Held; f.Fresh().Stagger(Vector3.zero, 3); bool most = f.StunLeft == Defence.Held && f.StunFull == Defence.Held;
-                log.WriteLine($"status {names[k]}: asked for .2 s: {Defence.Held} s {(least ? "ok" : "WRONG")}, asked for 3 s: {Defence.Held} s {(most ? "ok" : "WRONG")}");
+                var f = both[k]; float runs = f.StunLeft; f.Fresh().Stagger(Vector3.zero, .2f); bool least = f.StunLeft == runs && f.StunFull == Defence.Held; f.Fresh().Stagger(Vector3.zero, 3); bool most = f.StunLeft == runs && f.StunFull == Defence.Held;
+                log.WriteLine($"status {names[k]}: a second stun while one of {Defence.Held} s runs, asked for .2 s: not changed {(least ? "ok" : "WRONG")}, asked for 3 s: not longer {(most ? "ok" : "WRONG")}");
             }
             else log.WriteLine($"status {names[k]}: stun over too early, second stun not tried");
         // A weaker and shorter one changes nothing, a stronger one makes it stronger but not shorter.
@@ -833,6 +833,8 @@ public class Autopilot : MonoBehaviour
         }
         yield return Even(); Look("later"); yield return shot("status1");
         for (int i = 0; i < 240 && (hero.Dizzy || foe && foe.Dizzy); i++) yield return null; yield return Wait(.35f); yield return Even(); Look("after the stun"); yield return shot("status2");
+        // One that begins anew lasts as long as every stun.
+        for (int k = 0; k < 2; k++) if (both[k] && both[k].Alive && !both[k].Dizzy) { both[k].Fresh().Stagger(Vector3.zero, .2f); log.WriteLine($"status {names[k]}: a new stun, asked for .2 s: {both[k].StunLeft:0.00} s {(both[k].StunLeft == Defence.Held ? "ok" : "WRONG")}"); }
         // More poison than health: the segments end where the health ends.
         if (hero.Alive)
         {
@@ -847,11 +849,11 @@ public class Autopilot : MonoBehaviour
 
         // How wide burn and poison must be, as the bar cuts them (Toll in Hud.cs): each at most the health that is left, then both together too.
         (float burn, float poison) Due(Fighter f) { float life = f.Health / f.maxHealth, fire = Mathf.Min(life, f.BurnLeft / f.maxHealth), sick = Mathf.Min(life, f.PoisonLeft / f.maxHealth), cut = fire + sick > life ? life / (fire + sick) : 1; return (fire * cut, sick * cut); }
-        // A fresh burn in between makes the segments grow for a moment. Usually nothing is waited for; a second at most, then Look tells what is wrong.
+        // A fresh burn in between makes the segments grow for a moment, and the bar of a stun that has just ended fades out. Usually nothing is waited for; a second at most, then Look tells what is wrong.
         IEnumerator Even() { for (float t = 0; t < 1 && (Grows(both[0]) || Grows(both[1])); t += Time.unscaledDeltaTime) yield return null; }
         bool Grows(Fighter f)
         {
-            if (!f || !f.Alive) return false; var d = Hud.Drawn(f); if (d.life < 0) return false; var due = Due(f); return Mathf.Abs(d.burn - due.burn) > .008f || Mathf.Abs(d.poison - due.poison) > .008f;
+            if (!f || !f.Alive) return false; var d = Hud.Drawn(f); if (d.life < 0) return false; var due = Due(f); return Mathf.Abs(d.burn - due.burn) > .008f || Mathf.Abs(d.poison - due.poison) > .008f || !f.Dizzy && d.stun >= 0;
         }
         // The bars move by the real clock, which runs differently from the clock of the test.
         IEnumerator Wait(float seconds) { for (float t = 0; t < seconds; t += Time.unscaledDeltaTime) yield return null; }
