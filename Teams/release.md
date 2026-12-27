@@ -25,6 +25,7 @@ One booking at a time. A team books with: team, commit, checks, minutes. Answer 
 | Design (Celestia staff worker), Blender, no Unity | face-check runs; the film is booked separately | 28 Dec 00:34 | 60 | no |
 | Fight team | commit to follow: touch, demo, combo | 28 Dec 01:35 | 45 | no |
 | Interface team | `db2b0fc`: compile, help book, What's new, Playground, tooltip, fight cards, book check | 28 Dec 02:20 (01:35 if the fight team passes) | 10 | no |
+| Design team | `5370bf3` or the fight turn's passed commit: pictures of six poses (Lin, Celestia) | 28 Dec 02:30 | 20 | no |
 
 A turn: in the main folder `git checkout -B unity-turn main`, merge the commit there, build and test, `git checkout main`, tell the release lead. Nobody joins into `main` while the folder is not on `main`. Uncommitted files there stay as they are.
 
