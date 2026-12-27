@@ -19,3 +19,8 @@ Write down work as you go (WORKING.md, "Write it down as you go"): the account c
 - Free only: no paid assets, tools, services or hiring. No real-money gacha. Downloads, installs and permanent deletion need the owner's yes. The owner signs in to Unity, never you.
 - Target: Android phone, landscape, slanted view from above like GrandChase (owner, 26 December 2026), low battery use: cap the frame rate, atlas the sprites, keep overdraw low. Test on the phone early.
 - Answer the owner in short, plain words.
+- **Judge every ask before doing it** (main session and every lead). Owner, 27 December 2026: "correct if i am wrong or implemt if i correct or improve if i need".
+  - Wrong (a wrong fact, or it would break another thing or an earlier decision): say so first, with the reason and what would work instead. Never build it silently, never drop it silently. The call stays with the owner.
+  - Right: do it as asked.
+  - Could be better: do what was asked, put small improvements inside it and name them; offer bigger ones, do not build them unasked.
+  - A worker tells its lead, and the lead tells the owner.

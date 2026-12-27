@@ -37,7 +37,7 @@ public partial class Hero : Ranked
     // Those who fight from afar, held in close combat: a weak blow by hand, a third of a shot.
     static readonly Strike Hand = new() { name = "hit3", windup = .30f, hold = .08f, recover = .30f, freeze = .06f, push = 2 };
     // Leaps up, hangs in the air for a moment, dives.
-    static readonly Strike Slam = new() { name = "hit2", pose = "slam", windup = 1.22f, hold = .62f, recover = .5f, freeze = .14f, hop = 1.75f, heavy = true, stay = true, weight = 3, art = Art.Slam };
+    static readonly Strike Slam = new() { name = "hit2", pose = "dragon", windup = 1.22f, hold = .62f, recover = .5f, freeze = .14f, hop = 1.75f, heavy = true, stay = true, weight = 3, art = Art.Slam };
     // Dragon Flame has two areas: in the middle it hurts more and knocks down, around that less and it knocks away (owner, 27 December 2026).
     static readonly Strike Core = new() { name = "dragon", damage = 50, freeze = .16f, push = 3, weight = 3 }, Brim = new() { name = "dragon", damage = 28, freeze = .12f, push = 3, weight = 2 };
     static readonly Strike Quake = new() { name = "dragon", damage = 34, freeze = .16f, push = 3, weight = 3 };
@@ -379,7 +379,7 @@ public partial class Hero : Ranked
         switch (job)
         {
             case Job.Warrior: { var s = Slam; Attack(s, foe); Spring(foe); StartCoroutine(Coil()); break; }
-            case Job.Knight: { var s = Slam; s.windup = .85f; s.hop = 1; leap = false; s.step = Mathf.Clamp(far - .8f, 0, 3.5f); Attack(s, foe); break; }
+            case Job.Knight: { var s = Slam; s.pose = "slam"; s.windup = .85f; s.hop = 1; leap = false; s.step = Mathf.Clamp(far - .8f, 0, 3.5f); Attack(s, foe); break; }
             case Job.Assassin: StartCoroutine(Hunt()); break;
             case Job.Healer: Attack(Calls_, foe); Holy.Call(this, Calls_.windup); break;
             default: Attack(Raise_, foe); break;
@@ -509,7 +509,7 @@ public partial class Hero : Ranked
         {
             if (foe && next <= 0 && far < 2.2f && (led ? free : away_ <= 0)) { next = Pause(); since = 0; away_ = Escape; var blow = Walking ? StaffPush : Hand; blow.damage = Kit.shot * Weak; Attack(blow, foe); ByHand = true; Gleam(); return; }
         }
-        else if (foe && !answering && next <= 0 && Kit.Far && far < Kit.reach && !led && (since > 2.2f || Walking || !Pressed)) { next = Pause(); since = 0; Attack(Walking ? StaffShot : Shoot_, foe); return; }          // with somebody at her heels she runs first, but not for ever
+        else if (foe && !answering && next <= 0 && Kit.Far && far < Kit.reach && !led && (since > 2.2f || Walking || !Pressed)) { next = Pause(); since = 0; Attack(NextShot(), foe); return; }          // with somebody at her heels she runs first, but not for ever
         if (foe && !alert && !answering && next <= 0 && breath <= 0 && !Kit.Far && (!led || free && far < 1.6f))
         {
             bool leaps = able && free && job == Job.Warrior && Springs(far); if (leaps) Sprung();          // the short dash to a new target

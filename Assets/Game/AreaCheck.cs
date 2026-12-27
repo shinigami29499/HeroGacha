@@ -77,7 +77,7 @@ public static class AreaCheck
         var free = mid; int best = -1;
         for (int i = 0; i < 15; i++)
         {
-            var ray = cam.ScreenPointToRay(new Vector3(w * (.3f + .1f * (i % 5)), h * (.38f + .07f * (i / 5)))); var at = ray.GetPoint(-ray.origin.y / ray.direction.y); at.y = 0; int id = Areas.Show(Areas.Kind.Danger, Areas.Sign.None, at, reach, 10);
+            var ray = cam.ScreenPointToRay(new Vector3(w * (.3f + .1f * (i % 5)), h * (.38f + .07f * (i / 5)))); var at = ray.GetPoint(-ray.origin.y / ray.direction.y); at.y = 0; if (cam.WorldToScreenPoint(at + Vector3.back * reach * 1.12f).y < h * .28f) continue; int id = Areas.Show(Areas.Kind.Danger, Areas.Sign.None, at, reach, 10);          // the near rim must stay above the cards of the heroes, which would hide the edge and show the inside
             yield return Turn(9); yield return end; mean(photo); int rays = Rim(0, at).rays; if (rays > best) { best = rays; free = at; } Areas.Drop(id); yield return Turn(1);
         }
         float worst = 0; int judged = 0, drawn = 0; string all = "";
