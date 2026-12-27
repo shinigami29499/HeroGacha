@@ -13,7 +13,7 @@ public readonly struct Stats
     public const float LowHealth = 90, MedHealth = 120, HighHealth = 190;
     public const float VeryLowDefense = 0, LowDefense = 100f / 9, MedDefense = 25, HighDefense = 700f / 13;          // they stop 0, 10, 20 and 35 %
     public const float LowAttack = .7f, MedAttack = 1, HighAttack = 1.2f, VeryHighAttack = 1.45f;
-    /// <summary>The middle attack, as Lin struck when the table came: the five blows of her chain are 57 damage, one blow every .85 s.</summary>
+    /// <summary>The middle attack, as Lin struck when the table came: five blows of 57 damage in all, one blow every .85 s. Her attack of three blows keeps that for each blow: 34.2 damage.</summary>
     public const float MiddleBlow = 57f / 5, MiddlePace = .85f;
     public const float MedRange = 5, LongRange = 8, HandReach = 2.35f;          // metres; med and long are the owner's
     public const float Healing = 1, HealingSpecial = 1.10f, Penetration = .10f;

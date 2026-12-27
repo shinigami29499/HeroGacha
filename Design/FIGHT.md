@@ -30,7 +30,13 @@ Lin's barrier is smaller than the common one (owner, 28 December 2026: "dom shou
 - **Defences that start by themselves** (Sanctuary, Unbroken Vow) knock the enemies in their area away, about 1.7 m, and stun them 1.5 s (`Celeste.Away`).
 - **Return to Light:** she calls for 1.55 s (before: 0.55 s). The fallen one hangs at most 0.95 m above the floor (before: 6.2 m), comes down and needs 0.75 s from the touch of the floor until it stands (before: 0.42 s). Warrior: on one knee. Knight: broad on both feet. Assassin, ranger: low like a cat. Others: soft on the toes. Each adds up to `HolyArt.Landing`.
 
-## Rising Flame: fists or feet
+## Lin's plain attack: attack 1 or attack 2
 
-- A chain is five punches or five kicks, by chance. Times, damage, push, freeze and range of each blow stand once in `Hero.Beats` for both, so neither chain is better.
+- Owner, 28 December 2026: "not punch chain or kick chain. instead -> attack 1, attack 2 / both is 3 combo combined". Each time one of the two, by chance; it feeds Rising Flame as before.
+  - Attack 1: front hand hook (key pose `hit9`), back hand hook (recording Right Hook), middle kick (key pose `hit6`).
+  - Attack 2: front hand jab (recording Lead Jab), back hand liver shot (key pose `liver`), roundhouse kick (recording Roundhouse Kick).
+- Times, damage, push, freeze and range stand once in `Hero.LinBeats` for both: 8, 10 and 16.2 damage (34.2; five blows were 57, the same for each blow), 2.09 s of moves (five blows: 3.47 s). The kick is the heavy third blow. After the third she steps round for 0.42 to 0.68 s.
+- After anything that breaks it off (stun, step, dome, flying knee) the next attack begins with its first blow.
+- The cuts of the recordings are in `Setup.Cuts`; they need Game / Build test fight. A missing one shows a key pose instead (`hit1`, `coverfist`, `hit6`).
+- The knight and the assassin keep the old five blows (`Hero.Beats`).
 - Lin's short dash to a new target and the end of a longer run: the flying knee.

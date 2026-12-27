@@ -27,8 +27,24 @@ public partial class Hero : Ranked
         Combo = Chain(("hit1", null), ("hit2", null), ("hit9", null), ("hit3", null), ("hit8", null)),          // jab, straight, hook, overhand, uppercut
         Kicks = Chain(("hit4", "snap"), ("hit6", "low"), ("hit4", null), ("hit6", null), ("hit5", null));       // snap kick, low kick, side kick, roundhouse, high kick
     static Strike[] Chain(params (string name, string pose)[] looks) => looks.Select((x, i) => { var s = Beats[i]; s.name = x.name; s.pose = x.pose; return s; }).ToArray();
-    /// <summary>For the checks: the blows of one of the two chains.</summary>
-    public static System.Collections.Generic.IReadOnlyList<Strike> Blows(bool kicks) => kicks ? Kicks : Combo;
+    // Lin's own plain attack is attack 1 or attack 2, three blows each, by chance (owner, 28 December 2026). The chains above stay for the knight and the assassin.
+    // Both share these beats: the damage for each blow and the time for each blow are as in the five blows, so the hits a second and Rising Flame build as before. The third blow, the kick, is the heavy one.
+    static readonly Strike[] LinBeats =
+    {
+        new() { basic = true, windup = .20f, hold = .07f, recover = .24f, damage = 8,     freeze = .10f, push = 4.4f, follow = 1.6f, far = .64f, flow = true },
+        new() { basic = true, windup = .25f, hold = .07f, recover = .28f, damage = 10,    freeze = .13f, push = 4.8f, follow = 1.8f, far = .64f, flow = true },
+        new() { basic = true, windup = .30f, hold = .20f, recover = .47f, damage = 16.2f, freeze = .25f, push = 6.5f, far = .64f, flow = true, heavy = true, mild = true, weight = 2 },
+    };
+    // name: the move; pose: the key pose over it. jab, backhook and roundhouse are cuts of recordings (Setup.Cuts): the recording is seen, and pose only stands in while it is missing. low: into the body.
+    static readonly Strike[]
+        Attack1 = Lin(("hit9", null, false), ("backhook", "coverfist", false), ("hit6", null, true)),          // front hand hook, back hand hook, middle kick
+        Attack2 = Lin(("jab", "hit1", false), ("hit2", "liver", true), ("roundhouse", "hit6", true));          // front hand jab, back hand liver shot, roundhouse kick
+    static Strike[] Lin(params (string name, string pose, bool low)[] looks) => looks.Select((x, i) => { var s = LinBeats[i]; s.name = x.name; s.pose = x.pose; s.low = x.low; return s; }).ToArray();
+    Strike[] Plainly(bool second) => job == Job.Warrior ? second ? Attack2 : Attack1 : second ? Kicks : Combo;          // the usual attack of those who strike by hand
+    /// <summary>Before the first blow of a chain. Lin's attack begins with its first blow after anything that broke it off; the others go on as they always have.</summary>
+    int Over => job == Job.Warrior ? -1 : 0;
+    /// <summary>For the checks: the blows of Lin's attack 1 (false) or attack 2 (true).</summary>
+    public static System.Collections.Generic.IReadOnlyList<Strike> Blows(bool second) => second ? Attack2 : Attack1;
     public bool Kicking => kicks;
     // The end of a longer run, and her short dash to a new target: she flies in with the knee.
     static readonly Strike Flying = new() { basic = true, name = "hit7", windup = .36f, hold = .2f, recover = .34f, damage = 14, freeze = .13f, push = 5, step = 2.4f, follow = 1.5f, flow = true, low = true, hop = .34f, weight = 1 };
@@ -82,7 +98,7 @@ public partial class Hero : Ranked
     public static bool Plain;
     public static int Flights, Fires, Blocks, Dodges, Counters, Deflects, Slams, Calls;          // for the checks
 
-    int chain, shots; bool kicks;                     // where she is in the chain; whether this one is of kicks
+    int chain, shots; bool kicks;                     // where she is in the chain; whether this one is of kicks, for Lin attack 2
     float running, idle, roll; Vector3 rollDir;
     bool won; float cheer;                            // seconds of the victory move left; later its raised arms hide her face
     float guard = -1, open;                           // guard: seconds since the dome went up, -1 = down; open: seconds left to strike back
@@ -163,12 +179,12 @@ public partial class Hero : Ranked
 
     void Raise(Fighter by)
     {
-        Recover(); Unrush(); chain = 0; roll = 0; evade = -1; ward = -1; guard = 0; due = false; Wait = Kit.rest; if (job == Job.Warrior) { healing = HealTime; open = 0; Barrier = BarrierFull = DomeStrength; } current = null; if (by) Face(by.transform.position - transform.position); Fx.Shield(this);          // enemies inside are pushed out: Fighter.Ousted
+        Recover(); Unrush(); chain = Over; roll = 0; evade = -1; ward = -1; guard = 0; due = false; Wait = Kit.rest; if (job == Job.Warrior) { healing = HealTime; open = 0; Barrier = BarrierFull = DomeStrength; } current = null; if (by) Face(by.transform.position - transform.position); Fx.Shield(this);          // enemies inside are pushed out: Fighter.Ousted
     }
 
     void Roll(Vector3 way)
     {
-        Recover(); chain = 0; evade = -1; Safe = true; rollDir = way; Face(way); roll = .40f; current = null; Play("dodge", .05f, .0001f);
+        Recover(); chain = Over; evade = -1; Safe = true; rollDir = way; Face(way); roll = .40f; current = null; Play("dodge", .05f, .0001f);
         Ghosts.Leave(this, 5, 1.9f, .32f); Fx.Dust(transform.position, -way * 1.8f, 8);
     }
 
@@ -383,7 +399,7 @@ public partial class Hero : Ranked
 
     void Cast(Fighter foe)
     {
-        Cancel(); Power = 0; chain = 0; guard = evade = ward = -1; due = false; roll = 0; asked = false; casting = Safe = true; Caller = this; CalledAt = Time.unscaledTime; called = Time.time; Calls++;
+        Cancel(); Power = 0; chain = Over; guard = evade = ward = -1; due = false; roll = 0; asked = false; casting = Safe = true; Caller = this; CalledAt = Time.unscaledTime; called = Time.time; Calls++;
         float far = foe ? Flat(foe.transform.position - transform.position).magnitude : 0;
         switch (job)
         {
@@ -444,7 +460,7 @@ public partial class Hero : Ranked
         if (!Alive)
         {
             // She lies there: thrown to the end, then nothing moves her, neither a step that was begun nor the way back to her place.
-            Down += dt; roll = idle = running = 0; chain = 0; Unrush(); guard = evade = ward = -1; due = false; answering = casting = asked = Eager = locked = Safe = false; chosen = prey = null; Calm(); if (!Arena.Fighting) Column = Formation.Of(Place, job);
+            Down += dt; roll = idle = running = 0; chain = Over; Unrush(); guard = evade = ward = -1; due = false; answering = casting = asked = Eager = locked = Safe = false; chosen = prey = null; Calm(); if (!Arena.Fighting) Column = Formation.Of(Place, job);
             Tick(Vector3.zero); return;
         }
 
@@ -497,7 +513,7 @@ public partial class Hero : Ranked
         else if (!Plain || !leads && One && One.Alive) { var spot = Plain ? One.transform.position + new Vector3(Spots[Place % 7].x, 0, Spots[Place % 7].y) : Spot; spot.z = Mathf.Clamp(spot.z, Front_ + .2f, Back - .2f); var gap = Flat(spot - transform.position); if (gap.magnitude > (current == "run" ? .15f : .7f)) dir = gap.normalized * Mathf.Clamp(gap.magnitude * 1.5f, .4f, 1); }          // never slower than the running legs can show
         if (Firm) dir = step = Vector3.zero;
         if (!Guarding) Turn(to, step != Vector3.zero); if (move == null) breath -= dt; bool free = Tick(dir * Stroll + step);
-        if (Stunned) { chain = 0; answering = false; if (job != Job.Assassin) casting = false; return; }
+        if (Stunned) { chain = Over; answering = false; if (job != Job.Assassin) casting = false; return; }
         if (job == Job.Assassin && casting) return;
 
         if (guard >= 0)
@@ -523,13 +539,13 @@ public partial class Hero : Ranked
         {
             bool leaps = able && free && job == Job.Warrior && Springs(far); if (leaps) Sprung();          // the short dash to a new target
             // This dash and the end of a long run are a flying knee, otherwise the next blow of the chain follows.
-            if (leaps && far > 1.5f || (!Waits || knee) && free && running > .30f && far < 3.1f && far > 1.5f) { chain = 0; Either(); Flights++; running = 0; next = Pause(); Basic(Flying, foe); return; }
+            if (leaps && far > 1.5f || (!Waits || knee) && free && running > .30f && far < 3.1f && far > 1.5f) { chain = Over; Either(); Flights++; running = 0; next = Pause(); Basic(Flying, foe); return; }
             if (far < 2.35f || leaps)
             {
-                if (idle > 1.2f) chain = 0; else if (++chain >= Combo.Length) { chain = 0; if (drill > 0) kicks = !kicks; } if (chain == 0) Either();
-                running = 0; next = Pause(); Basic((kicks ? Kicks : Combo)[chain], foe);
+                var blows = Plainly(kicks); if (idle > 1.2f) chain = 0; else if (++chain >= blows.Length) { chain = 0; if (drill > 0) kicks = !kicks; } if (chain == 0) Either();
+                running = 0; next = Pause(); Basic(Plainly(kicks)[chain], foe);
                 // After a chain, now and then in the middle of it, both step around each other before it goes on.
-                if (!Plain && !Waits && Foe.Left > 0 && !thrower) breath = chain == Combo.Length - 1 ? Random.Range(.7f, 1.15f) : chain == 1 && Random.value < .4f ? Random.Range(.35f, .6f) : 0; return;
+                if (!Plain && !Waits && Foe.Left > 0 && !thrower) breath = job == Job.Warrior ? chain == blows.Length - 1 ? Random.Range(.42f, .68f) : 0 : chain == blows.Length - 1 ? Random.Range(.7f, 1.15f) : chain == 1 && Random.value < .4f ? Random.Range(.35f, .6f) : 0; return;
             }
         }
         if (!free) return;
@@ -543,7 +559,7 @@ public partial class Hero : Ranked
         if (dir.sqrMagnitude > .02f || Foe.Left > 0) won = false;
     }
 
-    /// <summary>A new chain: fists or feet, by chance. In the playground the button says it.</summary>
+    /// <summary>A new chain: fists or feet, for Lin attack 1 or 2, by chance. In the playground the button says it.</summary>
     void Either() { if (drill <= 0) kicks = Random.value < .5f; }
 
     /// <summary>Second skills that are not a guard.</summary>
@@ -572,12 +588,12 @@ public partial class Hero : Ranked
     /// <summary>Only for checks: plays one attack into the air.</summary>
     public void Show(int n)
     {
-        var s = n < Combo.Length ? Combo[n] : n switch { 6 or 7 => FistBlow, 8 => Flying, 9 => Kicks[3], 10 => Kicks[2], _ => Slam };
+        var s = job == Job.Warrior && n < 6 ? Blows(n > 2)[n % 3] : n < Combo.Length ? Combo[n] : n switch { 6 or 7 => FistBlow, 8 => Flying, 9 => Kicks[3], 10 => Kicks[2], _ => Slam };
         Cancel(); if (s.art == Art.Slam) Cast(null); else if (s.basic) Basic(s); else Attack(s);
     }
 
-    /// <summary>Only for checks: one blow of one of the two chains, without stacks, and no other blow of hers for a moment.</summary>
-    public void Try(bool kicks, int n, Fighter at) { Stacks = 0; Cancel(); Basic((kicks ? Kicks : Combo)[n], at); next = 1.4f; }
+    /// <summary>Only for checks: one blow of attack 1 or attack 2, without stacks, and no other blow of hers for a moment.</summary>
+    public void Try(bool kicks, int n, Fighter at) { Stacks = 0; Cancel(); Basic(Blows(kicks)[n], at); next = 1.4f; }
 
     /// <summary>A chance to strike back makes her smile.</summary>
     public override Mind Feels => CanCounter && move == null && !Stunned ? Mind.Sly : base.Feels;
