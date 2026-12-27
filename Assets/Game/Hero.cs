@@ -38,6 +38,8 @@ public partial class Hero : Ranked
     static readonly Strike Hand = new() { name = "hit3", windup = .30f, hold = .08f, recover = .30f, freeze = .06f, push = 2 };
     // Leaps up, hangs in the air for a moment, dives.
     static readonly Strike Slam = new() { name = "hit2", pose = "slam", windup = 1.22f, hold = .62f, recover = .5f, freeze = .14f, hop = 1.75f, heavy = true, stay = true, weight = 3, art = Art.Slam };
+    // Dragon Flame has two areas: in the middle it hurts more and knocks down, around that less and it knocks away (owner, 27 December 2026).
+    static readonly Strike Core = new() { name = "dragon", damage = 50, freeze = .16f, push = 3, weight = 3 }, Brim = new() { name = "dragon", damage = 28, freeze = .12f, push = 3, weight = 2 };
     static readonly Strike Quake = new() { name = "dragon", damage = 34, freeze = .16f, push = 3, weight = 3 };
     // Arms up: ultimates that are called, not struck.
     static readonly Strike Raise_ = new() { name = "hit1", pose = "cast", windup = .55f, hold = .45f, recover = .4f, stay = true, art = Art.Call };
@@ -85,7 +87,9 @@ public partial class Hero : Ranked
     bool answering, casting;
     public float Down { get; private set; }           // seconds since she was beaten
 
-    bool CanCounter => open > 0 && prey && prey.Alive && !Kit.Far;
+    /// <summary>A shot starts a counter only if whoever shot stands within reach of the counter blow (owner, 27 December 2026); from farther away nothing answers it. within: that reach in metres, 99 for a blow by hand, which is answered as always.</summary>
+    float within = 99;
+    bool CanCounter => open > 0 && prey && prey.Alive && !Kit.Far && Flat(prey.transform.position - transform.position).magnitude <= within;
     public bool Guarding => guard >= 0 && Alive;
     /// <summary>The dome does not slide, so whoever is in it does not either.</summary>
     public override bool Firm => Guarding || base.Firm;
@@ -122,18 +126,18 @@ public partial class Hero : Ranked
     protected override bool Parry(Fighter by, Strike s, Vector3 point)
     {
         if (Warded(by)) return true;
-        if (Waits) { if (Meet_(by, point)) return true; }
+        if (Waits) { if (Meet_(by, point, s.shot)) return true; }
         else if (guard < 0 && !Plain && !casting && !Stunned)
         {
-            float luck = Random.value; if (luck < Kit.evade) { Slip(by); return true; } if (job == Job.Warrior && luck < Kit.evade + BlockChance) { Brace(by, point); return true; }
+            float luck = Random.value; if (luck < Kit.evade) { Slip(by, s.shot); return true; } if (job == Job.Warrior && luck < Kit.evade + BlockChance) { Brace(by, point, s.shot); return true; }
             if (!Can(Kit.Active)) { }
-            else if (Wait <= 0 && Kit.second == Kit.Second.Slip) { Wait = Kit.rest; Slip(by); return true; }
+            else if (Wait <= 0 && Kit.second == Kit.Second.Slip) { Wait = Kit.rest; Slip(by, s.shot); return true; }
             else if (Wait <= 0 && Kit.second == Kit.Second.Dome) Raise(by);
         }
         if (guard < 0) return false;
         if (move == null) Face(by.transform.position - transform.position); var away = Flat(transform.position - by.transform.position) is { sqrMagnitude: > .01f } back ? back.normalized : -Aim;
         if (move == null) Shove(Vector3.zero, .08f); Fx.Block(point, away, true, this); Fx.Dust(transform.position, away, 5); Shake(.2f, .35f, .28f);
-        by.Stagger((Flat(by.transform.position - transform.position) is { sqrMagnitude: > .01f } off ? off.normalized : -away) * 4.5f, DomeStun); if (move == null) prey = by; if (job != Job.Warrior) open = 1.4f; Blocks++; Texts.Say(this, Texts.Block, Texts.Event); Absorb(s.damage * by.Dealt);
+        by.Stagger((Flat(by.transform.position - transform.position) is { sqrMagnitude: > .01f } off ? off.normalized : -away) * 4.5f, DomeStun); if (move == null) prey = by; if (job != Job.Warrior) { open = 1.4f; if (move == null) within = s.shot ? FistFar : 99; } Blocks++; Texts.Say(this, Texts.Block, Texts.Event); Absorb(s.damage * by.Dealt);
         return true;
     }
 
@@ -144,7 +148,7 @@ public partial class Hero : Ranked
     public void Shot(Fighter by)
     {
         if (!Alive || Safe || Guarding || Plain || casting || Stunned) return;
-        if (Waits) Meet_(by, by.Drawn, true); else if (Random.value < Kit.evade) Slip(by); else if (Wait <= 0 && Kit.second == Kit.Second.Dome && Can(Kit.Active)) Raise(by);
+        if (Waits) { if (fate != Fate.Block) Meet_(by, by.Drawn, true); } else if (Random.value < Kit.evade) Slip(by, true); else if (Wait <= 0 && Kit.second == Kit.Second.Dome && Can(Kit.Active)) Raise(by);
     }
 
     /// <summary>In close combat every skill can be used, unless it says no.</summary>
@@ -165,7 +169,7 @@ public partial class Hero : Ranked
     public void Deflect(Fighter by, Vector3 point, Vector3 seen, float damage)
     {
         var away = Flat(transform.position - point).normalized;
-        if (move == null) Shove(Vector3.zero, .07f); Fx.Block(point + seen, away, true, this); Shake(.16f, .4f, .16f); if (move == null) prey = by; if (job != Job.Warrior) open = 1.4f; Deflects++; Texts.Say(this, Texts.Block, Texts.Event); Absorb(damage * by.Dealt);
+        if (move == null) Shove(Vector3.zero, .07f); Fx.Block(point + seen, away, true, this); Shake(.16f, .4f, .16f); if (move == null) prey = by; if (job != Job.Warrior) { open = 1.4f; if (move == null) within = FistFar; } Deflects++; Texts.Say(this, Texts.Block, Texts.Event); Absorb(damage * by.Dealt);
     }
 
     protected override void Struck(Strike s)
@@ -178,7 +182,7 @@ public partial class Hero : Ranked
         var at = transform.position + Aim * .5f + Vector3.up * .55f; Slams++; bool knight = job == Job.Knight, lead = this == One; Fx.Dust(transform.position, Aim, knight ? 14 : 6);
         if (knight) { Fx.Quake(at, Right ? 1 : -1, Tone, .8f); FollowCam.Kick(lead ? .5f : .15f); if (lead) Fx.Slow(.30f, .30f); } else Fx.Slam(at, Right ? 1 : -1, Tone, dragon, leap ? .75f : 1, lead);
         dragon = null;          // from here on the effect leads it
-        if (leap) { var full = Quake; full.damage *= Might; Burst(at, full); return; }
+        if (leap) { Burst(at); return; }
         var hard = Quake; hard.damage *= Might; if (knight) { hard.damage *= WallPart; wallEnd = Time.time + WallTime; Stand(1.6f); Fx.Shield(this, 1.6f); foreach (var h in Team) if (h != this && h.Alive) Fx.Bless(h.transform, 1.4f, 1.2f); }
         foreach (var f in All.ToArray())
             if (f is Foe && f.Alive && Flat(f.transform.position - at).magnitude < SlamWide + (knight ? WallMore : 0))
@@ -193,9 +197,10 @@ public partial class Hero : Ranked
 
     // ---------------------------------------------------------------- counter: the giant fist
 
+    const float FistWay = 4.6f, FistFar = FistWay + 1.8f;          // metres: how far the giant fist flies; how far away it still hits somebody
     IEnumerator FlyFist(Vector3 dir)
     {
-        Fires++; var main = prey; const float way = 4.6f, seconds = .40f; var from = transform.position; var met = new HashSet<Fighter>(); Fx.Fist(from + Shift + dir * .75f + Vector3.up * .78f, dir * way, seconds); Shake(.22f);
+        Fires++; var main = prey; const float way = FistWay, seconds = .40f; var from = transform.position; var met = new HashSet<Fighter>(); Fx.Fist(from + Shift + dir * .75f + Vector3.up * .78f, dir * way, seconds); Shake(.22f);
         for (float t = 0; t < seconds; t += Time.deltaTime)
         {
             var at = from + dir * (.8f + way * t / seconds);
@@ -290,7 +295,7 @@ public partial class Hero : Ranked
             for (int k = i; k < All.Count; k++)
             {
                 if (All[i] is not Foe { Alive: true } a || All[k] is not Foe { Alive: true } b) continue; var c = Flat(a.transform.position + b.transform.position) / 2; float way = (c - Flat(from)).magnitude, sum = 0; int n = 0; if (way > most) continue;
-                foreach (var f in All) if (f is Foe && f.Alive) { float d = Flat(f.transform.position - c).magnitude; if (d > CycloneWide - .2f) continue; n++; sum += 1 - .3f * d / CycloneWide + (f == wish ? .3f : 0); }
+                foreach (var f in All) if (f is Foe && f.Alive) { float d = Flat(f.transform.position - c).magnitude; if (d > CycloneWide - .2f) continue; n++; sum += (d < CoreWide - .1f ? 1 : .6f) - .1f * d / CycloneWide + (f == wish ? .3f : 0); }
                 sum -= way * .02f; if (n > 1 && sum > best) { best = sum; mid = c; }
             }
         if (best > 0) return true; if (wish && wish.Alive && Flat(wish.transform.position - from).magnitude <= most) near = wish;

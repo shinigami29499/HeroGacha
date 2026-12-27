@@ -24,7 +24,7 @@ public partial class Hero
     bool Meet_(Fighter by, Vector3 point, bool shot = false)
     {
         Meets++; var f = fate; fate = Fate.None; if (guard >= 0 || casting || Stunned) return false;
-        if (f == Fate.Evade) { Slip(by); return true; } if (f == Fate.Block && !shot) { Brace(by, point); return true; } if (f == Fate.Dome) Raise(by); return false;
+        if (f == Fate.Evade) { Slip(by, shot); return true; } if (f == Fate.Block) { Brace(by, point, shot); return true; } if (f == Fate.Dome) Raise(by); return false;
     }
 }
 
