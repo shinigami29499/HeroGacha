@@ -6,7 +6,7 @@ Lead: "Hero Gacha · Design team lead", branch `claude/lin-art-5c379c`. Area: ca
 
 - Celeste's 3D moves: worker branch `claude/celeste-model-9471d5`, `7ce3b72` (code and film as in `fc07d78`), READY. Worker closed by the main session; its branch belongs to the lead, its note is `Teams/work/celeste-model.md` there. Film `Design/celeste/model/celeste-moves.mp4`, code steps in `PLAN.md` there (same branch). Not joined, not in the game. Waits for the owner's yes.
   - Flaws seen by the lead: staff crosses her face in some attack and heal frames; leggings show through the robe slit.
-  - Next: owner judges the film. Then a new worker under this lead (the old one is closed). Settle Fighter.cs, Hero.cs, Joints.cs with the Fight lead.
+  - The owner judged it: "Fix staff first". The staff worker does that now (835 of 4746 moments still crossed at its last report, 3899 before); its film render waits for the Unity test. Then the owner sees a new film. Only after the yes: join, settle Fighter.cs, Hero.cs, Joints.cs with the Fight lead.
 - Lin's square skill pictures: done (`5a9500a`, in `Assets/Art/lin`), used by `Tools/cards.py`. The owner has not judged them in the game.
 - At work: the Celeste staff worker (branch `claude/angry-moser-adf22d`, see Workers at work). No other art worker is running. The example child "Design · Celeste · halo art" was stopped and archived on the owner's "okay close it"; how far it got in Flow was not checked.
 
