@@ -64,4 +64,61 @@ Owner: fight team lead (from 27 December 2026; first written by the main session
 
 ## How the game does it
 
-(The fight team lead writes this: the numbers for each speed, the reach and priority rules, and the checks.)
+Code: `Assets/Game/Locks.cs` (speeds, lock, combat state, targets, both dashes), asked by `Hero.cs` and `Foe.cs`. The same rules for heroes and enemies. All numbers below are first choices of the fight team and may be tuned.
+
+### Speeds (`Pace`), metres a second
+
+| step | speed | who uses it now |
+|---|---|---|
+| walk low | 1.1 | nobody yet |
+| walk medium | 1.7 | support in combat |
+| walk fast | 2.2 | support out of combat |
+| run low | 3.6 | warrior in combat |
+| run medium | 5 | warrior out of combat; assassin in combat (our choice, the words do not say) |
+| run fast | 6.6 | assassin out of combat |
+| dash | 10 | warrior, assassin |
+| teleport | 40 | nobody yet |
+
+Up to 2.2 it is a real walk (new in `Runner.cs`): one foot is always on the floor. Until now support had only a soft run. A push of a neighbour does not make a walk faster.
+
+### Lock
+
+- A melee fighter **locks** its opponent when it is within 2.4 m of it, and holds the lock until the opponent is dead, it takes another one, or the way between them is over 3.2 m. A short or a real stun does not end a lock.
+- Many can lock one. Everybody who locks a fighter, and the one it locks itself, is its **group**.
+- A ranged or support fighter forced into melee (the old rule `Close`) counts as locked.
+- A dash is no lock; the lock begins where it ends.
+
+### Combat state
+
+- Melee: in combat while it locks somebody or is locked. Otherwise out of combat.
+- Ranged and support: in combat while an enemy stands within their attack range, or while locked.
+
+### Whom to fight: one target
+
+The first line that fits counts.
+
+- **Warrior:** 1. the opponent of a duel. 2. whoever is on a ranged ally (only out of a duel). 3. locked: one of its group, assassins first, then the nearest, the present one is kept if the difference is small. 4. free: the nearest as before; an assassin within 4.5 m counts as 3 m nearer.
+- **Assassin:** 1. the opponent of a duel (a warrior who stopped it). 2. locked: one of its group, ranged first, then the weakest. 3. free: the ranged or support enemy with the least health. 4. none of them left: as before.
+- **Support:** as before.
+
+### Dashes
+
+- **Warrior, to a new target:** out of combat, target 2.4 to 4.2 m away, not again for 4 s. Heroes: Lin's low run with crouch and brake, and the first blow at its end. Enemies: only real warriors (with the class sign), not the plain ones, or every enemy would dash.
+- **Warrior, against an assassin's dash:** a dash that comes within 4.5 m is always answered, also out of a duel, a fight or the wind-up of a basic blow, if he can get in the way in time; only a counter and an ultimate are not left for it. The assassin gets a short stun (0.35 s), is pushed back 0.8 to 1.1 m, and both must fight each other for 4 s. Farther off (up to 6.5 m) a free warrior sees 65 % of the dashes, as before.
+- **Assassin:** free, out of combat and target farther than 2.4 m: it dashes to it, at the start of a round at once, later not again for 5 s; in between it runs fast. Nothing hits it on the way, only a warrior stops it.
+- **Assassin at a ranged or support enemy:** short stun (0.35 s), then round the target to its back, then a blow at once; the first hit within 2 s is critical.
+
+### Where this meets older rules
+
+| older rule | now |
+|---|---|
+| assassins dash to the last column, only once a round | to the ranged enemy with the least health, whatever the column, again after 5 s |
+| a stopped dash stuns for 1.5 s ("every stun lasts 1.5 s") | short stun and push back |
+| a far blow is a run first | stays; for a new target within 4.2 m that run is the dash |
+| support ran softly, the healer hurried when hunted | support only walks, slower in combat than out of it |
+| warrior leaves a duel for nothing | an assassin's dash within 4.5 m comes first |
+| a counter to a shot needs reach; nobody slides when pushed | unchanged, no conflict |
+
+### Checks
+
+`LockCheck.cs`: beside all other checks of `touch` (lines that begin with "locks:") and `bash Tools/sim/run.sh locks 4 120 mixed`. It watches the whole fight and measures: speed of each of the three roles in and out of combat; whom a free assassin chooses; how dashes end; short stun, way to the back and critical hit; what a stopped dash does; that a locked fighter fights somebody of its group.

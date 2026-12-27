@@ -1,16 +1,16 @@
 using UnityEngine;
 
-/// <summary>What every class does because of its place in the team, the same for heroes and enemies: the assassin dashes to the last column, the warrior breaks that up and frees those behind him, the knight holds the front, whoever fights from afar stays behind it, has to shoot at a knight nobody fights, and can only strike by hand while somebody holds it in close combat.</summary>
-public abstract class Ranked : Fighter
+/// <summary>What every class does because of its place in the team, the same for heroes and enemies: the assassin dashes to the weakest of those who fight from afar, the warrior breaks that up and frees those behind him, the knight holds the front, whoever fights from afar stays behind it, has to shoot at a knight nobody fights, and can only strike by hand while somebody holds it in close combat.</summary>
+public abstract partial class Ranked : Fighter
 {
-    const float Speed = 10, Near = 1.5f;              // dash: metres a second; so near to the goal it is over
-    public const float Catch = 1.3f; const float Sees = 2.8f, Lunge = 8, Stop = Defence.Held, Together = 4;          // for a warrior in a duel: a dash that passes so near is broken up; from how far off he reacts; metres a second he steps in; seconds the assassin is stunned; seconds both then fight only each other
+    const float Speed = Pace.Dash, Near = 1.5f;              // dash: metres a second; so near to the goal it is over
+    public const float Catch = 1.3f; const float Sees = 2.8f, Lunge = 8, Thrown = 5.3f, Together = 4;          // for a warrior in a duel: a dash that passes so near is broken up; from how far off he reacts; metres a second he steps in; how hard the assassin is pushed back, about .75 m; seconds both then fight only each other
     const float Watches = 6.5f, Across = 3.2f, Notice = .65f;          // the same for a warrior who is free: from how far off he sees it, how far he crosses into its way; so many of all dashes are seen that early
     bool seen_; protected override void Awake() { base.Awake(); seen_ = Random.value < Notice; }          // seen_: the next dash of this one is seen early
     const float Limit = Formation.Front + .9f, Melee = 2.5f;          // so far beyond the middle a knight still goes; so near somebody fights a knight
 
     public abstract Job Class { get; }
-    protected override float Softly => Class == Job.Healer ? 1 : 0;
+    protected override float Softly => Kit.Of(Class).role == Role.Support ? 1 : 0;          // support only walks
     /// <summary>Whom this one fights.</summary>
     public abstract Fighter Against { get; }
     /// <summary>-1: the side of the heroes, 1: the side of the enemies.</summary>
@@ -55,7 +55,7 @@ public abstract class Ranked : Fighter
     void Loosen() { if (!Close) return; Loosened = Time.time; Close = false; Holder = null; clinch = Cling; }
 
     /// <summary>The fight is over.</summary>
-    protected void Calm() { dash = 0; shunned = shunned2 = null; rival = quarry = ward = keeper = null; }
+    protected void Calm() { dash = 0; round = -1; shunned = shunned2 = null; rival = quarry = ward = keeper = null; }
 
     /// <summary>Somebody fights this one from close by.</summary>
     public bool Engaged { get { foreach (var f in All) if (Foe_(f, out var r) && !r.Far && r.Against == this && Flat(r.transform.position - transform.position).magnitude < Melee) return true; return false; } }
@@ -71,13 +71,13 @@ public abstract class Ranked : Fighter
         }
     }
 
-    /// <summary>What the class adds to the distance when it chooses: the assassin wants the last column first, the knight nobody far behind the enemy's front. Whoever fights hand to hand and is free likes somebody close by who fights from afar; out of a duel nobody goes for one.</summary>
+    /// <summary>What the class adds to the distance when it chooses (after First in Locks.cs has found nobody): the assassin wants the last column first, the warrior an assassin who is near, the knight nobody far behind the enemy's front. Whoever fights hand to hand and is free likes somebody close by who fights from afar; out of a duel nobody goes for one.</summary>
     protected float Taste(Ranked of) => Shuns_(of) ? Liked(of) + (Others_(of) ? 100 : Rather) + (Class == Job.Assassin ? 100 * of.Column : 0) : Liked(of);
     /// <summary>Somebody else is near enough to fight. Then however many are after that one already, it does not go back to whom it was driven off from.</summary>
     bool Others_(Ranked than) { foreach (var f in All) if (f != than && f.Alive && Foe_(f, out _) && Flat(f.transform.position - transform.position).magnitude < Rather) return true; return false; }
     float Liked(Ranked of)
     {
-        if (Class == Job.Assassin) return -100 * of.Column; if (Class == Job.Knight && Beyond(of) is > 0 and var d && Company()) return 3 + 3 * d;
+        if (Class == Job.Assassin) return -100 * of.Column; if (Class == Job.Warrior && of.Class == Job.Assassin && Flat(of.transform.position - transform.position).magnitude < Guards) return -Nearer; if (Class == Job.Knight && Beyond(of) is > 0 and var d && Company()) return 3 + 3 * d;
         if (Far || !of.Far || of == Against) return 0; return Duel ? 99 : Flat(of.transform.position - transform.position).magnitude < Small ? -Liking : 0;
     }
     const float Small = 3, Liking = 1.6f;             // metres; how many metres nearer such a one seems
@@ -114,7 +114,7 @@ public abstract class Ranked : Fighter
     /// <summary>Every picture, first of all: begins and ends the close combat.</summary>
     protected void Grapple()
     {
-        if (!Far) return; since += Time.deltaTime; if (!Close && (clinch -= Time.deltaTime) > 0) return; Ranked by = null; float least = Close ? Slip : Grip;          // free again, she cannot be caught at once
+        Bind(); if (!Far) return; since += Time.deltaTime; if (!Close && (clinch -= Time.deltaTime) > 0) return; Ranked by = null; float least = Close ? Slip : Grip;          // free again, she cannot be caught at once
         if (Alive && Arena.Fighting) foreach (var f in All) if (Foe_(f, out var r) && !r.Far && r.Against == this && !r.Dashing && !r.Stunned && !r.Lying && !Shuns_(r)) { float d = Flat(r.transform.position - transform.position).magnitude; if (d >= (Close ? Slip : Grip)) continue; if (r == Holder) d -= .5f; if (d < least) { least = d; by = r; } }
         if (by) { clinch = Cling; if (Holder != by) { Holder = by; look_ = 0; } if (Close) return; Close = true; away_ = 0; Caught(); if (move != null && !landed && strike.art is Art.Bolt or Art.Wave) Cancel(); }
         else if (Close && (!Alive || !Arena.Fighting || (clinch -= Time.deltaTime) <= 0)) { Close = false; Holder = null; look_ = 0; clinch = Cling; }
@@ -205,37 +205,44 @@ public abstract class Ranked : Fighter
 
     /// <summary>For the checks: whom the last dash went for.</summary>
     public Ranked Goal => mark;
-    /// <summary>The assassin starts its dash.</summary>
-    protected void Charge()
+    /// <summary>The dash starts. An assassin's goes to the weakest of those who fight from afar, if there is none to the last column; at: to this one instead.</summary>
+    protected void Charge(Ranked at = null)
     {
-        if (Class != Job.Assassin || !(mark = Deepest())) return; Cancel(); hunter = null; dash = Flat(mark.transform.position - transform.position).magnitude / Speed + .4f;
+        if (Class == Job.Assassin) { var weak = Weakest(); if (weak) at = weak; else if (!at) at = Deepest(); } if (!at) return; mark = at; if (Class == Job.Warrior) Sprung(); else { rest_ = Time.time + HuntRest; Set_?.Invoke(this, at); } round = -1; Cancel(); hunter = null; dash = Flat(mark.transform.position - transform.position).magnitude / Speed + .4f;
         Fx.Shade(this, Tone, dash, .27f, true, .7f, .3f, 0, .045f); Fx.Dust(transform.position, Flat(transform.position - mark.transform.position).normalized * 1.8f, 8);
     }
 
     /// <summary>One picture of the dash, through everybody. False: it is over.</summary>
     protected bool Rush()
     {
-        dash -= Time.deltaTime; if (!mark || !mark.Alive || Stunned || dash <= 0) { dash = 0; return false; }
+        dash -= Time.deltaTime; if (!mark || !mark.Alive || Stunned || dash <= 0) { dash = 0; round = -1; return false; } if (round >= 0) { if (Slips_()) return true; round = -1; dash = 0; Face(mark.transform.position - transform.position); return false; }
         var to = Flat(mark.transform.position - transform.position);
-        if (to.magnitude < Near) { dash = 0; Meet(mark, 2.5f); Fx.Dust(transform.position, Aim, 6); Ended?.Invoke(this, null); seen_ = Random.value < Notice; return false; }
+        if (to.magnitude < Near) { dash = 0; Fx.Dust(transform.position, Aim, 6); if (Class != Job.Assassin) return false; Meet(mark, 2.5f); Ended?.Invoke(this, null); seen_ = Random.value < Notice; return Pounce(); }
         Head(to); Play("run", .08f); Tick(to.normalized * Speed); return true;
     }
-    protected void Halt() => dash = 0;
+    protected void Halt() { dash = 0; round = -1; }
 
     /// <summary>A warrior keeps his hands free for a moment: an assassin dashes and nobody is in its way yet.</summary>
-    protected bool Alert { get { if (Watchful) foreach (var f in All) if (Foe_(f, out var r) && r.Class == Job.Assassin && (r.Eager || r.Dashing) && r.seen_ && !(r.hunter && r.hunter.Alive && r.hunter.quarry == r)) return true; return false; } }
+    protected bool Alert { get { if (Watchful) foreach (var f in All) if (Foe_(f, out var r) && r.Class == Job.Assassin && (r.Eager || r.Dashing && !r.Rounding) && r.seen_ && !(r.hunter && r.hunter.Alive && r.hunter.quarry == r)) return true; return false; } }
+
+    /// <summary>A dash this warrior can still break up. Near him it comes before everything, also before his own duel.</summary>
+    Ranked Breakable()
+    {
+            foreach (var f in All)
+            {
+                if (!Foe_(f, out var r) || r.Class != Job.Assassin || !r.Dashing || r.Rounding || r.hunter && r.hunter.Alive && r.hunter.quarry == r) continue; var d = Flat(r.transform.position - transform.position); float left = -Vector3.Dot(d, r.Aim), off = (d + r.Aim * left).magnitude;          // left: metres until it is nearest; off: how near that is
+                if (d.magnitude > (!Duel && r.seen_ ? Watches : Guards) || left <= 0 || off > Mathf.Max(d.magnitude < Sees ? Catch : 0, Mathf.Min(Across, .8f + (left - .4f) / Speed * Lunge))) continue;          // only if he can be there in time
+                return r;
+            }
+            return null;
+    }
+    /// <summary>He would leave a blow or a run for it.</summary>
+    protected bool Called => Watchful && (quarry || Breakable());
 
     /// <summary>The warrior steps into the way of a dash. True as long as he is on his way.</summary>
     protected bool StepIn()
     {
-        if (!Watchful) return false;
-        if (!quarry)
-            foreach (var f in All)
-            {
-                if (!Foe_(f, out var r) || !r.Dashing || r.hunter && r.hunter.Alive && r.hunter.quarry == r) continue; var d = Flat(r.transform.position - transform.position); float left = -Vector3.Dot(d, r.Aim), off = (d + r.Aim * left).magnitude;          // left: metres until it is nearest; off: how near that is
-                bool free = !Duel && r.seen_; if (d.magnitude > (free ? Watches : Sees) || left <= 0 || off > (free ? Mathf.Min(Across, .8f + (left - .4f) / Speed * Lunge) : Catch)) continue;          // only if he can be there in time
-                quarry = r; r.hunter = this; Cancel(); break;
-            }
+        if (!Watchful) return false; if (!quarry && Breakable() is { } dasher) { quarry = dasher; dasher.hunter = this; Cancel(); }
         if (!quarry) return false; if (!quarry.Dashing) { quarry = null; return false; }
         var gap = Flat(quarry.transform.position - transform.position); float rest = -Vector3.Dot(gap, quarry.Aim); if (gap.magnitude < 1 || rest <= 0 && gap.magnitude < Catch) { Block(gap); return false; } if (rest <= 0) { quarry = null; return false; }          // too late, it is past him
         var way = gap + quarry.Aim * Mathf.Max(0, rest - .6f); if (way.magnitude > .15f) { Head(way); Play("run", .06f); Tick(Vector3.ClampMagnitude(way * 12, Lunge)); } else { Face(gap); Play("idle", .06f); Tick(Vector3.zero); }          // to the point where it will pass
@@ -244,8 +251,8 @@ public abstract class Ranked : Fighter
 
     void Block(Vector3 gap)
     {
-        var other = quarry; quarry = null; other.dash = 0; other.seen_ = Random.value < Notice; other.Safe = false; if (gap.sqrMagnitude < .01f) gap = -other.Aim; Face(gap); other.Face(-gap);
-        Texts.Say(other, Texts.Interrupted, Texts.Event); other.Stagger(gap.normalized * 2.2f, Stop); Hits.Guard(other.Middle - gap.normalized * Hits.Skin, -gap.normalized, this is Foe); Fx.Graze(other.Drawn + Vector3.up * .8f, gap.normalized, Tone); Fx.Dust(other.transform.position, gap.normalized, 6);
-        Meet(other, Together); other.Meet(this, Together); Ended?.Invoke(other, this);
+        var other = quarry; quarry = null; other.Halt(); other.seen_ = Random.value < Notice; other.Safe = false; if (gap.sqrMagnitude < .01f) gap = -other.Aim; Face(gap); other.Face(-gap);
+        Texts.Say(other, Texts.Interrupted, Texts.Event); other.Startle(gap.normalized * Thrown); Hits.Guard(other.Middle - gap.normalized * Hits.Skin, -gap.normalized, this is Foe); Fx.Graze(other.Drawn + Vector3.up * .8f, gap.normalized, Tone); Fx.Dust(other.transform.position, gap.normalized, 6);
+        Meet(other, Together); other.Meet(this, Together); Ended?.Invoke(other, this); Stopped?.Invoke(other, this);
     }
 }
