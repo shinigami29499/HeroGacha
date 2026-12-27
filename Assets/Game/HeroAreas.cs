@@ -11,7 +11,7 @@ public partial class Hero
         // Dragon Flame and Dragon Wall: a circle where the slam will come down, from the crouch to the impact.
         if (Striking && strike.art == Art.Slam)
         {
-            var at = Centre; if (blow_ == 0) { fan = false; blow_ = leap ? Areas.Show(Areas.Kind.Attack, Areas.Sign.Fire, at, LeapWide, 0, Areas.Add.Dragons) : Areas.Show(Areas.Kind.Attack, Areas.Sign.Fire, at, SlamWide + (job == Job.Knight ? WallMore : 0), 0, job == Job.Knight ? Areas.Add.Scales : Areas.Add.Dragons); }
+            var at = Centre; if (blow_ == 0) { fan = false; blow_ = leap ? Areas.Show(Areas.Kind.Attack, Areas.Sign.Fire, at, CycloneWide, 0, Areas.Add.Dragons) : Areas.Show(Areas.Kind.Attack, Areas.Sign.Fire, at, SlamWide + (job == Job.Knight ? WallMore : 0), 0, job == Job.Knight ? Areas.Add.Scales : Areas.Add.Dragons); if (leap) Areas.Core(blow_, CoreWide); }
         }
         if (blow_ != 0)
         {
@@ -23,8 +23,6 @@ public partial class Hero
         if (shelter_ != 0) { if (!Sheltered) { Areas.Drop(shelter_); shelter_ = 0; } } shelterHad = haven;
     }
 
-    /// <summary>Metres: how far Dragon Flame reaches, the pull or the slam, whichever goes further. So no damage ever falls outside the marker.</summary>
-    static float LeapWide => Mathf.Max(CycloneWide, SlamWide);
     Vector3 Centre => leap ? Eye : Flat(transform.position + Aim * .5f);          // of the slam
     /// <summary>Every picture, after everybody has moved (Areas calls it): the markers that go with this hero lie where the hero stands now. Also in the picture in which the blow lands.</summary>
     public void Follow()

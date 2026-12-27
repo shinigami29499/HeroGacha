@@ -45,13 +45,13 @@ public partial class Hero
     public override float Flame => Kit.flame * Might;
 
     /// <summary>A blow is stopped with the arms, without a dome.</summary>
-    void Brace(Fighter by, Vector3 point)
+    void Brace(Fighter by, Vector3 point, bool shot = false)
     {
         Recover(); chain = 0; roll = 0; evade = -1; ward = 0; Safe = true; Face(by.transform.position - transform.position); var away = -Aim; current = null; Play("block", .03f, Mathf.Max(.0001f, set.Find("block") is { } m ? m.impact - .05f : 0));
-        Shove(away * 2, .05f); Fx.Block(point, away, false, this); Fx.Dust(transform.position, away, 4); Shake(.1f); prey = by; open = 1.4f; Blocks++; Wards++; Texts.Say(this, Texts.Block, Texts.Event);
+        Shove(away * 2, .05f); Fx.Block(point, away, false, this); Fx.Dust(transform.position, away, 4); Shake(.1f); prey = by; open = 1.4f; within = shot ? FistWide : 99; Blocks++; Wards++; Texts.Say(this, Texts.Block, Texts.Event);
     }
     /// <summary>For the checks: she blocks a blow of this one by chance; she raises the dome against it.</summary>
-    public void Fend(Fighter by, bool rested = true) { if (rested) blockAt = -9; Brace(by, Drawn + Vector3.up * .8f); } public void Rear(Fighter by) => Raise(by);
+    public void Fend(Fighter by, bool rested = true, bool shot = false) { if (rested) blockAt = -9; Brace(by, Drawn + Vector3.up * .8f, shot); } public void Rear(Fighter by) => Raise(by);
     /// <summary>One picture of the guard. False: it is over.</summary>
     bool Braces(float dt)
     {
@@ -75,7 +75,7 @@ public partial class Hero
     void Answer(int rest = 0, bool weak = false)
     {
         if (weak && job == Job.Warrior && Flat(prey.transform.position - transform.position).magnitude > PointFar) { open = 0; return; }
-        open = 0; if (job != Job.Warrior) guard = -1; chain = 0; roll = 0; answering = true; Counters++; Answers++; Texts.Say(this, Texts.Counter, Texts.Event);
+        open = 0; if (job != Job.Warrior) guard = -1; chain = 0; roll = 0; answering = true; Counters++; Answers++;
         if (job != Job.Warrior) { Attack(FistBlow, prey); return; } if (!weak) { punchRest = rest; Attack(Punch, prey); Ahead(FistWide, FistHalf); return; }
         var s = Point; s.force = s.damage * Might / Normal; s.damage *= Kit.times; s.critical = true; s.rest = rest; Points++; Attack(s, prey);          // no harder a push than a usual blow of this strength
     }

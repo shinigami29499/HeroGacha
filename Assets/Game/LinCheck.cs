@@ -29,7 +29,7 @@ public static class LinCheck
     /// <summary>The barrier of the dome: caught damage goes to it and not to her, all of it used up ends the dome early, and when its time is over nothing follows: no punch, no damage, and she fights on at once. When it breaks there is a blast around her, even if she is stunned. Nothing, half, everything, and everything with a stun at the end.</summary>
     static IEnumerator Barrier(StringWriter log)
     {
-        yield return Rests(log); Hero.Plain = false;
+        yield return Rests(log); yield return Reach(log); Hero.Plain = false;
         for (int kind = 0; kind < 4; kind++)
         {
             string name = kind switch { 0 => "nothing caught", 1 => "half caught", 2 => "broken", _ => "broken, then stunned" }, said = "not judged";
@@ -92,6 +92,24 @@ public static class LinCheck
             void Room() { Nurse(); if (measure && first < 0 && hero.BlockRest > 0) first = Time.time; if (first >= 0 && rest < 0 && hero.BlockRest <= 0) rest = Time.time - first; foreach (var f in Fighter.All) if (f != hero && f != foe && f is Ranked { Alive: true } r) r.Put(new Vector3(at.x + (at.x > 0 ? -8 : 8), 0, r.transform.position.z)); }
         }
         log.WriteLine("counter, its rest: " + said);
+    }
+
+    /// <summary>A shot is answered only if whoever shot stands within reach of the counter; a blow by hand always.</summary>
+    static IEnumerator Reach(StringWriter log)
+    {
+        Hero.Plain = false; const int Cases = 6; var came = new int[Cases]; var ran = new int[Cases]; for (int k = 0; k < Cases; k++) came[k] = -1;
+        for (int tries = 0; tries < 40 && System.Array.IndexOf(came, -1) >= 0; tries++)
+        {
+            int k = System.Array.IndexOf(came, -1); bool block = k < 3, shot = k % 3 != 0; float far = k % 3 == 0 ? 1.3f : k % 3 == 1 ? 2 : 5;          // by hand; a shot from close by; a shot from far off
+            yield return Ready_(2); Hero hero = null; for (int i = 0; i < 400 && !hero; i++) { hero = Hero.Team.Find(h => h.job == Job.Warrior && Free(h) && h.BlockRest <= 0 && h.EvadeRest <= 0); Nurse(); if (!hero) yield return null; } if (!hero) continue;
+            Foe foe = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true, Dizzy: false, Safe: false, Giant: false, Dashing: false } x) foe = x; if (!foe) { yield return null; continue; }
+            var at = new Vector3(0, 0, .3f); hero.Put(at); Room(); foe.Put(at + Vector3.right * far); int was = hero.Answers, runs = hero.Rushes; if (block) hero.Fend(foe, true, shot); else hero.Elude(foe, true, shot);
+            bool whole = true; while (hero.Warding || hero.Evades) { Room(); if (hero.Alive && foe.Alive) foe.Put(at + Vector3.right * far); whole &= !hero.Stunned; yield return null; }
+            if (!whole || !hero.Alive || !foe.Alive) continue; came[k] = hero.Answers - was; ran[k] = hero.Rushes - runs;
+            void Room() { Nurse(); foreach (var f in Fighter.All) if (f != hero && f != foe && f is Ranked { Alive: true } r) r.Put(new Vector3(-9, 0, r.transform.position.z)); }
+        }
+        string Tell(int k, int want) => $"{(k % 3 == 0 ? "by hand" : k % 3 == 1 ? "shot from 2 m" : "shot from 5 m")} {(came[k] < 0 ? "not judged" : came[k] == want && (want > 0 || ran[k] == 0) ? (want > 0 ? "answered" : "not answered") + " ok" : $"{came[k]} answers, {ran[k]} runs WRONG")}";
+        log.WriteLine($"counter, its reach: after a block {Tell(0, 1)}, {Tell(1, 1)}, {Tell(2, 0)}; after an evade {Tell(3, 1)}, {Tell(4, 1)}, {Tell(5, 0)}");
     }
 
     /// <summary>A blow from far off: she runs to it and it is seen on the way; then it lands.</summary>

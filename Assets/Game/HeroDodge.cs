@@ -11,7 +11,7 @@ public partial class Hero
     /// <summary>For the checks: a dodge is under way, how much of it is done, whether it leads behind the attacker, how long its way is.</summary>
     public bool Evades => evade >= 0; public float Evaded => evade < 0 ? 1 : Mathf.Clamp01(evade / evadeTime); public bool Behind => behind; public float EvadeWay { get; private set; } public float EvadeTime => evadeTime;
     /// <summary>For the checks: she dodges a blow of this one now.</summary>
-    public void Elude(Fighter by, bool rested = true) { if (rested) evadeAt = -9; Slip(by); }
+    public void Elude(Fighter by, bool rested = true, bool shot = false) { if (rested) evadeAt = -9; Slip(by, shot); }
 
     static bool OnCourt(Vector3 p) => Mathf.Abs(p.x) < Edge - .1f && p.z < Back - .05f && p.z > Front_ + .05f;
     /// <summary>Nobody but these two stands there, and it is on the court.</summary>
@@ -28,12 +28,12 @@ public partial class Hero
     bool Passed(float u) => behind && Vector3.Dot(Way(u) - evadeMid, evadeTo) > 0;
 
     /// <summary>Slips out of a blow. Whoever fights hand to hand goes behind the attacker if there is room, everybody else, and against shots, steps aside.</summary>
-    void Slip(Fighter by)
+    void Slip(Fighter by, bool shot = false)
     {
         var at = Flat(transform.position); evadeMid = Flat(by.transform.position); evadeTo = evadeMid - at; evadeFar = evadeTo.magnitude; evadeTo = evadeFar < .05f ? Aim : evadeTo / evadeFar; evadeFrom = at; evadeBy = by;
         var left = Right ? 1 : 0; treads[1 - left] = at + Frame.Spot(Tame(Posed.leadFoot)); treads[left] = at + Frame.Spot(Tame(Posed.rearFoot)); toes[1 - left] = Frame.Spot(Poses.Guard.leadKnee).normalized; toes[left] = Frame.Spot(Poses.Guard.rearKnee).normalized;          // where the feet stand now, before she turns
         static Vector3 Tame(Vector3 p) => new(Mathf.Clamp(p.x, -.5f, .5f), 0, Mathf.Clamp(p.z, -.3f, .3f));
-        prey = by; open = 1.2f; Dodges++; Texts.Say(this, Texts.Evaded, Texts.Event);
+        prey = by; open = 1.2f; within = shot ? job == Job.Warrior ? PointFar : FistFar : 99; Dodges++; Texts.Say(this, Texts.Evaded, Texts.Event);
 
         behind = false; float toUs = evadeTo.x > 0 ? 1 : -1;          // this side is the one nearer to us
         if (!Kit.Far && by.Alive && !by.Firm && evadeFar < 1.7f && Mathf.Abs(evadeTo.x) > .35f && Clear(evadeMid + evadeTo * Back_, by, .5f))
