@@ -20,6 +20,10 @@ No pull and no swirl before the impact: nobody is lifted, carried or stunned on 
 
 Slam, large area. Inner part (small): most damage, knockdown. Outer part: less damage, thrown away from the middle.
 
+## Fire Dome: size and floor
+
+Lin's barrier is smaller than the common one (owner, 28 December 2026: "dom should be smaller"): ball 0.95 m in radius and 1.31 m high (common: 1.2 m and 1.65 m), ring on the floor 0.87 m, enemies kept 1.11 m away (common: 1.34 m). She crouches under it. The blast of a broken one stays 2.4 m. Under every barrier there is only a thin glowing ring at the edge of the place it keeps free: no plates and nothing dark inside, and in snow no melted patch ("dom spear should not create cradle and lower ground").
+
 ## Celestia
 
 - **Every heal on somebody** (Third Light, Return to Light on one who stands): one look, a holy beam that comes down vertically onto the body; no flower. The heal counts when the beam lands (0.3 s).

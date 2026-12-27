@@ -93,8 +93,11 @@ public partial class Hero : Ranked
     public bool Guarding => guard >= 0 && Alive;
     /// <summary>The dome does not slide, so whoever is in it does not either.</summary>
     public override bool Firm => Guarding || base.Firm; public override bool Clearheaded => Guarding || base.Clearheaded;
-    /// <summary>The mark of the dome on the floor is 1.10 m wide (Fx.BallMark), the ball itself is smaller; the rest is half a body.</summary>
-    public override float Rim => Guarding ? 1.34f : 0;
+    /// <summary>Size of her dome against the common one (ball 1.2 m, mark on the floor 1.10 m: Fx.BallWide, Fx.BallMark). Lin's is smaller, she crouches under it (owner, 28 December 2026: "dom should be smaller").</summary>
+    public float DomeFit => job == Job.Warrior ? LinDome : 1;
+    const float LinDome = .95f / 1.2f;
+    /// <summary>The mark of the dome on the floor; the rest is half a body.</summary>
+    public override float Rim => Guarding ? 1.10f * DomeFit + .24f : 0;
     public bool Ready => Power >= 1 && Alive;
     public bool Casting => casting;
 
