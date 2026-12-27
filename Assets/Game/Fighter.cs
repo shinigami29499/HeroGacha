@@ -74,7 +74,7 @@ public partial class Fighter : MonoBehaviour
         public bool flow;                             // the recorded steps into the blow are seen, instead of a jump from the raised pose
         public bool low;                              // into the body: whoever is hit folds up
         public float hop, follow;                     // hop: metres she leaves the floor; follow: metres a second she presses after a hit
-        public int burn; public bool basic, single;    // burn: stacks of burn it gives; basic: of the usual attack; single: meets nobody but the one it is meant for
+        public int burn; public bool basic, single, shot;    // shot: it has flown; burn: stacks of burn it gives; basic: of the usual attack; single: meets nobody but the one it is meant for
         public bool critical; public Texts.Kind kind;  // a lucky blow; what its number looks like
         public int weight;                            // 0 normal .. 3 finisher: how strong the afterimages are
         public int rest;                              // a passive counter, after a block (1) or an evade (2): its rest begins when it reaches somebody

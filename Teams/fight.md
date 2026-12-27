@@ -8,8 +8,8 @@ The healer is called Celestia now (owner, 27 December 2026). Code, files and fol
 
 0. New wish, "I want all fire vfx better": log `Teams/work/fire-vfx.md`. The cyclone of Dragon Flame is redone and waits for the live test and the owner's yes. No worker is open.
 Order of work, evening of 27 December 2026 (words of the owner, passed on by the main session). Tick here when done:
-- [ ] "remove counter text when counter is triggered": only the floating word; it stays in skill texts and the glossary.
-- [ ] "counter should be triggered by projectile only when the enemy is in hit range": a shot starts a counter only if the shooter is within the reach of the counter blow. Blows by hand as before. A check for both cases.
+- [x] "remove counter text when counter is triggered": only the floating word; it stays in skill texts and the glossary.
+- [x] (3 m for the punch after a block, 2.4 m for the blow after an evade, 6.4 m for the giant fist of the other classes) "counter should be triggered by projectile only when the enemy is in hit range": a shot starts a counter only if the shooter is within the reach of the counter blow. Blows by hand as before. A check for both cases.
 - [ ] "lin ulti update ground mark should have 2 area .cradle area (take more damage) get knocked down outer are will take less dmage and get knocked away": inner area more damage and knockdown, outer ring less damage and knocked away from the middle; both seen on the mark before the hit. A check with one enemy in each. New skill text to the interface team.
 - [ ] "fix by doing research. I don't want char to slide on ground just be cause they got push by body blocking": research first (`Teams/work/crowding.md`), then the fix, then a check of the foot slide while pushed, number before and after.
 - [ ] Live test of main `64d09d6` (`E:/Project/HeroGacha/Logs/live-64d09d6/touch.txt`), 8 WRONG: feet 80 cm off in "ground, standing"; stun of a hero 1.63 s; size of warrior and knight in the dome against the stance; hits alone 111, 134, 182 %. Cured there: between two who stand firm, neck of the other heroes.

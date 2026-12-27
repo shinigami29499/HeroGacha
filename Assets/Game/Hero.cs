@@ -85,7 +85,9 @@ public partial class Hero : Ranked
     bool answering, casting;
     public float Down { get; private set; }           // seconds since she was beaten
 
-    bool CanCounter => open > 0 && prey && prey.Alive && !Kit.Far;
+    /// <summary>A shot starts a counter only if whoever shot stands within reach of the counter blow (owner, 27 December 2026); from farther away nothing answers it. within: that reach in metres, 99 for a blow by hand, which is answered as always.</summary>
+    float within = 99;
+    bool CanCounter => open > 0 && prey && prey.Alive && !Kit.Far && Flat(prey.transform.position - transform.position).magnitude <= within;
     public bool Guarding => guard >= 0 && Alive;
     /// <summary>The dome does not slide, so whoever is in it does not either.</summary>
     public override bool Firm => Guarding || base.Firm;
@@ -122,18 +124,18 @@ public partial class Hero : Ranked
     protected override bool Parry(Fighter by, Strike s, Vector3 point)
     {
         if (Warded(by)) return true;
-        if (Waits) { if (Meet_(by, point)) return true; }
+        if (Waits) { if (Meet_(by, point, s.shot)) return true; }
         else if (guard < 0 && !Plain && !casting && !Stunned)
         {
-            float luck = Random.value; if (luck < Kit.evade) { Slip(by); return true; } if (job == Job.Warrior && luck < Kit.evade + BlockChance) { Brace(by, point); return true; }
+            float luck = Random.value; if (luck < Kit.evade) { Slip(by, s.shot); return true; } if (job == Job.Warrior && luck < Kit.evade + BlockChance) { Brace(by, point, s.shot); return true; }
             if (!Can(Kit.Active)) { }
-            else if (Wait <= 0 && Kit.second == Kit.Second.Slip) { Wait = Kit.rest; Slip(by); return true; }
+            else if (Wait <= 0 && Kit.second == Kit.Second.Slip) { Wait = Kit.rest; Slip(by, s.shot); return true; }
             else if (Wait <= 0 && Kit.second == Kit.Second.Dome) Raise(by);
         }
         if (guard < 0) return false;
         if (move == null) Face(by.transform.position - transform.position); var away = Flat(transform.position - by.transform.position) is { sqrMagnitude: > .01f } back ? back.normalized : -Aim;
         if (move == null) Shove(Vector3.zero, .08f); Fx.Block(point, away, true, this); Fx.Dust(transform.position, away, 5); Shake(.2f, .35f, .28f);
-        by.Stagger((Flat(by.transform.position - transform.position) is { sqrMagnitude: > .01f } off ? off.normalized : -away) * 4.5f, DomeStun); if (move == null) prey = by; if (job != Job.Warrior) open = 1.4f; Blocks++; Texts.Say(this, Texts.Block, Texts.Event); Absorb(s.damage * by.Dealt);
+        by.Stagger((Flat(by.transform.position - transform.position) is { sqrMagnitude: > .01f } off ? off.normalized : -away) * 4.5f, DomeStun); if (move == null) prey = by; if (job != Job.Warrior) { open = 1.4f; if (move == null) within = s.shot ? FistFar : 99; } Blocks++; Texts.Say(this, Texts.Block, Texts.Event); Absorb(s.damage * by.Dealt);
         return true;
     }
 
@@ -144,7 +146,7 @@ public partial class Hero : Ranked
     public void Shot(Fighter by)
     {
         if (!Alive || Safe || Guarding || Plain || casting || Stunned) return;
-        if (Waits) Meet_(by, by.Drawn, true); else if (Random.value < Kit.evade) Slip(by); else if (Wait <= 0 && Kit.second == Kit.Second.Dome && Can(Kit.Active)) Raise(by);
+        if (Waits) { if (fate != Fate.Block) Meet_(by, by.Drawn, true); } else if (Random.value < Kit.evade) Slip(by, true); else if (Wait <= 0 && Kit.second == Kit.Second.Dome && Can(Kit.Active)) Raise(by);
     }
 
     /// <summary>In close combat every skill can be used, unless it says no.</summary>
@@ -165,7 +167,7 @@ public partial class Hero : Ranked
     public void Deflect(Fighter by, Vector3 point, Vector3 seen, float damage)
     {
         var away = Flat(transform.position - point).normalized;
-        if (move == null) Shove(Vector3.zero, .07f); Fx.Block(point + seen, away, true, this); Shake(.16f, .4f, .16f); if (move == null) prey = by; if (job != Job.Warrior) open = 1.4f; Deflects++; Texts.Say(this, Texts.Block, Texts.Event); Absorb(damage * by.Dealt);
+        if (move == null) Shove(Vector3.zero, .07f); Fx.Block(point + seen, away, true, this); Shake(.16f, .4f, .16f); if (move == null) prey = by; if (job != Job.Warrior) { open = 1.4f; if (move == null) within = FistFar; } Deflects++; Texts.Say(this, Texts.Block, Texts.Event); Absorb(damage * by.Dealt);
     }
 
     protected override void Struck(Strike s)
@@ -193,9 +195,10 @@ public partial class Hero : Ranked
 
     // ---------------------------------------------------------------- counter: the giant fist
 
+    const float FistWay = 4.6f, FistFar = FistWay + 1.8f;          // metres: how far the giant fist flies; how far away it still hits somebody
     IEnumerator FlyFist(Vector3 dir)
     {
-        Fires++; var main = prey; const float way = 4.6f, seconds = .40f; var from = transform.position; var met = new HashSet<Fighter>(); Fx.Fist(from + Shift + dir * .75f + Vector3.up * .78f, dir * way, seconds); Shake(.22f);
+        Fires++; var main = prey; const float way = FistWay, seconds = .40f; var from = transform.position; var met = new HashSet<Fighter>(); Fx.Fist(from + Shift + dir * .75f + Vector3.up * .78f, dir * way, seconds); Shake(.22f);
         for (float t = 0; t < seconds; t += Time.deltaTime)
         {
             var at = from + dir * (.8f + way * t / seconds);

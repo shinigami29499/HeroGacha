@@ -18,7 +18,7 @@ public partial class Foe : Ranked
     static readonly Strike Hand = new() { name = "hit3", windup = .5f, hold = .1f, recover = .5f, freeze = .06f, push = 2 };
     // From further away they throw a turning star.
     static readonly Strike Throw = new() { name = "hit3", windup = .6f, hold = .12f, recover = .6f, damage = 0, stay = true, art = Art.Wave };
-    static readonly Strike Star = new() { damage = 6.4f, freeze = .1f, push = 3.6f }, Returned = new() { name = "star sent back", damage = 18, freeze = .16f, push = 5.5f, heavy = true, weight = 1 };
+    static readonly Strike Star = new() { shot = true, damage = 6.4f, freeze = .1f, push = 3.6f }, Returned = new() { name = "star sent back", damage = 18, freeze = .16f, push = 5.5f, heavy = true, weight = 1 };
     float shoot = 4; static float quiet;              // seconds until the next throw; no two at once
     int blow = -1; float guard, tired;                // next blow; seconds the arms stay up; seconds until the next block
     public static int Guards;                         // for the checks
