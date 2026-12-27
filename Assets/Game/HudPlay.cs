@@ -10,8 +10,8 @@ public partial class Hud
     RectTransform play; readonly List<Lamp> lamps = new();
     /// <summary>A button that follows the game: orange while it is chosen, flat and grey while it cannot be used (every action waits until the one before is over). live: 1 usable, 0 not, and the way between.</summary>
     class Lamp { public Slab plate, shade, picture; public Text word; public CanvasGroup fade; public Func<bool> on, can; public Func<string> says; public float live = 1; }
-    // Whether there is more of the list above or below what is seen.
-    RectTransform playList; float playRoom; CanvasGroup playAbove, playBelow;
+    // The list in lines: a line shows only while all of it is inside, so no button is ever seen cut. And the marks that there is more above or below.
+    RectTransform playList; float playRoom; CanvasGroup playAbove, playBelow; readonly List<(CanvasGroup line, float top, float bottom)> playLines = new();
 
     /// <summary>Into the playground with this hero, or to another one. The scene is loaded anew; the page comes back by itself (Update).</summary>
     static void Try(Job job) { Fx.Paused = false; Playground.Enter(job); }
@@ -19,7 +19,7 @@ public partial class Hud
 
     void Yard()
     {
-        Forget("play", ref play); lamps.Clear(); play = Whole(pages, "Playground"); var tried = Playground.Who; var k = Kit.Of(tried);
+        Forget("play", ref play); lamps.Clear(); playLines.Clear(); play = Whole(pages, "Playground"); var tried = Playground.Who; var k = Kit.Of(tried);
         // She still follows the stick: it moves from the hidden fight onto the glass of the pages, under the panel. Leaving loads the scene anew.
         if (fight && fight.Find("Stick") is { } stick) { stick.SetParent(pages, false); stick.SetAsFirstSibling(); }
         // Upper left: the way back and who is tried.
@@ -35,42 +35,42 @@ public partial class Hud
         var sheet = Flat(At(side, 0, 0, PanelW, PanelH), A(Paper, .96f)).Round(14); sheet.raycastTarget = true;          // a finger on the panel moves neither the hero nor the camera
         Flat(At(side, 12, 12, PanelW - 24, 70), Ink).Round(10); Word(At(side, 36, 12, Inner, 70), k.hero + "  ·  " + k.Name, 32, Color.white, thick: true, dark: false);
         const float top = 96, foot = 112; var view = At(side, 0, top, PanelW, PanelH - top - foot); view.gameObject.AddComponent<RectMask2D>(); Flat(view, Clear).raycastTarget = true; var all = At(view, 0, 0, PanelW, PanelH - top - foot);
-        var list = Playground.Actions(tried); float y = 8; int n = 0;
+        var list = Playground.Actions(tried); float y = 8, lineTop = 8; int n = 0; RectTransform line = null;
+        // A group's name stands on the same line as its first buttons: it is never left alone at the bottom edge.
+        RectTransform Line_() { if (!line) line = At(all, 0, lineTop, PanelW, 0); return line; }
+        void End_(float bottom) { line.sizeDelta = new Vector2(PanelW, bottom - lineTop); playLines.Add((line.gameObject.AddComponent<CanvasGroup>(), lineTop, bottom)); line = null; }
         foreach (Playground.Group g in Enum.GetValues(typeof(Playground.Group)))
         {
             var these = list.FindAll(a => a.group == g); if (these.Count == 0) continue;
             string title = g == Playground.Group.Happens ? "Make it happen to her" : g.ToString();
-            Word(At(all, 36, y, Inner, 34), title, 24, Ink, thick: true, dark: false); Flat(At(all, 36, y + 38, Inner, 2), Hair); Flat(At(all, 36, y + 36, 40, 6), Fire); y += 56;
+            lineTop = y; var head_ = Line_(); Word(At(head_, 36, 0, Inner, 34), title, 24, Ink, thick: true, dark: false); Flat(At(head_, 36, 38, Inner, 2), Hair); Flat(At(head_, 36, 36, 40, 6), Fire); y += 56;
             // The skills with a picture stand in one row of four; everything else is a button with its name below.
             var pictures = these.FindAll(a => a.skill >= 0 && a.skill < 4);
             for (int i = 0; i < pictures.Count; i++)
             {
-                var a = pictures[i]; const float step = (Inner + 10) / 4f; var r = At(all, 36 + i % 4 * step + (step - 130) / 2, y + i / 4 * 172, 120, 120); places["playact" + n++] = r; Flat(r, Color.white).Round(12);
+                var a = pictures[i]; const float step = (Inner + 10) / 4f; var r = At(Line_(), 36 + i % 4 * step + (step - 130) / 2, y - lineTop, 120, 120); places["playact" + n++] = r; Flat(r, Color.white).Round(12);
                 var s = k.skills[a.skill]; var shown_ = Draw(At(r, 4, 4, 112, 112), null, new Rect(0, 0, 1, 1), Color.white).Round(10); Late("play", shown_, k, "skill" + a.skill, () => OldSkill(s, 1));
                 Word(At(r, -8, 124, 136, 30), a.name, (int)Mathf.Min(20, 20 * 134 / Wide(a.name, 20)), Ink, TextAnchor.MiddleCenter, true, false); OnTap(Flat(At(r, 0, 0, 120, 120), Clear), () => a.run()); Follow(r, null, null, a.can, picture: shown_);
+                if (i % 4 == 3 || i == pictures.Count - 1) { End_(y + 154); y += 172; lineTop = y; }
             }
-            y += (pictures.Count + 3) / 4 * 172;
             var named = these.FindAll(a => a.skill < 0 || a.skill >= 4); int first = 0;
             // In a row as many as their names leave room for; the numbers of dummies stand by themselves.
             while (first < named.Count)
             {
                 int across = named.Count - first >= 3 && named.GetRange(first, 3).TrueForAll(a => a.name.Length <= 12) ? 3 : Mathf.Min(2, named.Count - first); float wide = (Inner - (across - 1) * 10f) / across;
-                for (int i = 0; i < across; i++) { var a = named[first + i]; Key(all, 36 + i * (wide + 10), y, wide, a.name, "playact" + n++, a.run, a.on, a.can); }
-                first += across; y += 84;
+                for (int i = 0; i < across; i++) { var a = named[first + i]; Key(Line_(), 36 + i * (wide + 10), y - lineTop, wide, a.name, "playact" + n++, a.run, a.on, a.can); }
+                first += across; End_(y + 74); y += 84; lineTop = y;
             }
             y += 4;
         }
-        all.sizeDelta = new Vector2(PanelW, Mathf.Max(y, view.sizeDelta.y)); var push = view.gameObject.AddComponent<ScrollRect>(); push.content = all; push.viewport = view; push.horizontal = false; push.movementType = ScrollRect.MovementType.Clamped;
-        // The list ends above a line: the keys below it are no part of it. Where it goes on, it fades out under a small word, so that a button cut by the edge does not look broken.
-        playList = all; playRoom = view.sizeDelta.y; Flat(At(side, 24, PanelH - foot + 4, PanelW - 48, 2), Hair);
-        CanvasGroup Edge_(float y, float high, bool below)
-        {
-            var r = At(side, 4, y, PanelW - 8, high); var g = r.gameObject.AddComponent<CanvasGroup>(); g.blocksRaycasts = false;          // a finger goes through to the list
-            var fade = Flat(At(r, 0, 0, PanelW - 8, high), A(Paper, below ? 0 : 1)).Foot(A(Paper, below ? 1 : 0)); fade.free = true;
-            if (below) { Flat(At(r, PanelW / 2 - 94, high - 38, 180, 36), Ink).Cut(8); Word(At(r, PanelW / 2 - 94, high - 38, 180, 36), "More below", 22, Color.white, TextAnchor.MiddleCenter, true, false); }
-            return g;
-        }
-        playAbove = Edge_(top, 40, false); playBelow = Edge_(PanelH - foot - 96, 96, true); playAbove.alpha = 0; playBelow.alpha = all.sizeDelta.y > playRoom ? 1 : 0;
+        // A list too long for the panel ends higher, so that the word for more has a place of its own. Its length is such that it also comes to rest at the top of a line.
+        float end = playLines.Count > 0 ? playLines[^1].bottom + 4 : 0, room = view.sizeDelta.y, length = room;
+        if (end > room) { room -= 44; length = end; foreach (var l in playLines) if (l.top - 4 >= end - room) { length = l.top - 4 + room; break; } }
+        view.sizeDelta = new Vector2(PanelW, room); all.sizeDelta = new Vector2(PanelW, length); var push = view.gameObject.AddComponent<ScrollRect>(); push.content = all; push.viewport = view; push.horizontal = false; push.movementType = ScrollRect.MovementType.Clamped;
+        playList = all; playRoom = room; Flat(At(side, 24, PanelH - foot + 4, PanelW - 48, 2), Hair);          // the keys below this line are no part of the list
+        var above = At(side, 36, top - 8, Inner, 2); Flat(above, Hair); playAbove = above.gameObject.AddComponent<CanvasGroup>();
+        var below = At(side, PanelW / 2 - 90, top + room + 6, 180, 36); Flat(below, Ink).Cut(8); Word(At(below, 0, 0, 180, 36), "More below", 22, Color.white, TextAnchor.MiddleCenter, true, false); playBelow = below.gameObject.AddComponent<CanvasGroup>();
+        playAbove.alpha = 0; playBelow.alpha = length > room ? 1 : 0; Lines(1);
         static string Pace() => Playground.Speed > .9f ? "Speed 1x" : Playground.Speed > .4f ? "Speed 1/2" : "Speed 1/4";
         Key(side, 36, PanelH - 88, 168, Pace(), "playslow", () => Playground.Speed = Playground.Speed > .9f ? .5f : Playground.Speed > .4f ? .25f : 1, () => Playground.Speed < .9f, null, says: Pace);
         Key(side, 216, PanelH - 88, 168, "By herself", "playalone", () => Playground.Alone = !Playground.Alone, () => Playground.Alone, null);
@@ -89,7 +89,18 @@ public partial class Hud
         if (can != null || on != null || says != null) lamps.Add(new Lamp { plate = plate, shade = shade, picture = picture, word = word, can = can, on = on, says = says, fade = picture ? r.gameObject.AddComponent<CanvasGroup>() : null });
     }
 
-    /// <summary>Every picture: the buttons follow what is so, and the edges of the list what there is to push.</summary>
+    /// <summary>A line of the list shows while the whole of it is inside, and a hidden one takes no finger.</summary>
+    void Lines(float step)
+    {
+        float at = playList.anchoredPosition.y;
+        foreach (var l in playLines)
+        {
+            bool whole = l.top >= at - 6 && l.bottom <= at + playRoom + 2; l.line.blocksRaycasts = whole;
+            l.line.alpha = Mathf.MoveTowards(l.line.alpha, whole ? 1 : 0, step);
+        }
+    }
+
+    /// <summary>Every picture: the buttons follow what is so, the list shows whole lines and marks what there is to push.</summary>
     void Lamps()
     {
         foreach (var l in lamps)
@@ -102,7 +113,7 @@ public partial class Hud
             }
             if (l.picture) { l.picture.Grey(1 - l.live); l.fade.alpha = Mathf.Lerp(.55f, 1, l.live); }
         }
-        if (!playList) return; float at = playList.anchoredPosition.y, over = playList.sizeDelta.y - playRoom;
+        if (!playList) return; Lines(Tick * 8); float at = playList.anchoredPosition.y, over = playList.sizeDelta.y - playRoom;
         playAbove.alpha = Mathf.MoveTowards(playAbove.alpha, at > 4 ? 1 : 0, Tick * 6); playBelow.alpha = Mathf.MoveTowards(playBelow.alpha, at < over - 4 ? 1 : 0, Tick * 6);
     }
 }
