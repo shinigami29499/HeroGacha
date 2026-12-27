@@ -12,6 +12,26 @@ The owner on 26 December 2026: work as ShinigaCim does. "u the orchestrator. any
 - Taste, names and whether to commit are decided without asking. Ask only before spending money, signing in, downloading or installing, deleting for good, messages to people.
 - Several wishes in one message are several tasks. Drop none. A new wish for an area goes to the child that already knows it.
 
+## Teams
+
+Since 27 December 2026 (owner, after the design lead worked well: "re organzied our agent"). The main session gives each wish to one lead; the lead gets it done and reports one READY for the whole wish.
+
+| Lead | Area | Standing workers |
+| --- | --- | --- |
+| Design team lead | card and character art, 3D models, their moves and cloth | Celeste's 3D model |
+| Fight team lead | rules, skills, effects, ground markers, camera, their checks | Celeste and effects |
+| Interface team lead | menus, pages, blocks in the fight, texts, patch notes | Words and patch notes |
+| Release lead | builds, download server, tunnel, updates; works alone | none |
+
+A lead:
+- Splits the wish, starts one worker for each task that stands alone, answers its questions, reads its diff, joins its branch into the lead's own branch, compiles outside Unity, and reports READY to the main session: one branch, one commit. It writes no code or art itself, except to solve conflicts.
+- Settles files and names with the other leads directly. A wish that touches two teams has one lead in charge; the main session says who.
+- Sends a job to the standing worker who knows the area before starting a new one. At most two workers of a team at work at once. Workers run on Sonnet 5.6, effort as the task needs, at most high.
+- Closes its own short workers when their work is in `main`: idle, nothing uncommitted, no unanswered message of the owner. Archive, never delete. Leads and standing workers stay until the owner says otherwise.
+- Asks the owner about taste only when there is something to look at. Otherwise it takes the most likely reading and names it in READY.
+
+Only the main session merges into `main`, uses the Unity window, pushes and gives the order for a build. Everything under "Child sessions" counts for leads and workers alike; where it says "main session" for reports, a worker reports to its lead.
+
 ## Child sessions
 
 - One per task or area, in its own worktree and branch. No two children own the same file. If two tasks need the same file, they go one after the other.
@@ -47,7 +67,7 @@ As soon as its work is in `main`, without asking. Check first: idle, no unanswer
 
 ## The computer
 
-It is shared with the ShinigaCim sessions and has crashed from too many heavy jobs. At most two children writing code at once, the designer beside them. No heavy job beside a test in the Unity window. Stop only programs you started.
+It is shared with the ShinigaCim sessions and has crashed from too many heavy jobs. At most one heavy job at a time over all teams (Blender, renders, builds). No heavy job beside a test in the Unity window. Stop only programs you started.
 
 ## The interface
 
