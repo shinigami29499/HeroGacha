@@ -38,6 +38,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- "need better squirl instead of just 2d" (the fire swirl looks flat; picture `D:\AnimeArt\HeroGacha\work\fire-vfx\owner-swirl-flat-2026-12-27.png`). With the fight lead, part of the fire effects.
 - "fix lin running motion. head tit down a bit like a boxing master. need to kee head down" (reference, never into Git: `D:\AnimeArt\HeroGacha\work\lin-run\owner-head-down-2026-12-27.png`). With the design lead.
 - Role movement and locking (speeds, warrior and assassin dashes): the owner's words in [Design/MOVEMENT.md](Design/MOVEMENT.md). With the fight lead.
 - Demo playground, glass tooltips, small card: owner picked A; READY `76573f3` (holds fight `0b1b2d7`), with the test lead, untested.
