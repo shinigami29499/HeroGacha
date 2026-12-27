@@ -25,11 +25,14 @@ Wishes of the owner, night of 27 December 2026, passed on by the main session, w
 - Done, checked only outside Unity, rules and numbers in `Design/FIGHT.md`. A: small 1.4 m, medium 1.9 m, large 2.4 m (`Sizes.cs`); outer ring 2.8 to 2.4 m; pull-up 1.4 m with its own mark. B: 57 damage and 3.47 s for both chains. C: vertical beam. D: call 0.55 to 1.55 s, float 6.2 to 0.95 m, landing 0.75 s, knock away about 1.7 m. E: the swirl is a column (`Whirl.cs`), pictures `D:\AnimeArt\HeroGacha\work\fire-vfx\swirl-3d-*`.
 - Lin's head-down run (`2c5c9ea`) is joined through `main`.
 
-Next, from `STATE.md`, not begun:
-- [ ] "fix issue that lin pull up char at end location instead or around her on start": the pull-up takes those around her where she starts. Touches `Cyclone.cs`, `HeroAreas.cs` (mark `pull_`), `CycloneCheck.cs`, `AreaCheck.cs` and the text of Dragon Flame.
-- [ ] Knock and stun rules, `Design/REACTIONS.md`.
-- [ ] Two basic attacks for every model with the same times, one animation per other skill; shared movement animations (with the design team).
-- Texts that change go to the interface lead (local_1f35bd18-1559-4f19-982d-59e2e6f09ce3).
+Stopped here on 27 December 2026, usage limit of the account. Last code commit `2f07e6f`, everything committed.
+- [x] Pull-up of Dragon Flame around her start (before: around the landing, as the owner said); those caught are carried along to the slam.
+- [x] Knock and stun reactions, `Design/REACTIONS.md`. Simulator: `react`, `linc`, `cyc`, `locks`, `play`, `crowd` 0 WRONG; rounds lin 12.88, mixed 10.75. Not compiled or played in Unity.
+- [ ] NEXT: WRONG lines of the live test, log `E:/Project/HeroGacha/Logs/live-94b5087/touch.txt`; only read, nothing changed, no cause known: "flinch hero, heavy blow during an own blow" (Flinch, hit1, stunned False); "dome of the knight", others moved 12.6 m/s; "run of the other heroes" and "of enemies", hips 0.66 legs high; "run of the healer", hips 0.98; "hits alone" covers 88 to 174 % (`HitCheck.cs`, lines 121 to 132). "picture of area" is with the interface team.
+- [ ] One common set of movement animations: add the owner's words (in `Teams/work/move-table.md`) to `Design/MOVEMENT.md`; a common dash out of the poses of `HeroRush.cs` for everybody, Lin keeps the flying knee and the head-down run.
+- [ ] Poses of the design team: they fill `Assets/Game/PosesSkills.cs` (`shoot2`, `sanctuary`, `rebirth`, `coverfist`, `evadeblow`, `dragon`); then name them on the strikes with `pose = "..."`.
+- [ ] READY to the test lead for `2f07e6f`, final text of Dragon Flame and the reactions to the interface lead.
+- Known: `holy` "Sanctuary: cleansed both" is WRONG now and then in the simulator, also in older code; the check then finds another ally covered.
 
 000. Demo playground (owner: "each hero have demo mode ... preview all their skill and move and mechanic"). The interface team (local_1f35bd18-1559-4f19-982d-59e2e6f09ce3) builds entry, screen and buttons, we the logic. The logic is done and waits for their screen: `Playground.cs` (mode, dummies, list of buttons; its comments are the contract), `Orders.cs` (what a hero and a dummy do when asked), `PlayCheck.cs` (presses every button; part "playground" of `touch`, and `Tools/sim/run.sh play 0 4`). A new hero: add a `case` in `Playground.Actions`, a line for each new name in `PlayCheck.One`, and the class in `PlayCheck.Heroes`. Nothing opens it yet in the game except the check.
 00. Celestia's third attack throws a holy beam (owner: "the 3rd heal basic attack of her will through a holy beam"). Done, waits for the live test. Taken to mean: the heal of every third attack goes to the weakest ally as a beam; heal (8 %), bolt at the enemy and count stay. If the owner meant a beam at the enemy, `Hero.Shine` is the place. Pictures: `D:\AnimeArt\HeroGacha\work\holy-beam`.
