@@ -38,6 +38,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- "fix by doing research. I don't want char to slide on ground just be cause they got push by body blocking". With the fight lead.
 - "this card design can be better. no need number" (picture: `D:\AnimeArt\HeroGacha\work\card-design\owner-card-2026-12-27.png`). With the interface lead.
 - "I want demo function Each hero have demo mode . put then in demo playground add dummy assest each hero in preview mode should be able to preview all their skill and move and mechanic". With the interface lead in charge, together with the fight lead. Owner chose layout A; screen built (`357253c`), its button hidden until the fight lead fills `class Drill` in `HudPlay.cs`.
 - "she still using lin model": owner chose "After staff fix": design finishes the staff, the owner sees the film, then her model goes into the game. With the design lead. After the yes (`Design/celeste/model/PLAN.md` on `claude/celeste-model-9471d5`): export by design; `Setup.cs`, `Joints.cs`, `Fighter.cs`, `Hero.cs`, `HolyHero.cs` by the fight lead; the test lead runs it in Unity.
@@ -53,6 +54,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Waiting for the owner
 
+- Small hero card without the number: version A, B or C (pictures with the interface lead).
 - Celestia staff worker: a yes for its Blender runs, in its session.
 - Nothing right now. Celestia's film comes when the staff is fixed.
 
