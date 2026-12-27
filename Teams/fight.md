@@ -6,9 +6,9 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 
 | Open task | Holder | Branch | Log | Status |
 | --- | --- | --- | --- | --- |
-| Rules and movement | background agent of the lead | its own worktree | `Teams/work/rules-movement.md` | started 28 December |
-| `touch` in parts (main session, 28 December) | rules member, after its list | its own worktree | `Teams/work/rules-movement.md` | handed over |
-| Reactions, joining, balance, READY | lead | `claude/rules-30db51` | this note | reactions done (`2f07e6f`), not in Unity yet |
+| Unity turn and READY for `5318bb2` | lead | `claude/rules-30db51` | this note | in the release lead's queue, 28 December, 01:00 |
+
+No member is at work; both finished and their work is joined.
 
 ## Next step
 
@@ -38,7 +38,10 @@ Stopped here on 27 December 2026, usage limit of the account. Last code commit `
 - [x] Knock and stun reactions, `Design/REACTIONS.md`. Simulator: `react`, `linc`, `cyc`, `locks`, `play`, `crowd` 0 WRONG; rounds lin 12.88, mixed 10.75. Not compiled or played in Unity.
 - [ ] NEXT: WRONG lines of the live test, log `E:/Project/HeroGacha/Logs/live-94b5087/touch.txt`; only read, nothing changed, no cause known: "flinch hero, heavy blow during an own blow" (Flinch, hit1, stunned False); "dome of the knight", others moved 12.6 m/s; "run of the other heroes" and "of enemies", hips 0.66 legs high; "run of the healer", hips 0.98; "hits alone" covers 88 to 174 % (`HitCheck.cs`, lines 121 to 132). "picture of area" is with the interface team.
 - [x] Effects lines of the live test `11caecd` (all four were faults of the checks), joined `70f91c9`, not run in Unity. The other fire effects still wait for the owner's yes to the cyclone (`Teams/work/fire-vfx.md`).
-- [ ] One common set of movement animations: add the owner's words (in `Teams/work/move-table.md`) to `Design/MOVEMENT.md`; a common dash out of the poses of `HeroRush.cs` for everybody, Lin keeps the flying knee and the head-down run.
+- [x] One common set of movement animations (owner's words in `Design/MOVEMENT.md`): a common low run for every dash, Lin keeps the flying knee and the head-down run. Never seen: look at an assassin and an enemy warrior dashing.
+- [x] Rules and movement lines of the live test: all were faults of the checks except the sinking runners (`9bab565`). Loosened: a walker's neck to -11.
+- [x] `touch` in parts: `bash Tools/live.sh touch <part>,<part>`; an unknown name lists them. Never run in Unity.
+- [ ] Not found, nothing changed: camera sideways 12.1 m, knight's dome 0.53 s inside (`f0c4a06`), dome of the knight 12.6 m/s (`94b5087`); not seen in newer logs.
 - [x] Poses of the design team (`0ffc35a`, names on the strikes, joined `70f91c9`; owner sees a film first): they fill `Assets/Game/PosesSkills.cs` (`shoot2`, `sanctuary`, `rebirth`, `coverfist`, `evadeblow`, `dragon`); then name them on the strikes with `pose = "..."`.
 - [ ] READY to the test lead for `2f07e6f`, final text of Dragon Flame and the reactions to the interface lead.
 - Known: `holy` "Sanctuary: cleansed both" is WRONG now and then in the simulator, also in older code; the check then finds another ally covered.
