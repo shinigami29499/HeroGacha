@@ -4,7 +4,14 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 
 ## Next step
 
-The main session tests this branch live. What to look at stands below. Nothing else is open for this team.
+1. The main session tests this branch live. What to look at stands below.
+2. The WRONG lines of the live test of `6e51fab` (log: `E:/Project/HeroGacha/Logs/live-6e51fab/touch-progress.txt`), answers:
+   - Gentle Flame, 38.2 of 19.2: the check was wrong, it still reckoned with 1 % a second, her rule is 2 % since `5b5a552`. Cured.
+   - Unbroken Vow, waits 12 and 14 s; Return to Light, 68 % after 20 %: the game was right, old checks. Cured before in `holy`, joined here.
+   - hits alone, strong 239 %, cold 103 %: probably the check, it also measured other blows' signs. `66fd60f` is joined here and was not in that build. Not confirmed; older logs had it too (182 and 277 %).
+   - marks, pictures 3 of 6: the check found no free hero for the dome and left out three pictures (why is not known, perhaps all were down). It now keeps heroes healthy and waits up to 5 s for one. Not confirmed.
+   - STILL TO DO: "one between two who stand firm: got out to 0.34 m" (limit 0.5; earlier runs 2.90 and 1.46). `Fighter.Apart` and the check in `Autopilot.cs` ("One body between two who stand firm"). Next: copy that check into `Tools/sim` and run it with many seeds; first guess: a third body pushes him back in.
+   - STILL TO DO: "run of the other heroes: neck -8.3" (limit -8 in `RunCheck.cs`, earlier run -7.8). The head itself stays within 2 degrees. Decide whether the limit is only too tight (upwards it is 10) or the neck really bends too far.
 
 ## Done, waiting for the test in Unity
 

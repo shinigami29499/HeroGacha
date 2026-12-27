@@ -186,7 +186,7 @@ public class Autopilot : MonoBehaviour
         var end = new WaitForEndOfFrame(); var photo = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); float last = -1, worst = 0, dark = 999, bright = 0; string worstAt = "-", part = ""; int before = Draws, most = 0, shots = 0;
         IEnumerator Step(string picture = null)
         {
-            yield return null; most = Mathf.Max(most, Draws); yield return end; float mean = Mean(photo); dark = Mathf.Min(dark, mean); bright = Mathf.Max(bright, mean); if (last > 0 && Mathf.Abs(mean / last - 1) > worst) { worst = Mathf.Abs(mean / last - 1); worstAt = part; } last = mean;
+            foreach (var h in Hero.Team) if (h.Alive) h.Leave(1); yield return null; most = Mathf.Max(most, Draws); yield return end; float mean = Mean(photo); dark = Mathf.Min(dark, mean); bright = Mathf.Max(bright, mean); if (last > 0 && Mathf.Abs(mean / last - 1) > worst) { worst = Mathf.Abs(mean / last - 1); worstAt = part; } last = mean;
             if (picture != null) { shots++; File.WriteAllBytes($"{folder}/{picture}.png", photo.EncodeToPNG()); }
         }
         IEnumerator Pass(float seconds) { for (float from = Time.time; Time.time - from < seconds;) yield return Step(); }
@@ -219,13 +219,13 @@ public class Autopilot : MonoBehaviour
         }
 
         // The dome and what it leaves, in the evening.
-        yield return Sky(0); part = "after the storm"; yield return Pass(.5f); part = "dome"; hero = Best();          // the one who stands most alone, so that the ground around her can be seen
+        yield return Sky(0); part = "after the storm"; yield return Pass(.5f); part = "dome"; hero = Best(); for (float from = Time.time; !hero && Time.time - from < 5; hero = Best()) yield return Step();          // the one who stands most alone, so that the ground around her can be seen
         if (hero)
         {
             int circles = Marks.Circles, rings = Marks.Rings; Fx.Shield(hero, 1.5f); yield return Pass(.95f); float off = Marks.Off(hero.transform.position); Fx.Block(hero.transform.position + hero.transform.forward * .9f + Vector3.up * .7f, hero.transform.forward, true, hero); yield return Pass(.08f); yield return Step("mark3");
             for (float from = Time.time; Time.time - from < 4 && Marks.Rings <= rings;) yield return Step(); bool left = Marks.Rings > rings; float began = Time.time, stayed = -1; part = "ring"; yield return Pass(.35f); yield return Step("mark4"); while (Time.time - began < 4 && stayed < 0) { yield return Step(); if (Marks.Circles <= circles) stayed = Time.time - began; }
             log.WriteLine($"marks: circle of the dome {off:0.00} m from her feet {Say(off < .1f)}, leaves a ring {Say(left)}, seen for {stayed:0.00} s {Say(stayed is > 0 and < 2.6f)}");
-            yield return Sky(3); part = "snow"; hero = Best(); if (hero) { Fx.Shield(hero, 1.2f); yield return Pass(1.05f); yield return Step("mark5"); }
+            yield return Sky(3); part = "snow"; hero = Best(); for (float from = Time.time; !hero && Time.time - from < 5; hero = Best()) yield return Step(); if (hero) { Fx.Shield(hero, 1.2f); yield return Pass(1.05f); yield return Step("mark5"); }
         }
 
         // More than there is room for. Big craters must stay.
@@ -503,7 +503,7 @@ public class Autopilot : MonoBehaviour
         const float Calm = 28, All = 50;          // seconds: an ordinary fight in which everything is measured, then only dashes
         while (Time.time - start < All && Time.realtimeSinceStartup - real < 66 && !Hero.Beaten)
         {
-            Nurse(false); float had = healer.Health; bool stood = healer.Alive && !healer.Stunned; hurt = stood && had < healer.maxHealth - 1; yield return null; float dt = Time.deltaTime; if (!Arena.Fighting) { watch.Clear(); next = Time.time + 3; continue; } if (hurt && healer.Alive && !healer.Stunned) due += healer.maxHealth * .01f * dt;
+            Nurse(false); float had = healer.Health; bool stood = healer.Alive && !healer.Stunned; hurt = stood && had < healer.maxHealth - 1; yield return null; float dt = Time.deltaTime; if (!Arena.Fighting) { watch.Clear(); next = Time.time + 3; continue; } if (hurt && healer.Alive && !healer.Stunned) due += healer.maxHealth * healer.Kit.mend * dt;
             bool dashes = Time.time - start > Calm;
             // Afterwards the assassin of the enemies dashes once more, from its own side, when the warrior has nobody to fight.
             if (dashes && Time.time > next && warrior.Alive && !warrior.Stunned && !warrior.Duel) foreach (var f in Fighter.All) if (f is Foe { Alive: true, Stunned: false, Dashing: false, Striking: false, job: Job.Assassin } a) { next = Time.time + 1.2f; float front = -99; foreach (var h in Hero.Team) if (h.Alive && !h.Far) front = Mathf.Max(front, h.transform.position.x); a.Leave(1); a.Put(new Vector3(Mathf.Min(front + 2.6f, Fighter.Edge), 0, .3f)); a.Eager = true; break; }
