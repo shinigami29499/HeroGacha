@@ -59,7 +59,7 @@ public class Badges : MaskableGraphic
             float a = w / 2, b = high / 2;
             for (int k = 0; k < 4; k++)
             {
-                int sx = k is 0 or 3 ? -1 : 1, sy = k < 2 ? 1 : -1; float form = !cut ? size * .13f : sx != sy ? -high * .24f : size * .04f;          // the upper left and the lower right one are cut
+                int sx = k is 0 or 3 ? -1 : 1, sy = k < 2 ? 1 : -1; float form = !cut ? -size * .13f : sx != sy ? -high * .24f : -size * .04f;          // the upper left and the lower right one are cut
                 void At(float px, float py) => Point(x + a + px, y + b - py, c, blank, new Vector4(px, py, a, b), form);
                 At(0, 0); At(sx * a, 0); At(sx * a, sy * b); At(0, sy * b); Close();
             }
@@ -71,7 +71,7 @@ public class Badges : MaskableGraphic
 [RequireComponent(typeof(CanvasRenderer))]
 public class Veil : MaskableGraphic
 {
-    public Texture picture; public Vector2 blank; public float round = 7; int kind; float part; static readonly Color Dark = new(.02f, .025f, .04f, .93f), Tint = new(.07f, .30f, .54f, .24f), Edge = new(.44f, .84f, 1);
+    public Texture picture; public Vector2 blank; public float cut = 7; int kind; float part; static readonly Color Dark = new(.02f, .025f, .04f, .93f), Tint = new(.07f, .30f, .54f, .24f), Edge = new(.44f, .84f, 1);
     public override Texture mainTexture => picture ? picture : s_WhiteTexture;
     public override Material defaultMaterial => Slab.Look ? Slab.Look : base.defaultMaterial;
     /// <summary>kind: 0 nothing, 1 the clock (part still to wait), 2 the mana (part that is there).</summary>
@@ -80,7 +80,7 @@ public class Veil : MaskableGraphic
     protected override void OnPopulateMesh(VertexHelper vh)
     {
         vh.Clear(); if (kind == 0) return; var r = rectTransform.rect; Vector2 mid = r.center, half = r.size / 2;
-        void Point(Vector2 p, Color c) { var v = UIVertex.simpleVert; v.position = mid + p; v.color = c; v.uv0 = blank; v.uv1 = new Vector4(p.x, p.y, half.x, half.y); v.uv2 = new Vector4(round, 0, 0, 0); vh.AddVert(v); }
+        void Point(Vector2 p, Color c) { var v = UIVertex.simpleVert; v.position = mid + p; v.color = c; v.uv0 = blank; v.uv1 = new Vector4(p.x, p.y, half.x, half.y); v.uv2 = new Vector4(-cut, 0, 0, 0); vh.AddVert(v); }
         void Band(float low, float high, Color c) { if (high <= low) return; int n = vh.currentVertCount; Point(new Vector2(-half.x, low), c); Point(new Vector2(-half.x, high), c); Point(new Vector2(half.x, high), c); Point(new Vector2(half.x, low), c); vh.AddTriangle(n, n + 1, n + 2); vh.AddTriangle(n + 2, n + 3, n); }
         if (kind == 2) { float y = -half.y + part * 2 * half.y; Band(-half.y, y, Tint); Band(y, half.y, Dark); if (part > .01f) Band(Mathf.Max(-half.y, y - 1.5f), Mathf.Min(half.y, y + 1.5f), Edge); return; }
         if (part <= 0) return; Point(Vector2.zero, Dark); Out(0); for (int k = 0; k < 4; k++) if (part > (k * 2 + 1) / 8f) Out((k * 2 + 1) / 8f); Out(part); for (int i = 2; i < vh.currentVertCount; i++) vh.AddTriangle(0, i - 1, i);

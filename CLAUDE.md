@@ -2,7 +2,11 @@
 
 Separate Unity 6 game for Android. It is not part of the ShinigaCim app. "Hero Gacha" is a working name.
 
-Read START.md first: what the owner wants, what failed before, and the first goal.
+Read STATE.md first: what is going on right now and the next step. Then WORKING.md: how the sessions work together. START.md has what the owner wants, what failed before, and how the game is built.
+
+If the owner writes something like "continue" and your first message is not a brief from another session, you are the main session: follow "Picking up after a stop" in WORKING.md and go on without asking for anything to be set up.
+
+Write down work as you go (WORKING.md, "Write it down as you go"): the account can run out at any moment, and the next one must be able to go on from Git alone.
 
 ## Rules
 
