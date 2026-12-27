@@ -545,7 +545,7 @@ public partial class Hero : Ranked
                 var blows = Plainly(kicks); if (idle > 1.2f) chain = 0; else if (++chain >= blows.Length) { chain = 0; if (drill > 0) kicks = !kicks; } if (chain == 0) Either();
                 running = 0; next = Pause(); Basic(Plainly(kicks)[chain], foe);
                 // After a chain, now and then in the middle of it, both step around each other before it goes on.
-                if (!Plain && !Waits && Foe.Left > 0 && !thrower) breath = job == Job.Warrior ? chain == blows.Length - 1 ? Random.Range(.42f, .68f) : 0 : chain == blows.Length - 1 ? Random.Range(.7f, 1.15f) : chain == 1 && Random.value < .4f ? Random.Range(.35f, .6f) : 0; return;
+                if (!Plain && !Waits && Foe.Left > 0 && !thrower) breath = job == Job.Warrior ? chain == blows.Length - 1 ? Random.Range(.45f, .75f) : 0 : chain == blows.Length - 1 ? Random.Range(.7f, 1.15f) : chain == 1 && Random.value < .4f ? Random.Range(.35f, .6f) : 0; return;
             }
         }
         if (!free) return;
@@ -588,7 +588,7 @@ public partial class Hero : Ranked
     /// <summary>Only for checks: plays one attack into the air.</summary>
     public void Show(int n)
     {
-        var s = job == Job.Warrior && n < 6 ? Blows(n > 2)[n % 3] : n < Combo.Length ? Combo[n] : n switch { 6 or 7 => FistBlow, 8 => Flying, 9 => Kicks[3], 10 => Kicks[2], _ => Slam };
+        var s = job == Job.Warrior && n is < 5 or 9 or 10 ? n switch { < 3 => Attack1[n], 3 => Attack2[0], 4 => Attack2[2], _ => Attack2[1] } : n < Combo.Length ? Combo[n] : n switch { 6 or 7 => FistBlow, 8 => Flying, 9 => Kicks[3], 10 => Kicks[2], _ => Slam };
         Cancel(); if (s.art == Art.Slam) Cast(null); else if (s.basic) Basic(s); else Attack(s);
     }
 
