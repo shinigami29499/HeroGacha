@@ -53,7 +53,7 @@ public partial class Hero : Ranked
     float Haste => (1 + Faster * Stacks) * (Sung ? SongHaste : 1) * (Blessed ? BlessHaste : 1); float Might => Kit.might * (1 + Stronger * Stacks) * (Blessed ? BlessMight : 1) * Wrath;
     public override float Normal => 9 * Might;                      // the middle of the chain without its last blow
     public override Defence Toughness => Kit.Far ? Defence.HeroAfar : Defence.Hero;
-    protected override float Soak => Kit.soak * (Walled ? WallSoak : 1) * (1 - Kit.EmberGuard * Ember) * (Hallowed ? 1 - Celeste.BlessGuard : 1);
+    protected override float Soak => Kit.soak * (Walled ? WallSoak : 1) * (1 - Kit.EmberGuard * Ember) * (Hallowed ? 1 - Celeste.BlessGuard : 1) * (Sheltered ? 1 - Celeste.SanctuaryGuard : 1);
     /// <summary>How far her Last Ember is awake: 0 at full health, 1 at a fifth of it and below. It counts for blows, skills and the burn she lights, and for every blow, shot and lightning against her; not for shots the dome sends back, nor for burn and poison on her.</summary>
     public float Ember => Kit.Ember(Health / maxHealth); float Wrath => 1 + Kit.EmberMight * Ember;
 
@@ -142,7 +142,7 @@ public partial class Hero : Ranked
     /// <summary>A thrown star is about to hit her.</summary>
     public void Shot(Fighter by)
     {
-        if (!Alive || Safe || Guarding || Sheltered || Plain || casting || Stunned) return;
+        if (!Alive || Safe || Guarding || Plain || casting || Stunned) return;
         if (Random.value < Kit.evade) Slip(by); else if (Wait <= 0 && Kit.second == Kit.Second.Dome && Can(Kit.Active)) Raise(by);
     }
 
