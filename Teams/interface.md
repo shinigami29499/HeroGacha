@@ -1,13 +1,13 @@
 # Interface team
 
-Held by: Claude, session "Interface team lead" (worktree `interface-e197ac`), since 27 December 2026.
+Held by: Claude `local_1f35bd18-1559-4f19-982d-59e2e6f09ce3`, session "Interface team lead" (worktree `interface-e197ac`), since 27 December 2026.
 
 ## Open tasks and who holds them
 
 | Task | Holder | State |
 | --- | --- | --- |
-| Help book page | lead, until the `ui-pages` card is clicked | waiting: owner picks layout A or B |
-| Help book texts, patch notes | lead, until the `ui-words` card is clicked | not started |
+| Help book page | worker `local_83d467c3-d4f4-4eab-816d-bbb3cfc4f2d3`, branch `claude/nice-lovelace-f08325`, log `Teams/work/ui-pages.md` | parser done (f18985b), shared parts next; owner picks layout A or B; tests the words |
+| Help book texts, patch notes | worker `local_3c4f8e38-f4df-45e7-8f4d-7ee0b24814ff`, branch `claude/beautiful-kapitsa-fcae73`, log `Teams/work/ui-words.md` | help.txt (11024c5) to be converted to the parser format; tests the pages |
 | Playground, glass tooltip, small card | lead | built, with the test team, not run in Unity by us |
 
 Lead: session "Interface team lead". Worker "Words and patch notes" is closed; start a new one only when there is work. Branch `claude/interface-e197ac`, not yet in `main`.
@@ -83,3 +83,8 @@ In code: `Slab.Round` cuts the corner, `Slab.Capsule` keeps it round. A new long
 
 ## Rule for worker briefs
 - CLAUDE.md, last rule (judge each ask of the owner first): in every new brief. The two waiting cards were made before it; their workers get it from CLAUDE.md, and the lead sends it when they start.
+
+## 28 December 2026
+- Both worker branches joined (09c0a52), compiles (`Tools/compile.sh`), `Tools/comments.py` clean. `help.txt` not yet readable by `HudHelp.cs` (old format).
+- New rules: members test each other; Unity turns booked with the release lead; READY goes to the release lead; members are opened without asking the owner.
+- 1.3 patch note lines from the words worker: in its READY (`claude/beautiful-kapitsa-fcae73`, 11024c5).
