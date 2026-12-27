@@ -94,15 +94,23 @@ class Body:
             fore, line = Bend(a, b, c, goal, hint, vec(0, 0, -1)); s.put(c, fore @ line)
             if s.staff_way is None: continue
             if side == "L":
-                want, s.staff_way = s.clear_face(s.at["Staff"], s.staff_way)          # first the fist gives way, then the staff leans
-                if want @ want > 1e-8:
-                    s.put(c, s.D[c]); fore, line = Bend(a, b, c, goal + want, hint, vec(0, 0, -1)); s.put(c, fore @ line)
-                s.regrip(side, s.staff_way, 1 - lies)
+                asked, aim = s.staff_way, goal
+                for _ in range(4):                                   # the turn of the fist moves the staff a little, so both are settled in a few rounds
+                    go, s.staff_way = s.clear_face(s.at["Staff"], asked)
+                    if go @ go > 1e-6: aim = aim + go; fore, line = Bend(a, b, c, aim, hint, vec(0, 0, -1)); s.put(c, fore @ line)
+                    s.regrip(side, s.staff_way, 1 - lies)
+                s.staff_way = s.clear_face(s.at["Staff"], asked)[1]; s.left = s.short(s.at["Staff"], s.staff_way)
             elif s.grip > 0:                                     # this hand holds the staff too: the palm comes onto the shaft and the fingers go round it
                 to = s.at["Staff"] + s.staff_way * s.clear_hand(s.at["Staff"], s.staff_way, p["above"]); off = s.palm(side); free_D = s.D[c].copy()
                 for _ in range(3):
                     want = goal + (to - s.gripping(side, s.staff_way) @ off - goal) * s.grip; fore, line = Bend(a, b, c, want, hint, vec(0, 0, -1)); s.put(c, fore @ line); s.regrip(side, s.staff_way, s.grip)
                 s.gap = float(np.linalg.norm(s.at[c] + s.D[c] @ off - to)) * s.grip
+            if side == "R" and s.grip < 1:                           # an open hand does not stand before her face either
+                aim = s.at[c].copy(); palm = s.D[c] @ s.palm(side)
+                for _ in range(3):
+                    off_, near, _ = s.seen(s.at[c] + palm); far = np.linalg.norm(off_)
+                    if near <= -.08 or far >= OFF_FIST: break
+                    turn = s.D[c].copy(); aim = aim + (off_ / max(far, 1e-4)) * (OFF_FIST - far) * (1 - s.grip) * min(1, (near + .08) / .05); Bend(a, b, c, aim, hint, vec(0, 0, -1)); s.put(c, turn)
         for side, w in (("L", "lead"), ("R", "rear")):
             a, b, c, t_ = (B_(f"{side}_{n}") for n in ("UpperLeg", "LowerLeg", "Foot", "ToeBase")); knee, heel, free, spot = p[w + "Knee"], p[w + "Heel"], p[w + "Free"], p[w + "Foot"]; hip = s.at[a].copy(); toes = World(vec(knee[0], 0, knee[2])); toes = toes if toes @ toes > .01 else ahead
             r = math.radians(max(0, heel)); level = look(toes, up); ground = s.root + World(spot) * s.leg + up * (s.ankle + math.sin(r) * s.foot) + level @ vec(0, 0, 1) * ((1 - math.cos(r)) * s.foot)
@@ -134,6 +142,7 @@ class Body:
             """How far the staff is too close to her face, fist at q."""
             d = q + np.outer(along + max(0, .02 - (q[1] + w[1] * foot)) / max(.3, w[1]), w) - head; n = d @ v; o = d - np.outer(n, v)
             over = (need - np.sqrt((o * o).sum(1))) * np.clip((n + .08) / .05, 0, 1); over = over[n > -.08]; return over.max() if len(over) else -1.
+        s.short = short
         go = vec(0, 0, 0); far = np.linalg.norm(off)
         if near > -.08 and far < OFF_FIST: go = (off / far if far > 1e-4 else right * side) * (OFF_FIST - far)
         more = short(fist + go, way)

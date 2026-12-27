@@ -36,7 +36,7 @@ def _cover(face_, things, px=.003):
     f = _depth(face_, pts[got]); return int((np.isfinite(f) & (o[got] < f - .002)).sum())
 
 class Faces:
-    def __init__(s): s.got = None; s.count = 0; s.bad = {}; s.worst = {}; s.views = {}; s.gap = {}; s.stuck = {}
+    def __init__(s): s.got = None; s.count = 0; s.bad = {}; s.worst = {}; s.views = {}; s.gap = {}; s.stuck = {}; s.why = {}
     def pick(s, body):
         names = body.names; main = np.full(len(body.co), -1); best = np.zeros(len(body.co))
         for r, c, w in zip(body.r, body.c, body.w):
@@ -61,6 +61,7 @@ class Faces:
             face_ = screen(front)
             for part, tris in s.got.items():
                 n = _cover(face_, screen(pl[tris]))
+                if n and getattr(B, 'left', 0) is not None: s.why[(part, 'no room' if B.left > .002 else 'model')] = s.why.get((part, 'no room' if B.left > .002 else 'model'), 0) + 1
                 if n: hit[part] = max(hit.get(part, 0), n); s.views[name] = s.views.get(name, 0) + 1
         del B.eye; B.pose(p); fists(B, 1., .25 + .75 * max(B.grip, B.hold_robe)); hold_staff(B); B.place()
         s.count += 1; s.gap[label] = max(s.gap.get(label, 0), gap)
@@ -90,5 +91,6 @@ class Faces:
             print("CHECK face", f"{label:32}", " ".join(f"{k} {v}" for k, v in a.items()), "gap %.3f" % s.gap[label], {k: s.worst[(label, k)] for k in ("staff", "hands") if (label, k) in s.worst})
             for k in total: total[k] += a[k]
         print("CHECK face TOTAL", total)
+        print("CHECK face why", s.why)
         for label, (n, of) in s.stuck.items(): print("CHECK face stuck", f"{label:32}", n, "of", of)
         print("CHECK face views", dict(sorted(s.views.items(), key=lambda q: -q[1])))
