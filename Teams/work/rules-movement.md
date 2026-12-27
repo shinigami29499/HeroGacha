@@ -1,7 +1,7 @@
 # Rules and movement
 
 - **Task:** the WRONG lines about rules and movement, then one common set of movement animations. The owner: "movement animation shared same for all all character . animation fall into defined type I mention some special charac with diff animation will be defined as we developing the game, if not mention then use common"
-- **Held by:** background agent "rules and movement" of the Fight team lead (local_7b4b30c7-db77-4216-b75e-dca98d03b760), since 28 December 2026
+- **Held by:** background agent "rules and movement" of the Fight team lead (local_7b4b30c7-db77-4216-b75e-dca98d03b760), since 28 December 2026, branch `worktree-agent-a00f23d693ceefd3a`
 - **Status:** working, since 28 December 2026
 - **Plan:** the list below, in that order, done ones marked [x]
 - **Result:** nothing yet
@@ -19,3 +19,5 @@ Lines of the live test: `E:/Project/HeroGacha/Logs/live-11caecd/touch.txt` (buil
 - [ ] One common set of movement animations: the owner's words into `Design/MOVEMENT.md`; one animation for each movement type, used by everybody, with an override only for Lin (flying knee as the dash, head-down run). The poses of the dash in `HeroRush.cs` become the common dash, also for the assassin, who only runs today.
 
 Files: `Autopilot.cs` (its fight parts), `Fighter.cs`, `Ranked.cs`, `Locks.cs`, `Runner.cs`, `Hero.cs`, `HeroRush.cs`, `LockCheck.cs`, `RunCheck.cs`, `Design/MOVEMENT.md`.
+
+- 28 Dec 00:38: worker took over on branch `worktree-agent-a00f23d693ceefd3a`. First (lead): `touch` in parts, then the open points. Unity turn 01:35, report by 01:20.
