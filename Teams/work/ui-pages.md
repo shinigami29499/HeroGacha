@@ -26,3 +26,4 @@
 - 28 Dec 2026: "buttons and menus" now opens the help book and the playground (BookCheck Manual and Yard). Compiles; not run in Unity.
 - 28 Dec 2026: drew the new Playground list for the owner (tabs by kind, choices under a picked skill/Block/Evade): interface\pictures\playground-draft-*.png. Drawing only, no game code.
 - 28 Dec 2026: drawings redone with the fight lead's list of what is built; others greyed "not built yet".
+- 28 Dec 2026: owner saw drafts; redrawn (playground-draft2-*.png): skills always on top, four tabs with signs, Block/Evade first, one Poses set of 21. Drawing only.
