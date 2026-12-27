@@ -1,12 +1,12 @@
 - **Task:** six new blow poses (design lead, 27 December 2026), for the owner's "each model should have . 2 basic attack animation. which both should share same keyfram timmer (like lin for now) each other skill should have 1 animation"
 - **Held by:** local_d1e4cdf2-2159-413e-82bd-9a0b2da09115, since 27 December 2026, 23:36
-- **Status:** waiting for the fight lead's commit (the design lead says when), since 27 December 2026, 23:36
+- **Status:** ready, waits for the design lead's test, since 28 December 2026
 - **Plan:**
-  1. [ ] Design lead says the fight lead's commit is there; merge it
-  2. [ ] Write `Assets/Game/PosesSkills.cs` and its `.meta`; no other game file
-  3. [ ] Compile outside Unity, commit, report to the design lead
-- **Result:** nothing yet.
-- **Next step:** wait for the design lead's go. Do not start before.
+  1. [x] Merged `2f07e6f` of the fight lead
+  2. [x] Six poses in `Assets/Game/PosesSkills.cs`
+  3. [x] Compiled, looked at as stick figures, committed, READY to the design lead
+- **Result:** commit `0ffc35a`. `Tools/compile.sh` passes, `Tools/comments.py` silent. Poses played in a scratch copy of `Tools/sim` and drawn: `D:\AnimeArt\HeroGacha\work\poses-skills\`. Not tested: Unity, the game camera, the leap of Dragon Flame, the staff in Celestia's hand; no strike names the poses yet.
+- **Next step:** design lead tests; fight team puts `pose = "..."` on the strikes; films for the owner.
 
 ## What to write
 
