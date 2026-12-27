@@ -70,14 +70,19 @@ Decided by the owner on 27 December 2026. No model is named here, because models
 
 Find the tiers in the tool's own model list, never from memory, and take the newest model of a tier. A model that costs several times as much as Strong needs the owner's yes. The main session checks "Models now" when it takes over and when a list changes, and dates it.
 
-| Who | Tier | Effort |
+**The account's plan decides the column.** Find the plan at the start (Claude Code: the usage tool; other tools: the account page) and write it into STATE.md, "Models now". A Team Standard seat counts as Pro, a Team Premium seat as Max. A change of plan changes the running sessions too, not only new ones.
+
+| Who | Pro, Team Standard | Max (5x or 20x), Team Premium |
 | --- | --- | --- |
-| Main session | Middle (the owner chooses) | medium or high |
-| Fight team lead: joins the most code, faults there break fights | Strong | high |
-| Interface team lead | Middle | medium |
-| Design team lead | Middle | medium |
-| Release lead | Middle | high |
-| Every worker | Middle; Light only if the owner allows it for that tool | low for texts and small fixes, medium as a rule, high for hard code; never more |
+| Main session | Middle, medium | Middle, high |
+| Fight team lead: joins the most code, faults there break fights | Middle, high | Strong, high |
+| Other team leads | Middle, medium | Middle, high |
+| Release lead | Middle, medium | Middle, high |
+| Worker: texts, renames, searches, a small fix with a clear check | Middle, low | Middle, low |
+| Worker: a usual task | Middle, medium | Middle, medium |
+| Worker: hard code | Middle, high | Middle, high |
+
+On Pro, Strong is only for one job that a lead failed twice, then it goes back. Light only if the owner allows it for that tool. Never above high.
 
 For a new task ask four things: what does a mistake cost, would a check catch it, how unclear is it, how much must be held in mind at once. Raise the effort one step before raising the tier. If facts are missing, neither helps: give the files and notes.
 
@@ -145,6 +150,14 @@ Taking over a task: before the first change, write `Held by: <your session id, o
 - A lead's team note lists every open task of the team: holder, branch, log, status. The main session keeps the leads and their tasks in [STATE.md](STATE.md).
 - A level above that pauses, moves or stops a task writes it into the log or note and tells the holder.
 
+## The general rules repository
+
+The general form of these rules, without anything of this project, lies in `E:\Project\agent-workflow`, the private repository https://github.com/shinigami29499/agent-workflow. On another PC: `git clone` it first.
+
+- Every change to how sessions work (this file, `CLAUDE.md`, `AGENTS.md`) is carried there in the same turn: no project name, path, person or secret. Check that the repository is still private, commit and push.
+- This project's own rule files go to its GitHub at once as well, without game code that has not passed.
+- STATE.md says up to which commit of `main` the general rules are in step. On picking up: `git log <that commit>..main -- WORKING.md CLAUDE.md AGENTS.md`; carry over what is general before other work, then write the new commit into STATE.md.
+
 ## Picking up after a stop
 
 For a new account or a new session. One request such as "continue" is enough; ask the owner nothing that can be read here.
@@ -185,10 +198,23 @@ The owner on 27 December 2026: "it is importance for any work to be build and te
 **Each team tests its own work before READY.** The tester is the member who did not make it; no extra session for that. A lead with one member or none tests itself.
 
 1. Without Unity, any time: `bash Tools/compile.sh`, `Tools/comments.py`, and for fight rules `Tools/sim` (its README).
-2. In the Unity window, in a turn: the checks that the change can break (`touch`, `demo`, `show`, `combo`; not all four for a small change). Read the log, not the exit code; look at the pictures.
+2. In the Unity window, in a turn: the checks of the table below that fit the change. Read the log, not the exit code; look at the pictures.
 3. Fails are fixed inside the team, then tested again. Nothing goes on with a fail of its own.
 4. A change or fail that touches another team's area: the lead asks that team's lead directly, before READY. It does not send it to the final check to find.
 5. READY names the commit, the checks run on it with their results, and what was not tested.
+
+**Test only what the change can touch** (owner, 27 December 2026: "each test should only test what actually might be affected and main change instead of running every thing"). Before testing, name the main change and what else uses the changed code, and run the checks for those only.
+
+| What changed | What to run |
+| --- | --- |
+| notes, rules | nothing |
+| words, pages, menus | compile; open that screen and look |
+| one skill or fight rule | compile; its `Tools/sim` check; in Unity the combat checks of that hero |
+| an effect, a look, an animation | compile; `demo`, `combo` or `show` of that hero, pictures |
+| builds, server, updates | the build and that part; no fight checks |
+| shared core: code every fighter or screen runs on | all four (`touch`, `demo`, `show`, `combo`) |
+
+`touch` cannot yet run in parts, so run it only when fight code changed.
 
 **Test in parallel where nothing is shared** (owner, 27 December 2026: "in case their no limit then test parallel. in this case they should book a testing session. like how realworld ppl book meeting room"): compile and `Tools/sim` any time, all teams at once.
 
@@ -202,11 +228,11 @@ The owner on 27 December 2026: "it is importance for any work to be build and te
 
 This is the release lead's work.
 
-- After a stop it begins by building `main`, starting the game and running `touch`. The result goes into STATE.md. If `main` has not changed since the last test that ran to its end, build and start are enough.
+- After a stop it begins by building `main` and starting the game, then runs the checks for what changed since the last test that ran to its end ("Testing"). The result goes into STATE.md.
 - It checks only that the teams' work runs together. A team's work without its own test result goes back.
 
 1. Merge the tested READY commits into the main folder, build.
-2. Run `touch`, `demo`, `show` and `combo` once on exactly that state.
+2. On exactly that state: the game starts and a fight runs without an exception, then the checks of the areas in the batch ("Testing"). All four only when the batch changes shared core.
 3. A fail: send the exact lines to the lead of the area. If one branch keeps the set failing, take it out and ship the rest.
 4. A pass: commit, push `main`, update START.md, leave the game running for the owner.
 5. Never let finished work wait; look at every lead's last report now and then, messages can get lost.
