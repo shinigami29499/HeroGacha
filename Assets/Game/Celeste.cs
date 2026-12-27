@@ -6,14 +6,14 @@ public class Celeste
 {
     /// <summary>Third Light: health for one ally with every third attack, part of the ally's full health.</summary>
     public const float Third = .08f;
-    /// <summary>Sanctuary: waiting time, how long it protects, how far enemies are thrown from when it rises and afterwards (metres), how fast, how long they are stunned (Defence.Least, the shortest there is).</summary>
-    public const float SanctuaryRest = 10, SanctuaryTime = 3, SanctuaryWide = 1.6f, SanctuaryTouch = 1.05f, SanctuaryPush = 7, SanctuaryStun = 1;
+    /// <summary>Sanctuary: waiting time, how long it protects, how far enemies are thrown from when it rises and afterwards (metres), how fast, how long they are stunned (Defence.Held, as every stun).</summary>
+    public const float SanctuaryRest = 10, SanctuaryTime = 3, SanctuaryWide = 1.6f, SanctuaryTouch = 1.05f, SanctuaryPush = 7, SanctuaryStun = Defence.Held;
     /// <summary>When she uses it by herself (owner): an ally below this share of the health; ready but unused for so many seconds; at once when an enemy is at her by hand. Reach: so far away the ally may stand whom it protects besides her (metres).</summary>
     public const float SanctuaryHurt = .8f, SanctuaryIdle = 8, SanctuaryReach = 8;
     /// <summary>Why Sanctuary was used. Asked: the player touched it.</summary>
     public enum Why { None, Hurt, Idle, Struck, Asked }
     /// <summary>Unbroken Vow: the lines (owner), waiting time of each, seconds she cannot be hurt, how far and how long enemies are knocked out.</summary>
-    public const float VowRest = 45, VowSafe = 1.0f, VowWide = 2.4f, VowPush = 6, VowStun = 1.6f; public static readonly float[] Lines = { .66f, .33f };
+    public const float VowRest = 45, VowSafe = 1.0f, VowWide = 2.4f, VowPush = 6, VowStun = Defence.Held; public static readonly float[] Lines = { .66f, .33f };
     /// <summary>Return to Light: health of the one who comes back, least healing of one who stands (owner: 50 %), then the white light: seconds, part of the damage that is kept away, part of the full health won each second, seconds from one bit of it to the next.</summary>
     public const float Back = .5f, Mend = .5f, BlessTime = 8, BlessGuard = .30f, BlessMend = .02f, Beat = .5f;
 

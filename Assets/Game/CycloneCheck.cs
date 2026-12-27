@@ -7,7 +7,7 @@ using UnityEngine;
 /// <summary>Only for checks (Autopilot.Touch): the cyclone of Dragon Flame. Whom it catches, whether they are stunned and get to the middle without a jump, whether the slam throws all of them out of the crater, and how long and with how many words they are stunned. In the middle of the court, at its edge, and with a giant if there is one. Pictures cyclone0 to cyclone3 with the caster as the leader, cyclone4 to cyclone7 with a leader far away.</summary>
 public static class CycloneCheck
 {
-    const float Hole = 1.05f, Wide = 2.8f, Slam = 2.5f, Full = 2.4f, Short = 1;          // metres: the crater, the cyclone, the slam; seconds: the stun, and that of somebody who is let go. Told once more on purpose: a changed rule has to be changed here too
+    const float Hole = 1.05f, Wide = 2.8f, Slam = 2.5f, Full = 1.5f, Short = 1.5f;          // metres: the crater, the cyclone, the slam; seconds: the stun, and that of somebody who is let go. Told once more on purpose: a changed rule has to be changed here too
     static readonly WaitForEndOfFrame End = new(); static string Say(bool ok) => ok ? "ok" : "WRONG"; static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
     /// <summary>Share of the edge of the cyclone that is in the picture.</summary>
     static float InView(Vector3 mid) { int n = 0; var lens = Camera.main; if (!lens) return 1; for (int i = 0; i < 16; i++) { float a = i * Mathf.PI / 8; var p = lens.WorldToViewportPoint(mid + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * Wide); if (p.x is > 0 and < 1 && p.y is > 0 and < 1) n++; } return n / 16f; }

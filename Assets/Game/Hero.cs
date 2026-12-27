@@ -57,9 +57,9 @@ public partial class Hero : Ranked
     /// <summary>How far her Last Ember is awake: 0 at full health, 1 at a fifth of it and below. It counts for blows, skills and the burn she lights, and for every blow, shot and lightning against her; not for shots the dome sends back, nor for burn and poison on her.</summary>
     public float Ember => Kit.Ember(Health / maxHealth); float Wrath => 1 + Kit.EmberMight * Ember;
 
-    const float DomeTime = 1.5f, HealTime = 4, HealRate = 5, SlamWide = 2.5f, SlamStun = 2.4f, FistStun = 1.2f;
+    const float DomeTime = 1.5f, HealTime = 4, HealRate = 5, SlamWide = 2.5f, SlamStun = Defence.Held, FistStun = Defence.Held;
     // Numbers the skill texts name as well (Glossary.Fact reads them by their names).
-    const float DomeStun = 1.6f;          // stun of whoever strikes the dome
+    const float DomeStun = Defence.Held;          // stun of whoever strikes the dome
     const float KnightHeal = 2, WallTime = 6, WallSoak = .4f, WallPart = .5f, WallMore = .8f;          // knight: health for a hit; Dragon Wall: seconds, part of the damage that comes through, part of the damage of the slam, metres it reaches further
     const int Strikes = 5, RainBalls = 10, Sharp = 3, Fans = 3, Fan = 7;          // blows of the hunt; balls of the rain; every so many arrows one is stronger; fans of the storm, arrows of each
     const float BallWide = 1.2f, RainWide = 1.15f, RainFlight = .42f, SharpTimes = 2;          // fireball and rain: metres; the stronger arrow: times the damage

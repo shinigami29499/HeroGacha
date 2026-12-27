@@ -3,11 +3,11 @@ using UnityEngine;
 
 /// <summary>How much somebody takes before a blow stops what they do. Counted in normal blows of the one who strikes (Fighter.Normal), so stacks, passives and late rounds do not turn every blow into a hard one.
 /// Four things can happen, and they never mix. Flinch: light blows use up the poise, the body is jerked, nothing is broken off. Mini stun: the blow that empties the poise, or a single one as hard as single; the own action is broken off for a short fixed time, without bar or stars, and for a while afterwards light blows are only flinches again.
-/// Thrown: a heavy blow knocks the body off its feet; always goes through. Stun: only from skills that say so (Fighter.Stagger), at least Least seconds, with stars and the white bar. All numbers of it stand here.</summary>
+/// Thrown: a heavy blow knocks the body off its feet; always goes through. Stun: only from skills that say so (Fighter.Stagger), always Held seconds for everybody, with stars and the white bar. All numbers of it stand here.</summary>
 public struct Defence
 {
     public float poise, single, steady, rest;         // normal blows in a row; one blow so many times as hard as a normal one; seconds after a stun in which light blows cannot stun again; seconds without a blow until the poise comes back
-    public const float Refill = .8f, Mini = .35f, Least = 1;     // seconds the poise needs to come back; length of every mini stun, the blow's own freeze included; no real stun is shorter than this
+    public const float Refill = .8f, Mini = .35f, Held = 1.5f;     // seconds the poise needs to come back; length of every mini stun, the blow's own freeze included; length of every real stun
 
     /// <summary>Heroes are hit seldom, so the second blow soon after another goes through; the third, when Last Ember protects them.</summary>
     public static readonly Defence Hero = new() { poise = 1.5f, single = 2, steady = 1.2f, rest = 5 };
@@ -519,10 +519,10 @@ public partial class Fighter : MonoBehaviour
     /// <summary>Pushed off without being hurt.</summary>
     public void Nudge(Vector3 speed) { if (Alive && move == null) push = speed; }
 
-    /// <summary>The real stun, with stars and bar, only for skills: dome, slam, giant fist, a broken dash, lightning. Never shorter than Defence.Least. A shorter stun never cuts a longer one that still runs.</summary>
+    /// <summary>The real stun, with stars and bar, only for skills: dome, slam, giant fist, a broken dash, lightning. Every one lasts Defence.Held, whatever is asked for. It never cuts a longer one that still runs (the drag of the cyclone).</summary>
     public void Stagger(Vector3 speed, float seconds)
     {
-        if (!Alive) return; if (!Dizzy) Texts.Say(this, Texts.Stun, Texts.Dazed); seconds = Mathf.Max(Defence.Least, seconds); if (seconds >= dizzy) dizzy = dazed = seconds;
+        if (!Alive) return; if (!Dizzy) Texts.Say(this, Texts.Stun, Texts.Dazed); seconds = Defence.Held; if (seconds >= dizzy) dizzy = dazed = seconds;
         Cancel(); worn = 0; steady = Toughness.steady; push = Knocked(speed); stun = dizzy; freeze = .1f; current = null; Play("react", .03f, .0001f);
         hurting = 0; pose = Poses.Reel; Fx.Stars(this);
     }

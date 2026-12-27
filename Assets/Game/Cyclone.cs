@@ -6,7 +6,7 @@ public partial class Fighter
 {
     const float Quick_ = 9.5f; protected const float Flight = .38f;           // metres a second at most; seconds from the slam until a thrown one comes to rest
     /// <summary>Seconds the stun of the drag still lasts for whoever is let go without being hit by the slam.</summary>
-    protected const float DragStun = 1;
+    protected const float DragStun = Defence.Held;
     bool swept; float sweptAt, had, hover, tossed; Vector3 haul, tossFrom, tossTo; float loft, own_, high_;          // loft: metres this one is lifted; own_: so that no two hang alike; high_: height at which the slam threw it
                                                                                           // sweptAt: when the cyclone last said where this one is; had: until when an older stun would have lasted; hover: metres off the floor; tossed: seconds of the flight left; haul: the place in the whirl
     /// <summary>The cyclone has this one; the slam has thrown it out and it is not at rest yet.</summary>
@@ -22,7 +22,7 @@ public partial class Fighter
     /// <summary>The cyclone catches this one: stunned from now on, for so many seconds if nothing cuts it short.</summary>
     public void Catch(Vector3 mid, float seconds)
     {
-        had = Time.time + StunLeft; Face(mid - transform.position); Stagger(Vector3.zero, seconds); freeze = 0; swept = true; tossed = hover = 0; own_ = ++caughtNo * 2.4f; loft = this is Foe { Giant: true } ? LiftGiant : Mathf.Lerp(LiftLow, LiftHigh - .08f, Mathf.Repeat(caughtNo * .618f, 1)); haul = Flat(transform.position); sweptAt = Time.time;
+        had = Time.time + StunLeft; Face(mid - transform.position); Stagger(Vector3.zero, seconds); dizzy = dazed = stun = Mathf.Max(dizzy, seconds); freeze = 0; swept = true; tossed = hover = 0; own_ = ++caughtNo * 2.4f; loft = this is Foe { Giant: true } ? LiftGiant : Mathf.Lerp(LiftLow, LiftHigh - .08f, Mathf.Repeat(caughtNo * .618f, 1)); haul = Flat(transform.position); sweptAt = Time.time;          // the stun is held as long as the whirl turns
     }
     /// <summary>To be called every picture as long as the cyclone turns: where this one is in it now, and how much of its own height it has reached, 0 to 1.</summary>
     public void Sweep(Vector3 to, float rise, Vector3 mid)

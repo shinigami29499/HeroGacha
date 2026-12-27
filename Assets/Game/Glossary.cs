@@ -133,5 +133,5 @@ public static class Glossary
     /// <summary>The damage of a blow that Hero keeps for itself, before anything makes it stronger.</summary>
     static float Blow(string name) => typeof(Hero).GetField(name, BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)?.GetValue(null) is Fighter.Strike s ? s.damage : float.NaN;
     /// <summary>So long a stun really lasts, see Fighter.Stagger.</summary>
-    static float Stunned(float seconds) => Mathf.Max(Defence.Least, seconds);
+    static float Stunned(float seconds) => Defence.Held;          // every stun lasts the same
 }
