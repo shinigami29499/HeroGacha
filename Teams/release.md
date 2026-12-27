@@ -22,9 +22,7 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | Order | Team | Commit, checks | Done |
 | --- | --- | --- | --- |
 | before the queue | Test lead | `11caecd`: touch, demo, combo, show | yes, handed over 00:35 |
-| 1 | Interface | `db2b0fc`: compile, help book, What's new, Playground, tooltip, fight cards, book check | called 28 December 00:58 |
-| 2 | Fight | `5318bb2`: touch, demo, combo, about 45 min | no |
-| 3 | Design | the fight turn's passed commit: pictures of six poses | no |
+| 1 | Interface, fight, design together | `db2b0fc` + `5318bb2` (holds `5370bf3`), merged cleanly in a trial: build; touch (holds the book check), demo, combo, show, each once; the interface screens and the pose pictures | waits for `blender.exe` to end; the release lead joins and runs it |
 
 Blender (Celestia face checks, design) ran at 00:58: no new run while the queue is busy; the turn starts once `blender.exe` is gone.
 
