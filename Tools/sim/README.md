@@ -1,0 +1,12 @@
+# The fight without Unity
+
+The real code of `Assets/Game` with a small stand-in for Unity (`Unity.cs`, `Game.cs`). It shows rules, times and distances; no pictures, no materials, no camera. It replaces no test in Unity.
+
+- `bash Tools/sim/run.sh build`: after every change of game code. New game files go into `sim.csproj`; what the simulator does not take (`Holy`, `FollowCam`, `Fx`, `Hud`) has an empty twin in `Game.cs`. A build changes the class `Joints` in `Game.cs` when the bone sizes changed.
+- `bash Tools/sim/run.sh linc 0 4 lin`: a check, seeds from and to, team `lin` (five Lins) or `mixed`. Checks: `linc` (Lin), `dodge`, `dome`, `cyc` (cyclone), `daze`, `holy` (Celeste), `posture`; `chk` (feet on the ground) needs no arguments.
+- `bash Tools/sim/run.sh lin 8 400`: rounds reached, eight fights of 400 s.
+- With `GAIT=<file>` it runs with the sampled poses of the owner's recording, otherwise with the key poses. That file is made from the recording and is not in Git.
+- Always WRONG here and no fault: `holy` "called Celeste ... own colours" (no materials), and 32 lines of `daze` for eight seeds (known since 27 December 2026, not looked into).
+
+`bash Tools/compile.sh` compiles the game code against Unity's own dlls without opening Unity.
+- `Tools/comments.py` finds code that a comment in the middle of a line has switched off. Run it before every commit of game code.

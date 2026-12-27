@@ -79,7 +79,7 @@ public partial class Hero
         float dt = Time.deltaTime; if (dt <= 0) return; Safe = true; evade += dt; float u = Evaded; var by = evadeBy; var look = Passed(u) ? -evadeTo : evadeTo;
         if (u > .8f && by && Flat(by.transform.position - transform.position) is var d && Vector3.Dot(d, look) > 0) look = d; Face(look);
         Tick(Flat(Way(u) - transform.position) / dt); if (u < 1) return;
-        evade = -1; Safe = false; Play("idle", .1f); if (CanCounter && Passive(ref evadeAt)) Answer(true);
+        evade = -1; Safe = false; Play("idle", .1f); if (CanCounter && Passive(evadeAt)) Answer(2, true);
     }
 
     // Towards the side she goes to; the lean is turned round for the other side. Leaning is seen from the attacker: chest and hips turn out of its line, the head goes first.
@@ -95,7 +95,7 @@ public partial class Hero
     {
         get
         {
-            if (evade < 0) return null; float u = Evaded; Pose p; static float S(float a, float b, float t) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, t));
+            if (evade < 0) return Rushing ? RushPose : null; float u = Evaded; Pose p; static float S(float a, float b, float t) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, t));
             float roll_ = (evadeSide > 0 == evadeTo.x > 0 ? 1 : -1);          // 1: she leans towards us
             Pose Turned(Pose q, float by) { var c = Pose.Mix(q, q, 0); c.roll *= by; return c; }
             if (!behind) p = u < .24f ? Pose.Mix(evadeStart, Turned(Lean, roll_), S(-.08f, .24f, u)) : u < .5f ? Pose.Mix(Turned(Lean, roll_), Turned(Past, roll_), S(.24f, .5f, u)) : u < .76f ? Pose.Mix(Turned(Past, roll_), Turned(Catch_, roll_), S(.5f, .76f, u)) : Pose.Mix(Turned(Catch_, roll_), Poses.Guard, S(.76f, 1, u));

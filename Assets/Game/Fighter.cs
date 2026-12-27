@@ -3,11 +3,11 @@ using UnityEngine;
 
 /// <summary>How much somebody takes before a blow stops what they do. Counted in normal blows of the one who strikes (Fighter.Normal), so stacks, passives and late rounds do not turn every blow into a hard one.
 /// Four things can happen, and they never mix. Flinch: light blows use up the poise, the body is jerked, nothing is broken off. Mini stun: the blow that empties the poise, or a single one as hard as single; the own action is broken off for a short fixed time, without bar or stars, and for a while afterwards light blows are only flinches again.
-/// Thrown: a heavy blow knocks the body off its feet; always goes through. Stun: only from skills that say so (Fighter.Stagger), at least Least seconds, with stars and the white bar. All numbers of it stand here.</summary>
+/// Thrown: a heavy blow knocks the body off its feet; always goes through. Stun: only from skills that say so (Fighter.Stagger), always Held seconds for everybody, with stars and the white bar. All numbers of it stand here.</summary>
 public struct Defence
 {
     public float poise, single, steady, rest;         // normal blows in a row; one blow so many times as hard as a normal one; seconds after a stun in which light blows cannot stun again; seconds without a blow until the poise comes back
-    public const float Refill = .8f, Mini = .35f, Least = 1;     // seconds the poise needs to come back; length of every mini stun, the blow's own freeze included; no real stun is shorter than this
+    public const float Refill = .8f, Mini = .35f, Held = 1.5f;     // seconds the poise needs to come back; length of every mini stun, the blow's own freeze included; length of every real stun
 
     /// <summary>Heroes are hit seldom, so the second blow soon after another goes through; the third, when Last Ember protects them.</summary>
     public static readonly Defence Hero = new() { poise = 1.5f, single = 2, steady = 1.2f, rest = 5 };
@@ -77,6 +77,7 @@ public partial class Fighter : MonoBehaviour
         public int burn; public bool basic, single;    // burn: stacks of burn it gives; basic: of the usual attack; single: meets nobody but the one it is meant for
         public bool critical; public Texts.Kind kind;  // a lucky blow; what its number looks like
         public int weight;                            // 0 normal .. 3 finisher: how strong the afterimages are
+        public int rest;                              // a passive counter, after a block (1) or an evade (2): its rest begins when it reaches somebody
     }
 
     // --- The ground under the feet. The rules know only a flat floor: transform.position. Holes in it (Crater.cs) are only seen, so only what is drawn goes down and up with them.
@@ -139,7 +140,7 @@ public partial class Fighter : MonoBehaviour
         Health = maxHealth;
         head = body.GetBoneTransform(HumanBodyBones.Head); neck = body.GetBoneTransform(HumanBodyBones.Neck);
         look = Quaternion.Inverse(Quaternion.Inverse(head.rotation) * transform.rotation);
-        poser = new Poser(body); tumble = new Tumble(body, poser, home); runner = new Runner(poser, transform); pose = Poses.Guard; joints = GetComponent<Joints>(); if (!joints) joints = gameObject.AddComponent<Joints>(); joints.Wake(); poser.Size(true);
+        poser = new Poser(body); tumble = new Tumble(body, poser, home); runner = new Runner(poser, transform, set.gait); pose = Poses.Guard; joints = GetComponent<Joints>(); if (!joints) joints = gameObject.AddComponent<Joints>(); joints.Wake(); poser.Size(true);
         body.SetBool("Swap", true);
         skins = GetComponentsInChildren<SkinnedMeshRenderer>(true); Round(true); place = new MaterialPropertyBlock();
         // Heel and ball of both shoes, taken from the standing rest pose, where the soles lie on the floor.
@@ -277,7 +278,7 @@ public partial class Fighter : MonoBehaviour
             hips.SetPositionAndRotation(transform.position + q * (hips.position - transform.position), q * hips.rotation);
         }
         bool up = move != null && strike.hop > 0 && held < strike.hold;
-        if (landed && strike.art == Art.Slam) lift = 0; else if (!up) lift = Mathf.Max(hover, lift - dt * 3.2f); else if (!landed) { float r = raised / strike.windup; lift = strike.hop * (strike.art == Art.Slam ? r < .82f ? Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.16f, .44f, r)) + .05f * Mathf.InverseLerp(.44f, .82f, r) : 1.05f * (1 - Mathf.Pow(Mathf.InverseLerp(.82f, 1, r), 2.2f)) : Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.35f, 1, r))); }          // a slam hangs in the air and falls at once
+        if (landed && strike.art == Art.Slam) lift = 0; else if (!up) lift = Borne ? hover : Mathf.Max(hover, lift - dt * 3.2f); else if (!landed) { float r = raised / strike.windup; lift = strike.hop * (strike.art == Art.Slam ? r < .82f ? Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.16f, .44f, r)) + .05f * Mathf.InverseLerp(.44f, .82f, r) : 1.05f * (1 - Mathf.Pow(Mathf.InverseLerp(.82f, 1, r), 2.2f)) : Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.35f, 1, r))); }          // a slam hangs in the air and falls at once          // the cyclone says the height itself, whoever it lets go falls
         Nod(hips.position.y - transform.position.y);
         if (Dazed()) return;          // Daze.cs
         Stage(hips);
@@ -518,20 +519,23 @@ public partial class Fighter : MonoBehaviour
     /// <summary>Pushed off without being hurt.</summary>
     public void Nudge(Vector3 speed) { if (Alive && move == null) push = speed; }
 
-    /// <summary>The real stun, with stars and bar, only for skills: dome, slam, giant fist, a broken dash, lightning. Never shorter than Defence.Least. A shorter stun never cuts a longer one that still runs.</summary>
+    /// <summary>The real stun, with stars and bar, only for skills: dome, slam, giant fist, a broken dash, lightning. Every one lasts Defence.Held, whatever is asked for. It never cuts a longer one that still runs (the drag of the cyclone).</summary>
     public void Stagger(Vector3 speed, float seconds)
     {
-        if (!Alive) return; if (!Dizzy) Texts.Say(this, Texts.Stun, Texts.Dazed); seconds = Mathf.Max(Defence.Least, seconds); if (seconds >= dizzy) dizzy = dazed = seconds;
+        if (!Alive) return; if (!Dizzy) Texts.Say(this, Texts.Stun, Texts.Dazed); seconds = Defence.Held; if (seconds >= dizzy) dizzy = dazed = seconds;
         Cancel(); worn = 0; steady = Toughness.steady; push = Knocked(speed); stun = dizzy; freeze = .1f; current = null; Play("react", .03f, .0001f);
         hurting = 0; pose = Poses.Reel; Fx.Stars(this);
     }
 
     public void Hurt(Fighter by, Strike s, Vector3 point)
     {
-        if (!Alive) return; if (Safe) { if (Untouched) Texts.Say(this, Texts.Invulnerable, Texts.Event, 3); return; }
+        if (!Alive) return; if (s.rest != 0) by.Reached(s.rest);          // hit, evaded or blocked: it has reached somebody
+        if (Safe) { if (Untouched) Texts.Say(this, Texts.Invulnerable, Texts.Event, 3); return; }
         if (!Parry(by, s, point)) Take(by, by.Chance(s), point);
     }
 
+    /// <summary>An own passive counter has reached somebody; 1: the one after a block, 2: after an evade.</summary>
+    protected virtual void Reached(int rest) { }
     /// <summary>Safe for a reason the player should read, not only because a step aside or a dash is under way.</summary>
     protected virtual bool Untouched => false;
     /// <summary>How often a blow of this one is critical, and how many times the damage it then does.</summary>

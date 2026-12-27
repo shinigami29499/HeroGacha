@@ -82,10 +82,10 @@ public class Arena : MonoBehaviour
     /// <summary>Somebody already stands before an enemy, because the player led her there: no more waiting.</summary>
     static bool Touching() { foreach (var f in Fighter.All) if (f is Foe && f.Alive) foreach (var h in Hero.Team) if (h.Alive && (h.transform.position - f.transform.position).sqrMagnitude < 4) return true; return false; }
 
-    /// <summary>Where the ones who follow later come in: outside the picture, from the side of the enemies. Only if the leader stands so far there that no room is left, from the other side.</summary>
+    /// <summary>Where the ones who follow later come in: outside the picture, from the side of the enemies. Only if the view stands so far there that no room is left, from the other side.</summary>
     static Vector3 Outside(int i)
     {
-        float mid = Hero.One ? Hero.One.transform.position.x : 0, off = 7.5f + i % 3, x = mid + off; if (x > Fighter.Edge) x = mid + 7 < Fighter.Edge ? Fighter.Edge : mid - off; return new Vector3(x, 0, Rows[i % Rows.Length]);
+        float mid = FollowCam.Middle.x, off = 7.5f + i % 3, x = mid + off; if (x > Fighter.Edge) x = mid + 7 < Fighter.Edge ? Fighter.Edge : mid - off; return new Vector3(x, 0, Rows[i % Rows.Length]);
     }
 
     Foe Send(int i, bool giant, Vector3 at)

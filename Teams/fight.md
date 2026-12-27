@@ -1,0 +1,50 @@
+# Fight team
+
+Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Branch `claude/rules-30db51`, session local_7b4b30c7-db77-4216-b75e-dca98d03b760. Last change: 27 December 2026.
+
+## Next step
+
+1. The main session tests this branch live. What to look at stands below.
+2. The WRONG lines of the live test of `6e51fab` (log: `E:/Project/HeroGacha/Logs/live-6e51fab/touch-progress.txt`), answers:
+   - Gentle Flame, 38.2 of 19.2: the check was wrong, it still reckoned with 1 % a second, her rule is 2 % since `5b5a552`. Cured.
+   - Unbroken Vow, waits 12 and 14 s; Return to Light, 68 % after 20 %: the game was right, old checks. Cured before in `holy`, joined here.
+   - hits alone, strong 239 %, cold 103 %: probably the check, it also measured other blows' signs. `66fd60f` is joined here and was not in that build. Not confirmed; older logs had it too (182 and 277 %).
+   - marks, pictures 3 of 6: the check found no free hero for the dome and left out three pictures (why is not known, perhaps all were down). It now keeps heroes healthy and waits up to 5 s for one. Not confirmed.
+   - STILL TO DO: "one between two who stand firm: got out to 0.34 m" (limit 0.5; earlier runs 2.90 and 1.46). `Fighter.Apart` and the check in `Autopilot.cs` ("One body between two who stand firm"). Next: copy that check into `Tools/sim` and run it with many seeds; first guess: a third body pushes him back in.
+   - STILL TO DO: "run of the other heroes: neck -8.3" (limit -8 in `RunCheck.cs`, earlier run -7.8). The head itself stays within 2 degrees. Decide whether the limit is only too tight (upwards it is 10) or the neck really bends too far.
+
+## Done, waiting for the test in Unity
+
+Joined here: Lin's run and rules, Celeste's rules (`fdd5741`), texts and patch notes (`c78d3bf`), ground markers (`34e3757`), free camera (`2aef9f7`), `main` with the interface. The game code compiles outside Unity.
+
+Fire Dome, new rule (the owner, 27 December 2026: "lin fire dom now no longer aaply damage when time run out"): when its time is over it only closes. No punch, damage, burn, push or stun, and she fights on at once. Broken by hits: the blast with 2 burn stacks, as before. The spin before the end is gone, the plates fade in 0.4 s. Texts by the interface team (`5ad3aa1`), merged here. Rounds reached in the simulator (`lin 8 400`, `mixed 8 400`): five Lins 13.00 before, 12.50 after; mixed team 10.63 before, 10.38 after. No other number was changed.
+
+To look at in the running game:
+- Fire Dome, time over: the plates fade calmly, no strike, no flash, no guard pose left over. `Dome.shader` was changed (how far the plates drift), so look for a pink dome.
+- Fire Dome, broken: the blast as before.
+- Flying Knee and Dragon Flame: she really leaves the ground (this was broken in `1216751`).
+- Stars over the stunned: they turn now, and in a crowd the third star goes. That line had been switched off for longer.
+- Build log: `run: ok, from the recording`. Lin runs like the recording, head upright, feet do not slide.
+- A far blow: crouch, low run, braking step, hit. No jump from one place to another.
+- Dragon Flame: enemies are lifted, whirl and fall; the marker on the ground covers pull and slam.
+- Drag the screen beside the stick: the view moves and comes back 2.5 s after letting go. The stick's area is smaller now (26 % by 55 % of the screen).
+- Celeste: petals of light as barrier, Weaken on enemies her bolts hit, Sanctuary soon after an enemy is near.
+- `touch` has a new part, "camera drag". The simulator cannot run it.
+
+## Open questions
+
+- `touch` on `26fde05`: a Knight stood with his feet 40.8 cm off, not found in the simulator (0.0 cm in 7 runs). The check now takes a warrior and writes down name and pose.
+- The same log: an enemy's foot slid 3.9 cm. The simulator shows at most 2.5 cm before and 1.6 cm with the new run (limit 3).
+- `Celeste.Staff` is off. Switch it on only with her new model and the owner's yes. Balance with it is not measured.
+- When Lin evades on her way to a blow, the way takes about 0.95 s instead of 0.55 s. Left like that.
+- `dome` in the simulator: once in 72 lines two enemies pushed out of the mage's dome stood 0.27 m apart (limit 0.36). Not Lin's dome, not looked into.
+- Two Sanctuary lines of `holy` are WRONG now and then in the simulator, also without the joined work.
+
+## Tried and failed
+
+- The editor keeps static values between plays. After the hung test `Arena.Mixed` stayed true, and most of the 14 WRONG came from the mixed team. `Autopilot.cs` and `Ghosts.cs` now clear theirs; others may remain, so compile or restart after a hung test.
+- Many game files hold several statements in one line: a `//` in the middle switches off the rest. It happened four times and nothing warns of it. Run `Tools/comments.py` before every commit. In `1216751` it had taken the height from all leaps (Flying Knee, Dragon Flame); cured afterwards.
+
+## Tools
+
+`Tools/sim` (the fight without Unity, see its README), `Tools/compile.sh`. No program is running.

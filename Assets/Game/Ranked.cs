@@ -4,7 +4,7 @@ using UnityEngine;
 public abstract class Ranked : Fighter
 {
     const float Speed = 10, Near = 1.5f;              // dash: metres a second; so near to the goal it is over
-    public const float Catch = 1.3f; const float Sees = 2.8f, Lunge = 8, Stop = 1.1f, Together = 4;          // for a warrior in a duel: a dash that passes so near is broken up; from how far off he reacts; metres a second he steps in; seconds the assassin is stunned; seconds both then fight only each other
+    public const float Catch = 1.3f; const float Sees = 2.8f, Lunge = 8, Stop = Defence.Held, Together = 4;          // for a warrior in a duel: a dash that passes so near is broken up; from how far off he reacts; metres a second he steps in; seconds the assassin is stunned; seconds both then fight only each other
     const float Watches = 6.5f, Across = 3.2f, Notice = .65f;          // the same for a warrior who is free: from how far off he sees it, how far he crosses into its way; so many of all dashes are seen that early
     bool seen_; protected override void Awake() { base.Awake(); seen_ = Random.value < Notice; }          // seen_: the next dash of this one is seen early
     const float Limit = Formation.Front + .9f, Melee = 2.5f;          // so far beyond the middle a knight still goes; so near somebody fights a knight
@@ -131,15 +131,15 @@ public abstract class Ranked : Fighter
     /// <summary>How bad a place is: opponents near it, above all those after this one; the target out of reach; the edge of the court; not behind the own melee (front: where that stands).</summary>
     float Bad(Vector3 p, Fighter foe, float reach, float front, bool cover)
     {
-        float sum = 0;
+        float sum = 0, room = this is Hero h ? h.Room : 0, rear = this is Hero g ? g.Lag : 1.8f;
         foreach (var f in All)
         {
-            if (!Foe_(f, out var r)) continue; float want = r.Far ? 5 : r.Against == this ? reach + 1.5f : reach + 1, d = Flat(r.transform.position - p).magnitude; if (d >= want) continue;
+            if (!Foe_(f, out var r)) continue; float want = room + (r.Far ? 5 : r.Against == this ? reach + 1.5f : reach + 1), d = Flat(r.transform.position - p).magnitude; if (d >= want) continue;
             float u = 1 - d / want; sum += u * u * (r.Far ? 1.2f : r.Against == this ? 6 : 3.8f) * (r.Stunned ? .5f : 1);
         }
         if (foe) sum += Mathf.Max(0, Flat(foe.transform.position - p).magnitude - reach) * (1.1f + Mathf.Clamp(since - 2.5f, 0, 5));          // who has not struck for long goes nearer
         float side = Mathf.InverseLerp(Edge - 4, Edge, Mathf.Abs(p.x)), deep = Mathf.InverseLerp(1.5f, 2.6f, Mathf.Abs(p.z - (Front_ + Back) / 2)); sum += side * side * 1.4f + deep * deep * .22f;
-        if (cover) sum += Mathf.Clamp(1.8f - (p.x - front) * Flank, 0, 3) * .30f;
+        if (cover) sum += Mathf.Clamp(rear - (p.x - front) * Flank, 0, 3) * .30f;
         return sum;
     }
 
@@ -203,6 +203,8 @@ public abstract class Ranked : Fighter
         return best;
     }
 
+    /// <summary>For the checks: whom the last dash went for.</summary>
+    public Ranked Goal => mark;
     /// <summary>The assassin starts its dash.</summary>
     protected void Charge()
     {

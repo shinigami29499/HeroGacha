@@ -7,7 +7,7 @@ public class Celeste
     /// <summary>Third Light: health for one ally with every third attack, part of the ally's full health.</summary>
     public const float Third = .08f;
     /// <summary>Sanctuary: waiting time, how long it protects (owner), how far enemies are thrown from when it rises, how wide the petals stand (metres), how fast, how long they are stunned (owner: every stun 1.5 s).</summary>
-    public const float SanctuaryRest = 10, SanctuaryTime = 5, SanctuaryWide = 1.6f, SanctuaryTouch = 1.05f, SanctuaryPush = 7, SanctuaryStun = 1.5f;
+    public const float SanctuaryRest = 10, SanctuaryTime = 5, SanctuaryWide = 1.6f, SanctuaryTouch = 1.05f, SanctuaryPush = 7, SanctuaryStun = Defence.Held;
     /// <summary>Whom the petals cover: part of the damage that is kept away. Blows land, but push nobody back and throw nobody down (owner, 27 December 2026: "50% less"). Burn and poison are not blows and keep their full strength.</summary>
     public const float SanctuaryGuard = .50f;
     /// <summary>When she uses it by herself (owner): an ally below this share of the health; ready but unused for so many seconds; at once when an enemy is at her by hand. Reach: so far away the ally may stand whom it protects besides her (metres).</summary>
@@ -15,14 +15,21 @@ public class Celeste
     /// <summary>Why Sanctuary was used. Asked: the player touched it.</summary>
     public enum Why { None, Hurt, Idle, Struck, Asked }
     /// <summary>Unbroken Vow: the lines (owner), waiting time of each, seconds she cannot be hurt, how far and how long enemies are knocked out. The waiting time is the owner's: 15 s for each line by itself.</summary>
-    public const float VowRest = 15, VowSafe = 1.0f, VowWide = 2.4f, VowPush = 6, VowStun = 1.5f; public static readonly float[] Lines = { .66f, .33f };
+    public const float VowRest = 15, VowSafe = 1.0f, VowWide = 2.4f, VowPush = 6, VowStun = Defence.Held; public static readonly float[] Lines = { .66f, .33f };
     /// <summary>Return to Light (owner, 27 December 2026). Health of the one who comes back. One who stands is healed by MendLeast of the full health at MendFrom of it or more, by more the less there is left, by MendMost at nothing.
     /// Then, for both: the barrier of light (part of the full health it takes, and its seconds; the seconds are ours), and the white light: seconds, part of the full health won each second, seconds from one bit of it to the next.</summary>
     public const float Back = .5f, MendLeast = .30f, MendMost = .60f, MendFrom = .5f, LightBarrier = .5f, LightBarrierTime = 5, BlessTime = 5, BlessMend = .05f, Beat = .5f;
     /// <summary>Weaken, laid on an enemy by every attack of hers that lands: part of its damage that is lost (owner), seconds (ours).</summary>
     public const float WeakenCut = .15f, WeakenTime = 3;
-    /// <summary>Only until the texts follow the new rule; no rule reads them.</summary>
-    public const float Mend = MendLeast, BlessGuard = 0;
+
+    // ---------------------------------------------------------------- her staff: for the model with the staff. Off until that model is in the game.
+
+    /// <summary>The switch. On: she walks and never runs, leaves earlier, stays further behind the own warriors, shoots also with somebody at her heels, and strikes with the times of her staff.</summary>
+    public static bool Staff;
+    /// <summary>Metres a second: her walk, and her walk in a hurry while somebody who is after her is nearer than Hurried metres.</summary>
+    public const float Walk = 1.7f, Hurry = 2.2f, Hurried = 4;
+    /// <summary>Metres: so much more room she wants to every enemy, and so far she likes to stand behind the own warriors.</summary>
+    public const float Early = 2, Behind = 3;
     /// <summary>Part of the full health Return to Light gives to one who stands. share: the health there is, of the full one.</summary>
     public static float Grace(float share) => Mathf.Lerp(MendMost, MendLeast, Mathf.Clamp01(share / MendFrom));
 

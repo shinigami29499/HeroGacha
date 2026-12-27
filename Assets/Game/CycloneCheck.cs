@@ -7,11 +7,33 @@ using UnityEngine;
 /// <summary>Only for checks (Autopilot.Touch): the cyclone of Dragon Flame. Whom it catches, whether they are stunned and get to the middle without a jump, whether the slam throws all of them out of the crater, and how long and with how many words they are stunned. In the middle of the court, at its edge, and with a giant if there is one. Pictures cyclone0 to cyclone3 with the caster as the leader, cyclone4 to cyclone7 with a leader far away.</summary>
 public static class CycloneCheck
 {
-    const float Hole = 1.4f, Wide = 3.8f, Slam = 3.4f, Full = 2.4f, Short = 1;          // metres: the crater, the cyclone, the slam; seconds: the stun, and that of somebody who is let go. Told once more on purpose: a changed rule has to be changed here too
+    const float Hole = 1.05f, Wide = 2.8f, Slam = 2.5f, Kicks = .11f, Full = 1.5f, Short = 1.5f;          // metres: the crater, the cyclone, the slam, how high an enemy hops in a kick of its own; seconds: the stun, and that of somebody who is let go. Told once more on purpose: a changed rule has to be changed here too
     static readonly WaitForEndOfFrame End = new(); static string Say(bool ok) => ok ? "ok" : "WRONG"; static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
     /// <summary>Share of the edge of the cyclone that is in the picture.</summary>
     static float InView(Vector3 mid) { int n = 0; var lens = Camera.main; if (!lens) return 1; for (int i = 0; i < 16; i++) { float a = i * Mathf.PI / 8; var p = lens.WorldToViewportPoint(mid + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * Wide); if (p.x is > 0 and < 1 && p.y is > 0 and < 1) n++; } return n / 16f; }
     class Seen { public Foe who; public Vector3 last; public bool caught, inside; public int words; public bool over; public float rest = -1, let = -1; }
+
+    /// <summary>She is stopped, or dies, while they hang in the air: all of them come down.</summary>
+    static IEnumerator Stopped(StringWriter log)
+    {
+        void Nurse() { foreach (var f in Fighter.All) f.Leave(1); }
+        foreach (bool dies in new[] { false, true })
+        {
+            string said = "not judged";
+            for (int tries = 0; tries < 8 && said == "not judged"; tries++)
+            {
+                Arena.Jump(5); int Foes() { int n = 0; foreach (var f in Fighter.All) if (f is Foe { Alive: true }) n++; return n; } for (float from = Time.time; (!Arena.Fighting || Foes() < 4) && Time.time - from < 8;) { Nurse(); yield return End; }
+                Hero hero = Hero.Team.Find(h => h.job == Job.Warrior && h.Alive && !h.Casting && !h.Stunned && !h.Carried); if (!hero) continue;
+                hero.Put(new Vector3(0, 0, .3f)); int n2 = 0; foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) x.Put(new Vector3(3 + .5f * (n2 % 3), 0, -1 + .7f * n2++));
+                hero.Show(5); if (hero.Leapt < 0) continue; float high = 0; for (float from = Time.time; hero.Leapt >= 0 && hero.Leapt < .65f && Time.time - from < 4;) { Nurse(); yield return End; } foreach (var f in Fighter.All) if (f is Foe) high = Mathf.Max(high, f.Aloft); if (high < .5f) continue;
+                if (dies) hero.Leave(0); else hero.Stagger(Vector3.zero, 1.2f); if (dies ? hero.Alive : !hero.Stunned) continue;
+                for (float from = Time.time; Time.time - from < 1;) { foreach (var f in Fighter.All) if (f != hero) f.Leave(1); yield return End; }
+                float up = 0; bool held = false; foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) { up = Mathf.Max(up, x.Aloft); held |= x.Swept; }
+                said = $"they hang {high:0.00} m up, a second later {up:0.00} {Say(up < Kicks && !held)}";
+            }
+            log.WriteLine($"cyclone, she {(dies ? "dies" : "is stopped")} in the middle of it: {said}");
+        }
+    }
 
     public static IEnumerator Run(StringWriter log, Action<string> picture)
     {
@@ -19,6 +41,7 @@ public static class CycloneCheck
         foreach (bool wall in new[] { false, true })
         {
             string said = "not judged";
+            var top = new Dictionary<Foe, float>(); float giantTop = 0;
             for (int tries = 0; tries < 8 && said == "not judged"; tries++)
             {
                 int Foes() { int n = 0; foreach (var f in Fighter.All) if (f is Foe { Alive: true }) n++; return n; }
@@ -29,7 +52,7 @@ public static class CycloneCheck
                 // She leaps; before she is off the floor the enemies stand around the place she has chosen, one of them out of reach.
                 hero.Put(new Vector3(Mathf.Clamp(hero.transform.position.x, -6, 6), 0, .3f)); for (int i = 0; i < all.Count; i++) all[i].who.Put(new Vector3(hero.transform.position.x + 4, 0, wall ? Fighter.Back - .2f : .3f));
                 Hero other = Hero.Team.Find(h => h != hero && h.Alive && h.job != Job.Warrior); if (wall && other) { Hero.One = other; other.Put(new Vector3(hero.transform.position.x > 0 ? hero.transform.position.x - 8 : hero.transform.position.x + 8, 0, .3f)); } else Hero.One = hero; for (int i = 0; i < 40; i++) { Nurse(); hero.Put(hero.transform.position); yield return End; }          // the camera comes after the leader
-                int before = Hero.Slams, shot = 0; hero.Show(5); if (hero.Leapt < 0) continue; var mid = hero.Eye; Foe away = all.Count > 4 ? all[^1].who : null; float[] far = { 3.4f, 1, 2.6f, 1.8f, 3.6f, 2.2f, 3.0f, 1.4f };
+                int before = Hero.Slams, shot = 0; hero.Show(5); if (hero.Leapt < 0) continue; var mid = hero.Eye; Foe away = all.Count > 4 ? all[^1].who : null; float[] far = { 2.5f, .8f, 1.9f, 1.3f, 2.65f, 1.6f, 2.2f, 1.0f };
                 for (int i = 0; i < all.Count; i++)
                 {
                     var at = mid; for (int k = 0; k < 40; k++) { float a = i * 2.4f + k * .5f; at = mid + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a) * .9f) * far[i % far.Length]; if (Mathf.Abs(at.x) < Fighter.Edge && at.z < Fighter.Back - .02f && at.z > Fighter.Front_ + .02f) break; }
@@ -47,6 +70,7 @@ public static class CycloneCheck
                     }
                     foreach (var s in all)
                     {
+                        if (s.who && s.who.Swept) { if (s.who.Giant) giantTop = Mathf.Max(giantTop, s.who.Aloft); else top[s.who] = Mathf.Max(top.GetValueOrDefault(s.who), s.who.Aloft); }
                         if (!s.who || !s.who.Alive) continue; if (hit >= 0 && t - hit > .5f && !s.who.Dizzy) s.over = true; var at = Flat(s.who.transform.position); if ((u > .2f || now) && s.caught && !s.over) { jump = Mathf.Max(jump, (at - s.last).magnitude / Mathf.Max(1, dt * 60)); }
                         if (u is > .165f and < .3f && !s.caught && s.who.Swept) { s.caught = true; caught++; giant |= s.who.Giant; } if (u is > .18f and < .2f && (s.last - mid).magnitude < Wide - .3f && !s.who.Swept && who == "") { missing++; }
                         if (s.caught && !now) { free |= !s.who.Dizzy; acted |= s.who.Striking; } off |= Mathf.Abs(at.x) > Fighter.Edge + .01f || at.z > Fighter.Back + .01f || at.z < Fighter.Front_ - .01f; s.last = at;
@@ -59,7 +83,13 @@ public static class CycloneCheck
                 said = $"{caught} of {all.Count} caught{(giant ? " with a giant" : "")}, in reach but not caught {missing} {Say(missing == 0)}, stunned all the way {Say(!free)}, nobody strikes {Say(!acted)}, friends stay {Say(!friend)}; at the impact {inner} without giants at most {worst:0.00} m from the point {Say(worst < 1.2f)}, {tight:0.00} m between them {Say(tight > .35f)}, at most {jump * 100:0} cm in 1/60 s {Say(jump < .20f)}, on the court {Say(!off)}; slam hits {Hero.Hit} {Say(Hero.Hit >= area)}, 0.6 s later the nearest {lone:0.00} m from the middle {Say(lone > Hole)}, {near:0.00} m between them {Say(near > .4f)}, at rest stunned for {shortest:0.00} to {longest:0.00} s {Say(shortest > Full - .1f && longest < Full + .15f)}, words {least} to {most} each {Say(twice == 0)}, {seen * 100:0} % of the cyclone in the picture{(wall && other ? ", the leader 8 m away" : "")} {Say(seen > .8f)}{(let >= 0 ? $", let go: {let:0.00} s {Say(let < Short + .05f)}" : "")}";
             }
             log.WriteLine($"cyclone{(wall ? " at the edge of the court" : "")}: {said}"); for (int i = 0; i < 40; i++) yield return End;
+            if (said != "not judged")
+            {
+                float low = 9, high = 0, up = 0; foreach (var h in top.Values) { low = Mathf.Min(low, h); high = Mathf.Max(high, h); } foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) up = Mathf.Max(up, x.Aloft);
+                log.WriteLine($"cyclone, the lift: {low:0.00} to {high:0.00} m off the floor {Say(low > .7f && high < 1.65f && high - low > .15f)}{(giantTop > 0 ? $", a giant {giantTop:0.00} m {Say(giantTop < .6f)}" : "")}, everybody down again {up:0.00} {Say(up < Kicks)}");
+            }
         }
+        yield return Stopped(log);
         Hero.One = led; Texts.Words = words; Hero.Auto = auto; Hero.Plain = plain; Weather.Set(sky);
     }
 }

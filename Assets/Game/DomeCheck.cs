@@ -58,7 +58,7 @@ public static class DomeCheck
                     for (int i = 0; i < inside.Count; i++) inside[i].Put(at + new Vector3(i * .25f, 0, i * .1f)); if (friend) friend.Put(at + Vector3.left * .6f);
 
                     var was = new Dictionary<Fighter, Vector3>(); var entered = new Dictionary<Fighter, float>(); foreach (var f in Fighter.All) if (f is Foe) was[f] = f.transform.position;
-                    float t = 0, slid = 0, jump = 0, longest = 0, blow = .30f, tight = 9; int blows = 0, hurt = 0; void Hurt(Fighter of, Fighter by, Fighter.Strike s) { if (by == h && s.name is not ("star sent back" or "giant fist") && s.kind == default && (s.name != null || !h.Kit.Far)) hurt++; }          // her punch out of it, the burn, stars thrown back and own shots still in the air do hurt
+                    float t = 0, slid = 0, jump = 0, longest = 0, blow = .30f, tight = 9; int blows = 0, hurt = 0; void Hurt(Fighter of, Fighter by, Fighter.Strike s) { if (by == h && s.name is not ("star sent back" or "giant fist") && s.kind == default && (s.name != null || !h.Kit.Far)) hurt++; }          // a counter, the burn, stars thrown back and own shots still in the air do hurt
                     Fighter.Landed += Hurt; bool off = false, came = false, giant = false; foreach (var x in inside) giant |= x.Giant;
                     while (h.Guarding && t < 3)
                     {

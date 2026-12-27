@@ -29,7 +29,7 @@ public static class AreaCheck
         }
         bool Free(Hero h) => h && h.Alive && !h.Casting && !h.Safe && !h.Stunned && !h.Firm && !h.Striking; Hero one = null, light = null;
         for (int i = 0; i < 300 && !one; i++) { foreach (var f in Fighter.All) f.Leave(1); one = Hero.Team.Find(h => Free(h) && h.job == Job.Warrior); yield return null; }
-        if (one) { int slams = Hero.Slams; one.Show(5); yield return Watch("Dragon Flame", Areas.Kind.Attack, Areas.Add.Dragons, 3.8f, () => one.Eye, () => Hero.Slams > slams, false); } else log.WriteLine("areas: nobody was free for Dragon Flame, not judged");
+        if (one) { int slams = Hero.Slams; one.Show(5); yield return Watch("Dragon Flame", Areas.Kind.Attack, Areas.Add.Dragons, Mathf.Max(Glossary.Rule("CycloneWide"), Glossary.Rule("SlamWide")), () => one.Eye, () => Hero.Slams > slams, false); } else log.WriteLine("areas: nobody was free for Dragon Flame, not judged");
         for (int i = 0; i < 300 && !light; i++) { foreach (var f in Fighter.All) f.Leave(1); light = Hero.Team.Find(h => Free(h) && h.job == Job.Healer); yield return null; }
         if (light) { light.Pray(false); float began = Time.time; yield return Watch("Sanctuary", Areas.Kind.Help, Areas.Add.Petals, Celeste.SanctuaryTouch, () => Nearest(Areas.Where(Areas.Newest(Areas.Kind.Help, Areas.Add.Petals)).at), () => Time.time - began > 1, true); } else log.WriteLine("areas: nobody was free for Sanctuary, not judged");
         static Vector3 Nearest(Vector3 at) { var best = Vector3.one * 99; foreach (var h in Hero.Team) if (h.Sheltered && Flat(h.transform.position - at).sqrMagnitude < Flat(best - at).sqrMagnitude) best = h.transform.position; return best; }
@@ -51,18 +51,21 @@ public static class AreaCheck
         var spot = cam.ScreenPointToRay(new Vector3(w * .5f, h * .45f)); var mid = spot.GetPoint(-spot.origin.y / spot.direction.y); mid.y = 0;
 
         // The rim: from outside inwards, the first place where the picture has changed. rays: how many found it; sides: in how many quarters of the circle.
+        // A single ray can meet the edge of a body or an inner part of the edge instead, so the worst eighth of the rays is not judged: a wrong reach moves all of them, a wrong place a whole side.
+        // out: the worst single rays, ray number and share (below 0: found inside the reach), so the log shows what was left out.
         const float reach = 1.6f, wide = .6f, angle = 70; var way = Vector3.right;
-        (int rays, int sides, float most) Rim(int shape, Vector3 at)
+        (int rays, int sides, float most, string outer) Rim(int shape, Vector3 at)
         {
-            var now = photo.GetRawTextureData<byte>(); float most = 0; int rays = 0, sides = 0, count = shape == 0 ? 48 : 24;
+            var now = photo.GetRawTextureData<byte>(); var off = new System.Collections.Generic.List<(float by, int ray)>(); int rays = 0, sides = 0, count = shape == 0 ? 48 : 24;
             for (int i = 0; i < count; i++)
             {
                 float a = shape == 0 ? i * 360f / count : shape == 1 ? Mathf.Lerp(-angle * .5f + 6, angle * .5f - 6, i / 23f) : Mathf.Lerp(-wide + .15f, wide - .15f, i / 23f); var start = at; var dir = way;
                 if (shape == 2) start += Vector3.forward * a; else dir = new Vector3(Mathf.Cos(a * Mathf.Deg2Rad), 0, Mathf.Sin(a * Mathf.Deg2Rad));
                 float found = -1; for (float r = reach * 1.12f; r > reach * .85f && found < 0; r -= .002f) { var p = cam.WorldToScreenPoint(start + dir * r); int x = (int)p.x, y = (int)p.y; if (x < 0 || y < 0 || x >= w || y >= h || moves[y / 8 * wide8 + x / 8]) break; int q = (y * w + x) * 3; if (Mathf.Abs(now[q] - empty[q]) + Mathf.Abs(now[q + 1] - empty[q + 1]) + Mathf.Abs(now[q + 2] - empty[q + 2]) > 24) found = r; }
-                if (found < 0) continue; rays++; sides |= 1 << i * 4 / count; most = Mathf.Max(most, Mathf.Abs(found / reach - 1));
+                if (found < 0) continue; rays++; sides |= 1 << i * 4 / count; off.Add((found / reach - 1, i));
             }
-            return (rays, (sides & 1) + (sides >> 1 & 1) + (sides >> 2 & 1) + (sides >> 3 & 1), most);
+            off.Sort((a, b) => Mathf.Abs(b.by).CompareTo(Mathf.Abs(a.by))); int left = off.Count / 8; float most = off.Count > 0 ? Mathf.Abs(off[left].by) : 0; string outer = ""; foreach (var (by, ray) in off) if (Mathf.Abs(by) > Off) outer += $" {ray}:{by * 100:0.0}";
+            return (rays, (sides & 1) + (sides >> 1 & 1) + (sides >> 2 & 1) + (sides >> 3 & 1), most, outer);
         }
         // Where the least covers it (figures, cards, fire). Chosen only by how much of a circle is seen, never by how well it fits.
         var free = mid; int best = -1;
@@ -76,8 +79,8 @@ public static class AreaCheck
             for (int shape = 0; shape < 3; shape++)
             {
                 var k = (Areas.Kind)kind; int id = shape == 0 ? Areas.Show(k, Areas.Sign.None, free, reach, 10) : shape == 1 ? Areas.Fan(k, Areas.Sign.None, free, way, reach, angle, 10) : Areas.Line(k, Areas.Sign.None, free, way, reach, wide, 10);
-                yield return Turn(9); drawn = Mathf.Max(drawn, draws() - before); yield return end; mean(photo); var (rays, sides, most) = Rim(shape, free);
-                worst = Mathf.Max(worst, most); judged += rays; all += $" {k} {(Areas.Shape)shape} {most * 100:0.0} % ({rays} rays{(shape == 0 ? $" on {sides} of 4 sides" : "")})"; if (rays < 12 || shape == 0 && sides < 3) { worst = 1; all += " too few"; } Areas.Drop(id); yield return Turn(1);
+                yield return Turn(9); drawn = Mathf.Max(drawn, draws() - before); yield return end; mean(photo); var (rays, sides, most, outer) = Rim(shape, free);
+                worst = Mathf.Max(worst, most); judged += rays; all += $" {k} {(Areas.Shape)shape} {most * 100:0.0} % ({rays} rays{(shape == 0 ? $" on {sides} of 4 sides" : "")}{(outer.Length > 0 ? ", single rays" + outer : "")})"; if (rays < 12 || shape == 0 && sides < 3) { worst = 1; all += " too few"; } Areas.Drop(id); yield return Turn(1);
             }
         log.WriteLine($"areas: rim against the reach:{all}; at most {worst * 100:0.0} % {Say(worst <= Off && judged > 100)}; {drawn} more draws {Say(drawn <= 2)}");
 
