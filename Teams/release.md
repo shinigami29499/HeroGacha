@@ -24,7 +24,8 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | before the queue | Test lead | `11caecd`: touch, demo, combo, show | yes, handed over 00:35 |
 | priority | Release lead | `0642bbc`, `touch` in parts | passed 01:23, in local `main`, not pushed |
 | combined | Interface `db2b0fc` + fight `5318bb2` | `touch` parts, demo, combo, show; unity-turn `4a48a1c`, logs `Logs\live-4a48a1c` | **failed** 01:40, not joined |
-| 1 | Design | `dcbd946`, pose pictures, temporary shot routine, never joined | called 28 December; starts when its own Blender run ends or is stopped |
+| 1 | Interface | `e66a22c`: `touch "buttons and menus"`, then the screens | called 01:42, waits for `blender.exe` to end |
+| 2 | Design | `dcbd946`, pose pictures, temporary shot routine, never joined | called 28 December; starts when its own Blender run ends or is stopped |
 
 Fight and interface fix and join the queue again.
 
@@ -71,7 +72,7 @@ A `WRONG` line about movement or stats of a class other than assassin, warrior o
 
 Interface, with `db2b0fc`:
 - Heroes: Lin, Dragon Flame: pulls enemies up, knocks down at the centre of the landing and knocks away around it. Celeste is now called Celestia.
-- Screens: Help book: classes, combat states, movement and defence. Playground: try a hero's skills and moves on dummies. Skill explanations open on a frosted dark panel. Small hero cards in the fight show the class sign and name, no number.
+- Screens: Playground buttons are no longer cut off. Help book: classes, combat states, movement and defence. Playground: try a hero's skills and moves on dummies. Skill explanations open on a frosted dark panel. Small hero cards in the fight show the class sign and name, no number.
 
 ## What to know before the first join (28 December, 00:40)
 
