@@ -38,6 +38,8 @@ Closed on 27 December, work joined into the leads' branches: Celeste and effects
 
 ## Open wishes of the owner
 
+- "rename: celeste -> celestia". With the interface lead in charge: the name the player reads and the notes; file and folder names stay for now.
+- "the 3rd heal basic attack of her will through a holy beam" (read as: will throw a holy beam). With the fight lead.
 - Fire effects: "I want all fire vfx better. can u cook sth like this https://www.youtube.com/shorts/T1U6ZH0RpDk like that just an example of my detail for vfx. not that I want to change our current skill". Picture of today: `D:\AnimeArt\HeroGacha\work\fire-vfx\owner-now-2026-12-27.png`. With the fight lead: one effect first, shown to the owner, then the rest.
 - Bug: "celeste card not start animated instantly on menu open". With the interface lead, being fixed (`HudFilm.cs`).
 - Fire Dome: "lin fire dom now no longer aaply damage when time run out". Time over: no punch, no damage, it closes softly. Broken by hits: the blast with 2 burn stacks stays. Rounds reached before and after are measured. With the fight lead.
