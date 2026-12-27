@@ -4,9 +4,9 @@ Written by the main session only, kept true all the time. Last change: 27 Decemb
 
 ## Next step
 
-0. Unity closed about 21:50 during `touch` (the program ended with the restart of the main session, exit 4); the test lead was told to start it again and run all four tests.
-1. The test team lead (local_7a698b2b-ecad-45ca-8cbc-7bb147924780, note `Teams/test.md` on its branch) is testing `main` `64d09d6`: fight `bf0a3c0` and interface `8855d41`, not pushed. It builds, runs the four tests, commits the `.meta` files of Lin's squares, pushes on a pass and updates START.md and ASSETS.md with the texts below. It then tells the Celeste staff worker that Blender is free again.
-2. Its report: pass, order APK 1.3 from the release lead; fail, the lines go to the area's lead.
+1. Test team lead (local_7a698b2b-ecad-45ca-8cbc-7bb147924780, note `Teams/test.md` on `claude/test-lead-e4b414`) is testing `11caecd`. Nothing pushed, no build passed yet: `f0c4a06` had 33 WRONG, mostly from the role movement commit `16c2fd3`; the fight lead has the lines.
+2. After a pass: push, START.md and ASSETS.md with the texts below, APK 1.3 from the release lead. If one feature keeps the set failing, ship without it.
+3. Then Blender is free for the Celestia staff worker.
 
 ## Game
 
