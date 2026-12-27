@@ -14,6 +14,8 @@ Shader "Game/Slab"
             #pragma target 3.0
             // A RectMask2D (the lists that are pushed) cuts the plates like it cuts the letters.
             #pragma multi_compile_local _ UNITY_UI_CLIP_RECT
+            // The editor would else show a bright stand-in for one picture at the first use of a variant.
+            #pragma editor_sync_compilation
             #include "UnityCG.cginc"
             #include "UnityUI.cginc"
             float4 _ClipRect;
