@@ -11,7 +11,7 @@ public static class BallCheck
 
     public static IEnumerator Run(StringWriter log, string folder, Func<Texture2D, float> mean)
     {
-        bool auto = Hero.Auto, plain = Hero.Plain, paused = Fx.Paused; int sky = Weather.Kind; Hero.Auto = false; Hero.Plain = true; Fx.Unstarred = true; Weather.Set(0);          // the stars over the stunned turn on while the game stands still, and would count as part of the ball for (float t = 0; t < 2; t += Time.deltaTime) { foreach (var f in Fighter.All) f.Leave(1); yield return null; }
+        bool auto = Hero.Auto, plain = Hero.Plain, paused = Fx.Paused; int sky = Weather.Kind; Hero.Auto = false; Hero.Plain = true; Fx.Unstarred = true; Weather.Set(0); for (float t = 0; t < 2; t += Time.deltaTime) { foreach (var f in Fighter.All) f.Leave(1); yield return null; }          // the stars over the stunned turn on while the game stands still, and would count as part of the ball
         var cam = Camera.main; var end = new WaitForEndOfFrame(); var photo = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); var look = new MaterialPropertyBlock(); int w = photo.width, h = photo.height; var moves = new bool[w * h]; string[] names = { "left", "middle", "right" };
         for (int far = 0; far < 2; far++)
         {

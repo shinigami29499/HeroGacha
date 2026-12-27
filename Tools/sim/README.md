@@ -9,3 +9,4 @@ The real code of `Assets/Game` with a small stand-in for Unity (`Unity.cs`, `Gam
 - Always WRONG here and no fault: `holy` "called Celeste ... own colours" (no materials), and 32 lines of `daze` for eight seeds (known since 27 December 2026, not looked into).
 
 `bash Tools/compile.sh` compiles the game code against Unity's own dlls without opening Unity.
+- `Tools/comments.py` finds code that a comment in the middle of a line has switched off. Run it before every commit of game code.

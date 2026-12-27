@@ -41,7 +41,7 @@ To look at in the running game:
 ## Tried and failed
 
 - The editor keeps static values between plays. After the hung test `Arena.Mixed` stayed true, and most of the 14 WRONG came from the mixed team. `Autopilot.cs` and `Ghosts.cs` now clear theirs; others may remain, so compile or restart after a hung test.
-- Many game files hold several statements in one line: a `//` in the middle switches off the rest. Comments only at the end of the line.
+- Many game files hold several statements in one line: a `//` in the middle switches off the rest. It happened four times and nothing warns of it. Run `Tools/comments.py` before every commit. In `1216751` it had taken the height from all leaps (Flying Knee, Dragon Flame); cured afterwards.
 
 ## Tools
 

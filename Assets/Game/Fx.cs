@@ -873,7 +873,7 @@ public class Fx : MonoBehaviour
         while (f && (f.Dizzy || size > 0))
         {
             turn += Time.deltaTime * 5; size = Mathf.MoveTowards(size, f.Dizzy ? .094f : 0, Time.deltaTime * .6f); third = Mathf.MoveTowards(third, Crowd(f) ? 0 : 1, Time.deltaTime * 3);
-            laid = Mathf.MoveTowards(laid, f.Downed ? 1 : 0, Time.deltaTime * 5); var head = skull.position + Vector3.up * Mathf.Lerp(.42f, .30f, laid); own.SetVector(Head_, new Vector4(head.x, head.y, Mathf.Lerp(f.Drawn.z, head.z, laid), size));          // on the floor they stand over the head itself own.SetFloat(Turn_, turn); own.SetFloat(Third_, third);
+            laid = Mathf.MoveTowards(laid, f.Downed ? 1 : 0, Time.deltaTime * 5); var head = skull.position + Vector3.up * Mathf.Lerp(.42f, .30f, laid); own.SetVector(Head_, new Vector4(head.x, head.y, Mathf.Lerp(f.Drawn.z, head.z, laid), size)); own.SetFloat(Turn_, turn); own.SetFloat(Third_, third);          // on the floor they stand over the head itself
             if (!Unstarred) Graphics.DrawMesh(ring, Matrix4x4.identity, dizzy, 0, null, 0, own, false, false);
             yield return null;
         }
