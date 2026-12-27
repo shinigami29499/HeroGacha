@@ -9,6 +9,7 @@ def _camera(yaw, dx):
     return vec(x * s - z * c, y, x * c + z * s)
 VIEWS = [(f"yaw {a:+d}, {d:+d} m", _camera(a, d)) for a in (-50, -25, 0, 25, 50) for d in (-4, 0, 4)]
 VIEWS.append(("film", TO.T @ np.array((-math.cos(SIDE), -.40, math.sin(SIDE))) * _AWAY + vec(0, .9, 0)))
+if os.environ.get("FACEQUICK"): VIEWS = [q for q in VIEWS if "+0 m" in q[0] or q[0] == "film"]
 _HAND = re.compile(r"J_Bip_[LR]_(Hand|Thumb|Index|Middle|Ring|Little)")
 
 def _depth(tris, pts):
@@ -72,6 +73,7 @@ class Faces:
                 if n and getattr(B, 'left', 0) is not None: s.why[(part, 'no room' if B.left > .002 else 'model')] = s.why.get((part, 'no room' if B.left > .002 else 'model'), 0) + 1
                 if n: hit[part] = max(hit.get(part, 0), n); s.views[name] = s.views.get(name, 0) + 1
         del B.eye; B.pose(p); fists(B, 1., .25 + .75 * max(B.grip, B.hold_robe)); hold_staff(B); B.place()
+        if s.count % 100 == 0: print("PROGRESS", s.count, label, {k: sum(a[k] for a in s.bad.values()) for k in ("any",)}, flush=True)
         s.count += 1; s.gap[label] = max(s.gap.get(label, 0), gap)
         s.cut(label, B, body)
         a = s.bad.setdefault(label, dict(moments=0, staff=0, hands=0, any=0)); a["moments"] += 1
