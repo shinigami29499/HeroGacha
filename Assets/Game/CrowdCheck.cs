@@ -22,7 +22,7 @@ public static class CrowdCheck
         float dt = Time.deltaTime; if (dt <= 0 || !Arena.Fighting) return;
         foreach (var f in Fighter.All)
         {
-            if (!f.Alive) continue; seconds += dt; if (!looks.TryGetValue(f, out var l)) looks[f] = l = new Look(); bool next = Time.frameCount - l.frame == 1; l.frame = Time.frameCount; var at = Flat(f.transform.position); bool jumped = (at - l.at).magnitude > .3f; l.at = at;
+            if (!f.Alive || !Judged.It(f)) continue; seconds += dt; if (!looks.TryGetValue(f, out var l)) looks[f] = l = new Look(); bool next = Time.frameCount - l.frame == 1; l.frame = Time.frameCount; var at = Flat(f.transform.position); bool jumped = (at - l.at).magnitude > .3f; l.at = at;
             foreach (var g in Fighter.All) if (g != f && g.Alive && !g.Downed && !f.Downed && !g.Safe && !f.Safe && !f.Carried && !g.Carried && Flat(g.transform.position - at).magnitude < Inside) { close += dt * .5f; break; }
             float slid = 0; bool idle = f.Showing == "idle" && !f.Striking && !f.Stunned; float pushed = f.Nudged.magnitude;
             for (int i = 0; i < 2; i++) { bool stands = f.Frame.Foot(i, out var spot); int k = f.Frame.Then ? i : 1 - i; if (idle && next && !jumped && stands && l.stood[k] && pushed > .02f) slid = Mathf.Max(slid, Flat(spot - l.foot[k]).magnitude); l.foot[k] = spot; l.stood[k] = stands; }          // k: the left or the right one, whichever leads

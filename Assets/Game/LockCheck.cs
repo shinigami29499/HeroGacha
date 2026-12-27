@@ -3,6 +3,14 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
+/// <summary>Whose movement and numbers the checks judge (owner, 28 December 2026: "only keep ass, warrior, healer or their class I will defined as we go"): the others will be reworked.
+/// Add a class here when the owner names it. Crashes, skills, menus and effects are still checked for everybody.</summary>
+public static class Judged
+{
+    public static bool Class(Job job) => job is Job.Warrior or Job.Assassin or Job.Healer;
+    public static bool It(Fighter f) => f is Ranked r && Class(r.Class);
+}
+
 /// <summary>Only for checks: do warrior, assassin and support move and choose as Design/MOVEMENT.md says? Watches the whole fight beside all other checks, or runs alone in the simulator (locks).</summary>
 public static class LockCheck
 {
@@ -43,7 +51,7 @@ public static class LockCheck
         {
             if (f is not Ranked { Alive: true } r || r is Foe { Giant: true } or Foe { Dummy: true }) continue; if (!eyes.TryGetValue(r, out var e)) eyes[r] = e = new Eye { since = Time.time, combat = r.InCombat }; var at = Flat(r.transform.position); float went = Time.frameCount - e.frame == 1 ? (at - e.at).magnitude / dt : -1; e.at = at; e.frame = Time.frameCount; if (r.InCombat != e.combat) { e.combat = r.InCombat; e.since = Time.time; }
             fought += dt; int held = 0; foreach (var g in Fighter.All) if (g is Ranked { Alive: true } o && o.Locking == r) held++; if (held > 0) locks++; if (held > 1) many++;
-            bool support = Kit.Of(r.Class).role == Role.Support; if (r.Class is not (Job.Warrior or Job.Assassin) && !support) continue;
+            bool support = Kit.Of(r.Class).role == Role.Support; if (!Judged.Class(r.Class)) continue;
             if (went >= 0 && r.Runs && !r.Dashing && !e.dashed && !r.Catching && !r.Carried && r is not Hero { Rushing: true } && Time.time - e.since > Settled) { var key = (support ? Job.Supporter : r.Class, r.InCombat); if (!speeds.TryGetValue(key, out var s)) speeds[key] = s = new Sum(); s.way += r.Going.magnitude * dt; s.time += dt; s.top = Mathf.Max(s.top, (r.Going - r.Nudged).magnitude); }
             e.dashed = r.Dashing; if (support) continue;
             bool astray = r.InCombat && !r.Called_ && !r.Stunned && !r.Carried && !r.Dashing && !r.Bound(r.Against as Ranked); if (astray) { bool group = false; foreach (var g in Fighter.All) if (g is Ranked { Alive: true } o && r.Bound(o) && !r.Avoids(o)) group = true; astray = group; } e.wrong = astray ? e.wrong + dt : 0; if (e.wrong > Look) { e.wrong = 0; bad++; Say_($"{r.name} ({r.Class}) is locked and fights {(r.Against ? r.Against.name : "nobody")}, who is not in the lock"); }

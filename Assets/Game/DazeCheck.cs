@@ -53,7 +53,7 @@ public static class DazeCheck
 
         IEnumerator Find(bool hero, bool giant, System.Action<Ranked> found)
         {
-            for (int i = 0; i < 400; i++) { Nurse(); foreach (var f in Fighter.All) if (f is Ranked { Alive: true, Stunned: false, Safe: false, Carried: false, Firm: false, Dashing: false } r && r is Hero == hero && r is not Hero { Casting: true } and not Hero { Guarding: true } and not Hero { Sheltered: true } && (r is Foe { Giant: true }) == giant && !r.Pushed) { found(r); yield break; } if (giant && i > 5) yield break; yield return null; }
+            for (int i = 0; i < 400; i++) { Nurse(); foreach (var f in Fighter.All) if (f is Ranked { Alive: true, Stunned: false, Safe: false, Carried: false, Firm: false, Dashing: false } r && r is Hero == hero && r is not Hero { Casting: true } and not Hero { Guarding: true } and not Hero { Sheltered: true } && (r is Foe { Giant: true }) == giant && (giant || Judged.It(r)) && !r.Pushed) { found(r); yield break; } if (giant && i > 5) yield break; yield return null; }
         }
         Fighter Other(Fighter x) { Fighter best = null; foreach (var f in Fighter.All) if (f.Alive && f is Hero != x is Hero && (!best || (f.transform.position - x.transform.position).sqrMagnitude < (best.transform.position - x.transform.position).sqrMagnitude)) best = f; return best ? best : x; }
     }

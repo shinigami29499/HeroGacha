@@ -43,7 +43,7 @@ public static class RunCheck
             yield return End; if (Time.deltaTime <= 0) continue;
             foreach (var f in Fighter.All)
             {
-                if (f is not Ranked r || led && f == Hero.One) continue; if (!lasts.TryGetValue(f, out var l)) lasts[f] = l = new Last();
+                if (f is not Ranked r || !Judged.It(r) || led && f == Hero.One) continue; if (!lasts.TryGetValue(f, out var l)) lasts[f] = l = new Last();
                 string who = f is Foe ? "enemies" : IsLin(r) ? "Lin" : r.Class == Job.Healer ? "the healer" : "the other heroes"; if (!met.TryGetValue(who, out var s)) met[who] = s = new Seen(); Look(f, s, l);
             }
         }
@@ -53,7 +53,7 @@ public static class RunCheck
     /// <summary>The leader runs once in every direction.</summary>
     public static IEnumerator Run(StringWriter log)
     {
-        var h = Hero.One; if (!h) yield break; bool auto = Hero.Auto; Hero.Auto = false; led = true;
+        var first = Hero.One; if (!first) yield break; var h = Judged.It(first) ? first : Hero.Team.Find(x => x.Alive && Judged.It(x)); if (!h) yield break; Hero.One = h; bool auto = Hero.Auto; Hero.Auto = false; led = true;          // a leader whose run is judged, the old one again afterwards
         log.WriteLine(!Runner.Recorded ? "run: with our key poses, the recording is switched off" : h.set.gait is { Any: true } g ? $"run: ok, from the recording. {g}" : "run: WRONG, the recording is switched on but the move list holds none (is the file in Assets/Moves, was the fight built again?)");
         for (int d = 0; d < 8; d++)
         {
@@ -66,6 +66,6 @@ public static class RunCheck
             }
             log.WriteLine($"run of the leader ({h.job.ToString().ToLower()}), {d * 45} degrees: {Tell(s)}");
         }
-        TouchPad.Demo = Vector2.zero; led = false; Hero.Auto = auto;
+        TouchPad.Demo = Vector2.zero; led = false; Hero.Auto = auto; Hero.One = first;
     }
 }

@@ -39,7 +39,7 @@ public static class BodyCheck
         foreach (var f in Fighter.All)
         {
             var at = Flat(f.transform.position); var hips = Flat(f.Middle - f.Shift); if (!looks.TryGetValue(f, out var l)) looks[f] = l = new Look { at = at, hips = hips };
-            if (f.Wall) walls++;
+            if (f.Wall) walls++; if (!Judged.It(f)) continue;
             float went = (at - l.at).magnitude; l.at = at; l.hips = hips; if (went > .6f) { l.Rest(); continue; }          // put there by another check
             if (!f.Alive)
             {

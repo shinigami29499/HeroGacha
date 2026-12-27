@@ -56,7 +56,7 @@ public static class ReactCheck
         IEnumerator Pass(float seconds) { for (float t = 0; t < seconds && x; t += Time.deltaTime) { Nurse(); Room(); yield return null; } }
         IEnumerator Find(bool hero)
         {
-            x = null; for (int i = 0; i < 600 && !x; i++) { Nurse(); foreach (var f in Fighter.All) if (f is Ranked { Alive: true, Stunned: false, Safe: false, Carried: false, Firm: false, Dashing: false, Breathes: false, Downed: false } r && r is Hero == hero && r is not Hero { Casting: true } and not Hero { Sheltered: true } and not Foe { Giant: true }) { x = r; break; } if (!x) yield return null; }
+            x = null; for (int i = 0; i < 600 && !x; i++) { Nurse(); foreach (var f in Fighter.All) if (f is Ranked { Alive: true, Stunned: false, Safe: false, Carried: false, Firm: false, Dashing: false, Breathes: false, Downed: false } r && Judged.It(r) && r is Hero == hero && r is not Hero { Casting: true } and not Hero { Sheltered: true } and not Foe { Giant: true }) { x = r; break; } if (!x) yield return null; }
             if (!x) yield break; x.Put(new Vector3(Mathf.Clamp(x.transform.position.x, -3, 3), 0, .3f)); x.Resist(true, true, 0); for (int i = 0; i < 20; i++) { Nurse(); Room(); yield return null; } way = x.transform.position.x > 0 ? Vector3.left : Vector3.right;
         }
         IEnumerator Watch(float most)
