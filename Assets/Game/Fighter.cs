@@ -202,7 +202,8 @@ public partial class Fighter : MonoBehaviour
     protected float Reach(in Strike s) => s.far > 0 ? s.far : Reach(s.name);
     readonly Dictionary<string, float> reaches = new();
 
-    Blow Keys(MoveSet.Move m) => Poses.Find(m == move && strike.pose != null ? strike.pose : m.name);
+    Blow Keys(MoveSet.Move m) => m.end > 0 ? null : Poses.Find(m == move && strike.pose != null ? strike.pose : m.name);
+    static float Ends(MoveSet.Move m) => m.end > 0 ? m.end : m.length; static float Before(MoveSet.Move m) => m.end > 0 ? m.impact - m.raise : Approach;          // where a move is over; seconds of the recording that lead up to a flowing blow
     HumanBodyBones Bone(MoveSet.Move m) => Keys(m) is { } b ? Poser.Bone(b.part, Right) : Right != m.swap ? m.limb : m.limb switch
     {
         HumanBodyBones.LeftHand => HumanBodyBones.RightHand,
@@ -435,7 +436,7 @@ public partial class Fighter : MonoBehaviour
         Burn(); Smart(); Sicken();
         if (echo) { echo = false; Fx.Echo(this, Tone, strike.weight); }
         if (smear) { smear = false; Fx.Trail(this, Tone, strike.weight); }
-        if (!cut || move == null || Keys(move) is not { } b) return;
+        if (!cut || move == null || (Keys(move) ?? (move.end > 0 ? Poses.Find(strike.pose) : null)) is not { } b) return;          // a cut recording takes the fire of the pose that stands in for it
         cut = false;                                  // the thrown pose stands since this picture
         var tip = Limb(move).position; var hips = body.GetBoneTransform(HumanBodyBones.Hips).position; var chest = (body.GetBoneTransform(HumanBodyBones.LeftUpperArm).position + body.GetBoneTransform(HumanBodyBones.RightUpperArm).position) / 2;
         bool hand = b.part is Blow.Part.LeadHand or Blow.Part.RearHand; var from = hand ? chest : hips;
@@ -492,7 +493,7 @@ public partial class Fighter : MonoBehaviour
         move = m;
         landed = skipped = false;
         // From the raised pose: arm or knee drawn in, clearly seen before the hit.
-        clock = s.flow ? Mathf.Max(0, m.impact - Approach) : Mathf.Clamp(m.raise, 0, m.impact - .1f);
+        clock = s.flow ? Mathf.Max(0, m.impact - Before(m)) : Mathf.Clamp(m.raise, 0, m.impact - .1f);
         if (s.flow && target) Fx.Dust(transform.position, Aim * -1.2f, 4);
         current = null;
         Play(s.name, .05f, Mathf.Max(clock, .0001f));
@@ -721,11 +722,11 @@ public partial class Fighter : MonoBehaviour
             walk = Vector3.zero;
             bool still = landed && held < strike.hold;
             if (still) held += dt;
-            float speed = still ? .02f : landed ? Mathf.Max(.01f, Mathf.Min(move.length - move.impact, .6f)) / strike.recover
+            float speed = still ? .02f : landed ? Mathf.Max(.01f, Mathf.Min(Ends(move) - move.impact, .6f)) / strike.recover
                                  : skipped ? Ahead / (strike.windup * (1 - Hold)) : .35f;     // the raised pose only creeps on
             body.speed = speed;
             // A flowing blow arrives exactly at the end of its wind-up.
-            if (strike.flow && !landed) body.speed = speed = Mathf.Max(.02f, (Mathf.Lerp(Mathf.Max(0, move.impact - Approach), move.impact, Dash(Mathf.Clamp01((raised + dt) / strike.windup))) - clock) / dt);
+            if (strike.flow && !landed) body.speed = speed = Mathf.Max(.02f, (Mathf.Lerp(Mathf.Max(0, move.impact - Before(move)), move.impact, Dash(Mathf.Clamp01((raised + dt) / strike.windup))) - clock) / dt);
             clock += dt * speed;
             if (!landed)
             {
@@ -739,7 +740,7 @@ public partial class Fighter : MonoBehaviour
                 if (!skipped && !strike.flow) clock = Mathf.Min(clock, move.impact - Ahead);          // a long wind-up never runs out of its recording
                 if (clock >= move.impact) { Land(); if (move == null) return false; if (flies) walk = Vector3.zero; }
             }
-            else if (clock >= move.impact + Mathf.Min(move.length - move.impact, .6f)) { Cancel(); free = true; walk = wish; }          // the body goes on in the same picture in which the run or the steps begin
+            else if (clock >= move.impact + Mathf.Min(Ends(move) - move.impact, .6f)) { Cancel(); free = true; walk = wish; }          // the body goes on in the same picture in which the run or the steps begin
         }
         // Running legs move as fast as the body travels, so the feet do not slide.
         else body.speed = current == "run" && set.Find("run").pace > .5f ? Mathf.Clamp(walk.magnitude / set.Find("run").pace, .5f, 1.6f) : 1;
