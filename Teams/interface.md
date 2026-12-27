@@ -66,3 +66,7 @@ In code: `Slab.Round` cuts the corner, `Slab.Capsule` keeps it round. A new long
 - Drawn: `D:\AnimeArt\HeroGacha\interface\pictures\help-book-choices.png`. A: chapters at the left (recommended). B: chapters along the top. Waiting for the owner.
 - Chapters: Classes, Combat states, Movement, Status and hits, Defence. Menu button "Help", also from the hero page. Sources: Design/MOVEMENT.md, REACTIONS.md, glossary; only what is built. Asked the fight lead what differs (message queued).
 - Fight lead on what is built (for the help book): Push, Throw, Stun (1.5 s), Slam built; Pull/Launch only in Dragon Flame. No separate Stun immunity; Move immunity only under Sanctuary / in Fire Dome. Giants are not knocked off their feet. No "one second without a new reaction". The "Status and hits" chapter waits for the fight lead's READY (`Design/REACTIONS.md`, "How the game does it").
+
+## Workers (lead hands the building out, 27 December 2026)
+- Owner: "i see some team leader is doing too much without assignig task to their member". This lead now plans, reviews, joins and reports only.
+- Proposed as cards, waiting for the owner's click: `ui-pages` (help book page, log `Teams/work/ui-pages.md`), `ui-words` (help texts and patch notes, log `Teams/work/ui-words.md`). Model Sonnet.
