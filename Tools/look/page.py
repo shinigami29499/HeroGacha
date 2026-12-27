@@ -1,0 +1,25 @@
+# Makes a page that shows the fire laid by Look.cs with the real shaders of the game, over a picture of the game: python page.py <frames> <picture> <page>
+# The shaders are translated from HLSL to the browser's language by plain replacing. Light, tone and glow are set like in Setup.cs, nearly but not exactly.
+import re, sys, base64, os
+here = os.path.dirname(os.path.abspath(__file__)); game = here + '/../../Assets/Game/'
+read = lambda f: open(game + f, encoding='utf8').read()
+def glsl(s):
+    s = re.sub(r'//[^\n]*', '', s)
+    s = re.sub(r'\b(?:half|float)([234])\b', r'vec\1', s); s = re.sub(r'\bhalf\b', 'float', s); s = re.sub(r'\bstatic const\b', 'const', s)
+    for a, b in (('lerp', 'mix'), ('frac', 'fract'), ('ddx', 'dFdx'), ('ddy', 'dFdy'), ('atan2', 'atan')): s = re.sub(r'\b%s\b' % a, b, s)
+    s = re.sub(r'(?<!\de-)(?<![\w.])(\d+)(?![\w.])', r'\1.0', s); s = re.sub(r'#(ifndef|define|endif)[^\n]*', '', s)
+    s = s.replace('float _Impact;', 'const float _Impact = 0.0;').replace('_Time.y', 'T').replace('_ScreenParams', 'S')
+    return s.replace('mix(vec3(2.2, 1.9, 1.2), 0.0, _Impact)', 'vec3(2.2, 1.9, 1.2)')
+noise, ink, lava = glsl(read('Noise.hlsl')), glsl(read('Ink.hlsl')), glsl(read('Lava.hlsl'))
+fire = read('Fire.shader'); flow = glsl(re.search(r'float Flow[^\n]*', fire)[0]); fire = glsl(fire[fire.index('half4 frag'):fire.index('ENDHLSL')]).replace(': SV_Target', '')
+thread = read('Resources/Thread.shader'); thread = glsl(thread[thread.index('// BEGIN PAINT'):thread.index('// END PAINT')])
+head = '''#version 300 es
+precision highp float; uniform float T; uniform vec4 S; in vec2 uv, a, b; in vec4 c; in float high; out vec4 o;
+float saturate(float x) { return clamp(x, 0.0, 1.0); } vec2 saturate(vec2 x) { return clamp(x, 0.0, 1.0); } vec3 saturate(vec3 x) { return clamp(x, 0.0, 1.0); }
+'''
+old = head + noise + lava + ink + flow + 'struct V { vec2 uv; vec2 l; vec4 c; float high; };' + fire + 'void main() { o = frag(V(uv, a, c, high)); }'
+new = head + noise + thread + 'void main() { o = Paint(uv, vec4(a, b), c); }'
+b64 = lambda f: base64.b64encode(open(f, 'rb').read()).decode()
+page = open(here + '/page.html', encoding='utf8').read()
+for k, v in (('@OLD@', old), ('@NEW@', new), ('@FRAMES@', b64(sys.argv[1])), ('@PICTURE@', b64(sys.argv[2]))): page = page.replace(k, v)
+open(sys.argv[3], 'w', encoding='utf8').write(page)
