@@ -45,6 +45,8 @@ A run passes only with no `WRONG` line outside this list (`WORKING.md`, "Testing
 
 Anything else counts as new, also if it may be old: its area lead shows it is, then it is added here. After a pass the list is replaced by the lines of the pushed run.
 
+A `WRONG` line about movement or stats of a class other than assassin, warrior or healer/support does not fail a run (owner, 28 December, through the main session; the fight lead is removing those checks).
+
 ## Waiting to be joined
 
 | Branch, commit | State |
