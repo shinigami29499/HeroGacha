@@ -84,3 +84,4 @@ State at the 6:00 stop (28 December):
 - Celestia staff: `905e7b3`; quick check 3000 of 4746 moments without crossing; baseline, full run, film left. Waits for the release lead to free Blender.
 - Six new blow poses: pictures with the owner, not judged.
 - Update: Lin posture applied as `d9e56a5` on `claude/lin-posture-fight` (from `3617c7c`); this one is joined, not `be390cd`. Sim says WRONG for Lin's run posture until RunCheck.cs gets new limits (told to the Fight lead).
+- Celestia staff at the stop: `f0eac16`, not READY. Quick check (6 views): 1 crossing in 4746; hand-to-staff gap grew 0.176 to 0.200 m; no staff-in-body baseline, no 16-view run, no film.
