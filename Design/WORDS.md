@@ -76,12 +76,12 @@ Each icon shows the name and the explanation of its word (`Glossary.Of`). How st
 | Good: Stacks, with their number | `stacks` | Rising Flame |
 | Good: More damage | `more` | Rising Flame, Last Ember, Dragon Blessing |
 | Good: Attack speed | `speed` | Rising Flame, War Song, Dragon Blessing |
-| Good: Less damage taken | `less` | Last Ember, Return to Light, Dragon Wall |
+| Good: Less damage taken | `less` | Last Ember, Return to Light, Dragon Wall, Sanctuary |
 | Good: Life steal | `leech` | Last Ember |
 | Good: Barrier, with its strength | `barrier` | Fire Dome of Lin |
-| Good: Block | `block` | Fire Dome of knight and mage, Sanctuary |
+| Good: Block | `block` | Fire Dome of knight and mage |
 | Good: Invulnerable | `safe` | Unbroken Vow |
-| Good: Immune | `immune` | Fire Dome, to push back and knockdown |
+| Good: Immune | `immune` | Fire Dome and Sanctuary, to push back and knockdown |
 | Good: Healing | `regen` | Fire Dome, Return to Light |
 
 No icon: mini stun, knock away and drag are over at once; Gentle Flame is always on.
