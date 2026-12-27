@@ -6,11 +6,10 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 
 | Open task | Holder | Branch | Log | Status |
 | --- | --- | --- | --- | --- |
-| Trim movement and stat checks (owner, priority) | member | its own worktree | `Teams/work/check-trim.md` | started |
 | Lin: dome and ultimate (owner, 28 December) | member; poses from design | its own worktree | `Teams/work/lin-dome.md` | started |
 | Unity turn and READY for `5318bb2` | lead | `claude/rules-30db51` | this note | in the release lead's queue, 28 December, 01:00 |
 
-Two members are at work.
+One member is at work.
 
 ## Next step
 
@@ -43,6 +42,7 @@ Stopped here on 27 December 2026, usage limit of the account. Last code commit `
 - [x] One common set of movement animations (owner's words in `Design/MOVEMENT.md`): a common low run for every dash, Lin keeps the flying knee and the head-down run. Never seen: look at an assassin and an enemy warrior dashing.
 - [x] Rules and movement lines of the live test: all were faults of the checks except the sinking runners (`9bab565`). Loosened: a walker's neck to -11.
 - [x] `touch` in parts: `bash Tools/live.sh touch <part>,<part>`; an unknown name lists them. Never run in Unity.
+- [x] `touch` judges movement and numbers only for warrior, assassin and healer (owner, 28 December); what went is in `Teams/removed-checks.md`, the switch is `Judged` in `LockCheck.cs`. READY sent, not run in Unity.
 - [ ] Not found, nothing changed: camera sideways 12.1 m, knight's dome 0.53 s inside (`f0c4a06`), dome of the knight 12.6 m/s (`94b5087`); not seen in newer logs.
 - [x] Poses of the design team (`0ffc35a`, names on the strikes, joined `70f91c9`; owner sees a film first): they fill `Assets/Game/PosesSkills.cs` (`shoot2`, `sanctuary`, `rebirth`, `coverfist`, `evadeblow`, `dragon`); then name them on the strikes with `pose = "..."`.
 - [ ] READY to the test lead for `2f07e6f`, final text of Dragon Flame and the reactions to the interface lead.
