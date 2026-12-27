@@ -86,7 +86,7 @@ public class Weather : MonoBehaviour
     void LateUpdate()
     {
         var cam = Camera.main; if (!cam) return; var s = all[Kind]; float dt = Time.deltaTime; var mid = Hero.One ? Hero.One.transform.position : Vector3.zero; drift += new Vector2(s.drift, s.drift * .35f) * dt;
-        if (Kind == 2 && (next -= dt) < 0) { next = Random.Range(7.5f, 13f); StartCoroutine(Thunderbolt(mid)); }
+        if ((Playground.On ? wish != null : Kind == 2) && (next -= dt) < 0) { next = Random.Range(7.5f, 13f); StartCoroutine(Thunderbolt(mid)); }
         Tell();
         for (int i = 0; i < 6; i++) { var h = i < Hero.Team.Count ? Hero.Team[i] : null; float want = h && h.Alive ? Foe.Left > 0 ? .30f + .45f * h.Stacks / Hero.Most + (h.Casting ? .6f : 0) : .16f : 0; var p = h ? h.transform.position + Vector3.up * .55f : Vector3.zero; fires[i] = new Vector4(p.x, p.y, p.z, Mathf.Lerp(fires[i].w, want * Mathf.Lerp(1.5f, 1, s.day), 1 - Mathf.Exp(-5 * dt))); }
         Shader.SetGlobalVectorArray(Fires, fires); float far = 1 - FollowCam.Closeup; float x = cam.transform.position.x;
@@ -135,7 +135,7 @@ public class Weather : MonoBehaviour
         {
             if (!f.Alive || f.Safe) continue; var d = f.transform.position - foot; d.y = 0; if (d.magnitude > Reach) continue; var high = f.Drawn + Vector3.up * .7f;
             if (f is Hero { Guarding: true } h) { Fx.Block(high, Vector3.up, true, h); h.Absorb(h.maxHealth * .28f); continue; } var hero = f as Hero; if (hero && hero.Warded(hero)) continue; if (hero) Burnt++; else Hits++;
-            f.Take(f is Hero ? f : by, new Fighter.Strike { damage = f.maxHealth * .28f, freeze = .1f, push = 4, heavy = true, weight = 1 }, high); if (f.Alive && !f.Safe) f.Stagger((d.sqrMagnitude < .01f ? Vector3.right : d.normalized) * 3.2f, 1.6f);          // safe now: Unbroken Vow has held, and she stands
+            f.Take(f is Hero ? f : by, new Fighter.Strike { damage = f.maxHealth * .28f, freeze = .1f, push = 4, heavy = true, weight = 1 }, high); if (f.Alive && !f.Safe) f.Stagger((d.sqrMagnitude < .01f ? Vector3.right : d.normalized) * 3.2f, Defence.Held);          // safe now: Unbroken Vow has held, and she stands
         }
     }
 

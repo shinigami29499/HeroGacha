@@ -34,12 +34,12 @@ public class Arena : MonoBehaviour
 
     void Awake()
     {
-        Physics.IgnoreLayerCollision(8, 8); Foe.Left = 0; Foe.Seen = false; Round = 0; Coming = 0; Hero.Clear(); Fighting = false; Formation.Load(); var team = Mixed ? Mix : Lins ? System.Array.ConvertAll(Team, _ => Job.Warrior) : Team; var count = new int[Formation.Columns + 1]; var next = new int[Formation.Columns + 1];
+        Physics.IgnoreLayerCollision(8, 8); Foe.Left = 0; Foe.Seen = false; Round = 0; Coming = 0; Hero.Clear(); Fighting = false; Formation.Load(); var team = Playground.On ? Playground.Team : Mixed ? Mix : Lins ? System.Array.ConvertAll(Team, _ => Job.Warrior) : Team; var count = new int[Formation.Columns + 1]; var next = new int[Formation.Columns + 1];
         for (int i = 0; i < team.Length; i++) count[Formation.Of(i, team[i])]++;
         for (int i = 0; i < team.Length; i++)
         {
             int c = Formation.Of(i, team[i]); var at = Formation.Spot(c, next[c]++, count[c], -1);
-            var h = Instantiate(hero, at, Quaternion.LookRotation(Vector3.right)); h.name = Mixed ? team[i] + " " + (i + 1) : team[i] == Job.Healer ? "Celeste" : "Lin " + (i + 1); h.job = team[i]; h.Column = c; h.home = at.z + i; h.gameObject.SetActive(true);
+            var h = Instantiate(hero, at, Quaternion.LookRotation(Vector3.right)); h.name = Mixed && !Playground.On ? team[i] + " " + (i + 1) : team[i] == Job.Healer ? "Celeste" : "Lin " + (i + 1); h.job = team[i]; h.Column = c; h.home = at.z + i; h.gameObject.SetActive(true);
         }
         Hero.One = Hero.Team[0]; if (again > 0) { Round = again - 1; again = 0; foreach (var h in Hero.Team) h.Resume(life[h.Place], power[h.Place]); if (!Hero.One.Alive) Hero.One = Hero.Team.Find(h => h.Alive) ?? Hero.One; }
     }
@@ -49,8 +49,12 @@ public class Arena : MonoBehaviour
     /// <summary>The same round once more, with the places the player has chosen. Health, mana and the fallen are as they were when it began, so nobody is healed by it.</summary>
     public static void Redo() { again = Round; Restart(); }
 
+    /// <summary>Back from the playground: this round begins again as Redo does it; 0: a new game.</summary>
+    public static void Return(int round) { again = round; Restart(); }
+
     IEnumerator Start()
     {
+        if (Playground.On) { yield return null; Foe.Hard = 1; Foe.Fury = 2.5f; Crater.Shut(); Marks.Shut(); Fighting = true; yield return Playground.Run(this); }
         yield return new WaitForSeconds(.6f);
         while (true)
         {
@@ -82,10 +86,10 @@ public class Arena : MonoBehaviour
     /// <summary>Somebody already stands before an enemy, because the player led her there: no more waiting.</summary>
     static bool Touching() { foreach (var f in Fighter.All) if (f is Foe && f.Alive) foreach (var h in Hero.Team) if (h.Alive && (h.transform.position - f.transform.position).sqrMagnitude < 4) return true; return false; }
 
-    /// <summary>Where the ones who follow later come in: outside the picture, from the side of the enemies. Only if the leader stands so far there that no room is left, from the other side.</summary>
+    /// <summary>Where the ones who follow later come in: outside the picture, from the side of the enemies. Only if the view stands so far there that no room is left, from the other side.</summary>
     static Vector3 Outside(int i)
     {
-        float mid = Hero.One ? Hero.One.transform.position.x : 0, off = 7.5f + i % 3, x = mid + off; if (x > Fighter.Edge) x = mid + 7 < Fighter.Edge ? Fighter.Edge : mid - off; return new Vector3(x, 0, Rows[i % Rows.Length]);
+        float mid = FollowCam.Middle.x, off = 7.5f + i % 3, x = mid + off; if (x > Fighter.Edge) x = mid + 7 < Fighter.Edge ? Fighter.Edge : mid - off; return new Vector3(x, 0, Rows[i % Rows.Length]);
     }
 
     Foe Send(int i, bool giant, Vector3 at)
@@ -93,6 +97,12 @@ public class Arena : MonoBehaviour
         var f = Instantiate(foe, at, Quaternion.LookRotation(Vector3.left)); (f.job, f.Drilled) = Post(i, Round, giant); f.Column = Formation.Usual(f.job);
         // A knight stands longer and an assassin falls sooner than the others: together as much as two plain ones.
         f.home = at.z + i; f.maxHealth = foe.maxHealth * Foe.Hard * (giant ? 6 : f.job == Job.Knight ? 1.4f : f.job == Job.Assassin ? .6f : 1); if (giant) { f.Giant = true; f.transform.localScale = Vector3.one * 1.45f; } f.gameObject.SetActive(true); return f;
+    }
+
+    /// <summary>A dummy for the playground: an enemy of round 1 with more health.</summary>
+    public Foe Dummy(Vector3 at)
+    {
+        var f = Instantiate(foe, at, Quaternion.LookRotation(Vector3.left)); f.name = "Dummy"; f.Dummy = true; f.job = Job.Warrior; f.Column = 1; f.home = at.z; f.Spot = at; f.maxHealth = foe.maxHealth * 3; f.gameObject.SetActive(true); return f;
     }
 
     public static void Restart() { Hud.Part(); Fx.Paused = false; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); }

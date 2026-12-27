@@ -1,0 +1,6 @@
+using UnityEngine;using System;
+public static partial class Sim{public static void Legs(){Start(1,true);Ready();var m=new Vector3(0,0,.4f);Crater.Dig(m,1.4f,1);for(int i=0;i<40;i++)World.Frame(1/60f);const float L=.58f;float most=0;
+ foreach(float face in new[]{1f,-1f}){Console.WriteLine($"face {face}");for(int d=0;d<360;d+=30){string t=$"{d,3}: ";for(float r=0;r<=2.4f;r+=.2f){float a=d*MathF.PI/180;var at=m+new Vector3(MathF.Cos(a)*r,0,MathF.Sin(a)*r);float seat=Crater.Level(at);var S=Crater.Shift(at,seat);
+  // near: towards the viewer
+  Vector3 F(float x,float z)=>at+new Vector3(face*x*L,0,-z*L);var s0=F(.38f,-.12f);var s1=F(-.36f,.10f);float h0=Crater.Ground(s0),h1=Crater.Ground(s1);float bent=0;foreach(var (s,h) in new[]{(s0,h0),(s1,h1)}){float far=(s+Crater.Shift(s,h)-at-S+new Vector3(face*.03f*L,0,0)).magnitude+.02f;bent=MathF.Max(bent,.895f*L-MathF.Sqrt(MathF.Max(0,.985f*L*.985f*L-far*far)));}bent=MathF.Min(bent,.45f*L);most=MathF.Max(most,bent);
+  float worst=0;foreach(var (s,h,side) in new[]{(s0,h0,-1f),(s1,h1,1f)}){var hip=at+S+new Vector3(0,.895f*L-bent,-side*.05f);var foot=s+Crater.Shift(s,h);worst=MathF.Max(worst,(foot-hip).magnitude-.998f*L);}t+=$" {MathF.Max(0,worst)*100,4:0.0}";}Console.WriteLine(t);}}Console.WriteLine($"hips down at most {most}");}}

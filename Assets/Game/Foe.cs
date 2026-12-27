@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>A simple enemy: walk up, circle, warn, strike. Some have a class (job) and do what it does in the team.</summary>
-public class Foe : Ranked
+public partial class Foe : Ranked
 {
     public static int Left;
     public static bool Seen;
@@ -18,7 +18,7 @@ public class Foe : Ranked
     static readonly Strike Hand = new() { name = "hit3", windup = .5f, hold = .1f, recover = .5f, freeze = .06f, push = 2 };
     // From further away they throw a turning star.
     static readonly Strike Throw = new() { name = "hit3", windup = .6f, hold = .12f, recover = .6f, damage = 0, stay = true, art = Art.Wave };
-    static readonly Strike Star = new() { damage = 6.4f, freeze = .1f, push = 3.6f }, Returned = new() { name = "star sent back", damage = 18, freeze = .16f, push = 5.5f, heavy = true, weight = 1 };
+    static readonly Strike Star = new() { shot = true, damage = 6.4f, freeze = .1f, push = 3.6f }, Returned = new() { name = "star sent back", damage = 18, freeze = .16f, push = 5.5f, heavy = true, weight = 1 };
     float shoot = 4; static float quiet;              // seconds until the next throw; no two at once
     int blow = -1; float guard, tired;                // next blow; seconds the arms stay up; seconds until the next block
     public static int Guards;                         // for the checks
@@ -28,7 +28,7 @@ public class Foe : Ranked
 
     Hero prey;                                        // whom it is after
     public Hero Prey => prey;
-    protected override void Forget() { prey = null; locked = outer = false; look_ = 0; }
+    protected override void Forget() { prey = null; order = Order.None; locked = outer = false; look_ = 0; }
     public Job job = Job.Warrior;
     /// <summary>A real warrior, who breaks up dashes. The plain ones only fight like him.</summary>
     public bool Drilled;
@@ -44,7 +44,7 @@ public class Foe : Ranked
     /// <summary>Everybody looks for an own opponent: near, not yet taken by others, best the one who is after this one too. A knight draws them on. A duel, whoever holds this one in close combat, for a warrior the one who is on a thrower, and for throwers a knight whom nobody fights come first.</summary>
     Hero Pick()
     {
-        if (Rival is Hero rival) return rival; if (Close && Holder is Hero held) return held; if (Help() is Hero threat) return threat; if (Must is Hero knight) return knight; Hero best = null; float least = 1e9f;
+        if (Rival is Hero rival) return rival; if (Close && Holder is Hero held) return held; if (Help() is Hero threat) return threat; if (Must is Hero knight) return knight; if (!Giant && First() is Hero first) return first; Hero best = null; float least = 1e9f;
         foreach (var h in Hero.Team) if (h.Alive) { float v = Flat(h.transform.position - transform.position).magnitude - (h.job == Job.Knight ? 2.4f : 0) - (h == prey ? 1.5f : 0) - (h.Chosen == this ? 1.2f : 0); foreach (var f in All) if (f != this && f is Foe o && o.Alive && o.prey == h) v += 1.1f; v += Taste(h); if (v < least) { least = v; best = h; } }
         return best ? best : prey ? prey : Hero.One;
     }
@@ -80,7 +80,7 @@ public class Foe : Ranked
     /// <summary>Now and then one gets the arms up against a light blow, and strikes back at once. Heavy blows and fire go through.</summary>
     protected override bool Parry(Fighter by, Strike s, Vector3 point)
     {
-        if (Giant) return false;
+        if (Giant || Dummy && Playground.Still) return false;
         if (guard > 0 && !s.heavy) { }
         else if (s.heavy || s.weight > 0 || Stunned || move != null || tired > 0 || !Has("block") || Random.value > .4f) return false;
         guard = .34f; tired = 4; wait = .1f; Guards++; Texts.Say(this, Texts.Block, Texts.Event);
@@ -120,6 +120,16 @@ public class Foe : Ranked
         if (t >= air && Mathf.Abs(at.x) < Edge) Fx.Land(at, tone, .10f);
     }
 
+    /// <summary>Strikes this hero with the next blow of its row, stepping in as far as needed. hard: as a giant does it.</summary>
+    void Swing(Hero hero, float far, bool hard)
+    {
+        Fx.Warn(Drawn + Vector3.up * 1.4f); target = hero;
+        if (blow < 0) blow = Random.Range(0, Blows.Length);
+        var s = Blows[blow++ % Blows.Length]; if (!Has(s.name)) s.name = "hit3"; s.damage *= Fury * (Giant ? 1.4f : 1); if (Giant || hard) { s.heavy = true; s.windup *= 1.25f; }
+        s.step = Mathf.Clamp(far - Reach(s.name) - .22f, 0, 1.7f);
+        Begin(s);
+    }
+
     void Update()
     {
         shoot -= Time.deltaTime; Grapple();
@@ -135,6 +145,7 @@ public class Foe : Ranked
         }
         if (Stunned) guard = 0;
         if (guard > 0) { Halt(); Safe = false; if (Tick(Vector3.zero)) body.speed = .05f; return; }
+        if (Dummy) { if (Health < maxHealth * .4f || Time.time > struckAt + 3) Health = maxHealth; if (Playground.Still) { Serve(); return; } }
         if (!Arena.Fighting)
         {
             // The team comes in and takes its places; the fight begins when they stand.
@@ -143,12 +154,13 @@ public class Foe : Ranked
             if (go) { Head(gap); Play("run", .15f); } else { Face(Vector3.left); Play("idle", .15f); } return;
         }
         Safe = false; if (Eager) { Eager = false; if (!Stunned) Charge(); }
-        if (Dashing) { if (Rush()) { Safe = true; return; } wait = .1f; }
-        else if (!Stunned && (move == null || landed) && StepIn()) { wait = .1f; return; }
+        if (Dashing) { if (Rush()) { Safe = job == Job.Assassin; return; } wait = job == Job.Assassin ? 0 : .1f; }
+        else if (!Stunned && (move == null || landed || Called) && StepIn()) { wait = .1f; return; }
         Relieve(); if ((look_ -= Time.deltaTime) < 0 || !prey || !prey.Alive) { look_ = Random.Range(.5f, .9f); var old = prey; prey = Pick(); if (prey != old && !Thrower) locked = outer = false; }          // a new opponent: run there first
         var hero = prey; if (!hero) return;
         var to = Flat(hero.transform.position - transform.position);
         float far = to.magnitude;
+        if (!Stunned && !Giant && !Dummy && move == null && Springs(far)) { Charge(hero); if (Rush()) { Safe = job == Job.Assassin; return; } }
         var walk = Vector3.zero; bool runs = false;
         if (hero.Alive && !Stunned && move == null)
         {
@@ -170,7 +182,7 @@ public class Foe : Ranked
             {
                 bool back = ahead > 1 && hero.Chosen != this; if (back == outer) change = .35f; else if ((change -= Time.deltaTime) < 0) { outer = back; change = .35f; }          // the one she fights never draws back into the second ring
                 float keep = outer ? 3.15f : wait > .35f ? 2.05f : 1.55f; runs = !Lock(far, outer ? 3.4f : 2.3f, outer ? 4.2f : 3.1f);
-                ring = runs ? keep : Mathf.MoveTowards(ring, keep, 1.6f * Time.deltaTime); walk = runs ? Past(to, hero) * (job == Job.Assassin ? 4.6f : 3.6f) : Kerb(Circle(to, spin, ring, 1.15f));
+                ring = runs ? keep : Mathf.MoveTowards(ring, keep, 1.6f * Time.deltaTime); walk = runs ? Past(to, hero) * (Gait_ > 0 && !Giant ? Gait_ : 3.6f) : Kerb(Circle(to, spin, ring, 1.15f));
             }
             if (Firm) { walk = Vector3.zero; runs = false; } if (runs) Head(walk); else Face(to);
         }
@@ -182,11 +194,7 @@ public class Foe : Ranked
         }
         else if (hero.Alive && far < 2.3f && wait <= 0 && !Thrower)
         {
-            wait = Random.Range(.8f, 1.7f); Fx.Warn(Drawn + Vector3.up * 1.4f); target = hero;
-            if (blow < 0) blow = Random.Range(0, Blows.Length);
-            var s = Blows[blow++ % Blows.Length]; if (!Has(s.name)) s.name = "hit3"; s.damage *= Fury * (Giant ? 1.4f : 1); if (Giant) { s.heavy = true; s.windup *= 1.25f; }
-            s.step = Mathf.Clamp(far - Reach(s.name) - .22f, 0, 1.7f);
-            Begin(s); return;
+            wait = Random.Range(.8f, 1.7f); Swing(hero, far, false); return;
         }
         if (hero.Alive && !Close && (Thrower || far > 2.2f) && far < (Thrower ? 7 : 5.5f) && shoot <= 0 && Time.time > quiet && (shoot < -2 || !Pressed)) { Shoot(); return; }
         Play(runs ? "run" : !hero.Alive && Has("win") ? "win" : "idle", .15f);

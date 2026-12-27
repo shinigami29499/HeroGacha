@@ -61,7 +61,7 @@ public class Print : MaskableGraphic
                 default: size = 25; y += .42f * out_; break;
             }
             if (n.kind != Texts.Kind.Word) { y *= n.tall; x += n.place switch { 1 => .32f, 2 => -.32f, 3 => .18f, 4 => -.18f, _ => 0 }; y += n.place switch { 0 => 0, 1 or 2 => .13f, _ => .30f }; }
-            var s = cam.WorldToScreenPoint(n.at + new Vector3(x, y, 0)); if (s.z <= 0 || s.x < -40 || s.x > Screen.width + 40) continue;
+            var s = cam.WorldToScreenPoint(n.at + new Vector3(x, y, 0)); if (s.z <= 0 || s.x < -40 || s.x > Screen.width + 40 || s.y < -40) continue;
             // The whole way of a text is moved down if its end would lie over the signs and buttons at the top, so words over one head keep their order.
             float wide = size * (n.kind == Texts.Kind.Word ? n.word.Length * .30f : n.big ? 1.6f : 1), end = cam.WorldToScreenPoint(n.at + new Vector3(x, n.kind == Texts.Kind.Word ? 1.62f * n.tall + .70f : 1.86f * n.tall, 0)).y * k + size * .6f, near = Mathf.Max(Mathf.InverseLerp(right - 90, right, s.x * k + wide), Mathf.InverseLerp(left + 90, left, s.x * k - wide));
             float high = s.y * k - Mathf.Max(0, end - Mathf.Lerp(top, top - Signs, near)); if (Watch) foreach (string b in Buttons) { var at = Hud.Where(b) * k; if (Mathf.Abs(at.x - s.x * k) < wide + 40 && Mathf.Abs(at.y - high) < size * .5f + 40) Covered++; }

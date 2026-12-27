@@ -71,7 +71,7 @@ Each icon shows the name and the explanation of its word (`Glossary.Of`). How st
 
 | State | Mark | From today |
 |---|---|---|
-| Bad: Stun | `stun` | dome, slam, fist, Celeste's skills, lightning |
+| Bad: Stun | `stun` | dome, slam, fist, Celestia's skills, lightning |
 | Bad: Burn, with its level | `burn` | Rising Flame, Ember Step, Dragon Flame, fireballs |
 | Bad: Poison | `poison` | nobody yet |
 | Bad: Weaken | `weaken` | Gentle Flame |

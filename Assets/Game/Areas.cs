@@ -11,8 +11,8 @@ public class Areas : MonoBehaviour
     public enum Kind { Attack, Danger, Help }
     public enum Shape { Circle, Fan, Line }
     public enum Sign { None, Fire, Light, Bolt }
-    /// <summary>What a skill of a hero adds to the common marker, a drawing of its own between edge and sign: Dragon Flame two coiling dragons, the counter tongues of fire, Dragon Wall scales, Rain of Fire falling drops, Sanctuary petals, Unbroken Vow feathers of light. Enemies and weather have none, so whatever carries a drawing is ours.</summary>
-    public enum Add { None, Dragons, Tongues, Scales, Drops, Petals, Feathers }
+    /// <summary>What a skill of a hero adds to the common marker, a drawing of its own between edge and sign: Dragon Flame two coiling dragons and before that, where it pulls enemies up, arms that wind to the middle, the counter tongues of fire, Dragon Wall scales, Rain of Fire falling drops, Sanctuary petals, Unbroken Vow feathers of light. Enemies and weather have none, so whatever carries a drawing is ours.</summary>
+    public enum Add { None, Dragons, Tongues, Scales, Drops, Petals, Feathers, Pull }
     /// <summary>Markers at once: the first ones for ours, the rest only for danger, so ours can never push out a warning.</summary>
     public const int Most = 12, Ours = 8;
     /// <summary>Seconds: to appear, to close after the impact, to vanish without one; a skill shorter than Quick gets only the edge; so long a marker waits for Grow before it takes the skill for broken off.</summary>
@@ -40,6 +40,8 @@ public class Areas : MonoBehaviour
 
     /// <summary>For skills with a clock of their own: share 0..1 of the time until the impact. 1 closes it with the pulse.</summary>
     public static void Grow(int id, float share) { int i = Find(id); if (i < 0 || all[i].hit >= 0 || all[i].gone >= 0) return; all[i].fed = 0; all[i].grown = Mathf.Clamp01(share); if (share >= 1) all[i].hit = 0; }
+    /// <summary>A circle with two areas: the inner one reaches so many metres. It is drawn hotter, with an edge that points outwards, because whoever stands outside it is thrown away from it.</summary>
+    public static void Core(int id, float reach) { int i = Find(id); if (i >= 0 && all[i].shape == Shape.Circle) all[i].wide = reach; }
     /// <summary>It goes with somebody.</summary>
     public static void Move(int id, Vector3 at) { int i = Find(id); if (i >= 0) { at.y = 0; all[i].at = at; } }
     public static void Move(int id, Vector3 at, Vector3 way) { Move(id, at); int i = Find(id); way.y = 0; if (i >= 0 && way.sqrMagnitude > .0001f) all[i].way = way.normalized; }
@@ -55,7 +57,7 @@ public class Areas : MonoBehaviour
 
     /// <summary>For the checks: the number of the newest marker with this drawing or of this kind, 0: none is seen; where it lies and how far it reaches.</summary>
     public static int Newest(Kind kind, Add add) { int id = 0; foreach (var m in all) if (m.on && m.kind == kind && m.add == add && m.id > id) id = m.id; return id; }
-    public static (Vector3 at, float reach) Where(int id) { int i = Find(id); return i < 0 ? default : (all[i].at, all[i].reach); }
+    public static (Vector3 at, float reach) Where(int id) { int i = Find(id); return i < 0 ? default : (all[i].at, all[i].reach); } public static float Inner(int id) { int i = Find(id); return i < 0 || all[i].shape != Shape.Circle ? 0 : all[i].wide; }
 
     static void Wake() { if (!one && Application.isPlaying) new GameObject("Areas").AddComponent<Areas>(); }
     static int Find(int id) { if (id <= 0) return -1; int i = id % Most; return all[i].on && all[i].id == id ? i : -1; }

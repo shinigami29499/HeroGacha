@@ -1,8 +1,8 @@
-// The barrier of the guard: a ball cut off by the ground, a little more than half of it, so that there is room over her head, of hexagon plates of cooled lava, glowing seams between them, runes on most of them. Plate after plate catches fire, a blow sends a wave through the seams, at the end it spins and the plates fly apart.
+// The barrier of the guard: a ball cut off by the ground, a little more than half of it, so that there is room over her head, of hexagon plates of cooled lava, glowing seams between them, runes on most of them. Plate after plate catches fire, a blow sends a wave through the seams, at the end the plates fade away calmly.
 // The more of its strength is used up, the further cracks run over the plates, the duller the seams glow, and plate after plate falls out, up to two in five. The outline stays whole.
 // The shell is closed, but some plates are unstable: they hover out of it and back, thick and tilted, with a gap under them; others in every dome, more and further with the wear, and hardly any straight before her. A struck plate jumps out for a moment. _Part: 0 all plates, 1 only those in their place, 2 only those that stand out, which are drawn last.
 // Its outline is that of a true ball on the screen, wherever it stands and however the camera looks: every point is drawn as if the ball stood in the middle of the picture (Round), without the stretching of the lens. The depth stays the real one, so whoever stands inside or before it is seen right; only what is below the floor is drawn as if it lay on it, so the floor never cuts the ball.
-// _Burst: how far it is up 0..1, own number, breaking apart 0..1, flash of a stopped blow 1..0. _HitAt: where the blow met it. _Wear: how much of the strength is used up 0..1; 1: it is broken by force, the plates burst outwards; z: 1 for the checks, no plate stands out; w: how far it is spinning at the end 0..1, all plates are drawn in.
+// _Burst: how far it is up 0..1, own number, breaking apart 0..1, flash of a stopped blow 1..0. _HitAt: where the blow met it. _Wear: how much of the strength is used up 0..1; 1: it is broken by force, the plates burst outwards; z: 1 for the checks, no plate stands out.
 Shader "Game/Dome"
 {
     Properties { _Side ("Side", Float) = 2 _Part ("Part", Float) = 0 }
@@ -34,7 +34,7 @@ Shader "Game/Dome"
             {
                 float3 to = normalize(_WorldSpaceCameraPos - UNITY_MATRIX_M._m03_m13_m23); float3 p = normalize(mul((float3x3)UNITY_MATRIX_M, n)) - float3(0, .14, 0); float along = dot(p, to), beside = length(p - to * along);          // beside: how far from the line on which we see the middle of her body
                 float wild = frac(own * 31.7 + _Burst.y), hover = smoothstep(-.75, .75, sin(_Time.y * (1.0 + .8 * wild) + own * 40)); hover = lerp(hover, 1, .75 * _Wear.x);
-                return hover * smoothstep(0, .12, .27 + .45 * _Wear.x - Turn(own)) * smoothstep(.55, 1, _Burst.x) * max(smoothstep(.30, .46, beside), step(along, 0)) * smoothstep(.10, .24, n.y - Cut) * (1 - _Wear.z) * (1 - _Wear.w);
+                return hover * smoothstep(0, .12, .27 + .45 * _Wear.x - Turn(own)) * smoothstep(.55, 1, _Burst.x) * max(smoothstep(.30, .46, beside), step(along, 0)) * smoothstep(.10, .24, n.y - Cut) * (1 - _Wear.z);
             }
             float4 Round(float3 w, out float3 v)
             {
@@ -55,7 +55,7 @@ Shader "Game/Dome"
                 d *= 1 - .13 * out_; d += i.n * dot(d, side) * (out_ * (.30 + .35 * wild + .08 * drift) + .35 * jump);
                 float lift = out_ * (.085 + .10 * wild + .022 * drift) * (1 + 1.2 * _Wear.x) + .20 * jump + .35 * Lost(own); d -= i.n * saturate(i.uv.x - 1) * .085 * any; c += i.n * lift;
                 float s, k; sincos(b * (2 + 6 * own) * (own > .5 ? 1 : -1), s, k); d.xy = float2(d.x * k - d.y * s, d.x * s + d.y * k); d.yz = float2(d.y * k - d.z * s, d.y * s + d.z * k);
-                float fly = 1 - (1 - b) * (1 - b); c *= 1 + lerp(b * (.25 + .75 * own), fly * (.55 + 1.05 * own), _Wear.y); c.y -= b * b * .7 * own * (1 - _Wear.y);
+                float fly = 1 - (1 - b) * (1 - b); c *= 1 + lerp(b * (.06 + .14 * own), fly * (.55 + 1.05 * own), _Wear.y); c.y -= b * b * .15 * own * (1 - _Wear.y);
                 o.w = TransformObjectToWorld(c + d); o.p = Round(o.w, o.v); o.n = normalize(TransformObjectToWorldNormal(i.n)); o.uv = i.uv; o.q = i.q; return o;
             }
             float Bar(float2 p, float2 a, float2 b) { p -= a; b -= a; return length(p - b * saturate(dot(p, b) / dot(b, b))); }

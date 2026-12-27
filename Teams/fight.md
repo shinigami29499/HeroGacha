@@ -1,0 +1,79 @@
+# Fight team
+
+Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Branch `claude/rules-30db51`, session local_7b4b30c7-db77-4216-b75e-dca98d03b760. Last change: 27 December 2026.
+
+## Next step
+
+The healer is called Celestia now (owner, 27 December 2026). Code, files and folders keep the name Celeste; the shown name comes from the interface branch (`5b0e1a6`).
+
+0. New wish, "I want all fire vfx better": log `Teams/work/fire-vfx.md`. The cyclone of Dragon Flame is redone and waits for the live test and the owner's yes. No worker is open.
+Order of work, evening of 27 December 2026 (words of the owner, passed on by the main session). Tick here when done:
+- [x] "remove counter text when counter is triggered": only the floating word; it stays in skill texts and the glossary.
+- [x] (3 m for the punch after a block, 2.4 m for the blow after an evade, 6.4 m for the giant fist of the other classes) "counter should be triggered by projectile only when the enemy is in hit range": a shot starts a counter only if the shooter is within the reach of the counter blow. Blows by hand as before. A check for both cases.
+- [x] (inner area up to 1.4 m: 50 damage, falls where it stands; outer ring up to 2.8 m: 28 damage, thrown 3.4 to 4 m from the middle) "lin ulti update ground mark should have 2 area .cradle area (take more damage) get knocked down outer are will take less dmage and get knocked away": inner area more damage and knockdown, outer ring less damage and knocked away from the middle; both seen on the mark before the hit. A check with one enemy in each. New skill text to the interface team.
+- [x] "fix by doing research. I don't want char to slide on ground just be cause they got push by body blocking": done, research, choice and numbers in `Teams/work/crowding.md`. Slide while pushed 270 to 1.1 cm a minute (five Lins), 232 to 0.8 (mixed team). Not seen in Unity yet.
+- [x] Live test of main `64d09d6`, 8 WRONG. Stun 1.63 s: the game was wrong, the freeze of a blow stopped the clock of the stun; it counts through now. The other three were the checks: feet 80 cm off in "ground, standing" and the height of warrior and knight in the dome counted pictures in which she runs to a far blow (the crouch is called "idle" too); "hits alone" measured a foreign sign that took the place of the measured one in the list. None of it confirmed in Unity yet.
+
+- [x] Role movement and locking (`Design/MOVEMENT.md`, the owner's words, our rules, numbers and checks). Warrior, assassin and support, heroes and enemies alike: `Locks.cs`, `Ranked.cs`, `Runner.cs` (support has a real walk now), `LockCheck.cs`. In the simulator all checks are right, rounds reached 12.3 (five Lins, before 12.1) and 10.6 (mixed, before 10.4). Not seen in Unity yet. To look at: Celestia's walk, the way of an assassin round its target, Lin's short dash to a new enemy, a stopped assassin (short stun, pushed back). Open: teleport and the slowest walk are only numbers, nobody uses them.
+
+Wishes of the owner, night of 27 December 2026, passed on by the main session, words unchanged. Order of work as here:
+- [x] A. "reduce lin ulti outer area." and "added lin ground marker for pull up phase. add small pull up aoe add aoe type: small, med, large": outer ring smaller (mark and hits), pull-up phase with an own mark and the small size, three named sizes with one radius each, every area skill uses one.
+- [x] B. "lin move. punch chain and kck chain -> fall under rising flame skill. should have same total time to finish animation, same damage. randomzied when doing rising flame. each movement keyframe should be same, so when being interrupt or attack would not cause balance, flying nee is animation for dash": both chains with the same times and damage, picked at random, a check that compares them; the flying knee for her dash.
+- [x] C. "celestia healing effet just need a holy vertical beam on target. no need a flower effect".
+- [x] D. "return to light, the reviving need to channel longer 1s / fix problem the the model fly too high above ground. hero landing need to last longer. some hero will have diff reviving animation, but time added up should be around 0.75 for landing / all her defensive trigger skill. sangutay, unbroken vow will knock away enemy when triggered".
+- [x] E. "need better squirl instead of just 2d" (picture `D:\AnimeArt\HeroGacha\work\fire-vfx\owner-swirl-flat-2026-12-27.png`): the swirl of the cyclone rises around the middle with height and depth, strands before and behind the fighters. Skill and areas unchanged.
+- Done, checked only outside Unity, rules and numbers in `Design/FIGHT.md`. A: small 1.4 m, medium 1.9 m, large 2.4 m (`Sizes.cs`); outer ring 2.8 to 2.4 m; pull-up 1.4 m with its own mark. B: 57 damage and 3.47 s for both chains. C: vertical beam. D: call 0.55 to 1.55 s, float 6.2 to 0.95 m, landing 0.75 s, knock away about 1.7 m. E: the swirl is a column (`Whirl.cs`), pictures `D:\AnimeArt\HeroGacha\work\fire-vfx\swirl-3d-*`.
+- Lin's head-down run (`2c5c9ea`) is joined through `main`.
+
+Next, from `STATE.md`, not begun:
+- [ ] "fix issue that lin pull up char at end location instead or around her on start": the pull-up takes those around her where she starts. Touches `Cyclone.cs`, `HeroAreas.cs` (mark `pull_`), `CycloneCheck.cs`, `AreaCheck.cs` and the text of Dragon Flame.
+- [ ] Knock and stun rules, `Design/REACTIONS.md`.
+- [ ] Two basic attacks for every model with the same times, one animation per other skill; shared movement animations (with the design team).
+- Texts that change go to the interface lead (local_1f35bd18-1559-4f19-982d-59e2e6f09ce3).
+
+000. Demo playground (owner: "each hero have demo mode ... preview all their skill and move and mechanic"). The interface team (local_1f35bd18-1559-4f19-982d-59e2e6f09ce3) builds entry, screen and buttons, we the logic. The logic is done and waits for their screen: `Playground.cs` (mode, dummies, list of buttons; its comments are the contract), `Orders.cs` (what a hero and a dummy do when asked), `PlayCheck.cs` (presses every button; part "playground" of `touch`, and `Tools/sim/run.sh play 0 4`). A new hero: add a `case` in `Playground.Actions`, a line for each new name in `PlayCheck.One`, and the class in `PlayCheck.Heroes`. Nothing opens it yet in the game except the check.
+00. Celestia's third attack throws a holy beam (owner: "the 3rd heal basic attack of her will through a holy beam"). Done, waits for the live test. Taken to mean: the heal of every third attack goes to the weakest ally as a beam; heal (8 %), bolt at the enemy and count stay. If the owner meant a beam at the enemy, `Hero.Shine` is the place. Pictures: `D:\AnimeArt\HeroGacha\work\holy-beam`.
+1. The main session tests this branch live. What to look at stands below.
+2. The WRONG lines of the live test of `6e51fab` (log: `E:/Project/HeroGacha/Logs/live-6e51fab/touch-progress.txt`), answers:
+   - Gentle Flame, 38.2 of 19.2: the check was wrong, it still reckoned with 1 % a second, her rule is 2 % since `5b5a552`. Cured.
+   - Unbroken Vow, waits 12 and 14 s; Return to Light, 68 % after 20 %: the game was right, old checks. Cured before in `holy`, joined here.
+   - hits alone, strong 239 %, cold 103 %: probably the check, it also measured other blows' signs. `66fd60f` is joined here and was not in that build. Not confirmed; older logs had it too (182 and 277 %).
+   - marks, pictures 3 of 6: the check found no free hero for the dome and left out three pictures (why is not known, perhaps all were down). It now keeps heroes healthy and waits up to 5 s for one. Not confirmed.
+   - STILL TO DO: "one between two who stand firm: got out to 0.34 m" (limit 0.5; earlier runs 2.90 and 1.46). `Fighter.Apart` and the check in `Autopilot.cs` ("One body between two who stand firm"). Next: copy that check into `Tools/sim` and run it with many seeds; first guess: a third body pushes him back in.
+   - STILL TO DO: "run of the other heroes: neck -8.3" (limit -8 in `RunCheck.cs`, earlier run -7.8). The head itself stays within 2 degrees. Decide whether the limit is only too tight (upwards it is 10) or the neck really bends too far.
+
+## Done, waiting for the test in Unity
+
+Joined here: Lin's run and rules, Celestia's rules (`fdd5741`), texts and patch notes (`c78d3bf`), ground markers (`34e3757`), free camera (`2aef9f7`), `main` with the interface. The game code compiles outside Unity.
+
+Fire Dome, new rule (the owner, 27 December 2026: "lin fire dom now no longer aaply damage when time run out"): when its time is over it only closes. No punch, damage, burn, push or stun, and she fights on at once. Broken by hits: the blast with 2 burn stacks, as before. The spin before the end is gone, the plates fade in 0.4 s. Texts by the interface team (`5ad3aa1`), merged here. Rounds reached in the simulator (`lin 8 400`, `mixed 8 400`): five Lins 13.00 before, 12.50 after; mixed team 10.63 before, 10.38 after. No other number was changed.
+
+To look at in the running game:
+- Fire Dome, time over: the plates fade calmly, no strike, no flash, no guard pose left over. `Dome.shader` was changed (how far the plates drift), so look for a pink dome.
+- Fire Dome, broken: the blast as before.
+- Flying Knee and Dragon Flame: she really leaves the ground (this was broken in `1216751`).
+- Stars over the stunned: they turn now, and in a crowd the third star goes. That line had been switched off for longer.
+- Build log: `run: ok, from the recording`. Lin runs like the recording, head upright, feet do not slide.
+- A far blow: crouch, low run, braking step, hit. No jump from one place to another.
+- Dragon Flame: enemies are lifted, whirl and fall; the marker on the ground covers pull and slam.
+- Drag the screen beside the stick: the view moves and comes back 2.5 s after letting go. The stick's area is smaller now (26 % by 55 % of the screen).
+- Celestia: petals of light as barrier, Weaken on enemies her bolts hit, Sanctuary soon after an enemy is near.
+- `touch` has a new part, "camera drag". The simulator cannot run it.
+
+## Open questions
+
+- `touch` on `26fde05`: a Knight stood with his feet 40.8 cm off, not found in the simulator (0.0 cm in 7 runs). The check now takes a warrior and writes down name and pose.
+- The same log: an enemy's foot slid 3.9 cm. The simulator shows at most 2.5 cm before and 1.6 cm with the new run (limit 3).
+- `Celeste.Staff` is off. Switch it on only with her new model and the owner's yes. Balance with it is not measured.
+- When Lin evades on her way to a blow, the way takes about 0.95 s instead of 0.55 s. Left like that.
+- `dome` in the simulator: once in 72 lines two enemies pushed out of the mage's dome stood 0.27 m apart (limit 0.36). Not Lin's dome, not looked into.
+- Two Sanctuary lines of `holy` are WRONG now and then in the simulator, also without the joined work.
+
+## Tried and failed
+
+- The editor keeps static values between plays. After the hung test `Arena.Mixed` stayed true, and most of the 14 WRONG came from the mixed team. `Autopilot.cs` and `Ghosts.cs` now clear theirs; others may remain, so compile or restart after a hung test.
+- Many game files hold several statements in one line: a `//` in the middle switches off the rest. It happened four times and nothing warns of it. Run `Tools/comments.py` before every commit. In `1216751` it had taken the height from all leaps (Flying Knee, Dragon Flame); cured afterwards.
+
+## Tools
+
+`Tools/sim` (the fight without Unity, see its README), `Tools/compile.sh`. No program is running.

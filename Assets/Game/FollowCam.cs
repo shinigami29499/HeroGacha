@@ -4,6 +4,9 @@ using UnityEngine;
 public class FollowCam : MonoBehaviour
 {
     public const float Slope = 44; const float Tilt = Slope, High = 4.7f, Away = 12;    // degrees down, metres: height of the picture, distance. Steep and with some perspective, like the view of League of Legends
+    public const float Lift = .38f;          // the camera looks at a point this high over the floor
+    /// <summary>The middle of the view on the floor: what the camera follows by itself, or where the player has dragged it. The leader need not be in the picture.</summary>
+    public static Vector3 Middle { get; private set; }
 
     static readonly int Pan = Shader.PropertyToID("_Pan");
     static float shake, push, roll, close, closing; static Fighter star;      // close: 0 the fight .. 1 her face; closing: seconds the close-up lasts
@@ -39,7 +42,16 @@ public class FollowCam : MonoBehaviour
 
     const float Damp = 6; Camera lens; Vector3 mid; float room = 1;
 
-    void Awake() { shake = push = roll = drop = close = closing = Wide = wide = keep = 0; Zoom = 1; lens = GetComponent<Camera>(); lens.nearClipPlane = .3f; lens.farClipPlane = 160; }
+    void Awake() { shake = push = roll = drop = close = closing = Wide = wide = keep = 0; Zoom = 1; CamDrag.Reset(); Middle = Vector3.zero; lens = GetComponent<Camera>(); lens.nearClipPlane = .3f; lens.farClipPlane = 160; }
+
+    /// <summary>The playground: its panel covers this much of the right side, in points of a picture 1080 high. Everybody who counts stands in the middle of the rest: the heroes and the dummies near them.</summary>
+    const float Panel = 650;
+    void Beside(Hero hero, float dt)
+    {
+        float from = hero.transform.position.x, to = from, deep = hero.transform.position.z; foreach (var f in Fighter.All) if (f.Alive && Mathf.Abs(f.transform.position.x - hero.transform.position.x) is < 7.5f and var off && (f is Hero || off < 5 || to - from < 2)) { from = Mathf.Min(from, f.transform.position.x); to = Mathf.Max(to, f.transform.position.x); }
+        float left = Mathf.Max(.6f, lens.aspect - Panel / 1080); if (!CamDrag.Held) room = Mathf.Lerp(room, Mathf.Clamp((to - from + 2.4f) / (left * High), 1, 1.6f), 1 - Mathf.Exp(-2.5f * dt));
+        mid = Vector3.Lerp(mid, new Vector3((from + to) / 2 + Panel / 2160 * High * room, 0, Mathf.Clamp(deep, -.6f, 1.2f)), 1 - Mathf.Exp(-4.5f * dt));
+    }
 
     void LateUpdate()
     {
@@ -50,14 +62,16 @@ public class FollowCam : MonoBehaviour
         bool two = (keep -= dt) > 0 && Mathf.Abs(also.x - hero.transform.position.x) is > 2.5f and < 14; if (two) { sum += also * n; n *= 2; spread = Mathf.Max(spread, Mathf.Abs(also.x - hero.transform.position.x)); }          // half way between the two
         sum /= n; sum.y = 0; float behind = Mathf.Clamp(low - (sum.z - 2.1f), -1.5f, 0);          // whoever stands nearest to us must not disappear behind the blocks
         mid = Vector3.Lerp(mid, new Vector3(sum.x, 0, Mathf.Clamp(sum.z, -1.2f, 2.1f) + behind), 1 - Mathf.Exp(-4.5f * dt));
-        room = Mathf.Lerp(room, 1 + .42f * Mathf.InverseLerp(2.6f, 7.5f, spread), 1 - Mathf.Exp((two ? -4 : -1.5f) * dt)); shake *= Mathf.Exp(-9 * dt); push *= Mathf.Exp(-4.5f * dt); roll *= Mathf.Exp(-5 * dt); fallen += dt; float swing = drop * Mathf.Exp(-Damp * fallen) * Mathf.Sin(15 * fallen);
+        if (!CamDrag.Held) room = Mathf.Lerp(room, 1 + .42f * Mathf.InverseLerp(2.6f, 7.5f, spread), 1 - Mathf.Exp((two ? -4 : -1.5f) * dt));          // the player's picture does not zoom by itself
+        if (Playground.On) Beside(hero, dt);
+        shake *= Mathf.Exp(-9 * dt); push *= Mathf.Exp(-4.5f * dt); roll *= Mathf.Exp(-5 * dt); fallen += dt; float swing = drop * Mathf.Exp(-Damp * fallen) * Mathf.Sin(15 * fallen);
         // A cut in, a slow drift closer, a quick way back.
         Wide -= dt; wide = Mathf.Lerp(wide, Wide > 0 ? 1 : 0, 1 - Mathf.Exp(-(Wide > 0 ? 14 : 2.2f) * dt)); closing -= dt; close = closing > 0 && star ? Mathf.Max(close, .86f) + (1 - Mathf.Max(close, .86f)) * (1 - Mathf.Exp(-2.5f * dt)) : Mathf.MoveTowards(close, 0, dt * 9);
         Vector3 jolt = Random.insideUnitCircle * shake * .3f; jolt.y -= swing * (1 - close); float side = star ? star.Right ? 1 : -1 : 0;
         var face = star ? star.transform.position + new Vector3(side * .22f, 1.10f, 0) : Vector3.zero;
-        float away = Mathf.Lerp(Away, 2.25f * Zoom, close), high = Mathf.Lerp(High * room * (1 - .10f * push - .15f * swing) * (1 + .22f * wide), 1.35f * Zoom, close);
+        float away = Mathf.Lerp(Away, 2.25f * Zoom, close), fight = High * room * (1 - .10f * push - .15f * swing) * (1 + .22f * wide), high = Mathf.Lerp(fight, 1.35f * Zoom, close);
         lens.fieldOfView = 2 * Mathf.Atan(high / 2 / away) * Mathf.Rad2Deg;
-        var turn = Quaternion.Euler(Mathf.Lerp(Tilt, 3, close), 0, roll * .6f - 5 * side * close); var look = Vector3.Lerp(mid + Vector3.up * .38f + Vector3.back * .62f, face, close);          // a little below the fight: the cards cover the lower edge
+        var turn = Quaternion.Euler(Mathf.Lerp(Tilt, 3, close), 0, roll * .6f - 5 * side * close); Middle = CamDrag.Step(lens, mid, fight, Away, dt, close > .02f); var look = Vector3.Lerp(Middle + Vector3.up * Lift + Vector3.back * .62f, face, close);          // a little below the fight: the cards cover the lower edge
         View = Quaternion.Euler(Mathf.Lerp(Tilt, 3, close), 0, 0);
         transform.SetPositionAndRotation(look + turn * (jolt + Vector3.back * away), turn);
         Shader.SetGlobalVector(Pan, new Vector4(look.x, 0, high / 2 * lens.aspect, high / 2));

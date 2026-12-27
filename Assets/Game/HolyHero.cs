@@ -8,8 +8,6 @@ public partial class Hero
     float haven, unhurt, blest, veil, veiled, beat_; bool vowed; float unused, touched;        // seconds left: behind the petals of Sanctuary, nobody can hurt her, white light; beat_: seconds to the next bit of health from it; vowed: the blow that lands now was stopped by the vow; unused: seconds Sanctuary has been ready and not used; touched: seconds a touch of the player still waits
     /// <summary>Behind the petals of Sanctuary: takes less damage, and no blow pushes this one back or throws it down.</summary>
     public bool Sheltered => haven > 0 && Alive; protected override bool Unmoved => Sheltered;
-    /// <summary>For the picture of the dome: seconds until its time is over.</summary>
-    public float DomeLeft => Guarding ? DomeTime - guard : 0;
     /// <summary>The white light of Return to Light is on this one.</summary>
     public bool Hallowed => blest > 0 && Alive;
     /// <summary>The barrier of Return to Light: how much damage it still takes, how much it took when it was new, the seconds it still stands, and the part that is left (0..1).</summary>
@@ -23,6 +21,9 @@ public partial class Hero
     // The arm that lifts the lantern for Sanctuary. Only a gesture: the petals stand already.
     static readonly Strike Lift = new() { name = "hit1", pose = "cast", windup = .20f, hold = .16f, recover = .22f, stay = true, art = Art.Call };
 
+    // Return to Light: hands together, then both open to the sky.
+    static readonly Strike Calls_ = new() { name = "hit1", pose = "pray", windup = Celeste.Calling, hold = .45f, recover = .4f, stay = true, art = Art.Call };
+
     /// <summary>Every picture, for every hero, before anything else.</summary>
     void Hallow(float dt)
     {
@@ -34,7 +35,7 @@ public partial class Hero
     /// <summary>A blow, a shot or lightning comes (then by is the hero itself). A blow by hand at her calls Sanctuary up at once, if it is ready, so that it covers her already. The petals on that side give way and shine, but they stop nothing.</summary>
     public bool Warded(Fighter by)
     {
-        if (!Sheltered && !Plain && Healer && by is Foe { Far: false } && Calling && Arena.Fighting) Cover(Celeste.Why.Struck, Celeste.Endangered(this));
+        if (!Sheltered && !Plain && !Waits && Healer && by is Foe { Far: false } && Calling && Arena.Fighting) Cover(Celeste.Why.Struck, Celeste.Endangered(this));
         if (Sheltered) Holy.Met(this, by.transform.position); return false;
     }
 
@@ -51,6 +52,21 @@ public partial class Hero
     protected override void Spared() => Unbroken();          // the vow makes her firm, so the blow is only a flinch; a stun she already had ends all the same
     bool Unbroken() { if (!vowed) return false; vowed = false; Recover(); return true; }
 
+    // ---------------------------------------------------------------- her staff (Celeste.Staff; Hero and Ranked ask here)
+
+    // The light leaves the staff, or the staff lands, when the windup ends: the moments of her own key poses.
+    static readonly Strike StaffShot = new() { name = "hit1", windup = .38f, hold = .10f, recover = .37f, stay = true, art = Art.Bolt };
+    static readonly Strike StaffPush = new() { name = "hit3", windup = .34f, hold = .08f, recover = .40f, freeze = .06f, push = 2 };
+    // Sanctuary with the staff: it goes up and sinks slowly.
+    static readonly Strike StaffLift = new() { name = "hit1", pose = "cast", windup = .45f, hold = .30f, recover = .75f, stay = true, art = Art.Call };
+
+    /// <summary>She goes with her staff: she walks only.</summary>
+    public bool Walking => Healer && Celeste.Staff;
+    /// <summary>Metres a second on her way.</summary>
+    public float Stroll => Gait_ > 0 ? Gait_ : Kit.pace;
+    /// <summary>For finding a good place: more room to every enemy, and how far behind the own warriors she likes to be (the usual: 0 and 1.8).</summary>
+    public float Room => Walking ? Celeste.Early : 0; public float Lag => Walking ? Celeste.Behind : 1.8f;
+
     // ---------------------------------------------------------------- her attack
 
     /// <summary>Every attack of hers that lands lays Weaken on the enemy.</summary>
@@ -64,11 +80,11 @@ public partial class Hero
         Bolts++; var s = Strong(new Strike { damage = Kit.shot, freeze = .05f, push = 1.6f, weight = 0, kind = Texts.Kind.Holy });
         Holy.Shoot(Holy.Lantern(this), foe, f => { if (this && f && f.Alive) f.Hurt(this, s, f.Drawn + Vector3.up * .72f); }); Gleam();
     }
-    /// <summary>To be called with every plain attack, from afar or by hand: each third one sends a small light to the ally with the least health.</summary>
+    /// <summary>To be called with every plain attack, from afar or by hand: each third one also lets a holy beam come down on the ally with the least health.</summary>
     void Gleam()
     {
         if (!Healer || Plain || !Rules.Attack()) return; Thirds++;
-        Holy.Third(Holy.Lantern(this), Celeste.Weakest(this), f => { if (f && f.Alive) ((Hero)f).Heal(f.maxHealth * Celeste.Third); });
+        Holy.Third(Celeste.Weakest(this), f => { if (f && f.Alive) ((Hero)f).Heal(f.maxHealth * Celeste.Third); });
     }
 
     // ---------------------------------------------------------------- Sanctuary
@@ -83,11 +99,11 @@ public partial class Hero
     void Shelter_()
     {
         if (!Calling) return; if (touched > 0) { Cover(Celeste.Why.Asked, Celeste.Endangered(this)); return; }
-        if (!Plain && Foe.Left > 0 && Arena.Fighting && Celeste.Shelter(this, unused, out var ally) is not Celeste.Why.None and var why) Cover(why, ally);
+        if (!Plain && !Waits && Foe.Left > 0 && Arena.Fighting && Celeste.Shelter(this, unused, out var ally) is not Celeste.Why.None and var why) Cover(why, ally);
     }
     void Cover(Celeste.Why why, Hero ally)
     {
-        Wait = Kit.rest; unused = touched = 0; Havens++; Whence = why; Reasons[(int)why]++; Guard(this); if (ally) Guard(ally); if (move == null && !Stunned && roll <= 0 && evade < 0) Attack(Lift);
+        Wait = Kit.rest; unused = touched = 0; Havens++; Whence = why; Reasons[(int)why]++; Guard(this); if (ally) Guard(ally); if (move == null && !Stunned && roll <= 0 && evade < 0) Attack(Walking ? StaffLift : Lift);
         static void Guard(Hero h) { if (h.Cleanse()) Holy.Cleansed(h); h.haven = Celeste.SanctuaryTime; Holy.Sanctuary(h, Celeste.SanctuaryTime); Celeste.Repel(h, Celeste.SanctuaryWide, Celeste.SanctuaryPush, Celeste.SanctuaryStun, true); }
     }
 

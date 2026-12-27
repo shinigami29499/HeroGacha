@@ -1,0 +1,3 @@
+using UnityEngine;using System;
+// locks <fights> <seconds> <lin|mixed>: speeds, locks, targets and dashes of warrior, assassin and support, see LockCheck.cs.
+public static partial class Sim{public static void Locks_(string[] a){int n=int.Parse(a[1]);float limit=float.Parse(a[2]);LockCheck.Begin();LockCheck.Loud=a.Length>4;LockCheck.Told=Console.WriteLine;int rounds=0;for(int s=1;s<=n;s++){Start(s,a[3]!="lin");LockCheck.Listen();Ready();while(!Hero.Beaten&&Time.time<limit){World.Frame(1/60f);LockCheck.Step();}rounds+=Arena.Round;}Console.WriteLine($"{a[3]}, rounds {rounds/(float)n:0.00}");foreach(var l in LockCheck.Lines())Console.WriteLine(l);}}
