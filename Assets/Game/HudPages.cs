@@ -35,7 +35,7 @@ public partial class Hud
         void Pick() { for (int i = 0; i < 5; i++) { bool on = i == Weather.Kind; plates_[i].color = on ? Fire : Color.white; words[i].color = on ? Color.white : Ink; } } Pick();
         void Switch(float y, string text, string name, Func<bool> get, Action<bool> set)
         {
-            var line = At(p, 640, y, half, 72); places[name] = line; Flat(line, Plate).Round(6); Word(At(line, 24, 0, 300, 72), text, 26, Ink, dark: false); var rail = Flat(At(line, 440, 17, 84, 38), Lead).Round(19); var dot = Flat(At(line, 444, 21, 30, 30), Color.white).Round(15); var word = Word(At(line, 360, 0, 62, 72), "", 24, Lead, TextAnchor.MiddleRight, dark: false);
+            var line = At(p, 640, y, half, 72); places[name] = line; Flat(line, Plate).Round(6); Word(At(line, 24, 0, 300, 72), text, 26, Ink, dark: false); var rail = Flat(At(line, 440, 17, 84, 38), Lead).Capsule(19); var dot = Flat(At(line, 444, 21, 30, 30), Color.white).Capsule(15); var word = Word(At(line, 360, 0, 62, 72), "", 24, Lead, TextAnchor.MiddleRight, dark: false);
             void Show() { bool on = get(); rail.color = on ? Fire : Hair; dot.rectTransform.anchoredPosition = new Vector2(on ? 490 : 444, -21); word.text = on ? "On" : "Off"; } Show(); OnTap(Flat(At(line, 0, 0, half, 72), Clear), () => { set(!get()); Show(); });
         }
     }
