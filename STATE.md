@@ -38,6 +38,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- "movement animation shared same for all all character . animation fall into defined type I mention some special charac with diff animation will be defined as we developing the game, if not mention then use common". Design lead (animations) and fight lead (movement rules).
 - "each model should have . 2 basic attack animation. which both should share same keyfram timmer (like lin for now) each other skill should have 1 animation". With the design lead, code with the fight lead.
 - Knock and stun rules (six reactions, two immunities, gaps to close): [Design/REACTIONS.md](Design/REACTIONS.md). With the fight lead.
 - "return to light, the reviving need to channel longer 1s fix problem the the model fly too high above ground. hero landing need to last longer. some hero will have diff reviving animation, but time added up should be around 0.75 for landing all her defensive trigger skill. sangutay, unbroken vow will knock away enemy when triggered". With the fight lead.
