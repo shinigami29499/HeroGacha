@@ -29,7 +29,7 @@ public static class AreaCheck
         }
         bool Free(Hero h) => h && h.Alive && !h.Casting && !h.Safe && !h.Stunned && !h.Firm && !h.Striking; Hero one = null, light = null;
         for (int i = 0; i < 300 && !one; i++) { foreach (var f in Fighter.All) f.Leave(1); one = Hero.Team.Find(h => Free(h) && h.job == Job.Warrior); yield return null; }
-        if (one) { int slams = Hero.Slams; one.Show(5); yield return Watch("Dragon Flame", Areas.Kind.Attack, Areas.Add.Dragons, Mathf.Max(Glossary.Rule("CycloneWide"), Glossary.Rule("SlamWide")), () => one.Eye, () => Hero.Slams > slams, false); } else log.WriteLine("areas: nobody was free for Dragon Flame, not judged");
+        if (one) { int slams = Hero.Slams; one.Show(5); yield return Watch("Dragon Flame", Areas.Kind.Attack, Areas.Add.Dragons, Glossary.Rule("CycloneWide"), () => one.Eye, () => Hero.Slams > slams, false); } else log.WriteLine("areas: nobody was free for Dragon Flame, not judged");
         for (int i = 0; i < 300 && !light; i++) { foreach (var f in Fighter.All) f.Leave(1); light = Hero.Team.Find(h => Free(h) && h.job == Job.Healer); yield return null; }
         if (light) { light.Pray(false); float began = Time.time; yield return Watch("Sanctuary", Areas.Kind.Help, Areas.Add.Petals, Celeste.SanctuaryTouch, () => Nearest(Areas.Where(Areas.Newest(Areas.Kind.Help, Areas.Add.Petals)).at), () => Time.time - began > 1, true); } else log.WriteLine("areas: nobody was free for Sanctuary, not judged");
         static Vector3 Nearest(Vector3 at) { var best = Vector3.one * 99; foreach (var h in Hero.Team) if (h.Sheltered && Flat(h.transform.position - at).sqrMagnitude < Flat(best - at).sqrMagnitude) best = h.transform.position; return best; }
