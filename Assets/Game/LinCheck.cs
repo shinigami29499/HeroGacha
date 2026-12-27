@@ -26,10 +26,10 @@ public static class LinCheck
     }
     public static void Tell(StringWriter log) => log.WriteLine($"guard, all over the check: longest {longest:0.00} s in the stance after the dome was gone {Say(longest < .25f)}");
 
-    /// <summary>The barrier of the dome: caught damage goes to it and not to her, all of it used up ends the dome early, and one punch comes when its time is over, as hard as the part used up says. When it breaks there is no punch but a blast around her, even if she is stunned. Nothing, half, everything, and everything with a stun at the end.</summary>
+    /// <summary>The barrier of the dome: caught damage goes to it and not to her, all of it used up ends the dome early, and when its time is over nothing follows: no punch, no damage, and she fights on at once. When it breaks there is a blast around her, even if she is stunned. Nothing, half, everything, and everything with a stun at the end.</summary>
     static IEnumerator Barrier(StringWriter log)
     {
-        yield return Rests(log); float before = -1; Hero.Plain = false;
+        yield return Rests(log); Hero.Plain = false;
         for (int kind = 0; kind < 4; kind++)
         {
             string name = kind switch { 0 => "nothing caught", 1 => "half caught", 2 => "broken", _ => "broken, then stunned" }, said = "not judged";
@@ -37,26 +37,27 @@ public static class LinCheck
             {
                 yield return Ready_(3); Hero hero = null; for (int i = 0; i < 400 && !hero; i++) { hero = Hero.Team.Find(h => h.job == Job.Warrior && Free(h)); Nurse(); if (!hero) yield return null; } if (!hero) continue;
                 Foe one = null, two = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true, Dizzy: false, Safe: false, Giant: false, Dashing: false } x) if (!one) one = x; else two = x; if (!two) { for (int i = 0; i < 40; i++) { Nurse(); yield return null; } continue; }
-                hero.Put(new Vector3(Mathf.Clamp(hero.transform.position.x, -5, 5), 0, .3f)); var at = Flat(hero.transform.position); float used = -1, ended = -1, first = -1, hard = 0, due = 0, lost = 0, off = 0, moved = 0, start = Time.time, last = -9; bool broke = false, blocked = false; int punches = 0, hit = 0, blasted = 0, answers = hero.Answers; float blast = 0, wants = 0; bool aside = false; var burnt = new HashSet<Fighter>(); var side = at.x > 0 ? Vector3.left : Vector3.right;
+                hero.Put(new Vector3(Mathf.Clamp(hero.transform.position.x, -5, 5), 0, .3f)); var at = Flat(hero.transform.position); float used = -1, ended = -1, free = -1, harm = 0, lost = 0, off = 0, moved = 0, start = Time.time, last = -9; bool broke = false, blocked = false, still = false, covered = false; int punches = 0, hit = 0, blasted = 0, answers = hero.Answers; float blast = 0, wants = 0; bool aside = false; var burnt = new HashSet<Fighter>(); var side = at.x > 0 ? Vector3.left : Vector3.right;
                 void Ended(Hero h, float share, bool b) { if (h != hero) return; used = share; broke = b; ended = Time.time; }
-                void Blow(Fighter of, Fighter by, Fighter.Strike s) { if (by == hero && s.name == "dome blast") { blasted++; burnt.Add(of); blast = s.damage / (s.critical ? hero.Kit.times : 1); wants = hero.Strong(new Fighter.Strike { damage = Hero.DomeBlast }).damage; } if (by != hero || s.name != "giant fist" || blocked) return; hit++; if (Time.time > last) punches++; last = Time.time; if (first >= 0) return; first = Time.time; hard = s.damage / (s.critical ? hero.Kit.times : 1); due = hero.Strong(new Fighter.Strike { damage = Mathf.Lerp(Hero.DomeLeast, Hero.DomeMost, used) }).damage; }
+                void Blow(Fighter of, Fighter by, Fighter.Strike s) { if (by == hero && s.name == "dome blast") { blasted++; burnt.Add(of); blast = s.damage / (s.critical ? hero.Kit.times : 1); wants = hero.Strong(new Fighter.Strike { damage = Hero.DomeBlast }).damage; } if (by != hero || s.name != "giant fist" || blocked) return; hit++; if (Time.time > last) punches++; last = Time.time; harm += s.damage; }
                 Hero.DomeEnded += Ended; Fighter.Landed += Blow; Nurse(); hero.Rear(one); float full = hero.BarrierFull; int blows = kind == 1 ? 2 : 3, given = 0; float each = full * (kind == 1 ? .25f : .4f) / hero.Kit.soak;
                 for (; Time.time - start < 3;)
                 {
-                    blocked |= hero.Warding;          // a block by chance has a punch of its own
-                    // Until the dome is gone the enemies stand far off on the side she will strike to, so that only the blows of this check count; then two stand in front of her.
-                    foreach (var f in Fighter.All) if (f != hero && f is Ranked { Alive: true } r) { if (ended < 0) r.Put(new Vector3(at.x + side.x * (r is Foe ? 8.5f : -4), 0, r.transform.position.z)); else if (kind < 2 && first < 0 && r == one) r.Put(at + side * 1.6f); else if (kind < 2 && first < 0 && r == two) r.Put(at + side * 1.9f + Vector3.forward); }
-                    if (kind > 0 && given < blows && Time.time - start > .2f + .2f * given && hero.Guarding && !hero.Sheltered)          // under Sanctuary only half comes through
+                    blocked |= hero.Warding; covered |= kind > 0 && hero.Guarding && hero.Sheltered;          // a block by chance has a punch of its own
+                    // Until the dome is gone the enemies stand far off on the side she will strike to, so that only the blows of this check count; then two stand in front of her, where the old punch would reach them.
+                    foreach (var f in Fighter.All) if (f != hero && f is Ranked { Alive: true } r) { if (ended < 0) r.Put(new Vector3(at.x + side.x * (r is Foe ? 8.5f : -4), 0, r.transform.position.z)); else if (kind < 2 && Time.time - ended < .5f && r == one) r.Put(at + side * 1.6f); else if (kind < 2 && Time.time - ended < .5f && r == two) r.Put(at + side * 1.9f + Vector3.forward); }
+                    if (kind > 0 && given < blows && Time.time - start > .2f + .2f * given && hero.Guarding)
                     {
                         Nurse(); float life = hero.Health, had = hero.Barrier; one.Cleanse(); hero.Hurt(one, new Fighter.Strike { damage = each, push = 4 }, hero.Middle); given++; lost = Mathf.Max(lost, life - hero.Health); off = Mathf.Max(off, Mathf.Abs(had - hero.Barrier - Mathf.Min(had, each * hero.Kit.soak)));
                         if (!hero.Guarding) { one.Put(at + side * 1.7f); two.Put(at - side * 2.1f); one.Ignite(hero, 0, 0); two.Ignite(hero, 0, 0); if (kind == 3) hero.Stagger(Vector3.zero, 1.2f); bool a = one.Safe, b = two.Safe; yield return null; aside = (a || one.Safe) && !burnt.Contains(one) || (b || two.Safe) && !burnt.Contains(two); }          // one before and one behind her, the others are far away
                     }
-                    if (hero.Guarding) { Nurse(); moved = Mathf.Max(moved, Flat(hero.transform.position - at).magnitude); } yield return null; if (ended >= 0 && Time.time - ended > 1) break;
+                    if (hero.Guarding) { Nurse(); moved = Mathf.Max(moved, Flat(hero.transform.position - at).magnitude); } yield return null; if (ended >= 0 && free < 0 && (hero.Striking || hero.Rushing || hero.Casting)) free = Time.time; still |= ended >= 0 && Time.time - ended > .1f && hero.Safe && !hero.Evades && !hero.Warding && !hero.Casting; if (ended >= 0 && Time.time - ended > 1) break;
                 }
-                Hero.DomeEnded -= Ended; Fighter.Landed -= Blow; float wanted = kind == 0 ? 0 : kind == 1 ? .5f : 1; if (ended < 0 || !hero.Alive || Mathf.Abs(used - wanted) > .02f || given < (kind == 0 ? 0 : blows) || kind != 3 && hero.Dizzy) { for (int i = 0; i < 30; i++) { Nurse(); yield return null; } continue; }          // somebody else's shot came in between
+                Hero.DomeEnded -= Ended; Fighter.Landed -= Blow; float wanted = kind == 0 ? 0 : kind == 1 ? .5f : 1; if (ended < 0 || covered || !hero.Alive || Mathf.Abs(used - wanted) > .02f || given < (kind == 0 ? 0 : blows) || kind != 3 && hero.Dizzy) { for (int i = 0; i < 30; i++) { Nurse(); yield return null; } continue; }          // somebody else's shot came in between, or Sanctuary, under which only half comes through
                 string caught = kind == 0 ? "" : $"barrier falls by what is caught, {off:0.00} off {Say(off < .01f)}, health lost {lost:0.0} {Say(lost == 0)}, "; float up = ended - start; string time = $"{(broke ? "broke" : "ended")} after {up:0.00} s {Say(kind < 2 ? !broke && up > 1.4f : broke && up < 1)}, she moved {moved * 100:0.0} cm {Say(moved < .001f)}";
                 if (kind > 1) { int Lit(Foe f) { var b = f.BurnOf(hero); return b.level * Hero.BurnStep + b.stacks; } if (!one.Alive || !two.Alive || aside) continue; said = $"{caught}{time}, blast hits {blasted} {Say(blasted == 2)}, damage {blast:0.0} of {wants:0.0} {Say(blasted > 0 && Mathf.Abs(blast - wants) < .05f * wants)}, stacks {Lit(one)} and {Lit(two)} {Say(Lit(one) >= Hero.DomeBurn && Lit(two) >= Hero.DomeBurn)}, {punches} punches {Say(punches == 0)}"; break; }
-                said = $"{caught}{time}, {punches} punch {Say(punches == 1)}, {hit} hit {Say(hit >= 2)}, {(first < 0 ? "none landed WRONG" : $"lands {first - ended:0.00} s later {Say(first - ended < .5f)}, damage {hard:0.0} of {due:0.0} {Say(Mathf.Abs(hard - due) < .05f * due && hard > before)}")}"; before = hard;
+                if (blocked || hero.Answers != answers) continue;          // a counter of its own came in between
+                said = $"{caught}{time}, {punches} punches {Say(punches == 0)}, {hit} hit {Say(hit == 0)}, damage {harm:0.0} {Say(harm == 0)}, blasts {blasted} {Say(blasted == 0)}, strikes again {(free < 0 ? "never WRONG" : $"after {free - ended:0.00} s {Say(free - ended < .8f)}")}, can be hurt again {Say(!still)}";
             }
             log.WriteLine($"barrier of the dome, {name}: {said}");
         }

@@ -4,25 +4,19 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 
 ## Next step
 
-1. The main session tests this branch live. What to look at stands below.
-2. Fire Dome rule (below): not begun. A worker is proposed to the owner as a card (the app starts none from a message of another session).
-
-## Open: Fire Dome
-
-The owner, 27 December 2026: "lin fire dom now no longer aaply damage when time run out".
-
-- Time over: no punch, no damage, no burn, no push, no stun. The dome closes with a short soft fade of its plates, no strike pose, and Lin fights on at once.
-- Broken by hits: stays, a blast of fire with 2 burn stacks on all near.
-- Unchanged: barrier, stun of whoever strikes the dome, pushing enemies out at the start, returned shots, healing, no passive counter from blows it caught.
-- Where: `HeroCounter.cs`: `Falls` sets `due`, `Repays` answers in the next picture (`Answer()` with `repay`); `Bursts` is the blast and stays. Then unused: `DomeLeast`, `DomeMost`, `repay`, the last argument of `Fx.Fan`. `Punch`, `Crescent`, `Blast` stay, the counter after a block uses them. `BarrierSpent` stays, `Fx.cs` draws the plates with it. `Falls` also sets `Safe` until the next picture: when the time is over nothing may leave her untouchable or in the guard pose. `Fx.cs` line 835: `Spin` announces the punch in the last moments and has to go. `Glossary.cs` reads `DomeLeast` and `DomeMost` by name ("domeleast", "domemost"), `Celeste.cs`/`Kit.cs` texts and `WordCheck.cs` name them: agree with the Interface team lead (local_1f35bd18-1559-4f19-982d-59e2e6f09ce3), who owns the texts.
-- Checks: `LinCheck.cs` "barrier of the dome, nothing caught" and "half caught" expect 0 punches, 0 hits, 0 damage; "broken" as before. Also look at `DomeCheck.cs`, `RowCheck.cs` and `Autopilot.cs` ("marks").
-- Rounds before (this branch, `run.sh lin 8 400` and `run.sh mixed 8 400`, key-pose run): five Lins 13.00, mixed team 10.63. Measure after. Change no other number to make up for it.
+The main session tests this branch live. What to look at stands below. Nothing else is open for this team.
 
 ## Done, waiting for the test in Unity
 
 Joined here: Lin's run and rules, Celeste's rules (`fdd5741`), texts and patch notes (`c78d3bf`), ground markers (`34e3757`), free camera (`2aef9f7`), `main` with the interface. The game code compiles outside Unity.
 
+Fire Dome, new rule (the owner, 27 December 2026: "lin fire dom now no longer aaply damage when time run out"): when its time is over it only closes. No punch, damage, burn, push or stun, and she fights on at once. Broken by hits: the blast with 2 burn stacks, as before. The spin before the end is gone, the plates fade in 0.4 s. Texts by the interface team (`5ad3aa1`), merged here. Rounds reached in the simulator (`lin 8 400`, `mixed 8 400`): five Lins 13.00 before, 12.50 after; mixed team 10.63 before, 10.38 after. No other number was changed.
+
 To look at in the running game:
+- Fire Dome, time over: the plates fade calmly, no strike, no flash, no guard pose left over. `Dome.shader` was changed (how far the plates drift), so look for a pink dome.
+- Fire Dome, broken: the blast as before.
+- Flying Knee and Dragon Flame: she really leaves the ground (this was broken in `1216751`).
+- Stars over the stunned: they turn now, and in a crowd the third star goes. That line had been switched off for longer.
 - Build log: `run: ok, from the recording`. Lin runs like the recording, head upright, feet do not slide.
 - A far blow: crouch, low run, braking step, hit. No jump from one place to another.
 - Dragon Flame: enemies are lifted, whirl and fall; the marker on the ground covers pull and slam.
@@ -36,6 +30,7 @@ To look at in the running game:
 - The same log: an enemy's foot slid 3.9 cm. The simulator shows at most 2.5 cm before and 1.6 cm with the new run (limit 3).
 - `Celeste.Staff` is off. Switch it on only with her new model and the owner's yes. Balance with it is not measured.
 - When Lin evades on her way to a blow, the way takes about 0.95 s instead of 0.55 s. Left like that.
+- `dome` in the simulator: once in 72 lines two enemies pushed out of the mage's dome stood 0.27 m apart (limit 0.36). Not Lin's dome, not looked into.
 - Two Sanctuary lines of `holy` are WRONG now and then in the simulator, also without the joined work.
 
 ## Tried and failed

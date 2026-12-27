@@ -445,7 +445,7 @@ public partial class Hero : Ranked
         if (move == null) { answering = false; if (job != Job.Assassin) casting = false; }
         Safe = answering && guard < 0 || casting || unhurt > 0;
         if (guard >= 0) { guard += dt; if (guard > DomeTime) Falls(); }
-        if (Repays()) return;
+        if (due) { due = false; Bursts(); }
         if (Rushing_(dt)) { Safe = answering; idle = 0; return; }
 
         // The stick leads the leader; everybody else goes where the class wants to be.

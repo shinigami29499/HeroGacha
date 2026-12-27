@@ -7,7 +7,7 @@ using UnityEngine;
 /// <summary>Only for checks (Autopilot.Touch): the cyclone of Dragon Flame. Whom it catches, whether they are stunned and get to the middle without a jump, whether the slam throws all of them out of the crater, and how long and with how many words they are stunned. In the middle of the court, at its edge, and with a giant if there is one. Pictures cyclone0 to cyclone3 with the caster as the leader, cyclone4 to cyclone7 with a leader far away.</summary>
 public static class CycloneCheck
 {
-    const float Hole = 1.05f, Wide = 2.8f, Slam = 2.5f, Full = 1.5f, Short = 1.5f;          // metres: the crater, the cyclone, the slam; seconds: the stun, and that of somebody who is let go. Told once more on purpose: a changed rule has to be changed here too
+    const float Hole = 1.05f, Wide = 2.8f, Slam = 2.5f, Kicks = .11f, Full = 1.5f, Short = 1.5f;          // metres: the crater, the cyclone, the slam, how high an enemy hops in a kick of its own; seconds: the stun, and that of somebody who is let go. Told once more on purpose: a changed rule has to be changed here too
     static readonly WaitForEndOfFrame End = new(); static string Say(bool ok) => ok ? "ok" : "WRONG"; static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
     /// <summary>Share of the edge of the cyclone that is in the picture.</summary>
     static float InView(Vector3 mid) { int n = 0; var lens = Camera.main; if (!lens) return 1; for (int i = 0; i < 16; i++) { float a = i * Mathf.PI / 8; var p = lens.WorldToViewportPoint(mid + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * Wide); if (p.x is > 0 and < 1 && p.y is > 0 and < 1) n++; } return n / 16f; }
@@ -29,7 +29,7 @@ public static class CycloneCheck
                 if (dies) hero.Leave(0); else hero.Stagger(Vector3.zero, 1.2f); if (dies ? hero.Alive : !hero.Stunned) continue;
                 for (float from = Time.time; Time.time - from < 1;) { foreach (var f in Fighter.All) if (f != hero) f.Leave(1); yield return End; }
                 float up = 0; bool held = false; foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) { up = Mathf.Max(up, x.Aloft); held |= x.Swept; }
-                said = $"they hang {high:0.00} m up, a second later {up:0.00} {Say(up < .01f && !held)}";
+                said = $"they hang {high:0.00} m up, a second later {up:0.00} {Say(up < Kicks && !held)}";
             }
             log.WriteLine($"cyclone, she {(dies ? "dies" : "is stopped")} in the middle of it: {said}");
         }
@@ -86,7 +86,7 @@ public static class CycloneCheck
             if (said != "not judged")
             {
                 float low = 9, high = 0, up = 0; foreach (var h in top.Values) { low = Mathf.Min(low, h); high = Mathf.Max(high, h); } foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) up = Mathf.Max(up, x.Aloft);
-                log.WriteLine($"cyclone, the lift: {low:0.00} to {high:0.00} m off the floor {Say(low > .7f && high < 1.65f && high - low > .15f)}{(giantTop > 0 ? $", a giant {giantTop:0.00} m {Say(giantTop < .6f)}" : "")}, everybody down again {up:0.00} {Say(up < .01f)}");
+                log.WriteLine($"cyclone, the lift: {low:0.00} to {high:0.00} m off the floor {Say(low > .7f && high < 1.65f && high - low > .15f)}{(giantTop > 0 ? $", a giant {giantTop:0.00} m {Say(giantTop < .6f)}" : "")}, everybody down again {up:0.00} {Say(up < Kicks)}");
             }
         }
         yield return Stopped(log);
