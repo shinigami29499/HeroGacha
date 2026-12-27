@@ -47,7 +47,7 @@ class Part:
         np.add.at(out, s.r, np.einsum("nij,nj->ni", tab[s.c], s.co) * s.w[:, None]); return out / s.sum
 
 class Faces:
-    def __init__(s): s.got = None; s.count = 0; s.bad = {}; s.worst = {}; s.views = {}; s.gap = {}; s.stuck = {}; s.why = {}
+    def __init__(s): s.got = None; s.count = 0; s.bad = {}; s.worst = {}; s.views = {}; s.gap = {}; s.stuck = {}; s.why = {}; s.shown = {}
     def pick(s, body):
         names = body.names; main = np.full(len(body.co), -1); best = np.zeros(len(body.co))
         for r, c, w in zip(body.r, body.c, body.w):
@@ -84,6 +84,7 @@ class Faces:
             for part, tris in s.part.tris.items():
                 n = _cover(face_, screen(pl[tris]))
                 if n and getattr(B, 'left', 0) is not None: s.why[(part, 'no room' if B.left > .002 else 'model')] = s.why.get((part, 'no room' if B.left > .002 else 'model'), 0) + 1
+                if n and s.shown.get(label, 0) < 20: s.shown[label] = s.shown.get(label, 0) + 1; print("HIT", s.count, label, "|", name, part, n, "left %.3f" % getattr(B, "left", 0), "grip %.2f gap %.3f" % (B.grip, B.gap), flush=True)
                 if n: hit[part] = max(hit.get(part, 0), n); s.views[name] = s.views.get(name, 0) + 1
         del B.eye; B.pose(p); fists(B, 1., .25 + .75 * max(B.grip, B.hold_robe)); hold_staff(B); B.place()
         if s.count % 100 == 0: print("PROGRESS", s.count, label, {k: sum(a[k] for a in s.bad.values()) for k in ("any",)}, flush=True)
