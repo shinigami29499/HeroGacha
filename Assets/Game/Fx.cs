@@ -753,7 +753,7 @@ public class Fx : MonoBehaviour
     /// <summary>The barrier is broken by force: its plates burst outwards. To be called in the moment in which it ends; without it the plates fade away calmly.</summary>
     public static void Shatter(Hero h, float reach = BlastWide) { var g = one ? one.guards.FindLast(x => x.who == h) : null; if (g != null) { g.burst = true; g.used = 1; g.left = 0; one.StartCoroutine(one.Blast_(g.at, reach)); } }
     /// <summary>How far the fire of the breaking barrier runs out, metres.</summary>
-    public const float BlastWide = 2.6f;
+    public const float BlastWide = Sizes.Large;
 
     /// <summary>Only for checks: where the dome of this one is drawn.</summary>
     public static bool DomeAt(Hero h, out Vector3 at) { var g = one ? one.guards.FindLast(x => x.who == h) : null; at = g != null ? g.at : default; return g != null; }

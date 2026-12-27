@@ -163,74 +163,16 @@ public static class HolyArt
         Sign(at + Near * .12f, size * (.34f + .26f * open), .25f + .35f * a, own, S(0, .10f, t) * S(.80f, .38f, a), .5f);
     }
 
-    // ---------------------------------------------------------------- the holy beam of the third attack
+    // ---------------------------------------------------------------- the heal
 
-    /// <summary>The beam: seconds the light gathers at her staff, until the beam reaches the ally, until it lets go, until it is gone.</summary>
-    public const float RayGather = .12f, RayLands = .30f, RayHolds = .62f, RayTime = 1.0f;
-    /// <summary>Third Light on its way: a flower opens at her staff, a broad beam of soft light shoots out of it to the ally, two ribbons wind round it and petals ride along. At the end the light runs out of the staff into the ally. from: where it leaves her; to: the chest of the ally; t: seconds.</summary>
-    public static void Ray(Vector3 from, Vector3 to, float own, float t)
+    /// <summary>Seconds: the beam has reached the body, which is when the heal counts; it begins to go; it is gone.</summary>
+    public const float HealLands = .30f, HealHolds = .72f, HealTime = 1.30f;
+    /// <summary>Every heal of hers that shows on somebody: a holy beam that comes down vertically onto the body, with a bright heart, and a soft pool of light where it meets the floor. No flower (owner, 27 December 2026). great: the one of Return to Light, broader. t: seconds.</summary>
+    public static void Heal(Vector3 at, float own, float t, bool great)
     {
-        var way = to - from; float far = way.magnitude; if (far < .05f || t >= RayTime) return; way /= far; var u = Vector3.Cross(way, Near); u = u.sqrMagnitude > .001f ? u.normalized : Right; var w = Vector3.Cross(way, u);
-        float shot = Out((t - RayGather) / (RayLands - RayGather)), end = S(RayHolds, RayTime, t), on = S(RayGather, RayGather + .14f, t), thin = 1 - .55f * end, mouth = S(0, RayLands, t) * S(RayTime - .12f, RayHolds - .05f, t); Vector3 a = Vector3.Lerp(from, to, .92f * end * end), b = Vector3.Lerp(from, to, shot);
-        // The flower at the staff out of which it comes.
-        Haze(from, .42f * mouth, own, .70f, .42f * mouth); for (int i = 0; i < 7; i++) { float r = i * 6.283f / 7 + own + t * .8f; Petal(from - way * .05f, way, u * Mathf.Cos(r) + w * Mathf.Sin(r), .42f * Over(t / .30f), .115f, 1.05f, .25f, .5f, own + i * 3, S(RayHolds, RayTime, t), mouth, .55f, .12f); }
-        Sign(from + Near * .10f, .21f * Over(t / .26f), .3f + t * .9f, own, mouth, .6f);
-        if (shot <= 0) return; float length = (b - a).magnitude; if (length < .05f) return;
-        // The beam itself: a broad veil with moving curtains of light, and a dense heart from both ends.
-        const int n = 14; if (Fits(n * 3))
-        {
-            int first = points; for (int i = 0; i < n; i++)
-            {
-                float s = i / (n - 1f), broad = Mathf.Lerp(.24f, .40f, s) * thin * Mathf.Sqrt(Mathf.Clamp01(s * 7 + .15f)) * Mathf.Sqrt(Mathf.Clamp01((1 - s) * 9 + .10f)); for (int k = -1; k < 2; k++) Put(Vector3.Lerp(a, b, s) + u * (broad * k), 1.3f + s * length, k, Kind.Beam, own, -3, 0, 1.25f * on * (1 - end), .4f);
-                if (i > 0) { int q = first + i * 3; Four(q - 3, q - 2, q, q + 1); Four(q - 2, q - 1, q + 1, q + 2); }
-            }
-        }
-        for (int e = 0; e < 2; e++)
-        {
-            for (int k = 0; k < 16; k++) { float s = k / 15f; line[k] = Vector3.Lerp(e == 0 ? b : a, e == 0 ? a : b, s * .92f) + u * (.018f * Mathf.Sin(s * 6 + own - t * 9)); wide[k] = (e == 0 ? .135f : .110f) * thin * Taper(s); } Ribbon(16, Kind.Ribbon, own + 5 + e * 9, end * .7f, .95f, on, .25f);
-        }
-        for (int i = 0; i < 2; i++)
-        {
-            for (int k = 0; k < 26; k++) { float s = k / 25f, r = i * Mathf.PI + own + s * length * 3.1f - t * 10; line[k] = Vector3.Lerp(b, a, s) + (u * Mathf.Cos(r) + w * Mathf.Sin(r)) * (.22f * thin * Mathf.Sqrt(Mathf.Clamp01((1 - s) * 5))); wide[k] = .052f * Mathf.Sqrt(Mathf.Clamp01(s * 8)) * Mathf.Clamp01((1 - s) * 5 + .1f); } Ribbon(26, Kind.Ribbon, own + 20 + i * 7, end, .55f, .9f * on, .35f);
-        }
-        for (int i = 0; i < 6; i++)          // petals that ride along
-        {
-            float s = own * .37f + i * .381f + t * 1.7f; s -= Mathf.Floor(s); float r = i * 2.4f + t * 4, seen = S(0, .18f, s) * S(1, .82f, s) * on * (1 - end); Petal(Vector3.Lerp(a, b, s) + (u * Mathf.Cos(r) + w * Mathf.Sin(r)) * .27f, way, u * Mathf.Sin(r) - w * Mathf.Cos(r), .21f, .064f, -.2f, .5f, .3f, own + i, 0, seen, .90f, .12f);
-        }
-    }
-
-    // ---------------------------------------------------------------- the small heal, when she heals herself
-
-    /// <summary>The mote on its way: from the lantern in a high bow to the ally. a: 0..1.</summary>
-    public static Vector3 MoteAt(Vector3 from, Vector3 to, float a, float own) { a = Mathf.Clamp01(a); float s = a * a * (3 - 2 * a); var side = Vector3.Cross(to - from, Vector3.up).normalized * (R(own) < .5f ? -.35f : .35f); return Vector3.Lerp(from, to, s) + (Vector3.up * .85f + side) * (4 * s * (1 - s) * Mathf.Min(1, .35f + .22f * (to - from).magnitude)); }
-    public static void Mote(Vector3 from, Vector3 to, float own, float a)
-    {
-        float on = S(0, .12f, a), size = .085f * on; var at = MoteAt(from, to, a, own);
-        for (int k = 0; k < 18; k++) { float s = k / 17f; line[k] = MoteAt(from, to, a - s * .42f, own); wide[k] = .062f * on * Taper(s); } Ribbon(18, Kind.Ribbon, own, 0, .5f, .9f, .5f);
-        Haze(at, size * 3.4f, own, .66f, .42f); for (int i = 0; i < 3; i++) { float r = i * 2.094f + a * 5; Petal(at - Up * size, Up, Right * Mathf.Cos(r) + Near * Mathf.Sin(r), size * 2.3f, size * .75f, .55f, -.95f, .5f, own + i, 0, on, .55f, .15f); } Sign(at + Near * .06f, size * 1.0f, 0, own, on, .6f);
-    }
-
-    /// <summary>A flower of light opens. axis: where it looks; a: 0..1 (about 1 s): it opens in the first third, stands, and dissolves from the tips.</summary>
-    public static void Flower(Vector3 at, Vector3 axis, float size, float own, float a, float strong = 1)
-    {
-        Vector3 u = Vector3.Cross(axis, Vector3.right).normalized, w = Vector3.Cross(axis, u); float gone = S(.52f, 1, a);
-        Haze(at, size * 1.5f, own, .60f, .36f * strong * S(0, .22f, a) * S(1, .5f, a));
-        for (int row = 0; row < 2; row++)
-        {
-            int n = row == 0 ? 7 : 5; float open = Over(S(.02f + .08f * row, .42f + .08f * row, a));
-            for (int i = 0; i < n; i++) { float r = (i + row * .5f) * 6.283f / n + own + a * .35f; Petal(at, axis, u * Mathf.Cos(r) + w * Mathf.Sin(r), size * (row == 0 ? 1.08f : .70f) * (.25f + .75f * open), size * (row == 0 ? .30f : .22f), (row == 0 ? 1.25f : .72f) * open, .35f - .5f * (1 - open), .55f, own + i * 2.7f + row * 11, gone, strong * S(0, .15f, a), row == 0 ? .46f : .62f, .08f + .08f * row); }
-        }
-        Sign(at + axis * (size * .30f), size * .30f, a * .8f, own, strong * S(.10f, .35f, a) * S(.95f, .6f, a), .6f);
-    }
-
-    /// <summary>The light from above that shines on the healed ally: seconds it lasts, and how long before the mote arrives it begins, so that it stands when the flower opens.</summary>
-    public const float ShineTime = 1.30f, ShineLead = .28f;
-    /// <summary>Third Light on the ally: a slender shaft of light, much smaller than the beam of Return to Light, a soft pool of it on the floor, two ribbons that wind up. t: seconds.</summary>
-    public static void Shine(Vector3 at, float own, float t)
-    {
-        float on = S(0, .20f, t), gone = S(.72f, ShineTime, t); if (t < 0 || gone >= 1) return;
-        Pillar(at, .47f, own, t / .30f, gone, 1.05f * on, 3.4f); Card(Kind.Haze, at + Vector3.up * .03f, Right * .72f, Vector3.forward * .62f, own + 3, 0, .74f, .46f * S(.14f, .40f, t) * (1 - gone), 0, true);
-        for (int i = 0; i < 2; i++) { for (int k = 0; k < 16; k++) { float s = k / 15f, a = i * Mathf.PI + own + t * 4.6f - s * 3.2f, high = Mathf.Lerp(.15f, 1.45f, S(.15f, 1.05f, t)); line[k] = at + Side(a) * (.42f - .06f * s) + Vector3.up * Mathf.Max(.05f, high - .75f * s); wide[k] = .050f * Taper(s); } Ribbon(16, Kind.Ribbon, own + i * 9, 0, .5f, .85f * S(.15f, .38f, t) * S(1.10f, .75f, t), .35f); }
+        float on = S(0, .16f, t), gone = S(HealHolds, HealTime, t), broad = great ? .64f : .46f, met = S(HealLands - .10f, HealLands + .12f, t); if (gone >= 1) return;
+        Pillar(at, broad, own, t / HealLands, gone, (great ? .92f : .84f) * on); Pillar(at, broad * .34f, own + 5, t / HealLands, gone, .80f * on);          // the veil, and its heart
+        Card(Kind.Haze, at + Vector3.up * .03f, Right * (broad * 1.7f), Vector3.forward * (broad * 1.45f), own + 3, 0, .78f, .58f * met * (1 - gone), 0, true); Haze(at + Vector3.up * .75f, broad * 1.5f, own + 8, .72f, .26f * met * (1 - gone));
     }
 
     // ---------------------------------------------------------------- Sanctuary
@@ -311,10 +253,12 @@ public static class HolyArt
 
     // ---------------------------------------------------------------- Return to Light
 
-    /// <summary>Seconds: the beam has reached the body; the body is in the sky; it falls; it lands; it gets up; everything is over.</summary>
-    public const float Reach = .42f, Aloft = 1.12f, Falls = 1.32f, Lands = 1.60f, Stands = 2.02f, Done = 2.50f, Sky = 6.2f;
+    /// <summary>Seconds from the touch of the floor until the body stands, for every hero, whatever its landing looks like (owner, 27 December 2026: "around 0.75 for landing").</summary>
+    public const float Landing = .75f;
+    /// <summary>Seconds: the beam has reached the body; the body hangs in it; it comes down; it lands; it stands; everything is over. Sky: metres its feet hang above the floor, so low that it stays in the picture and near its place.</summary>
+    public const float Reach = .42f, Aloft = 1.05f, Falls = 1.30f, Lands = 1.62f, Stands = Lands + Landing, Done = Stands + .45f, Sky = .95f;
     /// <summary>How high the body is, metres.</summary>
-    public static float Height(float t) { if (t < Reach - .06f) return 0; if (t < Aloft) { float u = Mathf.InverseLerp(Reach - .06f, Aloft, t); return Sky * (.10f * u + .90f * u * u * u); } if (t < Falls) return Sky; float f = Mathf.InverseLerp(Falls, Lands, t); return Sky * (1 - Mathf.Pow(f, 1.35f)); }
+    public static float Height(float t) { if (t < Reach - .06f) return 0; if (t < Falls) return Sky * (S(Reach - .06f, Aloft, t) + .05f * Mathf.Sin(Mathf.PI * Mathf.InverseLerp(Aloft, Falls, t))); return Sky * (1 - Mathf.Pow(Mathf.InverseLerp(Falls, Lands, t), 1.8f)); }
 
     /// <summary>The whole way of a fallen ally: the beam comes down, takes the body up, lets it fall, petals open where it lands. body: middle of the body now.</summary>
     public static void Return(Vector3 at, Vector3 body, float own, float t)
@@ -324,7 +268,7 @@ public static class HolyArt
         if (t > Reach - .1f && t < Aloft + .12f) Winding(at, body, own, t, S(Reach - .1f, Reach + .2f, t) * S(Aloft + .12f, Aloft - .15f, t));
         if (t > Falls && t < Lands + .30f)                          // the fall: a bud of light around the body, broad ribbons above it
         {
-            float on = S(Falls, Falls + .10f, t), gone = S(Lands - .02f, Lands + .30f, t), long_ = Mathf.Min(Sky - body.y + .4f, 3.2f);
+            float on = S(Falls, Falls + .10f, t), gone = S(Lands - .02f, Lands + .30f, t), long_ = Mathf.Lerp(.7f, 2.4f, S(Falls, Lands, t));
             for (int i = 0; i < 4; i++)
             {
                 for (int k = 0; k < 18; k++) { float s = k / 17f, a = i * 1.571f + own + s * 2.6f, r = .30f + .16f * s; line[k] = body + Vector3.down * .35f + Side(a) * (i == 0 ? .05f : r) + Vector3.up * (long_ * s * (i == 0 ? 1 : .72f)); wide[k] = (i == 0 ? .30f : .13f) * Taper(s); }
@@ -332,14 +276,6 @@ public static class HolyArt
             }
         }
         if (t > Lands - .02f) { float u = t - Lands + .02f; Ground(Kind.Wave, at, 2.9f, own, own + 8, 0, Out(u / .80f), .95f * S(0, .10f, u)); Lotus(at, .62f, own, Mathf.Clamp01(u / .85f)); }
-    }
-
-    /// <summary>The short form for somebody who still stands: a narrower, fainter beam, a flower opens around the feet. About 1.3 s.</summary>
-    public const float GraceTime = 1.35f;
-    public static void Grace(Vector3 at, float own, float t)
-    {
-        Pillar(at, .66f, own, t / .34f, S(.62f, 1.15f, t), .66f * S(0, .16f, t)); Ground(Kind.Circle, at, 1.25f, own, own, S(.8f, GraceTime, t), S(.10f, .55f, t), S(.1f, .3f, t));
-        if (t > .22f) { float u = Mathf.Clamp01((t - .22f) / 1.05f); Lotus(at, .56f, own, u); Winding(at, at + Vector3.up * .8f, own, t, S(0, .2f, u) * S(1, .55f, u)); }
     }
 
     /// <summary>The great beam: one veil behind the body, a faint one before it. come: 0..1 it falls; close: 0..1 it gets thin and goes; tall: a shorter one fades out towards its upper end.</summary>
@@ -363,6 +299,13 @@ public static class HolyArt
     {
         float low = Mathf.Max(.05f, body.y - 1.0f);
         for (int i = 0; i < 3; i++) { for (int k = 0; k < 22; k++) { float s = k / 21f, a = i * 2.094f + own + t * 4.2f - s * 3.6f, r = .62f - .16f * s; line[k] = new Vector3(at.x, low, at.z) + Side(a) * r + Vector3.up * (1.75f * (1 - s) + .12f * i); wide[k] = .085f * Taper(s); } Ribbon(22, Kind.Ribbon, own + i * 9, 0, .45f, strong * .9f, .4f); }
+    }
+
+    /// <summary>She calls: her circle opens on the floor under her, light winds up around her and gathers above the hand. seconds: how long she calls; hand: where her light is.</summary>
+    public static void Call(Vector3 at, Vector3 hand, float own, float t, float seconds)
+    {
+        float on = S(0, .35f, t) * S(seconds + .35f, seconds, t), u = Mathf.Clamp01(t / seconds); if (on <= 0) return;
+        Ground(Kind.Circle, at, 1.0f, own + t * .25f, own, 0, u, .85f * on); Winding(at, at + Vector3.up * 1.0f, own, t * .6f, .75f * on * S(.1f, .5f, u)); Haze(hand, .16f + .26f * u, own + 4, .75f, .50f * on);
     }
 
     /// <summary>Petals open flat around the feet. a: 0..1.</summary>

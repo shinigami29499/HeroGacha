@@ -38,12 +38,17 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- "need a help book for stuff like that. for now put class (movent logic, ...), state(combat, locked, target, ...), movement, status in it. can put more if u feel need to or redesign my suggestion as u see fit". With the interface lead; drawing first.
+- "fix issue that lin pull up char at end location instead or around her on start" (read: the pull-up should take those around her where she starts, not at where she ends). With the fight lead.
+- "movement animation shared same for all all character . animation fall into defined type I mention some special charac with diff animation will be defined as we developing the game, if not mention then use common". Design lead (animations) and fight lead (movement rules).
+- "each model should have . 2 basic attack animation. which both should share same keyfram timmer (like lin for now) each other skill should have 1 animation". With the design lead, code with the fight lead.
+- Knock and stun rules (six reactions, two immunities, gaps to close): [Design/REACTIONS.md](Design/REACTIONS.md). With the fight lead.
 - "return to light, the reviving need to channel longer 1s fix problem the the model fly too high above ground. hero landing need to last longer. some hero will have diff reviving animation, but time added up should be around 0.75 for landing all her defensive trigger skill. sangutay, unbroken vow will knock away enemy when triggered". With the fight lead.
 - "lin move. punch chain and kck chain -> fall under rising flame skill. should have same total time to finish animation, same damage. randomzied when doing rising flame. each movement keyframe should be same, so when being interrupt or attack would not cause balance, flying nee is animation for dash". With the fight lead.
 - "added lin ground marker for pull up phase. add small pull up aoe add aoe type: small, med, large". With the fight lead.
 - "celestia healing effet just need a holy vertical beam on target. no need a flower effect". With the fight lead.
 - "need better squirl instead of just 2d" (the fire swirl looks flat; picture `D:\AnimeArt\HeroGacha\work\fire-vfx\owner-swirl-flat-2026-12-27.png`). With the fight lead, part of the fire effects.
-- "fix lin running motion. head tit down a bit like a boxing master. need to kee head down" (reference, never into Git: `D:\AnimeArt\HeroGacha\work\lin-run\owner-head-down-2026-12-27.png`). With the design lead.
+- "fix lin running motion. head tit down a bit like a boxing master. need to kee head down" (reference, never into Git: `D:\AnimeArt\HeroGacha\work\lin-run\owner-head-down-2026-12-27.png`). With the design lead. READY `2c5c9ea` (`claude/dazzling-noyce-362a2c`), untested; the owner still needs a picture or film.
 - Role movement and locking (speeds, warrior and assassin dashes): the owner's words in [Design/MOVEMENT.md](Design/MOVEMENT.md). With the fight lead.
 - Demo playground, glass tooltips, small card: owner picked A; READY `76573f3` (holds fight `0b1b2d7`), with the test lead, untested.
 - "remove counter text when counter is triggered" (the word "Counter" over the fighter). With the fight lead.
@@ -80,6 +85,6 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 - The general form of these working rules lies in `E:\Project\agent-workflow`, pushed on 27 December to the private repository https://github.com/shinigami29499/agent-workflow (`50331f7`). `gh` is signed in on this PC.
 - Backup of the signing key, the address and `Assets/Moves`: `I:\My Drive\HeroGacha private`, 42 files compared on 27 December. A new PC: `RECOVERY.md`.
-- Uncommitted in the main folder and not ours to commit: `Fight.unity`, `Arena.asset`, two `loop.mp4.meta`, `ProjectSettings`, `Packages` (written by Unity and the owner's AI assistant package), `AGENTS.md`, `CLAUDE_GLOBAL.md`, `HEROGACHA_*.md`, `SESSIONS_HANDOVER.md` (older handover, replaced by this file).
+- Uncommitted in the main folder and not ours to commit: `Fight.unity`, `Arena.asset`, two `loop.mp4.meta`, `ProjectSettings`, `Packages` (written by Unity and the owner's AI assistant package), `CLAUDE_GLOBAL.md`, `SESSIONS_HANDOVER.md` (older handover, replaced by this file). `AGENTS.md` is in Git now and only points to these rules; the older agent files with their own process were moved to `D:\AnimeArt\HeroGacha\work\old-agent-files\`.
 - Google Flow of the owner: Lin https://flow.google.com/project/b0e369c4-da02-4686-861a-f22f0532fd7b, Celestia https://flow.google.com/project/c134984d-1c1c-4865-9231-81080d6e3440. 245 credits left; using them needs the owner's yes.
 - Do not touch: the old cloudflared service of this PC, existing DNS records, ShinigaCim, the signing key.

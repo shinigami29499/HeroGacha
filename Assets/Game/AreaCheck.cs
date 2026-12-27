@@ -27,9 +27,15 @@ public static class AreaCheck
             }
             bool ok = id > 0 && Mathf.Abs(inner - core) < .01f && Mathf.Abs(wide / reach - 1) <= Off && off < .12f && (lasts || hit > 0 && full > 0 && Mathf.Abs(full - hit) <= Late); log.WriteLine($"areas, {name}: {(id > 0 ? "seen" : "missing")}, reach {wide:0.00} of {reach:0.00} m{(core > 0 ? $", its inner area {inner:0.00} of {core:0.00} m" : "")}, {off * 100:0} cm off its place{(lasts ? "" : $", touches the edge {(full - hit) * 1000:0} ms after the blow")} {Say(ok)}"); while (Areas.Live > 0 && Time.time - begun < 9) { foreach (var f in Fighter.All) f.Leave(1); yield return null; }
         }
+        // The pull before the slam: its own small mark, there before the first one leaves the floor.
+        IEnumerator Seen_(string name, Areas.Add add, float reach, Func<Vector3> place)
+        {
+            int id = 0; for (float begun = Time.time; id == 0 && Time.time - begun < 1;) { foreach (var f in Fighter.All) f.Leave(1); yield return new WaitForEndOfFrame(); id = Areas.Newest(Areas.Kind.Attack, add); }
+            bool early = true; foreach (var f in Fighter.All) early &= !f.Swept; var (at, r) = Areas.Where(id); var d = at - place(); d.y = 0; log.WriteLine($"areas, {name}: {(id > 0 ? "seen" : "missing")}, reach {r:0.00} of {reach:0.00} m, {d.magnitude * 100:0} cm off its place, before anybody is pulled up {Say(id > 0 && early && Mathf.Abs(r / reach - 1) <= Off && d.magnitude < .12f)}");
+        }
         bool Free(Hero h) => h && h.Alive && !h.Casting && !h.Safe && !h.Stunned && !h.Firm && !h.Striking; Hero one = null, light = null;
         for (int i = 0; i < 300 && !one; i++) { foreach (var f in Fighter.All) f.Leave(1); one = Hero.Team.Find(h => Free(h) && h.job == Job.Warrior); yield return null; }
-        if (one) { int slams = Hero.Slams; one.Show(5); yield return Watch("Dragon Flame", Areas.Kind.Attack, Areas.Add.Dragons, Glossary.Rule("CycloneWide"), () => one.Eye, () => Hero.Slams > slams, false, Hero.Inner); } else log.WriteLine("areas: nobody was free for Dragon Flame, not judged");
+        if (one) { int slams = Hero.Slams; one.Show(5); yield return Seen_("the pull of Dragon Flame", Areas.Add.Pull, Glossary.Rule("PullWide"), () => one.Begin); yield return Watch("Dragon Flame", Areas.Kind.Attack, Areas.Add.Dragons, Glossary.Rule("CycloneWide"), () => one.Eye, () => Hero.Slams > slams, false, Hero.Inner); } else log.WriteLine("areas: nobody was free for Dragon Flame, not judged");
         for (int i = 0; i < 300 && !light; i++) { foreach (var f in Fighter.All) f.Leave(1); light = Hero.Team.Find(h => Free(h) && h.job == Job.Healer); yield return null; }
         if (light) { light.Pray(false); float began = Time.time; yield return Watch("Sanctuary", Areas.Kind.Help, Areas.Add.Petals, Celeste.SanctuaryTouch, () => Nearest(Areas.Where(Areas.Newest(Areas.Kind.Help, Areas.Add.Petals)).at), () => Time.time - began > 1, true); } else log.WriteLine("areas: nobody was free for Sanctuary, not judged");
         static Vector3 Nearest(Vector3 at) { var best = Vector3.one * 99; foreach (var h in Hero.Team) if (h.Sheltered && Flat(h.transform.position - at).sqrMagnitude < Flat(best - at).sqrMagnitude) best = h.transform.position; return best; }
