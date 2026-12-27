@@ -6,7 +6,29 @@
 - **Result:** this file. Read from the committed code of `claude/rules-30db51` (`270af2d`). Nothing run or played. The fight team's uncommitted edits there do not change the attack chains.
 - **Next step:** design lead picks what to do first.
 
-# Moves of every hero
+# Movement: one common set for all heroes
+
+> "movement animation shared same for all all character . animation fall into defined type I mention some special charac with diff animation will be defined as we developing the game, if not mention then use common" (owner, 27 December 2026)
+
+Types and speeds: `Design/MOVEMENT.md`, `Pace` (metres a second). Enemies and heroes use the same move list. Own animations only where the owner names them: **Lin's flying knee as her dash, Lin's head-down run.**
+
+| Type | Speed | Who uses it now | Common animation today | Missing |
+| --- | --- | --- | --- | --- |
+| Walk low | 1.1 | nobody | one walk made in code (`Runner.cs`), steps follow the speed | nothing to animate; not seen at this speed |
+| Walk medium | 1.7 | support in combat | same walk | nothing, if one walk for the three speeds is enough |
+| Walk fast | 2.2 | support out of combat | same walk | same |
+| Run low | 3.6 | warrior in combat | one run from the recording (`Lin Fast Run`), adjusted in code, steps follow the speed | nothing, if one run for the three speeds is enough |
+| Run medium | 5 | warrior out of combat, assassin in combat | same run | same |
+| Run fast | 6.6 | assassin out of combat | same run | same |
+| Dash | 10 | warrior, assassin | **two different things:** the warrior's dash to a blow has own key poses (crouch, low run, brake; `HeroRush.cs`); the assassin's dash and the way behind a target only play the run | one common dash for all, from the `HeroRush.cs` poses (key poses in code) |
+| Dash, Lin's own | | Lin | flying knee `hit7`, today only after a long run (also blow 3 of her punch chain) | use it as her dash (wish B, fight lead) |
+| Teleport | 40 | nobody by this name; the assassin's ultimate jumps at once with an effect | **none** | one common vanish and arrive (key poses in code plus effect) |
+
+- Own run of Lin: the head-down posture (commit `2c5c9ea`), on the common run. Not seen in Unity.
+- Not a type in `MOVEMENT.md`, already common: feet that step in the stance (`Footwork.cs`).
+- None of the missing ones needs a new recording.
+
+# Attacks and skills of every hero
 
 ## How an animation is made today
 
@@ -107,5 +129,6 @@ Her staff poses for the fight body are on the design side (`claude/celeste-model
 4. Lin: own poses for the two counters and Dragon Flame.
 5. Triggers without a pose (Unbroken Vow, dome burst), if the owner counts them.
 6. Drafts: when the owner designs them.
+7. Movement: common dash, then teleport when something uses it (fight team files).
 
 Files: `Poses.cs`, `Hero.cs`, `HolyHero.cs`, `HeroCounter.cs` belong to the fight team.
