@@ -23,3 +23,5 @@ Worker of the Design team lead. Branch `claude/angry-moser-adf22d` (holds a merg
 Work copy for files Git does not take: `D:\AnimeArt\HeroGacha\work\celeste-staff\`.
 - start: merged model branch, wrote face check; commit f4bd4cb; result: check too slow, no numbers; next: vectorise.
 - resumed: log rule read (bcc1ed6); half done: `Tools/celeste_faces.py` (`_cover`); next: vectorise, measure before.
+- measure before (D:\AnimeArt\HeroGacha\work\celeste-staff\faces-before.txt): 4746 moments, staff covers face in 3899, hands in 130; next: fix in play_moves.py.
+- first fix in Tools/play_moves.py (clear_face, clear_hand), check re-poses per view; WIP commit; after-run in faces-after.txt; next: tune until 0, then same in HealerBody.cs.
