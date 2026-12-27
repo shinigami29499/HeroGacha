@@ -70,8 +70,9 @@ public partial class Hud
         {
             var h = Hero.Team[i]; var b = new Block { who = h }; blocks.Add(b); b.at = At(row, i * (w + gap), 0, w, high); var e = Element(h.Kit); bool light = e.sign == "light"; Color own = light ? new Color(1, .87f, .54f) : new Color(1, .54f, .17f);
             var face = At(b.at, 0, 0, fw, high); places["face" + i] = face; var look = Portrait(h.Kit, i, fw / high); if (look.old) Flat(At(face, 0, 0, fw, high), new Color(.46f, .15f, .13f)).Round(10).Foot(new Color(.10f, .04f, .07f));
-            b.face = Draw(At(face, 0, 0, fw, high), look, Color.white).Round(10); Flat(At(face, 0, 0, fw, 76), A(Night, .75f)).Round(10).Foot(A(Night, 0)).free = true; Flat(At(face, 0, high - 112, fw, 112), A(Night, 0)).Foot(A(Night, .97f)).Round(10).free = true; Edge(face, 9, e.strip);
-            Number(At(face, 20, 12, 40, 32), (i + 1).ToString(), White); Word(At(face, 20, high - 42, 90, 32), h.Kit.hero, h.Kit.hero.Length > 5 ? 21 : 27, White, thick: true); for (int k = 0; k < 2; k++) { var chip = At(face, 18 + k * 42, high - 82, 38, 38); Flat(At(chip, 0, 0, 38, 38), A(Night, .80f)).Round(7); Sign(At(chip, 4, 4, 30, 30), k == 0 ? Names[(int)h.job] : e.sign, k == 0 ? White : e.tone); }
+            b.face = Draw(At(face, 0, 0, fw, high), look, Color.white).Round(10); Flat(At(face, 0, high - 76, fw, 76), A(Night, 0)).Foot(A(Night, .95f)).Round(10).free = true;
+            // Owner, 27 December 2026: no number. The class sign on a tab in the colour of the element, the name in the middle over a line of the same colour.
+            var tab = At(face, 0, 0, 30, 34); Flat(tab, e.strip).Round(8); Sign(At(tab, 4, 6, 22, 22), Names[(int)h.job], Ink); Word(At(face, 0, high - 40, fw, 32), h.Kit.hero, h.Kit.hero.Length > 5 ? 22 : 27, White, TextAnchor.MiddleCenter, true); Flat(At(face, 22, high - 8, fw - 44, 4), e.strip);
             b.line = Flat(At(face, 0, 0, fw, high), White).Round(10); b.line.line = 3; b.fallen = Word(At(face, 0, 54, fw, 38), "DOWN", 28, White, TextAnchor.MiddleCenter, true); b.fallen.enabled = false; OnTap(Flat(At(face, 0, 0, fw, high), Clear), () => Hero.One = h.Alive ? h : Hero.One);
             b.health = Number(At(b.at, right, 1, 90, 24), "", White); b.most = Word(At(b.at, right + 54, 4, 70, 22), "/" + Mathf.RoundToInt(h.maxHealth), 18, Dim); b.magic = Number(At(b.at, w - 80, 6, 80, 18), "", Sky, 1);
             Flat(At(b.at, right, 30, rest, 13), A(Night, .92f)); b.late = Flat(At(b.at, right, 30, rest, 13), new Color(1, .42f, .36f)); b.life = Flat(At(b.at, right, 30, rest, 13), new Color(.45f, .95f, .42f)).Far(new Color(.22f, .86f, .66f)); b.toll = Segments(b.at, right, 30, rest, 13); b.sheen = Sheened(b.at, right, 30, rest, 13);
@@ -158,14 +159,16 @@ public partial class Hud
     // ---------------------------------------------------------------- press and hold
 
     /// <summary>The panel with an explanation: a sign, a name, a text. The page of the hero and the fight each have one.</summary>
-    class Pane { public RectTransform at; public CanvasGroup fade; public Slab line, disc, sign; public Text name, clock; public Prose usual, thick; public Hud hud; public bool open; public Func<string> time;
+    class Pane { public RectTransform at; public CanvasGroup fade; public Slab line, disc, sign, behind; public Text name, clock; public Prose usual, thick; public Hud hud; public bool open; public Func<string> time;
         public const float Wide = 470, Side = 26;
         public Vector2 Say(string title, Rect part, Color tone, Passage t, string right = "") { name.text = title; name.color = line.color = disc.color = tone; clock.text = right; sign.part = part; sign.SetVerticesDirty(); usual.Say(t, hud.plain, false); thick.Say(t, hud.heavy, true); return new Vector2(Wide, 82 + t.high + 22); } }
     Pane NewPane(Transform on)
     {
         const float w = Pane.Wide, side = Pane.Side; var p = At(on, 0, 0, w, 200); var n = new Pane { at = p, hud = this, fade = p.gameObject.AddComponent<CanvasGroup>() }; n.fade.blocksRaycasts = false; n.fade.alpha = 0;
         Slab Fill_(Color c, float drop = 0) { var f = Whole(p, "Plate"); f.offsetMin = f.offsetMax = new Vector2(0, -drop); return Flat(f, c).Round(14); }
-        Fill_(new Color(0, 0, .03f, .75f), 6).Soft(34); Fill_(new Color(.085f, .08f, .13f)); n.line = Fill_(White).Line(2.5f); n.disc = Flat(At(p, side - 3, 17, 54, 54), White).Cut(27); n.sign = Sign(At(p, side + 10, 30, 28, 28), "", new Color(.085f, .08f, .13f)); n.name = Word(At(p, side + 62, 20, w - side * 2 - 62, 48), "", 29, White, thick: true, dark: false); n.clock = Word(At(p, w - side - 120, 20, 120, 48), "", 24, Dim, TextAnchor.MiddleRight, dark: false);
+        // Frosted glass (owner, 27 December 2026): the soft picture of what lies behind, a smoke tint, a little light from above, a thin bright rim and the colour of the word along the upper edge.
+        Fill_(new Color(0, 0, .03f, .75f), 6).Soft(34); n.behind = Draw(Whole(p, "Behind"), null, new Rect(0, 0, 1, 1), Color.white).Round(14); n.behind.enabled = false; Fill_(new Color(.07f, .078f, .13f, on == fight ? .7f : .92f));
+        var sheen = At(p, 0, 0, w, 90); sheen.anchorMax = new Vector2(1, 1); sheen.sizeDelta = new Vector2(0, 90); Flat(sheen, A(Color.white, .12f)).Foot(A(Color.white, 0)).Round(14); Fill_(A(Color.white, .45f)).Line(2); n.line = Flat(At(p, 14, 0, w * .4f, 3), White); n.disc = Flat(At(p, side - 3, 17, 54, 54), White).Cut(27); n.sign = Sign(At(p, side + 10, 30, 28, 28), "", new Color(.085f, .08f, .13f)); n.name = Word(At(p, side + 62, 20, w - side * 2 - 62, 48), "", 29, White, thick: true, dark: false); n.clock = Word(At(p, w - side - 120, 20, 120, 48), "", 24, Dim, TextAnchor.MiddleRight, dark: false);
         n.usual = At(p, side, 82, w - 2 * side, 10).gameObject.AddComponent<Prose>(); n.thick = At(p, side, 82, w - 2 * side, 10).gameObject.AddComponent<Prose>(); n.usual.raycastTarget = n.thick.raycastTarget = false; p.gameObject.SetActive(false); return n;
     }
 
@@ -178,7 +181,14 @@ public partial class Hud
     void Tell(Rect word, Vector2 screen, string title, Rect sign, Color tone, string text, Kit kit, string right, Func<string> time)
     {
         told ??= NewPane(fight); const float w = Pane.Wide - 2 * Pane.Side; var t = Passage.Lay(text, kit, w, 22, Prose.Ruler(plain, heavy, glass.scaleFactor), flat: true); var size = told.Say(title, sign, tone, t, right); told.time = time;
-        var at = Hint.Beside(Hint.Shrink(new Rect(0, 0, fight.rect.width, fight.rect.height)), size, OnFight(screen), word); told.at.sizeDelta = size; told.at.anchoredPosition = new Vector2(at.x, -at.y); told.at.gameObject.SetActive(true); told.open = true; telling = title;
+        var at = Hint.Beside(Hint.Shrink(new Rect(0, 0, fight.rect.width, fight.rect.height)), size, OnFight(screen), word); told.at.sizeDelta = size; told.at.anchoredPosition = new Vector2(at.x, -at.y); told.at.gameObject.SetActive(true); Glaze(!told.open); told.open = true; telling = title;
+    }
+    RenderTexture frost;
+    /// <summary>What the glass of the explanation shows: the soft fight where the panel lies now. A new picture only when it opens.</summary>
+    void Glaze(bool fresh)
+    {
+        if (fresh || !frost) Snap(ref frost, "Frost", 3); var pane = told.behind; pane.enabled = frost; if (!frost) return;
+        var r = told.at.rect; Vector3 a = told.at.TransformPoint(r.min), b = told.at.TransformPoint(r.max); pane.picture = frost; pane.part = Rect.MinMaxRect(a.x / Screen.width, a.y / Screen.height, b.x / Screen.width, b.y / Screen.height); pane.SetAllDirty();
     }
     void Hush() { if (told != null) told.open = false; telling = ""; }
 

@@ -7,12 +7,12 @@ using UnityEngine.Rendering;
 [DefaultExecutionOrder(510)]          // after the bodies stand, after the camera
 public class Holy : MonoBehaviour
 {
-    public const float Swift = 11, Carry = .55f, Opening = 1.05f;          // metres a second of a bolt; seconds the small heal flies, its flower stands
-    enum Kind { Bolt, Hit, Mote, Flower, Shine, Sanctuary, Vow, Return, Grace, Blessed, Barrier, Cleanse }
+    public const float Swift = 11, Carry = HolyArt.RayLands, Opening = 1.05f;          // metres a second of a bolt; seconds until the beam or the small heal arrives, its flower stands
+    enum Kind { Bolt, Hit, Mote, Ray, Flower, Shine, Sanctuary, Vow, Return, Grace, Blessed, Barrier, Cleanse }
 
     class Act
     {
-        public Kind kind; public Fighter who; public Transform mark; public bool tied; public Vector3 from, at, way, goal; public float own, t, life, struck, blessing; public int line, shed; public System.Action<Fighter> then;
+        public Kind kind; public Fighter who, by; public Transform mark; public bool tied; public Vector3 from, at, way, goal; public float own, t, life, struck, blessing; public int line, shed; public System.Action<Fighter> then;
     }
 
     static Holy one; readonly List<Act> acts = new(); readonly Stack<Act> spare = new(); static float seed;
@@ -21,7 +21,7 @@ public class Holy : MonoBehaviour
 
     /// <summary>For the checks: how many effects play now, how large the last picture's mesh was.</summary>
     public static int Playing => one ? one.acts.Count : 0;
-    public static int Corners { get; private set; }
+    public static int Corners { get; private set; } public static int Rays;          // Rays: beams thrown so far
 
     /// <summary>Loads shader and mesh. Every effect does it by itself; calling it early keeps the first one from stopping the game for a moment.</summary>
     public static Holy Ready()
@@ -35,7 +35,7 @@ public class Holy : MonoBehaviour
 
     static Act Start_(Kind kind, Fighter who, float life)
     {
-        var h = Ready(); var a = h.spare.Count > 0 ? h.spare.Pop() : new Act(); a.kind = kind; a.who = who; a.tied = who; a.mark = null; a.at = who ? who.Drawn : Vector3.zero; a.from = a.way = Vector3.zero;
+        var h = Ready(); var a = h.spare.Count > 0 ? h.spare.Pop() : new Act(); a.kind = kind; a.who = who; a.by = null; a.tied = who; a.mark = null; a.at = who ? who.Drawn : Vector3.zero; a.from = a.way = Vector3.zero;
         a.own = seed = (seed + 7.31f) % 60; a.t = a.struck = a.blessing = 0; a.life = life; a.line = a.shed = 0; a.then = null; h.acts.Add(a); return a;
     }
 
@@ -59,8 +59,11 @@ public class Holy : MonoBehaviour
     /// <summary>Only the burst of a bolt. away: where it flew.</summary>
     public static void Hit(Vector3 at, Vector3 away) { var a = Start_(Kind.Hit, null, HolyArt.HitTime); a.at = a.goal = at; a.goal.y = 0; a.way = away.sqrMagnitude > .001f ? away.normalized : Vector3.right; }
 
-    /// <summary>Third Light: a mote flies from the lantern to an ally and opens there as a flower, while a light from above shines on that one. healed: called when it arrives.</summary>
-    public static void Third(Vector3 from, Fighter ally, System.Action<Fighter> healed = null) { var a = Start_(Kind.Mote, ally, Carry); a.from = from; a.at = ally.Drawn; a.then = healed; Start_(Kind.Shine, ally, Carry - HolyArt.ShineLead + HolyArt.ShineTime); }
+    /// <summary>Third Light: a holy beam from her staff to an ally, where a flower opens, while a light from above shines on that one. On herself no beam, only a small light. healed: called when it arrives.</summary>
+    public static void Third(Fighter by, Fighter ally, System.Action<Fighter> healed = null)
+    {
+        var from = Lantern(by); bool ray = by != ally; var a = Start_(ray ? Kind.Ray : Kind.Mote, ally, ray ? HolyArt.RayTime : Carry); a.from = ray ? from - by.Drawn : from; a.goal = from; a.by = by; a.at = ally.Drawn; a.then = healed; if (ray) Rays++; Start_(Kind.Shine, ally, Carry - HolyArt.ShineLead + HolyArt.ShineTime);
+    }
 
     /// <summary>Sanctuary around one body. Call it for her and for the ally. seconds: how long it protects; it is seen a moment longer.</summary>
     public static void Sanctuary(Fighter who, float seconds) => Start_(Kind.Sanctuary, who, seconds + HolyArt.Linger);
@@ -105,7 +108,7 @@ public class Holy : MonoBehaviour
     public static void Clear() { if (!one) return; foreach (var a in one.acts) one.Give(a); one.acts.Clear(); }
 
     static Transform Bone(Fighter f, HumanBodyBones b) => f.GetComponent<Animator>().GetBoneTransform(b);
-    void Give(Act a) { a.who = null; a.mark = null; a.then = null; spare.Push(a); }
+    void Give(Act a) { a.who = a.by = null; a.mark = null; a.then = null; spare.Push(a); }
 
     // ---------------------------------------------------------------- one picture
 
@@ -151,6 +154,10 @@ public class Holy : MonoBehaviour
             case Kind.Mote:
                 HolyArt.Mote(a.from, a.at + up * .80f + near * .38f, a.own, u);
                 if (u >= 1) { var ally = a.who; var then = a.then; a.then = null; var f = Start_(Kind.Flower, ally, Opening); f.at = a.at; HolyArt.Scatter(a.at + up * .80f + near * .38f, up * .5f, 0, 3, 8, .55f, .22f); if (ally) then?.Invoke(ally); }
+                break;
+            case Kind.Ray:
+                if (a.by && a.by.Alive) a.goal = a.by.Drawn + a.from; HolyArt.Ray(a.goal, a.at + Chest, a.own, a.t);          // it stays with both of them while they walk
+                if (Passed(a, 0, Carry)) { var ally = a.who; var then = a.then; a.then = null; var f = Start_(Kind.Flower, ally, Opening); f.at = a.at; HolyArt.Scatter(a.at + up * .80f + near * .38f, (a.at + Chest - a.goal).normalized * 1.2f, 0, 4, 8, .55f, .22f); if (ally) then?.Invoke(ally); }
                 break;
             case Kind.Flower: HolyArt.Flower(a.at + up * .80f + near * .38f, (near + up * .5f).normalized, .46f, a.own, u); break;
             case Kind.Shine: if (Passed(a, 0, Carry)) HolyArt.Scatter(a.at + up * 1.9f, up * -.3f, 2, 4, 5, .35f, .32f, 1.2f); HolyArt.Shine(a.at, a.own, a.t - Carry + HolyArt.ShineLead); break;
