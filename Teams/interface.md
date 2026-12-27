@@ -92,3 +92,8 @@ In code: `Slab.Round` cuts the corner, `Slab.Capsule` keeps it round. A new long
 - Help book on (layout A, one column) with the shader clip fix (228f404). Tested outside Unity by the other worker: pass. Unity booking asked from the release lead. Not yet in `main`.
 - 28 December: playground panel fixed (owner picture; 731407c) and list buttons act on finger up (6ce20c9), both joined. First Unity run failed on a one-frame flash in "menu to the notes", fix dbf5691 (unproven). Release lead has the turn for e66a22c / 6ce20c9. Screens not yet seen in Unity.
 - Owner on the playground list drawing (28 December): "no need last ember / skill must be seen when swapping other tab / defense should only show base, block or evade / can stack tab under tab like current if can. just do not let it overflow. can combine pose and reaction? / add some fixed icon per common action, like action, defense, movement tab / pose and reaction can be fixed number of act for all char". Redraw with ui-pages; not built until approved.
+
+## Where it stands, 28 December 05:35 (owner: stop at 6:00)
+- Branch `claude/interface-e197ac`: help book (layout A, one column), Slab clipping, playground panel fix, list buttons on finger up, screen check for help and playground (a21c741). Compiles. NOT in `main`, not READY: help book and playground never opened in Unity. Next step: book a run of `touch "buttons and menus"` with the release lead, read the pictures, then READY.
+- Playground list redesign: drawing only (`D:\AnimeArt\HeroGacha\interface\pictures\playground-draft-*.png`, 02:16). Owner's changes (above) being redrawn by ui-pages. Next step: owner approves the drawing, then build; missing moves go to the fight team.
+- "Status and hits" help chapter: waits for the fight lead.
