@@ -19,3 +19,4 @@
 - 28 Dec 2026: card spacing closed (A Defence fits at first view), Playground button sign is fist; drawn outside Unity.
 - 28 Dec 2026: one column, layout A on, B gone; drawn outside Unity.
 - 28 Dec 2026: Slab.shader clips to RectMask2D (test fail); HLSL compiled with d3dcompiler and stand-in includes, not run in Unity.
+- 28 Dec 2026: Playground panel: keys full height over a line, fade + "More below" at cut edges, off keys flat grey; faded hits were the shared Free() rule. Drawn outside Unity (work\ui-pages\playground-*.png), not run in Unity.
