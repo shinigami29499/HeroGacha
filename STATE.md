@@ -38,6 +38,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- "lin dom lin body animation change: refer this motion. like from standing then like that. dom should be smaller ulti mate remove the swirling and pull up effect. dom spear should not create cradle and lower ground". Motion: `D:\AnimeArt\HeroGacha\work\lin-dome\` (Mixamo, never in Git). Read as: dome pose from standing into that crouch block, smaller dome; ultimate loses both the swirl and the pulling up of enemies; the spear strike leaves no crater. With the fight lead (design helps). The earlier pull-up place bug and marker are dropped with it.
 - "also team lead need to take more responsible. don't ask my perms for obvious stuff anymore. like no need to ask me to create a member for their task". Done in the rules.
 - "each core team should have their own tester, like a main tester team should only test for compatibily (this could even fall into realease apk team) like if problem can affect other team they they go ask that team". Done in the rules.
 - "i see some team leader is doing too much without assignig task to their member": fight and interface leads told to put up cards for two standing workers each; the owner clicks them in the lead's session.
