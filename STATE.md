@@ -4,6 +4,7 @@ Written by the main session only, kept true all the time. Last change: 27 Decemb
 
 ## Next step
 
+0. Unity closed about 21:50 during `touch` (the program ended with the restart of the main session, exit 4); the test lead was told to start it again and run all four tests.
 1. The test team lead (local_7a698b2b-ecad-45ca-8cbc-7bb147924780, note `Teams/test.md` on its branch) is testing `main` `64d09d6`: fight `bf0a3c0` and interface `8855d41`, not pushed. It builds, runs the four tests, commits the `.meta` files of Lin's squares, pushes on a pass and updates START.md and ASSETS.md with the texts below. It then tells the Celeste staff worker that Blender is free again.
 2. Its report: pass, order APK 1.3 from the release lead; fail, the lines go to the area's lead.
 
@@ -37,6 +38,7 @@ Closed on 27 December, work joined into the leads' branches: Celeste and effects
 
 ## Open wishes of the owner
 
+- Fire effects: "I want all fire vfx better. can u cook sth like this https://www.youtube.com/shorts/T1U6ZH0RpDk like that just an example of my detail for vfx. not that I want to change our current skill". Picture of today: `D:\AnimeArt\HeroGacha\work\fire-vfx\owner-now-2026-12-27.png`. With the fight lead: one effect first, shown to the owner, then the rest.
 - Bug: "celeste card not start animated instantly on menu open". With the interface lead, being fixed (`HudFilm.cs`).
 - Fire Dome: "lin fire dom now no longer aaply damage when time run out". Time over: no punch, no damage, it closes softly. Broken by hits: the blast with 2 burn stacks stays. Rounds reached before and after are measured. With the fight lead.
 - Free camera: "allow screen drag to tempori disabled auto camera and move by user wannted direction". Built, untested.
