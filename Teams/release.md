@@ -71,7 +71,7 @@ A `WRONG` line about movement or stats of a class other than assassin, warrior o
 ### Patch note lines waiting for 1.3 (from the teams)
 
 Interface, with `db2b0fc`:
-- Heroes: Lin, Dragon Flame: pulls enemies up, knocks down at the centre of the landing and knocks away around it. Celeste is now called Celestia.
+- Heroes: (Dragon Flame line: drop it once `claude/lin-dome` `5e673d1` is in, pull, swirl and leap stun are removed; take the fight team's line then). Celeste is now called Celestia.
 - Screens: Playground buttons are no longer cut off. Help book: classes, combat states, movement and defence. Playground: try a hero's skills and moves on dummies. Skill explanations open on a frosted dark panel. Small hero cards in the fight show the class sign and name, no number.
 
 ## What to know before the first join (28 December, 00:40)
