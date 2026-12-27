@@ -1,6 +1,6 @@
 # Release lead
 
-Held by: local_7d82a21d-3bea-4bc0-a823-d90fd629ab12 (Claude Code, Release lead, the id as in `STATE.md`), since 27 December 2026; the same session since it started as `apk`.
+Held by: orca_session_id:461d3576-d55e-4083-ae17-dacbd91b8e96 (Claude Code session fcaffacd-561d-4b55-9ba1-6134700ab337, Release lead), since 28 December 2026, from local_7d82a21d-3bea-4bc0-a823-d90fd629ab12. Stands by: no go from the owner yet.
 
 Note of 28 December 2026, 00:40.
 
