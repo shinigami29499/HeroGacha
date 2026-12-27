@@ -24,7 +24,8 @@
 # states Combat states
 ## Target | hunt
 - [on:Means:] the one enemy a fighter goes for
-- [on:Locked:] picks a target among those it is locked with
+- [on:Locked:] warriors and assassins pick from those in their lock
+- [on:Forced close:] a ranged fighter goes for whoever holds it
 
 ## Lock | lock
 - [on:Who:] a melee fighter locks its target up close
@@ -94,10 +95,11 @@
 ## Invulnerable | wall
 - [on:Means:] cannot be damaged
 - [on:Lin and Celestia:] while using an [ultimate:ultimate]
+- [on:Unbroken Vow:] Celestia, for a moment
 
 ## Immune | lock
 - [on:Means:] not affected by the named effect
-- [on:Inside Fire Dome:] no [push:push back], no [down:knockdown]
+- [on:Inside Fire Dome:] no [down:knockdown]; blows the dome stops never push
 - [on:Under Sanctuary:] no [push:push back], no [down:knockdown]
 - [on:Stun:] [stun:stun] still works
 
