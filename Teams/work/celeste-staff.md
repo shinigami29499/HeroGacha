@@ -1,12 +1,14 @@
 # Work note: Celestia's staff never covers her face
 
+Held by: local_85b6ad3b-ec0a-49da-95af-45fa5af60dcd, since 27 December 2026, 20:00 (about)
+
 Worker of the Design team lead. Branch `claude/angry-moser-adf22d`. Files Git does not take: `D:\AnimeArt\HeroGacha\work\celeste-staff\`. She is called Celestia in texts; folder and code names stay.
 
 ## Task
 Owner: "Fix staff first. The staff no longer crosses the face; then you see a new film". Neither staff, staff head nor hands may cover her face as the game camera sees it, in every move and between poses. Change nothing else; hands stay on the staff, staff stays out of body and cape, hit times unchanged. Blender tools and `Healer*.cs`. Film to `D:\AnimeArt\HeroGacha\celeste\model\`, show the owner, report READY with crossing counts before/after. No Unity, no merge into main, no push.
 
 ## Status
-Since 27 December 2026, evening: going on (owner: "yes, carry on"). Blender only after the lead passes on that the Unity test is done. Not finished.
+Waiting since 27 December 2026, 23:00: no Blender until the test lead says it is free (guess about 00:00). Not finished.
 
 ## Plan
 1. [x] Check that counts face crossings (`Tools/celeste_faces.py`, mode `faces`).
@@ -21,8 +23,8 @@ Since 27 December 2026, evening: going on (owner: "yes, carry on"). Blender only
 - C# compiles outside Unity, not played.
 
 ## Next step
-1. Make the angle search in `clear_face` fast, then run mode `faces` into `faces-after.txt`.
-2. Baseline for the "stuck" lines (staff in body): `Tools/play_moves.py` of f4bd4cb in place, run, restore.
+1. When Blender is free: run mode `faces` with `FACEQUICK=1` (6 views, prints PROGRESS lines) into `faces-after.txt`, tune `OFF_*` in `Tools/play_moves.py` and `Assets/Game/HealerBody.cs` together until 0.
+2. Then the full run (no FACEQUICK), and the baseline for the "stuck" lines (staff in body): `Tools/play_moves.py` of f4bd4cb in place, run, restore.
 3. Heal (hands high) and moves out of a walk are the worst places.
 
 ## Log (27 December 2026)
