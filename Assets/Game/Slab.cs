@@ -9,7 +9,7 @@ public class Slab : MaskableGraphic
 {
     public static Material Look;                      // Slab.shader, shared by all, so that they are drawn together
     public Texture picture; public Rect part = new(0, 0, 1, 1);
-    public float round, line, soft, grey;             // round: radius of the corners; line: only an outline of this width; soft: only a glow that reaches this far; grey: 1 = no colour
+    public float round, line, soft, grey;             // round: how much a corner is taken off (below 0: exactly so much, see Form); line: only an outline of this width; soft: only a glow that reaches this far; grey: 1 = no colour
     public bool free;                                 // foot keeps its own strength; otherwise it fades together with the colour
     public bool run;                                  // a light that runs around the outline (line: its width, soft: its glow); Hud turns it for all at once
     public bool painted;                              // the picture holds its colours as painted, not linear (Puppet.cs)
@@ -27,7 +27,15 @@ public class Slab : MaskableGraphic
     public Slab Far(Color c) { foot = c; way = 2; SetVerticesDirty(); return this; }
     /// <summary>The change to the colour of Foot or Far lies only between these two shares of the way, and is soft at both ends.</summary>
     public Slab Ramp(float from, float to) { start = from; stop = to; SetVerticesDirty(); return this; }
+    /// <summary>A plate with its corners off. No corner of the screen is curved (owner, 27 December 2026): they are all cut straight, only so far.</summary>
     public Slab Round(float r) { round = r; return this; }
+    const float Chamfer = 14;                         // no plate loses more of its corner than this
+    /// <summary>What the shader gets: the length of the cut, below 0. What was a small circle is now a diamond, a large one an eight-sided ring.</summary>
+    float Form(Vector2 half)
+    {
+        float min = Mathf.Min(half.x, half.y); if (round <= 0) return Mathf.Max(round, -min);
+        bool circle = round >= min - .5f && Mathf.Abs(half.x - half.y) < 1; return circle ? -(min <= 12 ? min : min * .58f) : -Mathf.Min(round, Mathf.Min(Chamfer, min * .7f));
+    }
     /// <summary>Corners cut off straight. Half the size of a square makes a diamond.</summary>
     public Slab Cut(float c) { round = -c; return this; }
     public Slab Line(float w) { line = w; return this; }
@@ -41,7 +49,7 @@ public class Slab : MaskableGraphic
         void Corner(float x, float y)
         {
             var v = UIVertex.simpleVert; var at = new Vector2(r.x + r.width * x + (x > .5f || x == w && w > 0 && x != 0 ? soft : -soft), r.y + r.height * y + (y > .5f || y == h && y != 0 ? soft : -soft));
-            v.position = at; v.color = way == 0 ? color : Color.Lerp(color, low, Share(way == 1 ? 1 - y : x)); v.uv0 = new Vector4(part.x + part.width * x, part.y + part.height * y, run ? 1 : 0, painted ? 1 : 0); v.uv1 = new Vector4(at.x - mid.x, at.y - mid.y, half.x, half.y); v.uv2 = new Vector4(Mathf.Min(round, Mathf.Min(half.x, half.y)), line, soft, grey); vh.AddVert(v);
+            v.position = at; v.color = way == 0 ? color : Color.Lerp(color, low, Share(way == 1 ? 1 - y : x)); v.uv0 = new Vector4(part.x + part.width * x, part.y + part.height * y, run ? 1 : 0, painted ? 1 : 0); v.uv1 = new Vector4(at.x - mid.x, at.y - mid.y, half.x, half.y); v.uv2 = new Vector4(Form(half), line, soft, grey); vh.AddVert(v);
         }
         float Share(float t) => stop > start ? Mathf.SmoothStep(0, 1, (t - start) / (stop - start)) : t;
         if (way > 0 && stop > start)
