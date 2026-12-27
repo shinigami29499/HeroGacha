@@ -26,8 +26,6 @@ public class Celeste
 
     /// <summary>The switch. On: she walks and never runs, leaves earlier, stays further behind the own warriors, shoots also with somebody at her heels, and strikes with the times of her staff.</summary>
     public static bool Staff;
-    /// <summary>Metres a second: her walk, and her walk in a hurry while somebody who is after her is nearer than Hurried metres.</summary>
-    public const float Walk = 1.7f, Hurry = 2.2f, Hurried = 4;
     /// <summary>Metres: so much more room she wants to every enemy, and so far she likes to stand behind the own warriors.</summary>
     public const float Early = 2, Behind = 3;
     /// <summary>Part of the full health Return to Light gives to one who stands. share: the health there is, of the full one.</summary>
