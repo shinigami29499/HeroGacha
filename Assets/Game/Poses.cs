@@ -12,12 +12,14 @@ public class Pose
     public Vector3 leadFoot = new(.35f, 0, -.05f), rearFoot = new(-.35f, 0, .08f);               // from the spot on the floor; free: from the hip joint
     public Vector3 leadKnee = new(1, 0, .25f), rearKnee = new(.7f, 0, .75f);
     public float leadHeel, rearHeel, leadFree, rearFree, open;                                    // degrees the heel is up (free foot: toes stretched); 1 = the foot is in the air; open: hands open instead of fists
+    // The healer only (HealerMoves.cs): where the head of her staff points; 1 = the free hand holds the staff too, so far above the other one (metres); 1 = she lies; 1 = the free hand has taken up the robe.
+    public Vector3 staff = new(.05f, 1, .02f); public float both, above, lying, hold;
 
     /// <summary>The same pose told from the other side: the other foot leads, the viewer stands on the other hand.</summary>
     public Pose Flipped()
     {
         static Vector3 N(Vector3 v) => new(v.x, v.y, -v.z);
-        return new Pose { hip = hip, pelvis = pelvis, turn = -turn, chest = chest, twist = -twist, roll = -roll, lead = N(rear), rear = N(lead), leadElbow = N(rearElbow), rearElbow = N(leadElbow), leadFoot = N(rearFoot), rearFoot = N(leadFoot), leadKnee = N(rearKnee), rearKnee = N(leadKnee), leadHeel = rearHeel, rearHeel = leadHeel, leadFree = rearFree, rearFree = leadFree, open = open };
+        return new Pose { hip = hip, pelvis = pelvis, turn = -turn, chest = chest, twist = -twist, roll = -roll, lead = N(rear), rear = N(lead), leadElbow = N(rearElbow), rearElbow = N(leadElbow), leadFoot = N(rearFoot), rearFoot = N(leadFoot), leadKnee = N(rearKnee), rearKnee = N(leadKnee), leadHeel = rearHeel, rearHeel = leadHeel, leadFree = rearFree, rearFree = leadFree, open = open, staff = N(staff), both = both, above = above, lying = lying, hold = hold };
     }
 
     /// <summary>A mixture; t over 1 goes past the second pose.</summary>
@@ -31,6 +33,7 @@ public class Pose
             lead = Arc(a.lead, b.lead), rear = Arc(a.rear, b.rear), leadElbow = V(a.leadElbow, b.leadElbow), rearElbow = V(a.rearElbow, b.rearElbow),
             leadFoot = V(a.leadFoot, b.leadFoot), rearFoot = V(a.rearFoot, b.rearFoot), leadKnee = V(a.leadKnee, b.leadKnee), rearKnee = V(a.rearKnee, b.rearKnee),
             leadHeel = F(a.leadHeel, b.leadHeel), rearHeel = F(a.rearHeel, b.rearHeel), leadFree = Mathf.Clamp01(F(a.leadFree, b.leadFree)), rearFree = Mathf.Clamp01(F(a.rearFree, b.rearFree)), open = Mathf.Clamp01(F(a.open, b.open)),
+            staff = V(a.staff, b.staff), both = Mathf.Clamp01(F(a.both, b.both)), above = F(a.above, b.above), lying = Mathf.Clamp01(F(a.lying, b.lying)), hold = Mathf.Clamp01(F(a.hold, b.hold)),
         };
     }
 }

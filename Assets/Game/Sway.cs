@@ -23,6 +23,7 @@ public class Sway : MonoBehaviour
     readonly List<Strand> strands = new();
     Transform hips, chest, head; Fighter fighter;
     Matrix4x4 before;
+    Cloth robe;                                       // set when she wears a cape: the long hair stays behind it
 
     static bool Hair(Transform t)
     {
@@ -36,6 +37,7 @@ public class Sway : MonoBehaviour
         hips = body.GetBoneTransform(HumanBodyBones.Hips); head = body.GetBoneTransform(HumanBodyBones.Head);
         chest = body.GetBoneTransform(HumanBodyBones.Neck); if (!chest) chest = head;
         Collect(hips);
+        var cloth = GetComponent<Cloth>(); foreach (var t in GetComponentsInChildren<Transform>()) if (t.name.StartsWith("Cloth_Cape_")) { robe = cloth; break; }
         before = transform.localToWorldMatrix;
     }
 
@@ -80,6 +82,15 @@ public class Sway : MonoBehaviour
 
     Vector3 Skull => head.position + head.up * .15f;
 
+    /// <summary>Behind the cape, wherever that hangs now.</summary>
+    static Vector3 Behind(Vector3 p, Vector3[] cape, Vector3 front, float h)
+    {
+        float back = float.PositiveInfinity;
+        foreach (var c in cape) { var rel = c - p; float deep = Vector3.Dot(rel, front); if ((rel - front * deep).sqrMagnitude < .0144f && deep < back) back = deep; }
+        float over = .045f - back;
+        return over > 0 && over < .22f ? p - front * (over * (1 - Mathf.Exp(-40 * h))) : p;
+    }
+
     void LateUpdate()
     {
         float dt = Mathf.Min(Time.deltaTime, 1 / 30f);
@@ -88,10 +99,17 @@ public class Sway : MonoBehaviour
         // Most of a dash is left behind, so the hair streams. When she flips to the other side it goes along, or it would end up in front of the face.
         float along = Vector3.Dot(before.GetColumn(2), transform.forward) < 0 ? 1 : .62f;
         // Running, the air pulls it back.
-        float rush = Mathf.Min(Mathf.Abs(transform.position.x - before.m03) / dt, 7) * 4.5f;
+        float rush = Mathf.Min(Mathf.Abs(transform.position.x - before.m03) / dt, 7) * (robe ? 1.6f : 4.5f);          // a walk does not make hair stream
         before = transform.localToWorldMatrix;
         int steps = Mathf.CeilToInt(dt * 120 - .01f); float h = dt / steps;
         Vector3 low = hips.position, spine = chest.position - low, skull = head.position + head.up * .09f, ahead = transform.forward, front = fighter ? fighter.Front : ahead;
+        // The healer: by the way her chest faces, not by the enemy (she turns her back to him when she hurries), and nothing of that once she lies.
+        float lies = 0; var cape = robe ? robe.Cape : null;
+        if (robe)
+        {
+            lies = Mathf.InverseLerp(.75f, .35f, spine.normalized.y);
+            var flat = Vector3.ProjectOnPlane(front, Vector3.up); if (flat.sqrMagnitude > .04f && lies <= 0) ahead = flat.normalized;
+        }
         foreach (var s in strands)
         {
             int n = s.bone.Length;
@@ -113,7 +131,7 @@ public class Sway : MonoBehaviour
                     var p = s.now[i];
                     // A breath of wind that runs down the strand.
                     float wind = Mathf.Sin(Time.time * 2.1f - i * .55f + s.beat) * .9f;
-                    var air = s.tail ? Vector3.down * 9.5f - ahead * (1.2f + wind + rush) : ahead * (-.25f * rush - wind * 1.6f) + Vector3.up * (.12f * rush);        // the cut already hangs
+                    var air = s.tail ? Vector3.down * 9.5f - ahead * ((1.2f + wind + rush) * (1 - lies)) : ahead * (-.25f * rush - wind * 1.6f) + Vector3.up * (.12f * rush);        // the cut already hangs
                     var next = p + Vector3.ClampMagnitude(p - s.last[i], .12f) * keep + air * (h * h);
                     // What the cut, the body and the bend limit move must not become speed, or the hair never comes to rest.
                     var free = next;
@@ -131,13 +149,14 @@ public class Sway : MonoBehaviour
                         // Back and shoulders: outside the trunk, and not in front of it.
                         float up = Mathf.Clamp01(Vector3.Dot(next - low, spine) / spine.sqrMagnitude);
                         off = next - (low + spine * up);
-                        if (up < 1) { float over = Vector3.Dot(off, front) + .04f; if (over > 0) next -= front * (over * (1 - Mathf.Exp(-30 * h))); }
+                        if (up < 1) { float over = Vector3.Dot(off, front) + (robe ? Mathf.Lerp(.21f, .12f, up) : .04f); if (over > 0) next -= front * (over * (1 - Mathf.Exp(-30 * h))); }
+                        if (cape != null) next = Behind(next, cape, front, h);
                         // Never across the face, and never standing up over the head: such a swing is stopped, its speed too.
                         off = next - head.position;
                         var stop = Vector3.zero;
                         if (off.y > -.45f) stop -= ahead * Mathf.Max(0, Vector3.Dot(off, ahead) + .06f);
                         stop.y -= Mathf.Max(0, off.y - .1f);
-                        stop *= 1 - Mathf.Exp(-60 * h); next += stop; free += stop;
+                        stop *= (1 - Mathf.Exp(-60 * h)) * (1 - lies); next += stop; free += stop;
                         off = next - (low + spine * up);
                         if (off.sqrMagnitude < .0169f) next += off.normalized * (.13f - off.magnitude);
                     }

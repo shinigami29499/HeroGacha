@@ -77,7 +77,8 @@ class Body:
         Between = lambda t: Frame(p["pelvis"] + (p["chest"] - p["pelvis"]) * t, p["turn"] + (p["twist"] - p["turn"]) * t)
         high = (p["hip"][1] + (.95 - p["hip"][1]) * .22 if s.low else p["hip"][1]) * s.leg; low = Frame(p["pelvis"], p["turn"]); s.hips = s.root + ahead * p["hip"][0] * s.leg + up * (high + s.ankle) - low @ s.socket
         for n, q in (("C_Hips", low), ("C_Spine", Between(.35)), ("C_Chest", Between(.7)), ("C_UpperChest", Between(1))): s.put(B_(n), q)
-        s.put(B_("C_Neck"), part_of(Between(1), .45)); s.put(B_("C_Head"), spin(up, min(25, max(-25, p["twist"] * .3))))        # she looks at the enemy
+        s.put(B_("C_Neck"), part_of(Between(1), .45)); t_ = p["twist"]; level = spin(up, max(t_ - 45, min(t_ + 45, min(28, max(-25, t_ * .4))))); lies = p.get("lying", 0); s.lying = lies          # she looks at the enemy, her head level
+        s.put(B_("C_Head"), level @ part_of(level.T @ Between(1), lies)); s.fell = 0; s.staff_way = unit(World(p["staff"])) if "staff" in p else None; s.hold_robe = p.get("hold", 0); s.grip = p.get("both", 0) * (1 - lies); s.gap = 0
         def Bend(a, b, c, goal, hint, back):
             A, x, y = s.at[a], np.linalg.norm(s.at[b] - s.at[a]), np.linalg.norm(s.at[c] - s.at[b]); way = goal - A; d = min(max(np.linalg.norm(way), abs(x - y) + .02), (x + y) * .998); way = unit(way) if np.linalg.norm(way) > 1e-3 else ahead
             hint = hint - way * (hint @ way); hint = unit(hint) if np.linalg.norm(hint) > 3e-3 else unit(near - way * (near @ way)); k = min(1, max(-1, (x * x + d * d - y * y) / (2 * x * d))); joint = way * k * x + hint * math.sqrt(1 - k * k) * x
@@ -87,13 +88,47 @@ class Body:
             sh, a, b, c = (B_(f"{side}_{n}") for n in ("Shoulder", "UpperArm", "LowerArm", "Hand")); way = World(p[hand]); s.put(sh, Between(1)); arm_ = s.at[a] - s.at[sh]; go = way.copy()
             if go[1] < 0: go = go - up * go[1] * .8
             go = go + unit(arm_) * .35; s.put(sh, part_of(between(arm_, go), .34 * min(1, np.linalg.norm(way))) @ s.D[sh])
-            now = np.linalg.norm(s.at[b] - s.at[a]) + np.linalg.norm(s.at[c] - s.at[b]); fore, line = Bend(a, b, c, s.at[a] + way * now, World(p[elbow]), vec(0, 0, -1)); s.put(c, fore @ line)
+            now = np.linalg.norm(s.at[b] - s.at[a]) + np.linalg.norm(s.at[c] - s.at[b]); goal = s.at[a] + way * now; hint = World(p[elbow])
+            if side == "R" and s.hold_robe > 0: goal = goal + (s.robe_point() - goal) * s.hold_robe
+            fore, line = Bend(a, b, c, goal, hint, vec(0, 0, -1)); s.put(c, fore @ line)
+            if s.staff_way is None: continue
+            if side == "L": s.staff_way = s.clear_face(s.at["Staff"], s.staff_way); s.regrip(side, s.staff_way, 1 - lies)
+            elif s.grip > 0:                                     # this hand holds the staff too: the palm comes onto the shaft and the fingers go round it
+                to = s.at["Staff"] + s.staff_way * p["above"]; off = s.palm(side); free_D = s.D[c].copy()
+                for _ in range(3):
+                    want = goal + (to - s.gripping(side, s.staff_way) @ off - goal) * s.grip; fore, line = Bend(a, b, c, want, hint, vec(0, 0, -1)); s.put(c, fore @ line); s.regrip(side, s.staff_way, s.grip)
+                s.gap = float(np.linalg.norm(s.at[c] + s.D[c] @ off - to)) * s.grip
         for side, w in (("L", "lead"), ("R", "rear")):
             a, b, c, t_ = (B_(f"{side}_{n}") for n in ("UpperLeg", "LowerLeg", "Foot", "ToeBase")); knee, heel, free, spot = p[w + "Knee"], p[w + "Heel"], p[w + "Free"], p[w + "Foot"]; hip = s.at[a].copy(); toes = World(vec(knee[0], 0, knee[2])); toes = toes if toes @ toes > .01 else ahead
             r = math.radians(max(0, heel)); level = look(toes, up); ground = s.root + World(spot) * s.leg + up * (s.ankle + math.sin(r) * s.foot) + level @ vec(0, 0, 1) * ((1 - math.cos(r)) * s.foot)
             shin, line = Bend(a, b, c, ground + (hip + World(spot) * s.leg - ground) * free, World(knee), vec(0, 0, 1)); stand = level @ spin((1, 0, 0), heel); hang = spin(shin @ vec(1, 0, 0), heel) @ shin @ line
             mixed = lambda q, h: q @ part_of(q.T @ h, free); s.put(c, mixed(stand, hang)); s.put(t_, mixed(level if heel > 0 else stand, hang))
         s.helpers()
+    def palm(s, side):
+        """From the wrist to the middle of the fist, in the standing hand."""
+        off = (J3["Staff"] - J3[B_("L_Hand")]) * s.size[B_("L_Hand")]; return off if side == "L" else off * vec(-1, 1, 1)
+    def gripping(s, side, way):
+        """The turn of a hand that holds the staff: the shaft runs across the palm, the thumb towards its head."""
+        b, c = B_(f"{side}_LowerArm"), B_(f"{side}_Hand")
+        def basis(f, w): w = unit(w); f = unit(f - w * (f @ w)); return np.stack([f, w, np.cross(f, w)], 1)
+        return basis(s.at[c] - s.at[b], way) @ basis(vec(-1 if side == "L" else 1, 0, 0), vec(0, 0, 1)).T
+    def regrip(s, side, way, much):
+        c = B_(f"{side}_Hand")
+        if much > 0: s.put(c, part_of(s.gripping(side, way) @ s.D[c].T, much) @ s.D[c])
+    def clear_face(s, hand, way):
+        """The head of the staff never stands before her face as the game's camera sees it: it leans aside as far as that needs."""
+        if s.lying > 0 or "Staff" not in s.size: return way
+        cam, head = unit(vec(.72, .69, .25)), s.at[B_("C_Head")] + s.D[B_("C_Head")] @ vec(0, .11, 0); top = STAFF_ENDS[1] * s.size["Staff"]
+        flat = lambda v: v - cam * (v @ cam)
+        for _ in range(4):
+            up_ = max(0, .02 - (hand + way * STAFF_ENDS[0] * s.size["Staff"])[1]) / max(.3, way[1])          # a staff that would go into the floor slides up in her fist
+            for k in (1., .8, .6):
+                q = hand + way * (top * k + up_); off = flat(q - head); need = CLEAR * (1 if k > .9 else .75) - np.linalg.norm(off)
+                if need > 0 and (q - head) @ cam > -.05: way = unit(way + unit(off + flat(vec(0, 0, .09))) * need / (top * k))
+        return way
+    def robe_point(s):
+        """Where her free hand takes hold of the robe when she hurries: the side of the front panel, lifted a little."""
+        h = B_("C_Hips"); return s.at[h] + s.D[h] @ (s.home["Cloth_Front_0_2"] - s.home[h]) + vec(0, .06, 0)
     def helpers(s):
         for k in "LR":
             for name, limb_, nxt, swing, twist, child in (("Deltoid", "UpperArm", "LowerArm", .5, .12, 0), ("ArmTop", "UpperArm", "LowerArm", 1, .45, 1), ("Elbow", "LowerArm", "Hand", .5, .5, 0), ("Hip", "UpperLeg", "LowerLeg", .5, .4, 0), ("Knee", "LowerLeg", "Foot", .5, .5, 0)):
@@ -152,23 +187,29 @@ class Sheet:
         all_ = [n.split("_") for n in BONES if n.startswith(f"Cloth_{name}_")]; s.name, s.C, s.R = name, 1 + max(int(q[2]) for q in all_), 1 + max(int(q[3]) for q in all_)
         s.bone = [[f"Cloth_{name}_{c}_{r}" for r in range(s.R)] for c in range(s.C)]; s.anchor = PARENT[s.bone[0][0]]; s.sleeve, s.cape = name.startswith("Sleeve"), name == "Cape"; s.ring = s.sleeve
         home = np.array([[body.home[b] for b in row] for row in s.bone]); s.rest = home - body.home[s.anchor]; s.down = np.linalg.norm(home[:, 1:] - home[:, :-1], axis=2)
-        s.side = np.linalg.norm(np.roll(home, -1, 0) - home, axis=2); s.hold, s.weight, s.along = (12, 10, .9) if s.sleeve else (16, 9, .96) if s.cape else (8, 13, .84); s.now = None
+        s.side = np.linalg.norm(np.roll(home, -1, 0) - home, axis=2); s.hold, s.weight, s.along = (9, 12, .9) if s.sleeve else (13, 11, .95) if s.cape else (5.5, 15, .84); s.now = None
         mid = (s.rest[:, 1:] * vec(1, 0, 1)); s.out = np.array([unit(q.mean(0) - vec(0, 0, 0 if s.cape else .0)) for q in mid])        # the side of the body on which a strip belongs
     def aim(s, body): return body.at[s.anchor] + s.rest @ body.D[s.anchor].T
     def limbs(s, body):
         A = body.at; k = s.name[-1]
-        if s.sleeve: return [(A[B_(f"{k}_LowerArm")], A[B_(f"{k}_Hand")], .036, .08), (A[B_("C_Hips")], A[B_("C_Neck")], .10, 0)]
+        if s.sleeve: return [(A[B_(f"{k}_LowerArm")], A[B_(f"{k}_Hand")], .036, .08), (A[B_("C_Hips")], A[B_("C_Neck")], .072, 0)]
         return []
     def move(s, body, dt, moved):
-        aim = s.aim(body)
+        raw = s.aim(body); aim = raw.copy(); aim[:, 1:, 1] = np.maximum(aim[:, 1:, 1], .035)            # never pulled under the floor
         if s.now is None: s.now, s.last = aim.copy(), aim.copy()
         s.now -= moved * (1 - s.along); s.last -= moved * (1 - s.along)
         for _ in range(2): s.step(body, aim, dt / 2)
+        if s.name == "Front" and getattr(body, "hold_robe", 0) > 0:                                        # the hand has the cloth: what hangs below goes along
+            h = B_("R_Hand"); d = (body.at[h] + body.D[h] @ body.palm("R") - s.now[0, 2]) * body.hold_robe; d = d * min(1, .09 / max(np.linalg.norm(d), 1e-9))          # a hand that is still on its way does not drag the cloth out
+            s.now[0, 2] += d; s.last[0, 2] += d                                       # only the fold she has in her fingers, and without swing of its own
         a = np.minimum(np.arange(s.R), s.R - 2)
         for c in range(s.C):
-            for r in range(s.R): n = s.bone[c][r]; body.D[n] = between(aim[c, a[r] + 1] - aim[c, a[r]], s.now[c, a[r] + 1] - s.now[c, a[r]]) @ body.D[s.anchor]; body.fixed[n] = s.now[c, r]
+            for r in range(s.R): n = s.bone[c][r]; body.D[n] = between(raw[c, a[r] + 1] - raw[c, a[r]], s.now[c, a[r] + 1] - s.now[c, a[r]]) @ body.D[s.anchor]; body.fixed[n] = s.now[c, r]
     def step(s, body, aim, h):
-        keep = math.exp(-5 * h); limbs, arms_ = s.limbs(body), s.over(body) if not s.sleeve else []
+        keep = math.exp(-4 * h); limbs, arms_ = s.limbs(body), s.over(body) if not s.sleeve else []
+        down = s.down
+        if s.name in ("Front", "Back"):
+            low = 1 - body.at[B_("C_Hips")][1] / body.home[B_("C_Hips")][1]; down = s.down * (1 - (.45 if s.name == "Front" else .2) * min(1, max(0, low / .5)) * (1 - getattr(body, "lying", 0)))
         top = aim[:, 0]
         if s.cape:
             for q in arms_: top = above(top, *q)                  # the shoulders of the cape rise with the arms
@@ -185,8 +226,8 @@ class Sheet:
                 if s.name == "Front":                             # a narrow strip with a stiff border: it bends lengthways, it does not twist
                     flat = s.now[:, r].mean(0) + aim[:, r] - aim[:, r].mean(0); s.now[:, r] += (flat - s.now[:, r]) * .7
                 s.now[:, r, 1] = np.maximum(s.now[:, r, 1], .03)
-                d = s.now[:, r] - aim[:, r]; far = np.linalg.norm(d, axis=1); most = s.down[:, r - 1] * r * (.95 if not s.cape else 1.25); s.now[:, r] = aim[:, r] + d * np.minimum(1, most / np.maximum(far, 1e-9))[:, None]
-                d = s.now[:, r] - s.now[:, r - 1]; s.now[:, r] = s.now[:, r - 1] + d / np.maximum(np.linalg.norm(d, axis=1), 1e-9)[:, None] * s.down[:, r - 1][:, None]
+                d = s.now[:, r] - aim[:, r]; far = np.linalg.norm(d, axis=1); most = down[:, r - 1] * r * (.95 if not s.cape else 1.25); s.now[:, r] = aim[:, r] + d * np.minimum(1, most / np.maximum(far, 1e-9))[:, None]
+                d = s.now[:, r] - s.now[:, r - 1]; s.now[:, r] = s.now[:, r - 1] + d / np.maximum(np.linalg.norm(d, axis=1), 1e-9)[:, None] * down[:, r - 1][:, None]; s.now[:, r, 1] = np.maximum(s.now[:, r, 1], .03)
     def over(s, body):
         """The cape lies on the arms, the robe round the legs: for every piece of a limb its line, and for every strip the side on which it stays."""
         out = []; T = body.D[s.anchor]
@@ -194,11 +235,12 @@ class Sheet:
         if s.cape:
             for k, side in (("L", -1), ("R", 1)): line(f"{k}_UpperArm", f"{k}_LowerArm", np.tile(T @ unit(vec(side * .8, 1, 0)), (s.C, 1)), ARM, .03, s.rest[:, 1, 0] * side > .02)                # an arm lifts only its own half
         else:
-            for k in "LR": thin = .72 if s.name == "Front" else 1; line(f"{k}_UpperLeg", f"{k}_LowerLeg", s.out @ T.T, THIGH * thin); line(f"{k}_LowerLeg", f"{k}_Foot", s.out @ T.T, SHIN * thin, .03 if s.name == "Front" else .06)
+            for k in "LR": thin = .72 if s.name == "Front" else 1.18; line(f"{k}_UpperLeg", f"{k}_LowerLeg", s.out @ T.T, THIGH * thin); line(f"{k}_LowerLeg", f"{k}_Foot", s.out @ T.T, SHIN * thin, .03 if s.name == "Front" else .06)
             if s.name == "Back":
-                for k in "LR": line(f"{k}_Foot", f"{k}_ToeBase", s.out @ T.T, SHIN, .07)                # and off the boot of a leg that is kicked up behind
+                for k in "LR": line(f"{k}_Foot", f"{k}_ToeBase", s.out @ T.T, SHIN * 1.12, .09)                # and off the boot of a leg that is kicked up behind
         return out
 THIGH, SHIN, ARM = .100, .085, .075
+CLEAR = .26                                            # metres between the middle of her face and the staff, seen by the game's camera
 def outside(p, a, b, radius, longer, home):
     way = b - a; far = np.linalg.norm(way); way = way / far; mid = a + way * np.clip((p - a) @ way, 0, far + longer)[:, None]; off = p - mid; inside = np.linalg.norm(off, axis=1) < radius
     if not inside.any(): return p
@@ -206,43 +248,48 @@ def outside(p, a, b, radius, longer, home):
 def above(p, a, way, far, n, radius, longer):
     """Every point stays on its own side (n) of a limb, however fast the limb comes."""
     t = (p - a) @ way; on = (t > 0) & (t < far + longer); off = p - a - np.outer(np.clip(t, 0, far + longer), way); h = (off * n).sum(1); side = np.linalg.norm(off - h[:, None] * n, axis=1); need = np.sqrt(np.maximum(0, radius ** 2 - side ** 2))
-    return p + n * np.where(on & (side < radius) & (h < need), need - h, 0)[:, None]
+    return p + n * np.where(on & (side < radius) & (h < need), (need - h) * .6, 0)[:, None]
 
 class Strand:
     """A long strand of Sway.cs."""
     def __init__(s, body, name, beat):
         s.bone = sorted(n for n in BONES if n.startswith(name + "_")); s.anchor, s.beat = PARENT[s.bone[0]], beat; tips = [np.array(TO.T @ np.array(back.inverted() @ rig.data.bones[b].tail_local)) if False else J3[c] if (c := next((x for x in BONES if PARENT[x] == b), None)) else J3[b] + (J3[b] - J3[PARENT[b]]) * .9 for b in s.bone]
         s.axis = [unit(t - J3[b]) for t, b in zip(tips, s.bone)]; s.length = [np.linalg.norm(t - J3[b]) * body.size[b] for t, b in zip(tips, s.bone)]; n = len(s.bone); s.hold = [9 + (.5 - 9) * math.sqrt((i + .5) / n) for i in range(n)]; s.now = None; s.time = 0
-    def move(s, body, dt, moved):
-        top = body.at[s.bone[0]].copy(); H = body.D[s.anchor]; n = len(s.bone); ahead = vec(0, 0, 1)
+    def move(s, body, dt, moved, cape=None):
+        lies = getattr(body, "lying", 0); top = body.at[s.bone[0]].copy(); H = body.D[s.anchor]; n = len(s.bone); ahead = vec(0, 0, 1)
         if s.now is None:
             s.now, q = [], top
             for i in range(n): q = q + H @ s.axis[i] * s.length[i]; s.now.append(q)
             s.last = [q.copy() for q in s.now]
-        rush = min(np.linalg.norm(moved) / dt, 7) * 4.5; s.now = [q - moved * .38 for q in s.now]; s.last = [q - moved * .38 for q in s.last]; steps = math.ceil(dt * 120 - .01); h = dt / steps; keep = math.exp(-3 * h); s.time += dt
+        rush = min(np.linalg.norm(moved) / dt, 7) * 1.6; s.now = [q - moved * .38 for q in s.now]; s.last = [q - moved * .38 for q in s.last]; steps = math.ceil(dt * 120 - .01); h = dt / steps; keep = math.exp(-3 * h); s.time += dt
         low, neck, head = body.at[B_("C_Hips")], body.at[B_("C_Neck")], body.at[B_("C_Head")]; spine, skull_, front = neck - low, head + vec(0, .09, 0), body.D[B_("C_UpperChest")] @ ahead
+        if abs(front[0]) + abs(front[2]) > .2 and not lies: ahead = unit(vec(front[0], 0, front[2]))
         for _ in range(steps):
             root, T = top, H
             for i in range(n):
-                want = T @ s.axis[i]; p = s.now[i]; air = vec(0, -9.5, 0) - ahead * (1.2 + math.sin(s.time * 2.1 - i * .55 + s.beat) * .9 + rush); d = p - s.last[i]; d = d * min(1, .12 / max(np.linalg.norm(d), 1e-9)); q = p + d * keep + air * h * h; free = q.copy(); q = q + (root + want * s.length[i] - q) * (1 - math.exp(-s.hold[i] * h))
+                want = T @ s.axis[i]; p = s.now[i]; air = vec(0, -9.5, 0) - ahead * (1.2 + math.sin(s.time * 2.1 - i * .55 + s.beat) * .9 + rush) * (1 - lies); d = p - s.last[i]; d = d * min(1, .12 / max(np.linalg.norm(d), 1e-9)); q = p + d * keep + air * h * h; free = q.copy(); q = q + (root + want * s.length[i] - q) * (1 - math.exp(-s.hold[i] * h))
                 if True:
                     off = q - skull_
                     if off @ off < .0144: q = skull_ + unit(off) * .12
-                    up = min(1, max(0, (q - low) @ spine / (spine @ spine))); off = q - low - spine * up; over = off @ front + BACK
+                    up = min(1, max(0, (q - low) @ spine / (spine @ spine))); off = q - low - spine * up; over = off @ front + BACK[1] + (BACK[0] - BACK[1]) * up
                     if up < 1 and over > 0: q = q - front * over * (1 - math.exp(-30 * h))
+                    if cape is not None:                  # behind the cape, wherever that hangs now
+                        rel = cape - q; deep = rel @ front; near_ = np.linalg.norm(rel - np.outer(deep, front), axis=1) < .12
+                        if near_.any() and (over := .045 - deep[near_].min()) > 0 and over < .22: q = q - front * over * (1 - math.exp(-40 * h))
                     off = q - head; stop = vec(0, 0, 0)
                     if off[1] > -.45: stop -= ahead * max(0, off @ ahead + .06)
-                    stop[1] -= max(0, off[1] - .1); stop *= 1 - math.exp(-60 * h); q = q + stop; free = free + stop
+                    stop[1] -= max(0, off[1] - .1); stop *= (1 - math.exp(-60 * h)) * (1 - lies); q = q + stop; free = free + stop
                     off = q - low - spine * up
                     if off @ off < .0169: q = q + unit(off) * (.13 - np.linalg.norm(off))
                 q[1] = max(q[1], .03); way = unit(q - root); a = angle_of(between(want, way)); way = way if a < 35.5 else part_of(between(want, way), 35.5 / a) @ want; s.last[i] = p + (q - free); s.now[i] = root + way * s.length[i]; T = between(want, way) @ T; body.D[s.bone[i]] = T; body.fixed[s.bone[i]] = root.copy(); root = s.now[i]
-BACK = .10
+BACK = .12, .21                                       # so far her long hair stays behind the middle of her back: at the neck, at the hips. Cape and robe fit under it
 
 # ---------------------------------------------------------------- the staff: it stands in her fist and leans where the arm reaches, it does not follow the wrist; when she lies it lies beside her
 def hold_staff(body):
     if "Staff" not in body.D: return
     hand, sh = body.at["Staff"], body.at[B_("L_UpperArm")]; fell = getattr(body, "fell", 0); axis = TO.T @ np.array(STAFF_UP); size = body.size["Staff"]
-    way = hand - sh; way = unit(vec(way[0] * .5 + .10, max(.75, .85 + way[1]), way[2] * 1.1 - .10)); at = hand.copy(); at += way * max(0, .02 - (at + way * STAFF_ENDS[0] * size)[1]) / max(.3, way[1])
+    way = hand - sh; way = body.staff_way if body.staff_way is not None else unit(vec(way[0] * .5 + .10, max(.75, .85 + way[1]), way[2] * 1.1 - .10)); at = hand.copy(); at += way * max(0, .02 - (at + way * STAFF_ENDS[0] * size)[1]) / max(.3, way[1])
+    if body.lying: hd = body.at[B_("C_Head")]; at = at + (vec(.40, .035, hd[2] + .22) - at) * smooth(body.lying)
     if fell: hips = body.at[B_("C_Hips")]; way = unit(slerp(way, unit(vec(-.10, 0, -1)), smooth(fell))); at = at + (vec(hips[0] - .40, .035, hips[2] - .1) - at) * smooth(fell)
     body.D["Staff"] = look(way, vec(1, 0, 0)) @ look(axis, TO.T @ np.array(STAFF_FLAT)).T; body.fixed["Staff"] = at          # the ring shows its open side to us
 def fists(body, left=1., right=.25):
@@ -256,8 +303,10 @@ class Dress:
     def __init__(s, body): s.sheets = [Sheet(body, n) for n in sorted({b.split("_")[1] for b in BONES if b.startswith("Cloth_")})]; s.strands = [Strand(body, n, i * 1.9) for i, n in enumerate(sorted({b.rsplit("_", 1)[0] for b in BONES if b.startswith("Hair_tail_")}))]
     def move(s, body, dt, moved=vec(0, 0, 0)):
         body.place()
-        for q in s.sheets + s.strands: q.move(body, dt, moved)
-        fists(body); hold_staff(body); body.place()
+        for q in s.sheets: q.move(body, dt, moved)
+        cape = next((q.now.reshape(-1, 3) for q in s.sheets if q.cape), None)
+        for q in s.strands: q.move(body, dt, moved, cape)
+        fists(body, 1., .25 + .75 * max(getattr(body, "grip", 0), getattr(body, "hold_robe", 0))); hold_staff(body); body.place()
 
 # ---------------------------------------------------------------- how much really cuts through: pairs of faces of two parts that cross each other
 from mathutils.bvhtree import BVHTree
@@ -268,3 +317,33 @@ class Cuts:
         s.faces = {k: [tuple(p.vertices) for p in one.data.polygons if all(any(w in main[i] for w in ws) for i in p.vertices)] for k, ws in s.PARTS.items()}
     def of(s, places, a, b): return len({i for i, _ in BVHTree.FromPolygons(places, s.faces[a]).overlap(BVHTree.FromPolygons(places, s.faces[b]))})
     def all(s, places): return {f"{a}/{b}": s.of(places, a, b) for a, b in (("front", "legs"), ("back", "legs"), ("cape", "sleeve"), ("cape", "arm"), ("hair", "cape"), ("hair", "back"))}
+
+# ---------------------------------------------------------------- a film: the same looks as hero_view.drawn(), but the shapes are made once and only moved
+class Actor:
+    def __init__(s, one, line=.0030):
+        s.one, me = one, one.data; n = len(me.vertices); co = np.empty(n * 3); me.vertices.foreach_get("co", co); s.m = np.array(one.matrix_world); s.keys = {}
+        if me.shape_keys:
+            me.shape_keys.key_blocks[0].data.foreach_get("co", co); base = co.reshape(-1, 3).copy()
+            for k in me.shape_keys.key_blocks[1:]: q = np.empty(n * 3); k.data.foreach_get("co", q); s.keys[k.name] = q.reshape(-1, 3) - base
+        s.co = co.reshape(-1, 3).copy(); names = [g.name for g in one.vertex_groups]; s.names = names; r, c, w = zip(*[(v.index, g.group, g.weight) for v in me.vertices for g in v.groups if names[g.group] in JOINT and g.weight > 0]); s.r, s.c, s.w = np.array(r), np.array(c), np.array(w); s.sum = np.zeros(n); np.add.at(s.sum, s.r, s.w)
+        me.calc_loop_triangles(); t = np.empty(len(me.loop_triangles) * 3, int); me.loop_triangles.foreach_get("vertices", t); s.tri = t.reshape(-1, 3); _, s.same = np.unique(np.round(s.co, 5), axis=0, return_inverse=True); s.same = s.same.ravel()
+        s.face = any("_Face" in m.name for m in me.materials); s.line = line * (.55 if s.face else 1); mats_ = list(me.materials); s.shapes = []
+        for ink in (False, True):
+            q = me.copy(); o = bpy.data.objects.new("Film", q)
+            if q.shape_keys: o.shape_key_clear()
+            for i, m in enumerate(mats_): q.materials[i] = toon(m, (1, 1, 1) if ink or s.face else next((v for k, v in SHADES.items() if m.name.endswith(k)), (.9, .8, .85)), ink)
+            if ink:
+                bm = bmesh.new(); bm.from_mesh(q)
+                if s.face: bmesh.ops.delete(bm, geom=[f for f in bm.faces if "_Face_00_SKIN" not in mats_[f.material_index].name], context="FACES_ONLY")
+                bmesh.ops.reverse_faces(bm, faces=bm.faces); bm.to_mesh(q); bm.free()
+            bpy.context.scene.collection.objects.link(o); s.shapes.append(o)
+    def places(s, frame, mood=None):
+        co = s.co.copy()
+        for k, x in (mood or {}).items():
+            if k in s.keys: co += s.keys[k] * x
+        co = np.c_[co, np.ones(len(co))] @ s.m.T; tab = np.array([np.array(frame[n]) if n in frame else np.eye(4) for n in s.names])[:, :3]; out = np.zeros((len(co), 3)); np.add.at(out, s.r, np.einsum("nij,nj->ni", tab[s.c], co[s.r]) * s.w[:, None]); return out / np.maximum(s.sum, 1e-9)[:, None]
+    def show(s, places, shift=(0, 0, 0)):
+        a, b, c = (places[s.tri[:, k]] for k in range(3)); f = np.cross(b - a, c - a); n = np.zeros((s.same.max() + 1, 3))
+        for k in range(3): np.add.at(n, s.same[s.tri[:, k]], f)
+        n = n[s.same]; n /= np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]
+        for o, p in zip(s.shapes, (places, places + n * s.line)): o.data.vertices.foreach_set("co", p.astype(np.float32).ravel()); o.data.update(); o.location = Vector(shift)
