@@ -47,7 +47,15 @@ class Faces:
     def see(s, label, B, body, head, mood, p):
         s.tick = getattr(s, "tick", 0) + 1
         if s.tick % 2: return
-        if s.got is None: s.pick(body)
+        if s.got is None:
+            s.pick(body)
+            if os.environ.get("FACEDIAG"):
+                B.pose(p); fr = B.frame(); fc = head.places(fr, None); h = TO @ (B.at[B_("C_Head")] + B.D[B_("C_Head")] @ vec(0, .09, .03)); d = fc - h; v = TO @ unit(B.eye); o = d - np.outer(d @ v, v); q = np.linalg.norm(o, axis=1)
+                print("DIAG face screen radius 50/90/99/max", np.percentile(q, [50, 90, 99, 100]).round(3), "mean off", (TO.T @ d.mean(0)).round(3), "min", (TO.T @ d.min(0)).round(3), "max", (TO.T @ d.max(0)).round(3), "staffends", np.array(STAFF_ENDS) * B.size["Staff"], "size", B.size["Staff"], B.size[B_("C_Head")])
+                pl = body.places(fr); st = pl[np.unique(s.got["staff"])] - TO @ B.at["Staff"]; t = st @ (TO @ B.staff_way); r = np.linalg.norm(st - np.outer(t, TO @ B.staff_way), axis=1)
+                for lo, hi in ((-1, -.3), (-.3, .3), (.3, .38), (.38, .45), (.45, .56), (.56, .7)):
+                    k = (t >= lo) & (t < hi); print("DIAG staff", lo, hi, k.sum(), round(float(r[k].max()), 3) if k.any() else None)
+                sys.exit()
         hit = {}; gap = 0.
         for name, eye in VIEWS:
             # the staff gives way to the camera that looks, so she is posed anew for every one

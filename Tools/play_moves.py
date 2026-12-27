@@ -130,14 +130,14 @@ class Body:
         if much > 0: s.put(c, part_of(s.gripping(side, way) @ s.D[c].T, much) @ s.D[c])
     def seen(s, q):
         """q against the middle of her face, as the camera sees it: (on the screen: right, up, as a vector), nearer than the face by."""
-        head = s.at[B_("C_Head")] + s.D[B_("C_Head")] @ vec(0, .09, .03); v = unit(s.root + s.eye - head); d = q - head; near = d @ v
+        head = s.at[B_("C_Head")] + s.D[B_("C_Head")] @ vec(0, .11, .02); v = unit(s.root + s.eye - head); d = q - head; near = d @ v
         return d - v * near, near, v
     def clear_face(s, fist, way):
         """Neither the staff nor the fist that holds it stands before her face as the game's camera sees it. Returns how far the fist gives way, and the new direction of the staff."""
         if "Staff" not in s.size: return vec(0, 0, 0), way
         k = s.size["Staff"] / .8; off, near, v = s.seen(fist); right = unit(np.cross(vec(0, 1, 0), v)); side = 1. if off @ right >= 0 else -1.
-        head = s.at[B_("C_Head")] + s.D[B_("C_Head")] @ vec(0, .09, .03)
-        along = np.r_[np.linspace(STAFF_ENDS[0] * s.size["Staff"], .40 * k, 24), HEAD_AT * k]; need = np.r_[np.full(24, OFF_SHAFT), OFF_HEAD]; foot = STAFF_ENDS[0] * s.size["Staff"]
+        head = s.at[B_("C_Head")] + s.D[B_("C_Head")] @ vec(0, .11, .02)
+        along = np.r_[np.linspace(STAFF_ENDS[0] * s.size["Staff"], .38 * k, 24), np.array((-.08, 0, .08)) * k + HEAD_AT * k]; need = np.r_[np.full(24, OFF_SHAFT), OFF_HEAD - .025, OFF_HEAD, OFF_HEAD - .025]; foot = STAFF_ENDS[0] * s.size["Staff"]
         def short(q, w):
             """How far the staff is too close to her face, fist at q."""
             d = q + np.outer(along + max(0, .02 - (q[1] + w[1] * foot)) / max(.3, w[1]), w) - head; n = d @ v; o = d - np.outer(n, v)
@@ -279,7 +279,7 @@ class Sheet:
         return out
 THIGH, SHIN, ARM = .100, .085, .075
 # metres on the screen between the middle of her face and: the shaft, the middle of the head of the staff (a ring), a fist. The same numbers as in Assets/Game/HealerBody.cs
-OFF_SHAFT, OFF_HEAD, OFF_FIST, HEAD_AT, SLIDE = .125, .23, .16, .51, .16
+OFF_SHAFT, OFF_HEAD, OFF_FIST, HEAD_AT, SLIDE = .17, .26, .20, .51, .18
 def outside(p, a, b, radius, longer, home):
     way = b - a; far = np.linalg.norm(way); way = way / far; mid = a + way * np.clip((p - a) @ way, 0, far + longer)[:, None]; off = p - mid; inside = np.linalg.norm(off, axis=1) < radius
     if not inside.any(): return p
