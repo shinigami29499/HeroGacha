@@ -13,7 +13,6 @@ public partial class Hero
 
     static readonly Pose
         Coil_ = new() { hip = new(-.08f, .66f), pelvis = 16, turn = 50, chest = 30, twist = 44, lead = new(.34f, -.30f, .24f), rear = new(-.18f, -.42f, .36f), leadElbow = new(-.4f, -1, .3f), rearElbow = new(-.8f, -.6f, .4f), leadFoot = new(.30f, 0, -.08f), rearFoot = new(-.40f, 0, .10f), rearHeel = 40, leadKnee = new(1, 0, .2f), rearKnee = new(1, 0, .4f) },
-        Low_ = new() { hip = new(.10f, .68f), pelvis = 30, turn = 66, chest = 44, twist = 70, lead = new(.30f, -.48f, .26f), rear = new(-.62f, -.26f, .30f), leadElbow = new(-.6f, -.8f, .3f), rearElbow = new(-.6f, -.4f, .6f), leadFoot = new(.46f, .14f, -.08f), rearFoot = new(-.62f, .22f, .10f), leadHeel = -10, rearHeel = 52, leadKnee = new(1, 0, .2f), rearKnee = new(1, 0, .3f) },
         Stop_ = new() { hip = new(-.18f, .72f), pelvis = -4, turn = 54, chest = 4, twist = 50, lead = new(.42f, -.06f, .24f), rear = new(.14f, -.20f, .42f), leadElbow = new(-.2f, -1, .3f), rearElbow = new(-.5f, -1, .5f), leadFoot = new(.60f, 0, -.10f), rearFoot = new(-.34f, 0, .10f), leadHeel = -16, rearHeel = 18, leadKnee = new(1, 0, .22f), rearKnee = new(.4f, 0, 1) };
 
     Pose RushPose
