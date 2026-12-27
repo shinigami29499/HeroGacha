@@ -7,6 +7,9 @@ using UnityEngine;
 /// <summary>Only for checks: started with "-demo folder" the game plays itself, saves pictures and quits.</summary>
 public class Autopilot : MonoBehaviour
 {
+    // The editor keeps statics from the last play: a test that hung in the middle of the mixed team would hand that team to the next one.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Fresh() => Arena.Mixed = false;
+
     [RuntimeInitializeOnLoadMethod]
     static void Begin()
     {
@@ -243,7 +246,7 @@ public class Autopilot : MonoBehaviour
     IEnumerator Slams(StringWriter log)
     {
         bool plain = Hero.Plain; int sky = Weather.Kind; Hero.Plain = true; Hero hero = null; Weather.Set(0); yield return Busy();          // evening: no lightning in between
-        for (int i = 0; i < 90 && !hero; i++) { bool Free(Hero h) => h && h.Alive && !h.Casting && !h.Guarding && !h.Safe && !h.Stunned; hero = Free(Hero.One) ? Hero.One : i > 45 ? Hero.Team.Find(Free) : null; yield return null; }
+        for (int i = 0; i < 90 && !hero; i++) { bool Free(Hero h) => h && h.job == Job.Warrior && h.Alive && !h.Casting && !h.Guarding && !h.Safe && !h.Stunned; hero = Free(Hero.One) ? Hero.One : i > 45 ? Hero.Team.Find(Free) : null; yield return null; }
         if (!hero) { log.WriteLine("slam: nobody was free for it"); Hero.Plain = plain; Weather.Set(sky); yield break; }
         var end = new WaitForEndOfFrame(); var photo = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
         // Picture and measure come from the same copy of the screen, taken as in Show. ScreenCapture into a texture and ScreenCapture into a file disturbed each other: all pictures were black.
@@ -432,7 +435,8 @@ public class Autopilot : MonoBehaviour
         // No enemy warrior is on guard, so the assassin of the heroes gets through; the warrior of the heroes stops the one of the enemies.
         foreach (var f in Fighter.All) if (f is Foe x) x.Drilled = false;
         string dash = null, stop = null; Ranked stopped = null; Ranked.Ended = (who, by) => { if (who is Hero) dash ??= by ? "WRONG, stopped by " + by.name : $"ok after {Time.time - began:0.00} s, {Who(who)}"; else { stop ??= by ? $"ok after {Time.time - began:0.00} s by {by.name}, stunned {who.Stunned}, both fight each other {(who.Rivals(by) ? "ok" : "WRONG")}" : "WRONG, it got through"; if (by) stopped = who; } };
-        string Who(Ranked who) { Ranked near = null; foreach (var f in Fighter.All) if (f is Foe x && x.Alive && (!near || Gap(x, who) < Gap(near, who))) near = x; return near ? $"nearest enemy {near.Class} of column {near.Column} {(near.Column == 3 ? "ok" : "WRONG")}" : "nobody there, WRONG"; }
+        // Whom the dash went for, not who stands nearest when it ends: somebody may have walked up in the meantime.
+        string Who(Ranked who) { var to = who.Goal; return to ? $"reaches {to.Class} of column {to.Column}, {Gap(to, who):0.0} m from it {(to.Column == 3 && Gap(to, who) < 1.6f ? "ok" : "WRONG")}" : "no goal, WRONG"; }
         // At the first look nobody fights a knight yet, so all who fight from afar must have chosen him.
         yield return null; yield return null; int aims = 0, afar = 0; foreach (var f in Fighter.All) if (f is Ranked { Far: true, Alive: true } r) { afar++; if (r.Against is Ranked { Class: Job.Knight }) aims++; } log.WriteLine($"knight nobody fights, first look: {aims} of {afar} ranged choose him {Say(afar > 0 && aims == afar)}");
         yield return shot("team1");
@@ -597,7 +601,7 @@ public class Autopilot : MonoBehaviour
             {
                 yield return Find(); if (!x) break; if (!InPicture(x)) { x.Put(Hero.One.transform.position + Vector3.right * (side == 0 ? -2 : 2)); yield return null; if (!x || !x.Alive || x.Safe || x.Firm) continue; }          // a bar is drawn only in the picture; mage and healer often stand further back
                 x.Stagger(Vector3.zero, .3f); float t = 0; bool stars = true, bar = false; float cut = x.StunLeft; Blow(x.Toughness.single * 1.2f); both = $"after a hard blow {x.StunLeft:0.00} of {cut:0.00} s left {Say(x.StunLeft == cut)}";
-                while (x && x.Alive && x.Stunned && t < 4) { stars &= x.Dizzy || t > .95f; bar |= Hud.Drawn(x).stun >= 0; Nurse(); yield return null; t += Time.deltaTime; } if (heavier || t > 1.5f || !x || !x.Alive || x.Safe || x.Firm) continue; real = $"asked for .3 s: {t:0.00} s {Say(t >= .99f)}, stars {(stars ? "ok" : "MISSING, WRONG")}, bar {(bar ? "shown, ok" : $"MISSING, WRONG, in the picture {InPicture(x)}")}";
+                while (x && x.Alive && x.Stunned && t < 4) { stars &= x.Dizzy || t > Defence.Held - .05f; bar |= Hud.Drawn(x).stun >= 0; Nurse(); yield return null; t += Time.deltaTime; } if (heavier || t > Defence.Held + .5f || !x || !x.Alive || x.Safe || x.Firm) continue; real = $"asked for .3 s: {t:0.00} s {Say(Mathf.Abs(t - Defence.Held) < .1f)}, stars {(stars ? "ok" : "MISSING, WRONG")}, bar {(bar ? "shown, ok" : $"MISSING, WRONG, in the picture {InPicture(x)}")}";
             }
             // Normal blows without end: how long is the body held by mini stuns alone?
             for (int n = 0; n < 5 && held == "not tried"; n++)
@@ -795,12 +799,12 @@ public class Autopilot : MonoBehaviour
         // First everything at once.
         for (int k = 0; k < 2; k++) if (both[k] && both[k].Alive) { var f = both[k]; var by = both[1 - k]; f.Ignite(by, 0, 0); f.Ignite(by, 8, k == 0 ? 4 : 3); f.Poison(by, 9, k == 0 ? 4 : 3); f.Stagger(Vector3.zero, 2.4f); }
         yield return Wait(.3f); yield return Even(); Look("start"); yield return shot("status0");
-        // A shorter stun changes nothing, a longer one takes over.
+        // Every stun lasts Defence.Held, whatever is asked for; a new one begins it anew.
         for (int k = 0; k < 2; k++)
             if (both[k] && both[k].Alive && both[k].Dizzy)
             {
-                var f = both[k]; float left = f.StunLeft, full = f.StunFull; f.Stagger(Vector3.zero, .2f); bool kept = f.StunLeft == left && f.StunFull == full; f.Stagger(Vector3.zero, 3); bool longer = f.StunLeft == 3 && f.StunFull == 3;
-                log.WriteLine($"status {names[k]}: shorter stun {(kept ? "ok" : "WRONG")}, longer stun {(longer ? "ok" : "WRONG")}");
+                var f = both[k]; f.Stagger(Vector3.zero, .2f); bool least = f.StunLeft == Defence.Held && f.StunFull == Defence.Held; f.Stagger(Vector3.zero, 3); bool most = f.StunLeft == Defence.Held && f.StunFull == Defence.Held;
+                log.WriteLine($"status {names[k]}: asked for .2 s: {Defence.Held} s {(least ? "ok" : "WRONG")}, asked for 3 s: {Defence.Held} s {(most ? "ok" : "WRONG")}");
             }
             else log.WriteLine($"status {names[k]}: stun over too early, second stun not tried");
         // A weaker and shorter one changes nothing, a stronger one makes it stronger but not shorter.
@@ -862,7 +866,7 @@ public class Autopilot : MonoBehaviour
     IEnumerator Embers(StringWriter log, Func<string, IEnumerator> shot)
     {
         bool plain = Hero.Plain; Hero.Plain = true; Hero hero = null; Foe foe = null;
-        for (int i = 0; i < 1500; i++) { hero = Hero.Team.Find(h => h.Alive && !h.Casting && !h.Guarding && !h.Safe); foe = null; foreach (var f in Fighter.All) if (f is Foe x && x.Alive && (!foe || x.Health > foe.Health)) foe = x; if (hero && foe && foe.Health > 40) break; yield return null; }
+        for (int i = 0; i < 1500; i++) { hero = Hero.Team.Find(h => h.job == Job.Warrior && h.Alive && !h.Casting && !h.Guarding && !h.Safe); foe = null; foreach (var f in Fighter.All) if (f is Foe x && x.Alive && (!foe || x.Health > foe.Health)) foe = x; if (hero && foe && foe.Health > 40) break; yield return null; }          // Last Ember is the warrior's
         if (!hero || !foe || foe.Health <= 40) { log.WriteLine("ember: nobody to try it on"); Hero.Plain = plain; yield break; }
         float had = hero.Health / hero.maxHealth; var k = hero.Kit;
         foreach (float life in new[] { 1, .6f, .2f })

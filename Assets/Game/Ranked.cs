@@ -203,6 +203,8 @@ public abstract class Ranked : Fighter
         return best;
     }
 
+    /// <summary>For the checks: whom the last dash went for.</summary>
+    public Ranked Goal => mark;
     /// <summary>The assassin starts its dash.</summary>
     protected void Charge()
     {

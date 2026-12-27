@@ -6,7 +6,7 @@ using UnityEngine;
 /// <summary>Only for checks (Autopilot.Touch): whoever stands, walks or lies in a crater goes with the drawn ground. Distances of the feet in the middle, half way and at the rim, a walk right through, and two pictures.</summary>
 public static class GroundCheck
 {
-    const float Wide = 1.4f, Near = .03f, Step = .02f;          // radius of the hole of a Dragon Flame; how far a foot may be off; the most a body may rise or sink from one picture to the next
+    const float Wide = 1.4f, Near = .03f, Step = .02f;          // radius of the test hole; how far a foot may be off; the most a body may rise or sink from one picture to the next
     static string Say(bool ok) => ok ? "ok" : "WRONG";
 
     public static IEnumerator Run(StringWriter log, Func<string, IEnumerator> shot, Func<IEnumerator> busy)
@@ -16,7 +16,7 @@ public static class GroundCheck
         bool stood = false, crossed = false; for (int tries = 0; tries < 8; tries++)
         {
             yield return busy(); Hero hero = null; bool Free(Hero h) => h && h.Alive && !h.Casting && !h.Guarding && !h.Safe && !h.Stunned && !h.Carried && !h.Striking;
-            for (int i = 0; i < 240 && !hero; i++) { hero = Hero.Team.Find(h => Free(h) && !h.Far); yield return null; } if (!hero) continue;
+            for (int i = 0; i < 240 && !hero; i++) { hero = Hero.Team.Find(h => Free(h) && h.job == Job.Warrior); yield return null; } if (!hero) continue;          // the warrior: the hole is that of her Dragon Flame
             int round = Arena.Round; var mid = new Vector3(Mathf.Clamp(hero.transform.position.x, -6, 6), 0, .4f); Crater.Shut(); for (int i = 0; i < 60; i++) yield return null; if (!Free(hero)) continue;
             bool Fine() => hero && hero.Alive && !hero.Stunned && !hero.Safe && Arena.Round == round && Crater.At(mid);
             void Keep(Fighter f, Vector3 at) { if (!f || !f.Alive) return; f.Leave(1); f.Stand(.2f); ((Ranked)f).Put(at); }
@@ -39,7 +39,7 @@ public static class GroundCheck
             if (!whole) { log.WriteLine($"ground: try {tries + 1} was disturbed, once more"); continue; }
             if (!stood)
             {
-                stood = true; log.WriteLine($"ground, standing:{said}");
+                stood = true; log.WriteLine($"ground, standing ({hero.name}, {hero.Showing}):{said}");
                 for (int i = 0; i < 300 && Crater.Seen > 0; i++) yield return null; for (int i = 0; i < 20; i++) yield return null; log.WriteLine($"ground, closed again: {hero.name} stands {hero.Seat * 100:0.0} cm high, drawn {hero.Shift.magnitude * 100:0.0} cm away {Say(Crater.Seen > 0 || hero.Seat == 0 && hero.Shift == Vector3.zero)}");
             }
 
