@@ -7,7 +7,7 @@ using UnityEngine;
 public class HolyShow : MonoBehaviour
 {
     /// <summary>The effects in their order, each with the seconds it needs.</summary>
-    public static readonly (string name, float seconds)[] Parts = { ("bolt", 1.4f), ("third", 1.9f), ("sanctuary", 4.0f), ("vow1", 1.7f), ("vow2", 1.7f), ("grace", 3.4f), ("return", 5.2f) };
+    public static readonly (string name, float seconds)[] Parts = { ("bolt", 1.4f), ("third", 1.9f), ("sanctuary", 4.0f), ("vow1", 1.7f), ("vow2", 1.7f), ("barrier", 3.4f), ("grace", 3.4f), ("return", 5.2f) };
     /// <summary>What plays now, and since when, for whoever takes pictures.</summary>
     public static string Now { get; private set; } public static float Since { get; private set; }
 
@@ -30,6 +30,7 @@ public class HolyShow : MonoBehaviour
                 case "sanctuary": Holy.Sanctuary(healer, 3); Holy.Sanctuary(ally, 3); break;
                 case "vow1": Holy.Vow(healer, 1); break;
                 case "vow2": Holy.Vow(healer, 2); break;
+                case "barrier": Holy.Barrier(ally, 2.6f, true); break;
                 case "grace": Holy.Grace(ally, 2.6f); break;
                 case "return": Holy.Return(ally, 2.4f, f => ((Hero)f).Rise(.5f, false)); break;
             }

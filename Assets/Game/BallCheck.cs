@@ -11,7 +11,7 @@ public static class BallCheck
 
     public static IEnumerator Run(StringWriter log, string folder, Func<Texture2D, float> mean)
     {
-        bool auto = Hero.Auto, plain = Hero.Plain, paused = Fx.Paused; int sky = Weather.Kind; Hero.Auto = false; Hero.Plain = true; Weather.Set(0); for (float t = 0; t < 2; t += Time.deltaTime) { foreach (var f in Fighter.All) f.Leave(1); yield return null; }
+        bool auto = Hero.Auto, plain = Hero.Plain, paused = Fx.Paused; int sky = Weather.Kind; Hero.Auto = false; Hero.Plain = true; Fx.Unstarred = true; Weather.Set(0);          // the stars over the stunned turn on while the game stands still, and would count as part of the ball for (float t = 0; t < 2; t += Time.deltaTime) { foreach (var f in Fighter.All) f.Leave(1); yield return null; }
         var cam = Camera.main; var end = new WaitForEndOfFrame(); var photo = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); var look = new MaterialPropertyBlock(); int w = photo.width, h = photo.height; var moves = new bool[w * h]; string[] names = { "left", "middle", "right" };
         for (int far = 0; far < 2; far++)
         {
@@ -40,6 +40,6 @@ public static class BallCheck
                 for (int a = start; a < to && a - last <= gap; a++) if (New(a)) last = a; for (int a = start; a >= from && first - a <= gap; a--) if (New(a)) first = a; return last - first + 1;
             }
         }
-        UnityEngine.Object.Destroy(photo); FollowCam.Wide = 0; Fx.Paused = paused; Hero.Auto = auto; Hero.Plain = plain; Weather.Set(sky); for (int i = 0; i < 10; i++) yield return null;
+        UnityEngine.Object.Destroy(photo); FollowCam.Wide = 0; Fx.Paused = paused; Fx.Unstarred = false; Hero.Auto = auto; Hero.Plain = plain; Weather.Set(sky); for (int i = 0; i < 10; i++) yield return null;
     }
 }
