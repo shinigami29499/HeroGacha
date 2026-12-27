@@ -46,7 +46,7 @@ Closed on 27 December, work joined into the leads' branches: Celeste and effects
 
 ## Good to know
 
-- The general form of these working rules, without this project, lies in `E:\Project\agent-workflow` (own Git repository; not on GitHub until the owner has signed in with `gh auth login`).
+- The general form of these working rules lies in `E:\Project\agent-workflow` (own Git repository, clean at `50331f7`). Open: the owner signs in with `gh auth login --hostname github.com --git-protocol ssh --skip-ssh-key --web`, then in that folder `gh repo create shinigami29499/agent-workflow --private` and `git push -u origin main` (origin is set, https).
 - Backup of the signing key, the address and `Assets/Moves`: `I:\My Drive\HeroGacha private`, 42 files compared on 27 December. A new PC: `RECOVERY.md`.
 - Uncommitted in the main folder and not ours to commit: `Fight.unity`, `Arena.asset`, two `loop.mp4.meta`, `ProjectSettings`, `Packages` (written by Unity and the owner's AI assistant package), `AGENTS.md`, `CLAUDE_GLOBAL.md`, `HEROGACHA_*.md`, `SESSIONS_HANDOVER.md` (older handover, replaced by this file).
 - Google Flow of the owner: Lin https://flow.google.com/project/b0e369c4-da02-4686-861a-f22f0532fd7b, Celeste https://flow.google.com/project/c134984d-1c1c-4865-9231-81080d6e3440. 245 credits left; using them needs the owner's yes.
