@@ -38,12 +38,17 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- "return to light, the reviving need to channel longer 1s fix problem the the model fly too high above ground. hero landing need to last longer. some hero will have diff reviving animation, but time added up should be around 0.75 for landing all her defensive trigger skill. sangutay, unbroken vow will knock away enemy when triggered". With the fight lead.
+- "lin move. punch chain and kck chain -> fall under rising flame skill. should have same total time to finish animation, same damage. randomzied when doing rising flame. each movement keyframe should be same, so when being interrupt or attack would not cause balance, flying nee is animation for dash". With the fight lead.
+- "added lin ground marker for pull up phase. add small pull up aoe add aoe type: small, med, large". With the fight lead.
+- "celestia healing effet just need a holy vertical beam on target. no need a flower effect". With the fight lead.
+- "need better squirl instead of just 2d" (the fire swirl looks flat; picture `D:\AnimeArt\HeroGacha\work\fire-vfx\owner-swirl-flat-2026-12-27.png`). With the fight lead, part of the fire effects.
 - "fix lin running motion. head tit down a bit like a boxing master. need to kee head down" (reference, never into Git: `D:\AnimeArt\HeroGacha\work\lin-run\owner-head-down-2026-12-27.png`). With the design lead.
 - Role movement and locking (speeds, warrior and assassin dashes): the owner's words in [Design/MOVEMENT.md](Design/MOVEMENT.md). With the fight lead.
 - Demo playground, glass tooltips, small card: owner picked A; READY `76573f3` (holds fight `0b1b2d7`), with the test lead, untested.
 - "remove counter text when counter is triggered" (the word "Counter" over the fighter). With the fight lead.
 - "add ui glorassy for skill tooltips" (glassy look, skill tooltips only). With the interface lead; drawing first.
-- "lin ulti update ground mark should have 2 area .cradle area (take more damage) get knocked down outer are will take less dmage and get knocked away" (cradle read as central). With the fight lead.
+- "lin ulti update ground mark should have 2 area .cradle area (take more damage) get knocked down outer are will take less dmage and get knocked away" (cradle read as central). With the fight lead. Then: "reduce lin ulti outer area."
 - "counter should be triggered by projectile only when the enemy is in hit range". With the fight lead.
 - "fix by doing research. I don't want char to slide on ground just be cause they got push by body blocking". With the fight lead.
 - "this card design can be better. no need number" (picture: `D:\AnimeArt\HeroGacha\work\card-design\owner-card-2026-12-27.png`). With the interface lead.

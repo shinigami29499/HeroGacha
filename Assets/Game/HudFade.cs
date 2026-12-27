@@ -73,7 +73,7 @@ public partial class Hud
             if (Mine(l)) { l.share = Mathf.MoveTowards(l.share, 1, step); covered = l.share >= 1 && Order[l.rank] != "play"; } else if (covered) l.share = 0; else if (l.going || l.rank > now) l.share = Mathf.MoveTowards(l.share, 0, step);          // one further down waits until it is covered
             if (l.share <= 0) Away(l); else if (l.group.alpha != Seen(l.share)) l.group.alpha = Seen(l.share);
         }
-        var hud = fight.parent.gameObject; bool see = open == "" || !covered && open != "play";          // no blocks of the team in the playground if (hud.activeSelf != see) hud.SetActive(see);
+        var hud = fight.parent.gameObject; bool see = open == "" || !covered && open != "play"; if (hud.activeSelf != see) hud.SetActive(see);          // no blocks of the team in the playground
     }
 
     /// <summary>Nothing of this page is seen any more: its large pictures go, and an old one goes altogether.</summary>

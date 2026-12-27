@@ -8,6 +8,7 @@ public class Runner
     public static readonly bool Recorded = true;
     const float Most = 1.02f, Ahead = .40f;           // longest way of a standing foot under the body, leg lengths; the part of it in front of the hips
     const float Begins = .22f;                        // seconds from the stance into the run
+    const float WayWalk = .92f, AheadWalk = .46f;      // the same two for a walk (owner, 27 December 2026: support only walks): the feet stand for more than half of the time, so one of them is always on the floor
     readonly Poser poser; readonly Transform root;
     float phase, speed, since; int frame = -9; Vector3 last; Pose from;          // phase: place in the double step of the left foot, 0 = it comes down, the right one is half a turn later
     struct Foot { public bool down, late; public Vector3 spot, loose, now; } readonly Foot[] feet = new Foot[2];          // spot: where its toes stand; loose: how far it was from its way when it was lifted; late: lifted out of turn, because she turned away from it; now: x ahead, z towards the viewer, leg lengths
@@ -31,7 +32,7 @@ public class Runner
     const float Shoulders = .75f, Sway = .2f, Raised = .2f, Low = .915f, Outward = .2f, Longest = .84f, Earlier = .07f;          // of the recording: how far the shoulders swing, how far the hips tilt; how much of the lean that is taken away the arms follow. Height of the hips at full speed, and longest way of a standing foot, leg lengths, and the share of it by which it stands further ahead than recorded, so that the leg reaches its last spot
     static readonly float[] Place = { 0, 0, -.22f, .28f, 0, 0 };
 
-    /// <summary>The pose of this picture. now: what was shown before; calm: 0 a fighter's run, 1 a soft one with smaller steps; glance: degrees the chest may turn to us.</summary>
+    /// <summary>The pose of this picture. now: what was shown before; calm: 0 a fighter's run, 1 a walk; glance: degrees the chest may turn to us.</summary>
     public Pose Step(Pose now, float calm, float glance, float dt)
     {
         var at = root.position; at.y = 0; bool fresh = Time.frameCount - frame > 1, east = poser.East; int lead = east ? 0 : 1; float leg = poser.Leg;
@@ -49,7 +50,8 @@ public class Runner
             // The same steps on shorter legs come quicker, and at another speed half of the difference is made by the length of the step, half by its rate.
             time = Mathf.Clamp(gait.length * Mathf.Pow(leg / gait.leg, .75f) * Mathf.Sqrt(gait.pace * gait.leg / pace), .30f, .60f); hold = Mathf.Min(.5f, Mathf.Min(Longest, (gait.stand[0] + gait.stand[1]) / 2 * gait.length * gait.pace) * leg / (pace * time));
         }
-        way = hold * pace * time / leg; front = way * Ahead; if (played) { float a = (gait.Foot(0, true, 0).foot.x + gait.Foot(1, true, 0).foot.x) / 2, b = (gait.Foot(0, true, 1).foot.x + gait.Foot(1, true, 1).foot.x) / 2; front = way * (a / (a - b) + Earlier); }
+        bool walks = calm > .5f; if (walks) { hold = Mathf.Lerp(.60f, .53f, Mathf.InverseLerp(Pace.WalkLow, Pace.WalkFast, pace)); time = Mathf.Clamp(WayWalk * leg / (hold * pace), .34f, .74f); }
+        way = hold * pace * time / leg; front = way * (walks ? AheadWalk : Ahead); if (played) { float a = (gait.Foot(0, true, 0).foot.x + gait.Foot(1, true, 0).foot.x) / 2, b = (gait.Foot(0, true, 1).foot.x + gait.Foot(1, true, 1).foot.x) / 2; front = way * (a / (a - b) + Earlier); }
         back = front - way; phase = (phase + dt / time) % 1;
         var p = new Pose { open = 0 }; float heelL = 0, heelR = 0; Vector3 footL = default, footR = default;
         for (int i = 0; i < 2; i++)
@@ -60,11 +62,11 @@ public class Runner
                 float t = u / hold; var plan = new Vector3(front - way * t, 0, side); if (!f.down && !f.late) { f.down = true; f.loose = Vector3.zero; f.spot = at + poser.Spot(plan + new Vector3(poser.Toe, 0, 0)); }
                 if (f.down) { f.now = poser.Along(f.spot - at); f.now.x -= poser.Toe; f.now.y = 0; if (Mathf.Abs(f.now.x - plan.x) > .34f || Mathf.Abs(f.now.z - side) > .34f) { f.late = true; f.down = false; f.loose = Vector3.ClampMagnitude(f.now - plan, 1); } }
                 if (f.late) { f.loose *= Mathf.Exp(-13 * dt); f.now = plan + f.loose + Vector3.up * (.22f * f.loose.magnitude); }
-                heel = (played ? Mathf.Max(0, gait.Foot(i, true, t).heel) : 46 * Mathf.Pow(Mathf.InverseLerp(.40f, 1, t), 1.6f)) * Mathf.Lerp(.5f, 1, force);
+                heel = (played ? Mathf.Max(0, gait.Foot(i, true, t).heel) : 46 * Mathf.Pow(Mathf.InverseLerp(.40f, 1, t), 1.6f)) * (walks ? .7f : Mathf.Lerp(.5f, 1, force));
             }
             else
             {
-                float s = (u - hold) / (1 - hold), left = (1 - s) * (1 - s), lift = Mathf.Lerp(.35f, 1, force); f.late = false; if (f.down) { f.down = false; f.loose = f.now - new Vector3(back, 0, side); }
+                float s = (u - hold) / (1 - hold), left = (1 - s) * (1 - s), lift = walks ? .19f : Mathf.Lerp(.35f, 1, force); f.late = false; if (f.down) { f.down = false; f.loose = f.now - new Vector3(back, 0, side); }
                 if (played)
                 {
                     // The recorded way through the air, moved so that it leaves and meets the floor where this step does.
@@ -74,7 +76,7 @@ public class Runner
                 else
                 {
                 f.now = new Vector3(Curve(Place, s, back, back * .80f, front + .07f, front), Curve(High, s, 0, High[1], High[4], 0) * lift, side) + f.loose * left;
-                heel = Curve(Heel, s, 46, Heel[1], Heel[4], 0) * Mathf.Lerp(.5f, 1, force);
+                heel = Curve(Heel, s, 46, walks ? 48 : Heel[1], walks ? -14 : Heel[4], 0) * (walks ? .7f : Mathf.Lerp(.5f, 1, force));
                 }
             }
             var roll = poser.Roll(heel); var set = f.now + new Vector3(roll.x, roll.y, 0); if (i == 0) { heelL = heel; footL = set; } else { heelR = heel; footR = set; }
@@ -86,6 +88,11 @@ public class Runner
         p.hip = new Vector2(.02f, .94f - Mathf.Lerp(.010f, .032f, force) * Mathf.Cos((mine - hold / 2) * 4 * Mathf.PI)); p.pelvis = lean; p.chest = lean + .5f;
         p.turn = Mathf.Lerp(4, 9, force) * swing; p.twist = -Mathf.Lerp(5, 12, force) * later + glance * (east ? .2f : -.2f); p.roll = 0;
 
+        if (walks)
+        {
+            // Highest over the standing leg, lowest while both feet stand; upright, the arms hang and swing a little.
+            p.hip = new Vector2(.01f, .925f + .016f * Mathf.Cos((mine - hold / 2) * 4 * Mathf.PI)); p.pelvis = 2; p.chest = 3; p.turn = 6 * swing; p.twist = -5 * later + glance * (east ? .2f : -.2f);
+        }
         if (played)
         {
             var m = gait.At(gait.When(phase, hold)); float sign = east ? 1 : -1, much = Mathf.Lerp(.45f, 1, force);
@@ -100,7 +107,7 @@ public class Runner
         }
 
         // Elbows at right angles and close to the body, the hand comes up to the chest in front and to the hip behind.
-        float wide = Mathf.Lerp(16, 46, force) * Mathf.Lerp(1, .8f, calm), bend = Mathf.Lerp(94, 84, calm);
+        float wide = walks ? 20 : Mathf.Lerp(16, 46, force), bend = walks ? 38 : 94;
         void Arm(float s, float inward, out Vector3 hand, out Vector3 elbow)
         {
             float a = (-17 + wide * s) * Mathf.Deg2Rad, b = a + (bend + 4 * s) * Mathf.Deg2Rad; var upper = new Vector3(Mathf.Sin(a), -Mathf.Cos(a), 0); hand = (upper + new Vector3(Mathf.Sin(b), -Mathf.Cos(b), 0)) * .5f; hand.z = inward * (-.06f + .10f * Mathf.Max(0, s)); elbow = upper; elbow.z = -inward * .34f;

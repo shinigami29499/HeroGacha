@@ -60,10 +60,9 @@ public partial class Hero
     /// <summary>She goes with her staff: she walks only.</summary>
     public bool Walking => Healer && Celeste.Staff;
     /// <summary>Metres a second on her way.</summary>
-    public float Stroll => !Walking ? Kit.pace : Hunted(Celeste.Hurried) ? Celeste.Hurry : Celeste.Walk;
+    public float Stroll => Gait_ > 0 ? Gait_ : Kit.pace;
     /// <summary>For finding a good place: more room to every enemy, and how far behind the own warriors she likes to be (the usual: 0 and 1.8).</summary>
     public float Room => Walking ? Celeste.Early : 0; public float Lag => Walking ? Celeste.Behind : 1.8f;
-    bool Hunted(float near) { foreach (var f in All) if (f is Foe { Alive: true, Far: false } x && x.Against == this && Flat(x.transform.position - transform.position).magnitude < near) return true; return false; }
 
     // ---------------------------------------------------------------- her attack
 

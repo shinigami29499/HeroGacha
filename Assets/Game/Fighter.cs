@@ -313,6 +313,8 @@ public partial class Fighter : MonoBehaviour
     public bool Runs => current == "run" && move == null && !flying && stun <= 0 && Alive;
     /// <summary>1: a soft run, smaller steps, calmer arms.</summary>
     protected virtual float Softly => 0;
+    /// <summary>Metres a second on the own way that not even a push of a neighbour makes more of.</summary>
+    protected virtual float Fastest => 99;
     Runner runner; public Runner Legs => runner;
 
     void Stage(Transform hips)
@@ -522,11 +524,17 @@ public partial class Fighter : MonoBehaviour
         hurting = 0; pose = Poses.Reel; Fx.Stars(this);
     }
 
+    /// <summary>The mini stun without a blow, where a dash ends: no stars, no word, no damage. It never cuts a longer one.</summary>
+    public void Startle(Vector3 speed)
+    {
+        if (!Alive || Firm) return; Cancel(); push = Knocked(speed); stun = Mathf.Max(stun, Defence.Mini); freeze = Mathf.Max(freeze, .06f); if (Dizzy) return; current = null; Play("react", .03f, .0001f); hurting = 0; pose = Poses.Reel;
+    }
+
     public void Hurt(Fighter by, Strike s, Vector3 point)
     {
         if (!Alive) return; if (s.rest != 0) by.Reached(s.rest);          // hit, evaded or blocked: it has reached somebody
         if (Safe) { if (Untouched) Texts.Say(this, Texts.Invulnerable, Texts.Event, 3); return; }
-        if (!Parry(by, s, point)) Take(by, by.Chance(s), point);
+        if (!Parry(by, s, point)) Take(by, by.Chance(s, this), point);
     }
 
     /// <summary>An own passive counter has reached somebody; 1: the one after a block, 2: after an evade.</summary>
@@ -535,10 +543,12 @@ public partial class Fighter : MonoBehaviour
     protected virtual bool Untouched => false;
     /// <summary>How often a blow of this one is critical, and how many times the damage it then does.</summary>
     protected virtual (float often, float times) Lucky => (Kit.Often, Kit.Times);
+    /// <summary>This blow is critical for sure. It is asked once for every blow that lands.</summary>
+    protected virtual bool Certain(Fighter at) => false;
     /// <summary>Every blow that lands may be critical; burn and poison never are. It pushes and stuns no harder than usual.</summary>
-    Strike Chance(Strike s)
+    Strike Chance(Strike s, Fighter at)
     {
-        if (s.critical || s.damage <= 0 || s.kind is Texts.Kind.Burn or Texts.Kind.Poison) return s; var (often, times) = Lucky; if (Random.value >= often) return s;
+        if (s.critical || s.damage <= 0 || s.kind is Texts.Kind.Burn or Texts.Kind.Poison) return s; var (often, times) = Lucky; if (!Certain(at) && Random.value >= often) return s;
         if (s.force <= 0) s.force = s.damage / Normal; s.damage *= times; s.critical = true; return s;
     }
 
@@ -738,7 +748,7 @@ public partial class Fighter : MonoBehaviour
         var apart = !Safe && !Lying && !borne ? Apart(walk) : Vector3.zero;          // nobody pushes a fallen body along
         if (aside != 0 && !Safe && Vector3.Dot(walk, apart) < 0) walk -= apart * (Vector3.Dot(walk, apart) / apart.sqrMagnitude);          // caught between a dome and the edge: out first, nobody runs against the way out
         // In the stance the feet also step where a neighbour pushes, and both together are never faster than the steps.
-        if (move == null && !flying && stun <= 0 && walk.magnitude <= Stride + .01f) { apart = Vector3.ClampMagnitude(walk + apart, Stride) - walk; stroll = walk + apart; } else stroll = Vector3.zero;
+        if (move == null && !flying && stun <= 0 && walk.magnitude <= Stride + .01f) { apart = Vector3.ClampMagnitude(walk + apart, Stride) - walk; stroll = walk + apart; } else { stroll = Vector3.zero; if (move == null && !flying && stun <= 0 && walk.magnitude <= Fastest) apart = Vector3.ClampMagnitude(walk + apart, Fastest) - walk; }
         bool ousted = Ousted(dt, out var off); if (ousted) firm = false;          // out of a dome goes everybody, also who stands firm
         var spot = transform.position; if (firm) walk = push = apart = stroll = Vector3.zero; var go = walk + push; go.y = 0; go += apart; if (ousted) { go = off; walk = stroll = Vector3.zero; if (move == null && stun <= 0) { free = false; body.speed = 1; } } else if (Alive) go = Outside(go, dt, move == null && walk.magnitude > Stride + .01f); if (borne && !ousted && Alive) { go = Outside(ride, dt, true); firm = false; stroll = Vector3.zero; } Going = ousted ? off : walk + apart; Nudged = Alive && !ousted && !borne ? apart : Vector3.zero;
         walker.Move((go + Vector3.up * fall) * dt);
