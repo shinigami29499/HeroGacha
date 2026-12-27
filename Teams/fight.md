@@ -3,7 +3,7 @@
 Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Branch `claude/rules-30db51`, session local_7b4b30c7-db77-4216-b75e-dca98d03b760. Last change: 27 December 2026.
 
 - **Held by:** local_7b4b30c7-db77-4216-b75e-dca98d03b760 (Fight team lead), since 27 December 2026
-- **Stop, 28 December 06:00 (owner):** all work stops and the team stands by. Where it stands: `0e05687` in Unity (run `live-9b8025d`, 19 `WRONG` lines, the release lead judges them, 1.3 APK); `591d483` (class stats, branch `claude/class-stats`) next in the release queue, never run in Unity; Lin's attack 1 and 2 on branch `worktree-agent-af02e6ecb2849836e`, its state in `Teams/work/lin-attacks.md` there. Open with the owner: six questions on the stats, block looks, two on the attacks.
+- **Stop, 28 December 06:00 (owner):** all work stops and the team stands by. Where it stands: `0e05687` in Unity (run `live-9b8025d`, 19 `WRONG` lines, the release lead judges them, 1.3 APK); `591d483` (class stats, branch `claude/class-stats`) next in the release queue, never run in Unity; Lin's attack 1 and 2 on branch `worktree-agent-af02e6ecb2849836e`, its state in `Teams/work/lin-attacks.md` there. Open with the owner: six questions on the stats, block looks, two on the attacks. Lin's boxing posture (design team) waits, not joined: `d9e56a5` on `claude/lin-posture-fight`; before it goes in, `RunCheck.cs` needs new limits for Lin (chest 29 degrees ahead, head 18 to 20) and the owner should see it beyond the stick picture.
 
 | Open task | Holder | Branch | Log | Status |
 | --- | --- | --- | --- | --- |
