@@ -39,7 +39,6 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 ## Open wishes of the owner
 
 - "I want demo function Each hero have demo mode . put then in demo playground add dummy assest each hero in preview mode should be able to preview all their skill and move and mechanic". With the interface lead in charge, together with the fight lead.
-- The Celestia staff worker waits for the owner's go-ahead (its last step was stopped).
 - "she still using lin model": owner chose "After staff fix": design finishes the staff, the owner sees the film, then her model goes into the game. With the design lead. After the yes (`Design/celeste/model/PLAN.md` on `claude/celeste-model-9471d5`): export by design; `Setup.cs`, `Joints.cs`, `Fighter.cs`, `Hero.cs`, `HolyHero.cs` by the fight lead; the test lead runs it in Unity.
 - "rename: celeste -> celestia". Done by the interface lead (`5b0e1a6`, READY with the test lead), untested; file and folder names stay.
 - "the 3rd heal basic attack of her will through a holy beam" (read as: will throw a holy beam). With the fight lead.
