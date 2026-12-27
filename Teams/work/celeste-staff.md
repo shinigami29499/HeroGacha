@@ -23,9 +23,10 @@ Waiting since 28 December 2026, 01:59: APK build (owner); no Blender until the r
 - C# holds the same clearances, compiles outside Unity (at the C# port), not played.
 
 ## Next step
-1. [done] check skins only staff and hands per view (not yet run in Blender).
-2. When Blender is free: `FACEQUICK=1` run to the end (about 30 min at the old speed); then the baseline with `Tools/play_moves.py` of f4bd4cb in place (for "before" and the "stuck" lines), restore with `git checkout`; then the full 16-view run.
-3. Then ask the design lead before rendering the film.
+Owner's order: stop all work at 6:00 on 28 December 2026 and stand by. Start no Blender run that cannot end by 5:55.
+1. When the release lead says the APK build is done: `FACEQUICK=1` run of mode `faces` into `faces-after.txt` (about 20 min). Look at the `HIT` and `CHECK` lines.
+2. Baseline: `git show f4bd4cb:Tools/play_moves.py > Tools/play_moves.py`, run with `FACEQUICK=1` into `faces-before.txt` (about 20 min), `git checkout Tools/play_moves.py`. It gives "before" for the same 6 views and the "stuck" lines (staff in body).
+3. Full 16-view run (about 50 min), then ask the design lead before rendering the film.
 
 ## Log (27 December 2026)
 Work copy for files Git does not take: `D:\AnimeArt\HeroGacha\work\celeste-staff\`.
@@ -47,3 +48,4 @@ Work copy for files Git does not take: `D:\AnimeArt\HeroGacha\work\celeste-staff
 - 28 Dec 01:43: release lead told "Design Blender gone"; waiting.
 - 28 Dec 01:46: both Unity turns done (lead); quick run (FACEQUICK) into faces-after.txt.
 - 28 Dec 01:59: quick run stopped for the APK build at 3000 of 4746 moments, 0 crossings so far (faces-after-quick-stopped-3000.txt). Next: restart it when the release lead says so.
+- 28 Dec 02:00: owner's 6:00 stop noted; state above is current.
