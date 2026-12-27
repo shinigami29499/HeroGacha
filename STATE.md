@@ -30,18 +30,18 @@ Tiers and who gets which: [WORKING.md](WORKING.md), "Agent budget". Checked on 2
 | Main | local_a4b52b19-3a37-4872-af5c-d1177acc397a | `claude/wonderful-jones-648e01` | only divides the work, keeps the notes |
 | Fight | local_7b4b30c7-db77-4216-b75e-dca98d03b760 | `claude/rules-30db51` | READY `bf0a3c0`, merged locally, untested; two check lines open |
 | Interface | local_1f35bd18-1559-4f19-982d-59e2e6f09ce3 | `claude/interface-e197ac` | READY `f483015`, merged locally, untested |
-| Design | local_4f44660a-4681-4433-bb4b-5434ae25ca4d | `claude/lin-art-5c379c`, `claude/celeste-model-9471d5` (`7ce3b72`) | worker local_85b6ad3b-ec0a-49da-95af-45fa5af60dcd keeps the staff off Celeste's face; film only when Unity is free |
+| Design | local_4f44660a-4681-4433-bb4b-5434ae25ca4d | `claude/lin-art-5c379c`, `claude/celeste-model-9471d5` (`7ce3b72`) | worker local_85b6ad3b-ec0a-49da-95af-45fa5af60dcd keeps the staff off Celestia's face; film only when Unity is free |
 | Release | local_7d82a21d-3bea-4bc0-a823-d90fd629ab12 | `claude/apk-63ff67` | READY `76a894a`: server and tunnel no longer hang on a terminal; waits for the order for 1.3 |
 | Test | local_7a698b2b-ecad-45ca-8cbc-7bb147924780 | its own, from `main` | started 27 December; merges, tests, pushes |
 
-Closed on 27 December, work joined into the leads' branches: Celeste and effects (`holy-2cc73f`), Ground markers (`markers-e0b62e`), Free camera (`camera-0ddf8e`), Words (`words-7033e2`), Celeste's art (`celeste-art-2abe3f`). Older `claude/*` branches are history.
+Closed on 27 December, work joined into the leads' branches: Celestia and effects (`holy-2cc73f`), Ground markers (`markers-e0b62e`), Free camera (`camera-0ddf8e`), Words (`words-7033e2`), Celestia's art (`celeste-art-2abe3f`). Older `claude/*` branches are history.
 
 ## Open wishes of the owner
 
 - "I want demo function Each hero have demo mode . put then in demo playground add dummy assest each hero in preview mode should be able to preview all their skill and move and mechanic". With the interface lead in charge, together with the fight lead.
 - The Celestia staff worker waits for the owner's go-ahead (its last step was stopped).
 - "she still using lin model": owner chose "After staff fix": design finishes the staff, the owner sees the film, then her model goes into the game. With the design lead. After the yes (`Design/celeste/model/PLAN.md` on `claude/celeste-model-9471d5`): export by design; `Setup.cs`, `Joints.cs`, `Fighter.cs`, `Hero.cs`, `HolyHero.cs` by the fight lead; the test lead runs it in Unity.
-- "rename: celeste -> celestia". With the interface lead in charge: the name the player reads and the notes; file and folder names stay for now.
+- "rename: celeste -> celestia". Done by the interface lead (`5b0e1a6`, READY with the test lead), untested; file and folder names stay.
 - "the 3rd heal basic attack of her will through a holy beam" (read as: will throw a holy beam). With the fight lead.
 - Fire effects: "I want all fire vfx better. can u cook sth like this https://www.youtube.com/shorts/T1U6ZH0RpDk like that just an example of my detail for vfx. not that I want to change our current skill". Picture of today: `D:\AnimeArt\HeroGacha\work\fire-vfx\owner-now-2026-12-27.png`. With the fight lead: one effect first, shown to the owner, then the rest.
 - Bug: "celeste card not start animated instantly on menu open". With the interface lead, being fixed (`HudFilm.cs`).
@@ -49,7 +49,7 @@ Closed on 27 December, work joined into the leads' branches: Celeste and effects
 - Free camera: "allow screen drag to tempori disabled auto camera and move by user wannted direction". Built, untested.
 - Heroes page and What's new: layouts chosen by the owner (C and A), built, untested.
 - Download of the APK with check and notice: `hero.shinigami.id.vn` works from outside; not tried after a restart of Windows. Address and key lie in `E:\Secrets\HeroGacha`, the server in `E:\Project\HeroGacha-Releases`. Nothing is offered there yet.
-- Celeste's new model, after the first film (`D:\AnimeArt\HeroGacha\celeste\model\celeste-moves-fc07d78.mp4`): "Fix staff first. The staff no longer crosses the face; then you see a new film". With the design lead. The film is rendered only when Unity is not testing. Into the game only after a yes.
+- Celestia's new model, after the first film (`D:\AnimeArt\HeroGacha\celeste\model\celeste-moves-fc07d78.mp4`): "Fix staff first. The staff no longer crosses the face; then you see a new film". With the design lead. The film is rendered only when Unity is not testing. Into the game only after a yes.
 
 ## Waiting for the owner
 
@@ -57,6 +57,7 @@ Closed on 27 December, work joined into the leads' branches: Celeste and effects
 
 ## For the notes at the next merge
 
+- START.md and ASSETS.md: write "Celestia" wherever the prose names her; code, file and folder names (`Celeste.cs`, `Assets/Art/celeste`, `celeste.png`) stay.
 - START.md: art style since 27 December (thin lines, flat muted colours, light from behind); the art lies in `D:\AnimeArt\HeroGacha` and Google Drive, not in `Storage` (lines 1 to 5 are old). A far blow is a run first: crouch, low run, braking step, hit. The 1 s rest of the passive counter begins when the counter hits, is evaded or is blocked. Dragon Flame pulls enemies within 2.8 m off the ground, slam 2.5 m. Every stun lasts 1.5 s. Sanctuary: 50 % less damage for 5 s. Camera drag (`CamDrag.cs`): one finger moves the view, the automatic camera returns after 2.5 s; stick area `TouchPad.Zone`; check `CamCheck.cs`.
 - ASSETS.md: Lin's four squares, Google Flow, Nano Banana 2.1, from our own cards and prompt, 0 credits, Google's star stays. `Lin Fast Run.fbx`: Mixamo "Fast Run", from the owner, free in games, the raw file is not passed on.
 - `Assets/Moves/Lin Fast Run.fbx` (Mixamo) lies in the main folder only, never in Git.
@@ -66,5 +67,5 @@ Closed on 27 December, work joined into the leads' branches: Celeste and effects
 - The general form of these working rules lies in `E:\Project\agent-workflow`, pushed on 27 December to the private repository https://github.com/shinigami29499/agent-workflow (`50331f7`). `gh` is signed in on this PC.
 - Backup of the signing key, the address and `Assets/Moves`: `I:\My Drive\HeroGacha private`, 42 files compared on 27 December. A new PC: `RECOVERY.md`.
 - Uncommitted in the main folder and not ours to commit: `Fight.unity`, `Arena.asset`, two `loop.mp4.meta`, `ProjectSettings`, `Packages` (written by Unity and the owner's AI assistant package), `AGENTS.md`, `CLAUDE_GLOBAL.md`, `HEROGACHA_*.md`, `SESSIONS_HANDOVER.md` (older handover, replaced by this file).
-- Google Flow of the owner: Lin https://flow.google.com/project/b0e369c4-da02-4686-861a-f22f0532fd7b, Celeste https://flow.google.com/project/c134984d-1c1c-4865-9231-81080d6e3440. 245 credits left; using them needs the owner's yes.
+- Google Flow of the owner: Lin https://flow.google.com/project/b0e369c4-da02-4686-861a-f22f0532fd7b, Celestia https://flow.google.com/project/c134984d-1c1c-4865-9231-81080d6e3440. 245 credits left; using them needs the owner's yes.
 - Do not touch: the old cloudflared service of this PC, existing DNS records, ShinigaCim, the signing key.
