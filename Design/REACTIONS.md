@@ -55,4 +55,24 @@ Owner: fight team lead (from 27 December 2026; first written by the main session
 
 ## How the game does it
 
-(The fight team lead writes this: heights, distances, times, the animation for each, and the checks.)
+Code: `Assets/Game/Reactions.cs` (`Fighter.React`), body motions in `Daze.cs`, checks in `ReactCheck.cs` (lines "reactions", in the simulator `react 0 4 lin`). In the demo playground every reaction has a button.
+
+| Reaction | What happens | Used by |
+| --- | --- | --- |
+| Push | given distance, stays on the feet, 0.35 s | light blows that break the poise, Fire Dome, stopped dash |
+| Pull | the same towards a point | only the playground so far |
+| Throw | about 1.7 m, lies after 0.33 s, acts again after 1.1 s | heavy blows, Sanctuary, Unbroken Vow, outer area of Dragon Flame |
+| Launch | 0.4 m up, comes down on the feet, 0.6 s | only the playground so far |
+| Slam | lies after 0.2 s where it stands, acts again after 1 s | `Reaction.Slam` only the playground so far; the inner area of Dragon Flame has its own fall (`Toss`) |
+| Stun | 1.5 s, dizzy on the feet, or lying after a Throw or Slam | skills |
+
+Answers to the gaps, what is different from the proposal is marked:
+1. The stun time runs from the landing. **Changed:** whoever was thrown stays down, dizzy, until the stun ends, and then gets up; it does not get up first.
+2. As proposed: Slam, Launch, Throw, Pull, Push. A weaker one never replaces a stronger one that runs.
+3. In the air: no Launch, but Throw and Slam. **Changed:** up to two light blows still keep a flying body up, as before.
+4. Lying or getting up: damage, no Move. **Changed:** it can be stunned.
+5. One second (`Breath`) after a stun or getting up: no stun, and no plain blow throws. **Changed:** skills still move the body in that second, and ultimates go through. **Added:** a second stun does not make a running one longer.
+6. Cannot happen now: whoever casts an ultimate is invulnerable.
+7. The edge stops the body.
+8. Immune to Move: Fire Dome, Sanctuary, somebody who stands firm. Immune to Stun: Fire Dome, the breath. Both: invulnerable. Giants: Throw, Launch and Slam only push them, at most 0.6 m; they are stunned; Dragon Flame lifts them 0.4 m. A skill gives an immunity with `Fighter.Resist`.
+9. As proposed.

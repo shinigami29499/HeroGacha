@@ -37,7 +37,7 @@ public partial class Hero : Ranked
     // Those who fight from afar, held in close combat: a weak blow by hand, a third of a shot.
     static readonly Strike Hand = new() { name = "hit3", windup = .30f, hold = .08f, recover = .30f, freeze = .06f, push = 2 };
     // Leaps up, hangs in the air for a moment, dives.
-    static readonly Strike Slam = new() { name = "hit2", pose = "slam", windup = 1.22f, hold = .62f, recover = .5f, freeze = .14f, hop = 1.75f, heavy = true, stay = true, weight = 3, art = Art.Slam };
+    static readonly Strike Slam = new() { name = "hit2", pose = "dragon", windup = 1.22f, hold = .62f, recover = .5f, freeze = .14f, hop = 1.75f, heavy = true, stay = true, weight = 3, art = Art.Slam };
     // Dragon Flame has two areas: in the middle it hurts more and knocks down, around that less and it knocks away (owner, 27 December 2026).
     static readonly Strike Core = new() { name = "dragon", damage = 50, freeze = .16f, push = 3, weight = 3 }, Brim = new() { name = "dragon", damage = 28, freeze = .12f, push = 3, weight = 2 };
     static readonly Strike Quake = new() { name = "dragon", damage = 34, freeze = .16f, push = 3, weight = 3 };
@@ -92,9 +92,12 @@ public partial class Hero : Ranked
     bool CanCounter => open > 0 && prey && prey.Alive && !Kit.Far && Flat(prey.transform.position - transform.position).magnitude <= within;
     public bool Guarding => guard >= 0 && Alive;
     /// <summary>The dome does not slide, so whoever is in it does not either.</summary>
-    public override bool Firm => Guarding || base.Firm;
-    /// <summary>The mark of the dome on the floor is 1.10 m wide (Fx.BallMark), the ball itself is smaller; the rest is half a body.</summary>
-    public override float Rim => Guarding ? 1.34f : 0;
+    public override bool Firm => Guarding || base.Firm; public override bool Clearheaded => Guarding || base.Clearheaded;
+    /// <summary>Size of her dome against the common one (ball 1.2 m, mark on the floor 1.10 m: Fx.BallWide, Fx.BallMark). Lin's is smaller, she crouches under it (owner, 28 December 2026: "dom should be smaller").</summary>
+    public float DomeFit => job == Job.Warrior ? LinDome : 1;
+    const float LinDome = .95f / 1.2f;
+    /// <summary>The mark of the dome on the floor; the rest is half a body.</summary>
+    public override float Rim => Guarding ? 1.10f * DomeFit + .24f : 0;
     public bool Ready => Power >= 1 && Alive;
     public bool Casting => casting;
 
@@ -277,7 +280,7 @@ public partial class Hero : Ranked
 
     void Spring(Fighter foe)
     {
-        leap = true; off = falls = false; whirl.Clear(); Stand(strike.windup * Crouch);          // nobody pushes her about while she crouches
+        leap = true; off = falls = false; Stand(strike.windup * Crouch);          // nobody pushes her about while she crouches
         leapt = transform.position; if (!Pays(leapt, Reach_, foe, out var mid)) mid = leapt + Aim * 1.5f; wish = foe;
         Settle(leapt, mid); first = Aim; float far = Flat(land - leapt).magnitude; peak = Inside(land - Aim * Mathf.Clamp(far * .36f, .9f, Dive));          // never straight up and down: from close by she leaps back a little first
         FollowCam.Include(land, 2.4f);
@@ -287,7 +290,7 @@ public partial class Hero : Ranked
     /// <summary>She comes down half a metre before the middle of the blow and faces it.</summary>
     void Settle(Vector3 from, Vector3 mid) { var way = Flat(mid - from); if (way.magnitude > .3f) Face(way); land = Inside(mid - Aim * .5f); }
 
-    /// <summary>The middle of the blow that pays most: where the cyclone reaches the most enemies, otherwise the chosen one, otherwise the nearest, as far as she can get. False: nobody is there.</summary>
+    /// <summary>The middle of the blow that pays most: where the slam reaches the most enemies, otherwise the chosen one, otherwise the nearest, as far as she can get. False: nobody is there.</summary>
     bool Pays(Vector3 from, float most, Fighter wish, out Vector3 mid)
     {
         mid = default; Fighter near = null; float least = 1e9f, best = 0; foreach (var f in All) if (f is Foe && f.Alive) { float d = Flat(f.transform.position - from).magnitude; if (d < least) { least = d; near = f; } } if (!near) return false;
@@ -305,7 +308,6 @@ public partial class Hero : Ranked
     protected override Vector3 Glide(float u, float dt)
     {
         if (u < Crouch) return Vector3.zero; var at = transform.position; if (!off) { off = true; Fx.Dust(at, -Aim * 1.4f, 9); }
-        Whirl_(Mathf.InverseLerp(Crouch, 1, u));          // the place is chosen once, the cyclone brings them there
         if (u < Fall)
         {
             float rise = Mathf.InverseLerp(Crouch, Top, u); drop = Vector3.Lerp(leapt, peak, .93f * Mathf.Sin(rise * Mathf.PI / 2) + .07f * Mathf.InverseLerp(Crouch, Fall, u)); return Flat(drop - at) / dt;
@@ -379,7 +381,7 @@ public partial class Hero : Ranked
         switch (job)
         {
             case Job.Warrior: { var s = Slam; Attack(s, foe); Spring(foe); StartCoroutine(Coil()); break; }
-            case Job.Knight: { var s = Slam; s.windup = .85f; s.hop = 1; leap = false; s.step = Mathf.Clamp(far - .8f, 0, 3.5f); Attack(s, foe); break; }
+            case Job.Knight: { var s = Slam; s.pose = "slam"; s.windup = .85f; s.hop = 1; leap = false; s.step = Mathf.Clamp(far - .8f, 0, 3.5f); Attack(s, foe); break; }
             case Job.Assassin: StartCoroutine(Hunt()); break;
             case Job.Healer: Attack(Calls_, foe); Holy.Call(this, Calls_.windup); break;
             default: Attack(Raise_, foe); break;
@@ -509,7 +511,7 @@ public partial class Hero : Ranked
         {
             if (foe && next <= 0 && far < 2.2f && (led ? free : away_ <= 0)) { next = Pause(); since = 0; away_ = Escape; var blow = Walking ? StaffPush : Hand; blow.damage = Kit.shot * Weak; Attack(blow, foe); ByHand = true; Gleam(); return; }
         }
-        else if (foe && !answering && next <= 0 && Kit.Far && far < Kit.reach && !led && (since > 2.2f || Walking || !Pressed)) { next = Pause(); since = 0; Attack(Walking ? StaffShot : Shoot_, foe); return; }          // with somebody at her heels she runs first, but not for ever
+        else if (foe && !answering && next <= 0 && Kit.Far && far < Kit.reach && !led && (since > 2.2f || Walking || !Pressed)) { next = Pause(); since = 0; Attack(NextShot(), foe); return; }          // with somebody at her heels she runs first, but not for ever
         if (foe && !alert && !answering && next <= 0 && breath <= 0 && !Kit.Far && (!led || free && far < 1.6f))
         {
             bool leaps = able && free && job == Job.Warrior && Springs(far); if (leaps) Sprung();          // the short dash to a new target

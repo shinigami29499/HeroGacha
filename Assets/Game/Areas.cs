@@ -11,8 +11,8 @@ public class Areas : MonoBehaviour
     public enum Kind { Attack, Danger, Help }
     public enum Shape { Circle, Fan, Line }
     public enum Sign { None, Fire, Light, Bolt }
-    /// <summary>What a skill of a hero adds to the common marker, a drawing of its own between edge and sign: Dragon Flame two coiling dragons and before that, where it pulls enemies up, arms that wind to the middle, the counter tongues of fire, Dragon Wall scales, Rain of Fire falling drops, Sanctuary petals, Unbroken Vow feathers of light. Enemies and weather have none, so whatever carries a drawing is ours.</summary>
-    public enum Add { None, Dragons, Tongues, Scales, Drops, Petals, Feathers, Pull }
+    /// <summary>What a skill of a hero adds to the common marker, a drawing of its own between edge and sign: Dragon Flame two coiling dragons, the counter tongues of fire, Dragon Wall scales, Rain of Fire falling drops, Sanctuary petals, Unbroken Vow feathers of light. Enemies and weather have none, so whatever carries a drawing is ours.</summary>
+    public enum Add { None, Dragons, Tongues, Scales, Drops, Petals, Feathers }
     /// <summary>Markers at once: the first ones for ours, the rest only for danger, so ours can never push out a warning.</summary>
     public const int Most = 12, Ours = 8;
     /// <summary>Seconds: to appear, to close after the impact, to vanish without one; a skill shorter than Quick gets only the edge; so long a marker waits for Grow before it takes the skill for broken off.</summary>

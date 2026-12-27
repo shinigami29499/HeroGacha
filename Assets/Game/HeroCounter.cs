@@ -11,10 +11,10 @@ public partial class Hero
     const float Braced = .15f;          // seconds the guard is seen before she strikes back
 
     // Two quick blows: the wide punch, thrown from where she stands, and the straight at the weak point.
-    static readonly Strike Punch = new() { name = "hit2", windup = .26f, hold = .12f, recover = .22f, freeze = .05f, heavy = true, stay = true, weight = 1, art = Art.Fist };
+    static readonly Strike Punch = new() { name = "hit2", pose = "coverfist", windup = .26f, hold = .12f, recover = .22f, freeze = .05f, heavy = true, stay = true, weight = 1, art = Art.Fist };
     static readonly Strike Crescent = new() { name = "giant fist", damage = 10, freeze = .08f, push = 5, heavy = true, weight = 1, burn = FistBurn };
     static readonly Strike Fiery = new() { name = "dome blast", damage = DomeBlast, freeze = .08f, push = 4, heavy = true, mild = true, weight = 1, burn = DomeBurn };          // heavy: no raised arms stop it; mild: it throws nobody
-    static readonly Strike Point = new() { name = "hit1", windup = .20f, hold = .16f, recover = .24f, damage = 18, freeze = .16f, push = 3, weight = 2, burn = PointBurn, single = true };
+    static readonly Strike Point = new() { name = "hit1", pose = "evadeblow", windup = .20f, hold = .16f, recover = .24f, damage = 18, freeze = .16f, push = 3, weight = 2, burn = PointBurn, single = true };
 
     float ward = -1; bool due; int hits;          // ward: seconds since she blocked by chance, -1: no; due: the dome is broken, its blast comes in the next picture; hits: usual hits that landed
     /// <summary>For the checks: she holds her arms up after a block by chance.</summary>
@@ -41,7 +41,9 @@ public partial class Hero
     /// <summary>The dome is over. If its time ran out, that is all. If it broke, the blast comes with her next picture; until then nothing may hit her.</summary>
     void Falls() { guard = -1; if (job != Job.Warrior) return; bool broke = Barrier <= 0; if (broke) due = Safe = true; DomeEnded?.Invoke(this, BarrierSpent, broke); }
 
-    protected override Pose Shelter => Guarding ? Poses.Dome : base.Shelter;
+    /// <summary>Under her dome Lin goes down from standing into a crouch block and holds it, breathing slowly (owner, 28 December 2026). The others stand in the common pose.</summary>
+    protected override Pose Shelter => !Guarding ? base.Shelter : job != Job.Warrior ? Poses.Dome : Pose.Mix(Poses.DomeCrouch, Poses.DomeBreath, .5f - .5f * Mathf.Cos(guard * 2.6f));
+    protected override float ShelterSpeed => Guarding && job == Job.Warrior ? 12 : base.ShelterSpeed;
     public override float Flame => Kit.flame * Might;
 
     /// <summary>A blow is stopped with the arms, without a dome.</summary>

@@ -7,7 +7,7 @@ public partial class Hero
     Celeste holy; bool Healer => job == Job.Healer; Celeste Rules => holy ??= new Celeste();
     float haven, unhurt, blest, veil, veiled, beat_; bool vowed; float unused, touched;        // seconds left: behind the petals of Sanctuary, nobody can hurt her, white light; beat_: seconds to the next bit of health from it; vowed: the blow that lands now was stopped by the vow; unused: seconds Sanctuary has been ready and not used; touched: seconds a touch of the player still waits
     /// <summary>Behind the petals of Sanctuary: takes less damage, and no blow pushes this one back or throws it down.</summary>
-    public bool Sheltered => haven > 0 && Alive; protected override bool Unmoved => Sheltered;
+    public bool Sheltered => haven > 0 && Alive; protected override bool Unmoved => Sheltered || base.Unmoved;
     /// <summary>The white light of Return to Light is on this one.</summary>
     public bool Hallowed => blest > 0 && Alive;
     /// <summary>The barrier of Return to Light: how much damage it still takes, how much it took when it was new, the seconds it still stands, and the part that is left (0..1).</summary>
@@ -19,10 +19,10 @@ public partial class Hero
 
     static readonly Color Gold = new(1, .78f, .36f); protected override Color Tone => Healer ? Gold : base.Tone;
     // The arm that lifts the lantern for Sanctuary. Only a gesture: the petals stand already.
-    static readonly Strike Lift = new() { name = "hit1", pose = "cast", windup = .20f, hold = .16f, recover = .22f, stay = true, art = Art.Call };
+    static readonly Strike Lift = new() { name = "hit1", pose = "sanctuary", windup = .20f, hold = .16f, recover = .22f, stay = true, art = Art.Call };
 
     // Return to Light: hands together, then both open to the sky.
-    static readonly Strike Calls_ = new() { name = "hit1", pose = "pray", windup = Celeste.Calling, hold = .45f, recover = .4f, stay = true, art = Art.Call };
+    static readonly Strike Calls_ = new() { name = "hit1", pose = "rebirth", windup = Celeste.Calling, hold = .45f, recover = .4f, stay = true, art = Art.Call };
 
     /// <summary>Every picture, for every hero, before anything else.</summary>
     void Hallow(float dt)
@@ -58,8 +58,11 @@ public partial class Hero
     static readonly Strike StaffShot = new() { name = "hit1", windup = .38f, hold = .10f, recover = .37f, stay = true, art = Art.Bolt };
     static readonly Strike StaffPush = new() { name = "hit3", windup = .34f, hold = .08f, recover = .40f, freeze = .06f, push = 2 };
     // Sanctuary with the staff: it goes up and sinks slowly.
-    static readonly Strike StaffLift = new() { name = "hit1", pose = "cast", windup = .45f, hold = .30f, recover = .75f, stay = true, art = Art.Call };
+    static readonly Strike StaffLift = new() { name = "hit1", pose = "sanctuary", windup = .45f, hold = .30f, recover = .75f, stay = true, art = Art.Call };
 
+    /// <summary>The shot of a plain attack. Hers come in two looks in turn, with the same times (owner: two basic attacks that share their key frame times).</summary>
+    Strike NextShot() { var s = Walking ? StaffShot : Shoot_; if (Healer && (other = !other)) s.pose = "shoot2"; return s; }
+    bool other = true;          // so that the first one is the lead straight
     /// <summary>She goes with her staff: she walks only.</summary>
     public bool Walking => Healer && Celeste.Staff;
     /// <summary>Metres a second on her way.</summary>
