@@ -22,10 +22,21 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | Order | Team | Commit, checks | Done |
 | --- | --- | --- | --- |
 | before the queue | Test lead | `11caecd`: touch, demo, combo, show | yes, handed over 00:35 |
-| 0 | Release lead (owner's priority) | `touch` in parts (`0642bbc` on `claude/touch-parts`): `live.sh refresh`, `touch status,flinches`, an unknown name, one mixed part (`run`); then join `main` and push | waits for `blender.exe` to end |
-| 1 | Interface, fight, design together | `db2b0fc` + `5318bb2` (holds `5370bf3`), merged cleanly in a trial: build; `touch "skills of a hero,status,flinches,slam,ground,way back,dodge,leap,hits,marks,celeste,afar,firm,dome,daze,reactions,areas,run,lin,cyclone,columns,playground,watch,buttons and menus"` (fight team's list plus interface's), demo, combo, show, each once; the interface screens and the pose pictures | waits for `blender.exe` to end; the release lead joins and runs it |
+| priority | Release lead | `0642bbc`, `touch` in parts | passed 01:23, in local `main`, not pushed |
+| combined | Interface `db2b0fc` + fight `5318bb2` | `touch` parts, demo, combo, show; unity-turn `4a48a1c`, logs `Logs\live-4a48a1c` | **failed** 01:40, not joined |
 
-Blender (Celestia face checks, design) ran at 00:58: no new run while the queue is busy; the turn starts once `blender.exe` is gone.
+The queue is empty. Both teams fix and join the queue again.
+
+### The fail of 01:40
+
+`touch` 875 ok, 12 `WRONG`; no exception; `demo`, `combo` no `WRONG`; `show` 224 pictures.
+
+- Interface: `soft, menu to the notes`, change between two pictures 56.4 (5.7 in the runs before).
+- Fight: `status hero` and `status enemy` `asked for .2 s: 1.5 s`; `status later` bars `stun 0.00 of -1.00`; `stun, enemy: asked for .3 s: 1.93 s`; `leap, out of reach` the others fell; `reactions: gave up after 300 s` (paused, page "hero"); `fallen` heroes hips 4.6 cm.
+- Known: `hits alone, usual`.
+- Screens of the help book, What's new, Playground and tooltip: not looked at.
+
+Blender is free while the window is (01:40).
 
 A turn: in the main folder `git checkout -B unity-turn main`, merge the commit there, build and test, `git checkout main`, tell the release lead. Nobody joins into `main` while the folder is not on `main`. Uncommitted files there stay as they are.
 
