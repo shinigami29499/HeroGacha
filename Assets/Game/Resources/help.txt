@@ -1,0 +1,108 @@
+# Classes
+## Warrior | melee
+Fights: up close
+Target: who attacks a ranged ally, then assassins
+Moves: runs, with a short dash to a new target
+Special: stops a dashing assassin
+
+## Support | support
+Fights: from afar, but can be forced into melee
+Target: an enemy within reach
+Moves: walks, never runs
+Special: heals and protects the team
+
+## Assassin | enemy only for now
+Fights: up close
+Target: the weakest ranged or support enemy
+Moves: runs fast and dashes to the target
+Special: stuns, gets behind, first hit critical
+
+## More classes
+Knight, Mage, Ranger, Supporter: not designed yet
+
+# Combat states
+## Target
+Means: the one enemy a fighter goes for
+Locked: picks a target among those it is locked with
+
+## Lock
+Who: a melee fighter locks its target up close
+Many: several can lock the same fighter
+Ends: the target falls, changes or gets too far
+
+## Locked
+Means: held in a lock by an enemy
+Ranged: forced into melee counts as locked
+
+## In combat
+Melee: locking somebody or locked
+Ranged: an enemy is within range, or locked
+Support: an enemy is within range, or locked
+
+## Out of combat
+Melee: not locking and not locked
+Ranged: no enemy within range and not locked
+Support: no enemy within range and not locked
+
+## Duel
+When: a warrior stops an assassin's dash
+Then: both fight only each other for a while
+
+# Movement
+## Speed
+Warrior: runs, slower in combat
+Assassin: runs fastest, slower in combat
+Support: walks, slower in combat
+
+## Warrior's dash
+When: out of combat, a new target a few steps away
+Then: a short dash, then a wait before the next
+
+## Assassin's dash
+When: out of combat and the target is far
+Safe: invulnerable during the dash
+Stopped by: a warrior nearby
+
+## Behind the back
+When: an assassin reaches a ranged or support enemy
+Then: short stun, around to the back, strikes
+First hit: critical
+
+# Status and hits
+## Coming later
+This chapter is not written yet
+
+# Defence
+## Block
+Stops: a hit, no damage taken
+Who: Lin, and some enemies
+Enemies: only light blows, and giants never
+
+## Evade
+Avoids: a hit, no damage taken
+Lin: steps aside, sometimes behind the attacker
+
+## Stunned
+Block: not possible
+Evade: not possible
+Dome: a Fire Dome already standing still blocks
+
+## Barrier
+Absorbs: damage until its strength is used up
+
+## Less damage taken
+Reduces: damage from hits
+Unchanged: burn and poison
+
+## Invulnerable
+Means: cannot be damaged
+Lin and Celestia: while using an ultimate
+
+## Immune
+Means: not affected by the named effect
+Inside Fire Dome: no push back, no knockdown
+Under Sanctuary: no push back, no knockdown
+Stun: still works
+
+## Counter
+Lin: strikes back after a block or an evade
