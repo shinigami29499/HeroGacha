@@ -63,6 +63,7 @@ public partial class Hud
             }
             y += 4;
         }
+        foreach (var tap in all.GetComponentsInChildren<Tap>(true)) tap.late = true;          // a finger that pushes the list runs nothing
         // A list too long for the panel ends higher, so that the word for more has a place of its own. Its length is such that it also comes to rest at the top of a line.
         float end = playLines.Count > 0 ? playLines[^1].bottom + 4 : 0, room = view.sizeDelta.y, length = room;
         if (end > room) { room -= 44; length = end; foreach (var l in playLines) if (l.top - 4 >= end - room) { length = l.top - 4 + room; break; } }
