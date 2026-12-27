@@ -3,35 +3,34 @@
 Test lead: merges READY branches into the main folder, builds and tests in the Unity window, pushes `main` after a pass, keeps `START.md` and `ASSETS.md` up to date. Writes no game code. `STATE.md` belongs to the main session.
 
 - **Task:** "test and ship what is merged" (from the main session, 27 December 2026)
-- **Status:** working, since 27 December 2026, 22:25
-- **Plan:** 1. log [x] 2. `live.sh build` [x] 3. `touch` [x], `demo`, `combo`, `show` 4. second `touch` 5. if pass: commit Lin's four `.meta`, push, notes, push 6. tell Celestia worker and design lead that Blender is free, report
-- **Result:** `64d09d6`: `touch` 8 WRONG lines (some new), `demo`, `combo`, `show` clean, not pushed. `76573f3` merged locally as `a07e605`, under test.
-
-- **Next step:** wait for `touch` of `a07e605`, then `demo`, `combo`, `show`; compare WRONG lines with `Logs\live-64d09d6\touch.txt` and `live-6e51fab\touch.txt`.
+- **Status:** waiting for the fight team's fix, since 27 December 2026, 22:40. No test running, Blender is free.
+- **Plan:** 1. log [x] 2. build [x] 3. four tests on `64d09d6` [x] 4. merge `76573f3`, build, four tests [x] 5. fix from the fight lead: merge, build, four tests 6. if pass: commit untracked `.meta` files, push, notes, push 7. tell the Celestia worker and design lead before and after each run
+- **Result:** **FAIL, not pushed.** Main folder at `a07e605` (all READY work merged). `touch` 830 ok, 8 WRONG, 0 exceptions; `demo`, `combo`, `show` clean. The game is left running in the Unity window (plain play).
+- **Next step:** wait for one commit of the fight lead (local_7b4b30c7-db77-4216-b75e-dca98d03b760) for the stun and dome-stance lines. Then `live.sh stop`, merge, `refresh`, `build`, `touch`, `demo`, `combo`, `show`.
 
 Pass: builds, all four run to the end, no exception, no new WRONG line. Fail: exact lines to the area lead, no push.
 
 Do not commit in the main folder: `Fight.unity`, `Arena.asset`, `loop.mp4.meta`, `ProjectSettings`, `Packages`, `Assets/_Recovery`, `AGENTS.md`, `CLAUDE_GLOBAL.md`, `HEROGACHA_*.md`, `SESSIONS_HANDOVER.md`.
 
-## `touch` of `64d09d6`
+Commit at the push: the `.meta` files of Lin's four squares and `Assets/Game/HudPlay.cs.meta` (its `.cs` came without it).
 
-Log and pictures: `E:\Project\HeroGacha\Logs\live-64d09d6\` (`touch.txt`, `touch-progress.txt`, `touch-editor.txt`, `touch-pictures\`). Run before it: `Logs\live-6e51fab\` (10 WRONG lines).
+## `touch` of `a07e605`
 
-New WRONG lines, sent to the fight lead:
-1. `ground, standing (Lin 1, idle)`: `rim at -0.22 m: ... feet 80.1 cm off (32 judged) WRONG`
-2. `stun, hero` and `stun, enemy`: `asked for .3 s: 1.63 s WRONG` (stun is 1.5 s now; probably the check, not verified)
-3. `dome of the warrior / knight, against the stance on flat ground`: hips 2.8 / 4.4 cm, head 4.8 / 7.8 cm, `WRONG`
+Log and pictures: `E:\Project\HeroGacha\Logs\live-a07e605\`. Run of `64d09d6`: `Logs\live-64d09d6\`. Run before: `Logs\live-6e51fab\`.
 
-Still WRONG: `hits alone` usual 111 %, cold 134 %, holy 182 %.
+In both runs of today:
+1. `stun, hero` and `stun, enemy`: `asked for .3 s: 1.63 s WRONG` (probably the check, not verified)
+2. `dome of the warrior / knight, against the stance on flat ground`: hips 2.8 / 5.3 cm, head 5.0 / 9.7 cm
 
-Cured: between two who stand firm, neck of the other heroes, Gentle Flame, marks, Unbroken Vow, Return to Light, hold less.
+Only in this run:
+3. `knight nobody fights: ranged shoot at him in 303 of 304 pictures`
+4. `ball, far, right: ... height at most 24.8 % off that of a true ball`
 
-## Queue (merge after `64d09d6`, one branch at a time)
+Also: `cyclone: not judged` on the open floor (pictures `cyclone0` to `cyclone3` missing). A Blender run was going since 22:08.
 
-1. Fight `9befef6` on `claude/rules-30db51` (holy beam of the third attack; includes `58e69f2`, the cyclone fire). Check: console without `Game/Thread` errors or pink fire, pictures `cyclone0` to `cyclone7` and `celeste0`, log line `every third one a holy beam: N sent, N as a beam ok`, brightness and draws. Then show the owner both. For `START.md`: "Fire threads: `Threads.cs` and `Thread.shader` draw fire as many thin streaks in five tones; first used by the cyclone (`Whirl.cs`). `Tools/look` shows it outside Unity." and "The heal of Celeste's third attack is a holy beam (`HolyArt.Ray`), there after 0.3 s."
-2. Interface `5b0e1a6` on `claude/interface-e197ac` (Celeste is named Celestia wherever the player reads it). Check: Heroes page, her hero page, team positions, bottom block, What's new.
-3. Fight `0b1b2d7` on `claude/rules-30db51` (demo playground logic, includes `9befef6`, so merging it takes item 1 too). Check: `touch` part `playground` after `celeste`; last line says the fight came back in the right round with five heroes. No notes text yet.
-4. Interface `76573f3` on `claude/interface-e197ac` (includes `5b0e1a6` and `0b1b2d7`, so one merge takes items 1 to 4). Check: Pause, "Playground" (hero switch, every button, speed, "By herself", Reset, back to fight, stick still leads), hold a skill (frosted panel, also on a hero page), small hero cards without number, card animation. Because it holds all queued work, the second `touch` on `64d09d6` is dropped: the run on the merged state repeats those checks.
+## For START.md at the push
+
+The texts in `STATE.md`, "For the notes at the next merge", the Fire Dome rule, and from the fight lead: "Fire threads: `Threads.cs` and `Thread.shader` draw fire as many thin streaks in five tones; first used by the cyclone (`Whirl.cs`). `Tools/look` shows it outside Unity." and "The heal of Celestia's third attack is a holy beam (`HolyArt.Ray`), there after 0.3 s."
 
 ## Steps
 - 21:40 `live.sh build` on `64d09d6`: ok. `touch` started.
@@ -40,3 +39,4 @@ Cured: between two who stand firm, neck of the other heroes, Gentle Flame, marks
 - 22:09 `touch` ended: 8 WRONG lines, 0 exceptions. Sent to the fight lead. `demo` started.
 - 22:22 `demo` and `combo` of `64d09d6`: 0 WRONG, 0 exceptions. 22:23 `show` done. (First `demo` start did not run: play mode had not stopped. After `live.sh stop`, wait for `playing False` before the next test.)
 - 22:23 merged `76573f3` into the main folder (`a07e605`, not pushed), compiled without errors, build ok, `touch` started.
+- 22:37 `touch` of `a07e605`: 8 WRONG, sent to the fight lead. 22:39 `demo`, `combo`, `show` clean. Blender released.
