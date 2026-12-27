@@ -38,6 +38,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- Role movement and locking (speeds, warrior and assassin dashes): the owner's words in [Design/MOVEMENT.md](Design/MOVEMENT.md). With the fight lead.
 - Demo playground, glass tooltips, small card: owner picked A; READY `76573f3` (holds fight `0b1b2d7`), with the test lead, untested.
 - "remove counter text when counter is triggered" (the word "Counter" over the fighter). With the fight lead.
 - "add ui glorassy for skill tooltips" (glassy look, skill tooltips only). With the interface lead; drawing first.
