@@ -27,3 +27,4 @@
 
 - 28 December: branch merged with `claude/lin-dome` (`6867777`), log taken. Next: read code, point 1.
 - 28 December: main merged (the three open points settled). Next: point 1 and 2 in code.
+- 28 December: WIP points 1 to 3 in code: table `Stats` in `Kit.cs`, defense in `Fighter.Take`, knight block, assassin order, healing; checks moved. Compiles outside Unity, simulator builds. Next: simulator modes and balance.

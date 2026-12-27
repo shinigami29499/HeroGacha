@@ -565,7 +565,7 @@ public partial class Fighter : MonoBehaviour
     public void Take(Fighter by, Strike s, Vector3 point)
     {
         Landed?.Invoke(this, by, s);
-        float force = (s.force > 0 ? s.force : s.damage / by.Normal) * Soak, loss = Mathf.Min(Health, Bear(s.damage * Soak * by.Dealt)); bool striking = Striking; Health -= loss; Texts.Number(this, loss, s.kind, s.critical); if (by != this) { by.Scored(this, loss); by.Weakens(this); if (Alive && s.burn + by.Sparks(this, s, point) is > 0 and var lit) Sear(by, lit); }
+        float comes = Comes(by), force = (s.force > 0 ? s.force : s.damage / by.Normal) * comes, loss = Mathf.Min(Health, Bear(s.damage * comes * by.Dealt)); bool striking = Striking; Health -= loss; Texts.Number(this, loss, s.kind, s.critical); if (by != this) { by.Scored(this, loss); by.Weakens(this); if (Alive && s.burn + by.Sparks(this, s, point) is > 0 and var lit) Sear(by, lit); }
         var away = Flat(transform.position - by.transform.position); away = away == Vector3.zero ? by.Aim : away.normalized;
         bool heavy = s.heavy && (!s.mild && !Firm && !Unmoved && !Breathes || !Alive), through = Breaks(heavy, force); Met?.Invoke(this, !through ? Impact.Flinch : !Alive ? Impact.Fall : heavy ? Impact.Heavy : Impact.Mini, striking, s);
         if (!through) { Spared(); Flinch(s.low ? away * -.7f : away); Fx.Graze(Hits.Land(this, by, s, Impact.Flinch, point, away, by.Tone), away, by.Tone, s.heavy ? 1.5f : 1); return; }
@@ -615,7 +615,7 @@ public partial class Fighter : MonoBehaviour
     float worn, rested, steady;                       // poise used up; seconds since the last blow that used some; seconds light blows cannot stun
     /// <summary>For the checks: nothing of the poise is used up, and light blows count. Share of a blow that comes through.</summary>
     public bool Unworn => worn <= 0 && steady <= 0;
-    public float Open => Soak;
+    public float Open => Comes(null);
 
     /// <summary>Does this blow stop what the one who is hit does? If not, it is only a flinch.</summary>
     bool Breaks(bool heavy, float force)
@@ -648,8 +648,12 @@ public partial class Fighter : MonoBehaviour
         if (neck) neck.rotation = Quaternion.AngleAxis(much * .4f, axis) * neck.rotation; if (head) head.rotation = Quaternion.AngleAxis(much * .6f, axis) * head.rotation;
     }
 
-    /// <summary>The part of the damage that comes through.</summary>
+    /// <summary>The part of the damage that passives and skills let through.</summary>
     protected virtual float Soak => 1;
+    /// <summary>The defense number (Stats). Pierce: the part of the other one's number that this one's hits do not meet.</summary>
+    protected virtual float Armor => 0; protected virtual float Pierce => 0;
+    /// <summary>The part of a hit of this attacker that comes through: the defense, and of the rest what passives and skills let through. Burn and poison are not hits.</summary>
+    float Comes(Fighter by) => Soak * Stats.Passes(Armor, by ? by.Pierce : 0);
 
     /// <summary>In a fight of many only what touches the leader moves the camera.</summary>
     static float Felt(Fighter a, Fighter b) => a == Hero.One || b == Hero.One ? 1 : .25f;

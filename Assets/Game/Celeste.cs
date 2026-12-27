@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>The rules of Celeste the healer as numbers and choices, one object for each of her in the fight. It moves nobody and deals no damage: Hero asks it and acts (HolyHero.cs). Her weak blow by hand is Ranked.Weak, Gentle Flame is Kit.mend.
-/// Source: Design/celeste/CELESTE.md. Numbers without a word of the owner are ours and wait for a test in play.</summary>
+/// Source: Design/celeste/CELESTE.md. Numbers without a word of the owner are ours and wait for a test in play. Every heal of hers (Third, Grace, BlessMend, Kit.mend) is multiplied with the healing of her class (Stats); the revival and the barrier are no heals.</summary>
 public class Celeste
 {
     /// <summary>Third Light: health for one ally with every third attack, part of the ally's full health.</summary>

@@ -3,6 +3,41 @@ using UnityEngine;
 /// <summary>The three main classes and their seven sub classes (owner, 26 December 2026).</summary>
 public enum Role { Melee, Range, Support }
 public enum Job { Warrior, Knight, Assassin, Mage, Ranger, Healer, Supporter }
+/// <summary>How far a class fights: hand to hand, med range or long range. An assassin takes long range before med range.</summary>
+public enum Band { Close, Med, Long }
+
+/// <summary>The base stats (owner, 28 December 2026, Design/STATS.md): one row for each class, and every hero of a class reads its row. No hero has numbers of its own here; skills keep theirs.
+/// health. defense: a number n stops n / (n + 100) of a hit, not of burn or poison. attack: damage a second of the plain attack, as a part of the middle one. dodge and block: chance for each hit. pierce: part of the other one's defense number that does not count. healing: what its heals are multiplied with.</summary>
+public readonly struct Stats
+{
+    public const float LowHealth = 90, MedHealth = 120, HighHealth = 190;
+    public const float VeryLowDefense = 0, LowDefense = 100f / 9, MedDefense = 25, HighDefense = 700f / 13;          // they stop 0, 10, 20 and 35 %
+    public const float LowAttack = .7f, MedAttack = 1, HighAttack = 1.2f, VeryHighAttack = 1.45f;
+    /// <summary>The middle attack, as Lin struck when the table came: the five blows of her chain are 57 damage, one blow every .85 s.</summary>
+    public const float MiddleBlow = 57f / 5, MiddlePace = .85f;
+    public const float MedRange = 5, LongRange = 8, HandReach = 2.35f;          // metres; med and long are the owner's
+    public const float Healing = 1, HealingSpecial = 1.10f, Penetration = .10f;
+    /// <summary>Part of the damage of a blocked hit that still gets through (owner: "block takes no damage").</summary>
+    public static readonly float Blocked = 0;
+
+    public readonly float health, defense, attack, dodge, block, pierce, healing; public readonly Band band;
+    Stats(float health, float defense, float attack, float dodge, float block, float pierce, float healing, Band band) { this.health = health; this.defense = defense; this.attack = attack; this.dodge = dodge; this.block = block; this.pierce = pierce; this.healing = healing; this.band = band; }
+
+    static readonly Stats[] rows =          // in the order of Job
+    {
+        //   health      defense         attack          dodge  block  pierce       healing          range
+        new(MedHealth,  HighDefense,    MedAttack,      .10f,  .10f,  0,           Healing,         Band.Close),          // warrior
+        new(HighHealth, HighDefense,    LowAttack,      0,     .25f,  0,           Healing,         Band.Close),          // knight
+        new(MedHealth,  MedDefense,     HighAttack,     .25f,  0,     0,           Healing,         Band.Close),          // assassin
+        new(LowHealth,  VeryLowDefense, VeryHighAttack, 0,     0,     Penetration, Healing,         Band.Long),           // mage
+        new(MedHealth,  LowDefense,     HighAttack,     0,     0,     0,           Healing,         Band.Med),            // ranger
+        new(LowHealth,  VeryLowDefense, LowAttack,      0,     0,     0,           HealingSpecial,  Band.Long),           // healer
+        new(MedHealth,  LowDefense,     LowAttack,      0,     0,     0,           Healing,         Band.Med),            // supporter
+    };
+    public static Stats Of(Job job) => rows[(int)job];
+    /// <summary>The part of a hit that comes through this defense, against somebody who pierces that part of it.</summary>
+    public static float Passes(float defense, float pierce) => 100 / (100 + defense * (1 - pierce));
+}
 
 /// <summary>One skill as the player reads it. text: short, one thought to a line, with marked words and numbers out of the rules, see Glossary.cs and Design/WORDS.md. art: number of its old picture in Assets/UI/skills.png, for heroes without drawings (see Kit.art); auto: it triggers by itself and cannot be touched, the screen shows it as a round medal instead of a card; afar: it cannot be used in close combat (Ranked.Close), then its text must say so. Every other skill can.</summary>
 public class Skill { public string name, tag, text, icon; public int art; public bool auto, afar; }
@@ -16,7 +51,18 @@ public class Kit
     public float often = Often, times = Times, flame = 2;          // flame: health a second that one level of her burn takes, before anything makes her stronger
     public enum Second { Dome, Slip, Leap, Sanctuary, Song }
     public Job job; public Role role; public string about;
-    public float health = 100, might = 1, soak = 1, pace = 5.6f, interval = .85f, reach = 2.35f, evade, rest = 9, charge = 20, shot, mend;       // soak: part of the damage that comes through; charge: seconds until the ultimate is full; shot: damage of the plain attack of those who fight from afar; mend: part of the full health that comes back every second
+    public float might = 1, pace = 5.6f, interval = .85f, rest = 9, charge = 20, impact, mend;       // might: strength of the class's own skills, not of its plain attack; charge: seconds until the ultimate is full; impact: so hard a plain shot counts against a defence, this many / 9 usual blows; mend: part of the full health that comes back every second, before the healing of the class
+    // The base stats of the class, out of its row (Stats).
+    public Stats Stat => Stats.Of(job);
+    public float health => Stat.health; public float defense => Stat.defense; public float pierce => Stat.pierce; public float healing => Stat.healing; public float attack => Stat.attack;
+    /// <summary>The part of a hit that comes through the defense of the class.</summary>
+    public float soak => Stats.Passes(defense, 0);
+    /// <summary>Chance to evade and to block a hit: what every hero of the class has, and for the warrior Ember Step on top (owner: "lin add more on top").</summary>
+    public float evade => Stat.dodge + (job == Job.Warrior ? StepEvade : 0); public float block => Stat.block + (job == Job.Warrior ? StepBlock : 0);
+    public const float StepEvade = .30f, StepBlock = .05f;
+    public float reach => Stat.band switch { Band.Med => Stats.MedRange, Band.Long => Stats.LongRange, _ => Stats.HandReach };
+    /// <summary>The plain attack, so that damage a second follows the attack of the class whatever its pace: what the blows of the chain are multiplied with, and the damage of one shot.</summary>
+    public float blow => attack * interval / Stats.MiddlePace; public float shot => Far ? Stats.MiddleBlow * blow : 0;
     /// <summary>Passive of the warrior, Last Ember: so much more damage dealt and so much less taken once the health is down to the share EmberFull. Above that it grows evenly from nothing at full health.</summary>
     public const float EmberMight = .40f, EmberGuard = .40f, EmberFull = .20f;
     /// <summary>The same passive: this part of the damage dealt comes back as health once it is fully awake, less above that.</summary>
@@ -38,34 +84,34 @@ public class Kit
 
     static readonly Kit[] all =
     {
-        new() { job = Job.Warrior, role = Role.Melee, about = "Gets faster and stronger with every hit.", health = 130, soak = .85f, evade = .40f, rest = 7, second = Second.Dome, art = "lin", faces = 5, skills = new[] {
+        new() { job = Job.Warrior, role = Role.Melee, about = "Gets faster and stronger with every hit.", rest = 7, second = Second.Dome, art = "lin", faces = 5, skills = new[] {
             S("Rising Flame", "Passive", "fist", "[on:On hit:] [n:+@haste%] [speed:attack speed], [n:+@might%] [more:damage].\nUp to [n:@most] [stacks:stacks]. Removed after [n:@fresh s] without a hit.\n[on:Every @burnevery basic hits:] [n:@hitburn] [burn:burn stack]."),
             S("Fire Dome", "Skill", "dome", "[on:Before a hit lands:] dome with a [barrier:barrier] of [n:@barrier] for up to [n:@dometime s].\nReturns shots. [stun:Stuns] melee attackers for [n:@domestun s].\n[push:Pushes back] enemies inside.\n[immune:Immune] to [push:push back], [down:knockdown].\n[on:If it breaks:] [n:@domeblast damage], [n:@domeburn] [burn:burn stacks] to [near m=@domeblastwide:nearby enemies].\n[on:Then:] [heal:heals] [n:@domeheal health/sec] for [n:@domeseconds s]."),
             S("Ember Step", "Passive", "step", "[n:@evade%] [evade:evade], [n:@block%] [block:block] chance.\n[on:After a block:] [n:@punch damage], [n:@fistburn] [burn:burn stack] to all in front.\n[on:After an evade:] [n:@point damage], [n:@pointburn] [burn:burn stacks] to a [point:weak point] within [n:@pointfar m].\n[dim:A counter that reaches an enemy rests @counterrest s.]"),
             S("Dragon Flame", "Ultimate", "dragon", "Leaps up to [range:@leap m] to the largest group of enemies.\n[on:On landing, within @core m:] [n:@slam damage], [down:knocks down].\n[on:Up to @cyclone m:] [n:@slamouter damage], [knock:knocks away].\n[on:Both:] [stun:stuns] for [n:@slamstun s], [n:@slamlevel] [burn:burn level]: [n:@flame damage/sec] for [n:@burnlasts s].") },
             Own = S("Last Ember", "Warrior passive", "burn", "[on:The lower her health:] up to [n:+@embermight%] [more:damage], [n:-@emberguard%] [less:damage taken], [n:+@leech%] [leech:life steal].\n[dim:Maximum at @emberfull% health.]") },
-        new() { job = Job.Knight, role = Role.Melee, about = "Stands in front and takes the hits.", health = 210, might = .75f, soak = .55f, pace = 5, interval = 1.05f, evade = .08f, rest = 7, charge = 22, second = Second.Dome, skills = new[] {
+        new() { job = Job.Knight, role = Role.Melee, about = "Stands in front and takes the hits.", might = .75f, pace = 5, interval = 1.05f, rest = 7, charge = 22, second = Second.Dome, skills = new[] {
             S("Guard Breaker", "Attack", "hammer", "Slow attacks.\n[on:On hit:] [heal:heals] [n:@knightheal health]."),
             S("Fire Dome", "Skill", "dome", "[on:Before a hit lands:] dome for up to [n:@dometime s]. [block:Blocks] all hits, returns shots.\n[push:Pushes back] enemies inside.\n[immune:Immune] to [push:push back], [down:knockdown].\n[stun:Stuns] melee attackers for [n:@domestun s]."),
             S("Challenge", "Passive", "taunt", "Enemies prefer to attack the knight.\n[n:-@guard%] [less:damage taken]."),
             S("Dragon Wall", "Ultimate", "wall", "[n:@wallslam damage] to enemies [area m=@wallarea:around the impact]. [stun:Stuns] for [n:@slamstun s].\n[on:All heroes:] [n:-@wallguard%] [less:damage taken] for [n:@walltime s].") } },
-        new() { job = Job.Assassin, role = Role.Melee, about = "Hunts the weakest enemy in the back.", health = 95, might = 1.05f, pace = 6.6f, interval = .62f, evade = .50f, rest = 8, charge = 18, often = .25f, times = 2, second = Second.Slip, skills = new[] {
+        new() { job = Job.Assassin, role = Role.Melee, about = "Hunts the weakest enemy in the back.", might = 1.05f, pace = 6.6f, interval = .62f, rest = 8, charge = 18, often = .25f, times = 2, second = Second.Slip, skills = new[] {
             S("Twin Fangs", "Attack", "fangs", "Very fast attacks. Back row first.\n[n:@often%] chance of a [crit:critical hit]: [n:@times] times the damage."),
             S("Vanish", "Skill", "vanish", "[on:Before a hit lands:] [evade:evades] it."),
             S("Ember Step", "Passive", "step", "[n:@evade%] [evade:evade] chance.\n[on:After an evade:] [counter:counters] for [n:@fist damage] to all enemies in the way. [stun:Stuns] the attacker for [n:@fiststun s]."),
             S("Burning Hunt", "Ultimate", "hunt", "Jumps from enemy to enemy.\n[n:@strikes] strikes.") } },
-        new() { job = Job.Mage, role = Role.Range, about = "Burns whole groups from afar.", health = 80, might = 1.1f, pace = 4.8f, interval = 1.35f, reach = 7.2f, shot = 13, flame = 3, evade = .10f, rest = 13, charge = 22, second = Second.Dome, skills = new[] {
+        new() { job = Job.Mage, role = Role.Range, about = "Burns whole groups from afar.", might = 1.1f, pace = 4.8f, interval = 1.35f, impact = 13, flame = 3, rest = 13, charge = 22, second = Second.Dome, skills = new[] {
             S("Fireball", "Attack", "ball", "[n:@shot damage] to enemies [area m=@ballwide:around the impact], [range:from afar]."),
             S("Fire Dome", "Skill", "dome", "[on:Before a hit lands:] dome for up to [n:@dometime s]. [block:Blocks] all hits, returns shots.\n[push:Pushes back] enemies inside.\n[immune:Immune] to [push:push back], [down:knockdown].\n[stun:Stuns] melee attackers for [n:@domestun s]."),
             S("Kindle", "Passive", "burn", "[on:When a fireball hits:] [n:@ballstacks] [burn:burn stacks].\n[burn:Burn level]: [n:@flame damage/sec] for [n:@burnlasts s]."),
             S("Rain of Fire", "Ultimate", "rain", "[n:@rainballs] fireballs on the enemies.\n[on:Each:] damage and [n:@rainstacks] [burn:burn stacks] to enemies [area m=@rainwide:around the impact].") } },
-        new() { job = Job.Ranger, role = Role.Range, about = "Quick shots, keeps a distance.", health = 85, might = .95f, pace = 5.8f, interval = .70f, reach = 7.4f, shot = 7, evade = .22f, rest = 5, charge = 19, second = Second.Leap, skills = new[] {
+        new() { job = Job.Ranger, role = Role.Range, about = "Quick shots, keeps a distance.", might = .95f, pace = 5.8f, interval = .70f, impact = 7, rest = 5, charge = 19, second = Second.Leap, skills = new[] {
             S("Fire Arrows", "Attack", "arrow", "Fast attacks [range:from afar].\n[n:@shot damage]."),
             S("Leap Back", "Skill", "leap", "[on:When an enemy comes close:] leaps away. Cannot be hit during the leap."),
             S("Keen Eye", "Passive", "eye", "[on:Every @sharp arrows:] one deals [n:@sharptimes] times the damage."),
             S("Arrow Storm", "Ultimate", "storm", "[n:@fans] times [n:@fan] arrows.\nPierces all enemies in the way.") } },
-        new() { job = Job.Healer, role = Role.Support, about = "Heals and protects the team.", hero = "Celestia", health = 90, might = .55f, pace = 5, interval = 1.2f, reach = 7, shot = 9, mend = .02f, rest = Celeste.SanctuaryRest, charge = 26, second = Second.Sanctuary, art = "celeste", faces = 5, skills = new[] { Hers(0, "light"), Hers(1, "aura"), Hers(2, "guard"), Hers(3, "rebirth") }, Own = Hers(4, "heart") },
-        new() { job = Job.Supporter, role = Role.Support, about = "Makes the whole team stronger.", health = 95, might = .65f, pace = 5.2f, interval = 1.05f, reach = 7, shot = 9, evade = .15f, rest = 9, charge = 24, second = Second.Song, skills = new[] {
+        new() { job = Job.Healer, role = Role.Support, about = "Heals and protects the team.", hero = "Celestia", might = .55f, pace = 5, interval = 1.2f, impact = 9, mend = .02f, rest = Celeste.SanctuaryRest, charge = 26, second = Second.Sanctuary, art = "celeste", faces = 5, skills = new[] { Hers(0, "light"), Hers(1, "aura"), Hers(2, "guard"), Hers(3, "rebirth") }, Own = Hers(4, "heart") },
+        new() { job = Job.Supporter, role = Role.Support, about = "Makes the whole team stronger.", might = .65f, pace = 5.2f, interval = 1.05f, impact = 9, rest = 9, charge = 24, second = Second.Song, skills = new[] {
             S("Spark", "Attack", "spark", "[n:@shot damage], [range:from afar]."),
             S("War Song", "Skill", "song", "[on:When an enemy is near:] [n:+@songhaste%] [speed:attack speed] for all heroes for [n:@songtime s]."),
             S("Inner Fire", "Passive", "inner", "[mana:Mana] of all heroes fills [n:@inner%] faster over time."),
