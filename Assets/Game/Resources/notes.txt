@@ -1,4 +1,4 @@
-# 2 1.2
+# 2 1.2 2026-12-27
 ## Heroes
 - Lin, Fire Dome: a broken barrier bursts and gives nearby enemies 2 burn stacks
 - Lin, Fire Dome: a barrier that holds ends in a punch, harder the more it absorbed
@@ -7,7 +7,7 @@
 ## Screens
 - What's new: a new page with the changes of every version
 
-# 1 1.1
+# 1 1.1 2026-12-27
 ## Heroes
 - Lin and Celeste fight together, each with a skill, an ultimate and two passives
 - Lin, Fire Dome: a barrier takes the hits for her, then she strikes back
