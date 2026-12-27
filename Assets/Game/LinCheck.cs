@@ -70,23 +70,48 @@ public static class LinCheck
         {
             yield return Ready_(2); Hero hero = null; for (int i = 0; i < 400 && !hero; i++) { hero = Hero.Team.Find(h => h.job == Job.Warrior && Free(h)); Nurse(); if (!hero) yield return null; } if (!hero) continue;
             Foe foe = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true, Dizzy: false, Safe: false, Giant: false, Dashing: false } x) foe = x; if (!foe) { yield return null; continue; }
-            var at = new Vector3(Mathf.Clamp(hero.transform.position.x, -5, 5), 0, .3f); hero.Put(at); bool whole = true; var came = new int[4]; float rest = -1, first = -1;
+            var at = new Vector3(Mathf.Clamp(hero.transform.position.x, -5, 5), 0, .3f); hero.Put(at); bool whole = true; var came = new int[4]; float rest = -1, first = -1; bool measure = false;
             for (int k = 0; k < 4 && whole; k++)          // a block, a second one at once, an evade in the rest of the block, a block after the rest
             {
                 for (float from = Time.time; (!Free(hero) || k == 3 && hero.BlockRest > 0) && Time.time - from < 4;) { Room(); yield return null; }
                 if (k == 3 && hero.BlockRest > 0) { whole = false; break; }          // she has blocked somebody by chance in the meantime
                 if (!Free(hero) || k is 1 or 2 && hero.BlockRest < .12f) { whole = k == 2 && Free(hero); if (!whole) break; }
-                Room(); foe.Put(hero.transform.position + Vector3.right * 1.3f); int was = hero.Answers; bool block = k != 2; if (block) hero.Fend(foe, k == 0); else hero.Elude(foe);
-                while (hero.Warding || hero.Evades) { Room(); yield return null; } came[k] = hero.Answers - was; if (k == 0) first = Time.time; whole &= !hero.Stunned && hero.Alive && foe.Alive && came[k] is 0 or 1;
+                Room(); foe.Put(hero.transform.position + Vector3.right * 1.3f); int was = hero.Answers; bool block = k != 2; measure = true; if (block) hero.Fend(foe, k == 0); else hero.Elude(foe);
+                while (hero.Warding || hero.Evades) { Room(); yield return null; } came[k] = hero.Answers - was; whole &= !hero.Stunned && hero.Alive && foe.Alive && came[k] is 0 or 1;
             }
             if (!whole) { yield return null; continue; }
-            said = $"a block is answered {Say(came[0] == 1)}, the next one within the rest is not {Say(came[1] == 0)}, an evade has its own rest {Say(came[2] == 1)}, the rest takes {rest:0.00} s {Say(Mathf.Abs(rest - Hero.CounterRest) < .1f)}, then a block is answered again {Say(came[3] == 1)}";
-            void Room() { Nurse(); if (first >= 0 && rest < 0 && hero.BlockRest <= 0) rest = Time.time - first; foreach (var f in Fighter.All) if (f != hero && f != foe && f is Ranked { Alive: true } r) r.Put(new Vector3(at.x + (at.x > 0 ? -8 : 8), 0, r.transform.position.z)); }
+            // A counter at somebody who is gone costs no rest: the next block is answered at once.
+            for (float from = Time.time; (!Free(hero) || hero.BlockRest > 0) && Time.time - from < 4;) { Room(); yield return null; }
+            if (!Free(hero) || hero.BlockRest > 0 || !foe.Alive) { yield return null; continue; }
+            Room(); foe.Put(hero.transform.position + Vector3.right * 1.3f); hero.Fend(foe, false); while (hero.Warding) { Room(); yield return null; }
+            void Away() { Nurse(); float x = hero.transform.position.x; foreach (var f in Fighter.All) if (f != hero && f is Ranked { Alive: true } r) r.Put(new Vector3(x + (x > 0 ? -9 : 9), 0, r.transform.position.z)); }
+            Away(); for (float from = Time.time; !Free(hero) && Time.time - from < 4;) { Away(); yield return null; }
+            bool free_ = hero.BlockRest <= 0;
+            said = $"a counter that reaches nobody costs no rest {Say(free_)}, a block is answered {Say(came[0] == 1)}, the next one within the rest is not {Say(came[1] == 0)}, an evade has its own rest {Say(came[2] == 1)}, the rest takes {rest:0.00} s {Say(Mathf.Abs(rest - Hero.CounterRest) < .1f)}, then a block is answered again {Say(came[3] == 1)}";
+            void Room() { Nurse(); if (measure && first < 0 && hero.BlockRest > 0) first = Time.time; if (first >= 0 && rest < 0 && hero.BlockRest <= 0) rest = Time.time - first; foreach (var f in Fighter.All) if (f != hero && f != foe && f is Ranked { Alive: true } r) r.Put(new Vector3(at.x + (at.x > 0 ? -8 : 8), 0, r.transform.position.z)); }
         }
         log.WriteLine("counter, its rest: " + said);
     }
 
-    static bool Free(Hero h) => h && h.Alive && !h.Casting && !h.Safe && !h.Guarding && !h.Warding && !h.Stunned && !h.Carried && !h.Striking;
+    /// <summary>A blow from far off: she runs to it and it is seen on the way; then it lands.</summary>
+    static IEnumerator Dash(StringWriter log)
+    {
+        Hero.Plain = false; string said = "not judged";
+        for (int tries = 0; tries < 12 && said == "not judged"; tries++)
+        {
+            yield return Ready_(1); Hero hero = null; for (int i = 0; i < 400 && !hero; i++) { hero = Hero.Team.Find(h => h.job == Job.Warrior && Free(h)); Nurse(); if (!hero) yield return null; } if (!hero) continue;
+            Foe foe = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true, Safe: false, Giant: false, Dashing: false } x) foe = x; if (!foe) { yield return null; continue; }
+            var at = new Vector3(Mathf.Clamp(hero.transform.position.x, -5, 2), 0, .3f); hero.Put(at); foe.Put(at + Vector3.right * 3.2f); int was = hero.Rushes;
+            float fast = 0, took = 0; var last = Flat(hero.transform.position); void Room() { Nurse(); foreach (var f in Fighter.All) if (f != hero && f is Ranked { Alive: true } r) r.Put(f == foe ? at + Vector3.right * 3.2f : new Vector3(at.x - 8, 0, r.transform.position.z)); }
+            Room(); hero.Show(0); while (hero.Rushing && took < 2) { Room(); yield return End; took += Time.deltaTime; var now = Flat(hero.transform.position); fast = Mathf.Max(fast, (now - last).magnitude / Mathf.Max(.0001f, Time.deltaTime)); last = now; }
+            float gap = Flat(foe.transform.position - hero.transform.position).magnitude;
+            if (hero.Rushes == was || hero.Stunned || !hero.Alive || hero.Guarding || hero.Warding || hero.Evades) continue;          // something else came in between
+            said = $"a blow from 3.2 m is run to: {took:0.00} s {Say(took is > .4f and < .7f)}, at most {fast:0.0} m/s {Say(fast < Hero.RushSpeed + 1)}, arrives {gap:0.00} m before it {Say(gap < 1.7f && gap > .5f)}";
+        }
+        log.WriteLine("dash to a blow: " + said);
+    }
+
+    static bool Free(Hero h) => h && h.Alive && !h.Casting && !h.Safe && !h.Guarding && !h.Warding && !h.Rushing && !h.Stunned && !h.Carried && !h.Striking;
     static IEnumerator Ready_(int foes) { int Many() { int n = 0; foreach (var f in Fighter.All) if (f is Foe { Alive: true }) n++; return n; } if (!Arena.Fighting || Many() < foes) { Arena.Jump(5); for (float from = Time.time; (!Arena.Fighting || Many() < foes) && Time.time - from < 8;) { Nurse(); yield return null; } } }
 
     public static IEnumerator Run(StringWriter log)
@@ -121,6 +146,8 @@ public static class LinCheck
         log.WriteLine(hits < 6 || only > 1 ? $"burn, usual hits: {hits} of one warrior, not judged" : $"burn, usual hits: {hits} landed, {lit} stacks {Say(Mathf.Abs(lit * Hero.BurnEvery - hits) <= Hero.BurnEvery)}");
 
         yield return Barrier(log);
+
+        yield return Dash(log);
 
         // The answers. 0: a block by chance; 2: an evade.
         for (int kind = 0; kind < 3; kind += 2)

@@ -77,6 +77,7 @@ public partial class Fighter : MonoBehaviour
         public int burn; public bool basic, single;    // burn: stacks of burn it gives; basic: of the usual attack; single: meets nobody but the one it is meant for
         public bool critical; public Texts.Kind kind;  // a lucky blow; what its number looks like
         public int weight;                            // 0 normal .. 3 finisher: how strong the afterimages are
+        public int rest;                              // a passive counter, after a block (1) or an evade (2): its rest begins when it reaches somebody
     }
 
     // --- The ground under the feet. The rules know only a flat floor: transform.position. Holes in it (Crater.cs) are only seen, so only what is drawn goes down and up with them.
@@ -528,10 +529,13 @@ public partial class Fighter : MonoBehaviour
 
     public void Hurt(Fighter by, Strike s, Vector3 point)
     {
-        if (!Alive) return; if (Safe) { if (Untouched) Texts.Say(this, Texts.Invulnerable, Texts.Event, 3); return; }
+        if (!Alive) return; if (s.rest != 0) by.Reached(s.rest);          // hit, evaded or blocked: it has reached somebody
+        if (Safe) { if (Untouched) Texts.Say(this, Texts.Invulnerable, Texts.Event, 3); return; }
         if (!Parry(by, s, point)) Take(by, by.Chance(s), point);
     }
 
+    /// <summary>An own passive counter has reached somebody; 1: the one after a block, 2: after an evade.</summary>
+    protected virtual void Reached(int rest) { }
     /// <summary>Safe for a reason the player should read, not only because a step aside or a dash is under way.</summary>
     protected virtual bool Untouched => false;
     /// <summary>How often a blow of this one is critical, and how many times the damage it then does.</summary>

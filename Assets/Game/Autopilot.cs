@@ -517,7 +517,7 @@ public class Autopilot : MonoBehaviour
                 if (gap < 90) { s.far += gap * dt; s.seen += dt; } if (hand < 90) { s.hand += hand * dt; s.met += dt; } if (on) e.on = Time.time; if (r.Close) s.held += dt;
                 if (beside && !on && Time.time - e.on > .8f) { s.beside++; if (r.Close) s.forced++; }
                 if (r.Close != e.close) { if (e.changed > 0) { if (!r.Close && Time.time - r.Loosened < .1f) s.driven++; else s.shortest = Mathf.Min(s.shortest, Time.time - e.changed); } e.close = r.Close; e.changed = Time.time; s.changes++; }
-                bool swings = r.Striking && r is not Hero { Casting: true }; if (swings && !e.swings) { s.blows++; if (r.ByHand) s.hands++; } if (swings && r.Close && !r.ByHand && e.swings && r is not Hero { Sheltered: true }) s.shots++; e.swings = swings;
+                bool swings = r.Striking && r is not Hero { Casting: true } and not Hero { Rushing: true }; if (swings && !e.swings) { s.blows++; if (r.ByHand) s.hands++; } if (swings && r.Close && !r.ByHand && e.swings && r is not Hero { Sheltered: true }) s.shots++; e.swings = swings;
                 if (swings || r.Stunned || gap > 90 || r is Hero { Casting: true } or Hero { Guarding: true }) e.struck = Time.time; s.longest = Mathf.Max(s.longest, Time.time - e.struck);
             }
         }
@@ -743,7 +743,7 @@ public class Autopilot : MonoBehaviour
                 var gone = x.transform.position - o.at; gone.y = 0; float speed = gone.magnitude / dt; bool known = o.seen; o.at = x.transform.position; o.seen = true;
                 // The own opponent has fallen: how long until this one goes for the next?
                 if (!o.waits && o.target is { Alive: false }) { o.waits = true; o.fell = Time.time; o.loose = 0; }
-                bool runs = x.Showing == "run", free = (runs || x.Showing == "idle") && !x.Stunned && !x.Carried && x is not Hero { Guarding: true } and not Hero { Casting: true };
+                bool runs = x.Showing == "run", free = (runs || x.Showing == "idle") && !x.Stunned && !x.Carried && x is not Hero { Guarding: true } and not Hero { Casting: true } and not Hero { Rushing: true };
                 if (o.waits)
                 {
                     if (free) o.loose += dt;

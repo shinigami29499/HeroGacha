@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>What the warrior does out of her defence. Her passive lets her evade or block by chance. A block by chance is answered with a punch that sends a crescent of fire over everybody in front of her; an evade with one blow at the weak point. Her Fire Dome is a barrier with a strength of its own: whatever it catches is taken from that. When its time is over she answers all of it with one punch, the harder the more of the strength was used up. When it breaks, fire bursts out of it over everybody around her instead. What the dome stops is its own affair and never calls the passive counter; that one rests a second after a block and a second after an evade, each for itself.</summary>
+/// <summary>What the warrior does out of her defence. Her passive lets her evade or block by chance. A block by chance is answered with a punch that sends a crescent of fire over everybody in front of her; an evade with one blow at the weak point. Her Fire Dome is a barrier with a strength of its own: whatever it catches is taken from that. When its time is over she answers all of it with one punch, the harder the more of the strength was used up. When it breaks, fire bursts out of it over everybody around her instead. What the dome stops is its own affair and never calls the passive counter; that one rests a second after a block and a second after an evade, each for itself. The rest begins when the counter reaches somebody, who is hit, evades or blocks it; one that strikes at nobody costs no rest.</summary>
 public partial class Hero
 {
     public const int BurnStep = 5, HitBurn = 1, BurnEvery = 2, FistBurn = 1, PointBurn = 2, SlamLevel = 1, BallStacks = 2, RainStacks = 3;          // stacks that make a level; stacks of a usual hit, and every so many hits; of the counter punch; of the blow at the weak point; levels of Dragon Flame; stacks of the mage's fireball and of a ball of her rain
@@ -56,11 +56,12 @@ public partial class Hero
     bool Braces(float dt)
     {
         if (ward < 0) return false; if (Stunned) { ward = -1; return false; } ward += dt; Safe = true; Tick(Vector3.zero); if (ward < Braced) return true;
-        ward = -1; Safe = false; if (CanCounter && Passive(ref blockAt)) Answer(); else Play("idle", .1f); return true;
+        ward = -1; Safe = false; if (CanCounter && Passive(blockAt)) Answer(rest: 1); else Play("idle", .1f); return true;
     }
 
-    /// <summary>May the warrior's passive counter come? Then its rest begins. The others have no rest.</summary>
-    bool Passive(ref float last) { if (job != Job.Warrior) return true; if (Time.time - last < CounterRest) { open = 0; return false; } last = Time.time; return true; }
+    /// <summary>May the warrior's passive counter come? The others have no rest.</summary>
+    bool Passive(float last) { if (job != Job.Warrior || Time.time - last >= CounterRest) return true; open = 0; return false; }
+    protected override void Reached(int rest) { if (rest == 1) blockAt = Time.time; else evadeAt = Time.time; }
 
     /// <summary>The time of the dome is over: the one answer to all that it has caught, at whoever is near, first at the one she blocked last. None if she is stunned or nobody is left to fight.</summary>
     bool Repays()
@@ -74,15 +75,15 @@ public partial class Hero
         var from = Flat(transform.position); Fires++; Shake(.3f);
         for (int i = All.Count - 1; i >= 0; i--) if (i < All.Count && All[i] is Foe { Alive: true } f && Flat(f.transform.position - from).magnitude <= DomeBlastWide) f.Hurt(this, Strong(Fiery), f.Drawn + Vector3.up * .6f);
     }
-    float repay;          // damage of the punch that is on its way; 0: the usual one
+    float repay; int punchRest;          // damage of the punch that is on its way; 0: the usual one. punchRest: see Strike.rest
 
     /// <summary>Strikes back: after a block the wide punch, after an evade the blow at the weak point, if the attacker is within reach. The other classes have their giant fist.</summary>
-    void Answer(bool weak = false)
+    void Answer(int rest = 0, bool weak = false)
     {
         if (weak && job == Job.Warrior && Flat(prey.transform.position - transform.position).magnitude > PointFar) { open = 0; return; }
         open = 0; if (job != Job.Warrior) guard = -1; chain = 0; roll = 0; answering = true; Counters++; Answers++; Texts.Say(this, Texts.Counter, Texts.Event);
-        if (job != Job.Warrior) { Attack(FistBlow, prey); return; } if (!weak) { repay = 0; Attack(Punch, prey); Ahead(FistWide, FistHalf); return; }
-        var s = Point; s.force = s.damage * Might / Normal; s.damage *= Kit.times; s.critical = true; Points++; Attack(s, prey);          // no harder a push than a usual blow of this strength
+        if (job != Job.Warrior) { Attack(FistBlow, prey); return; } if (!weak) { repay = 0; punchRest = rest; Attack(Punch, prey); Ahead(FistWide, FistHalf); return; }
+        var s = Point; s.force = s.damage * Might / Normal; s.damage *= Kit.times; s.critical = true; s.rest = rest; Points++; Attack(s, prey);          // no harder a push than a usual blow of this strength
     }
 
     /// <summary>The punch lands: everybody in the crescent is hit once.</summary>
@@ -92,7 +93,7 @@ public partial class Hero
         for (int i = All.Count - 1; i >= 0; i--)
         {
             if (i >= All.Count || All[i] is not Foe { Alive: true } f) continue; var d = Flat(f.transform.position - from); if (d.magnitude > FistWide || d.magnitude > .3f && Vector3.Angle(dir, d) > FistHalf) continue;
-            var s = Crescent; if (repay > 0) s.damage = repay; s = Strong(s); s.mild = f != prey; f.Hurt(this, s, f.Drawn + Vector3.up * .8f);
+            var s = Crescent; s.rest = punchRest; if (repay > 0) s.damage = repay; s = Strong(s); s.mild = f != prey; f.Hurt(this, s, f.Drawn + Vector3.up * .8f);
         }
     }
 
