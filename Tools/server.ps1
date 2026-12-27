@@ -42,7 +42,9 @@ function Start-Ours {
         Start-Process $python -ArgumentList "`"$Folder\server.py`"" -WorkingDirectory $Folder -WindowStyle Hidden
     }
     if (-not (Get-Tunnel)) {
-        Start-Process $Cloudflared -ArgumentList "tunnel", "--config", "`"$Config`"", "--no-autoupdate", "--logfile", "`"$Folder\tunnel.log`"", "run" -WorkingDirectory $Folder -WindowStyle Hidden
+        # Only fatal errors: the tunnel writes the whole asked address, with its key, beside every download that breaks off.
+        if (Test-Path "$Folder\tunnel.log") { Remove-Item "$Folder\tunnel.log" -Confirm:$false }
+        Start-Process $Cloudflared -ArgumentList "tunnel", "--config", "`"$Config`"", "--no-autoupdate", "--loglevel", "fatal", "--logfile", "`"$Folder\tunnel.log`"", "run" -WorkingDirectory $Folder -WindowStyle Hidden
     }
     Start-Sleep -Seconds 2
     Show-State

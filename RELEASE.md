@@ -81,7 +81,7 @@ Ordered by the owner on 27 December 2026. Separate from ShinigaCim: nothing of i
 | Tunnel `hero-gacha`, a second `cloudflared` | `https://hero.shinigami.id.vn`, settings in `E:\Secrets\HeroGacha\tunnel.yml` |
 | Address with its key of 40 letters | `E:\Secrets\HeroGacha\link.txt`, and inside the APK |
 
-It answers only GET and HEAD, only the note and the files the note names, with ranges; everything else is "not found". Nothing is listed, and no log holds the key. Whoever gets the APK file can read the address in it: it keeps strangers and search engines away and is no real lock. The phones reach it only while this PC is on.
+It answers only GET and HEAD, only the note and the files the note names, with ranges; everything else is "not found". Nothing is listed, and no log holds the key (the tunnel logs fatal errors only: at other levels it writes the whole address beside a broken download). Whoever gets the APK file can read the address in it: it keeps strangers and search engines away and is no real lock. The phones reach it only while this PC is on.
 
 Once, to set it up; the browser asks for one click, on the row `shinigami.id.vn` and then "Authorize":
 
