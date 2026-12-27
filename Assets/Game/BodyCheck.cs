@@ -44,7 +44,7 @@ public static class BodyCheck
             if (!f.Alive)
             {
                 if (!l.dead) { l.dead = true; l.down = l.way = 0; l.seen = -1; if (f is Hero) heroes++; else foes++; }
-                l.down += dt; l.Rest(); if (l.down < Thrown || f.Carried) continue; l.way += went; if (l.down > f.set.Find("fall").length + .3f && !Crater.Any) { if (l.seen < 0) { l.seen = 0; l.bed = hips; } l.seen = Mathf.Max(l.seen, (hips - l.bed).magnitude); }          // the clip itself still lets the body sink down
+                l.down += dt; l.Rest(); if (l.down < Thrown || f.Carried) continue; l.way += went; if (Holy.Returning(f)) l.seen = -1; else if (l.down > f.set.Find("fall").length + .3f && !Crater.Any) { if (l.seen < 0) { l.seen = 0; l.bed = hips; } l.seen = Mathf.Max(l.seen, (hips - l.bed).magnitude); }          // the clip itself still lets the body sink down; Return to Light lifts the body it calls back, that one does not lie
                 if (f is Hero) { heroWay = Mathf.Max(heroWay, l.way); heroSeen = Mathf.Max(heroSeen, l.seen); longestDown = Mathf.Max(longestDown, l.down); } else { foeWay = Mathf.Max(foeWay, l.way); foeSeen = Mathf.Max(foeSeen, l.seen); }
                 continue;
             }

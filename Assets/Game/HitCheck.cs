@@ -34,6 +34,7 @@ public static class HitCheck
     static float Far(Fighter who, Vector3 at) { var body = who.GetComponent<Animator>(); float far = 99; foreach (var b in Bones) { var t = body.GetBoneTransform(b); if (t) far = Mathf.Min(far, (t.position - at).magnitude); } return far / Mathf.Max(1, who.transform.lossyScale.y); }
     /// <summary>The size against the body: a usual blow about a third, a strong or heavy one at most two thirds, only great ones more.</summary>
     static bool Fits(Hits.Mark m) => Hits.Part(m) <= (m.size switch { Hits.Size.Flinch or Hits.Size.Stop => .42f, Hits.Size.Great => 9, _ => .67f }) || m.form == Hits.Form.Giant;
+    static float LeftOut;          // share of the last sign's square that moves without the sign
     /// <summary>What a sign really covers in the picture against the height of the body there: the larger side of the box around everything that changed, without the outermost 2 % (sparks). Only the square the sign is drawn on is looked at, and nothing that moves without any sign (moves, from Restless): what goes to and fro from one picture to the next is alike in every second one and would count as the sign. off, on: the same moment three times without the sign and twice with it, in turns; only what is alike in all without it and differs in both with it is the sign, everything else may move.</summary>
     static float Covered(byte[][] off, byte[][] on, int w, int h, Fighter who, Hits.Mark sign, bool[] moves)
     {
@@ -41,6 +42,7 @@ public static class HitCheck
         var cam = Camera.main; var foot = cam.WorldToScreenPoint(who.transform.position); var top = cam.WorldToScreenPoint(who.transform.position + Vector3.up * 1.45f * who.transform.lossyScale.y); float tall = Mathf.Max(1, (top - foot).magnitude); int x0 = Mathf.Clamp((int)(foot.x - 1.6f * tall), 0, w) & ~1, x1 = Mathf.Clamp((int)(foot.x + 1.6f * tall), 0, w), y0 = Mathf.Clamp((int)(foot.y - tall), 0, h) & ~1, y1 = Mathf.Clamp((int)(foot.y + 2.2f * tall), 0, h);
         var low = new Vector2(w, h); var high = Vector2.zero; for (int k = 0; k < 4; k++) { Vector2 c = cam.WorldToScreenPoint(Hitmarks.Corner(sign, k)); low = Vector2.Min(low, c); high = Vector2.Max(high, c); }
         x0 = Mathf.Max(x0, (int)low.x & ~1); x1 = Mathf.Min(x1, Mathf.CeilToInt(high.x)); y0 = Mathf.Max(y0, (int)low.y & ~1); y1 = Mathf.Min(y1, Mathf.CeilToInt(high.y));
+        int looked = 0, left = 0; for (int y = y0; y < y1; y += 2) for (int x = x0; x < x1; x += 2) { looked++; if (moves[y * w + x]) left++; } LeftOut = left / Mathf.Max(1f, looked);
         for (int y = y0; y < y1; y += 2) for (int x = x0; x < x1; x += 2) { int i = (y * w + x) * 3; if (!moves[y * w + x] && Far(off[0], on[0], i) > 60 && Far(off[1], on[1], i) > 60 && Far(off[0], off[1], i) < 24 && Far(off[1], off[2], i) < 24) { across[x]++; up[y]++; n++; } }
         int Side(int[] many) { int sum = 0, from = -1, to = 0; for (int i = 0; i < many.Length; i++) { sum += many[i]; if (from < 0 && sum > n * .02f) from = i; if (sum <= n * .98f) to = i; } return to - from; }
         if (n < 20) return 0; return Mathf.Max(Side(across), Side(up)) / tall;
@@ -114,7 +116,7 @@ public static class HitCheck
                 if (on is Ranked free)
                 {
                     var mid = Hero.One ? Hero.One.transform.position : Vector3.zero; Vector3 best = on.transform.position; float room = -1; for (float x = -3; x <= 3; x += .5f) for (float z = -.5f; z <= 2; z += .5f) { var p = new Vector3(Mathf.Clamp(mid.x + x, 1 - Fighter.Edge, Fighter.Edge - 1), 0, z); var there = Camera.main.WorldToViewportPoint(p); if (there.x is < .2f or > .8f || there.y is < .35f or > .75f) continue; float near = 99; foreach (var f in Fighter.All) if (f != on) near = Mathf.Min(near, (f.transform.position - p).magnitude); if (near > room) { room = near; best = p; } }
-                    on.Leave(1); on.Fresh().Stagger(Vector3.zero, 1); free.Put(best); for (int i = 0; i < 12; i++) { foreach (var f in Fighter.All) f.Leave(1); yield return null; }
+                    on.Leave(1); on.Fresh().Stagger(Vector3.zero, 1); free.Put(best); for (int i = 0; i < 30; i++) { foreach (var f in Fighter.All) f.Leave(1); on.Ignite(on, 0, 0); yield return null; }          // nor fire on himself: flames move in the standing picture, their place is left out and a small sign on the body with it
                 }
                 stands = on && on.Alive && seen(on) && other && other.Alive;          // the camera may have gone on, or he fell to a blow that was on its way
             }
@@ -133,7 +135,7 @@ public static class HitCheck
                         if (c.many == 1 && i % 6 == 2 && Mine()) { var five = new byte[5][]; float hand = Hits.Hand; Hits.Hand = 0; for (int k = 0; k < 5; k++) { Hitmarks.Hidden = k % 2 == 0; Alone(); yield return null; yield return end; mean(photo); five[k] = photo.GetRawTextureData<byte>().ToArray(); } Hitmarks.Hidden = false; Hits.Hand = hand; float one = Covered(new[] { five[0], five[2], five[4] }, new[] { five[1], five[3] }, photo.width, photo.height, on, mine, moves); covers = Mathf.Max(covers, one); if (one > widest) { widest = one; File.WriteAllBytes($"{folder}/cover-{c.name}-off.png", Png(five[0], photo)); File.WriteAllBytes($"{folder}/cover-{c.name}-on.png", Png(five[1], photo)); } }
                         if (c.many == 1 && !Mine()) break;
                     }
-                    log.WriteLine($"hits alone, {c.name}, {n} at once: at most {step * 100:0.00} % from one picture to the next, {all * 100:0.00} % in all, without them {idle * 100:0.00} % {Say(step <= .08f && idle < .005f)}{(c.many == 1 ? $", covers {covers * 100:0} % of the body in the picture {Say(covers > .1f && (c.name == "great" || covers < (c.name == "usual" ? .6f : .85f)))}" : "")}"); Hits.Hand = 0;
+                    log.WriteLine($"hits alone, {c.name}, {n} at once: at most {step * 100:0.00} % from one picture to the next, {all * 100:0.00} % in all, without them {idle * 100:0.00} % {Say(step <= .08f && idle < .005f)}{(c.many == 1 ? $", covers {covers * 100:0} % of the body in the picture {Say(covers > .1f && (c.name == "great" || covers < (c.name == "usual" ? .6f : .85f)))}{(covers > .1f ? "" : $", {LeftOut * 100:0} % of the sign's square moves by itself")}" : "")}"); Hits.Hand = 0;
                 }
                 Hits.Hand = -1; Fx.Paused = false; Hits.Clear(); Hits.Gone = gone; strange = odd; for (int i = 0; i < 3; i++) yield return null;
             }
