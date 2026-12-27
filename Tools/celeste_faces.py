@@ -67,6 +67,8 @@ class Faces:
                 for lo, hi in ((-1, -.3), (-.3, .3), (.3, .38), (.38, .45), (.45, .56), (.56, .7)):
                     k = (t >= lo) & (t < hi); print("DIAG staff", lo, hi, k.sum(), round(float(r[k].max()), 3) if k.any() else None)
                 sys.exit()
+        if s.count < int(os.environ.get("FACEFROM", "0")):          # moments already looked at in a run that was stopped: she only moves on
+            s.count += 1; return
         hit = {}; gap = 0.
         if not hasattr(s, "part"): s.part = Part(body, s.got)
         for k, (name, eye) in enumerate(VIEWS):
