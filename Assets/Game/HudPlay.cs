@@ -34,7 +34,7 @@ public partial class Hud
         var side = Box(play, new Vector2(1, .5f), -40, 0, PanelW, PanelH, new Vector2(1, .5f)); side.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.height / 1080);
         var sheet = Flat(At(side, 0, 0, PanelW, PanelH), A(Paper, .96f)).Round(14); sheet.raycastTarget = true;          // a finger on the panel moves neither the hero nor the camera
         Flat(At(side, 12, 12, PanelW - 24, 70), Ink).Round(10); Word(At(side, 36, 12, Inner, 70), k.hero + "  ·  " + k.Name, 32, Color.white, thick: true, dark: false);
-        const float top = 96, foot = 112; var view = At(side, 0, top, PanelW, PanelH - top - foot); view.gameObject.AddComponent<RectMask2D>(); Flat(view, Clear).raycastTarget = true; var all = At(view, 0, 0, PanelW, PanelH - top - foot);
+        const float top = 96, foot = 112; var view = At(side, 0, top, PanelW, PanelH - top - foot); view.gameObject.AddComponent<RectMask2D>(); places["playview"] = view; Flat(view, Clear).raycastTarget = true; var all = At(view, 0, 0, PanelW, PanelH - top - foot);
         var list = Playground.Actions(tried); float y = 8, lineTop = 8; int n = 0; RectTransform line = null;
         // A group's name stands on the same line as its first buttons: it is never left alone at the bottom edge.
         RectTransform Line_() { if (!line) line = At(all, 0, lineTop, PanelW, 0); return line; }

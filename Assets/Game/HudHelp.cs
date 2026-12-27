@@ -30,6 +30,9 @@ public partial class Hud
     RectTransform help, helpBack, helpCards; CanvasGroup helpFade; (Vector2, float) helpBuilt; string helpFrom = "pause";
     readonly List<(Slab plate, Slab edge, Text word)> helpTabs = new();
 
+    /// <summary>Only for checks: how many chapters, which one is open, its title and how many cards it has.</summary>
+    public static (int chapters, int at, string title, int cards) Helped => one.HelpBook.Count == 0 ? default : (one.HelpBook.Count, one.helpAt, one.HelpBook[one.helpAt].title, one.HelpBook[one.helpAt].cards.Count);
+
     /// <summary>The way from the page of a hero: a round button left of the team positions.</summary>
     void HelpButton(RectTransform all) { var r = At(all, 1386, 28, 64, 64); places["help"] = r; Flat(r, Color.white).Capsule(32); Flat(At(r, 0, 0, 64, 64), Hair).Capsule(32).Line(1.5f); Word(At(r, 0, 0, 64, 64), "?", 34, Fire, TextAnchor.MiddleCenter, true, false); OnTap(Flat(At(r, -8, -20, 80, 104), Clear), () => Open("help")); }
 
@@ -49,7 +52,7 @@ public partial class Hud
     void HelpPick(int at, bool now)
     {
         var chapter = Chapter(at); for (int i = 0; i < helpTabs.Count; i++) { bool on = i == helpAt; var (plate, edge, word) = helpTabs[i]; plate.color = on ? Fire : Color.white; edge.enabled = !on; word.color = on ? Color.white : Ink; }
-        foreach (Transform old in helpCards) Destroy(old.gameObject); var area = HelpRoom; var view = At(helpCards, 0, 0, area.width, area.height); helpFade = view.gameObject.AddComponent<CanvasGroup>(); helpFade.alpha = now ? 1 : 0; Flat(view, Clear).raycastTarget = true; view.gameObject.AddComponent<RectMask2D>();
+        foreach (Transform old in helpCards) Destroy(old.gameObject); var area = HelpRoom; var view = At(helpCards, 0, 0, area.width, area.height); helpFade = view.gameObject.AddComponent<CanvasGroup>(); helpFade.alpha = now ? 1 : 0; Flat(view, Clear).raycastTarget = true; view.gameObject.AddComponent<RectMask2D>(); places["helpview"] = view;
         // A list made anew: every chapter starts at the top.
         var long_ = At(view, 0, 0, area.width, area.height); float low = 16; foreach (var card in chapter.cards) low += HelpDraw(long_, card, (area.width - HelpWide) / 2, low, HelpWide) + 20;
         long_.sizeDelta = new Vector2(area.width, Mathf.Max(area.height, low + 20));

@@ -23,3 +23,4 @@
 - 28 Dec 2026: lead: no half row, nothing on a button. List lines now show only whole (no edge fades), viewport ends higher with "More below" in its own place; drawn Lin and Celestia, top/mid/end and busy. Not run in Unity.
 - 28 Dec 2026: Unity fail "menu to the notes" (one bright picture, 179): likely the editor's stand-in for the not yet compiled clip variant of Slab.shader (first mask use in the run). Added editor_sync_compilation; not run in Unity.
 - 28 Dec 2026: tester: push starting on a Playground button ran it. Taps in that list are now late; help has none in its lists, What's new and gallery already were. Not run in Unity.
+- 28 Dec 2026: "buttons and menus" now opens the help book and the playground (BookCheck Manual and Yard). Compiles; not run in Unity.
