@@ -18,11 +18,13 @@ In code: `Slab.Round` cuts the corner, `Slab.Capsule` keeps it round. A new long
 - The above, built. `HudFade` NullReference cured (`7e4ae76`). Weaken, Barrier and `less` signs explain themselves.
 - Lin's four square skill pictures (`f915680`).
 - Words and apk branches joined (`c78d3bf`, `2e34f1a`).
+- Owner bug "celeste card not start animated instantly on menu open": the second moving card stood still up to 1.2 s to keep blinks apart; it now moves at once, slower until the gap is there (`HudFilm.cs`). Not run in Unity.
+- Fire Dome text: no damage when the time runs out (owner: "lin fire dom now no longer aaply damage when time run out"). The rule itself is on `claude/rules-30db51`. For the notes of 1.3: "Lin, Fire Dome: no longer deals damage when its time runs out. Broken by hits, it still bursts into fire."
 - Compiles outside Unity. Screens drawn outside Unity only. The main session is testing `6e51fab` in Unity now.
 
 ## Next
 
-1. Cure what the main session reports from the Unity test.
+1. Unity test of `6e51fab` (one run): pages work, `HudFade` cured. `hold less ... drawn False` cured in `BookCheck.cs` (the check looked before the panel had come in, right after a reopened page; inferred, not yet run). Watch for it in the next run. Why the page was left to `heroes` during that check is not known. `marks: pictures 3 of 6` is the fight team's.
 2. Show the owner the running pages and take their wishes.
 
 ## Open
