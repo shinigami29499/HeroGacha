@@ -8,6 +8,8 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 | --- | --- | --- | --- | --- |
 | Rules and movement | background agent of the lead | its own worktree | `Teams/work/rules-movement.md` | started 28 December |
 | Effects | background agent of the lead | its own worktree | `Teams/work/effects.md` | started 28 December |
+| `touch` in parts (main session, 28 December) | rules member, after its list | its own worktree | `Teams/work/rules-movement.md` | handed over |
+| Pose names on the strikes (design `0ffc35a`, joined here) | effects member, after its list | its own worktree | `Teams/work/effects.md` | handed over |
 | Reactions, joining, balance, READY | lead | `claude/rules-30db51` | this note | reactions done (`2f07e6f`), not in Unity yet |
 
 ## Next step
@@ -38,7 +40,7 @@ Stopped here on 27 December 2026, usage limit of the account. Last code commit `
 - [x] Knock and stun reactions, `Design/REACTIONS.md`. Simulator: `react`, `linc`, `cyc`, `locks`, `play`, `crowd` 0 WRONG; rounds lin 12.88, mixed 10.75. Not compiled or played in Unity.
 - [ ] NEXT: WRONG lines of the live test, log `E:/Project/HeroGacha/Logs/live-94b5087/touch.txt`; only read, nothing changed, no cause known: "flinch hero, heavy blow during an own blow" (Flinch, hit1, stunned False); "dome of the knight", others moved 12.6 m/s; "run of the other heroes" and "of enemies", hips 0.66 legs high; "run of the healer", hips 0.98; "hits alone" covers 88 to 174 % (`HitCheck.cs`, lines 121 to 132). "picture of area" is with the interface team.
 - [ ] One common set of movement animations: add the owner's words (in `Teams/work/move-table.md`) to `Design/MOVEMENT.md`; a common dash out of the poses of `HeroRush.cs` for everybody, Lin keeps the flying knee and the head-down run.
-- [ ] Poses of the design team: they fill `Assets/Game/PosesSkills.cs` (`shoot2`, `sanctuary`, `rebirth`, `coverfist`, `evadeblow`, `dragon`); then name them on the strikes with `pose = "..."`.
+- [ ] Poses of the design team (joined, `0ffc35a`): they fill `Assets/Game/PosesSkills.cs` (`shoot2`, `sanctuary`, `rebirth`, `coverfist`, `evadeblow`, `dragon`); then name them on the strikes with `pose = "..."`.
 - [ ] READY to the test lead for `2f07e6f`, final text of Dragon Flame and the reactions to the interface lead.
 - Known: `holy` "Sanctuary: cleansed both" is WRONG now and then in the simulator, also in older code; the check then finds another ally covered.
 
