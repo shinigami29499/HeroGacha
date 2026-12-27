@@ -57,7 +57,7 @@ public partial class Hero : Ranked
     /// <summary>How far her Last Ember is awake: 0 at full health, 1 at a fifth of it and below. It counts for blows, skills and the burn she lights, and for every blow, shot and lightning against her; not for shots the dome sends back, nor for burn and poison on her.</summary>
     public float Ember => Kit.Ember(Health / maxHealth); float Wrath => 1 + Kit.EmberMight * Ember;
 
-    const float DomeTime = 1.5f, HealTime = 4, HealRate = 5, SlamWide = 3.4f, SlamStun = 2.4f, FistStun = 1.2f;
+    const float DomeTime = 1.5f, HealTime = 4, HealRate = 5, SlamWide = 2.5f, SlamStun = 2.4f, FistStun = 1.2f;
     // Numbers the skill texts name as well (Glossary.Fact reads them by their names).
     const float DomeStun = 1.6f;          // stun of whoever strikes the dome
     const float KnightHeal = 2, WallTime = 6, WallSoak = .4f, WallPart = .5f, WallMore = .8f;          // knight: health for a hit; Dragon Wall: seconds, part of the damage that comes through, part of the damage of the slam, metres it reaches further
@@ -175,7 +175,7 @@ public partial class Hero : Ranked
         if (s.art != Art.Slam) return;
         if (leap) { Place_(new Vector3(land.x, transform.position.y, land.z)); Stand(.6f); }          // exactly on the place; whoever stands there gives way
         var at = transform.position + Aim * .5f + Vector3.up * .55f; Slams++; bool knight = job == Job.Knight, lead = this == One; Fx.Dust(transform.position, Aim, knight ? 14 : 6);
-        if (knight) { Fx.Quake(at, Right ? 1 : -1, Tone, .8f); FollowCam.Kick(lead ? .5f : .15f); if (lead) Fx.Slow(.30f, .30f); } else Fx.Slam(at, Right ? 1 : -1, Tone, dragon, 1, lead);
+        if (knight) { Fx.Quake(at, Right ? 1 : -1, Tone, .8f); FollowCam.Kick(lead ? .5f : .15f); if (lead) Fx.Slow(.30f, .30f); } else Fx.Slam(at, Right ? 1 : -1, Tone, dragon, leap ? .75f : 1, lead);
         dragon = null;          // from here on the effect leads it
         if (leap) { var full = Quake; full.damage *= Might; Burst(at, full); return; }
         var hard = Quake; hard.damage *= Might; if (knight) { hard.damage *= WallPart; wallEnd = Time.time + WallTime; Stand(1.6f); Fx.Shield(this, 1.6f); foreach (var h in Team) if (h != this && h.Alive) Fx.Bless(h.transform, 1.4f, 1.2f); }

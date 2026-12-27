@@ -278,7 +278,7 @@ public partial class Fighter : MonoBehaviour
             hips.SetPositionAndRotation(transform.position + q * (hips.position - transform.position), q * hips.rotation);
         }
         bool up = move != null && strike.hop > 0 && held < strike.hold;
-        if (landed && strike.art == Art.Slam) lift = 0; else if (!up) lift = Mathf.Max(hover, lift - dt * 3.2f); else if (!landed) { float r = raised / strike.windup; lift = strike.hop * (strike.art == Art.Slam ? r < .82f ? Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.16f, .44f, r)) + .05f * Mathf.InverseLerp(.44f, .82f, r) : 1.05f * (1 - Mathf.Pow(Mathf.InverseLerp(.82f, 1, r), 2.2f)) : Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.35f, 1, r))); }          // a slam hangs in the air and falls at once
+        if (landed && strike.art == Art.Slam) lift = 0; else if (!up) lift = Borne ? hover : Mathf.Max(hover, lift - dt * 3.2f);          // the cyclone says the height itself, whoever it lets go falls else if (!landed) { float r = raised / strike.windup; lift = strike.hop * (strike.art == Art.Slam ? r < .82f ? Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.16f, .44f, r)) + .05f * Mathf.InverseLerp(.44f, .82f, r) : 1.05f * (1 - Mathf.Pow(Mathf.InverseLerp(.82f, 1, r), 2.2f)) : Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.35f, 1, r))); }          // a slam hangs in the air and falls at once
         Nod(hips.position.y - transform.position.y);
         if (Dazed()) return;          // Daze.cs
         Stage(hips);
