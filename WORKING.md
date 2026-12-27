@@ -26,11 +26,12 @@ Since 27 December 2026 (owner, after the design lead worked well: "re organzied 
 | Test team lead | merges READY work, builds and tests in the Unity window, reads logs and pictures, pushes, `START.md` and `ASSETS.md`; works alone | none |
 
 A lead:
+- **The lead hands the work out** (owner: "some team leader is doing too much without assignig task to their member"). A lead plans, reviews, joins and reports; it writes no code and makes no art while it can have members. A team with code or art work keeps up to two standing workers and gives them task after task by message, each with its own log. Where the app lets a lead open a worker only with the owner's click, the lead puts up the card at once, says so to the owner, and hands the work over when it is clicked.
 - Splits the wish, starts one worker for each task that stands alone (limits: "Starting sessions"), answers its questions, reads its diff, joins its branch into the lead's own branch, compiles outside Unity, and reports READY to the main session: one branch, one commit. It writes no code or art itself, except to solve conflicts.
 - Settles files and names with the other leads directly. A wish that touches two teams has one lead in charge; the main session says who.
 - Starts its workers itself, so that they stand under it in the list. The app cannot move a session under another one: a session that stands in the wrong place hands its work over and is closed, and the right lead starts a new one when there is work.
 - Starts a worker only when there is work, and gives a new job to a worker it still has before starting another. Models, effort and numbers: "Agent budget".
-- Closes a worker as soon as its work is joined into the lead's branch: idle, nothing uncommitted, no unanswered message of the owner, no program running from its folder. Archive, never delete. Leads stay until the owner says otherwise.
+- A standing worker stays for the next task. It is closed when its team has no more work for it or its history has grown long: idle, nothing uncommitted, no unanswered message of the owner, no program running from its folder. Archive, never delete. Leads stay until the owner says otherwise.
 - Asks the owner about taste only when there is something to look at. Otherwise it takes the most likely reading and names it in READY.
 
 Children decide open points themselves and go on ("predict and go"). They may look things up on the web with Claude in Chrome.
@@ -53,7 +54,7 @@ These limits come before every other rule about sessions.
 2. **Start one only when the next step needs it:** product code or art that no open session can do. One at a time. The next one only when the next step needs it too.
 3. **Look first.** A session that is open, or archived and fit to reopen, gets the job by message. There is never a second lead for one area.
 4. **Always under the one who starts it.** The main session is the only top-level session: leads stand under it, workers under their lead. A tool that cannot do that starts none and does the roles itself, one after another.
-5. **Never more than:** one lead for each area, two workers in a team, and eight sessions open besides the main one, leads and workers together. More needs the owner's yes.
+5. **Never more than:** one lead for each area, two workers in a team, and eleven sessions open besides the main one (five leads, two workers each for design, fight and interface). More needs the owner's yes.
 6. **Say it** in one line before starting: which session, for what.
 7. **Close what is finished** ("Closing a child") at once after its work is joined, and look through the list again when picking up and before starting another.
 
