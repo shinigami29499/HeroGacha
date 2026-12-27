@@ -34,3 +34,4 @@ Work copy for files Git does not take: `D:\AnimeArt\HeroGacha\work\celeste-staff
 - clearances raised to measured face (screen radius up to .158); after-run in faces-after.txt. HELD: no new Blender job until the main session says the Unity test is done. Baseline "staff stuck in body" run still to do (old play_moves.py from f4bd4cb, mode faces). `Tools/celeste_film.py` holds a temporary `raise SystemExit` line: remove it (git checkout Tools/celeste_film.py).
 - C# port of the solve in Assets/Game/HealerBody.cs; compiles outside Unity (exit 0), not played. WIP until the Blender numbers are 0. Next: read faces-after.txt, tune OFF_* in play_moves.py and HealerBody.cs together.
 - evening: own long run stopped (over 30 min, during Unity test), temporary hold line removed; next: faster solver.
+- Blender allowed again (owner: "yes"); measuring the larger clearances into faces-after.txt.
