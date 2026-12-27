@@ -1,3 +1,4 @@
+using UnityEngine;
 using System.Collections.Generic;
 
 /// <summary>Key poses of the skills and of the second shots, one for each (owner, 27 December 2026: "each other skill should have 1 animation"). Written by the design team; how a Blow is built stands in Poses.cs. The fight team names them on the strikes: pose = "...". Asked before Poses.blows.</summary>
@@ -8,6 +9,19 @@ public static partial class Poses
     public static readonly Pose
         DomeCrouch = new() { hip = H(.06f, .40f), pelvis = 13, turn = 40, chest = 34, twist = 68, roll = 14, lead = P(.51f, -.10f, .40f), leadElbow = P(.61f, -.06f, -.79f), rear = P(-.74f, -.60f, .16f), rearElbow = P(-.56f, .58f, -.59f), leadFoot = P(.36f, 0, -.23f), rearFoot = P(-.36f, 0, .23f), rearHeel = 32, leadKnee = P(1, 0, .05f), rearKnee = P(.26f, 0, .96f) },
         DomeBreath = new() { hip = H(.06f, .425f), pelvis = 12, turn = 40, chest = 31, twist = 68, roll = 13, lead = P(.51f, -.08f, .40f), leadElbow = P(.61f, -.06f, -.79f), rear = P(-.74f, -.62f, .16f), rearElbow = P(-.56f, .58f, -.59f), leadFoot = P(.36f, 0, -.23f), rearFoot = P(-.36f, 0, .23f), rearHeel = 32, leadKnee = P(1, 0, .05f), rearKnee = P(.26f, 0, .96f) };
+
+    // Lin's boxing posture (owner, 28 December 2026: "good posture for boxing ... also apply to her running motion"): knees bent, back rounded, head low behind both fists.
+    public static readonly Pose Boxer = new() { hip = H(-.07f, .79f), pelvis = 9, turn = 46, chest = 30, twist = 46, lead = P(.50f, .22f, .16f), leadElbow = P(.25f, -1, .15f), rear = P(.46f, .20f, .26f), rearElbow = P(.30f, -1, .02f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 22, leadHeel = 4, leadKnee = P(1, 0, .22f), rearKnee = P(.35f, 0, 1) };
+
+    /// <summary>A run with her upper body in the guard: the legs, the hips and the turning stay those of the run, the fists stay up and swing only a little.</summary>
+    public static Pose Boxed(Pose run)
+    {
+        var p = Pose.Mix(run, run, 0);
+        p.pelvis = run.pelvis + 5; p.chest = run.chest + 22; p.hip.y = run.hip.y - .05f;
+        p.lead = Boxer.lead + new Vector3((run.lead.x - .4f) * .10f, (run.lead.y + .3f) * .05f, 0); p.rear = Boxer.rear + new Vector3((run.rear.x - .4f) * .10f, (run.rear.y + .3f) * .05f, 0);
+        p.leadElbow = Boxer.leadElbow; p.rearElbow = Boxer.rearElbow;
+        return p;
+    }
 
     static readonly Dictionary<string, Blow> skills = new()
     {
