@@ -50,7 +50,7 @@ public static class BodyCheck
             }
             l.dead = false;
             if (f is not Hero h || Arena.Fighting || !Foe.Seen || Hero.Plain || h == Hero.One && TouchPad.Stick.magnitude > .1f || h.Stunned || h.Firm || h.Carried || h.Safe || h.Casting || h.Showing is not ("run" or "idle" or "win" or "rest") || Flat(h.Spot - at).magnitude < Goal) { l.Rest(); continue; }
-            walkers++; float to = Flat(h.Spot - at).magnitude; l.slow = h.Showing == "run" && l.left > 0 && (l.left - to) / dt < h.Kit.pace * .5f ? l.slow + dt : 0; l.left = to; slowest = Mathf.Max(slowest, l.slow); if (went / dt >= Slow) { l.still = l.spot = 0; continue; }
+            walkers++; float to = Flat(h.Spot - at).magnitude; l.slow = h.Showing == "run" && l.left > 0 && (l.left - to) / dt < h.Stroll * .5f ? l.slow + dt : 0; l.left = to; slowest = Mathf.Max(slowest, l.slow); if (went / dt >= Slow) { l.still = l.spot = 0; continue; }
             float least = 99; foreach (var g in Hero.Team) if (g != h && g.Alive) least = Mathf.Min(least, Flat(g.transform.position - at).magnitude);
             if (l.still == 0) stops++; l.still += dt; if (h.Showing == "run") l.spot += dt; onSpot = Mathf.Max(onSpot, l.spot); if (l.still > longest) { longest = l.still; worst = $"{h.name}, {h.Showing}, {Flat(h.Spot - at).magnitude:0.0} m to go"; }
             if (l.still > .1f) { nearest = Mathf.Min(nearest, least); farthest = Mathf.Max(farthest, least); }

@@ -117,7 +117,7 @@ public class Autopilot : MonoBehaviour
         string s; var places = Formation.Saved(); Hero.Auto = false; Fx.Speed = 1;
         yield return Part("skills of a hero", First()); yield return Part("status", Status(log, Shot)); yield return Part("bottom row", RowCheck.Run(log, Shot)); yield return Part("flinches", Flinches(log, Shot)); yield return Part("ember", Embers(log, Shot));
         yield return Part("slam", Slams(log)); yield return Part("ground", GroundCheck.Run(log, Shot, Busy), 420); yield return Part("way back", BodyCheck.Run(log)); yield return Part("dodge", DodgeCheck.Run(log, n => ScreenCapture.CaptureScreenshot(folder + "/" + n + ".png"), Busy), 420); yield return Part("leap", Leap(log), 420); yield return Part("text", Prints(log, Shot), 420); yield return Part("hits", HitCheck.Run(log, folder, Mean, () => Draws, InPicture), 420); yield return Part("marks", Traces(log), 420);
-        yield return Part("buttons and menus", Menus(), 600); yield return Part("late rounds", Late());
+        yield return Part("buttons and menus", Menus(), 600); yield return Part("camera drag", CamCheck.Run(log)); yield return Part("late rounds", Late());
         yield return Part("teams", Teams(log, At)); Normal(); yield return Part("columns", Columns(log, At, Shot, before), 3000); Normal(); yield return Part("celeste", HolyCheck.Run(log, Shot), 420);
         Time.captureFramerate = 0; File.WriteAllText(folder + "/log.txt", log.ToString()); log.Note("--- end");
         void Normal() { if (!Arena.Mixed) return; Arena.Mixed = false; Formation.Restore(places); Arena.Forget(before); Arena.Restart(); }          // only if the part before gave up with the mixed team
@@ -331,7 +331,7 @@ public class Autopilot : MonoBehaviour
         {
             bool One(Fighter who, Texts.Kind kind, int much) { int c = 0; foreach (var s in seen) if (s.who == who && s.kind == kind && s.much == much) c++; return c == 1; }
             Vector3 At(Fighter f) => f.transform.position + Vector3.up * .7f; Fighter.Strike Of(float d, bool lucky = false, Texts.Kind kind = Texts.Kind.Plain) => new() { damage = d, push = 1, critical = lucky, kind = kind };
-            seen.Clear(); hero.Leave(.6f); foe.Take(hero, Of(23), At(foe)); second.Take(hero, Of(37, true), At(second)); hero.Take(foe, Of(11 / hero.Open), At(hero)); log.WriteLine($"texts, usual {Say(One(foe, Texts.Kind.Plain, 23))}, critical {Say(One(second, Texts.Kind.Critical, 37))}, damage to a hero {Say(One(hero, Texts.Kind.Hurt, 11))}");
+            seen.Clear(); hero.Leave(.6f); foe.Take(hero, Of(23), At(foe)); second.Take(hero, Of(37, true), At(second)); foe.Cleanse(); hero.Take(foe, Of(11 / hero.Open), At(hero)); log.WriteLine($"texts, usual {Say(One(foe, Texts.Kind.Plain, 23))}, critical {Say(One(second, Texts.Kind.Critical, 37))}, damage to a hero {Say(One(hero, Texts.Kind.Hurt, 11))}");
             bool plain = Hero.Plain; Hero.Plain = true; yield return Pass(.2f); yield return shot("text0"); yield return Pass(.4f); seen.Clear(); if (hero.Alive)          // Plain: no Third Light of Celeste in between
                 { hero.Leave(.5f); hero.Heal(17); } if (foe) foe.Take(hero, Of(13, false, Texts.Kind.Holy), At(foe)); bool holy = One(foe, Texts.Kind.Holy, 13); yield return Pass(.7f); Hero.Plain = plain; var got = Got(hero, Texts.Kind.Heal); log.WriteLine($"texts, holy {Say(holy)}, healing {got.sum} in {got.count} numbers {(hero.Alive ? Say(got.count == 1 && got.sum >= 17) : "not judged, the hero fell")}");
         }
@@ -874,7 +874,7 @@ public class Autopilot : MonoBehaviour
             if (!hero.Alive || !foe || !foe.Alive) { log.WriteLine($"ember at {life * 100:0} %: somebody fell, not tried"); continue; }
             float awake = Mathf.Clamp01((1 - life) / (1 - Kit.EmberFull)), give = 4 * k.might * (1 + Hero.Stronger * hero.Stacks) * (1 + Kit.EmberMight * awake), take = 10 * k.soak * (1 - Kit.EmberGuard * awake), due; hero.Leave(life);
             float a = foe.Health, own = hero.Health; foe.Take(hero, hero.Strong(new Fighter.Strike { damage = 4, push = 1 }), foe.transform.position + Vector3.up * .7f); float gave = a - foe.Health, drunk = hero.Health - own; due = gave * Kit.EmberLeech * awake;
-            hero.Leave(life); own = hero.Health; hero.Take(foe, new Fighter.Strike { damage = 10, push = 1 }, hero.transform.position + Vector3.up * .7f); float took = own - hero.Health; hero.Leave(life);
+            hero.Leave(life); own = hero.Health; foe.Cleanse(); hero.Take(foe, new Fighter.Strike { damage = 10, push = 1 }, hero.transform.position + Vector3.up * .7f); float took = own - hero.Health; hero.Leave(life);
             log.WriteLine($"ember at {life * 100:0} % health, {hero.Stacks} stacks after the blow: dealt {gave:0.00} of {give:0.00} {(Mathf.Abs(gave - give) < .02f ? "ok" : "WRONG")}, taken {took:0.00} of {take:0.00} {(Mathf.Abs(took - take) < .02f ? "ok" : "WRONG")}, life steal {drunk:0.000} of {due:0.000}, {(gave > 0 ? drunk / gave * 100 : 0):0} % of the damage {(Mathf.Abs(drunk - due) < .01f && (life < 1 || drunk == 0) ? "ok" : "WRONG")}"); for (int i = 0; i < 30; i++) yield return null;
         }
         // The line of her block grows warm in its own time.

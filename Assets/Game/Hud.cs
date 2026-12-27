@@ -39,7 +39,7 @@ public partial class Hud : MonoBehaviour
 
     void Stick()
     {
-        var r = Whole(fight, "Stick"); r.anchorMax = new Vector2(.42f, .80f); var pad = r.gameObject.AddComponent<Pad>(); Flat(r, Clear).raycastTarget = true;
+        var r = Whole(fight, "Stick"); r.anchorMax = TouchPad.Zone; var pad = r.gameObject.AddComponent<Pad>(); Flat(r, Clear).raycastTarget = true;
         pad.ring = Box(r, Mid, 0, 0, 270, 270); Flat(pad.ring, A(Night, .34f)).Round(135); Flat(Box(pad.ring, Mid, 0, 0, 270, 270), A(White, .75f)).Round(135).Line(2.5f); Flat(Box(pad.ring, Mid, 0, 0, 236, 236), A(White, .25f)).Round(118).Line(1.5f);
         foreach (var (x, y) in new[] { (0, 1), (1, 0), (0, -1), (-1, 0) }) Flat(Box(pad.ring, Mid, x * 126, y * 126, x == 0 ? 26 : 5, x == 0 ? 5 : 26), White);
         pad.knob = Box(pad.ring, Mid, 0, 0, 112, 112); Flat(pad.knob, A(White, .92f)).Round(56); Flat(Box(pad.knob, Mid, 0, 0, 92, 92), Fire).Round(46).Line(4); Flat(Box(pad.knob, Mid, 0, 0, 18, 18), Fire).Round(9); pad.ring.gameObject.SetActive(false);

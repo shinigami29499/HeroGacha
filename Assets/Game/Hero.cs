@@ -475,7 +475,7 @@ public partial class Hero : Ranked
         }
         else if (!Plain || !leads && One && One.Alive) { var spot = Plain ? One.transform.position + new Vector3(Spots[Place % 7].x, 0, Spots[Place % 7].y) : Spot; spot.z = Mathf.Clamp(spot.z, Front_ + .2f, Back - .2f); var gap = Flat(spot - transform.position); if (gap.magnitude > (current == "run" ? .15f : .7f)) dir = gap.normalized * Mathf.Clamp(gap.magnitude * 1.5f, .4f, 1); }          // never slower than the running legs can show
         if (Firm) dir = step = Vector3.zero;
-        if (!Guarding) Turn(to, step != Vector3.zero); if (move == null) breath -= dt; bool free = Tick(dir * Kit.pace + step);
+        if (!Guarding) Turn(to, step != Vector3.zero); if (move == null) breath -= dt; bool free = Tick(dir * Stroll + step);
         if (Stunned) { chain = 0; answering = false; if (job != Job.Assassin) casting = false; return; }
         if (job == Job.Assassin && casting) return;
 
@@ -495,9 +495,9 @@ public partial class Hero : Ranked
         if (roll > 0 || free && move != null) return;          // the skill has begun a move of its own
         if (Kit.Far && Close)
         {
-            if (foe && next <= 0 && far < 2.2f && (led ? free : away_ <= 0)) { next = Kit.interval / Haste; since = 0; away_ = Escape; var blow = Hand; blow.damage = Kit.shot * Weak; Attack(blow, foe); ByHand = true; Gleam(); return; }
+            if (foe && next <= 0 && far < 2.2f && (led ? free : away_ <= 0)) { next = Kit.interval / Haste; since = 0; away_ = Escape; var blow = Walking ? StaffPush : Hand; blow.damage = Kit.shot * Weak; Attack(blow, foe); ByHand = true; Gleam(); return; }
         }
-        else if (foe && !answering && next <= 0 && Kit.Far && far < Kit.reach && !led && (since > 2.2f || !Pressed)) { next = Kit.interval / Haste; since = 0; Attack(Shoot_, foe); return; }          // with somebody at her heels she runs first, but not for ever
+        else if (foe && !answering && next <= 0 && Kit.Far && far < Kit.reach && !led && (since > 2.2f || Walking || !Pressed)) { next = Kit.interval / Haste; since = 0; Attack(Walking ? StaffShot : Shoot_, foe); return; }          // with somebody at her heels she runs first, but not for ever
         if (foe && !alert && !answering && next <= 0 && breath <= 0 && !Kit.Far && (!led || free && far < 1.6f))
         {
             // A long run ends in a flying knee, otherwise the next blow of the chain.

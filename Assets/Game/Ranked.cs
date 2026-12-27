@@ -131,15 +131,15 @@ public abstract class Ranked : Fighter
     /// <summary>How bad a place is: opponents near it, above all those after this one; the target out of reach; the edge of the court; not behind the own melee (front: where that stands).</summary>
     float Bad(Vector3 p, Fighter foe, float reach, float front, bool cover)
     {
-        float sum = 0;
+        float sum = 0, room = this is Hero h ? h.Room : 0, rear = this is Hero g ? g.Lag : 1.8f;
         foreach (var f in All)
         {
-            if (!Foe_(f, out var r)) continue; float want = r.Far ? 5 : r.Against == this ? reach + 1.5f : reach + 1, d = Flat(r.transform.position - p).magnitude; if (d >= want) continue;
+            if (!Foe_(f, out var r)) continue; float want = room + (r.Far ? 5 : r.Against == this ? reach + 1.5f : reach + 1), d = Flat(r.transform.position - p).magnitude; if (d >= want) continue;
             float u = 1 - d / want; sum += u * u * (r.Far ? 1.2f : r.Against == this ? 6 : 3.8f) * (r.Stunned ? .5f : 1);
         }
         if (foe) sum += Mathf.Max(0, Flat(foe.transform.position - p).magnitude - reach) * (1.1f + Mathf.Clamp(since - 2.5f, 0, 5));          // who has not struck for long goes nearer
         float side = Mathf.InverseLerp(Edge - 4, Edge, Mathf.Abs(p.x)), deep = Mathf.InverseLerp(1.5f, 2.6f, Mathf.Abs(p.z - (Front_ + Back) / 2)); sum += side * side * 1.4f + deep * deep * .22f;
-        if (cover) sum += Mathf.Clamp(1.8f - (p.x - front) * Flank, 0, 3) * .30f;
+        if (cover) sum += Mathf.Clamp(rear - (p.x - front) * Flank, 0, 3) * .30f;
         return sum;
     }
 

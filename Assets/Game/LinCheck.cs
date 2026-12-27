@@ -46,9 +46,9 @@ public static class LinCheck
                     blocked |= hero.Warding;          // a block by chance has a punch of its own
                     // Until the dome is gone the enemies stand far off on the side she will strike to, so that only the blows of this check count; then two stand in front of her.
                     foreach (var f in Fighter.All) if (f != hero && f is Ranked { Alive: true } r) { if (ended < 0) r.Put(new Vector3(at.x + side.x * (r is Foe ? 8.5f : -4), 0, r.transform.position.z)); else if (kind < 2 && first < 0 && r == one) r.Put(at + side * 1.6f); else if (kind < 2 && first < 0 && r == two) r.Put(at + side * 1.9f + Vector3.forward); }
-                    if (kind > 0 && given < blows && Time.time - start > .2f + .2f * given && hero.Guarding)
+                    if (kind > 0 && given < blows && Time.time - start > .2f + .2f * given && hero.Guarding && !hero.Sheltered)          // under Sanctuary only half comes through
                     {
-                        Nurse(); float life = hero.Health, had = hero.Barrier; hero.Hurt(one, new Fighter.Strike { damage = each, push = 4 }, hero.Middle); given++; lost = Mathf.Max(lost, life - hero.Health); off = Mathf.Max(off, Mathf.Abs(had - hero.Barrier - Mathf.Min(had, each * hero.Kit.soak)));
+                        Nurse(); float life = hero.Health, had = hero.Barrier; one.Cleanse(); hero.Hurt(one, new Fighter.Strike { damage = each, push = 4 }, hero.Middle); given++; lost = Mathf.Max(lost, life - hero.Health); off = Mathf.Max(off, Mathf.Abs(had - hero.Barrier - Mathf.Min(had, each * hero.Kit.soak)));
                         if (!hero.Guarding) { one.Put(at + side * 1.7f); two.Put(at - side * 2.1f); one.Ignite(hero, 0, 0); two.Ignite(hero, 0, 0); if (kind == 3) hero.Stagger(Vector3.zero, 1.2f); bool a = one.Safe, b = two.Safe; yield return null; aside = (a || one.Safe) && !burnt.Contains(one) || (b || two.Safe) && !burnt.Contains(two); }          // one before and one behind her, the others are far away
                     }
                     if (hero.Guarding) { Nurse(); moved = Mathf.Max(moved, Flat(hero.transform.position - at).magnitude); } yield return null; if (ended >= 0 && Time.time - ended > 1) break;
@@ -102,10 +102,10 @@ public static class LinCheck
             yield return Ready_(1); Hero hero = null; for (int i = 0; i < 400 && !hero; i++) { hero = Hero.Team.Find(h => h.job == Job.Warrior && Free(h)); Nurse(); if (!hero) yield return null; } if (!hero) continue;
             Foe foe = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true, Safe: false, Giant: false, Dashing: false } x) foe = x; if (!foe) { yield return null; continue; }
             var at = new Vector3(Mathf.Clamp(hero.transform.position.x, -5, 2), 0, .3f); hero.Put(at); foe.Put(at + Vector3.right * 3.2f); int was = hero.Rushes;
-            float fast = 0, took = 0; var last = Flat(hero.transform.position); void Room() { Nurse(); foreach (var f in Fighter.All) if (f != hero && f is Ranked { Alive: true } r) r.Put(f == foe ? at + Vector3.right * 3.2f : new Vector3(at.x - 8, 0, r.transform.position.z)); }
-            Room(); hero.Show(0); while (hero.Rushing && took < 2) { Room(); yield return End; took += Time.deltaTime; var now = Flat(hero.transform.position); fast = Mathf.Max(fast, (now - last).magnitude / Mathf.Max(.0001f, Time.deltaTime)); last = now; }
+            float fast = 0, took = 0; bool other = false; var last = Flat(hero.transform.position); void Room() { Nurse(); foreach (var f in Fighter.All) if (f != hero && f is Ranked { Alive: true } r) r.Put(f == foe ? at + Vector3.right * 3.2f : new Vector3(at.x - 8, 0, r.transform.position.z)); }
+            Room(); hero.Show(0); while (hero.Rushing && took < 2) { Room(); yield return End; other |= hero.Evades; took += Time.deltaTime; var now = Flat(hero.transform.position); fast = Mathf.Max(fast, (now - last).magnitude / Mathf.Max(.0001f, Time.deltaTime)); last = now; }
             float gap = Flat(foe.transform.position - hero.transform.position).magnitude;
-            if (hero.Rushes == was || hero.Stunned || !hero.Alive || hero.Guarding || hero.Warding || hero.Evades) continue;          // something else came in between
+            if (hero.Rushes == was || hero.Stunned || !hero.Alive || hero.Guarding || hero.Warding || hero.Evades || other) continue;          // something else came in between
             said = $"a blow from 3.2 m is run to: {took:0.00} s {Say(took is > .4f and < .7f)}, at most {fast:0.0} m/s {Say(fast < Hero.RushSpeed + 1)}, arrives {gap:0.00} m before it {Say(gap < 1.7f && gap > .5f)}";
         }
         log.WriteLine("dash to a blow: " + said);
