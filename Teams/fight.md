@@ -4,8 +4,11 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 
 ## Next step
 
+The healer is called Celestia now (owner, 27 December 2026). Code, files and folders keep the name Celeste; the shown name comes from the interface branch (`5b0e1a6`).
+
 0. New wish, "I want all fire vfx better": log `Teams/work/fire-vfx.md`. The cyclone of Dragon Flame is redone and waits for the live test and the owner's yes. No worker is open.
-00. Celeste's third attack throws a holy beam (owner: "the 3rd heal basic attack of her will through a holy beam"). Done, waits for the live test. Taken to mean: the heal of every third attack goes to the weakest ally as a beam; heal (8 %), bolt at the enemy and count stay. If the owner meant a beam at the enemy, `Hero.Shine` is the place. Pictures: `D:\AnimeArt\HeroGacha\work\holy-beam`.
+000. Demo playground (owner: "each hero have demo mode ... preview all their skill and move and mechanic"). The interface team (local_1f35bd18-1559-4f19-982d-59e2e6f09ce3) builds entry, screen and buttons, we the logic. The logic is done and waits for their screen: `Playground.cs` (mode, dummies, list of buttons; its comments are the contract), `Orders.cs` (what a hero and a dummy do when asked), `PlayCheck.cs` (presses every button; part "playground" of `touch`, and `Tools/sim/run.sh play 0 4`). A new hero: add a `case` in `Playground.Actions`, a line for each new name in `PlayCheck.One`, and the class in `PlayCheck.Heroes`. Nothing opens it yet in the game except the check.
+00. Celestia's third attack throws a holy beam (owner: "the 3rd heal basic attack of her will through a holy beam"). Done, waits for the live test. Taken to mean: the heal of every third attack goes to the weakest ally as a beam; heal (8 %), bolt at the enemy and count stay. If the owner meant a beam at the enemy, `Hero.Shine` is the place. Pictures: `D:\AnimeArt\HeroGacha\work\holy-beam`.
 1. The main session tests this branch live. What to look at stands below.
 2. The WRONG lines of the live test of `6e51fab` (log: `E:/Project/HeroGacha/Logs/live-6e51fab/touch-progress.txt`), answers:
    - Gentle Flame, 38.2 of 19.2: the check was wrong, it still reckoned with 1 % a second, her rule is 2 % since `5b5a552`. Cured.
@@ -17,7 +20,7 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 
 ## Done, waiting for the test in Unity
 
-Joined here: Lin's run and rules, Celeste's rules (`fdd5741`), texts and patch notes (`c78d3bf`), ground markers (`34e3757`), free camera (`2aef9f7`), `main` with the interface. The game code compiles outside Unity.
+Joined here: Lin's run and rules, Celestia's rules (`fdd5741`), texts and patch notes (`c78d3bf`), ground markers (`34e3757`), free camera (`2aef9f7`), `main` with the interface. The game code compiles outside Unity.
 
 Fire Dome, new rule (the owner, 27 December 2026: "lin fire dom now no longer aaply damage when time run out"): when its time is over it only closes. No punch, damage, burn, push or stun, and she fights on at once. Broken by hits: the blast with 2 burn stacks, as before. The spin before the end is gone, the plates fade in 0.4 s. Texts by the interface team (`5ad3aa1`), merged here. Rounds reached in the simulator (`lin 8 400`, `mixed 8 400`): five Lins 13.00 before, 12.50 after; mixed team 10.63 before, 10.38 after. No other number was changed.
 
@@ -30,7 +33,7 @@ To look at in the running game:
 - A far blow: crouch, low run, braking step, hit. No jump from one place to another.
 - Dragon Flame: enemies are lifted, whirl and fall; the marker on the ground covers pull and slam.
 - Drag the screen beside the stick: the view moves and comes back 2.5 s after letting go. The stick's area is smaller now (26 % by 55 % of the screen).
-- Celeste: petals of light as barrier, Weaken on enemies her bolts hit, Sanctuary soon after an enemy is near.
+- Celestia: petals of light as barrier, Weaken on enemies her bolts hit, Sanctuary soon after an enemy is near.
 - `touch` has a new part, "camera drag". The simulator cannot run it.
 
 ## Open questions

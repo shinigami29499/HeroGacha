@@ -32,7 +32,7 @@ public partial class Hero
     /// <summary>A blow, a shot or lightning comes (then by is the hero itself). A blow by hand at her calls Sanctuary up at once, if it is ready, so that it covers her already. The petals on that side give way and shine, but they stop nothing.</summary>
     public bool Warded(Fighter by)
     {
-        if (!Sheltered && !Plain && Healer && by is Foe { Far: false } && Calling && Arena.Fighting) Cover(Celeste.Why.Struck, Celeste.Endangered(this));
+        if (!Sheltered && !Plain && !Waits && Healer && by is Foe { Far: false } && Calling && Arena.Fighting) Cover(Celeste.Why.Struck, Celeste.Endangered(this));
         if (Sheltered) Holy.Met(this, by.transform.position); return false;
     }
 
@@ -97,7 +97,7 @@ public partial class Hero
     void Shelter_()
     {
         if (!Calling) return; if (touched > 0) { Cover(Celeste.Why.Asked, Celeste.Endangered(this)); return; }
-        if (!Plain && Foe.Left > 0 && Arena.Fighting && Celeste.Shelter(this, unused, out var ally) is not Celeste.Why.None and var why) Cover(why, ally);
+        if (!Plain && !Waits && Foe.Left > 0 && Arena.Fighting && Celeste.Shelter(this, unused, out var ally) is not Celeste.Why.None and var why) Cover(why, ally);
     }
     void Cover(Celeste.Why why, Hero ally)
     {
