@@ -21,3 +21,4 @@ Lines of the live test: `E:/Project/HeroGacha/Logs/live-11caecd/touch.txt` (buil
 Files: `Autopilot.cs` (its fight parts), `Fighter.cs`, `Ranked.cs`, `Locks.cs`, `Runner.cs`, `Hero.cs`, `HeroRush.cs`, `LockCheck.cs`, `RunCheck.cs`, `Design/MOVEMENT.md`.
 
 - 28 Dec 00:38: worker took over on branch `worktree-agent-a00f23d693ceefd3a`. First (lead): `touch` in parts, then the open points. Unity turn 01:35, report by 01:20.
+- 28 Dec 00:41: `touch` in parts done (`Autopilot.cs`, `Live.cs`, `live.sh`): `bash Tools/live.sh touch status,flinches`. Game and editor code compile outside Unity; never run in Unity. Next: knight nobody fights / hand to hand.
