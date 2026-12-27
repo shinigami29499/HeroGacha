@@ -1,5 +1,6 @@
 """celeste_film.py: Celeste's own moves outside Unity, as stills of every key pose or as a film.
-blender -b --factory-startup -P Tools/celeste_film.py -- hero.vrm <folder> [poses | film] [python with PIL]
+blender -b --factory-startup -P Tools/celeste_film.py -- hero.vrm <folder> [poses | film | faces] [python with PIL]
+faces: no pictures; counts the moments in which the staff or a hand covers her face, seen by the game's camera (celeste_faces.py).
 Builds her into <folder>/model, draws into <folder>/poses or <folder>/film, and writes <folder>/poses.png or <folder>/celeste-moves.mp4 (needs ffmpeg). Moves: play_moves.py and healer_moves.py."""
 import os, sys, math, glob, json, subprocess
 _all = sys.argv[sys.argv.index("--") + 1:]; _source, _out = _all[0], os.path.abspath(_all[1]); _mode = _all[2] if len(_all) > 2 else "poses"; _py = _all[3] if len(_all) > 3 else "D:/AnimeArt/env/Scripts/python.exe"
@@ -45,7 +46,7 @@ def stills():
     board = "import glob,os,sys\nfrom PIL import Image,ImageDraw\nf=sorted(glob.glob(os.path.join(sys.argv[1],'*-side.png')));w,h=Image.open(f[0]).size;c=5;r=-(-len(f)//c);im=Image.new('RGB',(w*c,h*2*r))\nfor i,p in enumerate(f):\n    for j,q in enumerate((p,p.replace('-side','-game'))): im.paste(Image.open(q).convert('RGB'),(i%c*w,(i//c*2+j)*h))\n    ImageDraw.Draw(im).text((i%c*w+5,i//c*2*h+4),os.path.basename(p)[3:-9],fill='black')\nim.save(sys.argv[2])"
     subprocess.run([_py, "-c", board, os.path.join(_out, "poses"), os.path.join(_out, "poses.png")], check=True)
 
-def film():
+def film(check=None):
     os.makedirs(os.path.join(_out, "film"), exist_ok=True); [os.remove(f) for f in glob.glob(os.path.join(_out, "film", "*.png"))]; stage((560, 560))
     body, head = Actor(simple), Actor(face)
     # the floor: small spots that go by as she walks
@@ -61,6 +62,7 @@ def film():
         while t < length - 1e-9:
             base = pose(t) if pose else stand(clock[0]); p = walk.step(base, way, DT); BODY.pose(p); dress.move(BODY, DT, ON(walk.way) * DT); travel[:] += walk.way * DT
             t += DT; clock[0] += DT
+            if check: check.see(label or "between", BODY, body, head, mood(t) if mood else None); continue
             if record and clock[0] * 20 >= count[0]:
                 fr = BODY.frame(); pl = body.places(fr); body.show(pl); head.show(head.places(fr, mood(t) if mood else None))
                 q = TO @ ON(travel); floor.location = (-(q[0] % step_), -(q[1] % (step_ * 2)), 0)
@@ -89,6 +91,7 @@ def film():
     go("", .5, None)
     fall = [(0, calm), (.20, CALM["shrink"]), (.62, CALM["kneel"]), (.92, CALM["tip"]), (1.30, CALM["lie"])]
     go("lying down", 3.6, lambda t: eased_(fall, t), mood=lambda t: DOWN if t > .15 else HURT)
+    if check: check.more(go, stand, calm, back, hit, fall); check.report(); return
     for k, v in worst.items(): print("CHECK worst", k or "between", v)
     json.dump(labels, open(os.path.join(_out, "film", "labels.json"), "w"))
     write = ("import json,os,sys\nfrom PIL import Image,ImageDraw,ImageFont\nd=sys.argv[1];f=ImageFont.truetype('C:/Windows/Fonts/segoeui.ttf',24)\n"
@@ -97,4 +100,7 @@ def film():
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "20", "-i", os.path.join(_out, "film", "%04d.png"), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", os.path.join(_out, "celeste-moves.mp4")], check=True)
     print("CHECK film", count[0])
 
-{"poses": stills, "film": film}[_mode]()
+def faces():
+    exec(compile(open(os.path.join(_tools, "celeste_faces.py"), encoding="utf-8").read(), "celeste_faces.py", "exec"), globals()); film(Faces())
+
+{"poses": stills, "film": film, "faces": faces}[_mode]()
