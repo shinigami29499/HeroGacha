@@ -200,8 +200,8 @@ class Sheet:
         s.now -= moved * (1 - s.along); s.last -= moved * (1 - s.along)
         for _ in range(2): s.step(body, aim, dt / 2)
         if s.name == "Front" and getattr(body, "hold_robe", 0) > 0:                                        # the hand has the cloth: what hangs below goes along
-            h = B_("R_Hand"); d = (body.at[h] + body.D[h] @ body.palm("R") - s.now[0, 2]) * body.hold_robe
-            s.now[0, 2:] += d * .7; s.now[0, 1] += d * .35; s.now[1, 2:] += d * .2
+            h = B_("R_Hand"); d = (body.at[h] + body.D[h] @ body.palm("R") - s.now[0, 2]) * body.hold_robe; d = d * min(1, .09 / max(np.linalg.norm(d), 1e-9))          # a hand that is still on its way does not drag the cloth out
+            s.now[0, 2] += d; s.last[0, 2] += d                                       # only the fold she has in her fingers, and without swing of its own
         a = np.minimum(np.arange(s.R), s.R - 2)
         for c in range(s.C):
             for r in range(s.R): n = s.bone[c][r]; body.D[n] = between(raw[c, a[r] + 1] - raw[c, a[r]], s.now[c, a[r] + 1] - s.now[c, a[r]]) @ body.D[s.anchor]; body.fixed[n] = s.now[c, r]
@@ -235,7 +235,7 @@ class Sheet:
         if s.cape:
             for k, side in (("L", -1), ("R", 1)): line(f"{k}_UpperArm", f"{k}_LowerArm", np.tile(T @ unit(vec(side * .8, 1, 0)), (s.C, 1)), ARM, .03, s.rest[:, 1, 0] * side > .02)                # an arm lifts only its own half
         else:
-            for k in "LR": thin = .72 if s.name == "Front" else 1; line(f"{k}_UpperLeg", f"{k}_LowerLeg", s.out @ T.T, THIGH * thin); line(f"{k}_LowerLeg", f"{k}_Foot", s.out @ T.T, SHIN * thin, .03 if s.name == "Front" else .06)
+            for k in "LR": thin = .72 if s.name == "Front" else 1.18; line(f"{k}_UpperLeg", f"{k}_LowerLeg", s.out @ T.T, THIGH * thin); line(f"{k}_LowerLeg", f"{k}_Foot", s.out @ T.T, SHIN * thin, .03 if s.name == "Front" else .06)
             if s.name == "Back":
                 for k in "LR": line(f"{k}_Foot", f"{k}_ToeBase", s.out @ T.T, SHIN * 1.12, .09)                # and off the boot of a leg that is kicked up behind
         return out

@@ -64,7 +64,7 @@ def film():
             if record and clock[0] * 20 >= count[0]:
                 fr = BODY.frame(); pl = body.places(fr); body.show(pl); head.show(head.places(fr, mood(t) if mood else None))
                 q = TO @ ON(travel); floor.location = (-(q[0] % step_), -(q[1] % (step_ * 2)), 0)
-                shot(os.path.join(_out, "film", f"{count[0]:04}.png"), (-math.cos(SIDE), -.40, math.sin(SIDE)), Vector((0, 0, .66)), 2.0)
+                lies = BODY.lying; shot(os.path.join(_out, "film", f"{count[0]:04}.png"), (-math.cos(SIDE), -.40, math.sin(SIDE)), Vector(TO @ vec(0, .66 - .3 * lies, BODY.at[B_("C_Hips")][2] * lies - .15 * lies)), 2.0 + .2 * lies)
                 if count[0] % 5 == 0:
                     for k, v in cuts.all([Vector(x) for x in pl]).items():
                         if v > worst.get(label, {}).get(k, -1): worst.setdefault(label, {})[k] = v

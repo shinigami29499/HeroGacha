@@ -77,8 +77,9 @@ public static class HealerMoves
             phase = (phase + dt / time) % 1; float part = .60f - .05f * haste; var go = way * (time * part / leg); var p = Pose.Mix(at, at, 0); float near = much;
             float face = Mathf.Atan2(way.y, way.x) * Mathf.Rad2Deg; bool ahead_ = way.x > .3f * v;
             float aim = ahead_ && Mathf.Abs(face) < 60 ? 20 : 42; if (ahead_ && Mathf.Abs(face) > 20) aim = Mathf.Clamp(face, -20, 75);
-            float whole = Wrap(face - p.turn); if (whole < -150) whole += 360;                  // the long way round if it shows us her face
-            yaw += ((aim - p.turn) * (1 - haste) + whole * haste - yaw) * (1 - Mathf.Exp(-9 * dt)); float d = yaw * near; p.turn += d; p.twist += d;
+            float whole = Wrap(face - p.turn); if (whole < -150) whole += 360;
+            float want = (aim - p.turn) * (1 - haste) + whole * haste;                  // the long way round if it shows us her face
+            yaw += (want - yaw) * (1 - Mathf.Exp(-9 * dt)); float d = yaw * near; p.turn += d; p.twist += d;
             Vector3 Round(Vector3 q) { float r = -d * Mathf.Deg2Rad; return new Vector3(q.x * Mathf.Cos(r) + q.z * Mathf.Sin(r), q.y, -q.x * Mathf.Sin(r) + q.z * Mathf.Cos(r)); }
             p.lead = Round(p.lead); p.rear = Round(p.rear); p.leadElbow = Round(p.leadElbow); p.rearElbow = Round(p.rearElbow); p.leadKnee = Round(p.leadKnee); p.rearKnee = Round(p.rearKnee);
             float a = p.turn * Mathf.Deg2Rad; var right = new Vector2(-Mathf.Sin(a), Mathf.Cos(a)); float front = Mathf.Max(0, Vector2.Dot(way / v, new Vector2(Mathf.Cos(a), Mathf.Sin(a))));
@@ -93,7 +94,7 @@ public static class HealerMoves
             float beat = Mathf.Cos((phase - part / 2) * 4 * Mathf.PI), sway = Mathf.Sin((phase - part / 2) * 2 * Mathf.PI + Mathf.PI / 2);
             p.hip = H(0, .972f - .008f * beat - .012f * haste - .014f * more); p.pelvis += (1.5f + 3 * haste) * near; p.chest += (1.5f + 5 * haste) * near; p.twist += 3.5f * sway * near; p.roll += 1.3f * sway * near;
             var on = new Vector3(way.x, 0, way.y) / v; p.lead += on * (.07f * sway * near) + Vector3.up * (.02f * beat); p.staff += on * ((.05f + .06f * sway) * near);
-            p.hold = haste * near;
+            p.hold = haste * near * Mathf.Max(0, 1 - Mathf.Abs(want - yaw) / 40);          // once she has turned
             return p;
         }
     }

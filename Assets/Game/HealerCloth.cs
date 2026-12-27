@@ -71,9 +71,8 @@ public partial class Cloth
             Settle(s, dt / 2); Settle(s, dt / 2);
             if (s.front && Held > 0)
             {
-                int side = HeldLeft ? s.chains - 1 : 0, next = HeldLeft ? s.chains - 2 : 1; var d = (Palm - s.now[side, 2]) * Held;          // the hand has the cloth: what hangs below goes along
-                for (int r = 2; r < s.rows; r++) { s.now[side, r] += d * .7f; if (s.chains > 1) s.now[next, r] += d * .2f; }
-                s.now[side, 1] += d * .35f;
+                int side = HeldLeft ? s.chains - 1 : 0; var d = Vector3.ClampMagnitude((Palm - s.now[side, 2]) * Held, .09f);          // the hand has the cloth: what hangs below goes along
+                s.now[side, 2] += d; s.last[side, 2] += d;                                      // only the fold she has in her fingers, and without swing of its own
             }
             for (int c = 0; c < s.chains; c++) for (int r = 0; r < s.rows; r++)
             {
@@ -128,7 +127,7 @@ public partial class Cloth
                     else if (s.cape) s.now[c, r] = OnArms(s, c, s.now[c, r]);
                     else
                     {
-                        var n = s.anchor.TransformDirection(s.outward[c]); float thin = s.front ? .72f : 1;
+                        var n = s.anchor.TransformDirection(s.outward[c]); float thin = s.front ? .72f : 1.18f;
                         for (int k = 0; k < 2; k++)
                         {
                             s.now[c, r] = Side(s.now[c, r], upperLeg[k].position, lowerLeg[k].position, n, Thigh * thin, 0);

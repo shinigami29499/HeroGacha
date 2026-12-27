@@ -69,5 +69,5 @@ class Walk:
         beat = math.cos((s.phase - part / 2) * 4 * math.pi); sway = math.sin((s.phase - part / 2) * 2 * math.pi + math.pi / 2)
         p["hip"] = vec(.0, .972 - .008 * beat - .012 * haste - .014 * more); p["pelvis"] += (1.5 + 3 * haste) * near; p["chest"] += (1.5 + 5 * haste) * near; p["twist"] += 3.5 * sway * near; p["roll"] += 1.3 * sway * near
         ahead = unit(vec(s.way[0], 0, s.way[1])); p["lead"] = p["lead"] + ahead * (.07 * sway * near) + vec(0, .02 * beat, 0); p["staff"] = p["staff"] + ahead * (.05 + .06 * sway) * near
-        p["hold"] = haste * near                                                                                   # in a hurry she holds up her robe
+        p["hold"] = haste * near * max(0, 1 - abs(want - s.yaw) / 40)     # in a hurry she holds up her robe, once she has turned
         return p
