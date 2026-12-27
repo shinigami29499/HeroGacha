@@ -2,6 +2,15 @@
 
 Note of 27 December 2026, 15:46. Area: builds, download server, tunnel, updates. Works alone, reports to the main session. Branch `claude/apk-63ff67`, worktree `.claude/worktrees/apk-63ff67`.
 
+## Standing rule: ship every finished feature (27 December 2026)
+
+The owner: "apk should ship whenever possible. always picked up for each completed feature. can grouped some within 1 release if can finished together. otherwise ship it always. tell the agent to not ask me on every release". `WORKING.md` on `main`, "Taking over and shipping", point 6.
+
+- Trigger: the test lead says a feature passed the live test and is pushed. Then build and offer, without asking anybody. Features that finish together may share one release.
+- First ask the test lead for the Unity window. `release.py` commits `version.json` and the notes in `E:\Project\HeroGacha`; the test lead pushes.
+- Afterwards report to the main session: the version and what is in it.
+- 1.3 is the first one due, as soon as the tests pass (on 27 December 2026 they did not yet).
+
 ## The task, in the owner's words
 
 "I want to set up an apk download route by fixing the ui what's new right here / * this ui not match outr project ui / * patch note is writen in horrible writing / * I want a checkde for update function / * and a notification whenever there is new update / * u can u my cloudfare domain create another tunnel if needed". Later: the server starts with Windows (yes), and a guide for a new PC. The page and the writing of the notes belong to the Interface team.
@@ -22,7 +31,7 @@ The branch goes in through the Interface team lead with the next merge.
 
 - Server and tunnel run. `server.ps1 start` has Windows Explorer start them (`run.lnk` in the release folder), so they no longer hang on a terminal of the app. Before that they ended twice with the terminal that started them.
 - Checked: both stayed on after the app terminal tab that asked for them was closed; after `stop`, opening the Startup shortcut through Explorer brought both up (`start.log`); the outside test with a stand-in file passed again, and the file is removed.
-- Nothing is published: `E:\Project\HeroGacha-Releases` holds no APK and no `android.json`. Keep it so until 1.3.
+- Nothing is published: `E:\Project\HeroGacha-Releases` holds no APK and no `android.json`. Keep it so until 1.3 (only a build that was released goes there).
 - Last delivered version: 1.2 (`version.json`), without any address inside.
 
 ## Start and check
@@ -60,4 +69,4 @@ python Tools/release.py --check
 
 ## Next
 
-1. 1.3, only on the main session's order, after the Unity test. `link.txt` is in place, so 1.3 gets the address. Phones with 1.2 install 1.3 once by hand from the Drive: say so in the patch notes.
+1. 1.3, as soon as the test lead says the tests passed. `link.txt` is in place, so 1.3 gets the address. Phones with 1.2 install 1.3 once by hand from the Drive: say so in the patch notes.
