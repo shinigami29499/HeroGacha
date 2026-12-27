@@ -4,8 +4,7 @@ Written by the main session only, kept true all the time. Last change: 27 Decemb
 
 ## Next step
 
-0. 27 December, near midnight: the 5-hour usage limit was hit (resets 00:30). Interface lead and its texts worker stopped on it; send them "continue".
-1. Test lead (local_7a698b2b-ecad-45ca-8cbc-7bb147924780, note `Teams/test.md` on `claude/test-lead-e4b414`) finishes its run of `11caecd`, then hands over to the release lead and is closed. Nothing pushed, no build passed yet: `f0c4a06` had 33 WRONG, mostly from the role movement commit `16c2fd3`; the fight lead has the lines.
+1. The release lead holds the Unity window and the final check since 28 December 00:35 (`Teams/test.md` on `claude/test-lead-e4b414`). Nothing pushed, no build passed yet: many WRONG lines, mostly from the role movement commit `16c2fd3`; the fight lead has them.
 2. From now each team tests its own work before READY; the release lead checks all together, pushes and ships APK 1.3 (WORKING.md, "Testing"). START.md and ASSETS.md get the texts below.
 3. Then Blender is free for the Celestia staff worker.
 
@@ -16,7 +15,7 @@ Written by the main session only, kept true all the time. Last change: 27 Decemb
 
 ## Models now
 
-Tiers and who gets which: [WORKING.md](WORKING.md), "Agent budget". Checked on 27 December 2026.
+Tiers and who gets which: [WORKING.md](WORKING.md), "Agent budget". Checked on 28 December 2026. This account is on **Pro**: take the Pro column.
 
 | Tool | Strong | Middle | Light |
 | --- | --- | --- | --- |
@@ -33,12 +32,13 @@ Tiers and who gets which: [WORKING.md](WORKING.md), "Agent budget". Checked on 2
 | Interface | local_1f35bd18-1559-4f19-982d-59e2e6f09ce3 | `claude/interface-e197ac` | READY `f483015`, merged locally, untested |
 | Design | local_4f44660a-4681-4433-bb4b-5434ae25ca4d | `claude/lin-art-5c379c`, `claude/celeste-model-9471d5` (`7ce3b72`) | worker local_85b6ad3b-ec0a-49da-95af-45fa5af60dcd keeps the staff off Celestia's face; film only when Unity is free |
 | Release | local_7d82a21d-3bea-4bc0-a823-d90fd629ab12 | `claude/apk-63ff67` | READY `76a894a`: server and tunnel no longer hang on a terminal; waits for the order for 1.3 |
-| Test | local_7a698b2b-ecad-45ca-8cbc-7bb147924780 | its own, from `main` | handing over to Release after its run; then closed |
+| Test | local_7a698b2b-ecad-45ca-8cbc-7bb147924780 | retired | handed over to Release; archive it when the app lets it |
 
 Closed on 27 December, work joined into the leads' branches: Celestia and effects (`holy-2cc73f`), Ground markers (`markers-e0b62e`), Free camera (`camera-0ddf8e`), Words (`words-7033e2`), Celestia's art (`celeste-art-2abe3f`). Older `claude/*` branches are history.
 
 ## Open wishes of the owner
 
+- "need to install sth for project scanning like obsidiant or graphif": waits for the owner's yes to install Graphify (`uv tool install graphifyy`, then `graphify install --project`; scan code only). Obsidian shows notes, it does not scan code.
 - "also team lead need to take more responsible. don't ask my perms for obvious stuff anymore. like no need to ask me to create a member for their task". Done in the rules.
 - "each core team should have their own tester, like a main tester team should only test for compatibily (this could even fall into realease apk team) like if problem can affect other team they they go ask that team". Done in the rules.
 - "i see some team leader is doing too much without assignig task to their member": fight and interface leads told to put up cards for two standing workers each; the owner clicks them in the lead's session.
@@ -88,7 +88,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Good to know
 
-- The general form of these working rules lies in `E:\Project\agent-workflow`, pushed on 27 December to the private repository https://github.com/shinigami29499/agent-workflow (`50331f7`). `gh` is signed in on this PC.
+- The general form of these working rules lies in `E:\Project\agent-workflow`, private: https://github.com/shinigami29499/agent-workflow (`717f01c`). **General rules in step up to `6726099`** of this repository (WORKING.md, "The general rules repository"). `gh` is signed in on this PC.
 - Backup of the signing key, the address and `Assets/Moves`: `I:\My Drive\HeroGacha private`, 42 files compared on 27 December. A new PC: `RECOVERY.md`.
 - Uncommitted in the main folder and not ours to commit: `Fight.unity`, `Arena.asset`, two `loop.mp4.meta`, `ProjectSettings`, `Packages` (written by Unity and the owner's AI assistant package), `CLAUDE_GLOBAL.md`, `SESSIONS_HANDOVER.md` (older handover, replaced by this file). `AGENTS.md` is in Git now and only points to these rules; the older agent files with their own process were moved to `D:\AnimeArt\HeroGacha\work\old-agent-files\`.
 - Google Flow of the owner: Lin https://flow.google.com/project/b0e369c4-da02-4686-861a-f22f0532fd7b, Celestia https://flow.google.com/project/c134984d-1c1c-4865-9231-81080d6e3440. 245 credits left; using them needs the owner's yes.
