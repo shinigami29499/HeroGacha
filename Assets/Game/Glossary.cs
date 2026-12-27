@@ -27,6 +27,8 @@ public static class Glossary
         E("pull", "Drag", "again", Event, "Pulled to one point."),
         E("burn", "Burn", "burn", Burn, "Takes damage every second for each burn level. Every [n:@burnstep] [stacks:stacks] become 1 level. New burn restarts the time. Each hero's burn counts on its own."),
         E("poison", "Poison", "skull", Poison, "Takes damage every second."),
+        E("weaken", "Weaken", "power", Event, "Deals less damage."),
+        E("cleanse", "Cleanse", "bless", Heal, "Removes [burn:burn], [poison:poison], [stun:stun] and [weaken:weaken]."),
         // what keeps damage away
         E("block", "Block", "guard", Event, "Stops a hit. No damage taken."),
         E("barrier", "Barrier", "dome", Event, "Absorbs damage until its strength is used up."),
@@ -105,7 +107,7 @@ public static class Glossary
             "evade" => k.evade * 100, "rest" => k.rest, "charge" => k.charge, "mend" => k.mend * 100, "guard" => (1 - k.soak) * 100, "reach" => k.reach, "shot" => Mathf.Round(k.shot * k.might), "often" => k.often * 100, "times" => k.times,
             // the warrior
             "haste" => Rule("Faster") * 100, "might" => Hero.Stronger * 100, "most" => Hero.Most, "fresh" => Rule("Fresh"),
-            "dometime" => Rule("DomeTime"), "barrier" => Rule("DomeStrength"), "domeleast" => Mathf.Round(Rule("DomeLeast") * k.might), "domemost" => Mathf.Round(Rule("DomeMost") * k.might), "domeblast" => Mathf.Round(Rule("DomeBlast") * k.might), "domeburn" => Rule("DomeBurn"), "domeblastwide" => Rule("DomeBlastWide"), "counterrest" => Rule("CounterRest"), "domestun" => Stunned(Rule("DomeStun")), "domeheal" => Rule("HealRate"), "domeseconds" => Rule("HealTime"),
+            "dometime" => Rule("DomeTime"), "barrier" => Rule("DomeStrength"), "domeleast" => Mathf.Round(Rule("DomeLeast") * k.might), "domemost" => Mathf.Round(Rule("DomeMost") * k.might), "domeblast" => Mathf.Round(Rule("DomeBlast") * k.might), "domeburn" => Rule("DomeBurn"), "domeblastwide" => Rule("DomeBlastWide"), "counterrest" => Rule("CounterRest"), "pointfar" => Rule("PointFar"), "domestun" => Stunned(Rule("DomeStun")), "domeheal" => Rule("HealRate"), "domeseconds" => Rule("HealTime"),
             "fist" => Mathf.Round(Blow("Great") * k.might), "fiststun" => Stunned(Rule("FistStun")),
             "leap" => Rule("Reach_"), "slam" => Mathf.Round(Blow("Quake") * k.might), "area" => Rule("SlamWide"), "cyclone" => Rule("CycloneWide"), "slamstun" => Stunned(Rule("SlamStun")), "slamlevel" => Rule("SlamLevel"),
             "block" => Rule("BlockChance") * 100, "punch" => Mathf.Round(Blow("Crescent") * k.might), "point" => Mathf.Round(Blow("Point") * k.might * k.times), "fistburn" => Rule("FistBurn"), "pointburn" => Rule("PointBurn"), "hitburn" => Rule("HitBurn"), "burnevery" => Rule("BurnEvery"),
@@ -114,7 +116,7 @@ public static class Glossary
             // the healer
             "third" => Celeste.Third * 100, "shelter" => Celeste.SanctuaryTime, "shelterguard" => Celeste.SanctuaryGuard * 100, "shelterhurt" => Celeste.SanctuaryHurt * 100, "shelteridle" => Celeste.SanctuaryIdle, "shelterwide" => Celeste.SanctuaryWide, "shelterstun" => Stunned(Celeste.SanctuaryStun),
             "vowfirst" => Celeste.Lines[0] * 100, "vowsecond" => Celeste.Lines[1] * 100, "vowsafe" => Celeste.VowSafe, "vowwide" => Celeste.VowWide, "vowstun" => Stunned(Celeste.VowStun), "vowrest" => Celeste.VowRest,
-            "back" => Celeste.Back * 100, "grace" => Celeste.Mend * 100, "light" => Celeste.BlessTime, "lightguard" => Celeste.BlessGuard * 100, "lightmend" => Celeste.BlessMend * 100,
+            "back" => Celeste.Back * 100, "graceleast" => Celeste.MendLeast * 100, "gracemost" => Celeste.MendMost * 100, "gracefrom" => Celeste.MendFrom * 100, "light" => Celeste.BlessTime, "lightbarrier" => Celeste.LightBarrier * 100, "lightveil" => Celeste.LightBarrierTime, "weakencut" => Celeste.WeakenCut * 100, "weakentime" => Celeste.WeakenTime, "lightmend" => Celeste.BlessMend * 100,
             // the drafts
             "knightheal" => Rule("KnightHeal"), "walltime" => Rule("WallTime"), "wallguard" => (1 - Rule("WallSoak")) * 100, "wallslam" => Mathf.Round(Blow("Quake") * k.might * Rule("WallPart")), "wallarea" => Rule("SlamWide") + Rule("WallMore"),
             "strikes" => Rule("Strikes"), "ballwide" => Rule("BallWide"), "ballstacks" => Rule("BallStacks"), "rainballs" => Rule("RainBalls"), "rainwide" => Rule("RainWide"), "rainstacks" => Rule("RainStacks"),

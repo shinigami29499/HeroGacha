@@ -57,6 +57,7 @@ Damage is the usual number, before stacks and other bonuses. Percent of health i
 | `more` | More damage | | `regen` | Healing, bit by bit |
 | `push` | Push back, on the feet | | `point` | Weak point: always critical |
 | `barrier` | Barrier: absorbs damage | | `down` | Knockdown, to the ground |
+| `weaken` | Weaken: deals less damage | | `cleanse` | Removes bad states |
 
 Knock away = push back + knockdown (owner, 27 December 2026). A skill that does only one of them uses only that word.
 
@@ -73,12 +74,13 @@ Each icon shows the name and the explanation of its word (`Glossary.Of`). How st
 | Bad: Stun | `stun` | dome, slam, fist, Celeste's skills, lightning |
 | Bad: Burn, with its level | `burn` | Rising Flame, Ember Step, Dragon Flame, fireballs |
 | Bad: Poison | `poison` | nobody yet |
+| Bad: Weaken | `weaken` | Gentle Flame |
 | Good: Stacks, with their number | `stacks` | Rising Flame |
 | Good: More damage | `more` | Rising Flame, Last Ember, Dragon Blessing |
 | Good: Attack speed | `speed` | Rising Flame, War Song, Dragon Blessing |
-| Good: Less damage taken | `less` | Last Ember, Return to Light, Dragon Wall, Sanctuary |
+| Good: Less damage taken | `less` | Last Ember, Dragon Wall, Sanctuary |
 | Good: Life steal | `leech` | Last Ember |
-| Good: Barrier, with its strength | `barrier` | Fire Dome of Lin |
+| Good: Barrier, with its strength | `barrier` | Fire Dome of Lin, Return to Light |
 | Good: Block | `block` | Fire Dome of knight and mage |
 | Good: Invulnerable | `safe` | Unbroken Vow |
 | Good: Immune | `immune` | Fire Dome and Sanctuary, to push back and knockdown |
