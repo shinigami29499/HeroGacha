@@ -226,6 +226,8 @@ No separate tester session. In each team the member who did not make a thing tes
 
 One Unity window on this PC (our own set-up, not a limit of Unity), so one team at a time. **A queue, not time slots** (owner, 28 December 2026: "it not like book a time slot. it should be book the order to use the 1 unity slot to test. when that one done then call next one"). The release lead keeps the queue in `Teams/release.md` (order, team, commit, done) and calls the first at once when the window is free. The one in the window says "done" as soon as it is, pass or fail, and the release lead calls the next in the same turn. A team that is not ready when called, or does not answer, loses its place to the next and joins again.
 
+**Combine runs that overlap** (owner, 28 December 2026: yes to combining, "to prevent duplicated test func on 2 team"). When teams waiting in the queue need the same check, the release lead joins their ready commits and they are tested in one turn: each needed check once, each team reads its own lines. A combined pass also counts as the check that the work runs together, so it can ship at once. A fail with no clear owner: split them and run again one by one. Teams with no check in common take their own turns.
+
 - The one called makes the main folder `git checkout -B unity-turn main`, merges its commit there, builds and tests, then `git checkout main` and tells the release lead. Files already uncommitted there stay untouched. New `.meta` files Unity wrote are committed on `unity-turn` and taken into the team's branch.
 - While the main folder is not on `main`, nobody joins anything into `main`; the main session waits with its notes.
 
