@@ -29,6 +29,7 @@ Cured: between two who stand firm, neck of the other heroes, Gentle Flame, marks
 
 1. Fight `9befef6` on `claude/rules-30db51` (holy beam of the third attack; includes `58e69f2`, the cyclone fire). Check: console without `Game/Thread` errors or pink fire, pictures `cyclone0` to `cyclone7` and `celeste0`, log line `every third one a holy beam: N sent, N as a beam ok`, brightness and draws. Then show the owner both. For `START.md`: "Fire threads: `Threads.cs` and `Thread.shader` draw fire as many thin streaks in five tones; first used by the cyclone (`Whirl.cs`). `Tools/look` shows it outside Unity." and "The heal of Celeste's third attack is a holy beam (`HolyArt.Ray`), there after 0.3 s."
 2. Interface `5b0e1a6` on `claude/interface-e197ac` (Celeste is named Celestia wherever the player reads it). Check: Heroes page, her hero page, team positions, bottom block, What's new.
+3. Fight `0b1b2d7` on `claude/rules-30db51` (demo playground logic, includes `9befef6`, so merging it takes item 1 too). Check: `touch` part `playground` after `celeste`; last line says the fight came back in the right round with five heroes. No notes text yet.
 
 ## Steps
 - 21:40 `live.sh build` on `64d09d6`: ok. `touch` started.
