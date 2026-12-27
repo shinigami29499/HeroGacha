@@ -80,3 +80,6 @@ In code: `Slab.Round` cuts the corner, `Slab.Capsule` keeps it round. A new long
 ## Workers (lead hands the building out, 27 December 2026)
 - Owner: "i see some team leader is doing too much without assignig task to their member". This lead now plans, reviews, joins and reports only.
 - Proposed as cards, waiting for the owner's click: `ui-pages` (help book page, log `Teams/work/ui-pages.md`), `ui-words` (help texts and patch notes, log `Teams/work/ui-words.md`). Model Sonnet.
+
+## Rule for worker briefs
+- CLAUDE.md, last rule (judge each ask of the owner first): in every new brief. The two waiting cards were made before it; their workers get it from CLAUDE.md, and the lead sends it when they start.
