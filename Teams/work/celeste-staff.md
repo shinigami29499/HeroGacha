@@ -8,7 +8,7 @@ Worker of the Design team lead. Branch `claude/angry-moser-adf22d`. Files Git do
 Owner: "Fix staff first. The staff no longer crosses the face; then you see a new film". Neither staff, staff head nor hands may cover her face as the game camera sees it, in every move and between poses. Change nothing else; hands stay on the staff, staff stays out of body and cape, hit times unchanged. Blender tools and `Healer*.cs`. Film to `D:\AnimeArt\HeroGacha\celeste\model\`, show the owner, report READY with crossing counts before/after. No Unity, no merge into main, no push.
 
 ## Status
-Waiting since 28 December 2026, 01:43: no Blender until the design lead or the release lead says our turn is done. Not finished.
+Working since 28 December 2026, 01:46: quick check in Blender. Not finished.
 
 ## Plan
 1. [x] Check that counts face crossings (`Tools/celeste_faces.py`, mode `faces`).
@@ -45,3 +45,4 @@ Work copy for files Git does not take: `D:\AnimeArt\HeroGacha\work\celeste-staff
 - 28 Dec 01:41: Blender free (lead); quick run (FACEQUICK) to the end, into faces-after.txt.
 - 28 Dec 01:42: quick run stopped after 1 min for a Unity turn (no result); pose worker told. Next: restart it when Unity is done.
 - 28 Dec 01:43: release lead told "Design Blender gone"; waiting.
+- 28 Dec 01:46: both Unity turns done (lead); quick run (FACEQUICK) into faces-after.txt.
