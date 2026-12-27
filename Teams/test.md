@@ -3,7 +3,7 @@
 Test lead: merges READY branches into the main folder, builds and tests in the Unity window, pushes `main` after a pass, keeps `START.md` and `ASSETS.md` up to date. Writes no game code. `STATE.md` belongs to the main session.
 
 - **Task:** "test and ship what is merged" (from the main session, 27 December 2026)
-- **Status:** working, since 27 December 2026, about 22:50. Testing `9eafae0` (fight `bf6aa5a` with interface), merged locally as `f3c091b`.
+- **Status:** working, since 27 December 2026, about 22:40. Testing `9eafae0` (fight `bf6aa5a` with interface), merged locally as `f3c091b`.
 - **Plan:** 1. log [x] 2. build [x] 3. four tests on `64d09d6` [x] 4. merge `76573f3`, build, four tests [x] 5. fix from the fight lead: merge, build, four tests 6. if pass: commit untracked `.meta` files, push, notes, push 7. tell the Celestia worker and design lead before and after each run
 - **Result:** **FAIL, not pushed.** Main folder at `a07e605` (all READY work merged). `touch` 830 ok, 8 WRONG, 0 exceptions; `demo`, `combo`, `show` clean. The game is left running in the Unity window (plain play).
 - **Next step:** when no `blender.exe` runs: `live.sh touch`, then `demo`, `combo`, `show` (each after `live.sh stop` and `playing False`). Build of `f3c091b` is done and ok.
@@ -40,4 +40,4 @@ The texts in `STATE.md`, "For the notes at the next merge", the Fire Dome rule, 
 - 22:22 `demo` and `combo` of `64d09d6`: 0 WRONG, 0 exceptions. 22:23 `show` done. (First `demo` start did not run: play mode had not stopped. After `live.sh stop`, wait for `playing False` before the next test.)
 - 22:23 merged `76573f3` into the main folder (`a07e605`, not pushed), compiled without errors, build ok, `touch` started.
 - 22:37 `touch` of `a07e605`: 8 WRONG, sent to the fight lead. 22:39 `demo`, `combo`, `show` clean. Blender released.
-- 22:50 merged `9eafae0` (holds fight `bf6aa5a`) as `f3c091b`, compile and build ok. Waiting for a Blender face run to end before `touch`.
+- 22:40 merged `9eafae0` (holds fight `bf6aa5a`) as `f3c091b`, compile and build ok. Waiting for a Blender face run to end before `touch`.
