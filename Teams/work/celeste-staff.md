@@ -8,7 +8,7 @@ Worker of the Design team lead. Branch `claude/angry-moser-adf22d`. Files Git do
 Owner: "Fix staff first. The staff no longer crosses the face; then you see a new film". Neither staff, staff head nor hands may cover her face as the game camera sees it, in every move and between poses. Change nothing else; hands stay on the staff, staff stays out of body and cape, hit times unchanged. Blender tools and `Healer*.cs`. Film to `D:\AnimeArt\HeroGacha\celeste\model\`, show the owner, report READY with crossing counts before/after. No Unity, no merge into main, no push.
 
 ## Status
-Working since 28 December 2026, 00:40: quick measuring run (FACEQUICK) in Blender. Not finished.
+Waiting since 28 December 2026, 01:04: my run was stopped for the owner's Unity test. No Blender until the release lead says the Unity window is done. Not finished.
 
 ## Plan
 1. [x] Check that counts face crossings (`Tools/celeste_faces.py`, mode `faces`).
@@ -18,14 +18,14 @@ Working since 28 December 2026, 00:40: quick measuring run (FACEQUICK) in Blende
 5. [ ] Render the film, show the owner, report READY.
 
 ## Result
-- Before: 3899 of 4746 moments crossed (hands in 130). Last measured fix, with too small clearances: 835 (hands 112).
-- Larger clearances (measured face): no numbers yet; the run took over 30 minutes and was stopped.
-- C# compiles outside Unity, not played.
+- Before (16 views): 3899 of 4746 moments crossed (hands in 130).
+- Quick run, 6 views, current code (larger clearances): **1 crossing moment in 4600** (of 4746), in "moves out of a walk". Stopped at 01:04 before the end, so no per-part, staff-in-body or grip-gap lines. File: `faces-after-quick-stopped-4600.txt` in the work folder. The 16-view run and a 6-view "before" are not done.
+- C# holds the same clearances, compiles outside Unity (at the C# port), not played.
 
 ## Next step
-1. When Blender is free: run mode `faces` with `FACEQUICK=1` (6 views, prints PROGRESS lines) into `faces-after.txt`, tune `OFF_*` in `Tools/play_moves.py` and `Assets/Game/HealerBody.cs` together until 0.
-2. Then the full run (no FACEQUICK), and the baseline for the "stuck" lines (staff in body): `Tools/play_moves.py` of f4bd4cb in place, run, restore.
-3. Heal (hands high) and moves out of a walk are the worst places.
+1. No Blender needed: speed up `Tools/celeste_faces.py` (skin only the staff, hand and face points for each view).
+2. When Blender is free: `FACEQUICK=1` run to the end (about 30 min at the old speed); then the baseline with `Tools/play_moves.py` of f4bd4cb in place (for "before" and the "stuck" lines), restore with `git checkout`; then the full 16-view run.
+3. Then ask the design lead before rendering the film.
 
 ## Log (27 December 2026)
 Work copy for files Git does not take: `D:\AnimeArt\HeroGacha\work\celeste-staff\`.
@@ -40,3 +40,4 @@ Work copy for files Git does not take: `D:\AnimeArt\HeroGacha\work\celeste-staff
 - 22:40 full run too slow to follow (over 30 min); added PROGRESS lines and FACEQUICK (6 views) to celeste_faces.py for tuning; ended at 23:00 at latest (Unity test waits).
 - 23:00 full run stopped without result; Unity test running. Next: after the test lead's word, run with FACEQUICK=1 and tune.
 - 28 Dec 00:40: Blender free (lead's go); FACEQUICK run into faces-after.txt.
+- 28 Dec 01:04: quick run stopped (owner's Unity test); 1 crossing in 4600 of 4746 moments (6 views); next: faster check, then full runs when the release lead says.
