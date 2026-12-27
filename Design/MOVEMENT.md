@@ -103,7 +103,7 @@ The first line that fits counts.
 
 ### Dashes
 
-- **Warrior, to a new target:** out of combat, target 2.4 to 4.2 m away, not again for 4 s. Heroes: Lin's low run with crouch and brake, and the first blow at its end. Enemies: only real warriors (with the class sign), not the plain ones, or every enemy would dash.
+- **Warrior, to a new target:** out of combat, target 2.4 to 4.2 m away, not again for 4 s. Heroes: Lin's flying knee (owner, 27 December 2026). Enemies: only real warriors (with the class sign), not the plain ones, or every enemy would dash.
 - **Warrior, against an assassin's dash:** a dash that comes within 4.5 m is always answered, also out of a duel, a fight or the wind-up of a basic blow, if he can get in the way in time; only a counter and an ultimate are not left for it. The assassin gets a short stun (0.35 s), is pushed back 0.8 to 1.1 m, and both must fight each other for 4 s. Farther off (up to 6.5 m) a free warrior sees 65 % of the dashes, as before.
 - **Assassin:** free, out of combat and target farther than 2.4 m: it dashes to it, at the start of a round at once, later not again for 5 s; in between it runs fast. Nothing hits it on the way, only a warrior stops it.
 - **Assassin at a ranged or support enemy:** short stun (0.35 s), then round the target to its back, then a blow at once; the first hit within 2 s is critical.
@@ -114,7 +114,7 @@ The first line that fits counts.
 |---|---|
 | assassins dash to the last column, only once a round | to the ranged enemy with the least health, whatever the column, again after 5 s |
 | a stopped dash stuns for 1.5 s ("every stun lasts 1.5 s") | short stun and push back |
-| a far blow is a run first | stays; for a new target within 4.2 m that run is the dash |
+| a far blow is a run first | stays; for a new target within 4.2 m a flying knee is the dash |
 | support ran softly, the healer hurried when hunted | support only walks, slower in combat than out of it |
 | warrior leaves a duel for nothing | an assassin's dash within 4.5 m comes first |
 | a counter to a shot needs reach; nobody slides when pushed | unchanged, no conflict |

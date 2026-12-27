@@ -77,6 +77,8 @@ public partial class Fighter : MonoBehaviour
         public int burn; public bool basic, single, shot;    // shot: it has flown; burn: stacks of burn it gives; basic: of the usual attack; single: meets nobody but the one it is meant for
         public bool critical; public Texts.Kind kind;  // a lucky blow; what its number looks like
         public int weight;                            // 0 normal .. 3 finisher: how strong the afterimages are
+        public float far;                             // metres in front of her at which it meets somebody, whatever the pose shows; 0: as far as the pose reaches
+        public readonly bool Last => basic && weight == 2;          // the end of the chain
         public int rest;                              // a passive counter, after a block (1) or an evade (2): its rest begins when it reaches somebody
     }
 
@@ -197,6 +199,7 @@ public partial class Fighter : MonoBehaviour
         if (!reaches.TryGetValue(name, out var far)) reaches[name] = far = poser.Reach(b);
         return far;
     }
+    protected float Reach(in Strike s) => s.far > 0 ? s.far : Reach(s.name);
     readonly Dictionary<string, float> reaches = new();
 
     Blow Keys(MoveSet.Move m) => Poses.Find(m == move && strike.pose != null ? strike.pose : m.name);
@@ -473,6 +476,9 @@ public partial class Fighter : MonoBehaviour
     /// <summary>Way of a flowing blow over its wind-up: at once into the coiled pose, there almost at rest, then all of the rest in a few pictures.</summary>
     static float Dash(float u) => u < .3f ? .40f * Mathf.Sin(u / .3f * Mathf.PI / 2) : u < .68f ? .40f + .08f * (u - .3f) / .38f : .48f + .52f * Mathf.Pow((u - .68f) / .32f, 1.4f);
 
+    /// <summary>The same for a blow that flies: a short crouch, then evenly through the air.</summary>
+    static float Soar(float u) => u < .24f ? .06f * u * u / .0576f : .06f + .94f * (u - .24f) / .76f;
+
     protected void Begin(Strike s)
     {
         var m = set.Find(s.name);
@@ -718,7 +724,7 @@ public partial class Fighter : MonoBehaviour
             {
                 raised += dt;
                 if (!skipped && raised >= strike.windup * Hold) Skip();
-                if (strike.flow) walk = Aim * (strike.step * (Dash(Mathf.Clamp01(raised / strike.windup)) - Dash(Mathf.Clamp01((raised - dt) / strike.windup))) / dt);        // travels as the legs do
+                if (strike.flow) { float to = Mathf.Clamp01(raised / strike.windup), from = Mathf.Clamp01((raised - dt) / strike.windup); walk = Aim * (strike.step * (strike.hop > .3f ? Soar(to) - Soar(from) : Dash(to) - Dash(from)) / dt); }        // travels as the legs do
                 else if (skipped) walk = Aim * (strike.step / (strike.windup * (1 - Hold)));      // the whole step happens inside the skip
                 // The step was measured when the blow began. If the other has come closer since, it ends in front of the body: nobody runs through it and strikes the air behind.
                 if (target && !Leaps && Flat(target.transform.position - transform.position) is var gap && Vector3.Dot(gap, Aim) is > 0 and var ahead && gap.magnitude < 3 && Vector3.Dot(walk, Aim) * dt is > 0 and var go_) walk *= Mathf.Clamp01(Mathf.Max(0, ahead - (target.Rim > 0 ? target.Rim : target.Firm ? Stone : Skin)) / go_);
@@ -928,14 +934,14 @@ public partial class Fighter : MonoBehaviour
         Struck(strike); if (strike.art is Art.Slam or Art.Bolt or Art.Call or Art.Fist) { freeze = strike.freeze; return; }          // hits all around by itself
         if (move == null) return;                           // the own shot met a barrier at once and threw this one off
         var bone = Limb(move);
-        var point = bone ? bone.position : Drawn + Vector3.up + Aim * Reach(move.name);
+        var point = bone ? bone.position : Drawn + Vector3.up + Aim * Reach(strike);
         foreach (var other in All.ToArray())
         {
             if (other == this || !other.Alive || other.GetType() == GetType()) continue;
             var to = Flat(other.transform.position - transform.position);
             // Bodies that touch are hit from every side; the one the blow was meant for may have drawn back a little.
             bool meant = other == target; if (strike.single && !meant) continue; float away = to.magnitude - Mathf.Max(0, other.Rim - Stone);          // a blow at a dome ends at its edge
-            if (away > Reach(move.name) + (meant && this is Hero ? .75f : .6f) || to.magnitude > (meant ? .6f : .3f) && Vector3.Angle(Aim, to) > (strike.heavy ? 80 : 50)) continue;
+            if (away > Reach(strike) + (meant && this is Hero ? .75f : .6f) || to.magnitude > (meant ? .6f : .3f) && Vector3.Angle(Aim, to) > (strike.heavy ? 80 : 50)) continue;
             float health = other.Health;
             other.Hurt(this, strike, point);
             if (strike.single && other.Health < health) Pinned(other, point);

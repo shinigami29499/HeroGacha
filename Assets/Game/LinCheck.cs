@@ -29,7 +29,7 @@ public static class LinCheck
     /// <summary>The barrier of the dome: caught damage goes to it and not to her, all of it used up ends the dome early, and when its time is over nothing follows: no punch, no damage, and she fights on at once. When it breaks there is a blast around her, even if she is stunned. Nothing, half, everything, and everything with a stun at the end.</summary>
     static IEnumerator Barrier(StringWriter log)
     {
-        yield return Rests(log); yield return Reach(log); Hero.Plain = false;
+        yield return Rests(log); yield return Reach(log); yield return Chains(log); Hero.Plain = false;
         for (int kind = 0; kind < 4; kind++)
         {
             string name = kind switch { 0 => "nothing caught", 1 => "half caught", 2 => "broken", _ => "broken, then stunned" }, said = "not judged";
@@ -92,6 +92,31 @@ public static class LinCheck
             void Room() { Nurse(); if (measure && first < 0 && hero.BlockRest > 0) first = Time.time; if (first >= 0 && rest < 0 && hero.BlockRest <= 0) rest = Time.time - first; foreach (var f in Fighter.All) if (f != hero && f != foe && f is Ranked { Alive: true } r) r.Put(new Vector3(at.x + (at.x > 0 ? -8 : 8), 0, r.transform.position.z)); }
         }
         log.WriteLine("counter, its rest: " + said);
+    }
+
+    /// <summary>The punch chain and the kick chain: what is written down for each blow, and then every blow struck at somebody who stands before her: seconds until it lands and until she is free again, damage, what it does. Whatever differs is an advantage for one of them.</summary>
+    static IEnumerator Chains(StringWriter log)
+    {
+        var fists = Hero.Blows(false); var feet = Hero.Blows(true); string odd = fists.Count == feet.Count ? "" : " length"; float harm = 0, whole = 0;
+        for (int i = 0; i < Mathf.Min(fists.Count, feet.Count); i++)
+        {
+            var a = fists[i]; var b = feet[i]; harm += a.damage; whole += a.windup + a.hold + a.recover; if (a.name == b.name && a.pose == b.pose) odd += $" {i + 1} looks the same"; b.name = a.name; b.pose = a.pose; if (!a.Equals(b)) odd += $" {i + 1}";
+        }
+        log.WriteLine($"chains, as written: {fists.Count} blows each, {whole:0.00} s, {harm:0} damage; different in blow:{(odd == "" ? " none" : odd)} {Say(odd == "")}");
+        bool plain = Hero.Plain; Hero.Plain = true; var got = new (float hit, float end, float harm, Fighter.Impact what, bool ok)[2, 5]; var landed = Fighter.Landed; var met = Fighter.Met;
+        for (int k = 0; k < 2; k++) for (int n = 0; n < 5; n++) for (int tries = 0; tries < 6 && !got[k, n].ok; tries++)
+        {
+            yield return Ready_(1); Hero hero = null; for (int i = 0; i < 400 && !hero; i++) { hero = Hero.Team.Find(h => h.job == Job.Warrior && Free(h)); Nurse(); if (!hero) yield return null; } if (!hero) continue;
+            Foe foe = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true, Dizzy: false, Safe: false, Giant: false, Dashing: false, Carried: false, Striking: false } x && x.Unworn) foe = x; if (!foe) { for (int i = 0; i < 40; i++) { Nurse(); yield return null; } continue; }
+            float might = hero.Strong(new Fighter.Strike { damage = 1 }).damage / (1 + Hero.Stronger * hero.Stacks); var at = new Vector3(0, 0, .3f); hero.Put(at); foe.Put(at + Vector3.right * .95f); Room(); float from = Time.time, hit = -1, hurt = 0; var what = Fighter.Impact.Flinch; bool other = false;
+            Fighter.Landed = (who, by, s) => { landed?.Invoke(who, by, s); if (who == foe && by == hero && s.basic && hit < 0) { hit = Time.time - from; hurt = s.critical ? s.damage / hero.Kit.times : s.damage; } else if (who == foe || who == hero) other = true; }; Fighter.Met = (who, how, striking, s) => { met?.Invoke(who, how, striking, s); if (who == foe && by_(s)) what = how; };
+            bool by_(Fighter.Strike s) => s.basic; hero.Try(k == 1, n, foe); while (hero.Engrossed && Time.time - from < 3) { Room(); yield return null; } float end = Time.time - from; for (float t = 0; t < .25f; t += Time.deltaTime) { Room(); yield return null; }
+            Fighter.Landed = landed; Fighter.Met = met; got[k, n] = (hit, end, hurt / might, what, hit > 0 && !other && hero.Alive && foe.Alive && !hero.Stunned);
+            void Room() { Nurse(); foreach (var f in Fighter.All) if (f != hero && f != foe && f is Ranked { Alive: true } r) r.Put(new Vector3(-9, 0, r.transform.position.z)); }
+        }
+        Hero.Plain = plain; Fighter.Landed = landed; Fighter.Met = met; string said = ""; float late = 0, more = 0; int judged = 0; bool same = true;
+        for (int n = 0; n < 5; n++) { var a = got[0, n]; var b = got[1, n]; said += $"; {n + 1}: "; if (!a.ok || !b.ok) { said += "not judged"; continue; } judged++; late = Mathf.Max(late, Mathf.Abs(a.hit - b.hit), Mathf.Abs(a.end - b.end)); more = Mathf.Max(more, Mathf.Abs(a.harm - b.harm)); said += $"lands {a.hit:0.00} {b.hit:0.00} s, free {a.end:0.00} {b.end:0.00} s, damage {a.harm:0.0} {b.harm:0.0}, {a.what} {b.what}"; }
+        log.WriteLine($"chains, fists and feet struck one by one{said}: {judged} of 5 judged {Say(judged > 2)}, times differ by {late * 1000:0} ms {Say(late < .05f)}, damage by {more:0.0} {Say(more < .1f)}");
     }
 
     /// <summary>A shot is answered only if whoever shot stands within reach of the counter; a blow by hand always.</summary>
