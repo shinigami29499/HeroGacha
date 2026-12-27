@@ -36,7 +36,7 @@ public static class Look
         typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Skin());var now=new Whirl();var old=new WhirlOld();var who=new Fighter();UnityEngine.Random.R=new System.Random(5);
         for(int i=0;i<frames;i++)
         {
-            Time.frameCount++;Time.deltaTime=1f/fps;Time.time+=1f/fps;float u=i/(leap*fps);bool on=u<(cut?.6f:1);if(on){WhirlOld.Go(who,Vector3.zero,2.8f,u);Whirl.Go(who,Vector3.zero,2.8f,u);}
+            Time.frameCount++;Time.deltaTime=1f/fps;Time.time+=1f/fps;float u=i/(leap*fps);bool on=u<(cut?.6f:1);if(on){WhirlOld.Go(who,Vector3.zero,2.8f,u);Whirl.Go(who,Vector3.zero,1.4f,u);}
             Call(old,"LateUpdate");Dump(w,typeof(Blaze),false);Call(now,"LateUpdate");Dump(w,typeof(Threads),true);
         }
         if(bad>0)Console.WriteLine($"WRONG: {bad} values are no numbers");

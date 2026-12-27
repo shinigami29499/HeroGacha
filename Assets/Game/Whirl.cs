@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>The cyclone of Dragon Flame: a flat whirl of fire on the floor that draws everything to one place. Arms of many thin threads run inwards on a curve, low on the floor and at the height of the knees; clean lines race between them, small curls come loose at the outside; a low funnel in the middle, a thin ring where the pull begins; sparks, dust and small stones are drawn in.
+/// <summary>The cyclone of Dragon Flame: a column of fire that stands in space (owner, 27 December 2026: "need better squirl instead of just 2d"). Strands come in over the floor from the edge of the pull, wind up around the middle and open towards the top like a cup. They stand like bands on the wall of that column, so they are broad in front and behind and turn thin at the sides; those behind are darker and are hidden by whoever hangs in the middle, those in front are bright, few and with gaps. Curls come loose at the upper rim, sparks climb along, dust and small stones are drawn in.
 /// It lives from being called once a picture (Fx.Cyclone). When the calls stop at the end of the leap it is pulled in under the slam, when they stop earlier it burns away. All of it is laid as strips of Threads: one draw.</summary>
 public class Whirl : MonoBehaviour
 {
     class One { public Fighter who; public Vector3 at; public float range, u, turn, own, end, next, far; public bool fed; }
-    static readonly List<One> all = new(); const int Long = 30, Curls = 22, Sparks = 36; const float Late = .85f;          // Late: from this share of the leap on the slam swallows it
-    static readonly float[] wide = new float[Long];
+    static readonly List<One> all = new(); const int Long = 34, Strands = 6, Lines = 7, Curls = 12, Sparks = 34; const float Late = .85f;          // Late: from this share of the leap on the slam swallows it
+    static readonly float[] wide = new float[Long], warm = new float[Long]; static readonly Vector3[] face = new Vector3[Long];
 
     void Awake() => all.Clear();
 
@@ -38,62 +38,49 @@ public class Whirl : MonoBehaviour
     static void Lay(One w, float dt)
     {
         bool eaten = w.end > 0 && w.u > Late; float grow = Mathf.SmoothStep(0, 1, w.u / .16f), tight = Mathf.Pow(Mathf.InverseLerp(.40f, 1, w.u), 1.6f), pull = eaten ? w.end * w.end : 0, gone = eaten ? .75f * w.end : w.end;
-        float rim = w.range * (.55f + .45f * grow) * (1 - .50f * tight) * (1 - .80f * pull), t = w.turn; var foot = w.at + Crater.Shift(w.at) + Vector3.up * .05f; var flat = (Vector3.up + FollowCam.Near * .35f).normalized; w.far = rim; if (!Threads.Wake()) return;
+        // rim: where the strands begin on the floor; foot and mouth: how far the wall of the column stands from the middle at its foot and at its top; tall: how high it is. The bodies hang inside of it.
+        float rim = w.range * (.60f + .40f * grow) * (1 - .22f * tight) * (1 - .80f * pull), t = w.turn, tall = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.06f, .50f, w.u)) * (1.75f + .35f * tight) * (1 - .9f * pull), low = rim * .62f, mouth = rim * (.98f - .12f * tight);
+        var foot = w.at + Crater.Shift(w.at) + Vector3.up * .04f; var near = FollowCam.Near; var ahead = new Vector3(near.x, 0, near.z).normalized; w.far = rim; if (!Threads.Wake()) return;
         Vector3 At(float a, float r, float up) => foot + new Vector3(Mathf.Cos(a) * r, up, Mathf.Sin(a) * r);
-
-        // The ring at the edge: three arcs that go round slowly and run in at the end, each a frayed glowing thread with a clean line beside it.
-        float edge = Mathf.Lerp(w.range, rim, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.45f, .75f, w.u))), shut = Mathf.Max(gone, .85f * tight);
-        for (int i = 0; i < 3; i++) for (int line = 0; line < 2; line++)
+        // One point of a strand that begins at the angle a0 and goes round by so much. s: 0 at the edge on the floor, from Lifts on up the wall, 1 at the top. out_: the wall lies so much farther out.
+        const float Lifts = .30f;
+        void Climb(int k, float s, float a0, float round, float out_, float top)
         {
-            float from = i * Mathf.PI * 2 / 3 + t * .55f * Way + line * .22f, span = line == 0 ? 1.80f : 1.25f;
-            for (int k = 0; k < Long; k++) { float s = k / (Long - 1f), a = from + s * span * Way; Blaze.P[k] = At(a, edge * (line == 0 ? 1 + .011f * Mathf.Sin(a * 9 + t * 6) + .007f * Mathf.Sin(a * 23 - t * 9) : .955f), 0); wide[k] = Mathf.Sqrt(Mathf.Max(.001f, Mathf.Sin(s * Mathf.PI))); }
-            if (line == 0) Threads.Lay(Long, .115f * grow, wide, flat, 3, .55f, w.own + i * 9, shut, 0, .75f, 1.2f); else Threads.Lay(Long, .020f * grow, wide, flat, 1, .80f, 0, shut, 0, 0);
+            float a = a0 + Way * round * s, c = Mathf.InverseLerp(Lifts, 1, s), rise = c * (.45f + .55f * c), r = s < Lifts ? Mathf.Lerp(rim, low, Mathf.SmoothStep(0, 1, s / Lifts)) : Mathf.Lerp(low, mouth, rise); r *= out_;
+            Blaze.P[k] = At(a, r, tall * top * rise + .02f); var side = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); float up = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Lifts * .5f, Lifts + .22f, s)); face[k] = (side * (1 - up) + Vector3.up * (up + .28f)).normalized; warm[k] = .24f * Vector3.Dot(side, ahead) - .04f;          // warm: bright in front, dark behind
         }
 
-        // The arms: broad streams of threads that run inwards on a curve. Three lie on the floor, three narrow ones at the height of the knees, so that they pass in front of and behind the bodies.
-        for (int layer = 0; layer < 2; layer++) for (int i = 0; i < 3; i++)
+        // The strands: broad bands of threads, each with a height and a width of its own.
+        for (int i = 0; i < Strands; i++)
         {
-            bool high = layer == 1; float start = w.own + (i + .5f * layer) * Mathf.PI * 2 / 3 + t * (high ? 4.3f : 3.6f) * Way, bend = high ? 2.3f : 2.7f, outer = high ? .80f : 1;
-            for (int k = 0; k < Long; k++)
-            {
-                float s = k / (Long - 1f), r = rim * outer * Mathf.Pow(.13f, s * s * .3f + s * .7f), a = start + Way * bend * s;
-                Blaze.P[k] = At(a, r, high ? .16f + .26f * Mathf.SmoothStep(0, 1, s * 1.6f) + .05f * Mathf.Sin(s * 7 + t * 7 + i) : .02f + .10f * s); wide[k] = Hump(s, .62f, .8f) * Mathf.Lerp(1, .55f, s) + .02f;
-            }
-            Threads.Lay(Long, w.range * (high ? .120f : .300f) * grow * (1 - .30f * pull), wide, flat, high ? 6 : 14, high ? .85f : .70f, w.own + i * 7.3f + layer * 31, gone, high ? -.35f : -.55f, 1, 3.4f);
+            bool lean_ = i % 3 == 1; float own = R(i + w.own), a0 = w.own + i * Mathf.PI * 2 / Strands + t * (4.4f + .5f * (i % 2)) * Way, round = 5.0f + 1.4f * own, top = lean_ ? .55f + .2f * own : .85f + .25f * own; bool lean = i % 2 == 1;
+            for (int k = 0; k < Long; k++) { float s = k / (Long - 1f); Climb(k, s, a0, round, lean ? 1.06f : .96f, top); wide[k] = Hump(s, 1.35f, .70f) * Mathf.Lerp(.55f, 1.25f, s) + .02f; }
+            Threads.Lay(Long, w.range * (lean ? .16f : .25f) * grow * (1 - .3f * pull), wide, near, lean ? 5 : 9, lean ? .80f : .62f, w.own + i * 7.3f, gone, .60f, 1, 3.6f, face, warm);
         }
 
-        // Clean thin lines that race round between the arms, each with a radius, a height and a length of its own.
-        for (int i = 0; i < 9; i++)
+        // Clean thin lines on the same wall, a little outside, that race round at every height.
+        for (int i = 0; i < Lines; i++)
         {
-            float run = t * 1.5f + R(i + w.own), turn = Mathf.Floor(run), f = run - turn, n = i * 3.7f + turn * 17.1f + w.own, a0 = R(n) * 6.283f + t * 6.2f * Way, r = rim * (.40f + .66f * R(n + 1)), span = .55f + .75f * R(n + 2), up = R(n + 3); up = .04f + .5f * up * up;
-            for (int k = 0; k < 12; k++) { float s = k / 11f; Blaze.P[k] = At(a0 + Way * span * s, r * (1 - .13f * s), up); wide[k] = Hump(s, 1.6f, 1) + .05f; }
-            Threads.Lay(12, .030f * grow, wide, flat, 1, .95f, 0, Mathf.Max(gone, 1 - Mathf.Sin(f * Mathf.PI) * 1.3f), 0, 0);
+            float run = t * 1.3f + R(i + w.own), turn = Mathf.Floor(run), f = run - turn, n = i * 3.7f + turn * 17.1f + w.own, a0 = R(n) * 6.283f + t * 6.0f * Way, h = R(n + 1) * .9f + .08f * f, r = Mathf.Lerp(low, mouth, h) * (1.05f + .10f * R(n + 2)), span = .9f + 1.1f * R(n + 3);
+            for (int k = 0; k < 14; k++) { float s = k / 13f, a = a0 + Way * span * s; Blaze.P[k] = At(a, r, tall * (h + .10f * s) + .03f); face[k] = near; warm[k] = .12f * Vector3.Dot(new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)), ahead) - .06f; wide[k] = Hump(s, 1.5f, 1) + .05f; }
+            Threads.Lay(14, .030f * grow, wide, near, 1, .92f, 0, Mathf.Max(gone, 1 - Mathf.Sin(f * Mathf.PI) * 1.3f), 0, 0, 0, face, warm);
         }
 
-        // Curls: small hooks of flame that come loose at the outside of the arms, bend back against the flight, turn red and shrink.
-        for (int i = 0; i < Curls; i++)
+        // Curls: small hooks of flame that come loose at the upper part of the wall, bend outwards and up against the flight, turn red and shrink.
+        if (tall > .3f) for (int i = 0; i < Curls; i++)
         {
-            float run = t * 1.25f + i * .618f, turn = Mathf.Floor(run), f = run - turn, n = i * 5.3f + turn * 13.7f + w.own, a0 = w.own + (i % 3) * 2.094f + t * 3.6f * Way + (R(n) - .30f) * 1.9f - f * .5f * Way, r = rim * (.80f + .22f * R(n + 1) + .10f * f), size = w.range * (.09f + .17f * R(n + 2) * R(n + 2) + .03f * (i % 3)) * Hump(f, .55f, 1), hook = R(n + 3) < .5f ? 1.6f : 2.7f;
-            var at = At(a0, r, .05f + .22f * R(n + 4) * f); var out_ = new Vector3(Mathf.Cos(a0), 0, Mathf.Sin(a0)); var back = new Vector3(out_.z, 0, -out_.x) * Way;
-            for (int k = 0; k < 9; k++) { float s = k / 8f, b = hook * s - .5f; Blaze.P[k] = at; at += (back * Mathf.Cos(b) + (out_ + Vector3.up * .7f) * Mathf.Sin(b)) * (size / 8); wide[k] = Hump(s, .55f, .5f) * (1 - .55f * s) + .02f; }
-            Threads.Lay(9, size * .50f, wide, FollowCam.Near, 3, .80f - .30f * f, n, Mathf.Max(gone * .8f, .42f * f), .30f, .70f, 1.2f);
+            float run = t * 1.25f + i * .618f, turn = Mathf.Floor(run), f = run - turn, n = i * 5.3f + turn * 13.7f + w.own, a0 = R(n) * 6.283f + t * 3.4f * Way - f * .5f * Way, h = .35f + .65f * R(n + 1), r = Mathf.Lerp(low, mouth, h) * (1 + .10f * f), size = w.range * (.12f + .20f * R(n + 2) * R(n + 2)) * Hump(f, .55f, 1), hook = R(n + 3) < .5f ? 1.6f : 2.7f;
+            var at = At(a0, r, tall * h + .12f * f); var out_ = new Vector3(Mathf.Cos(a0), 0, Mathf.Sin(a0)); var back = new Vector3(out_.z, 0, -out_.x) * Way; float shade = .14f * Vector3.Dot(out_, ahead);
+            for (int k = 0; k < 9; k++) { float s = k / 8f, b = hook * s - .5f; Blaze.P[k] = at; at += (back * Mathf.Cos(b) + (out_ * .6f + Vector3.up) * Mathf.Sin(b)) * (size / 8); wide[k] = Hump(s, .55f, .5f) * (1 - .55f * s) + .02f; }
+            Threads.Lay(9, size * .50f, wide, near, 3, .74f - .30f * f + shade, n, Mathf.Max(gone * .8f, .42f * f), .30f, .70f, 1.2f);
         }
 
-        // The funnel: knee to hip high, three streams that wind up.
-        float tall = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.08f, .45f, w.u)) * (.55f + .30f * tight) * (1 - pull), mouth = (.75f + .25f * tight) * (1 - .5f * pull);
-        if (tall > .05f) for (int i = 0; i < 3; i++)
-        {
-            float start = w.own + i * 2.094f + t * 7 * Way;
-            for (int k = 0; k < Long; k++) { float s = k / (Long - 1f); Blaze.P[k] = At(start + s * 4.1f * Way, Mathf.Lerp(.20f, mouth, s), tall * s); wide[k] = Hump(s, .8f, .7f) + .03f; }
-            Threads.Lay(Long, .20f, wide, FollowCam.Near, 6, .75f, w.own + 50 + i * 5, gone, .5f, 1, 3);
-        }
-
-        // Sparks: short lines along their flight, most of them drawn in, some thrown off the edge; every fifth is a dark flake.
+        // Sparks: short lines along their flight. Most climb round the column and leave over its rim, some are drawn in over the floor; every fifth is a dark flake.
         for (int i = 0; i < Sparks; i++)
         {
-            float run = t * (1.0f + .5f * R(i)) + R(i + 7), turn = Mathf.Floor(run), f = run - turn, n = i * 2.9f + turn * 11.3f + w.own, up = .05f + .75f * R(n + 1) * R(n + 1); bool off = i % 3 == 0, flake = i % 5 == 0;
-            Vector3 Fly(float q) => off ? At(R(n) * 6.283f + t * 3 * Way + q * .45f, rim * (.95f + .22f * q), up + .25f * q) : At(R(n) * 6.283f + Way * q * 2.6f, rim * Mathf.Lerp(1.05f, .22f, q * q), up * (1 - .5f * q));
-            Threads.Spark(Fly(f - (flake ? .03f : .075f)), Fly(f), (flake ? .070f : .034f) * grow, flake ? 0 : .9f, Mathf.Max(gone, 1 - Mathf.Sin(f * Mathf.PI) * 1.6f, flake ? .55f : 0), FollowCam.Near);
+            float run = t * (.9f + .5f * R(i)) + R(i + 7), turn = Mathf.Floor(run), f = run - turn, n = i * 2.9f + turn * 11.3f + w.own; bool floor = i % 3 == 0, flake = i % 5 == 0; float a0 = R(n) * 6.283f, up = R(n + 1);
+            Vector3 Fly(float q) => floor ? At(a0 + Way * q * 2.4f, rim * Mathf.Lerp(1.08f, .60f, q * q), .05f + .25f * up * q) : At(a0 + t * 2 * Way + Way * q * 2.2f, Mathf.Lerp(low, mouth, q) * (1.02f + .22f * up * q), tall * (.10f + 1.15f * q * (.6f + .4f * up)));
+            Threads.Spark(Fly(f - (flake ? .03f : .065f)), Fly(f), (flake ? .070f : .034f) * grow, flake ? 0 : .9f, Mathf.Max(gone, 1 - Mathf.Sin(f * Mathf.PI) * 1.6f, flake ? .55f : 0), near);
         }
 
         if (w.end == 0 && grow > .3f) for (w.next -= dt; w.next < 0; w.next += .045f) Fx.Indraw(foot, Mathf.Max(rim, 1.2f), Way);
