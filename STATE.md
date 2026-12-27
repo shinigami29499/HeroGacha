@@ -16,7 +16,7 @@ Written by the main session only, kept true all the time. Last change: 27 Decemb
 
 ## Models now
 
-Tiers and who gets which: [WORKING.md](WORKING.md), "Agent budget". Checked on 27 December 2026.
+Tiers and who gets which: [WORKING.md](WORKING.md), "Agent budget". Checked on 28 December 2026. This account is on **Pro**: take the Pro column.
 
 | Tool | Strong | Middle | Light |
 | --- | --- | --- | --- |
@@ -39,6 +39,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- "need to install sth for project scanning like obsidiant or graphif": waits for the owner's yes to install Graphify (`uv tool install graphifyy`, then `graphify install --project`; scan code only). Obsidian shows notes, it does not scan code.
 - "also team lead need to take more responsible. don't ask my perms for obvious stuff anymore. like no need to ask me to create a member for their task". Done in the rules.
 - "each core team should have their own tester, like a main tester team should only test for compatibily (this could even fall into realease apk team) like if problem can affect other team they they go ask that team". Done in the rules.
 - "i see some team leader is doing too much without assignig task to their member": fight and interface leads told to put up cards for two standing workers each; the owner clicks them in the lead's session.
