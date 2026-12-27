@@ -70,6 +70,7 @@ class Body:
             while m and m != name: m = PARENT[m]
             if m: s.D[n] = go @ s.D[n]
         s.place()
+    eye = np.array((8.64, 8.72, -.62))          # the camera from her root: near the viewer, up, to the enemy (FollowCam.cs, she faces along the screen)
     def pose(s, p):
         ahead, up, near = vec(0, 0, 1), vec(0, 1, 0), vec(1, 0, 0); World = lambda v: ahead * v[0] + up * v[1] + near * v[2]
         s.D = {n: np.eye(3) for n in BONES}; s.fixed = {}
@@ -92,9 +93,13 @@ class Body:
             if side == "R" and s.hold_robe > 0: goal = goal + (s.robe_point() - goal) * s.hold_robe
             fore, line = Bend(a, b, c, goal, hint, vec(0, 0, -1)); s.put(c, fore @ line)
             if s.staff_way is None: continue
-            if side == "L": s.staff_way = s.clear_face(s.at["Staff"], s.staff_way); s.regrip(side, s.staff_way, 1 - lies)
+            if side == "L":
+                want, s.staff_way = s.clear_face(s.at["Staff"], s.staff_way)          # first the fist gives way, then the staff leans
+                if want @ want > 1e-8:
+                    s.put(c, s.D[c]); fore, line = Bend(a, b, c, goal + want, hint, vec(0, 0, -1)); s.put(c, fore @ line)
+                s.regrip(side, s.staff_way, 1 - lies)
             elif s.grip > 0:                                     # this hand holds the staff too: the palm comes onto the shaft and the fingers go round it
-                to = s.at["Staff"] + s.staff_way * p["above"]; off = s.palm(side); free_D = s.D[c].copy()
+                to = s.at["Staff"] + s.staff_way * s.clear_hand(s.at["Staff"], s.staff_way, p["above"]); off = s.palm(side); free_D = s.D[c].copy()
                 for _ in range(3):
                     want = goal + (to - s.gripping(side, s.staff_way) @ off - goal) * s.grip; fore, line = Bend(a, b, c, want, hint, vec(0, 0, -1)); s.put(c, fore @ line); s.regrip(side, s.staff_way, s.grip)
                 s.gap = float(np.linalg.norm(s.at[c] + s.D[c] @ off - to)) * s.grip
@@ -115,17 +120,41 @@ class Body:
     def regrip(s, side, way, much):
         c = B_(f"{side}_Hand")
         if much > 0: s.put(c, part_of(s.gripping(side, way) @ s.D[c].T, much) @ s.D[c])
-    def clear_face(s, hand, way):
-        """The head of the staff never stands before her face as the game's camera sees it: it leans aside as far as that needs."""
-        if s.lying > 0 or "Staff" not in s.size: return way
-        cam, head = unit(vec(.72, .69, .25)), s.at[B_("C_Head")] + s.D[B_("C_Head")] @ vec(0, .11, 0); top = STAFF_ENDS[1] * s.size["Staff"]
-        flat = lambda v: v - cam * (v @ cam)
-        for _ in range(4):
-            up_ = max(0, .02 - (hand + way * STAFF_ENDS[0] * s.size["Staff"])[1]) / max(.3, way[1])          # a staff that would go into the floor slides up in her fist
-            for k in (1., .8, .6):
-                q = hand + way * (top * k + up_); off = flat(q - head); need = CLEAR * (1 if k > .9 else .75) - np.linalg.norm(off)
-                if need > 0 and (q - head) @ cam > -.05: way = unit(way + unit(off + flat(vec(0, 0, .09))) * need / (top * k))
-        return way
+    def seen(s, q):
+        """q against the middle of her face, as the camera sees it: (on the screen: right, up, as a vector), nearer than the face by."""
+        head = s.at[B_("C_Head")] + s.D[B_("C_Head")] @ vec(0, .09, .03); v = unit(s.root + s.eye - head); d = q - head; near = d @ v
+        return d - v * near, near, v
+    def clear_face(s, fist, way):
+        """Neither the staff nor the fist that holds it stands before her face as the game's camera sees it. Returns how far the fist gives way, and the new direction of the staff."""
+        if "Staff" not in s.size: return vec(0, 0, 0), way
+        k = s.size["Staff"] / .8; off, near, v = s.seen(fist); right = unit(np.cross(vec(0, 1, 0), v)); side = 1. if off @ right >= 0 else -1.
+        head = s.at[B_("C_Head")] + s.D[B_("C_Head")] @ vec(0, .09, .03)
+        along = np.r_[np.linspace(STAFF_ENDS[0] * s.size["Staff"], .40 * k, 24), HEAD_AT * k]; need = np.r_[np.full(24, OFF_SHAFT), OFF_HEAD]; foot = STAFF_ENDS[0] * s.size["Staff"]
+        def short(q, w):
+            """How far the staff is too close to her face, fist at q."""
+            d = q + np.outer(along + max(0, .02 - (q[1] + w[1] * foot)) / max(.3, w[1]), w) - head; n = d @ v; o = d - np.outer(n, v)
+            over = (need - np.sqrt((o * o).sum(1))) * np.clip((n + .08) / .05, 0, 1); over = over[n > -.08]; return over.max() if len(over) else -1.
+        go = vec(0, 0, 0); far = np.linalg.norm(off)
+        if near > -.08 and far < OFF_FIST: go = (off / far if far > 1e-4 else right * side) * (OFF_FIST - far)
+        more = short(fist + go, way)
+        if more > 0: go = go + right * side * min(SLIDE, more)
+        if short(fist + go, way) <= 0: return go, way
+        lean = lambda a, w: spin(v, -w * a) @ way
+        for w in (side, -side):
+            last = 0.
+            for a in range(4, 161, 4):
+                if short(fist + go, lean(a, w)) <= 0:
+                    lo, hi = last, a
+                    for _ in range(6): m = (lo + hi) / 2; lo, hi = (lo, m) if short(fist + go, lean(m, w)) <= 0 else (m, hi)
+                    return go, lean(hi, w)
+                last = a
+        return go, way
+    def clear_hand(s, fist, way, above_):
+        """Where on the shaft the second hand takes hold: as asked, or so much lower that it is not before her face."""
+        for k in range(30):
+            a = above_ - .02 * k; o, n, _ = s.seen(fist + way * a)
+            if n <= -.08 or np.linalg.norm(o) >= OFF_FIST: return a
+        return above_
     def robe_point(s):
         """Where her free hand takes hold of the robe when she hurries: the side of the front panel, lifted a little."""
         h = B_("C_Hips"); return s.at[h] + s.D[h] @ (s.home["Cloth_Front_0_2"] - s.home[h]) + vec(0, .06, 0)
@@ -240,7 +269,8 @@ class Sheet:
                 for k in "LR": line(f"{k}_Foot", f"{k}_ToeBase", s.out @ T.T, SHIN * 1.12, .09)                # and off the boot of a leg that is kicked up behind
         return out
 THIGH, SHIN, ARM = .100, .085, .075
-CLEAR = .26                                            # metres between the middle of her face and the staff, seen by the game's camera
+# metres on the screen between the middle of her face and: the shaft, the middle of the head of the staff (a ring), a fist. The same numbers as in Assets/Game/HealerBody.cs
+OFF_SHAFT, OFF_HEAD, OFF_FIST, HEAD_AT, SLIDE = .125, .23, .16, .51, .16
 def outside(p, a, b, radius, longer, home):
     way = b - a; far = np.linalg.norm(way); way = way / far; mid = a + way * np.clip((p - a) @ way, 0, far + longer)[:, None]; off = p - mid; inside = np.linalg.norm(off, axis=1) < radius
     if not inside.any(): return p

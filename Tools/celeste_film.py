@@ -62,7 +62,7 @@ def film(check=None):
         while t < length - 1e-9:
             base = pose(t) if pose else stand(clock[0]); p = walk.step(base, way, DT); BODY.pose(p); dress.move(BODY, DT, ON(walk.way) * DT); travel[:] += walk.way * DT
             t += DT; clock[0] += DT
-            if check: check.see(label or "between", BODY, body, head, mood(t) if mood else None); continue
+            if check: check.see(label or "between", BODY, body, head, mood(t) if mood else None, p); continue
             if record and clock[0] * 20 >= count[0]:
                 fr = BODY.frame(); pl = body.places(fr); body.show(pl); head.show(head.places(fr, mood(t) if mood else None))
                 q = TO @ ON(travel); floor.location = (-(q[0] % step_), -(q[1] % (step_ * 2)), 0)
