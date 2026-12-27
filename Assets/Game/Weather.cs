@@ -86,7 +86,7 @@ public class Weather : MonoBehaviour
     void LateUpdate()
     {
         var cam = Camera.main; if (!cam) return; var s = all[Kind]; float dt = Time.deltaTime; var mid = Hero.One ? Hero.One.transform.position : Vector3.zero; drift += new Vector2(s.drift, s.drift * .35f) * dt;
-        if (Kind == 2 && (next -= dt) < 0) { next = Random.Range(7.5f, 13f); StartCoroutine(Thunderbolt(mid)); }
+        if ((Playground.On ? wish != null : Kind == 2) && (next -= dt) < 0) { next = Random.Range(7.5f, 13f); StartCoroutine(Thunderbolt(mid)); }
         Tell();
         for (int i = 0; i < 6; i++) { var h = i < Hero.Team.Count ? Hero.Team[i] : null; float want = h && h.Alive ? Foe.Left > 0 ? .30f + .45f * h.Stacks / Hero.Most + (h.Casting ? .6f : 0) : .16f : 0; var p = h ? h.transform.position + Vector3.up * .55f : Vector3.zero; fires[i] = new Vector4(p.x, p.y, p.z, Mathf.Lerp(fires[i].w, want * Mathf.Lerp(1.5f, 1, s.day), 1 - Mathf.Exp(-5 * dt))); }
         Shader.SetGlobalVectorArray(Fires, fires); float far = 1 - FollowCam.Closeup; float x = cam.transform.position.x;
@@ -106,7 +106,7 @@ public class Weather : MonoBehaviour
     void Line(int i, Vector3[] p, float wide, float thin = .35f) { var l = lines[i]; l.positionCount = p.Length; l.SetPositions(p); l.widthMultiplier = wide; l.widthCurve = AnimationCurve.Linear(0, 1, 1, thin); }
     void Bright(int from, int to, float a) { a = Mathf.Clamp01(a); for (int i = from; i < to; i++) { lines[i].enabled = a > .02f; lines[i].startColor = lines[i].endColor = new Color(1, 1, 1, a); } }
 
-    /// <summary>It gathers over a spot, comes down, bursts the floor and throws down everybody who stands there, enemies and heroes. A standing Fire Dome or Sanctuary holds it off.</summary>
+    /// <summary>It gathers over a spot, comes down, bursts the floor and throws down everybody who stands there, enemies and heroes. A standing Fire Dome holds it off; under the petals of Sanctuary it hurts less and throws nobody.</summary>
     IEnumerator Thunderbolt(Vector3 mid)
     {
         Foe aim = null; foreach (var f in Fighter.All) if (f is Foe e && e.Alive && (e.transform.position - mid).magnitude < 5.5f && (!aim || Random.value < .4f)) aim = e;
@@ -135,7 +135,7 @@ public class Weather : MonoBehaviour
         {
             if (!f.Alive || f.Safe) continue; var d = f.transform.position - foot; d.y = 0; if (d.magnitude > Reach) continue; var high = f.Drawn + Vector3.up * .7f;
             if (f is Hero { Guarding: true } h) { Fx.Block(high, Vector3.up, true, h); h.Absorb(h.maxHealth * .28f); continue; } var hero = f as Hero; if (hero && hero.Warded(hero)) continue; if (hero) Burnt++; else Hits++;
-            f.Take(f is Hero ? f : by, new Fighter.Strike { damage = f.maxHealth * .28f, freeze = .1f, push = 4, heavy = true, weight = 1 }, high); if (f.Alive && !f.Safe) f.Stagger((d.sqrMagnitude < .01f ? Vector3.right : d.normalized) * 3.2f, 1.6f);          // safe now: Unbroken Vow has held, and she stands
+            f.Take(f is Hero ? f : by, new Fighter.Strike { damage = f.maxHealth * .28f, freeze = .1f, push = 4, heavy = true, weight = 1 }, high); if (f.Alive && !f.Safe) f.Stagger((d.sqrMagnitude < .01f ? Vector3.right : d.normalized) * 3.2f, Defence.Held);          // safe now: Unbroken Vow has held, and she stands
         }
     }
 

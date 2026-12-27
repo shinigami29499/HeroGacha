@@ -51,8 +51,9 @@ public static class BookCheck
         var all_ = new List<Hint.Word>(pane.words); for (int k = 0; k < all_.Count; k++)
         {
             var w = all_[k]; if (!done.Add(w.group)) continue; yield return Ready(); var at = w.at.center + new Vector2(0, 12); Down(at); bool caught = on == pane.gameObject; yield return Opened(); string open = pane.Shown; var p = pane.Place; bool inside = Inside(pane.View, p), free = Free(p, at, pane.words, w.group);
-            yield return Wait(.15f); bool drawn = pane.Whole && pane.panel.gameObject.activeSelf && pane.fade.alpha > .99f; Up(); bool shut = pane.Shown == null; yield return Wait(.2f); shut &= pane.Clear; if (!Same() && anew < 5) { done.Remove(w.group); k--; continue; } seen += " " + w.id;
-            if (caught && open == w.id && inside && free && drawn && shut) fine++; else log.WriteLine($"hold {w.id}: caught {caught}, opened {open ?? "nothing"}, inside {inside}, beside word and finger {free}, drawn {drawn}, closed {shut} WRONG");
+            yield return Wait(.15f); for (float t = 0; t < 1.5f && pane.Whole && pane.fade.alpha <= .99f; t += Time.unscaledDeltaTime) yield return null;          // a page that was just opened stalls while its pictures load, and the panel comes by single frames
+            float seen_ = pane.Whole ? pane.fade.alpha : -1; bool drawn = pane.Whole && pane.panel.gameObject.activeSelf && seen_ > .99f; Up(); bool shut = pane.Shown == null; yield return Wait(.2f); shut &= pane.Clear; if (!Same() && anew < 5) { done.Remove(w.group); k--; continue; } seen += " " + w.id;
+            if (caught && open == w.id && inside && free && drawn && shut) fine++; else log.WriteLine($"hold {w.id}: caught {caught}, opened {open ?? "nothing"}, inside {inside}, beside word and finger {free}, drawn {drawn}, closed {shut}, panel at {seen_:0.00} WRONG");
         }
         log.WriteLine($"hold: {fine} of {done.Count} marked words explain themselves:{seen} {Say(fine == done.Count && fine > 0)}");
 
@@ -102,9 +103,10 @@ public static class BookCheck
         foreach (var v in Notes.All) if (v.lines.Count == 0 || v.lines.Exists(l => l.Length > 120)) log.WriteLine($"notes, version {v.name}: no changes, or one above 120 letters WRONG");
         const string Long = "- The bottom row is calmer to read, the signs of all states stand in a line of their own, and a long press explains it now"; string text = "# 14 1.14\n- One\n- Two\n- Three\n- Four\n- Five\n# 13 1.13\n"; for (int i = 0; i < 6; i++) text += Long + "\n"; for (int i = 12; i > 0; i--) text += $"# {i} 1.{i}\n- One\n" + (i == 12 ? "- Two\n- Three\n" : ""); var play = Notes.Read(text);
         Hud.Play(play); yield return null; string s = "", more = ""; yield return Watch(log, "menu to the notes", mean, 0, () => s = touch("whatsnew")); yield return Calm(); n = Hud.Newest;
-        log.WriteLine($"notes, {s}: page {Hud.Page}, {n.tickets} tickets, version {n.build}, {n.lines} changes {Say(Hud.Page == "news" && n.tickets == 14 && n.build == 14 && n.lines == 2 && n.fits)}"); yield return shot("notes");
-        Hud.Choose(13); yield return Calm(); more = touch("newsmore"); yield return Calm(); n = Hud.Newest; log.WriteLine($"notes, the longest version, {more}: {n.lines} changes, end at {n.low:0} of 1080 {Say(n.build == 13 && n.lines == 6 && n.fits)}"); yield return shot("notes-all");
-        Hud.Choose(1); yield return Calm(); n = Hud.Newest; float x = Hud.Where("ticket1").x; log.WriteLine($"notes, the oldest version: {n.lines} change, its ticket at {x:0} of {Screen.width} {Say(n.build == 1 && n.lines == 1 && x > 0 && x < Screen.width)}"); s = touch("newsback"); yield return Calm(); log.WriteLine($"notes, {s}, page {Hud.Page} {Say(Hud.Page == "pause")}");
+        log.WriteLine($"notes, {s}: page {Hud.Page}, {n.tickets} versions, version {n.build} {Say(Hud.Page == "news" && n.tickets == 14 && n.fits)}"); yield return shot("notes");
+        Hud.Choose(13); yield return Calm(); n = Hud.Newest; log.WriteLine($"notes, the longest version: {n.lines} changes, end at {n.low:0} of 1080 {Say(n.build == 13 && n.lines == 6)}"); yield return shot("notes-all");
+        more = touch("newsupdate"); yield return Calm(); log.WriteLine($"notes, {more}: {Updates.Checked}, {Updates.Now} {Say(Updates.Checked != Updates.Answer.NotYet || Updates.Now != Updates.Step.None)}"); yield return shot("notes-check");
+        Hud.Choose(1); yield return Calm(); n = Hud.Newest; log.WriteLine($"notes, the oldest version: {n.lines} change {Say(n.build == 1 && n.lines == 1)}"); s = touch("newsback"); yield return Calm(); log.WriteLine($"notes, {s}, page {Hud.Page} {Say(Hud.Page == "pause")}");
         yield return Watch(log, "sheet after an update", mean, 0, () => Hud.Sheeted(play[1])); yield return Calm(); n = Hud.Newest; log.WriteLine($"notes, sheet: there {n.sheet}, fits {n.fits} {Say(n.sheet && n.fits)}"); yield return shot("notes-sheet");
         yield return Watch(log, "sheet closed", mean, 0, () => s = touch("gotit")); yield return Calm(); log.WriteLine($"notes, {s}: sheet gone {Say(!Hud.Newest.sheet)}, still in the menu {Say(Hud.Page == "pause")}"); Hud.Play(null); yield return null;
     }

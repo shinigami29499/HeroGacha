@@ -39,7 +39,7 @@ public class Pose
 public class Blow { public Pose coil, way, hit; public Part part; public float? swing; public enum Part { LeadHand, RearHand, LeadKnee, RearKnee, LeadFoot, RearFoot } }
 
 /// <summary>All key poses. Drawn after what fighters do in Guilty Gear: hips very low, feet far apart, the chest wrung from one side to the other, one long line from the standing foot into the blow.</summary>
-public static class Poses
+public static partial class Poses
 {
     static Vector2 H(float x, float y) => new(x, y);
     static Vector3 P(float x, float y, float z = 0) => new(x, y, z);
@@ -117,6 +117,21 @@ public static class Poses
             way = new() { hip = H(0, .92f), pelvis = -14, turn = 55, chest = -6, twist = 50, lead = P(.10f, -.4f, .1f), rear = P(-.30f, .1f, .4f), leadFoot = P(.04f, 0), leadHeel = 20, rearFoot = P(.10f, -.28f, .50f), rearFree = 1, rearHeel = 40, rearKnee = P(1, .4f, .6f) },
             hit = new() { hip = H(.08f, .95f), pelvis = -36, turn = 30, chest = -56, twist = 34, lead = P(-.62f, -.55f, .1f), leadElbow = P(-.6f, -.4f, .6f), rear = P(-.70f, .34f, .35f), rearElbow = P(-.6f, .7f, .4f), leadFoot = P(.02f, 0), leadHeel = 30, leadKnee = P(.5f, 0, .9f), rearFoot = P(.96f, .24f, 0), rearFree = 1, rearHeel = 58, rearKnee = P(0, 1, .4f) },
         },
+        // Snap kick: the lead knee comes up, the foot shoots out to the belly.
+        ["snap"] = new()
+        {
+            part = Blow.Part.LeadFoot,
+            coil = new() { hip = H(-.14f, .84f), pelvis = 6, turn = 62, chest = 18, twist = 66, lead = P(.46f, .12f, .15f), rear = P(.34f, .16f, .1f), leadElbow = P(-.3f, -1, .3f), rearElbow = P(-.5f, -1, .3f), leadFoot = P(.30f, -.44f, 0), leadFree = 1, leadHeel = 20, leadKnee = P(1, 1, .1f), rearFoot = P(-.20f, 0, .06f), rearKnee = P(.6f, 0, .8f) },
+            hit = new() { hip = H(.12f, .92f), pelvis = -26, turn = 56, chest = -20, twist = 50, lead = P(-.42f, -.62f, .2f), leadElbow = P(-.8f, 0, .5f), rear = P(.36f, .14f, .2f), rearElbow = P(-.4f, -1, .4f), leadFoot = P(.99f, -.04f, 0), leadFree = 1, leadHeel = -14, leadKnee = P(.1f, 1, .1f), rearFoot = P(-.16f, 0, .04f), rearHeel = 26, rearKnee = P(.5f, 0, .9f) },
+        },
+        // Low kick: the rear leg sweeps down through the thigh.
+        ["low"] = new()
+        {
+            part = Blow.Part.RearFoot, swing = 104,
+            coil = new() { hip = H(-.16f, .76f), pelvis = 8, turn = 82, chest = 20, twist = 100, lead = P(.66f, .14f, .1f), rear = P(-.36f, .22f, .3f), rearElbow = P(-1, 0, .4f), leadFoot = P(.30f, 0), rearFoot = P(-.62f, 0, .14f), rearHeel = 44 },
+            way = new() { hip = H(.02f, .80f), pelvis = 0, turn = 54, chest = 6, twist = 48, lead = P(.2f, -.2f, .1f), rear = P(-.3f, .1f, .4f), leadFoot = P(.12f, 0), leadHeel = 14, rearFoot = P(.10f, -.62f, .46f), rearFree = 1, rearHeel = 40, rearKnee = P(1, .1f, .7f) },
+            hit = new() { hip = H(.12f, .78f), pelvis = -18, turn = 24, chest = -14, twist = 6, lead = P(.30f, .22f, .2f), leadElbow = P(-.2f, -1, .3f), rear = P(-.74f, -.24f, .3f), rearElbow = P(-.7f, .4f, .4f), leadFoot = P(.08f, 0), leadHeel = 22, leadKnee = P(.6f, 0, .8f), rearFoot = P(.86f, -.46f, 0), rearFree = 1, rearHeel = 56, rearKnee = P(.5f, .8f, .6f) },
+        },
         // Slam: high in the air, bent like a bow with both fists overhead, then on one knee with the fist in the floor.
         ["slam"] = new()
         {
@@ -130,6 +145,13 @@ public static class Poses
             part = Blow.Part.RearHand,
             coil = new() { hip = H(-.04f, .66f), pelvis = 14, turn = 72, chest = 34, twist = 70, lead = P(.34f, -.34f, .5f), rear = P(.30f, -.40f, .4f), leadElbow = P(.5f, -.6f, .6f), rearElbow = P(-.6f, -.5f, .6f), leadFoot = P(.40f, 0), rearFoot = P(-.42f, 0, .08f), leadKnee = P(.9f, 0, .5f), rearKnee = P(-.1f, 0, 1) },
             hit = new() { hip = H(0, .95f), pelvis = -4, turn = 78, chest = -14, twist = 76, lead = P(.50f, .82f, .15f), rear = P(-.46f, .84f, .15f), leadElbow = P(.8f, .1f, .3f), rearElbow = P(-.8f, .1f, .3f), leadFoot = P(.34f, 0), rearFoot = P(-.34f, 0, .06f), leadHeel = 12, rearHeel = 16, open = 1 },
+        },
+        // Calling the fallen back: head bowed over both hands before the heart, then up on the toes, both hands open to the sky.
+        ["pray"] = new()
+        {
+            part = Blow.Part.RearHand,
+            coil = new() { hip = H(-.03f, .86f), pelvis = 6, turn = 66, chest = 16, twist = 64, lead = P(.40f, .02f, .10f), rear = P(.36f, .06f, .06f), leadElbow = P(-.1f, -1, .5f), rearElbow = P(-.4f, -1, .4f), leadFoot = P(.26f, 0), rearFoot = P(-.28f, 0, .06f), leadKnee = P(.9f, 0, .5f), rearKnee = P(.2f, 0, 1) },
+            hit = new() { hip = H(.02f, .98f), pelvis = -5, turn = 74, chest = -16, twist = 72, lead = P(.48f, .84f, .15f), rear = P(-.44f, .86f, .15f), leadElbow = P(.8f, .1f, .3f), rearElbow = P(-.8f, .1f, .3f), leadFoot = P(.20f, 0), rearFoot = P(-.24f, 0, .06f), leadHeel = 18, rearHeel = 24, open = 1 },
         },
         // Side kick: the body lies flat behind the leg.
         ["hit4"] = new()
@@ -148,7 +170,7 @@ public static class Poses
         },
     };
 
-    public static Blow Find(string name) => name != null && blows.TryGetValue(name, out var b) ? b : null;
+    public static Blow Find(string name) => name != null && (skills.TryGetValue(name, out var b) || blows.TryGetValue(name, out b)) ? b : null;
 }
 
 /// <summary>Puts the bones of a body into key poses. Works on every body of the same build, facing left or right.</summary>
@@ -228,6 +250,12 @@ public class Poser
     /// <summary>For the checks: metres between a foot (0 the leading, 1 the rear one) and the drawn ground at the place where it stands; below 0: it does not stand now.</summary>
     public float Off(int i) { var f = feet[i]; return f.stands && f.bone && Time.frameCount - applied < 2 ? (f.bone.position - f.ankle - Crater.Shift(f.spot)).magnitude : -1; }
 
+    /// <summary>For the checks: where this foot really is over the floor, also if the leg is too short for its place, and whether it stands on it.</summary>
+    public bool Foot(int i, out Vector3 at) { var f = feet[i]; at = f.spot; if (f.bone) at += f.bone.position - f.ankle - Crater.Shift(f.spot); return f.stands && Time.frameCount - applied < 2; }
+    /// <summary>Where the leading (0) or the rear foot was drawn last, in the world, and how high, in leg lengths; also right when the body has turned round since. False: too long ago.</summary>
+    public bool Was(int i, out Vector3 at, out float up) { if (eastThen != East) i = 1 - i; at = feet[i].spot; up = high[i]; return Time.frameCount - applied < 2; }
+    bool eastThen; readonly float[] high = new float[2]; public bool Then => eastThen;
+
     /// <summary>How far a foot is drawn from where it would be if the whole body stood on one height: each foot finds its own ground.</summary>
     Vector3 Sole(int i, Vector3 spot, float lift, float free)
     {
@@ -239,7 +267,7 @@ public class Poser
     int applied = -9;                                 // the last picture in which a pose was laid over the body
     public void Apply(Pose p, float share, float lift)
     {
-        if (share <= 0) return; applied = Time.frameCount;
+        if (share <= 0) return; applied = Time.frameCount; eastThen = East;
         Vector3 ahead = root.forward, up = Vector3.up, near = East ? Vector3.Cross(up, ahead) : Vector3.Cross(ahead, up), from = root.position + Shift + up * lift;
         Vector3 World(Vector3 v) => ahead * v.x + up * v.y + near * v.z;
         Quaternion Flat(float turn) => Quaternion.LookRotation(ahead * Mathf.Cos(turn * Mathf.Deg2Rad) + near * Mathf.Sin(turn * Mathf.Deg2Rad), up);
@@ -249,11 +277,11 @@ public class Poser
 
         Vector3 leadAt = World(new Vector3(p.leadFoot.x, 0, p.leadFoot.z)) * leg, rearAt = World(new Vector3(p.rearFoot.x, 0, p.rearFoot.z)) * leg, leadOff = Sole(0, root.position + leadAt, lift, p.leadFree), rearOff = Sole(1, root.position + rearAt, lift, p.rearFree);
         // Where one foot stands far down the hips give, just so far that the leg reaches it.
-        float high = (small ? Mathf.Lerp(p.hip.y, .95f, .22f) : p.hip.y) * leg, give = 0;
-        float Needs(Vector3 to) { float far = (to - ahead * (p.hip.x * leg)).magnitude + .02f, most = .985f * leg; return Mathf.Max(0, high - Mathf.Sqrt(Mathf.Max(0, most * most - far * far))); }
+        float tall = (small ? Mathf.Lerp(p.hip.y, .95f, .22f) : p.hip.y) * leg, give = 0;
+        float Needs(Vector3 to) { float far = (to - ahead * (p.hip.x * leg)).magnitude + .02f, most = .985f * leg; return Mathf.Max(0, tall - Mathf.Sqrt(Mathf.Max(0, most * most - far * far))); }          // only what the hole adds: in the run the legs fall short of the floor on flat ground too, and near any crater she would sink to the knees
         if (Rough) { if (p.leadFree <= 0) give = Needs(leadAt + leadOff) - Needs(leadAt); if (p.rearFree <= 0) give = Mathf.Max(give, Needs(rearAt + rearOff) - Needs(rearAt)); bent = Mathf.MoveTowards(bent, Mathf.Clamp(give, 0, .45f * leg), 1.8f * Time.deltaTime); } else bent = 0;
         var hips = all[HumanBodyBones.Hips].bone; var low = Frame(p.pelvis, p.turn);
-        hips.position = Vector3.Lerp(hips.position, from + ahead * (p.hip.x * leg) + up * (high + ankle - bent) - low * socket, share);
+        hips.position = Vector3.Lerp(hips.position, from + ahead * (p.hip.x * leg) + up * (tall + ankle - bent) - low * socket, share);
         Quaternion Between(float t) => Frame(Mathf.LerpUnclamped(p.pelvis, p.chest, t), Mathf.LerpUnclamped(p.turn, p.twist, t));
         Put(HumanBodyBones.Hips, low); Put(HumanBodyBones.Spine, Between(.35f)); Put(HumanBodyBones.Chest, Between(.7f)); Put(HumanBodyBones.UpperChest, Between(1));
         bool right = East; HumanBodyBones[] lead = right ? Left : Right, rear = right ? Right : Left;
@@ -276,7 +304,7 @@ public class Poser
             var hip = all[s[3]].bone.position; var toes = World(new Vector3(knee.x, 0, knee.z)); if (toes.sqrMagnitude < .01f) toes = ahead;
             float a = Mathf.Max(0, heel) * Mathf.Deg2Rad; var flat = Quaternion.LookRotation(toes, up);
             var floor = from + World(spot) * leg + up * (ankle + Mathf.Sin(a) * foot) + flat * Vector3.forward * ((1 - Mathf.Cos(a)) * foot) + off;
-            feet[i] = (root.position + World(new Vector3(spot.x, 0, spot.z)) * leg, floor - off - Shift, all[s[5]].bone, share >= 1 && free <= 0 && lift <= 0 && spot.y <= .001f);
+            high[i] = Mathf.Max(spot.y, free > .02f ? .1f : 0); feet[i] = (root.position + World(new Vector3(spot.x, 0, spot.z)) * leg, floor - off - Shift, all[s[5]].bone, share >= 1 && free <= 0 && lift <= 0 && spot.y <= .001f);
             Bend(s[3], s[4], s[5], Vector3.Lerp(floor, hip + World(spot) * leg, free), World(knee), out var shin);
             var hang = Quaternion.AngleAxis(heel, shin * Vector3.right) * shin * line[s[4]]; var stand = flat * Quaternion.Euler(heel, 0, 0);
             Put(s[5], Quaternion.Slerp(stand, hang, free)); Put(s[6], Quaternion.Slerp(heel > 0 ? flat : stand, hang, free));

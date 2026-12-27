@@ -1,0 +1,62 @@
+# Interface team
+
+Lead: session "Interface team lead". Worker "Words and patch notes" is closed; start a new one only when there is work. Branch `claude/interface-e197ac`, not yet in `main`.
+
+## The owner's choices (27 December 2026)
+
+- Heroes page: "I want better card . scale down height show can see full view. UI need redeisng with better ui placement". Then layout C (cards in a row, team dock below), "but need placeholder for un filled slot".
+- What's new: "this ui not match outr project ui", "patch note is writen in horrible writing", "I want a checkde for update function", "a notification whenever there is new update". Chosen: layout A (installed version and button at the left, version list below, all changes of one version at the right, in groups).
+- Corners: "re - design all current UI with sharp border in stead of round" (like the back button), "but also need to make sure they all not look too boring".
+- Round again: the long buttons ("this button look actualy good", with ring sign and three dots), "What's new", the switches ("same go for toggle"). "keep those alike button rounded".
+- Everything else stays cut straight: panels, cards, tiles, signs, back button, weather tiles.
+- Earlier: fight tile without the READY text; keep the light card style; no glow, no blinking.
+
+In code: `Slab.Round` cuts the corner, `Slab.Capsule` keeps it round. A new long button uses `Capsule`.
+
+## Done (last READY: `6e51fab`)
+
+- The above, built. `HudFade` NullReference cured (`7e4ae76`). Weaken, Barrier and `less` signs explain themselves.
+- Lin's four square skill pictures (`f915680`).
+- Words and apk branches joined (`c78d3bf`, `2e34f1a`).
+- Celeste is Celestia (owner: "rename: celeste -> celestia"): everything the player reads. Code, file and folder names stay `celeste`; unmerged branches use them. Project notes still to change by their owners: START.md, ASSETS.md, STATE.md, Design/celeste, Teams/fight.md.
+- Owner bug "celeste card not start animated instantly on menu open": the second moving card stood still up to 1.2 s to keep blinks apart; it now moves at once, slower until the gap is there (`HudFilm.cs`). Not run in Unity.
+- Fire Dome text: no damage when the time runs out (owner: "lin fire dom now no longer aaply damage when time run out"). The rule itself is on `claude/rules-30db51`. For the notes of 1.3: "Lin, Fire Dome: no longer deals damage when its time runs out. Broken by hits, it still bursts into fire."
+- Compiles outside Unity. Screens drawn outside Unity only. The main session is testing `6e51fab` in Unity now.
+
+## Next
+
+1. Unity test of `6e51fab` (one run): pages work, `HudFade` cured. `hold less ... drawn False` cured in `BookCheck.cs` (the check looked before the panel had come in, right after a reopened page; inferred, not yet run). Watch for it in the next run. Why the page was left to `heroes` during that check is not known. `marks: pictures 3 of 6` is the fight team's.
+2. Show the owner the running pages and take their wishes.
+
+## Open
+
+- Not played on a phone. "Check for updates" never tried against a real server.
+- Google's star shows on Lin's Dome, Ember and Dragon skill pictures (designer's source; do not paint out).
+- Lin's card picture ends above the knees; Celestia's halo tip, hem and staff end are cut off (design team).
+- `Hud.Stick()` line for the camera is put in by the Fight team lead.
+
+## Pictures and drawing screens without Unity
+
+`D:\AnimeArt\HeroGacha\interface\pictures\` and `...\interface\mock\` (stand-in `Mock.cs`, `draw.py`, `run.sh`, compile lists `a.rsp`, `r.rsp`). The scripts name paths of the first session's temporary folder: change them before use.
+
+## Demo playground (27 December 2026)
+- Owner chose "Build A" (27 December 2026).
+- Screen built (`HudPlay.cs`, menu button "Playground", page "play"), drawn outside Unity only (`pictures\playground-built-mock.png`). Contract for the fight side: `Drill` at the top of `HudPlay.cs`; the menu button shows only once `Drill.Enter` is set. Next: fight team fills it in; then run in Unity, READY to the test lead.
+- Owner: "I want demo function Each hero have demo mode . put then in demo playground add dummy assest each hero in preview mode should be able to preview all their skill and move and mechanic"
+- Drawing shown before building: `D:\AnimeArt\HeroGacha\interface\pictures\playground-layouts.png` (A: panel at the right, recommended; B: tabs at the bottom). Waiting for the owner's choice.
+- Split proposed to the fight lead (message queued, no answer yet): screen, buttons and menu entry here; the mode, the dummies, reset and the list of actions per hero in a fight file of theirs.
+
+## Small hero card in the fight (27 December 2026)
+- Owner: "this card design can be better. no need number" (screenshot `D:\AnimeArt\HeroGacha\work\card-design\owner-card-2026-12-27.png`).
+- Drawn: `D:\AnimeArt\HeroGacha\interface\pictures\card-choices.png`. A: class sign on a colour tab, name in the middle with a colour line (recommended; no element sign). B: light name bar. C: both signs small at the side. Waiting for the owner.
+
+## Playground: the fight side's contract
+- Done: merged the fight side (`0b1b2d7`), screen uses `Playground` (`Drill` is gone). Drawn outside Unity, not run in Unity. The panel scrolls: dummy switches are below the first view.
+
+## Glass tooltips (27 December 2026)
+- Owner: "add ui glorassy for skill tooltips". Only the tooltips; the rest keeps the light card style. No live blur: one soft picture taken when the tooltip opens.
+- Drawn: `D:\AnimeArt\HeroGacha\interface\pictures\tooltip-glass-choices.png`. A: dark frosted (recommended, keeps the word colours). B: white frosted. Waiting for the owner. Code: `Pane` in `HudRow.cs`, used by the fight and the hero page.
+
+## 27 December 2026: "pick A (my pick)"
+- Owner answered while two choices were open (tooltip and card, A was recommended in both): built glass A and card A. Each can be taken back by itself.
+- Card: no number, class sign on a tab, name in the middle. The bars over the heads still carry the numbers.

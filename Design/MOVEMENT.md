@@ -122,3 +122,20 @@ The first line that fits counts.
 ### Checks
 
 `LockCheck.cs`: beside all other checks of `touch` (lines that begin with "locks:") and `bash Tools/sim/run.sh locks 4 120 mixed`. It watches the whole fight and measures: speed of each of the three roles in and out of combat; whom a free assassin chooses; how dashes end; short stun, way to the back and critical hit; what a stopped dash does; that a locked fighter fights somebody of its group.
+
+## One set of movement animations for everybody
+
+The owner's words (27 December 2026):
+
+> movement animation shared same for all all character . animation fall into defined type I mention some special charac with diff animation will be defined as we developing the game, if not mention then use common
+
+One animation for each movement type, used by heroes and enemies alike. A hero gets an own one only where the owner names it.
+
+| type | common animation | own ones |
+|---|---|---|
+| walk (low, medium, fast) | one walk made in code (`Runner.cs`), steps follow the speed | none |
+| run (low, medium, fast) | one run from the recording, adjusted in code, steps follow the speed | Lin: head down |
+| dash | one low run in key poses (`Low_` in `Ranked.cs`); on the way round to a back the feet run | Lin: flying knee (to a new target) and, to a blow out of reach, crouch, low run and braking step (`HeroRush.cs`) |
+| teleport | none yet: nobody has this speed | none |
+
+Lin's way to a blow uses the same low run as the common dash. The common dash is not yet seen in the running game.

@@ -88,7 +88,7 @@ public static class Release
 
     static bool Tell(string text) { File.WriteAllText(Answer, text + "\n"); Debug.Log("RELEASE " + text); return text.StartsWith("ok"); }
 
-    /// <summary>What the update needs in the Android project: two permissions, the provider that shows the file to the installer, and the address of the note.
+    /// <summary>What the update needs in the Android project: its permissions, the provider that shows the file to the installer, the daily look with its notification, and the address of the note.
     /// The address is hard to guess and stays outside the repository; without it the game asks nobody.</summary>
     class Manifest : IPostGenerateGradleAndroidProject
     {
@@ -97,10 +97,14 @@ public static class Release
         public void OnPostGenerateGradleAndroidProject(string path)
         {
             XNamespace a = "http://schemas.android.com/apk/res/android"; string file = Path.Combine(path, "src/main/AndroidManifest.xml"); var all = XDocument.Load(file); var app = all.Root.Element("application");
-            foreach (var p in new[] { "INTERNET", "REQUEST_INSTALL_PACKAGES" }) { string full = "android.permission." + p; if (!all.Root.Elements("uses-permission").Any(e => (string)e.Attribute(a + "name") == full)) all.Root.Add(new XElement("uses-permission", new XAttribute(a + "name", full))); }
+            // ACCESS_NETWORK_STATE and RECEIVE_BOOT_COMPLETED: the daily look waits for a connection and stays over a restart of the phone.
+            foreach (var p in new[] { "INTERNET", "REQUEST_INSTALL_PACKAGES", "POST_NOTIFICATIONS", "ACCESS_NETWORK_STATE", "RECEIVE_BOOT_COMPLETED" }) { string full = "android.permission." + p; if (!all.Root.Elements("uses-permission").Any(e => (string)e.Attribute(a + "name") == full)) all.Root.Add(new XElement("uses-permission", new XAttribute(a + "name", full))); }
             void Put(string kind, string name, params object[] rest) { app.Elements(kind).Where(e => (string)e.Attribute(a + "name") == name).Remove(); app.Add(new XElement(kind, new XAttribute(a + "name", name), rest)); }
             Put("provider", "com.herogacha.game.UpdateFiles", new XAttribute(a + "authorities", "${applicationId}.updates"), new XAttribute(a + "exported", "false"), new XAttribute(a + "grantUriPermissions", "true"),
                 new XElement("meta-data", new XAttribute(a + "name", "android.support.FILE_PROVIDER_PATHS"), new XAttribute(a + "resource", "@xml/update_files")));
+            Put("service", "com.herogacha.game.UpdateJob", new XAttribute(a + "permission", "android.permission.BIND_JOB_SERVICE"), new XAttribute(a + "exported", "false"));
+            Put("activity", "com.herogacha.game.OpenNews", new XAttribute(a + "exported", "false"), new XAttribute(a + "theme", "@android:style/Theme.NoDisplay"), new XAttribute(a + "excludeFromRecents", "true"), new XAttribute(a + "taskAffinity", ""));
+            Put("meta-data", "unityplayer.SkipPermissionsDialog", new XAttribute(a + "value", "true"));          // Unity asks for nothing at the first start; Updates.cs asks later
             string link = File.Exists(Link) ? File.ReadAllText(Link).Trim() : "";
             if (link.StartsWith("https://")) Put("meta-data", "com.herogacha.updates", new XAttribute(a + "value", link)); else Debug.LogWarning("No address for updates in " + Link + ": this build never asks for a newer one.");
             all.Save(file);

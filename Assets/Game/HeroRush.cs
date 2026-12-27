@@ -1,0 +1,56 @@
+using UnityEngine;
+
+/// <summary>The way to a blow that is too far to step: a short crouch, a low run with her fire behind her, a braking step, then the blow. Instead of the whole way in the skipped pictures, which looked like no time at all. She can be hit on the way as at any time.</summary>
+public partial class Hero
+{
+    public const float RushFrom = .7f, RushCrouch = .12f, RushBrake = .1f, RushSpeed = 9.5f;          // metres a blow has to travel before she runs there; seconds of the crouch and of the braking step; metres a second at most
+    public const float CounterRush = .3f;          // seconds of the whole way to a counter, which has to stay quick
+    float rush = -1, rushRun, crouch, brake; Strike rushBlow; Fighter rushAt;          // rush: seconds since it began, -1: none
+    /// <summary>On the way to a blow.</summary>
+    public bool Rushing => rush >= 0 && Alive;
+    /// <summary>For the checks: how often this one has run to a blow.</summary>
+    public int Rushes { get; private set; }
+
+    static readonly Pose
+        Coil_ = new() { hip = new(-.08f, .66f), pelvis = 16, turn = 50, chest = 30, twist = 44, lead = new(.34f, -.30f, .24f), rear = new(-.18f, -.42f, .36f), leadElbow = new(-.4f, -1, .3f), rearElbow = new(-.8f, -.6f, .4f), leadFoot = new(.30f, 0, -.08f), rearFoot = new(-.40f, 0, .10f), rearHeel = 40, leadKnee = new(1, 0, .2f), rearKnee = new(1, 0, .4f) },
+        Stop_ = new() { hip = new(-.18f, .72f), pelvis = -4, turn = 54, chest = 4, twist = 50, lead = new(.42f, -.06f, .24f), rear = new(.14f, -.20f, .42f), leadElbow = new(-.2f, -1, .3f), rearElbow = new(-.5f, -1, .5f), leadFoot = new(.60f, 0, -.10f), rearFoot = new(-.34f, 0, .10f), leadHeel = -16, rearHeel = 18, leadKnee = new(1, 0, .22f), rearKnee = new(.4f, 0, 1) };
+
+    Pose RushPose
+    {
+        get
+        {
+            float t = rush; Pose p = t < crouch ? Pose.Mix(Posed, Coil_, Mathf.SmoothStep(0, 1, t / crouch)) : t < crouch + rushRun ? Pose.Mix(Coil_, Low_, Mathf.SmoothStep(0, 1, (t - crouch) / .08f)) : Pose.Mix(Low_, Stop_, Mathf.SmoothStep(0, 1, (t - crouch - rushRun) / brake));
+            return Right ? p : p.Flipped();
+        }
+    }
+
+    /// <summary>Seconds the whole way takes for so many metres: longer for a longer way, never faster than the eye follows.</summary>
+    public static float RushTime(float need) => Mathf.Max(Mathf.Clamp(.36f + .08f * need, .45f, .6f), RushCrouch + RushBrake + need / RushSpeed);
+
+    /// <summary>Is this blow one she has to run to? Then the run begins and the blow comes after it.</summary>
+    bool Rush_(Strike s, Fighter foe)
+    {
+        if (!foe || s.stay || s.art != Art.None || Kit.Far || Healer || s.step <= RushFrom) return false;
+        if (s.hop > .3f) return false;          // the flying knee is a flight of its own
+        Cancel(); rush = 0; rushBlow = s; rushAt = foe; bool quick = s.rest != 0; crouch = quick ? RushCrouch / 2 : RushCrouch; brake = quick ? RushBrake / 2 : RushBrake; rushRun = (quick ? Mathf.Max(CounterRush, crouch + brake + s.step / RushSpeed) : RushTime(s.step)) - crouch - brake; Rushes++; current = null; Play("idle", .05f); Face(Flat(foe.transform.position - transform.position));
+        return true;
+    }
+
+    void Unrush() => rush = -1;
+
+    /// <summary>One picture of the way. False: there is none.</summary>
+    bool Rushing_(float dt)
+    {
+        if (rush < 0) return false;
+        if (!rushAt || !rushAt.Alive) { Unrush(); return false; }
+        var to = Flat(rushAt.transform.position - transform.position); float stop = Reach(rushBlow) + .22f, before = rush; rush += dt;
+        if (rush >= crouch + rushRun + brake)
+        {
+            Unrush(); var s = rushBlow; Face(to); target = rushAt; s.step = Mathf.Clamp(to.magnitude - stop, -.55f, RushFrom); Begin(s); return false;
+        }
+        var walk = Vector3.zero; float left = crouch + rushRun - before;
+        if (before >= crouch && left > 0 && to.magnitude > stop) walk = to.normalized * Mathf.Min(RushSpeed, (to.magnitude - stop) / Mathf.Max(left, dt));
+        if (before < crouch && rush >= crouch) { Fx.Dust(transform.position, to.normalized * -1.8f, 8); Fx.Shade(this, Tone, rushRun, .27f, true, .42f, .2f, 0, .045f); }
+        Face(to); Tick(walk); return true;
+    }
+}
