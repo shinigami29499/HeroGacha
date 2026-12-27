@@ -28,3 +28,4 @@
 
 # VRoid sources in the art storage: on this PC only
 /Storage/*/source/
+/graphify-out/
