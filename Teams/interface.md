@@ -52,3 +52,7 @@ In code: `Slab.Round` cuts the corner, `Slab.Capsule` keeps it round. A new long
 
 ## Playground: the fight side's contract
 - Fight lead builds `Assets/Game/Playground.cs` on `claude/rules-30db51` (class `Playground`: On, Who, Enter, Leave, Reset, Speed 1/.5/.25, Alone, Actions). It replaces `Drill` in `HudPlay.cs`. To do here once they give the commit: use it, reopen the page after Enter reloads the scene, hide round/enemies/best/defeat while On, rename my method `Playground()`.
+
+## Glass tooltips (27 December 2026)
+- Owner: "add ui glorassy for skill tooltips". Only the tooltips; the rest keeps the light card style. No live blur: one soft picture taken when the tooltip opens.
+- Drawn: `D:\AnimeArt\HeroGacha\interface\pictures\tooltip-glass-choices.png`. A: dark frosted (recommended, keeps the word colours). B: white frosted. Waiting for the owner. Code: `Pane` in `HudRow.cs`, used by the fight and the hero page.
