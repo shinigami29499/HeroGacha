@@ -45,3 +45,10 @@ In code: `Slab.Round` cuts the corner, `Slab.Capsule` keeps it round. A new long
 - Owner: "I want demo function Each hero have demo mode . put then in demo playground add dummy assest each hero in preview mode should be able to preview all their skill and move and mechanic"
 - Drawing shown before building: `D:\AnimeArt\HeroGacha\interface\pictures\playground-layouts.png` (A: panel at the right, recommended; B: tabs at the bottom). Waiting for the owner's choice.
 - Split proposed to the fight lead (message queued, no answer yet): screen, buttons and menu entry here; the mode, the dummies, reset and the list of actions per hero in a fight file of theirs.
+
+## Small hero card in the fight (27 December 2026)
+- Owner: "this card design can be better. no need number" (screenshot `D:\AnimeArt\HeroGacha\work\card-design\owner-card-2026-12-27.png`).
+- Drawn: `D:\AnimeArt\HeroGacha\interface\pictures\card-choices.png`. A: class sign on a colour tab, name in the middle with a colour line (recommended; no element sign). B: light name bar. C: both signs small at the side. Waiting for the owner.
+
+## Playground: the fight side's contract
+- Fight lead builds `Assets/Game/Playground.cs` on `claude/rules-30db51` (class `Playground`: On, Who, Enter, Leave, Reset, Speed 1/.5/.25, Alone, Actions). It replaces `Drill` in `HudPlay.cs`. To do here once they give the commit: use it, reopen the page after Enter reloads the scene, hide round/enemies/best/defeat while On, rename my method `Playground()`.
