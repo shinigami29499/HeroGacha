@@ -8,7 +8,7 @@ Lead: "Hero Gacha · Design team lead", branch `claude/lin-art-5c379c`. Area: ca
   - Flaws seen by the lead: staff crosses her face in some attack and heal frames; leggings show through the robe slit.
   - Next: owner judges the film. Then a new worker under this lead (the old one is closed). Settle Fighter.cs, Hero.cs, Joints.cs with the Fight lead.
 - Lin's square skill pictures: done (`5a9500a`, in `Assets/Art/lin`), used by `Tools/cards.py`. The owner has not judged them in the game.
-- No art worker is running. The example child "Design · Celeste · halo art" was stopped and archived on the owner's "okay close it"; how far it got in Flow was not checked.
+- At work: the Celeste staff worker (branch `claude/angry-moser-adf22d`, see Workers at work). No other art worker is running. The example child "Design · Celeste · halo art" was stopped and archived on the owner's "okay close it"; how far it got in Flow was not checked.
 
 ## Open ideas (start only when the owner asks)
 
@@ -41,6 +41,6 @@ Originals in `D:/AnimeArt/HeroGacha`, copied with robocopy (never `/MIR`) to `I:
 
 | Worker | Branch | Log | Copy outside Git |
 | --- | --- | --- | --- |
-| "Design · Celeste · staff off her face" (`local_85b6ad3b-ec0a-49da-95af-45fa5af60dcd`), from `claude/celeste-model-9471d5` | the worker's own, see the session | `Teams/work/celeste-staff.md` on that branch | `D:\AnimeArt\HeroGacha\work\celeste-staff\` |
+| "Design · Celeste · staff off her face" (`local_85b6ad3b-ec0a-49da-95af-45fa5af60dcd`), from `claude/celeste-model-9471d5` | `claude/angry-moser-adf22d` | `Teams/work/celeste-staff.md` on that branch | `D:\AnimeArt\HeroGacha\work\celeste-staff\` |
 
 The owner's words for it: "Fix staff first". Film render only when Unity is free. After joining, the lead removes log and copy.
