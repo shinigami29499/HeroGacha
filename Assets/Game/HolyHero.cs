@@ -19,10 +19,10 @@ public partial class Hero
 
     static readonly Color Gold = new(1, .78f, .36f); protected override Color Tone => Healer ? Gold : base.Tone;
     // The arm that lifts the lantern for Sanctuary. Only a gesture: the petals stand already.
-    static readonly Strike Lift = new() { name = "hit1", pose = "cast", windup = .20f, hold = .16f, recover = .22f, stay = true, art = Art.Call };
+    static readonly Strike Lift = new() { name = "hit1", pose = "sanctuary", windup = .20f, hold = .16f, recover = .22f, stay = true, art = Art.Call };
 
     // Return to Light: hands together, then both open to the sky.
-    static readonly Strike Calls_ = new() { name = "hit1", pose = "pray", windup = Celeste.Calling, hold = .45f, recover = .4f, stay = true, art = Art.Call };
+    static readonly Strike Calls_ = new() { name = "hit1", pose = "rebirth", windup = Celeste.Calling, hold = .45f, recover = .4f, stay = true, art = Art.Call };
 
     /// <summary>Every picture, for every hero, before anything else.</summary>
     void Hallow(float dt)
@@ -58,8 +58,11 @@ public partial class Hero
     static readonly Strike StaffShot = new() { name = "hit1", windup = .38f, hold = .10f, recover = .37f, stay = true, art = Art.Bolt };
     static readonly Strike StaffPush = new() { name = "hit3", windup = .34f, hold = .08f, recover = .40f, freeze = .06f, push = 2 };
     // Sanctuary with the staff: it goes up and sinks slowly.
-    static readonly Strike StaffLift = new() { name = "hit1", pose = "cast", windup = .45f, hold = .30f, recover = .75f, stay = true, art = Art.Call };
+    static readonly Strike StaffLift = new() { name = "hit1", pose = "sanctuary", windup = .45f, hold = .30f, recover = .75f, stay = true, art = Art.Call };
 
+    /// <summary>The shot of a plain attack. Hers come in two looks in turn, with the same times (owner: two basic attacks that share their key frame times).</summary>
+    Strike NextShot() { var s = Walking ? StaffShot : Shoot_; if (Healer && (other = !other)) s.pose = "shoot2"; return s; }
+    bool other = true;          // so that the first one is the lead straight
     /// <summary>She goes with her staff: she walks only.</summary>
     public bool Walking => Healer && Celeste.Staff;
     /// <summary>Metres a second on her way.</summary>
