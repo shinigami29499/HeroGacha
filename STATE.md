@@ -4,7 +4,7 @@ Written by the main session only, kept true all the time. Last change: 27 Decemb
 
 ## Next step
 
-1. Now: `claude/interface-e197ac` is READY. Merge it into `main` in `E:\Project\HeroGacha`, build and test live. Leave the uncommitted files there alone (below).
+1. Now: `claude/interface-e197ac` (`6e51fab`) is merged into the local `main`, not pushed. Live tests run since about 15:50; results in `Logs/live-6e51fab`. Good: push. Commit the four new `.meta` files of Lin's squares with it. Leave the uncommitted files there alone (below).
 2. When the Fight team lead reports READY (branch `claude/rules-30db51`): the same. The build log should say `run: ok, from the recording`.
 3. A test is `bash Tools/live.sh build`, then `touch`, `demo`, `show`, `combo`; the end of `Logs/demo/progress.txt` is `--- end`. After a test that hung, compile or restart Unity first: the editor keeps old values between plays.
 4. Good: push, bring START.md and ASSETS.md up to date with the texts below, then order APK 1.3 from the release lead when both are in. Wrong: the exact lines go to the lead.
@@ -37,16 +37,18 @@ Closed on 27 December, work joined into the leads' branches: Celeste and effects
 
 ## Waiting for the owner
 
-- Back up the signing key, the address and `Assets/Moves` to Drive: the commands are in `RECOVERY.md` (on `claude/apk-63ff67` until merged). Without the key the phone can never update the game again.
+- The film of Celeste's new model: `D:\AnimeArt\HeroGacha\celeste\model\celeste-moves-fc07d78.mp4` (branch at `fc07d78`). Yes or changes? Seen by the design lead: the staff crosses the face in a few frames, the legs show through the slit of the robe.
+- Opus 5.6 for the Fight team lead after 19:30?
 
 ## For the notes at the next merge
 
 - START.md: art style since 27 December (thin lines, flat muted colours, light from behind); the art lies in `D:\AnimeArt\HeroGacha` and Google Drive, not in `Storage` (lines 1 to 5 are old). A far blow is a run first: crouch, low run, braking step, hit. The 1 s rest of the passive counter begins when the counter hits, is evaded or is blocked. Dragon Flame pulls enemies within 2.8 m off the ground, slam 2.5 m. Every stun lasts 1.5 s. Sanctuary: 50 % less damage for 5 s. Camera drag (`CamDrag.cs`): one finger moves the view, the automatic camera returns after 2.5 s; stick area `TouchPad.Zone`; check `CamCheck.cs`.
 - ASSETS.md: Lin's four squares, Google Flow, Nano Banana 2.1, from our own cards and prompt, 0 credits, Google's star stays. `Lin Fast Run.fbx`: Mixamo "Fast Run", from the owner, free in games, the raw file is not passed on.
-- `Assets/Moves/Lin Fast Run.fbx` lies in the main folder (copy of `F:/Fast Run.fbx`), never in Git.
+- `Lin Fast Run.fbx` with its `.meta` waits in `Logs/hold` of the main folder. Put it into `Assets/Moves` together with the merge of `claude/rules-30db51`, not before: older code turns the run by 151 degrees with it. Never in Git.
 
 ## Good to know
 
+- Backup of the signing key, the address and `Assets/Moves`: `I:\My Drive\HeroGacha private`, 42 files compared on 27 December. A new PC: `RECOVERY.md`.
 - Uncommitted in the main folder and not ours to commit: `Fight.unity`, `Arena.asset`, two `loop.mp4.meta`, `ProjectSettings`, `Packages` (written by Unity and the owner's AI assistant package), `AGENTS.md`, `CLAUDE_GLOBAL.md`, `HEROGACHA_*.md`, `SESSIONS_HANDOVER.md` (older handover, replaced by this file).
 - Google Flow of the owner: Lin https://flow.google.com/project/b0e369c4-da02-4686-861a-f22f0532fd7b, Celeste https://flow.google.com/project/c134984d-1c1c-4865-9231-81080d6e3440. 245 credits left; using them needs the owner's yes.
 - Do not touch: the old cloudflared service of this PC, existing DNS records, ShinigaCim, the signing key.
