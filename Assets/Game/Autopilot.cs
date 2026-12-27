@@ -14,13 +14,13 @@ public class Autopilot : MonoBehaviour
     static void Begin()
     {
         bool show = false, combo = false, touch = false, skills = false; Hero.Plain = false; Hero.Blocks = Hero.Dodges = Hero.Counters = Hero.Deflects = Hero.Slams = Hero.Fires = Hero.Flights = Hero.Calls = 0;      // the editor keeps them from the last run
-        var args = Environment.GetCommandLineArgs();
+        var args = Environment.GetCommandLineArgs(); string parts = "";          // what touch is to run: empty, everything
         int i = Array.IndexOf(args, "-demo");
         string folder = i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
-        if (Application.isEditor && File.Exists("Logs/demo.txt")) { string word = File.ReadAllText("Logs/demo.txt").Trim(); show = word == "show"; combo = word == "combo"; touch = word == "touch"; skills = word == "skills"; File.Delete("Logs/demo.txt"); folder = show ? "Logs/show" : "Logs/demo"; }
+        if (Application.isEditor && File.Exists("Logs/demo.txt")) { string word = File.ReadAllText("Logs/demo.txt").Trim(); show = word == "show"; combo = word == "combo"; touch = word == "touch" || word.StartsWith("touch "); if (touch) parts = word.Substring(5); skills = word == "skills"; File.Delete("Logs/demo.txt"); folder = show ? "Logs/show" : "Logs/demo"; }
         if (folder == null) return;
         var a = new GameObject("Autopilot").AddComponent<Autopilot>();
-        a.folder = folder; a.combo = combo;
+        a.folder = folder; a.combo = combo; a.asked = parts.ToLowerInvariant().Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).ToArray();
         DontDestroyOnLoad(a.gameObject);
         Directory.CreateDirectory(folder); a.StartCoroutine(skills ? a.Skills() : touch ? a.Touch() : show ? a.Show() : a.Run());
     }
@@ -76,6 +76,14 @@ public class Autopilot : MonoBehaviour
         }
     }
 
+    // touch in parts: "touch status,flinches" runs these two, "touch" everything. Every part sets up its own fight. "watch" adds the lines of the watchers,
+    // which look on during the whole run (hits, bodies, crowd, locks, run, dome, guard); in a partial run they only know what ran.
+    static readonly string[] Parts = { "skills of a hero", "status", "bottom row", "flinches", "ember", "slam", "ground", "way back", "dodge", "leap", "text", "hits", "marks", "buttons and menus", "camera drag", "late rounds", "teams", "columns", "celeste", "playground" };
+    static readonly string[] Mixes = { "afar", "firm", "dome", "ball", "daze", "reactions", "areas", "run", "lin", "cyclone" };          // they need the mixed team, which is set up for them
+    string[] asked = Array.Empty<string>();
+    bool Wanted(string name) => asked.Length == 0 || Array.IndexOf(asked, name) >= 0;
+    static void Watchers(StringWriter into) { HitCheck.Tell(into); BodyCheck.Tell(into); CrowdCheck.Tell(into); LockCheck.Tell(into); RunCheck.Tell(into); DomeCheck.Tell(into); LinCheck.Tell(into); }
+
     /// <summary>Touches the buttons like a finger would, then lets the endless fight run quickly until the team falls.</summary>
     IEnumerator Touch()
     {
@@ -113,12 +121,16 @@ public class Autopilot : MonoBehaviour
             }
         }
         // Every part has a longest time (CheckPart): one that hangs does not take the rest with it.
-        IEnumerator Part(string name, IEnumerator body, float seconds = 300) => CheckPart.Run(this, log, name, body, seconds);
+        IEnumerator Part(string name, IEnumerator body, float seconds = 300) => Wanted(name) ? CheckPart.Run(this, log, name, body, seconds) : Enumerable.Empty<object>().GetEnumerator();
         string s; var places = Formation.Saved(); Hero.Auto = false; Fx.Speed = 1;
+        var unknown = asked.Where(x => x != "watch" && !Parts.Contains(x) && !Mixes.Contains(x)).ToArray(); string only = string.Join(", ", asked.Except(unknown));
+        if (unknown.Length > 0) log.WriteLine($"touch: WRONG, there is no part \"{string.Join("\", \"", unknown)}\". Parts: {string.Join(", ", Parts)}; with the mixed team: {string.Join(", ", Mixes)}; and watch");
+        if (asked.Length > 0) log.WriteLine($"touch: PARTIAL RUN, only: {(only == "" ? "nothing" : only)}. Everything else is not checked.");
         yield return Part("skills of a hero", First()); yield return Part("status", Status(log, Shot)); yield return Part("bottom row", RowCheck.Run(log, Shot)); yield return Part("flinches", Flinches(log, Shot)); yield return Part("ember", Embers(log, Shot));
         yield return Part("slam", Slams(log)); yield return Part("ground", GroundCheck.Run(log, Shot, Busy), 420); yield return Part("way back", BodyCheck.Run(log)); yield return Part("dodge", DodgeCheck.Run(log, n => ScreenCapture.CaptureScreenshot(folder + "/" + n + ".png"), Busy), 420); yield return Part("leap", Leap(log), 420); yield return Part("text", Prints(log, Shot), 420); yield return Part("hits", HitCheck.Run(log, folder, Mean, () => Draws, InPicture), 420); yield return Part("marks", Traces(log), 420);
         yield return Part("buttons and menus", Menus(), 600); yield return Part("camera drag", CamCheck.Run(log)); yield return Part("late rounds", Late());
-        yield return Part("teams", Teams(log, At)); Normal(); yield return Part("columns", Columns(log, At, Shot, before), 3000); Normal(); yield return Part("celeste", HolyCheck.Run(log, Shot), 420); yield return Part("playground", PlayCheck.Run(log), 420);
+        yield return Part("teams", Teams(log, At)); Normal(); if (Wanted("columns") || Mixes.Any(Wanted)) yield return CheckPart.Run(this, log, "columns", Columns(log, At, Shot, before), 3000); Normal(); yield return Part("celeste", HolyCheck.Run(log, Shot), 420); yield return Part("playground", PlayCheck.Run(log), 420);
+        if (asked.Length > 0) { Watchers(Wanted("watch") ? log : new StringWriter()); Arena.Forget(before); Hud.SetAuto(auto); Fx.Speed = speed; log.WriteLine($"touch: end of a PARTIAL RUN, only: {(only == "" ? "nothing" : only)}"); }
         Time.captureFramerate = 0; File.WriteAllText(folder + "/log.txt", log.ToString()); log.Note("--- end");
         void Normal() { if (!Arena.Mixed) return; Arena.Mixed = false; Formation.Restore(places); Arena.Forget(before); Arena.Restart(); }          // only if the part before gave up with the mixed team
         IEnumerator First()
@@ -405,6 +417,8 @@ public class Autopilot : MonoBehaviour
         var saved = Formation.Saved(); bool auto = Hero.Auto; float speed = Fx.Speed; int sky = Weather.Kind; Hero.Auto = false; Fx.Speed = 1; Time.captureFramerate = 60; Formation.Restore(new int[5]); Arena.Mixed = true; Arena.Restart(); for (int i = 0; i < 6; i++) yield return null;
         Weather.Set(0); int Stands(int i) => Formation.Of(i, Hero.Team[i].job);
 
+        if (Wanted("columns"))
+        {
         // The page. Team: knight, warrior, assassin, mage, healer.
         touch("pause"); yield return null; touch("heroes"); yield return null; log.WriteLine($"columns page: {touch("positions")}, paused {Fx.Paused} {Say(Fx.Paused)}"); yield return null; yield return null;
         void Try(int hero, int column, int want) { string a = touch("card" + hero), b = touch("column" + column); log.WriteLine($"columns page, touch {Hero.Team[hero].job} to {column}: {a}, {b}, stands in {Stands(hero)} {Say(Stands(hero) == want)}"); }
@@ -441,7 +455,7 @@ public class Autopilot : MonoBehaviour
         yield return null; yield return null; int aims = 0, afar = 0; foreach (var f in Fighter.All) if (f is Ranked { Far: true, Alive: true } r) { afar++; if (r.Against is Ranked { Class: Job.Knight }) aims++; } log.WriteLine($"knight nobody fights, first look: {aims} of {afar} ranged choose him {Say(afar > 0 && aims == afar)}");
         yield return shot("team1");
         // Those who fight from afar: must they shoot at a knight, do they, and how far do they stay away?
-        float[] sum = new float[2], close = { 99, 99 }; int[] n = new int[2]; int forced = 0, broken = 0, free = 0, elsewhere = 0; bool pictured = false; var since = new System.Collections.Generic.Dictionary<Ranked, (Ranked must, float when)>();
+        float[] sum = new float[2], close = { 99, 99 }; int[] n = new int[2]; int forced = 0, broken = 0, free = 0, elsewhere = 0; bool pictured = false; var without = new System.Collections.Generic.HashSet<Ranked>(); var since = new System.Collections.Generic.Dictionary<Ranked, (Ranked must, float when)>();
         while (Time.time - began < 7 && !Hero.Beaten && (Foe.Left > 0 || Arena.Coming > 0))
         {
             foreach (var f in Fighter.All)
@@ -449,7 +463,7 @@ public class Autopilot : MonoBehaviour
                 if (f is not Ranked r || !r.Alive || !r.Far) continue; int side = r is Hero ? 0 : 1; float near = 99; foreach (var y in Fighter.All) if (y is Ranked { Alive: true } o && o.Class != Job.Assassin && y is Hero != f is Hero) near = Mathf.Min(near, Gap(f, y)); if (near < 90) { sum[side] += near; close[side] = Mathf.Min(close[side], near); n[side]++; }
                 var must = r.Must; if (!since.TryGetValue(r, out var was) || was.must != must) since[r] = was = (must, Time.time); if (r.Stunned || r.Dashing) { since[r] = (must, Time.time); continue; }
                 if (Time.time - was.when < 1) continue;          // they look around only now and then
-                if (must) { forced++; if (r.Against != must) broken++; }
+                if (must) { forced++; if (r.Against == must) without.Remove(r); else if (!without.Add(r)) broken++; }          // one picture without him is no fault: whose opponent is driven off has nobody until its own next step
                 else foreach (var y in Fighter.All) if (y is Ranked { Class: Job.Knight, Alive: true } k && y is Hero != f is Hero) { free++; if (r.Against != k) elsewhere++; break; }
             }
             if (stopped && !pictured) { pictured = true; for (int i = 0; i < 5; i++) yield return null; yield return shot("team2"); }
@@ -458,8 +472,10 @@ public class Autopilot : MonoBehaviour
         Ranked.Ended = null; log.WriteLine($"dash of the hero, no warrior near: {dash ?? "WRONG, none seen"}"); log.WriteLine($"dash of the enemy, a warrior near: {stop ?? "WRONG, none seen"}");
         log.WriteLine($"knight nobody fights: ranged shoot at him in {forced - broken} of {forced} pictures {(forced == 0 ? "not seen" : Say(broken == 0))}; knight in a melee: {free} pictures of free choice, in {elsewhere} of them somebody else {(free == 0 ? "not seen" : "ok")}");
         for (int i = 0; i < 2; i++) { float far = sum[i] / Mathf.Max(1, n[i]); log.WriteLine($"ranged {(i == 0 ? "heroes" : "enemies")} stay {far:0.0} m from the nearest opponent (assassins do not count, they come on purpose), at least {close[i]:0.0} m, in these few seconds (judged below, over a longer time)"); }
-        IEnumerator Part(string name, IEnumerator body, float seconds = 300) => CheckPart.Run(this, log, name, body, seconds);
-        yield return Part("afar", Afar(log)); yield return Part("firm", Firm(log)); yield return Part("dome", DomeCheck.Run(log)); yield return Part("ball", BallCheck.Run(log, folder, Mean)); yield return Part("daze", DazeCheck.Run(log, folder)); yield return Part("reactions", ReactCheck.Run(log)); yield return Part("areas", AreaCheck.Run(log, folder, Mean, () => Draws), 420); yield return Part("run", RunCheck.Run(log)); yield return Part("lin", LinCheck.Run(log)); yield return Part("cyclone", CycloneCheck.Run(log, n => ScreenCapture.CaptureScreenshot(folder + "/" + n + ".png"))); HitCheck.Tell(log); BodyCheck.Tell(log); CrowdCheck.Tell(log); LockCheck.Tell(log); RunCheck.Tell(log); DomeCheck.Tell(log); LinCheck.Tell(log);
+        }
+        else { log.WriteLine("mixed team: only for the parts asked for, the column checks did not run"); Arena.Jump(3); for (float from = Time.time; !Arena.Fighting && Time.time - from < 8;) yield return null; }
+        IEnumerator Part(string name, IEnumerator body, float seconds = 300) => Wanted(name) ? CheckPart.Run(this, log, name, body, seconds) : Enumerable.Empty<object>().GetEnumerator();
+        yield return Part("afar", Afar(log)); yield return Part("firm", Firm(log)); yield return Part("dome", DomeCheck.Run(log)); yield return Part("ball", BallCheck.Run(log, folder, Mean)); yield return Part("daze", DazeCheck.Run(log, folder)); yield return Part("reactions", ReactCheck.Run(log)); yield return Part("areas", AreaCheck.Run(log, folder, Mean, () => Draws), 420); yield return Part("run", RunCheck.Run(log)); yield return Part("lin", LinCheck.Run(log)); yield return Part("cyclone", CycloneCheck.Run(log, n => ScreenCapture.CaptureScreenshot(folder + "/" + n + ".png"))); if (asked.Length == 0) Watchers(log);
         // Everything as it was: four times Lin, Celeste and the places of the player.
         Arena.Mixed = false; Formation.Restore(saved); Arena.Forget(best); Hud.SetAuto(auto); Fx.Speed = speed; Weather.Set(sky); Arena.Restart(); for (int i = 0; i < 6; i++) yield return null; log.WriteLine($"columns, back to the normal team: {string.Join(" ", Hero.Team.ConvertAll(h => h.job + " " + h.Column))} {Say(Hero.Team.Count == 5 && Hero.Team.FindAll(h => h.job == Job.Warrior).Count == 4 && Hero.Team[4].job == Job.Healer)}"); Time.captureFramerate = 0;
     }
@@ -512,8 +528,8 @@ public class Autopilot : MonoBehaviour
                 if (dashes || f is not Ranked r) continue; if (!r.Alive) { watch.Remove(r); continue; } if (!watch.TryGetValue(r, out var e)) watch[r] = e = new Eye { changed = -9, struck = Time.time, against = r.Against };
                 if (!r.Far)
                 {
-                    // Who leaves a running duel for somebody who fights from afar? Not the knights: they do not follow far beyond the middle. And how many who choose anew near one take that one?
-                    if (r.Class != Job.Assassin && r.Against != e.against && r.Against is { } now) { if (now is Ranked { Far: true }) { if (e.duel && r.Class != Job.Knight && e.against is Ranked { Alive: true } old && old.Against == r && Gap(old, r) < 2.8f) left++; } if (!e.duel) { Ranked near_ = null; foreach (var y in Fighter.All) if (y is Ranked { Alive: true, Far: true } o && o is Hero != r is Hero && Gap(o, r) < 2.8f) near_ = o; if (near_) { chances++; if (((Ranked)now).Far) taken++; } } }
+                    // Who leaves a running duel for somebody who fights from afar? Not the knights: they do not follow far beyond the middle. Not who was just driven off from the old one (Sanctuary). And how many who choose anew near one take that one?
+                    if (r.Class != Job.Assassin && r.Against != e.against && r.Against is { } now) { if (now is Ranked { Far: true }) { if (e.duel && r.Class != Job.Knight && e.against is Ranked { Alive: true } old && old.Against == r && Gap(old, r) < 2.8f && !r.Avoids(old)) left++; } if (!e.duel) { Ranked near_ = null; foreach (var y in Fighter.All) if (y is Ranked { Alive: true, Far: true } o && o is Hero != r is Hero && Gap(o, r) < 2.8f) near_ = o; if (near_) { chances++; if (((Ranked)now).Far) taken++; } } }
                     e.against = r.Against; e.duel = r.Duel; continue;
                 }
                 var s = sums[r is Hero ? 0 : 1]; s.alive += dt; float gap = 99, hand = 99; bool on = false, beside = false;

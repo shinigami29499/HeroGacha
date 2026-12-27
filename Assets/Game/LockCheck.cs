@@ -46,7 +46,7 @@ public static class LockCheck
             bool support = Kit.Of(r.Class).role == Role.Support; if (r.Class is not (Job.Warrior or Job.Assassin) && !support) continue;
             if (went >= 0 && r.Runs && !r.Dashing && !e.dashed && !r.Catching && !r.Carried && r is not Hero { Rushing: true } && Time.time - e.since > Settled) { var key = (support ? Job.Supporter : r.Class, r.InCombat); if (!speeds.TryGetValue(key, out var s)) speeds[key] = s = new Sum(); s.way += r.Going.magnitude * dt; s.time += dt; s.top = Mathf.Max(s.top, (r.Going - r.Nudged).magnitude); }
             e.dashed = r.Dashing; if (support) continue;
-            bool astray = r.InCombat && !r.Called_ && !r.Stunned && !r.Dashing && !r.Bound(r.Against as Ranked); if (astray) { bool group = false; foreach (var g in Fighter.All) if (g is Ranked { Alive: true } o && r.Bound(o) && !r.Avoids(o)) group = true; astray = group; } e.wrong = astray ? e.wrong + dt : 0; if (e.wrong > Look) { e.wrong = 0; bad++; Say_($"{r.name} ({r.Class}) is locked and fights {(r.Against ? r.Against.name : "nobody")}, who is not in the lock"); }
+            bool astray = r.InCombat && !r.Called_ && !r.Stunned && !r.Carried && !r.Dashing && !r.Bound(r.Against as Ranked); if (astray) { bool group = false; foreach (var g in Fighter.All) if (g is Ranked { Alive: true } o && r.Bound(o) && !r.Avoids(o)) group = true; astray = group; } e.wrong = astray ? e.wrong + dt : 0; if (e.wrong > Look) { e.wrong = 0; bad++; Say_($"{r.name} ({r.Class}) is locked and fights {(r.Against ? r.Against.name : "nobody")}, who is not in the lock"); }
         }
     }
 

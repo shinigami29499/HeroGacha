@@ -1,0 +1,14 @@
+# Lin: dome and ultimate
+
+- **Task:** the owner, 28 December 2026, words unchanged: "lin dom / lin body animation change: refer this motion. like from standing then like that. dom should be smaller / ulti mate remove the swirling and pull up effect. / dom spear should not create cradle and lower ground" (with `D:/AnimeArt/HeroGacha/work/lin-dome/Sword And Shield Crouch Block Idle.fbx`)
+- **Held by:** background agent "lin dome and ultimate" of the Fight team lead (local_7b4b30c7-db77-4216-b75e-dca98d03b760), since 28 December 2026
+- **Status:** working, since 28 December 2026
+- **Plan:**
+  1. [ ] Ultimate (Dragon Flame): remove the swirl (look) and the pulling up of enemies (mechanic), its ground mark, the stun on leaping and its text. The leap and the two-area smash stay (the smash does not depend on the pull: it measures from the landing).
+  2. [ ] Fire Dome smaller: radius 1.2 m to about 0.95 m (ball, ring on the floor, every rule that uses the size), still high enough for her head.
+  3. [ ] No pit look under the Fire Dome. No code digs there: the dark lava plates painted on the floor (`Crater.shader`, the dome branch, reaching 1.58 times the radius) read as lowered ground. Leave only a thin ring at her feet, no dark fill. ("dom spear" read as "dome sphere"; asked. If the owner meant the crater of the ultimate, it is the `Crater.Dig` in `Fx.Slammed`: do not change that unless the lead says so.)
+  4. [ ] Dome stance: from standing down into a low crouch block and hold it while the dome stands. The poses come from the design team (lead passes them on); until then leave the pose as it is.
+- **Result:** nothing yet
+- **Next step:** point 1
+
+Files: `Cyclone.cs`, `CycloneCheck.cs`, `Whirl.cs`, `HeroAreas.cs`, `Hero.cs`, `HeroCounter.cs`, `Kit.cs` (Lin's texts), `Fx.cs` (dome and slam parts), `Crater.shader` (dome branch), `Design/FIGHT.md`, their checks and the matching parts of `Tools/sim`.
