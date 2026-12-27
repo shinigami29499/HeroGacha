@@ -4,8 +4,8 @@ The owner on 26 December 2026: work as ShinigaCim does. "u the orchestrator. any
 
 ## Main session: the orchestrator
 
-- Takes the owner's wishes, splits them into tasks, gives each to a child session, takes the finished work over, tests it, ships it, tells the owner. It never writes game code, however small the change (owner, reminded on 26 December 2026: "never work, only act as orchestrator").
-- Does itself only: merging, conflicts, running the tests in the Unity window, notes, answers to questions. Bugs, one-line repairs and number changes go to a child, too; a failed test goes back to the child with the exact lines.
+- Takes the owner's wishes, gives each to the lead of its area (limits: "Starting sessions"), takes the finished work over, tests it, ships it, tells the owner. It never writes game code, however small the change (owner, reminded on 26 December 2026: "never work, only act as orchestrator").
+- Does itself only: merging, conflicts, running the tests in the Unity window, notes, answers to questions. Bugs, one-line repairs and number changes go to the lead of that area, too; a failed test goes back to it with the exact lines.
 - A bug that shows only in play: a child writes the measuring code, the main session runs it and sends the log back.
 - Is the only one that uses the Unity window and `Tools/live.sh`, edits the main folder `E:\Project\HeroGacha`, and pushes `main`.
 - A search or review whose answer is needed at once goes to a subagent, not to a child session.
@@ -24,7 +24,7 @@ Since 27 December 2026 (owner, after the design lead worked well: "re organzied 
 | Release lead | builds, download server, tunnel, updates; works alone | none |
 
 A lead:
-- Splits the wish, starts one worker for each task that stands alone, answers its questions, reads its diff, joins its branch into the lead's own branch, compiles outside Unity, and reports READY to the main session: one branch, one commit. It writes no code or art itself, except to solve conflicts.
+- Splits the wish, starts one worker for each task that stands alone (limits: "Starting sessions"), answers its questions, reads its diff, joins its branch into the lead's own branch, compiles outside Unity, and reports READY to the main session: one branch, one commit. It writes no code or art itself, except to solve conflicts.
 - Settles files and names with the other leads directly. A wish that touches two teams has one lead in charge; the main session says who.
 - Starts its workers itself, so that they stand under it in the list. The app cannot move a session under another one: a session that stands in the wrong place hands its work over and is closed, and the right lead starts a new one when there is work.
 - Starts a worker only when there is work, and gives a new job to a worker it still has before starting another. Models, effort and numbers: "Agent budget".
@@ -35,21 +35,46 @@ Children decide open points themselves and go on ("predict and go"). They may lo
 
 Only the main session merges into `main`, uses the Unity window, pushes and gives the order for a build. Everything under "Child sessions" counts for leads and workers alike; where it says "main session" for reports, a worker reports to its lead.
 
+## Starting sessions
+
+These limits come before every other rule about sessions.
+
+1. **Picking up starts no session.** "continue" or a new account means: read the notes, then do what the main session does itself (merge, test, notes, answers).
+2. **Start one only when the next step needs it:** product code or art that no open session can do. One at a time. The next one only when the next step needs it too.
+3. **Look first.** A session that is open, or archived and fit to reopen, gets the job by message. There is never a second lead for one area.
+4. **Always under the one who starts it.** The main session is the only top-level session: leads stand under it, workers under their lead. A tool that cannot do that starts none and does the roles itself, one after another.
+5. **Never more than:** one lead for each area, two workers in a team, and six sessions open besides the main one, leads and workers together. More needs the owner's yes.
+6. **Say it** in one line before starting: which session, for what.
+7. **Close what is finished** ("Closing a child") at once after its work is joined, and look through the list again when picking up and before starting another.
+
 ## Agent budget
 
-Decided by the owner on 27 December 2026 ("okay go for ur best suggestion. no need to look for limit reset").
+Decided by the owner on 27 December 2026. No model is named here, because models change ("just define ground rule for general logic on choosing model"). Which model stands for which tier now: [STATE.md](STATE.md), "Models now". This holds for Claude Code, Codex, Copilot and any other tool.
 
-| Who | Model | Effort |
+| Tier | What it is in the tool | For |
 | --- | --- | --- |
-| Fight team lead | Opus 5.6 (`claude-opus-5-6`): joins the most code, faults there break fights | high |
-| Interface team lead | Sonnet 5.6 (`claude-sonnet-5-6`) | medium |
-| Design team lead | Sonnet 5.6 | medium |
-| Release lead | Sonnet 5.6 | high |
-| Every worker | Sonnet 5.6 | low for texts and small fixes, medium as a rule, high for hard code; never more |
+| Strong | its most capable model for coding | hard judgement, costly mistakes |
+| Middle | its balanced everyday model | the default for almost everything |
+| Light | its cheap, fast model | mechanical work that a check can verify |
 
-- Opus 5.6 is the most a lead may get, and only the main session gives it. A lead that fails twice at the same problem gets it for that job and goes back afterwards. Workers never get it.
-- The main session's own model is the owner's choice.
+Find the tiers in the tool's own model list, never from memory, and take the newest model of a tier. A model that costs several times as much as Strong needs the owner's yes. The main session checks "Models now" when it takes over and when a list changes, and dates it.
+
+| Who | Tier | Effort |
+| --- | --- | --- |
+| Main session | Middle (the owner chooses) | medium or high |
+| Fight team lead: joins the most code, faults there break fights | Strong | high |
+| Interface team lead | Middle | medium |
+| Design team lead | Middle | medium |
+| Release lead | Middle | high |
+| Every worker | Middle; Light only if the owner allows it for that tool | low for texts and small fixes, medium as a rule, high for hard code; never more |
+
+For a new task ask four things: what does a mistake cost, would a check catch it, how unclear is it, how much must be held in mind at once. Raise the effort one step before raising the tier. If facts are missing, neither helps: give the files and notes.
+
+- Strong is the most a lead may get, and only the main session gives it. A lead that fails twice at the same problem gets it for that job and goes back afterwards. Workers never get it.
+- Nothing above high effort, and no mode that starts its own helpers.
+- A long history costs more with every turn: when the notes are true, a fresh session is cheaper. Keep a session on one model for its whole task.
 - At most two workers of a team at work at once, and a worker only when there is work. No worker for a job of a few minutes that an open one can do.
+- A tool that cannot choose a model for each session, or cannot start sessions, does the roles itself one after another, with the same notes and tests.
 - One heavy job on this PC at a time (see "The computer").
 - A plan limit is no reason to wait or to do less. It can stop everything at any moment, so the notes must always be true.
 - No money: only what the plan and free tools give. Google Flow credits: see "The designer".
@@ -75,10 +100,20 @@ The owner on 27 December 2026: "each sub member under lead should have a tempora
 
 While a task is open, everything the worker has made and knows lies where another account can take it over:
 
-- **Log:** `Teams/work/<task>.md` on the worker's branch. It is made and committed before the first change. After every step it gets one line: time, what was done, commit, result, next step. It also has what is half done right now, and in which file.
+- **Log:** `Teams/work/<task>.md` on the worker's branch. It is made and committed before the first change. Its top says where things stand (layout below) and is rewritten at every step. After every step it also gets one line: time, what was done, commit, result, next step. It also has what is half done right now, and in which file.
 - **Work:** every step is committed on the worker's branch, unfinished ones as `WIP`. Files Git does not take (large pictures, films, models, results) are copied to `D:\AnimeArt\HeroGacha\work\<task>\`, with the path in the log.
 - **Lead:** starts no worker without the name of its log in the brief, and lists each open worker with branch and log in its own note. It does not accept READY when the log is missing or old.
-- **Done:** when the lead has joined the work, the log and the temporary copy are removed. What stays true goes into the team's note first, and files that are still needed get a lasting place. Nobody removes the copy of a task that is still open, or files they did not make.
+- **Done:** when the lead has joined the work, the log and the temporary copy are removed, so old logs do not pile up; a new task gets a new log. What stays true goes into the team's note first, and files that are still needed get a lasting place. Nobody removes the copy of a task that is still open, or files they did not make.
+
+The top of every log, so that another account or tool can go on the same way (owner, 27 December 2026):
+
+```
+- **Task:** <in the owner's words>
+- **Status:** <working / waiting for ... / blocked by ... / ready>, since <date, time>
+- **Plan:** <numbered steps, done ones marked [x]>
+- **Result:** <what has come out, commit, checked how or not checked>
+- **Next step:** <a step someone else could do at once>
+```
 
 ## Picking up after a stop
 
@@ -87,7 +122,7 @@ For a new account or a new session. One request such as "continue" is enough; as
 1. Read [STATE.md](STATE.md), then this file. You are the main session now, unless your first message is a brief from another session.
 2. Compare it with what is there: `git -C E:/Project/HeroGacha status --short`, `git worktree list`, `git log --oneline -5 main`, and for each branch in STATE.md `git log --oneline main..<branch>` and `git -C <its folder> status --short`. Git wins over the note.
 3. Read each open branch's note: `git show <branch>:Teams/<team>.md`, or the file in its folder, which may be newer. Then the logs of its open workers: `Teams/work/<task>.md` on their branches.
-4. Look at the session list. Leads that are there and answer go on as they are. Leads of another account are not there: start a new one for each team with open work, with `Teams/<team>.md` and the branch in its brief. It makes its own worktree from that branch. Uncommitted work in the old folder is committed there first as `WIP`, never thrown away.
+4. Look at the session list. Leads that are there and answer go on as they are. Leads of another account are not there. Do not start them all: start one only when the next step needs it ("Starting sessions"), with `Teams/<team>.md` and the branch in its brief. It makes its own worktree from that branch. Uncommitted work in the old folder is committed there first as `WIP`, never thrown away.
 5. Make sure no old session still works on the same files.
 6. Build and test live as in "Taking over and shipping".
 7. Write the new session ids and the test result into STATE.md, go on with its first open step, and tell the owner in a few lines where things stand.

@@ -4,7 +4,7 @@ Written by the main session only, kept true all the time. Last change: 27 Decemb
 
 ## Next step
 
-1. Local `main` (`5db990c`, not pushed) holds both READY branches: interface `f483015` and fight `bf0a3c0` (leaps, cyclone, Fire Dome rule). `Lin Fast Run.fbx` is back in `Assets/Moves`. NOT tested live. Next: wait until no `blender` runs (only 1.4 GB was free), then build AGAIN, because the build ran while Unity was still compiling and did not log `run: ok, from the recording`. Then the four tests. Commit the four `.meta` files of Lin's squares, push when it passes.
+1. Local `main` (`5db990c`, not pushed) holds both READY branches: interface `f483015` and fight `bf0a3c0` (leaps, cyclone, Fire Dome rule). `Lin Fast Run.fbx` is back in `Assets/Moves`. NOT tested live. Next: wait until no `blender` runs (only 1.4 GB was free), then build AGAIN, because the build ran while Unity was still compiling and did not log `run: ok, from the recording`. Then the four tests. The Celeste staff worker (local_85b6ad3b-ec0a-49da-95af-45fa5af60dcd) starts no Blender job until the main session says the test is done: tell it. Commit the four `.meta` files of Lin's squares, push when it passes.
 2. Two lines may still be WRONG, the fight lead has them open in `Teams/fight.md`: "one between two who stand firm" and the neck angle of "run of the other heroes".
 3. A test is `bash Tools/live.sh build`, then `touch`, `demo`, `show`, `combo`; the end of `Logs/demo/progress.txt` is `--- end`. After a test that hung, compile or restart Unity first: the editor keeps old values between plays.
 4. Good: push, bring START.md and ASSETS.md up to date with the texts below, then order APK 1.3 from the release lead when both are in. Wrong: the exact lines go to the lead.
@@ -13,6 +13,16 @@ Written by the main session only, kept true all the time. Last change: 27 Decemb
 
 - `main` has version 1.2 (build 2). Game code last tested on `26fde05`: `touch` ran to the end, 326 ok, 14 WRONG. All 14 have an answer in the branches below, none is confirmed in Unity yet.
 - Nothing of the branches below was played in Unity or on the phone.
+
+## Models now
+
+Tiers and who gets which: [WORKING.md](WORKING.md), "Agent budget". Checked on 27 December 2026.
+
+| Tool | Strong | Middle | Light |
+| --- | --- | --- | --- |
+| Claude Code | Opus 5.6 (`claude-opus-5-6`) | Sonnet 5.6 (`claude-sonnet-5-6`) | not used: the owner wants children on 5.6 |
+| Codex on this PC | none in its list | none in its list | `gpt-6-luna` (set, effort medium): only small work with a clear check |
+| Copilot | not checked: read its model picker first | | |
 
 ## Teams
 
