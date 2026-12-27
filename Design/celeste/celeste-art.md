@@ -59,4 +59,4 @@ Entry for `cards` of `celeste` in `Tools/cards.py`, tried in a scratch folder, n
 
     cards=[("third", (60, 170, 1000, 1000)), ("sanctuary-square", (0, 0, 2048, 2048)), ("vow-square", (0, 0, 2048, 2048)), ("return-square", (0, 0, 2048, 2048))]
 
-`ultimate` stays on the tall `return.png`. Not seen in the running game. The originals are also in the art storage, `celeste/new`.
+`ultimate` stays on the tall `return.png`. Not seen in the running game. The same three files are in the art storage, `D:/AnimeArt/HeroGacha/celeste/new`, and in its copy on the owner's Google Drive, `HeroGacha / Art storage`; kept art no longer goes to Git.
