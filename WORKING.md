@@ -69,13 +69,24 @@ The owner on 27 December 2026: "add rule to document work as we go, so whenever 
 - Commit work in progress after every step that stands alone, and never sit on more than about 20 minutes of work. Start the message with `WIP` when it does not compile or was not checked.
 - No fact lives only in a chat, a temporary folder or a private memory. Pictures and plans others need go into the project or `D:\AnimeArt\HeroGacha`, with the path in the note. Never write keys, passwords or the secret download address into a note; name the place where they lie.
 
+### Every worker keeps a temporary work copy
+
+The owner on 27 December 2026: "each sub member under lead should have a temporary copy of their work [...] when done they can remove it. but when working, they need to log their work so if I switch account. other ppl can pick up where they left off".
+
+While a task is open, everything the worker has made and knows lies where another account can take it over:
+
+- **Log:** `Teams/work/<task>.md` on the worker's branch. It is made and committed before the first change. After every step it gets one line: time, what was done, commit, result, next step. It also has what is half done right now, and in which file.
+- **Work:** every step is committed on the worker's branch, unfinished ones as `WIP`. Files Git does not take (large pictures, films, models, results) are copied to `D:\AnimeArt\HeroGacha\work\<task>\`, with the path in the log.
+- **Lead:** starts no worker without the name of its log in the brief, and lists each open worker with branch and log in its own note. It does not accept READY when the log is missing or old.
+- **Done:** when the lead has joined the work, the log and the temporary copy are removed. What stays true goes into the team's note first, and files that are still needed get a lasting place. Nobody removes the copy of a task that is still open, or files they did not make.
+
 ## Picking up after a stop
 
 For a new account or a new session. One request such as "continue" is enough; ask the owner nothing that can be read here.
 
 1. Read [STATE.md](STATE.md), then this file. You are the main session now, unless your first message is a brief from another session.
 2. Compare it with what is there: `git -C E:/Project/HeroGacha status --short`, `git worktree list`, `git log --oneline -5 main`, and for each branch in STATE.md `git log --oneline main..<branch>` and `git -C <its folder> status --short`. Git wins over the note.
-3. Read each open branch's note: `git show <branch>:Teams/<team>.md`, or the file in its folder, which may be newer.
+3. Read each open branch's note: `git show <branch>:Teams/<team>.md`, or the file in its folder, which may be newer. Then the logs of its open workers: `Teams/work/<task>.md` on their branches.
 4. Look at the session list. Leads that are there and answer go on as they are. Leads of another account are not there: start a new one for each team with open work, with `Teams/<team>.md` and the branch in its brief. It makes its own worktree from that branch. Uncommitted work in the old folder is committed there first as `WIP`, never thrown away.
 5. Make sure no old session still works on the same files.
 6. Build and test live as in "Taking over and shipping".
