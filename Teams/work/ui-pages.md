@@ -1,6 +1,6 @@
 - **Task:** "need a help book for stuff like that. for now put class (movent logic, ...), state(combat, locked, target, ...), movement, status in it. can put more if u feel need to or redesign my suggestion as u see fit" (owner, 27 December 2026)
 - **Held by:** Claude, worker ui-pages (worktree camera-0ddf8e, branch claude/nice-lovelace-f08325), since 27 December 2026
-- **Status:** ready, since 28 December 2026
+- **Status:** standing by (owner stops all work at 06:00, 28 December 2026). Playground list: second drawings ready (interface\pictures\playground-draft2-*.png), sent to the lead; no game code for them.
 - **Plan:**
   1. [x] Merge claude/interface-e197ac, read HudPages, HudBook, HudFade, HudNews
   2. [x] Agree the format of Resources/help.txt with the lead
@@ -8,7 +8,7 @@
   4. [x] Owner's layout: "A but only 1 col", switched on
   5. [x] READY to the lead
 - **Result:** help page on. compile.sh and comments.py ok; four chapters drawn with the stand-in tool (`D:\AnimeArt\HeroGacha\work\ui-pages\help-1col-*.png`, tool in `tool\`). Not run in Unity: dragging, the mask and the fade between chapters are unseen.
-- **Next step:** lead joins; a tester runs it in Unity.
+- **Next step:** owner judges the draft2 pictures (open: Gentle Flame's place, the Poses set); only after approval build the list in HudPlay.cs. The new help/playground checks still need a Unity run.
 
 ## Log
 - 27 Dec 2026: merged interface branch (935deae), read the UI code, made this log.
