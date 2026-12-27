@@ -10,9 +10,9 @@ Lead: "Hero Gacha · Design team lead", branch `claude/lin-art-5c379c`. Area: ca
 
 | Open task | Held by | State |
 | --- | --- | --- |
-| Celestia staff never before her face, then a new film | worker `local_85b6ad3b-ec0a-49da-95af-45fa5af60dcd` | blocked: waits for the test lead's word that Blender is free; not fixed (835 of 4746 moments at last count) |
+| Celestia staff never before her face, then a new film | worker `local_85b6ad3b-ec0a-49da-95af-45fa5af60dcd` | blocked: waits for the release lead's word that the machine is free for Blender; not fixed (835 of 4746 moments at last count) |
 | Lin's run, head down | lead | merged (`2c5c9ea`), before/after picture shown to the owner; waits for the owner's judgement, then remove log and copy |
-| Six new blow poses (`PosesSkills.cs`) | worker `local_d1e4cdf2-2159-413e-82bd-9a0b2da09115` | blocked: waits for the Fight lead's commit |
+| Six new blow poses (`PosesSkills.cs`) | worker `local_d1e4cdf2-2159-413e-82bd-9a0b2da09115` | working from `2f07e6f` (log `Teams/work/poses-skills.md`); the lead tests, then the commit goes to the Fight lead |
 | Celestia's own model into the game | lead | waits for the owner's yes to the new film; steps in `Design/celeste/model/PLAN.md` on `claude/celeste-model-9471d5` (`7ce3b72`) |
 
 - Celestia's moves film of `fc07d78`: the owner judged "Fix staff first". Leggings also show through the robe slit (not chosen for fixing).
