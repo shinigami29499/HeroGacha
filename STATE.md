@@ -38,7 +38,7 @@ Closed on 27 December, work joined into the leads' branches: Celeste and effects
 
 ## Open wishes of the owner
 
-- "she still using lin model": owner chose "After staff fix": design finishes the staff, the owner sees the film, then her model goes into the game. With the design lead.
+- "she still using lin model": owner chose "After staff fix": design finishes the staff, the owner sees the film, then her model goes into the game. With the design lead. After the yes (`Design/celeste/model/PLAN.md` on `claude/celeste-model-9471d5`): export by design; `Setup.cs`, `Joints.cs`, `Fighter.cs`, `Hero.cs`, `HolyHero.cs` by the fight lead; the test lead runs it in Unity.
 - "rename: celeste -> celestia". With the interface lead in charge: the name the player reads and the notes; file and folder names stay for now.
 - "the 3rd heal basic attack of her will through a holy beam" (read as: will throw a holy beam). With the fight lead.
 - Fire effects: "I want all fire vfx better. can u cook sth like this https://www.youtube.com/shorts/T1U6ZH0RpDk like that just an example of my detail for vfx. not that I want to change our current skill". Picture of today: `D:\AnimeArt\HeroGacha\work\fire-vfx\owner-now-2026-12-27.png`. With the fight lead: one effect first, shown to the owner, then the rest.
