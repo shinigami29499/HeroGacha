@@ -4,7 +4,7 @@ Written by the main session only, kept true all the time. Last change: 27 Decemb
 
 ## Next step
 
-1. Now: `claude/interface-e197ac` (`6e51fab`) is merged into the local `main`, not pushed. Live tests run since about 15:50; results in `Logs/live-6e51fab`. Good: push. Commit the four new `.meta` files of Lin's squares with it. Leave the uncommitted files there alone (below).
+1. `claude/interface-e197ac` (`6e51fab`) is merged into the local `main`, not pushed. Live test on 27 December, 15:42 to 15:49: `touch` 335 ok, 10 WRONG, no exception; `demo`, `combo`, `show` ran through; log in `Logs/live-6e51fab`. One fault is the interface's (`hold less` is not drawn), the others went to the fight lead. Push when they are cured. Commit the four new `.meta` files of Lin's squares with it.
 2. When the Fight team lead reports READY (branch `claude/rules-30db51`): the same. The build log should say `run: ok, from the recording`.
 3. A test is `bash Tools/live.sh build`, then `touch`, `demo`, `show`, `combo`; the end of `Logs/demo/progress.txt` is `--- end`. After a test that hung, compile or restart Unity first: the editor keeps old values between plays.
 4. Good: push, bring START.md and ASSETS.md up to date with the texts below, then order APK 1.3 from the release lead when both are in. Wrong: the exact lines go to the lead.
@@ -20,7 +20,7 @@ Written by the main session only, kept true all the time. Last change: 27 Decemb
 | --- | --- | --- | --- |
 | Main | local_a4b52b19-3a37-4872-af5c-d1177acc397a | `claude/wonderful-jones-648e01` | notes, Lin's squares |
 | Fight | local_7b4b30c7-db77-4216-b75e-dca98d03b760 | `claude/rules-30db51` | do not test `1216751` (leaps stay on the ground); cured in `9a1bae0`, three cyclone checks still wrong. The next READY has this and the Fire Dome rule |
-| Interface | local_1f35bd18-1559-4f19-982d-59e2e6f09ce3 | `claude/interface-e197ac` | `6e51fab` is in the live test; `5ad3aa1` has the text of the new Fire Dome |
+| Interface | local_1f35bd18-1559-4f19-982d-59e2e6f09ce3 | `claude/interface-e197ac` | cures `hold less`; `5ad3aa1` has the text of the new Fire Dome |
 | Design | local_4f44660a-4681-4433-bb4b-5434ae25ca4d | `claude/lin-art-5c379c`, `claude/celeste-model-9471d5` (`7ce3b72`) | worker local_85b6ad3b-ec0a-49da-95af-45fa5af60dcd keeps the staff off Celeste's face; film only when Unity is free |
 | Release | local_7d82a21d-3bea-4bc0-a823-d90fd629ab12 | `claude/apk-63ff67` | READY `76a894a`: server and tunnel no longer hang on a terminal; waits for the order for 1.3 |
 
@@ -46,6 +46,7 @@ Closed on 27 December, work joined into the leads' branches: Celeste and effects
 
 ## Good to know
 
+- The general form of these working rules, without this project, lies in `E:\Project\agent-workflow` (own Git repository; not on GitHub until the owner has signed in with `gh auth login`).
 - Backup of the signing key, the address and `Assets/Moves`: `I:\My Drive\HeroGacha private`, 42 files compared on 27 December. A new PC: `RECOVERY.md`.
 - Uncommitted in the main folder and not ours to commit: `Fight.unity`, `Arena.asset`, two `loop.mp4.meta`, `ProjectSettings`, `Packages` (written by Unity and the owner's AI assistant package), `AGENTS.md`, `CLAUDE_GLOBAL.md`, `HEROGACHA_*.md`, `SESSIONS_HANDOVER.md` (older handover, replaced by this file).
 - Google Flow of the owner: Lin https://flow.google.com/project/b0e369c4-da02-4686-861a-f22f0532fd7b, Celeste https://flow.google.com/project/c134984d-1c1c-4865-9231-81080d6e3440. 245 credits left; using them needs the owner's yes.
