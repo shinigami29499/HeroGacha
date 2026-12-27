@@ -193,21 +193,21 @@ One message that starts with READY: branch, commit, what changed, what was check
 
 ## Testing
 
-The owner on 27 December 2026: "it is importance for any work to be build and tested live on start up", "each core team should have their own tester [...] if problem can affect other team they they go ask that team", "each test should only test what actually might be affected", "in this case they should book a testing session. like how realworld ppl book meeting room", and on 28 December: "for testing base on my req, u define what the best flow and apply".
+The owner on 27 December 2026: "it is importance for any work to be build and tested live on start up", "each core team should have their own tester [...] if problem can affect other team they they go ask that team", "each test should only test what actually might be affected", "in this case they should book a testing session", and on 28 December: "for testing base on my req, u define what the best flow and apply".
 
 No separate tester session. In each team the member who did not make a thing tests it; a lead with one member or none tests itself.
 
 ### The flow
 
 1. **Name what is touched:** the main change and what else uses the changed code (Graphify, below). Pick the checks from the table. Nothing else is run.
-2. **Test outside Unity first**, any time, all teams at once: `bash Tools/compile.sh`, `Tools/comments.py`, for fight rules `Tools/sim`. Do not book before these pass.
+2. **Test outside Unity first**, any time, all teams at once: `bash Tools/compile.sh`, `Tools/comments.py`, for fight rules `Tools/sim`. Do not join the queue before these pass.
 3. **Another team's area touched?** The lead asks that team's lead now, not after a fail.
-4. **Book the Unity window** with the release lead: team, commit (with `main` already merged in), checks, minutes.
-5. **In the booking:** the game starts, then the picked checks. Read the log, not the exit code; look at the pictures. No repair work: on a fail give the window back.
+4. **Join the queue for the Unity window** with the release lead, only when the commit is ready to run (with `main` already merged in): team, commit, checks.
+5. **In its turn:** the game starts, then the picked checks. Read the log, not the exit code; look at the pictures. No repair work: on a fail give the window back.
 6. **Pass** means: the change's own checks pass, no exception, and no `WRONG` line that the last pushed build did not have. The release lead keeps that list in `Teams/release.md`.
 7. **Fail:** fix in the team, then run again only what failed and what the fix touches.
 8. **READY** to the release lead: commit, checks run with results, what was not tested.
-9. **Release lead:** joins the READY commits, one run for the whole batch (start, then the checks of the areas in it; all four only when shared core changed). A fail goes to its team; if one branch keeps the batch failing, it comes out and the rest ships. A pass is pushed and shipped.
+9. **Release lead:** it does not test features again. It only checks that different work runs together: join the READY commits, build, start, one fight with no exception, and checks only where two branches meet in the same code; all four only when shared core changed. A single branch that already holds the latest `main` and was tested by its team needs no second run: build, start, push. A fail goes to its team; if one branch keeps the batch failing, it comes out and the rest ships.
 
 ### What to run
 
@@ -220,13 +220,15 @@ No separate tester session. In each team the member who did not make a thing tes
 | builds, server, updates | the build and that part; no fight checks |
 | shared core: code every fighter or screen runs on | all four (`touch`, `demo`, `show`, `combo`) |
 
-`touch` cannot yet run in parts, so run it only when fight code changed.
+Never the whole `touch` for a small change: name the parts the change can break, the changed one and whatever may get worse from it: `bash Tools/live.sh touch <part>,<part>` (an unknown name lists the parts). The whole of it only for shared core. Until this partial run is in `main` (first in the queue, owner: "okay prio apply that rule first"), run `touch` only when fight code changed.
 
 ### The window
 
-One Unity window on this PC (our own set-up, not a limit of Unity), so one booking at a time. The release lead keeps the booking list in `Teams/release.md` (who, from, how long, done), answers with the start time and tells the next one when the window is free. Done early or running over: say so at once. A booking not used when its turn comes goes to the next.
+One Unity window on this PC (our own set-up, not a limit of Unity), so one team at a time. **A queue, not time slots** (owner, 28 December 2026: "it not like book a time slot. it should be book the order to use the 1 unity slot to test. when that one done then call next one"). The release lead keeps the queue in `Teams/release.md` (order, team, commit, done) and calls the first at once when the window is free. The one in the window says "done" as soon as it is, pass or fail, and the release lead calls the next in the same turn. A team that is not ready when called, or does not answer, loses its place to the next and joins again.
 
-- The one booked makes the main folder `git checkout -B unity-turn main`, merges its commit there, builds and tests, then `git checkout main` and tells the release lead. Files already uncommitted there stay untouched. New `.meta` files Unity wrote are committed on `unity-turn` and taken into the team's branch.
+**Combine runs that overlap** (owner, 28 December 2026: yes to combining, "to prevent duplicated test func on 2 team"). When teams waiting in the queue need the same check, the release lead joins their ready commits and they are tested in one turn: each needed check once, each team reads its own lines. A combined pass also counts as the check that the work runs together, so it can ship at once. A fail with no clear owner: split them and run again one by one. Teams with no check in common take their own turns.
+
+- The one called makes the main folder `git checkout -B unity-turn main`, merges its commit there, builds and tests, then `git checkout main` and tells the release lead. Files already uncommitted there stay untouched. New `.meta` files Unity wrote are committed on `unity-turn` and taken into the team's branch.
 - While the main folder is not on `main`, nobody joins anything into `main`; the main session waits with its notes.
 
 **Finding what a change touches: Graphify** (owner's yes, 28 December 2026; installed on this PC). In your own folder: `GRAPHIFY_NO_AUTO_REFRESH=1 graphify update .` (about 10 seconds, reads code on this PC, no model, no plan use), then `graphify callers <Name>` or `graphify affected "<file>::<Name>"`. Its folder `graphify-out/` stays out of Git. It does not see scenes, prefabs or shaders, and can miss calls: a help, not proof. Do not run `graphify install` (it adds instructions of its own) and do not let it read documents or pictures (that uses the model) without the owner's yes.
@@ -239,7 +241,7 @@ This is the release lead's work.
 - It checks only that the teams' work runs together. A team's work without its own test result goes back.
 
 1. Merge the tested READY commits into the main folder, build.
-2. On exactly that state: the game starts and a fight runs without an exception, then the checks of the areas in the batch ("Testing"). All four only when the batch changes shared core.
+2. Run only what step 9 of "Testing" asks for, on exactly that state.
 3. A fail: send the exact lines to the lead of the area. If one branch keeps the set failing, take it out and ship the rest.
 4. A pass: commit, push `main`, update START.md, leave the game running for the owner.
 5. Never let finished work wait; look at every lead's last report now and then, messages can get lost.
