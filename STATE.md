@@ -46,6 +46,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- 28 December: "Name the main session to its correct job. Try create 1 child session from it as example pl" (done: sessions are named "Hero Gacha · Main session" and "Hero Gacha · <team> lead"; example child, read-only check of old work folders, Orca task `task_4b4e4b71f0fb`: close it after its report).
 - 28 December, main session in Orca: "start building work env first like the child session and stuff then report back" (done: four leads stand by). "There is an open Saga: Path to origin. In the mean while u close them up. No not just the child session" (not done: the request was held between the sessions; the owner has the text to paste there). "U need to apply the work flow as every body else" (the main session follows these rules like any lead).
 - 28 December, 05:30: "on session restart. start doing task. stop doing task at 6:00am . logur work publish apk and stand by for further instruction". After 6:00: logs written, APK out, no new work until the owner says.
 - (picture) "lin model fix. this is more like good posture for boxing also apply to her running motion as well . also I want current detoild of her model to be slightlt smaller and have more curveness". Picture: `D:\AnimeArt\HeroGacha\work\lin-posture\boxing-guard-2026-12-28.webp`. With the design lead.
