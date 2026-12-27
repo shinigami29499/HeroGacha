@@ -50,3 +50,7 @@ The owner's words for it: "Fix staff first". Film render only when Unity is free
 ## New wish: Lin's run, head down
 
 Owner: "fix lin running motion. head tit down a bit like a boxing master. need to kee head down". Photo (posture example only, never into Git or game): `D:\AnimeArt\HeroGacha\work\lin-run\owner-head-down-2026-12-27.png`. Lin only, chin tucked, eyes on the enemy, no bobbing. Done by worker `local_d1e4cdf2-2159-413e-82bd-9a0b2da09115`: commit `2c5c9ea` on `claude/dazzling-noyce-362a2c` (log `Teams/work/lin-run.md`), sent to Fight lead (merge), test lead (Unity check, film for owner) and main. Waits: Unity check, owner's judgement; then remove log and copy, close worker.
+
+## New wish: two basic attacks and one animation per skill (design in charge)
+
+Owner: "each model should have . 2 basic attack animation. which both should share same keyfram timmer (like lin for now) each other skill should have 1 animation". Both basics of a hero share wind-up, hit and recovery times. Step 1: table by worker `local_d1e4cdf2-2159-413e-82bd-9a0b2da09115` (`Teams/work/move-table.md` on its branch). Files and order to settle with the Fight lead (asked). Own key poses need no yes; new recordings need the owner's yes before download. Films to the owner before done; then READY to test lead, tell main.
