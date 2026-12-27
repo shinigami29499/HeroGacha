@@ -207,7 +207,7 @@ No separate tester session. In each team the member who did not make a thing tes
 6. **Pass** means: the change's own checks pass, no exception, and no `WRONG` line that the last pushed build did not have. The release lead keeps that list in `Teams/release.md`.
 7. **Fail:** fix in the team, then run again only what failed and what the fix touches.
 8. **READY** to the release lead: commit, checks run with results, what was not tested.
-9. **Release lead:** joins the READY commits, one run for the whole batch (start, then the checks of the areas in it; all four only when shared core changed). A fail goes to its team; if one branch keeps the batch failing, it comes out and the rest ships. A pass is pushed and shipped.
+9. **Release lead:** it does not test features again. It only checks that different work runs together: join the READY commits, build, start, one fight with no exception, and checks only where two branches meet in the same code; all four only when shared core changed. A single branch that already holds the latest `main` and was tested by its team needs no second run: build, start, push. A fail goes to its team; if one branch keeps the batch failing, it comes out and the rest ships.
 
 ### What to run
 
@@ -239,7 +239,7 @@ This is the release lead's work.
 - It checks only that the teams' work runs together. A team's work without its own test result goes back.
 
 1. Merge the tested READY commits into the main folder, build.
-2. On exactly that state: the game starts and a fight runs without an exception, then the checks of the areas in the batch ("Testing"). All four only when the batch changes shared core.
+2. Run only what step 9 of "Testing" asks for, on exactly that state.
 3. A fail: send the exact lines to the lead of the area. If one branch keeps the set failing, take it out and ship the rest.
 4. A pass: commit, push `main`, update START.md, leave the game running for the owner.
 5. Never let finished work wait; look at every lead's last report now and then, messages can get lost.
