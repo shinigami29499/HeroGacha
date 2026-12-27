@@ -38,6 +38,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- Knock and stun rules (six reactions, two immunities, gaps to close): [Design/REACTIONS.md](Design/REACTIONS.md). With the fight lead.
 - "return to light, the reviving need to channel longer 1s fix problem the the model fly too high above ground. hero landing need to last longer. some hero will have diff reviving animation, but time added up should be around 0.75 for landing all her defensive trigger skill. sangutay, unbroken vow will knock away enemy when triggered". With the fight lead.
 - "lin move. punch chain and kck chain -> fall under rising flame skill. should have same total time to finish animation, same damage. randomzied when doing rising flame. each movement keyframe should be same, so when being interrupt or attack would not cause balance, flying nee is animation for dash". With the fight lead.
 - "added lin ground marker for pull up phase. add small pull up aoe add aoe type: small, med, large". With the fight lead.
