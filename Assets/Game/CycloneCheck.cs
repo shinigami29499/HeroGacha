@@ -26,7 +26,7 @@ public static class CycloneCheck
                 Hero hero = Hero.Team.Find(h => h.job == Job.Warrior && h.Alive && !h.Casting && !h.Stunned && !h.Carried); if (!hero) continue;
                 hero.Put(new Vector3(0, 0, .3f)); int n2 = 0; foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) { float a = n2++ * 2.4f; x.Put(new Vector3(Mathf.Cos(a), 0, .3f + Mathf.Sin(a)) * 1); }
                 hero.Show(5); if (hero.Leapt < 0) continue; float high = 0; for (float from = Time.time; hero.Leapt >= 0 && hero.Leapt < .65f && Time.time - from < 4;) { Nurse(); yield return End; } foreach (var f in Fighter.All) if (f is Foe) high = Mathf.Max(high, f.Aloft); if (high < .5f) continue;
-                if (dies) hero.Leave(0); else hero.Stagger(Vector3.zero, 1.2f); if (dies ? hero.Alive : !hero.Stunned) continue;
+                if (dies) hero.Leave(0); else hero.Fresh().Stagger(Vector3.zero, 1.2f); if (dies ? hero.Alive : !hero.Stunned) continue;
                 for (float from = Time.time; Time.time - from < 1;) { foreach (var f in Fighter.All) if (f != hero) f.Leave(1); yield return End; }
                 float up = 0; bool held = false; foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) { up = Mathf.Max(up, x.Aloft); held |= x.Swept; }
                 said = $"they hang {high:0.00} m up, a second later {up:0.00} {Say(up < Kicks && !held)}";

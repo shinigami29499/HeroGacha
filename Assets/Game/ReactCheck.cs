@@ -19,15 +19,14 @@ public static class ReactCheck
             string who = side == 0 ? "hero" : "enemy";
             foreach (var what in new[] { Reaction.Push, Reaction.Pull, Reaction.Throw, Reaction.Launch, Reaction.Slam, Reaction.None }) for (int stun = what == Reaction.None ? 1 : 0; stun < 2; stun++)
             {
-                yield return Find(side == 0); if (!x) { log.WriteLine($"reactions, {who}: nobody free, not judged"); continue; }
-                float far = what switch { Reaction.Push or Reaction.Pull => .8f, Reaction.Throw => 1.7f, _ => 0 }; x.React(what, way * far, stun == 1); yield return Watch(stun == 1 ? 5 : 3);
+                float far = what switch { Reaction.Push or Reaction.Pull => .8f, Reaction.Throw => 1.7f, _ => 0 }; s.struck = true; for (int tries = 0; tries < 5 && s.struck; tries++) { yield return Find(side == 0); if (!x) continue; x.React(what, way * far, stun == 1); yield return Watch(stun == 1 ? 5 : 3); } if (!x || s.struck) { log.WriteLine($"reactions, {who}, {what}: nobody free, not judged"); continue; }
                 bool lies = what is Reaction.Throw or Reaction.Slam, good = s.down == lies && (far == 0 ? Mathf.Abs(s.way) < .25f : s.way > far * .6f && s.way < far * 1.35f) && (what == Reaction.Launch ? s.high is > .25f and < .6f : s.high < .30f) && s.dizzy == (stun == 1); if (what == Reaction.Slam) good &= s.lain < .26f; if (stun == 1) good &= s.stunned - s.stop is > Held - .08f and < Held + .08f;
                 log.WriteLine($"reactions, {who}, {(what == Reaction.None ? "Stun" : what + (stun == 1 ? " and Stun" : ""))}: {s.way:0.00} m of {far:0.0}, up to {s.high:0.00} m high, {(s.down ? $"lies after {s.lain:0.00} s" : "stays on the feet")}{(stun == 1 ? $", stunned {s.stunned - s.stop:0.00} s from coming to rest" : "")}, acts again after {s.free:0.00} s {Say(good && s.free > 0)}");
             }
             // The owner's example: knocked away and stunned, once immune to the stun, once to the Move, once to both.
             for (int k = 0; k < 3; k++)
             {
-                yield return Find(side == 0); if (!x) continue; bool move = k > 0, clear = k != 1; x.Resist(move, clear, 4); x.React(Reaction.Throw, way * 1.7f, true); yield return Watch(4); x.Resist(true, true, 0);
+                bool move = k > 0, clear = k != 1; s.struck = true; for (int tries = 0; tries < 5 && s.struck; tries++) { yield return Find(side == 0); if (!x) continue; x.Resist(move, clear, 4); x.React(Reaction.Throw, way * 1.7f, true); yield return Watch(4); x.Resist(true, true, 0); } if (!x || s.struck) continue;
                 log.WriteLine($"reactions, {who}, Throw and Stun, immune to {(k == 0 ? "Stun" : k == 1 ? "Move" : "both")}: {(s.down ? "thrown" : "not thrown")}, {(s.dizzy ? "stunned" : "not stunned")}, {s.way:0.00} m {Say(s.down == !move && s.dizzy == !clear && (move ? Mathf.Abs(s.way) < (clear ? .7f : .25f) : s.way > 1))}");
             }
             // No stun without end: a second one in the middle of the first changes nothing, one right after it neither, one after the breath counts.
@@ -43,8 +42,12 @@ public static class ReactCheck
                 bool lay = x.Downed; var at = Flat(x.transform.position); bool moved = x.React(Reaction.Throw, way * 1.7f), dazed = x.React(Reaction.Throw, way * 1.7f, true) && x.Dizzy; yield return Pass(.25f); log.WriteLine($"reactions, {who}, in the flight of a Throw: no Push {Say(!weaker)}, no Launch {Say(!up)}, a Slam {Say(slam && lay)}; lying: not moved {Say(!moved && (Flat(x.transform.position) - at).magnitude < .1f)}, but stunned {Say(dazed)}"); yield return Pass(2.6f);
             }
         }
-        Foe giant = null; Arena.Jump(5); for (float t = 0; t < 8 && !giant; t += Time.deltaTime) { foreach (var f in Fighter.All) if (f is Foe { Giant: true, Alive: true, Stunned: false, Safe: false } g && Mathf.Abs(g.transform.position.x) < 6) giant = g; Nurse(); yield return null; }
-        if (!giant) log.WriteLine("reactions, giant: none on the court, not judged"); else { x = giant; giant.Resist(false, false, 0); giant.React(Reaction.Throw, way * 1.7f, true); yield return Watch(3); log.WriteLine($"reactions, giant, Throw and Stun: only pushed {s.way:0.00} m {Say(!s.down && s.way < .9f)}, stunned {Say(s.dizzy)}"); }
+        // Not every round has a giant: one is made of a usual enemy, as Arena.Send does.
+        yield return Find(false); if (x is Foe giant)
+        {
+            giant.Giant = true; giant.transform.localScale = Vector3.one * 1.45f; yield return Pass(.1f); giant.React(Reaction.Throw, way * 1.7f, true); yield return Watch(3); log.WriteLine($"reactions, giant, Throw and Stun: only pushed {s.way:0.00} m {Say(!s.down && s.way is > .2f and < .9f)}, stunned {Say(s.dizzy)}");
+            yield return Pass(1.2f); giant.React(Reaction.Slam, default); yield return Watch(2); log.WriteLine($"reactions, giant, Slam: stays on the feet {Say(!s.down)}"); giant.Giant = false; giant.transform.localScale = Vector3.one;
+        }
         Hero.Auto = auto; Hero.Plain = plain; Weather.Set(sky);
 
         void Nurse() { foreach (var f in Fighter.All) f.Leave(1); }
@@ -58,12 +61,13 @@ public static class ReactCheck
         }
         IEnumerator Watch(float most)
         {
-            s = default; var from = Flat(x.transform.position); float t = 0; bool ended = false; s.lain = -1;
+            s = default; var from = Flat(x.transform.position); float t = 0; bool ended = false; s.lain = -1; var landed = Fighter.Landed; Fighter.Landed = (of, by, blow) => { landed?.Invoke(of, by, blow); if (of == x) s.struck = true; };          // somebody else came in between
             while (t < most && x && x.Alive && !ended)
             {
                 Nurse(); Room(); yield return null; t += Time.deltaTime; if (x.Stunned || t < .1f) s.way = Vector3.Dot(Flat(x.transform.position) - from, way); s.high = Mathf.Max(s.high, x.transform.position.y, x.Aloft); s.dizzy |= x.Dizzy; if (x.Downed && !s.down) { s.down = true; s.lain = t; s.stop = t; } if (x.transform.position.y > .06f) s.stop = t; if (x.Dizzy) s.stunned = t;
                 if (!x.Stunned && t > .1f) { ended = true; s.free = t; }
             }
+            Fighter.Landed = landed;
         }
     }
 }

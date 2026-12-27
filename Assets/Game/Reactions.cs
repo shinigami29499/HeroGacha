@@ -26,6 +26,8 @@ public partial class Fighter
     Reaction Moving => tossed > 0 && !throwing ? Reaction.Slam : flying && bounced ? Reaction.Launch : Airborne ? Reaction.Throw : Reaction.None;
     bool throwing;                         // the flight of Toss goes somewhere; false: it is a Slam
 
+    /// <summary>Only for checks: without the breath of an earlier stun.</summary>
+    public Fighter Fresh() { breath = 0; return this; }
     /// <summary>Only for checks: every reaction that was asked for, and what of it happened.</summary>
     public static System.Action<Fighter, Reaction, bool, Reaction, bool> Reacted;
 

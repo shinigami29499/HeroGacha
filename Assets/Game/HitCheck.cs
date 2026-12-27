@@ -111,7 +111,7 @@ public static class HitCheck
                 if (on is Ranked free)
                 {
                     var mid = Hero.One ? Hero.One.transform.position : Vector3.zero; Vector3 best = on.transform.position; float room = -1; for (float x = -3; x <= 3; x += .5f) for (float z = -.5f; z <= 2; z += .5f) { var p = new Vector3(Mathf.Clamp(mid.x + x, 1 - Fighter.Edge, Fighter.Edge - 1), 0, z); var there = Camera.main.WorldToViewportPoint(p); if (there.x is < .2f or > .8f || there.y is < .35f or > .75f) continue; float near = 99; foreach (var f in Fighter.All) if (f != on) near = Mathf.Min(near, (f.transform.position - p).magnitude); if (near > room) { room = near; best = p; } }
-                    on.Leave(1); on.Stagger(Vector3.zero, 1); free.Put(best); for (int i = 0; i < 12; i++) { foreach (var f in Fighter.All) f.Leave(1); yield return null; }
+                    on.Leave(1); on.Fresh().Stagger(Vector3.zero, 1); free.Put(best); for (int i = 0; i < 12; i++) { foreach (var f in Fighter.All) f.Leave(1); yield return null; }
                 }
                 stands = on && on.Alive && seen(on) && other && other.Alive;          // the camera may have gone on, or he fell to a blow that was on its way
             }
