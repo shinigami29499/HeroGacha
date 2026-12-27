@@ -1,6 +1,13 @@
 # Release lead
 
-Note of 27 December 2026, 15:46. Area: builds, download server, tunnel, updates. Works alone, reports to the main session. Branch `claude/apk-63ff67`, worktree `.claude/worktrees/apk-63ff67`.
+Held by: local_7d82a21d-3bea-4bc0-a823-d90fd629ab12 (Claude Code, Release lead, the id as in `STATE.md`), since 27 December 2026; the same session since it started as `apk`.
+
+| Open task | Holder | Branch | Log | Status |
+| --- | --- | --- | --- | --- |
+| Release 1.3, then every finished feature | Release lead | `claude/apk-63ff67` | this note | waits: the live tests do not pass yet |
+| Server started by Explorer (`76a894a`) and the notes since `a5d7aaa` into `main` | Release lead, joined by the test lead | `claude/apk-63ff67` | this note | READY, not in `main` |
+
+Note of 27 December 2026, 23:35. Area: builds, download server, tunnel, updates. Works alone, reports to the main session. Branch `claude/apk-63ff67`, worktree `.claude/worktrees/apk-63ff67`.
 
 ## Standing rule: ship every finished feature (27 December 2026)
 
@@ -29,7 +36,8 @@ In `main` up to `2e34f1a`. Not in `main` yet: `a5d7aaa`, `ae5b441`, `76a894a` (s
 
 ## State now
 
-- Server and tunnel run. `server.ps1 start` has Windows Explorer start them (`run.lnk` in the release folder), so they no longer hang on a terminal of the app. Before that they ended twice with the terminal that started them.
+- At 23:35 `server.ps1 status`: server runs, tunnel runs, starts with Windows.
+- `server.ps1 start` has Windows Explorer start them (`run.lnk` in the release folder), so they no longer hang on a terminal of the app. Before that they ended twice with the terminal that started them.
 - Checked: both stayed on after the app terminal tab that asked for them was closed; after `stop`, opening the Startup shortcut through Explorer brought both up (`start.log`); the outside test with a stand-in file passed again, and the file is removed.
 - Nothing is published: `E:\Project\HeroGacha-Releases` holds no APK and no `android.json`. Keep it so until 1.3 (only a build that was released goes there).
 - Last delivered version: 1.2 (`version.json`), without any address inside.
