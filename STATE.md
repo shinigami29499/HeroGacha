@@ -38,6 +38,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- "also team lead need to take more responsible. don't ask my perms for obvious stuff anymore. like no need to ask me to create a member for their task". Done in the rules.
 - "each core team should have their own tester, like a main tester team should only test for compatibily (this could even fall into realease apk team) like if problem can affect other team they they go ask that team". Done in the rules.
 - "i see some team leader is doing too much without assignig task to their member": fight and interface leads told to put up cards for two standing workers each; the owner clicks them in the lead's session.
 - Standing rule: ship an APK for every completed, tested feature, never asking (WORKING.md, "Taking over and shipping"). Nothing has shipped since 1.2: the tests still fail.
