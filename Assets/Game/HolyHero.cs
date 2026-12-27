@@ -78,11 +78,11 @@ public partial class Hero
         Bolts++; var s = Strong(new Strike { damage = Kit.shot, freeze = .05f, push = 1.6f, weight = 0, kind = Texts.Kind.Holy });
         Holy.Shoot(Holy.Lantern(this), foe, f => { if (this && f && f.Alive) f.Hurt(this, s, f.Drawn + Vector3.up * .72f); }); Gleam();
     }
-    /// <summary>To be called with every plain attack, from afar or by hand: each third one sends a small light to the ally with the least health.</summary>
+    /// <summary>To be called with every plain attack, from afar or by hand: each third one also throws a holy beam to the ally with the least health.</summary>
     void Gleam()
     {
         if (!Healer || Plain || !Rules.Attack()) return; Thirds++;
-        Holy.Third(Holy.Lantern(this), Celeste.Weakest(this), f => { if (f && f.Alive) ((Hero)f).Heal(f.maxHealth * Celeste.Third); });
+        Holy.Third(this, Celeste.Weakest(this), f => { if (f && f.Alive) ((Hero)f).Heal(f.maxHealth * Celeste.Third); });
     }
 
     // ---------------------------------------------------------------- Sanctuary

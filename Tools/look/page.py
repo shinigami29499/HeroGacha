@@ -13,12 +13,15 @@ def glsl(s):
 noise, ink, lava = glsl(read('Noise.hlsl')), glsl(read('Ink.hlsl')), glsl(read('Lava.hlsl'))
 fire = read('Fire.shader'); flow = glsl(re.search(r'float Flow[^\n]*', fire)[0]); fire = glsl(fire[fire.index('half4 frag'):fire.index('ENDHLSL')]).replace(': SV_Target', '')
 thread = read('Resources/Thread.shader'); thread = glsl(thread[thread.index('// BEGIN PAINT'):thread.index('// END PAINT')])
+holy = read('Resources/Holy.shader'); holy = holy[holy.index('float4 _Air;'):holy.index('ENDHLSL')]; holy = re.sub(r'\n\s*struct A [^\n]*|\n\s*struct V [^\n]*|\n\s*V vert[^\n]*', '', holy); holy = glsl(holy).replace(': SV_Target', '').replace('uniform', '').replace('vec4 _Air;', 'const vec4 _Air = vec4(0.0);').replace('mix(c, 1.0, _Impact)', 'c')
 head = '''#version 300 es
 precision highp float; uniform float T; uniform vec4 S; in vec2 uv, a, b; in vec4 c; in float high; out vec4 o;
 float saturate(float x) { return clamp(x, 0.0, 1.0); } vec2 saturate(vec2 x) { return clamp(x, 0.0, 1.0); } vec3 saturate(vec3 x) { return clamp(x, 0.0, 1.0); }
 '''
 old = head + noise + lava + ink + flow + 'struct V { vec2 uv; vec2 l; vec4 c; float high; };' + fire + 'void main() { o = frag(V(uv, a, c, high)); }'
 new = head + noise + thread + 'void main() { o = Paint(uv, vec4(a, b), c); }'
+lit = head + 'void sincos(float a, out float s, out float c) { s = sin(a); c = cos(a); }\n' + noise + ink + 'struct V { vec2 a; vec4 b; vec2 what; float high; };' + holy + 'void main() { o = frag(V(uv, vec4(b, c.xy), a, high)); }'
+if len(sys.argv) > 4: old = new = lit          # her light, not fire
 b64 = lambda f: base64.b64encode(open(f, 'rb').read()).decode()
 page = open(here + '/page.html', encoding='utf8').read()
 for k, v in (('@OLD@', old), ('@NEW@', new), ('@FRAMES@', b64(sys.argv[1])), ('@PICTURE@', b64(sys.argv[2]))): page = page.replace(k, v)
