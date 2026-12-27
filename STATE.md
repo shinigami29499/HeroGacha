@@ -38,6 +38,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- "remove counter text when counter is triggered" (the word "Counter" over the fighter). With the fight lead.
 - "add ui glorassy for skill tooltips" (glassy look, skill tooltips only). With the interface lead; drawing first.
 - "lin ulti update ground mark should have 2 area .cradle area (take more damage) get knocked down outer are will take less dmage and get knocked away" (cradle read as central). With the fight lead.
 - "counter should be triggered by projectile only when the enemy is in hit range". With the fight lead.
@@ -57,6 +58,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Waiting for the owner
 
+- Glassy skill tooltip: version A (dark) or B (white), drawings with the interface lead.
 - Small hero card without the number: version A, B or C (pictures with the interface lead).
 - Celestia staff worker: a yes for its Blender runs, in its session.
 - Nothing right now. Celestia's film comes when the staff is fixed.
