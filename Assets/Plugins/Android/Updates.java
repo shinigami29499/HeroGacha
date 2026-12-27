@@ -52,6 +52,10 @@ public final class Updates {
     private static volatile long loaded;
     private static volatile String trouble = "";
     private static volatile Note note;
+    /** The questions are counted, so that Updates.cs knows when its own has its answer. */
+    private static int asks;
+    private static volatile int answers;
+    private static volatile boolean reached;
 
     private static final class Note {
         int build;
@@ -73,24 +77,34 @@ public final class Updates {
     public static String name() { Note n = note; return n == null ? "" : n.name; }
     public static String news() { Note n = note; return n == null ? "" : n.news; }
 
-    /** Quiet: whatever goes wrong here, the player hears nothing of it. */
-    public static void ask(Activity activity) {
+    public static int answers() { return answers; }
+    public static boolean reached() { return reached; }
+
+    /** Whatever goes wrong here only shows in reached(): Updates.cs says it if the player has asked. Returns the number of this question. */
+    public static int ask(Activity activity) {
         Context context = activity.getApplicationContext();
+        int number = ++asks;
         worker.execute(() -> {
-            if (step == LOADING) return;
+            boolean got = step == LOADING;
             try {
+                if (got) return;
                 Note found = read(context);
                 boolean newer = found.build > ownBuild(context);
                 File ready = newer ? file(context, found.build) : null;
                 // What is left of an update that was installed, or of an older one that never was.
                 for (File old : files(context)) if (!old.equals(ready)) old.delete();
+                got = true;
                 if (!newer) { step = NONE; note = null; return; }
                 note = found;
                 step = ready.exists() && fits(context, ready, found) ? READY : OFFER;
             } catch (Trouble | IOException | JSONException | RuntimeException exception) {
                 // No connection, or the server is off. An offer that is already there stays.
+            } finally {
+                reached = got;
+                answers = number;
             }
         });
+        return number;
     }
 
     public static void load(Activity activity) {
@@ -171,7 +185,7 @@ public final class Updates {
         HttpURLConnection connection = (HttpURLConnection) new URL(address).openConnection();
         connection.setInstanceFollowRedirects(false);
         connection.setUseCaches(false);
-        connection.setConnectTimeout(15_000);
+        connection.setConnectTimeout(10_000);
         connection.setReadTimeout(30_000);
         // Without this Android asks for a packed answer and the size is unknown.
         connection.setRequestProperty("Accept-Encoding", "identity");
