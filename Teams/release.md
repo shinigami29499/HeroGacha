@@ -24,7 +24,7 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | before the queue | Test lead | `11caecd`: touch, demo, combo, show | yes, handed over 00:35 |
 | priority | Release lead | `0642bbc`, `touch` in parts | passed 01:23, in local `main`, not pushed |
 | combined | Interface `db2b0fc` + fight `5318bb2` | `touch` parts, demo, combo, show; unity-turn `4a48a1c`, logs `Logs\live-4a48a1c` | **failed** 01:40, not joined |
-| 1 | Interface | `e66a22c`: `touch "buttons and menus"`, then the screens | called 01:42, waits for `blender.exe` to end |
+| 1 | Interface | `6ce20c9`: `touch "buttons and menus"`, then the screens | called 01:42, waits for `blender.exe` to end |
 | 2 | Design | `dcbd946`, pose pictures, temporary shot routine, never joined | called 28 December; starts when its own Blender run ends or is stopped |
 
 Fight and interface fix and join the queue again.
