@@ -18,20 +18,20 @@ public static class Look
         t.GetMethod("Clear",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,null);
     }
     static int bad;
-    // The holy beam of Celeste's third attack from one place to another; before it the small light that flew there. Same shader, so both sides use it.
+    // The heals of Celestia: left the one of every third attack, right the one of Return to Light on somebody who stands; with 'call' left her call and right the way of the one who comes back.
     static void Holy(BinaryWriter w)
     {
         int n=HolyArt.Bake();w.Write(HolyArt.Count);w.Write(n);for(int i=0;i<HolyArt.Count;i++){var p=HolyArt.Points[i];float[] f={p.at.x,p.at.y,p.at.z,p.a.x,p.a.y,p.a.z,p.a.w,p.b.x,p.b.y,p.b.z,p.b.w,0,0};foreach(var x in f){if(float.IsNaN(x)||float.IsInfinity(x))bad++;w.Write(x);}}for(int i=0;i<n;i++)w.Write(HolyArt.Order[i]);HolyArt.Clear();
     }
-    static void Beam(string file)
+    static void Beam(string file,bool call)
     {
-        const int fps=30;int frames=48;using var w=new BinaryWriter(File.Create(file));w.Write(frames);w.Write(fps);Vector3 her=new(-2.6f,1.0f,.5f),ally=new(1.6f,0,-.6f),up=Vector3.up,near=FollowCam.Near;HolyArt.Near=near;HolyArt.Up=FollowCam.View*Vector3.up;const float own=11.3f,was=.55f;
-        for(int i=0;i<frames;i++){float t=i/(float)fps;for(int k=0;k<2;k++){float lands=k==0?was:HolyArt.RayLands;HolyArt.Clear();if(k==0){if(t<was)HolyArt.Mote(her,ally+up*.80f+near*.38f,own,t/was);}else HolyArt.Ray(her,ally+up*.72f,own,t);if(t>=lands)HolyArt.Flower(ally+up*.80f+near*.38f,(near+up*.5f).normalized,.46f,own,(t-lands)/1.05f);HolyArt.Shine(ally,own,t-lands+HolyArt.ShineLead);Holy(w);}}
+        const int fps=30;int frames=call?90:48;using var w=new BinaryWriter(File.Create(file));w.Write(frames);w.Write(fps);Vector3 at=new(1.6f,0,-.6f),up=Vector3.up;HolyArt.Near=FollowCam.Near;HolyArt.Up=FollowCam.View*Vector3.up;const float own=11.3f;
+        for(int i=0;i<frames;i++){float t=i/(float)fps;for(int k=0;k<2;k++){HolyArt.Clear();if(!call)HolyArt.Heal(at,own,t,k==1);else if(k==0)HolyArt.Call(at,at+up*1.5f,own,t,1.55f);else HolyArt.Return(at,at+up*(.5f+HolyArt.Height(t)),own,t);Holy(w);}}
         if(bad>0)Console.WriteLine($"WRONG: {bad} values are no numbers");
     }
     static void Main(string[] a)
     {
-        if(a[1]=="beam"){Beam(a[0]);return;}
+        if(a[1] is "beam" or "call"){Beam(a[0],a[1]=="call");return;}
         float leap=float.Parse(a[1],System.Globalization.CultureInfo.InvariantCulture);bool cut=a.Length>2&&a[2]=="cut";const int fps=30;int frames=(int)((leap+.7f)*fps);using var w=new BinaryWriter(File.Create(a[0]));w.Write(frames);w.Write(fps);
         typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Skin());var now=new Whirl();var old=new WhirlOld();var who=new Fighter();UnityEngine.Random.R=new System.Random(5);
         for(int i=0;i<frames;i++)

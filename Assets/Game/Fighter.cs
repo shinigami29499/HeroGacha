@@ -729,6 +729,7 @@ public partial class Fighter : MonoBehaviour
                 // The step was measured when the blow began. If the other has come closer since, it ends in front of the body: nobody runs through it and strikes the air behind.
                 if (target && !Leaps && Flat(target.transform.position - transform.position) is var gap && Vector3.Dot(gap, Aim) is > 0 and var ahead && gap.magnitude < 3 && Vector3.Dot(walk, Aim) * dt is > 0 and var go_) walk *= Mathf.Clamp01(Mathf.Max(0, ahead - (target.Rim > 0 ? target.Rim : target.Firm ? Stone : Skin)) / go_);
                 bool flies = Leaps; if (flies) { walk = Glide(raised / strike.windup, dt); if (!skipped) clock = Mathf.Min(clock, move.impact - Ahead); }          // however short the recording is, she lands at the end of the leap
+                if (!skipped && !strike.flow) clock = Mathf.Min(clock, move.impact - Ahead);          // a long wind-up never runs out of its recording
                 if (clock >= move.impact) { Land(); if (move == null) return false; if (flies) walk = Vector3.zero; }
             }
             else if (clock >= move.impact + Mathf.Min(move.length - move.impact, .6f)) { Cancel(); free = true; walk = wish; }          // the body goes on in the same picture in which the run or the steps begin

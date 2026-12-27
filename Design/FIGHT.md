@@ -19,6 +19,12 @@ Not round and so without a size: fan of the counter punch (3 m), giant fist, arr
 1. Pull-up, small area with its own mark on the ground (six arms that wind inwards). The mark is there from the crouch, before anybody leaves the floor.
 2. Slam, large area. Inner part (small): most damage, knockdown. Outer part: less damage, thrown away from the middle. Who stands only in the outer part was not pulled up.
 
+## Celestia
+
+- **Every heal on somebody** (Third Light, Return to Light on one who stands): one look, a holy beam that comes down vertically onto the body; no flower. The heal counts when the beam lands (0.3 s).
+- **Defences that start by themselves** (Sanctuary, Unbroken Vow) knock the enemies in their area away, about 1.7 m, and stun them 1.5 s (`Celeste.Away`).
+- **Return to Light:** she calls for 1.55 s (before: 0.55 s). The fallen one hangs at most 0.95 m above the floor (before: 6.2 m), comes down and needs 0.75 s from the touch of the floor until it stands (before: 0.42 s). Warrior: on one knee. Knight: broad on both feet. Assassin, ranger: low like a cat. Others: soft on the toes. Each adds up to `HolyArt.Landing`.
+
 ## Rising Flame: fists or feet
 
 - A chain is five punches or five kicks, by chance. Times, damage, push, freeze and range of each blow stand once in `Hero.Beats` for both, so neither chain is better.
