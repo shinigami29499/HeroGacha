@@ -19,7 +19,9 @@ public abstract partial class Ranked : Fighter
     protected abstract bool Watchful { get; }
     public int Column { get; set; } = 1;
     /// <summary>Only for checks: stands there at once.</summary>
-    public void Put(Vector3 at) => Place_(at);
+    public void Put(Vector3 at) { Placed = Time.time; Place_(at); }
+    /// <summary>For the checks: when one of them last set somebody down by hand, often right into others.</summary>
+    public static float Placed = -9;
     /// <summary>The round begins now: an assassin dashes, if it is free to.</summary>
     public bool Eager;
     public bool Far => Kit.Of(Class).Far;
