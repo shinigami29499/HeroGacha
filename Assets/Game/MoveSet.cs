@@ -26,6 +26,8 @@ public class MoveSet : ScriptableObject
     }
 
     public Move[] moves = Array.Empty<Move>();
+    /// <summary>The recorded run as the key poses count, see Runner.</summary>
+    public Gait gait = new();
 
     public Move Find(string name) => Array.Find(moves, m => m.name == name);
 }
