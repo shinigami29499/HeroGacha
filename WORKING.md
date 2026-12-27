@@ -23,7 +23,7 @@ The owner on 26 December 2026: work as ShinigaCim does. "u the orchestrator. any
 
 ### The designer
 
-One standing child session per hero makes the card and character art (owner, 26 December 2026: Lin's designer shall not be overloaded, Celeste gets her own, with a Flow project of her own). It works in the owner's Google Flow project through Claude in Chrome or paints on this PC. Other children may use placeholder art; the redesign goes to the designer through the main session. It owns `Assets/Art/` and writes no code: another child puts the pictures into the interface. Credits: only when really needed, less than 200 in total, and at least 50 stay with the owner. It is not archived after a task, only when the owner says so.
+One standing session leads all art: "Hero Gacha · Design team lead" (owner, 27 December 2026: "This one leads"). It takes art orders from the main session, starts one child for each character and kind of art, reviews their work and reports READY. It paints nothing itself. Its children work in the owner's Google Flow project of that hero or paint on this PC. Other children may use placeholder art; the redesign goes to the lead through the main session. The design team owns `Assets/Art/` and writes no code: another child puts the pictures into the interface. Credits: only when really needed, less than 200 in total, and at least 50 stay with the owner. The lead is not archived after a task, only when the owner says so; its children are closed when their pictures are in `main`.
 
 ### Brief
 
