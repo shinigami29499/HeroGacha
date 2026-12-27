@@ -36,6 +36,16 @@ def _cover(face_, things, px=.003):
     if not got.any(): return 0
     f = _depth(face_, pts[got]); return int((np.isfinite(f) & (o[got] < f - .002)).sum())
 
+class Part:
+    """Skins only the corners that are looked at (the same sums as Actor.places without a mood), with the triangles numbered anew."""
+    def __init__(s, actor, tris):
+        need = np.unique(np.concatenate([t.ravel() for t in tris.values()])); new = np.full(len(actor.co), -1); new[need] = np.arange(len(need)); k = new[actor.r] >= 0
+        s.r, s.w, s.names = new[actor.r[k]], actor.w[k], actor.names; s.used, s.c = np.unique(actor.c[k], return_inverse=True)
+        s.co = (np.c_[actor.co[need], np.ones(len(need))] @ actor.m.T)[s.r]; s.sum = np.maximum(actor.sum[need], 1e-9)[:, None]; s.tris = {n: new[t] for n, t in tris.items()}
+    def places(s, frame):
+        tab = np.array([np.array(frame[n]) if (n := s.names[i]) in frame else np.eye(4) for i in s.used])[:, :3]; out = np.zeros((len(s.sum), 3))
+        np.add.at(out, s.r, np.einsum("nij,nj->ni", tab[s.c], s.co) * s.w[:, None]); return out / s.sum
+
 class Faces:
     def __init__(s): s.got = None; s.count = 0; s.bad = {}; s.worst = {}; s.views = {}; s.gap = {}; s.stuck = {}; s.why = {}
     def pick(s, body):
@@ -58,17 +68,20 @@ class Faces:
                     k = (t >= lo) & (t < hi); print("DIAG staff", lo, hi, k.sum(), round(float(r[k].max()), 3) if k.any() else None)
                 sys.exit()
         hit = {}; gap = 0.
-        for name, eye in VIEWS:
+        if not hasattr(s, "part"): s.part = Part(body, s.got)
+        for k, (name, eye) in enumerate(VIEWS):
             # the staff gives way to the camera that looks, so she is posed anew for every one
             B.eye = eye; B.pose(p); fists(B, 1., .25 + .75 * max(B.grip, B.hold_robe)); hold_staff(B); B.place(); gap = max(gap, B.gap)
-            fr = B.frame(); pl = body.places(fr); fc = head.places(fr, mood); ft = fc[head.tri]; mid = fc.mean(0); normal = np.cross(ft[:, 1] - ft[:, 0], ft[:, 2] - ft[:, 0])
-            if (np.einsum("ij,ij->i", normal, ft.mean(1) - mid)).sum() < 0: normal = -normal
+            fr = B.frame(); pl = s.part.places(fr)
+            if k == 0:          # the head is the same from everywhere
+                fc = head.places(fr, mood); ft = fc[head.tri]; mid = fc.mean(0); normal = np.cross(ft[:, 1] - ft[:, 0], ft[:, 2] - ft[:, 0])
+                if (np.einsum("ij,ij->i", normal, ft.mean(1) - mid)).sum() < 0: normal = -normal
             C = TO @ (B.root + eye); F = mid - C; far = np.linalg.norm(F); F /= far; R = np.cross(F, (0, 0, 1)); R /= np.linalg.norm(R); U = np.cross(R, F)
             def screen(t): d = t - C; z = d @ F; return np.stack([d @ R * far / z, d @ U * far / z, z], -1)
             front = ft[np.einsum("ij,ij->i", normal, C - ft[:, 0]) > 0]
             if not len(front): continue
             face_ = screen(front)
-            for part, tris in s.got.items():
+            for part, tris in s.part.tris.items():
                 n = _cover(face_, screen(pl[tris]))
                 if n and getattr(B, 'left', 0) is not None: s.why[(part, 'no room' if B.left > .002 else 'model')] = s.why.get((part, 'no room' if B.left > .002 else 'model'), 0) + 1
                 if n: hit[part] = max(hit.get(part, 0), n); s.views[name] = s.views.get(name, 0) + 1

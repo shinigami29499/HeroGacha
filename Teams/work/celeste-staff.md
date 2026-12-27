@@ -23,7 +23,7 @@ Waiting since 28 December 2026, 01:04: my run was stopped for the owner's Unity 
 - C# holds the same clearances, compiles outside Unity (at the C# port), not played.
 
 ## Next step
-1. No Blender needed: speed up `Tools/celeste_faces.py` (skin only the staff, hand and face points for each view).
+1. [done] check skins only staff and hands per view (not yet run in Blender).
 2. When Blender is free: `FACEQUICK=1` run to the end (about 30 min at the old speed); then the baseline with `Tools/play_moves.py` of f4bd4cb in place (for "before" and the "stuck" lines), restore with `git checkout`; then the full 16-view run.
 3. Then ask the design lead before rendering the film.
 
@@ -41,3 +41,4 @@ Work copy for files Git does not take: `D:\AnimeArt\HeroGacha\work\celeste-staff
 - 23:00 full run stopped without result; Unity test running. Next: after the test lead's word, run with FACEQUICK=1 and tune.
 - 28 Dec 00:40: Blender free (lead's go); FACEQUICK run into faces-after.txt.
 - 28 Dec 01:04: quick run stopped (owner's Unity test); 1 crossing in 4600 of 4746 moments (6 views); next: faster check, then full runs when the release lead says.
+- 28 Dec: check made cheaper without Blender (skins only staff and hands per view, face once a step); Part.places equals Actor.places on random data; not run in Blender yet.
