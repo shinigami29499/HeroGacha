@@ -45,9 +45,9 @@ For the model with the staff (owner: she walks only, never runs, and strikes wit
 
 - She walks 1.7 m/s, and 2.2 m/s while somebody who is after her is nearer than 4 m.
 - She wants 2 m more room to every enemy, likes to stand 3 m (not 1.8 m) behind the own warriors, and shoots also with somebody at her heels.
-- Her light leaves the staff after 0.38 s (before: 0.24 s); the blow by hand is a push with the staff that lands after 0.34 s (before: 0.30 s).
+- Her light leaves the staff after 0.38 s (before: 0.24 s); the blow by hand is a push with the staff that lands after 0.34 s (before: 0.30 s). For Sanctuary the staff goes up in 0.45 s, stays 0.30 s and sinks in 0.75 s.
 
-Still needed before it can be switched on: the lines in `Hero.cs`, `Ranked.cs` and `BodyCheck.cs` that ask these rules, her walk as a picture in the game, and a point called `Lantern` at the head of the staff.
+Still needed before it can be switched on: the lines in `Hero.cs`, `Ranked.cs` and `BodyCheck.cs` that ask these rules, and her own model in the game, with her walk wired in (Design/celeste/model/PLAN.md); the point `Lantern` at the head of the staff comes with that model.
 
 ## Where her picture comes from
 

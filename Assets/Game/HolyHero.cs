@@ -56,6 +56,8 @@ public partial class Hero
     // The light leaves the staff, or the staff lands, when the windup ends: the moments of her own key poses.
     static readonly Strike StaffShot = new() { name = "hit1", windup = .38f, hold = .10f, recover = .37f, stay = true, art = Art.Bolt };
     static readonly Strike StaffPush = new() { name = "hit3", windup = .34f, hold = .08f, recover = .40f, freeze = .06f, push = 2 };
+    // Sanctuary with the staff: it goes up and sinks slowly.
+    static readonly Strike StaffLift = new() { name = "hit1", pose = "cast", windup = .45f, hold = .30f, recover = .75f, stay = true, art = Art.Call };
 
     /// <summary>She goes with her staff: she walks only.</summary>
     public bool Walking => Healer && Celeste.Staff;
@@ -101,7 +103,7 @@ public partial class Hero
     }
     void Cover(Celeste.Why why, Hero ally)
     {
-        Wait = Kit.rest; unused = touched = 0; Havens++; Whence = why; Reasons[(int)why]++; Guard(this); if (ally) Guard(ally); if (move == null && !Stunned && roll <= 0 && evade < 0) Attack(Lift);
+        Wait = Kit.rest; unused = touched = 0; Havens++; Whence = why; Reasons[(int)why]++; Guard(this); if (ally) Guard(ally); if (move == null && !Stunned && roll <= 0 && evade < 0) Attack(Walking ? StaffLift : Lift);
         static void Guard(Hero h) { if (h.Cleanse()) Holy.Cleansed(h); h.haven = Celeste.SanctuaryTime; Holy.Sanctuary(h, Celeste.SanctuaryTime); Celeste.Repel(h, Celeste.SanctuaryWide, Celeste.SanctuaryPush, Celeste.SanctuaryStun, true); }
     }
 
