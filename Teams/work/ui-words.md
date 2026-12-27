@@ -9,3 +9,4 @@
 
 ## Steps
 - 28 Dec: tested the help page at 4078f38 (compile, comments.py, both layouts drawn, menu and hero entries): pass.
+- 28 Dec: tested the one-column help book at c98c062: fit, compile, comments pass; FAIL: Slab.shader has no UI clipping, so scrolled card plates are not cut by RectMask2D (read in code, not seen in Unity).
