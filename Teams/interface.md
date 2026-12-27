@@ -6,7 +6,7 @@ Held by: Claude `local_1f35bd18-1559-4f19-982d-59e2e6f09ce3`, session "Interface
 
 | Task | Holder | State |
 | --- | --- | --- |
-| Help book page | worker `local_83d467c3-d4f4-4eab-816d-bbb3cfc4f2d3`, branch `claude/nice-lovelace-f08325`, log `Teams/work/ui-pages.md` | parser done (f18985b), shared parts next; owner picks layout A or B; tests the words |
+| Help book page | worker `local_83d467c3-d4f4-4eab-816d-bbb3cfc4f2d3`, branch `claude/nice-lovelace-f08325`, log `Teams/work/ui-pages.md` | page built, hidden until A or B (e4a8ae4, joined); words worker tests it |
 | Help book texts, patch notes | worker `local_3c4f8e38-f4df-45e7-8f4d-7ee0b24814ff`, branch `claude/beautiful-kapitsa-fcae73`, log `Teams/work/ui-words.md` | help.txt done (67d54a3, joined); tests the pages |
 | Playground, glass tooltip, small card | lead | built, with the test team, not run in Unity by us |
 
