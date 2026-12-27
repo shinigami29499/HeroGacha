@@ -56,5 +56,12 @@ public static partial class Poses
             coil = new() { hip = H(-.06f, .94f), pelvis = -14, turn = 86, chest = -30, twist = 108, roll = -6, lead = P(.66f, -.34f, .10f), rear = P(-.52f, .82f, .24f), leadElbow = P(0, -1, .4f), rearElbow = P(-.8f, .2f, .6f), leadFoot = P(.30f, -.46f, 0), leadFree = 1, leadHeel = 40, leadKnee = P(1, .7f, .2f), rearFoot = P(-.28f, -.50f, .14f), rearFree = 1, rearHeel = 60, rearKnee = P(.6f, -.4f, .7f) },
             hit = new() { hip = H(.04f, .36f), pelvis = 36, turn = 52, chest = 68, twist = 46, lead = P(.50f, -.90f, -.20f), rear = P(.40f, -.90f, .30f), leadElbow = P(.2f, .4f, -1), rearElbow = P(-.2f, .4f, 1), leadFoot = P(.60f, 0, -.16f), rearFoot = P(-.56f, 0, .20f), rearHeel = 40, leadKnee = P(1, 0, -.2f), rearKnee = P(.2f, -.2f, 1) },
         },
+        // Lin's body hook with the back hand, to the liver: the weight drops onto the rear leg, then the hips turn in and the bent arm digs up under the ribs. The feet stay where they are.
+        ["liver"] = new()
+        {
+            part = Blow.Part.RearHand, swing = 48,
+            coil = new() { hip = H(-.16f, .70f), pelvis = 10, turn = 84, chest = 26, twist = 106, roll = 7, lead = P(.52f, .24f, .10f), rear = P(-.14f, -.66f, .34f), leadElbow = P(0, -1, .2f), rearElbow = P(-1, -.1f, .4f), leadFoot = P(.40f, 0, -.10f), rearFoot = P(-.44f, 0, .10f), rearHeel = 8, leadKnee = P(1, 0, .25f), rearKnee = P(0, 0, 1) },
+            hit = new() { hip = H(.24f, .70f), pelvis = 10, turn = 24, chest = 22, twist = -14, roll = -4, lead = P(.16f, .30f, .12f), rear = P(.90f, -.30f, -.10f), leadElbow = P(.2f, -1, -.2f), rearElbow = P(-.3f, -.7f, .9f), leadFoot = P(.44f, 0, -.10f), rearFoot = P(-.44f, 0, .10f), rearHeel = 46, leadKnee = P(1, 0, .25f), rearKnee = P(1, -.2f, .4f) },
+        },
     };
 }
