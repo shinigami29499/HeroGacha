@@ -18,3 +18,4 @@
 - 27 Dec 2026: parser and chapter choice in HudHelp.cs, checked outside Unity; waiting for the layout.
 - Lead: the proposed format counts, not the words worker's; parser changed to it. The text after "|" is a sign name.
 - 28 Dec 2026: page, switching, cards and buttons built; help.txt tested; drawings saved.
+- 28 Dec 2026: retested help.txt after 1833d67: 22 cards, 60 lines, facts right, fits except layout A, Defence: Immune card ends below the screen (scrolls).
