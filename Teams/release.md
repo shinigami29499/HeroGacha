@@ -24,6 +24,7 @@ One booking at a time. A team books with: team, commit, checks, minutes. Answer 
 | Test lead (before the bookings began) | `11caecd`: touch, demo, combo, show | 27 Dec 23:32 | run ended 00:31, handed over 00:35 | yes |
 | Design (Celestia staff worker), Blender, no Unity | face-check runs; the film is booked separately | 28 Dec 00:34 | 60 | no |
 | Fight team | commit to follow: touch, demo, combo | 28 Dec 01:35 | 45 | no |
+| Interface team | `db2b0fc`: compile, help book, What's new, Playground, tooltip, fight cards, book check | 28 Dec 02:20 (01:35 if the fight team passes) | 10 | no |
 
 A turn: in the main folder `git checkout -B unity-turn main`, merge the commit there, build and test, `git checkout main`, tell the release lead. Nobody joins into `main` while the folder is not on `main`. Uncommitted files there stay as they are.
 
@@ -47,9 +48,15 @@ Anything else counts as new, also if it may be old: its area lead shows it is, t
 
 | Branch, commit | State |
 | --- | --- |
-| Interface `2ef234c` (`BookCheck.cs`, one word) | READY, compiles, not run in Unity; goes into the next run, no booking of its own |
+| Interface `db2b0fc` (help book, `Slab.shader` clips, Playground sign; holds `2ef234c`) | booked; joins after its turn passes. Commit `HudHelp.cs.meta`, `help.txt.meta` |
 | Fight `2f07e6f` (pull-up around Lin's start, reactions) | not run by the fight team: it books a turn and tests it with its fixes |
 | This branch (`76a894a`, notes) | at the first join |
+
+### Patch note lines waiting for 1.3 (from the teams)
+
+Interface, with `db2b0fc`:
+- Heroes: Lin, Dragon Flame: pulls enemies up, knocks down at the centre of the landing and knocks away around it. Celeste is now called Celestia.
+- Screens: Help book: classes, combat states, movement and defence. Playground: try a hero's skills and moves on dummies. Skill explanations open on a frosted dark panel. Small hero cards in the fight show the class sign and name, no number.
 
 ## What to know before the first join (28 December, 00:40)
 
