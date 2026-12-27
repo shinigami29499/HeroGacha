@@ -2,6 +2,7 @@
 
 Test lead: merges READY branches into the main folder, builds and tests in the Unity window, pushes `main` after a pass, keeps `START.md` and `ASSETS.md` up to date. Writes no game code. `STATE.md` belongs to the main session.
 
+- **Held by:** local_7a698b2b-ecad-45ca-8cbc-7bb147924780 (test lead), since 27 December 2026, 21:35
 - **Task:** "test and ship what is merged" (from the main session, 27 December 2026)
 - **Status:** working, since 27 December 2026, about 23:35. Unity window in use, Blender must wait.
 - **Plan:** 1. log [x] 2. `64d09d6` [x] 3. `76573f3` [x] 4. `94b5087` [x] 5. `f0c4a06` (+`2c5c9ea`) [x] 6. `11caecd` (+`5bca802`) running 7. if pass: commit untracked `.meta` files, push, tell the release lead (APK), notes, push. If one branch keeps everything failing: take it out, ship the rest 8. tell the Celestia worker and design lead when Blender is free
