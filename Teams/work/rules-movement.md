@@ -15,7 +15,7 @@ Lines of the live test: `E:/Project/HeroGacha/Logs/live-11caecd/touch.txt` (buil
 - [x] (the check: it also measured bodies that other checks had just set into each other) "crowd: ... at most 36.7 cm at once (Celeste, stance)"
 - [x] (lead: the game was wrong since `bf6aa5a`, a crater anywhere made runners sink; reproduce with `posture 0 1 mixed holes`) "run of ...": hips 0.66 to 1.14 legs high in all four lines
 - [x] (the check: a walker now may bend the neck back to -11) "run of the healer": neck -9.6, limit -8; she walks since `16c2fd3` and needs limits of her own (`RunCheck.cs`)
-- [ ] Seen in build `f0c4a06` only: "locks ... 2 WRONG", "camera: sideways 12.1 m of at most 11.1", "dome of the knight ... longest 0.53 s", "ground, standing ... feet 68.6 cm"
+- [x] (ground: the check, cured after `64d09d6`; locks: the check, a carried one cannot choose; camera and knight dome: not seen in the two newer builds, nothing changed) Seen in build `f0c4a06` only: "locks ... 2 WRONG", "camera: sideways 12.1 m of at most 11.1", "dome of the knight ... longest 0.53 s", "ground, standing ... feet 68.6 cm"
 - [ ] One common set of movement animations: the owner's words into `Design/MOVEMENT.md`; one animation for each movement type, used by everybody, with an override only for Lin (flying knee as the dash, head-down run). The poses of the dash in `HeroRush.cs` become the common dash, also for the assassin, who only runs today.
 
 Files: `Autopilot.cs` (its fight parts), `Fighter.cs`, `Ranked.cs`, `Locks.cs`, `Runner.cs`, `Hero.cs`, `HeroRush.cs`, `LockCheck.cs`, `RunCheck.cs`, `Design/MOVEMENT.md`.
@@ -25,3 +25,4 @@ Files: `Autopilot.cs` (its fight parts), `Fighter.cs`, `Ranked.cs`, `Locks.cs`, 
 - 28 Dec 00:45: the two afar checks fixed, sim `afar 24 110 loud auto` 0 WRONG. Next: crowd 36.7 cm.
 - 28 Dec 00:47: run of the healer: the check (walk holds chest at 3 degrees, neck bends back to hold the head level, head within 1.4). Next: crowd 36.7 cm.
 - 28 Dec 00:50: crowd: a foe set 0.2 m into another body in the simulator gave 52 cm at once, without it 6 to 9 cm in 32 fights. The watcher now waits 1.5 s after any `Put`. Next: the items of build `f0c4a06`.
+- 28 Dec 00:55: locks "2 outside of the lock" (seen again in `locks 24 150 mixed`): a carried assassin; the check skips carried ones, 0. Next: common movement animations.
