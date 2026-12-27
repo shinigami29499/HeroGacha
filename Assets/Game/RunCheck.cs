@@ -54,6 +54,7 @@ public static class RunCheck
     public static IEnumerator Run(StringWriter log)
     {
         var h = Hero.One; if (!h) yield break; bool auto = Hero.Auto; Hero.Auto = false; led = true;
+        log.WriteLine(!Runner.Recorded ? "run: with our key poses, the recording is switched off" : h.set.gait is { Any: true } g ? $"run: ok, from the recording. {g}" : "run: WRONG, the recording is switched on but the move list holds none (is the file in Assets/Moves, was the fight built again?)");
         for (int d = 0; d < 8; d++)
         {
             var way = new Vector2(Mathf.Cos(d * Mathf.PI / 4), Mathf.Sin(d * Mathf.PI / 4)); var s = new Seen();

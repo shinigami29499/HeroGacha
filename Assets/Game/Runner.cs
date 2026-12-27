@@ -5,7 +5,7 @@ using UnityEngine;
 public class Runner
 {
     /// <summary>Off: everybody runs with our key poses again.</summary>
-    static readonly bool Recorded = true;
+    public static readonly bool Recorded = true;
     const float Most = 1.02f, Ahead = .40f;           // longest way of a standing foot under the body, leg lengths; the part of it in front of the hips
     const float Begins = .22f;                        // seconds from the stance into the run
     readonly Poser poser; readonly Transform root;

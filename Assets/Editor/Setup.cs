@@ -116,7 +116,7 @@ public static class Setup
                 // Seen a little from the front, or the hair hides the face. Facing left is a mirror image, so it fits there too.
                 if (state is "dodge" or "win" or "block" || state.StartsWith("hit")) c.rotationOffset = -24;
                 c.lockRootHeightY = true; c.heightFromFeet = true;
-                c.lockRootPositionXZ = loop;                                      // travel is left to the game; swaying on the spot stays in the body, or the feet slide
+                c.lockRootPositionXZ = loop && state != "run";                    // travel is left to the game; swaying on the spot stays in the body, or the feet slide. The run may travel in its file: that way is taken out, Runner tells everything from the hips
             }
             im.clipAnimations = list;
             im.SaveAndReimport();
@@ -214,15 +214,16 @@ public static class Setup
             var body = go.GetComponent<Animator>();
             var toes = new[] { body.GetBoneTransform(HumanBodyBones.LeftToes), body.GetBoneTransform(HumanBodyBones.RightToes) };
             const int n = 60;
-            var at = new Vector3[2, n + 1];
+            var at = new Vector3[2, n + 1]; var hips = new Vector3[n + 1];
             AnimationMode.StartAnimationMode();
             for (int i = 0; i <= n; i++)
             {
                 AnimationMode.BeginSampling();
                 AnimationMode.SampleAnimationClip(go, clip, clip.length * i / n);
                 AnimationMode.EndSampling();
-                for (int s = 0; s < 2; s++) at[s, i] = toes[s].position;
+                for (int s = 0; s < 2; s++) at[s, i] = toes[s].position; hips[i] = body.GetBoneTransform(HumanBodyBones.Hips).position;
             }
+            Stride.Stay(at, hips);
             float low = at.Cast<Vector3>().Min(p => p.y);
             var speeds = (from s in Enumerable.Range(0, 2) from i in Enumerable.Range(0, n)
                           where at[s, i].y < low + .03f && at[s, i + 1].y < low + .03f
