@@ -1,12 +1,13 @@
 - **Task:** six new blow poses (design lead, 27 December 2026), for the owner's "each model should have . 2 basic attack animation. which both should share same keyfram timmer (like lin for now) each other skill should have 1 animation"
 - **Held by:** local_d1e4cdf2-2159-413e-82bd-9a0b2da09115, since 27 December 2026, 23:36
-- **Status:** ready, waits for the design lead's test, since 28 December 2026
+- **Status:** waiting for the release lead's start of the Unity window (booked 02:30, 20 minutes), since 28 December 2026
 - **Plan:**
-  1. [x] Merged `2f07e6f` of the fight lead
-  2. [x] Six poses in `Assets/Game/PosesSkills.cs`
-  3. [x] Compiled, looked at as stick figures, committed, READY to the design lead
-- **Result:** commit `0ffc35a`. `Tools/compile.sh` passes, `Tools/comments.py` silent. Poses played in a scratch copy of `Tools/sim` and drawn: `D:\AnimeArt\HeroGacha\work\poses-skills\`. Not tested: Unity, the game camera, the leap of Dragon Flame, the staff in Celestia's hand; no strike names the poses yet.
-- **Next step:** design lead tests; fight team puts `pose = "..."` on the strikes; films for the owner.
+  1. [x] Six poses (`0ffc35a`), wired to the strikes by the fight lead (`5370bf3`, merged)
+  2. [x] Temporary shot routine `Assets/Game/PoseShot.cs` (`dcbd946`, not for joining); compiles
+  3. [ ] In the window: pictures
+  4. [ ] Paths to the design lead
+- **Result:** poses compile and were looked at as stick figures (`D:\AnimeArt\HeroGacha\work\poses-skills\`). Not yet seen in Unity.
+- **Next step:** on the start: in `E:\Project\HeroGacha` `git checkout -B unity-turn main`, `git merge dcbd946`, `bash Tools/live.sh refresh`; write any word to `Logs/poses.txt`, `bash Tools/live.sh play`; wait for `Logs/poses/done.txt`; `bash Tools/live.sh stop`; `git checkout main`; leave uncommitted files; tell the release lead. No push.
 
 ## What to write
 
