@@ -404,7 +404,7 @@ public partial class Hero : Ranked
         swap = Random.Range(2.2f, 4.5f); if (!edge && circling && Outward(-side)) return; Spin = -Spin; settled = .9f;
     }
 
-    /// <summary>Whom she fights: the nearest one that is not taken yet, best the one who is after her; the assassin the weakest of the last column. A duel, whoever holds her in close combat, for a warrior the one who is on an ally behind him, and a knight whom nobody fights come first.</summary>
+    /// <summary>Whom she fights: the nearest one that is not taken yet, best the one who is after her; warrior and assassin first as Design/MOVEMENT.md says (Locks.cs). A duel, whoever holds her in close combat, for a warrior the one who is on an ally behind him, and a knight whom nobody fights come first.</summary>
     Fighter Pick()
     {
         if (Rival is { } rival) return rival; if (Close) return Holder; if (Help() is { } threat) return threat; if (Must is { } knight) return knight; if (First() is { } first) return first; Fighter best = null; float least = 1e9f;
@@ -473,7 +473,7 @@ public partial class Hero : Ranked
         if (able && job == Job.Assassin && move == null && foe && Springs(far)) { Charge((Ranked)foe); if (Rush()) { Safe = true; idle = 0; return; } }
         float keep = Kit.Far ? Kit.reach - .2f : 2.1f; var dir = Vector3.zero; var step = Vector3.zero;
         bool thrower = foe is Foe { Thrower: true };
-        if (led) { dir = TouchPad.World(stick) * Mathf.Max(.6f, stick.magnitude); locked = false; Post = Flat(transform.position); }
+        if (led) { dir = TouchPad.World(stick) * Mathf.Max(.6f, stick.magnitude); if (Kit.role == Role.Support) dir = Vector3.ClampMagnitude(dir, 1); locked = false; Post = Flat(transform.position); }
         else if (Waits && drill <= 0) { var gap = Flat(Post - transform.position); if (!asked && gap.magnitude > (current == "run" ? .15f : .7f)) dir = gap.normalized * Mathf.Clamp(gap.magnitude * 1.5f, .4f, 1); }          // back to where she was
         else if (backing > 0 && foe) { backing -= dt; locked = false; dir = -to.normalized; if (far > 4.6f || Mathf.Abs(transform.position.x) > Edge - 1) backing = 0; }          // room for the run-up
         else if (foe && !Plain | leads)

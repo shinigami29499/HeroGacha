@@ -70,16 +70,16 @@ Code: `Assets/Game/Locks.cs` (speeds, lock, combat state, targets, both dashes),
 
 | step | speed | who uses it now |
 |---|---|---|
-| walk low | 1.2 | nobody yet |
-| walk medium | 1.9 | support in combat (steps, facing the enemy) |
-| walk fast | 2.4 | support out of combat |
+| walk low | 1.1 | nobody yet |
+| walk medium | 1.7 | support in combat |
+| walk fast | 2.2 | support out of combat |
 | run low | 3.6 | warrior in combat |
 | run medium | 5 | warrior out of combat; assassin in combat (our choice, the words do not say) |
 | run fast | 6.6 | assassin out of combat |
 | dash | 10 | warrior, assassin |
 | teleport | 40 | nobody yet |
 
-Up to 2.4 one foot is always on the floor, so it is a walk; from there on it is a run.
+Up to 2.2 it is a real walk (new in `Runner.cs`): one foot is always on the floor. Until now support had only a soft run. A push of a neighbour does not make a walk faster.
 
 ### Lock
 
@@ -104,7 +104,7 @@ The first line that fits counts.
 ### Dashes
 
 - **Warrior, to a new target:** out of combat, target 2.4 to 4.2 m away, not again for 4 s. Heroes: Lin's low run with crouch and brake, and the first blow at its end. Enemies: only real warriors (with the class sign), not the plain ones, or every enemy would dash.
-- **Warrior, against an assassin's dash:** a dash that comes within 4.5 m is always answered, also out of a duel, a fight or the wind-up of a basic blow, if he can get in the way in time. The assassin gets a short stun (0.35 s), is pushed back about a metre, and both must fight each other for 4 s. Farther off (up to 6.5 m) a free warrior sees 65 % of the dashes, as before.
+- **Warrior, against an assassin's dash:** a dash that comes within 4.5 m is always answered, also out of a duel, a fight or the wind-up of a basic blow, if he can get in the way in time; only a counter and an ultimate are not left for it. The assassin gets a short stun (0.35 s), is pushed back 0.8 to 1.1 m, and both must fight each other for 4 s. Farther off (up to 6.5 m) a free warrior sees 65 % of the dashes, as before.
 - **Assassin:** free, out of combat and target farther than 2.4 m: it dashes to it, at the start of a round at once, later not again for 5 s; in between it runs fast. Nothing hits it on the way, only a warrior stops it.
 - **Assassin at a ranged or support enemy:** short stun (0.35 s), then round the target to its back, then a blow at once; the first hit within 2 s is critical.
 
@@ -115,7 +115,7 @@ The first line that fits counts.
 | assassins dash to the last column, only once a round | to the ranged enemy with the least health, whatever the column, again after 5 s |
 | a stopped dash stuns for 1.5 s ("every stun lasts 1.5 s") | short stun and push back |
 | a far blow is a run first | stays; for a new target within 4.2 m that run is the dash |
-| healer runs away from whoever hunts her | she only walks |
+| support ran softly, the healer hurried when hunted | support only walks, slower in combat than out of it |
 | warrior leaves a duel for nothing | an assassin's dash within 4.5 m comes first |
 | a counter to a shot needs reach; nobody slides when pushed | unchanged, no conflict |
 

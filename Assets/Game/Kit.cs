@@ -49,7 +49,7 @@ public class Kit
             S("Fire Dome", "Skill", "dome", "[on:Before a hit lands:] dome for up to [n:@dometime s]. [block:Blocks] all hits, returns shots.\n[push:Pushes back] enemies inside.\n[immune:Immune] to [push:push back], [down:knockdown].\n[stun:Stuns] melee attackers for [n:@domestun s]."),
             S("Challenge", "Passive", "taunt", "Enemies prefer to attack the knight.\n[n:-@guard%] [less:damage taken]."),
             S("Dragon Wall", "Ultimate", "wall", "[n:@wallslam damage] to enemies [area m=@wallarea:around the impact]. [stun:Stuns] for [n:@slamstun s].\n[on:All heroes:] [n:-@wallguard%] [less:damage taken] for [n:@walltime s].") } },
-        new() { job = Job.Assassin, role = Role.Melee, about = "Hunts the enemies in the back row.", health = 95, might = 1.05f, pace = 6.6f, interval = .62f, evade = .50f, rest = 8, charge = 18, often = .25f, times = 2, second = Second.Slip, skills = new[] {
+        new() { job = Job.Assassin, role = Role.Melee, about = "Hunts the weakest enemy in the back.", health = 95, might = 1.05f, pace = 6.6f, interval = .62f, evade = .50f, rest = 8, charge = 18, often = .25f, times = 2, second = Second.Slip, skills = new[] {
             S("Twin Fangs", "Attack", "fangs", "Very fast attacks. Back row first.\n[n:@often%] chance of a [crit:critical hit]: [n:@times] times the damage."),
             S("Vanish", "Skill", "vanish", "[on:Before a hit lands:] [evade:evades] it."),
             S("Ember Step", "Passive", "step", "[n:@evade%] [evade:evade] chance.\n[on:After an evade:] [counter:counters] for [n:@fist damage] to all enemies in the way. [stun:Stuns] the attacker for [n:@fiststun s]."),

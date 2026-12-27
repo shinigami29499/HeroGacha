@@ -1,7 +1,7 @@
 using UnityEngine;
 
-/// <summary>The steps of speed (owner, 27 December 2026; Design/MOVEMENT.md), metres a second. Up to WalkFast one foot is always on the floor.</summary>
-public static class Pace { public const float WalkLow = 1.2f, WalkMedium = 1.9f, WalkFast = 2.4f, RunLow = 3.6f, RunMedium = 5, RunFast = 6.6f, Dash = 10, Teleport = 40; }
+/// <summary>The steps of speed (owner, 27 December 2026; Design/MOVEMENT.md), metres a second. Up to WalkFast it is a walk: one foot is always on the floor (Runner.cs).</summary>
+public static class Pace { public const float WalkLow = 1.1f, WalkMedium = 1.7f, WalkFast = 2.2f, RunLow = 3.6f, RunMedium = 5, RunFast = 6.6f, Dash = 10, Teleport = 40; }
 
 /// <summary>How warrior, assassin and support move and whom they fight (Design/MOVEMENT.md, the same for heroes and enemies): who fights hand to hand locks its opponent, whoever is locked chooses only among those it is locked with, speed follows from being in combat or not, and warrior and assassin dash to whom they are about to lock.</summary>
 public abstract partial class Ranked
@@ -25,6 +25,8 @@ public abstract partial class Ranked
 
     /// <summary>Metres a second on the way, for the classes with the new rules.</summary>
     protected float Gait_ => gait_;
+    /// <summary>Whoever only walks is not pushed into a run either.</summary>
+    protected override float Fastest => Kit.Of(Class).role == Role.Support ? Pace.WalkFast + .01f : 99;
     float Wanted => Kit.Of(Class).role == Role.Support ? InCombat ? Pace.WalkMedium : Pace.WalkFast : Class == Job.Assassin ? InCombat ? Pace.RunMedium : Pace.RunFast : InCombat ? Pace.RunLow : Pace.RunMedium;
 
     /// <summary>Every picture: who is locked, who is in combat, how fast this one goes.</summary>
@@ -45,6 +47,8 @@ public abstract partial class Ranked
     public bool Called_ => Rival || ward || Close;
     /// <summary>For the checks: this warrior is on his way into a dash.</summary>
     public bool Catching => quarry;
+    /// <summary>For the checks: it was just driven off from that one and does not choose it.</summary>
+    public bool Avoids(Ranked other) => Shuns_(other);
     /// <summary>For the checks: a dash has begun, to whom.</summary>
     public static System.Action<Ranked, Ranked> Set_;
     /// <summary>For the checks: a warrior has broken up a dash.</summary>
