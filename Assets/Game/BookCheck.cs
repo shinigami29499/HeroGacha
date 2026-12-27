@@ -51,8 +51,9 @@ public static class BookCheck
         var all_ = new List<Hint.Word>(pane.words); for (int k = 0; k < all_.Count; k++)
         {
             var w = all_[k]; if (!done.Add(w.group)) continue; yield return Ready(); var at = w.at.center + new Vector2(0, 12); Down(at); bool caught = on == pane.gameObject; yield return Opened(); string open = pane.Shown; var p = pane.Place; bool inside = Inside(pane.View, p), free = Free(p, at, pane.words, w.group);
-            yield return Wait(.15f); bool drawn = pane.Whole && pane.panel.gameObject.activeSelf && pane.fade.alpha > .99f; Up(); bool shut = pane.Shown == null; yield return Wait(.2f); shut &= pane.Clear; if (!Same() && anew < 5) { done.Remove(w.group); k--; continue; } seen += " " + w.id;
-            if (caught && open == w.id && inside && free && drawn && shut) fine++; else log.WriteLine($"hold {w.id}: caught {caught}, opened {open ?? "nothing"}, inside {inside}, beside word and finger {free}, drawn {drawn}, closed {shut} WRONG");
+            yield return Wait(.15f); for (float t = 0; t < 1.5f && pane.Whole && pane.fade.alpha <= .99f; t += Time.unscaledDeltaTime) yield return null;          // a page that was just opened stalls while its pictures load, and the panel comes by single frames
+            float seen_ = pane.Whole ? pane.fade.alpha : -1; bool drawn = pane.Whole && pane.panel.gameObject.activeSelf && seen_ > .99f; Up(); bool shut = pane.Shown == null; yield return Wait(.2f); shut &= pane.Clear; if (!Same() && anew < 5) { done.Remove(w.group); k--; continue; } seen += " " + w.id;
+            if (caught && open == w.id && inside && free && drawn && shut) fine++; else log.WriteLine($"hold {w.id}: caught {caught}, opened {open ?? "nothing"}, inside {inside}, beside word and finger {free}, drawn {drawn}, closed {shut}, panel at {seen_:0.00} WRONG");
         }
         log.WriteLine($"hold: {fine} of {done.Count} marked words explain themselves:{seen} {Say(fine == done.Count && fine > 0)}");
 
