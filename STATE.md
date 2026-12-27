@@ -38,6 +38,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- "lin ulti update ground mark should have 2 area .cradle area (take more damage) get knocked down outer are will take less dmage and get knocked away" (cradle read as central). With the fight lead.
 - "counter should be triggered by projectile only when the enemy is in hit range". With the fight lead.
 - "fix by doing research. I don't want char to slide on ground just be cause they got push by body blocking". With the fight lead.
 - "this card design can be better. no need number" (picture: `D:\AnimeArt\HeroGacha\work\card-design\owner-card-2026-12-27.png`). With the interface lead.
