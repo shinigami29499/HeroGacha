@@ -202,13 +202,15 @@ public partial class Fighter
     public bool Downed => tumble != null && tumble.Down;
     /// <summary>For the checks: what runs now.</summary>
     public Tumble Fall_ => tumble;
+    /// <summary>No blow moves this one from its place or throws it down, but unlike somebody who stands firm it still walks: under the petals of Sanctuary.</summary>
+    protected virtual bool Unmoved => false;
     /// <summary>Too heavy to be knocked off the feet, or bound to its place.</summary>
-    bool Steadfast => Firm || this is Foe { Giant: true };
+    bool Steadfast => Firm || Unmoved || this is Foe { Giant: true };
 
     /// <summary>To be asked for every push that comes with a stun: what is left of it. A hard one knocks off the feet; whoever lies stays where it is.</summary>
     Vector3 Knocked(Vector3 speed)
     {
-        if (Downed && !Borne) return Vector3.zero; if (speed.magnitude >= Knock && !Steadfast && !Borne) { knocked = true; Face(-speed); } return speed;
+        if (Downed && !Borne || Unmoved) return Vector3.zero; if (speed.magnitude >= Knock && !Steadfast && !Borne) { knocked = true; Face(-speed); } return speed;
     }
 
     /// <summary>A blow that would throw or stop somebody who lies: it hurts and jerks, nothing more. False: does not lie.</summary>
