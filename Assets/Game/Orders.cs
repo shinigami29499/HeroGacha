@@ -1,0 +1,58 @@
+using UnityEngine;
+
+/// <summary>What a hero does in the demo playground (Playground.cs) when a button asks for it. She keeps her own rules and moves; only when she begins, and how she meets the next blow, is decided here instead of by luck.</summary>
+public partial class Hero
+{
+    /// <summary>How she meets the next blow.</summary>
+    public enum Fate { None, Block, Evade, Dome }
+    static bool Waits => Playground.Waits; Fate fate; int drill; bool knee; float backing;          // drill: plain attacks still to do; knee: begin with the flying knee; backing: seconds she may still run back for it
+    /// <summary>For the playground: attacks that were asked for are still to come; anything is under way; how many blows and shots have reached her or were stopped.</summary>
+    public bool Drilling => drill > 0 && Alive; public bool Engrossed => drill > 0 || asked || move != null || casting || evade >= 0 || ward >= 0 || guard >= 0 || roll > 0 || Rushing || Stunned; public int Meets { get; private set; }
+
+    /// <summary>Where she waits in the playground, and goes back to after every action: her place at the start, or where the player has led her.</summary>
+    public Vector3 Post { get; private set; } public void Await(Vector3 at) { Put(at); Post = at; }
+
+    /// <summary>So many plain attacks at the nearest enemy, from the first of the chain on. 0: none any more.</summary>
+    public void Drill(int blows, bool kicks = false, bool knee = false) { drill = blows; this.knee = knee; this.kicks = kicks; backing = knee ? 1.6f : 0; if (blows <= 0) return; idle = 9; running = next = breath = away_ = look_ = 0; }
+    /// <summary>The next blow or shot is met like this, once. The rests of her counters are over.</summary>
+    public void Expect(Fate f) { fate = f; if (f != Fate.None) blockAt = evadeAt = -9; }
+
+    /// <summary>Time between two attacks; one of those that were asked for is done.</summary>
+    float Pause() { if (drill > 0) drill--; return Kit.interval / Haste; }
+
+    /// <summary>Meets a blow as it was asked for. True: it is stopped here; a dome that has just been raised stops it by the usual rule.</summary>
+    bool Meet_(Fighter by, Vector3 point, bool shot = false)
+    {
+        Meets++; var f = fate; fate = Fate.None; if (guard >= 0 || casting || Stunned) return false;
+        if (f == Fate.Evade) { Slip(by, shot); return true; } if (f == Fate.Block) { Brace(by, point, shot); return true; } if (f == Fate.Dome) Raise(by); return false;
+    }
+}
+
+/// <summary>A dummy of the demo playground: stands in its place, never falls, and comes to strike when it is told to.</summary>
+public partial class Foe
+{
+    public enum Order { None, Blow, Heavy, Star, Hold }
+    /// <summary>It is one.</summary>
+    public bool Dummy; Order order; Hero at; float patience, struckAt = -9;
+    /// <summary>It has not begun yet to do what it was told.</summary>
+    public bool Ordered => order != Order.None;
+    /// <summary>Strike this hero, throw a star from its place, or stand right before her for some seconds.</summary>
+    public void Do(Order what, Hero whom) { order = what; at = whom; patience = 5; }
+
+    /// <summary>Before anything could take its last health it has all of it again.</summary>
+    protected override float Bear(float loss) { if (!Dummy) return loss; struckAt = Time.time; loss = Mathf.Min(loss, maxHealth * .9f); if (loss >= Health) Health = maxHealth; return loss; }
+
+    /// <summary>One picture of standing there.</summary>
+    void Serve()
+    {
+        Safe = Eager = false; locked = outer = false; Halt(); Calm(); if ((patience -= Time.deltaTime) < 0 || !at || !at.Alive) order = Order.None;
+        prey = at && (order != Order.None || move != null) ? at : null; var face = prey ? prey : Hero.One; var to = face ? Flat(face.transform.position - transform.position) : Vector3.left; float far = to.magnitude; bool run = current == "run", go; var walk = Vector3.zero;
+        if (order is Order.Blow or Order.Heavy or Order.Hold) { go = far > (order == Order.Hold ? 1.3f : 2.1f) + (run ? 0 : .15f); walk = Past(to, prey) * 3.6f; }
+        else { var gap = Flat(Spot - transform.position); go = gap.magnitude > (run ? .12f : .5f); walk = gap.normalized * Mathf.Clamp(gap.magnitude * 6, 2, March); }
+        if (Stunned || move != null) go = false; if (!Tick(go ? walk : Vector3.zero)) return;
+        if (order == Order.Star && !go) { order = Order.None; if (far > .3f) Face(to); Shoot(); return; }
+        if (go) { Head(walk); Play("run", .15f); return; } if (far > .3f) Face(to);
+        if (order is Order.Blow or Order.Heavy) { bool hard = order == Order.Heavy; order = Order.None; Swing(prey, far, hard); return; }
+        Play("idle", .15f);
+    }
+}

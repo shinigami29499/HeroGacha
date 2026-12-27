@@ -83,5 +83,5 @@ public partial class Hud
     /// <summary>The light ground of a whole page and the board of 1920 x 1080 on it. On narrow glass the board becomes smaller.</summary>
     RectTransform Hall(string name, out RectTransform on) { on = Whole(pages, name); var ground = Draw(Whole(on, "Ground"), page, new Rect(0, 0, 1, 1), Color.white); ground.raycastTarget = true; grounds.Add(ground); var all = Box(on, Mid, 0, 0, 1920, 1080); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / 1920); return all; }
     /// <summary>The way back in the upper left corner, and the name of the page.</summary>
-    RectTransform Header(RectTransform all, string place, string title, Action act) { var r = At(all, 40, 28, 118, 64); places[place] = r; Flat(r, Ink).Cut(12); Sign(At(r, 40, 13, 38, 38), "back", White); OnTap(Flat(At(r, -16, -20, 150, 104), Clear), act); Word(At(all, 184, 28, 420, 64), title, 36, Ink, dark: false); return r; }
+    RectTransform Header(RectTransform all, string place, string title, Action act) { var r = At(all, 40, 28, 118, 64); places[place] = r; Flat(r, Ink).Cut(12); Sign(At(r, 40, 13, 38, 38), "back", White); OnTap(Flat(At(r, -16, -20, 150, 104), Clear), act); Word(At(all, 184, 28, 420, 64), title, 36, Ink, thick: true, dark: false); Flat(At(all, 184, 90, 56, 6), Fire); Flat(At(all, 246, 90, 14, 6), Ink); return r; }
 }

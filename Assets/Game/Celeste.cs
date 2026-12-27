@@ -6,16 +6,34 @@ public class Celeste
 {
     /// <summary>Third Light: health for one ally with every third attack, part of the ally's full health.</summary>
     public const float Third = .08f;
-    /// <summary>Sanctuary: waiting time, how long it protects, how far enemies are thrown from when it rises and afterwards (metres), how fast, how long they are stunned (Defence.Least, the shortest there is).</summary>
-    public const float SanctuaryRest = 10, SanctuaryTime = 3, SanctuaryWide = 1.6f, SanctuaryTouch = 1.05f, SanctuaryPush = 7, SanctuaryStun = 1;
+    /// <summary>Whatever of hers defends by itself knocks the enemies around away (owner, 27 December 2026): metres a second at the start, about 1.7 m on the floor.</summary>
+    public const float Away = 12;
+    /// <summary>Return to Light: seconds she calls before the light comes, one second longer than the other ultimates that are called (owner, 27 December 2026).</summary>
+    public const float Calling = 1.55f;
+    /// <summary>Sanctuary: waiting time, how long it protects (owner), how far enemies are thrown from when it rises, how wide the petals stand (metres), how fast, how long they are stunned (owner: every stun 1.5 s).</summary>
+    public const float SanctuaryRest = 10, SanctuaryTime = 5, SanctuaryWide = Sizes.Medium, SanctuaryTouch = 1.05f, SanctuaryPush = Away, SanctuaryStun = Defence.Held;
+    /// <summary>Whom the petals cover: part of the damage that is kept away. Blows land, but push nobody back and throw nobody down (owner, 27 December 2026: "50% less"). Burn and poison are not blows and keep their full strength.</summary>
+    public const float SanctuaryGuard = .50f;
     /// <summary>When she uses it by herself (owner): an ally below this share of the health; ready but unused for so many seconds; at once when an enemy is at her by hand. Reach: so far away the ally may stand whom it protects besides her (metres).</summary>
-    public const float SanctuaryHurt = .8f, SanctuaryIdle = 8, SanctuaryReach = 8;
+    public const float SanctuaryHurt = .8f, SanctuaryIdle = 2, SanctuaryReach = 8;
     /// <summary>Why Sanctuary was used. Asked: the player touched it.</summary>
     public enum Why { None, Hurt, Idle, Struck, Asked }
-    /// <summary>Unbroken Vow: the lines (owner), waiting time of each, seconds she cannot be hurt, how far and how long enemies are knocked out.</summary>
-    public const float VowRest = 45, VowSafe = 1.0f, VowWide = 2.4f, VowPush = 6, VowStun = 1.6f; public static readonly float[] Lines = { .66f, .33f };
-    /// <summary>Return to Light: health of the one who comes back, least healing of one who stands (owner: 50 %), then the white light: seconds, part of the damage that is kept away, part of the full health won each second, seconds from one bit of it to the next.</summary>
-    public const float Back = .5f, Mend = .5f, BlessTime = 8, BlessGuard = .30f, BlessMend = .02f, Beat = .5f;
+    /// <summary>Unbroken Vow: the lines (owner), waiting time of each, seconds she cannot be hurt, how far and how long enemies are knocked out. The waiting time is the owner's: 15 s for each line by itself.</summary>
+    public const float VowRest = 15, VowSafe = 1.0f, VowWide = Sizes.Large, VowPush = Away, VowStun = Defence.Held; public static readonly float[] Lines = { .66f, .33f };
+    /// <summary>Return to Light (owner, 27 December 2026). Health of the one who comes back. One who stands is healed by MendLeast of the full health at MendFrom of it or more, by more the less there is left, by MendMost at nothing.
+    /// Then, for both: the barrier of light (part of the full health it takes, and its seconds; the seconds are ours), and the white light: seconds, part of the full health won each second, seconds from one bit of it to the next.</summary>
+    public const float Back = .5f, MendLeast = .30f, MendMost = .60f, MendFrom = .5f, LightBarrier = .5f, LightBarrierTime = 5, BlessTime = 5, BlessMend = .05f, Beat = .5f;
+    /// <summary>Weaken, laid on an enemy by every attack of hers that lands: part of its damage that is lost (owner), seconds (ours).</summary>
+    public const float WeakenCut = .15f, WeakenTime = 3;
+
+    // ---------------------------------------------------------------- her staff: for the model with the staff. Off until that model is in the game.
+
+    /// <summary>The switch. On: she walks and never runs, leaves earlier, stays further behind the own warriors, shoots also with somebody at her heels, and strikes with the times of her staff.</summary>
+    public static bool Staff;
+    /// <summary>Metres: so much more room she wants to every enemy, and so far she likes to stand behind the own warriors.</summary>
+    public const float Early = 2, Behind = 3;
+    /// <summary>Part of the full health Return to Light gives to one who stands. share: the health there is, of the full one.</summary>
+    public static float Grace(float share) => Mathf.Lerp(MendMost, MendLeast, Mathf.Clamp01(share / MendFrom));
 
     int attacks; readonly float[] ready = { float.NegativeInfinity, float.NegativeInfinity };
 
@@ -54,8 +72,8 @@ public class Celeste
         foreach (var h in Hero.Team) if (h && h != self && h.Alive) return h; return null;
     }
 
-    /// <summary>Is Return to Light worth its mana now? Somebody is down and lies still, or an ally has lost at least as much as it heals.</summary>
-    public static bool Worth(Hero self) { var h = Called(self); return h && (!h.Alive && h.Down > .8f || h.Alive && h.Health <= h.maxHealth * (1 - Mend)); }
+    /// <summary>Is Return to Light worth its mana now? Somebody is down and lies still, or an ally is at half health or below.</summary>
+    public static bool Worth(Hero self) { var h = Called(self); return h && (!h.Alive && h.Down > .8f || h.Alive && h.Health <= h.maxHealth * MendFrom); }
 
     /// <summary>Should she use Sanctuary by herself now, and why? unused: seconds it has been ready. ally: who shares it with her.</summary>
     public static Why Shelter(Hero self, float unused, out Hero ally)
@@ -77,7 +95,7 @@ public class Celeste
     /// <summary>Throws all living enemies around somebody away and stuns them: Sanctuary when it rises, Unbroken Vow with longer numbers. lose: they also lose their target (Sanctuary, owner). Gives back how many.</summary>
     public static int Repel(Fighter who, float wide, float push, float stun, bool lose = false)
     {
-        int n = 0; for (int i = Fighter.All.Count - 1; i >= 0; i--) { var f = Fighter.All[i]; if (f is not Foe || !f.Alive || f.Safe) continue; var d = Way(who, f); float far = d.magnitude; if (far > wide) continue; f.Stagger((far > .01f ? d / far : who.Aim) * push, stun); if (lose) ((Foe)f).Unlock(who as Ranked); n++; }
+        int n = 0; for (int i = Fighter.All.Count - 1; i >= 0; i--) { var f = Fighter.All[i]; if (f is not Foe || !f.Alive || f.Safe) continue; var d = Way(who, f); float far = d.magnitude; if (far > wide) continue; f.React(Fighter.Reaction.Throw, (far > .01f ? d / far : who.Aim) * (push / Fighter.Carry_), stun > 0); if (lose) ((Foe)f).Unlock(who as Ranked); n++; }
         return n;
     }
     static Vector3 Way(Fighter a, Fighter b) { var d = b.transform.position - a.transform.position; d.y = 0; return d; }
@@ -86,9 +104,9 @@ public class Celeste
     public static readonly (string name, string tag, string text)[] Texts =
     {
         ("Third Light", "Passive", "[on:Every third attack:] [heal:heals] the ally with the [weak:lowest health] by [n:@third%].\n[dim:Heals herself only if nobody else is hurt.]"),
-        ("Sanctuary", "Skill", "Petals cover her and the ally in most danger for [n:@shelter s]. [block:Blocks] all hits.\n[knock:Knocks away] and [stun:stuns] [near m=@shelterwide:nearby enemies] for [n:@shelterstun s]. They lose their target.\n[on:Used when:] an enemy reaches her, threatens an ally below [n:@shelterhurt%] health, or is near after [n:@shelteridle s] unused."),
-        ("Unbroken Vow", "Passive", "[on:At @vowfirst% and @vowsecond% health:] [safe:invulnerable] for [n:@vowsafe s].\n[knock:Knocks away] and [stun:stuns] [near m=@vowwide:nearby enemies] for [n:@vowstun s].\n[dim:Each once every @vowrest s.]"),
-        ("Return to Light", "Ultimate", "[on:If an ally is down:] [revive:revives] one with [n:@back%] health.\n[on:Otherwise:] [heal:heals] the ally with the [weak:lowest health] by [n:@grace%].\n[on:Then for @light s:] [n:-@lightguard%] [less:damage taken], [heal:heals] [n:@lightmend% health/sec]."),
-        ("Gentle Flame", "Healer passive", "[heal:Heals] herself by [n:@mend% health/sec]."),
+        ("Sanctuary", "Skill", "Covers her and the ally in most danger for [n:@shelter s].\n[on:While covered:] [n:-@shelterguard%] [less:damage taken]. [immune:Immune] to [push:push back], [down:knockdown].\n[on:When it opens:] [cleanse:cleanses] both, [knock:knocks away] and [stun:stuns] [near m=@shelterwide:nearby enemies] for [n:@shelterstun s]. They lose their target.\n[on:Used when:] an enemy reaches her, threatens an ally below [n:@shelterhurt%] health, or is near after [n:@shelteridle s] unused."),
+        ("Unbroken Vow", "Passive", "[on:At @vowfirst% and @vowsecond% health:] [cleanse:cleanses] herself, [safe:invulnerable] for [n:@vowsafe s].\n[knock:Knocks away] and [stun:stuns] [near m=@vowwide:nearby enemies] for [n:@vowstun s].\n[dim:Each once every @vowrest s.]"),
+        ("Return to Light", "Ultimate", "[on:If an ally is down:] [revive:revives] one with [n:@back%] health.\n[on:Otherwise:] [cleanse:cleanses] the ally with the [weak:lowest health], [heal:heals] [n:@graceleast%], up to [n:@gracemost%] below [n:@gracefrom%] health.\n[on:Then:] [barrier:barrier] of [n:@lightbarrier%] health for [n:@lightveil s], [heal:heals] [n:@lightmend% health/sec] for [n:@light s]."),
+        ("Gentle Flame", "Healer passive", "[heal:Heals] herself by [n:@mend% health/sec].\n[on:On hit:] [weaken:weakens] for [n:@weakentime s]: [n:-@weakencut%] damage dealt."),
     };
 }

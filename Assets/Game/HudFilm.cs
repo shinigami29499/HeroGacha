@@ -9,7 +9,7 @@ using UnityEngine.UI;
 /// They stop when their page is no longer open, and their memory is given back as soon as nothing of them is seen.</summary>
 public partial class Hud
 {
-    /// <summary>One moving card. part, grid: which part of the card is drawn and into how large a picture; into: that picture; now: moment of the loop, 0 to 1; count: pictures drawn so far; since: seconds since the last one; wait: seconds it still stands at its first moment.</summary>
+    /// <summary>One moving card. part, grid: which part of the card is drawn and into how large a picture; into: that picture; now: moment of the loop, 0 to 1; count: pictures drawn so far; since: seconds since the last one; wait: seconds it still has to fall back behind its clock.</summary>
     class Reel { public string file; public Rect part; public Vector2Int grid; public Puppet puppet; public ResourceRequest load; public Texture layers; public Stage stage; public RenderTexture into; public bool runs; public float now, since, wait; public long count; public bool For(Large l) => l.film && l.loop == file && l.part == part && l.grid == grid; }
     readonly List<Reel> reels = new(), spent = new();     // spent: stopped, but the last picture is still seen on a page that fades away
     static readonly Dictionary<string, bool> moves = new();      // which cards can move; asked once, false also after something went wrong
@@ -20,7 +20,8 @@ public partial class Hud
     const float Alike = 20;                           // so far, of 255, the first picture may be from the drawing; a good one is below 6, a black one above 80, one upside down above 50
     const float Coming = .4f, Beat = 1 / 30f;         // seconds until the moving card covers the drawing; seconds from one picture to the next
     const int AtOnce = 2;                             // so many cards at most are drawn for one picture of the screen
-    const float Longest = 1.2f;                       // so many seconds at most a card waits, so that the heroes do not blink together
+    const float Longest = 1.2f;                       // so many seconds at most a card falls behind, so that the heroes do not blink together
+    const float Slower = .4f;                         // by this share it moves slower until it has; it never stands (owner: a card did not move at once)
     const int FilmW = 668, FilmH = 1156;              // like the drawing "portrait"
     float held_ = -1;                                 // only for checks: the moment that is held, below 0 none
 
@@ -60,7 +61,7 @@ public partial class Hud
         float off = Apart(r); if (off > Alike) { Fail(r.file, $"its first picture is {off:0} of 255 from the drawing"); return true; } r.wait = Later(r); r.runs = true; return true;
     }
 
-    /// <summary>Every card has to begin with the moment of its drawing. So that the heroes still do not blink together, this one waits there until its blinks fall between those of the others.</summary>
+    /// <summary>Every card has to begin with the moment of its drawing. So that the heroes still do not blink together, this one moves a little slower at first, until its blinks fall between those of the others.</summary>
     float Later(Reel r)
     {
         float best = 0, room = -1; if (!reels.Exists(o => o != r && o.runs)) return 0;
@@ -83,13 +84,13 @@ public partial class Hud
     /// <summary>The cards go on by one picture when it is time, those that wait longest first, and among equals the one with the fewest pictures. Runs by the clock of the pages, for the time of the game stands still behind them.</summary>
     void Turns()
     {
-        float dt = Time.captureFramerate > 0 ? Tick : Mathf.Min(Time.unscaledDeltaTime, .1f); int run = 0; foreach (var r in reels) { if (!r.runs) continue; if (held_ < 0 && r.wait > 0) { r.wait -= dt; continue; } if (!InSight(r)) { r.since = 0; continue; } r.since += dt; run++; }
+        float dt = Time.captureFramerate > 0 ? Tick : Mathf.Min(Time.unscaledDeltaTime, .1f); int run = 0; foreach (var r in reels) { if (!r.runs) continue; if (!InSight(r)) { r.since = 0; continue; } r.since += dt; run++; }
         // Two cards at 60 pictures a second are drawn by turns, one each time.
         int most = held_ >= 0 ? run : Mathf.Clamp(Mathf.CeilToInt(run * dt / Beat - .2f), 1, AtOnce);
         for (int n = 0; n < most; n++)
         {
             Reel next = null; foreach (var r in reels) if (r.runs && r.since > 0 && (held_ >= 0 || r.since >= Beat * .9f) && (next == null || r.since > next.since + .004f || r.since > next.since - .004f && r.count < next.count)) next = r; if (next == null) return;
-            next.now = held_ >= 0 ? held_ : (next.now + next.since / next.puppet.Seconds) % 1; next.since = 0; next.stage.Draw(next.now); next.count++;
+            float back = Mathf.Min(next.wait, next.since * Slower); if (held_ < 0) next.wait -= back; next.now = held_ >= 0 ? held_ : (next.now + (next.since - back) / next.puppet.Seconds) % 1; next.since = 0; next.stage.Draw(next.now); next.count++;
         }
     }
 

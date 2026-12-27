@@ -3,19 +3,22 @@ using UnityEngine;
 /// <summary>Which skills of the heroes have a marker on the ground, and with which drawing (Areas.cs). Every reach is the constant of the rule. The marker only follows what the skill does: Chart looks at it every picture, so a skill that is broken off takes its marker with it.</summary>
 public partial class Hero
 {
-    int blow_, shelter_; float shelterHad; bool fan;          // the markers of the strike that is wound up and of Sanctuary, 0: none; shelterHad: what was left of the shelter in the last picture; fan: the marker turns with her
+    int blow_, pull_, shelter_; float shelterHad; bool fan;          // the markers of the strike that is wound up, of the pull before the slam of Dragon Flame, and of Sanctuary, 0: none; shelterHad: what was left of the shelter in the last picture; fan: the marker turns with her
 
     /// <summary>Every picture, for every hero, also for the fallen.</summary>
     void Chart()
     {
-        // Dragon Flame and Dragon Wall: a circle where the slam will come down, from the crouch to the impact.
-        if (Striking && strike.art == Art.Slam)
+        // Dragon Flame, first part: the small circle around her start from which enemies are pulled up, from the crouch until all of them are off the floor. Then, as for Dragon Wall from the beginning, the circle where the slam will come down, until the impact.
+        bool slams = Striking && strike.art == Art.Slam; float gone = slams ? raised / strike.windup : 0;
+        if (slams && leap && gone < Pulled && pull_ == 0) pull_ = Areas.Show(Areas.Kind.Attack, Areas.Sign.None, Begin, PullWide, 0, Areas.Add.Pull);
+        if (pull_ != 0) { if (slams) { Areas.Grow(pull_, gone / Pulled); if (gone >= Pulled) pull_ = 0; } else { Areas.Drop(pull_); pull_ = 0; } }
+        if (slams && (!leap || gone >= Slams_))
         {
-            var at = Centre; if (blow_ == 0) { fan = false; blow_ = leap ? Areas.Show(Areas.Kind.Attack, Areas.Sign.Fire, at, CycloneWide, 0, Areas.Add.Dragons) : Areas.Show(Areas.Kind.Attack, Areas.Sign.Fire, at, SlamWide + (job == Job.Knight ? WallMore : 0), 0, job == Job.Knight ? Areas.Add.Scales : Areas.Add.Dragons); }
+            var at = Centre; if (blow_ == 0) { fan = false; blow_ = Areas.Show(Areas.Kind.Attack, Areas.Sign.Fire, at, leap ? CycloneWide : SlamWide, 0, job == Job.Knight ? Areas.Add.Scales : Areas.Add.Dragons); if (leap) Areas.Core(blow_, CoreWide); }
         }
         if (blow_ != 0)
         {
-            if (Striking) Areas.Grow(blow_, Mathf.Min(raised / strike.windup, .999f));
+            if (Striking) Areas.Grow(blow_, Mathf.Min(slams && leap ? Mathf.InverseLerp(Slams_, 1, gone) : raised / strike.windup, .999f));
             else { if (Alive && move != null && landed) Areas.Hit(blow_); else Areas.Drop(blow_); blow_ = 0; }
         }
         // Sanctuary: as long as the petals stand, as wide as they push enemies off.
@@ -23,10 +26,12 @@ public partial class Hero
         if (shelter_ != 0) { if (!Sheltered) { Areas.Drop(shelter_); shelter_ = 0; } } shelterHad = haven;
     }
 
+    const float Pulled = .38f, Slams_ = .30f;          // shares of the wind-up of Dragon Flame: the mark of the pull closes; the one of the slam comes, while the other one fades
     Vector3 Centre => leap ? Eye : Flat(transform.position + Aim * .5f);          // of the slam
     /// <summary>Every picture, after everybody has moved (Areas calls it): the markers that go with this hero lie where the hero stands now. Also in the picture in which the blow lands.</summary>
     public void Follow()
     {
+        if (pull_ != 0 && Alive && Striking) Areas.Move(pull_, Begin);
         if (blow_ != 0 && Alive && move != null) { if (fan) Areas.Move(blow_, transform.position, Aim); else if (Striking || !leap) Areas.Move(blow_, Centre); }
         if (shelter_ != 0 && Sheltered) Areas.Move(shelter_, transform.position);
     }

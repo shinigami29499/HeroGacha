@@ -17,7 +17,7 @@ public static class HitCheck
     static string Name(Fighter by, Fighter who, in Fighter.Strike s)
     {
         if (s.kind is Texts.Kind.Burn or Texts.Kind.Poison) return "burn or poison, the last of it"; if (by == who) return "lightning on a hero"; if (by is Foe { Giant: true }) return "enemy, giant"; string side = by is Hero ? "hero" : "enemy";
-        string name = s.name switch { null or "" => by is Hero h ? "shot of " + h.job : "star", "dragon" => "slam", "giant fist" => s.mild ? "giant fist, bystander" : "giant fist, main one", "star sent back" => "star sent back", "hit5" => "chain, last blow", "hit7" when s.weight > 0 => "flying knee", _ => by is Ranked { ByHand: true } ? "weak blow by hand" : "chain, " + s.name };
+        string name = s.Last ? "chain, last blow" : s.name switch { null or "" => by is Hero h ? "shot of " + h.job : "star", "dragon" => "slam", "giant fist" => s.mild ? "giant fist, bystander" : "giant fist, main one", "star sent back" => "star sent back", "hit7" when s.weight > 0 => "flying knee", _ => by is Ranked { ByHand: true } ? "weak blow by hand" : "chain, " + s.name };
         return side + ", " + name;
     }
     static Kind Of(Fighter by, Fighter who, in Fighter.Strike s) { string name = Name(by, who, s); if (!kinds.TryGetValue(name, out var k)) kinds[name] = k = new Kind(); return k; }
@@ -26,7 +26,7 @@ public static class HitCheck
     static void Made(Fighter who, Fighter by, Fighter.Strike s, Hits.Mark m)
     {
         void Fit(Kind x) { x.part = Mathf.Max(x.part, Hits.Part(m)); x.fits &= Fits(m); }
-        newest = m; if (by == wanted && wanted) { struck++; if (found == null && (wish == null || s.name == wish)) found = m; } if (waiting == 0) { strange++; return; } waiting = 0;
+        newest = m; if (by == wanted && wanted) { struck++; if (found == null && (wish == null || (wish == "last" ? s.Last : s.name == wish))) found = m; } if (waiting == 0) { strange++; return; } waiting = 0;
         var k = Of(by, who, s); k.shown++; if (s.critical && kinds.TryGetValue("(of all: critical)", out var c)) { c.shown++; c.wide = Mathf.Max(c.wide, m.wide); c.life = Mathf.Max(c.life, m.life); c.far = Mathf.Max(c.far, Far(who, m.at)); Fit(c); }
         k.wide = Mathf.Max(k.wide, m.wide); k.life = Mathf.Max(k.life, m.life); k.far = Mathf.Max(k.far, Far(who, m.at)); Fit(k);
     }
@@ -89,7 +89,7 @@ public static class HitCheck
                     hero = null; foe = null; foreach (var h in Hero.Team) if (h.Alive && h.job == Job.Warrior && !h.Safe && !h.Casting && !h.Guarding && !h.Stunned && !h.Carried && seen(h)) hero = h;
                     foreach (var f in Fighter.All) if (f is Foe { Alive: true, Safe: false, Giant: false, Carried: false } x && seen(x)) foe = x; if (!hero || !foe) yield return Step();
                 }
-                if (!hero || !foe) break; tried = true; foe.Leave(1); wish = kind == 1 ? "hit5" : kind == 3 ? "giant fist" : null; wanted = hero; found = null; struck = 0; Hits.Mark sign = null; var at = foe.transform.position; float side = at.x > Fighter.Edge - 2 ? 1 : at.x < 2 - Fighter.Edge ? -1 : hero.transform.position.x > at.x ? 1 : -1; hero.Put(at + new Vector3(side * .95f, 0, 0));
+                if (!hero || !foe) break; tried = true; foe.Leave(1); wish = kind == 1 ? "last" : kind == 3 ? "giant fist" : null; wanted = hero; found = null; struck = 0; Hits.Mark sign = null; var at = foe.transform.position; float side = at.x > Fighter.Edge - 2 ? 1 : at.x < 2 - Fighter.Edge ? -1 : hero.transform.position.x > at.x ? 1 : -1; hero.Put(at + new Vector3(side * .95f, 0, 0));
                 if (kind is 0 or 1 or 3) { hero.Show(kind == 0 ? 0 : kind == 1 ? 4 : 6); for (int i = 0; i < 110 && sign == null && hero.Alive; i++) { yield return Step(); if (found != null) sign = found; } }
                 else if (kind == 2) { foe.Take(hero, new Fighter.Strike { damage = 12, push = 2, freeze = .1f, critical = true }, at + Vector3.up * .8f); sign = found; }
                 else if (kind == 4) { hero.Take(foe, new Fighter.Strike { damage = 4, push = 2, freeze = .08f }, hero.transform.position + Vector3.up * .8f); sign = newest; }
@@ -111,7 +111,7 @@ public static class HitCheck
                 if (on is Ranked free)
                 {
                     var mid = Hero.One ? Hero.One.transform.position : Vector3.zero; Vector3 best = on.transform.position; float room = -1; for (float x = -3; x <= 3; x += .5f) for (float z = -.5f; z <= 2; z += .5f) { var p = new Vector3(Mathf.Clamp(mid.x + x, 1 - Fighter.Edge, Fighter.Edge - 1), 0, z); var there = Camera.main.WorldToViewportPoint(p); if (there.x is < .2f or > .8f || there.y is < .35f or > .75f) continue; float near = 99; foreach (var f in Fighter.All) if (f != on) near = Mathf.Min(near, (f.transform.position - p).magnitude); if (near > room) { room = near; best = p; } }
-                    on.Leave(1); on.Stagger(Vector3.zero, 1); free.Put(best); for (int i = 0; i < 12; i++) { foreach (var f in Fighter.All) f.Leave(1); yield return null; }
+                    on.Leave(1); on.Fresh().Stagger(Vector3.zero, 1); free.Put(best); for (int i = 0; i < 12; i++) { foreach (var f in Fighter.All) f.Leave(1); yield return null; }
                 }
                 stands = on && on.Alive && seen(on) && other && other.Alive;          // the camera may have gone on, or he fell to a blow that was on its way
             }
@@ -123,9 +123,11 @@ public static class HitCheck
                 foreach (var c in cases)
                 {
                     Hits.Clear(); int n = 0; foreach (var f in Fighter.All) if (n < c.many && f.Alive && seen(f) && (c.many > 1 || f == on)) { n++; Hits.Land(f, f == on ? other : on, c.s, c.what, f.Middle, f.transform.position.x > other.transform.position.x ? Vector3.right : Vector3.left, c.tone); }
+                    var mine = Hits.Newest; float mark = mine.own; bool Mine() => mine.on && mine.own == mark; void Alone() { foreach (var m in Hits.All) if (m != mine || !Mine()) m.on = false; }          // the fight goes on: a blow of somebody else would be measured with this sign, also one that takes its place in the list when it is over
                     Hits.Hand = 1 / 60f; float prior = still, step = 0, all = 0, covers = 0; int film = 0; for (int i = 0; i < 60 && Hits.Live > 0; i++) { yield return null; yield return end; float now = mean(photo); step = Mathf.Max(step, Mathf.Abs(now / prior - 1)); all = Mathf.Max(all, Mathf.Abs(now / still - 1)); prior = now; if (c.name == "great" && film < 4 && i == new[] { 3, 9, 17, 25 }[film]) File.WriteAllBytes($"{folder}/film{film++}.png", photo.EncodeToPNG());
                         // The sign stands still for five pictures: without it, with it, without it, with it, without it.
-                        if (c.many == 1 && i % 6 == 2 && Hits.Live > 0) { var five = new byte[5][]; float hand = Hits.Hand; Hits.Hand = 0; for (int k = 0; k < 5; k++) { Hitmarks.Hidden = k % 2 == 0; yield return null; yield return end; mean(photo); five[k] = photo.GetRawTextureData<byte>().ToArray(); } Hitmarks.Hidden = false; Hits.Hand = hand; covers = Mathf.Max(covers, Covered(new[] { five[0], five[2], five[4] }, new[] { five[1], five[3] }, photo.width, photo.height, on)); }
+                        if (c.many == 1 && i % 6 == 2 && Mine()) { var five = new byte[5][]; float hand = Hits.Hand; Hits.Hand = 0; for (int k = 0; k < 5; k++) { Hitmarks.Hidden = k % 2 == 0; Alone(); yield return null; yield return end; mean(photo); five[k] = photo.GetRawTextureData<byte>().ToArray(); } Hitmarks.Hidden = false; Hits.Hand = hand; covers = Mathf.Max(covers, Covered(new[] { five[0], five[2], five[4] }, new[] { five[1], five[3] }, photo.width, photo.height, on)); }
+                        if (c.many == 1 && !Mine()) break;
                     }
                     log.WriteLine($"hits alone, {c.name}, {n} at once: at most {step * 100:0.00} % from one picture to the next, {all * 100:0.00} % in all, without them {idle * 100:0.00} % {Say(step <= .08f && idle < .005f)}{(c.many == 1 ? $", covers {covers * 100:0} % of the body in the picture {Say(covers > .1f && (c.name == "great" || covers < (c.name == "usual" ? .6f : .85f)))}" : "")}"); Hits.Hand = 0;
                 }
