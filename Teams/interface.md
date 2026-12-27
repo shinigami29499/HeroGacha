@@ -18,6 +18,7 @@ In code: `Slab.Round` cuts the corner, `Slab.Capsule` keeps it round. A new long
 - The above, built. `HudFade` NullReference cured (`7e4ae76`). Weaken, Barrier and `less` signs explain themselves.
 - Lin's four square skill pictures (`f915680`).
 - Words and apk branches joined (`c78d3bf`, `2e34f1a`).
+- Fire Dome text: no damage when the time runs out (owner: "lin fire dom now no longer aaply damage when time run out"). The rule itself is on `claude/rules-30db51`. For the notes of 1.3: "Lin, Fire Dome: no longer deals damage when its time runs out. Broken by hits, it still bursts into fire."
 - Compiles outside Unity. Screens drawn outside Unity only. The main session is testing `6e51fab` in Unity now.
 
 ## Next
