@@ -33,7 +33,7 @@ public partial class Fighter
     /// <summary>The slam throws this one to that place. The stun lasts so many seconds from the moment it lies still; a stun that is running goes on, without a new word.</summary>
     public void Toss(Vector3 to, float seconds)
     {
-        if (!Alive) return; if (!Dizzy) Stagger(Vector3.zero, seconds); swept = false; Cancel(); push = Vector3.zero; freeze = .1f; dizzy = stun = Mathf.Max(dizzy, seconds + Flight); dazed = Mathf.Max(dazed, dizzy); steady = Toughness.steady;
+        if (!Alive) return; if (!Dizzy) Stagger(Vector3.zero, seconds); swept = false; Cancel(); push = Vector3.zero; freeze = .1f; dizzy = stun = Mathf.Max(dizzy, seconds + Flight + .1f); dazed = Mathf.Max(dazed, dizzy); steady = Toughness.steady;
         high_ = hover; tossed = Flight; tossFrom = Flat(transform.position); tossTo = to; Fx.Dust(transform.position, Flat(to - tossFrom).normalized * 1.6f, 6);
     }
     /// <summary>Whoever fell under the slam flies out of the crater as well.</summary>

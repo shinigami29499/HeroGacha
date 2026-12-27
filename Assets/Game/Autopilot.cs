@@ -591,7 +591,7 @@ public class Autopilot : MonoBehaviour
         {
             string who = side == 0 ? "hero" : "enemy", mini = "not tried", real = "not tried", both = "not tried", held = "not tried"; Ranked x = null; bool heavier = false; Fighter.Met = (f, what, _, _) => { if (f == x && what > Fighter.Impact.Mini) heavier = true; };
             IEnumerator Find() { x = null; for (int i = 0; i < 400 && !x; i++) { Nurse(); foreach (var f in Fighter.All) if (f is Ranked r && r is Hero == (side == 0) && r.Alive && r.Unworn && !r.Stunned && !r.Carried && !r.Safe && !r.Firm && r is not Foe { Giant: true } && r is not Hero { Casting: true } && r.Showing != "dodge") { x = r; break; } if (!x) yield return null; } heavier = false; }
-            void Blow(float force) { Fighter by = null; foreach (var y in Fighter.All) if (y.Alive && y is Hero != x is Hero) by = y; if (by) x.Take(by, new Fighter.Strike { damage = .1f, force = force / Mathf.Max(.05f, x.Open), push = 2, freeze = .1f }, x.transform.position + Vector3.up * .8f); }
+            void Blow(float force, float stop = .1f) { Fighter by = null; foreach (var y in Fighter.All) if (y.Alive && y is Hero != x is Hero) by = y; if (by) x.Take(by, new Fighter.Strike { damage = .1f, force = force / Mathf.Max(.05f, x.Open), push = 2, freeze = stop }, x.transform.position + Vector3.up * .8f); }
             for (int n = 0; n < 8 && mini == "not tried"; n++)
             {
                 yield return Find(); if (!x) break; Blow(x.Toughness.single * 1.05f); float t = 0; bool stars = false, bar = false; while (x && x.Alive && x.Stunned && t < 3) { stars |= x.Dizzy; bar |= Hud.Drawn(x).stun >= 0; Nurse(); yield return null; t += Time.deltaTime; } if (stars || heavier || !x || !x.Alive || x.Safe || x.Firm) continue;
@@ -600,7 +600,7 @@ public class Autopilot : MonoBehaviour
             for (int n = 0; n < 8 && real == "not tried"; n++)
             {
                 yield return Find(); if (!x) break; if (!InPicture(x)) { x.Put(Hero.One.transform.position + Vector3.right * (side == 0 ? -2 : 2)); yield return null; if (!x || !x.Alive || x.Safe || x.Firm) continue; }          // a bar is drawn only in the picture; mage and healer often stand further back
-                x.Stagger(Vector3.zero, .3f); float t = 0; bool stars = true, bar = false; float cut = x.StunLeft; Blow(x.Toughness.single * 1.2f); both = $"after a hard blow {x.StunLeft:0.00} of {cut:0.00} s left {Say(x.StunLeft == cut)}";
+                x.Stagger(Vector3.zero, .3f); float t = 0; bool stars = true, bar = false; float cut = x.StunLeft; Blow(x.Toughness.single * 1.2f, 0); both = $"after a hard blow {x.StunLeft:0.00} of {cut:0.00} s left {Say(x.StunLeft == cut)}";
                 while (x && x.Alive && x.Stunned && t < 4) { stars &= x.Dizzy || t > Defence.Held - .05f; bar |= Hud.Drawn(x).stun >= 0; Nurse(); yield return null; t += Time.deltaTime; } if (heavier || t > Defence.Held + .5f || !x || !x.Alive || x.Safe || x.Firm) continue; real = $"asked for .3 s: {t:0.00} s {Say(Mathf.Abs(t - Defence.Held) < .1f)}, stars {(stars ? "ok" : "MISSING, WRONG")}, bar {(bar ? "shown, ok" : $"MISSING, WRONG, in the picture {InPicture(x)}")}";
             }
             // Normal blows without end: how long is the body held by mini stuns alone?

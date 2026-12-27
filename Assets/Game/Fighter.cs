@@ -685,7 +685,7 @@ public partial class Fighter : MonoBehaviour
         standing -= dt; bool firm = Firm, borne = Carry(dt, out var ride);
         if (freeze > 0)
         {
-            freeze -= dt;
+            freeze -= dt; if (dizzy > 0) { dizzy -= dt; stun -= dt; }          // the freeze of a blow never makes a stun longer
             body.speed = 0; if (Ousted(dt, out var off_)) Drift(off_, dt); else if (borne) Drift(Outside(ride, dt, true), dt);
             return false;
         }

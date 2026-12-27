@@ -21,7 +21,7 @@ public static class DomeCheck
             yield return End; if (Time.deltaTime <= 0) continue;
             foreach (var h in Hero.Team)
             {
-                bool up = h.Guarding && h.Showing == "block", calm = up || !h.Guarding && h.Alive && h.Showing == "idle" && !h.Stunned && !h.Safe && !h.Carried && h.Steps.magnitude < .25f; float t = since[h] = calm && h.Seat == 0 && size.GetValueOrDefault(h) == (up ? 1 : 2) ? since.GetValueOrDefault(h) + Time.deltaTime : 0; size[h] = up ? 1 : 2; if (t < .35f) continue;
+                bool up = h.Guarding && h.Showing == "block", calm = up || !h.Guarding && h.Alive && h.Showing == "idle" && !h.Stunned && !h.Safe && !h.Carried && !h.Rushing && h.Steps.magnitude < .25f; float t = since[h] = calm && h.Seat == 0 && size.GetValueOrDefault(h) == (up ? 1 : 2) ? since.GetValueOrDefault(h) + Time.deltaTime : 0; size[h] = up ? 1 : 2; if (t < .35f) continue;
                 var body = h.GetComponent<Animator>(); if (!tall.TryGetValue(h.job, out var both)) tall[h.job] = both = (new Tall(), new Tall()); var hips = body.GetBoneTransform(HumanBodyBones.Hips); (up ? both.dome : both.stance).Add(hips.position.y - h.Drawn.y, body.GetBoneTransform(HumanBodyBones.Head).position.y - h.Drawn.y, hips.lossyScale.y);
             }
         }
