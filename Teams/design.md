@@ -1,16 +1,22 @@
 # Design team (lead note)
 
+Held by: local_4f44660a-4681-4433-bb4b-5434ae25ca4d, since 27 December 2026
+
 
 Celeste is renamed Celestia (owner: "rename: celeste -> celestia"). Write Celestia in prose; file, folder, session and code names stay.
 Lead: "Hero Gacha · Design team lead", branch `claude/lin-art-5c379c`. Area: card and character art, 3D models, their moves and cloth. Written 27 December 2026. Picking up: read this, WORKING.md (Teams, designer) and `D:/AnimeArt/HeroGacha/README.md`.
 
 ## Now
 
-- Celestia's 3D moves: worker branch `claude/celeste-model-9471d5`, `7ce3b72` (code and film as in `fc07d78`), READY. Worker closed by the main session; its branch belongs to the lead, its note is `Teams/work/celeste-model.md` there. Film `Design/celeste/model/celeste-moves.mp4`, code steps in `PLAN.md` there (same branch). Not joined, not in the game. Waits for the owner's yes.
-  - Flaws seen by the lead: staff crosses her face in some attack and heal frames; leggings show through the robe slit.
-  - The owner judged it: "Fix staff first". The staff worker does that now (835 of 4746 moments still crossed at its last report, 3899 before); its film render waits for the Unity test. Then the owner sees a new film. Only after the yes: join, settle Fighter.cs, Hero.cs, Joints.cs with the Fight lead.
-- Lin's square skill pictures: done (`5a9500a`, in `Assets/Art/lin`), used by `Tools/cards.py`. The owner has not judged them in the game.
-- At work: the Celestia staff worker (branch `claude/angry-moser-adf22d`, see Workers at work). No other art worker is running. The example child "Design · Celeste · halo art" was stopped and archived on the owner's "okay close it"; how far it got in Flow was not checked.
+| Open task | Held by | State |
+| --- | --- | --- |
+| Celestia staff never before her face, then a new film | worker `local_85b6ad3b-ec0a-49da-95af-45fa5af60dcd` | blocked: waits for the test lead's word that Blender is free; not fixed (835 of 4746 moments at last count) |
+| Lin's run, head down | lead | merged (`2c5c9ea`), before/after picture shown to the owner; waits for the owner's judgement, then remove log and copy |
+| Six new blow poses (`PosesSkills.cs`) | worker `local_d1e4cdf2-2159-413e-82bd-9a0b2da09115` | blocked: waits for the Fight lead's commit |
+| Celestia's own model into the game | lead | waits for the owner's yes to the new film; steps in `Design/celeste/model/PLAN.md` on `claude/celeste-model-9471d5` (`7ce3b72`) |
+
+- Celestia's moves film of `fc07d78`: the owner judged "Fix staff first". Leggings also show through the robe slit (not chosen for fixing).
+- Lin's square skill pictures: done (`5a9500a`); the owner has not judged them in the game.
 
 ## Open ideas (start only when the owner asks)
 
@@ -49,7 +55,7 @@ The owner's words for it: "Fix staff first". Film render only when Unity is free
 
 ## New wish: Lin's run, head down
 
-Owner: "fix lin running motion. head tit down a bit like a boxing master. need to kee head down". Photo (posture example only, never into Git or game): `D:\AnimeArt\HeroGacha\work\lin-run\owner-head-down-2026-12-27.png`. Lin only, chin tucked, eyes on the enemy, no bobbing. Done by worker `local_d1e4cdf2-2159-413e-82bd-9a0b2da09115`: commit `2c5c9ea` on `claude/dazzling-noyce-362a2c` (log `Teams/work/lin-run.md`), sent to Fight lead (merge), test lead (Unity check, film for owner) and main. Waits: Unity check, owner's judgement; then remove log and copy, close worker.
+Owner: "fix lin running motion. head tit down a bit like a boxing master. need to kee head down". Photo (posture example only, never into Git or game): `D:\AnimeArt\HeroGacha\work\lin-run\owner-head-down-2026-12-27.png`. Lin only, chin tucked, eyes on the enemy, no bobbing. Done by worker `local_d1e4cdf2-2159-413e-82bd-9a0b2da09115`: commit `2c5c9ea` on `claude/dazzling-noyce-362a2c` (log `Teams/work/lin-run.md`), sent to Fight lead (merge), test lead (Unity check, film for owner) and main. Unity check done (pictures `Logs/live-f0c4a06/lin-run-before-after.png` in the main folder); waits for the owner's judgement.
 
 ## New wish: two basic attacks and one animation per skill (design in charge)
 
