@@ -9,3 +9,5 @@
   1. [ ] Three beats in place of five for the warrior, same damage and hits a second as today, the kick is the heavy third blow.
   2. [ ] Attack 1 and attack 2 from the recordings and the design pose; checks and `Design/FIGHT.md` follow.
   3. [ ] Film for the owner.
+- **Design (`3d60ae2` on `claude/liver-shot`, details in its `Teams/work/liver-shot.md`):** pose `liver` is ready. `Fighter.Keys` shows our key pose for `hit1` to `hit9`, so a recording shows only if the key pose is left out. Lead Jab: front hand, low, cut 0.20 to 0.75, hit 0.48. Right Hook: back hand, head height, cut 0.07 to 0.60, hit 0.32. Hook Punch is a back hand too. Mma Kick: back leg, head high. Roundhouse Kick: front leg, middle, cut 0.70 to 1.40, hit 1.00.
+- **Asked to the owner (through main), build with these until answered:** front hand hook = own pose `hit9`; middle kick of attack 1 = own pose `hit6`.
