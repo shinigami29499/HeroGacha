@@ -38,6 +38,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- "counter should be triggered by projectile only when the enemy is in hit range". With the fight lead.
 - "fix by doing research. I don't want char to slide on ground just be cause they got push by body blocking". With the fight lead.
 - "this card design can be better. no need number" (picture: `D:\AnimeArt\HeroGacha\work\card-design\owner-card-2026-12-27.png`). With the interface lead.
 - "I want demo function Each hero have demo mode . put then in demo playground add dummy assest each hero in preview mode should be able to preview all their skill and move and mechanic". With the interface lead in charge, together with the fight lead. Owner chose layout A; screen built (`357253c`), its button hidden until the fight lead fills `class Drill` in `HudPlay.cs`.
