@@ -6,7 +6,7 @@ using UnityEngine;
 /// <summary>Only for checks: do warrior, assassin and support move and choose as Design/MOVEMENT.md says? Watches the whole fight beside all other checks, or runs alone in the simulator (locks).</summary>
 public static class LockCheck
 {
-    const float Settled = .6f, Look = 1.1f;          // seconds a state must hold before the speed is measured; seconds after which everybody has chosen anew
+    const float Settled = .6f, Look = 1.4f;          // seconds a state must hold before the speed is measured; seconds after which everybody has chosen anew, a guard in between included
     class Eye { public Vector3 at; public int frame = -9; public bool combat, dashed; public float since, wrong; }
     class Sum { public float way, time, top; }
     static readonly Dictionary<Ranked, Eye> eyes = new(); static readonly Dictionary<(Job job, bool combat), Sum> speeds = new(); static readonly List<(Ranked who, Ranked other, float at, Vector3 from, bool broken, bool seen)> later = new(); static readonly Dictionary<Ranked, float> hunts = new();

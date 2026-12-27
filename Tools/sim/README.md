@@ -5,6 +5,7 @@ The real code of `Assets/Game` with a small stand-in for Unity (`Unity.cs`, `Gam
 - `bash Tools/sim/run.sh build`: after every change of game code. New game files go into `sim.csproj`; what the simulator does not take (`Holy`, `FollowCam`, `Fx`, `Hud`) has an empty twin in `Game.cs`. A build changes the class `Joints` in `Game.cs` when the bone sizes changed.
 - `bash Tools/sim/run.sh linc 0 4 lin`: a check, seeds from and to, team `lin` (five Lins) or `mixed`. Checks: `linc` (Lin), `dodge`, `dome`, `cyc` (cyclone), `daze`, `holy` (Celeste), `posture`; `play 0 4` (every button of the demo playground, both heroes; add `all` to see every line); `chk` (feet on the ground) needs no arguments.
 - `bash Tools/sim/run.sh crowd 4 200 lin`: how far feet slide because neighbours push (four fights of 200 s; add `loud` to see each slide).
+- `bash Tools/sim/run.sh locks 6 150 mixed`: speeds, locks, targets and dashes of warrior, assassin and support (`Design/MOVEMENT.md`; add `loud` to see each miss).
 - `bash Tools/sim/run.sh lin 8 400`: rounds reached, eight fights of 400 s.
 - With `GAIT=<file>` it runs with the sampled poses of the owner's recording, otherwise with the key poses. That file is made from the recording and is not in Git.
 - Always WRONG here and no fault: `holy` "called Celeste ... own colours" (no materials), and 32 lines of `daze` for eight seeds (known since 27 December 2026, not looked into).

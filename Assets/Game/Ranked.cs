@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>What every class does because of its place in the team, the same for heroes and enemies: the assassin dashes to the last column, the warrior breaks that up and frees those behind him, the knight holds the front, whoever fights from afar stays behind it, has to shoot at a knight nobody fights, and can only strike by hand while somebody holds it in close combat.</summary>
+/// <summary>What every class does because of its place in the team, the same for heroes and enemies: the assassin dashes to the weakest of those who fight from afar, the warrior breaks that up and frees those behind him, the knight holds the front, whoever fights from afar stays behind it, has to shoot at a knight nobody fights, and can only strike by hand while somebody holds it in close combat.</summary>
 public abstract partial class Ranked : Fighter
 {
     const float Speed = Pace.Dash, Near = 1.5f;              // dash: metres a second; so near to the goal it is over
@@ -71,13 +71,13 @@ public abstract partial class Ranked : Fighter
         }
     }
 
-    /// <summary>What the class adds to the distance when it chooses: the assassin wants the last column first, the knight nobody far behind the enemy's front. Whoever fights hand to hand and is free likes somebody close by who fights from afar; out of a duel nobody goes for one.</summary>
+    /// <summary>What the class adds to the distance when it chooses (after First in Locks.cs has found nobody): the assassin wants the last column first, the warrior an assassin who is near, the knight nobody far behind the enemy's front. Whoever fights hand to hand and is free likes somebody close by who fights from afar; out of a duel nobody goes for one.</summary>
     protected float Taste(Ranked of) => Shuns_(of) ? Liked(of) + (Others_(of) ? 100 : Rather) + (Class == Job.Assassin ? 100 * of.Column : 0) : Liked(of);
     /// <summary>Somebody else is near enough to fight. Then however many are after that one already, it does not go back to whom it was driven off from.</summary>
     bool Others_(Ranked than) { foreach (var f in All) if (f != than && f.Alive && Foe_(f, out _) && Flat(f.transform.position - transform.position).magnitude < Rather) return true; return false; }
     float Liked(Ranked of)
     {
-        if (Class == Job.Assassin) return -100 * of.Column; if (Class == Job.Knight && Beyond(of) is > 0 and var d && Company()) return 3 + 3 * d;
+        if (Class == Job.Assassin) return -100 * of.Column; if (Class == Job.Warrior && of.Class == Job.Assassin && Flat(of.transform.position - transform.position).magnitude < Guards) return -Nearer; if (Class == Job.Knight && Beyond(of) is > 0 and var d && Company()) return 3 + 3 * d;
         if (Far || !of.Far || of == Against) return 0; return Duel ? 99 : Flat(of.transform.position - transform.position).magnitude < Small ? -Liking : 0;
     }
     const float Small = 3, Liking = 1.6f;             // metres; how many metres nearer such a one seems

@@ -121,4 +121,4 @@ The first line that fits counts.
 
 ### Checks
 
-`LockCheck.cs`: in `touch` (part "locks") and `bash Tools/sim/run.sh locks 4 120 mixed`. It watches the whole fight and measures: speed of each of the three roles in and out of combat; whom a free assassin chooses; how dashes end; short stun, way to the back and critical hit; what a stopped dash does; that a locked fighter fights somebody of its group.
+`LockCheck.cs`: beside all other checks of `touch` (lines that begin with "locks:") and `bash Tools/sim/run.sh locks 4 120 mixed`. It watches the whole fight and measures: speed of each of the three roles in and out of combat; whom a free assassin chooses; how dashes end; short stun, way to the back and critical hit; what a stopped dash does; that a locked fighter fights somebody of its group.
