@@ -15,17 +15,18 @@ The release lead joins the teams' tested work, checks that it runs together, pus
 | Release 1.3, then every finished feature | Release lead | `claude/apk-63ff67` | this note | waits: no run has passed yet |
 | Join this branch (server started by Explorer `76a894a`, notes) into `main` | Release lead | `claude/apk-63ff67` | this note | at the first join |
 
-## Booking list of the Unity window
+## Queue of the Unity window
 
-One booking at a time. A team books with: team, commit, checks, minutes. Answer with the start time; tell the next one when the window is free. A booking not used in its turn goes to the next.
+A queue, not time slots (`WORKING.md`, "The window"). Call the first at once when the window is free; on "done", pass or fail, call the next in the same turn. Not ready or no answer: it loses its place.
 
-| Who | Commit, checks | From | Minutes | Done |
-| --- | --- | --- | --- | --- |
-| Test lead (before the bookings began) | `11caecd`: touch, demo, combo, show | 27 Dec 23:32 | run ended 00:31, handed over 00:35 | yes |
-| Design (Celestia staff worker), Blender, no Unity | face-check runs; the film is booked separately | 28 Dec 00:34 | 60 | no |
-| Fight team | commit to follow: touch, demo, combo | 28 Dec 01:35 | 45 | no |
-| Interface team | `db2b0fc`: compile, help book, What's new, Playground, tooltip, fight cards, book check | 28 Dec 02:20 (01:35 if the fight team passes) | 10 | no |
-| Design team | `5370bf3` or the fight turn's passed commit: pictures of six poses (Lin, Celestia) | 28 Dec 02:30 | 20 | no |
+| Order | Team | Commit, checks | Done |
+| --- | --- | --- | --- |
+| before the queue | Test lead | `11caecd`: touch, demo, combo, show | yes, handed over 00:35 |
+| 1 | Interface | `db2b0fc`: compile, help book, What's new, Playground, tooltip, fight cards, book check | called 28 December 00:58 |
+| 2 | Fight | `5370bf3` (to confirm): touch, demo, combo | no |
+| 3 | Design | the fight turn's passed commit: pictures of six poses | no |
+
+Blender (Celestia face checks, design) ran at 00:58: no new run while the queue is busy; the turn starts once `blender.exe` is gone.
 
 A turn: in the main folder `git checkout -B unity-turn main`, merge the commit there, build and test, `git checkout main`, tell the release lead. Nobody joins into `main` while the folder is not on `main`. Uncommitted files there stay as they are.
 
@@ -49,7 +50,7 @@ Anything else counts as new, also if it may be old: its area lead shows it is, t
 
 | Branch, commit | State |
 | --- | --- |
-| Interface `db2b0fc` (help book, `Slab.shader` clips, Playground sign; holds `2ef234c`) | booked; joins after its turn passes. Commit `HudHelp.cs.meta`, `help.txt.meta` |
+| Interface `db2b0fc` (help book, `Slab.shader` clips, Playground sign; holds `2ef234c`) | in the queue; joins after its turn passes. Commit `HudHelp.cs.meta`, `help.txt.meta` |
 | Fight `2f07e6f` (pull-up around Lin's start, reactions) | not run by the fight team: it books a turn and tests it with its fixes |
 | This branch (`76a894a`, notes) | at the first join |
 
