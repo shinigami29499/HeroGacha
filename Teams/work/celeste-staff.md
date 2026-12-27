@@ -8,7 +8,7 @@ Worker of the Design team lead. Branch `claude/angry-moser-adf22d`. Files Git do
 Owner: "Fix staff first. The staff no longer crosses the face; then you see a new film". Neither staff, staff head nor hands may cover her face as the game camera sees it, in every move and between poses. Change nothing else; hands stay on the staff, staff stays out of body and cape, hit times unchanged. Blender tools and `Healer*.cs`. Film to `D:\AnimeArt\HeroGacha\celeste\model\`, show the owner, report READY with crossing counts before/after. No Unity, no merge into main, no push.
 
 ## Status
-Waiting since 28 December 2026, 01:04: my run was stopped for the owner's Unity test. No Blender until the release lead says the Unity window is done. Not finished.
+Working since 28 December 2026, 01:41: quick check in Blender (lead: Blender is free). Not finished.
 
 ## Plan
 1. [x] Check that counts face crossings (`Tools/celeste_faces.py`, mode `faces`).
@@ -42,3 +42,4 @@ Work copy for files Git does not take: `D:\AnimeArt\HeroGacha\work\celeste-staff
 - 28 Dec 00:40: Blender free (lead's go); FACEQUICK run into faces-after.txt.
 - 28 Dec 01:04: quick run stopped (owner's Unity test); 1 crossing in 4600 of 4746 moments (6 views); next: faster check, then full runs when the release lead says.
 - 28 Dec: check made cheaper without Blender (skins only staff and hands per view, face once a step); Part.places equals Actor.places on random data; not run in Blender yet.
+- 28 Dec 01:41: Blender free (lead); quick run (FACEQUICK) to the end, into faces-after.txt.
