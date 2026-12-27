@@ -8,9 +8,9 @@ public partial class Hero
     /// <summary>Every picture, for every hero, also for the fallen.</summary>
     void Chart()
     {
-        // Dragon Flame, first part: the small circle from which enemies are pulled up, from the crouch until all of them are there. Then, as for Dragon Wall from the beginning, the circle where the slam will come down, until the impact.
+        // Dragon Flame, first part: the small circle around her start from which enemies are pulled up, from the crouch until all of them are off the floor. Then, as for Dragon Wall from the beginning, the circle where the slam will come down, until the impact.
         bool slams = Striking && strike.art == Art.Slam; float gone = slams ? raised / strike.windup : 0;
-        if (slams && leap && gone < Pulled && pull_ == 0) pull_ = Areas.Show(Areas.Kind.Attack, Areas.Sign.None, Centre, PullWide, 0, Areas.Add.Pull);
+        if (slams && leap && gone < Pulled && pull_ == 0) pull_ = Areas.Show(Areas.Kind.Attack, Areas.Sign.None, Begin, PullWide, 0, Areas.Add.Pull);
         if (pull_ != 0) { if (slams) { Areas.Grow(pull_, gone / Pulled); if (gone >= Pulled) pull_ = 0; } else { Areas.Drop(pull_); pull_ = 0; } }
         if (slams && (!leap || gone >= Slams_))
         {
@@ -26,12 +26,12 @@ public partial class Hero
         if (shelter_ != 0) { if (!Sheltered) { Areas.Drop(shelter_); shelter_ = 0; } } shelterHad = haven;
     }
 
-    const float Pulled = .62f, Slams_ = .52f;          // shares of the wind-up of Dragon Flame: the mark of the pull closes; the one of the slam comes, while the other one fades
+    const float Pulled = .38f, Slams_ = .30f;          // shares of the wind-up of Dragon Flame: the mark of the pull closes; the one of the slam comes, while the other one fades
     Vector3 Centre => leap ? Eye : Flat(transform.position + Aim * .5f);          // of the slam
     /// <summary>Every picture, after everybody has moved (Areas calls it): the markers that go with this hero lie where the hero stands now. Also in the picture in which the blow lands.</summary>
     public void Follow()
     {
-        if (pull_ != 0 && Alive && Striking) Areas.Move(pull_, Centre);
+        if (pull_ != 0 && Alive && Striking) Areas.Move(pull_, Begin);
         if (blow_ != 0 && Alive && move != null) { if (fan) Areas.Move(blow_, transform.position, Aim); else if (Striking || !leap) Areas.Move(blow_, Centre); }
         if (shelter_ != 0 && Sheltered) Areas.Move(shelter_, transform.position);
     }

@@ -16,8 +16,8 @@ Not round and so without a size: fan of the counter punch (3 m), giant fist, arr
 
 ## Dragon Flame
 
-1. Pull-up, small area with its own mark on the ground (six arms that wind inwards). The mark is there from the crouch, before anybody leaves the floor.
-2. Slam, large area. Inner part (small): most damage, knockdown. Outer part: less damage, thrown away from the middle. Who stands only in the outer part was not pulled up.
+1. Pull-up, small area around the place where she starts (owner, 27 December 2026: "fix issue that lin pull up char at end location instead or around her on start"), with its own mark on the ground (six arms that wind inwards). The mark is there from the crouch, before anybody leaves the floor. Whoever is caught hangs in the whirl and is carried along with her leap to the landing (`Cyclone.cs`, `Middle_`). Nobody at the landing is pulled up.
+2. Slam, large area. Inner part (small): most damage, knockdown. Outer part: less damage, thrown away from the middle. Whoever was carried along comes down in the inner part.
 
 ## Celestia
 
