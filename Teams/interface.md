@@ -23,7 +23,7 @@ In code: `Slab.Round` cuts the corner, `Slab.Capsule` keeps it round. A new long
 
 ## Next
 
-1. Cure what the main session reports from the Unity test.
+1. Unity test of `6e51fab` (one run): pages work, `HudFade` cured. `hold less ... drawn False` cured in `BookCheck.cs` (the check looked before the panel had come in, right after a reopened page; inferred, not yet run). Watch for it in the next run. Why the page was left to `heroes` during that check is not known. `marks: pictures 3 of 6` is the fight team's.
 2. Show the owner the running pages and take their wishes.
 
 ## Open
