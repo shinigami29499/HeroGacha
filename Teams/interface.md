@@ -89,3 +89,4 @@ In code: `Slab.Round` cuts the corner, `Slab.Capsule` keeps it round. A new long
 - New rules: members test each other; Unity turns booked with the release lead; READY goes to the release lead; members are opened without asking the owner.
 - 1.3 patch note lines from the words worker: in its READY (`claude/beautiful-kapitsa-fcae73`, 11024c5).
 - Owner chose the help book layout (28 December 2026): "A but only 1 col". Sent to the pages worker (chapters left, one column of cards, scroll).
+- Help book on (layout A, one column) with the shader clip fix (228f404). Tested outside Unity by the other worker: pass. Unity booking asked from the release lead. Not yet in `main`.
