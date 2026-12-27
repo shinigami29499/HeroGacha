@@ -57,6 +57,7 @@ Damage is the usual number, before stacks and other bonuses. Percent of health i
 | `more` | More damage | | `regen` | Healing, bit by bit |
 | `push` | Push back, on the feet | | `point` | Weak point: always critical |
 | `barrier` | Barrier: absorbs damage | | `down` | Knockdown, to the ground |
+| `weaken` | Weaken: deals less damage | | `cleanse` | Removes bad states |
 
 Knock away = push back + knockdown (owner, 27 December 2026). A skill that does only one of them uses only that word.
 
@@ -73,15 +74,16 @@ Each icon shows the name and the explanation of its word (`Glossary.Of`). How st
 | Bad: Stun | `stun` | dome, slam, fist, Celeste's skills, lightning |
 | Bad: Burn, with its level | `burn` | Rising Flame, Ember Step, Dragon Flame, fireballs |
 | Bad: Poison | `poison` | nobody yet |
+| Bad: Weaken | `weaken` | Gentle Flame |
 | Good: Stacks, with their number | `stacks` | Rising Flame |
 | Good: More damage | `more` | Rising Flame, Last Ember, Dragon Blessing |
 | Good: Attack speed | `speed` | Rising Flame, War Song, Dragon Blessing |
-| Good: Less damage taken | `less` | Last Ember, Return to Light, Dragon Wall |
+| Good: Less damage taken | `less` | Last Ember, Dragon Wall, Sanctuary |
 | Good: Life steal | `leech` | Last Ember |
-| Good: Barrier, with its strength | `barrier` | Fire Dome of Lin |
-| Good: Block | `block` | Fire Dome of knight and mage, Sanctuary |
+| Good: Barrier, with its strength | `barrier` | Fire Dome of Lin, Return to Light |
+| Good: Block | `block` | Fire Dome of knight and mage |
 | Good: Invulnerable | `safe` | Unbroken Vow |
-| Good: Immune | `immune` | Fire Dome, to push back and knockdown |
+| Good: Immune | `immune` | Fire Dome and Sanctuary, to push back and knockdown |
 | Good: Healing | `regen` | Fire Dome, Return to Light |
 
 No icon: mini stun, knock away and drag are over at once; Gentle Flame is always on.
@@ -105,3 +107,19 @@ No icon: mini stun, knock away and drag are over at once; Gentle Flame is always
 2. Write the texts. A new word only if at least two skills could use it; otherwise a sentence in the skill.
 3. Add an example with its rule to `WordCheck.examples` for its numbers.
 4. Run `touch`: every text must fit its card at 20 or larger, every explanation its panel.
+
+## Patch notes
+
+`Assets/Game/Resources/notes.txt`, for players. Shown on the page What's new; the first two lines of a version also stand in the update notice.
+
+1. What is new and what it means in the fight. What no player notices is left out.
+2. One change to a line, one to six lines, at most 120 letters.
+3. The name of the hero or skill first: "Lin, Fire Dome: ...".
+4. Every line works alone. No "it" or "then" that needs the line before.
+5. The same words as in the skill texts: barrier, burn stack, stun, evade.
+6. No words of ours (build, prefab, rework, refactor), no praise ("amazing", "epic"), nothing that is not in the version.
+7. Groups, each a line of its own: `## Heroes`, `## Fight`, `## Screens`. The two most important changes come first.
+
+| Bad | Good |
+|---|---|
+| If its time runs out, it spins and Lin strikes back with one strong punch | Lin, Fire Dome: a barrier that holds ends in a punch, harder the more it absorbed |

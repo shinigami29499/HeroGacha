@@ -547,18 +547,18 @@ public partial class Fighter : MonoBehaviour
     public void Take(Fighter by, Strike s, Vector3 point)
     {
         Landed?.Invoke(this, by, s);
-        float force = (s.force > 0 ? s.force : s.damage / by.Normal) * Soak, loss = Bear(Mathf.Min(Health, s.damage * Soak)); bool striking = Striking; Health -= loss; Texts.Number(this, loss, s.kind, s.critical); if (by != this) { by.Scored(this, loss); if (Alive && s.burn + by.Sparks(this, s, point) is > 0 and var lit) Sear(by, lit); }
+        float force = (s.force > 0 ? s.force : s.damage / by.Normal) * Soak, loss = Mathf.Min(Health, Bear(s.damage * Soak * by.Dealt)); bool striking = Striking; Health -= loss; Texts.Number(this, loss, s.kind, s.critical); if (by != this) { by.Scored(this, loss); by.Weakens(this); if (Alive && s.burn + by.Sparks(this, s, point) is > 0 and var lit) Sear(by, lit); }
         var away = Flat(transform.position - by.transform.position); away = away == Vector3.zero ? by.Aim : away.normalized;
-        bool heavy = s.heavy && (!s.mild && !Firm || !Alive), through = Breaks(heavy, force); Met?.Invoke(this, !through ? Impact.Flinch : !Alive ? Impact.Fall : heavy ? Impact.Heavy : Impact.Mini, striking, s);
+        bool heavy = s.heavy && (!s.mild && !Firm && !Unmoved || !Alive), through = Breaks(heavy, force); Met?.Invoke(this, !through ? Impact.Flinch : !Alive ? Impact.Fall : heavy ? Impact.Heavy : Impact.Mini, striking, s);
         if (!through) { Spared(); Flinch(s.low ? away * -.7f : away); Fx.Graze(Hits.Land(this, by, s, Impact.Flinch, point, away, by.Tone), away, by.Tone, s.heavy ? 1.5f : 1); return; }
         if (Trodden(by, s, point, away)) return;
         Cancel();
         Face(-away);
-        push = away * s.push * (Alive ? 1 : .5f);      // the last fall stays in the picture
+        push = Alive && Unmoved ? Vector3.zero : away * s.push * (Alive ? 1 : .5f);      // the last fall stays in the picture
         // Heavy hits throw the body into the air; whoever is up already is kept up by every further hit.
         // The higher it already is, the less it is lifted.
-        if (!Firm || !Alive) launch = (heavy ? Alive ? 3.9f : 4.4f : flying || !Alive ? 2.6f : 0) * Mathf.Clamp01(1.1f - transform.position.y * 1.4f);
-        if (flying && launch < 1 && (!Firm || !Alive)) launch = 1;
+        if (!Firm && !Unmoved || !Alive) launch = (heavy ? Alive ? 3.9f : 4.4f : flying || !Alive ? 2.6f : 0) * Mathf.Clamp01(1.1f - transform.position.y * 1.4f);
+        if (flying && launch < 1 && (!Firm && !Unmoved || !Alive)) launch = 1;
         if (launch > 0) { bounced = false; flying = true; stretch = .12f; Fx.Dust(transform.position, away * .8f, s.heavy ? 8 : 0); }
         if (s.heavy) Fx.Shade(this, Tone, .45f, .34f, true, .36f + .1f * s.weight);
         freeze = s.freeze;                            // the body reacts only after the freeze
@@ -670,7 +670,7 @@ public partial class Fighter : MonoBehaviour
     /// <summary>Health that burn or poison takes. The last of it falls as a blow of the one who caused it; if that one is gone from the field, as a blow of nobody.</summary>
     void Wither(Fighter by, float loss, Texts.Kind kind)
     {
-        loss = Bear(loss); if (Health > loss) { Health -= loss; Texts.Number(this, loss, kind); return; }
+        loss = Bear(loss * (by ? by.Dealt : 1)); if (Health > loss) { Health -= loss; Texts.Number(this, loss, kind); return; }
         Safe = false; var last = new Strike { damage = 99, push = 1, weight = 1, kind = kind }; var at = Drawn + Vector3.up * .6f; if (by) Hurt(by, last, at); else Take(this, last, at);
     }
 
@@ -812,7 +812,7 @@ public partial class Fighter : MonoBehaviour
     {
         foreach (var f in All)
         {
-            if (f == this || f.Lying || f.Safe || f.Firm || f.flying || f.Borne || f.GetType() != GetType()) continue;
+            if (f == this || f.Lying || f.Safe || f.Firm || f.Unmoved || f.flying || f.Borne || f.GetType() != GetType()) continue;
             var d = Flat(f.transform.position - transform.position);
             if (d.magnitude > .42f || Vector3.Dot(d, push) < 0 || f.steady > 0 && f.stun <= 0) continue;
             f.Cancel(); f.push = push * .7f; f.launch = 2.4f; f.flying = true; f.bounced = true; f.stun = Mathf.Max(f.stun, Defence.Mini); f.steady = f.Toughness.steady; f.kept = 2;

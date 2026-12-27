@@ -6,7 +6,7 @@ After every finished and tested piece of work the main session runs, on committe
 python Tools/release.py "What is new" "another line, if needed"
 ```
 
-The lines are the patch notes, for players: short, plain, one to six lines of at most 120 letters. The first two also stand in the update notice. `--check` only looks whether everything is ready. Then push `main` (the script commits `version.json` and the patch notes).
+The lines are the patch notes, for players: short, plain, one to six lines of at most 120 letters. An argument like `"## Heroes"` (or `"## Fight"`, `"## Screens"`) is the heading of the lines behind it and does not count. The first two also stand in the update notice and the first in the phone's notification. `--check` only looks whether everything is ready, also whether the download address answers from outside. Then push `main` (the script commits `version.json` and the patch notes).
 
 ## What happens
 
@@ -18,15 +18,19 @@ The lines are the patch notes, for players: short, plain, one to six lines of at
    - `Latest\HeroGacha.apk`: always the newest one.
    - `App versions\1.12 (2026-12-27)\`: one folder for each version with `HeroGacha-1.12.apk` and `What is new.txt`. They are never deleted.
 
+6. If `E:\Secrets\HeroGacha\link.txt` is there, the file goes into `E:\Project\HeroGacha-Releases` as well, the note about it (`android.json`) last: from that moment the phones are offered it. The newest five files stay.
+
 A copy in the drive is looked at again for about a minute and made anew twice before the script gives up; the drive has once answered with something unfinished. If the file was built and signed but did not reach the drive, `python Tools/release.py --deliver` with the same lines hands it out without Unity.
 
 If a step fails, it says `NOT RELEASED`, and the version does not change. Unity's log: `E:\Project\HeroGacha-Build\Logs\apk.log`. What the game consists of: `Build\contents.txt` in the same copy.
 
 ## In the game
 
-Without a server address the game asks nobody and shows no notice; that is how it is built now. The rest of this part counts only with a server.
+`Updates.cs` asks at the start and then at most once an hour, and says nothing unless there is something new. The button "Check for update" (`Updates.Check()`) always answers: checking, up to date, no connection or the new version, with the time of the last answer. The Hud shows the notice on its pages, never in the fight. `Updates.java` downloads, checks size, SHA-256, package, signature and version, and opens Android's installer. A download that breaks off goes on where it stopped.
 
-`Updates.cs` asks at the start and then at most once an hour. The Hud shows the notice on its pages, never in the fight. `Updates.java` downloads, checks size, SHA-256, package, signature and version, and opens Android's installer. No connection: nothing is said. In the editor a file `Logs/update.txt` plays it (first line `1.23`, then the lines of news; a line `fail` tries the error), read when the game starts.
+While the game is closed Android looks about once a day, only with a connection (`UpdateJob`), and shows one quiet notification for each new version. A tap opens the game and the page "What's new" (`OpenNews`, `Updates.TakeNews()`). From Android 13 on the player has to allow notifications: asked when they tap "Check for update", or on a page at the third start.
+
+In the editor a file `Logs/update.txt` plays it: first line `1.23`, then the lines of news; a line `fail` breaks the first download, a line `offline` finds no connection. Without the file the answer is "up to date".
 
 Patch notes, as in the ShinigaCim app: `Notes.cs` reads `Assets/Game/Resources/notes.txt`. `Notes.All` is the whole history for a page, `Notes.New` what to show once after an update, `Updates.Missed` what the offered update brings. The Hud draws them.
 
@@ -67,85 +71,33 @@ The first build also fetches the usual Android libraries from Google and Maven i
 
 As ShinigaCim does (owner, 27 December 2026: "no need encrypt"): the test key of this PC, `C:\Users\hangu\.android\debug.keystore`. Nobody has to make or remember anything. If the file is lost or made anew, no phone can install an update of either app any more; the script notices a changed one and stops.
 
-## A server later
+## The download server
 
-Not wanted now (owner, 27 December 2026); kept in case that changes. It begins with a file `E:\Secrets\HeroGacha\link.txt` that holds `https://api.shinigami.id.vn/api/hero-gacha/` and 40 random letters. As long as that file is missing, all of this is off.
+Setting it all up again on a new PC: [RECOVERY.md](RECOVERY.md). Ordered by the owner on 27 December 2026. Separate from ShinigaCim: nothing of its server, tunnel or DNS records is touched.
 
-The game is handed out by the ShinigaCim server, under an address with a random key of 40 letters, without sign-in, listed nowhere. The address is inside the APK, so whoever gets the file could find it; it keeps strangers and search engines away and is no real lock.
+| Part | Where |
+| --- | --- |
+| Server, `Tools/server.py` | runs from a copy in `E:\Project\HeroGacha-Releases`, on `127.0.0.1:8377` only |
+| Tunnel `hero-gacha`, a second `cloudflared` | `https://hero.shinigami.id.vn`, settings in `E:\Secrets\HeroGacha\tunnel.yml` |
+| Address with its key of 40 letters | `E:\Secrets\HeroGacha\link.txt`, and inside the APK |
 
-To change in ShinigaCim, only after the owner's yes and by a session of that project: one new file, `Backend/Apis/Controllers/HeroGachaController.cs`, and two settings, then one restart of the server. Nothing of ShinigaCim's own builds, storage or database is touched.
+It answers only GET and HEAD, only the note and the files the note names, with ranges; everything else is "not found". Nothing is listed, and no log holds the key (the tunnel logs fatal errors only: at other levels it writes the whole address beside a broken download). Whoever gets the APK file can read the address in it: it keeps strangers and search engines away and is no real lock. The phones reach it only while this PC is on.
 
-```csharp
-using System.Security.Cryptography;
-using System.Text;
-using System.Text.Json;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-
-namespace Apis.Controllers;
-
-/// <summary>
-/// Hands out the builds of another project of the owner, the game Hero Gacha, without sign-in: only who knows the key in the address finds them.
-/// HeroGacha:Folder is written by Tools/release.py of that project. Without both settings this answers 404 to everybody.
-/// </summary>
-[ApiController]
-[Route("api/hero-gacha/{key}")]
-[AllowAnonymous]
-public class HeroGachaController(IConfiguration settings) : ControllerBase
-{
-    private sealed record Note(int Build, string? File);
-
-    [HttpGet]
-    public async Task<IActionResult> FindAsync(string key, CancellationToken cancellationToken)
-        => await ReadAsync(key, cancellationToken) is { } text ? Content(text, "application/json") : NotFound();
-
-    /// <summary>Without `build` the newest, for the first install in the phone's browser.</summary>
-    [HttpGet("apk")]
-    public async Task<IActionResult> DownloadAsync(string key, [FromQuery] int? build, CancellationToken cancellationToken)
-    {
-        if (await ReadAsync(key, cancellationToken) is not { } text) return NotFound();
-        var note = JsonSerializer.Deserialize<Note>(text, JsonSerializerOptions.Web);
-        // Never one that is newer than the note: it can still be on its way.
-        var file = build is null || build == note?.Build ? note?.File : build > 0 && build < note?.Build ? $"HeroGacha-1.{build}.apk" : null;
-        if (file is null || file != Path.GetFileName(file)) return NotFound();
-        try
-        {
-            return File(new FileStream(Path.Combine(settings["HeroGacha:Folder"]!, file), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 81920, useAsync: true),
-                "application/vnd.android.package-archive", file, enableRangeProcessing: true);
-        }
-        catch (FileNotFoundException)
-        {
-            return NotFound();
-        }
-    }
-
-    private async Task<string?> ReadAsync(string key, CancellationToken cancellationToken)
-    {
-        Response.Headers.CacheControl = "private, no-store";
-        Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
-        if (settings["HeroGacha:Key"] is not { Length: >= 32 } right || settings["HeroGacha:Folder"] is not { Length: > 0 } folder) return null;
-        if (!CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(key), Encoding.UTF8.GetBytes(right))) return null;
-        var path = Path.Combine(folder, "android.json");
-        return System.IO.File.Exists(path) ? await System.IO.File.ReadAllTextAsync(path, cancellationToken) : null;
-    }
-}
-```
-
-The settings, for the Windows account that runs the server; then open a new window and start the server there:
+Once, to set it up; the browser asks for one click, on the row `shinigami.id.vn` and then "Authorize":
 
 ```powershell
-[Environment]::SetEnvironmentVariable("HeroGacha__Folder", "E:\Project\HeroGacha-Releases", "User")
+E:\Project\HeroGacha\Tools\server.ps1 setup
 ```
 
-```powershell
-[Environment]::SetEnvironmentVariable("HeroGacha__Key", (Get-Content E:\Secrets\HeroGacha\link.txt).Trim().Split("/")[-1], "User")
-```
+Then `server.ps1 start`, `stop`, `status`. `server.ps1 auto-on` starts both with Windows (a shortcut in the Startup folder), `auto-off` takes it away. After a change of `server.py`: `stop`, then `setup` again (it copies the new file and keeps everything else).
 
-GitHub releases of our private repository need a sign-in on the phone, so they do not work for this.
+The key, `tunnel.json`, `tunnel.yml` and `cert.pem` in `E:\Secrets\HeroGacha` are secrets: never in Git, a log or a message. A new key or address reaches the phones only through a new build, installed by hand.
 
 ## The first time on a phone
 
-Open the Google Drive app, folder `HeroGacha / Latest`, and tap `HeroGacha.apk`. Android asks once whether Google Drive may install apps. A newer file is installed the same way, over the old one; the progress stays. Play Protect may warn about an unknown app.
+Open the Google Drive app, folder `HeroGacha / Latest`, and tap `HeroGacha.apk`. Android asks once whether Google Drive may install apps. Play Protect may warn about an unknown app. The progress stays when a newer file goes over the old one.
+
+Versions up to 1.2 hold no address: the first one with it has to be installed by hand like this, once. After that the game updates itself and asks once whether Hero Gacha may install apps.
 
 ## What must not go out
 

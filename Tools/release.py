@@ -1,16 +1,17 @@
 """Ships a build to the phones. Only the main session runs it, on the tested and committed state of main:
     python Tools/release.py "What is new" ["another line" ...]
-    python Tools/release.py --check         looks whether everything is there, builds nothing
+                                            An argument like "## Heroes" is the heading of the lines behind it and does not count as a line.
+    python Tools/release.py --check         looks whether everything is there, also the download address from outside; builds nothing
     python Tools/release.py --deliver "What is new" ...     the file of the last build, signed but not handed out; needs no Unity.
                                             It commits in the checkout this script lies in, so it also works from another branch.
-It builds that commit in a second, clean copy of the project, signs it, checks it and puts it into the owner's Google Drive, from where they install it by hand.
+It builds that commit in a second, clean copy of the project, signs it, checks it, puts it into the owner's Google Drive and into the folder of the download server, from where the phones update themselves.
 If anything fails, the version stays. How it all fits together: RELEASE.md."""
-import ctypes, hashlib, json, os, re, shutil, subprocess, sys, time, urllib.request, zipfile
+import ctypes, hashlib, json, os, re, shutil, subprocess, sys, time, urllib.error, urllib.request, zipfile
 
 MAIN, COPY, PLACE, DRIVE = "E:/Project/HeroGacha", "E:/Project/HeroGacha-Build", "E:/Project/HeroGacha-Releases", "I:/My Drive/HeroGacha"
 # The same key as ShinigaCim: the test key of this PC. Its password is known to everybody ("android"), the file itself is what counts. Phones only take updates made with it, so a changed one is noticed here.
 KEY, FINGERPRINT = os.path.expanduser("~/.android/debug.keystore").replace("\\", "/"), "46f355ab8d09850619b06e23c9f5cee413a681b47dcb6cc4792b419aadb2a5cc"
-# Only if this file ever holds the https address of a note, the phones are told as well, through PLACE (RELEASE.md, "A server later"). Without it nothing but the drive is written and the game asks nobody.
+# The https address of the note, with its long key: the phones ask it, and Tools/server.py hands out PLACE there (RELEASE.md, "The download server"). Without the file nothing but the drive is written and the game asks nobody.
 LINK = "E:/Secrets/HeroGacha/link.txt"
 NOTES, TOLD = "Assets/Game/Resources/notes.txt", 12
 EDITOR = "C:/Program Files/Unity/Hub/Editor/6000.6.7f1/Editor"
@@ -53,20 +54,30 @@ def link():
 
 
 def told(text):
-    """The patch notes, newest first. Notes.cs and Updates.java know the same form: "# 12 1.12", then one line per change with "- "."""
+    """The patch notes, newest first. Notes.cs and Updates.java know the same form: "# 12 1.12 2026-12-27" (the oldest without the date), then one line per change with "- ", above a group maybe "## Heroes".
+    A heading stays among the lines, with its "## "."""
     out = []
     for l in text.splitlines():
-        if m := re.match(r"# (\d+) (\S+)$", l):
-            out.append({"build": int(m[1]), "name": m[2], "lines": []})
-        elif l.startswith("- ") and out:
-            out[-1]["lines"].append(l[2:])
+        if m := re.match(r"# (\d+) (\S+)(?: (\S+))?$", l):
+            out.append({"build": int(m[1]), "name": m[2], **({"date": m[3]} if m[3] else {}), "lines": []})
+        elif l.startswith(("- ", "## ")) and out:
+            out[-1]["lines"].append(l.removeprefix("- "))
     return out
 
 
-def with_notes(folder, version, news):
+def heading(line):
+    return line.startswith("## ")
+
+
+def listed(news):
+    """The lines as they stand in notes.txt."""
+    return "".join(f"{l}\n" if heading(l) else f"- {l}\n" for l in news)
+
+
+def with_notes(folder, version, news, date=None):
     with open(f"{folder}/{NOTES}", encoding="utf-8") as f:
         old = f.read()
-    return f"# {version['build']} {version['name']}\n" + "".join(f"- {l}\n" for l in news) + ("\n" + old if old.strip() else "")
+    return f"# {version['build']} {version['name']} {date or time.strftime('%Y-%m-%d')}\n" + listed(news) + ("\n" + old if old.strip() else "")
 
 
 def free_memory():
@@ -191,24 +202,28 @@ def sha256(path):
 
 
 def publish(apk, version, notes, place=PLACE):
-    """The file first, the note last and in one step: phones never hear of a file that is not complete."""
+    """The file first, the note last and in one step: phones never hear of a file that is not complete. The note also names the older files that stay, for a phone that has asked just before."""
     os.makedirs(place, exist_ok=True)
     file = f"HeroGacha-{version['name']}.apk"
     shutil.copyfile(apk, f"{place}/{file}.part")
     os.replace(f"{place}/{file}.part", f"{place}/{file}")
-    note = {**version, "file": file, "size": os.path.getsize(f"{place}/{file}"), "sha256": sha256(f"{place}/{file}"), "notes": told(notes)[:TOLD]}
+    old = sorted((f for f in os.listdir(place) if OURS.match(f) and f != file), key=lambda f: -int(OURS.match(f)[1]))
+    note = {**version, "file": file, "size": os.path.getsize(f"{place}/{file}"), "sha256": sha256(f"{place}/{file}"), "notes": told(notes)[:TOLD],
+            "older": {OURS.match(f)[1]: f for f in old[:KEEP - 1]}}
     need(note["sha256"] == sha256(apk), "the copy differs from the file")
     with open(place + "/android.json.new", "w", encoding="utf-8", newline="\n") as f:
         json.dump(note, f, ensure_ascii=False)
-    os.replace(place + "/android.json.new", place + "/android.json")
-    old = sorted((f for f in os.listdir(place) if OURS.match(f)), key=lambda f: -int(OURS.match(f)[1]))
-    for f in old[KEEP:]:
-        os.remove(f"{place}/{f}")
+    rename(place + "/android.json.new", place + "/android.json")          # the server may hold the old one for a moment
+    for f in old[KEEP - 1:]:
+        try:
+            os.remove(f"{place}/{f}")
+        except PermissionError:          # a phone is loading it; it goes with the next release
+            pass
     return note
 
 
 def rename(old, new):
-    """Google Drive may still hold a new file for a moment."""
+    """Google Drive, or the download server, may still hold a file for a moment."""
     for wait in (1, 2, 4, 8, 0):
         try:
             return os.replace(old, new)
@@ -266,7 +281,7 @@ def to_drive(apk, version, news):
         shutil.rmtree(part, ignore_errors=True)          # only what was made here a moment ago
         raise
     with open(part + "/What is new.txt", "w", encoding="utf-8", newline="\r\n") as f:
-        f.write(f"Hero Gacha {name}\n{today.tm_mday} {time.strftime('%B %Y', today)}\n\nWhat is new:\n" + "".join(f"- {l}\n" for l in news))
+        f.write(f"Hero Gacha {name}\n{today.tm_mday} {time.strftime('%B %Y', today)}\n\nWhat is new:\n" + "".join(f"\n{l[3:]}\n" if heading(l) else f"- {l}\n" for l in news))
     rename(part, folder)
     same(f"{folder}/HeroGacha-{name}.apk", apk)
     latest = DRIVE + "/Latest/HeroGacha.apk"
@@ -277,20 +292,40 @@ def to_drive(apk, version, news):
     return f"{folder}\n              {latest}"
 
 
-def heard(note):
-    """Asks the server as a phone would."""
+def outside():
+    """Asks the address as a phone would, through the tunnel: the note, the size of its file, a piece of it. (False, why) or (True, what is there).
+    Nothing it returns holds the address."""
+    def ask(address, method="GET", **head):
+        return urllib.request.urlopen(urllib.request.Request(address, method=method, headers={"User-Agent": "HeroGacha", **head}), timeout=20)
     try:
-        with urllib.request.urlopen(urllib.request.Request(link(), headers={"User-Agent": "HeroGacha"}), timeout=20) as r:
-            return json.load(r).get("build") == note["build"]
-    except (OSError, ValueError):
-        return False
+        with ask(link()) as r:
+            note = json.load(r)
+        file = f"{link()}/apk?build={int(note['build'])}"
+        with ask(file, "HEAD") as r:
+            if r.headers.get("Content-Length") != str(note["size"]):
+                return False, f"its file of {note['name']} has another size than the note says"
+        with ask(file, Range="bytes=100-199") as r:
+            if r.status != 206 or len(r.read()) != 100:
+                return False, "it does not hand out pieces, a broken download would begin anew"
+        return True, f"version {note['name']}"
+    except urllib.error.HTTPError as e:
+        if e.code == 404 and e.read(100).strip() == b"no version yet":
+            return True, "nothing is published yet"
+        return False, f"it answers {e.code}"
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        return False, f"no answer that can be read ({type(getattr(e, 'reason', e)).__name__})"
 
 
 def hand_out(signed, version, news, notes, home, said):
     """From the signed file to the owner's drive and the commit in this checkout."""
     entries, size = check(signed, version["build"], version["name"]), os.path.getsize(signed)
     there = to_drive(signed, version, news)
-    note = publish(signed, version, notes) if link() else None
+    note, trouble = None, ""
+    if link():
+        try:
+            note = publish(signed, version, notes)
+        except (OSError, Stop) as e:          # the drive has it already, so the release goes on
+            trouble = str(e)
     with open(home + "/version.json", "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(version, separators=(",", ":")) + "\n")
     with open(f"{home}/{NOTES}", "w", encoding="utf-8", newline="\n") as f:
@@ -302,8 +337,11 @@ def hand_out(signed, version, news, notes, home, said):
     print("In the drive: " + there)
     print("Google uploads both by itself, that can take some minutes.")
     if note:
-        print("The phones can load it." if heard(note) else "WARNING: the server does not hand it out yet. The file is ready in " + PLACE)
-    git("commit", "-q", "-m", f"Version {version['name']}: {news[0]}\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>", "--", "version.json", NOTES, at=home)
+        good, what = outside()
+        print("The phones can load it." if good and what == f"version {version['name']}" else f"WARNING: the download address does not hand it out yet: {what}. The file is ready in {PLACE}.")
+    elif trouble:
+        print(f"WARNING: the phones are not told, {PLACE} could not be written: {trouble}")
+    git("commit", "-q", "-m", f"Version {version['name']}: {next(l for l in news if not heading(l))}\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>", "--", "version.json", NOTES, at=home)
     print(f"Version and patch notes are committed in {home}. Push main.")
 
 
@@ -325,19 +363,29 @@ def deliver(news):
     need(os.path.exists(signed), f"there is no signed file: {signed}")
     with open(f"{COPY}/{NOTES}", encoding="utf-8") as f:
         inside = told(f.read())
-    need(inside and inside[0] == {**version, "lines": news}, "the lines are not the ones inside the game: " + " | ".join(inside[0]["lines"] if inside else []))
+    need(inside and {k: v for k, v in inside[0].items() if k != "date"} == {**version, "lines": news}, "the lines are not the ones inside the game: " + " | ".join(inside[0]["lines"] if inside else []))
     print(f"Delivering {version['name']}, built from {commit[:7]}, sha256 {sha256(signed)}", flush=True)
-    hand_out(signed, version, news, with_notes(HERE, version, news), HERE, said)
+    hand_out(signed, version, news, with_notes(HERE, version, news, inside[0].get("date")), HERE, said)
 
 
 def main(args):
     if args == ["--check"]:
         out = missing()
+        if link():
+            good, what = outside()
+            if good:
+                print("The download address answers from outside: " + what + ".")
+            else:
+                out.append(f"the download address does not work from outside: {what} (server.ps1 status, RELEASE.md)")
+        else:
+            print(f"No download address in {LINK}: the game of the next build would never ask for a newer one.")
         print("\n".join(out) if out else "Ready to ship.")
         return 1 if out else 0
     built = args[:1] == ["--deliver"]
     news = args[1:] if built else args
-    need(1 <= len(news) <= 6 and all(0 < len(a) <= 120 and not a.startswith("-") and not set("<>\n") & set(a) for a in news), "say what is new in one to six lines of at most 120 letters, for players")
+    lines = [a for a in news if not heading(a)]
+    need(1 <= len(lines) <= 6 and all(0 < len(a) <= 120 and not a.startswith("-") for a in lines) and not any(set("<>\n") & set(a) for a in news),
+         "say what is new in one to six lines of at most 120 letters, for players; headings (\"## Heroes\") do not count")
     if built:
         deliver(news)
         return 0
