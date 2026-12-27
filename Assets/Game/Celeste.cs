@@ -6,8 +6,12 @@ public class Celeste
 {
     /// <summary>Third Light: health for one ally with every third attack, part of the ally's full health.</summary>
     public const float Third = .08f;
+    /// <summary>Whatever of hers defends by itself knocks the enemies around away (owner, 27 December 2026): metres a second at the start, about 1.7 m on the floor.</summary>
+    public const float Away = 12;
+    /// <summary>Return to Light: seconds she calls before the light comes, one second longer than the other ultimates that are called (owner, 27 December 2026).</summary>
+    public const float Calling = 1.55f;
     /// <summary>Sanctuary: waiting time, how long it protects (owner), how far enemies are thrown from when it rises, how wide the petals stand (metres), how fast, how long they are stunned (owner: every stun 1.5 s).</summary>
-    public const float SanctuaryRest = 10, SanctuaryTime = 5, SanctuaryWide = 1.6f, SanctuaryTouch = 1.05f, SanctuaryPush = 7, SanctuaryStun = Defence.Held;
+    public const float SanctuaryRest = 10, SanctuaryTime = 5, SanctuaryWide = Sizes.Medium, SanctuaryTouch = 1.05f, SanctuaryPush = Away, SanctuaryStun = Defence.Held;
     /// <summary>Whom the petals cover: part of the damage that is kept away. Blows land, but push nobody back and throw nobody down (owner, 27 December 2026: "50% less"). Burn and poison are not blows and keep their full strength.</summary>
     public const float SanctuaryGuard = .50f;
     /// <summary>When she uses it by herself (owner): an ally below this share of the health; ready but unused for so many seconds; at once when an enemy is at her by hand. Reach: so far away the ally may stand whom it protects besides her (metres).</summary>
@@ -15,7 +19,7 @@ public class Celeste
     /// <summary>Why Sanctuary was used. Asked: the player touched it.</summary>
     public enum Why { None, Hurt, Idle, Struck, Asked }
     /// <summary>Unbroken Vow: the lines (owner), waiting time of each, seconds she cannot be hurt, how far and how long enemies are knocked out. The waiting time is the owner's: 15 s for each line by itself.</summary>
-    public const float VowRest = 15, VowSafe = 1.0f, VowWide = 2.4f, VowPush = 6, VowStun = Defence.Held; public static readonly float[] Lines = { .66f, .33f };
+    public const float VowRest = 15, VowSafe = 1.0f, VowWide = Sizes.Large, VowPush = Away, VowStun = Defence.Held; public static readonly float[] Lines = { .66f, .33f };
     /// <summary>Return to Light (owner, 27 December 2026). Health of the one who comes back. One who stands is healed by MendLeast of the full health at MendFrom of it or more, by more the less there is left, by MendMost at nothing.
     /// Then, for both: the barrier of light (part of the full health it takes, and its seconds; the seconds are ours), and the white light: seconds, part of the full health won each second, seconds from one bit of it to the next.</summary>
     public const float Back = .5f, MendLeast = .30f, MendMost = .60f, MendFrom = .5f, LightBarrier = .5f, LightBarrierTime = 5, BlessTime = 5, BlessMend = .05f, Beat = .5f;
