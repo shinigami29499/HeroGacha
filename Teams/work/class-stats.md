@@ -4,7 +4,7 @@
 - **Held by:** background agent "class stats" of the Fight team lead (local_7b4b30c7-db77-4216-b75e-dca98d03b760), since 28 December 2026, branch `worktree-agent-a25488371a6e68a78` (from `claude/lin-dome` at `6867777`)
 - **Status:** working, since 28 December 2026
 - **Answers of the owner:** in `Design/STATS.md`, word for word. Assassin stays as written; ranged classes have no dodge; defense is a number that becomes a share stopped and penetration cuts the number first; tough classes and enemies carry defense; a block stops the hit and plays an animation, looks and shields are decided per character with the owner; Healer and Supporter attack low, healing has its own number (medium)
-- **Open, asked to the owner** (one constant each, keep today's value until answered): range distances (today's reach); whether Lin's passive adds to the base (yes for now: dodge 10 + 30, block 10 + 5); a blocked hit does no damage (yes for now). No block look is built before the owner has chosen
+- **Settled by the owner** (28 December, `Design/STATS.md`: "yes 5m and 8m, block takes no damage. lin add more on top"): med range 5 m, long range 8 m; a blocked hit does no damage; Lin's passive adds on top (dodge 10 + 30, block 10 + 5). No block look is built before the owner has chosen
 - **Numbers:** health low 90, med 120, high 190. Damage stopped at defense very low 0 %, low 10 %, med 20 %, high 35 % (defense number n stops n / (n + 100)). Attack, damage a second of the plain attacks against Lin today: low 70 %, med 100 %, high 120 %, very high 145 %. Healing med: as much as today
 
 | Class | Health | Defense | Attack | Special |
@@ -26,3 +26,4 @@
 ## Steps done
 
 - 28 December: branch merged with `claude/lin-dome` (`6867777`), log taken. Next: read code, point 1.
+- 28 December: main merged (the three open points settled). Next: point 1 and 2 in code.
