@@ -2,7 +2,7 @@
 
 Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Branch `claude/rules-30db51`, session local_7b4b30c7-db77-4216-b75e-dca98d03b760. Last change: 27 December 2026.
 
-- **Held by:** local_7b4b30c7-db77-4216-b75e-dca98d03b760 (Fight team lead), since 27 December 2026
+- **Held by:** orca_session_id:194897b1-39f8-40e5-bd19-e6e23c6d0166 (Fight team lead), since 28 December 2026 06:58, from local_7b4b30c7-db77-4216-b75e-dca98d03b760; standing by until the owner says go
 - **Stop, 28 December 06:00 (owner):** the team stands by; no member is at work. The newest branch is `claude/lin-attacks`: it holds everything below in order. `0e05687` shipped in 1.3 (its fails: `Teams/work/fix-run-13.md`). Next for the release queue: `591d483` (class stats), then `claude/lin-attacks` (attack 1 and 2, needs `bash Tools/live.sh build` first; `Teams/work/lin-attacks.md`). Waiting: Lin's boxing posture from design, `d9e56a5` on `claude/lin-posture-fight` (not joined; `RunCheck.cs` needs new limits for Lin). Open with the owner: six questions on the stats, block looks, the attacks (two defaults, and whether she should stop moving while attacking).
 
 | Open task | Holder | Branch | Log | Status |
