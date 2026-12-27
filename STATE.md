@@ -38,6 +38,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- "fix issue that lin pull up char at end location instead or around her on start" (read: the pull-up should take those around her where she starts, not at where she ends). With the fight lead.
 - "movement animation shared same for all all character . animation fall into defined type I mention some special charac with diff animation will be defined as we developing the game, if not mention then use common". Design lead (animations) and fight lead (movement rules).
 - "each model should have . 2 basic attack animation. which both should share same keyfram timmer (like lin for now) each other skill should have 1 animation". With the design lead, code with the fight lead.
 - Knock and stun rules (six reactions, two immunities, gaps to close): [Design/REACTIONS.md](Design/REACTIONS.md). With the fight lead.
