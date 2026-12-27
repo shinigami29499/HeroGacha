@@ -15,7 +15,7 @@
 - [on:Fights:] up close
 - [on:Target:] the weakest ranged or support enemy
 - [on:Moves:] runs fast and dashes to the target
-- [on:Special:] stuns, gets behind, first hit [crit:critical]
+- [on:Special:] [stun:stuns], gets behind, first hit [crit:critical]
 - Enemy only for now.
 
 ## More classes
@@ -66,14 +66,14 @@
 
 ## Behind the back | assassin
 - [on:When:] an assassin reaches a ranged or support enemy
-- [on:Then:] short stun, around to the back, strikes
+- [on:Then:] short [stun:stun], around to the back, strikes
 - [on:First hit:] [crit:critical]
 
 # defence Defence
 ## Block | guard
 - [on:Stops:] a hit, no damage taken
 - [on:Who:] Lin, and some enemies
-- [on:Enemies:] only light blows, and giants never
+- [on:Enemies:] [block:block] light blows only, giants never
 
 ## Evade | vanish
 - [on:Avoids:] a hit, no damage taken
@@ -82,7 +82,7 @@
 ## Stunned
 - [on:Block:] not possible
 - [on:Evade:] not possible
-- [on:Dome:] a Fire Dome already standing still blocks
+- [on:Dome:] a Fire Dome already standing still [block:blocks]
 
 ## Barrier | dome
 - [on:Absorbs:] damage until its strength is used up
@@ -99,7 +99,7 @@
 - [on:Means:] not affected by the named effect
 - [on:Inside Fire Dome:] no [push:push back], no [down:knockdown]
 - [on:Under Sanctuary:] no [push:push back], no [down:knockdown]
-- [on:Stun:] still works
+- [on:Stun:] [stun:stun] still works
 
 ## Counter | fist
-- [on:Lin:] strikes back after a block or an evade
+- [on:Lin:] strikes back after a [block:block] or an [evade:evade]
