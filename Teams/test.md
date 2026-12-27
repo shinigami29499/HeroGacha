@@ -3,10 +3,10 @@
 Test lead: merges READY branches into the main folder, builds and tests in the Unity window, pushes `main` after a pass, keeps `START.md` and `ASSETS.md` up to date. Writes no game code. `STATE.md` belongs to the main session.
 
 - **Task:** "test and ship what is merged" (from the main session, 27 December 2026)
-- **Status:** working, since 27 December 2026, about 22:40. Testing `9eafae0` (fight `bf6aa5a` with interface), merged locally with the fix `9fa256e` as `94b5087`.
-- **Plan:** 1. log [x] 2. build [x] 3. four tests on `64d09d6` [x] 4. merge `76573f3`, build, four tests [x] 5. fix from the fight lead: merge, build, four tests 6. if pass: commit untracked `.meta` files, push, notes, push 7. tell the Celestia worker and design lead before and after each run
-- **Result:** **FAIL, not pushed.** Main folder at `a07e605` (all READY work merged). `touch` 830 ok, 8 WRONG, 0 exceptions; `demo`, `combo`, `show` clean. The game is left running in the Unity window (plain play).
-- **Next step:** when no `blender.exe` runs: `live.sh touch`, then `demo`, `combo`, `show` (each after `live.sh stop` and `playing False`). Build of `94b5087` is done and ok.
+- **Status:** working, since 27 December 2026, about 23:12. Unity window in use, Blender must wait.
+- **Plan:** 1. log [x] 2. `64d09d6` tested [x] 3. `76573f3` tested [x] 4. `94b5087` tested [x touch; demo, combo, show running] 5. merge `2c5c9ea`, build, four tests 6. if pass: commit untracked `.meta` files, push, notes, push 7. tell the Celestia worker and design lead when Blender is free
+- **Result:** **nothing pushed yet.** `94b5087`: `touch` 932 ok, 10 WRONG, 0 exceptions (log `Logs\live-94b5087\touch.txt`). Fixed: stun, dome against the stance, cyclone judged. New: flinch hero; dome of the knight "others moved at most 12.6 m/s"; hips in the run of heroes, enemies (0.66) and healer (0.98); "picture of area: no such word". Old: "hits alone" (4 lines). Sent to the fight lead.
+- **Next step:** after `show`: `git merge 2c5c9ea` in the main folder (holds fight `16c2fd3`), `live.sh stop`, `refresh`, `build`, then `bash run.sh live-<commit> touch demo combo show` (script in the scratchpad; by hand: each test after `live.sh stop` and `playing False`). Then pictures of Lin's run for the design lead: before `Logs\live-94b5087\show`, after the new `show`.
 
 Pass: builds, all four run to the end, no exception, no new WRONG line. Fail: exact lines to the area lead, no push.
 
@@ -44,3 +44,4 @@ The texts in `STATE.md`, "For the notes at the next merge", the Fire Dome rule, 
 - 22:49 merged the bug fix `9fa256e` (hidden blocks, `HudFade.cs`) as `94b5087`, build ok. Somebody had pressed Play after the first build, so that build said "Stop the game first" (log `Logs/editor-play-during-build.log`); stopped and built again. To check: blocks of the fight hidden in the playground and behind pages.
 - Queued: fight `16c2fd3` on `claude/rules-30db51` (role movement and locking, `Design/MOVEMENT.md`). Merge after the run of `94b5087`. Check: Celestia's walk, assassin going round its target, Lin's short dash, a stopped assassin, `locks:` lines in `touch` ("hardly seen" is no fault). Notes text: "Warriors dash to a new enemy and break up an assassin's dash. Assassins hunt the weakest enemy in the back, stun it briefly and strike from behind. Support heroes walk."
 - Queued: design `2c5c9ea` on `claude/dazzling-noyce-362a2c` (Lin runs with head tipped down; holds `16c2fd3`, so one merge takes both). Check: lines `run of Lin` and `run of the leader (warrior)`, eyes still on the enemy; send the design lead (local_4f44660a-4681-4433-bb4b-5434ae25ca4d) pictures of the run, before (`Logs/live-94b5087/show`) and after.
+- 23:00 Blender face run ended. 23:09 `touch` of `94b5087`: 932 ok, 10 WRONG. Sent to the fight lead.
