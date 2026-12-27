@@ -1,5 +1,15 @@
 # Interface team
 
+Held by: Claude `local_1f35bd18-1559-4f19-982d-59e2e6f09ce3`, session "Interface team lead" (worktree `interface-e197ac`), since 27 December 2026.
+
+## Open tasks and who holds them
+
+| Task | Holder | State |
+| --- | --- | --- |
+| Help book page | worker `local_83d467c3-d4f4-4eab-816d-bbb3cfc4f2d3`, branch `claude/nice-lovelace-f08325`, log `Teams/work/ui-pages.md` | on, layout A one column (76c7dfc, joined); words worker tests it |
+| Help book texts, patch notes | worker `local_3c4f8e38-f4df-45e7-8f4d-7ee0b24814ff`, branch `claude/beautiful-kapitsa-fcae73`, log `Teams/work/ui-words.md` | help.txt done (67d54a3, joined); tests the pages |
+| Playground, glass tooltip, small card | lead | built, with the test team, not run in Unity by us |
+
 Lead: session "Interface team lead". Worker "Words and patch notes" is closed; start a new one only when there is work. Branch `claude/interface-e197ac`, not yet in `main`.
 
 ## The owner's choices (27 December 2026)
@@ -60,3 +70,24 @@ In code: `Slab.Round` cuts the corner, `Slab.Capsule` keeps it round. A new long
 ## 27 December 2026: "pick A (my pick)"
 - Owner answered while two choices were open (tooltip and card, A was recommended in both): built glass A and card A. Each can be taken back by itself.
 - Card: no number, class sign on a tab, name in the middle. The bars over the heads still carry the numbers.
+
+## Help book (27 December 2026)
+- Owner: "need a help book for stuff like that. for now put class (movent logic, ...), state(combat, locked, target, ...), movement, status in it. can put more if u feel need to or redesign my suggestion as u see fit"
+- Drawn: `D:\AnimeArt\HeroGacha\interface\pictures\help-book-choices.png`. A: chapters at the left (recommended). B: chapters along the top. Waiting for the owner.
+- Chapters: Classes, Combat states, Movement, Status and hits, Defence. Menu button "Help", also from the hero page. Sources: Design/MOVEMENT.md, REACTIONS.md, glossary; only what is built. Asked the fight lead what differs (message queued).
+- Fight lead on what is built (for the help book): Push, Throw, Stun (1.5 s), Slam built; Pull/Launch only in Dragon Flame. No separate Stun immunity; Move immunity only under Sanctuary / in Fire Dome. Giants are not knocked off their feet. No "one second without a new reaction". The "Status and hits" chapter waits for the fight lead's READY (`Design/REACTIONS.md`, "How the game does it").
+
+## Workers (lead hands the building out, 27 December 2026)
+- Owner: "i see some team leader is doing too much without assignig task to their member". This lead now plans, reviews, joins and reports only.
+- Proposed as cards, waiting for the owner's click: `ui-pages` (help book page, log `Teams/work/ui-pages.md`), `ui-words` (help texts and patch notes, log `Teams/work/ui-words.md`). Model Sonnet.
+
+## Rule for worker briefs
+- CLAUDE.md, last rule (judge each ask of the owner first): in every new brief. The two waiting cards were made before it; their workers get it from CLAUDE.md, and the lead sends it when they start.
+
+## 28 December 2026
+- Both worker branches joined (09c0a52), compiles (`Tools/compile.sh`), `Tools/comments.py` clean. `help.txt` not yet readable by `HudHelp.cs` (old format).
+- New rules: members test each other; Unity turns booked with the release lead; READY goes to the release lead; members are opened without asking the owner.
+- 1.3 patch note lines from the words worker: in its READY (`claude/beautiful-kapitsa-fcae73`, 11024c5).
+- Owner chose the help book layout (28 December 2026): "A but only 1 col". Sent to the pages worker (chapters left, one column of cards, scroll).
+- Help book on (layout A, one column) with the shader clip fix (228f404). Tested outside Unity by the other worker: pass. Unity booking asked from the release lead. Not yet in `main`.
+- 28 December: playground panel fixed (owner picture; 731407c) and list buttons act on finger up (6ce20c9), both joined. First Unity run failed on a one-frame flash in "menu to the notes", fix dbf5691 (unproven). Release lead has the turn for e66a22c / 6ce20c9. Screens not yet seen in Unity.
