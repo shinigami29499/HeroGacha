@@ -24,3 +24,4 @@
 - 28 Dec 2026: Unity fail "menu to the notes" (one bright picture, 179): likely the editor's stand-in for the not yet compiled clip variant of Slab.shader (first mask use in the run). Added editor_sync_compilation; not run in Unity.
 - 28 Dec 2026: tester: push starting on a Playground button ran it. Taps in that list are now late; help has none in its lists, What's new and gallery already were. Not run in Unity.
 - 28 Dec 2026: "buttons and menus" now opens the help book and the playground (BookCheck Manual and Yard). Compiles; not run in Unity.
+- 28 Dec 2026: drew the new Playground list for the owner (tabs by kind, choices under a picked skill/Block/Evade): interface\pictures\playground-draft-*.png. Drawing only, no game code.
