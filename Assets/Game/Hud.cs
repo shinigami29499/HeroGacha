@@ -35,7 +35,7 @@ public partial class Hud : MonoBehaviour
         var low = Whole(main.transform, "Low"); low.anchorMax = new Vector2(1, 0); low.sizeDelta = new Vector2(0, 350); low.pivot = new Vector2(.5f, 0); low.anchoredPosition = Vector2.zero; Flat(low, A(Night, 0)).Foot(A(Night, .985f)).Ramp(0, .62f).free = true; var high = Whole(main.transform, "High"); high.anchorMin = new Vector2(0, 1); high.sizeDelta = new Vector2(0, 170); high.pivot = new Vector2(.5f, 1); high.anchoredPosition = Vector2.zero; Flat(high, A(Night, .62f)).Foot(A(Night, 0));
         fight = Safe(main); var top = Sheet("Pages", 3); top.gameObject.AddComponent<GraphicRaycaster>(); pages = top.transform; Touches.On(Sheet("Touches", 9)); Stick(); Top();
     }
-    void OnDestroy() { if (blur) blur.Release(); if (former) former.Release(); Rolled(); }
+    void OnDestroy() { if (blur) blur.Release(); if (frost) frost.Release(); if (former) former.Release(); Rolled(); }
 
     void Stick()
     {
@@ -86,10 +86,16 @@ public partial class Hud : MonoBehaviour
     /// <summary>One small picture of the fight, made soft; it lies behind the pages.</summary>
     void Blur()
     {
-        var cam = Camera.main; if (!cam) return; int w = 480, h = Mathf.Max(1, 480 * Screen.height / Screen.width); if (!blur) blur = new RenderTexture(w, h, 24) { name = "Blur" };
+        Snap(ref blur, "Blur", 5);
+    }
+
+    /// <summary>The fight as it looks now, made soft once (no work after that). steps: how often it is halved; more is softer.</summary>
+    void Snap(ref RenderTexture blur, string name, int steps)
+    {
+        var cam = Camera.main; if (!cam) return; int w = 480, h = Mathf.Max(1, 480 * Screen.height / Screen.width); if (!blur) blur = new RenderTexture(w, h, 24) { name = name };
         var was = cam.targetTexture; cam.targetTexture = blur; cam.Render(); cam.targetTexture = was; var chain = new List<RenderTexture> { blur };
-        for (int i = 1; i < 5; i++) { var next = RenderTexture.GetTemporary(w >> i, h >> i, 0); next.filterMode = FilterMode.Bilinear; Graphics.Blit(chain[^1], next); chain.Add(next); }
-        for (int i = 3; i >= 0; i--) { Graphics.Blit(chain[i + 1], chain[i]); } for (int i = 1; i < 5; i++) RenderTexture.ReleaseTemporary(chain[i]);
+        for (int i = 1; i < steps; i++) { var next = RenderTexture.GetTemporary(w >> i, h >> i, 0); next.filterMode = FilterMode.Bilinear; Graphics.Blit(chain[^1], next); chain.Add(next); }
+        for (int i = steps - 2; i >= 0; i--) { Graphics.Blit(chain[i + 1], chain[i]); } for (int i = 1; i < steps; i++) RenderTexture.ReleaseTemporary(chain[i]);
     }
 
     void Update()

@@ -56,3 +56,7 @@ In code: `Slab.Round` cuts the corner, `Slab.Capsule` keeps it round. A new long
 ## Glass tooltips (27 December 2026)
 - Owner: "add ui glorassy for skill tooltips". Only the tooltips; the rest keeps the light card style. No live blur: one soft picture taken when the tooltip opens.
 - Drawn: `D:\AnimeArt\HeroGacha\interface\pictures\tooltip-glass-choices.png`. A: dark frosted (recommended, keeps the word colours). B: white frosted. Waiting for the owner. Code: `Pane` in `HudRow.cs`, used by the fight and the hero page.
+
+## 27 December 2026: "pick A (my pick)"
+- Owner answered while two choices were open (tooltip and card, A was recommended in both): built glass A and card A. Each can be taken back by itself.
+- Card: no number, class sign on a tab, name in the middle. The bars over the heads still carry the numbers.
