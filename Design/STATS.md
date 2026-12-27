@@ -79,8 +79,8 @@ Read as:
 - A block stops the hit and plays a block animation. Shield or not, the animation and how it works are decided per character, with the owner.
 - Healer and Supporter: attack low. Healing is its own number (medium), so low attack does not weaken it.
 
-## Still open
+## Settled (owner: "yes 5m and 8m, block takes no damage. lin add more on top")
 
-1. Range distances. Proposed: med 5 m, long 8 m.
-2. Lin's dodge: is 10 percent the whole of it, or does her passive add to it?
-3. A blocked hit does no damage: right?
+- Range: med 5 m, long 8 m.
+- A blocked hit does no damage.
+- Lin's passive adds its dodge on top of the 10 percent base.
