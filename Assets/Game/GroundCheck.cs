@@ -6,7 +6,7 @@ using UnityEngine;
 /// <summary>Only for checks (Autopilot.Touch): whoever stands, walks or lies in a crater goes with the drawn ground. Distances of the feet in the middle, half way and at the rim, a walk right through, and two pictures.</summary>
 public static class GroundCheck
 {
-    const float Wide = 1.4f, Near = .03f, Step = .02f;          // radius of the hole of a Dragon Flame; how far a foot may be off; the most a body may rise or sink from one picture to the next
+    const float Wide = 1.4f, Near = .03f, Step = .02f;          // radius of the test hole; how far a foot may be off; the most a body may rise or sink from one picture to the next
     static string Say(bool ok) => ok ? "ok" : "WRONG";
 
     public static IEnumerator Run(StringWriter log, Func<string, IEnumerator> shot, Func<IEnumerator> busy)
@@ -15,8 +15,8 @@ public static class GroundCheck
         bool plain = Hero.Plain, auto = Hero.Auto; int sky = Weather.Kind; Hero.Plain = true; Hero.Auto = false; Weather.Set(0);
         bool stood = false, crossed = false; for (int tries = 0; tries < 8; tries++)
         {
-            yield return busy(); Hero hero = null; bool Free(Hero h) => h && h.Alive && !h.Casting && !h.Guarding && !h.Safe && !h.Stunned && !h.Carried && !h.Striking;
-            for (int i = 0; i < 240 && !hero; i++) { hero = Hero.Team.Find(h => Free(h) && !h.Far); yield return null; } if (!hero) continue;
+            yield return busy(); Hero hero = null; bool Free(Hero h) => h && h.Alive && !h.Casting && !h.Guarding && !h.Safe && !h.Stunned && !h.Carried && !h.Striking && !h.Rushing;
+            for (int i = 0; i < 240 && !hero; i++) { hero = Hero.Team.Find(h => Free(h) && h.job == Job.Warrior); yield return null; } if (!hero) continue;          // the warrior: the hole is that of her Dragon Flame
             int round = Arena.Round; var mid = new Vector3(Mathf.Clamp(hero.transform.position.x, -6, 6), 0, .4f); Crater.Shut(); for (int i = 0; i < 60; i++) yield return null; if (!Free(hero)) continue;
             bool Fine() => hero && hero.Alive && !hero.Stunned && !hero.Safe && Arena.Round == round && Crater.At(mid);
             void Keep(Fighter f, Vector3 at) { if (!f || !f.Alive) return; f.Leave(1); f.Stand(.2f); ((Ranked)f).Put(at); }
@@ -30,7 +30,7 @@ public static class GroundCheck
                 float body = 0, feet = 0; int judged = 0, calm = 0;
                 for (int i = 0; i < 52 && whole; i++)
                 {
-                    Clear(); Keep(hero, spot); yield return null; if (!Fine()) { whole = false; break; } calm = hero.Striking ? 0 : calm + 1; if (i < 36 || calm < 16) continue;
+                    Clear(); Keep(hero, spot); yield return null; if (!Fine()) { whole = false; break; } calm = hero.Striking || hero.Rushing ? 0 : calm + 1; if (i < 36 || calm < 16) continue;
                     body = Mathf.Max(body, (hero.Shift - Crater.Shift(hero.transform.position, Crater.Level(hero.transform.position))).magnitude); for (int k = 0; k < 2; k++) if (hero.Frame.Off(k) is >= 0 and var off) { judged++; feet = Mathf.Max(feet, off); }
                 }
                 if (judged == 0) whole = false; if (!whole) break; bool ok = body < Near && feet < Near; said += $" {name} at {Crater.Ground(spot):0.00} m: body {body * 100:0.0} cm, feet {feet * 100:0.0} cm off ({judged} judged) {Say(ok && Mathf.Abs(Crater.Ground(spot)) > .01f)};";
@@ -39,7 +39,7 @@ public static class GroundCheck
             if (!whole) { log.WriteLine($"ground: try {tries + 1} was disturbed, once more"); continue; }
             if (!stood)
             {
-                stood = true; log.WriteLine($"ground, standing:{said}");
+                stood = true; log.WriteLine($"ground, standing ({hero.name}, {hero.Showing}):{said}");
                 for (int i = 0; i < 300 && Crater.Seen > 0; i++) yield return null; for (int i = 0; i < 20; i++) yield return null; log.WriteLine($"ground, closed again: {hero.name} stands {hero.Seat * 100:0.0} cm high, drawn {hero.Shift.magnitude * 100:0.0} cm away {Say(Crater.Seen > 0 || hero.Seat == 0 && hero.Shift == Vector3.zero)}");
             }
 

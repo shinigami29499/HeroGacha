@@ -8,8 +8,8 @@ public partial class Hud
 {
     enum Phase { None, Ready, Wait, Mana, Down }
     /// <summary>One skill as a square.</summary>
-    class Slot { public Slab art, line, run; public Text banner; public RectTransform plate; public Veil veil; public Figure wait; public Phase phase; public bool auto, great; }
-    class Block { public Hero who; public RectTransform at; public Slab face, life, late, mana, line; public Toll toll; public Ward ward; public Slab grip; public RectTransform area; public Slab touch; public Figure health, magic; public Text most, fallen; public Badges signs; public Slot skill, great; public bool leads = true, stands = true; public int hp = -1, mp = -1; }
+    class Slot { public Slab art, line, run; public Veil veil; public Figure wait; public Phase phase; public bool auto, great; }
+    class Block { public Hero who; public RectTransform at; public Slab face, life, late, mana, line; public Toll toll; public Sheen sheen; public Ward ward; public Slab grip; public RectTransform area; public Slab touch; public Figure health, magic; public Text most, fallen; public Badges signs; public Slot skill, great; public bool leads = true, stands = true; public int hp = -1, mp = -1; }
     /// <summary>The end of a health bar that burn and poison will still take, each in its own colour: burn at the very end, poison before it. What stays in the colour of the bar is the health that will be left. It grows softly and shrinks with the damage.</summary>
     class Toll
     {
@@ -39,7 +39,18 @@ public partial class Hud
         }
         public void Clear() { fade.alpha = 0; fade.gameObject.SetActive(false); }
     }
-    static readonly Color Plated = new(1, .80f, .30f);
+    static readonly Color Plated = new(1, .80f, .30f), Lit = new(1, .97f, .80f);
+    /// <summary>The barrier of light: a pale strip along the upper edge of the health bar, as long as the health it still stands for. So it has a place beside the plates of a dome, and nothing moves. It grows and shrinks softly.</summary>
+    class Sheen
+    {
+        public Slab light, edge;
+        public void Show(Hero h, float dt)
+        {
+            float to = h && h.Alive && h.LightBarrier > 0 ? Mathf.Clamp01(h.LightBarrier / h.maxHealth) : 0, now = Mathf.MoveTowards(light.Wide, to, dt * 2); light.Span(0, now); edge.Span(0, now);
+        }
+        public void Clear() { light.Span(0, 0); edge.Span(0, 0); }
+    }
+    Sheen Sheened(Transform on, float x, float y, float w, float h) { float thick = Mathf.Round(h * .4f); var s = new Sheen { edge = Flat(At(on, x, y, w, thick + 1.5f), A(Night, .9f)), light = Flat(At(on, x, y, w, thick), Lit) }; s.Clear(); return s; }
     Ward Warded(Transform on, float x, float y, float w, float h)
     {
         const int plates = 6; var r = At(on, x, y, w, h); var a = new Ward { fade = r.gameObject.AddComponent<CanvasGroup>() }; a.fade.blocksRaycasts = false; Flat(At(r, -1.5f, -1.5f, w + 3, h + 3), A(Night, .92f)); a.late = Flat(At(r, 0, 0, w, h), new Color(1, .96f, .84f)); a.left = Flat(At(r, 0, 0, w, h), Plated);
@@ -59,11 +70,12 @@ public partial class Hud
         {
             var h = Hero.Team[i]; var b = new Block { who = h }; blocks.Add(b); b.at = At(row, i * (w + gap), 0, w, high); var e = Element(h.Kit); bool light = e.sign == "light"; Color own = light ? new Color(1, .87f, .54f) : new Color(1, .54f, .17f);
             var face = At(b.at, 0, 0, fw, high); places["face" + i] = face; var look = Portrait(h.Kit, i, fw / high); if (look.old) Flat(At(face, 0, 0, fw, high), new Color(.46f, .15f, .13f)).Round(10).Foot(new Color(.10f, .04f, .07f));
-            b.face = Draw(At(face, 0, 0, fw, high), look, Color.white).Round(10); Flat(At(face, 0, 0, fw, 76), A(Night, .75f)).Round(10).Foot(A(Night, 0)).free = true; Flat(At(face, 0, high - 112, fw, 112), A(Night, 0)).Foot(A(Night, .97f)).Round(10).free = true; Edge(face, 9, e.strip);
-            Number(At(face, 20, 12, 40, 32), (i + 1).ToString(), White); Word(At(face, 20, high - 42, 90, 32), h.Kit.hero, h.Kit.hero.Length > 5 ? 21 : 27, White, thick: true); for (int k = 0; k < 2; k++) { var chip = At(face, 18 + k * 42, high - 82, 38, 38); Flat(At(chip, 0, 0, 38, 38), A(Night, .80f)).Round(7); Sign(At(chip, 4, 4, 30, 30), k == 0 ? Names[(int)h.job] : e.sign, k == 0 ? White : e.tone); }
+            b.face = Draw(At(face, 0, 0, fw, high), look, Color.white).Round(10); Flat(At(face, 0, high - 76, fw, 76), A(Night, 0)).Foot(A(Night, .95f)).Round(10).free = true;
+            // Owner, 27 December 2026: no number. The class sign on a tab in the colour of the element, the name in the middle over a line of the same colour.
+            var tab = At(face, 0, 0, 30, 34); Flat(tab, e.strip).Round(8); Sign(At(tab, 4, 6, 22, 22), Names[(int)h.job], Ink); Word(At(face, 0, high - 40, fw, 32), h.Kit.hero, h.Kit.hero.Length > 5 ? 22 : 27, White, TextAnchor.MiddleCenter, true); Flat(At(face, 22, high - 8, fw - 44, 4), e.strip);
             b.line = Flat(At(face, 0, 0, fw, high), White).Round(10); b.line.line = 3; b.fallen = Word(At(face, 0, 54, fw, 38), "DOWN", 28, White, TextAnchor.MiddleCenter, true); b.fallen.enabled = false; OnTap(Flat(At(face, 0, 0, fw, high), Clear), () => Hero.One = h.Alive ? h : Hero.One);
             b.health = Number(At(b.at, right, 1, 90, 24), "", White); b.most = Word(At(b.at, right + 54, 4, 70, 22), "/" + Mathf.RoundToInt(h.maxHealth), 18, Dim); b.magic = Number(At(b.at, w - 80, 6, 80, 18), "", Sky, 1);
-            Flat(At(b.at, right, 30, rest, 13), A(Night, .92f)); b.late = Flat(At(b.at, right, 30, rest, 13), new Color(1, .42f, .36f)); b.life = Flat(At(b.at, right, 30, rest, 13), new Color(.45f, .95f, .42f)).Far(new Color(.22f, .86f, .66f)); b.toll = Segments(b.at, right, 30, rest, 13);
+            Flat(At(b.at, right, 30, rest, 13), A(Night, .92f)); b.late = Flat(At(b.at, right, 30, rest, 13), new Color(1, .42f, .36f)); b.life = Flat(At(b.at, right, 30, rest, 13), new Color(.45f, .95f, .42f)).Far(new Color(.22f, .86f, .66f)); b.toll = Segments(b.at, right, 30, rest, 13); b.sheen = Sheened(b.at, right, 30, rest, 13);
             Flat(At(b.at, right, 45, rest, 6), A(Night, .92f)); b.mana = Flat(At(b.at, right, 45, rest, 6), new Color(.30f, .66f, 1)).Far(new Color(.62f, .94f, 1));
             // Under the mana, in the free gap above the skills. The finger may miss it a little: the whole field of bars counts while it stands.
             b.ward = Warded(b.at, right, 55, rest, 7); var field = At(b.at, right - 4, 24, rest + 8, 41); places["barrier" + i] = field; b.grip = Flat(field, Clear); OnHold(b.grip, null, p => { if (p is { } at) Tell(Spot_(field), at, Walled.name, Cell("dome"), Plated, Walled.text, h.Kit, "", () => Mathf.CeilToInt(h.Barrier) + " / " + Mathf.RoundToInt(h.BarrierFull)); else Hush(); }); b.grip.raycastTarget = false;
@@ -75,7 +87,6 @@ public partial class Hud
             const float d = Pict, round = 7; var r = At(b.at, x, High - d, d, d); places[name] = r; var k = new Slot { great = s == b.who.Kit.Ultimate, auto = s.auto };
             k.art = Draw(At(r, 0, 0, d, d), Small(b.who.Kit, s, 1), Color.white).Round(round); k.veil = At(r, 0, 0, d, d).gameObject.AddComponent<Veil>(); k.veil.picture = icons; k.veil.blank = Cell("").center; k.veil.raycastTarget = false; k.line = Flat(At(r, 0, 0, d, d), White).Round(round).Line(2);
             if (k.auto) { k.run = Flat(At(r, -2, -2, d + 4, d + 4), Fire).Round(9).Line(3).Soft(4); k.run.run = true; k.run.enabled = false; }
-            if (k.great) { k.plate = At(r, 2, d - 30, d - 4, 28); Flat(k.plate, A(Night, .90f)).Round(5); k.banner = Word(At(k.plate, 0, 0, d - 4, 28), "READY", 21, Gold, TextAnchor.MiddleCenter, true, false); k.plate.gameObject.SetActive(false); }
             k.wait = Number(At(r, 0, d * .27f, d, d * .46f), "", White, .5f);
             OnHold(Flat(At(r, 0, 0, d, d), Clear), act, p => { if (p is { } at) Tell(Spot_(r), at, s.name, Cell(s.icon), own, s.text, b.who.Kit, k.great ? "100 mana" : b.who.Kit.rest.ToString("0.#") + " s", null); else Hush(); }); return k;
         }
@@ -87,7 +98,7 @@ public partial class Hud
 
     void Live(Block b, bool leads, float dt)
     {
-        var h = b.who; if (!h) return; float life = h.Health / h.maxHealth; b.life.Fill = life; b.toll.Show(h, life, dt); b.late.Fill = b.late.Fill < life ? life : Mathf.MoveTowards(b.late.Fill, life, dt * .5f); b.mana.Fill = h.Power; b.ward.Show(h, dt); bool walled = h.Guarding && h.BarrierFull > 0; if (b.grip.raycastTarget != walled) b.grip.raycastTarget = walled;
+        var h = b.who; if (!h) return; float life = h.Health / h.maxHealth; b.life.Fill = life; b.toll.Show(h, life, dt); b.late.Fill = b.late.Fill < life ? life : Mathf.MoveTowards(b.late.Fill, life, dt * .5f); b.mana.Fill = h.Power; b.ward.Show(h, dt); b.sheen.Show(h, dt); bool walled = h.Guarding && h.BarrierFull > 0; if (b.grip.raycastTarget != walled) b.grip.raycastTarget = walled;
         int hp = Mathf.CeilToInt(h.Health), mp = Mathf.FloorToInt(h.Power * 100 + .01f); if (hp != b.hp) { b.hp = hp; b.health.Text = hp.ToString(); b.health.color = life < .3f && h.Alive ? new Color(1, .45f, .40f) : White; b.most.rectTransform.anchoredPosition = new Vector2(Side + 15.9f * b.health.Text.Length + 5, -4); } if (mp != b.mp) { b.mp = mp; b.magic.Text = mp.ToString(); }
         // The leader has a white edge and stands a little higher, the others a faint one. Last Ember has its sign and does not colour the edge. Never a glow (owner, 27 December 2026).
         if (leads != b.leads) { b.leads = leads; b.line.color = leads ? White : A(White, .42f); b.line.line = leads ? 3 : 2; b.line.SetVerticesDirty(); } var p = b.at.anchoredPosition; float y = Mathf.Lerp(p.y, leads ? 12 : 0, 1 - Mathf.Exp(-14 * dt)); if (Mathf.Abs(y - p.y) > .05f) b.at.anchoredPosition = new Vector2(p.x, y);
@@ -97,12 +108,12 @@ public partial class Hud
         Paint(b.skill, !h.Alive ? Phase.Down : h.Wait > 0 ? Phase.Wait : Phase.Ready, h.Wait / h.Kit.rest, h.Wait); Paint(b.great, !h.Alive ? Phase.Down : h.Ready && !h.Casting ? Phase.Ready : Phase.Mana, h.Power, 0);
     }
 
-    /// <summary>Ready: full picture. Waiting: grey, a dark piece like on a clock, the seconds. Too little mana: it fills from below. An ultimate that is ready only says so on a small banner, without any glow (owner, 27 December 2026); around a skill that works by itself runs a light, only while it is ready.</summary>
+    /// <summary>Ready: full picture. Waiting: grey, a dark piece like on a clock, the seconds. Too little mana: it fills from below. An ultimate that is ready has no word on it and no glow, only its full picture and the white edge (owner, 27 December 2026); around a skill that works by itself runs a light, only while it is ready.</summary>
     void Paint(Slot k, Phase now, float part, float seconds)
     {
         k.veil.Show(now == Phase.Wait ? 1 : now == Phase.Mana ? 2 : 0, part); k.wait.Text = now == Phase.Wait ? Mathf.CeilToInt(seconds).ToString() : "";
         if (now == k.phase) return; k.phase = now; bool ready = now == Phase.Ready, down = now == Phase.Down; k.art.Grey(ready ? 0 : down ? 1 : .8f); k.art.color = ready ? Color.white : down ? new Color(.35f, .35f, .37f) : new Color(.85f, .85f, .87f);
-        k.line.color = down ? new Color(.29f, .31f, .35f) : !ready ? new Color(.52f, .55f, .61f) : White; k.line.SetVerticesDirty(); if (k.plate) k.plate.gameObject.SetActive(ready); if (k.run) k.run.enabled = ready;
+        k.line.color = down ? new Color(.29f, .31f, .35f) : !ready ? new Color(.52f, .55f, .61f) : White; k.line.SetVerticesDirty(); if (k.run) k.run.enabled = ready;
     }
 
     // ---------------------------------------------------------------- signs of what is on a fighter
@@ -110,16 +121,20 @@ public partial class Hud
     /// <summary>The passive Last Ember has no mark of its own: it follows from the health.</summary>
     public const int EmberMark = 15; const float EmberShown = .5f;          // from this strength on its sign is seen
     readonly Fighter.State[] states = new Fighter.State[Fighter.MostStates]; readonly List<Badges.Tag> tags = new();
-    static readonly int[] InBlock = { EmberMark, (int)Fighter.Mark.Flame, (int)Fighter.Mark.Light, (int)Fighter.Mark.Dome, (int)Fighter.Mark.Sanctuary, (int)Fighter.Mark.Invulnerable, (int)Fighter.Mark.Song, (int)Fighter.Mark.Blessing, (int)Fighter.Mark.Stun, (int)Fighter.Mark.Burn, (int)Fighter.Mark.Poison },
-        OverHead = { (int)Fighter.Mark.Burn, (int)Fighter.Mark.Poison, (int)Fighter.Mark.Flame, (int)Fighter.Mark.Light, (int)Fighter.Mark.Dome, (int)Fighter.Mark.Sanctuary, (int)Fighter.Mark.Invulnerable, (int)Fighter.Mark.Song, (int)Fighter.Mark.Blessing };          // no stun there: the white bar with the star tells it. Less damage has no sign (owner)
+    static readonly int[] InBlock = { EmberMark, (int)Fighter.Mark.Flame, (int)Fighter.Mark.Light, (int)Fighter.Mark.Dome, (int)Fighter.Mark.Barrier, (int)Fighter.Mark.Sanctuary, (int)Fighter.Mark.Invulnerable, (int)Fighter.Mark.Song, (int)Fighter.Mark.Blessing, (int)Fighter.Mark.Stun, (int)Fighter.Mark.Burn, (int)Fighter.Mark.Poison },
+        OverHead = { (int)Fighter.Mark.Burn, (int)Fighter.Mark.Poison, (int)Fighter.Mark.Weaken, (int)Fighter.Mark.Flame, (int)Fighter.Mark.Light, (int)Fighter.Mark.Dome, (int)Fighter.Mark.Barrier, (int)Fighter.Mark.Sanctuary, (int)Fighter.Mark.Invulnerable, (int)Fighter.Mark.Song, (int)Fighter.Mark.Blessing };          // no stun there: the white bar with the star tells it. Less damage has no sign (owner)
     const int MostOverHead = 3;
     static Color Hex(int c) => new((c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f);
-    static readonly (Color plate, Color line) Good = (Hex(0xB9801C), Hex(0xFFD36B)), Calm = (Hex(0x2F7FC4), Hex(0x7FD0FF)), Red_ = (Hex(0xB5342B), Hex(0xFF8D7C)), Violet = (Hex(0x7A3CC0), Hex(0xCF9BFF)), Hot = (Hex(0xC4541A), Hex(0xFFB35C)); static readonly Color Faint = Hex(0x5A3423);
+    static readonly (Color plate, Color line) Good = (Hex(0xB9801C), Hex(0xFFD36B)), Calm = (Hex(0x2F7FC4), Hex(0x7FD0FF)), Red_ = (Hex(0xB5342B), Hex(0xFF8D7C)), Violet = (Hex(0x7A3CC0), Hex(0xCF9BFF)), Hot = (Hex(0xC4541A), Hex(0xFFB35C)), Dull = (Hex(0x4A5878), Hex(0x9FB0D8)); static readonly Color Faint = Hex(0x5A3423);
+
+    /// <summary>The sword of attack turned point down: this one hits weaker.</summary>
+    static Rect Dropped { get { var r = Cell("power"); return new Rect(r.x, r.yMax, r.width, -r.height); } }
 
     static (Rect sign, (Color plate, Color line) tone, bool bad) Look(int id) => id == EmberMark ? (Cell("inner"), Good, false) : (Fighter.Mark)id switch
     {
         Fighter.Mark.Stun => (Star, Red_, true), Fighter.Mark.Burn => (Cell("burn"), Hot, true), Fighter.Mark.Poison => (Cell("skull"), Violet, true),
         Fighter.Mark.Flame => (Cell("bless"), Good, false), Fighter.Mark.Song => (Cell("song"), Good, false), Fighter.Mark.Blessing => (Cell("light"), Good, false),
+        Fighter.Mark.Weaken => (Dropped, Dull, true), Fighter.Mark.Barrier => (Cell("guard"), Calm, false),
         Fighter.Mark.Light => (Cell("healer"), Calm, false), Fighter.Mark.Dome => (Cell("dome"), Calm, false), Fighter.Mark.Sanctuary => (Cell("aura"), Calm, false), _ => (Cell("wall"), Calm, false),
     };
 
@@ -144,14 +159,16 @@ public partial class Hud
     // ---------------------------------------------------------------- press and hold
 
     /// <summary>The panel with an explanation: a sign, a name, a text. The page of the hero and the fight each have one.</summary>
-    class Pane { public RectTransform at; public CanvasGroup fade; public Slab line, disc, sign; public Text name, clock; public Prose usual, thick; public Hud hud; public bool open; public Func<string> time;
+    class Pane { public RectTransform at; public CanvasGroup fade; public Slab line, disc, sign, behind; public Text name, clock; public Prose usual, thick; public Hud hud; public bool open; public Func<string> time;
         public const float Wide = 470, Side = 26;
         public Vector2 Say(string title, Rect part, Color tone, Passage t, string right = "") { name.text = title; name.color = line.color = disc.color = tone; clock.text = right; sign.part = part; sign.SetVerticesDirty(); usual.Say(t, hud.plain, false); thick.Say(t, hud.heavy, true); return new Vector2(Wide, 82 + t.high + 22); } }
     Pane NewPane(Transform on)
     {
         const float w = Pane.Wide, side = Pane.Side; var p = At(on, 0, 0, w, 200); var n = new Pane { at = p, hud = this, fade = p.gameObject.AddComponent<CanvasGroup>() }; n.fade.blocksRaycasts = false; n.fade.alpha = 0;
         Slab Fill_(Color c, float drop = 0) { var f = Whole(p, "Plate"); f.offsetMin = f.offsetMax = new Vector2(0, -drop); return Flat(f, c).Round(14); }
-        Fill_(new Color(0, 0, .03f, .75f), 6).Soft(34); Fill_(new Color(.085f, .08f, .13f)); n.line = Fill_(White).Line(2.5f); n.disc = Flat(At(p, side - 3, 17, 54, 54), White).Cut(27); n.sign = Sign(At(p, side + 10, 30, 28, 28), "", new Color(.085f, .08f, .13f)); n.name = Word(At(p, side + 62, 20, w - side * 2 - 62, 48), "", 29, White, thick: true, dark: false); n.clock = Word(At(p, w - side - 120, 20, 120, 48), "", 24, Dim, TextAnchor.MiddleRight, dark: false);
+        // Frosted glass (owner, 27 December 2026): the soft picture of what lies behind, a smoke tint, a little light from above, a thin bright rim and the colour of the word along the upper edge.
+        Fill_(new Color(0, 0, .03f, .75f), 6).Soft(34); n.behind = Draw(Whole(p, "Behind"), null, new Rect(0, 0, 1, 1), Color.white).Round(14); n.behind.enabled = false; Fill_(new Color(.07f, .078f, .13f, on == fight ? .7f : .92f));
+        var sheen = At(p, 0, 0, w, 90); sheen.anchorMax = new Vector2(1, 1); sheen.sizeDelta = new Vector2(0, 90); Flat(sheen, A(Color.white, .12f)).Foot(A(Color.white, 0)).Round(14); Fill_(A(Color.white, .45f)).Line(2); n.line = Flat(At(p, 14, 0, w * .4f, 3), White); n.disc = Flat(At(p, side - 3, 17, 54, 54), White).Cut(27); n.sign = Sign(At(p, side + 10, 30, 28, 28), "", new Color(.085f, .08f, .13f)); n.name = Word(At(p, side + 62, 20, w - side * 2 - 62, 48), "", 29, White, thick: true, dark: false); n.clock = Word(At(p, w - side - 120, 20, 120, 48), "", 24, Dim, TextAnchor.MiddleRight, dark: false);
         n.usual = At(p, side, 82, w - 2 * side, 10).gameObject.AddComponent<Prose>(); n.thick = At(p, side, 82, w - 2 * side, 10).gameObject.AddComponent<Prose>(); n.usual.raycastTarget = n.thick.raycastTarget = false; p.gameObject.SetActive(false); return n;
     }
 
@@ -164,7 +181,14 @@ public partial class Hud
     void Tell(Rect word, Vector2 screen, string title, Rect sign, Color tone, string text, Kit kit, string right, Func<string> time)
     {
         told ??= NewPane(fight); const float w = Pane.Wide - 2 * Pane.Side; var t = Passage.Lay(text, kit, w, 22, Prose.Ruler(plain, heavy, glass.scaleFactor), flat: true); var size = told.Say(title, sign, tone, t, right); told.time = time;
-        var at = Hint.Beside(Hint.Shrink(new Rect(0, 0, fight.rect.width, fight.rect.height)), size, OnFight(screen), word); told.at.sizeDelta = size; told.at.anchoredPosition = new Vector2(at.x, -at.y); told.at.gameObject.SetActive(true); told.open = true; telling = title;
+        var at = Hint.Beside(Hint.Shrink(new Rect(0, 0, fight.rect.width, fight.rect.height)), size, OnFight(screen), word); told.at.sizeDelta = size; told.at.anchoredPosition = new Vector2(at.x, -at.y); told.at.gameObject.SetActive(true); Glaze(!told.open); told.open = true; telling = title;
+    }
+    RenderTexture frost;
+    /// <summary>What the glass of the explanation shows: the soft fight where the panel lies now. A new picture only when it opens.</summary>
+    void Glaze(bool fresh)
+    {
+        if (fresh || !frost) Snap(ref frost, "Frost", 3); var pane = told.behind; pane.enabled = frost; if (!frost) return;
+        var r = told.at.rect; Vector3 a = told.at.TransformPoint(r.min), b = told.at.TransformPoint(r.max); pane.picture = frost; pane.part = Rect.MinMaxRect(a.x / Screen.width, a.y / Screen.height, b.x / Screen.width, b.y / Screen.height); pane.SetAllDirty();
     }
     void Hush() { if (told != null) told.open = false; telling = ""; }
 
@@ -184,7 +208,7 @@ public partial class Hud
     static (string title, string text) Meaning(int id, ref Kit kit)
     {
         if (id == EmberMark) return Of(kit.Own); string word;
-        switch ((Fighter.Mark)id) { case Fighter.Mark.Flame: return Of(kit.First); case Fighter.Mark.Song: kit = Kit.Of(Job.Supporter); return Of(kit.Active); case Fighter.Mark.Blessing: kit = Kit.Of(Job.Supporter); return Of(kit.Ultimate); case Fighter.Mark.Stun: word = "stun"; break; case Fighter.Mark.Burn: word = "burn"; break; case Fighter.Mark.Poison: word = "poison"; break; case Fighter.Mark.Light: word = "regen"; break; case Fighter.Mark.Invulnerable: word = "safe"; break; default: word = "block"; break; }
+        switch ((Fighter.Mark)id) { case Fighter.Mark.Flame: return Of(kit.First); case Fighter.Mark.Song: kit = Kit.Of(Job.Supporter); return Of(kit.Active); case Fighter.Mark.Blessing: kit = Kit.Of(Job.Supporter); return Of(kit.Ultimate); case Fighter.Mark.Stun: word = "stun"; break; case Fighter.Mark.Burn: word = "burn"; break; case Fighter.Mark.Poison: word = "poison"; break; case Fighter.Mark.Barrier: word = "barrier"; break; case Fighter.Mark.Weaken: word = "weaken"; break; case Fighter.Mark.Light: word = "regen"; break; case Fighter.Mark.Invulnerable: word = "safe"; break; case Fighter.Mark.Sanctuary: case Fighter.Mark.Wall: word = "less"; break; default: word = "block"; break; }
         var e = Glossary.Of(word); return (e.name, e.text); static (string, string) Of(Skill s) => (s.name, s.text);
     }
 

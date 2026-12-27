@@ -3,16 +3,16 @@ using UnityEngine;
 /// <summary>What is on a fighter now, for icons and explanations. Only to be read: nothing here changes a rule.</summary>
 public partial class Fighter
 {
-    public enum Mark { Stun, Burn, Poison, Flame, Dome, Sanctuary, Light, Invulnerable, Song, Blessing, Wall }
+    public enum Mark { Stun, Burn, Poison, Flame, Dome, Sanctuary, Light, Invulnerable, Song, Blessing, Wall, Weaken, Barrier }
     /// <summary>left: seconds it still lasts; full: how long it lasted when it began, 0 if nobody knows; count: stacks, 1 for whatever does not stack; level: of the burn, 0 for everything else. The burn is the highest entry; it stands here as soon as there are stacks, level 0 while it only builds up.</summary>
     public readonly struct State { public readonly Mark what; public readonly float left, full; public readonly int count, level; public State(Mark what, float left, float full = 0, int count = 1, int level = 0) { this.what = what; this.left = left; this.full = full; this.count = count; this.level = level; } }
     /// <summary>As many states as somebody can have at once.</summary>
-    public const int MostStates = 11;
+    public const int MostStates = 13;
 
     /// <summary>Writes the states into this list (MostStates long, made once and used again) and gives back how many there are.</summary>
     public virtual int States(State[] into)
     {
-        int n = 0; if (Dizzy) into[n++] = new State(Mark.Stun, StunLeft, StunFull); if (Alive && Hottest() is { } b) into[n++] = new State(Mark.Burn, b.left, Hero.BurnLasts, b.stacks, b.level); if (Poisoned) into[n++] = new State(Mark.Poison, PoisonTime); return n;
+        int n = 0; if (Dizzy) into[n++] = new State(Mark.Stun, StunLeft, StunFull); if (Alive && Hottest() is { } b) into[n++] = new State(Mark.Burn, b.left, Hero.BurnLasts, b.stacks, b.level); if (Poisoned) into[n++] = new State(Mark.Poison, PoisonTime); if (Weakened) into[n++] = new State(Mark.Weaken, WeakenLeft, Celeste.WeakenTime); return n;
     }
 }
 
@@ -25,6 +25,7 @@ public partial class Hero
         if (Guarding) into[n++] = new State(Mark.Dome, Mathf.Max(0, DomeTime - guard), DomeTime);
         if (Sheltered) into[n++] = new State(Mark.Sanctuary, haven, Celeste.SanctuaryTime);
         if (Hallowed) into[n++] = new State(Mark.Light, blest, Celeste.BlessTime);
+        if (LightBarrier > 0) into[n++] = new State(Mark.Barrier, LightBarrierLeft, Celeste.LightBarrierTime);
         if (unhurt > 0) into[n++] = new State(Mark.Invulnerable, unhurt);
         if (Sung) into[n++] = new State(Mark.Song, songEnd - Time.time, SongTime);
         if (Blessed) into[n++] = new State(Mark.Blessing, blessEnd - Time.time, BlessTime);

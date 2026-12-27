@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 
 /// <summary>The patch notes, as in the ShinigaCim app: every version with its lines, and once after an update what is new. Only data; the Hud draws it.
@@ -6,7 +8,9 @@ using UnityEngine;
 public static class Notes
 {
     public class Note { public int build; public string name; /// <summary>One accent per version, for its badge.</summary>
-        public Color tone; public readonly List<string> lines = new(); }
+        public Color tone; public readonly List<string> lines = new(); /// <summary>"## Fight" in the file: from which line on a group of this name begins.</summary>
+        public readonly List<(int from, string name)> groups = new(); /// <summary>The day of the version, "" if the file names none.</summary>
+        public string date = ""; }
 
     // Dark enough for white letters on them.
     static readonly Color32[] Tones = { new(200, 72, 14, 255), new(29, 111, 216, 255), new(14, 138, 107, 255), new(180, 83, 9, 255), new(79, 70, 229, 255), new(214, 51, 108, 255), new(15, 124, 140, 255), new(140, 60, 170, 255) };
@@ -34,7 +38,8 @@ public static class Notes
         foreach (var raw in (text ?? "").Split('\n'))
         {
             string l = Updates.Plain(raw.Trim());
-            if (l.StartsWith("# ")) { var w = l.Split(' '); if (w.Length > 2 && int.TryParse(w[1], out int build)) list.Add(new Note { build = build, name = w[2], tone = Tones[build % Tones.Length] }); }
+            if (l.StartsWith("# ")) { var w = l.Split(' '); if (w.Length > 2 && int.TryParse(w[1], out int build)) list.Add(new Note { build = build, name = w[2], tone = Tones[build % Tones.Length], date = w.Length > 3 && DateTime.TryParseExact(w[3], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d.ToString("d MMM yyyy", CultureInfo.InvariantCulture) : "" }); }
+            else if (l.StartsWith("## ") && list.Count > 0) list[^1].groups.Add((list[^1].lines.Count, l.Substring(3).Trim()));
             else if (l.StartsWith("- ") && l.Length > 2 && list.Count > 0) list[^1].lines.Add(l.Substring(2));
         }
         return list;
