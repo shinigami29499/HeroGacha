@@ -220,7 +220,7 @@ No separate tester session. In each team the member who did not make a thing tes
 | builds, server, updates | the build and that part; no fight checks |
 | shared core: code every fighter or screen runs on | all four (`touch`, `demo`, `show`, `combo`) |
 
-`touch` cannot yet run in parts, so run it only when fight code changed.
+Never the whole `touch` for a small change: name the parts the change can break, the changed one and whatever may get worse from it: `bash Tools/live.sh touch <part>,<part>` (an unknown name lists the parts). The whole of it only for shared core. Until this partial run is in `main` (first in the queue, owner: "okay prio apply that rule first"), run `touch` only when fight code changed.
 
 ### The window
 
