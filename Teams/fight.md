@@ -2,6 +2,14 @@
 
 Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Branch `claude/rules-30db51`, session local_7b4b30c7-db77-4216-b75e-dca98d03b760. Last change: 27 December 2026.
 
+- **Held by:** local_7b4b30c7-db77-4216-b75e-dca98d03b760 (Fight team lead), since 27 December 2026
+
+| Open task | Holder | Branch | Log | Status |
+| --- | --- | --- | --- | --- |
+| Rules and movement | lead, until the member starts | `claude/rules-30db51` | `Teams/work/rules-movement.md` | card proposed on 28 December |
+| Effects | lead, until the member starts | `claude/rules-30db51` | `Teams/work/effects.md` | card proposed on 28 December |
+| Reactions, joining, balance, READY | lead | `claude/rules-30db51` | this note | reactions done (`2f07e6f`), not in Unity yet |
+
 ## Next step
 
 The healer is called Celestia now (owner, 27 December 2026). Code, files and folders keep the name Celeste; the shown name comes from the interface branch (`5b0e1a6`).
