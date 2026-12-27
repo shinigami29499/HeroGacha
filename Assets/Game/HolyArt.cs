@@ -243,8 +243,18 @@ public static class HolyArt
         for (int half = 0; half < 2; half++) for (int i = 0; i < n; i++)          // first what stands behind, then what stands before the body
         {
             var d = Side(turn + i * 6.283f / n); bool front = Vector3.Dot(d, Near) > 0; if (front != (half == 1)) continue; float kept = Mathf.Clamp01(share * n - i);
-            Petal(at + d * .50f + Vector3.up * .04f, Vector3.up, d, 1.55f * (.35f + .65f * open), .27f, .40f + .5f * away, -1.05f, .55f, own + i * 1.9f, (1 - kept) * .9f, kept > 0 ? on * (front ? .48f : .88f) : 0, .03f, .20f);
+            Petal(at + d * .50f + Vector3.up * .04f, Vector3.up, d, 1.55f * (.35f + .65f * open), .27f, .40f + .5f * away, -1.05f, .55f, own + i * 1.9f, (1 - kept) * .9f, kept > 0 ? on * (front ? .36f : .82f) : 0, .02f, .20f);
         }
+    }
+
+    /// <summary>Seconds the cleansing is seen.</summary>
+    public const float CleanseTime = .95f;
+    /// <summary>Something bad is taken off: three ribbons of light wind up a body from the feet and leave above the head.</summary>
+    public static void Cleanse(Vector3 at, float own, float t)
+    {
+        float on = S(0, .14f, t) * S(CleanseTime, .45f, t); if (on <= 0) return;
+        Ground(Kind.Wave, at, 1.25f, own, own + 2, 0, Out(t / .6f), .6f * on);
+        Winding(at, at + Vector3.up * (.35f + 1.1f * Out(t / CleanseTime)), own, t * 1.5f, on);
     }
 
     // ---------------------------------------------------------------- Unbroken Vow

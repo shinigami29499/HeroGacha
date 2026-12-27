@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 public class Holy : MonoBehaviour
 {
     public const float Swift = 11, Carry = .55f, Opening = 1.05f;          // metres a second of a bolt; seconds the small heal flies, its flower stands
-    enum Kind { Bolt, Hit, Mote, Flower, Shine, Sanctuary, Vow, Return, Grace, Blessed, Barrier }
+    enum Kind { Bolt, Hit, Mote, Flower, Shine, Sanctuary, Vow, Return, Grace, Blessed, Barrier, Cleanse }
 
     class Act
     {
@@ -76,9 +76,9 @@ public class Holy : MonoBehaviour
         var a = Start_(Kind.Barrier, who, seconds + HolyArt.BarrierFall); a.line = line; a.struck = 1;
     }
     /// <summary>Something bad is taken off: motes and small petals rise from the body.</summary>
-    public static void Cleansed(Fighter who) { Ready(); HolyArt.Scatter(who.Drawn + Vector3.up * .25f, Vector3.up * 1.5f, 0, 3, 10, .35f, .34f, .9f); }
+    public static void Cleansed(Fighter who) { Start_(Kind.Cleanse, who, HolyArt.CleanseTime); HolyArt.Scatter(who.Drawn + Vector3.up * .25f, Vector3.up * 1.5f, 0, 3, 8, .35f, .34f, .9f); }
     /// <summary>Weaken takes hold: a few petals sink from above the head.</summary>
-    public static void Weakened(Fighter who) { Ready(); HolyArt.Scatter(who.Drawn + Vector3.up * 1.35f, Vector3.down * 1.1f, 0, 4, 2, .15f, .22f, .9f); }
+    public static void Weakened(Fighter who) { Ready(); HolyArt.Scatter(who.Drawn + Vector3.up * 1.35f, Vector3.down * 1.1f, 0, 6, 3, .15f, .22f, .9f); }
 
     /// <summary>Unbroken Vow. line: 1 at 66 %, 2 at 33 %.</summary>
     public static void Vow(Fighter who, int line) { var a = Start_(Kind.Vow, who, HolyArt.VowTime); a.line = line; a.mark = Bone(who, HumanBodyBones.Head); }
@@ -169,6 +169,7 @@ public class Holy : MonoBehaviour
                 HolyArt.Return(a.at, a.mark ? a.mark.position : a.at + up * .5f, a.own, a.t); break;
             case Kind.Grace: if (Passed(a, 0, .3f)) HolyArt.Scatter(a.at + up * .4f, up * .9f, 3, 3, 6, .5f, .45f); HolyArt.Grace(a.at, a.own, a.t); break;
             case Kind.Blessed: HolyArt.Blessed(a.at, 1.4f, a.own, a.t, a.life - a.t); break;
+            case Kind.Cleanse: HolyArt.Cleanse(a.at, a.own, a.t); break;
             case Kind.Barrier:
                 float share = a.line == 1 ? 1 : a.who is Hero h ? h.LightShare : 0; if (share <= 0) a.life = Mathf.Min(a.life, a.t + HolyArt.BarrierFall); else a.struck = Mathf.MoveTowards(a.struck, share, dt * 1.5f);
                 HolyArt.Barrier(a.at, a.own, a.t, a.life - a.t, a.struck); break;
