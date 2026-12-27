@@ -3,13 +3,13 @@
 - Lin, Fire Dome: a broken barrier bursts and gives nearby enemies 2 burn stacks
 - Lin, Fire Dome: a barrier that holds ends in a punch, harder the more it absorbed
 - Lin: the counter after a block or an evade now rests 1 s
-- Lin has new cards in red fire, Celeste three new skill pictures
+- Lin has new cards in red fire, Celestia three new skill pictures
 ## Screens
 - What's new: a new page with the changes of every version
 
 # 1 1.1 2026-12-27
 ## Heroes
-- Lin and Celeste fight together, each with a skill, an ultimate and two passives
+- Lin and Celestia fight together, each with a skill, an ultimate and two passives
 - Lin, Fire Dome: a barrier takes the hits for her, then she strikes back
 ## Fight
 - Burn: stacks turn into levels, and levels have no limit
