@@ -6,7 +6,7 @@ After every finished and tested piece of work the main session runs, on committe
 python Tools/release.py "What is new" "another line, if needed"
 ```
 
-The lines are the patch notes, for players: short, plain, one to six lines of at most 120 letters. The first two also stand in the update notice and the first in the phone's notification. `--check` only looks whether everything is ready, also whether the download address answers from outside. Then push `main` (the script commits `version.json` and the patch notes).
+The lines are the patch notes, for players: short, plain, one to six lines of at most 120 letters. An argument like `"## Heroes"` (or `"## Fight"`, `"## Screens"`) is the heading of the lines behind it and does not count. The first two also stand in the update notice and the first in the phone's notification. `--check` only looks whether everything is ready, also whether the download address answers from outside. Then push `main` (the script commits `version.json` and the patch notes).
 
 ## What happens
 
