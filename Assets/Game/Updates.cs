@@ -111,16 +111,16 @@ public class Updates : MonoBehaviour
     void Update()
     {
         float t = Time.realtimeSinceStartup;
-        // The notification was tapped: ask anew, so that the page shows what is new now.
-        if (Tapped()) { news = true; Question(); }
-        // Once, on a page of a later start; never in the fight.
-        if (Hud.Page != "" && PlayerPrefs.GetInt(Starts, 0) == Later) { PlayerPrefs.SetInt(Starts, Later + 1); PlayerPrefs.Save(); Permit(); }
         if (t >= next && now != Step.Loading) { next = t + Often; look = t + 1; Ask(); }
-        Listen(t);
         // Whoever goes back into the fight is not disturbed later, not even on the next page: from then on only the button opens the installer.
         if (Hud.Page == "") waits = false;
         // In the fight nobody sees it, so it is looked at seldom.
         if (t < look) return; look = t + (Hud.Page != "" ? .2f : 2);
+        // The notification was tapped: ask anew, so that the page shows what is new now.
+        if (Tapped()) { news = true; Question(); }
+        // Once, on a page of a later start; never in the fight.
+        if (Hud.Page != "" && PlayerPrefs.GetInt(Starts, 0) == Later) { PlayerPrefs.SetInt(Starts, Later + 1); PlayerPrefs.Save(); Permit(); }
+        Listen(t);
         Read(false);
         if (waits && !asked && now == Step.Ready) Put();
         if (now != Step.Loading && now != Step.Ready) waits = false;

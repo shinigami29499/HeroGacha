@@ -106,7 +106,7 @@ public final class Updates {
                 boolean newer = found.build > ownBuild(context);
                 File ready = newer ? file(context, found.build) : null;
                 // What is left of an update that was installed, or of an older one that never was.
-                for (File old : files(context)) if (!old.equals(ready)) old.delete();
+                for (File old : files(context)) if (!old.equals(ready) && !(newer && old.equals(begun(context, found.build)))) old.delete();
                 got = true;
                 if (!newer) { notices(context).cancel(SIGN); step = NONE; note = null; return; }
                 note = found;
@@ -319,31 +319,47 @@ public final class Updates {
         }
     }
 
+    /** What came before a break stays, and the next try asks only for the rest. */
     private static void fetch(Context context, Note wanted) throws Trouble, IOException {
-        File file = file(context, wanted.build);
+        File file = file(context, wanted.build), part = begun(context, wanted.build);
         if (file.exists() && fits(context, file, wanted)) return;
-        for (File old : files(context)) old.delete();
-        if (wanted.size + 32L * 1024 * 1024 > folder(context).getUsableSpace()) throw new Trouble("space");
-        File part = new File(folder(context), file.getName() + ".part");
-        HttpURLConnection connection = open(address(context) + "/apk?build=" + wanted.build);
-        try {
-            if (connection.getResponseCode() != 200) throw new Trouble("network");
-            try (InputStream from = connection.getInputStream(); OutputStream to = new FileOutputStream(part)) {
-                byte[] buffer = new byte[64 * 1024];
-                long sum = 0;
-                for (int count; (count = from.read(buffer)) >= 0; ) {
-                    sum += count;
-                    if (sum > wanted.size) throw new Trouble("invalid");
-                    to.write(buffer, 0, count);
-                    loaded = sum;
+        for (File old : files(context)) if (!old.equals(part)) old.delete();
+        if (part.length() > wanted.size) part.delete();
+        long sum = part.length();
+        if (sum < wanted.size) {
+            if (wanted.size - sum + 32L * 1024 * 1024 > folder(context).getUsableSpace()) throw new Trouble("space");
+            HttpURLConnection connection = open(address(context) + "/apk?build=" + wanted.build);
+            if (sum > 0) connection.setRequestProperty("Range", "bytes=" + sum + "-");
+            try {
+                int code = connection.getResponseCode();
+                if (code == 200) sum = 0;          // the whole file again
+                else if (code != 206 || sum == 0) throw new Trouble("network");
+                loaded = sum;
+                try (InputStream from = connection.getInputStream(); OutputStream to = new FileOutputStream(part, sum > 0)) {
+                    byte[] buffer = new byte[64 * 1024];
+                    for (int count; (count = from.read(buffer)) >= 0; ) {
+                        sum += count;
+                        if (sum > wanted.size) {
+                            part.delete();
+                            throw new Trouble("invalid");
+                        }
+                        to.write(buffer, 0, count);
+                        loaded = sum;
+                    }
                 }
                 if (sum < wanted.size) throw new Trouble("network");
+            } finally {
+                connection.disconnect();
             }
-            if (!fits(context, part, wanted) || !part.renameTo(file)) throw new Trouble("invalid");
-        } finally {
-            connection.disconnect();
-            part.delete();
         }
+        if (!fits(context, part, wanted) || !part.renameTo(file)) {
+            part.delete();
+            throw new Trouble("invalid");
+        }
+    }
+
+    private static File begun(Context context, int build) {
+        return new File(folder(context), "HeroGacha-" + build + ".apk.part");
     }
 
     private static File folder(Context context) {

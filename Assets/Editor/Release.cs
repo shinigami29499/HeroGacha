@@ -97,7 +97,8 @@ public static class Release
         public void OnPostGenerateGradleAndroidProject(string path)
         {
             XNamespace a = "http://schemas.android.com/apk/res/android"; string file = Path.Combine(path, "src/main/AndroidManifest.xml"); var all = XDocument.Load(file); var app = all.Root.Element("application");
-            foreach (var p in new[] { "INTERNET", "REQUEST_INSTALL_PACKAGES", "POST_NOTIFICATIONS", "ACCESS_NETWORK_STATE", "RECEIVE_BOOT_COMPLETED" })          // the last two: the daily look waits for a connection and stays over a restart { string full = "android.permission." + p; if (!all.Root.Elements("uses-permission").Any(e => (string)e.Attribute(a + "name") == full)) all.Root.Add(new XElement("uses-permission", new XAttribute(a + "name", full))); }
+            // ACCESS_NETWORK_STATE and RECEIVE_BOOT_COMPLETED: the daily look waits for a connection and stays over a restart of the phone.
+            foreach (var p in new[] { "INTERNET", "REQUEST_INSTALL_PACKAGES", "POST_NOTIFICATIONS", "ACCESS_NETWORK_STATE", "RECEIVE_BOOT_COMPLETED" }) { string full = "android.permission." + p; if (!all.Root.Elements("uses-permission").Any(e => (string)e.Attribute(a + "name") == full)) all.Root.Add(new XElement("uses-permission", new XAttribute(a + "name", full))); }
             void Put(string kind, string name, params object[] rest) { app.Elements(kind).Where(e => (string)e.Attribute(a + "name") == name).Remove(); app.Add(new XElement(kind, new XAttribute(a + "name", name), rest)); }
             Put("provider", "com.herogacha.game.UpdateFiles", new XAttribute(a + "authorities", "${applicationId}.updates"), new XAttribute(a + "exported", "false"), new XAttribute(a + "grantUriPermissions", "true"),
                 new XElement("meta-data", new XAttribute(a + "name", "android.support.FILE_PROVIDER_PATHS"), new XAttribute(a + "resource", "@xml/update_files")));
