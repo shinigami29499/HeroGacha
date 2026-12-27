@@ -138,25 +138,24 @@ class Body:
         k = s.size["Staff"] / .8; off, near, v = s.seen(fist); right = unit(np.cross(vec(0, 1, 0), v)); side = 1. if off @ right >= 0 else -1.
         head = s.at[B_("C_Head")] + s.D[B_("C_Head")] @ vec(0, .11, .02)
         along = np.r_[np.linspace(STAFF_ENDS[0] * s.size["Staff"], .38 * k, 24), np.array((-.08, 0, .08)) * k + HEAD_AT * k]; need = np.r_[np.full(24, OFF_SHAFT), OFF_HEAD - .025, OFF_HEAD, OFF_HEAD - .025]; foot = STAFF_ENDS[0] * s.size["Staff"]
-        def short(q, w):
-            """How far the staff is too close to her face, fist at q."""
-            d = q + np.outer(along + max(0, .02 - (q[1] + w[1] * foot)) / max(.3, w[1]), w) - head; n = d @ v; o = d - np.outer(n, v)
-            over = (need - np.sqrt((o * o).sum(1))) * np.clip((n + .08) / .05, 0, 1); over = over[n > -.08]; return over.max() if len(over) else -1.
+        def shorts(q, ws):
+            """How far the staff is too close to her face, fist at q, for every direction of ws (n, 3); below 0: clear."""
+            low = np.maximum(0, .02 - (q[1] + ws[:, 1] * foot)) / np.maximum(.3, ws[:, 1]); d = q - head + (along[None, :] + low[:, None])[..., None] * ws[:, None, :]; n = d @ v; o = d - n[..., None] * v
+            over = (need - np.sqrt((o * o).sum(-1))) * np.clip((n + .08) / .05, 0, 1); return np.where(n > -.08, over, -1.).max(1)
+        short = lambda q, w: shorts(q, w[None])[0]
         s.short = short
         go = vec(0, 0, 0); far = np.linalg.norm(off)
         if near > -.08 and far < OFF_FIST: go = (off / far if far > 1e-4 else right * side) * (OFF_FIST - far)
         more = short(fist + go, way)
         if more > 0: go = go + right * side * min(SLIDE, more)
         if short(fist + go, way) <= 0: return go, way
-        lean = lambda a, w: spin(v, -w * a) @ way
+        k_ = np.array(((0, -v[2], v[1]), (v[2], 0, -v[0]), (-v[1], v[0], 0))); k2 = k_ @ k_
+        def leans(angles, w): a = np.radians(-w * np.asarray(angles, float))[:, None]; return way + np.sin(a) * (k_ @ way) + (1 - np.cos(a)) * (k2 @ way)          # turned about the line of sight
+        at = fist + go; steps = np.arange(4, 161, 4.)
         for w in (side, -side):
-            last = 0.
-            for a in range(4, 161, 4):
-                if short(fist + go, lean(a, w)) <= 0:
-                    lo, hi = last, a
-                    for _ in range(6): m = (lo + hi) / 2; lo, hi = (lo, m) if short(fist + go, lean(m, w)) <= 0 else (m, hi)
-                    return go, lean(hi, w)
-                last = a
+            clear = np.nonzero(shorts(at, leans(steps, w)) <= 0)[0]
+            if len(clear):
+                hi = steps[clear[0]]; fine = np.linspace(hi - 4, hi, 17); return go, leans(fine[shorts(at, leans(fine, w)) <= 0][:1], w)[0]
         return go, way
     def clear_hand(s, fist, way, above_):
         """Where on the shaft the second hand takes hold: as asked, or so much lower that it is not before her face."""
