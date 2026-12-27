@@ -36,3 +36,11 @@ Lead: "Hero Gacha · Design team lead", branch `claude/lin-art-5c379c`. Area: ca
 ## Storage
 
 Originals in `D:/AnimeArt/HeroGacha`, copied with robocopy (never `/MIR`) to `I:/My Drive/HeroGacha/Art storage`. Prompts in `recipes/` there and in `Design/celeste/`.
+
+## Workers at work
+
+| Worker | Branch | Log | Copy outside Git |
+| --- | --- | --- | --- |
+| "Design · Celeste · staff off her face" (`local_85b6ad3b-ec0a-49da-95af-45fa5af60dcd`), from `claude/celeste-model-9471d5` | the worker's own, see the session | `Teams/work/celeste-staff.md` on that branch | `D:\AnimeArt\HeroGacha\work\celeste-staff\` |
+
+The owner's words for it: "Fix staff first". Film render only when Unity is free. After joining, the lead removes log and copy.
