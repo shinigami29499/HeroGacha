@@ -2,7 +2,7 @@
 
 Held by: local_7d82a21d-3bea-4bc0-a823-d90fd629ab12 (Claude Code, Release lead, the id as in `STATE.md`), since 27 December 2026; the same session since it started as `apk`.
 
-Note of 28 December 2026, 00:35.
+Note of 28 December 2026, 00:40.
 
 ## The job since 28 December
 
@@ -10,7 +10,8 @@ The release lead joins the teams' tested work, checks that it runs together, pus
 
 | Open task | Holder | Branch | Log | Status |
 | --- | --- | --- | --- | --- |
-| Take over the window and the joining from the test lead | test lead, then release lead | `claude/test-lead-e4b414` | `Teams/test.md` there | waits for the handover; the test lead is at work |
+| Take over the window and the joining from the test lead | Release lead | `claude/test-lead-e4b414` | `Teams/test.md` there, `66706ba` | done 28 December 00:35 |
+| Run `demo` of `11caecd` again (its log is a copy of the `touch` log) | Release lead | main folder | this note | waits for Blender |
 | Release 1.3, then every finished feature | Release lead | `claude/apk-63ff67` | this note | waits: no run has passed yet |
 | Join this branch (server started by Explorer `76a894a`, notes) into `main` | Release lead | `claude/apk-63ff67` | this note | at the first join |
 
@@ -20,15 +21,26 @@ One booking at a time. A team books with: team, commit, checks, minutes. Answer 
 
 | Who | Commit, checks | From | Minutes | Done |
 | --- | --- | --- | --- | --- |
-| Test lead (before the bookings began) | `11caecd`: touch, demo, combo, show | 27 Dec 23:32 | run ended 28 Dec 00:31; window still its until the handover | no |
+| Test lead (before the bookings began) | `11caecd`: touch, demo, combo, show | 27 Dec 23:32 | run ended 00:31, handed over 00:35 | yes |
 | Design (Celestia staff worker), Blender, no Unity | face-check runs; the film is booked separately | 28 Dec 00:34 | 60 | no |
 
 A turn: in the main folder `git checkout -B unity-turn main`, merge the commit there, build and test, `git checkout main`, tell the release lead. Nobody joins into `main` while the folder is not on `main`. Uncommitted files there stay as they are.
 
-## What to know before the first join (seen 28 December, 00:35, read only)
+## Waiting to be joined
 
-- Local `main` in `E:\Project\HeroGacha` holds joined game code up to `11caecd` that did not pass and is not on GitHub. **Do not push local `main` until a run passes on it.** `release.py` builds the `HEAD` of that folder, so it must be the tested one.
-- `Logs\live-11caecd\touch.txt` there: 17 WRONG lines, no exception. Reading them out to the teams is the test lead's until the handover.
+| Branch, commit | State |
+| --- | --- |
+| Interface `2ef234c` (`BookCheck.cs`, one word) | READY, compiles, not run in Unity; goes into the next run, no booking of its own |
+| Fight `2f07e6f` (pull-up around Lin's start, reactions) | not run by the fight team: it books a turn and tests it with its fixes |
+| This branch (`76a894a`, notes) | at the first join |
+
+## What to know before the first join (28 December, 00:40)
+
+- Main folder `E:\Project\HeroGacha`: `main` at `a220eaa`, game code as built from `11caecd`, which did not pass and is not on GitHub. **Do not push local `main` until its game code has passed.** `release.py` builds the `HEAD` of that folder, so it must be the tested one.
+- `11caecd`: `touch` 904 ok, 19 WRONG, no exception; `combo` no WRONG; `show` done; `demo` to run again. The 12 lines went to the fight lead (in `Teams/test.md`).
+- Unity is open there in play mode, started by the test lead's session; it may close with that session. Start command and the files never to commit: `Teams/test.md`, "The main folder".
+- At the first push commit the `.meta` files of Lin's four squares and `Assets/Game/HudPlay.cs.meta`.
+- `WORKING.md` on `main` (`4a8f8e7`): test only what the change can touch.
 
 ## Standing rule: ship every finished feature (27 December 2026)
 
