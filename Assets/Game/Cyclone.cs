@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>Being carried along by the cyclone of Dragon Flame and thrown out by its slam. The look is in Whirl.cs.</summary>
+/// <summary>Being carried along by the cyclone of Dragon Flame and thrown down or away by its slam. The look is in Whirl.cs.</summary>
 public partial class Fighter
 {
     const float Quick_ = 9.5f; protected const float Flight = .38f;           // metres a second at most; seconds from the slam until a thrown one comes to rest
@@ -33,7 +33,7 @@ public partial class Fighter
     /// <summary>The slam throws this one to that place. The stun lasts so many seconds from the moment it lies still; a stun that is running goes on, without a new word.</summary>
     public void Toss(Vector3 to, float seconds)
     {
-        if (!Alive) return; if (!Dizzy) Stagger(Vector3.zero, seconds); swept = false; Cancel(); push = Vector3.zero; freeze = .1f; dizzy = stun = Mathf.Max(dizzy, seconds + Flight); dazed = Mathf.Max(dazed, dizzy); steady = Toughness.steady;
+        if (!Alive) return; if (!Dizzy) Stagger(Vector3.zero, seconds); swept = false; Cancel(); push = Vector3.zero; freeze = .1f; dizzy = stun = Mathf.Max(dizzy, seconds + Flight + .1f); dazed = Mathf.Max(dazed, dizzy); steady = Toughness.steady;
         high_ = hover; tossed = Flight; tossFrom = Flat(transform.position); tossTo = to; Fx.Dust(transform.position, Flat(to - tossFrom).normalized * 1.6f, 6);
     }
     /// <summary>Whoever fell under the slam flies out of the crater as well.</summary>
@@ -62,16 +62,16 @@ public partial class Fighter
     }
 }
 
-/// <summary>The cyclone of Dragon Flame: from the moment she leaves the floor until the impact it drags the enemies around the landing point to it, then the slam throws everybody out of the crater.</summary>
+/// <summary>The cyclone of Dragon Flame: from the moment she leaves the floor until the impact it drags the enemies around the landing point with it: those who stand in the inner area to the middle, those in the outer one round it. Then the slam knocks the first ones down where they are and the others away from the middle.</summary>
 public partial class Hero
 {
-    const float CycloneWide = 2.8f, Tight = .62f, Loose_ = 1.08f, Between = .54f;          // metres: the reach of the cyclone; the ring in which they end, a second one if that is full, and the room between two
+    const float CycloneWide = 2.8f, CoreWide = 1.4f, Tight = .62f, Loose_ = 1.08f, Rim_ = 1.8f, Rim2 = 2.2f, Between = .54f;          // metres: the reach of the cyclone and of its slam; of the inner area; the ring in which those of the inner area end, a second one if that is full; the same for the outer area; the room between two
     const float Turning = 1.7f, There = .93f, Late = .25f;          // radians it carries them round; share of the drag after which they are there; whoever comes in later than this share is not caught any more
-    const float Outside_ = 1.65f, Farther = 2.25f, Apart_ = 1;          // metres from the middle to where the slam throws them, a second ring, and the room between two
+    const float Fallen_ = .95f, Fallen2 = 1.3f, Outside_ = 3.4f, Farther = 4, Apart_ = 1, Lying_ = .8f;          // metres from the middle: where those of the inner area lie, a second ring; where those of the outer one are thrown, a second ring; the room between two who are thrown, and between two who fall
     struct Drawn_ { public Foe who; public float begun, far, angle, toFar, toAngle; }          // where it was caught, and where it ends
     readonly List<Drawn_> whirl = new(); static readonly List<(Vector3 at, float room)> taken = new(); static readonly List<(Foe who, float angle, float far)> thrown = new();
     /// <summary>Only for checks: the middle of the cyclone and of the slam; how many the last slam hit.</summary>
-    public Vector3 Eye => Flat(land + Aim * .5f); public static int Hit { get; private set; }
+    public Vector3 Eye => Flat(land + Aim * .5f); public static int Hit { get; private set; } public static float Inner => CoreWide;
 
     static float Around_2(float a) => Mathf.Repeat(a + Mathf.PI, 2 * Mathf.PI) - Mathf.PI;
     static Vector3 Out(Vector3 mid, float angle, float far) => mid + new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * far;
@@ -97,16 +97,17 @@ public partial class Hero
         }
     }
 
-    /// <summary>Gives everybody in the whirl a place around the middle: as evenly as the edge of the court allows, in the order in which they stand, so nobody has to pass through another one. Giants only come half of the way.</summary>
+    /// <summary>Gives everybody in the whirl a place around the middle, each one in the area in which it stood, so what the marker shows stays true: as evenly as the edge of the court allows, in the order in which they stand, so nobody has to pass through another one. Giants only come half of the way.</summary>
     void Arrange(Vector3 mid)
     {
         whirl.Sort(static (a, b) => a.angle.CompareTo(b.angle)); taken.Clear(); int n = 0, k = 0; float x = 0, z = 0;
         for (int i = 0; i < whirl.Count; i++)
         {
-            var w = whirl[i]; if (!w.who.Giant) { n++; continue; } w.toFar = Mathf.Min(w.far, Mathf.Max(1.25f, w.far * .5f)); w.toAngle = w.angle + Turning * .5f; whirl[i] = w; taken.Add((Out(mid, w.toAngle, w.toFar), Between + .2f));
+            var w = whirl[i]; bool rim = w.far >= CoreWide; if (!w.who.Giant) { if (!rim) { n++; continue; } float a = w.angle + Turning; w.toAngle = a + Around_2(Free(mid, a, Rim_, Rim2, Between, out w.toFar) - a); whirl[i] = w; continue; }
+            w.toFar = rim ? Mathf.Clamp(w.far * .8f, Rim_, Rim2) : Mathf.Min(w.far, 1.15f); w.toAngle = w.angle + Turning * .5f; whirl[i] = w; taken.Add((Out(mid, w.toAngle, w.toFar), Between + .2f));
         }
-        if (n == 0) return; foreach (var w in whirl) if (!w.who.Giant) { float a = w.angle + Turning - k++ * 2 * Mathf.PI / n; x += Mathf.Cos(a); z += Mathf.Sin(a); } float first = Mathf.Atan2(z, x); k = 0;
-        for (int i = 0; i < whirl.Count; i++) { var w = whirl[i]; if (w.who.Giant) continue; float to = Free(mid, first + k++ * 2 * Mathf.PI / n, Tight, Loose_, Between, out w.toFar), carried = w.angle + Turning; w.toAngle = carried + Around_2(to - carried); whirl[i] = w; }
+        if (n == 0) return; foreach (var w in whirl) if (!w.who.Giant && w.far < CoreWide) { float a = w.angle + Turning - k++ * 2 * Mathf.PI / n; x += Mathf.Cos(a); z += Mathf.Sin(a); } float first = Mathf.Atan2(z, x); k = 0;
+        for (int i = 0; i < whirl.Count; i++) { var w = whirl[i]; if (w.who.Giant || w.far >= CoreWide) continue; float to = Free(mid, first + k++ * 2 * Mathf.PI / n, Tight, Loose_, Between, out w.toFar), carried = w.angle + Turning; w.toAngle = carried + Around_2(to - carried); whirl[i] = w; }
     }
 
     /// <summary>The free place nearest to this angle, on the inner or the outer ring, on the court. It counts as taken from now on.</summary>
@@ -124,19 +125,34 @@ public partial class Hero
         taken.Add((Out(mid, best, far), room)); return best;
     }
 
-    /// <summary>The slam of the leap: damage and burn for everybody in its area, then all of them fly out, evenly, to just outside the crater, and stay stunned there. She stands alone in it.</summary>
-    void Burst(Vector3 at, Strike hard)
+    /// <summary>The place to which somebody of the outer area is thrown: straight away from the middle, as far as the court allows; where it ends too soon, a little to the side.</summary>
+    static float Away(Vector3 mid, float angle, float from, float want, out float far)
     {
-        thrown.Clear(); taken.Clear(); Hit = 0; at = Flat(at); int inner = 0; float x = 0, z = 0; whirl.Clear();
+        float least = 1e9f, best = angle; far = from;
+        for (int ring = 0; ring < 2; ring++)
+            for (int i = 0; i < 17; i++)
+            {
+                float turn = (i + 1) / 2 * (i % 2 == 0 ? 1 : -1) * Mathf.PI / 36, a = angle + turn, x = Mathf.Cos(a), z = Mathf.Sin(a), goal = want + ring * (Farther - Outside_), r = goal;
+                if (Mathf.Abs(x) > .01f) r = Mathf.Min(r, ((x > 0 ? Edge : -Edge) - mid.x) / x); if (Mathf.Abs(z) > .01f) r = Mathf.Min(r, ((z > 0 ? Back : Front_) - mid.z) / z);
+                var at = Out(mid, a, r); float cost = Mathf.Abs(turn) + (want - Mathf.Min(r, want)) * 1.1f + ring * .3f; foreach (var (there, wide) in taken) { float gap = Flat(there - at).magnitude, room = Mathf.Max(Apart_, wide); if (gap < room) cost += 2 + 4 * (room - gap); }
+                if (cost < least) { least = cost; best = a; far = r; }
+            }
+        taken.Add((Out(mid, best, far), Apart_)); return best;
+    }
+
+    /// <summary>The slam of the leap, for everybody the marker covers: more damage in the inner area, and they fall where they are; less in the outer one, and they are knocked away. All burn and are stunned.</summary>
+    void Burst(Vector3 at)
+    {
+        thrown.Clear(); taken.Clear(); Hit = 0; at = Flat(at); int inner = 0; float x = 0, z = 0; whirl.Clear(); taken.Add((Flat(transform.position), .55f)); var core = Strong(Core); var brim = Strong(Brim);
         for (int i = All.Count - 1; i >= 0; i--)
         {
-            if (i >= All.Count || All[i] is not Foe { Alive: true } f) continue; var d = Flat(f.transform.position - at); float far = d.magnitude; if (far >= SlamWide) continue; var way = far > .01f ? d / far : Aim; Hit++;
-            f.Hurt(this, hard, f.Drawn + Vector3.up * (.6f + f.Aloft)); if (!f.Alive) { f.Fling(way * Mathf.Max(1.5f, (2.4f - far) / .49f)); continue; }
-            f.Sear(this, 0, SlamLevel); thrown.Add((f, Mathf.Atan2(way.z, way.x), far)); if (far < Outside_ - .5f) inner++;
+            if (i >= All.Count || All[i] is not Foe { Alive: true } f) continue; var d = Flat(f.transform.position - at); float far = d.magnitude; if (far >= CycloneWide) continue; var way = far > .01f ? d / far : Aim; Hit++;
+            f.Hurt(this, far < CoreWide ? core : brim, f.Drawn + Vector3.up * (.6f + f.Aloft)); if (!f.Alive) { f.Fling(way * (far < CoreWide ? 1.5f : 4)); continue; }
+            f.Sear(this, 0, SlamLevel); thrown.Add((f, Mathf.Atan2(way.z, way.x), far)); if (far < CoreWide) inner++;
         }
         thrown.Sort(static (a, b) => a.angle.CompareTo(b.angle));
-        foreach (var (f, angle, far) in thrown) if (far >= Outside_ - .5f) { float a = Free(at, angle, Mathf.Clamp(far + .4f, Outside_, 2.7f), Mathf.Clamp(far + .9f, Farther, 3.2f), Apart_, out float r); f.Toss(Out(at, a, r), SlamStun); }          // those further out go straight on
-        int k = 0; foreach (var (_, angle, far) in thrown) if (far < Outside_ - .5f) { float a = angle - k++ * 2 * Mathf.PI / inner; x += Mathf.Cos(a); z += Mathf.Sin(a); } float first = Mathf.Atan2(z, x); k = 0;
-        foreach (var (f, _, far) in thrown) if (far < Outside_ - .5f) { float a = Free(at, first + k++ * 2 * Mathf.PI / inner, Outside_, Farther, Apart_, out float r); f.Toss(Out(at, a, r), SlamStun); }
+        foreach (var (f, angle, far) in thrown) if (far >= CoreWide) { float a = Away(at, angle, far, f.Giant ? far + .7f : Outside_, out float r); f.Toss(Out(at, a, r), SlamStun); }
+        int k = 0; foreach (var (_, angle, far) in thrown) if (far < CoreWide) { float a = angle - k++ * 2 * Mathf.PI / inner; x += Mathf.Cos(a); z += Mathf.Sin(a); } float first = Mathf.Atan2(z, x); k = 0;
+        foreach (var (f, _, far) in thrown) if (far < CoreWide) { float a = Free(at, first + k++ * 2 * Mathf.PI / inner, Fallen_, Fallen2, Lying_, out float r); f.Toss(Out(at, a, r), SlamStun); }
     }
 }
