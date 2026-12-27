@@ -2,7 +2,7 @@
 
 - **Task:** the owner, 28 December 2026, words unchanged: "lin dom / lin body animation change: refer this motion. like from standing then like that. dom should be smaller / ulti mate remove the swirling and pull up effect. / dom spear should not create cradle and lower ground" (with `D:/AnimeArt/HeroGacha/work/lin-dome/Sword And Shield Crouch Block Idle.fbx`)
 - **Held by:** background agent "lin dome and ultimate" of the Fight team lead (local_7b4b30c7-db77-4216-b75e-dca98d03b760), branch `worktree-agent-a649b074135e17424`, since 28 December 2026
-- **Status:** ready for the lead, since 28 December 2026
+- **Status:** joined, waiting for the Unity turn
 - **Plan:**
   1. [x] Ultimate (Dragon Flame): remove the swirl (look) and the pulling up of enemies (mechanic), its ground mark, the stun on leaping and its text. The leap and the two-area smash stay (the smash does not depend on the pull: it measures from the landing).
   2. [x] Fire Dome smaller: radius 1.2 m to about 0.95 m (ball, ring on the floor, every rule that uses the size), still high enough for her head.

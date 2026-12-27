@@ -6,12 +6,12 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 
 | Open task | Holder | Branch | Log | Status |
 | --- | --- | --- | --- | --- |
-| Fails of the combined run `live-4a48a1c` | member | its own worktree | `Teams/work/fix-run.md` | started |
+| Fails of the combined run `live-4a48a1c` | done: all six were check faults | `claude/lin-dome` | `Teams/work/fix-run.md` | READY sent; needs a Unity turn |
 | Base stats by class (owner, `Design/STATS.md`) | lead judged it; member after release | own worktree | `Teams/work/class-stats.md` | waiting for fix and join |
-| Lin: dome and ultimate (owner, 28 December) | member done; joined | `claude/lin-dome` | `Teams/work/lin-dome.md` | joined, outside Unity; needs a Unity turn |
+| Lin: dome and ultimate (owner, 28 December) | done, joined | `claude/lin-dome` | `Teams/work/lin-dome.md` | READY sent; needs a Unity turn |
 | Unity turn and READY for `5318bb2` | lead | `claude/rules-30db51` | this note | in the release lead's queue, 28 December, 01:00 |
 
-One member is at work.
+No member is at work.
 
 ## Next step
 

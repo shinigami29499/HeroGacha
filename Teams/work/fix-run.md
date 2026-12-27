@@ -2,7 +2,7 @@
 
 - **Task:** the release lead: combined run failed on `5318bb2`; fix the fight team's lines and rejoin the queue. Log `E:/Project/HeroGacha/Logs/live-4a48a1c/touch.txt` (read only)
 - **Held by:** background agent "fix the run" of the Fight team lead (local_7b4b30c7-db77-4216-b75e-dca98d03b760), since 28 December 2026, branch `worktree-agent-a2e6c2ca3f8160910`
-- **Status:** done, waits for the lead, since 28 December 2026
+- **Status:** done and joined on `claude/lin-dome`, waiting for the Unity turn
 - **Plan:**
   1. [x] `status`: check. It asked a second stun to begin a running one anew; now: not changed, not longer, and a new one after the end lasts 1.5 s. "later": the stun is over by then and its bar was fading out; the check waits for the fade (at most 1 s).
   2. [x] `stun, enemy 1.93 s`: check. A heavy blow throws a friend into the stunned body, which knocks it up (reproduced, `firm 0 60 mixed`: 1.82 s, 0.30 s of it in the air). The time off the floor no longer counts; a try in which the hero was cleansed (0.58 s in the simulator) is tried again.
