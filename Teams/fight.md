@@ -6,10 +6,11 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 
 | Open task | Holder | Branch | Log | Status |
 | --- | --- | --- | --- | --- |
+| Fails of the combined run `live-4a48a1c` | member | its own worktree | `Teams/work/fix-run.md` | started |
 | Lin: dome and ultimate (owner, 28 December) | member; poses from design | its own worktree | `Teams/work/lin-dome.md` | started |
 | Unity turn and READY for `5318bb2` | lead | `claude/rules-30db51` | this note | in the release lead's queue, 28 December, 01:00 |
 
-One member is at work.
+Two members are at work.
 
 ## Next step
 
