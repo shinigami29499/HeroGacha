@@ -1,108 +1,105 @@
-# Classes
-## Warrior | melee
-Fights: up close
-Target: who attacks a ranged ally, then assassins
-Moves: runs, with a short dash to a new target
-Special: stops a dashing assassin
+# classes Classes
+## Warrior | warrior
+- [on:Fights:] up close
+- [on:Target:] who attacks a ranged ally, then assassins
+- [on:Moves:] runs, with a short dash to a new target
+- [on:Special:] stops a dashing assassin
 
 ## Support | support
-Fights: from afar, but can be forced into melee
-Target: an enemy within reach
-Moves: walks, never runs
-Special: heals and protects the team
+- [on:Fights:] from afar, but can be forced into melee
+- [on:Target:] an enemy within reach
+- [on:Moves:] walks, never runs
+- [on:Special:] heals and protects the team
 
-## Assassin | enemy only for now
-Fights: up close
-Target: the weakest ranged or support enemy
-Moves: runs fast and dashes to the target
-Special: stuns, gets behind, first hit critical
+## Assassin | assassin
+- [on:Fights:] up close
+- [on:Target:] the weakest ranged or support enemy
+- [on:Moves:] runs fast and dashes to the target
+- [on:Special:] stuns, gets behind, first hit [crit:critical]
+- Enemy only for now.
 
 ## More classes
-Knight, Mage, Ranger, Supporter: not designed yet
+- Knight, Mage, Ranger, Supporter: not designed yet
 
-# Combat states
-## Target
-Means: the one enemy a fighter goes for
-Locked: picks a target among those it is locked with
+# states Combat states
+## Target | hunt
+- [on:Means:] the one enemy a fighter goes for
+- [on:Locked:] picks a target among those it is locked with
 
-## Lock
-Who: a melee fighter locks its target up close
-Many: several can lock the same fighter
-Ends: the target falls, changes or gets too far
+## Lock | lock
+- [on:Who:] a melee fighter locks its target up close
+- [on:Many:] several can lock the same fighter
+- [on:Ends:] the target falls, changes or gets too far
 
-## Locked
-Means: held in a lock by an enemy
-Ranged: forced into melee counts as locked
+## Locked | lock
+- [on:Means:] held in a lock by an enemy
+- [on:Ranged:] forced into melee counts as locked
 
 ## In combat
-Melee: locking somebody or locked
-Ranged: an enemy is within range, or locked
-Support: an enemy is within range, or locked
+- [on:Melee:] locking somebody or locked
+- [on:Ranged:] an enemy is within range, or locked
+- [on:Support:] an enemy is within range, or locked
 
 ## Out of combat
-Melee: not locking and not locked
-Ranged: no enemy within range and not locked
-Support: no enemy within range and not locked
+- [on:Melee:] not locking and not locked
+- [on:Ranged:] no enemy within range and not locked
+- [on:Support:] no enemy within range and not locked
 
 ## Duel
-When: a warrior stops an assassin's dash
-Then: both fight only each other for a while
+- [on:When:] a warrior stops an assassin's dash
+- [on:Then:] both fight only each other for a while
 
-# Movement
-## Speed
-Warrior: runs, slower in combat
-Assassin: runs fastest, slower in combat
-Support: walks, slower in combat
+# movement Movement
+## Speed | pace
+- [on:Warrior:] runs, slower in combat
+- [on:Assassin:] runs fastest, slower in combat
+- [on:Support:] walks, slower in combat
 
-## Warrior's dash
-When: out of combat, a new target a few steps away
-Then: a short dash, then a wait before the next
+## Warrior's dash | warrior
+- [on:When:] out of combat, a new target a few steps away
+- [on:Then:] a short dash, then a wait before the next
 
-## Assassin's dash
-When: out of combat and the target is far
-Safe: invulnerable during the dash
-Stopped by: a warrior nearby
+## Assassin's dash | assassin
+- [on:When:] out of combat and the target is far
+- [on:Safe:] [safe:invulnerable] during the dash
+- [on:Stopped by:] a warrior nearby
 
-## Behind the back
-When: an assassin reaches a ranged or support enemy
-Then: short stun, around to the back, strikes
-First hit: critical
+## Behind the back | assassin
+- [on:When:] an assassin reaches a ranged or support enemy
+- [on:Then:] short stun, around to the back, strikes
+- [on:First hit:] [crit:critical]
 
-# Status and hits
-## Coming later
-This chapter is not written yet
+# defence Defence
+## Block | guard
+- [on:Stops:] a hit, no damage taken
+- [on:Who:] Lin, and some enemies
+- [on:Enemies:] only light blows, and giants never
 
-# Defence
-## Block
-Stops: a hit, no damage taken
-Who: Lin, and some enemies
-Enemies: only light blows, and giants never
-
-## Evade
-Avoids: a hit, no damage taken
-Lin: steps aside, sometimes behind the attacker
+## Evade | vanish
+- [on:Avoids:] a hit, no damage taken
+- [on:Lin:] steps aside, sometimes behind the attacker
 
 ## Stunned
-Block: not possible
-Evade: not possible
-Dome: a Fire Dome already standing still blocks
+- [on:Block:] not possible
+- [on:Evade:] not possible
+- [on:Dome:] a Fire Dome already standing still blocks
 
-## Barrier
-Absorbs: damage until its strength is used up
+## Barrier | dome
+- [on:Absorbs:] damage until its strength is used up
 
-## Less damage taken
-Reduces: damage from hits
-Unchanged: burn and poison
+## Less damage taken | knight
+- [on:Reduces:] damage from hits
+- [on:Unchanged:] [burn:burn] and [poison:poison]
 
-## Invulnerable
-Means: cannot be damaged
-Lin and Celestia: while using an ultimate
+## Invulnerable | wall
+- [on:Means:] cannot be damaged
+- [on:Lin and Celestia:] while using an [ultimate:ultimate]
 
-## Immune
-Means: not affected by the named effect
-Inside Fire Dome: no push back, no knockdown
-Under Sanctuary: no push back, no knockdown
-Stun: still works
+## Immune | lock
+- [on:Means:] not affected by the named effect
+- [on:Inside Fire Dome:] no [push:push back], no [down:knockdown]
+- [on:Under Sanctuary:] no [push:push back], no [down:knockdown]
+- [on:Stun:] still works
 
-## Counter
-Lin: strikes back after a block or an evade
+## Counter | fist
+- [on:Lin:] strikes back after a block or an evade
