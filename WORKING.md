@@ -26,11 +26,12 @@ Since 27 December 2026 (owner, after the design lead worked well: "re organzied 
 | Test team lead | merges READY work, builds and tests in the Unity window, reads logs and pictures, pushes, `START.md` and `ASSETS.md`; works alone | none |
 
 A lead:
+- **The lead hands the work out** (owner: "some team leader is doing too much without assignig task to their member"). A lead plans, reviews, joins and reports; it writes no code and makes no art while it can have members. A team with code or art work keeps up to two standing workers and gives them task after task by message, each with its own log. Where the app lets a lead open a worker only with the owner's click, the lead puts up the card at once, says so to the owner, and hands the work over when it is clicked.
 - Splits the wish, starts one worker for each task that stands alone (limits: "Starting sessions"), answers its questions, reads its diff, joins its branch into the lead's own branch, compiles outside Unity, and reports READY to the main session: one branch, one commit. It writes no code or art itself, except to solve conflicts.
 - Settles files and names with the other leads directly. A wish that touches two teams has one lead in charge; the main session says who.
 - Starts its workers itself, so that they stand under it in the list. The app cannot move a session under another one: a session that stands in the wrong place hands its work over and is closed, and the right lead starts a new one when there is work.
 - Starts a worker only when there is work, and gives a new job to a worker it still has before starting another. Models, effort and numbers: "Agent budget".
-- Closes a worker as soon as its work is joined into the lead's branch: idle, nothing uncommitted, no unanswered message of the owner, no program running from its folder. Archive, never delete. Leads stay until the owner says otherwise.
+- A standing worker stays for the next task. It is closed when its team has no more work for it or its history has grown long: idle, nothing uncommitted, no unanswered message of the owner, no program running from its folder. Archive, never delete. Leads stay until the owner says otherwise.
 - Asks the owner about taste only when there is something to look at. Otherwise it takes the most likely reading and names it in READY.
 
 Children decide open points themselves and go on ("predict and go"). They may look things up on the web with Claude in Chrome.
@@ -53,7 +54,7 @@ These limits come before every other rule about sessions.
 2. **Start one only when the next step needs it:** product code or art that no open session can do. One at a time. The next one only when the next step needs it too.
 3. **Look first.** A session that is open, or archived and fit to reopen, gets the job by message. There is never a second lead for one area.
 4. **Always under the one who starts it.** The main session is the only top-level session: leads stand under it, workers under their lead. A tool that cannot do that starts none and does the roles itself, one after another.
-5. **Never more than:** one lead for each area, two workers in a team, and eight sessions open besides the main one, leads and workers together. More needs the owner's yes.
+5. **Never more than:** one lead for each area, two workers in a team, and eleven sessions open besides the main one (five leads, two workers each for design, fight and interface). More needs the owner's yes.
 6. **Say it** in one line before starting: which session, for what.
 7. **Close what is finished** ("Closing a child") at once after its work is joined, and look through the list again when picking up and before starting another.
 
@@ -120,11 +121,30 @@ The top of every log, so that another account or tool can go on the same way (ow
 
 ```
 - **Task:** <in the owner's words>
+- **Held by:** <session id, or tool and name>, since <date, time>
 - **Status:** <working / waiting for ... / blocked by ... / ready>, since <date, time>
 - **Plan:** <numbered steps, done ones marked [x]>
 - **Result:** <what has come out, commit, checked how or not checked>
 - **Next step:** <a step someone else could do at once>
 ```
+
+## Read the log before going on
+
+The owner on 27 December 2026: "also as instruction when resume task . each agent should go read the log before continuing. incase s1 already takeover. all upper level session should know what is going on . so they can like control the work".
+
+Every session, main, lead and worker, does this before it goes on after any break: a stop, used-up credits, a restart, a shortened history, "continue", or a message about a task it has not touched for a while. What it remembers may be old.
+
+1. Read the newest copy of its note, on whatever branch it is: `git log --all -3 --format="%h %ar %D" -- <file>`, then `git show <commit>:<file>`, and the file in the other session's folder if it has one. Main: [STATE.md](STATE.md) and the team notes. Lead: its team note and its workers' logs. Worker: its log. Then `git status` and the newest commits of its branch.
+2. Read the **Held by** line. If it names another session, the task was taken over: change nothing, stop the programs you started, tell the level above in one line and end. Only the level above can give it back. A log that is gone means the task is finished: ask before doing anything.
+3. Where the note and Git differ from memory, the note and Git are right.
+
+Taking over a task: before the first change, write `Held by: <your session id, or tool and name>, since <date, time>, from <the one before>` at the top of the log, commit it at once, and tell the level above.
+
+**The levels above always know who does what**, so that they can pause, move or stop it:
+
+- A worker tells its lead, and a lead tells the main session, when it starts, takes over, hands over, is blocked or finishes a task.
+- A lead's team note lists every open task of the team: holder, branch, log, status. The main session keeps the leads and their tasks in [STATE.md](STATE.md).
+- A level above that pauses, moves or stops a task writes it into the log or note and tells the holder.
 
 ## Picking up after a stop
 
@@ -174,7 +194,7 @@ The owner on 27 December 2026: "it is importance for any work to be build and te
 3. If it fails, send the exact error lines back to the child.
 4. If it passes, commit, push `main`, update START.md, leave the game running for the owner.
 5. One small delivery at a time. Never let finished work wait; look at every lead's last report now and then, messages can get lost.
-6. After every good tested update the main session orders an APK with a new version, its notes and the update notice from the release lead (`RELEASE.md`). Pushing tested updates and shipping them needs no question.
+6. **Ship an APK whenever possible** (owner, 27 December 2026: "apk should ship whenever possible. always picked up for each completed feature. can grouped some within 1 release if can finished together. otherwise ship it always. tell the agent to not ask me on every release"). Each completed feature that passed the live test goes out; features that finish together may share one release, and nothing finished waits for a later one. After the push the test lead tells the release lead, who builds with a new version, notes and the update notice and offers it (`RELEASE.md`). **Never ask the owner whether to release.** The release lead only says afterwards which version is out and what is in it. The Unity window is asked from the test lead first.
 
 ## Closing a child
 

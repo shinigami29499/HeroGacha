@@ -38,6 +38,8 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- "i see some team leader is doing too much without assignig task to their member": fight and interface leads told to put up cards for two standing workers each; the owner clicks them in the lead's session.
+- Standing rule: ship an APK for every completed, tested feature, never asking (WORKING.md, "Taking over and shipping"). Nothing has shipped since 1.2: the tests still fail.
 - "need a help book for stuff like that. for now put class (movent logic, ...), state(combat, locked, target, ...), movement, status in it. can put more if u feel need to or redesign my suggestion as u see fit". With the interface lead; drawing first.
 - "fix issue that lin pull up char at end location instead or around her on start" (read: the pull-up should take those around her where she starts, not at where she ends). With the fight lead.
 - "movement animation shared same for all all character . animation fall into defined type I mention some special charac with diff animation will be defined as we developing the game, if not mention then use common". Design lead (animations) and fight lead (movement rules).
