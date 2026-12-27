@@ -22,9 +22,10 @@ public partial class Hud
 
     // ---------------------------------------------------------------- the page
 
-    /// <summary>Where the chapters stand (at the left or along the top), and the room and columns of the cards, on the board of 1920 x 1080. The owner has not chosen yet: without it there is no way to the page.</summary>
-    (Func<int, Rect> tab, Rect cards, int columns)? helpPlan;
-    bool HelpWay => helpPlan != null && HelpBook.Count > 0;
+    // The chapters stand at the left, the cards in one column beside them (owner, 27 December 2026: "A but only 1 col"). What can be dragged reaches to the lower edge.
+    static readonly Rect HelpRoom = new(476, 128, 1420, 952);
+    const float HelpWide = 1040;
+    bool HelpWay => HelpBook.Count > 0;
 
     RectTransform help, helpBack, helpCards; CanvasGroup helpFade; (Vector2, float) helpBuilt; string helpFrom = "pause";
     readonly List<(Slab plate, Slab edge, Text word)> helpTabs = new();
@@ -35,30 +36,30 @@ public partial class Hud
     void Help()
     {
         var size = (((RectTransform)pages).rect.size, pages.GetComponent<Canvas>().scaleFactor); if (help && helpBuilt == size || !HelpWay) return; Forget("help", ref help); helpBuilt = size; ruler = Prose.Ruler(plain, heavy, size.scaleFactor);
-        var (tab, area, _) = helpPlan.Value; var all = Hall("Help", out help); helpBack = Header(all, "helpback", "Help", () => Open(helpFrom)); helpTabs.Clear();
+        var all = Hall("Help", out help); helpBack = Header(all, "helpback", "Help", () => Open(helpFrom)); helpTabs.Clear();
         for (int i = 0; i < HelpBook.Count; i++)
         {
-            int k = i; var at = tab(i); var r = At(all, at.x, at.y, at.width, at.height); places["chapter" + i] = r; var plate = Flat(At(r, 0, 0, at.width, at.height), Color.white).Capsule(at.height / 2); var edge = Flat(At(r, 0, 0, at.width, at.height), Hair).Capsule(at.height / 2).Line(1.5f);
+            int k = i; var at = new Rect(70, 160 + i * 104, 380, 84); var r = At(all, at.x, at.y, at.width, at.height); places["chapter" + i] = r; var plate = Flat(At(r, 0, 0, at.width, at.height), Color.white).Capsule(at.height / 2); var edge = Flat(At(r, 0, 0, at.width, at.height), Hair).Capsule(at.height / 2).Line(1.5f);
             helpTabs.Add((plate, edge, Word(At(r, 0, 0, at.width, at.height), HelpBook[i].title, 30, Ink, TextAnchor.MiddleCenter, true, false))); OnTap(Flat(At(r, 0, 0, at.width, at.height), Clear), () => { if (k != helpAt) HelpPick(k, false); });
         }
-        helpCards = At(all, area.x, area.y, area.width, area.height); HelpPick(helpAt, true);
+        helpCards = At(all, HelpRoom.x, HelpRoom.y, HelpRoom.width, HelpRoom.height); HelpPick(helpAt, true);
     }
 
     /// <summary>Another chapter: its tab turns orange and its cards come softly (now: at once, with the page).</summary>
     void HelpPick(int at, bool now)
     {
         var chapter = Chapter(at); for (int i = 0; i < helpTabs.Count; i++) { bool on = i == helpAt; var (plate, edge, word) = helpTabs[i]; plate.color = on ? Fire : Color.white; edge.enabled = !on; word.color = on ? Color.white : Ink; }
-        foreach (Transform old in helpCards) Destroy(old.gameObject); var (_, area, columns) = helpPlan.Value; var view = At(helpCards, 0, 0, area.width, area.height); helpFade = view.gameObject.AddComponent<CanvasGroup>(); helpFade.alpha = now ? 1 : 0; Flat(view, Clear).raycastTarget = true; view.gameObject.AddComponent<RectMask2D>();
-        const float room = 20; float wide = (area.width - room * (columns + 1)) / columns; var long_ = At(view, 0, 0, area.width, area.height); var low = new float[columns];
-        foreach (var card in chapter.cards) { int c = 0; for (int i = 1; i < columns; i++) if (low[i] < low[c]) c = i; low[c] += HelpDraw(long_, card, room + c * (wide + room), low[c] + 8, wide) + room; }
-        float high = area.height; foreach (float l in low) high = Mathf.Max(high, l + 16); long_.sizeDelta = new Vector2(area.width, high);
+        foreach (Transform old in helpCards) Destroy(old.gameObject); var area = HelpRoom; var view = At(helpCards, 0, 0, area.width, area.height); helpFade = view.gameObject.AddComponent<CanvasGroup>(); helpFade.alpha = now ? 1 : 0; Flat(view, Clear).raycastTarget = true; view.gameObject.AddComponent<RectMask2D>();
+        // A list made anew: every chapter starts at the top.
+        var long_ = At(view, 0, 0, area.width, area.height); float low = 16; foreach (var card in chapter.cards) low += HelpDraw(long_, card, (area.width - HelpWide) / 2, low, HelpWide) + 20;
+        long_.sizeDelta = new Vector2(area.width, Mathf.Max(area.height, low + 20));
         var push = view.gameObject.AddComponent<ScrollRect>(); push.content = long_; push.viewport = view; push.horizontal = false; push.scrollSensitivity = 40; push.movementType = ScrollRect.MovementType.Clamped;
     }
 
     /// <summary>One card: the title with its sign, below it the lines with the colours of their words. Returns its height.</summary>
     float HelpDraw(RectTransform on, HelpCard card, float x, float y, float w)
     {
-        const float head = 84, left = 30, size = 25, between = 8; var kit = Kit.Of(shown); var laid = new List<Passage>(); float high = head + 14;
+        const float head = 84, left = 34, size = 28, between = 10; var kit = Kit.Of(shown); var laid = new List<Passage>(); float high = head + 14;
         foreach (string line in card.lines) { var p = Passage.Lay(line, kit, w - left - 26, size, ruler, flat: true); for (int i = 0; i < p.runs.Count; i++) { var run = p.runs[i]; run.color = OnPaper(run.color); p.runs[i] = run; } laid.Add(p); high += p.high + between; }
         var r = At(on, x, y, w, high); Flat(At(r, 0, 5, w, high), new Color(.1f, .1f, .18f, .16f)).Round(14).Soft(22); Flat(At(r, 0, 0, w, high), Color.white).Round(14); Flat(At(r, 0, 18, 7, 48), Fire);
         Word(At(r, left, 18, w - left - 80, 48), card.title, 32, Ink, thick: true, dark: false); if (card.sign != "") Sign(At(r, w - 66, 22, 40, 40), card.sign, Lead);
