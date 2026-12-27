@@ -1,7 +1,7 @@
 # Base stats by class
 
 - **Task:** the owner, 28 December 2026: the table in `Design/STATS.md` (main `16a6fb7`, word for word there). Main: judge it, build it, show the owner the table with what was changed; the three open questions of `STATS.md` stay easy to change
-- **Held by:** background agent "class stats" of the Fight team lead (local_7b4b30c7-db77-4216-b75e-dca98d03b760), since 28 December 2026
+- **Held by:** background agent "class stats" of the Fight team lead (local_7b4b30c7-db77-4216-b75e-dca98d03b760), since 28 December 2026, branch `worktree-agent-a25488371a6e68a78` (from `claude/lin-dome` at `6867777`)
 - **Status:** working, since 28 December 2026
 - **Answers of the owner:** in `Design/STATS.md`, word for word. Assassin stays as written; ranged classes have no dodge; defense is a number that becomes a share stopped and penetration cuts the number first; tough classes and enemies carry defense; a block stops the hit and plays an animation, looks and shields are decided per character with the owner; Healer and Supporter attack low, healing has its own number (medium)
 - **Open, asked to the owner** (one constant each, keep today's value until answered): range distances (today's reach); whether Lin's passive adds to the base (yes for now: dodge 10 + 30, block 10 + 5); a blocked hit does no damage (yes for now). No block look is built before the owner has chosen
@@ -22,3 +22,7 @@
   2. [ ] Defense and penetration calculation; tough enemies carry defense.
   3. [ ] Dodge and block as class specials; assassin targets long range first; healing its own number.
   4. [ ] Stat checks of warrior, assassin and healer move to the new numbers; balance run; table to the owner.
+
+## Steps done
+
+- 28 December: branch merged with `claude/lin-dome` (`6867777`), log taken. Next: read code, point 1.
