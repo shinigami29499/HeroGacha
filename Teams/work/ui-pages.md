@@ -13,4 +13,4 @@
 ## Log
 - 27 Dec 2026: merged interface branch (935deae), read the UI code, made this log.
 - 27 Dec 2026: parser and chapter choice in HudHelp.cs, checked outside Unity; waiting for the layout.
-- Note for the layout: the tag after "|" is text, so a class sign must come from the card title.
+- Lead: the proposed format counts, not the words worker's; parser changed to it. The text after "|" is a sign name.
