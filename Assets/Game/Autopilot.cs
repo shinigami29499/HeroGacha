@@ -455,7 +455,7 @@ public class Autopilot : MonoBehaviour
         yield return null; yield return null; int aims = 0, afar = 0; foreach (var f in Fighter.All) if (f is Ranked { Far: true, Alive: true } r) { afar++; if (r.Against is Ranked { Class: Job.Knight }) aims++; } log.WriteLine($"knight nobody fights, first look: {aims} of {afar} ranged choose him {Say(afar > 0 && aims == afar)}");
         yield return shot("team1");
         // Those who fight from afar: must they shoot at a knight, do they, and how far do they stay away?
-        float[] sum = new float[2], close = { 99, 99 }; int[] n = new int[2]; int forced = 0, broken = 0, free = 0, elsewhere = 0; bool pictured = false; var since = new System.Collections.Generic.Dictionary<Ranked, (Ranked must, float when)>();
+        float[] sum = new float[2], close = { 99, 99 }; int[] n = new int[2]; int forced = 0, broken = 0, free = 0, elsewhere = 0; bool pictured = false; var without = new System.Collections.Generic.HashSet<Ranked>(); var since = new System.Collections.Generic.Dictionary<Ranked, (Ranked must, float when)>();
         while (Time.time - began < 7 && !Hero.Beaten && (Foe.Left > 0 || Arena.Coming > 0))
         {
             foreach (var f in Fighter.All)
@@ -463,7 +463,7 @@ public class Autopilot : MonoBehaviour
                 if (f is not Ranked r || !r.Alive || !r.Far) continue; int side = r is Hero ? 0 : 1; float near = 99; foreach (var y in Fighter.All) if (y is Ranked { Alive: true } o && o.Class != Job.Assassin && y is Hero != f is Hero) near = Mathf.Min(near, Gap(f, y)); if (near < 90) { sum[side] += near; close[side] = Mathf.Min(close[side], near); n[side]++; }
                 var must = r.Must; if (!since.TryGetValue(r, out var was) || was.must != must) since[r] = was = (must, Time.time); if (r.Stunned || r.Dashing) { since[r] = (must, Time.time); continue; }
                 if (Time.time - was.when < 1) continue;          // they look around only now and then
-                if (must) { forced++; if (r.Against != must) broken++; }
+                if (must) { forced++; if (r.Against == must) without.Remove(r); else if (!without.Add(r)) broken++; }          // one picture without him is no fault: whose opponent is driven off has nobody until its own next step
                 else foreach (var y in Fighter.All) if (y is Ranked { Class: Job.Knight, Alive: true } k && y is Hero != f is Hero) { free++; if (r.Against != k) elsewhere++; break; }
             }
             if (stopped && !pictured) { pictured = true; for (int i = 0; i < 5; i++) yield return null; yield return shot("team2"); }
@@ -528,8 +528,8 @@ public class Autopilot : MonoBehaviour
                 if (dashes || f is not Ranked r) continue; if (!r.Alive) { watch.Remove(r); continue; } if (!watch.TryGetValue(r, out var e)) watch[r] = e = new Eye { changed = -9, struck = Time.time, against = r.Against };
                 if (!r.Far)
                 {
-                    // Who leaves a running duel for somebody who fights from afar? Not the knights: they do not follow far beyond the middle. And how many who choose anew near one take that one?
-                    if (r.Class != Job.Assassin && r.Against != e.against && r.Against is { } now) { if (now is Ranked { Far: true }) { if (e.duel && r.Class != Job.Knight && e.against is Ranked { Alive: true } old && old.Against == r && Gap(old, r) < 2.8f) left++; } if (!e.duel) { Ranked near_ = null; foreach (var y in Fighter.All) if (y is Ranked { Alive: true, Far: true } o && o is Hero != r is Hero && Gap(o, r) < 2.8f) near_ = o; if (near_) { chances++; if (((Ranked)now).Far) taken++; } } }
+                    // Who leaves a running duel for somebody who fights from afar? Not the knights: they do not follow far beyond the middle. Not who was just driven off from the old one (Sanctuary). And how many who choose anew near one take that one?
+                    if (r.Class != Job.Assassin && r.Against != e.against && r.Against is { } now) { if (now is Ranked { Far: true }) { if (e.duel && r.Class != Job.Knight && e.against is Ranked { Alive: true } old && old.Against == r && Gap(old, r) < 2.8f && !r.Avoids(old)) left++; } if (!e.duel) { Ranked near_ = null; foreach (var y in Fighter.All) if (y is Ranked { Alive: true, Far: true } o && o is Hero != r is Hero && Gap(o, r) < 2.8f) near_ = o; if (near_) { chances++; if (((Ranked)now).Far) taken++; } } }
                     e.against = r.Against; e.duel = r.Duel; continue;
                 }
                 var s = sums[r is Hero ? 0 : 1]; s.alive += dt; float gap = 99, hand = 99; bool on = false, beside = false;
