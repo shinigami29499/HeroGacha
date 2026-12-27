@@ -22,8 +22,8 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | Order | Team | Commit, checks | Done |
 | --- | --- | --- | --- |
 | before the queue | Test lead | `11caecd`: touch, demo, combo, show | yes, handed over 00:35 |
-| 0 | Release lead (owner's priority) | `touch` in parts (`1d1a04d` on `claude/touch-parts`): `live.sh refresh`, `touch status,flinches`, an unknown name, one mixed part (`run`); then join `main` and push | waits for `blender.exe` to end |
-| 1 | Interface, fight, design together | `db2b0fc` + `5318bb2` (holds `5370bf3`), merged cleanly in a trial: build; full `touch` (`5318bb2` changes `Fighter.Take` and stun for everybody: shared core, the fight team says), demo, combo, show, each once; the interface screens and the pose pictures | waits for `blender.exe` to end; the release lead joins and runs it |
+| 0 | Release lead (owner's priority) | `touch` in parts (`0642bbc` on `claude/touch-parts`): `live.sh refresh`, `touch status,flinches`, an unknown name, one mixed part (`run`); then join `main` and push | waits for `blender.exe` to end |
+| 1 | Interface, fight, design together | `db2b0fc` + `5318bb2` (holds `5370bf3`), merged cleanly in a trial: build; `touch "skills of a hero,status,flinches,slam,ground,way back,dodge,leap,hits,marks,celeste,afar,firm,dome,daze,reactions,areas,run,lin,cyclone,columns,playground,watch,buttons and menus"` (fight team's list plus interface's), demo, combo, show, each once; the interface screens and the pose pictures | waits for `blender.exe` to end; the release lead joins and runs it |
 
 Blender (Celestia face checks, design) ran at 00:58: no new run while the queue is busy; the turn starts once `blender.exe` is gone.
 
