@@ -407,7 +407,7 @@ public partial class Hero : Ranked
     /// <summary>Whom she fights: the nearest one that is not taken yet, best the one who is after her; the assassin the weakest of the last column. A duel, whoever holds her in close combat, for a warrior the one who is on an ally behind him, and a knight whom nobody fights come first.</summary>
     Fighter Pick()
     {
-        if (Rival is { } rival) return rival; if (Close) return Holder; if (Help() is { } threat) return threat; if (Must is { } knight) return knight; Fighter best = null; float least = 1e9f;
+        if (Rival is { } rival) return rival; if (Close) return Holder; if (Help() is { } threat) return threat; if (Must is { } knight) return knight; if (First() is { } first) return first; Fighter best = null; float least = 1e9f;
         foreach (var f in All) if (f is Foe && f.Alive) { float d = Flat(f.transform.position - transform.position).magnitude, v = job == Job.Assassin ? f.Health * .06f + d : d - (f == chosen ? 1.2f : 0) - (((Foe)f).Prey == this ? .9f : 0); foreach (var h in Team) if (h != this && h.chosen == f && h.Alive) v += 1.3f; if (this != One && One) v += Mathf.Max(0, Flat(f.transform.position - One.transform.position).magnitude - 4) * .8f; v += Taste((Foe)f); if (v < least) { least = v; best = f; } }
         return best;
     }
@@ -452,6 +452,8 @@ public partial class Hero : Ranked
         Safe = answering && guard < 0 || casting || unhurt > 0;
         if (guard >= 0) { guard += dt; if (guard > DomeTime) Falls(); }
         if (due) { due = false; Bursts(); }
+        bool answers = answering || Rushing && rushBlow.rest != 0;          // nothing calls her away from a counter
+        if (Rushing && !answers && !Plain && !Waits && Arena.Fighting && Called) Unrush();
         if (Rushing_(dt)) { Safe = answering; idle = 0; return; }
 
         // The stick leads the leader; everybody else goes where the class wants to be.
@@ -463,11 +465,12 @@ public partial class Hero : Ranked
             if (!able) Halt(); else if (Rush()) { Safe = true; idle = 0; return; }
             running = .5f; next = breath = 0;
         }
-        else if (able && (move == null || landed) && StepIn()) { next = breath = 0; return; }
+        else if (able && !answers && (move == null || landed || Called) && StepIn()) { next = breath = 0; return; }
 
         if (able) Relieve(); if (!Arena.Fighting) { }
         else if ((look_ -= dt) < 0 || !chosen || !chosen.Alive) { look_ = .4f; var old = chosen; chosen = Pick(); if (chosen != old) { locked = false; if (!old || !old.Alive) breath = 0; } }          // a new opponent: run there first, and at once if the last one fell
         var foe = chosen; var to = foe ? Flat(foe.transform.position - transform.position) : Vector3.zero; float far = to.magnitude;
+        if (able && job == Job.Assassin && move == null && foe && Springs(far)) { Charge((Ranked)foe); if (Rush()) { Safe = true; idle = 0; return; } }
         float keep = Kit.Far ? Kit.reach - .2f : 2.1f; var dir = Vector3.zero; var step = Vector3.zero;
         bool thrower = foe is Foe { Thrower: true };
         if (led) { dir = TouchPad.World(stick) * Mathf.Max(.6f, stick.magnitude); locked = false; Post = Flat(transform.position); }
@@ -508,9 +511,10 @@ public partial class Hero : Ranked
         else if (foe && !answering && next <= 0 && Kit.Far && far < Kit.reach && !led && (since > 2.2f || Walking || !Pressed)) { next = Pause(); since = 0; Attack(Walking ? StaffShot : Shoot_, foe); return; }          // with somebody at her heels she runs first, but not for ever
         if (foe && !alert && !answering && next <= 0 && breath <= 0 && !Kit.Far && (!led || free && far < 1.6f))
         {
+            bool leaps = able && free && job == Job.Warrior && Springs(far); if (leaps) Sprung();          // the short dash to a new target: her run to the blow (HeroRush.cs)
             // A long run ends in a flying knee, otherwise the next blow of the chain.
-            if ((!Waits || knee) && free && running > .30f && far < 3.1f && far > 1.5f) { chain = 0; Flights++; running = 0; next = Pause(); Attack(Flying, foe); return; }
-            if (far < 2.35f)
+            if (!leaps && (!Waits || knee) && free && running > .30f && far < 3.1f && far > 1.5f) { chain = 0; Flights++; running = 0; next = Pause(); Attack(Flying, foe); return; }
+            if (far < 2.35f || leaps)
             {
                 if (idle > 1.2f) chain = 0; else if (++chain >= Combo.Length) { chain = 0; kicks = !kicks; }
                 running = 0; next = Pause(); Attack(kicks && chain >= 2 ? Kicks[chain - 2] : Combo[chain], foe);

@@ -1,0 +1,68 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+/// <summary>Only for checks: do warrior, assassin and support move and choose as Design/MOVEMENT.md says? Watches the whole fight beside all other checks, or runs alone in the simulator (locks).</summary>
+public static class LockCheck
+{
+    const float Settled = .6f, Look = 1.1f;          // seconds a state must hold before the speed is measured; seconds after which everybody has chosen anew
+    class Eye { public Vector3 at; public int frame = -9; public bool combat; public float since, wrong; }
+    class Sum { public float way, time, top; }
+    static readonly Dictionary<Ranked, Eye> eyes = new(); static readonly Dictionary<(Job job, bool combat), Sum> speeds = new(); static readonly List<(Ranked who, Ranked other, float at, Vector3 from, bool broken, bool seen)> later = new(); static readonly Dictionary<Ranked, float> hunts = new();
+    static int locks, many, bad, dashes, unfit, broken, through, stunned, bound, reached, open, behind, critical, leaps; static float back, fought; static string first; static bool on; public static bool Loud; public static System.Action<string> Told;
+
+    public static void Begin() { eyes.Clear(); speeds.Clear(); later.Clear(); hunts.Clear(); locks = many = bad = dashes = unfit = broken = through = stunned = bound = reached = open = behind = critical = leaps = 0; back = fought = 0; first = ""; }
+    /// <summary>Own listeners, beside those of other checks.</summary>
+    public static void Listen()
+    {
+        eyes.Clear(); later.Clear(); hunts.Clear();
+        Ranked.Set_ = (who, at) => { if (who.Class == Job.Warrior) { leaps++; return; } dashes++; if (!who.Fits(at)) { unfit++; Say_($"{who.name} dashes to {at.name} ({at.Class}, {at.Health:0}), not the weakest"); } };
+        Ranked.Stopped = (who, by) => { broken++; later.Add((who, by, Time.time, Flat(who.transform.position), true, false)); };
+        Ranked.Pounced = (who, at, held) => { reached++; if (held) open++; hunts[who] = Time.time; later.Add((who, at, Time.time, Flat(who.transform.position), false, false)); };
+        Ranked.Backstab = (who, at) => { if (hunts.Remove(who)) critical++; };
+    }
+    public static IEnumerator Watch() { Begin(); Listen(); on = true; var end = new WaitForEndOfFrame(); while (on) { yield return end; Step(); } Ranked.Set_ = null; Ranked.Stopped = null; Ranked.Pounced = null; Ranked.Backstab = null; }
+
+    static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
+    static void Say_(string what) { if (first == "") first = what; if (Loud) Told?.Invoke($"{Time.time:0.00} {what}"); }
+
+    /// <summary>Once a picture, after everybody has moved.</summary>
+    public static void Step()
+    {
+        float dt = Time.deltaTime; if (dt <= 0) return;
+        for (int i = later.Count - 1; i >= 0; i--)
+        {
+            var (who, other, at, from, stop, seen) = later[i]; float t = Time.time - at; if (!who || !who.Alive || !other || !other.Alive) { later.RemoveAt(i); continue; }
+            if (stop) { if (t < .15f) continue; if (!seen) { if (who.Stunned) stunned++; later[i] = (who, other, at, from, stop, true); } if (t < .9f) continue; back += (Flat(who.transform.position) - from).magnitude; if (who.Against == other || who.Bound(other)) bound++; }
+            else { if (t < .05f || who.Rounding) continue; var d = Flat(who.transform.position - other.transform.position); if (Vector3.Angle(d, -other.Aim) < 65) behind++; else Say_($"{who.name} stands {Vector3.Angle(d, -other.Aim):0} degrees from the back of {other.name}, {t:0.00} s after it came"); }
+            later.RemoveAt(i);
+        }
+        if (!Arena.Fighting) { eyes.Clear(); return; }
+        foreach (var f in Fighter.All)
+        {
+            if (f is not Ranked { Alive: true } r || r is Foe { Giant: true } or Foe { Dummy: true }) continue; if (!eyes.TryGetValue(r, out var e)) eyes[r] = e = new Eye { since = Time.time, combat = r.InCombat }; var at = Flat(r.transform.position); float went = Time.frameCount - e.frame == 1 ? (at - e.at).magnitude / dt : -1; e.at = at; e.frame = Time.frameCount; if (r.InCombat != e.combat) { e.combat = r.InCombat; e.since = Time.time; }
+            fought += dt; int held = 0; foreach (var g in Fighter.All) if (g is Ranked { Alive: true } o && o.Locking == r) held++; if (held > 0) locks++; if (held > 1) many++;
+            bool support = Kit.Of(r.Class).role == Role.Support; if (r.Class is not (Job.Warrior or Job.Assassin) && !support) continue;
+            if (went >= 0 && r.Runs && !r.Dashing && !r.Catching && !r.Carried && r is not Hero { Rushing: true } && Time.time - e.since > Settled) { var key = (support ? Job.Supporter : r.Class, r.InCombat); if (!speeds.TryGetValue(key, out var s)) speeds[key] = s = new Sum(); s.way += r.Going.magnitude * dt; s.time += dt; s.top = Mathf.Max(s.top, (r.Going - r.Nudged).magnitude); }
+            if (support) continue;
+            bool astray = r.InCombat && !r.Called_ && !r.Stunned && !r.Dashing && !r.Bound(r.Against as Ranked); if (astray) { bool group = false; foreach (var g in Fighter.All) if (g is Ranked { Alive: true } o && r.Bound(o)) group = true; astray = group; } e.wrong = astray ? e.wrong + dt : 0; if (e.wrong > Look) { e.wrong = 0; bad++; Say_($"{r.name} ({r.Class}) is locked and fights {(r.Against ? r.Against.name : "nobody")}, who is not in the lock"); }
+        }
+    }
+
+    static float Wants(Job job, bool combat) => job == Job.Supporter ? combat ? Pace.WalkMedium : Pace.WalkFast : job == Job.Assassin ? combat ? Pace.RunMedium : Pace.RunFast : combat ? Pace.RunLow : Pace.RunMedium;
+    public static IEnumerable<string> Lines()
+    {
+        foreach (var job in new[] { Job.Supporter, Job.Warrior, Job.Assassin })
+            foreach (bool combat in new[] { false, true })
+            {
+                string who = $"locks: speed of {(job == Job.Supporter ? "support" : job.ToString())} {(combat ? "in" : "out of")} combat"; float want = Wants(job, combat); if (!speeds.TryGetValue((job, combat), out var s) || s.time < 1.5f) { yield return $"{who}: hardly seen, not judged"; continue; }
+                yield return $"{who}: {s.way / s.time:0.00} m a second on average, at most {s.top:0.00}, should be {want:0.0} {Say(s.way / s.time > want * .7f && s.top < want + .25f)} ({s.time:0} s)";
+            }
+        yield return $"locks: {locks} pictures of somebody locked, {many} of them by several {Say(locks > 0)}; a locked warrior or assassin who fights somebody outside of the lock: {bad} {Say(bad == 0)}";
+        yield return $"locks: {dashes} dashes of assassins, {unfit} not to the weakest from afar {Say(unfit == 0)}; {reached} arrived there, {open} stunned for a moment, behind the target {behind} {(reached < 3 ? "too few to judge" : Say(behind >= reached * .7f))}, first hit critical {critical} {(reached < 3 ? "too few to judge" : Say(critical > 0))}";
+        yield return $"locks: {broken} dashes broken up by a warrior, short stun {stunned}, thrown back {back / Mathf.Max(1, broken):0.00} m on average, still at each other {bound} {(broken < 3 ? "too few to judge" : Say(stunned >= broken * .7f && bound >= broken * .7f))}; {leaps} short dashes of warriors to a new target {(leaps == 0 ? "not seen" : "ok")}{(first == "" ? "" : "; first: " + first)}";
+    }
+    public static void Tell(StringWriter log) { on = false; foreach (var l in Lines()) log.WriteLine(l); }
+    static string Say(bool ok) => ok ? "ok" : "WRONG";
+}

@@ -522,11 +522,17 @@ public partial class Fighter : MonoBehaviour
         hurting = 0; pose = Poses.Reel; Fx.Stars(this);
     }
 
+    /// <summary>The mini stun without a blow, where a dash ends: no stars, no word, no damage. It never cuts a longer one.</summary>
+    public void Startle(Vector3 speed)
+    {
+        if (!Alive || Firm) return; Cancel(); push = Knocked(speed); stun = Mathf.Max(stun, Defence.Mini); freeze = Mathf.Max(freeze, .06f); if (Dizzy) return; current = null; Play("react", .03f, .0001f); hurting = 0; pose = Poses.Reel;
+    }
+
     public void Hurt(Fighter by, Strike s, Vector3 point)
     {
         if (!Alive) return; if (s.rest != 0) by.Reached(s.rest);          // hit, evaded or blocked: it has reached somebody
         if (Safe) { if (Untouched) Texts.Say(this, Texts.Invulnerable, Texts.Event, 3); return; }
-        if (!Parry(by, s, point)) Take(by, by.Chance(s), point);
+        if (!Parry(by, s, point)) Take(by, by.Chance(s, this), point);
     }
 
     /// <summary>An own passive counter has reached somebody; 1: the one after a block, 2: after an evade.</summary>
@@ -535,10 +541,12 @@ public partial class Fighter : MonoBehaviour
     protected virtual bool Untouched => false;
     /// <summary>How often a blow of this one is critical, and how many times the damage it then does.</summary>
     protected virtual (float often, float times) Lucky => (Kit.Often, Kit.Times);
+    /// <summary>This blow is critical for sure. It is asked once for every blow that lands.</summary>
+    protected virtual bool Certain(Fighter at) => false;
     /// <summary>Every blow that lands may be critical; burn and poison never are. It pushes and stuns no harder than usual.</summary>
-    Strike Chance(Strike s)
+    Strike Chance(Strike s, Fighter at)
     {
-        if (s.critical || s.damage <= 0 || s.kind is Texts.Kind.Burn or Texts.Kind.Poison) return s; var (often, times) = Lucky; if (Random.value >= often) return s;
+        if (s.critical || s.damage <= 0 || s.kind is Texts.Kind.Burn or Texts.Kind.Poison) return s; var (often, times) = Lucky; if (!Certain(at) && Random.value >= often) return s;
         if (s.force <= 0) s.force = s.damage / Normal; s.damage *= times; s.critical = true; return s;
     }
 
