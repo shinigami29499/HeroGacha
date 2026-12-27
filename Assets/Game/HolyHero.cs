@@ -5,13 +5,15 @@ using UnityEngine;
 public partial class Hero
 {
     Celeste holy; bool Healer => job == Job.Healer; Celeste Rules => holy ??= new Celeste();
-    float haven, unhurt, blest, beat_; bool vowed; float unused, touched;        // seconds left: behind the petals of Sanctuary, nobody can hurt her, white light; beat_: seconds to the next bit of health from it; vowed: the blow that lands now was stopped by the vow; unused: seconds Sanctuary has been ready and not used; touched: seconds a touch of the player still waits
+    float haven, unhurt, blest, veil, veiled, beat_; bool vowed; float unused, touched;        // seconds left: behind the petals of Sanctuary, nobody can hurt her, white light; beat_: seconds to the next bit of health from it; vowed: the blow that lands now was stopped by the vow; unused: seconds Sanctuary has been ready and not used; touched: seconds a touch of the player still waits
     /// <summary>Behind the petals of Sanctuary: takes less damage, and no blow pushes this one back or throws it down.</summary>
     public bool Sheltered => haven > 0 && Alive; protected override bool Unmoved => Sheltered;
     /// <summary>For the picture of the dome: seconds until its time is over.</summary>
     public float DomeLeft => Guarding ? DomeTime - guard : 0;
     /// <summary>The white light of Return to Light is on this one.</summary>
     public bool Hallowed => blest > 0 && Alive;
+    /// <summary>The barrier of Return to Light: how much damage it still takes, how much it took when it was new, the seconds it still stands, and the part that is left (0..1).</summary>
+    public float LightBarrier => Alive && veiled > 0 ? veil : 0; public float LightBarrierFull => Celeste.LightBarrier * maxHealth; public float LightBarrierLeft => LightBarrier > 0 ? veiled : 0; public float LightShare => LightBarrier / LightBarrierFull;
     /// <summary>For the checks: how often each of her skills was used, and what it did.</summary>
     public static int Bolts, Thirds, Havens, Vows, Returns, Graces;
     /// <summary>For the screen: seconds until the vow holds again at line 1 or 2.</summary>
@@ -24,7 +26,7 @@ public partial class Hero
     /// <summary>Every picture, for every hero, before anything else.</summary>
     void Hallow(float dt)
     {
-        Smoulder(dt); Chart(); haven -= dt; unhurt -= dt; blest -= dt; vowed = false; if (!Alive) { haven = blest = 0; return; }
+        Smoulder(dt); Chart(); haven -= dt; unhurt -= dt; blest -= dt; veiled -= dt; vowed = false; if (!Alive) { haven = blest = veil = veiled = 0; return; }
         if (blest > 0 && (beat_ -= dt) <= 0) { beat_ += Celeste.Beat; Heal(maxHealth * Celeste.BlessMend * Celeste.Beat); }
         if (!Healer) return; unused = Wait <= 0 && Foe.Left > 0 && Arena.Fighting ? unused + dt : 0; Shelter_(); touched -= dt;
     }
@@ -36,18 +38,26 @@ public partial class Hero
         if (Sheltered) Holy.Met(this, by.transform.position); return false;
     }
 
-    /// <summary>What a blow, burn or poison really takes. Unbroken Vow stops it at its line.</summary>
+    /// <summary>What a blow, burn or poison really takes. The barrier of light takes it first; Unbroken Vow stops the rest at its line.</summary>
     protected override float Bear(float loss)
     {
-        if (unhurt > 0) return 0; if (!Healer || !Alive) return loss;
+        if (unhurt > 0) return 0;
+        if (LightBarrier > 0) { float took = Mathf.Min(veil, loss); veil -= took; loss -= took; if (loss <= 0) return 0; }
+        if (!Healer || !Alive) return loss;
         float left = Rules.Hold(Health, Health - loss, maxHealth, Time.time, out int line); if (line == 0) return loss;
-        vowed = true; unhurt = Celeste.VowSafe; Safe = true; Stand(Celeste.VowSafe); Vows++; Holy.Vow(this, line); Vowed_(); Texts.Say(this, Texts.Invulnerable, Texts.Event, 3); Celeste.Repel(this, Celeste.VowWide, Celeste.VowPush, Celeste.VowStun); Shake(.3f); return Health - left;
+        vowed = true; if (Cleanse()) Holy.Cleansed(this); Holy.Barrier(this, Celeste.VowSafe, true); unhurt = Celeste.VowSafe; Safe = true; Stand(Celeste.VowSafe); Vows++; Holy.Vow(this, line); Vowed_(); Texts.Say(this, Texts.Invulnerable, Texts.Event, 3); Celeste.Repel(this, Celeste.VowWide, Celeste.VowPush, Celeste.VowStun); Shake(.3f); return Health - left;
     }
     /// <summary>The blow has landed. True if the vow stopped it: then she stands, whatever hit her.</summary>
     protected override void Spared() => Unbroken();          // the vow makes her firm, so the blow is only a flinch; a stun she already had ends all the same
     bool Unbroken() { if (!vowed) return false; vowed = false; Recover(); return true; }
 
     // ---------------------------------------------------------------- her attack
+
+    /// <summary>Every attack of hers that lands lays Weaken on the enemy.</summary>
+    protected override void Weakens(Fighter other)
+    {
+        if (!Healer || other is not Foe || !other.Alive) return; if (!other.Weakened) Holy.Weakened(other); other.Weaken(Celeste.WeakenTime);
+    }
 
     void Shine(Fighter foe)
     {
@@ -78,7 +88,7 @@ public partial class Hero
     void Cover(Celeste.Why why, Hero ally)
     {
         Wait = Kit.rest; unused = touched = 0; Havens++; Whence = why; Reasons[(int)why]++; Guard(this); if (ally) Guard(ally); if (move == null && !Stunned && roll <= 0 && evade < 0) Attack(Lift);
-        static void Guard(Hero h) { h.haven = Celeste.SanctuaryTime; Holy.Sanctuary(h, Celeste.SanctuaryTime); Celeste.Repel(h, Celeste.SanctuaryWide, Celeste.SanctuaryPush, Celeste.SanctuaryStun, true); }
+        static void Guard(Hero h) { if (h.Cleanse()) Holy.Cleansed(h); h.haven = Celeste.SanctuaryTime; Holy.Sanctuary(h, Celeste.SanctuaryTime); Celeste.Repel(h, Celeste.SanctuaryWide, Celeste.SanctuaryPush, Celeste.SanctuaryStun, true); }
     }
 
     // ---------------------------------------------------------------- Return to Light
@@ -86,11 +96,11 @@ public partial class Hero
     IEnumerator Beckon()
     {
         var h = Celeste.Called(this); if (!h) { Power = 1; yield break; }          // nobody is left to cast it on: the mana stays
-        if (h.Alive) { Graces++; Holy.Grace(h, Celeste.BlessTime); h.Heal(h.maxHealth * Celeste.Mend); h.Hallowed_(); yield break; }
+        if (h.Alive) { Graces++; if (h.Cleanse()) Holy.Cleansed(h); Holy.Grace(h, Celeste.BlessTime); h.Heal(h.maxHealth * Celeste.Grace(h.Health / h.maxHealth)); h.Hallowed_(); yield break; }
         // Until she stands she lies for the game: nobody can hit her, and she does nothing.
         Returns++; Holy.Return(h, Celeste.BlessTime, f => { if (f is Hero { Alive: false } x) { x.Rise(Celeste.Back, false); x.unhurt = HolyArt.Done - HolyArt.Stands; x.Safe = true; x.Stand(x.unhurt); x.next = x.unhurt; x.Hallowed_(); } });
     }
-    void Hallowed_() { blest = Celeste.BlessTime; beat_ = Celeste.Beat; }
+    void Hallowed_() { blest = Celeste.BlessTime; beat_ = Celeste.Beat; veil = LightBarrierFull; veiled = Celeste.LightBarrierTime; Holy.Barrier(this, Celeste.LightBarrierTime, false); }
 
     /// <summary>Only for checks: both lines of the vow are ready again.</summary>
     public void Renew() => holy = null;

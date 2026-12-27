@@ -231,6 +231,22 @@ public static class HolyArt
         Beside = 0;
     }
 
+    // ---------------------------------------------------------------- the barrier
+
+    public const float BarrierFall = .45f;          // seconds it takes to go
+    /// <summary>A barrier of light: eight clear petals close like a bud around somebody and turn slowly, the near ones thin so that the body is seen. share: 0..1, so much of it is left; petal after petal is eaten away. left: seconds until it is gone.</summary>
+    public static void Barrier(Vector3 at, float own, float t, float left, float share)
+    {
+        float on = S(0, .28f, t) * S(0, BarrierFall, left); if (on <= 0) return; const int n = 8; float turn = own + t * .55f, open = Over(S(0, .36f, t)), away = 1 - S(0, BarrierFall, left);
+        Haze(at + Vector3.up * .75f - Near * .35f, 1.05f, own, .70f, .28f * on);
+        Ground(Kind.Circle, at, .84f, own - t * .3f, own, 0, 1, .70f * on, 1);
+        for (int half = 0; half < 2; half++) for (int i = 0; i < n; i++)          // first what stands behind, then what stands before the body
+        {
+            var d = Side(turn + i * 6.283f / n); bool front = Vector3.Dot(d, Near) > 0; if (front != (half == 1)) continue; float kept = Mathf.Clamp01(share * n - i);
+            Petal(at + d * .50f + Vector3.up * .04f, Vector3.up, d, 1.55f * (.35f + .65f * open), .27f, .40f + .5f * away, -1.05f, .55f, own + i * 1.9f, (1 - kept) * .9f, kept > 0 ? on * (front ? .48f : .88f) : 0, .03f, .20f);
+        }
+    }
+
     // ---------------------------------------------------------------- Unbroken Vow
 
     public const float VowTime = 1.35f;
