@@ -6,10 +6,12 @@ public class Celeste
 {
     /// <summary>Third Light: health for one ally with every third attack, part of the ally's full health.</summary>
     public const float Third = .08f;
-    /// <summary>Sanctuary: waiting time, how long it protects, how far enemies are thrown from when it rises and afterwards (metres), how fast, how long they are stunned (Defence.Least, the shortest there is).</summary>
-    public const float SanctuaryRest = 10, SanctuaryTime = 3, SanctuaryWide = 1.6f, SanctuaryTouch = 1.05f, SanctuaryPush = 7, SanctuaryStun = 1;
+    /// <summary>Sanctuary: waiting time, how long it protects (owner), how far enemies are thrown from when it rises, how wide the petals stand (metres), how fast, how long they are stunned (Defence.Least, the shortest there is).</summary>
+    public const float SanctuaryRest = 10, SanctuaryTime = 5, SanctuaryWide = 1.6f, SanctuaryTouch = 1.05f, SanctuaryPush = 7, SanctuaryStun = 1;
+    /// <summary>Whom the petals cover: part of the damage that is kept away. Blows land, but push nobody back and throw nobody down (owner, 27 December 2026: "50% less"). Burn and poison are not blows and keep their full strength.</summary>
+    public const float SanctuaryGuard = .50f;
     /// <summary>When she uses it by herself (owner): an ally below this share of the health; ready but unused for so many seconds; at once when an enemy is at her by hand. Reach: so far away the ally may stand whom it protects besides her (metres).</summary>
-    public const float SanctuaryHurt = .8f, SanctuaryIdle = 8, SanctuaryReach = 8;
+    public const float SanctuaryHurt = .8f, SanctuaryIdle = 2, SanctuaryReach = 8;
     /// <summary>Why Sanctuary was used. Asked: the player touched it.</summary>
     public enum Why { None, Hurt, Idle, Struck, Asked }
     /// <summary>Unbroken Vow: the lines (owner), waiting time of each, seconds she cannot be hurt, how far and how long enemies are knocked out.</summary>

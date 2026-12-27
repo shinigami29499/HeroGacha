@@ -6,8 +6,8 @@ public partial class Hero
 {
     Celeste holy; bool Healer => job == Job.Healer; Celeste Rules => holy ??= new Celeste();
     float haven, unhurt, blest, beat_; bool vowed; float unused, touched;        // seconds left: behind the petals of Sanctuary, nobody can hurt her, white light; beat_: seconds to the next bit of health from it; vowed: the blow that lands now was stopped by the vow; unused: seconds Sanctuary has been ready and not used; touched: seconds a touch of the player still waits
-    /// <summary>Behind the petals of Sanctuary: no blow and no shot reaches this one.</summary>
-    public bool Sheltered => haven > 0 && Alive;
+    /// <summary>Behind the petals of Sanctuary: takes less damage, and no blow pushes this one back or throws it down.</summary>
+    public bool Sheltered => haven > 0 && Alive; protected override bool Unmoved => Sheltered;
     /// <summary>For the picture of the dome: seconds until its time is over.</summary>
     public float DomeLeft => Guarding ? DomeTime - guard : 0;
     /// <summary>The white light of Return to Light is on this one.</summary>
@@ -25,18 +25,15 @@ public partial class Hero
     void Hallow(float dt)
     {
         Smoulder(dt); Chart(); haven -= dt; unhurt -= dt; blest -= dt; vowed = false; if (!Alive) { haven = blest = 0; return; }
-        if (haven > 0) foreach (var f in All) if (f is Foe && f.Alive && !f.Stunned && !f.Safe && Flat(f.transform.position - transform.position) is var d && d.sqrMagnitude < Celeste.SanctuaryTouch * Celeste.SanctuaryTouch) Off(f, d);
         if (blest > 0 && (beat_ -= dt) <= 0) { beat_ += Celeste.Beat; Heal(maxHealth * Celeste.BlessMend * Celeste.Beat); }
         if (!Healer) return; unused = Wait <= 0 && Foe.Left > 0 && Arena.Fighting ? unused + dt : 0; Shelter_(); touched -= dt;
     }
-    void Off(Fighter f, Vector3 d) { f.Stagger((d.sqrMagnitude > .0001f ? d.normalized : Aim) * Celeste.SanctuaryPush, Celeste.SanctuaryStun); if (f is Foe foe) foe.Unlock(this); Holy.Met(this, f.transform.position); }
 
-    /// <summary>A blow, a shot or lightning comes (then by is the hero itself). The petals stop it; whoever struck by hand is thrown off. A blow by hand at her calls Sanctuary up at once, if it is ready.</summary>
+    /// <summary>A blow, a shot or lightning comes (then by is the hero itself). A blow by hand at her calls Sanctuary up at once, if it is ready, so that it covers her already. The petals on that side give way and shine, but they stop nothing.</summary>
     public bool Warded(Fighter by)
     {
         if (!Sheltered && !Plain && Healer && by is Foe { Far: false } && Calling && Arena.Fighting) Cover(Celeste.Why.Struck, Celeste.Endangered(this));
-        if (!Sheltered) return false; Texts.Say(this, Texts.Block, Texts.Event); Holy.Met(this, by.transform.position); var d = Flat(by.transform.position - transform.position);
-        if (by != this && !by.Safe && d.magnitude < Celeste.SanctuaryWide + .6f) Off(by, d); return true;
+        if (Sheltered) Holy.Met(this, by.transform.position); return false;
     }
 
     /// <summary>What a blow, burn or poison really takes. Unbroken Vow stops it at its line.</summary>
