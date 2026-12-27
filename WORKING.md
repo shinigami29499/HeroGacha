@@ -174,7 +174,7 @@ The owner on 27 December 2026: "it is importance for any work to be build and te
 3. If it fails, send the exact error lines back to the child.
 4. If it passes, commit, push `main`, update START.md, leave the game running for the owner.
 5. One small delivery at a time. Never let finished work wait; look at every lead's last report now and then, messages can get lost.
-6. After every good tested update the main session orders an APK with a new version, its notes and the update notice from the release lead (`RELEASE.md`). Pushing tested updates and shipping them needs no question.
+6. **Ship an APK whenever possible** (owner, 27 December 2026: "apk should ship whenever possible. always picked up for each completed feature. can grouped some within 1 release if can finished together. otherwise ship it always. tell the agent to not ask me on every release"). Each completed feature that passed the live test goes out; features that finish together may share one release, and nothing finished waits for a later one. After the push the test lead tells the release lead, who builds with a new version, notes and the update notice and offers it (`RELEASE.md`). **Never ask the owner whether to release.** The release lead only says afterwards which version is out and what is in it. The Unity window is asked from the test lead first.
 
 ## Closing a child
 
