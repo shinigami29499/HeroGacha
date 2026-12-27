@@ -1,5 +1,15 @@
 # Interface team
 
+Held by: Claude, session "Interface team lead" (worktree `interface-e197ac`), since 27 December 2026.
+
+## Open tasks and who holds them
+
+| Task | Holder | State |
+| --- | --- | --- |
+| Help book page | lead, until the `ui-pages` card is clicked | waiting: owner picks layout A or B |
+| Help book texts, patch notes | lead, until the `ui-words` card is clicked | not started |
+| Playground, glass tooltip, small card | lead | built, with the test team, not run in Unity by us |
+
 Lead: session "Interface team lead". Worker "Words and patch notes" is closed; start a new one only when there is work. Branch `claude/interface-e197ac`, not yet in `main`.
 
 ## The owner's choices (27 December 2026)
