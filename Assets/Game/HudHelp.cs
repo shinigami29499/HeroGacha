@@ -49,7 +49,7 @@ public partial class Hud
     {
         var chapter = Chapter(at); for (int i = 0; i < helpTabs.Count; i++) { bool on = i == helpAt; var (plate, edge, word) = helpTabs[i]; plate.color = on ? Fire : Color.white; edge.enabled = !on; word.color = on ? Color.white : Ink; }
         foreach (Transform old in helpCards) Destroy(old.gameObject); var (_, area, columns) = helpPlan.Value; var view = At(helpCards, 0, 0, area.width, area.height); helpFade = view.gameObject.AddComponent<CanvasGroup>(); helpFade.alpha = now ? 1 : 0; Flat(view, Clear).raycastTarget = true; view.gameObject.AddComponent<RectMask2D>();
-        const float room = 24; float wide = (area.width - room * (columns + 1)) / columns; var long_ = At(view, 0, 0, area.width, area.height); var low = new float[columns];
+        const float room = 20; float wide = (area.width - room * (columns + 1)) / columns; var long_ = At(view, 0, 0, area.width, area.height); var low = new float[columns];
         foreach (var card in chapter.cards) { int c = 0; for (int i = 1; i < columns; i++) if (low[i] < low[c]) c = i; low[c] += HelpDraw(long_, card, room + c * (wide + room), low[c] + 8, wide) + room; }
         float high = area.height; foreach (float l in low) high = Mathf.Max(high, l + 16); long_.sizeDelta = new Vector2(area.width, high);
         var push = view.gameObject.AddComponent<ScrollRect>(); push.content = long_; push.viewport = view; push.horizontal = false; push.scrollSensitivity = 40; push.movementType = ScrollRect.MovementType.Clamped;
@@ -58,7 +58,7 @@ public partial class Hud
     /// <summary>One card: the title with its sign, below it the lines with the colours of their words. Returns its height.</summary>
     float HelpDraw(RectTransform on, HelpCard card, float x, float y, float w)
     {
-        const float head = 84, left = 30, size = 25, between = 12; var kit = Kit.Of(shown); var laid = new List<Passage>(); float high = head + 14;
+        const float head = 84, left = 30, size = 25, between = 8; var kit = Kit.Of(shown); var laid = new List<Passage>(); float high = head + 14;
         foreach (string line in card.lines) { var p = Passage.Lay(line, kit, w - left - 26, size, ruler, flat: true); for (int i = 0; i < p.runs.Count; i++) { var run = p.runs[i]; run.color = OnPaper(run.color); p.runs[i] = run; } laid.Add(p); high += p.high + between; }
         var r = At(on, x, y, w, high); Flat(At(r, 0, 5, w, high), new Color(.1f, .1f, .18f, .16f)).Round(14).Soft(22); Flat(At(r, 0, 0, w, high), Color.white).Round(14); Flat(At(r, 0, 18, 7, 48), Fire);
         Word(At(r, left, 18, w - left - 80, 48), card.title, 32, Ink, thick: true, dark: false); if (card.sign != "") Sign(At(r, w - 66, 22, 40, 40), card.sign, Lead);

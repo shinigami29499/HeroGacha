@@ -19,3 +19,4 @@
 - Lead: the proposed format counts, not the words worker's; parser changed to it. The text after "|" is a sign name.
 - 28 Dec 2026: page, switching, cards and buttons built; help.txt tested; drawings saved.
 - 28 Dec 2026: retested help.txt after 1833d67: 22 cards, 60 lines, facts right, fits except layout A, Defence: Immune card ends below the screen (scrolls).
+- 28 Dec 2026: card spacing closed (A Defence fits at first view), Playground button sign is fist; drawn outside Unity.
