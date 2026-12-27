@@ -307,9 +307,14 @@ public final class Updates {
             for (int i = 0; notes != null && i < notes.length(); i++) {
                 JSONObject one = notes.getJSONObject(i);
                 if (one.getInt("build") <= own) continue;
-                news.append("# ").append(one.getInt("build")).append(' ').append(one.getString("name")).append('\n');
+                news.append("# ").append(one.getInt("build")).append(' ').append(one.getString("name"));
+                if (one.has("date")) news.append(' ').append(one.getString("date"));
+                news.append('\n');
                 JSONArray lines = one.getJSONArray("lines");
-                for (int k = 0; k < lines.length(); k++) news.append("- ").append(lines.getString(k).replace('\n', ' ')).append('\n');
+                for (int k = 0; k < lines.length(); k++) {
+                    String line = lines.getString(k).replace('\n', ' ');
+                    news.append(line.startsWith("## ") ? "" : "- ").append(line).append('\n');          // a heading stays one
+                }
             }
             found.news = news.toString();
             if (found.build <= 0 || found.size <= 0 || found.size > MOST_FILE || !found.sha256.matches("[0-9a-f]{64}")) throw new Trouble("invalid");

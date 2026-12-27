@@ -1,5 +1,6 @@
 """Ships a build to the phones. Only the main session runs it, on the tested and committed state of main:
     python Tools/release.py "What is new" ["another line" ...]
+                                            An argument like "## Heroes" is the heading of the lines behind it and does not count as a line.
     python Tools/release.py --check         looks whether everything is there, also the download address from outside; builds nothing
     python Tools/release.py --deliver "What is new" ...     the file of the last build, signed but not handed out; needs no Unity.
                                             It commits in the checkout this script lies in, so it also works from another branch.
@@ -53,20 +54,30 @@ def link():
 
 
 def told(text):
-    """The patch notes, newest first. Notes.cs and Updates.java know the same form: "# 12 1.12", then one line per change with "- "."""
+    """The patch notes, newest first. Notes.cs and Updates.java know the same form: "# 12 1.12 2026-12-27" (the oldest without the date), then one line per change with "- ", above a group maybe "## Heroes".
+    A heading stays among the lines, with its "## "."""
     out = []
     for l in text.splitlines():
-        if m := re.match(r"# (\d+) (\S+)$", l):
-            out.append({"build": int(m[1]), "name": m[2], "lines": []})
-        elif l.startswith("- ") and out:
-            out[-1]["lines"].append(l[2:])
+        if m := re.match(r"# (\d+) (\S+)(?: (\S+))?$", l):
+            out.append({"build": int(m[1]), "name": m[2], **({"date": m[3]} if m[3] else {}), "lines": []})
+        elif l.startswith(("- ", "## ")) and out:
+            out[-1]["lines"].append(l.removeprefix("- "))
     return out
 
 
-def with_notes(folder, version, news):
+def heading(line):
+    return line.startswith("## ")
+
+
+def listed(news):
+    """The lines as they stand in notes.txt."""
+    return "".join(f"{l}\n" if heading(l) else f"- {l}\n" for l in news)
+
+
+def with_notes(folder, version, news, date=None):
     with open(f"{folder}/{NOTES}", encoding="utf-8") as f:
         old = f.read()
-    return f"# {version['build']} {version['name']}\n" + "".join(f"- {l}\n" for l in news) + ("\n" + old if old.strip() else "")
+    return f"# {version['build']} {version['name']} {date or time.strftime('%Y-%m-%d')}\n" + listed(news) + ("\n" + old if old.strip() else "")
 
 
 def free_memory():
@@ -270,7 +281,7 @@ def to_drive(apk, version, news):
         shutil.rmtree(part, ignore_errors=True)          # only what was made here a moment ago
         raise
     with open(part + "/What is new.txt", "w", encoding="utf-8", newline="\r\n") as f:
-        f.write(f"Hero Gacha {name}\n{today.tm_mday} {time.strftime('%B %Y', today)}\n\nWhat is new:\n" + "".join(f"- {l}\n" for l in news))
+        f.write(f"Hero Gacha {name}\n{today.tm_mday} {time.strftime('%B %Y', today)}\n\nWhat is new:\n" + "".join(f"\n{l[3:]}\n" if heading(l) else f"- {l}\n" for l in news))
     rename(part, folder)
     same(f"{folder}/HeroGacha-{name}.apk", apk)
     latest = DRIVE + "/Latest/HeroGacha.apk"
@@ -330,7 +341,7 @@ def hand_out(signed, version, news, notes, home, said):
         print("The phones can load it." if good and what == f"version {version['name']}" else f"WARNING: the download address does not hand it out yet: {what}. The file is ready in {PLACE}.")
     elif trouble:
         print(f"WARNING: the phones are not told, {PLACE} could not be written: {trouble}")
-    git("commit", "-q", "-m", f"Version {version['name']}: {news[0]}\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>", "--", "version.json", NOTES, at=home)
+    git("commit", "-q", "-m", f"Version {version['name']}: {next(l for l in news if not heading(l))}\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>", "--", "version.json", NOTES, at=home)
     print(f"Version and patch notes are committed in {home}. Push main.")
 
 
@@ -352,9 +363,9 @@ def deliver(news):
     need(os.path.exists(signed), f"there is no signed file: {signed}")
     with open(f"{COPY}/{NOTES}", encoding="utf-8") as f:
         inside = told(f.read())
-    need(inside and inside[0] == {**version, "lines": news}, "the lines are not the ones inside the game: " + " | ".join(inside[0]["lines"] if inside else []))
+    need(inside and {k: v for k, v in inside[0].items() if k != "date"} == {**version, "lines": news}, "the lines are not the ones inside the game: " + " | ".join(inside[0]["lines"] if inside else []))
     print(f"Delivering {version['name']}, built from {commit[:7]}, sha256 {sha256(signed)}", flush=True)
-    hand_out(signed, version, news, with_notes(HERE, version, news), HERE, said)
+    hand_out(signed, version, news, with_notes(HERE, version, news, inside[0].get("date")), HERE, said)
 
 
 def main(args):
@@ -372,7 +383,9 @@ def main(args):
         return 1 if out else 0
     built = args[:1] == ["--deliver"]
     news = args[1:] if built else args
-    need(1 <= len(news) <= 6 and all(0 < len(a) <= 120 and not a.startswith("-") and not set("<>\n") & set(a) for a in news), "say what is new in one to six lines of at most 120 letters, for players")
+    lines = [a for a in news if not heading(a)]
+    need(1 <= len(lines) <= 6 and all(0 < len(a) <= 120 and not a.startswith("-") for a in lines) and not any(set("<>\n") & set(a) for a in news),
+         "say what is new in one to six lines of at most 120 letters, for players; headings (\"## Heroes\") do not count")
     if built:
         deliver(news)
         return 0

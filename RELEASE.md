@@ -6,7 +6,7 @@ After every finished and tested piece of work the main session runs, on committe
 python Tools/release.py "What is new" "another line, if needed"
 ```
 
-The lines are the patch notes, for players: short, plain, one to six lines of at most 120 letters. The first two also stand in the update notice and the first in the phone's notification. `--check` only looks whether everything is ready, also whether the download address answers from outside. Then push `main` (the script commits `version.json` and the patch notes).
+The lines are the patch notes, for players: short, plain, one to six lines of at most 120 letters. An argument like `"## Heroes"` (or `"## Fight"`, `"## Screens"`) is the heading of the lines behind it and does not count. The first two also stand in the update notice and the first in the phone's notification. `--check` only looks whether everything is ready, also whether the download address answers from outside. Then push `main` (the script commits `version.json` and the patch notes).
 
 ## What happens
 
@@ -73,7 +73,7 @@ As ShinigaCim does (owner, 27 December 2026: "no need encrypt"): the test key of
 
 ## The download server
 
-Ordered by the owner on 27 December 2026. Separate from ShinigaCim: nothing of its server, tunnel or DNS records is touched.
+Setting it all up again on a new PC: [RECOVERY.md](RECOVERY.md). Ordered by the owner on 27 December 2026. Separate from ShinigaCim: nothing of its server, tunnel or DNS records is touched.
 
 | Part | Where |
 | --- | --- |
@@ -81,7 +81,7 @@ Ordered by the owner on 27 December 2026. Separate from ShinigaCim: nothing of i
 | Tunnel `hero-gacha`, a second `cloudflared` | `https://hero.shinigami.id.vn`, settings in `E:\Secrets\HeroGacha\tunnel.yml` |
 | Address with its key of 40 letters | `E:\Secrets\HeroGacha\link.txt`, and inside the APK |
 
-It answers only GET and HEAD, only the note and the files the note names, with ranges; everything else is "not found". Nothing is listed, and no log holds the key. Whoever gets the APK file can read the address in it: it keeps strangers and search engines away and is no real lock. The phones reach it only while this PC is on.
+It answers only GET and HEAD, only the note and the files the note names, with ranges; everything else is "not found". Nothing is listed, and no log holds the key (the tunnel logs fatal errors only: at other levels it writes the whole address beside a broken download). Whoever gets the APK file can read the address in it: it keeps strangers and search engines away and is no real lock. The phones reach it only while this PC is on.
 
 Once, to set it up; the browser asks for one click, on the row `shinigami.id.vn` and then "Authorize":
 
