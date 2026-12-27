@@ -46,3 +46,7 @@ Originals in `D:/AnimeArt/HeroGacha`, copied with robocopy (never `/MIR`) to `I:
 | "Design · Celeste · staff off her face" (`local_85b6ad3b-ec0a-49da-95af-45fa5af60dcd`), from `claude/celeste-model-9471d5` | `claude/angry-moser-adf22d` | `Teams/work/celeste-staff.md` on that branch | `D:\AnimeArt\HeroGacha\work\celeste-staff\` |
 
 The owner's words for it: "Fix staff first". Film render only when Unity is free. After joining, the lead removes log and copy.
+
+## New wish: Lin's run, head down
+
+Owner: "fix lin running motion. head tit down a bit like a boxing master. need to kee head down". Photo (posture example only, never into Git or game): `D:\AnimeArt\HeroGacha\work\lin-run\owner-head-down-2026-12-27.png`. Lin only, chin tucked, eyes on the enemy, no bobbing. Next: worker "Design · Lin · run head down" (proposed, not started; log `Teams/work/lin-run.md`); files to be settled with the Fight lead first. Then picture or film to the owner, READY to the test lead and the main session.
