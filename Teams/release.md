@@ -27,7 +27,10 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | done | Design | `dcbd946` pose pictures | done 01:44 |
 | done | Interface | `6ce20c9`: `touch "buttons and menus"` 113 ok, 0 `WRONG`; logs `Logs\live-e66a22c` | passed 01:46, waits for the team's READY |
 
-The queue is empty. Fight fixes and joins it again.
+| now | Release lead | 1.3 candidate: `a21c741` + fight `0e05687` | checking |
+| next | Fight | `591d483` (class stats), after the 1.3 build | no |
+
+Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
 
 ### The fail of 01:40
 
