@@ -207,7 +207,7 @@ public class Autopilot : MonoBehaviour
             while (Time.time - born < 7 && (gone < 0 || fistGone < 0))
             {
                 float t = Time.time - born; string picture = null;
-                if (step == 0 && t > .12f) { step++; picture = "mark0"; } else if (step == 1 && t >= 1) { step++; picture = "mark1"; part = "fist"; var from = hero.transform.position; var way = (from.x > Fighter.Edge - 5 ? Vector3.left : Vector3.right) * 3.2f; aim = from + way; Fx.Fist(from + Vector3.up * .78f, way, .4f); }
+                if (step == 0 && t > .12f) { step++; picture = "mark0"; } else if (step == 1 && t >= 1) { step++; picture = "mark1"; part = "fist"; var from = hero.transform.position; var way = Vector3.zero; foreach (var w in new[] { 3.2f, -3.2f, 5.5f, -5.5f }) { way = Vector3.right * w; if (Mathf.Abs(from.x + w) < Fighter.Edge - 1 && Away(from + way, struck) > 1.8f) break; } aim = from + way; Fx.Fist(from + Vector3.up * .78f, way, .4f); }
                 else if (step == 2 && fist != 0 && Time.time - fistBorn > .3f) { step++; picture = "mark2"; }
                 yield return Step(picture); if (gone < 0 && !Marks.Find(bolt, out _)) gone = Time.time - born;
                 if (step >= 2 && fist == 0) { int k = Marks.Newest(Marks.Kind.Cracks); if (Marks.Find(k, out var at) && Away(at, aim) < .9f) { fist = k; dent = at; fistBorn = Time.time; } else if (t > 2.6f) break; }
