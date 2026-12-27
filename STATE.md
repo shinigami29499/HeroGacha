@@ -4,8 +4,8 @@ Written by the main session only, kept true all the time. Last change: 27 Decemb
 
 ## Next step
 
-1. `claude/interface-e197ac` (`6e51fab`) is merged into the local `main`, not pushed. Live test on 27 December, 15:42 to 15:49: `touch` 335 ok, 10 WRONG, no exception; `demo`, `combo`, `show` ran through; log in `Logs/live-6e51fab`. One fault is the interface's (`hold less` is not drawn), the others went to the fight lead. Push when they are cured. Commit the four new `.meta` files of Lin's squares with it.
-2. When the Fight team lead reports READY (branch `claude/rules-30db51`): the same. The build log should say `run: ok, from the recording`.
+1. Local `main` (`5db990c`, not pushed) holds both READY branches: interface `f483015` and fight `bf0a3c0` (leaps, cyclone, Fire Dome rule). `Lin Fast Run.fbx` is back in `Assets/Moves`. NOT tested live. Next: wait until no `blender` runs (only 1.4 GB was free), then build AGAIN, because the build ran while Unity was still compiling and did not log `run: ok, from the recording`. Then the four tests. Commit the four `.meta` files of Lin's squares, push when it passes.
+2. Two lines may still be WRONG, the fight lead has them open in `Teams/fight.md`: "one between two who stand firm" and the neck angle of "run of the other heroes".
 3. A test is `bash Tools/live.sh build`, then `touch`, `demo`, `show`, `combo`; the end of `Logs/demo/progress.txt` is `--- end`. After a test that hung, compile or restart Unity first: the editor keeps old values between plays.
 4. Good: push, bring START.md and ASSETS.md up to date with the texts below, then order APK 1.3 from the release lead when both are in. Wrong: the exact lines go to the lead.
 
@@ -19,8 +19,8 @@ Written by the main session only, kept true all the time. Last change: 27 Decemb
 | Team | Session | Branch, folder under `.claude/worktrees/` | State |
 | --- | --- | --- | --- |
 | Main | local_a4b52b19-3a37-4872-af5c-d1177acc397a | `claude/wonderful-jones-648e01` | notes, Lin's squares |
-| Fight | local_7b4b30c7-db77-4216-b75e-dca98d03b760 | `claude/rules-30db51` | do not test `1216751` (leaps stay on the ground); cured in `9a1bae0`, three cyclone checks still wrong. The next READY has this and the Fire Dome rule |
-| Interface | local_1f35bd18-1559-4f19-982d-59e2e6f09ce3 | `claude/interface-e197ac` | cures `hold less`; `5ad3aa1` has the text of the new Fire Dome |
+| Fight | local_7b4b30c7-db77-4216-b75e-dca98d03b760 | `claude/rules-30db51` | READY `bf0a3c0`, merged locally, untested; two check lines open |
+| Interface | local_1f35bd18-1559-4f19-982d-59e2e6f09ce3 | `claude/interface-e197ac` | READY `f483015`, merged locally, untested |
 | Design | local_4f44660a-4681-4433-bb4b-5434ae25ca4d | `claude/lin-art-5c379c`, `claude/celeste-model-9471d5` (`7ce3b72`) | worker local_85b6ad3b-ec0a-49da-95af-45fa5af60dcd keeps the staff off Celeste's face; film only when Unity is free |
 | Release | local_7d82a21d-3bea-4bc0-a823-d90fd629ab12 | `claude/apk-63ff67` | READY `76a894a`: server and tunnel no longer hang on a terminal; waits for the order for 1.3 |
 
@@ -42,7 +42,7 @@ Closed on 27 December, work joined into the leads' branches: Celeste and effects
 
 - START.md: art style since 27 December (thin lines, flat muted colours, light from behind); the art lies in `D:\AnimeArt\HeroGacha` and Google Drive, not in `Storage` (lines 1 to 5 are old). A far blow is a run first: crouch, low run, braking step, hit. The 1 s rest of the passive counter begins when the counter hits, is evaded or is blocked. Dragon Flame pulls enemies within 2.8 m off the ground, slam 2.5 m. Every stun lasts 1.5 s. Sanctuary: 50 % less damage for 5 s. Camera drag (`CamDrag.cs`): one finger moves the view, the automatic camera returns after 2.5 s; stick area `TouchPad.Zone`; check `CamCheck.cs`.
 - ASSETS.md: Lin's four squares, Google Flow, Nano Banana 2.1, from our own cards and prompt, 0 credits, Google's star stays. `Lin Fast Run.fbx`: Mixamo "Fast Run", from the owner, free in games, the raw file is not passed on.
-- `Lin Fast Run.fbx` with its `.meta` waits in `Logs/hold` of the main folder. Put it into `Assets/Moves` together with the merge of `claude/rules-30db51`, not before: older code turns the run by 151 degrees with it. Never in Git.
+- `Assets/Moves/Lin Fast Run.fbx` (Mixamo) lies in the main folder only, never in Git.
 
 ## Good to know
 
