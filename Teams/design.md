@@ -1,6 +1,6 @@
 # Design team (lead note)
 
-Held by: local_4f44660a-4681-4433-bb4b-5434ae25ca4d, since 27 December 2026
+Held by: orca_session_id:385643b8-cb76-454d-81ce-ba9746e3a5b9, since 28 December 2026, from local_4f44660a-4681-4433-bb4b-5434ae25ca4d
 
 
 Celeste is renamed Celestia (owner: "rename: celeste -> celestia"). Write Celestia in prose; file, folder, session and code names stay.
