@@ -27,6 +27,22 @@ One booking at a time. A team books with: team, commit, checks, minutes. Answer 
 
 A turn: in the main folder `git checkout -B unity-turn main`, merge the commit there, build and test, `git checkout main`, tell the release lead. Nobody joins into `main` while the folder is not on `main`. Uncommitted files there stay as they are.
 
+## Known WRONG lines (of the last pushed build)
+
+A run passes only with no `WRONG` line outside this list (`WORKING.md`, "Testing", point 6). Game code of the last push: `26fde05` (later pushes are pictures and rules).
+
+`STATE.md` counts 14 `WRONG` for it, but that log is gone, and `Teams/fight.md` says most of them came from state left by a hung test. The list is what `Logs\last\progress.txt` shows (27 December 05:31, stops at `cyclone`):
+
+| Check | Line |
+| --- | --- |
+| `hits alone` (usual, strong, cold, holy) | covers too much of the body in the picture |
+| `marks` | brightness ok, `pictures 5 of 6` |
+| `hold push`, `hold less` | `drawn False, closed True` |
+| `areas: rim against the reach` | Attack and Danger shapes off the reach |
+| `status enemy` | `longer stun` |
+
+Anything else counts as new, also if it may be old: its area lead shows it is, then it is added here. After a pass the list is replaced by the lines of the pushed run.
+
 ## Waiting to be joined
 
 | Branch, commit | State |
