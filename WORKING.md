@@ -216,6 +216,8 @@ The owner on 27 December 2026: "it is importance for any work to be build and te
 
 `touch` cannot yet run in parts, so run it only when fight code changed.
 
+**Finding what a change touches: Graphify** (owner's yes, 28 December 2026; installed on this PC). In your own folder: `GRAPHIFY_NO_AUTO_REFRESH=1 graphify update .` (about 10 seconds, reads code on this PC, no model, no plan use), then `graphify callers <Name>` or `graphify affected "<file>::<Name>"`. Its folder `graphify-out/` stays out of Git. It does not see scenes, prefabs or shaders, and can miss calls: a help, not proof. Do not run `graphify install` (it adds instructions of its own) and do not let it read documents or pictures (that uses the model) without the owner's yes.
+
 **Test in parallel where nothing is shared** (owner, 27 December 2026: "in case their no limit then test parallel. in this case they should book a testing session. like how realworld ppl book meeting room"): compile and `Tools/sim` any time, all teams at once.
 
 **Book the Unity window like a meeting room.** There is one window on this PC, so one booking at a time. A team books with the release lead: team, commit, checks, minutes needed. The release lead keeps the booking list in `Teams/release.md` (who, from, how long, done), answers with the start time and tells the next one when the window is free. Finished early or running over: say so at once. A booking not used when its turn comes goes to the next.
