@@ -15,7 +15,7 @@ public class Celeste
     /// <summary>Why Sanctuary was used. Asked: the player touched it.</summary>
     public enum Why { None, Hurt, Idle, Struck, Asked }
     /// <summary>Unbroken Vow: the lines (owner), waiting time of each, seconds she cannot be hurt, how far and how long enemies are knocked out. The waiting time is the owner's: 15 s for each line by itself.</summary>
-    public const float VowRest = 15, VowSafe = 1.0f, VowWide = 2.4f, VowPush = 6, VowStun = Defence.Held; public static readonly float[] Lines = { .66f, .33f };
+    public const float VowRest = 15, VowSafe = 1.0f, VowWide = Sizes.Large, VowPush = 6, VowStun = Defence.Held; public static readonly float[] Lines = { .66f, .33f };
     /// <summary>Return to Light (owner, 27 December 2026). Health of the one who comes back. One who stands is healed by MendLeast of the full health at MendFrom of it or more, by more the less there is left, by MendMost at nothing.
     /// Then, for both: the barrier of light (part of the full health it takes, and its seconds; the seconds are ours), and the white light: seconds, part of the full health won each second, seconds from one bit of it to the next.</summary>
     public const float Back = .5f, MendLeast = .30f, MendMost = .60f, MendFrom = .5f, LightBarrier = .5f, LightBarrierTime = 5, BlessTime = 5, BlessMend = .05f, Beat = .5f;

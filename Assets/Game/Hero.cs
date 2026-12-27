@@ -59,12 +59,12 @@ public partial class Hero : Ranked
     /// <summary>How far her Last Ember is awake: 0 at full health, 1 at a fifth of it and below. It counts for blows, skills and the burn she lights, and for every blow, shot and lightning against her; not for shots the dome sends back, nor for burn and poison on her.</summary>
     public float Ember => Kit.Ember(Health / maxHealth); float Wrath => 1 + Kit.EmberMight * Ember;
 
-    const float DomeTime = 1.5f, HealTime = 4, HealRate = 5, SlamWide = 2.5f, SlamStun = Defence.Held, FistStun = Defence.Held;
+    const float DomeTime = 1.5f, HealTime = 4, HealRate = 5, SlamWide = Sizes.Large, SlamStun = Defence.Held, FistStun = Defence.Held;
     // Numbers the skill texts name as well (Glossary.Fact reads them by their names).
     const float DomeStun = Defence.Held;          // stun of whoever strikes the dome
-    const float KnightHeal = 2, WallTime = 6, WallSoak = .5f, WallPart = .5f, WallMore = .8f;          // knight: health for a hit; Dragon Wall: seconds, part of the damage that comes through, part of the damage of the slam, metres it reaches further
+    const float KnightHeal = 2, WallTime = 6, WallSoak = .5f, WallPart = .5f;          // knight: health for a hit; Dragon Wall: seconds, part of the damage that comes through, part of the damage of the slam
     const int Strikes = 5, RainBalls = 10, Sharp = 3, Fans = 3, Fan = 7;          // blows of the hunt; balls of the rain; every so many arrows one is stronger; fans of the storm, arrows of each
-    const float BallWide = 1.2f, RainWide = 1.15f, RainFlight = .42f, SharpTimes = 2;          // fireball and rain: metres; the stronger arrow: times the damage
+    const float BallWide = Sizes.Small, RainWide = Sizes.Small, RainFlight = .42f, SharpTimes = 2;          // fireball and rain: metres; the stronger arrow: times the damage
     const float SongTime = 5, SongHaste = 1.25f, BlessTime = 8, BlessHaste = 1.4f, BlessMight = 1.3f, InnerFire = 1.2f;          // supporter: seconds, times the speed, times the damage, times the mana
     public float Wait { get; private set; } float healing, spark;    // Wait: seconds until skill 2 works again
     public float Power { get; private set; }                         // 0..1, full = the ultimate is ready
@@ -185,7 +185,7 @@ public partial class Hero : Ranked
         if (leap) { Burst(at); return; }
         var hard = Quake; hard.damage *= Might; if (knight) { hard.damage *= WallPart; wallEnd = Time.time + WallTime; Stand(1.6f); Fx.Shield(this, 1.6f); foreach (var h in Team) if (h != this && h.Alive) Fx.Bless(h.transform, 1.4f, 1.2f); }
         foreach (var f in All.ToArray())
-            if (f is Foe && f.Alive && Flat(f.transform.position - at).magnitude < SlamWide + (knight ? WallMore : 0))
+            if (f is Foe && f.Alive && Flat(f.transform.position - at).magnitude < SlamWide)
             {
                 f.Hurt(this, hard, f.Drawn + Vector3.up * .6f); if (!f.Alive) continue;
                 var off = Flat(f.transform.position - at); f.Stagger(off.normalized * Mathf.Lerp(5, 2.2f, off.magnitude / SlamWide), SlamStun);          // whoever stood close is thrown further
