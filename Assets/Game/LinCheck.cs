@@ -104,7 +104,7 @@ public static class LinCheck
         }
         log.WriteLine($"chains, as written: {fists.Count} blows each, {whole:0.00} s, {harm:0} damage; different in blow:{(odd == "" ? " none" : odd)} {Say(odd == "")}");
         bool plain = Hero.Plain; Hero.Plain = true; var got = new (float hit, float end, float harm, Fighter.Impact what, bool ok)[2, 5]; var landed = Fighter.Landed; var met = Fighter.Met;
-        for (int k = 0; k < 2; k++) for (int n = 0; n < 5; n++) for (int tries = 0; tries < 6 && !got[k, n].ok; tries++)
+        for (int k = 0; k < 2; k++) for (int n = 0; n < 5; n++) for (int tries = 0; tries < 16 && !got[k, n].ok; tries++)
         {
             yield return Ready_(1); Hero hero = null; for (int i = 0; i < 400 && !hero; i++) { hero = Hero.Team.Find(h => h.job == Job.Warrior && Free(h)); Nurse(); if (!hero) yield return null; } if (!hero) continue;
             Foe foe = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true, Dizzy: false, Safe: false, Giant: false, Dashing: false, Carried: false, Striking: false } x && x.Unworn) foe = x; if (!foe) { for (int i = 0; i < 40; i++) { Nurse(); yield return null; } continue; }
