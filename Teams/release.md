@@ -15,9 +15,9 @@ The release lead joins the teams' tested work, checks that it runs together, pus
 | Release 1.3, then every finished feature | Release lead | `claude/apk-63ff67` | this note | waits: no run has passed yet |
 | Join this branch (server started by Explorer `76a894a`, notes) into `main` | Release lead | `claude/apk-63ff67` | this note | at the first join |
 
-## 1.3 (28 December, building since 05:33)
+## 1.3 is out (28 December, 05:37)
 
-Owner (05:30): work until 06:00, publish the APK, log, stand by. Build rule: build unless the app is broken or has an obvious bug; minor bugs ship and go back.
+On the Drive (`Latest`, `App versions\1.3 (2026-12-28)`) and on the download route. Phones with 1.2 install it once by hand. Not tried on a phone. Owner (05:30): work until 06:00, publish the APK, log, stand by. Build rule: build unless the app is broken or has an obvious bug; minor bugs ship and go back.
 
 In it: `main` `ed2000f` = `11caecd`'s joins, `touch` in parts `0642bbc`, fight `0e05687`, interface `a21c741`, the `.meta` files. Check: `Logs\live-9b8025d`: 831 ok, 20 `WRONG`, one exception from the check itself (`Autopilot.cs:307`); `demo`, `combo` clean, `show` 224 pictures; screenshots looked right.
 
