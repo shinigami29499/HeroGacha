@@ -53,14 +53,14 @@ public partial class Hero : Ranked
     float Haste => (1 + Faster * Stacks) * (Sung ? SongHaste : 1) * (Blessed ? BlessHaste : 1); float Might => Kit.might * (1 + Stronger * Stacks) * (Blessed ? BlessMight : 1) * Wrath;
     public override float Normal => 9 * Might;                      // the middle of the chain without its last blow
     public override Defence Toughness => Kit.Far ? Defence.HeroAfar : Defence.Hero;
-    protected override float Soak => Kit.soak * (Walled ? WallSoak : 1) * (1 - Kit.EmberGuard * Ember) * (Hallowed ? 1 - Celeste.BlessGuard : 1) * (Sheltered ? 1 - Celeste.SanctuaryGuard : 1);
+    protected override float Soak => Kit.soak * (Walled ? WallSoak : 1) * (1 - Kit.EmberGuard * Ember) * (Sheltered ? 1 - Celeste.SanctuaryGuard : 1);
     /// <summary>How far her Last Ember is awake: 0 at full health, 1 at a fifth of it and below. It counts for blows, skills and the burn she lights, and for every blow, shot and lightning against her; not for shots the dome sends back, nor for burn and poison on her.</summary>
     public float Ember => Kit.Ember(Health / maxHealth); float Wrath => 1 + Kit.EmberMight * Ember;
 
     const float DomeTime = 1.5f, HealTime = 4, HealRate = 5, SlamWide = 3.4f, SlamStun = 2.4f, FistStun = 1.2f;
     // Numbers the skill texts name as well (Glossary.Fact reads them by their names).
     const float DomeStun = 1.6f;          // stun of whoever strikes the dome
-    const float KnightHeal = 2, WallTime = 6, WallSoak = .4f, WallPart = .5f, WallMore = .8f;          // knight: health for a hit; Dragon Wall: seconds, part of the damage that comes through, part of the damage of the slam, metres it reaches further
+    const float KnightHeal = 2, WallTime = 6, WallSoak = .5f, WallPart = .5f, WallMore = .8f;          // knight: health for a hit; Dragon Wall: seconds, part of the damage that comes through, part of the damage of the slam, metres it reaches further
     const int Strikes = 5, RainBalls = 10, Sharp = 3, Fans = 3, Fan = 7;          // blows of the hunt; balls of the rain; every so many arrows one is stronger; fans of the storm, arrows of each
     const float BallWide = 1.2f, RainWide = 1.15f, RainFlight = .42f, SharpTimes = 2;          // fireball and rain: metres; the stronger arrow: times the damage
     const float SongTime = 5, SongHaste = 1.25f, BlessTime = 8, BlessHaste = 1.4f, BlessMight = 1.3f, InnerFire = 1.2f;          // supporter: seconds, times the speed, times the damage, times the mana
@@ -132,7 +132,7 @@ public partial class Hero : Ranked
         if (guard < 0) return false;
         if (move == null) Face(by.transform.position - transform.position); var away = Flat(transform.position - by.transform.position) is { sqrMagnitude: > .01f } back ? back.normalized : -Aim;
         if (move == null) Shove(Vector3.zero, .08f); Fx.Block(point, away, true, this); Fx.Dust(transform.position, away, 5); Shake(.2f, .35f, .28f);
-        by.Stagger((Flat(by.transform.position - transform.position) is { sqrMagnitude: > .01f } off ? off.normalized : -away) * 4.5f, DomeStun); if (move == null) prey = by; if (job != Job.Warrior) open = 1.4f; Blocks++; Texts.Say(this, Texts.Block, Texts.Event); Absorb(s.damage);
+        by.Stagger((Flat(by.transform.position - transform.position) is { sqrMagnitude: > .01f } off ? off.normalized : -away) * 4.5f, DomeStun); if (move == null) prey = by; if (job != Job.Warrior) open = 1.4f; Blocks++; Texts.Say(this, Texts.Block, Texts.Event); Absorb(s.damage * by.Dealt);
         return true;
     }
 
@@ -164,7 +164,7 @@ public partial class Hero : Ranked
     public void Deflect(Fighter by, Vector3 point, Vector3 seen, float damage)
     {
         var away = Flat(transform.position - point).normalized;
-        if (move == null) Shove(Vector3.zero, .07f); Fx.Block(point + seen, away, true, this); Shake(.16f, .4f, .16f); if (move == null) prey = by; if (job != Job.Warrior) open = 1.4f; Deflects++; Texts.Say(this, Texts.Block, Texts.Event); Absorb(damage);
+        if (move == null) Shove(Vector3.zero, .07f); Fx.Block(point + seen, away, true, this); Shake(.16f, .4f, .16f); if (move == null) prey = by; if (job != Job.Warrior) open = 1.4f; Deflects++; Texts.Say(this, Texts.Block, Texts.Event); Absorb(damage * by.Dealt);
     }
 
     protected override void Struck(Strike s)
