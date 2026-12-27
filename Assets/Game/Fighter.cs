@@ -335,7 +335,7 @@ public partial class Fighter : MonoBehaviour
         else if (Alive && stun > 0)
         {
             var first = current == "body" ? Poses.Fold : Poses.Reel;
-            goal = tossed > 0 ? Poses.Flung : swept && hurting > .1f ? Towed() : Dizzy && hurting > .22f ? Sway() : hurting < .13f ? first : Poses.Totter; speed = tossed > 0 ? 18 : hurting < .13f ? 60 : 9;
+            goal = tossed > 0 ? Poses.Flung : Dizzy && hurting > .22f ? Sway() : hurting < .13f ? first : Poses.Totter; speed = tossed > 0 ? 18 : hurting < .13f ? 60 : 9;
         }
         else if (Alive && current == "idle") goal = Pose.Mix(Poses.Guard, Poses.Sink, .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2));
         else if (current == "block") { goal = Shelter; speed = 24; if (goal == Poses.Dome) goal = Circle(goal); }

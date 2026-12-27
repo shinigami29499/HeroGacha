@@ -8,7 +8,7 @@ Three sizes, metres from the middle (`Assets/Game/Sizes.cs`). Every skill with a
 
 | Size | Radius | Used by |
 |---|---|---|
-| Small | 1.4 m | Dragon Flame: pull-up, inner area of the slam. Fireball. Every ball of Rain of Fire |
+| Small | 1.4 m | Dragon Flame: inner area of the slam. Fireball. Every ball of Rain of Fire |
 | Medium | 1.9 m | Sanctuary: throws off when it catches a blow |
 | Large | 2.4 m | Dragon Flame: whole slam. Dragon Wall. Blast of Fire Dome. Unbroken Vow: throws off when it rises |
 
@@ -16,8 +16,9 @@ Not round and so without a size: fan of the counter punch (3 m), giant fist, arr
 
 ## Dragon Flame
 
-1. Pull-up, small area around the place where she starts (owner, 27 December 2026: "fix issue that lin pull up char at end location instead or around her on start"), with its own mark on the ground (six arms that wind inwards). The mark is there from the crouch, before anybody leaves the floor. Whoever is caught hangs in the whirl and is carried along with her leap to the landing (`Cyclone.cs`, `Middle_`). Nobody at the landing is pulled up.
-2. Slam, large area. Inner part (small): most damage, knockdown. Outer part: less damage, thrown away from the middle. Whoever was carried along comes down in the inner part.
+No pull and no swirl before the impact: nobody is lifted, carried or stunned on leaping (owner, 28 December 2026: "remove the swirling and pull up effect"). The mark of the slam is there from the start of the leap.
+
+Slam, large area. Inner part (small): most damage, knockdown. Outer part: less damage, thrown away from the middle.
 
 ## Celestia
 

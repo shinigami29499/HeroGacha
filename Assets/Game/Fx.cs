@@ -80,7 +80,7 @@ public class Fx : MonoBehaviour
         var cs = crosses.sizeOverLifetime; cs.enabled = true; cs.size = new ParticleSystem.MinMaxCurve(1, new AnimationCurve(new Keyframe(0, 0, 0, 12), new Keyframe(.18f, 1.15f), new Keyframe(.6f, 1), new Keyframe(1, 0)));
         var cr = crosses.GetComponent<ParticleSystemRenderer>(); cr.renderMode = ParticleSystemRenderMode.Mesh; cr.mesh = Cross(); cr.sharedMaterial = glow; cr.alignment = ParticleSystemRenderSpace.View; crosses.Play();
 
-        dust = Balls("Dust", puff, 90); blast = Balls("Blast", fire, 80); smoke = Balls("Smoke", fume, 110); var swell = smoke.sizeOverLifetime; swell.size = new ParticleSystem.MinMaxCurve(1, new AnimationCurve(new Keyframe(0, .35f, 0, 3), new Keyframe(.35f, .9f), new Keyframe(1, 1.35f))); plates = Forge.Plates(); fist = Forge.Fist(); slowTo = 1; slowLeft = 0; Paused = false; gameObject.AddComponent<Blaze>().skin = flame; gameObject.AddComponent<Whirl>();
+        dust = Balls("Dust", puff, 90); blast = Balls("Blast", fire, 80); smoke = Balls("Smoke", fume, 110); var swell = smoke.sizeOverLifetime; swell.size = new ParticleSystem.MinMaxCurve(1, new AnimationCurve(new Keyframe(0, .35f, 0, 3), new Keyframe(.35f, .9f), new Keyframe(1, 1.35f))); plates = Forge.Plates(); fist = Forge.Fist(); slowTo = 1; slowLeft = 0; Paused = false; gameObject.AddComponent<Blaze>().skin = flame;
         bowl = Turned(48, 14, t => new Vector2(Mathf.Cos(t * Mathf.PI * .5f), Mathf.Sin(t * Mathf.PI * .5f))); flash = Quad(); star = Star(); pyre = Turned(32, 14, t => new Vector2(.66f * Mathf.Sin(Mathf.PI * Mathf.Pow(t, .42f)) * (1 - .45f * t), t * 2.7f));          // a closed drop, so no ring is seen from above
         plane = new Mesh { vertices = new[] { new Vector3(-.5f, -.5f), new Vector3(-.5f, .5f), new Vector3(.5f, .5f), new Vector3(.5f, -.5f) }, triangles = new[] { 0, 1, 2, 0, 2, 3 }, bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f) };
         Crater.Begin(gameObject, crater); Marks.Begin(gameObject, crater); if (surge) roll = Roller(); Hitmarks.Begin(gameObject);
@@ -274,19 +274,6 @@ public class Fx : MonoBehaviour
             for (int i = 0; i < 6; i++) Blaze.Spiral(foot, high * up, wide * (.9f + a), wide * (.45f + .9f * a), wide * .25f, i * 1.047f + t * 8, .75f, wide * .62f, 1, 1, own + i * 5, Mathf.InverseLerp(.55f, 1, a), cold, Mathf.Min(.95f, low));
             yield return null;
         }
-    }
-
-    /// <summary>The whirl of fire that draws everything within range to a place (Whirl.cs). Call it once a picture: at: its middle on the flat floor, may move; u: 0 when the leap begins .. 1 at the impact. It ends by itself when the calls stop.</summary>
-    public static void Cyclone(Fighter who, Vector3 at, float range, float u) { if (one) Whirl.Go(who, at, range, u); }
-    public const float CycloneTurn = Whirl.Way;
-
-    /// <summary>One ember, now and then a stone or a breath of dust, from the edge of a whirl on its way in.</summary>
-    public static void Indraw(Vector3 mid, float far, float turn)
-    {
-        if (!one) return; float a = Random.Range(0, 6.283f), r = far * Random.Range(.55f, 1), kind = Random.value; var d = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); var way = (-d * .75f + new Vector3(-d.z, 0, d.x) * (turn * .85f)) * (far * Random.Range(1.1f, 1.6f));
-        if (kind < .55f) one.embers.Emit(new ParticleSystem.EmitParams { position = mid + d * r + Vector3.up * Random.Range(.05f, .5f), velocity = way * 1.4f + Vector3.up * .3f, startSize = Random.Range(.025f, .060f), startLifetime = Random.Range(.35f, .65f), startColor = Color.Lerp(Color.red, Warm(Color.red), Random.value) }, 1);
-        else if (kind < .75f) one.rocks.Emit(new ParticleSystem.EmitParams { position = mid + d * r + Vector3.up * .06f, velocity = way * .9f + Vector3.up * Random.Range(1.2f, 2.4f), startSize = Random.Range(.04f, .09f), startLifetime = Random.Range(.30f, .45f), startColor = Warm(Color.red), rotation3D = Random.insideUnitSphere * 360, angularVelocity3D = Random.insideUnitSphere * 700 }, 1);
-        else Roll(one.dust, mid + d * r + Vector3.up * .05f, way * .6f, 2, .075f, new Color(.50f, .43f, .43f), .5f);
     }
 
     /// <summary>The slam of the dragon. Its weight comes from the order: everything holds for a blink, the floor gives way to a crater, dust rolls outwards low over the ground, stones fly and fall, then a pillar of fire with the dragon around it rises and settles, three small ones at the rim, smoke, loose tongues.
