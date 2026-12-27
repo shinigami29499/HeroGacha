@@ -3,10 +3,11 @@
 Test lead: merges READY branches into the main folder, builds and tests in the Unity window, pushes `main` after a pass, keeps `START.md` and `ASSETS.md` up to date. Writes no game code. `STATE.md` belongs to the main session.
 
 - **Task:** "test and ship what is merged" (from the main session, 27 December 2026)
-- **Status:** working, since 27 December 2026, about 22:15
+- **Status:** working, since 27 December 2026, 22:25
 - **Plan:** 1. log [x] 2. `live.sh build` [x] 3. `touch` [x], `demo`, `combo`, `show` 4. second `touch` 5. if pass: commit Lin's four `.meta`, push, notes, push 6. tell Celestia worker and design lead that Blender is free, report
-- **Result:** tested `main` at `64d09d6` (later commits on `main` are notes only). `touch` ran to the end, 0 exceptions, **8 WRONG lines, some new: FAIL so far, not pushed.** Lines below.
-- **Next step:** wait for `demo`, then `live.sh stop`, `combo`, `show`, and `touch` once more to see which lines come back. Send the result to the fight lead.
+- **Result:** `64d09d6`: `touch` 8 WRONG lines (some new), `demo`, `combo`, `show` clean, not pushed. `76573f3` merged locally as `a07e605`, under test.
+
+- **Next step:** wait for `touch` of `a07e605`, then `demo`, `combo`, `show`; compare WRONG lines with `Logs\live-64d09d6\touch.txt` and `live-6e51fab\touch.txt`.
 
 Pass: builds, all four run to the end, no exception, no new WRONG line. Fail: exact lines to the area lead, no push.
 
@@ -37,3 +38,5 @@ Cured: between two who stand firm, neck of the other heroes, Gentle Flame, marks
 - about 21:50 Unity ended with the restart of the main session, during `touch`. No crash in the log (`Logs/editor-ended-2150.log`).
 - 22:00 Unity started again by the test lead, `refresh` and `build` ok, `touch` started again. Unity left `Assets/_Recovery/` behind (not committed, not deleted).
 - 22:09 `touch` ended: 8 WRONG lines, 0 exceptions. Sent to the fight lead. `demo` started.
+- 22:22 `demo` and `combo` of `64d09d6`: 0 WRONG, 0 exceptions. 22:23 `show` done. (First `demo` start did not run: play mode had not stopped. After `live.sh stop`, wait for `playing False` before the next test.)
+- 22:23 merged `76573f3` into the main folder (`a07e605`, not pushed), compiled without errors, build ok, `touch` started.
