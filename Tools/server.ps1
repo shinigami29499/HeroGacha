@@ -68,7 +68,11 @@ switch ($Do) {
             }
             Move-Item $made $Cert
         }
-        if (-not (Test-Path $Credentials)) { Invoke-Tunnel create --credentials-file $Credentials $Name }
+        if (-not (Test-Path $Credentials)) {
+            # A new PC, and the tunnel is there from before: only its file is fetched again (RECOVERY.md).
+            if ("$(Invoke-Tunnel list --name $Name --output json)" -match '"id"') { Invoke-Tunnel token --cred-file $Credentials $Name }
+            else { Invoke-Tunnel create --credentials-file $Credentials $Name }
+        }
         # Refuses a name that exists already: no record of the domain is ever changed.
         if (-not (Test-Path $Config)) {
             Invoke-Tunnel route dns $Name $HostName

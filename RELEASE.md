@@ -73,7 +73,7 @@ As ShinigaCim does (owner, 27 December 2026: "no need encrypt"): the test key of
 
 ## The download server
 
-Ordered by the owner on 27 December 2026. Separate from ShinigaCim: nothing of its server, tunnel or DNS records is touched.
+Setting it all up again on a new PC: [RECOVERY.md](RECOVERY.md). Ordered by the owner on 27 December 2026. Separate from ShinigaCim: nothing of its server, tunnel or DNS records is touched.
 
 | Part | Where |
 | --- | --- |
