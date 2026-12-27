@@ -88,3 +88,4 @@ In code: `Slab.Round` cuts the corner, `Slab.Capsule` keeps it round. A new long
 - Both worker branches joined (09c0a52), compiles (`Tools/compile.sh`), `Tools/comments.py` clean. `help.txt` not yet readable by `HudHelp.cs` (old format).
 - New rules: members test each other; Unity turns booked with the release lead; READY goes to the release lead; members are opened without asking the owner.
 - 1.3 patch note lines from the words worker: in its READY (`claude/beautiful-kapitsa-fcae73`, 11024c5).
+- Owner chose the help book layout (28 December 2026): "A but only 1 col". Sent to the pages worker (chapters left, one column of cards, scroll).
