@@ -54,24 +54,28 @@ public abstract partial class Ranked
     public static System.Action<Ranked, Ranked> Set_;
     /// <summary>For the checks: a warrior has broken up a dash.</summary>
     public static System.Action<Ranked, Ranked> Stopped;
-    /// <summary>For the checks: nobody who fights from afar and could be chosen has clearly less health than this one.</summary>
-    public bool Fits(Ranked goal) { bool any = false; foreach (var f in All) if (Foe_(f, out var r) && r.Far && !Shuns_(r)) { any = true; if (goal.Far && r.Health + Stays < goal.Health - .1f) return false; } return goal.Far || !any; }
+    /// <summary>For the checks: nobody who fights from afar and could be chosen comes before this one: at a longer range, or at the same one with clearly less health.</summary>
+    public bool Fits(Ranked goal) { bool any = false; foreach (var f in All) if (Foe_(f, out var r) && r.Far && !Shuns_(r)) { any = true; if (goal.Far && (Later(r) < Later(goal) || Later(r) == Later(goal) && r.Health + Stays < goal.Health - .1f)) return false; } return goal.Far || !any; }
 
     // ---------------------------------------------------------------- one target
 
-    /// <summary>Whom a warrior or an assassin fights by the new rules, or null: then as before. Locked: one of those it is locked with, for the warrior an assassin first and then the nearest, for the assassin who fights from afar first and then the weakest. A free assassin: the weakest of those who fight from afar.</summary>
+    /// <summary>The order in which an assassin takes them: long range, then med range, then whoever fights hand to hand (owner, 28 December 2026). Among equals the weakest.</summary>
+    static int Later(Ranked r) => Kit.Of(r.Class).Stat.band switch { Band.Long => 0, Band.Med => 1, _ => 2 };
+    const float Order = 1e5f;          // more than any health, so the range counts first
+
+    /// <summary>Whom a warrior or an assassin fights by the new rules, or null: then as before. Locked: one of those it is locked with, for the warrior an assassin first and then the nearest, for the assassin long range before med range before hand to hand, then the weakest. A free assassin: the weakest of those at long range, if there is none at med range.</summary>
     protected Ranked First()
     {
         bool hunts = Class == Job.Assassin; if (!hunts && Class != Job.Warrior) return null; Ranked best = null; float least = 1e9f;
         foreach (var f in All)
         {
             if (!Foe_(f, out var r) || !Bound(r) || Shuns_(r)) continue;
-            float v = hunts ? (r.Far ? 0 : 1000) + r.Health - (r == Against ? Stays : 0) : (r.Class == Job.Assassin ? 0 : 1000) + Flat(r.transform.position - transform.position).magnitude - (r == Against ? Kept : 0); if (v < least) { least = v; best = r; }
+            float v = hunts ? Later(r) * Order + r.Health - (r == Against ? Stays : 0) : (r.Class == Job.Assassin ? 0 : 1000) + Flat(r.transform.position - transform.position).magnitude - (r == Against ? Kept : 0); if (v < least) { least = v; best = r; }
         }
         return best || !hunts ? best : Weakest();
     }
-    /// <summary>The enemy from afar with the least health, not one this assassin was just driven off from. Null: there is none.</summary>
-    Ranked Weakest() { Ranked best = null; float least = 1e9f; foreach (var f in All) if (Foe_(f, out var r) && r.Far && !Shuns_(r)) { float v = r.Health - (r == Against ? Stays : 0); if (v < least) { least = v; best = r; } } return best; }
+    /// <summary>The enemy from afar with the least health, long range before med range, not one this assassin was just driven off from. Null: there is none.</summary>
+    Ranked Weakest() { Ranked best = null; float least = 1e9f; foreach (var f in All) if (Foe_(f, out var r) && r.Far && !Shuns_(r)) { float v = Later(r) * Order + r.Health - (r == Against ? Stays : 0); if (v < least) { least = v; best = r; } } return best; }
 
     // ---------------------------------------------------------------- the dash to it
 

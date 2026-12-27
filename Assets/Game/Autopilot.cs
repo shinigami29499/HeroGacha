@@ -343,9 +343,9 @@ public class Autopilot : MonoBehaviour
         {
             bool One(Fighter who, Texts.Kind kind, int much) { int c = 0; foreach (var s in seen) if (s.who == who && s.kind == kind && s.much == much) c++; return c == 1; }
             Vector3 At(Fighter f) => f.transform.position + Vector3.up * .7f; Fighter.Strike Of(float d, bool lucky = false, Texts.Kind kind = Texts.Kind.Plain) => new() { damage = d, push = 1, critical = lucky, kind = kind };
-            seen.Clear(); hero.Leave(.6f); foe.Take(hero, Of(23), At(foe)); second.Take(hero, Of(37, true), At(second)); foe.Cleanse(); hero.Take(foe, Of(11 / hero.Open), At(hero)); log.WriteLine($"texts, usual {Say(One(foe, Texts.Kind.Plain, 23))}, critical {Say(One(second, Texts.Kind.Critical, 37))}, damage to a hero {Say(One(hero, Texts.Kind.Hurt, 11))}");
+            seen.Clear(); hero.Leave(.6f); foe.Take(hero, Of(23 / foe.Open), At(foe)); second.Take(hero, Of(37 / second.Open, true), At(second)); foe.Cleanse(); hero.Take(foe, Of(11 / hero.Open), At(hero)); log.WriteLine($"texts, usual {Say(One(foe, Texts.Kind.Plain, 23))}, critical {Say(One(second, Texts.Kind.Critical, 37))}, damage to a hero {Say(One(hero, Texts.Kind.Hurt, 11))}");
             bool plain = Hero.Plain; Hero.Plain = true; yield return Pass(.2f); yield return shot("text0"); yield return Pass(.4f); seen.Clear(); if (hero.Alive)          // Plain: no Third Light of Celeste in between
-                { hero.Leave(.5f); hero.Heal(17); } if (foe) foe.Take(hero, Of(13, false, Texts.Kind.Holy), At(foe)); bool holy = One(foe, Texts.Kind.Holy, 13); yield return Pass(.7f); Hero.Plain = plain; var got = Got(hero, Texts.Kind.Heal); log.WriteLine($"texts, holy {Say(holy)}, healing {got.sum} in {got.count} numbers {(hero.Alive ? Say(got.count == 1 && got.sum >= 17) : "not judged, the hero fell")}");
+                { hero.Leave(.5f); hero.Heal(17); } if (foe) foe.Take(hero, Of(13 / foe.Open, false, Texts.Kind.Holy), At(foe)); bool holy = One(foe, Texts.Kind.Holy, 13); yield return Pass(.7f); Hero.Plain = plain; var got = Got(hero, Texts.Kind.Heal); log.WriteLine($"texts, holy {Say(holy)}, healing {got.sum} in {got.count} numbers {(hero.Alive ? Say(got.count == 1 && got.sum >= 17) : "not judged, the hero fell")}");
         }
         // Burn and poison: one word, one number a second, all of the damage.
         for (int n = 0; n < 4; n++)
@@ -505,13 +505,13 @@ public class Autopilot : MonoBehaviour
         // The fight itself.
         var watch = new System.Collections.Generic.Dictionary<Ranked, Eye>(); var sums = new Eye[] { new(), new() }; int through = 0, broken = 0, freed = 0, left = 0, chances = 0, taken = 0, hands = 0; float weak = 0, mended = 0, due = 0, wrong = 0, next = 0;
         Ranked.Ended = (who, by) => { if (who is Foe) if (by) broken++; else through++; }; Ranked.Freed = (_, _) => freed++;
-        Fighter.Met = (x, _, _, s) => { if (x is not Foe || s.name != "hit3" || s.basic || s.critical) return; foreach (var h in Hero.Team) if (Judged.It(h) && h.ByHand && h.Striking | h.Close && Gap(h, x) < 2.4f) { hands++; weak = Mathf.Max(weak, s.damage / (h.Kit.shot * h.Strong(new Fighter.Strike { damage = 1 }).damage)); break; } };
+        Fighter.Met = (x, _, _, s) => { if (x is not Foe || s.name != "hit3" || s.basic || s.critical) return; foreach (var h in Hero.Team) if (Judged.It(h) && h.ByHand && h.Striking | h.Close && Gap(h, x) < 2.4f) { hands++; weak = Mathf.Max(weak, s.damage / (h.Kit.shot * h.Boost)); break; } };
         bool hurt = false; void Mended(float much) { if (much < .5f && hurt) mended += much; } void Other(float much) { if (much < .5f) wrong += much; } var mage = Hero.Team.Find(h => h.job == Job.Mage); healer.Got += Mended; mage.Got += Other;
         float start = Time.time, real = Time.realtimeSinceStartup; int fight = Arena.Round;
         const float Calm = 28, All = 50;          // seconds: an ordinary fight in which everything is measured, then only dashes
         while (Time.time - start < All && Time.realtimeSinceStartup - real < 66 && !Hero.Beaten)
         {
-            Nurse(false); float had = healer.Health; bool stood = healer.Alive && !healer.Stunned; hurt = stood && had < healer.maxHealth - 1; yield return null; float dt = Time.deltaTime; if (!Arena.Fighting) { watch.Clear(); next = Time.time + 3; continue; } if (hurt && healer.Alive && !healer.Stunned) due += healer.maxHealth * healer.Kit.mend * dt;
+            Nurse(false); float had = healer.Health; bool stood = healer.Alive && !healer.Stunned; hurt = stood && had < healer.maxHealth - 1; yield return null; float dt = Time.deltaTime; if (!Arena.Fighting) { watch.Clear(); next = Time.time + 3; continue; } if (hurt && healer.Alive && !healer.Stunned) due += healer.maxHealth * healer.Kit.mend * healer.Kit.healing * dt;
             bool dashes = Time.time - start > Calm;
             // Afterwards the assassin of the enemies dashes once more, from its own side, when the warrior has nobody to fight.
             if (dashes && Time.time > next && warrior.Alive && !warrior.Stunned && !warrior.Duel) foreach (var f in Fighter.All) if (f is Foe { Alive: true, Stunned: false, Dashing: false, Striking: false, job: Job.Assassin } a) { next = Time.time + 1.2f; float front = -99; foreach (var h in Hero.Team) if (h.Alive && !h.Far) front = Mathf.Max(front, h.transform.position.x); a.Leave(1); a.Put(new Vector3(Mathf.Min(front + 2.6f, Fighter.Edge), 0, .3f)); a.Eager = true; break; }
@@ -882,7 +882,7 @@ public class Autopilot : MonoBehaviour
         foreach (float life in new[] { 1, .6f, .2f })
         {
             if (!hero.Alive || !foe || !foe.Alive) { log.WriteLine($"ember at {life * 100:0} %: somebody fell, not tried"); continue; }
-            float awake = Mathf.Clamp01((1 - life) / (1 - Kit.EmberFull)), give = 4 * k.might * (1 + Hero.Stronger * hero.Stacks) * (1 + Kit.EmberMight * awake), take = 10 * k.soak * (1 - Kit.EmberGuard * awake), due; hero.Leave(life);
+            float awake = Mathf.Clamp01((1 - life) / (1 - Kit.EmberFull)), give = 4 * k.might * (1 + Hero.Stronger * hero.Stacks) * (1 + Kit.EmberMight * awake) * foe.Open, take = 10 * k.soak * (1 - Kit.EmberGuard * awake), due; hero.Leave(life);
             float a = foe.Health, own = hero.Health; foe.Take(hero, hero.Strong(new Fighter.Strike { damage = 4, push = 1 }), foe.transform.position + Vector3.up * .7f); float gave = a - foe.Health, drunk = hero.Health - own; due = gave * Kit.EmberLeech * awake;
             hero.Leave(life); own = hero.Health; foe.Cleanse(); hero.Take(foe, new Fighter.Strike { damage = 10, push = 1 }, hero.transform.position + Vector3.up * .7f); float took = own - hero.Health; hero.Leave(life);
             log.WriteLine($"ember at {life * 100:0} % health, {hero.Stacks} stacks after the blow: dealt {gave:0.00} of {give:0.00} {(Mathf.Abs(gave - give) < .02f ? "ok" : "WRONG")}, taken {took:0.00} of {take:0.00} {(Mathf.Abs(took - take) < .02f ? "ok" : "WRONG")}, life steal {drunk:0.000} of {due:0.000}, {(gave > 0 ? drunk / gave * 100 : 0):0} % of the damage {(Mathf.Abs(drunk - due) < .01f && (life < 1 || drunk == 0) ? "ok" : "WRONG")}"); for (int i = 0; i < 30; i++) yield return null;

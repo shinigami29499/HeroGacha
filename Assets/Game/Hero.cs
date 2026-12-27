@@ -52,10 +52,13 @@ public partial class Hero : Ranked
     // What supporters give to everybody: until when it lasts.
     static float songEnd, blessEnd, wallEnd;
     public static bool Sung => Time.time < songEnd; public static bool Blessed => Time.time < blessEnd; public static bool Walled => Time.time < wallEnd;
-    float Haste => (1 + Faster * Stacks) * (Sung ? SongHaste : 1) * (Blessed ? BlessHaste : 1); float Might => Kit.might * (1 + Stronger * Stacks) * (Blessed ? BlessMight : 1) * Wrath;
-    public override float Normal => 9 * Might;                      // the middle of the chain without its last blow
+    float Haste => (1 + Faster * Stacks) * (Sung ? SongHaste : 1) * (Blessed ? BlessHaste : 1); float Might => Kit.might * Boost;          // Might: of a skill
+    /// <summary>What stacks, Dragon Blessing and Last Ember add to every blow, the plain attack and skills alike.</summary>
+    public float Boost => (1 + Stronger * Stacks) * (Blessed ? BlessMight : 1) * Wrath;
+    public override float Normal => 9 * Might;                      // the measure for skills: how hard their damage counts against a defence (the plain attack says so itself, Basic and Missile)
     public override Defence Toughness => Kit.Far ? Defence.HeroAfar : Defence.Hero;
-    protected override float Soak => Kit.soak * (Walled ? WallSoak : 1) * (1 - Kit.EmberGuard * Ember) * (Sheltered ? 1 - Celeste.SanctuaryGuard : 1);
+    protected override float Soak => (Walled ? WallSoak : 1) * (1 - Kit.EmberGuard * Ember) * (Sheltered ? 1 - Celeste.SanctuaryGuard : 1);
+    protected override float Armor => Kit.defense; protected override float Pierce => Kit.pierce;
     /// <summary>How far her Last Ember is awake: 0 at full health, 1 at a fifth of it and below. It counts for blows, skills and the burn she lights, and for every blow, shot and lightning against her; not for shots the dome sends back, nor for burn and poison on her.</summary>
     public float Ember => Kit.Ember(Health / maxHealth); float Wrath => 1 + Kit.EmberMight * Ember;
 
@@ -132,7 +135,8 @@ public partial class Hero : Ranked
         if (Waits) { if (Meet_(by, point, s.shot)) return true; }
         else if (guard < 0 && !Plain && !casting && !Stunned)
         {
-            float luck = Random.value; if (luck < Kit.evade) { Slip(by, s.shot); return true; } if (job == Job.Warrior && luck < Kit.evade + BlockChance) { Brace(by, point, s.shot); return true; }
+            float luck = Random.value; if (luck < Kit.evade) { Slip(by, s.shot); return true; }
+            if (luck < Kit.evade + Kit.block) { if (Stats.Blocked > 0) Spend(s.damage * by.Dealt * Open * Stats.Blocked); Brace(by, point, s.shot); return true; }
             if (!Can(Kit.Active)) { }
             else if (Wait <= 0 && Kit.second == Kit.Second.Slip) { Wait = Kit.rest; Slip(by, s.shot); return true; }
             else if (Wait <= 0 && Kit.second == Kit.Second.Dome) Raise(by);
@@ -221,17 +225,20 @@ public partial class Hero : Ranked
         var from = transform.position + Aim * .55f + Vector3.up * .85f;
         switch (job)
         {
-            case Job.Mage: StartCoroutine(Bolt(foe, from, 8.5f, .30f, Kit.shot, BallWide, BallStacks)); break;
-            case Job.Ranger: StartCoroutine(Bolt(foe, from, 15, shots % Sharp == 0 ? .19f : .13f, Kit.shot * (shots % Sharp == 0 ? SharpTimes : 1), 0, 0)); break;
+            case Job.Mage: StartCoroutine(Bolt(foe, from, 8.5f, .30f, 1, BallWide, BallStacks)); break;
+            case Job.Ranger: StartCoroutine(Bolt(foe, from, 15, shots % Sharp == 0 ? .19f : .13f, shots % Sharp == 0 ? SharpTimes : 1, 0, 0)); break;
             case Job.Healer: Shine(foe); break;
-            default: StartCoroutine(Bolt(foe, from, 9.5f, .16f, Kit.shot, 0, 0)); break;
+            default: StartCoroutine(Bolt(foe, from, 9.5f, .16f, 1, 0, 0)); break;
         }
     }
 
+    /// <summary>A plain shot, so many times as strong as a usual one. Its damage follows the attack of the class, not the strength of its skills.</summary>
+    Strike Missile(float times) => new() { damage = Kit.shot * times * Boost, force = Kit.impact * times / 9, freeze = .05f, push = 1.6f };
+
     /// <summary>A ball of fire flies after its target. wide: it bursts and hits everybody so near; burn: stacks of burn for the target.</summary>
-    IEnumerator Bolt(Fighter foe, Vector3 at, float speed, float size, float damage, float wide, int burn)
+    IEnumerator Bolt(Fighter foe, Vector3 at, float speed, float size, float times, float wide, int burn)
     {
-        var way = Aim; var s = Strong(new Strike { damage = damage, freeze = .05f, push = wide > 0 ? 3 : 1.6f, weight = 0 }); float own = Random.Range(0, 50f); var ride = Shift;          // ride: the flight begins and ends where the two are seen
+        var way = Aim; var s = Missile(times); if (wide > 0) s.push = 3; float own = Random.Range(0, 50f); var ride = Shift;          // ride: the flight begins and ends where the two are seen
         for (float t = 0; t < 1.6f; t += Time.deltaTime)
         {
             if (foe && foe.Alive) way = (foe.transform.position + Vector3.up * .7f - at).normalized; else { way = (way + Vector3.down * (2.5f * Time.deltaTime)).normalized; if (at.y < .08f) { Fx.Land(at, Tone, size); yield break; } }          // its target has fallen: it comes down
@@ -432,7 +439,7 @@ public partial class Hero : Ranked
         open -= dt; next -= dt; Wait = Mathf.Max(0, Wait - dt);
         if (!casting && Foe.Left > 0) Power = Mathf.Min(1, Power + dt / Kit.charge * (Team.Any(h => h.job == Job.Supporter && h.Alive) ? InnerFire : 1));
         if ((fresh -= dt) < 0) Stacks = 0;
-        if (Kit.mend > 0) Heal(maxHealth * Kit.mend * dt);
+        if (Kit.mend > 0) Heal(maxHealth * Kit.mend * Kit.healing * dt);
         if (healing > 0 && Alive && guard < 0) { bool hurt = Health < maxHealth - 1; if (healing >= HealTime && hurt) Fx.Cure(transform); healing -= dt; Heal(HealRate * dt); if (hurt && (spark -= dt) < 0) { spark = .22f; Fx.Mend(Drawn, .8f); } }          // it begins when the dome falls, or nobody would see it
         if (!Alive)
         {
@@ -509,18 +516,18 @@ public partial class Hero : Ranked
         if (roll > 0 || free && move != null) return;          // the skill has begun a move of its own
         if (Kit.Far && Close)
         {
-            if (foe && next <= 0 && far < 2.2f && (led ? free : away_ <= 0)) { next = Pause(); since = 0; away_ = Escape; var blow = Walking ? StaffPush : Hand; blow.damage = Kit.shot * Weak; Attack(blow, foe); ByHand = true; Gleam(); return; }
+            if (foe && next <= 0 && far < 2.2f && (led ? free : away_ <= 0)) { next = Pause(); since = 0; away_ = Escape; var blow = Walking ? StaffPush : Hand; blow.damage = Kit.shot * Weak; blow.force = Kit.impact * Weak / 9; Attack(blow, foe, Boost); ByHand = true; Gleam(); return; }
         }
         else if (foe && !answering && next <= 0 && Kit.Far && far < Kit.reach && !led && (since > 2.2f || Walking || !Pressed)) { next = Pause(); since = 0; Attack(NextShot(), foe); return; }          // with somebody at her heels she runs first, but not for ever
         if (foe && !alert && !answering && next <= 0 && breath <= 0 && !Kit.Far && (!led || free && far < 1.6f))
         {
             bool leaps = able && free && job == Job.Warrior && Springs(far); if (leaps) Sprung();          // the short dash to a new target
             // This dash and the end of a long run are a flying knee, otherwise the next blow of the chain follows.
-            if (leaps && far > 1.5f || (!Waits || knee) && free && running > .30f && far < 3.1f && far > 1.5f) { chain = 0; Either(); Flights++; running = 0; next = Pause(); Attack(Flying, foe); return; }
+            if (leaps && far > 1.5f || (!Waits || knee) && free && running > .30f && far < 3.1f && far > 1.5f) { chain = 0; Either(); Flights++; running = 0; next = Pause(); Basic(Flying, foe); return; }
             if (far < 2.35f || leaps)
             {
                 if (idle > 1.2f) chain = 0; else if (++chain >= Combo.Length) { chain = 0; if (drill > 0) kicks = !kicks; } if (chain == 0) Either();
-                running = 0; next = Pause(); Attack((kicks ? Kicks : Combo)[chain], foe);
+                running = 0; next = Pause(); Basic((kicks ? Kicks : Combo)[chain], foe);
                 // After a chain, now and then in the middle of it, both step around each other before it goes on.
                 if (!Plain && !Waits && Foe.Left > 0 && !thrower) breath = chain == Combo.Length - 1 ? Random.Range(.7f, 1.15f) : chain == 1 && Random.value < .4f ? Random.Range(.35f, .6f) : 0; return;
             }
@@ -566,25 +573,29 @@ public partial class Hero : Ranked
     public void Show(int n)
     {
         var s = n < Combo.Length ? Combo[n] : n switch { 6 or 7 => FistBlow, 8 => Flying, 9 => Kicks[3], 10 => Kicks[2], _ => Slam };
-        Cancel(); if (s.art == Art.Slam) Cast(null); else Attack(s);
+        Cancel(); if (s.art == Art.Slam) Cast(null); else if (s.basic) Basic(s); else Attack(s);
     }
 
     /// <summary>Only for checks: one blow of one of the two chains, without stacks, and no other blow of hers for a moment.</summary>
-    public void Try(bool kicks, int n, Fighter at) { Stacks = 0; Cancel(); Attack((kicks ? Kicks : Combo)[n], at); next = 1.4f; }
+    public void Try(bool kicks, int n, Fighter at) { Stacks = 0; Cancel(); Basic((kicks ? Kicks : Combo)[n], at); next = 1.4f; }
 
     /// <summary>A chance to strike back makes her smile.</summary>
     public override Mind Feels => CanCounter && move == null && !Stunned ? Mind.Sly : base.Feels;
 
     protected override void Caught() => next = Mathf.Min(next, .2f);
 
-    void Attack(Strike s, Fighter at = null)
+    /// <summary>A blow of the plain attack: its damage follows the attack of the class (Kit.blow), not the strength of its skills. Against a defence it counts by the damage it was made with, so a class that hits harder or softer does not stun more or less.</summary>
+    void Basic(Strike s, Fighter at = null) { s.force = s.damage / 9; Attack(s, at, Kit.blow * Boost); }
+
+    /// <summary>strength: what the damage is multiplied with; 0: as a skill (Might).</summary>
+    void Attack(Strike s, Fighter at = null, float strength = 0)
     {
         if (!Has(s.name)) s.name = "hit3";
         idle = 0; ByHand = false;
         var foe = at ? at : Nearest(3.6f);
         target = s.stay && s.art != Art.Bolt ? null : foe;
         if (foe) { var to = Flat(foe.transform.position - transform.position); Face(to); if (!s.stay) s.step = Mathf.Clamp(to.magnitude - Reach(s) - .22f, -.55f, at ? 4.5f : 2.6f); }        // too near: slide back a little
-        s.damage *= Might;
+        s.damage *= strength > 0 ? strength : Might;
         if (s.hop > .3f && s.art == Art.None && foe && !s.stay) s.windup = Mathf.Clamp(.36f + .07f * s.step, .45f, .6f);          // the flying knee is seen on its way
         if (s.art is not (Art.Slam or Art.Call)) { s.windup /= Haste; s.hold /= Haste; s.recover /= Haste; s.freeze /= Haste; }
         Unrush(); if (!Rush_(s, foe)) Begin(s);

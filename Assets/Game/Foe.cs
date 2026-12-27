@@ -70,6 +70,8 @@ public partial class Foe : Ranked
     protected override (float often, float times) Lucky => Giant ? (0, 1) : base.Lucky;          // a giant hits hard enough
     public override Defence Toughness => Giant ? Defence.Giant : Thrower ? Defence.FoeAfar : Defence.Foe;
     public override float Normal => 7.8f * Fury;                // the middle of Blows
+    /// <summary>The big and the armoured ones, giants and knights, have medium defense; the others none.</summary>
+    protected override float Armor => Giant || job == Job.Knight ? Stats.MedDefense : 0;
 
     protected override void OnHurt()
     {
