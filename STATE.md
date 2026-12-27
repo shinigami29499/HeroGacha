@@ -4,9 +4,10 @@ Written by the main session only, kept true all the time. Last change: 27 Decemb
 
 ## Next step
 
-0. Unity closed about 21:50 during `touch` (the program ended with the restart of the main session, exit 4); the test lead was told to start it again and run all four tests.
-1. The test team lead (local_7a698b2b-ecad-45ca-8cbc-7bb147924780, note `Teams/test.md` on its branch) is testing `main` `64d09d6`: fight `bf0a3c0` and interface `8855d41`, not pushed. It builds, runs the four tests, commits the `.meta` files of Lin's squares, pushes on a pass and updates START.md and ASSETS.md with the texts below. It then tells the Celeste staff worker that Blender is free again.
-2. Its report: pass, order APK 1.3 from the release lead; fail, the lines go to the area's lead.
+0. 27 December, near midnight: the 5-hour usage limit was hit (resets 00:30). Interface lead and its texts worker stopped on it; send them "continue".
+1. Test lead (local_7a698b2b-ecad-45ca-8cbc-7bb147924780, note `Teams/test.md` on `claude/test-lead-e4b414`) finishes its run of `11caecd`, then hands over to the release lead and is closed. Nothing pushed, no build passed yet: `f0c4a06` had 33 WRONG, mostly from the role movement commit `16c2fd3`; the fight lead has the lines.
+2. From now each team tests its own work before READY; the release lead checks all together, pushes and ships APK 1.3 (WORKING.md, "Testing"). START.md and ASSETS.md get the texts below.
+3. Then Blender is free for the Celestia staff worker.
 
 ## Game
 
@@ -32,12 +33,16 @@ Tiers and who gets which: [WORKING.md](WORKING.md), "Agent budget". Checked on 2
 | Interface | local_1f35bd18-1559-4f19-982d-59e2e6f09ce3 | `claude/interface-e197ac` | READY `f483015`, merged locally, untested |
 | Design | local_4f44660a-4681-4433-bb4b-5434ae25ca4d | `claude/lin-art-5c379c`, `claude/celeste-model-9471d5` (`7ce3b72`) | worker local_85b6ad3b-ec0a-49da-95af-45fa5af60dcd keeps the staff off Celestia's face; film only when Unity is free |
 | Release | local_7d82a21d-3bea-4bc0-a823-d90fd629ab12 | `claude/apk-63ff67` | READY `76a894a`: server and tunnel no longer hang on a terminal; waits for the order for 1.3 |
-| Test | local_7a698b2b-ecad-45ca-8cbc-7bb147924780 | its own, from `main` | started 27 December; merges, tests, pushes |
+| Test | local_7a698b2b-ecad-45ca-8cbc-7bb147924780 | its own, from `main` | handing over to Release after its run; then closed |
 
 Closed on 27 December, work joined into the leads' branches: Celestia and effects (`holy-2cc73f`), Ground markers (`markers-e0b62e`), Free camera (`camera-0ddf8e`), Words (`words-7033e2`), Celestia's art (`celeste-art-2abe3f`). Older `claude/*` branches are history.
 
 ## Open wishes of the owner
 
+- "also team lead need to take more responsible. don't ask my perms for obvious stuff anymore. like no need to ask me to create a member for their task". Done in the rules.
+- "each core team should have their own tester, like a main tester team should only test for compatibily (this could even fall into realease apk team) like if problem can affect other team they they go ask that team". Done in the rules.
+- "i see some team leader is doing too much without assignig task to their member": fight and interface leads told to put up cards for two standing workers each; the owner clicks them in the lead's session.
+- Standing rule: ship an APK for every completed, tested feature, never asking (WORKING.md, "Taking over and shipping"). Nothing has shipped since 1.2: the tests still fail.
 - "need a help book for stuff like that. for now put class (movent logic, ...), state(combat, locked, target, ...), movement, status in it. can put more if u feel need to or redesign my suggestion as u see fit". With the interface lead; drawing first.
 - "fix issue that lin pull up char at end location instead or around her on start" (read: the pull-up should take those around her where she starts, not at where she ends). With the fight lead.
 - "movement animation shared same for all all character . animation fall into defined type I mention some special charac with diff animation will be defined as we developing the game, if not mention then use common". Design lead (animations) and fight lead (movement rules).
