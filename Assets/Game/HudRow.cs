@@ -8,7 +8,7 @@ public partial class Hud
 {
     enum Phase { None, Ready, Wait, Mana, Down }
     /// <summary>One skill as a square.</summary>
-    class Slot { public Slab art, line, run, trim, gauge; public Color own; public RectTransform plate; public Veil veil; public Figure wait; public Phase phase; public bool auto, great; }
+    class Slot { public Slab art, line, run; public Veil veil; public Figure wait; public Phase phase; public bool auto, great; }
     class Block { public Hero who; public RectTransform at; public Slab face, life, late, mana, line; public Toll toll; public Ward ward; public Slab grip; public RectTransform area; public Slab touch; public Figure health, magic; public Text most, fallen; public Badges signs; public Slot skill, great; public bool leads = true, stands = true; public int hp = -1, mp = -1; }
     /// <summary>The end of a health bar that burn and poison will still take, each in its own colour: burn at the very end, poison before it. What stays in the colour of the bar is the health that will be left. It grows softly and shrinks with the damage.</summary>
     class Toll
@@ -60,7 +60,7 @@ public partial class Hud
             var h = Hero.Team[i]; var b = new Block { who = h }; blocks.Add(b); b.at = At(row, i * (w + gap), 0, w, high); var e = Element(h.Kit); bool light = e.sign == "light"; Color own = light ? new Color(1, .87f, .54f) : new Color(1, .54f, .17f);
             var face = At(b.at, 0, 0, fw, high); places["face" + i] = face; var look = Portrait(h.Kit, i, fw / high); if (look.old) Flat(At(face, 0, 0, fw, high), new Color(.46f, .15f, .13f)).Round(10).Foot(new Color(.10f, .04f, .07f));
             b.face = Draw(At(face, 0, 0, fw, high), look, Color.white).Round(10); Flat(At(face, 0, 0, fw, 76), A(Night, .75f)).Round(10).Foot(A(Night, 0)).free = true; Flat(At(face, 0, high - 112, fw, 112), A(Night, 0)).Foot(A(Night, .97f)).Round(10).free = true; Edge(face, 9, e.strip);
-            Number(At(face, 20, 12, 40, 32), (i + 1).ToString(), White); Word(At(face, 20, high - 42, 90, 32), h.Kit.hero, 24, White, thick: true); for (int k = 0; k < 2; k++) { var chip = At(face, 18 + k * 42, high - 82, 38, 38); Flat(At(chip, 0, 0, 38, 38), A(Night, .80f)).Round(7); Sign(At(chip, 4, 4, 30, 30), k == 0 ? Names[(int)h.job] : e.sign, k == 0 ? White : e.tone); }
+            Number(At(face, 20, 12, 40, 32), (i + 1).ToString(), White); Word(At(face, 20, high - 42, 90, 32), h.Kit.hero, h.Kit.hero.Length > 5 ? 21 : 27, White, thick: true); for (int k = 0; k < 2; k++) { var chip = At(face, 18 + k * 42, high - 82, 38, 38); Flat(At(chip, 0, 0, 38, 38), A(Night, .80f)).Round(7); Sign(At(chip, 4, 4, 30, 30), k == 0 ? Names[(int)h.job] : e.sign, k == 0 ? White : e.tone); }
             b.line = Flat(At(face, 0, 0, fw, high), White).Round(10); b.line.line = 3; b.fallen = Word(At(face, 0, 54, fw, 38), "DOWN", 28, White, TextAnchor.MiddleCenter, true); b.fallen.enabled = false; OnTap(Flat(At(face, 0, 0, fw, high), Clear), () => Hero.One = h.Alive ? h : Hero.One);
             b.health = Number(At(b.at, right, 1, 90, 24), "", White); b.most = Word(At(b.at, right + 54, 4, 70, 22), "/" + Mathf.RoundToInt(h.maxHealth), 18, Dim); b.magic = Number(At(b.at, w - 80, 6, 80, 18), "", Sky, 1);
             Flat(At(b.at, right, 30, rest, 13), A(Night, .92f)); b.late = Flat(At(b.at, right, 30, rest, 13), new Color(1, .42f, .36f)); b.life = Flat(At(b.at, right, 30, rest, 13), new Color(.45f, .95f, .42f)).Far(new Color(.22f, .86f, .66f)); b.toll = Segments(b.at, right, 30, rest, 13);
@@ -75,35 +75,9 @@ public partial class Hud
             const float d = Pict, round = 7; var r = At(b.at, x, High - d, d, d); places[name] = r; var k = new Slot { great = s == b.who.Kit.Ultimate, auto = s.auto };
             k.art = Draw(At(r, 0, 0, d, d), Small(b.who.Kit, s, 1), Color.white).Round(round); k.veil = At(r, 0, 0, d, d).gameObject.AddComponent<Veil>(); k.veil.picture = icons; k.veil.blank = Cell("").center; k.veil.raycastTarget = false; k.line = Flat(At(r, 0, 0, d, d), White).Round(round).Line(2);
             if (k.auto) { k.run = Flat(At(r, -2, -2, d + 4, d + 4), Fire).Round(9).Line(3).Soft(4); k.run.run = true; k.run.enabled = false; }
-            k.own = own; void Inset(float v) { foreach (var g in new MaskableGraphic[] { k.art, k.veil, k.line }) { g.rectTransform.anchoredPosition = new Vector2(v, -v); g.rectTransform.sizeDelta = new Vector2(d - 2 * v, d - 2 * v); } } if (k.great)
-            {
-                if (Tier == 1)
-                {
-                    Inset(4.5f); k.art.Cut(11); k.veil.round = -11; k.line.Cut(11).Line(3); k.trim = Flat(At(r, 0, 0, d, d), own).Cut(13).Line(1.5f); k.plate = At(r, 8, d - 14, 90, 23);
-                    Flat(At(k.plate, -3, -3, 96, 29), Night).Lean(.42f).Round(.6f); Flat(At(k.plate, 0, 0, 90, 23), own).Lean(.42f).Round(.6f); Flat(At(k.plate, 3.4f, 2, 84, 1.5f), A(Color.white, .75f)); Spaced(k.plate, 90, 24, "READY", 18, 1.8f, Night);
-                }
-                else if (Tier == 2)
-                {
-                    const float foot = 24; var p = k.art.part; float cut = p.height * foot / d; k.art.part = new Rect(p.x, p.y + cut * .75f, p.width, p.height - cut); k.art.rectTransform.sizeDelta = new Vector2(d, d - foot); k.line.Line(3);
-                    Flat(At(r, 0, d - foot, d, foot), new Color(.09f, .10f, .14f)).Round(7); Flat(At(r, 8, d - 14, d - 16, 5), A(Sky, .2f)); k.gauge = Flat(At(r, 8, d - 14, d - 16, 5), Sky); k.plate = At(r, 0, d - foot, d, foot); Flat(At(k.plate, 0, 0, d, foot), own).Round(7); Flat(At(k.plate, 0, 0, d, 8), own); Flat(At(k.plate, 0, 0, d, 2), A(Night, .8f)); Spaced(k.plate, d, foot + 1, "READY", 19, 2.4f, Night); k.line.transform.SetAsLastSibling();
-                }
-                else
-                {
-                    Inset(4); k.trim = Flat(At(r, 0, 0, d, d), own).Round(9).Line(2); k.plate = At(r, 24, d - 16, 86, 22);
-                    Flat(At(k.plate, -15, -3, 104, 28), Night).Lean(.42f).Round(.6f); Flat(At(k.plate, -12, 0, 8, 22), own).Lean(.42f).Round(.6f); Flat(At(k.plate, 0, 0, 86, 22), Paper).Lean(.42f).Round(.6f); Spaced(k.plate, 86, 23, "READY", 18, 1.6f, Ink);
-                }
-                k.plate.gameObject.SetActive(false);
-            }
             k.wait = Number(At(r, 0, d * .27f, d, d * .46f), "", White, .5f);
             OnHold(Flat(At(r, 0, 0, d, d), Clear), act, p => { if (p is { } at) Tell(Spot_(r), at, s.name, Cell(s.icon), own, s.text, b.who.Kit, k.great ? "100 mana" : b.who.Kit.rest.ToString("0.#") + " s", null); else Hush(); }); return k;
         }
-    }
-
-    static int Tier => int.Parse(Environment.GetEnvironmentVariable("TIER") ?? "1");
-    /// <summary>A short word in capitals with room between the letters, in the middle of a place.</summary>
-    void Spaced(RectTransform on, float w, float h, string text, int size, float gap, Color c)
-    {
-        var wide = Prose.Ruler(plain, heavy, glass.scaleFactor); float all = -gap; foreach (char x in text) all += wide(x, true, size) + gap; float at = (w - all) / 2; foreach (char x in text) { float one = wide(x, true, size); Word(At(on, at - 9.3f, 0, one + 20, h), x.ToString(), size, c, TextAnchor.MiddleCenter, true, false); Word(At(on, at - 10, 0, one + 20, h), x.ToString(), size, c, TextAnchor.MiddleCenter, true, false); at += one + gap; }
     }
 
     Badges Signs(RectTransform r, float size, float gap) { var s = r.gameObject.AddComponent<Badges>(); s.picture = icons; s.blank = Cell("").center; s.size = size; s.gap = gap; s.raycastTarget = false; return s; }
@@ -122,12 +96,12 @@ public partial class Hud
         Paint(b.skill, !h.Alive ? Phase.Down : h.Wait > 0 ? Phase.Wait : Phase.Ready, h.Wait / h.Kit.rest, h.Wait); Paint(b.great, !h.Alive ? Phase.Down : h.Ready && !h.Casting ? Phase.Ready : Phase.Mana, h.Power, 0);
     }
 
-    /// <summary>Ready: full picture. Waiting: grey, a dark piece like on a clock, the seconds. Too little mana: it fills from below. An ultimate that is ready only says so on a small banner, without any glow (owner, 27 December 2026); around a skill that works by itself runs a light, only while it is ready.</summary>
+    /// <summary>Ready: full picture. Waiting: grey, a dark piece like on a clock, the seconds. Too little mana: it fills from below. An ultimate that is ready has no word on it and no glow, only its full picture and the white edge (owner, 27 December 2026); around a skill that works by itself runs a light, only while it is ready.</summary>
     void Paint(Slot k, Phase now, float part, float seconds)
     {
-        k.veil.Show(now == Phase.Wait ? 1 : now == Phase.Mana && !k.gauge ? 2 : 0, part); if (k.gauge) k.gauge.Fill = part; k.wait.Text = now == Phase.Wait ? Mathf.CeilToInt(seconds).ToString() : "";
-        if (now == k.phase) return; k.phase = now; bool ready = now == Phase.Ready, down = now == Phase.Down; k.art.Grey(ready ? 0 : down ? 1 : .8f); k.art.color = ready ? Color.white : down ? new Color(.35f, .35f, .37f) : k.gauge ? new Color(.52f, .52f, .56f) : new Color(.85f, .85f, .87f);
-        k.line.color = down ? new Color(.29f, .31f, .35f) : !ready ? new Color(.52f, .55f, .61f) : k.great && !(Tier == 3) ? k.own : White; if (k.trim) { k.trim.color = ready ? k.own : A(k.line.color, .5f); } k.line.SetVerticesDirty(); if (k.plate) k.plate.gameObject.SetActive(ready); if (k.run) k.run.enabled = ready;
+        k.veil.Show(now == Phase.Wait ? 1 : now == Phase.Mana ? 2 : 0, part); k.wait.Text = now == Phase.Wait ? Mathf.CeilToInt(seconds).ToString() : "";
+        if (now == k.phase) return; k.phase = now; bool ready = now == Phase.Ready, down = now == Phase.Down; k.art.Grey(ready ? 0 : down ? 1 : .8f); k.art.color = ready ? Color.white : down ? new Color(.35f, .35f, .37f) : new Color(.85f, .85f, .87f);
+        k.line.color = down ? new Color(.29f, .31f, .35f) : !ready ? new Color(.52f, .55f, .61f) : White; k.line.SetVerticesDirty(); if (k.run) k.run.enabled = ready;
     }
 
     // ---------------------------------------------------------------- signs of what is on a fighter
@@ -209,7 +183,7 @@ public partial class Hud
     static (string title, string text) Meaning(int id, ref Kit kit)
     {
         if (id == EmberMark) return Of(kit.Own); string word;
-        switch ((Fighter.Mark)id) { case Fighter.Mark.Flame: return Of(kit.First); case Fighter.Mark.Song: kit = Kit.Of(Job.Supporter); return Of(kit.Active); case Fighter.Mark.Blessing: kit = Kit.Of(Job.Supporter); return Of(kit.Ultimate); case Fighter.Mark.Stun: word = "stun"; break; case Fighter.Mark.Burn: word = "burn"; break; case Fighter.Mark.Poison: word = "poison"; break; case Fighter.Mark.Light: word = "regen"; break; case Fighter.Mark.Invulnerable: word = "safe"; break; default: word = "block"; break; }
+        switch ((Fighter.Mark)id) { case Fighter.Mark.Flame: return Of(kit.First); case Fighter.Mark.Song: kit = Kit.Of(Job.Supporter); return Of(kit.Active); case Fighter.Mark.Blessing: kit = Kit.Of(Job.Supporter); return Of(kit.Ultimate); case Fighter.Mark.Stun: word = "stun"; break; case Fighter.Mark.Burn: word = "burn"; break; case Fighter.Mark.Poison: word = "poison"; break; case Fighter.Mark.Light: word = "regen"; break; case Fighter.Mark.Invulnerable: word = "safe"; break; case Fighter.Mark.Sanctuary: case Fighter.Mark.Wall: word = "less"; break; default: word = "block"; break; }
         var e = Glossary.Of(word); return (e.name, e.text); static (string, string) Of(Skill s) => (s.name, s.text);
     }
 
