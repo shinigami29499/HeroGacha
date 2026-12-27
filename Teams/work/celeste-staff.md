@@ -36,3 +36,4 @@ Work copy for files Git does not take: `D:\AnimeArt\HeroGacha\work\celeste-staff
 - evening: own long run stopped (over 30 min, during Unity test), temporary hold line removed; next: faster solver.
 - Blender allowed again (owner: "yes"); measuring the larger clearances into faces-after.txt.
 - 22:40 full run too slow to follow (over 30 min); added PROGRESS lines and FACEQUICK (6 views) to celeste_faces.py for tuning; ended at 23:00 at latest (Unity test waits).
+- 23:00 full run stopped without result; Unity test running. Next: after the test lead's word, run with FACEQUICK=1 and tune.
