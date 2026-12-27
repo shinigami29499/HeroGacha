@@ -21,8 +21,6 @@ public class Celeste
     public const float Back = .5f, MendLeast = .30f, MendMost = .60f, MendFrom = .5f, LightBarrier = .5f, LightBarrierTime = 5, BlessTime = 5, BlessMend = .05f, Beat = .5f;
     /// <summary>Weaken, laid on an enemy by every attack of hers that lands: part of its damage that is lost (owner), seconds (ours).</summary>
     public const float WeakenCut = .15f, WeakenTime = 3;
-    /// <summary>Only until the texts follow the new rule; no rule reads them.</summary>
-    public const float Mend = MendLeast, BlessGuard = 0;
 
     // ---------------------------------------------------------------- her staff: for the model with the staff. Off until that model is in the game.
 
