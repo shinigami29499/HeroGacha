@@ -39,7 +39,7 @@ public class Pose
 public class Blow { public Pose coil, way, hit; public Part part; public float? swing; public enum Part { LeadHand, RearHand, LeadKnee, RearKnee, LeadFoot, RearFoot } }
 
 /// <summary>All key poses. Drawn after what fighters do in Guilty Gear: hips very low, feet far apart, the chest wrung from one side to the other, one long line from the standing foot into the blow.</summary>
-public static class Poses
+public static partial class Poses
 {
     static Vector2 H(float x, float y) => new(x, y);
     static Vector3 P(float x, float y, float z = 0) => new(x, y, z);
@@ -170,7 +170,7 @@ public static class Poses
         },
     };
 
-    public static Blow Find(string name) => name != null && blows.TryGetValue(name, out var b) ? b : null;
+    public static Blow Find(string name) => name != null && (skills.TryGetValue(name, out var b) || blows.TryGetValue(name, out b)) ? b : null;
 }
 
 /// <summary>Puts the bones of a body into key poses. Works on every body of the same build, facing left or right.</summary>

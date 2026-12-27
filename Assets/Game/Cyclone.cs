@@ -7,7 +7,7 @@ public partial class Fighter
     const float Quick_ = 11; protected const float Flight = .38f;           // metres a second at most; seconds from the slam until a thrown one comes to rest
     /// <summary>Seconds the stun of the drag still lasts for whoever is let go without being hit by the slam.</summary>
     protected const float DragStun = Defence.Held;
-    bool swept; float sweptAt, had, hover, tossed; Vector3 haul, tossFrom, tossTo; float loft, own_, high_;          // loft: metres this one is lifted; own_: so that no two hang alike; high_: height at which the slam threw it
+    bool swept; float sweptAt, had, hover, tossed; Vector3 haul, tossFrom, tossTo; float loft, own_, high_, tossTime = Flight, tossUp = .34f;          // loft: metres this one is lifted; own_: so that no two hang alike; high_: height at which the slam threw it
                                                                                           // sweptAt: when the cyclone last said where this one is; had: until when an older stun would have lasted; hover: metres off the floor; tossed: seconds of the flight left; haul: the place in the whirl
     /// <summary>The cyclone has this one; the slam has thrown it out and it is not at rest yet.</summary>
     public bool Swept => swept && Alive; public bool Tossed => tossed > 0 && Alive;
@@ -22,7 +22,7 @@ public partial class Fighter
     /// <summary>The cyclone catches this one: stunned from now on, for so many seconds if nothing cuts it short.</summary>
     public void Catch(Vector3 mid, float seconds)
     {
-        had = Time.time + StunLeft; Face(mid - transform.position); Stagger(Vector3.zero, seconds); dizzy = dazed = stun = Mathf.Max(dizzy, seconds); freeze = 0; swept = true; tossed = hover = 0; own_ = ++caughtNo * 2.4f; loft = this is Foe { Giant: true } ? LiftGiant : Mathf.Lerp(LiftLow, LiftHigh - .08f, Mathf.Repeat(caughtNo * .618f, 1)); haul = Flat(transform.position); sweptAt = Time.time;          // the stun is held as long as the whirl turns
+        had = Time.time + StunLeft; Face(mid - transform.position); Daze_(true); push = Vector3.zero; dizzy = dazed = stun = Mathf.Max(dizzy, seconds); freeze = 0; swept = true; tossed = hover = 0; own_ = ++caughtNo * 2.4f; loft = this is Foe { Giant: true } ? LiftGiant : Mathf.Lerp(LiftLow, LiftHigh - .08f, Mathf.Repeat(caughtNo * .618f, 1)); haul = Flat(transform.position); sweptAt = Time.time;          // the stun is held as long as the whirl turns
     }
     /// <summary>To be called every picture as long as the cyclone turns: where this one is in it now, and how much of its own height it has reached, 0 to 1.</summary>
     public void Sweep(Vector3 to, float rise, Vector3 mid)
@@ -33,7 +33,7 @@ public partial class Fighter
     /// <summary>The slam throws this one to that place. The stun lasts so many seconds from the moment it lies still; a stun that is running goes on, without a new word.</summary>
     public void Toss(Vector3 to, float seconds)
     {
-        if (!Alive) return; if (!Dizzy) Stagger(Vector3.zero, seconds); swept = false; Cancel(); push = Vector3.zero; freeze = .1f; dizzy = stun = Mathf.Max(dizzy, seconds + Flight + .1f); dazed = Mathf.Max(dazed, dizzy); steady = Toughness.steady;
+        if (!Alive) return; if (!Dizzy) Daze_(true); swept = false; throwing = true; tossTime = Flight; tossUp = .34f; Cancel(); push = Vector3.zero; freeze = .1f; dizzy = stun = Mathf.Max(dizzy, seconds); dazed = Mathf.Max(dazed, dizzy); steady = Toughness.steady;
         high_ = hover; tossed = Flight; tossFrom = Flat(transform.position); tossTo = to; Fx.Dust(transform.position, Flat(to - tossFrom).normalized * 1.6f, 6);
     }
     /// <summary>Whoever fell under the slam flies out of the crater as well.</summary>
@@ -49,7 +49,7 @@ public partial class Fighter
             way = Vector3.ClampMagnitude(Flat(haul - transform.position) / dt, Quick_); return true;
         }
         if (freeze > 0) return true;
-        tossed -= dt; float u = 1 - Mathf.Clamp01(tossed / Flight); hover = high_ * (1 - u * u) + .34f * 4 * u * (1 - u); way = Vector3.ClampMagnitude(Flat(Vector3.Lerp(tossFrom, tossTo, 1 - (1 - u) * (1 - u)) - transform.position) / dt, Quick_);
+        tossed -= dt; float u = 1 - Mathf.Clamp01(tossed / tossTime); hover = high_ * (1 - u * u) + tossUp * 4 * u * (1 - u); way = Vector3.ClampMagnitude(Flat(Vector3.Lerp(tossFrom, tossTo, 1 - (1 - u) * (1 - u)) - transform.position) / dt, Quick_);
         if (tossed <= 0) { tossed = hover = 0; Fx.Dust(transform.position, way * .2f, 6); } return true;
     }
 
@@ -90,7 +90,7 @@ public partial class Hero
             foreach (var f in All)
             {
                 if (f is not Foe { Alive: true, Swept: false } x) continue; if (Flat(x.transform.position - Begin).magnitude > PullWide) continue; var d = Flat(x.transform.position - mid); bool known = false; foreach (var w in whirl) known |= w.who == x; if (known) continue;
-                whirl.Add(new Drawn_ { who = x, begun = v, far = d.magnitude, angle = Mathf.Atan2(d.z, d.x) }); x.Catch(mid, strike.windup - raised + Flight + SlamStun); more = true;
+                whirl.Add(new Drawn_ { who = x, begun = v, far = d.magnitude, angle = Mathf.Atan2(d.z, d.x) }); x.Catch(mid, strike.windup - raised + SlamStun); more = true;
             }
             if (more) Arrange(Eye);
         }

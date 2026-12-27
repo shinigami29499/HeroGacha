@@ -7,7 +7,7 @@ public partial class Hero
     Celeste holy; bool Healer => job == Job.Healer; Celeste Rules => holy ??= new Celeste();
     float haven, unhurt, blest, veil, veiled, beat_; bool vowed; float unused, touched;        // seconds left: behind the petals of Sanctuary, nobody can hurt her, white light; beat_: seconds to the next bit of health from it; vowed: the blow that lands now was stopped by the vow; unused: seconds Sanctuary has been ready and not used; touched: seconds a touch of the player still waits
     /// <summary>Behind the petals of Sanctuary: takes less damage, and no blow pushes this one back or throws it down.</summary>
-    public bool Sheltered => haven > 0 && Alive; protected override bool Unmoved => Sheltered;
+    public bool Sheltered => haven > 0 && Alive; protected override bool Unmoved => Sheltered || base.Unmoved;
     /// <summary>The white light of Return to Light is on this one.</summary>
     public bool Hallowed => blest > 0 && Alive;
     /// <summary>The barrier of Return to Light: how much damage it still takes, how much it took when it was new, the seconds it still stands, and the part that is left (0..1).</summary>
