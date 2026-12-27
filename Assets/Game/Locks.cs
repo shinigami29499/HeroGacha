@@ -39,6 +39,7 @@ public abstract partial class Ranked
             if (foe != last_) { last_ = foe; fresh_ = true; } if (Locking) fresh_ = false;
             InCombat = Locking || Locked || Far && Reached_(Kit.Of(Class).reach);
         }
+        if (!Far && InCombat && !Locking && look_ is > .2f and < 1) look_ = .2f;          // locked by somebody it does not fight: it looks round soon (above 1 a check holds its choice)
         if (!Moves(Class)) return; float want = Wanted; gait_ = gait_ < 0 ? want : Mathf.MoveTowards(gait_, want, Gains * Time.deltaTime);
     }
     bool Reached_(float reach) { foreach (var f in All) if (Foe_(f, out _) && Flat(f.transform.position - transform.position).magnitude < reach) return true; return false; }
