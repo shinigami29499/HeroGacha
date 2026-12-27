@@ -10,6 +10,8 @@ public class TouchPad : MonoBehaviour
     public static Vector2 Demo;
     /// <summary>The stick on the glass, set by the Hud.</summary>
     public static Vector2 Glass;
+    /// <summary>The part of the lower left of the glass that belongs to the stick (shares of width and height). A finger anywhere else in the fight moves the view (CamDrag).</summary>
+    public static readonly Vector2 Zone = new(.26f, .55f);
 
     static readonly float Squash = Mathf.Sin(FollowCam.Slope * Mathf.Deg2Rad);
 
