@@ -50,7 +50,7 @@ Closed on 27 December, work joined into the leads' branches: Celeste and effects
 
 ## Waiting for the owner
 
-- Nothing right now. The next film of Celeste's new model comes when the staff is fixed.
+- "she still using lin model" (Celestia in the game). Her own model waits for the staff fix and the owner's yes to a new film. Asked: put it in now with the flaw, or after the fix?
 
 ## For the notes at the next merge
 
