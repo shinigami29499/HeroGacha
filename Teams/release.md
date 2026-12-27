@@ -23,7 +23,7 @@ In it: `main` `ed2000f` = `11caecd`'s joins, `touch` in parts `0642bbc`, fight `
 
 Left (went back to the teams):
 - Fight: poison bar segments, deadly poison, enemy stun time, ground rim, leap check, daze, Slam and Stun recovery, crowd, dome size. Next: `591d483` (class stats), not in 1.3.
-- Interface: no help button on the pause page (it is on the hero page); the help book pages were never opened in a check; two `tap on Light hit` lines.
+- Interface: the pause page does have the Help button (`Logs\live-a21c741\pictures\pause.png`); `help: no button` is most likely the check's fault. The help book pages were never opened in a check; two `tap on Light hit` lines.
 
 ## Queue of the Unity window
 
