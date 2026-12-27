@@ -32,11 +32,11 @@ Closed on 27 December, work joined into the leads' branches: Celeste and effects
 - Free camera: "allow screen drag to tempori disabled auto camera and move by user wannted direction". Built, untested.
 - Heroes page and What's new: layouts chosen by the owner (C and A), built, untested.
 - Download of the APK with check and notice: `hero.shinigami.id.vn` worked from outside, but server and tunnel stop with the app's terminal; the fix is with the release lead. Address and key lie in `E:\Secrets\HeroGacha`, the server in `E:\Project\HeroGacha-Releases`. Nothing is offered there yet.
-- Celeste's new model: the owner judges the film first.
+- Celeste's new model, after the first film (`D:\AnimeArt\HeroGacha\celeste\model\celeste-moves-fc07d78.mp4`): "Fix staff first. The staff no longer crosses the face; then you see a new film". With the design lead. The film is rendered only when Unity is not testing. Into the game only after a yes.
 
 ## Waiting for the owner
 
-- The film of Celeste's new model: `D:\AnimeArt\HeroGacha\celeste\model\celeste-moves-fc07d78.mp4` (branch at `fc07d78`). Yes or changes? Seen by the design lead: the staff crosses the face in a few frames, the legs show through the slit of the robe.
+- Nothing right now. The next film of Celeste's new model comes when the staff is fixed.
 
 ## For the notes at the next merge
 
