@@ -17,7 +17,7 @@ public static class HitCheck
     static string Name(Fighter by, Fighter who, in Fighter.Strike s)
     {
         if (s.kind is Texts.Kind.Burn or Texts.Kind.Poison) return "burn or poison, the last of it"; if (by == who) return "lightning on a hero"; if (by is Foe { Giant: true }) return "enemy, giant"; string side = by is Hero ? "hero" : "enemy";
-        string name = s.name switch { null or "" => by is Hero h ? "shot of " + h.job : "star", "dragon" => "slam", "giant fist" => s.mild ? "giant fist, bystander" : "giant fist, main one", "star sent back" => "star sent back", "hit5" => "chain, last blow", "hit7" when s.weight > 0 => "flying knee", _ => by is Ranked { ByHand: true } ? "weak blow by hand" : "chain, " + s.name };
+        string name = s.Last ? "chain, last blow" : s.name switch { null or "" => by is Hero h ? "shot of " + h.job : "star", "dragon" => "slam", "giant fist" => s.mild ? "giant fist, bystander" : "giant fist, main one", "star sent back" => "star sent back", "hit7" when s.weight > 0 => "flying knee", _ => by is Ranked { ByHand: true } ? "weak blow by hand" : "chain, " + s.name };
         return side + ", " + name;
     }
     static Kind Of(Fighter by, Fighter who, in Fighter.Strike s) { string name = Name(by, who, s); if (!kinds.TryGetValue(name, out var k)) kinds[name] = k = new Kind(); return k; }
@@ -26,7 +26,7 @@ public static class HitCheck
     static void Made(Fighter who, Fighter by, Fighter.Strike s, Hits.Mark m)
     {
         void Fit(Kind x) { x.part = Mathf.Max(x.part, Hits.Part(m)); x.fits &= Fits(m); }
-        newest = m; if (by == wanted && wanted) { struck++; if (found == null && (wish == null || s.name == wish)) found = m; } if (waiting == 0) { strange++; return; } waiting = 0;
+        newest = m; if (by == wanted && wanted) { struck++; if (found == null && (wish == null || (wish == "last" ? s.Last : s.name == wish))) found = m; } if (waiting == 0) { strange++; return; } waiting = 0;
         var k = Of(by, who, s); k.shown++; if (s.critical && kinds.TryGetValue("(of all: critical)", out var c)) { c.shown++; c.wide = Mathf.Max(c.wide, m.wide); c.life = Mathf.Max(c.life, m.life); c.far = Mathf.Max(c.far, Far(who, m.at)); Fit(c); }
         k.wide = Mathf.Max(k.wide, m.wide); k.life = Mathf.Max(k.life, m.life); k.far = Mathf.Max(k.far, Far(who, m.at)); Fit(k);
     }
@@ -89,7 +89,7 @@ public static class HitCheck
                     hero = null; foe = null; foreach (var h in Hero.Team) if (h.Alive && h.job == Job.Warrior && !h.Safe && !h.Casting && !h.Guarding && !h.Stunned && !h.Carried && seen(h)) hero = h;
                     foreach (var f in Fighter.All) if (f is Foe { Alive: true, Safe: false, Giant: false, Carried: false } x && seen(x)) foe = x; if (!hero || !foe) yield return Step();
                 }
-                if (!hero || !foe) break; tried = true; foe.Leave(1); wish = kind == 1 ? "hit5" : kind == 3 ? "giant fist" : null; wanted = hero; found = null; struck = 0; Hits.Mark sign = null; var at = foe.transform.position; float side = at.x > Fighter.Edge - 2 ? 1 : at.x < 2 - Fighter.Edge ? -1 : hero.transform.position.x > at.x ? 1 : -1; hero.Put(at + new Vector3(side * .95f, 0, 0));
+                if (!hero || !foe) break; tried = true; foe.Leave(1); wish = kind == 1 ? "last" : kind == 3 ? "giant fist" : null; wanted = hero; found = null; struck = 0; Hits.Mark sign = null; var at = foe.transform.position; float side = at.x > Fighter.Edge - 2 ? 1 : at.x < 2 - Fighter.Edge ? -1 : hero.transform.position.x > at.x ? 1 : -1; hero.Put(at + new Vector3(side * .95f, 0, 0));
                 if (kind is 0 or 1 or 3) { hero.Show(kind == 0 ? 0 : kind == 1 ? 4 : 6); for (int i = 0; i < 110 && sign == null && hero.Alive; i++) { yield return Step(); if (found != null) sign = found; } }
                 else if (kind == 2) { foe.Take(hero, new Fighter.Strike { damage = 12, push = 2, freeze = .1f, critical = true }, at + Vector3.up * .8f); sign = found; }
                 else if (kind == 4) { hero.Take(foe, new Fighter.Strike { damage = 4, push = 2, freeze = .08f }, hero.transform.position + Vector3.up * .8f); sign = newest; }
