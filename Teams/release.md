@@ -15,9 +15,9 @@ The owner: "apk should ship whenever possible. always picked up for each complet
 
 "I want to set up an apk download route by fixing the ui what's new right here / * this ui not match outr project ui / * patch note is writen in horrible writing / * I want a checkde for update function / * and a notification whenever there is new update / * u can u my cloudfare domain create another tunnel if needed". Later: the server starts with Windows (yes), and a guide for a new PC. The page and the writing of the notes belong to the Interface team.
 
-## Done (not in `main` yet)
+## Done
 
-The branch goes in through the Interface team lead with the next merge.
+In `main` up to `2e34f1a`. Not in `main` yet: `a5d7aaa`, `ae5b441`, `76a894a` (server started by Explorer) and this note.
 
 - Game side: `Updates.Check()` and its answers, the daily look with a notification (`UpdateJob`, `OpenNews`), downloads that go on after a break. `514e7ce`, `9b90d83`, `0db534a`
 - `Tools/server.py`, `Tools/server.ps1`, `release.py` feeds the release folder and tests the address. `28b21da`, `299965c`
