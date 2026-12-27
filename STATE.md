@@ -1,17 +1,23 @@
 # State of the work
 
-Written by the main session only, kept true all the time. Last change: 27 December 2026, 15:50. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
+Written by the main session only, kept true all the time. Last change: 28 December 2026, 06:00. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
 
 ## Next step
 
-1. The release lead holds the Unity window and the final check since 28 December 00:35 (`Teams/test.md` on `claude/test-lead-e4b414`). Nothing pushed, no build passed yet: many WRONG lines, mostly from the role movement commit `16c2fd3`; the fight lead has them.
-2. From now each team tests its own work before READY; the release lead checks all together, pushes and ships APK 1.3 (WORKING.md, "Testing"). START.md and ASSETS.md get the texts below.
-3. Then Blender is free for the Celestia staff worker.
+**Stand by** (owner, 28 December 05:30: stop at 06:00, log, publish the APK, wait for further instruction). Start no work until the owner says.
+
+When the owner says go:
+
+1. Fight: fix the 1.3 fails, then class stats (`claude/class-stats`, `591d483`), then Lin's attack 1 and 2 (`claude/lin-attacks`, `a39c887`). `Teams/fight.md` on that branch.
+2. Interface: 1.3 fails (help, playground lines; `Teams/interface.md`), then the new playground list once the owner approves the drawing.
+3. Design: Lin's boxing posture (`d9e56a5`, needs new run limits, not joined), shoulders (Blender rebuild), Celestia's staff (`f0eac16`, unfinished, no film).
+
+Waiting for the owner: the playground list drawing (`D:\AnimeArt\HeroGacha\interface\pictures\playground-draft-*.png`); six class-stat points (passives on top? enemy archers 5 m? 10 % healing only heals? giants and knights have defense? dome holds 55? stars roll dodge once?); the knight's block and design; Lin's block look; Lin's step while attacking; knight and assassin attacks too?; did "no crater" include the ultimate, and is the fire dragon part of the swirl?; six new pose pictures.
 
 ## Game
 
-- `main` has version 1.2 (build 2). Game code last tested on `26fde05`: `touch` ran to the end, 326 ok, 14 WRONG. All 14 have an answer in the branches below, none is confirmed in Unity yet.
-- Nothing of the branches below was played in Unity or on the phone.
+- **1.3 (build 3) is out** since 28 December 05:37 (Drive and download route), `main` pushed. Known minor bugs: `Teams/release.md`, "1.3 is out". Not tried on a phone.
+- The main folder is on `main` with uncommitted files Unity changed (scene, settings, packages, `.meta`): the release lead's to sort out, do not throw away unseen.
 
 ## Models now
 
@@ -28,10 +34,10 @@ Tiers and who gets which: [WORKING.md](WORKING.md), "Agent budget". Checked on 2
 | Team | Session | Branch, folder under `.claude/worktrees/` | State |
 | --- | --- | --- | --- |
 | Main | local_a4b52b19-3a37-4872-af5c-d1177acc397a | `claude/wonderful-jones-648e01` | only divides the work, keeps the notes |
-| Fight | local_7b4b30c7-db77-4216-b75e-dca98d03b760 | `claude/rules-30db51` | READY `bf0a3c0`, merged locally, untested; two check lines open |
-| Interface | local_1f35bd18-1559-4f19-982d-59e2e6f09ce3 | `claude/interface-e197ac` | READY `f483015`, merged locally, untested |
-| Design | local_4f44660a-4681-4433-bb4b-5434ae25ca4d | `claude/lin-art-5c379c`, `claude/celeste-model-9471d5` (`7ce3b72`) | worker local_85b6ad3b-ec0a-49da-95af-45fa5af60dcd keeps the staff off Celestia's face; film only when Unity is free |
-| Release | local_7d82a21d-3bea-4bc0-a823-d90fd629ab12 | `claude/apk-63ff67` | READY `76a894a`: server and tunnel no longer hang on a terminal; waits for the order for 1.3 |
+| Fight | local_7b4b30c7-db77-4216-b75e-dca98d03b760 | `claude/rules-30db51` | stands by; `claude/lin-attacks` holds the newest work |
+| Interface | local_1f35bd18-1559-4f19-982d-59e2e6f09ce3 | `claude/interface-e197ac` | stands by; playground drawing waits for the owner |
+| Design | local_4f44660a-4681-4433-bb4b-5434ae25ca4d | `claude/lin-art-5c379c`, `claude/celeste-model-9471d5` (`7ce3b72`) | stands by; posture, shoulders, staff open |
+| Release | local_7d82a21d-3bea-4bc0-a823-d90fd629ab12 | `claude/apk-63ff67` | stands by; 1.3 out |
 | Test | local_7a698b2b-ecad-45ca-8cbc-7bb147924780 | retired | handed over to Release; archive it when the app lets it |
 
 Closed on 27 December, work joined into the leads' branches: Celestia and effects (`holy-2cc73f`), Ground markers (`markers-e0b62e`), Free camera (`camera-0ddf8e`), Words (`words-7033e2`), Celestia's art (`celeste-art-2abe3f`). Older `claude/*` branches are history.
