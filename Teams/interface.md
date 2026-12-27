@@ -98,3 +98,8 @@ In code: `Slab.Round` cuts the corner, `Slab.Capsule` keeps it round. A new long
 - Playground list redesign: drawing only (`D:\AnimeArt\HeroGacha\interface\pictures\playground-draft-*.png`, 02:16). Owner's changes (above) being redrawn by ui-pages. Next step: owner approves the drawing, then build; missing moves go to the fight team.
 - "Status and hits" help chapter: waits for the fight lead.
 - Second drawing done (playground-draft2-*.png), sent to the owner, waiting for approval. Ask with it: Gentle Flame stays (under Actions) or goes like Last Ember; Push/Launch/Slam/Throw stand for "knocked back/down".
+
+## Faults from the 1.3 run (log E:\Project\HeroGacha\Logs\live-9b8025d\touch.txt, a21c741 shipped); not fixed, stop at 6:00
+- "help: no button: page pause": most likely the check only. `HudHelp.HelpButton` (hero page) and the pause menu pill both use `places["help"]`, so the hero page's takes the name (read in code, not proven). Fix: call the hero page's "herohelp". The help chapters are therefore still never pictured.
+- "tap on Light hit: no button: it runs" (both heroes): not looked into; perhaps the button is hidden at that scroll place (check's fault) or a real tap fault. Open the playground and try.
+- "before the buttons / before the menu: page play", tap0/tap1 "reacts": page "play" stayed up after the fight's playground part. Perhaps `Hud` does not close "play" when `Playground.Leave` is called without `Quit` (not checked).
