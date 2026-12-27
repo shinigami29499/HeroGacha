@@ -19,10 +19,10 @@ Written by the main session only, kept true all the time. Last change: 27 Decemb
 | Team | Session | Branch, folder under `.claude/worktrees/` | State |
 | --- | --- | --- | --- |
 | Main | local_a4b52b19-3a37-4872-af5c-d1177acc397a | `claude/wonderful-jones-648e01` | notes, Lin's squares |
-| Fight | local_7b4b30c7-db77-4216-b75e-dca98d03b760 | `claude/rules-30db51` | at work: joined rules, Celeste, markers, camera, words; four lines for the camera; Fire Dome rule |
-| Interface | local_1f35bd18-1559-4f19-982d-59e2e6f09ce3 | `claude/interface-e197ac` | READY `6e51fab`: Heroes page, What's new, sharp corners, Lin's squares, words, release code |
-| Design | local_4f44660a-4681-4433-bb4b-5434ae25ca4d | `claude/lin-art-5c379c`, `claude/celeste-model-9471d5` (`7ce3b72`) | note `Teams/design.md`; the new Celeste waits for the owner's yes to the film, its worker is closed |
-| Release | local_7d82a21d-3bea-4bc0-a823-d90fd629ab12 | `claude/apk-63ff67` | makes server and tunnel independent of the app's terminal; then waits for the order for 1.3 |
+| Fight | local_7b4b30c7-db77-4216-b75e-dca98d03b760 | `claude/rules-30db51` | READY `1216751`: rules, Lin's run, Celeste, markers, camera; live test comes after the interface. At work: Fire Dome rule |
+| Interface | local_1f35bd18-1559-4f19-982d-59e2e6f09ce3 | `claude/interface-e197ac` | `6e51fab` is in the live test; `5ad3aa1` has the text of the new Fire Dome |
+| Design | local_4f44660a-4681-4433-bb4b-5434ae25ca4d | `claude/lin-art-5c379c`, `claude/celeste-model-9471d5` (`7ce3b72`) | worker local_85b6ad3b-ec0a-49da-95af-45fa5af60dcd keeps the staff off Celeste's face; film only when Unity is free |
+| Release | local_7d82a21d-3bea-4bc0-a823-d90fd629ab12 | `claude/apk-63ff67` | READY `76a894a`: server and tunnel no longer hang on a terminal; waits for the order for 1.3 |
 
 Closed on 27 December, work joined into the leads' branches: Celeste and effects (`holy-2cc73f`), Ground markers (`markers-e0b62e`), Free camera (`camera-0ddf8e`), Words (`words-7033e2`), Celeste's art (`celeste-art-2abe3f`). Older `claude/*` branches are history.
 
@@ -31,7 +31,7 @@ Closed on 27 December, work joined into the leads' branches: Celeste and effects
 - Fire Dome: "lin fire dom now no longer aaply damage when time run out". Time over: no punch, no damage, it closes softly. Broken by hits: the blast with 2 burn stacks stays. Rounds reached before and after are measured. With the fight lead.
 - Free camera: "allow screen drag to tempori disabled auto camera and move by user wannted direction". Built, untested.
 - Heroes page and What's new: layouts chosen by the owner (C and A), built, untested.
-- Download of the APK with check and notice: `hero.shinigami.id.vn` worked from outside, but server and tunnel stop with the app's terminal; the fix is with the release lead. Address and key lie in `E:\Secrets\HeroGacha`, the server in `E:\Project\HeroGacha-Releases`. Nothing is offered there yet.
+- Download of the APK with check and notice: `hero.shinigami.id.vn` works from outside; not tried after a restart of Windows. Address and key lie in `E:\Secrets\HeroGacha`, the server in `E:\Project\HeroGacha-Releases`. Nothing is offered there yet.
 - Celeste's new model, after the first film (`D:\AnimeArt\HeroGacha\celeste\model\celeste-moves-fc07d78.mp4`): "Fix staff first. The staff no longer crosses the face; then you see a new film". With the design lead. The film is rendered only when Unity is not testing. Into the game only after a yes.
 
 ## Waiting for the owner
