@@ -1,6 +1,6 @@
 # Interface team
 
-Held by: Claude `local_1f35bd18-1559-4f19-982d-59e2e6f09ce3`, session "Interface team lead" (worktree `interface-e197ac`), since 27 December 2026.
+Held by: Claude `orca_session_id:8fefd2d2-bce5-4c7e-ab5a-5834ff579170`, interface team lead (worktree `interface-e197ac`), since 28 December 2026, 06:56, from `local_1f35bd18-1559-4f19-982d-59e2e6f09ce3`.
 
 ## Open tasks and who holds them
 
