@@ -60,3 +60,8 @@ In code: `Slab.Round` cuts the corner, `Slab.Capsule` keeps it round. A new long
 ## 27 December 2026: "pick A (my pick)"
 - Owner answered while two choices were open (tooltip and card, A was recommended in both): built glass A and card A. Each can be taken back by itself.
 - Card: no number, class sign on a tab, name in the middle. The bars over the heads still carry the numbers.
+
+## Help book (27 December 2026)
+- Owner: "need a help book for stuff like that. for now put class (movent logic, ...), state(combat, locked, target, ...), movement, status in it. can put more if u feel need to or redesign my suggestion as u see fit"
+- Drawn: `D:\AnimeArt\HeroGacha\interface\pictures\help-book-choices.png`. A: chapters at the left (recommended). B: chapters along the top. Waiting for the owner.
+- Chapters: Classes, Combat states, Movement, Status and hits, Defence. Menu button "Help", also from the hero page. Sources: Design/MOVEMENT.md, REACTIONS.md, glossary; only what is built. Asked the fight lead what differs (message queued).
