@@ -20,7 +20,8 @@ One booking at a time. A team books with: team, commit, checks, minutes. Answer 
 
 | Who | Commit, checks | From | Minutes | Done |
 | --- | --- | --- | --- | --- |
-| Test lead (before the bookings began) | `11caecd`: touch, demo, combo, show | 27 Dec 23:32 | until its handover | no |
+| Test lead (before the bookings began) | `11caecd`: touch, demo, combo, show | 27 Dec 23:32 | run ended 28 Dec 00:31; window still its until the handover | no |
+| Design (Celestia staff worker), Blender, no Unity | face-check runs; the film is booked separately | 28 Dec 00:34 | 60 | no |
 
 A turn: in the main folder `git checkout -B unity-turn main`, merge the commit there, build and test, `git checkout main`, tell the release lead. Nobody joins into `main` while the folder is not on `main`. Uncommitted files there stay as they are.
 
