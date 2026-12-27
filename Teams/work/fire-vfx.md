@@ -1,14 +1,14 @@
 # Better fire effects (looks only)
 
 - **Task:** the owner, 27 December 2026: "I want all fire vfx better. can u cook sth like this https://www.youtube.com/shorts/T1U6ZH0RpDk like that just an example of my detail for vfx. not that I want to change our current skill"
-- **Status:** working, since 27 December 2026, evening
+- **Status:** waiting for the live test and then for the owner's yes, since 27 December 2026, evening
 - **Plan:**
   1. [x] Watch the reference, write down what makes it detailed
-  2. [ ] Look at our fire: `Blaze.cs`, `Fx.cs`, `Flames.cs`, their shaders
-  3. [ ] Redo ONE effect, show it to the owner in the running game
-  4. [ ] After the owner's yes: the other fire effects, one after another
-- **Result:** nothing yet
-- **Next step:** 2, then redo the cyclone of Dragon Flame (the effect in the owner's picture)
+  2. [x] Look at our fire: `Blaze.cs`, `Whirl.cs`, their shaders
+  3. [x] Redo ONE effect: the cyclone of Dragon Flame. [ ] Shown to the owner in the running game
+  4. [ ] After the owner's yes: the other fire effects, one after another: arcs of the kicks, slam and explosion, giant fist, fire on fists and feet, burning enemies, Fire Dome, the dragon
+- **Result:** new `Threads.cs` and `Resources/Thread.shader` (fire out of thin threads, five tones, one draw), `Whirl.cs` lays the cyclone with it. Compiles; looked at outside Unity with `Tools/look`; not seen in Unity. Picture and page with old and new: `D:\AnimeArt\HeroGacha\work\fire-vfx\cyclone-new-preview.jpg`, `cyclone-old-and-new.html`
+- **Next step:** the test lead shows the cyclone to the owner. Too bright or too full: the numbers in the arms of `Whirl.Lay` (width .300, threads 14, heat .70). After the yes: step 4, beginning with the arcs of the kicks
 
 Limits: skills, times, sizes, hit areas and behaviour stay. The design stays our own, the reference only shows the level of detail. Heroes, bars and numbers stay readable. Phone: little overdraw, no flashing (at most 8 % brightness from one picture to the next). Free only, no downloads.
 
@@ -31,3 +31,6 @@ What we do differently: our own shapes, the thin dark drawn line of our figures,
 
 ## Log
 - 27 December, evening: reference watched, points written down. Next: our own code.
+- Threads, first try: one broad cream surface. Cured with less body, more noise, 14 threads for an arm and less heat.
+- Found by measuring: the ends of some strips were no numbers (power of a sine just below 0). Cured with `Whirl.Hump`; `Tools/look` now says WRONG when that happens.
+- Measured outside Unity, 1.2 s leap: brightness changes at most 0.8 % from one picture to the next (old 0.5 %, limit 8 %); fire covers 9 to 13 % of the picture (old 6 to 8 %), its shader asks for 4 noises a point instead of 5.

@@ -24,15 +24,15 @@ public class Threads : MonoBehaviour
     }
     void LateUpdate() { if (Bake(mesh) && skin) Graphics.DrawMesh(mesh, Matrix4x4.identity, skin, 0, null, 0, null, false, false); }
 
-    /// <summary>A strip along the first n points of Blaze.P, as wide as wide * widths. many: threads side by side; heat: 0 dark red .. 1 cream; gone: 0 .. 1 burnt away; torn: how much the tip frays; rough: 0 a clean line .. 1 all threads; speed: metres a second the threads run along it.</summary>
+    /// <summary>A strip along the first n points of Blaze.P, as wide as wide * widths. many: threads side by side; heat: 0 dark red .. 1 cream; gone: 0 .. 1 burnt away; torn: how much the tip frays, below 0 the root; rough: 0 a clean line .. 1 all threads; speed: metres a second the threads run along it.</summary>
     public static void Lay(int n, float wide, float[] widths, Vector3 eye, float many, float heat, float seed, float gone = 0, float torn = 0, float rough = 1, float speed = 0)
     {
-        if (gone >= 1 || wide <= .001f || v.Count > Most) return; Vector3 side = Vector3.zero; float far = 0; int first = v.Count; var tint = new Color(heat, gone, torn, rough);
+        if (gone >= 1 || wide <= .001f || v.Count > Most) return; Vector3 side = Vector3.zero; float far = 0; int first = v.Count; var tint = new Color(heat, gone, Mathf.Abs(torn), rough);
         for (int i = 0; i < n; i++)
         {
             var go = Blaze.P[Mathf.Min(n - 1, i + 1)] - Blaze.P[Mathf.Max(0, i - 1)]; var s = Vector3.Cross(go, eye); if (s.sqrMagnitude > 1e-9f) { s = s.normalized; if (i > 0 && Vector3.Dot(s, side) < 0) s = -s; side = s; }
             if (i > 0) far += (Blaze.P[i] - Blaze.P[i - 1]).magnitude; float w = wide * widths[i] * .5f;
-            for (int k = 0; k < 2; k++) { v.Add(Blaze.P[i] + side * (w * (k * 2 - 1))); uv.Add(new Vector2(far, k)); own.Add(new Vector2(seed, many)); run.Add(new Vector2(i / (n - 1f), speed)); c.Add(tint); }
+            for (int k = 0; k < 2; k++) { v.Add(Blaze.P[i] + side * (w * (k * 2 - 1))); uv.Add(new Vector2(far, k)); own.Add(new Vector2(seed, many)); run.Add(new Vector2(torn < 0 ? 1 - i / (n - 1f) : i / (n - 1f), speed)); c.Add(tint); }
             if (i > 0) { int q = first + i * 2; tri.Add(q - 2); tri.Add(q); tri.Add(q - 1); tri.Add(q - 1); tri.Add(q); tri.Add(q + 1); }
         }
     }

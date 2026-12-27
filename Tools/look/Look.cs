@@ -13,9 +13,10 @@ public static class Look
     static void Dump(BinaryWriter w,Type t,bool three)
     {
         var v=Get<List<Vector3>>(t,"v");var uv=Get<List<Vector2>>(t,"uv");var a=Get<List<Vector2>>(t,three?"own":"more");var b=three?Get<List<Vector2>>(t,"run"):null;var c=Get<List<Color>>(t,"c");var tri=Get<List<int>>(t,"tri");
-        w.Write(v.Count);w.Write(tri.Count);for(int i=0;i<v.Count;i++){float[] f={v[i].x,v[i].y,v[i].z,uv[i].x,uv[i].y,a[i].x,a[i].y,three?b[i].x:0,three?b[i].y:0,c[i].r,c[i].g,c[i].b,c[i].a};foreach(var x in f)w.Write(x);}foreach(int i in tri)w.Write((ushort)i);
+        w.Write(v.Count);w.Write(tri.Count);for(int i=0;i<v.Count;i++){float[] f={v[i].x,v[i].y,v[i].z,uv[i].x,uv[i].y,a[i].x,a[i].y,three?b[i].x:0,three?b[i].y:0,c[i].r,c[i].g,c[i].b,c[i].a};foreach(var x in f){if(float.IsNaN(x)||float.IsInfinity(x))bad++;w.Write(x);}}foreach(int i in tri)w.Write((ushort)i);
         t.GetMethod("Clear",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,null);
     }
+    static int bad;
     static void Main(string[] a)
     {
         float leap=float.Parse(a[1],System.Globalization.CultureInfo.InvariantCulture);bool cut=a.Length>2&&a[2]=="cut";const int fps=30;int frames=(int)((leap+.7f)*fps);using var w=new BinaryWriter(File.Create(a[0]));w.Write(frames);w.Write(fps);
@@ -25,6 +26,7 @@ public static class Look
             Time.frameCount++;Time.deltaTime=1f/fps;Time.time+=1f/fps;float u=i/(leap*fps);bool on=u<(cut?.6f:1);if(on){WhirlOld.Go(who,Vector3.zero,2.8f,u);Whirl.Go(who,Vector3.zero,2.8f,u);}
             Call(old,"LateUpdate");Dump(w,typeof(Blaze),false);Call(now,"LateUpdate");Dump(w,typeof(Threads),true);
         }
+        if(bad>0)Console.WriteLine($"WRONG: {bad} values are no numbers");
     }
     static Threads Skin(){var t=new Threads();typeof(Threads).GetField("skin",BindingFlags.NonPublic|BindingFlags.Instance).SetValue(t,System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Material)));return t;}
 }

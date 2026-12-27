@@ -4,6 +4,7 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 
 ## Next step
 
+0. New wish, "I want all fire vfx better": log `Teams/work/fire-vfx.md`. The cyclone of Dragon Flame is redone and waits for the live test and the owner's yes. No worker is open.
 1. The main session tests this branch live. What to look at stands below.
 2. The WRONG lines of the live test of `6e51fab` (log: `E:/Project/HeroGacha/Logs/live-6e51fab/touch-progress.txt`), answers:
    - Gentle Flame, 38.2 of 19.2: the check was wrong, it still reckoned with 1 % a second, her rule is 2 % since `5b5a552`. Cured.

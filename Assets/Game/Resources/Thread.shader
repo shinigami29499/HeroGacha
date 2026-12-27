@@ -29,9 +29,9 @@ Shader "Game/Thread"
             {
                 float y = uv.y, side = abs(y - .5) * 2, x = own.z, l = uv.x - _Time.y * own.w, s = own.x, many = own.y, rough = c.a;
                 float bow = (Noise(float2(l * 1.3, s)) - .5) * .35 * rough, across = (y + bow) * many;          // the threads sway together
-                float a = Noise(float2(across + s, l * .9)), b = Noise(float2(across * 2.3 + s + 31, l * 1.7 + a)), torn = Noise(float2(y * 3 + s, l * 3.4));
-                float body = 1.12 - side * side * (.62 + .30 * rough) - (1 - side) * .10 * (1 - rough);
-                float h = body * (.62 + .38 * c.r) + rough * ((a - .5) * 1.15 + (b - .5) * .75 - .16) - c.b * x * x * (.35 + 1.0 * torn) - c.g * (.85 + .75 * torn);
+                float a = Noise(float2(across + s, l * .8)), b = Noise(float2(across * 2.6 + s + 31, l * 1.5 + a)), torn = Noise(float2(y * 3 + s, l * 3.4));
+                float body = 1.0 - side * (.25 + .35 * rough) * (.4 + .6 * side);
+                float h = body * (.62 + .38 * c.r) + rough * ((a - .5) * 1.05 + (b - .5) * .95 - .20) - c.b * x * x * (.35 + 1.0 * torn) - c.g * (.85 + .75 * torn);
                 h *= smoothstep(1, .90, side);
                 float soft = max(fwidth(h), .02), m = smoothstep(.10 - soft, .10 + soft, h);
                 return half4(Tone(h) * m, m * lerp(.80, 1.0, saturate(h * 3 - .3)));
