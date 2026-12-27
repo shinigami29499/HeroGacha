@@ -90,3 +90,4 @@ In code: `Slab.Round` cuts the corner, `Slab.Capsule` keeps it round. A new long
 - 1.3 patch note lines from the words worker: in its READY (`claude/beautiful-kapitsa-fcae73`, 11024c5).
 - Owner chose the help book layout (28 December 2026): "A but only 1 col". Sent to the pages worker (chapters left, one column of cards, scroll).
 - Help book on (layout A, one column) with the shader clip fix (228f404). Tested outside Unity by the other worker: pass. Unity booking asked from the release lead. Not yet in `main`.
+- 28 December: playground panel fixed (owner picture; 731407c) and list buttons act on finger up (6ce20c9), both joined. First Unity run failed on a one-frame flash in "menu to the notes", fix dbf5691 (unproven). Release lead has the turn for e66a22c / 6ce20c9. Screens not yet seen in Unity.
