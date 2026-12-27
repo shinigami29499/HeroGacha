@@ -18,6 +18,8 @@ public class Updates : MonoBehaviour
     const float Often = 3600;                         // seconds between two questions
     const float Seen = .7f;                           // seconds "Checking" stands at least, so that a tap on the button is seen
     const string Stamp = "update checked";            // when the server last answered, in Unix seconds, kept by the phone
+    const string Starts = "update starts";            // how often the game was started, up to the one at which the player is asked about notifications
+    const int Later = 3;                              // not at the first start: at this one, on a page
     static Step now; static string fresh = "", trouble = ""; static List<Notes.Note> missed = new(); static long size, loaded; static bool waits, asked; static float next, look;
     static Updates one; static Answer answer; static int heard, awaited; static float since; static bool news;
 
@@ -26,7 +28,7 @@ public class Updates : MonoBehaviour
     /// <summary>There is a newer version: for a mark on the buttons that lead to it. Also while it loads or waits to be installed.</summary>
     public static bool HasNew => now != Step.None;
     /// <summary>The button "Check for update". Checked is Checking until the answer is there, at least for a moment, then UpToDate, Offline or NewVersion.</summary>
-    public static void Check() { if (one) one.Question(); }
+    public static void Check() { if (one) { one.Question(); Permit(); } }          // whoever looks for news may want to hear of them
     /// <summary>The answer to the last question. The quiet questions change it only when the server has answered.</summary>
     public static Answer Checked => answer;
     /// <summary>The answer in words; empty before the first one.</summary>
@@ -84,6 +86,8 @@ public class Updates : MonoBehaviour
         now = Step.None; fresh = trouble = ""; missed = new(); size = loaded = 0; waits = asked = news = false; next = look = since = 0; answer = Answer.NotYet; heard = awaited = 0; one = null;          // the editor keeps them from the last run
         if (Application.platform != RuntimePlatform.Android && !Application.isEditor) return;
         var go = new GameObject("Updates"); DontDestroyOnLoad(go); one = go.AddComponent<Updates>();
+        PlayerPrefs.SetInt(Starts, Mathf.Min(PlayerPrefs.GetInt(Starts, 0) + 1, Later + 1)); PlayerPrefs.Save();
+        Watch();
     }
 
     void Question()
@@ -101,12 +105,16 @@ public class Updates : MonoBehaviour
         bool mine = answer == Answer.Checking; if (mine && (got < awaited || t - since < Seen)) return;
         heard = got; bool reached = Reached(); Read(true);
         if (reached) { PlayerPrefs.SetString(Stamp, DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString()); PlayerPrefs.Save(); }
-        if (reached) answer = HasNew ? Answer.NewVersion : Answer.UpToDate; else if (mine || answer == Answer.NotYet && news) answer = Answer.Offline;
+        if (reached) answer = HasNew ? Answer.NewVersion : Answer.UpToDate; else if (mine) answer = Answer.Offline;
     }
 
     void Update()
     {
         float t = Time.realtimeSinceStartup;
+        // The notification was tapped: ask anew, so that the page shows what is new now.
+        if (Tapped()) { news = true; Question(); }
+        // Once, on a page of a later start; never in the fight.
+        if (Hud.Page != "" && PlayerPrefs.GetInt(Starts, 0) == Later) { PlayerPrefs.SetInt(Starts, Later + 1); PlayerPrefs.Save(); Permit(); }
         if (t >= next && now != Step.Loading) { next = t + Often; look = t + 1; Ask(); }
         Listen(t);
         // Whoever goes back into the fight is not disturbed later, not even on the next page: from then on only the button opens the installer.
@@ -128,6 +136,9 @@ public class Updates : MonoBehaviour
     static int Ask() => Java.CallStatic<int>("ask", Screen);          // the number of this question
     static int Answers() => Java.CallStatic<int>("answers");          // the number of the last question that has its answer
     static bool Reached() => Java.CallStatic<bool>("reached");        // whether the server gave it
+    static bool Tapped() => Java.CallStatic<bool>("tapped");
+    static void Permit() => Java.CallStatic("permit", Screen);
+    static void Watch() => Java.CallStatic("watch", Screen);
     static void Load() => Java.CallStatic("load", Screen);
     static bool Allowed() => Java.CallStatic<bool>("allowed", Screen);
     static void Allow() => Java.CallStatic("allow", Screen);
@@ -147,6 +158,9 @@ public class Updates : MonoBehaviour
     }
     static int Answers() => asks;
     static bool Reached() => !offline;
+    static bool Tapped() => false;
+    static void Permit() { }
+    static void Watch() { }
     static void Load() => began = Time.realtimeSinceStartup;
     static bool Allowed() => true;
     static void Allow() { }

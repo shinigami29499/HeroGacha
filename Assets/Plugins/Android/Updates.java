@@ -1,9 +1,17 @@
 package com.herogacha.game;
 
 import android.app.Activity;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.job.JobInfo;
+import android.app.job.JobScheduler;
 import android.content.ActivityNotFoundException;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
@@ -38,6 +46,7 @@ import org.json.JSONObject;
  * Asks for the note about the newest version, downloads it and hands it to Android's own installer. Updates.cs reads the fields and speaks to the player.
  * Only a file that can really update this game is kept: size and SHA-256 as in the note, same package, same signature, higher version.
  * The address of the note stands in the manifest (Assets/Editor/Release.cs puts it there). Without one nothing is ever asked.
+ * While the game is closed, Android looks about once a day (UpdateJob) and shows one quiet notification for each new version; a tap leads to the news (OpenNews).
  */
 public final class Updates {
 
@@ -45,6 +54,10 @@ public final class Updates {
     private static final int NONE = 0, OFFER = 1, LOADING = 2, READY = 3, FAILED = 4;
     private static final int MOST_NOTE = 64 * 1024;
     private static final long MOST_FILE = 1024L * 1024 * 1024;
+    /** The number of the daily job and of the notification, and the name of both its channel and what is remembered of it. */
+    private static final int JOB = 1, SIGN = 1;
+    private static final String KEPT = "updates", PERMISSION = "android.permission.POST_NOTIFICATIONS";
+    private static final long DAY = 24L * 60 * 60 * 1000;
 
     /** One at a time: a question never meets a download. */
     private static final ExecutorService worker = Executors.newSingleThreadExecutor();
@@ -56,6 +69,7 @@ public final class Updates {
     private static int asks;
     private static volatile int answers;
     private static volatile boolean reached;
+    private static volatile boolean tapped;
 
     private static final class Note {
         int build;
@@ -94,7 +108,7 @@ public final class Updates {
                 // What is left of an update that was installed, or of an older one that never was.
                 for (File old : files(context)) if (!old.equals(ready)) old.delete();
                 got = true;
-                if (!newer) { step = NONE; note = null; return; }
+                if (!newer) { notices(context).cancel(SIGN); step = NONE; note = null; return; }
                 note = found;
                 step = ready.exists() && fits(context, ready, found) ? READY : OFFER;
             } catch (Trouble | IOException | JSONException | RuntimeException exception) {
@@ -105,6 +119,82 @@ public final class Updates {
             }
         });
         return number;
+    }
+
+    static void tap() { tapped = true; }
+
+    /** True once after a tap on the notification. */
+    public static boolean tapped() {
+        boolean was = tapped;
+        tapped = false;
+        return was;
+    }
+
+    /** From Android 13 on the player decides about notifications; Android asks only the first times anyway. */
+    public static void permit(Activity activity) {
+        if (Build.VERSION.SDK_INT < 33 || !told(activity) || activity.checkSelfPermission(PERMISSION) == PackageManager.PERMISSION_GRANTED) return;
+        activity.runOnUiThread(() -> activity.requestPermissions(new String[] { PERMISSION }, 1));
+    }
+
+    /** Sets up the daily look, once; it stays over a restart of the phone. */
+    public static void watch(Activity activity) {
+        Context context = activity.getApplicationContext();
+        JobScheduler jobs = (JobScheduler) context.getSystemService(Context.JOB_SCHEDULER_SERVICE);
+        if (!told(context) || jobs.getPendingJob(JOB) != null) return;
+        jobs.schedule(new JobInfo.Builder(JOB, new ComponentName(context, UpdateJob.class))
+            .setPeriodic(DAY, DAY / 4)
+            .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+            .setPersisted(true)
+            .build());
+    }
+
+    static void look(Context from, Runnable done) {
+        Context context = from.getApplicationContext();
+        worker.execute(() -> {
+            try {
+                Note found = read(context);
+                SharedPreferences kept = context.getSharedPreferences(KEPT, Context.MODE_PRIVATE);
+                if (found.build > ownBuild(context) && found.build > kept.getInt("shown", 0) && show(context, found)) kept.edit().putInt("shown", found.build).apply();
+            } catch (Trouble | IOException | JSONException | RuntimeException exception) {
+                // No connection, or the server is off.
+            } finally {
+                done.run();
+            }
+        });
+    }
+
+    private static NotificationManager notices(Context context) {
+        return (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+    }
+
+    /** False if the player does not let it be shown: then this version is still owed. */
+    private static boolean show(Context context, Note found) {
+        NotificationManager manager = notices(context);
+        if (!manager.areNotificationsEnabled()) return false;
+        manager.createNotificationChannel(new NotificationChannel(KEPT, "New versions", NotificationManager.IMPORTANCE_LOW));
+        String first = "";
+        for (String line : found.news.split("\n")) if (line.startsWith("- ")) { first = line.substring(2); break; }
+        PendingIntent tap = PendingIntent.getActivity(context, 0, new Intent(context, OpenNews.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        manager.notify(SIGN, new Notification.Builder(context, KEPT)
+            .setSmallIcon(android.R.drawable.stat_sys_download_done)
+            .setContentTitle("New version " + found.name)
+            .setContentText(first)
+            .setStyle(new Notification.BigTextStyle().bigText(first))
+            .setContentIntent(tap)
+            .setAutoCancel(true)
+            .build());
+        return true;
+    }
+
+    /** Whether this build has an address to ask at all. */
+    private static boolean told(Context context) {
+        try {
+            address(context);
+            return true;
+        } catch (Trouble exception) {
+            return false;
+        }
     }
 
     public static void load(Activity activity) {
