@@ -18,3 +18,4 @@
 - 28 Dec 2026: retested help.txt after 1833d67: 22 cards, 60 lines, facts right, fits except layout A, Defence: Immune card ends below the screen (scrolls).
 - 28 Dec 2026: card spacing closed (A Defence fits at first view), Playground button sign is fist; drawn outside Unity.
 - 28 Dec 2026: one column, layout A on, B gone; drawn outside Unity.
+- 28 Dec 2026: Slab.shader clips to RectMask2D (test fail); HLSL compiled with d3dcompiler and stand-in includes, not run in Unity.
