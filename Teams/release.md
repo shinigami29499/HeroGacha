@@ -2,21 +2,41 @@
 
 Held by: local_7d82a21d-3bea-4bc0-a823-d90fd629ab12 (Claude Code, Release lead, the id as in `STATE.md`), since 27 December 2026; the same session since it started as `apk`.
 
+Note of 28 December 2026, 00:35.
+
+## The job since 28 December
+
+The release lead joins the teams' tested work, checks that it runs together, pushes `main`, keeps `START.md` and `ASSETS.md`, builds, and keeps the download route and the booking list of the Unity window. `WORKING.md` on `main`, "Testing" and "Taking over and shipping". Owner: "each core team should have their own tester, like a main tester team should only test for compatibily (this could even fall into realease apk team) like if problem can affect other team they they go ask that team. instead of putting all work on a final tester team".
+
 | Open task | Holder | Branch | Log | Status |
 | --- | --- | --- | --- | --- |
-| Release 1.3, then every finished feature | Release lead | `claude/apk-63ff67` | this note | waits: the live tests do not pass yet |
-| Server started by Explorer (`76a894a`) and the notes since `a5d7aaa` into `main` | Release lead, joined by the test lead | `claude/apk-63ff67` | this note | READY, not in `main` |
+| Take over the window and the joining from the test lead | test lead, then release lead | `claude/test-lead-e4b414` | `Teams/test.md` there | waits for the handover; the test lead is at work |
+| Release 1.3, then every finished feature | Release lead | `claude/apk-63ff67` | this note | waits: no run has passed yet |
+| Join this branch (server started by Explorer `76a894a`, notes) into `main` | Release lead | `claude/apk-63ff67` | this note | at the first join |
 
-Note of 27 December 2026, 23:35. Area: builds, download server, tunnel, updates. Works alone, reports to the main session. Branch `claude/apk-63ff67`, worktree `.claude/worktrees/apk-63ff67`.
+## Booking list of the Unity window
+
+One booking at a time. A team books with: team, commit, checks, minutes. Answer with the start time; tell the next one when the window is free. A booking not used in its turn goes to the next.
+
+| Who | Commit, checks | From | Minutes | Done |
+| --- | --- | --- | --- | --- |
+| Test lead (before the bookings began) | `11caecd`: touch, demo, combo, show | 27 Dec 23:32 | until its handover | no |
+
+A turn: in the main folder `git checkout -B unity-turn main`, merge the commit there, build and test, `git checkout main`, tell the release lead. Nobody joins into `main` while the folder is not on `main`. Uncommitted files there stay as they are.
+
+## What to know before the first join (seen 28 December, 00:35, read only)
+
+- Local `main` in `E:\Project\HeroGacha` holds joined game code up to `11caecd` that did not pass and is not on GitHub. **Do not push local `main` until a run passes on it.** `release.py` builds the `HEAD` of that folder, so it must be the tested one.
+- `Logs\live-11caecd\touch.txt` there: 17 WRONG lines, no exception. Reading them out to the teams is the test lead's until the handover.
 
 ## Standing rule: ship every finished feature (27 December 2026)
 
 The owner: "apk should ship whenever possible. always picked up for each completed feature. can grouped some within 1 release if can finished together. otherwise ship it always. tell the agent to not ask me on every release". `WORKING.md` on `main`, "Taking over and shipping", point 6.
 
-- Trigger: the test lead says a feature passed the live test and is pushed. Then build and offer, without asking anybody. Features that finish together may share one release.
-- First ask the test lead for the Unity window. `release.py` commits `version.json` and the notes in `E:\Project\HeroGacha`; the test lead pushes.
+- Trigger: the joined state passed and is pushed. Then build and offer, without asking anybody. Features that finish together may share one release.
+- Close the Unity window for the build (it needs the memory). `release.py` commits `version.json` and the notes in `E:\Project\HeroGacha`; then push.
 - Afterwards report to the main session: the version and what is in it.
-- 1.3 is the first one due, as soon as the tests pass (on 27 December 2026 they did not yet).
+- 1.3 is the first one due, as soon as a run passes (on 28 December 2026, 00:35, none had).
 
 ## The task, in the owner's words
 
@@ -77,4 +97,4 @@ python Tools/release.py --check
 
 ## Next
 
-1. 1.3, as soon as the test lead says the tests passed. `link.txt` is in place, so 1.3 gets the address. Phones with 1.2 install 1.3 once by hand from the Drive: say so in the patch notes.
+1. 1.3, as soon as a run of the joined state passes. `link.txt` is in place, so 1.3 gets the address. Phones with 1.2 install 1.3 once by hand from the Drive: say so in the patch notes.
