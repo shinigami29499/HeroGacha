@@ -1,26 +1,28 @@
 # Design team (lead note)
 
+
+Celeste is renamed Celestia (owner: "rename: celeste -> celestia"). Write Celestia in prose; file, folder, session and code names stay.
 Lead: "Hero Gacha · Design team lead", branch `claude/lin-art-5c379c`. Area: card and character art, 3D models, their moves and cloth. Written 27 December 2026. Picking up: read this, WORKING.md (Teams, designer) and `D:/AnimeArt/HeroGacha/README.md`.
 
 ## Now
 
-- Celeste's 3D moves: worker branch `claude/celeste-model-9471d5`, `7ce3b72` (code and film as in `fc07d78`), READY. Worker closed by the main session; its branch belongs to the lead, its note is `Teams/work/celeste-model.md` there. Film `Design/celeste/model/celeste-moves.mp4`, code steps in `PLAN.md` there (same branch). Not joined, not in the game. Waits for the owner's yes.
+- Celestia's 3D moves: worker branch `claude/celeste-model-9471d5`, `7ce3b72` (code and film as in `fc07d78`), READY. Worker closed by the main session; its branch belongs to the lead, its note is `Teams/work/celeste-model.md` there. Film `Design/celeste/model/celeste-moves.mp4`, code steps in `PLAN.md` there (same branch). Not joined, not in the game. Waits for the owner's yes.
   - Flaws seen by the lead: staff crosses her face in some attack and heal frames; leggings show through the robe slit.
   - The owner judged it: "Fix staff first". The staff worker does that now (835 of 4746 moments still crossed at its last report, 3899 before); its film render waits for the Unity test. Then the owner sees a new film. Only after the yes: join, settle Fighter.cs, Hero.cs, Joints.cs with the Fight lead.
 - Lin's square skill pictures: done (`5a9500a`, in `Assets/Art/lin`), used by `Tools/cards.py`. The owner has not judged them in the game.
-- At work: the Celeste staff worker (branch `claude/angry-moser-adf22d`, see Workers at work). No other art worker is running. The example child "Design · Celeste · halo art" was stopped and archived on the owner's "okay close it"; how far it got in Flow was not checked.
+- At work: the Celestia staff worker (branch `claude/angry-moser-adf22d`, see Workers at work). No other art worker is running. The example child "Design · Celeste · halo art" was stopped and archived on the owner's "okay close it"; how far it got in Flow was not checked.
 
 ## Open ideas (start only when the owner asks)
 
-- Celeste: the halo gap belongs at the upper left but moves or is missing (`portrait5`, `third`, `sanctuary`, others in `Design/celeste/celeste-art.md`).
-- Celeste: the back view of the model sheet misses the halo gap.
-- Celeste: the robe is bluer in the main picture than in the avatars.
+- Celestia: the halo gap belongs at the upper left but moves or is missing (`portrait5`, `third`, `sanctuary`, others in `Design/celeste/celeste-art.md`).
+- Celestia: the back view of the model sheet misses the halo gap.
+- Celestia: the robe is bluer in the main picture than in the avatars.
 - Lin: nothing open.
 
 ## Flow and credits
 
 - Lin: https://flow.google.com/project/b0e369c4-da02-4686-861a-f22f0532fd7b
-- Celeste: https://flow.google.com/project/c134984d-1c1c-4865-9231-81080d6e3440
+- Celestia: https://flow.google.com/project/c134984d-1c1c-4865-9231-81080d6e3440
 - 245 credits on 27 December, reset shown as 26 January. Credits need the owner's yes. Nano Banana 2.1 pictures have cost 0.
 - Claude in Chrome was not connected; the built-in browser is signed in to Flow. Each download there opened a save dialog.
 
