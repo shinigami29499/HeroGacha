@@ -1,0 +1,55 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+/// <summary>Only for checks (Autopilot.Touch): presses every button of the demo playground for every designed hero, and looks whether what it says has happened, whether she waits between them, whether no dummy falls, and whether the fight goes on where it was.</summary>
+public static class PlayCheck
+{
+    static string Say(bool ok) => ok ? "ok" : "WRONG"; static readonly Job[] Heroes = { Job.Warrior, Job.Healer };
+    // What happened since the button was pressed.
+    static int blows, shots, hurt, heavy, broke; static bool stunned, burnt, poisoned, fell, allyFell; static float healed;
+
+    public static IEnumerator Run(StringWriter log)
+    {
+        int round = Arena.Round, best = Arena.Best; float speed = Fx.Speed;
+        foreach (var who in Heroes) { Playground.Enter(who); for (int i = 0; i < 10; i++) yield return null; yield return One(log); }
+        Playground.Leave(); for (int i = 0; i < 6; i++) yield return null; for (float t = 0; t < 3 && Arena.Round == 0; t += Time.deltaTime) yield return null;
+        log.WriteLine($"playground: back in round {Arena.Round} of {round}, best {Arena.Best} of {best}, team of {Hero.Team.Count} {Say(!Playground.On && Arena.Round == Mathf.Max(1, round) && Arena.Best == best && Hero.Team.Count == 5)}"); Fx.Speed = speed;
+    }
+
+    /// <summary>The hero who is on the field now.</summary>
+    public static IEnumerator One(StringWriter log)
+    {
+        var who = Playground.Who; var star = Hero.Team[0]; var landed = Fighter.Landed; var ended = (Action<Hero, float, bool>)((h, s, b) => { if (b) broke++; }); Hero.DomeEnded += ended;
+        Fighter.Landed = (f, by, s) => { landed?.Invoke(f, by, s); if (f is Foe && by is Hero) { blows++; if (s.kind == Texts.Kind.Holy) shots++; } if (f == star) { hurt++; if (s.heavy) heavy++; } }; star.Got += Got; void Got(float much) { healed += much; }
+        int before = blows = 0; float at = Time.time; for (; Time.time < at + 3;) yield return null; log.WriteLine($"playground, {who}: waits, {blows} blows in 3 s {Say(blows == 0 && !star.Drilling)}, dummies {Foe.Left} {Say(Foe.Left == 1)}, can be pressed {Say(Playground.Actions(who).TrueForAll(a => a.can()))}"); before = 0;
+        foreach (var a in Playground.Actions(who))
+        {
+            if (a.group == Playground.Group.Dummies) continue; for (float t = 0; t < 8 && !a.can(); t += Time.deltaTime) yield return null; if (!a.can()) { log.WriteLine($"playground, {who}, {a.name}: cannot be pressed WRONG"); continue; }
+            star.Leave(1); star.Cleanse(); star.Renew(); for (at = Time.time; Time.time < at + 1;) yield return null;
+            blows = shots = hurt = heavy = broke = 0; healed = 0; stunned = burnt = poisoned = fell = allyFell = false; int answers = star.Answers, blocks = Hero.Wards, dodges = Hero.Dodges, flights = Hero.Flights, sent = Hero.Deflects, casts = Hero.Calls, thirds = Hero.Thirds, havens = Hero.Havens, vows = Hero.Vows, back = Hero.Returns, graces = Hero.Graces, domes = Hero.Blocks;
+            a.run(); at = Time.time; float least = star.Health; for (; Time.time < at + 25 && Playground.Busy;) { stunned |= star.Dizzy; burnt |= star.BurnTime > 0; poisoned |= star.Poisoned; fell |= !star.Alive; allyFell |= Hero.Team.Count > 1 && !Hero.Team[1].Alive; least = Mathf.Min(least, star.Health); yield return null; }
+            float took = Time.time - at; answers = star.Answers - answers; blocks = Hero.Wards - blocks; dodges = Hero.Dodges - dodges; flights = Hero.Flights - flights; sent = Hero.Deflects - sent; casts = Hero.Calls - casts; thirds = Hero.Thirds - thirds; havens = Hero.Havens - havens; vows = Hero.Vows - vows; back = Hero.Returns - back; graces = Hero.Graces - graces; domes = Hero.Blocks - domes;
+            bool good = a.name switch
+            {
+                "Rising Flame" => blows >= 9 && star.Stacks >= 9, "Fire Dome" => domes == 1 && hurt == 0 && healed > 10, "Ember Step" => blocks == 1 && dodges == 1 && answers == 2 && blows >= 2, "Dragon Flame" => casts == 1 && blows >= 1, "Last Ember" => blows >= 4 && healed > 2,
+                "Punch chain" or "Kick chain" => blows is 4 or 5 && flights == 0, "Flying knee" => flights == 1 && blows == 1, "Block and counter" => blocks == 1 && answers == 1 && blows >= 1, "Evade and counter" => dodges == 1 && answers == 1 && blows >= 1, "Return a shot" => sent == 1 && hurt == 0, "Dome breaks" => broke == 1,
+                "Third Light" => thirds == 1 && shots == 3, "Sanctuary" => havens == 1 && hurt >= 1, "Unbroken Vow" => vows == 2, "Return to Light" => back == 1 && allyFell && Hero.Team[1].Alive, "Gentle Flame" => shots == 1 && healed > 3,
+                "Holy shot" => shots == 1, "Staff push" => blows == 1 && shots == 0, "Heal an ally" => graces == 1, "Cleanse" => havens == 1 && burnt && poisoned && star.BurnTime <= 0 && !star.Poisoned,
+                "Light hit" => hurt == 1, "Heavy hit" => heavy == 1, "Shot" => hurt == 1, "Stun" => stunned, "Burn" => burnt, "Poison" => poisoned, "Lightning" => hurt == 1, "Low health" => star.Health < star.maxHealth * .4f, "Full health" => star.Health > star.maxHealth * .98f, "Defeat" => fell, "Ally defeated" => allyFell, _ => false,
+            };
+            log.WriteLine($"playground, {who}, {a.name}: {took:0.0} s, {blows} blows ({shots} of light), {hurt} against her, {healed:0} healed, least health {least / star.maxHealth:0%} {Say(good && took < 24)}");
+        }
+        int met = 0;
+        // The dummies: how many, that they never fall, and that they fight when told to.
+        foreach (var a in Playground.Actions(who)) if (a.group == Playground.Group.Dummies)
+        {
+            for (float t = 0; t < 8 && !a.can(); t += Time.deltaTime) yield return null; if (a.name == "Fight back") { star.Leave(1); hurt = 0; met = star.Meets + Hero.Dodges + Hero.Blocks; } a.run(); yield return null; int want = a.name switch { "One" => 1, "Three" => 3, _ => 8 }; bool ok = a.on() && Foe.Left == want;
+            if (a.name == "Fight back") { Playground.Alone = true; blows = 0; for (at = Time.time; Time.time < at + 20;) yield return null; ok &= star.Meets + Hero.Dodges + Hero.Blocks + hurt > met && blows > 5 && Foe.Left == 8; }
+            log.WriteLine($"playground, {who}, dummies \"{a.name}\": {Foe.Left} stand {Say(ok)}{(a.name == "Fight back" ? $", alone she lands {blows} blows in 20 s, {hurt} against her" : "")}");
+        }
+        for (float t = 0; t < 8 && !star.Alive; t += Time.deltaTime) yield return null; foreach (var a in Playground.Actions(who)) if (a.name is "One" or "Stand still") a.run(); Playground.Alone = false; Hero.DomeEnded -= ended; star.Got -= Got; Fighter.Landed = landed;
+    }
+}

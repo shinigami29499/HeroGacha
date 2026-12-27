@@ -43,7 +43,7 @@ public partial class Hud
     static List<Job> Everybody() { var list = new List<Job>(); var names = new HashSet<string>(); foreach (Job j in Enum.GetValues(typeof(Job))) { var k = Kit.Of(j); if (k.art != null && names.Add(k.hero)) list.Add(j); } return list; }
     static bool Fights(Kit k) { foreach (var h in Hero.Team) if (h.Kit.hero == k.hero) return true; return false; }
     /// <summary>The element of a hero: its sign, its word, the colour of the word on dark cards and of the strip.</summary>
-    static (string sign, string word, Color tone, Color strip) Element(Kit k) => k.hero == "Celeste" ? ("light", "Light", new Color(1, .90f, .66f), new Color(.96f, .76f, .34f)) : ("burn", "Fire", Gold, Fire);
+    static (string sign, string word, Color tone, Color strip) Element(Kit k) => k.hero == "Celestia" ? ("light", "Light", new Color(1, .90f, .66f), new Color(.96f, .76f, .34f)) : ("burn", "Fire", Gold, Fire);
     /// <summary>The part of a drawing that fills a window of this shape. at: middle of the picture, from the left; top: how much of it is left out above; zoom: 1 = as much as possible is seen.</summary>
     static Rect Behind(float shape, float own, float at, float top, float zoom) { float w = Mathf.Min(1, shape / own) / zoom, h = w * own / shape; return new Rect(Mathf.Clamp(at - w / 2, 0, 1 - w), 1 - top - h, w, h); }
 

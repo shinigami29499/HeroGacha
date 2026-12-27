@@ -35,7 +35,7 @@ public partial class Hud : MonoBehaviour
         var low = Whole(main.transform, "Low"); low.anchorMax = new Vector2(1, 0); low.sizeDelta = new Vector2(0, 350); low.pivot = new Vector2(.5f, 0); low.anchoredPosition = Vector2.zero; Flat(low, A(Night, 0)).Foot(A(Night, .985f)).Ramp(0, .62f).free = true; var high = Whole(main.transform, "High"); high.anchorMin = new Vector2(0, 1); high.sizeDelta = new Vector2(0, 170); high.pivot = new Vector2(.5f, 1); high.anchoredPosition = Vector2.zero; Flat(high, A(Night, .62f)).Foot(A(Night, 0));
         fight = Safe(main); var top = Sheet("Pages", 3); top.gameObject.AddComponent<GraphicRaycaster>(); pages = top.transform; Touches.On(Sheet("Touches", 9)); Stick(); Top();
     }
-    void OnDestroy() { if (blur) blur.Release(); if (former) former.Release(); Rolled(); }
+    void OnDestroy() { if (blur) blur.Release(); if (frost) frost.Release(); if (former) former.Release(); Rolled(); }
 
     void Stick()
     {
@@ -69,7 +69,7 @@ public partial class Hud : MonoBehaviour
     public static void Choose(Hero h) { if (h && h.Alive) Hero.One = h; }
 
     /// <summary>The back key: into the menu, out of a page.</summary>
-    public static void Back() { if (!one || Page == "end") return; if (one.sheet && Page == "pause") { one.Got(); return; } Open(Page switch { "team" => one.cameFrom, "hero" => "heroes", "heroes" => "pause", "pause" => "", _ => "pause" }); }
+    public static void Back() { if (!one || Page == "end") return; if (Page == "play") { Quit(); return; } if (one.sheet && Page == "pause") { one.Got(); return; } Open(Page switch { "team" => one.cameFrom, "hero" => "heroes", "heroes" => "pause", "pause" => "", "play" => "", _ => "pause" }); }
 
     string cameFrom = "heroes";                       // where the page with the places was opened from: its way back
 
@@ -77,7 +77,7 @@ public partial class Hud : MonoBehaviour
     public static void Open(string what)
     {
         if (!one) return; var h = one; string was = Page; if (what == "team" && was != "team") h.cameFrom = was == "heroes" ? "heroes" : "pause"; if (what == "end" || what == "pause" && was is "" or "pause") h.Blur();
-        if (what == "pause") { if (!h.menu) h.Menu(); h.menuRound.Text = Mathf.Max(1, Arena.Round).ToString(); h.menuBest.Text = Mathf.Max(1, Arena.Best).ToString(); h.Fresh_(); } if (what == "news") h.News(); if (what == "heroes") h.Gallery(); if (what == "hero") h.Book(); if (what == "team") h.Positions(); if (what == "end" && !h.end) h.End();
+        if (what == "pause") { if (!h.menu) h.Menu(); h.menuRound.Text = Mathf.Max(1, Arena.Round).ToString(); h.menuBest.Text = Mathf.Max(1, Arena.Best).ToString(); h.Fresh_(); } if (what == "news") h.News(); if (what == "heroes") h.Gallery(); if (what == "hero") h.Book(); if (what == "team") h.Positions(); if (what == "play") h.Yard(); if (what == "end" && !h.end) h.End();
         h.Show(what);
         if (what == "heroes") h.places["back"] = h.galleryBack; if (what == "hero") h.places["back"] = h.bookBack;
         Fx.Paused = what is "pause" or "news" or "heroes" or "hero" or "team"; if (what == "") h.fight.parent.gameObject.SetActive(true);
@@ -86,15 +86,21 @@ public partial class Hud : MonoBehaviour
     /// <summary>One small picture of the fight, made soft; it lies behind the pages.</summary>
     void Blur()
     {
-        var cam = Camera.main; if (!cam) return; int w = 480, h = Mathf.Max(1, 480 * Screen.height / Screen.width); if (!blur) blur = new RenderTexture(w, h, 24) { name = "Blur" };
+        Snap(ref blur, "Blur", 5);
+    }
+
+    /// <summary>The fight as it looks now, made soft once (no work after that). steps: how often it is halved; more is softer.</summary>
+    void Snap(ref RenderTexture blur, string name, int steps)
+    {
+        var cam = Camera.main; if (!cam) return; int w = 480, h = Mathf.Max(1, 480 * Screen.height / Screen.width); if (!blur) blur = new RenderTexture(w, h, 24) { name = name };
         var was = cam.targetTexture; cam.targetTexture = blur; cam.Render(); cam.targetTexture = was; var chain = new List<RenderTexture> { blur };
-        for (int i = 1; i < 5; i++) { var next = RenderTexture.GetTemporary(w >> i, h >> i, 0); next.filterMode = FilterMode.Bilinear; Graphics.Blit(chain[^1], next); chain.Add(next); }
-        for (int i = 3; i >= 0; i--) { Graphics.Blit(chain[i + 1], chain[i]); } for (int i = 1; i < 5; i++) RenderTexture.ReleaseTemporary(chain[i]);
+        for (int i = 1; i < steps; i++) { var next = RenderTexture.GetTemporary(w >> i, h >> i, 0); next.filterMode = FilterMode.Bilinear; Graphics.Blit(chain[^1], next); chain.Add(next); }
+        for (int i = steps - 2; i >= 0; i--) { Graphics.Blit(chain[i + 1], chain[i]); } for (int i = 1; i < steps; i++) RenderTexture.ReleaseTemporary(chain[i]);
     }
 
     void Update()
     {
-        if (Hero.Team.Count == 0) return; if (blocks.Count == 0) Blocks();
+        if (Hero.Team.Count == 0) return; if (blocks.Count == 0) Blocks(); if (Playground.On && open == "") Open("play");          // every start of the playground loads the scene anew
         float dt = Time.unscaledDeltaTime, beat = .5f + .5f * Mathf.Sin(Time.unscaledTime * 6); var lead = Hero.One; if (!lead) return; if (team && team.gameObject.activeSelf) Glide(dt);
         if (fight.gameObject.activeInHierarchy)
         {
@@ -106,7 +112,7 @@ public partial class Hud : MonoBehaviour
             if (say) { bigRound.Text = Arena.Round.ToString(); bigFade.alpha = Mathf.Min(since * 6, 1) * Mathf.Min(1, (1.8f - since) * 4); small.text = Arena.Round % 5 == 0 ? "A giant is coming" : Arena.Round == 1 ? "Endless fight" : "Stronger enemies"; big.localScale = new Vector3(1 + .25f * Mathf.Pow(1 - Mathf.Min(1, since * 5), 2), 1, 1); }
             Call();
         }
-        Bars(lead, dt); Notices(dt); Newsy();
+        Bars(lead, dt); if (open == "play") { Lamps(); return; } Notices(dt); Newsy();
         // First the last fall is seen.
         if (Hero.Beaten) { ended += dt; if (ended > 2 && Page != "end") { Open("end"); endRound.Text = Arena.Round.ToString(); endBest.text = Arena.Round >= Arena.Best ? "Your best so far" : "Best: round " + Arena.Best; } } else ended = 0;
     }
@@ -147,7 +153,7 @@ public partial class Hud : MonoBehaviour
     /// <summary>Thin bars over the heads; the heroes carry the number of their block. A bar stays with its fighter as long as it is seen.</summary>
     void Bars(Hero leader, float dt)
     {
-        var cam = Camera.main; if (!cam) return; float k = 1080f / Screen.height; int now = Time.frameCount; bool see = fight.gameObject.activeInHierarchy; if (over.gameObject.activeSelf != see) { over.gameObject.SetActive(see); texts.gameObject.SetActive(see); } if (!see) return;
+        var cam = Camera.main; if (!cam) return; float k = 1080f / Screen.height; int now = Time.frameCount; bool see = fight.gameObject.activeInHierarchy || open == "play"; if (over.gameObject.activeSelf != see) { over.gameObject.SetActive(see); texts.gameObject.SetActive(see); } if (!see) return;
         foreach (var f in Fighter.All)
         {
             if (!f.Alive || f is Hero { Casting: true }) continue; var h = f as Hero; Bar b = null, idle = null; foreach (var x in bars) if (x.who == f) { b = x; break; } else if (!x.who) idle = x;

@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>A simple enemy: walk up, circle, warn, strike. Some have a class (job) and do what it does in the team.</summary>
-public class Foe : Ranked
+public partial class Foe : Ranked
 {
     public static int Left;
     public static bool Seen;
@@ -28,7 +28,7 @@ public class Foe : Ranked
 
     Hero prey;                                        // whom it is after
     public Hero Prey => prey;
-    protected override void Forget() { prey = null; locked = outer = false; look_ = 0; }
+    protected override void Forget() { prey = null; order = Order.None; locked = outer = false; look_ = 0; }
     public Job job = Job.Warrior;
     /// <summary>A real warrior, who breaks up dashes. The plain ones only fight like him.</summary>
     public bool Drilled;
@@ -80,7 +80,7 @@ public class Foe : Ranked
     /// <summary>Now and then one gets the arms up against a light blow, and strikes back at once. Heavy blows and fire go through.</summary>
     protected override bool Parry(Fighter by, Strike s, Vector3 point)
     {
-        if (Giant) return false;
+        if (Giant || Dummy && Playground.Still) return false;
         if (guard > 0 && !s.heavy) { }
         else if (s.heavy || s.weight > 0 || Stunned || move != null || tired > 0 || !Has("block") || Random.value > .4f) return false;
         guard = .34f; tired = 4; wait = .1f; Guards++; Texts.Say(this, Texts.Block, Texts.Event);
@@ -120,6 +120,16 @@ public class Foe : Ranked
         if (t >= air && Mathf.Abs(at.x) < Edge) Fx.Land(at, tone, .10f);
     }
 
+    /// <summary>Strikes this hero with the next blow of its row, stepping in as far as needed. hard: as a giant does it.</summary>
+    void Swing(Hero hero, float far, bool hard)
+    {
+        Fx.Warn(Drawn + Vector3.up * 1.4f); target = hero;
+        if (blow < 0) blow = Random.Range(0, Blows.Length);
+        var s = Blows[blow++ % Blows.Length]; if (!Has(s.name)) s.name = "hit3"; s.damage *= Fury * (Giant ? 1.4f : 1); if (Giant || hard) { s.heavy = true; s.windup *= 1.25f; }
+        s.step = Mathf.Clamp(far - Reach(s.name) - .22f, 0, 1.7f);
+        Begin(s);
+    }
+
     void Update()
     {
         shoot -= Time.deltaTime; Grapple();
@@ -135,6 +145,7 @@ public class Foe : Ranked
         }
         if (Stunned) guard = 0;
         if (guard > 0) { Halt(); Safe = false; if (Tick(Vector3.zero)) body.speed = .05f; return; }
+        if (Dummy) { if (Health < maxHealth * .4f || Time.time > struckAt + 3) Health = maxHealth; if (Playground.Still) { Serve(); return; } }
         if (!Arena.Fighting)
         {
             // The team comes in and takes its places; the fight begins when they stand.
@@ -182,11 +193,7 @@ public class Foe : Ranked
         }
         else if (hero.Alive && far < 2.3f && wait <= 0 && !Thrower)
         {
-            wait = Random.Range(.8f, 1.7f); Fx.Warn(Drawn + Vector3.up * 1.4f); target = hero;
-            if (blow < 0) blow = Random.Range(0, Blows.Length);
-            var s = Blows[blow++ % Blows.Length]; if (!Has(s.name)) s.name = "hit3"; s.damage *= Fury * (Giant ? 1.4f : 1); if (Giant) { s.heavy = true; s.windup *= 1.25f; }
-            s.step = Mathf.Clamp(far - Reach(s.name) - .22f, 0, 1.7f);
-            Begin(s); return;
+            wait = Random.Range(.8f, 1.7f); Swing(hero, far, false); return;
         }
         if (hero.Alive && !Close && (Thrower || far > 2.2f) && far < (Thrower ? 7 : 5.5f) && shoot <= 0 && Time.time > quiet && (shoot < -2 || !Pressed)) { Shoot(); return; }
         Play(runs ? "run" : !hero.Alive && Has("win") ? "win" : "idle", .15f);
