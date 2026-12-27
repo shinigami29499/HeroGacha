@@ -141,7 +141,7 @@ public partial class Hud
     void Book()
     {
         if (book && built == Glass()) return; Forget("hero", ref book); var k = Kit.Of(shown); var e = Element(k); built = Glass(); fits.Clear(); bool light = e.sign == "light"; Color plate = light ? new Color(.97f, .82f, .47f) : new Color(.94f, .478f, .11f), frame = light ? new Color(1, .87f, .55f) : new Color(1, .698f, .243f), onPlate = light ? Ink : Color.white; ruler = Prose.Ruler(plain, heavy, built.Item3);
-        var all = Hall("Hero", out book); bookBack = Header(all, "back", "Heroes", () => Open("heroes")); Where_(all);
+        var all = Hall("Hero", out book); bookBack = Header(all, "back", "Heroes", () => Open("heroes")); Where_(all); if (HelpWay) HelpButton(all);
         // The clear pane that catches the finger lies over the cards, but below nothing that can be touched.
         hint = null; var words = new List<Hint.Word>();
         // The large card.
