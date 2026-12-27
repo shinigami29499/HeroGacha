@@ -29,11 +29,14 @@ public class Slab : MaskableGraphic
     public Slab Ramp(float from, float to) { start = from; stop = to; SetVerticesDirty(); return this; }
     /// <summary>A plate with its corners off. No corner of the screen is curved (owner, 27 December 2026): they are all cut straight, only so far.</summary>
     public Slab Round(float r) { round = r; return this; }
+    /// <summary>The one exception: the long buttons stay fully round (owner, 27 December 2026).</summary>
+    public Slab Capsule(float r) { round = r; curved = true; return this; }
+    bool curved;
     const float Chamfer = 14;                         // no plate loses more of its corner than this
     /// <summary>What the shader gets: the length of the cut, below 0. What was a small circle is now a diamond, a large one an eight-sided ring.</summary>
     float Form(Vector2 half)
     {
-        float min = Mathf.Min(half.x, half.y); if (round <= 0) return Mathf.Max(round, -min);
+        float min = Mathf.Min(half.x, half.y); if (curved) return Mathf.Min(round, min); if (round <= 0) return Mathf.Max(round, -min);
         bool circle = round >= min - .5f && Mathf.Abs(half.x - half.y) < 1; return circle ? -(min <= 12 ? min : min * .58f) : -Mathf.Min(round, Mathf.Min(Chamfer, min * .7f));
     }
     /// <summary>Corners cut off straight. Half the size of a square makes a diamond.</summary>

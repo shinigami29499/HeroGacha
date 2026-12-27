@@ -18,8 +18,8 @@ public partial class Hud
     /// <summary>A long round button: orange for what is meant, white for the rest.</summary>
     void Pill(Transform on, float y, float w, string sign, string text, bool main, string name, Action act)
     {
-        const float h = 84; var r = Box(on, new Vector2(.5f, 1), 0, -y, w, h, new Vector2(.5f, 1)); places[name] = r; Flat(At(r, 2, 5, w - 4, h), new Color(.1f, .1f, .16f, .30f)).Round(h / 2).Soft(14); var plate = Flat(At(r, 0, 0, w, h), main ? new Color(.96f, .49f, .14f) : Color.white).Round(h / 2); if (main) plate.Foot(new Color(.90f, .38f, .09f));
-        var ink = main ? Color.white : Ink; Flat(At(r, 14, 14, 56, 56), main ? Color.white : Ink).Round(12); Sign(At(r, 25, 25, 34, 34), sign, main ? Fire : Color.white); Flat(At(r, w - 22, 22, 7, h - 44), main ? Color.white : Fire); Word(At(r, 0, 0, w, h), text, 31, ink, TextAnchor.MiddleCenter, main, false); OnTap(Flat(At(r, 0, 0, w, h), Clear), act);
+        const float h = 84; var r = Box(on, new Vector2(.5f, 1), 0, -y, w, h, new Vector2(.5f, 1)); places[name] = r; Flat(At(r, 2, 5, w - 4, h), new Color(.1f, .1f, .16f, .30f)).Capsule(h / 2).Soft(14); var plate = Flat(At(r, 0, 0, w, h), main ? new Color(.96f, .49f, .14f) : Color.white).Capsule(h / 2); if (main) plate.Foot(new Color(.90f, .38f, .09f));
+        var ink = main ? Color.white : Ink; Flat(At(r, 18, 17, 50, 50), main ? Color.white : Lead).Capsule(25).Line(3); Sign(At(r, 28, 27, 30, 30), sign, ink); Word(At(r, 0, 0, w, h), text, 31, ink, TextAnchor.MiddleCenter, main, false); for (int i = 0; i < 3; i++) Flat(At(r, w - 50, 30 + i * 11, 4, 4), A(ink, .45f)).Capsule(2); OnTap(Flat(At(r, 0, 0, w, h), Clear), act);
     }
 
     /// <summary>Left what to do (play, team), right how it looks (settings, weather). Wide instead of high, so that everything stays large enough for a thumb.</summary>

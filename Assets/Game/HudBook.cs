@@ -59,7 +59,7 @@ public partial class Hud
         if (list.Count <= Few && only == null) Row(all, list); else Wall(all, list);
     }
     /// <summary>The way to the places of the team.</summary>
-    void Where_(RectTransform all) { var r = At(all, 1470, 28, 380, 64); places["positions"] = r; Flat(r, Color.white).Round(32); Flat(At(r, 0, 0, 380, 64), Hair).Round(32).Line(1.5f); Sign(At(r, 30, 15, 34, 34), "melee", Fire); Word(At(r, 82, 0, 270, 64), "Team positions", 29, Ink, dark: false); OnTap(Flat(At(r, 0, 0, 380, 64), Clear), () => Open("team")); }
+    void Where_(RectTransform all) { var r = At(all, 1470, 28, 380, 64); places["positions"] = r; Flat(r, Color.white).Capsule(32); Flat(At(r, 0, 0, 380, 64), Hair).Capsule(32).Line(1.5f); Sign(At(r, 30, 15, 34, 34), "melee", Fire); Word(At(r, 82, 0, 270, 64), "Team positions", 29, Ink, dark: false); OnTap(Flat(At(r, 0, 0, 380, 64), Clear), () => Open("team")); }
 
     /// <summary>One row of tall cards with the whole drawing seen, a place for every member a team can have (the empty ones marked as such), and below the team as it stands (owner, 27 December 2026).</summary>
     void Row(RectTransform all, List<Job> list)
@@ -100,7 +100,7 @@ public partial class Hud
         Word(At(r, 36, 0, 220, H), "Your team", 32, Ink, thick: true, dark: false); int i = 0;
         foreach (var h in Hero.Team) { if (i >= Slots) break; var f = At(r, 260 + i++ * 112, 14, 100, 100); Draw(At(f, 0, 0, 100, 100), Portrait(h.Kit, 0, 1, .8f), Color.white).Round(12); Flat(At(f, 0, 93, 100, 7), Element(h.Kit).strip); }
         for (; i < Slots; i++) { var f = At(r, 260 + i * 112, 14, 100, 100); Flat(f, A(Hair, .28f)).Round(12); Flat(At(f, 0, 0, 100, 100), A(Lead, .45f)).Round(12).Line(2); Flat(At(f, 36, 36, 28, 28), A(Lead, .35f)).Cut(14); }
-        var b = At(r, 1372, 20, 408, 88); places["positions"] = b; Flat(b, Fire).Round(14).Foot(new Color(.90f, .38f, .09f)); Sign(At(b, 40, 25, 38, 38), "melee", Color.white); Word(At(b, 96, 0, 300, 88), "Team positions", 32, Color.white, thick: true, dark: false); OnTap(Flat(At(b, 0, 0, 408, 88), Clear), () => Open("team"));
+        var b = At(r, 1372, 20, 408, 88); places["positions"] = b; Flat(b, Fire).Capsule(44).Foot(new Color(.90f, .38f, .09f)); Sign(At(b, 40, 25, 38, 38), "melee", Color.white); Word(At(b, 96, 0, 300, 88), "Team positions", 32, Color.white, thick: true, dark: false); OnTap(Flat(At(b, 0, 0, 408, 88), Clear), () => Open("team"));
     }
 
     /// <summary>Two rows that can be pushed sideways.</summary>

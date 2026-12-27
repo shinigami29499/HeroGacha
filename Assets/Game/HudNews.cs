@@ -20,7 +20,7 @@ public partial class Hud
     /// <summary>The way to the page, in the upper right corner of the pause menu. Only there if there is something to read.</summary>
     void NewsWay(Transform p, float w)
     {
-        const float wide = 220, high = 54; newsWay = At(p, w - 50 - wide, 26, wide, high); places["whatsnew"] = newsWay; Flat(newsWay, Color.white).Round(high / 2); Flat(At(newsWay, 0, 0, wide, high), Hair).Round(high / 2).Line(1.5f); Word(At(newsWay, 0, 0, wide, high), "What's new", 25, Ink, TextAnchor.MiddleCenter, dark: false);
+        const float wide = 220, high = 54; newsWay = At(p, w - 50 - wide, 26, wide, high); places["whatsnew"] = newsWay; Flat(newsWay, Color.white).Capsule(high / 2); Flat(At(newsWay, 0, 0, wide, high), Hair).Capsule(high / 2).Line(1.5f); Word(At(newsWay, 0, 0, wide, high), "What's new", 25, Ink, TextAnchor.MiddleCenter, dark: false);
         OnTap(Flat(At(newsWay, -10, -14, wide + 20, high + 24), Clear), () => Tell(Past, "What's new"));
     }
 
@@ -103,7 +103,7 @@ public partial class Hud
         Flat(At(p, 0, 0, w, h), new Color(0, 0, .04f, .5f)).Round(14).Soft(46); Flat(At(p, 0, 0, w, h), Paper).Round(14).Foot(new Color(.86f, .87f, .89f)); Flat(At(p, 12, 12, w - 24, h - 24), A(Hair, .55f)).Round(9).Line(1.5f); Word(At(p, 0, 30, w, 48), "What's new", 38, Ink, TextAnchor.MiddleCenter, true, false); Divider(p, 92, w - 72);
         string name = "Version " + note.name; float bw = Wide(name, 23) + 44; Flat(At(p, 60, 122, bw, 42), note.tone).Round(21); Word(At(p, 60, 122, bw, 42), name, 23, Color.white, TextAnchor.MiddleCenter, true, false); float y = 186;
         foreach (string s in rows) { Flat(At(p, 66, y + size * .64f - 6, 12, 12), note.tone).Round(6); Word(At(p, 98, y, w - 170, Tall(s, size)), s, (int)size, Ink, TextAnchor.UpperLeft, dark: false); y += Tall(s, size) + Apart_; }
-        var b = At(p, w / 2 - 200, h - 112, 400, 78); places["gotit"] = b; Flat(At(b, 2, 5, 396, 78), new Color(.1f, .1f, .16f, .30f)).Round(39).Soft(14); Flat(At(b, 0, 0, 400, 78), new Color(.96f, .49f, .14f)).Round(39).Foot(new Color(.90f, .38f, .09f)); Word(At(b, 0, 0, 400, 78), "Got it", 31, Color.white, TextAnchor.MiddleCenter, true, false); OnTap(Flat(At(b, 0, 0, 400, 78), Clear), Got);
+        var b = At(p, w / 2 - 200, h - 112, 400, 78); places["gotit"] = b; Flat(At(b, 2, 5, 396, 78), new Color(.1f, .1f, .16f, .30f)).Capsule(39).Soft(14); Flat(At(b, 0, 0, 400, 78), new Color(.96f, .49f, .14f)).Capsule(39).Foot(new Color(.90f, .38f, .09f)); Word(At(b, 0, 0, 400, 78), "Got it", 31, Color.white, TextAnchor.MiddleCenter, true, false); OnTap(Flat(At(b, 0, 0, 400, 78), Clear), Got);
     }
     /// <summary>The sheet was read.</summary>
     void Got() { if (!sheet || sheetGoes) return; sheetGoes = true; sheetFade.blocksRaycasts = false; if (played == null) Notes.Seen(); }
