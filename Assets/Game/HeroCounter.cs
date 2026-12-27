@@ -41,7 +41,9 @@ public partial class Hero
     /// <summary>The dome is over. If its time ran out, that is all. If it broke, the blast comes with her next picture; until then nothing may hit her.</summary>
     void Falls() { guard = -1; if (job != Job.Warrior) return; bool broke = Barrier <= 0; if (broke) due = Safe = true; DomeEnded?.Invoke(this, BarrierSpent, broke); }
 
-    protected override Pose Shelter => Guarding ? Poses.Dome : base.Shelter;
+    /// <summary>Under her dome Lin goes down from standing into a crouch block and holds it, breathing slowly (owner, 28 December 2026). The others stand in the common pose.</summary>
+    protected override Pose Shelter => !Guarding ? base.Shelter : job != Job.Warrior ? Poses.Dome : Pose.Mix(Poses.DomeCrouch, Poses.DomeBreath, .5f - .5f * Mathf.Cos(guard * 2.6f));
+    protected override float ShelterSpeed => Guarding && job == Job.Warrior ? 12 : base.ShelterSpeed;
     public override float Flame => Kit.flame * Might;
 
     /// <summary>A blow is stopped with the arms, without a dome.</summary>

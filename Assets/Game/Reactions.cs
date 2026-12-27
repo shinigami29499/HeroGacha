@@ -46,7 +46,7 @@ public partial class Fighter
             case Reaction.Pull: Face(way); if (!Dizzy) pose = Poses.Towed; break;
             case Reaction.Throw: knocked = true; Face(-way); break;
             case Reaction.Launch: launch = Upwards; flying = bounced = true; break;          // comes down on the feet
-            case Reaction.Slam: push = Vector3.zero; swept = throwing = false; high_ = 0; tossUp = 0; tossed = tossTime = Flatten; tossFrom = tossTo = Flat(transform.position); Fx.Dust(transform.position, Vector3.zero, 8); break;
+            case Reaction.Slam: push = Vector3.zero; throwing = false; high_ = 0; tossUp = 0; tossed = tossTime = Flatten; tossFrom = tossTo = Flat(transform.position); Fx.Dust(transform.position, Vector3.zero, 8); break;
         }
         return true;
     }

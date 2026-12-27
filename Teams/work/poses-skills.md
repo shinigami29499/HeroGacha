@@ -1,12 +1,13 @@
 - **Task:** six new blow poses (design lead, 27 December 2026), for the owner's "each model should have . 2 basic attack animation. which both should share same keyfram timmer (like lin for now) each other skill should have 1 animation"
 - **Held by:** local_d1e4cdf2-2159-413e-82bd-9a0b2da09115, since 27 December 2026, 23:36
-- **Status:** waiting for the fight lead's commit (the design lead says when), since 27 December 2026, 23:36
+- **Status:** waiting for the release lead's `show` and `combo` run on `5318bb2`, since 28 December 2026. No Unity turn of our own; do not start Unity.
 - **Plan:**
-  1. [ ] Design lead says the fight lead's commit is there; merge it
-  2. [ ] Write `Assets/Game/PosesSkills.cs` and its `.meta`; no other game file
-  3. [ ] Compile outside Unity, commit, report to the design lead
-- **Result:** nothing yet.
-- **Next step:** wait for the design lead's go. Do not start before.
+  1. [x] Six poses (`0ffc35a`), wired to the strikes by the fight lead (`5370bf3`, merged)
+  2. [x] Temporary shot routine `Assets/Game/PoseShot.cs` (`dcbd946`, not for joining); compiles
+  3. [ ] In the window: pictures
+  4. [ ] Paths to the design lead
+- **Result:** poses compile and were looked at as stick figures (`D:\AnimeArt\HeroGacha\work\poses-skills\`). Not yet seen in Unity.
+- **Next step:** after that run, look in the main folder's `Logs` for pictures of the six poses, send the paths to the design lead, name the missing ones and ask before booking.
 
 ## What to write
 

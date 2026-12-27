@@ -225,7 +225,6 @@ public partial class Fighter
     bool Dazed()
     {
         float dt = Time.deltaTime; if (tumble == null) return false;
-        if (swept) { tumble.Clear(); knocked = false; return false; }
         if (!Alive)
         {
             if (!tumble.Down) { tumble.Clear(); knocked = false; return false; }          // on the feet or in the air: the fall of the dead

@@ -93,8 +93,11 @@ public partial class Hero : Ranked
     public bool Guarding => guard >= 0 && Alive;
     /// <summary>The dome does not slide, so whoever is in it does not either.</summary>
     public override bool Firm => Guarding || base.Firm; public override bool Clearheaded => Guarding || base.Clearheaded;
-    /// <summary>The mark of the dome on the floor is 1.10 m wide (Fx.BallMark), the ball itself is smaller; the rest is half a body.</summary>
-    public override float Rim => Guarding ? 1.34f : 0;
+    /// <summary>Size of her dome against the common one (ball 1.2 m, mark on the floor 1.10 m: Fx.BallWide, Fx.BallMark). Lin's is smaller, she crouches under it (owner, 28 December 2026: "dom should be smaller").</summary>
+    public float DomeFit => job == Job.Warrior ? LinDome : 1;
+    const float LinDome = .95f / 1.2f;
+    /// <summary>The mark of the dome on the floor; the rest is half a body.</summary>
+    public override float Rim => Guarding ? 1.10f * DomeFit + .24f : 0;
     public bool Ready => Power >= 1 && Alive;
     public bool Casting => casting;
 
@@ -277,7 +280,7 @@ public partial class Hero : Ranked
 
     void Spring(Fighter foe)
     {
-        leap = true; off = falls = false; whirl.Clear(); Stand(strike.windup * Crouch);          // nobody pushes her about while she crouches
+        leap = true; off = falls = false; Stand(strike.windup * Crouch);          // nobody pushes her about while she crouches
         leapt = transform.position; if (!Pays(leapt, Reach_, foe, out var mid)) mid = leapt + Aim * 1.5f; wish = foe;
         Settle(leapt, mid); first = Aim; float far = Flat(land - leapt).magnitude; peak = Inside(land - Aim * Mathf.Clamp(far * .36f, .9f, Dive));          // never straight up and down: from close by she leaps back a little first
         FollowCam.Include(land, 2.4f);
@@ -287,7 +290,7 @@ public partial class Hero : Ranked
     /// <summary>She comes down half a metre before the middle of the blow and faces it.</summary>
     void Settle(Vector3 from, Vector3 mid) { var way = Flat(mid - from); if (way.magnitude > .3f) Face(way); land = Inside(mid - Aim * .5f); }
 
-    /// <summary>The middle of the blow that pays most: where the cyclone reaches the most enemies, otherwise the chosen one, otherwise the nearest, as far as she can get. False: nobody is there.</summary>
+    /// <summary>The middle of the blow that pays most: where the slam reaches the most enemies, otherwise the chosen one, otherwise the nearest, as far as she can get. False: nobody is there.</summary>
     bool Pays(Vector3 from, float most, Fighter wish, out Vector3 mid)
     {
         mid = default; Fighter near = null; float least = 1e9f, best = 0; foreach (var f in All) if (f is Foe && f.Alive) { float d = Flat(f.transform.position - from).magnitude; if (d < least) { least = d; near = f; } } if (!near) return false;
@@ -305,7 +308,6 @@ public partial class Hero : Ranked
     protected override Vector3 Glide(float u, float dt)
     {
         if (u < Crouch) return Vector3.zero; var at = transform.position; if (!off) { off = true; Fx.Dust(at, -Aim * 1.4f, 9); }
-        Whirl_(Mathf.InverseLerp(Crouch, 1, u));          // the place is chosen once, the cyclone brings them there
         if (u < Fall)
         {
             float rise = Mathf.InverseLerp(Crouch, Top, u); drop = Vector3.Lerp(leapt, peak, .93f * Mathf.Sin(rise * Mathf.PI / 2) + .07f * Mathf.InverseLerp(Crouch, Fall, u)); return Flat(drop - at) / dt;

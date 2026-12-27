@@ -3,6 +3,12 @@ using System.Collections.Generic;
 /// <summary>Key poses of the skills and of the second shots, one for each (owner, 27 December 2026: "each other skill should have 1 animation"). Written by the design team; how a Blow is built stands in Poses.cs. The fight team names them on the strikes: pose = "...". Asked before Poses.blows.</summary>
 public static partial class Poses
 {
+    /// <summary>Lin under her Fire Dome: down from standing into a deep crouch block, and held while the dome stands (owner, 28 December 2026: "refer this motion. like from standing then like that. dom should be smaller"). The lead forearm lies across before the chest, the rear arm trails low behind, no sword or shield.
+    /// DomeBreath is the same crouch a breath higher, to mix softly to and fro. Read off the owner's recording of a crouch block; the recording itself is not used.</summary>
+    public static readonly Pose
+        DomeCrouch = new() { hip = H(.06f, .40f), pelvis = 13, turn = 40, chest = 34, twist = 68, roll = 14, lead = P(.51f, -.10f, .40f), leadElbow = P(.61f, -.06f, -.79f), rear = P(-.74f, -.60f, .16f), rearElbow = P(-.56f, .58f, -.59f), leadFoot = P(.36f, 0, -.23f), rearFoot = P(-.36f, 0, .23f), rearHeel = 32, leadKnee = P(1, 0, .05f), rearKnee = P(.26f, 0, .96f) },
+        DomeBreath = new() { hip = H(.06f, .425f), pelvis = 12, turn = 40, chest = 31, twist = 68, roll = 13, lead = P(.51f, -.08f, .40f), leadElbow = P(.61f, -.06f, -.79f), rear = P(-.74f, -.62f, .16f), rearElbow = P(-.56f, .58f, -.59f), leadFoot = P(.36f, 0, -.23f), rearFoot = P(-.36f, 0, .23f), rearHeel = 32, leadKnee = P(1, 0, .05f), rearKnee = P(.26f, 0, .96f) };
+
     static readonly Dictionary<string, Blow> skills = new()
     {
         // Celestia's second shot (her first is the lead straight): the rear palm is gathered at the hip and pushed out from the heart, the lead arm held back and low.
