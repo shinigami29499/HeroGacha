@@ -4,6 +4,7 @@ Written by the main session only, kept true all the time. Last change: 27 Decemb
 
 ## Next step
 
+0. 27 December, near midnight: the 5-hour usage limit was hit (resets 00:30). Interface lead and its texts worker stopped on it; send them "continue".
 1. Test lead (local_7a698b2b-ecad-45ca-8cbc-7bb147924780, note `Teams/test.md` on `claude/test-lead-e4b414`) finishes its run of `11caecd`, then hands over to the release lead and is closed. Nothing pushed, no build passed yet: `f0c4a06` had 33 WRONG, mostly from the role movement commit `16c2fd3`; the fight lead has the lines.
 2. From now each team tests its own work before READY; the release lead checks all together, pushes and ships APK 1.3 (WORKING.md, "Testing"). START.md and ASSETS.md get the texts below.
 3. Then Blender is free for the Celestia staff worker.

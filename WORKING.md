@@ -190,7 +190,9 @@ The owner on 27 December 2026: "it is importance for any work to be build and te
 4. A change or fail that touches another team's area: the lead asks that team's lead directly, before READY. It does not send it to the final check to find.
 5. READY names the commit, the checks run on it with their results, and what was not tested.
 
-**Turns in the Unity window.** There is one window, so one team at a time, in the order of asking. The release lead keeps the list and says "your turn".
+**Test in parallel where nothing is shared** (owner, 27 December 2026: "in case their no limit then test parallel. in this case they should book a testing session. like how realworld ppl book meeting room"): compile and `Tools/sim` any time, all teams at once.
+
+**Book the Unity window like a meeting room.** There is one window on this PC, so one booking at a time. A team books with the release lead: team, commit, checks, minutes needed. The release lead keeps the booking list in `Teams/release.md` (who, from, how long, done), answers with the start time and tells the next one when the window is free. Finished early or running over: say so at once. A booking not used when its turn comes goes to the next.
 
 - The turn holder makes the main folder `git checkout -B unity-turn main`, merges its commit there, builds and tests, then `git checkout main` and tells the release lead. Files already uncommitted there stay untouched. New `.meta` files Unity wrote are committed on `unity-turn` and taken into the team's branch.
 - While the main folder is not on `main`, nobody joins anything into `main`; the main session waits with its notes.
