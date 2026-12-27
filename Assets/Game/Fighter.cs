@@ -291,8 +291,11 @@ public partial class Fighter : MonoBehaviour
         // The chibi head is large enough to be read: it stays level and never looks up at the sky.
         if (small) nod_ = Gaze(nod_);
         if (Eyes is { } eyes) nod_.y = eyes;
+        // Lin running holds her face 12 degrees down and still, chin in like a boxer's guard (owner, 27 December 2026): no dip with the steps, nothing of the recorded head.
+        float down = this is Hero { Class: Job.Warrior } ? ran : 0;
+        nod_.x = Mathf.Lerp(nod_.x, 12, down); nod_.z = Mathf.Lerp(nod_.z, 0, down);
         var aim = Quaternion.LookRotation(Quaternion.AngleAxis(Mathf.Lerp(nod_.y * Side, glance * .80f, ran), Vector3.up) * transform.forward) * Quaternion.Euler(nod_.x, 0, nod_.z * Side) * Quaternion.Inverse(look);
-        aim = Quaternion.Slerp(head.rotation, Quaternion.RotateTowards(head.rotation, aim, 80), facing * .92f);          // a little of the recorded head stays
+        aim = Quaternion.Slerp(head.rotation, Quaternion.RotateTowards(head.rotation, aim, 80), Mathf.Lerp(facing * .92f, 1, down));          // a little of the recorded head stays
         if (neck) neck.rotation = Quaternion.Slerp(Quaternion.identity, aim * Quaternion.Inverse(head.rotation), .4f) * neck.rotation;
         head.rotation = aim;
     }

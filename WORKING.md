@@ -37,6 +37,14 @@ Children decide open points themselves and go on ("predict and go"). They may lo
 
 Only the test team lead merges game code into `main`, uses the Unity window and `Tools/live.sh` and pushes; the main session gives the order for a release build. Everything under "Child sessions" counts for leads and workers alike; where it says "main session" for reports, a worker reports to its lead.
 
+## One process for every tool
+
+The owner on 27 December 2026: "I don't want any diff in process. So make sure if need then write. otherwise, all their input should be refered to our". Claude Code, Codex, Copilot and any other tool work by these files and no others.
+
+- A tool's own instruction file (`AGENTS.md`, `.github/copilot-instructions.md` and the like) only points here. It is written only when the tool does not read what is already there, and holds no rule of its own.
+- A rule that a tool or the owner brings goes into this file or `CLAUDE.md`, never into a file only one tool reads, and never only into a private memory.
+- Where a rule names a tool's feature that another tool lacks, that role is done by hand, with the same notes, tests and limits.
+
 ## Starting sessions
 
 These limits come before every other rule about sessions.
