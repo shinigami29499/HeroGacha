@@ -26,7 +26,7 @@ public class HolyShow : MonoBehaviour
             switch (name)
             {
                 case "bolt": Holy.Shoot(Holy.Lantern(healer), far); break;
-                case "third": Holy.Third(healer, ally); break;
+                case "third": Holy.Third(ally); break;
                 case "sanctuary": Holy.Sanctuary(healer, 3); Holy.Sanctuary(ally, 3); break;
                 case "vow1": Holy.Vow(healer, 1); break;
                 case "vow2": Holy.Vow(healer, 2); break;
@@ -76,7 +76,7 @@ public class HolyShow : MonoBehaviour
         // Garbage: all effects at once, without pictures being saved.
         if (Hero.Team.Count > 2)
         {
-            Hero a = Hero.Team[0], b = Hero.Team[1]; Holy.Shoot(Holy.Lantern(a), b); Holy.Third(a, b); Holy.Sanctuary(a, 3); Holy.Sanctuary(b, 3); Holy.Vow(a, 1); Holy.Grace(b, 3); yield return null; yield return null;
+            Hero a = Hero.Team[0], b = Hero.Team[1]; Holy.Shoot(Holy.Lantern(a), b); Holy.Third(b); Holy.Sanctuary(a, 3); Holy.Sanctuary(b, 3); Holy.Vow(a, 1); Holy.Grace(b, 3); yield return null; yield return null;
             using var waste = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Allocated In Frame"); long sum = 0, high = 0; for (int f = 0; f < 60; f++) { yield return null; sum += waste.LastValue; high = System.Math.Max(high, waste.LastValue); }
             log.AppendLine($"garbage of the whole game with all effects: {sum / 60} bytes a picture, at most {high}"); Holy.Clear(); sum = 0; for (int f = 0; f < 60; f++) { yield return null; sum += waste.LastValue; } log.AppendLine($"the same without effects: {sum / 60} bytes a picture");
         }

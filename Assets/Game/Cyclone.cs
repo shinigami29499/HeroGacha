@@ -62,10 +62,10 @@ public partial class Fighter
     }
 }
 
-/// <summary>The cyclone of Dragon Flame: from the moment she leaves the floor until the impact it drags the enemies around the landing point with it: those who stand in the inner area to the middle, those in the outer one round it. Then the slam knocks the first ones down where they are and the others away from the middle.</summary>
+/// <summary>The cyclone of Dragon Flame: from the moment she leaves the floor until the impact it pulls up the enemies who stand in a small area around the landing point. Then the slam reaches farther: it knocks those of the inner area down where they are and those of the outer one away from the middle.</summary>
 public partial class Hero
 {
-    const float CycloneWide = 2.8f, CoreWide = 1.4f, Tight = .62f, Loose_ = 1.08f, Rim_ = 1.8f, Rim2 = 2.2f, Between = .54f;          // metres: the reach of the cyclone and of its slam; of the inner area; the ring in which those of the inner area end, a second one if that is full; the same for the outer area; the room between two
+    const float CycloneWide = Sizes.Large, CoreWide = Sizes.Small, PullWide = Sizes.Small, Tight = .62f, Loose_ = 1.08f, Between = .54f;          // metres: the reach of the slam; of its inner area; of the pull before it; the ring in which those who are pulled up end, a second one if that is full; the room between two
     const float Turning = 1.7f, There = .93f, Late = .25f;          // radians it carries them round; share of the drag after which they are there; whoever comes in later than this share is not caught any more
     const float Fallen_ = .95f, Fallen2 = 1.3f, Outside_ = 3.4f, Farther = 4, Apart_ = 1, Lying_ = .8f;          // metres from the middle: where those of the inner area lie, a second ring; where those of the outer one are thrown, a second ring; the room between two who are thrown, and between two who fall
     struct Drawn_ { public Foe who; public float begun, far, angle, toFar, toAngle; }          // where it was caught, and where it ends
@@ -79,13 +79,13 @@ public partial class Hero
     /// <summary>One picture of the drag; v: 0 when she leaves the floor, 1 at the impact.</summary>
     void Whirl_(float v)
     {
-        var mid = Eye; Fx.Cyclone(this, mid, CycloneWide, v);
+        var mid = Eye; Fx.Cyclone(this, mid, PullWide, v);
         if (v < Late)
         {
             bool more = false;
             foreach (var f in All)
             {
-                if (f is not Foe { Alive: true, Swept: false } x) continue; var d = Flat(x.transform.position - mid); if (d.magnitude > CycloneWide) continue; bool known = false; foreach (var w in whirl) known |= w.who == x; if (known) continue;
+                if (f is not Foe { Alive: true, Swept: false } x) continue; var d = Flat(x.transform.position - mid); if (d.magnitude > PullWide) continue; bool known = false; foreach (var w in whirl) known |= w.who == x; if (known) continue;
                 whirl.Add(new Drawn_ { who = x, begun = v, far = d.magnitude, angle = Mathf.Atan2(d.z, d.x) }); x.Catch(mid, strike.windup - raised + Flight + SlamStun); more = true;
             }
             if (more) Arrange(mid);
@@ -97,17 +97,17 @@ public partial class Hero
         }
     }
 
-    /// <summary>Gives everybody in the whirl a place around the middle, each one in the area in which it stood, so what the marker shows stays true: as evenly as the edge of the court allows, in the order in which they stand, so nobody has to pass through another one. Giants only come half of the way.</summary>
+    /// <summary>Gives everybody in the whirl a place around the middle: as evenly as the edge of the court allows, in the order in which they stand, so nobody has to pass through another one. Giants only come half of the way.</summary>
     void Arrange(Vector3 mid)
     {
         whirl.Sort(static (a, b) => a.angle.CompareTo(b.angle)); taken.Clear(); int n = 0, k = 0; float x = 0, z = 0;
         for (int i = 0; i < whirl.Count; i++)
         {
-            var w = whirl[i]; bool rim = w.far >= CoreWide; if (!w.who.Giant) { if (!rim) { n++; continue; } float a = w.angle + Turning; w.toAngle = a + Around_2(Free(mid, a, Rim_, Rim2, Between, out w.toFar) - a); whirl[i] = w; continue; }
-            w.toFar = rim ? Mathf.Clamp(w.far * .8f, Rim_, Rim2) : Mathf.Min(w.far, 1.15f); w.toAngle = w.angle + Turning * .5f; whirl[i] = w; taken.Add((Out(mid, w.toAngle, w.toFar), Between + .2f));
+            var w = whirl[i]; if (!w.who.Giant) { n++; continue; }
+            w.toFar = Mathf.Min(w.far, 1.15f); w.toAngle = w.angle + Turning * .5f; whirl[i] = w; taken.Add((Out(mid, w.toAngle, w.toFar), Between + .2f));
         }
-        if (n == 0) return; foreach (var w in whirl) if (!w.who.Giant && w.far < CoreWide) { float a = w.angle + Turning - k++ * 2 * Mathf.PI / n; x += Mathf.Cos(a); z += Mathf.Sin(a); } float first = Mathf.Atan2(z, x); k = 0;
-        for (int i = 0; i < whirl.Count; i++) { var w = whirl[i]; if (w.who.Giant || w.far >= CoreWide) continue; float to = Free(mid, first + k++ * 2 * Mathf.PI / n, Tight, Loose_, Between, out w.toFar), carried = w.angle + Turning; w.toAngle = carried + Around_2(to - carried); whirl[i] = w; }
+        if (n == 0) return; foreach (var w in whirl) if (!w.who.Giant) { float a = w.angle + Turning - k++ * 2 * Mathf.PI / n; x += Mathf.Cos(a); z += Mathf.Sin(a); } float first = Mathf.Atan2(z, x); k = 0;
+        for (int i = 0; i < whirl.Count; i++) { var w = whirl[i]; if (w.who.Giant) continue; float to = Free(mid, first + k++ * 2 * Mathf.PI / n, Tight, Loose_, Between, out w.toFar), carried = w.angle + Turning; w.toAngle = carried + Around_2(to - carried); whirl[i] = w; }
     }
 
     /// <summary>The free place nearest to this angle, on the inner or the outer ring, on the court. It counts as taken from now on.</summary>

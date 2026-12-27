@@ -497,7 +497,7 @@ public class Autopilot : MonoBehaviour
         // The fight itself.
         var watch = new System.Collections.Generic.Dictionary<Ranked, Eye>(); var sums = new Eye[] { new(), new() }; int through = 0, broken = 0, freed = 0, left = 0, chances = 0, taken = 0, hands = 0; float weak = 0, mended = 0, due = 0, wrong = 0, next = 0;
         Ranked.Ended = (who, by) => { if (who is Foe) if (by) broken++; else through++; }; Ranked.Freed = (_, _) => freed++;
-        Fighter.Met = (x, _, _, s) => { if (x is not Foe || s.name != "hit3" || s.critical) return; foreach (var h in Hero.Team) if (h.ByHand && h.Striking | h.Close && Gap(h, x) < 2.4f) { hands++; weak = Mathf.Max(weak, s.damage / (h.Kit.shot * h.Strong(new Fighter.Strike { damage = 1 }).damage)); break; } };
+        Fighter.Met = (x, _, _, s) => { if (x is not Foe || s.name != "hit3" || s.basic || s.critical) return; foreach (var h in Hero.Team) if (h.ByHand && h.Striking | h.Close && Gap(h, x) < 2.4f) { hands++; weak = Mathf.Max(weak, s.damage / (h.Kit.shot * h.Strong(new Fighter.Strike { damage = 1 }).damage)); break; } };
         bool hurt = false; void Mended(float much) { if (much < .5f && hurt) mended += much; } void Other(float much) { if (much < .5f) wrong += much; } var mage = Hero.Team.Find(h => h.job == Job.Mage); healer.Got += Mended; mage.Got += Other;
         float start = Time.time, real = Time.realtimeSinceStartup; int fight = Arena.Round;
         const float Calm = 28, All = 50;          // seconds: an ordinary fight in which everything is measured, then only dashes
@@ -690,7 +690,7 @@ public class Autopilot : MonoBehaviour
         readonly System.Collections.Generic.SortedDictionary<int, int[]> rounds = new(); readonly System.Collections.Generic.SortedDictionary<string, int[]> kinds = new();          // hits by what they did: in every round, heroes first, then enemies; by the name of the blow
         readonly Sum[] sums = { new(), new() }; readonly System.Collections.Generic.Dictionary<Fighter, float> held = new(); readonly System.Collections.Generic.HashSet<Fighter> swinging = new();
         static int Side(Fighter x) => x is Hero ? 0 : 1;
-        static string Name(Fighter.Strike s) => s.name switch { null => "lightning, shots, last of a burn", "hit5" => "last of the chain", "hit7" when s.weight > 0 => "flying knee", _ => s.name };
+        static string Name(Fighter.Strike s) => s.Last ? "last of the chain" : s.name switch { null => "lightning, shots, last of a burn", "hit7" when s.weight > 0 => "flying knee", _ => s.name };
         static string Shares(int[] n, int from = 0) { float all = Mathf.Max(1, n[from] + n[from + 1] + n[from + 2] + n[from + 3]) / 100f; return $"{n[from] + n[from + 1] + n[from + 2] + n[from + 3]} hits, {n[from] / all:0} % flinch, {n[from + 1] / all:0} % mini stun, {n[from + 2] / all:0} % heavy, {n[from + 3] / all:0} % deadly"; }
         public Blows() => Fighter.Met = (x, what, striking, blow) =>
         {

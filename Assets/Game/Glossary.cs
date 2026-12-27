@@ -109,7 +109,7 @@ public static class Glossary
             "haste" => Rule("Faster") * 100, "might" => Hero.Stronger * 100, "most" => Hero.Most, "fresh" => Rule("Fresh"),
             "dometime" => Rule("DomeTime"), "barrier" => Rule("DomeStrength"), "domeblast" => Mathf.Round(Rule("DomeBlast") * k.might), "domeburn" => Rule("DomeBurn"), "domeblastwide" => Rule("DomeBlastWide"), "counterrest" => Rule("CounterRest"), "pointfar" => Rule("PointFar"), "domestun" => Stunned(Rule("DomeStun")), "domeheal" => Rule("HealRate"), "domeseconds" => Rule("HealTime"),
             "fist" => Mathf.Round(Blow("Great") * k.might), "fiststun" => Stunned(Rule("FistStun")),
-            "leap" => Rule("Reach_"), "slam" => Mathf.Round(Blow("Core") * k.might), "slamouter" => Mathf.Round(Blow("Brim") * k.might), "core" => Rule("CoreWide"), "cyclone" => Rule("CycloneWide"), "slamstun" => Stunned(Rule("SlamStun")), "slamlevel" => Rule("SlamLevel"),
+            "leap" => Rule("Reach_"), "slam" => Mathf.Round(Blow("Core") * k.might), "slamouter" => Mathf.Round(Blow("Brim") * k.might), "core" => Rule("CoreWide"), "pull" => Rule("PullWide"), "cyclone" => Rule("CycloneWide"), "slamstun" => Stunned(Rule("SlamStun")), "slamlevel" => Rule("SlamLevel"),
             "block" => Rule("BlockChance") * 100, "punch" => Mathf.Round(Blow("Crescent") * k.might), "point" => Mathf.Round(Blow("Point") * k.might * k.times), "fistburn" => Rule("FistBurn"), "pointburn" => Rule("PointBurn"), "hitburn" => Rule("HitBurn"), "burnevery" => Rule("BurnEvery"),
             "burnstep" => Rule("BurnStep"), "burnlasts" => Rule("BurnLasts"), "flame" => k.flame * k.might,
             "emberfull" => Kit.EmberFull * 100, "embermight" => Kit.EmberMight * 100, "emberguard" => Kit.EmberGuard * 100, "leech" => Kit.EmberLeech * 100,
@@ -118,7 +118,7 @@ public static class Glossary
             "vowfirst" => Celeste.Lines[0] * 100, "vowsecond" => Celeste.Lines[1] * 100, "vowsafe" => Celeste.VowSafe, "vowwide" => Celeste.VowWide, "vowstun" => Stunned(Celeste.VowStun), "vowrest" => Celeste.VowRest,
             "back" => Celeste.Back * 100, "graceleast" => Celeste.MendLeast * 100, "gracemost" => Celeste.MendMost * 100, "gracefrom" => Celeste.MendFrom * 100, "light" => Celeste.BlessTime, "lightbarrier" => Celeste.LightBarrier * 100, "lightveil" => Celeste.LightBarrierTime, "weakencut" => Celeste.WeakenCut * 100, "weakentime" => Celeste.WeakenTime, "lightmend" => Celeste.BlessMend * 100,
             // the drafts
-            "knightheal" => Rule("KnightHeal"), "walltime" => Rule("WallTime"), "wallguard" => (1 - Rule("WallSoak")) * 100, "wallslam" => Mathf.Round(Blow("Quake") * k.might * Rule("WallPart")), "wallarea" => Rule("SlamWide") + Rule("WallMore"),
+            "knightheal" => Rule("KnightHeal"), "walltime" => Rule("WallTime"), "wallguard" => (1 - Rule("WallSoak")) * 100, "wallslam" => Mathf.Round(Blow("Quake") * k.might * Rule("WallPart")), "wallarea" => Rule("SlamWide"),
             "strikes" => Rule("Strikes"), "ballwide" => Rule("BallWide"), "ballstacks" => Rule("BallStacks"), "rainballs" => Rule("RainBalls"), "rainwide" => Rule("RainWide"), "rainstacks" => Rule("RainStacks"),
             "sharp" => Rule("Sharp"), "sharptimes" => Rule("SharpTimes"), "fans" => Rule("Fans"), "fan" => Rule("Fan"),
             "songtime" => Rule("SongTime"), "songhaste" => (Rule("SongHaste") - 1) * 100, "inner" => (Rule("InnerFire") - 1) * 100, "blesstime" => Rule("BlessTime"), "blesshaste" => (Rule("BlessHaste") - 1) * 100, "blessmight" => (Rule("BlessMight") - 1) * 100,

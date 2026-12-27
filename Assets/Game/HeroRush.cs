@@ -44,7 +44,7 @@ public partial class Hero
     {
         if (rush < 0) return false;
         if (!rushAt || !rushAt.Alive) { Unrush(); return false; }
-        var to = Flat(rushAt.transform.position - transform.position); float stop = Reach(rushBlow.name) + .22f, before = rush; rush += dt;
+        var to = Flat(rushAt.transform.position - transform.position); float stop = Reach(rushBlow) + .22f, before = rush; rush += dt;
         if (rush >= crouch + rushRun + brake)
         {
             Unrush(); var s = rushBlow; Face(to); target = rushAt; s.step = Mathf.Clamp(to.magnitude - stop, -.55f, RushFrom); Begin(s); return false;
