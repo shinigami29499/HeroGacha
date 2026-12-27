@@ -10,3 +10,5 @@
 - **Next step:** test lead: watch Lin running in Unity, read the `run of Lin` and `run of the leader (warrior)` lines of `touch`.
 
 Owner's reference photo (never into Git): `D:\AnimeArt\HeroGacha\work\lin-run\owner-head-down-2026-12-27.png`.
+
+Closed, 27 December 2026: READY sent to the design lead; nothing half done, no program running. The patch in `D:\AnimeArt\HeroGacha\work\lin-run\` is the first draft only; commit `2c5c9ea` is what counts.
