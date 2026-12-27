@@ -51,7 +51,7 @@ In code: `Slab.Round` cuts the corner, `Slab.Capsule` keeps it round. A new long
 - Drawn: `D:\AnimeArt\HeroGacha\interface\pictures\card-choices.png`. A: class sign on a colour tab, name in the middle with a colour line (recommended; no element sign). B: light name bar. C: both signs small at the side. Waiting for the owner.
 
 ## Playground: the fight side's contract
-- Fight lead builds `Assets/Game/Playground.cs` on `claude/rules-30db51` (class `Playground`: On, Who, Enter, Leave, Reset, Speed 1/.5/.25, Alone, Actions). It replaces `Drill` in `HudPlay.cs`. To do here once they give the commit: use it, reopen the page after Enter reloads the scene, hide round/enemies/best/defeat while On, rename my method `Playground()`.
+- Done: merged the fight side (`0b1b2d7`), screen uses `Playground` (`Drill` is gone). Drawn outside Unity, not run in Unity. The panel scrolls: dummy switches are below the first view.
 
 ## Glass tooltips (27 December 2026)
 - Owner: "add ui glorassy for skill tooltips". Only the tooltips; the rest keeps the light card style. No live blur: one soft picture taken when the tooltip opens.
