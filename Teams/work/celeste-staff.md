@@ -8,7 +8,7 @@ Worker of the Design team lead. Branch `claude/angry-moser-adf22d`. Files Git do
 Owner: "Fix staff first. The staff no longer crosses the face; then you see a new film". Neither staff, staff head nor hands may cover her face as the game camera sees it, in every move and between poses. Change nothing else; hands stay on the staff, staff stays out of body and cape, hit times unchanged. Blender tools and `Healer*.cs`. Film to `D:\AnimeArt\HeroGacha\celeste\model\`, show the owner, report READY with crossing counts before/after. No Unity, no merge into main, no push.
 
 ## Status
-Working since 28 December 2026, 05:38: rest of the quick check (from moment 3000); stop at 6:00 (owner). Not finished.
+Stopped since 28 December 2026, 05:50 (owner: stop all work at 6:00, stand by). Not finished.
 
 ## Plan
 1. [x] Check that counts face crossings (`Tools/celeste_faces.py`, mode `faces`).
@@ -19,14 +19,16 @@ Working since 28 December 2026, 05:38: rest of the quick check (from moment 3000
 
 ## Result
 - Before (16 views): 3899 of 4746 moments crossed (hands in 130).
-- Quick run, 6 views, current code (larger clearances): **1 crossing moment in 4600** (of 4746), in "moves out of a walk". Stopped at 01:04 before the end, so no per-part, staff-in-body or grip-gap lines. File: `faces-after-quick-stopped-4600.txt` in the work folder. The 16-view run and a 6-view "before" are not done.
+- Quick check, 6 views, current code, whole sequence in two pieces: **1 crossing moment in 4746**. Moments 0 to 2999: 0 (`faces-after-quick-stopped-3000.txt`); 3000 to 4746: 1 (`faces-after-rest.txt`): moment 4177, "moves out of a walk", yaw -50, staff, solver found no room (0.075 m short). The 16-view run is not done.
+- Staff in body (only moments 3000 to 4746): "moves out of a walk" 99 of 501 looked at, "hit out of a walk" 0 of 81. **No baseline yet**, so not known whether worse than before.
+- **Grip gap (second hand to shaft) is larger than before:** "moves out of a walk" 0.200 m (before 0.176); earlier runs of the fix also showed more in shy, push, hit and lying (up to 0.10, before 0.04 to 0.07). Must be fixed: hands stay on the staff.
 - C# holds the same clearances, compiles outside Unity (at the C# port), not played.
 
 ## Next step
-Owner's order: stop all work at 6:00 on 28 December 2026 and stand by. Start no Blender run that cannot end by 5:55.
-1. When the release lead says the APK build is done: `FACEQUICK=1` run of mode `faces` into `faces-after.txt` (about 20 min). Look at the `HIT` and `CHECK` lines.
-2. Baseline: `git show f4bd4cb:Tools/play_moves.py > Tools/play_moves.py`, run with `FACEQUICK=1` into `faces-before.txt` (about 20 min), `git checkout Tools/play_moves.py`. It gives "before" for the same 6 views and the "stuck" lines (staff in body).
-3. Full 16-view run (about 50 min), then ask the design lead before rendering the film.
+Owner's order: stand by since 6:00 on 28 December 2026. Go on only on a new word from the owner or the design lead.
+1. Baseline: `git show f4bd4cb:Tools/play_moves.py > Tools/play_moves.py`, run mode `faces` with `FACEQUICK=1` into `faces-before.txt` (about 20 min), `git checkout Tools/play_moves.py`. Gives "before" gap and "stuck" lines.
+2. Fix the grip gap (`clear_hand` slides the second hand lower than the arm reaches) and the one crossing, in `Tools/play_moves.py` and `Assets/Game/HealerBody.cs` together.
+3. Full 16-view run (about 50 min; `FACEFROM=<moment>` goes on after a stop), then ask the design lead before rendering the film.
 
 ## Log (27 December 2026)
 Work copy for files Git does not take: `D:\AnimeArt\HeroGacha\work\celeste-staff\`.
@@ -50,3 +52,4 @@ Work copy for files Git does not take: `D:\AnimeArt\HeroGacha\work\celeste-staff
 - 28 Dec 01:59: quick run stopped for the APK build at 3000 of 4746 moments, 0 crossings so far (faces-after-quick-stopped-3000.txt). Next: restart it when the release lead says so.
 - 28 Dec 02:00: owner's 6:00 stop noted; state above is current.
 - 28 Dec 05:38: Blender free (lead); quick check from moment 3000 into faces-after-rest.txt, killed at 05:54 if still running.
+- 28 Dec 05:49: quick check complete: 1 crossing in 4746 moments (6 views); grip gap grew; stopped for the owner's 6:00 order.
