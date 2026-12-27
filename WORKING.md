@@ -27,15 +27,32 @@ A lead:
 - Splits the wish, starts one worker for each task that stands alone, answers its questions, reads its diff, joins its branch into the lead's own branch, compiles outside Unity, and reports READY to the main session: one branch, one commit. It writes no code or art itself, except to solve conflicts.
 - Settles files and names with the other leads directly. A wish that touches two teams has one lead in charge; the main session says who.
 - Starts its workers itself, so that they stand under it in the list. The app cannot move a session under another one: a session that stands in the wrong place hands its work over and is closed, and the right lead starts a new one when there is work.
-- Starts a worker only when there is work, and gives a new job to a worker it still has before starting another. At most two workers of a team at work at once.
+- Starts a worker only when there is work, and gives a new job to a worker it still has before starting another. Models, effort and numbers: "Agent budget".
 - Closes a worker as soon as its work is joined into the lead's branch: idle, nothing uncommitted, no unanswered message of the owner, no program running from its folder. Archive, never delete. Leads stay until the owner says otherwise.
 - Asks the owner about taste only when there is something to look at. Otherwise it takes the most likely reading and names it in READY.
-
-Models (owner, 27 December 2026): every lead and worker runs on Sonnet 5.6 (`claude-sonnet-5-6`), effort as the task needs, at most high. The main session may give a lead a stronger model when its work needs it; it looks at the plan limits first and goes back afterwards. Now: fight high, release high, interface medium, design medium.
 
 Children decide open points themselves and go on ("predict and go"). They may look things up on the web with Claude in Chrome.
 
 Only the main session merges into `main`, uses the Unity window, pushes and gives the order for a build. Everything under "Child sessions" counts for leads and workers alike; where it says "main session" for reports, a worker reports to its lead.
+
+## Agent budget
+
+Decided by the owner on 27 December 2026 ("okay go for ur best suggestion. no need to look for limit reset").
+
+| Who | Model | Effort |
+| --- | --- | --- |
+| Fight team lead | Opus 5.6 (`claude-opus-5-6`): joins the most code, faults there break fights | high |
+| Interface team lead | Sonnet 5.6 (`claude-sonnet-5-6`) | medium |
+| Design team lead | Sonnet 5.6 | medium |
+| Release lead | Sonnet 5.6 | high |
+| Every worker | Sonnet 5.6 | low for texts and small fixes, medium as a rule, high for hard code; never more |
+
+- Opus 5.6 is the most a lead may get, and only the main session gives it. A lead that fails twice at the same problem gets it for that job and goes back afterwards. Workers never get it.
+- The main session's own model is the owner's choice.
+- At most two workers of a team at work at once, and a worker only when there is work. No worker for a job of a few minutes that an open one can do.
+- One heavy job on this PC at a time (see "The computer").
+- A plan limit is no reason to wait or to do less. It can stop everything at any moment, so the notes must always be true.
+- No money: only what the plan and free tools give. Google Flow credits: see "The designer".
 
 ## Write it down as you go
 
@@ -51,7 +68,6 @@ The owner on 27 December 2026: "add rule to document work as we go, so whenever 
 - Lead and worker: the note has the task with the owner's words, what is done (commits), what is next as a step someone else could do at once, what was tried and failed, open questions, programs that run and how to start them again. Write it when you take the task, after every step, and before every long job.
 - Commit work in progress after every step that stands alone, and never sit on more than about 20 minutes of work. Start the message with `WIP` when it does not compile or was not checked.
 - No fact lives only in a chat, a temporary folder or a private memory. Pictures and plans others need go into the project or `D:\AnimeArt\HeroGacha`, with the path in the note. Never write keys, passwords or the secret download address into a note; name the place where they lie.
-- When a plan limit reaches 80 percent: start no new worker and no big job, finish the step, commit, bring the note up to date. The main session looks at the limits before it gives out work.
 
 ## Picking up after a stop
 
