@@ -189,7 +189,7 @@ Shader "Game/Toon"
         Pass
         {
             Name "Outline"
-            Tags { "LightMode"="FighterOutline" }          // drawn after all figures, in one go (Figures.cs)
+            Tags { "LightMode"="SRPDefaultUnlit" }          // drawn after all figures, in one go (Figures.cs)
             Cull Front
             Stencil { Ref 8 WriteMask 8 Pass Replace }
             HLSLPROGRAM
