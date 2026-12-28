@@ -38,8 +38,8 @@ public static class Hits
         var size = s.weight >= 3 ? Size.Great : s.heavy && !s.mild || by is Foe { Giant: true } ? Size.Heavy : s.heavy || s.critical || s.weight > 0 || impact == Fighter.Impact.Fall ? Size.Strong : impact == Fighter.Impact.Flinch ? Size.Flinch : Size.Stop;
         var look = s.kind switch { Texts.Kind.Poison => Look.Venom, Texts.Kind.Burn => Look.Fire, Texts.Kind.Holy => Look.Holy, _ => by == who ? Look.Cold : Of(tone) };          // by == who: lightning
         var at = Contact(who, point, away); var form = Shape(s); 
-        bool plain = size != Size.Great && form != Form.Giant && s.name != "giant fist" && s.kind == default; float lit = plain && by is Hero h ? h.Flare : 1;          // without stacks her blow is smaller and calmer
-        var m = Put(size, look, at, away, form == Form.Giant ? 1.6f : (s.critical && size == Size.Strong ? 1.08f : 1) * Mathf.Lerp(.84f, 1, Mathf.Sqrt(lit)), form); m.lit = lit; Made?.Invoke(who, by, s, m); return at;
+        bool plain = size != Size.Great && form != Form.Giant && s.name != "giant fist" && s.kind == default; float lit = plain && by is Hero h ? h.Flare : 1, seen = Hero.Unwatched(by) ? .80f : 1;          // without stacks her blow is smaller and calmer
+        var m = Put(size, look, at, away, form == Form.Giant ? 1.6f : (s.critical && size == Size.Strong ? 1.08f : 1) * Mathf.Lerp(.84f, 1, Mathf.Sqrt(lit)) * seen, form); m.lit = lit; Made?.Invoke(who, by, s, m); return at;
     }
 
     /// <summary>A blow or shot was stopped at this place. out_: from the defender to the one who struck.</summary>

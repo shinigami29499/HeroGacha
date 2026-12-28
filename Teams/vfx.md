@@ -24,6 +24,8 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - Barrier: A, the halo behind the head in six parts (`HolyArt.Barrier`, `Sixths` in `Holy.shader`). The bud is gone.
 - Redone, seen only in the preview outside Unity: Sanctuary (seven low petals, tips at 0.95 m, one gold edge, one ring to 1.4 m), Unbroken Vow (halo and one ring), her shot and its hit (star with a tail), `Holy.Pulse` and `Holy.Blink` (same names as the stubs on `claude/celestia-next`: this branch's version wins). Hit marks (a star of light at contact, light blows a little larger) are seen in the preview, not in Unity yet.
 - Preview: `bash Tools/look/run.sh halo|sanct|vow|shot|pulse|hits|burn|steps|kick`; the last three run the real `Pyre.cs` and `Blaze.shader`.
+- Outside review (`Design/REVIEW.md` on `claude/elastic-antonelli-8d5ed8`), passed on by the coordinator. Done, not in Unity yet: arrow marks off the circle of Dragon Flame (same lines as on `claude/owner-fixes`); at most 3 words and 8 numbers (`Texts.cs`); blows of heroes who do not lead 20 % smaller (their fire was already at 45 %); after the slam of the dragon only the dragon itself still stands before the bodies from 0.6 s on. The neon green healing was not Celestia's: it is Lin's own, after her dome (`Fx.Cure`), and is now warm fire without crosses.
+- **Open, after the Unity turn:** the heavy attack for 1.25 (rule: fight lead): a 3 m ring that fills over 2.6 s, one colour used for nothing else, and the break.
 - **Open:** one Unity turn (film, `perf` before and after), then READY. After that the fire in the middle of the crater, once `claude/owner-fixes` is on `main`; blue shots of enemies and Lin's dome close up.
 
 ## Now (step 1): Lin burns

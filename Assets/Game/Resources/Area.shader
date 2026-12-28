@@ -2,7 +2,7 @@
 // All markers are squares of one mesh. They lie on the floor, above craters and burns, under all figures and their shadows. The outer rim of the drawn edge is exactly the reach of the rule.
 // Ours: one line that swells like a brush stroke. Danger: broad rounded dashes and a striped surface, so it is known without its colour. Help: two thin lines with pearls between them.
 // _Place: x z of the middle (circle) or of the point it starts from (fan, line), reach in metres, shape 0 circle 1 fan 2 line. _Look: x z the way it points, half the angle (fan, radians) or half the width (line, metres), kind + a tenth of the sign.
-// For a circle _Look z is the reach of its inner area, 0 without one: that area is denser, has a solid edge of its own and holds the drawing; around it arrows point outwards, the way whoever stands there is thrown.
+// For a circle _Look z is the reach of its inner area, 0 without one: that area is denser, has a solid edge of its own and holds the drawing; around it short rays run outwards and end in a point, the way whoever stands there is thrown.
 // _Now: how far the surface has grown 0..1, how far the marker is there 0..1, the soft pulse 0..1, 1 only an edge + twice the add-on + .4 if that is hidden.
 // On top of the common marker every skill of a hero has a drawing of its own between edge and sign (Extra), in the same tones: thin while it waits, full where the surface has reached it.
 Shader "Game/Area"
@@ -110,8 +110,8 @@ Shader "Game/Area"
 
                 if (core > 0.0)
                 {
-                    float rim_ = abs(far - core + .045) - .045, many = floor(6.2832 * (core + place.z) * .5 / 1.05 + .5), side = abs((frac(atan2(q.y, q.x) / 6.2832 * many) - .5) * 6.2832 / many * far), to = far - lerp(core, place.z, .56) + side * .75;          // solid edge; arrows of two hooks, the point outwards
-                    float hook = max(min(abs(to) - .040, abs(to + .19) - .030), side - .20), f = min(rim_, hook), e = px * .8, shape = smoothstep(e, -e, f), under = smoothstep(.022 + e, .0, f) * (1.0 - shape) * .55, shown = rim_ < hook ? .96 : lerp(.55, .92, max(full, thin));
+                    float rim_ = abs(far - core + .045) - .045, many = floor(6.2832 * (core + place.z) * .5 / 1.05 + .5), side = abs((frac(atan2(q.y, q.x) / 6.2832 * many) - .5) * 6.2832 / many * far), to = (far - lerp(core, place.z, .56)) / .19;          // solid edge; short rays that grow thin outwards: thrown away from here (never a chevron, owner, 28 December 2026)
+                    float ray = max((abs(to) - 1.0) * .19, side - lerp(.052, .010, saturate(to * .5 + .5))), f = min(rim_, ray), e = px * .8, shape = smoothstep(e, -e, f), under = smoothstep(.022 + e, .0, f) * (1.0 - shape) * .55, shown = rim_ < ray ? .96 : lerp(.55, .92, max(full, thin));
                     o = o * (1.0 - under * shown) + half4(ink, 1) * (under * shown); o = o * (1.0 - shape * shown) + half4(edge * lit, 1) * (shape * shown);
                 }
                 if (add > .5)

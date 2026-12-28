@@ -16,7 +16,7 @@ public static class Texts
     /// <summary>All letters the font needs from the start. Words of others may use them too.</summary>
     public const string Letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz ";
 
-    public const int Most = 24, MostWords = 10;
+    public const int MostWords = 3, MostNumbers = 8, Most = MostWords + MostNumbers;          // more than that at once nobody reads (outside review, 28 December 2026)
     /// <summary>One text in the air. place: which spot beside the body it has; age below 0: it still waits for the word before it.</summary>
     public class Note { public bool on, big; public Fighter who; public Vector3 at; public float tall, sum, age, life; public Kind kind; public int place, number; public string word; public Color color; }
     public static readonly Note[] All = new Note[Most];
@@ -52,7 +52,7 @@ public static class Texts
         if (kind is Kind.Burn or Kind.Poison or Kind.Heal) { Collect(who, much, kind); return; }
         if (who is Hero) kind = Kind.Hurt; else if (critical && kind == Kind.Plain) kind = Kind.Critical;
         // Many quick blows on one body: the number that has only just come grows instead.
-        foreach (var n in All) if (n.on && n.kind == kind && n.big == critical && n.age < .22f && n.who == who) { int was = n.number; n.sum += much; n.number = Mathf.RoundToInt(n.sum); if (n.number != was) Printed?.Invoke(who, kind, n.number - was, null); return; }
+        foreach (var n in All) if (n.on && n.kind == kind && n.big == critical && n.age < .30f && n.who == who) { int was = n.number; n.sum += much; n.number = Mathf.RoundToInt(n.sum); if (n.number != was) Printed?.Invoke(who, kind, n.number - was, null); return; }
         Rise(who, much, kind, critical);
     }
 
@@ -61,15 +61,16 @@ public static class Texts
     {
         if (!Words || !who) return; foreach (var s in said) if ((object)s.word != null && clock - s.when < pause && s.word == word && s.who == who) return;
         int count = 0; float wait = 0; Note old = null;
-        foreach (var n in All) { if (!n.on || n.kind != Kind.Word) continue; count++; if (old == null || n.age > old.age) old = n; if (n.who == who) wait = Mathf.Max(wait, Apart - n.age); }
-        if (count >= MostWords && (word == Burn || word == Poison)) return;          // the flames tell it as well
-        if (count >= MostWords) old.on = false;
+        foreach (var n in All) { if (!n.on || n.kind != Kind.Word) continue; count++; if (old == null || Weighs(n.word) < Weighs(old.word) || Weighs(n.word) == Weighs(old.word) && n.age > old.age) old = n; if (n.who == who) wait = Mathf.Max(wait, Apart - n.age); }
+        if (count >= MostWords) { if (Weighs(word) <= Weighs(old.word)) return; old.on = false; }          // what matters more takes the place, everything else is told by the body and the flames
         said[last] = new Said { who = who, word = word, when = clock }; last = (last + 1) % said.Length;
         var w = Free(); w.on = true; w.big = false; w.who = who; w.kind = Kind.Word; w.word = word; w.color = color; w.age = -wait; w.life = Lasts(Kind.Word); w.place = 0; Follow(w); Printed?.Invoke(who, Kind.Word, 0, word);
     }
 
     // ----------------------------------------------------------------
 
+    /// <summary>What a word means for the player: a body that is out of the fight or back in it counts most, then what stops a blow; fire and poison are seen anyway.</summary>
+    static int Weighs(string word) => word is Stun or Revive or Invulnerable or Interrupted ? 2 : word is Burn or Poison ? 0 : 1;
     const float Apart = .42f;                         // seconds between two words over one head
     static float Lasts(Kind k) => k switch { Kind.Plain => .75f, Kind.Critical => 1.05f, Kind.Burn or Kind.Poison => 1.1f, Kind.Holy => .9f, Kind.Hurt => .8f, Kind.Heal => 1, _ => 1.15f };
     static Color Tone(Kind k) => k switch { Kind.Critical => Gold, Kind.Burn => Fire, Kind.Poison => Venom, Kind.Holy => Light, Kind.Hurt => Red, Kind.Heal => Life, _ => White };
@@ -80,6 +81,7 @@ public static class Texts
     static void Rise(Fighter who, float much, Kind kind, bool big)
     {
         int number = Mathf.RoundToInt(much); if (number < 1) return; int used = 0; foreach (var o in All) if (o.on && o.kind != Kind.Word && o.who == who) used |= 1 << o.place; int place = 0; while (place < 4 && (used >> place & 1) == 1) place++;
+        int count = 0; Note last_ = null; foreach (var o in All) if (o.on && o.kind != Kind.Word) { count++; if (last_ == null || o.age / o.life > last_.age / last_.life) last_ = o; } if (count >= MostNumbers) last_.on = false;
         var n = Free(); n.on = true; n.big = big; n.who = who; n.kind = kind; n.word = null; n.sum = much; n.number = number; n.color = Tone(kind); n.age = 0; n.life = Lasts(kind); n.place = place; Follow(n); Printed?.Invoke(who, kind, number, null);
     }
 
