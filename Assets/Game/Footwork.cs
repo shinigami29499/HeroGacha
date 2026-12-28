@@ -23,7 +23,7 @@ public class Footwork
         if (fresh) { for (int i = 0; i < 2; i++) { bool known = poser.Was(i, out var there, out float high) && (there - here).magnitude < leg; if (!known) there = here + poser.Spot(Floor(i == 0 ? at.leadFoot : at.rearFoot)); there.y = 0; feet[i] = new Foot { spot = there, from = there, up = known && high > .02f, time = Slow * .7f }; } speed = Vector3.zero; }          // from where the last pose had them, also a foot that is still in the air after a kick
         else if (dt > 0) speed = Vector3.Lerp(speed, Vector3.ClampMagnitude((here - last) / dt, 3), 1 - Mathf.Exp(-14 * dt));
         last = here; frame = Time.frameCount; still += dt; float fast = Mathf.InverseLerp(.2f, 1.9f, speed.magnitude), time = Mathf.Lerp(Slow, Quick, fast); var way = speed.magnitude > .15f ? speed.normalized : Vector3.zero;
-        var p = Pose.Mix(at, at, 0); int first = -1; float most = Slack;
+        var p = Pose.Mix(at, at, 0); int first = -1; float most = Slack, ahead = 0;
         for (int i = 0; i < 2; i++)
         {
             ref var f = ref feet[i]; var goal = here + poser.Spot(Floor(i == 0 ? home.leadFoot : home.rearFoot));
@@ -33,7 +33,7 @@ public class Footwork
                 continue;
             }
             var off = (goal - f.spot) / leg; if (off.magnitude > Farthest && !Held) { f.up = true; f.air = 0; f.time = Quick; f.from = f.spot; continue; }
-            float behind = way == Vector3.zero ? off.magnitude : Mathf.Max(Vector3.Dot(off, way), (off - way * Vector3.Dot(off, way)).magnitude * .8f); if (behind > most) { most = behind; first = i; }          // ahead of the body it stands well: the body comes to it
+            float behind = way == Vector3.zero ? off.magnitude : Mathf.Max(Vector3.Dot(off, way), (off - way * Vector3.Dot(off, way)).magnitude * .8f); if (behind > Slack) { float leads = way == Vector3.zero ? behind : Vector3.Dot(goal - here, way); if (first < 0 || leads > ahead) { first = i; ahead = leads; } most = Mathf.Max(most, behind); }          // ahead of the body it stands well: the body comes to it. Of two that are due the one on the side she goes to steps first
         }
         if (first >= 0 && !Held && (!feet[1 - first].up && (still >= Rest * (1 - fast) || most > .2f) || most > Far)) { ref var f = ref feet[first]; f.up = true; f.air = 0; f.time = time; f.from = f.spot; }
         float lifted = 0; for (int i = 0; i < 2; i++)
