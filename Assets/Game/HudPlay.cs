@@ -37,7 +37,7 @@ public partial class Hud
         playAll = Playground.Actions(tried); x += 16; Word(At(head, x + 8, 6, 200, 28), "Dummies", 22, White, thick: true);
         foreach (var a in playAll.FindAll(a => a.group == Playground.Group.Dummies)) { Key(head, x, 0, Finger, Finger, a.Label, "act:" + a.name, a.run, a.on, a.can, wide: a.label != null ? 92 : 134, high: 70); x += Finger; }
         // The panel at the right.
-        var side = Box(play, new Vector2(1, .5f), -40, 0, PanelW, PanelH, new Vector2(1, .5f)); side.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.height / 1080); playSide = side; places["playpanel"] = side;
+        var side = Box(play, new Vector2(1, .5f), -40, 0, PanelW, PanelH, new Vector2(1, .5f)); playSide = side; places["playpanel"] = side;          // no scaling: the pages are always 1080 units high, and just after the scene loads their height is not yet set
         var sheet = Flat(At(side, 0, 0, PanelW, PanelH), A(Paper, .96f)).Round(14); sheet.raycastTarget = true;          // a finger on the panel moves neither the hero nor the camera
         Flat(At(side, Margin, 8, Across, 54), Ink).Round(10); Word(At(side, 36, 8, Across - 48, 54), k.hero + "  ·  " + k.Name, 32, Color.white, thick: true, dark: false);
         // The skills, always in sight.
