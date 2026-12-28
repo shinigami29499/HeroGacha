@@ -7,6 +7,10 @@
 // win           the fight is won
 // lose          she falls
 // Two lines each: take one of the two, by turns.
+//
+// The hero of two bodies has three headings. "Evyn & Nyve": both stand, and " | " parts what Evyn says from what Nyve answers.
+// "Evyn" and "Nyve": the other one has fallen, and she fights alone. Her "enter" is the moment in which the other falls.
+// back          the fallen one stands again
 
 # Lin
 enter = Stay behind me.
@@ -43,3 +47,41 @@ win = Thank you. You were so helpful.
 win = Nobody saw that, did they?
 lose = How careless... of me.
 lose = Never... turn your back.
+
+# Evyn & Nyve
+enter = Nobody gets past me! | Nobody living, at least.
+enter = We came to help! | One way or another.
+ultimate = Breathe in, everyone! | And out.
+ultimate = Both of us, together! | And round it goes.
+low = It's only a scratch! | It is not only a scratch.
+low = I can still stand! | Then do it in front of me.
+win = Look, they're all asleep! | Yes, Evyn. Asleep.
+win = We kept everyone alive! | Everyone who matters.
+lose = Nyve... hold my hand. | I never let go.
+lose = Is this... the end? | I would know. It isn't.
+back = You came back! | You took far too long.
+back = I missed you! | It was half a minute.
+
+# Evyn
+enter = Nyve? ...Then I'll stand for two!
+enter = Give her back. Right now!
+ultimate = Everyone, get behind me!
+ultimate = Nobody else is leaving!
+low = I don't know how to fall!
+low = Nyve would know what to do.
+win = We won! Nyve, did you see?
+win = You can wake up now. Please.
+lose = Nyve... wait for me.
+lose = I stood... as long as I could.
+
+# Nyve
+enter = Evyn? ...Oh, you will regret that.
+enter = She was the kind one, you know.
+ultimate = Hush. It's only snow.
+ultimate = I would have waited for you.
+low = How rude. I decide when.
+low = Evyn, do get up. I mean it.
+win = There. All quiet. ...Evyn?
+win = I finished your sentence, Evyn.
+lose = So this is... how it feels.
+lose = Don't start... without me.

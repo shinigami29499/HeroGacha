@@ -33,3 +33,18 @@ Whether chapters have fights is no longer open. The owner said yes to "the chapt
 | 18 | The spoken lines on the hero page and in the fight | `WORLD.md`, `voices.txt` | The line goes |
 | 19 | **The Eldest,** the first of the Unquiet, is the giant of chapter 4 | Chapter 4 | Its "!" line, two spoken lines |
 | 20 | **The Lantern Eater,** which has swallowed the seven lights, is the giant of chapter 8 | Chapter 8 | Its "!" line, three spoken lines |
+
+## Evyn & Nyve, the hero of two spirits
+
+The owner's own: two world spirits, life and death, yin and yang; black is tough, strong and naive and stands in front; white looks pure and is cunning; they always walk together. The rest is ours, 29 December 2026.
+
+| | Ours | Where | If the owner says no |
+| --- | --- | --- | --- |
+| 21 | The names Evyn and Nyve | Everywhere they speak or are named | Set 2 or 3 in `NAMES.md` |
+| 22 | Black is life, white is death | Their background, a few voice lines | The two change places; "Path" stays |
+| 23 | They slept through the long quiet, and what lies before it is like a dream to them. So nobody can ask them what happened to the gods | "Past", the long version | One sentence in each |
+| 24 | They walk to bring life and death back into step, because the chaos kills too many too soon | "Path", the long version | One sentence in each |
+| 25 | People take the one for the other. Nyve never lies, she only lets them believe it | "Heart", the long version | "Heart" is written again |
+| 26 | Evyn begins a sentence, and Nyve ends it in another way than Evyn meant. When one has fallen, the other speaks into a silence | `voices.txt`, the spoken line | The voice lines are written again |
+
+They appear after chapter 8, and no scene names them. The one who walks on the road at the end (17) could be these two, so close together that they look like one from afar. That is only an offer; the owner decides.

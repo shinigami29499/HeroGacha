@@ -33,6 +33,35 @@ Chosen by the UI writer and agreed by the story lead, 28 December 2026. Checked 
 
 The passive of the class carries a name in her own colour, as Last Ember does for the warrior and Gentle Flame for the healer.
 
+## The hero of two spirits: Evyn & Nyve
+
+Story lead's pick, 29 December 2026, open to the owner's change. Rules and the owner's words: `Teams/confirmed/twins.md`.
+
+| | Black, life | White, death | Together | Why |
+| --- | --- | --- | --- | --- |
+| **1 (our pick)** | **Evyn** (EV-in) | **Nyve** (rhymes with "five") | **Evyn & Nyve** | Each name is the other read backwards, and both together read the same from either end, as yin and yang do. In Evyn stands *Eve*, which is the evening and, in Hebrew, life. Nyve is close to the Latin *nivis*, "of snow", and sounds like a knife: white to look at, with an edge |
+| 2 | Novie | Finnia | Evenfall | French *vie*, life, against *fin*, the end; the Irish *fionn* is white. "Novie" is also close to "novice", for the naive one. Evenfall is the hour in which light and dark are equal |
+| 3 | Enid | Selah | Twain | Enid is tied to the Welsh *enaid*, soul. Selah is an old word in the Psalms, often read as a pause. Twain is an old word for two |
+
+A quick web search on 29 December 2026 found no game hero called Evyn, Nyve, Novie, Finnia, Enid, Selah or Twain. Evenfall was not searched. It was no trademark search, and small games can be missing from it. Vesna, the Slavic spring, was dropped because Godforge has a hero of that name. Epic Seven has twin heroes of its own (Lianna & Luciela), so ours should look nothing like them.
+
+**Black is life and white is death.** We keep it this way round. Seeds wake in dark earth, and Evyn guards what lives. White is the colour of mourning in much of Asia, and Nyve is pure to look at and cunning. Best of all, it makes a story: people kneel to the wrong one.
+
+### Their skills
+
+Proposed to the UI writer on 29 December 2026, not agreed yet.
+
+| When | What | Name |
+| --- | --- | --- |
+| Together | Skill | Tipping Scale |
+| Together | Ultimate | Full Circle |
+| Together | Passive, Evyn takes part of a blow | In Her Shadow |
+| Together | Passive, one falls | The Other Half |
+| Nyve alone | Skill, the marks | Numbered Days |
+| Nyve alone | Ultimate | Last Snow |
+| Evyn alone | Skill, draws the enemies | Come and Try |
+| Evyn alone | Ultimate | Sheltering Night |
+
 ## Lin and Celestia
 
 Owner, 28 December 2026: "Recommend other name for other 2". **Decided by the owner, 28 December 2026: "Keep current name".** Lin and Celestia stay. No more naming work. The tables below are the proposals that were offered.

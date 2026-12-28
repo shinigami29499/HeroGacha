@@ -23,3 +23,22 @@ Now cook some shit bro.
 - To who is killed when Lin's power wakes, and whether it was her own power (28 December 2026): "1. Yes. Her firre burned down her house, all the village turn their back on her"
 - To whether the world was quiet for thousands of years (28 December 2026): "2. Yes. World was quite and peaful until 100years ago."
 - Of Celestia, said of her card (28 December 2026): "celes tia is represnet of hope. she should look up in her pose card"
+
+## The hero of two spirits
+
+29 December 2026, with a picture. Kept as typed.
+
+```text
+next hero
+background story, kindred, black is tough, strong but naive. white look pure but cunning
+black girl will be in front in moe protective
+background story. representation of yin and yang
+
+basically world spirit, life and death. 2 opposite
+
+2 separted model. specicial health bar. 2 half, damge taken on a model reduce it. always walk together
+
+supporter class, skill base on current health status. if dark more heal -> stronger defensive buf, if light more heal - stronge attack buff 2 model always go together. black have higher threat then light, light have range , black can only mele and do not move from light .if black down first, light take over change class into mage, otherwise black take over change class into tank . each have new skill set. when in support form , their stat fall into their final stat cate. total heal -> support , each take 50% / defense of light fall into mage, viceversa. threat calculated the same
+
+link is the project in flow. see if need change then request some more
+```
