@@ -9,10 +9,12 @@ Lead: "HG design lead", branch `claude/design-lead`, folder `C:/Users/hangu/orca
 | Task | Holder | Branch | Log | Status |
 | --- | --- | --- | --- | --- |
 | Lin's boxing posture | lead (worker done) | `claude/lin-posture-join` `dec8b0b` | `Teams/work/lin-posture-join.md` | joined here (`a2719cd`, compiles, comments silent, not seen in Unity); the diff also brings the fight stack of `claude/lin-attacks`; ran in Unity on `d066a23` and passed the lead's picture review (28 December); ships with the fight lead's READY. Knees a little less deep than the owner's picture, left so. Comparison: `D:\AnimeArt\HeroGacha\work\lin-posture\game-vs-picture-d066a23.png`; the owner has not judged it |
-| Lin's shoulders | background worker `lin-shoulders` of the main session | `claude/lin-shoulders` | `Teams/work/lin-shoulders.md` there | working, model not built yet |
+| Lin's shoulders | lead (worker done) | `claude/lin-shoulders` `98a3bec` | `Teams/work/lin-shoulders.md` | seen in Unity (28 December): only the shoulders differ, a little smaller with a tuck above the arm band, `demo` 0 `WRONG`; kept as built (owner said slightly; hardly visible from the fight camera). merge_ready sent to the release lead; the owner has not judged it. Pictures: `D:\AnimeArt\HeroGacha\work\lin-shoulders\unity-db46cfa` |
 | Celestia's staff and film | background worker of the main session | `claude/angry-moser-adf22d` | `Teams/work/celeste-staff.md` there | working |
+| Boxing study, then mend Lin's poses (owner: "Lin posture in some move is bad. Plz go study some boxing motion then apply") | done (worker closed) | `main` | - | out in 1.6. Study and fault table: `Design/BOXING.md`. Before and after: `D:\AnimeArt\HeroGacha\work\lin-posture\boxing-study\before-after.mp4` and `before-after-hits.png`; the owner has not judged it |
+| Block stance look (owner: "Mele char that csn block should have block stance ... lin walk with two arm raise"; the fight lead is in charge of the wish) | done for Lin | `claude/fight-lead` | - | look passed the lead's picture review on `30f4297` (28 December): both arms up before the face, standing and on the run, both facings. READY is with the release lead, films shown to the owner: `D:\AnimeArt\HeroGacha\work\lin-attacks\unity-30f4297`. Knight's stance not filmed. Enemy warriors bend up to 32 degrees at the back over a run (Lin 27), left so |
 
-Start no other worker for these. Change nothing on their branches before the main session mails READY.
+Start no other worker for the first three. Change nothing on their branches before the main session mails READY.
 
 ## What the lead looks at before a task counts
 
@@ -48,6 +50,8 @@ Owner: "Fix staff first. The staff no longer crosses the face; then you see a ne
 - Hit times unchanged; only the Blender tools and `Healer*.cs` changed.
 - The film, watched frame by frame: face free, no staff through the body, no jumps between poses.
 - The model goes into the game only after the owner's yes to the film (`Design/celeste/model/PLAN.md` on `claude/celeste-model-9471d5`).
+
+A new model shows in Unity only after the live command `build`; `refresh` alone keeps the old fight body.
 
 ## Who decides
 
