@@ -167,7 +167,7 @@ public class Fx : MonoBehaviour
         var foot = new Vector3(at.x, .03f, at.z) + away * .15f; at += FollowCam.Near * .35f;
         Cool cold = Cold(tone); bool heavy = weight > 0, giant = Hits.Newest is { } m && (m.size == Hits.Size.Great || m.form == Hits.Form.Giant); float size = giant ? .80f + .10f * weight : heavy ? .46f : .30f, lit = Hits.Newest is { } n ? n.lit : 1;
         // Fire has no sparks and drops: the ball rolls open (HitShape.hlsl) and smoke puffs up behind both (owner, 29 December 2026: "pointy flame is bad / lil dot flame on foot is also bad / also her vfx need smoke to feel better").
-        bool fire = Hits.Newest is { look: Hits.Look.Fire }, water = Hits.Newest is { look: Hits.Look.Water };          // water: her slash is the large shape, so no tongues fly off; a giant blow keeps the low ring on the ground one.sparks.transform.SetPositionAndRotation(at, Quaternion.LookRotation(away));
+        bool fire = Hits.Newest is { look: Hits.Look.Fire }, water = Hits.Newest is { look: Hits.Look.Water }; one.sparks.transform.SetPositionAndRotation(at, Quaternion.LookRotation(away));          // water: her slash is the large shape, so no tongues fly off; a giant blow keeps the low ring on the ground
         if (fire && lit > .02f) Pyre.Puffs(at - FollowCam.Near * .35f, away, size, heavy ? 4 : 2, lit);
         if (!fire) one.sparks.Emit(new ParticleSystem.EmitParams { startColor = Warm(tone) }, giant ? 14 : Mathf.CeilToInt((heavy ? 7 : 3) * Mathf.Lerp(.4f, 1, lit)));
         if (!fire) Flakes(at, away, tone, giant ? 22 : Mathf.CeilToInt((heavy ? 9 : 3) * Mathf.Lerp(.4f, 1, lit)), size * .3f);
@@ -805,7 +805,7 @@ public class Fx : MonoBehaviour
     static void BurstPlates(Vector3 mid, float own, float fit)
     {
         if (one) one.StartCoroutine(one.Scattering(mid + Vector3.up * (BallHigh * fit), BallWide * fit, own));
-        if (!Storm.On) { Flakes(mid + Vector3.up * (.6f * fit), Vector3.up * .8f, Color.red, 24, 1.3f * fit); Pyre.Burst(mid + Vector3.up * (.7f * fit), 8, .40f * fit); }
+        if (!Storm.On) { Flakes(mid + Vector3.up * (.6f * fit), Vector3.up * .8f, Color.red, 24, 1.3f * fit); Pyre.Burst(mid + Vector3.up * (.7f * fit), 8, .40f * fit); } for (int i = 0; i < 6; i++) { float w = i * 1.05f + own; var way = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)); Puffs(mid + (Vector3.up * .2f + way) * fit, 1, .16f * fit); }          // the new ball is fire enough: the puffs of fire sat round her body like flowers; the six of smoke stay
     }
 
     IEnumerator Scattering(Vector3 mid, float round, float own) { const float life = .40f; for (float t = 0; t < life; t += Time.deltaTime) { if (Storm.On) Domefire.Scraps(mid, round, t / life, own); else Thrust.Scatter(mid, round, t / life, own); yield return null; } }
