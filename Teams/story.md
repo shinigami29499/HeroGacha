@@ -1,13 +1,44 @@
 # Story team
 
-Held by: nobody is working on it. Claude `orca_session_id:e5c12b98-efe2-4da5-8f1b-c8349dbd76b2` wrapped up on 28 December 2026 on the main session's order (owner: "start wraping up for claude session. delete all un use claude session"). Branch `claude/story-lead`, Orca workspace `Orca-HG-story-lead`. No worker, program or monitor is running.
+Held by: `local_c3c6f9b7-cc19-47f2-90b3-bd4905588a8c` ("Hero Gacha · Story lead · Claude"), since 28 December 2026, evening, from `orca_session_id:e5c12b98-efe2-4da5-8f1b-c8349dbd76b2`, who had wrapped up. Branch `claude/story-lead-2-d89135`. No worker, program or monitor is running.
+
+## Now (28 December 2026, evening)
+
+The owner: "plz keep track of story as this is most importance think of the game". The same day they asked for the whole interface, with Story as the only game mode.
+
+- [x] The name **Afterquiet** checked against the story and recorded (`Design/story/NAMES.md`).
+- [x] Story mode planned (`Design/story/STORYMODE.md`), chapter titles and lines written (below).
+- [x] Open points for the owner, shortest first, with recommendations (`Design/story/HOLES.md`, top).
+- [ ] The owner's answers. Nothing is mended or added until they come.
+- Follow-up outside this team: `CLAUDE.md` still calls "Hero Gacha" the working name.
+
+## Story mode: what the screen shows
+
+For the interface lead. These words are final and go in as they stand. A chapter opens to the text that is already written: chapters 1 to 5 are the five paragraphs of "## The world" in `Design/story/WORLD.md`, in order (the interface lead's `world.txt` is the same text), and chapters 6 to 8 are the three under "## Heroes, the long version". Word for word, nothing added.
+
+| Part | Chapter title | Its one line |
+| --- | --- | --- |
+| The Legend | When the World Was New | The gods made the world, and they did not spare their colours. |
+| The Legend | The Fall of the Gods | A man whose heart the darkness had taken lifted his hand against the gods. |
+| The Legend | The Long Quiet | The world lay gentle and still while thousands of years drifted by. |
+| The Awakening | The First Awakening | A hundred years ago someone awakened with magic, and a whisper grew into prophecy. |
+| The Awakening | A World in Chaos | Another awakened, and another, until the sleeping world woke into chaos. |
+| Heroes | The Warm Sun | War took Lin's family and her own fire took her home, yet her heart is still gentle. |
+| Heroes | Still Water | Lielle smiles so sweetly, and she has sworn never to trust again. |
+| Heroes | The Golden Child | Celestia walks in hope, and her faith in the goddess of creation has no end. |
+
+- The longest title is 22 characters and the longest line 84.
+- In the game code: `Assets/Game/Resources/chapters.txt` on `claude/interface-home` (`59a348a2`), checked here on 28 December 2026: every title, line and paragraph is word for word. It was being run in Unity, result not yet known. If this table or `WORLD.md` changes, tell the interface lead.
+- Only if the screen shows a closed place for what comes later: title **Not Yet Told**, line **This part of the story is still waiting to be told.**
+- Numbers, "Chapter", button words and the name of the mode are interface words and belong to the UI writer.
+- Whether chapters open one after another, or hold fights, is not decided. Draw no locks, stages or rewards on the strength of this table.
 
 ## For a fresh session
 
 1. Merge `main` into the branch, then read `CLAUDE.md`, `WORKING.md`, `STATE.md` and this note.
 2. Read `Design/story/OWNER.md` (the owner's story as typed), `Design/story/WORLD.md` (our telling of it) and `Design/story/HOLES.md` (the open questions).
 3. Before writing anything about the gods or the one who challenged them, read `D:\AnimeArt\HeroGacha\work\briefs\story-hidden-twist.md`.
-4. Nothing is in hand. Wait for the owner's next words, which come through the main session.
+4. Then "Now" above. The owner's words come through the coordinator.
 
 The area is world, story, names and lore. The team changes no game code and never makes up skills, attacks or game rules. The first brief is `D:\AnimeArt\HeroGacha\work\briefs\story-1.md`.
 
@@ -17,7 +48,7 @@ The owner has a plot twist for later chapters, kept in the brief named in step 3
 
 ## Open plot holes, waiting for the owner
 
-These five questions went to the owner on 28 December 2026. The reasons and possible mends are in `Design/story/HOLES.md`. None is answered yet, and the story is not to be mended without the owner's answer.
+These five questions went to the owner on 28 December 2026. The reasons and possible mends are in `Design/story/HOLES.md`, with a shorter list and our recommendations at its top. None is answered yet, and the story is not to be mended without the owner's answer.
 
 1. Is any god still alive, and is it the goddess Celestia believes in? The legend says every god was brought down, yet the prophecy says "the god" will return.
 2. What brought magic back a hundred years ago, and is it because of the challenger?
@@ -31,6 +62,7 @@ No contradiction was found in the three heroes' backgrounds.
 
 - "Ah i think we need a story team lead, create 1, go read story, fantasy, ancenit myth, stuff"
 - World: fantasy, with angels, a goddess, monsters and knights. Lin is always a serious lone warrior who loves small things. Celestia is naive, soft and hopeful, with a staff and a flower spell of white light.
+- Of Celestia, said of her card: "celes tia is represnet of hope. she should look up in her pose card". She stands for hope. Her texts already say so, so none changed; the upward look is for the card (design lead).
 - The new hero: "Personality, cunning, always smile but have dark personality, betrayal", water, assassin, one rapier. "Lielle is good". For Lin and Celestia: "Keep current name".
 - The story itself, with two later answers: `Design/story/OWNER.md`.
 - "Removed added as detail I shall decide. Then again ur wrtien sound like shit." The story holds only what the owner said.
@@ -61,4 +93,4 @@ Whenever the owner adds to the story, check it against the public legend, the se
 | The world text (not shown in the game) | final wording in `WORLD.md`, with "awakened", the peaceful quiet and the vibrant age of the gods | `a92f0fc`, `5c70ec1`, `f02e711` |
 | First pass on plot holes | `HOLES.md`, sent to the main session | `da3d6ce` |
 
-The commits after `5911103` are on `claude/story-lead` only and are not on `main`; they change notes and design files, not the game. If the Story tab text ever changes, send the changed parts to the interface lead, who puts them in word for word.
+All of them are on `main` since 28 December 2026. The Story mode work above is on `claude/story-lead-2-d89135` and not on `main`; it changes notes and design files, not the game. If the Story tab text ever changes, send the changed parts to the interface lead, who puts them in word for word.
