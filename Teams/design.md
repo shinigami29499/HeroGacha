@@ -107,6 +107,7 @@ Conventions and decisions that are not written elsewhere:
 - A new or changed `Assets/Design/Hero.fbx` shows in Unity only after the live command `build`; `refresh` alone keeps the old fight body. Shoulder turn that worked: main folder `git checkout -B unity-turn main`, `bones front` and `bones front full` (copy `Logs/bones.png` after each), merge the commit, `build`, the same pictures, one `demo`, `stop`, back to `main`, `build`, `quit`, remove the heavy lock. The demo is done when `Logs/demo/end.png` is new, not when play mode ends.
 - With the fight lead, name one file split in one mail and do not accept theirs in the same hour you send yours: two splits crossed once. Poses are data in `Poses.cs` and `PosesSkills.cs`; `Fighter.cs`, `Stance.cs`, `Runner.cs`, `RunCheck.cs`, `Daze.cs`, `Tumble.cs` are usually the fight lead's.
 - Release lead since 28 December 2026: `orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae` (READY, window done, queue bookings).
+- Fight lead since 28 December 2026: `orca_session_id:89cba57f-d86f-4a27-baac-6b48d1243251` (branch `claude/fight-lead-2`).
 - Design READY for code or model goes to the release lead; pictures and one line to the main session. Workers' briefs live in `D:/AnimeArt/HeroGacha/work/briefs/` and name the lead's session id: a fresh lead must mail running workers its own id.
 
 Open points:
