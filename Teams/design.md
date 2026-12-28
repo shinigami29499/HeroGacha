@@ -10,7 +10,7 @@ Lead: Design team lead. Area: card and character art, 3D models, their moves and
 
 | Task | Where | Status | Next step |
 | --- | --- | --- | --- |
-| Lin's card | `Design/cards/now/lin.jpg`, `D:/AnimeArt/HeroGacha/work/card-style/round-6-lin.png` (script `final-lin.py` there) | the owner's final picture, cut at Lielle's head size; screen copy, not full size | show the three together once Celestia is painted |
+| Lin's and Lielle's still cards | `Assets/Art/lin/card.png`, `Assets/Art/lielle/card.png`, cuts in `Tools/cards.py` | in the project at 5:7 (668 x 936), handed to the interface lead; screen copies, not full size; not seen in Unity | interface lead builds the 5:7 screens; full-size files when Flow can be reached |
 | Celestia's card redo | mask and job `work/card-style/lookup/upper.py` | **on hold**: the owner is considering a new look for her (28 December). Do not paint her and change nothing of her design | wait for the owner |
 | Grey base body for the playground (drawing A picked) | `Tools/make_base.py` (committed `107e673f`, not run) | waits for `heavy.lock` | `blender -b --factory-startup -P Tools/make_base.py -- Assets/Design/Hero.fbx Assets/Base <pictures folder>`; code is the interface lead's (proposed split sent) |
 | Sleeves and staff | `Design/celeste/PHYSICS.md` | research done, nothing built | after the fight lead's Celestia body is in: sleeve drape first, then staff inertia |
@@ -87,7 +87,7 @@ Owner, 28 December 2026: "Tell ur agen to not ask for obvious and to do when con
 
 ## Cards
 
-The owner's words and every verdict: `Design/CARDS.md`. Flow card project "Hero Gacha - cards": https://flow.google.com/project/2f4ce340-0452-4911-a9e9-bd138ccdef12 (balance 250 at the last reading, keep above 190, Nano Banana 3 costs 0, 2K download fails). Old projects stay as they are. All three cards are screen-size pictures, not full size. Lielle is approved as the standard; no name of skills or model for her (a new class is never filled in by guessing). Nothing of the new cards is in the game: before that the owner's yes, full-size files, a hero-page entry for Lielle (interface lead), her `ASSETS.md` line, `Tools/cards.py` crops for 5:7.
+The owner's words and every verdict: `Design/CARDS.md`. Flow card project "Hero Gacha - cards": https://flow.google.com/project/2f4ce340-0452-4911-a9e9-bd138ccdef12 (balance 250 at the last reading, keep above 190, Nano Banana 3 costs 0, 2K download fails). Old projects stay as they are. All three cards are screen-size pictures, not full size. Lielle is approved as the standard; no name of skills or model for her (a new class is never filled in by guessing). Lin's and Lielle's still cards are in the project (28 December, coordinator's order). Lin's old moving card is taken out of `Assets/UI/Resources` and out of `Tools/moving.py` until a new loop is painted (the layers in `Assets/Art/lin/moving` stay). Celestia keeps her old card and loop until the owner decides.
 
 ## Also with others
 
