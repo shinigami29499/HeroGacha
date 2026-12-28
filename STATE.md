@@ -47,6 +47,9 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- 28 December: "Lin posture hand too close to body which hide it something and from thí angle look bad / Hand posture should form a triangle would be better". Design lead.
+- 28 December: "Also fix common combat face model. Viewing shoul see more rounded chin (add more polygon for curveness?) and chin and mouth feature should not look too close". Design lead.
+- 28 December: "Add pinch and zoom". Fight lead (camera), with the interface lead for touch.
 - 28 December: "Add do not turn off screen for settings". A switch "Keep screen on" on the Settings page: interface lead.
 - 28 December: "Add settings . Allow sound setting, fps or hz change". Settings page with frame rate: interface lead, `settings.md`. Sound: the game has none; waiting for the owner (add sounds: free ones need their yes to download).
 - 28 December: "Optimzed perf and battery consumption without breaking the game or make it less smooth". Fight lead with one worker, `performance.md`; measure first, no lower frame rate in fights.
