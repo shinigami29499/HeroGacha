@@ -90,13 +90,13 @@ public partial class Hud
 
     /// <summary>The two sizes of the orange button (Design/UI.md, "The orange button"): the one main button of a page, and the one inside a card, a panel or a strip. No screen has another.</summary>
     const float MainW = 460, MainH = 150, SmallW = 300, SmallH = 88;
-    static readonly Color Amber = new(1, .55f, .18f), AmberFoot = new(.91f, .37f, .07f);
+    static readonly Color Amber = new(1, .55f, .18f), AmberFoot = new(.91f, .37f, .07f), AmberFlat = new(.97f, .47f, .13f);
     /// <summary>An orange button with its upper left corner here. What the finger hits is never lower than 144. can: false shows it grey and it does nothing.</summary>
     RectTransform Orange(Transform on, float x, float y, bool main, string place, string text, Action act, out Slab plate, out Text word, string sign = "", bool menu = false, bool can = true)
     {
         float w = main ? MainW : SmallW, h = main ? MainH : SmallH, more = Mathf.Max(0, 144 - h) / 2, cut = main ? 30 : 18, face = main ? 72 : 36, gap = main ? 24 : 14; int size = main ? 60 : 31; var ink = can ? Color.white : Lead;
         var cell = At(on, x, y - more, w, h + 2 * more); places[place] = cell; if (can) OnTap(Flat(cell, Clear), act);
-        if (can) Flat(At(cell, 0, more + (main ? 8 : 5), w, h), new Color(.1f, .1f, .16f, .30f)).Cut(cut).Soft(main ? 26 : 14); plate = Flat(At(cell, 0, more, w, h), Amber).Cut(cut); Meant(plate, can, Plate);
+        if (can) Flat(At(cell, 0, more + (main ? 8 : 5), w, h), new Color(.1f, .1f, .16f, .30f)).Cut(cut).Soft(main ? 26 : 14); plate = Flat(At(cell, 0, more, w, h), Amber).Cut(cut); Meant(plate, can, Plate); if (can && !main) { plate.color = AmberFlat; plate.Foot(AmberFlat); }
         if (sign == "") { if (text != "") size = (int)Mathf.Min(size, size * (w - 40) / Wide(text, size)); word = Word(At(cell, 0, more, w, h), text, size, ink, TextAnchor.MiddleCenter, true, false); return cell; }
         float room = w - face - gap - (main ? 70 : 40), said = Wide(text, size); if (said > room) { size = (int)(size * room / said); said = Wide(text, size); }
         float from = (w - face - gap - said) / 2; var s = At(cell, from, more + (h - face) / 2, face, face); if (menu) MenuSign(s, sign, ink); else Sign(s, sign, ink);
@@ -105,6 +105,17 @@ public partial class Hud
     RectTransform Orange(Transform on, float x, float y, bool main, string place, string text, Action act, string sign = "", bool menu = false, bool can = true) => Orange(on, x, y, main, place, text, act, out _, out _, sign, menu, can);
     /// <summary>The same button in orange, or in another colour while it is not what is meant.</summary>
     static void Meant(Slab plate, bool on, Color off) { plate.color = on ? Amber : off; plate.Foot(on ? AmberFoot : off); }
+
+    // ---------------------------------------------------------------- shades
+
+    // A gradient is always two shades of one colour, the lighter one above, and only where it does something: the main button, the bars, the ground behind a hero, the dark behind words on a picture. Never on text, signs, small buttons, rows or numbers of damage (owner, 29 December 2026).
+    static readonly (Color, Color) Healthy = (new(.55f, .98f, .50f), new(.24f, .76f, .36f)), Manaful = (new(.56f, .85f, 1), new(.24f, .56f, .96f)), Hostile = (new(1, .27f, .32f), new(.70f, .06f, .16f));
+    static Slab Shaded(Slab s, (Color, Color) tone) { s.color = tone.Item1; return s.Foot(tone.Item2); }
+    /// <summary>The colours of a hero's pages: 0 red, 1 blue, 2 gold (Blocks_, Dusks).</summary>
+    static int Own(string hero) => hero == "Celestia" ? 2 : hero == "Lielle" ? 1 : 0;
+    static readonly (Color, Color)[] Dusks = { (new(.56f, .17f, .15f), new(.085f, .035f, .05f)), (new(.17f, .33f, .52f), new(.035f, .05f, .085f)), (new(.60f, .44f, .19f), new(.085f, .06f, .045f)) };
+    /// <summary>The ground of a page that belongs to a hero: her colour behind her, dark where the words and tiles stand. One layer, no picture.</summary>
+    Slab Dusk(RectTransform page, string hero) { var (tone, dark) = Dusks[Own(hero)]; var g = Flat(Whole(page, "Ground"), tone).Far(dark).Ramp(.12f, .86f); g.raycastTarget = true; return g; }
 
     /// <summary>The coloured edge of a card with its little marks.</summary>
     void Edge(RectTransform card, float wide, Color c)
@@ -117,6 +128,6 @@ public partial class Hud
     void Member(Transform on, float x, float y, float s, Color c) { var star = Sign(At(on, x, y, s, s), "supporter", c); star.part = Star; }
     /// <summary>The light ground of a whole page and the board of 1920 x 1080 on it. On narrow glass the board becomes smaller.</summary>
     RectTransform Hall(string name, out RectTransform on) { on = Whole(pages, name); var ground = Draw(Whole(on, "Ground"), page, new Rect(0, 0, 1, 1), Color.white); ground.raycastTarget = true; grounds.Add(ground); var all = Box(on, Mid, 0, 0, 1920, 1080); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / 1920); return all; }
-    /// <summary>The way back in the upper left corner, and the name of the page.</summary>
-    RectTransform Header(RectTransform all, string place, string title, Action act) { var r = At(all, 40, 28, 118, 64); places[place] = r; Flat(r, Ink).Cut(12); Sign(At(r, 40, 13, 38, 38), "back", White); OnTap(Flat(At(r, -16, -20, 150, 104), Clear), act); Word(At(all, 184, 28, 420, 64), title, 36, Ink, thick: true, dark: false); Flat(At(all, 184, 90, 56, 6), Fire); Flat(At(all, 246, 90, 14, 6), Ink); return r; }
+    /// <summary>The way back in the upper left corner, and the name of the page. dusk: it stands on the dark ground of a hero.</summary>
+    RectTransform Header(RectTransform all, string place, string title, Action act, bool dusk = false) { var on = dusk ? White : Ink; var r = At(all, 40, 28, 118, 64); places[place] = r; Flat(r, on).Cut(12); Sign(At(r, 40, 13, 38, 38), "back", dusk ? Ink : White); OnTap(Flat(At(r, -16, -20, 150, 104), Clear), act); Word(At(all, 184, 28, 420, 64), title, 36, on, thick: true, dark: false); Flat(At(all, 184, 90, 56, 6), Fire); Flat(At(all, 246, 90, 14, 6), on); return r; }
 }

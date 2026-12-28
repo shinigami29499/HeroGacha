@@ -20,7 +20,7 @@ public static class Glossary
     {
         // what happens to a body
         E("crush", "Crushing blow", "skull", Event, "A slow attack that ignores [block:block] and [evade:evade]. Any [ultimate:ultimate] that hits the enemy will [interrupt:interrupt] it."),
-        E("interrupt", "Interrupt", "hunt", Number, "Stop a [crush:crushing blow]. The enemy gets [stun:stun] and takes more damage."),
+        E("interrupt", "Interrupt", "hunt", Number, "Stop a [crush:crushing blow]. The enemy gets [stun:stun] and [defdown:defense down]."),
         E("stun", "Stun", "star", Stun, "Unable to act."),
         E("mini", "Mini stun", "hammer", Stun, "A very short stop that cuts off the current action."),
         E("push", "Push back", "pace", Event, "Move back without falling."),
@@ -31,9 +31,9 @@ public static class Glossary
         E("poison", "Poison", "skull", Poison, "Take damage every second."),
         E("bleed", "Bleed", "fangs", Texts.Wound, "Take damage every second for each stack. A new stack restarts the time of all stacks."),
         E("silence", "Silence", "lock", Event, "Unable to use the skill or the ultimate. Melee enemies also cannot throw."),
-        E("rend", "Defense break", "wall", Event, "Have less defense."),
-        E("weaken", "Weaken", "power", Event, "Deal less damage."),
-        E("cleanse", "Cleanse", "bless", Heal, "Remove [burn:burn], [stun:stun] and [weaken:weaken]."),
+        E("defdown", "Defense down", "cracked", Event, "Take [n:@stackworth%] more damage from hits for each defense stack."),
+        E("atkdown", "Attack down", "snapped", Event, "Deal [n:@stackworth%] less damage with hits for each attack stack."),
+        E("cleanse", "Cleanse", "bless", Heal, "Remove [burn:burn], [stun:stun], [atkdown:attack down] and [defdown:defense down]."),
         // what keeps damage away
         E("block", "Block", "guard", Event, "Stop a hit and take no damage."),
         E("barrier", "Barrier", "dome", Event, "A shield that takes damage until it runs out."),
@@ -41,7 +41,7 @@ public static class Glossary
         E("deflect", "Deflect", "again", Event, "Send a shot back to the thrower."),
         E("safe", "Invulnerable", "wall", Event, "Cannot be damaged."),
         E("immune", "Immune", "lock", Event, "Cannot be affected by the named effect."),
-        E("less", "Less damage taken", "knight", Event, "Take less damage from hits. [burn:Burn] stays the same."),
+        E("defup", "Defense up", "guard", Event, "Take [n:@stackworth%] less damage from hits for each defense stack."),
         // health
         E("heal", "Heal", "healer", Heal, "Restore lost health."),
         E("regen", "Healing", "aura", Heal, "Restore health every second."),
@@ -52,7 +52,7 @@ public static class Glossary
         E("counter", "Counter", "fist", Event, "Strike back at an enemy."),
         E("crit", "Critical hit", "power", Number, "A hit with extra damage. [burn:Burn] is never critical."),
         E("point", "Weak point", "hunt", Number, "A hit here is always [crit:critical]."),
-        E("more", "More damage", "hammer", Number, "Deal more damage."),
+        E("atkup", "Attack up", "power", Number, "Deal [n:@stackworth%] more damage with hits for each attack stack."),
         E("speed", "Attack speed", "fangs", Strong, "How fast attacks follow each other."),
         E("stacks", "Stacks", "bless", Strong, "Copies of one effect that add up."),
         // where

@@ -81,7 +81,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Moves: runs
 = Has 6 times the health and comes in round [n:@giantevery].
 = Its heavy blows [down:knock down].
-= [n:-@foedefense%] [less:damage taken], like a knight.
+= Stops [n:@foedefense%] of every hit, like a knight.
 - Nothing can knock it down, and it never uses [block:block].
 - A [stun:stun] still works on it.
 - Gives [n:@giantfirst] training books on the first win, then [n:@giantbooks].
@@ -105,8 +105,8 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 ## Attack | power
 + Used for: basic attacks
 = The damage of basic attacks.
-- [more:More damage] raises it.
-- [weaken:Weaken] lowers it.
+- [atkup:Attack up] raises it.
+- [atkdown:Attack down] lowers it.
 - Each level adds [n:@gain%].
 ! Nothing special
 ### Warrior | Warrior
@@ -125,6 +125,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 ## Defense | guard
 + Used for: every hit taken
 = The part of each hit that does no damage.
+= [defup:Defense up] and [defdown:defense down] count after it.
 = It does not work against [burn:burn].
 - Nothing special
 ! Nothing special
@@ -191,7 +192,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = [block:Block], [evade:evade] and [barrier:barriers] do not help.
 = Sanctuary halves the damage.
 - Any [ultimate:ultimate] that hits the enemy.
-- It then gets [stun:stun] and takes [n:+@crushmore%] damage for [n:@crushopen s].
+- It then gets [stun:stun], and [n:-@crushmore] [defdown:defense stacks] for [n:@crushopen s].
 - The hero who does it gets [n:@crushmana] [mana:mana].
 ! Keep an ultimate ready for it. AUTO does not wait for it.
 
@@ -308,7 +309,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 - [stun:Stun], [down:knockdown].
 ! Nothing special
 
-## Run | speed
+## Run | pace
 + Who: all but support heroes
 + Starts: by itself
 + Speed: by class
@@ -376,25 +377,30 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = Stacks are lost after [n:@stackslast s] without a new one.
 = A new stack does not restart the time of a level.
 = Its sign shows the level number and five [stacks:stacks] pieces.
-= [less:Less damage taken] does not lower it.
+= Attack and defense stacks do not change it.
 - [cleanse:Cleanse].
 ! Nothing special
 
-## Weaken | power
-^ mark:AttackDown
-+ Lasts: [n:@weakentime s]
+## Attack and defense stacks | power
+^ mark:AttackUp mark:AttackDown mark:DefenseUp mark:DefenseDown
++ Lasts: by skill
 + Again after: at once
 + From: skills
-= [n:-@weakencut%] damage dealt.
-= A new one restarts the time and does not add up.
-- [cleanse:Cleanse].
-! Nothing special
+= 1 attack stack: [n:+@stackworth%] damage with hits.
+= 1 defense stack: [n:-@stackworth%] damage taken from hits.
+= With a minus, stacks do the opposite.
+= Plus and minus cancel out.
+= Stacks of different skills add up.
+= The same skill again only renews its stacks.
+= Attack: [n:-@atkleast] to [n:+@atkmost]. Defense: [n:-@defleast] to [n:+@defmost].
+- [cleanse:Cleanse], if they have a minus.
+! Burn stacks are something else, see Burn.
 
 ## Cleanse | bless
 + Lasts: at once
 + Again after: Nothing special
 + From: skills
-= Remove [burn:burn], [stun:stun] and [weaken:weaken].
+= Remove [burn:burn], [stun:stun], [atkdown:attack down] and [defdown:defense down].
 = A hero lying under a [stun:stun] gets back up.
 - Nothing special
 ! Nothing special
@@ -406,13 +412,13 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + From: skills
 = Protection that takes damage for you.
 = A [barrier:barrier] lasts until used up, or until its time ends.
-= [less:Less damage taken] cuts part of every hit.
+= [defup:Defense up] cuts part of every hit.
 - Enough damage breaks a barrier.
 ! Nothing special
 
 # reactions Reactions
 & From, How far | Stopped by
-## Light hit | stick
+## Light hit | fist
 + From: most single blows
 + How far: Nothing special
 = Does not interrupt anything.
