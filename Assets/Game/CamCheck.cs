@@ -5,9 +5,9 @@ using UnityEngine;
 /// <summary>Only for checks: dragging the view. The finger is not simulated by the glass: Down, Move and Up are what a real one calls.</summary>
 public static class CamCheck
 {
-    const int Finger = -100;          // no real touch and not the mouse
+    const int Finger = -100, Other = -101;          // no real touch and not the mouse
 
-    public static IEnumerator Run(StringWriter log)
+    public static IEnumerator Run(StringWriter log, System.Func<string, IEnumerator> shot = null)
     {
         bool shook = FollowCam.Shaking, auto = Hero.Auto; FollowCam.Shaking = false; Hero.Auto = false;
         if (Hero.Beaten || Hud.Page != "") { Fx.Paused = false; if (Hero.Beaten) Arena.Restart(); else Hud.Open(""); for (int i = 0; i < 200; i++) yield return null; }
@@ -64,6 +64,30 @@ public static class CamCheck
         Hud.Open(""); while (Hud.Fading) yield return null; before = CamDrag.View; jump = 0; yield return Pass(6);
         log.WriteLine($"camera: paused it stands and takes no finger {Say(still)}, after the pause home again {Say(!CamDrag.Held && (CamDrag.View - CamDrag.Goal).magnitude < .05f)}");
 
-        FollowCam.Shaking = shook; Hero.Auto = auto;
+        // Two fingers. Their middle stands still, their distance goes from a to b (shares of the height of the glass).
+        float Tall() => 2 * FollowCam.Away * Mathf.Tan(cam.fieldOfView * Mathf.Deg2Rad / 2); var heart = new Vector2(w * .6f, h * .62f);
+        IEnumerator Apart(float a, float b) { for (int i = 1; i <= 20; i++) { var half = Vector2.right * Mathf.Lerp(a, b, i / 20f) * h / 2; CamDrag.Move(Finger, heart - half); CamDrag.Move(Other, heart + half); yield return Frame(); } }
+        bool Both(float a) { var half = Vector2.right * a * h / 2; return CamDrag.Down(Finger, heart - half) & CamDrag.Down(Other, heart + half); }
+        IEnumerator Calm() { for (int i = 0; i < 200 && (FollowCam.Closeup > 0 || FollowCam.Wide > -1.5f) && Hero.One; i++) yield return Frame(); }
+        CamDrag.Zoom = 1; CamDrag.Home(); yield return Pass(3); yield return Calm();
+        took = Both(.3f); float plain = Tall(); jump = 0; yield return Frame(); bool idle = !CamDrag.Pinching; yield return Apart(.3f, .42f); bool two = CamDrag.Pinching; for (int i = 0; i < 15; i++) yield return Frame(); float near_ = Tall(), kept = CamDrag.Zoom;
+        CamDrag.Up(Other); for (int i = 0; i < 10; i++) { CamDrag.Move(Finger, heart + Vector2.up * h * .03f * i); yield return Frame(); } bool alone = !CamDrag.Held; CamDrag.Up(Finger); var gone = CamDrag.View; yield return Pass(4);
+        log.WriteLine($"zoom: two fingers taken {Say(took)}, resting they do nothing {Say(idle)}, apart: {plain:0.0} to {near_:0.0} m high {Say(two && near_ < plain * .9f)}, the finger left behind does not drag {Say(alone)}, 4 s later the same {Say(CamDrag.Zoom == kept && kept < .9f)}, the camera follows by itself {Say(!CamDrag.Held && (CamDrag.View - CamDrag.Goal).magnitude < .05f)}, largest step {jump:0.00} m {Say(jump < .4f)}");
+        yield return Swipe(from, from + Vector2.right * w * .1f); took = CamDrag.Held; yield return Pass(6); log.WriteLine($"zoom: a drag comes home and the size stays {Say(took && !CamDrag.Held && CamDrag.Zoom == kept)}");
+
+        for (int i = 0; i < 3; i++) { Both(.1f); yield return Apart(.1f, .7f); CamDrag.Up(Finger); CamDrag.Up(Other); } yield return Pass(.6f); yield return Calm(); float low = Tall(), out_ = 0; for (int i = 0; i < 90; i++) { yield return Frame(); if (Hero.One && !CamDrag.Held) { var v = cam.WorldToViewportPoint(Hero.One.transform.position + Vector3.up * .6f); if (v.x is < 0 or > 1 || v.y is < .1f or > 1) out_++; } } if (shot != null) yield return shot("zoom-near");
+        for (int i = 0; i < 3; i++) { Both(.7f); yield return Apart(.7f, .1f); CamDrag.Up(Finger); CamDrag.Up(Other); } yield return Pass(.6f); yield return Calm(); float top = Tall(); if (shot != null) yield return shot("zoom-far");
+        log.WriteLine($"zoom: from {low:0.00} m {Say(low > CamDrag.Nearest - .02f && low < CamDrag.Nearest + .1f)} to {top:0.00} m high {Say(top > CamDrag.Farthest - .1f && top < CamDrag.Farthest + .02f)}; closest, the leader is out of the picture in {out_:0} of 90 pictures {Say(out_ < 9)}");
+        Both(.7f); yield return Apart(.7f, .1f); float edge = CamDrag.Zoom; yield return Apart(.1f, .16f); log.WriteLine($"zoom: from the limit the way back answers at once {Say(CamDrag.Zoom < edge * .9f)}"); CamDrag.Up(Other); CamDrag.Up(Finger);
+        kept = CamDrag.Zoom; foreach (string name in new[] { "face0", "auto", "speed", "stick" })
+        {
+            var spot = name == "stick" ? new Vector2(w * .12f, h * .4f) : Hud.Where(name); took = CamDrag.Down(Finger, spot); bool free = CamDrag.Down(Other, heart); CamDrag.Move(Finger, spot + Vector2.left * h * .1f); yield return Frame(); two = CamDrag.Pinching; CamDrag.Up(Finger); CamDrag.Up(Other);
+            log.WriteLine($"zoom: one finger on {name} and one on the fight is no pinch {Say(!took && free && !two && CamDrag.Zoom == kept)}");
+        }
+        Both(.3f); yield return Apart(.3f, .4f); Hud.Open("pause"); for (int i = 0; i < 20; i++) yield return null; kept = CamDrag.Zoom; yield return Apart(.4f, .6f); still = CamDrag.Zoom == kept && !CamDrag.Pinching; Hud.Open(""); while (Hud.Fading) yield return null;
+        CamDrag.Zoom = 1.06f; Both(.3f); yield return Apart(.3f, .33f); CamDrag.Up(Finger); CamDrag.Up(Other); float caught = CamDrag.Zoom;
+        log.WriteLine($"zoom: a page ends it {Say(still)}, near the camera's own size it takes that again {Say(caught == 1)}");
+
+        CamDrag.Zoom = 1; FollowCam.Shaking = shook; Hero.Auto = auto;
     }
 }

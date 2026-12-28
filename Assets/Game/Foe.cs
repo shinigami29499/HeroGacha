@@ -132,6 +132,8 @@ public partial class Foe : Ranked
         Begin(s);
     }
 
+    /// <summary>Takes shape in half a second: the player may have the picture so wide that the place is seen. Looks only.</summary>
+    public void Appear() => gone = coming = 1; float coming;
     static readonly System.Collections.Generic.List<MeshRenderer> shades = new();
 
     void Update()
@@ -147,6 +149,7 @@ public partial class Foe : Ranked
             if (gone >= 1) Destroy(gameObject);
             return;
         }
+        if (coming > 0) gone = coming = Mathf.Max(0, coming - Time.deltaTime / .5f);
         if (Stunned) guard = 0;
         if (guard > 0) { Halt(); Safe = false; if (Tick(Vector3.zero)) body.speed = .05f; return; }
         if (Dummy) { if (Health < maxHealth * .4f || Time.time > struckAt + 3) Health = maxHealth; if (Playground.Still) { Serve(); return; } }

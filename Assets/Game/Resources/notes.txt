@@ -1,3 +1,19 @@
+# 15 1.15 2026-12-28
+## Heroes
+- Lin has a rounder chin, and her mouth sits a little higher above it
+
+# 14 1.14 2026-12-28
+## Fight
+- Zoom the fight with two fingers
+## Heroes
+- Lin's guard: hands clear of the body
+## Screens
+- Help: says that round 1 has 6 enemies, and how to zoom
+
+# 13 1.13 2026-12-28
+## Fight
+- The fight needs a little less power, and looks the same
+
 # 12 1.12 2026-12-28
 ## Screens
 - Settings: "Keep screen on" stops the screen going dark while the game is open. It is on by default.

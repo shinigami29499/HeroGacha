@@ -74,7 +74,7 @@ public class Arena : MonoBehaviour
             Fighting = true; foreach (var h in Hero.Team) h.Eager = true; FollowCam.Wide = 1.2f;
             while (Coming > 0 || Foe.Left > 0)
             {
-                if (Coming > 0 && Foe.Left < Mathf.Min(Crowd, 4 + Round) && !Hero.Beaten) { Send(sent, false, Outside(sent)); sent++; Coming--; yield return new WaitForSeconds(.22f); }
+                if (Coming > 0 && Foe.Left < Mathf.Min(Crowd, 4 + Round) && !Hero.Beaten) { Send(sent, false, Outside(sent)).Appear(); sent++; Coming--; yield return new WaitForSeconds(.22f); }
                 else yield return null;
             }
             Fighting = false; if (Hero.Beaten) yield break; foreach (var h in Hero.Team) h.Heal(h.maxHealth * .25f);
