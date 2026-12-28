@@ -30,7 +30,7 @@ The owner is away, wants the whole game far better (speed, gameplay, mechanics, 
 
 **Clean-up, 23:40:** `claude/cleanup` `934d75f9`, notes in its `Design/CLEANUP.md`. Compiles, simulator fights identical, **never run in Unity**; the release lead tests it after 1.23 and takes it into 1.24 if right. Next gains, not started: lighter bodies for enemies and companions, small face pieces as one mesh part, SMAA off on Android (the phone runs MSAA 4 and SMAA together). Budget: 650,000 triangles, 300 draw calls. No phone was measured so far.
 
-**1.23, 00:00 (29 December):** checked, `main` at `22554029`, **not built**. ShinigaCim's 1.3 APK builds first (agreed with their coordinator, who writes when it is through); then APK and .exe of 1.23. 6 GB of memory needed, 5.1 free while the owner's own game runs; close nothing of theirs. The owner said "go" for the .exe on Drive (`HeroGacha\Latest\HeroGacha-windows.zip`).
+**1.23 is out** (29 December, 00:11, build 23, `main` `cb7295cb`): new cards, face cards in the fight, one orange button size; for the first time with a Windows version (`HeroGacha\Latest\HeroGacha-windows.zip`). Not tried: on a phone, and the .exe with its window and mouse. **Next, 1.24:** VFX film, clean-up test with `perf`, then the join (`claude/next-124`, `claude/interface-124`, `claude/cleanup`). **1.25** is in code on `next-125` and `claude/interface-buttons-join`, not run in Unity; the fight's feel is to change by the five finds in `Teams/fight.md` (rounds of 45 s at most, fewer ultimates, stagger, one bar for who is winning).
 
 **The Unquiet** (new enemies, 1.26): sheet accepted, `Design/unquiet/sheet.jpg` on the design branch; models in the making.
 
