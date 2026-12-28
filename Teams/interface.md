@@ -27,8 +27,8 @@ Lielle's picture on chapter 7 stays (coordinator). The release lead builds 1.23 
 
 ### Two branches since 23:35 (coordinator's order after `Design/REVIEW.md`)
 
-- **1.24: `claude/interface-124` `d4195222`.** Face cards, playground list, skill page, saved progress. New: the defeat page has Home beside "Fight again" and the back key leads home; "Your best so far" only when the old best was beaten (`Arena.Record`); frame times of the last fight in the settings (`FrameLog.cs`: middle, and the time that 95 of 100 stay under).
-- **1.25: `claude/interface-buttons-join` `a0eaef53`.** 1.24 joined in, and the table below. A new player starts in chapter 1 and gets the home screen after the first win (`Newcomer` in `HudHome.cs`); no Skip on the last line.
+- **1.24: `claude/interface-124` `766c2239`.** Face cards, playground list, skill page, saved progress. New: the defeat page has Home beside "Fight again" and the back key leads home; "Your best so far" only when the old best was beaten (`Arena.Record`); frame times of the last fight in the settings (`FrameLog.cs`: middle, and the time that 95 of 100 stay under).
+- **1.25: `claude/interface-buttons-join` `e0b0928c`.** 1.24 joined in, and the table below. A new player starts in chapter 1 and gets the home screen after the first win (`Newcomer` in `HudHome.cs`); no Skip on the last line.
 - **Shop, missions and draws are hidden** with one switch, `Hud.Drawing` in `HudDesk.cs`. With it off, gems, tickets and shards are saved but not shown. The pages stay and are checked.
 - **The endless fight has a tile on the home screen.** Without it nobody could reach it any more, because story fights now end after their rounds.
 - **Both have only compiled.** Order of the window: VFX (since 23:34), fight, then we.
