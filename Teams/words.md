@@ -234,3 +234,9 @@ Sound is off in 1.25 and no text for players names it. The heading "Sound and vi
 - Lin, Fire Dome: a ring of fire and smoke now burns at its foot, and the ground stays scorched for a moment.
 
 Spare: "Celestia: her card picture now moves." The new shell of the Fire Dome is switched off and gets no line.
+
+Two more for 1.25.1, sent the same night:
+- Fight: "Heavy blows: broken ground, with its craters, slabs and cracks, now shows on phones too."
+- Screens: "Home: the first screen is now one painted view, with the menu at its right edge."
+
+Six lines at most: drop Lin's burning steps first, then the Fire Dome ring, then Celestia's moving card. If the home screen is in, its line stands first, without a heading.

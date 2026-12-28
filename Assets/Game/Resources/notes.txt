@@ -1,3 +1,12 @@
+# 25 1.25 2026-12-29
+- Story: your heroes now talk before and after the fight of each chapter.
+## Fight
+- Crushing blow: a new slow attack that block and evade cannot stop. Any ultimate that hits will interrupt it.
+- Chapters: each one now brings something new to its fight, from a first giant to lights you must protect.
+- Tap an enemy to send your free heroes to it.
+- AUTO: your heroes now wait for a good moment to use their ultimates.
+- Enemies: the Unquiet now have bodies of their own, in a cold blue-green light.
+
 # 24 1.24 2026-12-29
 - Your progress is now saved, and story fights give coins and training books to level up your heroes.
 - Missions, mail and a daily gift are new, and give you more coins and training books.
