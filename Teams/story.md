@@ -61,6 +61,7 @@ No contradiction was found in the three heroes' backgrounds.
 
 - "Ah i think we need a story team lead, create 1, go read story, fantasy, ancenit myth, stuff"
 - World: fantasy, with angels, a goddess, monsters and knights. Lin is always a serious lone warrior who loves small things. Celestia is naive, soft and hopeful, with a staff and a flower spell of white light.
+- Of Celestia, said of her card: "celes tia is represnet of hope. she should look up in her pose card". She stands for hope. Her texts already say so, so none changed; the upward look is for the card (design lead).
 - The new hero: "Personality, cunning, always smile but have dark personality, betrayal", water, assassin, one rapier. "Lielle is good". For Lin and Celestia: "Keep current name".
 - The story itself, with two later answers: `Design/story/OWNER.md`.
 - "Removed added as detail I shall decide. Then again ur wrtien sound like shit." The story holds only what the owner said.
