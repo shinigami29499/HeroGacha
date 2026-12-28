@@ -4,7 +4,13 @@ Written by the Motion lead only (rules: "Teams" and "Write it down as you go" in
 
 - **Task:** how every body in the fight moves. Owner, 29 December 2026: "should fight lead handle both motion and fight rule?", then "Yes, start one".
 - **Held by:** Claude Code session "Motion lead", branch `claude/motion-lead-0f59e7`, since 29 December 2026, 02:05, from the fight lead (`claude/celestia-staff` `67df973d`, which held merges only).
-- **Status (29 December, 06:10):** the joined 1.26 of the motion and fight lead is `claude/motion-critical` `9093e0c8` (with `claude/stacks` `0b666280` or newer inside), and before it `8967d785`: Lielle, critical blows, Celestia's mended stance; seen in Unity on `8967d785` (turn 05:30, last sections); Lielle's mended defeat (`7300dcb3`) only in the simulator. Celestia's own body is **off** there (coordinator, 29 December): at the size of the fight she still looks as if she sat. `claude/motion-127` is the same plus Celestia's critical push and softer sleeve (simulator only).
+- **Status at closing time (29 December, 06:26). Everything is committed and pushed; this note is newest on `claude/motion-nashira`.**
+  - `claude/motion-critical` `9093e0c8`: my part of 1.26 (Lielle, critical blows, Celestia's mended stance, Lielle's defeat). Joined into `claude/stacks` (fight lead, `34df84a9` or newer), which is the base from now on.
+  - `claude/motion-127` `5bd1956b`: the same plus Celestia's critical push, softer sleeve and new sleeve lining. For 1.27, simulator only.
+  - `claude/motion-nashira`: `claude/motion-127` plus Nashira's model `c67621b7` and her hair, coat and cloak. For later, simulator only.
+  - Switches in `claude/stacks`: **Celestia's own body off** (`Celeste.OwnBody`, coordinator: at the size of the fight she still looks as if she sat); **Lielle's own body on** (`LielleMoves.OwnBody`, fight lead, `74e74767`).
+  - Lielle's defeat: seen in Unity on `ec2522ac` and accepted by the design lead, hair included (`work/motion/unity-126/late/lielle-end`). The grey inner side of her hair gets strand lines from the model lead; do not change the fall.
+  - **The one next step:** in the next Unity turn run `unity.sh falls` (`work/motion/unity-126`) on `claude/stacks`, for Lin's defeat and an enemy's, whose legs change too. `Tools/live.sh` has changed there: "build" makes Lielle's body itself, "dress" is only Celestia; check the `lielle` step in `falls` against that first.
 - **Running programs, workers:** none.
 - **Next step:** Celestia's robe and legs, see "Next: Celestia must not look as if she sat" at the end.
 
@@ -196,7 +202,7 @@ Design lead: stand, dash, Parting Smile, both attacks and Victory accepted; her 
 - **Legs** (`Fighter.Rests`, called by `Sink`): the last pose of the recorded fall has one leg in the air. Thigh, shin and foot sink; for everybody who has fallen for good. A shin or toe under the floor would lift the whole body (`Stand`).
 - **Rapier** (`RapierHand.Drop`): the fallen lets go, it lies beside her and points past her head. Whoever is only knocked down keeps it.
 - **Victory:** `Upright`, as Celestia.
-- **Design lead (06:10): accepted in the simulator, may go into 1.26. If the Unity film shows the same, the fight lead may switch her on without asking again.**
+- **Design lead (06:10): accepted in the simulator, may go into 1.26. If the Unity film shows the same, the fight lead may switch her on without asking again.** Done, see the status at the top.
 - **To film in the next turn:** `unity.sh falls` in `work/motion/unity-126` (written, not run yet): Lin's defeat, a whole round ("field", for the defeat of an enemy), Lielle's defeat and Victory. Look at Lielle's hair on the floor: we see its inner side, in the simulator one smooth pale sheet with a rim. If it looks like a blanket in Unity too, let the strands fall closer together (`Sway.cs`) or ask the model lead for the strand lines of the outside on the inner side.
 - **New in the simulator:** `draw … hair` and `fall=` (README there): the real hair code and the recorded fall. The playground lifts her up again 2.4 s after she fell, so its last pictures are not the end pose of a fight.
 
