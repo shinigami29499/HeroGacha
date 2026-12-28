@@ -4,4 +4,4 @@ D=$(cd "$(dirname "$0")" && pwd -W 2>/dev/null || pwd); O="$D/../../Logs/look"; 
 # Her dragon stands in one file with things that need Unity: the class alone is cut out of it.
 { printf 'using System.Collections.Generic;\nusing UnityEngine;\n'; sed -n '/^public class Dragon/,/^}/p' "$D/../../Assets/Game/Forge.cs"; } > "$O/Dragon.cs"
 dotnet build "$D/look.csproj" -c Release -o "$O/out" --nologo </dev/null 2>&1 | grep "error" | sort -u | cut -c1-260 | head -20
-rm -f "$O/frames.bin.json"; "$O/out/look.exe" "$O/frames.bin" "${1:-all}" $2 $3 && "$PY" "$D/page.py" "$O/frames.bin" "${PICTURE:-E:/Project/HeroGacha/Logs/demo/000.png}" "$O/page.html" $(case "$1" in beam|call|halo|sanct|vow|shot|pulse) echo holy;; hits) echo hit;; burn|steps|kick) echo live;; esac) </dev/null
+rm -f "$O/frames.bin.json"; "$O/out/look.exe" "$O/frames.bin" "${1:-all}" $2 $3 && "$PY" "$D/page.py" "$O/frames.bin" "${PICTURE:-E:/Project/HeroGacha/Logs/demo/000.png}" "$O/page.html" $(case "$1" in beam|call|halo|sanct|vow|shot|pulse) echo holy;; hits) echo hit;; slash) echo slash-${2:-water};; burn|steps|kick) echo live;; esac) </dev/null

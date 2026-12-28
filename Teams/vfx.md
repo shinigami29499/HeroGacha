@@ -10,6 +10,13 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - Celestia, after the fire: "her self buff aoe still kind big. put it same size with lin dom. also add pulsing effect with push enemy back . for 33 66 spell . on trigger, trigger 3 more push after  celestia teleport to safe range". Sanctuary's petals to 0.95 m, fewer marks, one gold edge; Unbroken Vow: three outward pulses after the teleport (`Holy.Pulse(Fighter who, int number, float wide)`, called by the fight lead; no chevrons) and something that shows the teleport. The fight lead does the ground mark and the push.
 - Unity: never quit or restart the owner's editor; start it only if it is not running.
 
+## Swings and thrusts (29 December 2026, 01:45), branch `claude/vfx-slash`, for 1.26
+
+- Coordinator's order after the owner's four demos: learn, build our own, page and film of number 1 first, then wait. Page: `Design/EFFECTS_STUDY.md`. Film: `D:\AnimeArt\HeroGacha\work\vfx-slash\slashes.mp4`.
+- `Slashes.cs` (what is where), `SlashDraw.cs` (one mesh, one draw; `Takes` is asked in `Fighter.cs` before `Swing.Takes`), `Resources/Slash.shader`. Lielle: water; Lin's kicks in the plain attacks: fire. Her punches keep the threads of `Swing.cs`.
+- Compiles; seen only in the preview (`run.sh slash water|fire`), never in Unity. Cost in the preview: fewer corners and less picture area than today; the shader itself is not measured.
+- Kept off the branch for 1.25 (`claude/priceless-euclid-1872bc`, 6a5ef1b1) on purpose. Next: the coordinator's word, then a film in Unity, then number 2 (smoke).
+
 ## Order of work
 
 1. New fire: burn, hand fire, feet and steps, dome, dragon strike, ultimate. Done when close pictures and a short film from the game are with the coordinator, for the owner to judge. Nothing ships before.

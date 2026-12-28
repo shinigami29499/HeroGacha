@@ -16,6 +16,7 @@ public class Joints:MonoBehaviour{public const float Legs=0.76f,Feet=0.93f,Hips=
 
 // Only drawn: the sim draws nothing, so the blows are handed on to the stand-in Fx as before.
 public static class Swing{public static bool Takes(Fighter f,in Fighter.Strike s,float? roll,Vector3 from,Transform limb)=>false;}
+public static class SlashDraw{public static bool Takes(Fighter f,in Fighter.Strike s,float? roll,Vector3 from,Transform limb,bool foot)=>false;}
 public static class Wind{public static bool Takes(Fighter f,in Fighter.Strike s,Transform limb)=>false;}
 public static class Kindle{public static int N;public static double Sum;public static void Back(Hero h,Vector3 a,float m){N++;Sum+=m;}public static void Wake(){}}
 public class Holy:MonoBehaviour{public static void Barrier(Fighter who,float seconds,bool vow){}public static void Cleansed(Fighter who){}public static void Pulse(Fighter who,int n,float w){}public static void Blink(Fighter who,Vector3 a,Vector3 b){}public static void Glint(Fighter f,Transform hand){}public static void Weakened(Fighter who){}static Holy me;static System.Collections.Generic.HashSet<Fighter> back=new();static Holy Me=>me?me:me=new GameObject("Holy").AddComponent<Holy>();static System.Collections.IEnumerator Then(float s,System.Action a){for(float t=0;t<s;t+=Time.deltaTime)yield return null;a();}

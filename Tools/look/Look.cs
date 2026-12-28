@@ -1,7 +1,8 @@
 // Lays the fire of the game (the real Blaze.cs, Threads.cs, Swing.cs) picture by picture and writes the strips to a file that page.py turns into a page with the real shaders. See README.md.
 using System;using System.Collections.Generic;using System.IO;using System.Linq;using System.Reflection;using UnityEngine;
 public class Fighter:MonoBehaviour{public struct Strike{public bool basic,heavy;public string pose;public int weight;public float windup;}public bool Right=true,Busy_=true,Stunned=false;public Vector3 Drawn=>default;public void Fists(Vector4 a,Vector4 b){}}
-public enum Job{Warrior}
+public enum Job{Warrior,Healer}
+public class Cloth:MonoBehaviour{}
 public class Hero:Fighter{public Job job;public float Flare=1;}
 public static class FollowCam{public static float Closeup=>0;public static Quaternion View=Quaternion.Euler(44,0,0);public static Vector3 Near=>View*Vector3.back;}
 public static class Areas{public static bool Ready=true;}
@@ -82,8 +83,28 @@ public static class Look
         }
         if(bad>0)Console.WriteLine($"WRONG: {bad} values are no numbers");
     }
+    // The swings and thrusts of Slashes.cs. water: Lielle's thrust, slash, thrust one after the other, left in the borrowed fire she has now; fire: Lin's low kick and side kick, left with the threads she has now.
+    static void Slash(string file,bool water)
+    {
+        const int fps=60,each=30;int count=water?3:2;using var w=new BinaryWriter(File.Create(file));w.Write(count*each);w.Write(fps);typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Skin());UnityEngine.Random.R=new System.Random(5);
+        var who=new GameObject("Hero").AddComponent<Fighter>();who.transform.rotation=Quaternion.LookRotation(Vector3.right);Slashes.Clear();
+        for(int n=0;n<count;n++)
+        {
+            bool straight=water?n!=1:n==1,heavy=n==count-1;Vector3 from=water?new(.10f,.86f,0):new(.02f,.54f,0),tip=water?new(straight?.50f:.42f,.88f,0):straight?new(.60f,.74f,0):new(.54f,.40f,0),joint=water?new(.28f,.88f,0):new(.30f,.60f,0);float roll=water?-52:62;
+            var was=new Before(who,from,tip,straight?null:roll,heavy?2:0,1,heavy);
+            for(int i=0;i<each;i++)
+            {
+                Time.frameCount++;Time.deltaTime=1f/fps;Time.time+=1f/fps;
+                if(i==3){Slashes.Blow(water?Slashes.Look.Water:Slashes.Look.Fire,who,from,tip,joint,straight?null:roll,heavy,1);if(!water)Swing.Begin(who,from,tip,joint,straight?null:roll,heavy?2:1,1);}
+                if(water){if(i>=3)was.Lay((i-3)/(float)fps,true);Dump(w,typeof(Blaze),false);}else{Swing.Step(1f/fps);Sort();Dump(w,typeof(Threads),true);}
+                int m=Slashes.Step(1f/fps,FollowCam.Near);w.Write(Slashes.Count);w.Write(m);for(int v=0;v<Slashes.Count;v++){var p=Slashes.Points[v];foreach(var x in new[]{p.at.x,p.at.y,p.at.z,p.a.x,p.a.y,p.a.z,p.a.w,p.b.x,p.b.y,p.b.z,p.b.w,0,0}){if(float.IsNaN(x)||float.IsInfinity(x))bad++;w.Write(x);}}for(int v=0;v<m;v++)w.Write(Slashes.Order[v]);
+            }
+        }
+        if(bad>0)Console.WriteLine($"WRONG: {bad} values are no numbers");
+    }
     static void Main(string[] a)
     {
+        if(a[1]=="slash"){Slash(a[0],a.Length<3||a[2]!="fire");return;}
         if(a[1] is "beam" or "call"){Beam(a[0],a[1]=="call");return;}if(a[1]=="halo"){Halo(a[0]);return;}if(a[1]=="hits"){Marks_(a[0]);return;}if(a[1] is "sanct" or "vow" or "shot" or "pulse"){Light(a[0],a[1]);return;}
         if(a[1]=="kick"){Film(a);return;}if(a[1]=="burn"){Burns(a);return;}if(a[1]=="steps"){Steps_(a);return;}if(a[1] is "fan" or "fist"){Punches(a);return;}if(a[1]=="slam"){Slams_(a);return;}if(a[1]=="dome"){Domes(a);return;}if(a[1]=="dragon"){Drakes(a);return;}
         // The blows of Lin, one after another: as before on the left (Fx.Arc, Fx.Lance), as now on the right (Swing.cs). The places of chest, hips, fist and foot are read off her key poses, about.
@@ -128,26 +149,26 @@ public static class Look
             if(roll is { } r){var far=Vector3.Cross(f.transform.forward,Vector3.up);far=Vector3.ProjectOnPlane(far,way).normalized;turn=Quaternion.AngleAxis(r*(f.Right?1:-1),way)*Quaternion.LookRotation(far,Vector3.Cross(far,way));}
         }
         Vector3 Spot(float degrees,float r)=>middle+turn*new Vector3(Mathf.Cos(degrees*Mathf.Deg2Rad)*r,Mathf.Sin(degrees*Mathf.Deg2Rad)*r,0);
-        public void Lay(float t)
+        public void Lay(float t,bool cold=false)
         {
             if(roll!=null)for(int i=0;i<1+weight&&i<3;i++)
             {
                 float age=t-.03f*i,l=.30f;if(age<0||age>=l)continue;float d=-18-24*i,b=age/l,out_=1-(1-b)*(1-b)*(1-b),root=b*b*.80f;var spot=Spot(d,size*.95f);var lean=(Spot(d+40,size)-spot)*.24f;
                 for(int k=0;k<9;k++){float s=Mathf.Lerp(root,1,k/8f)*out_;Blaze.P[k]=spot+Vector3.up*.3f*age+(spot-middle).normalized*size*.24f*s+lean*(s*s);}
-                Blaze.Strip(9,size*.055f*thin*(1-.35f*b),.04f+.22f*b,1,.8f,i*11,Mathf.InverseLerp(.55f,1,b));
+                Blaze.Strip(9,size*.055f*thin*(1-.35f*b),.04f+.22f*b,1,.8f,i*11,Mathf.InverseLerp(.55f,1,b),cold);
             }
             if(t>=life)return;float a=t/life,go=1-(1-a)*(1-a);
             if(roll!=null)for(int j=(weight>0?2:1)-1;j>=0;j--)
             {
                 const int n=24;float head=5-12*j+8*go,far=(weight>0?125-30*j:95)*(1-.70f*go),r=size*(1-.15f*j)*(1+.07f*go);
                 for(int k=0;k<n;k++)Blaze.P[k]=Spot(head-far*k/(n-1f),r)+FollowCam.Near*(.05f-.03f*j);
-                Blaze.Strip(n,size*thin*((weight>0?.115f:.085f)-.03f*j),.02f+.25f*a,1,1-.2f*j,own+j*9,Mathf.InverseLerp(.30f,1,a));
+                Blaze.Strip(n,size*thin*((weight>0?.115f:.085f)-.03f*j),.02f+.25f*a,1,1-.2f*j,own+j*9,Mathf.InverseLerp(.30f,1,a),cold);
             }
             else
             {
                 float gone=Mathf.InverseLerp(.40f,1,a);var head=tip+way*(big*(.02f+.20f*go));Vector3 u=Vector3.Cross(way,FollowCam.Near).normalized,q_=Vector3.Cross(way,u);
-                for(int i=0;i<(big>.8f?2:1);i++){for(int k=0;k<18;k++){float s=k/17f,r=big*(.05f+.24f*s)*(.6f+.6f*go),q=i*Mathf.PI+s*8-t*22;Blaze.P[k]=head-way*(s*big*1.05f)+u*(Mathf.Cos(q)*r)+q_*(Mathf.Sin(q)*r);}Blaze.Strip(18,.055f*big,0,1,.9f,own+i*5,gone);}
-                for(int k=0;k<14;k++)Blaze.P[k]=head-way*(k/13f*big*1.15f);Blaze.Strip(14,.125f*big,.02f+.2f*a,1,1,own+20,gone);
+                for(int i=0;i<(big>.8f?2:1);i++){for(int k=0;k<18;k++){float s=k/17f,r=big*(.05f+.24f*s)*(.6f+.6f*go),q=i*Mathf.PI+s*8-t*22;Blaze.P[k]=head-way*(s*big*1.05f)+u*(Mathf.Cos(q)*r)+q_*(Mathf.Sin(q)*r);}Blaze.Strip(18,.055f*big,0,1,.9f,own+i*5,gone,cold);}
+                for(int k=0;k<14;k++)Blaze.P[k]=head-way*(k/13f*big*1.15f);Blaze.Strip(14,.125f*big,.02f+.2f*a,1,1,own+20,gone,cold);
             }
         }
     }
