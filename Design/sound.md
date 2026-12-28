@@ -2,7 +2,7 @@
 
 Interface lead, 29 December 2026. The owner about the calculated sounds: "sound is really bad. continue to work on it". So the game gets real recordings. This is the list of what is needed. The code is ready for them: `Assets/Game/Cues.cs` holds the numbers of this list, `Assets/Game/Sound.cs` plays the files.
 
-**State:** no recordings yet, so the game is silent and the settings do not offer sound. Downloads wait for the owner's yes. When the recordings are in, `Assets/Game/Tones.cs` and `Tools/sim/Tones.cs` go out.
+**State:** no recordings yet, so the game is silent and the settings do not offer sound. The owner said yes to downloads and loads the free Sonniss GDC 2024 sounds (license 2.0: any number of projects, not to be passed on as sound files). The originals stay outside Git; `Tools/sounds.py` finds, measures and cuts them, and `Design/sounds.txt` will say which cut comes from where. When the recordings are in, `Assets/Game/Tones.cs` and `Tools/sim/Tones.cs` go out.
 
 ## The feeling as a whole
 
