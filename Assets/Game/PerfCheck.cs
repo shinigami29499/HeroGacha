@@ -198,7 +198,7 @@ public static class PerfCheck
         var below = new List<int>(); view.GetItemChildren(item, below);
         foreach (var id in below)
         {
-            var name = view.GetItemName(id); if (name.Contains("PerfCheck")) continue;          // the check itself
+            var name = view.GetItemName(id); if (name.Contains("PerfCheck") || name.StartsWith("Autopilot")) continue;          // the check itself: its coroutines go by the name of Autopilot, which runs them
             var key = name == "GC.Alloc" ? path : above == "" ? name : above + " > " + name; if (!spots.TryGetValue(key, out var s)) s = default;
             if (name == "GC.Alloc") { s.bytes += view.GetItemColumnDataAsFloat(id, UnityEditor.Profiling.HierarchyFrameDataView.columnGcMemory); spots[key] = s; continue; }
             s.self += view.GetItemColumnDataAsFloat(id, UnityEditor.Profiling.HierarchyFrameDataView.columnSelfTime); s.total += view.GetItemColumnDataAsFloat(id, UnityEditor.Profiling.HierarchyFrameDataView.columnTotalTime);
