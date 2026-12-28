@@ -202,7 +202,7 @@ public partial class Hud
         bool cut = file != null, light = hero == "Celestia", slim = hero == "Lielle"; var (tone, deep) = Blocks_[Own(hero)]; Flat(At(all, x + 170, 60, 860, 860), A(tone, dusk ? .28f : .5f)).Round(430).Line(12); Flat(At(all, x + 110, 0, 980, 980), A(tone, dusk ? .22f : .45f)).Round(490).Line(2); if (dusk) { tone.a = .30f; deep.a = .10f; }
         void Lean(float at, float y, float w, float h) { var b = Flat(At(all, x + at, y, w, h), tone).Foot(deep); b.free = true; b.lean = h * .25f; }
         Lean(230, 130, 640, 260); Lean(900, 130, 60, 260); Lean(330, 420, 500, 285); Lean(130, 740, 300, 220);
-        var (at_, size) = !cut ? (new Vector2(200, 130), new Vector2(590, 826)) : light ? (new Vector2(160, -26), new Vector2(864, 1210)) : slim ? (new Vector2(150, -30), new Vector2(893, 1250)) : (new Vector2(0, -4), new Vector2(1248, 1188)); var figure = At(all, x + at_.x, at_.y, size.x, size.y);
+        var (at_, size) = !cut ? (new Vector2(200, 130), new Vector2(590, 826)) : light ? (new Vector2(160, -26), new Vector2(864, 1210)) : slim ? (new Vector2(150, -30), new Vector2(893, 1250)) : (new Vector2(110, -4), new Vector2(1024, 1188)); var figure = At(all, x + at_.x, at_.y, size.x, size.y);
         var drawn = Draw(figure, null, new Rect(0, 0, 1, 1), Color.white); if (dusk && light) { drawn.color = A(Color.white, 0); drawn.Far(Color.white).Ramp(0, .07f).free = true; }          // her drawing is cut off at the left: on dark ground the edge would show
         larges.Add(new Large { page = page, on = drawn, file = file, part = new Rect(0, 0, 1, 1), old = () => OldFace(0, size.x / size.y) }); Slide(figure, -70); return drawn;
     }

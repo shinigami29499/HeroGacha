@@ -82,7 +82,7 @@ public partial class Hud
         string state = $"{next} {many} {Progress.Coins} {Progress.Gems} {Progress.Tickets} {Progress.Books} {mail} {task} {ticket} {gift} {Progress.Problem}";
         var want = (size, state); if (home && homeBuilt == want) { newsDot.enabled = Notes.New != null; return; } homeBuilt = want; Forget("home", ref home);
         float unit = 1080f / Screen.height, left = Mathf.Max(56, Screen.safeArea.xMin * unit + 24), right = Mathf.Max(56, (Screen.width - Screen.safeArea.xMax) * unit + 24);
-        var r = Whole(pages, "Home"); home = r; const float Own_ = 1402f / 600; float shape = size.x / size.y;
+        var r = Whole(pages, "Home"); home = r; const float Own_ = 2048f / 944; float shape = size.x / size.y;
         var view = Draw(Whole(r, "Place"), null, new Rect(0, 0, 1, 1), Color.white); view.raycastTarget = true; larges.Add(new Large { page = "home", on = view, file = "Places/home", part = shape < Own_ ? new Rect(1 - shape / Own_, 0, shape / Own_, 1) : new Rect(0, (1 - Own_ / shape) / 2, 1, Own_ / shape), old = () => default });
         Whole(r, "Petals").gameObject.AddComponent<Petals>().Begin(size);
 
@@ -104,7 +104,7 @@ public partial class Hud
         void Play() { toHome = true; skillBack = null; Try(Playground.Who); } if (Drawing) Read("homeplayground", "fist", false, "Playground", Play);
 
         // The menu at the right edge, over the dark that is painted into the picture.
-        const float Column = 640, First = 184, Step = 144; var menu_ = Box(r, Vector2.one, -right, -160, Column, First + 5 * Step, Vector2.one);
+        const float Column = 640, First = 180, Step = 144; var menu_ = Box(r, Vector2.one, -right, -132, Column, First + 5 * Step, Vector2.one);
         var story = At(menu_, -120, 0, Column + 120, First); places["homeplay"] = story; MenuSign(At(story, Column, 20, 120, 120), "book", Fire); Word(At(story, 0, 6, Column - 24, 92), "Story", 78, White, TextAnchor.MiddleRight, true);
         string where = Chapters.Count > next ? $"Chapter {next + 1}  \u00b7  {Chapters[next].title}" : ""; Word(At(story, 0, 98, Column - 24, 48), where, (int)Mathf.Min(33, 33 * (Column - 24) / Mathf.Max(1, Wide(where, 33))), Dim, TextAnchor.MiddleRight); Flat(At(story, Column - 24 - 110, 156, 110, 6), Fire); OnTap(Flat(At(story, 0, 0, Column + 120, First), Clear), () => Open("chapters")); Slide(story, 40);
         int row = 0;
