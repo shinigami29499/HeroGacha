@@ -13,7 +13,7 @@ public static class ProgressCheck
     public static int Run(string folder, Action<string> say)
     {
         root = folder; log = say; wrong = 0;
-        try { New(); Cut(); Broken(); Later(); Unknown(); Blocked(); Poor(); Raising(); Draws(); Days(); Missions_(); Story(); }
+        try { New(); Cut(); Broken(); Later(); Unknown(); Blocked(); Poor(); Raising(); Draws(); Days(); Missions_(); Story(); Held(); Handlers(); Twice(); Apart_(); }
         catch (Exception e) { Ok("the check ran to its end: " + e, false); }
         Progress.Folder = null; Progress.Clock = null; Progress.Reset(); StoryRun.Quit();
         log(wrong == 0 ? "progress: all ok" : $"progress: {wrong} WRONG"); return wrong;
@@ -84,14 +84,64 @@ public static class ProgressCheck
         File.WriteAllText(Real, "once more"); Again();
         Ok("a second broken file gets a name of its own", Progress.Coins == 700 && File.ReadAllText(At(Progress.BadName + "2")) == "once more" && File.ReadAllBytes(At(Progress.BadName)).Length == 100000);
         File.Delete(Real); Again(); Ok("the file is missing: the copy is taken", Progress.Coins == 700 && Progress.Problem == Progress.Copy && File.Exists(Real));
-        foreach (var copy in new[] { "also broken", null })
+        foreach (var (real, copy) in new[] { ("broken", "also broken"), ("broken", null), (null, "broken") })
         {
-            foreach (var f in Directory.GetFiles(dir)) File.Delete(f); File.WriteAllText(Real, "broken"); if (copy != null) File.WriteAllText(Copy, copy); Again();
-            bool played = Progress.Problem == Progress.Unreadable && Progress.Buy(G("book")) && Progress.TakeGift();
-            Ok($"broken and {(copy == null ? "no copy" : "a broken copy")}: play on, both stay as they are", played && File.ReadAllText(Real) == "broken" && (copy == null ? !File.Exists(Copy) : File.ReadAllText(Copy) == copy) && Directory.GetFiles(dir).Length == (copy == null ? 1 : 2));
+            foreach (var f in Directory.GetFiles(dir)) File.Delete(f); if (real != null) File.WriteAllText(Real, real); if (copy != null) File.WriteAllText(Copy, copy); Again();
+            bool fine = Progress.Problem == Progress.Unreadable && Purse() == "1000/100/3/5";
+            var kept = Directory.GetFiles(dir, Progress.BadName + "*").Select(File.ReadAllText).OrderBy(x => x).ToArray();
+            fine &= kept.SequenceEqual(new[] { real, copy }.Where(x => x != null).OrderBy(x => x)) && Progress.Buy(G("book"));
+            Again(); fine &= Progress.Problem == null && Purse() == "700/100/3/6";
+            Ok($"file {real ?? "missing"}, copy {copy ?? "missing"}: both are kept under other names and a new save works", fine);
         }
-        foreach (var f in Directory.GetFiles(dir)) File.Delete(f); File.WriteAllText(Copy, "broken"); Again();
-        Ok("no file and a broken copy: not a new player who writes over it", Progress.Problem == Progress.Unreadable && Progress.Buy(G("book")) && File.ReadAllText(Copy) == "broken" && !File.Exists(Real));
+    }
+
+    /// <summary>A file that another program holds cannot be opened: that says nothing about what is in it.</summary>
+    static void Held()
+    {
+        foreach (var (what, held, real, copy) in new[] {
+            ("the file, with a good copy", Progress.FileName, Saved(5000), Saved(4000)), ("the file, without a copy", Progress.FileName, Saved(5000), null),
+            ("the copy, behind a broken file", Progress.CopyName, "broken", Saved(4000)), ("the copy, with no file", Progress.CopyName, null, Saved(4000)) })
+        {
+            Start("held"); if (real != null) File.WriteAllText(Real, real); if (copy != null) File.WriteAllText(Copy, copy); Again(); bool played; int seen;
+            using (new FileStream(At(held), FileMode.Open, FileAccess.Read, FileShare.None)) { played = Progress.Problem == Progress.NotSaved && Progress.Buy(G("book")) && Progress.TakeGift(); seen = Progress.Coins; }
+            bool same = (real == null ? !File.Exists(Real) : File.ReadAllText(Real) == real) && (copy == null ? !File.Exists(Copy) : File.ReadAllText(Copy) == copy) && Directory.GetFiles(dir).Length == (real != null ? 1 : 0) + (copy != null ? 1 : 0);
+            Ok($"{what} cannot be opened: play on without saving, nothing is moved or written ({seen})", played && same && seen == (held == Progress.FileName && copy != null ? 3900 : 900));
+            Again(); Ok($"{what}, then it can: all is as before", Progress.Coins == (real == Saved(5000) ? 5000 : 4000));
+        }
+    }
+
+    static void Handlers()
+    {
+        Start("handlers"); int heard = 0, told = 0; Progress.Changed += () => throw new InvalidOperationException("a screen fails"); Progress.Changed += () => heard++;
+        void Broke(int c, bool won, IReadOnlyList<Reward> got) => throw new InvalidOperationException("the result screen fails");
+        void Hear(int c, bool won, IReadOnlyList<Reward> got) => told++;
+        StoryRun.Ended += Broke; StoryRun.Ended += Hear; bool good = false;
+        try { good = Progress.Buy(G("book")) && heard == 1; StoryRun.MarkRead(0); StoryRun.Fight(0); for (int r = 1; r <= 3; r++) StoryRun.Cleared(r); good &= StoryRun.Won(0) && !StoryRun.On && told == 1; }
+        catch (InvalidOperationException) { good = false; }
+        StoryRun.Ended -= Broke; StoryRun.Ended -= Hear; Again();
+        Ok("a screen that fails when it is told breaks nothing, and the others are still told", good);
+    }
+
+    static void Twice()
+    {
+        Start("twice"); var ended = new List<string>(); void Hear(int c, bool won, IReadOnlyList<Reward> got) => ended.Add($"{won} {string.Join(" ", got.Select(r => r.what + " " + r.amount))}");
+        StoryRun.Ended += Hear; StoryRun.MarkRead(0); StoryRun.Fight(0); StoryRun.Cleared(1); StoryRun.Cleared(2);
+        StoryRun.Cleared(1); StoryRun.Cleared(2); Ok("restarted from round 1: the rounds this fight already paid give and count nothing", Progress.Coins == 1100 && M("daily_rounds").have == 2);
+        StoryRun.Cleared(3); Ok("and the round after them does", ended.LastOrDefault() == "True Coins 150" && Progress.Coins == 1150 && M("daily_rounds").have == 3);
+        StoryRun.Fight(0); StoryRun.Cleared(1); StoryRun.Quit(); Ok("a new run of a won fight pays its coins again", Progress.Coins == 1200);
+        StoryRun.Ended -= Hear;
+        // A fight longer than to its first giant: it is left after the giant and begun again.
+        Progress.RoundCleared(1, 5, false); var had = Purse(); Again(); Progress.RoundCleared(1, 5, false);
+        Ok($"books and gems of a giant only once, also when its fight was never won ({had}, then {Purse()})", had == "1250/110/3/6" && Purse() == "1300/110/3/6");
+        Progress.RoundCleared(1, 10, false); Ok("the next giant of that fight has its own", Purse() == "1350/120/3/7");
+    }
+
+    static void Apart_()
+    {
+        Start("apart"); Progress.Buy(G("book")); var mine = Bytes(Real); var other = Path.Combine(root, "apart-check");
+        Progress.Apart(other); bool fresh = Purse() == "1000/100/3/5" && Progress.Buy(G("book")) && Progress.Buy(G("book"));
+        Progress.Apart(other); fresh &= Purse() == "1000/100/3/5" && Progress.Level(Job.Warrior) == 1 && Progress.Problem == null;
+        Ok("a check has a folder of its own and a new player each time, the saved game is not touched", fresh && Same(Bytes(Real), mine));
     }
 
     static void Later()

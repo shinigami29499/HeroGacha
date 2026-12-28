@@ -32,8 +32,12 @@ public class Arena : MonoBehaviour
         return (i % 8) switch { 1 => (Job.Knight, false), 2 => (Job.Assassin, false), var n => (Job.Warrior, n == (round % 2 == 0 ? 4 : 6)) };
     }
 
+    int story;                                        // the run of the story fight this field was built for
+    bool Telling => StoryRun.On && story == StoryRun.Number;
+
     void Awake()
     {
+        story = StoryRun.Number;
         Physics.IgnoreLayerCollision(8, 8); Foe.Left = 0; Foe.Seen = false; Round = 0; Coming = 0; Hero.Clear(); Fighting = false; Formation.Load(); var team = Playground.On ? Playground.Team : Mixed ? Mix : Lins ? System.Array.ConvertAll(Team, _ => Job.Warrior) : Progress.Fielded(); bool even = Playground.On || Mixed || Lins; var count = new int[Formation.Columns + 1]; var next = new int[Formation.Columns + 1];
         for (int i = 0; i < team.Length; i++) count[Formation.Of(i, team[i])]++;
         for (int i = 0; i < team.Length; i++)
@@ -81,14 +85,14 @@ public class Arena : MonoBehaviour
             Fighting = true; foreach (var h in Hero.Team) h.Eager = true; FollowCam.Wide = 1.2f;
             while (Coming > 0 || Foe.Left > 0)
             {
-                if (StoryRun.On && Hero.Beaten) StoryRun.Lost();
+                if (Telling && Hero.Beaten) StoryRun.Lost();
                 if (Coming > 0 && Foe.Left < Mathf.Min(Crowd, 4 + Round) && !Hero.Beaten) { Send(sent, false, Outside(sent)).Appear(); sent++; Coming--; yield return new WaitForSeconds(.22f); }
                 else yield return null;
             }
-            Fighting = false; if (Hero.Beaten) { StoryRun.Lost(); yield break; } foreach (var h in Hero.Team) h.Heal(h.maxHealth * .25f);
+            Fighting = false; if (Hero.Beaten) { if (Telling) StoryRun.Lost(); yield break; } foreach (var h in Hero.Team) h.Heal(h.maxHealth * .25f);
             for (float t = 0; t < 1.2f || t < 2.4f && !Hero.Team.TrueForAll(h => h.Settled); t += Time.deltaTime) yield return null;
             // A story fight pays and saves the round now, well after the last blow; after its last round nothing more comes.
-            if (StoryRun.On) { StoryRun.Cleared(Round); if (!StoryRun.On) yield break; }
+            if (Telling) { StoryRun.Cleared(Round); if (!StoryRun.On) yield break; }
         }
     }
 

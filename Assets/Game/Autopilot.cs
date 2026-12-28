@@ -10,6 +10,21 @@ public class Autopilot : MonoBehaviour
     // The editor keeps statics from the last play: a test that hung in the middle of the mixed team would hand that team to the next one.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Fresh() => Arena.Mixed = false;
 
+#if UNITY_EDITOR
+    /// <summary>Live.cs sets it when it starts the game itself.</summary>
+    public const string LiveRun = "live run";
+#endif
+    /// <summary>Checks and films must not touch the saved game of the player, nor be changed by it: they get a folder of their own with a new player. This comes before the first scene wakes, so before anything reads the saved file, and before others take the word from Logs/demo.txt.</summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
+    static void OwnSave()
+    {
+        bool check = Array.IndexOf(Environment.GetCommandLineArgs(), "-demo") >= 0;
+#if UNITY_EDITOR
+        check |= File.Exists("Logs/demo.txt") || UnityEditor.SessionState.GetBool(LiveRun, false); UnityEditor.SessionState.EraseBool(LiveRun);
+#endif
+        Progress.Apart(check ? Path.GetFullPath(Application.isEditor ? "Logs/check-save" : Path.Combine(Application.temporaryCachePath, "check-save")) : null);
+    }
+
     [RuntimeInitializeOnLoadMethod]
     static void Begin()
     {

@@ -32,6 +32,16 @@ public static partial class Sim{
   Start(1,true);Ready();Ok("the checks' own teams count level 1",Health(Job.Warrior)==one);
   Playground.Enter(Job.Warrior);Start(1,false);Ready();Ok("the playground counts level 1",Playground.On&&Health(Job.Warrior)==one);Playground.Leave();
   var team=new Job?[]{Job.Healer,null,Job.Warrior,null,null};Progress.Team=team;Start(1,false);Ready();Ok($"the team of the player takes the field ({Hero.Team.Count})",Hero.Team.Count==2&&Hero.Team[0].job==Job.Healer&&Hero.Team[1].job==Job.Warrior);
+  // A restart from the pause menu loads the field again while the same fight runs on.
+  Progress.Folder=Path.Combine(dir,"again");Progress.Reset();StoryRun.Ended+=(c,won,got)=>{ended=$"{c} {won}";foreach(var r in got)ended+=$" {r.what} {r.amount}";};
+  void Run_until(Func<bool> done){float limit=Time.time+600;while(!done()&&Time.time<limit)World.Frame(1/60f);}
+  StoryRun.MarkRead(0);ended=null;StoryRun.Fight(0);Start(3,false);Ready();Run_until(()=>Arena.Round==3);
+  Start(3,false);Ready();Run_until(()=>ended!=null);
+  Ok($"restarted in round 3 and won: every round paid once ({ended}, coins {Progress.Coins})",ended=="0 True Coins 150"&&Progress.Coins==Amounts.Coins+150);
+  // The screen starts the next fight while the old field still runs for the rest of the picture: the old one must say nothing to it.
+  ended=null;Progress.Team=new Job?[]{Job.Healer,null,null,null,null};StoryRun.Fight(0);Start(3,false);Ready();Run_until(()=>Arena.Fighting);
+  StoryRun.Fight(0);for(int i=0;i<600;i++){if(Arena.Fighting)foreach(var h in Hero.Team)h.Leave(.0001f);World.Frame(1/60f);}
+  Ok($"the fight that is being replaced does not lose the new one ({ended??"nothing said"})",ended==null&&StoryRun.On);StoryRun.Quit();
   Console.WriteLine(wrong==0?"progress and fights: all ok":$"progress and fights: {wrong} WRONG");Progress.Folder=null;Progress.Clock=null;Progress.Reset();
  }
 }

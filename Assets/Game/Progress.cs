@@ -37,7 +37,7 @@ public class Good
 }
 
 /// <summary>Everything the player has, saved in one file in one place. The file is the truth: it is held in memory as it was read, so what this version does not know stays in it.
-/// Writing: a new file beside the saved one, flushed to the disk, then it takes the place of the saved one, and the one before stays as a copy. A file that cannot be read is never written over.
+/// Writing: a new file beside the saved one, flushed to the disk, then it takes the place of the saved one, and the one before stays as a copy. A file that cannot be understood is never written over, and one that cannot be opened is left alone.
 /// Every call that spends changes and saves as one step: if it cannot be saved, nothing has happened.</summary>
 public static class Progress
 {
@@ -45,7 +45,7 @@ public static class Progress
     public const int Version = 1;
     public const string FileName = "progress.json", CopyName = "progress.json.bak", NewName = "progress.json.tmp", BadName = "progress.json.bad";
     /// <summary>What Problem can say; the screens have the words. Copy: the saved file was missing or could not be read and the copy before it was taken. Newer: the file is of a later version of the game, nothing is saved.
-    /// Unreadable: neither file could be read, nothing is saved so that they stay as they are. Save: the last writing did not work.</summary>
+    /// Unreadable: neither file could be understood, both are kept under other names and a new save was begun. Save: the last writing did not work, or a file could not be opened and nothing is saved this time.</summary>
     public const string Copy = "copy", Newer = "newer", Unreadable = "unreadable", NotSaved = "save";
 
     /// <summary>After anything below changed; the screens redraw.</summary>
@@ -66,6 +66,16 @@ public static class Progress
     /// <summary>Only for checks: forgets what is loaded; the next call reads the files again. It deletes nothing.</summary>
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     public static void Reset() { doc = null; problem = null; locked = false; Saves = 0; Changed = null; }
+
+    /// <summary>For checks and films: from now on this folder is the saved place, and the player in it is a new one. The files an earlier run left there are removed. Null: the folder of the game again.</summary>
+    public static void Apart(string folder)
+    {
+        Folder = folder; Reset();
+        if (folder != null && Directory.Exists(folder)) foreach (var file in Directory.GetFiles(folder, FileName + "*")) File.Delete(file);
+    }
+
+    /// <summary>Tells the screens. One that fails must not break what was just done, nor keep the others from hearing it.</summary>
+    static void Tell() { if (Changed != null) foreach (Action one in Changed.GetInvocationList()) try { one(); } catch (Exception e) { Debug.LogError(e); } }
 
     public static int Coins => Have(Reward.Of.Coins);
     public static int Gems => Have(Reward.Of.Gems);
@@ -194,12 +204,13 @@ public static class Progress
     internal static bool Listed(string list, int chapter) { Load(); foreach (var x in List_(doc, list)) if (x is long n && n == chapter) return true; return false; }
     internal static void Mark(string list, int chapter) { if (Listed(list, chapter)) return; List_(doc, list).Add((long)chapter); Keep(); }
 
-    /// <summary>A round of the story fight is cleared: what it gives, saved at once, together with the fight being won if it was the last one. Books and gems come only as long as that fight has never been won.
+    /// <summary>A round of the story fight is cleared: what it gives, saved at once, together with the fight being won if it was the last one. Books and gems of a giant come only once, and never again after the fight has been won.
     /// If it cannot be saved the player keeps it, and it is written with the next change.</summary>
     internal static List<Reward> RoundCleared(int chapter, int round, bool last)
     {
         Today(); var got = new List<Reward> { new(Reward.Of.Coins, Amounts.RoundCoins) }; bool giant = round % Amounts.GiantEvery == 0;
-        if (giant && !Listed("won", chapter)) { got.Add(new(Reward.Of.Books, Amounts.GiantBooks)); got.Add(new(Reward.Of.Gems, Amounts.GiantGems)); }
+        int prize = chapter * 1000 + round;          // one giant of one fight
+        if (giant && !Listed("won", chapter) && !Listed("prizes", prize)) { got.Add(new(Reward.Of.Books, Amounts.GiantBooks)); got.Add(new(Reward.Of.Gems, Amounts.GiantGems)); List_(doc, "prizes").Add((long)prize); }
         Give(got); Count("rounds"); if (giant) Count("giants"); if (last && !Listed("won", chapter)) List_(doc, "won").Add((long)chapter); Keep(); return got;
     }
 
@@ -213,12 +224,12 @@ public static class Progress
     static bool Step(Action change)
     {
         Load(); var before = SaveText.Write(doc); change();
-        if (Save()) { Changed?.Invoke(); return true; }
-        doc = SaveText.Read(before); Changed?.Invoke(); return false;
+        if (Save()) { Tell(); return true; }
+        doc = SaveText.Read(before); Tell(); return false;
     }
 
     /// <summary>For what costs nothing: it stays even if it cannot be written now.</summary>
-    static void Keep() { Save(); Changed?.Invoke(); }
+    static void Keep() { Save(); Tell(); }
 
     // The day. number: the day that the daily things belong to. back: the day the clock showed when it was first seen to be behind that one; 0: it is not behind.
     static int Now() { var now = (Clock?.Invoke() ?? DateTime.Now).AddHours(-Amounts.DayStarts); return (int)(now.Ticks / TimeSpan.TicksPerDay); }
@@ -244,33 +255,47 @@ public static class Progress
         var heroes = new Dictionary<string, object>(); foreach (var j in Amounts.Starts) heroes[keys[(int)j]] = Hero(); all["heroes"] = heroes; return all;
     }
 
-    /// <summary>The file as it is, or null if it cannot be read or is not a whole saved file.</summary>
-    static Dictionary<string, object> Open(string path)
+    /// <summary>What is at a place. Shut: there is something that cannot be opened, so nothing is known about it. Broken: it was read and is not a whole saved file.</summary>
+    enum Found { Nothing, Whole, Broken, Shut }
+
+    static Found Open(string path, out Dictionary<string, object> all)
     {
+        all = null; byte[] bytes;
+        try { bytes = File.ReadAllBytes(path); }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return Found.Nothing; }
+        catch (Exception e) { Debug.LogError(e); return Found.Shut; }
         try
         {
-            var all = SaveText.Read(utf.GetString(File.ReadAllBytes(path)));
-            return all != null && all.TryGetValue("version", out var v) && (v is long n && n >= 1 || v is SaveText.Raw r && r.Value > Version) ? all : null;
+            var read = SaveText.Read(utf.GetString(bytes));
+            if (read == null || !(read.TryGetValue("version", out var v) && (v is long n && n >= 1 || v is SaveText.Raw r && r.Value > Version))) return Found.Broken;
+            all = read; return Found.Whole;
         }
-        catch (Exception e) { Debug.LogError(e); return null; }
+        catch (Exception e) { Debug.LogError(e); return Found.Broken; }
+    }
+
+    /// <summary>Gives a file that cannot be understood another name, one that is still free. False: it could not be moved.</summary>
+    static bool Aside(string path)
+    {
+        try { var bad = At(BadName); for (int i = 2; File.Exists(bad) || Directory.Exists(bad); i++) bad = At(BadName + i); File.Move(path, bad); return true; }
+        catch (Exception e) { Debug.LogError(e); return false; }
     }
 
     static bool Later(Dictionary<string, object> all) => all["version"] is not long n || n > Version;
 
     static void Load()
     {
-        if (doc != null) return; problem = null; locked = false; string real = At(FileName), copy = At(CopyName);
-        bool there = File.Exists(real), spare = File.Exists(copy); var read = there ? Open(real) : null; bool restore = false;
-        if (read == null && (there || spare))
+        if (doc != null) return; problem = null; locked = false; string real = At(FileName), copy = At(CopyName); bool restore = false;
+        var first = Open(real, out var read);
+        if (first != Found.Whole)
         {
-            read = spare ? Open(copy) : null;
-            if (read == null) { problem = Unreadable; locked = true; }          // both stay as they are
-            else
+            var second = Open(copy, out var spare);
+            if (first == Found.Shut || second == Found.Shut) { read = spare; locked = true; problem = NotSaved; }          // a passing fault: play on, move and write nothing
+            else if (second == Found.Whole) { read = spare; problem = Copy; restore = first == Found.Nothing || Aside(real); locked = !restore; }
+            else if (first == Found.Broken || second == Found.Broken)
             {
-                problem = Copy; restore = true;
-                if (there)
-                    try { var bad = At(BadName); for (int i = 2; File.Exists(bad); i++) bad = At(BadName + i); File.Move(real, bad); }
-                    catch (Exception e) { Debug.LogError(e); locked = true; restore = false; }
+                problem = Unreadable; restore = first == Found.Nothing || Aside(real);
+                if (second == Found.Broken) restore &= Aside(copy);
+                locked = !restore;
             }
         }
         if (read != null && Later(read)) { problem = Newer; locked = true; restore = false; }

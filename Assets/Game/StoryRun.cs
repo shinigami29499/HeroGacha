@@ -22,12 +22,15 @@ public static class StoryRun
     /// <summary>For the result screen: chapter, won, what it gave.</summary>
     public static event Action<int, bool, IReadOnlyList<Reward>> Ended;
     static readonly int[] got = new int[4];          // in the order of Reward.Of
+    /// <summary>Counts the runs: Fight begins a new one. Arena keeps the number of its own, so a field that is being replaced says nothing to the next run.</summary>
+    internal static int Number { get; private set; }
+    static int paid;          // the last round this run has been paid for
 
     /// <summary>Starts the fight with Progress.Team. False: the chapter is not open or not read yet, or the playground is on.</summary>
     public static bool Fight(int chapter)
     {
         if (Playground.On || !Open(chapter) || !Read(chapter)) return false;
-        On = true; Chapter = chapter; Array.Clear(got, 0, got.Length); Arena.Return(0); return true;
+        On = true; Chapter = chapter; Number++; paid = 0; Array.Clear(got, 0, got.Length); Arena.Return(0); return true;
     }
 
     /// <summary>The player leaves the fight: what the cleared rounds gave stays.</summary>
@@ -36,10 +39,10 @@ public static class StoryRun
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void Forget() { On = false; Ended = null; }
 
-    /// <summary>A round is cleared and both teams stand still.</summary>
+    /// <summary>A round is cleared and both teams stand still. A round this run was already paid for, begun again from the pause menu, gives and counts nothing.</summary>
     internal static void Cleared(int round)
     {
-        if (!On) return; bool last = round >= Rounds(Chapter);
+        if (!On || round <= paid) return; paid = round; bool last = round >= Rounds(Chapter);
         foreach (var r in Progress.RoundCleared(Chapter, round, last)) got[(int)r.what] += r.amount;
         if (last) End(true);
     }
@@ -50,6 +53,6 @@ public static class StoryRun
     static void End(bool won)
     {
         On = false; var all = new List<Reward>(); for (int i = 0; i < got.Length; i++) if (got[i] > 0) all.Add(new((Reward.Of)i, got[i]));
-        Ended?.Invoke(Chapter, won, all);
+        int chapter = Chapter; if (Ended != null) foreach (Action<int, bool, IReadOnlyList<Reward>> one in Ended.GetInvocationList()) try { one(chapter, won, all); } catch (Exception e) { Debug.LogError(e); }
     }
 }
