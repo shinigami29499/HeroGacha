@@ -48,6 +48,14 @@ The owner, 28 December: "plz keep track of story as this is most importance thin
 
 **Celestia's cape** (owner: "can have more physic on celestia shoulder cloth . it look a lil stiff"): with the fight lead, design lead for bones if needed. Also "her staff top a bit small": bigger staff head, design lead to fight lead.
 
+**Celestia's spells** (owner: "her self buff aoe still kind big. put it same size with lin dom. also add pulsing effect with push enemy back . for 33 66 spell . on trigger, trigger 3 more push after celestia teleport to safe range"): Sanctuary at Lin's dome size (0.95 m); Unbroken Vow teleports her to safety, then 3 more push pulses around her (my reading of where). Fight lead rules, VFX lead look, UI writer the tooltip after.
+
+**Lin's fire fists** (owner: "fire first should span more, have lil fire squirl around her arm up to near elbow"): wider fire, fist alight, thin swirls to near the elbow, arm still readable. Card: design lead; game: VFX lead.
+
+**Playground moves** (owner: "still shit maybe detail list with play button like epic seven is better"): a list, one row a move with icon, name, what it does and a play button. Interface lead; words from the UI writer. Orange buttons get one size (`Teams/confirmed/ui.md`). Poses page ("poses still have too much shit"): only Idle, Victory, Defeated; hit reactions move to Defense; nothing "not built yet" is shown.
+
+**Celestia's closed-flower barrier** (owner: "the close flower effect look bad. find another way"; read as the petal bud of her barrier): the VFX lead draws other ways, the owner picks.
+
 ## The whole UI (owner, 28 December)
 
 "i want interface lead to go learn how to make good ui and actually make a good UI . now we start design whole thing . take chaos for example. add all ui like that, except game mode current have story mode? got it. go go amazed me". Read as: every screen such a game has, our own look and art, **Story the only game mode** (it does not exist yet). The interface lead studies first, then sends the screen map and home screen; missing game rules come back as a list, never guessed.
