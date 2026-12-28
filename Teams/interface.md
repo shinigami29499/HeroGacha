@@ -12,6 +12,7 @@ Less battery on the pages and the block "Stance" line (fight lead, 28 December 2
 | --- | --- | --- |
 | Shared Unity turn with the fight (lead a hero removed, drag and pinch, help book layout A, counter) | run on `unity-turn` `d0a492d`, 28 December 2026: all touch parts 599 lines, 0 WRONG; film `side,launch` recorded | fight lead passed; Shipped in 1.17 (`main` `11676ad`). Pinch is not proven without the owner's phone. |
 | Help book, layout A (owner: "A" to `help-from-pros.png`) | built and run in Unity. List rows 120 units high, not 144; list begins at 144, under the back button's area | show the owner on the phone |
+| Burn sign shows the longest time (owner, 28 December 2026, with the fight's burn rule) | `a060071`: time line like every sign, five stack pieces above it. Compiles, NOT seen in Unity | next turn: `touch "status,buttons and menus"`, look at signs on heads and cards; tell main when it ships |
 | Playground buttons and the Poses tab | drawing `...\pictures\playground-buttons-choices.png` (`interface\mock\buttons.py`), sent to main. Nothing built | wait for the owner's choice (my pick: A, tiles) |
 | Counter is its own thing (owner: "Counter is counter. Does not neccesarry come from evade or block") | help and the word built (`294824b`); in the playground drawing as its own group | build the group with the playground buttons |
 | Fire Dome and Deflect words | `762cb78` and `6752649`, joined by the fight lead | ships with the fight's rules |
