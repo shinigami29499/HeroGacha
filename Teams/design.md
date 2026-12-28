@@ -1,29 +1,73 @@
 # Design team (lead note)
 
-Held by: orca_session_id:385643b8-cb76-454d-81ce-ba9746e3a5b9, since 28 December 2026, from local_4f44660a-4681-4433-bb4b-5434ae25ca4d
+Held by: orca_session_id:048a749e-9539-4ffd-b560-b759a7e164bd, since 28 December 2026, from orca_session_id:385643b8-cb76-454d-81ce-ba9746e3a5b9
 
+Lead: "HG design lead", branch `claude/design-lead`, folder `C:/Users/hangu/orca/workspaces/HeroGacha/HG-design-lead`. Area: card and character art, 3D models, their moves and cloth. Write Celestia in prose; file, folder, session and code names stay. Picking up: read this, WORKING.md (Teams, designer) and `D:/AnimeArt/HeroGacha/README.md`.
 
-Celeste is renamed Celestia (owner: "rename: celeste -> celestia"). Write Celestia in prose; file, folder, session and code names stay.
-Lead: "Hero Gacha · Design team lead", branch `claude/lin-art-5c379c`. Area: card and character art, 3D models, their moves and cloth. Written 27 December 2026. Picking up: read this, WORKING.md (Teams, designer) and `D:/AnimeArt/HeroGacha/README.md`.
+## Open tasks
 
-## Now
+| Task | Holder | Branch | Log | Status |
+| --- | --- | --- | --- | --- |
+| Lin's boxing posture | lead (worker done) | `claude/lin-posture-join` `dec8b0b` | `Teams/work/lin-posture-join.md` | joined here; waits for a Unity turn of the fight lead, then pictures for the owner |
+| Lin's shoulders | background worker `lin-shoulders` of the main session | `claude/lin-shoulders` | `Teams/work/lin-shoulders.md` there | working, model not built yet |
+| Celestia's staff and film | background worker of the main session | `claude/angry-moser-adf22d` | `Teams/work/celeste-staff.md` there | working |
 
-| Open task | Held by | State |
+Start no other worker for these. Change nothing on their branches before the main session mails READY.
+
+## What the lead looks at before a task counts
+
+### Posture
+
+Owner: "lin model fix. this is more like good posture for boxing / also apply to her running motion as well"; "head tit down a bit like a boxing master. need to kee head down". Picture: `D:\AnimeArt\HeroGacha\work\lin-posture\boxing-guard-2026-12-28.webp`.
+
+Pictures from Unity, game camera, both facings, beside the owner's picture:
+- Stance: knees bent with feet staggered, back rounded, head low and forward, both fists up in front of the face without entering face or chest, elbows close. The owner's picture crouches deeply; the key pose may be too upright.
+- Run in eight directions: the same guard, head down, no bobbing, no double hunch in the first quarter second.
+- Attack 1, attack 2, flying knee, liver shot, middle kick: no jumping hands or feet, head does not lift, neck does not look broken.
+- Dodge and counter, heavy hit, getting up: ends in the boxing guard.
+
+Numbers: lines "run of Lin" and "run of the leader (warrior)" without WRONG (head 16 to 23 degrees ahead, nodding under 3.5, chest 22 to 34, fists over 0.15 legs above the upper chest, hips over 1.02). The limits are estimates. Limits of other heroes are unchanged.
+
+### Shoulders
+
+Owner: "I want current detoild of her model to be slightlt smaller and have more curveness".
+
+- Before and after with the same camera: front, side, back, three-quarter; relaxed and guard; also at game camera size.
+- Shoulder muscle smaller (width measured before and after) and rounder in outline, not boxy.
+- No gap or cut-through at armpit, arm band or top; works with the boxing guard.
+- Nothing else changed: head, other body parts, bones, materials; triangle count about the same.
+- The model files in `Assets/Design` are rebuilt, not only the script.
+
+### Celestia's staff
+
+Owner: "Fix staff first. The staff no longer crosses the face; then you see a new film".
+
+- 0 crossing moments of 4746 in the full 16-view run (before 3899; last quick run of 6 views: 1).
+- Hands stay on the staff: grip gap not larger than the baseline (0.176 m in "moves out of a walk", 0.04 to 0.07 elsewhere).
+- Staff in body or cape not worse than a baseline, which is still missing.
+- Hit times unchanged; only the Blender tools and `Healer*.cs` changed.
+- The film, watched frame by frame: face free, no staff through the body, no jumps between poses.
+- The model goes into the game only after the owner's yes to the film (`Design/celeste/model/PLAN.md` on `claude/celeste-model-9471d5`).
+
+## Other wishes
+
+| Wish | State | Proof |
 | --- | --- | --- |
-| Celestia staff never before her face, then a new film | worker `local_85b6ad3b-ec0a-49da-95af-45fa5af60dcd` | stopped for the Unity test (`8f076b6`): quick run 1 crossing in 4600 of 4746 (3899 before); still to run ~30 + ~30 + ~90 min and the film; release lead says when |
-| Lin's run, head down | lead | merged (`2c5c9ea`), before/after picture shown to the owner; waits for the owner's judgement, then remove log and copy |
-| Six new blow poses (`PosesSkills.cs`) | worker `local_d1e4cdf2-2159-413e-82bd-9a0b2da09115` | pictures from Unity (`D:\AnimeArt\HeroGacha\work\poses-skills\game-6daaf03`) shown to the owner; waits for the judgement|
-| Celestia's own model into the game | lead | waits for the owner's yes to the new film; steps in `Design/celeste/model/PLAN.md` on `claude/celeste-model-9471d5` (`7ce3b72`) |
-
-- Celestia's moves film of `fc07d78`: the owner judged "Fix staff first". Leggings also show through the robe slit (not chosen for fixing).
-- Lin's square skill pictures: done (`5a9500a`); the owner has not judged them in the game.
+| Lin's run, head down | in `main` and 1.3; the owner has not judged it. The boxing posture goes further | `2c5c9ea`; picture `E:/Project/HeroGacha/Logs/live-f0c4a06/lin-run-before-after.png` |
+| Six blow poses (second shot, Sanctuary, rebirth, two counters, Dragon Flame) | in `main` and 1.3; waits for the owner's judgement | `0ffc35a`; `D:\AnimeArt\HeroGacha\work\poses-skills\game-6daaf03` |
+| Lin's dome stance | in `main` and 1.3; no judgement recorded | `0ae1a31` |
+| Lin's square skill pictures | in `main` and 1.3; the owner has not judged them in the game | `5a9500a` |
+| One common movement set | table done; common dash and teleport open (fight team) | `c50373e`, `Teams/work/move-table.md` |
+| Two basic attacks, one animation a skill | partly: table and six poses in `main`; Lin's attack 1 and 2 with the fight team; draft heroes wait for the owner's design | `3ffb0c3`, `0ffc35a` |
+| Lin's attack 1 and 2, design part | liver shot pose done, not in `main` (fight team). Open with the owner: front hand hook has no recording, "Mma Kick" is head high | `3d60ae2` |
+| Block looks | proposal, nothing built; waits for the owner (Lin's look, eight knight questions) | `c694657`, `Teams/work/block-looks.md` |
 
 ## Open ideas (start only when the owner asks)
 
 - Celestia: the halo gap belongs at the upper left but moves or is missing (`portrait5`, `third`, `sanctuary`, others in `Design/celeste/celeste-art.md`).
 - Celestia: the back view of the model sheet misses the halo gap.
 - Celestia: the robe is bluer in the main picture than in the avatars.
-- Lin: nothing open.
+- Celestia: leggings show through the robe slit (the owner did not choose it for fixing).
 
 ## Flow and credits
 
@@ -39,49 +83,7 @@ Lead: "Hero Gacha · Design team lead", branch `claude/lin-art-5c379c`. Area: ca
 - Art rule: thin lines, flat muted colours, light from behind. Heroes adults, never sexualised. Own designs.
 - Lin: always serious lone warrior, loves small things, smaller head, slightly muscular.
 - Lin's red set: "Yes, looks good".
-- "ur work is only for lin" was said while the squares were painted; since then this session leads all design.
 
 ## Storage
 
 Originals in `D:/AnimeArt/HeroGacha`, copied with robocopy (never `/MIR`) to `I:/My Drive/HeroGacha/Art storage`. Prompts in `recipes/` there and in `Design/celeste/`.
-
-## Workers at work
-
-| Worker | Branch | Log | Copy outside Git |
-| --- | --- | --- | --- |
-| "Design · Celeste · staff off her face" (`local_85b6ad3b-ec0a-49da-95af-45fa5af60dcd`), from `claude/celeste-model-9471d5` | `claude/angry-moser-adf22d` | `Teams/work/celeste-staff.md` on that branch | `D:\AnimeArt\HeroGacha\work\celeste-staff\` |
-
-The owner's words for it: "Fix staff first". Film render only when Unity is free. After joining, the lead removes log and copy.
-
-## New wish: Lin's run, head down
-
-Owner: "fix lin running motion. head tit down a bit like a boxing master. need to kee head down". Photo (posture example only, never into Git or game): `D:\AnimeArt\HeroGacha\work\lin-run\owner-head-down-2026-12-27.png`. Lin only, chin tucked, eyes on the enemy, no bobbing. Done by worker `local_d1e4cdf2-2159-413e-82bd-9a0b2da09115`: commit `2c5c9ea` on `claude/dazzling-noyce-362a2c` (log `Teams/work/lin-run.md`), sent to Fight lead (merge), test lead (Unity check, film for owner) and main. Unity check done (pictures `Logs/live-f0c4a06/lin-run-before-after.png` in the main folder); waits for the owner's judgement.
-
-## New wish: two basic attacks and one animation per skill (design in charge)
-
-Owner: "each model should have . 2 basic attack animation. which both should share same keyfram timmer (like lin for now) each other skill should have 1 animation". Both basics of a hero share wind-up, hit and recovery times. Step 1: table by worker `local_d1e4cdf2-2159-413e-82bd-9a0b2da09115` (`Teams/work/move-table.md` on its branch). Files and order to settle with the Fight lead (asked). Own key poses need no yes; new recordings need the owner's yes before download. Films to the owner before done; then READY to test lead, tell main.
-
-Addition, owner: "movement animation shared same for all all character . animation fall into defined type I mention some special charac with diff animation will be defined as we developing the game, if not mention then use common". One common animation per movement type of `Design/MOVEMENT.md`; own ones only when the owner names them (so far Lin's flying knee as dash, Lin's head-down run). The table lists the common set first.
-
-Table done: `3ffb0c3` (`Teams/work/move-table.md` on `claude/dazzling-noyce-362a2c`), attacks and skills; movement set added in `c50373e` (one walk and one run exist for all; missing: a common dash and any teleport; no recording needed). Order: Lin chains equal (fight), Celestia second shot, her Sanctuary and Return to Light, Lin counters and Dragon Flame, trigger poses, drafts after the owner's design. Own reading: each skill gets its own animation, not borrowed. Waits for the Fight lead's answer on files.
-
-Split with the Fight lead (27 December 2026): our worker writes only the new file `Assets/Game/PosesSkills.cs` (+ .meta), a `skills` dictionary in `partial class Poses`; fight keeps times and rules. Start only after the Fight lead's word (commit on `claude/rules-30db51`). Order: `shoot2`, `sanctuary`, `rebirth`, `coverfist`, `evadeblow`, `dragon`. Lin's chains are equal already (`5bca802`); common dash is the fight team's; teleport only when used.
-
-New (from the Fight lead): Lin's Fire Dome stance, owner: "lin dom / lin body animation change: refer this motion. like from standing then like that. dom should be smaller". Held by worker `local_d1e4cdf2-2159-413e-82bd-9a0b2da09115`: `Poses.DomeCrouch`/`DomeBreath` done (`0ae1a31`), tested by the lead, sent to the Fight lead to wire and test in Unity. Motion file `D:\AnimeArt\HeroGacha\work\lin-dome\` (Mixamo, never in Git).
-
-New (from the Fight lead): block looks, proposal only. Owner: "block = just a block animation. some have shield some not. we need to decide the animation or how it work per char". Held by worker `local_d1e4cdf2-2159-413e-82bd-9a0b2da09115` (`Teams/work/block-looks.md` on its branch). Proposal goes to the Fight lead. The knight has no design: its points are asked of the owner, not guessed.
-
-New (from the Fight lead): Lin's two basic attacks redesigned. Owner: "lin need redesign basic attack / not punch chain or kick chain. instead -> attack 1, attack 2 / both is 3 combo combined / 1: front hand hook, back hand hook, then mma med kick / 2: front hand jab, back hand liver shot then mma round house kick". Held by worker `local_d1e4cdf2-2159-413e-82bd-9a0b2da09115`: liver shot pose + check of the five recordings; commit goes to the Fight lead, who builds. Owner sees a film before it counts.
-
-Owner 28 December, 05:30: "stop doing task at 6:00am . logur work ... and stand by".
-
-New: Lin posture. Owner: "lin model fix. this is more like good posture for boxing / also apply to her running motion as well . also I want current detoild of her model to be slightlt smaller and have more curveness" (picture `D:\AnimeArt\HeroGacha\work\lin-posture\boxing-guard-2026-12-28.webp`). Held by worker `local_d1e4cdf2-2159-413e-82bd-9a0b2da09115` (`Teams/work/lin-posture.md` on its branch). Poses/run files are the Fight team's: patch only until agreed. No Blender before the release lead frees it. Owner sees a picture before it counts.
-
-State at the 6:00 stop (28 December):
-- Lin posture: `be390cd` on `claude/lin-posture` (on `claude/lin-dome` `a34d0ef`). Compiles with `Teams/work/lin-posture.patch` applied, comments.py silent; stick picture shown to the owner; not seen in Unity. Left: put the patch's Fighter.cs change on a branch from `3617c7c` (Fight lead agreed), Blender rebuild with `make_red.py` for the shoulders, Unity pictures.
-- Liver shot: `3d60ae2` on `claude/liver-shot`, with the Fight lead. Open owner points: front hand hook has no recording; Mma Kick is head high.
-- Block looks: `c694657`, with the Fight lead for the owner.
-- Celestia staff: `905e7b3`; quick check 3000 of 4746 moments without crossing; baseline, full run, film left. Waits for the release lead to free Blender.
-- Six new blow poses: pictures with the owner, not judged.
-- Update: Lin posture applied as `d9e56a5` on `claude/lin-posture-fight` (from `3617c7c`); this one is joined, not `be390cd`. Sim says WRONG for Lin's run posture until RunCheck.cs gets new limits (told to the Fight lead).
-- Celestia staff at the stop: `f0eac16`, not READY. Quick check (6 views): 1 crossing in 4746; hand-to-staff gap grew 0.176 to 0.200 m; no staff-in-body baseline, no 16-view run, no film.
