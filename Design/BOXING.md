@@ -36,7 +36,7 @@ Each can be checked on a picture or a key pose. "Hand at the chin" means: the fi
 | N1 | Flying knee: chin tucked, at least one hand up toward the enemy's head, hips driven forward | [17] (thin; hands are judgement) |
 | D1 | Block: fists at cheek to brow, elbows tight, bend the knees and not the waist | [18], [19] |
 | D2 | Slip, duck, pull back: small, by the knees, hands stay at the cheeks, eyes on the enemy | [20], [21] |
-| S1 | Getting up: one hand on the floor, the other held out toward the enemy as guard | [22], [23] |
+| S1 | Getting up: one hand on the floor, the other rests on the lead knee; no guard until upright | owner, 28 December 2026 |
 
 ## What was looked at
 
