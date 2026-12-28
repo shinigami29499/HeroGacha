@@ -101,7 +101,7 @@ public partial class Hud
     /// <summary>The list at the left: the categories, or the entries of the open one. The chosen one is filled with its colour.</summary>
     void HelpRail(RectTransform on, int count, int at, string place, Func<int, string> name, Color color, Action<int> pick)
     {
-        float step = Mathf.Min(104, 930f / count), high = step - 16;
+        float step = Mathf.Min(104, 900f / count), high = step - 16;
         for (int i = 0; i < count; i++)
         {
             int k = i; bool chosen = i == at; var r = At(on, 50, 132 + i * step, 390, high); places[place + i] = r; Flat(r, chosen ? color : Color.white).Capsule(high / 2); if (!chosen) Flat(At(r, 0, 0, 390, high), Hair).Capsule(high / 2).Line(1.5f);
