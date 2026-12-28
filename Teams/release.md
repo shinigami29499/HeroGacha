@@ -59,7 +59,7 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | done | Fight | `claude/perf-join`: nothing to ship yet (one change costs graphics time, the hair job needs a proof); books again after the mend | yes |
 | done | Interface | `c483263`: passed, 0 `WRONG`, shipped in 1.12 | yes |
 | done | Fight | `8e0a0c1`: window free again, the hair job proof does not hold, no READY, not joined | yes |
-| now | Fight | `claude/fight-lead` `2940566` and a trial `claude/hair-mend` `c9ce3de`: check of the hair job; closing checks and a READY if the proof holds. About 10 minutes, not urgent | no |
+| done | Fight | hair job check: the proof holds; READY `e485295`, being released as 1.13 | yes |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
 
