@@ -15,7 +15,7 @@ public class HolyTrial : MonoBehaviour
     static void Begin()
     {
         const string word = "Logs/demo.txt"; Arena.Lins = false; if (!Application.isEditor || !File.Exists(word) || File.ReadAllText(word).Trim() != "balance") return;
-        File.Delete(word); var t = new GameObject("HolyTrial").AddComponent<HolyTrial>(); DontDestroyOnLoad(t.gameObject); t.StartCoroutine(t.Play());
+        File.Delete(word); Frames.Held = 60; var t = new GameObject("HolyTrial").AddComponent<HolyTrial>(); DontDestroyOnLoad(t.gameObject); t.StartCoroutine(t.Play());
     }
 
     IEnumerator Play()

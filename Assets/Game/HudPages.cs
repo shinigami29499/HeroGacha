@@ -28,16 +28,12 @@ public partial class Hud
         const float half = 550; var p = Panel("Pause", 1240, 790, "Paused", out menuBack); menu = (RectTransform)p.parent; NewNotice("pause", menu, 790); Word(At(p, 56, 36, 300, 40), Updates.Installed, 22, Hair, dark: false); NewsWay(p, 1240);
         Flat(At(p, 50, 118, 1140, 62), Plate).Round(6); Word(At(p, 74, 118, 120, 62), "Round", 25, Lead, dark: false); menuRound = Number(At(p, 380, 134, 194, 30), "1", Ink, 1); Flat(At(p, 619, 132, 2, 34), Hair); Word(At(p, 664, 118, 120, 62), "Best", 25, Lead, dark: false); menuBest = Number(At(p, 970, 134, 194, 30), "1", Fire, 1);
         var left = At(p, 50, 0, half, 700); Pill(left, 208, half, "play", "Resume", true, "resume", () => Open("")); Pill(left, 310, half, "again", "Start again", false, "restart", Again); Divider(left, 422, half - 40); Pill(left, 458, half, "heroes", "Heroes", false, "heroes", () => Open("heroes")); Pill(left, 560, half, "melee", "Team positions", false, "team", () => Open("team")); Pill(left, 662, half, "fist", "Playground", false, "playground", () => Try(Playground.Who)); if (HelpWay) Pill(At(p, 640, 0, half, 700), 662, half, "spark", "Help", false, "help", () => Open("help"));
-        Switch(208, "Damage numbers", "numbers", () => Texts.Numbers, on => Texts.Numbers = on); Switch(290, "Status words", "words", () => Texts.Words, on => Texts.Words = on); Switch(372, "Screen shake", "shake", () => FollowCam.Shaking, on => FollowCam.Shaking = on);
+        // Its place to touch is 144 high: nothing stands above or below it.
+        var right = At(p, 640, 0, half, 700); Pill(right, 208, half, "pace", "Settings", false, "settings", () => Open("settings")); var wide = places["settings"].GetComponentInChildren<Tap>(); Reach(wide, 0, 30, half, 144); places["settingsarea"] = (RectTransform)wide.transform; Divider(right, 350, half - 40);
         // The weathers. The soft picture behind the panel shows the choice at once.
-        Word(At(p, 664, 466, 300, 40), "Weather", 25, Lead, dark: false); var plates_ = new Slab[5]; var words = new Text[5];
-        for (int i = 0; i < 5; i++) { int k = i; var r = At(p, 640 + i * 111, 514, 106, 130); places["weather" + i] = r; plates_[i] = Flat(At(r, 0, 0, 106, 130), Color.white).Round(10); Flat(At(r, 0, 0, 106, 130), Hair).Round(10).Line(1.5f); words[i] = Word(At(r, 0, 0, 106, 130), Weather.Names[i], 22, Ink, TextAnchor.MiddleCenter, true, false); OnTap(Flat(At(r, 0, 0, 106, 130), Clear), () => { if (k == Weather.Kind) return; Weather.Set(k); Pick(); Change(); }); }
+        Word(At(p, 664, 394, 300, 40), "Weather", 25, Lead, dark: false); var plates_ = new Slab[5]; var words = new Text[5];
+        for (int i = 0; i < 5; i++) { int k = i; var r = At(p, 640 + i * 111, 444, 106, 144); places["weather" + i] = r; plates_[i] = Flat(At(r, 0, 0, 106, 144), Color.white).Round(10); Flat(At(r, 0, 0, 106, 144), Hair).Round(10).Line(1.5f); words[i] = Word(At(r, 0, 0, 106, 144), Weather.Names[i], 22, Ink, TextAnchor.MiddleCenter, true, false); OnTap(Flat(At(r, 0, 0, 106, 144), Clear), () => { if (k == Weather.Kind) return; Weather.Set(k); Pick(); Change(); }); }
         void Pick() { for (int i = 0; i < 5; i++) { bool on = i == Weather.Kind; plates_[i].color = on ? Fire : Color.white; words[i].color = on ? Color.white : Ink; } } Pick();
-        void Switch(float y, string text, string name, Func<bool> get, Action<bool> set)
-        {
-            var line = At(p, 640, y, half, 72); places[name] = line; Flat(line, Plate).Round(6); Word(At(line, 24, 0, 300, 72), text, 26, Ink, dark: false); var rail = Flat(At(line, 440, 17, 84, 38), Lead).Capsule(19); var dot = Flat(At(line, 444, 21, 30, 30), Color.white).Capsule(15); var word = Word(At(line, 360, 0, 62, 72), "", 24, Lead, TextAnchor.MiddleRight, dark: false);
-            void Show() { bool on = get(); rail.color = on ? Fire : Hair; dot.rectTransform.anchoredPosition = new Vector2(on ? 490 : 444, -21); word.text = on ? "On" : "Off"; } Show(); OnTap(Flat(At(line, 0, 0, half, 72), Clear), () => { set(!get()); Show(); });
-        }
     }
     static readonly Color Plate = new(.86f, .875f, .895f);
 

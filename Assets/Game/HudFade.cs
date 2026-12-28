@@ -9,7 +9,7 @@ public partial class Hud
 {
     /// <summary>Seconds a page needs to come or to go; the same after the scene was loaded anew, from a light page straight into the dark fight; and seconds until another weather is seen behind the menu.</summary>
     public const float Soft = .45f, Leaving = .75f, Turning = .5f;
-    static readonly string[] Order = { "pause", "news", "heroes", "hero", "help", "team", "play", "end" };          // from the lowest to the highest
+    static readonly string[] Order = { "pause", "settings", "news", "heroes", "hero", "help", "team", "play", "end" };          // from the lowest to the highest
 
     /// <summary>One page on its way. share: 0 away, 1 fully there. going: it was made anew, this is the old one that only fades away.</summary>
     class Leaf { public int rank; public RectTransform root; public CanvasGroup group; public float share; public bool going; }
@@ -22,7 +22,7 @@ public partial class Hud
     public static bool Fading { get { if (one && one.mist > 0 || Parting.Left) return true; if (one && one.sheet && (one.sheetGoes || one.sheetShare < 1)) return true; if (one) foreach (var l in one.leaves) if (l.share > 0 && (l.share < 1 || !one.Mine(l))) return true; return false; } }
 
     bool Mine(Leaf l) => !l.going && open != "" && Order[l.rank] == open;
-    RectTransform Root(string name) => name switch { "pause" => menu, "news" => news, "heroes" => gallery, "hero" => book, "team" => team, "help" => help, "play" => play, "end" => end, _ => null };
+    RectTransform Root(string name) => name switch { "pause" => menu, "settings" => settings, "news" => news, "heroes" => gallery, "hero" => book, "team" => team, "help" => help, "play" => play, "end" => end, _ => null };
 
     /// <summary>The time from one picture to the next, never so long that a hitch would make the page jump.</summary>
     static float Tick => Time.captureFramerate > 0 ? 1f / Time.captureFramerate : Mathf.Min(Time.unscaledDeltaTime, 1 / 30f);
