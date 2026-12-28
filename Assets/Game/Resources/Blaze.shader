@@ -65,10 +65,10 @@ Shader "Game/Blaze"
             {
                 float2 q = float2(x, y * 2 - .74); float back = saturate(q.y + .15);
                 float n = Noise(q * 2.7 + float2(seed, seed * 1.7 - t * 3.0)) * .6 + Noise(q * 5.6 + float2(-seed, -t * 5.8)) * .4 - .5;
-                float r = length(float2(q.x * (1 + .55 * back), q.y * (q.y > 0 ? .60 : 1)));
-                float d = (1 - r / .60) + n * (.42 + 1.15 * back); d *= 1 - smoothstep(.84, 1, max(abs(x), abs(y * 2 - 1))); d -= bare * 1.6;
-                float cover = smoothstep(0, .20, d) * .94 * power;
-                return float4(Ramp(d * .80 + .03) * cover, cover);
+                float r = length(float2(q.x * (1 + .30 * back * back), q.y * (q.y > 0 ? .78 : 1)));
+                float d = (1 - r / .62) + n * (.26 + .80 * back * back); d *= 1 - smoothstep(.84, 1, max(abs(x), abs(y * 2 - 1))); d -= bare * 1.6;
+                float cover = smoothstep(0, .13, d) * .96 * power;          // a clear round edge: orange all round, the heart in the middle
+                return float4(Ramp(.24 + d * .56 + n * .22) * cover, cover);
             }
             // The trail behind a ball: full at the ball, thinner and redder to its end, torn along its way. far: how many times longer than half its width, so long and short ones tear alike.
             float4 Tail(float x, float y, float seed, float t, float power, float far, float bare)

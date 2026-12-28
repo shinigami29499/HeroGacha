@@ -17,6 +17,7 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - `Flames.cs` (ball `Pyre.Orb`, trail `Pyre.Tail`, evenly in time), `Footfire.cs` (print, 1.15 to 1.55 s), `Domefire.cs` (new: ring, flames, smoke, glows out in 2.2 s), `Blaze.shader` (kinds 5 ball, 6 trail, 7 burnt ground; smoke now has a dark body and a lighter top, before it had the brightness of the floor). No new draw call.
 - Gone for it: the painted circle of the dome in `Marks.cs` and `Crater.shader` with its own draw call. The check of the marks looks at `Domefire` now.
 - Picture area over the same 3.2 s, today and new: 1 stack 3.9 and 5.8 m2s, 6 stacks 11.2 and 11.1, 12 stacks 17.7 and 17.6. The dome from start to glow-out: 12.5 m2s new; its old circle alone was about 10 (reckoned, not measured). Only the leader leaves prints, as before.
+- Coordinator, after the films: right; the fire on the fists should read as a ball at 6 and 12 stacks, the figure must stay readable at 12. Done in the preview: rounder ball with a clear edge, one narrow flame on top, trails thinner and shorter while no blow lands. Look at both again in Unity.
 - Not seen in Unity. Film there: `stacks 1`, `stacks 6`, `stacks 12`, `Dome breaks`; then `touch` with `areas,hits,dome,lin`.
 
 ## Order of work

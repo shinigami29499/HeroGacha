@@ -37,7 +37,7 @@ public class Flames : MonoBehaviour
         float dt = Time.deltaTime, near = 1 - FollowCam.Closeup; var drag = (transform.position - before) * Drag;
         for (int i = 0; i < limbs.Count; i++)
         {
-            var l = limbs[i]; float want = l.bone == striking || l.joint == striking ? Full ? 1 : Mathf.Max(hands, i < 2 ? fists : feet) : i < 2 ? fists : feet; l.heat = Mathf.MoveTowards(l.heat, want * near, dt * (want > l.heat ? 9 : 3.5f)); l.free = Mathf.MoveTowards(l.free, l.bone == striking || l.joint == striking ? 0 : 1, dt * 7); l.size = (l.bone.position - l.joint.position).magnitude / (i < 2 ? Arm : Shin); float life = Ruled ? Mathf.Lerp(.17f, .27f, Lit) : Lasts(l);
+            var l = limbs[i]; float want = l.bone == striking || l.joint == striking ? Full ? 1 : Mathf.Max(hands, i < 2 ? fists : feet) : i < 2 ? fists : feet; l.heat = Mathf.MoveTowards(l.heat, want * near, dt * (want > l.heat ? 9 : 3.5f)); l.free = Mathf.MoveTowards(l.free, l.bone == striking || l.joint == striking ? 0 : 1, dt * 7); l.size = (l.bone.position - l.joint.position).magnitude / (i < 2 ? Arm : Shin); float life = Ruled ? Mathf.Lerp(.17f, .27f, Lit) * (l.free < .5f ? 1 : .72f) : Lasts(l);
             var at = l.bone.position + (l.bone.position - l.joint.position).normalized * l.reach;
             float burn = Mathf.Lerp(dt, Mathf.Max(dt, Blaze.Real) * 1.6f, l.pull);          // a long one burns out quickly, also in slow motion
             for (int k = l.way.Count - 1; k >= 0; k--) { var (p, age) = l.way[k]; age += burn; if (age > life) l.way.RemoveAt(k); else l.way[k] = (p + drag + Vector3.up * burn * (.55f + 1.1f * age / Life), age); }
@@ -120,11 +120,11 @@ public class Flames : MonoBehaviour
             var axis = (right * Mathf.Clamp(-.30f * across, -1.6f, 1.6f) + up * Mathf.Max(.35f, 1 - .11f * rise)).normalized;
             var floor = new Vector3(at.x, ground, at.z); float own = l.own * .37f;
             // The ball, larger than the limb it sits on, leans back against its way; standing still, its tongues point upwards.
-            float ball = R / Mathf.Max(l.big, .1f) * (.72f + 1.45f * l.big) * (hand ? 1 : 1.3f); var lean_ = up * .45f - (right * across + up * rise) * .22f;
+            float ball = R / Mathf.Max(l.big, .1f) * (.72f + 1.45f * l.big) * (hand ? 1 : 1.3f); var lean_ = up * .22f - (right * across + up * rise) * .22f;
             if (!hand)
             {
                 Pyre.Floor(floor, 7.5f * R, 5 * R, .24f * on);
-                Trail(l, ball * .66f, own, .9f * on, .8f * R); Pyre.Orb(at, ball, lean_, own, 0, .94f * on);
+                Trail(l, ball * (l.bone == striker || l.joint == striker ? .70f : .50f), own, .9f * on, .8f * R); Pyre.Orb(at, ball, lean_, own, 0, .94f * on);
                 Pyre.Embers(at, R, own, 2, 2 * R, l.vel * (-.06f), -1.5f * R, on);
                 continue;
             }
@@ -133,13 +133,13 @@ public class Flames : MonoBehaviour
             // How far behind the fist the large flames burn: behind the forearm as well. The wide light even stands behind her head.
             float deep = Mathf.Clamp(Vector3.Dot(l.joint.position - l.bone.position, into) + .05f * tall, .7f * R, .18f * tall), past = Mathf.Clamp(Vector3.Dot(mind - at, into) + .17f * tall, 2.5f * R, .6f * tall);
             Pyre.Glow(at + axis * R, 8 * R, 7.5f * R, .42f * on, past); Pyre.Floor(floor, 9 * R, 6 * R, .20f * on);
-            Trail(l, ball * .72f, own, on, deep);
+            Trail(l, ball * (l.bone == striker || l.joint == striker ? .72f : .54f), own, on, deep);
             float go = Time.time * .55f + own, f = go - Mathf.Floor(go);
             Pyre.Fume(at + axis * (R * (3.6f + 3.6f * f)) + side * (Mathf.Sin(go * 3) * R * 1.1f) - l.vel * (.03f * f), R * (3 + 3 * f), R * (4.2f + 3.8f * f), own + Mathf.Floor(go) % 53 * 3.1f, Mathf.Min(1, f * 5) * (1 - f) * 1.2f * on, deep);
             Swirls(l, R, on);
-            // One tall flame out of the ball, deeper than her forearm; lower in the guard, full in a blow. The ball itself lies at the fist, which stands out of it, bright.
+            // One narrow flame licks out of the top of the ball, deeper than her forearm; lower in the guard, full in a blow. The ball itself lies at the fist, which stands out of it, bright.
             float out_ = l.bone == striker || l.joint == striker ? 1 : Mathf.Clamp01((Mathf.Sqrt(across * across + rise * rise) - .8f) / 2), high = (.75f + .25f * out_) * stretch;
-            Pyre.Lick(at - axis * (.6f * R), at + axis * (5.2f * R * high), 1.8f * R, own, deep, .92f * on);
+            Pyre.Lick(at + axis * (.35f * ball), at + axis * (ball + 2.6f * R * high), .62f * ball, own, deep, .85f * on);
             Pyre.Orb(at, ball, lean_, own + 3.7f, .25f * R, on);
             float flick = 1 + .12f * Mathf.Sin(Time.time * 23 + own) + .08f * Mathf.Sin(Time.time * 37 + own * 3);
             Pyre.Glow(at, 3.4f * R * flick, .26f * on, -1.5f * R);
