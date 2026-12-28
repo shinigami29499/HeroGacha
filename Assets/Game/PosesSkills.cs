@@ -16,29 +16,10 @@ public static partial class Poses
     // Lin's boxing posture (owner, 28 December 2026: "good posture for boxing ... also apply to her running motion"): knees bent, back rounded, head low behind both fists.
     public static readonly Pose Boxer = new() { hip = H(-.07f, .76f), pelvis = 10, turn = 46, chest = 32, twist = 46, lead = P(.48f, .18f, .05f), leadElbow = P(.25f, -1, .15f), rear = P(.48f, -.01f, .19f), rearElbow = P(.30f, -1, .02f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 24, leadHeel = 4, leadKnee = P(1, 0, .22f), rearKnee = P(.35f, 0, 1) };
 
-    /// <summary>A run with her upper body in the guard: the legs, the hips and the turning stay those of the run, the fists stay up and swing only a little.</summary>
-    public static Pose Boxed(Pose run)
-    {
-        var p = Pose.Mix(run, run, 0);
-        p.pelvis = run.pelvis + 5; p.chest = run.chest + 22; p.hip.y = run.hip.y - .05f;
-        p.lead = Boxer.lead + new Vector3((run.lead.x - .4f) * .10f, (run.lead.y + .3f) * .05f, 0); p.rear = Boxer.rear + new Vector3((run.rear.x - .4f) * .10f, (run.rear.y + .3f) * .05f, 0);
-        p.leadElbow = Boxer.leadElbow; p.rearElbow = Boxer.rearElbow;
-        return p;
-    }
-
     // The block stance (owner, 28 December 2026: "Mele char that csn block should have block stance"). The fight team lays arms, chest and head over whatever the legs do.
-    // Lin and the warriors: both fists closed before the brow, forearms upright; it goes into Cover when the blow lands. The knight: shield arm in front at chin height, weapon hand back.
+    // Only the knight: shield arm in front at chin height, weapon hand back. Warriors block from their ordinary guard (owner, the same day: "remove curreny block posture as it hand raise too high look weird").
     public static readonly Pose
-        LinBlock = new() { hip = H(-.07f, .76f), pelvis = 10, turn = 46, chest = 36, twist = 46, lead = P(.34f, .53f, .09f), leadElbow = P(.35f, -1, .05f), rear = P(.49f, .31f, -.01f), rearElbow = P(.40f, -1, -.10f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 24, leadHeel = 4, leadKnee = P(1, 0, .22f), rearKnee = P(.35f, 0, 1) },
         ShieldBlock = new() { hip = H(-.05f, .84f), pelvis = 6, turn = 44, chest = 14, twist = 40, lead = P(.67f, .23f, .25f), leadElbow = P(-.1f, -.45f, -1), rear = P(-.24f, -.64f, .34f), rearElbow = P(-1, -.35f, .5f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 16, leadKnee = P(1, 0, .22f), rearKnee = P(.18f, 0, 1) };
-
-    /// <summary>LinBlock over a walk or a run. Hips and legs are those of her guarded run, so that mixing with it moves only the arms and the chest. The hands differ from the standing ones because the shoulders of a run are square to the enemy.</summary>
-    public static Pose LinBlocked(Pose run)
-    {
-        var p = Boxed(run); p.chest = run.chest + 28;
-        p.lead = P(.49f, .42f, .14f); p.rear = P(.33f, .43f, -.10f); p.leadElbow = P(.35f, -1, .1f); p.rearElbow = P(.35f, -1, -.1f);
-        return p;
-    }
 
     /// <summary>ShieldBlock over a walk or a run.</summary>
     public static Pose ShieldBlocked(Pose run)
