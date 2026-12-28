@@ -60,6 +60,7 @@ No line under them: each word says all there is to say.
 
 ## One line for each chapter's new rule
 
+<<<<<<< HEAD
 Final, after the fight lead's rules (`Design/CHAPTERS.md`). On the chapter page beside the number of rounds, at most 45 letters. The "!" line of the story tells who the enemy is; this one tells what is new in the fight.
 
 | Key | Words |
@@ -74,8 +75,27 @@ Final, after the fight lead's rules (`Design/CHAPTERS.md`). On the chapter page 
 | `rule.8` | New: crushing blows feed the Lantern Eater. |
 
 - `rule.6` speaks of the golden lights at the top of the screen (`HudBalance.cs`): one goes out for each enemy who walks past the heroes. They all burn again in the next round.
+- `fight.passed` ("2 of 5 got past") stands under the lights and says why one goes out.
 - `rule.7` changes on the day Lielle can be played: "New: every enemy goes for Lielle."
 - `result.passed` ("All your lights went out.") belongs on the result page when chapter 6 was lost that way.
+=======
+Final, after the fight lead's rules (`Design/CHAPTERS.md`, `0720d3f6`). On the chapter page beside the number of rounds. The "!" line of the story tells who the enemy is; this one tells what is new in the fight.
+
+| Key | Words |
+|---|---|
+| `rule.1` | Only warriors come. Your first hero starts with a full ultimate. |
+| `rule.2` | New: crushing blows, and a giant in the last round. |
+| `rule.3` | New: half of the enemies come from behind. |
+| `rule.4` | New: the Eldest strikes wider crushing blows, and more often. |
+| `rule.5` | New: large waves of weaker enemies. |
+| `rule.6` | New: if {0} enemies get past your heroes in one round, you lose. |
+| `rule.7` | New: every enemy goes for your healer. |
+| `rule.8` | New: the Lantern Eater grows unless you interrupt crushing blows. |
+
+- `rule.6`: {0} is `Trial.Of(5).through`. The line does not speak of a goal, because nothing on the field shows one.
+- `rule.7` changes on the day Lielle can be played: "New: every enemy goes for Lielle, or for your healer without her."
+- `fight.passed` ("2 of 5 got past") belongs under the round line in chapter 6. `result.passed` belongs on the result page when chapter 6 was lost that way.
+>>>>>>> claude/interface-buttons-join
 - `hint.pass` is a ninth hint, only for chapter 6: see `HINTS.md`.
 
 ## Built
