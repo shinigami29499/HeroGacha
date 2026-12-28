@@ -2,10 +2,10 @@
 
 - **Task:** "Optimzed perf and battery consumption without breaking the game or make it less smooth" (owner, 28 December 2026)
 - **Held by:** Orca worker `Orca · HG fight · perf`, under the fight lead `orca_session_id:005b64a7-58ac-478e-b687-ccf2f0b8c7e3`, since 28 December 2026
-- **Status:** READY sent to the fight lead (fourth time, last package), waiting for the lead's `perf fight sway`, since 28 December 2026
-- **Plan:** 1-4 [x] memory, hair and its Burst job, property blocks, weather clock  [x] grouped outlines and shadows: measured, taken out  [ ] the hair's proof after the mend  [x] flames: not taken  [x] poses: left, the lead agrees
-- **Result:** `claude/perf` can ship once the proof is in. Compiles, comments silent; simulator 12.00 and 10.63 (it holds neither the hair nor the materials)
-- **Next step:** read the three `sway` lines of `perf fight sway`. Under .01 mm: done. Not: the lines name the piece and the state; mend from there, or drop `41363ca` and `da81ee5` (the hair then runs as in `ff798fb`, measured the same as before)
+- **Status:** hair proof failed (13.6 mm in 3 pieces); the check the lead asked for is in `4c8d6e6`, hash sent, the lead runs it, since 28 December 2026
+- **Plan:** 1-4 [x] memory, hair and its Burst job, property blocks, weather clock  [x] grouped outlines and shadows: measured, taken out  [ ] the hair's proof  [x] flames: not taken  [x] poses: left, the lead agrees
+- **Result:** nothing of the second package shipped. Compiles, comments silent; simulator 12.00 and 10.63 (it holds neither the hair nor the materials)
+- **Next step:** read the `sway` lines of `perf fight sway` on `4c8d6e6` (see "Hair job" below for what decides)
 - Brief: `D:/AnimeArt/HeroGacha/work/briefs/fight-perf.md`. The motion files are open since the lead's handoff of 28 December (motion work out, `a020c31`).
 
 ## Steps
@@ -57,6 +57,14 @@ With the fixed clock base and new differ only in the turning lotus and in sparks
 **Grouped outlines and shadows (`74975e3`): taken out (`52811ff`).** Graphics time 1.96 to 2.82 ms (crowd 2.27 to 2.94), twice; board 34 to 55 % at work, about 78 to 98 W. Outlines alone 2.36 ms (330 set-pass), shadows alone 2.38 ms (195). Reason not found. Read in URP's code: the pass is recorded directly between the opaque pass and the sky, and with `m_CopyDepthMode` 2 (prepass) no depth copy falls there; whether Unity merges it with the opaque pass, stores or resolves cannot be read from the code (Render Graph Viewer or a graphics capture would show it). Each half costs about the same and the two add up, which one break of a pass would not explain. A guess only: the change of drawing order itself. Set-pass 379 to 109 would be the prize if somebody finds a cure.
 
 **Hair job:** 13.5 mm from the old code. Unity's `RotateTowards` leaves a way alone under about 4.5 thousandths of a radian, the job's form did not. Mended in `da81ee5`; the check now also compares both forms with the engine's.
+
+After the mend, on `8e0a0c1` (`fin-fight-sway.txt`): still 13.6050 mm, 3 of 3623576 pieces over 1 mm (`Hair_lock_longL_3` of Lin, piece 4, in "hit2"). The small angles were not the cause.
+
+`4c8d6e6` shows the rest, the hair moving as before (the job writes one angle down, only during the check): for every piece over 1 mm the angle between want and next - root, old and new; the old code against itself with the start moved by a millionth of a metre; the two forms told apart near the same way and near opposite ways. What decides:
+
+- Lead's guess, chance: angles near 180 degrees in all cases, and the old code moves the same pieces about as far by itself. Then the lead takes the job.
+- Not chance, to be told apart: the engine takes, within about 4.5 mrad of opposite, a side from want alone (my memory of its source, not checked), the job from the target. Then "the engine against itself with the target on one side or the other" is near 0 and "job against engine" near opposite is large. Mend: the engine's side rule in `Mane.Towards`; the check's last line says which turning sense fits.
+- Neither: drop `41363ca` and `da81ee5` (the hair then runs as in `ff798fb`, measured the same as before; `SwayCheck.cs` uses the job's `Mane`, so its job parts go with it).
 
 **Flame shapes (.36 ms, 14 calls): not taken.** The hair's sums had their own plain lists in one file. The flames write through `Threads.Lay` into lists that six effects share (38 calls, 5 of them in `Flames.cs`). A job would need either a second copy of that code, which then drifts from the first, or new lists under all six, which changes all of Lin's fire at the very end of this job. On the phone the game's code is compiled, so the gain there is likely much smaller than in the editor.
 
