@@ -10,13 +10,14 @@ Written by the main session only, kept true all the time. Last change: 28 Decemb
 
 Next:
 - **1.6 (build 6) is out** (boxing poses, threat and targets, light-hit hold, 1.4 m dome blast, thin burning, no sliding; not tried on a phone). **1.7 (build 7) is out** (block stance, block angle, Lin's new fire; not tried on a phone); films shown to the owner (`work/lin-attacks/unity-30f4297`). Only warriors and knights block now (before: every enemy 40 %).
+- **1.10 (build 10) is out** (Lin's lower guard, common walk and run, arms after a knockdown; Settings page with 30/60/90/120 and the switches; not tried on a phone, and 90/120 only a phone can try). Before and now films: `work/lin-posture/before-now-side.mp4`, `before-now-game.mp4`. Performance: measured only; next Unity turns: fight measures seven changes, then interface's battery work (`4088c07`).
 - **1.9 (build 9) is out** (Lin's smaller shoulders, dummies no longer behind the panel; not tried on a phone).
 - **1.5 (build 5) is out** (help book, new playground list, "push back and knockdown" texts; not tried on a phone). Interface next: taller, scrolling help rows, help and playground for threat.
 - Design: Lin's shoulders in 1.9, Celestia's staff: film shown to the owner (`D:\AnimeArt\HeroGacha\celeste\model\celeste-moves-dd5a374.mp4`, `claude/angry-moser-adf22d` `becfdfa`), waiting for their yes before the model goes into the game.
 
 No background worker of the main session is left. Heavy jobs take turns by the lock `D:/AnimeArt/HeroGacha/work/heavy.lock` (`worker-rules.md` beside it).
 
-Decided by us (owner, 28 December: "not ask for obvious and to do when confident that it suit my style best"): each lead names its decisions in READY; the leads' notes hold them. Waiting for the owner: the knight's block and design, attacks of the knight and the draft heroes (new class: ask, never guess); the film of Celestia's model; whether Lin's ultimate should lose its crater too.
+Decided by us (owner, 28 December: "not ask for obvious and to do when confident that it suit my style best"): each lead names its decisions in READY; the leads' notes hold them. Waiting for the owner: the knight's block and design, attacks of the knight and the draft heroes (new class: ask, never guess); the film of Celestia's model; yes or no to adding sound (free ones, download needs the yes); whether Lin's ultimate should lose its crater too.
 
 ## Models now
 
