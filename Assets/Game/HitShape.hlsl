@@ -16,15 +16,18 @@ float Melt(float a, float b, float k) { float h = saturate(.5 + .5 * (a - b) / k
 float Upwards(float2 p, float high) { float2 dx = ddx(p), dy = ddy(p); float hx = ddx(high), hy = ddy(high), det = dx.x * dy.y - dx.y * dy.x; return (dx.x * hy - dy.x * hx) * det >= 0 ? 1 : -1; }
 void Over(inout half4 o, half3 c, float a) { o = half4(o.rgb * (1 - a) + c * a, o.a * (1 - a) + a); }
 
-// p: x the way of the blow, 1 = the size of the sign; m: x age 0..1, y own number, z colours (0 fire, 1 enemies, 2 holy, 3 poison), w size (Hits.Size); front: 1 the half before the body, 0 the half behind it; form: what kind of blow (Hits.Form); high: height in the world. Gives colour times cover, cover.
+// p: x the way of the blow, 1 = the size of the sign; m: x age 0..1, y own number, z colours (0 fire, 1 lightning, 2 holy, 3 poison, 4 a broken heavy attack, 5 the enemies), w size (Hits.Size); front: 1 the half before the body, 0 the half behind it; form: what kind of blow (Hits.Form); high: height in the world. Gives colour times cover, cover.
 half4 HitShape(float2 p, float4 m, float front, float form, float high)
 {
     float t = m.x, own = m.y, look = m.z, size = m.w, px = max(fwidth(p.y), fwidth(p.x)), w = max(px, 1e-4) * 1.1; half3 low, mid, top, ink;
     if (look < .5) { low = half3(.80, .075, .02); mid = half3(1.30, .34, .035); top = half3(1.52, .88, .20); ink = InkFire; }
     else if (look < 1.5) { low = half3(.02, .20, .50); mid = half3(.06, .56, .80); top = half3(.62, 1.18, 1.22); ink = InkCold; }
     else if (look < 2.5) { low = half3(.80, .42, .34); mid = half3(1.18, .80, .34); top = half3(1.30, 1.18, .86); ink = InkHoly; }
+    else if (look > 4.5) { low = half3(.010, .20, .19); mid = half3(.045, .62, .56); top = half3(.62, 1.34, 1.20); ink = half3(.004, .050, .055); }          // the Unquiet: the blue-green of the light they carry
     else if (look > 3.5) { low = half3(.62, .010, .27); mid = half3(1.30, .10, .66); top = half3(1.45, .80, 1.15); ink = half3(.055, .002, .040); }          // a heavy attack is broken: the magenta of its ring (Area.shader, Plate)
     else { low = half3(.26, .05, .44); mid = half3(.50, .16, .76); top = half3(.84, .58, 1.06); ink = InkVenom; }
+
+    bool cool = abs(look - 1) < .5 || look > 4.5; half3 white = cool ? half3(1.12, 1.56, 1.48) : half3(1.62, 1.44, 1.04);          // the heart of a cold blow is never golden
 
     if (size > 5.5)          // a drop of poison
     {
@@ -47,7 +50,7 @@ half4 HitShape(float2 p, float4 m, float front, float form, float high)
     if (front < .5 && holy < .5)
     {
         float2 z = p - float2(.22 + .34 * t, (.10 + .30 * t) * up); float sway = (Noise(float2(z.x * 3 + own, z.y * 3 - t * 2)) - .5) * .30, zr = length((z + sway) * float2(1, .8)), late = smoothstep(.30, .55, t);
-        float puff = (.16 + .20 * t) * (.75 + .5 * Noise(z * 5 + own)) - zr, haze = smoothstep(0, .10, puff) * late * (1 - smoothstep(.60, 1, t)) * .50; half3 grey = look < .5 ? half3(.21, .15, .14) : look < 1.5 ? half3(.14, .19, .26) : half3(.17, .11, .22); Over(o, grey, haze);
+        float puff = (.16 + .20 * t) * (.75 + .5 * Noise(z * 5 + own)) - zr, haze = smoothstep(0, .10, puff) * late * (1 - smoothstep(.60, 1, t)) * .50; half3 grey = look < .5 ? half3(.21, .15, .14) : cool ? half3(.13, .19, .22) : half3(.17, .11, .22); Over(o, grey, haze);
     }
 
     // The bow of pressure: runs ahead of the flames, thin, open at both ends. A strong blow has a second one.
@@ -78,10 +81,10 @@ half4 HitShape(float2 p, float4 m, float front, float form, float high)
     {
         // The accent of the first moment: a hollow star of light, longer along the blow, that shuts to a point.
         float shut = 1 - smoothstep(.04, .34, t), arm = .50 + .12 * big; float2 z = abs(p - float2(.04, 0)) / float2(arm * (.55 + .45 * shut), arm * .62 * shut + .001); float in2 = (1 - sqrt(z.x) - sqrt(z.y)) * arm * .5, a3 = smoothstep(-w * .6, w * .9, in2) * step(.02, shut);
-        Over(o, lerp(mid, lerp(top, half3(1.62, 1.46, 1.08), holy > .5 ? .7 : .8 * smoothstep(.05, .09, in2)), smoothstep(.016, .040, in2)), a3);
+        Over(o, lerp(mid, lerp(top, white, holy > .5 ? .7 : .8 * smoothstep(.05, .09, in2)), smoothstep(.016, .040, in2)), a3);
         // The core: pressed flat against the body, gone after a moment.
-        float k = saturate(t / .30), core = (.150 + .02 * big) * sin(3.1416 * pow(k, .45)) * step(k, .999), ray = atan2(p.y, p.x + .02), torn = .62 + .38 * sin(ray * 5 + own * 9) * sin(ray * 2 + own * 4), in_ = core * torn - length((p - float2(.03, 0)) * float2(1.25, .80)), a2 = smoothstep(-w * 1.5, w * 1.5, in_) * step(.01, core) * step(look, 3.5);          // the break has only its star
-        Over(o, lerp(mid, lerp(top, half3(1.62, 1.40, .98), look < .5 || holy > .5 ? .6 : .25), smoothstep(.0, .030, in_)), a2);
+        float k = saturate(t / .30), core = (.150 + .02 * big) * sin(3.1416 * pow(k, .45)) * step(k, .999), ray = atan2(p.y, p.x + .02), torn = .62 + .38 * sin(ray * 5 + own * 9) * sin(ray * 2 + own * 4), in_ = core * torn - length((p - float2(.03, 0)) * float2(1.25, .80)), a2 = smoothstep(-w * 1.5, w * 1.5, in_) * step(.01, core) * step(.5, abs(look - 4));          // the break has only its star
+        Over(o, lerp(mid, lerp(top, white, look < .5 || holy > .5 ? .6 : .25), smoothstep(.0, .030, in_)), a2);
         // Sparks that fly on, small slivers along their way.
         float many = 3 + 3 * big + (form > 3.5 ? 2 : 0);
         for (float n = 0; n < many; n += 1)
