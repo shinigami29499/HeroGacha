@@ -7,7 +7,7 @@ Written by the main session only. Last change: 28 December 2026, about 20:00, at
 The owner, 28 December: "start wraping up for claude session. delete all un use claude session", then "some left but keep it for tmr session. now wrap all update, and close so we work on claude". Read as: tomorrow's work starts in Claude, maybe without Orca; these notes and the team notes are enough to go on from "continue".
 
 1. **1.21 (build 21) is out** (no chevrons, shorter help book, the UI writer's new texts, hero stories and Celestia's heal from before; not tried on a phone). `main` `50c55492`; all notes branches are joined except design's.
-2. **Cards:** the design lead repaints Celestia's face so that she looks a bit up. Show the owner the three cards side by side when that is done (`D:\AnimeArt\HeroGacha\work\card-style\`, `Teams/design.md`).
+2. **Cards:** shown last: `D:\AnimeArt\HeroGacha\work\card-style\three-cards-3.jpg` (`claude/design-lead-2` `722822d3`, wrapped, not pushed, not on `main`). Celestia looks up, but in the main session's view her new face looks flat and pasted on; if the owner agrees, redo her head with the whole upper body, not the face alone.
 3. **Celestia's own body and new light:** one Unity turn of about an hour, never run yet. `Teams/fight.md` on `claude/fight-lead-2` says how. Branches `claude/celestia-body` and `claude/body-and-light` exist only on this PC: keep them.
 4. **The owner's picks** below.
 
@@ -15,7 +15,7 @@ The owner, 28 December: "start wraping up for claude session. delete all un use 
 
 ## Waiting for the owner
 
-- **Cards:** yes or no to Celestia after the repaint. Lin's pose is the one the owner picked, zoomed to the common scale; Lielle is approved.
+- **Cards:** yes or no to Celestia in `three-cards-3.jpg`. Lin's pose is the one the owner picked, zoomed to the common scale; Lielle is approved.
 - **5:7 screens** (`D:\AnimeArt\HeroGacha\interface\pictures\card-5x7-screens.png`): hero page A (recommended) or B; fight faces head and shoulders (recommended) or whole card.
 - **Playground** (`playground-common-choices.png`, same folder): A (recommended), B or C; and should Idle, Heavy hit, Shot, Drag, Burn, Poison, Lightning, Low health, Threat stay?
 - **Pause menu** (`pause-menu-choices.png`): A (recommended), B or C.
