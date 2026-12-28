@@ -1,6 +1,6 @@
 # Fight team
 
-Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Last change: 29 December 2026, 01:36: **attack and defense in stacks is built on `claude/stacks`, simulator only.** Before that, 00:55: **the six bodies of the Unquiet and the lanterns are in `claude/next-125`, simulator only.** Before that: **the crushing blow, eight chapters with their own rules, and calculated sound are built on `claude/next-125`; simulator only, never run in Unity.** Before that, **Lielle's rules are built and proven in the simulator (`claude/lielle`); the feel of the fight is measured.** Before that, 22:49: **Celestia's own body waits behind one switch, `Celeste.OwnBody`, off; `claude/owner-fixes` is READY.** The longer rows of finished work: `git show 963136c0:Teams/fight.md`; the history before that: `git show 1ccd934:Teams/fight.md`.
+Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Last change: 29 December 2026: **Celestia's staff and sleeves are repaired in the simulator, 1.24 has run in Unity.** Before that, 01:36: **attack and defense in stacks is built on `claude/stacks`, simulator only.** Before that, 00:55: **the six bodies of the Unquiet and the lanterns are in `claude/next-125`, simulator only.** Before that: **the crushing blow, eight chapters with their own rules, and calculated sound are built on `claude/next-125`; simulator only, never run in Unity.** Before that, **Lielle's rules are built and proven in the simulator (`claude/lielle`); the feel of the fight is measured.** Before that, 22:49: **Celestia's own body waits behind one switch, `Celeste.OwnBody`, off; `claude/owner-fixes` is READY.** The longer rows of finished work: `git show 963136c0:Teams/fight.md`; the history before that: `git show 1ccd934:Teams/fight.md`.
 
 - **Held by:** Claude Code session 13a8a54e-5fbc-413d-a5e3-23e4b0b92053 (branch `claude/fight-lead-3-bb67d8`), since 28 December 2026, 20:07, from orca_session_id:89cba57f-d86f-4a27-baac-6b48d1243251 (wrapped up on 28 December 2026).
 - **Area:** rules, skills, bodies and motion of the heroes, camera, playground, the systems behind the screens, their checks. **Since 28 December, evening, the VFX lead owns how fire, smoke, beam, crater and ground marks look and are built**; handover: `vfx-handover.md` in the shared notes folder of the sessions. Briefs of the main session: `D:/AnimeArt/HeroGacha/work/briefs/common.md` and `fight.md` (the first one is still right about limits)
@@ -28,6 +28,22 @@ Next steps, in this order:
 5. `claude/next-join` in Unity: `progress`, `playground`, `buttons and menus`, then all of `touch`. On a phone first of all a fresh install: is a new save written?
 6. The playground as a list is built (`HudPlay.cs`, interface lead) and waits for the interface lead's Unity turn. While the switch is off, Celestia's board leaves out "Staff push" and "Walk".
 
+### Newest of all: Celestia's own body, 1.24, stacks (29 December, after 02:00)
+
+| Branch | Holds |
+| --- | --- |
+| `claude/fight-124` (`d96c8649`) | **READY for the fight part of 1.24.** Interface branch `6bb34793`, the fix of the lost target, 22 meta files. Run in Unity at `d66dca8a` (01:40 to 02:01): skills of a hero, daze, reactions, areas, run, columns, celeste, playground clean. "Buttons and menus" had 24 WRONG, all layout or words; the interface lead has the list. Not run: hits, ember, fallen |
+| `claude/celestia-staff` (`929e6e48`) | **For 1.25**, on the interface lead's `d419bd26` plus `d96c8649`: Celestia's staff and sleeves, the design lead's turned Unquiet (`d7dd3801`), Lielle's body and the repaired heads (`a346dc64`). Simulator only. `Celeste.OwnBody` is still off |
+| `claude/stacks` (`38360070`) | **For 1.26:** the stacks, now with everything of `claude/celestia-staff`; Last Ember in steps of 5; facts `stackworth, atkmost, atkleast, defmost, defleast`; no word over the head for a broken defense. Waits for the UI writer's texts and the interface lead's signs |
+
+- **Lost target** (heroes stood and threw errors for ever): a living enemy was taken away and stayed named as opponent. In the game only the playground does that (fewer dummies). 1.23 and 1.24 before `d66dca8a` have it. Check: `gone 40`.
+- **Celestia's staff, cause:** `HealerBody.Keep` took it out of her hand on purpose when she fell and laid it beside her; the check `staff` skipped those pictures. Facing left, moving the second hand also dragged the staff, which hangs on that hand's bone. Now it stays in the fist in every picture. The check measures falls, floor, body, face and flips. What is left: for a moment while she falls or gets up it cuts up to 5 cm into her body, and up to 3 cm nearer to her face than the rule wants, the margin that rule always had.
+- **Celestia's sleeves, cause:** the cut turned stiffly with the forearm, so the wide side stood out 70 degrees away from hanging down, and the rules for single points pulled against each other. Now `HealerCloth.Hang`: the wide side sinks down round the arm, the hem trails softly, on a raised arm it slides down. Check: `sleeve` (32 faults with the old rules, none now). `Tools/play_moves.py` still has the old sleeves, so Blender films show them wrong.
+- **Simulator:** `Unity.cs` now keeps every turn at length one, as the engine does; before that `staff` measured up to 2.5 cm that were not there.
+- **In the 1.25 Unity turn:** `live.sh healer`, then `build` for the new models (`refresh` alone keeps the old body); film a whole fight with her and every move close up, also falling, lying and getting up; send it to the coordinator and the design lead. If the staff holds and nothing looks broken, `OwnBody` goes on; else 1.26, and 1.25 does not wait. Also: `unquiet` (shield now on the right arm, the Eldest without its left hand), each chapter once, sound on, meta files of `Assets/Lielle` and `Assets/Unquiet`.
+- **The design lead is building a new Celestia** (hand closed round the staff, rose, halo after her new card): not built yet. When it comes, run `staff`, `sleeve` and the film again.
+- **Next for 1.26:** Lielle's prefab from `Assets/Lielle` like `Setup.Healer`, Lielle stronger (part of her cooldown back for a kill), then the rest of the list below.
+
 ### 1.24 and 1.25 (29 December, 00:20)
 
 | Branch | Holds |
@@ -48,7 +64,7 @@ Next steps, in this order:
 
 ### Attack and defense in stacks, for 1.26 (29 December, 01:36)
 
-Branch `claude/stacks` (`a556cd83`, from `claude/next-125`). Rule: `Teams/confirmed/stacks.md`; how it is built, the table of skills and all numbers: `Design/STACKS.md`; code: `Assets/Game/Stacks.cs`; check: `sim.exe stacks 6`.
+Branch `claude/stacks` (first built at `a556cd83`; newest state above). Rule: `Teams/confirmed/stacks.md`; how it is built, the table of skills and all numbers: `Design/STACKS.md`; code: `Assets/Game/Stacks.cs`; check: `sim.exe stacks 6`.
 
 - Done: one place for all stacks, nine sources moved over, `States` with `AttackUp`, `AttackDown`, `DefenseUp`, `DefenseDown`, all simulator checks clean but for the old lines of `holy` and `daze`.
 - The balance of the chapters holds. The defense break stays at 30: its number makes no difference (0, 30 and 60 measured with 96 fights each), because it catches 1 % of the damage. So Lielle must become stronger another way: first try part of her skill's cooldown back for a kill (coordinator), then a short moment untouchable after a kill, before more health.
