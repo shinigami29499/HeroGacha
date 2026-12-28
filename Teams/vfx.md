@@ -22,7 +22,7 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - Owner: "make my game 1000 more better ... better vfx"; open questions are decided by this lead. Tested and good on film: READY to the release lead without waiting for a yes.
 - The language of all effects and the ranking from worst to best: `Design/EFFECTS.md`.
 - Barrier: A, the halo behind the head in six parts (`HolyArt.Barrier`, `Sixths` in `Holy.shader`). The bud is gone.
-- Redone, seen only in the preview outside Unity: Sanctuary (seven low petals, tips at 0.95 m, one gold edge, one ring to 1.4 m), Unbroken Vow (halo and one ring), her shot and its hit (star with a tail), `Holy.Pulse` and `Holy.Blink` (same names as the stubs on `claude/celestia-next`: this branch's version wins), hit marks (a star of light at contact, light blows a little larger).
+- Redone, seen only in the preview outside Unity: Sanctuary (seven low petals, tips at 0.95 m, one gold edge, one ring to 1.4 m), Unbroken Vow (halo and one ring), her shot and its hit (star with a tail), `Holy.Pulse` and `Holy.Blink` (same names as the stubs on `claude/celestia-next`: this branch's version wins). Hit marks (a star of light at contact, light blows a little larger) are only compiled, not seen anywhere yet.
 - Preview: `bash Tools/look/run.sh halo|sanct|vow|shot|pulse|burn|steps|kick`; the last three run the real `Pyre.cs` and `Blaze.shader`.
 - **Open:** one Unity turn (film, `perf` before and after), then READY. After that the fire in the middle of the crater, once `claude/owner-fixes` is on `main`; blue shots of enemies and Lin's dome close up.
 
