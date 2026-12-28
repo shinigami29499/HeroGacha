@@ -1,5 +1,23 @@
 # The whole interface
 
+## Second round: three directions (28 December 2026, evening)
+
+The owner threw the first look out and gave a free hand with CZN as the base (`Teams/confirmed/ui.md`). The 22 older drawings below no longer count for the look; what each screen reads and calls still does. Three screens set the look: home, hero page, story chapters. **Nothing here is built. The owner picks first.**
+
+Pictures: `D:/AnimeArt/HeroGacha/interface/ui3/pictures/` (`three-directions.jpg`, then A1 to C3 at 2340 x 1080). Scripts: `Design/ui3/`, run from their copy in `D:/AnimeArt/HeroGacha/interface/ui3/`.
+
+Taken from CZN: the hero nearly full height and running off the screen, a dark home, the ways on in one group at the right, one of them much larger, numbers and level at the right of the hero page, faces down the left. Not taken: its pictures, signs, words, near-white menus, drawer, small text.
+
+All three share one idea of our own: **one place seen through time.** The plain under the great ring of the gods: whole and golden, falling, under snow, with the first green shoot, in chaos (`TIMES` in `world.js`). Each chapter is that place at its time.
+
+- **A, The Ring (my pick).** Tonight, snow, the broken ring; the hero is the only warm light. No boxes: the ways on are lights on a piece of the ring under the right thumb. In Story the ring lies along the foot, and turning it takes the whole screen to another time.
+- **B, The Colour.** The hero's card fills the screen with its colour. Black, cream and one colour, everything leaning one way, huge names, pictures inside the slabs. The loudest, and the nearest to other games with leaning black menus.
+- **C, The Hall.** The dark hall of the gods, lit by windows of coloured glass. Open is lit, locked is dark. The richest; pictures behind the lead are harder to read, and the glass must be painted once and stored.
+
+Planned motion, not shown yet: hair, fire and snow drift at rest; layers slide a little against each other when a screen opens; A turns the ring, B slides its slabs in, C lights its windows one by one.
+
+Known limits of the drawings: the heroes are my own cuts from the 720 x 1008 cards, enlarged, so they are soft; the backgrounds are drawn by code; numbers are examples. Not placed yet on the hero page: the Story tab, movement speed, the passive of the class, the way to the team places. Letters: Be Vietnam Pro (SIL Open Font License 1.1, copied from the ShinigaCim folder on this PC); it goes into `ASSETS.md` when it goes into the game.
+
 Owner, 28 December 2026, to the coordinator: "i want interface lead to go learn how to make good ui and actually make a good UI . now we start design whole thing . take chaos for example. add all ui like that, except game mode current have story mode? got it. go go amazed me".
 
 One game mode: Story. No real money anywhere. No chevron arrows anywhere. Our own look: nothing is copied from Chaos Zero Nightmare or another game. Words come from the UI writer, story text from the story lead. Game rules that are not decided are stand-ins, marked in the drawings with a dotted underline and listed below.

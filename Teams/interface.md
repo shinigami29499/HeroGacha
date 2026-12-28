@@ -14,6 +14,10 @@ Where it is kept: the study and the screen map in `Design/UI.md`, the drawing sc
 
 State: study written; all 22 screens drawn and their paths sent to the coordinator with the rules the owner has to decide and the art the design lead has to make (both at the end of `Design/UI.md`); title and home written in code. Next: heroes and hero page with the 5:7 cards, settings, records, then Story (chapters, stages, team, results). Screens that need rules wait.
 
+### First: the new look (28 December 2026, 21:45)
+
+The owner wants the look designed again from CZN with a free hand (`Teams/confirmed/ui.md`). Three directions of home, hero page and story chapters are drawn, see "Second round" in `Design/UI.md`; sheet: `D:/AnimeArt/HeroGacha/interface/ui3/pictures/three-directions.jpg`. **Waiting for the owner's pick.** Then: those three screens in the picked look on `claude/interface-screens`, keeping their wiring, then the others. No Unity turn for the old look. Asked from the design lead, no answer yet: large cut-outs of the heroes, painted backgrounds.
+
 ### Now (28 December 2026, evening)
 
 The coordinator took the three picks (the owner told it not to ask): pause menu A, playground A with Idle, Heavy hit, Shot, Drag, Burn, Poison, Lightning, Low health and Threat kept, 5:7 screens hero page A and fight faces head and shoulders. No workers are open.
