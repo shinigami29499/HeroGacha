@@ -30,6 +30,7 @@ Waiting for the owner, nothing to do before: attacks of the knight and the assas
 
 ## Decisions that hold
 
+- **Player text is not ours to reword** (owner, 28 December 2026): the words of the interface lead (tooltips, help) and of the story lead (story) are final and go into the game unchanged. If a change of ours makes a text wrong or needs a new one, the interface lead writes it; we put in exactly what they send.
 - Owner, 28 December: "not ask for obvious and to do when confident that it suit my style best, for now I dont want to baby sit too much". Decide, and name it in READY. Judge every ask first (CLAUDE.md).
 - Performance: never less smooth, no lower frame rate in a fight, nothing may look or play differently. A gain that costs looks is listed, not taken. One change at a time, each with its number. No battery figure without a phone (none was ever connected).
 - The hair job (first Burst job of the game) is out with 1.13; its proof: `perf fight sway`, furthest .89 mm from the old code, rounding. The performance job of the owner is done.
