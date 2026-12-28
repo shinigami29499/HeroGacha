@@ -1,6 +1,6 @@
 # Fight team
 
-Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Last change: 28 December 2026, 22:10: **Celestia's cape, her smaller Sanctuary and the pushes after her vow are built, not seen in Unity yet.** The longer rows of finished work: `git show 963136c0:Teams/fight.md`; the history before that: `git show 1ccd934:Teams/fight.md`.
+Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Last change: 28 December 2026, 22:15: **Celestia's cape, her smaller Sanctuary and the pushes after her vow are built, not seen in Unity yet.** The longer rows of finished work: `git show 963136c0:Teams/fight.md`; the history before that: `git show 1ccd934:Teams/fight.md`.
 
 - **Held by:** Claude Code session 13a8a54e-5fbc-413d-a5e3-23e4b0b92053 (branch `claude/fight-lead-3-bb67d8`), since 28 December 2026, 20:07, from orca_session_id:89cba57f-d86f-4a27-baac-6b48d1243251 (wrapped up on 28 December 2026).
 - **Area:** rules, skills, bodies and motion of the heroes, camera, playground, the systems behind the screens, their checks. **Since 28 December, evening, the VFX lead owns how fire, smoke, beam, crater and ground marks look and are built**; handover: `vfx-handover.md` in the shared notes folder of the sessions. Briefs of the main session: `D:/AnimeArt/HeroGacha/work/briefs/common.md` and `fight.md` (the first one is still right about limits)
@@ -12,18 +12,18 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 
 | Branch | Holds |
 | --- | --- |
-| `claude/owner-fixes` (`4d53ccf9`) | **goes out first:** the staff stays in Celestia's closed hand and falls with her, Lin's guard at the face like the owner's picture, rays instead of chevron arrows in the ground marks, dark outlines and hard colour steps on the crater, the new heal beam. **Without** the soft fire, which the owner turned down. After the refresh her body has to be made with `live.sh healer` |
-| `claude/celestia-next` (`fe70266b`, on `4d53ccf9` of `claude/owner-fixes`) | three wishes of the owner, passes in the simulator, **not seen in Unity**: the cape on her shoulders swings, Sanctuary as small as Lin's dome, Unbroken Vow with a jump to a safe place and three pushes. Numbers: `Design/celeste/CELESTE.md`, constants in `Celeste.cs`. Goes out after `claude/owner-fixes` |
-| `claude/next-join` (`640d4ee3`) | everything above plus the saved progress plus the playground and the home screens of the interface lead. Compiles, passes in the simulator, not run in Unity. The interface lead writes the new screens on it |
+| `claude/owner-fixes` (`3022137b`) | **goes out first:** the staff stays in Celestia's closed hand and falls with her, Lin's guard at the face like the owner's picture, rays instead of chevron arrows in the ground marks, dark outlines and hard colour steps on the crater, the new heal beam. **Without** the soft fire, which the owner turned down. After the refresh her body has to be made with `live.sh healer` |
+| `claude/celestia-next` (`46af6149`, holds `claude/owner-fixes`) | three wishes of the owner, passes in the simulator, **not seen in Unity**: the cape on her shoulders swings, Sanctuary as small as Lin's dome, Unbroken Vow with a jump to a safe place and three pushes. Numbers: `Design/celeste/CELESTE.md`, constants in `Celeste.cs`. Goes out after `claude/owner-fixes` |
+| `claude/next-join` (`567820cc`: also `main` 1.22, the new screens up to `889e566f`, `claude/celestia-next` and the grey body `Assets/Base`) | everything above plus the saved progress plus the playground and the home screens of the interface lead. Compiles, passes in the simulator, not run in Unity. The interface lead writes the new screens on it |
 | `claude/progress-checked` (`ca29cfd3`) | saved progress, coins, levels, draws, chapters, missions, mail, shop, daily gift; checked by a second worker, who found and fixed seven faults. How to use it: `progress-contract-answer.md` in the shared notes folder of the sessions |
 | `claude/fight-lead-3-bb67d8` | this note and the helper scripts, nothing of the game |
 
 Next steps, in this order:
 
-1. The design lead's judgement, then READY for `claude/owner-fixes`.
+1. **One short film of Lin's guard, then READY for `claude/owner-fixes`.** The design lead approved all of it (28 December, 22:07) but wanted the near fist forward, off her mouth. That is done and measured in the simulator, not seen in Unity. It joins `main` 1.22 without a conflict.
 2. `claude/celestia-next` in Unity (after the release lead and the interface lead): refresh, `live.sh healer`, films of the cape while she walks, turns, stops and casts, to both sides, of the vow and of Sanctuary; parts `celeste, areas, playground, daze, reactions, skills of a hero, buttons and menus`. Then the UI writer gets the numbers for the new tooltips of Sanctuary and Unbroken Vow.
 3. **A new export of Celestia** from the design lead (asked 28 December, 21:55): cape with 2 rows of bones (now 1; with 3 it folds on itself), a staff head about 1.3 times as big. The head cannot be scaled alone in the game, the whole staff hangs on one bone. With it `OffHead` (now .272) and `HeadAt` (.51) in `HealerBody.cs` and the same two in `Tools/play_moves.py` must grow, for 1.3 to about .301 and .539; then `staff` and `celeste` again.
-4. `Assets/Base` from the design lead, then `Setup.Common()` for the plain model of the playground (never run yet).
+4. The grey body in Unity: on `claude/next-join` refresh, `live.sh common`, film it in the playground, commit the meta files of `Assets/Base`. With the new export of Celestia also look at her raised sleeve in "third light" at .70 and .75: a long cone that swallows the hand (design lead).
 5. `claude/next-join` in Unity: `progress`, `playground`, `buttons and menus`, then all of `touch`. On a phone first of all a fresh install: is a new save written?
 
 ### `claude/celestia-next`, what was found (28 December, 22:05)
