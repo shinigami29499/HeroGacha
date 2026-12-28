@@ -14,45 +14,17 @@ Agreed by the story lead, 28 December 2026.
 | Ultimate | **Parting Smile** | She leaves the one she fights and comes to the weakest. The smile that never fades is the last they see |
 | Passive of the class | **Gathering Tide** | Every hit that is not critical lets it rise, and the critical hit is the wave that breaks |
 
-## For `Kit.cs`
+## In the code
 
-`about`: "Slips behind her target and strikes where it is weak."
+Her five texts stand in `Kit.cs` and the three words in `Glossary.cs`, written against the fight lead's rules (`HeroLielle.cs`, `Wounds.cs`, `a7e5c309`). Change them there from now on.
 
-```
-S("Like Water", "Passive", …, "[n:@evade%] [evade:evade] chance.\n[on:After an evade:] [n:+@waterhaste%] [speed:attack speed] and [n:+@waterpace%] movement speed for [n:@watertime s].\n[on:Every @bleedevery basic hits:] add [n:@hitbleed] [bleed:bleed stack]."),
-S("Silent Current", "Skill", …, "Dash through the target and hit a [point:weak point] from behind: [n:@current damage].\n[silence:Silence] for [n:@silencetime s] and add [n:@currentbleed] [bleed:bleed stack].\n[on:During the dash:] [evade:evade] every hit."),
-S("Broken Trust", "Passive", …, "[on:Basic hit on an enemy with @trustneeds bleed stacks:] use up the stacks for a [crit:critical hit] of [n:@trust damage].\n[break:Break defense] for [n:@breaktime s]: [n:-@breakcut%] defense."),
-S("Parting Smile", "Ultimate", …, "Leave the current fight and appear beside the enemy with the [weak:lowest health].\n[n:@smile damage] and [n:@smilebleed] [bleed:bleed stack].\n[on:Against a ranged enemy:] always a [crit:critical hit]."),
-Own = S("Gathering Tide", "Assassin passive", …, "[n:@often%] chance of a [crit:critical hit].\n[on:On a hit that is not critical:] [n:+@tide%] critical damage for the next hits.\n[on:On a critical hit:] lose this bonus.")
-```
-
-`…` is the picture, the design lead's.
-
-## Numbers for `Glossary.Fact`
-
-| Name | What | Value to begin with |
-|---|---|---|
-| `evade` | is there; the class's 25 plus hers | 50 |
-| `often` | is there; 15 plus the passive's 10 | 25 |
-| `waterhaste`, `waterpace`, `watertime` | after an evade | 20, 20, 4 |
-| `bleedevery`, `hitbleed` | every second basic hit, one stack | 2, 1 |
-| `current`, `silencetime`, `currentbleed` | the skill; `current` with the critical in it, as `point` has it | …, 2, 1 |
-| `trustneeds`, `trust`, `breakcut`, `breaktime` | passive 2; `trust` is her strongest basic hit with the critical in it | 3, …, 50, 4 |
-| `smile`, `smilebleed` | the ultimate; `smile` without a critical | …, 1 |
-| `tide` | critical damage for each hit that is not critical | 2.5 |
-| `bleed`, `bleedlasts`, `bleedmost` | one stack each second, how long, how many | 2, 5, 5 |
+**Only once a player can play her:** the lines below for the help and the playground, and the longer explanations of Cleanse, Critical hit and Less damage taken. Until then no player can meet bleed, silence or defense break, and what the game does not have is not written.
 
 ## New explained words, for `Glossary.cs`
 
-```
-E("bleed", "Bleed", "fangs", Texts.Red, "Take damage every second for each bleed stack. A new stack restarts the time of all."),
-E("silence", "Silence", "taunt", Event, "Unable to use the skill or the ultimate."),
-E("break", "Defense break", "guard", Event, "Have less defense, so hits deal more damage."),
-```
+The marks are `bleed`, `silence` and `rend` (defense break).
 
-Bleed stands after `poison`, silence after `mini`, defense break after `weaken`. The signs are stand-ins out of the sheet that is there; the design lead may draw better ones.
-
-- `cleanse` becomes: "Remove [burn:burn], [bleed:bleed], [stun:stun], [silence:silence], [weaken:weaken] and [break:defense break]."
+- `cleanse` becomes: "Remove [burn:burn], [bleed:bleed], [stun:stun], [silence:silence], [weaken:weaken] and [rend:defense break]."
 - `crit` becomes: "A hit with extra damage. [burn:Burn] and [bleed:bleed] are never critical."
 - `less` becomes: "Take less damage from hits. [burn:Burn] and [bleed:bleed] stay the same."
 
@@ -66,7 +38,7 @@ Words over the heads (`Texts.cs`): `Silence = "Silence"`, `Break = "Defense brea
 + Lasts: [n:@bleedlasts s]
 + Again after: at once
 + From: skills
-= Each stack: [n:@bleed damage/sec].
+= Each stack: [n:@bleedhurts damage/sec].
 = At most [n:@bleedmost] stacks.
 = A new stack restarts the time of all.
 = Defense and [less:less damage taken] do not lower it.
@@ -75,7 +47,7 @@ Words over the heads (`Texts.cs`): `Silence = "Silence"`, `Break = "Defense brea
 
 ## Silence | taunt
 ^ mark:Silence
-+ Lasts: [n:@silencetime s]
++ Lasts: [n:@silencelasts s]
 + Again after: at once
 + From: skills
 = Unable to use the skill or the [ultimate:ultimate].
@@ -85,7 +57,7 @@ Words over the heads (`Texts.cs`): `Silence = "Silence"`, `Break = "Defense brea
 
 ## Defense break | guard
 ^ mark:Break
-+ Lasts: [n:@breaktime s]
++ Lasts: [n:@breaklasts s]
 + Again after: at once
 + From: skills
 = [n:-@breakcut%] defense, so hits deal more damage.
@@ -113,12 +85,10 @@ Everyone | Defense break | Lose half of the defense for a while.
 
 Name panel: "Slips behind an enemy, makes it bleed, then breaks its defense." Class line under her name: Water assassin.
 
-## What the rules leave open, and how the texts read it
+## How the code decided the open points
 
-The texts above say the left side. If the code does the other thing, tell the UI writer.
-
-1. **"Every second attack" is every second basic hit,** the way Lin's burn counts, not every second pair of hits.
-2. **Passive 2 answers a basic hit only,** not the skill or the ultimate: the rules speak of "her attack range".
-3. **The dash of the skill is an evade,** so Like Water starts when a hit was evaded in it. The owner's word is "evade all attack when dash".
-4. **Cleanse also takes off the defense break.** It takes off every other bad state, and an exception would need a sentence of its own.
-5. **"At most 5" is hardly ever seen:** her own basic hit uses the stacks up at 3. So no skill text names the 5, only the help.
+1. Every second basic hit adds a bleed.
+2. Any hit of hers uses up 3 stacks, the skill and the ultimate too. The text says "on a hit".
+3. In the dash of the skill she is invulnerable; that is no evade and does not start Like Water. The text says "invulnerable".
+4. Cleanse also takes off bleed, silence and defense break.
+5. Her skill reaches 6 m, her ultimate the whole field.
