@@ -31,7 +31,19 @@ public partial class Fighter
         else if (stun > 0) { goal = HealerMoves.Calm[Dizzy ? "lean" : "shrink"]; if (hurting < .13f) speed = 45; }
         else if (current == "win") { goal = Pose.Mix(calm, HealerMoves.Calm["lift"], .75f); speed = 6; }
         var v = poser.Along(Going) * poser.Leg; var next = gliding.Step(goal, stun > 0 ? Vector2.zero : new Vector2(v.x, v.z), poser.Leg, dt);
-        if (dt > 0) pose = speed > 900 ? next : Pose.Mix(pose, next, 1 - Mathf.Exp(-speed * dt)); posed = 1; dropped = 0; poser.Apply(pose, 1, lift); hers.Lay(pose); mine = pose; mineAt = Time.frameCount;
+        if (dt > 0) pose = speed > 900 ? next : Pose.Mix(pose, next, 1 - Mathf.Exp(-speed * dt)); posed = 1; dropped = 0; var seen = Upright(pose, dt); poser.Apply(seen, 1, lift); hers.Lay(seen); mine = pose; mineAt = Time.frameCount;
+    }
+    const float Against = .65f, Most = .13f;          // how much of the slant is taken back, in parts; how far she leans for it at most: metres to a metre of height
+    float against;
+    /// <summary>How far she leans against the slant now, along her way, metres to a metre of height.</summary>
+    public float Leans { get; private set; }
+    /// <summary>The camera looks down from near by: towards the edges of the picture whatever is upright leans outwards, and in her long robe she then looks as if she sat. She leans a few degrees against it, over feet that stay where they are.</summary>
+    Pose Upright(Pose p, float dt)
+    {
+        var cam = Camera.main; float goal = 0;
+        if (cam) { var eye = cam.transform; var to = transform.position - eye.position; float deep = Vector3.Dot(to, eye.forward); if (deep > 4) goal = Mathf.Clamp(Against * Vector3.Dot(to, eye.right) * eye.forward.y / deep, -Most, Most) * (1 - FollowCam.Closeup); }
+        against = Mathf.Lerp(against, goal, 1 - Mathf.Exp(-6 * dt)); float by = cam ? against * Vector3.Dot(transform.forward, cam.transform.right) : 0; Leans = by; if (Mathf.Abs(by) < .002f) return p;
+        var q = Pose.Mix(p, p, 0); float tips = Mathf.Atan(by) * Mathf.Rad2Deg; q.hip.x += by; q.pelvis += tips; q.chest += tips; q.staff.x += by * q.staff.y; return q;
     }
     Pose mine; int mineAt = -9;          // her pose in the picture before
 
