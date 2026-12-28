@@ -80,7 +80,7 @@ public partial class Foe
     {
         landed_ = true; Crushed++; var at = Flat(transform.position); Areas.Hit(ring_); Fx.Heavy(at, RingWide); Sound.Play(Tones.Kind.Slam); Sound.Shiver(80, 200); bool took = false; float share = Giant ? CrushGiant : CrushPart;
         foreach (var h in Hero.Team.ToArray()) if (h.Alive && Flat(h.transform.position - at).magnitude < RingWide && h.Crushed_(this, share)) { took = true; CrushedHeroes++; }
-        if (Trial.Now.eater) { Trial.Swallowed++; if (Giant) { if (Trial.Swallowed <= SwallowMost) Lanterns.Swallow(Lanterns.Flame(SwallowMost - Trial.Swallowed), transform); Feed(1); } }
+        if (Trial.Now.eater) { Trial.Swallowed++; if (Trial.Swallowed <= SwallowMost) FollowCam.Include(Trial.Light, 1.2f); if (Giant) { if (Trial.Swallowed <= SwallowMost) Lanterns.Swallow(Lanterns.Flame(SwallowMost - Trial.Swallowed), transform); Feed(1); } }
     }
     /// <summary>The Lantern Eater grows with so many lights. Only the first SwallowMost count.</summary>
     public void Feed(int lights)
