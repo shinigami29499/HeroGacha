@@ -95,6 +95,8 @@ Only the release lead merges game code into `main` and pushes. The Unity window 
   - a. It has had no task for one active working day (a day with agent work on the project) and none is planned.
   - b. Its area is finished or fits inside another lead's.
   - c. Resuming it costs more than starting fresh from a short handoff: at a milestone its history is over about 150k tokens (input, cache read and cache write of its last reply, in its transcript under `~/.claude/projects/`). The number is an estimate; a fresh lead starts near 50k.
+- **The version that goes out next comes first.** A lead with an open part in it does that part before anything for a later version (29 December 2026: 1.24 waited while its fix lay behind work for 1.26).
+- **One owner for every open job.** Work that the owner turned down or that failed gets a lead by name the same hour, in STATE.md, "Now" (Celestia's own body lay a day without one).
 - Never retire a lead with unfinished or unchecked work: finish it or give it to another first.
 - To retire: the lead writes a short handoff into its team note (decisions, conventions, open points, key files), the reason is written down there, and the session is not used again. Its history is not deleted.
 - For c, a fresh lead starts from the handoff. For a and b, a new lead is made only when real work needs one.
@@ -178,19 +180,25 @@ Find the tiers in the tool's own model list, never from memory, and take the new
 
 | Who | Pro, Team Standard | Max (5x or 20x), Team Premium |
 | --- | --- | --- |
-| Main session | Middle, medium | Middle, high |
-| Fight team lead: joins the most code, faults there break fights | Middle, high | Strong, high |
-| Other team leads | Middle, medium | Middle, high |
-| Release lead | Middle, medium | Middle, high |
+| Main session: reads short requests right, decides, passes on | Middle, medium | Strong, medium |
+| Fight team lead: a fault breaks fights | Middle, high | Strong, high |
+| Motion lead: hard code, turned down before | Middle, high | Strong, high |
+| VFX lead, design team lead: the owner's eye judges, hard to get right | Middle, medium | Strong, high |
+| Story team lead: the most important part of the game | Middle, medium | Strong, high |
+| Interface team lead: screens are drawn first and checks exist | Middle, medium | Strong, medium |
+| UI writer lead: short texts with written rules | Middle, medium | Middle, high |
+| Release lead: fixed steps with checks | Middle, medium | Middle, high |
 | Worker: texts, renames, searches, a small fix with a clear check | Middle, low | Middle, low |
 | Worker: a usual task | Middle, medium | Middle, medium |
 | Worker: hard code | Middle, high | Middle, high |
+
+The column for Max was set anew on 29 December 2026 (owner: "retrace model effect even this one coor / set it to their correct model suggestion"). Before that nearly every session ran on Strong, high, whatever its work. **The main session looks at model and effort of every session when it starts one and when a version is out,** and sets them back to this table.
 
 On Pro, Strong is only for one job that a lead failed twice, then it goes back. Light only if the owner allows it for that tool. Never above high.
 
 For a new task ask four things: what does a mistake cost, would a check catch it, how unclear is it, how much must be held in mind at once. Raise the effort one step before raising the tier. If facts are missing, neither helps: give the files and notes.
 
-- Strong is the most a lead may get, and only the main session gives it. A lead that fails twice at the same problem gets it for that job and goes back afterwards. Workers never get it.
+- Strong is the most a lead may get, and only the main session gives it. A lead on Middle that fails twice at the same problem gets it for that job and goes back afterwards. Workers never get it.
 - Nothing above high effort, and no mode that starts its own helpers.
 - A long history costs more with every turn: when the notes are true, a fresh session is cheaper. Keep a session on one model for its whole task.
 - Workers and running leads: "Account and usage". A job of a few minutes the lead does itself.

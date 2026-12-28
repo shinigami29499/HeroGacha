@@ -1,8 +1,31 @@
 # State of the work
 
-Written by the main session only (the coordinator). Last change: 28 December 2026, about 20:15, picked up in Claude. **At work: the fight, design and interface leads.** How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
+Written by the main session only (the coordinator). Last change: 29 December 2026, 02:15. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
 
-## The big push (28 December, 23:15): read this first
+## Now (29 December, 02:15): read this first, it beats everything older below
+
+| Version | What is in it | Where it stands |
+| --- | --- | --- |
+| 1.23 | cards, face cards in the fight, .exe | out; not tried on a phone |
+| **1.24** | playground list, skill pages, new fire, targeting fix, fight fixes | fight lead's part done (`d96c8649`), interface lead's Unity turn (`7121c694` joined), then the release lead builds and ships |
+| 1.25 | story scenes, eight chapters, crushing blow, the Unquiet, sound, clean-up, number colours, Lin's fire that covers hands and feet, Celestia's own body if good | `claude/next-125`; after 1.24: VFX lead's turn, then the motion lead's |
+| after 1.25 | the new look, moving cards of Celestia and Lielle, titles, gradients | `claude/interface-look` |
+| 1.26 | Lielle to play, recruiting, stacks | `claude/interface-126`, `claude/stacks`, `claude/lielle` |
+| 1.27 | Evamor | order settled, drawing next |
+
+| Lead | Now | Next |
+| --- | --- | --- |
+| Fight | hands motion over | stacks, Lielle stands longer, rules of Evamor |
+| Motion (new) | takes over; Celestia's staff and sleeves | Lielle's moves, Evamor's plan |
+| VFX | Lin's covering fire | Unity turn for 1.25, Fire Dome as a shell of fire, slashes |
+| Design | Celestia's grip; three versions of Lin's card | Evamor's sheet, Lielle's body, skill pictures (Celestia first) |
+| Interface | 1.24 in Unity | numbers and bars for 1.25, the new look |
+| UI writer, Story | idle, all delivered | texts of Evamor's skills; whatever changes |
+| Release | waits for 1.24 | build, ship, clean-up test |
+
+**Waits for the owner's eye:** Lin's three cards, Evamor's sheet, Celestia's fight film, before and after of the new look. **Only the owner can do:** try a version on the phone.
+
+## The big push (28 December, 23:15), older than "Now"
 
 The owner is away, wants the whole game far better (speed, gameplay, mechanics, text, interface, one art style, effects) and no questions: CLAUDE.md, first rule. Each lead has its program by message:
 
@@ -175,10 +198,8 @@ Picks taken by the coordinator on 28 December, each open to a "no": hero page A 
 ## Sessions
 
 - **Coordinator** (the main session): this Claude session, `local_185ab84c-8d69-403f-807b-77fc9a211ecd`. The owner, 28 December: "Create 1 coordinator: then continue", then "sry . u are the cooridiantor". Its name: "Claude: Hero Gacha" (owner: "Rename: Claude: Game name").
-- **Fight lead:** "Claude: Hero Gacha · Fight lead", `local_f7fcbbfb-7911-4f4e-953b-feddba4bcc00`, Opus 5.6 high, holds the Unity window.
-- **Design lead:** `local_d1c99d02-0c4f-4aeb-831d-ad94483e939d`.
-- **Interface lead:** `local_e412d9c7-48c9-4f76-b998-13e12002f268`.
-- With no release lead at work, the coordinator keeps the order of the Unity window: fight, then interface.
+- Fight lead `local_f7fcbbfb-7911-4f4e-953b-feddba4bcc00` · Motion lead `local_f4dca1bd-3a27-4a38-ac4f-27ef25ab4a2a` · VFX lead `local_f29e9944-edd0-4c55-aae5-778284a10a73` · Design lead `local_d1c99d02-0c4f-4aeb-831d-ad94483e939d` · Interface lead `local_e412d9c7-48c9-4f76-b998-13e12002f268` · UI writer lead `local_acb6078a-9ba0-4d93-8b87-acacdfec79f5` · Story lead `local_c3c6f9b7-cc19-47f2-90b3-bd4905588a8c` · Release lead `local_68eb75f7-6266-43aa-8d40-6ee978bf55e4`.
+- The release lead keeps the order of the Unity window.
 - The owner, 28 December: "also next time I dont want orca to create session all overthe place like that. at least group them up in 1 workspace". Rule in WORKING.md, "In Orca". The caveman plugin is off for the whole project so that one workspace serves the writers too (told to the owner, no objection).
 - Kept for tomorrow, all wrapped up: main `7f390958`, release `9143f8c0`, interface `b41847e2`, design `45518e5c`, fight `89cba57f`, story `e5c12b98`, UI writer `854a1fdf` (Orca ids). Reopen one by message, or start a fresh one from its team note.
 - The Orca project is named "Orca - HeroGacha". The Claude app takes its group name from the folder and has no rename that we found.
@@ -190,7 +211,7 @@ Picks taken by the coordinator on 28 December, each open to a "no": hero page A 
 
 ## Models now
 
-Tiers: [WORKING.md](WORKING.md), "Agent budget". Checked 28 December 2026, account **Team Premium** (take the Max column). Fight lead Opus 5.6 high, other leads and main Sonnet 5.6 high.
+Tiers: [WORKING.md](WORKING.md), "Agent budget". Checked 28 December 2026, account **Team Premium** (take the Max column). Set on 29 December, 02:10, after the table there: **Opus 5.6 high:** fight, motion, VFX, design, story. **Opus 5.6 medium:** coordinator, interface. **Sonnet 5.6 high:** UI writer, release.
 
 | Tool | Strong | Middle | Light |
 | --- | --- | --- | --- |
@@ -199,14 +220,16 @@ Tiers: [WORKING.md](WORKING.md), "Agent budget". Checked 28 December 2026, accou
 
 ## Teams
 
-| Team | Branch | Where it stands |
-| --- | --- | --- |
-| Design | `claude/design-lead-3` (from `-2`) | at work: cards, plain model, sleeve and staff physics; card videos on hold |
-| Fight | `claude/fight-lead-3-bb67d8` | at work: Unity turn |
-| Interface | `claude/interface-lead-3` | at work: pause menu, legend, playground, 5:7 screens |
-| UI writer | `claude/ui-writer` (joined) | not running; owns every interface word and patch note (`Teams/words.md`) |
-| Story | `claude/story-lead` | not running; plot holes wait; next: check the new name |
-| Release | `claude/release-lead-2` | not running; starts on the first READY |
+| Team | Branch of its notes |
+| --- | --- |
+| Fight | `claude/fight-lead-3-bb67d8` |
+| Motion | `claude/motion-lead-0f59e7` |
+| VFX | `claude/priceless-euclid-1872bc` |
+| Design | `claude/design-lead-3-396d51` |
+| Interface | `claude/interface-lead-3-dd015b` |
+| UI writer | `claude/ui-writer-2-3c9048`, `claude/words-126` |
+| Story | `claude/story-lead-2-d89135` |
+| Release | `claude/release-lead-3` |
 
 Team notes are `Teams/<team>.md`, newest on the team's branch.
 
