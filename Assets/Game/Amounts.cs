@@ -23,7 +23,7 @@ public static class Amounts
 
     // Story: the chapters, the rounds of the fight after the first one and after every other one; every so many rounds a giant comes (in the endless fight too).
     public const int Chapters = 8, FirstFight = 3, StoryFight = 5, GiantEvery = 5;
-    public const int RoundCoins = 50, GiantBooks = 1, GiantGems = 10;
+    public const int RoundCoins = 50, GiantBooks = 1, GiantFirst = 3, GiantGems = 10;          // GiantBooks: every win over a giant; GiantFirst: the first one instead, enough to raise three heroes by a level for each chapter
 
     /// <summary>A day begins at this hour of local time.</summary>
     public const int DayStarts = 4;

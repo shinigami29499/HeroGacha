@@ -80,7 +80,7 @@ public partial class Hud
         var size = ((RectTransform)pages).rect.size; var k = Kit.Of(Progress.HomeHero);
         // What waits for the player: a small orange square on its tile.
         bool mail = false, task = false; foreach (var l in Progress.Mail) mail |= !l.taken; if (Drawing) foreach (var m in Progress.Missions) task |= Due(m);
-        bool ticket = Drawing && Progress.Tickets > 0, gift = Drawing && Progress.GiftReady; string state = $"{k.hero} {Progress.Level(Progress.HomeHero)} {Progress.Coins} {Progress.Gems} {Progress.Tickets} {Progress.Books} {Arena.Best} {picking} {mail} {task} {ticket} {gift} {Progress.Problem}";
+        bool ticket = Drawing && Progress.Tickets > 0, gift = Drawing && Progress.GiftReady; string state = $"{k.hero} {Progress.Level(Progress.HomeHero)} {Progress.Coins} {Progress.Gems} {Progress.Tickets} {Progress.Books} {picking} {mail} {task} {ticket} {gift} {Progress.Problem}";
         var want = (size, state); if (home && homeBuilt == want) { newsDot.enabled = Notes.New != null; return; } homeBuilt = want; Forget("home", ref home);
         var r = Whole(pages, "Home"); home = r; var ground = Draw(Whole(r, "Ground"), page, new Rect(0, 0, 1, 1), Color.white); ground.raycastTarget = true; grounds.Add(ground);
         // The hero who stands here, as on the page of the hero; a tap opens that page.
@@ -113,17 +113,15 @@ public partial class Hud
         const float bw = 960, gap = 20, t = (bw - 2 * gap) / 3, th = 315; var block = Box(r, new Vector2(1, 0), -right, 40, bw, 820, new Vector2(1, 0)); block.localScale = Vector3.one * scale;
         RectTransform Way(int i, string sign, bool menu, string name, string note, string place, Action act)
         {
-            // Three above; below three as well, or two wide ones as long as the draws are hidden.
-            float bt = i > 2 && !Drawing ? (bw - gap) / 2 : t; var b = Tile(block, i % 3 * (bt + gap), i / 3 * (th + gap), bt, th, place, Color.white, act); var s = At(b, 34, 44, 108, 108); if (menu) MenuSign(s, sign, Fire); else Sign(s, sign, Fire);
+            // Three in a row, or two wide ones as long as the draws are hidden.
+            int row = Drawing ? 3 : 2; float bt = Drawing ? t : (bw - gap) / 2; var b = Tile(block, i % row * (bt + gap), i / row * (th + gap), bt, th, place, Color.white, act); var s = At(b, 34, 44, 108, 108); if (menu) MenuSign(s, sign, Fire); else Sign(s, sign, Fire);
             Word(At(b, 30, note == "" ? 220 : 188, bt - 40, 60), name, (int)Mathf.Min(44, 44 * (bt - 44) / Wide(name, 44)), Ink, thick: true, dark: false); if (note != "") Word(At(b, 30, 248, bt - 40, 40), note, 28, Lead, dark: false); return b;
         }
         int many = 0; foreach (var j in Everybody()) if (Progress.Owns(j)) many++;
         Way(0, "heroes", false, "Heroes", many == 1 ? "1 hero" : $"{many} heroes", "homeheroes", () => Open("heroes")); Way(1, "melee", false, "Team", Said("team.note"), "hometeam", () => Open("team"));
         Way(Drawing ? 3 : 2, "bag", true, Said("items"), "", "homeitems", () => Go("items"));
         if (Drawing) { var draw = Way(2, "cards", true, Said("recruit"), "", "homerecruit", () => Go("recruit")); if (ticket) Waits_(draw, t - 20, -10); var shop = Way(4, "shop", true, Said("shop"), "", "homeshop", () => Go("shop")); if (gift) Waits_(shop, t - 20, -10); }
-        // The fights of the story end after their rounds: the endless fight has its own tile.
-        else Way(3, "flag", true, "Endless fight", Arena.Best > 0 ? Said("end.best", Arena.Best) : "", "homeendless", () => { StoryRun.Quit(); Again(); });
-        Way(Drawing ? 5 : 4, "fist", false, "Playground", "Try a hero", "homeplayground", () => { toHome = true; skillBack = null; Try(Playground.Who); });
+        Way(Drawing ? 5 : 3, "fist", false, "Playground", "Try a hero", "homeplayground", () => { toHome = true; skillBack = null; Try(Playground.Who); });
 
         marked = mail ? "homemail" : task ? "homemissions" : ticket ? "homerecruit" : gift ? "homeshop" : null;
         Orange(block, bw - MainW, 820 - MainH, true, "homeplay", "Story", () => Open("chapters"), "book", true);
