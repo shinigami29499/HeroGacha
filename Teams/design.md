@@ -11,7 +11,7 @@ Lead: Design team lead. Area: card and character art, 3D models, their moves and
 | Task | Where | Status | Next step |
 | --- | --- | --- | --- |
 | Lin's and Lielle's still cards | `Assets/Art/lin/card.png`, `Assets/Art/lielle/card.png`, cuts in `Tools/cards.py` | in the project at 5:7 (668 x 936), handed to the interface lead; screen copies, not full size; not seen in Unity | interface lead builds the 5:7 screens; full-size files when Flow can be reached |
-| Celestia's card redo | mask and job `work/card-style/lookup/upper.py` | **on hold**: the owner is considering a new look for her (28 December). Do not paint her and change nothing of her design | wait for the owner |
+| Celestia's card redo | `Design/cards/now/celestia.jpg`, `D:/AnimeArt/HeroGacha/work/card-style/round-7-celestia.png` | hold lifted; drawn anew as one picture in Flow, same design; screen copy; **waits for the owner's eye** | on a yes: full-size file (a download, needs the owner's yes), then into the game like Lin's (`Tools/cards.py`, `Assets/Art/celeste/card.png`) |
 | Grey base body for the playground (drawing A picked) | `Tools/make_base.py` (committed `107e673f`, not run) | waits for `heavy.lock` | `blender -b --factory-startup -P Tools/make_base.py -- Assets/Design/Hero.fbx Assets/Base <pictures folder>`; code is the interface lead's (proposed split sent) |
 | Sleeves and staff | `Design/celeste/PHYSICS.md` | research done, nothing built | after the fight lead's Celestia body is in: sleeve drape first, then staff inertia |
 
