@@ -76,6 +76,13 @@ public partial class Hud
     /// <summary>Only for checks: moves the list of this name, 0 its top, 1 its end. Returns how far it can be moved.</summary>
     public static float Scroll(string name, float share) { if (!one.places.TryGetValue(name, out var r) || !r || !r.TryGetComponent(out ScrollRect push)) return 0; push.velocity = Vector2.zero; push.verticalNormalizedPosition = 1 - share; return push.content.rect.height - push.viewport.rect.height; }
 
+    /// <summary>A thin mark at the right edge of a list that is longer than its view: how much there is, and where one is. It only shows, the list is pushed anywhere.</summary>
+    void Thumb(ScrollRect push, float x, float inset, Color c)
+    {
+        var view = push.viewport; float high = view.sizeDelta.y; if (push.content.sizeDelta.y <= high + 1) return;
+        var way = At(view, x, inset, 5, high - 2 * inset); Flat(way, A(c, .25f)).Round(2); var grip = Whole(way, "Grip"); Flat(grip, c).Round(2); var bar = way.gameObject.AddComponent<Scrollbar>(); bar.transition = Selectable.Transition.None; bar.interactable = false; bar.navigation = new Navigation { mode = Navigation.Mode.None }; bar.handleRect = grip; bar.direction = Scrollbar.Direction.BottomToTop; push.verticalScrollbar = bar;
+    }
+
     // ---------------------------------------------------------------- the orange button
 
     /// <summary>The two sizes of the orange button (Design/UI.md, "The orange button"): the one main button of a page, and the one inside a card, a panel or a strip. No screen has another.</summary>

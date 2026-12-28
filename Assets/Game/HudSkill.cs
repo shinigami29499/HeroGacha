@@ -60,11 +60,11 @@ public partial class Hud
         foreach (string id in spots)
         {
             var g = Glossary.Of(id); if (g == null || !seen.Add(g.name + g.text)) continue; if (at > 0) { Flat(At(list, 0, at + 13, wordsW, 1.5f), A(White, .16f)); at += 28; }
-            var p = Passage.Lay(g.text, k, wordsW - In - 6, 24, ruler, flat: true); foreach (string bad in p.wrong) skillFault += $" {g.name}: {bad};";
+            var p = Passage.Lay(g.text, k, wordsW - In - 14, 24, ruler, flat: true); foreach (string bad in p.wrong) skillFault += $" {g.name}: {bad};";
             Flat(At(list, 0, at + 2, 46, 46), g.color).Cut(23); var sign = Sign(At(list, 9, at + 11, 28, 28), g.sign == "star" ? "supporter" : g.sign, new Color(.085f, .08f, .12f)); if (g.sign == "star") sign.part = Star;
             Word(At(list, In, at, wordsW - In, 36), g.name, (int)Mathf.Min(29, 29 * (wordsW - In) / Wide(g.name, 29)), g.color, thick: true, dark: false); Say(list, In, at + 40, p); at += Mathf.Max(50, 40 + p.high);
         }
-        if (at > wordsH) { list.sizeDelta = new Vector2(wordsW, at); var push = view.gameObject.AddComponent<ScrollRect>(); push.content = list; push.viewport = view; push.horizontal = false; push.scrollSensitivity = 40; push.movementType = ScrollRect.MovementType.Clamped; }
+        if (at > wordsH) { list.sizeDelta = new Vector2(wordsW, at); var push = view.gameObject.AddComponent<ScrollRect>(); push.content = list; push.viewport = view; push.horizontal = false; push.scrollSensitivity = 40; push.movementType = ScrollRect.MovementType.Clamped; Thumb(push, wordsW - 5, 0, Dim); }
 
         void Say(RectTransform on, float x, float y, Passage p) { foreach (bool thick in new[] { false, true }) { var r = At(on, x, y, p.wide, p.high); var letters_ = r.gameObject.AddComponent<Prose>(); letters_.Say(p, thick ? heavy : plain, thick); letters_.raycastTarget = false; } }
     }

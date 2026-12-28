@@ -107,7 +107,7 @@ public partial class Hud
             if (a.head != head && (head = a.head) != null) { Word(At(list, 20, y + 4, Across, 32), head, 25, Ink, thick: true, dark: false); Flat(At(list, 20, y + 38, PanelW - 40, 2), Hair); Flat(At(list, 20, y + 36, 40, 5), Fire); y += HeadH; }
             MoveRow(list, y, a, k, board); y += RowH;
         }
-        list.sizeDelta = new Vector2(PanelW, Mathf.Max(high, y)); var push = view.gameObject.AddComponent<ScrollRect>(); push.content = list; push.viewport = view; push.horizontal = false; push.scrollSensitivity = 40; push.movementType = ScrollRect.MovementType.Clamped; lists_.Add((tab, view, push));
+        list.sizeDelta = new Vector2(PanelW, Mathf.Max(high, y)); var push = view.gameObject.AddComponent<ScrollRect>(); push.content = list; push.viewport = view; push.horizontal = false; push.scrollSensitivity = 40; push.movementType = ScrollRect.MovementType.Clamped; Thumb(push, PanelW - 9, 6, Lead); lists_.Add((tab, view, push));
     }
 
     /// <summary>One move or skill: its picture, its name, its line and the play button.</summary>
