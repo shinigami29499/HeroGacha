@@ -15,6 +15,9 @@ One clip for each hero, made in Google Flow from her own approved card. Pictures
 - What did not work for Celestia: every text that said her lily opens or closes made the model fade the flower or put a new one on her staff. A short text about light that swells and settles worked.
 - The clips are not saved on this PC. Flow says the download is done, but no file arrives when Claude clicks. The owner clicks once for each clip (the 720p entry); Chrome saves to `F:\`.
 
+- When the files are there, run `D:\AnimeArt\HeroGacha\card-video\take.py`: it finds the clips and the two full-size cards by name, makes the loops and the sharp cards, and writes check pictures. Written, not tried yet.
+- The small mark of the video model sits in the lower right corner of a clip. For Lin it falls outside the card; for Celestia and Lielle a faint rest stays in the corner of the loop.
+
 ## From clip to game
 
 `D:\AnimeArt\HeroGacha\card-video\make_loop.py <card.png> <clip> <folder> <name>` lines the clip up with the still card, keeps the still card where the clip is narrower, fades the end into the start and writes a loop of 720 x 1008, 24 pictures a second, without sound, 2 megabits a second at most (2 MB at most). Tried with stand-in clips made of screen pictures for Celestia and Lielle: no visible seam. Not tried with a real clip, and not for Lin.
