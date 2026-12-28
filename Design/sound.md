@@ -2,7 +2,7 @@
 
 Interface lead, 29 December 2026. The owner about the calculated sounds: "sound is really bad. continue to work on it". So the game gets real recordings. This is the list of what is needed. The code is ready for them: `Assets/Game/Cues.cs` holds the numbers of this list, `Assets/Game/Sound.cs` plays the files.
 
-**State:** a first set of 27 of the 37 sounds is cut from the free Sonniss GDC 2024 recordings (`Tools/sounds.py`, `Design/sounds.txt`). Nobody has heard it yet, and it goes into no version before the owner has. Still missing: the five of Lielle, `GiantFalls`, `Defeat`, `Reward`, `LevelUp`. What the bundle does not have: real flames that rush (only one crackling stove), a punch on a body without metal, and voices for `CelestiaCall`. The rush of fire is made of steam, wind and a vortex for now. When the owner agrees, `Assets/Game/Tones.cs` and `Tools/sim/Tones.cs` go out.
+**State:** a first set of 27 of the 37 sounds is cut from the free Sonniss GDC 2024 recordings (`Tools/sounds.py`, `Design/sounds.txt`). Nobody has judged it by ear yet, and it goes into no version before the owner has heard the clip `D:/AnimeArt/HeroGacha/sound/listening-clip-2026-12-29.mp4` (57 s: each sound with its name, then 12 s of a fight). Which recording belongs to which moment: `Design/sounds-list.md`. Still missing: the five of Lielle, `GiantFalls`, `Defeat`, `Reward`, `LevelUp`. What the bundle does not have: real flames that rush (only one crackling stove), a punch on a body without metal, and voices for `CelestiaCall`. The rush of fire is made of steam, wind and a vortex for now. When the owner agrees, `Assets/Game/Tones.cs` and `Tools/sim/Tones.cs` go out.
 
 ## The feeling as a whole
 
