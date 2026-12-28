@@ -6,8 +6,8 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Starts: when the last round ends
 + Ends: when the last enemy falls
 = Clear every round to win the fight.
-= Round 1 has 6 enemies, and each round adds 2.
-= Enemies get 12% stronger each round.
+= Each round brings more and stronger enemies.
+= In a long round, all hits get stronger and healing gets weaker.
 = Round [n:@giantevery] brings a giant.
 = A fallen hero stays down until a skill can [revive:revive] them.
 = If every hero falls, the fight is lost.
@@ -49,7 +49,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = Goes for your heroes who fight from afar.
 = Among those, takes the one with the least health first.
 = Goes for a knight only when nobody else is left.
-= Appears from round 3.
+= Appears from chapter 2.
 - [safe:Invulnerable] while it dashes.
 ! Put a warrior in column 2 to guard your healer.
 
@@ -60,7 +60,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Moves: runs
 = An enemy that throws stars.
 = Keeps away from your heroes.
-= Appears from round 2.
+= Appears from chapter 2.
 - Throws stars, see Shots.
 ! Nothing special
 
@@ -71,7 +71,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Moves: runs
 = Stands in front and is harder to bring down.
 = Your heroes go for a knight nearby first.
-= Appears from round 3.
+= Appears from chapter 2.
 - Can [block:block] light blows, see Defense.
 ! Nothing special
 
@@ -176,10 +176,24 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Wait: full [mana:mana]
 = The strongest skill. Uses all [mana:mana].
 = The hero is [safe:invulnerable] while using it.
-= With AUTO on, heroes use it by themselves.
+= Cannot be used right at the start of a fight.
+= With AUTO on, heroes wait for a good moment to use it.
 - [stun:Stun].
 - The hero is down.
 ! Save it for a crowd or a giant.
+
+## Crushing blow | skull
++ Use: giants and some warriors
++ Wait: [n:@crushevery s]
+= A ring shows whom it will hit, for [n:@crushwind s].
+= Takes [n:@crushpart%] of full health and [down:knock down].
+= A giant's takes [n:@crushgiant%].
+= [block:Block], [evade:evade] and [barrier:barriers] do not help.
+= Sanctuary halves the damage.
+- Any [ultimate:ultimate] that hits the enemy.
+- It then gets [stun:stun] and takes [n:+@crushmore%] damage for [n:@crushopen s].
+- The hero who does it gets [n:@crushmana] [mana:mana].
+! Keep an ultimate ready for it. AUTO does not wait for it.
 
 ## Camera | reach
 + Use: drag or pinch
@@ -496,6 +510,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = The one enemy a fighter goes for.
 = A knight in search range comes first.
 = After that, the class rule applies, see Classes.
+= Tap an enemy to send your free heroes to it.
 - Assassins do not put knights first.
 ! Nothing special
 

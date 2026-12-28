@@ -110,14 +110,36 @@ fight.first = Chapter {0}
 fight.next = Stronger enemies
 fight.giant = A giant is coming
 fight.last = Last round
+fight.named = {0} is coming
+// The story lead's names of the two giants, by the chapter in whose last round each comes.
+giant.4 = The Eldest
+giant.8 = The Lantern Eater
+fight.passed = {0} of {1} got past
+result.passed = All your lights went out.
+
+rule.1 = Only warriors, and one ultimate is full.
+rule.2 = New: a giant, and crushing blows.
+rule.3 = New: half of the enemies come from behind.
+rule.4 = New: the Eldest, with wider crushing blows.
+rule.5 = New: large waves of weaker enemies.
+rule.6 = New: if all your lights go out, you lose.
+rule.7 = New: every enemy goes for your healer.
+rule.7.other = New: every enemy goes for the same hero.
+rule.8 = New: crushing blows feed the Lantern Eater.
 
 update.wait = You can keep playing.
+
+set.sound.head = Sound and vibration
+set.sound = Sound
+set.volume = Volume
+set.vibration = Vibration
 
 hint.story = Start here. Read a chapter, then win its fight to open the next one.
 hint.fight = Your heroes move and attack by themselves. You choose when to use their ultimates.
 hint.ultimate = {0} is ready. Tap it.
 hint.hold = Hold the picture of a skill to read what it does.
-hint.auto = With AUTO on, your heroes use their ultimates by themselves.
+hint.pass = Some enemies walk past you to put out your lights. Tap one to send your heroes to it.
+hint.crush = This enemy is about to strike a crushing blow. Tap {0} to interrupt it.
 hint.level = Open a hero and level them up with coins and training books.
 hint.lost = Level up your heroes, then try again.
 hint.mark = An orange mark shows where something is waiting for you.
@@ -126,6 +148,13 @@ problem.copy = Your saved game could not be read, so an older copy of it was loa
 problem.newer = This save is from a newer version, so your progress is not being saved. Update the game.
 problem.unreadable = Your saved game could not be read. The old files were kept, and a new game was started.
 problem.save = Your progress could not be saved. Check that your phone has free space.
+
+scene.skip = Skip
+
+role.Lin = Fights up close, grows stronger with every hit and strikes back after a block or an evade.
+role.Celestia = Stays back to heal and protect her allies, weaken enemies and revive the fallen.
+spoken.Lin = Watch your step.\nSmall things live here too.
+spoken.Celestia = Look up with me.\nTomorrow will be kinder, I know it.
 
 settings.frames = Last fight's frame times
 settings.frames.middle = Half under {0} ms

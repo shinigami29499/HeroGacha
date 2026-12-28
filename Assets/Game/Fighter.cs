@@ -59,7 +59,7 @@ public partial class Fighter : MonoBehaviour
     protected string current;                         // name of the move that is shown
 
     /// <summary>What a special blow does besides hitting.</summary>
-    public enum Art { None, Wave, Slam, Fist, Bolt, Call }
+    public enum Art { None, Wave, Slam, Fist, Bolt, Call, Crush }
 
     /// <summary>How one attack is played: seconds before the hit, seconds after it, strength.</summary>
     public struct Strike
@@ -82,6 +82,7 @@ public partial class Fighter : MonoBehaviour
         public float far;                             // metres in front of her at which it meets somebody, whatever the pose shows; 0: as far as the pose reaches
         public readonly bool Last => basic && weight == 2;          // the end of the chain
         public bool sure; public int bleed; public float silence, rend;          // sure: critical for certain; bleed: stacks it gives; silence, rend: seconds of silence and of defense break
+        public bool great;                            // of an ultimate: it interrupts a crushing blow
         public int rest;                              // a passive counter, after a block (1) or an evade (2): its rest begins when it reaches somebody
     }
 
@@ -355,7 +356,9 @@ public partial class Fighter : MonoBehaviour
         LinReel = new() { hip = new(-.14f, .76f), pelvis = -6, turn = 52, chest = -2, twist = 52, lead = new(.62f, .16f, .08f), rear = new(.52f, .00f, .06f), leadElbow = new(.10f, -1, -.45f), rearElbow = new(.15f, -1, .65f), leadFoot = new(.42f, 0, 0), rearFoot = new(-.46f, 0, .10f), rearHeel = 20, leadKnee = new(1, 0, .22f), rearKnee = new(.35f, 0, 1) },
         LinFold = new() { hip = new(-.14f, .76f), pelvis = 22, turn = 52, chest = 50, twist = 52, lead = new(.68f, .20f, .08f), rear = new(.56f, .02f, .06f), leadElbow = new(.10f, -1, -.45f), rearElbow = new(.15f, -1, .65f), leadFoot = new(.42f, 0, 0), rearFoot = new(-.46f, 0, .10f), rearHeel = 20, leadKnee = new(1, 0, .22f), rearKnee = new(.35f, 0, 1) };
     const float Tucked = 0; float tuck;          // degrees her face is down in the guard; a little of the recording comes on top
-    protected Pose Stance => Boxes ? Poses.Boxer : Poses.Guard;
+    protected Pose Stance => Boxes ? Poses.Boxer : Resting;
+    /// <summary>The stance of this body, and the same one lower down; it breathes between the two.</summary>
+    protected virtual Pose Resting => Poses.Guard; protected virtual Pose Sunken => Poses.Sink;
     /// <summary>How fast the body gets into that pose: 24 takes about .12 s, 12 about .25 s.</summary>
     protected virtual float ShelterSpeed => 24;
 
@@ -401,7 +404,7 @@ public partial class Fighter : MonoBehaviour
             var first = guarded ? current == "body" ? LinFold : LinReel : current == "body" ? Poses.Fold : Poses.Reel;
             goal = tossed > 0 ? Poses.Flung : Dizzy && hurting > .22f ? Sway() : hurting < .13f || guarded ? first : Poses.Totter; speed = tossed > 0 ? 18 : hurting < .13f ? 60 : 9;
         }
-        else if (Alive && current == "idle") goal = Still is { } still ? still : Boxes ? Pose.Mix(Stance, Pose.Mix(Stance, Poses.Sink, .25f, sunk_), .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2), goal_) : Pose.Mix(Poses.Guard, Poses.Sink, .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2), goal_);
+        else if (Alive && current == "idle") goal = Still is { } still ? still : Boxes ? Pose.Mix(Stance, Pose.Mix(Stance, Poses.Sink, .25f, sunk_), .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2), goal_) : Pose.Mix(Resting, Sunken, .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2), goal_);
         else if (current == "block") { goal = Shelter; speed = ShelterSpeed; if (goal == Poses.Dome) goal = Circle(goal); }
         else if (current == "win") { goal = Pose.Mix(Poses.Cheer, Poses.Guard, .05f + .05f * Mathf.Sin(beat * 2.4f), goal_); speed = 9; }
         if (Guarded > 0 && goal != null && Alive && stun <= 0 && current == "idle") goal = Overlay(goal, Poses.ShieldBlock, Guarded, true);
@@ -549,6 +552,8 @@ public partial class Fighter : MonoBehaviour
     /// <summary>What a part of this body wears without the values of this moment: the shades are drawn with that, in the plain light.</summary>
     public Material[] PlainOf(Renderer part) { int i = first == null ? -1 : System.Array.IndexOf(skins, part); return i < 0 ? part.sharedMaterials : first[i]; }
 
+    /// <summary>So many lights burn in this body (the Lantern Eater, Toon.shader).</summary>
+    protected void Burn_(float lights) { if (own == null) Copy(); foreach (var m in own) m.SetFloat(LampsAt, lights); } static readonly int LampsAt = Shader.PropertyToID("_Lamps");
     protected virtual void OnDestroy() { if (own != null) foreach (var m in own) Destroy(m); }
 
     void LateUpdate()
@@ -705,11 +710,11 @@ public partial class Fighter : MonoBehaviour
     /// <summary>The blow lands and cannot be parried. by is the one who struck, or the struck one itself if it was nobody, like lightning.</summary>
     public void Take(Fighter by, Strike s, Vector3 point)
     {
-        Landed?.Invoke(this, by, s);
-        float comes = Comes(by), force = (s.force > 0 ? s.force : s.damage / by.Normal) * comes, loss = Mathf.Min(Health, Bear(s.damage * comes * by.Dealt)); bool striking = Striking; Health -= loss; Texts.Number(this, loss, s.kind, s.critical); if (by != this) { by.Scored(this, loss); by.Weakens(this); if (Alive && s.burn + by.Sparks(this, s, point) is > 0 and var lit) Sear(by, lit); Wounded(by, s, point); }
+        Landed?.Invoke(this, by, s); Sound.Struck(this, by, s);
+        float comes = Comes(by), force = (s.force > 0 ? s.force : s.damage / by.Normal) * comes, loss = Mathf.Min(Health, Bear(s.damage * comes * by.Dealt * Arena.Pressing)); bool striking = Striking; Health -= loss; Texts.Number(this, loss, s.kind, s.critical); if (by != this) { by.Scored(this, loss); by.Weakens(this); if (Alive && s.burn + by.Sparks(this, s, point) is > 0 and var lit) Sear(by, lit); Wounded(by, s, point); if (s.great) Shaken(by); }
         var away = Flat(transform.position - by.transform.position); away = away == Vector3.zero ? by.Aim : away.normalized;
-        bool heavy = s.heavy && (!s.mild && !Firm && !Unmoved && !Breathes || !Alive), through = !(Sealed && Alive) && Breaks(heavy, force); Met?.Invoke(this, !through ? Impact.Flinch : !Alive ? Impact.Fall : heavy ? Impact.Heavy : Impact.Mini, striking, s);
-        if (!through) { Spared(); Flinch(s.low ? away * -.7f : away); if (s.hand) Plant(); Fx.Graze(Hits.Land(this, by, s, Impact.Flinch, point, away, by.Tone), away, by.Tone, s.heavy ? 1.5f : 1); return; }
+        bool heavy = s.heavy && (!s.mild && !Firm && !Unmoved && !Breathes || !Alive), through = !(Sealed && Alive) && Breaks(heavy, force, s.Last && by is Hero && this is not Foe { Giant: true }); Met?.Invoke(this, !through ? Impact.Flinch : !Alive ? Impact.Fall : heavy ? Impact.Heavy : Impact.Mini, striking, s);
+        if (!through) { Spared(); if (s.Last && by is Hero && Alive && !Sealed && !Unmovable && this is not Foe { Giant: true }) push = away * s.push * Shoved; Flinch(s.low ? away * -.7f : away); if (s.hand) Plant(); Fx.Graze(Hits.Land(this, by, s, Impact.Flinch, point, away, by.Tone), away, by.Tone, s.heavy ? 1.5f : 1); return; }
         if (Trodden(by, s, point, away)) return;
         Cancel();
         Face(-away);
@@ -737,6 +742,8 @@ public partial class Fighter : MonoBehaviour
     protected virtual float Bear(float loss) => loss;
 
     protected virtual void OnHurt() { }
+    /// <summary>An ultimate has hit this one.</summary>
+    protected virtual void Shaken(Fighter by) { }
     /// <summary>A blow has landed and did not stop this one.</summary>
     protected virtual void Spared() { }
 
@@ -755,6 +762,7 @@ public partial class Fighter : MonoBehaviour
 
     /// <summary>How much this one takes before a light blow stops it.</summary>
     public virtual Defence Toughness => Defence.Hero;
+    const float Shoved = .6f;                         // so much of the push of a last blow is left for whoever cannot be stunned now
     int kept;                                         // blows that have kept it up in the air since it was thrown
     float worn, rested, steady;                       // poise used up; seconds since the last blow that used some; seconds light blows cannot stun
     /// <summary>For the checks: nothing of the poise is used up, and light blows count. Share of a blow that comes through.</summary>
@@ -762,9 +770,10 @@ public partial class Fighter : MonoBehaviour
     public float Open => Comes(null);
 
     /// <summary>Does this blow stop what the one who is hit does? If not, it is only a flinch.</summary>
-    bool Breaks(bool heavy, float force)
+    /// <param name="end">The last blow of a hero's chain: it always goes through, however much poise is left. Whoever has just been stunned or is immune to stun keeps the head clear and is only shoved (Shoved).</param>
+    bool Breaks(bool heavy, float force, bool end = false)
     {
-        if (!Alive) return true; var d = Toughness; if (!heavy && Clearheaded && !flying) return false;
+        if (!Alive) return true; var d = Toughness; if (!heavy && Clearheaded && !flying) return false; if (end) { kept = 0; worn = 0; steady = d.steady; return true; }
         if (!flying || heavy) kept = 0;
         if (!heavy && !(flying && kept++ < 2))        // whoever flies is kept up by two more blows, not for ever
         {
@@ -1098,7 +1107,7 @@ public partial class Fighter : MonoBehaviour
     void Land()
     {
         landed = cut = true;
-        Struck(strike); if (strike.art is Art.Slam or Art.Bolt or Art.Call or Art.Fist) { freeze = strike.freeze; return; }          // hits all around by itself
+        Struck(strike); if (strike.art is Art.Slam or Art.Bolt or Art.Call or Art.Fist or Art.Crush) { freeze = strike.freeze; return; }          // hits all around by itself
         if (move == null) return;                           // the own shot met a barrier at once and threw this one off
         var bone = Limb(move);
         var point = bone ? bone.position : Drawn + Vector3.up + Aim * Reach(strike);

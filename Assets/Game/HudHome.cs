@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>The title and the home screen (Design/UI.md, drawings 02 and 03). Home: the card of the hero who leads stands large at the left, what is done most lies under the right thumb, Story largest of all.
+/// <summary>The title and the home screen (Design/UI.md, drawings 02 and 03). Home: the hero who was chosen stands large at the left, cut out, what is done most lies under the right thumb, Story largest of all.
 /// Only what the game has today stands here; the rest of the drawing comes with the systems behind it.
 /// The pages that are opened from here lead back here, those opened from the pause menu lead back there.</summary>
 public partial class Hud
@@ -15,8 +15,13 @@ public partial class Hud
     /// Back from a playground that was entered from the home screen, the home screen is there again.</summary>
     void Greet()
     {
-        if (Playground.On || FindAnyObjectByType<Autopilot>()) return; if (!greeted) { greeted = true; Open("title"); } else if (toHome) { toHome = false; Open("home"); SkillAgain(); }
+        Tested = FindAnyObjectByType<Autopilot>(); if (Playground.On || Tested) return; if (!greeted) { greeted = true; Open("title"); } else if (toHome) { toHome = false; Open("home"); SkillAgain(); }
     }
+
+    /// <summary>The checks run: they see every page also with a new save.</summary>
+    public static bool Tested;
+    /// <summary>The first fight of the story is not won yet: this player has no home screen, the first chapter stands in its place.</summary>
+    static bool Newcomer => !Tested && !StoryRun.Won(0);
 
     /// <summary>The back key on the title and on the home screen: out of the app, which stays as it is in the background.</summary>
     static void Background()
@@ -44,7 +49,7 @@ public partial class Hud
     /// <summary>The way to the home screen in the head of the pause menu.</summary>
     void HomeWay(Transform on, float x, float y, float size)
     {
-        var r = At(on, x, y, 80, size); places["pausehome"] = r; Flat(r, Color.white).Capsule(size / 2); MenuSign(At(r, 19, (size - 42) / 2, 42, 42), "home", Ink); OnTap(Flat(At(r, -32, (size - 144) / 2, 144, 144), Clear), ToHome);
+        if (Newcomer) return; var r = At(on, x, y, 80, size); places["pausehome"] = r; Flat(r, Color.white).Capsule(size / 2); MenuSign(At(r, 19, (size - 42) / 2, 42, 42), "home", Ink); OnTap(Flat(At(r, -32, (size - 144) / 2, 144, 144), Clear), ToHome);
     }
 
     // ---------------------------------------------------------------- the title
@@ -78,23 +83,19 @@ public partial class Hud
         bool ticket = Drawing && Progress.Tickets > 0, gift = Progress.GiftReady; string state = $"{k.hero} {Progress.Level(Progress.HomeHero)} {Progress.Coins} {Progress.Gems} {Progress.Tickets} {Progress.Books} {picking} {mail} {task} {ticket} {gift} {Progress.Problem}";
         var want = (size, state); if (home && homeBuilt == want) { newsDot.enabled = Notes.New != null; return; } homeBuilt = want; Forget("home", ref home);
         var r = Whole(pages, "Home"); home = r; var ground = Draw(Whole(r, "Ground"), page, new Rect(0, 0, 1, 1), Color.white); ground.raycastTarget = true; grounds.Add(ground);
-        // The hero's colour from the left edge, running out into the paper where the tiles stand.
-        var colour = Theirs(k); float unit = 1080f / Screen.height, left = Mathf.Max(40, Screen.safeArea.xMin * unit + 16), right = Mathf.Max(40, (Screen.width - Screen.safeArea.xMax) * unit + 16), wide = size.x;
-        var fade = At(r, 0, 0, Mathf.Min(1400, wide * .62f), 1080); fade.anchorMin = Vector2.zero; fade.anchorMax = new Vector2(0, 1); fade.sizeDelta = new Vector2(fade.sizeDelta.x, 0); fade.pivot = new Vector2(0, .5f); fade.anchoredPosition = Vector2.zero; Flat(fade, colour).Far(A(colour, 0)).Ramp(.52f, 1).free = true;
-
-        // The card of the hero who stands here; a tap opens the hero's page.
-        const float ch = 1000, cw = ch * 5 / 7; float cx = left + 200; var card = At(r, cx, 40, cw, ch); places["homehero"] = card; Flat(At(card, 0, 14, cw, ch), new Color(.08f, .04f, .08f, .42f)).Round(28).Soft(40);
-        Late("home", Draw(At(card, 0, 0, cw, ch), null, new Rect(0, 0, 1, 1), Color.white).Round(28), k, "portrait", () => OldFace(0, cw / ch)); Flat(At(card, 0, 0, cw, ch), A(Color.white, .85f)).Round(28).Line(4);
-        var job = Progress.HomeHero; OnTap(Flat(At(card, 0, 0, cw, ch), Clear), () => Turn(job));
-        Flat(At(card, 0, ch - 210, cw, 210), A(Night, 0)).Foot(A(Night, .9f)).Round(28).free = true;
-        Word(At(card, 30, ch - 150, cw - 60, 90), k.hero, 76, Color.white, thick: true); Word(At(card, 32, ch - 62, cw - 60, 40), Said("level", Progress.Level(job)) + "  ·  " + Element(k).word + " " + k.Name.ToLower(), 30, Pale);
+        // The hero who stands here, as on the page of the hero; a tap opens that page.
+        float unit = 1080f / Screen.height, left = Mathf.Max(40, Screen.safeArea.xMin * unit + 16), right = Mathf.Max(40, (Screen.width - Screen.safeArea.xMax) * unit + 16), wide = size.x, stage = left + 180, scale = Mathf.Clamp((wide - right - stage - 860) / 960, .7f, 1), block_ = wide - right - 960 * scale;
+        Staged(r, "home", k, stage); var job = Progress.HomeHero; var hers = At(r, left + 190, 60, Mathf.Min(860, block_ - left - 210), 800); places["homehero"] = hers; OnTap(Flat(hers, Clear), () => Turn(job));
+        var plate = At(r, left + 230, 896, 560, 144); Flat(At(plate, -10, -10, 580, 164), A(Color.white, .5f)).Cut(14); Flat(At(plate, 0, 0, 560, 144), A(Color.white, .96f)).Cut(8); Flat(At(plate, 0, 0, 560, 80), Ink).Cut(8);
+        Word(At(plate, 0, 0, 560, 78), k.hero, 50, Color.white, TextAnchor.MiddleCenter, true, false); Word(At(plate, 0, 84, 560, 56), Said("level", Progress.Level(job)) + "  ·  " + Element(k).word + " " + k.Name.ToLower(), 32, Ink, TextAnchor.MiddleCenter, false, false);
+        if (k.art != null) Word(At(r, stage + 760, 118, 700, 92), Said("spoken." + k.hero), 34, Ink, TextAnchor.UpperLeft, false, false);
 
         // Now and then, at the left edge.
         RectTransform Side(float y, string place, string sign, string name, Action act) { var t = Tile(r, left, y, 168, 156, place, A(Color.white, .95f), act); MenuSign(At(t, 52, 22, 64, 64), sign, Ink); Word(At(t, 0, 100, 168, 40), name, (int)Mathf.Min(28, 28 * 156 / Wide(name, 28)), Ink, TextAnchor.MiddleCenter, true, false); return t; }
         var post = Side(48, "homemail", "mail", Said("mail"), () => Go("mail")); if (mail) Waits_(post, 140, -10);
         var jobs = Side(228, "homemissions", "tasks", Said("missions"), () => Go("missions")); if (task) Waits_(jobs, 140, -10);
         var news = Side(408, "homenews", "news", "News", () => Open("news")); newsDot = Flat(At(news, 126, 14, 26, 26), Fire).Cut(13); newsDot.enabled = Notes.New != null;
-        Side(588, "homestory", "book", "Records", () => Open("legend"));
+        Side(588, "homestory", "book", Said("world"), () => Open("legend"));
         Side(876, "homechange", "cards", Said("home.change"), () => { picking = true; Open("home"); });
 
         // The settings and the help at the upper right, and what the player has beside them.
@@ -109,7 +110,7 @@ public partial class Hud
         if (Progress.Problem is { } problem) Word(Box(r, Vector2.one, -right, -174, 1200, 44, Vector2.one), Said("problem." + problem), 22, new Color(.78f, .16f, .12f), TextAnchor.MiddleRight, true, false);
 
         // Where to go. The block keeps to the right edge; on narrow glass it becomes smaller.
-        const float bw = 960, gap = 20, t = (bw - 2 * gap) / 3, th = 315; var block = Box(r, new Vector2(1, 0), -right, 40, bw, 820, new Vector2(1, 0)); float room = wide - right - (cx + cw + 40); block.localScale = Vector3.one * Mathf.Clamp(room / bw, .7f, 1);
+        const float bw = 960, gap = 20, t = (bw - 2 * gap) / 3, th = 315; var block = Box(r, new Vector2(1, 0), -right, 40, bw, 820, new Vector2(1, 0)); block.localScale = Vector3.one * scale;
         RectTransform Way(int i, string sign, bool menu, string name, string note, string place, Action act)
         {
             // Three in a row; the lower row has two wide ones as long as there is no recruiting.
@@ -117,12 +118,13 @@ public partial class Hud
             Word(At(b, 30, note == "" ? 220 : 188, bt - 40, 60), name, (int)Mathf.Min(44, 44 * (bt - 44) / Wide(name, 44)), Ink, thick: true, dark: false); if (note != "") Word(At(b, 30, 248, bt - 40, 40), note, 28, Lead, dark: false); return b;
         }
         int many = 0; foreach (var j in Everybody()) if (Progress.Owns(j)) many++;
-        Way(0, "heroes", false, "Heroes", many == 1 ? "1 hero" : $"{many} heroes", "homeheroes", () => Open("heroes")); Way(1, "melee", false, "Team", "positions", "hometeam", () => Open("team"));
+        Way(0, "heroes", false, "Heroes", many == 1 ? "1 hero" : $"{many} heroes", "homeheroes", () => Open("heroes")); Way(1, "melee", false, "Team", Said("team.note"), "hometeam", () => Open("team"));
         Way(Drawing ? 3 : 2, "bag", true, Said("items"), "", "homeitems", () => Go("items"));
         if (Drawing) { var draw = Way(2, "cards", true, Said("recruit"), "", "homerecruit", () => Go("recruit")); if (ticket) Waits_(draw, t - 20, -10); }
         var shop = Drawing ? Way(4, "shop", true, Said("shop"), "", "homeshop", () => Go("shop")) : Way(3, "star", true, Said("shop.gift"), "", "homeshop", () => Go("shop")); if (gift) Waits_(shop, shop.sizeDelta.x - 20, -10);
         Way(Drawing ? 5 : 4, "fist", false, "Playground", "Try a hero", "homeplayground", () => { toHome = true; skillBack = null; Try(Playground.Who); });
 
+        marked = mail ? "homemail" : task ? "homemissions" : ticket ? "homerecruit" : gift ? "homeshop" : null;
         Orange(block, bw - MainW, 820 - MainH, true, "homeplay", "Story", () => Open("chapters"), "book", true);
         if (picking) Picking(r);
     }

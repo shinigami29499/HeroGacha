@@ -147,6 +147,13 @@ public static partial class Poses
             coil = new() { hip = H(-.10f, .96f), pelvis = -22, turn = 62, chest = -40, twist = 70, lead = P(.18f, .96f, .25f), leadElbow = P(.8f, .1f, .5f), rear = P(-.30f, .94f, .25f), rearElbow = P(-1, .1f, .4f), leadFoot = P(.10f, -.42f, .05f), leadFree = 1, leadHeel = 40, leadKnee = P(1, .5f, .2f), rearFoot = P(-.55f, -.45f, .1f), rearFree = 1, rearHeel = 60, rearKnee = P(.4f, -1, .3f) },
             hit = new() { hip = H(-.02f, .40f), pelvis = 34, turn = 42, chest = 62, twist = 22, roll = 4, lead = P(-.62f, .50f, .15f), leadElbow = P(-.6f, .8f, .3f), rear = P(.42f, -.92f, .05f), rearElbow = P(-.4f, .3f, 1), leadFoot = P(.42f, 0, -.08f), rearFoot = P(-.55f, 0, .12f), rearHeel = 62, rearKnee = P(.5f, -.9f, .5f) },
         },
+        // Crushing blow: both feet planted wide, both fists high over the head and the back bent like a bow; then the whole body comes down and the fists go into the floor.
+        ["crush"] = new()
+        {
+            part = Blow.Part.RearHand, swing = 172,
+            coil = new() { hip = H(-.10f, .84f), pelvis = -14, turn = 66, chest = -30, twist = 68, lead = P(.14f, .97f, .22f), leadElbow = P(.8f, .1f, .5f), rear = P(-.18f, .96f, .20f), rearElbow = P(-1, .1f, .4f), leadFoot = P(.46f, 0, -.06f), rearFoot = P(-.50f, 0, .10f), rearHeel = 10, leadKnee = P(1, 0, .35f), rearKnee = P(-.1f, 0, 1) },
+            hit = new() { hip = H(.10f, .48f), pelvis = 40, turn = 58, chest = 78, twist = 56, lead = P(.52f, -.86f, .12f), leadElbow = P(.3f, .3f, 1), rear = P(.46f, -.88f, -.05f), rearElbow = P(-.3f, .3f, 1), leadFoot = P(.52f, 0, -.08f), rearFoot = P(-.60f, 0, .12f), rearHeel = 34, leadKnee = P(1, 0, .5f), rearKnee = P(.2f, 0, 1) },
+        },
         // Calling: bent over crossed arms, then both hands open to the sky.
         ["cast"] = new()
         {

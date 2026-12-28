@@ -86,8 +86,16 @@ public partial class Hud
         StoryRun.MarkRead(chosen);          // the whole chapter stands on this one page
 
         // On into the fight.
-        int fight = chosen; Orange(all, 1920 - 40 - MainW, 908, true, "chapterfight", "Fight", () => StartStory(fight));
+        int fight = chosen; Orange(all, 1920 - 40 - MainW, 908, true, "chapterfight", "Fight", () => ToFight(fight));
+        string rule = Rule_(chosen); if (Has(rule)) { string says = Said(rule); Word(At(all, 40, 902, 1920 - 80 - MainW - 30, 50), says, (int)Mathf.Min(34, 34 * 1330 / Wide(says, 34)), Ink, TextAnchor.MiddleRight, true, false); }          // what is new in this fight
         Word(At(all, 1920 - 40 - MainW - 420, 958, 390, 50), Said("story.rounds", StoryRun.Rounds(chosen)), 34, Lead, TextAnchor.MiddleRight, true, false);
+    }
+
+    /// <summary>The key of the line that says what is new in this fight. Where all enemies hunt one hero (chapter 7), "your healer" is only right if the healer is the one they hunt (Trial.Hunted).</summary>
+    static string Rule_(int chapter)
+    {
+        string key = "rule." + (chapter + 1); if (!Trial.Of(chapter).hunted) return key; bool healer = false, first = false; foreach (var j in Progress.Fielded()) { healer |= j == Job.Healer; first |= j == Job.Assassin; }
+        return healer && !first ? key : key + ".other";
     }
 
     /// <summary>Only for checks: how many chapters there are, and how far the text of the open one runs past its panel.</summary>

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>What the player has set, read and written in this one place only; it stays after the game is closed.</summary>
+/// <summary>What the player has set, read and written in this one place only; it stays after the game is closed. Sound and vibration are kept in Sound.cs.</summary>
 public static class Saved
 {
     public static bool Numbers { get => PlayerPrefs.GetInt("numbers", 1) == 1; set => PlayerPrefs.SetInt("numbers", value ? 1 : 0); }

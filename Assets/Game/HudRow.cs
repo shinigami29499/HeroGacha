@@ -71,7 +71,7 @@ public partial class Hud
     /// <summary>Five blocks along the lower edge. Each holds all that belongs to one hero.</summary>
     void Blocks()
     {
-        const float w = Wide_, high = High, gap = 16, fw = Face_, right = Side, rest = w - right; int n = Hero.Team.Count; row = Box(fight, new Vector2(.5f, 0), 0, 20, n * w + (n - 1) * gap, high, new Vector2(.5f, 0));
+        const float w = Wide_, high = High, gap = 16, fw = Face_, right = Side, rest = w - right; int n = Hero.Team.Count; row = Box(fight, new Vector2(.5f, 0), 0, 20, n * w + (n - 1) * gap, high, new Vector2(.5f, 0)); places["row"] = row;
         for (int i = 0; i < n; i++)
         {
             var h = Hero.Team[i]; var b = new Block { who = h }; blocks.Add(b); b.at = At(row, i * (w + gap), 0, w, high); var e = Element(h.Kit); bool light = e.sign == "light"; Color own = light ? new Color(1, .87f, .54f) : new Color(1, .54f, .17f);
@@ -85,7 +85,7 @@ public partial class Hud
             // Under the mana, in the free gap above the skills. The finger may miss it a little: the whole field of bars counts while it stands.
             b.ward = Warded(b.at, right, 55, rest, 7); var field = At(b.at, right - 4, 24, rest + 8, 41); places["barrier" + i] = field; b.grip = Flat(field, Clear); OnHold(b.grip, null, p => { if (p is { } at) Tell(Spot_(field), at, Walled.name, Cell("dome"), Plated, Walled.text, h.Kit, "", () => Mathf.CeilToInt(h.Barrier) + " / " + Mathf.RoundToInt(h.BarrierFull)); else Hush(); }); b.grip.raycastTarget = false;
             b.signs = Signs(At(b.at, 0, -Over, w, 36), 36, 7); b.area = At(b.at, -4, -Over - 8, w + 4, 50); places["signs" + i] = b.area; b.touch = Flat(b.area, Clear); OnHold(b.touch, null, p => Told(b, p)); b.touch.raycastTarget = false;
-            b.skill = Square_(b, right, h.Kit.Active, "skill" + i, own, h.Kit.Active.auto ? null : h.AskSkill); b.great = Square_(b, right + Pict + 10, h.Kit.Ultimate, "great" + i, own, () => { if (h.Alive) h.Ask(); });
+            b.skill = Square_(b, right, h.Kit.Active, "skill" + i, own, h.Kit.Active.auto ? null : h.AskSkill); b.great = Square_(b, right + Pict + 10, h.Kit.Ultimate, "great" + i, own, () => Greatly(h));
         }
         Slot Square_(Block b, float x, Skill s, string name, Color own, Action act)
         {

@@ -185,6 +185,15 @@ public class Fx : MonoBehaviour
         for (int i = 0; i < count; i++) { float s = (i + Random.Range(-.3f, .3f)) * 2 / Mathf.Max(1, count - 1) - 1; var d = (away + over * (s * .8f)).normalized; Blaze.Throw(at + d * size * .45f, d * size * Random.Range(.35f, .55f), over * (s * size * .22f), d * .9f + Vector3.up * .25f, size * Random.Range(.09f, .13f), Random.Range(.32f, .46f), cold, .85f, .05f + .03f * i); }
     }
 
+    /// <summary>A fallen enemy falls apart: motes of its own cold light rise from the body, and when its light goes out as the last thing (Toon.shader, Lamp, at LightOut) only a thin wisp of smoke is left, as from a candle. was, now: how far it has dissolved in the last picture and in this one.</summary>
+    public static void Fade(Fighter who, float was, float now)
+    {
+        if (!one || now <= was || !who) return; var tone = new Color(.10f, .95f, .85f);
+        if (Mathf.FloorToInt(now * 9) > Mathf.FloorToInt(was * 9) && now < LightOut) for (int i = 0; i < 2; i++) one.embers.Emit(new ParticleSystem.EmitParams { position = who.Middle + new Vector3(Random.Range(-.30f, .30f), Random.Range(-.10f, .15f), Random.Range(-.20f, .20f)), velocity = Vector3.up * Random.Range(.45f, .95f), startSize = Random.Range(.03f, .06f), startLifetime = Random.Range(.5f, .8f), startColor = tone }, 1);
+        if (was >= LightOut || now < LightOut) return; var body = who.GetComponent<Animator>(); var head = body && body.isHuman ? body.GetBoneTransform(HumanBodyBones.Head) : null; Pyre.Smoke(head ? head.position : who.Middle, Vector3.up * .4f, .15f, .9f, .3f);
+    }
+    const float LightOut = .94f;
+
     /// <summary>A light blow that only makes somebody flinch: a few flakes besides its sign. No flash and no light, because many of them come at once.</summary>
     public static void Graze(Vector3 at, Vector3 away, Color tone, float size = 1)
     {
@@ -869,7 +878,7 @@ public class Fx : MonoBehaviour
             var mid = who.Drawn + Vector3.up * .3f; var out_ = (at - mid).normalized; if (out_.y < .1f) out_.y = .35f; out_.Normalize(); at = mid + Vector3.Scale(out_, new Vector3(1.10f, 1.2f, 1.10f) * who.DomeFit); g.struck = 1; g.met = at;
             Ring(at, .12f, .75f, .30f, .045f, out_); Ring(at - out_ * .25f, .3f, 1.05f, .42f, .035f, out_, -out_ * .5f);
         }
-        Hits.Guard(at, -away, cold); at += FollowCam.Near * .3f; Loose(at, cold ? away : -away, perfect ? 5 : 3, perfect ? .46f : .34f, cold);
+        Hits.Guard(at, -away, cold, !who); if (cold && who) return; at += FollowCam.Near * .3f; Loose(at, cold ? away : -away, perfect ? 5 : 3, perfect ? .46f : .34f, cold);          // no cold flames for a hero: that colour belongs to the enemies
     }
 
     /// <summary>The game stands still behind a menu.</summary>

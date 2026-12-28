@@ -71,7 +71,7 @@ public abstract partial class Ranked : Fighter
     protected void Calm() { dash = 0; round = -1; shunned = shunned2 = null; rival = quarry = ward = keeper = null; if (this is not Foe { Dummy: true }) raises.Clear(); }          // a dummy of the playground waits in this state all the time
 
     /// <summary>In a duel: the own opponent is near and has chosen this one too.</summary>
-    public bool Duel => Against is Ranked r && r.Alive && r.Against == this && Flat(r.transform.position - transform.position).magnitude < 3.1f;
+    public bool Duel => Against is Ranked r && r && r.Alive && r.Against == this && Flat(r.transform.position - transform.position).magnitude < 3.1f;
 
     float Beyond(Fighter f) => -Flank * f.transform.position.x - Limit;
     bool Company() { foreach (var f in All) if (f is Ranked r && r.Alive && r.Flank == Flank && r.Class != Job.Knight) return true; return false; }
@@ -171,7 +171,7 @@ public abstract partial class Ranked : Fighter
         if (!Watchful || !Arena.Fighting) return null; if (ward && !ward.Attacker) { if (ward.keeper == this) ward.keeper = null; ward = null; } if (ward) return ward.Attacker; if (Duel) return null;
         foreach (var f in All)
         {
-            if (f is not Ranked a || a.Flank != Flank || !a.Attacker || a.keeper && a.keeper.Alive && a.keeper.ward == a) continue; float mine = Flat(a.transform.position - transform.position).magnitude; if (mine > 9) continue; bool nearest = true;
+            if (f is not Ranked a || !a || a.Flank != Flank || !a.Attacker || a.keeper && a.keeper.Alive && a.keeper.ward == a) continue; float mine = Flat(a.transform.position - transform.position).magnitude; if (mine > 9) continue; bool nearest = true;
             foreach (var g in All) if (g is Ranked o && o != this && o.Alive && o.Flank == Flank && o.Watchful && !o.ward && !o.Duel && !o.Stunned && Flat(a.transform.position - o.transform.position).magnitude < mine - .3f) { nearest = false; break; }
             if (nearest) { ward = a; a.keeper = this; return a.Attacker; }
         }
@@ -265,7 +265,7 @@ public abstract partial class Ranked : Fighter
     void Block(Vector3 gap)
     {
         var other = quarry; quarry = null; other.Halt(); other.Safe = false; if (gap.sqrMagnitude < .01f) gap = -other.Aim; Face(gap); other.Face(-gap);
-        Texts.Say(other, Texts.Interrupted, Texts.Event); other.Startle(gap.normalized * Thrown); Hits.Guard(other.Middle - gap.normalized * Hits.Skin, -gap.normalized, this is Foe); Fx.Graze(other.Drawn + Vector3.up * .8f, gap.normalized, Tone); Fx.Dust(other.transform.position, gap.normalized, 6);
+        other.Startle(gap.normalized * Thrown); Hits.Guard(other.Middle - gap.normalized * Hits.Skin, -gap.normalized, this is Foe); Fx.Graze(other.Drawn + Vector3.up * .8f, gap.normalized, Tone); Fx.Dust(other.transform.position, gap.normalized, 6);
         Meet(other, Together); other.Meet(this, Together); Ended?.Invoke(other, this); Stopped?.Invoke(other, this);
     }
 }

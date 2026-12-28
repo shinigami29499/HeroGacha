@@ -9,29 +9,60 @@ public static class FilmCheck
     static readonly string[] Moves = { "Attack 1", "Attack 2", "Flying knee", "Evade and counter", "Block and counter", "Heavy hit", "Throw", "Dome breaks" };
     static readonly string[] Hers = { "Stand", "Walk", "Holy shot", "Staff push", "Third Light", "Sanctuary", "Heavy hit", "Slam", "Get up" };
 
-    static bool Whole(string x) => x.Equals("field", System.StringComparison.OrdinalIgnoreCase);
+    static bool Whole(string x) => Chapter(x) >= 0 || x.Equals("field", System.StringComparison.OrdinalIgnoreCase) || x.Equals("domes", System.StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>"field": the first round as it is played, five heroes and six enemies, the whole picture as the player sees it, 15 s with 30 pictures a second. Can one still tell who is who? Afterwards everything is as it was.</summary>
-    static IEnumerator Field(string folder, StringWriter log)
+    // The same five in every film, whoever the player has: four of Lin and Celestia. false: back to the team of the game.
+    static Job[] mix;
+    static void Five(bool on) { if (on && mix == null) { mix = Arena.Mix; Arena.Mix = new[] { Job.Warrior, Job.Warrior, Job.Warrior, Job.Warrior, Job.Healer }; } else if (!on && mix != null) { Arena.Mix = mix; mix = null; } Arena.Mixed = on; }
+
+    // "chapter 6" .. : 0 to 7, otherwise -1.
+    static int Chapter(string x) => x.StartsWith("chapter ", System.StringComparison.OrdinalIgnoreCase) && int.TryParse(x.Substring(8), out int n) && n >= 1 && n <= StoryRun.Chapters ? n - 1 : -1;
+
+    /// <summary>"chapter 6", "chapter 8": the fight with the rules of that chapter as the player sees it, 25 s with 15 pictures a second, without a story fight, so nothing is won or saved. Chapter 8 begins with the round of the giant. The log says in which picture a light was lost.</summary>
+    static IEnumerator Story(string folder, StringWriter log, int chapter)
     {
-        int best = Arena.Best, sky = Weather.Kind, shot = 0; bool auto = Hero.Auto, plain = Hero.Plain; float speed = Fx.Speed; var places = Formation.Saved(); var end = new WaitForEndOfFrame(); string into = folder + "/field"; Directory.CreateDirectory(into);
-        Time.captureFramerate = 60; Formation.Restore(new int[5]); Random.InitState(7); Arena.Restart(); yield return null; yield return null; Hero.Auto = true; Hero.Plain = false; Fx.Speed = 1; Weather.Set(0); Weather.Hold();
-        for (int i = 0; i < 1200 && !Arena.Fighting; i++) yield return null; int foes = 0; foreach (var f in Fighter.All) if (f is Foe { Alive: true }) foes++; log.WriteLine($"field: {Hero.Team.Count} heroes, {foes} enemies {(Hero.Team.Count == 5 && foes >= 5 ? "ok" : "WRONG")}");
-        for (int i = 0; i < 900; i++)
+        int best = Arena.Best, sky = Weather.Kind, shot = 0, lost = 0, near = 0; bool auto = Hero.Auto, plain = Hero.Plain; float speed = Fx.Speed; var places = Formation.Saved(); var end = new WaitForEndOfFrame(); string name = "chapter " + (chapter + 1), into = folder + "/" + name; Directory.CreateDirectory(into);
+        Time.captureFramerate = 60; Formation.Restore(new int[5]); Random.InitState(7); Trial.Filmed = chapter; Five(true); Arena.Restart(); yield return null; yield return null; Hero.Auto = true; Hero.Plain = false; Fx.Speed = 1; Weather.Set(0); Weather.Hold();
+        for (int i = 0; i < 1200 && !Arena.Fighting; i++) yield return null;
+        if (Trial.Now.eater) { Arena.Return(Amounts.GiantEvery); yield return null; yield return null; for (int i = 0; i < 1200 && !Arena.Fighting; i++) yield return null; }
+        log.WriteLine($"{name}: round {Arena.Round}, {Hero.Team.Count} heroes, story fight {(StoryRun.On ? "runs WRONG" : "does not run ok")}, rules {(Trial.Now == Trial.Of(chapter) ? "ok" : "WRONG")}");
+        for (int i = 0; i < 1500; i++)
         {
+            yield return end; int gone = Trial.Swallowed + Trial.Through; if (gone > lost) log.WriteLine($"{name}: light {gone} lost in picture {shot}"); lost = gone; var spot = Camera.main.WorldToViewportPoint(Trial.Light); bool seen = spot.x is > .02f and < .98f && spot.y is > .02f and < .98f; if (seen) near++;
+            if (i % 4 == 0) { var all = ScreenCapture.CaptureScreenshotAsTexture(2); File.WriteAllBytes($"{into}/{shot++:000}.jpg", all.EncodeToJPG(92)); Object.Destroy(all); }
+            yield return null;
+        }
+        log.WriteLine($"{name}: {shot} pictures, the light stands in {near * 100 / 1500} % of them"); Trial.Filmed = -1; Five(false); Weather.Free(); Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = 0; Arena.Restart(); yield return null; yield return null;
+    }
+
+    /// <summary>"field": the first round as it is played, five heroes and six enemies, the whole picture as the player sees it, 15 s with 30 pictures a second. Can one still tell who is who? "domes": the same round, but two of Lin stand so close that their Fire Domes overlap, a third beside them; after 3 s one dome bursts. Afterwards everything is as it was.</summary>
+    static IEnumerator Field(string folder, StringWriter log, bool domes)
+    {
+        int best = Arena.Best, sky = Weather.Kind, shot = 0; bool auto = Hero.Auto, plain = Hero.Plain; float speed = Fx.Speed; var places = Formation.Saved(); var end = new WaitForEndOfFrame(); string name = domes ? "domes" : "field", into = folder + "/" + name; Directory.CreateDirectory(into);
+        Time.captureFramerate = 60; Formation.Restore(new int[5]); Random.InitState(7); Five(true); Arena.Restart(); yield return null; yield return null; Hero.Auto = true; Hero.Plain = false; Fx.Speed = 1; Weather.Set(0); Weather.Hold();
+        for (int i = 0; i < 1200 && !Arena.Fighting; i++) yield return null; int foes = 0; foreach (var f in Fighter.All) if (f is Foe { Alive: true }) foes++; log.WriteLine($"{name}: {Hero.Team.Count} heroes, {foes} enemies {(Hero.Team.Count == 5 && foes >= 5 ? "ok" : "WRONG")}");
+        var lins = domes ? Hero.Team.FindAll(h => h.job == Job.Warrior) : null; if (domes && lins.Count < 3) { log.WriteLine("domes: fewer than three of Lin WRONG"); domes = false; }
+        for (int i = 0; i < (domes ? 480 : 900); i++)
+        {
+            if (domes && i == 90)
+            {
+                Foe near = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) near = x; var mid = new Vector3(-.4f, 0, 0); lins[0].Put(mid + new Vector3(-.45f, 0, .30f)); lins[1].Put(mid + new Vector3(.45f, 0, -.25f)); lins[2].Put(mid + new Vector3(-1.5f, 0, -.45f));
+                if (near) { lins[0].Rear(near); lins[1].Rear(near); } log.WriteLine($"domes: both stand {(lins[0].Guarding && lins[1].Guarding ? "ok" : "WRONG")}");
+            }
+            if (domes && i == 270) Fx.Shatter(lins[1]);
             yield return end; if (i % 2 == 0) { var all = ScreenCapture.CaptureScreenshotAsTexture(2); File.WriteAllBytes($"{into}/{shot++:000}.jpg", all.EncodeToJPG(92)); Object.Destroy(all); }
             yield return null;
         }
-        log.WriteLine($"field: {shot} pictures"); Weather.Free(); Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = 0; Arena.Restart(); yield return null; yield return null;
+        log.WriteLine($"{name}: {shot} pictures"); Five(false); Weather.Free(); Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = 0; Arena.Restart(); yield return null; yield return null;
     }
 
     public static IEnumerator Run(string folder, string[] only)
     {
         if (Directory.Exists(folder)) Directory.Delete(folder, true); Directory.CreateDirectory(folder);
         var end = new WaitForEndOfFrame(); Texture2D cut = null; Fighter aim = null; string scene = ""; int shot = 0, tick = 0; float speed = Fx.Speed; int sky = Weather.Kind; var log = new StringWriter();
-        if (System.Array.Exists(only, Whole)) { yield return Field(folder, log); only = System.Array.FindAll(only, x => !Whole(x)); if (only.Length == 0) { File.WriteAllText(folder + "/log.txt", log.ToString()); yield break; } }
+        if (System.Array.Exists(only, Whole)) { foreach (var x in only) if (Chapter(x) >= 0) yield return Story(folder, log, Chapter(x)); else if (Whole(x)) yield return Field(folder, log, x.Equals("domes", System.StringComparison.OrdinalIgnoreCase)); only = System.Array.FindAll(only, x => !Whole(x)); if (only.Length == 0) { File.WriteAllText(folder + "/log.txt", log.ToString()); yield break; } }
         bool Word(string word) { int had = only.Length; only = System.Array.FindAll(only, x => !x.Equals(word, System.StringComparison.OrdinalIgnoreCase)); return only.Length < had; }
-        bool sided = Word("side"), healer = Word("healer"), ally = Word("ally") && healer, wide = Word("wide"); var who = healer ? Job.Healer : Job.Warrior; if (healer && only.Length == 0) only = Hers;
+        bool sided = Word("side"), healer = Word("healer"), ally = Word("ally") && healer, wide = Word("wide"); foreach (var kind in new[] { "fighter", "shield", "caster", "giant", "eldest", "eater" }) if (Word(kind)) Arena.Worn = kind; var who = healer ? Job.Healer : Job.Warrior; if (healer && only.Length == 0) only = Hers;
         Time.captureFramerate = 60; Fx.Speed = 1; Weather.Set(0); Playground.Enter(who); for (int i = 0; i < 30; i++) yield return null;
         for (int view = 0; view < (sided ? 2 : 1); view++)
         for (int side = 0; side < 2; side++)
@@ -107,6 +138,12 @@ public static class FilmCheck
                     foreach (var go in new[] { Vector2.right, Vector2.left }) { TouchPad.Demo = go; for (int i = 0; i < 40; i++) yield return Picture(); }
                     TouchPad.Demo = Vector2.zero; for (int i = 0; i < 180; i++) yield return Picture(); continue;
                 }
+                if (name.Equals("foe", System.StringComparison.OrdinalIgnoreCase))          // the enemy itself, close: it stands for two seconds, then strikes once. With "giant,foe" the dummy wears that body
+                {
+                    Foe by = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) by = x; if (!by) { log.WriteLine($"{name}: no dummy WRONG"); continue; }
+                    var star = Hero.Team[0]; star.Await(by.transform.position + Vector3.right * (side == 0 ? -1.6f : 1.6f)); aim = by; for (int i = 0; i < 40; i++) yield return null; Begin(name); for (int i = 0; i < 120; i++) yield return Picture();
+                    star.Expect(Hero.Fate.None); int met = star.Meets; by.Do(Foe.Order.Blow, star); for (int i = 0; i < 300 && star.Meets == met; i++) yield return Picture(); for (int i = 0; i < 50; i++) yield return Picture(); aim = null; continue;
+                }
                 if (name.Equals("Hit from behind", System.StringComparison.OrdinalIgnoreCase))          // in the stance with her back to the enemy: its blow is not blocked
                 {
                     Foe by = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) by = x; if (!by) { log.WriteLine($"{name}: no dummy WRONG"); continue; }
@@ -127,7 +164,7 @@ public static class FilmCheck
             void Begin(string name) { if (scene != "") log.WriteLine($"{scene}: {shot} pictures"); scene = name + ", " + way + (view == 1 ? ", from the side" : ""); shot = tick = 0; Directory.CreateDirectory($"{folder}/{scene}"); }
             IEnumerator Back() { TouchPad.Demo = Vector2.zero; var star = Hero.Team[0]; star.Leave(1); star.Cleanse(); star.Renew(); star.Await(place); if (healer && Hero.Team.Count > 1 && Hero.Team[1].Alive) { Hero.Team[1].Leave(1); Hero.Team[1].Await(place + new Vector3(side == 0 ? 2.3f : -2.3f, 0, -1.2f)); } for (int i = 0; i < 75; i++) yield return null; }          // the camera comes after her
         }
-        FollowCam.Level = null; log.WriteLine($"{scene}: {shot} pictures"); Playground.Leave(); if (cut) Object.Destroy(cut); Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = 0; File.WriteAllText(folder + "/log.txt", log.ToString());
+        FollowCam.Level = null; Arena.Worn = null; log.WriteLine($"{scene}: {shot} pictures"); Playground.Leave(); if (cut) Object.Destroy(cut); Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = 0; File.WriteAllText(folder + "/log.txt", log.ToString());
 
         IEnumerator Picture()
         {

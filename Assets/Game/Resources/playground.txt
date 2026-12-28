@@ -41,6 +41,8 @@ Everyone | Walk | Walk a few steps away and back.
 Everyone | Run | Run a few steps away and back.
 Everyone | Light hit | Flinch at a light blow.
 Everyone | Heavy hit | Take a heavy blow.
+Everyone | Crushing blow | Take a slow attack that ignores block and evade.
+Everyone | Interrupt | Stop a crushing blow with an ultimate.
 Everyone | Shot | Take a hit from a thrown star.
 Everyone | Push back | Move back without falling.
 Everyone | Drag | Move by force to one point.

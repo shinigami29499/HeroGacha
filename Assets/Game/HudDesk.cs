@@ -23,6 +23,8 @@ public partial class Hud
         if (!written.TryGetValue(key, out var words)) { unsaid.Add(key); words = key; }
         return with.Length == 0 ? words : string.Format(words, with);
     }
+    /// <summary>There are words for this key.</summary>
+    static bool Has(string key) { if (written == null) Said("level"); return written.ContainsKey(key); }
     /// <summary>Only for checks: the keys that were asked for and have no words.</summary>
     public static string Unsaid => string.Join(" ", unsaid);
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Unwritten() { written = null; unsaid.Clear(); }

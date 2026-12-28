@@ -13,6 +13,7 @@ public class Slab : MaskableGraphic
     public bool free;                                 // foot keeps its own strength; otherwise it fades together with the colour
     public bool run;                                  // a light that runs around the outline (line: its width, soft: its glow); Hud turns it for all at once
     public bool painted;                              // the picture holds its colours as painted, not linear (Puppet.cs)
+    public float lean;                                // how far the upper edge stands to the right of the lower one
     public bool up;                                   // fills from below instead of from the left
     float begin, fill = 1, start, stop; Color foot; int way;              // way: 1 fades to foot downwards, 2 to the right
 
@@ -52,7 +53,7 @@ public class Slab : MaskableGraphic
         void Corner(float x, float y)
         {
             var v = UIVertex.simpleVert; var at = new Vector2(r.x + r.width * x + (x > .5f || x == w && w > 0 && x != 0 ? soft : -soft), r.y + r.height * y + (y > .5f || y == h && y != 0 ? soft : -soft));
-            v.position = at; v.color = way == 0 ? color : Color.Lerp(color, low, Share(way == 1 ? 1 - y : x)); v.uv0 = new Vector4(part.x + part.width * x, part.y + part.height * y, run ? 1 : 0, painted ? 1 : 0); v.uv1 = new Vector4(at.x - mid.x, at.y - mid.y, half.x, half.y); v.uv2 = new Vector4(Form(half), line, soft, grey); vh.AddVert(v);
+            v.position = new Vector2(at.x + (lean == 0 ? 0 : lean * ((at.y - mid.y) / r.height)), at.y); v.color = way == 0 ? color : Color.Lerp(color, low, Share(way == 1 ? 1 - y : x)); v.uv0 = new Vector4(part.x + part.width * x, part.y + part.height * y, run ? 1 : 0, painted ? 1 : 0); v.uv1 = new Vector4(at.x - mid.x, at.y - mid.y, half.x, half.y); v.uv2 = new Vector4(Form(half), line, soft, grey); vh.AddVert(v);
         }
         float Share(float t) => stop > start ? Mathf.SmoothStep(0, 1, (t - start) / (stop - start)) : t;
         if (way > 0 && stop > start)
@@ -93,13 +94,22 @@ public class Tap : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPoint
     public Action act; public bool late; float held;          // late: only when the finger lets go without having moved, for lists that can be pushed
     /// <summary>For places that explain themselves: called with the place of the finger when it stays (Hint.Hold), with null when it goes. Then act comes only if the finger lets go before that.</summary>
     public Action<Vector2?> hold; int id = int.MinValue; float since; bool told; Vector2 from;
-    public void OnPointerDown(PointerEventData e) { held = 1; if (hold == null) { if (!late) act?.Invoke(); return; } if (id != int.MinValue) return; id = e.pointerId; since = 0; told = false; from = e.position; }
-    public void OnPointerUp(PointerEventData e) { if (hold == null || e.pointerId != id) return; bool read = told; Leave(); if (!read && (e.position - from).magnitude < Screen.height * .06f) act?.Invoke(); }
+    public void OnPointerDown(PointerEventData e) { held = 1; if (hold == null) { if (!late) Do(); return; } if (id != int.MinValue) return; id = e.pointerId; since = 0; told = false; from = e.position; }
+    public void OnPointerUp(PointerEventData e) { if (hold == null || e.pointerId != id) return; bool read = told; Leave(); if (!read && (e.position - from).magnitude < Screen.height * .06f) Do(); }
     void Leave() { id = int.MinValue; if (told) hold(null); told = false; }
     void OnApplicationFocus(bool on) { if (!on && id != int.MinValue) Leave(); }
-    public void OnPointerClick(PointerEventData e) { if (late) act?.Invoke(); }
+    public void OnPointerClick(PointerEventData e) { if (late) Do(); }
+    void Do() { if (act == null) return; Sound.Play(Tones.Kind.Button); act(); }
     void OnDisable() { held = 0; transform.localScale = Vector3.one; if (id != int.MinValue) Leave(); }
     void Update() { if (id != int.MinValue && !told && (since += Mathf.Min(Time.unscaledDeltaTime, .05f)) >= Hint.Hold) { told = true; hold(from); } if (held <= 0) return; held = Mathf.Max(0, held - Time.unscaledDeltaTime * 6); transform.localScale = Vector3.one * (1 - .08f * held); }
+}
+
+/// <summary>A rail that is set by a tap or a drag. act: how far along it the finger is, 0 to 1.</summary>
+public class Rail : MonoBehaviour, IPointerDownHandler, IDragHandler
+{
+    public Action<float> act; public RectTransform on;
+    public void OnPointerDown(PointerEventData e) => Set(e); public void OnDrag(PointerEventData e) => Set(e);
+    void Set(PointerEventData e) { if (RectTransformUtility.ScreenPointToLocalPointInRectangle(on, e.position, e.pressEventCamera, out var p)) act?.Invoke(Mathf.InverseLerp(on.rect.xMin, on.rect.xMax, p.x)); }
 }
 
 /// <summary>A picture that can be pushed aside with the finger. act: -1 to the one before, 1 to the next.</summary>

@@ -67,7 +67,7 @@ public static class Setup
         foreach (var m in set.moves) Debug.Log($"{m.name}: {m.length:0.00}s, hit at {m.impact:0.00}s with {m.limb}, reach {m.reach:0.00}m, pace {m.pace:0.00}m/s, raised at {m.raise:0.00}s, turn {m.turn:0}, swapped {m.swap}");
 
         PlayerSettings.runInBackground = true;
-        Scene(hero, controller, set); Common(); if (Celeste.OwnBody) Healer(); else AssetDatabase.DeleteAsset(Out + "/Resources/Celestia.prefab");          // what lies in Resources goes into the game, used or not
+        Scene(hero, controller, set); Common(); Unquiet(); if (Celeste.OwnBody) Healer(); else AssetDatabase.DeleteAsset(Out + "/Resources/Celestia.prefab");          // what lies in Resources goes into the game, used or not
         Debug.Log("Test fight is ready. Press Play.");
     }
 
@@ -99,6 +99,25 @@ public static class Setup
             PrefabUtility.SaveAsPrefabAsset(go, Out + "/Resources/Common.prefab"); AssetDatabase.SaveAssets(); Debug.Log("The plain body is ready");
         }
         finally { Vrm.Of = null; if (go) UnityEngine.Object.DestroyImmediate(go); }
+    }
+
+    /// <summary>The bodies of the Unquiet from Assets/Unquiet (design lead, Design/unquiet/UNQUIET.md), with the moves of the fight that is built already. The game finds each by its name (Arena.Body); while one is missing, that enemy keeps the dark body.</summary>
+    [MenuItem("Game/Build the Unquiet")]
+    public static void Unquiet()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop the game first"); if (!Directory.Exists("Assets/Unquiet")) { Debug.Log("Assets/Unquiet is not there yet"); return; }
+        AssetDatabase.Refresh(); Directory.CreateDirectory(Out + "/Resources");
+        foreach (var home in Directory.GetDirectories("Assets/Unquiet").Select(p => p.Replace('\\', '/')).Where(p => File.Exists(p + "/Hero.fbx")))
+        {
+            string kind = Path.GetFileName(home), folder = Out + "/Unquiet/" + kind; Directory.CreateDirectory(folder); GameObject go = null;
+            try
+            {
+                Vrm.Of = home; var body = Vrm.Load(folder); Chibi.SizesForBorrowed(); body = Chibi.Make(body, folder);
+                go = Body(body, "Unquiet " + kind, true, AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(Out + "/Fight.controller")); var foe = go.AddComponent<Foe>(); foe.set = AssetDatabase.LoadAssetAtPath<MoveSet>(Out + "/Moves.asset"); foe.maxHealth = 110; foe.kind = kind; go.SetActive(false);
+                PrefabUtility.SaveAsPrefabAsset(go, Out + "/Resources/Unquiet " + kind + ".prefab"); AssetDatabase.SaveAssets(); Debug.Log("Unquiet " + kind + " is ready");
+            }
+            finally { Vrm.Of = null; if (go) UnityEngine.Object.DestroyImmediate(go); }
+        }
     }
 
     /// <summary>For the command line: builds the fight and a Windows program to try it.</summary>

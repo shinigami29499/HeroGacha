@@ -60,6 +60,8 @@ public abstract partial class Ranked
         // Locked: the highest threat of the group.
         some.Clear(); foreach (var r in all) if (Bound(r) || r == Holder) some.Add(r);
         if (some.Count > 0) return Highest(some, present);
+        // Free, and the player has pointed at an enemy: that one. In the chapter where they are all after one hero: she.
+        if ((Flank < 0 ? (Ranked)Hero.Wanted : Trial.Hunted) is { } wish && all.Contains(wish)) return wish;
         // From afar and in combat, because somebody stands in the attack range: it keeps its target, as long as that is inside the search range.
         if (Far && present && all.Contains(present) && Away(present) < Search && Reached_(Stats.Of(Class).Range)) return present;
         // Out of combat: it searches. In the search range, and with a place left, if there is such a one.

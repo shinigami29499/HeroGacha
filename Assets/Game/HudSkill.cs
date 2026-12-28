@@ -70,10 +70,10 @@ public partial class Hud
     }
 
     /// <summary>The picture of a skill as a square; the passive of a class has a sign instead.</summary>
-    void SkillTile(RectTransform on, float x, float y, float s, Kit k, Skill skill)
+    void SkillTile(RectTransform on, float x, float y, float s, Kit k, Skill skill, string page = "skill")
     {
         var r = At(on, x, y, s, s); int i = Array.IndexOf(k.skills, skill);
-        if (i >= 0) { Late("skill", Draw(r, null, new Rect(0, 0, 1, 1), Color.white).Cut(10), k, "skill" + i, () => OldSkill(skill, 1)); return; }
+        if (i >= 0) { Late(page, Draw(r, null, new Rect(0, 0, 1, 1), Color.white).Cut(10), k, "skill" + i, () => OldSkill(skill, 1)); return; }
         bool light = Element(k).sign == "light"; Flat(r, light ? new Color(.97f, .82f, .47f) : new Color(.94f, .478f, .11f)).Cut(10); Sign(At(r, s * .2f, s * .2f, s * .6f, s * .6f), skill.icon, light ? Ink : Color.white);
     }
 
@@ -87,7 +87,4 @@ public partial class Hud
     /// <summary>Into the playground, where this skill is played as soon as the hero stands there. Out of the home screen the way back leads to this page again; out of a fight that was interrupted it leads to the fight, as always.</summary>
     static void TrySkill(Job job, string name) { bool home = one.hub == "home"; toHome = home; skillBack = home ? job : null; Try(job); playNext = name; }
     void SkillAgain() { if (skillBack is not { } job) return; skillBack = null; shown = job; Open("heroes"); Open("hero"); Open("skill"); }
-
-    /// <summary>A small plus in the corner of a picture: a tap shows more.</summary>
-    void More(RectTransform on, float s) { var r = At(on, on.sizeDelta.x - s - 6, on.sizeDelta.x - s - 6, s, s); Flat(r, A(Night, .82f)).Cut(8); Sign(At(r, s * .2f, s * .2f, s * .6f, s * .6f), "support", White); }
 }

@@ -61,7 +61,7 @@ public partial class Foe : Ranked
     }
 
     protected override void Awake() { base.Awake(); Light(2); Left++; Seen = true; wait = Random.Range(.5f, 1.8f); shoot = Random.Range(3f, 7f); quiet = 0; }
-    protected override void OnDestroy() { base.OnDestroy(); if (Alive) Left--; }
+    protected override void OnDestroy() { base.OnDestroy(); if (Crusher == this) Crusher = null; if (Alive) Left--; }
 
     protected override (float often, float times) Lucky => Giant ? (0, 1) : base.Lucky;          // a giant hits hard enough
     public override Defence Toughness => Giant ? Defence.Giant : Thrower ? Defence.FoeAfar : Defence.Foe;
@@ -96,7 +96,7 @@ public partial class Foe : Ranked
     public void Shoot() { shoot = Thrower ? Random.Range(2.2f, 3.4f) : Random.Range(6f, 10f); quiet = Time.time + (Thrower ? .8f : 2); if (!Alive || Stunned) return; Fx.Warn(Drawn + Vector3.up * 1.5f); Cancel(); target = null; ByHand = false; since = 0; Begin(Throw); }
     protected override void Caught() => wait = Mathf.Min(wait, .4f);
 
-    protected override void Struck(Strike s) { if (s.art == Art.Wave && prey && !Close) prey.StartCoroutine(Fly(this)); }
+    protected override void Struck(Strike s) { if (s.art == Art.Crush) Crash(); if (s.art == Art.Wave && prey && !Close) prey.StartCoroutine(Fly(this)); }
 
     static System.Collections.IEnumerator Fly(Foe by)
     {
@@ -127,9 +127,20 @@ public partial class Foe : Ranked
     {
         Fx.Warn(Drawn + Vector3.up * 1.4f); target = hero;
         if (blow < 0) blow = Random.Range(0, Blows.Length);
-        var s = Blows[blow++ % Blows.Length]; if (!Has(s.name)) s.name = "hit3"; s.damage *= Fury * (Giant ? 1.4f : 1); if (Giant || hard) { s.heavy = true; s.windup *= 1.25f; }
+        for (int i = 0; i < Blows.Length && Lacks(Blows[blow % Blows.Length].name, hero.transform.position.x > transform.position.x); i++) blow++;
+        var s = Blows[blow++ % Blows.Length]; if (!Has(s.name)) s.name = "hit3"; s.damage *= Fury * (Giant ? 1.4f : 1) * bigger; if (Giant || hard) { s.heavy = true; s.windup *= 1.25f; }
         s.step = Mathf.Clamp(far - Reach(s.name) - .22f, 0, 1.7f);
         Begin(s);
+    }
+
+    /// <summary>Walks past the heroes to the light behind them and strikes nobody (Trial.Rule.through).</summary>
+    public bool Passer; const float PassPace = 2;          // metres a second
+    void Pass_()
+    {
+        prey = null; locked = outer = false; if (Stunned) { Tick(Vector3.zero); return; }
+        var to = Flat(Trial.Light - transform.position); if (to.magnitude < .8f) { Trial.Through++; FollowCam.Include(Trial.Light, 1.2f); Destroy(gameObject); return; }          // the lantern that goes out is the sign
+        if (to.magnitude < 3) FollowCam.Include(Trial.Light, .4f);          // the light is seldom in the picture by itself: whoever comes near it is shown in time
+        var walk = Past(to, null) * PassPace; if (Firm) walk = Vector3.zero; else Head(walk); if (Tick(walk)) Play("run", .15f);
     }
 
     /// <summary>Takes shape in half a second: the player may have the picture so wide that the place is seen. Looks only.</summary>
@@ -142,9 +153,9 @@ public partial class Foe : Ranked
         guard -= Time.deltaTime;
         if (!Alive) 
         {
-            Tick(Vector3.zero);                       // the fallen still fly, bounce and slide
+            Lower(false); Tick(Vector3.zero);         // the fallen still fly, bounce and slide
             // The whole recorded fall is seen, then the body falls apart.
-            down += Time.deltaTime; gone = Mathf.Clamp01((down - set.Find("fall").length - .3f) / .8f);
+            float was = gone; down += Time.deltaTime; gone = Mathf.Clamp01((down - set.Find("fall").length - .3f) / .8f); Fx.Fade(this, was, gone);
             if (gone > .3f) { GetComponentsInChildren(shades); foreach (var r in shades) r.enabled = false; }          // the painted shadow
             if (gone >= 1) Destroy(gameObject);
             return;
@@ -161,6 +172,7 @@ public partial class Foe : Ranked
             if (go) { Head(gap); Play("run", .15f); } else { Face(Vector3.left); Play("idle", .15f); } return;
         }
         Safe = false; if (Eager) { Eager = false; if (!Stunned) Charge(); }
+        Hero.Ring(this); if (!Dashing && Crushes_(Time.deltaTime)) return; if (Passer) { Pass_(); return; }
         if (Dashing) { if (Rush()) { Safe = job == Job.Assassin; return; } wait = job == Job.Assassin ? 0 : .1f; }
         else if (!Stunned && (move == null || landed || Called) && StepIn()) { wait = .1f; return; }
         Relieve(); if ((look_ -= Time.deltaTime) < 0 || !prey || !prey.Alive) { look_ = Random.Range(.45f, .65f); var old = prey; prey = Pick(); if (prey != old && !Thrower) locked = outer = false; }          // a new opponent: run there first
@@ -182,12 +194,12 @@ public partial class Foe : Ranked
             if (Thrower)
             {
                 // Keeps away; where the place is good it goes slowly to the side instead of standing there. Caught, it strikes by hand, then breaks away.
-                away_ -= Time.deltaTime; if (Close && away_ <= 0) walk = Kerb(Circle(to, turn, 1.35f, 1)); else if (runs = Retreat(hero, 5.8f, out var go)) walk = Past(go * 2, null) * 3.6f; else walk = Kerb(Vector3.ClampMagnitude(go + Vector3.Cross(Vector3.up, way) * (turn * .7f), Stride)); locked = !runs;
+                away_ -= Time.deltaTime; if (Close && away_ <= 0) walk = Kerb(Circle(to, turn, 1.35f, 1)); else if (runs = Retreat(hero, Final ? 3.2f : 5.8f, out var go)) walk = Past(go * 2, null) * 3.6f; else walk = Kerb(Vector3.ClampMagnitude(go + Vector3.Cross(Vector3.up, way) * (turn * .7f), Stride)); locked = !runs;
             }
-            else if (Holds(hero)) { locked = false; walk = Kerb(Patrol()); }
+            else if (!Final && Holds(hero)) { locked = false; walk = Kerb(Patrol()); }
             else
             {
-                bool back = ahead > 1 && hero.Chosen != this; if (back == outer) change = .35f; else if ((change -= Time.deltaTime) < 0) { outer = back; change = .35f; }          // the one she fights never draws back into the second ring
+                bool back = !Final && ahead > 1 && hero.Chosen != this; if (back == outer) change = .35f; else if ((change -= Time.deltaTime) < 0) { outer = back; change = .35f; }          // the one she fights never draws back into the second ring
                 float keep = outer ? 3.15f : wait > .35f ? 2.05f : 1.55f; runs = !Lock(far, outer ? 3.4f : 2.3f, outer ? 4.2f : 3.1f);
                 ring = runs ? keep : Mathf.MoveTowards(ring, keep, 1.6f * Time.deltaTime); walk = runs ? Past(to, hero) * (Gait_ > 0 && !Giant ? Gait_ : 3.6f) : Kerb(Circle(to, spin, ring, 1.15f));
             }

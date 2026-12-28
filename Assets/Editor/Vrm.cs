@@ -91,8 +91,8 @@ public static class Vrm
     static void Flat(Material m, string name)
     {
         var c = Color.clear;
-        m.SetFloat("_Painted", name.Contains("_Red_") || name.Contains("_Celeste_") ? 1 : 0);
-        if (name.Contains("_Red_") || name.Contains("_Celeste_")) { }              // her picture is already made of plain colours
+        m.SetFloat("_Painted", name.Contains("_Red_") || name.Contains("_Celeste_") || name.Contains("_Lielle_") ? 1 : 0);
+        if (name.Contains("_Red_") || name.Contains("_Celeste_") || name.Contains("_Lielle_")) { }              // her picture is already made of plain colours
         else if (name.Contains("HAIR")) { c = Usual("N00_000_Hair_00_HAIR", false); if (c.a > 0) c.a = 1; }
         else if (name.Contains("Body_00_SKIN")) { c = Usual("N00_000_00_Face_00_SKIN", true); if (c.a > 0) c.a = .5f; }
         m.SetColor("_One", c);
@@ -102,16 +102,18 @@ public static class Vrm
     static void Lent(Material m, string name, Texture picture, bool foe)
     {
         bool Is(string words) => Regex.IsMatch(name, words);
-        bool hair = Is("HAIR"), face = Is("_Face|_Eye"), skin = Is("SKIN"), iris = Is("EyeIris"), light = Is("EyeHighlight"), ink = Is("FaceBrow|FaceEyelash|FaceEyeline"), pale = Is("_Celeste_");
+        bool hair = Is("HAIR"), face = Is("_Face|_Eye"), skin = Is("SKIN"), iris = Is("EyeIris"), light = Is("EyeHighlight"), ink = Is("FaceBrow|FaceEyelash|FaceEyeline"), pale = Is("_Celeste_|_Lielle_");
         m.SetTexture("_BaseMap", picture); m.SetFloat("_Fighter", 1); m.renderQueue = 2010;
         m.SetColor("_Tint", Is("SKIN") ? new Color(.95f, .86f, .82f) : Is("CLOTH") ? Is("_Red_") ? new Color(1.32f, 1.28f, 1.3f) : new Color(1.25f, 1.22f, 1.35f) : Color.white); m.SetFloat("_Grade", 0); m.SetFloat("_Dye", 0);
         m.SetColor("_Shade", foe ? new Color(.2f, .2f, .3f) : face ? new Color(.8f, .64f, .7f) : skin ? new Color(.74f, .58f, .66f) : hair ? new Color(.6f, .42f, .55f) : new Color(.55f, .52f, .7f));
-        if (pale && !skin) { if (!hair) m.SetColor("_Tint", new Color(.94f, 1, 1.14f)); m.SetColor("_Shade", hair ? new Color(.74f, .60f, .60f) : new Color(.62f, .64f, .84f)); }          // Lin's dark cloth is lifted, white must not be; a little blue, or the warm light turns it into skin
+        if (pale && !skin) { if (!hair) m.SetColor("_Tint", new Color(.94f, 1, 1.14f)); m.SetColor("_Shade", hair ? Is("_Lielle_") ? new Color(.77f, .82f, .91f) : new Color(.74f, .60f, .60f) : new Color(.62f, .64f, .84f)); }          // Lin's dark cloth is lifted, white must not be; a little blue, or the warm light turns it into skin; Lielle's silver hair keeps cool shades, or it turns pink
         m.SetColor("_Rim", foe ? new Color(.12f, .8f, .72f, .6f) : new Color(1, .9f, .85f, .4f));
         m.SetFloat("_Void", foe ? 1 : 0); m.SetColor("_Crack", new Color(.08f, 1.5f, 1.25f)); m.SetFloat("_Dense", hair ? .1f : 1); m.SetFloat("_Eye", foe && iris ? 1 : 0);
         m.SetFloat("_Shine", 0); m.SetFloat("_Cover", 0);
         m.SetFloat("_Front", iris ? .005f : light ? .008f : Is("FaceBrow") ? .035f : ink ? .006f : 0);        // brows show through the fringe, as in drawn figures
         m.SetFloat("_Cutoff", ink || iris ? .35f : .5f); m.SetFloat("_Line", Is("_Face_00_SKIN") ? .8f : face ? 0 : hair ? 1.15f : 1); m.SetFloat("_Face", face ? 1 : 0);
+        // The Unquiet wear painted colours, not the dark look with cracks. Their one light is the brightest spot: _Lamp makes it glow (Toon.shader, VFX lead), the rim stays below it.
+        if (Is("_Unquiet_")) { m.SetFloat("_Void", 0); m.SetFloat("_Eye", 0); m.SetFloat("_Painted", 1); m.SetColor("_Tint", Color.white); m.SetColor("_Shade", new Color(.55f, .52f, .7f)); m.SetColor("_Rim", new Color(.12f, .8f, .72f, .25f)); m.SetFloat("_Face", 0); m.SetFloat("_Line", 1); if (m.HasProperty("_Lamp")) m.SetFloat("_Lamp", 1); if (Of != null && Of.EndsWith("/eater") && m.HasProperty("_Lamps")) m.SetFloat("_Lamps", 1); }
     }
 
     /// <summary>Dark dress with gold edges, red hair. The enemy is the same body made of darkness.</summary>
