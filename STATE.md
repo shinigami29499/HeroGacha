@@ -47,7 +47,7 @@ Tiers and who gets which: [WORKING.md](WORKING.md), "Agent budget". Checked on 2
 | Main | orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5 | `main` (main folder) | divides the work, keeps the notes |
 | Fight | orca_session_id:89cba57f-d86f-4a27-baac-6b48d1243251 | `claude/fight-lead-2` | kicks, block, Fire Dome, light in 1.16; critical hits in 1.17 |
 | Interface | orca_session_id:b41847e2-bfb5-47ca-a371-837138d42bd8 | `claude/interface-lead-2` | help book, pinch, no leading a hero in 1.17; playground buttons wait for the pick |
-| Design | orca_session_id:45518e5c-5a75-43e3-82ed-96650d40f5ce | `claude/design-lead-2` | card work on hold for the card shape; Celestia's model waits for a yes |
+| Design | orca_session_id:45518e5c-5a75-43e3-82ed-96650d40f5ce | `claude/design-lead-2` | repaints Lin's and Celestia's cards, Nano Banana after the sign-in; Celestia's model waits for a yes |
 | Release | orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae | `claude/release-lead-2` | 1.17 out |
 
 Workspaces: `C:/Users/hangu/orca/workspaces/HeroGacha/`. Older lead sessions (Orca `194897b1`, `385643b8`, `8fefd2d2`, `461d3576`, and those of the Claude app) are retired: give them nothing.
@@ -56,6 +56,9 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- 28 December: "Change game logic. Burn stack reset duratuon when reapply. Burn dot not, but now burn longer to make up for lost dps, each burn now have it own duation. Ui show the longest". Fight lead, texts with the interface lead: stacks restart on reapply; each burn level has its own longer time (found in the simulator so damage stays about as now); the screen shows the longest. Said to the owner: burn no longer piles up without limit, so long fights against one tough enemy do less.
+- 28 December, card art: "Go for it. Also i like this. better / Go for this one, re background rule now will be simple art, bg color following char main theme theme" (picture `D:\AnimeArt\HeroGacha\rapier\draft\rapier2-hush-24.png`, the new hero's card in place of A; shape read as 5:7); "Start fixing other char card art first and sent me approvr"; "I want above art style. Model portion, etc , new ratio as ground rule" (every hero card: that style, proportions and framing, 5:7, simple ground in the theme colour; Lin and Celestia are repainted and shown before the game changes; card art only, not the 3D models). Design lead.
+- 28 December, who paints: "Suprisingly thst model fit my taste more"; "Can slip some to google if they produce good art? I dont want my pc burned to the ground"; "Hmm better to use banana then". Card painting moves to Google Nano Banana with that picture as the style guide, one test card first; no more big local batches. Waits for the owner's Google sign-in in the Orca tab.
 - 28 December: "For main card art can u find out curent game chao zerro nightmore and epic7 their card width height ratio. I feel our ratio is a bit tall idk go pending card task do research on report back". All card work is on hold. Found on fan sites (their copies of the cards, not an official rule): Chaos Zero Nightmare about 3:4 (262x358 prydwen.gg, 384x512 gacha.gg), Epic Seven 5:7 (280x392 gacha.gg), ours 9:16 (1152x2048). Recommended 5:7.
 - 28 December: "A is good. Also the background of 2 prev need to commonlize . The level of detail. Current 3rd is good prev should follow it. Hold up the animated background for now until we have good card first. But then use credit to pratice. Keep above 190 is gud". New hero card A picked (`D:\AnimeArt\HeroGacha\rapier\card\draft-a.png`). Lin and Celestia backgrounds follow its level of detail (drafts in `D:\AnimeArt\HeroGacha\work\card-bg`, rule `Design/CARDS.md` on the design branch); card videos on hold; Flow credits for practice only, balance above 190. Where the card work stands: `Teams/design.md` on `claude/design-lead-2`.
 - 28 December: new hero. "From this. U can check our flow, it lie somewhere, cook a new hero following our model art style. Assasin, 1 rapier / Personality, cunning, always smile but have dark personality, betrayal. Water type / Gen art card first no need to animated. We will animated wehn all is good, but this does not block u from putting it ingame". Design lead: still card first, a clearly adult hero in our proportions (the reference picture is chibi), `D:\AnimeArt\HeroGacha\rapier\ref\owner-ref.jpg`. Nothing of the kit is guessed. Waiting for the owner: name, two basic attacks, skill, ultimate, two passives, what water does, movement, anything special for reactions and look.
@@ -121,12 +124,11 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Waiting for the owner
 
-- Card shape: 5:7 (recommended), 3:4, or keep 9:16. All card work waits for it.
-- Then: Lin background 1 (same dragon) or 2 (flat dragon, recommended), and is Celestia's plain background right?
+- Yes or no to the repainted cards of Lin and Celestia, when the design lead has them.
 - The new water assassin: the answers listed in the wish above.
 - Playground buttons: A (recommended), B or C, and may Launch stay (`D:\AnimeArt\HeroGacha\interface\pictures\playground-buttons-choices.png`).
 - Attack 2 is punch, low kick, side kick: does the owner want the spinning kick back? Films: `D:\AnimeArt\HeroGacha\work\fight-turn-2026-12-28\films`.
-- Sign in to Google in the open Orca tab, if Nano Banana and the video model are wanted (the `nanobanana` tool answers "API key not valid"; drafts are made with the free local model).
+- Sign in to Google in the open Orca tab, card painting and the video model wait for it (the `nanobanana` tool answers "API key not valid").
 - The open points are listed under "Next step".
 - Fire effects: the cyclone that waited for a yes was removed with Lin's dome work, so the wish needs a new first effect (fight lead).
 
