@@ -12,4 +12,10 @@ Light, tone and glow are only nearly those of Unity. No other effects, only a st
 
 `bash Tools/look/run.sh fan` shows the wide punch and `fist` the wake and burst of the giant fist (`Thrust.cs`), with three stand-ins where enemies would be; the fist itself is a mesh and is not drawn.
 
+`bash Tools/look/run.sh slam` shows the ground wave and pillars of her slam (`Thrust.cs`); the dragon is a mesh and is not drawn.
+
+`bash Tools/look/run.sh dome` shows the flames on the edge of her dome, what flies when it breaks and the ring of its blast; the plates are a mesh and are not drawn.
+
+`bash Tools/look/run.sh dragon` shows the flames on her dragon (`Forge.cs`, its class alone is cut out of the file for this); a dark stand-in lies where its body goes.
+
 `python Tools/look/area.py <picture of the game> Logs/look/area.html` shows ground markers with the real `Area.shader`. In the console of the page: `draw([[x, z, reach, shape], [way x, way z, wide, kind + sign / 10], [grown, there, pulse, thin + 2 * drawing]], …)`.

@@ -285,7 +285,14 @@ public class Fx : MonoBehaviour
         foot.y = .03f; var at = foot + Vector3.up * .3f + FollowCam.Near * .4f; Solid(flash, Flash, at + FollowCam.Near * 1.5f, FollowCam.View, 1.9f * size, .22f, tone, .3f, whole: .8f); Flakes(foot, Vector3.up, tone, 10, .4f);
         if (lead) Slow(.08f, Hold); for (float t = 0; t < Hold; t += Blaze.Real) { dragon?.Draw(molten, .155f, 6, 0); yield return null; }
         if (lead) Slow(.42f, .24f); FollowCam.Kick(lead ? .24f : .05f, lead ? .30f : .04f); if (!Crater.Dig(foot, 1.4f * size, 1)) StartCoroutine(Burst_(foot, 3.3f * size)); Light(at, tone, 1.4f, 4.2f * size, 1.2f, 0); StartCoroutine(After(foot, side, dragon, size, true));
-        Blaze.Burst(at, Vector3.up, 10, 1.6f * size, .55f, false); Blaze.Wall(foot, .5f, 2.9f * size, .60f, 20, .85f, false); Flakes(foot, Vector3.up * 2.5f, tone, 26, 1.4f);
+        if (dragon != null) StartCoroutine(Crowning(foot, 2.9f * size, size, .72f)); else { Blaze.Burst(at, Vector3.up, 10, 1.6f * size, .55f, false); Blaze.Wall(foot, .5f, 2.9f * size, .60f, 20, .85f, false); } Flakes(foot, Vector3.up * 2.5f, tone, 26, 1.4f);
+    }
+    IEnumerator Crowning(Vector3 foot, float to, float size, float life) { float own = Random.Range(0, 50f); for (float t = 0; t < life; t += Time.deltaTime) { Thrust.Crown(foot, to, size, t / life, own); yield return null; } }
+    /// <summary>One of the three small pillars round the slam of her dragon, in the same fire as its ground wave.</summary>
+    IEnumerator Small(Vector3 foot, float size)
+    {
+        foot += Crater.Shift(foot); Splinters(foot, Color.red, size, 5 + (int)(5 * size)); Flakes(foot, Vector3.up * .8f, Color.red, 8, .3f); float own = Random.Range(0, 50f); const float life = .62f;
+        for (float t = 0; t < life; t += Time.deltaTime) { float a = t / life; Thrust.Pillar(foot, 1.7f * size, .48f * size, t, Mathf.Min(1, .3f + a * 5) * (1 - Mathf.SmoothStep(0, 1, (a - .4f) / .6f)), own, 6); Thrust.Crown(foot, .95f * size, .55f * size, a, own + 3, 9); yield return null; }
     }
     const float Hold = .07f;          // real seconds between the contact and the floor giving way
 
@@ -312,8 +319,8 @@ public class Fx : MonoBehaviour
         for (float t = 0; t < life; t += Time.deltaTime)
         {
             float a = t / life, up = 1 - Mathf.Pow(1 - Mathf.Min(1, a * 2.4f), 3), power = up * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.45f, 1, a)));          // it rises and settles
-            Blaze.Column(foot, high * (.35f + .65f * up), 1.05f * size, t, power, own);
-            if ((puffed -= Time.deltaTime) < 0) { puffed = .07f; float h = Random.Range(.30f, 1.05f); Puffs(foot + Vector3.up * (high * up * h) + Vector3.right * (Random.Range(-.3f, .3f) * h), 1, (.26f + .26f * h) * size); }
+            if (dragon != null) Thrust.Pillar(foot, high * (.35f + .65f * up), .85f * size, t, power, own); else Blaze.Column(foot, high * (.35f + .65f * up), 1.05f * size, t, power, own);
+            if ((puffed -= Time.deltaTime) < 0) { puffed = dragon != null ? .18f : .07f; float h = Random.Range(.30f, 1.05f); Puffs(foot + Vector3.up * (high * up * h) + Vector3.right * (Random.Range(-.3f, .3f) * h), 1, (.26f + .26f * h) * size); }
             if (great && t < Rush) { float w = t / Rush; bump.SetVector(Life, new Vector4(w, size * (.5f + 3.1f * (1 - Mathf.Pow(1 - w, 2.2f))), own, 1)); Graphics.DrawMesh(roll, Matrix4x4.Translate(foot), surge, 0, null, 0, bump, false, false); }
             else if (!great && t < .5f) { bump.SetVector(Age, new Vector4(1, Mathf.InverseLerp(.15f, .5f, t), .3f, 0)); bump.SetVector(HitAt, foot); float r = 2.9f * size * (1 - Mathf.Pow(1 - t / .5f, 3)); Graphics.DrawMesh(bowl, Matrix4x4.TRS(foot, Quaternion.identity, new Vector3(r, r * .55f, r)), shell, 0, null, 0, bump, false, false); }
             if (dragon != null)
@@ -321,7 +328,7 @@ public class Fx : MonoBehaviour
                 float w = side * t * 8.5f + own, r = (.78f + .25f * a) * Mathf.SmoothStep(0, 1, t / .2f); dragon.Go(foot + new Vector3(Mathf.Cos(w) * r, .15f + (high + 1.0f) * Mathf.SmoothStep(0, 1, a * 1.05f), Mathf.Sin(w) * r));          // out of the hole in a widening circle, without a corner
                 dragon.Draw(molten, .155f, 6, Mathf.InverseLerp(.72f, 1, a));
             }
-            if (!three && t > .42f) { three = true; for (int i = 0; i < 3; i++) { var spot = foot + new Vector3((i - 1) * 1.75f, 0, i == 1 ? 1.1f : -.55f) * size; Erupt(spot, Color.red, dragon != null ? .65f : .85f, false); Puffs(spot + Vector3.up * .8f, dragon != null ? 2 : 3, .22f); } if (dragon == null) FollowCam.Kick(.2f); }
+            if (!three && t > .42f) { three = true; for (int i = 0; i < 3; i++) { var spot = foot + new Vector3((i - 1) * 1.75f, 0, i == 1 ? 1.1f : -.55f) * size; if (dragon != null) { StartCoroutine(Small(spot, .65f)); Puffs(spot + Vector3.up * .8f, 1, .2f); } else { Erupt(spot, Color.red, .85f, false); Puffs(spot + Vector3.up * .8f, 3, .22f); } } if (dragon == null) FollowCam.Kick(.2f); }
             yield return null;
         }
         dragon?.Free();
@@ -763,32 +770,25 @@ public class Fx : MonoBehaviour
             for (int i = 0; i < 15; i++)
             {
                 float w = Mathf.Lerp(.02f, .98f, i / 14f) * Mathf.PI, lean = Mathf.Cos(w), tall = (.20f + .16f * Mathf.PerlinNoise(own + i * 1.7f, Time.time * 3.2f)) * burn, sway = Mathf.Sin(Time.time * 8 + i * 2.1f) * .05f;
-                for (int k = 0; k < 6; k++) { float q = k / 5f; P(k, Rim(w + (lean * .9f * q + sway * q * q) * tall / r, r * .97f + tall * .42f * (q - .12f))); } Blaze.Strip(6, .066f * (.6f + .4f * burn), .02f, 1, .95f, own + i * 3, apart);
+                for (int k = 0; k < 6; k++) { float q = k / 5f; P(k, Rim(w + (lean * .9f * q + sway * q * q) * tall / r, r * .97f + tall * .42f * (q - .12f))); } Thrust.Tongue(6, .105f * (.6f + .4f * burn), i % 3 == 0 ? .90f : i % 3 == 1 ? .66f : .48f, own + i * 3, apart);
             }
     }
 
     /// <summary>What flies between the bursting plates: tongues of fire, straight away from the middle, and flakes.</summary>
     static void BurstPlates(Vector3 mid, float own, float fit)
     {
-        for (int i = 0; i < 14; i++) { float w = i * Mathf.PI / 7 + .3f * Mathf.Sin(own + i * 2.7f), up = .35f + .35f * Mathf.Sin(own * 3 + i * 1.9f); var way = new Vector3(Mathf.Cos(w), up, Mathf.Sin(w)).normalized; Blaze.Throw(mid + (Vector3.up * BallHigh + way * BallWide * .95f) * fit, way * (.46f * fit), Vector3.up * (.16f * fit), way * (2.6f * fit) + Vector3.up * .3f, .12f * fit, .30f, false); }
+        if (one) one.StartCoroutine(one.Scattering(mid + Vector3.up * (BallHigh * fit), BallWide * fit, own));
         Flakes(mid + Vector3.up * (.6f * fit), Vector3.up * .8f, Color.red, 24, 1.3f * fit); for (int i = 0; i < 6; i++) { float w = i * 1.05f + own; var way = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)); Puffs(mid + (Vector3.up * .2f + way) * fit, 1, .16f * fit); }
     }
+
+    IEnumerator Scattering(Vector3 mid, float round, float own) { const float life = .40f; for (float t = 0; t < life; t += Time.deltaTime) { Thrust.Scatter(mid, round, t / life, own); yield return null; } }
 
     /// <summary>The breaking barrier: rings of fire run out over the ground from its foot to the reach of the rule and die there.</summary>
     IEnumerator Blast_(Vector3 at, float reach, float fit)          // fit: size of her dome, the whole effect is made smaller with it
     {
-        const float seconds = .26f, after = .26f; const int n = 40; at.y = 0; at += Crater.Shift(at); float own = Random.Range(0, 50f), next = 0; int thrown = 0;
-        for (float t = 0; t < seconds + after; t += Time.deltaTime)
-        {
-            float a = Mathf.Min(1, t / seconds), go = 1 - (1 - a) * (1 - a), gone = Mathf.InverseLerp(seconds, seconds + after, t), front = Mathf.Lerp(BallMark * .8f * fit, reach - .23f * fit, go);          // the band is .23 wide to each side: its outer edge ends where the damage ends
-            for (int j = 2; j >= 0; j--)
-            {
-                float r = Mathf.Max(BallMark * .7f * fit, front - .36f * fit * j * go), high = (.30f - .10f * j) * fit;
-                for (int half = 0; half < 2; half++) { for (int k = 0; k < n; k++) { float w = (half + 1.03f * k / (n - 1f)) * Mathf.PI; P(k, at + new Vector3(Mathf.Cos(w) * r, high * (.75f + .25f * Mathf.Sin(w * 5 + own + j * 2)) + .03f, Mathf.Sin(w) * r)); } Blaze.Strip(n, (.23f - .05f * j) * fit * Mathf.SmoothStep(.4f, 1, a * 3), .10f + .06f * j, .10f + .06f * j, 1 - .15f * j, own + j * 9 + half * 5, Mathf.Max(gone, .10f * j), widths: even); }
-            }
-            for (; t >= next && thrown < 16; thrown++, next += seconds / 16) { float w = thrown * 2.4f + own; var way = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)); Blaze.Throw(at + way * front + Vector3.up * (.12f * fit), (way * .40f + Vector3.up * .26f) * fit, Vector3.up * (.24f * fit), way * (1.1f * fit) + Vector3.up * .4f, .13f * fit, .36f, false); }
-            yield return null;
-        }
+        const float life = .56f; at.y = 0; at += Crater.Shift(at); float own = Random.Range(0, 50f), size = .55f * fit;
+        // The clean ring ends where the damage ends; the tongues on it lean only a little, so none reaches past it.
+        for (float t = 0; t < life; t += Time.deltaTime) { Thrust.Crown(at, reach - .06f * size, size, t / life, own, 16, BallMark * .75f * fit, .2f); yield return null; }
         for (int i = 0; i < 5; i++) { float w = i * 1.257f + own; Marks.Put(Marks.Kind.Scorch, at + new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)) * (reach * .8f), .36f * fit); }
     }
 
