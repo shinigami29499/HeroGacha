@@ -34,6 +34,8 @@ The owner, 28 December: "plz keep track of story as this is most importance thin
 
 **Tools the owner asked about:** Remotion 4.0.552 installed in `E:\Project\HeroGacha-Video` (outside this repo, "install remotion then"), free for one person or up to 3; for videos only, not battle motion; not used yet. `Donchitos/Claude-Code-Game-Studios` (MIT) looked at on request, not installed: a template for a new project with its own CLAUDE.md, shell hooks and ask-before-writing.
 
+**Lin's card, round 8, turned down for the fire** (owner: "bad fire. like fire should wrap around hand both"): the pose stays, the fire wraps both fists the same way. With the design lead.
+
 ## The whole UI (owner, 28 December)
 
 "i want interface lead to go learn how to make good ui and actually make a good UI . now we start design whole thing . take chaos for example. add all ui like that, except game mode current have story mode? got it. go go amazed me". Read as: every screen such a game has, our own look and art, **Story the only game mode** (it does not exist yet). The interface lead studies first, then sends the screen map and home screen; missing game rules come back as a list, never guessed.
