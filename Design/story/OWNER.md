@@ -42,3 +42,5 @@ supporter class, skill base on current health status. if dark more heal -> stron
 
 link is the project in flow. see if need change then request some more
 ```
+
+- On how old they look (29 December 2026): "I don't have any rule that they must be adult. they are pure spirit brother"

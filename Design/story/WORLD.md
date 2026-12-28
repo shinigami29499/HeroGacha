@@ -116,7 +116,7 @@ Water is her element, and a single rapier is her blade: slender, silent and very
 
 ### Evyn and Nyve
 
-When the world drew its first breath, Evyn was in it, and she is life. When that same breath went out again, Nyve was in it, and she is death. There was never a day between the two. They are as old as the hills, and in all that time neither has taken a step without the other.
+When the world drew its first breath, Evyn was in it, and she is life. When that same breath went out again, Nyve was in it, and she is death. There was never a day between the two. They look as young as the morning and are as old as the hills, and in all that time neither has taken a step without the other.
 
 When the magic left and the world grew quiet, they grew quiet too. They lay down side by side and slept for thousands of years, and what lies before that sleep is no more to them now than a dream is in the morning. All the while things were born and things died, gently and each in its own time, as though the two were only breathing in their sleep.
 
