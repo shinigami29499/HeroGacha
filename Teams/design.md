@@ -8,7 +8,7 @@ Lead: "HG design lead", branch `claude/design-lead`, folder `C:/Users/hangu/orca
 
 | Task | Holder | Branch | Log | Status |
 | --- | --- | --- | --- | --- |
-| Lin's boxing posture | lead (worker done) | `claude/lin-posture-join` `dec8b0b` | `Teams/work/lin-posture-join.md` | joined here; waits for a Unity turn of the fight lead, then pictures for the owner |
+| Lin's boxing posture | lead (worker done) | `claude/lin-posture-join` `dec8b0b` | `Teams/work/lin-posture-join.md` | joined here (`a2719cd`, compiles, comments silent, not seen in Unity); the diff also brings the fight stack of `claude/lin-attacks`; Unity turn asked from the fight lead, then pictures for the owner |
 | Lin's shoulders | background worker `lin-shoulders` of the main session | `claude/lin-shoulders` | `Teams/work/lin-shoulders.md` there | working, model not built yet |
 | Celestia's staff and film | background worker of the main session | `claude/angry-moser-adf22d` | `Teams/work/celeste-staff.md` there | working |
 
