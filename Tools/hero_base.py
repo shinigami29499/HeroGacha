@@ -554,7 +554,7 @@ def finish(one, name, low):
         if not any(p.material_index == i for p in one.data.polygons): one.data.materials.pop(index=i)
     for g in [g for g in one.vertex_groups if g.name not in known]: one.vertex_groups.remove(g)
     paint(one, seen(one, low))
-    print("RED", name, len(one.data.polygons), "faces, open edges", open_edges, "materials", [m.name for m in one.data.materials])
+    print("RED", name, len(one.data.polygons), "faces,", sum(len(p.vertices) - 2 for p in one.data.polygons), "triangles, open edges", open_edges, "materials", [m.name for m in one.data.materials])
     one.name = one.data.name = name
 
 def both():

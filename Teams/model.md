@@ -7,8 +7,8 @@ Held by: session local "Model lead", branch `claude/model-lead-390293`, since 29
 
 | Task | Files | Status | Next step |
 | --- | --- | --- | --- |
-| **Lielle's body**, for 1.26 | `Tools/make_lielle.py`, `Tools/lielle_parts.py`, `Assets/Lielle/`; pictures `Design/models/lielle.jpg` | first full version taken over; second version in work (list below) | build, compare with the card, design lead's verdict |
-| **Heads from the side**, Lin and Celestia (owner: "when she facing enemy direction horizontal to her. then her head look weird") | `Tools/red_parts.py`, `Tools/celeste_parts.py`, `Assets/Design/`, `Design/models/heads.jpg` | the side strands were moved off the face by the design lead; seen in Blender only | after Lielle: look at the outline of the face in profile |
+| **Lielle's body**, for 1.26 | `Tools/make_lielle.py`, `Tools/lielle_parts.py`, `Assets/Lielle/`; pictures `Design/models/lielle.jpg` | second version built and exported, 38,652 triangles and 9,600 for the face (Lin 41,194 and 9,052 in the first count); seen in Blender only | the design lead's verdict on the picture; then the Unity queue, with her own `_Shade` colours |
+| **Heads from the side**, Lin and Celestia (owner: "when she facing enemy direction horizontal to her. then her head look weird") | `Tools/red_parts.py`, `Tools/celeste_parts.py`, `Assets/Design/`, `Design/models/heads.jpg` | Lin done and exported: temple free, fringe close to the forehead, lips and chin in the profile (`soft_profile()` in `hero_base.py`), `Design/models/heads-lin.jpg`; Blender only | design lead's verdict; Celestia gets the same with `soft_profile()` in `make_celeste.py` once she is mine |
 | **Evamor**, for 1.27 | `Tools/make_twins.py`, `Design/cards/TWINS.md` | grey model from the design lead | waits for the design lead's new sheet |
 | **Celestia** | `Tools/make_celeste.py`, `Tools/celeste_parts.py`, `Assets/Celeste/` | the design lead finishes the grip of her hand and the look of her new card | take over when the design lead names the commit; the motion lead needs the file for 1.25, change nothing without telling them |
 
@@ -20,7 +20,10 @@ Held by: session local "Model lead", branch `claude/model-lead-390293`, since 29
 4. Skirt and sleeves stand like stiff bells; the card has folds and a wide, cut hem.
 5. The face has the round outline made for Lin and Celestia; hers is slimmer with a small chin.
 
-**29 December, 02:20:** all five are changed in the scripts, **not built yet**: `model.sh` waits for the heavy lock (interface lead, 1.24 in Unity). Pictures of the first version for comparing: `lielle-model/first/review`; strips: `python D:/AnimeArt/HeroGacha/work/lielle-model/sheet.py <folder>`. Next: look at the pictures, count triangles (first version 38,880 and 9,274 for the face; Lin 41,194 and 9,052), correct, then the hand round the rapier.
+**29 December, 02:42:** all five are done and exported. Checked in Blender: front, sides, back, battle camera, close views of the hand, and three poses (guard, lunge, arm raised). Skirt and hair hang still there; how they swing is not checked before Unity. Strips to look at: `python D:/AnimeArt/HeroGacha/work/lielle-model/sheet.py <folder>`.
+Known and left: where two strands of the fringe nearly touch, a small jagged seam shows close up, not at the size of the fight.
+
+**Her hand on the rapier** (turns in the axes of the standing body, as `hero_view.py` uses them): fingers 72, 72 and 50 degrees; the thumb as `THUMB` in `make_lielle.py`. The rapier has a bone of its own, `Rapier`, under the right hand; at rest the blade points where the thumb points, across the forearm. For a thrust it turns 35 degrees in the fist towards the fingers and the wrist bends the rest; see `guard` and `lunge` at the end of `make_lielle.py`.
 For the setup in Unity: white cloth and pale hair need a cool `_Shade` of their own, about (.62, .64, .84) for the cloth as in `HolyDress.cs` and (.72, .80, .92) for the hair. The `.meta` files of `Assets/Lielle` are in `d96c8649`; never make new ones.
 
 ## How to build

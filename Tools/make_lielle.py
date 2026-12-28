@@ -181,13 +181,14 @@ def reach(**way):
         k, part = n.split("_"); x = Vector(x).normalized(); t = Vector(t); t = (t - x * t.dot(x)).normalized(); X = x if k == "L" else -x; Y = -t; r = Matrix((X, Y, X.cross(Y))).transposed()
         up = {"LowerArm": "UpperArm", "Hand": "LowerArm"}.get(part); above = seen_.get(f"{k}_{up}", RIGHT); seen_[n] = r; p[f"J_Bip_{n}"] = above.inverted() @ r
     return p
+THUMB = {"J_Bip_R_Thumb1": turn("Z", -26) @ turn("X", 24), "J_Bip_R_Thumb2": turn("Z", -30), "J_Bip_R_Thumb3": turn("Z", -26)}          # lies round the grip
 def stands():
     """Stands with both arms down, the rapier in her right hand points forward and down."""
     p = reach(L_UpperArm=((.55, .02, -.84), (0, -1, 0)), L_LowerArm=((.40, -.16, -.90), (0, -1, 0)), L_Hand=((.30, -.20, -.93), (0, -1, 0)),
               R_UpperArm=((-.55, .02, -.84), (0, -1, 0)), R_LowerArm=((-.45, -.06, -.89), (0, -1, 0)), R_Hand=((-.35, .35, -.86), (.15, -.85, -.50)))
     for f in ("Index", "Middle", "Ring", "Little"):
         for i in (1, 2, 3): p[f"J_Bip_R_{f}{i}"] = turn("Y", -(72 if i < 3 else 50))
-    return p
+    return p | THUMB
 if review:
     os.makedirs(review, exist_ok=True)
     for o in [o for o in bpy.data.objects if o.type == "MESH"]: o.hide_render = True
@@ -211,10 +212,9 @@ if review:
             stage((400, 400)); shot(os.path.join(review, "game-real.png"), (0, -math.cos(s_), math.sin(s_)), (0, 0, .74), 4.7 * 400 / 1080, False)
         for o in got: bpy.data.objects.remove(o)
     # the hand round the hilt from four sides, then three poses of a fight; skirt and hair hang still here, the game moves them (Cloth.cs, Sway.cs)
-    def limbs(**way): return reach(**way) | {f"J_Bip_R_{f}{i}": turn("Y", -(72 if i < 3 else 50)) for f in ("Index", "Middle", "Ring", "Little") for i in (1, 2, 3)}
-    down = (0, 0, -1)
-    guard = limbs(R_UpperArm=((-.45, -.55, -.70), (0, -.5, .8)), R_LowerArm=((-.10, -.95, .10), (0, 0, 1)), R_Hand=((-.10, -.95, .10), (0, 0, 1)), L_UpperArm=((.75, .35, -.55), (0, -1, 0)), L_LowerArm=((.65, .25, .70), (0, -1, 0)), L_Hand=((.5, .1, .85), (0, -1, 0)))
-    lunge = limbs(R_UpperArm=((-.20, -.97, .10), (0, 0, 1)), R_LowerArm=((-.05, -1, .05), (0, 0, 1)), R_Hand=((0, -1, .02), (0, 0, 1)), L_UpperArm=((.50, .80, -.20), (0, 0, 1)), L_LowerArm=((.35, .90, -.10), (0, 0, 1)), L_Hand=((.3, .9, -.1), (0, 0, 1))) | {"J_Bip_R_UpperLeg": turn("X", -38), "J_Bip_R_LowerLeg": turn("X", 38), "J_Bip_L_UpperLeg": turn("X", 30), "J_Bip_C_Spine": turn("X", 8)}
+    def limbs(**way): return reach(**way) | {f"J_Bip_R_{f}{i}": turn("Y", -(72 if i < 3 else 50)) for f in ("Index", "Middle", "Ring", "Little") for i in (1, 2, 3)} | THUMB | {"Rapier": turn("Z", -35)}          # for a thrust the blade turns 35 degrees in the fist and the wrist bends the rest
+    guard = limbs(R_UpperArm=((-.45, -.55, -.70), (0, -.5, .8)), R_LowerArm=((-.10, -.95, .10), (0, 0, 1)), R_Hand=((-.05, -.72, -.50), (0, -.55, .8)), L_UpperArm=((.75, .35, -.55), (0, -1, 0)), L_LowerArm=((.65, .25, .70), (0, -1, 0)), L_Hand=((.5, .1, .85), (0, -1, 0)))
+    lunge = limbs(R_UpperArm=((-.20, -.97, .10), (0, 0, 1)), R_LowerArm=((-.05, -1, .05), (0, 0, 1)), R_Hand=((0, -.75, -.60), (0, -.62, .77)), L_UpperArm=((.50, .80, -.20), (0, 0, 1)), L_LowerArm=((.35, .90, -.10), (0, 0, 1)), L_Hand=((.3, .9, -.1), (0, 0, 1))) | {"J_Bip_R_UpperLeg": turn("X", -38), "J_Bip_R_LowerLeg": turn("X", 38), "J_Bip_L_UpperLeg": turn("X", 30), "J_Bip_C_Spine": turn("X", 8)}
     up_ = limbs(R_UpperArm=((-.50, -.15, .85), (0, -1, 0)), R_LowerArm=((-.10, -.30, .95), (0, -1, 0)), R_Hand=((0, -.5, .85), (0, -.8, -.5)), L_UpperArm=((.95, 0, -.10), (0, -1, 0)), L_LowerArm=((.95, -.2, .10), (0, -1, 0)), L_Hand=((.95, -.2, .1), (0, -1, 0)))
     fr = frame_of(stands(), True); got = [q for o in (simple, face) for q in drawn(o, skinned(o, fr))]; at = fr["J_Bip_R_Hand"] @ RAPIER; stage((600, 600))
     for name, d in (("hand-front", (0, -1, .1)), ("hand-right", (-1, 0, .1)), ("hand-left", (.9, -.5, .1)), ("hand-top", (-.3, -.3, 1))): shot(os.path.join(review, f"{name}.png"), d, at, .42)
