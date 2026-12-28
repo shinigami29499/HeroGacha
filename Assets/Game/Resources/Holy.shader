@@ -151,11 +151,43 @@ Shader "Game/Holy"
                 float m = smoothstep(1.0, .30, r + (n - .5) * .60 * (.3 + x)) * smoothstep(.02, .26, x); return Paint(Grace(saturate(.30 + .74 * m)), m * i.b.z * (1 - i.b.x) * .72);
             }
 
+            // The beam of a heal: holy light in three clear steps (white hot heart, pale gold, deep gold), a drawn edge and a soft glow round it. It streams down to its round head. a.x: how far above the head, in half widths.
+            half4 Column(V i)
+            {
+                float back = i.a.x, y = i.a.y * 1.5, t = _Time.y, s = i.what.y;
+                float edge = Noise(float2(back * .62 + t * 2.6, s + (y < 0 ? 0 : 17))) - .5, wave = Noise(float2(y * 1.9 + s, back * .34 + t * 2.1)) - .5;
+                float q = length(float2(y * (1 - .26 * edge), max(0, 1.2 - back))), f = 1 - q, w = max(fwidth(q) * 1.2, .02);
+                float body = smoothstep(-w, w, f), pale = smoothstep(w, -w, q - .72 + .22 * wave), heart = smoothstep(w, -w, q - .38 + .28 * wave);
+                float streak = smoothstep(.70, .76, Noise(float2(y * 5.5 - s, back * .11 + t * 2.7))) * smoothstep(w, -w, q - .72);
+                half3 c = lerp(half3(1.00, .58, .12), half3(1.18, .90, .40), pale); c = lerp(c, half3(1.60, 1.46, 1.14), max(heart, streak));
+                c = lerp(c, half3(.62, .28, .03), smoothstep(-w, w, .09 - f)); c = lerp(c, InkHoly, Drawn(f, i.high, 0) * .8);          // the drawn gold edge
+                float glow = exp(-max(q - 1, 0) * 4.0) * smoothstep(1.5, 1.05, q) * .55;
+                return Paint(lerp(half3(1.10, .70, .22), c, body), lerp(glow, lerp(.90, 1, pale), body) * i.b.z);
+            }
+
+            // A spark or a thin streak of light: bright along its middle, gold at its sides, no line. a.x: 0 its tail .. 1 its head.
+            half4 Spark(V i)
+            {
+                float x = i.a.x, y = abs(i.a.y), a = (1 - y * y) * smoothstep(0, .55, x) * smoothstep(1, .86, x);
+                return Paint(lerp(half3(1.50, 1.32, .92), half3(1.00, .55, .10), smoothstep(.15, .75, y)), smoothstep(0, .5, a) * i.b.z);
+            }
+
+            // A full, round band of light, made like the body of Lin's dragon: solid, two clear tones (deep gold and a pale belly) that meet in a soft waving line, a round head, light that streams towards the head. a.x: how far behind the head, in half widths; b.y: 1 the column of the heal.
+            half4 Stream(V i)
+            {
+                if (i.b.y > .5) return Column(i);
+                float back = i.a.x, y = i.a.y * 1.5, t = _Time.y, s = i.what.y, sway = Noise(float2(back * .34 + t * 1.5, s + (y < 0 ? 0 : 17))) - .5, bend = Noise(float2(back * .26 + t * 1.3, s + 31)) - .5;
+                float r = length(float2(y * (1 - .30 * sway), max(0, 1.5 - back))), f = 1 - r, flow = Noise(float2(y * 2.6 + s, back * .16 + t * 1.6)) * .6 + Noise(float2(y * 6.0 - s, back * .30 + t * 2.4)) * .4;
+                float body = smoothstep(0, max(fwidth(f) * 1.5, .08), f), wave = bend * .5 + (flow - .5) * .45, belly = smoothstep(-.12, .16, y + wave);
+                half3 c = Grace(lerp(.40 + .15 * flow, .74 + .24 * flow, belly) - .10 * smoothstep(.22, 0, f)); c = lerp(c, InkHoly, Drawn(f, i.high, 0) * .8);
+                float glow = exp(-max(r - 1, 0) * 5.5) * smoothstep(1.5, 1.05, r) * .36; return Paint(lerp(Grace(.41), c, body), max(body, glow) * i.b.z);
+            }
+
             half4 frag(V i) : SV_Target
             {
                 float k = i.what.x; 
                 if (k < .5) return Ribbon(i); if (k < 1.5) return Petal(i); if (k < 2.5) return Circle(i); if (k < 3.5) return Wave(i); if (k < 4.5) return Sign(i);
-                if (k < 5.5) return Halo(i); if (k < 6.5) return Haze(i); if (k < 7.5) return Beam(i); if (k < 8.5) return Feather(i); return Aura(i);
+                if (k < 5.5) return Halo(i); if (k < 6.5) return Haze(i); if (k < 7.5) return Beam(i); if (k < 8.5) return Feather(i); if (k < 9.5) return Aura(i); if (k < 10.5) return Stream(i); return Spark(i);
             }
             ENDHLSL
         }
