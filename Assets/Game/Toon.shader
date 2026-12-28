@@ -29,6 +29,8 @@ Shader "Game/Toon"
         [HideInInspector] _Key ("Light: way, share of sun or moon", Vector) = (0,0,0,0)
         [HideInInspector] _KeyTone ("Light: colour", Vector) = (0,0,0,0)
         [HideInInspector] _Drop ("Shadow: throw and darkness", Vector) = (0,0,0,0)
+        [HideInInspector] _Fist0 ("A burning fist: middle, reach", Vector) = (0,0,0,0)
+        [HideInInspector] _Fist1 ("The other burning fist", Vector) = (0,0,0,0)
     }
     SubShader
     {

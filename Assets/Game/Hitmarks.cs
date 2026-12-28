@@ -32,7 +32,7 @@ public class Hitmarks : MonoBehaviour
 
     void LateUpdate()
     {
-        Hits.Step(Hits.Hand >= 0 ? Hits.Hand : Mathf.Min(Time.deltaTime, Blaze.Real)); int live = Hits.Live; if (live == 0 && empty) return; empty = live == 0; if (empty) return;
+        Hits.Step(Hits.Hand >= 0 ? Hits.Hand : Mathf.Min(Time.deltaTime, Blaze.Real), Hits.Hand >= 0 ? Hits.Hand : Blaze.Real); int live = Hits.Live; if (live == 0 && empty) return; empty = live == 0; if (empty) return;
         for (int i = 0; i < Hits.Most; i++)
         {
             var m = Hits.All[i]; if (!m.on) { for (int k = 0; k < 4; k++) v[i * 4 + k] = v[(Hits.Most + i) * 4 + k] = Vector3.zero; continue; }

@@ -22,7 +22,7 @@ old = head + noise + lava + ink + flow + 'struct V { vec2 uv; vec2 l; vec4 c; fl
 new = head + noise + thread + 'void main() { o = Paint(uv, vec4(a, b), c); }'
 lit = head + 'void sincos(float a, out float s, out float c) { s = sin(a); c = cos(a); }\n' + noise + ink + 'struct V { vec2 a; vec4 b; vec2 what; float high; };' + holy + 'void main() { o = frag(V(uv, vec4(b, c.xy), a, high)); }'
 live = read('Resources/Blaze.shader'); live = glsl(live[live.index('// Colour of fire'):live.index('ENDHLSL')]).replace(': SV_Target', '')
-live = head + 'const float PI = 3.14159265; void sincos(float a, out float s, out float c) { s = sin(a); c = cos(a); }\n' + noise + ink + 'struct V { vec2 uv; vec3 kind; vec2 two; };' + live + 'void main() { o = frag(V(uv, vec3(a.y, b), c.xy)); }'
+live = head + 'const float PI = 3.14159265; void sincos(float a, out float s, out float c) { s = sin(a); c = cos(a); }\n' + noise + ink + 'struct V { vec2 uv; vec3 kind; vec4 two; };' + live + 'void main() { o = frag(V(uv, vec3(a.y, b), c)); }'
 mode = sys.argv[4] if len(sys.argv) > 4 else ''
 if mode == 'hit':          # left the hit marks of main, right as now
     import subprocess

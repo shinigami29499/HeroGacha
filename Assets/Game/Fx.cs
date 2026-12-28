@@ -255,15 +255,15 @@ public class Fx : MonoBehaviour
     }
     static readonly Color Seal = new(1.30f, .16f, .70f);          // the colour of a heavy attack (Area.shader, Plate), for nothing else
 
-    /// <summary>A heavy attack is broken: the world holds its breath, a star of light, and the plate on the floor (Areas.Shatter) goes up in splinters. foot: under the enemy; reach: of the ring.</summary>
-    public static void Broken(Vector3 foot, float reach = 3)
+    /// <summary>A heavy attack is broken: the world holds its breath, a star of light, and the plate on the floor (Areas.Shatter) goes up in splinters. who: the enemy whose attack it was, the star sits on him and on nobody else; reach: of the ring.</summary>
+    public static void Broken(Fighter who, float reach = 3)
     {
-        if (!one) return; foot.y = .03f; var at = foot + Vector3.up * .8f; Slow(.10f, .16f); FollowCam.Kick(.32f, .20f); one.Light(at, Seal, 1.4f, 3.5f, .7f, 0);
-        Solid(one.flash, Flash, at + FollowCam.Near * 1.2f, FollowCam.View, 2.6f, .24f, Seal, .4f, whole: .8f);
+        if (!one || !who) return; var foot = who.transform.position; foot.y = .03f; var at = who.Middle; Slow(.10f, .16f); FollowCam.Kick(.32f, .20f); one.Light(at, Seal, 1.4f, 3.5f, .7f, 0);
+        Hits.Break(who);
         for (int i = 0; i < 24; i++)
         {
             float w = i * 2.399f, r = reach * Mathf.Sqrt((i + .5f) / 24); var out_ = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w));
-            one.rocks.Emit(new ParticleSystem.EmitParams { position = foot + out_ * r, velocity = out_ * Random.Range(1.6f, 3.2f) + Vector3.up * Random.Range(2.4f, 5), startSize = Random.Range(.07f, .16f), startLifetime = Random.Range(.55f, .95f), startColor = Seal, rotation3D = Random.insideUnitSphere * 360, angularVelocity3D = Random.insideUnitSphere * 700 }, 1);
+            one.embers.Emit(new ParticleSystem.EmitParams { position = foot + out_ * r, velocity = out_ * Random.Range(1.2f, 2.6f) + Vector3.up * Random.Range(1.8f, 4), startSize = Random.Range(.08f, .17f), startLifetime = Random.Range(.55f, .95f), startColor = Seal }, 1);
         }
     }
 

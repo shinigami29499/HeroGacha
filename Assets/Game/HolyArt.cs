@@ -64,15 +64,15 @@ public static partial class HolyArt
     /// <summary>Broad near the head, thin at the end, no cut-off ends.</summary>
     static float Taper(float s) => Mathf.Sqrt(Mathf.Clamp01(s / .16f) * (2 - Mathf.Clamp01(s / .16f))) * (1 - .82f * s);
 
-    const int Rows = 7, Cols = 5;
+    const int Rows = 9, Cols = 5;
     /// <summary>One petal: a bent shell that starts at its root, rises along up and leans towards out. lean, curl: radians at the root and how much more at the tip; cup: how hollow it is; full: 0 clear like glass, 1 solid.</summary>
     static void Petal(Vector3 root, Vector3 up, Vector3 out_, float high, float broad, float lean, float curl, float cup, float own, float gone, float strong, float full, float light = 0)
     {
         if (strong <= .004f || gone >= 1 || high < .004f || !Fits(Rows * Cols)) return; int first = points; var side = Vector3.Cross(up, out_); var at = root;
         for (int i = 0; i < Rows; i++)
         {
-            float s = i / (Rows - 1f), a = lean + curl * s, c = Mathf.Cos(a), d = Mathf.Sin(a); Vector3 go = up * c + out_ * d, face = out_ * c - up * d; if (i > 0) at += go * (high / (Rows - 1));
-            float e = Mathf.Max(0, (s - .42f) / .58f), w = broad * Mathf.Lerp(.40f, 1, S(0, .42f, s)) * Mathf.Pow(Mathf.Max(0, 1 - e * e), .80f);
+            float u = i / (Rows - 1f), s = u * (1.45f - .45f * u), last = i == 0 ? 0 : (i - 1) / (Rows - 1f), step = s - last * (1.45f - .45f * last), a = lean + curl * s, c = Mathf.Cos(a), d = Mathf.Sin(a); Vector3 go = up * c + out_ * d, face = out_ * c - up * d; at += go * (high * step);          // the rows stand closer at the tip, so that it is round
+            float e = Mathf.Max(0, (s - .42f) / .58f), w = broad * Mathf.Lerp(.40f, 1, S(0, .42f, s)) * Mathf.Max(0, 1 - e * e);
             for (int k = 0; k < Cols; k++)
             {
                 float y = k / (Cols - 1f) * 2 - 1; var n = (face + side * (y * cup * 1.6f)).normalized; Put(at + side * (y * w) - face * (cup * w * (y * y - .35f)), s, y, Kind.Petal, own, gone, Mathf.Clamp01(Lit(-n) * .75f + .25f * s + light), strong, full);
@@ -219,18 +219,19 @@ public static partial class HolyArt
     /// <summary>The other barriers that stand near the next one that is drawn: place, and in w how far each is there (0..1). Sanctuary empties the list again.</summary>
     public static readonly Vector4[] Others = new Vector4[8]; public static int Beside;
 
-    /// <summary>The barrier: seven broad petals lie open round somebody, high behind the body and low before it, so that it stays free; as they open, one ring runs over the floor as far as the push. Where two touch, no petal stands inside the other one. t: seconds since it began; left: seconds until it is over; struck: 1..0 after a blow from the side met.</summary>
+    /// <summary>The barrier: five broad petals stand round somebody, high behind the body and lower beside it, open in front, so that it stays free; as they open, one ring runs over the floor as far as the push. Where two touch, no petal stands inside the other one. t: seconds since it began; left: seconds until it is over; struck: 1..0 after a blow from the side met.</summary>
     public static void Sanctuary(Vector3 at, float t, float left, float struck, Vector3 met, float own)
     {
-        const int n = 7; float end = 1 - Mathf.Clamp01(left / Falling), gone = S(.05f, 1, end); Ring(at, 1.4f, own, t / .45f, 1);
+        const int n = 7; float end = 1 - Mathf.Clamp01(left / Falling), gone = S(.05f, 1, end); Ground(Kind.Haze, at, 1.25f, own, own, gone, 0, .55f * S(0, .25f, t), 1); Ring(at, 1.4f, own, t / .45f, 1);
         for (int half = 0; half < 2; half++)                    // first what stands behind, then what stands before the body
             for (int i = 0; i < n; i++)
             {
+                if (i is 3 or 4) continue;          // the two before the body would look like loose scraps
                 float a = 1.5708f + i * 6.283f / n; var d = Side(a); float before = -d.z; if (before > 0 != (half == 1)) continue;          // the first one stands straight behind; before: 1 on our side, -1 behind
                 float low = .5f + .5f * before, wait = .012f * (i * 3 % n), up = Over(Mathf.Clamp01((t - wait) / .26f)), hit = struck * Mathf.Max(0, Vector3.Dot(d, met)); if (t <= wait) continue;
                 var root = at + d * .42f + Vector3.up * .01f; float here = 1; for (int k = 0; k < Beside; k++) { float x = Others[k].x - root.x, z = Others[k].z - root.z; here *= Mathf.Lerp(1, S(.45f, .75f, Mathf.Sqrt(x * x + z * z)), Others[k].w); }
-                float lean = Mathf.Lerp(.16f, .98f, low) - .9f * (1 - S(0, .24f, t - wait)) + .02f * Mathf.Sin(t * 1.7f + i * 2) + .20f * hit + .7f * end * end;
-                Petal(root, Vector3.up, d, Mathf.Lerp(.90f, .54f, low) * up, .29f, lean, Mathf.Lerp(.62f, .34f, low), .34f, own + i * 1.7f, gone, S(0, .10f, t - wait) * here, .10f + .35f * hit, .05f + .25f * hit);
+                float lean = Mathf.Lerp(.16f, .70f, low) - .9f * (1 - S(0, .24f, t - wait)) + .02f * Mathf.Sin(t * 1.7f + i * 2) + .20f * hit + .7f * end * end;
+                Petal(root, Vector3.up, d, Mathf.Lerp(.90f, .38f, low) * up, Mathf.Lerp(.29f, .24f, low), lean, Mathf.Lerp(.62f, .34f, low), .34f, own + i * 1.7f, gone, S(0, .10f, t - wait) * here, .10f + .35f * hit, .05f + .25f * hit);
             }
         Beside = 0;
     }
