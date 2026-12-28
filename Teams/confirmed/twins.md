@@ -40,9 +40,12 @@ The owner wants no questions (CLAUDE.md, "Free hand"). All numbers are starting 
 
 ## Look
 
-- **Two grown women.** The first picture reads as two children (large heads, small bodies, baby-doll dresses). Our heroes are adults and never sexualised (CLAUDE.md), and these are spirits as old as the world. Faces, height and build as Lin and Celestia; dresses longer and with more substance.
+- **Ageless spirits who look young,** as in the owner's picture (owner, 29 December 2026: "I don't have any rule that they must be adult. they are pure spirit brother"). The coordinator had asked for grown women; that is withdrawn.
+- **Never sexualised, without exception,** because they look young: shoulders and chest covered, skirts to the knee over opaque tights, plain guarding poses, no low camera and no torn clothes; in the game the skirt never shows what is under it, also in falls and throws.
 - Kept from the picture: silver white and black hair, the ruffled bands and bows, white dress and black dress, the clear water light against the black smoke with embers, Dark in front with her arm out to guard, Light behind her with a finger at a knowing smile.
 - Drawn as `card-art.md` says: Lielle's card sets the drawing, each has her own face, 5:7, a simple ground (here half white, half black, one circle), no small marks.
 - "Kindred" is taken as the bond of two halves. Nothing is copied from the League of Legends character of that name.
+
+**Names** (story lead and UI writer, open to the owner's change): **Evyn** (black, life) and **Nyve** (white, death), together Evyn & Nyve; each is the other read backwards. Skills: Tipping Scale, Full Circle, In Her Shadow, The Other Half; Nyve alone Numbered Days, Last Snow; Evyn alone Come and Try, Sheltering Night. Details: `Design/story/NAMES.md` on the story branch.
 
 **When:** art and story now; rules and bodies after Lielle (1.27).
