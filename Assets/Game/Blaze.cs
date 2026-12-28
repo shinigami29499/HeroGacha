@@ -17,8 +17,6 @@ public class Blaze : MonoBehaviour
     /// <summary>The clock of the flames that go on in slow motion. It stands still while the game is paused.</summary>
     static float Now { get { if (seen != Time.frameCount) { seen = Time.frameCount; now += Real; } return now; } } static float now; static int seen = -1;
 
-    /// <summary>While this is on, strips are laid in the green of healing.</summary>
-    public static bool Healing;
     /// <summary>How deep a bird is layered: 1 in the air, almost 0 lying on the floor.</summary>
     public static float Flat = 1;
     /// <summary>How fine the fire is torn along a strip: 1 like on the fists, less for long feathers, so their shape stays.</summary>
@@ -57,7 +55,7 @@ public class Blaze : MonoBehaviour
     public static void Strip(int n, float wide, float from, float to, float heat, float seed, float gone = 0, bool cold = false, Vector3 eye = default, bool shaped = false, bool white = false, float[] widths = null)
     {
         if (gone >= 1 || wide <= .001f || v.Count > 60000) return;
-        if (eye == default) eye = FollowCam.Near; var form = widths ?? W; shaped |= widths != null; Vector3 side = Vector3.zero; float far = 0; int first = v.Count; var tint = new Color(heat, gone, Healing ? .5f : cold ? 1 : 0, white ? 1 : 0);
+        if (eye == default) eye = FollowCam.Near; var form = widths ?? W; shaped |= widths != null; Vector3 side = Vector3.zero; float far = 0; int first = v.Count; var tint = new Color(heat, gone, cold ? 1 : 0, white ? 1 : 0);
         for (int i = 0; i < n; i++)
         {
             var go = P[Mathf.Min(n - 1, i + 1)] - P[Mathf.Max(0, i - 1)]; var s = Vector3.Cross(go, eye); if (s.sqrMagnitude > 1e-9f) { s = s.normalized; if (i > 0 && Vector3.Dot(s, side) < 0) s = -s; side = s; }
