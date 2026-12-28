@@ -7,7 +7,7 @@ Held by: Claude `orca_session_id:a1780360-6a37-43d8-a487-ee2827d5f74c`, interfac
 | Task | Holder | Branch, log | State |
 | --- | --- | --- | --- |
 | Help book chapter "Status and hits" | lead | joined (`11d31b5`), check expects five chapters, `cb9d49e` of the fight branch cherry-picked so the help page is pictured | same Unity turn as the playground list |
-| Better help book (owner, 28 December: "Need better help menu ui, need best way to write help as well. Also current category and sorting need to be work as well") | worker "Orca · HG interface · help book" (the help-status worker, reused) | `claude/help-status`, `Teams/work/help-book.md`, brief `D:\AnimeArt\HeroGacha\work\briefs\help-book.md` | part 1 `7a932f9` joined (pages looked at by the lead), not run in Unity; worker on part 2 (everything has help, two depths, gap check) plus: nine tabs must fit (`19be655`, taken), back key inside the book, Fire Dome tooltip, Dragon Flame text (`claude/play-moves` `2175afb`), and the owner: "Knock away" goes, say push back and knockdown (`a4434e0`, joined `dc76b52`), then one plain verb form in all texts ("Just push is better", `6c81a81`, joined `3f24323`, `claude/fight-lead` in it); part 2 `b6c2fba` joined (13 chapters, gap check, new pages looked at); worker mends one sign; `main` with the fight work merged in (`245f19e`). Not run in Unity |
+| Better help book (owner, 28 December: "Need better help menu ui, need best way to write help as well. Also current category and sorting need to be work as well") | worker "Orca · HG interface · help book" (the help-status worker, reused) | `claude/help-status`, `Teams/work/help-book.md`, brief `D:\AnimeArt\HeroGacha\work\briefs\help-book.md` | done and joined (part 1, part 2, wording, sign `20dc544`); not run in Unity; waits for the Unity turn, then READY |
 | New playground list | lead | joined (`78fa6f0`: `a5b9573` with `claude/fight-lead` and `claude/play-moves` `174450a`; one conflict in `BookCheck.cs`, playground side taken) | waits for a Unity turn (`touch "buttons and menus"`, `touch "playground"`); holds fight code: ships only with or after the fight branch |
 
 Sessions of the earlier lead are retired. Their logs `ui-pages.md` and `ui-words.md` are finished work, joined and in 1.3.
@@ -126,3 +126,16 @@ Not a fault of the pages. In `Logs\live-9b8025d\touch.txt` the leap part (line 7
 ## Owner, 28 December 2026: decide yourself
 
 "Tell ur agen to not ask for obvious and to do when confident that it suit my style best, for now I dont want to baby sit too much". Obvious or confident: do it, name it in READY. Unsure between two: the nearest to their words, easy to change. Still theirs: money, sign-ins, downloads, installs, deleting for good, messages to people, a new class, what they said they want to see first. Tests stay.
+
+## Help book: what has an entry (28 December 2026)
+
+Owner: "Basically any thing ing should have some what help defined only exception is some complex deep logic. For now try go deep as much as u think i would alloe, then we fix from there". A new thing without an entry fails `Hud.HelpGaps` (run by `BookCheck`).
+
+- Fight screen: Top line (round, enemies, best, dots), Top buttons (pause, AUTO, speed, new-version mark), Hero cards (face, numbers, barrier bar), Skill squares, Health bars, Signs, Numbers and words, Floor markers, Ultimate banner, Camera. Stick: First fight, Lead a hero.
+- Rounds: Round (count, growth, giant, healing between), Defeat. Restart round: First fight, Team positions.
+- Hero numbers: Health, Attack, Attack speed, Defense, Critical hit, Mana. Evade and block: Defense. Speeds: Movement.
+- Menus: Pause menu, Settings, Weather (lightning), Heroes (list and page), Playground (tabs and buttons), What's new and updates.
+- Left out: looks only (craters, scorch marks, flashes, clouds), keys of a PC, classes without a design.
+- Gap check: `^` lines and `Hud.HelpGaps`, run by BookCheck. Drawn: 13 chapters, 0 cuts.
+
+Typed into `help.txt` because the code has no named constant: enemies per round (4, plus 2, up to 40), 8 at once, 12 % stronger, 25 % heal, lightning 28 %. Change the text when the rule changes.
