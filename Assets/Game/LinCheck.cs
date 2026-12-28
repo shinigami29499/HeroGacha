@@ -49,7 +49,7 @@ public static class LinCheck
                     if (kind > 0 && given < blows && Time.time - start > .2f + .2f * given && hero.Guarding)
                     {
                         Nurse(); float life = hero.Health, had = hero.Barrier; one.Cleanse(); hero.Hurt(one, new Fighter.Strike { damage = each, push = 4 }, hero.Middle); given++; lost = Mathf.Max(lost, life - hero.Health); off = Mathf.Max(off, Mathf.Abs(had - hero.Barrier - Mathf.Min(had, each * hero.Kit.soak)));
-                        if (!hero.Guarding) { one.Put(at + side * 1.7f); two.Put(at - side * 1.7f); one.Ignite(hero, 0, 0); two.Ignite(hero, 0, 0); if (kind == 3) hero.Fresh().Stagger(Vector3.zero, 1.2f); bool a = one.Safe, b = two.Safe; yield return null; aside = (a || one.Safe) && !burnt.Contains(one) || (b || two.Safe) && !burnt.Contains(two); }          // one before and one behind her, the others are far away
+                        if (!hero.Guarding) { one.Put(at + side * 1.25f); two.Put(at - side * 1.25f); one.Ignite(hero, 0, 0); two.Ignite(hero, 0, 0); if (kind == 3) hero.Fresh().Stagger(Vector3.zero, 1.2f); bool a = one.Safe, b = two.Safe; yield return null; aside = (a || one.Safe) && !burnt.Contains(one) || (b || two.Safe) && !burnt.Contains(two); }          // one before and one behind her, the others are far away
                     }
                     if (hero.Guarding) { Nurse(); moved = Mathf.Max(moved, Flat(hero.transform.position - at).magnitude); } yield return null; if (ended >= 0 && free < 0 && (hero.Striking || hero.Rushing || hero.Casting)) free = Time.time; still |= ended >= 0 && Time.time - ended > .1f && hero.Safe && !hero.Evades && !hero.Warding && !hero.Casting; if (ended >= 0 && Time.time - ended > 1) break;
                 }

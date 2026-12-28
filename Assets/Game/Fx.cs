@@ -740,7 +740,7 @@ public class Fx : MonoBehaviour
     /// <summary>The barrier is broken by force: its plates burst outwards. To be called in the moment in which it ends; without it the plates fade away calmly.</summary>
     public static void Shatter(Hero h, float reach = BlastWide) { var g = one ? one.guards.FindLast(x => x.who == h) : null; if (g != null) { g.burst = true; g.used = 1; g.left = 0; one.StartCoroutine(one.Blast_(g.at, reach, h.DomeFit)); } }
     /// <summary>How far the fire of the breaking barrier runs out, metres.</summary>
-    public const float BlastWide = Sizes.Medium;
+    public const float BlastWide = Sizes.Small;
 
     /// <summary>Only for checks: where the dome of this one is drawn.</summary>
     public static bool DomeAt(Hero h, out Vector3 at) { var g = one ? one.guards.FindLast(x => x.who == h) : null; at = g != null ? g.at : default; return g != null; }
@@ -790,7 +790,7 @@ public class Fx : MonoBehaviour
         const float seconds = .26f, after = .26f; const int n = 40; at.y = 0; at += Crater.Shift(at); float own = Random.Range(0, 50f), next = 0; int thrown = 0;
         for (float t = 0; t < seconds + after; t += Time.deltaTime)
         {
-            float a = Mathf.Min(1, t / seconds), go = 1 - (1 - a) * (1 - a), gone = Mathf.InverseLerp(seconds, seconds + after, t), front = Mathf.Lerp(BallMark * .8f * fit, reach, go);
+            float a = Mathf.Min(1, t / seconds), go = 1 - (1 - a) * (1 - a), gone = Mathf.InverseLerp(seconds, seconds + after, t), front = Mathf.Lerp(BallMark * .8f * fit, reach - .23f * fit, go);          // the band is .23 wide to each side: its outer edge ends where the damage ends
             for (int j = 2; j >= 0; j--)
             {
                 float r = Mathf.Max(BallMark * .7f * fit, front - .36f * fit * j * go), high = (.30f - .10f * j) * fit;
