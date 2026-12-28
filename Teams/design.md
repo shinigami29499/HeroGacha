@@ -52,6 +52,17 @@ Bar since 28 December (owner: "Allow some level of art tolerance"): brief touche
 
 A new model shows in Unity only after the live command `build`; `refresh` alone keeps the old fight body.
 
+### Kicks, flying knee, air (owner, 28 December)
+
+Films before and after, both facings, game camera and side. Judged by frames: every fourth frame, then every frame at the fast parts.
+
+- All blows: hands keep the boxing guard (the hand on the far side of the kick stays by the chin), head stays down, no jumping hand or foot, support foot planted, ends in the guard with no snap.
+- Roundhouse (attack 1): knee comes up and to the side first, support foot turns (heel toward the target), hips roll over, shin goes near level and snaps out, then back through the knee-up pose. Not a straight leg swung up from the floor.
+- Low kick: small step out, hips turn, shin chops down into the thigh. Clearly lower than the roundhouse at game camera size.
+- Spinning back kick: head looks over the shoulder before the leg goes, knee tucks close, heel drives straight back, the turn finishes without the feet sliding. Its end reads differently from attack 1's.
+- Flying knee: visible dip and push off, hips and knee lead, chest a little back, the other leg trails, lands on bent legs and sinks before the guard.
+- Thrown or launched: the hips lead, back arches, head, arms and legs follow late, nothing held stiff; lands back and shoulders first, legs drop after, flows into the down pose with no jump.
+
 ## Who decides
 
 Owner, 28 December 2026: "Tell ur agen to not ask for obvious and to do when confident that it suit my style best, for now I dont want to baby sit too much". Decide and name it in one line in READY. Still the owner's: money, sign-ins, downloads, installs, permanent deletion, messages to people, a new class, and Celestia's model going into the game (their yes to the film first). Tests stay as they are.
