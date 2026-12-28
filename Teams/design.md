@@ -59,7 +59,7 @@ Films before and after, both facings, game camera and side. Judged by frames: ev
 - All blows: hands keep the boxing guard (the hand on the far side of the kick stays by the chin), head stays down, no jumping hand or foot, support foot planted, ends in the guard with no snap.
 - Roundhouse (attack 1): knee comes up and to the side first, support foot turns (heel toward the target), hips roll over, shin goes near level and snaps out, then back through the knee-up pose. Not a straight leg swung up from the floor.
 - Low kick: small step out, hips turn, shin chops down into the thigh. Clearly lower than the roundhouse at game camera size.
-- Spinning back kick: head looks over the shoulder before the leg goes, knee tucks close, heel drives straight back, the turn finishes without the feet sliding. Its end reads differently from attack 1's.
+- Side thrust kick of the front leg (attack 2 ends with it; no spin, START.md: the owner does not want the spinning kick): knee drawn up across the belly, support foot turns, hips turn over, heel drives straight out, body leans away, back through the knee-up pose. A straight line, so it reads differently from the roundhouse.
 - Flying knee: visible dip and push off, hips and knee lead, chest a little back, the other leg trails, lands on bent legs and sinks before the guard.
 - Thrown or launched: the hips lead, back arches, head, arms and legs follow late, nothing held stiff; lands back and shoulders first, legs drop after, flows into the down pose with no jump.
 
