@@ -67,7 +67,7 @@ public static class CheckPart
         public void Back()
         {
             Hero.Plain = plain; Hero.Auto = auto; Texts.Words = words; Texts.Numbers = numbers; Weather.Set(sky); Time.captureFramerate = rate; Fx.Speed = speed; if (one) Hero.One = one; Fighter.Met = met; Ranked.Ended = ended;
-            Hero.Held = null; Hits.Hand = Areas.Hand = -1; FollowCam.Wide = 0; TouchPad.Demo = TouchPad.Glass = Vector2.zero; if (Hud.Page is not ("" or "end")) Hud.Open(""); Fx.Paused = false;
+            Hero.Held = null; Hits.Hand = Areas.Hand = -1; FollowCam.Wide = 0; TouchPad.Demo = Vector2.zero; if (Hud.Page is not ("" or "end")) Hud.Open(""); Fx.Paused = false;
         }
     }
 }

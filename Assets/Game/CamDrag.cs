@@ -4,7 +4,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 /// <summary>The player moves the view: one finger dragged over the free part of the fight (PC: left button) carries the floor along, as on a map. While the finger is down and Stays seconds after it,
-/// the camera does not move by itself; then it comes back softly. Two fingers there (PC: the wheel) pull the picture closer or push it away: that stays, and the camera goes on following. A finger that began on a button, a card, a page or the stick belongs to that and never moves the view. Runs by the real clock.</summary>
+/// the camera does not move by itself; then it comes back softly. Two fingers there (PC: the wheel) pull the picture closer or push it away: that stays, and the camera goes on following. A finger that began on a button, a card or a page belongs to that and never moves the view. The playground is a page that leaves the fight in sight: outside its panel both work there too. Runs by the real clock.</summary>
 public static class CamDrag
 {
     public const float Stays = 2.5f;                                  // seconds the view stays where the player left it
@@ -41,10 +41,13 @@ public static class CamDrag
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Fresh() => Zoom = 1;
     public static void Reset() { way = Way.Auto; finger = None; Single(); dragging = false; shut = false; speed = left = view = goal = Vector3.zero; leader = null; began = Arena.Began; }
 
+    /// <summary>The fight is in sight: no page over it, or the page of the playground.</summary>
+    static bool Seen => Hud.Page is "" or "play";
+
     /// <summary>A finger came down. True if it may move the view.</summary>
     public static bool Down(int id, Vector2 screen)
     {
-        if (Fx.Paused || Hud.Page != "" || shut) return false;          // shut: the same touch may just have closed a page
+        if (Fx.Paused || !Seen || shut) return false;          // shut: the same touch may just have closed a page
         if (!Free(screen)) return false;
         if (finger != None)
         {
@@ -104,7 +107,7 @@ public static class CamDrag
                 for (int i = 0; i < Hero.Team.Count; i++) if (Hero.Team[i].Alive && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)under[0].gameObject.transform, Hud.Where("face" + i))) { Home(); break; }
             return false;
         }
-        float card = Hud.Where("face0").y; return card < 0 || screen.y > card * 2;          // beside the faces stand the bars of the blocks: no buttons, but not the fight either
+        return Hud.Page == "play" || !Hud.OnBlocks(screen);          // the playground hides the blocks
     }
 
     static void Read()
@@ -126,7 +129,7 @@ public static class CamDrag
         {
             var button = mouse.leftButton;
             if (!touched && button.wasPressedThisFrame) Down(Mouse_, mouse.position.ReadValue());
-            float wheel = mouse.scroll.ReadValue().y; if (wheel != 0 && !Fx.Paused && Hud.Page == "") { Size(aim * (wheel > 0 ? 1 / Notch : Notch)); if (Mathf.Abs(aim - 1) < Catch) aim = 1; }
+            float wheel = mouse.scroll.ReadValue().y; if (wheel != 0 && !Fx.Paused && Seen) { Size(aim * (wheel > 0 ? 1 / Notch : Notch)); if (Mathf.Abs(aim - 1) < Catch) aim = 1; }
             if (finger == Mouse_) { Move(Mouse_, mouse.position.ReadValue()); if (!button.isPressed) Up(Mouse_); }
         }
     }
@@ -135,7 +138,7 @@ public static class CamDrag
     public static Vector3 Step(Camera lens, Vector3 auto, float high, float away, float dt, bool close)
     {
         goal = auto; if (way == Way.Auto) view = auto;
-        bool open = Fx.Paused || Hud.Page != "";
+        bool open = Fx.Paused || !Seen;
         if (open) { finger = None; Single(); dragging = false; speed = Vector3.zero; if (Hud.Page == "end") Home(); }
         if (Arena.Began != began) { began = Arena.Began; Home(); }          // a new round begins with the automatic camera
         if (Hero.One != leader) { if (leader) Home(); leader = Hero.One; }
