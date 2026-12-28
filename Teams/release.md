@@ -2,18 +2,17 @@
 
 Held by: `local_68eb75f7-6266-43aa-8d40-6ee978bf55e4` (release lead, Claude app, Sonnet 5.6), since 28 December 2026, about 21:20, from `orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae` (wrapped up). Branch `claude/release-lead-3`: it replaces `claude/release-lead-2` wherever "Handoff" names it. It stands under the coordinator `local_185ab84c-8d69-403f-807b-77fc9a211ecd`; report by SendMessage, not Orca mail. Older parts of this note are in Git (`git log -p Teams/release.md`).
 
-## In hand (29 December, about 01:25)
+## In hand (29 December, about 02:45)
 
-- **Out:** 1.23 (build 23), APK and Windows zip. See "Versions".
-- **Window:** the fight lead (`local_f7fcbbfb-7911-4f4e-953b-feddba4bcc00`), for 1.24. Then the interface lead, then build and ship. After 1.24: VFX (`6a5ef1b1`, about 25 minutes, for 1.25).
-- **1.24:** `claude/interface-124` (`6bb34793` or newer: interface, fight and VFX `e9ae616d` in one); `claude/vfx-124` `b4e652c0` if not too late (with `touch areas`). Then one demo fight, one pass through all screens, `Tools/compile_player.sh` (it comes with `claude/cleanup`, not in main yet), APK and .exe. Do not merge `claude/next-124` (old 1.25 pages) or the UI writer's branch. Patch lines: the writer's latest (`Teams/words.md`, `claude/ui-writer-2-3c9048`).
-- **Clean-up (`claude/cleanup` `934d75f9`): left out of 1.24, goes into 1.25** (coordinator). Measured, same seed, before to after: draw calls 482-490 to 472-477, vertices 1.6M to 0.79M, meshes 183-255 to 112-143 MB, GPU 2.26 to 1.54 ms, frame 8.4 to 8.2 ms, same picture. Its full check had "fallen, hips 108.9 cm WRONG" and 269 `MissingReferenceException`; main had neither. Cause found so far: `Ranked.Duel` throws for a foe destroyed while alive (handed to the fight lead; trace in `D:/AnimeArt/HeroGacha/work/release-1.24/first-error.txt`). Ready when the full check runs twice without the error and without the hips line.
-- **Old lines of the full check on main** (not from a version's changes): six "glass:" finger lines and "moving row, after closing: nets 2" (editor state), "texts, holy: healing 22 in 2 numbers", "celeste, Unbroken Vow: burning stops at 66 %".
-- **When the owner is away from the PC:** open the .exe once in a window and try the mouse (coordinator).
-- **Memory:** the build needs 6 GB free; the Windows build alone runs with about 5. "Quiet time" to the teams about ten minutes before, lift it after. Tell the teams when a speed measurement starts and ends.
+- **Out:** 1.24 (build 24), APK and Windows zip, `main` pushed (`b4837250`). See "Versions".
+- **Window:** VFX (`local_f29e9944-edd0-4c55-aae5-778284a10a73`, `bb76f844` for 1.25, about 30 minutes), then the motion lead (`local_f4dca1bd-3a27-4a38-ac4f-27ef25ab4a2a`, `claude/motion-lead-0f59e7`, Celestia's own body; `OwnBody` stays off until the films are judged), then the fight lead (`claude/celestia-staff` `929e6e48`, 1.25).
+- **Clean-up (`claude/cleanup` `934d75f9`) goes into 1.25**, on top of the targeting fix `d96c8649` (now in main), once its full check runs twice without the error and without "fallen, hips". Measured: draw calls 482-490 to 472-477, vertices 1.6M to 0.79M, meshes 183-255 to 112-143 MB, GPU 2.26 to 1.54 ms, same picture. `Tools/compile_player.sh` comes with it; until then run it from a temporary copy (`git show claude/cleanup:Tools/compile_player.sh`) before a release.
+- **1.25 also:** white and orange damage numbers, no 1 2 3 beside the health bars; 1.26: attack and defense stacks (`Teams/confirmed/stacks.md`), Lielle playable.
+- **Old lines of the full check:** six "glass:" finger lines and "moving row, after closing: nets 2" (editor state), "texts, holy: healing 22 in 2 numbers", "celeste, Unbroken Vow: burning stops at 66 %" (the fight lead mended the stunned line).
+- **When the owner is away from the PC:** open the .exe once in a window and try the mouse (coordinator). Still not done.
+- **Memory:** the build needs 6 GB free; the Windows build alone runs with about 5. "Quiet time" to the teams before a build, lift it after. Tell the teams when a speed measurement starts and ends.
 - **Unity stays open** (owner, 28 December: "no just don't close it"). Close no program of the owner's.
 - **Celestia's own body was turned down:** nothing shipped may show it (switch `Celeste.OwnBody` off; no `live.sh healer` for a release).
-- **For later:** 1.25 also gets white and orange damage numbers and loses the 1 2 3 beside the health bars; 1.26 gets attack and defense stacks (`Teams/confirmed/stacks.md`).
 
 ## Handoff (28 December)
 
@@ -63,6 +62,7 @@ Never commit or throw away what lies uncommitted in the main folder: `Assets/Sce
 
 ## Versions of 28 and 29 December
 
+- 1.24 (build 24): `claude/interface-124` `9b025c77` (saved progress, level ups, missions, mail, daily gift, chapters open by winning, skill page, playground list, frame-time figures in Settings; fight fixes and the targeting fix `d96c8649`; effects `e9ae616d`) plus `claude/vfx-124` `b4e652c0` (no rays on Dragon Flame's circle). APK 65 MB, Windows 66 MB, in the Drive and on the download route. `main` pushed (`b4837250`). Check: the leads' turns (`buttons and menus` with 3 known `WRONG`, one demo fight, 32 pages looked at), then `refresh`, `build`, `touch areas` with 0 `WRONG`, the player's compile. Not tried on a phone.
 - 1.23 (build 23): interface `e8c5500a` (still 5:7 cards of Lin and Celestia B, moving cards out, face cards in the fight, sharper skill pictures, one size for the orange button), APK 64 MB and the first Windows zip (66 MB), in the Drive and on the download route. `main` pushed (`aac28f35`). Check: the interface's finger, menu and playground runs, then `refresh`, `build`, one `demo` with 0 `WRONG` and no errors, one picture looked at. The ground mark of Dragon Flame still has arrow shapes (as in 1.22; mended on the VFX and fight branches). Not tried on a phone; two-finger zoom and one-finger moving want a try there (`camera drag` failed for a few minutes in the open editor, then passed).
 - 1.22 (build 22): interface `370eb3db` (title, home, new pause menu, the world's story, Story chapters), the game is named Afterquiet (`productName`; package, folders, key and address unchanged), in the Drive and on the download route. `main` pushed. Patch notes: `Teams/words.md` of `7c6e041e`, without the playground line; its newer list (`bdc9b6ef`) still holds lines for title, home and chapters, which are shipped now. Check: the interface's two runs, then `refresh`, `build`, one `demo` and `touch buttons and menus` with 0 `WRONG` and no errors, pictures of title, home, records and fight looked at. The APK's label reads Afterquiet. Not tried on a phone, nor an update from 1.21 on one.
 - 1.21 (build 21): interface `edd28293` (no arrow marks, shorter help book, second pass of the player texts), in the Drive and on the download route. `main` pushed. Check: the interface's turn (last run of `buttons and menus` 0 `WRONG`), then `refresh` and one `demo` with 0 `WRONG` and no errors, two pictures looked at. Not tried on a phone.
@@ -102,9 +102,11 @@ Never commit or throw away what lies uncommitted in the main folder: `Assets/Sce
 | done | VFX | films; `9beb85dd` READY taken back for four corrections | yes |
 | done | VFX | films of the corrections, READY `e9ae616d` | yes |
 | done | Release lead | `claude/cleanup` `934d75f9`: measured, not taken into 1.24 | yes |
-| now | Fight | `claude/interface-124` `6bb34793` for 1.24 | no |
-| next | Interface | the same, for 1.24 | no |
-| then | VFX | `6a5ef1b1` for 1.25 | no |
+| done | Fight | 1.24, READY `d96c8649` | yes |
+| done | Interface | 1.24, READY `9b025c77`, shipped | yes |
+| now | VFX | `bb76f844` for 1.25 | no |
+| next | Motion | Celestia's own body | no |
+| then | Fight | `929e6e48` for 1.25 | no |
 | dropped | Fight | Celestia's own body, `claude/celestia-body`: turned down by the owner | yes |
 
 ## Known WRONG lines
