@@ -2,6 +2,7 @@
     python Tools/release.py "What is new" ["another line" ...]
                                             An argument like "## Heroes" is the heading of the lines behind it and does not count as a line.
     python Tools/release.py --check         looks whether everything is there, also the download address from outside; builds nothing
+    python Tools/release.py --windows       the Windows program of the last version again (a release makes it by itself, after the phones have theirs)
     python Tools/release.py --deliver "What is new" ...     the file of the last build, signed but not handed out; needs no Unity.
                                             It commits in the checkout this script lies in, so it also works from another branch.
 It builds that commit in a second, clean copy of the project, signs it, checks it, puts it into the owner's Google Drive and into the folder of the download server, from where the phones update themselves.
@@ -145,14 +146,14 @@ def fresh_copy(commit, version, notes):
         f.write(notes)
 
 
-def unity():
+def unity(target="Android", method="Release.Batch", answer="result.txt", journal="apk.log"):
     """One Unity without a window, slower than everything else on this PC."""
-    result, log = COPY + "/Build/result.txt", COPY + "/Logs/apk.log"
+    result, log = f"{COPY}/Build/{answer}", f"{COPY}/Logs/{journal}"
     os.makedirs(COPY + "/Logs", exist_ok=True)
     if os.path.exists(result):
         os.remove(result)
     env = {**os.environ, "GRADLE_USER_HOME": "E:/JDK-SDK/Gradle"}
-    p = subprocess.Popen([EDITOR + "/Unity.exe", "-batchmode", "-projectPath", COPY, "-buildTarget", "Android", "-executeMethod", "Release.Batch", "-logFile", log],
+    p = subprocess.Popen([EDITOR + "/Unity.exe", "-batchmode", "-projectPath", COPY, "-buildTarget", target, "-executeMethod", method, "-logFile", log],
                          env=env, creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS)
     try:
         p.wait(MINUTES * 60)
@@ -341,8 +342,51 @@ def hand_out(signed, version, news, notes, home, said):
         print("The phones can load it." if good and what == f"version {version['name']}" else f"WARNING: the download address does not hand it out yet: {what}. The file is ready in {PLACE}.")
     elif trouble:
         print(f"WARNING: the phones are not told, {PLACE} could not be written: {trouble}")
-    git("commit", "-q", "-m", f"Version {version['name']}: {next(l for l in news if not heading(l))}\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>", "--", "version.json", NOTES, at=home)
+    git("commit", "-q", "-m", f"Version {version['name']}: {next(l for l in news if not heading(l))}\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>", "--", "version.json", NOTES, at=home)
     print(f"Version and patch notes are committed in {home}. Push main.")
+
+
+def pack(folder, out, top):
+    """The Windows folder as one zip. What Unity puts beside it for looking for faults stays here."""
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
+        for at, dirs, files in os.walk(folder):
+            dirs[:] = [d for d in dirs if not d.endswith(("_DoNotShip", "_ButDontShipItWithYourGame"))]
+            for f in files:
+                z.write(os.path.join(at, f), top + "/" + os.path.relpath(os.path.join(at, f), folder).replace("\\", "/"))
+    with zipfile.ZipFile(out) as z:
+        names = z.namelist()
+        need(z.testzip() is None, "the zip is damaged")
+    bad = [n for n in names if re.search(r"\.(fbx|vrm|vroid|pmx|psd|blend|log|cs|pdb|keystore)$|password", n, re.I)]
+    need(not bad, "must not be in the game: " + ", ".join(bad[:5]))
+    need(top + "/Afterquiet.exe" in names, "no program in the zip")
+
+
+def windows(version):
+    """Builds what lies in the second copy for Windows and puts the zip beside the APK of this version, and the newest again into Latest."""
+    there = DRIVE + "/App versions"
+    folder = next((f"{there}/{f}" for f in os.listdir(there) if (m := FOLDER.match(f)) and int(m[1]) == version["build"]), None)
+    need(folder, f"the drive has no folder of {version['name']}")
+    began = time.time()
+    said = unity("Win64", "Release.Windows", "result-windows.txt", "windows.log")
+    name, out = f"HeroGacha-{version['name']}-windows.zip", COPY + "/Build/HeroGacha-windows.zip"
+    pack(COPY + "/Build/Windows", out, f"Afterquiet {version['name']}")
+    copy_to(out, f"{folder}/{name}.part")
+    rename(f"{folder}/{name}.part", f"{folder}/{name}")
+    latest = DRIVE + "/Latest/HeroGacha-windows.zip"
+    copy_to(out, latest + ".part")
+    rename(latest + ".part", latest)
+    same(latest, out)
+    print(f"Windows {version['name']}: {os.path.getsize(out) / 2**20:.0f} MB, {(time.time() - began) / 60:.0f} min ({said})")
+    print(f"In the drive: {folder}/{name}\n              {latest}")
+
+
+def windows_again():
+    """The last version once more, for Windows. The game must be the very one that went out: only the build script may differ from the commit of that version."""
+    version, released = json.loads(git("show", "main:version.json")), git("log", "-1", "--format=%H", "main", "--", "version.json")
+    changed = git("diff", "--name-only", released, "main", "--", "Assets", "ProjectSettings", "Packages", ":(exclude)Assets/Editor/Release.cs")
+    need(not changed, f"main holds more than {version['name']}: " + ", ".join(changed.splitlines()[:8]))
+    fresh_copy(git("rev-parse", "main"), version, git("show", f"main:{NOTES}") + "\n")
+    windows(version)
 
 
 def version_in(folder):
@@ -381,6 +425,10 @@ def main(args):
             print(f"No download address in {LINK}: the game of the next build would never ask for a newer one.")
         print("\n".join(out) if out else "Ready to ship.")
         return 1 if out else 0
+    if args == ["--windows"]:
+        need(free_memory() >= FREE_GB, f"only {free_memory():.1f} GB of memory free, {FREE_GB} are needed")
+        windows_again()
+        return 0
     built = args[:1] == ["--deliver"]
     news = args[1:] if built else args
     lines = [a for a in news if not heading(a)]
@@ -404,6 +452,10 @@ def main(args):
         os.remove(signed)
     sign(raw, signed)
     hand_out(signed, version, news, notes, MAIN, f"{(time.time() - began) / 60:.0f} min ({said})")
+    try:          # the phones have theirs already, so a fault here takes nothing back
+        windows(version)
+    except (Stop, OSError) as e:
+        print(f"WARNING: no Windows version of {version['name']}: {e}. Once it is mended: python Tools/release.py --windows")
     return 0
 
 
