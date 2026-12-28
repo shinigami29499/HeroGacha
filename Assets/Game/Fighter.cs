@@ -259,9 +259,9 @@ public partial class Fighter : MonoBehaviour
         var goal = move != null ? !skipped ? new Vector3(8, 60, -7) : new Vector3(2, 46, 8)                      // coiled with the chin down, then whipped into the blow
             : current switch
             {
-                "run" => new Vector3(0, 20, 0), "block" => new Vector3(8, 48, 5), "dodge" => new Vector3(8, 44, 8), "win" => new Vector3(-3, 66, 7),
-                "rest" => new Vector3(3 + 2 * Mathf.Sin(t * .8f), 54 + 9 * Mathf.Sin(t * .47f), 3 * Mathf.Sin(t * .6f)),
-                _ => new Vector3(2 + 1.6f * Mathf.Sin(t * 2.1f), 52 + 3 * Mathf.Sin(t * .9f), 2.5f * Mathf.Sin(t * 1.3f)),
+                "run" => new Vector3(0, 20, 0), "block" => new Vector3(8, 48, 5), "dodge" => new Vector3(8, 44, 8), "win" => new Vector3(-3, 66, 2),
+                "rest" => new Vector3(3 + 2 * Mathf.Sin(t * .8f), 54 + 9 * Mathf.Sin(t * .47f), 1.2f * Mathf.Sin(t * .6f)),
+                _ => new Vector3(2 + 1.6f * Mathf.Sin(t * 2.1f), 52 + 3 * Mathf.Sin(t * .9f), 1.2f * Mathf.Sin(t * 1.3f)),
             };
         // The neck gives with every step: the head dips when the body comes down.
         goal.x += Mathf.Clamp((height - hipsHeight) / dt * 9, -8, 8); height = hipsHeight;
@@ -353,10 +353,12 @@ public partial class Fighter : MonoBehaviour
     bool lightly;          // the last blow that broke something off was not a heavy one
     // Lin after a light hit: her hands stay up (Design/BOXING.md). The face, and the belly.
     static readonly Pose
-        LinReel = new() { hip = new(-.14f, .76f), pelvis = -6, turn = 52, chest = -2, twist = 52, lead = new(.62f, .16f, .08f), rear = new(.52f, .00f, .06f), leadElbow = new(.10f, -1, -.45f), rearElbow = new(.15f, -1, .65f), leadFoot = new(.42f, 0, 0), rearFoot = new(-.46f, 0, .10f), rearHeel = 20, leadKnee = new(1, 0, .22f), rearKnee = new(.35f, 0, 1) },
-        LinFold = new() { hip = new(-.14f, .76f), pelvis = 22, turn = 52, chest = 50, twist = 52, lead = new(.68f, .20f, .08f), rear = new(.56f, .02f, .06f), leadElbow = new(.10f, -1, -.45f), rearElbow = new(.15f, -1, .65f), leadFoot = new(.42f, 0, 0), rearFoot = new(-.46f, 0, .10f), rearHeel = 20, leadKnee = new(1, 0, .22f), rearKnee = new(.35f, 0, 1) };
+        LinReel = new() { hip = new(-.10f, .86f), pelvis = -5, turn = 50, chest = -9, twist = 48, lead = new(.62f, .06f, .14f), rear = new(.25f, -.02f, .36f), leadElbow = new(.10f, -1, -.10f), rearElbow = new(-.05f, -1, .35f), leadFoot = new(.33f, 0, -.08f), rearFoot = new(-.36f, 0, .11f), rearHeel = 18, leadKnee = new(1, 0, .20f), rearKnee = new(.45f, 0, 1) },
+        LinFold = new() { hip = new(-.10f, .82f), pelvis = 6, turn = 50, chest = 16, twist = 48, lead = new(.58f, .02f, .14f), rear = new(.27f, -.07f, .34f), leadElbow = new(.10f, -1, -.10f), rearElbow = new(-.05f, -1, .35f), leadFoot = new(.33f, 0, -.08f), rearFoot = new(-.36f, 0, .11f), rearHeel = 18, leadKnee = new(1, 0, .20f), rearKnee = new(.45f, 0, 1) };
     const float Tucked = 0; float tuck;          // degrees her face is down in the guard; a little of the recording comes on top
     protected Pose Stance => Boxes ? Poses.Boxer : Resting;
+    /// <summary>Whose feet show where she stands when she steps or lands: Lin stands a little wider and shorter than the rest.</summary>
+    protected Pose Feet => Boxes ? Poses.Boxer : Poses.Guard;
     /// <summary>The stance of this body, and the same one lower down; it breathes between the two.</summary>
     protected virtual Pose Resting => Poses.Guard; protected virtual Pose Sunken => Poses.Sink;
     /// <summary>How fast the body gets into that pose: 24 takes about .12 s, 12 about .25 s.</summary>
@@ -387,7 +389,7 @@ public partial class Fighter : MonoBehaviour
         p.chest = Mathf.Lerp(under.chest, stance.chest, part); if (standing) p.twist = Mathf.Lerp(under.twist, stance.twist, part); p.open = Mathf.Lerp(under.open, 0, part); return p;
     }
 
-    readonly Pose goal_ = new(), sunk_ = new();          // where a standing body is headed: made anew each picture, held by nobody after it
+    readonly Pose goal_ = new();          // where a standing body is headed: made anew each picture, held by nobody after it
 
     void Stage(Transform hips)
     {
@@ -404,7 +406,7 @@ public partial class Fighter : MonoBehaviour
             var first = guarded ? current == "body" ? LinFold : LinReel : current == "body" ? Poses.Fold : Poses.Reel;
             goal = tossed > 0 ? Poses.Flung : Dizzy && hurting > .22f ? Sway() : hurting < .13f || guarded ? first : Poses.Totter; speed = tossed > 0 ? 18 : hurting < .13f ? 60 : 9;
         }
-        else if (Alive && current == "idle") goal = Still is { } still ? still : Boxes ? Pose.Mix(Stance, Pose.Mix(Stance, Poses.Sink, .25f, sunk_), .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2), goal_) : Pose.Mix(Resting, Sunken, .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2), goal_);
+        else if (Alive && current == "idle") goal = Still is { } still ? still : Boxes ? Poses.Bounce(beat + home, goal_) : Pose.Mix(Resting, Sunken, .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2), goal_);
         else if (current == "block") { goal = Shelter; speed = ShelterSpeed; if (goal == Poses.Dome) goal = Circle(goal); }
         else if (current == "win") { goal = Pose.Mix(Poses.Cheer, Poses.Guard, .05f + .05f * Mathf.Sin(beat * 2.4f), goal_); speed = 9; }
         if (Guarded > 0 && goal != null && Alive && stun <= 0 && current == "idle") goal = Overlay(goal, Poses.ShieldBlock, Guarded, true);
@@ -479,7 +481,7 @@ public partial class Fighter : MonoBehaviour
 
     Footwork footwork;
     /// <summary>Footwork: in the stance the feet really step where the body goes, forwards, backwards and sideways. The foot on the floor stays where it is, the other one is lifted and set down ahead.</summary>
-    Pose Stepping(Pose at) { footwork.Held = Planted; var p = footwork.Step(at, Poses.Guard, Time.deltaTime); pose.leadFoot = Down(p.leadFoot, at.leadFoot); pose.rearFoot = Down(p.rearFoot, at.rearFoot); return p; static Vector3 Down(Vector3 v, Vector3 was) { v.y = was.y; return v; } }          // what comes next begins where the feet really are
+    Pose Stepping(Pose at) { footwork.Held = Planted; var p = footwork.Step(at, Feet, Time.deltaTime); pose.leadFoot = Down(p.leadFoot, at.leadFoot); pose.rearFoot = Down(p.rearFoot, at.rearFoot); return p; static Vector3 Down(Vector3 v, Vector3 was) { v.y = was.y; return v; } }          // what comes next begins where the feet really are
     Vector3 stroll;                                   // where the body goes by itself this picture
     /// <summary>The fastest the footwork goes, metres a second. Whoever is faster has to run.</summary>
     public const float Stride = 1.95f;
@@ -577,7 +579,7 @@ public partial class Fighter : MonoBehaviour
         if (Shines(Limb(move))) return;          // light of her own instead of fire (HolyHand.cs)
         var tip = Limb(move).position; var hips = body.GetBoneTransform(HumanBodyBones.Hips).position; var chest = (body.GetBoneTransform(HumanBodyBones.LeftUpperArm).position + body.GetBoneTransform(HumanBodyBones.RightUpperArm).position) / 2;
         bool hand = b.part is Blow.Part.LeadHand or Blow.Part.RearHand; var from = hand ? chest : hips;
-        if (Swing.Takes(this, strike, b.swing, from, Limb(move))) return;          // Lin's plain blows and counters draw their fire out of threads
+        if (Carries(strike)) return;          // the ball of fire on the limb and its trail are the fire of this blow (Flames.cs)
         if (b.swing is { } roll) Fx.Sweep(this, from, tip, roll, strike.weight, Tone); else Fx.Thrusts(this, from, tip, strike.weight, strike.heavy, Tone);
     }
 
@@ -595,6 +597,9 @@ public partial class Fighter : MonoBehaviour
             f.small = !on; f.poser.Size(!on); f.Round(!on);
         }
     }
+
+    /// <summary>The fire that the striking limb carries is the fire of this blow; nothing else is drawn for it.</summary>
+    protected virtual bool Carries(in Strike s) => false;
 
     /// <summary>Colour of smear and afterimage.</summary>
     protected virtual Color Tone => new(.95f, .1f, .16f);
@@ -635,7 +640,7 @@ public partial class Fighter : MonoBehaviour
         if (s.flow && target) Fx.Dust(transform.position, Aim * -1.2f, 4);
         current = null;
         Play(s.name, .05f, Mathf.Max(clock, .0001f));
-        if (s.heavy && !Wind.Takes(this, s, Limb(m))) Fx.Charge(Limb(m), m.impact - clock, s.weight, Tone);          // Lin's kick gathers its fire in threads
+        if (s.heavy && !Carries(s)) Fx.Charge(Limb(m), m.impact - clock, s.weight, Tone);
     }
 
     /// <summary>This blow is a leap: crouch, away over the others, a dive onto the place. Glide says how fast the body travels over the floor then; u: share of the wind-up.</summary>

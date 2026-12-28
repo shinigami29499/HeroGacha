@@ -13,6 +13,7 @@ public partial class Cloth
         public Vector3[] lift;                        // cape: for every chain the side of an arm it lies on, seen from the anchor: over a raised arm, before, beside or behind a lowered one
         public float[] half;                          // cape: -1 this chain hangs over her left arm, 1 over her right, 0 neither
         public float hipsStood;
+        public Vector3 wasAt; public Quaternion wasTurned; public bool seen;          // where the anchor was in the picture before
         public Vector3 deep, sinks, hem, speed, clear;       // sleeve: its wide side as cut, seen from the anchor; where that side points now; the middle of the hem and how fast it drifts; how far her trunk pushes it away
     }
 
@@ -60,13 +61,20 @@ public partial class Cloth
 
     void Drape(Matrix4x4 carry, bool flip, float dt)
     {
+        float round = hers[0].seen ? Yaw(hips.rotation, hipsWas) : 0; hipsWas = hips.rotation; bool leap = flip || Mathf.Abs(round) > Leap;
         foreach (var s in hers)
         {
-            float along = flip ? 1 : s.along; if (s.sleeve) { Hang(s, carry, along, dt); continue; }
+            // Robe and cape go round with what they hang on, not with her as a whole: when her pose is mirrored she turns about, but her hips hardly do, and the robe was thrown up to her waist.
+            // Where a limb leaps from one picture to the next, its cloth goes along as it is, without swing.
+            float along = leap ? 1 : s.along; var by = s.anchor.rotation * Quaternion.Inverse(s.wasTurned); if (!leap) by = Quaternion.AngleAxis(Yaw(s.anchor.rotation, s.wasTurned), Vector3.up);
+            bool own = s.seen && (leap || !s.sleeve); Vector3 was = s.wasAt, at = s.anchor.position; s.wasAt = at; s.wasTurned = s.anchor.rotation; s.seen = true;
+            Vector3 Whole(Vector3 q) => own ? at + by * (q - was) : carry.MultiplyPoint3x4(q);
+            Vector3 Carry(Vector3 q) { var to = Whole(q); return to + Vector3.ClampMagnitude((q - to) * (1 - along), Behind * dt); }
+            if (s.sleeve) { Hang(s, Carry, own ? by * s.sinks : Vector3.Lerp(s.sinks, carry.MultiplyVector(s.sinks), along), dt); continue; }
             for (int c = 0; c < s.chains; c++) for (int r = 0; r < s.rows; r++)
             {
                 s.raw[c, r] = s.anchor.TransformPoint(s.rest[c, r]); s.aim[c, r] = s.raw[c, r]; if (r > 0) s.aim[c, r].y = Mathf.Max(s.aim[c, r].y, transform.position.y + .035f);          // never pulled under the floor
-                s.now[c, r] = Vector3.Lerp(s.now[c, r], carry.MultiplyPoint3x4(s.now[c, r]), along); s.last[c, r] = Vector3.Lerp(s.last[c, r], carry.MultiplyPoint3x4(s.last[c, r]), along);
+                s.now[c, r] = Carry(s.now[c, r]); s.last[c, r] = Carry(s.last[c, r]);
                 if ((s.now[c, r] - s.aim[c, r]).sqrMagnitude > .6f) s.now[c, r] = s.last[c, r] = s.aim[c, r];
             }
             Settle(s, dt / 2); Settle(s, dt / 2);
@@ -88,22 +96,30 @@ public partial class Cloth
         }
     }
 
-    const float Sinks = 9, Trails = 13, Far = .045f, Slips = .07f;          // how fast the wide side turns down and how fast the hem follows, per second; how far it may stay behind and how far it slides down a raised arm, metres
+    const float Leap = 40, Behind = 1.1f;          // degrees in one picture; so fast, metres per second, cloth is left behind at most: a quick turn does not fling it up
+    Quaternion hipsWas;
+    /// <summary>How far something turned about the upright, degrees.</summary>
+    static float Yaw(Quaternion now, Quaternion was)
+    {
+        var d = now * Quaternion.Inverse(was); return Mathf.DeltaAngle(0, 2 * Mathf.Atan2(d.y, d.w) * Mathf.Rad2Deg);
+    }
+
+    const float Sinks = 9, Trails = 13, Far = .045f, Slips = .07f, Closes = .3f;          // how fast the wide side turns down and how fast the hem follows, per second; how far it may stay behind and how far it slides down a raised arm, metres; how much closer round an upright arm its wide end lies, in parts
     Vector3 Fore(Panel s) { int k = s.left ? 0 : 1; return (hand[k].position - lowerArm[k].position).normalized; }
-    /// <summary>A sleeve: the wide side turns down round the arm, however the arm is turned, and the hem stays a little behind the arm and comes after it without swinging over.</summary>
-    void Hang(Panel s, Matrix4x4 carry, float along, float dt)
+    /// <summary>A sleeve: the wide side turns down round the arm, however the arm is turned, and the hem stays a little behind the arm and comes after it without swinging over. carry: where a point of the cloth goes with her; sinks: the wide side, gone along.</summary>
+    void Hang(Panel s, System.Func<Vector3, Vector3> carry, Vector3 sinks, float dt)
     {
         var way = Fore(s); var cut = Vector3.ProjectOnPlane(s.anchor.TransformDirection(s.deep), way).normalized; var down = Vector3.ProjectOnPlane(Vector3.down, way);
         // Along an upright arm nothing is below: there it goes back to how it is cut, slowly.
         var goal = down + cut * .15f; float sure = Mathf.Clamp01(goal.magnitude * 2.5f); goal = goal.normalized;
-        var from = Vector3.ProjectOnPlane(Vector3.Lerp(s.sinks, carry.MultiplyVector(s.sinks), along), way); from = from.sqrMagnitude > .01f ? from.normalized : cut;
+        var from = Vector3.ProjectOnPlane(sinks, way); from = from.sqrMagnitude > .01f ? from.normalized : cut;
         from = Quaternion.AngleAxis(Vector3.SignedAngle(from, goal, way) * (1 - Mathf.Exp(-Sinks * sure * dt)), way) * from; float roll = Mathf.Clamp(Vector3.SignedAngle(cut, from, way), -120, 120); s.sinks = Quaternion.AngleAxis(roll, way) * cut;
-        Quaternion upper = Quaternion.AngleAxis(roll * .6f, way), lower = Quaternion.AngleAxis(roll, way); var elbow = lowerArm[s.left ? 0 : 1].position; var middle = Vector3.zero;
-        for (int c = 0; c < s.chains; c++) for (int r = 0; r < s.rows; r++) { s.raw[c, r] = elbow + (r == 0 ? upper : lower) * (s.anchor.TransformPoint(s.rest[c, r]) - elbow); if (r == s.rows - 1) middle += s.raw[c, r] / s.chains; }
-        var off = Vector3.Lerp(s.hem, carry.MultiplyPoint3x4(s.hem), along) - middle; if (off.sqrMagnitude > .3f) off = s.speed = Vector3.zero;
+        Quaternion upper = Quaternion.AngleAxis(roll * .6f, way), lower = Quaternion.AngleAxis(roll, way); var elbow = lowerArm[s.left ? 0 : 1].position; var middle = Vector3.zero; float raised = Mathf.SmoothStep(0, 1, (way.y - .15f) / .7f);
+        for (int c = 0; c < s.chains; c++) for (int r = 0; r < s.rows; r++) { s.raw[c, r] = elbow + (r == 0 ? upper : lower) * (s.anchor.TransformPoint(s.rest[c, r]) - elbow); if (r < s.rows - 1) continue; s.raw[c, r] -= Vector3.ProjectOnPlane(s.raw[c, r] - elbow, way) * (Closes * raised); middle += s.raw[c, r] / s.chains; }
+        var off = carry(s.hem) - middle; if (off.sqrMagnitude > .3f) off = s.speed = Vector3.zero;
         var pull = s.speed + off * Trails; float fades = Mathf.Exp(-Trails * dt); off = (off + pull * dt) * fades; s.speed = (s.speed - pull * (Trails * dt)) * fades;          // comes to rest without swinging over
         float size = s.anchor.lossyScale.x; off = Vector3.ClampMagnitude(off - way * (Vector3.Dot(off, way) * .7f), .25f * size); s.hem = middle + off; off *= Far * size / (Far * size + off.magnitude);          // the farther behind, the harder the cloth holds: no sudden end
-        off += Vector3.down * (.012f * size) - way * (Slips * size * Mathf.SmoothStep(0, 1, (way.y - .15f) / .7f));          // its own weight; on a raised arm it slides down towards the elbow instead of standing over the hand like a cup
+        off += Vector3.down * (.012f * size) - way * (Slips * size * raised);          // its own weight; on a raised arm it slides down towards the elbow instead of standing over the hand like a cup
         // Off her trunk and above the floor, the whole hem at once.
         var push = Vector3.zero; float floor = transform.position.y + .03f, lift = 0;
         for (int c = 0; c < s.chains; c++) { var p = s.raw[c, s.rows - 1] + off; var o = Outside(p, hips.position, neck.position, .072f, 0, p) - p; if (o.sqrMagnitude > push.sqrMagnitude) push = o; lift = Mathf.Max(lift, floor - p.y); }

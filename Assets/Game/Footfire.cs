@@ -1,17 +1,18 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>The fire a quick step leaves on the floor: three small flames that lean back against the run, a little glow and one wisp of smoke (owner, 28 December 2026: the fire in the game is "out of placed"; "fire spell should have some form of smoke"). Looks only.
-/// The middle one is the tallest and goes out last. Asked for anew in every picture by the clock of the game alone (Pyre.cs), so a paused picture stands still.</summary>
+/// <summary>The fire a quick step leaves on the floor: one low flat tongue of fire, drawn out along her run, that burns on a scorched spot, shrinks and turns to smoke (owner, 29 December 2026: "also add fire step"; "need smoke and ground burn"; "pointy flame is bad / lil dot flame on foot is also bad"). Larger and longer with her stacks. Looks only.
+/// Asked for anew in every picture by the clock of the game alone (Pyre.cs), so a paused picture stands still.</summary>
 [DefaultExecutionOrder(400)]
 public class Footfire : MonoBehaviour
 {
-    struct Print { public Vector3 at, back; public float born, size, own; }
+    struct Print { public Vector3 at, back; public float born, size, own; public bool out_; }
     static readonly List<Print> all = new(); static Footfire one;
-    const float Life = .62f; const int Most = 40;
+    const int Most = 24;          // prints at once
+    /// <summary>Seconds a print is seen: a larger one burns longer.</summary>
+    static float Lasts(float size) => Mathf.Lerp(1.15f, 1.55f, Mathf.InverseLerp(.58f, 1.38f, size));
 
-    // The flames from one side to the other: beside the middle, how far behind it the tip leans, how high, half how wide. Metres.
-    static readonly float[] beside = { -.085f, 0, .09f }, behind = { .07f, .11f, .08f }, height = { .15f, .25f, .17f }, width = { .040f, .058f, .044f }, ends = { .62f, 1, .78f };
+    const float Out = .62f;          // share of its time after which the fire is smoke
 
     /// <summary>For the checks: prints that burn now.</summary>
     public static int Live => all.Count;
@@ -24,7 +25,7 @@ public class Footfire : MonoBehaviour
         back.y = 0; if (back.sqrMagnitude < 1e-6f) back = Vector3.left;
         if (all.Count >= Most) all.RemoveAt(0);
         all.Add(new Print { at = at, back = back.normalized, born = Time.time, size = size, own = Random.Range(0, 50f) });
-        Pyre.Smoke(at + Vector3.up * (.20f * size) + back.normalized * (.12f * size), Vector3.up * .35f, .20f * size, .7f, .15f);
+        Pyre.Smoke(at + Vector3.up * (.14f * size) + back.normalized * (.10f * size), Vector3.up * .42f + back.normalized * .15f, .72f * Mathf.Max(.95f, size), .72f, .15f);
         return true;
     }
 
@@ -35,19 +36,22 @@ public class Footfire : MonoBehaviour
     /// <summary>Stamps all of them for this picture.</summary>
     public static void Step()
     {
-        for (int i = all.Count - 1; i >= 0; i--) { float u = (Time.time - all[i].born) / Life; if (u >= 1) all.RemoveAt(i); else Lay(all[i], u); }
+        for (int i = all.Count - 1; i >= 0; i--)
+        {
+            float u = (Time.time - all[i].born) / Lasts(all[i].size); if (u >= 1) { all.RemoveAt(i); continue; }
+            var p = all[i]; if (!p.out_ && u > Out - .12f) { p.out_ = true; all[i] = p; Pyre.Smoke(p.at + Vector3.up * (.08f * p.size), Vector3.up * .40f, .62f * Mathf.Max(.95f, p.size), .80f, .1f); }          // it goes over into smoke
+            Lay(p, u);
+        }
     }
 
     static void Lay(Print p, float u)
     {
-        var across = Vector3.Cross(Vector3.up, p.back).normalized; var up = Vector3.up; float step = Mathf.Floor(Time.time * 10) / 10, size = p.size, come = Mathf.Min(1, .5f + u * Life / .08f);
-        Pyre.Glow(p.at + up * (.07f * size), .55f * size * come, .30f * (1 - u), -.2f);
-        for (int i = 0; i < 3; i++)
-        {
-            float left = Mathf.Clamp01((ends[i] - u) / .35f); if (left <= 0) continue;          // the outer ones go out first
-            float tall = height[i] * size * come * (.55f + .45f * left) * (1 + .14f * Mathf.Sin(step * 11 + p.own + i * 2.1f));
-            var root = p.at + across * (beside[i] * size) + up * (.03f * size); var tip = root + up * tall + p.back * (behind[i] * size * (.5f + u)) + across * (.02f * size * Mathf.Sin(step * 8 + i + p.own));
-            Pyre.Lick(root - up * (.02f * size), tip, 1.3f * width[i] * size * (.4f + .6f * left), p.own + i * 3.1f, i == 1 ? -.06f : 0, Mathf.Min(1, left * 2));
-        }
+        var across = Vector3.Cross(Vector3.up, p.back).normalized; float size = p.size, come = Mathf.Min(1, .8f + u * Lasts(p.size) / .08f), left = Mathf.Clamp01(1 - u / Out), fire = Mathf.Sqrt(left);
+        Pyre.Burnt(p.at, p.back, .15f * size * come, .20f * size * come, p.own, 1 - Mathf.SmoothStep(0, 1, u / Out), 1 - Mathf.SmoothStep(0, 1, (u - .6f) / .4f));
+if (left <= 0) return;
+        // A low tongue of fire, drawn out along her run, its root where the foot stood: never a round lump (coordinator, 29 December 2026: "like a row of little pumpkins"). It gets shorter and thinner until the smoke takes over.
+        float long_ = (.27f + .17f * size) * come * (.45f + .55f * fire), wide = (.058f + .025f * size) * come * (.50f + .50f * fire); var root = p.at - p.back * (.35f * long_) + Vector3.up * (.45f * wide);
+        Pyre.Floor(p.at, .62f * size * come, .46f * size * come, .34f * left);
+        Pyre.Lick(root, root + p.back * long_ + Vector3.up * (.22f * long_), wide, p.own, 0, Mathf.Min(1, left * 3), .9f);
     }
 }

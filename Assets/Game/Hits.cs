@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-/// <summary>The sign of every blow that lands: a small bright core at the place of contact, a thin bow of pressure, tongues of flame that shoot off the way of the blow, sparks, a wisp of smoke; never left out. The rules call Land, Guard and Drip; what is where, how large and how long stands here, the drawing in Hitmarks and Hit.shader.
+/// <summary>The sign of every blow that lands. Lin's fire: one round ball without points or sparks, and puffs of smoke (Pyre.Puffs). All others: a small bright core at the place of contact, a thin bow of pressure, tongues of flame that shoot off the way of the blow, sparks, a wisp of smoke; never left out. The rules call Land, Guard and Drip; what is where, how large and how long stands here, the drawing in Hitmarks and Hit.shader.
 /// There are never more than Most, all made in advance. If all are in use, the smallest and oldest gives way. It is read by shape and movement and is not brighter than the fire around it, so it needs no limit like the stars of light (Fx.Solid).</summary>
 public static class Hits
 {

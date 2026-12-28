@@ -13,9 +13,9 @@ public partial class Foe
     }
     static (Pose, Pose) Both(Vector3 lead, Vector3 leadElbow, Vector3 rear, Vector3 rearElbow, float pelvis, float chest, float turn, float twist) => (Over(Poses.Guard, lead, leadElbow, rear, rearElbow, pelvis, chest, turn, twist), Over(Poses.Sink, lead, leadElbow, rear, rearElbow, pelvis, chest, turn, twist));
     static readonly (Pose up, Pose low)
-        Bearer = Both(new(.62f, -.42f, -.02f), new(-.2f, -.6f, -1), new(.1f, -.72f, .3f), new(-.6f, -.3f, 1), 6, 14, 40, 34),
-        Huge = Both(new(.34f, -.72f, -.42f), new(-.5f, -.1f, -1), new(.3f, -.74f, .46f), new(-.5f, -.1f, 1), 8, 20, 30, 24),
-        Eater_ = Both(new(.2f, -.74f, -.56f), new(-.5f, -.1f, -1), new(.14f, -.74f, .6f), new(-.5f, -.1f, 1), 8, 20, 30, 24);
+        Bearer = Both(new(.62f, -.42f, -.02f), new(-.2f, -.6f, -1), new(.1f, -.72f, .3f), new(-.6f, -.3f, 1), 2, 4, 40, 34),
+        Huge = Both(new(.34f, -.72f, -.42f), new(-.5f, -.1f, -1), new(.3f, -.74f, .46f), new(-.5f, -.1f, 1), 3, 6, 30, 24),
+        Eater_ = Both(new(.2f, -.74f, -.56f), new(-.5f, -.1f, -1), new(.14f, -.74f, .6f), new(-.5f, -.1f, 1), 3, 6, 30, 24);
 
     /// <summary>The same pose with the arms exchanged and the body square to the opponent: the shield sits on one arm, and with the other side to the front it would point backwards.</summary>
     static Pose Crossed(Pose p)
