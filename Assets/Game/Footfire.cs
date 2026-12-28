@@ -48,8 +48,8 @@ public class Footfire : MonoBehaviour
     {
         var across = Vector3.Cross(Vector3.up, p.back).normalized; float size = p.size, come = Mathf.Min(1, .8f + u * Lasts(p.size) / .08f), left = Mathf.Clamp01(1 - u / Out), fire = Mathf.Sqrt(left);
         Pyre.Burnt(p.at, p.back, .15f * size * come, .20f * size * come, p.own, 1 - Mathf.SmoothStep(0, 1, u / Out), 1 - Mathf.SmoothStep(0, 1, (u - .6f) / .4f));
-        if (left <= 0) return; float round = (.050f + .024f * size) * come * (.52f + .48f * fire);          // it goes out while it is still a round patch: no small rest is left
+        if (left <= 0) return; float round = (.047f + .022f * size) * come * (.40f + .60f * fire);          // it goes out while it is still a round patch: no small rest is left
         Pyre.Floor(p.at, .62f * size * come, .46f * size * come, .34f * left);
-        Pyre.Orb(p.at + Vector3.up * (.6f * round), round, default, p.own, 0, Mathf.Min(1, left * 3), (FollowCam.View * Vector3.right) * (.70f * round), .34f * fire);          // lower and darker than the fire on her feet
+        Pyre.Orb(p.at + Vector3.up * (.6f * round), round, default, p.own, 0, Mathf.Min(1, left * 3), (FollowCam.View * Vector3.right) * (.42f * round), .34f * fire);          // lower and darker than the fire on her feet
     }
 }
