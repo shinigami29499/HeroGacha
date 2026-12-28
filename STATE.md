@@ -26,6 +26,10 @@ The owner, 28 December: "plz keep track of story as this is most importance thin
 
 "i want interface lead to go learn how to make good ui and actually make a good UI . now we start design whole thing . take chaos for example. add all ui like that, except game mode current have story mode? got it. go go amazed me". Read as: every screen such a game has, our own look and art, **Story the only game mode** (it does not exist yet). The interface lead studies first, then sends the screen map and home screen; missing game rules come back as a list, never guessed.
 
+**All 22 screens are drawn** (`D:\AnimeArt\HeroGacha\interface\pictures\ui2\all-screens.jpg`; note `Design/UI.md` on `claude/interface-lead-3-dd015b`); the interface lead is building home, title, heroes, settings, records, story. Chevrons in the ground marks (`Area.shader`) are with the fight lead.
+
+**Game rules proposed to the owner, not yet answered:** coins, gems and earned tickets; rewards from stages, missions, a free daily gift and mail; no player level at first; heroes to level 30 with coins and training books, no star raising; 1 ticket a draw, equal chances, a second copy gives shards; chapters are read with today's fights between them, no energy limit; duplicates in the team stay until there are more heroes; the player chooses the home hero.
+
 At work: fight, interface and story leads. **Story lead:** `local_c3c6f9b7-cc19-47f2-90b3-bd4905588a8c` (READY `29189998` on `claude/story-lead-2-d89135`: the name checked, eight Story mode chapters, nine questions for the owner in `Design/story/STORYMODE.md`). Design lead: putting Lin's and Lielle's cards into the game. UI writer: READY (`claude/ui-writer-2-3c9048`, `d1406342`), goes out with the interface work after Unity.
 
 ## Waiting for the owner
