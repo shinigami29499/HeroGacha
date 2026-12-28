@@ -15,6 +15,9 @@ public class Footfire : MonoBehaviour
     static readonly float[] beside = { -.10f, -.055f, 0, .058f, .105f }, behind = { -.02f, .025f, .045f, .015f, -.025f }, length = { .14f, .20f, .26f, .22f, .15f }, height = { .11f, .17f, .235f, .185f, .12f }, width = { .062f, .085f, .105f, .09f, .065f };
     static readonly float[] wide = new float[Rim]; static readonly Vector3[] flat = new Vector3[Rim];
 
+    /// <summary>For the checks: prints that burn now.</summary>
+    public static int Live => all.Count;
+
     /// <summary>A print at this place on the floor. back: against the run. False: threads cannot be drawn; show the old fire.</summary>
     public static bool Drop(Vector3 at, Vector3 back, float size)
     {
