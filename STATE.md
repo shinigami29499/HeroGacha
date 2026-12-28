@@ -2,6 +2,18 @@
 
 Written by the main session only (the coordinator). Last change: 28 December 2026, about 20:15, picked up in Claude. **At work: the fight, design and interface leads.** How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
 
+## The big push (28 December, 23:15): read this first
+
+The owner is away, wants the whole game far better (speed, gameplay, mechanics, text, interface, one art style, effects) and no questions: CLAUDE.md, first rule. Each lead has its program by message:
+
+- **Release:** 1.23, then a version after each tested group. Unity order: interface and 1.23, VFX, fight, interface, next version, clean-up.
+- **VFX (Opus):** burning fire, barrier A (halo behind the head, picked by the coordinator), then the worst five effects.
+- **Fight (Opus):** Lielle's rules (`Teams/confirmed/lielle.md`, settled), fixes without Celestia's own body, feel of a fight.
+- **Interface (Opus):** face cards, playground list, skill page; then every screen in the language of the owner's CZN hero page, no waiting for more pictures.
+- **Design (Opus):** sharp cards from the two Flow originals, Lielle's model, side-view heads, layers.
+- **UI writer (Opus):** Lielle's texts, a pass over every word, first-minutes hints. **Story (Opus):** scenes for the chapters, fight lines; gaps filled with marked ideas of ours, the twist stays unwritten.
+- **Workers of the coordinator:** `claude/cleanup` (dead code, assets, speed; last run 918,000 triangles, 487 draw calls with 11 fighters) and an outside review of the gameplay (`review.md` in the coordinator's scratchpad; its list goes to the leads).
+
 ## Next step
 
 The owner, 28 December: "tell them to do their job. instead of asking me. u r the coordinator". Rules 3.0: open jobs go to their leads at once and open picks are taken ([WORKING.md](WORKING.md), "Main session").
