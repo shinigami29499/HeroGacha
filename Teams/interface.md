@@ -8,17 +8,19 @@ Less battery on the pages and the block "Stance" line (fight lead, 28 December 2
 
 ## Now (28 December 2026)
 
+Player-facing words and `Design/WORDS.md` belong to the UI writer lead (`orca_session_id:854a1fdf-102d-42a3-98f7-6e25a376e9c9`, branch `claude/ui-writer`) since 28 December 2026 (owner). This team keeps layout, screen code and drawings, writes no player text, and asks the writer for every new label.
+
 | Task | State | Next step |
 | --- | --- | --- |
 | Shared Unity turn with the fight (lead a hero removed, drag and pinch, help book layout A, counter) | run on `unity-turn` `d0a492d`, 28 December 2026: all touch parts 599 lines, 0 WRONG; film `side,launch` recorded | fight lead passed; Shipped in 1.17 (`main` `11676ad`). Pinch is not proven without the owner's phone. |
 | Help book, layout A (owner: "A" to `help-from-pros.png`) | built and run in Unity. List rows 120 units high, not 144; list begins at 144, under the back button's area | show the owner on the phone |
-| Story tab and all player texts in natural English (owner, 28 December 2026: texts final, "put in the game and do not change") | `story.txt` filled word for word from `Design/story/WORLD.md` (no quote line); skill texts, explanations, help, patch notes and the team page rewritten (list: `D:\AnimeArt\HeroGacha\interface\words\changed-2026-12-28.md`). Compiles, NOT yet run in Unity | Unity turn: `touch "status,buttons and menus,text,celeste,lin,playground"`, look at help, hero and story pictures, then release |
+| Story tab and all player texts in natural English (owner, 28 December 2026) | shipped in 1.19 (`21a0213`) | done |
 | Better pause menu (owner, 28 December 2026, phone picture `work\ui\pause-menu-2026-12-28.jpg`: "Need better menu") | drawing `...\pictures\pause-menu-choices.png` (`interface\mock\menu.py`) sent to main; nothing built | wait for the owner's choice (my pick: A, full-height light card at the right) |
-| Playground buttons and the Poses tab | drawing `...\pictures\playground-buttons-choices.png` (`interface\mock\buttons.py`), sent to main. Nothing built | wait for the owner's choice (my pick: A, tiles) |
-| Counter is its own thing (owner: "Counter is counter. Does not neccesarry come from evade or block") | help and the word built (`294824b`); in the playground drawing as its own group | build the group with the playground buttons |
+| Playground: "Common" on a plain base model, new button area (owner, 28 December 2026) | drawing `...\pictures\playground-common-choices.png` (`interface\mock\playground2.py`) sent to main; design and fight leads answered; nothing built | wait for the owner's pick (mine: A). Then: screen here; fight writes `Playground.cs`, `PlayMoves.cs`, `Orders.cs`, `PlayCheck.cs` from my key names and groups; design makes the model; labels from the UI writer |
+| No chevrons anywhere; help without menus, fight screen, first fight, poses; class entries only class-wide (owner, 28 December 2026) | `69b2168` (joined main in `54382f0`), compiles, not yet run in Unity | Unity turn: `touch "status,buttons and menus,playground"`, look at the help pictures and the back button, then release |
 | Fire Dome and Deflect words | `762cb78` and `6752649`, joined by the fight lead | ships with the fight's rules |
 
-If playground choice A: `HudPlay.cs` (square tiles with a sign, picked one dark like the tabs, group heads, no list to push); groups Block, Evade, Counter, Take a hit (Light hit, Push back, Knockdown, Stun); foot key "Repeat" replaces the row "Once / Over and over"; "Dome breaks" goes under Actions; Poses keeps Victory, Lose, Draw, Injured, Down, Defeated; the other poses go. `Playground.cs` and `PlayCheck.cs` hold the list and the checks: tell the fight lead first. `BookCheck.cs` walks the panel.
+The playground drawing before this one (`playground-buttons-choices.png`) is out of date.
 
 If a help choice: `HudHelp.cs`, `help.txt`, the "Help book" part of `Design/WORDS.md`; `Hud.HelpGaps` drops the need for every skill text (`skill:`) and fails on a missing field.
 
