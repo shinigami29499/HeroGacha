@@ -60,7 +60,7 @@ public partial class Hud
     void Legend()
     {
         if (legend) return;
-        var all = Hall("Legend", out legend); var back = Header(all, "legendback", "Story", () => Open(hub)); var way = back.GetComponentInChildren<Tap>(); Reach(way, 26, 28, 170, 144); places["legendbackarea"] = (RectTransform)way.transform;
+        var all = Hall("Legend", out legend); var back = Header(all, "legendback", "Records", () => Open(hub)); var way = back.GetComponentInChildren<Tap>(); Reach(way, 26, 28, 170, 144); places["legendbackarea"] = (RectTransform)way.transform;
         const float wide = 1840, high = 896, pad = 80, gap = 120, column = (wide - 2 * pad - gap) / 2, top = 48, room = high - 2 * top, head = 74;
         var r = At(all, 40, 140, wide, high); Flat(At(r, 0, 6, wide, high), new Color(.1f, .1f, .18f, .3f)).Round(16).Soft(32); Flat(At(r, 0, 0, wide, high), Color.white).Round(16); Flat(At(r, wide / 2 - 1, top, 2, room), A(Hair, .5f));
         var told = new List<Text>(); string title = "";
