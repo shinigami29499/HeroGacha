@@ -7,7 +7,9 @@ using UnityEngine;
 public partial class Hero : Ranked
 {
     public static readonly List<Hero> Team = new(); static Hero leader;
-    /// <summary>The leader: chosen by the player, or the first one who still stands.</summary>
+    /// <summary>The first of the team who still stands. A tapped portrait changes nothing here, so it changes nothing in the fight.</summary>
+    public static Hero First { get { foreach (var h in Team) if (h && h.Alive) return h; return null; } }
+    /// <summary>The leader: chosen by the player, or the first one who still stands. Only the camera and the looks follow her.</summary>
     public static Hero One { get { if (leader && leader.Alive) return leader; foreach (var h in Team) if (h && h.Alive) return h; return leader ? leader : Team.Count > 0 ? Team[0] : null; } set => leader = value; }
     /// <summary>A hero who is not the one the player looks at: what he does is drawn smaller.</summary>
     public static bool Unwatched(Fighter f) => f is Hero h && Team.Count > 1 && h != One;
