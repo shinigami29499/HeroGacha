@@ -103,3 +103,22 @@ In code: `Slab.Round` cuts the corner, `Slab.Capsule` keeps it round. A new long
 - "help: no button: page pause": most likely the check only. `HudHelp.HelpButton` (hero page) and the pause menu pill both use `places["help"]`, so the hero page's takes the name (read in code, not proven). Fix: call the hero page's "herohelp". The help chapters are therefore still never pictured.
 - "tap on Light hit: no button: it runs" (both heroes): not looked into; perhaps the button is hidden at that scroll place (check's fault) or a real tap fault. Open the playground and try.
 - "before the buttons / before the menu: page play", tap0/tap1 "reacts": page "play" stayed up after the fight's playground part. Perhaps `Hud` does not close "play" when `Playground.Leave` is called without `Quit` (not checked).
+
+## Plan: new playground list (28 December 2026, not to be built before the owner's yes)
+
+Drawing: `D:\AnimeArt\HeroGacha\interface\pictures\playground-draft2-*.png`. Owner's words: in STATE.md and above.
+
+Open with the drawing: does Gentle Flame stay (under Actions) or go like Last Ember; do Push, Launch, Slam, Throw stand for "knocked back / down".
+
+What it is: skill row stays above four tabs with fixed signs (Actions, Defense, Movement, Poses). A tapped skill opens one row under it (Once, variants, Over and over). Block and Evade open one row (Then counter, shot, only). No tab scrolls. A button that is not built is grey with "not built yet".
+
+Steps and files:
+1. Fight team first (or the same join): `Playground.cs` and `Orders.cs` are theirs. Needed: groups that match the tabs (Actions with sub-heads Close, Dash attack, From afar, Casting; Defense with parent and children; Movement; Poses); a flag "not built"; Last Ember out; `claude/lin-attacks` (Attack 1 and 2 in place of the chains) joined before.
+2. Missing moves, each from the fight team or grey until then: Walk, Run, Dash as buttons; Idle, Victory, Get up as buttons; Lose, Draw, Injured (poses from design); Over and over (repeat one action until another is tapped); Only block, Block a shot, Only evade; Celestia's Block, Evade, second staff move.
+3. Ours: `HudPlay.cs` (tabs, opened row, three-column poses, no scroll); tab signs in `HudParts.cs` / `Sign` if one is missing.
+4. Ours: checks `BookCheck.cs` (Yard: every tab, every opened row, pictures, nothing cut, nothing over the panel's edge). Fight's: `PlayCheck.cs` presses by name and must follow the new names.
+Checks: `bash Tools/compile.sh`, `Tools/comments.py`, drawing outside Unity (`interface\mock\playground.py`), then in Unity `touch "buttons and menus"` and `touch "playground"`, pictures looked at. Workers: one for the page (medium).
+
+## 1.3 fault "before the buttons: page play" (looked into, 28 December)
+
+Not a fault of the pages. In `Logs\live-9b8025d\touch.txt` the leap part (line 73) broke with a destroyed hero and the page already "play": the playground was switched on during that part, so every later menu check met it (`Hud.Update` opens "play" while `Playground.On`, as it should). What switched it on is not known; a click in the Unity window would explain it, not proven. The playground part later ends "back in round 1" ok. Nothing to mend unless it comes again.
