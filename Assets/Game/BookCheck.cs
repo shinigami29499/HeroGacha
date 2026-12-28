@@ -21,7 +21,7 @@ public static class BookCheck
         foreach (var job in who) { string s = touch("hero" + job); yield return null; yield return null; var p = Hud.Larges(); bool good = Hud.Page == "hero" && Hud.Shown == job && p.all == p.drawn; yield return shot("hero-" + job); string t = touch("back"); yield return null; log.WriteLine($"gallery, {s}, pictures {p.drawn} of {p.all}, {t} to {Hud.Page} {Say(good && Hud.Page == "heroes")}"); }
         touch("hero" + who[0]); yield return null; string round = ""; bool right = true; for (int i = 1; i < who.Count; i++) { round += " " + touch("to" + who[i]); yield return null; round += " " + Hud.Shown; right &= Hud.Shown == who[i]; } log.WriteLine($"next hero:{round} {Say(right)}");
         if (who.Count > 1) { Hud.Push(1); yield return null; var first = Hud.Shown; Hud.Push(-1); yield return null; log.WriteLine($"card pushed: {first}, back {Hud.Shown} {Say(first == who[0] && Hud.Shown == who[^1])}"); }
-        yield return Moving(log, touch, shot);
+        yield return Moving(log, touch, shot); yield return Cards(log, touch, shot);
         yield return Tales(log, touch, shot);
         // Texts: every class once.
         foreach (Job job in Enum.GetValues(typeof(Job)))
@@ -36,6 +36,20 @@ public static class BookCheck
         yield return Options(log, touch, shot); yield return World(log, touch, shot); yield return Homes(log, touch, shot); yield return Screens(log, touch, shot); yield return Resting(log); yield return Manual(log, mean, touch, shot); yield return Yard(log, touch, shot);
         // Every page has been open by now, so every button is known.
         var gaps = Hud.HelpGaps(); log.WriteLine($"help, without an entry: {(gaps.Count == 0 ? "nothing" : string.Join(" ", gaps))} {Say(gaps.Count == 0)}");
+    }
+
+    /// <summary>The whole card of every hero who has a drawing: it opens from the page of the hero, moves if there is a clip, leads back, and nothing of the clip stays in memory. Lielle has no page of her own yet, so her card is opened from the page of the last hero. Ends on the page of a hero.</summary>
+    static IEnumerator Cards(StringWriter log, Func<string, string> touch, Func<string, IEnumerator> shot)
+    {
+        IEnumerator Calm() { yield return null; for (int i = 0; i < 200 && Hud.Fading; i++) yield return null; for (int i = 0; i < 20; i++) yield return null; }
+        var all = new List<string>(); foreach (var j in Hud.Heroes) { Hud.Turn(j); yield return Calm(); string s = touch("herocard"); all.Add(Kit.Of(j).hero); yield return One(Kit.Of(j).hero, s, Kit.Of(j).art); }
+        if (!all.Contains("Lielle")) { Hud.ShowCard("Lielle", "lielle"); yield return One("Lielle", "opened", "lielle"); }
+        IEnumerator One(string who, string how, string art)
+        {
+            yield return Calm(); var p = Hud.Larges("card"); bool clip = Resources.Load<UnityEngine.Video.VideoClip>("Cards/" + art + "/loop"); float t = Time.realtimeSinceStartup; while (clip && !Hud.Loop.runs && Time.realtimeSinceStartup - t < 6) yield return null; float came = Time.realtimeSinceStartup - t; var a = Hud.Loop; yield return shot("card-" + who); yield return new WaitForSecondsRealtime(2.7f); var b = Hud.Loop; if (clip) yield return shot("card-" + who + "-later");
+            log.WriteLine($"card, {who}, {how}: page {Hud.Page}, pictures {p.drawn} of {p.all}, {(clip ? $"moves after {came:0.0} s, {a.off:0.0} of 255 from the drawing, picture {a.frame} and 2.7 s later {b.frame}" : "no clip")} {Say(Hud.Page == "card" && p.drawn == p.all && p.all > 0 && a.runs == clip && (!clip || a.frame != b.frame))}");
+            string back = touch("cardbackarea"); yield return Calm(); log.WriteLine($"card, {back}: page {Hud.Page}, {Hud.Loop.held} parts of a clip in memory {Say(Hud.Page == "hero" && Hud.Loop.held == 0)}");
+        }
     }
 
     /// <summary>The skill page of every hero: all skills, each with its picture, its text and its words, places to touch large enough and alone, and back to the page of the hero. Begins on a skill page, ends on the page of a hero.</summary>
@@ -211,7 +225,7 @@ public static class BookCheck
     {
         IEnumerator Calm() { float t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t < 2.5f || Hud.Fading && Time.realtimeSinceStartup - t < 8) yield return null; }
         var cam = Camera.main; int held = Frames.Held, mask = cam.cullingMask == 0 ? -1 : cam.cullingMask; Frames.Held = 0; Frames.Apply();
-        foreach (string page in new[] { "home", "title", "chapters", "chapter", "recruit", "items", "shop", "missions", "mail", "raise", "members", "pause", "settings", "legend", "help", "heroes", "hero", "skill", "team", "news", "pause" })
+        foreach (string page in new[] { "home", "title", "chapters", "chapter", "recruit", "items", "shop", "missions", "mail", "raise", "members", "pause", "settings", "legend", "help", "heroes", "hero", "skill", "card", "team", "news", "pause" })
         {
             Hud.Open(page); yield return Calm(); int cards = page is "home" or "title" or "heroes" or "hero" or "recruit" or "raise" or "members" ? Hud.Films(page).cards : 0, want = cards > 0 ? 1 : Mathf.Max(1, Application.targetFrameRate / 30), every = UnityEngine.Rendering.OnDemandRendering.renderFrameInterval;
             log.WriteLine($"battery, page {page}: the camera draws {(cam.cullingMask == 0 ? "nothing" : "the fight")}, every {every}. picture of {Application.targetFrameRate} a second is drawn, {cards} moving cards {Say(Hud.Page == page && cam.cullingMask == 0 && every == want)}");

@@ -6,12 +6,12 @@ Fight lead, 29 December 2026. Code: `Assets/Game/Trial.cs` (one line of numbers 
 |---|---|---|
 | 1 | 0 | Plain warriors only. The first hero's ultimate is full from the start |
 | 2 | 2 | A giant leads them, and crushing blows. Here a crushing blow never kills |
-| 3 | 4 | They lie in wait: a second group comes from behind |
-| 4 | 5 | The Eldest: a giant whose ring is 4 m wide and who strikes again after 5 s |
-| 5 | 6.5 | A large crowd in waves of seven, each enemy weaker |
-| 6 | 7 | A third of them walk past the heroes to a goal. Five of them there and the chapter is lost. Tapping an enemy sends the free heroes to it |
-| 7 | 4.5 | All of them turn on one hero: Lielle, and until she can be played the healer; without a healer the first hero who stands |
-| 8 | 6 | The Lantern Eater swallows a light with each blow that is not interrupted: +10 % health, +15 % damage, a little larger, at most six times |
+| 3 | 3.5 | They lie in wait: a second group comes from behind |
+| 4 | 4 | The Eldest: a giant whose ring is 4 m wide and who strikes again after 5 s |
+| 5 | 5.5 | A large crowd in waves of seven, each enemy weaker |
+| 6 | 5.5 | A third of them walk past the heroes to a goal. Five of them there and the chapter is lost. Tapping an enemy sends the free heroes to it |
+| 7 | 3.5 | All of them turn on one hero: Lielle, and until she can be played the healer; without a healer the first hero who stands |
+| 8 | 5 | The Lantern Eater swallows a light with each blow that is not interrupted: +10 % health, +15 % damage, a little larger, at most six times |
 
 All enemies have 70 % of the usual health, so that a round stays short; chapter 5 has 49 %, chapter 1 has 140 % and more enemies, because its rounds lasted only 6 s.
 
@@ -58,3 +58,19 @@ A hero's last blow always goes through and pushes back, however much poise the e
 ## Check
 
 `bash Tools/sim/run.sh fights 5 24 all 4` plays chapter 6 (counted from 0) with heroes of level 4 in all three ways. `TUNE="start=5;through=6"` before it tries other numbers without a change in the code.
+
+## 1.26: Lin protects herself less (29 December 2026)
+
+Lin evades 25 % instead of 40 %, and her dome rests 10 s instead of 7 s (review of 28 December, accepted by the coordinator). By itself that made the later chapters too hard: chapter 8 fell from 58 to 25 % won on AUTO. So enemy blows start at 2.2 instead of 2.5 times their damage (`Foe.Blow`), and chapters 3 to 8 begin a little earlier in strength (table above). A fight then depends less on luck: more small hits, fewer that vanish.
+
+32 fights each (`fights <chapter> 32 <how> <level> 100`), with the stacks of 1.26. With 32 fights a share can be off by about 9 points.
+
+| Chapter | AUTO | Well |
+|---|---|---|
+| 2 | 100 % | 100 % |
+| 3 | 78 % | 97 % |
+| 4 | 66 % | 94 % |
+| 5 | 59 % | 97 % |
+| 6 | 56 % | 84 % |
+| 7 | 59 % | 91 % |
+| 8 | 53 % | 94 % |

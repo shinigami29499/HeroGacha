@@ -820,12 +820,10 @@ public partial class Fighter : MonoBehaviour
         if (neck) neck.rotation = Quaternion.AngleAxis(much * .4f, axis) * neck.rotation; if (head) head.rotation = Quaternion.AngleAxis(much * .6f, axis) * head.rotation;
     }
 
-    /// <summary>The part of the damage that passives and skills let through.</summary>
-    protected virtual float Soak => 1;
     /// <summary>The defense number (Stats). Pierce: the part of the other one's number that this one's hits do not meet.</summary>
     protected virtual float Armor => 0; protected virtual float Pierce => 0;
-    /// <summary>The part of a hit of this attacker that comes through: the defense, and of the rest what passives and skills let through. Burn and poison are not hits.</summary>
-    float Comes(Fighter by) => Soak * Stats.Passes(Armor * (Broken ? BreakLeaves : 1), by ? by.Pierce : 0);
+    /// <summary>The part of a hit of this attacker that comes through: the defense, and of the rest what the stacks let through (Stacks.cs). Burn and poison are not hits.</summary>
+    float Comes(Fighter by) => Stats.Passes(Armor, by ? by.Pierce : 0) * Taken;
 
     /// <summary>In a fight of many only what touches the leader moves the camera.</summary>
     static float Felt(Fighter a, Fighter b) => a == Hero.One || b == Hero.One ? 1 : .25f;
@@ -864,7 +862,7 @@ public partial class Fighter : MonoBehaviour
     /// <summary>Health that burn or poison takes. The last of it falls as a blow of the one who caused it; if that one is gone from the field, as a blow of nobody. Nobody blocks, evades or answers it.</summary>
     void Wither(Fighter by, float loss, Texts.Kind kind)
     {
-        loss = Bear(loss * (by ? by.Dealt : 1)); Withered?.Invoke(this, by, Mathf.Min(loss, Health), kind); if (Health > loss) { Health -= loss; Texts.Number(this, loss, kind); return; }
+        loss = Bear(loss); Withered?.Invoke(this, by, Mathf.Min(loss, Health), kind); if (Health > loss) { Health -= loss; Texts.Number(this, loss, kind); return; }
         Safe = false; var last = new Strike { damage = 99, push = 1, weight = 1, kind = kind }; var at = Drawn + Vector3.up * .6f; Take(by ? by : this, last, at);
     }
 

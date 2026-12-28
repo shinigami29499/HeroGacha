@@ -24,6 +24,7 @@ public partial class Foe : Ranked
     public static int Guards;                         // for the checks
 
     protected override Color Tone => new(.05f, .75f, .68f);
+    public const float Blow = 2.2f;          // the damage of the first round; 2.5 until 1.25, lower since Lin evades less and her dome rests longer
     public static float Hard = 1, Fury = 1; public bool Giant { get; set; }       // how much health and how much damage this round brings
 
     Hero prey;                                        // whom it is after
@@ -128,7 +129,7 @@ public partial class Foe : Ranked
         Fx.Warn(Drawn + Vector3.up * 1.4f); target = hero;
         if (blow < 0) blow = Random.Range(0, Blows.Length);
         for (int i = 0; i < Blows.Length && Lacks(Blows[blow % Blows.Length].name, hero.transform.position.x > transform.position.x); i++) blow++;
-        var s = Blows[blow++ % Blows.Length]; if (!Has(s.name)) s.name = "hit3"; s.damage *= Fury * (Giant ? 1.4f : 1) * bigger; if (Giant || hard) { s.heavy = true; s.windup *= 1.25f; }
+        var s = Blows[blow++ % Blows.Length]; if (!Has(s.name)) s.name = "hit3"; s.damage *= Fury * (Giant ? 1.4f : 1); if (Giant || hard) { s.heavy = true; s.windup *= 1.25f; }
         s.step = Mathf.Clamp(far - Reach(s.name) - .22f, 0, 1.7f);
         Begin(s);
     }
