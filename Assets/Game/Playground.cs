@@ -94,8 +94,8 @@ public static partial class Playground
                 Put(Group.Actions, "Attack 1", () => Blows(3), head: "Close"); Put(Group.Actions, "Attack 2", () => Blows(3, true), head: "Close"); Put(Group.Actions, "Flying knee", Knee, head: "Dash attack");
                 var block = Parent("Block", true); var evade = Parent("Evade", true);
                 Put(Group.Defense, "Block and counter", () => Struck(Hero.Fate.Block), "Then counter", under: block); Put(Group.Defense, "Return a shot", () => Struck(Hero.Fate.Dome, Foe.Order.Star), under: block);
-                Put(Group.Defense, "Only block", null, under: block); Put(Group.Defense, "Block a shot", null, under: block);
-                Put(Group.Defense, "Evade and counter", () => Struck(Hero.Fate.Evade), "Then counter", under: evade); Put(Group.Defense, "Evade a shot", () => Struck(Hero.Fate.Evade, Foe.Order.Star), under: evade); Put(Group.Defense, "Only evade", null, under: evade);
+                Put(Group.Defense, "Only block", OnlyBlock, under: block); Put(Group.Defense, "Block a shot", BlockShot, under: block);
+                Put(Group.Defense, "Evade and counter", () => Struck(Hero.Fate.Evade), "Then counter", under: evade); Put(Group.Defense, "Evade a shot", () => Struck(Hero.Fate.Evade, Foe.Order.Star), under: evade); Put(Group.Defense, "Only evade", OnlyEvade, under: evade);
                 break;
             case Job.Healer:
                 Skill(0, Third); Skill(1, Sanctuary); Skill(2, Vow); Skill(3, Return);
@@ -107,11 +107,10 @@ public static partial class Playground
             default:          // not designed yet
                 Skill(0, () => Blows(3)); if (kit.second == Kit.Second.Dome) Skill(1, () => Struck(Hero.Fate.Dome)); if (kit.second == Kit.Second.Slip) Skill(1, () => Struck(Hero.Fate.Evade)); Skill(3, Ultimate); break;
         }
-        // The moves that the fight team still has to make.
-        Put(Group.Movement, "Walk", null); Put(Group.Movement, "Run", null); if (who != Job.Healer) Put(Group.Movement, "Dash", null);
+        Put(Group.Movement, "Walk", Walk); Put(Group.Movement, "Run", Run); if (who != Job.Healer) Put(Group.Movement, "Dash", Dash);
         void Pose(string name, Func<IEnumerator> show) => Put(Group.Poses, name, show);
         Vector3 Off(Hero h, float far) => Flat_(h.transform.position - Near(h).transform.position).normalized * far;
-        Pose("Idle", null); Pose("Victory", null); Pose("Lose", null); Pose("Draw", null); Pose("Injured", null); Pose("Down", null); Pose("Defeated", () => Fall(Star)); Pose("Get up", null);
+        Pose("Idle", Idle); Pose("Victory", Victory); Pose("Lose", null); Pose("Draw", null); Pose("Injured", null); Pose("Down", Down); Pose("Defeated", () => Fall(Star)); Pose("Get up", GetUp);
         Pose("Light hit", () => Struck(Hero.Fate.None)); Pose("Heavy hit", () => Struck(Hero.Fate.None, Foe.Order.Heavy)); Pose("Shot", () => Struck(Hero.Fate.None, Foe.Order.Star));
         Pose("Push", () => Now(h => h.React(Fighter.Reaction.Push, Off(h, .8f)))); Pose("Pull", () => Now(h => h.React(Fighter.Reaction.Pull, Off(h, -.8f)))); Pose("Throw", () => Now(h => h.React(Fighter.Reaction.Throw, Off(h, 1.7f)))); Pose("Launch", () => Now(h => h.React(Fighter.Reaction.Launch, Vector3.zero))); Pose("Slam", () => Now(h => h.React(Fighter.Reaction.Slam, Vector3.zero)));
         Pose("Stun", () => Now(h => h.Stagger((h.transform.position - Near(h).transform.position).normalized * 3, Defence.Held))); Pose("Burn", () => Now(h => h.Ignite(Near(h), 5, 4))); Pose("Poison", () => Now(h => h.Poison(Near(h), 5, 4)));
