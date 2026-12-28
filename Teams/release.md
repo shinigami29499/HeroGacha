@@ -49,7 +49,7 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | done | Fight | `f2c39df`: passed, ships as 1.6 | yes |
 | done | Interface | `c24a715`: **failed** (playground panel drawn at 0.71 size), not joined | yes |
 | now | Fight | `8bdbcee` (block stance, front block angle, new fire footprints and punches; 1.6 merged in): two films and a short `touch`, about 15 minutes, no scene build; merges `main` first | no |
-| next | Interface | one line mend, commit to come: `touch "buttons and menus"` only | no |
+| next | Interface | `b318524` (one line mend, `f33d85e` merged in): `touch "buttons and menus"` only | no |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
 
