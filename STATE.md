@@ -1,10 +1,23 @@
 # State of the work
 
-Written by the main session only, kept true all the time. Last change: 28 December 2026. No lead is at work: see "Next step". How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
+Written by the main session only, kept true all the time. Last change: 28 December 2026. Four leads work in Orca: see "Teams". How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
 
 ## Next step
 
-**Go** (owner, 28 December, in the Orca session: "can u work from here. continue the project"). The Orca main session (`orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`) does the roles itself, one after another, with no child sessions (`WORKING.md`, "Starting sessions", 4), in the team branches, with the same notes and tests. The ids under "Teams" are retired.
+**Go** (owner, 28 December, in the Orca session: "can u work from here. continue the project", "Yes go all in", "Start working on all other issues in parralel as well", then "Start build a heirachy like in project instruction", in Orca). The Orca main session (`orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`) only divides the work again; the leads stand under it in Orca (WORKING.md, "In Orca").
+
+The whole `touch` ran to its end on `7b45bb0` (`main` + class stats + Lin's attacks), 07:28 to 07:39: 461 lines ok, 12 WRONG, no exception. Log: `Logs/live-7b45bb0/log.txt` in the main folder. Causes found and mended up to `5d0cd9f`, not yet run in Unity. Open: feet off the ground in craters and a 23.6 cm slide (worker `sliding`), "words 0 to 1 each" at the cyclone (line 400, not looked at), sign covers 0 % (known, noisy).
+
+Four background workers of the main session finish their tasks, then the lead of the area takes the branch over:
+
+| Task | Branch | Team |
+| --- | --- | --- |
+| sliding, feet in craters | `claude/sliding` | fight |
+| Lin's boxing posture with new run limits | `claude/lin-posture-join` | design, then fight tests |
+| Lin's shoulders | `claude/lin-shoulders` | design |
+| Celestia's staff and film | `claude/angry-moser-adf22d` | design |
+
+Heavy jobs take turns by the lock `D:/AnimeArt/HeroGacha/work/heavy.lock` (`worker-rules.md` beside it).
 
 Order of work:
 
@@ -33,14 +46,15 @@ Tiers and who gets which: [WORKING.md](WORKING.md), "Agent budget". Checked on 2
 
 ## Teams
 
-| Team | Session | Branch, folder under `.claude/worktrees/` | State |
+| Team | Session | Branch (base) | State |
 | --- | --- | --- | --- |
-| Main | orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5 | `main` (main folder) | only divides the work, keeps the notes |
-| Fight | orca_session_id:194897b1-39f8-40e5-bd19-e6e23c6d0166 | `claude/lin-attacks` (folder `rules-30db51`) | stands by; holds the newest work |
-| Interface | local_1e204fe6-c075-4153-8c73-0eb8c586b6c5 | `claude/quizzical-allen-0019d4` (at `claude/interface-e197ac`, `f15d3ee`) | stands by; playground drawing waits for the owner |
-| Design | orca_session_id:385643b8-cb76-454d-81ce-ba9746e3a5b9 | `claude/lin-art-5c379c`, `claude/celeste-model-9471d5` (`7ce3b72`) | stands by; posture, shoulders, staff open |
-| Release | orca_session_id:461d3576-d55e-4083-ae17-dacbd91b8e96 | `claude/apk-63ff67` | stands by; 1.3 out |
-| Test | local_7a698b2b-ecad-45ca-8cbc-7bb147924780 | retired | handed over to Release; archive it when the app lets it |
+| Main | orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5 | `main` (main folder) | divides the work, keeps the notes |
+| Fight | being started | `claude/fight-lead` (from `claude/lin-attacks`, `5d0cd9f`) | Unity turn for the mended checks and Lin's attacks |
+| Interface | being started | `claude/interface-lead` (from `claude/interface-e197ac`, `f15d3ee`) | goes through its open wishes; playground drawing waits for the owner |
+| Design | being started | `claude/design-lead` (from `claude/lin-art-5c379c`, `dbc3aa3`) | takes over posture, shoulders, staff |
+| Release | being started | `claude/release-lead` (from `claude/apk-63ff67`, `ce17332`) | keeps the Unity queue; 1.4 when the fight passes |
+
+Workspaces: `C:/Users/hangu/orca/workspaces/HeroGacha/`. Older lead sessions (Orca `194897b1`, `385643b8`, `8fefd2d2`, `461d3576`, and those of the Claude app) are retired: give them nothing.
 
 Closed on 27 December, work joined into the leads' branches: Celestia and effects (`holy-2cc73f`), Ground markers (`markers-e0b62e`), Free camera (`camera-0ddf8e`), Words (`words-7033e2`), Celestia's art (`celeste-art-2abe3f`). Older `claude/*` branches are history.
 
@@ -88,7 +102,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Waiting for the owner
 
-- The go to start work again. The open points are listed under "Next step".
+- The open points are listed under "Next step".
 - Fire effects: the cyclone that waited for a yes was removed with Lin's dome work, so the wish needs a new first effect (fight lead).
 
 ## For the notes at the next merge
@@ -100,7 +114,6 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Good to know
 
-- Left over from the Orca session: an empty example work folder `C:/Users/hangu/orca/workspaces/HeroGacha/hg-example-child` (branch `hg-example-child`): remove it when the owner says yes.
 - Do not delete or clean these folders under `.claude/worktrees/`: `lock-range-75cac2` and `reverent-cray-313000` hold 7 unsaved files each. `D:/AnimeArt/HeroGacha` (11) and `E:/Project/HeroGacha-Build` (12) have unsaved files too (checked 28 December, 29 folders, 14 with something unsaved or held only there).
 - The general form of these working rules lies in `E:\Project\agent-workflow`, private: https://github.com/shinigami29499/agent-workflow (`a53316d`). **General rules in step up to `0416e46`** of this repository (WORKING.md, "The general rules repository"). `gh` is signed in on this PC.
 - Backup of the signing key, the address and `Assets/Moves`: `I:\My Drive\HeroGacha private`, 42 files compared on 27 December. A new PC: `RECOVERY.md`.
