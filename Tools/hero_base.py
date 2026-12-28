@@ -600,6 +600,118 @@ def chin_back(far=.006):
         for k in keys: k.data[i].co += d
         face.data.vertices[i].co = keys[0].data[i].co
 
+def round_chin(DOWN=.0047, UP=.0026, WIDE=.049):
+    """A rounder chin and more room between mouth and chin (owner, 28 December 2026), in the face itself and in every expression, the same in both builds: more faces on chin and jaw, the chin down in a round bow, the mouth a little up.
+    Metres of the grown face; a fight body shows 1.28 of them. Call after smaller_head()."""
+    me, m = face.data, face.matrix_world; assert all(abs(m[i][j] - (i == j)) < 1e-6 for i in range(4) for j in range(4))
+    ease = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1, max(0, (x - a) / (b - a))))
+    skin = next(i for i, x in enumerate(me.materials) if "_Face_00_SKIN" in x.name)
+    key = lambda p: (round(p[0], 4), round(p[1], 4), round(p[2], 4))
+    def rim_and_low():
+        count, low = {}, 9
+        for p in me.polygons:
+            if p.material_index != skin: continue
+            for a, b in p.edge_keys:
+                e = tuple(sorted((key(me.vertices[a].co), key(me.vertices[b].co))))
+                if e[0] != e[1]: count[e] = count.get(e, 0) + 1
+            low = min(low, min(me.vertices[i].co.z for i in p.vertices))
+        return {k for e, n in count.items() if n == 1 for k in e}, low
+    rim, low = rim_and_low()
+    lips = [k for k in rim if abs(k[0]) < .020 and k[1] < -.06 and low + .005 < k[2] < low + .075]; mouth = sum(k[2] for k in lips) / len(lips)
+
+    # the normals the artist gave stay where the face stays
+    old = me.attributes.new("keep_n", "FLOAT_VECTOR", "CORNER"); old.data.foreach_set("vector", np.array([n.vector for n in me.corner_normals], np.float32).ravel())
+
+    # more faces on chin and jaw; new corners lie on the curve through the old ones
+    bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table(); bm.normal_update()
+    basis = bm.verts.layers.shape.get(me.shape_keys.key_blocks[0].name)
+    normal = {}
+    for f in bm.faces:
+        if f.material_index != skin: continue
+        for v in f.verts: normal[key(v.co)] = normal.get(key(v.co), Vector()) + f.normal * f.calc_area()
+    pairs, outside = set(), set()          # outside: edges at the border of the region, their new corners stay on them or a sliver folds
+    for f in bm.faces:
+        if f.material_index != skin: continue
+        c = f.calc_center_median(); own_ = {tuple(sorted((key(e.verts[0].co), key(e.verts[1].co)))) for e in f.edges}
+        if c.z < mouth - .006 and c.y < .012 and abs(c.x) < .056: pairs |= own_          # chin and jaw; lips and cheeks are fine as they are
+        else: outside |= own_
+    edges = [e for e in bm.edges if tuple(sorted((key(e.verts[0].co), key(e.verts[1].co)))) in pairs]
+    ends = {}
+    for e in edges:
+        a, b = e.verts
+        ends[key((a.co + b.co) / 2)] = (a.co.copy(), b.co.copy(), tuple(sorted((key(a.co), key(b.co)))))
+    there = set(bm.verts)
+    bmesh.ops.subdivide_edges(bm, edges=edges, cuts=1, use_grid_fill=True)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
+    shapes = [bm.verts.layers.shape[k] for k in bm.verts.layers.shape.keys()]
+    bent = 0
+    for v in bm.verts:
+        if v in there or key(v.co) not in ends: continue
+        a, b, pair = ends[key(v.co)]
+        if pair in outside or pair[0] in rim and pair[1] in rim: continue
+        mid = (a + b) / 2; na, nb = normal.get(key(a)), normal.get(key(b))
+        if not na or not nb: continue
+        na, nb = na.normalized(), nb.normalized()
+        d = -((mid - a).dot(na) * na + (mid - b).dot(nb) * nb) / 2 * .75 * ease(mouth - .004, mouth - .011, mid.z)          # none by the lips
+        if d.length > .002: d *= .002 / d.length
+        v.co += d
+        for s in shapes: v[s] += d
+        bent += 1
+    bm.to_mesh(me); bm.free(); me.update()
+
+    # the chin comes down in a round bow, the mouth goes up a little
+    rim, _ = rim_and_low()
+    def moved(p):
+        front = ease(-.036, -.056, p.y)
+        r = min(1, abs(p.x) / WIDE); bow = (1 - r ** 4) ** 2
+        chin = DOWN * bow * ease(mouth - .009, low + .006, p.z) * front
+        lift = UP * math.exp(-((p.z - mouth) / .0115) ** 2) * ease(.046, .016, abs(p.x)) * ease(-.035, -.060, p.y)
+        return Vector((p.x, p.y, p.z - chin + lift))
+    keys = me.shape_keys.key_blocks
+    at = [k.co.copy() for k in keys[0].data]; new = [moved(p) for p in at]
+
+    # and the corners of the outline are rounded off (to and fro, so nothing shrinks)
+    spot, spots, own = {}, [], {}
+    used = sorted({i for p in me.polygons if p.material_index == skin for i in p.vertices})
+    for i in used:
+        k = key(at[i])
+        if k not in spot: spot[k] = len(spots); spots.append(i)
+        own[i] = spot[k]
+    near = [set() for _ in spots]
+    for p in me.polygons:
+        if p.material_index != skin: continue
+        for a, b in p.edge_keys:
+            if own[a] != own[b]: near[own[a]].add(own[b]); near[own[b]].add(own[a])
+    soft = [0 if key(at[i]) in rim else ease(mouth - .003, mouth - .013, at[i].z) * ease(.02, .0, at[i].y) for i in spots]
+    q = [new[i].copy() for i in spots]
+    for turn in range(40):
+        step = .55 if turn % 2 == 0 else -.57
+        q = [c if not s or not near[n] else c + (sum((q[j] for j in near[n]), Vector()) / len(near[n]) - c) * step * s for n, (c, s) in enumerate(zip(q, soft))]
+    for i in used: new[i] = q[own[i]]
+    way = [b - a for a, b in zip(at, new)]
+    for k in keys:
+        for c, d in zip(k.data, way): c.co += d
+    for v, k in zip(me.vertices, keys[0].data): v.co = k.co
+    me.update()
+
+    # normals: the old ones, and on chin and jaw those of the new round surface
+    smooth = {}
+    for p in me.polygons:
+        if p.material_index != skin: continue
+        for i in p.vertices: smooth[key(me.vertices[i].co)] = smooth.get(key(me.vertices[i].co), Vector()) + p.normal * p.area
+    kept = np.empty(len(me.loops) * 3, np.float32); me.attributes["keep_n"].data.foreach_get("vector", kept); kept = kept.reshape(-1, 3)
+    out = []
+    for p in me.polygons:
+        for l in p.loop_indices:
+            n = Vector(kept[l].tolist()).normalized(); c = me.vertices[me.loops[l].vertex_index].co
+            if p.material_index == skin:
+                w = .7 * ease(mouth - .001, mouth - .012, c.z) * ease(.015, -.01, c.y)
+                if w > 0: n = n.lerp(smooth[key(c)].normalized(), w).normalized()
+            out.append(n)
+    me.attributes.remove(me.attributes["keep_n"])
+    me.normals_split_custom_set(out)
+    print("SHAPE mouth %.4f chin %.4f, edges cut %d, new corners bent %d, faces %d" % (mouth, low, len(edges), bent, len(me.polygons)))
+
 def save(iris):
     """Lists, eyes and the FBX. iris(grey): colours of the eyes from their light and dark."""
     lines = [l for l in open(os.path.join(folder, "materials.txt"), encoding="utf-8").read().split("\n") if "_Face" in l or "_Eye" in l]
