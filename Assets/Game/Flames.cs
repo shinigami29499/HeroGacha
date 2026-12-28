@@ -46,7 +46,7 @@ public class Flames : MonoBehaviour
         before = transform.position; var far = transform.position - step; far.y = 0;
         if (far.magnitude > (steps ? .42f : .9f))
         {
-            left = !left; if (steps && near > .9f) { Steps++; Fx.Track(transform.position - far * .25f + Vector3.Cross(far.normalized, Vector3.up) * (left ? .09f : -.09f), (feet > .5f ? 1 : .7f) * Mathf.Lerp(.75f, 1, Mathf.InverseLerp(Paces, .6f, Lit)), tone); }
+            left = !left; if (steps && near > .9f) { Steps++; Fx.Track(transform.position - far * .25f + Vector3.Cross(far.normalized, Vector3.up) * (left ? .09f : -.09f), (feet > .5f ? 1 : .7f) * Mathf.Lerp(.75f, 1, Mathf.InverseLerp(Paces, .6f, Lit)), tone, -far); }
             step = transform.position;
         }
     }

@@ -1,8 +1,8 @@
 # Better fire effects (looks only)
 
 - **Task:** the owner, 27 December 2026: "I want all fire vfx better. can u cook sth like this https://www.youtube.com/shorts/T1U6ZH0RpDk like that just an example of my detail for vfx. not that I want to change our current skill". Now: Lin's fire: the arcs of her blows (joined), then the ball round the kicking foot and the flames on fists and feet (brief `D:/AnimeArt/HeroGacha/work/briefs/fight-fire-arcs.md`)
-- **Held by:** worker "fire arcs" of the Fight team, branch `claude/fire-arcs`, since 28 December 2026, from the fire-vfx worker of 27 December
-- **Status:** arcs, kick, fist and foot fire seen in Unity and passed to release 1.4; burning enemies and the rear fist ready for the lead, since 28 December 2026, not seen in Unity
+- **Held by:** worker "fire arcs" of the Fight team, branch `claude/fire-2` (from `claude/fight-lead`), since 28 December 2026
+- **Status:** arcs, kick, fist and foot fire in release 1.4; burning enemies seen in Unity and good; footprints and great punches ready for the lead, not seen in Unity. Next: slam and explosion of Dragon Flame, Fire Dome, dragon (brief `D:/AnimeArt/HeroGacha/work/briefs/fight-fire-2.md`)
 - **Plan:**
   1. [x] Log
   2. [x] Picture of today's arcs (`Tools/look`, left half)
@@ -33,6 +33,27 @@
 - **To look at in Unity:** an enemy at level 1 and at 6, many burning at once, a lying and a giant enemy; her guard from both sides.
 - **Pictures:** `D:\AnimeArt\HeroGacha\work\fire-vfx\burn-*` and `guard-*` (stand-ins).
 
+## Two short checks first (brief fight-fire-2, 28 December)
+
+- **`linc`, "answer to a block by chance: 1 hit WRONG, stacks 2 and 0": game fault, mended (561fe35).** A thrown star arrived in the picture in which the counter started. She was safe only from her next picture on, so she evaded the star, the punch was gone and only the weak-point blow of the evade landed. She is safe at once now. `linc 0 256 lin`: no block or evade line WRONG; left are two lines that were there before (times differ by 333 ms; next one within the rest). Mixed, 64 fights: 10.73 rounds before, 10.70 after.
+- **Unity, "hits alone ... covers 0 %": game fault, mended (e094e6a).** While the game is paused the camera shake did not die down and got a new random offset every picture, so the whole view trembled (51 to 78 % of the sign's square moved by itself). The offset holds still now, also in the player's pause. The line says "not judged" instead of WRONG when more than a quarter of the square moves and the sign reads small. No limit raised. Not run in Unity.
+
+## Fourth step: her steps (28 December, db0cbb6)
+
+- **Result:** new `Footfire.cs`; `Fx.Track` calls it for red fire: five tongues that lick back against the way, a rim where the foot pushed off, dim red on the floor, two sparks. It ends in stages, the bright middle first. Same life (0.62 s), same places, same rhythm. The cold fire of enemies keeps the drop.
+- **Cost:** 100 corners for a print and no draw of its own (before 495 corners and a draw).
+- **Decided:** width about 0.3 m, height up to 0.24 m (the drop was 0.35 m); the thrown crescent's track on the floor uses the same prints.
+- **Pictures:** `D:/AnimeArt/HeroGacha/work/fire-vfx/steps-game.jpg`, `steps-side.jpg` (before: `lin-attacks/unity-7705b57/fk.jpg`, `a2s.jpg`). Brightness from one picture to the next at most 0.23 %.
+
+## Fifth step: the punch after a block and the giant fist (28 December, 3522341)
+
+- **Result:** new `Thrust.cs`. Wide punch: dark red rays on the floor, a clean bright bow at the front, a torn darker one behind it, tongues that lean forward; the fist of fire burns away sooner. Giant fist: a wake of thin threads, a forward spray where it bursts instead of `Boom`. Every giant blow of red fire that lands: streaks and two bows on the way of the blow instead of a burst of balls and a wall of flames (two puffs of dust instead of four).
+- **Same:** area of the hit (3 m, 55 degrees each side), times, size of both fists, marks on the floor, signs, damage.
+- **Decided:** the slam keeps its own burst and wall (they are changed in the next step), only the ones at each enemy hit are gone; a giant blow of cold fire keeps both.
+- **Cost:** wide punch at most 390 corners, each spray and the wake 242, all in the one mesh of `Threads`; most in one picture with three enemies hit 1048. Gone: the broad strips, nine thrown tongues, and per giant hit a burst of 8 and a wall of 9 to 13 tongues.
+- **Pictures:** `punch-fan-game.jpg`, `punch-fan-side.jpg`, `punch-fist-game.jpg` in the same folder (before: `bc.jpg`, `bcs.jpg`). The fists are meshes and not in these pictures.
+- **To look at in Unity:** film "Block and counter" (and side); steps: "run 0" to "run 315", "long dash", "Flying knee". The giant fist is no longer on Lin's buttons: only the counter of the other classes and the Autopilot picture "fist" fly it.
+
 Limits: skills, times, sizes, hit areas and behaviour stay. The design stays our own, the reference only shows the level of detail. Heroes, bars and numbers stay readable. Phone: little overdraw, no flashing (at most 8 % brightness from one picture to the next). Free only, no downloads.
 
 The owner's picture of today: `D:\AnimeArt\HeroGacha\work\fire-vfx\owner-now-2026-12-27.png` (Dragon Flame's cyclone: flat orange bands with a few ragged edges, one tone).
@@ -60,3 +81,4 @@ What we do differently: our own shapes, the thin dark drawn line of our figures,
 - 27 December, night: "need better squirl instead of just 2d". `Whirl.Lay` lays bands on the wall of a column (range 1.4 m, 2.1 m high) that opens towards the top: 6 strands, 7 clean lines, curls, sparks. Strands behind the middle are darker and hidden by the bodies, those in front brighter. `Threads` sorts by distance. 1024 corner points instead of 1320, brightness steps 0.8 % (limit 8 %). `Tools/look` can draw dark figures into the middle now: `bodies = [[x, y, z, lean], ...]`. If too full or too bright: width .16 / .25 and heat .80 / .62 in the loop "The strands". Next: the live test and the owner's yes, then the arcs of the kicks.
 - 28 December: task taken over (arcs of Lin's blows).
 - 28 December: `Swing.cs` built and looked at outside Unity. Square patches where strips lay in one another (drawn by distance, piece by piece): cured with `Threads.Layer`. Old `Tools/look` could not build from a fresh checkout (`look.csproj` was ignored by Git, `Whirl.cs` gone): project file added, cyclone view replaced by the arcs.
+- 28 December: fire-2: two checks, footprints, great punches.
