@@ -1,4 +1,4 @@
-"""Draws the signs and squared numbers of the screen, white on clear (Assets/UI/icons.png, 8 x 8 fields of 256 px), and the light ground of the hero page (Assets/UI/page.png).
+"""Draws the signs and squared numbers of the screen, white on clear (Assets/UI/icons.png, 8 x 8 fields of 256 px; the signs of the menus: Assets/Game/Resources/menu-signs.png, 8 x 4), and the light ground of the hero page (Assets/UI/page.png).
 Plates, lines and glows are not painted but worked out by Assets/Game/Slab.shader. The order of NAMES must be the same as in Assets/Game/Hud.cs; the numbers follow from field 50 on."""
 import math, os
 import numpy as np
@@ -41,6 +41,33 @@ def arrow(s, a, x=0, y=0, k=1):
 def dragon(s):
     s.line(*[(.62 * math.sin(t * 5.2 + .5) * (1 - .35 * t) - .05, .52 - 1.5 * t) for t in [i / 50 for i in range(51)]], w=.24)
     return s.poly((-.05, .95), (.35, .98), (.85, .62), (.92, .38), (.50, .46), (.80, .22), (.42, .24), (.05, .38), (-.25, .62), (-.55, .98), (-.30, .52), (-.62, .55), (-.15, .30)).disc(.38, .68, .065, 0)
+MENU = "home mail tasks bag shop gear book cards ticket gem coin star check plus flag raise news".split()
+def menu(n):
+    s = Sheet()
+    if n == "home": s.poly((0, .98), (1, .08), (.68, .08), (.68, -.9), (.2, -.9), (.2, -.3), (-.2, -.3), (-.2, -.9), (-.68, -.9), (-.68, .08), (-1, .08))
+    elif n == "mail": s.poly((-.95, .65), (.95, .65), (.95, -.65), (-.95, -.65)).line((-.95, .65), (0, -.08), (.95, .65), w=.13, c=0)
+    elif n == "tasks": s.poly((-.7, .72), (.7, .72), (.7, -.92), (-.7, -.92)).poly((-.34, .97), (.34, .97), (.34, .55), (-.34, .55)).line((-.38, -.2), (-.1, -.48), (.42, .12), w=.17, c=0)
+    elif n == "bag": s.ring(0, .38, .38, .16, 0, 180).poly((-.66, .42), (.66, .42), (.88, -.9), (-.88, -.9))
+    elif n == "shop":
+        s.poly((-.82, .92), (.82, .92), (1, .34), (-1, .34)); [s.disc(x, .34, .25) for x in (-.75, -.25, .25, .75)]
+        s.poly((-.76, -.02), (.76, -.02), (.76, -.92), (-.76, -.92)).poly((-.22, -.32), (.22, -.32), (.22, -.92), (-.22, -.92), c=0)
+    elif n == "gear":
+        for i in range(8): a = R(i * 45); c, d = math.cos(a), math.sin(a); s.line((.45 * c, .45 * d), (.82 * c, .82 * d), w=.28)
+        s.disc(0, 0, .66).disc(0, 0, .3, 0)
+    elif n == "book":
+        for k in (-1, 1): s.poly((k * .06, .62), (k * .42, .82), (k * .95, .72), (k * .95, -.62), (k * .46, -.56), (k * .06, -.82))
+    elif n == "cards":
+        s.poly((-.92, .52), (-.14, .86), (.34, -.6), (-.44, -.92), c=150).poly((-.3, .86), (.8, .86), (.8, -.86), (-.3, -.86)).line((-.3, .86), (-.3, -.86), w=.08, c=0).star(.25, 0, .44, 4, .34, c=0)
+    elif n == "ticket": s.poly((-.95, .6), (.95, .6), (.95, -.6), (-.95, -.6)).disc(-.95, 0, .22, 0).disc(.95, 0, .22, 0); [s.line((.34, y), (.34, y - .08), w=.12, c=0) for y in (.42, .08, -.26)]
+    elif n == "gem": s.poly((-.5, .82), (.5, .82), (.95, .28), (0, -.92), (-.95, .28)).line((-.95, .28), (.95, .28), w=.07, c=0).line((-.5, .82), (-.34, .28), (0, -.92), (.34, .28), (.5, .82), w=.07, c=0)
+    elif n == "coin": s.disc(0, 0, .92).disc(0, 0, .66, 0).disc(0, 0, .52).line((0, .28), (0, -.28), w=.16, c=0)
+    elif n == "star": s.star(0, -.04, .98, 5, .45)
+    elif n == "check": s.line((-.72, -.02), (-.2, -.54), (.74, .5), w=.3)
+    elif n == "plus": s.line((0, .66), (0, -.66), w=.3).line((-.66, 0), (.66, 0), w=.3)
+    elif n == "flag": s.line((-.64, .9), (-.64, -.9), w=.18).poly((-.54, .86), (.84, .86), (.84, -.04), (-.54, -.04))
+    elif n == "raise": s.line((0, .3), (0, -.82), w=.3).poly((0, .98), (.72, .18), (-.72, .18))
+    elif n == "news": s.poly((-.92, .78), (.62, .78), (.62, -.78), (-.92, -.78)).poly((.7, .4), (.94, .4), (.94, -.6), (.7, -.76)); [s.line((-.66, y), (.36, y), w=.11 if y < .3 else .22, c=0) for y in (.42, -.06, -.36, -.56)]
+    return s.im
 def draw(n):
     s = Sheet()
     if n == "warrior": fist(s, .0, -.12, .85); s.flame(-.55, .52, .34).flame(.0, .66, .36).flame(.5, .52, .34)
@@ -130,5 +157,8 @@ if __name__ == "__main__":
     for i, n in enumerate(NAMES): mask.paste(draw(n).resize((256, 256), Image.LANCZOS), (i % 8 * 256, i // 8 * 256))
     assert len(NAMES) <= 50
     for i, c in enumerate("0123456789/x+"): mask.paste(figure(c), ((50 + i) % 8 * 256, (50 + i) // 8 * 256))
+    signs = Image.new("L", (2048, 1024), 0)
+    for i, n in enumerate(MENU): signs.paste(menu(n).resize((256, 256), Image.LANCZOS), (i % 8 * 256, i // 8 * 256))
+    sheet = Image.new("RGBA", signs.size, (255, 255, 255, 0)); sheet.putalpha(signs); sheet.save(here + "/Assets/Game/Resources/menu-signs.png")
     mask.paste(255, (1792, 1792, 2048, 2048)); out = Image.new("RGBA", mask.size, (255, 255, 255, 0)); out.putalpha(mask); out.save(here + "/Assets/UI/icons.png"); page().save(here + "/Assets/UI/page.png")
     look = Image.new("RGBA", (2900, 1024), (40, 44, 52, 255)); look.alpha_composite(out.resize((1024, 1024), Image.LANCZOS)); look.paste(page().resize((1820, 1024)), (1050, 0)); look.save(here + "/Logs/look.png")

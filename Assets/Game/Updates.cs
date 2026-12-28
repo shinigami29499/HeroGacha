@@ -118,8 +118,8 @@ public class Updates : MonoBehaviour
         if (t < look) return; look = t + (Hud.Page != "" ? .2f : 2);
         // The notification was tapped: ask anew, so that the page shows what is new now.
         if (Tapped()) { news = true; Question(); }
-        // Once, on a page of a later start; never in the fight.
-        if (Hud.Page != "" && PlayerPrefs.GetInt(Starts, 0) == Later) { PlayerPrefs.SetInt(Starts, Later + 1); PlayerPrefs.Save(); Permit(); }
+        // Once, on a page of a later start; never in the fight, and not over the title.
+        if (Hud.Page is not ("" or "title") && PlayerPrefs.GetInt(Starts, 0) == Later) { PlayerPrefs.SetInt(Starts, Later + 1); PlayerPrefs.Save(); Permit(); }
         Listen(t);
         Read(false);
         if (waits && !asked && now == Step.Ready) Put();
