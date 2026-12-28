@@ -36,6 +36,9 @@ public class FollowCam : MonoBehaviour
         push = Mathf.Max(push, Mathf.Min(1, amount * 2)); roll = (Random.value < .5f ? -1 : 1) * Mathf.Min(2, amount * 5);
     }
 
+    /// <summary>Only for films (FilmCheck, "side"): while set, the camera stands level with the hips of this one and looks straight from the side.</summary>
+    public static Transform Level;
+
     static Vector3 also; static float keep;           // a place that has to stay in the picture as well, and for how many seconds
     /// <summary>The camera goes softly so far that this place is seen together with the leader.</summary>
     public static void Include(Vector3 at, float seconds) { also = at; keep = seconds; }
@@ -57,6 +60,12 @@ public class FollowCam : MonoBehaviour
     {
         var hero = Hero.One;
         if (!hero) return;
+        if (Level)
+        {
+            const float Far = 8; var at = Level.position; at.y = .9f; View = Quaternion.identity; lens.fieldOfView = 2 * Mathf.Atan(2.2f / Far) * Mathf.Rad2Deg; lens.nearClipPlane = Far - 2;          // 4.4 m high; what stands in front of her is cut away
+            transform.SetPositionAndRotation(at + Vector3.back * Far, View); Shader.SetGlobalVector(Pan, new Vector4(at.x, 0, 2.2f * lens.aspect, 2.2f)); return;
+        }
+        lens.nearClipPlane = .3f;
         float dt = Blaze.Real; var sum = hero.transform.position * 3; float n = 3, spread = 0, low = hero.transform.position.z; foreach (var h in Hero.Team) if (h != hero && h.Alive) { sum += h.transform.position * .5f; n += .5f; spread = Mathf.Max(spread, Mathf.Abs(h.transform.position.x - hero.transform.position.x), 1.5f * Mathf.Abs(h.transform.position.z - hero.transform.position.z)); low = Mathf.Min(low, h.transform.position.z); }
         foreach (var f in Fighter.All) if (f is Foe && f.Alive && (f.transform.position - hero.transform.position).magnitude < 5) { sum += f.transform.position * .4f; n += .4f; }
         bool two = (keep -= dt) > 0 && Mathf.Abs(also.x - hero.transform.position.x) is > 2.5f and < 14; if (two) { sum += also * n; n *= 2; spread = Mathf.Max(spread, Mathf.Abs(also.x - hero.transform.position.x)); }          // half way between the two

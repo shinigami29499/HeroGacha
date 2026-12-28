@@ -23,11 +23,8 @@ public static class Setup
         ("hit3", "hook"), ("hit2", "cross|straight"), ("hit1", "jab"), ("run", "run|sprint|jog"), ("rest", "^(x bot@)?idle$"), ("idle", "idle|stance"),
     };
 
-    // Lin's attacks show these stretches of three recordings as they are (Teams/work/liver-shot.md), as states of their own that no key pose is named after. Seconds of the recording: start, hit, end; limb: what hits.
-    static readonly (string state, string of, float start, float hit, float end, HumanBodyBones limb)[] Cuts =
-    {
-        ("jab", "hit1", .20f, .48f, .75f, HumanBodyBones.LeftHand), ("roundhouse", "hit6", .70f, 1f, 1.40f, HumanBodyBones.LeftFoot),
-    };
+    // Stretches of recordings shown as they are, as states of their own that no key pose is named after. Seconds of the recording: start, hit, end; limb: what hits. None at the moment (Design/BOXING.md).
+    static readonly (string state, string of, float start, float hit, float end, HumanBodyBones limb)[] Cuts = { };
 
     [MenuItem("Game/Build test fight")]
     public static void Build()

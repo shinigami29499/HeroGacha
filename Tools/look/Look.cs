@@ -34,7 +34,7 @@ public static class Look
     static void Main(string[] a)
     {
         if(a[1] is "beam" or "call"){Beam(a[0],a[1]=="call");return;}
-        if(a[1]=="kick"){Film(a);return;}
+        if(a[1]=="kick"){Film(a);return;}if(a[1]=="burn"){Burns(a);return;}
         // The blows of Lin, one after another: as before on the left (Fx.Arc, Fx.Lance), as now on the right (Swing.cs). The places of chest, hips, fist and foot are read off her key poses, about.
         bool west=a.Length>2&&a[2]=="west";float fire=a.Length>3?float.Parse(a[3],System.Globalization.CultureInfo.InvariantCulture):1;const int fps=30;using var w=new BinaryWriter(File.Create(a[0]));int each=Each,count=a[1]=="all"?Blows.Length:1;w.Write(count*each);w.Write(fps);
         typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Skin());UnityEngine.Random.R=new System.Random(5);
@@ -114,12 +114,12 @@ public static class Look
         static Vector3 Way((float t,Vector3 at)[] k,float t){int i=0;while(i<k.Length-1&&k[i+1].t<t)i++;if(i==k.Length-1)return k[i].at;float u=Mathf.SmoothStep(0,1,(t-k[i].t)/(k[i+1].t-k[i].t));return Vector3.Lerp(k[i].at,k[i+1].at,u);}
         const float begin=.40f,hit=.72f,jab=1.90f,lands=2.10f;
         var kick=new[]{(0f,M(-.20f,.07f,.08f)),(begin,M(-.20f,.07f,.08f)),(begin+.12f,M(-.30f,.24f,-.08f)),(begin+.22f,M(-.14f,.42f,-.28f)),(hit,M(.54f,.68f,-.02f)),(hit+.22f,M(.52f,.66f,-.02f)),(hit+.46f,M(-.20f,.07f,.08f))};
-        var fist=new[]{(0f,M(.22f,.82f,-.08f)),(jab,M(.22f,.82f,-.08f)),(jab+.08f,M(.16f,.84f,-.08f)),(lands,M(.50f,.90f,-.02f)),(lands+.10f,M(.50f,.90f,-.02f)),(lands+.30f,M(.22f,.82f,-.08f))};
+        var fist=new[]{(0f,M(.20f,.93f,-.08f)),(jab,M(.20f,.93f,-.08f)),(jab+.08f,M(.16f,.90f,-.08f)),(lands,M(.55f,.90f,-.02f)),(lands+.10f,M(.55f,.90f,-.02f)),(lands+.30f,M(.20f,.93f,-.08f))};
         for(int i=0;i<frames;i++)
         {
             float t=i/(float)fps,dt=1f/fps;Time.frameCount++;Time.deltaTime=dt;Time.time+=dt;
             float lean=Mathf.SmoothStep(0,1,(t-begin)/(hit-begin))*(1-Mathf.SmoothStep(0,1,(t-hit-.2f)/.26f));
-            Vector3 hips=M(0,.55f),chest=M(.02f-.16f*lean,.80f-.04f*lean),head=M(.05f-.30f*lean,.98f-.08f*lean),foot=Way(kick,t),front=Way(fist,t),back=M(.10f-.18f*lean,.82f-.06f*lean,.12f),stand=M(.14f,.07f,-.06f);
+            Vector3 hips=M(0,.55f),chest=M(.02f-.16f*lean,.80f-.04f*lean),head=M(.05f-.30f*lean,.98f-.08f*lean),foot=Way(kick,t),front=Way(fist,t),back=M(.13f-.20f*lean,.95f-.07f*lean,.12f),stand=M(.14f,.07f,-.06f);
             Vector3 Joint(Vector3 root,Vector3 end,Vector3 out_,float low){var mid=(root+end)*.5f+out_;return end+(mid-end).normalized*low;}
             var knee=Joint(hips,foot,M(.10f,.06f,-.10f),.252f);var knee2=Joint(hips,stand,M(.10f,0,0),.252f);var elbow=Joint(chest,front,M(0,-.12f,-.06f),.171f);var elbow2=Joint(chest,back,M(0,-.12f,.06f),.171f);
             void Put(HumanBodyBones b,Vector3 p)=>B(b).position=p;
@@ -138,6 +138,33 @@ public static class Look
             json.Append(i>0?",[":"[").Append(string.Join(",",seg.Select(x=>FormattableString.Invariant($"[{x.a.x:0.###},{x.a.y:0.###},{x.a.z:0.###},{x.b.x:0.###},{x.b.y:0.###},{x.b.z:0.###},{x.r:0.###}]")))).Append(']');
         }
         File.WriteAllText(a[0]+".json",json.Append(']').ToString());Console.WriteLine($"kick: most corner points of threads in one picture {most}");
+        if(bad>0)Console.WriteLine($"WRONG: {bad} values are no numbers");
+    }
+    // Four enemies that burn: stacks alone, level 1, 3 and 6, from left to right, as stand-ins that sway. Only the new fire: the drops of Fx.Ablaze are drawn with a shader this harness does not have.
+    static void Burns(string[] a)
+    {
+        const int fps=30,frames=60;Time.captureFramerate=fps;
+        using var w=new BinaryWriter(File.Create(a[0]));w.Write(frames);w.Write(fps);Skin();typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Held);UnityEngine.Random.R=new System.Random(5);
+        int[] level={0,1,3,6};var who=new Animator[4];for(int n=0;n<4;n++){who[n]=new GameObject("Foe"+n).AddComponent<Animator>();who[n].GetBoneTransform(HumanBodyBones.Hips);}
+        var json=new System.Text.StringBuilder("[");var most=0;
+        for(int i=0;i<frames;i++)
+        {
+            float t=i/(float)fps,dt=1f/fps;Time.frameCount++;Time.deltaTime=dt;Time.time+=dt;var seg=new List<(Vector3 a,Vector3 b,float r)>();
+            for(int n=0;n<4;n++)
+            {
+                float x=-1.35f+.9f*n,sway=.025f*Mathf.Sin(t*5+n);Vector3 M(float u,float y,float z=0)=>new(x+u,y,z);
+                Vector3 hips=M(sway,.55f),chest=M(sway*2,.82f),head=M(sway*2.4f,1.02f),hipL=M(sway-.08f,.53f),hipR=M(sway+.08f,.53f),kneeL=M(-.14f,.30f),kneeR=M(.14f,.30f),footL=M(-.17f,.05f),footR=M(.17f,.05f),
+                    armL=M(sway*2-.13f,.84f),armR=M(sway*2+.13f,.84f),elbowL=M(-.24f,.68f),elbowR=M(.24f,.68f),handL=M(-.18f,.80f,-.14f),handR=M(.18f,.80f,-.14f);
+                void Put(HumanBodyBones b,Vector3 p)=>who[n].GetBoneTransform(b).position=p;
+                Put(HumanBodyBones.Hips,hips);Put(HumanBodyBones.Head,head-Vector3.up*.08f);Put(HumanBodyBones.LeftUpperLeg,hipL);Put(HumanBodyBones.RightUpperLeg,hipR);Put(HumanBodyBones.LeftLowerLeg,kneeL);Put(HumanBodyBones.RightLowerLeg,kneeR);Put(HumanBodyBones.LeftFoot,footL);Put(HumanBodyBones.RightFoot,footR);
+                Put(HumanBodyBones.LeftUpperArm,armL);Put(HumanBodyBones.RightUpperArm,armR);Put(HumanBodyBones.LeftLowerArm,elbowL);Put(HumanBodyBones.RightLowerArm,elbowR);Put(HumanBodyBones.LeftHand,handL);Put(HumanBodyBones.RightHand,handR);
+                if(i%4==0&&!Alight.Feed(who[n].transform,level[n]))Console.WriteLine("WRONG: a body does not burn");
+                seg.AddRange(new[]{(head,head,.14f),(hips,chest,.11f),(armL,armR,.06f),(armL,elbowL,.05f),(elbowL,handL,.045f),(armR,elbowR,.05f),(elbowR,handR,.045f),(hipL,kneeL,.075f),(kneeL,footL,.06f),(hipR,kneeR,.075f),(kneeR,footR,.06f)});
+            }
+            Dump(w,typeof(Blaze),false);Alight.Step(dt);most=Math.Max(most,Get<List<Vector3>>(typeof(Threads),"v").Count);Sort();Dump(w,typeof(Threads),true);
+            json.Append(i>0?",[":"[").Append(string.Join(",",seg.Select(x=>FormattableString.Invariant($"[{x.a.x:0.###},{x.a.y:0.###},{x.a.z:0.###},{x.b.x:0.###},{x.b.y:0.###},{x.b.z:0.###},{x.r:0.###}]")))).Append(']');
+        }
+        File.WriteAllText(a[0]+".json",json.Append(']').ToString());Console.WriteLine($"burn: most corner points of threads for four bodies in one picture {most}");
         if(bad>0)Console.WriteLine($"WRONG: {bad} values are no numbers");
     }
     // Far strips first, as Threads.Bake does it.

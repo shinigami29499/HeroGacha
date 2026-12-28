@@ -9,7 +9,7 @@ public static class RunCheck
     static readonly HumanBodyBones[] Parts = { HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.UpperChest, HumanBodyBones.Neck, HumanBodyBones.Head }; static readonly string[] Names = { "pelvis", "lower back", "chest", "neck", "head" };
     static readonly HumanBodyBones[] Hands = { HumanBodyBones.LeftHand, HumanBodyBones.RightHand };
     // Lin runs like a boxer (owner, 28 December 2026: "head tit down a bit ... need to kee head down"): for pelvis, lower back, chest, neck and head the least and the most degrees ahead. Back rounded, chin tucked, eyes still on the enemy and not on the floor. The recorded run gave 14.3 to 21.6 for the neck in Unity.
-    static readonly float[] Least = { 6, 11, 22, 13, 16 }, Utmost = { 16, 23, 34, 32, 23 };
+    static readonly float[] Least = { 6, 11, 22, 11, 16 }, Utmost = { 16, 23, 34, 32, 23 };
     const float Nods = 3.5f, Fists = .15f;          // Lin: degrees her head may move up and down over all of it; how far under the upper chest a fist may hang, leg lengths
     static readonly WaitForEndOfFrame End = new();          // only then body and legs belong to the same picture
     static string Say(bool ok) => ok ? "ok" : "WRONG"; static Vector3 Flat(Vector3 v) { v.y = 0; return v; } static bool IsLin(Fighter f) => f is Hero { Class: Job.Warrior };

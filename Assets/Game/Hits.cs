@@ -51,7 +51,7 @@ public static class Hits
     /// <summary>Poison at work: a small dark drop rises from the body. Called again and again.</summary>
     public static void Drip(Fighter who) => Put(Size.Drop, Look.Venom, who.Middle + new Vector3(UnityEngine.Random.Range(-.22f, .22f), UnityEngine.Random.Range(-.1f, .35f), 0), Vector3.up, UnityEngine.Random.Range(.8f, 1.2f));
 
-    static Form Shape(in Fighter.Strike s) => s.weight >= 3 || s.Last ? Form.Last : s.pose == "liver" || s.basic && s.pose == "coverfist" ? Form.Swung : s.name switch { "hit9" or "hit4" => Form.Swung, "hit7" => Form.Knee, "hit8" or "hit6" or "roundhouse" => Form.Kick, "hit5" => Form.Last, "giant fist" when !s.mild => Form.Giant, _ => Form.Straight };
+    static Form Shape(in Fighter.Strike s) => s.weight >= 3 || s.Last ? Form.Last : s.pose == "liver" || s.basic && s.pose == "backhook" ? Form.Swung : s.name switch { "hit9" or "hit4" => Form.Swung, "hit7" => Form.Knee, "hit8" or "hit6" => Form.Kick, "hit5" => Form.Last, "giant fist" when !s.mild => Form.Giant, _ => Form.Straight };
 
     static Look Of(Color tone) => tone.g > tone.r ? Look.Cold : tone.g > tone.r * .55f ? Look.Holy : Look.Fire;
 

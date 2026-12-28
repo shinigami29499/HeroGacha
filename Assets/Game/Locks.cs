@@ -7,7 +7,7 @@ public static class Pace { public const float WalkLow = 1.1f, WalkMedium = 1.7f,
 public abstract partial class Ranked
 {
     public const float Binds = 2.4f, Loses = 3.2f;                          // metres: so near a lock begins, so far away it ends
-    public const float Leap = 4.2f, LeapRest = 4, HuntRest = 5;             // warrior: longest dash to a new target, metres, and seconds between two; assassin: seconds between two
+    public const float Leap = 4.2f, Again = 1;                               // metres: the longest flying knee; seconds: a lock that breaks and is back within them is the same fight, with no new dash
     public const float Guards = 4.5f, Nearer = 3;                           // warrior: an assassin so near comes first; so many metres nearer it seems to one who is free
     public const float Sure = 2; const float Round_ = .16f, Turned = .14f, Back_ = 1.05f, Kept = .8f, Stays = 15, Gains = 14;          // seconds in which the first hit behind somebody is critical; seconds the way round the target takes at least, and more for half a turn; metres it then stands behind; how much nearer, or how much weaker, another one must be to be taken instead; metres a second a speed changes in a second
 
@@ -21,7 +21,7 @@ public abstract partial class Ranked
     public bool InCombat { get; private set; }
 
     static bool Moves(Job job) => job is Job.Warrior or Job.Assassin || Kit.Of(job).role == Role.Support;
-    float gait_ = -1, rest_, sure; bool fresh_; Ranked last_;          // gait_: metres a second now; rest_: until when no new dash; sure: until when the first hit is critical; fresh_: last_ is a new target, nobody has dashed to it yet
+    float gait_ = -1, sure, fought_at = -9; Ranked fought;          // gait_: metres a second now; sure: until when the first hit is critical; fought: whom it was last locked with or dashed to, and fought_at when
 
     /// <summary>Metres a second on the way, for the classes with the new rules.</summary>
     protected float Gait_ => gait_;
@@ -32,11 +32,11 @@ public abstract partial class Ranked
     /// <summary>Every picture: who is locked, who is in combat, how fast this one goes.</summary>
     void Bind()
     {
-        var foe = Against as Ranked; if (!Alive || !Arena.Fighting) { Locking = null; InCombat = false; fresh_ = false; last_ = null; sure = 0; }
+        Notice_(); var foe = Against as Ranked; if (!Alive || !Arena.Fighting) { Locking = null; InCombat = false; fought = null; sure = 0; }
         else
         {
             if (Far || Dashing || !foe || !foe.Alive || foe.Dashing) Locking = null; else Locking = Flat(foe.transform.position - transform.position).magnitude < (Locking == foe ? Loses : Binds) ? foe : null;
-            if (foe != last_) { last_ = foe; fresh_ = true; } if (Locking) fresh_ = false;
+            if (Dashing) { fought = mark; fought_at = Time.time; } else if (foe && Bound(foe)) { fought = foe; fought_at = Time.time; }
             InCombat = Locking || Locked || Far && Reached_(Kit.Of(Class).reach);
         }
         if (!Far && InCombat && !Locking && look_ is > .2f and < 1) look_ = .2f;          // locked by somebody it does not fight: it looks round soon (above 1 a check holds its choice)
@@ -54,35 +54,15 @@ public abstract partial class Ranked
     public static System.Action<Ranked, Ranked> Set_;
     /// <summary>For the checks: a warrior has broken up a dash.</summary>
     public static System.Action<Ranked, Ranked> Stopped;
-    /// <summary>For the checks: nobody who fights from afar and could be chosen comes before this one: at a longer range, or at the same one with clearly less health.</summary>
-    public bool Fits(Ranked goal) { bool any = false; foreach (var f in All) if (Foe_(f, out var r) && r.Far && !Shuns_(r)) { any = true; if (goal.Far && (Later(r) < Later(goal) || Later(r) == Later(goal) && r.Health + Stays < goal.Health - .1f)) return false; } return goal.Far || !any; }
-
-    // ---------------------------------------------------------------- one target
-
-    /// <summary>The order in which an assassin takes them: long range, then med range, then whoever fights hand to hand (owner, 28 December 2026). Among equals the weakest.</summary>
-    static int Later(Ranked r) => Kit.Of(r.Class).Stat.band switch { Band.Long => 0, Band.Med => 1, _ => 2 };
-    const float Order = 1e5f;          // more than any health, so the range counts first
-
-    /// <summary>Whom a warrior or an assassin fights by the new rules, or null: then as before. Locked: one of those it is locked with, for the warrior an assassin first and then the nearest, for the assassin long range before med range before hand to hand, then the weakest. A free assassin: the weakest of those at long range, if there is none at med range.</summary>
-    protected Ranked First()
-    {
-        bool hunts = Class == Job.Assassin; if (!hunts && Class != Job.Warrior) return null; Ranked best = null; float least = 1e9f;
-        foreach (var f in All)
-        {
-            if (!Foe_(f, out var r) || !Bound(r) || Shuns_(r)) continue;
-            float v = hunts ? Later(r) * Order + r.Health - (r == Against ? Stays : 0) : (r.Class == Job.Assassin ? 0 : 1000) + Flat(r.transform.position - transform.position).magnitude - (r == Against ? Kept : 0); if (v < least) { least = v; best = r; }
-        }
-        return best || !hunts ? best : Weakest();
-    }
-    /// <summary>The enemy from afar with the least health, long range before med range, not one this assassin was just driven off from. Null: there is none.</summary>
-    Ranked Weakest() { Ranked best = null; float least = 1e9f; foreach (var f in All) if (Foe_(f, out var r) && r.Far && !Shuns_(r)) { float v = Later(r) * Order + r.Health - (r == Against ? Stays : 0); if (v < least) { least = v; best = r; } } return best; }
+    /// <summary>For the checks: nobody who could be chosen and has a place left comes before this one for an assassin: at a longer range, or at the same one with clearly less health; a knight only when nobody else is there.</summary>
+    public bool Fits(Ranked goal, System.Func<Ranked, float> health = null) { health ??= x => x.Health; foreach (var f in All) if (Foe_(f, out var r) && r != goal && r.Class != Job.Knight && !Shuns_(r) && Open(r) && !Full(r) && (goal.Class == Job.Knight || Later(r) < Later(goal) || Later(r) == Later(goal) && health(r) + Stays < health(goal) - .1f)) return false; return true; }
 
     // ---------------------------------------------------------------- the dash to it
 
-    /// <summary>Now is the moment to dash to the opponent. far: metres to it.</summary>
-    protected bool Springs(float far) => !InCombat && Time.time > rest_ && far > Binds && Against is Ranked { Alive: true, Dashing: false } && (Class == Job.Assassin || Class == Job.Warrior && Watchful && fresh_ && far < Leap);
+    /// <summary>Now is the moment to dash to the opponent: out of combat, warrior and assassin dash each time they go into the lock (owner, 28 December 2026). far: metres to it. The warrior once it is in his search range.</summary>
+    protected bool Springs(float far) => !InCombat && far > Binds && Against is Ranked { Alive: true, Dashing: false } a && !(a == fought && Time.time - fought_at < Again) && (Class == Job.Assassin || Class == Job.Warrior && Watchful && far < Search);
     /// <summary>The warrior has begun his.</summary>
-    protected void Sprung() { Set_?.Invoke(this, Against as Ranked); fresh_ = false; rest_ = Time.time + LeapRest; Sprints++; }
+    protected void Sprung() { Set_?.Invoke(this, Against as Ranked); fought = Against as Ranked; fought_at = Time.time; Sprints++; }
     /// <summary>For the checks: how often this one has dashed to a target.</summary>
     public int Sprints { get; private set; }
 
