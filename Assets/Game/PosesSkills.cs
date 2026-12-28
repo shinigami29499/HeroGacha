@@ -12,20 +12,30 @@ public static partial class Poses
 
     /// <summary>Lin blocks by chance: she raises both forearms out of her guard into the way of the blow (owner, 28 December 2026: "She should raise hand to block the attack if it is triggered as default block"). Upright forearms close together before chin and face, elbows in, fists no higher than the brow: hands above the head were taken out the same day ("hand raise too high look weird"). Against a low blow the arms close before chest and belly and she sinks deeper. Only Lin; the others stand in Cover.</summary>
     public static readonly Pose
-        Raised = new() { hip = H(-.12f, .72f), pelvis = 10, turn = 50, chest = 24, twist = 44, lead = P(.50f, .44f, .10f), leadElbow = P(.30f, -1, -.20f), rear = P(.46f, .36f, .04f), rearElbow = P(.30f, -1, .25f), leadFoot = P(.36f, 0, -.06f), rearFoot = P(-.48f, 0, .10f), rearHeel = 30, leadKnee = P(1, 0, .22f), rearKnee = P(.35f, 0, 1) },
-        RaisedLow = new() { hip = H(-.12f, .64f), pelvis = 14, turn = 50, chest = 36, twist = 44, lead = P(.54f, -.12f, .10f), leadElbow = P(.30f, -1, -.20f), rear = P(.50f, -.20f, .04f), rearElbow = P(.30f, -1, .25f), leadFoot = P(.36f, 0, -.06f), rearFoot = P(-.48f, 0, .10f), rearHeel = 34, leadKnee = P(1, 0, .22f), rearKnee = P(.35f, 0, 1) },
+        Raised = new() { hip = H(-.06f, .84f), pelvis = 3, turn = 50, chest = 6, twist = 44, lead = P(.50f, .44f, .10f), leadElbow = P(.30f, -1, -.20f), rear = P(.46f, .36f, .04f), rearElbow = P(.30f, -1, .25f), leadFoot = P(.33f, 0, -.10f), rearFoot = P(-.36f, 0, .10f), rearHeel = 30, leadKnee = P(1, 0, .22f), rearKnee = P(.35f, 0, 1) },
+        RaisedLow = new() { hip = H(-.06f, .74f), pelvis = 5, turn = 50, chest = 14, twist = 44, lead = P(.54f, -.12f, .10f), leadElbow = P(.30f, -1, -.20f), rear = P(.50f, -.20f, .04f), rearElbow = P(.30f, -1, .25f), leadFoot = P(.34f, 0, -.09f), rearFoot = P(-.40f, 0, .10f), rearHeel = 34, leadKnee = P(1, 0, .22f), rearKnee = P(.35f, 0, 1) },
         RaisedJolt = Shaken(Raised), RaisedLowJolt = Shaken(RaisedLow);
     /// <summary>The blow lands on the raised arms and jolts her back: hips and chest give, the arms are pressed towards her, the front toes lift.</summary>
     static Pose Shaken(Pose p) { var q = Pose.Mix(p, p, 0); q.hip += new Vector2(-.11f, -.03f); q.pelvis -= 9; q.chest -= 14; q.turn += 6; q.twist += 6; q.lead.x -= .10f; q.rear.x -= .08f; q.leadHeel = -12; q.rearHeel -= 12; return q; }
 
-    // Lin's boxing posture (owner, 28 December 2026: "good posture for boxing ... also apply to her running motion"): knees bent, back rounded, head low behind both fists.
-    // The fists stand well clear of the body and the arms close to a triangle before her (owner, the same day: "hand too close to body which hide it"): lead fist far out, rear fist back and lower, elbows apart.
-    public static readonly Pose Boxer = new() { hip = H(-.09f, .71f), pelvis = 17, turn = 46, chest = 46, twist = 46, lead = P(.57f, .30f, .08f), leadElbow = P(.10f, -1, -.30f), rear = P(.72f, .00f, .10f), rearElbow = P(.12f, -1, .45f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 24, leadHeel = 4, leadKnee = P(1, 0, .22f), rearKnee = P(.35f, 0, 1) };
+    // Lin's boxing stance, after Ali (owner, 29 December 2026: "i would pick ally"; Design/BOXING.md): tall, light on the balls of her feet, the front hand long and a little lower, the rear fist beside the chin, so that her face is free. Hips and chest stand straight (owner, the same day: "stand straight don't till left or right"): half turned, every degree she bends forward shows as a lean to the side from her front.
+    // BoxerLow is the bottom of her bounce, on soft knees.
+    public static readonly Pose
+        Boxer = new() { hip = H(-.01f, .93f), pelvis = 1, turn = 48, chest = 2, twist = 44, lead = P(.74f, -.06f, .12f), leadElbow = P(.10f, -1, -.10f), rear = P(.33f, .15f, .36f), rearElbow = P(-.05f, -1, .35f), leadFoot = P(.29f, 0, -.14f), rearFoot = P(-.28f, 0, .12f), rearHeel = 30, leadHeel = 10, leadKnee = P(1, 0, .15f), rearKnee = P(.60f, 0, .90f) },
+        BoxerLow = new() { hip = H(-.01f, .885f), pelvis = 1, turn = 48, chest = 3, twist = 45, lead = P(.72f, -.10f, .12f), leadElbow = P(.10f, -1, -.10f), rear = P(.33f, .13f, .36f), rearElbow = P(-.05f, -1, .35f), leadFoot = P(.29f, 0, -.14f), rearFoot = P(-.28f, 0, .12f), rearHeel = 26, leadHeel = 6, leadKnee = P(1, 0, .15f), rearKnee = P(.60f, 0, .90f) };
+
+    /// <summary>Lin stands and waits: a light, springy bounce from foot to foot, down on the loaded foot and up between the two, the heel of the other one off the floor; the front hand is never quite still. Hips and chest stay over the feet. Written into a pose the caller owns. t: seconds.</summary>
+    public static Pose Bounce(float t, Pose into)
+    {
+        float over = Mathf.Sin(t * 6), low = over * over; Pose.Mix(Boxer, BoxerLow, low, into);
+        into.hip.x += .035f * over; into.leadHeel += 10 * Mathf.Max(0, -over); into.rearHeel += 9 * Mathf.Max(0, over);
+        into.lead.x += .035f * Mathf.Sin(t * 4.1f); into.lead.y += .045f * Mathf.Sin(t * 5.3f + 1); into.rear.y += .012f * Mathf.Sin(t * 6 + 2); return into;
+    }
 
     // The block stance (owner, 28 December 2026: "Mele char that csn block should have block stance"). The fight team lays arms, chest and head over whatever the legs do.
     // Only the knight: shield arm in front at chin height, weapon hand back. Warriors block from their ordinary guard (owner, the same day: "remove curreny block posture as it hand raise too high look weird").
     public static readonly Pose
-        ShieldBlock = new() { hip = H(-.05f, .84f), pelvis = 6, turn = 44, chest = 14, twist = 40, lead = P(.67f, .23f, .25f), leadElbow = P(-.1f, -.45f, -1), rear = P(-.24f, -.64f, .34f), rearElbow = P(-1, -.35f, .5f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 16, leadKnee = P(1, 0, .22f), rearKnee = P(.18f, 0, 1) };
+        ShieldBlock = new() { hip = H(-.03f, .84f), pelvis = 2, turn = 44, chest = 3, twist = 40, lead = P(.67f, .23f, .25f), leadElbow = P(-.1f, -.45f, -1), rear = P(-.24f, -.64f, .34f), rearElbow = P(-1, -.35f, .5f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 16, leadKnee = P(1, 0, .22f), rearKnee = P(.18f, 0, 1) };
 
     /// <summary>ShieldBlock over a walk or a run.</summary>
     public static Pose ShieldBlocked(Pose run)
@@ -71,9 +81,9 @@ public static partial class Poses
         ["evadeblow"] = new()
         {
             part = Blow.Part.LeadHand, swing = 8,
-            coil = new() { hip = H(-.06f, .60f), pelvis = 18, turn = 40, chest = 38, twist = 26, roll = 8, lead = P(.15f, -.31f, -.30f), rear = P(.46f, .01f, .19f), leadElbow = P(-.6f, -1, -.2f), rearElbow = P(.2f, -1, .3f), leadFoot = P(.40f, 0, -.10f), rearFoot = P(-.46f, 0, .10f), rearHeel = 24 },
-            way = new() { hip = H(.14f, .64f), pelvis = 12, turn = 62, chest = 26, twist = 62, lead = P(.45f, -.36f, -.05f), rear = P(.49f, 0, .24f), leadElbow = P(-.5f, -1, -.1f), rearElbow = P(.2f, -1, .3f), leadFoot = P(.52f, 0, -.08f), rearFoot = P(-.48f, 0, .10f), rearHeel = 36 },
-            hit = new() { hip = H(.34f, .72f), pelvis = 6, turn = 84, chest = 12, twist = 106, lead = P(.68f, -.07f, -.01f), rear = P(.47f, .05f, .38f), leadElbow = P(-.2f, -1, -.4f), rearElbow = P(.2f, -1, .3f), leadFoot = P(.58f, 0, -.08f), rearFoot = P(-.46f, 0, .10f), rearHeel = 48, leadKnee = P(1, 0, .2f), rearKnee = P(.8f, 0, .8f) },
+            coil = new() { hip = H(-.04f, .72f), pelvis = 6, turn = 40, chest = 14, twist = 26, roll = 0, lead = P(.15f, -.31f, -.30f), rear = P(.34f, .14f, .34f), leadElbow = P(-.6f, -1, -.2f), rearElbow = P(.2f, -1, .3f), leadFoot = P(.40f, 0, -.10f), rearFoot = P(-.46f, 0, .10f), rearHeel = 24 },
+            way = new() { hip = H(.14f, .76f), pelvis = 5, turn = 62, chest = 10, twist = 62, lead = P(.45f, -.36f, -.05f), rear = P(.49f, 0, .24f), leadElbow = P(-.5f, -1, -.1f), rearElbow = P(.2f, -1, .3f), leadFoot = P(.52f, 0, -.08f), rearFoot = P(-.48f, 0, .10f), rearHeel = 36 },
+            hit = new() { hip = H(.32f, .83f), pelvis = 3, turn = 84, chest = 6, twist = 106, lead = P(.68f, -.07f, -.01f), rear = P(.47f, .05f, .38f), leadElbow = P(-.2f, -1, -.4f), rearElbow = P(.2f, -1, .3f), leadFoot = P(.58f, 0, -.08f), rearFoot = P(-.46f, 0, .10f), rearHeel = 48, leadKnee = P(1, 0, .2f), rearKnee = P(.8f, 0, .8f) },
         },
         // Dragon Flame: in the air curled up with one fist raised far behind the head, landing in a wide deep stance, both fists driven into the floor in front.
         ["dragon"] = new()
@@ -94,24 +104,24 @@ public static partial class Poses
         ["linhook"] = new()
         {
             part = Blow.Part.LeadHand, swing = -68,
-            coil = new() { hip = H(.02f, .73f), pelvis = 10, turn = 34, chest = 24, twist = 22, lead = P(.23f, .12f, -.20f), rear = P(.40f, .06f, .14f), leadElbow = P(-.2f, -.6f, -1), rearElbow = P(.2f, -1, .3f), leadFoot = P(.42f, 0, -.12f), rearFoot = P(-.40f, 0, .10f), rearHeel = 24, leadKnee = P(1, 0, .22f), rearKnee = P(.35f, 0, 1) },
-            way = new() { hip = H(.18f, .72f), pelvis = 8, turn = 60, chest = 18, twist = 62, lead = P(.59f, .24f, -.44f), rear = P(.47f, .04f, .24f), leadElbow = P(-.3f, 0, -1), rearElbow = P(.2f, -1, .3f), leadFoot = P(.50f, 0, -.12f), rearFoot = P(-.44f, 0, .10f), rearHeel = 34, leadHeel = 8, leadKnee = P(.9f, 0, .4f), rearKnee = P(.5f, 0, 1) },
-            hit = new() { hip = H(.38f, .72f), pelvis = 8, turn = 84, chest = 16, twist = 108, lead = P(.57f, .27f, .18f), rear = P(.48f, .03f, .38f), leadElbow = P(0, .1f, -1), rearElbow = P(.1f, -1, .3f), leadFoot = P(.56f, 0, -.10f), rearFoot = P(-.44f, 0, .10f), rearHeel = 42, leadHeel = 12, leadKnee = P(.8f, 0, .6f), rearKnee = P(.8f, 0, .8f) },
+            coil = new() { hip = H(.01f, .86f), pelvis = 2, turn = 34, chest = 5, twist = 22, lead = P(.40f, .06f, -.18f), rear = P(.34f, .14f, .34f), leadElbow = P(-.2f, -.6f, -1), rearElbow = P(.2f, -1, .3f), leadFoot = P(.33f, 0, -.13f), rearFoot = P(-.32f, 0, .11f), rearHeel = 24, leadKnee = P(1, 0, .22f), rearKnee = P(.35f, 0, 1) },
+            way = new() { hip = H(.15f, .84f), pelvis = 2, turn = 60, chest = 5, twist = 62, lead = P(.52f, .12f, -.58f), rear = P(.33f, .13f, .38f), leadElbow = P(-.6f, .05f, -1), rearElbow = P(.2f, -1, .3f), leadFoot = P(.44f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 34, leadHeel = 8, leadKnee = P(.9f, 0, .4f), rearKnee = P(.5f, 0, 1) },
+            hit = new() { hip = H(.28f, .82f), pelvis = 3, turn = 88, chest = 6, twist = 112, lead = P(.77f, .17f, -.30f), rear = P(.33f, .12f, .44f), leadElbow = P(-.2f, 0, -1), rearElbow = P(.1f, -1, .3f), leadFoot = P(.52f, 0, -.10f), rearFoot = P(-.36f, 0, .10f), rearHeel = 42, leadHeel = 12, leadKnee = P(.8f, 0, .6f), rearKnee = P(.8f, 0, .8f) },
         },
         // Back hand hook.
         ["backhook"] = new()
         {
             part = Blow.Part.RearHand, swing = 82,
-            coil = new() { hip = H(-.12f, .72f), pelvis = 8, turn = 72, chest = 20, twist = 82, lead = P(.36f, .20f, -.06f), rear = P(.35f, .03f, .41f), leadElbow = P(.2f, -1, .1f), rearElbow = P(-.4f, -.5f, 1), leadFoot = P(.40f, 0, -.10f), rearFoot = P(-.44f, 0, .10f), rearHeel = 14, leadKnee = P(1, 0, .25f), rearKnee = P(.1f, 0, 1) },
-            way = new() { hip = H(.08f, .71f), pelvis = 10, turn = 50, chest = 20, twist = 44, lead = P(.43f, .17f, .05f), rear = P(.61f, .12f, .49f), leadElbow = P(.2f, -1, -.1f), rearElbow = P(-.4f, .1f, 1), leadFoot = P(.48f, 0, -.10f), rearFoot = P(-.46f, 0, .10f), rearHeel = 34, leadKnee = P(1, 0, .2f), rearKnee = P(.6f, 0, .8f) },
-            hit = new() { hip = H(.37f, .71f), pelvis = 10, turn = 18, chest = 20, twist = -22, lead = P(.63f, .09f, .09f), rear = P(.67f, .19f, -.36f), leadElbow = P(.3f, -1, -.2f), rearElbow = P(0, .15f, 1), leadFoot = P(.57f, 0, -.10f), rearFoot = P(-.46f, 0, .10f), rearHeel = 52, leadKnee = P(1, 0, .15f), rearKnee = P(1, -.1f, .4f) },
+            coil = new() { hip = H(-.08f, .85f), pelvis = 2, turn = 72, chest = 5, twist = 82, lead = P(.46f, .14f, -.02f), rear = P(.35f, .08f, .40f), leadElbow = P(.2f, -1, .1f), rearElbow = P(-.4f, -.5f, 1), leadFoot = P(.33f, 0, -.12f), rearFoot = P(-.35f, 0, .10f), rearHeel = 14, leadKnee = P(1, 0, .25f), rearKnee = P(.1f, 0, 1) },
+            way = new() { hip = H(.08f, .83f), pelvis = 3, turn = 50, chest = 6, twist = 44, lead = P(.44f, .18f, .04f), rear = P(.61f, .12f, .49f), leadElbow = P(.2f, -1, -.1f), rearElbow = P(-.4f, .1f, 1), leadFoot = P(.44f, 0, -.10f), rearFoot = P(-.38f, 0, .10f), rearHeel = 34, leadKnee = P(1, 0, .2f), rearKnee = P(.6f, 0, .8f) },
+            hit = new() { hip = H(.34f, .81f), pelvis = 4, turn = 18, chest = 8, twist = -22, lead = P(.52f, .16f, .10f), rear = P(.67f, .19f, -.36f), leadElbow = P(.3f, -1, -.2f), rearElbow = P(0, .15f, 1), leadFoot = P(.53f, 0, -.10f), rearFoot = P(-.38f, 0, .10f), rearHeel = 52, leadKnee = P(1, 0, .15f), rearKnee = P(1, -.1f, .4f) },
         },
         // Jab: straight out from the chin and back.
         ["leadjab"] = new()
         {
             part = Blow.Part.LeadHand,
-            coil = new() { hip = H(-.08f, .75f), pelvis = 8, turn = 48, chest = 26, twist = 40, lead = P(.37f, .15f, .04f), rear = P(.45f, .02f, .18f), leadElbow = P(.1f, -1, 0), rearElbow = P(.3f, -1, .1f), leadFoot = P(.40f, 0, -.10f), rearFoot = P(-.42f, 0, .10f), rearHeel = 24, leadKnee = P(1, 0, .22f), rearKnee = P(.35f, 0, 1) },
-            hit = new() { hip = H(.26f, .73f), pelvis = 12, turn = 76, chest = 20, twist = 98, lead = P(.95f, .28f, .02f), rear = P(.50f, .01f, .35f), leadElbow = P(0, -1, .1f), rearElbow = P(.2f, -1, .2f), leadFoot = P(.60f, 0, -.06f), rearFoot = P(-.48f, 0, .08f), rearHeel = 40, leadKnee = P(1, 0, .2f), rearKnee = P(.7f, 0, .8f) },
+            coil = new() { hip = H(-.05f, .89f), pelvis = 1, turn = 48, chest = 3, twist = 40, lead = P(.62f, -.02f, .08f), rear = P(.34f, .14f, .34f), leadElbow = P(.1f, -1, 0), rearElbow = P(.3f, -1, .1f), leadFoot = P(.32f, 0, -.12f), rearFoot = P(-.32f, 0, .11f), rearHeel = 24, leadKnee = P(1, 0, .22f), rearKnee = P(.35f, 0, 1) },
+            hit = new() { hip = H(.22f, .86f), pelvis = 3, turn = 76, chest = 5, twist = 98, lead = P(.97f, .19f, .02f), rear = P(.33f, .13f, .40f), leadElbow = P(0, -1, .1f), rearElbow = P(.2f, -1, .2f), leadFoot = P(.52f, 0, -.08f), rearFoot = P(-.38f, 0, .09f), rearHeel = 40, leadKnee = P(1, 0, .2f), rearKnee = P(.7f, 0, .8f) },
         },
         // Karate roundhouse with the back leg, the end of attack 1 (owner, 28 December 2026: "more like karate round house kick"; Design/BOXING.md, "Kicks"). First the knee comes up at the side with the heel drawn to the seat, then the standing foot turns its heel to the enemy and the hips roll over until the shin lies level, and only then the foot snaps out. Home the same way.
         ["linkick"] = new()
@@ -126,18 +136,18 @@ public static partial class Poses
         ["linlow"] = new()
         {
             part = Blow.Part.RearFoot, swing = 112,
-            coil = new() { hip = H(0, .80f), pelvis = 5, turn = 50, chest = 16, twist = 58, lead = P(.38f, .17f, -.04f), rear = P(.48f, .02f, .28f), leadElbow = P(.2f, -1, .1f), rearElbow = P(-.2f, -1, .4f), leadFoot = P(.24f, 0, -.18f), leadHeel = 6, leadKnee = P(1, 0, -.3f), rearFoot = P(-.12f, -.50f, .32f), rearFree = 1, rearHeel = 40, rearKnee = P(1, .3f, .6f) },
-            way = new() { hip = H(.07f, .84f), pelvis = -4, turn = 24, chest = 6, twist = 40, lead = P(.35f, .15f, .02f), rear = P(.38f, -.38f, .46f), leadElbow = P(.3f, -1, 0), rearElbow = P(-.4f, -.8f, .7f), leadFoot = P(.20f, 0, -.17f), leadHeel = 14, leadKnee = P(.6f, 0, -.8f), rearFoot = P(.30f, .02f, .42f), rearFree = 1, rearHeel = 48, rearKnee = P(1, .4f, .1f) },
+            coil = new() { hip = H(0, .87f), pelvis = 2, turn = 50, chest = 5, twist = 58, lead = P(.38f, .17f, -.04f), rear = P(.48f, .02f, .28f), leadElbow = P(.2f, -1, .1f), rearElbow = P(-.2f, -1, .4f), leadFoot = P(.24f, 0, -.18f), leadHeel = 6, leadKnee = P(1, 0, -.3f), rearFoot = P(-.12f, -.50f, .32f), rearFree = 1, rearHeel = 40, rearKnee = P(1, .3f, .6f) },
+            way = new() { hip = H(.07f, .84f), pelvis = -4, turn = 24, chest = 2, twist = 40, lead = P(.35f, .15f, .02f), rear = P(.38f, -.38f, .46f), leadElbow = P(.3f, -1, 0), rearElbow = P(-.4f, -.8f, .7f), leadFoot = P(.20f, 0, -.17f), leadHeel = 14, leadKnee = P(.6f, 0, -.8f), rearFoot = P(.30f, .02f, .42f), rearFree = 1, rearHeel = 48, rearKnee = P(1, .4f, .1f) },
             hit = new() { hip = H(.15f, .74f), pelvis = -6, turn = -10, chest = 12, twist = 20, lead = P(.33f, .14f, .08f), rear = P(-.06f, -.64f, .34f), leadElbow = P(.3f, -1, -.1f), rearElbow = P(-.5f, -.5f, .8f), leadFoot = P(.17f, 0, -.16f), leadHeel = 18, leadKnee = P(1, 0, -.7f), rearFoot = P(.80f, -.09f, -.08f), rearFree = 1, rearHeel = 54, rearKnee = P(.4f, .7f, -.8f) },
-            back = new() { hip = H(.03f, .82f), pelvis = 0, turn = 32, chest = 10, twist = 46, lead = P(.38f, .13f, 0), rear = P(.44f, -.20f, .38f), leadElbow = P(.2f, -1, 0), rearElbow = P(-.2f, -1, .6f), leadFoot = P(.22f, 0, -.17f), leadHeel = 8, leadKnee = P(.8f, 0, -.5f), rearFoot = P(.08f, -.42f, .34f), rearFree = 1, rearHeel = 44, rearKnee = P(1, .4f, .4f) },
+            back = new() { hip = H(.02f, .88f), pelvis = 0, turn = 32, chest = 4, twist = 46, lead = P(.38f, .13f, 0), rear = P(.44f, -.20f, .38f), leadElbow = P(.2f, -1, 0), rearElbow = P(-.2f, -1, .6f), leadFoot = P(.22f, 0, -.17f), leadHeel = 8, leadKnee = P(.8f, 0, -.5f), rearFoot = P(.08f, -.42f, .34f), rearFree = 1, rearHeel = 44, rearKnee = P(1, .4f, .4f) },
         },
         // Side thrust kick with the front leg, the end of attack 2: side on, the knee drawn up across the belly, then the hips turn over and the heel is driven straight out while the body leans away. No spin: the owner took a spinning kick out (START.md).
         ["linside"] = new()
         {
             part = Blow.Part.LeadFoot,
-            coil = new() { hip = H(-.08f, .86f), pelvis = -5, turn = 82, chest = 2, twist = 80, lead = P(.46f, .02f, .06f), rear = P(.34f, .14f, .27f), leadElbow = P(-.1f, -1, .2f), rearElbow = P(.2f, -1, .3f), leadFoot = P(.30f, -.02f, .12f), leadFree = 1, leadHeel = -6, leadKnee = P(.3f, 1, .55f), rearFoot = P(-.10f, 0, .05f), rearHeel = 6, rearKnee = P(.1f, 0, 1) },
+            coil = new() { hip = H(-.08f, .86f), pelvis = -5, turn = 82, chest = 2, twist = 80, lead = P(.46f, .02f, .06f), rear = P(.12f, .14f, .42f), leadElbow = P(-.1f, -1, .2f), rearElbow = P(.2f, -1, .3f), leadFoot = P(.30f, -.02f, .12f), leadFree = 1, leadHeel = -6, leadKnee = P(.3f, 1, .55f), rearFoot = P(-.10f, 0, .05f), rearHeel = 6, rearKnee = P(.1f, 0, 1) },
             hit = new() { hip = H(.12f, .98f), pelvis = -34, turn = 114, chest = -40, twist = 102, lead = P(.46f, -.10f, .18f), rear = P(.18f, .24f, .35f), leadElbow = P(-.2f, -1, .4f), rearElbow = P(.2f, -1, .3f), leadFoot = P(1, .12f, 0), leadFree = 1, leadHeel = -8, leadKnee = P(0, .45f, 1), rearFoot = P(0, 0, .04f), rearHeel = 14, rearKnee = P(-.30f, 0, .95f) },
-            back = new() { hip = H(-.02f, .89f), pelvis = -14, turn = 90, chest = -10, twist = 84, lead = P(.44f, -.12f, .10f), rear = P(.32f, .15f, .29f), leadElbow = P(-.1f, -1, .3f), rearElbow = P(.2f, -1, .3f), leadFoot = P(.28f, -.12f, .22f), leadFree = 1, leadHeel = 0, leadKnee = P(.1f, .9f, 1), rearFoot = P(-.06f, 0, .05f), rearHeel = 8, rearKnee = P(-.1f, 0, 1) },
+            back = new() { hip = H(-.02f, .89f), pelvis = -14, turn = 90, chest = -10, twist = 84, lead = P(.44f, -.12f, .10f), rear = P(.12f, .14f, .42f), leadElbow = P(-.1f, -1, .3f), rearElbow = P(.2f, -1, .3f), leadFoot = P(.28f, -.12f, .22f), leadFree = 1, leadHeel = 0, leadKnee = P(.1f, .9f, 1), rearFoot = P(-.06f, 0, .05f), rearHeel = 8, rearKnee = P(-.1f, 0, 1) },
         },
         // Flying knee (owner, 28 December 2026: "need better flying knee"): a dip on both legs, off from the front foot with the leg long behind her, then the hips drive the bent knee forward and up while the other leg trails, the chest a little back, the lead hand at the head, the rear fist at the chin. She comes down on bent legs and sinks before the guard. The times stand in Fighter.Throw.
         ["linknee"] = new()
@@ -146,7 +156,7 @@ public static partial class Poses
             coil = new() { hip = H(-.06f, .56f), pelvis = 24, turn = 50, chest = 42, twist = 46, lead = P(.52f, .02f, .06f), rear = P(.44f, -.18f, .24f), leadElbow = P(.1f, -1, 0), rearElbow = P(-.2f, -1, .4f), leadFoot = P(.28f, 0, -.04f), rearFoot = P(-.46f, 0, .1f), rearHeel = 40, leadKnee = P(1, 0, .15f), rearKnee = P(.7f, 0, .6f) },
             way = new() { hip = H(.24f, .92f), pelvis = 8, turn = 54, chest = 16, twist = 52, lead = P(.72f, .50f, .02f), rear = P(.44f, .08f, .22f), leadElbow = P(.2f, -1, 0), rearElbow = P(.2f, -1, .3f), leadFoot = P(-.30f, 0, 0), leadHeel = 44, leadKnee = P(1, 0, 0), rearFoot = P(-.10f, -.52f, .12f), rearFree = 1, rearHeel = 44, rearKnee = P(1, .25f, .3f) },
             hit = new() { hip = H(.37f, 1.02f), pelvis = -27, turn = 26, chest = -10, twist = 38, lead = P(.78f, .16f, .01f), rear = P(.36f, .12f, .20f), leadElbow = P(0, -1, -.3f), rearElbow = P(.2f, -1, .3f), rearFoot = P(.25f, -.23f, 0), rearFree = 1, rearHeel = 58, rearKnee = P(1, 1, .05f), leadFoot = P(-.62f, -.62f), leadFree = 1, leadHeel = 66, leadKnee = P(.8f, -.6f, .1f) },
-            back = new() { hip = H(.08f, .60f), pelvis = 18, turn = 46, chest = 38, twist = 44, lead = P(.70f, -.12f, .08f), rear = P(.56f, -.26f, .10f), leadElbow = P(.10f, -1, -.3f), rearElbow = P(.1f, -1, .65f), leadFoot = P(.28f, 0, -.10f), rearFoot = P(-.30f, 0, .10f), rearHeel = 34, leadHeel = 4, leadKnee = P(1, 0, .22f), rearKnee = P(.5f, 0, 1) },
+            back = new() { hip = H(.05f, .72f), pelvis = 6, turn = 46, chest = 12, twist = 44, lead = P(.70f, -.02f, .08f), rear = P(.34f, .14f, .34f), leadElbow = P(.10f, -1, -.3f), rearElbow = P(.1f, -1, .65f), leadFoot = P(.28f, 0, -.10f), rearFoot = P(-.30f, 0, .10f), rearHeel = 34, leadHeel = 4, leadKnee = P(1, 0, .22f), rearKnee = P(.5f, 0, 1) },
         },
     };
 }

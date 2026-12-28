@@ -27,10 +27,12 @@ public partial class Foe
     protected override bool Sealed => crushing || base.Sealed;
     public override bool Firm => crushing && Alive || base.Firm;
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Clean() { Fresh_(); Stopped = null; }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Clean() { Tame = false; Fresh_(); Stopped = null; }
     /// <summary>A new field: nobody is preparing anything.</summary>
     internal static void Fresh_() { Crusher = null; next = 0; for_ = -1; }
 
+    /// <summary>Only for checks: nobody begins a crushing blow by himself. It would kill whoever a check holds at half health.</summary>
+    public static bool Tame;
     /// <summary>For the playground and the checks: a crushing blow now.</summary>
     public void AskCrush() { if (Alive && !crushing) { Fresh(); Heave(); } }
 
@@ -42,7 +44,7 @@ public partial class Foe
             if (move == null && crushed_ > .1f) { Lower(false); return false; }          // over, or taken away by a check
             crushed_ += dt; if (ring_ != 0 && !landed_) { Areas.Move(ring_, transform.position); Areas.Grow(ring_, Mathf.Min(raised / CrushWind, .999f)); } Safe = false; Tick(Vector3.zero); return true;
         }
-        if (Dummy || Passer || job != Job.Warrior || !Arena.Fighting || Arena.Round < Trial.Now.crushFrom) return false;
+        if (Tame || Dummy || Passer || job != Job.Warrior || !Arena.Fighting || Arena.Round < Trial.Now.crushFrom) return false;
         // The fight has one clock for all: a steady beat the player can learn, however fast the enemies fall. A giant comes before everybody else.
         if (for_ != Arena.Round) { for_ = Arena.Round; next = Time.time + CrushFirst; }
         if (Time.time < next || Crusher || !Giant && (big_ || Health < maxHealth * Hale) || Stunned || Dashing || Downed || Called || move != null || guard > 0 || Reaches() < (Time.time > next + Patience ? 1 : 2)) return false;

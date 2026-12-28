@@ -159,7 +159,7 @@ public partial class Hero : Ranked
     {
         struckBy = by; if (Warded(by)) return true;
         if (Waits) { if (Meet_(by, point, s.shot)) return true; }
-        else if (guard < 0 && !Plain && !casting && !Stunned)
+        else if (guard < 0 && !Plain && !casting && !Stunned && !Thrusting)
         {
             int roll_ = Rolled(by, s, Random.value); if (roll_ == 1) { Slip(by, s.shot); return true; }
             if (roll_ == 2) { if (Stats.Blocked > 0) Spend(s.damage * by.Dealt * Open * Stats.Blocked); Brace(by, point, s.shot, s.low); return true; }
@@ -180,7 +180,7 @@ public partial class Hero : Ranked
     public void Shot(Fighter by)
     {
         if (!Alive || Safe || Guarding || Plain || casting || Stunned) return;
-        if (Waits) { if (fate != Fate.Block) Meet_(by, by.Drawn, true); } else if (Random.value < Kit.evade) Slip(by, true); else if (Wait <= 0 && Kit.second == Kit.Second.Dome && Can(Kit.Active)) Raise(by);
+        if (Waits) { if (fate != Fate.Block) Meet_(by, by.Drawn, true); } else if (!Thrusting && Random.value < Kit.evade) Slip(by, true); else if (Wait <= 0 && Kit.second == Kit.Second.Dome && Can(Kit.Active)) Raise(by);
     }
 
     /// <summary>In close combat every skill can be used, unless it says no. Silenced, none can: neither skill nor ultimate.</summary>
@@ -314,7 +314,7 @@ public partial class Hero : Ranked
     void Spring(Fighter foe)
     {
         leap = true; off = falls = false; Stand(strike.windup * Crouch);          // nobody pushes her about while she crouches
-        leapt = transform.position; if (told && Foe.Crusher is { } c && Flat(c.transform.position - leapt).magnitude <= Reach_ + CoreWide) { mid_ = Flat(leapt) + Vector3.ClampMagnitude(Flat(c.transform.position - leapt), Reach_); foe = c; } else if (!Pays(leapt, Reach_, foe, out mid_)) mid_ = leapt + Aim * 1.5f; var mid = mid_; wish = foe;
+        leapt = transform.position; if (sending) mid_ = Flat(leapt) + Vector3.ClampMagnitude(goal - Flat(leapt), Reach_); else if (told && Foe.Crusher is { } c && Flat(c.transform.position - leapt).magnitude <= Reach_ + CoreWide) { mid_ = Flat(leapt) + Vector3.ClampMagnitude(Flat(c.transform.position - leapt), Reach_); foe = c; } else if (!Pays(leapt, Reach_, foe, out mid_)) mid_ = leapt + Aim * 1.5f; var mid = mid_; wish = foe;
         Settle(leapt, mid); first = Aim; float far = Flat(land - leapt).magnitude; peak = Inside(land - Aim * Mathf.Clamp(far * .36f, .9f, Dive));          // never straight up and down: from close by she leaps back a little first
         FollowCam.Include(land, 2.4f);
         if (Flat(land - peak).magnitude < .6f) peak = Inside(land + new Vector3(0, 0, land.z > .3f ? -1 : 1));          // no room behind her at the edge
@@ -392,11 +392,11 @@ public partial class Hero : Ranked
     }
 
     /// <summary>The player wants the ultimate now.</summary>
-    public void Ask() { if (Ready) asked = true; }
+    public void Ask() { if (Ready) { asked = true; sent = false; } }
 
     void Cast(Fighter foe)
     {
-        Cancel(); Power = 0; warm = false; chain = Over; guard = evade = ward = -1; due = false; roll = 0; told = asked; asked = false; casting = Safe = true; Caller = this; CalledAt = Time.unscaledTime; called = Time.time; Calls++; Voice.Call(this, Voice.Kind.Ultimate); Sound.Ultimate(job);
+        Cancel(); Power = 0; warm = false; chain = Over; guard = evade = ward = -1; due = false; roll = 0; told = asked; sending = asked && sent; asked = sent = false; casting = Safe = true; Caller = this; CalledAt = Time.unscaledTime; called = Time.time; Calls++; Voice.Call(this, Voice.Kind.Ultimate); Sound.Ultimate(job);
         float far = foe ? Flat(foe.transform.position - transform.position).magnitude : 0; if (Joined) Twin.Power = 0; if (half != Half.None) { Attack(Raise_, foe); return; }
         switch (job)
         {
@@ -460,7 +460,7 @@ public partial class Hero : Ranked
         if (!Alive)
         {
             // She lies there: thrown to the end, then nothing moves her, neither a step that was begun nor the way back to her place.
-            Down += dt; roll = idle = running = 0; chain = Over; Unrush(); guard = evade = ward = pierce = -1; edge = fleet = 0; due = false; answering = casting = asked = Eager = locked = Safe = false; chosen = prey = null; Calm(); if (!Arena.Fighting) Column = Home_;
+            Down += dt; roll = idle = running = 0; chain = Over; Unrush(); guard = evade = ward = pierce = -1; edge = fleet = 0; due = false; answering = casting = asked = sent = Eager = locked = Safe = false; chosen = prey = null; Calm(); if (!Arena.Fighting) Column = Home_;
             Tick(Vector3.zero); return;
         }
 
@@ -558,7 +558,7 @@ public partial class Hero : Ranked
         if (dir.sqrMagnitude <= .02f) running = 0;
         if (dir.sqrMagnitude > .02f) { Head(dir); Play("run", .14f); running += dt; }
         else if (Cheering()) Play("win", .2f);          // asked for in the playground
-        else if (!won && Foe.Left == 0 && Foe.Seen) { won = true; cheer = 1.2f; Play("win", .2f); }
+        else if (!won && Foe.Left == 0 && Foe.Seen) { won = true; cheer = Cheers; Play("win", .2f); }
         else if (won && current == "win" && (cheer -= dt) > 0) { }
         else { Face(foe ? to : Plain ? Aim : Vector3.right); Play(Foe.Left == 0 && Has("rest") ? "rest" : "idle", .26f); }         // relaxed as long as nobody is there to fight
         if (dir.sqrMagnitude > .02f || Foe.Left > 0) won = false;
@@ -577,6 +577,9 @@ public partial class Hero : Ranked
     }
 
     Flames flames;
+
+    /// <summary>Lin's plain blows, the flying knee and her counters. Her skills keep their own fire.</summary>
+    protected override bool Carries(in Strike s) => job == Job.Warrior && (s.basic || s.pose is "coverfist" or "evadeblow");
 
     /// <summary>Fists always burn a little in a fight, the striking limb blazes, quick steps leave fire. The others burn less than the leader, so the picture stays readable.</summary>
     protected override void Burn()

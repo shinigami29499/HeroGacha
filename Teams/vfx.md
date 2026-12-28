@@ -10,6 +10,85 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - Celestia, after the fire: "her self buff aoe still kind big. put it same size with lin dom. also add pulsing effect with push enemy back . for 33 66 spell . on trigger, trigger 3 more push after  celestia teleport to safe range". Sanctuary's petals to 0.95 m, fewer marks, one gold edge; Unbroken Vow: three outward pulses after the teleport (`Holy.Pulse(Fighter who, int number, float wide)`, called by the fight lead; no chevrons) and something that shows the teleport. The fight lead does the ground mark and the push.
 - Unity: never quit or restart the owner's editor; start it only if it is not running.
 
+## Swings and thrusts (29 December 2026, 01:45), branch `claude/vfx-slash`, for 1.26
+
+- Coordinator's order after the owner's four demos: learn, build our own, page and film of number 1 first, then wait. Page: `Design/EFFECTS_STUDY.md`. Film: `D:\AnimeArt\HeroGacha\work\vfx-slash\slashes.mp4`.
+- `Slashes.cs` (what is where), `SlashDraw.cs` (one mesh, one draw; `Takes` is asked in `Fighter.cs` before `Swing.Takes`), `Resources/Slash.shader`. Lielle: water; Lin's kicks in the plain attacks: fire. Her punches keep the threads of `Swing.cs`.
+- Compiles; seen only in the preview (`run.sh slash water|fire`), never in Unity. Cost in the preview: fewer corners and less picture area than today; the shader itself is not measured.
+- Joined with Lin's new fire (02:20): the crescent of a kick ends in the ball on her foot and has the colours of `Blaze.shader`; the trail of that foot goes out when the crescent begins (`Flames.Hush`), so one blow has one trace. `run.sh lin 12`, side 2 of `near.py` shows both layers. Film: `D:\AnimeArt\HeroGacha\work\vfx-slash\kick-with-new-fire.mp4`. For Unity: `film lielle` and `film stacks 1,stacks 12`.
+- Kept off the branch for 1.25 (`claude/priceless-euclid-1872bc`) on purpose. Next: the coordinator's word, then a film in Unity, then number 2 (smoke).
+
+## Later, 1.27: the weapons of Evamor are effects (noted 29 December 2026, no work yet)
+
+- Evamor are two sisters (29 December 2026; the brother is withdrawn): black Eva, the big one, with the white sword and shield, and white Mor with the black bow. Where this note says Evan, it is Eva.
+- Owner: "i want even more spritual weapon. this is too formed." The colours are crossed: white Mor has a black bow of smoke and embers with black arrows; black Evan has a long white sword and a white ring shield of clear light. This replaces the first order (bow of water light, shield and sword of smoke).
+- Order: `Teams/confirmed/twins.md`, "Spirit weapons", on `claude/elastic-antonelli-8d5ed8` (b665045d). The design lead draws them first.
+
+## Lin's fire: balls, trails, steps, dome (29 December 2026, 01:55), in the 1.25 branch
+
+- Owner's words and what must stay: `Teams/confirmed/game-art.md`. Films (today against new, preview without Unity): `D:\AnimeArt\HeroGacha\work\vfx-lin-fire`, `lin-run-and-strike.mp4` (1, 6, 12 stacks) and `dome.mp4` (its plates are a mesh and are not drawn there).
+- Why they were gone: only the fists called `Trail`, the feet never did; steps waited for three stacks (`Paces`); the plates of the dome went in 6a720de3 and only a thin ring was left.
+- `Flames.cs` (ball `Pyre.Orb`, trail `Pyre.Tail`, evenly in time), `Footfire.cs` (print, 1.15 to 1.55 s), `Domefire.cs` (new: ring, flames, smoke, glows out in 2.2 s), `Blaze.shader` (kinds 5 ball, 6 trail, 7 burnt ground; smoke now has a dark body and a lighter top, before it had the brightness of the floor). No new draw call.
+- Gone for it: the painted circle of the dome in `Marks.cs` and `Crater.shader` with its own draw call. The check of the marks looks at `Domefire` now.
+- Picture area over the same 3.2 s, today and new: 1 stack 3.9 and 5.8 m2s, 6 stacks 11.2 and 11.1, 12 stacks 17.7 and 17.6. The dome from start to glow-out: 12.5 m2s new; its old circle alone was about 10 (reckoned, not measured). Only the leader leaves prints, as before.
+- Coordinator, after the films: right; the fire on the fists should read as a ball at 6 and 12 stacks, the figure must stay readable at 12. Done in the preview: rounder ball with a clear edge, one narrow flame on top, trails thinner and shorter while no blow lands. Look at both again in Unity.
+- Not seen in Unity. Film there: `stacks 1`, `stacks 6`, `stacks 12`, `Dome breaks`; then `touch` with `areas,hits,dome,lin`.
+
+## 1.25.1 (29 December 2026, 03:50): built, waits for the Unity window
+
+Branch `claude/priceless-euclid-1872bc`, with 1.25 (24b1c166) and the motion lead's stances (30a8cc8d) inside. One Unity turn for both leads: `D:\AnimeArt\HeroGacha\work\vfx-turn-4\turn4.sh <commit> "<film words of the motion lead>"`, then `checks4.sh`. The release lead gives the window; the tested commit is due at 05:15.
+
+- **Lin's fire, look B** (clearly drawn; the coordinator was asked and had not answered by 03:50, B was the agreed choice then). `Blaze.shader`: `Tones` (five clear tones), `Curl` (one rolling round flame); `Ball`, `Tail` and `Flame` are made of them. A trail on every limb whenever it moves: its old places stay where they were (before, 72 % of the body's way went along). Prints get smaller and redder as they go out. Film of the three looks: `D:\AnimeArt\HeroGacha\work\vfx-lin-fire\three-looks.mp4`.
+- **Ground markers** (`Area.shader`, `Blob.shader`): edges fade to both sides, are a little uneven, brighter inside; enemy warnings keep their strength.
+- **Burning enemies** (`Alight.cs`): fewer, rounder flames, no embers and dots, a little smoke from the first stack on.
+- **Critical blow** (`Hits.Stroke`, `HitShape.hlsl` size 7, `Fx.Rolled`): flash, one broad curved stroke, dust on the floor; only fist and foot of a hero, never more than three at once. In a commit of its own (bc6ce100), so it can be left out. The body's part comes from the motion lead later: flash and stroke start with `Fx.Hit`, strongest in the 0.08 s of standing still.
+- **Closed dome** (`Firedome.shader`, `Storm.On` false): bands round the whole ball, an outline that burns all round, a thin glow between; it stays closed when it is worn; the pointed flames on its rim are left out. It is switched on only if it is clearly better in Unity. Film of both (made when the heavy lock is free): `D:\AnimeArt\HeroGacha\work\vfx-dome\dome-old-and-closed.mp4`.
+- Checked: compiles; the real shaders in the browser with a stand-in figure and her new stance; simulator `gone 3`, `straight 0 4 mixed 60`, `linc 0 2 lin`, `dome 0 2 lin`, `watch react 0 2 lin` without `WRONG`. After a merge run `Tools/sim/run.sh build` first: the simulator keeps its old build without a word.
+- Not checked: anything in Unity, Lin herself, the phone.
+- Cost by the preview, same 3.2 s, attack 2, the rejected balls and look B: 11.4 and 12.4 m2s at 1 stack, 15.7 and 16.5 at 6, 23.0 and 24.0 at 12. No new draw call, but each pixel of a ball costs more. If `perf` says dearer than 1.24, take it from the smoke first.
+
+## Slashes for 1.26 (29 December 2026, 03:52)
+
+- Branch `claude/vfx-126`, 4fdca3fe: `claude/stacks` (3c2c4c17), 1.25.1 as of e8488c5c and `claude/vfx-slash`. Only Lielle's rapier (water) uses `Slashes.cs`; the fire crescent of Lin's kicks had points and is left out. Compiles, simulator right, shader seen in the browser, not seen in Unity (film words: `lielle,Attack 1,Attack 2`).
+- What still changes in 1.25.1 has to be merged into it; then tell the fight lead the commit.
+
+## Lin's fire is round (29 December 2026, night), turned down by the owner
+
+- Owner's words and the rule: `Teams/confirmed/game-art.md`, first section on Lin's fire. Film: `D:\AnimeArt\HeroGacha\work\vfx-lin-fire\lin-round-fire.mp4` (attack 1, attack 2, run; 1, 6, 12 stacks; preview without Unity).
+- `Flames.cs`: the same closed ball on all four limbs; `Trail` runs evenly along the way, ends where the limb turns back, stays after the hit until it has burnt out; `Smokes`. `Footfire.cs`: one round patch, stops shrinking at 62 % and fades, two puffs. `HitShape.hlsl` `RoundHit`. `Blaze.shader`: ball, trail and smoke new; smoke lies under all fire (`under` in `Pyre.cs`).
+- Gone: `Swing.cs`, `Wind.cs` (thread arcs of her basic attacks), the arm swirls, sparks and flakes of her fire hits. `Fighter.Carries`: the ball and its trail are the whole fire of the blow.
+- Checked in the preview: no pixel of hand or foot shows at 1, 6 and 12 stacks, both sides. The comet of a punch is short; her head and the ball cover much of it.
+- Cost in Unity (`perf`, 73ccd3c0 against main 1c1fbea0, mean of all pictures; not the same fight, because the enemies differ): fight, GPU 1.43 and 1.56 ms against 2.41 and 2.21, draw calls 299 and 297 against 526 and 507; crowd, GPU 1.61 against 2.33 ms, draw calls 341 against 637. Most of that comes from the simpler bodies of the Unquiet; the fire was not measured alone. By the preview its picture area on limbs and prints is larger than before (9.8 / 13.0 / 19.3 m2s at 1 / 6 / 12 stacks against 3.9 / 11.2 / 17.7), without the thread arcs, sparks and flakes that are gone. Not measured on a phone.
+- Checks in Unity (`touch areas,hits,dome,ball,lin,celeste`, then `lin,celeste` again): areas, hits, dome, ball without `WRONG`. In `lin` and `celeste` single lines were `WRONG` in one run and right in the other: chains (1 of 3 judged), dash to a blow, Return to Light on the weakest. "A weakened enemy takes 0.00" is `WRONG` on main too. No error in the log. Results: `touch.txt`, `touch2.txt`, `touch-main.txt` in `D:\AnimeArt\HeroGacha\work\vfx-turn-3`.
+- Seen in Unity on 29 December 2026 (`D:\AnimeArt\HeroGacha\work\vfx-lin-fire\lin-round-fire-in-game.mp4`): balls round and closed at 1, 6 and 12 stacks, figure and face readable at 12, clear arc behind the kick, prints and smoke as ordered.
+- Open, next: burning enemies (`Alight.cs`) and the rim of the dome (`Domefire.cs`) still have pointed flames (`Pyre.Lick`) and embers. An enemy with stacks alone carries exactly two tiny flames on its feet; the owner's "lil dot flame on foot" may mean those too. A first try lies in `D:\AnimeArt\HeroGacha\work\vfx-turn-3\burning-round-start.patch` (still too slim: use wide round clumps). The lilac dust of quick steps looks hard-edged beside the round prints.
+
+## The Unquiet in Unity (29 December 2026)
+
+- All six bodies build and fight (`body-<kind>` in `D:\AnimeArt\HeroGacha\work\vfx-turn-3`). Before, none was built: nothing is skinned to the feet of the caster under its robe, and `Chibi.Make` stopped there; mended in `Chibi.cs` (7d1b788d).
+- The cold light sits inside the cap and is the brightest spot of each; the eater's chest is empty with fire-coloured remains, as drawn.
+- Chapters 6 and 8 run and were filmed (`chapters`).
+
+## Lin's hands and feet are closed in fire (29 December 2026), in the 1.25 branch
+
+- Owner's words: `Teams/confirmed/game-art.md`. `Flames.cs`: the ball sits in the middle of the fist (wrist to knuckles) and, long, along the sole from heel to toe; `Cover` is what it must hide, shares measured on `Assets/Design/Hero.fbx`; it grows with a fist or foot that grows in a blow, and is drawn in front of wrist and ankle. `Blaze.shader`, `Ball`: closed up to `Pyre.Solid` of its size, whatever the noise and the face do.
+- Checked in the preview (`Tools/look/covered.py`): no pixel of a hand or foot shows at 1, 6 and 12 stacks in guard, run, kick and blow seen from the battle camera; with 1 and 12 stacks also turned by 180 and 90 degrees. Not seen in Unity: look there at the open hand of other poses and at the feet in a jump.
+- Picture area over the same 3.2 s: 1 stack 4.0 to 4.3 m2s, 6 stacks 9.7 to 9.7, 12 stacks 16.5 to 16.4. No new draw call.
+
+## Lin's Fire Dome: a ball of streaming fire (29 December 2026), in the 1.25 branch
+
+- Owner, with a picture (`D:\AnimeArt\HeroGacha\work\dome-owner-2026-12-29\reference.png`, Vefects "Fire Storm Smoke Bomb", to learn from only): "lin can u do bomb like this? if not keep current".
+- `Storm.cs` and `Resources/Firedome.shader`, our own drawing: long slanted bands in clear steps round one smooth ball, dense behind her and at the outline, few and torn before her. Wear: slower, darker, larger holes. A blow: a bright ragged wave from where it hit. By force: torn outwards; at the end of its time: faster, then out. Size, outline, times and rules as before.
+- **Seen in Unity on 29 December 2026: switched off, the plates stay.** Alone it is strong. Where three or four domes stand together, its bands hide the fighters in them, and bands and rim flames are pointed, which the owner has just turned down for Lin's fire. Next try: round billows instead of bands, thinner before the fighters. Pictures: `D:\AnimeArt\HeroGacha\work\vfx-turn-3\q-d2.jpg`.
+- Switch: `Storm.On` (false: the plates of `Dome.shader`). In a film: the word `storm` beside the others shows the new shell.
+- Two draws for each dome instead of three. The cost on the phone is not measured.
+- Film, today beside new, preview without Unity: `D:\AnimeArt\HeroGacha\work\vfx-dome\dome-today-and-new.mp4`. Made with `Tools/look/shell.py`. Films in Unity: `lin-fire` and `round` in `D:\AnimeArt\HeroGacha\work\vfx-turn-3`.
+
+## The design lead's view of the films (29 December 2026)
+
+- Done for 1.25 (2c65da9d): hand trails half as wide and a third shorter in a run from 6 stacks, small prints with one stack, smoke as few large puffs, no clean circles at the burst, uneven tongues on the arch.
+- Done in the preview for 1.26, on `claude/vfx-slash` (film `D:\AnimeArt\HeroGacha\work\vfx-slash\slashes-2.mp4`, not seen in Unity): Lielle's water cooler and greyer (light CFDAE6 to C2DEF0, body 84A2BF to 6F95BD, edge 2D4258, heart white), rapier 0.92 m from the middle of her fist, uneven ripples open in one place; Lin's side kick with the tongues of the low kick, thick at the heel, thin towards the hip, ending in red.
+
 ## Order of work
 
 1. New fire: burn, hand fire, feet and steps, dome, dragon strike, ultimate. Done when close pictures and a short film from the game are with the coordinator, for the owner to judge. Nothing ships before.

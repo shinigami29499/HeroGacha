@@ -140,7 +140,7 @@ public static class LinCheck
     /// <summary>A blow from far off: she runs to it and it is seen on the way; then it lands.</summary>
     static IEnumerator Dash(StringWriter log)
     {
-        Hero.Plain = false; string said = "not judged";
+        Hero.Plain = false; string said = "not judged"; int off = 0;
         for (int tries = 0; tries < 12 && said == "not judged"; tries++)
         {
             yield return Ready_(1); Hero hero = null; for (int i = 0; i < 400 && !hero; i++) { hero = Hero.Team.Find(h => h.job == Job.Warrior && Free(h)); Nurse(); if (!hero) yield return null; } if (!hero) continue;
@@ -150,9 +150,10 @@ public static class LinCheck
             Room(); hero.Show(0); while (hero.Rushing && took < 2) { Room(); yield return End; other |= hero.Evades; took += Time.deltaTime; var now = Flat(hero.transform.position); fast = Mathf.Max(fast, (now - last).magnitude / Mathf.Max(.0001f, Time.deltaTime)); last = now; }
             float gap = Flat(foe.transform.position - hero.transform.position).magnitude;
             if (hero.Rushes == was || hero.Stunned || !hero.Alive || hero.Guarding || hero.Warding || hero.Evades || other) continue;          // something else came in between
+            if (!hero.Striking && !hero.Rushing && took < .4f) { off++; continue; }          // broken off on the way, no blow came of it: another run is measured
             said = $"a blow from 3.2 m is run to: {took:0.00} s {Say(took is > .4f and < .7f)}, at most {fast:0.0} m/s {Say(fast < Hero.RushSpeed + 1)}, arrives {gap:0.00} m before it {Say(gap < 1.7f && gap > .5f)}";
         }
-        log.WriteLine("dash to a blow: " + said);
+        log.WriteLine($"dash to a blow: {said}, {off} runs broken off before {Say(off < 4)}");
     }
 
     static bool Free(Hero h) => h && h.Alive && !h.Casting && !h.Safe && !h.Guarding && !h.Warding && !h.Rushing && !h.Stunned && !h.Carried && !h.Striking;

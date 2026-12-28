@@ -53,13 +53,14 @@ public class Arena : MonoBehaviour
         if (Trial.Now.ready) Hero.Team[0].Begin_(); Fought = into = 0; Hero.One = Hero.Team[0]; if (again > 0) { Round = again - 1; again = 0; foreach (var h in Hero.Team) h.Resume(life[h.Place], power[h.Place]); if (!Hero.One.Alive) Hero.One = Hero.Team.Find(h => h.Alive) ?? Hero.One; }
     }
 
-    static Hero healer, common;
+    static Hero healer, assassin, common;
     /// <summary>Only for checks: the plain model has its own body, not Lin's.</summary>
     public static bool Grey { get; private set; }
-    /// <summary>The body of this class: Celestia has her own, made by the setup (Setup.Healer), once Celeste.OwnBody is on. The plain model of the playground has one too (Setup.Common); as long as that is not made, it is Lin's.</summary>
+    /// <summary>The body of this class: Celestia has her own, made by the setup (Setup.Healer), once Celeste.OwnBody is on, and Lielle hers with LielleMoves.OwnBody. The plain model of the playground has one too (Setup.Common); as long as that is not made, it is Lin's.</summary>
     Hero Of(Job job)
     {
         Grey = false; if (Playground.On && Playground.Plain) { if (!common) common = Resources.Load<Hero>("Common"); Grey = common; return common ? common : hero; }
+        if (job == Job.Assassin && LielleMoves.OwnBody) { if (!assassin) assassin = Resources.Load<Hero>("Lielle"); if (!assassin) Debug.LogError("The body of Lielle is missing: Game / Build Lielle"); return assassin ? assassin : hero; }
         if (job != Job.Healer || !Celeste.OwnBody) return hero; if (!healer) healer = Resources.Load<Hero>("Celestia"); if (!healer) Debug.LogError("The body of Celestia is missing: Game / Build Celestia"); return healer ? healer : hero;
     }
 

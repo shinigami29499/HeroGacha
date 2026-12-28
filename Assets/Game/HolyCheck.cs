@@ -13,11 +13,11 @@ public static class HolyCheck
 
     public static IEnumerator Run(StringWriter log, Func<string, IEnumerator> shot)
     {
-        bool auto = Hero.Auto, plain = Hero.Plain, words = Texts.Words, numbers = Texts.Numbers; var printed = Texts.Printed; Texts.Words = Texts.Numbers = true; float speed = Fx.Speed; int frames = Time.captureFramerate, sky = Weather.Kind; Hero.Auto = false; Hero.Plain = false; Fx.Speed = 1; Time.captureFramerate = 60; Arena.Restart(); for (int i = 0; i < 6; i++) yield return null;
+        bool auto = Hero.Auto, plain = Hero.Plain, words = Texts.Words, numbers = Texts.Numbers; var printed = Texts.Printed; Texts.Words = Texts.Numbers = true; float speed = Fx.Speed; int frames = Time.captureFramerate, sky = Weather.Kind; Hero.Auto = false; Hero.Plain = false; Foe.Tame = true; Fx.Speed = 1; Time.captureFramerate = 60; Arena.Restart(); for (int i = 0; i < 6; i++) yield return null;
         Weather.Set(0); Arena.Jump(3); for (float from = Time.time; !Arena.Fighting && Time.time - from < 8;) yield return null;
         Hero healer = null, ally = null; foreach (var h in Hero.Team) if (h.job == Job.Healer) healer = h; else ally = h;
         if (healer && ally && Arena.Fighting) yield return Skills(log, shot, healer, ally); else log.WriteLine("celeste: WRONG, she is not in the team or nobody fights");
-        Texts.Printed = printed; Texts.Words = words; Texts.Numbers = numbers; Hero.Auto = auto; Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Arena.Restart(); for (int i = 0; i < 6; i++) yield return null; Time.captureFramerate = frames;
+        Texts.Printed = printed; Texts.Words = words; Texts.Numbers = numbers; Hero.Auto = auto; Hero.Plain = plain; Foe.Tame = false; Fx.Speed = speed; Weather.Set(sky); Arena.Restart(); for (int i = 0; i < 6; i++) yield return null; Time.captureFramerate = frames;
     }
 
     static IEnumerator Skills(StringWriter log, Func<string, IEnumerator> shot, Hero healer, Hero ally)

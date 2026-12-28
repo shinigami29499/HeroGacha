@@ -16,8 +16,8 @@ public partial class Hero
     // Two blows for each attack, together as strong for each blow and each second as every class (Stats.MiddleBlow): the second one is the heavy one.
     static readonly Strike[] LielleBeats =
     {
-        new() { basic = true, windup = .17f, hold = .06f, recover = .20f, damage = 10,    freeze = .09f, push = 2.6f, follow = 1.4f, far = .70f, flow = true },
-        new() { basic = true, windup = .22f, hold = .14f, recover = .30f, damage = 12.8f, freeze = .16f, push = 4.2f, far = .70f, flow = true, heavy = true, mild = true, weight = 2 },
+        new() { basic = true, windup = .17f, hold = .06f, recover = .20f, damage = 10,    freeze = .09f, push = 2.6f, follow = 1.4f, far = 1.20f, flow = true },
+        new() { basic = true, windup = .22f, hold = .14f, recover = .30f, damage = 12.8f, freeze = .16f, push = 4.2f, far = 1.20f, flow = true, heavy = true, mild = true, weight = 2 },
     };
     static readonly Strike[]
         Rapier1 = Blade("hit1", "hit2"),          // thrust, thrust
@@ -43,6 +43,7 @@ public partial class Hero
         if (!Assassin || at.BleedStacks < BleedUses) return s; at.Drain(); Drinks++; if (s.force <= 0) s.force = s.damage / Normal;
         s.damage = Mathf.Max(s.damage, LielleBeats[1].damage * Kit.blow * Grown); s.sure = true; s.rend = BreakLasts; return s;          // the top of her attack: at least her strongest basic attack
     }
+    protected override bool Due(Fighter at, in Strike s) => Assassin && at.BleedStacks >= BleedUses || base.Due(at, s);
     protected override void Lucked(bool critical) { if (Assassin) edge = critical ? 0 : edge + EdgeGain; }
 
     // ---------------------------------------------------------------- the skill
@@ -78,13 +79,15 @@ public partial class Hero
         if (round < .5f) Head(go); else Face(mid - to); Play("run", .04f); Tick(go); if (t < pierceRun + PierceRound) return true;
         pierce = -1; Safe = false; aimed = true; Attack(Stab, pierced); return true;
     }
+    /// <summary>One of her two great thrusts winds up. A dodge or a block of her own would break it off, and the skill would be spent for nothing.</summary>
+    public bool Thrusting => Assassin && move != null && !landed && strike.single;
     const float Lunges = 6;          // metres a second
     /// <summary>While one of her two great thrusts winds up she stays at whoever it is meant for, so that nobody walks out of it by chance.</summary>
     void Lunge(float dt)
     {
-        if (!Assassin || move == null || landed || !strike.single || !target || !target.Alive) return; var to = Flat(target.transform.position - transform.position); float left = to.magnitude - Reach(strike) - .3f; if (to.magnitude > .2f) Face(to); if (left > 0) Drift(to.normalized * Mathf.Min(Lunges, left / Mathf.Max(dt, .001f)), dt);
+        if (!Thrusting || !target || !target.Alive) return; var to = Flat(target.transform.position - transform.position); float left = to.magnitude - Reach(strike) - .3f; if (to.magnitude > .2f) Face(to); if (left > 0) Drift(to.normalized * Mathf.Min(Lunges, left / Mathf.Max(dt, .001f)), dt);
     }
-    Pose PiercePose { get { var p = pierce < PierceCoil ? Pose.Mix(Posed, Coil_, Mathf.SmoothStep(0, 1, pierce / PierceCoil)) : Pose.Mix(Coil_, Running, Mathf.SmoothStep(0, 1, (pierce - PierceCoil) / .06f)); return Right ? p : p.Flipped(); } }
+    Pose PiercePose { get { if (Fences) return Darts(pierce / PierceCoil, (pierce - PierceCoil) / .06f); var p = pierce < PierceCoil ? Pose.Mix(Posed, Coil_, Mathf.SmoothStep(0, 1, pierce / PierceCoil)) : Pose.Mix(Coil_, Running, Mathf.SmoothStep(0, 1, (pierce - PierceCoil) / .06f)); return Right ? p : p.Flipped(); } }
 
     // ---------------------------------------------------------------- the ultimate
 
@@ -99,7 +102,7 @@ public partial class Hero
     IEnumerator Executes_()
     {
         Stand(FallCoil); for (float t = 0; t < FallCoil && Alive; t += Time.deltaTime) yield return null;
-        var foe = !Alive ? null : told && Foe.Crusher ? Foe.Crusher : Frailest(); if (!foe) { casting = false; yield break; }
+        var foe = !Alive ? null : Prize ? Prize : told && Foe.Crusher ? Foe.Crusher : Frailest(); if (!foe) { casting = false; yield break; }
         Executes++; var off = Flat(transform.position - foe.transform.position); if (off.magnitude < .05f) off = -Aim; float a = Mathf.Atan2(off.z, off.x) + Round(foe, off); var at = Flat(foe.transform.position) + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * Back_;
         Fx.Shade(this, Tone, .22f, .30f, true, .55f, .4f, 0, .05f); Fx.Dust(transform.position, Vector3.zero, 8); Breakaway(); Place_(at + Vector3.up * .02f); chosen = foe; look_ = 1; locked = false; Face(foe.transform.position - at); Fx.Dust(at, Vector3.zero, 6);
         var s = Execute; s.sure = foe.Far; aimed = foe.Far; Attack(s, foe);

@@ -33,6 +33,19 @@ public static class Tones
         return End(s, Peak[(int)k]);
     }
 
+    /// <summary>The loudest point that may leave the game, 0..1: 1 dB below the top.</summary>
+    public const float Limit = .89f;
+    /// <summary>Keeps the sum of all sounds below Limit. What is quieter stays as it is; a louder moment is turned down at once and comes back softly, so nothing is cut off. held: the loudest point just now, kept from one call to the next; rate: samples a second of data.</summary>
+    public static void Hold(float[] data, int channels, int rate, ref float held)
+    {
+        float back = Mathf.Exp(-1 / (.12f * rate));
+        for (int i = 0; i + channels <= data.Length; i += channels)
+        {
+            float loud = 0; for (int c = 0; c < channels; c++) loud = Mathf.Max(loud, Mathf.Abs(data[i + c]));
+            held = Mathf.Max(loud, held * back); if (held <= Limit) continue; float less = Limit / held; for (int c = 0; c < channels; c++) data[i + c] *= less;
+        }
+    }
+
     static float[] New(float seconds) => new float[(int)(seconds * Rate)];
     /// <summary>A sine that falls from one height to another and fades: fade is the time in which it loses two thirds.</summary>
     static void Tone(float[] s, float at, float length, float from, float to, float loud, float fade, float rise = .002f)
