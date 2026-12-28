@@ -35,6 +35,18 @@ The passive of the class carries a name in her own colour, as Last Ember does fo
 
 ## The hero of two spirits: Evamor
 
+**The brother's name is not settled.** The owner wants the word play explained first (29 December 2026: "still need to keep the word play. exapliin to me first"). Wherever "Evan" stands in the story files it is a draft. Settled are that he is a boy and Mor's slightly older brother, and that their weapons have crossed colours.
+
+The three choices, for the owner:
+
+| He | She | Together | The word play | What does not fit |
+| --- | --- | --- | --- | --- |
+| Ever | Mor | **Evermor** | Splits cleanly, like Eve and Lyn. *Ever* is always, *mors* is Latin for death, and together they sound like "evermore". Ever is a real boy's name | *amor* is gone. "Ever" is also an everyday word, so the voice lines with his name must be looked at again |
+| Evar | Mor | **Evamor** | *Eva* goes back to life, *amor* is love, and "Evar, Mor" sounds like "evermore" | He loses his last letter when they join |
+| Evan | Mor | **Evamor** | *Eva* and *amor* as above | He loses his last letter, and "Evan, Mor" sounds like nothing. Other games have a hero Evan |
+
+Our pick is Evermor. A quick web search on 29 December 2026 found no game hero of that name; no trademark search was done.
+
 The owner's own idea of how the names should work, 29 December 2026: one name for the whole hero, which falls apart into a name for each of the two ("evelyn. white name eve, black lyn", as an example). **Evamor** is the coordinator's pick by that rule. The owner has not judged it yet. Since the owner's change of the same day ("black one -> change to male and slightly older than white. still a kid but more of a bigger brother") the two are brother and sister.
 
 | | Name | Why |
