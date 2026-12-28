@@ -51,6 +51,22 @@ public static class Look
             HolyArt.Clear();HolyArt.Barrier(head,3,t,share>0?9:0,share,struck);Holy(w);HolyArt.Clear();HolyArt.Barrier(head,9,t,3.4f-t,1,t<1?0:Mathf.Exp(-7*(t-1)));Holy(w);struck*=Mathf.Exp(-7f/fps);}
         if(bad>0)Console.WriteLine($"WRONG: {bad} values are no numbers");
     }
+    // Hit marks on six bodies: a light and a stopping blow without stacks, a strong and a heavy one, a light one of an enemy, a holy one. Left as on main, right as now.
+    static void Marks_(string file)
+    {
+        const int fps=30,frames=16;using var w=new BinaryWriter(File.Create(file));w.Write(frames);w.Write(fps);var view=FollowCam.View;Vector3 right=view*Vector3.right,up=view*Vector3.up,near=FollowCam.Near;
+        var set=new (float old,float now,float life,float form,float look,float size)[]{(.36f*.70f,.42f*.84f,.30f,0,0,0),(.39f*.70f,.44f*.84f,.34f,1,0,1),(.48f,.48f,.46f,3,0,2),(.50f,.50f,.52f,4,0,3),(.36f,.42f,.30f,0,1,0),(.39f,.44f,.34f,0,2,1)};
+        for(int i=0;i<frames;i++)for(int k=0;k<2;k++)
+        {
+            w.Write(set.Length*8);w.Write(set.Length*12);float t=(i+.5f)/fps;
+            for(int half=0;half<2;half++)for(int n=0;n<set.Length;n++)
+            {
+                var s=set[n];float age=t/s.life,wide=age>=1?0:k==0?s.old:s.now;var at=new Vector3(-2+.8f*n-.2f,.75f,0)+near*(half==1?.5f:-.3f)+right*(.10f*wide*age);
+                for(int c=0;c<4;c++){float x=c<2?-.70f:1.45f,y=c is 0 or 3?-1:1;var p=at+(right*x+up*y)*wide;foreach(var f in new[]{p.x,p.y,p.z,x,y,0,s.form,half,Math.Min(age,1),3.7f+n*5.3f,s.look,s.size,0})w.Write(f);}
+            }
+            for(int q=0;q<set.Length*2;q++)foreach(int c in new[]{0,1,2,0,2,3})w.Write((ushort)(q*4+c));
+        }
+    }
     // Her other lights, two at a time. sanct: one alone (struck once), two side by side; vow: at 66 and at 33 %; shot: the flight, the hit; pulse: a push, her step to another place.
     static void Light(string file,string what)
     {
@@ -68,7 +84,7 @@ public static class Look
     }
     static void Main(string[] a)
     {
-        if(a[1] is "beam" or "call"){Beam(a[0],a[1]=="call");return;}if(a[1]=="halo"){Halo(a[0]);return;}if(a[1] is "sanct" or "vow" or "shot" or "pulse"){Light(a[0],a[1]);return;}
+        if(a[1] is "beam" or "call"){Beam(a[0],a[1]=="call");return;}if(a[1]=="halo"){Halo(a[0]);return;}if(a[1]=="hits"){Marks_(a[0]);return;}if(a[1] is "sanct" or "vow" or "shot" or "pulse"){Light(a[0],a[1]);return;}
         if(a[1]=="kick"){Film(a);return;}if(a[1]=="burn"){Burns(a);return;}if(a[1]=="steps"){Steps_(a);return;}if(a[1] is "fan" or "fist"){Punches(a);return;}if(a[1]=="slam"){Slams_(a);return;}if(a[1]=="dome"){Domes(a);return;}if(a[1]=="dragon"){Drakes(a);return;}
         // The blows of Lin, one after another: as before on the left (Fx.Arc, Fx.Lance), as now on the right (Swing.cs). The places of chest, hips, fist and foot are read off her key poses, about.
         bool west=a.Length>2&&a[2]=="west";float fire=a.Length>3?float.Parse(a[3],System.Globalization.CultureInfo.InvariantCulture):1;const int fps=30;using var w=new BinaryWriter(File.Create(a[0]));int each=Each,count=a[1]=="all"?Blows.Length:1;w.Write(count*each);w.Write(fps);

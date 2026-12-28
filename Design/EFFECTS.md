@@ -24,7 +24,7 @@ Judged on films from the game of 28 December 2026 (`D:\AnimeArt\HeroGacha\work\v
 | 1 | Sanctuary (petals round Celestia and an ally) | sixteen pale petals and a lace of lines hide half the picture; far wider than its reach | new, seen in the preview, not in Unity yet |
 | 2 | Unbroken Vow (66 and 33 %) | two rings, twelve long leaves, a veil and the bud at once; drawn twice as wide as the push | new, seen in the preview, not in Unity yet |
 | 3 | Celestia's shot and its hit | seen from above it is a pale squid; on the body it is a loose heap of petals | new, seen in the preview, not in Unity yet |
-| 4 | Hit marks of light blows | almost not there at the size of the phone | new, only compiled, not seen anywhere yet |
+| 4 | Hit marks of light blows | almost not there at the size of the phone | new, seen in the preview, not in Unity yet |
 | 5 | Fire in the middle of the crater | one flat orange lake with a hard rim, next to a crater that is drawn well | next, once the new crater is on `main` |
 | 6 | Barrier (the closed bud) | hid the body; the owner turned it down | new, Unity turn still to come: halo in six parts |
 | 7 | Lin's fists, feet and steps, burning enemies | flat stickers; the owner turned them down | new, Unity turn still to come: living fire |
