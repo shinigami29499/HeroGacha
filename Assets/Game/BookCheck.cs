@@ -97,12 +97,15 @@ public static class BookCheck
         {
             Frames.Pretend = screen; string s = touch("settings"); yield return Calm(); var offer = Frames.Offered();
             var button = Hud.Area("settingsarea"); log.WriteLine($"settings, {s}: page {Hud.Page}, {offer.Count} frame rates {Say(Hud.Page == "settings" && offer.Count == (screen.Length > 1 ? 4 : 2))}");
-            var names = new List<string> { "setbackarea", "numbers", "words", "shake" }; foreach (int rate in offer) names.Add("fps" + rate);
+            var names = new List<string> { "setbackarea", "numbers", "words", "shake", "keepon" }; foreach (int rate in offer) names.Add("fps" + rate);
             string bad = ""; for (int i = 0; i < names.Count; i++) { var a = Hud.Area(names[i]); if (Mathf.Min(a.width, a.height) < 144 * Hud.Unit - .5f) bad += $" {names[i]} {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0};"; for (int k = i + 1; k < names.Count; k++) if (a.Overlaps(Hud.Area(names[k]))) bad += $" {names[i]} over {names[k]};"; }
             log.WriteLine($"settings, {names.Count} places to touch{bad} {Say(bad == "")}");
             foreach (int rate in offer) { s = touch("fps" + rate); yield return null; log.WriteLine($"settings, {s}: the game draws {Application.targetFrameRate}, kept {Saved.Rate} {Say(Application.targetFrameRate == rate && Saved.Rate == rate)}"); }
             bool n = Texts.Numbers, w = Texts.Words, sh = FollowCam.Shaking; string g = touch("numbers"), h = touch("words"), j = touch("shake"); yield return null; bool turned = Texts.Numbers != n && Saved.Numbers != n && Texts.Words != w && Saved.Words != w && FollowCam.Shaking != sh && Saved.Shake != sh; touch("numbers"); touch("words"); touch("shake"); yield return null;
             log.WriteLine($"settings, {g}, {h}, {j}: turned, kept and back {Say(turned && Texts.Numbers == n && Texts.Words == w && FollowCam.Shaking == sh)}");
+            bool on = Saved.KeepOn; string turnedIt = "";
+            for (int i = 0; i < 2; i++) { bool was = Saved.KeepOn; turnedIt = touch("keepon"); yield return null; log.WriteLine($"settings, {turnedIt}: keep screen on {Saved.KeepOn}, sleep timeout {Screen.sleepTimeout} {Say(Saved.KeepOn != was && Screen.sleepTimeout == (Saved.KeepOn ? SleepTimeout.NeverSleep : SleepTimeout.SystemSetting))}"); }
+            log.WriteLine($"settings, keep screen on as found {Say(Saved.KeepOn == on)}");
             Frames.Held = held; yield return shot("settings-" + offer.Count); Frames.Held = 0; s = touch("setback"); yield return Calm(); log.WriteLine($"settings, {s}: page {Hud.Page} {Say(Hud.Page == "pause")}");
         }
         Saved.Rate = kept; Frames.Pretend = null; Frames.Held = held; Frames.Apply();

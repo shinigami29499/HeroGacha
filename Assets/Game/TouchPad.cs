@@ -18,7 +18,7 @@ public class TouchPad : MonoBehaviour
     /// <summary>The way on the floor that looks like this way on the screen. We look down at a slant, so depth is seen shorter than width.</summary>
     public static Vector3 World(Vector2 stick) => new Vector3(stick.x, 0, stick.y / Squash).normalized;
 
-    void Awake() { Frames.Apply(); Glass = Vector2.zero; }
+    void Awake() { Frames.Apply(); Saved.Wake(); Glass = Vector2.zero; }
 
     void Update()
     {

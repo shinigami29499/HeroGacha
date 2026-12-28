@@ -604,8 +604,8 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 - [on:Round, Best:] where you are and the highest so far
 
 ## Settings | auto
-= Frame rate and what the fight shows.
-^ place:settings place:settingsarea place:setback place:setbackarea place:fps place:numbers place:words place:shake
+= Frame rate, screen and what the fight shows.
+^ place:settings place:settingsarea place:setback place:setbackarea place:fps place:numbers place:words place:shake place:keepon
 ! Open it from the pause menu.
 - [on:Frame rate:] a higher one is smoother and uses more battery
 - [on:30, 60:] on every phone
@@ -613,6 +613,7 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 - [on:Damage numbers:] the numbers over heads
 - [on:Status words:] the words over heads
 - [on:Screen shake:] the shake of the view on heavy hits
+- [on:Keep screen on:] no dark screen while the game is open
 
 ## Weather | light
 = Evening, rain, thunder, snow or night.
