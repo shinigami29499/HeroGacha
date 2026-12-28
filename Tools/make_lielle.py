@@ -9,7 +9,7 @@ MARK = "Lielle"
 exec(compile(open(os.path.join(here, "hero_base.py"), encoding="utf-8").read(), "hero_base.py", "exec"))
 
 # ---------------------------------------------------------------- colours, each with its shade
-SHADED = dict(skin=("fbe6da", "dcaea6"), white=("f7f9fc", "bcc6de"), pale=("d3dfee", "a9b9d6"), blue=("3b6bbd", "284a8c"), navy=("2f4d80", "223760"), hair=("e8f4fb", "b3cde4"), deep=("c4dcee", "93b2d4"),
+SHADED = dict(skin=("fbe6da", "dcaea6"), white=("f7f9fc", "9db0d3"), pale=("c6d5ea", "8aa0c9"), blue=("3b6bbd", "284a8c"), navy=("2f4d80", "223760"), hair=("e8f4fb", "9cc0e0"), deep=("b4d2ea", "7fa4cd"),
               lace=("eef2f8", "bfcadf"), silver=("d7e0ee", "93a2c0"), steel=("7e92b5", "58698e"), gold=("e3bf62", "b38c3c"), petal=("fefeff", "ccd5e9"), pearl=("c9d9ee", "93a9cc"))
 COLOURS = {n: c for n, (c, _) in SHADED.items()}
 NAMES = list(COLOURS)
@@ -30,18 +30,19 @@ def front(x, z, off=0):
 
 # ---------------------------------------------------------------- skirt: one shape for all its layers, so none looks through another
 SKTOP, SKLOW = 1.060, .740
+FOLDS, FOLD = 9, .017                                  # few deep folds, as on the card
 def sash_z(a): return 1.047 + .030 * math.sin(a)          # lower on her right hip, higher on her left, as on the card
 def skirt(a, z, off=0):
     """A point of the skirt at angle a and height z; off: how far this layer lies over the innermost one."""
     t = max(0, min(1, (SKTOP - z) / (SKTOP - SKLOW))); s, c = math.sin(a), math.cos(a); top = around(SKTOP, a, .006)
-    low = Vector((s * .205, .006 - c * (.165 if c > 0 else .188), z)); k = t ** .78; p = top.lerp(low, k); p.z = z
-    out = Vector((s, -c, 0)).normalized(); return p + out * (off + .013 * t ** 1.5 * math.cos(12 * a) + .014 * math.sin(math.pi * min(1, t * .8)))
+    low = Vector((s * .236, .006 - c * (.184 if c > 0 else .212), z)); k = t ** .78; p = top.lerp(low, k); p.z = z
+    out = Vector((s, -c, 0)).normalized(); return p + out * (off + FOLD * t ** 1.3 * math.cos(FOLDS * a) + .014 * math.sin(math.pi * min(1, t * .8)))
 
 # ---------------------------------------------------------------- sleeves: apart from the dress, from the upper arm to the middle of the forearm
 SLEEVE = (.232, .500)
 def sleeve(s, v, a, off=0):
     """Round the arm; a = 0 is up, the wide part hangs down from the arm. The hem is cut in bows."""
-    x = SLEEVE[0] + (SLEEVE[1] - SLEEVE[0]) * v; r = mix(v, .037, .041, .050, .064, .078) + off; deep = mix(v, .040, .052, .085, .128, .165) + off; up = math.cos(a)
+    x = SLEEVE[0] + (SLEEVE[1] - SLEEVE[0]) * v; r = mix(v, .037, .041, .050, .064, .078) + off; deep = mix(v, .040, .052, .080, .115, .142) + off; up = math.cos(a); k = 1 + .13 * v ** 1.5 * math.cos(6 * a); r, deep = r * k, deep * k
     far = .020 * v * max(0, -up) + .018 * abs(math.sin(a * 4)) * step(.93, 1, v)
     return Vector((s * (x + far), .022 + math.sin(a) * r * (1 - .15 * v * max(0, -up)), 1.331 + up * (r * .9 if up > 0 else deep)))
 
@@ -52,6 +53,11 @@ def mane(u, v, off=0):
     s = 2 * u - 1; z = mix(v, *[q[0] for q in HAIRROW]); y = mix(v, *[q[1] for q in HAIRROW]); wide = mix(v, .120, .132, .168, .238, .286, .236) + off
     bow = mix(v, .110, .095, .080, .080, .080, .050); wave = .028 * math.sin(v * 14 + u * 9) * step(.2, .5, v)
     return Vector((wide * math.sin(s * 1.35) / math.sin(1.35) + wave * .8, y - bow * abs(s) ** 2.2 + off + wave * .6, z))
+def fall_(u, v, off=0):
+    """The long hair from the crown on: down to v = OVER it lies on the back of the head, then it is mane()."""
+    if v >= OVER: return mane(u, v, off)
+    q = v / OVER; s = 2 * u - 1; p = skull(math.pi - s * deg(108), deg(82 - 106 * q ** .9), .010 + off); return p.lerp(mane(u, OVER, off), step(.72, 1, q) * .999)
+OVER = .24
 MANE = (.06, .28, .46, .64, .82, 1)                     # where the pieces of the long hair meet; the first is the one bone all of it hangs from
 
 # ---------------------------------------------------------------- locks of the head, ribbons and rapier
@@ -96,7 +102,7 @@ def chain_at(name, parent, points):
         b = bones.new(f"{name}_{i}"); b.head = back @ p; b.tail = back @ (p + way); b.parent = bones[up]; up = b.name
 skeleton(grow)
 
-HALF = .24                                              # how far her lids are down at rest
+HALF = .17                                              # how far her lids are down at rest
 TILT = .30                                              # how far each eye is turned towards a gentle look
 def quiet():
     """At rest her eyes are half open and calm, with a soft smile. A blink and a smile of joy close them fully: Assets/Game/Mood.cs plays these shapes on top of the rest."""
@@ -131,6 +137,14 @@ def quiet():
             for i in used("FaceBrow"): k.data[i].co += back @ Vector((0, -.0035, .0050))
     for i, v in enumerate(face.data.vertices): keys[0].data[i].co = rest[i]; v.co = rest[i]
 quiet()
+def slim():
+    """Her own face: not the round one of the others but narrow towards a small chin, as on the card. In the face and in every expression."""
+    m, back = face.matrix_world, face.matrix_world.inverted().to_3x3(); keys = face.data.shape_keys.key_blocks; at = [m @ k.co for k in keys[0].data]
+    for i, p in enumerate(at):
+        ear = step(.0, .02, p.y) * step(.092, .104, abs(p.x)); t = step(1.520, 1.440, p.z) * (1 - ear); d = back @ Vector((-p.x * (.045 * step(1.560, 1.500, p.z) * (1 - ear) + .125 * t), .004 * t * step(.03, .0, p.y), 0))
+        for k in keys: k.data[i].co += d
+        face.data.vertices[i].co = keys[0].data[i].co
+slim()
 parts("lielle_parts.py")
 
 def kept(c, name):
@@ -142,7 +156,7 @@ cut(kept)
 # No bone gets a size of its own here: her chains take the size of the bone they hang on, as Assets/Game/Joints.cs does it.
 fight_build()
 exec(compile(open(os.path.join(here, "hero_view.py"), encoding="utf-8").read(), "hero_view.py", "exec"))
-SHADES["HAIR"] = (.77, .82, .91)                        # white hair needs a cool shade, in the game too
+SHADES["CLOTH"] = (.66, .71, .87); SHADES["HAIR"] = (.72, .80, .92)                        # white hair needs a cool shade, in the game too
 def seen(one, low): return skinned(one, frame_of(REST, low))
 both(); smaller_head(); round_chin()
 save(lambda g: np.clip(np.where(g < .5, np.array([.08, .26, .54]) * (.35 + .65 * g / .5), np.array([.08, .26, .54]) + (g - .5) / .5 * np.array([.55, .60, .42])), 0, 1))       # deep water blue

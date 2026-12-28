@@ -20,6 +20,9 @@ Held by: session local "Model lead", branch `claude/model-lead-390293`, since 29
 4. Skirt and sleeves stand like stiff bells; the card has folds and a wide, cut hem.
 5. The face has the round outline made for Lin and Celestia; hers is slimmer with a small chin.
 
+**29 December, 02:20:** all five are changed in the scripts, **not built yet**: `model.sh` waits for the heavy lock (interface lead, 1.24 in Unity). Pictures of the first version for comparing: `lielle-model/first/review`; strips: `python D:/AnimeArt/HeroGacha/work/lielle-model/sheet.py <folder>`. Next: look at the pictures, count triangles (first version 38,880 and 9,274 for the face; Lin 41,194 and 9,052), correct, then the hand round the rapier.
+For the setup in Unity: white cloth and pale hair need a cool `_Shade` of their own, about (.62, .64, .84) for the cloth as in `HolyDress.cs` and (.72, .80, .92) for the hair. The `.meta` files of `Assets/Lielle` are in `d96c8649`; never make new ones.
+
 ## How to build
 
 - One hero: `sh D:/AnimeArt/HeroGacha/work/lielle-model/model.sh` builds and draws Lielle from this branch's worktree (under a minute); it waits for the heavy lock and frees only its own. Then copy `out/` to `Assets/Lielle/`, except the pictures of the face that `Tools/paint_eyes.py Assets/Lielle lielle` and `Tools/paint_face.py lielle` make there.
