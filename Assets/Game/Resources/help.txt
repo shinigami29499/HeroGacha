@@ -376,15 +376,15 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 - [on:Speed:] [n:@dash m/s], faster than any run
 - [on:Use:] happens by itself
 ### Warrior
-- [on:When:] out of combat, target [n:@binds] to [n:@leapfar m] away
-- [on:Again:] after [n:@leaprest s]
+- [on:When:] out of combat, target [n:@binds] to [n:@seeks m] away
+- [on:Again:] each time it goes back into combat
 - [on:Also:] steps into an assassin's dash
 ### Assassin
 - [on:When:] out of combat, target over [n:@binds m] away
 - [on:Safe:] [safe:invulnerable] on the way
 - [on:Arrival:] [mini:mini stun], around to the back, strikes
 - [on:First hit:] [crit:critical] within [n:@sure s]
-- [on:Again:] after [n:@huntrest s]
+- [on:Again:] each time it goes back into combat
 ! Keep a warrior near your support.
 ### Lin
 - [on:As the warrior:] but she flies in with a knee
@@ -459,6 +459,7 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 ## Light hit | stick
 = The body jerks, nothing is broken off.
 - [on:From:] most single blows
+- [on:By hand:] the feet stop for a moment
 
 ## Mini stun | hunt
 = The current action is interrupted.
@@ -502,6 +503,7 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 
 ## Target | range
 = The one enemy a fighter goes for.
+- [on:Knight nearby:] comes first, except for assassins
 ### Warrior
 - [on:First:] whoever is on a ranged ally, then assassins
 ### Assassin

@@ -28,6 +28,15 @@ public static partial class Playground
         h.Fresh(); h.React(Fighter.Reaction.Throw, off.normalized * 1.2f, true); yield return Wait(1.3f); h.React(Fighter.Reaction.None, Vector3.zero, true, true); yield return Upright();
     }
 
+    /// <summary>Raised threat: three dummies of one class, she goes by the nearest; then each of the two farther ones raises its threat in turn, and she turns to it. Only Lin: from afar a fighter in combat keeps its target.</summary>
+    internal static IEnumerator Threaten()
+    {
+        if (Who == Job.Healer) yield break;
+        int before = crowd; Gather(Mathf.Max(3, before)); yield return Home(); yield return Wait(.8f);
+        for (int i = 1; i <= 2; i++) { dummies[i].Raise(300, 2); yield return Wait(2.2f); }
+        yield return Wait(.6f); Gather(before);
+    }
+
     internal static IEnumerator OnlyBlock() { Star.Bare(); return Struck(Hero.Fate.Block); }
     internal static IEnumerator OnlyEvade() { Star.Bare(); return Struck(Hero.Fate.Evade); }
     internal static IEnumerator BlockShot() { Star.Bare(); return Struck(Hero.Fate.Block, Foe.Order.Star); }

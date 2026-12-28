@@ -27,11 +27,11 @@ public static class GroundCheck
             if (!stood) foreach (var (name, far) in new[] { ("middle", 0f), ("half way", .55f), ("rim", 1.06f) })
             {
                 var spot = mid + Vector3.right * (far * Wide); if (!dug) { Keep(hero, spot); dug = Crater.Dig(mid, Wide, 1); if (!dug) break; }
-                float body = 0, feet = 0; int judged = 0, calm = 0; string then = "";
+                float body = 0, feet = 0; int judged = 0, calm = 0; string then = ""; var drawn = new WaitForEndOfFrame();          // the feet are measured when the picture is posed: a step later the body may already have turned, and the pose of the last picture with it
                 for (int i = 0; i < 52 && whole; i++)
                 {
-                    Clear(); Keep(hero, spot); yield return null; if (!Fine()) { whole = false; break; } calm = hero.Striking || hero.Rushing ? 0 : calm + 1; if (i < 36 || calm < 16) continue;
-                    body = Mathf.Max(body, (hero.Shift - Crater.Shift(hero.transform.position, Crater.Level(hero.transform.position))).magnitude); for (int k = 0; k < 2; k++) if (hero.Frame.Off(k) is >= 0 and var off) { judged++; if (off > feet) { feet = off; if (off >= Near) then = $", foot {k} in picture {i}: {hero.Showing}, steps {hero.Steps.magnitude:0.00}, facing {hero.transform.forward.x:0.0}, pushed {hero.Nudged.magnitude:0.00}"; } }
+                    Clear(); Keep(hero, spot); yield return drawn; if (!Fine()) { whole = false; break; } calm = hero.Striking || hero.Rushing ? 0 : calm + 1; if (i < 36 || calm < 16) continue;
+                    body = Mathf.Max(body, (hero.Shift - Crater.Shift(hero.transform.position, Crater.Level(hero.transform.position))).magnitude); for (int k = 0; k < 2; k++) if (hero.Frame.Off(k) is >= 0 and var off) { judged++; if (off > feet) { feet = off; if (off >= Near) { hero.Frame.Foot(k, out var place); then = $", foot {k} in picture {i}: {hero.Showing}, steps {hero.Steps.magnitude:0.00}, facing {hero.transform.forward.x:0.0}, pushed {hero.Nudged.magnitude:0.00}, ground there {(Crater.Ground(place) - hero.Seat) * 100:0} cm over the body"; } } }
                 }
                 if (judged == 0) whole = false; if (!whole) break; bool ok = body < Near && feet < Near; said += $" {name} at {Crater.Ground(spot):0.00} m: body {body * 100:0.0} cm, feet {feet * 100:0.0} cm off ({judged} judged{then}) {Say(ok && Mathf.Abs(Crater.Ground(spot)) > .01f)};";
             }
