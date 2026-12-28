@@ -1,3 +1,19 @@
+# 6 1.6 2026-12-28
+## Heroes
+- Lin fights like a boxer: new poses for all her blows, and her guard stays up while she runs, slips and gets up
+- Fire on burning enemies is drawn in thin flames, so you can still see who burns
+- Lin, Fire Dome: the blast of a broken dome is now only as wide as the dome
+## Fight
+- Better targets: knights draw enemies in, warriors protect the ranged heroes, assassins go for the back row
+- A light hit by hand stops the feet for a moment
+- Feet no longer slide when fighters push each other
+
+# 5 1.5 2026-12-28
+## Screens
+- Better help book: thirteen chapters, pick a chapter and then an entry
+- Playground: new list with tabs for actions, defense, movement and poses, with walk, run, dash and more to try
+- Same words everywhere: push back and knockdown
+
 # 4 1.4 2026-12-28
 ## Heroes
 - Lin has two new combos: hook, back hook, middle kick, or jab, liver shot, roundhouse kick
