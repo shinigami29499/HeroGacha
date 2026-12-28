@@ -31,6 +31,6 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 
 ## Step 3, heal beam
 
-- Branch `claude/vfx-heal-beam` (pushed): `main`, the two beam commits of the fight lead (`9faa7257`, `13879057`), then `e28984a8`: the look from the owner's picture (white-hot heart in three clear steps, drawn gold edge, soft glow, swirling ring, rising sparks, a few loose petals; no flower, as the owner said before). Nothing of Celestia's body.
+- Branch `claude/vfx-heal-beam` (pushed): `main`, the two beam commits of the fight lead (`9faa7257`, `13879057`), then `e28984a8`: the look from the owner's picture (white-hot heart in three clear steps, drawn gold edge, soft glow, swirling ring, rising sparks). No flower and no petals (the petals of the first draft are out again, design lead and owner). Nothing of Celestia's body.
 - Seen only in the preview without Unity (`bash Tools/look/run.sh beam`, page `Logs/look/page.html`); largest step of brightness between two pictures there 7.7% (limit 8%). Compiles.
 - Next: in the Unity turn `live.sh holy`, look at "third", send it to the design lead and the coordinator for the owner; only after that READY to the release lead.
