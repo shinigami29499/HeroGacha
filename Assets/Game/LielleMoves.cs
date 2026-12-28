@@ -34,15 +34,15 @@ public static class LielleMoves
     /// <summary>The stance: the point at the enemy, the free hand low behind her.</summary>
     public static readonly Two
         Stance = new(
-            W(H(-.02f, .92f), 2, 62, 5, 58, P(.62f, -.24f, .10f), P(-.1f, -1, -.35f), P(1, .10f, .03f), P(-.42f, -.62f, .24f), P(-.8f, -.3f, .5f), .28f, -.25f),
-            E(H(-.02f, .92f), 2, 40, 5, 30, P(.66f, -.30f, .10f), P(-.2f, -1, .45f), P(1, .10f, -.05f), P(-.26f, -.72f, -.34f), P(-.8f, -.3f, -.5f), .28f, -.25f)),
+            W(H(-.02f, .92f), 1, 62, 2, 58, P(.62f, -.24f, .10f), P(-.1f, -1, -.35f), P(1, .10f, .03f), P(-.42f, -.62f, .24f), P(-.8f, -.3f, .5f), .28f, -.25f),
+            E(H(-.02f, .92f), 1, 40, 2, 30, P(.66f, -.30f, .10f), P(-.2f, -1, .45f), P(1, .10f, -.05f), P(-.26f, -.72f, -.34f), P(-.8f, -.3f, -.5f), .28f, -.25f)),
         Low = new(
-            But(Stance.west, p => { p.hip = H(-.01f, .895f); p.chest = 8; p.lead += P(.01f, -.03f); p.rear += P(0, -.03f); p.staff = P(1, .13f, .03f); p.rearHeel = 11; }),
-            But(Stance.east, p => { p.hip = H(-.01f, .895f); p.chest = 8; p.rear += P(.01f, -.03f); p.lead += P(0, -.03f); p.staff = P(1, .13f, -.05f); p.rearHeel = 11; })),
+            But(Stance.west, p => { p.hip = H(-.01f, .895f); p.chest = 3; p.lead += P(.01f, -.03f); p.rear += P(0, -.03f); p.staff = P(1, .13f, .03f); p.rearHeel = 11; }),
+            But(Stance.east, p => { p.hip = H(-.01f, .895f); p.chest = 3; p.rear += P(.01f, -.03f); p.lead += P(0, -.03f); p.staff = P(1, .13f, -.05f); p.rearHeel = 11; })),
         /// <summary>The gesture of her card: a finger at her lips, the blade lowered.</summary>
         Hush = new(
-            But(W(H(-.04f, .86f), 4, 66, 8, 66, P(.24f, -.78f, -.10f), P(-.6f, -.5f, -.5f), P(.72f, -.55f, .1f), P(.42f, .10f, .20f), P(-.1f, -1, .5f), .22f, -.22f, 14), p => p.hold = 1),
-            But(E(H(-.04f, .86f), 4, 50, 8, 46, P(.10f, -.80f, .34f), P(-.6f, -.5f, .6f), P(.72f, -.55f, .1f), P(.30f, .10f, .30f), P(.2f, -1, -.3f), .22f, -.22f, 14), p => p.hold = 1)),
+            But(W(H(-.04f, .86f), 1, 66, 3, 66, P(.24f, -.78f, -.10f), P(-.6f, -.5f, -.5f), P(.72f, -.55f, .1f), P(.42f, .10f, .20f), P(-.1f, -1, .5f), .22f, -.22f, 14), p => p.hold = 1),
+            But(E(H(-.04f, .86f), 1, 50, 3, 46, P(.10f, -.80f, .34f), P(-.6f, -.5f, .6f), P(.72f, -.55f, .1f), P(.30f, .10f, .30f), P(.2f, -1, -.3f), .22f, -.22f, 14), p => p.hold = 1)),
         Won = new(
             But(W(H(-.02f, .97f), -1, 66, -2, 66, P(.22f, -.82f, -.10f), P(-.6f, -.5f, -.5f), P(.66f, -.60f, .16f), P(.42f, .10f, .20f), P(-.1f, -1, .5f), .15f, -.13f, 4, 2), p => p.hold = 1),
             But(E(H(-.02f, .97f), -1, 58, -2, 56, P(.02f, -.82f, .34f), P(-.6f, -.5f, .6f), P(.66f, -.60f, .16f), P(.28f, .10f, .32f), P(.2f, -1, -.3f), .15f, -.13f, 4, 2), p => p.hold = 1));
