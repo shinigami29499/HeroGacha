@@ -116,6 +116,13 @@ The lines stand in `Assets/Game/Resources/playground.txt` on `claude/interface-b
 
 The line for the move to safety and the three pushes, and the `vowpulses` number, are in `claude/next-join`. Still to see in Unity: the card was already one of the longest.
 
+## Name panel of the hero page (sent to the Interface lead)
+
+One sentence on what the hero does in a fight, at most 100 letters. The hero's spoken line on the same page is the Story lead's.
+
+- Lin: Fights up close, grows stronger with every hit and strikes back after a block or an evade.
+- Celestia: Stays back to heal and protect her allies, weaken enemies and revive the fallen.
+
 ## Waiting for the owner
 
 Nothing about these texts.
