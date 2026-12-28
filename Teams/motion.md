@@ -164,4 +164,4 @@ The owner, 29 December 2026: "addd some animation for critical hit on mele as we
 - **To look at it:** simulator with `CRIT=1` before the command, Unity with the word `hard` among the names of a film. Then every blow looks critical and the damage stays as it is.
 - **Checks:** `straight`, `linc`, `dodge`, `play`, `chin` are fine with and without `CRIT=1`. `guard` allows the back 10.5 degrees in attacks, because the way back of a critical blow is wider; with `CRIT=1` `light` marks the step back.
 - **Lielle:** the branch holds hers too (`claude/motion-lielle` is merged in). A thrust stays in its line and the whole body sinks back before it; drawn back like a fist, the blade went through her dress. After the stop the blade is torn out to the side.
-- **Next:** `staff` marks "turned round, left" on `claude/stacks` (the staff 13 pictures near her face, 12 are allowed); Celestia's push with the staff, a look in Unity, the flash with the VFX lead.
+- **Next:** Celestia's push with the staff, a look in Unity, the flash with the VFX lead.
