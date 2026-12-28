@@ -76,23 +76,25 @@ public class MaterialPropertyBlock{public void SetVector(string s,Color v){}publ
 public static class Physics{public static void IgnoreLayerCollision(int a,int b){}}
 public static class PlayerPrefs{public static Dictionary<string,int> d=new();public static int GetInt(string k,int v)=>d.TryGetValue(k,out var x)?x:v;public static void SetInt(string k,int v)=>d[k]=v;public static void Save(){}public static void DeleteKey(string k)=>d.Remove(k);}
 public static class Application{public static int targetFrameRate;}
-// Runs everything: Update, coroutines, LateUpdate, then the destroyed ones leave.
+// Runs everything: Update, coroutines, LateUpdate, the coroutines that wait for the end of the picture, then the destroyed ones leave.
 public static class World{
- public static List<GameObject> Doomed=new();static List<MonoBehaviour> live=new();class Co{public MonoBehaviour who;public Stack<IEnumerator> s=new();public float until;}static List<Co> cos=new();
+ public static List<GameObject> Doomed=new();static List<MonoBehaviour> live=new();class Co{public MonoBehaviour who;public Stack<IEnumerator> s=new();public float until;public bool end;}static List<Co> cos=new();
  static void Call(object o,string m){for(var t=o.GetType();t!=null&&t!=typeof(MonoBehaviour);t=t.BaseType){var f=t.GetMethod(m,System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.DeclaredOnly,Type.EmptyTypes);if(f!=null){var d=f.Invoke(o,null);if(d is IEnumerator e)Run((MonoBehaviour)o,e);return;}}}
  static Dictionary<(Type,string),Action<object>> cache=new();static void Fast(object o,string m){var k=(o.GetType(),m);if(!cache.TryGetValue(k,out var a)){System.Reflection.MethodInfo f=null;for(var t=o.GetType();t!=null&&f==null;t=t.BaseType)f=t.GetMethod(m,System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.DeclaredOnly,Type.EmptyTypes);if(f!=null){var p=System.Linq.Expressions.Expression.Parameter(typeof(object));a=System.Linq.Expressions.Expression.Lambda<Action<object>>(System.Linq.Expressions.Expression.Call(System.Linq.Expressions.Expression.Convert(p,f.DeclaringType),f),p).Compile();}cache[k]=a;}a?.Invoke(o);}
  static List<MonoBehaviour> fresh=new();
  public static void Wake(Component c){if(c is not MonoBehaviour m||m.awake)return;m.awake=true;Call(m,"Awake");Call(m,"OnEnable");live.Add(m);fresh.Add(m);}
  public static Component Clone(Component o,GameObject g){g.activeSelf=false;foreach(var p in o.gameObject.parts){if(p is Transform)continue;var c=(Component)Activator.CreateInstance(p.GetType());c.gameObject=g;c.name=p.name;foreach(var f in p.GetType().GetFields(System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.Instance))if(f.Name!="gameObject"&&f.DeclaringType.Namespace!="UnityEngine")f.SetValue(c,f.GetValue(p));g.parts.Add(c);}return g.parts.First(p=>p.GetType()==o.GetType());}
  public static void Run(MonoBehaviour w,IEnumerator e){var c=new Co{who=w};c.s.Push(e);if(Step(c))cos.Add(c);}public static void Stop(MonoBehaviour w)=>cos.RemoveAll(c=>ReferenceEquals(c.who,w));
- static bool Step(Co c){while(c.s.Count>0){if(!c.s.Peek().MoveNext()){c.s.Pop();continue;}var v=c.s.Peek().Current;if(v is IEnumerator i){c.s.Push(i);continue;}if(v is WaitForSeconds w)c.until=Time.time+w.s;return true;}return false;}
+ static bool Step(Co c){while(c.s.Count>0){if(!c.s.Peek().MoveNext()){c.s.Pop();continue;}var v=c.s.Peek().Current;if(v is IEnumerator i){c.s.Push(i);continue;}if(v is WaitForSeconds w)c.until=Time.time+w.s;c.end=v is WaitForEndOfFrame;return true;}return false;}
+ public static Action After;
  public static void Frame(float dt){Time.deltaTime=Time.unscaledDeltaTime=dt;Time.time+=dt;Time.unscaledTime+=dt;Time.realtimeSinceStartup+=dt;Time.frameCount++;
   foreach(var m in fresh.ToArray())if(!m.dead)Call(m,"Start");fresh.Clear();
   foreach(var m in live.ToArray())if(!m.dead)Fast(m,"Update");
-  foreach(var c in cos.ToArray()){if(c.who.dead){cos.Remove(c);continue;}if(c.until>Time.time)continue;if(!Step(c))cos.Remove(c);}
+  foreach(var c in cos.ToArray()){if(c.who.dead){cos.Remove(c);continue;}if(c.until>Time.time||c.end)continue;if(!Step(c))cos.Remove(c);}
   foreach(var m in live.ToArray())if(!m.dead&&m is Fighter)m.GetComponent<Animator>().Rest();
   foreach(var m in live.ToArray())if(!m.dead)Fast(m,"LateUpdate");
-  foreach(var g in Doomed)Kill(g);Doomed.Clear();}
+  foreach(var c in cos.ToArray())if(c.end&&!c.who.dead&&!Step(c))cos.Remove(c);          // WaitForEndOfFrame: after the picture is posed
+  foreach(var g in Doomed)Kill(g);Doomed.Clear();After?.Invoke();}
  static void Kill(GameObject g){if(g.dead)return;foreach(var p in g.parts){if(p is MonoBehaviour m&&m.awake){Call(m,"OnDisable");Call(m,"OnDestroy");live.Remove(m);}p.dead=true;}g.dead=true;}
  public static void Reset(){foreach(var m in live.ToArray())Kill(m.gameObject);live.Clear();cos.Clear();fresh.Clear();Doomed.Clear();Time.time=Time.unscaledTime=0;}}
 }

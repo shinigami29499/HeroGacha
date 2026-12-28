@@ -1,16 +1,18 @@
 # Interface team
 
-Held by: Claude `local_1f35bd18-1559-4f19-982d-59e2e6f09ce3`, session "Interface team lead" (worktree `interface-e197ac`), since 27 December 2026.
+Held by: Claude `orca_session_id:a1780360-6a37-43d8-a487-ee2827d5f74c`, interface team lead (Orca workspace `HG-interface-lead`, branch `claude/interface-lead`), since 28 December 2026, from `orca_session_id:8fefd2d2-bce5-4c7e-ab5a-5834ff579170` (retired). `main` merged in (b27a544).
 
 ## Open tasks and who holds them
 
-| Task | Holder | State |
-| --- | --- | --- |
-| Help book page | worker `local_83d467c3-d4f4-4eab-816d-bbb3cfc4f2d3`, branch `claude/nice-lovelace-f08325`, log `Teams/work/ui-pages.md` | on, layout A one column (76c7dfc, joined); words worker tests it |
-| Help book texts, patch notes | worker `local_3c4f8e38-f4df-45e7-8f4d-7ee0b24814ff`, branch `claude/beautiful-kapitsa-fcae73`, log `Teams/work/ui-words.md` | help.txt done (67d54a3, joined); tests the pages |
-| Playground, glass tooltip, small card | lead | built, with the test team, not run in Unity by us |
+| Task | Holder | Branch, log | State |
+| --- | --- | --- | --- |
+| Help book chapter "Status and hits" | lead | joined (`11d31b5`), check expects five chapters, `cb9d49e` of the fight branch cherry-picked so the help page is pictured | same Unity turn as the playground list |
+| Better help book (owner, 28 December: "Need better help menu ui, need best way to write help as well. Also current category and sorting need to be work as well") | worker "Orca · HG interface · help book" (the help-status worker, reused) | `claude/help-status`, `Teams/work/help-book.md`, brief `D:\AnimeArt\HeroGacha\work\briefs\help-book.md` | done and joined (part 1, part 2, wording, sign `20dc544`); not run in Unity; waits for the Unity turn, then READY |
+| New playground list | lead | joined (`78fa6f0`: `a5b9573` with `claude/fight-lead` and `claude/play-moves` `174450a`; one conflict in `BookCheck.cs`, playground side taken) | waits for a Unity turn (`touch "buttons and menus"`, `touch "playground"`); holds fight code: ships only with or after the fight branch |
 
-Lead: session "Interface team lead". Worker "Words and patch notes" is closed; start a new one only when there is work. Branch `claude/interface-e197ac`, not yet in `main`.
+Unity turn of 28 December 2026 (`37e294d`, main `beb51d2` in): **failed, both faults in `BookCheck.cs`**, mended here. The help check did not push the list to reach entries below the fold, then stepped out of the book; so help chapters after "Fight screen" have never been walked yet. The playground check read the round before the new start had counted it up. Everything else in the playground passed. New turn asked: `touch "buttons and menus,playground"`.
+
+Sessions of the earlier lead are retired. Their logs `ui-pages.md` and `ui-words.md` are finished work, joined and in 1.3.
 
 ## The owner's choices (27 December 2026)
 
@@ -91,3 +93,51 @@ In code: `Slab.Round` cuts the corner, `Slab.Capsule` keeps it round. A new long
 - Owner chose the help book layout (28 December 2026): "A but only 1 col". Sent to the pages worker (chapters left, one column of cards, scroll).
 - Help book on (layout A, one column) with the shader clip fix (228f404). Tested outside Unity by the other worker: pass. Unity booking asked from the release lead. Not yet in `main`.
 - 28 December: playground panel fixed (owner picture; 731407c) and list buttons act on finger up (6ce20c9), both joined. First Unity run failed on a one-frame flash in "menu to the notes", fix dbf5691 (unproven). Release lead has the turn for e66a22c / 6ce20c9. Screens not yet seen in Unity.
+- Owner on the playground list drawing (28 December): "no need last ember / skill must be seen when swapping other tab / defense should only show base, block or evade / can stack tab under tab like current if can. just do not let it overflow. can combine pose and reaction? / add some fixed icon per common action, like action, defense, movement tab / pose and reaction can be fixed number of act for all char". Redraw with ui-pages; not built until approved.
+
+## Where it stands, 28 December 05:35 (owner: stop at 6:00)
+- Branch `claude/interface-e197ac`: help book (layout A, one column), Slab clipping, playground panel fix, list buttons on finger up, screen check for help and playground (a21c741). Compiles. NOT in `main`, not READY: help book and playground never opened in Unity. Next step: book a run of `touch "buttons and menus"` with the release lead, read the pictures, then READY.
+- Playground list redesign: drawing only (`D:\AnimeArt\HeroGacha\interface\pictures\playground-draft-*.png`, 02:16). Owner's changes (above) being redrawn by ui-pages. Next step: owner approves the drawing, then build; missing moves go to the fight team.
+- "Status and hits" help chapter: waits for the fight lead.
+- Second drawing done (playground-draft2-*.png), sent to the owner, waiting for approval. Ask with it: Gentle Flame stays (under Actions) or goes like Last Ember; Push/Launch/Slam/Throw stand for "knocked back/down".
+
+## Faults from the 1.3 run (log E:\Project\HeroGacha\Logs\live-9b8025d\touch.txt, a21c741 shipped); not fixed, stop at 6:00
+- "help: no button: page pause": most likely the check only. `HudHelp.HelpButton` (hero page) and the pause menu pill both use `places["help"]`, so the hero page's takes the name (read in code, not proven). Fix: call the hero page's "herohelp". The help chapters are therefore still never pictured.
+- "tap on Light hit: no button: it runs" (both heroes): not looked into; perhaps the button is hidden at that scroll place (check's fault) or a real tap fault. Open the playground and try.
+- "before the buttons / before the menu: page play", tap0/tap1 "reacts": page "play" stayed up after the fight's playground part. Perhaps `Hud` does not close "play" when `Playground.Leave` is called without `Quit` (not checked).
+
+## Plan: new playground list (approved 28 December 2026)
+
+Drawing: `D:\AnimeArt\HeroGacha\interface\pictures\playground-draft2-*.png`. Owner's words: in STATE.md and above.
+
+Decided: Gentle Flame stays under Actions; Push, Launch, Slam, Throw stand for "knocked back / down". The brief has the newer file split: `Playground.cs` and `PlayCheck.cs` ours for this job, `Orders.cs` and `PlayMoves.cs` fight's.
+
+What it is: skill row stays above four tabs with fixed signs (Actions, Defense, Movement, Poses). A tapped skill opens one row under it (Once, variants, Over and over). Block and Evade open one row (Then counter, shot, only). No tab scrolls. A button that is not built is grey with "not built yet".
+
+Steps and files:
+1. Fight team first (or the same join): `Playground.cs` and `Orders.cs` are theirs. Needed: groups that match the tabs (Actions with sub-heads Close, Dash attack, From afar, Casting; Defense with parent and children; Movement; Poses); a flag "not built"; Last Ember out; `claude/lin-attacks` (Attack 1 and 2 in place of the chains) joined before.
+2. Missing moves, each from the fight team or grey until then: Walk, Run, Dash as buttons; Idle, Victory, Get up as buttons; Lose, Draw, Injured (poses from design); Over and over (repeat one action until another is tapped); Only block, Block a shot, Only evade; Celestia's Block, Evade, second staff move.
+3. Ours: `HudPlay.cs` (tabs, opened row, three-column poses, no scroll); tab signs in `HudParts.cs` / `Sign` if one is missing.
+4. Ours: checks `BookCheck.cs` (Yard: every tab, every opened row, pictures, nothing cut, nothing over the panel's edge). Fight's: `PlayCheck.cs` presses by name and must follow the new names.
+Checks: `bash Tools/compile.sh`, `Tools/comments.py`, drawing outside Unity (`interface\mock\playground.py`), then in Unity `touch "buttons and menus"` and `touch "playground"`, pictures looked at. Workers: one for the page (medium).
+
+## 1.3 fault "before the buttons: page play" (looked into, 28 December)
+
+Not a fault of the pages. In `Logs\live-9b8025d\touch.txt` the leap part (line 73) broke with a destroyed hero and the page already "play": the playground was switched on during that part, so every later menu check met it (`Hud.Update` opens "play" while `Playground.On`, as it should). What switched it on is not known; a click in the Unity window would explain it, not proven. The playground part later ends "back in round 1" ok. Nothing to mend unless it comes again.
+
+## Owner, 28 December 2026: decide yourself
+
+"Tell ur agen to not ask for obvious and to do when confident that it suit my style best, for now I dont want to baby sit too much". Obvious or confident: do it, name it in READY. Unsure between two: the nearest to their words, easy to change. Still theirs: money, sign-ins, downloads, installs, deleting for good, messages to people, a new class, what they said they want to see first. Tests stay.
+
+## Help book: what has an entry (28 December 2026)
+
+Owner: "Basically any thing ing should have some what help defined only exception is some complex deep logic. For now try go deep as much as u think i would alloe, then we fix from there". A new thing without an entry fails `Hud.HelpGaps` (run by `BookCheck`).
+
+- Fight screen: Top line (round, enemies, best, dots), Top buttons (pause, AUTO, speed, new-version mark), Hero cards (face, numbers, barrier bar), Skill squares, Health bars, Signs, Numbers and words, Floor markers, Ultimate banner, Camera. Stick: First fight, Lead a hero.
+- Rounds: Round (count, growth, giant, healing between), Defeat. Restart round: First fight, Team positions.
+- Hero numbers: Health, Attack, Attack speed, Defense, Critical hit, Mana. Evade and block: Defense. Speeds: Movement.
+- Menus: Pause menu, Settings, Weather (lightning), Heroes (list and page), Playground (tabs and buttons), What's new and updates.
+- Left out: looks only (craters, scorch marks, flashes, clouds), keys of a PC, classes without a design.
+- Gap check: `^` lines and `Hud.HelpGaps`, run by BookCheck. Drawn: 13 chapters, 0 cuts.
+
+Typed into `help.txt` because the code has no named constant: enemies per round (4, plus 2, up to 40), 8 at once, 12 % stronger, 25 % heal, lightning 28 %. Change the text when the rule changes.

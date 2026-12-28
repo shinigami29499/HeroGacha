@@ -18,10 +18,10 @@ Learned from Chaos Zero Nightmare (cards: the number first, one effect to a line
 
 1. One effect, one line, in the order in which it happens.
 2. The number first, then what it is, then who gets it: "34 damage to enemies around the impact", "1 burn stack". No "deals", no "applies".
-3. The trigger stands before it, in colour, with a colon: "On hit:", "After a block:", "When it ends:".
+3. The trigger stands before it, in colour, with a colon, always in one form: "On hit:", "After block:", "On landing:", "On break:", "Below 30% health:".
 4. What goes up or down gets a sign: "+5% attack speed", "-40% damage taken".
-5. A state is a verb with its time: "stuns for 2.4 s". The hero is always the one who acts.
-6. Over time, always the same way: "2 damage/sec for 6 s", "heals 5 health/sec for 4 s". Never a sum the player has to divide.
+5. Every action word has one form, the plain one, everywhere (skills, explanations, help, playground, menus, words over the heads): push back, knock down, stun, drag, launch, heal, cleanse, block, evade, burn, weaken, return, leap. Never "pushes", "pushed", "pushing" (owner, 28 December 2026). A state is that word with its time: "stun for 2.4 s". The hero is always the one who acts; where that is unclear, name who gets it: "Heal the ally in most danger". The names of things are the same plain words; Knockdown is the name, "knock down" the action. A whole sentence in the help may stay normal English, but a marked word keeps its plain form.
+6. Over time, always the same way: "2 damage/sec for 6 s", "heal 5 health/sec for 4 s". Never a sum the player has to divide.
 7. A chance is a number and a word: "40% evade chance".
 8. Same effect, same words, in every skill, and the same as over the heads (`Texts.cs`).
 9. How it looks does not belong here. If nobody misses a word, it goes.
@@ -31,9 +31,9 @@ Damage is the usual number, before stacks and other bonuses. Percent of health i
 
 ## Notation
 
-- `[stun:Stuns]`: the word in its colour, with its explanation.
+- `[stun:Stun]`: the word in its colour, with its explanation.
 - `[near m=@vowwide:Enemies nearby]`: the same, and the explanation tells how far this skill reaches. Only metres, and only for `area` and `near`, because the skill text does not say them.
-- `[on:After evading:]` when; `[n:12]` a number; `[dim:...]` a quiet addition. No mark inside a mark.
+- `[on:After evade:]` when; `[n:12]` a number; `[dim:...]` a quiet addition. No mark inside a mark.
 - `@domestun`: a number out of the rules, listed in `Glossary.Fact`. Never type a number of the rules. A new rule gets a named constant, then a line in `Fact`.
 - Only in explanations: `{within $m m of|close to}`. The first part if the skill gives `m`, else the second. Without `|` it is left out. The sentence must be right both ways.
 
@@ -43,7 +43,7 @@ Damage is the usual number, before stacks and other bonuses. Percent of health i
 |---|---|---|---|---|
 | `stun` | Stun: unable to act | | `counter` | Counter |
 | `mini` | Mini stun | | `crit` | Critical hit |
-| `knock` | Knock away | | `speed` | Attack speed |
+| | | | `speed` | Attack speed |
 | `burn` | Burn | | `stacks` | Stacks |
 | `poison` | Poison | | `area` | Around the impact (m) |
 | `block` | Block | | `near` | Nearby, around a hero (m) |
@@ -59,7 +59,7 @@ Damage is the usual number, before stacks and other bonuses. Percent of health i
 | `barrier` | Barrier: absorbs damage | | `down` | Knockdown, to the ground |
 | `weaken` | Weaken: deals less damage | | `cleanse` | Removes bad states |
 
-Knock away = push back + knockdown (owner, 27 December 2026). A skill that does only one of them uses only that word.
+A skill that pushes back and knocks down says both, with their two marks (owner, 28 December 2026: not "knock away").
 
 Immune and invulnerable are two things. Always say to what somebody is immune: "immune to stuns".
 
@@ -83,10 +83,10 @@ Each icon shows the name and the explanation of its word (`Glossary.Of`). How st
 | Good: Barrier, with its strength | `barrier` | Fire Dome of Lin, Return to Light |
 | Good: Block | `block` | Fire Dome of knight and mage |
 | Good: Invulnerable | `safe` | Unbroken Vow |
-| Good: Immune | `immune` | Fire Dome and Sanctuary, to push back and knockdown |
+| Good: Immune | `immune` | Fire Dome and Sanctuary, to push back and knockdown; the dome also to stun |
 | Good: Healing | `regen` | Fire Dome, Return to Light |
 
-No icon: mini stun, knock away and drag are over at once; Gentle Flame is always on.
+No icon: mini stun, push back, knockdown and drag are over at once; Gentle Flame is always on.
 
 ## Good and bad
 
@@ -123,3 +123,27 @@ No icon: mini stun, knock away and drag are over at once; Gentle Flame is always
 | Bad | Good |
 |---|---|
 | If its time runs out, it spins and Lin strikes back with one strong punch | Lin, Fire Dome: a barrier that holds ends in a punch, harder the more it absorbed |
+
+## Help book
+
+`Assets/Game/Resources/help.txt`, for players. Format at the top of `Assets/Game/HudHelp.cs`. Three pages: categories, the entries of one, one entry; an answer is at most two taps from the first page.
+
+**Order:** what a new player needs first stands first: what to do (First fight), what is on the screen (Fight screen), how it goes on (Rounds), who fights (Classes, Hero numbers), what they do (Actions), how to stop a hit (Defense), how they get there (Movement), what stays on them (Status), what a hit does (Reactions), what they are doing (States), what is seen between (Poses), what stands outside the fight (Menus). Inside a category the common and the most often met stand first. Where the playground has the thing too, the book uses its name.
+
+**An entry, always in this order:**
+
+1. Name and sign.
+2. One plain sentence: what it is or does.
+3. Facts, one to a line, with a label: when, how much, how long, from what. A number comes from the code (`@name`) wherever a constant has it.
+4. "Do this": what the player can do about it. Left out if there is nothing to do.
+5. Special parts: first what differs for a class, then for a hero with something of their own.
+
+**Everything has help** (owner, 28 December 2026). A line `^ keys` in an entry names what it explains: `mark:Burn`, `reaction:Push`, `word:Block`, `number:Heal`, `area:Danger`, `job:Knight`, `weather:Rain`, `play:Poses`, `place:pause` (a button). `Hud.HelpGaps` lists what no entry names and `BookCheck` fails on it, so a new sign, class or button needs its line.
+
+**Common to special:** what holds for everyone stands once, at the top. A special part names only the difference.
+
+**Reaction names,** the same in the book, the skill texts and on the playground: Push back, Knockdown, Drag, Launch, Mini stun, Stun; both at once: push back and knockdown. The code and `REACTIONS.md` call them Push, Slam, Pull and (for both) Throw. Drag and Launch are in the playground only.
+
+**"Do this"** is something the player does, never a fact.
+
+**Rules:** the words of the skill texts, the same marks and rates ("2 damage/sec for 6 s"). Only the effect: no looks, except in Poses. A skill is never written twice: `% Warrior 1` shows its tooltip text. What the game does not have is left out, or says "Not in the game yet". What a class without a design does is not guessed. Left out as well: formulas, how a fighter weighs targets, check limits, frame timing.

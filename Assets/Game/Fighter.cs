@@ -566,7 +566,7 @@ public partial class Fighter : MonoBehaviour
     protected virtual bool Parry(Fighter by, Strike s, Vector3 point) => false;
 
     /// <summary>Only for checks: so much of the health is left.</summary>
-    public void Leave(float share) { if (Alive) Health = maxHealth * share; }
+    public void Leave(float share) { if (Alive) Health = maxHealth * share; Ranked.Placed = Time.time; }          // set by hand, like a body that is put somewhere: the checks of the targets look away
 
     protected void Spend(float damage) => Health = Mathf.Max(1, Health - damage);        // a blocked blow never kills
 

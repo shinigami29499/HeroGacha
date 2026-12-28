@@ -71,7 +71,7 @@ A target that dies, with nobody else in the group, ends the combat: the fighter 
 
 | class | rule |
 |---|---|
-| warrior | whoever is on a ranged ally; an assassin within 4.5 m; the nearest |
+| warrior | whoever is on a ranged ally; then the nearest, where an assassin within 4.5 m counts as 3 m nearer than it is |
 | knight, healer, supporter | the nearest |
 | ranger | assassins first, then the least health |
 | mage | warriors first, then the nearest |
@@ -94,6 +94,7 @@ Warrior and assassin only. Each time they go from out of combat into the lock, w
 - Closer than 2.4 m: no dash.
 - **Warrior:** once the target is inside 6 m. Lin flies her knee up to 4.2 m; from farther she runs in low first and takes off for the knee 3 m away. Enemies: only warriors with the class sign.
 - **Assassin:** whatever the distance.
+- While somebody dashes, its target is the goal of the dash, also in the dash it opens a fight with.
 
 ### A warrior against a dash
 
@@ -103,4 +104,5 @@ An assassin dashes inside a warrior's search range and he can be in its way in t
 
 - `bash Tools/sim/run.sh aims check`: set scenes, each class, free and locked, with and without a knight (`AimCheck.cs`).
 - `locks` in the simulator and `touch` in Unity: lines that begin with "aims:" and "locks:" (`LockCheck.cs`).
+- Those lines leave out the moments in which another check has its hands on the fight: the demo playground, and 2 s after a check has put somebody somewhere or set somebody's health. A dash of an assassin counts as right when it was right at any moment of the last 0.7 s, for the choice is made every half second. A WRONG line says who it was, how it stood and whom it had before.
 - `bash Tools/sim/run.sh aims 8 300 mixed`: target changes a minute, dashes a minute, critical first hits.

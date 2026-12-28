@@ -109,7 +109,8 @@ public static class LightCheck
         }
         void Line(string what, bool moves = false)
         {
-            bool good = !stepped && path < .02f && (!moves || jump <= usual * 1.1f + .1f && went > .02f);
+            float most = Mathf.Max(usual, Fighter.Stride);          // a walker is now faster, now slower round its opponent (Circle), never above the stride
+            bool good = !stepped && path < .02f && (!moves || jump <= most * 1.02f + .1f && went > .02f);
             log.WriteLine($"light hit, {what}: in {Holds:0.00} s after the blow {path * 100:0.0} cm and {(stepped ? "a step" : "no step")}{(moves ? $", then goes on with at most {jump:0.0} m/s (before {usual:0.0}), {went:0.00} m in {After:0.0} s" : "")} {Say(good && !spoiled)}");
         }
     }
