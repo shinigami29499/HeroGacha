@@ -15,6 +15,8 @@ public partial class Hero
     /// <summary>For the moves of the playground (PlayMoves.cs). stride: metres a second on the way, 0: her own; soft: 1 a walk, 0 a run.</summary>
     float stride, soft, cheers; bool sprint, bare;
     public void Stride_(float pace, float walk) { stride = pace; soft = walk; }
+    /// <summary>Her speed is set from outside: she says nothing about the speeds of the fight.</summary>
+    public bool Paced => stride > 0;
     protected override float Softly => stride > 0 ? soft : base.Softly;
     /// <summary>A place to go to; it is her post until another one is given.</summary>
     public void Head_(Vector3 at) => Post = at;
