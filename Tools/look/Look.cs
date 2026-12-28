@@ -6,7 +6,7 @@ public class Hero:Fighter{public Job job;public float Flare=1;}
 public static class FollowCam{public static float Closeup=>0;public static Quaternion View=Quaternion.Euler(44,0,0);public static Vector3 Near=>View*Vector3.back;}
 public static class Areas{public static bool Ready=true;}
 public static class Crater{public static Vector3 Shift(Vector3 a)=>Vector3.zero;}
-public static class Fx{public static void Track(Vector3 a,float b,Color c){}public static void Tongue(Mesh m,float h,float o,Color c){}public static bool Paused;public static void Indraw(Vector3 a,float b,float c){}}
+public static class Fx{public static void Track(Vector3 a,float b,Color c,Vector3 back=default){}public static void Tongue(Mesh m,float h,float o,Color c){}public static bool Paused;public static void Indraw(Vector3 a,float b,float c){}}
 public static class Resources{public static T Load<T>(string s) where T:class=>null;}
 public static class Debug{public static void LogWarning(object o){}}
 public static class Look
@@ -34,7 +34,7 @@ public static class Look
     static void Main(string[] a)
     {
         if(a[1] is "beam" or "call"){Beam(a[0],a[1]=="call");return;}
-        if(a[1]=="kick"){Film(a);return;}if(a[1]=="burn"){Burns(a);return;}
+        if(a[1]=="kick"){Film(a);return;}if(a[1]=="burn"){Burns(a);return;}if(a[1]=="steps"){Steps_(a);return;}
         // The blows of Lin, one after another: as before on the left (Fx.Arc, Fx.Lance), as now on the right (Swing.cs). The places of chest, hips, fist and foot are read off her key poses, about.
         bool west=a.Length>2&&a[2]=="west";float fire=a.Length>3?float.Parse(a[3],System.Globalization.CultureInfo.InvariantCulture):1;const int fps=30;using var w=new BinaryWriter(File.Create(a[0]));int each=Each,count=a[1]=="all"?Blows.Length:1;w.Write(count*each);w.Write(fps);
         typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Skin());UnityEngine.Random.R=new System.Random(5);
@@ -141,6 +141,28 @@ public static class Look
         if(bad>0)Console.WriteLine($"WRONG: {bad} values are no numbers");
     }
     // Four enemies that burn: stacks alone, level 1, 3 and 6, from left to right, as stand-ins that sway. Only the new fire: the drops of Fx.Ablaze are drawn with a shader this harness does not have.
+    // Two stand-ins run, one across the picture and one slantwise towards us, and leave their prints. "side": seen level from the side.
+    static void Steps_(string[] a)
+    {
+        const int fps=30,frames=54;Time.captureFramerate=fps;if(a.Length>2&&a[2]=="side")FollowCam.View=Quaternion.identity;
+        using var w=new BinaryWriter(File.Create(a[0]));w.Write(frames);w.Write(fps);Skin();typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Held);UnityEngine.Random.R=new System.Random(5);
+        var from=new[]{new Vector3(-1.7f,0,.35f),new Vector3(-.2f,0,1.3f)};var way=new[]{new Vector3(1,0,0),new Vector3(.75f,0,-.66f).normalized};var last=new[]{from[0],from[1]};var left=new bool[2];
+        var json=new System.Text.StringBuilder("[");var most=0;
+        for(int i=0;i<frames;i++)
+        {
+            float dt=1f/fps;Time.frameCount++;Time.deltaTime=dt;Time.time+=dt;var seg=new List<(Vector3 a,Vector3 b,float r)>();
+            for(int n=0;n<2;n++)
+            {
+                var at=from[n]+way[n]*(2.6f*Mathf.Min(i*dt,1.1f));
+                if((at-last[n]).magnitude>.42f){left[n]=!left[n];if(!Footfire.Drop(at-way[n]*.1f+Vector3.Cross(way[n],Vector3.up)*(left[n]?.09f:-.09f),-way[n],1))Console.WriteLine("WRONG: a step leaves nothing");last[n]=at;}
+                Vector3 M(float y,float u=0)=>at+way[n]*u+Vector3.up*y;float s=.14f*Mathf.Sin(i*dt*13);
+                seg.AddRange(new[]{(M(1.02f,.08f),M(1.02f,.08f),.14f),(M(.55f),M(.84f,.06f),.11f),(M(.53f),M(.05f,s),.065f),(M(.53f),M(.07f,-s),.065f)});
+            }
+            Dump(w,typeof(Blaze),false);Footfire.Step();most=Math.Max(most,Get<List<Vector3>>(typeof(Threads),"v").Count);Sort();Dump(w,typeof(Threads),true);
+            json.Append(i>0?",[":"[").Append(string.Join(",",seg.Select(x=>FormattableString.Invariant($"[{x.a.x:0.###},{x.a.y:0.###},{x.a.z:0.###},{x.b.x:0.###},{x.b.y:0.###},{x.b.z:0.###},{x.r:0.###}]")))).Append(']');
+        }
+        File.WriteAllText(a[0]+".json",json.Append(']').ToString());Console.WriteLine($"steps: most corner points of threads for all prints in one picture {most}");
+    }
     static void Burns(string[] a)
     {
         const int fps=30,frames=60;Time.captureFramerate=fps;

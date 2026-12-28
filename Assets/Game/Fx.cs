@@ -186,11 +186,11 @@ public class Fx : MonoBehaviour
         if (to) Mend(Fighter.Spot_(to), .8f);
     }
 
-    /// <summary>A quick step leaves a small fire on the floor.</summary>
-    public static void Track(Vector3 at, float size, Color tone)
+    /// <summary>A quick step leaves a small fire on the floor (Footfire). back: against the way it goes. The cold fire of an enemy keeps the drop.</summary>
+    public static void Track(Vector3 at, float size, Color tone, Vector3 back = default)
     {
         if (!one) return;
-        at += Crater.Shift(at); at.y = .015f; Solid(one.pyre, Floor, at, Quaternion.Euler(0, Random.Range(0, 360), 0), .13f * size, .62f, tone, .15f);
+        at += Crater.Shift(at); at.y = .015f; if (!Cold(tone) && Footfire.Drop(at, back, size)) return; Solid(one.pyre, Floor, at, Quaternion.Euler(0, Random.Range(0, 360), 0), .13f * size, .62f, tone, .15f);
         if (Random.value < .6f) Flakes(at + Vector3.up * .1f, Vector3.up * .3f, tone, 1, .1f);
     }
 
@@ -538,7 +538,7 @@ public class Fx : MonoBehaviour
                     float r = (.92f - .14f * j) * Mathf.SmoothStep(.5f, 1, a * 6); for (int k = 0; k < 14; k++) { float w = k / 13f * 1.9f; P(k, mid + go * ((Mathf.Cos(w) - 1) * r * .9f - .20f * j) + up * (h * Mathf.Sin(w) * r)); }
                     Blaze.Strip(14, .20f - .035f * j, 0, 1, 1 - .2f * j, own + j * 7 + h, Mathf.InverseLerp(.72f, 1, a), cold);
                 }
-            if (t >= next) { next = t + .035f; Blaze.Throw(mid + up * Random.Range(-.6f, .6f) - go * .2f, -go * .6f, up * Random.Range(-.2f, .2f), go * 1.5f, .08f, .32f, cold); var floor = mid; floor.y = 0; Track(floor, 1, cold ? Color.cyan : Color.red); }
+            if (t >= next) { next = t + .035f; Blaze.Throw(mid + up * Random.Range(-.6f, .6f) - go * .2f, -go * .6f, up * Random.Range(-.2f, .2f), go * 1.5f, .08f, .32f, cold); var floor = mid; floor.y = 0; Track(floor, 1, cold ? Color.cyan : Color.red, -go); }
             yield return null;
         }
     }
