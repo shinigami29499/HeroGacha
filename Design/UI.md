@@ -29,13 +29,25 @@ Both stand in one place in code, `Orange` in `Assets/Game/HudParts.cs`; no scree
 
 ## The Playground as a list
 
-Owner, 28 December 2026: "still shit maybe detail list with play button like epic seven is better", and "poses still have too much shit". Drawn, **not built; waits for the owner's yes**: `playground-list.png` and `playground-list-tabs.png` in `ui3/pictures/`, script `Design/ui3/plist.py`. Lines: the UI writer's `Design/PLAYGROUND_LINES.md`.
+Owner, 28 December 2026: "still shit maybe detail list with play button like epic seven is better", and "poses still have too much shit". Ordered by the owner through the coordinator on 28 December and **built** (`HudPlay.cs`, branch `claude/interface-buttons-join`; compiles, not run in Unity). Drawings: `playground-list.png` and `playground-list-tabs.png` in `ui3/pictures/`, script `Design/ui3/plist.py`. Lines: the UI writer's `Design/PLAYGROUND_LINES.md`.
 
 - One row for each move, 120 high: sign or skill picture, name, one line, a dark play button; the whole row takes the finger. The one that plays has an orange button and an orange edge.
 - Tabs: Skills, Actions, Defense, Poses. The skills are rows as well, so they no longer stand above the tabs. A list that is longer than the panel is pushed; a cut row shows that it goes on.
 - Poses: Idle, Victory, Defeated. Nothing that is not built is shown. The keys at the foot are 68 high, none of them orange.
 - What is the same for all heroes when they are hit stays on the board Everyone (owner, the same day: "A blank model or base model can be use for common stuff"); a hero's Defense has only her own reactions under "Reactions".
-- Needed from the fight lead: Idle and Defeated on the hero boards, the headings Close and Dash attack, and which tab a move belongs to.
+- The tab and the heading of a move come from `Playground.cs` (fight lead, `f29ec660`), its line from `Assets/Game/Resources/playground.txt`, a copy of the writer's table.
+- A thin mark at the right edge shows how long a list is (`Hud.Thumb`).
+
+## The skill page
+
+Owner, 28 December 2026, through the coordinator: "lin good. start buildinng other ui skill". Built in the present look (`HudSkill.cs`, same branch; compiles, not run in Unity). Drawn with the same sizes: `skill-page-0.png` and `skill-page-1.png` in `ui3/pictures/`, script `Design/ui3/skillpage.py`.
+
+- A short tap on a skill card of the hero page opens it; a small plus on each picture shows that there is more. Press and hold on a marked word still explains it there.
+- Left: all skills with their pictures. Right: the chosen one with a picture of 360, name, kind, cost and the whole text at up to 31, beside it every marked word explained, so nothing has to be held.
+- The small orange button plays the skill in the playground. If one came from the home screen, the way back leads to this page again. A skill that has no move in the playground (Last Ember) has no button.
+- No new words: names, texts and explanations come from `Kit.cs`, `Celeste.cs` and `Glossary.cs`, "Playground" from the menu.
+- Push back has the sign with the lines ("pace"); the two triangles looked like chevrons.
+- Pictures: `Cards/<hero>/skill0..3.png`, square. Skill 0 and 2 are only 176 now and look soft at 360; 512 or more is wanted for all four.
 
 Owner, 28 December 2026, to the coordinator: "i want interface lead to go learn how to make good ui and actually make a good UI . now we start design whole thing . take chaos for example. add all ui like that, except game mode current have story mode? got it. go go amazed me".
 

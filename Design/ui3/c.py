@@ -51,7 +51,7 @@ def home():
     render('C1-home',CSS,b)
 def page():
     b=hall(900,390,470,'#ffb347','#e0452c','#7a1c3c')
-    b+=hero('lin',330,-10,1500,'filter:drop-shadow(0 20px 30px rgba(10,6,20,.6))')
+    b+=hero('lin',240,-10,1500,'-webkit-mask:linear-gradient(90deg,#000 86%,transparent 99%);filter:drop-shadow(0 20px 30px rgba(10,6,20,.6))')
     b+='<div class=a style="inset:0;background:linear-gradient(90deg,rgba(13,9,25,.8) 0,rgba(13,9,25,0) 20%,rgba(13,9,25,0) 54%,rgba(13,9,25,.92) 68%),linear-gradient(0deg,rgba(13,9,25,.8) 0,rgba(13,9,25,0) 20%)"></div>'
     b+=f'<div class="a sh" style="left:80px;top:46px;display:flex;align-items:center;gap:34px;font-size:50px;font-weight:700">{sign("back",62)}Heroes</div><div class="a sh" style="right:80px;top:40px">{sign("home",64)}</div>'
     for i,(w,j) in enumerate((('lin','knight'),('lin','warrior'),('lin','assassin'),('lin','mage'),('celestia','healer'))):

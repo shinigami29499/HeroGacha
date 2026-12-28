@@ -31,7 +31,7 @@ def home():
     cx,cy,R=2760,560,830
     b=world('w','night',args='.47,1.02')
     b+=f'<div class=a style="inset:0;background:linear-gradient(90deg,rgba(5,11,26,.72) 0,rgba(5,11,26,0) 27%,rgba(5,11,26,0) 60%,rgba(5,11,26,.62) 100%)"></div>'
-    b+=hero('lin',425,-8,1500,'filter:drop-shadow(0 0 60px rgba(255,120,40,.35))')
+    b+=hero('lin',440,-8,1500,'-webkit-mask:linear-gradient(90deg,#000 86%,transparent 99%);filter:drop-shadow(0 0 60px rgba(255,120,40,.35))')
     b+='<div class=a style="left:0;right:0;bottom:0;height:300px;background:linear-gradient(0deg,rgba(6,12,28,.9),rgba(6,12,28,0))"></div>'
     b+='<div class=a style="left:1420px;top:440px;width:420px;height:260px;background:radial-gradient(closest-side,rgba(5,11,26,.85),rgba(5,11,26,0))"></div>'
     b+=arc(cx,cy,R,gaps=(1,2,18))

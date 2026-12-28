@@ -21,7 +21,7 @@ def swirl(k1,k2):
 def home():
     b='<div class=a style="inset:0;background:#c94539"></div>'+swirl('#b93a31','#d6553f')
     b+='<div class="a k" style="left:66px;top:66px;font-size:196px;color:#fff4e2;letter-spacing:-.07em">Lin</div>'
-    b+=hero('lin',300,-40,1560)
+    b+=hero('lin',250,-40,1560,'-webkit-mask:linear-gradient(90deg,#000 86%,transparent 99%);')
     b+='<div class=sl style="left:1430px;top:-20px;width:1200px;height:1130px;background:#17090b"></div>'
     # Story: cream, the picture of the next chapter inside
     b+=slab(1330,128,1100,360,CREAM,'<div style="position:absolute;left:640px;top:0;width:700px;height:360px;overflow:hidden;transform:skewX(-10deg);border-left:14px solid #17090b"><canvas id=s width=760 height=360 style="position:absolute;left:-40px;transform:skewX(10deg)"></canvas></div><script>paint("s","chaos",.46,1.1)</script>'
