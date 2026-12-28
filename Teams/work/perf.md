@@ -2,10 +2,10 @@
 
 - **Task:** "Optimzed perf and battery consumption without breaking the game or make it less smooth" (owner, 28 December 2026)
 - **Held by:** Orca worker `Orca · HG fight · perf`, under the fight lead `orca_session_id:005b64a7-58ac-478e-b687-ccf2f0b8c7e3`, since 28 December 2026
-- **Status:** READY sent to the fight lead (third time), waiting for the lead's measurement, since 28 December 2026
-- **Plan:** 1-3 [x]  4. [x] memory, hair, property blocks  [x] outlines and shadows in one go each  [x] hair in a Burst job  [x] weather clock  [ ] flames (0.40 ms, needs the `where` run)  [ ] poses still made anew (4 KB a picture, left, see below)
-- **Result:** the first round is measured (below). The commits after `4956482` compile, comments silent, simulator 12.00 and 10.63; none of them run in Unity yet
-- **Next step:** read the lead's runs: `perf fight sway`, `perf fight`, `perf fight lines`, `perf fight where`, pictures side by side
+- **Status:** READY sent to the fight lead (fourth time, last package), waiting for the lead's `perf fight sway`, since 28 December 2026
+- **Plan:** 1-4 [x] memory, hair and its Burst job, property blocks, weather clock  [x] grouped outlines and shadows: measured, taken out  [ ] the hair's proof after the mend  [x] flames: not taken  [x] poses: left, the lead agrees
+- **Result:** `claude/perf` can ship once the proof is in. Compiles, comments silent; simulator 12.00 and 10.63 (it holds neither the hair nor the materials)
+- **Next step:** read the three `sway` lines of `perf fight sway`. Under .01 mm: done. Not: the lines name the piece and the state; mend from there, or drop `41363ca` and `da81ee5` (the hair then runs as in `ff798fb`, measured the same as before)
 - Brief: `D:/AnimeArt/HeroGacha/work/briefs/fight-perf.md`. The motion files are open since the lead's handoff of 28 December (motion work out, `a020c31`).
 
 ## Steps
@@ -49,6 +49,16 @@ Fight: main thread 7.64 to 7.47 ms mean, set-pass 507 to 387, memory 18.1 to 15.
 For the release lead: `41363ca` is the game's first Burst job. The Android build has to compile it with Burst; not tried.
 
 Poses still made anew (4 KB a picture fight, 2.9 KB still pages): the pose a fighter wears, the mixtures of blows, runs, the raised hands. The pose is held on to across pictures (`start`, `from` in `Runner` and `Daze`), so reusing them needs a rule about who owns which in all those places. The collector's share is 0.01 ms a picture (mean), so not done: a wrong owner would bend a figure.
+
+## Second package, measured (28 December, `perf-after`, `base2*`, `join2*`, `try1*`, `try2*`)
+
+With the fixed clock base and new differ only in the turning lotus and in sparks. Main thread 7.61 to 6.91 ms (crowd 9.29 to 8.37), set-pass 379 to 109 (469 to 142), `Sway.LateUpdate` .97 to .48 ms. `perf fight lines`: 576.6 draw calls against 505.6, so leaving out the outline pass without a line saves 71 a picture.
+
+**Grouped outlines and shadows (`74975e3`): taken out (`52811ff`).** Graphics time 1.96 to 2.82 ms (crowd 2.27 to 2.94), twice; board 34 to 55 % at work, about 78 to 98 W. Outlines alone 2.36 ms (330 set-pass), shadows alone 2.38 ms (195). Reason not found. Read in URP's code: the pass is recorded directly between the opaque pass and the sky, and with `m_CopyDepthMode` 2 (prepass) no depth copy falls there; whether Unity merges it with the opaque pass, stores or resolves cannot be read from the code (Render Graph Viewer or a graphics capture would show it). Each half costs about the same and the two add up, which one break of a pass would not explain. A guess only: the change of drawing order itself. Set-pass 379 to 109 would be the prize if somebody finds a cure.
+
+**Hair job:** 13.5 mm from the old code. Unity's `RotateTowards` leaves a way alone under about 4.5 thousandths of a radian, the job's form did not. Mended in `da81ee5`; the check now also compares both forms with the engine's.
+
+**Flame shapes (.36 ms, 14 calls): not taken.** The hair's sums had their own plain lists in one file. The flames write through `Threads.Lay` into lists that six effects share (38 calls, 5 of them in `Flames.cs`). A job would need either a second copy of that code, which then drifts from the first, or new lists under all six, which changes all of Lin's fire at the very end of this job. On the phone the game's code is compiled, so the gain there is likely much smaller than in the editor.
 
 ## Proof that the hair moves as before
 
