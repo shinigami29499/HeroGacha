@@ -415,7 +415,7 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 ### Lin
 - [on:Each level:] [n:@flame damage/sec] for [n:@burnlasts s]
 - [on:Two of her:] each one's burn counts on its own
-! Keep her on one enemy to build levels.
+! Keep Lin on one enemy to build levels.
 
 ## Poison | skull
 = Takes damage every second.
