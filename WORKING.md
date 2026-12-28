@@ -367,3 +367,5 @@ It is shared with the ShinigaCim sessions and has crashed from too many heavy jo
 ## The interface
 
 The Interface team lead has the whole interface (owner, 27 December 2026: "pass the ui design and creating job to 1 session"): menus, hero pages, team positions, the blocks in the fight. Designs are shown to the owner as drawings before anything is built. The look must be our own, clearly different from Chaos Zero Nightmare and other games (owner: "so we don't get copy right issued").
+
+**No chevron arrows anywhere in the game, ever** (owner, 28 December 2026: "And no chevron plz. Like never"). This covers list arrows, "more below" plates, open and closed marks, "go there" marks on rows and cards, the back button and stacked up or down signs. A list that goes on shows it with a row that is half cut. A word that can be tapped is underlined. A back button shows an arrow with a shaft.
