@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD          // the checks do not go into the game
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -66,3 +67,4 @@ public static class PlayCheck
         for (float t = 0; t < 8 && !star.Alive; t += Time.deltaTime) yield return null; foreach (var a in Playground.Actions(who)) if (a.name is "One" or "Stand still") a.run(); Playground.Alone = false; Hero.DomeEnded -= ended; star.Got -= Got; Fighter.Landed = landed;
     }
 }
+#endif

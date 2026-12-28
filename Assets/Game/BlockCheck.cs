@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD          // the checks do not go into the game
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -34,3 +35,4 @@ public partial class Hero
         return lines;
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD          // the checks do not go into the game
 using System;
 using System.Collections;
 using System.IO;
@@ -43,3 +44,4 @@ public static class DodgeCheck
         for (int i = 0; i < 150 && (i < 40 || Ghosts.Seen > 0); i++) yield return null; log.WriteLine($"dodge, after-images left at the end: {Ghosts.Seen} {Say(Ghosts.Seen == 0)}"); Weather.Set(sky); Hero.Auto = auto;
     }
 }
+#endif

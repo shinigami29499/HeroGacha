@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD          // the checks do not go into the game
 using System;
 using System.Collections;
 using System.IO;
@@ -95,3 +96,4 @@ public static class AreaCheck
         Areas.Hand = -1; UnityEngine.Object.Destroy(photo); Fx.Paused = paused; Hero.Auto = auto; Hero.Plain = plain; Weather.Set(sky); for (int i = 0; i < 10; i++) yield return null;
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD          // the checks do not go into the game
 using System;
 using System.Collections;
 using System.IO;
@@ -115,3 +116,4 @@ public static class HolyCheck
         log.WriteLine($"celeste, texts: {holy} holy numbers {Say(holy > 0)}, Block {block} {Say(block == 0)}, Invulnerable {unhurt} {Say(unhurt > 0)}, Revive {revive} {Say(revive == 1)}");
     }
 }
+#endif

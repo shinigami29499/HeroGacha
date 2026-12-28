@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD          // the checks do not go into the game
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -73,3 +74,4 @@ public abstract partial class Ranked
         return lines;
     }
 }
+#endif

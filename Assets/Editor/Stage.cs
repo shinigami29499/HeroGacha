@@ -349,6 +349,8 @@ public static class Stage
         Put("Roof fires", fires.Bake("Roof fires"), flame, Vector3.zero);
         var mist = new Clay(); mist.Face(new Vector3(-50, 0, 0), Vector3.right * 100, Vector3.up * 2.6f, Color.white, Vector3.forward); for (int k = 0; k < 4; k++) mist.uv[k] = new Vector2(k % 2, k / 2);
         Put("Mist", mist.Bake("Mist"), mat("Mist", "Game/Haze", k => k.renderQueue = 2600), new Vector3(0, low, 14.4f));
+        // Nothing reads these meshes while the game runs, so the phone need not keep a second copy of them beside the one it draws from.
+        foreach (var m in AssetDatabase.LoadAllAssetsAtPath(store).OfType<Mesh>()) { var o = new SerializedObject(m); o.FindProperty("m_IsReadable").boolValue = false; o.ApplyModifiedPropertiesWithoutUndo(); }
         Debug.Log("Arena: " + corners + " corners"); AssetDatabase.SaveAssets();
     }
 }

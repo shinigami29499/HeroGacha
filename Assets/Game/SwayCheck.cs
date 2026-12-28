@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD          // the checks do not go into the game
 using System.Collections.Generic;
 using Unity.Collections;
 using UnityEngine;
@@ -191,3 +192,6 @@ public partial class Sway
         }
     }
 }
+#else
+public partial class Sway { const bool Proving = false; void Prove() { } }
+#endif

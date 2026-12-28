@@ -20,9 +20,8 @@ public class Marks : MonoBehaviour
     Mesh mesh; Material under, over; MaterialPropertyBlock low, high; readonly Vector4[] spot = new Vector4[Room], life = new Vector4[Room], met = new Vector4[Room];
     static readonly int Spot = Shader.PropertyToID("_Spot"), Age = Shader.PropertyToID("_Age"), Met = Shader.PropertyToID("_Met");
 
-    /// <summary>Marks that are open; all that are still seen, also those that are closing; circles and rings of domes.</summary>
+    /// <summary>Marks that are open; circles and rings of domes.</summary>
     public static int Open { get { int n = 0; if (one) foreach (var m in one.marks) if (m.on && m.gone <= 0) n++; return n; } }
-    public static int Seen { get { int n = 0; if (one) foreach (var m in one.marks) if (m.on) n++; return n; } }
     public static int Circles { get { int n = 0; if (one) foreach (var d in one.domes) if (d.on) n++; return n; } }
     /// <summary>For the checks: is the mark with this number still seen, and where; the number of the newest of a kind.</summary>
     public static bool Find(int id, out Vector3 at) { at = default; if (one) foreach (var m in one.marks) if (m.on && m.id == id) { at = m.at; return true; } return false; }

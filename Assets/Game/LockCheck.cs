@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD          // the checks do not go into the game
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -122,3 +123,4 @@ public static class LockCheck
     public static void Tell(StringWriter log) { on = false; foreach (var l in Lines()) log.WriteLine(l); }
     static string Say(bool ok) => ok ? "ok" : "WRONG";
 }
+#endif

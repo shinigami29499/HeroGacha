@@ -11,8 +11,6 @@ public class Wind : MonoBehaviour
     class One { public Fighter f; public Transform limb, joint; public float age, long_, let = -1, thin, own, size; public readonly Vector3[] way = new Vector3[Past]; public int seen; }
     static readonly List<One> all = new(); static Wind one;
     static readonly float[] wide = new float[Long], warm = new float[Long];
-    /// <summary>For the checks: limbs round which fire winds now.</summary>
-    public static int Live => all.Count;
 
     /// <summary>A strong blow gathers. True: its fire is drawn here (or she has none); false: it is not one of these, gather as before.</summary>
     public static bool Takes(Fighter f, in Fighter.Strike s, Transform limb)

@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD          // the checks do not go into the game
 using System;
 using System.Collections;
 using System.IO;
@@ -59,3 +60,4 @@ public static class GroundCheck
         if (!stood || !crossed) log.WriteLine($"ground: {(stood ? "walking" : "standing and walking")} not judged, it was disturbed every time"); Hero.Plain = plain; Hero.Auto = auto; Weather.Set(sky);
     }
 }
+#endif

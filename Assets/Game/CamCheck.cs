@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD          // the checks do not go into the game
 using System.Collections;
 using System.IO;
 using UnityEngine;
@@ -141,3 +142,4 @@ public static class CamCheck
 #endif
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD          // the checks do not go into the game
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -66,3 +67,4 @@ public static class BodyCheck
         log.WriteLine(walkers == 0 ? "way back: nobody walked, not judged" : $"way back: stood {stops} times, longest {longest:0.00} s {Say(longest <= .3f)}{(longest > .3f ? $" ({worst})" : "")}, ran on the spot {onSpot:0.00} s {Say(onSpot <= .1f)}, slower than half the pace for {slowest:0.00} s {Say(slowest <= .15f)}; held up beside a friend at {(farthest == 0 ? "no distance" : $"{nearest:0.00} to {farthest:0.00} m")}"); log.WriteLine($"bodies that are a wall for others: {walls} {Say(walls == 0)}");
     }
 }
+#endif

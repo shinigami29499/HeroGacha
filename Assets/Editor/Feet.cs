@@ -17,6 +17,7 @@ public static class Feet
         var fight = (AnimatorController)source.GetComponent<Animator>().runtimeAnimatorController;
         var at = new Vector3(500, 0, 0);
         var go = Object.Instantiate(source, at, Quaternion.LookRotation(Vector3.right));
+        Slimmer.Whole(go);
         var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
         var cam = new GameObject("FeetCam").AddComponent<Camera>();
         var target = new RenderTexture(Cell, Cell, 24);

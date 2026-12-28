@@ -86,7 +86,6 @@ public static partial class HolyArt
     struct Flake { public Vector3 at, way; public float age, life, size, spin, own, sway; public int kind; }          // kind: 0 feather, 1 petal, 2 mote
     static readonly Flake[] flakes = new Flake[110]; static float dice = 1, clock;
     static float Dice(float a, float b) { dice = (dice + 1.37f) % 9973; return a + (b - a) * R(dice); }
-    public static int Loose { get { int n = 0; for (int i = 0; i < flakes.Length; i++) if (flakes[i].life > 0) n++; return n; } }
 
     static void Drop(int kind, Vector3 at, Vector3 way, float size, float life)
     {

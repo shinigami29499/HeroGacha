@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD          // the checks do not go into the game
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -281,3 +282,4 @@ public static class PerfCheck
         for (int i = 0; i < sized.Count && i < 40; i++) log.WriteLine(sized[i].line);
     }
 }
+#endif

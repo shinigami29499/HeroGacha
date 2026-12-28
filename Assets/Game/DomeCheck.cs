@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD          // the checks do not go into the game
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -84,3 +85,4 @@ public static class DomeCheck
         Weather.Set(sky); Hero.Auto = auto;
     }
 }
+#endif

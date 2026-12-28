@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD          // the checks do not go into the game
 using System.Linq;
 using System;
 using System.Collections;
@@ -968,3 +969,6 @@ public class Autopilot : MonoBehaviour
         if (!Application.isEditor) Application.Quit();
     }
 }
+#else
+public class Autopilot : UnityEngine.MonoBehaviour { }          // the menus ask whether it plays
+#endif

@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD          // the checks do not go into the game
 using System;
 using System.Collections;
 using System.IO;
@@ -43,3 +44,4 @@ public static class BallCheck
         UnityEngine.Object.Destroy(photo); FollowCam.Wide = 0; Fx.Paused = paused; Fx.Unstarred = false; Hero.Auto = auto; Hero.Plain = plain; Weather.Set(sky); for (int i = 0; i < 10; i++) yield return null;
     }
 }
+#endif

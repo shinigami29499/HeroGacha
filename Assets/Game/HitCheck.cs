@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD          // the checks do not go into the game
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -170,3 +171,4 @@ public static class HitCheck
         Hero.Held = null; log.WriteLine($"fire of the stacks:{all} none without stacks {Say(none)}, grows {Say(grows && last > (lin == Hero.One ? .8f : .6f))}, clear from the first on, full from four on {Say(clear)}, out after {gone:0.00} s {Say(gone < .6f)}");
     }
 }
+#endif
