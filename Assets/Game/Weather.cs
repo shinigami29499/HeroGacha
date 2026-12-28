@@ -19,7 +19,7 @@ public class Weather : MonoBehaviour
         new() { sun = new(.45f, .74f, -.50f), light = new(.62f, .52f, .34f), sky = new(.50f, .60f, .80f), haze = new(.85f, 1.1f, 1.5f), tint = new(1, 1, 1.03f), cover = .46f, edge = .11f, drift = .014f, day = .7f, snow = .66f, fall = .85f, wind = -.7f, beams = .13f, shine = .12f, colour = -6 },
         new() { sun = new(-.20f, .69f, .69f), light = new(.46f, .64f, 1.0f), sky = new(.22f, .29f, .52f), haze = new(.22f, .42f, 1.0f), tint = new(.97f, 1, 1.03f), cover = .42f, edge = .09f, drift = .013f, day = 0, wet = .55f, beams = .26f, shine = .12f, colour = 0 },
     };
-    static readonly int Air = Shader.PropertyToID("_Air"), Fires = Shader.PropertyToID("_Fires"), Strike = Shader.PropertyToID("_Strike"), Fall = Shader.PropertyToID("_Fall"), Mid = Shader.PropertyToID("_Mid"), Sun = Shader.PropertyToID("_Sun"), SunTone = Shader.PropertyToID("_SunTone"), SkyTone = Shader.PropertyToID("_SkyTone"), Cloud = Shader.PropertyToID("_Cloud"), Haze = Shader.PropertyToID("_HazeTone");
+    static readonly int Air = Shader.PropertyToID("_Air"), Fires = Shader.PropertyToID("_Fires"), Strike = Shader.PropertyToID("_Strike"), Fall = Shader.PropertyToID("_Fall"), Mid = Shader.PropertyToID("_Mid"), Sun = Shader.PropertyToID("_Sun"), SunTone = Shader.PropertyToID("_SunTone"), SkyTone = Shader.PropertyToID("_SkyTone"), Cloud = Shader.PropertyToID("_Cloud"), Haze = Shader.PropertyToID("_HazeTone"), Own = Shader.PropertyToID("_Own");
 
     static Weather one; static int kind = -1;
     public static int Kind { get { if (kind < 0) kind = Mathf.Clamp(Saved.Weather, 0, all.Length - 1); return kind; } }
@@ -57,7 +57,15 @@ public class Weather : MonoBehaviour
     void Apply()
     {
         var s = all[Kind]; if (grade) { grade.postExposure.Override(s.shine); grade.colorFilter.Override(s.tint); grade.saturation.Override(s.colour); }
-        var d = s.sun.normalized; Shader.SetGlobalVector(Sun, new Vector4(d.x, d.y, d.z, 1)); Shader.SetGlobalVector(SunTone, s.light); Shader.SetGlobalVector(SkyTone, s.sky); Shader.SetGlobalVector(Haze, s.haze); StopAllCoroutines(); foreach (var l in lines) l.enabled = false; glow = 0; Tell();
+        var d = s.sun.normalized; Shader.SetGlobalVector(Sun, new Vector4(d.x, d.y, d.z, 1)); Shader.SetGlobalVector(SunTone, s.light); Shader.SetGlobalVector(SkyTone, s.sky); Shader.SetGlobalVector(Haze, s.haze); Shader.SetGlobalVector(Own, Glowing(s)); StopAllCoroutines(); foreach (var l in lines) l.enabled = false; glow = 0; Tell();
+    }
+
+    /// <summary>What glows by itself (fire, holy light) is taken out of the weather's grading again, see Shine in Ink.hlsl: exposure and colour filter come after it, so it gets the inverse beforehand. The evening is the
+    /// measure and stays as it is. 1.15: the filter comes after the tone curve, which bends. w: on snow the light covers more of the white ground.</summary>
+    static Vector4 Glowing(Sky s)
+    {
+        var e = all[0]; float more = Mathf.Pow(2, e.shine - s.shine); float Back(float from, float to) => more * Mathf.Pow(Mathf.GammaToLinearSpace(from) / Mathf.GammaToLinearSpace(to), 1.15f) - 1;
+        return new Vector4(Back(e.tint.r, s.tint.r), Back(e.tint.g, s.tint.g), Back(e.tint.b, s.tint.b), Mathf.Clamp01(s.snow * 1.6f) * .6f);
     }
 
     void Tell() { var s = all[Kind]; Shader.SetGlobalVector(Air, new Vector4(s.day, s.wet, s.snow, glow * .55f)); Shader.SetGlobalVector(Strike, new Vector4(foot.x, 1.2f, foot.z, glow * 1.5f)); Shader.SetGlobalVector(Cloud, new Vector4(drift.x, drift.y, s.cover, s.edge)); }

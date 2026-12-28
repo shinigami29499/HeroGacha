@@ -828,7 +828,7 @@ public class Autopilot : MonoBehaviour
         for (int k = 0; k < 2; k++)
         {
             if (!both[k] || !both[k].Alive) { log.WriteLine($"status {names[k]}: fell before the end"); continue; }
-            var f = both[k]; const float fresh = 4; bool Ran(float was, float now) => now > was - went - .02f && now < Mathf.Max(was - went, fresh) + .02f; bool dots = Ran(burn[k], f.BurnTime) && Ran(venom[k], f.PoisonTime);          // fresh: the longest burn of a hero, who may hit in between; it may lengthen the time, never shorten it
+            var f = both[k]; bool Ran(float was, float now, float fresh) => now > was - went - .02f && now < Mathf.Max(was - went, fresh) + .02f; bool dots = Ran(burn[k], f.BurnTime, Hero.BurnLasts) && Ran(venom[k], f.PoisonTime, 4);          // fresh: the longest one of a hero, who may hit in between; it may lengthen the time, never shorten it
             float ran = stun[k] - f.StunLeft;          // while a blow freezes the body the stun stands still too, so it may run less than the clock
             log.WriteLine($"status {names[k]} after {went:0.00} s: burn {burn[k]:0.00} to {f.BurnTime:0.00}, poison {venom[k]:0.00} to {f.PoisonTime:0.00} {(dots ? "ok" : "WRONG")}, stun {stun[k]:0.00} to {f.StunLeft:0.00} {(ran > 0 && ran < went + .02f ? "ok" : ran <= 0 && f.Health < had[k] - 20 ? "begun anew by an ultimate, not judged" : "WRONG")}");
         }

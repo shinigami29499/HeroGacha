@@ -53,7 +53,7 @@ public class Skill { public string name, tag, text, icon; public int art; public
 public class Kit
 {
     /// <summary>Critical blows of heroes and usual enemies: how often, and how many times the damage. A class may have its own: often, times.</summary>
-    public const float Often = .10f, Times = 1.5f;
+    public const float Often = .15f, Times = 2;          // owner, 28 December 2026: "Critchance base set to 15% critdame base set to +100% currnet damage"
     public float often = Often, times = Times, flame = 2;          // flame: health a second that one level of her burn takes, before anything makes her stronger
     public enum Second { Dome, Slip, Leap, Sanctuary, Song }
     public Job job; public Role role; public string about;

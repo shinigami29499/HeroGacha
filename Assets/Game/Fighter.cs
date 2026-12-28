@@ -308,7 +308,8 @@ public partial class Fighter : MonoBehaviour
             hips.SetPositionAndRotation(transform.position + q * (hips.position - transform.position), q * hips.rotation);
         }
         bool up = move != null && strike.hop > 0 && held < strike.hold;
-        if (landed && strike.art == Art.Slam) lift = 0; else if (!up) lift = Borne ? hover : Mathf.Max(hover, lift - dt * 3.2f); else if (!landed) { float r = raised / strike.windup; lift = strike.hop * (strike.art == Art.Slam ? r < .82f ? Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.16f, .44f, r)) + .05f * Mathf.InverseLerp(.44f, .82f, r) : 1.05f * (1 - Mathf.Pow(Mathf.InverseLerp(.82f, 1, r), 2.2f)) : Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.35f, 1, r))); }          // a slam hangs in the air and falls at once          // the cyclone says the height itself, whoever it lets go falls
+        if (landed && strike.art == Art.Slam) lift = 0; else if (!up) lift = Borne ? hover : Mathf.Max(hover, lift - dt * 3.2f); else if (landed && Vaults) { float down = Mathf.InverseLerp(.1f, .92f, held / strike.hold); lift = strike.hop * (1 - down * down); }          // the flying knee does not hang at the top: it falls while the blow stands
+        else if (!landed) { float r = raised / strike.windup; lift = strike.hop * (strike.art == Art.Slam ? r < .82f ? Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.16f, .44f, r)) + .05f * Mathf.InverseLerp(.44f, .82f, r) : 1.05f * (1 - Mathf.Pow(Mathf.InverseLerp(.82f, 1, r), 2.2f)) : Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.35f, 1, r))); }          // a slam hangs in the air and falls at once          // the cyclone says the height itself, whoever it lets go falls
         Nod(hips.position.y - transform.position.y);
         if (Dazed()) return;          // Daze.cs
         Stage(hips);
@@ -341,6 +342,8 @@ public partial class Fighter : MonoBehaviour
 
     /// <summary>How she guards herself.</summary>
     protected virtual Pose Shelter => Poses.Cover;
+    /// <summary>A pose held for a moment while standing, instead of the stance; null: none.</summary>
+    protected virtual Pose Still => null;
 
     /// <summary>Lin holds herself like a boxer; everybody else as before.</summary>
     bool Boxes => this is Hero { Class: Job.Warrior };
@@ -387,23 +390,24 @@ public partial class Fighter : MonoBehaviour
         if (blow != null) pose = Throw(blow, out _);
         else if (duck != null) pose = duck;
         else if (Runs) pose = runner.Step(pose, Softly, glance, dt, carry_ ??= Carry);
-        else if (Alive && flying) { goal = Poses.Flung; speed = 16; }
+        else if (Alive && flying) { goal = fall > 0 ? Pose.Mix(Poses.Floats, Poses.Lifted, Mathf.SmoothStep(0, 1, fall / 3)) : Pose.Mix(Poses.Floats, Poses.Falls, Mathf.SmoothStep(0, 1, -fall / 3)); speed = 15; }          // thrown up, comes down on the feet
         else if (Alive && stun > 0)
         {
             bool guarded = lightly && Boxes && !Dizzy;          // a light hit: her hands stay up to the end of it
             var first = guarded ? current == "body" ? LinFold : LinReel : current == "body" ? Poses.Fold : Poses.Reel;
             goal = tossed > 0 ? Poses.Flung : Dizzy && hurting > .22f ? Sway() : hurting < .13f || guarded ? first : Poses.Totter; speed = tossed > 0 ? 18 : hurting < .13f ? 60 : 9;
         }
-        else if (Alive && current == "idle") goal = Boxes ? Pose.Mix(Stance, Pose.Mix(Stance, Poses.Sink, .25f, sunk_), .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2), goal_) : Pose.Mix(Poses.Guard, Poses.Sink, .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2), goal_);
+        else if (Alive && current == "idle") goal = Still is { } still ? still : Boxes ? Pose.Mix(Stance, Pose.Mix(Stance, Poses.Sink, .25f, sunk_), .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2), goal_) : Pose.Mix(Poses.Guard, Poses.Sink, .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2), goal_);
         else if (current == "block") { goal = Shelter; speed = ShelterSpeed; if (goal == Poses.Dome) goal = Circle(goal); }
         else if (current == "win") { goal = Pose.Mix(Poses.Cheer, Poses.Guard, .05f + .05f * Mathf.Sin(beat * 2.4f), goal_); speed = 9; }
         if (Guarded > 0 && goal != null && Alive && stun <= 0 && current == "idle") goal = Overlay(goal, Poses.ShieldBlock, Guarded, true);
+        if (Alive && !flying && gave < Settles && hurting >= .13f) speed *= Mathf.Lerp(.2f, 1, gave / Settles);          // down again: the arms are still high and sink with the knees
         if (goal != null && dt > 0) pose = Pose.Mix(pose, goal, 1 - Mathf.Exp(-speed * dt));          // paused, the step is nothing: no new pose for it
         bool own = blow != null || goal != null || duck != null || Runs;
         posed = freeze > 0 && own && posed > 0 && blow == null ? 1 : Mathf.MoveTowards(posed, own ? 1 : 0, dt * (own ? blow != null || duck != null ? 26 : 15 : 8));
         if (posed <= 0) { pose = Stance; hips.position += Vector3.up * lift + Shift; return; }
         hips.position += Shift;
-        poser.Apply(blow == null && current == "idle" ? Stepping(pose) : pose, Mathf.SmoothStep(0, 1, posed), lift);
+        var shown = blow == null && current == "idle" ? Stepping(pose) : pose; if (blow == null && Give is > .01f and var give) shown = Sagged(shown, give); poser.Apply(shown, Mathf.SmoothStep(0, 1, posed), lift);
         if (blow == null) return;
         // The hitting hand or foot comes towards us: it grows, and the limb gets longer than it is.
         Throw(blow, out float out_); out_ *= strike.heavy ? 1 : .75f; if (out_ <= .01f || blow.part is Blow.Part.LeadKnee or Blow.Part.RearKnee) return;
@@ -413,6 +417,21 @@ public partial class Fighter : MonoBehaviour
 
     /// <summary>Diving at a slant, the rear fist first, the legs behind.</summary>
     static readonly Pose Plunge = new() { hip = new(.05f, .98f), pelvis = 48, turn = 40, chest = 66, twist = 20, lead = new(-.55f, .35f, .2f), leadElbow = new(-.6f, .8f, .3f), rear = new(.64f, -.72f, .05f), rearElbow = new(-.4f, .3f, 1), leadFoot = new(-.38f, -.55f, .05f), leadFree = 1, leadHeel = 60, leadKnee = new(1, .1f, .2f), rearFoot = new(-.85f, -.30f, .1f), rearFree = 1, rearHeel = 70, rearKnee = new(.6f, -.8f, .3f) };
+
+    /// <summary>The flying knee: a real jump, with a dip, a push off and a landing.</summary>
+    bool Vaults => move != null && strike.hop > .3f && strike.art == Art.None && Keys(move) is { back: not null, way: not null };
+    const float Dip = .24f, Off = .40f;          // shares of the wind-up: until then she sinks on both legs; until then the front foot pushes off (the body leaves the floor at .35, Present)
+
+    const float Settles = .16f;                       // seconds after the landing until the body moves at its usual speed again
+    float gave = 9;                                   // seconds since the feet came down out of the air
+    /// <summary>Down on the feet: they stand from this picture on.</summary>
+    void Touch() { gave = 0; if (pose == null || Downed) return; pose = Pose.Mix(pose, pose, 0); pose.leadFree = pose.rearFree = 0; pose.leadFoot.y = pose.rearFoot.y = 0; }
+    /// <summary>How far the knees give after a landing on the feet, 0 to 1: quickly down, slower up.</summary>
+    float Give { get { const float all = .30f; if (gave >= all || !Alive || flying || Downed) return 0; gave += Time.deltaTime; float t = Mathf.Clamp01(gave / all); return Mathf.Sin(Mathf.PI * Mathf.Pow(t, .55f)); } }
+    static Pose Sagged(Pose p, float much)
+    {
+        var q = Pose.Mix(p, p, 0); q.hip.y = Mathf.Max(.48f, q.hip.y - .26f * much); q.pelvis += 8 * much; q.chest += 16 * much; q.lead.y -= .22f * much; q.rear.y -= .22f * much; return q;
+    }
 
     /// <summary>The blow at this moment: quickly drawn back, there almost at rest but still winding up, thrown within a few pictures and a little too far, held, let go.</summary>
     Pose Throw(Blow b, out float thrown)
@@ -427,8 +446,13 @@ public partial class Fighter : MonoBehaviour
                 var arch = Pose.Mix(squat, b.coil, 1 - Mathf.Pow(1 - Mathf.InverseLerp(Crouch, Top, u), 3)); if (u < Fall - .07f) return arch;
                 thrown = Mathf.InverseLerp(.93f, 1, u); return Pose.Mix(Pose.Mix(arch, Plunge, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Fall - .07f, .90f, u))), b.hit, thrown);
             }
-            if (u < back) return Pose.Mix(start, b.coil, 1 - Mathf.Pow(1 - u / back, 3));
-            var tight = Pose.Mix(Stance, b.coil, 1 + .10f * Mathf.InverseLerp(back, go, u)); if (u < go) return tight;
+            if (Vaults)
+            {
+                if (u < Dip) return Pose.Mix(start, b.coil, Mathf.SmoothStep(0, 1, u / (Dip * .85f))); if (u < Off) return Pose.Mix(b.coil, b.way, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Dip, Off, u)));
+                float f = Mathf.InverseLerp(Off, 1, u); thrown = f * f * f; return Pose.Mix(b.way, b.hit, f < .55f ? .58f * Mathf.Sin(f / .55f * Mathf.PI / 2) : .58f + .42f * Mathf.Pow((f - .55f) / .45f, 1.4f));          // up first, the knee is driven in at the top
+            }
+            if (u < back) return Pose.Mix(start, b.coil, b.back != null ? Mathf.SmoothStep(0, 1, u / back) : 1 - Mathf.Pow(1 - u / back, 3));
+            float more = Mathf.InverseLerp(back, go, u); var tight = b.back != null ? Pose.Mix(b.coil, b.way ?? b.hit, (b.way != null ? .48f : .16f) * more) : Pose.Mix(Stance, b.coil, 1 + .10f * more); if (u < go) return tight;
             float t = Mathf.Pow(Mathf.InverseLerp(go, 1, u), 1.35f); thrown = t * t;
             if (b.way == null) return Pose.Mix(tight, b.hit, t);
             return t < .5f ? Pose.Mix(tight, b.way, t * 2) : Pose.Mix(b.way, b.hit, t * 2 - 1);
@@ -436,7 +460,13 @@ public partial class Fighter : MonoBehaviour
         float over = 1 + .09f * Mathf.Exp(-held * 11) * Mathf.Cos(held * 30), rest = Mathf.InverseLerp(0, Mathf.Min(move.length - move.impact, .6f), clock - move.impact);
         var out_ = Pose.Mix(b.way ?? b.coil, b.hit, over);
         float let = held < strike.hold ? 0 : Mathf.SmoothStep(0, 1, rest * 1.15f); thrown = 1 - Mathf.Clamp01(let * 3);
-        // A kick comes back over its chamber, not straight down.
+        // A kick is drawn back to the bent knee as soon as it has landed, then the foot goes down; the flying knee comes down on bent legs.
+        if (b.back != null)
+        {
+            bool jump = Vaults; float draw = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(jump ? .25f : .45f, 1, held / strike.hold)) * (jump ? 1 : .45f), bent = jump ? .25f : .40f; thrown *= 1 - draw;
+            out_ = Pose.Mix(out_, b.back, draw); return let < bent ? Pose.Mix(out_, b.back, Mathf.SmoothStep(0, 1, let / bent)) : Pose.Mix(b.back, Stance, Mathf.SmoothStep(0, 1, (let - bent) / (1 - bent)));
+        }
+        // Others over their chamber, not straight down.
         return b.way != null && b.part is Blow.Part.LeadFoot or Blow.Part.RearFoot ? let < .45f ? Pose.Mix(out_, b.way, let / .45f) : Pose.Mix(b.way, Stance, (let - .45f) / .55f) : Pose.Mix(out_, Stance, let);
     }
 
@@ -628,12 +658,12 @@ public partial class Fighter : MonoBehaviour
     protected void Shove(Vector3 speed, float hold) { push = speed; freeze = hold; if (speed != Vector3.zero) stretch = -.06f; }          // whoever does not give way, as in the dome, is not pressed down either
 
     /// <summary>Pushed off without being hurt.</summary>
-    public void Nudge(Vector3 speed) { if (Alive && move == null) push = speed; }
+    public void Nudge(Vector3 speed) { if (Alive && !Sealed && move == null) push = speed; }
 
     /// <summary>The real stun, with stars and bar, only for skills: dome, slam, giant fist, a broken dash, lightning. Every one lasts Defence.Held, whatever is asked for. With a push of its own, from Knock on a Throw. Skills use React, which also asks for the immunities of the Move; here are those callers that go by speed.</summary>
     public void Stagger(Vector3 speed, float seconds)
     {
-        if (!Alive) return; bool clear = Clearheaded; if (!clear) Daze_(false); else { if (speed == Vector3.zero) return; Cancel(); stun = Mathf.Max(stun, .05f); } push = Knocked(speed);
+        if (!Alive || Sealed) return; bool clear = Clearheaded; if (!clear) Daze_(false); else { if (speed == Vector3.zero) return; Cancel(); stun = Mathf.Max(stun, .05f); } push = Knocked(speed);
     }
 
     /// <summary>The mini stun without a blow, where a dash ends: no stars, no word, no damage. It never cuts a longer one.</summary>
@@ -670,7 +700,7 @@ public partial class Fighter : MonoBehaviour
         Landed?.Invoke(this, by, s);
         float comes = Comes(by), force = (s.force > 0 ? s.force : s.damage / by.Normal) * comes, loss = Mathf.Min(Health, Bear(s.damage * comes * by.Dealt)); bool striking = Striking; Health -= loss; Texts.Number(this, loss, s.kind, s.critical); if (by != this) { by.Scored(this, loss); by.Weakens(this); if (Alive && s.burn + by.Sparks(this, s, point) is > 0 and var lit) Sear(by, lit); }
         var away = Flat(transform.position - by.transform.position); away = away == Vector3.zero ? by.Aim : away.normalized;
-        bool heavy = s.heavy && (!s.mild && !Firm && !Unmoved && !Breathes || !Alive), through = Breaks(heavy, force); Met?.Invoke(this, !through ? Impact.Flinch : !Alive ? Impact.Fall : heavy ? Impact.Heavy : Impact.Mini, striking, s);
+        bool heavy = s.heavy && (!s.mild && !Firm && !Unmoved && !Breathes || !Alive), through = !(Sealed && Alive) && Breaks(heavy, force); Met?.Invoke(this, !through ? Impact.Flinch : !Alive ? Impact.Fall : heavy ? Impact.Heavy : Impact.Mini, striking, s);
         if (!through) { Spared(); Flinch(s.low ? away * -.7f : away); if (s.hand) Plant(); Fx.Graze(Hits.Land(this, by, s, Impact.Flinch, point, away, by.Tone), away, by.Tone, s.heavy ? 1.5f : 1); return; }
         if (Trodden(by, s, point, away)) return;
         Cancel();
@@ -871,7 +901,7 @@ public partial class Fighter : MonoBehaviour
                 // First touch: up again a little. Second: slide and lie or stand.
                 Fx.Dust(transform.position, push * .35f, bounced ? 4 : 9);
                 stretch = -.15f; FollowCam.Kick(.02f);
-                if (bounced) flying = false; else { bounced = true; push *= .65f; fall = 1.9f; }
+                if (bounced) { flying = false; Touch(); } else { bounced = true; push *= .65f; fall = 1.9f; }
             }
             if (fall <= 0) fall = -1;
         }

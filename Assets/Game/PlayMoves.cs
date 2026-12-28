@@ -43,7 +43,7 @@ public static partial class Playground
 
     static IEnumerator Upright() { yield return Wait(.3f); for (float t = 0; t < 8 && Star.Alive && (Star.Downed || Star.Stunned); t += Time.deltaTime) yield return null; yield return Wait(.3f); yield return Home(); }
 
-    /// <summary>To a place behind her post and back, so fast, in a walk or a run. The stick of the player ends it.</summary>
+    /// <summary>To a place behind her post and back, so fast, in a walk or a run.</summary>
     static IEnumerator GoThere(float pace, float soft)
     {
         var h = Star; var home = h.Post;

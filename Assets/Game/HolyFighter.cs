@@ -22,7 +22,7 @@ public partial class Fighter
     {
         if (!Alive) return false; bool had = Dizzy || Poisoned || Weakened;
         // The entries stay until Smart drops them in its next picture: the vow may cleanse while Smart walks through this list.
-        foreach (var b in burns) { had |= b.level > 0 || b.stacks > 0; b.level = b.stacks = 0; b.left = b.power = 0; }
+        foreach (var b in burns) { had |= b.level > 0 || b.stacks > 0; b.levels.Clear(); b.stacks = 0; }
         poisoned = 0; weakUntil = 0;
         if (Dizzy) { Cleaned?.Invoke(this); dizzy = 0; knocked = false; if (tumble == null || tumble.Now is Tumble.Part.None or Tumble.Part.Reels) stun = 0; }
         return had;

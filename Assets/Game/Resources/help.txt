@@ -531,7 +531,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + From: skills
 = 1 level: [n:@flame damage/sec] for [n:@burnlasts s].
 = Every [n:@burnstep] [stacks:stacks] become 1 level.
-= New burn restarts the time.
+= New burn restarts the time of stacks, not of levels.
 = Not lowered by [less:less damage taken].
 - [cleanse:Cleanse].
 ! Keep one enemy under attack to build levels.
