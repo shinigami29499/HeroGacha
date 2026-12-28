@@ -34,7 +34,7 @@ Judged on films from the game of 28 December 2026 (`D:\AnimeArt\HeroGacha\work\v
 | 7d | Ground markers | hard, even line | soft, uneven edge, brighter inside; 1.25.1, seen in Unity |
 | 8 | Heal beam | was a plain pale strip | new, seen in Unity on Lin, not released: stepped heart, gold edge, ring |
 | 9 | Blue wave and shots of enemies | not judged close up yet | look at in the next Unity turn |
-| 10 | Lin's dome and its burst | good shape; edge flames to be compared with the new fire | look at in the next Unity turn |
+| 10 | Lin's dome and its burst | plates with gaps; the owner: "current is decent but the sphere is not completed" | closed ball of climbing fire, Lin seen inside; on in 1.25.1, seen in Unity; the scraps of its burst still have points |
 | 11 | Stars over a stunned head, dust | clear and small | keep |
 | 12 | Crater stone, Lin's dragon | the measure for the rest | keep |
 | new | Heavy attack: ring and break (1.25) | was not there | new, seen in Unity on 28 December 2026, not released; rule from the fight lead |
