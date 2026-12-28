@@ -756,9 +756,8 @@ public class Fx : MonoBehaviour
     /// <summary>The barrier is a ball cut off by the ground: its radius and how high its middle is, so that it is 1.65 m high, with room over her head (she is 1.37 m tall there), and on the ground as wide as its mark. Lin's is the same ball made smaller as a whole (Hero.DomeFit), 1.31 m high: room over her crouch, not over her standing. Dome.shader (Cut) and Forge.Plates know the same numbers. Its mark on the floor is as wide as the place it keeps free of enemies (Hero.Rim less half a body).</summary>
     public const float BallWide = 1.20f, BallHigh = .45f, BallMark = 1.10f;
 
-    // The rim: full above, thinner and thinner towards the floor, where it runs on as the fine line round the foot. No blunt end stands before anybody.
-    static readonly float[] even = System.Array.ConvertAll(new float[64], _ => RimFoot), rim = System.Array.ConvertAll(new float[RimPoints], _ => 1f); const int RimPoints = 44; const float RimFoot = .34f; static bool filed;
-    /// <summary>The two domes that cover most of this one on the screen, for Dome.shader: middle and size of theirs in sizes of their own, so that a place v of this dome (1 at its outline) lies in theirs where v * z + xy is shorter than 1.</summary>
+    static readonly float[] even = System.Array.ConvertAll(new float[64], _ => 1f);
+    /// <summary>The two domes that cover most of this one on the screen, for Firedome.shader: middle and size of theirs in sizes of their own, so that a place v of this dome (1 at its outline) lies in theirs where v * z + xy is shorter than 1.</summary>
     static Guard drawn; static Vector4 near0, near1;
     static void Neighbours(Vector3 mid, float r)
     {
@@ -770,13 +769,12 @@ public class Fx : MonoBehaviour
             var n = new Vector4(off.x, off.y, s, g.there); if (gap < best0) { near1 = near0; best1 = best0; near0 = n; best0 = gap; } else if (gap < best1) { near1 = n; best1 = gap; }
         }
     }
-    static bool Under(Vector2 v, Vector4 n) => n.w > .5f && (v * n.z + new Vector2(n.x, n.y)).sqrMagnitude < .9f;
 
     /// <summary>The barrier for one picture. mid: her place on the ground; up: how far it has risen; apart: how far it has broken; struck: 1..0 after a blow at the place met. However the camera looks, its outline is that of a true ball: Dome.shader draws it as if it stood in the middle of the picture, and the burning edge is a circle that faces us, closed below by the front of the circle on the ground. flames: the small ones on the edge; worn: how much of its strength is used up; burst: broken by force.</summary>
     public static void Ball(Vector3 mid, float turn, float own, float up, float apart, float struck, Vector3 met, MaterialPropertyBlock look, bool flames = true, float worn = 0, bool burst = false, float fit = 1)
     {
         if (!one || !one.dome) return; if (!one.far_) { one.far_ = new Material(one.dome) { renderQueue = 2990 }; one.near_ = new Material(one.dome) { renderQueue = 3012 }; one.loose_ = new Material(one.dome) { renderQueue = 3013 }; one.far_.SetFloat(Turn, 1); one.near_.SetFloat(Turn, 2); one.loose_.SetFloat(Turn, 2); one.near_.SetFloat(Piece, 1); one.loose_.SetFloat(Piece, 2); }
-        float r = BallWide * fit * (1 + .05f * struck); var floor = mid; mid += Vector3.up * (r * BallHigh / BallWide); look.SetVector(Age, new Vector4(up, own, apart, struck)); look.SetVector(HitAt, new Vector4(met.x, met.y, met.z, drawn?.run ?? 3)); look.SetVector(Worn, new Vector4(worn, burst ? 1 : 0, Smooth ? 1 : 0, 0)); Neighbours(mid, r); look.SetVector(Near0, near0); look.SetVector(Near1, near1); var place = Matrix4x4.TRS(mid, Quaternion.Euler(0, turn, 0), Vector3.one * r);
+        float r = BallWide * fit * (1 + .05f * struck); var floor = mid; mid += Vector3.up * (r * BallHigh / BallWide); look.SetVector(Age, new Vector4(up, own, apart, struck)); look.SetVector(HitAt, new Vector4(met.x, met.y, met.z, drawn?.run ?? 3)); look.SetVector(Worn, new Vector4(worn, burst ? 1 : 0, Smooth ? 1 : 0, 0)); if (Storm.On) { Neighbours(mid, r); look.SetVector(Near0, near0); look.SetVector(Near1, near1); } var place = Matrix4x4.TRS(mid, Quaternion.Euler(0, turn, 0), Vector3.one * r);
         if (!Storm.Draw(mid, r, look)) { Graphics.DrawMesh(one.plates, place, one.far_, 0, null, 0, look, false, false); Graphics.DrawMesh(one.plates, place, one.near_, 0, null, 0, look, false, false); if (!Smooth) Graphics.DrawMesh(one.plates, place, one.loose_, 0, null, 0, look, false, false); }
         // The burning edge closes the circle from the first moment on.
         float lit = Mathf.InverseLerp(0, .25f, up) * Mathf.InverseLerp(burst ? .10f : .35f, 0, apart), burn = Mathf.InverseLerp(.45f, 1, up) * (1 - apart) * (.62f + .38f * struck) * (1 - .45f * worn); var view = FollowCam.View; Vector3 right = view * Vector3.right, top = view * Vector3.up;
@@ -786,15 +784,13 @@ public class Fx : MonoBehaviour
         Vector3 Base(float w, float by, float up_) { var p = floor + new Vector3(Mathf.Cos(w) * by, up_, Mathf.Sin(w) * by); float z = Vector3.Dot(p - mid, ahead); var off = p - eye; off -= ahead * Vector3.Dot(off, ahead); p += off * (z / deep); if (p.y < .03f) p = eye + (p - eye) * ((.03f - eye.y) / (p.y - eye.y)); return p; }
         // Where the outline of the ball meets the ground, as an angle on the outline and on the ground circle.
         float cut = BallHigh / BallWide, low = cut / top.y, foot = Mathf.Sqrt(1 - cut * cut), meet = Mathf.Asin(Mathf.Min(1, low)), meets = Mathf.Acos(Mathf.Min(1, Mathf.Cos(meet) / foot));
-        if (!filed) { filed = true; for (int k = 0; k < RimPoints; k++) { float u = Mathf.Abs(k / (RimPoints - 1f) * 2 - 1); rim[k] = Mathf.Lerp(1, RimFoot, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.45f, 1, u))); } }
-        if (lit > .02f) { const int n = RimPoints; for (int half = 0; half < 2; half++) { for (int k = 0; k < n; k++) { float u = k / (n - 1f); P(k, half == 0 ? Rim(Mathf.Lerp(-meet, Mathf.PI + meet, u), r * .985f) : Base(Mathf.Lerp(Mathf.PI + meets, Mathf.PI * 2 - meets, u), r * foot * .985f, .03f)); } Blaze.Strip(n, (.026f + .010f * struck) * Mathf.Lerp(.6f, 1, lit), .12f, .12f, 1, own + half * 7, apart, widths: half == 0 ? rim : even); } }
+        if (lit > .02f) { const int n = 44; for (int half = 0; half < 2; half++) { for (int k = 0; k < n; k++) { float u = k / (n - 1f); P(k, half == 0 ? Rim(Mathf.Lerp(-meet, Mathf.PI + meet, u), r * .985f) : Base(Mathf.Lerp(Mathf.PI + meets, Mathf.PI * 2 - meets, u), r * foot * .985f, .03f)); } Blaze.Strip(n, (.020f + .010f * struck) * Mathf.Lerp(.6f, 1, lit), .12f, .12f, 1, own + half * 7, apart, widths: even); } }
         // Flames stand on the upper edge as we see it and lean along it towards the top, so that the circle stays a circle.
-        if (flames && burn > .05f)
+        if (flames && burn > .05f && !Storm.On)          // the closed ball of Storm burns at its outline by itself
             for (int i = 0; i < 15; i++)
             {
-                float odd = Mathf.Repeat(i * .618f + own, 1), w = Mathf.Lerp(.02f, .98f, (i + (odd - .5f) * .85f * (i % 14 == 0 ? 0 : 1)) / 14f) * Mathf.PI; var on = new Vector2(Mathf.Cos(w), Mathf.Sin(w)); if (Under(on, near0) || Under(on, near1)) continue;          // no flames of this rim before another dome
-                float lean = Mathf.Cos(w), tall = (.11f + .30f * odd * odd + .15f * Mathf.PerlinNoise(own + i * 1.7f, Time.time * 3.2f)) * burn, sway = Mathf.Sin(Time.time * 8 + i * 2.1f) * .05f;
-                for (int k = 0; k < 6; k++) { float q = k / 5f; P(k, Rim(w + (lean * .9f * q + sway * q * q) * tall / r, r * .97f + tall * .42f * (q - .12f))); } Thrust.Tongue(6, (.075f + .055f * odd) * (.6f + .4f * burn), i % 3 == 0 ? .90f : i % 3 == 1 ? .66f : .48f, own + i * 3, apart);
+                float w = Mathf.Lerp(.02f, .98f, i / 14f) * Mathf.PI, lean = Mathf.Cos(w), tall = (.20f + .16f * Mathf.PerlinNoise(own + i * 1.7f, Time.time * 3.2f)) * burn, sway = Mathf.Sin(Time.time * 8 + i * 2.1f) * .05f;
+                for (int k = 0; k < 6; k++) { float q = k / 5f; P(k, Rim(w + (lean * .9f * q + sway * q * q) * tall / r, r * .97f + tall * .42f * (q - .12f))); } Thrust.Tongue(6, .105f * (.6f + .4f * burn), i % 3 == 0 ? .90f : i % 3 == 1 ? .66f : .48f, own + i * 3, apart);
             }
     }
 

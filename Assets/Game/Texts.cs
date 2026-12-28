@@ -3,13 +3,13 @@ using UnityEngine;
 
 /// <summary>The numbers and words that rise over the fighters: what is said, for how long, and when it gives way. Where and how it is drawn stands in Print.cs.
 /// The rules call only Number and Say. There are never more than Most at once, all made in advance, so nothing is thrown away in the fight. Everything follows the time of the game: twice as fast at x2, still in the menu.
-/// One colour for one thing, in words, numbers and stars: the colours stand here.</summary>
+/// One colour for one thing in words and stars: the colours stand here. Numbers have no colour of an element (owner, 29 December 2026): damage to an enemy is white, a critical hit orange, healing green, damage to a hero red.</summary>
 public static class Texts
 {
     /// <summary>What a number means. A strike carries its kind (Fighter.Strike.kind); against a hero every usual blow becomes Hurt by itself.</summary>
     public enum Kind { Plain, Critical, Burn, Poison, Holy, Hurt, Heal, Word, Bleed }
 
-    public static readonly Color Dazed = Hex(0xFFF0A8), Fire = Hex(0xFF9440), Venom = Hex(0xA84DF2), Life = Hex(0x7FE59A), Gold = Hex(0xFFD45E), Event = Hex(0x84CBF5), Light = Hex(0xFFEDB3), Red = Hex(0xFF6A5C), White = Hex(0xF6F8FF), Wound = Hex(0xE5486D);
+    public static readonly Color Dazed = Hex(0xFFF0A8), Fire = Hex(0xFF9440), Venom = Hex(0xA84DF2), Life = Hex(0x7FE59A), Gold = Hex(0xFFD45E), Event = Hex(0x84CBF5), Red = Hex(0xFF6A5C), White = Hex(0xF6F8FF), Struck = Hex(0xFF8A1C), Wound = Hex(0xE5486D);
     static Color Hex(int c) => new((c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f);
 
     public const string Stun = "Stun", Burn = "Burn", Poison = "Poison", Block = "Block", Deflect = "Deflect", Evaded = "Evade", Invulnerable = "Invulnerable", Revive = "Revive", Interrupted = "Interrupt", Silence = "Silence", Break = "Defense break";
@@ -50,7 +50,7 @@ public static class Texts
     {
         if (!Numbers || much <= 0 || !who) return;
         if (kind is Kind.Burn or Kind.Poison or Kind.Bleed or Kind.Heal) { Collect(who, much, kind); return; }
-        if (who is Hero) kind = Kind.Hurt; else if (critical && kind == Kind.Plain) kind = Kind.Critical;
+        if (who is Hero) kind = Kind.Hurt; else if (critical) kind = Kind.Critical;
         // Many quick blows on one body: the number that has only just come grows instead.
         foreach (var n in All) if (n.on && n.kind == kind && n.big == critical && n.age < .30f && n.who == who) { int was = n.number; n.sum += much; n.number = Mathf.RoundToInt(n.sum); if (n.number != was) Printed?.Invoke(who, kind, n.number - was, null); return; }
         Rise(who, much, kind, critical);
@@ -73,7 +73,7 @@ public static class Texts
     static int Weighs(string word) => word is Stun or Revive or Invulnerable or Interrupted ? 2 : word is Burn or Poison ? 0 : 1;
     const float Apart = .42f;                         // seconds between two words over one head
     static float Lasts(Kind k) => k switch { Kind.Plain => .75f, Kind.Critical => 1.05f, Kind.Burn or Kind.Poison or Kind.Bleed => 1.1f, Kind.Holy => .9f, Kind.Hurt => .8f, Kind.Heal => 1, _ => 1.15f };
-    static Color Tone(Kind k) => k switch { Kind.Critical => Gold, Kind.Burn => Fire, Kind.Poison => Venom, Kind.Bleed => Wound, Kind.Holy => Light, Kind.Hurt => Red, Kind.Heal => Life, _ => White };
+    static Color Tone(Kind k) => k switch { Kind.Critical => Struck, Kind.Hurt => Red, Kind.Heal => Life, _ => White };
 
     /// <summary>A free one, else the one nearest to its end.</summary>
     static Note Free() { Note best = null; float most = -99; foreach (var n in All) { if (!n.on) return n; if (n.age / n.life > most) { most = n.age / n.life; best = n; } } return best; }

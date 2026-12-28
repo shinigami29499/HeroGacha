@@ -48,3 +48,21 @@ Owner, 29 December 2026: "bad dom. revert to old dom better"; then "how bout u k
 
 - In the game: the dome of plates as in 1.24. The new one stays behind the switch `Storm.On`, which is off.
 - The new one keeps its look and gets a closed sphere: bands of fire round the whole ball down to the ground, the full round outline seen at every moment, a thin clear glow between the bands. Lin and the enemies stay clear, also where domes overlap. Bands with round ends, smoke, burning ground.
+
+## Lin's boxing stance
+
+Owner, 29 December 2026: "bad posture. triangle hand better. bad boxing pose.", with Tyson and Ali to learn from. Shown three stances (`D:/AnimeArt/HeroGacha/work/motion/lin-stance-2026-12-29/lin-stances.png`), the owner picked B, the one after Ali: "i would pick ally".
+
+- **The stance:** tall and light on the balls of her feet, knees soft, half turned to us. The front hand is long and a little lower, the rear fist stands beside the chin, so that her face is free from the front.
+- **The movement:** a light, springy bounce from foot to foot, quick small steps, the front hand never quite still. She stays serious; it is no dance.
+- **When:** standing, stepping and between blows. Punches start from the long front hand; every punch and kick ends in the stance, the free hand at the chin.
+- **Not in the walk and run across the field:** there her arms swing (owner, 28 December 2026: "Walk and run motion of lin shouldnt have her hand raise guard").
+
+## Every body stands straight
+
+Owner, 29 December 2026, for all heroes and enemies: "btw clse from the front and fro the back then stand straight don't till left or right. even in normel . don't ever till model left or right too much".
+
+- **The rule:** seen from the front or the back, hips, chest, neck and head stand one above the other, over the middle of the feet. No bent hip, no trunk hanging to one side, no tilted head.
+- **Limits:** 3 degrees to the side while standing, 8 while walking, running and stepping; hips and shoulders level within the same limits. Turning half sideways stays allowed, bending forward too, but a body that stands half turned shows every degree of bending as a lean to the side, so the stances hardly bend at all.
+- **For a moment only:** kicks, evades, dashes, throws and falls may lean further and then come back to straight.
+- **Check:** `bash Tools/sim/run.sh straight 0 4 mixed 60`.

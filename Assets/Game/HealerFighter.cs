@@ -1,10 +1,10 @@
 using UnityEngine;
 
-/// <summary>The body of Celestia in the fight: her own stance, moves and walk (HealerMoves.cs) with staff, robe and level head (HealerBody.cs). In the air, on the floor and while she stands up she moves like everybody; then the staff only stays in her hand or lies beside her.
+/// <summary>The body of Celestia in the fight: her own stance, moves and walk (HealerMoves.cs) with staff, robe and level head (HealerBody.cs). In the air, on the floor and while she stands up she moves like everybody; the staff stays in her fist all the time.
 /// Any body with a cape is hers.</summary>
 public partial class Fighter
 {
-    HealerBody hers; readonly HealerMoves.Walk gliding = new(); float after, dropped; bool own_;          // after: seconds since her blow landed; dropped: 0 the staff is in her hand .. 1 it lies on the floor; own_: Glide has posed her in this picture
+    HealerBody hers; readonly HealerMoves.Walk gliding = new(); float after, dropped; bool own_;          // after: seconds since her blow landed; dropped: 0 she is up .. 1 she is down, the staff flat in her fist; own_: Glide has posed her in this picture
     /// <summary>For the checks: her own body, null for everybody else; whether she is posed by it now.</summary>
     public HealerBody Hers => hers; public bool Glides => own_;
 
@@ -21,6 +21,7 @@ public partial class Fighter
     /// <summary>One picture of her on her feet. The light leaves, or the staff lands, exactly when the fight says so: her move is played as fast as the blow is.</summary>
     void Glide(float dt)
     {
+        if (mineAt >= Time.frameCount - 1) pose = mine;          // a hit puts the common flinch into the pose, one picture long; she goes on from her own
         var calm = HealerMoves.Stand(beat); var goal = calm; float speed = 14;
         if (move != null)
         {
@@ -30,15 +31,16 @@ public partial class Fighter
         else if (stun > 0) { goal = HealerMoves.Calm[Dizzy ? "lean" : "shrink"]; if (hurting < .13f) speed = 45; }
         else if (current == "win") { goal = Pose.Mix(calm, HealerMoves.Calm["lift"], .75f); speed = 6; }
         var v = poser.Along(Going) * poser.Leg; var next = gliding.Step(goal, stun > 0 ? Vector2.zero : new Vector2(v.x, v.z), poser.Leg, dt);
-        if (dt > 0) pose = speed > 900 ? next : Pose.Mix(pose, next, 1 - Mathf.Exp(-speed * dt)); posed = 1; dropped = 0; poser.Apply(pose, 1, lift); hers.Lay(pose);
+        if (dt > 0) pose = speed > 900 ? next : Pose.Mix(pose, next, 1 - Mathf.Exp(-speed * dt)); posed = 1; dropped = 0; poser.Apply(pose, 1, lift); hers.Lay(pose); mine = pose; mineAt = Time.frameCount;
     }
+    Pose mine; int mineAt = -9;          // her pose in the picture before
 
-    /// <summary>Whatever else has posed her: the staff goes with her hand, and lies beside her when she lies.</summary>
+    /// <summary>Whatever else has posed her: the staff goes with her fist, over with her body and flat on the floor when she lies.</summary>
     void Droop(float dt)
     {
         bool down = Lying && !flying && tumble.Now is not (Tumble.Part.Flies or Tumble.Part.Rises) || tumble.Now == Tumble.Part.Rises && tumble.Time_ < Tumble.Up * .5f; dropped = Mathf.MoveTowards(dropped, down ? 1 : 0, dt * 6);
         var p = Pose.Mix(pose, pose, 0); Transform hips = body.GetBoneTransform(HumanBodyBones.Hips), neck = body.GetBoneTransform(HumanBodyBones.Neck); var spine = (neck.position - hips.position).normalized; var near = poser.East ? Vector3.Cross(Vector3.up, transform.forward) : Vector3.Cross(transform.forward, Vector3.up);
         var along = new Vector3(Vector3.Dot(spine, transform.forward), spine.y, Vector3.Dot(spine, near)); float tips = Mathf.SmoothStep(0, 1, (Vector3.Angle(spine, Vector3.up) - 30) / 25);          // as her body goes over, the staff in her hand goes over with it: it never stands upright beside somebody who lies in the air
-        p.staff = Vector3.Lerp(Vector3.Slerp(new Vector3(.05f, 1, .02f), along, tips), new Vector3(-1, 0, .1f), dropped); p.lying = dropped; p.both = p.hold = 0; hers.Lay(p, false);
+        p.staff = Vector3.Slerp(new Vector3(.05f, 1, .02f), along, tips); p.lying = dropped; p.both = p.hold = 0; hers.Lay(p, false);
     }
 }
