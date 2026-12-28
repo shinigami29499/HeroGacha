@@ -1,0 +1,48 @@
+# The twins: one hero, two bodies
+
+Owner, 29 December 2026, with a picture (`D:\AnimeArt\HeroGacha\work\twins-owner-2026-12-29\first-picture.webp`) and its Flow project (https://flow.google.com/project/5fa40063-4577-402f-a653-5a407045f0f2/edit/a1fb2ba1-8d4b-4488-9202-dc6d98e60cba). Word for word:
+
+> next hero
+> background story, kindred, black is tough, strong but naive. white look pure but cunning
+> black girl will be in front in moe protective
+> background story. representation of yin and yang
+>
+> basically world spirit, life and death. 2 opposite
+>
+> 2 separted model. specicial health bar. 2 half, damge taken on a model reduce it. always walk together
+>
+> supporter class, skill base on current health status. if dark more heal -> stronger defensive buf, if light more heal - stronge attack buff 2 model always go together. black have higher threat then light, light have range , black can only mele and do not move from light .if black down first, light take over change class into mage, otherwise black take over change class into tank . each have new skill set. when in support form , their stat fall into their final stat cate. total heal -> support , each take 50% / defense of light fall into mage, viceversa. threat calculated the same
+>
+> link is the project in flow. see if need change then request some more
+
+## The owner's rules, as understood
+
+- One hero, one place in the team, two bodies that always walk together. One health bar in two halves; a blow takes from the half of the body it hits.
+- **Together:** supporter. Health in all is the supporter's, half each. Everything else follows what each would become: Light has the mage's defense, attack, reach and threat (1000), Dark the knight's (8000). Light fights from afar; Dark only hand to hand and never leaves Light's side.
+- **The skill looks at the two halves:** Dark has more health: a stronger defensive buff; Light has more: a stronger attack buff.
+- **One falls:** the other takes over and changes class, with new skills. Dark falls: Light becomes a mage. Light falls: Dark becomes a tank (our knight).
+- This is an exception to "all heroes of a class share every base stat", by the owner's own newer words.
+
+## Filled in by the coordinator, open to the owner's change
+
+The owner wants no questions (CLAUDE.md, "Free hand"). All numbers are starting values for the simulator.
+
+1. **Skill, together** (rest 10 s): for 6 s the whole team takes less damage or deals more. The leading half decides which; 15 % when they are close, up to 30 % when one has twice the share of the other. Within 5 % of each other: both buffs at 10 %, and the circle closes.
+2. **Ultimate, together:** the circle closes. Both halves are set to their average, then healed by 20 %, and the team gets both buffs at 20 % for 8 s. So the player chooses: let them drift apart for a stronger buff, or bring them back before one falls.
+3. **Passive, together:** Dark stands before Light: a blow at Light from an enemy within Dark's reach is taken by Dark for one third.
+4. **Passive, change:** when one falls, the other cannot be hurt for 1.5 s, pushes back everybody near and takes the full stats of the new class. The share of health stays (30 of 50 becomes 60 % of the new class).
+5. **Light alone, mage:** cunning. Skill: marks up to 3 enemies, the marks break after 2 s for damage. Ultimate: a great circle of white that takes more from whoever has less health.
+6. **Dark alone, knight:** stubborn. Skill: draws all enemies within 6 m to herself for 3 s behind a shield. Ultimate: a black wave that knocks down, and a shield for every hero for what it hit.
+7. **Coming back:** if a skill revives the fallen half, both are together again with half of the health each had left to give. The hero is down only when both are down; then a revive raises both.
+8. **The danger to watch:** with 8000 against 1000 threat Dark would nearly always fall first and the tank would never be seen. Enemies that go for the far ones (assassins, casters) must hit Light. Aim in the simulator: neither form comes in less than one third of the changes.
+9. **Which is life and which is death:** Dark, who protects, is life; Light, pure to look at and cunning, is death. It fits the buffs and turns the usual picture round. The story lead may turn it back if the owner says so.
+10. **Element strip and face card:** half white, half black; both faces in one card, the fallen one grey.
+
+## Look
+
+- **Two grown women.** The first picture reads as two children (large heads, small bodies, baby-doll dresses). Our heroes are adults and never sexualised (CLAUDE.md), and these are spirits as old as the world. Faces, height and build as Lin and Celestia; dresses longer and with more substance.
+- Kept from the picture: silver white and black hair, the ruffled bands and bows, white dress and black dress, the clear water light against the black smoke with embers, Dark in front with her arm out to guard, Light behind her with a finger at a knowing smile.
+- Drawn as `card-art.md` says: Lielle's card sets the drawing, each has her own face, 5:7, a simple ground (here half white, half black, one circle), no small marks.
+- "Kindred" is taken as the bond of two halves. Nothing is copied from the League of Legends character of that name.
+
+**When:** art and story now; rules and bodies after Lielle (1.27).

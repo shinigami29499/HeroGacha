@@ -42,6 +42,8 @@ The owner is away, wants the whole game far better (speed, gameplay, mechanics, 
 
 **For the owner to decide:** `Assets/UnityChan` (142 MB) lies only on this PC, not in Git and not in the game; deleting it cannot be undone.
 
+**Next hero, the twins** (owner, 29 December, 00:38): one hero with two bodies, Light and Dark, life and death; supporter together, mage or knight when one falls. Words, settled rules and look: `Teams/confirmed/twins.md`. Art and story now, rules and bodies after Lielle (1.27). The first picture shows them too young; they are redrawn as grown women.
+
 ## Next step
 
 The owner, 28 December: "tell them to do their job. instead of asking me. u r the coordinator". Rules 3.0: open jobs go to their leads at once and open picks are taken ([WORKING.md](WORKING.md), "Main session").
