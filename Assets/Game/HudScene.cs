@@ -81,6 +81,7 @@ public partial class Hud
     /// <summary>Shows the line that is due, from its first letter.</summary>
     void Line_()
     {
+        if (places.TryGetValue("sceneskip", out var skip) && skip) skip.gameObject.SetActive(beat < said_.Count - 1);          // on the last line nothing is left to skip
         if (beat >= said_.Count) return; var (who, line) = said_[beat]; typed = 0; bool spoken = who != null; panel.gameObject.SetActive(spoken); strip.gameObject.SetActive(!spoken); more.enabled = false;
         if (!spoken) { alone.text = line; typed = line.Length; return; }
         sceneName.text = who; tag_.anchoredPosition = new Vector2(who == "Lin" ? 0 : panel.sizeDelta.x - 520, 0); Letter();

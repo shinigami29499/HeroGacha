@@ -71,6 +71,9 @@ public partial class Hud
     /// <summary>Only for checks: where a button is on the glass.</summary>
     public static Vector2 Where(string name) => one.places.TryGetValue(name, out var r) && r ? (Vector2)r.TransformPoint(r.rect.center) : new Vector2(-1, -1);
 
+    /// <summary>Only for checks: this place is there and shown.</summary>
+    public static bool Seen(string name) => one.places.TryGetValue(name, out var r) && r && r.gameObject.activeInHierarchy;
+
     /// <summary>Only for checks: where a place lies on the glass, in points of the screen from its lower left corner.</summary>
     public static Rect Area(string name) { if (!one.places.TryGetValue(name, out var r) || !r) return default; var c = new Vector3[4]; r.GetWorldCorners(c); return Rect.MinMaxRect(c[0].x, c[0].y, c[2].x, c[2].y); }
     /// <summary>Only for checks: moves the list of this name, 0 its top, 1 its end. Returns how far it can be moved.</summary>

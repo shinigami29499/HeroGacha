@@ -85,7 +85,7 @@ public static class BookCheck
         {
             Frames.Pretend = screen; string s = touch("settings"); yield return Calm(); var offer = Frames.Offered();
             var button = Hud.Area("settingsarea"); log.WriteLine($"settings, {s}: page {Hud.Page}, {offer.Count} frame rates {Say(Hud.Page == "settings" && offer.Count == (screen.Length > 1 ? 4 : 2))}");
-            var names = new List<string> { "setbackarea", "numbers", "words", "shake", "keepon" }; foreach (int rate in offer) names.Add("fps" + rate);
+            var names = new List<string> { "setbackarea", "numbers", "words", "shake", "keepon", "sound", "volume", "vibration" }; foreach (int rate in offer) names.Add("fps" + rate);
             string bad = ""; for (int i = 0; i < names.Count; i++) { var a = Hud.Area(names[i]); if (Mathf.Min(a.width, a.height) < 144 * Hud.Unit - .5f) bad += $" {names[i]} {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0};"; for (int k = i + 1; k < names.Count; k++) if (a.Overlaps(Hud.Area(names[k]))) bad += $" {names[i]} over {names[k]};"; }
             log.WriteLine($"settings, {names.Count} places to touch{bad} {Say(bad == "")}");
             foreach (int rate in offer) { s = touch("fps" + rate); yield return null; log.WriteLine($"settings, {s}: the game draws {Application.targetFrameRate}, kept {Saved.Rate} {Say(Application.targetFrameRate == rate && Saved.Rate == rate)}"); }
@@ -114,17 +114,20 @@ public static class BookCheck
     {
         IEnumerator Calm() { yield return null; for (int i = 0; i < 200 && Hud.Fading; i++) yield return null; for (int i = 0; i < 40; i++) yield return null; }
         string s = touch("pausehome"); yield return Calm(); log.WriteLine($"home, {s}: page {Hud.Page} {Say(Hud.Page == "home")}"); yield return shot("home");
-        var names = new List<string> { "homehero", "homemail", "homemissions", "homenews", "homestory", "homechange", "homesettings", "homeheroes", "hometeam", "homerecruit", "homeitems", "homeshop", "homeplayground", "homeplay" }; if (Hud.Where("homehelp").x >= 0) names.Add("homehelp");
+        var names = new List<string> { "homehero", "homemail", "homenews", "homestory", "homechange", "homesettings", "homeheroes", "hometeam", "homeitems", "homeplayground", "homeplay", "homemissions", "homeshop" }; if (Hud.Drawing) names.Add("homerecruit"); if (Hud.Where("homehelp").x >= 0) names.Add("homehelp");
         string bad = ""; for (int i = 0; i < names.Count; i++) { var a = Hud.Area(names[i]); if (Mathf.Min(a.width, a.height) < 144 * Hud.Unit - .5f) bad += $" {names[i]} {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0};"; if (a.xMin < 0 || a.yMin < 0 || a.xMax > Screen.width + .5f || a.yMax > Screen.height + .5f) bad += $" {names[i]} past the glass;"; for (int k = i + 1; k < names.Count; k++) if (a.Overlaps(Hud.Area(names[k]))) bad += $" {names[i]} over {names[k]};"; }
         log.WriteLine($"home, {names.Count} places to touch{bad} {Say(bad == "")}");
         foreach (var (on, page, back) in new[] { ("homeheroes", "heroes", "back"), ("hometeam", "team", "teamback"), ("homesettings", "settings", "setback"), ("homenews", "news", "newsback"), ("homestory", "legend", "legendback"), ("homemail", "mail", "mailback"), ("homemissions", "missions", "missionsback"), ("homerecruit", "recruit", "recruitback"), ("homeitems", "items", "itemsback"), ("homeshop", "shop", "shopback"), ("homehero", "hero", "") })
         {
+            if (!Hud.Drawing && page == "recruit") { log.WriteLine($"home, no way to {page} {Say(Hud.Where(on).x < 0)}"); continue; }
             s = touch(on); yield return Calm(); log.WriteLine($"home, {s}: page {Hud.Page} {Say(Hud.Page == page)}");
             if (back == "") { Hud.Back(); yield return Calm(); Hud.Back(); } else s = touch(back); yield return Calm(); log.WriteLine($"home, back from {page}: page {Hud.Page} {Say(Hud.Page == "home")}");
         }
         Hud.Open("title"); yield return Calm(); log.WriteLine($"title: page {Hud.Page} {Say(Hud.Page == "title")}"); yield return shot("title");
         s = touch("titlearea"); yield return Calm(); log.WriteLine($"title, {s}: page {Hud.Page} {Say(Hud.Page == "home")}");
         s = touch("homeplay"); yield return Calm(); int chapters = Hud.ChapterState.all; log.WriteLine($"story, {s}: page {Hud.Page}, {chapters} chapters {Say(Hud.Page == "chapters" && chapters > 0)}"); yield return shot("chapters");
+        // A new player has no home screen yet: the first chapter stands in its place, with the first hint at its button.
+        Hud.Tested = false; Hud.Open("home"); yield return Calm(); yield return new WaitForSecondsRealtime(1); log.WriteLine($"a new player: page {Hud.Page}, hint \"{Hud.TipState.words}\" {Say(Hud.Page == "chapter" && Hud.TipState.words != "" && Hud.TipState.inside)}"); yield return shot("first-start"); Hud.Tested = true; Hud.Open("chapters"); yield return Calm();
         // With a new save only the first chapter is open; for the pictures of the others every fight counts as won.
         s = touch("chapter1"); yield return Calm(); log.WriteLine($"story, a locked chapter, {s}: page {Hud.Page} {Say(Hud.Page == "chapters" && !StoryRun.Open(1))}");
         for (int i = 0; i < chapters - 1; i++) Progress.Mark("won", i); Hud.Open("chapters"); yield return Calm();
@@ -156,19 +159,20 @@ public static class BookCheck
         int coins = Progress.Coins, tickets = Progress.Tickets; s = touch("mailclaim"); yield return Calm(); log.WriteLine($"screens, {s}: coins {coins} to {Progress.Coins}, tickets {tickets} to {Progress.Tickets} {Say(Progress.Coins == coins + 500 && Progress.Tickets == tickets + 3 && Progress.Mail[0].taken)}");
         // Missions: the chapters were read a moment ago.
         Hud.Open("missions"); yield return Calm(); Large("missions", "missionsbackarea", "missionshome", "claimonce_first_chapter", "godaily_rounds"); yield return shot("missions");
-        tickets = Progress.Tickets; s = touch("claimonce_first_chapter"); yield return Calm(); log.WriteLine($"screens, {s}: tickets {tickets} to {Progress.Tickets} {Say(Progress.Tickets == tickets + 1)}");
+        coins = Progress.Coins; tickets = Progress.Tickets; s = touch("claimonce_first_chapter"); yield return Calm(); log.WriteLine($"screens, {s}: coins {coins} to {Progress.Coins}, tickets {tickets} to {Progress.Tickets} {Say(Hud.Drawing ? Progress.Tickets == tickets + 1 : Progress.Coins == coins + 200)}");
         s = touch("godaily_raise"); yield return Calm(); bool went = Hud.Page == "heroes"; touch("back"); yield return Calm(); log.WriteLine($"screens, {s}, then back: page {Hud.Page} {Say(went)}");
         // Recruit.
         Hud.Open("recruit"); yield return Calm(); Large("recruit", "recruitbackarea", "recruithome", "recruitdraw"); yield return shot("recruit");
         tickets = Progress.Tickets; s = touch("recruitdraw"); yield return Calm(); log.WriteLine($"screens, {s}: tickets {tickets} to {Progress.Tickets} {Say(Progress.Tickets == tickets - 1)}"); Large("recruit", "recruitdone", "recruitagain"); yield return shot("recruit-drawn");
         s = touch("recruitdone"); yield return Calm(); log.WriteLine($"screens, {s}: the draw is put away {Say(Hud.Where("recruitdraw").x >= 0 && Hud.Page == "recruit")}");
         // Shop.
-        Hud.Open("shop"); yield return Calm(); Large("shop", "shopbackarea", "shophome", "shopgift", "shopbook", "shopticket"); yield return shot("shop");
+        Hud.Open("shop"); yield return Calm(); if (Hud.Drawing) Large("shop", "shopbackarea", "shophome", "shopgift", "shopbook", "shopticket"); else Large("shop", "shopbackarea", "shophome", "shopgift"); yield return shot("shop");
         coins = Progress.Coins; int books = Progress.Books; s = touch("shopgift"); yield return Calm(); log.WriteLine($"screens, {s}: coins {coins} to {Progress.Coins}, books {books} to {Progress.Books} {Say(Progress.Coins == coins + 200 && Progress.Books == books + 1 && !Progress.GiftReady)}");
-        coins = Progress.Coins; books = Progress.Books; s = touch("shopbook"); yield return Calm(); log.WriteLine($"screens, {s}: coins {coins} to {Progress.Coins}, books {books} to {Progress.Books} {Say(Progress.Coins == coins - 300 && Progress.Books == books + 1)}");
+        if (!Hud.Drawing) log.WriteLine($"screens, nothing to buy {Say(!Hud.Seen("shopbook") && !Hud.Seen("shopticket"))}"); else { coins = Progress.Coins; books = Progress.Books; s = touch("shopbook"); yield return Calm(); log.WriteLine($"screens, {s}: coins {coins} to {Progress.Coins}, books {books} to {Progress.Books} {Say(Progress.Coins == coins - 300 && Progress.Books == books + 1)}"); }
         // Items.
-        Hud.Open("items"); yield return Calm(); Large("items", "itemsbackarea", "itemshome", "item0", "item1", "item2", "item3", "item4", "itemgo0"); yield return shot("items");
-        s = touch("item4"); yield return Calm(); Large("items", "itemgo0"); yield return shot("items-shards"); s = touch("itemgo0"); yield return Calm(); went = Hud.Page == "recruit"; touch("recruitbackarea"); yield return Calm(); log.WriteLine($"screens, {s}, to recruit and back: page {Hud.Page} {Say(went && Hud.Page == "items")}");
+        Hud.Open("items"); yield return Calm(); Large("items", "itemsbackarea", "itemshome", "item0", "item1", "itemgo0"); yield return shot("items");
+        if (!Hud.Drawing) { s = touch("item1"); yield return Calm(); Large("items", "itemgo0"); yield return shot("items-books"); s = touch("itemgo0"); yield return Calm(); went = Hud.Page == "chapters"; Hud.Back(); yield return Calm(); log.WriteLine($"screens, {s}, to the story and back: page {Hud.Page} {Say(went && Hud.Page == "items")}"); }
+        else { s = touch("item4"); yield return Calm(); Large("items", "itemgo0"); yield return shot("items-shards"); s = touch("itemgo0"); yield return Calm(); went = Hud.Page == "recruit"; touch("recruitbackarea"); yield return Calm(); log.WriteLine($"screens, {s}, to recruit and back: page {Hud.Page} {Say(went && Hud.Page == "items")}"); }
         // Raising, from the page of a hero.
         Hud.Turn(Job.Warrior); yield return Calm(); Large("hero", "raise"); yield return shot("hero-raise"); s = touch("raise"); yield return Calm(); Large("raise", "raisebackarea", "raisehome", "raisedo"); yield return shot("raise");
         int level = Progress.Level(Job.Warrior); coins = Progress.Coins; s = touch("raisedo"); yield return Calm(); log.WriteLine($"screens, {s}: level {level} to {Progress.Level(Job.Warrior)}, coins {coins} to {Progress.Coins} {Say(Progress.Level(Job.Warrior) == level + 1 && Progress.Coins == coins - Amounts.RaiseCoins * level)}");
@@ -179,14 +183,15 @@ public static class BookCheck
         // Who stands on the home screen.
         Hud.Open("home"); yield return Calm(); s = touch("homechange"); yield return Calm(); Large("home", "standsWarrior", "standsHealer"); yield return shot("home-pick");
         s = touch("standsHealer"); yield return Calm(); log.WriteLine($"screens, {s}: {Progress.HomeHero} stands there {Say(Progress.HomeHero == Job.Healer)}"); yield return shot("home-healer"); Progress.HomeHero = Job.Warrior; Hud.Open("home"); yield return Calm();
-        // A story fight, lost and then won.
+        // A story fight, lost and then won, by a new player: the hints and the second chapter depend on that. Never on the save of the game itself.
+        if (Progress.Folder == null) { log.WriteLine("screens, the story fight: no save of its own WRONG"); yield break; } Progress.Apart(Progress.Folder);
         Hud.Open("home"); yield return Calm(); yield return new WaitForSecondsRealtime(1); var note = Hud.TipState; log.WriteLine($"hint, home: \"{note.words}\", on the glass {Say(note.words != "" && note.inside)}"); yield return shot("hint-home");
         Hud.Open("chapters"); yield return Calm(); touch("chapter0"); yield return Calm(); touch("chapterfight"); yield return Calm(); Large("scene", "sceneskip"); var read = Hud.ScenesRead; float over = Hud.SceneOver();
         log.WriteLine($"scene, before the first fight: page {Hud.Page}, {read.all} scenes, {read.strangers} lines of nobody, the longest line {over:0} past its place {Say(Hud.Page == "scene" && read.all == StoryRun.Chapters && read.strangers == 0 && over <= 0)}");
         yield return new WaitForSecondsRealtime(2); var told = Hud.SceneState; yield return shot("scene-first"); touch("scenenext"); yield return null; yield return null; var next = Hud.SceneState; touch("scenenext"); yield return null; yield return null; bool whole = Hud.SceneState.whole && Hud.SceneState.beat == next.beat;
         log.WriteLine($"scene, a tap: line {told.beat} of {told.all}, then {next.beat}, a tap while it is written shows the whole of it {Say(told.whole && next.beat == told.beat + 1 && !next.whole && whole)}"); yield return new WaitForSecondsRealtime(.6f); yield return shot("scene-second");
         for (int i = 0; i < 40 && Hud.SceneState.beat < Hud.SceneState.all - 1; i++) { touch("scenenext"); yield return null; yield return null; }
-        log.WriteLine($"scene, the last line stands alone {Say(Hud.SceneState.who == "" && Hud.Page == "scene")}"); yield return shot("scene-foe"); s = touch("sceneskip"); yield return Fight();
+        log.WriteLine($"scene, the last line stands alone {Say(Hud.SceneState.who == "" && Hud.Page == "scene")}"); log.WriteLine($"scene, no Skip on the last line {Say(!Hud.Seen("sceneskip"))}"); yield return shot("scene-foe"); s = touch("scenenext"); yield return Fight();
         log.WriteLine($"screens, {s}: a story fight {Say(StoryRun.On && StoryRun.Chapter == 0 && Hud.Page == "" && !Fx.Paused)}");
         yield return new WaitForSecondsRealtime(4); note = Hud.TipState; log.WriteLine($"hint, first fight: \"{note.words}\", on the glass {Say(Hero.Auto || note.words != "" && note.inside)}"); yield return shot("hint-fight");
         Hud.Open("pause"); yield return Calm(); yield return shot("pause-story"); Hud.Open(""); yield return Calm();
@@ -197,7 +202,7 @@ public static class BookCheck
         foreach (int c in new[] { 2, 6, 7 }) { Hud.ShowScene(c, c == 6); yield return Calm(); yield return new WaitForSecondsRealtime(1.5f); yield return shot("scene-chapter" + (c + 1)); }
         Hud.Open("result"); yield return Calm(); s = touch("resultnext"); yield return Calm(); log.WriteLine($"screens, {s}: page {Hud.Page} {Say(Hud.Page == "chapter")}");
         // Home, and the endless fight again for the checks that follow.
-        Hud.Open("home"); yield return Calm(); Arena.Restart(); yield return Fight(); Hud.Open("pause"); yield return Calm();
+        Hud.Open("home"); yield return Calm(); Arena.Restart(); yield return Fight(); log.WriteLine($"screens, the field of the checks again: the endless fight {Say(!StoryRun.On && Hud.Page == "" && Arena.Round == 1)}"); Hud.Open("pause"); yield return Calm();
         log.WriteLine($"screens, every word is written{(Hud.Unsaid == "" ? "" : ": missing " + Hud.Unsaid)} {Say(Hud.Unsaid == "")}");
     }
 

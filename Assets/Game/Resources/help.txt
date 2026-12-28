@@ -6,7 +6,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Starts: when the last round ends
 + Ends: when the last enemy falls
 = Clear every round to win the fight.
-= Round 1 has 6 enemies, and each round adds 2.
+= Each round brings more enemies.
 = Enemies get 12% stronger each round.
 = Round [n:@giantevery] brings a giant.
 = A fallen hero stays down until a skill can [revive:revive] them.
@@ -49,7 +49,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = Goes for your heroes who fight from afar.
 = Among those, takes the one with the least health first.
 = Goes for a knight only when nobody else is left.
-= Appears from round 3.
+= Appears from chapter 2.
 - [safe:Invulnerable] while it dashes.
 ! Put a warrior in column 2 to guard your healer.
 
@@ -60,7 +60,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Moves: runs
 = An enemy that throws stars.
 = Keeps away from your heroes.
-= Appears from round 2.
+= Appears from chapter 2.
 - Throws stars, see Shots.
 ! Nothing special
 
@@ -71,7 +71,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Moves: runs
 = Stands in front and is harder to bring down.
 = Your heroes go for a knight nearby first.
-= Appears from round 3.
+= Appears from chapter 2.
 - Can [block:block] light blows, see Defense.
 ! Nothing special
 
@@ -84,6 +84,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = [n:-@foedefense%] [less:damage taken], like a knight.
 - Nothing can knock it down, and it never uses [block:block].
 - A [stun:stun] still works on it.
+- Gives [n:@giantfirst] training books on the first win, then [n:@giantbooks].
 ! Save your ultimates for it.
 
 # stats Hero numbers
@@ -186,8 +187,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = A ring shows whom it will hit, for [n:@crushwind s].
 = Takes [n:@crushpart%] of full health and [down:knock down].
 = A giant's takes [n:@crushgiant%].
-= [block:Block] and [evade:evade] do not help.
-= [barrier:Barriers] do not help either.
+= [block:Block], [evade:evade] and [barrier:barriers] do not help.
 = Sanctuary halves the damage.
 - Any [ultimate:ultimate] that hits the enemy.
 - It then gets [stun:stun] and takes [n:+@crushmore%] damage for [n:@crushopen s].
@@ -509,6 +509,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = The one enemy a fighter goes for.
 = A knight in search range comes first.
 = After that, the class rule applies, see Classes.
+= Tap an enemy to send your free heroes to it.
 - Assassins do not put knights first.
 ! Nothing special
 

@@ -19,7 +19,7 @@ recruit.again = Draw again
 
 items = Items
 item.coins = Coins
-item.coins.text = Used to level up heroes and to buy training books.
+item.coins.text = Used with training books to level up a hero.
 item.gems = Gems
 item.gems.text = Used to buy recruit tickets.
 item.tickets = Recruit tickets
@@ -58,7 +58,7 @@ mail = Mail
 mail.empty = You have no mail.
 mail.welcome.title = A welcome gift
 mail.welcome.from = The Afterquiet team
-mail.welcome.text = Welcome to Afterquiet. Here are a few things to help you start.
+mail.welcome.text = Welcome to Afterquiet. Here are some coins to help you start.
 
 raise = Level up
 raise.button = Level up
@@ -111,6 +111,20 @@ fight.next = Stronger enemies
 fight.giant = A giant is coming
 fight.last = Last round
 fight.named = {0} is coming
+// The story lead's names of the two giants, by the chapter in whose last round each comes.
+giant.4 = The Eldest
+giant.8 = The Lantern Eater
+fight.passed = {0} of {1} got past
+result.passed = All your lights went out.
+
+rule.1 = Only warriors, and one ultimate is ready.
+rule.2 = New: a giant, and crushing blows.
+rule.3 = New: half of the enemies come from behind.
+rule.4 = New: the Eldest, with wider crushing blows.
+rule.5 = New: large waves of weaker enemies.
+rule.6 = New: if all your lights go out, you lose.
+rule.7 = New: every enemy goes for your healer.
+rule.8 = New: crushing blows feed the Lantern Eater.
 
 update.wait = You can keep playing.
 
@@ -123,7 +137,7 @@ hint.story = Start here. Read a chapter, then win its fight to open the next one
 hint.fight = Your heroes move and attack by themselves. You choose when to use their ultimates.
 hint.ultimate = {0} is ready. Tap it.
 hint.hold = Hold the picture of a skill to read what it does.
-hint.auto = With AUTO on, your heroes use their ultimates by themselves.
+hint.pass = Some enemies walk past you to put out your lights. Tap one to send your heroes to it.
 hint.crush = This enemy is about to strike a crushing blow. Tap {0} to interrupt it.
 hint.level = Open a hero and level them up with coins and training books.
 hint.lost = Level up your heroes, then try again.
@@ -140,3 +154,8 @@ role.Lin = Fights up close, grows stronger with every hit and strikes back after
 role.Celestia = Stays back to heal and protect her allies, weaken enemies and revive the fallen.
 spoken.Lin = Watch your step.\nSmall things live here too.
 spoken.Celestia = Look up with me.\nTomorrow will be kinder, I know it.
+
+settings.frames = Last fight's frame times
+settings.frames.middle = Half under {0} ms
+settings.frames.slow = 95% under {0} ms
+settings.frames.none = Play a fight first

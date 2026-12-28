@@ -3,14 +3,13 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 /// <summary>The eight hints of the first minutes (Design/HINTS.md, words in Resources/screens.txt): a dark note beside the place it speaks of, with an orange frame around that place. Each is shown once in the life of a save, one at a time and one for each opening of a page, never over the middle of the field.
-/// It catches no finger: the tap that closes it still does what it was meant to do. In the fight it goes by itself.</summary>
+/// It catches no finger: the tap that closes it still does what it was meant to do. In the fight it goes by itself; only for the first crushing blow the fight stands still until the tap, because that is too quick to be read.</summary>
 public partial class Hud
 {
-    enum Tip { Story, Fight, Ultimate, Hold, Auto, Lost, Level, Mark }          // in the order in which they come first when two are due; the numbers are saved
-    static readonly string[] TipKeys = { "hint.story", "hint.fight", "hint.ultimate", "hint.hold", "hint.auto", "hint.lost", "hint.level", "hint.mark" };
-    const float TipStays = 6.5f, TipWide = 620;          // seconds in the fight
-    static int greats;          // ultimates the player has tapped since the game was started
-    Canvas tips; RectTransform tipAt, tipFrame; CanvasGroup tipFade; Text tipText; Tip? tip; string tipPage = "", tipPlace; float tipSince, tipAsk; bool tipHad, tipGoes; string marked;          // marked: the first tile of the home screen on which something waits
+    enum Tip { Story, Fight, Ultimate, Hold, Auto, Lost, Level, Mark, Crush, Pass }          // the numbers are saved, so a new one goes to the end; Auto is not shown any more
+    static readonly string[] TipKeys = { "hint.story", "hint.fight", "hint.ultimate", "hint.hold", "", "hint.lost", "hint.level", "hint.mark", "hint.crush", "hint.pass" };
+    const float TipStays = 6.5f, HoldsAtMost = 20, TipWide = 620;          // seconds in the fight; seconds the fight waits for a tap
+    Canvas tips; RectTransform tipAt, tipFrame; CanvasGroup tipFade; Text tipText; Tip? tip; string tipPage = "", tipPlace; float tipSince, tipAsk; bool tipHad, tipGoes, tipHolds; string marked;          // tipHolds: the fight stands still for the hint; marked: the first tile of the home screen on which something waits
 
     static bool Seen_(Tip t) => Progress.Listed("hints", (int)t);
     static void Had(Tip t) { if (!Seen_(t)) Progress.Mark("hints", (int)t); }
@@ -24,29 +23,40 @@ public partial class Hud
             if (!Progress.Listed("fought", 0)) return null; bool raised = false; foreach (var j in Everybody()) raised |= Progress.Owns(j) && Progress.Level(j) > 1;
             if (!raised && !Seen_(Tip.Level)) return (Tip.Level, "homeheroes", null); if (marked != null && !Seen_(Tip.Mark)) return (Tip.Mark, marked, null); return null;
         }
+        if (open == "chapter" && Newcomer) return Seen_(Tip.Story) ? null : (Tip.Story, "chapterfight", null);
         if (open == "result") return outcome is { won: false } && !Seen_(Tip.Lost) ? (Tip.Lost, "resultheroes", null) : null;
+        // Chapter 6: the first enemy who gets as far as the heroes and walks on. Whoever has pointed at an enemy before knows it already.
+        if (open == "" && !Seen_(Tip.Pass) && StoryRun.On && Arena.Fighting)
+        {
+            if (Hero.Wanted) Had(Tip.Pass); else if (Trial.Now.through > 0) foreach (var f in Fighter.All) if (f is Foe { Alive: true, Passer: true } && f.transform.position.x < Hero.One.transform.position.x + 1) return (Tip.Pass, "passed", null);
+        }
         if (open != "" || !StoryRun.On || Hero.Auto || !Arena.Fighting || Time.unscaledTime - Arena.Began < 2.2f || blocks.Count == 0) return null;
+        if (!Seen_(Tip.Crush) && Foe.Crusher is { } c && c.Crushing is >= 0 and < .6f) for (int i = 0; i < blocks.Count; i++) if (blocks[i].who && Stops(blocks[i].who, c)) return (Tip.Crush, "great" + i, blocks[i].who.Kit.Ultimate.name);
         if (!StoryRun.Won(0))
         {
             if (Arena.Round == 1 && !Seen_(Tip.Fight)) return (Tip.Fight, "row", null);
             if (!Seen_(Tip.Ultimate)) for (int i = 0; i < blocks.Count; i++) if (blocks[i].who && blocks[i].who.Ready) return (Tip.Ultimate, "great" + i, blocks[i].who.Kit.Ultimate.name);
             if (Arena.Round == 2 && !Seen_(Tip.Hold)) for (int i = 0; i < blocks.Count; i++) if (blocks[i].who == Hero.One) return (Tip.Hold, "skill" + i, null);
         }
-        return greats >= 3 && !Seen_(Tip.Auto) ? (Tip.Auto, "auto", null) : null;
+        return null;
     }
 
+    /// <summary>This hero could stop the blow now: the ultimate is full, hits enemies (Celestia's does not) and gets there.</summary>
+    static bool Stops(Hero h, Foe c) { var way = c.transform.position - h.transform.position; way.y = 0; return h.Ready && h.job != Job.Healer && way.magnitude < 7; }
+
     /// <summary>The player has tapped the picture of an ultimate.</summary>
-    static void Greatly(Hero h) { if (!h.Alive) return; if (h.Ready && StoryRun.On) { greats++; Had(Tip.Ultimate); } h.Ask(); }
+    static void Greatly(Hero h) { if (!h.Alive) return; if (h.Ready && StoryRun.On) Had(Tip.Ultimate); h.Ask(); }
 
     void Tips()
     {
         if (Playground.On) return; if (open != tipPage) { tipPage = open; tipHad = false; tipAsk = .3f; if (tip != null) tipGoes = true; }
         if (tip == null)
         {
-            if ((tipAsk -= Time.unscaledDeltaTime) > 0 || Fading) return; tipAsk = .3f; if (Hero.Auto && StoryRun.On && !Seen_(Tip.Auto)) Had(Tip.Auto); if (tipHad && open != "" || Due_() is not { } due) return;
-            Had(due.tip); tip = due.tip; tipPlace = due.place; tipSince = 0; tipHad = true; tipGoes = false; ShowTip(due.with == null ? Said(TipKeys[(int)due.tip]) : Said(TipKeys[(int)due.tip], due.with)); return;
+            if ((tipAsk -= Time.unscaledDeltaTime) > 0 || Fading) return; tipAsk = .3f; if (tipHad && open != "" || Due_() is not { } due) return;
+            Had(due.tip); tip = due.tip; tipPlace = due.place; tipSince = 0; tipHad = true; tipGoes = false; ShowTip(due.with == null ? Said(TipKeys[(int)due.tip]) : Said(TipKeys[(int)due.tip], due.with)); if (due.tip == Tip.Crush) tipHolds = Fx.Paused = true; return;
         }
-        bool there = places.TryGetValue(tipPlace, out var at) && at && at.gameObject.activeInHierarchy; tipSince += Time.unscaledDeltaTime; if (!there || Tapped() && tipSince > .15f || open == "" && tipSince > TipStays) tipGoes = true;
+        bool there = places.TryGetValue(tipPlace, out var at) && at && at.gameObject.activeInHierarchy; tipSince += Time.unscaledDeltaTime; if (!there || Tapped() && tipSince > .15f || open == "" && tipSince > (tipHolds ? HoldsAtMost : TipStays)) tipGoes = true;
+        if (tipGoes && tipHolds) { tipHolds = false; if (open == "") Fx.Paused = false; }          // a page that was opened meanwhile holds the fight itself
         tipFade.alpha = Mathf.MoveTowards(tipFade.alpha, tipGoes ? 0 : 1, Tick * 6); if (tipGoes && tipFade.alpha <= 0) { tip = null; tips.gameObject.SetActive(false); }
     }
 

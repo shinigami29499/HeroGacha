@@ -23,6 +23,8 @@ public partial class Hud
         if (!written.TryGetValue(key, out var words)) { unsaid.Add(key); words = key; }
         return with.Length == 0 ? words : string.Format(words, with);
     }
+    /// <summary>There are words for this key.</summary>
+    static bool Has(string key) { if (written == null) Said("level"); return written.ContainsKey(key); }
     /// <summary>Only for checks: the keys that were asked for and have no words.</summary>
     public static string Unsaid => string.Join(" ", unsaid);
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Unwritten() { written = null; unsaid.Clear(); }
@@ -32,6 +34,11 @@ public partial class Hud
     static readonly string[] Worths = { "coin", "gem", "ticket", "book" };          // in the order of Reward.Of
     static readonly Color[] WorthTones = { new(.86f, .60f, .10f), new(.55f, .34f, .84f), new(.16f, .47f, .77f), new(.18f, .62f, .35f) };
     static readonly string[] WorthKeys = { "item.coins", "item.gems", "item.tickets", "item.books" };
+    /// <summary>Recruiting and the gem shop are open (Amounts.Recruiting). Until then no way leads there; the pages themselves stay and are checked.</summary>
+    public static bool Drawing => Amounts.Recruiting;
+    /// <summary>What the player can do something with today. The rest is saved but not shown.</summary>
+    static readonly Reward.Of[] Useful = Drawing ? new[] { Reward.Of.Coins, Reward.Of.Gems, Reward.Of.Tickets, Reward.Of.Books } : new[] { Reward.Of.Coins, Reward.Of.Books };
+    static List<Reward> Given(IReadOnlyList<Reward> all) { var list = new List<Reward>(); foreach (var r in all) if (Array.IndexOf(Useful, r.what) >= 0) list.Add(r); return list; }
     static int Owned(Reward.Of what) => what switch { Reward.Of.Coins => Progress.Coins, Reward.Of.Gems => Progress.Gems, Reward.Of.Tickets => Progress.Tickets, _ => Progress.Books };
     static string Amount(int n) => n.ToString("#,0", CultureInfo.InvariantCulture);
     Slab Worth(Transform on, float x, float y, float s, Reward.Of what) => MenuSign(At(on, x, y, s, s), Worths[(int)what], WorthTones[(int)what]);
