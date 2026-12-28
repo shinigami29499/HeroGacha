@@ -52,7 +52,7 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | done | Interface | `21d9b6a`: passed, 0 `WRONG`, ships as 1.8 | yes |
 | done | Design | `2b0a5e3` (Lin shoulders): passed; ships with the interface mend as 1.9 (`build` once after the join) | yes |
 | done | Interface | `5d69e45`: passed (one `WRONG`, a fault of the check), shipped in 1.9 | yes |
-| now | Fight | `claude/film-paces` `f54aa83`: one film run, about 5 minutes, "before" films, nothing to ship | no |
+| now | Fight | `f54aa83` "before" films, then the same films and one `touch` of `claude/fight-lead` `2ce28de`, about 20 minutes; stops after the running step if another team needs the window | no |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
 
