@@ -15,7 +15,8 @@ public partial class Hud
 
     void Weigh(float dt)
     {
-        float team = Arena.TeamHealth, foes = Arena.FoeHealth, goal = team + foes > 0 ? team / (team + foes) : stands; stands = Mathf.Lerp(stands, goal, 1 - Mathf.Exp(-6 * dt)); if (Mathf.Abs(goal - stands) < .002f) stands = goal;
+        float team = Arena.TeamHealth, foes = Arena.FoeHealth, goal = Arena.Fighting && team + foes > 0 ? team / (team + foes) : stands;          // between rounds it stays where the last one ended: the enemies count as whole again then
+        stands = Mathf.Lerp(stands, goal, 1 - Mathf.Exp(-6 * dt)); if (Mathf.Abs(goal - stands) < .002f) stands = goal;
         if (Mathf.Abs(stands - drawnAt) < .002f) return; drawnAt = stands; ours.Fill = stands; meet.anchoredPosition = new Vector2(stands * BalanceW - 3, meet.anchoredPosition.y);          // nothing moves while nothing changes
     }
 
