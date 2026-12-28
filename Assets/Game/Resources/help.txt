@@ -306,21 +306,17 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 ## Push back | leap
 = Moved back, still standing.
 - [on:From:] blows, the Fire Dome, a stopped dash
+- [on:With a knockdown:] heavy blows, Sanctuary, Unbroken Vow, Dragon Flame
 ! Use Sanctuary to hold heroes in place.
 
 ## Knockdown | taunt
 = Thrown to the ground, unable to act until up again.
-- [on:From:] heavy blows, lightning, Dragon Flame
+- [on:From:] heavy blows, lightning, Sanctuary, Unbroken Vow, Dragon Flame
 - [on:While down:] still takes damage, blows do not move it
 - [on:If stunned:] stays down until the [stun:stun] ends
 - [on:After it:] plain blows cannot knock down for a moment
 - [on:Giants:] stay standing
 ! Use Sanctuary to keep heroes on their feet.
-
-## Knock away | fangs
-= [push:Push back] and [down:knockdown] together.
-- [on:From:] heavy blows, Sanctuary, Unbroken Vow, Dragon Flame
-! Use Sanctuary to knock enemies off your support.
 
 ## Two immunities | lock
 = One against being moved, one against [stun:stun].
