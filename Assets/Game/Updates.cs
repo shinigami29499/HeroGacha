@@ -58,7 +58,7 @@ public class Updates : MonoBehaviour
     {
         Step.Offer => Mega(size) + " MB",
         Step.Loading => $"{Mega(loaded)} of {Mega(size)} MB",
-        Step.Ready => asked ? "Allow installs for Hero Gacha" : "Ready",
+        Step.Ready => asked ? "Allow installs for Afterquiet" : "Ready",
         Step.Failed => trouble switch { "space" => "Not enough space", "invalid" => "The file is damaged", _ => "No connection" },
         _ => "",
     };

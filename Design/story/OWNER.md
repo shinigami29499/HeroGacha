@@ -18,7 +18,8 @@ Celetia. Golden child, from young age always bring luck and happy. Always hellpi
 Now cook some shit bro.
 ```
 
-## Answers added later
+## Answers and words added later
 
 - To who is killed when Lin's power wakes, and whether it was her own power (28 December 2026): "1. Yes. Her firre burned down her house, all the village turn their back on her"
 - To whether the world was quiet for thousands of years (28 December 2026): "2. Yes. World was quite and peaful until 100years ago."
+- Of Celestia, said of her card (28 December 2026): "celes tia is represnet of hope. she should look up in her pose card"
