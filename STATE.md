@@ -44,10 +44,10 @@ Tiers and who gets which: [WORKING.md](WORKING.md), "Agent budget". Checked on 2
 | Team | Session | Branch (base) | State |
 | --- | --- | --- | --- |
 | Main | orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5 | `main` (main folder) | divides the work, keeps the notes |
-| Fight | orca_session_id:89cba57f-d86f-4a27-baac-6b48d1243251 | `claude/fight-lead-2` | fresh lead (handoff `c51bf2a`), no task open |
-| Interface | orca_session_id:b41847e2-bfb5-47ca-a371-837138d42bd8 | `claude/interface-lead-2` | fresh lead (handoff `bcdbe8d`), no task open |
-| Design | orca_session_id:45518e5c-5a75-43e3-82ed-96650d40f5ce | `claude/design-lead-2` | fresh lead (handoff `ea2eac1`); waits for the owner's yes on Celestia, then judges the kicks |
-| Release | orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae | `claude/release-lead-2` | fresh lead |
+| Fight | orca_session_id:89cba57f-d86f-4a27-baac-6b48d1243251 | `claude/fight-lead-2` | kicks, block, Fire Dome, light done (`4befdba`), with release; critical hits now |
+| Interface | orca_session_id:b41847e2-bfb5-47ca-a371-837138d42bd8 | `claude/interface-lead-2` | help layout A built; pinch and no leading a hero; playground waits for the pick |
+| Design | orca_session_id:45518e5c-5a75-43e3-82ed-96650d40f5ce | `claude/design-lead-2` | card videos and the new hero's card; Celestia's model waits for a yes |
+| Release | orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae | `claude/release-lead-2` | 1.16 waits for the heavy lock |
 
 Workspaces: `C:/Users/hangu/orca/workspaces/HeroGacha/`. Older lead sessions (Orca `194897b1`, `385643b8`, `8fefd2d2`, `461d3576`, and those of the Claude app) are retired: give them nothing.
 
@@ -55,6 +55,12 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- 28 December: new hero. "From this. U can check our flow, it lie somewhere, cook a new hero following our model art style. Assasin, 1 rapier / Personality, cunning, always smile but have dark personality, betrayal. Water type / Gen art card first no need to animated. We will animated wehn all is good, but this does not block u from putting it ingame". Design lead: still card first, a clearly adult hero in our proportions (the reference picture is chibi), `D:\AnimeArt\HeroGacha\rapier\ref\owner-ref.jpg`. Nothing of the kit is guessed. Waiting for the owner: name, two basic attacks, skill, ultimate, two passives, what water does, movement, anything special for reactions and look.
+- 28 December: "Create new animated video for 2 animated card hero. Expect same art style. Same base art, expect common rule for the ammount of motion in card, expect some wow effect". Design lead: one common motion rule, then a video each for Lin and Celestia; into the game only after a yes. Then "Allow to use credit until hit 100", "Keep 100 left": Flow credits may be spent until 100 are left, never below.
+- 28 December, help book: "Help left col is really bad. Should be more compact"; "2nd layer detail when click on card should expand and show ful detail. Always 1 main card as main detail tske highlight spot"; "Desc need more detailed exaplination"; (picture of a hero card in Warrior) "No need hero specific like this"; "Each help category should define in same format. Csn put n/a or nothing special on detail dont have"; "Help ui and desc need to go learn from pro. Arknight or chaoszero nightmare or epicsevn 7"; then "A" (layout: words explained beside the card). Interface lead: built on `claude/interface-lead-2`, not run in Unity; ships after the fight lead's work.
+- 28 December: "Remove lead a hero function. Pin zoom in out still missing" (pinch is off in the playground, which is a page). Interface lead.
+- 28 December: "Critchance base set to 15% critdame base set to +100% currnet dâmge" (the assassin keeps 25 %). Fight lead.
+- 28 December: "Counter is counter. Does not neccesarry come from evade or block" (its own group and entry). Interface and fight leads.
 - 28 December: "Lin block posture is same with combat. She should raise hand to block the attack if it is triggered as default block". Fight lead: a visible block when it triggers, lower than the old raised pose removed this morning; guard, walk and run stay.
 - 28 December: "Demo ui is good but then button to select under the tab is extremtly bad. Also pose contain too much". Interface lead: drawing of new buttons and a shorter Pose list first.
 - 28 December: "Fix light source. Fire and holy beam is light source. Them before tint by battle ground color is bad. Plz fix this". Fight lead: fire and holy light keep their own colour on any ground.
@@ -112,6 +118,10 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Waiting for the owner
 
+- The new water assassin: the answers listed in the wish above.
+- Playground buttons: A (recommended), B or C, and may Launch stay (`D:\AnimeArt\HeroGacha\interface\pictures\playground-buttons-choices.png`).
+- Attack 2 is punch, low kick, side kick: does the owner want the spinning kick back? Films: `D:\AnimeArt\HeroGacha\work\fight-turn-2026-12-28\films`.
+- Sign in to Google in the open Orca tab, if Nano Banana and the video model are wanted (the `nanobanana` tool answers "API key not valid"; drafts are made with the free local model).
 - The open points are listed under "Next step".
 - Fire effects: the cyclone that waited for a yes was removed with Lin's dome work, so the wish needs a new first effect (fight lead).
 
@@ -128,5 +138,5 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 - The general form of these working rules lies in `E:\Project\agent-workflow`, public: https://github.com/shinigami29499/agent-workflow. **Rules in step with its CHANGELOG.md version 2.0** (`ce554a7`). `gh` is signed in on this PC.
 - Backup of the signing key, the address and `Assets/Moves`: `I:\My Drive\HeroGacha private`, 42 files compared on 27 December. A new PC: `RECOVERY.md`.
 - Uncommitted in the main folder and not ours to commit: `Fight.unity`, `Arena.asset`, two `loop.mp4.meta`, `ProjectSettings`, `Packages` (written by Unity and the owner's AI assistant package), `CLAUDE_GLOBAL.md`, `SESSIONS_HANDOVER.md` (older handover, replaced by this file). `AGENTS.md` is in Git now and only points to these rules; the older agent files with their own process were moved to `D:\AnimeArt\HeroGacha\work\old-agent-files\`.
-- Google Flow of the owner: Lin https://flow.google.com/project/b0e369c4-da02-4686-861a-f22f0532fd7b, Celestia https://flow.google.com/project/c134984d-1c1c-4865-9231-81080d6e3440. 245 credits left; using them needs the owner's yes.
+- Google Flow of the owner: Lin https://flow.google.com/project/b0e369c4-da02-4686-861a-f22f0532fd7b, Celestia https://flow.google.com/project/c134984d-1c1c-4865-9231-81080d6e3440. 245 credits on 27 December; yes given on 28 December: spend until 100 are left.
 - Do not touch: the old cloudflared service of this PC, existing DNS records, ShinigaCim, the signing key.

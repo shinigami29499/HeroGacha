@@ -50,11 +50,12 @@ Never commit or throw away what lies uncommitted in the main folder: `Assets/Sce
 
 ## Versions of 28 December
 
+- 1.16 (build 16): fight `4befdba` (new kicks and flying knee, block forearms, Fire Dome, own colour of fire and holy light), in the Drive and on the download route. `main` pushed. Check: `refresh`, `build`, one `demo` with 0 `WRONG` and no errors, one picture looked at. Not tried on a phone. Seen once in five runs, cause not found: `dash to a blow` `WRONG`.
 - 1.15 (build 15): design `16b16a5` (Lin's rounder chin, face mesh only), in the Drive and on the download route. `main` pushed. Check: `refresh`, `build`, one `demo` with 0 `WRONG` and no errors, one picture looked at. Not tried on a phone.
 - 1.14 (build 14): fight `c51bf2a` (two-finger zoom, Lin's guard) and interface `3710598` (help lines), in the Drive and on the download route. `main` pushed. Check of the join: `refresh`, one `demo` without errors, `touch buttons and menus` 0 `WRONG`, two help entries looked at. Not tried on a phone, nor two real fingers.
 - 1.13 (build 13) with `e485295` (hair in a Burst job; the APK holds `lib_burst_generated.so` for ARM64), in the Drive and on the download route. `main` pushed. Not tried on a phone. Check of the join: `refresh`, one `demo` with 0 errors, one picture looked at.
 - 1.4 to 1.12: what each holds is in its patch notes (`notes.txt`) and the queue below.
-- Window: free. The lock is free, Unity closed.
+- Window: interface with the fight (one shared turn).
 
 ## Queue of the Unity window (latest)
 
@@ -66,6 +67,9 @@ Never commit or throw away what lies uncommitted in the main folder: `Assets/Sce
 | done | Fight | hair job check: the proof holds; READY `e485295`, shipped in 1.13 | yes |
 | done | Fight | zoom and guard: READY `50db466` (`c51bf2a`), shipped in 1.14 | yes |
 | done | Design | `453b2bd` (Lin's rounder chin): `build`, `faces`, `bones front`, one `demo`, `build` again on `main`: passed, shipped in 1.15 | yes |
+| done | Fight | `claude/fight-lead-2`: kicks, block forearms, Fire Dome, own light colour: `build`, films, checks `react`, `play`, `linc`, `holy`, `words`, one measurement | READY `4befdba`, shipped in 1.16 |
+| now | Interface | `05a5b54` (`claude/interface-lead-2`: no leading a hero, drag and pinch, rebuilt help book), once the fight is in `main` (the help uses its `762cb78`); if the fight takes long, `a595948` alone: `touch camera drag,buttons and menus,playground` | no |
+| with it | Fight | `bf1ac63` (on `4befdba`: critical hits, softer landing, playground check clock): planned in one turn with interface, both need `playground`; waits for fight to name its parts | no |
 
 ## Known WRONG lines (of the last pushed build, 1.12)
 
