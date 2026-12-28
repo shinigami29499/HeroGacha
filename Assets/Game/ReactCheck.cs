@@ -67,11 +67,11 @@ public static class ReactCheck
         bool Free(Ranked r, bool hero) => r && r is { Alive: true, Stunned: false, Safe: false, Carried: false, Firm: false, Dashing: false, Breathes: false, Downed: false } && r is Hero == hero && r is not Hero { Casting: true } and not Hero { Sheltered: true } and not Foe { Giant: true };
         IEnumerator Find(bool hero)
         {
-            // Within the pictures in which it comes to its place it may begin a dash or a guard of its own: then the next one is taken.
-            for (int tries = 0; tries < 12; tries++)
+            // Within the pictures in which it comes to its place it may begin a dash or a guard of its own: wait until that is over, and if it does not end, take another one.
+            Ranked busy = null; for (int tries = 0; tries < 12; tries++)
             {
-                x = null; for (int i = 0; i < 600 && !x; i++) { Nurse(); foreach (var f in Fighter.All) if (f is Ranked r && Judged.It(r) && Free(r, hero)) { x = r; break; } if (!x) yield return null; }
-                if (!x) yield break; x.Put(new Vector3(Mathf.Clamp(x.transform.position.x, -3, 3), 0, .3f)); x.Resist(true, true, 0); for (int i = 0; i < 20; i++) { Nurse(); Room(); yield return null; } way = x.transform.position.x > 0 ? Vector3.left : Vector3.right; if (Free(x, hero)) yield break;
+                x = null; for (int i = 0; i < 600 && !x; i++) { Nurse(); foreach (var f in Fighter.All) if (f is Ranked r && Judged.It(r) && (r != busy || i > 120) && Free(r, hero)) { x = r; break; } if (!x) yield return null; }
+                if (!x) yield break; x.Put(new Vector3(Mathf.Clamp(x.transform.position.x, -3, 3), 0, .3f)); x.Resist(true, true, 0); for (int i = 0; x && (i < 20 || i < 90 && !Free(x, hero)); i++) { Nurse(); Room(); yield return null; } if (!x) continue; way = x.transform.position.x > 0 ? Vector3.left : Vector3.right; if (Free(x, hero)) yield break; busy = x;
             }
             x = null;
         }
