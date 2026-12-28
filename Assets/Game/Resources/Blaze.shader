@@ -92,13 +92,12 @@ Shader "Game/Blaze"
             }
             float4 Fume(float x, float y, float seed, float t, float power)
             {
-                float n1 = Noise(float2(x * 2.0 + seed, y * 2.6 - t * 1.3));
-                float n2 = Noise(float2(x * 4.5 - seed, y * 5.5 - t * 2.1));
-                float bent = x + (Noise(float2(seed + y * 2.2 - t * .9, seed)) - .5) * 1.1;
-                float d = 1 - length(float2(bent * 1.35, (y - .5) * 2.1)) + (n1 * .6 + n2 * .4 - .5) * 1.5;
-                // Dark smoke with a clear shape, a little lighter where the sky meets it, so it is seen on dark ground and on bright ground.
-                float cover = smoothstep(0, .34, d) * (1 - smoothstep(.72, 1, length(float2(x, (y - .5) * 2)))) * .58 * power;
-                return float4(lerp(float3(.022, .017, .020), float3(.150, .128, .130), smoothstep(.25, .85, y + (n1 - .5) * .9 - d * .25)) * cover, cover);
+                // One full puff with a scalloped top and a soft foot. It thins out from below as its strength goes, so a cloud of several has no holes that look like stones.
+                float2 q = float2(x * 1.12, (y - .5) * 2.1); q.x += (Noise(float2(seed + y * 1.6 - t * .5, seed)) - .5) * .35;
+                float n1 = Noise(q * 1.7 + float2(seed, seed * 1.7 - t * .7)), n2 = Noise(q * 3.9 + float2(-seed, -t * 1.1));
+                float d = 1 - length(q) + (n1 * .65 + n2 * .35 - .5) * .75, top = smoothstep(-.7, .5, q.y);
+                float cover = smoothstep(0, lerp(.75, .20, top), d) * (1 - smoothstep(.82, 1, max(abs(x), abs(y * 2 - 1)))) * .50 * power;
+                return float4(lerp(float3(.026, .020, .022), float3(.150, .128, .130), smoothstep(-.35, .75, q.y + (n1 - .5) * 1.3)) * cover, cover);
             }
             half4 frag(V i) : SV_Target
             {

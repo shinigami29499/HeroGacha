@@ -301,10 +301,10 @@ public static class Look
         }
         File.WriteAllText(a[0]+".json",json.Append(']').ToString());Console.WriteLine($"slam: most corner points of threads in one picture {most}");
     }
-    // Her dome that breaks: flames on its edge (the plates are a mesh and are not drawn), then the tongues that fly and the ring that runs out to the reach of the rule (a second ring of dim points at 1.4 m is not drawn).
+    // Her dome that breaks: flames on its edge (the plates are a mesh and are not drawn), then the tongues that fly and the ring that runs out to the reach of the rule (a second ring of dim points at 1.4 m is not drawn). calm: it goes out at the end of its time, nothing bursts. shell.py adds the ball itself.
     static void Domes(string[] a)
     {
-        const int fps=30,frames=132;const float breaks=1.6f;Time.captureFramerate=fps;if(a.Length>2&&a[2]=="side")FollowCam.View=Quaternion.identity;
+        const int fps=30,frames=132;const float breaks=1.6f;bool calm=a.Length>2&&a[2]=="calm";Time.captureFramerate=fps;if(a.Length>2&&a[2]=="side")FollowCam.View=Quaternion.identity;
         using var w=new BinaryWriter(File.Create(a[0]));w.Write(frames);w.Write(fps);Live();Skin();typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Held);
         var json=new System.Text.StringBuilder("[");var most=0;const float fit=.8f,wideBall=1.2f,high=.45f,mark=1.1f,reach=1.4f;
         for(int i=0;i<frames;i++)
@@ -313,8 +313,8 @@ public static class Look
             for(int n=0;n<3;n++){float q=n*2.1f+.4f;var at=new Vector3(Mathf.Cos(q)*1.25f,0,Mathf.Sin(q));Vector3 M(float y,float u=0)=>at+Vector3.right*u+Vector3.up*y;seg.AddRange(new[]{(M(1.02f),M(1.02f),.14f),(M(.55f),M(.84f),.11f),(M(.53f),M(.05f,-.12f),.065f),(M(.53f),M(.05f,.12f),.065f)});}
             seg.AddRange(new[]{(Vector3.up*.95f,Vector3.up*.95f,.14f),(Vector3.up*.45f,Vector3.up*.75f,.11f),(Vector3.up*.45f,new Vector3(-.2f,.05f,0),.065f),(Vector3.up*.45f,new Vector3(.2f,.05f,0),.065f)});
             float s=t-breaks,r=wideBall*fit;var mid=Vector3.up*(high*fit);var view=FollowCam.View;Vector3 right=view*Vector3.right,top=view*Vector3.up;
-            if(s<0)Domefire.Hold(json,Vector3.zero,mark*fit,Mathf.Min(1,t*3.4f),Mathf.Clamp01(1-Mathf.Abs(t-1)*3),true);else if(s<dt)Pyre.Burst(Vector3.up*(.7f*fit),8,.40f*fit);Domefire.Step(dt);if(s<.1f){float burn=Mathf.Clamp01(t*3-.5f)*Mathf.Clamp01(1-s*10);for(int n=0;n<15;n++){float q=Mathf.Lerp(.02f,.98f,n/14f)*Mathf.PI,lean=Mathf.Cos(q),tall=(.28f+.08f*Mathf.Sin(n*1.7f+Time.time*9))*burn,sway=Mathf.Sin(Time.time*8+n*2.1f)*.05f;for(int k=0;k<6;k++){float u=k/5f,ang=q+(lean*.9f*u+sway*u*u)*tall/r;Blaze.P[k]=mid+(right*Mathf.Cos(ang)+top*Mathf.Sin(ang))*(r*.97f+tall*.42f*(u-.12f));}Thrust.Tongue(6, .105f*(.6f+.4f*burn),n%3==0?.90f:n%3==1?.66f:.48f,n*3,0);}}
-            if(s>=0){Thrust.Scatter(mid,r,s/.40f,5);float size=.55f*fit;Thrust.Crown(Vector3.zero,reach-.06f*size,size,s/.56f,7,16,mark*.75f*fit,.2f);}
+            if(s<0)Domefire.Hold(json,Vector3.zero,mark*fit,Mathf.Min(1,t*3.4f),Mathf.Clamp01(1-Mathf.Abs(t-1)*3),true);else if(s<dt&&!calm)Pyre.Burst(Vector3.up*(.7f*fit),8,.40f*fit);Domefire.Step(dt);if(s<.1f){float burn=Mathf.Clamp01(t*3-.5f)*Mathf.Clamp01(1-s*10);for(int n=0;n<15;n++){float odd=Mathf.Repeat(n*.618f+.3f,1),q=Mathf.Lerp(.02f,.98f,(n+(odd-.5f)*.85f*(n%14==0?0:1))/14f)*Mathf.PI,lean=Mathf.Cos(q),tall=(.11f+.30f*odd*odd+.08f+.07f*Mathf.Sin(n*1.7f+Time.time*9))*burn,sway=Mathf.Sin(Time.time*8+n*2.1f)*.05f;for(int k=0;k<6;k++){float u=k/5f,ang=q+(lean*.9f*u+sway*u*u)*tall/r;Blaze.P[k]=mid+(right*Mathf.Cos(ang)+top*Mathf.Sin(ang))*(r*.97f+tall*.42f*(u-.12f));}Thrust.Tongue(6,(.075f+.055f*odd)*(.6f+.4f*burn),n%3==0?.90f:n%3==1?.66f:.48f,n*3,0);}}
+            if(s>=0&&!calm){Thrust.Scatter(mid,r,s/.40f,5);float size=.55f*fit;Thrust.Crown(Vector3.zero,reach-.06f*size,size,s/.56f,7,16,mark*.75f*fit,.2f,ring:false);}
             most=Math.Max(most,Get<List<Vector3>>(typeof(Threads),"v").Count);Sort();Dump(w,typeof(Threads),true);Flare(w,dt);
             json.Append(i>0?",[":"[").Append(string.Join(",",seg.Select(x=>FormattableString.Invariant($"[{x.a.x:0.###},{x.a.y:0.###},{x.a.z:0.###},{x.b.x:0.###},{x.b.y:0.###},{x.b.z:0.###},{x.r:0.###}]")))).Append(']');
         }

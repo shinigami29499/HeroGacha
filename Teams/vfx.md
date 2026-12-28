@@ -18,6 +18,11 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - Joined with Lin's new fire (02:20): the crescent of a kick ends in the ball on her foot and has the colours of `Blaze.shader`; the trail of that foot goes out when the crescent begins (`Flames.Hush`), so one blow has one trace. `run.sh lin 12`, side 2 of `near.py` shows both layers. Film: `D:\AnimeArt\HeroGacha\work\vfx-slash\kick-with-new-fire.mp4`. For Unity: `film lielle` and `film stacks 1,stacks 12`.
 - Kept off the branch for 1.25 (`claude/priceless-euclid-1872bc`) on purpose. Next: the coordinator's word, then a film in Unity, then number 2 (smoke).
 
+## Later, 1.27: the weapons of Evamor are effects (noted 29 December 2026, no work yet)
+
+- Owner: "i want even more spritual weapon. this is too formed." The colours are crossed: white Mor has a black bow of smoke and embers with black arrows; black Evan has a long white sword and a white ring shield of clear light. This replaces the first order (bow of water light, shield and sword of smoke).
+- Order: `Teams/confirmed/twins.md`, "Spirit weapons", on `claude/elastic-antonelli-8d5ed8` (b665045d). The design lead draws them first.
+
 ## Lin's fire: balls, trails, steps, dome (29 December 2026, 01:55), in the 1.25 branch
 
 - Owner's words and what must stay: `Teams/confirmed/game-art.md`. Films (today against new, preview without Unity): `D:\AnimeArt\HeroGacha\work\vfx-lin-fire`, `lin-run-and-strike.mp4` (1, 6, 12 stacks) and `dome.mp4` (its plates are a mesh and are not drawn there).
@@ -27,6 +32,19 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - Picture area over the same 3.2 s, today and new: 1 stack 3.9 and 5.8 m2s, 6 stacks 11.2 and 11.1, 12 stacks 17.7 and 17.6. The dome from start to glow-out: 12.5 m2s new; its old circle alone was about 10 (reckoned, not measured). Only the leader leaves prints, as before.
 - Coordinator, after the films: right; the fire on the fists should read as a ball at 6 and 12 stacks, the figure must stay readable at 12. Done in the preview: rounder ball with a clear edge, one narrow flame on top, trails thinner and shorter while no blow lands. Look at both again in Unity.
 - Not seen in Unity. Film there: `stacks 1`, `stacks 6`, `stacks 12`, `Dome breaks`; then `touch` with `areas,hits,dome,lin`.
+
+## Lin's Fire Dome: a ball of streaming fire (29 December 2026), in the 1.25 branch
+
+- Owner, with a picture (`D:\AnimeArt\HeroGacha\work\dome-owner-2026-12-29\reference.png`, Vefects "Fire Storm Smoke Bomb", to learn from only): "lin can u do bomb like this? if not keep current".
+- `Storm.cs` and `Resources/Firedome.shader`, our own drawing: long slanted bands in clear steps round one smooth ball, dense behind her and at the outline, few and torn before her. Wear: slower, darker, larger holes. A blow: a bright ragged wave from where it hit. By force: torn outwards; at the end of its time: faster, then out. Size, outline, times and rules as before.
+- Switch: `Storm.On` (true). False, or a missing shader, draws the plates of `Dome.shader`. In a film: the word `plates` beside the others.
+- Two draws for each dome instead of three. The cost on the phone is not measured.
+- Film, today beside new, preview without Unity: `D:\AnimeArt\HeroGacha\work\vfx-dome\dome-today-and-new.mp4`. Made with `Tools/look/shell.py`. Not seen in Unity: film `Dome breaks`, `domes` and the same with `plates`, touch `dome,ball`.
+
+## The design lead's view of the films (29 December 2026)
+
+- Done for 1.25 (2c65da9d): hand trails half as wide and a third shorter in a run from 6 stacks, small prints with one stack, smoke as few large puffs, no clean circles at the burst, uneven tongues on the arch.
+- For 1.26, on `claude/vfx-slash`: Lielle's water cooler and greyer (light CFDAE6 to C2DEF0, body 84A2BF to 6F95BD, edge 2D4258, heart white), rapier 0.92 m from the middle of her fist, uneven ripples open in one place; Lin's side kick with the tongues of the low kick, thick at the heel, thin towards the hip, ending in red.
 
 ## Order of work
 

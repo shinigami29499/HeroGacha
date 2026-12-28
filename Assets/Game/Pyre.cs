@@ -203,7 +203,7 @@ public class Pyre : MonoBehaviour
         for (int i = balls.Count - 1; i >= 0; i--)
         {
             var b = balls[i]; b.age += dt; b.at += b.way * dt; b.way *= Mathf.Max(0, 1 - 7 * dt); float u = b.age / b.life;
-            if (u >= 1) { balls.RemoveAt(i); Smoke(b.at, Vector3.up * .45f, b.size * 1.1f, Random.Range(.7f, 1.1f), .15f); continue; }
+            if (u >= 1) { balls.RemoveAt(i); if (i % 3 == 0) Smoke(b.at, Vector3.up * .45f, b.size * 1.7f, Random.Range(.7f, 1.1f), .15f); continue; }          // every third leaves smoke: many small puffs look like stones
             balls[i] = b;
             float size = b.size * (.5f + .5f * (1 - (1 - u) * (1 - u) * (1 - u))) * (1 - .55f * Mathf.InverseLerp(.6f, 1, u));
             Stamp(2, 3, b.at, size, size, new Vector2(.5f, .5f), b.own + u * (b.own > 180 ? 70 : -70), b.own > 180);

@@ -10,7 +10,7 @@ public class Footfire : MonoBehaviour
     static readonly List<Print> all = new(); static Footfire one; static bool smoked;          // smoked: every second print gives off smoke
     const int Most = 24;          // prints at once
     /// <summary>Seconds a print is seen: a larger one burns longer.</summary>
-    static float Lasts(float size) => Mathf.Lerp(1.15f, 1.55f, Mathf.InverseLerp(.85f, 1.35f, size));
+    static float Lasts(float size) => Mathf.Lerp(1.15f, 1.55f, Mathf.InverseLerp(.58f, 1.38f, size));
 
     // The flames from one side to the other: beside the middle, how far behind it the tip leans, how high, half how wide. Metres.
     static readonly float[] beside = { -.085f, 0, .09f }, behind = { .07f, .11f, .08f }, height = { .20f, .33f, .23f }, width = { .050f, .072f, .054f }, ends = { .50f, .78f, .60f };

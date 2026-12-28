@@ -39,7 +39,7 @@ public class Flames : MonoBehaviour
         float dt = Time.deltaTime, near = 1 - FollowCam.Closeup; hush -= dt; var drag = (transform.position - before) * Drag;
         for (int i = 0; i < limbs.Count; i++)
         {
-            var l = limbs[i]; float want = l.bone == striking || l.joint == striking ? Full ? 1 : Mathf.Max(hands, i < 2 ? fists : feet) : i < 2 ? fists : feet; l.heat = Mathf.MoveTowards(l.heat, want * near, dt * (want > l.heat ? 9 : 3.5f)); l.free = Mathf.MoveTowards(l.free, l.bone == striking || l.joint == striking ? 0 : 1, dt * 7); l.size = (l.bone.position - l.joint.position).magnitude / (i < 2 ? Arm : Shin); float life = Ruled ? Mathf.Lerp(.17f, .27f, Lit) * (l.free < .5f ? 1 : .72f) : Lasts(l);
+            var l = limbs[i]; float want = l.bone == striking || l.joint == striking ? Full ? 1 : Mathf.Max(hands, i < 2 ? fists : feet) : i < 2 ? fists : feet; l.heat = Mathf.MoveTowards(l.heat, want * near, dt * (want > l.heat ? 9 : 3.5f)); l.free = Mathf.MoveTowards(l.free, l.bone == striking || l.joint == striking ? 0 : 1, dt * 7); l.size = (l.bone.position - l.joint.position).magnitude / (i < 2 ? Arm : Shin); float life = Ruled ? Mathf.Lerp(.17f, .27f, Lit) * (l.free < .5f ? 1 : i < 2 ? Mathf.Lerp(.72f, .48f, Mathf.InverseLerp(.2f, .5f, Lit)) : .72f) : Lasts(l);
             var at = l.bone.position + (l.bone.position - l.joint.position).normalized * l.reach;
             float burn = Mathf.Lerp(dt, Mathf.Max(dt, Blaze.Real) * 1.6f, l.pull);          // a long one burns out quickly, also in slow motion
             for (int k = l.way.Count - 1; k >= 0; k--) { var (p, age) = l.way[k]; age += burn; if (age > life) l.way.RemoveAt(k); else l.way[k] = (p + drag + Vector3.up * burn * (.55f + 1.1f * age / Life), age); }
@@ -51,7 +51,7 @@ public class Flames : MonoBehaviour
         before = transform.position; var far = transform.position - step; far.y = 0;
         if (far.magnitude > (steps ? .42f : .9f))
         {
-            left = !left; if (steps && near > .9f) { Steps++; Fx.Track(transform.position - far * .25f + Vector3.Cross(far.normalized, Vector3.up) * (left ? .09f : -.09f), Ruled ? Mathf.Lerp(.85f, 1.35f, Lit) : feet > .5f ? 1 : .7f, tone, -far); }
+            left = !left; if (steps && near > .9f) { Steps++; Fx.Track(transform.position - far * .25f + Vector3.Cross(far.normalized, Vector3.up) * (left ? .09f : -.09f), Ruled ? Lit < .5f ? Mathf.Lerp(.58f, 1.02f, Mathf.InverseLerp(.083f, .5f, Lit)) : Mathf.Lerp(1.02f, 1.38f, Lit * 2 - 1) : feet > .5f ? 1 : .7f, tone, -far); }
             step = transform.position;
         }
     }
@@ -135,7 +135,7 @@ public class Flames : MonoBehaviour
             // How far behind the fist the large flames burn: behind the forearm as well. The wide light even stands behind her head.
             float deep = Mathf.Clamp(Vector3.Dot(l.joint.position - l.bone.position, into) + .05f * tall, .7f * R, .18f * tall), past = Mathf.Clamp(Vector3.Dot(mind - at, into) + .17f * tall, 2.5f * R, .6f * tall);
             Pyre.Glow(at + axis * R, 8 * R, 7.5f * R, .42f * on, past); Pyre.Floor(floor, 9 * R, 6 * R, .20f * on);
-            Trail(l, ball * (l.bone == striker || l.joint == striker ? .72f : .54f), own, on, deep);
+            Trail(l, ball * (l.bone == striker || l.joint == striker ? .72f : Mathf.Lerp(.54f, .27f, Mathf.InverseLerp(.2f, .5f, Lit))), own, on, deep);
             float go = Time.time * .55f + own, f = go - Mathf.Floor(go);
             Pyre.Fume(at + axis * (R * (3.6f + 3.6f * f)) + side * (Mathf.Sin(go * 3) * R * 1.1f) - l.vel * (.03f * f), R * (3 + 3 * f), R * (4.2f + 3.8f * f), own + Mathf.Floor(go) % 53 * 3.1f, Mathf.Min(1, f * 5) * (1 - f) * 1.2f * on, deep);
             Swirls(l, R, on);
