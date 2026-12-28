@@ -128,7 +128,7 @@ public abstract partial class Ranked
     {
         if (!Alive || !Arena.Fighting) { knight_ = locked_ = false; inside_ = null; return; }
         bool knight = false; if (Class != Job.Assassin) foreach (var f in All) if (Foe_(f, out var r) && r.Class == Job.Knight && !Shuns_(r) && Open(r) && Away(r) < Search + (knight_ ? Kept : 0)) knight = true;
-        bool locked = false; foreach (var f in All) if (Foe_(f, out var r) && r.Locking == this && !(Class == Job.Assassin && r.Class == Job.Knight)) locked = true;
+        bool locked = false; foreach (var f in All) if (Foe_(f, out var r) && r.Locking == this) locked = true;
         var foe = Against as Ranked; bool left = foe && foe.Alive && foe == inside_ && Away(foe) > Search + Kept;
         if (look_ <= 1 && (knight && !knight_ || locked && !locked_ || left)) look_ = 0;          // above 1 an order or a check holds its choice
         knight_ = knight; locked_ = locked; inside_ = foe && foe.Alive && Away(foe) < (inside_ == foe ? Search + Kept : Search) ? foe : null;
