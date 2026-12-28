@@ -74,13 +74,14 @@ for s in (1, -1):
 for s in (1, -1):
     k = "L" if s > 0 else "R"; w = arm(s)
     def cuff(x, ry, rz, z=1.329, y=.022, n=20): return [Vector((s * x, y + ry * math.cos(a), z + rz * math.sin(a))) for a in np.linspace(0, math.tau, n, False)]
+    # Owner, 28 December 2026: shoulder muscle slightly smaller and rounder.
     # A trained arm: round shoulder muscle that narrows to a point on the upper arm, biceps in front, triceps behind, slim elbow.
     def muscle(x, n=24):
         y0, z0 = .022, float(np.interp(x, [.06, .085, .105, .125, .155], [1.312, 1.318, 1.322, 1.326, 1.329])); hill = lambda mid, wide: math.exp(-((x - mid) / wide) ** 2)
-        ry = float(np.interp(x, [.06, .085, .105, .125, .155, .20, .26, .31, .35, .38, .43], [.044, .049, .049, .047, .042, .038, .0355, .0325, .0315, .034, .0335])); rz = ry - float(np.interp(x, [.06, .105, .155, .3], [.004, .002, .001, .001])); ring = []
+        ry = float(np.interp(x, [.06, .085, .105, .125, .155, .20, .26, .31, .35, .38, .43], [.042, .0455, .046, .0448, .041, .038, .0355, .0325, .0315, .034, .0335])); rz = ry - float(np.interp(x, [.06, .105, .155, .3], [.004, .002, .001, .001])); ring = []
         for a in np.linspace(0, math.tau, n, False):
             back, up = math.cos(a), math.sin(a)
-            r = .0165 * hill(.142, .036) * (.42 + .58 * max(0, up)) + .0095 * hill(.272, .040) * max(0, -back) ** 1.3 + .0095 * hill(.252, .046) * max(0, back * .8 - up * .35) - .0028 * hill(.200, .014) * (1 - .4 * max(0, -up))
+            r = .0125 * hill(.138, .044) * (.58 + .42 * max(0, up)) + .0095 * hill(.272, .040) * max(0, -back) ** 1.3 + .0095 * hill(.252, .046) * max(0, back * .8 - up * .35) - .0028 * hill(.200, .014) * (1 - .4 * max(0, -up))
             ring.append(Vector((s * x, y0 + (ry + r) * back, z0 + (rz + r) * up)))
         return ring
     loft([muscle(x) for x in (.060, .078, .092, .105, .118, .131, .144, .157, .170, .183, .196, .209, .224, .240, .256, .272, .288, .304, .320, .336, .352, .368, .385, .43)], "skin", w, "SKIN")
