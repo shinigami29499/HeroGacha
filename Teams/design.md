@@ -1,8 +1,8 @@
 # Design team (lead note)
 
-Held by: orca_session_id:048a749e-9539-4ffd-b560-b759a7e164bd, since 28 December 2026, from orca_session_id:385643b8-cb76-454d-81ce-ba9746e3a5b9
+Held by: orca_session_id:45518e5c-5a75-43e3-82ed-96650d40f5ce, since 28 December 2026, from orca_session_id:048a749e-9539-4ffd-b560-b759a7e164bd (retired: long history)
 
-Lead: "HG design lead", branch `claude/design-lead`, folder `C:/Users/hangu/orca/workspaces/HeroGacha/HG-design-lead`. Area: card and character art, 3D models, their moves and cloth. Write Celestia in prose; file, folder, session and code names stay. Picking up: read this, WORKING.md (Teams, designer) and `D:/AnimeArt/HeroGacha/README.md`.
+Lead: "Orca · HG design lead", branch `claude/design-lead-2`, folder `C:/Users/hangu/orca/workspaces/HeroGacha/Orca-HG-design-lead`. Area: card and character art, 3D models, their moves and cloth. Write Celestia in prose; file, folder, session and code names stay. Picking up: read this, WORKING.md (Teams, designer) and `D:/AnimeArt/HeroGacha/README.md`.
 
 ## Open tasks
 
@@ -15,6 +15,7 @@ Lead: "HG design lead", branch `claude/design-lead`, folder `C:/Users/hangu/orca
 | Lin's lower guard, no raised block pose, common walk and run, gait per speed, weird hands when down (owner, 28 December) | done; out in 1.10, the lying hand with the fight's next build | `claude/fight-lead` | - | poses, `Design/MOTION.md`, `Design/BOXING.md` done; fight's films passed the lead's review, the raised hand while lying mended (`69b2074`, picture `D:/AnimeArt/HeroGacha/work/lin-posture/lying-hand-5ed3ff5.jpg`). Films before and after: `before-now-side.mp4`, `before-now-game.mp4` there |
 | Boxing study, then mend Lin's poses (owner: "Lin posture in some move is bad. Plz go study some boxing motion then apply") | done (worker closed) | `main` | - | out in 1.6. Study and fault table: `Design/BOXING.md`. Before and after: `D:\AnimeArt\HeroGacha\work\lin-posture\boxing-study\before-after.mp4` and `before-after-hits.png`; the owner has not judged it |
 | Block stance look (owner: "Mele char that csn block should have block stance ... lin walk with two arm raise"; the fight lead is in charge of the wish) | done for Lin | `claude/fight-lead` | - | look passed the lead's picture review on `30f4297` (28 December): both arms up before the face, standing and on the run, both facings. READY is with the release lead, films shown to the owner: `D:\AnimeArt\HeroGacha\work\lin-attacks\unity-30f4297`. Knight's stance not filmed. Enemy warriors bend up to 32 degrees at the back over a run (Lin 27), left so |
+| Judge the look of Lin's new kicks, flying knee and motion in the air (owner, 28 December; `D:/AnimeArt/HeroGacha/work/briefs/lin-kicks-knee-air.md`; the fight lead is in charge) | lead | fight lead's branch | - | waiting for the fight lead's films or pictures |
 
 Start no second worker for a task that has one.
 
