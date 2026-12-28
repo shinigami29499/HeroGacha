@@ -27,7 +27,7 @@ public class HealerBody
     int holds; Vector3 inHand; Quaternion turnHand; bool put;
     /// <summary>For the checks, measured on the staff as it is drawn: metres between the shaft and the palm that holds it, and the second one while both hold it; how far it is tipped from upright, degrees; how far she lies with it, 0 to 1.</summary>
     public float Grasp { get { if (!staff || !put) return 0; return Off_(holds); } }
-    public bool Both => staff && put && both_ > .99f; public float Gap => Both ? Off_(1 - holds) : 0;
+    public int Holder => holds; public bool Both => staff && put && both_ > .99f; public float Gap => Both ? Off_(1 - holds) : 0;
     public float Tipped => staff ? Vector3.Angle(Way, Vector3.up) : 0; public float Lies => lies;
     /// <summary>Only while a check looks: the worst of the hand that carries it and of the second one since Watch, how many pictures there were with the second one on it, how many of them over 2 cm, and when the worst was.</summary>
     public static float Worst, Second, When; public static int Pictures, Loose; public static bool Watched;
@@ -57,13 +57,23 @@ public class HealerBody
     {
         int i = holds; float scale = hand[0].lossyScale.x / handScale; var up = Vector3.up; var along = Vector3.ProjectOnPlane(head.position - hips.position, up); along = along.magnitude > .05f ? along.normalized : -root.forward; var across = Vector3.Cross(up, along);
         if (aside == 0) { var front = chest.rotation * Quaternion.Inverse(root.rotation * chestRest) * root.forward; aside = Vector3.Dot((upper[i].position - upper[1 - i].position) / Mathf.Max(.01f, Vector3.Distance(upper[0].position, upper[1].position)) + front * .5f, across) >= 0 ? 1 : -1; }          // the side of that arm, or before her when she lies on her side; it stays until she is up
-        var spot = upper[i].position + across * (aside * Beside * scale); spot.y = root.position.y + Above; var was = hand[i].rotation; var from = hand[i].position;
-        for (int k = 0; k < 4; k++) { hand[i].rotation = Grip(i, along) * root.rotation * handRest[i]; Reach(i, hand[i].position + spot - Palm(i)); }
-        var full = Grip(i, along) * root.rotation * handRest[i]; hand[i].rotation = full;
-        if (lies < 1) { Reach(i, Vector3.Lerp(from, hand[i].position, lies)); hand[i].rotation = Quaternion.Slerp(was, full, lies); }
+        // Between standing and lying the staff itself goes from the one place to the other, and the fist with it. Two calls in one picture (Lay, and Keep after everything else) start from the same place.
+        bool again = floorAt == Time.frameCount; if (!again) { hadFist = floorFist; hadWay = floorWay; hadAt = floorAt == Time.frameCount - 1; floorAt = Time.frameCount; fromFist = Palm(i) - upper[i].position; fromWay = hand[i].rotation * turnHand * Quaternion.Inverse(staffRest) * Vector3.forward; }
+        var spot = upper[i].position + across * (aside * Beside * scale); spot.y = root.position.y + Above; spot = Vector3.Lerp(upper[i].position + fromFist, spot, lies); var line = Vector3.Slerp(fromWay, along, lies).normalized;
+        // However she rolls over, the staff does not leap to her other side.
+        float quick = 48 * Time.deltaTime; if (hadAt) { spot = root.position + Vector3.MoveTowards(hadFist, spot - root.position, Step * quick); float turns = Vector3.Angle(hadWay, line); if (turns > Spin * quick) line = Vector3.Slerp(hadWay, line, Spin * quick / turns).normalized; }
+        float slid = Vector3.Dot(hand[i].TransformPoint(inHand) - Palm(i), hand[i].rotation * turnHand * Quaternion.Inverse(staffRest) * Vector3.forward), below = Foot * scale - slid, over = HeadAt * scale + slid;
+        for (int k = 0; k < 5; k++)
+        {
+            float high = Mathf.Max(.02f, (k == 0 ? spot : Palm(i)).y - root.position.y) - .015f, rise = Mathf.Clamp(line.y, -high / over, high / below);          // neither end goes into the floor
+            if (rise != line.y) { var level = new Vector3(line.x, 0, line.z); level = level.sqrMagnitude > 1e-6f ? level.normalized : along; line = level * Mathf.Sqrt(1 - rise * rise) + up * rise; }
+            hand[i].rotation = Grip(i, line) * root.rotation * handRest[i]; if (k < 4) Reach(i, hand[i].position + spot - Palm(i));
+        }
+        floorFist = Palm(i) - root.position; floorWay = line;
         var inFist = hand[i].rotation * turnHand; var points = inFist * Quaternion.Inverse(staffRest) * Vector3.forward; var flat = Quaternion.LookRotation(points, up) * Quaternion.Inverse(Quaternion.LookRotation(root.forward, up)) * root.rotation * staffRest;
         staff.SetPositionAndRotation(hand[i].TransformPoint(inHand), Quaternion.Slerp(inFist, flat, lies));          // it never turns inside her fist, only about its own line: the ring of its head comes to lie flat
     }
+    int floorAt = -9; bool hadAt; Vector3 floorFist, floorWay, hadFist, hadWay, fromFist, fromWay;          // where the staff was in the picture before, against her place, and where this picture's pose has it
     const float Beside = .24f, Above = .04f;          // metres from her shoulder to the staff on the floor, and from the floor to the middle of the shaft in her fingers
 
     public HealerBody(Animator body, Poser poser)
@@ -157,6 +167,7 @@ public class HealerBody
             for (int k = 0; k < 20; k++)
             {
                 float much = Short(Palm(first), way, scale); if (much <= Slack * scale) break;
+                if (!level && kept && Vector3.Distance(Palm(first) - root.position, keptFist) > Step * 30 * (Time.time - keptAt)) break;          // falling, her head comes to the staff: it gives way, but does not leap
                 var outward = Vector3.ProjectOnPlane(hand[first].position - hips.position, up).normalized; float down = k < 3 && held > Held ? 0 : k < 10 ? .015f : .05f;          // held with both hands it is tipped first and only then moved
                 way = Vector3.Slerp(way, view, .2f).normalized; Stand(hand[first].position - (upright - outward * 1.6f) * (Mathf.Min(down, much + .01f) * scale));
             }
@@ -179,10 +190,44 @@ public class HealerBody
             if (gathers > 0) Reach(second, Vector3.Lerp(hand[second].position, cloth.Fold, gathers));
         }
         if (grip < 1) Away(second, 1 - on, scale);          // an open hand does not stand before her face either
-        Keep();
-        Close(first, 1); Close(second, on);
+        float fingers = 1, others = on;
+        if (level && lies <= 0) Pass(first, at, way, near, scale, ref fingers, ref others); else passing = -9;
+        Keep(); Close(first, fingers); Close(second, others);
+        var turned_ = Quaternion.Inverse(root.rotation); lastRoot = root.rotation; lastEast = poser.East; laidAt = Time.time; lastStaff = turned_ * (staff.position - root.position); lastWay = turned_ * Way; for (int i = 0; i < 2; i++) { lastHand[i] = turned_ * (hand[i].position - root.position); lastTurn[i] = turned_ * hand[i].rotation; }
         if (cloth && gathers > 0) cloth.Palm = Palm(second);
     }
+
+    // She turns round: her pose is mirrored from one picture to the next, and the staff belongs into the other hand. It is passed on: the old hand brings it to the middle, both hold it, the new one takes it along. Kept from the picture before, seen from her body.
+    const float PassTime = .26f; float passing = -9, laidAt = -9; bool lastEast; Quaternion lastRoot; Vector3 lastStaff, lastWay, passStaff, passWay; readonly Vector3[] lastHand = new Vector3[2], passHand = new Vector3[2]; readonly Quaternion[] lastTurn = new Quaternion[2], passTurn = new Quaternion[2];
+    void Pass(int first, Vector3 at, Vector3 way, Vector3 near, float scale, ref float fingers, ref float others)
+    {
+        if (lastEast != poser.East && Time.time - laidAt < .1f) 
+        {
+            // Walking she turns by degrees and what she holds goes round with her; in a fight she is put the other way round in one picture, and then it starts from where it was in the world.
+            var from = Quaternion.Angle(lastRoot, root.rotation) > 45 ? Quaternion.Inverse(root.rotation) * lastRoot : Quaternion.identity;
+            passing = Time.time; passStaff = from * lastStaff; passWay = from * lastWay; for (int i = 0; i < 2; i++) { passHand[i] = from * lastHand[i]; passTurn[i] = from * lastTurn[i]; }
+        }
+        float u = (Time.time - passing) / PassTime; if (u >= 1 || u < 0) return; int old = 1 - first;
+        float s = Mathf.SmoothStep(0, 1, u), takes = Mathf.SmoothStep(0, 1, u / .42f), keeps = 1 - Mathf.SmoothStep(0, 1, (u - .58f) / .42f);
+        var line = Vector3.Slerp(root.rotation * passWay, way, s).normalized; var to = Vector3.Lerp(root.position + root.rotation * passStaff, at, s);
+        // Past her body, not through it.
+        var front = Vector3.ProjectOnPlane(chest.rotation * Quaternion.Inverse(root.rotation * chestRest) * root.forward, Vector3.up).normalized; var beside = Vector3.ProjectOnPlane(to - hips.position, Vector3.up); float ahead = Vector3.Dot(beside, front), clear = Before * scale, wide = (beside - front * ahead).magnitude;
+        if (wide < clear) to += front * (Mathf.Max(0, Mathf.Sqrt(clear * clear - wide * wide) - ahead) * Mathf.Sin(Mathf.PI * s));
+        void On(int i, Vector3 spot, Vector3 from, Quaternion turn, float much)
+        {
+            var free = hand[i].rotation; for (int k = 0; k < 3; k++) { hand[i].rotation = Grip(i, line) * root.rotation * handRest[i]; Reach(i, hand[i].position + spot - Palm(i)); }
+            var full = Grip(i, line) * root.rotation * handRest[i]; hand[i].rotation = full; if (much >= 1) return;
+            Reach(i, Vector3.Lerp(from, hand[i].position, much)); hand[i].rotation = Quaternion.Slerp(turn, full, much);
+        }
+        On(first, to, root.position + root.rotation * passHand[first], root.rotation * passTurn[first], takes);
+        On(old, to - line * (Under * scale * takes), hand[old].position, hand[old].rotation, keeps);          // it slides a little down the shaft, so that there is room for two fists
+        holds = u < .5f ? old : first; both_ = 0; fingers = takes; others = Mathf.Max(others, keeps);
+        // The arm that carries it may be too short for the way asked: the staff stays in that hand.
+        var fist = Palm(holds); to = fist + line * Vector3.Dot(to - fist, line); var stands = Quaternion.LookRotation(line, near);
+        var turnStaff = stands * Quaternion.Inverse(Quaternion.LookRotation(root.forward, Vector3.up)) * root.rotation * staffRest;
+        inHand = hand[holds].InverseTransformPoint(to); turnHand = Quaternion.Inverse(hand[holds].rotation) * turnStaff;
+    }
+    const float Under = .09f, Before = .3f;          // metres: between the two fists on the shaft; from the middle of her body to the staff as it passes
 
     /// <summary>Which side of her face the staff stands on: -1 or 1, and in between while it travels over, which takes SwingTime however fast the fist goes under her chin.</summary>
     float OverTo(Vector3 fist, float grip)
@@ -219,7 +264,7 @@ public class HealerBody
         return way;
     }
 
-    // How her left hand closes round a shaft of 1.3 cm, worked out on the corners of her hand (Tools/grip.py): for each joint, on top of the one before, the turn against her open hand, in the axes of her body as she stands. The right hand is its mirror.
+    // How her left hand closes round a shaft of 1.3 cm, worked out on the corners of her hand (how: Teams/motion.md): for each joint, on top of the one before, the turn against her open hand, in the axes of her body as she stands. The right hand is its mirror.
     static readonly Vector4[] Closed =
     {
         new(-.1921f, -.4635f, .2153f, .8378f), new(-.3135f, .0838f, .2782f, .9041f), new(.2817f, .2520f, -.3024f, .8750f),          // thumb, over the fingers on the far side of the shaft
