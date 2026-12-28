@@ -26,3 +26,4 @@
 - **Lin's four squares** (`Assets/Art/lin`): made in Google Flow with Nano Banana 2.1 from our own cards and prompt, 0 credits. Same terms as her card art, Google's star stays.
 - **`Lin Fast Run.fbx`** (`Assets/Moves`, not in Git, lies in the main folder only): Mixamo "Fast Run", from the owner. Free in games; the raw file is not passed on.
 - **Sounds of the fight and the menus**: calculated by the game itself (`Assets/Game/Tones.cs`), no recordings and no files, so no licence.
+- **Three face cards of Lin, Celestia and Lielle** (`Assets/UI/Resources/Cards/<hero>/faces.png`): made in Google Flow with Nano Banana from our own cards, 0 credits, put together by `Tools/face_sheet.py`. Same terms as the card art.

@@ -127,7 +127,7 @@ public static class BookCheck
         s = touch("titlearea"); yield return Calm(); log.WriteLine($"title, {s}: page {Hud.Page} {Say(Hud.Page == "home")}");
         s = touch("homeplay"); yield return Calm(); int chapters = Hud.ChapterState.all; log.WriteLine($"story, {s}: page {Hud.Page}, {chapters} chapters {Say(Hud.Page == "chapters" && chapters > 0)}"); yield return shot("chapters");
         // A new player has no home screen yet: the first chapter stands in its place, with the first hint at its button.
-        Hud.Tested = false; Hud.Open("home"); yield return Calm(); yield return new WaitForSecondsRealtime(1); log.WriteLine($"a new player: page {Hud.Page}, hint \"{Hud.TipState.words}\" {Say(Hud.Page == "chapter" && Hud.TipState.words != "" && Hud.TipState.inside)}"); yield return shot("first-start"); Hud.Tested = true; Hud.Open("chapters"); yield return Calm();
+        if (Progress.Folder != null) Progress.Apart(Progress.Folder); Hud.Tested = false; Hud.Open("home"); yield return Calm(); yield return new WaitForSecondsRealtime(1); log.WriteLine($"a new player: page {Hud.Page}, hint \"{Hud.TipState.words}\" {Say(Hud.Page == "chapter" && Hud.TipState.words != "" && Hud.TipState.inside)}"); yield return shot("first-start"); Hud.Tested = true; Hud.Open("chapters"); yield return Calm();
         // With a new save only the first chapter is open; for the pictures of the others every fight counts as won.
         s = touch("chapter1"); yield return Calm(); log.WriteLine($"story, a locked chapter, {s}: page {Hud.Page} {Say(Hud.Page == "chapters" && !StoryRun.Open(1))}");
         for (int i = 0; i < chapters - 1; i++) Progress.Mark("won", i); Hud.Open("chapters"); yield return Calm();
