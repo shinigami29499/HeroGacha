@@ -76,37 +76,32 @@ def build(kind):
     print("UNQUIET", kind, len(me.polygons), "triangles", len(rig.data.bones), "bones")
     if review: show(kind, rig, joints)
 
-# ---------------------------------------------------------------- pictures in the build of the fight: standing with the arms out, on guard, arms down
-def turn(rig, bone, axis, degrees):
-    pb = rig.pose.bones["J_Bip_" + bone]; M = rig.matrix_world; at = (M @ pb.matrix).translation.copy()
-    pb.matrix = M.inverted() @ (Matrix.Translation(at) @ Matrix.Rotation(math.radians(degrees), 4, axis) @ Matrix.Translation(-at)) @ M @ pb.matrix; bpy.context.view_layer.update()
-
+# ---------------------------------------------------------------- pictures in the build of the fight: the real moves of the game, line and shading as on the heroes
 def show(kind, rig, joints):
-    os.makedirs(review, exist_ok=True); sc = bpy.context.scene; sc.render.engine = "BLENDER_WORKBENCH"; sh = sc.display.shading; sh.light = "STUDIO"; sh.color_type = "TEXTURE"; sh.show_object_outline = True
-    sc.view_settings.view_transform = "Standard"; world = bpy.data.worlds.new("w"); sc.world = world; world.color = (.55, .57, .62)
-    sc.render.resolution_x, sc.render.resolution_y = 520, 620
-    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); cam.data.type = "ORTHO"; cam.data.ortho_scale = 2.35; sc.collection.objects.link(cam); sc.camera = cam
-    def size():
-        def go(pb, up):
-            v = parts.SIZE.get(pb.name[6:], up) if pb.name.startswith("J_Bip_") else up; pb.scale = (v / up,) * 3
-            for c in pb.children: go(c, v)
-        for pb in rig.pose.bones:
-            pb.matrix_basis.identity()
-            if not pb.parent: go(pb, 1)
-        bpy.context.view_layer.update()
-    ground = rig.location.z
-    def down():
-        rig.location.z = ground; bpy.context.view_layer.update(); foot = (rig.matrix_world @ rig.pose.bones["J_Bip_L_Foot"].matrix).translation.z; rig.location.z -= foot - joints["L_Foot"][2] * .93; bpy.context.view_layer.update()
-    def shots(pose, views):
-        for name, d in views:
-            d = Vector(d).normalized(); cam.location = Vector((0, 0, 1.02)) + d * 6; cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler(); sc.render.filepath = os.path.join(review, f"{kind}-{pose}-{name}.png"); bpy.ops.render.render(write_still=True)
-    size(); down(); shots("open", [("front", (0, -1, 0))])
-    for k, s in (("L", 1), ("R", -1)): turn(rig, f"{k}_UpperArm", "Y", s * 62)
-    shots("rest", [("quarter", (-.65, -.75, .35)), ("back", (.55, .80, .35))])
-    # on guard: elbows by the body, forearms ahead
-    size(); down()
-    for k, s in (("L", 1), ("R", -1)): turn(rig, f"{k}_UpperArm", "Y", s * 50); turn(rig, f"{k}_UpperArm", "Z", -s * 40); turn(rig, f"{k}_LowerArm", "Z", -s * 55); turn(rig, f"{k}_LowerArm", "X", -28)
-    turn(rig, "L_UpperLeg", "X", -24); turn(rig, "L_LowerLeg", "X", 26); turn(rig, "R_UpperLeg", "X", 16); turn(rig, "R_LowerLeg", "X", 14)
-    shots("guard", [("side", (-1, 0, .12)), ("game", (-.80, -.35, .62))])
+    from mathutils import Quaternion
+    os.makedirs(review, exist_ok=True); names = {b.name: b for b in rig.data.bones}; J = {n: rig.matrix_world @ b.head_local for n, b in names.items()}; small = {}
+    def place(b):
+        up = small.get(b.parent.name) if b.parent else None; size = parts.SIZE.get(b.name[6:]) if b.name.startswith("J_Bip_") else None; size = size or (up[1] if up else 1)
+        small[b.name] = (up[0] + (J[b.name] - J[b.parent.name]) * up[1] if up else J[b.name].copy(), size)
+        for c in b.children: place(c)
+    for b in rig.data.bones:
+        if not b.parent: place(b)
+    low = small["J_Bip_L_Foot"][0].z - J["J_Bip_L_Foot"].z * small["J_Bip_L_Foot"][1]; small = {n: (Vector((p.x, p.y, p.z - low)), z) for n, (p, z) in small.items()}
+    g = dict(bpy=bpy, bmesh=bmesh, np=np, math=math, os=os, Vector=Vector, Matrix=Matrix, Quaternion=Quaternion, JOINT=J, SMALL=small, SIZES={n: z for n, (_, z) in small.items()}, floor_=low, rig=rig, here=here, folder=os.path.join(home, kind), cam=None)
+    for f in ("hero_view.py", "play_moves.py"): exec(compile(open(os.path.join(here, f), encoding="utf-8").read(), f, "exec"), g)
+    for k in ("Guard", "Sink"): g["STILL"][k] = dict(g["STILL"][k], **{a: np.array(v, float) if isinstance(v, tuple) else v for a, v in parts.STANCE.get(kind, {}).items()})
+    body = g["BODY"] = g["Body"](True); one = bpy.data.objects["Body"]; one.hide_render = True; bpy.context.view_layer.update(); s_ = math.radians(44); game = lambda a: (math.sin(math.radians(a)) * math.cos(s_), -math.cos(math.radians(a)) * math.cos(s_), math.sin(s_))
+    def picture(name, pose, views, size=(520, 620)):
+        body.pose(pose); got = g["drawn"](one, g["skinned"](one, body.frame())); g["stage"](size)
+        for tag, way, high, ortho in views: g["shot"](os.path.join(review, f"{kind}-{name}{tag}.png"), way, (0, 0, .95 if high > 2 else .8), high, ortho)
+        for o in got: bpy.data.objects.remove(o)
+    # she looks to -y, the enemy to its left or right on the screen: 90 is the view from its right side
+    stand = g["idle"](0); tall = 2.35 if kind != "fighter" else 2.1
+    picture("stand", stand, [("-front", (0, -1, .05), tall, True), ("-quarter", (-.7, -.7, .1), tall, True), ("-side", (-1, 0, .05), tall, True), ("-back", (.3, 1, .1), tall, True), ("-game", game(-90), 2.6, False), ("-game-front", game(-35), 2.6, False)])
+    picture("stand-real", stand, [("", game(-90), 2.6, False)], (150, 150))
+    picture("run", g["run"](.1), [("", game(-90), 2.6, False)])
+    if kind == "shield": picture("block", g["STILL"]["ShieldBlock"], [("", game(-90), 2.6, False), ("-front", (0, -1, .05), tall, True)])
+    for name, w, h, l in (("hit3", .5, .1, .7), ("hit9", .56, .1, .6), ("hit8", .54, .12, .65), ("hit7", .6, .12, .7)):
+        for i, t in enumerate((w * .55, w * .86, w + .02, w + h + l * .4)): picture(f"{name}-{i}", g["strike"](name, w, h, l, t), [("", game(-90), 2.9, False)], (420, 420))
 
 for kind in args[3:] or parts.KINDS: build(kind)

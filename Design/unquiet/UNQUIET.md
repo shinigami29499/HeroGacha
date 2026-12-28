@@ -14,3 +14,20 @@ From the story (`Assets/Game/Resources/scenes.txt`): "The Unquiet woke when magi
 Rules for building: the skeleton and bone names of the heroes, so all motion works; at most 12,000 triangles each; one material and one small palette picture; the same drawn outline and two-tone shading as the heroes.
 
 Colours: stone 5a5e76, light edge 777c96, dark stone 3b3e52, cloth 453d58, dark cloth 2f293e, inside of the cap 0b0b12, light d6fff7.
+
+## Notes of the coordinator on the sheet (28 December 2026) and what was done
+
+- The sheet is accepted. Order: the fighter in motion in the game first, then the rest.
+- The camera looks down at 44 degrees, so all caps are tipped back and their openings are wider and higher. Calculated for every way an enemy can face (`D:\AnimeArt\HeroGacha\work\unquiet\light.py`): standing, the light is seen from the front and from at least one side. During a blow that winds up behind the body it can be hidden for a moment.
+- Edges are softened and light and shade are painted in, as on the heroes. The giant is made of boulders now, no longer of a box.
+- Two relatives come from the giant's body: `eldest` (the Eldest, chapter 4: right arm broken off, moss, roots) and `eater` (the Lantern Eater, chapter 8: seven warm lights in the chest, each with its own place in the palette, so that the game can light them one after the other).
+- The cold blue-green belongs to the Unquiet alone. No hero gets it.
+
+## What the fight lead needs to know
+
+- Bodies: `Assets/Unquiet/<kind>/`, made like every other body (`Hero.fbx`, `bones.txt`, `materials.txt`, `palette.png`).
+- The blows of the enemies (`hit3`, `hit9`, `hit8`, `hit7`) were calculated with the real poses. The fighter's blades and the caster's hands never touch the ground and pass only briefly through cap or body.
+- The shield bearer and the giant need a stance of their own instead of `Guard` and `Sink`: with the boxer's guard the fists are inside the cap and hide the light. Values: `STANCE` in `Tools/unquiet_parts.py`, in the fields of `Pose`.
+- The shield sits on the left forearm so that it faces the opponent in `ShieldBlock`.
+- The look `_Void` (almost black, with cracks) would hide the painted colours. These bodies want it off. Their light needs a glow by its place in the palette: field 6 of 16 for the cold light, fields 9 to 15 for the Lantern Eater.
+- The Eldest has no right forearm or hand. A blow with the right hand would strike with nothing, so it needs only blows of the left hand and the feet.

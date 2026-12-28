@@ -8,6 +8,10 @@ STONE, EDGE, DARK, CLOTH, DEEP, EMPTY, LIGHT, MOSS, ROOT = range(9)
 WARM = 9                                               # from here seven colours, one for each light the Lantern Eater has swallowed: the game makes them bright one after the other
 COLOURS = ["5a5e76", "777c96", "3b3e52", "453d58", "2f293e", "0b0b12", "d6fff7", "5d6f52", "4b4038"] + ["ffc56e"] * 7
 PLAIN = {EMPTY, LIGHT, *range(WARM, WARM + 7)}         # no painted light and shade on these
+# A stance of their own for the two broad ones (fields of Pose in Poses.cs, instead of those of Guard and Sink): the boxer's guard would hold the fists inside their caps and hide the light.
+STANCE = dict(shield=dict(lead=(.62, -.42, -.02), leadElbow=(-.2, -.6, -1), rear=(.10, -.72, .30), rearElbow=(-.6, -.3, 1), pelvis=6, chest=14, turn=40, twist=34),
+              giant=dict(lead=(.34, -.72, -.42), leadElbow=(-.5, -.1, -1), rear=(.30, -.74, .46), rearElbow=(-.5, -.1, 1), pelvis=8, chest=20, turn=30, twist=24))
+STANCE["eldest"] = STANCE["eater"] = STANCE["giant"]
 KINDS = ("fighter", "shield", "caster", "giant", "eldest", "eater")
 SIZE = {"C_Hips": .94, "C_Spine": .80, "C_Chest": .86, "C_UpperChest": .90, "C_Neck": .79, "C_Head": 1.28}          # the numbers of Joints.cs
 for _k in "LR": SIZE |= {f"{_k}_Shoulder": .88, f"{_k}_UpperArm": .83, f"{_k}_LowerArm": .83, f"{_k}_Hand": 1.02, f"{_k}_UpperLeg": .76, f"{_k}_LowerLeg": .76, f"{_k}_Foot": .93}
@@ -187,9 +191,9 @@ def fighter(j):
 # ---------------------------------------------------------------- the shield bearer: low and wide
 def shield(j):
     s = Shape(j)
-    s.body([(.50, .175, .130, .0), (.60, .205, .150, .0), (.75, .205, .150, .0), (.90, .215, .155, .0), (1.02, .200, .140, .0), (1.08, .130, .100, .010)], CLOTH, n=14, square=.75)
-    teeth = 14; top = s.ring((0, 0, .70), .215, .160, teeth, .8); low = s.ring((0, 0, .40), .275, .215, teeth, .8); s.loft([top, [lerp(a, b, .55) for a, b in zip(top, low)], [(p[0], p[1], p[2] + (.07 if q % 2 else -.03)) for q, p in enumerate(low)]], DEEP, s.cloth(.55), caps=(True, True))
-    s.cap([(0, .0, .985), (0, .0, 1.04), (0, .0, 1.11), (0, .006, 1.17), (0, .010, 1.24), (0, .012, 1.33)], [.262, .272, .210, .125, .046, .004], 1.15, .36, glow=.040, flat=.92, tilt=.30)
+    s.body([(.50, .165, .115, .0), (.60, .190, .130, .005), (.75, .180, .122, .010), (.90, .195, .126, .012), (1.02, .185, .118, .014), (1.08, .125, .092, .016)], CLOTH, n=14, square=.75)
+    teeth = 14; top = s.ring((0, 0, .70), .205, .145, teeth, .8); low = s.ring((0, 0, .40), .270, .205, teeth, .8); s.loft([top, [lerp(a, b, .55) for a, b in zip(top, low)], [(p[0], p[1], p[2] + (.07 if q % 2 else -.03)) for q, p in enumerate(low)]], DEEP, s.cloth(.55), caps=(True, True))
+    s.cap([(0, .035, 1.045), (0, .035, 1.10), (0, .035, 1.17), (0, .038, 1.23), (0, .040, 1.30), (0, .040, 1.39)], [.245, .255, .200, .120, .046, .004], 1.20, .38, glow=.042, flat=.80, tilt=.26)
     for k, m in (("L", 1), ("R", -1)):
         h, n, f = (s.at(f"{k}_{b}") for b in ("UpperLeg", "LowerLeg", "Foot")); x = lambda p, dx=0, dz=0, dy=0: (p[0] + m * dx, p[1] + dy, p[2] + dz)
         s.pipe([(x(h, .015, .0), .095, .100), (x(n, .025, .08), .092, .100), (x(n, .025), .088, .096), (x(f, .020, .10), .096, .104), (x(f, .015, -.02), .100, .110)], [DARK, DARK, STONE, STONE], s.leg(k), n=10, square=.75, up=(0, 1, 0))
@@ -198,10 +202,11 @@ def shield(j):
         s.block([(m * .13, -.150, .945), (m * .400, -.165, .925), (m * .400, .165, .925), (m * .13, .150, .945), (m * .12, -.135, 1.135), (m * .375, -.150, 1.160), (m * .375, .150, 1.160), (m * .12, .135, 1.135)], STONE if m > 0 else DARK, s.only(f"{k}_Shoulder"), .022)
         s.pipe([(x(a, .0), .070, .070), (x(e, -.05), .064, .064), (x(e, .01), .066, .066)], DARK, s.arm(k), n=8)
         s.pipe([(x(e, -.03), .062, .062), (x(e, .02), .086, .086), (x(w, -.02), .092, .092), (x(w, .05), .092, .086), (x(w, .13), .078, .070), (x(w, .16), .040, .036)], [STONE, STONE, EDGE, DARK, DARK], s.arm(k), n=8, square=.75)
-    # the shield: on the left forearm, its face away from the arm. In the block the forearm stands before the body with the outer side ahead.
+    # the shield: on the left forearm. In the pose ShieldBlock the side of the arm that looks back in the T looks at the opponent, so it sits there, tilted a little for the walking guard.
     e, w = s.at("L_LowerArm"), s.at("L_Hand"); cx, cz = (e[0] + w[0]) / 2 + .03, e[2]; only = s.only("L_LowerArm"); rows = []
     line = [(-.30, .115), (-.27, .175), (-.10, .215), (.10, .205), (.25, .130), (.34, .012)]              # along the shield: from the upper edge to the point
-    face = lambda u, v, off: (cx + v, -(.120 + off - .35 * (v * v + .5 * u * u)), cz - u)                      # a little domed
+    t = math.radians(25); out, long = (0, math.cos(t), math.sin(t)), (0, -math.sin(t), math.cos(t))
+    face = lambda u, v, off: add((cx + v, e[1], cz), add(mul(out, .120 + off - .35 * (v * v + .5 * u * u)), mul(long, -u)))      # a little domed
     n = 7; front, rear = [], []
     for u, half in line:
         front.append([face(u, half * (2 * q / (n - 1) - 1), .030) for q in range(n)]); rear.append([face(u, half * (2 * q / (n - 1) - 1), -.012) for q in range(n)])
@@ -254,7 +259,7 @@ def giant(j, who="giant"):
         boulder(s, c, rx, ry, rz, seed, col, w)
     n = 14; top = s.ring((0, .01, .66), .225, .190, n, .85); low = s.ring((0, .01, .41), .290, .245, n, .85); s.loft([top, [lerp(a, b, .55) for a, b in zip(top, low)], [(p[0], p[1], p[2] + (.08 if q % 2 else -.03) + .03 * rough(q)) for q, p in enumerate(low)]], DEEP, s.cloth(.5))
     # its small empty cap, low before the hill
-    s.cap([(0, -.215, 1.10), (0, -.210, 1.155), (0, -.195, 1.245), (0, -.170, 1.325), (0, -.130, 1.42)], [.135, .140, .100, .046, .004], 1.15, .36, light=False, colours=(DEEP, DEEP), rows=7, tilt=.20)
+    s.cap([(0, -.165, 1.155), (0, -.160, 1.21), (0, -.145, 1.30), (0, -.120, 1.38), (0, -.080, 1.475)], [.135, .140, .100, .046, .004], 1.15, .36, light=False, colours=(DEEP, DEEP), rows=7, tilt=.20)
     # the hollow in its chest, tipped up: a stone ring, black inside, one light; the Eater has a wider one with seven
     big = 1.22 if eater else 1.0; c = (0, -.212, .905); tip = .42
     def inside(x, y, z): return add(c, (x * big, (y * math.cos(tip) + z * math.sin(tip)) * big, (z * math.cos(tip) - y * math.sin(tip)) * big))
