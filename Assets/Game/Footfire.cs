@@ -1,17 +1,19 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>The fire a quick step leaves on the floor: three small flames that lean back against the run, a little glow and one wisp of smoke (owner, 28 December 2026: the fire in the game is "out of placed"; "fire spell should have some form of smoke"). Looks only.
+/// <summary>The fire a quick step leaves on the floor: a burnt print with embers in it, three flames that lean back against the run, a little glow and a wisp of smoke (owner, 29 December 2026: "also add fire step"; "need smoke and ground burn"). Larger and longer with her stacks. Looks only.
 /// The middle one is the tallest and goes out last. Asked for anew in every picture by the clock of the game alone (Pyre.cs), so a paused picture stands still.</summary>
 [DefaultExecutionOrder(400)]
 public class Footfire : MonoBehaviour
 {
     struct Print { public Vector3 at, back; public float born, size, own; }
-    static readonly List<Print> all = new(); static Footfire one;
-    const float Life = .62f; const int Most = 40;
+    static readonly List<Print> all = new(); static Footfire one; static bool smoked;          // smoked: every second print gives off smoke
+    const int Most = 24;          // prints at once
+    /// <summary>Seconds a print is seen: a larger one burns longer.</summary>
+    static float Lasts(float size) => Mathf.Lerp(1.15f, 1.55f, Mathf.InverseLerp(.85f, 1.35f, size));
 
     // The flames from one side to the other: beside the middle, how far behind it the tip leans, how high, half how wide. Metres.
-    static readonly float[] beside = { -.085f, 0, .09f }, behind = { .07f, .11f, .08f }, height = { .15f, .25f, .17f }, width = { .040f, .058f, .044f }, ends = { .62f, 1, .78f };
+    static readonly float[] beside = { -.085f, 0, .09f }, behind = { .07f, .11f, .08f }, height = { .20f, .33f, .23f }, width = { .050f, .072f, .054f }, ends = { .50f, .78f, .60f };
 
     /// <summary>For the checks: prints that burn now.</summary>
     public static int Live => all.Count;
@@ -24,7 +26,7 @@ public class Footfire : MonoBehaviour
         back.y = 0; if (back.sqrMagnitude < 1e-6f) back = Vector3.left;
         if (all.Count >= Most) all.RemoveAt(0);
         all.Add(new Print { at = at, back = back.normalized, born = Time.time, size = size, own = Random.Range(0, 50f) });
-        Pyre.Smoke(at + Vector3.up * (.20f * size) + back.normalized * (.12f * size), Vector3.up * .35f, .20f * size, .7f, .15f);
+        if ((smoked = !smoked)) Pyre.Smoke(at + Vector3.up * (.20f * size) + back.normalized * (.12f * size), Vector3.up * .42f, .40f * size, 1.15f, .15f);
         return true;
     }
 
@@ -35,13 +37,14 @@ public class Footfire : MonoBehaviour
     /// <summary>Stamps all of them for this picture.</summary>
     public static void Step()
     {
-        for (int i = all.Count - 1; i >= 0; i--) { float u = (Time.time - all[i].born) / Life; if (u >= 1) all.RemoveAt(i); else Lay(all[i], u); }
+        for (int i = all.Count - 1; i >= 0; i--) { float u = (Time.time - all[i].born) / Lasts(all[i].size); if (u >= 1) all.RemoveAt(i); else Lay(all[i], u); }
     }
 
     static void Lay(Print p, float u)
     {
-        var across = Vector3.Cross(Vector3.up, p.back).normalized; var up = Vector3.up; float step = Mathf.Floor(Time.time * 10) / 10, size = p.size, come = Mathf.Min(1, .5f + u * Life / .08f);
-        Pyre.Glow(p.at + up * (.07f * size), .55f * size * come, .30f * (1 - u), -.2f);
+        var across = Vector3.Cross(Vector3.up, p.back).normalized; var up = Vector3.up; float step = Mathf.Floor(Time.time * 10) / 10, size = p.size, come = Mathf.Min(1, .5f + u * Lasts(p.size) / .08f);
+        Pyre.Burnt(p.at, p.back, .13f * size * come, .23f * size * come, p.own, 1 - Mathf.SmoothStep(0, 1, u * 1.15f), 1 - Mathf.SmoothStep(0, 1, (u - .7f) / .3f));
+        Pyre.Glow(p.at + up * (.07f * size), .42f * size * come, .30f * (1 - u) * (1 - u), -.2f);
         for (int i = 0; i < 3; i++)
         {
             float left = Mathf.Clamp01((ends[i] - u) / .35f); if (left <= 0) continue;          // the outer ones go out first

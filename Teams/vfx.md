@@ -10,6 +10,15 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - Celestia, after the fire: "her self buff aoe still kind big. put it same size with lin dom. also add pulsing effect with push enemy back . for 33 66 spell . on trigger, trigger 3 more push after  celestia teleport to safe range". Sanctuary's petals to 0.95 m, fewer marks, one gold edge; Unbroken Vow: three outward pulses after the teleport (`Holy.Pulse(Fighter who, int number, float wide)`, called by the fight lead; no chevrons) and something that shows the teleport. The fight lead does the ground mark and the push.
 - Unity: never quit or restart the owner's editor; start it only if it is not running.
 
+## Lin's fire: balls, trails, steps, dome (29 December 2026, 01:55), in the 1.25 branch
+
+- Owner's words and what must stay: `Teams/confirmed/game-art.md`. Films (today against new, preview without Unity): `D:\AnimeArt\HeroGacha\work\vfx-lin-fire`, `lin-run-and-strike.mp4` (1, 6, 12 stacks) and `dome.mp4` (its plates are a mesh and are not drawn there).
+- Why they were gone: only the fists called `Trail`, the feet never did; steps waited for three stacks (`Paces`); the plates of the dome went in 6a720de3 and only a thin ring was left.
+- `Flames.cs` (ball `Pyre.Orb`, trail `Pyre.Tail`, evenly in time), `Footfire.cs` (print, 1.15 to 1.55 s), `Domefire.cs` (new: ring, flames, smoke, glows out in 2.2 s), `Blaze.shader` (kinds 5 ball, 6 trail, 7 burnt ground; smoke now has a dark body and a lighter top, before it had the brightness of the floor). No new draw call.
+- Gone for it: the painted circle of the dome in `Marks.cs` and `Crater.shader` with its own draw call. The check of the marks looks at `Domefire` now.
+- Picture area over the same 3.2 s, today and new: 1 stack 3.9 and 5.8 m2s, 6 stacks 11.2 and 11.1, 12 stacks 17.7 and 17.6. The dome from start to glow-out: 12.5 m2s new; its old circle alone was about 10 (reckoned, not measured). Only the leader leaves prints, as before.
+- Not seen in Unity. Film there: `stacks 1`, `stacks 6`, `stacks 12`, `Dome breaks`; then `touch` with `areas,hits,dome,lin`.
+
 ## Order of work
 
 1. New fire: burn, hand fire, feet and steps, dome, dragon strike, ultimate. Done when close pictures and a short film from the game are with the coordinator, for the owner to judge. Nothing ships before.
