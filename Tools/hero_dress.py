@@ -83,11 +83,13 @@ def hang(name, us, rows):
             for r, q in ((i, 1 - y), (n, y)): w[f"Cloth_{name}_{a}_{r}"] = w.get(f"Cloth_{name}_{a}_{r}", 0) + p * q
         return w
     return f
-def cloth(point, vs, cols, thick, tie, out, inner, shape, trim, trim_colour, middle, light=None, uv_out=None, uv_in=None):
+def cloth(point, vs, cols, thick, tie, out, inner, shape, trim, trim_colour, middle, light=None, uv_out=None, uv_in=None, marks=()):
     """A cut of cloth with a lining and a flat border of one width at both sides and at the hem. point(u, v); tie(u, v, p): weights; out: colour, or a function of u and v; light(u, v): painted light outside; uv_out, uv_in: place of a corner in a painted field (written into SPOT)."""
     colour = out if callable(out) else lambda u, v: out; fine = np.linspace(0, 1, 121); rows = [v for v in vs if v < .955]; a, b = point(.5, 1), point(.5, .97); rows += [1 - .03 * trim / (a - b).length, 1]; g, uv = [], []
     for v in rows:
-        q = np.array([tuple(point(u, v)) for u in fine]); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]; us = np.interp([0, *np.linspace(trim, L[-1] - trim, cols), L[-1]], L, fine); uv.append(list(us)); g.append([tuple(point(u, v)) for u in us])
+        q = np.array([tuple(point(u, v)) for u in fine]); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]; us = np.interp([0, *np.linspace(trim, L[-1] - trim, cols), L[-1]], L, fine)
+        for m in marks: us[1 + int(np.argmin(np.abs(us[1:-1] - m)))] = m                   # a column of corners exactly here, where the colour changes
+        uv.append(list(us)); g.append([tuple(point(u, v)) for u in us])
     g = np.array(g); R, N = g.shape[:2]; n = np.cross(np.gradient(g, axis=1), np.gradient(g, axis=0)); n /= np.linalg.norm(n, axis=2, keepdims=True) + 1e-9; n = -n if ((g - np.array(tuple(middle))) * n).sum() < 0 else n
     v_ = list(g.reshape(-1, 3)) + list((g - n * thick).reshape(-1, 3)); o = R * N; f, c = [], []
     for a in range(R - 1):

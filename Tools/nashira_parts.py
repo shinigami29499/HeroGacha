@@ -31,7 +31,7 @@ def on_coat(u, v, p):
     return best4(w)
 FRONTS = .150                                            # so much of the way round belongs to a black panel on each side
 def panel_uv(u, v): left = u > .5; q = (1 - u if left else u) / FRONTS; return (down(coat(u, v).z), .02 + .46 * min(1, q) + (.5 if left else 0))
-cloth(coat, np.linspace(0, 1, 9 if LOW else 16), 32 if LOW else 60, .006, on_coat, lambda u, v: "panel" if min(u, 1 - u) < FRONTS else "violet", "lining", small_coat, .013, "silver", (0, .01, .75), lambda u, v: .52 + .30 * math.cos(6 * math.tau * u + math.pi) * min(1, v * 1.6), panel_uv)
+cloth(coat, np.linspace(0, 1, 9 if LOW else 16), 32 if LOW else 60, .006, on_coat, lambda u, v: "panel" if min(u, 1 - u) < FRONTS else "violet", "lining", small_coat, .013, "silver", (0, .01, .75), lambda u, v: .52 + .30 * math.cos(6 * math.tau * u + math.pi) * min(1, v * 1.6), panel_uv, marks=(FRONTS, 1 - FRONTS))
 for s in (0, 1):                                         # the silver line between panel and side
     pts = [coat(FRONTS if not s else 1 - FRONTS, v, .0025) for v in np.linspace(.02, .985, 8 if LOW else 18)]; w = lambda p, s=s: on_coat(FRONTS if not s else 1 - FRONTS, min(1, max(0, (COATTOP - p[2]) / (COATTOP - COATHEM))), U(p)); w.region = small_coat; tube(pts, .0040, "silver", w, sides=4)
 # two crossed belts with star buckles
@@ -99,7 +99,7 @@ def grown(first): LENGTH.update({i: step(1.60, 1.04, V[i][2]) ** .9 for i in ran
 start = len(V)
 def line(az): return deg(float(np.interp(abs(math.degrees(az)), [0, 40, 62, 82, 100, 125, 180], [46, 40, 22, 12, -6, -34, -48])))
 A = np.linspace(-math.pi, math.pi, 28 if LOW else 56, False); n_ = len(A); k0 = len(C); ups = np.linspace(0, 1, 8 if LOW else 12)
-loft([[skull(az, line(az), -.016) for az in A]] + [[skull(az, line(az) + (deg(88.5) - line(az)) * t, .005) for az in A] for t in ups], "hair", HEADW, "HAIR")
+loft([[skull(az, line(az), -.016) for az in A]] + [[skull(az, line(az) + (deg(88.5) - line(az)) * t, .005 + .011 * step(75, 115, abs(math.degrees(az))) * step(0, .25, t) * step(1, .90, t)) for az in A] for t in ups], "hair", HEADW, "HAIR")
 for i in range(k0, len(C)):                               # rose before a clean line from ear to ear
     q = i - k0; j = q % n_ if q < n_ * len(ups) or q >= n_ * (len(ups) + 1) else 0
     if j < n_ - 1 and abs(A[j] + A[j + 1]) / 2 < deg(90): C[i] = "rose"

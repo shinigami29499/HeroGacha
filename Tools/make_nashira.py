@@ -40,7 +40,7 @@ def picture():
     for i in range(16): t = i / 15; dot(s, w * (.06 + .88 * t), h * (.30 + .34 * t + .07 * math.sin(i * 1.7)), 34 + 12 * math.sin(i * 2.1), rgb("4c4488"), .34)       # one soft band of far light
     for i in range(170): dot(s, dice.uniform(3, w - 3), dice.uniform(3, h - 3), dice.uniform(.8, 1.5), rgb("c9cdf4"), dice.uniform(.35, .9))
     for i in range(16): cross(s, dice.uniform(12, w - 12), dice.uniform(12, h - 12), dice.uniform(5, 9), (1, 1, 1))
-    yy, xx = np.mgrid[:h, :w]; cx, cy = w * .900, h * .25; moon = (np.clip(15.5 - np.hypot(xx - cx, yy - cy), 0, 1) * np.clip(np.hypot(xx - cx - 7, yy - cy - 4) - 13, 0, 1))[..., None]; s[:] = s * (1 - moon) + rgb("dfeaff") * moon
+    yy, xx = np.mgrid[:h, :w]; cx, cy = w * .842, h * .41; moon = (np.clip(15.5 - np.hypot((xx - cx) / 1.4, yy - cy), 0, 1) * np.clip(np.hypot((xx - cx) / 1.4 - 7, yy - cy - 4) - 13, 0, 1))[..., None]; s[:] = s * (1 - moon) + rgb("dfeaff") * moon
     p = field("panel"); h, w = p.shape[:2]; p[:] = rgb("26252d"); half = h // 2                                                                         # two halves, one for each front; along the picture runs the way from the collar (left) to the hem
     for k in (0, 1):
         q = p[k * half:(k + 1) * half]; across = ((.22, -.10, -.26, .04, .27, .12, -.24, -.16, .20), (-.20, .06, .25, .18, -.12, -.27, .02, .26, -.08))[k]; along_ = ((.03, .13, .29, .37, .50, .65, .72, .88, .97), (.03, .17, .25, .41, .49, .62, .77, .86, .97))[k]; pts = [(w * x, half * (.5 + y)) for x, y in zip(along_, across)]; yy, xx = np.mgrid[:half, :w]        # uneven, as stars stand in the sky
