@@ -48,7 +48,8 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | done | Interface | `37e294d`: **failed** (help check cannot reach entries below the fold; `playground: back in round 9 of 10`), not joined; books again after the fix | yes |
 | done | Fight | `ed83a10` turn: no exception, films right, no READY (four `aims:` / `locks:` `WRONG` lines, being mended) | yes |
 | done | Interface | `2e145cd`: passed (one `WRONG`, a timing fault of the check), shipped in 1.5 | yes |
-| next | Fight | `claude/fight-lead` with the target rules mended and Lin's boxing poses (commit to come): `build`, films about 4 minutes, run about 7 | no |
+| now | Fight | `claude/fight-lead` (`bbe12dd` seen): `build`, films about 4 minutes, run about 7; waits for the lock (a Blender worker) | no |
+| next | Interface | `66bd2a0` (holds `a1cf89e`): `touch "buttons and menus,playground"` | no |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
 
