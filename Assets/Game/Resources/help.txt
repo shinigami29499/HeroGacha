@@ -173,6 +173,16 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 - The hero is down.
 ! Save it for a crowd or a giant.
 
+## Camera | reach
++ Use: drag or pinch
++ Wait: none
+= Drag the floor with one finger to look around.
+= The view goes back after [n:@lookstays s].
+= Pinch with two fingers to zoom in or out.
+= Your zoom stays until you change it.
+- Tapping a hero's face ends a drag at once.
+! Zoom out to see the whole crowd.
+
 # defense Defense
 & Who, Chance, Side | Fails when
 ## Block | guard
