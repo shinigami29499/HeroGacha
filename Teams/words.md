@@ -12,6 +12,7 @@ The owner's words (28 December 2026): "I need đeicated ui wrtier that learrn an
 - [x] Took the texts over from the Interface lead (`claude/interface-lead-2`, `6abb4a97`).
 - [x] Camera help entry (main session's order), `08ac8127`.
 - [x] Second pass over help, explanations, skill texts, patch notes and one menu label, `1b24ad9e`. Compiles; comments check clean; the example phrases of `WordCheck.cs` checked by script. **Not run in Unity.**
+- [x] Main 1.20 merged, `f88690de` (Third Light: "In place of every third attack"). Told the Interface lead to take it, not `7b3a1505`, which lacks two of Celestia's skill texts.
 - [ ] Unity: with the Interface lead's next turn: `touch "buttons and menus,text,celeste,lin"`, look at the help cards, both hero pages (the skill cards must fit at size 20) and the pause menu.
 
 **Next step:** read the result of that run; shorten what does not fit; READY to the release lead with the lines below.
