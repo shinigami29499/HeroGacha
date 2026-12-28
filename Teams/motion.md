@@ -4,7 +4,7 @@ Written by the Motion lead only (rules: "Teams" and "Write it down as you go" in
 
 - **Task:** how every body in the fight moves. Owner, 29 December 2026: "should fight lead handle both motion and fight rule?", then "Yes, start one".
 - **Held by:** Claude Code session "Motion lead", branch `claude/motion-lead-0f59e7`, since 29 December 2026, 02:05, from the fight lead (`claude/celestia-staff` `67df973d`, which held merges only).
-- **Status:** job 1 is joined with the fight lead's own repair (`929e6e48` on `claude/celestia-staff`), built and checked in the simulator; waiting for the Unity window (queue of the release lead: VFX lead, interface lead with 1.25, then this team).
+- **Status (29 December, 03:25):** job 4 (Lin's stance) and job 1 (Celestia's own body, with the model lead's repaired shoulders `c3209ce3`) are ready on `claude/motion-lead-0f59e7`, with 1.25 as of `2d858bfa` merged in; simulator checks pass (`guard`, `chin`, `linc`, `light`, `play`, `staff`, `robe`, `sleeve`; foot sliding and targets measured the same before and after). Asked the release lead for the window; the interface lead has it. Job 2 (Lielle) is ready in the simulator on `claude/motion-lielle`, which holds all of this too. Both branches are pushed. **Nothing has run in Unity yet.**
 - **Running programs, workers:** none.
 - **Next step:** the Unity turn of this branch: Lin's stance (job 4) and Celestia's own body (job 1). If staff, hands and sleeves look right in the film, `Celeste.OwnBody` goes on for 1.25.1 without asking (coordinator, 29 December 2026). 1.25.1 joins at 05:15. Then the turn of job 2 (branch `claude/motion-lielle`).
 
@@ -90,4 +90,5 @@ Owner, 29 December 2026, with a picture: "bad posture. triangle hand better. bad
 - **When she holds it:** standing, stepping in the stance, between blows and after a light hit. Every punch and kick starts from it and comes back to it; in a punch the free hand stays at the chin, in a kick the front hand does and the rear arm swings back (`Design/BOXING.md`, K2).
 - **The run keeps its swinging arms:** the owner decided that on 28 December ("Walk and run motion of lin shouldnt have her hand raise guard"). Steps in the stance are not that walk and keep the guard.
 - **Sheet:** `D:/AnimeArt/HeroGacha/work/motion/lin-stance-2026-12-29/lin-stances.png`: before, A (after Tyson), B (after Ali), C. The numbers are in `Tools/sim/stances`; another one only needs its numbers put into `Boxer`. How to draw: `Tools/sim/README.md`.
+- **In the Unity turn:** `turn.sh begin`, `live.sh build`, `film.sh 240 film/log.txt "film side,Stand,Attack 1,Attack 2,Flying knee,Only block,Only evade,Light hit"`, then `live.sh healer` and `film healer,...`, then `touch.sh "celeste,light hit,lin,run"`. Films go to `D:/AnimeArt/HeroGacha/work/motion/unity-2026-12-29`.
 - **Only seen in the simulator:** no Unity picture yet; hair and belt hang still there and the fists are closed by the simulator, not by the recording.
