@@ -13,7 +13,7 @@ Owner, 28 December, through the main session (`msg_91289e29b52d`): decide obviou
 
 ## 1.4: patch notes draft (build 4)
 
-Class stats (`591d483`) and Lin's attack 1 and 2 (`a39c887`, both in `claude/fight-lead`). Add what else has passed by then; drop what has not. Never "Knock away" in the notes: the owner's words are "push back and knockdown" (`msg_ad23c8c0af23`; the game texts are the interface lead's, 1.4 does not wait for them). No line of the draft needs it now.
+Class stats (`591d483`) and Lin's attack 1 and 2 (`a39c887`, both in `claude/fight-lead`). Add what else has passed by then; drop what has not. Never "Knock away" in the notes: the owner's words are "push back and knockdown" (`msg_ad23c8c0af23`; the game texts are the interface lead's, 1.4 does not wait for them). No line of the draft needs it now. Action words in the plain form (push back, knock down, stun, heal), never "pushes" or "pushed" (`msg_75629aaf2ebd`).
 
 ```
 "## Heroes"
@@ -21,7 +21,7 @@ Class stats (`591d483`) and Lin's attack 1 and 2 (`a39c887`, both in `claude/fig
 "Lin: two new basic attacks of three blows each, by chance, in place of the punch and kick chains"
 "## Fight"
 "Med and long range stand 5 m and 8 m away; assassins go for long range first"
-"The last tick of burn and poison can no longer be blocked or dodged"
+"Nobody can block or dodge the last tick of burn and poison any more"
 ```
 
 ## The job since 28 December
