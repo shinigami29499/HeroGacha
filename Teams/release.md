@@ -1,10 +1,10 @@
 # Release lead
 
-Held by: orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 (Orca, `HG release lead`, Sonnet 5.6), since 28 December 2026, 07:55, from local_7d82a21d-3bea-4bc0-a823-d90fd629ab12. Branch `claude/release-lead` (from `claude/apk-63ff67` `ce17332`, `main` `ebed795` merged in: `de7c2b0`). Works alone, no workers.
+Held by: orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 (Orca, `HG release lead`, Sonnet 5.6), since 28 December 2026, 07:40, from local_7d82a21d-3bea-4bc0-a823-d90fd629ab12. Branch `claude/release-lead` (from `claude/apk-63ff67` `ce17332`, `main` `ebed795` merged in: `de7c2b0`). Works alone, no workers.
 
-## Now (28 December, 08:10)
+## Now (28 December, 07:50)
 
-- Window: the fight lead has the turn (lock `D:/AnimeArt/HeroGacha/work/heavy.lock`). Next in the queue: nobody booked.
+- Window: the fight lead has the turn (lock `D:/AnimeArt/HeroGacha/work/heavy.lock`). Next in the queue: interface (table below).
 - `START.md` and `ASSETS.md` changes of `STATE.md` are on this branch; they go in at the 1.4 join. No Dragon Flame pull line: the pull is gone since `claude/lin-dome` (in 1.3).
 - Main folder: at the join commit the two `loop.mp4.meta`; leave the rest (report sent to main, `msg_abbf3ea4d71c`). `SESSIONS_HANDOVER.md` moved to `D:/AnimeArt/HeroGacha/work/old-agent-files/` (main's yes).
 - Next step: wait for the fight lead's pass, then join, build, start, one fight, push, `release.py` with the lines below ("Taking over and shipping", `WORKING.md`). Tell the main session before and after `main` moves.
@@ -56,9 +56,8 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | combined | Interface `db2b0fc` + fight `5318bb2` | `touch` parts, demo, combo, show; unity-turn `4a48a1c`, logs `Logs\live-4a48a1c` | **failed** 01:40, not joined |
 | done | Design | `dcbd946` pose pictures | done 01:44 |
 | done | Interface | `6ce20c9`: `touch "buttons and menus"` 113 ok, 0 `WRONG`; logs `Logs\live-e66a22c` | passed 01:46, waits for the team's READY |
-
-| now | Release lead | 1.3 candidate: `a21c741` + fight `0e05687` | checking |
-| next | Fight | `591d483` (class stats), after the 1.3 build | no |
+| now | Fight | `claude/fight-lead` on `unity-turn` (handed over by the main session, 28 December) | no |
+| next | Interface | `claude/interface-lead` `2aa3bda`: `touch "buttons and menus"`, help pictures (asked 07:49) | no |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
 
