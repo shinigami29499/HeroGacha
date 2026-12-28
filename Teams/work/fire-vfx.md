@@ -49,7 +49,7 @@
 
 - **Result:** new `Thrust.cs`. Wide punch: dark red rays on the floor, a clean bright bow at the front, a torn darker one behind it, tongues that lean forward; the fist of fire burns away sooner. Giant fist: a wake of thin threads, a forward spray where it bursts instead of `Boom`. Every giant blow of red fire that lands: streaks and two bows on the way of the blow instead of a burst of balls and a wall of flames (two puffs of dust instead of four).
 - **Same:** area of the hit (3 m, 55 degrees each side), times, size of both fists, marks on the floor, signs, damage.
-- **Decided:** the slam loses its wall of flames with this and gets its own ring in the next step; a giant blow of cold fire keeps burst and wall.
+- **Decided:** the slam keeps its own burst and wall (they are changed in the next step), only the ones at each enemy hit are gone; a giant blow of cold fire keeps both.
 - **Cost:** wide punch at most 390 corners, each spray and the wake 242, all in the one mesh of `Threads`; most in one picture with three enemies hit 1048. Gone: the broad strips, nine thrown tongues, and per giant hit a burst of 8 and a wall of 9 to 13 tongues.
 - **Pictures:** `punch-fan-game.jpg`, `punch-fan-side.jpg`, `punch-fist-game.jpg` in the same folder (before: `bc.jpg`, `bcs.jpg`). The fists are meshes and not in these pictures.
 - **To look at in Unity:** film "Block and counter" (and side); steps: "run 0" to "run 315", "long dash", "Flying knee". The giant fist is no longer on Lin's buttons: only the counter of the other classes and the Autopilot picture "fist" fly it.
