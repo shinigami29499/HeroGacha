@@ -1,26 +1,24 @@
-# Evyn and Nyve: the card
+# Evyn and Nyve: model sheet, weapons and card
 
-Evyn is the black one (life, in front), Nyve the white one (death, behind). The owner's words, the rules and the look: `Teams/confirmed/twins.md`. Sheet: `waiting/evyn-nyve.jpg` (29 December 2026, not yet seen by the owner).
+Evyn is the black one (life, in front), Nyve the white one (death, behind). The owner's words, the rules and the look: `Teams/confirmed/twins.md`.
 
-They are ageless spirits who look young. So nothing about them is ever sexualised: shoulders and chest covered, long sleeves, skirts to the knee over opaque tights, boots, plain poses, camera at eye level. A picture that comes out otherwise is thrown away.
+**Sheet for the owner:** `waiting/evyn-nyve.jpg` (29 December 2026): the owner's two pictures on the left, ours on the right. Not yet seen by the owner.
 
-Made in the owner's Flow project (https://flow.google.com/project/5fa40063-4577-402f-a653-5a407045f0f2) from the owner's own picture, with Nano Banana 2.1, 0 credits, because Nano Banana 3 had reached its limit.
+**Flow project:** "Hero Gacha - Evyn and Nyve", https://flow.google.com/project/bf653495-4e3b-407e-94c4-b754d59d3de1. New, as the owner asked, and made only from the owner's chibi sheet and first picture. Nano Banana 3, still pictures, 0 credits.
 
-| | Flow | What speaks for it | What does not |
-| --- | --- | --- | --- |
-| A | `edit/e1e22059-681a-4997-887f-2b1809392388` | plainest and best covered clothes, both from head to boots, Evyn's mouth closed and stubborn, calmest drawing | the bows on the dresses are missing |
-| B | `edit/226af544-5ef7-48ff-8bc3-414400ec1cba` | as the owner's picture, with bows, from head to boots | restless ground |
-| C | `edit/7e6f9e02-ef24-41b5-821f-b4ac0384f186` | as B, a little closer | Nyve's skirt ends just above the knee, boots cut off |
+| | Flow | Copy from the screen, `D:\AnimeArt\HeroGacha\twins\draft` |
+| --- | --- | --- |
+| Model sheet: both as chibi, front, back, left, right | `edit/63b076ad-98c9-4a7e-b294-c5a492b558fe` | `model-sheet-63b076ad.png` |
+| Weapons: bow and arrow, shield from the front and the side, sword | `edit/6cf5675e-c342-4228-838d-a6ca8fe3f1e1` | `weapons-6cf5675e.png` |
+| Card | `edit/28e38190-469c-42c0-8e4e-bf79ce534ceb` | `card-28e38190.png` |
 
-Still to do with the chosen one:
+- **As on the owner's sheet:** build, heads, faces, hair, the white ruffled band on both, bows, bell-shaped dresses with ruffles.
+- **Changed, without exception, because they look like children:** thick solid cloth, closed at the neck, puffed sleeves over the shoulders, skirt to the knee, opaque tights, simple shoes, plain poses at eye level. Three cards with bare shoulders were moved to the trash of the Flow project.
+- **Card:** the poses of the owner's first picture. The ring of smoke has become the shield, the short sword is in Evyn's lowered hand, Nyve's bow floats beside her. Ground half white and half black with one circle.
+- Google's star stays in the pictures.
 
-1. The ground is not simple yet: water and embers run over the whole card. Wanted: one thin ribbon each, plain white and plain black, one circle.
-2. The drawing is still closer to the owner's picture than to Lielle's card.
-3. Skirts to below the knee, for both.
-4. Evyn's arm and the ring of smoke lie over Nyve's dress. For the cut-outs each has to be drawn alone.
+Small things to see to in the model: on the sheet the skirts end just above the knee, in the model they reach it; a solid petticoat goes under both. The sword's blade is a little jagged; in the model a plain blade, so that it reads when small.
 
-A second round that asked for exactly this was refused by Flow, all four pictures, without a reason ("could not create this image"). It was not tried again with other words.
+Next: a plain grey model of both beside the owner's sheet, after Lielle's body.
 
-Google's star is part of the picture and stays; it is not painted out.
-
-Copies from the screen, 530 x 710: `D:\AnimeArt\HeroGacha\twins\draft`. The earlier drafts as grown women lie there in `not-used`; the owner did not want that.
+The drafts from before this sheet lie in `twins\draft\not-used`.
