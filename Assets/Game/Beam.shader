@@ -25,7 +25,7 @@ Shader "Game/Beam"
             }
             half4 frag(V i) : SV_Target
             {
-                float x = i.uv.x * 2 - 1, streak = Noise(float2(i.uv.x * 5 + i.own, i.uv.y * .5 - _Time.y * .06)); float m = (1 - x * x) * (1 - x * x) * (.55 + .7 * streak) * smoothstep(0, .16, i.uv.y) * smoothstep(1, .30, i.uv.y);
+                float x = i.uv.x * 2 - 1, streak = Noise(float2(i.uv.x * 5 + i.own, i.uv.y * .5 - SKY_CLOCK * .06)); float m = (1 - x * x) * (1 - x * x) * (.55 + .7 * streak) * smoothstep(0, .16, i.uv.y) * smoothstep(1, .30, i.uv.y);
                 return half4((_SunTone.rgb + .06) * (m * i.a), 1);
             }
             ENDHLSL

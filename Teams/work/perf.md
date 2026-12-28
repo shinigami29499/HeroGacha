@@ -2,10 +2,10 @@
 
 - **Task:** "Optimzed perf and battery consumption without breaking the game or make it less smooth" (owner, 28 December 2026)
 - **Held by:** Orca worker `Orca · HG fight · perf`, under the fight lead `orca_session_id:005b64a7-58ac-478e-b687-ccf2f0b8c7e3`, since 28 December 2026
-- **Status:** READY sent to the fight lead (second time), waiting for the lead's measurement, since 28 December 2026
-- **Plan:** 1. [x] measuring tool  2. [x] likely places  3. [x] first runs by the lead (`D:/AnimeArt/HeroGacha/work/perf-before`)  4. [x] memory, rows 1, 2, 3, 5, 6, 13, 14  [x] hair  [x] property blocks (set-pass)  [ ] `Fighter.LateUpdate` time (needs the `where` run with the part names)  [ ] the 15 KB on still pages and the 1 MB once (needs `perf pages where`)
-- **Result:** commits below; compiles, comments silent, simulator `lin 8 400` 12.00 and `mixed 8 400` 10.63 after the last one; none of the changes seen in Unity yet
-- **Next step:** read the lead's measurement: the line of `perf fight sway`, the picture side by side for `3d7f414`, the lists of `perf fight where` and `perf pages where`
+- **Status:** READY sent to the fight lead (third time), waiting for the lead's measurement, since 28 December 2026
+- **Plan:** 1-3 [x]  4. [x] memory, hair, property blocks  [x] outlines and shadows in one go each  [x] hair in a Burst job  [x] weather clock  [ ] flames (0.40 ms, needs the `where` run)  [ ] poses still made anew (4 KB a picture, left, see below)
+- **Result:** the first round is measured (below). The commits after `4956482` compile, comments silent, simulator 12.00 and 10.63; none of them run in Unity yet
+- **Next step:** read the lead's runs: `perf fight sway`, `perf fight`, `perf fight lines`, `perf fight where`, pictures side by side
 - Brief: `D:/AnimeArt/HeroGacha/work/briefs/fight-perf.md`. The motion files are open since the lead's handoff of 28 December (motion work out, `a020c31`).
 
 ## Steps
@@ -31,6 +31,24 @@
 | `897b76d` | idle and win: two poses a picture less; bone turns read only for a half laid pose | memory per picture; a little main thread |
 | `7759878` | parts of `Fighter.LateUpdate` named for the profiler | nothing in play |
 | `d00e374` | no new pose while paused | memory per picture on pages |
+
+## Measured by the lead (28 December, `D:/AnimeArt/HeroGacha/work/perf-after`, `base-*` before, `join-*` after `4956482`)
+
+Fight: main thread 7.64 to 7.47 ms mean, set-pass 507 to 387, memory 18.1 to 15.8 KB a picture, render textures 286 to 232 MB. Crowd: 9.43 to 9.16 ms, 624 to 479, 21.1 to 18.4 KB. Hair 0.0019 mm at most from the old code; `Sway.LateUpdate` 1.44 to 0.97 ms. Figures and afterimages look the same side by side.
+
+- Draw calls the same before and after: the 14 face materials in the main folder's `Assets/Generated` (ignored by git) already had `SRPDEFAULTUNLIT` disabled, stored at 12:03 from a run that switched the pass off on the shared materials; both runs (12:19, 12:21) used them. So that pair cannot show what leaving the pass out saves. `perf fight lines` against `perf fight` can. The old entry is harmless now: the pass has another name.
+- Set-pass only a quarter less: taken as the lead guessed (passes taking turns in one list), answered by `74975e3`, to be measured.
+
+| Commit | Change | Should lower |
+| --- | --- | --- |
+| `74975e3` | outlines, figures' shadows, garden's shadows each drawn in one go (`Figures.cs`); word `lines` | set-pass calls; **needs pictures side by side** (shadows overlapping each other and the garden's, crater, rocks and dust on a shadow) |
+| `9a71424` | `perf` sets the clouds' place and the shaders' clock | nothing in the game |
+| `41363ca` | hair sums in a Burst job | main thread, part of 0.97 ms; check with `perf fight sway` |
+| `7deda34` | `Flame shapes` named for the profiler | nothing in play |
+
+For the release lead: `41363ca` is the game's first Burst job. The Android build has to compile it with Burst; not tried.
+
+Poses still made anew (4 KB a picture fight, 2.9 KB still pages): the pose a fighter wears, the mixtures of blows, runs, the raised hands. The pose is held on to across pictures (`start`, `from` in `Runner` and `Daze`), so reusing them needs a rule about who owns which in all those places. The collector's share is 0.01 ms a picture (mean), so not done: a wrong owner would bend a figure.
 
 ## Proof that the hair moves as before
 

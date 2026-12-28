@@ -19,7 +19,7 @@ Shader "Game/Rain"
             struct V { float4 p : SV_POSITION; float2 uv : TEXCOORD0; half a : TEXCOORD1; half3 c : TEXCOORD2; };
             V vert(float4 p : POSITION, float2 uv : TEXCOORD0, float4 r : TEXCOORD1)
             {
-                const float3 box = float3(19, 9, 12); V o; o.uv = uv * 2 - 1; float t = _Time.y, snow = _Fall.y, speed = lerp(15 + r.w * 5, 1.0 + r.w * .8, snow);
+                const float3 box = float3(19, 9, 12); V o; o.uv = uv * 2 - 1; float t = SKY_CLOCK, snow = _Fall.y, speed = lerp(15 + r.w * 5, 1.0 + r.w * .8, snow);
                 float3 at = r.xyz * box + float3(_Fall.z * t * lerp(1, .8 + .4 * r.w, snow), -speed * t, 0); if (snow > .5) at.xz += float2(sin(t * (.8 + r.w) + r.x * 40), cos(t * (.6 + r.y) + r.z * 40)) * .35;
                 at.xz = (frac((at.xz - _Mid.xz) / box.xz) - .5) * box.xz + _Mid.xz; at.y = frac(at.y / box.y) * box.y;
                 float open = Open(at); o.c = lerp(half3(.72, .82, .98), half3(.92, .96, 1.05), snow) * saturate(_SkyTone.rgb * .95 + _SunTone.rgb * open * 1.3 + _Air.w * .5);

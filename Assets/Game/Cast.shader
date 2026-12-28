@@ -6,7 +6,7 @@ Shader "Game/Cast"
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry+30" }
         Pass
         {
-            Tags { "LightMode"="UniversalForward" }
+            Tags { "LightMode"="SceneCast" }          // drawn after the shadows of the figures, which so keep the overlap (Figures.cs)
             Cull Off ZWrite Off Blend DstColor Zero
             Stencil { Ref 16 ReadMask 16 WriteMask 16 Comp NotEqual Pass Replace }
             HLSLPROGRAM

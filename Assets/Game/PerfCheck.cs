@@ -14,7 +14,8 @@ using UnityEngine.SceneManagement;
 /// taken from the real clock. While it measures it gives out no memory of its own.
 /// Words after "perf": "fight", "crowd", "pages" take only these scenes. "nosmaa", "nopost", "nomsaa", "nohdr" switch this off on the camera for the run, to see what it costs and how the picture
 /// looks without it; nothing of it is kept. "where" (editor only): Unity's profiler runs along and the report says for each scene which script or part of the drawing takes the time of the main
-/// thread and gives out memory. "sway": the hair is also moved the old way and the report says how far the two came apart (SwayCheck).
+/// thread and gives out memory. "sway": the hair is also moved the old way and the report says how far the two came apart (SwayCheck). "lines": every part gets its outline pass, also
+/// those without a line, to see in the draw calls what leaving it out saves.
 /// The other figures of a "where" or "sway" run are not to be compared: the profiler and the second count take time themselves.</summary>
 public static class PerfCheck
 {
@@ -47,7 +48,7 @@ public static class PerfCheck
         where = words.Contains("where") && Application.isEditor; Open(); taken = new float[Stats.Length + Own.Length][]; for (int i = 0; i < taken.Length; i++) taken[i] = new float[Room];
         UnityEngine.Events.UnityAction<Scene, LoadSceneMode> seed = (_, _) => UnityEngine.Random.InitState(Seed);
         Time.captureFramerate = Rate; yield return null; Formation.Restore(new int[5]); Tell(log, words);
-        Sway.Proving = words.Contains("sway"); Sway.Apart = Sway.Remembered = 0; Sway.Compared = 0;
+        Fighter.AllLines = words.Contains("lines"); Sway.Proving = words.Contains("sway"); Sway.Apart = Sway.Remembered = 0; Sway.Compared = 0;
 
         if (all || words.Contains("fight"))
         {
@@ -73,7 +74,7 @@ public static class PerfCheck
             Hud.Open("");
         }
         if (Sway.Proving) log.WriteLine($"sway, old against new from the same state: largest distance of a drawn end {Sway.Apart * 1000:0.0000} mm, of what a piece remembers {Sway.Remembered * 1000:0.0000} mm, over {Sway.Compared} pieces");
-        Sway.Proving = false; Memory(log);
+        Sway.Proving = false; Fighter.AllLines = false; Weather.Free(); Memory(log);
 
         for (int i = 0; i < recorders.Length; i++) if (recorders[i].Valid) recorders[i].Dispose();
         taken = null; Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = rate; Arena.Restart();
@@ -105,7 +106,7 @@ public static class PerfCheck
     /// <summary>After a new start of the scene: the same settings in every run, whatever the player had chosen.</summary>
     static void Begin(HashSet<string> words, int round)
     {
-        Hero.Auto = true; Hero.Plain = false; Fx.Speed = 1; Weather.Set(0); Arena.Jump(round);
+        Hero.Auto = true; Hero.Plain = false; Fx.Speed = 1; Weather.Set(0); Weather.Hold(); Arena.Jump(round);
         var cam = Camera.main; if (!cam) return; var view = cam.GetComponent<UniversalAdditionalCameraData>();
         if (words.Contains("nomsaa")) cam.allowMSAA = false; if (words.Contains("nohdr")) cam.allowHDR = false;
         if (view && words.Contains("nosmaa")) view.antialiasing = AntialiasingMode.None; if (view && words.Contains("nopost")) view.renderPostProcessing = false;
