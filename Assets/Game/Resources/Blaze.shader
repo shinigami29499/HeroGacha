@@ -64,13 +64,13 @@ Shader "Game/Blaze"
                 for (float k = 0; k < 4; k += 1)          // few and large, each runs into the next
                 {
                     float odd = k - 2 * floor(k * .5), way = odd > .5 ? 1 : -1, u = t * 1.0 + k * .31 + seed, turn = floor(u), f = u - turn, h = Hash(float2(turn * .73 + k * 3.1, floor(seed * 7) + k)), g = Hash(float2(turn * 1.31 + k, floor(seed * 5) + 9));
-                    float size = (.25 + .15 * h) * (way > 0 ? 1 : .86) * smoothstep(-.1, .25, f) * (1 - .62 * smoothstep(.50, 1, f)), show = smoothstep(0, .16, f) * (1 - smoothstep(.80, 1, f));
-                    float2 at = float2(way * lerp(.06 + .26 * g, .34 - .16 * h, sin(f * 2.6)), lerp(-.30, .56 + .14 * g, f)) + on * far * (g * 1.7 - .85) * (1 - .4 * f);
-                    float sl, cl; sincos(way * (.55 - 1.1 * f), sl, cl); float2 p = full - at, c = Curl(float2(p.x * cl - p.y * sl, p.x * sl + p.y * cl), size, way, (f - .5) * 1.6, 1); float e = c.x * size - (1 - show) * .20, melt = saturate(.5 + 5 * (e - d));
-                    heat = lerp(heat, max(c.y * lerp(.72, 1.05, warm) * (1.10 - .55 * f), .42 * (1 - smoothstep(.10, .40, f))), smoothstep(0, lerp(.04, .22, smoothstep(.1, -.8, (full.y - at.y) / size)), e) * smoothstep(.02, .25, f)); d = lerp(d, e, melt) + .05 * melt * (1 - melt);          // open at its root: there it melts into the fire below it
+                    float size = (.25 + .13 * h) * (way > 0 ? 1 : .86) * smoothstep(-.1, .25, f) * (1 - .28 * smoothstep(.45, 1, f)), show = smoothstep(0, .16, f) * (1 - smoothstep(.70, 1, f));
+                    float2 at = float2(way * lerp(.08 + .28 * g, .36 - .20 * h, sin(f * 2.6)), lerp(-.28, .60 + .08 * g, f)) + on * far * (g * 1.7 - .85) * (1 - .4 * f);
+                    float sl, cl; sincos(way * (.55 - 1.1 * f), sl, cl); float2 p = full - at, c = Curl(float2(p.x * cl - p.y * sl, p.x * sl + p.y * cl), size, way, (f - .5) * 1.6, 1); float e = c.x * size - (1 - show) * .34, melt = saturate(.5 + 6 * (e - d));
+                    heat = lerp(heat, max(c.y * lerp(.72, 1.05, warm) * (1.10 - .55 * f), .42 * (1 - smoothstep(.10, .40, f))), smoothstep(0, lerp(.04, .22, smoothstep(.1, -.8, (full.y - at.y) / size)), e) * smoothstep(.02, .25, f)); d = lerp(d, e, melt) + .045 * melt * (1 - melt);          // open at its root: there it melts into the fire below it
                 }
                 heat = max(heat, smoothstep(.30, .02, length(full + float2(0, .06)) / (1 + .8 * far) + (roll - .4) * .30) * warm);
-                d = max(min(d, room), .52 - r); heat = max(heat, .23) * smoothstep(-.02, .15, d); float cover = smoothstep(0, .045, d) * power; return float4(Tones(heat) * cover, cover);
+                d = max(min(d, room), .52 - r); heat = max(heat - .30 * smoothstep(-.05, .75, full.y) + .10 * smoothstep(.1, -.4, full.y), .23) * smoothstep(-.02, .15, d); float cover = smoothstep(0, .045, d) * power; return float4(Tones(heat) * cover, cover);
             }
             // A standing flame of the same strokes: round flames rise out of its root one after the other and fold in at the top, which is round too (owner, 29 December 2026: "pointy flame is bad").
             float4 Flame(float x, float y, float seed, float t, float power, float hollow, float bare)
