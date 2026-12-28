@@ -289,7 +289,7 @@ Asked for by the owner; where older parts of this file differ, this part is righ
 - About 7 ms a picture on the PC. Still not tried on a phone.
 
 # 28 December 2026: where older parts of this file differ, this part is right
-- Art style since 27 December (owner): thin lines, flat muted colours, light from behind.
+- Art style since 27 December (owner): thin lines, flat muted colours, light from behind (card art rule replaced on 28 December 2026 by `Design/CARDS.md`).
 - A far blow is a run first: crouch, low run, braking step, hit.
 - The 1 s rest of Lin's passive counter begins when the counter reaches somebody: hit, evaded or blocked.
 - Dragon Flame: a leap and a slam with an inner (1.4 m) and an outer area (2.4 m). No pull, no swirl and no stun on leaping (owner: "remove the swirling and pull up effect"); what older notes say of the cyclone is history.

@@ -103,7 +103,7 @@ Owner, 28 December 2026: "Tell ur agen to not ask for obvious and to do when con
 
 - "use nano banana whenever possible" (card and character art).
 - "plz don't ask me save location every time". Downloading needs the owner's yes first.
-- Art rule: thin lines, flat muted colours, light from behind. Heroes adults, never sexualised. Own designs.
+- Art rule: `Design/CARDS.md` (since 28 December; replaces "thin lines, flat muted colours"). Heroes adults, never sexualised. Own designs.
 - Lin: always serious lone warrior, loves small things, smaller head, slightly muscular.
 - Lin's red set: "Yes, looks good".
 

@@ -55,7 +55,7 @@ The game plays only the loop today. The entrance needs a change of the player, a
 Owner, 28 December 2026: "I want above art style. Model portion, etc , new ratio as ground rule", "re background rule now will be simple art, bg color following char main theme". The picture meant is `D:/AnimeArt/HeroGacha/rapier/draft/rapier2-hush-24.png`, the water assassin. It holds for card art, still and moving, not for the 3D models.
 
 - Shape: 5:7. The master is 1440 x 2016. A wider shape is painted on to the sides, the figure is not cut.
-- Drawing: thin clean line, flat cel shading with few tones, muted colours, light from behind.
+- Drawing: thin clean line, muted colours, light from behind. Shading between flat and glossy: two or three tones with clear edges, a little soft blending on skin, hair and metal, only small highlights. No plastic gloss and no airbrush, but not as flat as `rapier2-hush-24.png` (owner, 28 December 2026, on the first Flow test: "Yes but some thing in middle").
 - Proportions: a clearly adult woman, small head, long legs, about seven to eight heads tall, never chibi, modest.
 - Framing: the figure is cut between mid-thigh and knee and is wide in the frame.
 - Same scale for every hero (owner, 28 December 2026: "All portion for diff char should have same ratio with card so no one feel stand out"). Guide lines, measured from the upper edge of the card: skull top about 10 %, eyes 26 %, chin 33 %, waist 56 %, hips 69 %, lower edge at mid-thigh to knee. A leaning or crouching pose keeps the size of the head and body, not the line positions. Hair, weapons, dragon or halo may reach further. Before showing a card, lay the lines over it beside the other heroes' cards.

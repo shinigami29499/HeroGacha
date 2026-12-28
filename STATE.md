@@ -118,7 +118,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 ## For the notes at the next merge
 
 - START.md and ASSETS.md: write "Celestia" wherever the prose names her; code, file and folder names (`Celeste.cs`, `Assets/Art/celeste`, `celeste.png`) stay.
-- START.md: art style since 27 December (thin lines, flat muted colours, light from behind); the art lies in `D:\AnimeArt\HeroGacha` and Google Drive, not in `Storage` (lines 1 to 5 are old). A far blow is a run first: crouch, low run, braking step, hit. The 1 s rest of the passive counter begins when the counter hits, is evaded or is blocked. Every stun lasts 1.5 s. Sanctuary: 50 % less damage for 5 s. Camera drag (`CamDrag.cs`): one finger moves the view, the automatic camera returns after 2.5 s; stick area `TouchPad.Zone`; check `CamCheck.cs`.
+- START.md: art style since 27 December (thin lines, flat muted colours, light from behind; card art rule replaced on 28 December 2026 by `Design/CARDS.md`); the art lies in `D:\AnimeArt\HeroGacha` and Google Drive, not in `Storage` (lines 1 to 5 are old). A far blow is a run first: crouch, low run, braking step, hit. The 1 s rest of the passive counter begins when the counter hits, is evaded or is blocked. Every stun lasts 1.5 s. Sanctuary: 50 % less damage for 5 s. Camera drag (`CamDrag.cs`): one finger moves the view, the automatic camera returns after 2.5 s; stick area `TouchPad.Zone`; check `CamCheck.cs`.
 - ASSETS.md: Lin's four squares, Google Flow, Nano Banana 2.1, from our own cards and prompt, 0 credits, Google's star stays. `Lin Fast Run.fbx`: Mixamo "Fast Run", from the owner, free in games, the raw file is not passed on.
 - `Assets/Moves/Lin Fast Run.fbx` (Mixamo) lies in the main folder only, never in Git.
 
