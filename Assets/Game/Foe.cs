@@ -192,12 +192,12 @@ public partial class Foe : Ranked
             if (Thrower)
             {
                 // Keeps away; where the place is good it goes slowly to the side instead of standing there. Caught, it strikes by hand, then breaks away.
-                away_ -= Time.deltaTime; if (Close && away_ <= 0) walk = Kerb(Circle(to, turn, 1.35f, 1)); else if (runs = Retreat(hero, 5.8f, out var go)) walk = Past(go * 2, null) * 3.6f; else walk = Kerb(Vector3.ClampMagnitude(go + Vector3.Cross(Vector3.up, way) * (turn * .7f), Stride)); locked = !runs;
+                away_ -= Time.deltaTime; if (Close && away_ <= 0) walk = Kerb(Circle(to, turn, 1.35f, 1)); else if (runs = Retreat(hero, Final ? 3.2f : 5.8f, out var go)) walk = Past(go * 2, null) * 3.6f; else walk = Kerb(Vector3.ClampMagnitude(go + Vector3.Cross(Vector3.up, way) * (turn * .7f), Stride)); locked = !runs;
             }
-            else if (Holds(hero)) { locked = false; walk = Kerb(Patrol()); }
+            else if (!Final && Holds(hero)) { locked = false; walk = Kerb(Patrol()); }
             else
             {
-                bool back = ahead > 1 && hero.Chosen != this; if (back == outer) change = .35f; else if ((change -= Time.deltaTime) < 0) { outer = back; change = .35f; }          // the one she fights never draws back into the second ring
+                bool back = !Final && ahead > 1 && hero.Chosen != this; if (back == outer) change = .35f; else if ((change -= Time.deltaTime) < 0) { outer = back; change = .35f; }          // the one she fights never draws back into the second ring
                 float keep = outer ? 3.15f : wait > .35f ? 2.05f : 1.55f; runs = !Lock(far, outer ? 3.4f : 2.3f, outer ? 4.2f : 3.1f);
                 ring = runs ? keep : Mathf.MoveTowards(ring, keep, 1.6f * Time.deltaTime); walk = runs ? Past(to, hero) * (Gait_ > 0 && !Giant ? Gait_ : 3.6f) : Kerb(Circle(to, spin, ring, 1.15f));
             }

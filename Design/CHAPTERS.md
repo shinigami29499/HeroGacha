@@ -7,32 +7,46 @@ Fight lead, 29 December 2026. Code: `Assets/Game/Trial.cs` (one line of numbers 
 | 1 | 0 | Plain warriors only. The first hero's ultimate is full from the start |
 | 2 | 2 | A giant leads them, and crushing blows. Here a crushing blow never kills |
 | 3 | 4 | They lie in wait: a second group comes from behind |
-| 4 | 6 | The Eldest: a giant whose ring is 4 m wide and who strikes again after 5 s |
-| 5 | 7 | A large crowd in waves of seven, each enemy weaker |
+| 4 | 5 | The Eldest: a giant whose ring is 4 m wide and who strikes again after 5 s |
+| 5 | 6.5 | A large crowd in waves of seven, each enemy weaker |
 | 6 | 7 | A third of them walk past the heroes to a goal. Five of them there and the chapter is lost. Tapping an enemy sends the free heroes to it |
-| 7 | 6 | All of them turn on one hero: Lielle, and until she can be played the healer |
-| 8 | 9 | The Lantern Eater swallows a light with each blow that is not interrupted: +10 % health, +15 % damage, a little larger, at most six times |
+| 7 | 4.5 | All of them turn on one hero: Lielle, and until she can be played the healer |
+| 8 | 6 | The Lantern Eater swallows a light with each blow that is not interrupted: +10 % health, +15 % damage, a little larger, at most six times |
 
 All enemies have 70 % of the usual health, so that a round stays short; chapter 5 has 49 %, chapter 1 has 140 % and more enemies, because its rounds lasted only 6 s.
 
 ## Who wins
 
-24 new fights for each line, heroes at the level a player has about then.
+24 new fights for each value, heroes at the level of the chapter's number, as the story alone pays for (`Amounts.cs`). Read each value as give or take 20.
 
-| Chapter | Level | Never | AUTO | Well | Seconds a round |
-|---|---|---|---|---|---|
-| 1 | 1 | 100 % | 100 % | 100 % | 16-20 |
-| 2 | 2 | 100 % | 100 % | 100 % | 14-17 |
-| 3 | 3 | 63 % | 100 % | 100 % | 17-20 |
-| 4 | 3 | 25 % | 92 % | 96 % | 18-21 |
-| 5 | 4 | 38 % | 96 % | 100 % | 22-25 |
-| 6 | 4 | 17 % | 83 % | 100 % | 19-20 |
-| 7 | 5 | 4 % | 54 % | 100 % | 19-20 |
-| 8 | 5 | 0 % | 67 % | 100 % | 21-22 |
+| Chapter | Level | Never | AUTO | Well | Seconds a round | Longest round |
+|---|---|---|---|---|---|---|
+| 1 | 1 | 100 % | 100 % | 100 % | 18-21 | 29 |
+| 2 | 2 | 96 % | 100 % | 100 % | 15-17 | 49 |
+| 3 | 3 | 50 % | 75 % | 100 % | 18-19 | 48 |
+| 4 | 4 | 13 % | 75 % | 100 % | 17-18 | 46 |
+| 5 | 5 | 21 % | 58 % | 100 % | 21 | 44 |
+| 6 | 6 | 8 % | 54 % | 92 % | 18-19 | 62 |
+| 7 | 7 | 21 % | 54 % | 96 % | 18-19 | 43 |
+| 8 | 8 | 8 % | 50 % | 96 % | 17-18 | 44 |
 
-An earlier set of 24 with the same numbers gave AUTO 75 % in chapter 4, 71 % in chapter 6, 50 % in chapter 7 and 58 % in chapter 8: read each value as give or take 20.
+Chapter 7 gets its real shape when Lielle can be played.
 
-Chapter 7 is the hardest on AUTO, harder than 8. It gets its real shape when Lielle can be played.
+## How long a fight is (coordinator, 29 December)
+
+- No round over 45 s is the aim. From second 25 of a story round every blow does 15 % more each second, on both sides, and healing gets weaker by the same factor (`Arena.Pressing`). A few rounds in a hundred still last longer. It is always Celestia alone against the giant.
+- The last one or two enemies of a round go for the heroes: throwers come closer, knights leave their post, nobody waits in a second ring (`Foe.Final`).
+- A whole fight of five rounds is 70 to 107 s of fighting, without the way in and the pauses. That is less than the 2 to 4 minutes in mind. Fewer enemies would shorten it further, so their number stays.
+
+## Ultimates (coordinator, 29 December)
+
+- They charge 2.2 to 2.3 times as long as before (Lin 46 s, Celestia 56 s, Lielle 35 s), and a blow that lands gives half the mana. In the team one comes every 7 to 10 s.
+- None in the first 5 s of a fight. In chapter 1 the first hero's is full and can be used after that.
+- AUTO waits for three enemies in reach, a giant, or an enemy below 40 % of its health. A crushing blow is no reason for it.
+
+## The last kick of a chain
+
+A hero's last blow always goes through and pushes back, however much poise the enemy has left. Whoever has just been stunned is only shoved. Blocked, evaded and giants as before. 94 to 98 % of these kicks now show (before: 16 %). The enemies' own chains are unchanged, so heroes do not lose control more often.
 
 ## Check
 
