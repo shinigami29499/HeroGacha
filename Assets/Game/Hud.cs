@@ -69,10 +69,10 @@ public partial class Hud : MonoBehaviour
     public static void Open(string what)
     {
         if (!one) return; var h = one; string was = Page; if (what == "team" && was != "team") h.cameFrom = was == "heroes" ? "heroes" : "pause"; if (what == "help" && was != "help") h.helpFrom = was == "hero" ? "hero" : "pause"; if (what == "end" || what == "pause" && was is "" or "pause") h.Blur();
-        if (what == "pause") { if (!h.menu) h.Menu(); h.menuSub.text = $"Round {Mathf.Max(1, Arena.Round)}  ·  Best {Mathf.Max(1, Arena.Best)}"; h.Skies(false); h.showSky(); h.Fresh_(); } if (what == "news") h.News(); if (what == "settings") h.Settings(); if (what == "heroes") h.Gallery(); if (what == "hero") h.Book(); if (what == "team") h.Positions(); if (what == "help") h.Help(); if (what == "play") h.Yard(); if (what == "end" && !h.end) h.End();
+        if (what == "pause") { if (!h.menu) h.Menu(); h.menuSub.text = $"Round {Mathf.Max(1, Arena.Round)}  ·  Best {Mathf.Max(1, Arena.Best)}"; h.Skies(false); h.showSky(); h.Fresh_(); } if (what == "news") h.News(); if (what == "settings") h.Settings(); if (what == "legend") h.Legend(); if (what == "heroes") h.Gallery(); if (what == "hero") h.Book(); if (what == "team") h.Positions(); if (what == "help") h.Help(); if (what == "play") h.Yard(); if (what == "end" && !h.end) h.End();
         h.Show(what);
-        if (what == "heroes") h.places["back"] = h.galleryBack; if (what == "hero") h.places["back"] = h.bookBack; if (what == "help") h.places["back"] = h.helpBack; if (what == "settings") h.places["back"] = h.settingsBack.rectTransform;
-        Fx.Paused = what is "pause" or "settings" or "news" or "heroes" or "hero" or "team" or "help"; if (what == "") h.fight.parent.gameObject.SetActive(true);
+        if (what == "heroes") h.places["back"] = h.galleryBack; if (what == "hero") h.places["back"] = h.bookBack; if (what == "help") h.places["back"] = h.helpBack; if (what == "settings") h.places["back"] = h.settingsBack.rectTransform; if (what == "legend") h.places["back"] = h.places["legendback"];
+        Fx.Paused = what is "pause" or "settings" or "legend" or "news" or "heroes" or "hero" or "team" or "help"; if (what == "") h.fight.parent.gameObject.SetActive(true);
     }
 
     /// <summary>One small picture of the fight, made soft; it lies behind the pages.</summary>
