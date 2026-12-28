@@ -60,7 +60,7 @@ Shader "Game/Blaze"
             {
                 float far = floor(line_) / 64, sn, cs; sincos((frac(line_) - .01) / .98 * 6.28318, sn, cs); float2 on = float2(cs, sn);
                 float2 full = float2(x, y * 2 - .74) * (1 + far), q = full - on * clamp(dot(full, on), -far, far); float room = (1 - max(abs(x), abs(y * 2 - 1))) * .8 * (1 + far);
-                float roll = Billow(full * 1.7 + float2(seed, seed * 1.7 - t * 1.6)), r = length(q), d = .50 + .07 * roll - r, heat = lerp(.26, .50, warm) + (roll - .4) * .26;
+                float roll = Billow(full * 1.7 + float2(seed, seed * 1.7 - t * 1.6)), r = length(q), d = .50 + .07 * roll - r, heat = lerp(.26, .50, warm) + (roll - .4) * .18;
                 for (float k = 0; k < 4; k += 1)          // few and large, each runs into the next
                 {
                     float odd = k - 2 * floor(k * .5), way = odd > .5 ? 1 : -1, u = t * 1.0 + k * .31 + seed, turn = floor(u), f = u - turn, h = Hash(float2(turn * .73 + k * 3.1, floor(seed * 7) + k)), g = Hash(float2(turn * 1.31 + k, floor(seed * 5) + 9));
@@ -86,12 +86,17 @@ Shader "Game/Blaze"
                 heat = max(heat, .23) * smoothstep(-.02, .16, d); float cover = smoothstep(0, .05, d) * power; if (hollow > 0) cover *= 1 - hollow * (1 - smoothstep(.15, .75, length(float2(x * 1.15, (y - .27) * 2.6))));
                 return float4(Tones(heat) * cover, cover);
             }
-            // The trail behind a ball: as wide as the ball there. Long flames run back in it and into each other; dark red is only the outside of the whole trail, never a piece in it (coordinator, 29 December 2026: "it must flow, not look like stones"). At its end it tears into two or three long round tongues and goes over into smoke. far: how many times longer than half its width.
+            // The trail behind a ball: as wide as the ball there. Long flames run back in it and into each other; dark red is only the outside of the whole trail, never a piece in it (coordinator, 29 December 2026: "it must flow, not look like stones"). At its end it parts into long round tongues and goes over into smoke. far: how many times longer than half its width.
             float4 Tail(float x, float y, float seed, float t, float power, float far)
             {
                 float s = y * far; x -= (Noise(float2(s * .50 - t * 1.7 + seed, seed * 3.1)) - .5) * .60 * smoothstep(0, .5, y);
-                float wave = Noise(float2(s * .38 - t * 1.6 + seed * 1.3, x * .6 + seed)) - .5, roll = Billow(float2(x * 1.15 + wave * 1.1 + seed, s * .30 - t * 1.5)), run = Noise(float2(x * 2.2 + wave * 2.6 + seed * 2, s * .32 - t * 1.8)), end = y + (Noise(float2(x * 1.7 + wave * 1.3 + seed * 4, t * .9)) - .5) * .50, wide = lerp(.80, .48, y);
-                float d = wide * min(1, s * .6 + .55) * (.74 + .40 * roll) - abs(x) - 1.3 * smoothstep(.46, .90, end), heat = lerp(.27, .76, smoothstep(.28, .72, run)) + (roll - .4) * .22 + .24 * smoothstep(.10, .55, d) * (1 - smoothstep(0, .40, y));
+                float wave = Noise(float2(s * .38 - t * 1.6 + seed * 1.3, x * .6 + seed)) - .5, roll = Billow(float2(x * 1.15 + wave * 1.1 + seed, s * .30 - t * 1.5)), run = Noise(float2(x * 2.2 + wave * 2.6 + seed * 2, s * .32 - t * 1.8)), wide = .80, d = -9, rough = .80 + .30 * roll;
+                for (float n = 0; n < 3; n += 1)          // the body and two tongues that reach beyond it, one farther than the other; each round at its end
+                {
+                    float own = Noise(float2(t * 1.3 + n * 7, seed + n * 3.7)), thick = (n < .5 ? .80 : n < 1.5 ? .40 : .34) * rough, stops = max(0, far * (n < .5 ? .34 + .10 * own : n < 1.5 ? .60 + .16 * own : .46 + .16 * own) - thick), off = n < .5 ? 0 : (n < 1.5 ? .20 : -.34) * smoothstep(0, .4, y);
+                    float e = thick * min(1, s * .6 + .55) - length(float2(x - off, max(0, s - stops))), melt = saturate(.5 + 2.2 * (e - d)); d = lerp(d, e, melt) + .11 * melt * (1 - melt);
+                }
+                float heat = lerp(.27, .76, smoothstep(.28, .72, run)) + (roll - .4) * .22 + .24 * smoothstep(.10, .55, d) * (1 - smoothstep(0, .40, y));
                 float cell = s * .30 - t * 1.1;
                 for (float k = 0; k < 3; k += 1)          // large flames hook in from both sides, open at their back
                 {
@@ -100,7 +105,7 @@ Shader "Game/Blaze"
                     heat = lerp(heat, c.y * 1.08, smoothstep(0, lerp(.06, .34, smoothstep(-.3, .9, p.y / size)), c.x * size) * smoothstep(0, .12, along) * (1 - smoothstep(.45, .75, along)));
                 }
                 heat = max(heat * (1 - .42 * y), .23) * smoothstep(-.02, .20, d);
-                float cover = smoothstep(0, .06, d) * power * (1 - .35 * smoothstep(.60, .95, y)), smoke = smoothstep(0, .55, wide * 1.45 * (.62 + .55 * roll) - abs(x)) * smoothstep(.26, .62, end) * (1 - smoothstep(.72, 1, y)) * .74 * power * (1 - cover);
+                float cover = smoothstep(0, .06, d) * power * (1 - .35 * smoothstep(.60, .95, y)), smoke = smoothstep(0, .55, wide * 1.45 * (.62 + .55 * roll) - abs(x)) * smoothstep(.22, .58, y) * (1 - smoothstep(.72, 1, y)) * .74 * power * (1 - cover);
                 return float4(Tones(heat) * cover + lerp(float3(.030, .024, .026), float3(.120, .098, .094), roll) * smoke, cover + smoke);
             }
             // Burnt ground, lying flat: soot in patches and embers in it. ring 0: a print; 1: only a band round an open middle, so it never looks like a hole. heat: 1 fresh .. 0 cold. Nothing here has a slope or a shaded edge.
