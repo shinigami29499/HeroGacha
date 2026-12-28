@@ -57,12 +57,14 @@ Branch `claude/interface-home`, `HudHome.cs`; drawings in `D:\AnimeArt\HeroGacha
 | Where | Word |
 | --- | --- |
 | Title screen, under Afterquiet | Tap to start |
-| Home, big button | Fight (the drawing says Story, but there is no story in that fight yet) |
-| Home, tile for the world's story | Story, as in the pause menu |
+| Home, big button (opens the chapter list) | Story |
+| Chapter list, heading | Story |
+| Chapter page, orange button into the fight | Fight |
+| Home and pause menu, tile for the world's story, and that page's title | Records |
 | Home, tile for What's new | News |
 | Under the hero's name | Fire warrior, Light healer |
 
-**When chapters exist:** the big button becomes Story; the world's story tile (home and pause menu) and its page title become Records. The later screens come screen by screen; check each word against what the screen does today.
+Chapters are in `claude/interface-home` (`HudChapters.cs`), so Story now means the chapters only. Still to change there: the pause menu tile and the world page's title say Story, and they become Records. The later screens come screen by screen; check each word against what the screen does today.
 
 ## What is left
 
@@ -76,8 +78,9 @@ The first line goes only into a release that changes `productName` too; each of 
 
 - The game has a new name: Afterquiet.
 - Playground: skills and moves are on one board, and the moves every hero shares are under Everyone.
-- Pause menu: a new look with larger buttons, and the legend of the world is under Story.
+- Pause menu: a new look with larger buttons, and the legend of the world is under Records.
 - The game now opens with a title screen, then a home screen that leads to the fight, your heroes and the playground.
+- Story: the chapters can be read, and each one has a button into the fight.
 
 ## Waiting for the owner
 
