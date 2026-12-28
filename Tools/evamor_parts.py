@@ -3,10 +3,6 @@ Heights of the grown body: chin 1.45, upper edge of the dress 1.285, waist 1.128
 U = Vector
 exec(compile(open(os.path.join(here, "hero_dress.py"), encoding="utf-8").read(), "hero_dress.py", "exec"))
 ROUND = 24 if LOW else 40; ANGLES = np.linspace(0, math.tau, ROUND, False)
-def tone(first, rows, light):
-    """Painted light of rings of one size: light(row, angle from 0 to 1)."""
-    for i, n in enumerate(rows):
-        for j in range(n): TONE[first] = max(0, min(1, light(i, j / n))); first += 1
 
 # ---------------------------------------------------------------- trunk: bare shoulders, the gathered top with its frill, thin straps
 loft([[around(z, a, -.024 * step(1.366, 1.402, z)) for a in ANGLES] for z in ((1.25, 1.29, 1.315, 1.335, 1.352, 1.366, 1.380, 1.392, 1.402) if LOW else (1.24, 1.26, 1.28, 1.30, 1.32, 1.34, 1.355, 1.366, 1.376, 1.386, 1.395, 1.402))], "skin", trunk, "SKIN")
@@ -14,11 +10,6 @@ EDGE = lambda a: 1.276 + .009 * max(0, math.cos(a)) - .004 * abs(math.sin(a))
 TA = np.linspace(0, math.tau, 40 if LOW else 80, False); first = len(V); zs = [1.085, 1.115, 1.145, 1.18, 1.215, 1.25]
 loft([[around(z, a, .007) for a in TA] for z in zs] + [[around(EDGE(a), a, .006) for a in TA]], "dress", trunk)
 tone(first, [len(TA)] * 7, lambda i, u: .56 + .36 * math.cos(math.tau * u * (10 if LOW else 20)) * (.4 + .6 * (i in (0, 1, 5, 6))) - .22 * (i < 2))
-def frill(rings, colour, weight, waves, ends=False):
-    """A closed hoop of pleated cloth."""
-    first = len(V); r = rings; n = len(r[0]); it = iter([weight(p) for q in r for p in q]); w = lambda p: next(it); w.region = getattr(weight, "region", None); k = len(r)
-    add([p for q in r for p in q], [(a * n + i, a * n + (i + 1) % n, (a + 1) % k * n + (i + 1) % n, (a + 1) % k * n + i) for a in range(k) for i in range(n)], colour, w)
-    if len(V) > first: tone(first, [n] * k, lambda i, u: (.62 + .34 * math.cos(math.tau * u * waves)) if i < (k + 1) // 2 else .12)
 FA = np.linspace(0, math.tau, 80 if LOW else 160, False); fw_ = 20
 frill([[around(EDGE(a) - .013, a, .009) for a in FA], [around(EDGE(a) + .004, a, .013 + .003 * math.cos(fw_ * a)) for a in FA], [around(EDGE(a) + .018, a, .016 + .005 * math.cos(fw_ * a)) for a in FA], [around(EDGE(a) + .016, a, .010 + .005 * math.cos(fw_ * a)) for a in FA], [around(EDGE(a) - .010, a, .004) for a in FA]], "frill", trunk, fw_)
 WHOLE = True
@@ -103,25 +94,7 @@ for s in (1, -1):
 # ---------------------------------------------------------------- hair: the cap, the long hair behind, fringe and side strands
 def line(az): return deg(float(np.interp(abs(math.degrees(az)), [0, 40, 62, 82, 100, 125, 180], [46, 40, 22, 12, -6, -34, -48])))
 A = np.linspace(-math.pi, math.pi, 28 if LOW else 56, False); loft([[skull(az, line(az), -.016) for az in A]] + [[skull(az, line(az) + (deg(85) - line(az)) * t, .004) for az in A] for t in np.linspace(0, 1, 7 if LOW else 11)], "hair", HEADW, "HAIR")
-ZS = [mane(.5, v).z for v in MANE]
-def on_mane(p, u):
-    """Weights of the long hair: the head at the top, then the one root bone, then the two nearest of three chains."""
-    z = p.z; t = float(np.interp(-z, [-q for q in ZS], range(len(ZS)))) - .5; i = max(0, min(len(ZS) - 2, math.floor(t))); y = min(1, max(0, t - i)); n = min(len(ZS) - 2, i + 1)
-    h = step(ZS[0] - .10, ZS[0] + .03, z); c = 0 if u < .5 else 1; x = min(1, max(0, (u - (.14, .5)[c]) / .36)); w = {"J_Bip_C_Head": h}
-    for chain_, q in ((c, 1 - x), (c + 1, x)):
-        for r_, g in ((i, 1 - y), (n, y)): name = "Hair_tail_0" if r_ == 0 else f"Hair_tail_{'RML'[chain_]}_{r_ - 1}"; w[name] = w.get(name, 0) + q * g * (1 - h)
-    return best4(w)
-def hanging(u): f = lambda p: on_mane(U(p), u); f.region = None; return f
-def mantle(off, long_, colour, cols, nrows):
-    """The inner wall of the hair, in the shade, so that nothing shows between the strands."""
-    us = np.linspace(0, 1, cols); vs = np.r_[np.linspace(0, .24, 6), np.linspace(.24, 1, nrows)[1:]]; ends = lambda u: long_ * (.90 + .10 * math.sin(math.pi * u) ** .7 - .03 * (round(u * (cols - 1)) % 2)); pts = [[fall_(u, ends(u) * v, off) for u in us] for v in vs]
-    G = np.array([[tuple(p) for p in r] for r in pts]); R, N = G.shape[:2]; o = R * N; back2 = [U(p) + U((0, -.012 * (1 - .8 * a / (R - 1)) * min(1, a / 3 + .2), 0)) for a, r in enumerate(pts) for p in r]; v_ = [p for r in pts for p in r] + back2; f = []
-    for a in range(R - 1):
-        for b in range(N - 1): q = (a * N + b, a * N + b + 1, (a + 1) * N + b + 1, (a + 1) * N + b); f += [q, tuple(o + i for i in reversed(q))]
-    rim = [b for b in range(N)] + [a * N + N - 1 for a in range(1, R)] + [(R - 1) * N + b for b in range(N - 2, -1, -1)] + [a * N for a in range(R - 2, 0, -1)]; f += [(rim[i], rim[(i + 1) % len(rim)], o + rim[(i + 1) % len(rim)], o + rim[i]) for i in range(len(rim))]
-    it = iter([on_mane(p, u) for p, u in zip(v_, list(us) * R * 2)]); w = lambda p: next(it); w.region = None; first = len(V); add(v_, f, colour, w, "HAIR"); TONE.update({first + i: .34 if i < o else .1 for i in range(2 * o)})
 mantle(-.004, .92, "deep", 19 if LOW else 37, 8 if LOW else 14)
-full = lambda u: min(1, .06 + 3.0 * u) * (1 - max(0, (u - .56) / .44) ** 1.6)
 #        across, from, to, half width, how far the tip swings out, how high it lies
 BACK = (((.06, .02, .82, .034, -1.0, .006), (.20, .0, .96, .044, -.7, .011), (.36, .0, .88, .046, -.4, .006), (.50, .0, 1.0, .048, .3, .013), (.65, .0, .90, .046, .5, .006), (.80, .0, .98, .044, .7, .011), (.94, .02, .84, .034, 1.0, .006)) if EVA else
         ((.05, .02, .90, .040, -.8, .006), (.18, .0, 1.0, .050, -.5, .012), (.34, .0, .93, .054, -.3, .006), (.50, .0, 1.0, .056, .15, .014), (.66, .0, .94, .054, .3, .006), (.82, .0, 1.0, .050, .5, .012), (.95, .02, .91, .040, .8, .006)))
