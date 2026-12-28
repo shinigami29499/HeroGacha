@@ -8,7 +8,7 @@ Held by: Claude `orca_session_id:a1780360-6a37-43d8-a487-ee2827d5f74c`, interfac
 | --- | --- | --- | --- |
 | Help for threat and targets (fight handoff, 28 December 2026): entries Threat and Search range, "whom they attack" under each class (rules and numbers: `Design/TARGETS.md`); a playground button for `Playground.Threaten` (`PlayMoves.cs`, Lin only, group Dummies or Happens) | lead | not started | starts when `claude/threat` (`a7012b1`) is in `main` |
 | Help list rows 144 units (48 dp) and scrolling, larger taps (main session, 28 December 2026) | lead | joined (`50d3f45`), log removed | waits for a Unity turn |
-| Playground buttons at least 144 units (48 dp): skill, tab, action, pose, dummy; four tabs, order and look kept, a pushed list with a sign, skills always in view (decided by the main session, 28 December 2026). Drawing to the main session as `merge_ready`, build without waiting | worker "Orca · HG interface · help book" | `claude/help-status`, `Teams/work/play-taps.md`, brief `D:/AnimeArt/HeroGacha/work/briefs/play-taps.md` | handed over |
+| Playground buttons at least 48 dp: a pushed list, skills and tabs stay, dummies moved to the top bar; a hero shows only what they have (no Block or Evade for the Healer, main session, 28 December 2026) | lead | joined (`b4ccd71` and two small edits), log removed | waits for the Unity turn |
 
 The better help book and the new playground list are out in **1.5** (`2e145cd`). `a1cf89e` (check timing, one help word) goes with the next turn.
 

@@ -85,7 +85,7 @@ public partial class Hud
         }
         y += Finger;
         // The list, with a sign above and below where there is more.
-        float top = y + 36, high = ListEnd - top; var view = At(body, Margin, top, Across, high); Flat(view, Clear).raycastTarget = true; view.gameObject.AddComponent<RectMask2D>(); places["playbody"] = view;
+        float top = y + 14, high = ListEnd - top; var view = At(body, Margin, top, Across, high); Flat(view, Clear).raycastTarget = true; view.gameObject.AddComponent<RectMask2D>(); places["playbody"] = view;
         var list = At(view, 0, 0, Across, high); playList = view.gameObject.AddComponent<ScrollRect>(); playList.content = list; playList.viewport = view; playList.horizontal = false; playList.scrollSensitivity = 40; playList.movementType = ScrollRect.MovementType.Clamped;
         var these = playAll.FindAll(a => a.group == playTab && !a.inside); float end = 0;
         switch (playTab)
@@ -104,6 +104,7 @@ public partial class Hud
                     if (a.Built) Key(list, i * w, 0, w, Finger, a.Label, "act:" + a.name, run, () => playDefense == a.name && a.more != null, a.can, late: true); else Unbuilt(list, i * w, 0, w, Finger, a);
                 }
                 end = Finger;
+                if (these.Count == 0) Word(At(list, 8, 30, Across - 16, 40), Kit.Of(Playground.Who).hero + " has no block and no evade.", 25, Lead, TextAnchor.MiddleCenter, dark: false);
                 if (open != null) { int rows = (open.more.Count + 1) / 2; Open(list, 0, end + 8, Across, rows * Finger, (these.IndexOf(open) + .5f) * Across / 2); end = Row(list, open.more, 0, end + 8, 2, true); }
                 break;
             case Playground.Group.Movement: end = Row(list, these, 0, 0, 1, true); break;

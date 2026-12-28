@@ -102,7 +102,6 @@ public static partial class Playground
                 Put(Group.Actions, "Holy shot", () => Blows(1), head: "From afar"); Put(Group.Actions, "Third Light, from afar", Third, "Third Light", "From afar");
                 Put(Group.Actions, "Staff push", Push, head: "Close"); Put(Group.Actions, "Second staff move", null, head: "Close");
                 Put(Group.Actions, "Heal an ally", Grace, head: "Casting"); Put(Group.Actions, "Cleanse", Cleanse, head: "Casting"); Put(Group.Actions, kit.Own.name, Gentle, head: "Casting");
-                Put(Group.Defense, "Block", null); Put(Group.Defense, "Evade", null);
                 break;
             default:          // not designed yet
                 Skill(0, () => Blows(3)); if (kit.second == Kit.Second.Dome) Skill(1, () => Struck(Hero.Fate.Dome)); if (kit.second == Kit.Second.Slip) Skill(1, () => Struck(Hero.Fate.Evade)); Skill(3, Ultimate); break;
