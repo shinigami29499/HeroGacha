@@ -5,8 +5,8 @@ using UnityEngine;
 /// There are never more than Most, all made in advance. If all are in use, the smallest and oldest gives way. It is read by shape and movement and is not brighter than the fire around it, so it needs no limit like the stars of light (Fx.Solid).</summary>
 public static class Hits
 {
-    /// <summary>Flinch: a usual blow. Stop: it stops the body for a moment. Strong: the last of a chain, critical, deadly, a shot sent back. Heavy: throws the body, counter, giants, lightning. Great: an ultimate. Block: stopped by arms or barrier, not a hit. Drop: poison at work, not a hit. Stroke: what a critical blow of fist or foot shows on top of its sign: a flash and one broad curved stroke.</summary>
-    public enum Size { Flinch, Stop, Strong, Heavy, Great, Block, Drop, Stroke }
+    /// <summary>Flinch: a usual blow. Stop: it stops the body for a moment. Strong: the last of a chain, critical, deadly, a shot sent back. Heavy: throws the body, counter, giants, lightning. Great: an ultimate. Block: stopped by arms or barrier, not a hit. Drop: poison at work, not a hit.</summary>
+    public enum Size { Flinch, Stop, Strong, Heavy, Great, Block, Drop }
     /// <summary>Cold: lightning and the arms of a hero that stop a blow. Unquiet: everything the enemies do, in the blue-green of the light they carry; nobody else has it, and they have no fire and no gold.</summary>
     public enum Look { Fire, Cold, Holy, Venom, Seal, Unquiet }
     /// <summary>What kind of blow: every one of a chain opens its flames in another way, the last one the widest.</summary>
@@ -24,8 +24,8 @@ public static class Hits
     public static void Clear() { foreach (var m in All) m.on = false; }
 
     /// <summary>A usual blow covers about a third of the body, a strong or heavy one at most two thirds, only the giant fist and the slam more: the fighters have to stay readable in a crowd.</summary>
-    static float Wide(Size s) => s switch { Size.Flinch => .42f, Size.Stop => .44f, Size.Strong => .48f, Size.Heavy => .50f, Size.Great => 1.00f, Size.Block => .46f, Size.Stroke => .80f, _ => .13f };
-    static float Lasts(Size s) => s switch { Size.Flinch => .30f, Size.Stop => .34f, Size.Strong => .46f, Size.Heavy => .52f, Size.Great => .60f, Size.Block => .30f, Size.Stroke => .36f, _ => .60f };
+    static float Wide(Size s) => s switch { Size.Flinch => .42f, Size.Stop => .44f, Size.Strong => .48f, Size.Heavy => .50f, Size.Great => 1.00f, Size.Block => .46f, _ => .13f };
+    static float Lasts(Size s) => s switch { Size.Flinch => .30f, Size.Stop => .34f, Size.Strong => .46f, Size.Heavy => .52f, Size.Great => .60f, Size.Block => .30f, _ => .60f };
     /// <summary>How much of a body one sign covers, 0..1 of its height. The sparks that fly on do not count.</summary>
     public static float Part(Mark m) => m.wide * Span / Tall;
     /// <summary>The drawn sign from end to end when it is largest, counted in Mark.wide (measured); height of a fighter as the camera sees it from above, in metres of the picture.</summary>
@@ -40,14 +40,7 @@ public static class Hits
         var look = s.kind switch { Texts.Kind.Poison => Look.Venom, Texts.Kind.Burn => Look.Fire, Texts.Kind.Holy => Look.Holy, _ => by == who ? Look.Cold : Of(tone) };          // by == who: lightning
         var at = Contact(who, point, away); var form = Shape(s); 
         bool plain = size != Size.Great && form != Form.Giant && s.name != "giant fist" && s.kind == default; float lit = plain && by is Hero h ? h.Flare : 1, seen = Hero.Unwatched(by) ? .80f : 1;          // without stacks her blow is smaller and calmer
-        var m = Put(size, look, at, away, form == Form.Giant ? 1.6f : (s.critical && size == Size.Strong ? 1.08f : 1) * Mathf.Lerp(.84f, 1, Mathf.Sqrt(lit)) * seen, form); m.lit = lit; Made?.Invoke(who, by, s, m); if (plain && s.critical && s.hand && by is Hero) Stroke(who, look, at, away, m); return at;
-    }
-
-    /// <summary>A critical blow from close by (owner, 29 December 2026: "addd some animation for critical hit on mele as well"): from the moment it lands a short flash in the colours of the hero, strongest while the two stand still, a broad stroke with round ends along the way of the blow, dust that rolls out over the floor. More than a usual hit, less than an ultimate. Never more than three strokes at once.</summary>
-    static void Stroke(Fighter who, Look look, Vector3 at, Vector3 away, Mark sign)
-    {
-        int live = 0; foreach (var x in All) if (x.on && x.size == Size.Stroke) live++; if (live >= 3) return;
-        Put(Size.Stroke, look, at, away, who is Foe { Giant: true } ? 1.25f : 1); Newest = sign; Fx.Rolled(who.transform.position);
+        var m = Put(size, look, at, away, form == Form.Giant ? 1.6f : (s.critical && size == Size.Strong ? 1.08f : 1) * Mathf.Lerp(.84f, 1, Mathf.Sqrt(lit)) * seen, form); m.lit = lit; Made?.Invoke(who, by, s, m); return at;
     }
 
     /// <summary>A blow or shot was stopped at this place. out_: from the defender to the one who struck.</summary>
@@ -83,7 +76,7 @@ public static class Hits
     }
     /// <summary>Only for checks: seconds from one picture to the next for the signs alone, while everything else stands still; below 0 usual.</summary>
     public static float Hand = -1;
-    static int Rank(Size s) => s == Size.Drop ? 0 : s is Size.Block or Size.Stroke ? 2 : 1 + (int)s;
+    static int Rank(Size s) => s == Size.Drop ? 0 : s == Size.Block ? 2 : 1 + (int)s;
 
     /// <summary>Once a picture. dt: slowed down with the game, but never quicker than real time, so that a hit can also be read at double speed. real: not slowed down, for the star of a broken attack.</summary>
     public static void Step(float dt, float real) { foreach (var m in All) if (m.on && (m.age += m.look == Look.Seal ? real : dt) >= m.life) m.on = false; }
