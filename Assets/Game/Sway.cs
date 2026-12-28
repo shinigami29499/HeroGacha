@@ -1,4 +1,8 @@
 using System.Collections.Generic;
+using Unity.Burst;
+using Unity.Collections;
+using Unity.Jobs;
+using Unity.Mathematics;
 using UnityEngine;
 
 /// <summary>
@@ -6,7 +10,7 @@ using UnityEngine;
 /// Near the head it holds its cut, the tips are almost free. It stays outside head, back and floor.
 /// </summary>
 [DefaultExecutionOrder(200)]
-public class Sway : MonoBehaviour
+public partial class Sway : MonoBehaviour
 {
     class Strand
     {
@@ -18,6 +22,7 @@ public class Sway : MonoBehaviour
         public float bend, drag, beat;                // bend: most a piece may turn away, radians
         public bool tail;                             // a long one that hangs; the others are cut in shape and only swing
         public float[] round;                         // short ones: distance from the middle of the head in the cut, they never sink into it
+        public int depth, first;                      // how many strands it hangs from; where its pieces lie in the lists of the job
     }
 
     readonly List<Strand> strands = new();
@@ -36,8 +41,30 @@ public class Sway : MonoBehaviour
         hips = body.GetBoneTransform(HumanBodyBones.Hips); head = body.GetBoneTransform(HumanBodyBones.Head);
         chest = body.GetBoneTransform(HumanBodyBones.Neck); if (!chest) chest = head;
         Collect(hips);
+        Gather();
         before = transform.localToWorldMatrix;
     }
+
+    // What the job works on: the pieces of all strands in one row. The strands that hang on other strands come last, each rank is worked out after the one it hangs from.
+    NativeArray<Piece> pieces; NativeArray<Lock> locks; NativeArray<float3> now, last; NativeArray<quaternion> local;
+    NativeArray<float> seen;          // only for the proof (SwayCheck), which gives it its size: the angle between want and next - root, four steps a piece
+
+    void Gather()
+    {
+        var of = new Dictionary<Transform, Strand>(); foreach (var s in strands) foreach (var b in s.bone) of[b] = s;
+        foreach (var s in strands) s.depth = of.TryGetValue(s.bone[0].parent, out var up) ? up.depth + 1 : 0;          // a strand is made after the one it hangs from
+        var ranked = new List<Strand>(); for (int d = 0; ranked.Count < strands.Count; d++) foreach (var s in strands) if (s.depth == d) ranked.Add(s);
+        strands.Clear(); strands.AddRange(ranked);
+        int all = 0; foreach (var s in strands) { s.first = all; all += s.bone.Length; }
+        pieces = new(all, Allocator.Persistent); locks = new(strands.Count, Allocator.Persistent); now = new(all, Allocator.Persistent); last = new(all, Allocator.Persistent); local = new(all, Allocator.Persistent); seen = new(1, Allocator.Persistent);
+        for (int k = 0; k < strands.Count; k++)
+        {
+            var s = strands[k]; locks[k] = new Lock { first = s.first, count = s.bone.Length, bend = s.bend, drag = s.drag, beat = s.beat, tail = s.tail ? 1 : 0 };
+            for (int i = 0; i < s.bone.Length; i++) pieces[s.first + i] = new Piece { rest = s.rest[i], axis = s.axis[i], length = s.length[i], hold = s.hold[i], round = s.round[i] };
+        }
+    }
+
+    void OnDestroy() { if (pieces.IsCreated) { pieces.Dispose(); locks.Dispose(); now.Dispose(); last.Dispose(); local.Dispose(); seen.Dispose(); } }
 
     void Collect(Transform t)
     {
@@ -82,74 +109,144 @@ public class Sway : MonoBehaviour
 
     void LateUpdate()
     {
+        if (Proving) Prove(); else Step();
+    }
+
+    /// <summary>One picture of all strands: what the engine must tell (head, trunk, where each strand hangs) is read here, the sums run in a job that Burst compiles, the turns of the pieces are written back here.</summary>
+    void Step()
+    {
         float dt = Mathf.Min(Time.deltaTime, 1 / 30f);
-        if (dt <= 0) return;
+        if (dt <= 0 || strands.Count == 0) return;
         var carry = transform.localToWorldMatrix * before.inverse;
         // Most of a dash is left behind, so the hair streams. When she flips to the other side it goes along, or it would end up in front of the face.
         float along = Vector3.Dot(before.GetColumn(2), transform.forward) < 0 ? 1 : .62f;
         // Running, the air pulls it back.
         float rush = Mathf.Min(Mathf.Abs(transform.position.x - before.m03) / dt, 7) * 4.5f;
         before = transform.localToWorldMatrix;
-        int steps = Mathf.CeilToInt(dt * 120 - .01f); float h = dt / steps;
-        Vector3 low = hips.position, spine = chest.position - low, skull = head.position + head.up * .09f, ahead = transform.forward, front = fighter ? fighter.Front : ahead;
-        foreach (var s in strands)
+        int steps = Mathf.CeilToInt(dt * 120 - .01f);
+        Vector3 low = hips.position, crown = head.position, above = head.up, ahead = transform.forward;
+        var job = new Mane
         {
-            int n = s.bone.Length;
-            for (int i = 0; i < n; i++)
+            pieces = pieces, locks = locks, now = now, last = last, local = local, seen = seen, noting = Proving ? 1 : 0, carry = carry, along = along, rush = rush, steps = steps, h = dt / steps, time = Time.time,
+            low = low, spine = chest.position - low, crown = crown, skull = crown + above * .09f, middle = crown + above * .15f, ahead = ahead, front = fighter ? fighter.Front : ahead,          // middle: Skull
+        };
+        for (int k = 0, end; k < strands.Count; k = end)          // one rank at a time: a strand hangs where the one above it has just been turned to
+        {
+            for (end = k; end < strands.Count && strands[end].depth == strands[k].depth; end++)
             {
-                float with = s.tail ? along : Mathf.Max(along, .84f);
-                s.now[i] = Vector3.Lerp(s.now[i], carry.MultiplyPoint3x4(s.now[i]), with);
-                s.last[i] = Vector3.Lerp(s.last[i], carry.MultiplyPoint3x4(s.last[i]), with);
+                var s = strands[end]; var l = locks[end]; l.top = s.bone[0].position; l.holder = s.bone[0].parent.rotation; locks[end] = l;
+                for (int i = 0; i < s.bone.Length; i++) { now[s.first + i] = s.now[i]; last[s.first + i] = s.last[i]; }
             }
-            var top = s.bone[0].position; var holder = s.bone[0].parent.rotation;
-            float keep = Mathf.Exp(-s.drag * h);
-            for (int step = 0; step < steps; step++)
+            job.from = k; job.to = end; job.Run();
+            for (; k < end; k++)
             {
-                var root = top; var turn = holder;
-                for (int i = 0; i < n; i++)
+                var s = strands[k];
+                for (int i = 0; i < s.bone.Length; i++) { s.now[i] = now[s.first + i]; s.last[i] = last[s.first + i]; if (steps > 0) s.bone[i].localRotation = local[s.first + i]; }          // too short a picture for a step: they stand as they are
+            }
+        }
+    }
+
+    struct Piece { public quaternion rest; public float3 axis; public float length, hold, round; }
+    struct Lock { public int first, count, tail; public float bend, drag, beat; public float3 top; public quaternion holder; }
+
+    [BurstCompile(CompileSynchronously = true)]
+    struct Mane : IJob
+    {
+        [ReadOnly] public NativeArray<Piece> pieces; [ReadOnly] public NativeArray<Lock> locks; public NativeArray<float3> now, last; public NativeArray<quaternion> local; public NativeArray<float> seen;
+        public int noting;
+        public float4x4 carry; public float along, rush, h, time; public int steps, from, to;
+        public float3 low, spine, crown, skull, middle, ahead, front;
+
+        public void Execute()
+        {
+            float long_ = math.lengthsq(spine), offBack = 1 - math.exp(-30 * h), offFace = 1 - math.exp(-60 * h);
+            for (int l = from; l < to; l++)
+            {
+                var s = locks[l]; bool tail = s.tail != 0; int end = s.first + s.count;
+                float with = math.saturate(tail ? along : math.max(along, .84f));
+                for (int j = s.first; j < end; j++)
                 {
-                    turn *= s.rest[i];
-                    var want = turn * s.axis[i];
-                    var p = s.now[i];
-                    // A breath of wind that runs down the strand.
-                    float wind = Mathf.Sin(Time.time * 2.1f - i * .55f + s.beat) * .9f;
-                    var air = s.tail ? Vector3.down * 9.5f - ahead * (1.2f + wind + rush) : ahead * (-.25f * rush - wind * 1.6f) + Vector3.up * (.12f * rush);        // the cut already hangs
-                    var next = p + Vector3.ClampMagnitude(p - s.last[i], .12f) * keep + air * (h * h);
-                    // What the cut, the body and the bend limit move must not become speed, or the hair never comes to rest.
-                    var free = next;
-                    next = Vector3.Lerp(next, root + want * s.length[i], 1 - Mathf.Exp(-s.hold[i] * h));
-                    if (!s.tail)
+                    now[j] = math.lerp(now[j], math.transform(carry, now[j]), with);
+                    last[j] = math.lerp(last[j], math.transform(carry, last[j]), with);
+                }
+                float keep = math.exp(-s.drag * h);
+                for (int step = 0; step < steps; step++)
+                {
+                    var root = s.top; var turn = s.holder; var over = s.holder;          // over: how the piece above stands, at the end
+                    for (int j = s.first, i = 0; j < end; j++, i++)
                     {
-                        free = Vector3.Lerp(free, next, .16f);                     // part of the pull back to the cut becomes speed: it swings past and settles
-                        var off = next - Skull; float least = s.round[i] * .97f;
-                        if (off.sqrMagnitude < least * least) next = Skull + off.normalized * least;
+                        var piece = pieces[j];
+                        turn = math.mul(turn, piece.rest);
+                        var want = math.mul(turn, piece.axis);
+                        var p = now[j];
+                        // A breath of wind that runs down the strand.
+                        float wind = math.sin(time * 2.1f - i * .55f + s.beat) * .9f;
+                        var air = tail ? new float3(0, -9.5f, 0) - ahead * (1.2f + wind + rush) : ahead * (-.25f * rush - wind * 1.6f) + new float3(0, .12f * rush, 0);        // the cut already hangs
+                        var next = p + Clamped(p - last[j], .12f) * keep + air * (h * h);
+                        // What the cut, the body and the bend limit move must not become speed, or the hair never comes to rest.
+                        var free = next;
+                        next = math.lerp(next, root + want * piece.length, math.saturate(1 - math.exp(-piece.hold * h)));
+                        if (!tail)
+                        {
+                            free = math.lerp(free, next, .16f);                     // part of the pull back to the cut becomes speed: it swings past and settles
+                            var off = next - middle; float least = piece.round * .97f;
+                            if (math.lengthsq(off) < least * least) next = middle + Unit(off) * least;
+                        }
+                        else if (i > 0)
+                        {
+                            var off = next - skull;
+                            if (math.lengthsq(off) < .0144f) next = skull + Unit(off) * .12f;
+                            // Back and shoulders: outside the trunk, and not in front of it.
+                            float up = math.saturate(math.dot(next - low, spine) / long_);
+                            off = next - (low + spine * up);
+                            if (up < 1) { float in_ = math.dot(off, front) + .04f; if (in_ > 0) next -= front * (in_ * offBack); }
+                            // Never across the face, and never standing up over the head: such a swing is stopped, its speed too.
+                            off = next - crown;
+                            var stop = float3.zero;
+                            if (off.y > -.45f) stop -= ahead * math.max(0, math.dot(off, ahead) + .06f);
+                            stop.y -= math.max(0, off.y - .1f);
+                            stop *= offFace; next += stop; free += stop;
+                            off = next - (low + spine * up);
+                            if (math.lengthsq(off) < .0169f) next += Unit(off) * (.13f - math.length(off));
+                        }
+                        if (next.y < .03f) next.y = .03f;
+                        var towards = Unit(next - root);
+                        var way = Towards(want, towards, s.bend);
+                        if (noting != 0) seen[j * 4 + step] = math.atan2(math.length(math.cross(Unit(want), towards)), math.dot(Unit(want), towards));          // written for the proof only
+                        last[j] = p + (next - free) + (way - towards) * piece.length;
+                        now[j] = root + way * piece.length;
+                        turn = math.mul(Between(want, way), turn);
+                        root = now[j];
+                        // Set against the piece above, which it hangs on: setting it in the world makes the engine work that out again for every piece.
+                        if (step == steps - 1) { local[j] = math.normalize(math.mul(math.conjugate(over), turn)); over = turn; }
                     }
-                    else if (i > 0)
-                    {
-                        var off = next - skull;
-                        if (off.sqrMagnitude < .0144f) next = skull + off.normalized * .12f;
-                        // Back and shoulders: outside the trunk, and not in front of it.
-                        float up = Mathf.Clamp01(Vector3.Dot(next - low, spine) / spine.sqrMagnitude);
-                        off = next - (low + spine * up);
-                        if (up < 1) { float over = Vector3.Dot(off, front) + .04f; if (over > 0) next -= front * (over * (1 - Mathf.Exp(-30 * h))); }
-                        // Never across the face, and never standing up over the head: such a swing is stopped, its speed too.
-                        off = next - head.position;
-                        var stop = Vector3.zero;
-                        if (off.y > -.45f) stop -= ahead * Mathf.Max(0, Vector3.Dot(off, ahead) + .06f);
-                        stop.y -= Mathf.Max(0, off.y - .1f);
-                        stop *= 1 - Mathf.Exp(-60 * h); next += stop; free += stop;
-                        off = next - (low + spine * up);
-                        if (off.sqrMagnitude < .0169f) next += off.normalized * (.13f - off.magnitude);
-                    }
-                    if (next.y < .03f) next.y = .03f;
-                    var way = Vector3.RotateTowards(want, (next - root).normalized, s.bend, 0);
-                    s.last[i] = p + (next - free) + (way - (next - root).normalized) * s.length[i];
-                    s.now[i] = root + way * s.length[i];
-                    turn = Quaternion.FromToRotation(want, way) * turn;
-                    root = s.now[i];
-                    if (step == steps - 1) s.bone[i].rotation = turn;
                 }
             }
+        }
+
+        // The engine's own functions of the same name, as far as they are used here.
+        static float3 Unit(float3 v) { float m = math.length(v); return m > 1e-5f ? v / m : float3.zero; }
+        static float3 Clamped(float3 v, float most) { float m = math.lengthsq(v); return m > most * most ? v / math.sqrt(m) * most : v; }
+        /// <summary>want, turned towards the way to (length 1) by at most so many radians; its length stays. Like the engine's, it leaves want as it is when the two are nearly the same way,
+        /// under about 4.5 thousandths of a radian, and takes the side to turn to from want alone when they are nearly opposite: another side there put a strand up to 13.6 mm off.</summary>
+        internal static float3 Towards(float3 want, float3 to, float most)
+        {
+            float length = math.length(want); if (length <= 1e-5f || math.lengthsq(to) <= 1e-10f) return want;
+            float3 a = want / length; float same = math.dot(a, to); if (same > 1 - 1e-5f) return want;
+            if (same < -1 + 1e-5f) return math.mul(quaternion.AxisAngle(Aside(a), math.min(most, math.PI)), a) * length;          // nearly opposite: the engine takes the side from want alone
+            float3 side = math.cross(a, to); float sine = math.length(side), angle = math.atan2(sine, same);
+            if (angle <= most) return to * length;
+            side = sine > 1e-6f ? side / sine : Unit(math.cross(a, math.abs(a.y) < .9f ? new float3(0, 1, 0) : new float3(1, 0, 0)));
+            return math.mul(quaternion.AxisAngle(side, most), a) * length;
+        }
+        /// <summary>A way at right angles to n (length 1), the one the engine picks.</summary>
+        static float3 Aside(float3 n) => math.abs(n.z) > .70710678f ? new float3(0, -n.z, n.y) / math.sqrt(n.y * n.y + n.z * n.z) : new float3(-n.y, n.x, 0) / math.sqrt(n.x * n.x + n.y * n.y);
+        /// <summary>The shortest turn that brings the way a onto the way b.</summary>
+        internal static quaternion Between(float3 a, float3 b)
+        {
+            a = Unit(a); b = Unit(b); float w = 1 + math.dot(a, b); float3 side = math.cross(a, b);
+            if (w < 1e-6f) return quaternion.AxisAngle(Unit(math.cross(a, math.abs(a.y) < .9f ? new float3(0, 1, 0) : new float3(1, 0, 0))), math.PI);
+            return math.normalize(new quaternion(side.x, side.y, side.z, w));
         }
     }
 }

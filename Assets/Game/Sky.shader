@@ -23,7 +23,7 @@ Shader "Game/Sky"
             }
             half4 frag(V i) : SV_Target
             {
-                float2 at = i.s.xy / i.s.w * _Pan.zw; at.y += _Pan.y; float t = _Time.y, h = at.y - .1;
+                float2 at = i.s.xy / i.s.w * _Pan.zw; at.y += _Pan.y; float t = SKY_CLOCK, h = at.y - .1;
                 half3 c = lerp(half3(1.0, .50, .17), half3(.86, .23, .17), smoothstep(.0, .42, h)); c = lerp(c, half3(.24, .10, .24), smoothstep(.35, 1.0, h)); c = lerp(c, half3(.045, .05, .15), smoothstep(.85, 1.75, h));
                 c = Layer(c, float2((at.x + _Pan.x * .05) / 9 + t * .0011, (h + .05) / 1.45), half3(.40, .14, .22), half3(.72, .24, .20), half3(1.12, .55, .27));
                 float2 s = at - float2(.42 - _Pan.x * .045, 1.02); float d = length(s);

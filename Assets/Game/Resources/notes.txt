@@ -1,3 +1,17 @@
+# 12 1.12 2026-12-28
+## Screens
+- Settings: "Keep screen on" stops the screen going dark while the game is open. It is on by default.
+
+# 11 1.11 2026-12-28
+## Fight
+- The fight needs a little less power and memory, and looks the same
+## Screens
+- Less battery use on the pause and menu pages
+- Hero page: a line of text no longer covers another when a page first opens
+- Help: the block stance line says when the shield is raised
+## Heroes
+- Lin's hand rests on her belly after a knock down
+
 # 10 1.10 2026-12-28
 ## Heroes
 - Lin holds her fists lower and no longer lifts them in front of her face to block
