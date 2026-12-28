@@ -42,7 +42,7 @@ public static class LockCheck
         for (int i = later.Count - 1; i >= 0; i--)
         {
             var (who, other, at, from, stop, seen) = later[i]; float t = Time.time - at; if (!who || !who.Alive || !other || !other.Alive) { later.RemoveAt(i); continue; }
-            if (stop) { if (t < .15f) continue; if (!seen) { if (who.Stunned) stunned++; later[i] = (who, other, at, from, stop, true); } if (t < .9f) continue; back += (Flat(who.transform.position) - from).magnitude; if (who.Against == other || who.Bound(other)) bound++; }
+            if (stop) { if (t < .15f) continue; if (!seen) { if (who.Stunned) stunned++; later[i] = (who, other, at, from, stop, true); } if (t < .9f) continue; float gone = (Flat(who.transform.position) - from).magnitude; if (gone > 3.5f) broken--; else { back += gone; if (who.Against == other || who.Bound(other)) bound++; } }          // farther than any throw: another check has put this one elsewhere meanwhile
             else { if (t < .05f || who.Rounding) continue; var d = Flat(who.transform.position - other.transform.position); if (Vector3.Angle(d, -other.Aim) < 65) behind++; else if (t < .16f) cut++; else Say_($"{who.name} stands {Vector3.Angle(d, -other.Aim):0} degrees from the back of {other.name}, {t:0.00} s after it came"); }
             later.RemoveAt(i);
         }
