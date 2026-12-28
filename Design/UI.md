@@ -27,6 +27,16 @@ Owner, 28 December 2026: "fix in consitent main ui orange button size. . some is
 
 Both stand in one place in code, `Orange` in `Assets/Game/HudParts.cs`; no screen draws its own. A switch that is on may still be orange, for it is a state, not a button. A play button in a list is dark, not orange.
 
+## The Playground as a list
+
+Owner, 28 December 2026: "still shit maybe detail list with play button like epic seven is better", and "poses still have too much shit". Drawn, **not built; waits for the owner's yes**: `playground-list.png` and `playground-list-tabs.png` in `ui3/pictures/`, script `Design/ui3/plist.py`. Lines: the UI writer's `Design/PLAYGROUND_LINES.md`.
+
+- One row for each move, 120 high: sign or skill picture, name, one line, a dark play button; the whole row takes the finger. The one that plays has an orange button and an orange edge.
+- Tabs: Skills, Actions, Defense, Poses. The skills are rows as well, so they no longer stand above the tabs. A list that is longer than the panel is pushed; a cut row shows that it goes on.
+- Poses: Idle, Victory, Defeated. Nothing that is not built is shown. The keys at the foot are 68 high, none of them orange.
+- What is the same for all heroes when they are hit stays on the board Everyone (owner, the same day: "A blank model or base model can be use for common stuff"); a hero's Defense has only her own reactions under "Reactions".
+- Needed from the fight lead: Idle and Defeated on the hero boards, the headings Close and Dash attack, and which tab a move belongs to.
+
 Owner, 28 December 2026, to the coordinator: "i want interface lead to go learn how to make good ui and actually make a good UI . now we start design whole thing . take chaos for example. add all ui like that, except game mode current have story mode? got it. go go amazed me".
 
 One game mode: Story. No real money anywhere. No chevron arrows anywhere. Our own look: nothing is copied from Chaos Zero Nightmare or another game. Words come from the UI writer, story text from the story lead. Game rules that are not decided are stand-ins, marked in the drawings with a dotted underline and listed below.

@@ -53,7 +53,7 @@ def page():
         b+=slab(x,y,190 if on else 150,158,INK if not on else CREAM,f'<div style="position:absolute;left:{58 if on else 54}px;top:-10px">{face(w,190,"" if on else "filter:grayscale(.75) brightness(.8)")}</div>',f'border:{8 if on else 0}px solid {INK}')+f'<div class=a style="left:{x+(150 if on else 116)}px;top:{y+100}px;width:52px;height:52px;background:{INK};color:{CREAM};display:grid;place-items:center">{sign(j,36)}</div>'
     X=1580
     b+=f'<div class=a style="left:{X}px;top:58px;color:{CREAM}"><div style="display:flex;gap:16px;align-items:center;font-size:40px;font-weight:800"><span style="color:#ffd98a">{sign("light",46)}</span>Light healer</div><div class=k style="font-size:92px;margin-top:26px;color:#ffd98a">Level 12</div></div>'
-    b+=slab(2010,142,420,116,'#ffd23e',f'<div class=k style="position:absolute;left:104px;top:32px;font-size:58px;letter-spacing:-.03em;color:{INK}">Level up</div>')+f'<div class=a style="right:80px;top:42px;color:{CREAM}">{sign("home",64)}</div>'
+    b+=slab(2010,150,300,88,'#ffd23e',f'<div class=k style="position:absolute;left:52px;width:300px;text-align:center;top:22px;font-size:42px;letter-spacing:-.03em;color:{INK}">Level up</div>')+f'<div class=a style="right:80px;top:42px;color:{CREAM}">{sign("home",64)}</div>'
     st=[('Health','90',.45),('Attack','6 - 14',.4),('Defense','20%',.33),('Evade','10%',.17),('Block','5%',.09),('Attack speed','0.8/sec',.44)]
     for i,(n,v,f) in enumerate(st):
         x=X-8-(i//2)*13+(i%2)*330; w=[298,366][i%2]; y=300+i//2*86
@@ -81,7 +81,7 @@ def story():
     X=850
     b+=f'<div class=a style="left:{X-70}px;top:0;width:900px;height:1080px;clip-path:polygon(18% 0,108% 0,88% 100%,-4% 100%);background:linear-gradient(0deg,rgba(11,7,38,.93) 0,rgba(11,7,38,.72) 40%,rgba(11,7,38,0) 66%)"></div>'
     b+=f'<div class=a style="left:{X+10}px;top:496px;color:{CREAM};width:800px"><div class=k style="font-size:142px;line-height:.94">A World<br>in Chaos</div></div><div class=a style="left:{X-26}px;top:786px;width:660px;color:{CREAM};font-size:33px;line-height:1.36;font-weight:500">Another awakened, and another, until the sleeping world woke into chaos.</div>'
-    b+=slab(X-60,906,430,132,'#ffd23e',f'<div class=k style="position:absolute;left:160px;top:36px;font-size:78px;color:{INK}">Fight</div>')+f'<div class=a style="left:{X+410}px;top:946px;font-size:40px;font-weight:800;font-style:italic;color:{CREAM}">5 rounds</div>'
+    b+=slab(X-30,896,460,150,'#ffd23e',f'<div class=k style="position:absolute;left:66px;width:460px;text-align:center;top:42px;font-size:72px;color:{INK}">Fight</div>')+f'<div class=a style="left:{X+462}px;top:946px;font-size:40px;font-weight:800;font-style:italic;color:{CREAM}">5 rounds</div>'
     b+=slab(-40,28,480,96,INK,f'<div style="position:absolute;left:150px;top:18px;display:flex;gap:26px;align-items:center;color:{CREAM};font-size:50px;font-weight:900;font-style:italic">{sign("back",60)}Story</div>')+slab(2200,28,200,96,INK,f'<div style="position:absolute;left:100px;top:16px;color:{CREAM}">{sign("home",62)}</div>')
     render('B3-story',CSS,b)
 if __name__=='__main__':

@@ -63,8 +63,8 @@ def page():
         b+=f'<div class=a style="left:{150-r}px;top:{y-r}px;width:{2*r}px;height:{2*r}px;border-radius:50%;overflow:hidden;border:{6 if on else 3}px solid {"#ffd98a" if on else "#9cc8f0"};box-shadow:{"0 0 46px rgba(255,217,138,.8)" if on else "0 4px 16px rgba(3,9,22,.6)"}">{face(w,2*r,"" if on else "filter:brightness(.72) saturate(.8)")}</div><div class=a style="left:{150+r-30}px;top:{y+r-46}px;width:50px;height:50px;border-radius:50%;background:#0d1d38;border:2px solid {"#ffd98a" if on else "#9cc8f0"};display:grid;place-items:center;color:{"#ffd98a" if on else INK}">{sign(j,32)}</div>'
     X=1560
     b+=f'<div class="a sh" style="left:{X-6}px;top:128px;font-size:138px;line-height:1;font-weight:200;letter-spacing:-.03em">Celestia</div>'
-    b+=f'<div class="a sh" style="left:{X}px;top:286px;display:flex;gap:16px;align-items:center;font-size:34px;font-weight:600"><span style="color:#ffd98a">{sign("light",42)}</span>Light healer<span class=dim style="font-weight:400;margin-left:14px">Level 12</span></div>'
-    b+=f'<div class=a style="right:80px;top:262px;height:92px;padding:0 44px;border-radius:46px;background:linear-gradient(180deg,#ffe9b4,#f0b94a);box-shadow:0 0 44px rgba(255,205,110,.55);color:#2a1a04;font-size:38px;font-weight:700;display:grid;place-items:center">Level up</div>'
+    b+=f'<div class="a sh" style="left:{X}px;top:286px;display:flex;gap:16px;align-items:center;font-size:34px;font-weight:600"><span style="color:#ffd98a">{sign("light",42)}</span>Light healer</div><div class="a sh dim" style="right:80px;width:300px;text-align:right;top:206px;font-size:34px">Level 12</div>'
+    b+=f'<div class=a style="right:80px;top:264px;width:300px;height:88px;border-radius:44px;background:linear-gradient(180deg,#ffe9b4,#f0b94a);box-shadow:0 0 44px rgba(255,205,110,.55);color:#2a1a04;font-size:36px;font-weight:700;display:grid;place-items:center">Level up</div>'
     st=[('health','Health','90'),('power','Attack','6 - 14'),('knight','Defense','20%'),('vanish','Evade','10%'),('guard','Block','5%'),('assassin','Attack speed','0.8/sec')]
     for i,(s,n,v) in enumerate(st):
         x=X+(i%2)*330; y=386+i//2*66; w=[300,370][i%2]
@@ -80,7 +80,7 @@ def story(n=3,name='A3-story'):
     b='<div class=a style="inset:0;background:#050d1c"></div>'+world('w',t,h=890,args='.64,1.05')
     b+='<div class=a style="inset:0;background:linear-gradient(90deg,rgba(4,14,28,.80) 0,rgba(4,14,28,.42) 30%,rgba(4,14,28,0) 50%),linear-gradient(0deg,#050d1c 0,#050d1c 17.8%,rgba(5,13,28,0) 32%)"></div>'+top('Story')
     b+=f'<div class="a sh" style="left:86px;top:212px;width:900px"><div style="font-size:104px;line-height:1.04;font-weight:800;letter-spacing:-.03em">{CH[n]}</div><div style="font-size:38px;line-height:1.42;margin-top:30px;width:760px;color:#e4f0f8">{LINE[n]}</div></div>'
-    b+=f'<div class=a style="left:86px;top:640px;height:124px;padding:0 74px;border-radius:62px;background:radial-gradient(circle at 50% 0,#ffc27a,#f07a2c 60%,#d9541a);box-shadow:0 0 70px rgba(255,130,50,.6),inset 0 3px 0 rgba(255,240,210,.7);display:flex;align-items:center;gap:24px;font-size:56px;font-weight:800">Fight</div><div class="a sh" style="left:418px;top:680px;font-size:34px;font-weight:600">3 rounds</div>'
+    b+=f'<div class=a style="left:86px;top:656px;width:460px;height:150px;border-radius:75px;justify-content:center;background:radial-gradient(circle at 50% 0,#ffc27a,#f07a2c 60%,#d9541a);box-shadow:0 0 70px rgba(255,130,50,.6),inset 0 3px 0 rgba(255,240,210,.7);display:flex;align-items:center;gap:24px;font-size:60px;font-weight:800">Fight</div><div class="a sh" style="left:590px;top:708px;font-size:34px;font-weight:600">3 rounds</div>'
     cx,cy,R=1170,6010,5160
     import math
     seg=''
