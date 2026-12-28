@@ -13,3 +13,5 @@ So the owner has settled: a mage, dark element, the look of the picture as an id
 - **Limits:** no link to the challenger beyond the common tale, nothing of the hidden twist.
 
 Order: story page (story lead, now), three sketches (design lead, after Evamor's sheet), rules on paper (fight lead, after Evamor's). Sheet, card, body and code only after the owner has picked. Planned 1.28.
+
+**State, 29 December, 03:30:** name and story settled, **Nashira, The Brightest Night** (owner: "she is a dark element, but then u decide"; `Design/story/MAGE.md`). Of the three sketches (`Design/cards/waiting/mage.jpg`, design branch) the coordinator picked A with the starry coat lining of B, while the owner slept; they may change it in the morning. Rules on paper: `Design/MAGE.md` (fight branch).
