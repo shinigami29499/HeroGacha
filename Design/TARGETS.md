@@ -71,7 +71,7 @@ A target that dies, with nobody else in the group, ends the combat: the fighter 
 
 | class | rule |
 |---|---|
-| warrior | whoever is on a ranged ally; an assassin within 4.5 m; the nearest |
+| warrior | whoever is on a ranged ally; then the nearest, where an assassin within 4.5 m counts as 3 m nearer than it is |
 | knight, healer, supporter | the nearest |
 | ranger | assassins first, then the least health |
 | mage | warriors first, then the nearest |

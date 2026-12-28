@@ -11,10 +11,12 @@ public static class RunCheck
     // Lin runs like a boxer (owner, 28 December 2026: "head tit down a bit ... need to kee head down"): for pelvis, lower back, chest, neck and head the least and the most degrees ahead. Back rounded, chin tucked, eyes still on the enemy and not on the floor. The recorded run gave 14.3 to 21.6 for the neck in Unity.
     static readonly float[] Least = { 6, 11, 22, 11, 16 }, Utmost = { 16, 23, 34, 32, 23 };
     const float Nods = 3.5f, Fists = .12f;          // Lin: degrees her head may move up and down over all of it; how far over the upper chest a fist stays at least, leg lengths (.14 seen since her rear fist is at the jaw, Design/BOXING.md)
+    // In the block stance the chest is rounded over the hands by design (PosesSkills.cs, LinBlocked and ShieldBlocked): warriors bend more than Lin's guarded run, a knight hardly more than anybody. While the arms come up everything between the two is right, so there is no least.
+    static readonly float[] Hunched = { 16, 24, 40, 32, 23 }, Behind = { 11, 16, 20, 12, 12 }; const float Rounded = 34, Upright = 16;
     static readonly WaitForEndOfFrame End = new();          // only then body and legs belong to the same picture
-    static string Say(bool ok) => ok ? "ok" : "WRONG"; static Vector3 Flat(Vector3 v) { v.y = 0; return v; } static bool IsLin(Fighter f) => f is Hero { Class: Job.Warrior };
+    static string Say(bool ok) => ok ? "ok" : "WRONG"; static Vector3 Flat(Vector3 v) { v.y = 0; return v; } static bool Blocks(Fighter f) => f is Ranked { Covered: true }; static bool IsLin(Fighter f) => f is Hero { Class: Job.Warrior };
 
-    class Seen { public int pictures; public readonly float[] low = { 99, 99, 99, 99, 99 }, high = { -99, -99, -99, -99, -99 }; public float fold, side, slide, hipLow = 99, hipHigh = -99, fist = 99; public string low_, slid; public bool lin, walks; }
+    class Seen { public int pictures; public readonly float[] low = { 99, 99, 99, 99, 99 }, high = { -99, -99, -99, -99, -99 }; public float fold, side, slide, hipLow = 99, hipHigh = -99, fist = 99; public string low_, slid; public bool lin, walks, blocks, shield; }
     class Last { public float runs; public readonly bool[] stood = new bool[2]; public readonly Vector3[] foot = new Vector3[2], spot = new Vector3[2]; }
 
     /// <summary>Looks at one fighter for one picture. Only after a third of a second of running, not right after a blow, which jerks chest and head, and not over a hole in the floor, where knees and feet follow the ground.</summary>
@@ -35,14 +37,16 @@ public static class RunCheck
     static string Tell(Seen s)
     {
         if (s.pictures < 12) return $"{s.pictures} pictures, too few to judge"; string all = ""; for (int i = 0; i < Parts.Length; i++) all += $"{Names[i]} {s.low[i]:0.0} to {s.high[i]:0.0}{(i < 4 ? ", " : "")}";
-        bool held, rest = true; if (s.lin) { held = true; for (int i = 0; i < Parts.Length; i++) held &= s.low[i] > Least[i] && s.high[i] < Utmost[i]; }
+        bool held, rest = true; float most = s.blocks ? s.shield ? Upright : Rounded : s.lin ? 21 : 10;
+        if (s.blocks) { held = s.low[3] > -8 && s.low[4] > -7; var top = s.shield ? Behind : Hunched; for (int i = 0; i < Parts.Length; i++) held &= s.high[i] < top[i] && (i > 2 || s.low[i] > 1.5f); }
+        else if (s.lin) { held = true; for (int i = 0; i < Parts.Length; i++) held &= s.low[i] > Least[i] && s.high[i] < Utmost[i]; }
         else
         {
             held = s.low[3] > (s.walks ? -11 : -8) && s.high[3] < 10; for (int i = 0; i < 3; i++) held &= s.low[i] > 1.5f && s.high[i] < 10;          // the neck goes with the head, which looks ahead and not at the floor. A walker holds the chest nearly upright, so her neck bends a little further back to keep the head level.
             rest = s.low[4] > -7 && s.high[4] < 9;
         }
         float nods = s.high[4] - s.low[4];
-        return $"{s.pictures} pictures, degrees ahead: {all} {Say(held && rest)}{(s.lin ? $", head nods {nods:0.0} {Say(nods < Nods)}, fists at least {s.fist:0.00} legs over the upper chest {Say(s.fist > Fists)}" : "")}, pelvis against back at most {s.fold:0.0} {Say(s.fold < (s.lin ? 21 : 10))}, to the side {s.side:0.0} {Say(s.side < 6)}, hips {s.hipLow:0.00} to {s.hipHigh:0.00} legs high {Say(s.hipLow > 1.02f && s.hipHigh - s.hipLow < (s.lin ? .08f : .10f))}{(s.low_ == null ? "" : $" ({s.low_})")}, standing foot slides {s.slide * 100:0.0} cm in 1/60 s {Say(s.slide < .03f)}{(s.slid == null ? "" : $" ({s.slid})")}";
+        return $"{s.pictures} pictures, degrees ahead: {all} {Say(held && rest)}{(s.lin && !s.blocks ? $", head nods {nods:0.0} {Say(nods < Nods)}, fists at least {s.fist:0.00} legs over the upper chest {Say(s.fist > Fists)}" : "")}, pelvis against back at most {s.fold:0.0} {Say(s.fold < most)}, to the side {s.side:0.0} {Say(s.side < 6)}, hips {s.hipLow:0.00} to {s.hipHigh:0.00} legs high {Say(s.hipLow > 1.02f && s.hipHigh - s.hipLow < (s.lin && !s.blocks ? .08f : .10f))}{(s.low_ == null ? "" : $" ({s.low_})")}, standing foot slides {s.slide * 100:0.0} cm in 1/60 s {Say(s.slide < .03f)}{(s.slid == null ? "" : $" ({s.slid})")}";
     }
 
     static readonly Dictionary<string, Seen> met = new(); static readonly Dictionary<Fighter, Last> lasts = new(); static bool led;
@@ -56,7 +60,7 @@ public static class RunCheck
             foreach (var f in Fighter.All)
             {
                 if (f is not Ranked r || !Judged.It(r) || led && f == Hero.One) continue; if (!lasts.TryGetValue(f, out var l)) lasts[f] = l = new Last();
-                string who = f is Foe ? "enemies" : IsLin(r) ? "Lin" : r.Class == Job.Healer ? "the healer" : "the other heroes"; if (!met.TryGetValue(who, out var s)) met[who] = s = new Seen(); Look(f, s, l);
+                string who = Blocks(f) ? r.Class == Job.Knight ? "knights in the block stance" : "warriors in the block stance" : f is Foe ? "enemies" : IsLin(r) ? "Lin" : r.Class == Job.Healer ? "the healer" : "the other heroes"; if (!met.TryGetValue(who, out var s)) met[who] = s = new Seen { blocks = Blocks(f), shield = r.Class == Job.Knight }; Look(f, s, l);
             }
         }
     }
@@ -69,14 +73,14 @@ public static class RunCheck
         log.WriteLine(!Runner.Recorded ? "run: with our key poses, the recording is switched off" : h.set.gait is { Any: true } g ? $"run: ok, from the recording. {g}" : "run: WRONG, the recording is switched on but the move list holds none (is the file in Assets/Moves, was the fight built again?)");
         for (int d = 0; d < 8; d++)
         {
-            var way = new Vector2(Mathf.Cos(d * Mathf.PI / 4), Mathf.Sin(d * Mathf.PI / 4)); var s = new Seen();
-            for (int tries = 0; tries < 5 && s.pictures < 24; tries++)
+            var way = new Vector2(Mathf.Cos(d * Mathf.PI / 4), Mathf.Sin(d * Mathf.PI / 4)); var s = new Seen(); var up = new Seen { blocks = true, shield = h.Class == Job.Knight };          // up: the pictures in the block stance, with somebody shooting at her
+            for (int tries = 0; tries < 5 && s.pictures < 24 && up.pictures < 24; tries++)
             {
                 TouchPad.Demo = Vector2.zero; for (int i = 0; i < 200 && (!h.Alive || h.Stunned || h.Casting || h.Safe || h.Guarding || h.Striking || h.Carried); i++) { foreach (var f in Fighter.All) f.Leave(1); yield return null; }
                 h.Put(new Vector3(-way.x * 2, 0, .3f - way.y * 2.2f)); var l = new Last(); TouchPad.Demo = way;
-                for (int i = 0; i < 52; i++) { yield return End; Look(h, s, l); foreach (var f in Fighter.All) f.Leave(1); }
+                for (int i = 0; i < 52; i++) { yield return End; Look(h, Blocks(h) ? up : s, l); foreach (var f in Fighter.All) f.Leave(1); }
             }
-            log.WriteLine($"run of the leader ({h.job.ToString().ToLower()}), {d * 45} degrees: {Tell(s)}");
+            log.WriteLine($"run of the leader ({h.job.ToString().ToLower()}), {d * 45} degrees: {(s.pictures >= 12 || up.pictures < 12 ? Tell(s) : "")}{(up.pictures >= 12 ? (s.pictures >= 12 ? "; " : "") + "in the block stance " + Tell(up) : "")}");
         }
         TouchPad.Demo = Vector2.zero; led = false; Hero.Auto = auto; Hero.One = first;
     }

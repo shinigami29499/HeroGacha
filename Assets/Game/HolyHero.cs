@@ -81,7 +81,7 @@ public partial class Hero
     void Shine(Fighter foe)
     {
         Bolts++; var s = Missile(1); s.kind = Texts.Kind.Holy;
-        Holy.Shoot(Holy.Lantern(this), foe, f => { if (this && f && f.Alive) f.Hurt(this, s, f.Drawn + Vector3.up * .72f); }); Gleam();
+        float flies = Holy.Shoot(Holy.Lantern(this), foe, f => { if (this && f && f.Alive) f.Hurt(this, s, f.Drawn + Vector3.up * .72f); }); Gleam(); if (foe is Ranked aim) aim.Aimed(flies, transform.position - aim.transform.position);
     }
     /// <summary>To be called with every plain attack, from afar or by hand: each third one also lets a holy beam come down on the ally with the least health.</summary>
     void Gleam()
