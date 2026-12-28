@@ -107,6 +107,6 @@ SIZES = {n: v for n, v in SIZES.items() if n in JOINT}
 fight_build()
 exec(compile(open(os.path.join(here, "hero_view.py"), encoding="utf-8").read(), "hero_view.py", "exec"))
 def seen(one, low): return skinned(one, frame_of(REST, low))
-both(); smaller_head()
+both(); smaller_head(); soft_profile(.0036, .0018)
 save(lambda g: np.clip(np.where(g < .45, np.array([.70, .37, .71]) * (.45 + .55 * g / .45) + .03, np.array([.73, .40, .74]) + (g - .45) / .55 * np.array([.26, .50, .25])), 0, 1))
 exec(compile(open(os.path.join(here, "celeste_show.py"), encoding="utf-8").read(), "celeste_show.py", "exec"))

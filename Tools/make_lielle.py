@@ -2,7 +2,7 @@
 blender -b --factory-startup -P Tools/make_lielle.py -- hero.vrm <out folder> [folder for pictures] [--grown: also pictures of the grown body]
 Common parts: hero_base.py. Hair, clothes, lily and rapier: lielle_parts.py. Pictures: hero_view.py, the views stand at the end of this file.
 Her look is the card (rapier/draft/rapier2-hush-24.png); the draft sheet only says what the card does not show (back and boots).
-Neutral stand only: no attacks, skills or effects. Her eyes are deep water blue, half open at rest and closed when she smiles or wins. There is no scabbard."""
+Neutral stand only: no attacks, skills or effects. Her eyes are open and light water blue (the owner's picture of her face, 29 December 2026), closed when she smiles or wins. There is no scabbard."""
 import os
 here = os.path.dirname(os.path.abspath(__file__))
 MARK = "Lielle"
@@ -102,10 +102,10 @@ def chain_at(name, parent, points):
         b = bones.new(f"{name}_{i}"); b.head = back @ p; b.tail = back @ (p + way); b.parent = bones[up]; up = b.name
 skeleton(grow)
 
-HALF = .17                                              # how far her lids are down at rest
+HALF = .04                                              # how far her lids are down at rest
 TILT = .30                                              # how far each eye is turned towards a gentle look
 def quiet():
-    """At rest her eyes are half open and calm, with a soft smile. A blink and a smile of joy close them fully: Assets/Game/Mood.cs plays these shapes on top of the rest."""
+    """At rest her eyes are open and calm, with a soft smile. A blink and a smile of joy close them fully: Assets/Game/Mood.cs plays these shapes on top of the rest."""
     m, back = face.matrix_world, face.matrix_world.inverted().to_3x3(); keys = face.data.shape_keys.key_blocks; base = [k.co.copy() for k in keys[0].data]
     move = lambda n: [q.co - b for q, b in zip(keys[n].data, base)]
     used = lambda part: {i for p in face.data.polygons if part in face.data.materials[p.material_index].name for i in p.vertices}

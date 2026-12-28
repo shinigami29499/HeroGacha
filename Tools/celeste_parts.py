@@ -155,7 +155,8 @@ for m in (0, 1):
 def shawl(u, v):
     """The flat round collar that lies on the cape; its ends meet under the brooch."""
     a0 = deg(4); a = a0 + (math.tau - 2 * a0) * u; w = v * .34; a1 = deg(mix(w, 26, 32, 28, 24, 21)); q = cape((a - a1) / (math.tau - 2 * a1), w, 0); f = max(0, math.cos(a))
-    return U((q.x * 1.03, q.y - .008 - .020 * v * f ** 2, q.z + .007 - v * .034 * f ** 3))
+    over = abs(math.sin(a)) * math.sin(math.pi * min(1, .15 + .85 * v)) ** .5          # lies higher on the shoulder, where the cape came through it
+    return U((q.x * (1.03 + .030 * over), q.y - .008 - .020 * v * f ** 2, q.z + .007 + .0075 * over - v * .034 * f ** 3))
 cloth(shawl, np.linspace(0, 1, 5), 24 if LOW else 36, .004, lambda u, v, p: on_cape(u, v * .36, p), lambda u: "gold" if .07 < min(u, 1 - u) < .37 else "robe", "robe", small_cape, trim=.0, hem=False, sides=False, middle=(0, .02, 1.2))
 def fixed(region):
     f = lambda p: trunk((0, p[1], 1.30)); f.region = region; return f
@@ -266,10 +267,10 @@ for i, az in enumerate((78, 104, 130, 156, 182, 208, 234, 260, 286)):
 TO_RIGHT, TO_LEFT = along("Hair_lock_front0", LOCKS["Hair_lock_front0"]), along("Hair_lock_front1", LOCKS["Hair_lock_front1"])
 # the great sweep of the sheet: from the parting over her left eye to her right; above the brows, only the outer locks run down beside the eye
 for pts, wide, lift, dark, side, w in (
-    (((20, 1.690), (9, 1.655), (2, 1.625), (1, 1.603)), .036, -.002, .34, 1, TO_RIGHT), (((16, 1.695), (-14, 1.660), (-28, 1.625), (-33, 1.600)), .040, -.002, .34, 1, TO_RIGHT), (((12, 1.700), (-36, 1.668), (-54, 1.620), (-60, 1.565)), .038, -.002, .34, 1, TO_RIGHT), (((26, 1.692), (44, 1.655), (51, 1.615), (52, 1.580)), .036, -.002, .34, -1, TO_LEFT),
-    (((8, 1.704), (-42, 1.684), (-64, 1.632), (-70, 1.560), (-70, 1.505)), .027, .018, 0, 1, TO_RIGHT), (((11, 1.704), (-18, 1.688), (-43, 1.642), (-65, 1.556)), .035, .0145, 0, 1, TO_RIGHT), (((14, 1.700), (-3, 1.678), (-23, 1.638), (-50, 1.580)), .035, .011, 0, 1, TO_RIGHT), (((17, 1.696), (7, 1.668), (-7, 1.633), (-32, 1.592)), .031, .0075, 0, 1, TO_RIGHT), (((20, 1.692), (15, 1.660), (6, 1.630), (-12, 1.600)), .023, .004, 0, 1, TO_RIGHT),
-    (((30, 1.700), (60, 1.676), (71, 1.625), (72, 1.545)), .026, .014, 0, -1, TO_LEFT), (((27, 1.697), (47, 1.668), (57, 1.625), (62, 1.566)), .029, .010, 0, -1, TO_LEFT), (((25, 1.692), (34, 1.658), (41, 1.625), (47, 1.590)), .024, .006, 0, -1, TO_LEFT)):
-    sweep(pts, wide, w, lift, dark=dark, side=side)
+    (((20, 1.690), (9, 1.655), (2, 1.625), (1, 1.603)), .036, -.002, .34, 1, TO_RIGHT), (((16, 1.695), (-14, 1.660), (-28, 1.625), (-33, 1.600)), .040, -.002, .34, 1, TO_RIGHT), (((12, 1.700), (-36, 1.668), (-54, 1.620), (-60, 1.590)), .038, -.002, .34, 1, TO_RIGHT), (((26, 1.692), (44, 1.655), (51, 1.615), (52, 1.580)), .036, -.002, .34, -1, TO_LEFT),
+    (((8, 1.704), (-42, 1.684), (-64, 1.632), (-70, 1.560), (-70, 1.505)), .027, .018, 0, 1, TO_RIGHT), (((11, 1.704), (-18, 1.688), (-43, 1.644), (-65, 1.580)), .035, .0145, 0, 1, TO_RIGHT), (((14, 1.700), (-3, 1.678), (-23, 1.638), (-50, 1.594)), .035, .011, 0, 1, TO_RIGHT), (((17, 1.696), (7, 1.668), (-7, 1.633), (-32, 1.592)), .031, .0075, 0, 1, TO_RIGHT), (((20, 1.692), (15, 1.660), (6, 1.630), (-12, 1.600)), .023, .004, 0, 1, TO_RIGHT),
+    (((30, 1.700), (60, 1.676), (71, 1.625), (72, 1.545)), .026, .014, 0, -1, TO_LEFT), (((27, 1.697), (47, 1.668), (57, 1.625), (62, 1.586)), .029, .010, 0, -1, TO_LEFT), (((25, 1.692), (34, 1.658), (41, 1.625), (47, 1.590)), .024, .006, 0, -1, TO_LEFT)):
+    sweep(pts, wide, w, lift * (.55 if lift > 0 else 1), end=.0005, dark=dark, side=side)          # close to the forehead, as Lin's
 fall = lambda u: min(1, .04 + 2.6 * u) * (1 - max(0, (u - .34) / .66) ** 1.35)
 for s, k, wide in ((1, "L", .013), (-1, "R", .017)):                                                     # long soft strands before the ears, in an easy curve
     name = f"Hair_lock_long{k}"; w = along(name, LOCKS[name])

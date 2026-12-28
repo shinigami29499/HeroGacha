@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); folder = sys.argv[1] if len(sys.argv) > 1 else os.path.join(root, "Assets", "Celeste")
 K = 4
 HUE = {"celeste": dict(ground=(.42, .22, .50), top=(.50, .28, .60), mid=(.76, .47, .80), low=(1.0, .80, .93), pupil=(.34, .15, .42), lid=(.30, .14, .38), rim=(.38, .18, .44), line=(.27, .16, .18), warm=(.22, .10, .08), crease=(.80, .58, .53), under=(.66, .43, .44), brow=(.66, .49, .38), white=(.86, .79, .86)),
-       "lielle": dict(ground=(.08, .22, .46), top=(.06, .19, .44), mid=(.12, .37, .67), low=(.46, .77, .92), pupil=(.05, .13, .33), lid=(.06, .15, .36), rim=(.07, .18, .40), line=(.13, .17, .29), warm=(.10, .12, .16), crease=(.74, .60, .62), under=(.56, .52, .62), brow=(.55, .64, .76), white=(.80, .84, .92))}[sys.argv[2] if len(sys.argv) > 2 else "celeste"]
+       "lielle": dict(ground=(.16, .36, .60), top=(.17, .39, .66), mid=(.33, .63, .84), low=(.70, .94, .98), pupil=(.08, .23, .47), lid=(.10, .25, .50), rim=(.12, .28, .52), line=(.13, .17, .29), warm=(.10, .12, .16), crease=(.74, .60, .62), under=(.56, .52, .62), brow=(.55, .64, .76), white=(.80, .84, .92))}[sys.argv[2] if len(sys.argv) > 2 else "celeste"]
 globals().update({k.upper(): np.array(v) for k, v in HUE.items()})
 def grid(w, h): return np.meshgrid(np.arange(w) + .5, np.arange(h) + .5)
 def soft(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
