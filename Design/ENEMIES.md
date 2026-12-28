@@ -16,7 +16,7 @@ Health and damage are compared with a plain enemy (1 and 1). All numbers are sta
 
 **One squad:** 5 guards, 4 spears, 1 captain. Together they are worth about 7.5 plain enemies in health, against 8 plain ones on the field today. They come in as one block, guards in front, and wait for each other. Once the captain has fallen, each fights for himself.
 
-**Built in the simulator** (29 December 2026, `claude/watch` `77265f41`, `FoeWatch.cs`, switch `Foe.Watches`, off). In the endless fight a squad opens round 4 (4 guards, 3 spears, captain), then every fifth round (5, 4, captain). A hero whom the player sends to a soldier in the line goes there even if a shield holds them. Round 4, 108 fights each: as usual 20.0 s, squad left to AUTO 20.7 s, captain tapped 19.7 s, with 302, 250 and 250 damage taken. A whole endless fight with squads lasted 7.6 rounds instead of 8.2; with only 24 fights each that may be chance.
+**Built in the simulator** (29 December 2026, `claude/watch` `c07f4af8`, `FoeWatch.cs`, switch `Foe.Watches`, off). In the endless fight a squad opens round 4 (4 guards, 3 spears, captain), then every fifth round (5, 4, captain). A hero whom the player sends to a soldier in the line goes there even if a shield holds them. Round 4, 108 fights each: as usual 20.0 s, squad left to AUTO 20.7 s, captain tapped 19.7 s, with 302, 250 and 250 damage taken. A whole endless fight with squads lasts 7.8 rounds instead of 8.1 (144 fights each).
 
 ## The beasts
 

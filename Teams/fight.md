@@ -38,7 +38,7 @@ Next steps, in this order:
   - Lielle no longer dodges out of her own great thrust (the skill was wasted). Her basic attacks reach 1.2 m, to the point of the blade: 8.2 rounds instead of 7.9.
 - **`claude/evamor` (`fcd0fc7a`), 1.27:** her rules on top of this 1.26. 7.7 rounds, Eva left alone in 53 % of the changes (72 fights). Both sisters are older now, about as tall as Lin (owner); the rules stay.
 - **Still open for 1.26:** the Unity turn; columns with an effect (changes the balance again, needs texts); poison and the unused draft classes out; playground boards for attack down and defense down.
-- **`claude/watch` (`77265f41`), on top of `claude/stacks`:** the Old Watch runs in the simulator, switched off (`Foe.Watches`). Numbers in `Design/ENEMIES.md`. Missing: the bodies `Unquiet soldier`, `spearman`, `captain` in `Resources` (the owner has not seen them yet), stance behind the shield and spear thrust (motion lead), `perf crowd` with 8 and 10, and at least 72 fights with and without squads.
+- **`claude/watch` (`c07f4af8`), on top of `claude/stacks`:** the Old Watch runs in the simulator, switched off (`Foe.Watches`). Numbers in `Design/ENEMIES.md`. Missing: the bodies `Unquiet soldier`, `spearman`, `captain` in `Resources` (the owner has not seen them yet), stance behind the shield and spear thrust (motion lead), and `perf crowd` with 8 and 10. With squads the endless fight lasts 7.8 rounds instead of 8.1.
 - **For the UI writer:** Lin's evade 25 % and dome rest 10 s for the update note; Evamor's eight skill texts; one line on aiming an ultimate.
 
 ### Before that: Evamor's rules run, 1.25 is judged, new enemies are on paper (29 December, 04:15)
