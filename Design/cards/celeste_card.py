@@ -52,6 +52,14 @@ def _petal_of_light(wide=256, high=512):
     return cv2.resize(out, (wide, high), interpolation=cv2.INTER_AREA)
 
 
+def _petal_with_glow(colour, light, strength, n=96):
+    """A small petal and its glow as one picture, so that each costs one: colour times cover, the glow has no cover and only adds light."""
+    y, x = np.mgrid[0:n, 0:n].astype(np.float32); r = np.hypot((x + .5) / n * 2 - 1, (y + .5) / n * 2 - 1)
+    petal = cv2.resize(kit.SHAPES['petal'], (int(n / 1.5), int(n / 1.5)), interpolation=cv2.INTER_AREA); e = n - petal.shape[0]
+    petal = np.pad(petal, ((e // 2, e - e // 2),) * 2)[..., None]; g = (np.exp(-(r / .50) ** 2) * (1 - step(.8, 1, r)))[..., None] * strength
+    return np.dstack([np.array(colour, np.float32) * petal + np.array(light, np.float32) * g * (1 - petal), petal]).astype(np.float32)
+
+
 def prepare():
     global EYES
     j = json.loads((kit.ROOT / 'Assets/Art/celeste/moving/joints.json').read_text()); EYES = j['blink']['eyes']
@@ -67,6 +75,10 @@ def prepare():
     union = np.zeros((H, W), np.float32)
     for n in ('hair', 'arm-flower', 'sleeve-staff', 'body', 'tassel', 'staff', 'hand-staff'): union = union + L[n][..., 3] * (1 - union)
     rim = np.clip((union - cv2.GaussianBlur(union, (0, 0), 5)) * 2.4, 0, 1) * union
+    # how free the hair is: nothing near her arms and robe, where its painted pieces end with a straight cut; all of it well away from them
+    solid = np.zeros((H, W), np.uint8)
+    for n in ('arm-flower', 'sleeve-staff', 'body'): solid |= (L[n][..., 3] > .5).astype(np.uint8)
+    far = cv2.distanceTransform(1 - solid, cv2.DIST_L2, 5); S['free'] = cv2.GaussianBlur(step(22, 120, far).astype(np.float32), (0, 0), 14)
     for n, l in L.items():
         if n != 'eyes-closed': S['rim ' + n] = np.pad((rim * step(.02, .5, l[..., 3])).astype(np.float32), ((0, 0), (PAD, PAD)), 'reflect')
     for n, l in L.items():
@@ -77,6 +89,8 @@ def prepare():
     S['disc'] = np.clip(cv2.resize(disc, (288, 288), interpolation=cv2.INTER_AREA) * .95 + cv2.GaussianBlur(cv2.resize(disc, (288, 288), interpolation=cv2.INTER_AREA), (0, 0), 5) * .8, 0, 1)
     big = cv2.resize(disc, (768, 768), interpolation=cv2.INTER_AREA); S['greatdisc'] = np.clip(big * 1.1 + cv2.GaussianBlur(big, (0, 0), 6) * .9, 0, 1).astype(np.float32)
     S['lotus'] = _petal_of_light()
+    S['petal white'] = _petal_with_glow((1., .95, .84), (1., .78, .42), .50); S['petal rose'] = _petal_with_glow((1., .80, .84), (1., .72, .50), .45)
+    S['petal near'] = _petal_with_glow((1., .93, .86), (1., .86, .66), .22)
     y, x = np.mgrid[0:1024, 0:1024].astype(np.float32); r = np.hypot(x - 511.5, y - 511.5) / 512
     S['wavefront'] = np.clip(np.exp(-((r - .95) / .010) ** 2) + .30 * np.exp(-((r - .91) / .055) ** 2), 0, 1).astype(np.float32)          # a thin ring
     y, x = np.mgrid[0:512, 0:64].astype(np.float32); t = 1 - y / 511; S['beam'] = (np.exp(-((x - 31.5) / (6 + 18 * t)) ** 2) * step(0, .12, t) * (1 - step(.45, 1, t))).astype(np.float32)
@@ -85,9 +99,9 @@ def prepare():
     S['dust'] = [(R.uniform(20, W - 20), R.uniform(.12, 1) * H, R.uniform(50, 150), (i + R.uniform()) / 14, R.uniform(2.6, 5.5), R.uniform(0, TAU)) for i in range(14)]
     S['petals'] = [(x, R.uniform(60, 700), R.uniform(380, 620), (i * .37) % 1, R.uniform(5.5, 10), R.uniform(12, 30), R.uniform(0, TAU), i % 3 == 0) for i, x in enumerate((-40, 40, 560, 640, 120, 500, -20, 600, 300, 200, 420, 660))]
     # entrance
-    S['gather'] = [(R.uniform(0, TAU), R.uniform(150, 400), R.uniform(2, 11), R.uniform(5, 11), R.uniform(1.6, 2.8), i % 3) for i in range(46)]
-    S['spiral'] = [(i / 56 * TAU * 3 + R.uniform(-.2, .2), R.uniform(.82, 1.12), i / 56, R.uniform(11, 14), R.uniform(0, TAU), R.uniform(2, 5)) for i in range(56)]
-    S['motes'] = [(R.uniform(0, TAU), R.uniform(120, 460), R.uniform(26, 44), R.uniform(3, 8)) for i in range(34)]
+    S['gather'] = [(R.uniform(0, TAU), R.uniform(150, 400), R.uniform(2, 11), R.uniform(8, 12), R.uniform(1.6, 2.8), i % 3) for i in range(36)]
+    S['spiral'] = [(i / 52 * TAU * 3 + R.uniform(-.2, .2), R.uniform(.82, 1.12), i / 52, R.uniform(11, 14), R.uniform(0, TAU), R.uniform(2, 5)) for i in range(52)]
+    S['motes'] = [(R.uniform(0, TAU), R.uniform(120, 460), R.uniform(26, 44), R.uniform(3, 8)) for i in range(28)]
 
 
 # ---- drawing
@@ -162,8 +176,8 @@ def map_hair(m, x, y):
     ph = d / 95 + 1.1 * np.sin(an * 5) + np.where(side, 0, 1.4); g = step(20, 520, d) * (1 - .8 * np.exp(-((x - 455) / 60) ** 2 - ((y - 730) / 90) ** 2))
     off = (6. * (np.sin(TAU * u - ph) - np.sin(-ph)) + 2. * (np.sin(TAU * 2 * u - ph * 1.5) - np.sin(-ph * 1.5))) * calm
     # the burst: hair is blown out and up, most at the far tips, little where it lies under her arms and robe
-    far = step(90, 300, np.abs(x - 385)) * step(60, 330, d)
-    blow = m['wind'] * far * (34 + 9 * np.sin(f * .33 - ph * 1.6))
+    free = cv2.remap(S['free'], x.astype(np.float32), y.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    blow = m['wind'] * free * step(60, 330, d) * (34 + 9 * np.sin(f * .33 - ph * 1.6))
     ox = -off * g * -dy / n * k + np.where(x < 385, 1., -1.) * blow
     oy = -off * g * np.abs(dx) / n * .9 + blow * .55 + m['wind'] * g * 6 * np.sin(f * .27 - ph * 2)
     mx, my = figure(m, x, y); mx, my = mx + ox, my + oy
@@ -247,7 +261,7 @@ def lids(body, c):
 # ---- the parts of the picture
 def hall_and_light(m):
     u, dim = m['u'], m['dim']
-    tint = np.array([.55, .52, .68], np.float32)                                # darker and a little violet, so white gold stands out
+    tint = np.array([.57, .54, .70], np.float32)                                # darker and a little violet, so white gold stands out
     im = S['hall'] * (1 - dim * (1 - tint))
     pulse = .5 + .5 * np.sin(TAU * 2 * (U0 + u * m['calm']) + .4)
     glow(im, 360, 330, 235, 294, WARM, (.20 + .05 * pulse) * (1 - .75 * dim), .85)
@@ -328,9 +342,8 @@ def spiral_petals(im, m, front):
         sz = min(14., size * (.92 + .12 * depth)) * (1 - .55 * home); s = float(step(0, .12, k) * (1 - step(.88, 1, k)))
         if front: s *= clear_of_face(x, y, sz)
         turn = th + tumble + spin * k; flat = .58 + .42 * abs(np.cos(tumble + 9 * k))
-        col = (1., .95, .84) if order * 56 % 4 else (1., .80, .84)                    # white gold, a few rose like the one in her hair
-        kit.sprite(im, 'dot', x, y, sz * 1.5, sz * 1.5, 0, (1., .78, .42), .50 * s)
-        kit.sprite(im, 'petal', x, y, sz, sz * flat, turn, col, (.96 if front else .72) * s, light=False)
+        kind = 'petal white' if round(order * len(S['spiral'])) % 4 else 'petal rose'      # white gold, a few rose like the one in her hair
+        paint(im, S[kind], x, y, sz * 1.5, sz * 1.5 * flat, turn, strength=(.96 if front else .72) * s)
 
 
 def small_things(im, m, front):
@@ -346,8 +359,7 @@ def small_things(im, m, front):
         s = .82 * np.sin(np.pi * q) ** .8 * strength
         if near: s *= clear_of_face(px, py, rr) * clear_of_face(px - 40, py - 60, rr)
         flat = .55 + .45 * abs(np.cos(TAU * 2 * u + p))
-        kit.sprite(im, 'dot', px, py, rr * 1.3, rr * 1.3, 0, (1., .86, .66), .20 * s)
-        kit.sprite(im, 'petal', px, py, rr, rr * flat, .6 + .8 * np.sin(TAU * u + p), (1., .93, .86), s, light=False)
+        paint(im, S['petal near'], px, py, rr * 1.5, rr * 1.5 * flat, .6 + .8 * np.sin(TAU * u + p), strength=s)
 
 
 def halo(im, m):
@@ -442,12 +454,18 @@ def gathering(im, m):
     """Light comes in from all round to her palm."""
     f = m['f']
     if not 1 < f < 34: return
+    for t0, far in ((5, 250), (13, 200)):          # two rings that close on her palm: her light is drawn in
+        k = (f - t0) / 18
+        if 0 < k < 1:
+            r = 18 + far * (1 - k) ** 1.3
+            kit.sprite(im, S['wavefront'], PALM[0], PALM[1], r, r, 0, (1., .86, .54), .70 * np.sin(np.pi * k) ** .8)
     for a, far, t0, r, turn, kind in S['gather']:
         k = (f - t0) / 20
         if not 0 < k < 1: continue
         def place(k):
             d = far * (1 - k ** 1.7); an = a + turn * k
             return PALM[0] + np.cos(an) * d, PALM[1] + np.sin(an) * d * .9
+        kit.sprite(im, 'dot', *place(k), 14, 14, 0, (1., .76, .38), .55 * float(step(0, .25, k) * (1 - step(.90, 1, k))) * clear_of_face(*place(k), 14))
         x, y = place(k); xb, yb = place(max(0, k - .09)); s = float(step(0, .25, k) * (1 - step(.90, 1, k)))
         s *= clear_of_face(x, y, r)
         length = np.hypot(x - xb, y - yb)
@@ -465,7 +483,7 @@ def frame(f):
     halo(im, m)
     rim = figure_layers(im, m)
     light = bell(f, 27, 40, 60, 80)
-    if light > 0: kit.add(im, (rim * .80 * light)[..., None] * np.array([1., .86, .55], np.float32))
+    if light > 0: kit.add(im, (rim * .62 * light)[..., None] * np.array([1., .80, .52], np.float32))
     her_magic(im, m)
     gathering(im, m)
     spiral_petals(im, m, True)
