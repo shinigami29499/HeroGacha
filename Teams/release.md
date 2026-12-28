@@ -2,11 +2,11 @@
 
 Held by: orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 (Orca, `HG release lead`, Sonnet 5.6), since 28 December 2026, 07:40, from local_7d82a21d-3bea-4bc0-a823-d90fd629ab12. Branch `claude/release-lead` (from `claude/apk-63ff67` `ce17332`, `main` `ebed795` merged in: `de7c2b0`). Works alone, no workers.
 
-## Now (28 December): 1.8 is out
+## Now (28 December): 1.9 is out
 
-- 1.8 (build 8) with the interface's `21d9b6a`, in the Drive (`Latest`, `App versions\1.8 (2026-12-28)`) and on the download route. `main` pushed. Not tried on a phone. Check of the join: `refresh`, one `demo` with 0 errors in `editor.log`; game files identical to what the interface ran.
+- 1.9 (build 9) with design `2b0a5e3` (Lin's shoulders) and interface `5d69e45`, in the Drive (`Latest`, `App versions\1.9 (2026-12-28)`) and on the download route. `main` pushed. Not tried on a phone. Check of the join: `refresh`, `build`, one `demo` with 0 errors, one picture looked at.
 - Unity is closed, the lock is free. The one whose turn it is starts it: `"C:/Program Files/Unity/Hub/Editor/6000.6.7f1/Editor/Unity.exe" -projectPath E:/Project/HeroGacha -logFile E:/Project/HeroGacha/Logs/editor.log`.
-- Window now: design's picture turn (`24d7acb`), then the interface's camera mend (`6d06940`).
+- Window: free, nobody booked.
 
 Owner, 28 December, through the main session (`msg_91289e29b52d`): decide obvious things and what you are confident suits their taste, say it in one line in READY. Still theirs: money, sign-ins, downloads and installs, deleting for good, messages to people, a new class, and what they want to see first. Tests stay as they are. 1.4 ships as soon as it passes.
 
@@ -50,8 +50,8 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | done | Interface | `c24a715`: **failed** (playground panel drawn at 0.71 size), not joined | yes |
 | done | Fight | `89afdd5`: passed, ships as 1.7 | yes |
 | done | Interface | `21d9b6a`: passed, 0 `WRONG`, ships as 1.8 | yes |
-| now | Design | `24d7acb` (Lin shoulders: `Hero.fbx`, `red_parts.py`): pictures before and after: `refresh`, `bones front`, `bones front full`, one `demo` | no |
-| next | Interface | `6d06940` (playground camera: dummy no longer behind the panel): `refresh`, `build`, `touch "buttons and menus"` | no |
+| done | Design | `2b0a5e3` (Lin shoulders): passed; ships with the interface mend as 1.9 (`build` once after the join) | yes |
+| done | Interface | `5d69e45`: passed (one `WRONG`, a fault of the check), shipped in 1.9 | yes |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
 
@@ -68,7 +68,7 @@ Blender is free while the window is (01:40).
 
 A turn: in the main folder `git checkout -B unity-turn main`, merge the commit there, build and test, `git checkout main`, tell the release lead. Nobody joins into `main` while the folder is not on `main`. Uncommitted files there stay as they are.
 
-## Known WRONG lines (of the last pushed build, 1.8)
+## Known WRONG lines (of the last pushed build, 1.9)
 
 A run passes only with no `WRONG` line outside this list (`WORKING.md`, "Testing", point 6). From the fight's READY for `89afdd5` and the earlier ones; all minor.
 
@@ -77,9 +77,9 @@ A run passes only with no `WRONG` line outside this list (`WORKING.md`, "Testing
 | `hits alone` | covers 0 % now and then |
 | `playground` | two `run of ...` lines in the block stance: mended in the check (`ad53633`), playground part not run again |
 | by the simulator | `linc 0 32 mixed`: "chains ... not judged" when only freshly hit enemy warriors are left |
-| by eye, playground | Lin's single dummy starts mostly behind the panel (mend booked, `6d06940`) |
+| `buttons and menus` | `Healer, One, fight back: 1 in sight`: fault of the check (it asks for two off screen, the others are down) |
 
-Not run for 1.8: phone, `demo` by the fight, `combo`, `show`, one full `touch`.
+Not run for 1.9: phone, `demo` by the fight, `combo`, `show`, one full `touch`.
 
 A `WRONG` line about movement or stats of a class other than assassin, warrior or healer/support does not fail a run (owner, 28 December, through the main session; the fight lead is removing those checks).
 
