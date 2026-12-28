@@ -51,6 +51,10 @@ public abstract partial class Ranked : Fighter
     }
     /// <summary>Has nobody to fight until it chooses again.</summary>
     protected abstract void Forget();
+    /// <summary>Only for checks: it fights this one from now on.</summary>
+    protected abstract void Look(Ranked at);
+    /// <summary>For the checks: whose dash this warrior is breaking up.</summary>
+    public Ranked Quarry => quarry;
     /// <summary>For the checks: when it was last driven off or its attacker was, which ends close combat at once.</summary>
     public float Loosened { get; private set; } = -9;
     void Loosen() { if (!Close) return; Loosened = Time.time; Close = false; Holder = null; clinch = Cling; }
@@ -195,10 +199,12 @@ public abstract partial class Ranked : Fighter
     {
         dash -= Time.deltaTime; dashed += Time.deltaTime; if (!mark || !mark.Alive || Stunned || dash <= 0) { dash = 0; round = -1; return false; } if (round >= 0) { if (Slips_()) return true; round = -1; dash = 0; Face(mark.transform.position - transform.position); return false; }
         var to = Flat(mark.transform.position - transform.position);
-        if (to.magnitude < (Class == Job.Warrior && this is Hero ? KneeFrom : Near)) { dash = 0; Fx.Dust(transform.position, Aim, 6); if (Class != Job.Assassin) return false; Meet(mark, 2.5f); Ended?.Invoke(this, null); return Pounce(); }
+        if (to.magnitude < Ends) { dash = 0; Fx.Dust(transform.position, Aim, 6); if (Class != Job.Assassin) return false; Meet(mark, 2.5f); Ended?.Invoke(this, null); return Pounce(); }
         Head(to); Play("run", .08f); Tick(to.normalized * Speed); return true;
     }
-    const float KneeFrom = 3;          // metres: from here the common dash of a hero warrior becomes her flying knee
+    protected const float KneeFrom = 3;          // metres: from here the dash of a hero warrior into a lock becomes her flying knee
+    /// <summary>So near to its goal the dash is over.</summary>
+    protected virtual float Ends => Near;
     protected void Halt() { dash = 0; round = -1; }
 
     /// <summary>A warrior keeps his hands free for a moment: an assassin dashes in his search range and nobody is in its way yet.</summary>

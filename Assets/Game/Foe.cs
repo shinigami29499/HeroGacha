@@ -46,6 +46,7 @@ public partial class Foe : Ranked
 
     /// <summary>Only for checks: it is after this hero, for the next seconds.</summary>
     public void After(Hero h) { prey = h; look_ = 9; }
+    protected override void Look(Ranked at) => prey = at as Hero;
 
     float wait = 1.5f, down;
     bool outer; float change, ring = 2.05f;           // outer: waits in the second ring; change: seconds until it may take the other ring, or change between running and steps; ring: how far away it wants to be now

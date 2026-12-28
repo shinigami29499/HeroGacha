@@ -2,7 +2,7 @@ using UnityEngine;using System;using System.Collections.Generic;
 // aims <fights> <seconds> <lin|mixed>: how often the target changes, and how ranged fighters drawn into melee get out again (threat and target rules, Design/TARGETS.md).
 public static partial class Sim{
  static Fighter Goal_(Fighter f)=>f is Hero h?h.Chosen:f is Foe x?x.Prey:null;
- public static void Aims_(string[] a){int n=int.Parse(a[1]);float limit=float.Parse(a[2]);bool mixed=a[3]!="lin";var changes=new int[2];var quick=new int[2];var time=new float[2];float ranged=0,close=0,helped=0;int rounds=0,war=0,ass=0,crit=0,stopped=0;float wt=0,at=0;
+ public static void Aims_(string[] a){if(a[1]=="check"){Start(1,true);Ready();while(!Ranked.Scenes&&Time.time<60)World.Frame(1/60f);foreach(var l in Ranked.Aimed())Console.WriteLine(l);return;}int n=int.Parse(a[1]);float limit=float.Parse(a[2]);bool mixed=a[3]!="lin";var changes=new int[2];var quick=new int[2];var time=new float[2];float ranged=0,close=0,helped=0;int rounds=0,war=0,ass=0,crit=0,stopped=0;float wt=0,at=0;
   for(int s=1;s<=n;s++){Start(s,mixed);Ranked.Set_=(w,t)=>{if(w.Class==Job.Warrior)war++;else ass++;};Ranked.Stopped=(w,by)=>stopped++;Ranked.Backstab=(w,t)=>crit++;Ready();var last=new Dictionary<Fighter,(Fighter now,Fighter before,float at)>();
    while(!Hero.Beaten&&Time.time<limit){World.Frame(1/60f);if(!Arena.Fighting){last.Clear();continue;}
     foreach(var f in Fighter.All){if(f is not Ranked r||!r.Alive||r is Foe{Dummy:true})continue;int side=r is Hero?0:1;time[side]+=1/60f;var goal=Goal_(r);if(r.Class==Job.Warrior&&(r is Hero||r is Foe{Drilled:true}))wt+=1/60f;if(r.Class==Job.Assassin)at+=1/60f;
