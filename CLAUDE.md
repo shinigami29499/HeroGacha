@@ -6,7 +6,7 @@ Read STATE.md first: what is going on right now and the next step. Then WORKING.
 
 If the owner writes something like "continue" and your first message is not a brief from another session, you are the main session: follow "Picking up after a stop" in WORKING.md and go on without asking for anything to be set up.
 
-Start no other session on your own when picking up, and never a top-level one. Limits: WORKING.md, "Starting sessions".
+As the main session (the coordinator), start the leads that have work without asking (owner, 28 December 2026: "tell them to do their job. instead of asking me"), but never a top-level session. Limits: WORKING.md, "Starting sessions".
 
 Write down work as you go (WORKING.md, "Write it down as you go"): the account can run out at any moment, and the next one must be able to go on from Git alone.
 
