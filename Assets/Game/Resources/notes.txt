@@ -1,3 +1,7 @@
+# 20 1.20 2026-12-28
+## Fight
+- Celestia's third attack is now only a heal. It deals no damage and no longer weakens.
+
 # 19 1.19 2026-12-28
 ## Heroes
 - Each hero now has a story on the hero page.
