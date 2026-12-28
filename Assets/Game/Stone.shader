@@ -13,7 +13,7 @@ Shader "Game/Stone"
         float3 Place(A i)
         {
             float3 w = TransformObjectToWorld(i.p.xyz); float k = i.size.z;
-            w.z += k * .22 * sin(w.y * 2.6 + w.x * 1.7 + _Time.y * 2.6); w.x += k * .10 * sin(w.y * 3.4 + _Time.y * 1.9 + w.z);
+            w.z += k * .22 * sin(w.y * 2.6 + w.x * 1.7 + SKY_CLOCK * 2.6); w.x += k * .10 * sin(w.y * 3.4 + SKY_CLOCK * 1.9 + w.z);
             return w;
         }
         // A drawn line at every whole number; it melts away where it would only flicker.
@@ -40,7 +40,7 @@ Shader "Game/Stone"
             else if (kind == 5)
             {
                 float n = Noise(float2(uv.x * .55, uv.y * .16 + 3)) + (Noise(uv * .9) - .5) * .22, k = abs(n - .5); half on = step(k, .030);
-                return on * (k < .013 ? half3(2, 1.3, .4) : half3(1.5, .34, .07)) * (.85 + .2 * sin(_Time.y * 1.3 + uv.y));
+                return on * (k < .013 ? half3(2, 1.3, .4) : half3(1.5, .34, .07)) * (.85 + .2 * sin(SKY_CLOCK * 1.3 + uv.y));
             }
             return 0;
         }
