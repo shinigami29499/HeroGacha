@@ -85,12 +85,12 @@ def at_rest():
     for v, q in zip(face.data.vertices, keys[0].data): v.co = q.co
 at_rest(); slim(.035, .085) if EVA else slim(.030, .095); large_eyes(1.10, .0020)
 
-# ---------------------------------------------------------------- arms: ellipses measured on the old body, so that the bare forearm meets the hand of the source without a step
+# ---------------------------------------------------------------- arms: the source has skin only from just before the wrist on. It is measured there, so that the bare forearm meets the hand of the source without a step
 def measured():
-    ids = {i for p in body.data.polygons if "Body_00_SKIN" in body.data.materials[p.material_index].name for i in p.vertices}; q = np.array([tuple(mw @ body.data.vertices[i].co) for i in ids]); q = q[q[:, 0] > .15]; out = []
+    ids = {i for p in body.data.polygons if "Body_00_SKIN" in body.data.materials[p.material_index].name for i in p.vertices}; q = np.array([tuple(mw @ body.data.vertices[i].co) for i in ids]); q = q[(q[:, 0] > .40) & (q[:, 2] > 1.2)]; out = []
     for x in ARMX: r = q[np.abs(q[:, 0] - x) < .016]; lo, hi = r.min(0), r.max(0); out.append(((lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2, (hi[1] - lo[1]) / 2, (hi[2] - lo[2]) / 2))
     t = np.array(out); t[1:-1] = (t[:-2] + t[1:-1] * 2 + t[2:]) / 4; return t
-ARMX = np.linspace(.20, .52, 17); ARMT = measured(); CUT = .470
+ARMX = np.linspace(.46, .52, 7); ARMT = measured(); CUT = .470
 parts("evamor_parts.py")
 def kept(c, name):
     """Of the old body only neck, forearm with hand, and scalp stay; everything else gets new shapes."""

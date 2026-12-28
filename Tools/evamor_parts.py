@@ -73,7 +73,7 @@ THIN = 1 if EVA else .95
 for s in (1, -1):
     k = "L" if s > 0 else "R"; w = there(arm(s), bare_arm); N = 16 if LOW else 24; A = np.linspace(0, math.tau, N, False)
     def round_(x):
-        t = step(.16, .24, x); y, z, ry, rz = (float(np.interp(x, ARMX, ARMT[:, j])) for j in range(4)); r = float(np.interp(x, [.060, .085, .105, .125, .155, .19, .23], [.037, .041, .042, .040, .0345, .032, .031])); z0 = float(np.interp(x, [.060, .105, .155], [1.313, 1.322, 1.330]))
+        t = step(.36, .465, x); y, z, ry, rz = (float(np.interp(x, ARMX, ARMT[:, j])) for j in range(4)); r = float(np.interp(x, [.060, .085, .105, .125, .155, .19, .23, .30, .355, .40, .47], [.037, .041, .042, .040, .0345, .032, .031, .0290, .0272, .0275, .0240])); z0 = float(np.interp(x, [.060, .105, .155], [1.313, 1.322, 1.330]))
         thin = 1 - (1 - THIN) * step(.42, .36, x) - .035 * step(CUT - .004, CUT + .016, x); cy, cz, ry, rz = .022 + (y - .022) * t, z0 + (z - z0) * t, (r + (ry - r) * t) * thin, (r + (rz - r) * t) * thin; return [U((s * x, cy + ry * math.cos(a), cz + rz * math.sin(a))) for a in A]
     loft([round_(x) for x in ((.060, .080, .100, .122, .150, .185, .225, .265, .300, .330, .350, .370, .395, .425, .455, .470, .492) if LOW else np.r_[np.linspace(.060, .345, 16), np.linspace(.36, .492, 9)])], "skin", w, "SKIN")
     B = np.linspace(0, math.tau, 36 if LOW else 72, False); n_ = 9; puff = 1 if EVA else .93; crimp = lambda a, x: 1 + x * math.cos(n_ * a)
