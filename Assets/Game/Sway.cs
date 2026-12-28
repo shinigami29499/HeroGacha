@@ -28,6 +28,7 @@ public partial class Sway : MonoBehaviour
     readonly List<Strand> strands = new();
     Transform hips, chest, head; Fighter fighter;
     Matrix4x4 before;
+    Cloth robe;                                       // set when she wears a cape: the long hair stays behind it
 
     static bool Hair(Transform t)
     {
@@ -42,11 +43,13 @@ public partial class Sway : MonoBehaviour
         chest = body.GetBoneTransform(HumanBodyBones.Neck); if (!chest) chest = head;
         Collect(hips);
         Gather();
+        var cloth = GetComponent<Cloth>(); foreach (var t in GetComponentsInChildren<Transform>()) if (t.name.StartsWith("Cloth_Cape_")) { robe = cloth; break; }
         before = transform.localToWorldMatrix;
     }
 
     // What the job works on: the pieces of all strands in one row. The strands that hang on other strands come last, each rank is worked out after the one it hangs from.
     NativeArray<Piece> pieces; NativeArray<Lock> locks; NativeArray<float3> now, last; NativeArray<quaternion> local;
+    NativeArray<float3> cape;          // points of the cape, for the long hair that lies on it
     NativeArray<float> seen;          // only for the proof (SwayCheck), which gives it its size: the angle between want and next - root, four steps a piece
 
     void Gather()
@@ -64,7 +67,7 @@ public partial class Sway : MonoBehaviour
         }
     }
 
-    void OnDestroy() { if (pieces.IsCreated) { pieces.Dispose(); locks.Dispose(); now.Dispose(); last.Dispose(); local.Dispose(); seen.Dispose(); } }
+    void OnDestroy() { if (cape.IsCreated) cape.Dispose(); if (pieces.IsCreated) { pieces.Dispose(); locks.Dispose(); now.Dispose(); last.Dispose(); local.Dispose(); seen.Dispose(); } }
 
     void Collect(Transform t)
     {
@@ -109,7 +112,7 @@ public partial class Sway : MonoBehaviour
 
     void LateUpdate()
     {
-        if (Proving) Prove(); else Step();
+        if (Proving && !robe) Prove(); else Step();          // the old code never knew a cape
     }
 
     /// <summary>One picture of all strands: what the engine must tell (head, trunk, where each strand hangs) is read here, the sums run in a job that Burst compiles, the turns of the pieces are written back here.</summary>
@@ -121,14 +124,22 @@ public partial class Sway : MonoBehaviour
         // Most of a dash is left behind, so the hair streams. When she flips to the other side it goes along, or it would end up in front of the face.
         float along = Vector3.Dot(before.GetColumn(2), transform.forward) < 0 ? 1 : .62f;
         // Running, the air pulls it back.
-        float rush = Mathf.Min(Mathf.Abs(transform.position.x - before.m03) / dt, 7) * 4.5f;
+        float rush = Mathf.Min(Mathf.Abs(transform.position.x - before.m03) / dt, 7) * (robe ? 1.6f : 4.5f);          // a walk does not make hair stream
         before = transform.localToWorldMatrix;
         int steps = Mathf.CeilToInt(dt * 120 - .01f);
-        Vector3 low = hips.position, crown = head.position, above = head.up, ahead = transform.forward;
+        Vector3 low = hips.position, crown = head.position, above = head.up, ahead = transform.forward, front = fighter ? fighter.Front : ahead, spine = chest.position - low;
+        // The healer: by the way her chest faces, not by the enemy (she turns her back to him when she hurries), and nothing of that once she lies.
+        float lies = 0; int panes = 0;
+        if (robe)
+        {
+            lies = Mathf.InverseLerp(.75f, .35f, spine.normalized.y); var flat = Vector3.ProjectOnPlane(front, Vector3.up); if (flat.sqrMagnitude > .04f && lies <= 0) ahead = flat.normalized;
+            if (robe.Cape is { } all) { if (!cape.IsCreated || cape.Length != all.Length) { if (cape.IsCreated) cape.Dispose(); cape = new(all.Length, Allocator.Persistent); } for (int i = 0; i < all.Length; i++) cape[i] = all[i]; panes = all.Length; }
+        }
+        if (!cape.IsCreated) cape = new(1, Allocator.Persistent);
         var job = new Mane
         {
             pieces = pieces, locks = locks, now = now, last = last, local = local, seen = seen, noting = Proving ? 1 : 0, carry = carry, along = along, rush = rush, steps = steps, h = dt / steps, time = Time.time,
-            low = low, spine = chest.position - low, crown = crown, skull = crown + above * .09f, middle = crown + above * .15f, ahead = ahead, front = fighter ? fighter.Front : ahead,          // middle: Skull
+            low = low, spine = spine, crown = crown, skull = crown + above * .09f, middle = crown + above * .15f, ahead = ahead, front = front, cape = cape, panes = panes, robed = robe ? 1 : 0, still = 1 - lies,          // middle: Skull
         };
         for (int k = 0, end; k < strands.Count; k = end)          // one rank at a time: a strand hangs where the one above it has just been turned to
         {
@@ -153,13 +164,13 @@ public partial class Sway : MonoBehaviour
     struct Mane : IJob
     {
         [ReadOnly] public NativeArray<Piece> pieces; [ReadOnly] public NativeArray<Lock> locks; public NativeArray<float3> now, last; public NativeArray<quaternion> local; public NativeArray<float> seen;
-        public int noting;
+        public int noting, panes, robed; public float still; [ReadOnly] public NativeArray<float3> cape;          // robed: she wears a cape, so many points of it; still: 0 when she lies
         public float4x4 carry; public float along, rush, h, time; public int steps, from, to;
         public float3 low, spine, crown, skull, middle, ahead, front;
 
         public void Execute()
         {
-            float long_ = math.lengthsq(spine), offBack = 1 - math.exp(-30 * h), offFace = 1 - math.exp(-60 * h);
+            float long_ = math.lengthsq(spine), offBack = 1 - math.exp(-30 * h), offFace = (1 - math.exp(-60 * h)) * still, offCape = 1 - math.exp(-40 * h);
             for (int l = from; l < to; l++)
             {
                 var s = locks[l]; bool tail = s.tail != 0; int end = s.first + s.count;
@@ -181,7 +192,7 @@ public partial class Sway : MonoBehaviour
                         var p = now[j];
                         // A breath of wind that runs down the strand.
                         float wind = math.sin(time * 2.1f - i * .55f + s.beat) * .9f;
-                        var air = tail ? new float3(0, -9.5f, 0) - ahead * (1.2f + wind + rush) : ahead * (-.25f * rush - wind * 1.6f) + new float3(0, .12f * rush, 0);        // the cut already hangs
+                        var air = tail ? new float3(0, -9.5f, 0) - ahead * ((1.2f + wind + rush) * still) : ahead * (-.25f * rush - wind * 1.6f) + new float3(0, .12f * rush, 0);        // the cut already hangs
                         var next = p + Clamped(p - last[j], .12f) * keep + air * (h * h);
                         // What the cut, the body and the bend limit move must not become speed, or the hair never comes to rest.
                         var free = next;
@@ -199,7 +210,8 @@ public partial class Sway : MonoBehaviour
                             // Back and shoulders: outside the trunk, and not in front of it.
                             float up = math.saturate(math.dot(next - low, spine) / long_);
                             off = next - (low + spine * up);
-                            if (up < 1) { float in_ = math.dot(off, front) + .04f; if (in_ > 0) next -= front * (in_ * offBack); }
+                            if (up < 1) { float in_ = math.dot(off, front) + (robed != 0 ? math.lerp(.21f, .12f, up) : .04f); if (in_ > 0) next -= front * (in_ * offBack); }
+                            if (panes > 0) next = Behind(next, offCape);
                             // Never across the face, and never standing up over the head: such a swing is stopped, its speed too.
                             off = next - crown;
                             var stop = float3.zero;
@@ -222,6 +234,14 @@ public partial class Sway : MonoBehaviour
                     }
                 }
             }
+        }
+
+        /// <summary>Behind the cape, wherever that hangs now.</summary>
+        float3 Behind(float3 p, float offCape)
+        {
+            float back = float.PositiveInfinity;
+            for (int k = 0; k < panes; k++) { var rel = cape[k] - p; float deep = math.dot(rel, front); if (math.lengthsq(rel - front * deep) < .0144f && deep < back) back = deep; }
+            float over = .045f - back; return over > 0 && over < .22f ? p - front * (over * offCape) : p;
         }
 
         // The engine's own functions of the same name, as far as they are used here.

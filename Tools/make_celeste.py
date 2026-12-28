@@ -64,7 +64,7 @@ def grow():
     for name, points in LOCKS.items(): chain(name, "J_Bip_C_Head", points)
     for k, u in (("R", .14), ("M", .5), ("L", .86)): chain(f"Hair_tail_{k}", "J_Bip_C_Head", [mane(u, v) for v in MANE])
     single("Halo", "J_Bip_C_Head", (0, .19, 1.640), (0, 0, .1)); single("Staff", "J_Bip_L_Hand", STAFF, STAFF_UP * .1)
-    single("Lantern", "J_Bip_R_Hand", (-.665, .016, 1.265), (0, 0, -.1))                                 # under the palm while the arms are stretched out: over it when the hand is turned up. Here her flower of light opens
+    single("Lantern", "Staff", STAFF + STAFF_UP * .77, STAFF_UP * .1)           # the head of the staff: her light leaves from here (Holy.Lantern finds it by name)
 def single(name, parent, at, way):
     b = bones.new(name); b.head = back @ Vector(at); b.tail = back @ (Vector(at) + Vector(way)); b.parent = bones[parent]
 def chain_at(name, parent, points):
