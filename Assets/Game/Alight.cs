@@ -75,7 +75,7 @@ public class Alight : MonoBehaviour
 
         // Round the feet, in front of them. From here on nothing burns before the face: legs and hips only (design lead: nothing is ever fixed to a face; the one flame on the shoulder still reached it).
         Pyre.Face(b.head.position + Vector3.up * (.08f * size), .135f * size);
-        if (b.level <= 0) for (int i = 0; i < 2; i++) { float x = i == 0 ? -.13f : .13f, high = .17f * grown * Live(i, .10f); Pyre.Lick(At(x, -.01f), At(x + .5f * Sway(i), -.01f + high), .088f * H * power, b.own + i * 5.3f, -.30f * size, power); }
+        if (b.level <= 0) for (int i = 0; i < 2; i++) { float x = i == 0 ? -.13f : .13f, high = .25f * grown * Live(i, .10f); Pyre.Lick(At(x, -.01f), At(x + .5f * Sway(i), -.01f + high), .115f * H * power, b.own + i * 5.3f, -.30f * size, power); }
         else
             for (int i = 0; i < 4; i++)
             {
