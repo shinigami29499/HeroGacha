@@ -87,6 +87,18 @@ public static class FilmCheck
                     Hero.Team[0].Await(foe.transform.position + Vector3.right * (side == 0 ? -1.6f : 1.6f)); for (int i = 0; i < 40; i++) yield return null; Begin(name); aim = foe; foe.Ignite(null, 0, 0); foe.Sear(Hero.Team[0], level > 0 ? 0 : 3, level); for (int i = 0; i < 90; i++) yield return Picture();
                     aim = null; foe.Ignite(null, 0, 0); continue;
                 }
+                if (name.Equals("critical", System.StringComparison.OrdinalIgnoreCase))          // a usual blow of her fist, then two critical ones
+                {
+                    Foe foe = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) foe = x; if (!foe) { log.WriteLine($"{name}: no dummy WRONG"); continue; }
+                    var star = Hero.Team[0]; star.Await(foe.transform.position + Vector3.right * (side == 0 ? -1.0f : 1.0f)); for (int i = 0; i < 40; i++) yield return null; Begin(name); aim = foe; for (int i = 0; i < 10; i++) yield return Picture();
+                    for (int n = 0; n < 3; n++) { star.Stack(6); foe.Leave(1); foe.Take(star, new Fighter.Strike { damage = 6, push = 1, freeze = .1f, critical = n > 0, hand = true }, foe.Middle); for (int i = 0; i < 50; i++) yield return Picture(); }
+                    aim = null; continue;
+                }
+                if (name.Equals("markers", System.StringComparison.OrdinalIgnoreCase))          // the kinds of ground markers beside each other: ours, the chosen target, help, danger, a heavy attack
+                {
+                    Begin(name); var mid = new Vector3(0, 0, .3f); Areas.Show(Areas.Kind.Attack, Areas.Sign.Fire, mid + Vector3.left * 3.4f, 1.2f, 2); Areas.Thin(Areas.Last(Areas.Kind.Attack, Areas.Sign.None, mid + new Vector3(-1.3f, 0, -.8f), .7f, 2)); Areas.Show(Areas.Kind.Help, Areas.Sign.Light, mid + new Vector3(0, 0, .9f), 1, 2);
+                    Areas.Show(Areas.Kind.Danger, Areas.Sign.None, mid + Vector3.right * 1.7f, 1, 2); Areas.Show(Areas.Kind.Break, Areas.Sign.None, mid + Vector3.right * 4, 1.2f, 2); for (int i = 0; i < 130; i++) yield return Picture(); continue;
+                }
                 if (name.StartsWith("light ", System.StringComparison.OrdinalIgnoreCase))          // "light barrier": one of Celestia's lights by itself on whoever stands there: barrier, sanctuary, vow, pulse, blink, heal, shot
                 {
                     var star = Hero.Team[0]; var feet = star.transform.position; feet.y = 0; Vector3 ahead = Vector3.right * (side == 0 ? 1 : -1), chest = Vector3.up * .75f; Begin(name); for (int i = 0; i < 8; i++) yield return Picture();
