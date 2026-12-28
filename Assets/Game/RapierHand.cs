@@ -15,6 +15,7 @@ public class RapierHand
     readonly Transform[] finger = new Transform[15]; readonly Quaternion[] fingerRest = new Quaternion[15];
     readonly Transform hips, chest, neck, head; readonly Transform[,] leg = new Transform[2, 2]; int laid = -9; Vector3 way; bool whole;
     readonly Transform upperL, lowerL, handL; readonly Quaternion handRestL, headRest; readonly Transform[] fingerL = new Transform[15]; readonly Quaternion[] fingerRestL = new Quaternion[15]; float hush;          // the free hand; hush: how far its finger is at her lips
+    readonly Fighter fighter; readonly Vector3 gripRest; Vector3 spot, falls; float dropped;          // the fallen lets go of the blade: where it lies and points, in the axes of her body; seconds since
     float lies; int sunkAt = -9;          // how far she lies, 0 to 1, and the picture that was worked out in
     Vector3 held; int heldAt = -9; Vector3 now_, side, sideNow; int nowAt = -9;          // the way the blade had at the end of the picture before, and of this one, in the axes of her body; side: to which side of the forearm it stood
     /// <summary>The picture in which she last struck: a blow may swing the blade faster.</summary>
@@ -27,7 +28,7 @@ public class RapierHand
     /// <summary>To be made while the body still stands in its rest pose.</summary>
     public RapierHand(Animator body, Transform blade)
     {
-        this.body = body; this.blade = blade; root = body.transform; Transform B(HumanBodyBones b) => body.GetBoneTransform(b); var back = Quaternion.Inverse(root.rotation);
+        this.body = body; this.blade = blade; fighter = body.GetComponent<Fighter>(); gripRest = blade.localPosition; root = body.transform; Transform B(HumanBodyBones b) => body.GetBoneTransform(b); var back = Quaternion.Inverse(root.rotation);
         upper = B(HumanBodyBones.RightUpperArm); lower = B(HumanBodyBones.RightLowerArm); hand = B(HumanBodyBones.RightHand); handRest = back * hand.rotation; bladeRest = back * blade.rotation; size0 = hand.lossyScale.x;
         for (int k = 0; k < 15; k++) if (B(HumanBodyBones.RightThumbProximal + k) is { } t && t) { finger[k] = t; fingerRest[k] = back * t.rotation; }
         upperL = B(HumanBodyBones.LeftUpperArm); lowerL = B(HumanBodyBones.LeftLowerArm); handL = B(HumanBodyBones.LeftHand); handRestL = back * handL.rotation; for (int k = 0; k < 15; k++) if (B(HumanBodyBones.LeftThumbProximal + k) is { } t && t) { fingerL[k] = t; fingerRestL[k] = back * t.rotation; }
@@ -79,8 +80,28 @@ public class RapierHand
         if (laid != Time.frameCount) { way = Eased(OffBody(Sunk(Carry()))); Turn(way, 1); Close(1); hush = 0; }
         else if (!whole) { Turn(way, 1); Close(1); }          // half a pose over a recording is still a whole grip
         var now = Way; if (blade.position.y + now.y * Blade < root.position.y + Clear) Turn(now, 1);
-        if (hush > 0) Lips(Mathf.SmoothStep(0, 1, hush));
+        if (hush > 0) Lips(Mathf.SmoothStep(0, 1, hush)); Drop();
     }
+
+    /// <summary>Somebody who has fallen lets go: the blade drops out of the opening hand and lies flat on the floor beside her, pointing past her head: along her body it is seen to lie, across it our slanted view would show it standing. Whoever is only knocked down keeps it.</summary>
+    void Drop()
+    {
+        if (!fighter || fighter.Alive || lies < 1) { if (dropped > 0) { dropped = 0; blade.localPosition = gripRest; } return; }
+        var back = Quaternion.Inverse(root.rotation);
+        if (dropped <= 0)
+        {
+            blade.localPosition = gripRest; var spine = Vector3.ProjectOnPlane(neck.position - hips.position, Vector3.up).normalized; var from = Vector3.ProjectOnPlane(blade.position - hips.position, Vector3.up); var out_ = Vector3.ProjectOnPlane(from, spine);
+            out_ = out_.sqrMagnitude > .0025f ? out_.normalized : Vector3.Cross(Vector3.up, spine); var to = hips.position + spine * Mathf.Clamp(Vector3.Dot(from, spine), 0, .45f) + out_ * Mathf.Max(Aside, Vector3.Dot(from, out_)); to.y = root.position.y + Clear;
+            spot = back * (to - root.position); falls = back * (spine + out_ * .3f).normalized;
+        }
+        dropped += Time.deltaTime; float t = Mathf.Clamp01(dropped / Falls), down = t * t, turn = Mathf.SmoothStep(0, 1, t); var held = blade.position; var place = root.position + root.rotation * spot;
+        var at = Vector3.Lerp(held, place, turn); at.y = Mathf.Lerp(held.y, place.y, down); blade.position = at; blade.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(Way, root.rotation * falls), turn) * blade.rotation;
+        Loosen(turn * .7f);
+    }
+    const float Aside = .30f, Falls = .28f;          // metres from the middle of her body to the grip on the floor; seconds until it lies there
+
+    /// <summary>The fingers of an empty hand: half open.</summary>
+    void Loosen(float much) { var stands = hand.rotation * Quaternion.Inverse(handRest); for (int k = 0; k < 15; k++) if (finger[k]) finger[k].rotation = Quaternion.Slerp(finger[k].rotation, stands * fingerRest[k], much); }
 
     /// <summary>The gesture of her card: the first finger of the free hand upright before her lips, the others closed. Set against the head as it stands at the end of the picture.</summary>
     void Lips(float much)

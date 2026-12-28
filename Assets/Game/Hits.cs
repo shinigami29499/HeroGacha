@@ -7,8 +7,8 @@ public static class Hits
 {
     /// <summary>Flinch: a usual blow. Stop: it stops the body for a moment. Strong: the last of a chain, critical, deadly, a shot sent back. Heavy: throws the body, counter, giants, lightning. Great: an ultimate. Block: stopped by arms or barrier, not a hit. The shader knows sizes and looks by their number (HitShape.hlsl). Stroke: what a critical blow of fist or foot shows on top of its sign: a flash and one broad curved stroke.</summary>
     public enum Size { Flinch, Stop, Strong, Heavy, Great, Block, Stroke }
-    /// <summary>Cold: lightning and the arms of a hero that stop a blow. Unquiet: everything the enemies do, in the blue-green of the light they carry; nobody else has it, and they have no fire and no gold.</summary>
-    public enum Look { Fire, Cold, Holy, Seal, Unquiet }
+    /// <summary>Cold: lightning and the arms of a hero that stop a blow. Unquiet: everything the enemies do, in the blue-green of the light they carry; nobody else has it, and they have no fire and no gold. Water: Lielle, the grey blue of her rapier (Slash.shader).</summary>
+    public enum Look { Fire, Cold, Holy, Seal, Unquiet, Water }
     /// <summary>What kind of blow: every one of a chain opens its flames in another way, the last one the widest.</summary>
     public enum Form { Straight, Swung, Knee, Kick, Last, Giant }
 
@@ -63,7 +63,7 @@ public static class Hits
 
     static Form Shape(in Fighter.Strike s) => s.weight >= 3 || s.Last ? Form.Last : s.pose == "liver" || s.basic && s.pose == "backhook" ? Form.Swung : s.name switch { "hit9" or "hit4" => Form.Swung, "hit7" => Form.Knee, "hit8" or "hit6" => Form.Kick, "hit5" => Form.Last, "giant fist" when !s.mild => Form.Giant, _ => Form.Straight };
 
-    static Look Of(Color tone) => tone.g > tone.r ? Look.Unquiet : tone.g > tone.r * .55f ? Look.Holy : Look.Fire;
+    static Look Of(Color tone) => tone.g > tone.r ? tone.b > tone.g * 1.3f ? Look.Water : Look.Unquiet : tone.g > tone.r * .55f ? Look.Holy : Look.Fire;
 
     /// <summary>The place on the body that is hit. The fist may still be on its way, and one fist hits several bodies: so the place never lies away from the body, and always on the side the blow comes from.</summary>
     static Vector3 Contact(Fighter who, Vector3 point, Vector3 away)

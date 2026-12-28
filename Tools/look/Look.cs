@@ -58,6 +58,7 @@ public static class Look
     {
         const int fps=30,frames=16;using var w=new BinaryWriter(File.Create(file));w.Write(frames);w.Write(fps);var view=FollowCam.View;Vector3 right=view*Vector3.right,up=view*Vector3.up,near=FollowCam.Near;
         var set=new (float old,float now,float life,float form,float look,float size)[]{(.36f*.70f,.42f*.84f,.30f,0,0,0),(.39f*.70f,.44f*.84f,.34f,1,0,1),(.48f,.48f,.46f,3,0,2),(.50f,.50f,.52f,4,4,3),(.36f,.42f,.30f,0,4,0),(.39f,.44f,.34f,0,2,1)};bool crit=Environment.GetEnvironmentVariable("CRIT")!=null;if(crit)set=new[]{(.48f,.52f,.46f,1f,0f,2f),(.8f,.8f,.36f,0,0,6),(.48f,.52f,.46f,0,2,2),(.8f,.8f,.36f,0,2,6),(.48f,.52f,.46f,3,1,2),(.8f,.8f,.36f,0,1,6),(.42f,.42f,.30f,0,0,0)};          // CRIT=1: critical blows of fire, light and cold, a usual one last
+        if(Environment.GetEnvironmentVariable("WATER")!=null)set=new[]{(.36f,.42f,.30f,0f,5f,0f),(.39f,.44f,.34f,1,5,1),(.48f,.48f,.46f,3,5,2),(.8f,.8f,.36f,0,5,6),(.36f,.42f,.30f,0,4,0),(.36f,.42f,.30f,0,1,0)};if(Environment.GetEnvironmentVariable("WATER")=="2")for(int i=0;i<6;i++)set[i]=(.39f,.44f,.32f,0,new[]{1f,4,5}[i%3],0);          // WATER=2: only straight light blows of lightning, enemy and water: no pair of tongues may look like an arrowhead. WATER=1: Lielle light, stopping, strong and critical, then an enemy and lightning beside her
         for(int i=0;i<frames;i++)for(int k=0;k<2;k++)
         {
             w.Write(set.Length*8);w.Write(set.Length*12);float t=(i+.5f)/fps;
@@ -110,7 +111,7 @@ w.Write(0);w.Write(0);
     {
         if(a[1]=="slash"){Slash(a[0],true);return;}
         if(a[1] is "beam" or "call"){Beam(a[0],a[1]=="call");return;}if(a[1]=="halo"){Halo(a[0]);return;}if(a[1]=="hits"){Marks_(a[0]);return;}if(a[1] is "sanct" or "vow" or "shot" or "pulse"){Light(a[0],a[1]);return;}
-        if(a[1]=="fight"){Fight(a);return;}if(a[1]=="lin"){Runs(a);return;}if(a[1]=="burn"){Burns(a);return;}if(a[1]=="steps"){Steps_(a);return;}if(a[1] is "fan" or "fist"){Punches(a);return;}if(a[1]=="slam"){Slams_(a);return;}if(a[1]=="dome"){Domes(a);return;}if(a[1]=="dragon"){Drakes(a);return;}
+        if(a[1]=="fight"){Fight(a);return;}if(a[1]=="lin"){Runs(a);return;}if(a[1]=="burn"){Burns(a);return;}if(a[1]=="cold"){Colds(a);return;}if(a[1]=="steps"){Steps_(a);return;}if(a[1] is "fan" or "fist"){Punches(a);return;}if(a[1]=="slam"){Slams_(a);return;}if(a[1]=="dome"){Domes(a);return;}if(a[1]=="dragon"){Drakes(a);return;}
         Console.WriteLine("no such picture: "+a[1]);
     }
     static Threads Held;
@@ -178,6 +179,19 @@ w.Write(0);w.Write(0);
         File.WriteAllText(a[0]+".json",json.Append(']').ToString());Console.WriteLine($"lin: most corner points of fire in one picture {most}");if(bad>0)Console.WriteLine($"WRONG: {bad} values are no numbers");
     }
     // Four enemies that burn: stacks alone, level 1, 3 and 6, from left to right, as stand-ins that sway. Only the new fire: the drops of Fx.Ablaze are drawn with a shader this harness does not have.
+    // The flames of a giant blow, as Fx.Hit throws them: of an enemy on the left, of Lielle (water) on the right, one stand-in under each.
+    static void Colds(string[] a)
+    {
+        const int fps=30,frames=20;Time.captureFramerate=fps;using var w=new BinaryWriter(File.Create(a[0]));w.Write(frames);w.Write(fps);Live();Skin();typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Held);UnityEngine.Random.R=new System.Random(5);
+        var json=new System.Text.StringBuilder("[");var fly=typeof(Blaze).GetMethod("Fly",BindingFlags.NonPublic|BindingFlags.Static);
+        for(int i=0;i<frames;i++)
+        {
+            Time.frameCount++;Time.deltaTime=1f/fps;Time.time+=1f/fps;var seg=new List<string>();
+            for(int n=0;n<2;n++){float x=n==0?-1.1f:1.1f;Cool cold=n==0?Cool.Enemy:Cool.Water;if(i==0){Blaze.Burst(new Vector3(x,.75f,-.2f),Vector3.right,8,1,.46f,cold);Blaze.Wall(new Vector3(x,.03f,0),.15f,1.3f,.34f,13,.46f,cold);}foreach(var q in new[]{(1.02f,1.02f,.14f),(.55f,.84f,.11f),(.05f,.53f,.065f)})seg.Add(FormattableString.Invariant($"[{x},{q.Item1},0,{x},{q.Item2},0,{q.Item3}]"));}
+            fly.Invoke(null,new object[]{1f/fps});Dump(w,typeof(Blaze),false);Flare(w,1f/fps);json.Append(i>0?",[":"[").Append(string.Join(",",seg)).Append(']');
+        }
+        File.WriteAllText(a[0]+".json",json.Append(']').ToString());
+    }
     // Two stand-ins run, one across the picture and one slantwise towards us, and leave their prints. "side": seen level from the side.
     static void Steps_(string[] a)
     {
@@ -250,8 +264,8 @@ w.Write(0);w.Write(0);
             for(int n=0;n<3;n++){float q=n*2.1f+.4f;var at=new Vector3(Mathf.Cos(q)*1.25f,0,Mathf.Sin(q));Vector3 M(float y,float u=0)=>at+Vector3.right*u+Vector3.up*y;seg.AddRange(new[]{(M(1.02f),M(1.02f),.14f),(M(.55f),M(.84f),.11f),(M(.53f),M(.05f,-.12f),.065f),(M(.53f),M(.05f,.12f),.065f)});}
             seg.AddRange(new[]{(Vector3.up*.95f,Vector3.up*.95f,.14f),(Vector3.up*.45f,Vector3.up*.75f,.11f),(Vector3.up*.45f,new Vector3(-.2f,.05f,0),.065f),(Vector3.up*.45f,new Vector3(.2f,.05f,0),.065f)});
             float s=t-breaks,r=wideBall*fit;var mid=Vector3.up*(high*fit);var view=FollowCam.View;Vector3 right=view*Vector3.right,top=view*Vector3.up;
-            if(s<0)Domefire.Hold(json,Vector3.zero,mark*fit,Mathf.Min(1,t*3.4f),Mathf.Clamp01(1-Mathf.Abs(t-1)*3),true);else if(s<dt&&!calm)Pyre.Burst(Vector3.up*(.7f*fit),8,.40f*fit);Domefire.Step(dt);if(s<.1f&&!Storm.On){float burn=Mathf.Clamp01(t*3-.5f)*Mathf.Clamp01(1-s*10);for(int n=0;n<15;n++){float odd=Mathf.Repeat(n*.618f+.3f,1),q=Mathf.Lerp(.02f,.98f,(n+(odd-.5f)*.85f*(n%14==0?0:1))/14f)*Mathf.PI,lean=Mathf.Cos(q),tall=(.11f+.30f*odd*odd+.08f+.07f*Mathf.Sin(n*1.7f+Time.time*9))*burn,sway=Mathf.Sin(Time.time*8+n*2.1f)*.05f;for(int k=0;k<6;k++){float u=k/5f,ang=q+(lean*.9f*u+sway*u*u)*tall/r;Blaze.P[k]=mid+(right*Mathf.Cos(ang)+top*Mathf.Sin(ang))*(r*.97f+tall*.42f*(u-.12f));}Thrust.Tongue(6,(.075f+.055f*odd)*(.6f+.4f*burn),n%3==0?.90f:n%3==1?.66f:.48f,n*3,0);}}
-            if(s>=0&&!calm){if(Storm.On)Domefire.Scraps(mid,r,s/.40f,5);else Thrust.Scatter(mid,r,s/.40f,5);float size=.55f*fit;Thrust.Crown(Vector3.zero,reach-.06f*size,size,s/.56f,7,16,mark*.75f*fit,.2f,ring:false);}
+            if(s<0)Domefire.Hold(json,Vector3.zero,mark*fit,Mathf.Min(1,t*3.4f),Mathf.Clamp01(1-Mathf.Abs(t-1)*3),true);else if(s<dt&&!calm&&!Storm.On)Pyre.Burst(Vector3.up*(.7f*fit),8,.40f*fit);Domefire.Step(dt);if(s<.1f&&!Storm.On){float burn=Mathf.Clamp01(t*3-.5f)*Mathf.Clamp01(1-s*10);for(int n=0;n<15;n++){float odd=Mathf.Repeat(n*.618f+.3f,1),q=Mathf.Lerp(.02f,.98f,(n+(odd-.5f)*.85f*(n%14==0?0:1))/14f)*Mathf.PI,lean=Mathf.Cos(q),tall=(.11f+.30f*odd*odd+.08f+.07f*Mathf.Sin(n*1.7f+Time.time*9))*burn,sway=Mathf.Sin(Time.time*8+n*2.1f)*.05f;for(int k=0;k<6;k++){float u=k/5f,ang=q+(lean*.9f*u+sway*u*u)*tall/r;Blaze.P[k]=mid+(right*Mathf.Cos(ang)+top*Mathf.Sin(ang))*(r*.97f+tall*.42f*(u-.12f));}Thrust.Tongue(6,(.075f+.055f*odd)*(.6f+.4f*burn),n%3==0?.90f:n%3==1?.66f:.48f,n*3,0);}}
+            if(s>=0&&!calm){if(Storm.On)Domefire.Scraps(mid,r,s/.40f,5);else Thrust.Scatter(mid,r,s/.40f,5);float size=.55f*fit;if(Storm.On)Domefire.Blast(Vector3.zero,mark*.8f*fit,reach,fit,s/.56f,7);else Thrust.Crown(Vector3.zero,reach-.06f*size,size,s/.56f,7,16,mark*.75f*fit,.2f,ring:false);}
             most=Math.Max(most,Get<List<Vector3>>(typeof(Threads),"v").Count);Sort();Dump(w,typeof(Threads),true);Flare(w,dt);
             json.Append(i>0?",[":"[").Append(string.Join(",",seg.Select(x=>FormattableString.Invariant($"[{x.a.x:0.###},{x.a.y:0.###},{x.a.z:0.###},{x.b.x:0.###},{x.b.y:0.###},{x.b.z:0.###},{x.r:0.###}]")))).Append(']');
         }
