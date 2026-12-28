@@ -10,7 +10,7 @@ Lead: "HG design lead", branch `claude/design-lead`, folder `C:/Users/hangu/orca
 | --- | --- | --- | --- | --- |
 | Lin's boxing posture | lead (worker done) | `claude/lin-posture-join` `dec8b0b` | `Teams/work/lin-posture-join.md` | joined here (`a2719cd`, compiles, comments silent, not seen in Unity); the diff also brings the fight stack of `claude/lin-attacks`; ran in Unity on `d066a23` and passed the lead's picture review (28 December); ships with the fight lead's READY. Knees a little less deep than the owner's picture, left so. Comparison: `D:\AnimeArt\HeroGacha\work\lin-posture\game-vs-picture-d066a23.png`; the owner has not judged it |
 | Lin's shoulders | done | `main` | - | out in 1.9. Pictures: `D:\AnimeArt\HeroGacha\work\lin-shoulders\unity-db46cfa`; the owner has not judged it |
-| Celestia's staff and film | worker `orca_session_id:268884e2-bbbb-427e-8ce6-47ecc93e533c` ("Orca · HG design · staff swing"), on top of the finished background worker's `becfdfa` | `claude/staff-swing` | `Teams/work/staff-swing.md` there; brief `D:/AnimeArt/HeroGacha/work/briefs/staff-swing.md` | face fix looked at (28 December): face free; not passed: the staff jumps across her in one frame at both turns (film `celeste-moves-dd5a374.mp4`, 12.2 s and 17.0 s) and runs into her body in the ranged attack (18 to 20 s, was so before). Being mended. Owner, 28 December: learn from how games do it, some art tolerance (bar at the end of the brief; passed to the worker). Main shows the owner the old film meanwhile; model into the game only after their yes |
+| Celestia's staff and film | done (worker closed) | `claude/staff-swing` `2d99f55` (holds `becfdfa` too), not joined | `Teams/work/staff-swing.md` there | passed the lead's frame review (28 December) under the owner's looser bar; film for the owner `D:/AnimeArt/HeroGacha/celeste/model/celeste-moves-469556f-game.mp4`, with main; waits for their yes. Then join and put the model into the game |
 | Lin's guard hands as a triangle; rounder chin and more room under the mouth (owner, 28 December) | done (worker closed) | `claude/design-lead` `16b16a5` (chin); guard with `claude/fight-lead-2` | - | guard passed in the fight films (`D:/AnimeArt/HeroGacha/work/lin-posture/unity-triangle-50db466`), fight ships it; chin passed in Unity (28 December, `D:/AnimeArt/HeroGacha/work/lin-guard-chin/unity`), shipped in 1.15 (main `54cfb11`); the owner has not judged either |
 | Lin's lower guard, no raised block pose, common walk and run, gait per speed, weird hands when down (owner, 28 December) | done; out in 1.10, the lying hand with the fight's next build | `claude/fight-lead` | - | poses, `Design/MOTION.md`, `Design/BOXING.md` done; fight's films passed the lead's review, the raised hand while lying mended (`69b2074`, picture `D:/AnimeArt/HeroGacha/work/lin-posture/lying-hand-5ed3ff5.jpg`). Films before and after: `before-now-side.mp4`, `before-now-game.mp4` there |
 | Boxing study, then mend Lin's poses (owner: "Lin posture in some move is bad. Plz go study some boxing motion then apply") | done (worker closed) | `main` | - | out in 1.6. Study and fault table: `Design/BOXING.md`. Before and after: `D:\AnimeArt\HeroGacha\work\lin-posture\boxing-study\before-after.mp4` and `before-after-hits.png`; the owner has not judged it |
@@ -46,12 +46,8 @@ Owner: "I want current detoild of her model to be slightlt smaller and have more
 
 Owner: "Fix staff first. The staff no longer crosses the face; then you see a new film".
 
-- 0 crossing moments of 4746 in the full 16-view run (before 3899; last quick run of 6 views: 1).
-- Hands stay on the staff: grip gap not larger than the baseline (0.176 m in "moves out of a walk", 0.04 to 0.07 elsewhere).
-- Staff in body or cape not worse than a baseline, which is still missing.
-- Hit times unchanged; only the Blender tools and `Healer*.cs` changed.
-- The film, watched frame by frame: face free, no staff through the body, no jumps between poses.
-- The model goes into the game only after the owner's yes to the film (`Design/celeste/model/PLAN.md` on `claude/celeste-model-9471d5`).
+Bar since 28 December (owner: "Allow some level of art tolerance"): brief touches and small overlaps seen only frame by frame or close up are fine. Not fine: the staff through her face, anything a player sees at the game camera in normal play, a jump to the other side in one frame, the staff leaving the hand (lying down excepted, it rests beside her). Hit times unchanged; only the Blender tools and `Healer*.cs` changed. The model goes into the game only after the owner's yes to the film (`Design/celeste/model/PLAN.md` on `claude/celeste-model-9471d5`).
+
 
 A new model shows in Unity only after the live command `build`; `refresh` alone keeps the old fight body.
 
@@ -100,10 +96,11 @@ Originals in `D:/AnimeArt/HeroGacha`, copied with robocopy (never `/MIR`) to `I:
 
 ## Handoff to a fresh lead
 
-The main session asked for it on 28 December 2026 (new rules in WORKING.md: workers are subagents, this lead's history is over 150k). Order: finish the two open tasks (staff; guard and chin), close their worker sessions, then mail the main session a `question` that this note is ready. Not ready yet.
+Ready (28 December 2026). The main session asked for it (WORKING.md: workers are subagents, this lead's history is over 150k). No worker of this team is open.
 
 Conventions and decisions that are not written elsewhere:
 - Review pictures and films yourself before anything counts. A film: cut it with ffmpeg, a contact sheet of every fourth frame, then consecutive frames at turns and fast moves.
+- ffmpeg `drawtext` crashes on this PC (no font config): write frame numbers with PIL. Crop around the hero, the game camera shows her small.
 - A new or changed `Assets/Design/Hero.fbx` shows in Unity only after the live command `build`; `refresh` alone keeps the old fight body. Shoulder turn that worked: main folder `git checkout -B unity-turn main`, `bones front` and `bones front full` (copy `Logs/bones.png` after each), merge the commit, `build`, the same pictures, one `demo`, `stop`, back to `main`, `build`, `quit`, remove the heavy lock. The demo is done when `Logs/demo/end.png` is new, not when play mode ends.
 - With the fight lead, name one file split in one mail and do not accept theirs in the same hour you send yours: two splits crossed once. Poses are data in `Poses.cs` and `PosesSkills.cs`; `Fighter.cs`, `Stance.cs`, `Runner.cs`, `RunCheck.cs`, `Daze.cs`, `Tumble.cs` are usually the fight lead's.
 - Release lead since 28 December 2026: `orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae` (READY, window done, queue bookings).
@@ -111,7 +108,7 @@ Conventions and decisions that are not written elsewhere:
 - Design READY for code or model goes to the release lead; pictures and one line to the main session. Workers' briefs live in `D:/AnimeArt/HeroGacha/work/briefs/` and name the lead's session id: a fresh lead must mail running workers its own id.
 
 Open points:
-- Celestia's staff: face free in `becfdfa`; the jump at turns and the clipping in the ranged attack are with `claude/staff-swing`, under the owner's looser bar of 28 December (end of the staff brief). Main shows the owner the old film; the model goes into the game only after their yes, and then by `Design/celeste/model/PLAN.md` on `claude/celeste-model-9471d5` (export by design, code by the fight lead). `claude/angry-moser-adf22d` is not joined into `claude/design-lead`.
+- Celestia's staff: waits for the owner's answer on the film (task table). Yes: join `claude/staff-swing`, export the model by `Design/celeste/model/PLAN.md` on `claude/celeste-model-9471d5` (export by design, code by the fight lead), then see it in Unity (`HealerBody.cs` is not called by anything yet). Let through, so they are not found again as new: the robe flap crosses the staff in the ranged attack; small touches in side views; the sash tassel shows as a dark spot through the flap (frames 363, 388).
 - Guard triangle and chin: done; see the task table.
 - Not judged by the owner: posture, boxing moves, shoulders, guard and motion films.
 - Knight's block and design wait for the owner (`Teams/work/block-looks.md`).
