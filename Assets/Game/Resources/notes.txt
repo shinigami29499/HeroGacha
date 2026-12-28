@@ -1,3 +1,12 @@
+# 7 1.7 2026-12-28
+## Heroes
+- Lin: new fire in thin flames for her footprints, great punches, Fire Dome and Dragon Flame
+## Fight
+- Warriors and knights raise their guard in melee and when a shot is aimed at them
+- Block works only from the front: half a circle for knights, a little less for warriors
+- Enemy warriors and knights block light hits now and then, other enemies no longer block
+- Lin no longer loses her counter punch when a star flies at her
+
 # 6 1.6 2026-12-28
 ## Heroes
 - Lin fights like a boxer: new poses for all her blows, and her guard stays up while she runs, slips and gets up

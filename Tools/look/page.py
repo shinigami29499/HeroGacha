@@ -23,6 +23,6 @@ new = head + noise + thread + 'void main() { o = Paint(uv, vec4(a, b), c); }'
 lit = head + 'void sincos(float a, out float s, out float c) { s = sin(a); c = cos(a); }\n' + noise + ink + 'struct V { vec2 a; vec4 b; vec2 what; float high; };' + holy + 'void main() { o = frag(V(uv, vec4(b, c.xy), a, high)); }'
 if len(sys.argv) > 4: old = new = lit          # her light, not fire
 b64 = lambda f: base64.b64encode(open(f, 'rb').read()).decode()
-page = open(here + '/page.html', encoding='utf8').read()
+page = open(here + '/page.html', encoding='utf8').read().replace('radians(44.0)', 'radians(%s)' % os.environ.get('TILT', '44.0'))
 for k, v in (('@OLD@', old), ('@NEW@', new), ('@FRAMES@', b64(sys.argv[1])), ('@PICTURE@', b64(sys.argv[2])), ('@LIMBS@', open(sys.argv[1] + '.json').read() if len(sys.argv) < 5 and os.path.exists(sys.argv[1] + '.json') else '[]')): page = page.replace(k, v)
 open(sys.argv[3], 'w', encoding='utf8').write(page)

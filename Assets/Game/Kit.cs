@@ -23,20 +23,22 @@ public readonly struct Stats
     public readonly float health, defense, attack, dodge, block, pierce, healing; public readonly Band band;
     /// <summary>threat: the higher, the sooner an enemy chooses one of this class. search: metres inside which it chooses whom to fight (Targets.cs).</summary>
     public readonly float threat, search;
+    /// <summary>Degrees of the front angle inside which the default block works, seen from where the body faces; 0: the class has none.</summary>
+    public readonly float angle;
     /// <summary>Metres its attack reaches.</summary>
     public float Range => band switch { Band.Med => MedRange, Band.Long => LongRange, _ => HandReach };
-    Stats(float health, float defense, float attack, float dodge, float block, float pierce, float healing, Band band, float threat, float search) { this.threat = threat; this.search = search; this.health = health; this.defense = defense; this.attack = attack; this.dodge = dodge; this.block = block; this.pierce = pierce; this.healing = healing; this.band = band; }
+    Stats(float health, float defense, float attack, float dodge, float block, float pierce, float healing, Band band, float threat, float search, float angle) { this.angle = angle; this.threat = threat; this.search = search; this.health = health; this.defense = defense; this.attack = attack; this.dodge = dodge; this.block = block; this.pierce = pierce; this.healing = healing; this.band = band; }
 
     static readonly Stats[] rows =          // in the order of Job
     {
-        //   health      defense         attack          dodge  block  pierce       healing          range      threat search
-        new(MedHealth,  HighDefense,    MedAttack,      .10f,  .10f,  0,           Healing,         Band.Close, 4000, 6),          // warrior
-        new(HighHealth, HighDefense,    LowAttack,      0,     .25f,  0,           Healing,         Band.Close, 8000, 6),          // knight
-        new(MedHealth,  MedDefense,     HighAttack,     .25f,  0,     0,           Healing,         Band.Close, 3000, 999),          // assassin
-        new(LowHealth,  VeryLowDefense, VeryHighAttack, 0,     0,     Penetration, Healing,         Band.Long, 1000, 11),           // mage
-        new(MedHealth,  LowDefense,     HighAttack,     0,     0,     0,           Healing,         Band.Med, 2000, 8),            // ranger
-        new(LowHealth,  VeryLowDefense, LowAttack,      0,     0,     0,           HealingSpecial,  Band.Long, 1000, 11),           // healer
-        new(MedHealth,  LowDefense,     LowAttack,      0,     0,     0,           Healing,         Band.Med, 2000, 8),            // supporter
+        //   health      defense         attack          dodge  block  pierce       healing          range      threat search angle
+        new(MedHealth,  HighDefense,    MedAttack,      .10f,  .10f,  0,           Healing,         Band.Close, 4000, 6, 150),          // warrior
+        new(HighHealth, HighDefense,    LowAttack,      0,     .25f,  0,           Healing,         Band.Close, 8000, 6, 180),          // knight
+        new(MedHealth,  MedDefense,     HighAttack,     .25f,  0,     0,           Healing,         Band.Close, 3000, 999, 0),          // assassin
+        new(LowHealth,  VeryLowDefense, VeryHighAttack, 0,     0,     Penetration, Healing,         Band.Long, 1000, 11, 0),           // mage
+        new(MedHealth,  LowDefense,     HighAttack,     0,     0,     0,           Healing,         Band.Med, 2000, 8, 0),            // ranger
+        new(LowHealth,  VeryLowDefense, LowAttack,      0,     0,     0,           HealingSpecial,  Band.Long, 1000, 11, 0),           // healer
+        new(MedHealth,  LowDefense,     LowAttack,      0,     0,     0,           Healing,         Band.Med, 2000, 8, 0),            // supporter
     };
     public static Stats Of(Job job) => rows[(int)job];
     /// <summary>The part of a hit that comes through this defense, against somebody who pierces that part of it.</summary>
@@ -61,6 +63,8 @@ public class Kit
     public float health => Stat.health; public float defense => Stat.defense; public float pierce => Stat.pierce; public float healing => Stat.healing; public float attack => Stat.attack;
     /// <summary>The part of a hit that comes through the defense of the class.</summary>
     public float soak => Stats.Passes(defense, 0);
+    /// <summary>The front angle of the block of this class. A passive that widens it adds here; none does today.</summary>
+    public float angle => Stat.angle;
     /// <summary>Chance to evade and to block a hit: what every hero of the class has, and for the warrior Ember Step on top (owner: "lin add more on top").</summary>
     public float evade => Stat.dodge + (job == Job.Warrior ? StepEvade : 0); public float block => Stat.block + (job == Job.Warrior ? StepBlock : 0);
     public const float StepEvade = .30f, StepBlock = .05f;

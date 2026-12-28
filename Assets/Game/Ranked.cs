@@ -53,6 +53,8 @@ public abstract partial class Ranked : Fighter
     }
     /// <summary>Has nobody to fight until it chooses again.</summary>
     protected abstract void Forget();
+    /// <summary>Only for checks: it really faces this way from now on.</summary>
+    public void Look_(Vector3 way) => Face(way);
     /// <summary>Only for checks: it fights this one from now on.</summary>
     protected abstract void Look(Ranked at);
     /// <summary>For the checks: whose dash this warrior is breaking up.</summary>
