@@ -448,6 +448,7 @@ public partial class Fighter : MonoBehaviour
         cut = false;                                  // the thrown pose stands since this picture
         var tip = Limb(move).position; var hips = body.GetBoneTransform(HumanBodyBones.Hips).position; var chest = (body.GetBoneTransform(HumanBodyBones.LeftUpperArm).position + body.GetBoneTransform(HumanBodyBones.RightUpperArm).position) / 2;
         bool hand = b.part is Blow.Part.LeadHand or Blow.Part.RearHand; var from = hand ? chest : hips;
+        if (Swing.Takes(this, strike, b.swing, from, Limb(move))) return;          // Lin's plain blows and counters draw their fire out of threads
         if (b.swing is { } roll) Fx.Sweep(this, from, tip, roll, strike.weight, Tone); else Fx.Thrusts(this, from, tip, strike.weight, strike.heavy, Tone);
     }
 
