@@ -68,6 +68,10 @@ Flow is at its NB3 limit; for Celestia's redraw only, the owner allowed Nano Ban
 
 **UI: copy CZN first** (owner: "can u copy czn ui exactly as it is then we reconfig from there"): replaces looks A, B, C. Interface lead; waiting for the owner's CZN screenshots (`Teams/confirmed/ui.md`).
 
+**Heads in side view** (owner: "model don't have horizontal view . like when she facing enemy direction horizontal to her. then her head look weird"): design lead fixes the profile of the hero models, tested in eight directions; Lielle too.
+
+Celestia's card: versions A, B, C shown (Nano Banana 2.1); waiting for the owner's pick.
+
 ## The whole UI (owner, 28 December)
 
 "i want interface lead to go learn how to make good ui and actually make a good UI . now we start design whole thing . take chaos for example. add all ui like that, except game mode current have story mode? got it. go go amazed me". Read as: every screen such a game has, our own look and art, **Story the only game mode** (it does not exist yet). The interface lead studies first, then sends the screen map and home screen; missing game rules come back as a list, never guessed.
