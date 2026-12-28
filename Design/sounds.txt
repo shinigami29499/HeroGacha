@@ -164,3 +164,57 @@ Victory-1 | atmos.wav | 2 |  | 0 | 4000
 Victory-1 | bell.wav | 0.06 | 0.1 | -8 | 4000 | 0.5
 Victory-1 | bell.wav | 0.06 | 0.32 | -8 | 4000 | 0.75
 Victory-1 | bell.wav | 0.06 | 0.54 | -8 | 4000 | 1
+Critical-1 | stonesteel.wav | 0 |  | 0 | 3500 | 0.9
+Critical-1 | flesh.wav | 2.53 |  | -2 | 2200
+Critical-1 | gore.wav | 13.76 |  | -4 | 700
+Critical-2 | snap.wav | 0.6 |  | 0 | 3500 | 0.7
+Critical-2 | flesh.wav | 7.36 |  | -2 | 2200
+Critical-2 | gore.wav | 2.25 |  | -4 | 700
+Critical-3 | woodcrash.wav | 0.12 |  | 0 | 3500 | 1
+Critical-3 | flesh.wav | 9.77 |  | -2 | 2200
+Critical-3 | gore.wav | 4.61 |  | -4 | 700
+Block-1 | gore.wav | 2.25 |  | 0 | 800
+Block-1 | box.wav | 0.28 |  | -3 | 1200 | 0.9
+Block-1 | stonesteel.wav | 0 |  | -9 | 1500 | 0.7
+Block-2 | gore.wav | 4.61 |  | 0 | 800
+Block-2 | box.wav | 0.28 |  | -3 | 1200 | 0.98
+Block-2 | stonesteel.wav | 0 |  | -9 | 1500 | 0.7
+Block-3 | gore.wav | 16.6 |  | 0 | 800
+Block-3 | box.wav | 0.28 |  | -3 | 1200 | 1.06
+Block-3 | stonesteel.wav | 0 |  | -9 | 1500 | 0.7
+Evade-1 | whfast.wav | 0.42 |  | 0 | 3000 | 1
+Evade-1 | glove.wav | 6.2 |  | -8 | 3500
+Evade-2 | whwater.wav | 1.4 |  | 0 | 3000 | 1.2
+Evade-2 | glove.wav | 6.4 |  | -8 | 3500
+Evade-3 | whfast.wav | 0.42 |  | 0 | 3000 | 1.2
+Evade-3 | glove.wav | 1.6 |  | -8 | 3500
+Evade-4 | whlow.wav | 1.1 |  | 0 | 3000 | 1.5
+Evade-4 | glove.wav | 5.9 |  | -8 | 3500
+HeroFalls-1 | gore.wav | 13.76 |  | 0 | 900 | 0.8
+HeroFalls-1 | doors.wav | 2.28 |  | -5 | 400
+HeroFalls-1 | glove.wav | 6.2 | 0.02 | -14 | 2500
+HeroFalls-1 | exhale.wav | 4.2 | 0.32 | -5 | 2200
+GiantHit-1 | doors.wav | 2.28 |  | 0 | 700 | 0.75
+GiantHit-1 | stonesteel.wav | 0 |  | -4 | 1800 | 0.55
+GiantHit-1 | rocks.wav | 1.9 | 0.06 | -9 | 2000
+GiantHit-2 | doors.wav | 8.52 |  | 0 | 700 | 0.75
+GiantHit-2 | stone15.wav | 0 |  | -4 | 1800 | 0.55
+GiantHit-2 | rocks.wav | 2.6 | 0.06 | -9 | 2000
+GiantHit-3 | doors.wav | 11.14 |  | 0 | 700 | 0.75
+GiantHit-3 | stone41.wav | 0.03 |  | -4 | 1800 | 0.55
+GiantHit-3 | rocks.wav | 3.3 | 0.06 | -9 | 2000
+FoeShot-1 | steam.wav | 2.4 |  | 0 | 1800 | 0.7
+FoeShot-1 | yawn.wav | 0.3 |  | -6 | 1200 | 0.6
+FoeShot-2 | steam.wav | 4.83 |  | 0 | 1800 | 0.62
+FoeShot-2 | yawn.wav | 0.7 |  | -6 | 1200 | 0.6
+FoeShot-3 | steam.wav | 7.23 |  | 0 | 1800 | 0.78
+FoeShot-3 | yawn.wav | 1.1 |  | -6 | 1200 | 0.6
+FoeShotHit-1 | ice.wav | 0.4 |  | -6 | 4500
+FoeShotHit-1 | gore.wav | 13.76 |  | 0 | 800
+FoeShotHit-1 | debris.wav | 0.0 | 0.0 | -15 | 4500 | 0.8
+FoeShotHit-2 | ice.wav | 1.2 |  | -6 | 4500
+FoeShotHit-2 | gore.wav | 2.25 |  | 0 | 800
+FoeShotHit-2 | debris.wav | 0.0 | 0.0 | -15 | 4500 | 0.8
+FoeShotHit-3 | ice.wav | 2.1 |  | -6 | 4500
+FoeShotHit-3 | gore.wav | 4.61 |  | 0 | 800
+FoeShotHit-3 | debris.wav | 0.0 | 0.0 | -15 | 4500 | 0.8

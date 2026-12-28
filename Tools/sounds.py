@@ -13,7 +13,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 RATE = 32000
 LOUD = -17.0          # the loudest tenth of a second of every file as a phone plays it, dB below full
-BLOWS = {"LinPunch", "LinKick", "DomeHit", "FoeHit", "GiantHit", "Critical", "Block", "CrushLands", "LinSlam", "DomeBurst", "CrushStopped", "Press"}          # these begin with the hit itself
+BLOWS = {"LinPunch", "LinKick", "DomeHit", "FoeHit", "GiantHit", "Critical", "Block", "HeroFalls", "FoeShotHit", "CrushLands", "LinSlam", "DomeBurst", "CrushStopped", "Press"}          # these begin with the hit itself
 OUT = ROOT / "Assets/Sounds/Resources/Sounds"
 KINDS = {".wav", ".flac", ".ogg", ".mp3", ".aif", ".aiff"}
 
