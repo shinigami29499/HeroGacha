@@ -137,3 +137,13 @@ Open points:
 - Background rule in `Design/CARDS.md`. Drafts, figures unchanged: `D:/AnimeArt/HeroGacha/work/card-bg/lin-old-new.png` and `celestia-old-new.png`. Nothing in the game changes before the owner's yes. Drawn by scripts that reuse `Design/cards/lin_card.py` and `celeste_card.py` with a plain ground.
 - Card videos on hold. Celestia's is joined. Lin's is joined with its last mend (dragon behind her) not rendered; next step in `Teams/work/card-lin.md`. The film on disk `work/card-lin/lin-card.mp4` is the old one and must not be shown.
 - Flow: practice only, balance must stay above 190. Not read: no browser is signed in.
+
+## Card work pending: card shape first (28 December)
+
+Owner: "For main card art can u find out curent game chao zerro nightmore and epic7 their card width height ratio. I feel our ratio is a bit tall idk go pending card task do research on report back". Main does the research; the lead holds all card work until the owner has decided the shape. Nothing changed in the game.
+
+Held, everything kept:
+
+- Water assassin card A: approved, not finished, not in the game. Finger fix not run; script `D:/AnimeArt/HeroGacha/rapier/jobs/fix_hand.py` (run from `D:/AnimeArt`, heavy lock), source `rapier/draft/rapier2-hush-22.png`, card `rapier/card/draft-a.png` (1152 x 2048). Then ASSETS.md line (Animagine XL 4.0); showing it in the game needs a hero page entry without name or skills (interface lead).
+- Lin and Celestia backgrounds: drafts `D:/AnimeArt/HeroGacha/work/card-bg/`, script `Design/cards/backgrounds.py`; owner's choice open (Lin 1 or 2, Celestia yes or no).
+- Current shape everywhere: 9:16 (moving card 720 x 1280, main pictures 1152 x 2048, hero page cut 668 x 1156). A new shape means new crops in `Tools/cards.py`, `CARDS.md` sizes, `card_kit.py` W and H, and the drafts again.
