@@ -50,15 +50,16 @@ Only what the game's card player (`Puppet.cs`, `Tools/moving.py`) can do, or can
 
 The game plays only the loop today. The entrance needs a change of the player, after the owner's yes to the films. Video files are not an option: Windows refused to play them (START.md). Battery saver: the drawing stays still, as today.
 
-## Background: one level of detail
+## The look: ground rule for every hero card
 
-Owner, 28 December 2026: "Also the background of 2 prev need to commonlize . The level of detail. Current 3rd is good prev should follow it". The third is the water assassin's card A.
+Owner, 28 December 2026: "I want above art style. Model portion, etc , new ratio as ground rule", "re background rule now will be simple art, bg color following char main theme". The picture meant is `D:/AnimeArt/HeroGacha/rapier/draft/rapier2-hush-24.png`, the water assassin. It holds for card art, still and moving, not for the 3D models.
 
-This holds for every hero's main card, still or moving.
+- Shape: 5:7. The master is 1440 x 2016. A wider shape is painted on to the sides, the figure is not cut.
+- Drawing: thin clean line, flat cel shading with few tones, muted colours, light from behind.
+- Proportions: a clearly adult woman, small head, long legs, about seven to eight heads tall, never chibi, modest.
+- Framing: head top about 8 % from the upper edge, eyes about 25 %, the figure cut between mid-thigh and knee and wide in the frame.
+- Ground: simple, in the hero's theme colour. Water assassin: pale water blue. Lin: fire red. Celestia: white and gold light.
+- At most one motif of the hero behind her (Lin: the fire dragon, Celestia: her halo) and a few small things of the element. No hall or landscape.
+- Way of making: the local model Animagine XL 4.0 with the settings of `D:/AnimeArt/paint.py` (Euler a, 28 steps, guidance 5.5, a second pass at 1.5 times with strength 0.4). Each set keeps its job file.
 
-- Ground: one dark colour of the hero's element, with at most a soft lighter area behind the head. No hall, architecture, landscape, floor or smoke shapes.
-- Motif: exactly one large thing behind the hero, in flat tones. It gives the light from behind. Lin: her fire dragon. Celestia: her halo. Water assassin: the full moon.
-- Small things: a few of the element (embers, petals, drops), at most 30.
-- What the hero holds or casts belongs to the figure, not to the background: fist flames, the flower and its circle, water.
-
-For a moving card the ground never moves, the motif moves within the hero's element limit, and the light on the ground swells by at most 15 %.
+The sizes and measures above this section were written for 720 x 1280. When the card videos are taken up again, the moving card is 720 x 1008 and `card_kit.py` changes with it.
