@@ -96,13 +96,9 @@ All of these are in `claude/interface-home` (`370eb3db`). The hero page's tab st
 - Playground: skills and moves are on one board, and the moves every hero shares are under Everyone.
 - The main orange button is now the same size on every page, so Story and Resume are smaller.
 
-## Skill text that has to go in with the next version
+## Unbroken Vow's skill text
 
-Unbroken Vow does more now, and its text does not say so. In `Celeste.Texts`, add this line before the dim line:
-
-`[on:Then:] move to safety and [push:push back] [near m=@vowwide:nearby enemies] @vowpulses times.`
-
-In `Glossary.Fact`, add `"vowpulses" => Celeste.Pulses`. The card has to be seen in Unity: it was already one of the longest.
+The line for the move to safety and the three pushes, and the `vowpulses` number, are in `claude/next-join`. Still to see in Unity: the card was already one of the longest.
 
 ## Waiting for the owner
 
