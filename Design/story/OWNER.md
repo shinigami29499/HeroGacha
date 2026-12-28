@@ -46,6 +46,7 @@ link is the project in flow. see if need change then request some more
 - On how old they look (29 December 2026): "I don't have any rule that they must be adult. they are pure spirit brother"
 - On what the white one becomes when she is alone (29 December 2026): "1 change white take on stat of range instead of mage". This replaces "mage" in the first text: she becomes a ranger.
 - On their names (29 December 2026): "i want their name logic is sth like this. evelyn. white name eve, black lyn -> when separted ,they have own name but as hol they named evelyn. that that is only example, u should comeup with some word play meaningful"
+- On the black one and the weapons (29 December 2026): "i want even more spritual weapon. this is too formed. like the sword. how ever the sword can be longer. black one -> change to male and slightly older than white. still a kid but more of a bigger brother"
 
 ## Titles for the heroes
 
