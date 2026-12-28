@@ -31,6 +31,7 @@ public partial class Hud
     // ---------------------------------------------------------------- the page
 
     const float HelpTop = 136, HelpHigh = 922, TreeRow = 120, TreeWide = 400, CardLeft = 470, CardWide = 960, SmallHigh = 144, TermLeft = 1462, TermWide = 418;
+    const float TreeTop = 144;          // the list begins under the back button's area of a touch, which reaches to 144
     bool HelpWay => HelpBook.Count > 0;
 
     RectTransform help, helpBack, helpBody; CanvasGroup helpFade; ScrollRect rail; GameObject railUp, railDown; (Vector2, float) helpBuilt; string helpFrom = "pause";
@@ -149,7 +150,7 @@ public partial class Hud
         // A row that is wholly in sight stays where it is, so that the list does not jump under the finger.
         if (chosen * TreeRow < off) off = chosen * TreeRow; else if ((chosen + 1) * TreeRow > off + HelpHigh - 22) off = (chosen + 1) * TreeRow - HelpHigh + 22;
         float view_ = HelpHigh - 22, long_ = Mathf.Max(view_, rows * TreeRow); off = Mathf.Clamp(off, 0, long_ - view_);
-        var view = At(on, 40, HelpTop, TreeWide, view_); Flat(view, Clear).raycastTarget = true; view.gameObject.AddComponent<RectMask2D>(); places["helprail"] = view;
+        var view = At(on, 40, TreeTop, TreeWide, view_); Flat(view, Clear).raycastTarget = true; view.gameObject.AddComponent<RectMask2D>(); places["helprail"] = view;
         var list = At(view, 0, 0, TreeWide, long_); rail = view.gameObject.AddComponent<ScrollRect>(); rail.content = list; rail.viewport = view; rail.horizontal = false; rail.scrollSensitivity = 40; rail.movementType = ScrollRect.MovementType.Clamped; list.anchoredPosition = new Vector2(0, off);
         int row = 0;
         for (int i = 0; i < HelpBook.Count; i++)
@@ -167,7 +168,7 @@ public partial class Hud
                 Word(At(item, 30, 0, TreeWide - 70, TreeRow - 8), one_.cards[k].title, 30, picked ? Color.white : Ink, thick: true, dark: false);
             }
         }
-        railUp = More(on, 190, HelpTop - 36, 1); railDown = More(on, 190, HelpTop + view_ + 4, -1); Railing();          // above and below the list, over no row
+        railUp = More(on, 190, TreeTop - 36, 1); railDown = More(on, 190, TreeTop + view_ + 4, -1); Railing();          // above and below the list, over no row
     }
 
     /// <summary>One row of the list: its plate, the whole row a button. Returns the plate.</summary>
