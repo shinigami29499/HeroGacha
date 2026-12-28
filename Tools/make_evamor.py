@@ -5,7 +5,7 @@ Both are grown and have the same skeleton, so every move fits both. Eva stands a
 Always: solid cloth and a skirt that is closed from below by a cushion of its own cloth (closed_below() checks it in several poses). Their weapons are light and smoke and come from the VFX lead: only the bones Sword, Ring (Eva) and Bow (Mor) mark where they are held."""
 import os, sys
 here = os.path.dirname(os.path.abspath(__file__))
-WHO = sys.argv[sys.argv.index("--") + 4].lower(); EVA = WHO == "eva"; MARK = "Eva" if EVA else "Mor"; SCALE = 1 if EVA else .892                  # 1.48 m and 1.32 m
+WHO = sys.argv[sys.argv.index("--") + 4].lower(); EVA = WHO == "eva"; MARK = "Eva" if EVA else "Mor"; SCALE = 1 if EVA else .94                   # Mor as tall as .94 of her sister (design lead, 29 December 2026)
 if sys.argv[sys.argv.index("--") + 3] == "-": sys.argv[sys.argv.index("--") + 3] = ""
 exec(compile(open(os.path.join(here, "hero_base.py"), encoding="utf-8").read(), "hero_base.py", "exec"))
 if not args[2]: review = None
@@ -21,8 +21,8 @@ def tones(name, base): return tuple(np.array([int(c[k:k + 2], 16) / 255 for k in
 mix = lambda t, *q: float(np.interp(t, np.linspace(0, 1, len(q)), q))
 
 # ---------------------------------------------------------------- trunk: height, front, back, half width. The dress is gathered over the chest, so it falls in a soft line; Mor is slimmer
-TRUNK = [(.80, -.086, .090, .142), (.86, -.096, .102, .144), (.92, -.098, .098, .141), (.98, -.094, .072, .128), (1.02, -.090, .054, .112), (1.06, -.088, .044, .101), (1.10, -.090, .044, .099),
-         (1.14, -.097, .049, .103), (1.18, -.106, .056, .109), (1.22, -.113, .064, .114), (1.26, -.108, .072, .115), (1.30, -.088, .078, .110), (1.335, -.056, .076, .098), (1.365, -.028, .072, .074), (1.40, -.020, .068, .056)]
+TRUNK = [(.80, -.086, .090, .142), (.86, -.096, .102, .144), (.92, -.098, .098, .141), (.98, -.094, .072, .128), (1.02, -.088, .054, .107), (1.06, -.085, .044, .093), (1.10, -.085, .043, .088),
+         (1.14, -.091, .047, .092), (1.18, -.101, .055, .102), (1.22, -.113, .064, .114), (1.26, -.108, .072, .115), (1.30, -.088, .078, .110), (1.335, -.056, .076, .098), (1.365, -.028, .072, .074), (1.40, -.020, .068, .056)]
 if not EVA: TRUNK = [(z, .010 + (f - .010) * (1 - .09 * m), .010 + (b - .010) * (1 - .05 * m), w * (1 - .08 * m)) for z, f, b, w in TRUNK for m in [float(np.interp(z, [1.26, 1.335], [1, 0]))]]
 Z = [r[0] for r in TRUNK]
 def around(z, a, off=0):
@@ -37,8 +37,8 @@ SKTOP, SKLOW, RUFFLE = 1.128, .692, .616                # waist, seam of the ruf
 FOLDS, FOLD = 9, .013
 def skirt(a, z, off=0):
     t = max(0, min(1.12, (SKTOP - z) / (SKTOP - SKLOW))); s, c = math.sin(a), math.cos(a); top = around(SKTOP, a, .008); n = .94 if not EVA else 1
-    p = top.lerp(Vector((s * .262 * n, .004 - c * (.205 if c > 0 else .226) * n, z)), t ** .86); p.z = z; out = Vector((s, -c, 0)).normalized()
-    return p + out * (off + FOLD * min(1, t * 1.4) * math.cos(FOLDS * a) + .004 * t * math.cos(4 * a + 1) + .012 * math.sin(math.pi * min(1, t * .8)))
+    p = top.lerp(Vector((s * .226 * n, .004 - c * (.186 if c > 0 else .204) * n, z)), t ** .94); p.z = z; out = Vector((s, -c, 0)).normalized()
+    return p + out * (off + FOLD * min(1, t * 1.4) * math.cos(FOLDS * a) + .004 * t * math.cos(4 * a + 1) + .005 * math.sin(math.pi * min(1, t * .8)))
 
 # ---------------------------------------------------------------- long hair behind them: Eva's to the waist, Mor's to the hips and wider
 HAIRROW = [(1.600, .146), (1.470, .156), (1.350, .182), (1.230, .206), (1.130, .214), (1.050, .222)] if EVA else [(1.600, .146), (1.470, .156), (1.320, .186), (1.170, .214), (1.030, .230), (.900, .226)]
@@ -55,7 +55,7 @@ def fall_(u, v, off=0):
 MANE = (.06, .30, .52, .76, 1)                          # where the pieces of the long hair meet; the first is the one bone all of it hangs from
 
 LOCKS = {"Hair_lock_front0": [skull(deg(-16), deg(64), .012), skull(deg(-40), deg(10), .016)], "Hair_lock_front1": [skull(deg(-6), deg(64), .012), skull(deg(0), deg(6), .016)], "Hair_lock_front2": [skull(deg(12), deg(62), .012), skull(deg(38), deg(10), .016)]}
-for s, k in ((1, "L"), (-1, "R")): LOCKS[f"Hair_lock_long{k}"] = [skull(s * deg(70), deg(26), .016), Vector((s * .138, -.016, 1.490)), Vector((s * .116, -.066, 1.375)), Vector((s * .110, -.098, 1.262))]
+for s, k in ((1, "L"), (-1, "R")): LOCKS[f"Hair_lock_long{k}"] = [skull(s * deg(70), deg(26), .016), Vector((s * .134, -.026, 1.490)), Vector((s * .100, -.080, 1.375)), Vector((s * .094, -.102, 1.262))]
 CHEST = front(0, 1.246, .016)
 RIBBONS = {f"Ribbon_chest{k}": ("J_Bip_C_UpperChest", [CHEST + Vector((s * .004, 0, -.004)), front(s * .020, 1.195, .020), front(s * .032, 1.128 if EVA else 1.112, .024)]) for s, k in ((1, "L"), (-1, "R"))}
 FIST = lambda s: Vector((s * .668, -.004, 1.296))       # the grip runs across the palm
@@ -73,8 +73,8 @@ def at_rest():
     """Eva looks straight and firm; Mor smiles with half lowered lids, pure at first sight and cunning at the second. Every expression is moved along."""
     m, inv = face.matrix_world, face.matrix_world.inverted().to_3x3(); keys = face.data.shape_keys.key_blocks; base = [k.co.copy() for k in keys[0].data]; move = lambda n: [q.co - b for q, b in zip(keys[n].data, base)]
     used = {i for p in face.data.polygons if "FaceMouth" in face.data.materials[p.material_index].name for i in p.vertices}; mouth = float(np.mean([(m @ base[i]).z for i in used if abs((m @ base[i]).x) > .012]))
-    d = [Vector() for _ in base]; shut = move("Fcl_EYE_Close"); lids = 0 if EVA else .10
-    for n, x in ((("Fcl_BRW_Angry", .42),) if EVA else (("Fcl_BRW_Joy", .35),)):
+    d = [Vector() for _ in base]; shut = move("Fcl_EYE_Close"); lids = .05 if EVA else .11
+    for n, x in ((("Fcl_BRW_Angry", .95),) if EVA else (("Fcl_BRW_Joy", .35),)):
         for i, q in enumerate(move(n)): d[i] += q * x
     for i, b in enumerate(base):
         p = m @ b; near = math.exp(-((p.z - mouth) / .013) ** 2) * step(.034, .018, abs(p.x)) * step(-.04, -.07, p.y); up = .0002 if EVA else .0074
@@ -83,7 +83,7 @@ def at_rest():
         rest = k.name not in ("Fcl_EYE_Close", "Fcl_EYE_Joy")
         for i, q in enumerate(k.data): q.co += d[i] + (shut[i] * lids if rest else Vector())
     for v, q in zip(face.data.vertices, keys[0].data): v.co = q.co
-at_rest(); slim(.035, .085) if EVA else slim(.030, .095); large_eyes(1.10, .0020)
+at_rest(); slim(.045, .130) if EVA else slim(.040, .135); large_eyes(1.08, .0020, .97)
 
 # ---------------------------------------------------------------- arms: the source has skin only from just before the wrist on. It is measured there, so that the bare forearm meets the hand of the source without a step
 def measured():
@@ -102,7 +102,7 @@ exec(compile(open(os.path.join(here, "hero_view.py"), encoding="utf-8").read(), 
 if EVA: SHADES["CLOTH"] = (.80, .74, .78); SHADES["HAIR"] = (.74, .74, .86)
 else: SHADES["CLOTH"] = (.74, .76, .88); SHADES["HAIR"] = (.86, .85, .91)                   # white cloth and pale hair need a cool shade, in the game too
 def seen(one, low): return skinned(one, frame_of(REST, low))
-both(); smaller_head(); round_chin(); soft_profile(chin_=0); short_chin(.0040, .0040)
+both(); smaller_head(HEADSIZE * .92); round_chin(); soft_profile(chin_=0); short_chin(-.0030, .0020)                 # a smaller head and a longer chin than the other heroes, so that they look grown (design lead); the bone of the head keeps its place
 save(lambda g: np.repeat(g, 3, 1)); own_face()
 
 # ---------------------------------------------------------------- checks and pictures

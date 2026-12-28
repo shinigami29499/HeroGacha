@@ -48,9 +48,9 @@ for i, l in enumerate(lit):
     for j, a in enumerate(SA): TONE[first + i * len(SA) + j] = max(0, min(1, l(a)))
 frill([[around(z, a, o) for a in TA] for z, o in ((1.139, .010), (1.128, .0150), (1.116, .0125), (1.118, .008), (1.137, .006))], "frill", there(trunk, "trunk"), 0)      # the band under the chest
 for s in (1, -1):                                       # two bows on the skirt
-    a = s * 1.02; at = skirt(a, .812, .030); out = U((math.sin(a), -math.cos(a), .22)).normalized(); w = lambda p, q=on_skirt(a, .79): dict(q); w.region = small_skirt; side = out.cross(U((0, 0, 1))).normalized()
+    a = s * 1.02; at = skirt(a, .884, .026); out = U((math.sin(a), -math.cos(a), .22)).normalized(); w = lambda p, q=on_skirt(a, .862): dict(q); w.region = small_skirt; side = out.cross(U((0, 0, 1))).normalized()
     bow(at, side, (0, 0, 1), out, .052, .019, .0105, "black", w)
-    for d in (1, -1): strip([at + side * d * .004, skirt(a + d * .075, .767, .031), skirt(a + d * .105, .716, .033)], lambda u: .009 + .006 * u, out, "black", w, n=4 if LOW else 9)
+    for d in (1, -1): strip([at + side * d * .004, skirt(a + d * .075, .839, .028), skirt(a + d * .105, .788, .030)], lambda u: .009 + .006 * u, out, "black", w, n=4 if LOW else 9)
 # short trousers of the same solid cloth, never seen, above the cushion
 BA = np.linspace(0, math.tau, 14 if LOW else 28, False); loft([[around(z, a, -.002) for a in BA] for z in (1.02, .96, .90, .84)], "dress", pelvis)
 for s in (1, -1): loft([[U((s * x + rx * math.cos(a), .002 + ry * math.sin(a), z)) for a in BA] for z, x, rx, ry in ((.90, .066, .062, .078), (.85, .076, .063, .080), (.79, .082, .064, .078))], "dress", leg(s))
@@ -94,22 +94,23 @@ for s in (1, -1):
 # ---------------------------------------------------------------- hair: the cap, the long hair behind, fringe and side strands
 def line(az): return deg(float(np.interp(abs(math.degrees(az)), [0, 40, 62, 82, 100, 125, 180], [46, 40, 22, 12, -6, -34, -48])))
 A = np.linspace(-math.pi, math.pi, 28 if LOW else 56, False); loft([[skull(az, line(az), -.016) for az in A]] + [[skull(az, line(az) + (deg(85) - line(az)) * t, .004) for az in A] for t in np.linspace(0, 1, 7 if LOW else 11)], "hair", HEADW, "HAIR")
-mantle(-.004, .92, "deep", 19 if LOW else 37, 8 if LOW else 14)
+mantle(-.012, .92, "deep", 19 if LOW else 37, 8 if LOW else 14)
 #        across, from, to, half width, how far the tip swings out, how high it lies
 BACK = (((.06, .02, .82, .034, -1.0, .006), (.20, .0, .96, .044, -.7, .011), (.36, .0, .88, .046, -.4, .006), (.50, .0, 1.0, .048, .3, .013), (.65, .0, .90, .046, .5, .006), (.80, .0, .98, .044, .7, .011), (.94, .02, .84, .034, 1.0, .006)) if EVA else
         ((.05, .02, .90, .040, -.8, .006), (.18, .0, 1.0, .050, -.5, .012), (.34, .0, .93, .054, -.3, .006), (.50, .0, 1.0, .056, .15, .014), (.66, .0, .94, .054, .3, .006), (.82, .0, 1.0, .050, .5, .012), (.95, .02, .91, .040, .8, .006)))
+crown = lambda u: min(1, .10 + 5 * u) * (1 - max(0, (u - .56) / .44) ** 1.6)          # the strands are wide soon after the crown and cover the cap
 for i, (u, v0, v1, wide, swing, off) in enumerate(BACK):
-    size = .026 if EVA else .034; p = [fall_(u, v0 + (v1 - v0) * t, off * step(0, .25, t) - .004) + U((size * t * math.sin(t * 7 + i * 1.9) * step(.15, .5, t), size * .6 * math.sin(t * 8 + i * 2.3) * t, 0)) for t in np.r_[np.linspace(0, .28, 5), np.linspace(.28, 1, 8)[1:]]]
-    p += [p[-1] + U((swing * .016, .012, -.012)), p[-1] + U((swing * .040, .020, -.014 if EVA else -.030))]; lock(p, wide, "hair", .36, hanging(u), U((0, -.08, 1.15)), full, 17 if LOW else 30)
+    size = .026 if EVA else .034; p = [fall_(u, v0 + (v1 - v0) * t, .003 + off * step(.10, .40, t)) + U((size * t * math.sin(t * 7 + i * 1.9) * step(.15, .5, t), size * .6 * math.sin(t * 8 + i * 2.3) * t, 0)) for t in np.r_[np.linspace(0, .28, 5), np.linspace(.28, 1, 8)[1:]]]
+    p += [p[-1] + U((swing * .016, .012, -.012)), p[-1] + U((swing * .040, .020, -.014 if EVA else -.030))]; lock(p, wide, "hair", .32, hanging(u), U((0, -.08, 1.15)), crown, 17 if LOW else 30)
 for s in (1, -1):                                       # looser strands at the sides: Eva's turn up at the tips, Mor's fall wide over the arms
     u = .03 if s < 0 else .97; g = hanging(u); c = U((0, -.08, 1.15))
-    if EVA:                                             # the small tuft that is tied by each bow
-        b = skull(s * deg(88), deg(20), .012); lock([b + U((-s * .020, 0, 0)), b + U((s * .020, .004, .004)), b + U((s * .034, .010, -.030)), b + U((s * .034, .014, -.080)), b + U((s * .020, .014, -.130)), b + U((s * .034, .010, -.165))], .0145, "hair", .5, HEADW, MID, full, 11 if LOW else 22)
-        lock([fall_(u, .10, -.004), fall_(u, .30, .006), U((s * .160, .096, 1.300)), U((s * .186, .100, 1.215)), U((s * .222, .100, 1.172)), U((s * .258, .098, 1.180))], .025, "hair", .34, g, c, full, 11 if LOW else 22)
-        lock([fall_(u, .14, -.004), U((s * .158, .070, 1.400)), U((s * .172, .070, 1.335)), U((s * .206, .064, 1.296)), U((s * .236, .058, 1.304))], .019, "deep", .34, g, c, full, 9 if LOW else 18)
+    lock([skull(s * deg(94), deg(52), .002), skull(s * deg(97), deg(24), .008), U((s * .137, .046, 1.520)), U((s * .130, .056, 1.440)), U((s * .138, .056, 1.365)), U((s * .150, .046, 1.300)), U((s * .154, .036, 1.255))], .038, "hair", .34, g, c, full, 12 if LOW else 24)          # from behind the ear over the shoulder: joins the front strands and the long hair
+    if EVA:
+        lock([fall_(u, .10, -.004), fall_(u, .30, .006), U((s * .160, .096, 1.300)), U((s * .178, .100, 1.215)), U((s * .200, .100, 1.165)), U((s * .226, .098, 1.160))], .032, "hair", .34, g, c, full, 11 if LOW else 22)
+        lock([fall_(u, .14, -.004), U((s * .158, .070, 1.400)), U((s * .164, .072, 1.335)), U((s * .182, .070, 1.290)), U((s * .204, .066, 1.284))], .026, "deep", .34, g, c, full, 9 if LOW else 18)
     else:
-        lock([fall_(u, .10, -.004), fall_(u, .30, .006), U((s * .176, .104, 1.250)), U((s * .216, .120, 1.120)), U((s * .236, .128, 1.000)), U((s * .222, .130, .930)), U((s * .236, .126, .900))], .032, "hair", .34, g, c, full, 13 if LOW else 26)
-        lock([fall_(u, .14, -.004), U((s * .160, .084, 1.390)), U((s * .186, .094, 1.260)), U((s * .222, .100, 1.130)), U((s * .262, .100, 1.050)), U((s * .280, .098, 1.030))], .022, "deep", .34, g, c, full, 11 if LOW else 22)
+        lock([fall_(u, .10, -.004), fall_(u, .30, .006), U((s * .170, .104, 1.250)), U((s * .196, .118, 1.120)), U((s * .208, .126, 1.000)), U((s * .196, .128, .930)), U((s * .210, .124, .900))], .038, "hair", .34, g, c, full, 13 if LOW else 26)
+        lock([fall_(u, .14, -.004), U((s * .160, .084, 1.390)), U((s * .174, .094, 1.260)), U((s * .196, .100, 1.150)), U((s * .214, .100, 1.080)), U((s * .228, .098, 1.060))], .030, "deep", .34, g, c, full, 11 if LOW else 22)
 
 FR = [along(n, LOCKS[n]) for n in ("Hair_lock_front0", "Hair_lock_front1", "Hair_lock_front2")]
 FRINGE = ((((-2, 1.704), (-34, 1.688), (-58, 1.640), (-72, 1.575), (-78, 1.512)), .032, .017, .02, 1, 0), (((-2, 1.706), (-24, 1.686), (-42, 1.640), (-52, 1.590), (-56, 1.535)), .032, .013, 0, 1, 0), (((-1, 1.706), (-14, 1.682), (-25, 1.636), (-32, 1.590), (-34, 1.552)), .031, .009, .03, 1, 0),
@@ -121,18 +122,18 @@ FRINGE = ((((-2, 1.704), (-34, 1.688), (-58, 1.640), (-72, 1.575), (-78, 1.512))
 for pts, wide, lift, dark, side, i in FRINGE: sweep(pts, wide, FR[i], lift, end=.0005, dark=dark, side=side)
 long_ = lambda u: min(1, .04 + 2.6 * u) * (1 - max(0, (u - .45) / .55) ** 1.4)
 for s, k in ((1, "L"), (-1, "R")):                      # long strands before the ears, down to the chest
-    name = f"Hair_lock_long{k}"; w = along(name, LOCKS[name]); end = [U((s * .122, -.094, 1.262)), U((s * .150, -.090, 1.236))] if EVA else [U((s * .104, -.104, 1.255)), U((s * .112, -.102, 1.205)), U((s * .128, -.098, 1.180))]
-    lock([skull(s * deg(58), deg(46), -.010), skull(s * deg(74), deg(22), .014), U((s * .137, -.018, 1.545)), U((s * .141, -.012, 1.490)), U((s * .134, -.030, 1.430)), U((s * .118, -.070, 1.375)), U((s * .110, -.088, 1.318))] + end, .020 if EVA else .018, weight=w, shape=long_, n=15 if LOW else 28)
-    lock([skull(s * deg(80), deg(36), -.010), skull(s * deg(86), deg(12), .012), U((s * .144, .006, 1.520)), U((s * .136, -.002, 1.440)), U((s * .148, -.024, 1.370)), U((s * .176, -.028, 1.330))], .016, "deep", weight=w, shape=long_, n=10 if LOW else 18)
+    name = f"Hair_lock_long{k}"; w = along(name, LOCKS[name]); end = [U((s * .098, -.104, 1.262)), U((s * .116, -.102, 1.236))] if EVA else [U((s * .088, -.108, 1.255)), U((s * .092, -.108, 1.205)), U((s * .106, -.104, 1.180))]
+    lock([skull(s * deg(58), deg(46), -.010), skull(s * deg(74), deg(22), .014), U((s * .133, -.026, 1.545)), U((s * .134, -.024, 1.490)), U((s * .120, -.048, 1.430)), U((s * .102, -.078, 1.375)), U((s * .092, -.096, 1.318))] + end, .028, weight=w, shape=long_, n=15 if LOW else 28)
+    lock([skull(s * deg(80), deg(36), -.010), skull(s * deg(86), deg(12), .012), U((s * .140, .010, 1.520)), U((s * .130, .010, 1.440)), U((s * .128, -.018, 1.370)), U((s * .138, -.034, 1.310))], .030, "deep", weight=w, shape=long_, n=10 if LOW else 18)
 
 # ---------------------------------------------------------------- white ruffled band over the head, a black bow at each side
 def over(phi, r, y): t = math.radians(phi); return U((MID.x + math.sin(t) * (SIZE.x + r), MID.y - .022 + y + .030 * (abs(phi) / 80) ** 2, MID.z + math.cos(t) * (SIZE.z + r)))
 P_ = np.linspace(-58, 58, 53 if LOW else 121); tall_ = lambda p: min(1, (60 - abs(p)) / 20) ** .6; scallop = lambda p: abs(math.cos(math.radians(p) * 180 / 116 * 6.5))
-for way_, high, base, colour in ((-1, .022, .004, "white"), (1, .048, .010, "white")):
-    first = len(V); g = [[over(p, .008 + high * tall_(p) * v * (.76 + .24 * scallop(p) ** .7), way_ * (.004 + (.046 if way_ < 0 else .012) * v) + .010 * v * math.cos(math.radians(p) * 180 / 116 * 26)) for p in P_] for v in ((0, .55, 1) if LOW else (0, .3, .6, .85, 1))]
-    slab(g, .0045, colour, HEADW); n = len(P_); m_ = len(g); [TONE.__setitem__(first + q, .45 + .45 * (q // n) / (m_ - 1) * (.4 + .6 * scallop(P_[q % n]))) for q in range(n * m_)]
-tube([over(p, .009, 0) for p in P_[::3 if LOW else 4]], .0095, "white", HEADW, sides=6)
+for way_, high, wide_ in ((-1, .012, .034), (1, .026, .032)):           # the front frill lies on the hair, the one behind it rises a little and leans back
+    first = len(V); g = [[over(p, .012 + high * tall_(p) * math.sin(v * math.pi / 2) * (.70 + .30 * scallop(p) ** .7), way_ * (.003 + wide_ * tall_(p) * v * (.74 + .26 * scallop(p) ** .7))) for p in P_] for v in ((0, .55, 1) if LOW else (0, .3, .6, .85, 1))]
+    slab(g, .0045, "white", HEADW); n = len(P_); m_ = len(g); [TONE.__setitem__(first + q, .45 + .45 * (q // n) / (m_ - 1) * (.4 + .6 * scallop(P_[q % n]))) for q in range(n * m_)]
+tube([over(p, .009, 0) for p in P_[::3 if LOW else 4]], .0080, "white", HEADW, sides=6)
 for s in (1, -1):
-    c = skull(s * deg(86), deg(21), .037); out = U((s * .86, -.50, .08)).normalized(); side = out.cross(U((0, 0, 1))).normalized(); size = .058 if EVA else .062
-    bow(c, side, (0, 0, 1), out, size, .023, .0135, "black", HEADW)
-    for d in (1, -1): strip([c + side * d * .005, c + side * d * .022 + out * .008 + U((0, 0, -.045)), c + side * d * .036 + out * .010 + U((0, 0, -.092 if EVA else -.108))], lambda u: .010 + .007 * u, out, "black", HEADW, n=4 if LOW else 9)
+    c = skull(s * deg(84), deg(17), .030); out = U((s * .93, -.36, .10)).normalized(); side = out.cross(U((0, 0, 1))).normalized(); size = .044 if EVA else .047
+    bow(c, side, (0, 0, 1), out, size, .0175, .0105, "black", HEADW)
+    for d in (1, -1): strip([c + side * d * .005, c + side * d * .016 + out * .003 + U((0, 0, -.034)), c + side * d * .026 + out * .002 + U((0, 0, -.068 if EVA else -.078))], lambda u: .008 + .005 * u, out, "black", HEADW, n=4 if LOW else 9)

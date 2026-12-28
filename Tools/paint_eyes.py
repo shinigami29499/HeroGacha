@@ -7,9 +7,10 @@ root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); folder = sys
 K = 4
 HUE = {"celeste": dict(ground=(.42, .22, .50), top=(.50, .28, .60), mid=(.76, .47, .80), low=(1.0, .80, .93), pupil=(.34, .15, .42), lid=(.30, .14, .38), rim=(.38, .18, .44), line=(.27, .16, .18), warm=(.22, .10, .08), crease=(.80, .58, .53), under=(.66, .43, .44), brow=(.66, .49, .38), white=(.86, .79, .86)),
        "lielle": dict(ground=(.16, .36, .60), top=(.17, .39, .66), mid=(.33, .63, .84), low=(.70, .94, .98), pupil=(.08, .23, .47), lid=(.10, .25, .50), rim=(.12, .28, .52), line=(.13, .17, .29), warm=(.10, .12, .16), crease=(.74, .60, .62), under=(.56, .52, .62), brow=(.55, .64, .76), white=(.80, .84, .92)),
-       "eva": dict(ground=(.20, .13, .14), top=(.22, .14, .15), mid=(.36, .25, .26), low=(.64, .48, .44), pupil=(.14, .06, .07), lid=(.16, .07, .08), rim=(.20, .09, .09), line=(.10, .08, .12), warm=(.14, .06, .05), crease=(.80, .58, .53), under=(.60, .40, .42), brow=(.20, .18, .24), white=(.80, .76, .82)),
-       "mor": dict(ground=(.33, .29, .56), top=(.38, .33, .64), mid=(.60, .55, .86), low=(.88, .84, 1.0), pupil=(.23, .19, .45), lid=(.25, .21, .47), rim=(.30, .25, .52), line=(.22, .19, .31), warm=(.12, .08, .12), crease=(.76, .60, .64), under=(.60, .50, .62), brow=(.62, .56, .74), white=(.82, .82, .92)),
+       "eva": dict(ground=(.20, .13, .14), top=(.22, .14, .15), mid=(.36, .25, .26), low=(.64, .48, .44), pupil=(.14, .06, .07), lid=(.16, .07, .08), rim=(.20, .09, .09), line=(.10, .08, .12), warm=(.14, .06, .05), crease=(.80, .58, .53), under=(.60, .40, .42), brow=(.17, .15, .20), white=(.80, .76, .82), heavy=1.35, arch=.35, bold=1.30),
+       "mor": dict(ground=(.33, .29, .56), top=(.38, .33, .64), mid=(.60, .55, .86), low=(.88, .84, 1.0), pupil=(.23, .19, .45), lid=(.25, .21, .47), rim=(.30, .25, .52), line=(.22, .19, .31), warm=(.12, .08, .12), crease=(.76, .60, .64), under=(.60, .50, .62), brow=(.58, .53, .68), white=(.82, .82, .92), heavy=1.30),
        "nashira": dict(ground=(.29, .15, .46), top=(.32, .17, .52), mid=(.55, .34, .78), low=(.86, .68, .97), pupil=(.19, .08, .34), lid=(.20, .10, .34), rim=(.26, .13, .42), line=(.15, .10, .22), warm=(.13, .07, .12), crease=(.78, .58, .60), under=(.58, .42, .54), brow=(.66, .38, .50), white=(.82, .80, .90))}[sys.argv[2] if len(sys.argv) > 2 else "celeste"]
+HEAVY, ARCH, BOLD = 1, 1, 1                             # heavier upper lid, flatter and bolder brows
 globals().update({k.upper(): np.array(v) for k, v in HUE.items()})
 def grid(w, h): return np.meshgrid(np.arange(w) + .5, np.arange(h) + .5)
 def soft(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
@@ -41,9 +42,9 @@ save(7, WHITE * (1 - k) + np.array([.985, .96, .97]) * k, np.ones((512, 1024)))
 # lids, 1024 x 256. The lower edge of the band (y 113) lies on the rim of the upper lid
 def arc(xs, base, high, power=1.0, lean=.5):
     t = (np.array(xs) - xs[0]) / (xs[-1] - xs[0]); return base - high * np.sin(np.pi * t ** (np.log(.5) / np.log(lean))) ** power
-xs = np.linspace(106, 496, 60); top = arc(xs, 113, 43, .72, .42)
+xs = np.linspace(106, 496, 60); top = arc(xs, 113, 43 * HEAVY, .72, .42)
 lid = mask(1024, 256, lambda d: (shape(d, list(zip(xs, top)) + [(496, 114), (106, 114)]), shape(d, [(100, 88), (150, 84), (150, 114), (128, 114), (123, 126), (117, 138), (110, 124), (104, 106)])))
-xs2 = np.linspace(200, 366, 50); fold = arc(xs2, 62, 30, .9, .5); crease = mask(1024, 256, lambda d: shape(d, list(zip(xs2, fold - 1.6)) + list(zip(xs2[::-1], fold[::-1] + 1.6))))
+xs2 = np.linspace(200, 366, 50); fold = arc(xs2, 62 - 14 * (HEAVY - 1), 30, .9, .5); crease = mask(1024, 256, lambda d: shape(d, list(zip(xs2, fold - 1.6)) + list(zip(xs2[::-1], fold[::-1] + 1.6))))
 xs3 = np.linspace(196, 372, 40); low = 124 + 5 * np.sin(np.pi * (xs3 - 196) / 176); under = mask(1024, 256, lambda d: shape(d, list(zip(xs3, low - 1.2)) + list(zip(xs3[::-1], low[::-1] + 2.2))))
 lid, crease, under = flip(lid), flip(crease), flip(under); x, y = grid(1024, 256); rgb = np.zeros((256, 1024, 3)) + LINE
 rgb += (WARM * (soft(84, 112, y) * soft(150, 260, np.minimum(x, 1024 - x)) * (1 - soft(330, 430, np.minimum(x, 1024 - x))))[..., None])      # warmer and lighter at the rim
@@ -51,5 +52,5 @@ rgb = np.where((crease > .02)[..., None], CREASE, rgb); rgb = np.where((under > 
 save(10, rgb, np.maximum(np.maximum(lid, crease), under))
 save(9, np.zeros((256, 1024, 3)) + (.30, .18, .19), np.zeros((256, 1024)))          # no single lashes: from the side they stood as thin lines before the iris
 # brows: thin, light, round
-xs = np.linspace(104, 452, 60); t = (xs - 104) / 348; mid = 170 - 26 * np.sin(np.pi * t ** 1.35) ** .9; half = 10.5 * np.minimum(1, t * 1.6 + .12) * np.minimum(1, (1 - t) * 6 + .35)
+xs = np.linspace(104, 452, 60); t = (xs - 104) / 348; mid = 170 - 26 * ARCH * np.sin(np.pi * t ** 1.35) ** .9; half = 10.5 * BOLD * np.minimum(1, t * 1.6 + .12) * np.minimum(1, (1 - t) * 6 + .35)
 save(8, np.zeros((256, 1024, 3)) + BROW, flip(mask(1024, 256, lambda d: shape(d, list(zip(xs, mid - half)) + list(zip(xs[::-1], (mid + half)[::-1]))))))

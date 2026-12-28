@@ -99,19 +99,20 @@ def grown(first): LENGTH.update({i: step(1.60, 1.04, V[i][2]) ** .9 for i in ran
 start = len(V)
 def line(az): return deg(float(np.interp(abs(math.degrees(az)), [0, 40, 62, 82, 100, 125, 180], [46, 40, 22, 12, -6, -34, -48])))
 A = np.linspace(-math.pi, math.pi, 28 if LOW else 56, False); n_ = len(A); k0 = len(C); ups = np.linspace(0, 1, 8 if LOW else 12)
-loft([[skull(az, line(az), -.016) for az in A]] + [[skull(az, line(az) + (deg(88.5) - line(az)) * t, .005 + .011 * step(75, 115, abs(math.degrees(az))) * step(0, .25, t) * step(1, .90, t)) for az in A] for t in ups], "hair", HEADW, "HAIR")
+loft([[skull(az, line(az), -.016) for az in A]] + [[skull(az, line(az) + (deg(88.5) - line(az)) * t, .005) for az in A] for t in ups], "hair", HEADW, "HAIR")
 for i in range(k0, len(C)):                               # rose before a clean line from ear to ear
     q = i - k0; j = q % n_ if q < n_ * len(ups) or q >= n_ * (len(ups) + 1) else 0
     if j < n_ - 1 and abs(A[j] + A[j + 1]) / 2 < deg(90): C[i] = "rose"
 tone(start, [n_] * (len(ups) + 1), lambda i, u: .40 + .34 * math.exp(-((i / len(ups) - .62) / .13) ** 2) - .10 * (i < 2)); TONE.update({start + n_ * (len(ups) + 1) + i: .42 for i in range(2)})
-mantle(-.004, .92, "deep", 19 if LOW else 37, 8 if LOW else 14)
+mantle(-.012, .92, "deep", 19 if LOW else 37, 8 if LOW else 14)
 #        across, from, to, half width, how far the tip swings out, how high it lies
 BACK = ((.05, .02, .86, .038, -1.0, .006), (.18, .0, 1.0, .048, -.7, .012), (.34, .0, .92, .052, -.4, .006), (.50, .0, 1.0, .054, .3, .014), (.66, .0, .94, .052, .5, .006), (.82, .0, 1.0, .048, .7, .012), (.95, .02, .88, .038, 1.0, .006)); c = U((0, -.08, 1.15))
+crown = lambda u: min(1, .10 + 5 * u) * (1 - max(0, (u - .56) / .44) ** 1.6)          # wide soon after the crown: the strands cover the cap
 for i, (u, v0, v1, wide, swing, off) in enumerate(BACK):
-    p = [fall_(u, v0 + (v1 - v0) * t, off * step(0, .25, t) - .004) + U((.050 * t * math.sin(t * 9.5 + i * 1.9) * step(.15, .5, t), .018 * math.sin(t * 8 + i * 2.3) * t, 0)) for t in np.r_[np.linspace(0, .28, 5), np.linspace(.28, 1, 8)[1:]]]
-    p += [p[-1] + U((swing * .020, .014, -.014)), p[-1] + U((swing * .066, .024, -.002))]; lock(p, wide, "hair", .36, hanging(u), c, full, 17 if LOW else 30)
+    p = [fall_(u, v0 + (v1 - v0) * t, .002 + off * step(.12, .45, t)) + U((.050 * t * math.sin(t * 9.5 + i * 1.9) * step(.15, .5, t), .018 * math.sin(t * 8 + i * 2.3) * t, 0)) for t in np.r_[np.linspace(0, .28, 5), np.linspace(.28, 1, 8)[1:]]]
+    p += [p[-1] + U((swing * .020, .014, -.014)), p[-1] + U((swing * .066, .024, -.002))]; lock(p, wide, "hair", .30, hanging(u), c, crown, 17 if LOW else 30)
 for s in (1, -1):                                        # loose waves at the sides, turned up at the tips, in front of the shoulders of the cloak
-    u = .03 if s < 0 else .97; g = hanging(u)
+    u = .03 if s < 0 else .97; g = hanging(u); lock([skull(s * deg(97), deg(66), .0), skull(s * deg(97), deg(44), .006), skull(s * deg(97), deg(20), .008), skull(s * deg(98), deg(-6), .008), U((s * .134, .056, 1.500)), U((s * .140, .066, 1.430))], .036, "hair", .30, g, c, crown, 11 if LOW else 20)          # closes the notch behind the horn
     lock([fall_(u, .10, -.004), fall_(u, .30, .008), U((s * .188, .100, 1.330)), U((s * .214, .104, 1.235)), U((s * .232, .110, 1.150)), U((s * .262, .108, 1.100)), U((s * .300, .102, 1.108))], .030, "hair", .36, g, c, full, 13 if LOW else 26)
     lock([fall_(u, .14, -.004), U((s * .160, .070, 1.420)), U((s * .200, .070, 1.355)), U((s * .232, .066, 1.290)), U((s * .246, .066, 1.225)), U((s * .280, .060, 1.205))], .021, "deep", .36, g, c, full, 11 if LOW else 20)
 grown(start)

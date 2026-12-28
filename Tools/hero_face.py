@@ -14,19 +14,20 @@ def slim(cheek=.045, jaw=.125):
         ear = step(-.025, .025, p.y) * step(.078, .104, abs(p.x)); t = step(1.520, 1.440, p.z) * (1 - ear); d = back @ Vector((-p.x * (cheek * step(1.560, 1.500, p.z) * (1 - ear) + jaw * t), .004 * t * step(.03, .0, p.y), 0))
         for k in keys: k.data[i].co += d
         face.data.vertices[i].co = keys[0].data[i].co
-def large_eyes(grow=1.15, nearer=.0030):
-    """Eyes a little larger and closer together (design lead, 29 December 2026, after her face cards). Whites, iris, lids, lashes and the skin round them slide along the curve of the face, in the face and in every expression."""
-    m, back = face.matrix_world, face.matrix_world.inverted(); keys = face.data.shape_keys.key_blocks; at = [m @ k.co for k in keys[0].data]
+def large_eyes(grow=1.15, nearer=.0030, tall=None):
+    """Eyes a little larger and closer together (design lead, 29 December 2026, after her face cards). Whites, iris, lids, lashes and the skin round them slide along the curve of the face, in the face and in every expression. tall: the height by itself, for calmer eyes; the iris stays round."""
+    tall = tall or grow; m, back = face.matrix_world, face.matrix_world.inverted(); keys = face.data.shape_keys.key_blocks; at = [m @ k.co for k in keys[0].data]
     of = lambda part: {i for p in face.data.polygons if part in face.data.materials[p.material_index].name for i in p.vertices}
     ring_ = [at[i] for i in of("EyeIris")]; ex, ez = float(np.mean([abs(p.x) for p in ring_])), float(np.mean([p.z for p in ring_]))
     near = [at[i] for i in of("_Face_00_SKIN") if abs(abs(at[i].x) - ex) < .045 and abs(at[i].z - ez) < .040 and at[i].y < -.02]; form = lambda x, z: [1, x * x, z, z * z, x * x * z, x ** 4]
     fit = np.linalg.lstsq(np.array([form(p.x, p.z - ez) for p in near]), np.array([p.y for p in near]), rcond=None)[0]; deep = lambda x, z: float(np.dot(fit, form(x, z - ez)))
-    def moved(p):
+    iris = of("EyeIris")
+    def moved(p, wide=grow):
         dx, dz = abs(p.x) - ex, p.z - ez; t = step(1.75, .85, math.hypot(dx / .030, dz / .026)) * step(.0, -.035, p.y) * step(.004, .016, abs(p.x))
         if t <= 0: return p
-        x, z = math.copysign(ex + dx * (1 + (grow - 1) * t) - nearer * t, p.x), ez + dz * (1 + (grow - 1) * t); return Vector((x, p.y + deep(x, z) - deep(p.x, p.z), z))
+        x, z = math.copysign(ex + dx * (1 + (wide - 1) * t) - nearer * t, p.x), ez + dz * (1 + (tall - 1) * t); return Vector((x, p.y + deep(x, z) - deep(p.x, p.z), z))
     for k in keys:
-        for q in k.data: q.co = back @ moved(m @ q.co)
+        for i, q in enumerate(k.data): q.co = back @ moved(m @ q.co, tall if i in iris else grow)
     for v, q in zip(face.data.vertices, keys[0].data): v.co = q.co
     print("EYES at %.4f %.4f from %d places of skin" % (ex, ez, len(near)))
 def short_chin(up=.0085, back_=.0050):

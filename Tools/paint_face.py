@@ -17,7 +17,7 @@ def shadow(ink): ink.polygon([(x * k, y * k) for x, y in ((492, 660), (511, 666)
 LOOK = {"red": dict(mouth=((450, 776), (511, 776), (574, 776)), line=(112, 44, 52), lip=8), "celeste": dict(mouth=((446, 775), (511, 777), (578, 775)), line=(150, 62, 74), lip=9), "lielle": dict(mouth=((448, 775), (511, 777), (576, 775)), line=(134, 74, 96), lip=8),
         "eva": dict(mouth=((456, 776), (511, 776), (566, 776)), line=(124, 56, 60), lip=8), "mor": dict(mouth=((446, 775), (511, 778), (578, 775)), line=(140, 76, 100), lip=8), "nashira": dict(mouth=((450, 775), (511, 777), (574, 775)), line=(136, 62, 84), lip=8)}[who]      # along the edges of the lips (height 776 in the picture); the smile of Celeste is in the shape of her mouth
 lay(layer(shadow) * .55, (220, 174, 166))    # shadow under the tip of the nose, in the shade of the skin
-if who != "red":                              # a light blush under the eyes
+if who not in ("red", "eva", "mor"):          # a light blush under the eyes; not the sisters, it made them look like children (design lead, 29 December 2026)
     x, y = np.meshgrid(np.arange(p.shape[1]), np.arange(p.shape[0]))
     for cx in (322, 702): lay((.24 * np.exp(-(((x - cx) / 66.) ** 2 + ((y - 640) / 34.) ** 2)))[..., None], (246, 146, 146))
 def lines(ink):
