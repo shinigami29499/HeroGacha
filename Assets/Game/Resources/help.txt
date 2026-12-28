@@ -145,7 +145,8 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 ## Warrior | warrior
 ^ job:Warrior
 = Fights up close and protects those who fight from afar.
-- [on:Attacks first:] whoever is on a ranged ally, then assassins
+- [on:Attacks first:] whoever is on a ranged ally, then the nearest
+- [on:Assassins:] within [n:@guards m] count [n:@nearer m] nearer
 ! Keep a warrior near your support.
 ### Lin
 - [on:Own:] gets faster and stronger with every hit
@@ -153,7 +154,7 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 ## Support | support
 ^ job:Healer
 = Fights from afar, keeps the team alive and protected.
-- [on:Attacks:] an enemy within reach
+- [on:Attacks:] the nearest enemy
 - [on:Forced close:] only weak blows, 33% of the damage
 ! Get an enemy off your support quickly.
 ### Celestia
@@ -162,19 +163,23 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 ## Assassin | assassin
 ^ job:Assassin
 = An enemy that goes for your ranged and support heroes.
-- [on:Attacks first:] long range, then the least health
+- [on:Attacks first:] long range, then med range, then melee
+- [on:Among them:] the least health
+- [on:Knights:] only when nobody else is left
 - [on:From:] round 3
 ! Keep a warrior close to stop its dash.
 
 ## Thrower | ranger
 ^ job:Ranger
 = An enemy that throws stars from afar.
+- [on:Attacks first:] assassins, then the least health
 - [on:From:] round 2
 ! Walk Lin up to it.
 
 ## Enemy knight | knight
 ^ job:Knight
 = An enemy that stands in front and lasts longer.
+- [on:Attacks:] the nearest enemy
 - [on:From:] round 3
 - [on:Ranged heroes:] must shoot it while nobody else fights it
 ! Put a warrior on it, then your support is free.
@@ -501,15 +506,45 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 - [on:Ranged, support:] an enemy within range, or locked
 - [on:Out of it:] everybody moves faster
 
+## Threat | supporter
+= The higher it is, the sooner a fighter is chosen.
+- [on:In a lock:] the highest threat is the target
+- [on:Equal choice:] the higher threat first
+- [on:Raised:] up to [n:@mostraised] more, only for a while
+- [on:Raised one:] before its own class, never before a higher one
+- [on:Now:] no skill raises it, only the playground shows it
+### Lin | Warrior
+- [on:Threat:] [n:@threat]
+### Celestia | Healer
+- [on:Threat:] [n:@threat]
+### Enemy knight | Knight
+- [on:Threat:] [n:@threat], the highest
+### Assassin | Assassin
+- [on:Threat:] [n:@threat]
+### Thrower | Ranger
+- [on:Threat:] [n:@threat]
+
+## Search range | mage
+= A fighter chooses its target inside this distance.
+- [on:Searches:] only out of combat
+- [on:Nobody inside:] the nearest enemy
+- [on:Ranged, support:] in combat keep a target inside it
+### Lin | Warrior
+- [on:Range:] [n:@search m]
+### Celestia | Healer
+- [on:Range:] [n:@search m]
+### Enemy knight | Knight
+- [on:Range:] [n:@search m]
+### Assassin
+- [on:Range:] no limit
+### Thrower | Ranger
+- [on:Range:] [n:@search m]
+
 ## Target | range
 = The one enemy a fighter goes for.
-- [on:Knight nearby:] comes first, except for assassins
-### Warrior
-- [on:First:] whoever is on a ranged ally, then assassins
-### Assassin
-- [on:First:] long range, then med range, the least health
-### Support
-- [on:First:] an enemy within reach
+- [on:Knight in search range:] comes first, except for assassins
+- [on:Then:] the rule of the class, see Classes
+- [on:Stays:] until another one is clearly better
 
 ## Lock | reach
 = A melee fighter holds its target up close.
@@ -519,7 +554,7 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 
 ## Locked | lock
 = Held by an enemy up close.
-- [on:Then:] the target is one of those in the lock
+- [on:Then:] the highest threat in the lock is the target
 - [on:Ranged:] forced close, only weak blows by hand
 
 ## Duel | taunt
@@ -594,6 +629,7 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 - [on:Defense:] [block:block], [evade:evade] and counters
 - [on:Movement:] walk, run and dash
 - [on:Poses:] hits, reactions and states
+- [on:Threat:] last in Poses, Lin turns to raised threat
 ### Dummies, at the top
 - [on:1, 3, 8:] number of dummies
 - [on:Stand still, Fight back:] what the dummies do
