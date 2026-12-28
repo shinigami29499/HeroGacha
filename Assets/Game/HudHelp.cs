@@ -85,10 +85,11 @@ public partial class Hud
     /// <summary>Only for checks: how many points of the screen one unit of the pages has.</summary>
     public static float Unit => one.pages.GetComponent<Canvas>().scaleFactor;
     /// <summary>Only for checks: every place of the help book that can be touched now, with what of its area is in sight.</summary>
-    public static List<(string name, Rect seen)> HelpTaps()
+    public static List<(string name, Rect seen)> HelpTaps() => Taps(one.help);
+    static List<(string name, Rect seen)> Taps(RectTransform page)
     {
-        var all = new List<(string, Rect)>(); if (!one.help) return all;
-        foreach (var tap in one.help.GetComponentsInChildren<Tap>())
+        var all = new List<(string, Rect)>(); if (!page) return all;
+        foreach (var tap in page.GetComponentsInChildren<Tap>())
         {
             string name = null; foreach (var p in one.places) if (p.Value && p.Key != "back" && (p.Value == tap.transform || p.Value == tap.transform.parent && name == null)) name = p.Key;          // a button larger than its drawing has a place of its own
             var seen = Corners((RectTransform)tap.transform); var mask = tap.GetComponentInParent<RectMask2D>(); if (mask) { var v = Corners((RectTransform)mask.transform); seen = Rect.MinMaxRect(Mathf.Max(seen.xMin, v.xMin), Mathf.Max(seen.yMin, v.yMin), Mathf.Min(seen.xMax, v.xMax), Mathf.Min(seen.yMax, v.yMax)); }
@@ -165,13 +166,13 @@ public partial class Hud
             int k = i; bool chosen = i == at; var r = At(list, 0, i * RailStep, 390, RailStep); places[place + i] = r; var shape = At(r, 0, 4, 390, 116); Flat(shape, chosen ? color : Color.white).Capsule(58); if (!chosen) Flat(At(shape, 0, 0, 390, 116), Hair).Capsule(58).Line(1.5f);
             Word(At(shape, 0, 0, 390, 116), name(i), 32, chosen ? Color.white : Ink, TextAnchor.MiddleCenter, true, false); var tap = Flat(At(r, 0, 0, 390, RailStep), Clear); OnTap(tap, () => { if (k != at) pick(k); }); tap.GetComponent<Tap>().late = true;
         }
-        railUp = More(on, RailTop - 36, 1); railDown = More(on, RailTop + RailHigh + 4, -1); Railing();          // above and below the list, over no row
+        railUp = More(on, 195, RailTop - 36, 1); railDown = More(on, 195, RailTop + RailHigh + 4, -1); Railing();          // above and below the list, over no row
     }
 
     /// <summary>The sign that the list goes on: a small dark plate with an arrow head, up (1) or down (-1). A finger goes through it.</summary>
-    GameObject More(RectTransform on, float y, int way)
+    GameObject More(RectTransform on, float x, float y, int way)
     {
-        var r = At(on, 195, y, 100, 34); Flat(r, A(Ink, .9f)).Capsule(17); foreach (int side in new[] { -1, 1 }) { var bar = Box(r, Mid, side * 8, 0, 22, 6); bar.localRotation = Quaternion.Euler(0, 0, -side * way * 35); Flat(bar, Color.white).Round(3); }
+        var r = At(on, x, y, 100, 34); Flat(r, A(Ink, .9f)).Capsule(17); foreach (int side in new[] { -1, 1 }) { var bar = Box(r, Mid, side * 8, 0, 22, 6); bar.localRotation = Quaternion.Euler(0, 0, -side * way * 35); Flat(bar, Color.white).Round(3); }
         return r.gameObject;
     }
 
