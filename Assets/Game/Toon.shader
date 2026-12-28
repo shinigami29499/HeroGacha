@@ -258,7 +258,7 @@ Shader "Game/Toon"
         {
             // The body thrown flat onto the floor as one dark shape: it ties the figure to the ground.
             Name "Cast"
-            Tags { "LightMode"="FighterCast" }          // drawn after all outlines (Figures.cs)
+            Tags { "LightMode"="UniversalForwardOnly" }          // drawn after all outlines (Figures.cs)
             Cull Off ZWrite Off Blend DstColor Zero
             Stencil { Ref 16 ReadMask 16 WriteMask 16 Comp NotEqual Pass Replace }
             HLSLPROGRAM
