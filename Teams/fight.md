@@ -1,31 +1,31 @@
 # Fight team
 
-Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Last change: 28 December 2026, 22:26: **Celestia's cape, her smaller Sanctuary and the pushes after her vow are built, not seen in Unity yet.** The longer rows of finished work: `git show 963136c0:Teams/fight.md`; the history before that: `git show 1ccd934:Teams/fight.md`.
+Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Last change: 28 December 2026, 22:49: **Celestia's own body waits behind one switch, `Celeste.OwnBody`, off; `claude/owner-fixes` is READY.** The longer rows of finished work: `git show 963136c0:Teams/fight.md`; the history before that: `git show 1ccd934:Teams/fight.md`.
 
 - **Held by:** Claude Code session 13a8a54e-5fbc-413d-a5e3-23e4b0b92053 (branch `claude/fight-lead-3-bb67d8`), since 28 December 2026, 20:07, from orca_session_id:89cba57f-d86f-4a27-baac-6b48d1243251 (wrapped up on 28 December 2026).
 - **Area:** rules, skills, bodies and motion of the heroes, camera, playground, the systems behind the screens, their checks. **Since 28 December, evening, the VFX lead owns how fire, smoke, beam, crater and ground marks look and are built**; handover: `vfx-handover.md` in the shared notes folder of the sessions. Briefs of the main session: `D:/AnimeArt/HeroGacha/work/briefs/common.md` and `fight.md` (the first one is still right about limits)
-- **Running programs, monitors, workers:** none. The main folder was given back on `main`, without a lock of ours, Unity closed (28 December 2026, 21:43).
+- **Running programs, monitors, workers:** none. The main folder was given back on `main`, without a lock of ours, Unity open (28 December 2026, 22:49). Unity stays open at the end of a turn (owner).
 
 ## Start here
 
-**The corrections of 28 December (evening) are done and seen in Unity.** The owner had turned down Celestia's body and Lin's stance: "lin need posture fix. celestia is what the fuck bro?" They wait for the design lead's judgement of the films, then READY goes to the coordinator, who does not wait for the owner's yes any more.
+**Celestia's own body is kept out of the versions that go out** (coordinator, 28 December, 22:40). The owner had turned it down: "lin need posture fix. celestia is what the fuck bro?"; the reason written down was the staff leaving her hand, which is mended since. The owner has not said yes to it again. `Celeste.OwnBody` off: Lin's body in her colours (`HolyDress`), no staff, no walk-only, `Setup.Build` deletes `Assets/Generated/Resources/Celestia.prefab` so that nothing of the model is built in. On, only for looking: `live.sh healer`; off again: `live.sh dress`. The simulator tests both: `OWN=1` before the command; `staff` and `cape` always with her own body.
 
 | Branch | Holds |
 | --- | --- |
-| `claude/owner-fixes` (`3022137b`) | **goes out first:** the staff stays in Celestia's closed hand and falls with her, Lin's guard at the face like the owner's picture, rays instead of chevron arrows in the ground marks, dark outlines and hard colour steps on the crater, the new heal beam. **Without** the soft fire, which the owner turned down. After the refresh her body has to be made with `live.sh healer` |
-| `claude/celestia-next` (`f7499dc2`, holds `claude/owner-fixes` and the UI writer's new line for the vow) | three wishes of the owner, passes in the simulator, **not seen in Unity**: the cape on her shoulders swings, Sanctuary as small as Lin's dome, Unbroken Vow with a jump to a safe place and three pushes. Numbers: `Design/celeste/CELESTE.md`, constants in `Celeste.cs`. Goes out after `claude/owner-fixes` |
-| `claude/next-join` (`f29ec660`: also `main` 1.22, the new screens, the boards for the playground's list, the orange button sizes (`claude/interface-buttons-join`), `claude/celestia-next` and the grey body `Assets/Base`) | everything above plus the saved progress plus the playground and the home screens of the interface lead. Compiles, passes in the simulator, not run in Unity. The interface lead writes the new screens on it |
+| `claude/owner-fixes` (`90556965`) | **READY, for the version after 1.23:** Lin's guard at the face like the owner's picture, rays instead of chevron arrows in the ground marks, dark outlines and hard colour steps on the crater, the new heal beam; Celestia in the old body. `main` at `bcb11a73` is in it. `lin`, `celeste`, `playground` in Unity without a WRONG |
+| `claude/celestia-next` (`09b2c058`, holds `claude/owner-fixes`) | Sanctuary as small as Lin's dome, Unbroken Vow with a jump to a safe place and three pushes, the UI writer's line for it: filmed, `celeste` without a WRONG. Behind the switch: the cape that swings and the design lead's new export (staff head larger, cape with two rows), not seen in Unity. The VFX lead still draws `Holy.Pulse` and `Holy.Blink` |
+| `claude/next-join` (`283e54e9`: also `main` 1.22, the new screens, the boards for the playground's list, the orange button sizes (`claude/interface-buttons-join`), `claude/celestia-next` and the grey body `Assets/Base`) | everything above plus the saved progress plus the playground and the home screens of the interface lead. Compiles, passes in the simulator, not run in Unity. The interface lead writes the new screens on it |
 | `claude/progress-checked` (`ca29cfd3`) | saved progress, coins, levels, draws, chapters, missions, mail, shop, daily gift; checked by a second worker, who found and fixed seven faults. How to use it: `progress-contract-answer.md` in the shared notes folder of the sessions |
 | `claude/fight-lead-3-bb67d8` | this note and the helper scripts, nothing of the game |
 
 Next steps, in this order:
 
-1. **One short film of Lin's guard, then READY for `claude/owner-fixes`.** The design lead approved all of it (28 December, 22:07) but wanted the near fist forward, off her mouth. That is done and measured in the simulator, not seen in Unity. It joins `main` 1.22 without a conflict.
-2. `claude/celestia-next` in Unity (after the release lead and the interface lead): refresh, `live.sh healer`, films of the cape while she walks, turns, stops and casts, to both sides, of the vow and of Sanctuary; parts `celeste, areas, playground, daze, reactions, skills of a hero, buttons and menus`. Then the UI writer gets the numbers for the new tooltips of Sanctuary and Unbroken Vow.
-3. **A new export of Celestia** from the design lead (asked 28 December, 21:55): cape with 2 rows of bones (now 1; with 3 it folds on itself), a staff head about 1.3 times as big. The head cannot be scaled alone in the game, the whole staff hangs on one bone. With it `OffHead` (now .272) and `HeadAt` (.51) in `HealerBody.cs` and the same two in `Tools/play_moves.py` must grow, for 1.3 to about .301 and .539; then `staff` and `celeste` again.
-4. The grey body in Unity: on `claude/next-join` refresh, `live.sh common`, film it in the playground, commit the meta files of `Assets/Base`. With the new export of Celestia also look at her raised sleeve in "third light" at .70 and .75: a long cone that swallows the hand (design lead).
+1. **Unity turn for `claude/celestia-next`:** the parts `areas, playground, daze, reactions, skills of a hero, buttons and menus` with the switch off. Then READY, best with the VFX lead's look of the pushes and the jump.
+2. In the same turn her own body, for the owner to judge again: `live.sh healer`, films of the staff head, of the cape while she walks, turns, stops, casts and is launched (simulator: 2 cm into an arm), of the raised sleeve in "third light" at .70 and .75; then `celeste` and `live.sh dress`.
+3. After `make_celeste.py` always `paint_eyes.py`, then `paint_face.py celeste`, or her face loses blush, nose and mouth (design lead).
+4. The grey body in Unity: on `claude/next-join` `live.sh common` (the interface lead may do it in their turn), film it in the playground, commit the meta files of `Assets/Base`.
 5. `claude/next-join` in Unity: `progress`, `playground`, `buttons and menus`, then all of `touch`. On a phone first of all a fresh install: is a new save written?
-6. **The playground as a list** (the owner said yes on 28 December, through the coordinator). Our part is done in `Playground.cs`: `Act.tab`, Idle and Defeated for both heroes, Lin's headings (`f29ec660`; simulator only). The interface lead writes `HudPlay.cs`, `Hud.PlayTab` and the presses in `BookCheck.cs`; until then the old screen mixes Actions and Poses on Celestia's board. Then the part `playground` in Unity. The UI writer was told that the lines of Attack 1 (two punches, a kick) and Attack 2 (a punch, two kicks) do not match.
+6. The playground as a list is built (`HudPlay.cs`, interface lead) and waits for the interface lead's Unity turn. While the switch is off, Celestia's board leaves out "Staff push" and "Walk".
 
 ### `claude/celestia-next`, what was found (28 December, 22:05)
 
@@ -41,7 +41,7 @@ Next steps, in this order:
 - **Cost**, `perf fight`, one run: main thread 9.49 ms, GPU 2.16 ms, 473 draw calls (`main`: 8.67, 1.93, 483). Not the same fight, so this only says that nothing stands out.
 - **Not run:** the full `touch`, a build, a phone.
 - **Open:** her robe swings up for a moment when she turns round quickly (design lead's list of sleeve and staff physics). Lin's arms swing in walk and run, as the owner asked earlier; the guard is for standing and between blows.
-- **Pictures and clips:** `D:/AnimeArt/HeroGacha/work/owner-fixes-2026-12-28/show` and `films`.
+- **Pictures and clips:** `D:/AnimeArt/HeroGacha/work/owner-fixes-2026-12-28/show` and `films`; of the turn at 22:37 `guard-4`, `old-body`, `vow`, `check-switch-off.txt`, `check-vow.txt`.
 
 Known, not ours alone: `MissingReferenceException` in `Ranked.Help` (`Ranked.cs:169`, from `Targets.cs:73`) once on `main`, cause not proven.
 
