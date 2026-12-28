@@ -91,7 +91,7 @@ public class Runner
         if (walks)
         {
             // Highest over the standing leg, lowest while both feet stand; upright, the arms hang and swing a little.
-            p.hip = new Vector2(.01f, Mathf.Lerp(HipWalk, HipFast, Mathf.InverseLerp(Pace.WalkLow, Pace.WalkFast, pace)) + .016f * Mathf.Cos((mine - hold / 2) * 4 * Mathf.PI)); p.pelvis = Mathf.Lerp(2.5f, 4, Mathf.InverseLerp(Pace.WalkLow, Pace.WalkFast, pace)); p.chest = p.pelvis + 1.5f; p.turn = 6 * swing; p.twist = -5 * later + glance * (east ? .2f : -.2f);
+            p.hip = new Vector2(.01f, Mathf.Lerp(HipWalk, HipFast, Mathf.InverseLerp(Pace.WalkLow, Pace.WalkFast, pace)) + .016f * Mathf.Cos((mine - hold / 2) * 4 * Mathf.PI)); p.chest = Mathf.Lerp(3, 7, Mathf.InverseLerp(Pace.WalkLow, Pace.WalkFast, pace)); p.pelvis = p.chest - 1; p.turn = 6 * swing; p.twist = -5 * later + glance * (east ? .2f : -.2f);
         }
         if (played)
         {
@@ -107,10 +107,11 @@ public class Runner
         }
 
         // Elbows at right angles and close to the body, the hand comes up to the chest in front and to the hip behind.
-        float wide = walks ? 20 : Mathf.Lerp(16, 46, force), bend = walks ? 38 : 94;
+        float wide = walks ? Walked(14, 16, 20) : Mathf.Lerp(16, 46, force), bend = walks ? Walked(20, 35, 60) : 94, middle = walks ? -7 : -17;          // a walking arm hangs nearly straight and swings about evenly around that, the faster the more bent (Design/MOTION.md); a running one reaches farther back
+        float Walked(float low, float medium, float fast) => pace < Pace.WalkMedium ? Mathf.Lerp(low, medium, Mathf.InverseLerp(Pace.WalkLow, Pace.WalkMedium, pace)) : Mathf.Lerp(medium, fast, Mathf.InverseLerp(Pace.WalkMedium, Pace.WalkFast, pace));
         void Arm(float s, float inward, out Vector3 hand, out Vector3 elbow)
         {
-            float a = (-17 + wide * s) * Mathf.Deg2Rad, b = a + (bend + 4 * s) * Mathf.Deg2Rad; var upper = new Vector3(Mathf.Sin(a), -Mathf.Cos(a), 0); hand = (upper + new Vector3(Mathf.Sin(b), -Mathf.Cos(b), 0)) * .5f; hand.z = inward * (-.06f + .10f * Mathf.Max(0, s)); elbow = upper; elbow.z = -inward * .34f;
+            float a = (middle + wide * s) * Mathf.Deg2Rad, b = a + (bend + 4 * s) * Mathf.Deg2Rad; var upper = new Vector3(Mathf.Sin(a), -Mathf.Cos(a), 0); hand = (upper + new Vector3(Mathf.Sin(b), -Mathf.Cos(b), 0)) * .5f; hand.z = inward * (-.06f + .10f * Mathf.Max(0, s)); elbow = upper; elbow.z = -inward * .34f;
         }
         Arm(-later, 1, out p.lead, out p.leadElbow); Arm(later, -1, out p.rear, out p.rearElbow);
         return Out(p);

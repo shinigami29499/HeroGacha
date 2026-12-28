@@ -11,7 +11,7 @@ public static class RunCheck
     static readonly WaitForEndOfFrame End = new();          // only then body and legs belong to the same picture
     static string Say(bool ok) => ok ? "ok" : "WRONG"; static Vector3 Flat(Vector3 v) { v.y = 0; return v; } static bool Blocks(Fighter f) => f is Ranked { Covered: true };
 
-    class Seen { public int pictures; public readonly float[] low = { 99, 99, 99, 99, 99 }, high = { -99, -99, -99, -99, -99 }; public float fold, side, slide, hipLow = 99, hipHigh = -99, seconds, way, stood, first, last; public int steps; public string low_, slid; public bool walks, blocks; }
+    class Seen { public int pictures; public readonly float[] low = { 99, 99, 99, 99, 99 }, high = { -99, -99, -99, -99, -99 }; public float fold, side, slide, hipLow = 99, hipHigh = -99, seconds, way, stood, first, last; public int steps; public string low_, slid; public bool walks, blocks, mixed; }          // mixed: many fighters at different speeds, whose hips are not equally high
     class Last { public float runs; public readonly bool[] stood = new bool[2]; public Vector3 at; public readonly Vector3[] foot = new Vector3[2], spot = new Vector3[2]; }
 
     /// <summary>Looks at one fighter for one picture. Only after a third of a second of running, not right after a blow, which jerks chest and head, and not over a hole in the floor, where knees and feet follow the ground.</summary>
@@ -39,7 +39,7 @@ public static class RunCheck
             held = s.low[3] > (s.walks ? -11 : -8) && s.high[3] < 10; for (int i = 0; i < 3; i++) held &= s.low[i] > 1.5f && s.high[i] < 13;          // the neck goes with the head, which looks ahead and not at the floor. A walker holds the chest nearly upright, so her neck bends a little further back to keep the head level.
             rest = s.low[4] > -7 && s.high[4] < 9;
         }
-        return $"{s.pictures} pictures, degrees ahead: {all} {Say(held && rest)}, pelvis against back at most {s.fold:0.0} {Say(s.fold < most)}, to the side {s.side:0.0} {Say(s.side < 6)}, hips {s.hipLow:0.00} to {s.hipHigh:0.00} legs high {Say(s.hipLow > 1.02f && s.hipHigh - s.hipLow < .10f)}{(s.low_ == null ? "" : $" ({s.low_})")}, standing foot slides {s.slide * 100:0.0} cm in 1/60 s {Say(s.slide < .03f)}{(s.slid == null ? "" : $" ({s.slid})")}";
+        return $"{s.pictures} pictures, degrees ahead: {all} {Say(held && rest)}, pelvis against back at most {s.fold:0.0} {Say(s.fold < most)}, to the side {s.side:0.0} {Say(s.side < 6)}, hips {s.hipLow:0.00} to {s.hipHigh:0.00} legs high {Say(s.hipLow > 1.02f && s.hipHigh - s.hipLow < (s.mixed ? .12f : .10f))}{(s.low_ == null ? "" : $" ({s.low_})")}, standing foot slides {s.slide * 100:0.0} cm in 1/60 s {Say(s.slide < .03f)}{(s.slid == null ? "" : $" ({s.slid})")}";
     }
 
     static readonly Dictionary<string, Seen> met = new(); static readonly Dictionary<Fighter, Last> lasts = new(); static bool led;
@@ -53,7 +53,7 @@ public static class RunCheck
             foreach (var f in Fighter.All)
             {
                 if (f is not Ranked r || !Judged.It(r) || led && f == Hero.One) continue; if (!lasts.TryGetValue(f, out var l)) lasts[f] = l = new Last();
-                string who = Blocks(f) ? "knights with the shield up" : f is Foe ? "enemies" : r.Class == Job.Warrior ? "Lin" : r.Class == Job.Healer ? "the healer" : "the other heroes"; if (!met.TryGetValue(who, out var s)) met[who] = s = new Seen { blocks = Blocks(f) }; Look(f, s, l);
+                string who = Blocks(f) ? "knights with the shield up" : f is Foe ? "enemies" : r.Class == Job.Warrior ? "Lin" : r.Class == Job.Healer ? "the healer" : "the other heroes"; if (!met.TryGetValue(who, out var s)) met[who] = s = new Seen { blocks = Blocks(f), mixed = true }; Look(f, s, l);
             }
         }
     }
