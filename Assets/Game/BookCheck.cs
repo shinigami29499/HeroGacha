@@ -242,21 +242,18 @@ public static class BookCheck
         foreach (var job in new[] { Job.Warrior, Job.Healer })
         {
             yield return There(Playground.Who); if (Playground.Who != job) { touch("play" + job); yield return There(job); }
-            var list = Playground.Actions(job); var skills = list.FindAll(a => a.group == Playground.Group.Skills && !a.inside); var tabs = new[] { "Actions", "Defense", "Movement", "Poses" };
+            var list = Playground.Actions(job); var skills = list.FindAll(a => a.group == Playground.Group.Skills);
             IEnumerator Free() { yield return Until(() => skills[0].can(), 25); }
             log.WriteLine($"playground screen, {job}: page {Hud.Page} {Say(Hud.Page == "play" && Playground.Who == job)}");
             // The numbers of dummies, first standing still from their places, then fighting back.
             foreach (string many in new[] { "One", "Three", "Eight" }) { Press("act:" + many); yield return Sight(job, many + ", stand still"); }
             Press("act:Fight back"); foreach (string many in new[] { "Eight", "Three", "One" }) { Press("act:" + many); yield return Sight(job, many + ", fight back"); }
             Press("act:Stand still"); yield return Frames(20);
-            // The tabs as they are now, later once more with the row of a skill above them.
-            foreach (string tab in tabs) { Press("tab:" + tab); yield return Look(job, tab); Hud.Scroll("playbody", 1); yield return Look(job, tab + "-end"); }
-            Press("tab:Actions"); yield return Frames(5); yield return Free(); string first = list.Find(a => a.group == Playground.Group.Actions).name; s = Press("act:" + first); yield return null; log.WriteLine($"playground screen, {job}, tap on {first}, {s}: it runs {Say(Playground.Busy)}");
-            foreach (var skill in skills) { yield return Free(); s = Press("act:" + skill.name); yield return null; bool runs = Playground.Busy; yield return Frames(5); log.WriteLine($"playground screen, {job}, {s}: it runs, its row opens {Say(runs && Hud.Area("act:" + skill.name + ", once").width > 0)}"); yield return Look(job, "row-" + skill.name.Replace(' ', '-')); }
-            foreach (string tab in tabs) { Press("tab:" + tab); yield return Look(job, "row-" + tab); }
-            Press("tab:Defense"); yield return Frames(5); foreach (var parent in list.FindAll(a => a.more != null && a.group == Playground.Group.Defense)) { s = Press("act:" + parent.name); yield return Look(job, parent.name); }
+            yield return Look(job, "moves"); Hud.Scroll("playbody", 1); yield return Look(job, "moves-end");
+            yield return Free(); string first = list.Find(a => a.group == Playground.Group.Moves).name; s = Press("act:" + first); yield return null; log.WriteLine($"playground screen, {job}, tap on {first}, {s}: it runs {Say(Playground.Busy)}");
+            foreach (var skill in skills) { yield return Free(); s = Press("act:" + skill.name); yield return null; log.WriteLine($"playground screen, {job}, {s}: it runs {Say(Playground.Busy)}"); }
             yield return Free(); s = Press("act:Three"); yield return Frames(20); log.WriteLine($"playground screen, {job}, {s}: {Foe.Left} dummies {Say(Foe.Left == 3)}"); Press("act:One"); yield return Frames(20);
-            Press("tab:Poses"); yield return Frames(5); yield return Free(); s = Press("act:Light hit"); yield return null; log.WriteLine($"playground screen, {job}, tap on Light hit, {s}: it runs {Say(Playground.Busy)}");
+            yield return Free(); s = Press("act:Light hit"); yield return null; log.WriteLine($"playground screen, {job}, tap on Light hit, {s}: it runs {Say(Playground.Busy)}");
             s = Press("playslow"); yield return null; float slow = Playground.Speed; Press("playslow"); Press("playslow"); yield return null; log.WriteLine($"playground screen, {job}, {s}: speed {slow}, after two more {Playground.Speed} {Say(slow < .9f && Playground.Speed > .9f)}");
         }
         s = touch("playback"); yield return Until(() => !Playground.On && Hero.Team.Count == 5 && Arena.Round >= round, 10); yield return Until(() => !Hud.Fading, 5); for (int i = 0; i < 30; i++) yield return null;          // the round counts up a moment after the new start

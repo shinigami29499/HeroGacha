@@ -13,7 +13,7 @@ public partial class Hud
     /// <summary>A button that follows the game: orange while it is chosen, flat and grey while it cannot be used (every action waits until the one before is over). live: 1 usable, 0 not, and the way between.</summary>
     class Lamp { public Slab plate, shade, picture; public Text word; public CanvasGroup fade; public Func<bool> on, can; public Func<string> says; public float live = 1; }
     // What is shown of the panel. It stays as it is when the scene starts again.
-    static Playground.Group playTab = Playground.Group.Actions; static string playSkill, playDefense;
+    static Playground.Group playTab = Playground.Group.Moves; static string playSkill, playDefense;
     ScrollRect playList; Playground.Group playListOf;
     RectTransform playSide, playBody; readonly Dictionary<string, Slab> playFrames = new(); readonly List<float> playRows = new(); List<Playground.Act> playAll; int playFixed;          // playFixed: the lamps that are not part of the tabs
 
@@ -39,7 +39,7 @@ public partial class Hud
         var sheet = Flat(At(side, 0, 0, PanelW, PanelH), A(Paper, .96f)).Round(14); sheet.raycastTarget = true;          // a finger on the panel moves neither the hero nor the camera
         Flat(At(side, Margin, 8, Across, 54), Ink).Round(10); Word(At(side, 36, 8, Across - 48, 54), k.hero + "  ·  " + k.Name, 32, Color.white, thick: true, dark: false);
         // The skills, always in sight.
-        var skills = playAll.FindAll(a => a.group == Playground.Group.Skills && !a.inside);
+        var skills = playAll.FindAll(a => a.group == Playground.Group.Skills);
         for (int i = 0; i < skills.Count && i < 4; i++)
         {
             var a = skills[i]; var cell = At(side, Margin + i * Finger, SkillsY, Finger, Finger); places["act:" + a.name] = cell; var r = At(cell, 22, 8, 100, 100);
@@ -63,50 +63,16 @@ public partial class Hud
         float off = playList && playListOf == playTab ? playList.content.anchoredPosition.y : 0; playListOf = playTab;          // the list keeps its place when a button is pressed
         if (playBody) { playBody.gameObject.SetActive(false); Destroy(playBody.gameObject); }
         lamps.RemoveRange(playFixed, lamps.Count - playFixed);
-        foreach (var a in playAll) if (a.group != Playground.Group.Dummies && !(a.group == Playground.Group.Skills && !a.inside)) places.Remove("act:" + a.name);
+        foreach (var a in playAll) if (a.group == Playground.Group.Moves) places.Remove("act:" + a.name);
         var body = playBody = At(playSide, 0, 0, PanelW, FootY); float y = SkillsY + Finger;
-        var skill = playAll.Find(a => a.group == Playground.Group.Skills && !a.inside && a.name == playSkill);
-        foreach (var f in playFrames) f.Value.enabled = skill != null && f.Key == skill.name;
-        if (skill?.more != null)
-        {
-            int at = playAll.FindAll(a => a.group == Playground.Group.Skills && !a.inside).IndexOf(skill);
-            Open(body, Margin, y + 4, Across, Finger - 8, Margin + (at + .5f) * Finger); Row(body, skill.more, Margin, y, skill.more.Count, false); y += Finger;
-        }
-        // The tabs, with their signs.
-        var tabs = new[] { (Playground.Group.Actions, "fist"), (Playground.Group.Defense, "guard"), (Playground.Group.Movement, ""), (Playground.Group.Poses, "heroes") };
-        for (int i = 0; i < tabs.Length; i++)
-        {
-            var (group, sign) = tabs[i]; bool on = group == playTab; var cell = At(body, Margin + i * Finger, y, Finger, Finger); places["tab:" + group] = cell; Color ink = on ? Color.white : Ink;
-            var r = At(cell, 5, 22, 134, 100); Flat(r, on ? Ink : Color.white).Cut(12); if (!on) Flat(At(r, 0, 0, 134, 100), Hair).Cut(12).Line(1.5f); else Flat(At(r, 19, 94, 96, 4), Fire);
-            if (sign != "") Sign(At(r, 50, 17, 34, 34), sign, ink); else Boot(At(r, 51, 21, 32, 26), ink);
-            Word(At(r, 0, 60, 134, 30), group.ToString(), 23, ink, TextAnchor.MiddleCenter, true, false); var g = group; OnTap(Flat(At(cell, 0, 0, Finger, Finger), Clear), () => { playTab = g; Body(); });
-        }
-        y += Finger;
+        foreach (var f in playFrames) f.Value.enabled = f.Key == playSkill;
         // The list. No arrows (owner, 28 December 2026): a row that is half cut shows that there is more.
         float top = y, high = ListEnd - top; var view = At(body, Margin, top, Across, high); Flat(view, Clear).raycastTarget = true; view.gameObject.AddComponent<RectMask2D>(); places["playbody"] = view;
         var list = At(view, 0, 0, Across, high); playList = view.gameObject.AddComponent<ScrollRect>(); playList.content = list; playList.viewport = view; playList.horizontal = false; playList.scrollSensitivity = 40; playList.movementType = ScrollRect.MovementType.Clamped;
-        var these = playAll.FindAll(a => a.group == playTab && !a.inside); float end = 0; playRows.Clear();
-        switch (playTab)
+        var these = playAll.FindAll(a => a.group == playTab); float end = 0; playRows.Clear();
+        for (int first = 0; first < these.Count;)
         {
-            case Playground.Group.Actions:
-                for (int first = 0; first < these.Count;)
-                {
-                    var under = these.FindAll(a => a.head == these[first].head); Head(list, end, under[0].head); end = Row(list, under, 0, end + 36, under.Count, true); first += under.Count;
-                }
-                break;
-            case Playground.Group.Defense:
-                var open = these.Find(a => a.name == playDefense && a.more != null);
-                for (int i = 0; i < these.Count; i++)
-                {
-                    var a = these[i]; float w = Across / 2; var run = a.more == null ? a.run : () => { playDefense = a.name; Body(); };
-                    if (a.Built) Key(list, i * w, 0, w, Finger, a.Label, "act:" + a.name, run, () => playDefense == a.name && a.more != null, a.can, late: true); else Unbuilt(list, i * w, 0, w, Finger, a);
-                }
-                end = Finger;
-                if (these.Count == 0) Word(At(list, 8, 30, Across - 16, 40), Kit.Of(Playground.Who).hero + " has no block and no evade.", 25, Lead, TextAnchor.MiddleCenter, dark: false);
-                if (open != null) { int rows = (open.more.Count + 1) / 2; Open(list, 0, end - 4, Across, rows * Finger - 32, (these.IndexOf(open) + .5f) * Across / 2); end = Row(list, open.more, 0, end, 2, true); }
-                break;
-            case Playground.Group.Movement: end = Row(list, these, 0, 0, 1, true); break;
-            case Playground.Group.Poses: end = Row(list, these, 0, 0, 3, true); break;
+            var under = these.FindAll(a => a.head == these[first].head); Head(list, end, under[0].head); end = Row(list, under, 0, end + 36, under.Count, true); first += under.Count;
         }
         // Where the list goes on, the window ends in the middle of the buttons of a row, wherever the rows lie.
         if (end > high) { float cut = 0; foreach (float row in playRows) if (row + ListPad + 40 <= high) cut = Mathf.Max(cut, row + ListPad + 40); if (cut > 0) view.sizeDelta = new Vector2(Across, high = cut); }
@@ -126,17 +92,11 @@ public partial class Hud
         for (int i = 0; i < these.Count; i++)
         {
             var a = these[i]; float left = x + i % across * w, top = y + i / across * Finger; if (late && i % across == 0) playRows.Add(top);
-            if (a.Built) Key(on, left, top, w, Finger, a.Label, "act:" + a.name, a.run, a.on, a.can, late: late); else Unbuilt(on, left, top, w, Finger, a);
+            Key(on, left, top, w, Finger, a.Label, "act:" + a.name, a.run, a.on, a.can, late: late);
         }
         return y + (these.Count + across - 1) / across * Finger;
     }
     void Head(Transform on, float y, string text) { Word(At(on, 8, y, Across - 16, 34), text, 25, Ink, thick: true, dark: false); Flat(At(on, 8, y + 38, Across - 16, 2), Hair); Flat(At(on, 8, y + 36, 40, 6), Fire); }
-    /// <summary>A move that is still to be made: grey, and it says so.</summary>
-    void Unbuilt(Transform on, float x, float y, float w, float h, Playground.Act a)
-    {
-        var cell = At(on, x, y, w, h); places["act:" + a.name] = cell; float wide = w - 12, high = 80; var r = At(cell, 6, ListPad, wide, high); Flat(r, Plate).Capsule(high / 2); Flat(At(r, 0, 0, wide, high), Hair).Capsule(high / 2).Line(1.5f);
-        float top = high / 2 - 24; Word(At(r, 0, top, wide, 28), a.Label, (int)Mathf.Min(23, 23 * (wide - 20) / Wide(a.Label, 23)), Lead, TextAnchor.MiddleCenter, true, false); Word(At(r, 0, top + 29, wide, 20), "not built yet", 17, Lead, TextAnchor.MiddleCenter, dark: false);
-    }
     /// <summary>The sign of the movement tab: a boot and the air behind it.</summary>
     void Boot(RectTransform r, Color c)
     {
