@@ -23,7 +23,30 @@ State: study written; all 22 screens drawn and their paths sent to the coordinat
 - Lielle's picture shows on chapter 7; the release lead decides.
 - Fight picture: `D:/AnimeArt/HeroGacha/interface/ui3/pictures/fight-face-cards-unity.png`.
 
-**Next version:** `claude/interface-buttons-join` `317195a3`: playground list, skill page, saved progress, the face cards, and the fight lead's `283e54e9`, which switches Celestia's own body off (`Celeste.OwnBody`). Compiles, **never run in Unity**. In the next turn: "buttons and menus", "progress", "playground", "celeste", then `live.sh common`; never `live.sh healer`. By hand: the way back from the playground to the skill page.
+Lielle's picture on chapter 7 stays (coordinator). The release lead builds 1.23 from 23:19 on.
+
+### The version after 1.23: `claude/interface-buttons-join` `e9ec5d7a` (28 December 2026, 23:30)
+
+Compiles, main with 1.23 is joined in. **Nothing of it has run in Unity.** The release lead was asked for the window (after the build and the VFX lead) and writes when it is ours. Do not take the lock before that.
+
+The coordinator's order (the owner is away, nothing waits for them): the CZN hero page sets the look; hero page first, then story scene, home, team, chapters, result, pause, the rest of the fight. No waiting for more CZN pictures. Each screen as a picture beside the old one, READY when it has run and passed.
+
+| Written | Where | Look at in the run |
+| --- | --- | --- |
+| Story scenes before and after a chapter's fight | `HudScene.cs`, words `Resources/scenes.txt`, figures `Cards/<hero>/stand.png` (`Tools/stand.py`) | tap, whole line, Skip, Lielle in front from chapter 7, the way into the fight and to the result |
+| Hero page with the cut-out hero, numbers, five skills | `Book()` and `Staged()` in `HudBook.cs` | text sizes, the names under the skills, story tab |
+| Home and result on the same stage | `HudHome.cs`, `HudResult.cs` | the tiles over Lin's cape, narrow glass |
+| Eight hints | `HudTips.cs` (place and moment: `Design/HINTS.md`) | place of the note, frame, that it goes with a tap |
+| Round line of a story fight, AUTO, the writer's new words | `Hud.cs`, `HudTeam.cs` | three points in chapter 1, five later |
+| Playground list, skill page, saved progress | as before | the way back from the playground to the skill page, by hand |
+
+Press and hold on a word of the hero page is gone: the skill page explains every marked word. Hold in the fight stays.
+
+**Google's star stays** in every picture (`ASSETS.md`): never cut a figure off above it or paint it out.
+
+Parts to run: "buttons and menus", "bottom row", "columns", "progress", "playground", "camera drag", then `live.sh common`; never `live.sh healer`. The help card "Round" is the fullest one, look whether it fits.
+
+Open: calls in the fight (`voices.txt`) need a trigger from the fight lead; names of the giants in chapters 4 and 8 over the health bar; "Skip" waits for the UI writer's word; then team, chapters, pause and the rest of the fight in the new look.
 
 ### Then: CZN screen by screen (28 December 2026, night)
 
