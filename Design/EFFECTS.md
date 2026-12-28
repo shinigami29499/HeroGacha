@@ -11,9 +11,10 @@ Set by the VFX lead on 28 December 2026, on the owner's order for better effects
 5. **Quick start, soft end.** Full size within about 0.1 s, then it lets go. Nothing stands still and nothing repeats in a way the eye can catch.
 6. **The body stays free.** Face, hands and health bar of everybody can be seen. What stands in front of a body is low or clear.
 7. **It is as large as what it does.** A push of 1.4 m is not drawn 2.3 m wide. The reach is shown by the ground mark, once.
-8. **Colour says who:** fire orange to deep red is Lin, holy gold with white is Celestia, cold blue is the enemy, green is only the number and bar of a heal.
+8. **Colour says who:** fire orange to deep red is Lin, holy gold with white is Celestia, cold blue is the enemy, green is only the number and bar of a heal. **Magenta is only the heavy attack that has to be broken**, and nothing else.
 9. **No chevron arrows, ever.** No flower in a heal.
 10. **Cheap on the phone.** One draw for each family of effects, small squares close round the shape, no large soft veils. Brightness of the picture changes by at most 8 % from one picture to the next. A new version may not cost more than the one it replaces.
+11. **A calm picture** (outside review, 28 December 2026). At most 3 words and 8 numbers at once. What the heroes do who do not lead is drawn smaller. From 0.6 s after a slam only the dragon may still stand before a body; the rest lies on the ground.
 
 ## Where each effect stands, from worst to best
 
@@ -33,3 +34,5 @@ Judged on films from the game of 28 December 2026 (`D:\AnimeArt\HeroGacha\work\v
 | 10 | Lin's dome and its burst | good shape; edge flames to be compared with the new fire | look at in the next Unity turn |
 | 11 | Stars over a stunned head, dust | clear and small | keep |
 | 12 | Crater stone, Lin's dragon | the measure for the rest | keep |
+| new | Heavy attack: ring and break (1.25) | was not there | new, ring and falling plate seen in the preview, star and splinters not yet; rule from the fight lead |
+| new | Lin's recovery after her dome | neon green ribbons and crosses, the colour of nobody | warm fire bands and sparks, not seen yet |
