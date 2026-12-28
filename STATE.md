@@ -26,6 +26,12 @@ The owner is away, wants the whole game far better (speed, gameplay, mechanics, 
 
 **Animated cards, 23:30:** Lin's clip is good (10 credits, 240 left), Celestia and Lielle follow. **Saving from Flow does not work through Claude:** the click is taken, no file arrives (design lead four tries, coordinator one). The owner has to save the clips and the two still pictures themselves, or allow the download in the browser. Do not look for a way around it.
 
+**Clean-up, 23:40:** `claude/cleanup` `934d75f9`, notes in its `Design/CLEANUP.md`. Compiles, simulator fights identical, **never run in Unity**; the release lead tests it after 1.23 and takes it into 1.24 if right. Next gains, not started: lighter bodies for enemies and companions, small face pieces as one mesh part, SMAA off on Android (the phone runs MSAA 4 and SMAA together). Budget: 650,000 triangles, 300 draw calls. No phone was measured so far.
+
+**1.23, 23:40:** checked, `main` at `22554029`, not built: 6 GB of memory needed. Quiet time for all teams from 23:48, build tried again at midnight; the release lead tells everybody when it is through.
+
+**For the owner to decide:** `Assets/UnityChan` (142 MB) lies only on this PC, not in Git and not in the game; deleting it cannot be undone.
+
 ## Next step
 
 The owner, 28 December: "tell them to do their job. instead of asking me. u r the coordinator". Rules 3.0: open jobs go to their leads at once and open picks are taken ([WORKING.md](WORKING.md), "Main session").
