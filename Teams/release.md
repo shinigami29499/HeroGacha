@@ -54,8 +54,8 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | done | Interface | `5d69e45`: passed (one `WRONG`, a fault of the check), shipped in 1.9 | yes |
 | done | Fight | films and `touch` of `5942223`: 0 `WRONG`; READY `a020c31` | yes |
 | done | Interface and fight | `26bede4`: passed (one minor `WRONG`, fight), ships as 1.10 | yes |
-| now | Fight | seven performance changes to measure, about 5 minutes | no |
-| next | Interface | `4088c07` (camera rests under a covering page, still pages about 30 pictures a second, block stance help line): `refresh`, `build`, `touch "buttons and menus,teams"` | no |
+| done | Fight | measured; READY `a18197e` (performance package, Lin's hand on the floor) | yes |
+| now | Interface and fight | `4088c07` with `a18197e` merged in: `refresh`, `build`, `touch "buttons and menus,teams"`; a pass ships both as 1.11 (fight alone if only the interface fails) | no |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
 
@@ -191,3 +191,5 @@ Owner wish, with the fight lead (brief `D:/AnimeArt/HeroGacha/work/briefs/perfor
 Fight's first findings (`msg_c3bbf0592076`, pictures and numbers in `D:/AnimeArt/HeroGacha/work/perf-before`), for after 1.10: SMAA runs on top of MSAA 4x (`Setup.cs:264`, `404`); the fight compares pictures first, then I switch SMAA off if equal. Full screen size on Android (`resolutionScalingMode 0`) stays without a phone and the owner's yes. At the next build: look up the size of `ground.png` in `E:/Project/HeroGacha-Build/Build/contents.txt`.
 
 Cause and proposal (`msg_9c9c97570822`, not checked by a build): pictures with mips and sides that are not powers of two are stored raw (`ground.png` 17.9 MB, `faces.png` 13.7, `page.png` 8.1, portraits and large skill pictures). ASTC 4x4 as an Android override for only these would bring about 52 MB to about 16 MB in memory. After 1.10: `ground.png` and `Setup.cs` are mine; faces, page and card pictures belong to interface and design, agree with them; compare ground, faces and portraits before and after.
+
+SMAA stays on: the fight took its proposal back (same GPU time in the full crowd, lines rougher without it; `msg_42d378bf8c7e` thread).
