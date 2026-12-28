@@ -108,10 +108,10 @@ def money(x, y, kinds=MONEY, dark=False):
         s += pill(px, y, 180, 64, '', INK, 'rgba(20,22,30,.66)' if dark else WHITE, lift=not dark)
         s += sign(px + 18, y + 12, 40, g, col, under='#2a2d38' if dark else WHITE) + text(px + 60, y, 106, 64, standin(n), 28, WHITE if dark else INK, 'center')
     return s
-def top(title, money_kinds=MONEY, home=True):
+def top(title, money_kinds=MONEY, home=True, dark=False):
     """The bar of every screen that is not the home screen: back, the name, what is owned, the way home."""
     s = plate(40, 28, 144, 80, INK, 14) + sign(88, 44, 48, 'back', WHITE)
-    s += text(214, 28, 700, 80, title, 44) + box(214, 102, 56, 6, f'background:{FIRE}') + box(276, 102, 14, 6, f'background:{INK}')
+    s += text(214, 28, 700, 80, title, 44, WHITE if dark else INK) + box(214, 102, 56, 6, f'background:{FIRE}') + box(276, 102, 14, 6, f'background:{WHITE if dark else INK}')
     right = W - 40
     if home: right -= 112; s += plate(right, 28, 112, 80, WHITE, 14) + sign(right + 32, 44, 48, 'home', INK)
     if money_kinds: s += money(right - 196 * len(money_kinds) - 8, 36, money_kinds)
