@@ -123,3 +123,21 @@ No icon: mini stun, knock away and drag are over at once; Gentle Flame is always
 | Bad | Good |
 |---|---|
 | If its time runs out, it spins and Lin strikes back with one strong punch | Lin, Fire Dome: a barrier that holds ends in a punch, harder the more it absorbed |
+
+## Help book
+
+`Assets/Game/Resources/help.txt`, for players. Format at the top of `Assets/Game/HudHelp.cs`. Three pages: categories, the entries of one, one entry; an answer is at most two taps from the first page.
+
+**Order:** what a new player needs first stands first: what to do (First fight), who fights (Classes), what they do (Actions), how to stop a hit (Defense), how they get there (Movement), what stays on them (Status), what a hit does (Reactions), what they are doing (States), what is seen between (Poses). Inside a category the common and the most often met stand first. Where the playground has the thing too, the book uses its name.
+
+**An entry, always in this order:**
+
+1. Name and sign.
+2. One plain sentence: what it is or does.
+3. Facts, one to a line, with a label: when, how much, how long, from what. A number comes from the code (`@name`) wherever a constant has it.
+4. "Do this": what the player can do about it. Left out if there is nothing to do.
+5. Special parts: first what differs for a class, then for a hero with something of their own.
+
+**Common to special:** what holds for everyone stands once, at the top. A special part names only the difference.
+
+**Rules:** the words of the skill texts, the same marks and rates ("2 damage/sec for 6 s"). Only the effect: no looks, except in Poses. A skill is never written twice: `% Warrior 1` shows its tooltip text. What the game does not have is left out, or says "Not in the game yet". What a class without a design does is not guessed. Left out as well: formulas, how a fighter weighs targets, check limits, frame timing.

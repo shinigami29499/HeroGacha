@@ -124,6 +124,7 @@ public partial class Hud
         for (int i = 0; i < chapter.cards.Count; i++)
         {
             int k = i; var card = chapter.cards[i]; var r = HelpPlate(long_, i % 2 * (w + 20), 4 + i / 2 * (h + 18), w, h, () => HelpGo(2, helpAt, k, false), "entry" + i);
+            r.GetComponentInChildren<Tap>().late = true;          // a finger that pushes the list opens nothing
             HelpBadge(r, 22, 22, 80, card.sign, color); Word(At(r, 122, 26, w - 140, 48), card.title, 34, Ink, thick: true, dark: false); HelpText(r, card.short_, Job.Warrior, 122, 84, w - 146, 28);
         }
         long_.sizeDelta = new Vector2(HelpRoom.width, Mathf.Max(HelpRoom.height, 40 + (chapter.cards.Count + 1) / 2 * (h + 18)));
