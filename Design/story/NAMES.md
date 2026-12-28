@@ -49,7 +49,7 @@ A quick web search on 29 December 2026 found no game hero called Evyn, Nyve, Nov
 
 ### Their skills
 
-Proposed to the UI writer on 29 December 2026, not agreed yet.
+Agreed with the UI writer on 29 December 2026 (`0d8ee75c`). The passives of the three classes have no name yet, because the rules do not say what they do.
 
 | When | What | Name |
 | --- | --- | --- |
