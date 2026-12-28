@@ -457,7 +457,7 @@ public partial class Fighter : MonoBehaviour
         joints.Fit();
         stretch = Mathf.Lerp(stretch, 0, 1 - Mathf.Exp(-11 * Time.deltaTime));
         // While the picture is frozen on a hit, only the one who was hit trembles.
-        float shake = freeze > 0 && stun > 0 ? (Time.frameCount / 2 % 2 * 2 - 1) * Mathf.Min(.06f, .02f + freeze * .22f) : 0;
+        float shake = freeze > 0 && stun > 0 ? ((int)(Time.time * 30) % 2 * 2 - 1) * Mathf.Min(.06f, .02f + freeze * .22f) : 0;
         place.SetVector("_Stand", new Vector4(Drawn.x, Drawn.z, shake, stretch));
         place.SetFloat("_Gone", gone);
         // The light where they stand: sun or moon if there is a gap in the clouds, else the nearest fire, or a lightning.
