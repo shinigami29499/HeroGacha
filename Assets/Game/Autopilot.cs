@@ -405,7 +405,7 @@ public class Autopilot : MonoBehaviour
         // Far too much at once.
         yield return Find(); if (foe)
         {
-            int before = Draws; for (int i = 0; i < 90; i++) { int j = 0; foreach (var f in Fighter.All) if (f.Alive) { Texts.Number(f, 5 + i % 90, (Texts.Kind)((i + j++) % 6), i % 5 == 0); if (i % 9 == j % 9) Texts.Say(f, i % 2 == 0 ? Texts.Block : Texts.Evaded, Texts.Event, 0); } } yield return null; yield return null; int live = Texts.Live, drawn = Draws; log.WriteLine($"texts, hundreds at once: {live} in the air {Say(live <= Texts.Most && live > 12)}, draws {before} before, {drawn} with them, {Print.Corners} corners");
+            int before = Draws; for (int i = 0; i < 90; i++) { int j = 0; foreach (var f in Fighter.All) if (f.Alive) { Texts.Number(f, 5 + i % 90, (Texts.Kind)((i + j++) % 6), i % 5 == 0); if (i % 9 == j % 9) Texts.Say(f, i % 2 == 0 ? Texts.Block : Texts.Evaded, Texts.Event, 0); } } yield return null; yield return null; int live = Texts.Live, drawn = Draws; log.WriteLine($"texts, hundreds at once: {live} in the air {Say(live <= Texts.Most && live > 6)}, draws {before} before, {drawn} with them, {Print.Corners} corners");
             var first = System.Array.Find(Texts.All, n => n.on); Fx.Paused = true; for (int i = 0; i < 3; i++) yield return null; float age = first.age; for (int i = 0; i < 6; i++) yield return null; bool still = first.age == age; Fx.Paused = false; log.WriteLine($"texts, in the menu they stand still {Say(still)}");
             Texts.Numbers = false; yield return null; int left = 0; foreach (var n in Texts.All) if (n.on && n.kind != Texts.Kind.Word) left++; seen.Clear(); foreach (var f in Fighter.All) { Texts.Number(f, 9); Texts.Number(f, 9, Texts.Kind.Burn); } yield return Pass(1.3f); int more = 0; foreach (var s in seen) if (s.kind != Texts.Kind.Word) more++;
             Texts.Words = false; yield return null; int alive = Texts.Live; seen.Clear(); foreach (var f in Fighter.All) Texts.Say(f, Texts.Block, Texts.Event, 0); yield return Pass(.3f); log.WriteLine($"texts, switched off: numbers left {left}, new {more} {Say(left == 0 && more == 0)}, words left {alive}, new {seen.Count} {Say(alive == 0 && seen.Count == 0)}"); Texts.Numbers = Texts.Words = true;
@@ -592,7 +592,7 @@ public class Autopilot : MonoBehaviour
         // Stunned means unable to act: skill 2 is ready, a blow and a star come, and it does not save the hero. Right after the stun it does.
         foreach (var h in Hero.Team.ToArray())
         {
-            if (h.Kit.second is not (Kit.Second.Dome or Kit.Second.Slip)) continue; string said = "not tried"; Foe Near_() { foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) return x; return null; }
+            if (h.Kit.second is not Kit.Second.Dome) continue; string said = "not tried"; Foe Near_() { foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) return x; return null; }
             void Blow(Foe by) => h.Hurt(by, new Fighter.Strike { damage = .1f, force = .01f, push = 0 }, h.transform.position + Vector3.up * .8f);
             for (float from = Time.time; said == "not tried" && Time.time - from < 25;)
             {

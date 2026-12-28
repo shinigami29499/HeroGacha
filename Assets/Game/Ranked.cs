@@ -53,6 +53,8 @@ public abstract partial class Ranked : Fighter
         if (shunned != avoid) { shunned2 = shunned; shuns2 = shuns; } shunned = avoid; shuns = Time.time + Shuns; dash = 0; mark = null; if (quarry) { quarry.hunter = null; quarry = null; } Loosen(); Forget(); rival = null;
         foreach (var f in All) if (Foe_(f, out var r)) { if (r.Against == this) r.Forget(); if (r.rival == this) r.rival = null; if (r.Holder == this) r.Loosen(); if (r.quarry == this) r.quarry = null; if (r.mark == this) { r.dash = 0; r.mark = null; } }
     }
+    /// <summary>Leaves its lock, its dash and its duel. Nobody is driven off by it, but whoever fought it looks round at once.</summary>
+    protected void Breakaway() { dash = 0; round = -1; mark = null; rival = null; Loosen(); foreach (var f in All) if (Foe_(f, out var r)) { if (r.rival == this) r.rival = null; if (r.Against == this) r.look_ = Mathf.Min(r.look_, 0); } }
     /// <summary>Has nobody to fight until it chooses again.</summary>
     protected abstract void Forget();
     /// <summary>Only for checks: it really faces this way from now on.</summary>

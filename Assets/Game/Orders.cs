@@ -7,7 +7,7 @@ public partial class Hero
     public enum Fate { None, Block, Evade, Dome }
     static bool Waits => Playground.Waits; Fate fate; int drill; bool knee; float backing;          // drill: plain attacks still to do; knee: begin with the flying knee; backing: seconds she may still run back for it
     /// <summary>For the playground: attacks that were asked for are still to come; anything is under way; how many blows and shots have reached her or were stopped.</summary>
-    public bool Drilling => drill > 0 && Alive; public bool Engrossed => drill > 0 || asked || move != null || casting || evade >= 0 || ward >= 0 || guard >= 0 || roll > 0 || Rushing || Stunned; public int Meets { get; private set; }
+    public bool Drilling => drill > 0 && Alive; public bool Engrossed => drill > 0 || asked || move != null || casting || evade >= 0 || ward >= 0 || guard >= 0 || roll > 0 || Rushing || Piercing || Stunned; public int Meets { get; private set; }
 
     /// <summary>Where she waits in the playground, and goes back to after every action: her place at the start, or where a check has led her.</summary>
     public Vector3 Post { get; private set; } public void Await(Vector3 at) { Put(at); Post = at; }

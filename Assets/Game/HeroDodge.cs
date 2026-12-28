@@ -33,7 +33,7 @@ public partial class Hero
         var at = Flat(transform.position); evadeMid = Flat(by.transform.position); evadeTo = evadeMid - at; evadeFar = evadeTo.magnitude; evadeTo = evadeFar < .05f ? Aim : evadeTo / evadeFar; evadeFrom = at; evadeBy = by;
         var left = Right ? 1 : 0; treads[1 - left] = at + Frame.Spot(Tame(Posed.leadFoot)); treads[left] = at + Frame.Spot(Tame(Posed.rearFoot)); toes[1 - left] = Frame.Spot(Poses.Guard.leadKnee).normalized; toes[left] = Frame.Spot(Poses.Guard.rearKnee).normalized;          // where the feet stand now, before she turns
         static Vector3 Tame(Vector3 p) => new(Mathf.Clamp(p.x, -.5f, .5f), 0, Mathf.Clamp(p.z, -.3f, .3f));
-        prey = by; open = 1.2f; within = shot ? job == Job.Warrior ? PointFar : FistFar : 99; Dodges++; Texts.Say(this, Texts.Evaded, Texts.Event);
+        prey = by; open = 1.2f; within = shot ? job == Job.Warrior ? PointFar : FistFar : 99; Dodges++; if (Assassin) fleet = FleetTime; Texts.Say(this, Texts.Evaded, Texts.Event);
 
         behind = false; float toUs = evadeTo.x > 0 ? 1 : -1;          // this side is the one nearer to us
         if (!Kit.Far && by.Alive && !by.Firm && evadeFar < 1.7f && Mathf.Abs(evadeTo.x) > .35f && Clear(evadeMid + evadeTo * Back_, by, .5f))
@@ -95,7 +95,7 @@ public partial class Hero
     {
         get
         {
-            if (evade < 0) return Rushing ? RushPose : base.Evading; float u = Evaded; Pose p; static float S(float a, float b, float t) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, t));
+            if (evade < 0) return Piercing ? PiercePose : Rushing ? RushPose : base.Evading; float u = Evaded; Pose p; static float S(float a, float b, float t) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, t));
             float roll_ = (evadeSide > 0 == evadeTo.x > 0 ? 1 : -1);          // 1: she leans towards us
             Pose Turned(Pose q, float by) { var c = Pose.Mix(q, q, 0); c.roll *= by; return c; }
             if (!behind) p = u < .24f ? Pose.Mix(evadeStart, Turned(Lean, roll_), S(-.08f, .24f, u)) : u < .5f ? Pose.Mix(Turned(Lean, roll_), Turned(Past, roll_), S(.24f, .5f, u)) : u < .76f ? Pose.Mix(Turned(Past, roll_), Turned(Catch_, roll_), S(.5f, .76f, u)) : Pose.Mix(Turned(Catch_, roll_), Stance, S(.76f, 1, u));
