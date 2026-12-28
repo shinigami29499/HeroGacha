@@ -8,7 +8,7 @@ In the beginning, the gods made the world. They made it gentle and they made it 
 
 But whatever is beautiful is sure to be seen, and not every eye that sees it is kind. There was a man whose heart the darkness had taken. He lifted his hand against the very gods who had made all things, and one by one they fell, until not one was left to fall. Then he was gone, and the magic of the world went with him, as warmth goes with the setting sun.
 
-So the world grew quiet. It was not the quiet of fear. It was deep and soft, like a field beneath new snow, and it lasted while thousands of years drifted by.
+So the world grew quiet, and the quiet was peaceful. It was a beautiful, gentle stillness, soft as a field beneath new snow, and it lasted while thousands of years drifted by.
 
 Then, a hundred years ago, someone awakened with magic in their hands, the first in all those long ages. It was the first green shoot after an endless winter: the world was coming back to life. People began to whisper, and the whisper grew into a prophecy. The god will return, it says, and set the world in balance once more.
 
