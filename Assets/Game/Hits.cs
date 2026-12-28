@@ -1,14 +1,14 @@
 using System;
 using UnityEngine;
 
-/// <summary>The sign of every blow that lands. Lin's fire: one round ball without points or sparks, and puffs of smoke (Pyre.Puffs). All others: a small bright core at the place of contact, a thin bow of pressure, tongues of flame that shoot off the way of the blow, sparks, a wisp of smoke; never left out. The rules call Land, Guard and Drip; what is where, how large and how long stands here, the drawing in Hitmarks and Hit.shader.
+/// <summary>The sign of every blow that lands. Lin's fire: one round ball without points or sparks, and puffs of smoke (Pyre.Puffs). All others: a small bright core at the place of contact, a thin bow of pressure, tongues of flame that shoot off the way of the blow, sparks, a wisp of smoke; never left out. The rules call Land and Guard; what is where, how large and how long stands here, the drawing in Hitmarks and Hit.shader.
 /// There are never more than Most, all made in advance. If all are in use, the smallest and oldest gives way. It is read by shape and movement and is not brighter than the fire around it, so it needs no limit like the stars of light (Fx.Solid).</summary>
 public static class Hits
 {
-    /// <summary>Flinch: a usual blow. Stop: it stops the body for a moment. Strong: the last of a chain, critical, deadly, a shot sent back. Heavy: throws the body, counter, giants, lightning. Great: an ultimate. Block: stopped by arms or barrier, not a hit. Drop: nothing uses it at the moment (the shader still draws it), like the look Venom. Stroke: what a critical blow of fist or foot shows on top of its sign: a flash and one broad curved stroke.</summary>
-    public enum Size { Flinch, Stop, Strong, Heavy, Great, Block, Drop, Stroke }
+    /// <summary>Flinch: a usual blow. Stop: it stops the body for a moment. Strong: the last of a chain, critical, deadly, a shot sent back. Heavy: throws the body, counter, giants, lightning. Great: an ultimate. Block: stopped by arms or barrier, not a hit. The shader knows sizes and looks by their number (HitShape.hlsl). Stroke: what a critical blow of fist or foot shows on top of its sign: a flash and one broad curved stroke.</summary>
+    public enum Size { Flinch, Stop, Strong, Heavy, Great, Block, Stroke }
     /// <summary>Cold: lightning and the arms of a hero that stop a blow. Unquiet: everything the enemies do, in the blue-green of the light they carry; nobody else has it, and they have no fire and no gold.</summary>
-    public enum Look { Fire, Cold, Holy, Venom, Seal, Unquiet }
+    public enum Look { Fire, Cold, Holy, Seal, Unquiet }
     /// <summary>What kind of blow: every one of a chain opens its flames in another way, the last one the widest.</summary>
     public enum Form { Straight, Swung, Knee, Kick, Last, Giant }
 
@@ -24,8 +24,8 @@ public static class Hits
     public static void Clear() { foreach (var m in All) m.on = false; }
 
     /// <summary>A usual blow covers about a third of the body, a strong or heavy one at most two thirds, only the giant fist and the slam more: the fighters have to stay readable in a crowd.</summary>
-    static float Wide(Size s) => s switch { Size.Flinch => .42f, Size.Stop => .44f, Size.Strong => .48f, Size.Heavy => .50f, Size.Great => 1.00f, Size.Block => .46f, Size.Stroke => .80f, _ => .13f };
-    static float Lasts(Size s) => s switch { Size.Flinch => .30f, Size.Stop => .34f, Size.Strong => .46f, Size.Heavy => .52f, Size.Great => .60f, Size.Block => .30f, Size.Stroke => .36f, _ => .60f };
+    static float Wide(Size s) => s switch { Size.Flinch => .42f, Size.Stop => .44f, Size.Strong => .48f, Size.Heavy => .50f, Size.Great => 1.00f, Size.Block => .46f, _ => .80f };
+    static float Lasts(Size s) => s switch { Size.Flinch => .30f, Size.Stop => .34f, Size.Strong => .46f, Size.Heavy => .52f, Size.Great => .60f, Size.Block => .30f, _ => .36f };
     /// <summary>How much of a body one sign covers, 0..1 of its height. The sparks that fly on do not count.</summary>
     public static float Part(Mark m) => m.wide * Span / Tall;
     /// <summary>The drawn sign from end to end when it is largest, counted in Mark.wide (measured); height of a fighter as the camera sees it from above, in metres of the picture.</summary>
@@ -77,11 +77,11 @@ public static class Hits
     static Mark Put(Size size, Look look, Vector3 at, Vector3 way, float more, Form form = Form.Straight)
     {
         Mark m = null; float worst = -99; foreach (var x in All) { if (!x.on) { m = x; break; } float v = x.age / x.life - 2 * Rank(x.size); if (v > worst) { worst = v; m = x; } }
-        if (m.on && m.size != Size.Drop) Gone++; m.on = true; m.size = size; m.look = look; m.form = form; m.at = at; m.way = way; m.wide = Wide(size) * more; m.life = Lasts(size); m.age = 0; m.own = UnityEngine.Random.Range(0, 60f); return Newest = m;
+        if (m.on) Gone++; m.on = true; m.size = size; m.look = look; m.form = form; m.at = at; m.way = way; m.wide = Wide(size) * more; m.life = Lasts(size); m.age = 0; m.own = UnityEngine.Random.Range(0, 60f); return Newest = m;
     }
     /// <summary>Only for checks: seconds from one picture to the next for the signs alone, while everything else stands still; below 0 usual.</summary>
     public static float Hand = -1;
-    static int Rank(Size s) => s == Size.Drop ? 0 : s is Size.Block or Size.Stroke ? 2 : 1 + (int)s;
+    static int Rank(Size s) => s is Size.Block or Size.Stroke ? 2 : 1 + (int)s;
 
     /// <summary>Once a picture. dt: slowed down with the game, but never quicker than real time, so that a hit can also be read at double speed. real: not slowed down, for the star of a broken attack.</summary>
     public static void Step(float dt, float real) { foreach (var m in All) if (m.on && (m.age += m.look == Look.Seal ? real : dt) >= m.life) m.on = false; }
