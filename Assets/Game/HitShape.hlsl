@@ -1,4 +1,4 @@
-// The drawing of one blow for Hit.shader. Parts that follow each other: a small bright core where fist and body meet, a thin bow of pressure, tongues that shoot off the way of the blow and curl over, sparks that fly on, a wisp of smoke at the end. Quick at first, slow at the end.
+// The drawing of one blow for Hit.shader. Lin's fire is one round ball (RoundHit); all others have parts that follow each other: a small bright core where fist and body meet, a thin bow of pressure, tongues that shoot off the way of the blow and curl over, sparks that fly on, a wisp of smoke at the end. Quick at first, slow at the end.
 #ifndef GAME_HITSHAPE
 #define GAME_HITSHAPE
 #include "Ink.hlsl"
@@ -15,6 +15,16 @@ float Melt(float a, float b, float k) { float h = saturate(.5 + .5 * (a - b) / k
 // The side of the sign that is above on the screen: 1 or -1.
 float Upwards(float2 p, float high) { float2 dx = ddx(p), dy = ddy(p); float hx = ddx(high), hy = ddy(high), det = dx.x * dy.y - dx.y * dy.x; return (dx.x * hy - dy.x * hx) * det >= 0 ? 1 : -1; }
 void Over(inout half4 o, half3 c, float a) { o = half4(o.rgb * (1 - a) + c * a, o.a * (1 - a) + a); }
+
+// A blow of fire (owner, 29 December 2026: "i don't like current. pointy flame is bad"): one round ball that rolls open along the way of the blow and turns to smoke from its edge inwards. No tongue, star or spark; while it goes out it gets soft and smooth, so that no scraps are left (the smoke that stays is Pyre.Puffs). The large half lies behind the struck body, a small bright one before it.
+half4 RoundHit(float2 p, float t, float own, float size, float front, float form, half3 low, half3 mid, half3 top, half3 white)
+{
+    float go = 1 - (1 - t) * (1 - t) * (1 - t), big = step(1.5, size), stretch = form < .5 ? .70 : .84; float2 c = p - float2((front > .5 ? .04 : .12) + .20 * go, 0); c.x *= stretch;
+    float full = front > .5 ? lerp(.15, .25 + .03 * big, go) * (1 - smoothstep(.22, .50, t)) : lerp(.20, .50 + .08 * big, go), roll = Billow(p * (front > .5 ? 3.6 : 2.7) + own * 3.1 - float2(t * 1.1, 0)), d = full * (.86 + .34 * lerp(roll, .42, smoothstep(.25, .6, t))) - length(c);
+    float k = d / max(full, .01), cover = smoothstep(0, .035 + .42 * t * t, d) * step(.02, full), warm = .36 + k * .54 + (roll - .4) * .16 - (front > .5 ? .75 : .95) * smoothstep(.08, .78, t);
+    half3 smoke = lerp(half3(.050, .042, .044), half3(.100, .084, .084), smoothstep(-.05, .30, (roll - .42) * 1.2 + .2)), fire = lerp(low, mid, smoothstep(.20, .34, warm)); fire = lerp(fire, top, smoothstep(.50, .66, warm)); fire = lerp(fire, white, smoothstep(.80, .98, warm));
+    float burn = smoothstep(.0, .20, warm); cover *= lerp(.78, .96, burn) * (1 - smoothstep(.42, .88, t)); return half4(lerp(smoke, fire, burn) * cover, cover);
+}
 
 // p: x the way of the blow, 1 = the size of the sign; m: x age 0..1, y own number, z colours (0 fire, 1 lightning, 2 holy, 3 poison, 4 a broken heavy attack, 5 the enemies), w size (Hits.Size); front: 1 the half before the body, 0 the half behind it; form: what kind of blow (Hits.Form); high: height in the world. Gives colour times cover, cover.
 half4 HitShape(float2 p, float4 m, float front, float form, float high)
@@ -40,6 +50,8 @@ half4 HitShape(float2 p, float4 m, float front, float form, float high)
         float off = abs(r - 1.22 - .05 * go), in_ = thick - off, line_ = smoothstep(-w, w, in_) * step(.001, thick), glow = exp(-off * off * 90) * k * saturate((1 - k) * 5) * .30, gone = 1 - smoothstep(.55, 1, t);
         half3 cc = lerp(mid, top, smoothstep(.25, .45, in_ / max(thick, .001))); cc = lerp(cc, ink, line_ * Drawn(in_, high, smoothstep(.45, 0, k))); float aa = saturate(line_ + glow) * gone; return front * half4(cc * aa, aa * .9);
     }
+
+    if (look < .5) return RoundHit(p, t, own, size, front, form, low, mid, top, white);
 
     float holy = step(1.5, look) * step(look, 2.5), big = step(1.5, size), turn = frac(own * 7.3) < .5 ? -1 : 1, up = Upwards(p, high), r = length(p); half4 o = 0;
     // Every blow has its own bundle: 0 straight, 1 swung, 2 knee, 3 kick, 4 the last of a chain, 5 the giant fist. spread: how wide the tongues open; lean: where the bundle looks, against the way of the blow; whirl: how far they curl to one side.
