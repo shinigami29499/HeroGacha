@@ -29,7 +29,7 @@ def page(at):
     n=names[at]; text=skill[n][2]; great=at==1; marks=re.findall(r'\[([^:\]]+):',fill(text)); cost={0:('7','wait','sec'),1:('100','mana','mana')}.get(at)
     if cost: marks.append(cost[1])
     c=f'<div class=a style="left:36px;top:36px">{face(at,360)}</div><div class=a style="left:36px;top:36px;width:360px;height:360px;border:3px solid #fff"></div><div class=a style="left:420px;top:30px;width:300px;font-size:52px;font-weight:700;line-height:1.14;color:{"#ffc84f" if great else "#f7faff"}">'+'<br>'.join(n.split())+f'<div style="font-size:25px;line-height:32px;margin-top:8px;color:{COL["Burn"] if great else COL["Event"]}">{kinds[at]}</div>'+(f'<div style="display:inline-block;background:#26242f;{CUT(10)}padding:0 18px;height:60px;line-height:60px;font-size:38px;color:#fff;margin-top:16px">{cost[0]} <span style="font-size:25px;color:{tone(cost[1])}">{cost[2]}</span></div>' if cost else '')+'</div>'
-    if at<4: c+=f'<div class=a style="left:420px;top:308px;width:300px;height:88px;background:linear-gradient(#ff8c2e,#e85e12);{CUT(18)}color:#fff;display:flex;gap:14px;align-items:center;justify-content:center;font-size:31px;font-weight:700">{sign("play",36)}Playground</div>'
+    if at<4: c+=f'<div class=a style="left:420px;top:308px;width:300px;height:88px;background:linear-gradient(#ff8c2e,#e85e12);{CUT(18)}color:#fff;display:flex;gap:14px;align-items:center;justify-content:center;font-size:31px;font-weight:700">{sign("play",36)}Try it</div>'
     c+=f'<div class=a style="left:36px;top:426px;width:684px;font-size:{29 if at==0 else 31}px;line-height:1.32;color:#dfe3ea">{prose(text,29 if at==0 else 31)}</div><div class=a style="left:756px;top:36px;width:2px;height:772px;background:#ffffff38"></div>'
     r='';seen=set()
     for m in marks:

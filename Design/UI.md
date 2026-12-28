@@ -56,7 +56,7 @@ Owner, 28 December 2026, through the coordinator: "lin good. start buildinng oth
 - A short tap on a skill card of the hero page opens it; a small plus on each picture shows that there is more. Press and hold on a marked word still explains it there.
 - Left: all skills with their pictures. Right: the chosen one with a picture of 360, name, kind, cost and the whole text at up to 31, beside it every marked word explained, so nothing has to be held.
 - The small orange button plays the skill in the playground. If one came from the home screen, the way back leads to this page again. A skill that has no move in the playground (Last Ember) has no button.
-- No new words: names, texts and explanations come from `Kit.cs`, `Celeste.cs` and `Glossary.cs`, "Playground" from the menu.
+- No new words: names, texts and explanations come from `Kit.cs`, `Celeste.cs` and `Glossary.cs`, the button's "Try it" is the UI writer's.
 - Push back has the sign with the lines ("pace"); the two triangles looked like chevrons.
 - Pictures: `Cards/<hero>/skill0..3.png`, square. Skill 0 and 2 are only 176 now and look soft at 360; 512 or more is wanted for all four.
 
