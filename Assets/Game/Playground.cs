@@ -99,7 +99,7 @@ public static partial class Playground
         if (Plain)
         {
             Tab("Movement"); Move("Idle", Idle); Move("Walk", Walk); Move("Run", Run);
-            Tab("Reactions"); Light(); Move("Heavy hit", () => Struck(Hero.Fate.None, Foe.Order.Heavy)); Move("Shot", () => Struck(Hero.Fate.None, Foe.Order.Star));
+            Tab("Reactions"); Light(); Move("Heavy hit", () => Struck(Hero.Fate.None, Foe.Order.Heavy)); Move("Crushing blow", () => Crushing(false)); Move("Interrupt", () => Crushing(true)); Move("Shot", () => Struck(Hero.Fate.None, Foe.Order.Star));
             Pushed(); Move("Pull", () => Now(h => h.React(Fighter.Reaction.Pull, Off(h, -.8f))), "Drag"); Move("Slam", () => Now(h => h.React(Fighter.Reaction.Slam, Vector3.zero)), "Knockdown"); Move("Throw", () => Now(h => h.React(Fighter.Reaction.Throw, Off(h, 1.7f))), "Push back +\nknockdown");
             Stun(); Move("Burn", () => Now(h => h.Ignite(Near(h), 5, 4))); Move("Poison", () => Now(h => h.Poison(Near(h), 5, 4))); Move("Lightning", Thunder); Move("Low health", () => Now(h => h.Leave(.2f)));
             Tab("Fall"); Move("Down", Down); Move("Get up", GetUp); Move("Launch", () => Now(h => h.React(Fighter.Reaction.Launch, Vector3.zero))); Move("Defeated", Defeated);
@@ -163,6 +163,12 @@ public static partial class Playground
     {
         var h = at ? at : Star; if (fate == Hero.Fate.Dome) { h.Refresh(); if (h.Health > h.maxHealth * .7f) h.Leave(.7f); }          // the dome heals: that has to be seen
         h.Expect(fate); var by = Near(h); by.Do(how, h); int met = h.Meets; float since = 0; for (float t = 0; t < 10 && h.Alive && h.Meets == met && since < 2.5f; t += Time.deltaTime) { if (!by.Ordered) since += Time.deltaTime; yield return null; } yield return Wait(.6f);          // since: from when the dummy does it, so that a stunned one's star still arrives
+    }
+    /// <summary>The nearest dummy comes and prepares a crushing blow. stop: she interrupts it with her ultimate.</summary>
+    static IEnumerator Crushing(bool stop)
+    {
+        var by = Near(Star); by.Do(Foe.Order.Crush, Star); for (float t = 0; t < 6 && by && by.Crushing < 0; t += Time.deltaTime) yield return null; if (stop) { yield return Wait(.6f); Star.Fill(); Star.Ask(); }
+        for (float t = 0; t < 4 && by && by.Crushing >= 0; t += Time.deltaTime) yield return null; yield return Wait(2);
     }
     /// <summary>After the dome she heals for some seconds.</summary>
     static IEnumerator Dome() { yield return Struck(Hero.Fate.Dome); yield return Rest(); yield return Wait(3); }

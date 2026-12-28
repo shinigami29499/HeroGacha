@@ -60,6 +60,8 @@ public abstract partial class Ranked
         // Locked: the highest threat of the group.
         some.Clear(); foreach (var r in all) if (Bound(r) || r == Holder) some.Add(r);
         if (some.Count > 0) return Highest(some, present);
+        // Free, and the player has pointed at an enemy: that one. In the chapter where they are all after one hero: she.
+        if ((Flank < 0 ? (Ranked)Hero.Wanted : Trial.Hunted) is { } wish && all.Contains(wish)) return wish;
         // From afar and in combat, because somebody stands in the attack range: it keeps its target, as long as that is inside the search range.
         if (Far && present && all.Contains(present) && Away(present) < Search && Reached_(Stats.Of(Class).Range)) return present;
         // Out of combat: it searches. In the search range, and with a place left, if there is such a one.
@@ -97,7 +99,7 @@ public abstract partial class Ranked
         if (Class == Job.Knight && Beyond(r) is > 0 and var deep && Company()) v += 3 + 3 * deep;          // the knight holds the front
         bool ours = this is Hero; if (r.Against == this) v -= ours ? .9f : 1.2f;
         foreach (var f in All) if (f != this && f is Ranked { Alive: true } o && o.Flank == Flank && o.Against == r) v += ours ? 1.3f : 1.1f;
-        if (ours && this != Hero.One && Hero.One) v += Mathf.Max(0, Flat(r.transform.position - Hero.One.transform.position).magnitude - 4) * .8f;
+        if (ours && Hero.First is { } first && first != this) v += Mathf.Max(0, Flat(r.transform.position - first.transform.position).magnitude - 4) * .8f;          // the team keeps together around its first one, whomever the player looks at
         return v;
     }
 

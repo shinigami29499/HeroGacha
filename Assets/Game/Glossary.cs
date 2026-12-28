@@ -19,6 +19,8 @@ public static class Glossary
     public static readonly Entry[] All =
     {
         // what happens to a body
+        E("crush", "Crushing blow", "skull", Event, "A slow attack that ignores [block:block] and [evade:evade]. Any [ultimate:ultimate] that hits the enemy will [interrupt:interrupt] it."),
+        E("interrupt", "Interrupt", "hunt", Number, "Stop a [crush:crushing blow]. The enemy gets [stun:stun] and takes more damage."),
         E("stun", "Stun", "star", Stun, "Unable to act."),
         E("mini", "Mini stun", "hammer", Stun, "A very short stop that cuts off the current action."),
         E("push", "Push back", "pace", Event, "Move back without falling."),
@@ -103,6 +105,9 @@ public static class Glossary
     // ---------------------------------------------------------------- numbers
 
     /// <summary>A number out of the rules, as it is written, or null if nobody knows it. k: whose skill it is.</summary>
+    /// <summary>The damage that a hero's level raises (Hero.Grown): the texts name what this player's hero does. In the playground everybody is level 1.</summary>
+    static readonly string[] Grows = { "shot", "domeblast", "fist", "slam", "slamouter", "punch", "point", "flame", "wallslam", "stab", "execute", "executecrit", "bleedhurts", "knee", "blowleast", "blowmost" };
+    static float Grown(Job job) => Playground.On ? 1 : 1 + Amounts.Gain * (Mathf.Max(1, Progress.Level(job)) - 1);
     public static string Fact(string name, Kit k)
     {
         float v = name switch
@@ -124,6 +129,8 @@ public static class Glossary
             // the help book
             "health" => k.health, "persec" => Mathf.Round(10 / k.interval) / 10, "blowleast" => Mathf.Round(7 * k.blow), "blowmost" => Mathf.Round(20 * k.blow), "bolt" => Weather.Reach, "held" => Defence.Held, "ministun" => Defence.Mini, "breath" => Fighter.Breath, "binds" => Ranked.Binds, "loses" => Ranked.Loses, "giantevery" => Amounts.GiantEvery, "roundcoins" => Amounts.RoundCoins, "gain" => Amounts.Gain * 100, "seeks" => Stats.Of(Job.Warrior).search, "search" => Stats.Of(k.job).search, "threat" => Stats.Of(k.job).threat, "mostraised" => Ranked.MostRaised, "guards" => Ranked.Guards, "nearer" => Ranked.Nearer, "angle" => k.angle, "classblock" => Stats.Of(k.job).block * 100, "classevade" => Stats.Of(k.job).dodge * 100, "lingers" => Ranked.Lingers, "sure" => Ranked.Sure,
             "lookstays" => CamDrag.Stays, "stackslast" => Hero.StacksLast, "walkmed" => Pace.WalkMedium, "walkfast" => Pace.WalkFast, "runlow" => Pace.RunLow, "runmed" => Pace.RunMedium, "runfast" => Pace.RunFast, "dash" => Pace.Dash, "lindefense" => Stopped(Kit.Of(Job.Warrior).defense), "foedefense" => Stopped(Stats.MedDefense), "knee" => Mathf.Round(Blow("Flying") * Kit.Of(Job.Warrior).might),
+            // the crushing blow
+            "crushevery" => Foe.CrushEvery, "crushwind" => Foe.CrushWind, "crushwide" => Foe.CrushWide, "crushpart" => Foe.CrushPart * 100, "crushgiant" => Foe.CrushGiant * 100, "crushmore" => Foe.CrushMore * 100, "crushopen" => Foe.CrushOpen, "crushmana" => Foe.CrushMana * 100,
             // the drafts
             "knightheal" => Rule("KnightHeal"), "walltime" => Rule("WallTime"), "wallguard" => (1 - Rule("WallSoak")) * 100, "wallslam" => Mathf.Round(Blow("Quake") * k.might * Rule("WallPart")), "wallarea" => Rule("SlamWide"),
             // the assassin
@@ -135,6 +142,7 @@ public static class Glossary
             "songtime" => Rule("SongTime"), "songhaste" => (Rule("SongHaste") - 1) * 100, "inner" => (Rule("InnerFire") - 1) * 100, "blesstime" => Rule("BlessTime"), "blesshaste" => (Rule("BlessHaste") - 1) * 100, "blessmight" => (Rule("BlessMight") - 1) * 100,
             _ => float.NaN,
         };
+        if (Array.IndexOf(Grows, name) >= 0) { float grown = Grown(name == "knee" ? Job.Warrior : k.job); v = name is "flame" or "bleedhurts" ? Mathf.Round(v * grown * 10) / 10 : Mathf.Round(v * grown); }
         return float.IsNaN(v) ? null : v.ToString("0.##", CultureInfo.InvariantCulture);
     }
 

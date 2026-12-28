@@ -75,6 +75,9 @@ half4 HitShape(float2 p, float4 m, float front, float form, float high)
 
     if (front > .5)
     {
+        // The accent of the first moment: a hollow star of light, longer along the blow, that shuts to a point.
+        float shut = 1 - smoothstep(.04, .34, t), arm = .50 + .12 * big; float2 z = abs(p - float2(.04, 0)) / float2(arm * (.55 + .45 * shut), arm * .62 * shut + .001); float in2 = (1 - sqrt(z.x) - sqrt(z.y)) * arm * .5, a3 = smoothstep(-w * .6, w * .9, in2) * step(.02, shut);
+        Over(o, lerp(mid, lerp(top, half3(1.62, 1.46, 1.08), holy > .5 ? .7 : .8 * smoothstep(.05, .09, in2)), smoothstep(.016, .040, in2)), a3);
         // The core: pressed flat against the body, gone after a moment.
         float k = saturate(t / .30), core = (.150 + .02 * big) * sin(3.1416 * pow(k, .45)) * step(k, .999), ray = atan2(p.y, p.x + .02), torn = .62 + .38 * sin(ray * 5 + own * 9) * sin(ray * 2 + own * 4), in_ = core * torn - length((p - float2(.03, 0)) * float2(1.25, .80)), a2 = smoothstep(-w * 1.5, w * 1.5, in_) * step(.01, core);
         Over(o, lerp(mid, lerp(top, half3(1.62, 1.40, .98), look < .5 || holy > .5 ? .6 : .25), smoothstep(.0, .030, in_)), a2);

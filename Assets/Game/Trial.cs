@@ -1,0 +1,49 @@
+using UnityEngine;
+
+/// <summary>What is special about the fight that runs: the endless one, or one of the eight chapters (Design/CHAPTERS.md). Arena, Foe and Targets ask here; nothing else knows the chapter.</summary>
+public static class Trial
+{
+    public class Rule
+    {
+        public float start;                       // so many rounds stronger than round 1 of the endless fight
+        public float life = 1;                    // times the health of every enemy, so that a round does not drag
+        public int crushFrom = 99;                // from this round on somebody strikes crushing blows
+        public bool gentle;                       // a crushing blow never takes the last of a hero's health
+        public bool ready;                        // the first hero begins with a full ultimate
+        public bool plain;                        // only warriors
+        public bool ambush;                       // half of a round lies in wait and comes from behind the heroes
+        public bool eldest;                       // the giant's crushing blow is wider and comes more often
+        public int wave;                          // they come in groups of so many, the next one when only a few are left; 0: one after the other
+        public float crowd = 1;                   // times the number of enemies
+        public int through;                       // every third enemy walks past the heroes to the light behind them; this many there and the fight is lost; 0: nobody does
+        public bool hunted;                       // all who are free go for one hero
+        public bool eater;                        // the giant has swallowed a light for every crushing blow that nobody stopped, and grows with it
+    }
+
+    static readonly Rule Endless = new() { crushFrom = 3 }, Quiet = new();
+    static readonly Rule[] Chapters =
+    {
+        new() { start = 0, life = 1.4f, crowd = 1.6f, plain = true, ready = true },
+        new() { start = 2, life = Shorter, crushFrom = 1, gentle = true },
+        new() { start = 4, life = Shorter, crushFrom = 1, ambush = true },
+        new() { start = 6, life = Shorter, crushFrom = 1, eldest = true },
+        new() { start = 7, life = Shorter * .7f, crushFrom = 1, wave = 7, crowd = 1.6f },
+        new() { start = 7, life = Shorter, crushFrom = 1, through = 5 },
+        new() { start = 6, life = Shorter, crushFrom = 1, hunted = true },
+        new() { start = 9, life = Shorter, crushFrom = 1, eater = true },
+    };
+    const float Shorter = .7f;
+    /// <summary>Only for checks: a rule of a chapter, so that it can be tuned.</summary>
+    public static Rule Of(int chapter) => Chapters[chapter];
+
+    public static Rule Now { get; private set; } = Endless;
+    /// <summary>Lights the Lantern Eater has swallowed in this fight; enemies who have reached the light behind the heroes in this round.</summary>
+    public static int Swallowed; public static int Through;
+    /// <summary>The hero everybody is after: Lielle, without her the healer.</summary>
+    public static Hero Hunted { get { if (!Now.hunted) return null; foreach (var h in Hero.Team) if (h && h.Alive && h.job == Job.Assassin) return h; foreach (var h in Hero.Team) if (h && h.Alive && h.job == Job.Healer) return h; return null; } }
+    /// <summary>The place behind the heroes that the walkers want to reach.</summary>
+    public static readonly Vector3 Light = new(-Fighter.Edge + 1.2f, 0, .2f);
+
+    /// <summary>A field is built.</summary>
+    internal static void Begin() { Now = Playground.On ? Quiet : StoryRun.On ? Chapters[StoryRun.Chapter] : Endless; Swallowed = Through = 0; Foe.Fresh_(); }
+}

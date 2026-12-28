@@ -51,7 +51,7 @@ public partial class Hero
 /// <summary>A dummy of the demo playground: stands in its place, never falls, and comes to strike when it is told to.</summary>
 public partial class Foe
 {
-    public enum Order { None, Blow, Heavy, Star, Hold }
+    public enum Order { None, Blow, Heavy, Star, Hold, Crush }
     /// <summary>It is one.</summary>
     public bool Dummy; Order order; Hero at; float patience, struckAt = -9;
     /// <summary>It has not begun yet to do what it was told. One that is stunned keeps the order until it can act.</summary>
@@ -65,14 +65,16 @@ public partial class Foe
     /// <summary>One picture of standing there.</summary>
     void Serve()
     {
+        if (crushing && Crushes_(Time.deltaTime)) return;
         Safe = Eager = false; locked = outer = false; Halt(); Calm(); if (!Stunned && (patience -= Time.deltaTime) < 0 || !at || !at.Alive) order = Order.None;
         prey = at && (order != Order.None || move != null) ? at : null; var face = prey ? prey : Hero.One; var to = face ? Flat(face.transform.position - transform.position) : Vector3.left; float far = to.magnitude; bool run = current == "run", go; var walk = Vector3.zero;
-        if (order is Order.Blow or Order.Heavy or Order.Hold) { go = far > (order == Order.Hold ? 1.3f : 2.1f) + (run ? 0 : .15f); walk = Past(to, prey) * 3.6f; }
+        if (order is Order.Blow or Order.Heavy or Order.Hold or Order.Crush) { go = far > (order == Order.Hold ? 1.3f : 2.1f) + (run ? 0 : .15f); walk = Past(to, prey) * 3.6f; }
         else { var gap = Flat(Spot - transform.position); go = gap.magnitude > (run ? .12f : .5f); walk = gap.normalized * Mathf.Clamp(gap.magnitude * 6, 2, March); }
         if (Stunned || move != null) go = false; if (!Tick(go ? walk : Vector3.zero)) return;
         if (order == Order.Star && !go) { order = Order.None; if (far > .3f) Face(to); Shoot(); return; }
         if (go) { Head(walk); Play("run", .15f); return; } if (far > .3f) Face(to);
         if (order is Order.Blow or Order.Heavy) { bool hard = order == Order.Heavy; order = Order.None; Swing(prey, far, hard); return; }
+        if (order == Order.Crush) { order = Order.None; AskCrush(); return; }
         Play("idle", .15f);
     }
 }
