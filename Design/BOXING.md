@@ -8,6 +8,8 @@ The sources were read as search summaries, not as full pages, and no video was w
 
 The owner's picture: `D:\AnimeArt\HeroGacha\work\lin-posture\boxing-guard-2026-12-28.webp`. Deep bent knees, feet staggered, back rounded, head low and forward, both fists in front of the face, lead fist a little higher and ahead, elbows low in front of the ribs. She is a serious lone warrior: no open hands, no flourishes, eyes on the enemy.
 
+**Lowered (owner, 28 December 2026: "combat posture is current but qwith two hand lowering guard a bit").** Both fists now stay under the chin, so chin and eyes are free at game size: `Boxer` lead hand .18 to -.05, rear -.01 to -.26 arm lengths. `Cover` and `CoverJolt` came down with it. Where the text above and below says "at the face" or "jaw height", read "just under the chin".
+
 **The rear fist and the flame** (the fight lead asks for it beside the cheek): keep the owner's picture, both fists in front. Set the rear fist at jaw height, about a fist's width to its own side of the nose, never above the mouth. The flame then burns under the face and not over it.
 
 ## Rules
