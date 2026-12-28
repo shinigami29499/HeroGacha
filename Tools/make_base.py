@@ -73,10 +73,10 @@ def mid(a, b, t=.5): return a.lerp(b, t)
 # ---------------------------------------------------------------- trunk and head
 hips, spine, chest, upper, neck, head = (J(n) for n in ("C_Hips", "C_Spine", "C_Chest", "C_UpperChest", "C_Neck", "C_Head"))
 egg(hips + Vector((0, 0, -.015)), .118, .082, .085, "C_Hips", taper=.28)
-egg(mid(spine, chest, .35), .078, .060, .075, "C_Spine", DARK)
+egg(mid(spine, chest, .35), .088, .066, .090, "C_Spine")          # fills the waist, else the trunk reads as stacked balls
 egg(mid(chest, upper, .55), .100, .072, .088, "C_Chest")
 egg(mid(upper, neck, .42), .118, .078, .092, "C_UpperChest", taper=.18)
-capsule(neck + Vector((0, 0, -.01)), head + Vector((0, 0, .005)), .030, .029, "C_Neck", DARK)
+capsule(neck + Vector((0, 0, -.01)), head + Vector((0, 0, .005)), .036, .033, "C_Neck")
 egg(head + Vector((0, -.008, .085)), .082, .090, .105, "C_Head", taper=.20, sides=24)
 
 # ---------------------------------------------------------------- arms and legs, the same on both sides
@@ -99,6 +99,7 @@ for k in "LR":
     egg(kn, .037, .037, .037, f"{k}_LowerLeg", DARK, sides=14)
     capsule(kn + shin * .038, an - shin * .012, .040, .026, f"{k}_LowerLeg", swell=.007)
     egg(an, .027, .027, .027, f"{k}_Foot", DARK, sides=12)
+    capsule(an, Vector((an.x, an.y, .040)), .025, .029, f"{k}_Foot")          # the instep: the foot bone stands higher than the sole is thick
     # the foot: a rounded wedge from heel to toes, flat below
     fwd = Vector((0, -1, 0)); x = Vector((1, 0, 0)); z = Vector((0, 0, 1)); base = Vector((an.x, an.y, 0))
     path = [(base + fwd * y + z * h, w, h, x, z) for y, w, h in ((-.040, .016, .014), (-.028, .034, .028), (.020, .040, .034), (.072, .043, .026), (.118, .040, .019), (.140, .022, .010))]
