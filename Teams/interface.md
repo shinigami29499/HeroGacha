@@ -2,7 +2,7 @@
 
 Held by: Claude `orca_session_id:a1780360-6a37-43d8-a487-ee2827d5f74c`, interface team lead (Orca workspace `HG-interface-lead`, branch `claude/interface-lead`), since 28 December 2026, from `orca_session_id:8fefd2d2-bce5-4c7e-ab5a-5834ff579170` (retired). `main` merged in (b27a544).
 
-Next, from the fight lead (28 December 2026), not started: help line "Stance:" under Block says only knights raise the guard from 1.10 ("a knight raises the shield in melee or against a shot, kept [n:@lingers s] after"); pause and hero pages still draw the whole fight behind them (empty culling mask while a page covers all); a lower rate on still pages (`OnDemandRendering`), never above the chosen rate; `ToString()` every picture in `Hud.cs:107` and `HudRow.cs:114`. Numbers in `D:/AnimeArt/HeroGacha/work/perf-before/all.txt`.
+Next, from the fight lead (28 December 2026), with worker "Orca · HG interface · help book" (`claude/help-status`, `Teams/work/pages-battery.md`, brief `D:/AnimeArt/HeroGacha/work/briefs/pages-battery.md`): help line "Stance:" under Block says only knights raise the guard from 1.10 ("a knight raises the shield in melee or against a shot, kept [n:@lingers s] after"); pause and hero pages still draw the whole fight behind them (empty culling mask while a page covers all); a lower rate on still pages (`OnDemandRendering`), never above the chosen rate; `ToString()` every picture in `Hud.cs:107` and `HudRow.cs:114`. Numbers in `D:/AnimeArt/HeroGacha/work/perf-before/all.txt`.
 
 ## Open tasks and who holds them
 
