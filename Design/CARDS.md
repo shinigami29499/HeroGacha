@@ -49,3 +49,16 @@ Only what the game's card player (`Puppet.cs`, `Tools/moving.py`) can do, or can
 - all layers and small pictures of one hero fit a sheet of at most 2048 x 2048.
 
 The game plays only the loop today. The entrance needs a change of the player, after the owner's yes to the films. Video files are not an option: Windows refused to play them (START.md). Battery saver: the drawing stays still, as today.
+
+## Background: one level of detail
+
+Owner, 28 December 2026: "Also the background of 2 prev need to commonlize . The level of detail. Current 3rd is good prev should follow it". The third is the water assassin's card A.
+
+This holds for every hero's main card, still or moving.
+
+- Ground: one dark colour of the hero's element, with at most a soft lighter area behind the head. No hall, architecture, landscape, floor or smoke shapes.
+- Motif: exactly one large thing behind the hero, in flat tones. It gives the light from behind. Lin: her fire dragon. Celestia: her halo. Water assassin: the full moon.
+- Small things: a few of the element (embers, petals, drops), at most 30.
+- What the hero holds or casts belongs to the figure, not to the background: fist flames, the flower and its circle, water.
+
+For a moving card the ground never moves, the motif moves within the hero's element limit, and the light on the ground swells by at most 15 %.

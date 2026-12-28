@@ -130,3 +130,10 @@ Open points:
 - Not judged by the owner: posture, boxing moves, shoulders, guard and motion films.
 - Knight's block and design wait for the owner (`Teams/work/block-looks.md`).
 
+
+## Cards after the owner's look at the board (28 December)
+
+- "A is good": card A of the water assassin is approved. Finish the grip fingers, add as a still card with its ASSETS.md line; no name or skills.
+- Background rule in `Design/CARDS.md`. Drafts, figures unchanged: `D:/AnimeArt/HeroGacha/work/card-bg/lin-old-new.png` and `celestia-old-new.png`. Nothing in the game changes before the owner's yes. Drawn by scripts that reuse `Design/cards/lin_card.py` and `celeste_card.py` with a plain ground.
+- Card videos on hold. Celestia's is joined. Lin's is joined with its last mend (dragon behind her) not rendered; next step in `Teams/work/card-lin.md`. The film on disk `work/card-lin/lin-card.mp4` is the old one and must not be shown.
+- Flow: practice only, balance must stay above 190. Not read: no browser is signed in.
