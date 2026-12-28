@@ -1,0 +1,26 @@
+# Story team
+
+Held by: Claude `orca_session_id:e5c12b98-efe2-4da5-8f1b-c8349dbd76b2`, story team lead (Orca workspace `Orca-HG-story-lead`, branch `claude/story-lead`), since 28 December 2026. No worker open.
+
+Area: world, story, names and lore. Owner, 28 December 2026: "Ah i think we need a story team lead, create 1, go read story, fantasy, ancenit myth, stuff". Brief: `D:\AnimeArt\HeroGacha\work\briefs\story-1.md`. No game code, no skills, attacks or game rules.
+
+## Known from the owner
+
+- World: fantasy, with angels, a goddess, monsters, knights.
+- Lin: always a serious lone warrior who loves small things. Celestia: naive, soft, hopeful; staff and a flower spell of white light.
+- New hero, no name yet: water, assassin, one rapier. "Personality, cunning, always smile but have dark personality, betrayal." Name: "Close to lily but with some wording." "Also have ui added some interesting background lore for them".
+- Heroes are adults, never sexualised.
+
+## Now (28 December 2026)
+
+| Task | State | Next step |
+| --- | --- | --- |
+| 1. Names for the new hero | researching | list to main session |
+| 2. `Design/story/WORLD.md`: world and three lores | not started | agree length with the interface lead (`orca_session_id:b41847e2-bfb5-47ca-a371-837138d42bd8`), write, send to main session |
+
+Reading notes: `Design/story/SOURCES.md`.
+
+## How this team works
+
+- Looking only on the web: classic fiction, fantasy, ancient myths. Our own words, no copied text, no characters or settings of modern works or games.
+- Names and lore are proposals until the owner says yes. The main session shows them.
