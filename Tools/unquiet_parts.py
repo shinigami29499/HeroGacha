@@ -330,7 +330,7 @@ def soldier(j, who="soldier"):
         a, e, w = (s.at(f"{k}_{b}") for b in ("UpperArm", "LowerArm", "Hand")); arm = s.arm(k); half = lambda p: {f"{k}_Shoulder": .6, f"{k}_UpperArm": .4}
         s.pipe([(x(a, .01), .056, .058), (x(e, -.03), .052, .052), (x(e, .03), .050, .050)], DEEP, arm, n=8)
         # two lames over the shoulder, rolled at the edge
-        for cx, cz, rx, ry, rz in ((.300, 1.040, .070, .106, .078), (.225, 1.060, .108, .134, .094)):
+        for cx, cz, rx, ry, rz in ((.292, 1.012, .074, .112, .062), (.222, 1.056, .118, .140, .104)):
             rows = [(-.55, .90, DARK), (-.50, 1.03, EDGE), (-.34, 1.04, EDGE), (-.22, 1.0, STEEL), (.25, .95, STEEL), (.65, .74, STEEL), (.92, .38, STEEL)]
             s.loft([[(m * (cx + .10 * u * rx) + r_ * rx * math.sin(tau * q / 12), .012 + r_ * ry * math.cos(tau * q / 12), cz + u * rz) for q in range(12)] for u, r_, _ in rows], [c_ for *_, c_ in rows][:-1], half)
         s.ball(x(e, .004), .070, STEEL, arm, n=8, m=5)
@@ -352,7 +352,7 @@ def soldier(j, who="soldier"):
     c = on(0, SLIT + .004, -.030); s.loft([[(c[0] + r_ * .072 * math.sin(tau * q / 10), c[1] - y_ + .10 * (r_ * .072 * math.sin(tau * q / 10)) ** 2 * 10, c[2] + r_ * .036 * math.cos(tau * q / 10)) for q in range(10)] for y_, r_ in ((-.012, .70), (.0, 1.0), (.012, .80), (.020, .35))], LIGHT, hd)      # the cold light in it
     for a in (.34, .56, .78):                          # breathing slots, slanted
         for m in (1, -1): s.strip([on(m * a, 1.155, .001), on(m * (a - .07), 1.098, .001)], [.0065, .0065], EMPTY, hd, .003, side=(math.cos(a), m * math.sin(a), 0))
-    s.pipe([(on(b, z, o), .013, .015) for b, z, o in ((0, 1.305, .002), (0, 1.37, .008), (0, 1.43, .012), (0, 1.49, .016), (0, 1.535, .014), (math.pi, 1.515, .014), (math.pi, 1.45, .012), (math.pi, 1.36, .008), (math.pi, 1.24, .004))], EDGE, hd, n=6, up=(0, 1, .3))      # ridge from brow to nape
+    s.pipe([(on(b, z, o), .015, .013) for b, z, o in ((0, 1.305, .002), (0, 1.37, .008), (0, 1.43, .012), (0, 1.49, .016), (0, 1.535, .014), (math.pi, 1.515, .014), (math.pi, 1.45, .012), (math.pi, 1.36, .008), (math.pi, 1.24, .004))], EDGE, hd, n=6, up=(1, 0, 0))      # ridge from brow to nape
     # ---- what they carry. In the fist the thumb looks ahead (-y) when the arms are spread; the weapon points between thumb and fingers
     def carried(k, lean):
         m = 1 if k == "L" else -1; w = s.at(f"{k}_Hand"); o = (w[0] + m * .055, w[1], w[2]); d = unit((m * math.sin(lean), -math.cos(lean), 0)); side = (d[1], -d[0], 0); return (lambda u, v=0, t=0: add(o, add(mul(d, u), add(mul(side, v), (0, 0, t))))), s.only(f"{k}_Hand")
@@ -361,7 +361,7 @@ def soldier(j, who="soldier"):
         s.loft([[at(start + u, q * wide * 2.6 * k, t_ * .014 * k) for q, t_ in ((1, 0), (.8, 1), (-.8, 1), (-1, 0), (-.8, -1), (.8, -1))] for u, k in ((-.010, .8), (.0, 1), (.012, .8))], DARK, w)
         s.loft([[at(start + u, q * r, t_ * thick * k) for q, t_ in ((1, 0), (.30, 1), (-.30, 1), (-1, 0), (-.30, -1), (.30, -1))] for u, r, k in ((.008, wide, 1), (long * .45, wide * .94, 1), (long * .82, wide * .86, .9), (long, .002, .15))], EDGE, w)
     if who == "soldier":
-        at, w = carried("R", .55); blade(at, w, .068, .44, .032, .010, .070)
+        at, w = carried("R", 1.0); blade(at, w, .068, .44, .032, .010, .070)
         e, w = s.at("L_LowerArm"), s.at("L_Hand"); mid = ((e[0] + w[0]) / 2 + .04, e[1], e[2]); only = s.only("L_LowerArm"); t = math.radians(25); out, long = (0, math.cos(t), math.sin(t)), (0, -math.sin(t), math.cos(t)); N = 20
         disc = lambda r, off: [add((mid[0] + r * math.sin(tau * q / N), mid[1], mid[2]), add(mul(out, .098 + off), mul(long, r * math.cos(tau * q / N)))) for q in range(N)]
         s.loft([disc(.10, .0), disc(.205, -.030), disc(.222, -.022), disc(.224, -.008), disc(.206, .004), disc(.184, .002), disc(.182, -.006), disc(.12, .016), disc(.070, .028), disc(.066, .042), disc(.046, .060), disc(.012, .070)], [DARK, DARK, EDGE, EDGE, EDGE, DARK, CLOTH, CLOTH, DARK, STEEL, EDGE], only)
@@ -370,11 +370,11 @@ def soldier(j, who="soldier"):
         s.loft([[at(u, r * math.sin(tau * q / 8), r * math.cos(tau * q / 8)) for q in range(8)] for u, r in ((.665, .015), (.675, .026), (.70, .026), (.725, .016))], DARK, w)
         s.loft([[at(u, q * r, t_ * .012 * k) for q, t_ in ((1, 0), (.25, 1), (-.25, 1), (-1, 0), (-.25, -1), (.25, -1))] for u, r, k in ((.710, .012, 1), (.760, .046, 1), (.80, .040, 1), (.92, .002, .15))], EDGE, w)
     if who == "captain":
-        at, w = carried("R", .55); blade(at, w, .075, .74, .046, .013, .150)
+        at, w = carried("R", 1.0); blade(at, w, .075, .74, .046, .013, .150)
         P = curve([(0, .112, 1.470), (0, .128, 1.570), (0, .195, 1.665), (0, .310, 1.650), (0, .400, 1.545), (0, .425, 1.385)], 11); R = (.020, .026, .040, .054, .062, .064, .060, .051, .038, .022, .003)
-        s.pipe([(p_, r_ * .62, r_) for p_, r_ in zip(P, R)], PLUME, hd, n=8, up=(0, .7, .7)); s.pipe([(P[0], .030, .030), (lerp(P[0], P[1], .75), .032, .032), (P[1], .024, .024)], DARK, hd, n=8, up=(0, 1, 0))
+        s.pipe([(p_, r_, r_ * .62) for p_, r_ in zip(P, R)], PLUME, hd, n=8, up=(1, 0, 0)); s.pipe([(P[0], .030, .030), (lerp(P[0], P[1], .75), .032, .032), (P[1], .024, .024)], DARK, hd, n=8, up=(1, 0, 0))
     s.rough = set(range(len(s.F))); return s
 
 MAKE = dict(fighter=fighter, shield=shield, caster=caster, giant=giant, eldest=lambda j: giant(j, "eldest"), eater=lambda j: giant(j, "eater"), soldier=soldier, spearman=lambda j: soldier(j, "spearman"), captain=lambda j: soldier(j, "captain"))
-PALETTE = {k: ["6d747f", "969eaa", "444a56", "3c4353", "272b36", "0b0b12", "d6fff7", "46506a", "3f434b"] + ["6d747f"] * 7 for k in SOLDIERS}      # dull cold steel, no gold, nothing warm
+PALETTE = {k: ["5f6672", "868e9b", "3d434f", "363d4c", "242833", "0b0b12", "d6fff7", "46506a", "3f434b"] + ["5f6672"] * 7 for k in SOLDIERS}      # dull cold steel, no gold, nothing warm
 TALL = dict.fromkeys(SOLDIERS, .86)                    # how large the game shows them: short beside a hero

@@ -62,3 +62,20 @@ Own stance, in the fields of `Pose`, laid over `Guard` and `Sink`:
 To build again: `bash D:/AnimeArt/HeroGacha/work/unquiet/run.sh <worktree> [kinds]`. It takes the heavy lock itself and needs less than a minute; the result lies in `D:\AnimeArt\HeroGacha\work\unquiet\out` and is copied to `Assets/Unquiet` by hand.
 
 `shapes.jpg` shows the built shapes in the guard of the game: from the front, the side and the back, then twice from the camera of the game. It is drawn by a small script (`D:\AnimeArt\HeroGacha\work\unquiet\draw.py`), so edges are still hard and painted light is missing. Rows: fighter, shield bearer, caster, giant, Eldest, Lantern Eater.
+
+## The soldiers (29 December 2026, first shape, not yet seen by the owner)
+
+Owner, with a picture (`D:/AnimeArt/HeroGacha/enemies/owner/soldiers.png`): "sol model. cook some monster". The coordinator read "sol" as soldier. Picture: `soldiers.jpg`.
+
+Empty suits of old armour that got up when magic woke. One body and one armour, three outfits: `soldier` (sword and round shield), `spearman`, `captain` (plume, larger blade). Closed helmet with a blunt crown and a ridge, a dark slit with the cold light in it, nothing else inside. Dull steel and blue-grey cloth, no gold, nothing warm.
+
+| Kind | Triangles | Scale in the game |
+| --- | --- | --- |
+| `soldier` | 4,704 | .86 |
+| `spearman` | 4,216 | .86 |
+| `captain` | 4,444 | .86 |
+
+- Bones, material and the fields of the palette as with the others; field 6 is the light. Their own colours: `PALETTE`, size: `TALL`, stance: `STANCE` in `Tools/unquiet_parts.py`.
+- Sword and spear hang on the hand and the shield on the left forearm, so the blows of the others already work with them. A thrust with the spear and a real cut with the sword need moves of their own (motion lead): in `hit9` the weapon points past the opponent.
+- The shield is blank; the design lead was asked for a sign, not a cross.
+- Not in `Assets/` yet: it goes there after the owner's yes. Build and draw: `sh D:/AnimeArt/HeroGacha/work/soldiers/run.sh`, quick draft without Blender: `draft.sh` beside it, the picture: `sheet.py`.
