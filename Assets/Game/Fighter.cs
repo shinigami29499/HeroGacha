@@ -656,12 +656,12 @@ public partial class Fighter : MonoBehaviour
     protected void Shove(Vector3 speed, float hold) { push = speed; freeze = hold; if (speed != Vector3.zero) stretch = -.06f; }          // whoever does not give way, as in the dome, is not pressed down either
 
     /// <summary>Pushed off without being hurt.</summary>
-    public void Nudge(Vector3 speed) { if (Alive && move == null) push = speed; }
+    public void Nudge(Vector3 speed) { if (Alive && !Sealed && move == null) push = speed; }
 
     /// <summary>The real stun, with stars and bar, only for skills: dome, slam, giant fist, a broken dash, lightning. Every one lasts Defence.Held, whatever is asked for. With a push of its own, from Knock on a Throw. Skills use React, which also asks for the immunities of the Move; here are those callers that go by speed.</summary>
     public void Stagger(Vector3 speed, float seconds)
     {
-        if (!Alive) return; bool clear = Clearheaded; if (!clear) Daze_(false); else { if (speed == Vector3.zero) return; Cancel(); stun = Mathf.Max(stun, .05f); } push = Knocked(speed);
+        if (!Alive || Sealed) return; bool clear = Clearheaded; if (!clear) Daze_(false); else { if (speed == Vector3.zero) return; Cancel(); stun = Mathf.Max(stun, .05f); } push = Knocked(speed);
     }
 
     /// <summary>The mini stun without a blow, where a dash ends: no stars, no word, no damage. It never cuts a longer one.</summary>
@@ -698,7 +698,7 @@ public partial class Fighter : MonoBehaviour
         Landed?.Invoke(this, by, s);
         float comes = Comes(by), force = (s.force > 0 ? s.force : s.damage / by.Normal) * comes, loss = Mathf.Min(Health, Bear(s.damage * comes * by.Dealt)); bool striking = Striking; Health -= loss; Texts.Number(this, loss, s.kind, s.critical); if (by != this) { by.Scored(this, loss); by.Weakens(this); if (Alive && s.burn + by.Sparks(this, s, point) is > 0 and var lit) Sear(by, lit); }
         var away = Flat(transform.position - by.transform.position); away = away == Vector3.zero ? by.Aim : away.normalized;
-        bool heavy = s.heavy && (!s.mild && !Firm && !Unmoved && !Breathes || !Alive), through = Breaks(heavy, force); Met?.Invoke(this, !through ? Impact.Flinch : !Alive ? Impact.Fall : heavy ? Impact.Heavy : Impact.Mini, striking, s);
+        bool heavy = s.heavy && (!s.mild && !Firm && !Unmoved && !Breathes || !Alive), through = !(Sealed && Alive) && Breaks(heavy, force); Met?.Invoke(this, !through ? Impact.Flinch : !Alive ? Impact.Fall : heavy ? Impact.Heavy : Impact.Mini, striking, s);
         if (!through) { Spared(); Flinch(s.low ? away * -.7f : away); if (s.hand) Plant(); Fx.Graze(Hits.Land(this, by, s, Impact.Flinch, point, away, by.Tone), away, by.Tone, s.heavy ? 1.5f : 1); return; }
         if (Trodden(by, s, point, away)) return;
         Cancel();

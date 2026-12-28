@@ -63,6 +63,32 @@ public static class ReactCheck
             float gone = Vector3.Dot(Flat(x.transform.position) - from, way); log.WriteLine($"reactions, slam of Dragon Flame, {slams[k]}: {gone:0.00} m, {(dizzy ? "stunned" : "not stunned")} {Say(dizzy == !deaf && flung == !stays && (!stays ? gone > 1.5f : !dizzy || Mathf.Abs(gone) < .25f))}");          // who is not stunned walks on by itself
             x.Resist(true, true, 0); x.Stand(0); yield return Pass(2.6f);
         }
+        // Lin's Fire Dome: every crowd control against her, then a blow by hand and a shot against the dome (owner, 28 December 2026).
+        string[] tried = { "Push", "Pull", "Throw", "Launch", "Slam", "Stun", "a Throw of an ultimate", "a stun with a push", "a mini stun", "a nudge", "the slam of Dragon Flame", "a light blow nobody parries", "a heavy blow nobody parries" }; string bad = ""; int held = 0;
+        for (int k = 0; k <= tried.Length + 1; k++)
+        {
+            yield return Find(true); if (x is not Hero { job: Job.Warrior } lin) { for (int i = 0; i < 6 && x is not Hero { job: Job.Warrior }; i++) yield return Find(true); lin = x as Hero; }
+            Foe foe = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true, Safe: false, Giant: false, Stunned: false, Downed: false } e && Judged.It(e)) foe = e; if (!lin || lin.job != Job.Warrior || !foe) { bad += $" {k} nobody free"; continue; }
+            Nurse(); lin.Rear(foe); yield return null; if (!lin.Guarding) { bad += $" {k} no dome"; continue; } var from = Flat(lin.transform.position); foe.Fresh();
+            if (k < tried.Length)
+            {
+                switch (k)
+                {
+                    case < 5: lin.React((Reaction)(k + 1), way * 1.7f, k > 2); break; case 5: lin.React(Reaction.None, default, true); break; case 6: lin.React(Reaction.Throw, way * 1.7f, true, true); break; case 7: lin.Stagger(way * 6, Held); break; case 8: lin.Startle(way * 6); break; case 9: lin.Nudge(way * 6); break; case 10: lin.Toss(from + way * 2, Held); break;
+                    default: lin.Take(foe, new Fighter.Strike { damage = 2, force = 99, push = 6, freeze = .05f, heavy = k == 12 }, lin.transform.position + Vector3.up * .7f); break;
+                }
+                bool stopped = lin.Dizzy || lin.Stunned || lin.Tossed || lin.Downed; float gone = 0; for (float t = 0; t < .4f && lin.Guarding; t += Time.deltaTime) { Nurse(); Room(); yield return null; stopped |= lin.Dizzy || lin.Stunned || lin.Downed; gone = Mathf.Max(gone, (Flat(lin.transform.position) - from).magnitude, lin.transform.position.y); }
+                if (stopped || gone > .03f) bad += $" {tried[k]} ({(stopped ? "stopped, " : "")}{gone:0.00} m)"; else held++;
+            }
+            else
+            {
+                bool shot = k > tried.Length; foe.Put(from + way * 1.25f); var at = Flat(foe.transform.position); float life = foe.Health; bool dizzy = false, lay = false; float gone = 0; lin.Hurt(foe, new Fighter.Strike { damage = 1, push = 1, shot = shot }, lin.transform.position + Vector3.up * .7f);
+                bool stopped = foe.Stunned; for (float t = 0; t < .35f && foe; t += Time.deltaTime) { Nurse(); yield return null; dizzy |= foe.Dizzy; lay |= foe.Downed; gone = Mathf.Max(gone, Vector3.Dot(Flat(foe.transform.position) - at, way)); }
+                log.WriteLine($"reactions, Fire Dome of Lin, {(shot ? "who shoots at it is left alone" : "who strikes it by hand is pushed back")}: {gone:0.00} m, {(dizzy ? "stunned" : "not stunned")} {Say(!dizzy && !lay && (shot ? !stopped : gone is > .4f and < 1.2f))}");
+            }
+            for (int i = 0; lin && lin.Guarding && i < Most; i++) { Nurse(); Room(); yield return null; } yield return Pass(.3f);
+        }
+        log.WriteLine($"reactions, Fire Dome of Lin, immune to every crowd control: {held} of {tried.Length} {Say(held == tried.Length)}{bad}");
         Hero.Auto = auto; Hero.Plain = plain; Weather.Set(sky);
 
         void Nurse() { Close(); foreach (var f in Fighter.All) f.Leave(1); }
