@@ -54,6 +54,10 @@ The owner is away, wants the whole game far better (speed, gameplay, mechanics, 
 
 **Gradients in the interface** (owner, 29 December: "gradient color would make ui better?"). Settled by the coordinator: yes, but quiet and only where they do something. Main button, health and mana bars, page backgrounds in the hero's colour, the dark fade under text on a picture. Two shades of one colour, light above. Not on text, icons, small buttons or list rows. Interface lead, in the new look after 1.25; before and after pictures for the owner.
 
+**Skill pictures** (owner, 29 December: "does the design redesign the skill icon base on new card art style?"). They were not: Lin has her old clothes on black ground, Celestia's light is violet. Ordered from the design lead: a new set of twelve (Lin, Celestia, Lielle) in the card style on the hero's theme colour; Lin's four first, for the owner to judge. After the twins' Flow sheet, the moving cards and Lielle's body.
+
+**Moving cards in the game, 01:16:** Celestia (4 s) and Lielle (2 s) are in `claude/interface-look`, compiled, not run in Unity or on a phone. Lin waits for her new clip.
+
 ## Next step
 
 The owner, 28 December: "tell them to do their job. instead of asking me. u r the coordinator". Rules 3.0: open jobs go to their leads at once and open picks are taken ([WORKING.md](WORKING.md), "Main session").
