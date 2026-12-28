@@ -20,6 +20,7 @@ Lead: "Orca · HG design lead", branch `claude/design-lead-2`, folder `C:/Users/
 | Lin's card to the rule | worker | `claude/card-lin` | `Teams/work/card-lin.md` there | started |
 | Celestia's card to the rule | worker | `claude/card-celeste` | `Teams/work/card-celeste.md` there | started |
 | Flow video for a stronger wow (owner: "Allow to use credit until hit 100", then "Keep 100 left": the balance never goes below 100; no buying, no paid plan; report balance before and after; say for each video what the game can do by code and what is video only) | lead only (workers never touch Flow) | - | - | balance not read, 0 spent: no browser here is signed in to Google (28 December); main told |
+| New hero, water assassin with one rapier, no name yet (owner, 28 December, with a reference picture kept out of Git: `D:/AnimeArt/HeroGacha/rapier/ref/owner-ref.jpg`; "cunning, always smile but have dark personality, betrayal"; "Gen art card first no need to animated"). Still card only: pale blue-white long hair, white lily, white dress with blue ribbons, closed or smiling eyes, water; a clearly adult woman, modest, own design. Not now: model, moving card, skills (owner is asked; guess nothing). After approval the card may go into the game | lead | `claude/design-lead-2` | - | nanobanana tool has no valid API key (nothing painted or charged); drafts with the local Animagine XL 4.0, jobs `D:/AnimeArt/HeroGacha/rapier/jobs`, pictures `rapier/draft` |
 
 Start no second worker for a task that has one.
 
