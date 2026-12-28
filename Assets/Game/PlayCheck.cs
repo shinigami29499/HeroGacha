@@ -11,23 +11,25 @@ public static class PlayCheck
     // What happened since the button was pressed.
     static int blows, shots, hurt, heavy, broke; static bool lay, stunned, burnt, poisoned, fell, allyFell; static float healed, moved, high;
 
-    // The boards as they are to be: the head of a block, then its buttons; name=label where the two differ. The words are final (UI writer, 28 December 2026).
+    // The boards as they are to be: the tab and, behind a stroke, the head of a block, then its buttons; name=label where the two differ. The words are final (UI writer, 28 December 2026).
     static readonly string[][] Lin =
     {
-        new[] { null, "Fire Dome", "Ember Step", "Dragon Flame", "Rising Flame" },
-        new[] { "Actions", "Attack 1", "Attack 2", "Flying knee", "Dash" },
-        new[] { "Block", "Only block", "Block a shot", "Deflect a shot", "Dome breaks" },
-        new[] { "Evade", "Only evade", "Evade a shot" },
-        new[] { "Counter", "Block and counter=All in front", "Evade and counter=Weak point" },
-        new[] { "Poses", "Victory" },
-        new[] { "Her own way", "Light hit", "Threat" },
+        new[] { "Skills", "Fire Dome", "Ember Step", "Dragon Flame", "Rising Flame" },
+        new[] { "Actions/Close", "Attack 1", "Attack 2" },
+        new[] { "Actions/Dash attack", "Dash", "Flying knee" },
+        new[] { "Actions/Her own way", "Threat" },
+        new[] { "Defense/Block", "Only block", "Block a shot", "Deflect a shot", "Dome breaks" },
+        new[] { "Defense/Evade", "Only evade", "Evade a shot" },
+        new[] { "Defense/Counter", "Block and counter=All in front", "Evade and counter=Weak point" },
+        new[] { "Defense/Reactions", "Light hit" },
+        new[] { "Poses", "Idle", "Victory", "Defeated" },
     };
     static readonly string[][] Celestia =
     {
-        new[] { null, "Third Light", "Sanctuary", "Unbroken Vow", "Return to Light" },
-        new[] { "Actions", "Holy shot", "Staff push", "Heal an ally", "Cleanse", "Gentle Flame" },
-        new[] { "Her own way", "Walk", "Light hit", "Push=Push back", "Stun" },
-        new[] { "Poses", "Victory" },
+        new[] { "Skills", "Third Light", "Sanctuary", "Unbroken Vow", "Return to Light" },
+        new[] { "Actions", "Holy shot", "Staff push", "Heal an ally", "Cleanse", "Gentle Flame", "Walk" },
+        new[] { "Defense/Reactions", "Light hit", "Push=Push back", "Stun" },
+        new[] { "Poses", "Idle", "Victory", "Defeated" },
     };
     static readonly string[][] Common =
     {
@@ -49,9 +51,9 @@ public static class PlayCheck
     /// <summary>The board has these buttons, with their words, in this order, and the dummies behind them.</summary>
     static void Board(StringWriter log, string who, List<Playground.Act> acts, string[][] want)
     {
-        var should = new List<string>(); foreach (var block in want) for (int i = 1; i < block.Length; i++) { var part = block[i].Split('='); should.Add($"{(block[0] == null ? "Skills" : "Moves")}|{block[0]}|{part[0]}|{part[part.Length - 1]}"); }
-        foreach (var d in new[] { "One|1", "Three|3", "Eight|8", "Stand still|Stand still", "Fight back|Fight back" }) should.Add($"Dummies||{d}");
-        var has = acts.ConvertAll(a => $"{a.group}|{a.head}|{a.name}|{a.Label}");
+        var should = new List<string>(); foreach (var block in want) { var place = block[0].Split('/'); for (int i = 1; i < block.Length; i++) { var part = block[i].Split('='); should.Add($"{(block[0] == "Skills" ? "Skills" : "Moves")}|{place[0]}|{(place.Length > 1 ? place[1] : "")}|{part[0]}|{part[part.Length - 1]}"); } }
+        foreach (var d in new[] { "One|1", "Three|3", "Eight|8", "Stand still|Stand still", "Fight back|Fight back" }) should.Add($"Dummies|||{d}");
+        var has = acts.ConvertAll(a => $"{a.group}|{a.tab}|{a.head}|{a.name}|{a.Label}");
         for (int i = 0; i < Mathf.Max(should.Count, has.Count); i++) { string s = i < should.Count ? should[i] : "nothing", h = i < has.Count ? has[i] : "nothing"; if (s != h) { log.WriteLine($"playground, {who}: button {i} is \"{h}\", should be \"{s}\" WRONG"); return; } }
         log.WriteLine($"playground, {who}: {has.Count} buttons as listed ok");
     }
@@ -105,7 +107,7 @@ public static class PlayCheck
                 "Attack 1" or "Attack 2" => blows is 2 or 3 && flights == 0, "Flying knee" => flights == 1 && blows == 1, "Block and counter" => blocks == 1 && answers == 1 && blows >= 1, "Evade and counter" => dodges == 1 && answers == 1 && blows >= 1, "Evade a shot" => dodges == 1 && answers == 0 && hurt == 0, "Deflect a shot" => sent == 1 && hurt == 0, "Dome breaks" => broke == 1,
                 "Third Light" => thirds == 1 && shots == 2, "Sanctuary" => havens == 1 && hurt >= 1, "Unbroken Vow" => vows == 2 && pushes == 2 * Celeste.Pulses, "Return to Light" => back == 1 && allyFell && Hero.Team[1].Alive, "Gentle Flame" => shots == 1 && healed > 3,
                 "Holy shot" => shots == 1, "Staff push" => blows == 1 && shots == 0, "Heal an ally" => graces == 1, "Cleanse" => havens == 1 && burnt && poisoned && star.BurnTime <= 0 && !star.Poisoned,
-                "Light hit" => hurt == 1, "Heavy hit" => heavy == 1, "Shot" => hurt == 1, "Push" or "Pull" => moved is > .4f and < 1.3f && !lay && !stunned, "Throw" => moved > 1 && lay && !stunned, "Launch" => high > .25f && !lay && !stunned, "Slam" => lay && moved < .3f && !stunned, "Stun" => stunned, "Burn" => burnt, "Poison" => poisoned, "Lightning" => hurt == 1, "Low health" => star.Health < star.maxHealth * .4f, "Defeated" => fell, "Threat" => turned, _ => false,
+                "Light hit" => hurt == 1, "Heavy hit" => heavy == 1, "Shot" => hurt == 1, "Push" or "Pull" => moved is > .4f and < 1.3f && !lay && !stunned, "Throw" => moved > 1 && lay && !stunned, "Launch" => high > .25f && !lay && !stunned, "Slam" => lay && moved < .3f && !stunned, "Stun" => stunned, "Burn" => burnt, "Poison" => poisoned, "Lightning" => hurt == 1, "Low health" => star.Health < star.maxHealth * .4f, "Defeated" => fell && vows == 0, "Threat" => turned, _ => false,
             };
             log.WriteLine($"playground, {who}, {a.name}: {took:0.0} s, {blows} blows ({shots} of light), {hurt} against her, {healed:0} healed, least health {least / star.maxHealth:0%} {Say(good && took < 24 && !again)}");
             yield return Over(log, who, a);
