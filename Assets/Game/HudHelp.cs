@@ -239,7 +239,7 @@ public partial class Hud
     /// <summary>The small cards: the special cases, and the entry itself while one of them is shown.</summary>
     void HelpSmall(RectTransform on, HelpCard card, float y)
     {
-        var shown = Enumerable.Range(0, card.parts.Count + 1).Where(n => n != helpPart).ToList(); int places_ = Mathf.Max(3, shown.Count); float w = (CardWide - (places_ - 1) * 20) / places_;
+        var shown = Enumerable.Range(0, card.parts.Count + 1).Where(n => n != helpPart).ToList(); int places_ = Mathf.Max(2, shown.Count); float w = (CardWide - (places_ - 1) * 20) / places_;
         for (int i = 0; i < shown.Count; i++)
         {
             int n = shown[i]; var part = n > 0 ? card.parts[n - 1] : card.main; var r = At(on, CardLeft + i * (w + 20), y, w, SmallHigh); places["part" + n] = r;
