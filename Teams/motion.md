@@ -99,3 +99,14 @@ Owner, 29 December 2026: "from the front and fro the back then stand straight do
 - **Check:** `Tools/sim/Straight.cs`, `run.sh straight <first seed> <seeds> <team> [seconds] [loud]`; with `OWN=1` Celestia wears her own body. Before the change it found 36 faults in two fights (Lin's chest usually 26 degrees to the side while standing).
 - **Changed for all:** `Guard` and `Sink` bend 2 degrees instead of 7 to 11; `Cheer`; the sway of the head while standing; the tilt while stepping sideways (`Footwork.cs`); the knight's shield stance. Celestia's own body was straight already.
 - **Not covered:** the check only meets the usual enemy. Shield bearer, giant, eldest and eater were straightened by their numbers (`Unquiet.cs`) and have to be looked at in Unity.
+
+## Job 6: critical blows in close combat, for the version after 1.25.1
+
+The owner, 29 December 2026: "addd some animation for critical hit on mele as well tks". Branch `claude/motion-critical`, on top of 1.25.1's motion branch. Lin first, then Lielle, then the others.
+
+- **The blow** (`Poses.Hard`, `Fighter.Throw`): made from the usual blow by code, so every blow drawn with key poses has it. Hips and shoulders wind up further and longer, turn further into the hit, and after the stop the arm sweeps on in the way of the turn. The moment of the hit and the length of the attack are the same as before: the stop of 0.10 to 0.25 s was already in every blow (six tenths of it if the other only flinches).
+- **Who is hit** (`Take`, `Flinch`, `Poses.Harsh`): head and chest are thrown further back. Whoever only flinches goes back about a fifth of a metre, unless it is in a blow of its own. Giants and whoever cannot be moved only shudder.
+- **Open, asked of the fight lead:** the game rolls the critical when the blow lands, so the longer draw back cannot be seen in a usual fight yet. `Fighter.Fated` says whether a blow is known to be critical from its start; today that is only so for the counter after an evade and for Lielle's stab.
+- **To look at it:** simulator with `CRIT=1` before the command, Unity with the word `critical` among the names of a film. Then every blow looks critical and the damage stays as it is.
+- **Checks:** `straight`, `linc`, `dodge`, `play`, `chin` are fine with and without `CRIT=1`. With it `guard` marks both attacks, because it counts the follow-through as standing, and `light` marks the step back.
+- **Next:** the roll at the start, Lielle's own thrusts (`LielleMoves` does not go through `Throw`), Celestia's push with the staff, a look in Unity, the flash with the VFX lead.
