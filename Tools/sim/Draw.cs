@@ -19,7 +19,7 @@ public class Doll{
    Add("Deltoid","UpperArm","LowerArm",.5f,.12f);Add("ArmTop","UpperArm","LowerArm",1,.45f,true);Add("Elbow","LowerArm","Hand",.5f,.5f);Add("Hip","UpperLeg","LowerLeg",.5f,.4f);Add("Knee","LowerLeg","Foot",.5f,.5f);}
   body.GetComponent<Joints>().Build(true);cloth=new RealCloth{gameObject=body.gameObject};var bits=all.Where(b=>b.name.StartsWith("Cloth_")).Select(b=>b.t).ToList();if(bits.Count>0)cloth.Begin(body,bits);}
  /// after a picture of the game: cloth and helper bones, then every corner
- public void Step(){cloth.Hold(stand);cloth.Step();
+ public void Step(bool skin=true){cloth.Hold(stand);cloth.Step();if(!skin)return;
   foreach(var h in halves){var d=h.limb.localRotation;if(d.w<0)d=new Quaternion(-d.x,-d.y,-d.z,-d.w);float a=2*Mathf.Atan2(d.x*h.axis.x+d.y*h.axis.y+d.z*h.axis.z,d.w)*Mathf.Rad2Deg;var bend=d*Quaternion.AngleAxis(-a,h.axis);if(h.child){h.bone.localRotation=Quaternion.AngleAxis(-a*(1-h.twist),h.axis);continue;}h.bone.localRotation=Quaternion.Slerp(Quaternion.identity,bend,h.swing)*Quaternion.AngleAxis(a*h.twist,h.axis);h.bone.localScale=Vector3.one*Mathf.Lerp(1,h.limb.localScale.x,.5f);}
   int B=all.Count;var x=new Vector3[B];var y=new Vector3[B];var z=new Vector3[B];var o=new Vector3[B];for(int i=0;i<B;i++){var t=all[i].t;var q=t.rotation;float s=t.lossyScale.x;x[i]=q*Vector3.right*s;y[i]=q*Vector3.up*s;z[i]=q*Vector3.forward*s;var m=all[i].rest;o[i]=t.position-x[i]*m.x-y[i]*m.y-z[i]*m.z;}
   for(int i=0;i<pts.Length;i++){Vector3 p=pts[i],r=default;for(int k=0;k<4;k++){float w=ww[i*4+k];if(w<=0)continue;int b=wi[i*4+k];r+=(o[b]+x[b]*p.x+y[b]*p.y+z[b]*p.z)*w;}now[i]=r;}}

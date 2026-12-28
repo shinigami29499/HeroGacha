@@ -13,6 +13,9 @@ public partial class Cloth
         public Vector3[] lift;                        // cape: for every chain the side of an arm it lies on, seen from the anchor: over a raised arm, before, beside or behind a lowered one
         public float[] half;                          // cape: -1 this chain hangs over her left arm, 1 over her right, 0 neither
         public float hipsStood;
+        public Vector3 wasAt; public Quaternion wasTurned; public bool seen;          // where the anchor was in the picture before
+        public Vector3 under; public float rolled;          // sleeve: the lower side of the arm in the cut, seen from the anchor; degrees it has slipped round the arm
+        public Vector3 axis;
     }
 
     Panel[] hers;
@@ -36,7 +39,7 @@ public partial class Cloth
             var list = g.Select(t => (t, n: t.name.Split('_'))).ToArray(); int chains = list.Max(x => int.Parse(x.n[2])) + 1, rows = list.Max(x => int.Parse(x.n[3])) + 1;
             var s = new Panel { chains = chains, rows = rows, sleeve = g.Key.StartsWith("Sleeve"), left = g.Key.EndsWith("L"), cape = g.Key == "Cape", front = g.Key == "Front", back = g.Key == "Back" };
             s.bone = new Transform[chains, rows]; foreach (var (t, n) in list) s.bone[int.Parse(n[2]), int.Parse(n[3])] = t;
-            s.anchor = s.bone[0, 0].parent; (s.hold, s.weight, s.along) = s.sleeve ? (9f, 12f, .9f) : s.cape ? (6f, 9f, .88f) : (5.5f, 15f, .84f);
+            s.anchor = s.bone[0, 0].parent; (s.hold, s.weight, s.along) = s.sleeve ? (7f, 14f, .9f) : s.cape ? (6f, 9f, .88f) : (5.5f, 15f, .84f);
             s.rest = new Vector3[chains, rows]; s.now = new Vector3[chains, rows]; s.last = new Vector3[chains, rows]; s.aim = new Vector3[chains, rows]; s.raw = new Vector3[chains, rows]; s.turn = new Quaternion[chains, rows];
             s.down = new float[chains, rows]; s.side = new float[chains, rows]; s.outward = new Vector3[chains]; s.lift = new Vector3[chains]; s.half = new float[chains];
             for (int c = 0; c < chains; c++)
@@ -51,20 +54,25 @@ public partial class Cloth
                 mid.y = 0; s.outward[c] = s.anchor.InverseTransformDirection(transform.TransformDirection(mid.normalized)); s.lift[c] = s.anchor.InverseTransformDirection(transform.TransformDirection((mid.normalized + Vector3.up).normalized));
                 float x = transform.InverseTransformPoint(s.bone[c, 1].position).x; s.half[c] = x < -.02f ? -1 : x > .02f ? 1 : 0;
             }
-            s.hipsStood = transform.InverseTransformPoint(hips.position).y;
+            s.under = s.anchor.InverseTransformDirection(transform.TransformDirection(Vector3.down)); s.hipsStood = transform.InverseTransformPoint(hips.position).y;
             return s;
         }).ToArray();
     }
 
     void Drape(Matrix4x4 carry, bool flip, float dt)
     {
+        float round = hers[0].seen ? Yaw(hips.rotation, hipsWas) : 0; hipsWas = hips.rotation; bool leap = flip || Mathf.Abs(round) > Leap;
         foreach (var s in hers)
         {
-            float along = flip ? 1 : s.along;
+            // Robe and cape go round with what they hang on, not with her as a whole: when her pose is mirrored she turns about, but her hips hardly do, and the robe was thrown up to her waist.
+            // Where a limb leaps from one picture to the next, its cloth goes along as it is, without swing.
+            float along = leap ? 1 : s.along; var turnedBy = s.anchor.rotation * Quaternion.Inverse(s.wasTurned);
+            if (!leap) turnedBy = Quaternion.AngleAxis(Yaw(s.anchor.rotation, s.wasTurned), Vector3.up); bool own = s.seen && (leap || !s.sleeve); Vector3 was = s.wasAt, at = s.anchor.position; Vector3 Carry(Vector3 q) { var to = own ? at + turnedBy * (q - was) : carry.MultiplyPoint3x4(q); return to + Vector3.ClampMagnitude((q - to) * (1 - along), Trails * dt); }
+            s.wasAt = at; s.wasTurned = s.anchor.rotation; s.seen = true; if (s.sleeve) Hang(s, leap, dt);
             for (int c = 0; c < s.chains; c++) for (int r = 0; r < s.rows; r++)
             {
-                s.raw[c, r] = s.anchor.TransformPoint(s.rest[c, r]); s.aim[c, r] = s.raw[c, r]; if (r > 0) s.aim[c, r].y = Mathf.Max(s.aim[c, r].y, transform.position.y + .035f);          // never pulled under the floor
-                s.now[c, r] = Vector3.Lerp(s.now[c, r], carry.MultiplyPoint3x4(s.now[c, r]), along); s.last[c, r] = Vector3.Lerp(s.last[c, r], carry.MultiplyPoint3x4(s.last[c, r]), along);
+                if (!s.sleeve) s.aim[c, r] = s.raw[c, r] = s.anchor.TransformPoint(s.rest[c, r]); if (r > 0) s.aim[c, r].y = Mathf.Max(s.aim[c, r].y, transform.position.y + .035f);          // never pulled under the floor
+                s.now[c, r] = Carry(s.now[c, r]); s.last[c, r] = Carry(s.last[c, r]);
                 if ((s.now[c, r] - s.aim[c, r]).sqrMagnitude > .6f) s.now[c, r] = s.last[c, r] = s.aim[c, r];
             }
             Settle(s, dt / 2); Settle(s, dt / 2);
@@ -76,7 +84,7 @@ public partial class Cloth
             for (int c = 0; c < s.chains; c++) for (int r = 0; r < s.rows; r++)
             {
                 int a = Mathf.Min(r, s.rows - 2);
-                s.bone[c, r].SetPositionAndRotation(s.now[c, r], Quaternion.FromToRotation(s.raw[c, a + 1] - s.raw[c, a], s.now[c, a + 1] - s.now[c, a]) * s.anchor.rotation * s.turn[c, r]);
+                s.bone[c, r].SetPositionAndRotation(s.now[c, r], Quaternion.FromToRotation(s.raw[c, a + 1] - s.raw[c, a], s.now[c, a + 1] - s.now[c, a]) * (s.sleeve ? Quaternion.AngleAxis(s.rolled, s.axis) : Quaternion.identity) * s.anchor.rotation * s.turn[c, r]);
             }
             if (s.cape)
             {
@@ -85,6 +93,32 @@ public partial class Cloth
             }
         }
     }
+
+    const float Leap = 40, Trails = 1.1f;          // degrees in one picture; so fast, metres per second, cloth is left behind at most: a quick turn does not fling it up
+    Quaternion hipsWas;
+    /// <summary>How far something turned about the upright, degrees.</summary>
+    static float Yaw(Quaternion now, Quaternion was)
+    {
+        var d = now * Quaternion.Inverse(was); return Mathf.DeltaAngle(0, 2 * Mathf.Atan2(d.y, d.w) * Mathf.Rad2Deg);
+    }
+
+    /// <summary>A wide sleeve is not a cup that points where the arm points. Its heavy side slips round the arm until it is below, and the steeper the arm stands, the closer the wide end lies round it.</summary>
+    void Hang(Panel s, bool leap, float dt)
+    {
+        int k = s.left ? 0 : 1; Vector3 elbow = lowerArm[k].position, axis = (hand[k].position - elbow).normalized, below = Vector3.ProjectOnPlane(Vector3.down, axis); s.axis = axis;
+        float steep = below.magnitude, want = steep < .05f ? 0 : Mathf.Clamp(Vector3.SignedAngle(Vector3.ProjectOnPlane(s.anchor.TransformDirection(s.under), axis), below, axis), -Slip, Slip) * Mathf.SmoothStep(0, 1, (steep - .25f) / .45f);
+        s.rolled = leap ? want : Mathf.MoveTowards(s.rolled, want, 400 * dt); var roll = Quaternion.AngleAxis(s.rolled, axis); float closes = axis.y > 0 ? Mathf.Max(.3f, Mathf.Pow(steep, 1.7f)) : Mathf.Max(.6f, steep);
+        for (int c = 0; c < s.chains; c++)
+            for (int r = 0; r < s.rows; r++)
+            {
+                var off = roll * (s.anchor.TransformPoint(s.rest[c, r]) - elbow); s.aim[c, r] = s.raw[c, r] = elbow + off; if (r == 0) continue;
+                float reach = Vector3.Dot(off, axis); var out_ = off - axis * reach; float wide = out_.magnitude, low = steep < .05f ? 0 : Mathf.Clamp01(Vector3.Dot(out_, below) / (wide * steep));          // low: 1 on the lower side of the arm, 0 beside and above it
+                if (low > 0) out_ = Vector3.Lerp(out_, below * (wide / steep), .55f * low); out_ *= closes;
+                var from = s.raw[c, r - 1] - elbow; float along = Vector3.Dot(from, axis); float side = (out_ - (from - axis * along)).magnitude, far = s.down[c, r];          // the piece keeps its length
+                s.aim[c, r] = elbow + axis * (along + Mathf.Sqrt(Mathf.Max(.04f * far * far, far * far - side * side))) + out_;
+            }
+    }
+    const float Slip = 75;          // degrees it slips at most: beyond that the cloth would be wrung
 
     void Settle(Panel s, float h)
     {
@@ -112,7 +146,7 @@ public partial class Cloth
             {
                 for (int c = 0; c < (s.sleeve ? s.chains : s.chains - 1); c++)
                 {
-                    int k = (c + 1) % s.chains; var d = s.now[k, r] - s.now[c, r]; float far = d.magnitude, want = Mathf.Clamp(far, s.side[c, r] * .82f, s.side[c, r] * 1.12f);
+                    int k = (c + 1) % s.chains; var d = s.now[k, r] - s.now[c, r]; float far = d.magnitude, want = Mathf.Clamp(far, s.side[c, r] * (s.sleeve ? .35f : .82f), s.side[c, r] * 1.12f);
                     if (far > 1e-5f && want != far) { d *= (far - want) / far * .5f; s.now[c, r] += d; s.now[k, r] -= d; }
                 }
                 for (int c = 0; c < s.chains; c++)
@@ -121,6 +155,7 @@ public partial class Cloth
                     {
                         int k = s.left ? 0 : 1;
                         s.now[c, r] = Outside(s.now[c, r], lowerArm[k].position, hand[k].position, .036f, .08f, s.aim[c, r]);
+                        s.now[c, r] = Outside(s.now[c, r], upperArm[k].position, lowerArm[k].position, .045f, 0, s.aim[c, r]);
                         s.now[c, r] = Outside(s.now[c, r], hips.position, neck.position, .072f, 0, s.aim[c, r]);
                     }
                     else if (s.cape) s.now[c, r] = OffTrunk(s, c, r, OnArms(s, c, s.now[c, r]));
