@@ -6,9 +6,9 @@ Held by: Claude `orca_session_id:a1780360-6a37-43d8-a487-ee2827d5f74c`, interfac
 
 | Task | Holder | Branch, log | State |
 | --- | --- | --- | --- |
-| Playground: Lin's single dummy starts mostly behind the panel (seen in the Unity pictures; on a 1080 pixel phone 1.5 to 1.7 already show it) | worker "Orca · HG interface · help book" | `claude/help-status`, `Teams/work/play-sight.md`, brief `D:/AnimeArt/HeroGacha/work/briefs/play-sight.md` | joined (`8315f29`: `FollowCam.cs`, the fight team's; the camera had settled half way between two aims), log removed; waits for a Unity turn |
+| Playground: Lin's single dummy starts mostly behind the panel (seen in the Unity pictures; on a 1080 pixel phone 1.5 to 1.7 already show it) | worker "Orca · HG interface · help book" | `claude/help-status`, `Teams/work/play-sight.md`, brief `D:/AnimeArt/HeroGacha/work/briefs/play-sight.md` | joined (`8315f29`: `FollowCam.cs`, the fight team's; the camera had settled half way between two aims), log removed; turn booked with `6d06940` after design's |
 
-Fourth turn, `21d9b6a` (on 1.7): **passed**, sent READY. It holds the 48 dp help list and playground (a pushed list, dummies at the top, a hero shows only what they have), help for threat, search range, targets and the block stance, the Threat button, and the panel size mend (`Yard` had scaled the panel before the canvas had its size).
+Fourth turn, `21d9b6a` (on 1.7): **passed**, out as **1.8**. It holds the 48 dp help list and playground (a pushed list, dummies at the top, a hero shows only what they have), help for threat, search range, targets and the block stance, the Threat button, and the panel size mend (`Yard` had scaled the panel before the canvas had its size).
 
 The better help book and the new playground list are out in **1.5** (`2e145cd`). `a1cf89e` (check timing, one help word) goes with the next turn.
 
