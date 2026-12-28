@@ -13,7 +13,7 @@ Four background workers of the main session finish their tasks, then the lead of
 | Task | Branch | Team |
 | --- | --- | --- |
 | sliding, feet in craters | `claude/sliding` | fight |
-| Lin's boxing posture with new run limits | `claude/lin-posture-join` | design, then fight tests |
+| Lin's boxing posture with new run limits | `claude/lin-posture-join`, READY `dec8b0b`, not run in Unity | given to design, then fight tests |
 | Lin's shoulders | `claude/lin-shoulders` | design |
 | Celestia's staff and film | `claude/angry-moser-adf22d` | design |
 
@@ -49,10 +49,10 @@ Tiers and who gets which: [WORKING.md](WORKING.md), "Agent budget". Checked on 2
 | Team | Session | Branch (base) | State |
 | --- | --- | --- | --- |
 | Main | orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5 | `main` (main folder) | divides the work, keeps the notes |
-| Fight | being started | `claude/fight-lead` (from `claude/lin-attacks`, `5d0cd9f`) | Unity turn for the mended checks and Lin's attacks |
-| Interface | being started | `claude/interface-lead` (from `claude/interface-e197ac`, `f15d3ee`) | goes through its open wishes; playground drawing waits for the owner |
-| Design | being started | `claude/design-lead` (from `claude/lin-art-5c379c`, `dbc3aa3`) | takes over posture, shoulders, staff |
-| Release | being started | `claude/release-lead` (from `claude/apk-63ff67`, `ce17332`) | keeps the Unity queue; 1.4 when the fight passes |
+| Fight | orca_session_id:005b64a7-58ac-478e-b687-ccf2f0b8c7e3 | `claude/fight-lead` (from `claude/lin-attacks`, `5d0cd9f`) | Unity turn for the mended checks and Lin's attacks |
+| Interface | orca_session_id:a1780360-6a37-43d8-a487-ee2827d5f74c | `claude/interface-lead` (from `claude/interface-e197ac`, `f15d3ee`) | goes through its open wishes; playground drawing waits for the owner |
+| Design | orca_session_id:048a749e-9539-4ffd-b560-b759a7e164bd | `claude/design-lead` (from `claude/lin-art-5c379c`, `dbc3aa3`) | takes over posture, shoulders, staff |
+| Release | orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 | `claude/release-lead` (from `claude/apk-63ff67`, `ce17332`) | keeps the Unity queue; 1.4 when the fight passes |
 
 Workspaces: `C:/Users/hangu/orca/workspaces/HeroGacha/`. Older lead sessions (Orca `194897b1`, `385643b8`, `8fefd2d2`, `461d3576`, and those of the Claude app) are retired: give them nothing.
 
@@ -115,7 +115,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 ## Good to know
 
 - Do not delete or clean these folders under `.claude/worktrees/`: `lock-range-75cac2` and `reverent-cray-313000` hold 7 unsaved files each. `D:/AnimeArt/HeroGacha` (11) and `E:/Project/HeroGacha-Build` (12) have unsaved files too (checked 28 December, 29 folders, 14 with something unsaved or held only there).
-- The general form of these working rules lies in `E:\Project\agent-workflow`, private: https://github.com/shinigami29499/agent-workflow (`a53316d`). **General rules in step up to `0416e46`** of this repository (WORKING.md, "The general rules repository"). `gh` is signed in on this PC.
+- The general form of these working rules lies in `E:\Project\agent-workflow`, private: https://github.com/shinigami29499/agent-workflow (`1638711`). **General rules in step up to `ebed795`** of this repository (WORKING.md, "The general rules repository"). `gh` is signed in on this PC.
 - Backup of the signing key, the address and `Assets/Moves`: `I:\My Drive\HeroGacha private`, 42 files compared on 27 December. A new PC: `RECOVERY.md`.
 - Uncommitted in the main folder and not ours to commit: `Fight.unity`, `Arena.asset`, two `loop.mp4.meta`, `ProjectSettings`, `Packages` (written by Unity and the owner's AI assistant package), `CLAUDE_GLOBAL.md`, `SESSIONS_HANDOVER.md` (older handover, replaced by this file). `AGENTS.md` is in Git now and only points to these rules; the older agent files with their own process were moved to `D:\AnimeArt\HeroGacha\work\old-agent-files\`.
 - Google Flow of the owner: Lin https://flow.google.com/project/b0e369c4-da02-4686-861a-f22f0532fd7b, Celestia https://flow.google.com/project/c134984d-1c1c-4865-9231-81080d6e3440. 245 credits left; using them needs the owner's yes.
