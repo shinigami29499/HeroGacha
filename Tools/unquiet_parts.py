@@ -315,12 +315,17 @@ def soldier(j, who="soldier"):
     # under the armour, breastplate, belt and the plates below it
     s.loft([oval(.565, .105, .085, n=12), oval(.66, .135, .105, n=12), oval(.755, .130, .100, n=12)], DEEP, s.trunk)
     s.loft([oval(.742, .138, .106), oval(.752, .152, .120, keel=.008), oval(.83, .176, .136, -.004, keel=.020), oval(.92, .194, .146, -.004, keel=.026), oval(1.00, .188, .136, .002, keel=.016), oval(1.055, .150, .112, .010, keel=.006), oval(1.085, .118, .092, .016)], [EDGE, STEEL, STEEL, STEEL, STEEL, DARK], s.trunk)
+    crack = lambda x_, z_: (x_, -.147 - .020 * max(0, 1 - abs(x_) / .10) + .55 * max(0, abs(x_) - .05) ** 2 * 10 + .35 * (z_ - .93) ** 2 * 4, z_)
+    s.strip([crack(.052, 1.005), crack(.078, .965), crack(.060, .930), crack(.092, .880)], [.002, .006, .0045, .001], EMPTY, s.trunk, .006)
     s.loft([oval(1.05, .128, .100, .014), oval(1.10, .120, .098, .012), oval(1.125, .100, .084, .012)], [EDGE, DARK], s.trunk)      # collar
     s.loft([oval(.712, .150, .118), oval(.716, .166, .132), oval(.752, .160, .127), oval(.756, .140, .108)], DARK, s.trunk)            # belt
     skirt = s.cloth(.45)
     for z, w, d, k in ((.700, .158, .126, 0), (.640, .186, .150, 0)): s.loft([oval(z + .020, w - .020, d - .020), oval(z + .012, w, d), oval(z - .052, w + .026, d + .022), oval(z - .062, w + .018, d + .014), oval(z - .050, w - .01, d - .01)], [STEEL, STEEL, EDGE, DARK], skirt)
     for y, low, wide in ((-1, .385, .058), (1, .345, .072)):      # a strip of dull cloth in front and behind
-        s.strip([(0, y * .150, .715), (0, y * .182, .600), (0, y * .196, .490), (0, y * .200, low + .04), (0, y * .202, low)], [wide * .85, wide, wide * 1.08, wide * 1.1, wide * .25], CLOTH, s.cloth(.45), .007)
+        rows = []                                      # torn at its end
+        for z_, d_, w_, tear in ((.715, .150, .85, 0), (.600, .182, 1, 0), (.490, .196, 1.08, 0), (low + .045, .201, 1.12, 0), (low, .203, 1.0, 1)):
+            row_ = [(x_ * wide * w_, y * d_, z_ + tear * h_) for x_, h_ in ((-1, .040), (-.55, -.012), (-.15, .046), (.25, .004), (.62, .052), (1, -.004))]; rows.append(row_ + [(p[0], p[1] - y * .012, p[2]) for p in row_[::-1]])
+        s.loft(rows, CLOTH, s.cloth(.45))
     for k, m in (("L", 1), ("R", -1)):
         h, n, f = (s.at(f"{k}_{b}") for b in ("UpperLeg", "LowerLeg", "Foot")); x = lambda p, dx=0, dz=0, dy=0: (p[0] + m * dx, p[1] + dy, p[2] + dz); up = (0, 1, 0)
         s.pipe([(x(h, .022, .0), .092, .098), (x(h, .032, -.12), .098, .104), (x(n, .036, .075), .092, .098), (x(n, .036, .06), .074, .080), (x(n, .036, -.07), .072, .078)], [DARK, STEEL, EDGE, DEEP], s.leg(k), n=10, up=up)
@@ -363,7 +368,8 @@ def soldier(j, who="soldier"):
     if who == "soldier":
         at, w = carried("R", 1.0); blade(at, w, .068, .44, .032, .010, .070)
         e, w = s.at("L_LowerArm"), s.at("L_Hand"); mid = ((e[0] + w[0]) / 2 + .04, e[1], e[2]); only = s.only("L_LowerArm"); t = math.radians(25); out, long = (0, math.cos(t), math.sin(t)), (0, -math.sin(t), math.cos(t)); N = 20
-        disc = lambda r, off: [add((mid[0] + r * math.sin(tau * q / N), mid[1], mid[2]), add(mul(out, .098 + off), mul(long, r * math.cos(tau * q / N)))) for q in range(N)]
+        bent = lambda q, r: r * (1 - (.075 if q in (4, 11) else .030 if q in (5, 12) else 0) * (r > .2))
+        disc = lambda r0, off: [add((mid[0] + r * math.sin(tau * q / N), mid[1], mid[2]), add(mul(out, .098 + off), mul(long, r * math.cos(tau * q / N)))) for q in range(N) for r in (bent(q, r0),)]
         s.loft([disc(.10, .0), disc(.205, -.030), disc(.222, -.022), disc(.224, -.008), disc(.206, .004), disc(.184, .002), disc(.182, -.006), disc(.12, .016), disc(.070, .028), disc(.066, .042), disc(.046, .060), disc(.012, .070)], [DARK, DARK, EDGE, EDGE, EDGE, DARK, CLOTH, CLOTH, DARK, STEEL, EDGE], only)
     if who == "spearman":
         at, w = carried("R", .30); s.loft([[at(u, r * math.sin(tau * q / 6), r * math.cos(tau * q / 6)) for q in range(6)] for u, r in ((-.52, .010), (-.50, .015), (.70, .014))], [EDGE, WOOD], w)
@@ -376,5 +382,5 @@ def soldier(j, who="soldier"):
     s.rough = set(range(len(s.F))); return s
 
 MAKE = dict(fighter=fighter, shield=shield, caster=caster, giant=giant, eldest=lambda j: giant(j, "eldest"), eater=lambda j: giant(j, "eater"), soldier=soldier, spearman=lambda j: soldier(j, "spearman"), captain=lambda j: soldier(j, "captain"))
-PALETTE = {k: ["5f6672", "868e9b", "3d434f", "363d4c", "242833", "0b0b12", "d6fff7", "46506a", "3f434b"] + ["5f6672"] * 7 for k in SOLDIERS}      # dull cold steel, no gold, nothing warm
+PALETTE = {k: ["5f6673", "8b93a1", "3c4250", "4a4163", "28243a", "0b0b12", "d6fff7", "5b4f7c", "3b3d4a"] + ["5f6672"] * 7 for k in SOLDIERS}      # dull cold steel; the violet cloth of the other Unquiet; no gold, nothing warm
 TALL = dict.fromkeys(SOLDIERS, .86)                    # how large the game shows them: short beside a hero
