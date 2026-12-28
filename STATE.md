@@ -28,6 +28,10 @@ The owner, 28 December: "plz keep track of story as this is most importance thin
 
 **Celestia's card pose** (owner: "celes tia is represnet of hope. she should look up in her pose card"): she looks up. With the design lead; the story lead records that she stands for hope.
 
+**Releasing now:** `claude/interface-home` (`370eb3db`: title, home, pause menu, world story, chapters) by the release lead (`local_68eb75f7-6266-43aa-8d40-6ee978bf55e4`). Not in it: `interface-playground` (carries the failed Celestia body), `interface-cards` (not run in Unity). Unity is with the fight lead (Celestia's staff, Lin's guard, crater, ground marks).
+
+**Fight lead's picks, the owner can refuse any** (amounts in one table): start with 1,000 coins, 100 gems, 3 tickets, 5 books, Lin and Celestia; level up costs 100 x level coins and books, up to 30, +3 % attack and health a level (not in the playground); 1 ticket a draw, second copy 20 shards; a chapter opens when the fight before it is won; repeat fights give coins only; first chapter 3 rounds, later 5; day changes 04:00. Until a third hero exists every draw is a second copy.
+
 ## The whole UI (owner, 28 December)
 
 "i want interface lead to go learn how to make good ui and actually make a good UI . now we start design whole thing . take chaos for example. add all ui like that, except game mode current have story mode? got it. go go amazed me". Read as: every screen such a game has, our own look and art, **Story the only game mode** (it does not exist yet). The interface lead studies first, then sends the screen map and home screen; missing game rules come back as a list, never guessed.
