@@ -73,7 +73,7 @@ public static class Playground
         {
             case Job.Warrior:
                 Skill(0, () => Blows(12)); Skill(1, Dome); Skill(2, Counters); Skill(3, Ultimate); Skill(4, Ember);
-                Add(Group.Moves, "Punch chain", () => Blows(5)); Add(Group.Moves, "Kick chain", () => Blows(5, true)); Add(Group.Moves, "Flying knee", Knee);
+                Add(Group.Moves, "Attack 1", () => Blows(3)); Add(Group.Moves, "Attack 2", () => Blows(3, true)); Add(Group.Moves, "Flying knee", Knee);
                 Add(Group.Moves, "Block and counter", () => Struck(Hero.Fate.Block)); Add(Group.Moves, "Evade and counter", () => Struck(Hero.Fate.Evade));
                 Add(Group.Moves, "Evade a shot", () => Struck(Hero.Fate.Evade, Foe.Order.Star)); Add(Group.Moves, "Return a shot", () => Struck(Hero.Fate.Dome, Foe.Order.Star)); Add(Group.Moves, "Dome breaks", Breaks); break;
             case Job.Healer:

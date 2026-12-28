@@ -2,12 +2,15 @@
 
 Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Branch `claude/rules-30db51`, session local_7b4b30c7-db77-4216-b75e-dca98d03b760. Last change: 27 December 2026.
 
-- **Held by:** local_7b4b30c7-db77-4216-b75e-dca98d03b760 (Fight team lead), since 27 December 2026
+- **Held by:** orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5 (main session, also doing the fight, interface and release roles), since 28 December 2026
+- **Go, 28 December 07:20** (owner: "can u work from here. continue the project", "Yes go all in", then "Start working on all other issues in parralel as well"; for STATE.md once the main folder is back on `main`). Unity turn since 07:28: this branch in the main folder on `unity-turn`, full `touch`, result in `Logs/demo`. Fixes of the 1.3 fails: `Teams/work/fix-run-13.md`. In parallel, background workers of the main session, each with its log: `sliding` (slides of 20 to 36 cm, feet off the ground in a crater), `lin-posture-join`, `lin-shoulders`, `celeste-staff`.
+- **Stop, 28 December 06:00 (owner):** the team stands by; no member is at work. The newest branch is `claude/lin-attacks`: it holds everything below in order. `0e05687` shipped in 1.3 (its fails: `Teams/work/fix-run-13.md`). Next for the release queue: `591d483` (class stats), then `claude/lin-attacks` (attack 1 and 2, needs `bash Tools/live.sh build` first; `Teams/work/lin-attacks.md`). Waiting: Lin's boxing posture from design, `d9e56a5` on `claude/lin-posture-fight` (not joined; `RunCheck.cs` needs new limits for Lin). Open with the owner: six questions on the stats, block looks, the attacks (two defaults, and whether she should stop moving while attacking).
 
 | Open task | Holder | Branch | Log | Status |
 | --- | --- | --- | --- | --- |
 | Fails of the combined run `live-4a48a1c` | done: all six were check faults | `claude/lin-dome` | `Teams/work/fix-run.md` | READY sent; needs a Unity turn |
-| Base stats by class (owner, `Design/STATS.md`) | lead judged it; member after release | own worktree | `Teams/work/class-stats.md` | waiting for fix and join |
+| Lin: attack 1 and attack 2 (owner) | done, joined | `claude/lin-attacks` | `Teams/work/lin-attacks.md` | not in Unity; release queue after the stats |
+| Base stats by class (owner, `Design/STATS.md`) | done, joined | `claude/class-stats` | `Teams/work/class-stats.md` | READY sent; needs a Unity turn |
 | Lin: dome and ultimate (owner, 28 December) | done, joined | `claude/lin-dome` | `Teams/work/lin-dome.md` | READY sent; needs a Unity turn |
 | Unity turn and READY for `5318bb2` | lead | `claude/rules-30db51` | this note | in the release lead's queue, 28 December, 01:00 |
 

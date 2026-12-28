@@ -28,7 +28,7 @@ public partial class Hero
     void Hallow(float dt)
     {
         Smoulder(dt); Chart(); haven -= dt; unhurt -= dt; blest -= dt; veiled -= dt; vowed = false; if (!Alive) { haven = blest = veil = veiled = 0; return; }
-        if (blest > 0 && (beat_ -= dt) <= 0) { beat_ += Celeste.Beat; Heal(maxHealth * Celeste.BlessMend * Celeste.Beat); }
+        if (blest > 0 && (beat_ -= dt) <= 0) { beat_ += Celeste.Beat; Heal(maxHealth * Celeste.BlessMend * Celeste.Beat * Kit.Of(Job.Healer).healing); }
         if (!Healer) return; unused = Wait <= 0 && Foe.Left > 0 && Arena.Fighting ? unused + dt : 0; Shelter_(); touched -= dt;
     }
 
@@ -80,14 +80,14 @@ public partial class Hero
 
     void Shine(Fighter foe)
     {
-        Bolts++; var s = Strong(new Strike { damage = Kit.shot, freeze = .05f, push = 1.6f, weight = 0, kind = Texts.Kind.Holy });
+        Bolts++; var s = Missile(1); s.kind = Texts.Kind.Holy;
         Holy.Shoot(Holy.Lantern(this), foe, f => { if (this && f && f.Alive) f.Hurt(this, s, f.Drawn + Vector3.up * .72f); }); Gleam();
     }
     /// <summary>To be called with every plain attack, from afar or by hand: each third one also lets a holy beam come down on the ally with the least health.</summary>
     void Gleam()
     {
         if (!Healer || Plain || !Rules.Attack()) return; Thirds++;
-        Holy.Third(Celeste.Weakest(this), f => { if (f && f.Alive) ((Hero)f).Heal(f.maxHealth * Celeste.Third); });
+        Holy.Third(Celeste.Weakest(this), f => { if (f && f.Alive) ((Hero)f).Heal(f.maxHealth * Celeste.Third * Kit.healing); });
     }
 
     // ---------------------------------------------------------------- Sanctuary
@@ -115,7 +115,7 @@ public partial class Hero
     IEnumerator Beckon()
     {
         var h = Celeste.Called(this); if (!h) { Power = 1; yield break; }          // nobody is left to cast it on: the mana stays
-        if (h.Alive) { Graces++; if (h.Cleanse()) Holy.Cleansed(h); Holy.Grace(h, Celeste.BlessTime); h.Heal(h.maxHealth * Celeste.Grace(h.Health / h.maxHealth)); h.Hallowed_(); yield break; }
+        if (h.Alive) { Graces++; if (h.Cleanse()) Holy.Cleansed(h); Holy.Grace(h, Celeste.BlessTime); h.Heal(h.maxHealth * Celeste.Grace(h.Health / h.maxHealth) * Kit.healing); h.Hallowed_(); yield break; }
         // Until she stands she lies for the game: nobody can hit her, and she does nothing.
         Returns++; Holy.Return(h, Celeste.BlessTime, f => { if (f is Hero { Alive: false } x) { x.Rise(Celeste.Back, false); x.unhurt = HolyArt.Done - HolyArt.Stands; x.Safe = true; x.Stand(x.unhurt); x.next = x.unhurt; x.Hallowed_(); } });
     }
