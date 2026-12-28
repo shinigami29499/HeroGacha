@@ -48,7 +48,7 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | done | Interface | `2e145cd`: passed (one `WRONG`, a timing fault of the check), shipped in 1.5 | yes |
 | done | Fight | `f2c39df`: passed, ships as 1.6 | yes |
 | now | Interface | `cea48e2` (holds `66bd2a0`, `a1cf89e`; playground with 48 dp buttons): `touch "buttons and menus,playground"` | no |
-| after it | Fight | `1ed6ad1` (block stance, front block angle; on `f2c39df`): two films and a short `touch`, about 15 minutes, no scene build; merges `main` first | no |
+| after it | Fight | `8bdbcee` (block stance, front block angle, new fire footprints and punches; 1.6 merged in): two films and a short `touch`, about 15 minutes, no scene build; merges `main` first | no |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
 
