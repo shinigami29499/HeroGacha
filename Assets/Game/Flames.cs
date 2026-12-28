@@ -144,8 +144,8 @@ public class Flames : MonoBehaviour
             l.calm = Mathf.MoveTowards(l.calm, strikes ? 0 : 1 - Mathf.InverseLerp(.35f, 1.3f, l.vel.magnitude), dt * (strikes ? 9 : 4)); float stand = Mathf.SmoothStep(0, 1, l.calm) * on;
             if (stand > .05f) for (int k = 0; k < (full > .3f ? 2 : 1); k++)
             {
-                float side = (k == 0 ? -1 : 1) * (i % 2 == 0 ? 1 : -1), high = ball * (hand ? 1 : 1.3f) * (k == 0 ? Mathf.Lerp(1.7f, 2.6f, full) : 1.6f) * (.45f + .55f * stand) * (1 + .10f * Mathf.Sin(Time.time * (5.1f + k) + own * 3)); var root = at + right * (ball * side * (k == 0 ? .16f : .42f)) - up * (.10f * ball);
-                Pyre.Lick(root, root + up * high + right * (ball * side * .16f * Mathf.Sin(Time.time * 2.3f + own + k * 2)), ball * (hand ? 1 : 1.2f) * (k == 0 ? .98f : .78f), own + 5.3f + k * 3.1f, deep, stand, .9f);
+                float side = (k == 0 ? -1 : 1) * (i % 2 == 0 ? 1 : -1), high = ball * (hand ? 1 : 1.3f) * (k == 0 ? Mathf.Lerp(2.4f, 3.6f, full) : 2.3f) * (.45f + .55f * stand) * (1 + .10f * Mathf.Sin(Time.time * (5.1f + k) + own * 3)); var root = at + right * (ball * side * (k == 0 ? .16f : .42f)) - up * (.10f * ball);
+                Pyre.Lick(root, root + up * high + right * (ball * side * .16f * Mathf.Sin(Time.time * 2.3f + own + k * 2)), ball * (hand ? 1 : 1.2f) * (k == 0 ? 1.12f : .85f), own + 5.3f + k * 3.1f, deep, stand, .9f);
             }
             // The ball: closed at the first stack already, more stacks make it larger. For a foot it lies along the sole from the heel to the toes.
             Pyre.Orb(at, ball, lean_, own + (hand ? 3.7f : 0), -before - (hand ? 0 : Mathf.Abs(Vector3.Dot(sole, into))), on, hand ? default : sole);
