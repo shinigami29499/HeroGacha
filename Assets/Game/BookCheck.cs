@@ -81,6 +81,7 @@ public static class BookCheck
 
         // Pictures of two explanations.
         int n = 0; foreach (string id in new[] { "down", "stun" }) { yield return Ready(); var w = pane.words.Find(x => Glossary.Head(x.id) == id); if (w.id == null) { log.WriteLine($"picture of {id}: no such word WRONG"); continue; } Down(w.at.center); yield return Opened(); yield return Wait(.15f); yield return shot("explain" + ++n); Up(); yield return Wait(.2f); }
+        yield return Ready(); var ask = Hud.Area("helphero"); log.WriteLine($"help button of the hero page: {ask.width / Hud.Unit:0} x {ask.height / Hud.Unit:0} {Say(Mathf.Min(ask.width, ask.height) >= 144 * Hud.Unit - .5f)}");
         log.WriteLine($"page, {touch("back")}"); yield return null; yield return null; log.WriteLine($"gallery, {touch("back")}, {Hud.Page} {Say(Hud.Page == "pause")}"); yield return null;
         yield return Manual(log, mean, touch, shot); yield return Yard(log, touch, shot);
         // Every page has been open by now, so every button is known.
@@ -99,18 +100,33 @@ public static class BookCheck
             return name + (on && on.GetComponent<Tap>() ? ": ok" : ": no button");
         }
         string Cut() { var cut = Hud.HelpCut(); return cut.Count == 0 ? "nothing cut ok" : "cut " + string.Join(" / ", cut) + " WRONG"; }
+        // Every place to touch is at least 144 units (48 dp) each way, and none lies over another.
+        string Taps()
+        {
+            var taps = Hud.HelpTaps(); string bad = "";
+            for (int i = 0; i < taps.Count; i++)
+            {
+                var a = Hud.Area(taps[i].name); if (Mathf.Min(a.width, a.height) < 144 * Hud.Unit - .5f) bad += $" {taps[i].name} {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0};";
+                var s = taps[i].seen; var inner = Rect.MinMaxRect(s.xMin + 1, s.yMin + 1, s.xMax - 1, s.yMax - 1); for (int k = i + 1; k < taps.Count; k++) if (inner.width > 0 && inner.height > 0 && taps[k].seen.width > 2 && taps[k].seen.height > 2 && inner.Overlaps(taps[k].seen)) bad += $" {taps[i].name} over {taps[k].name};";
+            }
+            return $"{taps.Count} places to touch{(bad == "" ? ", all at least 144 ok" : bad + " WRONG")}";
+        }
+        // The list at the left is pushed until this row is in sight. A row of the chosen number stays wholly in sight at every share of the way.
+        IEnumerator Push(int row, int rows) { if (rows > 1) { Hud.Scroll("helprail", row / (float)(rows - 1)); yield return null; yield return null; } }
+        bool Seen(string name) { var v = Hud.Area("helprail"); var r = Hud.Area(name); return r.yMin >= v.yMin - 1 && r.yMax <= v.yMax + 1; }
         yield return Calm(); string s = ""; yield return Watch(log, "menu to the help book", mean, 0, () => s = touch("help")); yield return Calm(); var h = Hud.Helped;
-        log.WriteLine($"help, {s}: page {Hud.Page}, {h.chapters} categories {Say(Hud.Page == "help" && h.chapters == 13 && Hud.HelpShown.view == 0)}, {Cut()}"); if (Hud.Page != "help") yield break;
+        log.WriteLine($"help, {s}: page {Hud.Page}, {h.chapters} categories {Say(Hud.Page == "help" && h.chapters == 13 && Hud.HelpShown.view == 0)}, {Cut()}, {Taps()}"); if (Hud.Page != "help") yield break;
         yield return shot("help-start");
         for (int i = 0; i < h.chapters; i++)
         {
             // From the first page for the first category, then from the list at the left.
-            s = Press("chapter" + i); yield return Calm(); var c = Hud.Helped; log.WriteLine($"help, {s}: {c.title}, {c.cards} entries {Say(c.at == i && c.cards > 0 && Hud.HelpShown.view == 1)}, {Cut()}"); yield return shot("help-" + i);
+            if (i > 0) yield return Push(i, h.chapters);
+            s = Press("chapter" + i); yield return Calm(); var c = Hud.Helped; log.WriteLine($"help, {s}: {c.title}, {c.cards} entries {Say(c.at == i && c.cards > 0 && Hud.HelpShown.view == 1)}, chosen row in sight {Say(Seen("chapter" + i))}, {Cut()}, {Taps()}"); yield return shot("help-" + i);
             for (int k = 0; k < c.cards; k++)
             {
                 // Entries below the lower edge are pushed into sight first, as a finger does it.
                 if (c.cards > 2) { Hud.Scroll("helpview", (k / 2) / (float)((c.cards - 1) / 2)); yield return null; }
-                s = Press("entry" + k); yield return Calm(); var shown = Hud.HelpShown; log.WriteLine($"help, {s}: {shown.entry} {Say(shown.view == 2)}, {Cut()}"); yield return shot($"help-{i}-{k}");
+                s = Press("entry" + k); yield return Calm(); var shown = Hud.HelpShown; log.WriteLine($"help, {s}: {shown.entry} {Say(shown.view == 2)}, chosen row in sight {Say(shown.view == 2 && Seen("entry" + k))}, {Cut()}, {Taps()}"); yield return shot($"help-{i}-{k}");
                 if (shown.view != 2) continue;          // the way back would leave the list
                 if (shown.entry == "Passive")
                 {
@@ -120,6 +136,12 @@ public static class BookCheck
                     float over = Hud.Scroll("helpview", 1); yield return Calm(); yield return end; photo.ReadPixels(new Rect(0, 0, photo.width, photo.height), 0, 0); var after = photo.GetPixels32(); UnityEngine.Object.Destroy(photo);
                     int changed = 0, seen = 0; for (int y = Mathf.CeilToInt(view.yMax) + 2; y < Screen.height; y += 3) for (int x = Mathf.CeilToInt(view.xMin); x < view.xMax && x < Screen.width; x += 3) { var p = before[y * Screen.width + x]; var q = after[y * Screen.width + x]; seen++; if (Mathf.Abs(p.r - q.r) + Mathf.Abs(p.g - q.g) + Mathf.Abs(p.b - q.b) > 12) changed++; }
                     log.WriteLine($"help, {shown.entry} pushed to its end: {over:0} further, {changed} of {seen} points above the list changed {Say(over > 0 && seen > 0 && changed == 0)}"); yield return shot("help-end");
+                }
+                if (k == 0 && c.cards > 1)
+                {
+                    // The last entry by the list at the left, and a tap on a row in sight leaves the list where it is.
+                    yield return Push(c.cards - 1, c.cards); s = Press("entry" + (c.cards - 1)); yield return Calm(); log.WriteLine($"help, {s} in the list at the left: {Hud.HelpShown.entry} {Say(Hud.HelpShown.view == 2 && Seen("entry" + (c.cards - 1)))}");
+                    float was = Hud.Area("entry" + (c.cards - 2)).y; s = Press("entry" + (c.cards - 2)); yield return Calm(); float now = Hud.Area("entry" + (c.cards - 2)).y; log.WriteLine($"help, {s}: the list moved {now - was:0} {Say(Mathf.Abs(now - was) < 1)}");
                 }
                 s = touch("helpback"); yield return Calm(); log.WriteLine($"help, {s}: back to {Hud.Helped.title} {Say(Hud.HelpShown.view == 1 && Hud.Helped.at == i)}");
             }
@@ -139,20 +161,28 @@ public static class BookCheck
         // A finger down and up again without moving, as the screen sends it.
         string Press(string name)
         {
-            var e = new PointerEventData(EventSystem.current) { position = Hud.Where(name), pointerId = 1 }; var hits = new List<RaycastResult>(); EventSystem.current.RaycastAll(e, hits); if (hits.Count == 0) return name + ": nothing there";
+            Hud.Reveal(name); var e = new PointerEventData(EventSystem.current) { position = Hud.Where(name), pointerId = 1 }; var hits = new List<RaycastResult>(); EventSystem.current.RaycastAll(e, hits); if (hits.Count == 0) return name + ": nothing there";
             var on = ExecuteEvents.ExecuteHierarchy(hits[0].gameObject, e, ExecuteEvents.pointerDownHandler); if (on) { ExecuteEvents.Execute(on, e, ExecuteEvents.pointerUpHandler); ExecuteEvents.Execute(on, e, ExecuteEvents.pointerClickHandler); }
             return name + (on && on.GetComponent<Tap>() ? ": ok" : ": no button");
         }
-        // Every button inside the panel, those of the tabs above the dummies, and none over another.
+        // Every place to touch is at least 144 units (48 dp) each way, and none lies over another; what stands in the list is pushed into sight and measured too.
         IEnumerator Look(Job job, string name)
         {
-            yield return Frames(20); var panel = Hud.Area("playpanel"); var body = Hud.Area("playbody"); var all = Hud.Played(); string bad = "";
-            for (int i = 0; i < all.Count; i++)
+            yield return Frames(20); var taps = Hud.PlayTaps(); string bad = "";
+            for (int i = 0; i < taps.Count; i++)
             {
-                var a = Hud.Area(all[i].name); if (!Inside(all[i].body ? body : panel, a)) bad += $" {all[i].name} outside;";
-                for (int k = i + 1; k < all.Count; k++) { var b = Hud.Area(all[k].name); var c = Rect.MinMaxRect(a.xMin + 1, a.yMin + 1, a.xMax - 1, a.yMax - 1); if (c.Overlaps(b)) bad += $" {all[i].name} over {all[k].name};"; }
+                var a = Hud.Area(taps[i].name); if (Mathf.Min(a.width, a.height) < 144 * Hud.Unit - .5f) bad += $" {taps[i].name} {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0};";
+                var s = taps[i].seen; var inner = Rect.MinMaxRect(s.xMin + 1, s.yMin + 1, s.xMax - 1, s.yMax - 1); for (int k = i + 1; k < taps.Count; k++) if (inner.width > 0 && inner.height > 0 && taps[k].seen.width > 2 && taps[k].seen.height > 2 && inner.Overlaps(taps[k].seen)) bad += $" {taps[i].name} over {taps[k].name};";
             }
-            log.WriteLine($"playground screen, {job}, {name}: {all.Count} buttons{bad} {Say(bad == "" && all.Count > 8)}"); yield return shot($"play-{job}-{name}");
+            log.WriteLine($"playground screen, {job}, {name}: {taps.Count} places to touch{bad} {Say(bad == "" && taps.Count > 12)}"); yield return shot($"play-{job}-{name}");
+        }
+        // The hero and the dummies are seen: every standing fighter is left of the panel, at the start of each number of dummies.
+        IEnumerator Sight(Job job, string what)
+        {
+            yield return Frames(5); float t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t < 3) yield return null;          // the camera glides there
+            float edge = Hud.Area("playpanel").xMin; string bad = ""; int seen = 0;
+            foreach (var f in Fighter.All) if (f.Alive) { seen++; float x = Camera.main.WorldToScreenPoint(f.transform.position).x; if (x < 0 || x > edge) bad += $" {f.name} at {x:0};"; }
+            log.WriteLine($"playground screen, {job}, {what}: {seen} in sight left of {edge:0}{bad} {Say(bad == "" && seen > 1)}");
         }
         int round = Mathf.Max(1, Arena.Round), best = Arena.Best; bool auto = Hero.Auto; float speed = Fx.Speed; string s = touch("playground");
         yield return Until(() => Playground.On && Hud.Page == "play", 10); log.WriteLine($"playground screen, {s}: page {Hud.Page} {Say(Playground.On && Hud.Page == "play")}"); if (!Playground.On) yield break;
@@ -162,8 +192,12 @@ public static class BookCheck
             var list = Playground.Actions(job); var skills = list.FindAll(a => a.group == Playground.Group.Skills && !a.inside); var tabs = new[] { "Actions", "Defense", "Movement", "Poses" };
             IEnumerator Free() { yield return Until(() => skills[0].can(), 25); }
             log.WriteLine($"playground screen, {job}: page {Hud.Page} {Say(Hud.Page == "play" && Playground.Who == job)}");
+            // The numbers of dummies, first standing still from their places, then fighting back.
+            foreach (string many in new[] { "One", "Three", "Eight" }) { Press("act:" + many); yield return Sight(job, many + ", stand still"); }
+            Press("act:Fight back"); foreach (string many in new[] { "Eight", "Three", "One" }) { Press("act:" + many); yield return Sight(job, many + ", fight back"); }
+            Press("act:Stand still"); yield return Frames(20);
             // The tabs as they are now, later once more with the row of a skill above them.
-            foreach (string tab in tabs) { Press("tab:" + tab); yield return Look(job, tab); }
+            foreach (string tab in tabs) { Press("tab:" + tab); yield return Look(job, tab); Hud.Scroll("playbody", 1); yield return Look(job, tab + "-end"); }
             Press("tab:Actions"); yield return Frames(5); yield return Free(); string first = list.Find(a => a.group == Playground.Group.Actions).name; s = Press("act:" + first); yield return null; log.WriteLine($"playground screen, {job}, tap on {first}, {s}: it runs {Say(Playground.Busy)}");
             foreach (var skill in skills) { yield return Free(); s = Press("act:" + skill.name); yield return null; bool runs = Playground.Busy; yield return Frames(5); log.WriteLine($"playground screen, {job}, {s}: it runs, its row opens {Say(runs && Hud.Area("act:" + skill.name + ", once").width > 0)}"); yield return Look(job, "row-" + skill.name.Replace(' ', '-')); }
             foreach (string tab in tabs) { Press("tab:" + tab); yield return Look(job, "row-" + tab); }

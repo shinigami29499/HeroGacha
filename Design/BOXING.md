@@ -45,29 +45,31 @@ Each can be checked on a picture or a key pose. "Hand at the chin" means: the fi
 
 ## Faults, move by move
 
+The column "Fixed" was brought up to date on 28 December 2026 from the Unity pictures of `7705b57` (`D:\AnimeArt\HeroGacha\work\lin-attacks\unity-7705b57`). The other columns tell how it was before.
+
 | Move | Judged from | What is wrong, against which rule | Fixed |
 | --- | --- | --- | --- |
-| Standing guard | film, stick | Close to the picture. Less deep, head less forward than it; rear fist in front of nose and mouth (guard note above) | Yes (`Boxer`) |
-| Walk, footwork | code only | The order of the steps does not follow the direction: going back the front foot can move first (F1) | No, fight team |
+| Standing guard | film, stick | Close to the picture. Less deep, head less forward than it; rear fist in front of nose and mouth (guard note above) | Yes (lower, rear fist at the jaw) |
+| Walk, footwork | code only | The order of the steps does not follow the direction: going back the front foot can move first (F1) | Yes, built; not filmed |
 | Run | film, 3 of 8 directions | None found: guard held, head low. Legs run and are no boxing step, which is the owner's wish | Yes (1.4) |
-| Dash to a target (crouch, low run, braking step) | film, stick | Both hands drop to hip height and trail behind, right before she strikes (G2) | No, fight team |
-| Attack 1, blow 1: front hook | film, stick | Arm straight (H1); front hand first drawn back behind the hip (P4); rear hand flung back and low (P2); very wide lunge | Pose `linhook`, not wired |
-| Attack 1, blow 2: back hook | film, stick | Rear fist wound far back with high elbow (P4); arm almost straight at the hit (H1); front hand thrown behind (P2); very wide, rear knee nearly straight (G4) | Pose `backhook`, not wired |
-| Attack 1, blow 3: middle kick | film, stick | Both hands leave the face (K2); chest about 56 degrees back (K3); standing foot turned only part way (K1); hands already low in the chamber (G2) | Pose `linkick`, not wired |
-| Attack 2, blow 1: jab (recording) | film, recording | Goes under the chest; rear fist at chest height, not at the chin (P2); hand comes home low (P3) | Pose `leadjab`, not wired |
-| Attack 2, blow 2: liver shot | film, stick | Rear hand first drops to the hip (P4, G2); arm nearly straight at the hit (B1) | Yes (`liver`) |
-| Attack 2, blow 3: roundhouse (recording) | film, recording | No hand at the face: one arm stretched at the enemy, one at the waist (K2); chest far back (K3). Legs are fine | Pose `linround`, not wired |
-| Counter after a block (wide punch) | film, stick | The same pose as Attack 1 blow 2, the same faults. A wide swing fits its crescent; the lost front hand does not (P2) | Front hand only (`coverfist`): the wide swing stays |
-| Counter after an evade | film, stick | Starts with the front hand at the hip (P4); ends high and long, not bent under the ribs as described (B1); rear leg nearly straight (G4) | Yes (`evadeblow`) |
-| Counters, chin | code only | The chin tuck holds only for plain blows (`strike.basic` in `Fighter.cs`); both counters lift the head (G1) | No, fight team |
-| Flying knee | film, stick | Hands open in the wind up; both arms swung down behind at the hit, face bare (N1) | Pose `linknee`, not wired |
+| Dash to a target (crouch, low run, braking step) | film, stick | Both hands drop to hip height and trail behind, right before she strikes (G2) | Yes |
+| Attack 1, blow 1: front hook | film, stick | Arm straight (H1); front hand first drawn back behind the hip (P4); rear hand flung back and low (P2); very wide lunge | Yes, own pose `linhook` |
+| Attack 1, blow 2: back hook | film, stick | Rear fist wound far back with high elbow (P4); arm almost straight at the hit (H1); front hand thrown behind (P2); very wide, rear knee nearly straight (G4) | Yes, own pose `backhook` |
+| Attack 1, blow 3: middle kick | film, stick | Both hands leave the face (K2); chest about 56 degrees back (K3); standing foot turned only part way (K1); hands already low in the chamber (G2) | Yes, own pose `linkick` |
+| Attack 2, blow 1: jab (recording) | film, recording | Goes under the chest; rear fist at chest height, not at the chin (P2); hand comes home low (P3) | Yes, own pose `leadjab` |
+| Attack 2, blow 2: liver shot | film, stick | Rear hand first drops to the hip (P4, G2); arm nearly straight at the hit (B1) | Yes |
+| Attack 2, blow 3: roundhouse (recording) | film, recording | No hand at the face: one arm stretched at the enemy, one at the waist (K2); chest far back (K3). Legs are fine | Yes, own pose `linround` |
+| Counter after a block (wide punch) | film, stick | The same pose as Attack 1 blow 2, the same faults. A wide swing fits its crescent; the lost front hand does not (P2) | Yes (front hand stays at the chin; the wide swing stays) |
+| Counter after an evade | film, stick | Starts with the front hand at the hip (P4); ends high and long, not bent under the ribs as described (B1); rear leg nearly straight (G4) | Yes |
+| Counters, chin | code only | The chin tuck holds only for plain blows (`strike.basic` in `Fighter.cs`); both counters lift the head (G1) | Yes |
+| Flying knee | film, stick | Hands open in the wind up; both arms swung down behind at the hit, face bare (N1) | Yes, own pose `linknee` |
 | Block | film, stick | Nothing found: both fists at the face, elbows close (D1) | Nothing to fix |
-| Evade, side step and slip | film, stick | Hands open and fall to the waist, arms spread in the slip (D2, G2) | No, fight team |
+| Evade, side step and slip | film, stick | Hands open and fall to the waist, arms spread in the slip (D2, G2) | Yes |
 | Dome stance | stick, part of film | Rear arm trails low. It is the owner's own reference motion, so it stays | Nothing to fix |
 | Ultimate, Dragon Flame | stick only | A ground slam, not boxing; no guard rule applies | Nothing to fix |
-| Light and heavy hit | film (heavy), stick | Arms hang at once, also for a light hit (G2, judgement: a lone warrior keeps her hands up) | No, fight team |
+| Light and heavy hit | film (heavy), stick | Arms hang at once, also for a light hit (G2, judgement: a lone warrior keeps her hands up) | Light hit: yes, built, not filmed. Heavy hit: arms still drop, she is stunned |
 | Dizzy, pushed, lying | film (lying), stick | Loose arms fit someone who cannot act | Nothing to fix |
-| Getting up | film, stick | Hand posted and front hand forward are fine (S1); in the middle both hands are low and open | No, fight team |
+| Getting up | film, stick | Hand posted and front hand forward are fine (S1); in the middle both hands are low and open | Yes |
 
 Victory is not in the order's list and was not judged.
 
