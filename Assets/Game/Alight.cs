@@ -2,12 +2,12 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>The burn on a body (owner, 28 December 2026: "fire spell should have some form of smoke"; "i want sth more of a burning"): live flames (Pyre.cs) rooted on the floor, thin smoke and embers. Looks only.
-/// The flames stand in uneven clumps of unlike height, lean and pace, never a row (design lead: "a picket fence"). Level 1 and 2: clumps round the feet; 3 and 4: taller ones behind the body as well; 5 and 6: taller, and one climbs a leg; 6: one on a shoulder too. Stacks alone: two small licks. The face stays free.
+/// The flames stand in uneven clumps of unlike height, lean and pace, never a row (design lead: "a picket fence"). Level 1 and 2: clumps round the feet; 3 and 4: taller ones behind the body as well; 5 and 6: taller, and one climbs a leg. Stacks alone: two small licks. The face stays free.
 /// Asked for anew in every picture by the clock of the game alone, so a paused picture stands still.</summary>
 [DefaultExecutionOrder(400)]
 public class Alight : MonoBehaviour
 {
-    class One { public Transform root, hips, head, shoulder; public int level; public float fed, power, own, puff, floor; }
+    class One { public Transform root, hips, head; public int level; public float fed, power, own, puff, floor; }
     static readonly List<One> all = new(); static Alight one;
     const float Waits = .3f, Comes = 5, Goes = 6;          // seconds without a call until it goes out; shares a second it comes and goes
 
@@ -28,7 +28,7 @@ public class Alight : MonoBehaviour
         if (b == null)
         {
             var a = body.GetComponent<Animator>(); if (!a) return false;
-            b = new One { root = body, hips = a.GetBoneTransform(HumanBodyBones.Hips), head = a.GetBoneTransform(HumanBodyBones.Head), shoulder = a.GetBoneTransform(HumanBodyBones.RightUpperArm), own = Random.Range(0, 50f) };
+            b = new One { root = body, hips = a.GetBoneTransform(HumanBodyBones.Hips), head = a.GetBoneTransform(HumanBodyBones.Head), own = Random.Range(0, 50f) };
             if (!b.hips || !b.head) return false;
             all.Add(b);
         }
@@ -74,7 +74,7 @@ public class Alight : MonoBehaviour
         // A soft light behind the body, stronger with the level.
         Pyre.Glow(At(0, .26f), (1.0f + .09f * b.level) * H, (.22f + .06f * b.level) * power, .45f * size);
 
-        // Round the feet, in front of them. From here on nothing burns before the face: legs, hips and shoulders only.
+        // Round the feet, in front of them. From here on nothing burns before the face: legs and hips only (design lead: nothing is ever fixed to a face; the one flame on the shoulder still reached it).
         Pyre.Face(b.head.position + Vector3.up * (.08f * size), .135f * size);
         if (b.level <= 0) for (int i = 0; i < 2; i++) { float x = i == 0 ? -.13f : .13f, high = .09f * grown * Live(i, .14f); Pyre.Lick(At(x, .035f), At(x + Sway(i), .035f + high), .040f * H * power, b.own + i * 5.3f, -.30f * size, power); }
         else
@@ -86,12 +86,6 @@ public class Alight : MonoBehaviour
 
         if (b.level >= 5)          // one tongue climbs a leg
             Pyre.Lick(At(.07f, .08f), At(.13f + Sway(20), .09f + .32f * grown * Live(20, .09f)), .070f * H * power, b.own + 17, -.20f * size, power * .9f);
-
-        if (b.level >= 6 && b.shoulder)          // one has caught on a shoulder
-        {
-            var on = b.shoulder.position; float out_ = Vector3.Dot(on - floor, right) < 0 ? -1 : 1;
-            on += right * (out_ * .035f * H); Pyre.Lick(on - up * (.03f * H), on + up * (.12f * H * Live(30, .12f)) + right * (out_ * .10f * H), .050f * H * power, b.own + 23, -.20f * size, power, 1.1f);
-        }
 
         // Embers: as many as the level, rising from the hips beside the body.
         for (int i = 0; i < Mathf.Clamp(b.level, 1, 6); i++)
