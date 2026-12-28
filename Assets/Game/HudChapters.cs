@@ -87,7 +87,7 @@ public partial class Hud
 
         // On into the fight.
         int fight = chosen; Orange(all, 1920 - 40 - MainW, 908, true, "chapterfight", "Fight", () => ToFight(fight));
-        string rule = "rule." + (chosen + 1); if (Has(rule)) { string says = Said(rule); Word(At(all, 40, 902, 1920 - 80 - MainW - 30, 50), says, (int)Mathf.Min(34, 34 * 1330 / Wide(says, 34)), Ink, TextAnchor.MiddleRight, true, false); }          // what is new in this fight
+        string rule = "rule." + (chosen + 1); if (Has(rule)) { string says = Said(rule, Trial.Of(chosen).through); Word(At(all, 40, 902, 1920 - 80 - MainW - 30, 50), says, (int)Mathf.Min(34, 34 * 1330 / Wide(says, 34)), Ink, TextAnchor.MiddleRight, true, false); }          // what is new in this fight
         Word(At(all, 1920 - 40 - MainW - 420, 958, 390, 50), Said("story.rounds", StoryRun.Rounds(chosen)), 34, Lead, TextAnchor.MiddleRight, true, false);
     }
 

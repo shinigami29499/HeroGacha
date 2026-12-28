@@ -6,8 +6,8 @@ using UnityEngine.UI;
 /// It catches no finger: the tap that closes it still does what it was meant to do. In the fight it goes by itself; only for the first crushing blow the fight stands still until the tap, because that is too quick to be read.</summary>
 public partial class Hud
 {
-    enum Tip { Story, Fight, Ultimate, Hold, Auto, Lost, Level, Mark, Crush }          // the numbers are saved, so a new one goes to the end; Auto is not shown any more
-    static readonly string[] TipKeys = { "hint.story", "hint.fight", "hint.ultimate", "hint.hold", "", "hint.lost", "hint.level", "hint.mark", "hint.crush" };
+    enum Tip { Story, Fight, Ultimate, Hold, Auto, Lost, Level, Mark, Crush, Pass }          // the numbers are saved, so a new one goes to the end; Auto is not shown any more
+    static readonly string[] TipKeys = { "hint.story", "hint.fight", "hint.ultimate", "hint.hold", "", "hint.lost", "hint.level", "hint.mark", "hint.crush", "hint.pass" };
     const float TipStays = 6.5f, HoldsAtMost = 20, TipWide = 620;          // seconds in the fight; seconds the fight waits for a tap
     Canvas tips; RectTransform tipAt, tipFrame; CanvasGroup tipFade; Text tipText; Tip? tip; string tipPage = "", tipPlace; float tipSince, tipAsk; bool tipHad, tipGoes, tipHolds; string marked;          // tipHolds: the fight stands still for the hint; marked: the first tile of the home screen on which something waits
 
@@ -25,6 +25,11 @@ public partial class Hud
         }
         if (open == "chapter" && Newcomer) return Seen_(Tip.Story) ? null : (Tip.Story, "chapterfight", null);
         if (open == "result") return outcome is { won: false } && !Seen_(Tip.Lost) ? (Tip.Lost, "resultheroes", null) : null;
+        // Chapter 6: the first enemy who gets as far as the heroes and walks on. Whoever has pointed at an enemy before knows it already.
+        if (open == "" && !Seen_(Tip.Pass) && StoryRun.On && Arena.Fighting)
+        {
+            if (Hero.Wanted) Had(Tip.Pass); else if (Trial.Now.through > 0) foreach (var f in Fighter.All) if (f is Foe { Alive: true, Passer: true } && f.transform.position.x < Hero.One.transform.position.x + 1) return (Tip.Pass, "passed", null);
+        }
         if (open != "" || !StoryRun.On || Hero.Auto || !Arena.Fighting || Time.unscaledTime - Arena.Began < 2.2f || blocks.Count == 0) return null;
         if (!Seen_(Tip.Crush) && Foe.Crusher is { } c && c.Crushing is >= 0 and < .6f) for (int i = 0; i < blocks.Count; i++) if (blocks[i].who && Stops(blocks[i].who, c)) return (Tip.Crush, "great" + i, blocks[i].who.Kit.Ultimate.name);
         if (!StoryRun.Won(0))

@@ -94,9 +94,10 @@ All of these are in `claude/interface-home` (`370eb3db`). The hero page's tab st
 
 ## Patch note lines for 1.24
 
-Checked against `claude/interface-124` (`ccc496be`); not seen in Unity or on a phone by the writer. Shop, missions and draws are hidden in 1.24 (coordinator), so no line names them. Scenes, hints and the new hero page are not in that branch. The first two lines have no heading.
+Checked against `claude/interface-124` (`ccc496be`); not seen in Unity or on a phone by the writer. Draws and the gem shop are hidden in 1.24 until Lielle can be drawn; missions, mail and the daily gift are in (coordinator). Scenes, hints and the new hero page are not in that branch. The first three lines have no heading.
 
 - Your progress is now saved, and story fights give coins and training books to level up your heroes.
+- Missions, mail and a daily gift are new, and give you more coins and training books.
 - Story: each chapter now opens when you win the fight before it.
 
 `## Heroes`
@@ -105,12 +106,15 @@ Checked against `claude/interface-124` (`ccc496be`); not seen in Unity or on a p
 
 `## Screens`
 - Skills: tap one on a hero's page to read it large, with each marked word explained, and to try it.
-- Playground: moves are now in a list with tabs, each with a short line and a play button.
 
-If the VFX branch (`f2e1a6ad`) is in too, this line comes last under Heroes, and the Playground line goes out: "Lin: her fire is new, with moving flames, smoke and embers."
+If the VFX branch (`f2e1a6ad`) is in too, this line comes last under Heroes, and the Skills line goes out: "Lin: her fire is new, with moving flames, smoke and embers."
 
 ## Patch note lines waiting for the version after that
 
+- Crushing blow: a slow, heavy attack of your enemies. Any ultimate that hits the enemy interrupts it.
+- Story: each chapter now has its own rule, shown on its page before the fight.
+- Tap an enemy to send your free heroes to it.
+- Playground: moves are now in a list with tabs, each with a short line and a play button. (in 1.24 already, there was no room for a seventh line)
 - Story: the heroes now talk before and after each fight.
 - Hero page: a new look, with the hero large beside the numbers and skills.
 - Short hints now help new players through their first fights.
@@ -158,17 +162,17 @@ Order of the coordinator: Lielle's texts, every word in the order a player meets
 | The AUTO button had only a sign | Interface | Gone (`a7840eda`) |
 | "Records" | Interface | Now "The world"; the page itself goes out with the review's point 9 |
 | Hero page, Movement speed 5.6 and 5.0 m/sec | Interface | Gone: `Travels` in `HudBook.cs` takes the speeds of the fight |
-| Skill texts show the damage of level 1 at every level | Fight | Open, sent. `Hero.Boost` holds `Grown` (3% a level), `Glossary.Fact` does not |
+| Skill texts show the damage of level 1 at every level | Fight | Decided by the coordinator: a fault of the game, the fight lead makes the text show the real number. Not built yet. `Hero.Boost` holds `Grown` (3% a level), `Glossary.Fact` does not |
 | "Recruit: get a hero", while a new player owns both | Coordinator | Settled: draws are hidden in 1.24 |
 | Shards are counted and shown, and nothing uses them | Coordinator | Settled with the draws |
-| "Level up your heroes, then try again", while books run out | Coordinator, Interface | Open: with shop, daily gift and missions hidden, a player gets 12 training books in all (5 at the start, 1 for the first giant of chapters 2 to 8), enough for 12 level ups |
+| "Level up your heroes, then try again", while books run out | Interface | Gone in `claude/interface-124` (`245253e7`): a giant gives 1 book on every win and 3 on the first. Before that: with shop, daily gift and missions hidden, a player gets 12 training books in all (5 at the start, 1 for the first giant of chapters 2 to 8), enough for 12 level ups |
 
 ### Later that night
 
 - 1.23, last under Screens, sent to the release lead: "Fight: each hero's face is now shown closer and at the same size, and the skill pictures are sharper."
 - The enemies of Story mode are called **the Unquiet**, the same word for one or many (story lead's name, open to the owner's change). The help and the skill texts keep "enemies", the word of the rules.
 - **Lielle:** her texts stand in `Kit.cs` and `Glossary.cs` on this branch, in the fight lead's own names for the numbers. What waits until she can be played: `Design/LIELLE_TEXTS.md`.
-- **For 1.25:** `Design/HEAVY_ATTACK_WORDS.md` holds the crushing blow, the interrupt, sound and vibration, and one line for each chapter's rule. The chapter lines are a draft until the fight lead's list is final. The sound words are in `screens.txt`.
+- **For 1.25:** `Design/HEAVY_ATTACK_WORDS.md` holds the crushing blow, the interrupt, sound and vibration, and one line for each chapter's rule. The chapter lines are final since 29 December (`claude/next-125`, `0720d3f6`). The sound words are in `screens.txt`.
 
 ### Words for `claude/interface-124`, sent to the Interface lead, who puts them into `screens.txt`
 
@@ -179,5 +183,5 @@ Order of the coordinator: Lielle's texts, every word in the order a player meets
 | `settings.frames.slow` | 95% under {0} ms |
 | `settings.frames.none` | Play a fight first |
 | `item.coins.text` | Used with training books to level up a hero. |
-| `end.best.new` | New best |
-| `end.best` | Best: round {0} |
+
+**Story is the only game mode** (owner, 28 December 2026, `Teams/confirmed/game-rules.md`). No text for players names an endless fight or a best round.
