@@ -12,7 +12,7 @@ public partial class Hud
         var offer = Frames.Offered(); string key = ((RectTransform)pages).rect.width + " " + string.Join(" ", offer);
         if (settings && settingsBuilt == key) { settingsShow(); return; }
         Forget("settings", ref settings); settingsBuilt = key; foreach (int old in new[] { 90, 120 }) places.Remove("fps" + old);
-        var all = Hall("Settings", out settings); var back = Header(all, "setback", "Settings", () => Open("pause")); settingsBack = back.GetComponent<Slab>(); var way = back.GetComponentInChildren<Tap>(); Reach(way, 26, 28, 170, 144); places["setbackarea"] = (RectTransform)way.transform;
+        var all = Hall("Settings", out settings); var back = Header(all, "setback", "Settings", () => Open(hub)); settingsBack = back.GetComponent<Slab>(); var way = back.GetComponentInChildren<Tap>(); Reach(way, 26, 28, 170, 144); places["setbackarea"] = (RectTransform)way.transform;
         var shows = new List<Action>(); settingsShow = () => { foreach (var s in shows) s(); };
         // The frame rate: one tile for each rate this screen can do.
         Part(130, "Frame rate"); const float W = 442, Gap = 24; float x = 960 - (offer.Count * (W + Gap) - Gap) / 2;
