@@ -8,21 +8,26 @@ public partial class Hero
     float rush = -1, rushRun, crouch, brake; Strike rushBlow; Fighter rushAt;          // rush: seconds since it began, -1: none
     /// <summary>On the way to a blow.</summary>
     public bool Rushing => rush >= 0 && Alive;
+    protected override bool OwnWay => Rushing || base.OwnWay;          // the run-up of an own blow is not held
     /// <summary>For the checks: how often this one has run to a blow.</summary>
     public int Rushes { get; private set; }
 
     static readonly Pose
-        Coil_ = new() { hip = new(-.08f, .66f), pelvis = 16, turn = 50, chest = 30, twist = 44, lead = new(.34f, -.30f, .24f), rear = new(-.18f, -.42f, .36f), leadElbow = new(-.4f, -1, .3f), rearElbow = new(-.8f, -.6f, .4f), leadFoot = new(.30f, 0, -.08f), rearFoot = new(-.40f, 0, .10f), rearHeel = 40, leadKnee = new(1, 0, .2f), rearKnee = new(1, 0, .4f) },
-        Stop_ = new() { hip = new(-.18f, .72f), pelvis = -4, turn = 54, chest = 4, twist = 50, lead = new(.42f, -.06f, .24f), rear = new(.14f, -.20f, .42f), leadElbow = new(-.2f, -1, .3f), rearElbow = new(-.5f, -1, .5f), leadFoot = new(.60f, 0, -.10f), rearFoot = new(-.34f, 0, .10f), leadHeel = -16, rearHeel = 18, leadKnee = new(1, 0, .22f), rearKnee = new(.4f, 0, 1) };
+        Coil_ = new() { hip = new(-.08f, .66f), pelvis = 16, turn = 50, chest = 30, twist = 44, lead = new(.48f, .17f, .05f), rear = new(.47f, .00f, .19f), leadElbow = new(.25f, -1, .15f), rearElbow = new(.30f, -1, .02f), leadFoot = new(.30f, 0, -.08f), rearFoot = new(-.40f, 0, .10f), rearHeel = 40, leadKnee = new(1, 0, .2f), rearKnee = new(1, 0, .4f) },
+        Stop_ = new() { hip = new(-.18f, .72f), pelvis = -4, turn = 54, chest = 4, twist = 50, lead = new(.33f, .16f, .04f), rear = new(.40f, .11f, .20f), leadElbow = new(.25f, -1, .15f), rearElbow = new(.30f, -1, .02f), leadFoot = new(.60f, 0, -.10f), rearFoot = new(-.34f, 0, .10f), leadHeel = -16, rearHeel = 18, leadKnee = new(1, 0, .22f), rearKnee = new(.4f, 0, 1) };
 
     Pose RushPose
     {
         get
         {
-            float t = rush; Pose p = t < crouch ? Pose.Mix(Posed, Coil_, Mathf.SmoothStep(0, 1, t / crouch)) : t < crouch + rushRun ? Pose.Mix(Coil_, Low_, Mathf.SmoothStep(0, 1, (t - crouch) / .08f)) : Pose.Mix(Low_, Stop_, Mathf.SmoothStep(0, 1, (t - crouch - rushRun) / brake));
+            float t = rush; Pose p = t < crouch ? Pose.Mix(Posed, Coil_, Mathf.SmoothStep(0, 1, t / crouch)) : t < crouch + rushRun ? Pose.Mix(Coil_, Running, Mathf.SmoothStep(0, 1, (t - crouch) / .08f)) : Pose.Mix(Running, Stop_, Mathf.SmoothStep(0, 1, (t - crouch - rushRun) / brake));
             return Right ? p : p.Flipped();
         }
     }
+
+    /// <summary>Her low run: the common one with her hands up (Design/BOXING.md).</summary>
+    static readonly Pose LinLow_ = new() { hip = new(.10f, .68f), pelvis = 30, turn = 66, chest = 44, twist = 70, lead = new(.50f, .20f, -.02f), rear = new(.53f, -.12f, .27f), leadElbow = new(.25f, -1, .15f), rearElbow = new(.30f, -1, .02f), leadFoot = new(.46f, .14f, -.08f), rearFoot = new(-.62f, .22f, .10f), leadHeel = -10, rearHeel = 52, leadKnee = new(1, 0, .2f), rearKnee = new(1, 0, .3f) };
+    protected override Pose Running => job == Job.Warrior ? LinLow_ : Low_;
 
     /// <summary>Seconds the whole way takes for so many metres: longer for a longer way, never faster than the eye follows.</summary>
     public static float RushTime(float need) => Mathf.Max(Mathf.Clamp(.36f + .08f * need, .45f, .6f), RushCrouch + RushBrake + need / RushSpeed);

@@ -1,13 +1,13 @@
 - **Task:** six new blow poses (design lead, 27 December 2026), for the owner's "each model should have . 2 basic attack animation. which both should share same keyfram timmer (like lin for now) each other skill should have 1 animation"
 - **Held by:** local_d1e4cdf2-2159-413e-82bd-9a0b2da09115, since 27 December 2026, 23:36
-- **Status:** waiting for the release lead's `show` and `combo` run on `5318bb2`, since 28 December 2026. No Unity turn of our own; do not start Unity.
+- **Status:** pictures taken 28 December 2026, 01:43; reported to the design lead, who judges; the owner has not seen them
 - **Plan:**
   1. [x] Six poses (`0ffc35a`), wired to the strikes by the fight lead (`5370bf3`, merged)
   2. [x] Temporary shot routine `Assets/Game/PoseShot.cs` (`dcbd946`, not for joining); compiles
-  3. [ ] In the window: pictures
-  4. [ ] Paths to the design lead
-- **Result:** poses compile and were looked at as stick figures (`D:\AnimeArt\HeroGacha\work\poses-skills\`). Not yet seen in Unity.
-- **Next step:** after that run, look in the main folder's `Logs` for pictures of the six poses, send the paths to the design lead, name the missing ones and ask before booking.
+  3. [x] In the window: pictures (merge `6daaf03`; all seven shots ran, no error in the last 400 editor log lines)
+  4. [x] Paths to the design lead
+- **Result:** `D:\AnimeArt\HeroGacha\work\poses-skills\game-6daaf03\` (every third frame, `sheet-<name>.png` per shot; `dragonbare` is Dragon Flame's poses without the dragon or the hop). All six poses show on screen. Seen on the sheets: `rebirth` holds arms up, nearly still, for about half of the shot; the blonde hero has no staff in `shoot2`, `sanctuary`, `rebirth`.
+- **Next step:** none unless the design lead asks for changes. `claude/pose-shot` and `claude/pose-shot2` (temporary shot routine) are never joined.
 
 ## What to write
 
