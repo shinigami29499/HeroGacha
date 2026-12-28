@@ -11,6 +11,8 @@ public class Tumble
     public bool Down => Now is Part.Lies or Part.Rises;
     /// <summary>The pose shown last.</summary>
     public Pose Shown { get; private set; } = Poses.Guard;
+    /// <summary>The stance this body gets up into.</summary>
+    public Pose Stands = Poses.Guard;
     /// <summary>Seconds in this part; seconds since the landing.</summary>
     public float Time_ { get; private set; } public float Since { get; private set; }
 
@@ -23,9 +25,9 @@ public class Tumble
     static readonly Pose
         Swim = new() { hip = new(-.03f, .74f), pelvis = 6, turn = 60, chest = 22, twist = 58, lead = P(.12f, -.93f, .10f), rear = P(.0f, -.95f, .16f), leadElbow = P(-.4f, -.3f, .8f), rearElbow = P(-.6f, -.2f, .8f), leadFoot = P(.27f, 0, -.04f), rearFoot = P(-.27f, 0, .10f), leadKnee = P(1, 0, .45f), rearKnee = P(.55f, 0, .85f), open = .8f },
         Thrown = new() { hip = new(-.20f, .10f), pelvis = -74, turn = 52, chest = -66, twist = 58, lead = P(.66f, .48f, .40f), rear = P(.12f, .42f, .85f), leadElbow = P(0, -.3f, 1), rearElbow = P(-.6f, .3f, .7f), leadFoot = P(.80f, .42f, .05f), rearFoot = P(.72f, .16f, .22f), leadFree = 1, rearFree = 1, leadHeel = 30, rearHeel = 40, leadKnee = P(.2f, 1, .2f), rearKnee = P(.2f, 1, .5f), open = 1 },
-        Flat = new() { hip = new(-.16f, -.10f), pelvis = -88, turn = 40, chest = -84, twist = 48, lead = P(.62f, -.10f, .50f), rear = P(-.12f, -.06f, .90f), leadElbow = P(-.2f, .9f, .4f), rearElbow = P(-.9f, .2f, .1f), leadFoot = P(.94f, -.02f, .14f), rearFoot = P(.62f, -.04f, -.12f), leadFree = 1, rearFree = 1, leadHeel = 34, rearHeel = 30, leadKnee = P(.1f, 1, .6f), rearKnee = P(.2f, 1, .1f), open = 1 },
-        Prop = new() { hip = new(-.20f, -.02f), pelvis = -46, turn = 50, chest = -30, twist = 62, lead = P(.55f, -.35f, .35f), rear = P(-.55f, -.80f, .20f), leadElbow = P(-.2f, -.3f, 1), rearElbow = P(-.9f, .2f, .3f), leadFoot = P(.48f, 0, -.06f), rearFoot = P(.20f, 0, .16f), leadKnee = P(.5f, .9f, .1f), rearKnee = P(.4f, .7f, .7f), open = 1 },
-        Push = new() { hip = new(-.06f, .34f), pelvis = 22, turn = 46, chest = 46, twist = 34, lead = P(.58f, .13f, .07f), rear = P(.10f, -.96f, .30f), leadElbow = P(.25f, -1, .15f), rearElbow = P(-.8f, .2f, .6f), leadFoot = P(.40f, 0, -.08f), rearFoot = P(-.26f, 0, .12f), leadKnee = P(1, .3f, .2f), rearKnee = P(.7f, 0, .75f), rearHeel = 40, open = 0 };
+        Flat = new() { hip = new(-.16f, -.10f), pelvis = -88, turn = 40, chest = -84, twist = 48, lead = P(.50f, .01f, .06f), rear = P(-.12f, -.06f, .90f), leadElbow = P(.4f, -.7f, -1), rearElbow = P(-.9f, .2f, .1f), leadFoot = P(.94f, -.02f, .14f), rearFoot = P(.62f, -.04f, -.12f), leadFree = 1, rearFree = 1, leadHeel = 34, rearHeel = 30, leadKnee = P(.1f, 1, .6f), rearKnee = P(.2f, 1, .1f), open = 1 },
+        Prop = new() { hip = new(-.20f, -.02f), pelvis = -46, turn = 50, chest = -30, twist = 62, lead = P(.55f, -.35f, .35f), rear = P(-.55f, -.80f, .20f), leadElbow = P(-.2f, -.3f, -1), rearElbow = P(-.9f, .2f, .3f), leadFoot = P(.48f, 0, -.06f), rearFoot = P(.20f, 0, .16f), leadKnee = P(.5f, .9f, .1f), rearKnee = P(.4f, .7f, .7f), open = 1 },
+        Push = new() { hip = new(-.06f, .34f), pelvis = 22, turn = 46, chest = 46, twist = 34, lead = P(.18f, -.65f, .20f), rear = P(.10f, -.96f, .30f), leadElbow = P(-.5f, -.3f, -1), rearElbow = P(-.8f, .2f, .6f), leadFoot = P(.40f, 0, -.08f), rearFoot = P(-.26f, 0, .12f), leadKnee = P(1, .3f, .2f), rearKnee = P(.7f, 0, .75f), rearHeel = 40, open = 1 };          // the free hand rests on the lead knee
 
     readonly Poser poser; readonly Transform root, hips, chest, neck, head; readonly Quaternion chestRest, neckRest, headRest;
     readonly List<(Transform bone, Vector3 at)> skin = new();          // places on the back, the flanks and the head that touch the floor
@@ -120,7 +122,7 @@ public class Tumble
                 float t = Time_ / Up; const float sit = .27f, squat = .62f; float e;
                 if (t < sit) { e = t / sit; goal = Pose.Mix(from, Prop, Ease(e)); nod = Vector3.Lerp(bowFrom, new Vector3(18, 34, 0), Ease(e)); flat = 1 - .5f * Ease(e); }
                 else if (t < squat) { e = Ease((t - sit) / (squat - sit)); goal = Pose.Mix(Prop, Push, e); nod = Vector3.Lerp(new Vector3(18, 34, 0), new Vector3(20, 40, 3), e); flat = .5f * (1 - e); }
-                else { e = Ease((t - squat) / (.97f - squat)); goal = Pose.Mix(Push, Poses.Guard, e); nod = Vector3.Lerp(new Vector3(20, 40, 3), new Vector3(3, 46, 1), e); flat = 0; }
+                else { e = Ease((t - squat) / (.97f - squat)); goal = Pose.Mix(Push, Stands, e); nod = Vector3.Lerp(new Vector3(20, 40, 3), new Vector3(3, 46, 1), e); flat = 0; }
                 hold = Mathf.InverseLerp(.10f, sit, t) * (1 - Mathf.InverseLerp(squat - .04f, squat + .10f, t)); Follow(goal, nod, 1 - flat, 40, dt); break;
             }
         }
@@ -245,6 +247,6 @@ public partial class Fighter
         bool up = tumble.Step(Dizzy, flying || tossed > 0, true, t); if (tumble.Now != Tumble.Part.Reels) stun = up ? Mathf.Max(0, dizzy) : Mathf.Max(stun, .5f); if (up && tumble.Now != Tumble.Part.Reels) breath = Breath;          // may act again from here on
         // Dizzy or off the feet a blow only jerks the body a little, or the flinch would throw the face up to the sky, lift the body off the floor and whip the head about.
         jolting = Vector3.ClampMagnitude(jolting, Jolt * Quick * 2.72f * .3f);
-        tumble.Show(lift, t); posed = facing = 1; pose = tumble.Shown; if (up) tumble.Clear(); return true;
+        tumble.Stands = Stance; tumble.Show(lift, t); posed = facing = 1; pose = tumble.Shown; if (up) tumble.Clear(); return true;
     }
 }
