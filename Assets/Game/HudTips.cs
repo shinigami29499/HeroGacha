@@ -2,12 +2,12 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-/// <summary>The eight hints of the first minutes (Design/HINTS.md, words in Resources/screens.txt): a dark note beside the place it speaks of, with an orange frame around that place. Each is shown once in the life of a save, one at a time and one for each opening of a page, never over the middle of the field.
+/// <summary>The hints of the first minutes (Design/HINTS.md, words in Resources/screens.txt): a dark note beside the place it speaks of, with an orange frame around that place. Each is shown once in the life of a save, one at a time and one for each opening of a page, never over the middle of the field.
 /// It catches no finger: the tap that closes it still does what it was meant to do. In the fight it goes by itself; only for the first crushing blow the fight stands still until the tap, because that is too quick to be read.</summary>
 public partial class Hud
 {
-    enum Tip { Story, Fight, Ultimate, Hold, Auto, Lost, Level, Mark, Crush, Pass }          // the numbers are saved, so a new one goes to the end; Auto is not shown any more
-    static readonly string[] TipKeys = { "hint.story", "hint.fight", "hint.ultimate", "hint.hold", "", "hint.lost", "hint.level", "hint.mark", "hint.crush", "hint.pass" };
+    enum Tip { Story, Fight, Ultimate, Hold, Auto, Lost, Level, Mark, Crush, Pass, Aim }          // the numbers are saved, so a new one goes to the end; Auto is not shown any more
+    static readonly string[] TipKeys = { "hint.story", "hint.fight", "hint.ultimate", "hint.hold", "", "hint.lost", "hint.level", "hint.mark", "hint.crush", "hint.pass", "hint.aim" };
     const float TipStays = 6.5f, HoldsAtMost = 20, TipWide = 620;          // seconds in the fight; seconds the fight waits for a tap
     Canvas tips; RectTransform tipAt, tipFrame; CanvasGroup tipFade; Text tipText; Tip? tip; string tipPage = "", tipPlace; float tipSince, tipAsk; bool tipHad, tipGoes, tipHolds; string marked;          // tipHolds: the fight stands still for the hint; marked: the first tile of the home screen on which something waits
 
@@ -38,6 +38,7 @@ public partial class Hud
             if (!Seen_(Tip.Ultimate)) for (int i = 0; i < blocks.Count; i++) if (blocks[i].who && blocks[i].who.Ready) return (Tip.Ultimate, "great" + i, blocks[i].who.Kit.Ultimate.name);
             if (Arena.Round == 2 && !Seen_(Tip.Hold)) for (int i = 0; i < blocks.Count; i++) if (blocks[i].who == Hero.One) return (Tip.Hold, "skill" + i, null);
         }
+        else if (!Seen_(Tip.Aim)) for (int i = 0; i < blocks.Count; i++) if (blocks[i].who && blocks[i].who.Ready && blocks[i].who.Aims != Hero.Aiming.None) return (Tip.Aim, "great" + i, blocks[i].who.Kit.Ultimate.name);          // from chapter 2 on, when tapping is known
         return null;
     }
 
