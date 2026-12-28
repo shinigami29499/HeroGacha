@@ -62,6 +62,6 @@ Owner, 28 December 2026: "I want above art style. Model portion, etc , new ratio
 - Ground: simple, in the hero's theme colour. Water assassin: pale water blue. Lin: fire red. Celestia: white and gold light.
 - Lin's fire (owner, 28 December 2026): "Fire should be soft, like that dragon vfx. Fire like her character. Powerful but gentl". Rounded, flowing flames, no sharp spikes, drawn with the same line and shading as the card.
 - At most one motif of the hero behind her (Lin: the fire dragon, Celestia: her halo) and a few small things of the element. No hall or landscape.
-- Way of making: Google Nano Banana (Flow, or the nanobanana tool once its key works), with `rapier2-hush-24.png` as the style and proportion picture (owner, 28 December: "Hmm better to use banana then"). The local model only for small mends and cuts.
+- Way of making (owner, 28 December 2026): "If need to wait. Then use flow, otherwise use pc then refine it". PC busy (heavy lock held): paint in Google Flow. PC free: paint with the local model (Animagine XL 4.0), one picture at a time, then refine. Either way it must look like the approved card of the new hero (Lielle) before it is shown.
 
 The sizes and measures above this section were written for 720 x 1280. When the card videos are taken up again, the moving card is 720 x 1008 and `card_kit.py` changes with it.
