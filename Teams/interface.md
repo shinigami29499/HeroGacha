@@ -14,7 +14,16 @@ Where it is kept: the study and the screen map in `Design/UI.md`, the drawing sc
 
 State: study written; all 22 screens drawn and their paths sent to the coordinator with the rules the owner has to decide and the art the design lead has to make (both at the end of `Design/UI.md`); title and home written in code. Next: heroes and hero page with the 5:7 cards, settings, records, then Story (chapters, stages, team, results). Screens that need rules wait.
 
-### First: CZN screen by screen (28 December 2026, night)
+### Before everything: 5:7 cards for 1.23 (28 December 2026, 22:50)
+
+The owner said ship ("b is good. ship"). 1.23 is 1.22 plus both new cards, the 5:7 screens and the one button size. Branch **`claude/interface-fit` `a47e5f29`** (on `8b8c9a28`): 5:7 screens, Lin's approved card, Lielle's still card. Compiles; **not run in Unity, not READY**.
+
+- Waits for: the Unity window (release lead gives it), and Celestia's card B from the design lead (portrait, fight, card.png, ASSETS line, old moving card deleted). Take only the card files from the design branch: it also carries `Assets/Celeste` and `Assets/Base`.
+- Unity turn: title, home, hero list, hero page, chapters, team, fight blocks; `touch "buttons and menus"`; then READY to the release lead.
+
+**After it: the next version without Celestia's own body.** The owner turned the body down, and every branch of the next version is built on it (`claude/interface-buttons-join` `4b07dc2a`: playground list, skill page, saved progress). Proposed to the fight lead: one commit on `claude/next-join` that gives her the shared body again (Arena.Of, HolyDress, Celeste.Staff). Waits for the fight lead's answer; then merge it and check the screens.
+
+### Then: CZN screen by screen (28 December 2026, night)
 
 The owner's new order replaces A, B and C (`Design/UI.md`, "CZN screen by screen"). Hero page drawn beside the owner's picture (`D:/AnimeArt/HeroGacha/interface/ui3/pictures/czn-hero-beside.png`), sent to the coordinator; **not built, waits for the owner's word**. Asked for: the whole screen and the other screens (owner, through the coordinator), the layers (design lead), the spoken lines (story lead), the role lines (UI writer). No polishing of the present look; the playground list and the skill page go on as structure.
 

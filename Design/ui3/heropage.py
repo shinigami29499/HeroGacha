@@ -4,7 +4,7 @@ import sys,base
 from base import *
 Z=1080/855; HERE_W=800; REF='D:/AnimeArt/HeroGacha/interface/czn-screens/hero-intro-layers-owner-2026-12-28.webp'
 LIN=U(D/'art/lin.png'); INK='#1f2027'; T1,T2='#f0a08f','#dd7466'
-P={} # spoken=(row, row), role=(row, row) when the writers have sent them
+P={'spoken':('Watch your step.','Small things live here too.'),'role':('Fights up close, grows stronger with every hit','and strikes back after a block or an evade.')} # the writers' final words: story lead 662c2a0d, UI writer bb031798
 def bars(key,x,y,ws,h,step,centre=False,size=18):
     if key in P: return ''.join(f'<div class=a style="left:{x}px;top:{y+i*step}px;{"width:"+str(ws[0])+"px;text-align:center;" if centre else ""}font-size:{size}px;font-weight:{600 if centre else 500};line-height:{step}px;color:{INK};white-space:nowrap">{r}</div>' for i,r in enumerate(P[key]))
     return ''.join(f'<div class=a style="left:{x+((ws[0]-w)/2 if centre else 0)}px;top:{y+i*step+3}px;width:{w}px;height:{h}px;border-radius:3px;background:#1f202733"></div>' for i,w in enumerate(ws[1:]))

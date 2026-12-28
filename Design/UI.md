@@ -9,7 +9,7 @@ Owner, through the coordinator: "out ui still look like shit. can u copy czn ui 
 - Layers from the back: pale ground with a faint grid (`back-<name>`), large flat shapes in the hero's colour (`shape-<name>`), the hero on transparent (`hero-<name>`), the panels. The design lead makes them, 2340 x 1080, the hero 2048 high, three faces of 256 (`face-<name>-1..3`).
 - Measured in the picture's own pixels (times 1.263 for 1080): name panel x 23 to 539, y 651 to 816 with a clear rim of 6; dark head 45 high, name 27 bold in the middle; signs 38 with words of 22; a thin line; two centred rows of 14.5. Faces 91, every 104, from x 517, y 260. Spoken line from x 425, y 163, rows of 20 (ours starts at 462, because Lin's hair reaches further). Mark at the upper right 35 high from x 511, y 49.
 - Different from theirs on purpose: the way back stands where their logo is; the mark says "In the team".
-- Open: the right side of the screen, and where numbers, skills and Level up go. Words: the spoken line from the story lead, the role line from the UI writer.
+- Open: the right side of the screen, and where numbers, skills and Level up go. The words are here and fit: spoken line (story lead, `662c2a0d`, WORLD.md), role line (UI writer, `bb031798`, Teams/words.md). Lin's art in layers: design lead, `96a9ae6b`.
 
 ## Second round: three directions (28 December 2026, evening; stopped)
 
