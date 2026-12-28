@@ -54,7 +54,7 @@ Never commit or throw away what lies uncommitted in the main folder: `Assets/Sce
 - 1.14 (build 14): fight `c51bf2a` (two-finger zoom, Lin's guard) and interface `3710598` (help lines), in the Drive and on the download route. `main` pushed. Check of the join: `refresh`, one `demo` without errors, `touch buttons and menus` 0 `WRONG`, two help entries looked at. Not tried on a phone, nor two real fingers.
 - 1.13 (build 13) with `e485295` (hair in a Burst job; the APK holds `lib_burst_generated.so` for ARM64), in the Drive and on the download route. `main` pushed. Not tried on a phone. Check of the join: `refresh`, one `demo` with 0 errors, one picture looked at.
 - 1.4 to 1.12: what each holds is in its patch notes (`notes.txt`) and the queue below.
-- Window: free. The lock is free, Unity closed.
+- Window: fight (kicks, block, dome, light sources).
 
 ## Queue of the Unity window (latest)
 
@@ -66,6 +66,7 @@ Never commit or throw away what lies uncommitted in the main folder: `Assets/Sce
 | done | Fight | hair job check: the proof holds; READY `e485295`, shipped in 1.13 | yes |
 | done | Fight | zoom and guard: READY `50db466` (`c51bf2a`), shipped in 1.14 | yes |
 | done | Design | `453b2bd` (Lin's rounder chin): `build`, `faces`, `bones front`, one `demo`, `build` again on `main`: passed, shipped in 1.15 | yes |
+| now | Fight | `claude/fight-lead-2`: kicks, block forearms, Fire Dome, own light colour: `build`, films, checks `react`, `play`, `linc`, `holy`, `words`, one measurement | no |
 
 ## Known WRONG lines (of the last pushed build, 1.12)
 
