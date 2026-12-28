@@ -151,8 +151,8 @@ public partial class Hero : Ranked
         if (Waits) { if (Meet_(by, point, s.shot)) return true; }
         else if (guard < 0 && !Plain && !casting && !Stunned)
         {
-            float luck = Random.value; if (luck < Kit.evade) { Slip(by, s.shot); return true; }
-            if (luck < Kit.evade + Kit.block) { if (Stats.Blocked > 0) Spend(s.damage * by.Dealt * Open * Stats.Blocked); Brace(by, point, s.shot); return true; }
+            bool front = Inside(by, s, Kit.angle); float luck = Random.value; if (luck < Kit.evade) { Slip(by, s.shot); return true; }          // from behind only the block falls away
+            if (front && luck < Kit.evade + Kit.block) { if (Stats.Blocked > 0) Spend(s.damage * by.Dealt * Open * Stats.Blocked); Brace(by, point, s.shot); return true; }
             if (!Can(Kit.Active)) { }
             else if (Wait <= 0 && Kit.second == Kit.Second.Slip) { Wait = Kit.rest; Slip(by, s.shot); return true; }
             else if (Wait <= 0 && Kit.second == Kit.Second.Dome) Raise(by);

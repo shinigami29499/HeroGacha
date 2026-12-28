@@ -78,7 +78,7 @@ public partial class Foe : Ranked
     /// <summary>Warriors and knights have a default block, with the chance of their class (Stats); plain enemies count as warriors, nobody else has one (owner, 28 December 2026). Against light blows only: heavy ones and fire go through. Then it strikes back at once.</summary>
     protected override bool Parry(Fighter by, Strike s, Vector3 point)
     {
-        if (Giant || Dummy && Playground.Still) return false;
+        if (Giant || Dummy && Playground.Still || !Inside(by, s, Stats.Of(job).angle)) return false;
         if (guard > 0 && !s.heavy) { }
         else if (s.heavy || s.weight > 0 || Stunned || move != null || !Has("block") || Random.value >= Stats.Of(job).block) return false;
         guard = .34f; wait = .1f; Guards++; Texts.Say(this, Texts.Block, Texts.Event);
@@ -110,9 +110,9 @@ public partial class Foe : Ranked
                 if (far < 1.3f && warned.Add(h)) h.Shot(by);                                                   // she may step aside or raise the dome in time
                 if (far >= (h.Guarding ? 1.2f : .42f)) continue;
                 if (h.Guarding) { h.Deflect(by, at, ride, star.damage); hero = h; back = true; way = Flat(by.transform.position - at).normalized; tone = Color.red; t = 0; }
-                else if (!h.Safe) { h.Hurt(by, star, at + ride); yield break; }
+                else if (!h.Safe) { star.way = way; h.Hurt(by, star, at + ride); yield break; }
             }
-            if (back) foreach (var f in All.ToArray()) if (f is Foe && f.Alive && !met.Contains(f) && Flat(f.transform.position - at).magnitude < .55f) { met.Add(f); f.Hurt(hero, again, at + ride); if (f == by) yield break; }
+            if (back) foreach (var f in All.ToArray()) if (f is Foe && f.Alive && !met.Contains(f) && Flat(f.transform.position - at).magnitude < .55f) { met.Add(f); again.way = way; f.Hurt(hero, again, at + ride); if (f == by) yield break; }
             yield return null;
         }
         if (t >= air && Mathf.Abs(at.x) < Edge) Fx.Land(at, tone, .10f);

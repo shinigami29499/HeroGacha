@@ -76,6 +76,7 @@ public partial class Fighter : MonoBehaviour
         public float hop, follow;                     // hop: metres she leaves the floor; follow: metres a second she presses after a hit
         public int burn; public bool basic, single, shot;    // shot: it has flown; burn: stacks of burn it gives; basic: of the usual attack; single: meets nobody but the one it is meant for
         public bool critical; public Texts.Kind kind;  // a lucky blow; what its number looks like
+        public Vector3 way;                           // of a shot: how it flies; nothing: from where the one stands who sent it
         public bool hand;                             // struck with hand or foot; set where the blow meets somebody (Land)
         public int weight;                            // 0 normal .. 3 finisher: how strong the afterimages are
         public float far;                             // metres in front of her at which it meets somebody, whatever the pose shows; 0: as far as the pose reaches
@@ -534,6 +535,13 @@ public partial class Fighter : MonoBehaviour
 
     /// <summary>An attack is on its way but has not hit yet.</summary>
     public bool Striking => Alive && move != null && !landed;
+
+    /// <summary>Does this hit come from inside a front angle of so many degrees? Seen from where the body really faces; a blow comes from where the one stands who strikes, a shot against the way it flies.</summary>
+    public bool Inside(Fighter by, in Strike s, float angle)
+    {
+        var from = s.shot && s.way != Vector3.zero ? -s.way : by.transform.position - transform.position; from.y = 0;
+        return from.sqrMagnitude < .01f || Vector3.Angle(Aim, from) <= angle / 2;
+    }
 
     /// <summary>True when the blow is stopped or avoided.</summary>
     protected virtual bool Parry(Fighter by, Strike s, Vector3 point) => false;
