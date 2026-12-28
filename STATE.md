@@ -72,6 +72,8 @@ Flow is at its NB3 limit; for Celestia's redraw only, the owner allowed Nano Ban
 
 Celestia's card: versions A, B, C shown (Nano Banana 2.1); waiting for the owner's pick.
 
+**Ship** (owner: "b is good. ship"): Celestia's card B and Lin's card are approved; the next version goes out with them and whatever is tested. Release lead, with the design and interface leads (5:7 fit). Memory is tight for the build.
+
 ## The whole UI (owner, 28 December)
 
 "i want interface lead to go learn how to make good ui and actually make a good UI . now we start design whole thing . take chaos for example. add all ui like that, except game mode current have story mode? got it. go go amazed me". Read as: every screen such a game has, our own look and art, **Story the only game mode** (it does not exist yet). The interface lead studies first, then sends the screen map and home screen; missing game rules come back as a list, never guessed.
