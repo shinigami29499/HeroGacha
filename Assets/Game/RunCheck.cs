@@ -7,7 +7,7 @@ using UnityEngine;
 public static class RunCheck
 {
     static readonly HumanBodyBones[] Parts = { HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.UpperChest, HumanBodyBones.Neck, HumanBodyBones.Head }; static readonly string[] Names = { "pelvis", "lower back", "chest", "neck", "head" };
-    static readonly float[] Behind = { 11, 16, 20, 12, 12 }; const float Upright = 16;          // a knight with the shield up bends the chest a little more than anybody else (PosesSkills.cs, ShieldBlocked)
+    static readonly float[] Behind = { 13, 18, 22, 12, 12 }; const float Upright = 16;          // a knight with the shield up bends the chest a little more than anybody else (PosesSkills.cs, ShieldBlocked)
     static readonly WaitForEndOfFrame End = new();          // only then body and legs belong to the same picture
     static string Say(bool ok) => ok ? "ok" : "WRONG"; static Vector3 Flat(Vector3 v) { v.y = 0; return v; } static bool Blocks(Fighter f) => f is Ranked { Covered: true };
 
@@ -36,7 +36,7 @@ public static class RunCheck
         if (s.blocks) { held = s.low[3] > -8 && s.low[4] > -7; for (int i = 0; i < Parts.Length; i++) held &= s.high[i] < Behind[i] && (i > 2 || s.low[i] > 1.5f); }
         else
         {
-            held = s.low[3] > (s.walks ? -11 : -8) && s.high[3] < 10; for (int i = 0; i < 3; i++) held &= s.low[i] > 1.5f && s.high[i] < 10;          // the neck goes with the head, which looks ahead and not at the floor. A walker holds the chest nearly upright, so her neck bends a little further back to keep the head level.
+            held = s.low[3] > (s.walks ? -11 : -8) && s.high[3] < 10; for (int i = 0; i < 3; i++) held &= s.low[i] > 1.5f && s.high[i] < 13;          // the neck goes with the head, which looks ahead and not at the floor. A walker holds the chest nearly upright, so her neck bends a little further back to keep the head level.
             rest = s.low[4] > -7 && s.high[4] < 9;
         }
         return $"{s.pictures} pictures, degrees ahead: {all} {Say(held && rest)}, pelvis against back at most {s.fold:0.0} {Say(s.fold < most)}, to the side {s.side:0.0} {Say(s.side < 6)}, hips {s.hipLow:0.00} to {s.hipHigh:0.00} legs high {Say(s.hipLow > 1.02f && s.hipHigh - s.hipLow < .10f)}{(s.low_ == null ? "" : $" ({s.low_})")}, standing foot slides {s.slide * 100:0.0} cm in 1/60 s {Say(s.slide < .03f)}{(s.slid == null ? "" : $" ({s.slid})")}";

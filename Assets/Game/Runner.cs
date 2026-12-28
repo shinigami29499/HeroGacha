@@ -84,14 +84,14 @@ public class Runner
         p.leadFoot = lead == 0 ? footL : footR; p.rearFoot = lead == 0 ? footR : footL; p.leadHeel = lead == 0 ? heelL : heelR; p.rearHeel = lead == 0 ? heelR : heelL; p.leadKnee = new Vector3(1, 0, -.06f); p.rearKnee = new Vector3(1, 0, .06f);
 
         // One line: hips over the feet, chest over the hips. Lowest while a foot carries her, highest in the air.
-        float mine = (phase + lead * .5f) % 1, swing = Mathf.Cos((mine - .97f) * 2 * Mathf.PI), later = Mathf.Cos((mine - .99f) * 2 * Mathf.PI), lean = Mathf.Lerp(3.5f, 6.5f, force);
+        float mine = (phase + lead * .5f) % 1, swing = Mathf.Cos((mine - .97f) * 2 * Mathf.PI), later = Mathf.Cos((mine - .99f) * 2 * Mathf.PI), lean = Mathf.Lerp(4, 8, force) + 2 * Mathf.InverseLerp(4.5f, 6.6f, pace);          // the faster, the further ahead
         p.hip = new Vector2(.02f, .94f - Mathf.Lerp(.010f, .032f, force) * Mathf.Cos((mine - hold / 2) * 4 * Mathf.PI)); p.pelvis = lean; p.chest = lean + .5f;
         p.turn = Mathf.Lerp(4, 9, force) * swing; p.twist = -Mathf.Lerp(5, 12, force) * later + glance * (east ? .2f : -.2f); p.roll = 0;
 
         if (walks)
         {
             // Highest over the standing leg, lowest while both feet stand; upright, the arms hang and swing a little.
-            p.hip = new Vector2(.01f, Mathf.Lerp(HipWalk, HipFast, Mathf.InverseLerp(Pace.WalkLow, Pace.WalkFast, pace)) + .016f * Mathf.Cos((mine - hold / 2) * 4 * Mathf.PI)); p.pelvis = 2; p.chest = 3; p.turn = 6 * swing; p.twist = -5 * later + glance * (east ? .2f : -.2f);
+            p.hip = new Vector2(.01f, Mathf.Lerp(HipWalk, HipFast, Mathf.InverseLerp(Pace.WalkLow, Pace.WalkFast, pace)) + .016f * Mathf.Cos((mine - hold / 2) * 4 * Mathf.PI)); p.pelvis = Mathf.Lerp(2.5f, 4, Mathf.InverseLerp(Pace.WalkLow, Pace.WalkFast, pace)); p.chest = p.pelvis + 1.5f; p.turn = 6 * swing; p.twist = -5 * later + glance * (east ? .2f : -.2f);
         }
         if (played)
         {
