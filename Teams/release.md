@@ -6,7 +6,7 @@ Held by: orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 (Orca, `HG release
 
 - 1.11 (build 11) with `dc121bd` (interface `4088c07` + `d32bd06`, fight `a18197e`), in the Drive (`Latest`, `App versions\1.11 (2026-12-28)`) and on the download route. `main` pushed. Not tried on a phone (the fight changed `Toon.shader`: look at it on Android when a phone is there). Check of the join: `refresh`, `build`, one `demo` with 0 errors, one picture looked at.
 - Unity is closed, the lock is free. The one whose turn it is starts it: `"C:/Program Files/Unity/Hub/Editor/6000.6.7f1/Editor/Unity.exe" -projectPath E:/Project/HeroGacha -logFile E:/Project/HeroGacha/Logs/editor.log`.
-- Passed and waiting for 1.12: interface `c483263` (Keep screen on; line: Settings: "Keep screen on" stops the screen going dark while the game is open. It is on by default.). Window now: the fight.
+- Passed and waiting for 1.12: interface `c483263` (Keep screen on; line: Settings: "Keep screen on" stops the screen going dark while the game is open. It is on by default.). The fight's proof did not hold (no READY): 1.12 ships with the interface alone, being released now.
 
 Owner, 28 December, through the main session (`msg_91289e29b52d`): decide obvious things and what you are confident suits their taste, say it in one line in READY. Still theirs: money, sign-ins, downloads and installs, deleting for good, messages to people, a new class, and what they want to see first. Tests stay as they are. 1.4 ships as soon as it passes.
 
@@ -58,7 +58,7 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | done | Interface and fight | `dc121bd`: passed, 0 `WRONG`, ships as 1.11 | yes |
 | done | Fight | `claude/perf-join`: nothing to ship yet (one change costs graphics time, the hair job needs a proof); books again after the mend | yes |
 | done | Interface | `c483263`: passed, 0 `WRONG`; ships as 1.12 after the fight's turn (alone if the fight has no READY) | yes |
-| now | Fight | `claude/fight-lead` `8e0a0c1`: a proof for the hair job and the closing checks, about 10 minutes | no |
+| done | Fight | `8e0a0c1`: window free again, the hair job proof does not hold, no READY, not joined | yes |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
 
