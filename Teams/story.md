@@ -18,6 +18,7 @@ The owner: "plz keep track of story as this is most importance think of the game
 - [x] Their eight skill names agreed with the UI writer (`0d8ee75c`, `NAMES.md`).
 - They are ageless spirits as old as the world who look young (owner, 29 December 2026). They are sisters: Eva is the older one and looks after the little one, Mor is the cunning one. For a few hours the black one was a brother; the owner took that back. No text calls them grown up, and no line of theirs is ever romantic, flirting or about their looks. What holds them together is the bond of life and death.
 - How they speak: Eva begins and Mor ends the sentence in another way than Eva meant. Eva is loud, short and takes everything at its word. Mor is polite, dry and never lies. Neither ever speaks of the gods. Lielle lies sweetly and Mor tells the truth, which keeps the two apart.
+- [ ] The first mage, dark element (29 December 2026): name, title, background, personality, lines and her small thing are drafted on one page, `Design/story/MAGE.md`, and wait for the owner. Not in `WORLD.md`, `voices.txt` or the game before the owner has seen them.
 - [x] A title for each hero (`WORLD.md`, "Heroes, the title"). Celestia is "The Unfading Light", not "Dawn", because Leona of League of Legends is "the Radiant Dawn".
 - Follow-up outside this team: `CLAUDE.md` still calls "Hero Gacha" the working name.
 

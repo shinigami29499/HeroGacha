@@ -53,3 +53,7 @@ link is the project in flow. see if need change then request some more
 ## Titles for the heroes
 
 29 December 2026, as typed: "As title to our hero name ex: Kindred, The ternal hunter.."
+
+## The first mage
+
+29 December 2026, with a picture (`D:/AnimeArt/HeroGacha/mage/owner/idea.webp`), as passed on by the coordinator: "first mage idea. dark element go cook base on our current art style / make a stoy, personality as well, u cook it"

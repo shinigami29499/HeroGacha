@@ -51,3 +51,20 @@ The owner's own: two world spirits, life and death, yin and yang; black is tough
 | 29 | Each carries a piece of the other, and when one falls, the other still holds the colour of the one who is gone. The colours of the weapons are the owner's, the meaning is the coordinator's | The end of the long version | The two sentences are cut back to the colours |
 
 They appear after chapter 8, and no scene names them. The one who walks on the road at the end (17) could be these two, so close together that they look like one from afar. That is only an offer; the owner decides.
+
+## The first mage, a draft
+
+The owner's own: she is the first mage, her element is the dark, and the picture. Story and personality are ours on the owner's order ("make a stoy, personality as well, u cook it"), 29 December 2026. Everything is on one page, [MAGE.md](MAGE.md), and nothing of it is in the game before the owner has seen it.
+
+| | Ours | If the owner says no |
+| --- | --- | --- |
+| 30 | The name Nashira and the title The Brightest Night | Hesper or Syrma, or a new one |
+| 31 | People fear the dark because of the tale of the gods. She believes the tale like everybody else | "Path" and the first part of the long version |
+| 32 | She is a lamplighter's daughter who named the stars from the roofs | "Past" and the second part |
+| 33 | Her magic turned noon into a night full of stars, and the town lit every lamp against her. That it was her own father who lit the street lamps is only to be guessed | "Path", two parts of the long version |
+| 34 | She fears that they are right, and looks up every night to be sure that she still finds the stars beautiful | "Heart", the last part |
+| 35 | She points at people as she points at stars | One sentence; the pose is the owner's |
+| 36 | The pink moth in her hair, which she calls Your Highness | That part goes; the picture has no moth |
+| 37 | How she stands to the other heroes | Each point alone |
+
+She has no link to the man of the tale beyond the tale that everybody knows, and she appears in no chapter.
