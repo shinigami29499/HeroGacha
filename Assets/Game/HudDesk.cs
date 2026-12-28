@@ -93,7 +93,7 @@ public partial class Hud
     /// <summary>The card of a hero, w wide, as tall as its drawing, with the name and the level on a dark foot.</summary>
     RectTransform HeroCard(Transform on, string page, Job job, float x, float y, float w, bool level = true)
     {
-        var k = Kit.Of(job); float h = Mathf.Round(w * 1156 / 668); var r = At(on, x, y, w, h); Flat(At(r, 0, 10, w, h), new Color(.08f, .04f, .08f, .36f)).Round(24).Soft(32);
+        var k = Kit.Of(job); float h = Mathf.Round(w * 7 / 5); var r = At(on, x, y, w, h); Flat(At(r, 0, 10, w, h), new Color(.08f, .04f, .08f, .36f)).Round(24).Soft(32);
         Flat(At(r, 0, 0, w, h), Theirs(k)).Round(24); Late(page, Draw(At(r, 0, 0, w, h), null, new Rect(0, 0, 1, 1), Color.white).Round(24), k, "portrait", () => OldFace(0, w / h));
         float foot = w * .42f; Flat(At(r, 0, h - foot, w, foot), A(Night, 0)).Foot(A(Night, .9f)).Round(24).free = true;
         float big = Mathf.Min(64, w * .13f), small = Mathf.Max(24, w * .06f);

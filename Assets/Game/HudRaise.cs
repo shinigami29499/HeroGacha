@@ -49,7 +49,7 @@ public partial class Hud
     void MembersPage()
     {
         var all = Ledger("members", Said("members"), () => Open("team")); var members = Progress.Team; slot = Mathf.Clamp(slot, 0, members.Length - 1);
-        const float w = 330, gap = 24; float x = 960 - (members.Length * w + (members.Length - 1) * gap) / 2, h = Mathf.Round(w * 1156 / 668);
+        const float w = 330, gap = 24; float x = 960 - (members.Length * w + (members.Length - 1) * gap) / 2, h = Mathf.Round(w * 7 / 5);
         for (int i = 0; i < members.Length; i++, x += w + gap)
         {
             int n = i; var r = At(all, x, 150, w, h); places["member" + i] = r;

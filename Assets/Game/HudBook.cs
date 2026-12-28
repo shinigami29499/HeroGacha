@@ -12,15 +12,16 @@ public partial class Hud
     // ---------------------------------------------------------------- the large pictures
 
     /// <summary>A large picture. In memory only while its page is open. part: what is seen of the drawing.</summary>
-    class Large { public string page; public Slab on; public string file; public Rect part; public Func<Pic> old; public Texture held; public Slab film; public string loop; public Vector2Int grid; }          // film, loop, grid: the moving card over it and the size of its picture (HudFilm.cs), only for the drawing "portrait"
+    class Large { public string page; public Slab on; public string file; public Rect part; public Func<Pic> old; public float window; public Texture held; public Slab film; public string loop; public Vector2Int grid; }          // film, loop, grid: the moving card over it and the size of its picture (HudFilm.cs), only for the drawing "portrait"
     readonly List<Large> larges = new();
-    void Late(string page, Slab s, Kit k, string name, Func<Pic> old) { var l = new Large { page = page, on = s, file = k.art == null ? null : File(k, name), part = s.part, old = old }; larges.Add(l); if (name == "portrait") Film(l, k); }
+    void Late(string page, Slab s, Kit k, string name, Func<Pic> old) { var l = new Large { page = page, on = s, file = k.art == null ? null : File(k, name), part = s.part, old = old }; larges.Add(l); if (name == "portrait") { var size = s.rectTransform.sizeDelta; l.window = size.x / size.y; Film(l, k); } }
     /// <summary>Loads the pictures of this page. They are given back when nothing of the page is seen any more (Away).</summary>
     void Hold(string page)
     {
         foreach (var l in larges)
         {
-            if (l.page != page || l.on.picture) continue; l.held = l.file == null ? null : Resources.Load<Texture>(l.file); var p = l.held ? new Pic { from = l.held, part = l.part } : l.old(); l.on.picture = p.from; l.on.part = p.part; l.on.SetAllDirty();
+            if (l.page != page || l.on.picture) continue; l.held = l.file == null ? null : Resources.Load<Texture>(l.file); if (l.window > 0 && l.held) l.part = Behind(l.window, (float)l.held.width / l.held.height, .5f, 0, 1);          // a card is 5:7, a drawing not yet redone is taller and is cut at the foot
+            var p = l.held ? new Pic { from = l.held, part = l.part } : l.old(); l.on.picture = p.from; l.on.part = p.part; l.on.SetAllDirty();
         }
         Choose(page);
     }
@@ -66,7 +67,7 @@ public partial class Hud
     /// <summary>One row of tall cards with the whole drawing seen, a place for every member a team can have (the empty ones marked as such), and below the team as it stands (owner, 27 December 2026).</summary>
     void Row(RectTransform all, List<Job> list)
     {
-        int n = Mathf.Max(Slots, list.Count); float gap = n > 5 ? 18 : 24, W = Mathf.Min(340, (1800 - gap * (n - 1)) / n), high = W * 1156 / 668 + Label, x = 960 - (n * W + (n - 1) * gap) / 2, y = 108 + (806 - high) / 2;
+        int n = Mathf.Max(Slots, list.Count); float gap = n > 5 ? 18 : 24, W = Mathf.Min(340, (1800 - gap * (n - 1)) / n), high = W * 7 / 5 + Label, x = 960 - (n * W + (n - 1) * gap) / 2, y = 108 + (806 - high) / 2;
         for (int i = 0; i < n; i++, x += W + gap) if (i < list.Count) Stand(all, list[i], x, y, W, high); else Vacant(At(all, x, y, W, high), W, high);
         Dock(all);
     }
@@ -77,7 +78,7 @@ public partial class Hud
     {
         var k = Kit.Of(job); var e = Element(k); float pic = h - Label; var r = At(on, x, y, w, h); places["hero" + job] = r;
         Flat(At(r, 0, 8, w, h), new Color(.1f, .1f, .18f, .34f)).Round(14).Soft(30); Flat(At(r, 0, 0, w, h), Color.white).Round(14); Flat(At(r, 0, 0, w, pic), new Color(.045f, .015f, .025f)).Round(14);
-        Late("heroes", Draw(At(r, 0, 0, w, pic), null, Behind(w / pic, 668f / 1156, .5f, 0, 1), Color.white).Round(14), k, "portrait", () => OldFace(0, w / pic));
+        Late("heroes", Draw(At(r, 0, 0, w, pic), null, new Rect(0, 0, 1, 1), Color.white).Round(14), k, "portrait", () => OldFace(0, w / pic));
         Flat(At(r, 0, pic - 3, w, 7), e.strip);
         Word(At(r, 18, pic + 10, w - 30, 52), k.hero, 40, Ink, thick: true, dark: false); float line = pic + 66; Sign(At(r, 18, line, 28, 28), Names[(int)job], Lead); Word(At(r, 52, line, 150, 28), k.Name, 23, Lead, dark: false);
         float word = Wide(e.word, 23), at = w - 18 - word; Word(At(r, at, line, word + 6, 28), e.word, 23, Lead, dark: false); Sign(At(r, at - 34, line, 28, 28), e.sign, e.strip);
@@ -147,9 +148,11 @@ public partial class Hud
         // The clear pane that catches the finger lies over the cards, but below nothing that can be touched.
         hint = null; var words = new List<Hint.Word>(); var cards = new List<(Rect at, int skill)>();
         // The large card.
-        const float W = 500, H = 866; var card = At(all, 70, 146, W, H); Flat(At(card, 0, 6, W, H), new Color(.1f, .1f, .18f, .4f)).Round(16).Soft(40); var deep = new Color(.045f, .015f, .025f); Flat(At(card, 0, 0, W, H), new Color(.40f, .16f, .15f)).Round(16).Foot(deep);
-        Late("hero", Draw(At(card, 0, 0, W, H), null, new Rect(0, 0, 1, 1), Color.white).Round(16), k, "portrait", () => OldFace(0, W / H)); Flat(At(card, 0, H - 330, W, 330), A(deep, 0)).Foot(A(deep, .93f)).Ramp(0, .8f).Round(16).free = true; Edge(card, 20, e.strip); Flat(At(card, -12, -12, W + 24, H + 24), A(Lead, .55f)).Round(26).Line(1.5f); Flat(At(card, 0, 0, W, H), A(Color.white, .9f)).Round(16).Line(4);
-        Word(At(card, 48, H - 142, 300, 84), k.hero, (int)Mathf.Min(82, 82 * 420 / Measure(k.hero, 82)), White, thick: true); Word(At(card, 52, H - 60, 420, 32), e.word + " " + k.Name.ToLowerInvariant(), 27, Gold); if (Fights(k)) { Member(card, 282, H - 58, 26, Gold); Word(At(card, 316, H - 62, 170, 36), "In the team", 25, Gold); }
+        const float W = 530, H = 742; var card = At(all, 70, 146, W, H); Flat(At(card, 0, 6, W, H), new Color(.1f, .1f, .18f, .4f)).Round(16).Soft(40); var deep = new Color(.045f, .015f, .025f); Flat(At(card, 0, 0, W, H), new Color(.40f, .16f, .15f)).Round(16).Foot(deep);
+        Late("hero", Draw(At(card, 0, 0, W, H), null, new Rect(0, 0, 1, 1), Color.white).Round(16), k, "portrait", () => OldFace(0, W / H)); Edge(card, 20, e.strip); Flat(At(card, -12, -12, W + 24, H + 24), A(Lead, .55f)).Round(26).Line(1.5f); Flat(At(card, 0, 0, W, H), A(Color.white, .9f)).Round(16).Line(4);
+        // The name stands on a white plate of its own below the card, which is 5:7 and shows the whole drawing.
+        var name = At(all, 70, 146 + H + 10, W, 122); Flat(At(name, 0, 6, W, 122), new Color(.1f, .1f, .18f, .28f)).Round(16).Soft(30); Flat(At(name, 0, 0, W, 122), Color.white).Round(16); Flat(At(name, 16, 24, 7, 74), e.strip);
+        Word(At(name, 40, 4, 300, 80), k.hero, (int)Mathf.Min(68, 68 * 300 / Measure(k.hero, 68)), Ink, thick: true, dark: false); Word(At(name, 42, 80, 420, 32), e.word + " " + k.Name.ToLowerInvariant(), 27, Lead, dark: false); if (Fights(k)) { Member(name, 330, 47, 28, Fire); Word(At(name, 368, 43, 160, 36), "In the team", 25, Ink, thick: true, dark: false); }
         for (int i = 0; i < 2; i++) { Flat(At(card, 38, 24 + i * 62, 52, 52), i == 0 ? Ink : e.strip).Cut(10); Sign(At(card, 45, 31 + i * 62, 38, 38), i == 0 ? Names[(int)k.job] : e.sign, i == 0 || e.sign == "burn" ? White : Ink); }
         var story = Stories.GetValueOrDefault(k.hero); storyTabs = story != null;
         int faces = Others(all, card, W, H, k);
