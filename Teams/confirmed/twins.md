@@ -15,12 +15,14 @@ Owner, 29 December 2026, with a picture (`D:\AnimeArt\HeroGacha\work\twins-owner
 >
 > link is the project in flow. see if need change then request some more
 
+Changed by the owner, 29 December 2026: "1 change white take on stat of range instead of mage". So wherever the first text says mage, it is now the ranged class of the game, the **ranger** (`Job.Ranger`).
+
 ## The owner's rules, as understood
 
 - One hero, one place in the team, two bodies that always walk together. One health bar in two halves; a blow takes from the half of the body it hits.
-- **Together:** supporter. Health in all is the supporter's, half each. Everything else follows what each would become: Light has the mage's defense, attack, reach and threat (1000), Dark the knight's (8000). Light fights from afar; Dark only hand to hand and never leaves Light's side.
+- **Together:** supporter. Health in all is the supporter's, half each. Everything else follows what each would become: Light has the ranger's low defense, high attack, medium reach (5 m) and threat (2000), Dark the knight's (8000). Light fights from afar; Dark only hand to hand and never leaves Light's side.
 - **The skill looks at the two halves:** Dark has more health: a stronger defensive buff; Light has more: a stronger attack buff.
-- **One falls:** the other takes over and changes class, with new skills. Dark falls: Light becomes a mage. Light falls: Dark becomes a tank (our knight).
+- **One falls:** the other takes over and changes class, with new skills. Dark falls: Light becomes a ranger (health 120, low defense, high attack, 5 m reach, threat 2000). Light falls: Dark becomes a tank (our knight).
 - This is an exception to "all heroes of a class share every base stat", by the owner's own newer words.
 
 ## Filled in by the coordinator, open to the owner's change
@@ -31,10 +33,10 @@ The owner wants no questions (CLAUDE.md, "Free hand"). All numbers are starting 
 2. **Ultimate, together:** the circle closes. Both halves are set to their average, then healed by 20 %, and the team gets both buffs at 20 % for 8 s. So the player chooses: let them drift apart for a stronger buff, or bring them back before one falls.
 3. **Passive, together:** Dark stands before Light: a blow at Light from an enemy within Dark's reach is taken by Dark for one third.
 4. **Passive, change:** when one falls, the other cannot be hurt for 1.5 s, pushes back everybody near and takes the full stats of the new class. The share of health stays (30 of 50 becomes 60 % of the new class).
-5. **Light alone, mage:** cunning. Skill: marks up to 3 enemies, the marks break after 2 s for damage. Ultimate: a great circle of white that takes more from whoever has less health.
+5. **Light alone, ranger:** cunning. Quick shots; as every ranger she goes for assassins first, then for whoever has the least health, which suits death. Skill: marks up to 3 enemies, the marks break after 2 s for damage. Ultimate: a great circle of white that takes more from whoever has less health.
 6. **Dark alone, knight:** stubborn. Skill: draws all enemies within 6 m to herself for 3 s behind a shield. Ultimate: a black wave that knocks down, and a shield for every hero for what it hit.
 7. **Coming back:** if a skill revives the fallen half, both are together again with half of the health each had left to give. The hero is down only when both are down; then a revive raises both.
-8. **The danger to watch:** with 8000 against 1000 threat Dark would nearly always fall first and the tank would never be seen. Enemies that go for the far ones (assassins, casters) must hit Light. Aim in the simulator: neither form comes in less than one third of the changes.
+8. **The danger to watch:** with 8000 against 2000 threat Dark would nearly always fall first and the tank would never be seen. Enemies that go for the far ones (assassins, casters) must hit Light. Aim in the simulator: neither form comes in less than one third of the changes.
 9. **Which is life and which is death:** Dark, who protects, is life; Light, pure to look at and cunning, is death. It fits the buffs and turns the usual picture round. The story lead may turn it back if the owner says so.
 10. **Element strip and face card:** half white, half black; both faces in one card, the fallen one grey.
 
