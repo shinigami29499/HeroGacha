@@ -34,7 +34,7 @@ A lead:
 - A standing worker stays for the next task. It is closed when its team has no more work for it or its history has grown long: idle, nothing uncommitted, no unanswered message of the owner, no program running from its folder. Archive, never delete. Leads stay until the owner says otherwise.
 - Asks the owner about taste only when there is something to look at. Otherwise it takes the most likely reading and names it in READY.
 
-Children decide open points themselves and go on ("predict and go"). They may look things up on the web with Claude in Chrome.
+Children decide open points themselves and go on ("predict and go"). The owner on 28 December 2026: "not ask for obvious and to do when confident that it suit my style best, for now I dont want to baby sit too much". So: confident means do it and name the decision in READY; unsure means take what is nearest to their words, easy to change. Still asked, once and with a recommendation, while other work goes on: money, signing in, downloads and installs, deleting for good, messages to people, a new class, and what they said they want to see first. They may look things up on the web with Claude in Chrome.
 
 Only the release lead merges game code into `main` and pushes. The Unity window is used in turns ("Testing"). Everything under "Child sessions" counts for leads and workers alike; where it says "main session" for reports, a worker reports to its lead.
 
@@ -67,7 +67,7 @@ Orca can show the hierarchy (28 December 2026: the owner asked for it there, "bu
 ```
 
 - Workspaces under `.claude/worktrees/` stay hidden in Orca's list. Do not start a lead or worker there.
-- Names: `HG <team> lead`, `HG <team> · <task>`. Branches: `claude/<team>-lead`, `claude/<task>`. Put a longer brief into a file and name its path.
+- Names: `Orca · HG <team> lead`, `Orca · HG <team> · <task>`. Every Orca session and workspace name starts with `Orca · ` (owner, 28 December 2026: "rename add prefix orca so i dont get misstaken with offline claude session"): the chat is renamed right after the start with `chat rename --session orca_session_id:<id> --name 'Orca · ...'`. Branches: `claude/<team>-lead`, `claude/<task>`. Put a longer brief into a file and name its path.
 - Reports and questions go by Orca mail, never typed into another session: `orchestration send --to orca_session_id:<id> --type merge_ready|question|status --subject '...' --body-file <file>`. A `status` wakes nobody: READY is `merge_ready`, BLOCKED and everything that needs an answer is `question`, work passed on is `handoff`.
 - Keep the card true: `worktree set --worktree active --comment '<status>'`.
 - Close: after the checks of "Closing a child", `worktree set --workspace-status completed`. `worktree rm` deletes the folder: only for a workspace you started, everything joined, nothing unsaved, never with `--force`.

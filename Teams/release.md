@@ -1,8 +1,30 @@
 # Release lead
 
-Held by: local_7d82a21d-3bea-4bc0-a823-d90fd629ab12 (Claude Code, Release lead, the id as in `STATE.md`), since 27 December 2026; the same session since it started as `apk`.
+Held by: orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 (Orca, `HG release lead`, Sonnet 5.6), since 28 December 2026, 07:40, from local_7d82a21d-3bea-4bc0-a823-d90fd629ab12. Branch `claude/release-lead` (from `claude/apk-63ff67` `ce17332`, `main` `ebed795` merged in: `de7c2b0`). Works alone, no workers.
 
-Note of 28 December 2026, 00:40.
+## Now (28 December, 08:17): 1.4 is being shipped
+
+- Fight READY `a634667` (tested in Unity as `ee10b0f`, then notes only; `msg_b0dbc2cb9370`) is joined with `main` `0c5fc58` on this branch: `19dce63`, game code identical to `a634667`.
+- Waits for the heavy lock (held by the Blender worker `lin-shoulders` since 08:16).
+- Then: take the lock; main folder `git merge --ff-only claude/release-lead` (the two `loop.mp4.meta` go in one commit with it); `bash Tools/live.sh refresh`, `bash Tools/live.sh build` (cuts the new recordings), start, one fight with no exception; push; close the Unity window; `python Tools/release.py` with the lines below; push; remove the lock; report the version; call interface.
+- Known WRONG, minor, shipped with it (back to fight): "locks" 4 or 5 of 45000 to 64000 pictures a locked enemy fights outside the lock; "hits alone, usual" covers 0 % now and then; a thin flame of Lin's rear fist crosses her nose in the guard. Not run: phone, `demo`, `combo`, `show`, one full `touch`.
+
+Owner, 28 December, through the main session (`msg_91289e29b52d`): decide obvious things and what you are confident suits their taste, say it in one line in READY. Still theirs: money, sign-ins, downloads and installs, deleting for good, messages to people, a new class, and what they want to see first. Tests stay as they are. 1.4 ships as soon as it passes.
+
+## 1.4: patch notes draft (build 4)
+
+Everything of the fight up to `a634667`, lines from its READY. Never "Knock away" in the notes: the owner's words are "push back and knockdown" (`msg_ad23c8c0af23`; the game texts are the interface lead's, 1.4 does not wait for them). No line of the draft needs it now. Action words in the plain form (push back, knock down, stun, heal), never "pushes" or "pushed" (`msg_75629aaf2ebd`).
+
+```
+"## Heroes"
+"Lin has two new combos: hook, back hook, middle kick, or jab, liver shot, roundhouse kick"
+"Lin stands and runs like a boxer, and her blows leave threads of fire that grow with her stacks"
+"Lin, Fire Dome: the blast of a broken dome now reaches less far"
+"## Fight"
+"Each class now has its own health, defense, attack and range, and some can dodge or block"
+"Nobody can block or dodge the last tick of burn and poison any more"
+"Dragon Flame cannot throw or stun a fighter who is immune to it"
+```
 
 ## The job since 28 December
 
@@ -36,9 +58,8 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | combined | Interface `db2b0fc` + fight `5318bb2` | `touch` parts, demo, combo, show; unity-turn `4a48a1c`, logs `Logs\live-4a48a1c` | **failed** 01:40, not joined |
 | done | Design | `dcbd946` pose pictures | done 01:44 |
 | done | Interface | `6ce20c9`: `touch "buttons and menus"` 113 ok, 0 `WRONG`; logs `Logs\live-e66a22c` | passed 01:46, waits for the team's READY |
-
-| now | Release lead | 1.3 candidate: `a21c741` + fight `0e05687` | checking |
-| next | Fight | `591d483` (class stats), after the 1.3 build | no |
+| now | Fight | `claude/fight-lead` on `unity-turn` (handed over by the main session, 28 December) | no |
+| next | Interface | `claude/interface-lead` `3a187a6`: `touch "buttons and menus"`, `"playground"`. Holds fight code, so only after the fight work has passed and is in `main`; interface then merges `main` and names the commit | no |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
 
