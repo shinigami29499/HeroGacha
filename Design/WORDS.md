@@ -20,7 +20,7 @@ Learned from Chaos Zero Nightmare (cards: the number first, one effect to a line
 2. The number first, then what it is, then who gets it: "34 damage to enemies around the impact", "1 burn stack". No "deals", no "applies".
 3. The trigger stands before it, in colour, with a colon, always in one form: "On hit:", "After block:", "On landing:", "On break:", "Below 30% health:".
 4. What goes up or down gets a sign: "+5% attack speed", "-40% damage taken".
-5. Every action word has one form, the plain one, everywhere (skills, explanations, help, playground, menus, words over the heads): push back, knock down, stun, drag, launch, heal, cleanse, block, evade, burn, weaken, return, leap. Never "pushes", "pushed", "pushing" (owner, 28 December 2026). A state is that word with its time: "stun for 2.4 s". The hero is always the one who acts; where that is unclear, name who gets it: "Heal the ally in most danger". The names of things are the same plain words; Knockdown is the name, "knock down" the action. A whole sentence in the help may stay normal English, but a marked word keeps its plain form.
+5. Every action word has one form, the plain one, everywhere (skills, explanations, help, playground, menus, words over the heads): push back, knock down, stun, drag, launch, heal, cleanse, block, evade, deflect, burn, weaken, return, leap. Never "pushes", "pushed", "pushing" (owner, 28 December 2026). A state is that word with its time: "stun for 2.4 s". The hero is always the one who acts; where that is unclear, name who gets it: "Heal the ally in most danger". The names of things are the same plain words; Knockdown is the name, "knock down" the action. A whole sentence in the help may stay normal English, but a marked word keeps its plain form.
 6. Over time, always the same way: "2 damage/sec for 6 s", "heal 5 health/sec for 4 s". Never a sum the player has to divide.
 7. A chance is a number and a word: "40% evade chance".
 8. Same effect, same words, in every skill, and the same as over the heads (`Texts.cs`).
@@ -48,6 +48,7 @@ Damage is the usual number, before stacks and other bonuses. Percent of health i
 | `poison` | Poison | | `area` | Around the impact (m) |
 | `block` | Block | | `near` | Nearby, around a hero (m) |
 | `evade` | Evade | | `range` | Range |
+| `deflect` | Deflect: a shot goes back to its thrower | | `cc` | Crowd control: push back, knockdown, drag, launch, stun, mini stun |
 | `safe` | Invulnerable: cannot be damaged | | `mana` | Mana |
 | `immune` | Immune: not affected by something the skill names | | `wait` | Waiting time |
 | `less` | Less damage taken | | `ultimate` | Ultimate |
@@ -83,7 +84,7 @@ Each icon shows the name and the explanation of its word (`Glossary.Of`). How st
 | Good: Barrier, with its strength | `barrier` | Fire Dome of Lin, Return to Light |
 | Good: Block | `block` | Fire Dome of knight and mage |
 | Good: Invulnerable | `safe` | Unbroken Vow |
-| Good: Immune | `immune` | Fire Dome and Sanctuary, to push back and knockdown; the dome also to stun |
+| Good: Immune | `immune` | Fire Dome and Sanctuary, to push back and knockdown; the dome also to stun; the dome of Lin to all crowd control |
 | Good: Healing | `regen` | Fire Dome, Return to Light |
 
 No icon: mini stun, push back, knockdown and drag are over at once; Gentle Flame is always on.
@@ -126,24 +127,43 @@ No icon: mini stun, push back, knockdown and drag are over at once; Gentle Flame
 
 ## Help book
 
-`Assets/Game/Resources/help.txt`, for players. Format at the top of `Assets/Game/HudHelp.cs`. Three pages: categories, the entries of one, one entry; an answer is at most two taps from the first page.
+`Assets/Game/Resources/help.txt`, for players. Format at the top of `Assets/Game/HudHelp.cs`. One page: the categories at the left, the open one with its entries; the chosen entry as a card; every explained word of the card beside it. Special cases stand below the card as small cards, and a tapped one takes its place (owner, 28 December 2026).
 
 **Order:** what a new player needs first stands first: what to do (First fight), what is on the screen (Fight screen), how it goes on (Rounds), who fights (Classes, Hero numbers), what they do (Actions), how to stop a hit (Defense), how they get there (Movement), what stays on them (Status), what a hit does (Reactions), what they are doing (States), what is seen between (Poses), what stands outside the fight (Menus). Inside a category the common and the most often met stand first. Where the playground has the thing too, the book uses its name.
 
-**An entry, always in this order:**
+**The help card** (owner, 28 December 2026: "Help ui and desc need to go learn from pro. Arknight or chaoszero nightmare or epicsevn 7", then "A" for the drawing `interface/pictures/help-from-pros.png`). We take their way of laying out and wording, never their names, pictures or text.
 
-1. Name and sign.
-2. One plain sentence: what it is or does.
-3. Facts, one to a line, with a label: when, how much, how long, from what. A number comes from the code (`@name`) wherever a constant has it.
-4. "Do this": what the player can do about it. Left out if there is nothing to do.
-5. Special parts: first what differs for a class, then for a hero with something of their own.
+1. An entry reads in this order: name and sign, chips, effect, one headed block, tip.
+2. Chips hold what is about use: how long, how often, how fast, who, from what. A label and a value, up to three. No such number inside a sentence, except a rate ("2 damage/sec for 6 s"). (Arknights, Epic Seven)
+3. Effect: one effect to a line, the number first. No "it is" sentences, no line that only introduces another. A number comes from the code (`@name`) wherever a constant has it. (Chaos Zero Nightmare)
+4. A state is a row of verbs: "Unable to move, attack, block or evade." (Arknights)
+5. A word with its own meaning is coloured and underlined, and explained in one sentence beside the card. A tap on the explanation opens that entry. (all three)
+6. What stops, removes or changes it stands in the headed block, not in the middle of an effect line. (Epic Seven)
+7. At most eight lines on a card; one to three are usual. More is a special case on its own small card. (all three)
+8. The tip is something the player does. The rules above stay: only the effect, no looks except in Poses and on the Fight screen, no card for one hero.
+
+Every entry of a category has the same chips and the same block, in the same order; one with nothing to say reads "Nothing special". The help check fails on a missing field.
+
+| Category | Chips | Headed block |
+|---|---|---|
+| First fight | Where, When | How |
+| Fight screen | Where, Touch | Shows |
+| Rounds | Starts, Ends | After it |
+| Classes | Range, Hits first, Moves | Has |
+| Hero numbers | Used for | Changed by |
+| Actions | Use, Wait | Stopped by |
+| Defense | Who, Chance, Side | Fails when |
+| Movement | Who, Starts, Speed | Stopped by |
+| Status | Lasts, Again after, From | Removed by |
+| Reactions | From, How far | Stopped by |
+| States | Starts, Ends | Changes |
+| Poses | When | Seen |
+| Menus | Where | You can |
 
 **Everything has help** (owner, 28 December 2026). A line `^ keys` in an entry names what it explains: `mark:Burn`, `reaction:Push`, `word:Block`, `number:Heal`, `area:Danger`, `job:Knight`, `weather:Rain`, `play:Poses`, `place:pause` (a button). `Hud.HelpGaps` lists what no entry names and `BookCheck` fails on it, so a new sign, class or button needs its line.
 
-**Common to special:** what holds for everyone stands once, at the top. A special part names only the difference.
+**Common to special:** what holds for everyone stands once, on the entry. A special case names only the difference; its chips, block and tip come from the entry where it says nothing.
 
 **Reaction names,** the same in the book, the skill texts and on the playground: Push back, Knockdown, Drag, Launch, Mini stun, Stun; both at once: push back and knockdown. The code and `REACTIONS.md` call them Push, Slam, Pull and (for both) Throw. Drag and Launch are in the playground only.
 
-**"Do this"** is something the player does, never a fact.
-
-**Rules:** the words of the skill texts, the same marks and rates ("2 damage/sec for 6 s"). Only the effect: no looks, except in Poses. A skill is never written twice: `% Warrior 1` shows its tooltip text. What the game does not have is left out, or says "Not in the game yet". What a class without a design does is not guessed. Left out as well: formulas, how a fighter weighs targets, check limits, frame timing.
+**Rules:** the words of the skill texts, the same marks and rates. The book shows no skill texts: they stand on the hero page. What the game does not have is left out, or says "Not in the game yet". What a class without a design does is not guessed. Left out as well: formulas, how a fighter weighs targets, check limits, frame timing.

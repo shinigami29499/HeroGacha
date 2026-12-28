@@ -1,6 +1,6 @@
 # State of the work
 
-Written by the main session only, kept true all the time. Last change: 28 December 2026. Four leads work in Orca: see "Teams". How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
+Written by the main session only, kept true all the time. Last change: 28 December 2026. Five leads work in Orca: see "Teams". How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
 
 ## Next step
 
@@ -9,6 +9,8 @@ Written by the main session only, kept true all the time. Last change: 28 Decemb
 **1.4 (build 4) is out** (28 December, about 08:30; Drive and download route, `main` pushed). In it: Lin's attack 1 and 2, boxing posture, fire threads on her blows, class stats, smaller dome blast (1.9 m), burn and poison and Dragon Flame fixes. Not tried on a phone. Films: `D:\AnimeArt\HeroGacha\work\lin-attacks\unity-ee10b0f\`.
 
 Next:
+- **1.18 (build 18) is out** (every burn level keeps its own 8 s, only stacks restart, the sign shows the longest; not tried on a phone).
+- **1.17 (build 17) is out** (no leading a hero, help book rebuilt, drag and pinch in the playground and low on the screen, critical hits 15 % and double damage, softer landing; not tried on a phone, pinch not proven on a device). **1.16 (build 16) is out** (Lin's new kicks and flying knee, both arms up on block, Fire Dome pushes back and is immune to crowd control, fire and holy light keep their colour).
 - **1.6 (build 6) is out** (boxing poses, threat and targets, light-hit hold, 1.4 m dome blast, thin burning, no sliding; not tried on a phone). **1.7 (build 7) is out** (block stance, block angle, Lin's new fire; not tried on a phone); films shown to the owner (`work/lin-attacks/unity-30f4297`). Only warriors and knights block now (before: every enemy 40 %).
 - **1.15 (build 15) is out** (Lin's rounder chin, mouth a little higher; not tried on a phone). Pictures: `work/lin-guard-chin/unity/before-faces.png`, `after-faces.png`; the owner has not judged it.
 - **1.14 (build 14) is out** (two-finger zoom, Lin's guard with hands clear of her body, two help lines; not tried on a phone or with two real fingers).
@@ -44,10 +46,11 @@ Tiers and who gets which: [WORKING.md](WORKING.md), "Agent budget". Checked on 2
 | Team | Session | Branch (base) | State |
 | --- | --- | --- | --- |
 | Main | orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5 | `main` (main folder) | divides the work, keeps the notes |
-| Fight | orca_session_id:89cba57f-d86f-4a27-baac-6b48d1243251 | `claude/fight-lead-2` | fresh lead (handoff `c51bf2a`), no task open |
-| Interface | orca_session_id:b41847e2-bfb5-47ca-a371-837138d42bd8 | `claude/interface-lead-2` | fresh lead (handoff `bcdbe8d`), no task open |
-| Design | orca_session_id:45518e5c-5a75-43e3-82ed-96650d40f5ce | `claude/design-lead-2` | fresh lead (handoff `ea2eac1`); waits for the owner's yes on Celestia, then judges the kicks |
-| Release | orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae | `claude/release-lead-2` | fresh lead |
+| Fight | orca_session_id:89cba57f-d86f-4a27-baac-6b48d1243251 | `claude/fight-lead-2` | kicks, block, Fire Dome, light in 1.16; critical hits in 1.17 |
+| Interface | orca_session_id:b41847e2-bfb5-47ca-a371-837138d42bd8 | `claude/interface-lead-2` | help book, pinch, no leading a hero in 1.17; playground buttons wait for the pick |
+| Design | orca_session_id:45518e5c-5a75-43e3-82ed-96650d40f5ce | `claude/design-lead-2` | repaints Lin's and Celestia's cards, Nano Banana after the sign-in; Celestia's model waits for a yes |
+| Release | orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae | `claude/release-lead-2` | 1.17 out |
+| Story | orca_session_id:e5c12b98-efe2-4da5-8f1b-c8349dbd76b2 | `claude/story-lead` | story written from the owner's text; waits for their yes |
 
 Workspaces: `C:/Users/hangu/orca/workspaces/HeroGacha/`. Older lead sessions (Orca `194897b1`, `385643b8`, `8fefd2d2`, `461d3576`, and those of the Claude app) are retired: give them nothing.
 
@@ -55,6 +58,25 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- 28 December: "For story i want beatiful word". Story lead: beautiful prose, the facts still only the owner's.
+- 28 December: "Okay. Bypass for those lead, also their word is final as in put in the game and do not change". Caveman off for the story and interface leads; their text goes into the game unasked. This replaces the waiting yes on the story and the before-and-after page for tooltips.
+- 28 December: "Removed added as detail I shall decide. Then again ur wrtien sound like shit. Is this afected by cavemen rule? Check for tooltips lead as well". Story lead: rewrite from the owner's words only, in natural prose, our additions kept apart. Interface lead: check every player text, show before and after first. Rule added to `CLAUDE.md`.
+- 28 December, with a phone screenshot of the pause menu: "Need better menu" (`D:\AnimeArt\HeroGacha\work\ui\pause-menu-2026-12-28.jpg`). Interface lead: drawing with choices first. The picture shows 1.15 running on the owner's phone and fetching 1.18: the first sign of the update route working on the phone.
+- 28 December, the story (the owner's words in full: [Design/story/OWNER.md](Design/story/OWNER.md)), then "1. Yes. Her firre burned down her house, all the village turn their back on her". It is the canon; the earlier world and lores give way. Story lead: written (`Design/story/WORLD.md` on `claude/story-lead`, additions in italic), being shown to the owner.
+- 28 December, new hero and story team: "I gave u the art i pick but u should have re drawn it with common rule ratio yeh"; "Close to lily but with some wording. Ah i think we need a story team lead, create 1, go read story, fantasy, ancenit myth, stuff"; "Also have ui added some interesting background lore for them"; "This is hard job as it blow the life inside the game"; "Pick A for story" (Story tab: on main `ae206b6`, hidden until the text is approved); "Lielle is good. Recommend other name for other 2. World build u study for now, lett me though on it first"; "Keep current name" (**the new hero is Lielle**; Lin and Celestia keep their names).
+- 28 December, card art: "For lin need better flame on hand"; "1. Yes but some thing in middle 2. Yes Note that my flow using old rule, u might qwant to update it" (Lin test right, shading in between; 2K download of this card allowed; Flow projects get the new rule). "Tell designer to report back". Flow is reached through Claude in Chrome; 250 credits. Design lead.
+- 28 December, on the first repainted Lin draft: "Lin art is nice but the lower part clothing not match our model"; "Also keep in mind. All portion for diff char should have same ratio with card so no one feel stand out" (same figure scale on every card). And "Okay use cic then": Flow is reached through Claude in Chrome (`claude -p --chrome`, browser tools only) instead of a sign-in in the Orca tab; one test Lin card first. Design lead.
+- 28 December: "Change game logic. Burn stack reset duratuon when reapply. Burn dot not, but now burn longer to make up for lost dps, each burn now have it own duation. Ui show the longest". Fight lead, texts with the interface lead: stacks restart on reapply; each burn level has its own longer time (found in the simulator so damage stays about as now); the screen shows the longest. Said to the owner: burn no longer piles up without limit, so long fights against one tough enemy do less.
+- 28 December, card art: "Go for it. Also i like this. better / Go for this one, re background rule now will be simple art, bg color following char main theme theme" (picture `D:\AnimeArt\HeroGacha\rapier\draft\rapier2-hush-24.png`, the new hero's card in place of A; shape read as 5:7); "Start fixing other char card art first and sent me approvr"; "I want above art style. Model portion, etc , new ratio as ground rule" (every hero card: that style, proportions and framing, 5:7, simple ground in the theme colour; Lin and Celestia are repainted and shown before the game changes; card art only, not the 3D models). Design lead.
+- 28 December, who paints: "Suprisingly thst model fit my taste more"; "Can slip some to google if they produce good art? I dont want my pc burned to the ground"; "Hmm better to use banana then". Card painting moves to Google Nano Banana with that picture as the style guide, one test card first; no more big local batches. Waits for the owner's Google sign-in in the Orca tab.
+- 28 December: "For main card art can u find out curent game chao zerro nightmore and epic7 their card width height ratio. I feel our ratio is a bit tall idk go pending card task do research on report back". All card work is on hold. Found on fan sites (their copies of the cards, not an official rule): Chaos Zero Nightmare about 3:4 (262x358 prydwen.gg, 384x512 gacha.gg), Epic Seven 5:7 (280x392 gacha.gg), ours 9:16 (1152x2048). Recommended 5:7.
+- 28 December: "A is good. Also the background of 2 prev need to commonlize . The level of detail. Current 3rd is good prev should follow it. Hold up the animated background for now until we have good card first. But then use credit to pratice. Keep above 190 is gud". New hero card A picked (`D:\AnimeArt\HeroGacha\rapier\card\draft-a.png`). Lin and Celestia backgrounds follow its level of detail (drafts in `D:\AnimeArt\HeroGacha\work\card-bg`, rule `Design/CARDS.md` on the design branch); card videos on hold; Flow credits for practice only, balance above 190. Where the card work stands: `Teams/design.md` on `claude/design-lead-2`.
+- 28 December: new hero. "From this. U can check our flow, it lie somewhere, cook a new hero following our model art style. Assasin, 1 rapier / Personality, cunning, always smile but have dark personality, betrayal. Water type / Gen art card first no need to animated. We will animated wehn all is good, but this does not block u from putting it ingame". Design lead: still card first, a clearly adult hero in our proportions (the reference picture is chibi), `D:\AnimeArt\HeroGacha\rapier\ref\owner-ref.jpg`. Nothing of the kit is guessed. Waiting for the owner: name, two basic attacks, skill, ultimate, two passives, what water does, movement, anything special for reactions and look.
+- 28 December: "Create new animated video for 2 animated card hero. Expect same art style. Same base art, expect common rule for the ammount of motion in card, expect some wow effect". Design lead: one common motion rule, then a video each for Lin and Celestia; into the game only after a yes. Then "Allow to use credit until hit 100", "Keep 100 left": Flow credits may be spent until 100 are left, never below.
+- 28 December, help book: "Help left col is really bad. Should be more compact"; "2nd layer detail when click on card should expand and show ful detail. Always 1 main card as main detail tske highlight spot"; "Desc need more detailed exaplination"; (picture of a hero card in Warrior) "No need hero specific like this"; "Each help category should define in same format. Csn put n/a or nothing special on detail dont have"; "Help ui and desc need to go learn from pro. Arknight or chaoszero nightmare or epicsevn 7"; then "A" (layout: words explained beside the card). Interface lead: built on `claude/interface-lead-2`, not run in Unity; ships after the fight lead's work.
+- 28 December: "Remove lead a hero function. Pin zoom in out still missing" (pinch is off in the playground, which is a page). Interface lead.
+- 28 December: "Critchance base set to 15% critdame base set to +100% currnet dâmge" (the assassin keeps 25 %). Fight lead.
+- 28 December: "Counter is counter. Does not neccesarry come from evade or block" (its own group and entry). Interface and fight leads.
 - 28 December: "Lin block posture is same with combat. She should raise hand to block the attack if it is triggered as default block". Fight lead: a visible block when it triggers, lower than the old raised pose removed this morning; guard, walk and run stay.
 - 28 December: "Demo ui is good but then button to select under the tab is extremtly bad. Also pose contain too much". Interface lead: drawing of new buttons and a shorter Pose list first.
 - 28 December: "Fix light source. Fire and holy beam is light source. Them before tint by battle ground color is bad. Plz fix this". Fight lead: fire and holy light keep their own colour on any ground.
@@ -112,6 +134,10 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Waiting for the owner
 
+- Yes or no to the repainted cards of Lin and Celestia, when the design lead has them.
+- Lielle: two basic attacks, skill, ultimate, two passives, what water does, movement, anything else on reactions and look.
+- Playground buttons: A (recommended), B or C, and may Launch stay (`D:\AnimeArt\HeroGacha\interface\pictures\playground-buttons-choices.png`).
+- Attack 2 is punch, low kick, side kick: does the owner want the spinning kick back? Films: `D:\AnimeArt\HeroGacha\work\fight-turn-2026-12-28\films`.
 - The open points are listed under "Next step".
 - Fire effects: the cyclone that waited for a yes was removed with Lin's dome work, so the wish needs a new first effect (fight lead).
 
@@ -128,5 +154,5 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 - The general form of these working rules lies in `E:\Project\agent-workflow`, public: https://github.com/shinigami29499/agent-workflow. **Rules in step with its CHANGELOG.md version 2.0** (`ce554a7`). `gh` is signed in on this PC.
 - Backup of the signing key, the address and `Assets/Moves`: `I:\My Drive\HeroGacha private`, 42 files compared on 27 December. A new PC: `RECOVERY.md`.
 - Uncommitted in the main folder and not ours to commit: `Fight.unity`, `Arena.asset`, two `loop.mp4.meta`, `ProjectSettings`, `Packages` (written by Unity and the owner's AI assistant package), `CLAUDE_GLOBAL.md`, `SESSIONS_HANDOVER.md` (older handover, replaced by this file). `AGENTS.md` is in Git now and only points to these rules; the older agent files with their own process were moved to `D:\AnimeArt\HeroGacha\work\old-agent-files\`.
-- Google Flow of the owner: Lin https://flow.google.com/project/b0e369c4-da02-4686-861a-f22f0532fd7b, Celestia https://flow.google.com/project/c134984d-1c1c-4865-9231-81080d6e3440. 245 credits left; using them needs the owner's yes.
+- Google Flow of the owner: Lin https://flow.google.com/project/b0e369c4-da02-4686-861a-f22f0532fd7b, Celestia https://flow.google.com/project/c134984d-1c1c-4865-9231-81080d6e3440. 245 credits on 27 December; yes given on 28 December: practice only, the balance stays above 190.
 - Do not touch: the old cloudflared service of this PC, existing DNS records, ShinigaCim, the signing key.

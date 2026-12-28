@@ -1,668 +1,820 @@
-The help book. The pattern, the order and the rules stand in Design/WORDS.md, "Help book"; the format at the top of HudHelp.cs.
+The help book. The pattern and the rules stand in Design/WORDS.md, "The help card"; the format at the top of HudHelp.cs.
 
 # first First fight
-> What you do in a fight
+& Where, When | How
 ## The fight | play
-= Heroes move and attack on their own, round after round.
-- [on:Enemies:] stronger every round, a giant every 5th
-- [on:After a round:] heroes still standing [heal:heal] 25% health
-- [on:Fallen:] stay down until a [revive:revive]
-- [on:Lost:] when every hero is down
-! Use skills, ultimates and positions to help.
++ Where: on the battlefield
++ When: every round
+= Heroes move and attack on their own.
+= A giant comes every 5th round.
+= Fallen heroes stay down until a [revive:revive].
+= Lost when every hero is down.
+- Use skills and ultimates.
+- Choose where each hero starts.
+! Watch the red markers on the floor.
 
 ## Your buttons | spark
-= Skill, ultimate, automatic play and speed.
-- [on:Squares:] tap a hero's skill or ultimate to use it
-- [on:Hold:] read a square or a sign, nothing is used
-- [on:AUTO:] heroes use ultimates by themselves
-- [on:x1, x2:] speed of the game
++ Where: lower edge and top
++ When: during a fight
+= A square: a hero's skill or ultimate.
+= AUTO: heroes use ultimates by themselves.
+= x1, x2: speed of the game.
+- Tap a square, AUTO or the speed.
+- Hold a square or a sign to read it.
 ! Turn AUTO off to save an ultimate.
-
-## Lead a hero | stick
-= You can walk one hero yourself.
-- [on:Choose:] tap a face in the row below
-- [on:Walk:] drag in the lower left corner
-- [on:Look around:] drag anywhere else
-! Walk a hero out of danger, or up to an enemy.
 
 ## Team positions | melee
 ^ place:team place:teamback place:column place:card place:positions place:redo
-= You choose the column where each hero starts.
-- [on:Melee:] column 1 or 2, column 1 is in front
-- [on:Ranged and support:] column 2 or 3
-- [on:In a fight:] counts from the next round
-- [on:Restart round:] use the new places at once
-! Open it from the pause menu.
++ Where: pause menu
++ When: from the next round
+= Choose the column each hero starts in.
+= Melee: column 1 or 2, column 1 in front.
+= Ranged and support: column 2 or 3.
+- Open it from the pause menu.
+- Restart round: use the new places at once.
+! Nothing special
 
 # screen Fight screen
-> What you see in a fight
-
+& Where, Touch | Shows
 ## Top line | eye
-= The round, the enemies and your best round.
-- [on:Round:] the large number
-- [on:Enemies:] all that are left in this round
-- [on:Best:] the highest round so far
-- [on:Five dots:] rounds until the giant
++ Where: top edge
++ Touch: Nothing special
+= Where the fight stands.
+- The large number: the round.
+- Enemies left in this round.
+- Best: the highest round so far.
+- Five dots: rounds until the giant.
+! Nothing special
 
 ## Top buttons | pause
-= Menu, automatic play and speed.
 ^ place:pause place:auto place:speed
-- [on:Pause:] open the menu, the fight stands still
-- [on:AUTO:] heroes use ultimates by themselves
-- [on:x1, x2:] speed of the game
-- [on:Orange mark:] a new version is there
++ Where: top edge
++ Touch: tap
+= Menu, automatic play and speed.
+- Pause: the menu, and the fight stands still.
+- AUTO: heroes use ultimates by themselves.
+- x1, x2: speed of the game.
+- Orange mark: a new version is there.
+! Nothing special
 
 ## Hero cards | heroes
-= One card for each hero, along the lower edge.
 ^ place:face place:barrier
-! Tap a face to lead that hero.
-- [on:White edge:] the hero you lead
-- [on:Numbers:] health, and [mana:mana] in blue
-- [on:Red number:] health below 30%
-- [on:DOWN:] fallen
-- [on:Gold bar:] a [barrier:barrier], hold it to read its strength
++ Where: lower edge
++ Touch: tap a face
+= One card for each hero.
+- White edge: the hero the view follows.
+- Health, and [mana:mana] in blue.
+- Red number: health below 30%.
+- DOWN: fallen.
+- Gold bar: a [barrier:barrier], hold to read it.
+! Tap a face to watch that hero.
 
 ## Skill squares | dragon
-= The skill and the ultimate of each hero.
 ^ place:skill place:great
++ Where: hero cards
++ Touch: tap to use, hold to read
+= The skill and the ultimate of each hero.
+- Full picture: ready.
+- Grey with seconds: [wait:waiting time].
+- Filling from below: not enough [mana:mana].
+- Running light: works by itself.
 ! Hold a square to read it, nothing is used.
-- [on:Full picture:] ready
-- [on:Grey with seconds:] [wait:waiting time]
-- [on:Filling from below:] not enough [mana:mana]
-- [on:Running light:] works by itself
 
 ## Health bars | health
-= A thin bar over the head.
-- [on:Green:] heroes, with the number of their card
-- [on:Red:] enemies, with a class sign if they have one
-- [on:No bar:] a plain enemy that is not hurt yet
-- [on:Gold plates:] strength of a Fire Dome
-- [on:Pale strip:] [barrier:barrier] of light
-- [on:White bar with a star:] time of a [stun:stun]
-- [on:Orange part:] health that [burn:burn] will still take
-- [on:Purple part:] health that [poison:poison] will still take
++ Where: over each head
++ Touch: Nothing special
+= A thin bar for health.
+- Green: heroes, with the number of their card.
+- Red: enemies, with a class sign if any.
+- No bar: a plain enemy, not hurt yet.
+- Gold plates: strength of a Fire Dome.
+- Pale strip: [barrier:barrier] of light.
+! Nothing special
+### Marks on the bar
+~ Stun, burn and poison.
+= What is still to come.
+- White bar with a star: time of a [stun:stun].
+- Orange part: health [burn:burn] will take.
+- Purple part: health [poison:poison] will take.
 
 ## Signs | bless
-= What is on a fighter, as small plates.
 ^ place:signs mark:Stun mark:Burn mark:Poison mark:Flame mark:Dome mark:Sanctuary mark:Light mark:Invulnerable mark:Weaken mark:Barrier
++ Where: heads and hero cards
++ Touch: hold on a card
+= What is on a fighter, as small plates.
+- Line below: time left.
+- Gold: stronger. Blue: protected.
+- Red, orange, violet: harm.
+- Sword down: [weaken:weaken].
+- Burn: the level and longest time. Five pieces: [stacks:stacks].
 ! Hold the signs on a card to read one.
-- [on:Line below:] time left
-- [on:Gold:] makes the fighter stronger
-- [on:Blue:] protects
-- [on:Red, orange, violet:] harms
-- [on:Sword down:] [weaken:weaken]
-- [on:Burn:] the number is the level, five pieces are the stacks
 
 ## Numbers and words | power
-= What rises over a head after a hit.
-^ number:Plain number:Critical number:Burn number:Poison number:Holy number:Hurt number:Heal word:Stun word:Burn word:Poison word:Block word:Evaded word:Invulnerable word:Revive word:Interrupted
-- [on:White:] damage to an enemy
-- [on:Large gold:] a [crit:critical hit]
-- [on:Red:] damage to a hero
-- [on:Orange, purple:] [burn:burn] and [poison:poison]
-- [on:Pale gold:] damage by light
-- [on:Green:] [heal:heal]
-- [on:Words:] Stun, Burn, Poison, Block, Evade, Invulnerable, Revive, Interrupt
+^ number:Plain number:Critical number:Burn number:Poison number:Holy number:Hurt number:Heal word:Stun word:Burn word:Poison word:Block word:Deflect word:Evaded word:Invulnerable word:Revive word:Interrupted
++ Where: over heads
++ Touch: Nothing special
+= What a hit did.
+- White: damage to an enemy. Red: to a hero.
+- Large gold: a [crit:critical hit].
+- Orange, purple: [burn:burn] and [poison:poison].
+- Pale gold: light. Green: [heal:heal].
+- Stun, Burn, Poison, Block, Deflect, Evade.
+- Invulnerable, Revive, Interrupt.
 ! Switch numbers or words off in Settings.
 
 ## Floor markers | range
-= The area of a skill, shown before it hits.
 ^ area:Attack area:Danger area:Help
-- [on:Orange:] a skill of your heroes
-- [on:Red:] danger, such as lightning
-- [on:Gold:] help for your heroes
-- [on:Outer rim:] exactly as far as it reaches
-! Walk your hero out of a red area.
++ Where: on the floor
++ Touch: Nothing special
+= The area of a skill, before it hits.
+- Orange: a skill of your heroes.
+- Red: danger, such as lightning.
+- Gold: help for your heroes.
+- Outer rim: exactly as far as it reaches.
+! Nothing special
 
 ## Ultimate banner | storm
-= The eyes of the hero who uses an ultimate.
-- [on:Shows:] the name of the ultimate and of the hero
++ Where: over the fight
++ Touch: Nothing special
+= Shown when a hero uses an [ultimate:ultimate].
+- The name of the ultimate and of the hero.
+! Nothing special
 
 ## Camera | reach
-= The view follows the hero you lead.
-- [on:Look around:] drag over a free part of the fight
-- [on:Comes back:] after a moment, a new round, or a tap on a face
-- [on:Closer, further:] two fingers there, apart or together
-- [on:Size:] stays until you change it or close the app
-- [on:Near normal:] it takes the normal size again
++ Where: the whole fight
++ Touch: drag, two fingers
+= The view follows one hero.
+- Drag over a free part: look around.
+- Two fingers apart or together: closer, further.
+- A tap on a face or a new round: follow again.
+- The size stays until you change it.
+! Nothing special
 
 # rounds Rounds
-> Enemies, giants and the end
-
+& Starts, Ends | After it
 ## Round | again
-= The enemies come as a team, round after round.
-- [on:Enemies:] 6 in round 1, then 2 more each round, up to 40
-- [on:At once:] 8 at most, the others follow
-- [on:Each round:] enemies 12% stronger
-- [on:Every fifth:] a giant
-- [on:After it:] heroes still standing [heal:heal] 25% health and go back to their columns
++ Starts: after the last one
++ Ends: the last enemy falls
+= 6 enemies in round 1, 2 more each round.
+= 40 at most, 8 at once.
+= Each round: enemies 12% stronger.
+= Every 5th round: a giant.
+- Heroes still standing [heal:heal] 25% health.
+- They go back to their columns.
+! Nothing special
 
 ## Defeat | skull
-= The fight ends when every hero is down.
 ^ place:again
-- [on:Shows:] the round you reached and your best
-- [on:Fight again:] start from round 1
++ Starts: every hero is down
++ Ends: Fight again
+= The fight is lost.
+= Shows the round you reached and your best.
+- Fight again: start from round 1.
+! Nothing special
 
 # classes Classes
-> Who is on the field
+& Range, Hits first, Moves | Has
 ## Warrior | warrior
 ^ job:Warrior
-= Fights up close and protects those who fight from afar.
-- [on:Has:] a default [block:block], see Defense
-- [on:Attacks first:] whoever is on a ranged ally, then the nearest
-- [on:Assassins:] within [n:@guards m] count [n:@nearer m] nearer
++ Range: melee
++ Hits first: who is on a ranged ally
++ Moves: runs, dashes
+= Fights up close and protects the others.
+= Then the nearest enemy.
+= Assassins within [n:@guards m] count [n:@nearer m] nearer.
+- A default [block:block], see Defense.
 ! Keep a warrior near your support.
-### Lin
-- [on:Own:] gets faster and stronger with every hit
 
 ## Support | support
 ^ job:Healer
-= Fights from afar, keeps the team alive and protected.
-- [on:Attacks:] the nearest enemy
-- [on:Forced close:] only weak blows, 33% of the damage
++ Range: long
++ Hits first: the nearest
++ Moves: walks
+= Fights from afar, keeps the team alive.
+= Forced close: weak blows, 33% damage.
+- [heal:Heal], protect, [cleanse:cleanse] and [revive:revive].
 ! Get an enemy off your support quickly.
-### Celestia
-- [on:Own:] [heal:heal], protect, [cleanse:cleanse] and [revive:revive]
 
 ## Assassin | assassin
 ^ job:Assassin
-= An enemy that goes for your ranged and support heroes.
-- [on:Attacks first:] long range, then med range, then melee
-- [on:Among them:] the least health
-- [on:Knights:] only when nobody else is left
-- [on:From:] round 3
++ Range: melee
++ Hits first: long, then med, then melee
++ Moves: runs, dashes
+= Goes for your ranged and support heroes.
+= Among them: the least health.
+= Knights only when nobody else is left.
+= Comes from round 3.
+- [safe:Invulnerable] during its dash.
 ! Keep a warrior close to stop its dash.
 
 ## Thrower | ranger
 ^ job:Ranger
-= An enemy that throws stars from afar.
-- [on:Attacks first:] assassins, then the least health
-- [on:From:] round 2
-! Walk Lin up to it.
++ Range: from afar
++ Hits first: assassins, then least health
++ Moves: runs
+= An enemy that throws stars.
+= Comes from round 2.
+- Nothing special
+! Nothing special
 
 ## Enemy knight | knight
 ^ job:Knight
-= An enemy that stands in front and lasts longer.
-- [on:Has:] a default [block:block], see Defense
-- [on:Attacks:] the nearest enemy
-- [on:From:] round 3
-- [on:Ranged heroes:] must shoot it while nobody else fights it
-! Put a warrior on it, then your support is free.
++ Range: melee
++ Hits first: the nearest
++ Moves: runs
+= Stands in front and lasts longer.
+= Comes from round 3.
+= Shoot it while nobody else fights it.
+- A default [block:block], see Defense.
+! Put a warrior on it, your support is free.
 
 ## Giant | skull
-= A huge enemy with 6 times the health.
-- [on:Comes:] every 5th round
-- [on:Its blows:] heavy, they [down:knock down]
-- [on:Defense:] [n:-@foedefense%] from every hit, as knights
-- [on:Never:] falls to a knockdown, never uses [block:block]
-- [on:Can:] be hit by a [stun:stun]
++ Range: melee
++ Hits first: Nothing special
++ Moves: Nothing special
+= 6 times the health. Every 5th round.
+= Heavy blows that [down:knock down].
+= [n:-@foedefense%] from every hit, as knights.
+- Never knocked down, never uses [block:block].
+- Can be hit by a [stun:stun].
 ! Save ultimates for it.
 
 # stats Hero numbers
-> Health, attack and more
-
+& Used for | Changed by
 ## Health | health
++ Used for: staying up
 = A hero with no health falls.
-### Lin | Warrior
-- [on:Health:] [n:@health]
-### Celestia | Healer
-- [on:Health:] [n:@health]
+- [heal:Heal] gives it back.
+! Nothing special
+### Warrior | Warrior
+~ [n:@health] health.
+= [n:@health] health.
+### Support | Healer
+~ [n:@health] health.
+= [n:@health] health.
 
 ## Attack | power
++ Used for: basic attacks
 = The damage of basic attacks.
-### Lin | Warrior
-- [on:Each blow:] [n:@blowleast] to [n:@blowmost]
-### Celestia | Healer
-- [on:Each shot:] [n:@shot]
+- [more:More damage] raises it.
+- [weaken:Weaken] lowers it.
+! Nothing special
+### Warrior | Warrior
+~ [n:@blowleast] to [n:@blowmost] each blow.
+= [n:@blowleast] to [n:@blowmost] damage each blow.
+### Support | Healer
+~ [n:@shot] each shot.
+= [n:@shot] damage each shot.
 
 ## Attack speed | fangs
++ Used for: attacks each second
 = How fast attacks follow each other.
-### Lin | Warrior
-- [on:Each second:] [n:@persec] attacks
-### Celestia | Healer
-- [on:Each second:] [n:@persec] attacks
+- [speed:Attack speed] effects.
+! Nothing special
+### Warrior | Warrior
+~ [n:@persec] attacks each second.
+= [n:@persec] attacks each second.
+### Support | Healer
+~ [n:@persec] attacks each second.
+= [n:@persec] attacks each second.
 
 ## Defense | guard
-= The part of every hit that never arrives.
-- [on:Not for:] [burn:burn] and [poison:poison]
-### Lin | Warrior
-- [on:Stops:] [n:@guard%] of a hit
-### Celestia | Healer
-- [on:Stops:] nothing
++ Used for: every hit taken
+= The part of a hit that never arrives.
+= Not for [burn:burn] and [poison:poison].
+- Nothing special
+! Nothing special
+### Warrior | Warrior
+~ [n:@guard%] of a hit.
+= Stops [n:@guard%] of a hit.
+### Support | Healer
+~ Stops nothing.
+= Stops nothing of a hit.
 
 ## Critical hit | hunt
++ Used for: more damage
 = A hit that does more damage.
-- [on:Never:] [burn:burn] and [poison:poison]
-### Lin | Warrior
-- [on:Chance:] [n:@often%]
-- [on:Damage:] [n:@times] times
-### Celestia | Healer
-- [on:Chance:] [n:@often%]
-- [on:Damage:] [n:@times] times
+= Never [burn:burn] or [poison:poison].
+- A hit on a [point:weak point] is always critical.
+! Nothing special
+### Warrior | Warrior
+~ [n:@often%] chance.
+= [n:@often%] chance, [n:@times] times the damage.
+### Support | Healer
+~ [n:@often%] chance.
+= [n:@often%] chance, [n:@times] times the damage.
 
 ## Mana | spark
-= Fills the [ultimate:ultimate].
-- [on:Fills:] over time, and faster with every hit
-### Lin | Warrior
-- [on:Without hits:] full after [n:@charge s]
-### Celestia | Healer
-- [on:Without hits:] full after [n:@charge s]
++ Used for: the [ultimate:ultimate]
+= Fills over time and with every hit.
+- Nothing special
+! Nothing special
+### Warrior | Warrior
+~ Full after [n:@charge s].
+= Without hits: full after [n:@charge s].
+### Support | Healer
+~ Full after [n:@charge s].
+= Without hits: full after [n:@charge s].
 
 # actions Actions
-> Attacks, skills and casts
+& Use, Wait | Stopped by
 ## Basic attack | fist
-= Used on its own, again and again.
-- [on:Costs:] nothing
-- [on:On hit:] fills [mana:mana]
-### Melee: Lin
-- [on:Blows:] punches and kicks, up close
-### Range: Celestia
-- [on:Shot:] light from afar
-- [on:Forced close:] a weak push with the staff, 33% of the damage
++ Use: by itself
++ Wait: none
+= Used again and again.
+= On hit: fills [mana:mana].
+= Melee: blows. Ranged: shots.
+- [stun:Stun], [down:knockdown], [mini:mini stun].
+! Nothing special
 
 ## Skill | dragon
-= A strong move with a [wait:waiting time].
-- [on:Use:] tap it, or it starts by itself
++ Use: tap the square
++ Wait: by skill
+= Each hero's own move.
+= Round square: starts by itself.
+- [stun:Stun].
+- The hero is down.
 ! Hold a square to read it, nothing is used.
-### Lin: Fire Dome
-% Warrior 1
-### Celestia: Sanctuary
-% Healer 1
 
 ## Ultimate | storm
++ Use: tap the square, or AUTO
++ Wait: full [mana:mana]
 = The strongest skill. Uses all [mana:mana].
-- [on:Mana:] fills over time and with every hit
-- [on:While used:] [safe:invulnerable]
+= [safe:Invulnerable] while used.
+- [stun:Stun].
+- The hero is down.
 ! Keep it for a crowd or a giant.
-### Lin: Dragon Flame
-% Warrior 3
-### Celestia: Return to Light
-% Healer 3
-
-## Passive | inner
-= Always active. No button, no [mana:mana].
-### Lin: Rising Flame
-% Warrior 0
-### Lin: Ember Step
-% Warrior 2
-### Lin: Last Ember
-% Warrior 4
-### Celestia: Third Light
-% Healer 0
-### Celestia: Unbroken Vow
-% Healer 2
-### Celestia: Gentle Flame
-% Healer 4
-
-## Healing cast | healer
-= [heal:Heal] gives lost health back.
-- [on:Who:] Celestia can [heal:heal] the team, Lin only herself
-! Keep Celestia alive, only she can [revive:revive].
-### Celestia
-- [on:Third Light:] every 3rd attack, the ally with the [weak:lowest health]
-- [on:Return to Light:] [revive:revive], or [heal:heal] and shield
-### Lin
-- [on:Fire Dome:] [heal:heal] herself on break
-- [on:Last Ember:] [leech:life steal] at low health
-
-## Buff cast | song
-= A cast that makes heroes safer for a while.
-### Celestia: Sanctuary
-- [on:Gives:] [less:less damage taken] to her and one ally
-### Celestia: Return to Light
-- [on:Gives:] a [barrier:barrier] and healing
 
 # defense Defense
-> Stopping and avoiding hits
+& Who, Chance, Side | Fails when
 ## Block | guard
-= [block:Block] a hit and take no damage.
-- [on:Who:] warriors and knights, heroes and enemies
-- [on:Only:] hits from inside the front angle
-- [on:During a stun:] not possible
-- [on:Stance:] a knight raises the shield in melee or against a shot, kept [n:@lingers s] after
-- [on:Any side:] [barrier:barrier] and [safe:invulnerable]
-### Lin | Warrior
-- [on:Chance:] [n:@block%]
-- [on:Angle:] [n:@angle] degrees
-- [on:Fire Dome:] stops every hit from any side, even during a [stun:stun]
-### Enemy warriors | Warrior
-- [on:Who:] also enemies without a class sign
-- [on:Chance:] [n:@classblock%], light blows only
-- [on:Angle:] [n:@angle] degrees
++ Who: Warrior, Knight
++ Chance: by class
++ Side: front
+= Take no damage from one hit.
+= [barrier:Barrier]: stops hits from any side.
+- The hit comes from behind.
+- The fighter is under [stun:stun].
+! Nothing special
+### Warrior | Warrior
+~ [n:@block%] chance, [n:@angle] degrees.
++ Who: Warrior
++ Chance: [n:@block%]
++ Side: front, [n:@angle] degrees
+= Take no damage from one hit.
+### Enemy warrior | Warrior
+~ Light blows only.
++ Who: enemy warriors
++ Chance: [n:@classblock%]
++ Side: front, [n:@angle] degrees
+= Take no damage from one light blow.
+= Also enemies without a class sign.
 ### Enemy knight | Knight
-- [on:Chance:] [n:@block%], light blows only
-- [on:Angle:] [n:@angle] degrees
+~ Light blows only.
++ Who: enemy knight
++ Chance: [n:@block%]
++ Side: front, [n:@angle] degrees
+= Take no damage from one light blow.
 
 ## Evade | vanish
-= [evade:Evade] a hit and take no damage.
-- [on:During a stun:] not possible
-### Lin
-- [on:Chance:] [n:@evade%]
-- [on:How:] steps aside, sometimes behind the attacker
-- [on:Side:] any, the front angle is only for blocks
++ Who: Warrior, Assassin
++ Chance: by class
++ Side: any
+= Take no damage from one hit.
+- The fighter is under [stun:stun].
+! Nothing special
+### Warrior | Warrior
+~ [n:@evade%] chance.
++ Who: Warrior
++ Chance: [n:@evade%]
+= Take no damage from one hit.
+= Sometimes ends behind the attacker.
+### Assassin | Assassin
+~ [n:@evade%] chance.
++ Who: Assassin
++ Chance: [n:@evade%]
+= Take no damage from one hit.
 
 ## Counter | fist
-= Striking back after a block or an evade.
-### Lin
-- [on:After a block:] [n:@punch damage] to all in front
-- [on:After an evade:] [n:@point damage] to a [point:weak point]
-- [on:Rest:] [n:@counterrest s] after one that reached an enemy
++ Who: Warrior
++ Chance: Nothing special
++ Side: Nothing special
+= A strike back.
+= Works by itself.
+= Each rests [n:@counterrest s] after one that reaches.
+- The thrower of a shot is out of reach.
+! Nothing special
+### Strike all in front | Warrior
+~ After a block.
+= After a [block:block]: strike all in front.
+### Strike a weak point | Warrior
+~ After an evade.
+= After an [evade:evade]: strike a [point:weak point].
 
 ## Shots | arrow
-= Stars thrown from afar can be stopped too.
-- [on:Counter:] only if the thrower is within reach
-! Walk Lin up to the thrower.
-### Lin
-- [on:Block or evade:] as against a blow
-- [on:Fire Dome:] sends the star back
++ Who: everyone
++ Chance: as against a blow
++ Side: as against a blow
+= Stars thrown from afar can be stopped.
+= [block:Block], [evade:evade] or [deflect:deflect] them.
+- The fighter is under [stun:stun].
+! Nothing special
+
+## Deflect | again
++ Who: Warrior in a dome
++ Chance: always
++ Side: any
+= Send a shot back to the thrower.
+= Shots only, not blows.
+= The dome still takes the damage.
+- Nothing special
+! Nothing special
 
 ## Immune | lock
-= Not affected by the named effect.
-- [on:Note:] an immune fighter still takes damage
-- [on:Dragon Flame:] cannot throw or stun the immune, the damage is the same
-### Lin: Fire Dome
-- [on:Immune to:] [push:push back], [down:knockdown], [stun:stun]
-### Celestia: Sanctuary
-- [on:Immune to:] [push:push back], [down:knockdown]
-- [on:Not to:] [stun:stun]
++ Who: by skill
++ Chance: always
++ Side: any
+= Unaffected by the named effect.
+= Damage still counts.
+= The skill text names what is kept out.
+- The effect is not named.
+! Nothing special
 
 ## Invulnerable | wall
++ Who: by skill
++ Chance: always
++ Side: any
 = Cannot be damaged.
-- [on:Ultimates:] while a hero uses one
+= While a hero uses an [ultimate:ultimate].
+= While an assassin dashes.
+- Nothing special
 ! Use an ultimate to sit out a heavy hit.
-### Celestia
-- [on:Unbroken Vow:] [n:@vowsafe s] at [n:@vowfirst%] and [n:@vowsecond%] health
 
 # movement Movement
-> How fighters get there
+& Who, Starts, Speed | Stopped by
 ## Walk | step
-= Slow steps, one foot always on the floor.
-- [on:Who:] only the support class walks
-### Support
-- [on:Speed:] [n:@walkfast m/s], in combat [n:@walkmed m/s]
-- [on:Never:] runs
++ Who: Support
++ Starts: by itself
++ Speed: [n:@walkfast m/s]
+= Slow steps to a target. Never runs.
+= In combat: [n:@walkmed m/s].
+- [stun:Stun], [down:knockdown].
+! Nothing special
 
 ## Run | speed
-= The usual way to get to a target.
-- [on:In combat:] slower
-### Warrior
-- [on:Speed:] [n:@runmed m/s], in combat [n:@runlow m/s]
-### Assassin
-- [on:Speed:] [n:@runfast m/s], in combat [n:@runmed m/s]
-### Lin
-- [on:Own:] runs with her head low
++ Who: all but Support
++ Starts: by itself
++ Speed: by class
+= Run to the target.
+= Slower in combat.
+- [stun:Stun], [down:knockdown].
+! Nothing special
+### Warrior | Warrior
+~ [n:@runmed m/s].
++ Who: Warrior
++ Speed: [n:@runmed m/s]
+= Run to the target.
+= In combat: [n:@runlow m/s].
+### Assassin | Assassin
+~ [n:@runfast m/s].
++ Who: Assassin
++ Speed: [n:@runfast m/s]
+= Run to the target.
+= In combat: [n:@runmed m/s].
 
 ## Dash | storm
-= A very fast movement to a target.
-- [on:Speed:] [n:@dash m/s], faster than any run
-- [on:Use:] happens by itself
-### Warrior
-- [on:When:] out of combat, target [n:@binds] to [n:@seeks m] away
-- [on:Again:] each time it goes back into combat
-- [on:Also:] steps into an assassin's dash
-### Assassin
-- [on:When:] out of combat, target over [n:@binds m] away
-- [on:Safe:] [safe:invulnerable] on the way
-- [on:Arrival:] [mini:mini stun], around to the back, strikes
-- [on:First hit:] [crit:critical] within [n:@sure s]
-- [on:Again:] each time it goes back into combat
++ Who: Warrior, Assassin
++ Starts: by itself
++ Speed: [n:@dash m/s]
+= Rush to the target.
+= Out of combat only.
+= Target over [n:@binds m] away.
+- A warrior's dash into an assassin's: [mini:mini stun], [push:push back].
 ! Keep a warrior near your support.
-### Lin
-- [on:As the warrior:] but she flies in with a knee
-- [on:Hit:] [n:@knee damage] as she arrives
-- [on:Also:] ends a long run of hers
+### Warrior | Warrior
+~ Up to [n:@seeks m]. Stops an assassin's dash.
++ Who: Warrior
+= Target [n:@binds] to [n:@seeks m] away.
+= Steps into an assassin's dash.
+- [stun:Stun], [down:knockdown].
+### Assassin | Assassin
+~ [safe:Invulnerable] on the way.
++ Who: Assassin
+= [safe:Invulnerable] on the way.
+= Arrival: [mini:mini stun], then behind the target.
+= First hit: [crit:critical] within [n:@sure s].
 
 ## Teleport | vanish
++ Who: Nothing special
++ Starts: Nothing special
++ Speed: Nothing special
 = Not in the game yet.
+- Nothing special
+! Nothing special
 
 # status Status
-> What stays on a fighter
+& Lasts, Again after, From | Removed by
 ## Stun | light
-= Unable to act.
-- [on:Lasts:] [n:@held s]
-- [on:From:] skills, and lightning in a thunderstorm
-- [on:A second one:] does not make it longer
-- [on:After it:] no new [stun:stun] for [n:@breath s]
-! Use Sanctuary to free a hero from a stun.
-### Lin: Dragon Flame
-- [on:Also stun:] in the [n:@breath s] after a stun
-- [on:No stun:] whoever is [immune:immune] to [stun:stun]
++ Lasts: [n:@held s]
++ Again after: [n:@breath s]
++ From: skills, lightning
+= Unable to move, attack, [block:block] or [evade:evade].
+= A second stun adds no time.
+= Some ultimates stun again at once.
+- [cleanse:Cleanse].
+- No stun at all: [immune:immune], [safe:invulnerable].
+! Cleanse a stunned ally first.
 
 ## Burn | burn
-= Fire that hurts every second.
-- [on:Stacks:] every [n:@burnstep] [stacks:stacks] become 1 level
-- [on:New burn:] restarts the time
-- [on:Not reduced by:] [less:less damage taken]
-### Lin
-- [on:Each level:] [n:@flame damage/sec] for [n:@burnlasts s]
-- [on:Two of her:] each one's burn counts on its own
-! Keep Lin on one enemy to build levels.
++ Lasts: [n:@burnlasts s]
++ Again after: at once
++ From: skills
+= 1 level: [n:@flame damage/sec] for [n:@burnlasts s].
+= Every [n:@burnstep] [stacks:stacks] become 1 level.
+= New burn restarts the time of stacks, not of levels.
+= Not lowered by [less:less damage taken].
+- [cleanse:Cleanse].
+! Keep one enemy under attack to build levels.
 
 ## Poison | skull
-= Takes damage every second.
-- [on:In fights:] not in the game yet
++ Lasts: Nothing special
++ Again after: Nothing special
++ From: Nothing special
+= Take damage every second.
+= Not in fights yet.
+- [cleanse:Cleanse].
+! Nothing special
 
 ## Weaken | power
-= The enemy deals less damage.
-- [on:Again:] restarts the time, never adds up
-### Celestia
-- [on:From:] every attack of hers
-- [on:Does:] [n:-@weakencut%] damage dealt for [n:@weakentime s]
++ Lasts: [n:@weakentime s]
++ Again after: at once
++ From: skills
+= [n:-@weakencut%] damage dealt.
+= Again restarts the time, never adds up.
+- [cleanse:Cleanse].
+! Nothing special
 
 ## Cleanse | bless
-= Takes bad states off a hero.
-- [on:If down:] gets up without waiting out the [stun:stun]
-! Time Sanctuary to free a hero from a stun.
-### Celestia
-- [on:Sanctuary:] both covered, when it opens
-- [on:Unbroken Vow:] herself
-- [on:Return to Light:] the ally with the [weak:lowest health], if nobody is down
-
-## Buffs | rebirth
-= Good states that make a fighter stronger.
-### Lin
-- [on:Rising Flame:] [stacks:stacks], [speed:attack speed] and [more:damage]
-- [on:Last Ember:] [more:damage] and [leech:life steal] at low health
++ Lasts: at once
++ Again after: Nothing special
++ From: skills
+= Remove [burn:burn], [poison:poison], [stun:stun], [weaken:weaken].
+= A stunned hero who is down gets up.
+- Nothing special
+! Time a cleanse to free a hero from a stun.
 
 ## Shields | dome
-= Protection that takes damage for a fighter.
-! Use Sanctuary when enemies crowd your support.
-### Barrier
-- [on:Takes:] damage until it is used up
-- [on:Fire Dome:] [n:@barrier] strength, [n:@dometime s]
-- [on:Return to Light:] [n:@lightbarrier%] health, [n:@lightveil s]
-### Less damage taken
-- [on:Lin:] [n:-@lindefense%] from hits by her defense, more with Last Ember
-- [on:Sanctuary:] [n:-@shelterguard%] for those it covers
++ Lasts: by skill
++ Again after: Nothing special
++ From: skills
+= Protection that takes damage.
+= [barrier:Barrier]: until it is used up.
+= [less:Less damage taken]: part of every hit.
+- A barrier: enough damage.
+! Shield your support when enemies crowd it.
 
 # reactions Reactions
-> What a hit does to a body
+& From, How far | Stopped by
 ## Light hit | stick
++ From: most single blows
++ How far: Nothing special
 = The body jerks, nothing is broken off.
-- [on:From:] most single blows
-- [on:By hand:] the feet stop for a moment
+= A blow by hand stops the feet for a moment.
+- Nothing special
+! Nothing special
 
 ## Mini stun | hunt
-= The current action is interrupted.
-- [on:Lasts:] [n:@ministun s]
-- [on:From:] a strong blow, or several quick ones
-- [on:Also:] a stopped dash, an assassin arriving
++ From: strong or quick blows
++ How far: Nothing special
+= Interrupt the current action for [n:@ministun s].
+= Also a stopped dash, an assassin arriving.
+- [safe:Invulnerable].
+! Nothing special
 
 ## Push back | leap
 ^ reaction:Push reaction:Throw
-= Moved back, still standing.
-- [on:From:] blows, the Fire Dome, a stopped dash
-- [on:With a knockdown:] heavy blows, Sanctuary, Unbroken Vow, Dragon Flame
-! Use Sanctuary to hold heroes in place.
++ From: blows, domes, a stopped dash
++ How far: Nothing special
+= Move back, still standing.
+= Heavy blows also [down:knock down].
+- [immune:Immune], [safe:invulnerable].
+! Immunity keeps heroes in place.
 
 ## Knockdown | taunt
 ^ reaction:Slam reaction:Throw
-= Thrown to the ground, unable to act until up again.
-- [on:From:] heavy blows, lightning, Sanctuary, Unbroken Vow, Dragon Flame
-- [on:While down:] still takes damage, blows do not move it
-- [on:With a stun:] stays down until the [stun:stun] ends
-- [on:After it:] plain blows cannot knock down for a moment
-- [on:Giants:] stay standing
-! Use Sanctuary to keep heroes on their feet.
++ From: heavy blows, lightning, skills
++ How far: to the ground
+= Unable to act until up again.
+= While down: takes damage, blows do not move.
+= With a [stun:stun]: down until the stun ends.
+= After it: plain blows cannot knock down.
+- [immune:Immune], [safe:invulnerable].
+- Giants stay standing.
+! Immunity keeps heroes on their feet.
 
 ## Drag and launch | again
 ^ reaction:Pull reaction:Launch
-= Not in fights yet, only on the playground.
++ From: the playground only
++ How far: Nothing special
+= Drag: pulled to one point.
+= Launch: thrown up.
+= Not in fights yet.
+- [immune:Immune] to [cc:crowd control].
+! Nothing special
 
 ## Two immunities | lock
++ From: skills
++ How far: Nothing special
 = One against being moved, one against [stun:stun].
-- [on:Both in one hit:] the part not kept out still happens
-- [on:Invulnerable:] keeps out both, and damage
+= Both in one hit: the other part still happens.
+- [safe:Invulnerable] keeps out both, and damage.
+! Nothing special
 
 # states States
-> What a fighter is doing
+& Starts, Ends | Changes
 ## In combat | melee
++ Starts: a lock, or enemy in range
++ Ends: no lock, nobody in range
 = Fighting, so moving more slowly.
-- [on:Melee:] locking somebody, or locked
-- [on:Ranged, support:] an enemy within range, or locked
-- [on:Out of it:] everybody moves faster
+= Melee: locking somebody, or locked.
+= Ranged, support: an enemy in range, or locked.
+- Out of combat: everybody moves faster.
+! Nothing special
 
 ## Threat | supporter
-= The higher it is, the sooner a fighter is chosen.
-- [on:In a lock:] the highest threat is the target
-- [on:Equal choice:] the higher threat first
-- [on:Raised:] up to [n:@mostraised] more, only for a while
-- [on:Raised one:] before its own class, never before a higher one
-- [on:Now:] no skill raises it, only the playground shows it
-### Lin | Warrior
-- [on:Threat:] [n:@threat]
-### Celestia | Healer
-- [on:Threat:] [n:@threat]
-### Enemy knight | Knight
-- [on:Threat:] [n:@threat], the highest
-### Assassin | Assassin
-- [on:Threat:] [n:@threat]
-### Thrower | Ranger
-- [on:Threat:] [n:@threat]
++ Starts: Nothing special
++ Ends: Nothing special
+= Higher threat is chosen sooner.
+= In a lock: the highest threat is the target.
+= Equal choice: the higher threat first.
+- Raised up to [n:@mostraised] more, for a while.
+- Raised: before its own class, never a higher one.
+- No skill raises it yet.
+! Nothing special
+### By class
+~ Highest: the enemy knight.
+= Knight| Enemy knight [n:@threat]
+= Warrior| Warrior [n:@threat]
+= Assassin| Assassin [n:@threat]
+= Ranger| Thrower [n:@threat]
+= Healer| Support [n:@threat]
+- Nothing special
 
 ## Search range | mage
-= A fighter chooses its target inside this distance.
-- [on:Searches:] only out of combat
-- [on:Nobody inside:] the nearest enemy
-- [on:Ranged, support:] in combat keep a target inside it
-### Lin | Warrior
-- [on:Range:] [n:@search m]
-### Celestia | Healer
-- [on:Range:] [n:@search m]
-### Enemy knight | Knight
-- [on:Range:] [n:@search m]
-### Assassin
-- [on:Range:] no limit
-### Thrower | Ranger
-- [on:Range:] [n:@search m]
++ Starts: out of combat
++ Ends: in combat
+= Choose the target inside this distance.
+= Nobody inside: the nearest enemy.
+- Ranged, support: keep a target inside it.
+! Nothing special
+### By class
+~ Assassin: no limit.
+= Warrior| Warrior [n:@search m]
+= Healer| Support [n:@search m]
+= Knight| Enemy knight [n:@search m]
+= Assassin| Assassin: no limit
+= Ranger| Thrower [n:@search m]
+- Nothing special
 
 ## Target | range
++ Starts: when a fight begins
++ Ends: a clearly better one
 = The one enemy a fighter goes for.
-- [on:Knight in search range:] comes first, except for assassins
-- [on:Then:] the rule of the class, see Classes
-- [on:Stays:] until another one is clearly better
+= A knight in search range comes first.
+= Then the rule of the class, see Classes.
+- Assassins do not put knights first.
+! Nothing special
 
 ## Lock | reach
++ Starts: within [n:@binds m]
++ Ends: over [n:@loses m] away
 = A melee fighter holds its target up close.
-- [on:Begins:] within [n:@binds m]
-- [on:Ends:] the target falls, changes, or is over [n:@loses m] away
-- [on:Many:] can lock the same fighter
+= Many can lock the same fighter.
+- The target falls or changes.
+! Nothing special
 
 ## Locked | lock
++ Starts: an enemy locks on
++ Ends: Nothing special
 = Held by an enemy up close.
-- [on:Then:] the highest threat in the lock is the target
-- [on:Ranged:] forced close, only weak blows by hand
+= The highest threat in the lock is the target.
+= Ranged: only weak blows by hand.
+- Nothing special
+! Nothing special
 
 ## Duel | taunt
-= A warrior and an assassin fight only each other.
-- [on:Begins:] a warrior stops the dash
-- [on:Assassin:] [mini:mini stun], [push:push back]
++ Starts: a warrior stops a dash
++ Ends: Nothing special
+= Warrior and assassin fight only each other.
+= The assassin: [mini:mini stun], [push:push back].
+- Nothing special
+! Nothing special
 
 # poses Poses
-> What you see between blows
+& When | Seen
 ## Victory | heroes
-= Heroes cheer when the last enemy of a round falls.
-- [on:Enemies:] cheer over a fallen hero
++ When: last enemy of a round falls
+= Heroes cheer.
+- Enemies cheer over a fallen hero.
+! Nothing special
 
 ## Down | hammer
-= Lying or getting up after a [down:knockdown].
-- [on:Can be hit:] yes
++ When: after a [down:knockdown]
+= Lying or getting up.
+= Can be hit.
+- Lying, then getting up.
+! Nothing special
 
 ## Fallen | skull
-= No health left.
-- [on:Can be hit:] no
-- [on:Back:] only by [revive:revive]
++ When: no health left
+= Cannot be hit.
+= Back only by [revive:revive].
+- Stays down.
+! Nothing special
 
 ## Resting | aura
-= Relaxed while no enemy is near.
++ When: no enemy near
+= Relaxed.
+- Nothing special
+! Nothing special
 
 # menus Menus
-> Pause, heroes, playground, updates
-
+& Where | You can
 ## Pause menu | pause
-= The fight stands still while it is open.
 ^ place:resume place:restart
-- [on:Resume:] go on with the fight
-- [on:Start again:] a new fight from round 1
-- [on:Round, Best:] where you are and the highest so far
++ Where: the pause button
+= The fight stands still while it is open.
+- Resume: go on with the fight.
+- Start again: a new fight from round 1.
+- See your round and your best.
+! Nothing special
 
 ## Settings | auto
-= Frame rate, screen and what the fight shows.
 ^ place:settings place:settingsarea place:setback place:setbackarea place:fps place:numbers place:words place:shake place:keepon
-! Open it from the pause menu.
-- [on:Frame rate:] a higher one is smoother and uses more battery
-- [on:30, 60:] on every phone
-- [on:90, 120:] only where the screen can do it
-- [on:Damage numbers:] the numbers over heads
-- [on:Status words:] the words over heads
-- [on:Screen shake:] the shake of the view on heavy hits
-- [on:Keep screen on:] no dark screen while the game is open
++ Where: pause menu
+= Frame rate, screen and what the fight shows.
+- Frame rate: higher is smoother, more battery.
+- 30, 60 on every phone. 90, 120 if it can.
+- Damage numbers: the numbers over heads.
+- Status words: the words over heads.
+- Screen shake: on heavy hits.
+- Keep screen on: no dark screen in the game.
+! Nothing special
 
 ## Weather | light
-= Evening, rain, thunder, snow or night.
 ^ place:weather weather:Evening weather:Rain weather:Thunder weather:Snow weather:Night
-- [on:Changes the fight:] only thunder, the others are looks
-! Walk out of the red circle before the lightning falls.
++ Where: pause menu
+= Evening, rain, thunder, snow or night.
+= Only thunder changes the fight.
+- Tap one.
+! Nothing special
 ### Thunder
-- [on:Lightning:] near the hero you lead, a red circle warns
-- [on:Hits:] everyone within [n:@bolt m], heroes and enemies
-- [on:Does:] 28% of full health, [down:knock down] and [stun:stun] for [n:@held s]
-- [on:Fire Dome:] takes the hit
-- [on:Sanctuary:] less damage, no knockdown
+~ Lightning strikes.
+= Near the watched hero, a red circle warns.
+= Hits all within [n:@bolt m], heroes and enemies.
+= 28% of full health, [down:knockdown], [stun:stun].
+- A dome takes the hit.
+- [immune:Immune] to knockdown: stays standing.
 
 ## Heroes | warrior
-= Every hero, and all numbers and skills of one.
-^ place:heroes place:hero place:class place:to
-- [on:Open:] pause menu, Heroes, then a card
-- [on:Top:] the numbers of the hero
-- [on:Coloured words:] hold one to read it
-- [on:Another hero:] swipe the large card, or tap a small face
+^ place:heroes place:hero place:class place:to place:herotab place:herotabarea
++ Where: pause menu
+= Every hero, with all numbers and skills.
+- Tap a card for one hero.
+- Hold a coloured word to read it.
+- Swipe the large card for another hero.
+! Nothing special
 
 ## Playground | fist
-= Try a hero against dummies, nothing counts.
 ^ place:playground place:playback place:playpanel place:playbody place:playbackarea place:play place:act place:tab place:playslow place:playalone place:playreset play:Skills play:Actions play:Defense play:Movement play:Poses play:Dummies
-- [on:Open:] pause menu, Playground
-- [on:Top:] choose the hero and the dummies
-- [on:Skills:] tap one, then once or over and over
-- [on:List:] push it up or down to see all
++ Where: pause menu
+= Try a hero against dummies.
+= Nothing there counts.
+- Top: choose the hero and the dummies.
+- Skills: tap one, then once or over and over.
+- The list: push it up or down.
+! Nothing special
 ### Tabs
-- [on:Actions:] basic attacks and casts
-- [on:Defense:] [block:block], [evade:evade] and counters
-- [on:Movement:] walk, run and dash
-- [on:Poses:] hits, reactions and states
-- [on:Threat:] last in Poses, Lin turns to raised threat
-### Dummies, at the top
-- [on:1, 3, 8:] number of dummies
-- [on:Stand still, Fight back:] what the dummies do
+~ Actions, Defense, Movement, Poses.
+= Actions: basic attacks and casts.
+= Defense: [block:block], [evade:evade] and counters.
+= Movement: walk, run and dash.
+= Poses: hits, reactions and states.
+### Dummies
+~ How many, and what they do.
+= 1, 3 or 8 dummies.
+= Stand still or fight back.
 ### Buttons below
-- [on:Speed:] 1x, 1/2 or 1/4
-- [on:By herself:] the hero fights without your taps
-- [on:Reset:] begin anew
+~ Speed, By herself, Reset.
+= Speed: 1x, 1/2 or 1/4.
+= By herself: the hero fights without your taps.
+= Reset: begin anew.
 
 ## What's new and updates | rebirth
-= What changed in each version, and new versions.
 ^ place:whatsnew place:pauseNews place:ticket place:newsupdate place:newsback place:gotit place:Update
-- [on:Open:] pause menu, the version or All changes
-- [on:Check for updates:] ask at once
-- [on:Update, then Install:] get the new version
-- [on:No connection:] check the internet and try again
++ Where: pause menu, the version
+= What changed in each version.
+- Check for updates: ask at once.
+- Update, then Install: get the new version.
+- No connection: check the internet, try again.
+! Nothing special

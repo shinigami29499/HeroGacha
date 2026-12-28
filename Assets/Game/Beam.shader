@@ -1,10 +1,11 @@
 // Beams of light that come down through the gaps of the clouds. Tall soft strips along the way of the light; each one looks whether there is a gap above its foot and fades in and out as the clouds pass.
+// Drawn before the effects: fire and holy light lie over the beams, so the sun's colour is never laid on them.
 // uv: x across, y from the ground upwards; uv2: random numbers. _Mid: middle of the picture, w: strength.
 Shader "Game/Beam"
 {
     SubShader
     {
-        Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Transparent" "Queue"="Transparent+50" }
+        Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Transparent" "Queue"="Transparent-70" }
         Pass
         {
             Tags { "LightMode"="UniversalForward" }

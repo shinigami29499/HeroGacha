@@ -4,6 +4,11 @@
 #define GAME_INK
 static const half3 InkFire = half3(.120, .014, .010), InkCold = half3(.008, .030, .130), InkHoly = half3(.170, .070, .018), InkLeaf = half3(.010, .070, .025), InkVenom = half3(.050, .010, .100);
 
+// What glows by itself keeps its own colour on every ground and in every weather. _Own, set by Weather: xyz what is added to the colour so that the weather's exposure and colour filter cancel out,
+// w how much more of a white ground it covers. All zero changes nothing. c is premultiplied, a how much of the ground it covers.
+float4 _Own;
+half4 Shine(half3 c, half a) { half k = 1 + (1 - a) * _Own.w; return half4(c * k * (1 + _Own.xyz), a * k); }
+
 // How much line lies here. inside: pixels from the edge inwards; low: 0 in the light .. 1 below; open: 1 where the line stops.
 half Ink(float inside, float low, float open)
 {

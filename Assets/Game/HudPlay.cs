@@ -24,8 +24,6 @@ public partial class Hud
     void Yard()
     {
         Forget("play", ref play); lamps.Clear(); playFrames.Clear(); playBody = null; foreach (var gone in new List<string>(places.Keys)) if (gone.StartsWith("act:") || gone.StartsWith("tab:")) places.Remove(gone); play = Whole(pages, "Playground"); var tried = Playground.Who; var k = Kit.Of(tried);
-        // She still follows the stick: it moves from the hidden fight onto the glass of the pages, under the panel. Leaving loads the scene anew.
-        if (fight && fight.Find("Stick") is { } stick) { stick.SetParent(pages, false); stick.SetAsFirstSibling(); }
         // The top: the way back, who is tried, and the dummies.
         var head = Box(play, Corner, 0, 0, 1280, Finger, Corner); var back = At(head, 40, 28, 118, 64); places["playback"] = back; Flat(back, Ink).Cut(12); Sign(At(back, 40, 13, 38, 38), "back", White);
         var way = At(back, -40, -28, 184, Finger); places["playbackarea"] = way; OnTap(Flat(way, Clear), Quit); float x = 188;

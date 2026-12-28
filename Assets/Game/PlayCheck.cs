@@ -13,10 +13,10 @@ public static class PlayCheck
 
     public static IEnumerator Run(StringWriter log)
     {
-        int round = Arena.Round, best = Arena.Best; float speed = Fx.Speed;
+        int round = Arena.Round, best = Arena.Best; float speed = Fx.Speed; int rate = Time.captureFramerate; Time.captureFramerate = 60;          // the same steps alone and in a long list of parts, so its time limit fits both
         foreach (var who in Heroes) { Playground.Enter(who); for (int i = 0; i < 10; i++) yield return null; yield return One(log); }
         Playground.Leave(); for (int i = 0; i < 6; i++) yield return null; for (float t = 0; t < 3 && Arena.Round < Mathf.Max(1, round); t += Time.deltaTime) yield return null;          // the round counts up a moment after the new start
-        log.WriteLine($"playground: back in round {Arena.Round} of {round}, best {Arena.Best} of {best}, team of {Hero.Team.Count} {Say(!Playground.On && Arena.Round == Mathf.Max(1, round) && Arena.Best == best && Hero.Team.Count == 5)}"); Fx.Speed = speed;
+        log.WriteLine($"playground: back in round {Arena.Round} of {round}, best {Arena.Best} of {best}, team of {Hero.Team.Count} {Say(!Playground.On && Arena.Round == Mathf.Max(1, round) && Arena.Best == best && Hero.Team.Count == 5)}"); Fx.Speed = speed; Time.captureFramerate = rate;
     }
 
     /// <summary>A button that shows its action over and over: it has to come a second time by itself, and to end when the once of the same skill is pressed.</summary>
@@ -48,7 +48,7 @@ public static class PlayCheck
             bool good = what switch
             {
                 "Rising Flame" => blows >= 9 && star.Stacks >= 9, "Walk" or "Run" or "Dash" => moved > .3f, "Idle" or "Victory" => blows == 0 && hurt == 0, "Down" => lay && stunned && !star.Downed, "Get up" => lay && !star.Downed, "Only block" => blocks == 1 && answers == 0, "Block a shot" => blocks == 1 && sent == 0 && hurt == 0, "Only evade" => dodges == 1 && answers == 0, "Fire Dome" => domes == 1 && hurt == 0 && healed > 10, "Ember Step" => blocks == 1 && dodges == 1 && answers == 2 && blows >= 2, "Dragon Flame" => casts == 1 && blows >= 1,
-                "Attack 1" or "Attack 2" => blows is 2 or 3 && flights == 0, "Flying knee" => flights == 1 && blows == 1, "Block and counter" => blocks == 1 && answers == 1 && blows >= 1, "Evade and counter" => dodges == 1 && answers == 1 && blows >= 1, "Evade a shot" => dodges == 1 && answers == 0 && hurt == 0, "Return a shot" => sent == 1 && hurt == 0, "Dome breaks" => broke == 1,
+                "Attack 1" or "Attack 2" => blows is 2 or 3 && flights == 0, "Flying knee" => flights == 1 && blows == 1, "Block and counter" => blocks == 1 && answers == 1 && blows >= 1, "Evade and counter" => dodges == 1 && answers == 1 && blows >= 1, "Evade a shot" => dodges == 1 && answers == 0 && hurt == 0, "Deflect a shot" => sent == 1 && hurt == 0, "Dome breaks" => broke == 1,
                 "Third Light" => thirds == 1 && shots == 3, "Sanctuary" => havens == 1 && hurt >= 1, "Unbroken Vow" => vows == 2, "Return to Light" => back == 1 && allyFell && Hero.Team[1].Alive, "Gentle Flame" => shots == 1 && healed > 3,
                 "Holy shot" => shots == 1, "Staff push" => blows == 1 && shots == 0, "Heal an ally" => graces == 1, "Cleanse" => havens == 1 && burnt && poisoned && star.BurnTime <= 0 && !star.Poisoned,
                 "Light hit" => hurt == 1, "Heavy hit" => heavy == 1, "Shot" => hurt == 1, "Push" or "Pull" => moved is > .4f and < 1.3f && !lay && !stunned, "Throw" => moved > 1 && lay && !stunned, "Launch" => high > .25f && !lay && !stunned, "Slam" => lay && moved < .3f && !stunned, "Stun" => stunned, "Burn" => burnt, "Poison" => poisoned, "Lightning" => hurt == 1, "Low health" => star.Health < star.maxHealth * .4f, "Defeated" => fell, "Threat" => turned, _ => false,

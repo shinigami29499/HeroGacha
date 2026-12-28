@@ -1,0 +1,8 @@
+// The stories of the heroes, read on the Story tab of the hero page. A hero with no story here has no tabs.
+// Only text the owner has said yes to. It is written in Design/story/WORLD.md (the story lead).
+//
+// # Lin              the name of the hero
+// > Her own words    at most 60 letters, without quote marks
+// ## Past            a heading of 1 or 2 words; below it its text, at most 160 letters
+// ## Path
+// ## Secret

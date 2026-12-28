@@ -1,8 +1,11 @@
 using System.Collections;
 using System.IO;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using Phase = UnityEngine.InputSystem.TouchPhase;
 
-/// <summary>Only for checks: dragging the view. The finger is not simulated by the glass: Down, Move and Up are what a real one calls.</summary>
+/// <summary>Only for checks: dragging the view. Most of it calls Down, Move and Up, which is what a real finger calls. The last part (Glass) puts fingers on a touch screen that is made up for the check, so that the way from the screen is walked too, in the fight and in the playground.</summary>
 public static class CamCheck
 {
     const int Finger = -100, Other = -101;          // no real touch and not the mouse
@@ -42,9 +45,9 @@ public static class CamCheck
         bool back = !CamDrag.Held; CamDrag.Up(Finger); yield return Pass(3);
         log.WriteLine($"camera: the card of the leader brings it back at once {Say(back && jump < .4f)}");
 
-        foreach (string name in new[] { "face0", "face4", "pause", "auto", "speed", "stick" })
+        foreach (string name in new[] { "face0", "face4", "pause", "auto", "speed" })
         {
-            var spot = name == "stick" ? new Vector2(w * .12f, h * .4f) : Hud.Where(name); bool was = Hero.Auto; float fast = Fx.Speed;
+            var spot = Hud.Where(name); bool was = Hero.Auto; float fast = Fx.Speed;
             took = CamDrag.Down(Finger, spot); CamDrag.Move(Finger, spot + new Vector2(w * .2f, h * .2f)); yield return Frame(); bool moved = CamDrag.Held; CamDrag.Up(Finger);
             log.WriteLine($"camera: a drag from {name} does nothing {Say(!took && !moved && !Fx.Paused && Hero.Auto == was && Fx.Speed == fast)}");
         }
@@ -79,15 +82,62 @@ public static class CamCheck
         for (int i = 0; i < 3; i++) { Both(.7f); yield return Apart(.7f, .1f); CamDrag.Up(Finger); CamDrag.Up(Other); } yield return Pass(.6f); yield return Calm(); float top = Tall(); if (shot != null) yield return shot("zoom-far");
         log.WriteLine($"zoom: from {low:0.00} m {Say(low > CamDrag.Nearest - .02f && low < CamDrag.Nearest + .1f)} to {top:0.00} m high {Say(top > CamDrag.Farthest - .1f && top < CamDrag.Farthest + .02f)}; closest, the leader is out of the picture in {out_:0} of 90 pictures {Say(out_ < 9)}");
         Both(.7f); yield return Apart(.7f, .1f); float edge = CamDrag.Zoom; yield return Apart(.1f, .16f); log.WriteLine($"zoom: from the limit the way back answers at once {Say(CamDrag.Zoom < edge * .9f)}"); CamDrag.Up(Other); CamDrag.Up(Finger);
-        kept = CamDrag.Zoom; foreach (string name in new[] { "face0", "auto", "speed", "stick" })
+        kept = CamDrag.Zoom; foreach (string name in new[] { "face0", "auto", "speed" })
         {
-            var spot = name == "stick" ? new Vector2(w * .12f, h * .4f) : Hud.Where(name); took = CamDrag.Down(Finger, spot); bool free = CamDrag.Down(Other, heart); CamDrag.Move(Finger, spot + Vector2.left * h * .1f); yield return Frame(); two = CamDrag.Pinching; CamDrag.Up(Finger); CamDrag.Up(Other);
+            var spot = Hud.Where(name); took = CamDrag.Down(Finger, spot); bool free = CamDrag.Down(Other, heart); CamDrag.Move(Finger, spot + Vector2.left * h * .1f); yield return Frame(); two = CamDrag.Pinching; CamDrag.Up(Finger); CamDrag.Up(Other);
             log.WriteLine($"zoom: one finger on {name} and one on the fight is no pinch {Say(!took && free && !two && CamDrag.Zoom == kept)}");
         }
         Both(.3f); yield return Apart(.3f, .4f); Hud.Open("pause"); for (int i = 0; i < 20; i++) yield return null; kept = CamDrag.Zoom; yield return Apart(.4f, .6f); still = CamDrag.Zoom == kept && !CamDrag.Pinching; Hud.Open(""); while (Hud.Fading) yield return null;
         CamDrag.Zoom = 1.06f; Both(.3f); yield return Apart(.3f, .33f); CamDrag.Up(Finger); CamDrag.Up(Other); float caught = CamDrag.Zoom;
         log.WriteLine($"zoom: a page ends it {Say(still)}, near the camera's own size it takes that again {Say(caught == 1)}");
 
+        CamDrag.Zoom = 1; CamDrag.Home(); yield return Pass(3); yield return Glass(log);
         CamDrag.Zoom = 1; FollowCam.Shaking = shook; Hero.Auto = auto;
+    }
+
+    /// <summary>Fingers on the glass itself: a made-up touch screen, read by the game as that of a phone.</summary>
+    static IEnumerator Glass(StringWriter log)
+    {
+        static string Say(bool ok) => ok ? "ok" : "WRONG";
+        var glass = InputSystem.AddDevice<Touchscreen>(); var settings = InputSystem.settings; var background = settings.backgroundBehavior; settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+#if UNITY_EDITOR
+        var view = settings.editorInputBehaviorInPlayMode; settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;          // else the editor keeps the fingers while its game view is not in front
+#endif
+        float w = Screen.width, h = Screen.height; int id = 1;
+        void Put(int finger, Phase phase, Vector2 at) => InputSystem.QueueStateEvent(glass, new TouchState { touchId = finger, phase = phase, position = at });
+        IEnumerator Frames(int n) { for (int i = 0; i < n; i++) yield return null; }
+        // One finger from a to b; says whether the view went along.
+        bool went = false;
+        IEnumerator Drag(Vector2 a, Vector2 b)
+        {
+            CamDrag.Home(); yield return Frames(90); int f = id++; Put(f, Phase.Began, a); yield return null; for (int i = 1; i <= 15; i++) { Put(f, Phase.Moved, Vector2.Lerp(a, b, i / 15f)); yield return null; }
+            went = CamDrag.Held; Put(f, Phase.Ended, b); yield return Frames(3);
+        }
+        // Two fingers apart, each from its place half the way further out from their middle; says how the size changed.
+        float size = 1;
+        IEnumerator Pinch(Vector2 a, Vector2 b)
+        {
+            CamDrag.Zoom = 1; CamDrag.Home(); yield return Frames(30); int f = id++, g = id++; var mid = (a + b) / 2; Put(f, Phase.Began, a); Put(g, Phase.Began, b); yield return Frames(2);
+            for (int i = 1; i <= 15; i++) { float out_ = 1 + .4f * i / 15; Put(f, Phase.Moved, mid + (a - mid) * out_); Put(g, Phase.Moved, mid + (b - mid) * out_); yield return null; }
+            size = CamDrag.Zoom; Put(f, Phase.Ended, a); Put(g, Phase.Ended, b); yield return Frames(3);
+        }
+        var low = new Vector2(w * .08f, h * .3f);          // low at the left, just above the hero blocks, where the stick was
+        yield return Frames(3);
+        yield return Pinch(new Vector2(w * .45f, h * .62f), new Vector2(w * .65f, h * .62f)); log.WriteLine($"glass: two fingers in the fight change the size to {size:0.00} {Say(size < .9f)}");
+        yield return Pinch(low, new Vector2(w * .92f, h * .3f)); log.WriteLine($"glass: two thumbs low at the sides change the size to {size:0.00} {Say(size < .9f)}");
+        yield return Drag(low, low + new Vector2(w * .15f, h * .15f)); log.WriteLine($"glass: a drag low at the left moves the view {Say(went)}");
+        var card = Hud.Where("face0"); yield return Drag(card, card + Vector2.up * h * .25f); log.WriteLine($"glass: a drag from a hero's card does not {Say(!went)}");
+        // The playground: a page, with the fight in sight beside its panel.
+        CamDrag.Zoom = 1; Playground.Enter(Job.Warrior); for (int i = 0; i < 600 && Hud.Page != "play"; i++) yield return null; yield return Frames(120);
+        log.WriteLine($"glass: in the playground {Say(Hud.Page == "play")}");
+        yield return Pinch(new Vector2(w * .2f, h * .45f), new Vector2(w * .4f, h * .45f)); log.WriteLine($"glass: two fingers there change the size to {size:0.00} {Say(size < .9f)}");
+        yield return Pinch(low, new Vector2(w * .5f, h * .2f)); log.WriteLine($"glass: two thumbs low beside the panel change the size to {size:0.00} {Say(size < .9f)}");
+        yield return Drag(new Vector2(w * .3f, h * .4f), new Vector2(w * .45f, h * .55f)); log.WriteLine($"glass: a drag there moves the view {Say(went)}");
+        var panel = Hud.Where("playpanel"); yield return Drag(panel, panel + Vector2.left * w * .25f); log.WriteLine($"glass: a drag from the panel does not {Say(!went)}");
+        CamDrag.Zoom = 1; Playground.Leave(); for (int i = 0; i < 600 && Hud.Page != ""; i++) yield return null; yield return Frames(60);
+        InputSystem.RemoveDevice(glass); settings.backgroundBehavior = background;
+#if UNITY_EDITOR
+        settings.editorInputBehaviorInPlayMode = view;
+#endif
     }
 }

@@ -113,7 +113,7 @@ Shader "Game/Dome"
                 float fresh = smoothstep(1, .55, i.lit.x) * step(.01, i.lit.x), flare = saturate(near * 1.2 + wave * .9 + fresh * .8); c = lerp(c, lerp(gold, white, flare), smoothstep(.25, .6, flare) * lerp(.55, 1, solid)); a = max(a, smoothstep(.25, .6, flare) * .9);
                 clip(1.02 - b - n * b * .8); a = max(a, step(.03, b) * .95);                                      // broken plates are solid and burn away
                 a *= smoothstep(0, .25, i.lit.x);
-                return half4(lerp(c, 1, _Impact) * a, a);
+                return Shine(lerp(c, 1, _Impact) * a, a);
             }
             ENDHLSL
         }

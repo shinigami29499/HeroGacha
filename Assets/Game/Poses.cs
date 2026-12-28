@@ -36,8 +36,8 @@ public class Pose
     }
 }
 
-/// <summary>A blow as key poses: drawn back, on the way (may be missing), thrown. part: which body part hits. swing: the blow is swung and comes from 0 below, 90 our side, 180 above, -90 the far side; none: a straight one.</summary>
-public class Blow { public Pose coil, way, hit; public Part part; public float? swing; public enum Part { LeadHand, RearHand, LeadKnee, RearKnee, LeadFoot, RearFoot } }
+/// <summary>A blow as key poses: drawn back, on the way (may be missing), thrown. part: which body part hits. swing: the blow is swung and comes from 0 below, 90 our side, 180 above, -90 the far side; none: a straight one. back: the pose it comes home through (may be missing): a kick bends its knee again before the foot goes down, a flying knee lands on bent legs; with it the leg is also drawn up calmly before the blow and not torn up.</summary>
+public class Blow { public Pose coil, way, hit, back; public Part part; public float? swing; public enum Part { LeadHand, RearHand, LeadKnee, RearKnee, LeadFoot, RearFoot } }
 
 /// <summary>All key poses. Drawn after what fighters do in Guilty Gear: hips very low, feet far apart, the chest wrung from one side to the other, one long line from the standing foot into the blow.</summary>
 public static partial class Poses
@@ -61,6 +61,10 @@ public static partial class Poses
         Towed = new() { hip = H(-.10f, .78f), pelvis = -18, turn = 60, chest = -30, twist = 62, lead = P(.72f, .30f, .2f), rear = P(.56f, .46f, .4f), leadElbow = P(0, -.6f, 1), rearElbow = P(-.3f, -.4f, 1), leadFoot = P(.50f, .06f), rearFoot = P(.08f, .08f, .1f), leadHeel = -20, rearHeel = 10, leadKnee = P(1, .2f, .3f), rearKnee = P(.8f, 0, .6f), open = 1 },
         // In the air: bent like a bow, arms and legs left behind.
         Flung = new() { hip = H(-.10f, .74f), pelvis = -58, turn = 62, chest = -96, twist = 72, lead = P(.62f, .42f, .3f), rear = P(.30f, .62f, .6f), leadElbow = P(0, .4f, 1), rearElbow = P(-.4f, .4f, 1), leadFoot = P(.86f, .16f), rearFoot = P(.62f, -.40f, .1f), leadFree = 1, rearFree = 1, leadHeel = 40, rearHeel = 40, leadKnee = P(.4f, 1, .2f), rearKnee = P(.4f, 1, .4f), open = 1 },
+        // Thrown straight up, to come down on the feet: the hips go first and arms and legs hang after them; at the top they float up; coming down the legs reach for the floor and the arms are still above.
+        Lifted = new() { hip = H(.02f, .94f), pelvis = -14, turn = 62, chest = -46, twist = 66, lead = P(.24f, -.90f, .25f), rear = P(-.16f, -.86f, .42f), leadElbow = P(-.4f, -.4f, 1), rearElbow = P(-.8f, -.2f, .7f), leadFoot = P(-.16f, -.95f, .02f), rearFoot = P(-.48f, -.78f, .16f), leadFree = 1, rearFree = 1, leadHeel = 70, rearHeel = 78, leadKnee = P(1, 0, .2f), rearKnee = P(1, -.3f, .6f), open = .8f },
+        Floats = new() { hip = H(-.09f, .92f), pelvis = -36, turn = 62, chest = -58, twist = 68, lead = P(.62f, .52f, .40f), rear = P(.10f, .66f, .70f), leadElbow = P(0, -.3f, 1), rearElbow = P(-.6f, 0, 1), leadFoot = P(.80f, -.30f, .02f), rearFoot = P(.40f, -.56f, .20f), leadFree = 1, rearFree = 1, leadHeel = 40, rearHeel = 52, leadKnee = P(.7f, 1, .2f), rearKnee = P(1, .8f, .6f), open = 1 },
+        Falls = new() { hip = H(-.02f, .92f), pelvis = 4, turn = 58, chest = 22, twist = 58, lead = P(.44f, .82f, .35f), rear = P(-.06f, .84f, .48f), leadElbow = P(.2f, -.3f, .9f), rearElbow = P(-.5f, -.2f, .8f), leadFoot = P(.22f, -.92f, -.02f), rearFoot = P(-.26f, -.88f, .10f), leadFree = 1, rearFree = 1, leadHeel = 34, rearHeel = 40, leadKnee = P(1, .2f, .3f), rearKnee = P(1, .1f, .6f), open = .8f },
         Cheer = new() { hip = H(-.03f, .97f), pelvis = -3, turn = 66, chest = -8, twist = 62, roll = 3, lead = P(-.30f, -.60f, .05f), leadElbow = P(1, .1f, -.1f), rear = P(-.16f, .97f, .22f), rearElbow = P(-1, 0, .6f), leadFoot = P(.24f, 0, .05f), rearFoot = P(-.12f, 0, 0), leadHeel = 8, leadKnee = P(.9f, 0, .4f) };
 
     static readonly Dictionary<string, Blow> blows = new()

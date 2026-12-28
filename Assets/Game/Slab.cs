@@ -109,15 +109,3 @@ public class Swipe : MonoBehaviour, IPointerDownHandler, IDragHandler
     public void OnPointerDown(PointerEventData e) { from = e.position; done = false; }
     public void OnDrag(PointerEventData e) { float x = e.position.x - from.x; if (done || Mathf.Abs(x) < Screen.width * Far || Mathf.Abs(x) < Mathf.Abs(e.position.y - from.y) * 1.5f) return; done = true; act?.Invoke(x < 0 ? 1 : -1); }
 }
-
-/// <summary>The left half of the glass: the stick begins where the thumb lands.</summary>
-public class Pad : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
-{
-    public RectTransform ring, knob; int id = int.MinValue; Vector2 start; const float Reach = 105;
-    Vector2 At(PointerEventData e) { RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform, e.position, null, out var p); return p; }
-    public void OnPointerDown(PointerEventData e) { if (id != int.MinValue) return; id = e.pointerId; start = At(e); ring.gameObject.SetActive(true); ring.localPosition = start; knob.localPosition = Vector3.zero; TouchPad.Glass = Vector2.zero; }
-    public void OnDrag(PointerEventData e) { if (e.pointerId != id) return; var to = Vector2.ClampMagnitude((At(e) - start) / Reach, 1); knob.localPosition = to * Reach; TouchPad.Glass = to; }
-    public void OnPointerUp(PointerEventData e) { if (e.pointerId == id) Drop(); }
-    void OnDisable() => Drop();
-    void Drop() { id = int.MinValue; TouchPad.Glass = Vector2.zero; if (ring) ring.gameObject.SetActive(false); }
-}

@@ -268,7 +268,7 @@ Asked for by the owner; where older parts of this file differ, this part is righ
 - **Pages fade** in and out over 0.35 s of real time (`HudFade.cs`), so that a page never opens in one bright step. Check: lines `soft,`.
 - Evade (27 December 2026): Lin steps aside or slips behind the attacker, with after-images and the word "Evaded", then strikes a weak point: always critical, 2 burn stacks, one target (`DodgeCheck`).
 - Block (27 December 2026): Lin blocks 15 % of hits without the dome (`Hero.BlockChance`). Every block, also in the Fire Dome, is answered by a fire punch that hits all in front, 1 burn stack each, no stun.
-- Burn (27 December 2026, owner's rule): 5 stacks make 1 level, no upper limit, only levels do damage. Every attacker keeps an own entry on every target, damage follows their attack. Every second basic hit gives 1 stack, Dragon Flame 1 level.
+- Burn (27 December 2026, owner's rule): 5 stacks make 1 level, no upper limit, only levels do damage. Every attacker keeps an own entry on every target, damage follows their attack. Every second basic hit gives 1 stack, Dragon Flame 1 level. Since 28 December 2026 every level has its own 8 s that nothing restarts; a new stack restarts only the time of the stacks (6 s); the sign shows the longest time.
 - Lin's fire on fists and feet shows her stacks of Rising Flame: none at 0, full at 12.
 - Fire Dome: nobody moves whoever is in it, enemies inside are pushed out but do not fall, a stunned hero cannot raise it. It is a ball around the middle of the body, its outline a true circle in every view (`Dome.shader`, `BallCheck`), in the old design with plates. The owner did not want it set down on the ground.
 - Dragon Flame: a cyclone (reach `CycloneWide`) stuns and drags enemies to the landing point, the slam throws them out and stuns them (`Cyclone.cs`, `CycloneCheck`).
@@ -295,4 +295,8 @@ Asked for by the owner; where older parts of this file differ, this part is righ
 - Dragon Flame: a leap and a slam with an inner (1.4 m) and an outer area (2.4 m). No pull, no swirl and no stun on leaping (owner: "remove the swirling and pull up effect"); what older notes say of the cyclone is history.
 - Every real stun lasts 1.5 s (`Defence.Held`); the mini stun stays 0.35 s.
 - Sanctuary: 50 % less damage for 5 s.
-- Camera drag (`CamDrag.cs`): one finger moves the view, the automatic camera returns after 2.5 s. The stick's area is `TouchPad.Zone`. Check: `CamCheck.cs`.
+- Camera (`CamDrag.cs`): one finger moves the view, the automatic camera returns after 2.5 s; two fingers (PC: the wheel) change the size of the picture, which stays until the app is closed. Check: `CamCheck.cs`.
+- The player does not walk a hero (owner, 28 December): no stick and no W A S D. `TouchPad.Stick` is only set by a check (`TouchPad.Demo`).
+- Lin's Fire Dome pushes back who strikes it and is immune to crowd control (`Fighter.Sealed`); the two other domes stun.
+- Critical hits: 15 % chance, twice the damage (`Kit.Often`, `Kit.Times`).
+- What glows by itself uses `Shine` in `Ink.hlsl`, which takes the weather's grading out again (`Weather.Glowing`); the sun's beams are drawn before the effects.

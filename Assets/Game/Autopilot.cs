@@ -149,7 +149,6 @@ public class Autopilot : MonoBehaviour
         yield return Sure("the menu", ""); s = At("pause"); yield return Shot("pause"); float held = Time.time; for (int i = 0; i < 10; i++) yield return null; log.WriteLine($"{s} {Fx.Paused}, time stands {Mathf.Approximately(held, Time.time)}"); At("settings"); yield return null; while (Hud.Fading) yield return null; yield return Taps("tap1", Hud.Where("shake"), "shake", () => FollowCam.Shaking);
         bool shook = FollowCam.Shaking; s = At("shake"); yield return null; log.WriteLine($"{s}, shaking {shook} to {FollowCam.Shaking}"); At("shake"); yield return null; At("setback"); yield return null; while (Hud.Fading) yield return null; int sky = Weather.Kind; for (int k = 0; k < 5; k++) { yield return Sure("weather " + k, "pause"); s = At("weather" + k); yield return null; log.WriteLine($"{s}, weather {Weather.Names[Weather.Kind]}"); if (k == 2) yield return Shot("pause-storm"); At("resume"); for (int i = 0; i < 78; i++) { if (i == 24 && k == 2) Weather.Thunder(); yield return null; } yield return Shot("weather" + k); At("pause"); yield return null; }
         Weather.Set(sky); yield return Sure("the hero pages", "pause"); s = At("heroes"); yield return Shot("heroes"); log.WriteLine(s); s = At("back"); yield return null; log.WriteLine(s); yield return Pictures(); yield return BookCheck.Run(log, At, Shot, Mean); s = At("resume"); yield return null; yield return null; log.WriteLine($"{s}, paused {Fx.Paused}, time scale {Time.timeScale}");
-        TouchPad.Glass = Vector2.right; yield return null; yield return null; log.WriteLine($"stick {TouchPad.Stick}"); TouchPad.Glass = Vector2.zero;
         }
         IEnumerator Late()
         {
@@ -829,7 +828,7 @@ public class Autopilot : MonoBehaviour
         for (int k = 0; k < 2; k++)
         {
             if (!both[k] || !both[k].Alive) { log.WriteLine($"status {names[k]}: fell before the end"); continue; }
-            var f = both[k]; const float fresh = 4; bool Ran(float was, float now) => now > was - went - .02f && now < Mathf.Max(was - went, fresh) + .02f; bool dots = Ran(burn[k], f.BurnTime) && Ran(venom[k], f.PoisonTime);          // fresh: the longest burn of a hero, who may hit in between; it may lengthen the time, never shorten it
+            var f = both[k]; bool Ran(float was, float now, float fresh) => now > was - went - .02f && now < Mathf.Max(was - went, fresh) + .02f; bool dots = Ran(burn[k], f.BurnTime, Hero.BurnLasts) && Ran(venom[k], f.PoisonTime, 4);          // fresh: the longest one of a hero, who may hit in between; it may lengthen the time, never shorten it
             float ran = stun[k] - f.StunLeft;          // while a blow freezes the body the stun stands still too, so it may run less than the clock
             log.WriteLine($"status {names[k]} after {went:0.00} s: burn {burn[k]:0.00} to {f.BurnTime:0.00}, poison {venom[k]:0.00} to {f.PoisonTime:0.00} {(dots ? "ok" : "WRONG")}, stun {stun[k]:0.00} to {f.StunLeft:0.00} {(ran > 0 && ran < went + .02f ? "ok" : ran <= 0 && f.Health < had[k] - 20 ? "begun anew by an ultimate, not judged" : "WRONG")}");
         }

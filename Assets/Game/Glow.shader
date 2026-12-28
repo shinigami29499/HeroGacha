@@ -19,7 +19,7 @@ Shader "Game/Glow"
             {
                 if (i.uv.x > 1.5) return half4(InkLeaf, 1); float2 q = i.uv * 2 - 1;
                 half a = i.c.a * exp(-q.y * q.y * 5) * pow(saturate(1 - q.x * q.x), 2) * saturate(3 - 3 * abs(q.y)); clip(a - .22);
-                return half4(a > .62 ? i.c.rgb * 1.2 + .8 : i.c.rgb * 1.25, 1);
+                return Shine(a > .62 ? i.c.rgb * 1.2 + .8 : i.c.rgb * 1.25, 1);
             }
             ENDHLSL
         }

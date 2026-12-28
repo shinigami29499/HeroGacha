@@ -18,6 +18,8 @@ public partial class Fighter
     public virtual bool Clearheaded => Alive && (breath > 0 || noStun > 0);
     /// <summary>Immune to Move: stands firm, under Sanctuary, or by a skill.</summary>
     public bool Unmovable => Firm || Unmoved;
+    /// <summary>Immune to every crowd control, also to blows and pushes that ask for no reaction: Lin under her Fire Dome (owner, 28 December 2026: "Dom now immune to crowd control").</summary>
+    protected virtual bool Sealed => false;
     /// <summary>Has just been stunned or got up.</summary>
     public bool Breathes => breath > 0 && Alive;
     /// <summary>Off the floor by a blow or a skill. The time of a stun only begins to run when the body has come down.</summary>

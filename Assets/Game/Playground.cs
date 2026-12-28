@@ -15,7 +15,7 @@ public static partial class Playground
 
     /// <summary>The mode runs. Who: the hero that is shown.</summary>
     public static bool On { get; private set; } public static Job Who { get; private set; } = Job.Warrior;
-    /// <summary>False: she waits for a button and only follows the stick. True: she fights the dummies by herself, with all her rules.</summary>
+    /// <summary>False: she waits for a button. True: she fights the dummies by herself, with all her rules.</summary>
     public static bool Alone { get => alone; set { alone = value; foreach (var h in Hero.Team) h.Drill(0); } } static bool alone;
     /// <summary>1 as usual, less is slow motion.</summary>
     public static float Speed { get => speed; set { speed = Mathf.Clamp(value, .1f, 2); if (On) Fx.Speed = speed; } } static float speed = 1;
@@ -93,7 +93,7 @@ public static partial class Playground
                 Skill(1, Dome, "Dome breaks", Breaks); Skill(2, Counters); Skill(3, Ultimate); Skill(0, () => Blows(12));
                 Put(Group.Actions, "Attack 1", () => Blows(3), head: "Close"); Put(Group.Actions, "Attack 2", () => Blows(3, true), head: "Close"); Put(Group.Actions, "Flying knee", Knee, head: "Dash attack");
                 var block = Parent("Block", true); var evade = Parent("Evade", true);
-                Put(Group.Defense, "Block and counter", () => Struck(Hero.Fate.Block), "Then counter", under: block); Put(Group.Defense, "Return a shot", () => Struck(Hero.Fate.Dome, Foe.Order.Star), under: block);
+                Put(Group.Defense, "Block and counter", () => Struck(Hero.Fate.Block), "Then counter", under: block); Put(Group.Defense, "Deflect a shot", () => Struck(Hero.Fate.Dome, Foe.Order.Star), under: block);
                 Put(Group.Defense, "Only block", OnlyBlock, under: block); Put(Group.Defense, "Block a shot", BlockShot, under: block);
                 Put(Group.Defense, "Evade and counter", () => Struck(Hero.Fate.Evade), "Then counter", under: evade); Put(Group.Defense, "Evade a shot", () => Struck(Hero.Fate.Evade, Foe.Order.Star), under: evade); Put(Group.Defense, "Only evade", OnlyEvade, under: evade);
                 break;
