@@ -754,7 +754,8 @@ public class Fx : MonoBehaviour
     /// <summary>The barrier is a ball cut off by the ground: its radius and how high its middle is, so that it is 1.65 m high, with room over her head (she is 1.37 m tall there), and on the ground as wide as its mark. Lin's is the same ball made smaller as a whole (Hero.DomeFit), 1.31 m high: room over her crouch, not over her standing. Dome.shader (Cut) and Forge.Plates know the same numbers. Its mark on the floor is as wide as the place it keeps free of enemies (Hero.Rim less half a body).</summary>
     public const float BallWide = 1.20f, BallHigh = .45f, BallMark = 1.10f;
 
-    static readonly float[] even = System.Array.ConvertAll(new float[64], _ => 1f);
+    // The rim: full above, thinner and thinner towards the floor, where it runs on as the fine line round the foot. No blunt end stands before anybody.
+    static readonly float[] even = System.Array.ConvertAll(new float[64], _ => RimFoot), rim = System.Array.ConvertAll(new float[RimPoints], _ => 1f); const int RimPoints = 44; const float RimFoot = .34f; static bool filed;
     /// <summary>The two domes that cover most of this one on the screen, for Dome.shader: middle and size of theirs in sizes of their own, so that a place v of this dome (1 at its outline) lies in theirs where v * z + xy is shorter than 1.</summary>
     static Guard drawn; static Vector4 near0, near1;
     static void Neighbours(Vector3 mid, float r)
@@ -783,7 +784,8 @@ public class Fx : MonoBehaviour
         Vector3 Base(float w, float by, float up_) { var p = floor + new Vector3(Mathf.Cos(w) * by, up_, Mathf.Sin(w) * by); float z = Vector3.Dot(p - mid, ahead); var off = p - eye; off -= ahead * Vector3.Dot(off, ahead); p += off * (z / deep); if (p.y < .03f) p = eye + (p - eye) * ((.03f - eye.y) / (p.y - eye.y)); return p; }
         // Where the outline of the ball meets the ground, as an angle on the outline and on the ground circle.
         float cut = BallHigh / BallWide, low = cut / top.y, foot = Mathf.Sqrt(1 - cut * cut), meet = Mathf.Asin(Mathf.Min(1, low)), meets = Mathf.Acos(Mathf.Min(1, Mathf.Cos(meet) / foot));
-        if (lit > .02f) { const int n = 44; for (int half = 0; half < 2; half++) { for (int k = 0; k < n; k++) { float u = k / (n - 1f); P(k, half == 0 ? Rim(Mathf.Lerp(-meet, Mathf.PI + meet, u), r * .985f) : Base(Mathf.Lerp(Mathf.PI + meets, Mathf.PI * 2 - meets, u), r * foot * .985f, .03f)); } Blaze.Strip(n, (.026f + .010f * struck) * Mathf.Lerp(.6f, 1, lit), .12f, .12f, 1, own + half * 7, apart, widths: even); } }
+        if (!filed) { filed = true; for (int k = 0; k < RimPoints; k++) { float u = Mathf.Abs(k / (RimPoints - 1f) * 2 - 1); rim[k] = Mathf.Lerp(1, RimFoot, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.45f, 1, u))); } }
+        if (lit > .02f) { const int n = RimPoints; for (int half = 0; half < 2; half++) { for (int k = 0; k < n; k++) { float u = k / (n - 1f); P(k, half == 0 ? Rim(Mathf.Lerp(-meet, Mathf.PI + meet, u), r * .985f) : Base(Mathf.Lerp(Mathf.PI + meets, Mathf.PI * 2 - meets, u), r * foot * .985f, .03f)); } Blaze.Strip(n, (.026f + .010f * struck) * Mathf.Lerp(.6f, 1, lit), .12f, .12f, 1, own + half * 7, apart, widths: half == 0 ? rim : even); } }
         // Flames stand on the upper edge as we see it and lean along it towards the top, so that the circle stays a circle.
         if (flames && burn > .05f)
             for (int i = 0; i < 15; i++)

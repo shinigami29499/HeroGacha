@@ -38,7 +38,8 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
   - Plates before and behind the hero much thinner in the middle, lines finer than the rim, the sign before her faint, no plate over the outline.
   - Breaking by force: plates fly out less far, fall to the floor, half as big, gone after about 0.28 s instead of 0.34.
   - Two domes that overlap: only the rims stay (`Fx.Neighbours`, `_Near0`, `_Near1`), no flames of one rim before the other dome.
-  - Next Unity turn: `film field,Dome breaks`, `touch` with the ball check, the dome check and lin, `measure.sh` against main with the same fight.
+  - The design lead accepted it from the preview; the rim gets thinner towards the floor and closes there as a fine line (`dome-preview-2.jpg`). They judge the cold light when the first body stands in a scene: the brightest spot, but its glow stays inside the opening of the cap.
+  - Next Unity turn: `film field,domes,Dome breaks` (`domes`: two overlapping domes with real heroes and the flames on the rim, one bursts after 3 s; do the flames cover heads?), `touch` with the ball check, the dome check and lin, `measure.sh` against main with the same fight.
 - **Cold light of the Unquiet** in `Toon.shader`: `_Lamp` 1 lights field 6 of 16 of the palette, `_Lamps` 0 to 7 the Lantern Eater's fields 9 to 15; off for every other body. This light goes out last when they dissolve. Not seen yet: the bodies come with the fight lead.
 - **READY for 1.24 after the second Unity turn, 29 December, 00:13 to 00:26** (`D:\AnimeArt\HeroGacha\work\vfx-turn-2`: `round.mp4` a whole round, `effects2.mp4` the corrected effects, sheets, checks).
   - Seen and good: Lin's face and arms free of fire, halo full, half and last piece, Sanctuary, star of the break on the enemy and gone at once. The flame on the enemy's shoulder still reached the cheek and is gone for good.
