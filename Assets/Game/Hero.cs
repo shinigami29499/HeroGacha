@@ -37,8 +37,8 @@ public partial class Hero : Ranked
     };
     // name: the move; pose: the key pose over it, her own where the common one did not fit her guard (Design/BOXING.md). low: into the body.
     static readonly Strike[]
-        Attack1 = Lin(("hit9", "linhook", false), ("hit2", "backhook", false), ("hit6", "linkick", true)),          // front hand hook, back hand hook, middle kick
-        Attack2 = Lin(("hit1", "leadjab", false), ("hit2", "liver", true), ("hit6", "linround", true));          // front hand jab, back hand liver shot, roundhouse kick
+        Attack1 = Lin(("hit9", "linhook", false), ("hit2", "backhook", false), ("hit6", "linkick", true)),          // front hand hook, back hand hook, karate roundhouse
+        Attack2 = Lin(("hit1", "leadjab", false), ("hit6", "linlow", true), ("hit6", "linside", true));          // front hand jab, low kick with the back leg, side thrust kick with the front leg (owner, 28 December 2026: "2 kick 1 punch chain")
     static Strike[] Lin(params (string name, string pose, bool low)[] looks) => looks.Select((x, i) => { var s = LinBeats[i]; s.name = x.name; s.pose = x.pose; s.low = x.low; return s; }).ToArray();
     Strike[] Plainly(bool second) => job == Job.Warrior ? second ? Attack2 : Attack1 : second ? Kicks : Combo;          // the usual attack of those who strike by hand
     /// <summary>Before the first blow of a chain. Lin's attack begins with its first blow after anything that broke it off; the others go on as they always have.</summary>
@@ -47,7 +47,7 @@ public partial class Hero : Ranked
     public static System.Collections.Generic.IReadOnlyList<Strike> Blows(bool second) => second ? Attack2 : Attack1;
     public bool Kicking => kicks;
     // The end of a longer run, and her short dash to a new target: she flies in with the knee.
-    static readonly Strike Flying = new() { basic = true, name = "hit7", pose = "linknee", windup = .36f, hold = .2f, recover = .34f, damage = 14, freeze = .13f, push = 5, step = 2.4f, follow = 1.5f, flow = true, low = true, hop = .34f, weight = 1 };
+    static readonly Strike Flying = new() { basic = true, name = "hit7", pose = "linknee", far = .375f, windup = .36f, hold = .2f, recover = .34f, damage = 14, freeze = .13f, push = 5, step = 2.4f, follow = 1.5f, flow = true, low = true, hop = .34f, weight = 1 };
     // Shots: the straight throws fire.
     static readonly Strike Shoot_ = new() { name = "hit1", windup = .24f, hold = .08f, recover = .26f, stay = true, art = Art.Bolt };
     // Those who fight from afar, held in close combat: a weak blow by hand, a third of a shot.
