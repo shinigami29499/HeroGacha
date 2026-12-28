@@ -19,7 +19,7 @@ Lead: "Orca · HG design lead", branch `claude/design-lead-2`, folder `C:/Users/
 | Card videos with a common motion rule and a wow effect (owner, 28 December: "Create new animated video for 2 animated card hero. Expect same art style. Same base art, expect common rule for the ammount of motion in card, expect some wow effect"). Rule `Design/CARDS.md`, shared code `Design/cards/card_kit.py`. Show the videos; nothing into the game before the owner's yes | lead | `claude/design-lead-2` | - | rule and kit done; two workers on the cards |
 | Lin's card to the rule | worker | `claude/card-lin` | `Teams/work/card-lin.md` there | started |
 | Celestia's card to the rule | worker | `claude/card-celeste` | `Teams/work/card-celeste.md` there | started |
-| Flow video for a stronger wow (owner: "Allow to use credit until hit 100", then "Keep 100 left": the balance never goes below 100; no buying, no paid plan; report balance before and after; say for each video what the game can do by code and what is video only) | lead only (workers never touch Flow) | - | - | balance not yet read |
+| Flow video for a stronger wow (owner: "Allow to use credit until hit 100", then "Keep 100 left": the balance never goes below 100; no buying, no paid plan; report balance before and after; say for each video what the game can do by code and what is video only) | lead only (workers never touch Flow) | - | - | balance not read, 0 spent: no browser here is signed in to Google (28 December); main told |
 
 Start no second worker for a task that has one.
 
