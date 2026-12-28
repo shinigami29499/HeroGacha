@@ -119,10 +119,16 @@ public partial class Fighter : MonoBehaviour
         float much = Mathf.SmoothStep(0, 1, laid); hips.SetPositionAndRotation(hips.position + slid * much, Quaternion.AngleAxis(yaw * much, Vector3.up) * hips.rotation);
     }
 
-    static readonly HumanBodyBones[] Arms_ = { HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, HumanBodyBones.LeftMiddleProximal, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, HumanBodyBones.RightMiddleProximal }; Transform[] arms;
+    static readonly HumanBodyBones[] Arms_ = { HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, HumanBodyBones.LeftMiddleProximal, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, HumanBodyBones.RightMiddleProximal }; Transform[] arms; float rests;
     /// <summary>The recorded fall ends with a hand in the air. Whoever lies lets the arms sink, elbow, hand and fingers one after the other, onto the floor or onto the own body.</summary>
     void Sink()
     {
+        rests = Mathf.MoveTowards(rests, Downed && tumble.Now == Tumble.Part.Lies ? 1 : 0, Time.deltaTime * 8);
+        if (rests > 0)          // our own pose of lying: only the wrist of the hand on the belly gives in, the fingers never stand up
+        {
+            arms ??= System.Array.ConvertAll(Arms_, b => body.GetBoneTransform(b)); int h = poser.East ? 2 : 6; if (!arms[h] || !arms[h + 1]) return; var fingers = arms[h + 1].position - arms[h].position; var level = Flat(fingers); if (level.sqrMagnitude < 1e-6f || fingers.y < -.15f * level.magnitude) return;
+            arms[h].rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(fingers, level.normalized - Vector3.up * .15f), rests) * arms[h].rotation; return;
+        }
         if (current != "fall" || !Lying || Downed) return; var s = body.GetCurrentAnimatorStateInfo(0); float size = transform.lossyScale.y, floor = transform.position.y; if (!hips) hips = body.GetBoneTransform(HumanBodyBones.Hips);
         float much = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.50f, .85f, s.normalizedTime)) * Mathf.InverseLerp(.50f, .34f, (hips.position.y - floor) / size); if (much <= 0) return;          // not a body that is lifted up to rise again
         arms ??= System.Array.ConvertAll(Arms_, b => body.GetBoneTransform(b)); var line = Flat(head.position - hips.position);
