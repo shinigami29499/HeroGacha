@@ -222,3 +222,15 @@ Everything is in `Design/STACKS_WORDS.md`, the rule for texts in `Design/WORDS.m
 - Enemies: the Unquiet now have bodies of their own, in a cold blue-green light.
 
 Sound is off in 1.25 and no text for players names it. The heading "Sound and vibration" needs no new word: the settings leave it out without sound (`5169036b`), and "Vibration" stands as one more line.
+
+## Patch lines of 1.25.1, sent to the release lead, cut to what is in at 05:15
+
+## Heroes (heading in the notes)
+- Celestia: she now fights in a body of her own, with her staff in her hand.
+- Lin, Rising Flame: round balls of fire now close around her fists and feet, and leave a trail.
+- Lin: she now stands in a new boxing guard.
+- Lin: a new card picture, with her dragon as a ring around her.
+- Lin: when she leads the team, her steps now burn from her first hit on.
+- Lin, Fire Dome: a ring of fire and smoke now burns at its foot, and the ground stays scorched for a moment.
+
+Spare: "Celestia: her card picture now moves." The new shell of the Fire Dome is switched off and gets no line.
