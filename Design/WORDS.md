@@ -107,6 +107,17 @@ Not used: resistance (say less damage taken), dodge (evade), cannot be hurt (inv
 
 A button says what it does in one or two words. A line about a problem says what happened to the save and, where the player can do something, what to do.
 
+## Attack stacks and defense stacks (from 1.26)
+
+Owner, 29 December 2026: a skill gives stacks, each worth 1%, and no longer a percentage. All texts: `STACKS_WORDS.md`. Texts of 1.24 and 1.25 stay in percent.
+
+1. Two kinds, each with a sign: "+30 defense stacks", "-15 attack stacks". No percent sign behind them, and no "gain", "apply" or "give". One of them: "+1 attack stack".
+2. Who gets them stands before, or behind for an enemy: "All heroes: +30 defense stacks for 8 s", "-15 attack stacks on the enemy for 4 s".
+3. The four sides have names for explanations, signs and Cleanse: Attack up, Attack down, Defense up, Defense down. They replace Weaken, Defense break, More damage and Less damage taken.
+4. Every stack has its kind before it: attack, defense, burn or bleed stack. Burn and bleed stacks never have a sign. "Stacks" alone only stands in an explanation or a help entry about one kind.
+5. What one stack is worth stands in the explanation, never in a skill text.
+6. Percent stays for everything else: attack speed, evade, block, life steal, critical hits, health, and the defense of a class.
+
 ## Names and titles of the heroes
 
 By the story lead, 29 December 2026 (`Design/story/WORLD.md`, "Heroes, the title", `b9254c19`). The title stands under or behind the name. In a sentence a comma stands between them: "Lin, The Lone Ember".

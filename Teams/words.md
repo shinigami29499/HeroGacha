@@ -203,3 +203,7 @@ When one falls, the name on the health bar becomes Eva or Mor.
 | Eva alone, knight | Come and Try | Sheltering Night | |
 
 No name yet: the class passives of supporter, ranger and knight, because the rules do not say what they do. The texts are written once the fight lead has built the rules. What the rules call a shield is a "barrier" in the texts, the word the game explains already.
+
+## Attack and defense stacks (1.26)
+
+Everything is in `Design/STACKS_WORDS.md`, the rule for texts in `Design/WORDS.md`. "+30 defense stacks", "-15 attack stacks"; Weaken and Defense break go. The texts go into the game files with the fight lead's branch for 1.26, together with Lielle's (`Design/LIELLE_TEXTS.md`), never into 1.24 or 1.25.
