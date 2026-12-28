@@ -4,14 +4,15 @@
 - **Held by:** worker of the Fight team, orca session bf7d8e45, since 28 December 2026.
 - **Status:** working.
 - **Plan:**
-  1. [ ] Baseline in the simulator.
+  1. [x] Baseline in the simulator.
   2. [ ] `Assets/Game/Targets.cs`: the whole choice; threat and search range in `Stats`.
   3. [ ] Checks (`aims`, and in `touch`).
   4. [ ] `Threaten` in `PlayMoves.cs`, `Design/TARGETS.md`, `Design/MOVEMENT.md`.
   5. [ ] Report; hand over to the interface lead.
 - **Result:** none yet.
-- **Next step:** baseline.
+- **Next step:** Targets.cs.
 
 ## Steps
 
 - Read brief, order, worker rules and the choosing code; made this log.
+- Baseline: `lin 8 400` 12.00, `mixed 8 400` 10.88, locks/linc/cyc/react/play/afar/crowd without WRONG. New mode `aims` (Tools/sim/Aims.cs), 8 fights of 300 s: changes of a living target a minute, mixed heroes 10.81 (2.00 back within 2 s), foes 6.77 (0.98); lin heroes 7.05 (0.93), foes 6.04 (0.44). Ranged hand to hand 9.6 % of the time (mixed) / 10.1 % (lin), a warrior of their own after the attacker 27 % / 14 % of that time.
