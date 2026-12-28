@@ -1,6 +1,7 @@
 // Fire made of threads (Threads.cs): one strip shows many thin streaks that run along it, bright ones over red ones over almost black red, with gaps between them. The hot part burns away first, the dark red last.
 // uv: x metres along the strip, y across 0..1; uv2: x own number, y how many threads lie side by side; uv3: x 0 at the root .. 1 at the tip, y metres a second the threads run;
-// colour: r how hot, g burnt away, b how torn towards the tip, a how rough: 0 a clean smooth line .. 1 all threads.
+// y of uv2 at 0 or below: no threads, one soft flame made like the body of her dragon: full and round, deep gold with a pale heart, a softly darker rim.
+// colour: r how hot, g burnt away, b how torn towards the tip (soft flame: how clear, 0 solid), a how rough: 0 a clean smooth line .. 1 all threads.
 Shader "Game/Thread"
 {
     SubShader
@@ -26,8 +27,17 @@ Shader "Game/Thread"
                 half3 c = lerp(half3(.115, .008, .008), half3(.46, .022, .010), smoothstep(.10, .20, h)); c = lerp(c, half3(1.02, .115, .015), smoothstep(.30, .40, h));
                 c = lerp(c, half3(1.42, .37, .03), smoothstep(.50, .60, h)); c = lerp(c, half3(1.66, .86, .14), smoothstep(.70, .79, h)); return lerp(c, half3(1.95, 1.60, .82), smoothstep(.88, .97, h));
             }
+            // Red gold at the rim, deep gold, pale gold. The tones melt into each other.
+            half3 Mild(float h) { half3 k = lerp(half3(.95, .13, .015), half3(1.36, .36, .03), smoothstep(.02, .34, h)); k = lerp(k, half3(1.55, .68, .08), smoothstep(.36, .66, h)); return lerp(k, half3(1.75, 1.22, .42), smoothstep(.70, 1, h)); }
+            half4 Flame(float2 uv, float4 own, half4 c)
+            {
+                float y = uv.y * 2 - 1, x = own.z, l = uv.x - _Time.y * own.w, s = own.x, sway = Noise(float2(l * 4.2 + (y < 0 ? 0 : 23), s)) - .5, flow = Noise(float2(y * 1.1 + s, l * 5.0)) - .5;
+                float f = 1 - abs(y) * (1 + .30 * sway) - c.g * (.22 + 1.25 * x), m = smoothstep(.0, max(.30, fwidth(f) * 1.5), f);
+                float heart = smoothstep(.10, .85, f + .10 * y) * (1 - .55 * x); float h = saturate(.06 + heart * (.34 + .62 * c.r) + .34 * flow * f + .22 * (c.r - .5)); m *= (1 - c.b) * (1 - smoothstep(.45, 1, c.g)); return half4(Mild(h) * m, m * .97);
+            }
             half4 Paint(float2 uv, float4 own, half4 c)
             {
+                if (own.y < .01) return Flame(uv, own, c);
                 float y = uv.y, side = abs(y - .5) * 2, x = own.z, l = uv.x - _Time.y * own.w, s = own.x, many = own.y, rough = c.a;
                 float bow = (Noise(float2(l * 1.3, s)) - .5) * .35 * rough, across = (y + bow) * many;          // the threads sway together
                 float a = Noise(float2(across + s, l * .8)), b = Noise(float2(across * 2.6 + s + 31, l * 1.5 + a)), torn = Noise(float2(y * 3 + s, l * 3.4));
