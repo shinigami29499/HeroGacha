@@ -55,6 +55,7 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | done | Fight | films and `touch` of `5942223`: 0 `WRONG`; READY `a020c31` | yes |
 | done | Interface and fight | `26bede4`: passed (one minor `WRONG`, fight), ships as 1.10 | yes |
 | next | Fight | seven performance changes to measure, about 5 minutes | no |
+| after it | Interface | `4088c07` (camera rests under a covering page, still pages about 30 pictures a second, block stance help line): `refresh`, `build`, `touch "buttons and menus,teams"` | no |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
 
