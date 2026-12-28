@@ -1,5 +1,5 @@
 // The sign of a blow that lands (Hits.cs): for fire one round ball that turns to smoke, for all others core, bow of pressure, tongues in the way of the blow, sparks. Most of it lies before the body, some behind it, and the body hides that. The drawing itself: HitShape.hlsl.
-// One draw for all of them. uv: xy the square, x the way of the blow; z 1 before the body, 0 behind it; w what kind of blow (Hits.Form); more: x age 0..1, y own number, z colours (0 fire, 1 enemies, 2 holy, 3 poison), w size (Hits.Size; 5 is a stopped blow, 6 a drop of poison).
+// One draw for all of them. uv: xy the square, x the way of the blow; z 1 before the body, 0 behind it; w what kind of blow (Hits.Form); more: x age 0..1, y own number, z colours (Hits.Look), w size (Hits.Size); both by number, as in HitShape.hlsl.
 Shader "Game/Hit"
 {
     SubShader
