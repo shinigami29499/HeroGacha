@@ -1,10 +1,34 @@
 # Words: how texts of skills and explanations are written
 
-One session writes all of them: `Kit.cs` and `Celeste.cs` (skills), `Glossary.cs` (explained words). The page draws them, `WordCheck.cs` checks what they say, `BookCheck.cs` whether they fit.
+The UI writer lead writes all of them (owner, 28 December 2026: a writer of its own, apart from the story writer): `Kit.cs` and `Celeste.cs` (skills), `Glossary.cs` (explained words), `help.txt`, `notes.txt`, and the words on the screens. The story and the hero stories are the Story lead's. The page draws them, `WordCheck.cs` checks what they say, `BookCheck.cs` whether they fit.
 
 ## Ground rules
 
 Learned from Chaos Zero Nightmare (cards: the number first, one effect to a line, nothing else), Arknights (terms: "Unable to ...", plus and minus signs) and Epic Seven (states: "Unaffected by ..."). The owner chose these three on 27 December 2026; the owner's own words come before them.
+
+### What the other games do (studied 28 December 2026)
+
+| Game | How it words things | Read from |
+| --- | --- | --- |
+| Chaos Zero Nightmare | A card is its effects and nothing else, the number first: damage, then what else happens. A keyword is explained once, in one sentence | Fan sites found by search only; the official pages did not open from this PC |
+| Epic Seven | Whole sentences. The order is effect, chance, length. Every named state has its own one-sentence explanation. An extra effect stands apart, with its cost | Hero pages of a database site |
+| Arknights | A class line holds only what every member of the class has; a branch with nothing of its own says so. Limits are said outright: "cannot", "only" | Its wiki, class and operator pages |
+
+We take how they order and word things, never their names, text or pictures.
+
+**For every player text:**
+
+1. Check it against the code before writing it. What the game does not do is not written, not even as "not yet".
+2. Say what a player needs to decide something: what happens, to whom, when, and what stops it. A rule that changes a fight is never left out to keep a line short.
+3. A class text holds only what every hero of the class has. What one skill does stands in that skill's text.
+4. **A tip is something the player can do:** tap a skill or an ultimate, AUTO, the speed, the columns under Team positions, restart the round, the weather, the camera. Heroes move and choose targets by themselves, so "step out of the circle" or "keep attacking one enemy" is no tip. With no real tip, write "Nothing special".
+
+| Bad | Good |
+| --- | --- |
+| Step out of the red circle with a dash. (the player cannot move a hero) | Pick another weather in the pause menu to stop it. |
+| A barrier lasts until it is used up. (it also ends with time) | A barrier lasts until used up, or until its time ends. |
+| Assassins can evade. (no enemy assassin does) | (not written) |
+| After that: heal. (it also comes when the dome did not break) | When the dome ends: heal. |
 
 **Explanation** (opens on press and hold): what a word means in the whole game.
 
@@ -18,7 +42,7 @@ Learned from Chaos Zero Nightmare (cards: the number first, one effect to a line
 
 1. One effect, one line, in the order in which it happens.
 2. The number first, then what it is, then who gets it: "34 damage to enemies around the impact", "1 burn stack". No "deals", no "applies".
-3. The trigger stands before it, in colour, with a colon, always in one form: "On hit:", "After block:", "On landing:", "On break:", "Below 30% health:".
+3. The trigger stands before it, in colour, with a colon, always in one form: "On hit:", "After a block:", "On landing:", "On break:", "Below 30% health:".
 4. What goes up or down gets a sign: "+5% attack speed", "-40% damage taken".
 5. Every action word has one form, the plain one, everywhere (skills, explanations, help, playground, menus, words over the heads): push back, knock down, stun, drag, launch, heal, cleanse, block, evade, deflect, burn, weaken, return, leap. Never "pushes", "pushed", "pushing" (owner, 28 December 2026). A state is that word with its time: "stun for 2.4 s". The hero is always the one who acts; where that is unclear, name who gets it: "Heal the ally in most danger". The names of things are the same plain words; Knockdown is the name, "knock down" the action. A whole sentence in the help may stay normal English, but a marked word keeps its plain form.
 6. Over time, always the same way: "2 damage/sec for 6 s", "heal 5 health/sec for 4 s". Never a sum the player has to divide.
@@ -28,6 +52,8 @@ Learned from Chaos Zero Nightmare (cards: the number first, one effect to a line
 10. Nothing false. If a rule and a text disagree, the rule counts.
 
 Damage is the usual number, before stacks and other bonuses. Percent of health is always a part of the full health.
+
+**Natural English** (owner, 28 December 2026): short is not clipped. A line in the help or an explanation is a sentence a person would say, with its articles and verbs. Not "Full picture: ready.", but "A bright square is ready to use." Skill texts keep their form (number, what, who), joined with "and" where two things happen. A terse working style of the one who writes, or of a tool they use, never shapes what a player reads.
 
 ## Notation
 
@@ -74,7 +100,7 @@ Each icon shows the name and the explanation of its word (`Glossary.Of`). How st
 |---|---|---|
 | Bad: Stun | `stun` | dome, slam, fist, Celestia's skills, lightning |
 | Bad: Burn, with its level | `burn` | Rising Flame, Ember Step, Dragon Flame, fireballs |
-| Bad: Poison | `poison` | nobody yet |
+| Bad: Poison | `poison` | nobody yet (playground only; no text says a skill or a cleanse deals with it) |
 | Bad: Weaken | `weaken` | Gentle Flame |
 | Good: Stacks, with their number | `stacks` | Rising Flame |
 | Good: More damage | `more` | Rising Flame, Last Ember, Dragon Blessing |
@@ -129,7 +155,7 @@ No icon: mini stun, push back, knockdown and drag are over at once; Gentle Flame
 
 `Assets/Game/Resources/help.txt`, for players. Format at the top of `Assets/Game/HudHelp.cs`. One page: the categories at the left, the open one with its entries; the chosen entry as a card; every explained word of the card beside it. Special cases stand below the card as small cards, and a tapped one takes its place (owner, 28 December 2026).
 
-**Order:** what a new player needs first stands first: what to do (First fight), what is on the screen (Fight screen), how it goes on (Rounds), who fights (Classes, Hero numbers), what they do (Actions), how to stop a hit (Defense), how they get there (Movement), what stays on them (Status), what a hit does (Reactions), what they are doing (States), what is seen between (Poses), what stands outside the fight (Menus). Inside a category the common and the most often met stand first. Where the playground has the thing too, the book uses its name.
+**Order:** how a fight goes on (Rounds), who fights (Classes, Hero numbers), what they do (Actions), how to stop a hit (Defense), how they get there (Movement), what stays on them (Status), what a hit does (Reactions), what they are doing (States). Inside a category the common and the most often met stand first. Where the playground has the thing too, the book uses its name.
 
 **The help card** (owner, 28 December 2026: "Help ui and desc need to go learn from pro. Arknight or chaoszero nightmare or epicsevn 7", then "A" for the drawing `interface/pictures/help-from-pros.png`). We take their way of laying out and wording, never their names, pictures or text.
 
@@ -146,8 +172,6 @@ Every entry of a category has the same chips and the same block, in the same ord
 
 | Category | Chips | Headed block |
 |---|---|---|
-| First fight | Where, When | How |
-| Fight screen | Where, Touch | Shows |
 | Rounds | Starts, Ends | After it |
 | Classes | Range, Hits first, Moves | Has |
 | Hero numbers | Used for | Changed by |
@@ -157,8 +181,8 @@ Every entry of a category has the same chips and the same block, in the same ord
 | Status | Lasts, Again after, From | Removed by |
 | Reactions | From, How far | Stopped by |
 | States | Starts, Ends | Changes |
-| Poses | When | Seen |
-| Menus | Where | You can |
+
+No entries for what a player sees anyway: menus, the fight screen, poses, how a first fight goes (owner, 28 December 2026). One exception, because nothing on the screen shows them: the camera gestures, under Actions.
 
 **Everything has help** (owner, 28 December 2026). A line `^ keys` in an entry names what it explains: `mark:Burn`, `reaction:Push`, `word:Block`, `number:Heal`, `area:Danger`, `job:Knight`, `weather:Rain`, `play:Poses`, `place:pause` (a button). `Hud.HelpGaps` lists what no entry names and `BookCheck` fails on it, so a new sign, class or button needs its line.
 

@@ -60,8 +60,8 @@ public partial class Hero
     // Sanctuary with the staff: it goes up and sinks slowly.
     static readonly Strike StaffLift = new() { name = "hit1", pose = "sanctuary", windup = .45f, hold = .30f, recover = .75f, stay = true, art = Art.Call };
 
-    /// <summary>The shot of a plain attack. Hers come in two looks in turn, with the same times (owner: two basic attacks that share their key frame times).</summary>
-    Strike NextShot() { var s = Walking ? StaffShot : Shoot_; if (Healer && (other = !other)) s.pose = "shoot2"; return s; }
+    /// <summary>The shot of a plain attack. Hers come in two looks in turn, with the same times (owner: two basic attacks that share their key frame times). The third one is no shot: she raises her hands and calls the light down on an ally.</summary>
+    Strike NextShot() { var s = Walking ? StaffShot : Shoot_; if (Lights) s.pose = "sanctuary"; else if (Healer && (other = !other)) s.pose = "shoot2"; return s; }
     bool other = true;          // so that the first one is the lead straight
     /// <summary>She goes with her staff: she walks only.</summary>
     public bool Walking => Healer && Celeste.Staff;
@@ -80,13 +80,17 @@ public partial class Hero
 
     void Shine(Fighter foe)
     {
-        Bolts++; var s = Missile(1); s.kind = Texts.Kind.Holy;
-        float flies = Holy.Shoot(Holy.Lantern(this), foe, f => { if (this && f && f.Alive) f.Hurt(this, s, f.Drawn + Vector3.up * .72f); }); Gleam(); if (foe is Ranked aim) aim.Aimed(flies, transform.position - aim.transform.position);
+        Bolts++; var s = Missile(1); s.kind = Texts.Kind.Holy; Counts();
+        float flies = Holy.Shoot(Holy.Lantern(this), foe, f => { if (this && f && f.Alive) f.Hurt(this, s, f.Drawn + Vector3.up * .72f); }); if (foe is Ranked aim) aim.Aimed(flies, transform.position - aim.transform.position);
     }
-    /// <summary>To be called with every plain attack, from afar or by hand: each third one also lets a holy beam come down on the ally with the least health.</summary>
+    /// <summary>To be called with every plain attack that strikes or shoots, from afar or by hand.</summary>
+    void Counts() { if (Healer && !Plain) Rules.Attack(); }
+    /// <summary>Her next plain attack is the third. Owner, 28 December 2026: "Third light only heal the ally. Not attack ênmy celstia".</summary>
+    bool Lights => Healer && !Plain && Rules.Due;
+    /// <summary>The third attack: only a holy beam that comes down on the ally with the least health. It strikes nobody, so it also comes with somebody at her heels.</summary>
     void Gleam()
     {
-        if (!Healer || Plain || !Rules.Attack()) return; Thirds++;
+        Rules.Attack(); Thirds++; Holy.Glint(this, GetComponent<Animator>().GetBoneTransform(Right ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand));          // a light on her raised hand: it is she who calls it
         Holy.Third(Celeste.Weakest(this), f => { if (f && f.Alive) ((Hero)f).Heal(f.maxHealth * Celeste.Third * Kit.healing); });
     }
 

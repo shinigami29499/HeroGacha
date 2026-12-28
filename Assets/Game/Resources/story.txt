@@ -1,8 +1,27 @@
 // The stories of the heroes, read on the Story tab of the hero page. A hero with no story here has no tabs.
-// Only text the owner has said yes to. It is written in Design/story/WORLD.md (the story lead).
+// The text is the story lead's and goes in word for word, from Design/story/WORLD.md. Do not reword it here.
 //
-// # Lin              the name of the hero
-// > Her own words    at most 60 letters, without quote marks
-// ## Past            a heading of 1 or 2 words; below it its text, at most 160 letters
-// ## Path
-// ## Secret
+// # Lin        the name of the hero
+// ## Past      a heading of 1 or 2 words; below it its text, at most 160 letters. Three parts.
+
+# Lin
+## Past
+War took her family while she was still small. A martial artist took her in, and under that one steady roof she learned to have a home again.
+## Path
+Then her own fire awakened. It took her teacher and it took her house, and when the flames died, the whole village turned its back on her.
+## Heart
+She walks alone and tries to be hard as stone. Yet her heart is gentle as a warm sun, and small things are very dear to her.
+# Celestia
+## Past
+She was a golden child. Luck came with her like morning light through an open door, and happiness was never far behind.
+## Path
+She could not pass by anyone in need. Helping, and helping still, she grew to be the high priestess of the kingdom.
+## Heart
+Soft, innocent and full of hope, she believes in the goddess of creation with a faith that no night has ever put out.
+# Lielle
+## Past
+The palace taught her to kill as softly as water closes. Great names have fallen by her hand, and not one has ever led back to her.
+## Path
+Once, she had a partner. That partner betrayed her. She barely lived, and on the edge of death she swore never to trust again.
+## Heart
+Sweet, smiling, innocent: no one lies more beautifully. Under that still surface the water runs deep, and it grows darker.

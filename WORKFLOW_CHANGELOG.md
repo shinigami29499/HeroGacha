@@ -7,6 +7,17 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 3.0 · 2026-12-28 · The coordinator hands out the work without asking
+
+A major number: two rules are reversed (one session when picking up; asking about taste that needs a look).
+
+- **Before:** picking up started at most one lead; open picks waited for the owner.
+- **After:** the main session, called the coordinator, gives every open job that does not wait for the owner to its lead, up to the plan's limit; a pick with a recommendation is taken and shown; only money, sign-in, downloads, deletion, messages, a new class and the owner's story wait. From the general rules 2.1: a new account is asked for its plan again.
+- **Why:** the owner: "tell them to do their job. instead of asking me. u r the coordinator".
+- **Read:** `WORKING.md` "Main session (the coordinator)", "Starting sessions", "Account and usage".
+- **On the next request:** merge `main` into your branch first; do not stop for a question of taste.
+- **Ask first:** only what the list above names.
+
 ### 2.0 · 2026-12-28 · Short prompts, contractor, parallel work, sizing by plan, change logs
 
 - **Before:** the main session did no work however small; two workers for each team; a usage limit was no reason to do less; no log of rule changes.

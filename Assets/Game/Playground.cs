@@ -135,7 +135,7 @@ public static partial class Playground
     static IEnumerator Wait(float seconds) { for (float t = 0; t < seconds; t += Time.deltaTime) yield return null; }
     static IEnumerator Now(Action<Hero> what) { what(Star); yield return Wait(.3f); }
 
-    static IEnumerator Blows(int many, bool kicks = false) { Star.Drill(many, kicks); for (float t = 0; t < 14 && Star.Alive && Star.Drilling; t += Time.deltaTime) yield return null; yield return Wait(Star.Kit.Far ? 1.2f : .5f); }          // a shot has to arrive
+    static IEnumerator Blows(int many, bool kicks = false) { if (many < 3) Star.Renew(); Star.Drill(many, kicks); for (float t = 0; t < 14 && Star.Alive && Star.Drilling; t += Time.deltaTime) yield return null; yield return Wait(Star.Kit.Far ? 1.2f : .5f); }          // Renew: Celestia counts from the start, so that it is a blow and not her third attack, which only heals; the wait: a shot has to arrive
     static IEnumerator Knee() { Star.Drill(1, knee: true); for (float t = 0; t < 6 && Star.Alive && Star.Drilling; t += Time.deltaTime) yield return null; }
 
     /// <summary>The nearest dummy comes and strikes, or throws; she answers it like this.</summary>
