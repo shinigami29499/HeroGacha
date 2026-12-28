@@ -100,7 +100,7 @@ public partial class Hud
         d.mark = Flat(At(r, 30, 121, 14, 14), Fire).Cut(7); d.first = Word(At(r, 28, 112, bw, 34), "", 26, Ink, thick: true, dark: false); d.second = Word(At(r, 28, 148, bw, 30), "", 21, Lead, dark: false);
         d.rail = Flat(At(r, 28, 188, bw, 8), Hair); d.load = Flat(At(r, 28, 188, bw, 8), Fire);
         d.button = Orange(r, 28, 192, false, "newsupdate", "", () => { if (Updates.Now == Updates.Step.None) Updates.Check(); else Updates.Go(); }, out d.plate, out d.label); d.edge = Flat(At(d.plate.transform, 0, 0, SmallW, SmallH), Hair).Cut(18).Line(1.5f);
-        d.third = Word(At(r, 28, 222, bw, 34), "You can go back to the fight.", 21, Lead, dark: false); Desk_();
+        d.third = Word(At(r, 28, 222, bw, 34), Said("update.wait"), 21, Lead, dark: false); Desk_();
     }
 
     /// <summary>What the box says now: it follows Updates.</summary>

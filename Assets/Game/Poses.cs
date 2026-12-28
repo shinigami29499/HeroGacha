@@ -12,12 +12,14 @@ public class Pose
     public Vector3 leadFoot = new(.35f, 0, -.05f), rearFoot = new(-.35f, 0, .08f);               // from the spot on the floor; free: from the hip joint
     public Vector3 leadKnee = new(1, 0, .25f), rearKnee = new(.7f, 0, .75f);
     public float leadHeel, rearHeel, leadFree, rearFree, open;                                    // degrees the heel is up (free foot: toes stretched); 1 = the foot is in the air; open: hands open instead of fists
+    // The healer only (HealerMoves.cs): where the head of her staff points; 1 = the free hand holds the staff too, so far above the other one (metres); 1 = she lies; 1 = the free hand has taken up the robe.
+    public Vector3 staff = new(.05f, 1, .02f); public float both, above, lying, hold;
 
     /// <summary>The same pose told from the other side: the other foot leads, the viewer stands on the other hand.</summary>
     public Pose Flipped()
     {
         static Vector3 N(Vector3 v) => new(v.x, v.y, -v.z);
-        return new Pose { hip = hip, pelvis = pelvis, turn = -turn, chest = chest, twist = -twist, roll = -roll, lead = N(rear), rear = N(lead), leadElbow = N(rearElbow), rearElbow = N(leadElbow), leadFoot = N(rearFoot), rearFoot = N(leadFoot), leadKnee = N(rearKnee), rearKnee = N(leadKnee), leadHeel = rearHeel, rearHeel = leadHeel, leadFree = rearFree, rearFree = leadFree, open = open };
+        return new Pose { hip = hip, pelvis = pelvis, turn = -turn, chest = chest, twist = -twist, roll = -roll, lead = N(rear), rear = N(lead), leadElbow = N(rearElbow), rearElbow = N(leadElbow), leadFoot = N(rearFoot), rearFoot = N(leadFoot), leadKnee = N(rearKnee), rearKnee = N(leadKnee), leadHeel = rearHeel, rearHeel = leadHeel, leadFree = rearFree, rearFree = leadFree, open = open, staff = N(staff), both = both, above = above, lying = lying, hold = hold };
     }
 
     /// <summary>A mixture; t over 1 goes past the second pose.</summary>
@@ -32,6 +34,7 @@ public class Pose
         into.lead = Arc(a.lead, b.lead); into.rear = Arc(a.rear, b.rear); into.leadElbow = V(a.leadElbow, b.leadElbow); into.rearElbow = V(a.rearElbow, b.rearElbow);
         into.leadFoot = V(a.leadFoot, b.leadFoot); into.rearFoot = V(a.rearFoot, b.rearFoot); into.leadKnee = V(a.leadKnee, b.leadKnee); into.rearKnee = V(a.rearKnee, b.rearKnee);
         into.leadHeel = F(a.leadHeel, b.leadHeel); into.rearHeel = F(a.rearHeel, b.rearHeel); into.leadFree = Mathf.Clamp01(F(a.leadFree, b.leadFree)); into.rearFree = Mathf.Clamp01(F(a.rearFree, b.rearFree)); into.open = Mathf.Clamp01(F(a.open, b.open));
+        into.staff = V(a.staff, b.staff); into.both = Mathf.Clamp01(F(a.both, b.both)); into.above = F(a.above, b.above); into.lying = Mathf.Clamp01(F(a.lying, b.lying)); into.hold = Mathf.Clamp01(F(a.hold, b.hold));
         return into;
     }
 }
@@ -144,6 +147,13 @@ public static partial class Poses
             coil = new() { hip = H(-.10f, .96f), pelvis = -22, turn = 62, chest = -40, twist = 70, lead = P(.18f, .96f, .25f), leadElbow = P(.8f, .1f, .5f), rear = P(-.30f, .94f, .25f), rearElbow = P(-1, .1f, .4f), leadFoot = P(.10f, -.42f, .05f), leadFree = 1, leadHeel = 40, leadKnee = P(1, .5f, .2f), rearFoot = P(-.55f, -.45f, .1f), rearFree = 1, rearHeel = 60, rearKnee = P(.4f, -1, .3f) },
             hit = new() { hip = H(-.02f, .40f), pelvis = 34, turn = 42, chest = 62, twist = 22, roll = 4, lead = P(-.62f, .50f, .15f), leadElbow = P(-.6f, .8f, .3f), rear = P(.42f, -.92f, .05f), rearElbow = P(-.4f, .3f, 1), leadFoot = P(.42f, 0, -.08f), rearFoot = P(-.55f, 0, .12f), rearHeel = 62, rearKnee = P(.5f, -.9f, .5f) },
         },
+        // Crushing blow: both feet planted wide, both fists high over the head and the back bent like a bow; then the whole body comes down and the fists go into the floor.
+        ["crush"] = new()
+        {
+            part = Blow.Part.RearHand, swing = 172,
+            coil = new() { hip = H(-.10f, .84f), pelvis = -14, turn = 66, chest = -30, twist = 68, lead = P(.14f, .97f, .22f), leadElbow = P(.8f, .1f, .5f), rear = P(-.18f, .96f, .20f), rearElbow = P(-1, .1f, .4f), leadFoot = P(.46f, 0, -.06f), rearFoot = P(-.50f, 0, .10f), rearHeel = 10, leadKnee = P(1, 0, .35f), rearKnee = P(-.1f, 0, 1) },
+            hit = new() { hip = H(.10f, .48f), pelvis = 40, turn = 58, chest = 78, twist = 56, lead = P(.52f, -.86f, .12f), leadElbow = P(.3f, .3f, 1), rear = P(.46f, -.88f, -.05f), rearElbow = P(-.3f, .3f, 1), leadFoot = P(.52f, 0, -.08f), rearFoot = P(-.60f, 0, .12f), rearHeel = 34, leadKnee = P(1, 0, .5f), rearKnee = P(.2f, 0, 1) },
+        },
         // Calling: bent over crossed arms, then both hands open to the sky.
         ["cast"] = new()
         {
@@ -207,6 +217,8 @@ public class Poser
         Size(false);
     }
 
+    /// <summary>She carries a staff in her leading hand.</summary>
+    public bool Staff;
     bool small;
     /// <summary>Lengths of the build that is worn now (see Joints).</summary>
     public void Size(bool chibi) { small = chibi; leg = leg0 * (chibi ? Joints.Legs : 1); ankle = ankle0 * (chibi ? Joints.Feet : 1); foot = foot0 * (chibi ? Joints.Feet : 1); socket = socket0 * (chibi ? Joints.Hips : 1); }
@@ -324,7 +336,8 @@ public class Poser
 
         Arm(lead, right ? HumanBodyBones.LeftShoulder : HumanBodyBones.RightShoulder, p.lead, p.leadElbow); Arm(rear, right ? HumanBodyBones.RightShoulder : HumanBodyBones.LeftShoulder, p.rear, p.rearElbow);
         Limb(lead, p.leadFoot, p.leadKnee, p.leadHeel, p.leadFree, leadOff, 0); Limb(rear, p.rearFoot, p.rearKnee, p.rearHeel, p.rearFree, rearOff, 1);
-        if (p.open > 0) { Open(leftFingers); Open(rightFingers); }
-        void Open(List<(Transform, Quaternion)> list) { foreach (var (t, rest) in list) t.localRotation = Quaternion.Slerp(t.localRotation, rest, p.open * share * .85f); }
+        // A hand that holds a staff is a fist round it, whatever the pose says: the leading one always, the other as far as it holds on too.
+        if (p.open > 0) { Open(right ? leftFingers : rightFingers, Staff ? p.open * p.lying : p.open); Open(right ? rightFingers : leftFingers, Staff ? p.open * (1 - p.both) : p.open); }
+        void Open(List<(Transform, Quaternion)> list, float open) { if (open > 0) foreach (var (t, rest) in list) t.localRotation = Quaternion.Slerp(t.localRotation, rest, open * share * .85f); }
     }
 }

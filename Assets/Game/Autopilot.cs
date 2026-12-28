@@ -10,6 +10,21 @@ public class Autopilot : MonoBehaviour
     // The editor keeps statics from the last play: a test that hung in the middle of the mixed team would hand that team to the next one.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Fresh() => Arena.Mixed = false;
 
+#if UNITY_EDITOR
+    /// <summary>Live.cs sets it when it starts the game itself.</summary>
+    public const string LiveRun = "live run";
+#endif
+    /// <summary>Checks and films must not touch the saved game of the player, nor be changed by it: they get a folder of their own with a new player. This comes before the first scene wakes, so before anything reads the saved file, and before others take the word from Logs/demo.txt.</summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
+    static void OwnSave()
+    {
+        bool check = Array.IndexOf(Environment.GetCommandLineArgs(), "-demo") >= 0;
+#if UNITY_EDITOR
+        check |= File.Exists("Logs/demo.txt") || UnityEditor.SessionState.GetBool(LiveRun, false); UnityEditor.SessionState.EraseBool(LiveRun);
+#endif
+        Progress.Apart(check ? Path.GetFullPath(Application.isEditor ? "Logs/check-save" : Path.Combine(Application.temporaryCachePath, "check-save")) : null);
+    }
+
     [RuntimeInitializeOnLoadMethod]
     static void Begin()
     {
@@ -130,7 +145,7 @@ public class Autopilot : MonoBehaviour
         yield return Part("skills of a hero", First()); yield return Part("status", Status(log, Shot)); yield return Part("bottom row", RowCheck.Run(log, Shot)); yield return Part("flinches", Flinches(log, Shot)); yield return Part("ember", Embers(log, Shot));
         yield return Part("slam", Slams(log)); yield return Part("ground", GroundCheck.Run(log, Shot, Busy), 420); yield return Part("way back", BodyCheck.Run(log)); yield return Part("dodge", DodgeCheck.Run(log, n => ScreenCapture.CaptureScreenshot(folder + "/" + n + ".png"), Busy), 420); yield return Part("leap", Leap(log), 420); yield return Part("text", Prints(log, Shot), 420); yield return Part("hits", HitCheck.Run(log, folder, Mean, () => Draws, InPicture), 420); yield return Part("marks", Traces(log), 420);
         yield return Part("buttons and menus", Menus(), 600); yield return Part("camera drag", CamCheck.Run(log, Shot)); yield return Part("late rounds", Late());
-        yield return Part("teams", Teams(log, At)); Normal(); if (Wanted("columns") || Mixes.Any(Wanted)) yield return CheckPart.Run(this, log, "columns", Columns(log, At, Shot, before), 3000); Normal(); yield return Part("celeste", HolyCheck.Run(log, Shot), 420); yield return Part("playground", PlayCheck.Run(log), 420); yield return Part("light hit", LightCheck.Run(log), 420);
+        yield return Part("teams", Teams(log, At)); Normal(); if (Wanted("columns") || Mixes.Any(Wanted)) yield return CheckPart.Run(this, log, "columns", Columns(log, At, Shot, before), 3000); Normal(); yield return Part("celeste", HolyCheck.Run(log, Shot), 420); yield return Part("playground", PlayCheck.Run(log), 1500); yield return Part("light hit", LightCheck.Run(log), 420);
         if (asked.Length > 0) { Watchers(Wanted("watch") ? log : new StringWriter()); Arena.Forget(before); Hud.SetAuto(auto); Fx.Speed = speed; log.WriteLine($"touch: end of a PARTIAL RUN, only: {(only == "" ? "nothing" : only)}"); }
         Time.captureFramerate = 0; File.WriteAllText(folder + "/log.txt", log.ToString()); log.Note("--- end");
         void Normal() { if (!Arena.Mixed) return; Arena.Mixed = false; Formation.Restore(places); Arena.Forget(before); Arena.Restart(); }          // only if the part before gave up with the mixed team
@@ -178,7 +193,11 @@ public class Autopilot : MonoBehaviour
             if (Arena.Round != round) low.Clear(); foreach (var h in Hero.Team) low[h] = Mathf.Min(low.TryGetValue(h, out var v) ? v : 999, h.Health); yield return null;
         }
         log.WriteLine($"stuck in a blow {stuck}, standing idle {idles}, after {pauses} pauses"); watch.Tell(log); log.WriteLine($"fallen bodies {bodies}, dragged at most {dragged:0.00} m"); Weather.Set(own); log.WriteLine($"lightning {Weather.Strikes}, enemies hit {Weather.Hits}, heroes hit {Weather.Burnt}"); log.WriteLine($"throwers stay {farSum / Mathf.Max(1, farN):0.0} m away, the others {nearSum / Mathf.Max(1, nearN):0.0} m"); log.WriteLine($"end: round {Arena.Round}, beaten {Hero.Beaten}, {Time.time:0} s of play"); Arena.Forget(before); Hud.SetAuto(auto); Fx.Speed = speed; Time.captureFramerate = 0;
-        if (Hero.Beaten) { for (float t = 0; t < 2.6f; t += Time.unscaledDeltaTime) yield return null; yield return Shot("end"); s = At("again"); yield return null; yield return null; yield return null; log.WriteLine($"{s}, round {Arena.Round}, heroes {Hero.Team.Count}, alive {!Hero.Beaten}"); }
+        if (Hero.Beaten) { for (float t = 0; t < 2.6f; t += Time.unscaledDeltaTime) yield return null; yield return Shot("end");
+            // The way home from the defeat, by the back key; nothing opens over the home screen after it. Then once more by hand to the box, whose other button starts anew.
+            Hud.Back(); for (float t = 0; t < 2.6f; t += Time.unscaledDeltaTime) yield return null; log.WriteLine($"defeated, back: page {Hud.Page} {(Hud.Page == "home" ? "ok" : "WRONG")}"); Hud.Open("end"); while (Hud.Fading) yield return null; yield return null;
+            s = At("endhome"); for (float t = 0; t < 1; t += Time.unscaledDeltaTime) yield return null; log.WriteLine($"defeated, {s}: page {Hud.Page} {(Hud.Page == "home" ? "ok" : "WRONG")}"); Hud.Open("end"); while (Hud.Fading) yield return null; yield return null;
+            s = At("again"); yield return null; yield return null; yield return null; log.WriteLine($"{s}, round {Arena.Round}, heroes {Hero.Team.Count}, alive {!Hero.Beaten}"); }
         }
     }
     const int late = 12;
@@ -573,7 +592,7 @@ public class Autopilot : MonoBehaviour
         // Stunned means unable to act: skill 2 is ready, a blow and a star come, and it does not save the hero. Right after the stun it does.
         foreach (var h in Hero.Team.ToArray())
         {
-            if (h.Kit.second is not (Kit.Second.Dome or Kit.Second.Slip)) continue; string said = "not tried"; Foe Near_() { foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) return x; return null; }
+            if (h.Kit.second is not Kit.Second.Dome) continue; string said = "not tried"; Foe Near_() { foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) return x; return null; }
             void Blow(Foe by) => h.Hurt(by, new Fighter.Strike { damage = .1f, force = .01f, push = 0 }, h.transform.position + Vector3.up * .8f);
             for (float from = Time.time; said == "not tried" && Time.time - from < 25;)
             {

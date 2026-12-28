@@ -21,3 +21,5 @@ Light, tone and glow are only nearly those of Unity. No other effects, only a st
 `python Tools/look/area.py <picture of the game> Logs/look/area.html` shows ground markers with the real `Area.shader`. In the console of the page: `draw([[x, z, reach, shape], [way x, way z, wide, kind + sign / 10], [grown, there, pulse, thin + 2 * drawing]], …)`.
 
 `python Tools/look/near.py <page> <picture> ...` makes close pictures of such a page with a headless Edge and prints the largest step of brightness; its first line lists the arguments. `Tools/sim/one.sh`, `Tools/touch.sh` and `Tools/film.sh` do the same kind of work for the simulator, the big check and the films.
+
+`bash Tools/sim/run.sh clay <file.json>` writes the mesh of the crater, `python Tools/look/crater.py <file.json> Assets/Stage/ground.png <out.png> [an older Crater.shader]` draws six moments of it with the real `Crater.shader`; the light is a plain stand-in.

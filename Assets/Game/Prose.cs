@@ -113,28 +113,3 @@ public class Prose : MaskableGraphic
         }
     }
 }
-
-/// <summary>The fine dotted lines below the words that have an explanation, all in one mesh, in the material of the plates.</summary>
-[RequireComponent(typeof(CanvasRenderer))]
-public class Dots : MaskableGraphic
-{
-    public Texture picture; public Vector2 full; public Passage say;          // full: a white place on the picture
-    const float Wide = 2.6f, Step = 6.4f, Below = .235f;
-    public override Texture mainTexture => picture ? picture : s_WhiteTexture;
-    public override Material defaultMaterial => Slab.Look ? Slab.Look : base.defaultMaterial;
-
-    protected override void OnPopulateMesh(VertexHelper vh)
-    {
-        vh.Clear(); if (say == null) return; var r = rectTransform.rect;
-        foreach (var s in say.spots)
-        {
-            int n = Mathf.Max(2, Mathf.RoundToInt((s.at.width - Wide) / Step) + 1); float step = (s.at.width - Wide) / (n - 1), y = r.yMax - s.line - say.size * Below; Color32 c = s.color;
-            for (int i = 0; i < n; i++)
-            {
-                const float half = Wide / 2, reach = half + .8f; float x = r.xMin + s.at.x + half + i * step; int q = vh.currentVertCount; var v = UIVertex.simpleVert; v.color = c; v.uv0 = full; v.uv2 = new Vector4(half, 0, 0, 0);
-                for (int k = 0; k < 4; k++) { float a = k >> 1 == 0 ? -reach : reach, b = k is 1 or 2 ? reach : -reach; v.position = new Vector3(x + a, y + b); v.uv1 = new Vector4(a, b, half, half); vh.AddVert(v); }
-                vh.AddTriangle(q, q + 1, q + 2); vh.AddTriangle(q + 2, q + 3, q);
-            }
-        }
-    }
-}

@@ -2,6 +2,30 @@
 
 Written by the main session only (the coordinator). Last change: 28 December 2026, about 20:15, picked up in Claude. **At work: the fight, design and interface leads.** How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
 
+## The big push (28 December, 23:15): read this first
+
+The owner is away, wants the whole game far better (speed, gameplay, mechanics, text, interface, one art style, effects) and no questions: CLAUDE.md, first rule. Each lead has its program by message:
+
+- **Release:** 1.23, then a version after each tested group. Unity order: interface and 1.23, VFX, fight, interface, next version, clean-up.
+- **VFX (Opus):** burning fire, barrier A (halo behind the head, picked by the coordinator), then the worst five effects.
+- **Fight (Opus):** Lielle's rules (`Teams/confirmed/lielle.md`, settled), fixes without Celestia's own body, feel of a fight.
+- **Interface (Opus):** face cards, playground list, skill page; then every screen in the language of the owner's CZN hero page, no waiting for more pictures.
+- **Design (Opus):** sharp cards from the two Flow originals, Lielle's model, side-view heads, layers.
+- **Animated cards** (owner: "card art look good now. so use my flow credit to make some good animated card art. stop when hit 100 left okay?"): design lead, Lin, Celestia B, Lielle; never below 100 credits (the old floor of 190 is gone). The two still-picture downloads from Flow wait for the owner's own yes. Keep going until the owner is back.
+- **UI writer (Opus):** Lielle's texts, a pass over every word, first-minutes hints. **Story (Opus):** scenes for the chapters, fight lines; gaps filled with marked ideas of ours, the twist stays unwritten.
+- **Workers of the coordinator:** `claude/cleanup` (dead code, assets, speed; last run 918,000 triangles, 487 draw calls with 11 fighters) and an outside review of the gameplay (`review.md` in the coordinator's scratchpad; its list goes to the leads).
+
+**The review sets the order** (`Design/REVIEW.md`, 28 December, an outside look at 1.23 with the simulator: an untouched team lasts 12.2 rounds, Auto 13.9; no sound; the enemies are Lin in navy). All ten changes are accepted by the coordinator:
+
+- **1.24:** face cards, playground list, skill page, sharp cards, burning fire and barrier A, the fight fixes, the review's small bugs.
+- **1.25, the story version:** chapters with their own strength and one new thing each, scenes before and after, first-minutes hints, the heavy attack that an ultimate breaks, sounds made in code (with a switch), fewer words and numbers on screen.
+- **1.26:** enemies with a shape of their own, ultimates aimed by hand, Lielle to play, heroes who need each other, all screens in the new language.
+- Lin's evade goes from 40 % to 25 % with 1.26 (named in the update note). Poison and draft classes no fight uses go out.
+
+**Story, 23:30:** all eight chapters are written (scene before and after each fight), with voice lines and two named giants (the Eldest in 4, the Lantern Eater in 8): `claude/story-lead-2-d89135` `114d0212`. Accepted by the coordinator, **not in the game yet**; the scene player is in code (`b6fcf2a6`), planned for 1.25. What is ours and not the owner's: `Design/story/OURS.md` there; show it to the owner.
+
+**Animated cards, 23:30:** Lin's clip is good (10 credits, 240 left), Celestia and Lielle follow. **Saving from Flow does not work through Claude:** the click is taken, no file arrives (design lead four tries, coordinator one). The owner has to save the clips and the two still pictures themselves, or allow the download in the browser. Do not look for a way around it.
+
 ## Next step
 
 The owner, 28 December: "tell them to do their job. instead of asking me. u r the coordinator". Rules 3.0: open jobs go to their leads at once and open picks are taken ([WORKING.md](WORKING.md), "Main session").
@@ -55,6 +79,30 @@ The owner, 28 December: "plz keep track of story as this is most importance thin
 **Playground moves** (owner: "still shit maybe detail list with play button like epic seven is better"): a list, one row a move with icon, name, what it does and a play button. Interface lead; words from the UI writer. Orange buttons get one size (`Teams/confirmed/ui.md`). Poses page ("poses still have too much shit"): only Idle, Victory, Defeated; hit reactions move to Defense; nothing "not built yet" is shown.
 
 **Celestia's closed-flower barrier** (owner: "the close flower effect look bad. find another way"; read as the petal bud of her barrier): the VFX lead draws other ways, the owner picks.
+
+**Lielle's model** (owner: "irelle can start building model now. i tell u skill later"): design lead, full-body sheet shown to the owner first, then the model in Blender. No attacks, skills, movement or effects until the owner tells them.
+
+**Celestia's card face turned down** ("long face an like same feature with lielle is bad"): her own face; Lielle sets the drawing only (`Teams/confirmed/card-art.md`). Lin's card still needs the swirls to the elbow. 1.22 is out.
+
+**Lin's fire must look like burning** (owner: "bad fire . i want sth more of a burning . some of the original design is good, but idk u keep them . for this plz like cook sth u think is best"; picture `D:\AnimeArt\HeroGacha\work\fire-owner-2026-12-28\lin-in-game-bad-owner.png`): free hand, VFX lead; shown as a film before it goes in.
+
+**Cards decided** (owner: "lin good. start buildinng other ui skill. lielle start building model / celes rework"): Lin's card is approved and goes in, with her skill pictures and other art made from it; Celestia's card is reworked properly, two or three versions to pick; Lielle's model is built without waiting for a yes on her sheet; the skill screens are built. Waiting for the owner: look A, B or C (`D:\AnimeArt\HeroGacha\interface\ui3\pictures\three-directions.jpg`).
+
+Flow is at its NB3 limit; for Celestia's redraw only, the owner allowed Nano Banana 2.1 ("Yes, try 2.1").
+
+**UI: copy CZN first** (owner: "can u copy czn ui exactly as it is then we reconfig from there"): replaces looks A, B, C. Interface lead; waiting for the owner's CZN screenshots (`Teams/confirmed/ui.md`).
+
+**Heads in side view** (owner: "model don't have horizontal view . like when she facing enemy direction horizontal to her. then her head look weird"): design lead fixes the profile of the hero models, tested in eight directions; Lielle too.
+
+Celestia's card: versions A, B, C shown (Nano Banana 2.1); waiting for the owner's pick.
+
+**Ship** (owner: "b is good. ship"): Celestia's card B and Lin's card are approved; the next version goes out with them and whatever is tested. Release lead, with the design and interface leads (5:7 fit). Memory is tight for the build.
+
+**1.23** (release lead): 1.22 plus both cards, the 5:7 screens and one orange button size. Left out until separated from Celestia's own body, which the owner turned down: the playground list, skill page, saved progress (interface lead) and `claude/owner-fixes` (fight lead). Build waits for memory.
+
+**Story, hero lines** (story lead, `662c2a0d` on `claude/story-lead-2-d89135`, `Design/story/WORLD.md`, not merged): Lin "Watch your step. Small things live here too." Celestia "Look up with me. Tomorrow will be kinder, I know it." Lielle, for later, "Of course you can trust me. Why would I ever lie to you?"
+
+**Lielle's sheet shown** (`Design/cards/waiting/lielle-sheet.jpg`, design branch). Open with the owner: her eye colour and whether the eyes open in a fight; scabbard or not; the invented parts (white stockings, white ankle boots with blue heels, blue back lacing and bow, hair to the knee). Model code started; where sheet and card differ, the card wins.
 
 ## The whole UI (owner, 28 December)
 

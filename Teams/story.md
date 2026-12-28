@@ -8,8 +8,12 @@ The owner: "plz keep track of story as this is most importance think of the game
 
 - [x] The name **Afterquiet** checked against the story and recorded (`Design/story/NAMES.md`).
 - [x] Story mode planned (`Design/story/STORYMODE.md`), chapter titles and lines written (below).
-- [x] Open points for the owner, shortest first, with recommendations (`Design/story/HOLES.md`, top).
-- [ ] The owner's answers. Nothing is mended or added until they come.
+- [x] Open points for the owner listed; since answered by us for now (below).
+- [x] New order, passed on by the coordinator: "make my game 1000 more better", open questions decided by us until the owner says otherwise. All our answers and additions: `Design/story/OURS.md`.
+- [x] Scenes before and after the fight for all eight chapters: `Assets/Game/Resources/scenes.txt`. What happens in each, and how a scene plays: `Design/story/STORYMODE.md`. The coordinator accepted chapters 1 to 3 as they stand; 4, 7 and 8 were reworked on its word (a named giant at 4 and 8, Lielle's betrayal left as a choice, an open and hopeful end).
+- [x] Lines in the fight, two for each hero and moment: `Assets/Game/Resources/voices.txt`.
+- [x] Lielle's skill names agreed with the UI writer (`2faac0cc`): Like Water, Silent Current, Broken Trust, Parting Smile, Gathering Tide.
+- [ ] See the scenes on the screen once the interface lead has built them. The two files have no `.meta` yet; Unity writes them.
 - Follow-up outside this team: `CLAUDE.md` still calls "Hero Gacha" the working name.
 
 ## Story mode: what the screen shows
@@ -31,7 +35,7 @@ For the interface lead. These words are final and go in as they stand. A chapter
 - In the game code: `Assets/Game/Resources/chapters.txt` on `claude/interface-home` (`59a348a2`), checked here on 28 December 2026: every title, line and paragraph is word for word. It was being run in Unity, result not yet known. If this table or `WORLD.md` changes, tell the interface lead.
 - Only if the screen shows a closed place for what comes later: title **Not Yet Told**, line **This part of the story is still waiting to be told.**
 - Numbers, "Chapter", button words and the name of the mode are interface words and belong to the UI writer.
-- Whether chapters open one after another, or hold fights, is not decided. Draw no locks, stages or rewards on the strength of this table.
+- Chapters open one after another and have a fight each (`Teams/confirmed/game-rules.md` and the fight lead's amounts).
 
 ## For a fresh session
 
@@ -42,19 +46,17 @@ For the interface lead. These words are final and go in as they stand. A chapter
 
 The area is world, story, names and lore. The team changes no game code and never makes up skills, attacks or game rules. The first brief is `D:\AnimeArt\HeroGacha\work\briefs\story-1.md`.
 
+## Spoken lines (hero page)
+
+Asked by the interface lead on 28 December 2026 for the new hero page (the owner's order, passed on by the coordinator). Text: `Design/story/WORLD.md`, "Heroes, the spoken line". Lin and Celestia are wanted now; Lielle's is kept for later.
+
 ## The secret: not to be written yet
 
 The owner has a plot twist for later chapters, kept in the brief named in step 3. **Do not write it until the owner says so**, and let nothing a player reads give it away. The public story stays the legend as people tell it. A love story of the gods also waits for the main session's word; the main session has asked the owner whether it is wanted now.
 
-## Open plot holes, waiting for the owner
+## Open plot holes
 
-These five questions went to the owner on 28 December 2026. The reasons and possible mends are in `Design/story/HOLES.md`, with a shorter list and our recommendations at its top. None is answered yet, and the story is not to be mended without the owner's answer.
-
-1. Is any god still alive, and is it the goddess Celestia believes in? The legend says every god was brought down, yet the prophecy says "the god" will return.
-2. What brought magic back a hundred years ago, and is it because of the challenger?
-3. Who or what made him immortal, if every god had fallen?
-4. Was his story twisted on purpose, or simply forgotten? We read the owner's "Song was sank" as "songs were sung", and the owner has not confirmed that.
-5. Do angels, monsters and knights still belong in the world, and when do monsters first appear?
+All have our own answer for now, open to the owner's change: `Design/story/OURS.md`. The reasons are in `Design/story/HOLES.md`. What happens after chapter 8, who paid Lielle and who walks on the road at the end stay the owner's.
 
 No contradiction was found in the three heroes' backgrounds.
 
