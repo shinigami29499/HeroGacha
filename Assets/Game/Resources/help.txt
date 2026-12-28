@@ -128,7 +128,7 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 
 ## Round | again
 = The enemies come as a team, round after round.
-- [on:Enemies:] 4, and 2 more for each round, up to 40
+- [on:Enemies:] 6 in round 1, then 2 more each round, up to 40
 - [on:At once:] 8 at most, the others follow
 - [on:Each round:] enemies 12% stronger
 - [on:Every fifth:] a giant
