@@ -182,7 +182,7 @@ public static class BookCheck
             yield return Frames(5); float t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t < 3) yield return null;          // the camera glides there
             float edge = Hud.Area("playpanel").xMin; string bad = ""; int seen = 0;
             foreach (var f in Fighter.All) if (f.Alive) { seen++; float x = Camera.main.WorldToScreenPoint(f.transform.position).x; if (x < 0 || x > edge) bad += $" {f.name} at {x:0};"; }
-            log.WriteLine($"playground screen, {job}, {what}: {seen} in sight left of {edge:0}{bad} {Say(bad == "" && seen > 1)}");
+            log.WriteLine($"playground screen, {job}, {what}: {seen} in sight left of {edge:0}{bad} {Say(bad == "" && seen > 0)}");          // dummies that fight back may knock the others down
         }
         int round = Mathf.Max(1, Arena.Round), best = Arena.Best; bool auto = Hero.Auto; float speed = Fx.Speed; string s = touch("playground");
         yield return Until(() => Playground.On && Hud.Page == "play", 10); log.WriteLine($"playground screen, {s}: page {Hud.Page} {Say(Playground.On && Hud.Page == "play")}"); if (!Playground.On) yield break;
