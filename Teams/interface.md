@@ -27,13 +27,17 @@ Lielle's picture on chapter 7 stays (coordinator). The release lead builds 1.23 
 
 ### Two branches since 23:35 (coordinator's order after `Design/REVIEW.md`)
 
-- **1.24: `claude/interface-124` `8d50f163`.** Face cards, playground list, skill page, saved progress. New: the defeat page has Home beside "Fight again" and the back key leads home; "Your best so far" only when the old best was beaten (`Arena.Record`); frame times of the last fight in the settings (`FrameLog.cs`: middle, and the time that 95 of 100 stay under).
-- **1.25: `claude/interface-buttons-join` `900239ca`.** 1.24 joined in, and the table below. A new player starts in chapter 1 and gets the home screen after the first win (`Newcomer` in `HudHome.cs`); no Skip on the last line.
+- **1.24: `claude/interface-124` `d4195222`.** Face cards, playground list, skill page, saved progress. New: the defeat page has Home beside "Fight again" and the back key leads home; "Your best so far" only when the old best was beaten (`Arena.Record`); frame times of the last fight in the settings (`FrameLog.cs`: middle, and the time that 95 of 100 stay under).
+- **1.25: `claude/interface-buttons-join` `a0eaef53`.** 1.24 joined in, and the table below. A new player starts in chapter 1 and gets the home screen after the first win (`Newcomer` in `HudHome.cs`); no Skip on the last line.
 - **Shop, missions and draws are hidden** with one switch, `Hud.Drawing` in `HudDesk.cs`. With it off, gems, tickets and shards are saved but not shown. The pages stay and are checked.
 - **The endless fight has a tile on the home screen.** Without it nobody could reach it any more, because story fights now end after their rounds.
 - **Both have only compiled.** Order of the window: VFX (since 23:34), fight, then we.
-- **Missing words** (asked of the UI writer): `settings.frames`, `.middle`, `.slow`, `.none`, and a new `item.coins.text` without the shop. Until then the settings show the keys and the check "every word is written" says WRONG. Put them into `screens.txt` on 1.24, then join 1.24 into 1.25.
-- **Open for 1.25:** settings for sound and vibration (the fight lead makes the sounds), limits for words and numbers in the fight (with the VFX lead). **1.26:** hold and drag to aim an ultimate, the temple court behind title and home, no white office pages.
+- **All words are in** (1.24 and 1.25). Do not merge `claude/ui-writer-2-3c9048` whole: it carries Lielle's rules from `claude/lielle`, which have only run in the simulator. Take only its word files.
+- **Training books run out in 1.24** (found by the UI writer): 5 at the start, 7 from first giants, none after that, because shop, gift and missions are hidden. The coordinator decides; my advice: a giant gives its book on every win (`Progress.RoundCleared`, one line, and the check "a new run of a won fight").
+- **Also in 1.25 now:** a story fight says "Round 1 of 3" once; "The Eldest" and "The Lantern Eater" stand over their health bars and in the headline (`giant.4`, `giant.8`); the chapter page shows `rule.1` to `rule.8` as soon as these keys have words; sound, volume and vibration in the settings, hidden by `Hud.Sounding` until the first sound is in (`Saved.Sound`, `.Volume`, `.Vibration`).
+- **With the heavy attack:** `hint.crush` takes the place of `hint.auto` in `HudTips.cs`.
+- **Pause from 23:48** until the release lead says the 1.23 build is done: no compile, no simulator, no picture scripts (memory).
+- **Open for 1.25:** the sounds themselves (fight lead), limits for words and numbers in the fight (with the VFX lead). **1.26:** hold and drag to aim an ultimate, the temple court behind title and home, no white office pages.
 
 ### The version after 1.23: what is in 1.25 besides
 
