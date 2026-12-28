@@ -6,17 +6,16 @@ Lead: Design team lead. Area: card and character art, 3D models, their moves and
 
 ## Open tasks
 
-State at the wrap-up, 28 December 2026. Older finished tasks are in this file's history in Git.
+28 December 2026, evening. Orders from the coordinator: take open picks, show them, ask only about money, sign-ins, downloads, deletion, messages, a new class and the story.
 
-| Task | Holder | Where | Status |
+| Task | Where | Status | Next step |
 | --- | --- | --- | --- |
-| Three hero cards at one look and one scale | lead | `claude/design-lead-2`, pictures in `Design/cards/now/` | see "Cards" below |
-| Celestia's 3D model into the game | lead; code: fight lead | export `0927158` here; code on `claude/staff-swing` `2d99f55` | see "Celestia in the game" below |
-| Sleeve and staff physics | lead | - | not started; after the model is in |
-| Blank mannequin for the playground | interface lead asks | - | answered yes; build nothing until the owner picks a drawing |
-| Card videos | lead | `claude/card-lin` `40db255`, Celestia's joined (`ddc2c21`) | on hold by the owner until the still cards are good. Lin's last mend is not rendered (`Teams/work/card-lin.md` there); the film on disk `D:/AnimeArt/HeroGacha/work/card-lin/lin-card.mp4` is the old bad one, never show it |
+| Lin at the common scale | `Design/cards/now/lin.jpg`, `D:/AnimeArt/HeroGacha/work/card-style/round-5-lin.png` (script `zoom-lin.py` there) | done, shown in `three-cards-4.jpg` | wait for the owner |
+| Celestia's head and upper body | mask and job `work/card-style/lookup/upper.py` | not painted: Claude in Chrome is not connected (needs the owner's Approve click), the PC is behind `heavy.lock` | when the lock is free: run `upper.py` from `D:/AnimeArt`; with Chrome, try Flow first |
+| Grey base body for the playground (drawing A picked) | `Tools/make_base.py` (committed `107e673f`, not run) | waits for `heavy.lock` | `blender -b --factory-startup -P Tools/make_base.py -- Assets/Design/Hero.fbx Assets/Base <pictures folder>`; code is the interface lead's (proposed split sent) |
+| Sleeves and staff | `Design/celeste/PHYSICS.md` | research done, nothing built | after the fight lead's Celestia body is in: sleeve drape first, then staff inertia |
 
-Start no second worker for a task that has one. No worker of this team is open.
+The nanobanana tool is connected on this PC but costs about $0.03 a picture: not used (free only).
 
 ## What the lead looks at before a task counts
 
@@ -88,70 +87,7 @@ Owner, 28 December 2026: "Tell ur agen to not ask for obvious and to do when con
 
 ## Cards
 
-### The owner's words, newest last (28 December 2026, most passed on by main)
-
-- "I want above art style. Model portion, etc , new ratio as ground rule"
-- "All portion for diff char should have same ratio with card so no one feel stand out"
-- "Lirlle is good" (the new hero; the standard), "But i feel like the art style not match the anime model generate for me", "lin and celes left too much blank space, u can change the pose if needed . Cook something as good as lille"
-- "Fire should be soft, like that dragon vfx. Fire like her character. Powerful but gentl"
-- "If need to wait. Then use flow, otherwise use pc then refine it"
-- "Using old project might have bad result", "Advice creating new project then refine as we go"
-- "Lin art is okay now. Celes need rework."
-- "it better if celese look a bit up"
-- "lin face model portal a bit smaller thatn th others", then "not just the face. u can like zoom in so ratio match"
-- "and this pose look stronger" (Lin: the picture now in use)
-
-The rule itself and every verdict: `Design/CARDS.md`.
-
-### State of each card
-
-Small copies are in Git, `Design/cards/now/`. All three are screen-size captures (about 530 x 708), not full size.
-
-- **Lin**: `lin.jpg`. The owner's pick (first Flow test, project of Lin, titled "Woman warrior posing with flames"), the whole picture zoomed 15 percent and cut to 5:7 (`D:/AnimeArt/HeroGacha/work/card-style/round-3-lin.png`; the pick itself `owner-pick-lin-pose.png`). The owner has not seen the zoomed set yet or has given no word.
-- **Celestia**: `celestia.jpg` (`D:/AnimeArt/HeroGacha/work/card-style/round-4-celestia.png`). Staff upright, flower of light over the palm, honey-gold ground, and now looking a bit up: the face alone was repainted on the PC (`work/card-style/lookup/head.py`, `head2.py`, `head3.py`, then a pixel fix of the nose light and blush; full picture `lookup/card-final.png`). The face is flatter than before and the jaw and collar show a slight seam when enlarged. Sent to main, no word from the owner yet. The Flow picture without the repaint is `round-2-celestia-margin.png`.
-- **Lielle** (the new hero, so the owner calls her): `lielle.jpg`. Approved as the standard, do not repaint. No name of skills, no model, no moving card: a new class is never filled in by guessing.
-- All three side by side: `three.jpg` (`work/card-style/three-cards-3.jpg`).
-
-Nothing of the new cards is in the game. Before they go in: the owner's yes, full-size files, and for Lielle a hero-page entry without name or skills (interface lead), her `ASSETS.md` line, `Tools/cards.py` crops for 5:7.
-
-### Flow and credits
-
-- Card project, use only this for new pictures: "Hero Gacha - cards" https://flow.google.com/project/2f4ce340-0452-4911-a9e9-bd138ccdef12 (holds Lielle, the references, the saved card rule and verdicts).
-- Old projects, leave as they are: Lin https://flow.google.com/project/b0e369c4-da02-4686-861a-f22f0532fd7b , Celestia https://flow.google.com/project/c134984d-1c1c-4865-9231-81080d6e3440
-- **Credit floor: the balance stays above 190.** Practice only, buy nothing. Balance 250 at the last reading; Nano Banana 3 pictures cost 0.
-- Reached through Claude in Chrome (the owner's browser is Edge; "Okay use cic then"), from a scratch folder, brief on stdin: `claude -p --chrome --model claude-sonnet-5-6 --allowedTools "mcp__claude-in-chrome__*,ToolSearch" --disallowedTools "mcp__claude-in-chrome__javascript_tool"`. The javascript block is required on every run. Limits go into the brief: own new tab, only the named project, no sign-in, buy nothing, read the balance first.
-- 2K download does not work: Flow says "downloaded", no file arrives in Edge's folder `F:/`. Three tries. So full size is missing for all three.
-- Flow puts a visible sparkle mark on each picture; it is not removed.
-- Flow would not lift a head by editing or redrawing from the card (2 edits, 3 redraws).
-
-### Local painting
-
-Animagine XL 4.0, `D:/AnimeArt/paint.py` (run from `D:/AnimeArt`; `SMALL=1`, `PAUSE=seconds`), one heavy job at a time under the lock folder `D:/AnimeArt/HeroGacha/work/heavy.lock` (`mkdir`, write `who.txt`, remove only your own). Lielle comes from `D:/AnimeArt/HeroGacha/rapier/draft/rapier2-hush-24.png`, job `rapier/jobs/drafts2.json`. Never run: `work/card-style/lin2.json`, `cel2.json`.
-
-## Next step
-
-1. Wait for the owner's word on the three side by side; write it into `Design/CARDS.md` and the card project's saved rule.
-2. Celestia in the game: see below (the fight lead sends a film from Unity).
-3. Then the sleeve and staff research.
-
-## Waits for the owner
-
-- A word on the zoomed Lin and on Celestia looking up.
-- A working full-size download: the 2K download from Flow fails, so no card is at full size. Pressing Download in Flow themself may work.
-- The playground drawing (decides the blank mannequin).
-
-## Still running
-
-Nothing of this lead: no monitor, no background job, no worker, no Chrome helper, and the heavy lock is not held by design. One empty "New tab" may be left in the owner's browser from the Chrome runs.
-
-## Celestia in the game
-
-Owner: "The physic on her sleeve and staf still bad. Do some resarch, throe in game for now. Refind after rseach". This is the yes to the model, as it is.
-
-- Done: export with eye and face pictures into `Assets/Celeste` (`0927158`, main merged on this branch; no Unity meta files yet).
-- Fight lead (mailed, `orca_session_id:89cba57f-d86f-4a27-baac-6b48d1243251`): code from `claude/staff-swing`, plan `Design/celeste/model/PLAN.md` there, merge conflicts only in `Poses.cs` and `Sway.cs`. They send the design lead a film from Unity before it goes to the release lead.
-- After it is in: research how games move loose sleeves and a carried staff (looking only, nothing downloaded or bought), refine, send main a before and after film.
-- Let through in her film, not new faults: the robe flap crosses the staff in the ranged attack, small touches in side views, the sash tassel shows through the flap.
+The owner's words and every verdict: `Design/CARDS.md`. Flow card project "Hero Gacha - cards": https://flow.google.com/project/2f4ce340-0452-4911-a9e9-bd138ccdef12 (balance 250 at the last reading, keep above 190, Nano Banana 3 costs 0, 2K download fails). Old projects stay as they are. All three cards are screen-size pictures, not full size. Lielle is approved as the standard; no name of skills or model for her (a new class is never filled in by guessing). Nothing of the new cards is in the game: before that the owner's yes, full-size files, a hero-page entry for Lielle (interface lead), her `ASSETS.md` line, `Tools/cards.py` crops for 5:7.
 
 ## Also with others
 
