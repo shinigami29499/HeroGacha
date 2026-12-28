@@ -14,6 +14,8 @@ Area: world, story, names and lore. Owner, 28 December 2026: "Ah i think we need
 
 - **Secret, for later chapters:** read `D:\AnimeArt\HeroGacha\work\briefs\story-hidden-twist.md` before writing anything about the gods or the one who challenged them. Write none of it until the owner says, and let no player text give it away; the public story stays the legend as people tell it. A love story of the gods waits for the main session's word.
 
+- **Standing duty** (owner, 28 December 2026: "A story teller should correct me for plot hole"): check every addition of the owner against the legend, the secret and the three backgrounds; say what does not hold, why and how to mend it; the owner decides. Note: `Design/story/HOLES.md`, never read by the game. First pass sent, five questions open.
+
 ## Now (28 December 2026)
 
 | Task | State | Next step |
