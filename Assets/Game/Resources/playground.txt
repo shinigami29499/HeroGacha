@@ -50,7 +50,6 @@ Everyone | Knockdown | Fall to the ground, then get up.
 Everyone | Push back + knockdown | Move back, fall to the ground, then get up.
 Everyone | Stun | Stand unable to act.
 Everyone | Burn | Take burn damage every second.
-Everyone | Poison | Take poison damage every second.
 Everyone | Attack down | Deal less damage for a while.
 Everyone | Defense down | Take more damage for a while.
 Everyone | Lightning | Take a lightning strike.

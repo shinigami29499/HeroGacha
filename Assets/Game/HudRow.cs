@@ -10,23 +10,23 @@ public partial class Hud
     /// <summary>One skill as a square.</summary>
     class Slot { public Slab art, line, run; public Veil veil; public Figure wait; public Phase phase; public bool auto, great; public int shown = -1; }
     class Block { public Hero who; public RectTransform at; public Slab face, strip, life, late, mana, line; public Toll toll; public Sheen sheen; public Ward ward; public Slab grip; public RectTransform area; public Slab touch; public Figure health, magic; public Text most, fallen; public Badges signs; public Slot skill, great; public bool leads = true, stands = true; public int hp = -1, mp = -1; }
-    /// <summary>The end of a health bar that burn and poison will still take, each in its own colour: burn at the very end, poison before it. What stays in the colour of the bar is the health that will be left. It grows softly and shrinks with the damage.</summary>
+    /// <summary>The end of a health bar that burn will still take, in its own colour. What stays in the colour of the bar is the health that will be left. It grows softly and shrinks with the damage.</summary>
     class Toll
     {
-        public Slab fire, venom, cut, slit; public float thin; float burn, poison;          // cut and slit: the dark lines in front of burn and poison; thin: their share of the width
-        public void Clear() { burn = poison = 0; fire.Span(0, 0); venom.Span(0, 0); cut.Span(0, 0); slit.Span(0, 0); }
+        public Slab fire, cut; public float thin; float burn;          // cut: the dark line in front of it; thin: its share of the width
+        public void Clear() { burn = 0; fire.Span(0, 0); cut.Span(0, 0); }
         public void Show(Fighter f, float life, float dt)
         {
-            burn = Grow(burn, Mathf.Min(life, f.BurnLeft / f.maxHealth), dt); poison = Grow(poison, Mathf.Min(life, f.PoisonLeft / f.maxHealth), dt);
-            float both = burn + poison, k = both > life ? life / both : 1, mid = life - burn * k, low = life - both * k; fire.Span(mid, life); venom.Span(low, mid);      // together never more than the health that is left
-            Line(cut, mid, burn * k); Line(slit, low, poison * k);
+            burn = Grow(burn, Mathf.Min(life, f.BurnLeft / f.maxHealth), dt);
+            float part = Mathf.Min(burn, life), mid = life - part; fire.Span(mid, life);      // never more than the health that is left
+            Line(cut, mid, part);
         }
         /// <summary>It grows with its part, so it never pops up, and there is none where nothing lies before it.</summary>
         void Line(Slab s, float at, float part) => s.Span(at, at + Mathf.Min(thin, Mathf.Min(part * .4f, at)));
         static float Grow(float was, float to, float dt) => to < was ? to : Mathf.MoveTowards(was, to, dt * 1.2f);
     }
-    /// <summary>Both segments, laid over a health bar of the same size.</summary>
-    Toll Segments(Transform on, float x, float y, float w, float h) { var t = new Toll { venom = Flat(At(on, x, y, w, h), Venom), fire = Flat(At(on, x, y, w, h), Ember), slit = Flat(At(on, x, y, w, h), A(Night, .9f)), cut = Flat(At(on, x, y, w, h), A(Night, .9f)), thin = 1.8f / w }; t.Clear(); return t; }
+    /// <summary>The segment, laid over a health bar of the same size.</summary>
+    Toll Segments(Transform on, float x, float y, float w, float h) { var t = new Toll { fire = Flat(At(on, x, y, w, h), Ember), cut = Flat(At(on, x, y, w, h), A(Night, .9f)), thin = 1.8f / w }; t.Clear(); return t; }
     /// <summary>The strength of a barrier while it stands: six golden plates in a row, so it is neither the smooth green of the health, the blue line of the mana nor the short white bar of a stun. It lies in a gap that is always free, so nothing moves when it comes and goes.</summary>
     class Ward
     {
@@ -126,8 +126,8 @@ public partial class Hud
     readonly Fighter.State[] states = new Fighter.State[Fighter.MostStates]; readonly List<Badges.Tag> tags = new();
     // What a skill gives in stacks of attack and defense has one sign for each, with the number that is left (owner, 29 December 2026). The skills behind them, Rising Flame, Last Ember, Sanctuary and Dragon Blessing, therefore have no sign of their own: the same bonus would stand there twice.
     // The stacks come first in the block, always in the same place. Over a head bad ones come first, and more defense is not shown there (owner); only heroes have it, and their block tells it.
-    static readonly int[] InBlock = Of(Fighter.Mark.AttackUp, Fighter.Mark.AttackDown, Fighter.Mark.DefenseUp, Fighter.Mark.DefenseDown, Fighter.Mark.Light, Fighter.Mark.Dome, Fighter.Mark.Barrier, Fighter.Mark.Invulnerable, Fighter.Mark.Song, Fighter.Mark.Stun, Fighter.Mark.Burn, Fighter.Mark.Poison, Fighter.Mark.Bleed, Fighter.Mark.Silence),
-        OverHead = Of(Fighter.Mark.Bleed, Fighter.Mark.Burn, Fighter.Mark.Silence, Fighter.Mark.DefenseDown, Fighter.Mark.Poison, Fighter.Mark.AttackDown, Fighter.Mark.AttackUp, Fighter.Mark.Light, Fighter.Mark.Dome, Fighter.Mark.Barrier, Fighter.Mark.Invulnerable, Fighter.Mark.Song);          // no stun there: the white bar with the star tells it
+    static readonly int[] InBlock = Of(Fighter.Mark.AttackUp, Fighter.Mark.AttackDown, Fighter.Mark.DefenseUp, Fighter.Mark.DefenseDown, Fighter.Mark.Light, Fighter.Mark.Dome, Fighter.Mark.Barrier, Fighter.Mark.Invulnerable, Fighter.Mark.Song, Fighter.Mark.Stun, Fighter.Mark.Burn, Fighter.Mark.Bleed, Fighter.Mark.Silence),
+        OverHead = Of(Fighter.Mark.Bleed, Fighter.Mark.Burn, Fighter.Mark.Silence, Fighter.Mark.DefenseDown, Fighter.Mark.AttackDown, Fighter.Mark.AttackUp, Fighter.Mark.Light, Fighter.Mark.Dome, Fighter.Mark.Barrier, Fighter.Mark.Invulnerable, Fighter.Mark.Song);          // no stun there: the white bar with the star tells it
     static int[] Of(params Fighter.Mark[] all) => System.Array.ConvertAll(all, m => (int)m);
     const int MostOverHead = 3;
     static Color Hex(int c) => new((c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f);
@@ -135,7 +135,7 @@ public partial class Hud
 
     static (Rect sign, (Color plate, Color line) tone, bool bad) Look(int id) => (Fighter.Mark)id switch
     {
-        Fighter.Mark.Stun => (Star, Red_, true), Fighter.Mark.Burn => (Cell("burn"), Hot, true), Fighter.Mark.Poison => (Cell("skull"), Violet, true),
+        Fighter.Mark.Stun => (Star, Red_, true), Fighter.Mark.Burn => (Cell("burn"), Hot, true),
         Fighter.Mark.Song => (Cell("song"), Good, false),
         Fighter.Mark.Bleed => (Cell("fangs"), Red_, true), Fighter.Mark.Silence => (Cell("lock"), Dull, true), Fighter.Mark.Barrier => (Cell("dome"), Calm, false),
         Fighter.Mark.AttackUp => (Cell("power"), Good, false), Fighter.Mark.AttackDown => (Cell("snapped"), Red_, true), Fighter.Mark.DefenseUp => (Cell("guard"), Calm, false), Fighter.Mark.DefenseDown => (Cell("cracked"), Red_, true),
@@ -209,7 +209,7 @@ public partial class Hud
     static (string title, string text) Meaning(int id, ref Kit kit)
     {
         string word;
-        switch ((Fighter.Mark)id) { case Fighter.Mark.Song: kit = Kit.Of(Job.Supporter); return (kit.Active.name, kit.Active.text); case Fighter.Mark.Stun: word = "stun"; break; case Fighter.Mark.Burn: word = "burn"; break; case Fighter.Mark.Poison: word = "poison"; break; case Fighter.Mark.Barrier: word = "barrier"; break; case Fighter.Mark.AttackDown: word = "atkdown"; break; case Fighter.Mark.AttackUp: word = "atkup"; break; case Fighter.Mark.DefenseUp: word = "defup"; break; case Fighter.Mark.DefenseDown: word = "defdown"; break; case Fighter.Mark.Light: word = "regen"; break; case Fighter.Mark.Bleed: word = "bleed"; break; case Fighter.Mark.Silence: word = "silence"; break; case Fighter.Mark.Invulnerable: word = "safe"; break; default: word = "block"; break; }
+        switch ((Fighter.Mark)id) { case Fighter.Mark.Song: kit = Kit.Of(Job.Supporter); return (kit.Active.name, kit.Active.text); case Fighter.Mark.Stun: word = "stun"; break; case Fighter.Mark.Burn: word = "burn"; break; case Fighter.Mark.Barrier: word = "barrier"; break; case Fighter.Mark.AttackDown: word = "atkdown"; break; case Fighter.Mark.AttackUp: word = "atkup"; break; case Fighter.Mark.DefenseUp: word = "defup"; break; case Fighter.Mark.DefenseDown: word = "defdown"; break; case Fighter.Mark.Light: word = "regen"; break; case Fighter.Mark.Bleed: word = "bleed"; break; case Fighter.Mark.Silence: word = "silence"; break; case Fighter.Mark.Invulnerable: word = "safe"; break; default: word = "block"; break; }
         var e = Glossary.Of(word); return (e.name, e.text);
     }
 

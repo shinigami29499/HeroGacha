@@ -16,7 +16,7 @@ public static class HitCheck
 
     static string Name(Fighter by, Fighter who, in Fighter.Strike s)
     {
-        if (s.kind is Texts.Kind.Burn or Texts.Kind.Poison) return "burn or poison, the last of it"; if (by == who) return "lightning on a hero"; if (by is Foe { Giant: true }) return "enemy, giant"; string side = by is Hero ? "hero" : "enemy";
+        if (s.kind is Texts.Kind.Burn or Texts.Kind.Bleed) return "burn or bleed, the last of it"; if (by == who) return "lightning on a hero"; if (by is Foe { Giant: true }) return "enemy, giant"; string side = by is Hero ? "hero" : "enemy";
         string name = s.Last ? "chain, last blow" : s.name switch { null or "" => by is Hero h ? "shot of " + h.job : "star", "dragon" => "slam", "giant fist" => s.mild ? "giant fist, bystander" : "giant fist, main one", "star sent back" => "star sent back", "hit7" when s.weight > 0 => "flying knee", _ => by is Ranked { ByHand: true } ? "weak blow by hand" : "chain, " + s.name };
         return side + ", " + name;
     }

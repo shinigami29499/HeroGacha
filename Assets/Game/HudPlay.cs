@@ -94,7 +94,7 @@ public partial class Hud
     {
         ["Attack 1"] = "fist", ["Attack 2"] = "step", ["Dash"] = "vanish", ["Flying knee"] = "leap", ["Threat"] = "eye", ["Only block"] = "guard", ["Block a shot"] = "wall", ["Deflect a shot"] = "again", ["Dome breaks"] = "dome", ["Only evade"] = "vanish", ["Evade a shot"] = "arrow", ["Block and counter"] = "fist", ["Evade and counter"] = "range",
         ["Holy shot"] = "light", ["Staff push"] = "power", ["Heal an ally"] = "healer", ["Cleanse"] = "aura", ["Gentle Flame"] = "inner", ["Walk"] = "step", ["Run"] = "vanish",
-        ["Light hit"] = "melee", ["Heavy hit"] = "fist", ["Shot"] = "arrow", ["Push"] = "pace", ["Pull"] = "again", ["Slam"] = "hammer", ["Throw"] = "ball", ["Stun"] = "star", ["Burn"] = "burn", ["Poison"] = "skull", ["Attack down"] = "snapped", ["Defense down"] = "cracked", ["Lightning"] = "spark", ["Low health"] = "health",
+        ["Light hit"] = "melee", ["Heavy hit"] = "fist", ["Shot"] = "arrow", ["Push"] = "pace", ["Pull"] = "again", ["Slam"] = "hammer", ["Throw"] = "ball", ["Stun"] = "star", ["Burn"] = "burn", ["Attack down"] = "snapped", ["Defense down"] = "cracked", ["Lightning"] = "spark", ["Low health"] = "health",
         ["Down"] = "hammer", ["Get up"] = "leap", ["Launch"] = "rebirth", ["Idle"] = "warrior", ["Victory"] = "bless", ["Defeated"] = "skull"
     };
 

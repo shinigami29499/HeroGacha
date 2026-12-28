@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>Draws the numbers and words of Texts.cs: all numbers are one mesh out of the sheet of signs, all words one mesh out of the font. Two draws, however many there are.
-/// Each kind has its own size and way: usual ones rise quickly, a critical one is orange, swells softly and has crossed blades beside it, burn, bleed and poison are small, a little fainter and drift up, damage to a hero sinks, healing rises beside the body, words climb slowly over the head.
+/// Each kind has its own size and way: usual ones rise quickly, a critical one is orange, swells softly and has crossed blades beside it, burn and bleed are small, a little fainter and drift up, damage to a hero sinks, healing rises beside the body, words climb slowly over the head.
 /// The dark edge is soft: a few faint copies around each letter, no line. Nothing blinks: all of it grows, moves and fades.</summary>
 [DefaultExecutionOrder(500)]
 [RequireComponent(typeof(CanvasRenderer))]
@@ -55,7 +55,6 @@ public class Print : MaskableGraphic
                 case Texts.Kind.Critical: size = 39; y += .10f + .34f * out_; grow *= 1 + .24f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(n.age / .32f)); break;
                 case Texts.Kind.Burn: size = 20; fade *= Quiet; x = -.36f + .06f * Mathf.Sin(n.age * 4.2f); y += -.10f + .62f * t; break;
                 case Texts.Kind.Bleed: size = 20; fade *= Quiet; x = .06f * Mathf.Sin(n.age * 4.2f); y += -.22f + .62f * t; break;
-                case Texts.Kind.Poison: size = 20; fade *= Quiet; x = .36f - .06f * Mathf.Sin(n.age * 4.2f); y += -.10f + .62f * t; break;
                 case Texts.Kind.Holy: size = 27; y += .05f + .44f * out_; break;
                 case Texts.Kind.Hurt: size = n.big ? 34 : 26; x = -.24f; y += .28f - .36f * out_; break;
                 case Texts.Kind.Heal: size = n.number > 9 ? 31 : 26; x = .34f; y += .08f + .50f * out_; break;
