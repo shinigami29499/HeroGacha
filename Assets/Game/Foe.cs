@@ -61,7 +61,7 @@ public partial class Foe : Ranked
     }
 
     protected override void Awake() { base.Awake(); Light(2); Left++; Seen = true; wait = Random.Range(.5f, 1.8f); shoot = Random.Range(3f, 7f); quiet = 0; }
-    void OnDestroy() { if (Alive) Left--; }
+    protected override void OnDestroy() { base.OnDestroy(); if (Alive) Left--; }
 
     protected override (float often, float times) Lucky => Giant ? (0, 1) : base.Lucky;          // a giant hits hard enough
     public override Defence Toughness => Giant ? Defence.Giant : Thrower ? Defence.FoeAfar : Defence.Foe;

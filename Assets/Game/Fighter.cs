@@ -55,7 +55,7 @@ public partial class Fighter : MonoBehaviour
     float stretch;                                    // drawn taller (+) or flatter (-), swings back to 0
     float launch;                                     // upward speed waiting to be used
     bool bounced = true, flying;
-    Renderer[] skins; MaterialPropertyBlock place;
+    Renderer[] skins;
     protected string current;                         // name of the move that is shown
 
     /// <summary>What a special blow does besides hitting.</summary>
@@ -163,7 +163,7 @@ public partial class Fighter : MonoBehaviour
         look = Quaternion.Inverse(Quaternion.Inverse(head.rotation) * transform.rotation);
         poser = new Poser(body); tumble = new Tumble(body, poser, home); runner = new Runner(poser, transform, set.gait); footwork = new Footwork(poser, transform); pose = Poses.Guard; joints = GetComponent<Joints>(); if (!joints) joints = gameObject.AddComponent<Joints>(); joints.Wake(); poser.Size(true);
         body.SetBool("Swap", true);
-        skins = GetComponentsInChildren<SkinnedMeshRenderer>(true); Round(true); place = new MaterialPropertyBlock();
+        skins = GetComponentsInChildren<SkinnedMeshRenderer>(true); Round(true);
         // Heel and ball of both shoes, taken from the standing rest pose, where the soles lie on the floor.
         foreach (var b in new[] { HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, HumanBodyBones.LeftToes, HumanBodyBones.RightToes })
         {
@@ -463,6 +463,45 @@ public partial class Fighter : MonoBehaviour
 
     Vector4 light_, drop_; bool shone;
 
+    // The values of this body alone (place, dissolving, light) lie in materials of its own. A block of values on each part did the same, but kept the body out of the
+    // batcher, which then set a pass for every part and pass of every body.
+    Material[] own; Material[][] first;          // own: the copies; first: what each part wore before
+    static readonly int StandAt = Shader.PropertyToID("_Stand"), Gone = Shader.PropertyToID("_Gone"), KeyWay = Shader.PropertyToID("_Key"), KeyColour = Shader.PropertyToID("_KeyTone"), DropTo = Shader.PropertyToID("_Drop"), Line = Shader.PropertyToID("_Line");
+
+    void Wear(Vector4 stand, Vector4 tone)
+    {
+        if (own == null) Copy();
+        foreach (var m in own) { m.SetVector(StandAt, stand); m.SetFloat(Gone, gone); m.SetVector(KeyWay, light_); m.SetVector(KeyColour, tone); m.SetVector(DropTo, drop_); }
+    }
+
+    /// <summary>At the first picture, when the body wears what it will wear (HolyDress). One copy of each material for this body. The outline pass of a material without a line
+    /// throws every pixel away (Toon.shader, clip): switched off it is one draw less for each, and the picture is the same. The eight parts of a face have none.</summary>
+    void Copy()
+    {
+        var made = new Dictionary<Material, Material>(); first = new Material[skins.Length][];
+        for (int i = 0; i < skins.Length; i++)
+        {
+            var worn = first[i] = skins[i].sharedMaterials; var mine = new Material[worn.Length];
+            for (int k = 0; k < worn.Length; k++)
+            {
+                if (!worn[k]) continue;
+                if (!made.TryGetValue(worn[k], out var m))
+                {
+                    made[worn[k]] = m = new Material(worn[k]) { name = worn[k].name, hideFlags = HideFlags.DontSave };
+                    if (m.HasProperty(Line) && m.GetFloat(Line) < .01f) m.SetShaderPassEnabled("SRPDefaultUnlit", false);
+                }
+                mine[k] = m;
+            }
+            skins[i].sharedMaterials = mine;
+        }
+        own = new Material[made.Count]; made.Values.CopyTo(own, 0);
+    }
+
+    /// <summary>What a part of this body wears without the values of this moment: the shades are drawn with that, in the plain light.</summary>
+    public Material[] PlainOf(Renderer part) { int i = first == null ? -1 : System.Array.IndexOf(skins, part); return i < 0 ? part.sharedMaterials : first[i]; }
+
+    protected virtual void OnDestroy() { if (own != null) foreach (var m in own) Destroy(m); }
+
     void LateUpdate()
     {
         Flip();
@@ -476,12 +515,9 @@ public partial class Fighter : MonoBehaviour
         stretch = Mathf.Lerp(stretch, 0, 1 - Mathf.Exp(-11 * Time.deltaTime));
         // While the picture is frozen on a hit, only the one who was hit trembles.
         float shake = freeze > 0 && stun > 0 ? ((int)(Time.time * 30) % 2 * 2 - 1) * Mathf.Min(.06f, .02f + freeze * .22f) : 0;
-        place.SetVector("_Stand", new Vector4(Drawn.x, Drawn.z, shake, stretch));
-        place.SetFloat("_Gone", gone);
         // The light where they stand: sun or moon if there is a gap in the clouds, else the nearest fire, or a lightning.
         Weather.Lit(transform.position, out var way, out var tone, out var drop); float soft = shone ? 1 - Mathf.Exp(-9 * Time.deltaTime) : 1; shone = true; light_ = Vector4.Lerp(light_, way, soft); drop_ = Vector4.Lerp(drop_, drop, soft);
-        place.SetVector("_Key", light_); place.SetVector("_KeyTone", tone); place.SetVector("_Drop", drop_);
-        foreach (var s in skins) s.SetPropertyBlock(place);
+        Wear(new Vector4(Drawn.x, Drawn.z, shake, stretch), tone);
         Burn(); Smart(); Sicken();
         if (echo) { echo = false; Fx.Echo(this, Tone, strike.weight); }
         if (smear) { smear = false; Fx.Trail(this, Tone, strike.weight); }

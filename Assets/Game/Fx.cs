@@ -698,7 +698,7 @@ public class Fx : MonoBehaviour
         (Mesh, Matrix4x4, Material[])[] Bake()
         {
             var all = new (Mesh, Matrix4x4, Material[])[skins.Length];
-            for (int i = 0; i < skins.Length; i++) { var m = idle.Count > 0 ? idle.Pop() : null; if (m) m.Clear(); else m = new Mesh(); made.Add(m); skins[i].BakeMesh(m, true); Lighter(m, skins[i].sharedMesh); all[i] = (m, skins[i].transform.localToWorldMatrix, skins[i].sharedMaterials); }
+            for (int i = 0; i < skins.Length; i++) { var m = idle.Count > 0 ? idle.Pop() : null; if (m) m.Clear(); else m = new Mesh(); made.Add(m); skins[i].BakeMesh(m, true); Lighter(m, skins[i].sharedMesh); all[i] = (m, skins[i].transform.localToWorldMatrix, f.PlainOf(skins[i])); }
             return all;
         }
         var shapes = Bake(); Vector3 baked = f.Drawn, last = baked;

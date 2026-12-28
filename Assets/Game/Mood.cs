@@ -16,17 +16,9 @@ public class Mood : MonoBehaviour
     readonly float[] want = new float[Names.Length], now = new float[Names.Length], shown = new float[Names.Length];
     float blink = 1, since; Fighter.Mind mind;
 
-    static readonly int Line = Shader.PropertyToID("_Line");
-
-    /// <summary>The outline pass of a material without a line throws every pixel away (Toon.shader, clip): switched off it is one draw less for each, and the picture is the same. The eight parts of a face have none.</summary>
-    void Unlined()
-    {
-        foreach (var s in GetComponentsInChildren<SkinnedMeshRenderer>(true)) foreach (var m in s.sharedMaterials) if (m && m.HasProperty(Line) && m.GetFloat(Line) < .01f) m.SetShaderPassEnabled("SRPDefaultUnlit", false);
-    }
-
     void Start()
     {
-        Unlined(); fighter = GetComponent<Fighter>();
+        fighter = GetComponent<Fighter>();
         string Of(Mesh m, string name) => Enumerable.Range(0, m.blendShapeCount).Select(m.GetBlendShapeName).FirstOrDefault(n => n.EndsWith(name));
         skin = GetComponentsInChildren<SkinnedMeshRenderer>().FirstOrDefault(s => Of(s.sharedMesh, Names[0]) != null);
         if (!skin || !fighter) { enabled = false; return; }
