@@ -259,8 +259,8 @@ for i, (u, v0, v1, wide, bend) in enumerate(((.03, .20, .76, .026, .05), (.13, .
     lock([mane(u + bend * t * t, v0 + (v1 - v0) * t, -.006 + .013 * math.sin(t * math.pi) ** .6) for t in np.linspace(0, 1, 9)], wide, "hair", .26, hanging(u), U((0, -.10, 1.05)), lambda u: min(1, .15 + 2.2 * u) * (1 - max(0, (u - .57) / .43) ** 1.35), 14 if LOW else 22)
 # the crown of the head behind the braid: flat strands from the middle down, so that it is no smooth ball from above
 for i, az in enumerate((78, 104, 130, 156, 182, 208, 234, 260, 286)):
-    first = len(V); lock([skull(deg(az), deg(84 + (max(4, math.degrees(line(deg(az if az <= 180 else az - 360))) + 26) - 84) * t), -.005 + .009 * math.sin(math.pi * t) ** .6) for t in np.linspace(0, 1, 7)], .034, "hair", .17, shape=lambda u: math.sin(math.pi * min(1, .05 + .93 * u)) ** .8, n=10)
-    shade(first, 10, 8, lambda u, g: max(0, .60 + .30 * math.exp(-((u - .48) / .13) ** 2) * (math.sin(g) > .3) - .70 * max(0, math.cos(g) + .2) ** .9 - .25 * u))
+    first = len(V); lock([skull(deg(az), deg(84 + (max(4, math.degrees(line(deg(az if az <= 180 else az - 360))) + 26) - 84) * t), .0030 + .0045 * math.sin(math.pi * t) ** .6) for t in np.linspace(0, 1, 7)], .033, "hair", .12, shape=lambda u: math.sin(math.pi * min(1, .05 + .93 * u)) ** .8, n=10)
+    shade(first, 10, 8, lambda u, g: max(0, .60 + .30 * math.exp(-((u - .48) / .13) ** 2) * (math.sin(g) > .3) - .36 * max(0, math.cos(g) + .2) ** .9 - .14 * u))
 
 # fringe parted a little to her left: a wide sweep to her right, a shorter one to her left, long strands before the ears
 TO_RIGHT, TO_LEFT = along("Hair_lock_front0", LOCKS["Hair_lock_front0"]), along("Hair_lock_front1", LOCKS["Hair_lock_front1"])
@@ -273,8 +273,8 @@ for pts, wide, lift, dark, side, w in (
 fall = lambda u: min(1, .04 + 2.6 * u) * (1 - max(0, (u - .34) / .66) ** 1.35)
 for s, k, wide in ((1, "L", .013), (-1, "R", .017)):                                                     # long soft strands before the ears, in an easy curve
     name = f"Hair_lock_long{k}"; w = along(name, LOCKS[name])
-    lock([skull(s * deg(50), deg(50), -.010), skull(s * deg(60), deg(26), .012), U((s * .131, -.046, 1.560)), U((s * .134, -.056, 1.500)), U((s * .118, -.070, 1.430)), U((s * .106, -.080, 1.360)), U((s * .122, -.082, 1.295))], wide, weight=w, shape=fall)
-    lock([skull(s * deg(66), deg(42), -.010), skull(s * deg(70), deg(20), .010), U((s * .134, -.022, 1.530)), U((s * .128, -.034, 1.460)), U((s * .134, -.042, 1.395))], wide * .85, "deep", weight=w, shape=fall)
+    lock([skull(s * deg(62), deg(50), -.010), skull(s * deg(76), deg(24), .014), U((s * .138, -.012, 1.560)), U((s * .139, -.018, 1.500)), U((s * .124, -.036, 1.430)), U((s * .108, -.066, 1.360)), U((s * .120, -.074, 1.295))], wide, weight=w, shape=fall)
+    lock([skull(s * deg(76), deg(42), -.010), skull(s * deg(84), deg(16), .010), U((s * .138, .006, 1.530)), U((s * .130, -.004, 1.460)), U((s * .138, -.018, 1.395))], wide * .85, "deep", weight=w, shape=fall)
 
 # braid round the head like a crown: high over the forehead, low at the back
 def crown(az): return deg(float(np.interp(abs(math.degrees(az)), [0, 30, 60, 90, 120, 150, 180], [66, 60, 44, 23, 3, -11, -16])))

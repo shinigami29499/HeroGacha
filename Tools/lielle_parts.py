@@ -109,9 +109,9 @@ def back_(x, z, off=.008): w = float(np.interp(z, Z, [r[3] for r in TRUNK])) + o
 for z in (1.065, 1.105, 1.145, 1.185, 1.225):
     for s in (1, -1): tube([back_(s * .024 * (1 - 2 * t), z + .040 * t) for t in np.linspace(0, 1, 4)], .0033, "blue", trunk, sides=4)
 
-# thin straps over the bare shoulders
+# thin cords from the bib to the cut edge of the sleeve, lying on the front of the shoulder
 WHOLE = True
-for s in (1, -1): tube([front(s * .074, 1.292, .008), U((s * .112, -.042, 1.352)), U((s * .170, -.014, 1.370)), U((s * .236, .004, 1.374))], .0030, "white", arm(s), sides=4)
+for s in (1, -1): tube([front(s * .070, 1.296, .008), U((s * .100, -.040, 1.314)), U((s * .135, -.0235, 1.326)), U((s * .180, -.0145, 1.331)), U((s * .238, -.0190, 1.331))], .0024, "white", arm(s), sides=4)
 WHOLE = False
 
 # ---------------------------------------------------------------- collars: a flat one with a cut edge on the chest, a high one round the neck
@@ -223,13 +223,13 @@ for s in (1, -1):
     bands([[limb(s, top(a), a, .002) for a in A], [limb(s, top(a), a, .0110) for a in A], [limb(s, top(a) - .012, a, .0110) for a in A], [limb(s, .125, a, .0085) for a in A], [limb(s, .100, a, .0085) for a in A], [limb(s, .080, a, .002) for a in A]], ["pale", "pale", "white", "white", "white"], fw)
     def hoop2(y, half, z0, z1, n=18):
         c, h = (z0 + z1) / 2, (z1 - z0) / 2; return [U((s * X + math.copysign(abs(math.cos(a)) ** .8, math.cos(a)) * half, y, c + math.copysign(abs(math.sin(a)) ** .8, math.sin(a)) * h)) for a in np.linspace(0, math.tau, n, False)]
-    shoe = [(.070, .018, .056, .112), (.064, .030, .048, .134), (.042, .036, .042, .148), (.012, .036, .032, .146), (-.018, .036, .022, .120), (-.048, .037, .012, .092), (-.082, .038, .005, .070), (-.112, .032, .003, .054), (-.134, .021, .004, .040), (-.150, .007, .010, .028)]
+    shoe = [(.070, .018, .056, .112), (.064, .030, .048, .134), (.042, .036, .042, .148), (.012, .036, .032, .146), (-.014, .036, .022, .120), (-.038, .037, .012, .092), (-.064, .037, .005, .070), (-.088, .032, .003, .054), (-.106, .021, .004, .041), (-.119, .007, .010, .030)]
     loft([hoop2(*r) for r in shoe], "white", fw)
     half = lambda y: float(np.interp(-y, [-r[0] for r in shoe], [r[1] for r in shoe]))
     def block(ys, z0, z1, narrow=.95, colour="navy"):
         loft([[U((s * X + sx * (half(y) * narrow), y, z)) for sx, y in [(1, y) for y in ys] + [(-1, y) for y in reversed(ys)]] for z in (z0, (z0 + z1) / 2, z1)], colour, fw)
     block((.034, .050, .066, .072), 0, .056)                                                        # the heel
-    block((-.03, -.06, -.09, -.115, -.135, -.146), 0, .010, 1.02)                                   # the thin sole under the toe
+    block((-.024, -.048, -.072, -.092, -.107, -.116), 0, .010, 1.02)                                   # the thin sole under the toe
     jewel(limb(s, .135, 0, .012), .007, .013, .005, "pearl", there(fw, "leg"))
 
 # ---------------------------------------------------------------- hair
@@ -265,36 +265,36 @@ def mantle(off, long_, colour, cols, rows):
     rim = [b for b in range(N)] + [a * N + N - 1 for a in range(1, R)] + [(R - 1) * N + b for b in range(N - 2, -1, -1)] + [a * N for a in range(R - 2, 0, -1)]; f += [(rim[i], rim[(i + 1) % len(rim)], o + rim[(i + 1) % len(rim)], o + rim[i]) for i in range(len(rim))]
     flat = [u for r in g for u, _ in r]; it = iter([on_mane(U(p), u) for u, p in zip(flat + flat, v_)]); add(v_, f, colour, lambda p: next(it), "HAIR"); P[-len(v_):] = [None] * len(v_)
 mantle(0, 1, "hair", 30 if LOW else 50, 16 if LOW else 26)
-mantle(-.020, .96, "deep", 24 if LOW else 36, 12 if LOW else 18)
+mantle(-.027, .95, "deep", 24 if LOW else 36, 12 if LOW else 18)
 def hanging(u):
     f = lambda p: on_mane(U(p), u); f.region = None; return f
 def curl(p, way, r, turns=.62, n=5):
     """The end of a lock that rolls outwards and up."""
     way = U(way).normalized(); return [U(p) + way * r * math.sin(a) + U((0, 0, -r * (1 - math.cos(a)) * .9 * (1 if a < math.pi / 2 else .75))) for a in np.linspace(.35, math.tau * turns, n)]
-taper = lambda u: min(1, .15 + 2.2 * u) * (1 - max(0, (u - .60) / .40) ** 1.35)
+taper = lambda u: min(1, .04 + 2.2 * u) * (1 - max(0, (u - .60) / .40) ** 1.35)
 #          across, from, to, half width, how far the tip swings out, how deep it lies
-for i, (u, v0, v1, wide, swing, off) in enumerate(((.02, .20, .84, .030, -.9, -.004), (.12, .28, .95, .038, -.6, -.004), (.24, .24, .99, .042, -.3, -.004), (.37, .30, 1.0, .042, -.5, -.004), (.50, .26, 1.0, .042, .2, -.004), (.63, .30, 1.0, .042, .5, -.004), (.76, .24, .98, .042, .3, -.004), (.88, .28, .94, .038, .6, -.004), (.98, .20, .86, .030, .9, -.004),
-                                                   (.07, .42, .92, .028, -1.0, .012), (.31, .50, .94, .028, -.8, .014), (.57, .46, .96, .028, .7, .014), (.93, .42, .92, .028, 1.0, .012))):
-    p = [mane(u, v0 + (v1 - v0) * t, off + .016 * math.sin(t * math.pi) ** .6) + U((.026 * math.sin(t * 9 + i), .016 * math.sin(t * 11 + i * 2) * t, 0)) for t in np.linspace(0, 1, 11)]
+for i, (u, v0, v1, wide, swing, off) in enumerate(((.02, .03, .84, .030, -.9, -.004), (.12, .05, .95, .038, -.6, -.004), (.24, .24, .99, .042, -.3, -.004), (.37, .30, 1.0, .042, -.5, -.004), (.50, .26, 1.0, .042, .2, -.004), (.63, .30, 1.0, .042, .5, -.004), (.76, .24, .98, .042, .3, -.004), (.88, .05, .94, .038, .6, -.004), (.98, .03, .86, .030, .9, -.004),
+                                                   (.07, .04, .92, .028, -1.0, .010), (.31, .50, .94, .028, -.8, .014), (.57, .46, .96, .028, .7, .014), (.93, .04, .92, .028, 1.0, .010))):
+    p = [mane(u, v0 + (v1 - v0) * t, off + .016 * math.sin(t * math.pi) ** .6 - .012 * (1 - step(0, .20, t))) + U((.026 * math.sin(t * 9 + i), .016 * math.sin(t * 11 + i * 2) * t, 0)) for t in np.linspace(0, 1, 11)]
     lock(p + curl(p[-1], (swing, .5, 0), .048)[1:], wide, "hair", .26, hanging(u), U((0, -.10, 1.05)), taper, 18 if LOW else 30)
 # the wide curls at her sides that spread out, as on the card
 for s in (1, -1):
     u = .02 if s < 0 else .98
-    for i, (path, wide) in enumerate(((((.105, .130, 1.400), (.150, .150, 1.250), (.215, .150, 1.150), (.285, .150, 1.085), (.335, .145, 1.085), (.352, .140, 1.135), (.320, .135, 1.150)), .024),
-                                      (((.095, .165, 1.300), (.190, .185, 1.090), (.215, .190, .910), (.270, .180, .790), (.330, .170, .760), (.356, .165, .805), (.324, .160, .828)), .028),
-                                      (((.110, .180, 1.150), (.150, .220, .900), (.135, .240, .730), (.180, .235, .590), (.245, .220, .550), (.270, .215, .602), (.236, .210, .616)), .030))):
-        lock([U((s * x, y, z)) for x, y, z in path], wide, "hair" if i != 1 else "deep", .24, hanging(u), U((0, -.10, 1.05)), taper, 14 if LOW else 22)
+    for i, (above, path, wide) in enumerate((((.05, .16, .28), ((.150, .150, 1.250), (.215, .150, 1.150), (.285, .150, 1.085), (.335, .145, 1.085), (.352, .140, 1.135), (.320, .135, 1.150)), .024),
+                                      ((.05, .20, .36, .48), ((.190, .185, 1.090), (.215, .190, .910), (.270, .180, .790), (.330, .170, .760), (.356, .165, .805), (.324, .160, .828)), .028),
+                                      ((.05, .22, .40, .52), ((.150, .220, .900), (.135, .240, .730), (.180, .235, .590), (.245, .220, .550), (.270, .215, .602), (.236, .210, .616)), .030))):
+        lock([mane(.06 if s < 0 else .94, v, -.004) for v in above] + [U((s * x, y, z)) for x, y, z in path], wide, "hair" if i != 1 else "deep", .24, hanging(u), U((0, -.10, 1.05)), taper, 18 if LOW else 28)
 # the crown: flat strands from the middle down, so that it is no smooth ball from above
 for i, az in enumerate((74, 100, 126, 154, 182, 210, 236, 262, 288)):
-    first = len(V); lock([skull(deg(az), deg(84 + (max(4, math.degrees(line(deg(az if az <= 180 else az - 360))) + 24) - 84) * t), -.004 + .012 * math.sin(math.pi * t) ** .6) for t in np.linspace(0, 1, 7)], .036, "hair", .18, shape=lambda u: math.sin(math.pi * min(1, .05 + .93 * u)) ** .8, n=10)
-    shade(first, 10, 8, lambda u, g: max(0, .60 + .30 * math.exp(-((u - .48) / .13) ** 2) * (math.sin(g) > .3) - .66 * max(0, math.cos(g) + .2) ** .9 - .22 * u))
+    first = len(V); lock([skull(deg(az), deg(84 + (max(4, math.degrees(line(deg(az if az <= 180 else az - 360))) + 24) - 84) * t), .0035 + .0055 * math.sin(math.pi * t) ** .6) for t in np.linspace(0, 1, 7)], .034, "hair", .12, shape=lambda u: math.sin(math.pi * min(1, .05 + .93 * u)) ** .8, n=10)
+    shade(first, 10, 8, lambda u, g: max(0, .60 + .30 * math.exp(-((u - .48) / .13) ** 2) * (math.sin(g) > .3) - .30 * max(0, math.cos(g) + .2) ** .9 - .12 * u))
 
 # fringe from a parting a little to her right. Only the strand between the eyes comes low; all the others end above the eyes.
 FR = [along(n, LOCKS[n]) for n in ("Hair_lock_front0", "Hair_lock_front1", "Hair_lock_front2")]
 #   from, to (degrees), height of the tip, half width, chain
-for az0, az1, tip, wide, i in ((-13, -3, 1.546, .012, 1), (-11, 8, 1.574, .022, 1), (-9, 21, 1.578, .024, 2), (-7, 34, 1.576, .024, 2), (-5, 48, 1.574, .022, 2), (-16, -14, 1.574, .018, 1), (-18, -30, 1.578, .022, 0), (-20, -48, 1.580, .020, 0)):
+for az0, az1, tip, wide, i in ((-12, -2, 1.545, .019, 1), (-10, 13, 1.570, .032, 1), (-8, 31, 1.562, .036, 2), (-5, 50, 1.540, .032, 2), (-16, -19, 1.572, .028, 0), (-19, -41, 1.553, .032, 0)):
     strand(az0, az1, tip, wide, "hair", FR[i], top=66, end=.004, bow=.014)
-for az0, az1, tip, wide, i in ((-12, 14, 1.592, .018, 1), (-10, 41, 1.590, .018, 2), (-15, -40, 1.594, .018, 0)):
+for az0, az1, tip, wide, i in ((-10, 22, 1.578, .018, 1), (-15, -30, 1.580, .018, 0)):
     strand(az0, az1, tip, wide, "deep", FR[i], top=68, end=-.006, bow=.006)
 # the outer sweeps run to the temples and end behind the cheeks
 for pts, wide, lift, dark, side, i in (
@@ -315,7 +315,7 @@ def lily(c, long_, turn_):
     flower(c, OUT, 6, long_, long_ * .25, "petal", HEADW, curl=.55, turn_=turn_); ea = OUT.cross(U((0, 0, 1))).normalized(); eb = ea.cross(OUT).normalized(); WHOLE = True
     for i in range(3):
         a = turn_ + .5 + math.tau * i / 3; tip = c + (ea * math.cos(a) + eb * math.sin(a)) * long_ * .34 + OUT * long_ * .66
-        tube([c + OUT * .004, c.lerp(tip, .5) + OUT * long_ * .14, tip], .0030, "gold", HEADW, sides=4); ball(tip, (.0045,) * 3, "gold", HEADW, n=6, m=5)
+        tube([c + OUT * .004, c.lerp(tip, .5) + OUT * long_ * .14, tip], .0017, "gold", HEADW, sides=4); ball(tip, (.0034,) * 3, "gold", HEADW, n=6, m=5)
     WHOLE = False
 lily(LILY + OUT * .012, .066, .3)
 lily(LILY + U((.004, -.014, -.052)) + OUT * .004, .044, 1.1)

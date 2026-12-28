@@ -60,7 +60,7 @@ LOCKS = {"Hair_lock_front0": [skull(deg(-16), deg(64), .012), skull(deg(-40), de
          "Hair_lock_front2": [skull(deg(-6), deg(62), .012), skull(deg(38), deg(10), .016)]}
 for s, k in ((1, "L"), (-1, "R")):                      # the long strands stay behind the cheek and come forward only under the chin
     LOCKS[f"Hair_lock_long{k}"] = [skull(s * deg(70), deg(26), .016), Vector((s * .138, -.016, 1.490)), Vector((s * .110, -.066, 1.375)), Vector((s * .092, -.096, 1.262))]
-LILY = skull(deg(-68), deg(34), .046)                   # over her right ear
+LILY = skull(deg(-66), deg(32), .024)                   # over her right ear
 KNOT = LILY + Vector((-.004, .032, -.018))
 RIBBONS = {"Ribbon_lily_0": ("J_Bip_C_Head", [KNOT, KNOT + Vector((-.020, .022, -.085)), KNOT + Vector((-.012, .040, -.180))]),
            "Ribbon_lily_1": ("J_Bip_C_Head", [KNOT, KNOT + Vector((-.004, .050, -.075)), KNOT + Vector((.012, .092, -.150))])}
@@ -96,7 +96,8 @@ def chain_at(name, parent, points):
         b = bones.new(f"{name}_{i}"); b.head = back @ p; b.tail = back @ (p + way); b.parent = bones[up]; up = b.name
 skeleton(grow)
 
-HALF = .45                                              # how far her lids are down at rest
+HALF = .24                                              # how far her lids are down at rest
+TILT = .30                                              # how far each eye is turned towards a gentle look
 def quiet():
     """At rest her eyes are half open and calm, with a soft smile. A blink and a smile of joy close them fully: Assets/Game/Mood.cs plays these shapes on top of the rest."""
     m, back = face.matrix_world, face.matrix_world.inverted().to_3x3(); keys = face.data.shape_keys.key_blocks; base = [k.co.copy() for k in keys[0].data]
@@ -107,8 +108,14 @@ def quiet():
     for i, q in enumerate(base):
         p = m @ q; near = math.exp(-((p.z - mouth) / .013) ** 2) * step(.034, .018, abs(p.x)) * step(-.04, -.07, p.y)
         calm[i] += back @ Vector((0, 0, near * (.0072 * min(1, abs(p.x) / .018) ** 1.8 - .0022)))
+    # The eyes of the face we start from rise outwards, which looks sly and, from the camera of the fight, angry. Each eye turns a little: inner corner up, outer corner down.
+    ring_ = [m @ base[i] for i in used("EyeIris")]; ex, ez = float(np.mean([abs(p.x) for p in ring_])), float(np.mean([p.z for p in ring_]))
+    for i, q in enumerate(base):
+        p = m @ q; dx = abs(p.x) - ex; near = math.exp(-((p.z - ez) / .024) ** 4) * math.exp(-(dx / .030) ** 4) * step(-.02, -.05, p.y)
+        calm[i] += back @ Vector((0, 0, -TILT * dx * near))
     closed = [b + c + d for b, c, d in zip(base, calm, shut)]
-    rest = [b + c + d * HALF for b, c, d in zip(base, calm, shut)]
+    soft = move("Fcl_EYE_Sorrow")                       # the outer corners a little lower: calm, not sly
+    rest = [b + c + d * HALF + e * .35 for b, c, d, e in zip(base, calm, shut, soft)]
     # The game draws the iris a little in front, so at rest it ends under the edge of the upper lid and does not stand over it.
     lid = [m @ rest[i] for i in used("FaceEyeline") if (m.to_3x3() @ shut[i]).z < -.004]
     for i in used("EyeIris") | used("EyeHighlight"):
@@ -135,9 +142,22 @@ cut(kept)
 # No bone gets a size of its own here: her chains take the size of the bone they hang on, as Assets/Game/Joints.cs does it.
 fight_build()
 exec(compile(open(os.path.join(here, "hero_view.py"), encoding="utf-8").read(), "hero_view.py", "exec"))
+SHADES["HAIR"] = (.77, .82, .91)                        # white hair needs a cool shade, in the game too
 def seen(one, low): return skinned(one, frame_of(REST, low))
 both(); smaller_head(); round_chin()
 save(lambda g: np.clip(np.where(g < .5, np.array([.08, .26, .54]) * (.35 + .65 * g / .5), np.array([.08, .26, .54]) + (g - .5) / .5 * np.array([.55, .60, .42])), 0, 1))       # deep water blue
+
+def own_face():
+    """Her eyes, brows, lids and mouth are painted by us: Tools/paint_eyes.py and Tools/paint_face.py write them into Assets/Lielle, and here they replace those of the source."""
+    import shutil
+    own = os.path.join(os.path.dirname(here), "Assets", "Lielle"); names_ = dict(l.split("=") for l in open(os.path.join(folder, "materials.txt"), encoding="utf-8").read().split("\n") if "=" in l)
+    for m in face.data.materials:
+        file = next((v for k, v in names_.items() if m.name.startswith(k)), None); path = os.path.join(own, file or "none")
+        if not os.path.exists(path): continue
+        if os.path.abspath(folder) != os.path.abspath(own): shutil.copy2(path, os.path.join(folder, file))
+        for n in m.node_tree.nodes:
+            if n.type == "TEX_IMAGE": n.image = bpy.data.images.load(path)
+own_face()
 
 # ---------------------------------------------------------------- pictures to compare with the card and the sheet
 def reach(**way):

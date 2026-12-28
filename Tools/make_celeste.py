@@ -51,7 +51,7 @@ MANE = (.14, .42, .70, 1)                             # where the pieces of the 
 LOCKS = {"Hair_lock_front0": [skull(deg(4), deg(62), .012), skull(deg(-36), deg(4), .016)],
          "Hair_lock_front1": [skull(deg(8), deg(62), .012), skull(deg(44), deg(6), .016)]}
 for s, k in ((1, "L"), (-1, "R")):
-    LOCKS[f"Hair_lock_long{k}"] = [skull(s * deg(56), deg(26), .014), Vector((s * .118, -.050, 1.480)), Vector((s * .096, -.066, 1.330))]
+    LOCKS[f"Hair_lock_long{k}"] = [skull(s * deg(72), deg(26), .014), Vector((s * .126, -.018, 1.480)), Vector((s * .102, -.060, 1.330))]
 ROSE = Vector((.146, .030, 1.626))
 STAFF, STAFF_UP = Vector((.668, -.004, 1.296)), Vector((0, -1, 0))                                       # in her left fist: the shaft runs across the palm
 

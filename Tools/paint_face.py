@@ -1,10 +1,10 @@
 """paint_face.py : paints clear mouth and nose lines and the small shadow of the nose on the face picture of a hero. Always starts from the stored picture, so it can run again after the builders.
-python Tools/paint_face.py [red | celeste] [picture to write]     without a word: Lin, into Assets/Design"""
+python Tools/paint_face.py [red | celeste | lielle] [picture to write]     without a word: Lin, into Assets/Design"""
 import os, sys
 import numpy as np
 from PIL import Image, ImageDraw
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); who = sys.argv[1] if len(sys.argv) > 1 else "red"
-out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(root, "Assets", {"red": "Design", "celeste": "Celeste"}[who], "picture5.png")
+out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(root, "Assets", {"red": "Design", "celeste": "Celeste", "lielle": "Lielle"}[who], "picture5.png")
 p = np.array(Image.open(os.path.join(root, "Storage/red-hero/model/picture5.png")).convert("RGBA")); k = 4
 def layer(draw):
     ink = Image.new("L", (p.shape[1] * k, p.shape[0] * k)); draw(ImageDraw.Draw(ink)); return np.array(ink.resize((p.shape[1], p.shape[0]), Image.BOX))[..., None] / 255.
@@ -14,9 +14,9 @@ def stroke(ink, pts, wide):                  # thin at both ends, like a pen
     c = (1 - t) ** 2 * pts[0] + 2 * t * (1 - t) * pts[1] + t ** 2 * pts[2]
     for (x, y), s in zip(c * k, t[:, 0]): r = max(1, wide * k / 2 * (.35 + .65 * np.sin(np.pi * s))); ink.ellipse((x - r, y - r, x + r, y + r), 255)
 def shadow(ink): ink.polygon([(x * k, y * k) for x, y in ((492, 660), (511, 666), (530, 660), (521, 677), (511, 684), (501, 677))], 255)
-LOOK = {"red": dict(mouth=((450, 776), (511, 776), (574, 776)), line=(112, 44, 52), lip=8), "celeste": dict(mouth=((446, 775), (511, 777), (578, 775)), line=(150, 62, 74), lip=9)}[who]      # along the edges of the lips (height 776 in the picture); the smile of Celeste is in the shape of her mouth
+LOOK = {"red": dict(mouth=((450, 776), (511, 776), (574, 776)), line=(112, 44, 52), lip=8), "celeste": dict(mouth=((446, 775), (511, 777), (578, 775)), line=(150, 62, 74), lip=9), "lielle": dict(mouth=((448, 775), (511, 777), (576, 775)), line=(134, 74, 96), lip=8)}[who]      # along the edges of the lips (height 776 in the picture); the smile of Celeste is in the shape of her mouth
 lay(layer(shadow) * .55, (220, 174, 166))    # shadow under the tip of the nose, in the shade of the skin
-if who == "celeste":                          # a light blush under the eyes
+if who != "red":                              # a light blush under the eyes
     x, y = np.meshgrid(np.arange(p.shape[1]), np.arange(p.shape[0]))
     for cx in (322, 702): lay((.24 * np.exp(-(((x - cx) / 66.) ** 2 + ((y - 640) / 34.) ** 2)))[..., None], (246, 146, 146))
 def lines(ink):
