@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, urlsplit
 
 PORT = 8377
 FOLDER, LINK = "E:/Project/HeroGacha-Releases", "E:/Secrets/HeroGacha/link.txt"
-OURS = re.compile(r"HeroGacha-1\.[1-9]\d{0,5}\.apk")
+OURS = re.compile(r"HeroGacha-1\.[1-9]\d{0,5}(\.[1-9]\d?)?\.apk")
 NONE_YET = b"no version yet\n"          # only for who knows the key: release.py --check tells by it that the way works before the first release
 
 
