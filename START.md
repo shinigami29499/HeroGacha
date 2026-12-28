@@ -295,4 +295,8 @@ Asked for by the owner; where older parts of this file differ, this part is righ
 - Dragon Flame: a leap and a slam with an inner (1.4 m) and an outer area (2.4 m). No pull, no swirl and no stun on leaping (owner: "remove the swirling and pull up effect"); what older notes say of the cyclone is history.
 - Every real stun lasts 1.5 s (`Defence.Held`); the mini stun stays 0.35 s.
 - Sanctuary: 50 % less damage for 5 s.
-- Camera drag (`CamDrag.cs`): one finger moves the view, the automatic camera returns after 2.5 s. The stick's area is `TouchPad.Zone`. Check: `CamCheck.cs`.
+- Camera (`CamDrag.cs`): one finger moves the view, the automatic camera returns after 2.5 s; two fingers (PC: the wheel) change the size of the picture, which stays until the app is closed. Check: `CamCheck.cs`.
+- The player does not walk a hero (owner, 28 December): no stick and no W A S D. `TouchPad.Stick` is only set by a check (`TouchPad.Demo`).
+- Lin's Fire Dome pushes back who strikes it and is immune to crowd control (`Fighter.Sealed`); the two other domes stun.
+- Critical hits: 15 % chance, twice the damage (`Kit.Often`, `Kit.Times`).
+- What glows by itself uses `Shine` in `Ink.hlsl`, which takes the weather's grading out again (`Weather.Glowing`); the sun's beams are drawn before the effects.
