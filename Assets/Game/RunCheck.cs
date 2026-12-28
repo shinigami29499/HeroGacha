@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD          // the checks do not go into the game
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -86,3 +87,4 @@ public static class RunCheck
         h.Stride_(0, 0); TouchPad.Demo = Vector2.zero; led = false; Hero.Auto = auto; Hero.One = first;
     }
 }
+#endif

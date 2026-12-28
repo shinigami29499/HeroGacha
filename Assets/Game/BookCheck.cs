@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD          // the checks do not go into the game
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -379,3 +380,4 @@ public static class BookCheck
     static bool Free(Rect p, Vector2 finger, List<Hint.Word> words, int group) { if (p.Overlaps(Hint.Under(finger))) return false; foreach (var w in words) if (w.group == group && p.Overlaps(w.at)) return false; return true; }
     static Rect Whole(List<Hint.Word> words, int group) { Rect? all = null; foreach (var w in words) if (w.group == group) all = all is { } r ? Rect.MinMaxRect(Mathf.Min(r.xMin, w.at.xMin), Mathf.Min(r.yMin, w.at.yMin), Mathf.Max(r.xMax, w.at.xMax), Mathf.Max(r.yMax, w.at.yMax)) : w.at; return all ?? default; }
 }
+#endif

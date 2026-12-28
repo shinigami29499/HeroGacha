@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD          // the checks do not go into the game
 using System.Collections;
 using System.IO;
 using System.Text;
@@ -92,3 +93,4 @@ public class HolyShow : MonoBehaviour
     }
 #endif
 }
+#endif

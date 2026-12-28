@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD          // the checks do not go into the game
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -52,3 +53,4 @@ public static class WordCheck
         log.WriteLine($"examples against the rules: {examples.Length}, wrong {bad} {Say(bad == 0)}"); return marks;
     }
 }
+#endif

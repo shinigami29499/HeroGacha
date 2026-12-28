@@ -1,0 +1,4 @@
+<Project>
+  <!-- The checks of the game (Assets/Game/*Check.cs) are only there in the editor, in development builds and here. -->
+  <PropertyGroup><DefineConstants>$(DefineConstants);DEVELOPMENT_BUILD</DefineConstants></PropertyGroup>
+</Project>

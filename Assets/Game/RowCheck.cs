@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD          // the checks do not go into the game
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -59,3 +60,4 @@ public static class RowCheck
         Weather.Set(sky); Hero.Plain = plain; Hero.Auto = auto;
     }
 }
+#endif

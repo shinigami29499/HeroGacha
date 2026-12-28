@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD          // the checks do not go into the game
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -62,3 +63,4 @@ public static class DazeCheck
         Fighter Other(Fighter x) { Fighter best = null; foreach (var f in Fighter.All) if (f.Alive && f is Hero != x is Hero && (!best || (f.transform.position - x.transform.position).sqrMagnitude < (best.transform.position - x.transform.position).sqrMagnitude)) best = f; return best ? best : x; }
     }
 }
+#endif
