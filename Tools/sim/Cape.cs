@@ -1,0 +1,37 @@
+using System;using System.Collections.Generic;using System.Linq;using UnityEngine;
+// cape [rows] [button,...] [try=hold,weight,along]: the cape on her shoulders with the real rules of HealerCloth.cs (run.sh copies it under the name RealCloth), on the bones of make_celeste.py (function cape), rows: how many pieces a strip has.
+// Measured on the points of the cloth against the place where they would hang stiffly: how far the hem swings, how much it bends, how long it moves after she stands still, how deep a point gets into her trunk, an arm or the shaft of the staff.
+public partial class RealCloth:MonoBehaviour{
+ public static float[] Try;public Animator body;Matrix4x4 before;Vector3 fwd;static float Mix(float t,params float[] q){float x=Mathf.Clamp01(t)*(q.Length-1);int i=Mathf.Min((int)x,q.Length-2);return q[i]+(q[i+1]-q[i])*(x-i);}
+ /// a point of the cape as make_celeste.py has it, in the space of the body (z to the front, her left at -x)
+ public static Vector3 At(float u,float v){float a0=Mix(v,26,32,28,24,21)*Mathf.Deg2Rad,a=a0+(2*Mathf.PI-2*a0)*u,s=Mathf.Sin(a),c=Mathf.Cos(a),side=Mathf.Pow(Mathf.Abs(s),1.4f),wide=Mix(v,.066f,.158f,.216f,.258f,.296f),front=Mix(v,.062f,.120f,.150f,.156f,.150f),back=Mix(v,.058f,.098f,.128f,.150f,.166f);
+  float low=c>0?1.082f+.066f*side:1.108f+.040f*side,drop=Mix(v,0,.13f,.38f,.68f,1)*(1-side)+Mix(v,0,.10f,.34f,.66f,1)*side,fold=.006f*Mathf.Pow(v,1.5f)*Mathf.Cos(7*(a-Mathf.PI));return new Vector3(-s*(wide+fold),1.392f+(low-1.392f)*drop,-(.022f-c*((c>0?front:back)+fold)));}
+ public void Begin(Animator b,int rows){body=b;var at=b.GetBoneTransform(HumanBodyBones.UpperChest);b.Rest();var all=new List<Transform>();var root=b.transform;
+  foreach(var (u,c) in new[]{.05f,.275f,.5f,.725f,.95f}.Select((u,c)=>(u,c))){var up=at;for(int r=0;r<=rows;r++){var t=new Transform{gameObject=b.gameObject,up=up,name=$"Cloth_Cape_{c}_{r}"};t.position=root.position+root.rotation*(At(u,.25f+.75f*r/rows)*root.localScale.x);up=t;all.Add(t);}}
+  b.GetComponent<Joints>().Build(true);foreach(var t in all)if(t.name.EndsWith("_0"))t.localScale=Vector3.one*(.85f/.90f);Sew(b,all.GroupBy(t=>"Cape").ToArray());if(Try is {} w){hers[0].hold=w[0];hers[0].weight=w[1];hers[0].along=w[2];}before=root.localToWorldMatrix;fwd=root.forward;}
+ public void Step(){var m=transform.localToWorldMatrix;bool flip=Vector3.Dot(fwd,transform.forward)<0;var carry=Matrix4x4.Between(before,m);before=m;fwd=transform.forward;Drape(carry,flip,Time.deltaTime);}
+ public int Chains=>hers[0].chains;public int Rows=>hers[0].rows;public Vector3 Now(int c,int r)=>hers[0].now[c,r];public Vector3 Aim(int c,int r)=>hers[0].aim[c,r];public Vector3 Out(int c)=>hers[0].anchor.TransformDirection(hers[0].outward[c]);
+}
+public static partial class Sim{
+ static float Dip(Vector3 p,Vector3 a,Vector3 b,float r){var w=b-a;float t=Mathf.Clamp01(Vector3.Dot(p-a,w)/w.sqrMagnitude);return r-(p-a-w*t).magnitude;}
+ static void Cape_(string[] a){int rows=a.Length>1&&int.TryParse(a[1],out var q)?q:3;Component.Dressed=true;var only=a.Length>2&&!a[2].StartsWith("try=")?a[2].Split(','):"Walk,Run,Stand still,Shot,Staff push,Heal an ally,Sanctuary,Light hit,Heavy hit,Return to Light,Unbroken Vow,Launch".Split(',');bool loud=a.Contains("loud");foreach(var s in a)if(s.StartsWith("try="))RealCloth.Try=s[4..].Split(',').Select(x=>float.Parse(x,System.Globalization.CultureInfo.InvariantCulture)).ToArray();int bad=0;
+  foreach(var name in only)foreach(var way in new[]{"right","left"}){Playground.Enter(Job.Healer);Start(7,false);Ready();var h=Hero.Team[0];
+   void Eye(){Camera.main.transform.position=h.transform.position+Vector3.up*.38f+Quaternion.Euler(44,0,0)*Vector3.back*12;Camera.main.transform.rotation=Quaternion.Euler(44,0,0);var c=h.GetComponent<Cloth>();if(c)c.Fold=h.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Hips).position+h.transform.forward*.15f-Vector3.up*.2f;}
+   for(int i=0;i<60;i++){Eye();World.Frame(1/60f);}Fighter dummy=null;foreach(var f in Fighter.All)if(f is Foe{Alive:true})dummy=f;h.Await(dummy.transform.position+new Vector3(way=="right"?-2.6f:2.6f,0,0));for(int i=0;i<75;i++){Eye();World.Frame(1/60f);}
+   var b=h.GetComponent<Animator>();var cape=new RealCloth{gameObject=h.gameObject};var keep=new Dictionary<Transform,(Vector3,Quaternion,Vector3)>();cape.Begin(b,rows);Transform B(HumanBodyBones k)=>b.GetBoneTransform(k);var staff=B(HumanBodyBones.LeftHand).kids.First(k=>k.name=="Staff");
+   var act=Playground.Actions(Job.Healer).Find(x=>x.name==name);if(act==null||!act.can()){Console.WriteLine($"{name}: no such button");continue;}
+   float swing=0,bend=0,trunk=0,arm=0,shaft=0,jerk=0,still=0,rest=0;int n=0;float S=B(HumanBodyBones.Hips).lossyScale.x/.94f;Vector3[] last=null;float idle=0;Vector3 was=h.transform.position;var hang=new List<float>();
+   for(int i=0;i<600;i++){if(i==60)act.run();Eye();World.Frame(1/60f);Texts.Step(1/60f);cape.Step();if(i<30)continue;n++;
+    int C=cape.Chains,R=cape.Rows;var p=new Vector3[C];var q_=new Vector3[C];float most=0;
+    for(int c=0;c<C;c++){for(int r=1;r<R;r++){var x=cape.Now(c,r);var to=cape.Aim(c,r)-x;trunk=Mathf.Max(trunk,Vector3.Dot(to,cape.Out(c)));
+       foreach(var (u,l) in new[]{(HumanBodyBones.LeftUpperArm,HumanBodyBones.LeftLowerArm),(HumanBodyBones.RightUpperArm,HumanBodyBones.RightLowerArm)})arm=Mathf.Max(arm,Dip(x,B(u).position,B(l).position,.05f*S));
+       var w=staff.rotation*Vector3.forward;shaft=Mathf.Max(shaft,Dip(x,staff.position-w*.8f*S,staff.position+w*.38f*S,.02f*S));}
+     p[c]=cape.Now(c,R-1);q_[c]=h.transform.InverseTransformPoint(p[c]);float off=(p[c]-cape.Aim(c,R-1)).magnitude;most=Mathf.Max(most,off);if(R>2)bend=Mathf.Max(bend,Vector3.Angle(cape.Now(c,1)-cape.Now(c,0),cape.Now(c,R-1)-cape.Now(c,R-2))-Vector3.Angle(cape.Aim(c,1)-cape.Aim(c,0),cape.Aim(c,R-1)-cape.Aim(c,R-2)));}
+    swing=Mathf.Max(swing,most);if(i<60)rest=Mathf.Max(rest,most);
+    bool moves=(h.transform.position-was).magnitude>.002f;was=h.transform.position;if(last!=null){float v=0;for(int c=0;c<C;c++)v=Mathf.Max(v,(q_[c]-last[c]).magnitude*60);if(v>jerk)jerk=v;idle=moves?0:idle+1/60f;if(!moves&&v>.05f)still=Mathf.Max(still,idle);}last=q_;
+    if(a.Contains("points")&&i>50&&i<54)for(int c=0;c<C;c++){string P(Vector3 v){v=h.transform.InverseTransformPoint(v);return FormattableString.Invariant($"({v.x*100:0} {v.y*100:0} {v.z*100:0})");}Console.WriteLine($"  {i} strip {c}: "+string.Join(" ",Enumerable.Range(0,R).Select(r=>P(cape.Now(c,r))+"/"+P(cape.Aim(c,r))))+(c==0?$"  arms L {P(B(HumanBodyBones.LeftUpperArm).position)} {P(B(HumanBodyBones.LeftLowerArm).position)} R {P(B(HumanBodyBones.RightUpperArm).position)} {P(B(HumanBodyBones.RightLowerArm).position)}":""));}
+    if(loud&&i%5==0)Console.WriteLine($"  {i}: hem {most*100:0.0} cm from stiff, forward {string.Join(" ",Enumerable.Range(0,C).Select(c=>(Vector3.Dot(p[c]-cape.Aim(c,R-1),h.transform.forward)*100).ToString("0")))}, up {string.Join(" ",Enumerable.Range(0,C).Select(c=>((p[c].y-cape.Aim(c,R-1).y)*100).ToString("0")))}");}
+   bool ok=trunk<.03f&&arm<.02f&&shaft<.02f;if(!ok)bad++;
+   Console.WriteLine($"{name}, {way}: standing {rest*100:0.0} cm, swings {swing*100:0.0} cm, bends {bend:0} degrees, fastest {jerk:0.0} m/s; into the body {trunk*100:0.0}, an arm {arm*100:0.0}, the staff {Mathf.Max(0,shaft)*100:0.0} cm {(ok?"ok":"WRONG")}");}
+  Console.WriteLine(bad==0?"cape: ok":$"cape: {bad} WRONG");}
+}

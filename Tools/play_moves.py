@@ -317,7 +317,7 @@ class Sheet:
         all_ = [n.split("_") for n in BONES if n.startswith(f"Cloth_{name}_")]; s.name, s.C, s.R = name, 1 + max(int(q[2]) for q in all_), 1 + max(int(q[3]) for q in all_)
         s.bone = [[f"Cloth_{name}_{c}_{r}" for r in range(s.R)] for c in range(s.C)]; s.anchor = PARENT[s.bone[0][0]]; s.sleeve, s.cape = name.startswith("Sleeve"), name == "Cape"; s.ring = s.sleeve
         home = np.array([[body.home[b] for b in row] for row in s.bone]); s.rest = home - body.home[s.anchor]; s.down = np.linalg.norm(home[:, 1:] - home[:, :-1], axis=2)
-        s.side = np.linalg.norm(np.roll(home, -1, 0) - home, axis=2); s.hold, s.weight, s.along = (9, 12, .9) if s.sleeve else (13, 11, .95) if s.cape else (5.5, 15, .84); s.now = None
+        s.side = np.linalg.norm(np.roll(home, -1, 0) - home, axis=2); s.hold, s.weight, s.along = (9, 12, .9) if s.sleeve else (6, 9, .88) if s.cape else (5.5, 15, .84); s.now = None
         mid = (s.rest[:, 1:] * vec(1, 0, 1)); s.out = np.array([unit(q.mean(0) - vec(0, 0, 0 if s.cape else .0)) for q in mid])        # the side of the body on which a strip belongs
     def aim(s, body): return body.at[s.anchor] + s.rest @ body.D[s.anchor].T
     def limbs(s, body):
@@ -340,9 +340,11 @@ class Sheet:
         down = s.down
         if s.name in ("Front", "Back"):
             low = 1 - body.at[B_("C_Hips")][1] / body.home[B_("C_Hips")][1]; down = s.down * (1 - (.45 if s.name == "Front" else .2) * min(1, max(0, low / .5)) * (1 - getattr(body, "lying", 0)))
-        top = aim[:, 0]
         if s.cape:
-            for q in arms_: top = above(top, *q)                  # the shoulders of the cape rise with the arms
+            for q in arms_:
+                for r in range(s.R): aim[:, r] = above(aim[:, r], *q)                  # the cape rises with the arms, and swings about where it lies on them
+        top = aim[:, 0]
+        off = lambda p, r: p + (n_ := s.out @ body.D[s.anchor].T) * np.maximum(0, -((p - aim[:, r]) * n_).sum(1) - NEAR)[:, None]          # outward the cape swings freely, towards her body hardly further than it is cut
         s.now[:, 0] = s.last[:, 0] = top
         for r in range(1, s.R):
             v = (s.now[:, r] - s.last[:, r]) * keep; s.last[:, r] = s.now[:, r]; t = 1 - math.exp(-s.hold / (r * r) * 2 * h); p = s.now[:, r] + v - vec(0, s.weight * h * h, 0); s.now[:, r] = p + (aim[:, r] - p) * t
@@ -353,23 +355,24 @@ class Sheet:
                     if far > 1e-5 and want != far: d = d * (far - want) / far * .5; s.now[c, r] += d; s.now[k, r] -= d
                 for a, b, radius, longer in limbs: s.now[:, r] = outside(s.now[:, r], a, b, radius, longer, aim[:, r])
                 for q in arms_: s.now[:, r] = above(s.now[:, r], *q)
+                if s.cape: s.now[:, r] = off(s.now[:, r], r)
                 if s.name == "Front":                             # a narrow strip with a stiff border: it bends lengthways, it does not twist
                     flat = s.now[:, r].mean(0) + aim[:, r] - aim[:, r].mean(0); s.now[:, r] += (flat - s.now[:, r]) * .7
                 s.now[:, r, 1] = np.maximum(s.now[:, r, 1], .03)
-                d = s.now[:, r] - aim[:, r]; far = np.linalg.norm(d, axis=1); most = down[:, r - 1] * r * (.95 if not s.cape else 1.25); s.now[:, r] = aim[:, r] + d * np.minimum(1, most / np.maximum(far, 1e-9))[:, None]
-                d = s.now[:, r] - s.now[:, r - 1]; s.now[:, r] = s.now[:, r - 1] + d / np.maximum(np.linalg.norm(d, axis=1), 1e-9)[:, None] * down[:, r - 1][:, None]; s.now[:, r, 1] = np.maximum(s.now[:, r, 1], .03)
+                d = s.now[:, r] - aim[:, r]; far = np.linalg.norm(d, axis=1); most = down[:, r - 1] * r * (.95 if not s.cape else WIDE); s.now[:, r] = aim[:, r] + d * np.minimum(1, most / np.maximum(far, 1e-9))[:, None]
+                d = s.now[:, r] - s.now[:, r - 1]; s.now[:, r] = s.now[:, r - 1] + d / np.maximum(np.linalg.norm(d, axis=1), 1e-9)[:, None] * down[:, r - 1][:, None]; s.now[:, r] = off(s.now[:, r], r) if s.cape else s.now[:, r]; s.now[:, r, 1] = np.maximum(s.now[:, r, 1], .03)
     def over(s, body):
         """The cape lies on the arms, the robe round the legs: for every piece of a limb its line, and for every strip the side on which it stays."""
         out = []; T = body.D[s.anchor]
         def line(a, b, n, r, longer=0, mine=True): a, b = body.at[B_(a)], body.at[B_(b)]; w = unit(b - a); n = n - np.outer(n @ w, w); k = np.linalg.norm(n, axis=1); out.append((a, w, np.linalg.norm(b - a), n / np.maximum(k, 1e-9)[:, None], np.where((k > .25) & mine, r, 0), longer))
         if s.cape:
-            for k, side in (("L", -1), ("R", 1)): line(f"{k}_UpperArm", f"{k}_LowerArm", np.tile(T @ unit(vec(side * .8, 1, 0)), (s.C, 1)), ARM, .03, s.rest[:, 1, 0] * side > .02)                # an arm lifts only its own half
+            for k, side in (("L", -1), ("R", 1)): line(f"{k}_UpperArm", f"{k}_LowerArm", np.array([unit(q + vec(0, 1, 0)) for q in s.out]) @ T.T, ARM, .03, s.rest[:, 1, 0] * side > .02)                # an arm lifts only its own half
         else:
             for k in "LR": thin = .72 if s.name == "Front" else 1.18; line(f"{k}_UpperLeg", f"{k}_LowerLeg", s.out @ T.T, THIGH * thin); line(f"{k}_LowerLeg", f"{k}_Foot", s.out @ T.T, SHIN * thin, .03 if s.name == "Front" else .06)
             if s.name == "Back":
                 for k in "LR": line(f"{k}_Foot", f"{k}_ToeBase", s.out @ T.T, SHIN * 1.12, .09)                # and off the boot of a leg that is kicked up behind
         return out
-THIGH, SHIN, ARM = .100, .085, .075
+THIGH, SHIN, ARM, NEAR, WIDE = .100, .085, .075, .015, .75
 # metres on the screen between the middle of her face and: the shaft, the middle of the head of the staff (a ring), a fist. The same numbers as in Assets/Game/HealerBody.cs
 OFF_SHAFT, OFF_HEAD, OFF_FIST, HEAD_AT, SLIDE = .17, .272, .235, .51, .18
 SLIDE_BOTH = .04

@@ -22,8 +22,9 @@ public class Celeste
     /// <summary>Unbroken Vow: the lines (owner), waiting time of each, seconds she cannot be hurt, how far and how long enemies are knocked out. The waiting time is the owner's: 15 s for each line by itself.</summary>
     public const float VowRest = 15, VowSafe = 1.0f, VowWide = Sizes.Large, VowPush = Away, VowStun = Defence.Held; public static readonly float[] Lines = { .66f, .33f };
     /// <summary>After it (owner, 28 December 2026: "on trigger, trigger 3 more push after celestia teleport to safe range"). FleeAfter: seconds until she is gone, so that the first push is seen; Flee: metres from every enemy that are enough, FleeLeast, FleeMost: so far she goes at least and at most.
-    /// Pulses: how many pushes come at the new place, the first PulseFirst seconds after she is there, then one every PulseEvery; PulseWide: how far they reach, PulsePush: how far they push, metres. They stun nobody and throw nobody down.</summary>
-    public const float FleeAfter = .25f, Flee = 4, FleeLeast = 3, FleeMost = 6, PulseFirst = .30f, PulseEvery = .45f, PulseWide = Sizes.Medium, PulsePush = 1.4f; public const int Pulses = 3;
+    /// Pulses: how many pushes come at the new place. Each comes as soon as an enemy who can be pushed is within PulseWide, but not sooner than PulseSoon seconds after the one before (or after she is there), and at the latest after PulseLate: on a fixed beat nearly all of them met nobody, for whoever the first push threw down lies and is not moved.
+    /// PulseWide: how far they reach, PulsePush: how far they push, metres. They stun nobody and throw nobody down.</summary>
+    public const float FleeAfter = .25f, Flee = 3, FleeLeast = 2, FleeMost = 6, PulseSoon = .45f, PulseLate = 1.2f, PulseWide = Sizes.Large, PulsePush = 1.4f; public const int Pulses = 3;
     /// <summary>Return to Light (owner, 27 December 2026). Health of the one who comes back. One who stands is healed by MendLeast of the full health at MendFrom of it or more, by more the less there is left, by MendMost at nothing.
     /// Then, for both: the barrier of light (part of the full health it takes, and its seconds; the seconds are ours), and the white light: seconds, part of the full health won each second, seconds from one bit of it to the next.</summary>
     public const float Back = .5f, MendLeast = .30f, MendMost = .60f, MendFrom = .5f, LightBarrier = .5f, LightBarrierTime = 5, BlessTime = 5, BlessMend = .05f, Beat = .5f;
@@ -104,6 +105,9 @@ public class Celeste
         int n = 0; for (int i = Fighter.All.Count - 1; i >= 0; i--) { var f = Fighter.All[i]; if (f is not Foe || !f.Alive || f.Safe) continue; var d = Way(who, f); float far = d.magnitude; if (far > wide) continue; f.React(Fighter.Reaction.Throw, (far > .01f ? d / far : who.Aim) * (push / Fighter.Carry_), stun > 0); if (lose) ((Foe)f).Unlock(who as Ranked); n++; }
         return n;
     }
+    static bool Pushable(Fighter who, Fighter f) => f is Foe && f.Alive && !f.Safe && !f.Unmovable && !f.Lying && Way(who, f).magnitude <= PulseWide;
+    /// <summary>An enemy stands so near that a push would meet them.</summary>
+    public static bool Pressed(Fighter who) { foreach (var f in Fighter.All) if (Pushable(who, f)) return true; return false; }
     /// <summary>Pushes all living enemies around her back, on their feet. Gives back how many.</summary>
     public static int Pulse(Fighter who)
     {

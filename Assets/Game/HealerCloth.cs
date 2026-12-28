@@ -10,14 +10,14 @@ public partial class Cloth
         public Transform anchor; public Transform[,] bone; public int chains, rows; public bool sleeve, cape, front, back, left;
         public Vector3[,] rest, now, last, aim, raw; public Quaternion[,] turn; public float[,] down, side; public float hold, weight, along;
         public Vector3[] outward;                     // for every chain the side of the body on which it belongs, seen from the anchor
-        public Vector3 lift, liftOther;               // cape: the side of the left and of the right arm it lies on, seen from the anchor
+        public Vector3[] lift;                        // cape: for every chain the side of an arm it lies on, seen from the anchor: over a raised arm, before, beside or behind a lowered one
         public float[] half;                          // cape: -1 this chain hangs over her left arm, 1 over her right, 0 neither
         public float hipsStood;
     }
 
     Panel[] hers;
     Transform hips, neck, rightHand; readonly Transform[] upperArm = new Transform[2], lowerArm = new Transform[2], hand = new Transform[2], upperLeg = new Transform[2], lowerLeg = new Transform[2], foot = new Transform[2], toes = new Transform[2];
-    const float Thigh = .100f, Shin = .085f, Arm = .075f;
+    const float Thigh = .100f, Shin = .085f, Arm = .075f, Near = .015f, Wide = .75f;          // Wide: so far a piece of the cape swings out, in parts of its length; Near: so much closer to her trunk than cut the cape may come
     /// <summary>The points of the cape, for the hair that lies on it; null: no cape.</summary>
     public Vector3[] Cape { get; private set; }
     /// <summary>0..1: her free hand has the side of the front panel and lifts it (HealerBody sets it, with the place of the palm).</summary>
@@ -36,9 +36,9 @@ public partial class Cloth
             var list = g.Select(t => (t, n: t.name.Split('_'))).ToArray(); int chains = list.Max(x => int.Parse(x.n[2])) + 1, rows = list.Max(x => int.Parse(x.n[3])) + 1;
             var s = new Panel { chains = chains, rows = rows, sleeve = g.Key.StartsWith("Sleeve"), left = g.Key.EndsWith("L"), cape = g.Key == "Cape", front = g.Key == "Front", back = g.Key == "Back" };
             s.bone = new Transform[chains, rows]; foreach (var (t, n) in list) s.bone[int.Parse(n[2]), int.Parse(n[3])] = t;
-            s.anchor = s.bone[0, 0].parent; (s.hold, s.weight, s.along) = s.sleeve ? (9f, 12f, .9f) : s.cape ? (13f, 11f, .95f) : (5.5f, 15f, .84f);
+            s.anchor = s.bone[0, 0].parent; (s.hold, s.weight, s.along) = s.sleeve ? (9f, 12f, .9f) : s.cape ? (6f, 9f, .88f) : (5.5f, 15f, .84f);
             s.rest = new Vector3[chains, rows]; s.now = new Vector3[chains, rows]; s.last = new Vector3[chains, rows]; s.aim = new Vector3[chains, rows]; s.raw = new Vector3[chains, rows]; s.turn = new Quaternion[chains, rows];
-            s.down = new float[chains, rows]; s.side = new float[chains, rows]; s.outward = new Vector3[chains]; s.half = new float[chains];
+            s.down = new float[chains, rows]; s.side = new float[chains, rows]; s.outward = new Vector3[chains]; s.lift = new Vector3[chains]; s.half = new float[chains];
             for (int c = 0; c < chains; c++)
             {
                 var mid = Vector3.zero;
@@ -48,10 +48,9 @@ public partial class Cloth
                     if (r > 0) { s.down[c, r] = Vector3.Distance(t.position, s.bone[c, r - 1].position); mid += transform.InverseTransformPoint(t.position) - transform.InverseTransformPoint(s.anchor.position); }
                     s.side[c, r] = Vector3.Distance(t.position, s.bone[(c + 1) % chains, r].position);
                 }
-                mid.y = 0; s.outward[c] = s.anchor.InverseTransformDirection(transform.TransformDirection(mid.normalized));
+                mid.y = 0; s.outward[c] = s.anchor.InverseTransformDirection(transform.TransformDirection(mid.normalized)); s.lift[c] = s.anchor.InverseTransformDirection(transform.TransformDirection((mid.normalized + Vector3.up).normalized));
                 float x = transform.InverseTransformPoint(s.bone[c, 1].position).x; s.half[c] = x < -.02f ? -1 : x > .02f ? 1 : 0;
             }
-            s.lift = s.anchor.InverseTransformDirection(transform.TransformDirection(new Vector3(-.8f, 1, 0).normalized)); s.liftOther = s.anchor.InverseTransformDirection(transform.TransformDirection(new Vector3(.8f, 1, 0).normalized));
             s.hipsStood = transform.InverseTransformPoint(hips.position).y;
             return s;
         }).ToArray();
@@ -97,10 +96,10 @@ public partial class Cloth
             float low = 1 - transform.InverseTransformPoint(hips.position).y / s.hipsStood, lies = Mathf.InverseLerp(.75f, .35f, (neck.position - hips.position).normalized.y);
             shorter = 1 - (s.front ? .45f : .2f) * Mathf.Clamp01(low / .5f) * (1 - lies);
         }
+        if (s.cape) for (int c = 0; c < s.chains; c++) for (int r = 0; r < s.rows; r++) s.aim[c, r] = OnArms(s, c, s.aim[c, r]);          // the cape rises with the arms, and swings about where it lies on them
         for (int c = 0; c < s.chains; c++)
         {
             var top = s.aim[c, 0];
-            if (s.cape) top = OnArms(s, c, top);                                          // the shoulders of the cape rise with the arms
             s.now[c, 0] = s.last[c, 0] = top;
             for (int r = 1; r < s.rows; r++)
             {
@@ -124,7 +123,7 @@ public partial class Cloth
                         s.now[c, r] = Outside(s.now[c, r], lowerArm[k].position, hand[k].position, .036f, .08f, s.aim[c, r]);
                         s.now[c, r] = Outside(s.now[c, r], hips.position, neck.position, .072f, 0, s.aim[c, r]);
                     }
-                    else if (s.cape) s.now[c, r] = OnArms(s, c, s.now[c, r]);
+                    else if (s.cape) s.now[c, r] = OffTrunk(s, c, r, OnArms(s, c, s.now[c, r]));
                     else
                     {
                         var n = s.anchor.TransformDirection(s.outward[c]); float thin = s.front ? .72f : 1.18f;
@@ -144,17 +143,19 @@ public partial class Cloth
                 for (int c = 0; c < s.chains; c++)
                 {
                     float length = s.down[c, r] * shorter; var p = s.now[c, r]; p.y = Mathf.Max(p.y, floor);
-                    p = s.aim[c, r] + Vector3.ClampMagnitude(p - s.aim[c, r], length * r * (s.cape ? 1.25f : .95f));
-                    p = s.now[c, r - 1] + (p - s.now[c, r - 1]).normalized * length; p.y = Mathf.Max(p.y, floor); s.now[c, r] = p;
+                    p = s.aim[c, r] + Vector3.ClampMagnitude(p - s.aim[c, r], length * r * (s.cape ? Wide : .95f));
+                    p = s.now[c, r - 1] + (p - s.now[c, r - 1]).normalized * length; if (s.cape) p = OffTrunk(s, c, r, p); p.y = Mathf.Max(p.y, floor); s.now[c, r] = p;
                 }
             }
     }
 
+    /// <summary>Outward the cape swings freely, towards her body hardly further than it is cut.</summary>
+    static Vector3 OffTrunk(Panel s, int c, int r, Vector3 p) { var n = s.anchor.TransformDirection(s.outward[c]); float deep = -Vector3.Dot(p - s.aim[c, r], n) - Near; return deep > 0 ? p + n * deep : p; }
     /// <summary>The cape lies on the arms; an arm lifts only its own half.</summary>
     Vector3 OnArms(Panel s, int c, Vector3 p)
     {
         if (s.half[c] == 0) return p; int k = s.half[c] < 0 ? 0 : 1;
-        return Side(p, upperArm[k].position, lowerArm[k].position, s.anchor.TransformDirection(k == 0 ? s.lift : s.liftOther), Arm, .03f);
+        return Side(p, upperArm[k].position, lowerArm[k].position, s.anchor.TransformDirection(s.lift[c]), Arm, .03f);
     }
     /// <summary>The point stays on its own side (n) of the limb from a to b.</summary>
     static Vector3 Side(Vector3 p, Vector3 a, Vector3 b, Vector3 n, float radius, float longer)
