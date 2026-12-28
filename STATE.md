@@ -1,6 +1,6 @@
 # State of the work
 
-Written by the main session only. Last change: 28 December 2026, about 20:00, at the wrap-up. **No lead is at work.** How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
+Written by the main session only (the coordinator). Last change: 28 December 2026, about 20:15, picked up in Claude. **At work: the fight lead.** How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
 
 ## Next step
 
@@ -27,6 +27,8 @@ The owner, 28 December: "start wraping up for claude session. delete all un use 
 
 ## Sessions
 
+- **Coordinator** (the main session): this Claude session, `local_185ab84c-8d69-403f-807b-77fc9a211ecd`. The owner, 28 December: "Create 1 coordinator: then continue", then "sry . u are the cooridiantor". Its name: "Claude: Hero Gacha" (owner: "Rename: Claude: Game name").
+- **Fight lead:** "Claude: Hero Gacha · Fight lead", `local_f7fcbbfb-7911-4f4e-953b-feddba4bcc00`, Opus 5.6 high, running the Unity turn of "Next step" 3. Films come to the coordinator, who shows the owner; nothing ships before that.
 - The owner, 28 December: "also next time I dont want orca to create session all overthe place like that. at least group them up in 1 workspace". Rule in WORKING.md, "In Orca". The caveman plugin is off for the whole project so that one workspace serves the writers too (told to the owner, no objection).
 - Kept for tomorrow, all wrapped up: main `7f390958`, release `9143f8c0`, interface `b41847e2`, design `45518e5c`, fight `89cba57f`, story `e5c12b98`, UI writer `854a1fdf` (Orca ids). Reopen one by message, or start a fresh one from its team note.
 - The Orca project is named "Orca - HeroGacha". The Claude app takes its group name from the folder and has no rename that we found.
