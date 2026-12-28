@@ -308,7 +308,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 - [stun:Stun], [down:knockdown].
 ! Nothing special
 
-## Run | speed
+## Run | pace
 + Who: all but support heroes
 + Starts: by itself
 + Speed: by class
@@ -412,7 +412,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 
 # reactions Reactions
 & From, How far | Stopped by
-## Light hit | stick
+## Light hit | fist
 + From: most single blows
 + How far: Nothing special
 = Does not interrupt anything.

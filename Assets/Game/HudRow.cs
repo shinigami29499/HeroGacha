@@ -132,15 +132,12 @@ public partial class Hud
     static Color Hex(int c) => new((c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f);
     static readonly (Color plate, Color line) Good = (Hex(0xB9801C), Hex(0xFFD36B)), Calm = (Hex(0x2F7FC4), Hex(0x7FD0FF)), Red_ = (Hex(0xB5342B), Hex(0xFF8D7C)), Violet = (Hex(0x7A3CC0), Hex(0xCF9BFF)), Hot = (Hex(0xC4541A), Hex(0xFFB35C)), Dull = (Hex(0x4A5878), Hex(0x9FB0D8)); static readonly Color Faint = Hex(0x5A3423);
 
-    /// <summary>The sword of attack turned point down: this one hits weaker.</summary>
-    static Rect Dropped { get { var r = Cell("power"); return new Rect(r.x, r.yMax, r.width, -r.height); } }
-
     static (Rect sign, (Color plate, Color line) tone, bool bad) Look(int id) => id == EmberMark ? (Cell("inner"), Good, false) : (Fighter.Mark)id switch
     {
         Fighter.Mark.Stun => (Star, Red_, true), Fighter.Mark.Burn => (Cell("burn"), Hot, true), Fighter.Mark.Poison => (Cell("skull"), Violet, true),
         Fighter.Mark.Flame => (Cell("bless"), Good, false), Fighter.Mark.Song => (Cell("song"), Good, false), Fighter.Mark.Blessing => (Cell("light"), Good, false),
-        Fighter.Mark.Bleed => (Cell("fangs"), Red_, true), Fighter.Mark.Silence => (Cell("lock"), Dull, true), Fighter.Mark.Break => (Cell("wall"), Dull, true),
-        Fighter.Mark.Weaken => (Dropped, Dull, true), Fighter.Mark.Barrier => (Cell("guard"), Calm, false),
+        Fighter.Mark.Bleed => (Cell("fangs"), Red_, true), Fighter.Mark.Silence => (Cell("lock"), Dull, true), Fighter.Mark.Break => (Cell("cracked"), Red_, true),
+        Fighter.Mark.Weaken => (Cell("snapped"), Red_, true), Fighter.Mark.Barrier => (Cell("guard"), Calm, false),
         Fighter.Mark.Light => (Cell("healer"), Calm, false), Fighter.Mark.Dome => (Cell("dome"), Calm, false), Fighter.Mark.Sanctuary => (Cell("aura"), Calm, false), _ => (Cell("wall"), Calm, false),
     };
 
