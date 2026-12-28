@@ -27,12 +27,12 @@ public partial class Hud
     /// <summary>Opens the page at the newest version of these.</summary>
     static void Tell(IReadOnlyList<Notes.Note> notes) { if (!one || Known().Count == 0) return; one.wanted = notes.Count > 0 ? notes[0].build : 0; Open("news"); }
 
-    /// <summary>The way to the page, in the upper right corner of the pause menu. Only there if there is something to read. The small orange diamond stays until a newer version was looked at.</summary>
-    void NewsWay(Transform p, float w)
+    /// <summary>The way to the page, in the head of the pause menu. Only there if there is something to read. The small orange diamond stays until a newer version was looked at.</summary>
+    void NewsWay(Transform p, float x, float y, float wide, float high)
     {
-        const float wide = 220, high = 54; newsWay = At(p, w - 50 - wide, 26, wide, high); places["whatsnew"] = newsWay; Flat(newsWay, Color.white).Capsule(high / 2); Flat(At(newsWay, 0, 0, wide, high), Hair).Capsule(high / 2).Line(1.5f); Word(At(newsWay, 0, 0, wide, high), "What's new", 25, Ink, TextAnchor.MiddleCenter, dark: false);
+        newsWay = At(p, x, y, wide, high); places["whatsnew"] = newsWay; Flat(newsWay, Color.white).Capsule(high / 2); Word(At(newsWay, 0, 0, wide, high), "What's new", 28, Ink, TextAnchor.MiddleCenter, true, false);
         wayMark = Flat(At(newsWay, wide - 20, -6, 22, 22), Fire).Cut(11); wayMark.gameObject.SetActive(false);
-        OnTap(Flat(At(newsWay, -10, -14, wide + 20, high + 24), Clear), () => Tell(Updates.Missed));
+        OnTap(Flat(At(newsWay, -10, (high - 144) / 2, wide + 20, 144), Clear), () => Tell(Updates.Missed));
     }
     static bool Unseen => Updates.HasNew && PlayerPrefs.GetString("news seen", "") != Updates.Title;
 

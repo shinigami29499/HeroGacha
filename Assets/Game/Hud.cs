@@ -22,7 +22,7 @@ public partial class Hud : MonoBehaviour
 
     class Bar { public RectTransform at; public Slab life, late, mana, trough, stun, sign, disc; public Figure number; public Fighter who; public Toll toll; public Sheen sheen; public Ward ward; public CanvasGroup fade, held; public Badges signs; public int seen; }
     Canvas glass; readonly List<Bar> bars = new(); readonly Dictionary<Text, int> numbers = new();
-    readonly Slab[] nodes = new Slab[5]; Slab giant, autoSign, autoGlow, callFace, menuBack, endBack; Figure round, pace, bigRound, endRound, menuRound, menuBest; Text left, best, small, callName, callWho, endBest;
+    readonly Slab[] nodes = new Slab[5]; Slab giant, autoSign, autoGlow, callFace, menuBack, endBack; Figure round, pace, bigRound, endRound; Text left, best, small, callName, callWho, endBest, menuSub;
     RectTransform fight, over, texts, menu, gallery, book, team, end, call, big; CanvasGroup bigFade; Transform pages; RenderTexture blur; CanvasGroup callFade; Transform callHips; const float CallLow = 262, CallSize = .72f; float callTime, ended; Hero called;
 
     void Awake()
@@ -61,7 +61,7 @@ public partial class Hud : MonoBehaviour
     public static void Choose(Hero h) { if (h && h.Alive) Hero.One = h; }
 
     /// <summary>The back key: into the menu, out of a page.</summary>
-    public static void Back() { if (!one || Page == "end") return; if (Page == "play") { Quit(); return; } if (one.sheet && Page == "pause") { one.Got(); return; } if (Page == "help") { one.HelpUp(); return; } Open(Page switch { "team" => one.cameFrom, "hero" => "heroes", "heroes" => "pause", "pause" => "", "play" => "", _ => "pause" }); }
+    public static void Back() { if (!one || Page == "end") return; if (Page == "play") { Quit(); return; } if (one.sheet && Page == "pause") { one.Got(); return; } if (Page == "pause" && one.Skies(false)) return; if (Page == "help") { one.HelpUp(); return; } Open(Page switch { "team" => one.cameFrom, "hero" => "heroes", "heroes" => "pause", "pause" => "", "play" => "", _ => "pause" }); }
 
     string cameFrom = "heroes";                       // where the page with the places was opened from: its way back
 
@@ -69,7 +69,7 @@ public partial class Hud : MonoBehaviour
     public static void Open(string what)
     {
         if (!one) return; var h = one; string was = Page; if (what == "team" && was != "team") h.cameFrom = was == "heroes" ? "heroes" : "pause"; if (what == "help" && was != "help") h.helpFrom = was == "hero" ? "hero" : "pause"; if (what == "end" || what == "pause" && was is "" or "pause") h.Blur();
-        if (what == "pause") { if (!h.menu) h.Menu(); h.menuRound.Text = Mathf.Max(1, Arena.Round).ToString(); h.menuBest.Text = Mathf.Max(1, Arena.Best).ToString(); h.Fresh_(); } if (what == "news") h.News(); if (what == "settings") h.Settings(); if (what == "heroes") h.Gallery(); if (what == "hero") h.Book(); if (what == "team") h.Positions(); if (what == "help") h.Help(); if (what == "play") h.Yard(); if (what == "end" && !h.end) h.End();
+        if (what == "pause") { if (!h.menu) h.Menu(); h.menuSub.text = $"Round {Mathf.Max(1, Arena.Round)}  ·  Best {Mathf.Max(1, Arena.Best)}"; h.Skies(false); h.showSky(); h.Fresh_(); } if (what == "news") h.News(); if (what == "settings") h.Settings(); if (what == "heroes") h.Gallery(); if (what == "hero") h.Book(); if (what == "team") h.Positions(); if (what == "help") h.Help(); if (what == "play") h.Yard(); if (what == "end" && !h.end) h.End();
         h.Show(what);
         if (what == "heroes") h.places["back"] = h.galleryBack; if (what == "hero") h.places["back"] = h.bookBack; if (what == "help") h.places["back"] = h.helpBack; if (what == "settings") h.places["back"] = h.settingsBack.rectTransform;
         Fx.Paused = what is "pause" or "settings" or "news" or "heroes" or "hero" or "team" or "help"; if (what == "") h.fight.parent.gameObject.SetActive(true);

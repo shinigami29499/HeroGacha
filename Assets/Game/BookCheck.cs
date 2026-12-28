@@ -326,8 +326,8 @@ public static class BookCheck
             }
         }
         // From night to evening, through all of them, from snow back to night; then two quickly after each other.
-        foreach (int k in new[] { 0, 1, 2, 3, 4, 3, 0 }) { string from = Weather.Names[Weather.Kind], said = ""; yield return Watch(log, $"menu, {from} to {Weather.Names[k]}", mean, 0, () => said = touch("weather" + k)); if (Weather.Kind != k) log.WriteLine($"soft, {said}: weather is {Weather.Names[Weather.Kind]} WRONG"); }
-        yield return Watch(log, "menu, two weathers at once", mean, 0, () => { touch("weather3"); touch("weather4"); });
+        foreach (int k in new[] { 0, 1, 2, 3, 4, 3, 0 }) { string from = Weather.Names[Weather.Kind], said = ""; touch("weather"); yield return null; yield return null; yield return Watch(log, $"menu, {from} to {Weather.Names[k]}", mean, 0, () => said = touch("weather" + k)); if (Weather.Kind != k) log.WriteLine($"soft, {said}: weather is {Weather.Names[Weather.Kind]} WRONG"); }
+        touch("weather"); yield return null; yield return null; yield return Watch(log, "menu, two weathers at once", mean, 0, () => { touch("weather3"); Hud.PickWeather(4); });
         Weather.Set(sky); Hud.Open("pause"); yield return null;
     }
 
