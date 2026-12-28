@@ -1,3 +1,9 @@
+# 5 1.5 2026-12-28
+## Screens
+- Better help book: thirteen chapters, pick a chapter and then an entry
+- Playground: new list with tabs for actions, defense, movement and poses, with walk, run, dash and more to try
+- Same words everywhere: push back and knockdown
+
 # 4 1.4 2026-12-28
 ## Heroes
 - Lin has two new combos: hook, back hook, middle kick, or jab, liver shot, roundhouse kick

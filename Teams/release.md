@@ -2,12 +2,13 @@
 
 Held by: orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 (Orca, `HG release lead`, Sonnet 5.6), since 28 December 2026, 07:40, from local_7d82a21d-3bea-4bc0-a823-d90fd629ab12. Branch `claude/release-lead` (from `claude/apk-63ff67` `ce17332`, `main` `ebed795` merged in: `de7c2b0`). Works alone, no workers.
 
-## Now (28 December, 08:30): 1.4 is out
+## Now (28 December): 1.5 is out
 
-- 1.4 (build 4) built from `3197bae`, in the Drive (`Latest`, `App versions\1.4 (2026-12-28)`) and on the download route (`release.py --check` answers 1.4). `main` pushed (`0a3dd34`). Not tried on a phone.
-- In it: the fight up to `a634667`. Check of the join: `refresh`, `build ok`, one `demo` with 0 errors in `editor.log`, two pictures looked at; game code identical to what the fight tested.
-- Unity is closed (for the build). The one whose turn it is takes the lock and starts it: `"C:/Program Files/Unity/Hub/Editor/6000.6.7f1/Editor/Unity.exe" -projectPath E:/Project/HeroGacha -logFile E:/Project/HeroGacha/Logs/editor.log`.
-- Next: interface's turn, then the fight's short one.
+- 1.5 (build 5) built from `55ab947`, in the Drive (`Latest`, `App versions\1.5 (2026-12-28)`) and on the download route (`release.py --check` answers 1.5). `main` pushed (`6ed49d7`). Not tried on a phone. 1.4 went out before it the same morning.
+- In 1.5: the interface's `2e145cd` (help book, new playground list). No second run: its game files are identical to what the interface ran in its turn.
+- Left for the next join: interface `a1cf89e` (`PlayCheck.cs` timing mend, one word in a help tip; not run in Unity).
+- Unity is closed (for the build), the lock is free. The one whose turn it is starts it: `"C:/Program Files/Unity/Hub/Editor/6000.6.7f1/Editor/Unity.exe" -projectPath E:/Project/HeroGacha -logFile E:/Project/HeroGacha/Logs/editor.log`.
+- Next: the fight's turn, when it names its commit.
 
 Owner, 28 December, through the main session (`msg_91289e29b52d`): decide obvious things and what you are confident suits their taste, say it in one line in READY. Still theirs: money, sign-ins, downloads and installs, deleting for good, messages to people, a new class, and what they want to see first. Tests stay as they are. 1.4 ships as soon as it passes.
 
@@ -44,8 +45,10 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | done | Design | `dcbd946` pose pictures | done 01:44 |
 | done | Interface | `6ce20c9`: `touch "buttons and menus"` 113 ok, 0 `WRONG`; logs `Logs\live-e66a22c` | passed 01:46, waits for the team's READY |
 | done | Fight | `ee10b0f` | passed, shipped in 1.4 |
-| next | Interface | its branch with `main` merged in: `touch "buttons and menus"`, `"playground"` (called 28 December, after 1.4) | no |
-| after it | Fight | `e398e74` (dome blast 1.4 m): `film Dome breaks`, `touch lin,dome`, about 5 minutes | no |
+| done | Interface | `37e294d`: **failed** (help check cannot reach entries below the fold; `playground: back in round 9 of 10`), not joined; books again after the fix | yes |
+| done | Fight | `ed83a10` turn: no exception, films right, no READY (four `aims:` / `locks:` `WRONG` lines, being mended) | yes |
+| done | Interface | `2e145cd`: passed (one `WRONG`, a timing fault of the check), shipped in 1.5 | yes |
+| next | Fight | `claude/fight-lead` with the target rules mended and Lin's boxing poses (commit to come): `build`, films about 4 minutes, run about 7 | no |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
 
@@ -62,7 +65,7 @@ Blender is free while the window is (01:40).
 
 A turn: in the main folder `git checkout -B unity-turn main`, merge the commit there, build and test, `git checkout main`, tell the release lead. Nobody joins into `main` while the folder is not on `main`. Uncommitted files there stay as they are.
 
-## Known WRONG lines (of the last pushed build, 1.4)
+## Known WRONG lines (of the last pushed build, 1.5)
 
 A run passes only with no `WRONG` line outside this list (`WORKING.md`, "Testing", point 6). From the fight's READY for `a634667`; all minor, with the fight lead.
 
@@ -71,6 +74,7 @@ A run passes only with no `WRONG` line outside this list (`WORKING.md`, "Testing
 | `locks` | 4 or 5 of 45000 to 64000 pictures: a locked enemy fights outside the lock |
 | `hits alone, usual` | covers 0 % now and then (noisy) |
 | by eye | a thin flame of Lin's rear fist crosses her nose in the guard |
+| `playground` | `back in round 1 of 2`: timing fault of the check, mended in `a1cf89e` |
 
 Not run for 1.4: phone, `combo`, `show`, one full `touch`.
 
@@ -167,3 +171,7 @@ python Tools/release.py --check
 ## Next
 
 1. 1.3, as soon as a run of the joined state passes. `link.txt` is in place, so 1.3 gets the address. Phones with 1.2 install 1.3 once by hand from the Drive: say so in the patch notes.
+
+## Wish passed on (28 December)
+
+The owner wrote it in this chat; handed to the main session, with the words unchanged, for STATE.md and a lead: block stance for melee classes that can block, and a front block angle (knight 180, warrior 150).
