@@ -240,6 +240,10 @@ for i, (u, v0, v1, wide, swing, off) in enumerate(((.02, .02, .84, .030, -.9, -.
 for i, (u, v0, v1, wide, swing, off, beat) in enumerate(((.15, .09, .80, .046, -.8, .020, .3), (.33, .12, .97, .054, -.5, .027, 1.6), (.51, .08, .86, .050, .5, .022, 3.2), (.68, .13, 1.0, .054, .4, .028, 4.4), (.86, .10, .76, .046, .8, .020, 5.9))):
     p = [fall_(u, v0 + (v1 - v0) * t, off * step(0, .30, t) - .022 * (1 - step(0, .22, t))) + U(((.014 + .034 * t) * math.sin(t * 7.5 + beat) * step(.10, .45, t), .020 * math.sin(t * 9 + beat * 1.7) * t, 0)) for t in np.linspace(0, 1, 11)]
     lock(p + curl(p[-1], (swing, .5, 0), .070, .46, 4)[1:], wide, "hair", .40, hanging(u), U((0, -.10, 1.05)), lambda u_: min(1, .04 + 2.6 * u_) * (1 - max(0, (u_ - .55) / .45) ** 1.5), 20 if LOW else 32)
+# flat strands on the inner side, towards her back: when she lies on the ground one looks at it, and it was one flat sheet (design lead, 29 December 2026). The light ones start below the shoulders, so the shade behind her neck stays
+for i, (u, v0, v1, wide, beat) in enumerate(((.08, .06, .82, .044, .4), (.22, .27, .95, .050, 1.9), (.36, .05, .99, .054, 3.1), (.50, .24, .97, .050, 4.6), (.64, .05, 1.0, .054, .9), (.78, .28, .94, .050, 2.6), (.92, .06, .81, .044, 5.2))):
+    p = [mane(u, v0 + (v1 - v0) * t, -.030 - .013 * (1 - .8 * t)) + U(((.008 + .016 * t) * math.sin(t * 8 + beat) * step(.05, .35, t), 0, 0)) for t in np.linspace(0, 1, 9)]
+    lock(p, wide, "hair" if i % 2 else "deep", .14, hanging(u), U((0, 1.6, 1.05)), lambda u_: min(1, .10 + 3 * u_) * (1 - max(0, (u_ - .70) / .30) ** 1.5), 12 if LOW else 22)
 # the wide curls at her sides that spread out, as on the card
 for s in (1, -1):
     u = .02 if s < 0 else .98
