@@ -127,6 +127,7 @@ public partial class Foe : Ranked
     {
         Fx.Warn(Drawn + Vector3.up * 1.4f); target = hero;
         if (blow < 0) blow = Random.Range(0, Blows.Length);
+        for (int i = 0; i < Blows.Length && Lacks(Blows[blow % Blows.Length].name, hero.transform.position.x > transform.position.x); i++) blow++;
         var s = Blows[blow++ % Blows.Length]; if (!Has(s.name)) s.name = "hit3"; s.damage *= Fury * (Giant ? 1.4f : 1) * bigger; if (Giant || hard) { s.heavy = true; s.windup *= 1.25f; }
         s.step = Mathf.Clamp(far - Reach(s.name) - .22f, 0, 1.7f);
         Begin(s);
@@ -137,7 +138,8 @@ public partial class Foe : Ranked
     void Pass_()
     {
         prey = null; locked = outer = false; if (Stunned) { Tick(Vector3.zero); return; }
-        var to = Flat(Trial.Light - transform.position); if (to.magnitude < .8f) { Trial.Through++; Fx.Burst(Drawn + Vector3.up * .6f, .7f); Destroy(gameObject); return; }
+        var to = Flat(Trial.Light - transform.position); if (to.magnitude < .8f) { Trial.Through++; FollowCam.Include(Trial.Light, 1.2f); Destroy(gameObject); return; }          // the lantern that goes out is the sign
+        if (to.magnitude < 3) FollowCam.Include(Trial.Light, .4f);          // the light is seldom in the picture by itself: whoever comes near it is shown in time
         var walk = Past(to, null) * PassPace; if (Firm) walk = Vector3.zero; else Head(walk); if (Tick(walk)) Play("run", .15f);
     }
 
@@ -153,7 +155,7 @@ public partial class Foe : Ranked
         {
             Lower(false); Tick(Vector3.zero);         // the fallen still fly, bounce and slide
             // The whole recorded fall is seen, then the body falls apart.
-            down += Time.deltaTime; gone = Mathf.Clamp01((down - set.Find("fall").length - .3f) / .8f);
+            float was = gone; down += Time.deltaTime; gone = Mathf.Clamp01((down - set.Find("fall").length - .3f) / .8f); Fx.Fade(this, was, gone);
             if (gone > .3f) { GetComponentsInChildren(shades); foreach (var r in shades) r.enabled = false; }          // the painted shadow
             if (gone >= 1) Destroy(gameObject);
             return;

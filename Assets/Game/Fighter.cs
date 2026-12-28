@@ -356,7 +356,9 @@ public partial class Fighter : MonoBehaviour
         LinReel = new() { hip = new(-.14f, .76f), pelvis = -6, turn = 52, chest = -2, twist = 52, lead = new(.62f, .16f, .08f), rear = new(.52f, .00f, .06f), leadElbow = new(.10f, -1, -.45f), rearElbow = new(.15f, -1, .65f), leadFoot = new(.42f, 0, 0), rearFoot = new(-.46f, 0, .10f), rearHeel = 20, leadKnee = new(1, 0, .22f), rearKnee = new(.35f, 0, 1) },
         LinFold = new() { hip = new(-.14f, .76f), pelvis = 22, turn = 52, chest = 50, twist = 52, lead = new(.68f, .20f, .08f), rear = new(.56f, .02f, .06f), leadElbow = new(.10f, -1, -.45f), rearElbow = new(.15f, -1, .65f), leadFoot = new(.42f, 0, 0), rearFoot = new(-.46f, 0, .10f), rearHeel = 20, leadKnee = new(1, 0, .22f), rearKnee = new(.35f, 0, 1) };
     const float Tucked = 0; float tuck;          // degrees her face is down in the guard; a little of the recording comes on top
-    protected Pose Stance => Boxes ? Poses.Boxer : Poses.Guard;
+    protected Pose Stance => Boxes ? Poses.Boxer : Resting;
+    /// <summary>The stance of this body, and the same one lower down; it breathes between the two.</summary>
+    protected virtual Pose Resting => Poses.Guard; protected virtual Pose Sunken => Poses.Sink;
     /// <summary>How fast the body gets into that pose: 24 takes about .12 s, 12 about .25 s.</summary>
     protected virtual float ShelterSpeed => 24;
 
@@ -402,7 +404,7 @@ public partial class Fighter : MonoBehaviour
             var first = guarded ? current == "body" ? LinFold : LinReel : current == "body" ? Poses.Fold : Poses.Reel;
             goal = tossed > 0 ? Poses.Flung : Dizzy && hurting > .22f ? Sway() : hurting < .13f || guarded ? first : Poses.Totter; speed = tossed > 0 ? 18 : hurting < .13f ? 60 : 9;
         }
-        else if (Alive && current == "idle") goal = Still is { } still ? still : Boxes ? Pose.Mix(Stance, Pose.Mix(Stance, Poses.Sink, .25f, sunk_), .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2), goal_) : Pose.Mix(Poses.Guard, Poses.Sink, .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2), goal_);
+        else if (Alive && current == "idle") goal = Still is { } still ? still : Boxes ? Pose.Mix(Stance, Pose.Mix(Stance, Poses.Sink, .25f, sunk_), .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2), goal_) : Pose.Mix(Resting, Sunken, .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2), goal_);
         else if (current == "block") { goal = Shelter; speed = ShelterSpeed; if (goal == Poses.Dome) goal = Circle(goal); }
         else if (current == "win") { goal = Pose.Mix(Poses.Cheer, Poses.Guard, .05f + .05f * Mathf.Sin(beat * 2.4f), goal_); speed = 9; }
         if (Guarded > 0 && goal != null && Alive && stun <= 0 && current == "idle") goal = Overlay(goal, Poses.ShieldBlock, Guarded, true);
@@ -550,6 +552,8 @@ public partial class Fighter : MonoBehaviour
     /// <summary>What a part of this body wears without the values of this moment: the shades are drawn with that, in the plain light.</summary>
     public Material[] PlainOf(Renderer part) { int i = first == null ? -1 : System.Array.IndexOf(skins, part); return i < 0 ? part.sharedMaterials : first[i]; }
 
+    /// <summary>So many lights burn in this body (the Lantern Eater, Toon.shader).</summary>
+    protected void Burn_(float lights) { if (own == null) Copy(); foreach (var m in own) m.SetFloat(LampsAt, lights); } static readonly int LampsAt = Shader.PropertyToID("_Lamps");
     protected virtual void OnDestroy() { if (own != null) foreach (var m in own) Destroy(m); }
 
     void LateUpdate()

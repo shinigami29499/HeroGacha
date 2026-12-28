@@ -40,10 +40,12 @@ public static class Trial
     public static Rule Now { get; private set; } = Endless;
     /// <summary>Lights the Lantern Eater has swallowed in this fight; enemies who have reached the light behind the heroes in this round.</summary>
     public static int Swallowed; public static int Through;
-    /// <summary>The hero everybody is after: Lielle, without her the healer.</summary>
-    public static Hero Hunted { get { if (!Now.hunted) return null; foreach (var h in Hero.Team) if (h && h.Alive && h.job == Job.Assassin) return h; foreach (var h in Hero.Team) if (h && h.Alive && h.job == Job.Healer) return h; return null; } }
+    /// <summary>The hero everybody is after: Lielle, without her the healer, without both the first who stands.</summary>
+    public static Hero Hunted { get { if (!Now.hunted) return null; foreach (var h in Hero.Team) if (h && h.Alive && h.job == Job.Assassin) return h; foreach (var h in Hero.Team) if (h && h.Alive && h.job == Job.Healer) return h; foreach (var h in Hero.Team) if (h && h.Alive) return h; return null; } }
     /// <summary>The place behind the heroes that the walkers want to reach.</summary>
-    public static readonly Vector3 Light = new(-Fighter.Edge + 1.2f, 0, .2f);
+    public static readonly Vector3 Light = new(-5.5f, 0, .2f);          // near enough to the middle to be in the picture while they fight there
+    /// <summary>Every picture: the lanterns on that place. As many burn as may still be lost.</summary>
+    internal static void Show() { if (Now.through > 0) Lanterns.Keep(Light, Now.through - Through, Now.through); else if (Now.eater) Lanterns.Keep(Light, Foe.SwallowMost - Mathf.Min(Swallowed, Foe.SwallowMost), Foe.SwallowMost); }
 
     /// <summary>A field is built.</summary>
     internal static void Begin() { Now = Playground.On ? Quiet : StoryRun.On ? Chapters[StoryRun.Chapter] : Endless; Swallowed = Through = 0; Foe.Fresh_(); }

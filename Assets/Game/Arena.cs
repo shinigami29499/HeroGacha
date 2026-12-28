@@ -66,6 +66,8 @@ public class Arena : MonoBehaviour
     /// <summary>Back from the playground: this round begins again as Redo does it; 0: a new game.</summary>
     public static void Return(int round) { again = round; Restart(); }
 
+    void Update() => Trial.Show();
+
     IEnumerator Start()
     {
         if (Playground.On) { yield return null; Foe.Hard = 1; Foe.Fury = 2.5f; Crater.Shut(); Marks.Shut(); Fighting = true; yield return Playground.Run(this); }
@@ -128,16 +130,27 @@ public class Arena : MonoBehaviour
     public static float TeamHealth { get { float has = 0, most = 0; foreach (var h in Hero.Team) if (h) { most += h.maxHealth; if (h.Alive) has += h.Health; } return most > 0 ? has / most : 0; } }
     public static float FoeHealth { get { if (whole <= 0) return 1; float has = 0; foreach (var f in Fighter.All) if (f is Foe { Alive: true, Dummy: false }) has += f.Health; return Mathf.Clamp01((has / plain_ + rest) / whole); } }
 
+    static readonly System.Collections.Generic.Dictionary<string, Foe> bodies = new();
+    /// <summary>The body of an enemy of this kind: the one of the Unquiet if it has been built (Setup.Unquiet), otherwise the dark one of the field.</summary>
+    Foe Body(Job job, bool giant)
+    {
+        string kind = giant ? Trial.Now.eldest ? "eldest" : Trial.Now.eater ? "eater" : "giant" : job is Job.Warrior or Job.Assassin ? "fighter" : job == Job.Knight ? "shield" : "caster";
+        return Body(kind);
+    }
+    Foe Body(string kind) { if (!bodies.TryGetValue(kind, out var b) || !b) bodies[kind] = b = Resources.Load<Foe>("Unquiet " + kind); return b ? b : foe; }
+    /// <summary>Only for films: the body the dummies of the playground wear (Foe.kind); null: the dark one.</summary>
+    public static string Worn;
+
     Foe Send(int i, bool giant, Vector3 at)
     {
-        var f = Instantiate(foe, at, Quaternion.LookRotation(Vector3.left)); (f.job, f.Drilled) = Post(i, Round, giant); f.Column = Formation.Usual(f.job); f.Passer = !giant && Trial.Now.through > 0 && i % 3 == 1;
+        var f = Instantiate(Body(Post(i, Round, giant).job, giant), at, Quaternion.LookRotation(Vector3.left)); (f.job, f.Drilled) = Post(i, Round, giant); f.Column = Formation.Usual(f.job); f.Passer = !giant && Trial.Now.through > 0 && i % 3 == 1;
         f.home = at.z + i; f.maxHealth = foe.maxHealth * Foe.Hard * Weighs(i, giant); rest = Mathf.Max(0, rest - Weighs(i, giant)); if (giant) { f.Giant = true; f.transform.localScale = Vector3.one * 1.45f; } f.gameObject.SetActive(true); if (giant && Trial.Now.eater) f.Feed(Trial.Swallowed); return f;
     }
 
     /// <summary>A dummy for the playground: an enemy of round 1 with more health.</summary>
     public Foe Dummy(Vector3 at)
     {
-        var f = Instantiate(foe, at, Quaternion.LookRotation(Vector3.left)); f.name = "Dummy"; f.Dummy = true; f.job = Job.Warrior; f.Column = 1; f.home = at.z; f.Spot = at; f.maxHealth = foe.maxHealth * 3; f.gameObject.SetActive(true); return f;
+        var f = Instantiate(Worn == null ? foe : Body(Worn), at, Quaternion.LookRotation(Vector3.left)); f.name = "Dummy"; if (Worn is "giant" or "eldest" or "eater") f.transform.localScale = Vector3.one * 1.45f; f.Dummy = true; f.job = Job.Warrior; f.Column = 1; f.home = at.z; f.Spot = at; f.maxHealth = foe.maxHealth * 3; f.gameObject.SetActive(true); return f;
     }
 
     public static void Restart() { Hud.Part(); Fx.Paused = false; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); }
