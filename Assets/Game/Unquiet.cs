@@ -24,8 +24,8 @@ public partial class Foe
         c = Pose.Mix(p, p, 0); c.lead = N(p.rear); c.rear = N(p.lead); c.leadElbow = N(p.rearElbow); c.rearElbow = N(p.leadElbow); c.turn = 10; c.twist = 4; return crossed[p] = c;
     }
     static readonly Dictionary<Pose, Pose> crossed = new();
-    /// <summary>The files of 36e0ad28: the shield on the left forearm, the Eldest without its right hand. The files after them are turned round, as enemies nearly always face left: then false.</summary>
-    static readonly bool ShieldLeft = true;
+    /// <summary>The shield sits on the right forearm, and the Eldest has only its right hand (files of d7dd3801): enemies nearly always face left, and so both are on the side of the one who looks. For files made the other way round: true.</summary>
+    static readonly bool ShieldLeft = false;
     Pose Armed(Pose p) => Right == ShieldLeft ? p : Crossed(p);
 
     protected override Pose Resting => kind switch { "shield" => Armed(Bearer.up), "giant" or "eldest" => Huge.up, "eater" => Eater_.up, _ => base.Resting };
