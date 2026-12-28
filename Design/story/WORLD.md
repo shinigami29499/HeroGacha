@@ -2,11 +2,7 @@
 
 Written 28 December 2026 from the owner's own story. **Plain text is the owner's story in our words. *Italic is our addition*: strike whatever you do not want.** Section titles are ours. Not yet approved, so none of it is in the game. Story only: no skills or game rules follow from it.
 
-Settled by the owner: when Lin's power woke, it was her own fire. It killed her teacher, burned down her house, and the village turned its back on her.
-
-One point is still open, and we took this reading:
-
-- **The time skip:** the world is quiet for millennia; then the first human wakes magic; the game begins when more and more people have power and the world is in chaos. *The owner also wrote "100 years": we read it as the first awakening, a hundred years before the game.*
+The owner's words as typed: [OWNER.md](OWNER.md). Settled by the owner: Lin's own fire killed her teacher and burned down her house, and the village turned its back on her; the world was quiet and peaceful until a hundred years ago.
 
 ## After the Gods
 
@@ -22,15 +18,15 @@ Then he vanished, and the magic of the world vanished with him. *No grave was ev
 
 ### The Long Quiet
 
-The world went quiet. Millennia passed. *Temples stood with nobody inside to answer. Angels, with no voice left to obey, stood still for so long that people took them for statues.* Magic became a tale told to children.
+The world went quiet. It was peaceful, and it stayed so for millennia, until a hundred years ago. *Temples stood with nobody inside to answer. Angels, with no voice left to obey, stood still for so long that people took them for statues.* Magic became a tale told to children.
 
 ### The First Spark
 
-*A hundred years ago,* after all that silence, one human woke to magic, the first in millennia. It was a sign that the world was coming back to life. A rumour grew into a prophecy: the god will return and set the world in balance again.
+Then, a hundred years ago, one human woke to magic, the first in millennia. It was a sign that the world was coming back to life. A rumour grew into a prophecy: the god will return and set the world in balance again.
 
 ### The Chaos
 
-Then more woke, and more. *Power came to the kind and to the cruel, and it did not ask which was which.* The world fell into chaos. *Kings hire the gifted or hunt them. Monsters stir in places that were quiet since the Fall. Knights still hold the walls, but not all of them know for whom.*
+Then more woke, and more. *Power came to the kind and to the cruel, and it did not ask which was which.* The world fell into chaos. *Kings hire the gifted or hunt them. Monsters stir where there had been peace for millennia. Knights stand on the walls again, but not all of them know for whom.*
 
 *And there is one question nobody asks aloud. He left with the magic. The magic is back.*
 

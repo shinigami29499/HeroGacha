@@ -18,7 +18,7 @@ Area: world, story, names and lore. Owner, 28 December 2026: "Ah i think we need
 | --- | --- | --- |
 | 1. Names for the new hero | **done: Lielle** | none |
 | 3. Names for Lin and Celestia (owner: "Recommend other name for other 2") | **done:** both keep their names (owner: "Keep current name") | none |
-| 2. `Design/story/WORLD.md`: world and three lores | rewritten from the owner's story, our additions in italics; lengths counted; sent to show | owner's yes, strikes, and the time-skip reading (Lin: her own fire, settled by the owner) |
+| 2. `Design/story/WORLD.md`: world and three lores | rewritten from the owner's story, our additions in italics; lengths counted; sent to show | owner's yes and strikes (no open readings left) |
 
 Reading notes: `Design/story/SOURCES.md`.
 
