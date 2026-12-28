@@ -5,7 +5,7 @@ public partial class Hero
 {
     /// <summary>Her own body, with the blade in its hand.</summary>
     bool Fences => Frame.Blade != null;
-    protected override Blow Own(in Strike s) => Fences ? LielleMoves.For(s).At(Right) : null;
+    protected override Blow Own(in Strike s) { if (!Fences) return null; Frame.Blade.Struck = Time.frameCount; return LielleMoves.For(s).At(Right); }
     protected override Pose Resting => Fences ? LielleMoves.Stance.At(Right) : base.Resting; protected override Pose Sunken => Fences ? LielleMoves.Low.At(Right) : base.Sunken;
     protected override Pose Winning => Fences ? LielleMoves.Won.At(Right) : base.Winning;
     protected override Pose Carries(Pose run) => Fences ? LielleMoves.Carried(run, Right, Softly > .5f ? 1 : 0) : base.Carries(run);

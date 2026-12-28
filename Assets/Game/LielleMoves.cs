@@ -38,11 +38,11 @@ public static class LielleMoves
             But(Stance.east, p => { p.hip = H(-.01f, .895f); p.chest = 8; p.rear += P(.01f, -.03f); p.lead += P(0, -.03f); p.staff = P(1, .13f, -.05f); p.rearHeel = 11; })),
         /// <summary>The gesture of her card: a finger at her lips, the blade lowered.</summary>
         Hush = new(
-            W(H(-.04f, .86f), 4, 66, 8, 66, P(.24f, -.78f, -.10f), P(-.6f, -.5f, -.5f), P(.72f, -.55f, .1f), P(.42f, .34f, -.16f), P(-.1f, -1, .5f), .22f, -.22f, 14),
-            E(H(-.04f, .86f), 4, 50, 8, 46, P(.10f, -.80f, .34f), P(-.6f, -.5f, .6f), P(.72f, -.55f, .1f), P(.30f, .34f, .30f), P(.2f, -1, -.3f), .22f, -.22f, 14)),
+            But(W(H(-.04f, .86f), 4, 66, 8, 66, P(.24f, -.78f, -.10f), P(-.6f, -.5f, -.5f), P(.72f, -.55f, .1f), P(.42f, .10f, .20f), P(-.1f, -1, .5f), .22f, -.22f, 14), p => p.hold = 1),
+            But(E(H(-.04f, .86f), 4, 50, 8, 46, P(.10f, -.80f, .34f), P(-.6f, -.5f, .6f), P(.72f, -.55f, .1f), P(.30f, .10f, .30f), P(.2f, -1, -.3f), .22f, -.22f, 14), p => p.hold = 1)),
         Won = new(
-            W(H(-.02f, .97f), -1, 66, -2, 66, P(.22f, -.82f, -.10f), P(-.6f, -.5f, -.5f), P(.66f, -.60f, .16f), P(.42f, .34f, -.16f), P(-.1f, -1, .5f), .15f, -.13f, 4, 2),
-            E(H(-.02f, .97f), -1, 58, -2, 56, P(.02f, -.82f, .34f), P(-.6f, -.5f, .6f), P(.66f, -.60f, .16f), P(.28f, .34f, .32f), P(.2f, -1, -.3f), .15f, -.13f, 4, 2));
+            But(W(H(-.02f, .97f), -1, 66, -2, 66, P(.22f, -.82f, -.10f), P(-.6f, -.5f, -.5f), P(.66f, -.60f, .16f), P(.42f, .10f, .20f), P(-.1f, -1, .5f), .15f, -.13f, 4, 2), p => p.hold = 1),
+            But(E(H(-.02f, .97f), -1, 58, -2, 56, P(.02f, -.82f, .34f), P(-.6f, -.5f, .6f), P(.66f, -.60f, .16f), P(.28f, .10f, .32f), P(.2f, -1, -.3f), .15f, -.13f, 4, 2), p => p.hold = 1));
 
     // ---------------------------------------------------------------- blows
 
@@ -77,9 +77,9 @@ public static class LielleMoves
                     hit = But(E(H(.30f, .66f), 14, -8, 22, -32, P(1, -.06f, 0), P(0, -.8f, .5f), P(1, -.10f, 0), P(-.80f, .20f, -.26f), P(-.3f, .8f, -.5f), -.66f, .76f, 0), p => { p.leadHeel = 46; p.leadKnee = P(.5f, 0, -.8f); p.rearKnee = P(1, 0, .1f); }) }),
         /// <summary>The ultimate: from the lowered blade, one thrust from below up to the heart.</summary>
         Fall = new(
-            new() { coil = W(H(-.22f, .66f), 6, 40, 12, 16, P(-.02f, -.50f, .16f), P(-1, -.1f, .1f), P(.94f, -.20f, .10f), P(.58f, .02f, .16f), P(0, -1, .3f), .36f, -.50f, 20),
+            new() { coil = W(H(-.22f, .66f), 6, 40, 12, 16, P(.04f, -.50f, .16f), P(-1, -.1f, .1f), P(.94f, -.20f, .10f), P(.58f, .02f, .16f), P(0, -1, .3f), .36f, -.50f, 20),
                     hit = W(H(.34f, .62f), 8, 80, 8, 96, P(.98f, .20f, 0), P(0, -1, -.3f), P(1, .16f, 0), P(-.90f, -.20f, .16f), P(-.3f, .7f, .6f), .88f, -.76f, 52) },
-            new() { coil = E(H(-.22f, .66f), 6, 64, 12, 82, P(-.46f, -.48f, .20f), P(-1, .1f, .3f), P(.94f, -.16f, .05f), P(.70f, .06f, -.02f), P(0, -1, -.3f), .36f, -.50f, 20),
+            new() { coil = E(H(-.22f, .66f), 6, 64, 12, 82, P(-.44f, -.46f, .40f), P(-1, .1f, .5f), P(.94f, -.16f, .05f), P(.70f, .06f, -.02f), P(0, -1, -.3f), .36f, -.50f, 20),
                     way = But(E(H(.10f, .68f), 8, 26, 10, 14, P(.40f, -.30f, .20f), P(-.7f, -.6f, .4f), P(1, .02f, 0), P(-.05f, -.25f, -.40f), P(-.5f, -.5f, -.6f), .20f, .12f, 30), p => p.rearFoot.y = .10f),
                     hit = But(E(H(.34f, .62f), 8, -12, 8, -40, P(.98f, .20f, 0), P(0, -1, .4f), P(1, .16f, 0), P(-.86f, -.20f, -.22f), P(-.3f, .7f, -.6f), -.74f, .84f, 0), p => { p.leadHeel = 52; p.leadKnee = P(.5f, 0, -.8f); p.rearKnee = P(1, 0, .1f); }) });
 
@@ -95,15 +95,23 @@ public static class LielleMoves
             E(H(-.08f, .66f), 18, 54, 32, 52, P(-.42f, -.56f, .34f), P(-.7f, -.2f, .5f), P(-.90f, .10f, .30f), P(.52f, -.36f, .02f), P(0, -1, -.3f), .32f, -.42f, 40)),
         Dash = new(
             But(W(H(.10f, .70f), 32, 62, 46, 66, P(-.56f, -.40f, -.10f), P(-.5f, .5f, -.4f), P(-.96f, .10f, .16f), P(-.50f, -.46f, .36f), P(-.5f, .3f, .6f), .46f, -.62f, 52), p => { p.leadFoot.y = .14f; p.rearFoot.y = .22f; p.leadHeel = -10; }),
-            But(E(H(.10f, .70f), 32, 48, 46, 44, P(-.60f, -.40f, .30f), P(-.5f, .5f, .5f), P(-.96f, .10f, .16f), P(-.46f, -.46f, -.20f), P(-.5f, .3f, -.5f), .46f, -.62f, 52), p => { p.leadFoot.y = .14f; p.rearFoot.y = .22f; p.leadHeel = -10; })),
-        /// <summary>The front heel stops her; the blade is drawn already.</summary>
-        Halt = new(But(Thrust.west.coil, p => { p.hip = H(-.18f, .76f); p.leadFoot = P(.56f, 0, -.05f); p.leadHeel = -14; }), But(Thrust.east.coil, p => { p.hip = H(-.18f, .76f); p.leadFoot = P(.56f, 0, -.05f); p.leadHeel = -14; }));
+            But(E(H(.10f, .70f), 32, 48, 46, 44, P(-.60f, -.40f, .30f), P(-.5f, .5f, .5f), P(-.96f, .10f, .16f), P(-.46f, -.46f, -.20f), P(-.5f, .3f, -.5f), .46f, -.62f, 52), p => { p.leadFoot.y = .14f; p.rearFoot.y = .22f; p.leadHeel = -10; }));
+    /// <summary>The front heel stops her; she is drawn back for the next blow already.</summary>
+    public static Pose Halts(Pose coil) => But(coil, p => { p.hip = H(-.18f, .76f); p.leadFoot = P(.56f, 0, -.05f); p.leadHeel = -14; });
+
+    /// <summary>Over the common dodge: no guard before her face; the blade stays low and on the enemy, the free arm trails.</summary>
+    public static Pose Slips(Pose dodge, bool right)
+    {
+        var p = Pose.Mix(dodge, dodge, 0); float side = right ? 1 : -1; Vector3 blade = P(.52f, -.42f, .22f * side), bladeElbow = P(-.4f, -1, .5f * side), free = P(-.52f, -.40f, -.26f * side), freeElbow = P(-.7f, -.2f, -.6f * side);
+        if (right) { p.rear = blade; p.rearElbow = bladeElbow; p.lead = free; p.leadElbow = freeElbow; } else { p.lead = blade; p.leadElbow = bladeElbow; p.rear = free; p.rearElbow = freeElbow; }
+        p.staff = P(1, .04f, .06f).normalized; p.aim = 1; p.open = .7f; return p;
+    }
 
     /// <summary>Over the common walk or run: the blade arm does not swing it about. Running it trails low behind her, walking it is lowered beside her; the free arm swings as it did.</summary>
     public static Pose Carried(Pose run, bool right, float walks)
     {
         var p = Pose.Mix(run, run, 0); ref var hand = ref right ? ref p.rear : ref p.lead; ref var elbow = ref right ? ref p.rearElbow : ref p.leadElbow; float side = right ? 1 : -1, swing = hand.x;
         var trail = P(-.42f, -.66f, .26f * side) + P(.16f, .04f) * swing; var beside = P(.10f, -.84f, .22f * side) + P(.16f, .02f) * swing; hand = Vector3.Lerp(trail, beside, walks); elbow = Vector3.Lerp(P(-.8f, .1f, .5f * side), P(-.8f, -.2f, .5f * side), walks);
-        p.staff = Vector3.Slerp(P(-.88f, -.30f, .22f * side).normalized, P(.86f, -.46f, .16f * side).normalized, walks); p.staff.y += .05f * swing; p.aim = 1; return p;
+        p.staff = Vector3.Slerp(P(-.84f, -.30f, .46f * side).normalized, P(.86f, -.46f, .16f * side).normalized, walks); p.staff.y += .05f * swing; p.aim = 1; return p;
     }
 }
