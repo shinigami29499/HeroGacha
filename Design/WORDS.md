@@ -18,7 +18,7 @@ Learned from Chaos Zero Nightmare (cards: the number first, one effect to a line
 
 1. One effect, one line, in the order in which it happens.
 2. The number first, then what it is, then who gets it: "34 damage to enemies around the impact", "1 burn stack". No "deals", no "applies".
-3. The trigger stands before it, in colour, with a colon, always in one form: "On hit:", "After block:", "On landing:", "On break:", "Below 30% health:".
+3. The trigger stands before it, in colour, with a colon, always in one form: "On hit:", "After a block:", "On landing:", "On break:", "Below 30% health:".
 4. What goes up or down gets a sign: "+5% attack speed", "-40% damage taken".
 5. Every action word has one form, the plain one, everywhere (skills, explanations, help, playground, menus, words over the heads): push back, knock down, stun, drag, launch, heal, cleanse, block, evade, deflect, burn, weaken, return, leap. Never "pushes", "pushed", "pushing" (owner, 28 December 2026). A state is that word with its time: "stun for 2.4 s". The hero is always the one who acts; where that is unclear, name who gets it: "Heal the ally in most danger". The names of things are the same plain words; Knockdown is the name, "knock down" the action. A whole sentence in the help may stay normal English, but a marked word keeps its plain form.
 6. Over time, always the same way: "2 damage/sec for 6 s", "heal 5 health/sec for 4 s". Never a sum the player has to divide.
@@ -28,6 +28,8 @@ Learned from Chaos Zero Nightmare (cards: the number first, one effect to a line
 10. Nothing false. If a rule and a text disagree, the rule counts.
 
 Damage is the usual number, before stacks and other bonuses. Percent of health is always a part of the full health.
+
+**Natural English** (owner, 28 December 2026): short is not clipped. A line in the help or an explanation is a sentence a person would say, with its articles and verbs. Not "Full picture: ready.", but "A bright square is ready to use." Skill texts keep their form (number, what, who), joined with "and" where two things happen. A terse working style of the one who writes, or of a tool they use, never shapes what a player reads.
 
 ## Notation
 

@@ -1,26 +1,26 @@
 # 18 1.18 2026-12-28
 ## Fight
-- Burn: each level lasts its own 8 s, new burn restarts only the stacks
-- Burn sign: shows the longest time
+- Each burn level now lasts its own 8 s. A new burn only restarts the stacks.
+- The burn sign now shows the longest time left.
 
 # 17 1.17 2026-12-28
 ## Fight
-- Leading a hero is removed (the stick and W A S D)
-- Critical hits: 15% chance, double damage
-- Softer landing: the arms sink after it instead of snapping
+- You no longer move a hero by hand. The stick and W A S D are gone.
+- New critical hits: a 15% chance to do double damage.
+- Softer landings: the arms come down gently instead of snapping.
 ## Screens
-- Help book rebuilt: list at the left, one card for each entry, explained words beside it
-- Help: counter has its own place
+- The help book is rebuilt, with a list on the left and one card for each topic.
+- Counter now has its own page in the help.
 - Drag and two-finger zoom now work in the playground and low on the screen
 
 # 16 1.16 2026-12-28
 ## Heroes
 - Lin: new kicks. Attack 1 ends with a roundhouse, attack 2 is a punch and two kicks
 - Lin: better flying knee, and better motion when thrown into the air
-- Lin: raise both arms to block
+- Lin now raises both arms to block.
 ## Fight
-- Lin, Fire Dome: push back melee attackers, no more stun
-- Lin, Fire Dome: immune to all crowd control while it stands
+- Fire Dome now pushes melee attackers back instead of stunning them.
+- Lin is immune to all crowd control while Fire Dome is up.
 - Fire and holy light keep their own colour in every weather
 
 # 15 1.15 2026-12-28
@@ -96,7 +96,7 @@
 ## Screens
 - Better help book: thirteen chapters, pick a chapter and then an entry
 - Playground: new list with tabs for actions, defense, movement and poses, with walk, run, dash and more to try
-- Same words everywhere: push back and knockdown
+- Push back and knockdown now use the same words everywhere.
 
 # 4 1.4 2026-12-28
 ## Heroes
@@ -122,7 +122,7 @@
 ## Heroes
 - Lin, Fire Dome: a broken barrier bursts and gives nearby enemies 2 burn stacks
 - Lin, Fire Dome: a barrier that holds ends in a punch, harder the more it absorbed
-- Lin: the counter after a block or an evade now rests 1 s
+- Lin's counter now waits 1 s before she can use it again.
 - Lin has new cards in red fire, Celestia three new skill pictures
 ## Screens
 - What's new: a new page with the changes of every version
