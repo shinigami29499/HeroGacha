@@ -43,6 +43,7 @@ The first draft had Eva fall first in 13 of 14 changes, so nobody would have see
 
 - **Who is left:** Eva in 47 % of 132 changes, Mor in 53 %. The first change comes after about 90 s of fighting.
 - **Rounds:** 7.9. With a Lin in that place 8.2, with Lielle 8.4. That is within what chance does in so few fights.
+- **Again on 29 December, with the rules of 1.26:** 7.4 rounds (72 fights), with a Lin in that place 7.8 (48 fights). On her feet 72 % of the time, 15 % of the team's damage (Lin 26 %). She is a little weaker than Lin, as before; nothing was changed for it.
 - **On her feet:** 72 % of the time, in one form or the other.
 - **Distance between the two:** 1.4 m in the middle.
 
