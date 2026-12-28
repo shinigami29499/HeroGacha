@@ -61,7 +61,7 @@ def film(check=None):
     def go(label, length, pose, way=(0, 0), mood=None, record=True):
         t = 0.
         while t < length - 1e-9:
-            base = pose(t) if pose else stand(clock[0]); p = walk.step(base, way, DT); BODY.pose(p); dress.move(BODY, DT, ON(walk.way) * DT); travel[:] += walk.way * DT
+            base = pose(t) if pose else stand(clock[0]); p = walk.step(base, way, DT); BODY.clock = clock[0]; BODY.pose(p); dress.move(BODY, DT, ON(walk.way) * DT); travel[:] += walk.way * DT
             t += DT; clock[0] += DT
             if check: check.see(label or "between", BODY, body, head, mood(t) if mood else None, p); continue
             if record and clock[0] * 20 >= count[0]:

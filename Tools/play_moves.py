@@ -171,7 +171,7 @@ class Body:
         off, _, v = s.seen(fist); x = float(off @ unit(cross(vec(0, 1, 0), v))); now = s.clock; was = s.swung if now is not None else None
         if was is None or not 0 <= now - was[2] < .2 or np.linalg.norm(s.hips - was[3]) > .3: at = goes = 1. if x >= 0 else -1.          # no moment before this one, or she was put somewhere else
         else:
-            at, goes, then = was[:3]; goes = 1. if x > HOLD_SIDE else -1. if x < -HOLD_SIDE else goes; step = 2 * (now - then) / SWING; at = max(-1., min(1., at + max(-step, min(step, goes - at))))
+            at, goes, then = was[:3]; goes = goes if s.grip > .2 else 1. if x > HOLD_SIDE else -1. if x < -HOLD_SIDE else goes; step = 2 * (now - then) / SWING; at = max(-1., min(1., at + max(-step, min(step, goes - at))))
         if now is not None: s.swung = (at, goes, now, s.hips.copy()) + (was[4:] if was is not None and len(was) > 4 and np.linalg.norm(s.hips - was[3]) <= .3 else ())
         return at
     def swing(s, at_side, give, stand, goal, asked):
@@ -199,7 +199,7 @@ class Body:
             for _ in range(4):
                 over = s.short(s.at["Staff"], s.staff_way)
                 if over <= 0: break
-                aim = s.at[hand] - top * min(.08, over + .01); s.staff_way = unit(slerp(s.staff_way, v, .12)); stand(aim, s.staff_way)
+                aim = s.at[hand] - top * min(.015, over + .01); s.staff_way = unit(slerp(s.staff_way, v, .2)); stand(aim, s.staff_way)
         s.swung = s.swung[:4] + ((s.at["Staff"].copy(), s.staff_way.copy(), s.clock),)
     def clear_face(s, fist, way, stay=False, side=None):
         """Neither the staff nor the fist that holds it stands before her face as the game's camera sees it. Returns how far the fist gives way, and the new direction of the staff. stay: the fist stays where it is."""
@@ -374,7 +374,7 @@ OFF_SHAFT, OFF_HEAD, OFF_FIST, HEAD_AT, SLIDE = .17, .272, .235, .51, .18
 SLIDE_BOTH = .04
 # the staff changes sides of her face: seconds it takes, degrees its head is tipped from upright on the screen towards the camera, metres past the middle before it starts
 SWING, TIP, HOLD_SIDE = .35, 52, .03
-STEP, SPIN = .16, 20
+STEP, SPIN = .155, 13
 OUT = .12
 LEG_ROOM = .09          # metres between the shaft and the middle of her shin or foot
 COUCH = 0, -.2, 0, -40, 0          # the fist this much lower, the staff turned (degrees about the upright) and raised

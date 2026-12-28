@@ -1,6 +1,7 @@
 """celeste_faces.py: does the staff, its head or a hand cover Celeste's face, as the game's camera sees it (FollowCam.cs)? Run through celeste_film.py ... faces.
 Every second step of the simulation (30 a second) is looked at from several places: she may stand up to 4 m beside the middle of the picture and face up to 50 degrees into or out of it.
 Facing the other side she is the mirror image, so one side stands for both. A moment counts when one point of her face that the camera would see lies behind the staff or a hand.
+The staff travels from side to side and no faster than a hand moves, so every view keeps its own memory of where it was (play_moves.py, Body.swung).
 A long run can be cut up: FACEFROM, FACETO (moments), FACEOUT (a file that gets the counts). FACEQUICK: 6 views instead of 16. FACESTUCK: only whether the staff sticks in her body, hair or clothes."""
 import re
 _P = math.radians(44); _AWAY = 12.
@@ -48,7 +49,10 @@ class Part:
         np.add.at(out, s.r, np.einsum("nij,nj->ni", tab[s.c], s.co) * s.w[:, None]); return out / s.sum
 
 class Faces:
-    def __init__(s): s.full = {}; s.got = None; s.count = 0; s.bad = {}; s.worst = {}; s.views = {}; s.gap = {}; s.stuck = {}; s.why = {}; s.shown = {}
+    def pose(s, B, p, view):
+        """Posed with what this view remembers of the moments before."""
+        B.clock = s.count / 30; B.swung = s.memory.get(view); B.pose(p); s.memory[view] = B.swung; fists(B, 1., .25 + .75 * max(B.grip, B.hold_robe)); hold_staff(B); B.place()
+    def __init__(s): s.memory = {}; s.full = {}; s.got = None; s.count = 0; s.bad = {}; s.worst = {}; s.views = {}; s.gap = {}; s.stuck = {}; s.why = {}; s.shown = {}
     def pick(s, body):
         names = body.names; main = np.full(len(body.co), -1); best = np.zeros(len(body.co))
         for r, c, w in zip(body.r, body.c, body.w):
@@ -73,12 +77,12 @@ class Faces:
         if s.count >= int(os.environ.get("FACETO", "1000000")): s.report(); sys.exit()
         if os.environ.get("FACESTUCK"):
             if s.count % 500 == 0: print("PROGRESS", s.count, label, flush=True)
-            s.count += 1; B.pose(p); fists(B, 1., .25 + .75 * max(B.grip, B.hold_robe)); hold_staff(B); B.place(); s.cut(label, B, body); return
+            s.pose(B, p, "game"); s.count += 1; s.cut(label, B, body); return
         hit = {}; gap = 0.
         if not hasattr(s, "part"): s.part = Part(body, s.got)
         for k, (name, eye) in enumerate(VIEWS):
             # the staff gives way to the camera that looks, so she is posed anew for every one
-            B.eye = eye; B.pose(p); fists(B, 1., .25 + .75 * max(B.grip, B.hold_robe)); hold_staff(B); B.place(); gap = max(gap, B.gap)
+            B.eye = eye; s.pose(B, p, name); gap = max(gap, B.gap)
             if B.grip > .99: s.full[label] = max(s.full.get(label, 0), B.gap)
             fr = B.frame(); pl = s.part.places(fr)
             if k == 0:          # the head is the same from everywhere
@@ -94,7 +98,7 @@ class Faces:
                 if n and getattr(B, 'left', 0) is not None: s.why[(part, 'no room' if B.left > .002 else 'model')] = s.why.get((part, 'no room' if B.left > .002 else 'model'), 0) + 1
                 if n and s.shown.get(label, 0) < 20: s.shown[label] = s.shown.get(label, 0) + 1; print("HIT", s.count, label, "|", name, part, n, "left %.3f" % getattr(B, "left", 0), "grip %.2f gap %.3f" % (B.grip, B.gap), flush=True)
                 if n: hit[part] = max(hit.get(part, 0), n); s.views[name] = s.views.get(name, 0) + 1
-        del B.eye; B.pose(p); fists(B, 1., .25 + .75 * max(B.grip, B.hold_robe)); hold_staff(B); B.place()
+        del B.eye; s.pose(B, p, "game")
         if s.count % 100 == 0: print("PROGRESS", s.count, label, {k: sum(a[k] for a in s.bad.values()) for k in ("any",)}, flush=True)
         s.count += 1; s.gap[label] = max(s.gap.get(label, 0), gap)
         s.cut(label, B, body)
