@@ -67,7 +67,7 @@ public class Kit
     public float angle => Stat.angle;
     /// <summary>Chance to evade and to block a hit: what every hero of the class has, and for the warrior Ember Step on top (owner: "lin add more on top").</summary>
     public float evade => Stat.dodge + (job == Job.Warrior ? StepEvade : job == Job.Assassin ? Hero.DodgePlus : 0); public float block => Stat.block + (job == Job.Warrior ? StepBlock : 0);
-    public const float StepEvade = .30f, StepBlock = .05f;
+    public const float StepEvade = .15f, StepBlock = .05f;
     public float reach => Stat.Range;
     /// <summary>The plain attack, so that damage a second follows the attack of the class whatever its pace: what the blows of the chain are multiplied with, and the damage of one shot.</summary>
     public float blow => attack * interval / Stats.MiddlePace; public float shot => Far ? Stats.MiddleBlow * blow : 0;
@@ -92,7 +92,7 @@ public class Kit
 
     static readonly Kit[] all =
     {
-        new() { job = Job.Warrior, role = Role.Melee, about = "Gets faster and stronger with every hit.", rest = 7, second = Second.Dome, art = "lin", faces = 5, skills = new[] {
+        new() { job = Job.Warrior, role = Role.Melee, about = "Gets faster and stronger with every hit.", rest = 10, second = Second.Dome, art = "lin", faces = 5, skills = new[] {
             S("Rising Flame", "Passive", "fist", "[on:On hit:] [n:+@might] [atkup:attack stacks] and [n:+@haste%] [speed:attack speed], up to [n:@most] times.\nAll are lost after [n:@fresh s] without a hit.\n[on:Every @burnevery basic hits:] add [n:@hitburn] [burn:burn stack]."),
             S("Fire Dome", "Skill", "dome", "[on:Before a hit:] a dome with a [barrier:barrier] of [n:@barrier] for up to [n:@dometime s].\n[push:Push back] the enemies inside and melee attackers.\n[deflect:Deflect] shots.\n[immune:Immune] to [cc:crowd control].\n[on:On break:] [n:@domeblast damage] and [n:@domeburn] [burn:burn stacks] to [near m=@domeblastwide:nearby enemies].\n[on:When the dome ends:] [heal:heal] [n:@domeheal health/sec] for [n:@domeseconds s]."),
             S("Ember Step", "Passive", "step", "[n:@evade%] [evade:evade] and [n:@block%] [block:block] chance.\n[on:After a block:] [n:@punch damage] and [n:@fistburn] [burn:burn stack] to all enemies in front.\n[on:After an evade:] [n:@point damage] and [n:@pointburn] [burn:burn stacks] to a [point:weak point] within [n:@pointfar m].\n[dim:After a counter lands, the same one waits @counterrest s.]"),

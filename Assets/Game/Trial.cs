@@ -26,12 +26,12 @@ public static class Trial
     {
         new() { start = 0, life = 1.4f, crowd = 1.6f, plain = true, ready = true },
         new() { start = 2, life = Shorter, crushFrom = 1, gentle = true },
-        new() { start = 4, life = Shorter, crushFrom = 1, ambush = true },
-        new() { start = 5, life = Shorter, crushFrom = 1, eldest = true },
-        new() { start = 6.5f, life = Shorter * .7f, crushFrom = 1, wave = 7, crowd = 1.6f },
-        new() { start = 7, life = Shorter, crushFrom = 1, through = 5 },
-        new() { start = 4.5f, life = Shorter, crushFrom = 1, hunted = true },
-        new() { start = 6, life = Shorter, crushFrom = 1, eater = true },
+        new() { start = 3.5f, life = Shorter, crushFrom = 1, ambush = true },
+        new() { start = 4, life = Shorter, crushFrom = 1, eldest = true },
+        new() { start = 5.5f, life = Shorter * .7f, crushFrom = 1, wave = 7, crowd = 1.6f },
+        new() { start = 5.5f, life = Shorter, crushFrom = 1, through = 5 },
+        new() { start = 3.5f, life = Shorter, crushFrom = 1, hunted = true },
+        new() { start = 5, life = Shorter, crushFrom = 1, eater = true },
     };
     const float Shorter = .7f;
     /// <summary>Only for checks: a rule of a chapter, so that it can be tuned.</summary>
