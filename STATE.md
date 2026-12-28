@@ -24,7 +24,7 @@ The owner, 28 December: "plz keep track of story as this is most importance thin
 
 ## Failed, being fixed (owner, 28 December)
 
-"lin need posture fix. celestia is what the fuck bro?" Celestia's own body in the game (the staff leaves her hand) and Lin's stance (not the boxing guard) are with the fight lead; neither ships as it is. Celestia's card is no longer on hold: the design lead redoes head and upper body. Asked the owner whether Lin's posture meant the game or the card.
+"lin need posture fix. celestia is what the fuck bro?" Celestia's own body in the game (the staff leaves her hand) and Lin's stance (not the boxing guard) are with the fight lead; neither ships as it is. Celestia's card is no longer on hold: the design lead redoes head and upper body. **Lin's card** (owner: "for lin use this pos (hand placement) but use 2nd image art"): the art of `lin-art-owner-2026-12-28.png` with the hands of `lin-hands-owner-2026-12-28.png` (both fists low), in `D:\AnimeArt\HeroGacha\work\card-style`; with the design lead. The boxing guard stays the order for her stance in the game unless the owner says otherwise.
 
 ## The whole UI (owner, 28 December)
 
