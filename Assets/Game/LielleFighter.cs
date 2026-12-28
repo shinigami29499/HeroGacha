@@ -8,8 +8,8 @@ public partial class Hero
     protected override Blow Own(in Strike s) { if (!Fences) return null; Frame.Blade.Struck = Time.frameCount; return LielleMoves.For(s).At(Right); }
     protected override Pose Resting => Fences ? LielleMoves.Stance.At(Right) : base.Resting; protected override Pose Sunken => Fences ? LielleMoves.Low.At(Right) : base.Sunken;
     protected override Pose Winning => Fences ? LielleMoves.Won.At(Right) : base.Winning;
-    /// <summary>In victory her head leans towards the finger at her lips, the face lifted about 7 degrees so that the slanted camera sees it, and she stands so for a moment longer.</summary>
-    protected override Vector3 Glad => Fences ? new(-16, 60, Right ? -14 : 14) : base.Glad; float Cheers => Fences ? 1.7f : 1.2f;
+    /// <summary>In victory her head leans towards the finger at her lips, the face lifted about 8 degrees and turned to us so that the slanted camera sees it, and she stands so for a moment longer.</summary>
+    protected override Vector3 Glad => Fences ? new(-18, Right ? 88 : 64, Right ? -14 : 14) : base.Glad; float Cheers => Fences ? 1.7f : 1.2f;
     protected override bool Skims => Fences && (Rushing || Piercing);
     protected override Pose Carries(Pose run) => Fences ? LielleMoves.Carried(run, Right, Softly > .5f ? 1 : 0) : base.Carries(run);
     /// <summary>The way of a dash: down first when she has the time for it, then flat over the floor.</summary>
