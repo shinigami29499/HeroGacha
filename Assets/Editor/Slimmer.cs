@@ -14,7 +14,7 @@ public static class Slimmer
         foreach (var r in body.GetComponentsInChildren<SkinnedMeshRenderer>(true))
         {
             var full = r.sharedMesh; string path = AssetDatabase.GetAssetPath(full); if (!full || full.lodCount < 4 || path == "") continue;
-            if (r.name == "Full") { r.gameObject.tag = "EditorOnly"; continue; }          // the grown body for close-ups: no code shows it, only the tools of the editor
+            if (r.name == "Full") { if (body.name is "Hero" or "Foe") r.gameObject.tag = "EditorOnly"; else Object.DestroyImmediate(r.gameObject); continue; }          // the grown body for close-ups: no code shows it, only the tools of the editor, and they take the hero of the scene. Unity leaves such objects out of a scene, but not out of a prefab in Resources
             var hold = Outermost(full, r.bones, trunk); var near = Of(full, path, " near", Slim.Near, hold); var far = Of(full, path, " far", Slim.Far, hold); if (!near || !far) continue;
             var s = r.gameObject.AddComponent<Slim>(); s.near = near; s.far = far; var box = r.localBounds; r.sharedMesh = far; r.localBounds = box;
         }
