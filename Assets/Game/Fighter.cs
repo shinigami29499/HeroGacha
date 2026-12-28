@@ -83,6 +83,7 @@ public partial class Fighter : MonoBehaviour
         public readonly bool Last => basic && weight == 2;          // the end of the chain
         public bool sure; public int bleed; public float silence, rend;          // sure: critical for certain; bleed: stacks it gives; silence, rend: seconds of silence and of defense break
         public bool great;                            // of an ultimate: it interrupts a crushing blow
+        public int fate;                              // of a blow in close combat: 1 it will be critical, -1 it will not; settled when it begins, for the one it is aimed at; 0: settled where it lands
         public int rest;                              // a passive counter, after a block (1) or an evade (2): its rest begins when it reaches somebody
     }
 
@@ -642,7 +643,7 @@ public partial class Fighter : MonoBehaviour
     {
         var m = set.Find(s.name);
         if (m == null) return;
-        strike = s; raised = held = 0; start = pose;
+        strike = s; raised = held = 0; start = pose; Settle_();
         move = m;
         landed = skipped = false;
         // From the raised pose: arm or knee drawn in, clearly seen before the hit.
@@ -715,10 +716,20 @@ public partial class Fighter : MonoBehaviour
     protected virtual (float often, float times) Lucky => (Kit.Often, Kit.Times);
     /// <summary>This blow is critical for sure. It is asked once for every blow that lands.</summary>
     protected virtual bool Certain(Fighter at) => false;
+    /// <summary>Whether that is already known when the blow begins; asks only and uses nothing up.</summary>
+    protected virtual bool Due(Fighter at, in Strike s) => false;
+    /// <summary>Known from the start of the blow: it will be critical for the one it is aimed at. The body shows it with a motion of its own.</summary>
+    protected bool Fated => strike.critical || strike.sure || strike.fate > 0;
+    Fighter fateOf;          // whom it is settled for; everybody else this blow meets has a luck of their own
+    void Settle_()
+    {
+        strike.fate = 0; fateOf = target; if (!fateOf || strike.art != Art.None || strike.damage <= 0 || strike.critical || strike.sure) return;
+        strike.fate = Due(fateOf, strike) || Random.value < Lucky.often ? 1 : -1;
+    }
     /// <summary>Every blow that lands may be critical; burn and poison never are. It pushes and stuns no harder than usual.</summary>
     Strike Chance(Strike s, Fighter at)
     {
-        if (s.damage <= 0 || s.kind is Texts.Kind.Burn or Texts.Kind.Poison or Texts.Kind.Bleed) return s; s = Whet(s, at); if (s.critical) { Lucked(true); return s; } var (often, times) = Lucky; if (!s.sure && !Certain(at) && Random.value >= often) { Lucked(false); return s; }
+        if (s.damage <= 0 || s.kind is Texts.Kind.Burn or Texts.Kind.Poison or Texts.Kind.Bleed) return s; if (at != fateOf) s.fate = 0; s = Whet(s, at); if (s.critical) { Lucked(true); return s; } var (often, times) = Lucky; if (!s.sure && !Certain(at) && (s.fate != 0 ? s.fate < 0 : Random.value >= often)) { Lucked(false); return s; }
         if (s.force <= 0) s.force = s.damage / Normal; s.damage *= times; s.critical = true; Lucked(true); return s;
     }
 

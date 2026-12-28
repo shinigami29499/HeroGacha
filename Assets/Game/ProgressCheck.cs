@@ -215,7 +215,8 @@ public static class ProgressCheck
         const int Times = 20000; Start("draws"); Put(Saved(tickets: Times, version: 2));          // a later version: nothing is written, so so many draws take no time
         var got = new int[Amounts.Built.Length]; int fresh = 0, shards = 0; bool counted = true;
         for (int i = 0; i < Times; i++) { if (Progress.Recruit() is not { } one) { counted = false; break; } got[Array.IndexOf(Amounts.Built, one.hero)]++; if (one.fresh) fresh++; shards += one.shards; }
-        Ok($"{Times} draws: each takes one ticket, a second copy gives {Amounts.Shards} shards", counted && Progress.Tickets == 0 && Progress.Recruit() == null && fresh == 0 && shards == Times * Amounts.Shards && Progress.Shards(Job.Warrior) + Progress.Shards(Job.Healer) == shards);
+        int lacking = Amounts.Built.Count(j => !Amounts.Starts.Contains(j)), kept = Amounts.Built.Sum(j => Progress.Shards(j)); bool all_ = Amounts.Built.All(Progress.Owns);
+        Ok($"{Times} draws: each takes one ticket, the first copy brings the hero ({lacking} new), a second one gives {Amounts.Shards} shards", counted && all_ && Progress.Tickets == 0 && Progress.Recruit() == null && fresh == lacking && shards == (Times - fresh) * Amounts.Shards && kept == shards);
         Ok($"every built hero comes equally often: {string.Join(" ", got)}", Even(got, Times));
         foreach (int count in new[] { 3, 7 })
         {
@@ -223,7 +224,7 @@ public static class ProgressCheck
             Ok($"the same with {count} to pick from: {string.Join(" ", n)}", inside && Even(n, Times));
         }
         Start("draw"); var made = Progress.Recruit(); Again();
-        Ok("a draw is saved", made is { } d && Progress.Tickets == 2 && Progress.Shards(d.hero) == Amounts.Shards);
+        Ok("a draw is saved", made is { } d && Progress.Tickets == 2 && Progress.Owns(d.hero) && Progress.Shards(d.hero) == (d.fresh ? 0 : Amounts.Shards));
     }
     /// <summary>Within five times the usual spread: a fair pick is outside this about once in a million runs.</summary>
     static bool Even(int[] got, int times) { double p = 1.0 / got.Length, spread = Math.Sqrt(times * p * (1 - p)); return got.All(n => Math.Abs(n - times * p) <= 5 * spread); }
