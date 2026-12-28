@@ -126,7 +126,7 @@ public partial class Hero : Ranked
     const float LinDome = .95f / 1.2f;
     /// <summary>The mark of the dome on the floor; the rest is half a body.</summary>
     public override float Rim => Guarding ? 1.10f * DomeFit + .24f : 0;
-    public bool Ready => Power >= 1 && Alive;
+    public bool Ready => Power >= 1 && Alive && (warm || Playground.On || Arena.Fought >= Early); bool warm;          // warm: only for checks and the playground, which fill it by hand
     public bool Casting => casting;
 
     protected override void Awake() { Kit = Kit.Of(job); maxHealth = Kit.health * Grown; base.Awake(); Place = Team.Count; Team.Add(this); if (Healer && Hers == null) HolyDress.Wear(this); Power = .25f + .06f * (Place * 3 % 7); }
@@ -140,10 +140,10 @@ public partial class Hero : Ranked
     {
         if (job == Job.Warrior) { Stacks = Mathf.Min(Most, Stacks + 1); fresh = Fresh; }
         if (job == Job.Warrior && loss * Kit.EmberLeech * Ember is > 0 and var drunk) { bool hurt = Health < maxHealth - .5f; Heal(drunk); if (hurt) Kindle.Back(this, other.Drawn + Vector3.up * .7f, drunk); }          // Last Ember: life steal
-        if (job == Job.Knight) Heal(KnightHeal); if (!casting) Power = Mathf.Min(1, Power + .012f);
+        if (job == Job.Knight) Heal(KnightHeal); if (!casting) Power = Mathf.Min(1, Power + PerBlow);
     }
 
-    public void Heal(float much) { if (!Alive) return; much = Mathf.Min(much, maxHealth - Health); Health += much; Texts.Number(this, much, Texts.Kind.Heal); Got?.Invoke(much); }
+    public void Heal(float much) { if (!Alive) return; much = Mathf.Min(much / Arena.Pressing, maxHealth - Health); Health += much; Texts.Number(this, much, Texts.Kind.Heal); Got?.Invoke(much); }
     /// <summary>For the checks: she got health back.</summary>
     public event System.Action<float> Got;
     /// <summary>Back on her feet.</summary>
@@ -398,7 +398,7 @@ public partial class Hero : Ranked
 
     void Cast(Fighter foe)
     {
-        Cancel(); Power = 0; chain = Over; guard = evade = ward = -1; due = false; roll = 0; told = asked; asked = false; casting = Safe = true; Caller = this; CalledAt = Time.unscaledTime; called = Time.time; Calls++; Voice.Call(this, Voice.Kind.Ultimate); Sound.Ultimate(job);
+        Cancel(); Power = 0; warm = false; chain = Over; guard = evade = ward = -1; due = false; roll = 0; told = asked; asked = false; casting = Safe = true; Caller = this; CalledAt = Time.unscaledTime; called = Time.time; Calls++; Voice.Call(this, Voice.Kind.Ultimate); Sound.Ultimate(job);
         float far = foe ? Flat(foe.transform.position - transform.position).magnitude : 0;
         switch (job)
         {
@@ -414,8 +414,15 @@ public partial class Hero : Ranked
     bool Worth(Fighter foe, float far) => job switch
     {
         Job.Healer => Celeste.Worth(this),
-        Job.Warrior => foe && far < Reach_, Job.Knight => foe && far < 3.2f, Job.Assassin => Frailest(), _ => foe && far < 7,
+        Job.Warrior => foe && far < Reach_ && Pays(foe, Reach_), Job.Knight => foe && far < 3.2f && Pays(foe, 3.2f), Job.Assassin => Frailest(), _ => foe && far < 7 && Pays(foe, 7),
     };
+    const float Early = 5, PerBlow = .006f, Dying = .4f; const int Crowded = 3;          // seconds of fighting before the first ultimate; mana for each blow that lands, 0..1; so little health an enemy has left; so many enemies
+    /// <summary>AUTO keeps the ultimate for three enemies in reach, a giant, or an enemy who is badly hurt. An enemy who prepares a crushing blow is no reason: that is for the player to see.</summary>
+    bool Pays(Fighter foe, float reach)
+    {
+        if (foe is Foe { Giant: true } || foe.Health < foe.maxHealth * Dying) return true; int n = 0;
+        foreach (var f in All) if (f is Foe { Alive: true } && Flat(f.transform.position - transform.position).magnitude < reach && ++n >= Crowded) return true; return false;
+    }
 
     // ---------------------------------------------------------------- every picture
 
@@ -523,7 +530,7 @@ public partial class Hero : Ranked
             return;
         }
         if (!free && !CanChain) return; bool alert = able && Alert;
-        if (Power >= 1 && !Plain && !answering && Can(Kit.Ultimate) && (asked || Auto && !Waits && Foe.Left > 0 && Time.time - called > 1.1f && Worth(foe, far) && !alert)) { Cast(foe); return; }
+        if (Ready && !Plain && !answering && Can(Kit.Ultimate) && (asked || Auto && !Waits && Foe.Left > 0 && Time.time - called > 1.1f && Worth(foe, far) && !alert)) { Cast(foe); return; }
         if (Waits) { if (drill <= 0 || backing > 0) next = .05f; } else if (!Plain && Wait <= 0) Second(foe, far);
         if (roll > 0 || pierce >= 0 || free && move != null) return;          // the skill has begun a move of its own
         if (Kit.Far && Close)
@@ -584,7 +591,9 @@ public partial class Hero : Ranked
     }
 
     /// <summary>Only for checks: the ultimate is ready.</summary>
-    public void Fill() => Power = 1;
+    public void Fill() { Power = 1; warm = true; }
+    /// <summary>The first chapter: the ultimate is full from the start and can be used as soon as any other.</summary>
+    public void Begin_() => Power = 1;
 
     /// <summary>Only for checks: plays one attack into the air.</summary>
     public void Show(int n)
