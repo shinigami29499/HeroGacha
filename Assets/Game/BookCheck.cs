@@ -128,6 +128,8 @@ public static class BookCheck
             yield return Free(); s = Press("playact0"); yield return null; log.WriteLine($"playground screen, {job}, tap on {list[0].name}, {s}: it runs {Say(Playground.Busy)}");
             float over = Hud.Scroll("playview", 1); yield return Free(); for (int i = 0; i < 20; i++) yield return null; log.WriteLine($"playground screen, {job}: the list goes {over:0} further {Say(over > 0)}"); yield return shot($"play-{job}-end");
             s = Press(At_("Three")); for (int i = 0; i < 20; i++) yield return null; log.WriteLine($"playground screen, {job}, {s}: {Foe.Left} dummies {Say(Foe.Left == 3)}"); Press(At_("One")); for (int i = 0; i < 20; i++) yield return null;
+            // It stands somewhere in the middle of the list: push until all of it is inside.
+            for (int k = 0; k <= 20; k++) { Hud.Scroll("playview", k / 20f); for (int i = 0; i < 3; i++) yield return null; var b = Hud.Area(At_("Light hit")); var v = Hud.Area("playview"); if (b.yMin >= v.yMin && b.yMax <= v.yMax) break; } for (int i = 0; i < 20; i++) yield return null;
             yield return Free(); s = Press(At_("Light hit")); yield return null; log.WriteLine($"playground screen, {job}, tap on Light hit, {s}: it runs {Say(Playground.Busy)}");
             s = Press("playslow"); yield return null; float slow = Playground.Speed; Press("playslow"); Press("playslow"); yield return null; log.WriteLine($"playground screen, {job}, {s}: speed {slow}, after two more {Playground.Speed} {Say(slow < .9f && Playground.Speed > .9f)}");
         }

@@ -1,13 +1,20 @@
 # Fight team
 
-Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Branch `claude/rules-30db51`, session local_7b4b30c7-db77-4216-b75e-dca98d03b760. Last change: 27 December 2026.
+Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Last change: 28 December 2026.
 
-- **Held by:** local_7b4b30c7-db77-4216-b75e-dca98d03b760 (Fight team lead), since 27 December 2026
+- **Held by:** orca_session_id:005b64a7-58ac-478e-b687-ccf2f0b8c7e3 (Fight team lead in Orca, branch `claude/fight-lead`), since 28 December 2026, 07:50, from the main session
+- **Go, 28 December 07:20** (owner: "can u work from here. continue the project", "Yes go all in", then "Start working on all other issues in parralel as well"; for STATE.md once the main folder is back on `main`). Unity turn since 07:28: this branch in the main folder on `unity-turn`, full `touch`, result in `Logs/demo`. Fixes of the 1.3 fails: `Teams/work/fix-run-13.md`. In parallel, background workers of the main session, each with its log: `sliding` (slides of 20 to 36 cm, feet off the ground in a crater), `lin-posture-join`, `lin-shoulders`, `celeste-staff`.
+- **Stop, 28 December 06:00 (owner):** the team stands by; no member is at work. The newest branch is `claude/lin-attacks`: it holds everything below in order. `0e05687` shipped in 1.3 (its fails: `Teams/work/fix-run-13.md`). Next for the release queue: `591d483` (class stats), then `claude/lin-attacks` (attack 1 and 2, needs `bash Tools/live.sh build` first; `Teams/work/lin-attacks.md`). Waiting: Lin's boxing posture from design, `d9e56a5` on `claude/lin-posture-fight` (not joined; `RunCheck.cs` needs new limits for Lin). Open with the owner: six questions on the stats, block looks, the attacks (two defaults, and whether she should stop moving while attacking).
+
+- **Unity turn since 28 December 07:43** (lock `heavy.lock` is the fight lead's; main folder on `unity-turn`, main session's uncommitted `STATE.md` and `WORKING.md` there stay). Commit under test `b6cff0f`: stats, attack 1 and 2, mended checks, Lin's boxing posture (`dec8b0b`, joined). Running: `touch status,ground,dodge,daze,reactions,dome,run,lin,cyclone,buttons and menus,playground,watch`; log `Logs/demo/progress.txt`. After it: `bash Tools/live.sh refresh`, then `film` (new, `FilmCheck.cs`: pictures in `Logs/film`), look, films to `D:/AnimeArt/HeroGacha/work/lin-attacks/`, pictures and log to the design lead (`orca_session_id:048a749e-9539-4ffd-b560-b759a7e164bd`).
+- **Line 400 of the run of `7b45bb0`** ("words 0 to 1 each"): the check was wrong. An enemy stunned by somebody else before the slam gets its stun begun anew by rule, without a second word. Mended in `b6cff0f`.
+- **Owner, 28 December 2026:** "Tell ur agen to not ask for obvious and to do when confident that it suit my style best, for now I dont want to baby sit too much". So the six class-stat points stay as built (list them in READY), and Lin's step while attacking, "no crater", the swirl and the first new fire effect are ours to decide. Attacks of the knight and draft heroes wait.
 
 | Open task | Holder | Branch | Log | Status |
 | --- | --- | --- | --- | --- |
 | Fails of the combined run `live-4a48a1c` | done: all six were check faults | `claude/lin-dome` | `Teams/work/fix-run.md` | READY sent; needs a Unity turn |
-| Base stats by class (owner, `Design/STATS.md`) | lead judged it; member after release | own worktree | `Teams/work/class-stats.md` | waiting for fix and join |
+| Lin: attack 1 and attack 2 (owner) | done, joined | `claude/lin-attacks` | `Teams/work/lin-attacks.md` | not in Unity; release queue after the stats |
+| Base stats by class (owner, `Design/STATS.md`) | done, joined | `claude/class-stats` | `Teams/work/class-stats.md` | READY sent; needs a Unity turn |
 | Lin: dome and ultimate (owner, 28 December) | done, joined | `claude/lin-dome` | `Teams/work/lin-dome.md` | READY sent; needs a Unity turn |
 | Unity turn and READY for `5318bb2` | lead | `claude/rules-30db51` | this note | in the release lead's queue, 28 December, 01:00 |
 

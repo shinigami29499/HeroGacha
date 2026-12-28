@@ -22,7 +22,8 @@ public static class ReactCheck
             foreach (var what in new[] { Reaction.Push, Reaction.Pull, Reaction.Throw, Reaction.Launch, Reaction.Slam, Reaction.None }) for (int stun = what == Reaction.None ? 1 : 0; stun < 2; stun++)
             {
                 float far = what switch { Reaction.Push or Reaction.Pull => .8f, Reaction.Throw => 1.7f, _ => 0 }; s.struck = true; for (int tries = 0; tries < 5 && s.struck; tries++) { yield return Find(side == 0); if (!x) continue; x.React(what, way * far, stun == 1); yield return Watch(stun == 1 ? 5 : 3); } if (!x || s.struck) { log.WriteLine($"reactions, {who}, {what}: nobody free, not judged"); continue; }
-                bool lies = what is Reaction.Throw or Reaction.Slam, good = s.down == lies && (far == 0 ? Mathf.Abs(s.way) < .25f : s.way > far * .6f && s.way < far * 1.35f) && (what == Reaction.Launch ? s.high is > .25f and < .6f : s.high < .30f) && s.dizzy == (stun == 1); if (what == Reaction.Slam) good &= s.lain < .26f; if (stun == 1) good &= s.stunned - s.stop is > Held - .08f and < Held + .08f;
+                bool lies = what is Reaction.Throw or Reaction.Slam, good = s.down == lies && (far == 0 ? Mathf.Abs(s.way) < .25f : s.way > far * .6f && s.way < far * 1.35f) && (what == Reaction.Launch ? s.high is > .25f and < .6f : s.high < .30f) && s.dizzy == (stun == 1); if (what == Reaction.Slam) good &= s.lain < (stun == 1 ? .31f : .26f);          // a stun holds the body .1 s first, a Slam alone .06 s
+                if (stun == 1) good &= s.stunned - s.stop is > Held - .08f and < Held + .08f;
                 log.WriteLine($"reactions, {who}, {(what == Reaction.None ? "Stun" : what + (stun == 1 ? " and Stun" : ""))}: {s.way:0.00} m of {far:0.0}, up to {s.high:0.00} m high, {(s.down ? $"lies after {s.lain:0.00} s" : "stays on the feet")}{(stun == 1 ? $", stunned {s.stunned - s.stop:0.00} s from coming to rest" : "")}, acts again after {s.free:0.00} s {Say(good && s.free > 0)}");
             }
             // The owner's example: knocked away and stunned, once immune to the stun, once to the Move, once to both.
@@ -73,7 +74,7 @@ public static class ReactCheck
             s = default; var from = Flat(x.transform.position); float t = 0; bool ended = false; s.lain = -1; var landed = Fighter.Landed; Fighter.Landed = (of, by, blow) => { landed?.Invoke(of, by, blow); if (of == x) s.struck = true; };          // somebody else came in between
             for (int i = 0; t < most && x && x.Alive && !ended && i < Most; i++)
             {
-                Nurse(); Room(); yield return null; t += Time.deltaTime; if (x.Stunned || t < .1f) s.way = Vector3.Dot(Flat(x.transform.position) - from, way); s.high = Mathf.Max(s.high, x.transform.position.y, x.Aloft); s.dizzy |= x.Dizzy; if (x.Downed && !s.down) { s.down = true; s.lain = t; s.stop = t; } if (x.transform.position.y > .06f) s.stop = t; if (x.Dizzy) s.stunned = t;
+                Nurse(); Room(); yield return null; t += Time.deltaTime; if (x.Stunned || t < .1f) s.way = Vector3.Dot(Flat(x.transform.position) - from, way); s.high = Mathf.Max(s.high, x.transform.position.y, x.Aloft); s.dizzy |= x.Dizzy; if (x.Downed && !s.down) { s.down = true; s.lain = t; s.stop = t; } if (x.transform.position.y > .005f) s.stop = t; if (x.Dizzy) s.stunned = t;
                 if (!x.Stunned && t > .1f) { ended = true; s.free = t; }
             }
             Fighter.Landed = landed;

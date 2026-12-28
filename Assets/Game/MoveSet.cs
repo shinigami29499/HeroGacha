@@ -23,6 +23,8 @@ public class MoveSet : ScriptableObject
         public float turn;
         /// <summary>Played as its mirror image, because the recorded side would show her back.</summary>
         public bool swap;
+        /// <summary>Only for a cut of a recording: the second where the move is over (0: a whole recording). raise is then where it begins. A cut is seen as recorded, with no key pose over it.</summary>
+        public float end;
     }
 
     public Move[] moves = Array.Empty<Move>();
