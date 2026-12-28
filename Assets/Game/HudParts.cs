@@ -24,6 +24,10 @@ public partial class Hud
     /// <summary>Whose portrait: her own, else Lin's.</summary>
     Kit Whose(Kit k) => Fight(k) ? k : Kit.Of(Job.Warrior);
     Pic Portrait(Kit k, int place, float shape, float at = .55f) { k = Whose(k); return Fight(k) is { } t ? Fit(Field(t, 2 + place % k.faces * 204, 2, 200, 299), shape, at) : OldFace(place, shape); }
+    /// <summary>One of the three face cards of a hero (Tools/face_sheet.py), 0 to 2; 1 is the calm one. Null: she has none.</summary>
+    Pic? FaceCard(Kit k, int i) { if (k.art == null) return null; string f = File(k, "faces"); if (!drawn.TryGetValue(f, out var t)) drawn[f] = t = Resources.Load<Texture>(f); const float e = .006f; return t ? new Pic { from = t, part = new Rect((i + e) / 3, e, (1 - 2 * e) / 3, 1 - 2 * e), shape = 1 } : null; }
+    /// <summary>A small square head: the calm face card, or a piece of the drawing.</summary>
+    Pic Head(Kit k) => FaceCard(k, 1) ?? Portrait(k, 0, 1, .8f);
     /// <summary>Her eyes, for the band that names the ultimate.</summary>
     Pic Eyes(Kit k, int place, float shape) { k = Whose(k); int i = place % k.faces; return Fight(k) is { } t ? Fit(Field(t, 2 + i % 2 * 508, 306 + i / 2 * 190, 504, 186), shape) : OldFace(place, shape, .58f); }
     /// <summary>The picture of a skill in the fight: the ultimate, or the skill beside it.</summary>
