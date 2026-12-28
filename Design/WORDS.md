@@ -71,7 +71,7 @@ Damage is the usual number, before stacks and other bonuses. Percent of health i
 | `mini` | Mini stun | | `crit` | Critical hit |
 | | | | `speed` | Attack speed |
 | `burn` | Burn | | `stacks` | Stacks |
-| `poison` | Poison | | `area` | Around the impact (m) |
+| | | | `area` | Around the impact (m) |
 | `block` | Block | | `near` | Nearby, around a hero (m) |
 | `evade` | Evade | | `range` | Range |
 | `deflect` | Deflect: a shot goes back to its thrower | | `cc` | Crowd control: push back, knockdown, drag, launch, stun, mini stun |
@@ -139,7 +139,6 @@ Each icon shows the name and the explanation of its word (`Glossary.Of`). How st
 |---|---|---|
 | Bad: Stun | `stun` | dome, slam, fist, Celestia's skills, lightning |
 | Bad: Burn, with its level | `burn` | Rising Flame, Ember Step, Dragon Flame, fireballs |
-| Bad: Poison | `poison` | nobody yet (playground only; no text says a skill or a cleanse deals with it) |
 | Bad: Attack down, with its stacks | `atkdown` | Gentle Flame |
 | Bad: Defense down, with its stacks | `defdown` | an interrupted crushing blow, Broken Trust |
 | Good: Attack up, with its stacks | `atkup` | Rising Flame, Last Ember, Dragon Blessing |
