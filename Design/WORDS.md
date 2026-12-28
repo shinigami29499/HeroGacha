@@ -127,30 +127,22 @@ No icon: mini stun, push back, knockdown and drag are over at once; Gentle Flame
 
 ## Help book
 
-`Assets/Game/Resources/help.txt`, for players. Format at the top of `Assets/Game/HudHelp.cs`. Three pages: categories, the entries of one, one entry; an answer is at most two taps from the first page.
+`Assets/Game/Resources/help.txt`, for players. Format at the top of `Assets/Game/HudHelp.cs`. One page: the categories at the left, the open one with its entries; the chosen entry as a card; every explained word of the card beside it. Special cases stand below the card as small cards, and a tapped one takes its place (owner, 28 December 2026).
 
 **Order:** what a new player needs first stands first: what to do (First fight), what is on the screen (Fight screen), how it goes on (Rounds), who fights (Classes, Hero numbers), what they do (Actions), how to stop a hit (Defense), how they get there (Movement), what stays on them (Status), what a hit does (Reactions), what they are doing (States), what is seen between (Poses), what stands outside the fight (Menus). Inside a category the common and the most often met stand first. Where the playground has the thing too, the book uses its name.
 
-**An entry, always in this order:**
-
-1. Name and sign.
-2. One plain sentence: what it is or does.
-3. Facts, one to a line, with a label: when, how much, how long, from what. A number comes from the code (`@name`) wherever a constant has it.
-4. "Do this": what the player can do about it. Left out if there is nothing to do.
-5. Special parts: first what differs for a class, then for a hero with something of their own.
-
-**The help card** (owner, 28 December 2026: "Help ui and desc need to go learn from pro. Arknight or chaoszero nightmare or epicsevn 7"). The target of the next build; until the owner has picked a drawing, `help.txt` keeps the entry form above. Drawing: `interface/pictures/help-from-pros.png`. We take their way of laying out and wording, never their names, pictures or text.
+**The help card** (owner, 28 December 2026: "Help ui and desc need to go learn from pro. Arknight or chaoszero nightmare or epicsevn 7", then "A" for the drawing `interface/pictures/help-from-pros.png`). We take their way of laying out and wording, never their names, pictures or text.
 
 1. An entry reads in this order: name and sign, chips, effect, one headed block, tip.
-2. Chips hold what is about use: how long, how often, how fast, who, from what. A label and a value, up to three. No such number inside a sentence. (Arknights, Epic Seven)
-3. Effect: one effect to a line, the number first. No "it is" sentences, no line that only introduces another. (Chaos Zero Nightmare)
+2. Chips hold what is about use: how long, how often, how fast, who, from what. A label and a value, up to three. No such number inside a sentence, except a rate ("2 damage/sec for 6 s"). (Arknights, Epic Seven)
+3. Effect: one effect to a line, the number first. No "it is" sentences, no line that only introduces another. A number comes from the code (`@name`) wherever a constant has it. (Chaos Zero Nightmare)
 4. A state is a row of verbs: "Unable to move, attack, block or evade." (Arknights)
-5. A word with its own meaning is coloured and underlined, and explained in one sentence, beside the card or on a tap. A tap on the explanation opens that entry. (all three)
+5. A word with its own meaning is coloured and underlined, and explained in one sentence beside the card. A tap on the explanation opens that entry. (all three)
 6. What stops, removes or changes it stands in the headed block, not in the middle of an effect line. (Epic Seven)
-7. At most eight lines on a card; one to three are usual. More is a second card. (all three)
-8. The rules above stay: only the effect, "2 damage/sec for 6 s", no card for one hero.
+7. At most eight lines on a card; one to three are usual. More is a special case on its own small card. (all three)
+8. The tip is something the player does. The rules above stay: only the effect, no looks except in Poses and on the Fight screen, no card for one hero.
 
-Every entry of a category has the same chips and the same block, in the same order; one with nothing to say reads "Nothing special". The help check must fail on a missing field.
+Every entry of a category has the same chips and the same block, in the same order; one with nothing to say reads "Nothing special". The help check fails on a missing field.
 
 | Category | Chips | Headed block |
 |---|---|---|
@@ -170,10 +162,8 @@ Every entry of a category has the same chips and the same block, in the same ord
 
 **Everything has help** (owner, 28 December 2026). A line `^ keys` in an entry names what it explains: `mark:Burn`, `reaction:Push`, `word:Block`, `number:Heal`, `area:Danger`, `job:Knight`, `weather:Rain`, `play:Poses`, `place:pause` (a button). `Hud.HelpGaps` lists what no entry names and `BookCheck` fails on it, so a new sign, class or button needs its line.
 
-**Common to special:** what holds for everyone stands once, at the top. A special part names only the difference.
+**Common to special:** what holds for everyone stands once, on the entry. A special case names only the difference; its chips, block and tip come from the entry where it says nothing.
 
 **Reaction names,** the same in the book, the skill texts and on the playground: Push back, Knockdown, Drag, Launch, Mini stun, Stun; both at once: push back and knockdown. The code and `REACTIONS.md` call them Push, Slam, Pull and (for both) Throw. Drag and Launch are in the playground only.
 
-**"Do this"** is something the player does, never a fact.
-
-**Rules:** the words of the skill texts, the same marks and rates ("2 damage/sec for 6 s"). Only the effect: no looks, except in Poses. A skill is never written twice: `% Warrior 1` shows its tooltip text. What the game does not have is left out, or says "Not in the game yet". What a class without a design does is not guessed. Left out as well: formulas, how a fighter weighs targets, check limits, frame timing.
+**Rules:** the words of the skill texts, the same marks and rates. The book shows no skill texts: they stand on the hero page. What the game does not have is left out, or says "Not in the game yet". What a class without a design does is not guessed. Left out as well: formulas, how a fighter weighs targets, check limits, frame timing.
