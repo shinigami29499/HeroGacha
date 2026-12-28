@@ -1,6 +1,8 @@
 # UI writer team
 
-**Wrapped up on 28 December 2026** on the owner's order. Nobody holds the team now. No worker, program or monitor is running. The work is on branch `claude/ui-writer`. The last holder was `orca_session_id:854a1fdf-102d-42a3-98f7-6e25a376e9c9` ("Orca · HG UI writer lead").
+Held by: the UI writer lead in the Claude app (branch `claude/ui-writer-2-3c9048`), since 28 December 2026, evening. It stands under the coordinator and has no worker open. The branch holds `claude/ui-writer` and `main` 1.21.
+
+The game is now named **Afterquiet** (the coordinator's pick; the owner asked for a new name). Player texts use that name. The package id, folders and file names keep the old one.
 
 ## The owner's words (28 December 2026)
 
@@ -30,29 +32,33 @@
 
 ## What has shipped
 
-Nothing from this branch. `main` is at 1.20 (`1f6f72f7`), released without these texts.
+All of the above, in 1.21 (build 21), with its two patch note lines.
 
-The Interface lead has merged `f88690de` into `claude/interface-lead-2` (`2287a682`) and into `unity-turn` (`9ea951ab`, checked out in `E:\Project\HeroGacha`), to run them in their Unity turn. No result of that run had reached this team at wrap-up.
+## Words for the playground and the pause menu (sent to the Interface lead, 28 December)
+
+Not yet in the game: the screen code is the Interface lead's, the head words and labels are in `Playground.cs` (Fight lead).
+
+| Where | Stand-in | Final |
+| --- | --- | --- |
+| Tile with the person sign | Common | Everyone ("Common" reads as a card rarity in a gacha game) |
+| Title of that board | Common | Everyone  ·  Shared moves |
+| Heads | Counter, Her own way, Fall | unchanged |
+| Head | Take a hit | Reactions (the help book's name) |
+| Counter buttons | Block and counter, Evade and counter | All in front, with the note "after a block"; Weak point, with the note "after an evade". With no room for a note: "After a block", "After an evade" |
+| Loop key | Over and over | Repeat |
+| Pause menu, under Heroes | empty | the count: "2 heroes", "1 hero" |
+| Pause menu, under Playground | empty | Try a hero |
+| Restart tile | Restart, from round 1 | unchanged |
 
 ## What is left
 
-- [ ] Get the texts seen in Unity (`Teams/interface.md` says how far the turn got). The run is `touch "buttons and menus,text,celeste,lin"`. Look at the help cards, both hero pages (the skill cards must fit at size 20: Rising Flame, Fire Dome, Third Light and Unbroken Vow are the ones to watch), the Burn and Warrior help cards and the pause menu.
-- [ ] Shorten what does not fit, commit, and tell whoever ships.
-- [ ] Ship: send the release lead READY with `claude/ui-writer` (or the Interface lead's branch, which holds it) and the two lines below.
-- [ ] New labels for the playground, from the Interface lead, once the owner has picked a drawing.
-
-**Next step:** read the result of the Unity run.
-
-## Patch note lines for the next version
-
-Put them under `## Screens`.
-
-- Help: wrong tips and claims are corrected, and there is a new entry for the camera.
-- Lin and Celestia: skill texts now say exactly when each effect happens.
+- [x] Game name in the update line (`Updates.cs`, "Allow installs for Afterquiet"). `productName` in ProjectSettings still says Hero Gacha; it has to change in the same release, or Android's settings show the old name (STATE.md).
+- [ ] See the words in Unity once the Interface lead has put them in; shorten what does not fit.
+- [ ] The second-pass texts are out in 1.21, and the Interface note reports 0 failed checks. Nobody has reported looking at them by eye: look at the help cards, both hero pages (the skill cards must fit at size 20: Rising Flame, Fire Dome, Third Light and Unbroken Vow are the ones to watch), the Burn and Warrior help cards and the pause menu.
 
 ## Waiting for the owner
 
-Nothing about these texts. The playground drawing is the Interface lead's question; its labels follow from it.
+Nothing about these texts.
 
 ## Known small points
 
