@@ -11,7 +11,7 @@ PLAIN = {EMPTY, LIGHT, *range(WARM, WARM + 7)}         # no painted light and sh
 # A stance of their own for the two broad ones (fields of Pose in Poses.cs, instead of those of Guard and Sink): the boxer's guard would hold the fists inside their caps and hide the light.
 STANCE = dict(shield=dict(lead=(.62, -.42, -.02), leadElbow=(-.2, -.6, -1), rear=(.10, -.72, .30), rearElbow=(-.6, -.3, 1), pelvis=6, chest=14, turn=40, twist=34),
               giant=dict(lead=(.34, -.72, -.42), leadElbow=(-.5, -.1, -1), rear=(.30, -.74, .46), rearElbow=(-.5, -.1, 1), pelvis=8, chest=20, turn=30, twist=24))
-STANCE["eldest"] = STANCE["eater"] = STANCE["giant"]
+STANCE["eldest"] = STANCE["giant"]; STANCE["eater"] = dict(STANCE["giant"], lead=(.20, -.74, -.56), rear=(.14, -.74, .60))      # arms wide, so that the seven lights are seen
 KINDS = ("fighter", "shield", "caster", "giant", "eldest", "eater")
 SIZE = {"C_Hips": .94, "C_Spine": .80, "C_Chest": .86, "C_UpperChest": .90, "C_Neck": .79, "C_Head": 1.28}          # the numbers of Joints.cs
 for _k in "LR": SIZE |= {f"{_k}_Shoulder": .88, f"{_k}_UpperArm": .83, f"{_k}_LowerArm": .83, f"{_k}_Hand": 1.02, f"{_k}_UpperLeg": .76, f"{_k}_LowerLeg": .76, f"{_k}_Foot": .93}
@@ -256,14 +256,14 @@ def giant(j, who="giant"):
     # plates of stone over it: belly, sides, hips
     for c, rx, ry, rz, seed, col, w in (((-.165, .0, .715), .125, .165, .105, 3, DARK, s.trunk), ((.170, -.005, .705), .125, .160, .110, 5, DARK, s.trunk), ((.0, .150, .800), .200, .115, .140, 15, DARK, s.trunk)): boulder(s, c, rx, ry, rz, seed, col, w)
     n = 14; top = s.ring((0, .01, .66), .225, .190, n, .85); low = s.ring((0, .01, .41), .290, .245, n, .85); s.loft([top, [lerp(a, b, .55) for a, b in zip(top, low)], [(p[0], p[1], p[2] + (.08 if q % 2 else -.03) + .03 * rough(q)) for q, p in enumerate(low)]], DEEP, s.cloth(.5))
-    # its small empty cap, low before the hill
-    s.cap([(0, -.165, 1.155), (0, -.160, 1.21), (0, -.145, 1.30), (0, -.120, 1.38), (0, -.080, 1.475)], [.160, .166, .122, .056, .004], 1.20, .42, light=False, colours=(DEEP, DEEP), rows=7, tilt=.50)
-    # the hollow in its chest, tipped up: a stone ring, black inside, one light; the Eater has a wider one with seven
-    big = 1.22 if eater else 1.0; c = (0, -.212, .905); tip = .42
+    # its cap: small and closed. With an opening it read as a second mouth (coordinator, 29 December 2026); the light in the chest is the one thing to look at.
+    s.loft([s.ring((0, y, z), r, r, 11) for y, z, r in ((-.075, 1.17, .098), (-.085, 1.235, .108), (-.090, 1.30, .088), (-.095, 1.375, .050), (-.112, 1.46, .004))], DEEP, s.only("C_Head"))
+    # the hollow in its chest, tipped up: a stone ring, black inside, one large light; the Eater has seven
+    big = 1.22; c = (0, -.212, .905); tip = .42
     def inside(x, y, z): return add(c, (x * big, (y * math.cos(tip) + z * math.sin(tip)) * big, (z * math.cos(tip) - y * math.sin(tip)) * big))
     circle = lambda r, y: [inside(r * (1 + .05 * rough(q)) * math.sin(math.tau * q / 14), y, r * (1 + .05 * rough(q)) * math.cos(math.tau * q / 14)) for q in range(14)]
     s.loft([circle(.150, .050), circle(.145, -.016), circle(.120, -.032), circle(.104, -.018), circle(.094, .012), circle(.030, .022)], [STONE, EDGE, DARK, EMPTY, EMPTY], chest)
-    if not eater: s.ball(inside(0, -.018, 0), .046, LIGHT, chest, n=10, m=6)
+    if not eater: s.ball(inside(0, -.018, 0), .082, LIGHT, chest, n=12, m=7)
     else:
         s.ball(inside(0, -.012, 0), .026, WARM, chest)
         for q in range(6): s.ball(inside(.060 * math.sin(math.tau * q / 6), -.010, .060 * math.cos(math.tau * q / 6)), .021, WARM + 1 + q, chest, n=7)
