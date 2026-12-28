@@ -10,6 +10,21 @@ public class Autopilot : MonoBehaviour
     // The editor keeps statics from the last play: a test that hung in the middle of the mixed team would hand that team to the next one.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Fresh() => Arena.Mixed = false;
 
+#if UNITY_EDITOR
+    /// <summary>Live.cs sets it when it starts the game itself.</summary>
+    public const string LiveRun = "live run";
+#endif
+    /// <summary>Checks and films must not touch the saved game of the player, nor be changed by it: they get a folder of their own with a new player. This comes before the first scene wakes, so before anything reads the saved file, and before others take the word from Logs/demo.txt.</summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
+    static void OwnSave()
+    {
+        bool check = Array.IndexOf(Environment.GetCommandLineArgs(), "-demo") >= 0;
+#if UNITY_EDITOR
+        check |= File.Exists("Logs/demo.txt") || UnityEditor.SessionState.GetBool(LiveRun, false); UnityEditor.SessionState.EraseBool(LiveRun);
+#endif
+        Progress.Apart(check ? Path.GetFullPath(Application.isEditor ? "Logs/check-save" : Path.Combine(Application.temporaryCachePath, "check-save")) : null);
+    }
+
     [RuntimeInitializeOnLoadMethod]
     static void Begin()
     {
@@ -130,7 +145,7 @@ public class Autopilot : MonoBehaviour
         yield return Part("skills of a hero", First()); yield return Part("status", Status(log, Shot)); yield return Part("bottom row", RowCheck.Run(log, Shot)); yield return Part("flinches", Flinches(log, Shot)); yield return Part("ember", Embers(log, Shot));
         yield return Part("slam", Slams(log)); yield return Part("ground", GroundCheck.Run(log, Shot, Busy), 420); yield return Part("way back", BodyCheck.Run(log)); yield return Part("dodge", DodgeCheck.Run(log, n => ScreenCapture.CaptureScreenshot(folder + "/" + n + ".png"), Busy), 420); yield return Part("leap", Leap(log), 420); yield return Part("text", Prints(log, Shot), 420); yield return Part("hits", HitCheck.Run(log, folder, Mean, () => Draws, InPicture), 420); yield return Part("marks", Traces(log), 420);
         yield return Part("buttons and menus", Menus(), 600); yield return Part("camera drag", CamCheck.Run(log, Shot)); yield return Part("late rounds", Late());
-        yield return Part("teams", Teams(log, At)); Normal(); if (Wanted("columns") || Mixes.Any(Wanted)) yield return CheckPart.Run(this, log, "columns", Columns(log, At, Shot, before), 3000); Normal(); yield return Part("celeste", HolyCheck.Run(log, Shot), 420); yield return Part("playground", PlayCheck.Run(log), 420); yield return Part("light hit", LightCheck.Run(log), 420);
+        yield return Part("teams", Teams(log, At)); Normal(); if (Wanted("columns") || Mixes.Any(Wanted)) yield return CheckPart.Run(this, log, "columns", Columns(log, At, Shot, before), 3000); Normal(); yield return Part("celeste", HolyCheck.Run(log, Shot), 420); yield return Part("playground", PlayCheck.Run(log), 1500); yield return Part("light hit", LightCheck.Run(log), 420);
         if (asked.Length > 0) { Watchers(Wanted("watch") ? log : new StringWriter()); Arena.Forget(before); Hud.SetAuto(auto); Fx.Speed = speed; log.WriteLine($"touch: end of a PARTIAL RUN, only: {(only == "" ? "nothing" : only)}"); }
         Time.captureFramerate = 0; File.WriteAllText(folder + "/log.txt", log.ToString()); log.Note("--- end");
         void Normal() { if (!Arena.Mixed) return; Arena.Mixed = false; Formation.Restore(places); Arena.Forget(before); Arena.Restart(); }          // only if the part before gave up with the mixed team
@@ -147,7 +162,7 @@ public class Autopilot : MonoBehaviour
         yield return Sure("the buttons", ""); yield return Taps("tap0", new Vector2(Screen.width * .5f, Screen.height * .56f), "auto", () => Hero.Auto);
         s = At("speed"); yield return null; log.WriteLine($"{s} {Fx.Speed}"); s = At("auto"); yield return null; log.WriteLine($"{s} {Hero.Auto}");
         yield return Sure("the menu", ""); s = At("pause"); yield return Shot("pause"); float held = Time.time; for (int i = 0; i < 10; i++) yield return null; log.WriteLine($"{s} {Fx.Paused}, time stands {Mathf.Approximately(held, Time.time)}"); At("settings"); yield return null; while (Hud.Fading) yield return null; yield return Taps("tap1", Hud.Where("shake"), "shake", () => FollowCam.Shaking);
-        bool shook = FollowCam.Shaking; s = At("shake"); yield return null; log.WriteLine($"{s}, shaking {shook} to {FollowCam.Shaking}"); At("shake"); yield return null; At("setback"); yield return null; while (Hud.Fading) yield return null; int sky = Weather.Kind; for (int k = 0; k < 5; k++) { yield return Sure("weather " + k, "pause"); s = At("weather" + k); yield return null; log.WriteLine($"{s}, weather {Weather.Names[Weather.Kind]}"); if (k == 2) yield return Shot("pause-storm"); At("resume"); for (int i = 0; i < 78; i++) { if (i == 24 && k == 2) Weather.Thunder(); yield return null; } yield return Shot("weather" + k); At("pause"); yield return null; }
+        bool shook = FollowCam.Shaking; s = At("shake"); yield return null; log.WriteLine($"{s}, shaking {shook} to {FollowCam.Shaking}"); At("shake"); yield return null; At("setback"); yield return null; while (Hud.Fading) yield return null; int sky = Weather.Kind; for (int k = 0; k < 5; k++) { yield return Sure("weather " + k, "pause"); At("weather"); yield return null; yield return null; if (k == 0) yield return Shot("pause-weathers"); s = At("weather" + k); yield return null; log.WriteLine($"{s}, weather {Weather.Names[Weather.Kind]}"); if (k == 2) yield return Shot("pause-storm"); At("resume"); for (int i = 0; i < 78; i++) { if (i == 24 && k == 2) Weather.Thunder(); yield return null; } yield return Shot("weather" + k); At("pause"); yield return null; }
         Weather.Set(sky); yield return Sure("the hero pages", "pause"); s = At("heroes"); yield return Shot("heroes"); log.WriteLine(s); s = At("back"); yield return null; log.WriteLine(s); yield return Pictures(); yield return BookCheck.Run(log, At, Shot, Mean); s = At("resume"); yield return null; yield return null; log.WriteLine($"{s}, paused {Fx.Paused}, time scale {Time.timeScale}");
         }
         IEnumerator Late()

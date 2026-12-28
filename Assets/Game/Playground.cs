@@ -4,19 +4,24 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>The demo playground (owner, 27 December 2026): one hero and dummies that stand still and never fall, to look at every skill, move and mechanic as often as one likes. No rounds, no rewards, the best round stays as it is.
+/// What is the same for every hero (walking, the reactions, falling) is shown once, on a board of its own with a plain model (owner, 28 December 2026: "A blank model or base model can be use for common stuff that the same for all. So the ui dont get stacked").
 /// Here are the mode and the list of what the buttons do; the screen draws them. What a hero or a dummy does on such an order stands in Orders.cs. Every action runs the real rules of the fight: a block is a real blow that is really blocked.</summary>
 public static partial class Playground
 {
-    /// <summary>The skills stand above the tabs, the dummies below them; the four between are the tabs.</summary>
-    public enum Group { Skills, Actions, Defense, Movement, Poses, Dummies }
-    /// <summary>One button. name: its own, the checks press it by this; label: what stands on it, where that is shorter; head: the word over it and the ones that follow. skill: the place in Kit.skills, -1: no skill. can: it works now. on: for a switch, whether it is chosen now; null for everything else.
-    /// more: the buttons of the row it opens; each of them stands in the list too, with inside set. Neither run nor more: not built yet.</summary>
-    public class Act { public Group group; public string name, label, head; public int skill = -1; public bool inside; public List<Act> more; public Func<bool> can, on; public Action run; public string Label => label ?? name; public bool Built => run != null || more != null; }
+    /// <summary>The hero's skills, the blocks of moves, and the dummies.</summary>
+    public enum Group { Skills, Moves, Dummies }
+    /// <summary>One button. name: its own, the checks press it by this; label: what stands on it, where that is not the name; tab: the page of the list it stands on, null for the dummies; the tabs come in the order in which they first come up here. head: the word over a block inside a tab, whose moves follow each other; null: no word over them. skill: the place in Kit.skills, -1: no skill. can: it works now.
+    /// on: whether it is chosen now: for a dummies switch its choice, for a skill or a move whether it loops.</summary>
+    public class Act { public Group group; public string name, label, tab, head; public int skill = -1; public Func<bool> can, on; public Action run; public string Label => label ?? name; }
 
     /// <summary>The mode runs. Who: the hero that is shown.</summary>
     public static bool On { get; private set; } public static Job Who { get; private set; } = Job.Warrior;
-    /// <summary>False: she waits for a button. True: she fights the dummies by herself, with all her rules.</summary>
-    public static bool Alone { get => alone; set { alone = value; foreach (var h in Hero.Team) h.Drill(0); } } static bool alone;
+    /// <summary>The Common board is shown, with the plain model: a hero in the rules and moves, without skills, card or fire.</summary>
+    public static bool Plain { get; private set; }
+    /// <summary>On: a tapped move or skill loops until another is tapped or this goes off; going off lets the one that runs finish. Off: a tap plays it once. Off again each time the playground is entered from the fight.</summary>
+    public static bool Repeat { get => repeat; set { repeat = value; if (!value) again = null; } } static bool repeat;
+    /// <summary>False: she waits for a button. True: she fights the dummies by herself, with all her rules. The plain model always waits: by herself she would use Lin's skills.</summary>
+    public static bool Alone { get => alone && !Plain; set { alone = value; foreach (var h in Hero.Team) h.Drill(0); } } static bool alone;
     /// <summary>1 as usual, less is slow motion.</summary>
     public static float Speed { get => speed; set { speed = Mathf.Clamp(value, .1f, 2); if (On) Fx.Speed = speed; } } static float speed = 1;
     /// <summary>The dummies stand still. False: they fight as in a round, but still never fall.</summary>
@@ -24,16 +29,19 @@ public static partial class Playground
     /// <summary>An action is being shown.</summary>
     public static bool Busy { get; private set; }
     /// <summary>Heroes do nothing by themselves.</summary>
-    public static bool Waits => On && !alone;
+    public static bool Waits => On && !Alone;
 
-    static Func<IEnumerator> again, queued;          // what is shown over and over, and what was asked for while it ran
+    static Func<IEnumerator> again, queued; static string looping;          // what loops and what is to run once in between; the name of the button that loops
     static int back, crowd = 1; static Arena arena; static readonly List<Foe> dummies = new();          // back: the round that was interrupted, 0: none; crowd: how many dummies
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Fresh() { On = alone = Busy = false; Still = true; speed = 1; back = 0; crowd = 1; again = queued = null; arena = null; dummies.Clear(); }          // the editor keeps them from the last run
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Fresh() { On = alone = Busy = repeat = Plain = false; Still = true; speed = 1; back = 0; crowd = 1; again = queued = null; arena = null; dummies.Clear(); }          // the editor keeps them from the last run
 
     /// <summary>Starts the scene again with this hero and the dummies; also to change the hero.</summary>
-    public static void Enter(Job who) { if (!On) { back = Hero.Beaten ? 0 : Arena.Round; alone = false; Still = true; speed = 1; crowd = 1; } On = true; Who = who; Arena.Restart(); }
+    public static void Enter(Job who) => Open_(who, false);
+    /// <summary>The same with the plain model and the Common board.</summary>
+    public static void EnterPlain() => Open_(Job.Warrior, true);          // the plain model moves as Lin does: the skeleton is hers
+    static void Open_(Job who, bool plain) { if (!On) { back = Hero.Beaten ? 0 : Arena.Round; alone = repeat = false; Still = true; speed = 1; crowd = 1; } On = true; Who = who; Plain = plain; again = queued = null; Arena.Restart(); }
     /// <summary>Back to the fight. The interrupted round begins again, with the health and mana it had at its beginning; after a defeat a new game.</summary>
-    public static void Leave() { if (!On) return; On = false; Arena.Return(back); }
+    public static void Leave() { if (!On) return; On = Plain = false; again = queued = null; Arena.Return(back); }
     /// <summary>Everything as at the beginning. Speed, number of dummies and the switches stay.</summary>
     public static void Reset() { again = queued = null; if (On) Arena.Restart(); }
 
@@ -55,8 +63,8 @@ public static partial class Playground
         }
     }
 
-    /// <summary>One button was pressed: it ends what runs over and over. What it asks for comes now, or after the action that is still under way.</summary>
-    static void Want(Func<IEnumerator> show) { bool looped = again != null; again = queued = null; if (Free()) arena.StartCoroutine(Show(show())); else if (looped) queued = show; }
+    /// <summary>A move or skill was tapped: it takes the place of what loops. It runs now, or, with Repeat on, when the one under way is over.</summary>
+    static void Want(string name, Func<IEnumerator> show) { queued = null; again = repeat ? show : null; looping = name; if (Free()) arena.StartCoroutine(Show(show())); }
     static bool Open() => Free() || again != null && On;
 
     static void Gather(int many)
@@ -69,53 +77,59 @@ public static partial class Playground
 
     // ---------------------------------------------------------------- the buttons
 
-    /// <summary>Everything this hero can show, in the order of the screen.</summary>
+    /// <summary>Everything this hero can show, in the order of the screen: tab by tab, and in a tab block by block (owner, 28 December 2026: "detail list with play button like epic seven"). While Plain is true the Common board, whoever is asked for.</summary>
     public static List<Act> Actions(Job who)
     {
-        var all = new List<Act>(); var kit = Kit.Of(who);
-        Act Put(Group g, string name, Func<IEnumerator> show, string label = null, string head = null, Act under = null)
+        var all = new List<Act>(); var kit = Kit.Of(who); string tab = "Skills", head = null;
+        Act Put(Group g, string name, Func<IEnumerator> show, string label = null)
         {
-            var a = new Act { group = g, name = name, label = label, head = head, inside = under != null, can = show == null ? () => false : Open, run = show == null ? null : () => Want(show) };
-            all.Add(a); if (under != null) (under.more ??= new()).Add(a); return a;
+            var a = new Act { group = g, name = name, label = label, tab = tab, head = head, can = Open, run = () => Want(name, show), on = () => again != null && looping == name }; all.Add(a); return a;
         }
-        void Skill(int i, Func<IEnumerator> show, string variant = null, Func<IEnumerator> other = null)
-        {
-            var a = Put(Group.Skills, kit.skills[i].name, show); a.skill = i; var once = Put(Group.Skills, a.name + ", once", show, "Once", under: a); once.on = () => again == null;
-            if (variant != null) Put(Group.Skills, variant, other, under: a);
-            var over = Put(Group.Skills, a.name + ", over and over", show, "Over and over", under: a); over.on = () => again == show; over.run = () => { queued = null; again = show; };
-        }
-        Act Parent(string name, bool built) { var a = new Act { group = Group.Defense, name = name, can = () => built }; all.Add(a); return a; }
-        void Switch(string name, string label, Func<bool> on, Action run) => all.Add(new Act { group = Group.Dummies, name = name, label = label, can = Open, on = on, run = () => { if (Free()) run(); else if (again != null) { again = null; queued = () => Now(_ => run()); } } });
+        void Skill(int i, Func<IEnumerator> show) => Put(Group.Skills, kit.skills[i].name, show).skill = i;
+        void Move(string name, Func<IEnumerator> show, string label = null) => Put(Group.Moves, name, show, label);
+        void Switch(string name, string label, Func<bool> on, Action run) => all.Add(new Act { group = Group.Dummies, name = name, label = label, can = Open, on = on, run = () => { if (Free()) run(); else if (again != null) queued = () => Now(_ => run()); } });          // what loops goes on after it
 
-        switch (who)
+        Vector3 Off(Hero h, float far) => Flat_(h.transform.position - Near(h).transform.position).normalized * far;
+        void Light() => Move("Light hit", () => Struck(Hero.Fate.None));
+        void Pushed() => Move("Push", () => Now(h => h.React(Fighter.Reaction.Push, Off(h, .8f))), "Push back");
+        void Stun() => Move("Stun", () => Now(h => h.Stagger((h.transform.position - Near(h).transform.position).normalized * 3, Defence.Held)));
+        void Tab(string name, string over = null) { tab = name; head = over; }
+        void Poses() { Tab("Poses"); Move("Idle", Idle); Move("Victory", Victory); Move("Defeated", Defeated); }
+
+        if (Plain)
+        {
+            Tab("Movement"); Move("Idle", Idle); Move("Walk", Walk); Move("Run", Run);
+            Tab("Reactions"); Light(); Move("Heavy hit", () => Struck(Hero.Fate.None, Foe.Order.Heavy)); Move("Shot", () => Struck(Hero.Fate.None, Foe.Order.Star));
+            Pushed(); Move("Pull", () => Now(h => h.React(Fighter.Reaction.Pull, Off(h, -.8f))), "Drag"); Move("Slam", () => Now(h => h.React(Fighter.Reaction.Slam, Vector3.zero)), "Knockdown"); Move("Throw", () => Now(h => h.React(Fighter.Reaction.Throw, Off(h, 1.7f))), "Push back +\nknockdown");
+            Stun(); Move("Burn", () => Now(h => h.Ignite(Near(h), 5, 4))); Move("Poison", () => Now(h => h.Poison(Near(h), 5, 4))); Move("Lightning", Thunder); Move("Low health", () => Now(h => h.Leave(.2f)));
+            Tab("Fall"); Move("Down", Down); Move("Get up", GetUp); Move("Launch", () => Now(h => h.React(Fighter.Reaction.Launch, Vector3.zero))); Move("Defeated", Defeated);
+        }
+        else switch (who)
         {
             case Job.Warrior:
-                Skill(1, Dome, "Dome breaks", Breaks); Skill(2, Counters); Skill(3, Ultimate); Skill(0, () => Blows(12));
-                Put(Group.Actions, "Attack 1", () => Blows(3), head: "Close"); Put(Group.Actions, "Attack 2", () => Blows(3, true), head: "Close"); Put(Group.Actions, "Flying knee", Knee, head: "Dash attack");
-                var block = Parent("Block", true); var evade = Parent("Evade", true);
-                Put(Group.Defense, "Block and counter", () => Struck(Hero.Fate.Block), "Then counter", under: block); Put(Group.Defense, "Deflect a shot", () => Struck(Hero.Fate.Dome, Foe.Order.Star), under: block);
-                Put(Group.Defense, "Only block", OnlyBlock, under: block); Put(Group.Defense, "Block a shot", BlockShot, under: block);
-                Put(Group.Defense, "Evade and counter", () => Struck(Hero.Fate.Evade), "Then counter", under: evade); Put(Group.Defense, "Evade a shot", () => Struck(Hero.Fate.Evade, Foe.Order.Star), under: evade); Put(Group.Defense, "Only evade", OnlyEvade, under: evade);
+                Skill(1, Dome); Skill(2, Counters); Skill(3, Ultimate); Skill(0, () => Blows(12));
+                Tab("Actions", "Close"); Move("Attack 1", () => Blows(3)); Move("Attack 2", () => Blows(3, true));
+                head = "Dash attack"; Move("Dash", Dash); Move("Flying knee", Knee);
+                head = "Her own way"; Move("Threat", Threaten);
+                Tab("Defense", "Block"); Move("Only block", OnlyBlock); Move("Block a shot", BlockShot); Move("Deflect a shot", () => Struck(Hero.Fate.Dome, Foe.Order.Star)); Move("Dome breaks", Breaks);
+                head = "Evade"; Move("Only evade", OnlyEvade); Move("Evade a shot", () => Struck(Hero.Fate.Evade, Foe.Order.Star));
+                head = "Counter"; Move("Block and counter", () => Struck(Hero.Fate.Block), "All in front"); Move("Evade and counter", () => Struck(Hero.Fate.Evade), "Weak point");
+                head = "Reactions"; Light();
+                Poses();
                 break;
             case Job.Healer:
                 Skill(0, Third); Skill(1, Sanctuary); Skill(2, Vow); Skill(3, Return);
-                Put(Group.Actions, "Holy shot", () => Blows(1), head: "From afar"); Put(Group.Actions, "Third Light, from afar", Third, "Third Light", "From afar");
-                Put(Group.Actions, "Staff push", Push, head: "Close"); Put(Group.Actions, "Second staff move", null, head: "Close");
-                Put(Group.Actions, "Heal an ally", Grace, head: "Casting"); Put(Group.Actions, "Cleanse", Cleanse, head: "Casting"); Put(Group.Actions, kit.Own.name, Gentle, head: "Casting");
+                Tab("Actions"); Move("Holy shot", () => Blows(1)); if (Celeste.Staff) Move("Staff push", Push); Move("Heal an ally", Grace); Move("Cleanse", Cleanse); Move(kit.Own.name, Gentle); if (Celeste.Staff) Move("Walk", Walk);          // both speak of the staff, which only her own body has
+                Tab("Defense", "Reactions"); Light(); Pushed(); Stun();
+                Poses();
                 break;
             default:          // not designed yet
-                Skill(0, () => Blows(3)); if (kit.second == Kit.Second.Dome) Skill(1, () => Struck(Hero.Fate.Dome)); if (kit.second == Kit.Second.Slip) Skill(1, () => Struck(Hero.Fate.Evade)); Skill(3, Ultimate); break;
+                Skill(0, () => Blows(3)); if (kit.second == Kit.Second.Dome) Skill(1, () => Struck(Hero.Fate.Dome)); if (kit.second == Kit.Second.Slip) Skill(1, () => Struck(Hero.Fate.Evade)); Skill(3, Ultimate);
+                Poses();
+                break;
         }
-        Put(Group.Movement, "Walk", Walk); Put(Group.Movement, "Run", Run); if (who != Job.Healer) Put(Group.Movement, "Dash", Dash);
-        void Pose(string name, Func<IEnumerator> show, string label = null) => Put(Group.Poses, name, show, label);
-        Vector3 Off(Hero h, float far) => Flat_(h.transform.position - Near(h).transform.position).normalized * far;
-        Pose("Idle", Idle); Pose("Victory", Victory); Pose("Lose", null); Pose("Draw", null); Pose("Injured", null); Pose("Down", Down); Pose("Defeated", () => Fall(Star)); Pose("Get up", GetUp);
-        Pose("Light hit", () => Struck(Hero.Fate.None)); Pose("Heavy hit", () => Struck(Hero.Fate.None, Foe.Order.Heavy)); Pose("Shot", () => Struck(Hero.Fate.None, Foe.Order.Star));
-        Pose("Push", () => Now(h => h.React(Fighter.Reaction.Push, Off(h, .8f))), "Push back"); Pose("Pull", () => Now(h => h.React(Fighter.Reaction.Pull, Off(h, -.8f))), "Drag"); Pose("Throw", () => Now(h => h.React(Fighter.Reaction.Throw, Off(h, 1.7f))), "Push back +\nknockdown"); Pose("Launch", () => Now(h => h.React(Fighter.Reaction.Launch, Vector3.zero))); Pose("Slam", () => Now(h => h.React(Fighter.Reaction.Slam, Vector3.zero)), "Knockdown");
-        Pose("Stun", () => Now(h => h.Stagger((h.transform.position - Near(h).transform.position).normalized * 3, Defence.Held))); Pose("Burn", () => Now(h => h.Ignite(Near(h), 5, 4))); Pose("Poison", () => Now(h => h.Poison(Near(h), 5, 4)));
-        Pose("Lightning", Thunder); Pose("Low health", () => Now(h => h.Leave(.2f)));
-        if (who == Job.Warrior) Pose("Threat", Threaten);
 
+        Tab(null);
         Switch("One", "1", () => crowd == 1, () => Gather(1)); Switch("Three", "3", () => crowd == 3, () => Gather(3)); Switch("Eight", "8", () => crowd == 8, () => Gather(8));
         Switch("Stand still", null, () => Still, () => Still = true); Switch("Fight back", null, () => !Still, () => Still = false);
         return all;
@@ -142,7 +156,7 @@ public static partial class Playground
     static IEnumerator Struck(Hero.Fate fate, Foe.Order how = Foe.Order.Blow, Hero at = null)
     {
         var h = at ? at : Star; if (fate == Hero.Fate.Dome) { h.Refresh(); if (h.Health > h.maxHealth * .7f) h.Leave(.7f); }          // the dome heals: that has to be seen
-        h.Expect(fate); var by = Near(h); by.Do(how, h); int met = h.Meets; for (float t = 0; t < 6 && h.Alive && h.Meets == met && (by.Ordered || t < 2.5f); t += Time.deltaTime) yield return null; yield return Wait(.6f);
+        h.Expect(fate); var by = Near(h); by.Do(how, h); int met = h.Meets; float since = 0; for (float t = 0; t < 10 && h.Alive && h.Meets == met && since < 2.5f; t += Time.deltaTime) { if (!by.Ordered) since += Time.deltaTime; yield return null; } yield return Wait(.6f);          // since: from when the dummy does it, so that a stunned one's star still arrives
     }
     /// <summary>After the dome she heals for some seconds.</summary>
     static IEnumerator Dome() { yield return Struck(Hero.Fate.Dome); yield return Rest(); yield return Wait(3); }
@@ -158,7 +172,7 @@ public static partial class Playground
     static IEnumerator Gentle() { Star.Leave(.5f); yield return Blows(1); yield return Wait(1.5f); }
     /// <summary>A dummy stands before her, then she uses it, then the next blow meets the petals.</summary>
     static IEnumerator Sanctuary() { yield return Up(); Ally.Leave(.5f); yield return Holds(); Star.Refresh(); Star.AskSkill(); yield return Wait(2); yield return Struck(Hero.Fate.None); }
-    static IEnumerator Vow() { var h = Star; h.Renew(); h.Leave(.68f); yield return Struck(Hero.Fate.None); yield return Wait(1.6f); h.Leave(.35f); yield return Struck(Hero.Fate.None); yield return Wait(.6f); }
+    static IEnumerator Vow() { var h = Star; h.Renew(); h.Leave(.68f); yield return Struck(Hero.Fate.None); while (h && h.Flees) yield return null; yield return Wait(.8f); h.Leave(.35f); yield return Struck(Hero.Fate.None); while (h && h.Flees) yield return null; yield return Wait(.6f); }          // both lines, each with its three pushes
     static IEnumerator Return() { if (Ally.Alive) yield return Fall(Ally); yield return Ultimate(); for (float t = 0; t < 5 && !Ally.Alive; t += Time.deltaTime) yield return null; yield return Wait(1); }
     static IEnumerator Grace() { yield return Up(); Ally.Leave(.3f); yield return Ultimate(); yield return Wait(1); }
     static IEnumerator Cleanse() { yield return Up(); var by = Near(Star); foreach (var h in Hero.Team) { h.Ignite(by, 6, 3); h.Poison(by, 6, 3); } yield return Wait(1.2f); Star.Refresh(); Star.AskSkill(); yield return Wait(.8f); }
@@ -167,6 +181,8 @@ public static partial class Playground
     static IEnumerator Holds() { var by = Near(Star); by.Do(Foe.Order.Hold, Star); for (float t = 0; t < 4 && !Star.Close; t += Time.deltaTime) yield return null; yield return Wait(.3f); }
 
     static IEnumerator Thunder() { Weather.Thunder(Star.transform.position); yield return Wait(1.4f); }
-    /// <summary>Beaten. The healer's vow holds twice before that, as always.</summary>
+    /// <summary>Beaten, to look at the fall itself: from health below the lines of the healer's vow, or she would show that twice first. It has a button of its own.</summary>
+    static IEnumerator Defeated() { Star.Renew(); Star.Leave(Mathf.Min(Star.Health / Star.maxHealth, .3f)); return Fall(Star); }
+    /// <summary>Loses all health. The healer's vow holds before that, as always.</summary>
     static IEnumerator Fall(Hero h) { for (float t = 0; t < 6 && h.Alive; t += Time.deltaTime) { if (!h.Safe) h.Take(h, new Fighter.Strike { damage = 9999, freeze = .05f, push = 1, heavy = true }, h.transform.position + Vector3.up * .6f); yield return null; } yield return Wait(1.4f); }
 }

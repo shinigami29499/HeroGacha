@@ -6,6 +6,8 @@ After every finished and tested piece of work the main session runs, on committe
 python Tools/release.py "What is new" "another line, if needed"
 ```
 
+The same command then makes the Windows program of that version (owner, 28 December 2026: "build .exe as well"): a zip beside the APK in the drive (`HeroGacha-1.22-windows.zip`) and `Latest\HeroGacha-windows.zip`. Unzip the whole folder and start `Afterquiet.exe`; it opens in a window of 1600 x 900, Alt+Enter gives the whole screen. It never asks for updates. `python Tools/release.py --windows` makes it again for the last version.
+
 The lines are the patch notes, for players: short, plain, one to six lines of at most 120 letters. An argument like `"## Heroes"` (or `"## Fight"`, `"## Screens"`) is the heading of the lines behind it and does not count. The first two also stand in the update notice and the first in the phone's notification. `--check` only looks whether everything is ready, also whether the download address answers from outside. Then push `main` (the script commits `version.json` and the patch notes).
 
 ## What happens

@@ -11,7 +11,7 @@ public partial class Hero : Ranked
     public static Hero One { get { if (leader && leader.Alive) return leader; foreach (var h in Team) if (h && h.Alive) return h; return leader ? leader : Team.Count > 0 ? Team[0] : null; } set => leader = value; }
     public static bool Beaten { get { if (Playground.On) return false; foreach (var h in Team) if (h && (h.Alive || Holy.Returning(h))) return false; return Team.Count > 0; } }
 
-    public Job job; public Kit Kit { get; private set; } public int Place { get; private set; }
+    public Job job; public int level = 1; public Kit Kit { get; private set; } public int Place { get; private set; }
     public override Job Class => job; public override Fighter Against => chosen; protected override float Flank => -1; protected override bool Watchful => job == Job.Warrior; protected override float Ends => job == Job.Warrior && !sprint ? KneeFrom : base.Ends; protected override bool Tied => casting || answering || guard >= 0 || Rushing && rushBlow.rest != 0;
 
     // Rising Flame is a chain of five blows, all with the fists or all with the feet, by chance (owner, 27 December 2026: "same total time to finish animation, same damage"). Everything the rules know of a blow stands here once for both; the two lists below only say what it looks like. So neither chain can be better than the other, whether it lands, is hit or is broken off. Every blow travels: it drives the enemy back and she presses after.
@@ -70,13 +70,15 @@ public partial class Hero : Ranked
     public static bool Sung => Time.time < songEnd; public static bool Blessed => Time.time < blessEnd; public static bool Walled => Time.time < wallEnd;
     float Haste => (1 + Faster * Stacks) * (Sung ? SongHaste : 1) * (Blessed ? BlessHaste : 1); float Might => Kit.might * Boost;          // Might: of a skill
     /// <summary>What stacks, Dragon Blessing and Last Ember add to every blow, the plain attack and skills alike.</summary>
-    public float Boost => (1 + Stronger * Stacks) * (Blessed ? BlessMight : 1) * Wrath;
+    public float Boost => (1 + Stronger * Stacks) * (Blessed ? BlessMight : 1) * Wrath * Grown;
+    /// <summary>What her level adds to attack and health. Level 1: nothing. Set before she wakes (Arena).</summary>
+    public float Grown => 1 + Amounts.Gain * (level - 1);
     public override float Normal => 9 * Might;                      // the measure for skills: how hard their damage counts against a defence (the plain attack says so itself, Basic and Missile)
     public override Defence Toughness => Kit.Far ? Defence.HeroAfar : Defence.Hero;
     protected override float Soak => (Walled ? WallSoak : 1) * (1 - Kit.EmberGuard * Ember) * (Sheltered ? 1 - Celeste.SanctuaryGuard : 1);
     protected override float Armor => Kit.defense; protected override float Pierce => Kit.pierce;
     /// <summary>How far her Last Ember is awake: 0 at full health, 1 at a fifth of it and below. It counts for blows, skills and the burn she lights, and for every blow, shot and lightning against her; not for shots the dome sends back, nor for burn and poison on her.</summary>
-    public float Ember => Kit.Ember(Health / maxHealth); float Wrath => 1 + Kit.EmberMight * Ember;
+    public float Ember => Blank ? 0 : Kit.Ember(Health / maxHealth); float Wrath => 1 + Kit.EmberMight * Ember;
 
     const float DomeTime = 1.5f, HealTime = 4, HealRate = 5, SlamWide = Sizes.Large, SlamStun = Defence.Held, FistStun = Defence.Held;
     // Numbers the skill texts name as well (Glossary.Fact reads them by their names).
@@ -122,7 +124,7 @@ public partial class Hero : Ranked
     public bool Ready => Power >= 1 && Alive;
     public bool Casting => casting;
 
-    protected override void Awake() { Kit = Kit.Of(job); maxHealth = Kit.health; base.Awake(); Place = Team.Count; Team.Add(this); if (Healer) HolyDress.Wear(this); Power = .25f + .06f * (Place * 3 % 7); }
+    protected override void Awake() { Kit = Kit.Of(job); maxHealth = Kit.health * Grown; base.Awake(); Place = Team.Count; Team.Add(this); if (Healer && Hers == null) HolyDress.Wear(this); Power = .25f + .06f * (Place * 3 % 7); }
     protected override void OnDestroy() { base.OnDestroy(); Team.Remove(this); }
     /// <summary>A new game begins.</summary>
     public static void Clear() { Team.Clear(); Holy.Clear(); leader = null; songEnd = blessEnd = wallEnd = 0; called = CalledAt = -9; Caller = null; }
@@ -581,6 +583,7 @@ public partial class Hero : Ranked
     protected override void Burn()
     {
         if (Healer) return;                          // her light comes from the lantern
+        if (Blank) return;                           // the plain model: no fire, so no burning steps either, and nothing that glows
         if (!flames) { flames = gameObject.AddComponent<Flames>(); flames.Wake(GetComponent<Animator>()); }
         bool leads = this == One, calm = move == null && (Foe.Left == 0 || !Alive), quick = move != null || current == "dodge" || Rushing, run = current == "run" && move == null;
         float full = Stacks / (float)Most + (Blessed ? .4f : 0), part = leads ? 1 : .45f;             // the fire on her limbs grows with every blow that lands

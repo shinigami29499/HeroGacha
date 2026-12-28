@@ -18,12 +18,12 @@ Shader "Game/Crater"
             #include "Lava.hlsl"
             #include "Ink.hlsl"
             TEXTURE2D(_Map); SAMPLER(sampler_Map); float4 _Size, _Life;
-            struct A { float4 p : POSITION; float3 n : NORMAL; float4 was : TANGENT; float4 kind : TEXCOORD0; float4 start : TEXCOORD1; };
-            struct V { float4 p : SV_POSITION; float2 lay : TEXCOORD0; float3 w : TEXCOORD1; half4 kind : TEXCOORD2; half3 light : TEXCOORD3; half3 pools : TEXCOORD4; half4 glow : TEXCOORD5; };          // lay: where the paving of this point lay; glow: x embers, y how far a crack has run, z snow, w solid
+            struct A { float4 p : POSITION; float3 n : NORMAL; float4 was : TANGENT; float4 kind : TEXCOORD0; float4 start : TEXCOORD1; float2 edge : TEXCOORD2; };
+            struct V { float4 p : SV_POSITION; float2 lay : TEXCOORD0; float3 w : TEXCOORD1; half4 kind : TEXCOORD2; half3 light : TEXCOORD3; half3 pools : TEXCOORD4; half4 glow : TEXCOORD5; float2 edge : TEXCOORD6; };          // lay: where the paving of this point lay; glow: x embers, y how far a crack has run, z snow, w solid
             float3 Turned(float3 p, float a) { float s = sin(a), c = cos(a); p.xy = float2(p.x * c - p.y * s, p.x * s + p.y * c); s = sin(a * .7); c = cos(a * .7); p.yz = float2(p.y * c - p.z * s, p.y * s + p.z * c); return p; }
             V vert(A i)
             {
-                V o; float t = _Life.x, back = smoothstep(0, 1, _Life.y), tc = t * (1 + .9 * smoothstep(.6, .85, _Air.y)); bool cold = _Life.w > 1.5; float3 p, n = i.n, was = i.was.xyz; bool stone = i.kind.x > 2.5, crack = i.kind.x > 1.5 && !stone;
+                V o; o.edge = i.edge; float t = _Life.x, back = smoothstep(0, 1, _Life.y), tc = t * (1 + .9 * smoothstep(.6, .85, _Air.y)); bool cold = _Life.w > 1.5; float3 p, n = i.n, was = i.was.xyz; bool stone = i.kind.x > 2.5, crack = i.kind.x > 1.5 && !stone;
                 if (stone)
                 {
                     // Up, down, one bounce, still. Heavy: gravity is stronger than real.
@@ -47,21 +47,34 @@ Shader "Game/Crater"
                 o.glow.w = 1 - smoothstep(.45, 1, _Life.y); if (!stone) o.glow.w *= saturate((.45 + t * 24 - length(i.was.xz)) * 2);          // it opens from the middle outwards within a few pictures: all at once would be a jump of brightness, most of all in snow
                 return o;
             }
+            // Drawn like the figures (owner, 28 December 2026: "more outlined, sharper"): clear steps of light and colour, and a dark line at every edge.
+            float Per(float f) { return max(length(float2(ddx(f), ddy(f))), 1e-5); }          // how much a field changes from one pixel to the next
+            half Edge(float f, float at, float per) { float w = max(per * .7, 1e-4); return smoothstep(at - w, at + w, f); }
+            half Line(float px, float wide) { return 1 - smoothstep(wide, wide + max(_ScreenParams.y, 360) / 720 * .8, px); }
+            half3 Cel(half3 l) { float s = log2(max(dot(l, half3(.333, .333, .333)), .004)) * 1.7, e = frac(s), w = clamp(Per(s) * .7, .01, .3); return l * exp2((floor(s) + smoothstep(.5 - w, .5 + w, e) - s) / 1.7); }
             half4 frag(V i) : SV_Target
             {
                 float2 at = (i.lay - float2(0, _Size.z)) / _Size.xy; half3 map = SAMPLE_TEXTURE2D(_Map, sampler_Map, at).rgb, soft = SAMPLE_TEXTURE2D_LOD(_Map, sampler_Map, at, 5).rgb; float n = Noise(i.lay * 3.3 + _Life.z), fine = Noise(i.lay * 9.1 + _Life.z);
                 // Paving as in Floor.shader; earth: the soft colour of the place, warmer and darker, lumpy.
-                half3 o = lerp(dot(map, half3(.3, .59, .11)), map, .68) * half3(.80, .81, .84); half earth = saturate(i.kind.y + (fine - .5) * .5 * step(.01, i.kind.y));
-                o = lerp(o, half3(.52, .60, .74), i.glow.z * smoothstep(.0, .16, .30 - dot(map, .33) + Noise(i.lay * 5) * .10) * .90 * (1 - earth)); o = lerp(o, (dot(soft, .33) * .6 + soft * .4) * half3(.74, .60, .52) * (.62 + .50 * n + .26 * fine), earth); o *= lerp(1, .78, _Air.y);
-                half a = i.kind.w; float g = i.glow.x; bool cold = _Life.w > 1.5; half line_ = 0;          // line_: the drawn edge of a crack
-                if (cold) o *= lerp(.30, 1, smoothstep(.8, 2.0, distance(i.lay, UNITY_MATRIX_M._m03_m23) / length(UNITY_MATRIX_M._m00_m10_m20) + (n - .5) * .5));
-                if (i.kind.x > 1.5 && i.kind.x < 2.5)
+                float unit = max(_ScreenParams.y, 360) / 720, per = Per(i.edge.x), mould = i.kind.y + (n - .5) * .55 + (fine - .5) * .22, lumps = n * .66 + fine * .34, pl = Per(lumps), pm = Per(mould); bool ring = i.edge.y < -.5, crack = i.kind.x > 1.5 && i.kind.x < 2.5; half ink = 0;          // ring: the ground itself
+                half3 o = lerp(dot(map, half3(.3, .59, .11)), map, .68) * half3(.80, .81, .84); half earth = i.kind.y;
+                if (ring)
                 {
-                    // A crack: dark, soft at the edge, a glowing thread in it.
-                    float side = abs(i.kind.z) + (fine - .5) * .5; a *= smoothstep(1, .62, side) * i.glow.y * .92; line_ = smoothstep(.38, .62, side); o *= .30; g *= smoothstep(.75, .0, side) * 1.05;
+                    // Where paving and broken earth meet there is a line; one on the lip of the hole, one at the foot of its wall, thin ones around two ledges further down.
+                    earth = i.kind.y > .001 ? Edge(mould, .5, pm) : 0; ink = Line(abs(mould - .5) / pm, unit * .5) * step(.02, i.kind.y) * step(i.kind.y, .98) * .8; float down = i.edge.x + (n - .5) * 1.3 + (fine - .5) * .5, pd = Per(down);
+                    ink = max(ink, max(Line(abs(i.edge.x - 7) / per, unit * 1.5), Line(abs(i.edge.x - 5) / per, unit * .7))); ink = max(ink, max(Line(abs(down - 3.6) / pd, unit * .45), Line(abs(down - 2.1) / pd, unit * .45)) * .75);
+                }
+                else if (i.edge.y > 0) ink = Line(i.edge.x / per, min(i.edge.y * unit, .20 / per)) * (i.kind.x < 1.5 ? smoothstep(.06, .18, _Life.x) : 1);          // a slab has no line before it has broken out of the floor
+                o = lerp(o, half3(.52, .60, .74), i.glow.z * smoothstep(.0, .16, .30 - dot(map, .33) + Noise(i.lay * 5) * .10) * .90 * (1 - earth)); o = lerp(o, (dot(soft, .33) * .6 + soft * .4) * half3(.74, .60, .52) * (.70 + .24 * Edge(lumps, .40, pl) + .26 * Edge(lumps, .62, pl)), earth); o *= lerp(1, .78, _Air.y);
+                half a = i.kind.w; if (ring) a = lerp(a, min(1, a * 2.4), earth); float g = i.glow.x; bool cold = _Life.w > 1.5; half line_ = 0;          // line_: the drawn edge of a crack
+                if (cold) o *= lerp(.30, 1, smoothstep(.8, 2.0, distance(i.lay, UNITY_MATRIX_M._m03_m23) / length(UNITY_MATRIX_M._m00_m10_m20) + (n - .5) * .5));
+                if (crack)
+                {
+                    // A crack: a dark cut with a clear edge, a glowing thread in it.
+                    float side = abs(i.kind.z) + (fine - .5) * .35, ps = Per(side); a *= (1 - Edge(side, .86, ps)) * i.glow.y; line_ = Edge(side, .46, ps); o *= .16; g *= (1 - Edge(side, .46, ps)) * 1.05;
                 }
                 else if (i.kind.x < .5) { float vein = 1 - abs(n * .62 + fine * .38 - .5) * 2; g *= .20 + .42 * n + .42 * smoothstep(.55, 1, vein); }          // embers in the ground: a soft bed, brighter veins
-                half3 c = o * i.light + (o + .02) * i.pools * 1.5; half h = saturate(g); c = Air(c, i.w); float x = smoothstep(.2, 1, _Life.x); half3 hot = cold ? half3(.34, .58, 1.45) * ((.35 + .9 * h) * (1 - x) * (1 - x)) + Lava(h * .34) * (x * x) : Lava(h * .72); c = lerp(c, hot * (1 + _Own.xyz), smoothstep(.04, .72, h) * .90); c = lerp(c, (cold ? InkCold : InkFire) * .8, line_ * .75); a *= i.glow.w;
+                half3 c = o * Cel(i.light) + (o + .02) * i.pools * 1.5; half h = lerp(saturate(g), Steps(saturate(g), 1), .85 * step(.02, g)); c = Air(c, i.w); float x = smoothstep(.2, 1, _Life.x); half3 hot = cold ? half3(.34, .58, 1.45) * ((.35 + .9 * h) * (1 - x) * (1 - x)) + Lava(h * .34) * (x * x) : Lava(h * .72); c = lerp(c, hot * (1 + _Own.xyz), smoothstep(.04, .72, h) * .90); c = lerp(c, (cold ? InkCold : InkFire) * .8, line_ * .85); c = lerp(c, cold ? half3(.010, .016, .034) : half3(.034, .014, .012), ink * .92 * (1 - smoothstep(.2, .75, _Life.y))); a *= i.glow.w;
                 return half4(c * a, a);
             }
             ENDHLSL

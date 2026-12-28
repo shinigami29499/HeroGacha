@@ -151,11 +151,22 @@ Shader "Game/Holy"
                 float m = smoothstep(1.0, .30, r + (n - .5) * .60 * (.3 + x)) * smoothstep(.02, .26, x); return Paint(Grace(saturate(.30 + .74 * m)), m * i.b.z * (1 - i.b.x) * .72);
             }
 
+            // A full, round band of light, made like the body of Lin's dragon: solid, two clear tones (deep gold and a pale belly) that meet in a soft waving line, a round head, light that streams towards the head. a.x: how far behind the head, in half widths; b.y: 1 the column, its belly in the middle and without a drawn edge.
+            half4 Stream(V i)
+            {
+                float back = i.a.x, y = i.a.y * 1.5, t = _Time.y, s = i.what.y, sway = Noise(float2(back * .34 + t * 1.5, s + (y < 0 ? 0 : 17))) - .5, bend = Noise(float2(back * .26 + t * 1.3, s + 31)) - .5;
+                float r = length(float2(y * (1 - .30 * sway), max(0, 1.5 - back))), f = 1 - r, flow = Noise(float2(y * 2.6 + s, back * .16 + t * 1.6)) * .6 + Noise(float2(y * 6.0 - s, back * .30 + t * 2.4)) * .4;
+                float body = smoothstep(0, max(fwidth(f) * 1.5, lerp(.08, .24, i.b.y)), f), wave = bend * .5 + (flow - .5) * .45;
+                float belly = lerp(smoothstep(-.12, .16, y + wave), smoothstep(.62, .34, abs(y + bend * .25) - (flow - .5) * .55), i.b.y);
+                half3 c = Grace(lerp(.40 + .15 * flow, .74 + .24 * flow, belly) - .10 * smoothstep(.22, 0, f)); half ink = Drawn(f, i.high, i.b.y) * .8 * (1 - i.b.y); c = lerp(c, InkHoly, ink);
+                float glow = exp(-max(r - 1, 0) * 5.5) * smoothstep(1.5, 1.05, r) * .36; return Paint(lerp(Grace(.41), c, body), max(body, glow) * i.b.z);
+            }
+
             half4 frag(V i) : SV_Target
             {
                 float k = i.what.x; 
                 if (k < .5) return Ribbon(i); if (k < 1.5) return Petal(i); if (k < 2.5) return Circle(i); if (k < 3.5) return Wave(i); if (k < 4.5) return Sign(i);
-                if (k < 5.5) return Halo(i); if (k < 6.5) return Haze(i); if (k < 7.5) return Beam(i); if (k < 8.5) return Feather(i); return Aura(i);
+                if (k < 5.5) return Halo(i); if (k < 6.5) return Haze(i); if (k < 7.5) return Beam(i); if (k < 8.5) return Feather(i); if (k < 9.5) return Aura(i); return Stream(i);
             }
             ENDHLSL
         }

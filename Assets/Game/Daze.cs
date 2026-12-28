@@ -253,7 +253,7 @@ public partial class Fighter
             if (own && !thrown) { Cancel(); current = null; Play("react", .03f, .0001f); }
             tumble.Throw(Posed, thrown ? 0 : .16f, tossed > 0 && !throwing ? Flatten : Tumble.Air); hurting = 0;
         }
-        else if (tumble.Now == Tumble.Part.None && Dizzy && !flying && tossed <= 0 && move == null && hurting > .18f && freeze <= 0) tumble.Reel(Posed);
+        else if (hers == null && tumble.Now == Tumble.Part.None && Dizzy && !flying && tossed <= 0 && move == null && hurting > .18f && freeze <= 0) tumble.Reel(Posed);
         if (tumble.Now == Tumble.Part.None) return false; if (tumble.Now == Tumble.Part.Reels && (flying || move != null)) { tumble.Clear(); return false; }
 
         float t = freeze > 0 ? 0 : dt; beat += dt; hurting += t;
@@ -261,6 +261,6 @@ public partial class Fighter
         bool up = tumble.Step(Dizzy, flying || tossed > 0, true, t); if (tumble.Now != Tumble.Part.Reels) stun = up ? Mathf.Max(0, dizzy) : Mathf.Max(stun, .5f); if (up && tumble.Now != Tumble.Part.Reels) breath = Breath;          // may act again from here on
         // Dizzy or off the feet a blow only jerks the body a little, or the flinch would throw the face up to the sky, lift the body off the floor and whip the head about.
         jolting = Vector3.ClampMagnitude(jolting, Jolt * Quick * 2.72f * .3f);
-        tumble.Stands = Stance; tumble.Show(lift, t); posed = facing = 1; pose = tumble.Shown; if (up) tumble.Clear(); return true;
+        tumble.Stands = hers != null ? HealerMoves.Calm["stand"] : Stance; tumble.Show(lift, t); posed = facing = 1; pose = tumble.Shown; if (up) tumble.Clear(); return true;
     }
 }

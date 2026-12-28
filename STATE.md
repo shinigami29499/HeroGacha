@@ -26,6 +26,36 @@ The owner, 28 December: "plz keep track of story as this is most importance thin
 
 "lin need posture fix. celestia is what the fuck bro?" Celestia's own body in the game (the staff leaves her hand) and Lin's stance (not the boxing guard) are with the fight lead; neither ships as it is. Celestia's card is no longer on hold: the design lead redoes head and upper body. **Lin's card** (owner: "for lin use this pos (hand placement) but use 2nd image art"): the art of `lin-art-owner-2026-12-28.png` with the hands of `lin-hands-owner-2026-12-28.png` (both fists low), in `D:\AnimeArt\HeroGacha\work\card-style`; with the design lead. The boxing guard stays the order for her stance in the game unless the owner says otherwise.
 
+**Celestia's card pose** (owner: "celes tia is represnet of hope. she should look up in her pose card"): she looks up. With the design lead; the story lead records that she stands for hope.
+
+**Releasing now:** `claude/interface-home` (`370eb3db`: title, home, pause menu, world story, chapters) by the release lead (`local_68eb75f7-6266-43aa-8d40-6ee978bf55e4`). Not in it: `interface-playground` (carries the failed Celestia body), `interface-cards` (not run in Unity). Unity is with the fight lead (Celestia's staff, Lin's guard, crater, ground marks).
+
+**Fight lead's picks, the owner can refuse any** (amounts in one table): start with 1,000 coins, 100 gems, 3 tickets, 5 books, Lin and Celestia; level up costs 100 x level coins and books, up to 30, +3 % attack and health a level (not in the playground); 1 ticket a draw, second copy 20 shards; a chapter opens when the fight before it is won; repeat fights give coins only; first chapter 3 rounds, later 5; day changes 04:00. Until a third hero exists every draw is a second copy.
+
+**Tools the owner asked about:** Remotion 4.0.552 installed in `E:\Project\HeroGacha-Video` (outside this repo, "install remotion then"), free for one person or up to 3; for videos only, not battle motion; not used yet. `Donchitos/Claude-Code-Game-Studios` (MIT) looked at on request, not installed: a template for a new project with its own CLAUDE.md, shell hooks and ask-before-writing.
+
+**Lin's card, round 8, turned down for the fire** (owner: "bad fire. like fire should wrap around hand both"): the pose stays, the fire wraps both fists the same way. With the design lead.
+
+**The fire in the game is turned down** (owner: "this kind of ing fire is out of placed.."; pictures in `D:\AnimeArt\HeroGacha\work\fire-owner-2026-12-28`): the burn on enemies and Lin's hand fire, soft fire included, which does not ship. Design lead draws it, fight lead builds it.
+
+**Celestia's card:** "celestia face look a lil out of art. posture is good". Only the face is redrawn, to the Lielle standard (design lead). Lin's fire is to be better still, card and game: "the fire cover the hand . like firestorm in fantasic 4" (the Human Torch): the fist itself alight. Her card is not in the game until the owner sees it.
+
+**VFX lead started** (owner: "Yes, start one"): `local_f29e9944-edd0-4c55-aae5-778284a10a73`, all effects; new fire with smoke first. The fight lead keeps rules, bodies, motion, camera and the systems behind the screens.
+
+**Effects reference** (owner: "our fire can learn from this", "even our beam can like learnsome think from it"; `work\fire-owner-2026-12-28\fire-learn-from.webp`): the VFX lead learns from it; the heal beam is held until it has and the owner has seen it. The pack it comes from (Asset Store 283604, $6.50, Built-in only) is not bought.
+
+**The interface is designed again** (owner: "our currently suck ass ... now I let u cook"): `Teams/confirmed/ui.md`. The interface lead shows home, hero page and chapters in two or three directions before building; the design lead supplies full-height cut-out heroes and backgrounds. 1.22 still ships with the first new screens. The interface lead runs on Opus 5.6 for the redesign (owner: "Yes, use Opus").
+
+**Celestia's cape** (owner: "can have more physic on celestia shoulder cloth . it look a lil stiff"): with the fight lead, design lead for bones if needed. Also "her staff top a bit small": bigger staff head, design lead to fight lead.
+
+**Celestia's spells** (owner: "her self buff aoe still kind big. put it same size with lin dom. also add pulsing effect with push enemy back . for 33 66 spell . on trigger, trigger 3 more push after celestia teleport to safe range"): Sanctuary at Lin's dome size (0.95 m); Unbroken Vow teleports her to safety, then 3 more push pulses around her (my reading of where). Fight lead rules, VFX lead look, UI writer the tooltip after.
+
+**Lin's fire fists** (owner: "fire first should span more, have lil fire squirl around her arm up to near elbow"): wider fire, fist alight, thin swirls to near the elbow, arm still readable. Card: design lead; game: VFX lead.
+
+**Playground moves** (owner: "still shit maybe detail list with play button like epic seven is better"): a list, one row a move with icon, name, what it does and a play button. Interface lead; words from the UI writer. Orange buttons get one size (`Teams/confirmed/ui.md`). Poses page ("poses still have too much shit"): only Idle, Victory, Defeated; hit reactions move to Defense; nothing "not built yet" is shown.
+
+**Celestia's closed-flower barrier** (owner: "the close flower effect look bad. find another way"; read as the petal bud of her barrier): the VFX lead draws other ways, the owner picks.
+
 ## The whole UI (owner, 28 December)
 
 "i want interface lead to go learn how to make good ui and actually make a good UI . now we start design whole thing . take chaos for example. add all ui like that, except game mode current have story mode? got it. go go amazed me". Read as: every screen such a game has, our own look and art, **Story the only game mode** (it does not exist yet). The interface lead studies first, then sends the screen map and home screen; missing game rules come back as a list, never guessed.
