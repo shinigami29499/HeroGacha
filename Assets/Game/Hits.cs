@@ -7,7 +7,8 @@ public static class Hits
 {
     /// <summary>Flinch: a usual blow. Stop: it stops the body for a moment. Strong: the last of a chain, critical, deadly, a shot sent back. Heavy: throws the body, counter, giants, lightning. Great: an ultimate. Block: stopped by arms or barrier, not a hit. Drop: poison at work, not a hit.</summary>
     public enum Size { Flinch, Stop, Strong, Heavy, Great, Block, Drop }
-    public enum Look { Fire, Cold, Holy, Venom }
+    /// <summary>Cold: lightning and the arms of a hero that stop a blow. Unquiet: everything the enemies do, in the blue-green of the light they carry; nobody else has it, and they have no fire and no gold.</summary>
+    public enum Look { Fire, Cold, Holy, Venom, Seal, Unquiet }
     /// <summary>What kind of blow: every one of a chain opens its flames in another way, the last one the widest.</summary>
     public enum Form { Straight, Swung, Knee, Kick, Last, Giant }
 
@@ -43,17 +44,21 @@ public static class Hits
     }
 
     /// <summary>A blow or shot was stopped at this place. out_: from the defender to the one who struck.</summary>
-    public static void Guard(Vector3 at, Vector3 out_, bool cold) => Put(Size.Block, cold ? Look.Cold : Look.Fire, at, out_, cold ? 1 : 1.3f);
+    public static void Guard(Vector3 at, Vector3 out_, bool cold, bool theirs = false) => Put(Size.Block, theirs ? Look.Unquiet : cold ? Look.Cold : Look.Fire, at, out_, cold ? 1 : 1.3f);
+
+    /// <summary>A heavy attack is broken: the largest sign there is, in the colour of its ring, straight up out of the enemy who made it. It is gone after BreakTime seconds, also in the slow motion.</summary>
+    public static void Break(Fighter who) => Put(Size.Great, Look.Seal, who.Middle, Vector3.up, 1.1f, Form.Giant).life = BreakTime;
+    public const float BreakTime = .28f;
 
     /// <summary>A body that flies into a friend knocks it over: the sign stands between both, in the colour of the other side.</summary>
-    public static void Knock(Fighter who, Vector3 way) => Put(Size.Stop, who is Hero ? Look.Cold : Look.Fire, Contact(who, who.Middle - way * Skin, way), way, 1);
+    public static void Knock(Fighter who, Vector3 way) => Put(Size.Stop, who is Hero ? Look.Unquiet : Look.Fire, Contact(who, who.Middle - way * Skin, way), way, 1);
 
     /// <summary>Poison at work: a small dark drop rises from the body. Called again and again.</summary>
     public static void Drip(Fighter who) => Put(Size.Drop, Look.Venom, who.Middle + new Vector3(UnityEngine.Random.Range(-.22f, .22f), UnityEngine.Random.Range(-.1f, .35f), 0), Vector3.up, UnityEngine.Random.Range(.8f, 1.2f));
 
     static Form Shape(in Fighter.Strike s) => s.weight >= 3 || s.Last ? Form.Last : s.pose == "liver" || s.basic && s.pose == "backhook" ? Form.Swung : s.name switch { "hit9" or "hit4" => Form.Swung, "hit7" => Form.Knee, "hit8" or "hit6" => Form.Kick, "hit5" => Form.Last, "giant fist" when !s.mild => Form.Giant, _ => Form.Straight };
 
-    static Look Of(Color tone) => tone.g > tone.r ? Look.Cold : tone.g > tone.r * .55f ? Look.Holy : Look.Fire;
+    static Look Of(Color tone) => tone.g > tone.r ? Look.Unquiet : tone.g > tone.r * .55f ? Look.Holy : Look.Fire;
 
     /// <summary>The place on the body that is hit. The fist may still be on its way, and one fist hits several bodies: so the place never lies away from the body, and always on the side the blow comes from.</summary>
     static Vector3 Contact(Fighter who, Vector3 point, Vector3 away)
@@ -73,6 +78,6 @@ public static class Hits
     public static float Hand = -1;
     static int Rank(Size s) => s == Size.Drop ? 0 : s == Size.Block ? 2 : 1 + (int)s;
 
-    /// <summary>Once a picture. dt: slowed down with the game, but never quicker than real time, so that a hit can also be read at double speed.</summary>
-    public static void Step(float dt) { foreach (var m in All) if (m.on && (m.age += dt) >= m.life) m.on = false; }
+    /// <summary>Once a picture. dt: slowed down with the game, but never quicker than real time, so that a hit can also be read at double speed. real: not slowed down, for the star of a broken attack.</summary>
+    public static void Step(float dt, float real) { foreach (var m in All) if (m.on && (m.age += m.look == Look.Seal ? real : dt) >= m.life) m.on = false; }
 }

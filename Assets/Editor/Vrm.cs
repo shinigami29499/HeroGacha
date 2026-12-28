@@ -112,6 +112,8 @@ public static class Vrm
         m.SetFloat("_Shine", 0); m.SetFloat("_Cover", 0);
         m.SetFloat("_Front", iris ? .005f : light ? .008f : Is("FaceBrow") ? .035f : ink ? .006f : 0);        // brows show through the fringe, as in drawn figures
         m.SetFloat("_Cutoff", ink || iris ? .35f : .5f); m.SetFloat("_Line", Is("_Face_00_SKIN") ? .8f : face ? 0 : hair ? 1.15f : 1); m.SetFloat("_Face", face ? 1 : 0);
+        // The Unquiet wear painted colours, not the dark look with cracks. Their one light is the brightest spot: _Lamp makes it glow (Toon.shader, VFX lead), the rim stays below it.
+        if (Is("_Unquiet_")) { m.SetFloat("_Void", 0); m.SetFloat("_Eye", 0); m.SetFloat("_Painted", 1); m.SetColor("_Tint", Color.white); m.SetColor("_Shade", new Color(.55f, .52f, .7f)); m.SetColor("_Rim", new Color(.12f, .8f, .72f, .25f)); m.SetFloat("_Face", 0); m.SetFloat("_Line", 1); if (m.HasProperty("_Lamp")) m.SetFloat("_Lamp", 1); if (Of != null && Of.EndsWith("/eater") && m.HasProperty("_Lamps")) m.SetFloat("_Lamps", 1); }
     }
 
     /// <summary>Dark dress with gold edges, red hair. The enemy is the same body made of darkness.</summary>

@@ -28,8 +28,8 @@ public static class Look
     static void Live(){Burn=(Pyre)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Pyre));foreach(var n in new[]{"skin","fire"})typeof(Pyre).GetField(n,BindingFlags.NonPublic|BindingFlags.Instance).SetValue(Burn,System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Material)));typeof(Pyre).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Burn);}
     static void Flare(BinaryWriter w,float dt)
     {
-        var t=typeof(Pyre);t.GetMethod("Step",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,new object[]{dt});var v=Get<List<Vector3>>(t,"fv");var uv=Get<List<Vector2>>(t,"fuv");var a=Get<List<Vector4>>(t,"fone");var b=Get<List<Vector2>>(t,"ftwo");var tri=Get<List<int>>(t,"ftri");
-        w.Write(v.Count);w.Write(tri.Count);for(int i=0;i<v.Count;i++){float[] f={v[i].x,v[i].y,v[i].z,uv[i].x,uv[i].y,a[i].x,a[i].y,a[i].z,a[i].w,b[i].x,b[i].y,0,0};foreach(var x in f){if(float.IsNaN(x)||float.IsInfinity(x))bad++;w.Write(x);}}foreach(int i in tri)w.Write((ushort)i);
+        var t=typeof(Pyre);t.GetMethod("Step",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,new object[]{dt});var v=Get<List<Vector3>>(t,"fv");var uv=Get<List<Vector2>>(t,"fuv");var a=Get<List<Vector4>>(t,"fone");var b=Get<List<Vector4>>(t,"ftwo");var tri=Get<List<int>>(t,"ftri");
+        w.Write(v.Count);w.Write(tri.Count);for(int i=0;i<v.Count;i++){float[] f={v[i].x,v[i].y,v[i].z,uv[i].x,uv[i].y,a[i].x,a[i].y,a[i].z,a[i].w,b[i].x,b[i].y,b[i].z,b[i].w};foreach(var x in f){if(float.IsNaN(x)||float.IsInfinity(x))bad++;w.Write(x);}}foreach(int i in tri)w.Write((ushort)i);
         t.GetMethod("Clear",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,null);
     }
     // The heals of Celestia: left the one of every third attack, right the one of Return to Light on somebody who stands; with 'call' left her call and right the way of the one who comes back.
@@ -51,18 +51,18 @@ public static class Look
             HolyArt.Clear();HolyArt.Barrier(head,3,t,share>0?9:0,share,struck);Holy(w);HolyArt.Clear();HolyArt.Barrier(head,9,t,3.4f-t,1,t<1?0:Mathf.Exp(-7*(t-1)));Holy(w);struck*=Mathf.Exp(-7f/fps);}
         if(bad>0)Console.WriteLine($"WRONG: {bad} values are no numbers");
     }
-    // Hit marks on six bodies: a light and a stopping blow without stacks, a strong and a heavy one, a light one of an enemy, a holy one. Left as on main, right as now.
+    // Hit marks on six bodies: a light and a stopping blow without stacks, a strong one, a heavy and a light one of an enemy, a holy one. Left as on main, right as now.
     static void Marks_(string file)
     {
         const int fps=30,frames=16;using var w=new BinaryWriter(File.Create(file));w.Write(frames);w.Write(fps);var view=FollowCam.View;Vector3 right=view*Vector3.right,up=view*Vector3.up,near=FollowCam.Near;
-        var set=new (float old,float now,float life,float form,float look,float size)[]{(.36f*.70f,.42f*.84f,.30f,0,0,0),(.39f*.70f,.44f*.84f,.34f,1,0,1),(.48f,.48f,.46f,3,0,2),(.50f,.50f,.52f,4,0,3),(.36f,.42f,.30f,0,1,0),(.39f,.44f,.34f,0,2,1)};
+        var set=new (float old,float now,float life,float form,float look,float size)[]{(.36f*.70f,.42f*.84f,.30f,0,0,0),(.39f*.70f,.44f*.84f,.34f,1,0,1),(.48f,.48f,.46f,3,0,2),(.50f,.50f,.52f,4,5,3),(.36f,.42f,.30f,0,5,0),(.39f,.44f,.34f,0,2,1)};
         for(int i=0;i<frames;i++)for(int k=0;k<2;k++)
         {
             w.Write(set.Length*8);w.Write(set.Length*12);float t=(i+.5f)/fps;
             for(int half=0;half<2;half++)for(int n=0;n<set.Length;n++)
             {
                 var s=set[n];float age=t/s.life,wide=age>=1?0:k==0?s.old:s.now;var at=new Vector3(-2+.8f*n-.2f,.75f,0)+near*(half==1?.5f:-.3f)+right*(.10f*wide*age);
-                for(int c=0;c<4;c++){float x=c<2?-.70f:1.45f,y=c is 0 or 3?-1:1;var p=at+(right*x+up*y)*wide;foreach(var f in new[]{p.x,p.y,p.z,x,y,0,s.form,half,Math.Min(age,1),3.7f+n*5.3f,s.look,s.size,0})w.Write(f);}
+                for(int c=0;c<4;c++){float x=c<2?-.70f:1.45f,y=c is 0 or 3?-1:1;var p=at+(right*x+up*y)*wide;foreach(var f in new[]{p.x,p.y,p.z,x,y,0,s.form,half,Math.Min(age,1),3.7f+n*5.3f,k==0&&s.look==5?1:s.look,s.size,0})w.Write(f);}
             }
             for(int q=0;q<set.Length*2;q++)foreach(int c in new[]{0,1,2,0,2,3})w.Write((ushort)(q*4+c));
         }

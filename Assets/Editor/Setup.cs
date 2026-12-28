@@ -101,6 +101,25 @@ public static class Setup
         finally { Vrm.Of = null; if (go) UnityEngine.Object.DestroyImmediate(go); }
     }
 
+    /// <summary>The bodies of the Unquiet from Assets/Unquiet (design lead, Design/unquiet/UNQUIET.md), with the moves of the fight that is built already. The game finds each by its name (Arena.Body); while one is missing, that enemy keeps the dark body.</summary>
+    [MenuItem("Game/Build the Unquiet")]
+    public static void Unquiet()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop the game first"); if (!Directory.Exists("Assets/Unquiet")) { Debug.Log("Assets/Unquiet is not there yet"); return; }
+        AssetDatabase.Refresh(); Directory.CreateDirectory(Out + "/Resources");
+        foreach (var home in Directory.GetDirectories("Assets/Unquiet").Select(p => p.Replace('\\', '/')).Where(p => File.Exists(p + "/Hero.fbx")))
+        {
+            string kind = Path.GetFileName(home), folder = Out + "/Unquiet/" + kind; Directory.CreateDirectory(folder); GameObject go = null;
+            try
+            {
+                Vrm.Of = home; var body = Vrm.Load(folder); Chibi.SizesForBorrowed(); body = Chibi.Make(body, folder);
+                go = Body(body, "Unquiet " + kind, true, AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(Out + "/Fight.controller")); var foe = go.AddComponent<Foe>(); foe.set = AssetDatabase.LoadAssetAtPath<MoveSet>(Out + "/Moves.asset"); foe.maxHealth = 110; foe.kind = kind; go.SetActive(false);
+                PrefabUtility.SaveAsPrefabAsset(go, Out + "/Resources/Unquiet " + kind + ".prefab"); AssetDatabase.SaveAssets(); Debug.Log("Unquiet " + kind + " is ready");
+            }
+            finally { Vrm.Of = null; if (go) UnityEngine.Object.DestroyImmediate(go); }
+        }
+    }
+
     /// <summary>For the command line: builds the fight and a Windows program to try it.</summary>
     public static void BuildAndPack()
     {

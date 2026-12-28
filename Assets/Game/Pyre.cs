@@ -10,7 +10,7 @@ public class Pyre : MonoBehaviour
     struct Puff { public Vector3 at, rise; public float size, life, age, push, own; }
     struct Ball { public Vector3 at, way; public float size, life, age, own; }          // a curling puff of fire that flies out of a burst
     const int OfFlame = 0, OfStrip = 1, OfGlow = 2, OfSmoke = 3, OfEmber = 4;          // the kinds of Blaze.shader
-    static readonly List<Vector3> v = new(), fv = new(); static readonly List<Vector2> uv = new(), deep = new(), fuv = new(), ftwo = new(); static readonly List<Vector4> fone = new(); static readonly List<int> tri = new(), ftri = new();
+    static readonly List<Vector3> v = new(), fv = new(); static readonly List<Vector2> uv = new(), deep = new(), fuv = new(); static readonly List<Vector4> fone = new(), ftwo = new(); static readonly List<int> tri = new(), ftri = new();
     static readonly List<Puff> puffs = new(48); static readonly List<Ball> balls = new(48); static Pyre one; Mesh mesh, live; Material skin, fire;
     const int Most = 40, MostFlames = 2000;          // puffs at once; squares of fire at once
 
@@ -50,7 +50,16 @@ public class Pyre : MonoBehaviour
 
     static bool Room => Wake() && fv.Count < MostFlames * 4;
 
-    static void Point(Vector3 at, float x, float y, float push, int kind, float seed, float rate, float power, float hollow) { fv.Add(at); fuv.Add(new Vector2(x, y)); fone.Add(new Vector4(push, kind, seed, rate)); ftwo.Add(new Vector2(power, hollow)); }
+    static Vector3 face, faceRight, faceUp; static float faceSize;
+    /// <summary>All fire asked for from now on burns away before this head, so that nobody's face is hidden by flames (28 December 2026). reach: half the size of the head, metres. Without a place: no head any more. Who sets it takes it back.</summary>
+    public static void Face(Vector3 at, float reach) { face = at; faceSize = reach; faceRight = Right / reach; faceUp = Up / reach; }
+    public static void Face() => faceSize = 0;
+
+    // The last two numbers: how far beside and above that head the point lies in the picture, counted in heads.
+    static void Point(Vector3 at, float x, float y, float push, int kind, float seed, float rate, float power, float hollow)
+    {
+        fv.Add(at); fuv.Add(new Vector2(x, y)); fone.Add(new Vector4(push, kind, seed, rate)); var off = at - face; ftwo.Add(faceSize > 0 ? new Vector4(power, hollow, Vector3.Dot(off, faceRight), Vector3.Dot(off, faceUp)) : new Vector4(power, hollow, 9, 9));
+    }
 
     /// <summary>One square from its root to its tip, side to both sides of that line.</summary>
     static void Square(int kind, Vector3 root, Vector3 tip, Vector3 side, float seed, float rate, float power, float hollow, float push)
@@ -173,6 +182,6 @@ public class Pyre : MonoBehaviour
         Step(Time.deltaTime); Burning = (v.Count + fv.Count) / 4;
         if (skin && tri.Count > 0) { mesh.Clear(); mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetUVs(1, deep); mesh.SetTriangles(tri, 0); mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f); Graphics.DrawMesh(mesh, Matrix4x4.identity, skin, 0, null, 0, null, false, false); }
         if (fire && ftri.Count > 0) { live.Clear(); live.SetVertices(fv); live.SetUVs(0, fuv); live.SetUVs(1, fone); live.SetUVs(2, ftwo); live.SetTriangles(ftri, 0); live.bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f); Graphics.DrawMesh(live, Matrix4x4.identity, fire, 0, null, 0, null, false, false); }
-        Clear();
+        Clear(); Face();
     }
 }

@@ -185,6 +185,15 @@ public class Fx : MonoBehaviour
         for (int i = 0; i < count; i++) { float s = (i + Random.Range(-.3f, .3f)) * 2 / Mathf.Max(1, count - 1) - 1; var d = (away + over * (s * .8f)).normalized; Blaze.Throw(at + d * size * .45f, d * size * Random.Range(.35f, .55f), over * (s * size * .22f), d * .9f + Vector3.up * .25f, size * Random.Range(.09f, .13f), Random.Range(.32f, .46f), cold, .85f, .05f + .03f * i); }
     }
 
+    /// <summary>A fallen enemy falls apart: motes of its own cold light rise from the body, and when its light goes out as the last thing (Toon.shader, Lamp, at LightOut) only a thin wisp of smoke is left, as from a candle. was, now: how far it has dissolved in the last picture and in this one.</summary>
+    public static void Fade(Fighter who, float was, float now)
+    {
+        if (!one || now <= was || !who) return; var tone = new Color(.10f, .95f, .85f);
+        if (Mathf.FloorToInt(now * 9) > Mathf.FloorToInt(was * 9) && now < LightOut) for (int i = 0; i < 2; i++) one.embers.Emit(new ParticleSystem.EmitParams { position = who.Middle + new Vector3(Random.Range(-.30f, .30f), Random.Range(-.10f, .15f), Random.Range(-.20f, .20f)), velocity = Vector3.up * Random.Range(.45f, .95f), startSize = Random.Range(.03f, .06f), startLifetime = Random.Range(.5f, .8f), startColor = tone }, 1);
+        if (was >= LightOut || now < LightOut) return; var body = who.GetComponent<Animator>(); var head = body && body.isHuman ? body.GetBoneTransform(HumanBodyBones.Head) : null; Pyre.Smoke(head ? head.position : who.Middle, Vector3.up * .4f, .15f, .9f, .3f);
+    }
+    const float LightOut = .94f;
+
     /// <summary>A light blow that only makes somebody flinch: a few flakes besides its sign. No flash and no light, because many of them come at once.</summary>
     public static void Graze(Vector3 at, Vector3 away, Color tone, float size = 1)
     {
@@ -255,15 +264,15 @@ public class Fx : MonoBehaviour
     }
     static readonly Color Seal = new(1.30f, .16f, .70f);          // the colour of a heavy attack (Area.shader, Plate), for nothing else
 
-    /// <summary>A heavy attack is broken: the world holds its breath, a star of light, and the plate on the floor (Areas.Shatter) goes up in splinters. foot: under the enemy; reach: of the ring.</summary>
-    public static void Broken(Vector3 foot, float reach = 3)
+    /// <summary>A heavy attack is broken: the world holds its breath, a star of light, and the plate on the floor (Areas.Shatter) goes up in splinters. who: the enemy whose attack it was, the star sits on him and on nobody else; reach: of the ring.</summary>
+    public static void Broken(Fighter who, float reach = 3)
     {
-        if (!one) return; foot.y = .03f; var at = foot + Vector3.up * .8f; Slow(.10f, .16f); FollowCam.Kick(.32f, .20f); one.Light(at, Seal, 1.4f, 3.5f, .7f, 0);
-        Solid(one.flash, Flash, at + FollowCam.Near * 1.2f, FollowCam.View, 2.6f, .24f, Seal, .4f, whole: .8f);
+        if (!one || !who) return; var foot = who.transform.position; foot.y = .03f; var at = who.Middle; Slow(.10f, .16f); FollowCam.Kick(.32f, .20f); one.Light(at, Seal, 1.4f, 3.5f, .7f, 0);
+        Hits.Break(who);
         for (int i = 0; i < 24; i++)
         {
             float w = i * 2.399f, r = reach * Mathf.Sqrt((i + .5f) / 24); var out_ = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w));
-            one.rocks.Emit(new ParticleSystem.EmitParams { position = foot + out_ * r, velocity = out_ * Random.Range(1.6f, 3.2f) + Vector3.up * Random.Range(2.4f, 5), startSize = Random.Range(.07f, .16f), startLifetime = Random.Range(.55f, .95f), startColor = Seal, rotation3D = Random.insideUnitSphere * 360, angularVelocity3D = Random.insideUnitSphere * 700 }, 1);
+            one.embers.Emit(new ParticleSystem.EmitParams { position = foot + out_ * r, velocity = out_ * Random.Range(1.2f, 2.6f) + Vector3.up * Random.Range(1.8f, 4), startSize = Random.Range(.08f, .17f), startLifetime = Random.Range(.55f, .95f), startColor = Seal }, 1);
         }
     }
 
@@ -721,7 +730,7 @@ public class Fx : MonoBehaviour
         at += Crater.Shift(at); Roll(one.dust, at + Vector3.up * .06f, way * .8f + Vector3.up * .25f, count, .10f, new Color(.72f, .64f, .66f), 1.1f);
     }
 
-    class Guard { public Hero who; public bool still, burst, over; public float struck, left, used, worn; public Vector3 met, at; }
+    class Guard { public Hero who; public bool still, burst, over; public float struck, left, used, worn, fit, there; public Vector3 met, at; }
     readonly System.Collections.Generic.List<Guard> guards = new(); Material far_, near_, loose_;
 
     /// <summary>The barrier rises around her as long as the guard is up (or for some seconds): a ball of plates of cooled lava, cut off by the ground, with runes, which catch fire one after the other, flames stand on the edge. It flares where it is hit; at the end its plates fade away calmly.
@@ -738,19 +747,34 @@ public class Fx : MonoBehaviour
     /// <summary>Only for checks: where the dome of this one is drawn.</summary>
     public static bool DomeAt(Hero h, out Vector3 at) { var g = one ? one.guards.FindLast(x => x.who == h) : null; at = g != null ? g.at : default; return g != null; }
 
-    static readonly int HitAt = Shader.PropertyToID("_HitAt"), Turn = Shader.PropertyToID("_Side"), Worn = Shader.PropertyToID("_Wear"), Piece = Shader.PropertyToID("_Part");
+    static readonly int HitAt = Shader.PropertyToID("_HitAt"), Turn = Shader.PropertyToID("_Side"), Worn = Shader.PropertyToID("_Wear"), Near0 = Shader.PropertyToID("_Near0"), Near1 = Shader.PropertyToID("_Near1"), Piece = Shader.PropertyToID("_Part");
     /// <summary>Only for checks: no plate stands out of the ball, so that its outline can be measured.</summary>
     public static bool Smooth;
 
     /// <summary>The barrier is a ball cut off by the ground: its radius and how high its middle is, so that it is 1.65 m high, with room over her head (she is 1.37 m tall there), and on the ground as wide as its mark. Lin's is the same ball made smaller as a whole (Hero.DomeFit), 1.31 m high: room over her crouch, not over her standing. Dome.shader (Cut) and Forge.Plates know the same numbers. Its mark on the floor is as wide as the place it keeps free of enemies (Hero.Rim less half a body).</summary>
     public const float BallWide = 1.20f, BallHigh = .45f, BallMark = 1.10f;
 
-    static readonly float[] even = System.Array.ConvertAll(new float[64], _ => 1f);
+    // The rim: full above, thinner and thinner towards the floor, where it runs on as the fine line round the foot. No blunt end stands before anybody.
+    static readonly float[] even = System.Array.ConvertAll(new float[64], _ => RimFoot), rim = System.Array.ConvertAll(new float[RimPoints], _ => 1f); const int RimPoints = 44; const float RimFoot = .34f; static bool filed;
+    /// <summary>The two domes that cover most of this one on the screen, for Dome.shader: middle and size of theirs in sizes of their own, so that a place v of this dome (1 at its outline) lies in theirs where v * z + xy is shorter than 1.</summary>
+    static Guard drawn; static Vector4 near0, near1;
+    static void Neighbours(Vector3 mid, float r)
+    {
+        near0 = near1 = Vector4.zero; if (drawn == null || one.guards.Count < 2) return;
+        var view = Quaternion.Inverse(FollowCam.View); var eye = Camera.main.transform.position; var me = view * (mid - eye); float best0 = 1, best1 = 1;
+        foreach (var g in one.guards)
+        {
+            if (g == drawn || g.there <= 0) continue; float wide = BallWide * g.fit; var it = view * (g.at + Vector3.up * (BallHigh * g.fit) - eye); float s = r / me.z * it.z / wide; var off = (new Vector2(me.x, me.y) / me.z - new Vector2(it.x, it.y) / it.z) * (it.z / wide); float gap = off.magnitude / (1 + s); if (gap >= 1) continue;
+            var n = new Vector4(off.x, off.y, s, g.there); if (gap < best0) { near1 = near0; best1 = best0; near0 = n; best0 = gap; } else if (gap < best1) { near1 = n; best1 = gap; }
+        }
+    }
+    static bool Under(Vector2 v, Vector4 n) => n.w > .5f && (v * n.z + new Vector2(n.x, n.y)).sqrMagnitude < .9f;
+
     /// <summary>The barrier for one picture. mid: her place on the ground; up: how far it has risen; apart: how far it has broken; struck: 1..0 after a blow at the place met. However the camera looks, its outline is that of a true ball: Dome.shader draws it as if it stood in the middle of the picture, and the burning edge is a circle that faces us, closed below by the front of the circle on the ground. flames: the small ones on the edge; worn: how much of its strength is used up; burst: broken by force.</summary>
     public static void Ball(Vector3 mid, float turn, float own, float up, float apart, float struck, Vector3 met, MaterialPropertyBlock look, bool flames = true, float worn = 0, bool burst = false, float fit = 1)
     {
         if (!one || !one.dome) return; if (!one.far_) { one.far_ = new Material(one.dome) { renderQueue = 2990 }; one.near_ = new Material(one.dome) { renderQueue = 3012 }; one.loose_ = new Material(one.dome) { renderQueue = 3013 }; one.far_.SetFloat(Turn, 1); one.near_.SetFloat(Turn, 2); one.loose_.SetFloat(Turn, 2); one.near_.SetFloat(Piece, 1); one.loose_.SetFloat(Piece, 2); }
-        float r = BallWide * fit * (1 + .05f * struck); var floor = mid; mid += Vector3.up * (r * BallHigh / BallWide); look.SetVector(Age, new Vector4(up, own, apart, struck)); look.SetVector(HitAt, met); look.SetVector(Worn, new Vector4(worn, burst ? 1 : 0, Smooth ? 1 : 0, 0)); var place = Matrix4x4.TRS(mid, Quaternion.Euler(0, turn, 0), Vector3.one * r);
+        float r = BallWide * fit * (1 + .05f * struck); var floor = mid; mid += Vector3.up * (r * BallHigh / BallWide); look.SetVector(Age, new Vector4(up, own, apart, struck)); look.SetVector(HitAt, met); look.SetVector(Worn, new Vector4(worn, burst ? 1 : 0, Smooth ? 1 : 0, 0)); Neighbours(mid, r); look.SetVector(Near0, near0); look.SetVector(Near1, near1); var place = Matrix4x4.TRS(mid, Quaternion.Euler(0, turn, 0), Vector3.one * r);
         Graphics.DrawMesh(one.plates, place, one.far_, 0, null, 0, look, false, false); Graphics.DrawMesh(one.plates, place, one.near_, 0, null, 0, look, false, false); if (!Smooth) Graphics.DrawMesh(one.plates, place, one.loose_, 0, null, 0, look, false, false);
         // The burning edge closes the circle from the first moment on.
         float lit = Mathf.InverseLerp(0, .25f, up) * Mathf.InverseLerp(burst ? .10f : .35f, 0, apart), burn = Mathf.InverseLerp(.45f, 1, up) * (1 - apart) * (.62f + .38f * struck) * (1 - .45f * worn); var view = FollowCam.View; Vector3 right = view * Vector3.right, top = view * Vector3.up;
@@ -760,12 +784,14 @@ public class Fx : MonoBehaviour
         Vector3 Base(float w, float by, float up_) { var p = floor + new Vector3(Mathf.Cos(w) * by, up_, Mathf.Sin(w) * by); float z = Vector3.Dot(p - mid, ahead); var off = p - eye; off -= ahead * Vector3.Dot(off, ahead); p += off * (z / deep); if (p.y < .03f) p = eye + (p - eye) * ((.03f - eye.y) / (p.y - eye.y)); return p; }
         // Where the outline of the ball meets the ground, as an angle on the outline and on the ground circle.
         float cut = BallHigh / BallWide, low = cut / top.y, foot = Mathf.Sqrt(1 - cut * cut), meet = Mathf.Asin(Mathf.Min(1, low)), meets = Mathf.Acos(Mathf.Min(1, Mathf.Cos(meet) / foot));
-        if (lit > .02f) { const int n = 44; for (int half = 0; half < 2; half++) { for (int k = 0; k < n; k++) { float u = k / (n - 1f); P(k, half == 0 ? Rim(Mathf.Lerp(-meet, Mathf.PI + meet, u), r * .985f) : Base(Mathf.Lerp(Mathf.PI + meets, Mathf.PI * 2 - meets, u), r * foot * .985f, .03f)); } Blaze.Strip(n, (.020f + .010f * struck) * Mathf.Lerp(.6f, 1, lit), .12f, .12f, 1, own + half * 7, apart, widths: even); } }
+        if (!filed) { filed = true; for (int k = 0; k < RimPoints; k++) { float u = Mathf.Abs(k / (RimPoints - 1f) * 2 - 1); rim[k] = Mathf.Lerp(1, RimFoot, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.45f, 1, u))); } }
+        if (lit > .02f) { const int n = RimPoints; for (int half = 0; half < 2; half++) { for (int k = 0; k < n; k++) { float u = k / (n - 1f); P(k, half == 0 ? Rim(Mathf.Lerp(-meet, Mathf.PI + meet, u), r * .985f) : Base(Mathf.Lerp(Mathf.PI + meets, Mathf.PI * 2 - meets, u), r * foot * .985f, .03f)); } Blaze.Strip(n, (.026f + .010f * struck) * Mathf.Lerp(.6f, 1, lit), .12f, .12f, 1, own + half * 7, apart, widths: half == 0 ? rim : even); } }
         // Flames stand on the upper edge as we see it and lean along it towards the top, so that the circle stays a circle.
         if (flames && burn > .05f)
             for (int i = 0; i < 15; i++)
             {
-                float w = Mathf.Lerp(.02f, .98f, i / 14f) * Mathf.PI, lean = Mathf.Cos(w), tall = (.20f + .16f * Mathf.PerlinNoise(own + i * 1.7f, Time.time * 3.2f)) * burn, sway = Mathf.Sin(Time.time * 8 + i * 2.1f) * .05f;
+                float w = Mathf.Lerp(.02f, .98f, i / 14f) * Mathf.PI; var on = new Vector2(Mathf.Cos(w), Mathf.Sin(w)); if (Under(on, near0) || Under(on, near1)) continue;          // no flames of this rim before another dome
+                float lean = Mathf.Cos(w), tall = (.20f + .16f * Mathf.PerlinNoise(own + i * 1.7f, Time.time * 3.2f)) * burn, sway = Mathf.Sin(Time.time * 8 + i * 2.1f) * .05f;
                 for (int k = 0; k < 6; k++) { float q = k / 5f; P(k, Rim(w + (lean * .9f * q + sway * q * q) * tall / r, r * .97f + tall * .42f * (q - .12f))); } Thrust.Tongue(6, .105f * (.6f + .4f * burn), i % 3 == 0 ? .90f : i % 3 == 1 ? .66f : .48f, own + i * 3, apart);
             }
     }
@@ -802,7 +828,7 @@ public class Fx : MonoBehaviour
             else if (g.burst && apart == 0) { apart = .001f; BurstPlates(at, own, fit); }
             else { if (apart == 0) Flakes(at + Vector3.up * .7f, Vector3.up * .5f, Color.red, loud ? 8 : 4, .8f); apart = Mathf.MoveTowards(apart, 1, dt * (g.burst ? 2.9f : 2.6f)); }
             g.worn = Mathf.MoveTowards(g.worn, g.used, dt * .9f); g.struck = Mathf.MoveTowards(g.struck, 0, dt * 2.6f); if (h && apart == 0 && !(g.still && !h.Firm)) stand = h.transform.position; g.at = stand; at = stand + (h && (h.transform.position - stand).sqrMagnitude < .01f ? h.Shift : Crater.Shift(stand)); turn += (10 + 90 * g.struck) * dt * side;
-            Marks.Dome(circle, stand, BallMark * fit, up, apart, g.struck, g.met - at + stand); Ball(at, turn, own, up, apart, g.struck, g.met, look, true, g.worn, g.burst, fit);
+            g.fit = fit; g.there = up * (1 - Mathf.Clamp01(apart * 4)); Marks.Dome(circle, stand, BallMark * fit, up, apart, g.struck, g.met - at + stand); drawn = g; Ball(at, turn, own, up, apart, g.struck, g.met, look, true, g.worn, g.burst, fit); drawn = null;
             if (circle < 0) for (int i = 0; i < 2; i++) { const int n = 40; for (int k = 0; k < n; k++) { float w = turn * .02f + i * Mathf.PI + k / (n - 1f) * 3.4f; P(k, at + new Vector3(Mathf.Cos(w) * BallMark * fit, .05f, Mathf.Sin(w) * BallMark * fit)); } Blaze.Strip(n, .055f, 0, .7f, .9f, own + 50 + i, Mathf.Max(1 - up, apart)); }       // a burning ring on the floor, where the painted circle is missing
             if (loud && (next -= dt) < 0 && apart == 0) { next = .10f; Flakes(at + Vector3.up * .7f, Vector3.up * .5f, Color.red, 1, .7f); }
             if (held && (reek -= dt) < 0) { reek = .34f; Pyre.Smoke(at + FollowCam.View * new Vector3(Random.Range(-.8f, .8f), 0, 0) * fit + Vector3.up * (1.5f * fit), Vector3.up * .45f, Random.Range(.38f, .52f) * fit, 1.1f, .2f); }
@@ -869,7 +895,7 @@ public class Fx : MonoBehaviour
             var mid = who.Drawn + Vector3.up * .3f; var out_ = (at - mid).normalized; if (out_.y < .1f) out_.y = .35f; out_.Normalize(); at = mid + Vector3.Scale(out_, new Vector3(1.10f, 1.2f, 1.10f) * who.DomeFit); g.struck = 1; g.met = at;
             Ring(at, .12f, .75f, .30f, .045f, out_); Ring(at - out_ * .25f, .3f, 1.05f, .42f, .035f, out_, -out_ * .5f);
         }
-        Hits.Guard(at, -away, cold); at += FollowCam.Near * .3f; Loose(at, cold ? away : -away, perfect ? 5 : 3, perfect ? .46f : .34f, cold);
+        Hits.Guard(at, -away, cold, !who); if (cold && who) return; at += FollowCam.Near * .3f; Loose(at, cold ? away : -away, perfect ? 5 : 3, perfect ? .46f : .34f, cold);          // no cold flames for a hero: that colour belongs to the enemies
     }
 
     /// <summary>The game stands still behind a menu.</summary>
