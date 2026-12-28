@@ -790,9 +790,9 @@ public class Fx : MonoBehaviour
         if (flames && burn > .05f)
             for (int i = 0; i < 15; i++)
             {
-                float w = Mathf.Lerp(.02f, .98f, i / 14f) * Mathf.PI; var on = new Vector2(Mathf.Cos(w), Mathf.Sin(w)); if (Under(on, near0) || Under(on, near1)) continue;          // no flames of this rim before another dome
-                float lean = Mathf.Cos(w), tall = (.20f + .16f * Mathf.PerlinNoise(own + i * 1.7f, Time.time * 3.2f)) * burn, sway = Mathf.Sin(Time.time * 8 + i * 2.1f) * .05f;
-                for (int k = 0; k < 6; k++) { float q = k / 5f; P(k, Rim(w + (lean * .9f * q + sway * q * q) * tall / r, r * .97f + tall * .42f * (q - .12f))); } Thrust.Tongue(6, .105f * (.6f + .4f * burn), i % 3 == 0 ? .90f : i % 3 == 1 ? .66f : .48f, own + i * 3, apart);
+                float odd = Mathf.Repeat(i * .618f + own, 1), w = Mathf.Lerp(.02f, .98f, (i + (odd - .5f) * .85f * (i % 14 == 0 ? 0 : 1)) / 14f) * Mathf.PI; var on = new Vector2(Mathf.Cos(w), Mathf.Sin(w)); if (Under(on, near0) || Under(on, near1)) continue;          // no flames of this rim before another dome
+                float lean = Mathf.Cos(w), tall = (.11f + .30f * odd * odd + .15f * Mathf.PerlinNoise(own + i * 1.7f, Time.time * 3.2f)) * burn, sway = Mathf.Sin(Time.time * 8 + i * 2.1f) * .05f;
+                for (int k = 0; k < 6; k++) { float q = k / 5f; P(k, Rim(w + (lean * .9f * q + sway * q * q) * tall / r, r * .97f + tall * .42f * (q - .12f))); } Thrust.Tongue(6, (.075f + .055f * odd) * (.6f + .4f * burn), i % 3 == 0 ? .90f : i % 3 == 1 ? .66f : .48f, own + i * 3, apart);
             }
     }
 
@@ -810,7 +810,7 @@ public class Fx : MonoBehaviour
     {
         const float life = .56f; at.y = 0; at += Crater.Shift(at); float own = Random.Range(0, 50f), size = .55f * fit;
         // The clean ring ends where the damage ends; the tongues on it lean only a little, so none reaches past it.
-        for (float t = 0; t < life; t += Time.deltaTime) { Thrust.Crown(at, reach - .06f * size, size, t / life, own, 16, BallMark * .75f * fit, .2f); yield return null; }
+        for (float t = 0; t < life; t += Time.deltaTime) { Thrust.Crown(at, reach - .06f * size, size, t / life, own, 16, BallMark * .75f * fit, .2f, ring: false); yield return null; }
         for (int i = 0; i < 5; i++) { float w = i * 1.257f + own; Marks.Put(Marks.Kind.Scorch, at + new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)) * (reach * .8f), .36f * fit); }
     }
 

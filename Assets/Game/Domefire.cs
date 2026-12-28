@@ -47,7 +47,8 @@ public class Domefire : MonoBehaviour
     /// <summary>The dome is gone: smoke goes up all round.</summary>
     static void Rise(Ring r)
     {
-        int n = r.full ? 6 : 4; for (int i = 0; i < n; i++) { float w = (i + Random.Range(-.3f, .3f)) * Mathf.PI * 2 / n; Pyre.Smoke(r.at + new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)) * (r.size * .85f) + Vector3.up * .25f, Vector3.up * Random.Range(.45f, .75f), Random.Range(.50f, .72f) * r.size, Random.Range(1.3f, 1.9f), .1f); }
+        // Few large puffs that overlap to one cloud, behind her and at both sides: many small ones look like stones.
+        int n = r.full ? 4 : 3; for (int i = 0; i < n; i++) { float w = Mathf.PI * ((i + .5f + Random.Range(-.15f, .15f)) / n); Pyre.Smoke(r.at + new Vector3(Mathf.Cos(w) * r.size * .62f, .30f + .16f * (i % 2), Mathf.Sin(w) * r.size * .55f), Vector3.up * Random.Range(.40f, .60f), Random.Range(.92f, 1.08f) * r.size, Random.Range(1.5f, 2f), .1f); }
     }
 
     static void Lay(Ring r)
@@ -69,11 +70,11 @@ public class Domefire : MonoBehaviour
             Pyre.Embers(r.at + Vector3.up * .05f, .075f, r.own, r.full ? 6 : 3, 2 * r.size, Vector3.zero, -.1f, flames);
         }
         if (r.gone > 0) return;
-        for (int i = 0, n = r.full ? 3 : 2; i < n; i++)
+        for (int i = 0, n = 2; i < n; i++)
         {
             // At both sides and behind, never before her.
             float go = time * .62f + r.own + i / (float)n, turn = Mathf.Floor(go), f = go - turn, w = Mathf.PI * (.02f + .96f * (i + Chance(turn + i * 7.3f)) / n);
-            Pyre.Fume(r.at + new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)) * (r.size * (1.05f + .12f * f)) + Vector3.up * (.22f + .95f * f), r.size * (.34f + .30f * f), r.size * (.48f + .42f * f), r.own + i * 9.1f + turn % 53, 1.35f * Mathf.Min(1, f * 5) * (1 - f) * r.up, .1f);
+            Pyre.Fume(r.at + new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)) * (r.size * (1.05f + .12f * f)) + Vector3.up * (.22f + .95f * f), r.size * (.52f + .40f * f), r.size * (.66f + .50f * f), r.own + i * 9.1f + turn % 53, 1.35f * Mathf.Min(1, f * 5) * (1 - f) * r.up, .1f);
         }
     }
 
