@@ -8,7 +8,7 @@ Other names offered: Lilie, Lilura, Lilith, Liriope.
 
 ## Lin and Celestia
 
-Owner, 28 December 2026: "Recommend other name for other 2". **Proposals. Nothing is renamed until the owner picks.** Our pick: keep both.
+Owner, 28 December 2026: "Recommend other name for other 2". **Decided by the owner, 28 December 2026: "Keep current name".** Lin and Celestia stay. No more naming work. The tables below are the proposals that were offered.
 
 ### Lin
 

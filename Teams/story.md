@@ -16,7 +16,7 @@ Area: world, story, names and lore. Owner, 28 December 2026: "Ah i think we need
 | Task | State | Next step |
 | --- | --- | --- |
 | 1. Names for the new hero | **done: Lielle** | none |
-| 3. Names for Lin and Celestia (owner: "Recommend other name for other 2") | proposed in `NAMES.md`, our pick: keep both | owner picks; rename nothing before |
+| 3. Names for Lin and Celestia (owner: "Recommend other name for other 2") | **done:** both keep their names (owner: "Keep current name") | none |
 | 2. `Design/story/WORLD.md`: world and three lores | proposed; owner is thinking ("World build u study for now"), nothing into the game | go on studying: `Design/story/STUDY.md` |
 
 Reading notes: `Design/story/SOURCES.md`.
