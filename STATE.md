@@ -4,7 +4,7 @@ Written by the main session only, kept true all the time. Last change: 28 Decemb
 
 ## Next step
 
-**First, for the main session in the Claude app** (owner, 28 December: "what i want is the child session heirachy under claude main ... Just like what the project setting tell us"): name yourself "Hero Gacha · Main session" and start the four leads (design, fight, interface, release) as child sessions under you, standing by. The owner asked for all four at once, so "Starting sessions", point 1, does not limit this. Write their ids into "Teams". The Orca sessions listed there are retired: the Orca main could not make child sessions in the Claude app. The old "Saga · Path to Origin" may still be open: the owner wants it and its children closed.
+**Session set-up, 28 December** (owner: "what i want is the child session heirachy under claude main"): the hierarchy works only when a session in the Claude app starts its leads itself. Relaying orders from an Orca session did not work well (owner: "okay this not working. i close those 2"). No lead is at work; the ids under "Teams" are retired. Do not start all four on your own: follow "Starting sessions".
 
 **Stand by** (owner, 28 December 05:30: stop at 06:00, log, publish the APK, wait for further instruction). Start no work until the owner says.
 
