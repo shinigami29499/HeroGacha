@@ -69,17 +69,17 @@ def stages(chosen=True):
 def before():
     """The team before the fight: who goes, and where they stand."""
     s = ground() + top('Stage 1-3', money_kinds=())
-    # the field as the team screen shows it: four lanes, the enemy to the right
-    for i, (label, who) in enumerate((('Back', 'celestia'), ('Middle', None), ('Front', 'lielle'), ('Lead', 'lin'))):
-        x = 60 + i * 360
-        s += plate(x, 170, 340, 560, 'rgba(255,255,255,.9)', 22)
-        s += text(x, 188, 340, 40, standin(label), 28, LEAD, 'center')
-        if who:
-            s += face(x + 50, 250, 240, who, 20, ELEMENT[who][1])
-            s += text(x, 512, 340, 54, NAME[who], 44, INK, 'center') + sign(x + 118, 580, 40, CLASS[who], INK) + sign(x + 180, 580, 40, ELEMENT[who][0], ELEMENT[who][1])
-            s += bar(x + 70, 646, 200, 12, {'lin': .8, 'celestia': .6, 'lielle': .7}[who]) + text(x, 668, 340, 34, standin('Lv. ' + {'lin': '12', 'celestia': '9', 'lielle': '1'}[who]), 26, FIRE, 'center')
-        else:
-            s += box(x + 50, 250, 240, 240, f'border:4px dashed {HAIR};{cut(20)}') + sign(x + 130, 330, 80, 'plus', HAIR)
+    # the field as the game has it: three columns, the enemy to the right; five places in all
+    lanes = (('Back', 'ranged, support', ('celestia',)), ('Middle', 'everybody', ('lielle', 'lin')), ('Front', 'melee', ('lin', 'lin')))
+    for i, (label, whom, who_) in enumerate(lanes):
+        x = 60 + i * 488
+        s += plate(x, 170, 468, 560, 'rgba(255,255,255,.9)', 22)
+        s += text(x, 188, 468, 44, label, 34, INK, 'center') + text(x, 232, 468, 32, whom, 24, LEAD, 'center', 'm')
+        for j, who in enumerate(who_):
+            y = 290 + j * 210
+            s += plate(x + 24, y, 420, 190, WHITE, 16, True) + face(x + 40, y + 15, 160, who, 14, ELEMENT[who][1])
+            s += text(x + 224, y + 24, 210, 46, NAME[who], 38) + sign(x + 224, y + 84, 40, CLASS[who], INK) + sign(x + 278, y + 84, 40, ELEMENT[who][0], ELEMENT[who][1])
+            s += text(x + 224, y + 132, 210, 34, standin('Lv. ' + {'lin': '12', 'celestia': '9', 'lielle': '1'}[who]), 28, FIRE)
     s += text(1520, 170, 200, 40, 'Enemy', 30, EMBER) + sign(1520, 220, 88, 'skull', EMBER)
     # heroes to choose from
     s += text(60, 760, 400, 44, 'Your heroes', 32)
@@ -91,7 +91,7 @@ def before():
     # what the stage asks, and the way in
     s += plate(1720, 170, 560, 560, WHITE, 22) + text(1756, 196, 480, 44, 'Team power', 30, LEAD) + text(1756, 240, 480, 90, standin('2,480'), 80)
     s += text(1756, 340, 480, 40, standin('Stage asks 2,200'), 28, GOOD)
-    s += box(1756, 404, 488, 2, f'background:{HAIR}') + para(1756, 426, 488, 'Healers stand at the back. A hero you have not raised is marked.', 30, LEAD)
+    s += box(1756, 404, 488, 2, f'background:{HAIR}') + para(1756, 426, 488, 'Drag a hero to a column. Melee heroes stand in front or in the middle, ranged and support in the middle or at the back.', 30, LEAD)
     s += button(1720, 760, 560, 100, 'Auto place', False, 36, 'again')
     s += button(1720, 884, 560, 150, 'Start', True, 66, 'play')
     s += footnote()
@@ -137,12 +137,12 @@ def result(win=True):
     s += text(0, 156, W, 150, 'Victory' if win else 'Defeated', 110, WHITE, 'center')
     if win: s += stars(1050, 60, 3, s=72, gap=14)
     else: s += text(0, 66, W, 60, standin('Stage 1-3') + '&ensp;·&ensp;Wave 2/3', 34, '#c9ced6', 'center', 'm')
-    for i, who in enumerate(('lin', 'celestia', 'lielle')):
-        x = 700 + i * 320
-        s += plate(x, 356, 300, 400, WHITE, 20) + face(x + 30, 380, 240, who, 16, ELEMENT[who][1])
-        s += text(x, 636, 300, 40, NAME[who], 34, INK, 'center')
-        if win: s += bar(x + 40, 690, 220, 12, .7 - i * .15) + text(x, 708, 300, 34, standin('+120 exp'), 26, GOOD, 'center')
-        else: s += text(x, 690, 300, 40, standin('Lv. ' + ('12', '9', '1')[i]), 28, LEAD, 'center')
+    for i, who in enumerate(('lin', 'lin', 'lin', 'lielle', 'celestia')):
+        x = 410 + i * 310
+        s += plate(x, 356, 280, 400, WHITE, 20) + face(x + 20, 376, 240, who, 16, ELEMENT[who][1])
+        s += text(x, 632, 280, 40, NAME[who], 34, INK, 'center')
+        if win: s += bar(x + 30, 688, 220, 12, (.7, .55, .4, .3, .8)[i]) + text(x, 708, 280, 34, standin('+120 exp'), 26, GOOD, 'center')
+        else: s += text(x, 690, 280, 40, standin('Lv. ' + {'lin': '12', 'celestia': '9', 'lielle': '1'}[who]), 28, LEAD, 'center')
     if win:
         s += text(0, 784, W, 40, 'Reward', 30, '#c9ced6', 'center')
         for i, (g, c, n) in enumerate((('coin', '#d99a12', '800'), ('gem', '#8a5cd8', '20'), ('book', '#2f9e5b', '2'))):
