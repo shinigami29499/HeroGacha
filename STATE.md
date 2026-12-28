@@ -18,13 +18,13 @@ Written by the main session only (the coordinator). Last change: 29 December 202
 | Fight | hands motion over | stacks, Lielle stands longer, rules of Evamor |
 | Motion (new) | takes over; Celestia's staff and sleeves | Lielle's moves, Evamor's plan |
 | VFX | Lin's round fire with smoke, no points | Unity turn for 1.25, Fire Dome as a shell of fire (built, `ce90f9cd`, not seen), slashes |
-| Design (cards and drawings) | three versions of Lin's card (the owner is waiting) | Celestia's clip in Flow, Evamor's sheet, Celestia's grip, skill pictures (Celestia first) |
+| Design (cards and drawings) | Lin's card B, finished | Celestia's clip in Flow, Evamor's sheet, Celestia's hand if still needed, skill pictures (Celestia, then Lin) |
 | Model (new) | takes over; Lielle's body | heads from the side, Evamor's two bodies after the sheet |
 | Interface | 1.24 in Unity | numbers and bars for 1.25, the new look |
 | UI writer, Story | idle, all delivered | texts of Evamor's skills; whatever changes |
 | Release | waits for 1.24 | build, ship, clean-up test |
 
-**Waits for the owner's eye:** Lin's three cards, Evamor's sheet, Celestia's fight film, before and after of the new look. **Only the owner can do:** try a version on the phone.
+**Waits for the owner's eye:** Celestia's clip (to be saved from Flow), Evamor's sheet, Celestia's fight film, before and after of the new look. **Only the owner can do:** try a version on the phone.
 
 ## The big push (28 December, 23:15), older than "Now"
 
@@ -84,7 +84,7 @@ The owner is away, wants the whole game far better (speed, gameplay, mechanics, 
 
 **Moving cards in the game, 01:16:** Celestia (4 s) and Lielle (2 s) are in `claude/interface-look`, compiled, not run in Unity or on a phone. Lin's is stopped (owner, 29 December: "stop the animation for lin. I think lin art card can be better"). **Celestia's is made again in Flow** (owner, 02:15: "use flow. fix what I asked"): 4 seconds, drifting holy beams, soft small light at the lily; at most 3 tries of 12 credits, 228 left before, floor 100. The owner saves the file; until then the loop painted in code stays.
 
-**Lin's card gets better** (same message). Beside the other two, red hair is lost on the red ground, the fire is equally bright everywhere, the dragon melts into it, there is little light and shade, and a second braid runs behind her. Design lead draws three versions in a clean Flow project, 0 credits: A today's pose, B the dragon as a ring round her, C a quiet standing moment. Face, clothes and burning fists stay. The owner picks; until then today's card stays in the game. No more clips of Lin before that.
+**Lin's card gets better** (same message). Beside the other two, red hair is lost on the red ground, the fire is equally bright everywhere, the dragon melts into it, there is little light and shade, and a second braid runs behind her. Design lead draws three versions in a clean Flow project, 0 credits: A today's pose, B the dragon as a ring round her, C a quiet standing moment. Face, clothes and burning fists stay. The owner picks; until then today's card stays in the game. No more clips of Lin before that. **Picked, 02:22: B** (owner: "yeah pick B"), the dragon as a ring round her. The fire covers her fists a little more, then it goes into 1.25 in place of the old card; her skill pictures are made from it.
 
 **Clean-up, 01:20** (`claude/release-cleanup` 632c12d4): measured by the release lead in the same fight: vertices 1.6 million to 0.79 million, GPU 2.26 to 1.54 ms, memory 2.5-2.6 to 2.2-2.4 GB, frame 8.4 to 8.2 ms, same picture. But the full check gave 269 MissingReference errors in the targeting and a fallen hero whose hips moved 108.9 cm, both only with the clean-up. **Decided: not in 1.24.** It goes into 1.25 when the cause is found and the full check is clean twice. 1.24 goes on without it. **01:25:** the release lead read the cause in `Ranked.Duel` (`Ranked.cs:72`): it throws for ever once a hero holds a foe that was destroyed while alive. The clean-up does not touch that code, so the fault is probably older; not proven yet. The fight lead checks and fixes it in 1.24, whose Unity turn has begun. Whether the hips line has the same cause is open.
 
