@@ -50,9 +50,9 @@ Never commit or throw away what lies uncommitted in the main folder: `Assets/Sce
 
 ## Versions of 28 December
 
-NOW
-
-1.4 to 1.13 are out; what each holds is in its patch notes (`notes.txt`) and the queue below.
+- 1.13 (build 13) with `e485295` (hair in a Burst job; the APK holds `lib_burst_generated.so` for ARM64), in the Drive and on the download route. `main` pushed. Not tried on a phone. Check of the join: `refresh`, one `demo` with 0 errors, one picture looked at.
+- 1.4 to 1.12: what each holds is in its patch notes (`notes.txt`) and the queue below.
+- Window: fight, for the pinch zoom (`1ccd934`). The lock is free, Unity closed.
 
 ## Queue of the Unity window (latest)
 
@@ -61,7 +61,8 @@ NOW
 | done | Fight | `claude/perf-join`: nothing to ship yet (one change costs graphics time, the hair job needs a proof); books again after the mend | yes |
 | done | Interface | `c483263`: passed, 0 `WRONG`, shipped in 1.12 | yes |
 | done | Fight | `8e0a0c1`: window free again, the hair job proof does not hold, no READY, not joined | yes |
-| done | Fight | hair job check: the proof holds; READY `e485295`, being released as 1.13 | yes |
+| done | Fight | hair job check: the proof holds; READY `e485295`, shipped in 1.13 | yes |
+| now | Fight | `1ccd934`: pinch to zoom in the fight, about 6 minutes | no |
 
 ## Known WRONG lines (of the last pushed build, 1.12)
 
