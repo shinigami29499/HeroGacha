@@ -68,7 +68,8 @@ public static class ReactCheck
         for (int k = 0; k <= tried.Length + 1; k++)
         {
             yield return Find(true); if (x is not Hero { job: Job.Warrior } lin) { for (int i = 0; i < 6 && x is not Hero { job: Job.Warrior }; i++) yield return Find(true); lin = x as Hero; }
-            Foe foe = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true, Safe: false, Giant: false, Stunned: false, Downed: false } e && Judged.It(e)) foe = e; if (!lin || lin.job != Job.Warrior || !foe) { bad += $" {k} nobody free"; continue; }
+            Foe foe = null; for (int i = 0; i < 300 && !foe; i++) { foreach (var f in Fighter.All) if (f is Foe { Alive: true, Safe: false, Giant: false, Stunned: false, Downed: false } e && Judged.It(e)) foe = e; if (!foe) { Nurse(); yield return null; } }          // all may lie or be dazed from the case before
+            if (!lin || lin.job != Job.Warrior || !foe) { bad += $" {k} nobody free"; continue; }
             Nurse(); lin.Rear(foe); yield return null; if (!lin.Guarding) { bad += $" {k} no dome"; continue; } var from = Flat(lin.transform.position); foe.Fresh();
             if (k < tried.Length)
             {

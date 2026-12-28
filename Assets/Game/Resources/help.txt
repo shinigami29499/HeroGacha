@@ -106,7 +106,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 - Gold: stronger. Blue: protected.
 - Red, orange, violet: harm.
 - Sword down: [weaken:weaken].
-- Burn: the level, five pieces are [stacks:stacks].
+- Burn: the level and longest time. Five pieces: [stacks:stacks].
 ! Hold the signs on a card to read one.
 
 ## Numbers and words | power
@@ -531,7 +531,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + From: skills
 = 1 level: [n:@flame damage/sec] for [n:@burnlasts s].
 = Every [n:@burnstep] [stacks:stacks] become 1 level.
-= New burn restarts the time.
+= New burn restarts the time of stacks, not of levels.
 = Not lowered by [less:less damage taken].
 - [cleanse:Cleanse].
 ! Keep one enemy under attack to build levels.
@@ -777,7 +777,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 - [immune:Immune] to knockdown: stays standing.
 
 ## Heroes | warrior
-^ place:heroes place:hero place:class place:to
+^ place:heroes place:hero place:class place:to place:herotab place:herotabarea
 + Where: pause menu
 = Every hero, with all numbers and skills.
 - Tap a card for one hero.

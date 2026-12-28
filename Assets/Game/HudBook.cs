@@ -54,7 +54,7 @@ public partial class Hud
 
     void Gallery()
     {
-        string now = ""; foreach (var h in Hero.Team) now += h.Kit.hero + " "; var want = (((RectTransform)pages).rect.size, only, now); if (gallery && hung == want) return; hung = want; Forget("heroes", ref gallery);
+        inStory = false; string now = ""; foreach (var h in Hero.Team) now += h.Kit.hero + " "; var want = (((RectTransform)pages).rect.size, only, now); if (gallery && hung == want) return; hung = want; Forget("heroes", ref gallery);
         var all = Hall("Gallery", out gallery); galleryBack = Header(all, "back", "Heroes", () => Open("pause")); var list = Everybody(); if (list.Count > Few) { Classes(all); if (only is { } o) list.RemoveAll(j => j != o); } else only = null;
         if (list.Count <= Few && only == null) Row(all, list); else Wall(all, list);
     }
@@ -131,8 +131,8 @@ public partial class Hud
     public const float Smallest = 20;                 // no text of a skill is smaller than this, of 1080
     const float CardsY = 262, CardsH = 750, Strip = 96, Between = 18;          // where the cards begin and how far down they reach; the flat card of the class passive below the others; room between two cards
     static readonly Color Deep = new(.071f, .024f, .035f);
-    Job shown = Job.Warrior; (Job, Vector2, float, bool) built; Hint hint; Func<char, bool, float, float> ruler;
-    (Job, Vector2, float, bool) Glass() { var r = ((RectTransform)pages).rect; return (shown, r.size, pages.GetComponent<Canvas>().scaleFactor, Fights(Kit.Of(shown))); }
+    Job shown = Job.Warrior; (Job, Vector2, float, bool, bool) built; Hint hint; Func<char, bool, float, float> ruler;
+    (Job, Vector2, float, bool, bool) Glass() { var r = ((RectTransform)pages).rect; return (shown, r.size, pages.GetComponent<Canvas>().scaleFactor, Fights(Kit.Of(shown)), inStory); }
 
     /// <summary>What a text has got and what it needs. ok: large enough to read, whole, and every mark known.</summary>
     public struct Fitted { public string name, wrong; public float size, high, room; public bool ok; }
@@ -149,7 +149,9 @@ public partial class Hud
         Late("hero", Draw(At(card, 0, 0, W, H), null, new Rect(0, 0, 1, 1), Color.white).Round(16), k, "portrait", () => OldFace(0, W / H)); Flat(At(card, 0, H - 330, W, 330), A(deep, 0)).Foot(A(deep, .93f)).Ramp(0, .8f).Round(16).free = true; Edge(card, 20, e.strip); Flat(At(card, -12, -12, W + 24, H + 24), A(Lead, .55f)).Round(26).Line(1.5f); Flat(At(card, 0, 0, W, H), A(Color.white, .9f)).Round(16).Line(4);
         Word(At(card, 48, H - 142, 300, 84), k.hero, (int)Mathf.Min(82, 82 * 420 / Measure(k.hero, 82)), White, thick: true); Word(At(card, 52, H - 60, 420, 32), e.word + " " + k.Name.ToLowerInvariant(), 27, Gold); if (Fights(k)) { Member(card, 282, H - 58, 26, Gold); Word(At(card, 316, H - 62, 170, 36), "In the team", 25, Gold); }
         for (int i = 0; i < 2; i++) { Flat(At(card, 38, 24 + i * 62, 52, 52), i == 0 ? Ink : e.strip).Cut(10); Sign(At(card, 45, 31 + i * 62, 38, 38), i == 0 ? Names[(int)k.job] : e.sign, i == 0 || e.sign == "burn" ? White : Ink); }
-        Others(all, card, W, H, k);
+        var story = Stories.GetValueOrDefault(k.hero); storyTabs = story != null;
+        int faces = Others(all, card, W, H, k);
+        if (story != null) { float x = Mathf.Max(850, 620 + faces * 98 + 18); StoryTabs(all, x, Mathf.Min(224, (1312 - x) / 2)); if (inStory) { StoryPanel(all, story); return; } }
         // Numbers: seven in one row (owner, 27 December 2026). The name above over the whole width, below it sign and value. Defense is the part of a hit that never arrives.
         string Part(float v) => (v * 100).ToString("0") + "%";
         (string sign, string name, float v, string text)[] list = { ("health", "Health", k.health / 200, k.health.ToString("0")), ("power", "Attack", k.attack / Stats.VeryHighAttack, k.Far ? $"{k.shot:0}" : $"{7 * k.blow:0} - {20 * k.blow:0}"), ("knight", "Defense", (1 - k.soak) / .6f, Part(1 - k.soak)), ("vanish", "Evade", k.evade / .6f, Part(k.evade)), ("guard", "Block", k.block / .6f, Part(k.block)), ("assassin", "Attack speed", 1 / k.interval / 1.8f, (1 / k.interval).ToString("0.0") + "/sec"), ("step", "Movement speed", k.pace / 7, k.pace.ToString("0.0") + " m/sec") };
@@ -233,12 +235,14 @@ public partial class Hud
         }
     }
 
-    /// <summary>The way to the other heroes: the small portraits above, and a push on the large card. No arrows on the card (owner, 27 December 2026).</summary>
-    void Others(RectTransform all, RectTransform card, float W, float H, Kit k)
+    /// <summary>The way to the other heroes: the small portraits above, and a push on the large card. No arrows on the card (owner, 27 December 2026).
+    /// Returns how many portraits stand there; fewer where the page has tabs beside them.</summary>
+    int Others(RectTransform all, RectTransform card, float W, float H, Kit k)
     {
-        var push = Flat(At(card, 0, 0, W, H), Clear); push.raycastTarget = true; push.gameObject.AddComponent<Swipe>().act = Next; var list = Everybody(); if (list.Count < 2) return; int here = Mathf.Max(0, list.FindIndex(j => Kit.Of(j).hero == k.hero));
-        const int Seen = 6; int from = Mathf.Clamp(here - 2, 0, Mathf.Max(0, list.Count - Seen));
+        var push = Flat(At(card, 0, 0, W, H), Clear); push.raycastTarget = true; push.gameObject.AddComponent<Swipe>().act = Next; var list = Everybody(); if (list.Count < 2) return 0; int here = Mathf.Max(0, list.FindIndex(j => Kit.Of(j).hero == k.hero));
+        int Seen = storyTabs ? 3 : 6; int from = Mathf.Clamp(here - 2, 0, Mathf.Max(0, list.Count - Seen));
         for (int i = from; i < Mathf.Min(list.Count, from + Seen); i++) { var job = list[i]; bool on = i == here; var o = Kit.Of(job); var r = At(all, 620 + (i - from) * 98, 18, 86, 86); places["to" + job] = r; Draw(At(r, 0, 0, 86, 86), Portrait(o, 0, 1, .8f), on ? Color.white : new Color(.72f, .72f, .76f)).Round(12); Flat(At(r, 0, 0, 86, 86), on ? Fire : Hair).Round(12).Line(on ? 5 : 2); OnTap(Flat(At(r, -6, -14, 98, 110), Clear), () => { if (job != shown) Turn(job); }); }
+        return Mathf.Min(Seen, list.Count);
     }
 
     float Measure(string text, float size) { float w = 0; foreach (char c in text) w += ruler(c, true, size); return w; }

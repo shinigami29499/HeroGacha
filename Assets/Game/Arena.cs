@@ -83,7 +83,7 @@ public class Arena : MonoBehaviour
     }
 
     static bool Stand() { foreach (var f in Fighter.All) if (f is Foe { Settled: false }) return false; return true; }
-    /// <summary>Somebody already stands before an enemy, because the player led her there: no more waiting.</summary>
+    /// <summary>Somebody already stands before an enemy, because a check led her there: no more waiting.</summary>
     static bool Touching() { foreach (var f in Fighter.All) if (f is Foe && f.Alive) foreach (var h in Hero.Team) if (h.Alive && (h.transform.position - f.transform.position).sqrMagnitude < 4) return true; return false; }
 
     /// <summary>Where the ones who follow later come in: outside the picture, from the side of the enemies. Only if the view stands so far there that no room is left, from the other side.</summary>

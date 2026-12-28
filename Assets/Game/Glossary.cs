@@ -25,7 +25,7 @@ public static class Glossary
         E("down", "Knockdown", "hammer", Event, "Fall to the ground. Unable to act until up again. Giants stay standing."),
         E("pull", "Drag", "again", Event, "Drag to one point."),
         E("cc", "Crowd control", "star", Stun, "[push:Push back], [down:knockdown], [pull:drag], launch, [stun:stun] and [mini:mini stun]."),
-        E("burn", "Burn", "burn", Burn, "Take damage every second for each burn level. Every [n:@burnstep] [stacks:stacks] become 1 level. New burn restarts the time. Each hero's burn counts on its own."),
+        E("burn", "Burn", "burn", Burn, "Take damage every second for each burn level. Every [n:@burnstep] [stacks:stacks] become 1 level. New burn restarts the time of stacks, not of levels. Each hero's burn counts on its own."),
         E("poison", "Poison", "skull", Poison, "Take damage every second."),
         E("weaken", "Weaken", "power", Event, "Deal less damage."),
         E("cleanse", "Cleanse", "bless", Heal, "Remove [burn:burn], [poison:poison], [stun:stun] and [weaken:weaken]."),
