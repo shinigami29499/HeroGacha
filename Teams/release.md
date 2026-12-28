@@ -2,13 +2,11 @@
 
 Held by: orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 (Orca, `HG release lead`, Sonnet 5.6), since 28 December 2026, 07:40, from local_7d82a21d-3bea-4bc0-a823-d90fd629ab12. Branch `claude/release-lead` (from `claude/apk-63ff67` `ce17332`, `main` `ebed795` merged in: `de7c2b0`). Works alone, no workers.
 
-## Now (28 December): 1.5 is out
+## Now (28 December): 1.6 is being shipped
 
-- 1.5 (build 5) built from `55ab947`, in the Drive (`Latest`, `App versions\1.5 (2026-12-28)`) and on the download route (`release.py --check` answers 1.5). `main` pushed (`6ed49d7`). Not tried on a phone. 1.4 went out before it the same morning.
-- In 1.5: the interface's `2e145cd` (help book, new playground list). No second run: its game files are identical to what the interface ran in its turn.
-- Left for the next join: interface `a1cf89e` (`PlayCheck.cs` timing mend, one word in a help tip; not run in Unity).
-- Unity is closed (for the build), the lock is free. The one whose turn it is starts it: `"C:/Program Files/Unity/Hub/Editor/6000.6.7f1/Editor/Unity.exe" -projectPath E:/Project/HeroGacha -logFile E:/Project/HeroGacha/Logs/editor.log`.
-- Next: the fight's turn, when it names its commit.
+- Fight READY `f2c39df` (`msg_2e08b8268b2b`, correction: one game line in `Ranked.cs` ran in the later two runs) is joined with `main` on this branch (`d6939b5`); game files identical to `f2c39df`.
+- Waits for the heavy lock (a Blender worker). Then: main folder ff, `refresh`, `build` (needed: the cuts `jab`, `roundhouse` left `Setup.cs`), one `demo`, push, quit Unity, `release.py`, push, free the lock.
+- Then the interface's turn (`cea48e2`, merge `main` first).
 
 Owner, 28 December, through the main session (`msg_91289e29b52d`): decide obvious things and what you are confident suits their taste, say it in one line in READY. Still theirs: money, sign-ins, downloads and installs, deleting for good, messages to people, a new class, and what they want to see first. Tests stay as they are. 1.4 ships as soon as it passes.
 
@@ -48,7 +46,7 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | done | Interface | `37e294d`: **failed** (help check cannot reach entries below the fold; `playground: back in round 9 of 10`), not joined; books again after the fix | yes |
 | done | Fight | `ed83a10` turn: no exception, films right, no READY (four `aims:` / `locks:` `WRONG` lines, being mended) | yes |
 | done | Interface | `2e145cd`: passed (one `WRONG`, a timing fault of the check), shipped in 1.5 | yes |
-| now | Fight | `claude/fight-lead` (`bbe12dd` seen): `build`, films about 4 minutes, run about 7; waits for the lock (a Blender worker) | no |
+| done | Fight | `f2c39df`: passed, ships as 1.6 | yes |
 | next | Interface | `cea48e2` (holds `66bd2a0`, `a1cf89e`; playground with 48 dp buttons): `touch "buttons and menus,playground"` | no |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
