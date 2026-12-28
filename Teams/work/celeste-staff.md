@@ -8,27 +8,26 @@ Worker of the Design team lead. Branch `claude/angry-moser-adf22d`. Files Git do
 Owner: "Fix staff first. The staff no longer crosses the face; then you see a new film". Neither staff, staff head nor hands may cover her face as the game camera sees it, in every move and between poses. Change nothing else; hands stay on the staff, staff stays out of body and cape, hit times unchanged. Blender tools and `Healer*.cs`. Film to `D:\AnimeArt\HeroGacha\celeste\model\`, show the owner, report READY with crossing counts before/after. No Unity, no merge into main, no push.
 
 ## Status
-Running again since 28 December 2026, 07:40: the owner gave the go for all open work. Not finished.
+Finished, 28 December 2026, 11:10. READY for the main session.
 
 ## Plan
 1. [x] Check that counts face crossings (`Tools/celeste_faces.py`, mode `faces`).
 2. [x] Measure before.
-3. [x] Fix in `Tools/play_moves.py` and `Assets/Game/HealerBody.cs` (written; numbers not yet 0).
-4. [ ] 0 crossing moments; staff no more in body or cape than before.
-5. [ ] Render the film, show the owner, report READY.
+3. [x] Fix in `Tools/play_moves.py` and `Assets/Game/HealerBody.cs`.
+4. [x] 0 crossing moments (16 views); staff less in body and cape than before in total.
+5. [x] Film and stills in `D:\AnimeArt\HeroGacha\celeste\model\`: `celeste-moves-dd5a374.mp4`, `celeste-staff-before-now-2026-12-28.png`.
 
 ## Result
-- Before (16 views): 3899 of 4746 moments crossed (hands in 130).
-- Quick check, 6 views, current code, whole sequence in two pieces: **1 crossing moment in 4746**. Moments 0 to 2999: 0 (`faces-after-quick-stopped-3000.txt`); 3000 to 4746: 1 (`faces-after-rest.txt`): moment 4177, "moves out of a walk", yaw -50, staff, solver found no room (0.075 m short). The 16-view run is not done.
-- Staff in body (only moments 3000 to 4746): "moves out of a walk" 99 of 501 looked at, "hit out of a walk" 0 of 81. **No baseline yet**, so not known whether worse than before.
-- **Grip gap (second hand to shaft) is larger than before:** "moves out of a walk" 0.200 m (before 0.176); earlier runs of the fix also showed more in shy, push, hit and lying (up to 0.10, before 0.04 to 0.07). Must be fixed: hands stay on the staff.
-- C# holds the same clearances, compiles outside Unity (at the C# port), not played.
+- Crossing moments, 16 views, 4746 moments: before the fix 3899, now 0.
+- Second-hand gap and stuck counts: see the log line of 28 Dec 11:00.
+- Open: the staff changes side of her face in one step when she turns in a walk (49 moments jump over 25 cm in 1/30 s; 0 before the fix). The turn carries the fist under her face, and an upright staff cannot pass to the other side without crossing it. A smooth swing would show the staff before her face for a moment: the owner's choice.
+- `HealerBody.cs` holds the same numbers and steps, compiles, has not run in Unity (nothing calls it yet).
 
 ## Next step
-Owner's order: stand by since 6:00 on 28 December 2026. Go on only on a new word from the owner or the design lead.
-1. Baseline: `git show f4bd4cb:Tools/play_moves.py > Tools/play_moves.py`, run mode `faces` with `FACEQUICK=1` into `faces-before.txt` (about 20 min), `git checkout Tools/play_moves.py`. Gives "before" gap and "stuck" lines.
-2. Fix the grip gap (`clear_hand` slides the second hand lower than the arm reaches) and the one crossing, in `Tools/play_moves.py` and `Assets/Game/HealerBody.cs` together.
-3. Full 16-view run (about 50 min; `FACEFROM=<moment>` goes on after a stop), then ask the design lead before rendering the film.
+The main session takes it over. Ask the owner about the side change after they saw the film.
+
+## Running the check without Blender
+In `D:\AnimeArt\HeroGacha\work\celeste-staff\`: `dump.sh` (Blender once, meshes), then `fcheck.py <worktree> <out.json> <from> <to>` (same pixel counts as Blender), `merge.py`. Stuck count: `blender.sh <name> FACESTUCK=1`.
 
 ## Log (27 December 2026)
 Work copy for files Git does not take: `D:\AnimeArt\HeroGacha\work\celeste-staff\`.
