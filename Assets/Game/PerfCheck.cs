@@ -73,7 +73,7 @@ public static class PerfCheck
             Hud.Open("");
         }
         if (Sway.Proving) log.WriteLine($"sway, old against new from the same state: largest distance of a drawn end {Sway.Apart * 1000:0.0000} mm, of what a piece remembers {Sway.Remembered * 1000:0.0000} mm, over {Sway.Compared} pieces");
-        Sway.Proving = false; Memory(log);
+        Sway.Proving = false; Weather.Free(); Memory(log);
 
         for (int i = 0; i < recorders.Length; i++) if (recorders[i].Valid) recorders[i].Dispose();
         taken = null; Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = rate; Arena.Restart();
@@ -105,7 +105,7 @@ public static class PerfCheck
     /// <summary>After a new start of the scene: the same settings in every run, whatever the player had chosen.</summary>
     static void Begin(HashSet<string> words, int round)
     {
-        Hero.Auto = true; Hero.Plain = false; Fx.Speed = 1; Weather.Set(0); Arena.Jump(round);
+        Hero.Auto = true; Hero.Plain = false; Fx.Speed = 1; Weather.Set(0); Weather.Hold(); Arena.Jump(round);
         var cam = Camera.main; if (!cam) return; var view = cam.GetComponent<UniversalAdditionalCameraData>();
         if (words.Contains("nomsaa")) cam.allowMSAA = false; if (words.Contains("nohdr")) cam.allowHDR = false;
         if (view && words.Contains("nosmaa")) view.antialiasing = AntialiasingMode.None; if (view && words.Contains("nopost")) view.renderPostProcessing = false;
