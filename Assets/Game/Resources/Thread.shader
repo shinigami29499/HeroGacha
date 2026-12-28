@@ -32,7 +32,8 @@ Shader "Game/Thread"
             half4 Flame(float2 uv, float4 own, half4 c)
             {
                 float y = uv.y * 2 - 1, x = own.z, l = uv.x - _Time.y * own.w, s = own.x, sway = Noise(float2(l * 4.2 + (y < 0 ? 0 : 23), s)) - .5, flow = Noise(float2(y * 1.1 + s, l * 5.0)) - .5;
-                float f = 1 - abs(y) * (1 + .30 * sway) - c.g * (.22 + 1.25 * x), m = smoothstep(.0, max(.30, fwidth(f) * 1.5), f);
+                float f = 1 - abs(y) * (1 + .30 * sway) - c.g * (.22 + 1.25 * x), m = smoothstep(.0, max(.62, fwidth(f) * 1.5), f) * (1 - .80 * smoothstep(.45, 1, x));          // a wide soft edge, and the tip melts away instead of ending in a point
+                
                 float heart = smoothstep(.10, .85, f + .10 * y) * (1 - .55 * x); float h = saturate(.06 + heart * (.34 + .62 * c.r) + .34 * flow * f + .22 * (c.r - .5)); m *= (1 - c.b) * (1 - smoothstep(.45, 1, c.g)); return half4(Mild(h) * m, m * .97);
             }
             half4 Paint(float2 uv, float4 own, half4 c)

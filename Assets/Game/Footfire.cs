@@ -63,7 +63,7 @@ public class Footfire : MonoBehaviour
             {
                 float s = j / (Long - 1f);
                 Blaze.P[j] = root + p.back * (far * s * (.6f + .4f * s)) + up * (high * s * (1.45f - .45f * s) + .020f * size * s * Mathf.Sin(s * 3.6f - time * 7 + phase * 2)) + across * ((beside[i] * .45f + .034f * Mathf.Sin(s * 3.2f - time * 6 + phase)) * s * size);
-                wide[j] = Mathf.Sqrt(Mathf.Clamp01(s * 5 + .10f)) * Mathf.Pow(1 - s, .62f) * (1 + .25f * Mathf.Sin(Mathf.PI * s)) + .02f;
+                wide[j] = Mathf.Sqrt(Mathf.Clamp01(s * 5 + .10f)) * Mathf.Sqrt(1 - s * s * .96f) * (1 - .30f * s) * 1.18f;
             }
             float ends = main ? .22f : .40f;          // the bright one first
             Threads.Layer = main ? 4 : 3; Threads.Lay(Long, width[i] * size * (1 - .20f * u), wide, near, 0, (main ? .74f : .48f) - .40f * u, p.own + i * 7.3f, Mathf.SmoothStep(0, 1, (u - ends) / (1 - ends)), speed: .8f);

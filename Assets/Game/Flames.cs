@@ -118,7 +118,7 @@ public class Flames : MonoBehaviour
             for (int k = 0; k < Few; k++)
             {
                 float want = all * k / (Few - 1f); while (j < way.Count - 1 && gone_ + (way[j] - way[j - 1]).magnitude < want) { gone_ += (way[j] - way[j - 1]).magnitude; j++; }
-                float part = (way[j] - way[j - 1]).magnitude; Blaze.P[k] = Vector3.Lerp(way[j - 1], way[j], part > 1e-5f ? (want - gone_) / part : 0); wide[k] = Mathf.Sin(Mathf.PI * (.12f + .88f * k / (Few - 1f))) * (1 - .5f * k / (Few - 1f)) + .03f;
+                float part = (way[j] - way[j - 1]).magnitude; Blaze.P[k] = Vector3.Lerp(way[j - 1], way[j], part > 1e-5f ? (want - gone_) / part : 0); float s_ = k / (Few - 1f); wide[k] = Mathf.Sqrt(Mathf.Clamp01(s_ * 5 + .10f)) * Mathf.Sqrt(1 - s_ * s_ * .96f) * (1 - .35f * s_);
             }
             Threads.Layer = 0; Threads.Lay(Few, (.070f + .045f * h) * size, wide, near, 0, .30f + .35f * h, l.own, .20f * (1 - h), speed: 1.2f);
         }
@@ -136,7 +136,7 @@ public class Flames : MonoBehaviour
             for (int k = 0; k < Few; k++)
             {
                 float s = k / (Few - 1f); Blaze.P[k] = p + lean * (tall * s * (1 - .12f * s)) + aside * (tall * (.42f * place * s * s + .12f * s * Mathf.Sin(s * 3.4f - time * 6 + i * 2 + l.own)));
-                wide[k] = Mathf.Sqrt(Mathf.Clamp01(s * 5 + .10f)) * Mathf.Pow(1 - s, .62f) * (1 + .25f * Mathf.Sin(Mathf.PI * s)) + .02f;
+                wide[k] = Mathf.Sqrt(Mathf.Clamp01(s * 5 + .10f)) * Mathf.Sqrt(1 - s * s * .96f) * (1 - .30f * s) * 1.18f;
             }
             Threads.Layer = 1 + i % 2; Threads.Lay(Few, (.062f + .040f * h) * big * size * Mathf.Sqrt(swell), wide, near, 0, .26f + .42f * h - .22f * f, l.own + i * 9.1f, .90f * f * f * f, speed: .7f);
         }
