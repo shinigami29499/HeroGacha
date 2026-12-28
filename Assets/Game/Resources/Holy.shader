@@ -117,17 +117,17 @@ Shader "Game/Holy"
                 return Paint(lerp(Grace(.36), c, a), max(a * .97, max(glow, veil) * smoothstep(1, .7, length(p))) * keep * i.b.z);
             }
 
-            // The barrier: her halo in six parts, clockwise from the top. b.w: 0..1, so much of it is left; b.y: 1 it was struck just now. Deep gold, a pale lit side, a white star in each, a thin dark edge; where a part is gone only a faint line stays.
+            // The barrier: her halo in six parts, clockwise from the top. b.w: 0..1, so much of it is left; b.y: 1 it was struck just now. Strong gold in two steps, a white star in each, a dark edge never thinner than a pixel, clear gaps, a brown shade round it that parts it from light stones; where a part is gone only a faint line stays.
             half4 Sixths(V i)
             {
                 float2 p = i.a.xy * 1.35; float r = length(p), off = r - 1; if (abs(off) > .34) return half4(0, 0, 0, 0);
                 const float W = 6.2832 / 6; float a = atan2(p.x, p.y); a += a < 0 ? 6.2832 : 0; float k = min(floor(a / W), 5), z = a - (k + .5) * W, kept = saturate(i.b.w * 6 - k), mid = 1 - z * z * 4 / (W * W);
-                float along = min(W * .5 - .055 - abs(z), (kept * W - z - W * .5) + step(1, kept)), f = min(along, .085 + .045 * mid - abs(off)), e = fwidth(off) * 1.2 + .003;
-                float light = saturate(.5 + off * 3.2 + p.y * .28), star = Star(float2(z, off), .125), hit = i.b.y;
-                half3 c = lerp(half3(.80, .42, .07), half3(1.10, .74, .25), smoothstep(.34, .40, light)); c = lerp(c, half3(1.30, 1.14, .78), smoothstep(.70, .76, light)); c = lerp(c, half3(1.50, 1.42, 1.20), max(smoothstep(e, -e, star), hit * .42));
-                c = lerp(c, half3(.40, .15, .02), smoothstep(.024 + e, .024 - e, f) * .92);
-                float body = smoothstep(-e, e, f), line_ = smoothstep(.012 + e, .012, abs(off)) * step(kept, .999) * .45, glow = exp(-max(-f, 0) * 13) * smoothstep(.34, .20, abs(off)) * (.26 + .5 * hit) * step(.001, kept);
-                return Paint(lerp(half3(1.10, .70, .22), c, body), max(body * .97, max(line_, glow)) * i.b.z * (1 - i.b.x));
+                float along = min(W * .5 - .085 - abs(z), (kept * W - z - W * .5) + step(1, kept)), f = min(along, .105 + .050 * mid - abs(off)), px = fwidth(off), e = px * .8 + .003, rim = max(.026, px * 1.3);
+                float light = saturate(.5 + off * 3.2 + p.y * .28), star = Star(float2(z, off), .150), hit = i.b.y;
+                half3 c = lerp(half3(.72, .31, .020), half3(1.02, .56, .055), smoothstep(.40, .47, light)); c = lerp(c, half3(1.55, 1.46, 1.20), max(smoothstep(e, -e, star), hit * .42));
+                c = lerp(c, half3(.17, .050, .008), smoothstep(rim + e, rim - e, f) * .95);
+                float body = smoothstep(-e, e, f), line_ = smoothstep(.012 + e, .012, abs(off)) * step(kept, .999) * .45, glow = exp(-max(-f, 0) * 13) * smoothstep(.34, .20, abs(off)) * (.42 + .3 * hit) * step(.001, kept);
+                return Paint(lerp(lerp(half3(.26, .10, .012), half3(1.10, .62, .12), hit), c, body), max(body * .97, max(line_, glow)) * i.b.z * (1 - i.b.x));
             }
 
             // Haze: soft uneven glow without an edge. b.y: how light it is.

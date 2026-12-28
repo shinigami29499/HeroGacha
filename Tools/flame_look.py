@@ -174,7 +174,7 @@ def hand_fire(pic, limb, at, elbow, t, front):
     side = np.array((-axis[1], axis[0]))
     s = limb.seed
     if not front:
-        pic.disc(GLOW, at + axis * R * 1.6, R * 13, R * 12, s, t, .55, behind=True)
+        pic.disc(GLOW, at + axis * R * 1.6, R * 13, R * 12, s, t, .45, behind=True)
         pic.disc(GLOW, at + (0, R * 9.5), R * 17, R * 6.5, s, t, .22, behind=True)          # its light on the floor
         for k in range(2):
             go = t * .55 + s + k * .5
@@ -190,9 +190,9 @@ def hand_fire(pic, limb, at, elbow, t, front):
         pic.disc(GLOW, at, R * 4.0, R * 4.0, s, t, .50)
     else:
         back, wrist, lick, high = hand_line(limb, at, elbow, axis, stretch)
-        pic.quad(FLAME, wrist - lick * R * .9, wrist + lick * R * 3 * high, R * 1.35, s + 5.1, t * 1.25, .55, hollow=.6)
+        pic.quad(FLAME, wrist - lick * R * .9, wrist + lick * R * 3 * high, R * 1.35, s + 5.1, t * 1.25, .38, hollow=.85, head=True)
         flick = 1 + .12 * np.sin(t * 23 + s) + .08 * np.sin(t * 37 + s * 3)
-        pic.disc(GLOW, at, R * 3.4 * flick, R * 3.4 * flick, s, t, .42)
+        pic.disc(GLOW, at, R * 3.4 * flick, R * 3.4 * flick, s, t, .26)
         embers(pic, at, s, t, 7, R * 3, -limb.vel * .10)
 
 
@@ -218,7 +218,7 @@ def swirls(pic, limb, at, elbow, t, front):
             if behind == front:
                 continue
             y0, y1 = j / 16, (j + 1) / 16
-            ribbon(pic, line[j], line[j + 1], R * 1.05 * swell, y0, y1, limb.seed + k * 4.4, t)
+            ribbon(pic, line[j], line[j + 1], R * .80 * swell, y0, y1, limb.seed + k * 4.4, t)
 
 
 def ribbon(pic, a, b, half, y0, y1, seed, t, power=1.0, behind=False):

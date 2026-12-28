@@ -71,7 +71,11 @@ public class Alight : MonoBehaviour
                 Pyre.Lick(root, tip, 1.25f * backWide[i] * H * power, b.own + i * 3.7f, .30f * size, power, backPace[i]);
             }
 
-        // Round the feet, in front of them.
+        // A soft light behind the body, stronger with the level.
+        Pyre.Glow(At(0, .26f), (1.0f + .09f * b.level) * H, (.22f + .06f * b.level) * power, .45f * size);
+
+        // Round the feet, in front of them. From here on nothing burns before the face: legs, hips and shoulders only.
+        Pyre.Face(b.head.position + Vector3.up * (.08f * size), .135f * size);
         if (b.level <= 0) for (int i = 0; i < 2; i++) { float x = i == 0 ? -.13f : .13f, high = .09f * grown * Live(i, .14f); Pyre.Lick(At(x, .035f), At(x + Sway(i), .035f + high), .040f * H * power, b.own + i * 5.3f, -.30f * size, power); }
         else
             for (int i = 0; i < 6; i++)
@@ -86,7 +90,7 @@ public class Alight : MonoBehaviour
         if (b.level >= 6 && b.shoulder)          // one has caught on a shoulder
         {
             var on = b.shoulder.position; float out_ = Vector3.Dot(on - floor, right) < 0 ? -1 : 1;
-            Pyre.Lick(on - up * (.03f * H), on + up * (.19f * H * Live(30, .12f)) + right * (out_ * .07f * H), .055f * H * power, b.own + 23, -.20f * size, power, 1.1f);
+            on += right * (out_ * .035f * H); Pyre.Lick(on - up * (.03f * H), on + up * (.12f * H * Live(30, .12f)) + right * (out_ * .10f * H), .050f * H * power, b.own + 23, -.20f * size, power, 1.1f);
         }
 
         // Embers: as many as the level, rising from the hips beside the body.
@@ -97,13 +101,14 @@ public class Alight : MonoBehaviour
             var at = At(x + .03f * Mathf.Sin(f * 7 + i), y); Pyre.Spark(at - up * (.4f * s), at + up * (.4f * s), .22f * s, -.30f * size);
         }
 
-        // A soft light behind the body, stronger with the level, and fine sparks that fly up from the flames.
-        Pyre.Glow(At(0, .26f), (1.0f + .09f * b.level) * H, (.22f + .06f * b.level) * power, .45f * size);
+        // Fine sparks that fly up from the flames.
         for (int i = 0; i < b.level; i++)
         {
             float go = Time.time * (1.5f + .13f * i) + b.own * 2 + i * .29f, f = go - Mathf.Floor(go), pick = R(Mathf.Floor(go) % 89 + i * 17 + b.own);
             var from = At((pick - .5f) * .62f, .14f + .46f * f); Pyre.Spark(from, from + up * (.075f * H * (1 - f)) + right * ((pick - .5f) * .03f * H), .0085f * H * power * (1 - .6f * f), -.30f * size);
         }
+
+        Pyre.Face();
 
         // Smoke behind it all, more and larger with the level. Stacks alone do not smoke.
         if (b.level > 0 && b.power > .5f && (b.puff -= dt) <= 0)

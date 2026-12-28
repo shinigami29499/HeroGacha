@@ -255,11 +255,11 @@ public class Fx : MonoBehaviour
     }
     static readonly Color Seal = new(1.30f, .16f, .70f);          // the colour of a heavy attack (Area.shader, Plate), for nothing else
 
-    /// <summary>A heavy attack is broken: the world holds its breath, a star of light, and the plate on the floor (Areas.Shatter) goes up in splinters. foot: under the enemy; reach: of the ring.</summary>
-    public static void Broken(Vector3 foot, float reach = 3)
+    /// <summary>A heavy attack is broken: the world holds its breath, a star of light, and the plate on the floor (Areas.Shatter) goes up in splinters. who: the enemy whose attack it was, the star sits on him and on nobody else; reach: of the ring.</summary>
+    public static void Broken(Fighter who, float reach = 3)
     {
-        if (!one) return; foot.y = .03f; var at = foot + Vector3.up * .8f; Slow(.10f, .16f); FollowCam.Kick(.32f, .20f); one.Light(at, Seal, 1.4f, 3.5f, .7f, 0);
-        Hits.Break(at);
+        if (!one || !who) return; var foot = who.transform.position; foot.y = .03f; var at = who.Middle; Slow(.10f, .16f); FollowCam.Kick(.32f, .20f); one.Light(at, Seal, 1.4f, 3.5f, .7f, 0);
+        Hits.Break(who);
         for (int i = 0; i < 24; i++)
         {
             float w = i * 2.399f, r = reach * Mathf.Sqrt((i + .5f) / 24); var out_ = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w));

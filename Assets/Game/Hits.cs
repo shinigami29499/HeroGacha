@@ -45,8 +45,9 @@ public static class Hits
     /// <summary>A blow or shot was stopped at this place. out_: from the defender to the one who struck.</summary>
     public static void Guard(Vector3 at, Vector3 out_, bool cold) => Put(Size.Block, cold ? Look.Cold : Look.Fire, at, out_, cold ? 1 : 1.3f);
 
-    /// <summary>A heavy attack is broken: the largest sign there is, in the colour of its ring, straight up out of the enemy.</summary>
-    public static void Break(Vector3 at) => Put(Size.Great, Look.Seal, at, Vector3.up, 1.6f, Form.Giant);
+    /// <summary>A heavy attack is broken: the largest sign there is, in the colour of its ring, straight up out of the enemy who made it. It is gone after BreakTime seconds, also in the slow motion.</summary>
+    public static void Break(Fighter who) => Put(Size.Great, Look.Seal, who.Middle, Vector3.up, 1.6f, Form.Giant).life = BreakTime;
+    public const float BreakTime = .28f;
 
     /// <summary>A body that flies into a friend knocks it over: the sign stands between both, in the colour of the other side.</summary>
     public static void Knock(Fighter who, Vector3 way) => Put(Size.Stop, who is Hero ? Look.Cold : Look.Fire, Contact(who, who.Middle - way * Skin, way), way, 1);
@@ -76,6 +77,6 @@ public static class Hits
     public static float Hand = -1;
     static int Rank(Size s) => s == Size.Drop ? 0 : s == Size.Block ? 2 : 1 + (int)s;
 
-    /// <summary>Once a picture. dt: slowed down with the game, but never quicker than real time, so that a hit can also be read at double speed.</summary>
-    public static void Step(float dt) { foreach (var m in All) if (m.on && (m.age += dt) >= m.life) m.on = false; }
+    /// <summary>Once a picture. dt: slowed down with the game, but never quicker than real time, so that a hit can also be read at double speed. real: not slowed down, for the star of a broken attack.</summary>
+    public static void Step(float dt, float real) { foreach (var m in All) if (m.on && (m.age += m.look == Look.Seal ? real : dt) >= m.life) m.on = false; }
 }
