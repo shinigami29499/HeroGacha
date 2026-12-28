@@ -6,8 +6,13 @@ Held by: `local_68eb75f7-6266-43aa-8d40-6ee978bf55e4` (release lead, Claude app,
 
 - **Out:** 1.24 (build 24), APK and Windows zip, `main` pushed (`b4837250`). See "Versions".
 - **Window:** VFX (`local_f29e9944-edd0-4c55-aae5-778284a10a73`, `bb76f844` for 1.25, about 30 minutes), then the motion lead (`local_f4dca1bd-3a27-4a38-ac4f-27ef25ab4a2a`, `claude/motion-lead-0f59e7`, Celestia's own body; `OwnBody` stays off until the films are judged), then the fight lead (`claude/celestia-staff` `929e6e48`, 1.25).
-- **Clean-up (`claude/cleanup` `934d75f9`) goes into 1.25**, on top of the targeting fix `d96c8649` (now in main), once its full check runs twice without the error and without "fallen, hips". Measured: draw calls 482-490 to 472-477, vertices 1.6M to 0.79M, meshes 183-255 to 112-143 MB, GPU 2.26 to 1.54 ms, same picture. `Tools/compile_player.sh` comes with it; until then run it from a temporary copy (`git show claude/cleanup:Tools/compile_player.sh`) before a release.
-- **1.25 also:** white and orange damage numbers, no 1 2 3 beside the health bars; 1.26: attack and defense stacks (`Teams/confirmed/stacks.md`), Lielle playable.
+- **The split of 1.25** (coordinator, 29 December, 02:50): each part ships when its own checks pass; two ready at once are built once.
+  - **1.25:** story scenes, eight chapters, crushing blow, the Unquiet, sound, number colours, no 1 2 3 on the fighters; Lin's fire only if the VFX turn passes that night.
+  - **1.25.1:** what was not ready: Lin's round fire, the new Fire Dome, Lin's card B, Celestia's own body once the coordinator has seen the film. `python Tools/release.py --point ...`
+  - **1.25.2:** the clean-up alone, after two clean full checks; the "fallen hero, hips" line first. `--point` again.
+  - Then the new look, 1.26 (Lielle, recruiting, stacks), 1.27 (Evamor).
+- **Clean-up (`claude/cleanup` `934d75f9`)** sits on top of the targeting fix `d96c8649` (in main); it is ready once its full check runs twice without the error and without "fallen, hips". Measured: draw calls 482-490 to 472-477, vertices 1.6M to 0.79M, meshes 183-255 to 112-143 MB, GPU 2.26 to 1.54 ms, same picture. `Tools/compile_player.sh` comes with it; until then run it from a temporary copy (`git show claude/cleanup:Tools/compile_player.sh`) before a release.
+- **1.26:** attack and defense stacks (`Teams/confirmed/stacks.md`), Lielle playable.
 - **Old lines of the full check:** six "glass:" finger lines and "moving row, after closing: nets 2" (editor state), "texts, holy: healing 22 in 2 numbers", "celeste, Unbroken Vow: burning stops at 66 %" (the fight lead mended the stunned line).
 - **When the owner is away from the PC:** open the .exe once in a window and try the mouse (coordinator). Still not done.
 - **Memory:** the build needs 6 GB free; the Windows build alone runs with about 5. "Quiet time" to the teams before a build, lift it after. Tell the teams when a speed measurement starts and ends.
