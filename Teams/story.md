@@ -15,8 +15,8 @@ Area: world, story, names and lore. Owner, 28 December 2026: "Ah i think we need
 
 | Task | State | Next step |
 | --- | --- | --- |
-| 1. Names for the new hero | researching | list to main session |
-| 2. `Design/story/WORLD.md`: world and three lores | not started | agree length with the interface lead (`orca_session_id:b41847e2-bfb5-47ca-a371-837138d42bd8`), write, send to main session |
+| 1. Names for the new hero | proposed (`Design/story/NAMES.md`), our pick Lilie | owner picks; then replace "Lilie" in WORLD.md |
+| 2. `Design/story/WORLD.md`: world and three lores | proposed; lengths counted, within the interface lead's limits; headings Past, Path, Secret | owner's yes; then the interface lead puts the text on the screen |
 
 Reading notes: `Design/story/SOURCES.md`.
 
