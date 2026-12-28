@@ -8,7 +8,7 @@ The owner, 28 December: "tell them to do their job. instead of asking me. u r th
 
 1. **1.21 (build 21) is out** (not tried on a phone by us; the owner has run the game and fetched an update on theirs).
 2. **Fight lead:** the Unity turn with Celestia's own body, the new heal beam and Lin's soft fire. Films go to the design lead, then READY; release it, then show the owner.
-3. **Design lead:** cards (`D:\AnimeArt\HeroGacha\work\card-style\three-cards-3.jpg`): redo Celestia's head with the upper body; "lin portion need updated just saying" (owner, 28 December). Then the playground's plain model, then sleeve and staff physics.
+3. **Design lead:** cards (`D:\AnimeArt\HeroGacha\work\card-style\three-cards-3.jpg`): redo Celestia's head with the upper body; "lin portion need updated just saying" (owner, 28 December). Then, with a picture: "i think this is is final for lin but need posture update like the 1 i just gave" (`D:\AnimeArt\HeroGacha\work\card-style\lin-final-owner-2026-12-28.webp`; read as: this picture is the final Lin, posture and size included). Then the playground's plain model, then sleeve and staff physics.
 4. **Interface lead:** pause menu A, the world legend into the game, playground A, then the 5:7 screens once the cards are in. Waits for the Unity window after the fight lead.
 5. **When a place is free:** story lead (check the name, below), release lead (on the first READY), UI writer (on the interface lead's list of new labels).
 
