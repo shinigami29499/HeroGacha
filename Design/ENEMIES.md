@@ -1,0 +1,67 @@
+# New enemies: their roles in the fight
+
+Fight lead, 29 December 2026. On paper only; no code before the owner has seen the pictures. Names: Story lead (`Design/story/ENEMIES.md` on their branch). Sketches: Design lead. The soldier models are finished.
+
+**The rule for all of them.** Heroes fight on their own, and the player has three answers: tap an enemy, use an ultimate at the right moment, set the columns before a fight. So each new enemy asks for exactly one of these. AUTO can beat each of them without it, only slower. Every strong move shows itself at least 1.5 s before it hits.
+
+Health and damage are compared with a plain enemy (1 and 1). All numbers are starting values for the simulator.
+
+## The Old Watch
+
+| Who | Class in the code | Health, damage | What is special | What it asks of the player |
+| --- | --- | --- | --- | --- |
+| **Gate Guard** | knight | 0.8, 0.5 | Two or more within 1.2 m of each other form a wall: 40 defense stacks against hits from the front. The last blow of a chain pushes one out, and his neighbours lose the wall for 3 s | Nothing alone: he buys time for the others |
+| **Night Spear** | warrior | 0.5, 0.9 | Stands 1.4 m behind a guard and strikes over him, 3 m far. Anyone who gets within 1.2 m of him takes only half the damage | Tap a spear, and the free heroes go around the wall |
+| **Watch Captain** | warrior | 1.5, 0.8 | While he stands, every soldier within 6 m has 20 attack stacks and 20 defense stacks. When he falls, all of them are stunned for 2 s | Tap him, or keep an ultimate for him |
+
+**One squad:** 5 guards, 4 spears, 1 captain. Together they are worth about 7.5 plain enemies in health, against 8 plain ones on the field today. They come in as one block, guards in front, and wait for each other. Once the captain has fallen, each fights for himself.
+
+## The beasts
+
+| Who | Health, damage | What is special | What it asks of the player |
+| --- | --- | --- | --- |
+| **Hushhound,** three at a time | 0.5, 0.8 | All three choose the same hero: the one with no other hero within 3 m, otherwise the weakest. They circle for 1.5 s, then leap one after the other. If one is struck during its leap, the pack scatters for 3 s | Tap one of them, and the free heroes come to help |
+| **Snufflings,** nine as one swarm | 0.9 for all nine, 0.1 each | A normal blow puts out one, a blow over an area everyone in it. They crawl together at one hero for 2 s before they all jump up | An ultimate while they are in a heap |
+| **Shutterwing** | 0.7, no plain blow | In the air only heroes who fight from afar can hit it. It dives at the hero with the most mana, closes its wings around them and drains 10 % of the full mana each second, at most 3 s. While it sits there everybody can hit it, and 0.3 of damage drives it off | Use the full ultimate before it lands, or tap it while it sits |
+| **Cobbleback** | 2.5, 1.5 | From the front and from above only 20 % of a hit comes through. It digs in, a ring shows for 1.5 s where it will come up, then it stands with its belly open for 3 s and takes 50 % more | Keep the ultimate until it stands up. An ultimate then throws it over: 5 s instead of 3 |
+
+Without a hero who fights from afar the Shutterwing still comes down every 8 s, so no team is helpless against it.
+
+## The boss: the Tolling Hill
+
+- **Size and place:** it stands at the right edge of the field and does not walk. That keeps it in the picture and the fight readable. Health 14, no push, no stun.
+- **Weak point:** its two front legs can be struck at any time. When a leg has lost 2.5 of its health, the hill goes down on that knee for 6 s. Then the light in the chapel window is within reach, and hits on it do double damage. Heroes go for it by themselves.
+- **The bell:** it swings three times, one second apart, each time higher. On the third swing the hill stamps: 5 m around the leg, as hard as a crushing blow. An ultimate that hits it during the three swings silences the bell and brings it to its knee at once.
+- **Below half health** Snufflings climb down from the chapel every 12 s, one swarm at a time.
+- It uses the rules of the crushing blow that exist today; the bell takes the place of the cracks on the floor. Since the sound is off, the bell must be seen.
+
+## What ten on the screen cost the phone
+
+**Nobody has ever measured the game on a phone.** So this only compares with today.
+
+| | Today: 8 enemies | A squad of 10 | 8 enemies and a swarm |
+| --- | --- | --- | --- |
+| Triangles of the bodies, before Unity makes them lighter | about 59,000 | about 48,000 | about 59,000 and 5,000 |
+| Draw calls for the bodies (3 each: depth, colour, outline; shadows not counted) | 24 | 30 | 24 and 3 |
+| Bodies with bones to move | 8 | 10 | 8 |
+
+- **The squad is not a question of triangles but of moving bodies:** two more skeletons with 65 bones, two more fighters who choose targets, two more health bars. In a fight of about 490 draw calls that is little.
+- **Three rules keep it that way:** a soldier has no light source and no smoke of his own; the ten share one picture and one material; the stacks of the captain are shown once, on him, not over ten heads.
+- **The swarm must not be nine fighters.** It is one fighter who draws nine small bodies without bones that hop by calculation, at most 600 triangles each.
+- **Before the squad goes into a version** I run `perf crowd` with 8 and with 10. If ten cost more than 1 ms on the PC, I make it 4 guards, 3 spears and a captain. A measurement on a real phone would be better, and it is still missing.
+
+## Order I would build them in
+
+1. **The Old Watch.** The models are done and use the heroes' skeleton. New are only the stance behind the shield and the thrust of the spear (motion lead).
+2. **Snufflings.** No skeleton, small work, and they give area ultimates a reason.
+3. **Cobbleback,** then **Hushhound.** Both need a skeleton of their own. The hound on four legs is the most work for the motion lead.
+4. **Shutterwing.** Flying is new for targeting: every rule asks today only how far away somebody is, never how high.
+5. **The Tolling Hill,** as the end of a chapter after chapter 8.
+
+Until then they appear in the endless fight first. The eight chapters stay as they are, because their balance has just been settled.
+
+## Where a sentence of the Story lead does not match yet
+
+- **Hushhound:** "put your heroes close together under Team positions" helps only in the first seconds, because the heroes spread out on their own afterwards. What works all the time is tapping a hound.
+- **Shutterwing:** most fields have no lamps, so it goes for the hero whose mana shines brightest. "It flies to every lamp" stays true as a story.
+- **Cobbleback:** correct as written. **The Old Watch and the Hill:** correct as written.
