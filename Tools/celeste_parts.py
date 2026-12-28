@@ -179,7 +179,7 @@ N = 20 if LOW else 28; A = np.linspace(0, math.tau, N, False)
 for s in (1, -1):
     k = "L" if s > 0 else "R"; w = arm(s)
     def cuff(x, r, z=1.329): return [U((s * x, .022 + math.sin(a) * r, z + math.cos(a) * r)) for a in A]
-    loft([cuff(x, r, z) for x, r, z in ((.055, .042, 1.316), (.080, .052, 1.320), (.105, .055, 1.324), (.140, .053, 1.327), (.20, .049, 1.33), (.26, .048, 1.33), (.31, .048, 1.33), (.36, .049, 1.33), (.42, .040, 1.33))], "robe", w)
+    loft([cuff(x, r, z) for x, r, z in ((.055, .030, 1.306), (.080, .036, 1.310), (.105, .039, 1.314), (.140, .042, 1.320), (.20, .046, 1.328), (.26, .048, 1.33), (.31, .048, 1.33), (.36, .049, 1.33), (.42, .040, 1.33))], "robe", w)
     def tie(p, v, a):
         own = step(.10, .60, v); u = a / math.tau * 3; c = int(u) % 3; f = u - int(u); out = {n: x * (1 - own) for n, x in w(p).items()}
         for i, x in ((c, 1 - f), ((c + 1) % 3, f)): out[f"Cloth_Sleeve{k}_{i}_0"] = x * own
