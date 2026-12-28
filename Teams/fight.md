@@ -56,11 +56,11 @@ Next steps, in this order:
 - **Waiting for:** the Unity turn (the release lead writes), and the design lead's turned models (shield on the right arm, the Eldest without its left hand). With them set `ShieldLeft` in `Unquiet.cs` to false; it changes both.
 - **In the 1.25 turn:** `live.sh unquiet`, then the film words `fighter, shield, caster, giant, eldest, eater` put that body on the dummy. Look at: stance, shield in front on both sides, light, being hit, falling, lying, thrown, the camera going to the light in chapter 6, one lost fight for the bar. The lamp in the Lantern Eater lights at once, the light flies 0.8 s: decide after the film.
 - **Lielle's kills** (`classes 16 400`, all 16 fights each): 24 % of all enemies, 12.8 a minute on her feet, the most of all classes (Mage 10.0, Warrior 9.5, Ranger 6.7), but 13.9 before each fall (Mage 27.1, Warrior 25.0, Ranger 18.8). She kills fast enough and falls too early.
-- **The twins, Evyn (black) and Nyve (white)** (1.27; words and rules: `Teams/confirmed/twins.md` of the coordinator, branch `claude/elastic-antonelli-8d5ed8`). Nothing is built. For the plan:
-  - Two `Hero` bodies with one shared core (mana, skill, ultimate, level); a class that can change in a fight; "down only when both are down". Evyn counts as a knight for enemies, Nyve as a ranger.
-  - Who falls first: balance through how damage is shared, not through threat. My proposal: Evyn passes one third of each blow to Nyve. It is the coordinator's or the owner's call.
-  - Weapons: a bow of light for Nyve, short sword and round shield for Evyn. Own key poses to make, bow: stance, draw, loose, walk and run with it, skill, ultimate. Sword and shield: stance, two basic attacks, block, walk and run, skill, ultimate. Weapons appear when a fight begins.
-  - A body changes its leading hand with the side it faces (`Poser.Bone`), but a weapon stays in its hand. The shield bearer of the Unquiet has the same question (`Unquiet.cs`, `Crossed`): see in the film how that looks before poses for Evyn are drawn.
+- **The twins: Evamor together, alone Eva (black, knight) and Mor (white, ranger)** (1.27; words and rules: `Teams/confirmed/twins.md` of the coordinator, branch `claude/elastic-antonelli-8d5ed8`). Nothing is built. For the plan:
+  - Two `Hero` bodies with one shared core (mana, skill, ultimate, level); a class that can change in a fight; "down only when both are down". The shown name changes with the form: Evamor, then Eva or Mor when the other falls, and back when both stand. Eva counts as a knight for enemies, Mor as a ranger.
+  - Who falls first: balance through how damage is shared, not through threat. My proposal: Eva passes one third of each blow to Mor. It is the coordinator's or the owner's call.
+  - Weapons: a bow of light for Mor, short sword and round shield for Eva. Own key poses to make, bow: stance, draw, loose, walk and run with it, skill, ultimate. Sword and shield: stance, two basic attacks, block, walk and run, skill, ultimate. Weapons appear when a fight begins.
+  - A body changes its leading hand with the side it faces (`Poser.Bone`), but a weapon stays in its hand. The shield bearer of the Unquiet has the same question (`Unquiet.cs`, `Crossed`): see in the film how that looks before poses for Eva are drawn.
 
 ### Feel of the fight, measured (28 December, 23:40)
 
