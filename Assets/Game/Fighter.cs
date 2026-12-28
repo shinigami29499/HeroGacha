@@ -477,6 +477,8 @@ public partial class Fighter : MonoBehaviour
     // The values of this body alone (place, dissolving, light) lie in materials of its own. A block of values on each part did the same, but kept the body out of the
     // batcher, which then set a pass for every part and pass of every body.
     Material[] own; Material[][] first;          // own: the copies; first: what each part wore before
+    /// <summary>Only for checks: the copies made from now on keep their outline pass, line or not.</summary>
+    public static bool AllLines;
     static readonly int StandAt = Shader.PropertyToID("_Stand"), Gone = Shader.PropertyToID("_Gone"), KeyWay = Shader.PropertyToID("_Key"), KeyColour = Shader.PropertyToID("_KeyTone"), DropTo = Shader.PropertyToID("_Drop"), Line = Shader.PropertyToID("_Line");
 
     void Wear(Vector4 stand, Vector4 tone)
@@ -499,7 +501,7 @@ public partial class Fighter : MonoBehaviour
                 if (!made.TryGetValue(worn[k], out var m))
                 {
                     made[worn[k]] = m = new Material(worn[k]) { name = worn[k].name, hideFlags = HideFlags.DontSave };
-                    if (m.HasProperty(Line) && m.GetFloat(Line) < .01f) m.SetShaderPassEnabled("SRPDefaultUnlit", false);
+                    if (m.HasProperty(Line)) m.SetShaderPassEnabled("FighterOutline", AllLines || m.GetFloat(Line) >= .01f);          // set both ways: a copy may carry what its source had
                 }
                 mine[k] = m;
             }
