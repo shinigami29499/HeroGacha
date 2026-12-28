@@ -8,7 +8,7 @@ public partial class Hud
 {
     enum Phase { None, Ready, Wait, Mana, Down }
     /// <summary>One skill as a square.</summary>
-    class Slot { public Slab art, line, run; public Veil veil; public Figure wait; public Phase phase; public bool auto, great; }
+    class Slot { public Slab art, line, run; public Veil veil; public Figure wait; public Phase phase; public bool auto, great; public int shown = -1; }
     class Block { public Hero who; public RectTransform at; public Slab face, life, late, mana, line; public Toll toll; public Sheen sheen; public Ward ward; public Slab grip; public RectTransform area; public Slab touch; public Figure health, magic; public Text most, fallen; public Badges signs; public Slot skill, great; public bool leads = true, stands = true; public int hp = -1, mp = -1; }
     /// <summary>The end of a health bar that burn and poison will still take, each in its own colour: burn at the very end, poison before it. What stays in the colour of the bar is the health that will be left. It grows softly and shrinks with the damage.</summary>
     class Toll
@@ -111,7 +111,7 @@ public partial class Hud
     /// <summary>Ready: full picture. Waiting: grey, a dark piece like on a clock, the seconds. Too little mana: it fills from below. An ultimate that is ready has no word on it and no glow, only its full picture and the white edge (owner, 27 December 2026); around a skill that works by itself runs a light, only while it is ready.</summary>
     void Paint(Slot k, Phase now, float part, float seconds)
     {
-        k.veil.Show(now == Phase.Wait ? 1 : now == Phase.Mana ? 2 : 0, part); k.wait.Text = now == Phase.Wait ? Mathf.CeilToInt(seconds).ToString() : "";
+        k.veil.Show(now == Phase.Wait ? 1 : now == Phase.Mana ? 2 : 0, part); int left = now == Phase.Wait ? Mathf.CeilToInt(seconds) : -1; if (left != k.shown) { k.shown = left; k.wait.Text = left < 0 ? "" : left.ToString(); }          // letters only for another number
         if (now == k.phase) return; k.phase = now; bool ready = now == Phase.Ready, down = now == Phase.Down; k.art.Grey(ready ? 0 : down ? 1 : .8f); k.art.color = ready ? Color.white : down ? new Color(.35f, .35f, .37f) : new Color(.85f, .85f, .87f);
         k.line.color = down ? new Color(.29f, .31f, .35f) : !ready ? new Color(.52f, .55f, .61f) : White; k.line.SetVerticesDirty(); if (k.run) k.run.enabled = ready;
     }

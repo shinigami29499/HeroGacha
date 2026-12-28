@@ -316,7 +316,7 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 - [on:Who:] warriors and knights, heroes and enemies
 - [on:Only:] hits from inside the front angle
 - [on:During a stun:] not possible
-- [on:Stance:] guard up in melee or against a shot, kept [n:@lingers s] after
+- [on:Stance:] a knight raises the shield in melee or against a shot, kept [n:@lingers s] after
 - [on:Any side:] [barrier:barrier] and [safe:invulnerable]
 ### Lin | Warrior
 - [on:Chance:] [n:@block%]
