@@ -47,17 +47,17 @@ Owner, 29 December 2026: "their spirit weapon is a magical bow for white. a magi
 The rest is filled in by the coordinator, open to the owner's change:
 
 - They carry the same weapons together and alone. The weapons are made of magic and appear when a fight begins; outside a fight their hands are free.
-- **Nyve's bow:** clear water light, a slim curve with a thin bright string; arrows of light, no quiver. Every plain attack is an arrow. The marks of her skill are arrows that stay in the enemy and break after 2 s.
-- **Evyn's sword and shield:** black smoke with a hard dark edge and embers along it. The sword is short, for her size. The shield is a round disc grown out of the ring of smoke at her outstretched hand in the owner's first picture. She strikes with the sword, and the shield does her blocking, the third of the blows she takes for Nyve, and her taunt.
-- **On the card:** the poses stay. The ring at Evyn's hand becomes the shield, the sword is in her lowered hand, Nyve's bow floats beside her.
+- **Mor's bow:** clear water light, a slim curve with a thin bright string; arrows of light, no quiver. Every plain attack is an arrow. The marks of her skill are arrows that stay in the enemy and break after 2 s.
+- **Eva's sword and shield:** black smoke with a hard dark edge and embers along it. The sword is short, for her size. The shield is a round disc grown out of the ring of smoke at her outstretched hand in the owner's first picture. She strikes with the sword, and the shield does her blocking, the third of the blows she takes for Mor, and her taunt.
+- **On the card:** the poses stay. The ring at Eva's hand becomes the shield, the sword is in her lowered hand, Mor's bow floats beside her.
 - The white one of the League of Legends Kindred also has a bow. So ours has no mask, no wolf, no wool and no bow shaped like hers.
 
 ## Look
 
 **The owner's chibi sheet is the model for their bodies in the game** (29 December 2026, 01:02: "I think u sifted the spirit model way too far from my original design so I will sent here original chibi"). Picture: `D:\AnimeArt\HeroGacha\work\twins-owner-2026-12-29\chibi-sheet.webp` (front, back, left, right of both; a third row is cut off).
 
-- From the sheet, unchanged: chibi build of about two and a half heads, big round head, small hands and feet; **white ruffled band on both**; Evyn: black hair to the shoulders with two small side tails tied with bows, red-brown eyes; Nyve: silver-lilac hair to below the skirt, black bow on each side, violet eyes; wide bell-shaped dress with a ruffled hem, bow on the chest and on each side of the skirt, ruffled bands on the arms; calm small faces.
-- Changed, because they look like children: the black dress is solid cloth, not see-through; the bodice goes up to the neck with small puffed sleeves that cover the shoulders; the skirt reaches the knee with a solid petticoat; opaque tights (white for Nyve, black for Evyn) and simple shoes.
+- From the sheet, unchanged: chibi build of about two and a half heads, big round head, small hands and feet; **white ruffled band on both**; Eva: black hair to the shoulders with two small side tails tied with bows, red-brown eyes; Mor: silver-lilac hair to below the skirt, black bow on each side, violet eyes; wide bell-shaped dress with a ruffled hem, bow on the chest and on each side of the skirt, ruffled bands on the arms; calm small faces.
+- Changed, because they look like children: the black dress is solid cloth, not see-through; the bodice goes up to the neck with small puffed sleeves that cover the shoulders; the skirt reaches the knee with a solid petticoat; opaque tights (white for Mor, black for Eva) and simple shoes.
 - The card follows the owner's first picture (`first-picture.webp`) with the same clothes, and is recognisably the same two.
 - This is an exception to "same proportions for all heroes", by the owner's own newer design.
 
@@ -67,6 +67,14 @@ The rest is filled in by the coordinator, open to the owner's change:
 - Drawn as `card-art.md` says: Lielle's card sets the drawing, each has her own face, 5:7, a simple ground (here half white, half black, one circle), no small marks.
 - "Kindred" is taken as the bond of two halves. Nothing is copied from the League of Legends character of that name.
 
-**Names** (story lead and UI writer, open to the owner's change): **Evyn** (black, life) and **Nyve** (white, death), together Evyn & Nyve; each is the other read backwards. Skills: Tipping Scale, Full Circle, In Her Shadow, The Other Half; Nyve alone Numbered Days, Last Snow; Evyn alone Come and Try, Sheltering Night. Details: `Design/story/NAMES.md` on the story branch.
+**Names** (29 December 2026). Owner: "i want their name logic is sth like this. evelyn. white name eve, black lyn -> when separted ,they have own name but as hol they named evelyn. that that is only example, u should comeup with some word play meaningful". Coordinator's pick, open to the owner's change:
+
+- **Evamor**, the whole hero while both stand. Said EV-a-mor, close to "evermore".
+- **Eva**, the black one, life: the name comes from the Hebrew for life.
+- **Mor**, the white one, death: the start of the Latin *mors*, death; also a real name, Hebrew for myrrh.
+- Joined, the letters across the seam read *amor*, love: the bond is only there while they are together. It is the devotion of two who belong together, never romance.
+- When one falls, the name on the bar and in the fight changes to the one who is left.
+
+These replace Evyn and Nyve. Skill names stay: Tipping Scale, Full Circle, In Her Shadow, The Other Half; Mor alone Numbered Days, Last Snow; Eva alone Come and Try, Sheltering Night. Details: `Design/story/NAMES.md` on the story branch.
 
 **When:** art and story now; rules and bodies after Lielle (1.27).
