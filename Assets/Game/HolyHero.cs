@@ -39,7 +39,7 @@ public partial class Hero
         if (Sheltered) Holy.Met(this, by.transform.position); return false;
     }
 
-    /// <summary>What a blow, burn or poison really takes. The barrier of light takes it first; Unbroken Vow stops the rest at its line.</summary>
+    /// <summary>What a blow, burn or bleed really takes. The barrier of light takes it first; Unbroken Vow stops the rest at its line.</summary>
     protected override float Bear(float loss)
     {
         if (unhurt > 0) { struckBy = null; return 0; }

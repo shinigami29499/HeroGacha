@@ -29,6 +29,18 @@ public class Domefire : MonoBehaviour
         r.at = at; r.size = size; r.up = up; r.struck = struck; r.full = full; r.held = true;
     }
 
+    /// <summary>The breaking ball: round flames fly off its shell, thick head first, their tail behind them; they come out of the shell small, and go out while they are still flames, not as dots, and the smoke of the ring takes over (owner, 29 December 2026: "pointy flame is bad / lil dot flame on foot is also bad"). mid: its middle; round: its radius; u: 0 .. 1 of their flight.</summary>
+    public static void Scraps(Vector3 mid, float round, float u, float own)
+    {
+        if (u >= 1) return; const int many = 11; float go = 1 - (1 - u) * (1 - u), less = Mathf.SmoothStep(.35f, 1, u / .18f) * (1 - .55f * u * u), there = 1 - Mathf.SmoothStep(0, 1, (u - .55f) / .45f);
+        for (int i = 0; i < many; i++)
+        {
+            float odd = Mathf.Repeat(i * .618f + own, 1), other = Mathf.Repeat(i * .755f + own * 1.7f, 1), w = (i + .6f * (odd - .5f)) * Mathf.PI * 2 / many, lift = .05f + 1.05f * odd; var way = new Vector3(Mathf.Cos(w) * Mathf.Cos(lift), Mathf.Sin(lift), Mathf.Sin(w) * Mathf.Cos(lift));
+            float far = round * (.55f + .45f * other), half = round * (.15f + .08f * other) * less, length = half * 2 * (1.25f + .9f * (1 - go)); var head = mid + way * (round * .95f + far * go) + Vector3.up * (.10f * round * u);
+            Pyre.Lick(head, head - way * length, half, own + i * 5.7f, 0, there, 1.5f);
+        }
+    }
+
     void Awake() => all.Clear();
     void OnDestroy() { if (one == this) { one = null; all.Clear(); } }
     void LateUpdate() => Step(Time.deltaTime);

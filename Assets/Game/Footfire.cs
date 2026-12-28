@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>The fire a quick step leaves on the floor: one low round patch that burns on a scorched spot, shrinks and turns to smoke (owner, 29 December 2026: "also add fire step"; "need smoke and ground burn"; "pointy flame is bad / lil dot flame on foot is also bad"). Larger and longer with her stacks. Looks only.
+/// <summary>The fire a quick step leaves on the floor: one low flat tongue of fire, drawn out along her run, that burns on a scorched spot, shrinks and turns to smoke (owner, 29 December 2026: "also add fire step"; "need smoke and ground burn"; "pointy flame is bad / lil dot flame on foot is also bad"). Larger and longer with her stacks. Looks only.
 /// Asked for anew in every picture by the clock of the game alone (Pyre.cs), so a paused picture stands still.</summary>
 [DefaultExecutionOrder(400)]
 public class Footfire : MonoBehaviour
@@ -48,8 +48,10 @@ public class Footfire : MonoBehaviour
     {
         var across = Vector3.Cross(Vector3.up, p.back).normalized; float size = p.size, come = Mathf.Min(1, .8f + u * Lasts(p.size) / .08f), left = Mathf.Clamp01(1 - u / Out), fire = Mathf.Sqrt(left);
         Pyre.Burnt(p.at, p.back, .15f * size * come, .20f * size * come, p.own, 1 - Mathf.SmoothStep(0, 1, u / Out), 1 - Mathf.SmoothStep(0, 1, (u - .6f) / .4f));
-        if (left <= 0) return; float round = (.050f + .024f * size) * come * (.52f + .48f * fire);          // it goes out while it is still a round patch: no small rest is left
+if (left <= 0) return;
+        // A low tongue of fire, drawn out along her run, its root where the foot stood: never a round lump (coordinator, 29 December 2026: "like a row of little pumpkins"). It gets shorter and thinner until the smoke takes over.
+        float long_ = (.27f + .17f * size) * come * (.45f + .55f * fire), wide = (.058f + .025f * size) * come * (.50f + .50f * fire); var root = p.at - p.back * (.35f * long_) + Vector3.up * (.45f * wide);
         Pyre.Floor(p.at, .62f * size * come, .46f * size * come, .34f * left);
-        Pyre.Orb(p.at + Vector3.up * (.6f * round), round, default, p.own, 0, Mathf.Min(1, left * 3), (FollowCam.View * Vector3.right) * (.70f * round), .34f * fire);          // lower and darker than the fire on her feet
+        Pyre.Lick(root, root + p.back * long_ + Vector3.up * (.22f * long_), wide, p.own, 0, Mathf.Min(1, left * 3), .9f);
     }
 }

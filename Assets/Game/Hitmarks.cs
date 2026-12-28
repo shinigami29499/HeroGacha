@@ -25,7 +25,7 @@ public class Hitmarks : MonoBehaviour
     static void Place(Hits.Mark m, out Vector3 at, out Vector3 along, out Vector3 across)
     {
         Vector3 right = FollowCam.View * Vector3.right, up = FollowCam.View * Vector3.up; float x = Vector3.Dot(m.way, right), y = Vector3.Dot(m.way, up), far = Mathf.Sqrt(x * x + y * y); if (far < .05f) { x = 1; y = 0; } else { x /= far; y /= far; }
-        along = (right * x + up * y) * m.wide; across = (up * x - right * y) * m.wide; at = m.at + (m.size == Hits.Size.Drop ? Vector3.up * (.45f * m.age / m.life) : m.way * (.10f * m.wide * m.age / m.life));
+        along = (right * x + up * y) * m.wide; across = (up * x - right * y) * m.wide; at = m.at + m.way * (.10f * m.wide * m.age / m.life);
     }
     /// <summary>For the checks: one of the four corners (0..3) of the square of a sign, in the world.</summary>
     public static Vector3 Corner(Hits.Mark m, int k) { Place(m, out var at, out var along, out var across); return at + along * (k < 2 ? Rear : Front) + across * (k is 0 or 3 ? -1 : 1); }

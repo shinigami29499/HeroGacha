@@ -11,6 +11,7 @@ Shader "Game/Crater"
         {
             Tags { "LightMode"="UniversalForward" }
             Blend One OneMinusSrcAlpha ZWrite [_Write] Cull Back
+            // Full precision here, no half: with half the compiler for phones (both graphics) refuses this pass and nothing of it is drawn there.
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
@@ -19,7 +20,7 @@ Shader "Game/Crater"
             #include "Ink.hlsl"
             TEXTURE2D(_Map); SAMPLER(sampler_Map); float4 _Size, _Life;
             struct A { float4 p : POSITION; float3 n : NORMAL; float4 was : TANGENT; float4 kind : TEXCOORD0; float4 start : TEXCOORD1; float2 edge : TEXCOORD2; };
-            struct V { float4 p : SV_POSITION; float2 lay : TEXCOORD0; float3 w : TEXCOORD1; half4 kind : TEXCOORD2; half3 light : TEXCOORD3; half3 pools : TEXCOORD4; half4 glow : TEXCOORD5; float2 edge : TEXCOORD6; };          // lay: where the paving of this point lay; glow: x embers, y how far a crack has run, z snow, w solid
+            struct V { float4 p : SV_POSITION; float2 lay : TEXCOORD0; float3 w : TEXCOORD1; float4 kind : TEXCOORD2; float3 light : TEXCOORD3; float3 pools : TEXCOORD4; float4 glow : TEXCOORD5; float2 edge : TEXCOORD6; };          // lay: where the paving of this point lay; glow: x embers, y how far a crack has run, z snow, w solid
             float3 Turned(float3 p, float a) { float s = sin(a), c = cos(a); p.xy = float2(p.x * c - p.y * s, p.x * s + p.y * c); s = sin(a * .7); c = cos(a * .7); p.yz = float2(p.y * c - p.z * s, p.y * s + p.z * c); return p; }
             V vert(A i)
             {
@@ -38,7 +39,7 @@ Shader "Game/Crater"
                 }
                 float3 w = TransformObjectToWorld(p); n = normalize(TransformObjectToWorldNormal(n)); o.w = w; o.lay = TransformObjectToWorld(was).xz;
                 float3 place = w; if (!stone) { float3 eye = _WorldSpaceCameraPos; place = eye + (w - eye) * ((.004 - eye.y) / min(w.y - eye.y, -.05)); } o.p = TransformWorldToHClip(place);
-                half shade = crack ? .8 : lerp(1, i.kind.w, stone ? 1 : 1 - back); o.light = Above(w, n) * shade; o.pools = Pools(w, n) * shade; o.kind = half4(i.kind.x, crack ? 1 : i.kind.y, i.kind.w, stone ? 1 : i.kind.z);
+                float shade = crack ? .8 : lerp(1, i.kind.w, stone ? 1 : 1 - back); o.light = Above(w, n) * shade; o.pools = Pools(w, n) * shade; o.kind = float4(i.kind.x, crack ? 1 : i.kind.y, i.kind.w, stone ? 1 : i.kind.z);
                 // The embers cool from the rim inwards. Faces that look into the hole take their light.
                 float cool = cold ? smoothstep(.5, 2.2, tc) : smoothstep(.7, 3.5, tc), facing = saturate(dot(n, normalize(float3(UNITY_MATRIX_M._m03 - w.x, .35, UNITY_MATRIX_M._m23 - w.z))) * .8 + .2), heat = smoothstep(0, .12, t) * min(1, _Life.w) * (1 - back);          // rain puts them out sooner
                 o.glow.x = i.start.w * heat * (i.kind.x > .5 ? facing * (1 - cool) * (1 - cool) * .5 : saturate(1.25 - cool * 1.35 / (.35 + .65 * i.start.w)));
@@ -49,15 +50,15 @@ Shader "Game/Crater"
             }
             // Drawn like the figures (owner, 28 December 2026: "more outlined, sharper"): clear steps of light and colour, and a dark line at every edge.
             float Per(float f) { return max(length(float2(ddx(f), ddy(f))), 1e-5); }          // how much a field changes from one pixel to the next
-            half Edge(float f, float at, float per) { float w = max(per * .7, 1e-4); return smoothstep(at - w, at + w, f); }
-            half Line(float px, float wide) { return 1 - smoothstep(wide, wide + max(_ScreenParams.y, 360) / 720 * .8, px); }
-            half3 Cel(half3 l) { float s = log2(max(dot(l, half3(.333, .333, .333)), .004)) * 1.7, e = frac(s), w = clamp(Per(s) * .7, .01, .3); return l * exp2((floor(s) + smoothstep(.5 - w, .5 + w, e) - s) / 1.7); }
-            half4 frag(V i) : SV_Target
+            float Edge(float f, float at, float per) { float w = max(per * .7, 1e-4); return smoothstep(at - w, at + w, f); }
+            float Line(float px, float wide) { return 1 - smoothstep(wide, wide + max(_ScreenParams.y, 360) / 720 * .8, px); }
+            float3 Cel(float3 l) { float s = log2(max(dot(l, float3(.333, .333, .333)), .004)) * 1.7, e = frac(s), w = clamp(Per(s) * .7, .01, .3); return l * exp2((floor(s) + smoothstep(.5 - w, .5 + w, e) - s) / 1.7); }
+            float4 frag(V i) : SV_Target
             {
-                float2 at = (i.lay - float2(0, _Size.z)) / _Size.xy; half3 map = SAMPLE_TEXTURE2D(_Map, sampler_Map, at).rgb, soft = SAMPLE_TEXTURE2D_LOD(_Map, sampler_Map, at, 5).rgb; float n = Noise(i.lay * 3.3 + _Life.z), fine = Noise(i.lay * 9.1 + _Life.z);
+                float2 at = (i.lay - float2(0, _Size.z)) / _Size.xy; float3 map = SAMPLE_TEXTURE2D(_Map, sampler_Map, at).rgb, soft = SAMPLE_TEXTURE2D_LOD(_Map, sampler_Map, at, 5).rgb; float n = Noise(i.lay * 3.3 + _Life.z), fine = Noise(i.lay * 9.1 + _Life.z);
                 // Paving as in Floor.shader; earth: the soft colour of the place, warmer and darker, lumpy.
-                float unit = max(_ScreenParams.y, 360) / 720, per = Per(i.edge.x), mould = i.kind.y + (n - .5) * .55 + (fine - .5) * .22, lumps = n * .66 + fine * .34, pl = Per(lumps), pm = Per(mould); bool ring = i.edge.y < -.5, crack = i.kind.x > 1.5 && i.kind.x < 2.5; half ink = 0;          // ring: the ground itself
-                half3 o = lerp(dot(map, half3(.3, .59, .11)), map, .68) * half3(.80, .81, .84); half earth = i.kind.y;
+                float unit = max(_ScreenParams.y, 360) / 720, per = Per(i.edge.x), mould = i.kind.y + (n - .5) * .55 + (fine - .5) * .22, lumps = n * .66 + fine * .34, pl = Per(lumps), pm = Per(mould); bool ring = i.edge.y < -.5, crack = i.kind.x > 1.5 && i.kind.x < 2.5; float ink = 0;          // ring: the ground itself
+                float3 o = lerp(dot(map, float3(.3, .59, .11)), map, .68) * float3(.80, .81, .84); float earth = i.kind.y;
                 if (ring)
                 {
                     // Where paving and broken earth meet there is a line; one on the lip of the hole, one at the foot of its wall, thin ones around two ledges further down.
@@ -65,8 +66,8 @@ Shader "Game/Crater"
                     ink = max(ink, max(Line(abs(i.edge.x - 7) / per, unit * 1.5), Line(abs(i.edge.x - 5) / per, unit * .7))); ink = max(ink, max(Line(abs(down - 3.6) / pd, unit * .45), Line(abs(down - 2.1) / pd, unit * .45)) * .75);
                 }
                 else if (i.edge.y > 0) ink = Line(i.edge.x / per, min(i.edge.y * unit, .20 / per)) * (i.kind.x < 1.5 ? smoothstep(.06, .18, _Life.x) : 1);          // a slab has no line before it has broken out of the floor
-                o = lerp(o, half3(.52, .60, .74), i.glow.z * smoothstep(.0, .16, .30 - dot(map, .33) + Noise(i.lay * 5) * .10) * .90 * (1 - earth)); o = lerp(o, (dot(soft, .33) * .6 + soft * .4) * half3(.74, .60, .52) * (.70 + .24 * Edge(lumps, .40, pl) + .26 * Edge(lumps, .62, pl)), earth); o *= lerp(1, .78, _Air.y);
-                half a = i.kind.w; if (ring) a = lerp(a, min(1, a * 2.4), earth); float g = i.glow.x; bool cold = _Life.w > 1.5; half line_ = 0;          // line_: the drawn edge of a crack
+                o = lerp(o, float3(.52, .60, .74), i.glow.z * smoothstep(.0, .16, .30 - dot(map, .33) + Noise(i.lay * 5) * .10) * .90 * (1 - earth)); o = lerp(o, (dot(soft, .33) * .6 + soft * .4) * float3(.74, .60, .52) * (.70 + .24 * Edge(lumps, .40, pl) + .26 * Edge(lumps, .62, pl)), earth); o *= lerp(1, .78, _Air.y);
+                float a = i.kind.w; if (ring) a = lerp(a, min(1, a * 2.4), earth); float g = i.glow.x; bool cold = _Life.w > 1.5; float line_ = 0;          // line_: the drawn edge of a crack
                 if (cold) o *= lerp(.30, 1, smoothstep(.8, 2.0, distance(i.lay, UNITY_MATRIX_M._m03_m23) / length(UNITY_MATRIX_M._m00_m10_m20) + (n - .5) * .5));
                 if (crack)
                 {
@@ -74,8 +75,8 @@ Shader "Game/Crater"
                     float side = abs(i.kind.z) + (fine - .5) * .35, ps = Per(side); a *= (1 - Edge(side, .86, ps)) * i.glow.y; line_ = Edge(side, .46, ps); o *= .16; g *= (1 - Edge(side, .46, ps)) * 1.05;
                 }
                 else if (i.kind.x < .5) { float vein = 1 - abs(n * .62 + fine * .38 - .5) * 2; g *= .20 + .42 * n + .42 * smoothstep(.55, 1, vein); }          // embers in the ground: a soft bed, brighter veins
-                half3 c = o * Cel(i.light) + (o + .02) * i.pools * 1.5; half h = lerp(saturate(g), Steps(saturate(g), 1), .85 * step(.02, g)); c = Air(c, i.w); float x = smoothstep(.2, 1, _Life.x); half3 hot = cold ? half3(.34, .58, 1.45) * ((.35 + .9 * h) * (1 - x) * (1 - x)) + Lava(h * .34) * (x * x) : Lava(h * .72); c = lerp(c, hot * (1 + _Own.xyz), smoothstep(.04, .72, h) * .90); c = lerp(c, (cold ? InkCold : InkFire) * .8, line_ * .85); c = lerp(c, cold ? half3(.010, .016, .034) : half3(.034, .014, .012), ink * .92 * (1 - smoothstep(.2, .75, _Life.y))); a *= i.glow.w;
-                return half4(c * a, a);
+                float3 c = o * Cel(i.light) + (o + .02) * i.pools * 1.5; float h = lerp(saturate(g), Steps(saturate(g), 1), .85 * step(.02, g)); c = Air(c, i.w); float x = smoothstep(.2, 1, _Life.x); float3 hot = cold ? float3(.34, .58, 1.45) * ((.35 + .9 * h) * (1 - x) * (1 - x)) + Lava(h * .34) * (x * x) : Lava(h * .72); c = lerp(c, hot * (1 + _Own.xyz), smoothstep(.04, .72, h) * .90); c = lerp(c, (cold ? InkCold : InkFire) * .8, line_ * .85); c = lerp(c, cold ? float3(.010, .016, .034) : float3(.034, .014, .012), ink * .92 * (1 - smoothstep(.2, .75, _Life.y))); a *= i.glow.w;
+                return float4(c * a, a);
             }
             ENDHLSL
         }
