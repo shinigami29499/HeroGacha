@@ -110,7 +110,7 @@ public partial class Hud
 
         // On into the fight.
         int fight = chosen; Orange(all, 1920 - 40 - MainW, 908, true, "chapterfight", "Fight", () => ToFight(fight));
-        string rule = "rule." + (chosen + 1), says = Has(rule) ? Said(rule, Trial.Of(chosen).through) : ""; const float room_ = 1920 - 40 - MainW - 30 - from; var fresh = Word(At(all, from, 898, room_, 104), says, 34, Ink, TextAnchor.MiddleLeft, true, false, true); while (fresh.preferredHeight > 104 && fresh.fontSize > 28) fresh.fontSize -= 1;          // what is new in this fight
+        string rule = "rule." + (chosen + 1), says = Has(rule) ? Said(rule) : ""; const float room_ = 1920 - 40 - MainW - 30 - from; var fresh = Word(At(all, from, 898, room_, 104), says, 34, Ink, TextAnchor.MiddleLeft, true, false, true); while (fresh.preferredHeight > 104 && fresh.fontSize > 28) fresh.fontSize -= 1;          // what is new in this fight
         Word(At(all, from, 1006, room_, 48), Said("story.rounds", StoryRun.Rounds(chosen)), 32, Lead, TextAnchor.MiddleLeft, true, false);
     }
 
