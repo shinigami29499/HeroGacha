@@ -54,10 +54,10 @@ public partial class Hud
         if (title) return; var r = Whole(pages, "Title"); title = r; var ground = Draw(Whole(r, "Ground"), page, new Rect(0, 0, 1, 1), Color.white); ground.raycastTarget = true; grounds.Add(ground); places["titlearea"] = (RectTransform)ground.transform; OnTap(ground, () => Open("home"));
         var all = Box(r, Mid, 0, 0, 1920, 1080); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / 1920);
         // Every hero there is, side by side, and the name of the game under them.
-        var list = Everybody(); const float gap = 36; float w = Mathf.Min(430, (1840 - (list.Count - 1) * gap) / list.Count), h = w * 1156 / 668, x = 960 - (list.Count * w + (list.Count - 1) * gap) / 2;
+        var list = Everybody(); const float gap = 36; float w = Mathf.Min(520, (1840 - (list.Count - 1) * gap) / list.Count), h = w * 7 / 5, x = 960 - (list.Count * w + (list.Count - 1) * gap) / 2;
         foreach (var job in list)
         {
-            var k = Kit.Of(job); var card = At(all, x, 56 + (744 - h) / 2, w, h); Flat(At(card, 0, 10, w, h), new Color(.1f, .1f, .18f, .3f)).Round(24).Soft(34); Late("title", Draw(At(card, 0, 0, w, h), null, Behind(w / h, 668f / 1156, .5f, 0, 1), Color.white).Round(24), k, "portrait", () => OldFace(0, w / h)); x += w + gap;
+            var k = Kit.Of(job); var card = At(all, x, 56 + (744 - h) / 2, w, h); Flat(At(card, 0, 10, w, h), new Color(.1f, .1f, .18f, .3f)).Round(24).Soft(34); Late("title", Draw(At(card, 0, 0, w, h), null, new Rect(0, 0, 1, 1), Color.white).Round(24), k, "portrait", () => OldFace(0, w / h)); x += w + gap;
         }
         Word(At(all, 0, 838, 1920, 130), "Afterquiet", 112, Ink, TextAnchor.MiddleCenter, true, false); Flat(At(all, 906, 964, 80, 7), Fire); Flat(At(all, 994, 964, 20, 7), Ink);
         Word(At(all, 0, 990, 1920, 60), "Tap to start", 36, Lead, TextAnchor.MiddleCenter, false, false);
@@ -77,7 +77,7 @@ public partial class Hud
         var fade = At(r, 0, 0, Mathf.Min(1400, wide * .62f), 1080); fade.anchorMin = Vector2.zero; fade.anchorMax = new Vector2(0, 1); fade.sizeDelta = new Vector2(fade.sizeDelta.x, 0); fade.pivot = new Vector2(0, .5f); fade.anchoredPosition = Vector2.zero; Flat(fade, colour).Far(A(colour, 0)).Ramp(.52f, 1).free = true;
 
         // The card of the hero who leads; a tap opens the hero's page.
-        const float ch = 1000, cw = ch * 668 / 1156; float cx = left + 232; var card = At(r, cx, 40, cw, ch); places["homehero"] = card; Flat(At(card, 0, 14, cw, ch), new Color(.08f, .04f, .08f, .42f)).Round(28).Soft(40);
+        const float ch = 1000, cw = ch * 5 / 7; float cx = left + 232; var card = At(r, cx, 40, cw, ch); places["homehero"] = card; Flat(At(card, 0, 14, cw, ch), new Color(.08f, .04f, .08f, .42f)).Round(28).Soft(40);
         Late("home", Draw(At(card, 0, 0, cw, ch), null, new Rect(0, 0, 1, 1), Color.white).Round(28), k, "portrait", () => OldFace(0, cw / ch)); Flat(At(card, 0, 0, cw, ch), A(Color.white, .85f)).Round(28).Line(4);
         OnTap(Flat(At(card, 0, 0, cw, ch), Clear), () => Turn(k.job));
         Flat(At(card, 0, ch - 210, cw, 210), A(Night, 0)).Foot(A(Night, .9f)).Round(28).free = true;
@@ -97,13 +97,11 @@ public partial class Hud
         const float bw = 960, gap = 20, t = (bw - 2 * gap) / 3; var block = Box(r, new Vector2(1, 0), -right, 40, bw, 840, new Vector2(1, 0)); float room = wide - right - (cx + cw + 40); block.localScale = Vector3.one * Mathf.Clamp(room / bw, .7f, 1);
         void Way(int i, string sign, bool menu, string name, string note, string place, Action act)
         {
-            var b = Tile(block, i * (t + gap), 210, t, 330, place, Color.white, act); var s = At(b, 34, 40, 96, 96); if (menu) MenuSign(s, sign, Fire); else Sign(s, sign, Fire);
-            Word(At(b, 30, note == "" ? 250 : 210, t - 40, 60), name, 44, Ink, thick: true, dark: false); if (note != "") Word(At(b, 30, 268, t - 40, 40), note, 28, Lead, dark: false);
+            var b = Tile(block, i * (t + gap), 250, t, 420, place, Color.white, act); var s = At(b, 34, 44, 120, 120); if (menu) MenuSign(s, sign, Fire); else Sign(s, sign, Fire);
+            Word(At(b, 30, note == "" ? 340 : 300, t - 40, 60), name, 44, Ink, thick: true, dark: false); if (note != "") Word(At(b, 30, 358, t - 40, 40), note, 28, Lead, dark: false);
         }
         int many = Everybody().Count; Way(0, "heroes", false, "Heroes", many == 1 ? "1 hero" : $"{many} heroes", "homeheroes", () => Open("heroes")); Way(1, "melee", false, "Team", "positions", "hometeam", () => Open("team")); Way(2, "fist", false, "Playground", "Try a hero", "homeplayground", () => { toHome = true; Try(Playground.Who); });
 
-        var story = At(block, 0, 560, bw, 280); places["homeplay"] = story; Flat(At(story, 0, 10, bw, 280), new Color(.45f, .16f, .02f, .34f)).Cut(36).Soft(30);
-        var face = Flat(At(story, 0, 0, bw, 280), new Color(1, .55f, .18f)).Cut(36).Foot(new Color(.91f, .37f, .07f)); Flat(At(story, 16, 16, bw - 32, 248), A(Color.white, .38f)).Cut(26).Line(3); OnTap(face, () => Open("chapters"));
-        MenuSign(At(story, 70, 70, 140, 140), "book", Color.white); Word(At(story, 260, 66, 640, 150), "Story", 120, Color.white, thick: true, dark: false);
+        Orange(block, bw - MainW, 840 - MainH, true, "homeplay", "Story", () => Open("chapters"), "book", true);
     }
 }

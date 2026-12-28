@@ -22,14 +22,12 @@ public partial class Hud
     const int AtOnce = 2;                             // so many cards at most are drawn for one picture of the screen
     const float Longest = 1.2f;                       // so many seconds at most a card falls behind, so that the heroes do not blink together
     const float Slower = .4f;                         // by this share it moves slower until it has; it never stands (owner: a card did not move at once)
-    const int FilmW = 668, FilmH = 1156;              // like the drawing "portrait"
     float held_ = -1;                                 // only for checks: the moment that is held, below 0 none
 
     /// <summary>The clear pane over the drawing on which the moving card appears. Its picture holds only the part that is seen of it.</summary>
     void Film(Large l, Kit k)
     {
-        if (k.art == null) return; var s = l.on; l.loop = File(k, "moving"); l.grid = new Vector2Int(FilmW, FilmH); bool row = l.page == "heroes";
-        if (row) { var size = s.rectTransform.sizeDelta * Mathf.Clamp(pages.GetComponent<Canvas>().scaleFactor, .6f, 1); l.grid = new Vector2Int(Mathf.CeilToInt(size.x), Mathf.CeilToInt(size.y)); } else l.part = new Rect(0, 0, 1, 1);
+        if (k.art == null) return; var s = l.on; l.loop = File(k, "moving"); var size = s.rectTransform.sizeDelta * Mathf.Clamp(pages.GetComponent<Canvas>().scaleFactor, .6f, 1); l.grid = new Vector2Int(Mathf.CeilToInt(size.x), Mathf.CeilToInt(size.y));
         l.film = Draw(Whole(s.transform, "Film"), null, new Rect(0, 0, 1, 1), A(Color.white, 0)); l.film.round = s.round; l.film.painted = true; l.film.enabled = false;
     }
 
