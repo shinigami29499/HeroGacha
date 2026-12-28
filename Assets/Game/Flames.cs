@@ -95,7 +95,7 @@ public class Flames : MonoBehaviour
     }
 
     /// <summary>Half the width of a fist and of a foot of the first build, metres.</summary>
-    const float Fist = .058f, Foot = .058f;
+    const float Fist = .058f, Foot = .043f;
     readonly Vector3[] swirl = new Vector3[17], hang = new Vector3[12];
 
     /// <summary>Lin's fire (owner, 28 December 2026: "fire should wrap around hand both"; "the fire cover the hand"; "i want sth more of a burning"): the fists themselves are alight (Toon.shader) and engulfed, a white-yellow heart, an orange body that licks upwards and trails behind when the fist moves, dark tips that tear off, thin smoke, embers, and its light on her and on the floor. Thin swirls wind up to near the elbow. The boots carry less.
@@ -131,7 +131,7 @@ public class Flames : MonoBehaviour
             }
             var sphere = new Vector4(at.x, at.y, at.z, 1.35f * Fist * tall * Mathf.Clamp(l.size, .8f, 1.4f) * on); if (i == 0) first = sphere; else second = sphere;
             var side = Vector3.Cross(FollowCam.Near, axis).normalized;          // to the side of the flame, as the picture shows it
-            Pyre.Glow(at + axis * (1.6f * R), 15 * R, 14 * R, .85f * on, 2.5f * R); Pyre.Floor(floor, 11 * R, 8 * R, .40f * on);
+            Pyre.Glow(at + axis * (1.6f * R), 13 * R, 12 * R, .55f * on, 2.5f * R); Pyre.Floor(floor, 11 * R, 8 * R, .40f * on);
             Trail(l, R, own, on);
             for (int k = 0; k < 2; k++)
             {
@@ -140,17 +140,14 @@ public class Flames : MonoBehaviour
                 Pyre.Fume(from, R * (3.2f + 3.2f * f), R * (4.6f + 4 * f), own + k * 9.7f + Mathf.Floor(go) % 53 * 3.1f, Mathf.Min(1, f * 5) * (1 - f) * 1.9f * on, 2 * R);
             }
             Swirls(l, R, on);
-            // Behind the fist the body of the fire and two tongues; in front a hollow veil, so the fist is seen burning inside it.
-            Pyre.Lick(at - axis * (1.9f * R), at + axis * (7 * R * stretch), 2.9f * R, own, .8f * R, on);
-            for (int k = 0; k < 2; k++)
-            {
-                float off = k == 0 ? -1.15f : 1.2f, high = k == 0 ? 4.3f : 3.7f, wide = k == 0 ? 1.35f : 1.2f; var root = at + side * (R * off) - axis * (.55f * R);
-                Pyre.Lick(root, root + (axis + side * (off * .26f)) * (R * high * 1.12f * stretch), R * wide * 1.2f, own + 11.3f * (k + 1), .8f * R, .95f * on, 1.12f);
-            }
-            Pyre.Glow(at, 5 * R, .75f * on, .8f * R);
-            Pyre.Lick(at - axis * (1.6f * R), at + axis * (4.3f * R * stretch), 2 * R, own + 5.1f, -1.2f * R, .92f * on, 1.25f, .62f);
+            // Two flames behind the fist, the second trailing back along the forearm, and a faint hollow veil in front: the knuckles stay clear (design lead: at all stacks it was one solid block).
+            Pyre.Lick(at - axis * (1.9f * R), at + axis * (6 * R * stretch), 2.4f * R, own, 1.6f * R, on);
+            var back = l.joint.position - l.bone.position; back -= FollowCam.Near * Vector3.Dot(back, FollowCam.Near); var trail = (axis + back.normalized * 1.2f).normalized; var aft = at + back.normalized * (.8f * R);
+            Pyre.Lick(aft - trail * (.6f * R), aft + trail * (4.6f * R * stretch), 1.55f * R, own + 11.3f, 1.2f * R, .92f * on, 1.12f);
+            Pyre.Glow(at, 4 * R, .50f * on, .8f * R);
+            Pyre.Lick(at - axis * (1.5f * R), at + axis * (3.6f * R * stretch), 1.7f * R, own + 5.1f, -1.2f * R, .65f * on, 1.25f, .85f);
             float flick = 1 + .12f * Mathf.Sin(Time.time * 23 + own) + .08f * Mathf.Sin(Time.time * 37 + own * 3);
-            Pyre.Glow(at, 4.4f * R * flick, .80f * on, -1.5f * R);
+            Pyre.Glow(at, 3.4f * R * flick, .42f * on, -1.5f * R);
             Pyre.Embers(at, R, own, 7, 3 * R, l.vel * (-.10f), -.5f * R, on);
         }
         if (body_ && (first.w > 0 || second.w > 0 || glowing)) { body_.Fists(first, second); glowing = first.w > 0 || second.w > 0; }

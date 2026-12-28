@@ -82,7 +82,7 @@ def shade(mode, x, y, seed, t, power, hollow):
         x1 = x + (noise(seed + y * 2.2 - t * .9, seed) - .5) * 1.1
         d = 1 - np.hypot(x1 * 1.35, (y - .5) * 2.1) + (n1 * .6 + n2 * .4 - .5) * 1.5
         cover = smooth(.0, .65, d) * smooth(1, .72, r) * .60 * power
-        return np.array((.060, .046, .046)) * cover[..., None], cover
+        return np.array((.044, .033, .033)) * cover[..., None], cover
     k = np.clip(1 - np.hypot(x, (y - .5) * 2), 0, 1) * power          # an ember
     return np.dstack((k * 2.6, k * 1.0, k * .08)), np.clip(k * 1.4, 0, 1)
 
@@ -160,22 +160,24 @@ def hand_fire(pic, limb, at, elbow, t, front):
     side = np.array((-axis[1], axis[0]))
     s = limb.seed
     if not front:
-        pic.disc(GLOW, at + axis * R * 1.6, R * 15, R * 14, s, t, .85, behind=True)
+        pic.disc(GLOW, at + axis * R * 1.6, R * 13, R * 12, s, t, .55, behind=True)
         pic.disc(GLOW, at + (0, R * 9.5), R * 11, R * 4.6, s, t, .40, behind=True)          # its light on the floor
         for k in range(2):
             go = t * .55 + s + k * .5
             f = go - np.floor(go)
             base = at + axis * R * (4.4 + 4.4 * f) + side * (np.sin(go * 3 + k * 4) * R * 1.1)
             pic.disc(SMOKE, base - limb.vel * .03 * f, R * (3.2 + 3.2 * f), R * (4.6 + 4.0 * f), s + k * 9.7 + np.floor(go) * 3.1, t, min(1, f * 5) * (1 - f) * 1.9)
-        pic.quad(FLAME, at - axis * R * 1.9, at + axis * R * 7.0 * stretch, R * 2.9, s, t, 1.0)
-        for k, (off, high, wide) in enumerate(((-1.15, 4.3, 1.35), (1.20, 3.7, 1.20))):
-            root = at + side * R * off - axis * R * .55
-            pic.quad(FLAME, root, root + (axis + side * off * .26) * R * high * 1.12 * stretch, R * wide * 1.2, s + 11.3 * (k + 1), t * 1.12, .95)
-        pic.disc(GLOW, at, R * 5.0, R * 5.0, s, t, .75)
+        pic.quad(FLAME, at - axis * R * 1.9, at + axis * R * 6.0 * stretch, R * 2.4, s, t, 1.0, behind=True)
+        back = (elbow - at) / np.linalg.norm(elbow - at)
+        along = axis + back * 1.2
+        along /= np.linalg.norm(along)
+        root = at + back * R * .8
+        pic.quad(FLAME, root - along * R * .6, root + along * R * 4.6 * stretch, R * 1.55, s + 11.3, t * 1.12, .92, behind=True)
+        pic.disc(GLOW, at, R * 4.0, R * 4.0, s, t, .50)
     else:
-        pic.quad(FLAME, at - axis * R * 1.6, at + axis * R * 4.3 * stretch, R * 2.0, s + 5.1, t * 1.25, .92, hollow=.62)
+        pic.quad(FLAME, at - axis * R * 1.5, at + axis * R * 3.6 * stretch, R * 1.7, s + 5.1, t * 1.25, .65, hollow=.85)
         flick = 1 + .12 * np.sin(t * 23 + s) + .08 * np.sin(t * 37 + s * 3)
-        pic.disc(GLOW, at, R * 4.4 * flick, R * 4.4 * flick, s, t, .80)
+        pic.disc(GLOW, at, R * 3.4 * flick, R * 3.4 * flick, s, t, .42)
         embers(pic, at, s, t, 7, R * 3, -limb.vel * .10)
 
 
@@ -251,6 +253,7 @@ def trail(pic, limb, t):
 
 
 def foot_fire(pic, limb, at, t, front):
+    R = 9.6          # the boots carry less
     s = limb.seed
     lean = -limb.vel[0] * .0016
     axis = np.array((lean, -1.0))

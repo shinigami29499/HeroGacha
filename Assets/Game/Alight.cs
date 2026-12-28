@@ -1,20 +1,20 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>The burn on a body (owner, 28 December 2026: "this kind of ing fire is out of placed.."; "fire spell should have some form of smoke"). The design lead's drawing (Design/fire/FIRE.md): closed flames with a drawn edge, rooted on the floor, and flat puffs of dark smoke behind them. Looks only.
-/// Level 1 and 2: six curled licks round the feet; 3 and 4: five tall tongues behind the body as well; 5 and 6: taller, and one tongue climbs a leg. Stacks alone: two small licks. The face stays free: nothing in front goes above .4 of the figure's height.
-/// Stamped anew in every picture from the clock of the game alone (Pyre.cs), so a paused picture stands still.</summary>
+/// <summary>The burn on a body (owner, 28 December 2026: "fire spell should have some form of smoke"; "i want sth more of a burning"): live flames (Pyre.cs) rooted on the floor, thin smoke and embers. Looks only.
+/// The flames stand in uneven clumps of unlike height, lean and pace, never a row (design lead: "a picket fence"). Level 1 and 2: clumps round the feet; 3 and 4: taller ones behind the body as well; 5 and 6: taller, and one climbs a leg; 6: one on a shoulder too. Stacks alone: two small licks. The face stays free.
+/// Asked for anew in every picture by the clock of the game alone, so a paused picture stands still.</summary>
 [DefaultExecutionOrder(400)]
 public class Alight : MonoBehaviour
 {
-    class One { public Transform root, hips, head; public int level; public float fed, power, own, puff, floor; }
+    class One { public Transform root, hips, head, shoulder; public int level; public float fed, power, own, puff, floor; }
     static readonly List<One> all = new(); static Alight one;
     const float Waits = .3f, Comes = 5, Goes = 6;          // seconds without a call until it goes out; shares a second it comes and goes
 
-    // In heights of the figure, x to the right of the screen from the middle of the body. The licks round the feet: where, and how high at level 1.
-    static readonly float[] lickAt = { -.26f, -.18f, -.06f, .06f, .16f, .26f }, lickHigh = { .21f, .14f, .10f, .11f, .15f, .22f };
-    // The tongues behind: root, tip, height of the tip over the floor at level 3 and at level 5, half their width, root over the floor.
-    static readonly float[] backAt = { -.17f, .20f, -.08f, .14f, .01f }, tipAt = { -.36f, .35f, -.24f, .28f, -.01f }, tipLow = { .43f, .48f, .48f, .34f, .34f }, tipHigh = { .55f, .61f, .61f, .44f, .44f }, backWide = { .095f, .100f, .072f, .068f, .108f }, backFoot = { .06f, .06f, .10f, .10f, .06f };
+    // In heights of the figure, x to the right of the screen from the middle of the body. Round the feet, two clumps and one small flame between: where, how high at level 1, which way it leans (of its height).
+    static readonly float[] lickAt = { -.25f, -.19f, -.13f, .14f, .21f, .02f }, lickHigh = { .12f, .23f, .09f, .18f, .10f, .07f }, lickLean = { -.40f, -.12f, .22f, .30f, .08f, -.06f };
+    // Behind the body: root, tip, height of the tip over the floor at level 3 and at level 5, half their width, root over the floor, pace of its own clock.
+    static readonly float[] backAt = { -.18f, -.12f, .16f, .21f, .04f }, tipAt = { -.34f, -.14f, .20f, .36f, .07f }, tipLow = { .50f, .30f, .42f, .27f, .22f }, tipHigh = { .66f, .40f, .55f, .34f, .28f }, backWide = { .105f, .068f, .095f, .062f, .080f }, backFoot = { .06f, .07f, .09f, .06f, .10f }, backPace = { .82f, 1.18f, .95f, 1.27f, .74f };
 
     /// <summary>For the checks: bodies that burn now.</summary>
     public static int Live => all.Count;
@@ -28,7 +28,7 @@ public class Alight : MonoBehaviour
         if (b == null)
         {
             var a = body.GetComponent<Animator>(); if (!a) return false;
-            b = new One { root = body, hips = a.GetBoneTransform(HumanBodyBones.Hips), head = a.GetBoneTransform(HumanBodyBones.Head), own = Random.Range(0, 50f) };
+            b = new One { root = body, hips = a.GetBoneTransform(HumanBodyBones.Hips), head = a.GetBoneTransform(HumanBodyBones.Head), shoulder = a.GetBoneTransform(HumanBodyBones.RightUpperArm), own = Random.Range(0, 50f) };
             if (!b.hips || !b.head) return false;
             all.Add(b);
         }
@@ -59,16 +59,16 @@ public class Alight : MonoBehaviour
         // The height of the figure as it is seen, from the floor to the top of its head. It is taken slowly: a flinch does not shake the fire.
         float seen = Mathf.Max(.3f, Vector3.Dot(b.head.position + Vector3.up * (.17f * size) - floor, up)); b.floor = b.floor <= 0 ? seen : Mathf.Lerp(b.floor, seen, 1 - Mathf.Exp(-4 * dt)); float H = b.floor;
         Vector3 At(float x, float y) => floor + right * (x * H) + up * (y * H);
-        float step = Mathf.Floor(Time.time * 10) / 10, power = b.power, grown = .45f + .55f * power, more = 1 + .33f * Mathf.Clamp01((b.level - 1) / 5f);          // drawn on steps, like the figures
-        float Live(float k, float much) => 1 + much * Mathf.Sin(step * 9 + k * 2.3f + b.own);
-        float Sway(float k) => .022f * Mathf.Sin(step * 6 + k * 4.1f + b.own * 3);
+        float time = Time.time, power = b.power, grown = .45f + .55f * power, more = 1 + .33f * Mathf.Clamp01((b.level - 1) / 5f);
+        float Live(float k, float much) => 1 + much * (Mathf.Sin(time * (5 + k % 4) + k * 2.3f + b.own) + .5f * Mathf.Sin(time * (11 + k % 3) + k * 5.1f));
+        float Sway(float k) => .022f * Mathf.Sin(time * (4 + k % 3) + k * 4.1f + b.own * 3);
 
         if (b.level >= 3)          // the tall ones behind the body
             for (int i = 0; i < 5; i++)
             {
                 float tall = b.level >= 5 ? tipHigh[i] : tipLow[i] * (b.level >= 4 ? 1.06f : 1), foot = backFoot[i];
-                var root = At(backAt[i], foot); var tip = At(tipAt[i] + Sway(i), foot + (tall - foot) * grown * Live(i, .09f));
-                Pyre.Lick(root, tip, 1.25f * backWide[i] * H * power, b.own + i * 3.7f, .30f * size, power, .80f + .05f * i);
+                var root = At(backAt[i], foot); var tip = At(tipAt[i] + Sway(i), foot + (tall - foot) * grown * Live(i, .11f));
+                Pyre.Lick(root, tip, 1.25f * backWide[i] * H * power, b.own + i * 3.7f, .30f * size, power, backPace[i]);
             }
 
         // Round the feet, in front of them.
@@ -77,11 +77,17 @@ public class Alight : MonoBehaviour
             for (int i = 0; i < 6; i++)
             {
                 float high = lickHigh[i] * more * grown * Live(i + 7, .14f);
-                Pyre.Lick(At(lickAt[i], .022f), At(lickAt[i] + (i % 2 == 0 ? -.16f : .16f) * high + Sway(i + 7), .032f + high * 1.1f), 1.25f * (.043f + .015f * (i is 0 or 5 ? 1 : 0)) * H * power, b.own * 2 + i * 2.9f, -.30f * size, power, .9f + .04f * i);
+                Pyre.Lick(At(lickAt[i], .022f), At(lickAt[i] + lickLean[i] * high + Sway(i + 7), .032f + high * 1.1f), (.028f + .15f * lickHigh[i]) * H * power, b.own * 2 + i * 2.9f, -.30f * size, power, .8f + .13f * (i * 3 % 5));
             }
 
         if (b.level >= 5)          // one tongue climbs a leg
             Pyre.Lick(At(.07f, .08f), At(.13f + Sway(20), .09f + .32f * grown * Live(20, .09f)), .070f * H * power, b.own + 17, -.20f * size, power * .9f);
+
+        if (b.level >= 6 && b.shoulder)          // one has caught on a shoulder
+        {
+            var on = b.shoulder.position; float out_ = Vector3.Dot(on - floor, right) < 0 ? -1 : 1;
+            Pyre.Lick(on - up * (.03f * H), on + up * (.19f * H * Live(30, .12f)) + right * (out_ * .07f * H), .055f * H * power, b.own + 23, -.20f * size, power, 1.1f);
+        }
 
         // Embers: as many as the level, rising from the hips beside the body.
         for (int i = 0; i < Mathf.Clamp(b.level, 1, 6); i++)

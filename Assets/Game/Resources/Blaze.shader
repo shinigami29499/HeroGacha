@@ -67,7 +67,7 @@ Shader "Game/Blaze"
                 float bent = x + (Noise(float2(seed + y * 2.2 - t * .9, seed)) - .5) * 1.1;
                 float d = 1 - length(float2(bent * 1.35, (y - .5) * 2.1)) + (n1 * .6 + n2 * .4 - .5) * 1.5;
                 float cover = smoothstep(0, .65, d) * (1 - smoothstep(.72, 1, length(float2(x, (y - .5) * 2)))) * .60 * power;
-                return float4(float3(.060, .046, .046) * cover, cover);
+                return float4(float3(.044, .033, .033) * cover, cover);
             }
             half4 frag(V i) : SV_Target
             {
