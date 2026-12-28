@@ -46,6 +46,7 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | done | Fight | `ee10b0f` | passed, shipped in 1.4 |
 | done | Interface | `37e294d`: **failed** (help check cannot reach entries below the fold; `playground: back in round 9 of 10`), not joined; books again after the fix | yes |
 | now | Fight | `ed83a10` (1.4 merged in): `film Dome breaks,Attack 1,Attack 2,Throw,Burning 0,Burning 1,Burning 6`, then `touch hits,lin,dome,watch`, about 8 minutes | no |
+| next | Interface | `2e145cd`: `touch "buttons and menus,playground"` (both faults of `37e294d` were in the check) | no |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
 
