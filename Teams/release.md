@@ -2,21 +2,33 @@
 
 Held by: orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae (Orca, release lead, Sonnet 5.6), since 28 December 2026 13:30, from orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 (retired: history over 150k, `WORKING.md`, "Leads: how long they live"). Branch `claude/release-lead-2`: it replaces `claude/release-lead` wherever "Handoff" names it. Works alone. Older parts of this note are in Git (`git log -p Teams/release.md`).
 
+## Wrap up (28 December, about 19:10): start here
+
+Owner: "start wraping up for claude session. delete all un use claude session" (through the main session). Start nothing new.
+
+- **Out:** 1.20 (build 20), `main` pushed. 1.14 to 1.20 were released by this session; see "Versions".
+- **In hand:** the interface's Unity turn (`claude/interface-lead-2`: no chevrons, shorter help book, UI writer's second pass), run by the interface lead on `unity-turn`, lock held by them since 19:06. If it passes: ship it ("A release, step by step"; their READY names the commit and the patch note lines).
+- **Then:** leave the main folder on `main`, lock off, Unity closed, and mail the main session that it may write.
+- **Not started, and not to be started in this wrap up:** the fight's turn for Celestia's own body (`claude/celestia-body`, about an hour, first run in Unity; films go to the design lead before its READY). When it ships: `ASSETS.md` loses `Assets/Game/Resources/celeste.png` and gets a line for `Assets/Celeste`. Owner's yes: "The physic on her sleeve and staf still bad. Do some resarch, throe in game for now. Refind after rseach".
+- **Owner's wishes typed to this lead, passed to the main session, not built by us:** "For demo session. A blank model or base model can be use for common stuff that the same for all. So the ui dont get stacked" (`msg_3d0a4551d340`); "Also no need the once and over row / Those under pos ui is also unacceptablr / Button do not have to be round / And no chevron plz. Like never" (`msg_7fa487c189de`, picture `D:\AnimeArt\HeroGacha\work\ui\owner-playground-poses-2026-12-28.jpg`).
+- **Waits for the owner:** nothing from this lead. Never tried on a phone by us (they have opened the playground on one); two real fingers not proven.
+- **Programs of this lead:** none running; no monitor or background wait.
+
 ## Handoff (28 December)
 
 ### The job
 
 Join the teams' tested work, check that it runs together, push `main`, release, keep `START.md`, `ASSETS.md`, the download route and the queue of the Unity window. Only this lead merges game code into `main` and pushes. Ship every passed feature without asking, then say which version is out. Briefs: `D:/AnimeArt/HeroGacha/work/briefs/common.md`, `release.md`; lock for heavy jobs: `D:/AnimeArt/HeroGacha/work/worker-rules.md`.
 
-Sessions: main `7f390958-ba90-45a5-b8f7-7ea4dad754b5`, fight `89cba57f-d86f-4a27-baac-6b48d1243251` (`claude/fight-lead-2`), interface `b41847e2-bfb5-47ca-a371-837138d42bd8`, design `048a749e-9539-4ffd-b560-b759a7e164bd` (each as `orca_session_id:<id>`). A `status` mail wakes nobody: what needs action goes as `handoff`, `question` or `merge_ready`.
+Sessions: main `7f390958-ba90-45a5-b8f7-7ea4dad754b5`, fight `89cba57f-d86f-4a27-baac-6b48d1243251` (`claude/fight-lead-2`), interface `b41847e2-bfb5-47ca-a371-837138d42bd8`, design `45518e5c-5a75-43e3-82ed-96650d40f5ce` (each as `orca_session_id:<id>`). A `status` mail wakes nobody: what needs action goes as `handoff`, `question` or `merge_ready`.
 
 ### A release, step by step
 
 1. Mail main: `main` moves next, hold notes. Wait while `STATE.md` is uncommitted in the main folder.
 2. In the release worktree: merge `main`, then the tested commit. `git diff <tested> HEAD --stat -- Assets ProjectSettings Packages` must be empty (else run the checks of what differs). Update this note.
 3. Take the lock (`mkdir D:/AnimeArt/HeroGacha/work/heavy.lock`, `who.txt`). If taken, wait with a background `until` loop. Remove only your own.
-4. Main folder `E:/Project/HeroGacha` (on `main`): `git merge --ff-only claude/release-lead`.
-5. Unity open there: `bash Tools/live.sh refresh`, wait 45 s, `build` (only when assets or `Setup.cs` changed), `demo`, wait until `Logs/demo/log.txt` is new, `stop` (a demo does not leave play mode by itself). No `Exception|error CS|Shader error` in the new lines of `Logs/editor.log`; look at one picture `Logs/demo/NNN.png`. The team falling late in a `demo` is meant.
+4. Main folder `E:/Project/HeroGacha` (on `main`): `git merge --ff-only claude/release-lead-2`.
+5. Unity open there (wait until `live.sh state` answers `state ok` before any other command, else it can enter play mode before it has compiled): `bash Tools/live.sh refresh`, wait 45 s, `build` (only when assets or `Setup.cs` changed), `demo`, wait until `Logs/demo/log.txt` is new, `stop` (a demo does not leave play mode by itself). No `Exception|error CS|Shader error` in the new lines of `Logs/editor.log`; look at one picture `Logs/demo/NNN.png`. The team falling late in a `demo` is meant.
 6. `git push origin main`; `bash Tools/live.sh quit`, wait 30 s; `python Tools/release.py --check`; `python Tools/release.py "## Fight" "line" ...` in the background (headings `## Heroes`, `## Fight`, `## Screens`; at most 6 lines of 120 characters).
 7. `--check` answers the new version; remove the lock; push; merge `main` into the release branch, update this note, fast-forward `main`, push.
 8. Tell main (version, what is in it, what was not tried), give the next team the window, answer the READY.
