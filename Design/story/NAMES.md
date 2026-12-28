@@ -33,19 +33,25 @@ Chosen by the UI writer and agreed by the story lead, 28 December 2026. Checked 
 
 The passive of the class carries a name in her own colour, as Last Ember does for the warrior and Gentle Flame for the healer.
 
-## The hero of two spirits: Evyn & Nyve
+## The hero of two spirits: Evamor
 
-Story lead's pick, 29 December 2026, open to the owner's change. Rules and the owner's words: `Teams/confirmed/twins.md`.
+The owner's own idea of how the names should work, 29 December 2026: one name for the whole hero, which falls apart into a name for each of the two ("evelyn. white name eve, black lyn", as an example). **Evamor** is the coordinator's pick by that rule. The owner has not judged it yet.
 
-| | Black, life | White, death | Together | Why |
-| --- | --- | --- | --- | --- |
-| **1 (our pick)** | **Evyn** (EV-in) | **Nyve** (rhymes with "five") | **Evyn & Nyve** | Each name is the other read backwards, and both together read the same from either end, as yin and yang do. In Evyn stands *Eve*, which is the evening and, in Hebrew, life. Nyve is close to the Latin *nivis*, "of snow", and sounds like a knife: white to look at, with an edge |
-| 2 | Novie | Finnia | Evenfall | French *vie*, life, against *fin*, the end; the Irish *fionn* is white. "Novie" is also close to "novice", for the naive one. Evenfall is the hour in which light and dark are equal |
-| 3 | Enid | Selah | Twain | Enid is tied to the Welsh *enaid*, soul. Selah is an old word in the Psalms, often read as a pause. Twain is an old word for two |
+| | Name | Why |
+| --- | --- | --- |
+| Both together | **Evamor** (EV-a-mor) | It sounds close to "evermore", for two who are as old as the world. Across the seam stands *amor*, love, which is there only while they are joined. It means the devotion of two who belong together, never romance |
+| The black one, life | **Eva** | The name goes back to the Hebrew for life |
+| The white one, death | **Mor** | The beginning of the Latin *mors*, death; also a real name, in Hebrew "myrrh" |
 
-A quick web search on 29 December 2026 found no game hero called Evyn, Nyve, Novie, Finnia, Enid, Selah or Twain. Evenfall was not searched. It was no trademark search, and small games can be missing from it. Vesna, the Slavic spring, was dropped because Godforge has a hero of that name. Epic Seven has twin heroes of its own (Lianna & Luciela), so ours should look nothing like them.
+When one falls, the name on the health bar becomes the name of the one who still stands.
 
-**Black is life and white is death.** We keep it this way round. Seeds wake in dark earth, and Evyn guards what lives. White is the colour of mourning in much of Asia, and Nyve is pure to look at and cunning. Best of all, it makes a story: people kneel to the wrong one.
+"Mor" sounds like "more". So a line names her only where "more" would make no sense ("Mor always knows what to do"), and never where it would ("Mor... hold my hand"). Keep to this in every new line.
+
+A quick web search on 29 December 2026 found no game hero called Evamor. Eva is a common name and other games have an Eva. From memory, and not checked, there is an American bottled water called Evamor. No trademark search was done.
+
+Earlier names, no longer used: Evyn and Nyve. Also offered: Novie and Finnia (together Evenfall), Enid and Selah (together Twain).
+
+**Black is life and white is death.** We keep it this way round. Seeds wake in dark earth, and Eva guards what lives. White is the colour of mourning in much of Asia, and Mor is pure to look at and cunning. Best of all, it makes a story: people kneel to the wrong one.
 
 ### Their skills
 
@@ -55,12 +61,12 @@ Agreed with the UI writer on 29 December 2026 (`0d8ee75c`). The passives of the 
 | --- | --- | --- |
 | Together | Skill | Tipping Scale |
 | Together | Ultimate | Full Circle |
-| Together | Passive, Evyn takes part of a blow | In Her Shadow |
+| Together | Passive, Eva takes part of a blow | In Her Shadow |
 | Together | Passive, one falls | The Other Half |
-| Nyve alone | Skill, the marks | Numbered Days |
-| Nyve alone | Ultimate | Last Snow |
-| Evyn alone | Skill, draws the enemies | Come and Try |
-| Evyn alone | Ultimate | Sheltering Night |
+| Mor alone | Skill, the marks | Numbered Days |
+| Mor alone | Ultimate | Last Snow |
+| Eva alone | Skill, draws the enemies | Come and Try |
+| Eva alone | Ultimate | Sheltering Night |
 
 ## Lin and Celestia
 

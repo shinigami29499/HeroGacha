@@ -14,10 +14,10 @@ The owner: "plz keep track of story as this is most importance think of the game
 - [x] Lines in the fight, two for each hero and moment: `Assets/Game/Resources/voices.txt`.
 - [x] Lielle's skill names agreed with the UI writer (`2faac0cc`): Like Water, Silent Current, Broken Trust, Parting Smile, Gathering Tide.
 - [ ] See the scenes on the screen once the interface lead has built them. The two files have no `.meta` yet; Unity writes them.
-- [x] The owner's next hero, two spirits in one (29 December 2026): **Evyn & Nyve**. Names with two other sets (`NAMES.md`), background short and long and the spoken line (`WORLD.md`), voices together, alone and when one falls (`voices.txt`), what is ours (`OURS.md`, 21 to 26). The short background goes into `story.txt` when the hero is built, not before.
+- [x] The owner's next hero, two spirits in one (29 December 2026): **Evamor** while both stand, **Eva** (black, life) and **Mor** (white, death) alone. The rule is the owner's, the pick the coordinator's, not judged by the owner yet; before it they were Evyn and Nyve. Names with two other sets (`NAMES.md`), background short and long and the spoken line (`WORLD.md`), voices together, alone and when one falls (`voices.txt`), what is ours (`OURS.md`, 21 to 26). The short background goes into `story.txt` when the hero is built, not before.
 - [x] Their eight skill names agreed with the UI writer (`0d8ee75c`, `NAMES.md`).
 - They are ageless spirits as old as the world who look young (owner, 29 December 2026). No text calls them women or sisters, and no line of theirs is ever romantic, flirting or about their looks. What holds them together is the bond of life and death.
-- How they speak: Evyn begins and Nyve ends the sentence in another way than Evyn meant. Evyn is loud, short and takes everything at its word. Nyve is polite, dry and never lies. Neither ever speaks of the gods. Lielle lies sweetly and Nyve tells the truth, which keeps the two apart.
+- How they speak: Eva begins and Mor ends the sentence in another way than Eva meant. Eva is loud, short and takes everything at its word. Mor is polite, dry and never lies. Neither ever speaks of the gods. Lielle lies sweetly and Mor tells the truth, which keeps the two apart.
 - Follow-up outside this team: `CLAUDE.md` still calls "Hero Gacha" the working name.
 
 ## Story mode: what the screen shows

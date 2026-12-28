@@ -1,6 +1,6 @@
 # The story of the world
 
-This text tells only what the owner has said, except for the heroes' spoken lines and parts of the background of Evyn and Nyve, which are listed in [OURS.md](OURS.md). Their words as typed are in [OWNER.md](OWNER.md). It is final and goes into the game as it stands (owner, 28 December 2026), so nobody changes a word of it on the way.
+This text tells only what the owner has said, except for the heroes' spoken lines and parts of the background of Evamor, which are listed in [OURS.md](OURS.md). Their words as typed are in [OWNER.md](OWNER.md). It is final and goes into the game as it stands (owner, 28 December 2026), so nobody changes a word of it on the way.
 
 ## The world
 
@@ -51,16 +51,16 @@ Once, she had a partner. That partner betrayed her. She barely lived, and on the
 **Heart**
 Sweet, smiling, innocent: no one lies more beautifully. Under that still surface the water runs deep, and it grows darker.
 
-### Evyn and Nyve
+### Evamor
 
 **Past**
-Evyn is life and Nyve is death, as old as the world itself. When it went quiet, they lay down side by side and slept for thousands of years.
+Eva is life and Mor is death, as old as the world itself. When it went quiet, they lay down side by side and slept for thousands of years.
 
 **Path**
 The waking magic woke them too, into a world where far too many leave too soon. So they walk together, to bring life and death back into step.
 
 **Heart**
-People kneel to the white one and run from the black one. Evyn has never understood why. Nyve understands it very well, and has told no one.
+People kneel to the white one and run from the black one. Eva has never understood why. Mor understands it very well, and has told no one.
 
 ## Heroes, the spoken line
 
@@ -81,10 +81,10 @@ Tomorrow will be kinder, I know it.
 Of course you can trust me.
 Why would I ever lie to you?
 
-### Evyn and Nyve
+### Evamor
 
-Evyn, first row: We will keep you alive!
-Nyve, second row: For now. I am in no hurry.
+Eva, first row: We will keep you alive!
+Mor, second row: For now. I am in no hurry.
 
 ## Heroes, the long version
 
@@ -114,14 +114,14 @@ Then her own partner betrayed her, and she barely came away with her life. In th
 
 Water is her element, and a single rapier is her blade: slender, silent and very sharp.
 
-### Evyn and Nyve
+### Evamor
 
-When the world drew its first breath, Evyn was in it, and she is life. When that same breath went out again, Nyve was in it, and she is death. There was never a day between the two. They look as young as the morning and are as old as the hills, and in all that time neither has taken a step without the other.
+When the world drew its first breath, Eva was in it, and she is life. When that same breath went out again, Mor was in it, and she is death. There was never a day between the two. They look as young as the morning and are as old as the hills, and in all that time neither has taken a step without the other.
 
 When the magic left and the world grew quiet, they grew quiet too. They lay down side by side and slept for thousands of years, and what lies before that sleep is no more to them now than a dream is in the morning. All the while things were born and things died, gently and each in its own time, as though the two were only breathing in their sleep.
 
-Then magic awakened, and they awakened with it. They opened their eyes on a world in chaos, where far too many were leaving far too soon. Evyn could not bear it. Nyve does not like to be hurried. So they set out together, to bring life and death back into step.
+Then magic awakened, and they awakened with it. They opened their eyes on a world in chaos, where far too many were leaving far too soon. Eva could not bear it. Mor does not like to be hurried. So they set out together, to bring life and death back into step.
 
-People always take the one for the other. They see Nyve, so white and so still, and kneel to her for a long life. They see Evyn, all in black with smoke about her shoulders, and they run. Evyn has never understood it. She is strong as deep earth, she stands before anyone who needs her, and she believes whatever she is told. Nyve understands it perfectly. She never lies. She only lets people finish the thought for themselves.
+People always take the one for the other. They see Mor, so white and so still, and kneel to her for a long life. They see Eva, all in black with smoke about her shoulders, and they run. Eva has never understood it. She is strong as deep earth, she stands before anyone who needs her, and she believes whatever she is told. Mor understands it perfectly. She never lies. She only lets people finish the thought for themselves.
 
-Evyn thinks that Nyve is the wisest and kindest soul there is. Nyve thinks that Evyn is a great fool, and has never once let go of her hand. For a life that has no end would have no shape, and an end with no life before it would be nothing at all. When one of them falls, the other takes up her work as well as her own, and waits for her to stand again.
+Eva thinks that Mor is the wisest and kindest soul there is. Mor thinks that Eva is a great fool, and has never once let go of her hand. For a life that has no end would have no shape, and an end with no life before it would be nothing at all. Say their names in one breath, and there is a word in the middle that neither of them has alone. When one of them falls, the other takes up her work as well as her own, and waits for her to stand again.
