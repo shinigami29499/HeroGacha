@@ -1,106 +1,74 @@
 # The story of the world
 
-Written 28 December 2026 from the owner's own story. **Plain text is the owner's story in our words. *Italic is our addition*: strike whatever you do not want.** Section titles are ours. Not yet approved, so none of it is in the game. Story only: no skills or game rules follow from it.
+This text holds only what the owner has said, written out as prose. Their words as typed are in [OWNER.md](OWNER.md). It is final and goes into the game as it stands (owner, 28 December 2026), so nobody changes a word of it on the way.
 
-The owner's words as typed: [OWNER.md](OWNER.md). Settled by the owner: Lin's own fire killed her teacher and burned down her house, and the village turned its back on her; the world was quiet and peaceful until a hundred years ago.
+## The world
 
-## After the Gods
+In the beginning the gods created the world, and what they made was peaceful and beautiful. Yet beauty draws evil to it. A human, corrupted by darkness, rose up to challenge the very gods of creation, and in the end he brought down every one of them. Then he vanished, and the magic of the world vanished with him.
 
-### The Making
+From that day the world was quiet. It was a long and peaceful quiet, one that lasted for thousands of years.
 
-In the beginning the gods made the world. *They raised the mountains, filled the seas and lit the sky.* It was peaceful, and it was beautiful.
+It ended a hundred years ago, when a human awakened to magic for the first time in millennia. Here at last was a sign that the world was coming back to life. Rumours spread, and with them a prophecy that the god would return and bring the world back into balance.
 
-### The Fall
-
-But beauty draws evil. A human, corrupted by darkness, rose against the gods of creation. *Nobody believed a mortal could wound a god. He did.* One after another he brought them down, until none was left.
-
-Then he vanished, and the magic of the world vanished with him. *No grave was ever found.*
-
-### The Long Quiet
-
-The world went quiet. It was peaceful, and it stayed so for millennia, until a hundred years ago. *Temples stood with nobody inside to answer. Angels, with no voice left to obey, stood still for so long that people took them for statues.* Magic became a tale told to children.
-
-### The First Spark
-
-Then, a hundred years ago, one human woke to magic, the first in millennia. It was a sign that the world was coming back to life. A rumour grew into a prophecy: the god will return and set the world in balance again.
-
-### The Chaos
-
-Then more woke, and more. *Power came to the kind and to the cruel, and it did not ask which was which.* The world fell into chaos. *Kings hire the gifted or hunt them. Monsters stir where there had been peace for millennia. Knights stand on the walls again, but not all of them know for whom.*
-
-*And there is one question nobody asks aloud. He left with the magic. The magic is back.*
+But the first was not the last. More and more people found power awakening inside them, and the world fell into chaos.
 
 ## Heroes, for the game screen
 
-One quote of at most 60 characters, then three parts, each a heading of 1 or 2 words and at most 160 characters. *All three quotes are ours.*
+Three parts for each hero, each a heading of one or two words and at most 160 characters.
 
 ### Lin
 
-> *"Stand behind me. Mind the snail."*
-
 **Past**
-War took her family. A martial artist raised her. Then her power woke, and her own fire killed her teacher and burned down her house.
+War took her family while she was still a small girl. A martial artist took her in and raised her as she grew.
 
 **Path**
-The whole village turned its back on her. She walks alone and tries hard to be tough. *She helps, and leaves before anyone can turn away.*
+When her power awakened, her own fire killed her teacher and burned down her house, and the whole village turned its back on her.
 
-**Secret**
-Her heart is good and gentle, like a warm sun. She loves small things: *a sparrow, a snail, a child's paper bird.*
+**Heart**
+She walks alone and tries hard to be tough, yet her heart is good, as gentle as a warm sun, and she has a love for small things.
 
 ### Celestia
 
-> *"There is good in you. I'm sure of it. Hold still?"*
-
 **Past**
-A golden child. Luck and happiness came with her wherever she went. *Nobody who sat beside her stayed sad for long.*
+She was a golden child, and from her earliest years she always brought luck and happiness with her.
 
 **Path**
-Never able to stop helping, she grew up to be high priestess of the kingdom. *She still trusts every stranger.*
+She never stopped helping others, and in time she rose to become the high priestess of the kingdom.
 
-**Secret**
-Her faith in the goddess of creation has no end. *The flower of light in her hand may be all that is left of that goddess.*
+**Heart**
+Soft, naive and full of hope, she holds a faith in the goddess of creation that has no end.
 
 ### Lielle
 
-> *"Of course you can trust me. Close your eyes."*
-
 **Past**
-Raised in a palace to be an assassin. All who meet her see someone kind and naive. *Her smile is the first thing she learned.*
+Raised in a palace to be an assassin, she is behind many political killings that no one has traced to her, for she has never been caught.
 
 **Path**
-Lies and betrayal are what she does best. Many quiet political deaths are her work, and she has never been caught.
+Then her own partner betrayed her. She barely survived, and she swore that she would never trust anyone again.
 
-**Secret**
-Her partner betrayed her, and she barely survived. She swore never to trust again. Something dark is still growing deep inside her.
+**Heart**
+To others she seems kind and naive, and she always smiles. Behind the smile she is cunning, and a deep darkness has grown inside her.
 
 ## Heroes, the long version
 
 ### Lin
 
-War took Lin's family when she was a small girl. A martial artist took her in and raised her. *Her teacher taught her to stand, to breathe, and to hold her temper.*
+Lin was still a small girl when war took her family from her. A martial artist took her in, and it was under that care that she grew up.
 
-Then her power woke, and it was fire. Her own fire killed her teacher and burned down her house. The whole village turned its back on her. *Nobody asked whether she had meant it.*
+When her power awakened it came as fire, and it was her own fire that did the harm. It killed the martial artist who had raised her and burned her house to the ground. The whole village turned its back on her.
 
-*Since then* she walks alone. She is serious, and she always tries to be tough. Under that she has a good heart, gentle like a warm sun. She loves small things. *They ask nothing of her, and this time she can keep them safe.*
+She is a warrior who stands alone, serious and always trying to be tough. Underneath lies a good heart, as gentle as a warm sun, and a love for small things.
 
 ### Celestia
 
-Celestia was a golden child. From her earliest years she brought luck and happiness. She was always helping someone, and she grew up to be high priestess of the kingdom. Her faith in the goddess of creation never ends. *She knows the old story of the Fall. She believes anyway, and she is sure the god of the prophecy will be hers.*
+Celestia was a golden child. From her earliest years she brought luck and happiness, and she was always helping others. In time she became the high priestess of the kingdom, and her faith in the goddess of creation knows no end.
 
-She is naive, soft and full of hope. She carries a staff, and her spell is a flower of white light. *The flower may be the last spark of the goddess. She does not know it.*
+She is soft, naive and full of hope. She carries a staff, and the spell she casts is a flower of white light.
 
 ### Lielle
 
-Lielle was raised in a palace to be an assassin. Lying and betrayal are what she does best. People know her as kind and naive. Behind that face lies a long row of political deaths that no one has named her for. She was never caught.
+Lielle was raised in a palace to be an assassin, and lying and betrayal are what she does best. To those around her she seems kind and naive, and she is always smiling, but behind the smile she is cunning and dark. Many political assassinations that no one has ever put a name to are her work, and she has never once been caught.
 
-Then her partner betrayed her. *It was the only person she had ever let stand behind her.* She barely survived. *Cold water closed over her and gave her back, and it has answered her ever since.* She swore never to trust again, and a deep darkness has grown inside her.
+Then came the day her own partner betrayed her. She barely survived it. She swore that she would never trust anyone again, and since then something deep and dark has been growing inside her.
 
-*She still smiles. It is the same smile. Now there is nothing behind it but patience.*
-
-## *Where their paths could cross*
-
-*All of this section is ours and can go without harming the rest.*
-
-- *The palace that trained Lielle and the temple Celestia leads stand in the same kingdom. Celestia has met her at court and thinks she is lovely.*
-- *Lielle has never met anyone so easy to fool, and has not done it yet. It annoys her.*
-- *Lin does not trust a smile that never changes. Celestia she cannot leave alone: she counts her among the small things, and would never say so.*
+Water is her element, and she fights with a single rapier.

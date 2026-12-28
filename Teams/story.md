@@ -18,7 +18,7 @@ Area: world, story, names and lore. Owner, 28 December 2026: "Ah i think we need
 | --- | --- | --- |
 | 1. Names for the new hero | **done: Lielle** | none |
 | 3. Names for Lin and Celestia (owner: "Recommend other name for other 2") | **done:** both keep their names (owner: "Keep current name") | none |
-| 2. `Design/story/WORLD.md`: world and three lores | owner's words only, in prose; no quotes, headings Past, Path, Heart; sent to show | owner's yes |
+| 2. `Design/story/WORLD.md`: world and three lores | **final** (owner: "their word is final as in put in the game and do not change"); Story tab text sent to the interface lead | interface lead puts it in unchanged |
 
 Reading notes: `Design/story/SOURCES.md`.
 
