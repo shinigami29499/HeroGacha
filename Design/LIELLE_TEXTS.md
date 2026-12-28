@@ -52,6 +52,7 @@ Words over the heads (`Texts.cs`): `Silence = "Silence"`, `Break = "Defense brea
 + From: skills
 = Unable to use the skill or the [ultimate:ultimate].
 = Basic attacks and movement go on.
+= Melee enemies also cannot throw.
 - [cleanse:Cleanse].
 ! Nothing special
 
@@ -73,7 +74,7 @@ The entry Cleanse there takes the same list as the explanation above. A line in 
 ```
 Lielle | Like Water | Evade a hit, then attack and move faster for a while.
 Lielle | Silent Current | Dash behind the target, hit a weak point and silence it.
-Lielle | Broken Trust | Use up three bleed stacks for a hit that breaks defense.
+Lielle | Broken Trust | Use up all bleed for a critical hit that breaks defense.
 Lielle | Parting Smile | Appear beside the weakest enemy and make it bleed.
 Lielle | Gathering Tide | Each hit that is not critical makes the next one stronger.
 Lielle | Attack 1 | Thrust twice with her rapier.
@@ -88,7 +89,8 @@ Name panel: "Slips behind an enemy, makes it bleed, then breaks its defense." Cl
 ## How the code decided the open points
 
 1. Every second basic hit adds a bleed.
-2. Any hit of hers uses up 3 stacks, the skill and the ultimate too. The text says "on a hit".
+2. Any hit of hers on 3 or more stacks uses up all of them, the skill and the ultimate too. The text says "on a hit".
 3. In the dash of the skill she is invulnerable; that is no evade and does not start Like Water. The text says "invulnerable".
 4. Cleanse also takes off bleed, silence and defense break.
 5. Her skill reaches 6 m, her ultimate the whole field.
+6. Silence also stops the stars that melee enemies throw; throwers go on. The explanation says so.

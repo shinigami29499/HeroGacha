@@ -28,8 +28,8 @@ public static class Glossary
         E("burn", "Burn", "burn", Burn, "Take damage every second for each burn level. Every [n:@burnstep] [stacks:stacks] turn into 1 level. A new burn restarts the time of the stacks, not of the levels. Each hero's burn counts separately."),
         E("poison", "Poison", "skull", Poison, "Take damage every second."),
         E("bleed", "Bleed", "fangs", Texts.Wound, "Take damage every second for each stack. A new stack restarts the time of all stacks."),
-        E("silence", "Silence", "lock", Event, "Unable to use the skill or the ultimate."),
-        E("rend", "Defense break", "wall", Event, "Have less defense, so hits deal more damage."),
+        E("silence", "Silence", "lock", Event, "Unable to use the skill or the ultimate. Melee enemies also cannot throw."),
+        E("rend", "Defense break", "wall", Event, "Have less defense."),
         E("weaken", "Weaken", "power", Event, "Deal less damage."),
         E("cleanse", "Cleanse", "bless", Heal, "Remove [burn:burn], [stun:stun] and [weaken:weaken]."),
         // what keeps damage away
