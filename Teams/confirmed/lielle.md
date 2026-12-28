@@ -22,13 +22,17 @@ Replaces the placeholder Assassin in `Assets/Game/Kit.cs`. Keep the words below 
 - Base critical chance 15 %, damage times 2, so the class passive makes 25 %.
 - Water, one rapier (look: card, model sheet).
 
-## Open (asked on 28 December; not built until answered)
+## Settled, ready to build
 
-1. **Answered:** passive 2 takes the bleed only at 3 stacks (owner: "Yes, at 3"). As written it would have taken it on her next hit.
-2. Numbers. Suggested: skill cooldown 8 s, ultimate charge 18 s (the placeholder's).
-3. Bleed. Suggested: 2 damage/sec a stack for 5 s, at most 5 stacks.
-4. Silence stops skills and ultimate, not basic attacks (suggested). Defense break suggested: defense halved for 4 s.
-5. "dash b2 target": behind the target? "weakess": lowest share of health? "if range": a ranged target?
-6. Passive 1: "attack speed and attack speed": which second bonus? Suggested: +20 % attack speed and +20 % movement speed for 4 s.
-7. The two basic attacks. Suggested: two thrusts; a slash and a thrust.
-8. Movement: suggested runs at 6.6, dash only in her skill. Reactions: as the others. Water: look only, no rule.
+The owner answered passive 2 ("Yes, at 3"). The rest was asked, and the owner handed open questions to the coordinator ("some stupid lead ask u a question. u do this"); picks below are the coordinator's and open to the owner's change. All numbers are starting values: tune them in the simulator, keep the rules.
+
+1. **Passive 2** takes the bleed once the enemy has 3 stacks: that hit does the top of her attack range, is critical and breaks defense (half the defense for 4 s).
+2. **Skill:** cooldown 8 s. She dashes to her target and comes out **behind** it ("b2", as in the owner's assassin rule in `Design/MOVEMENT.md`: "qioclly move b2 and critical on first hit"); nothing can hit her on the way. The hit is on a weak point, so critical; silence 2 s; 1 bleed.
+3. **Ultimate:** charge 18 s. She leaves her lock, teleports to the enemy with the smallest share of health and strikes once. If that enemy is **ranged** (same rule: "range hero") the strike is critical. 1 bleed.
+4. **Bleed** (new): 2 damage/sec for each stack, 5 s, at most 5; a new stack restarts the time of all. Never critical, like burn. Cleanse takes it off.
+5. **Silence** (new): no skill and no ultimate; basic attacks and movement go on. Default 2 s. Cleanse takes it off.
+6. **Passive 1:** +25 % evade on top of the class's 25 %. After an evade: +20 % attack speed and +20 % movement speed for 4 s (the owner wrote attack speed twice). Every second attack that lands adds 1 bleed, always.
+7. **Class passive:** +10 % critical chance (25 % in all). Each hit that is not critical adds 2.5 % critical damage; a critical hit resets it.
+8. **Basic attacks,** two hits each: attack 1 thrust, thrust; attack 2 slash, thrust.
+9. **Movement, targets, being stopped by a warrior:** the owner's assassin rules in `Design/MOVEMENT.md` and `Design/TARGETS.md`, unchanged. Reactions as the others. Water is her look, not a rule.
+10. **Look:** eyes deep water blue, half open in a fight; no scabbard.
