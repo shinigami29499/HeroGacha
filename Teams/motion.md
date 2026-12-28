@@ -135,7 +135,7 @@ Owner, 29 December 2026, with a picture: "bad posture. triangle hand better. bad
 - **When she holds it:** standing, stepping in the stance, between blows and after a light hit. Every punch and kick starts from it and comes back to it; in a punch the free hand stays at the chin, in a kick the front hand does and the rear arm swings back (`Design/BOXING.md`, K2).
 - **The run keeps its swinging arms:** the owner decided that on 28 December ("Walk and run motion of lin shouldnt have her hand raise guard"). Steps in the stance are not that walk and keep the guard.
 - **Sheet the owner chose from:** `D:/AnimeArt/HeroGacha/work/motion/lin-stance-2026-12-29/lin-stances.png`. In the game the rear fist stands further to the side than on the sheet, and she bends less.
-- **In the Unity turn:** `turn.sh begin`, `live.sh build`, `film.sh 240 film/log.txt "film side,Stand,Attack 1,Attack 2,Flying knee,Only block,Only evade,Light hit"`, then `live.sh healer` and `film healer,...`, then `touch.sh "celeste,light hit,lin,run"`. Films go to `D:/AnimeArt/HeroGacha/work/motion/unity-2026-12-29`.
+- **In the Unity turn:** `D:/AnimeArt/HeroGacha/work/motion/unity-2026-12-29/unity.sh` does it step by step: `begin <commit>`, `lin`, `celestia`, `foes`, `checks`, `end`. The films land beside it. The film of Celestia goes to the coordinator before `Celeste.OwnBody` is switched on.
 - **Only seen in the simulator:** no Unity picture yet; hair and belt hang still there and the fists are closed by the simulator, not by the recording.
 
 ## Job 5: every body stands straight

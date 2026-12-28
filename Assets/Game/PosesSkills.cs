@@ -105,8 +105,8 @@ public static partial class Poses
         {
             part = Blow.Part.LeadHand, swing = -68,
             coil = new() { hip = H(.01f, .86f), pelvis = 2, turn = 34, chest = 5, twist = 22, lead = P(.40f, .06f, -.18f), rear = P(.34f, .14f, .34f), leadElbow = P(-.2f, -.6f, -1), rearElbow = P(.2f, -1, .3f), leadFoot = P(.33f, 0, -.13f), rearFoot = P(-.32f, 0, .11f), rearHeel = 24, leadKnee = P(1, 0, .22f), rearKnee = P(.35f, 0, 1) },
-            way = new() { hip = H(.15f, .84f), pelvis = 2, turn = 60, chest = 5, twist = 62, lead = P(.62f, .22f, -.42f), rear = P(.33f, .13f, .38f), leadElbow = P(-.3f, 0, -1), rearElbow = P(.2f, -1, .3f), leadFoot = P(.44f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 34, leadHeel = 8, leadKnee = P(.9f, 0, .4f), rearKnee = P(.5f, 0, 1) },
-            hit = new() { hip = H(.34f, .82f), pelvis = 3, turn = 84, chest = 6, twist = 108, lead = P(.57f, .27f, .18f), rear = P(.33f, .12f, .44f), leadElbow = P(0, .1f, -1), rearElbow = P(.1f, -1, .3f), leadFoot = P(.52f, 0, -.10f), rearFoot = P(-.36f, 0, .10f), rearHeel = 42, leadHeel = 12, leadKnee = P(.8f, 0, .6f), rearKnee = P(.8f, 0, .8f) },
+            way = new() { hip = H(.15f, .84f), pelvis = 2, turn = 60, chest = 5, twist = 62, lead = P(.52f, .12f, -.58f), rear = P(.33f, .13f, .38f), leadElbow = P(-.6f, .05f, -1), rearElbow = P(.2f, -1, .3f), leadFoot = P(.44f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 34, leadHeel = 8, leadKnee = P(.9f, 0, .4f), rearKnee = P(.5f, 0, 1) },
+            hit = new() { hip = H(.28f, .82f), pelvis = 3, turn = 88, chest = 6, twist = 112, lead = P(.77f, .17f, -.30f), rear = P(.33f, .12f, .44f), leadElbow = P(-.2f, 0, -1), rearElbow = P(.1f, -1, .3f), leadFoot = P(.52f, 0, -.10f), rearFoot = P(-.36f, 0, .10f), rearHeel = 42, leadHeel = 12, leadKnee = P(.8f, 0, .6f), rearKnee = P(.8f, 0, .8f) },
         },
         // Back hand hook.
         ["backhook"] = new()
