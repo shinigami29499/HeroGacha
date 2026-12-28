@@ -155,9 +155,9 @@ public class Dragon
         head ??= Forge.Head(); if (!head) head = Forge.Head(); Graphics.DrawMesh(head, Matrix4x4.TRS(at[0] + ahead * big * .3f, face, Vector3.one * big), skin, 0, null, 0, look, false, false);
         // mane, beard, whiskers, the flames along the back, claws and the tail
         float time = Time.time; Vector3 H(float x, float y, float z) => at[0] + ahead * big * .3f + face * new Vector3(x, y, z) * big; var P = Blaze.P;
-        for (int i = 0; i < 9; i++) { float a = (i - 4) * .52f, w = Mathf.Sin(time * 9 + i * 1.7f) * .12f; for (int j = 0; j < 7; j++) { float s = j / 6f; P[j] = H(Mathf.Sin(a) * (.36f + .52f * s), Mathf.Cos(a) * (.32f + .42f * s) + w * s, -.30f - 1.25f * s + .25f * s * s); } Blaze.Strip(7, big * .20f, 0, .96f, 1, own + i * 3, gone); }
+        for (int i = 0; i < 9; i++) { float a = (i - 4) * .52f, w = Mathf.Sin(time * 9 + i * 1.7f) * .12f; for (int j = 0; j < 7; j++) { float s = j / 6f; P[j] = H(Mathf.Sin(a) * (.36f + .52f * s), Mathf.Cos(a) * (.32f + .42f * s) + w * s, -.30f - 1.25f * s + .25f * s * s); } Thrust.Tongue(7, big * .30f, i % 3 == 0 ? .92f : i % 3 == 1 ? .68f : .48f, own + i * 3, gone); }
         foreach (int s in new[] { -1, 1 }) { for (int j = 0; j < 10; j++) { float q = j / 9f; P[j] = H(s * (.22f + .62f * q), .14f + .30f * Mathf.Sin(q * 3 + time * 5) * q - .25f * q, 1.02f - 1.5f * q); } Blaze.Strip(10, big * .035f, 0, .3f, 1, own + 40 + s, gone); }
-        for (int i = 3; i < used - 3; i += 2) { float t = i / (Rings - 1f), r = thick * Mathf.Lerp(1.5f, .8f, t); var go = (at[i + 1] - at[i - 1]).normalized; for (int j = 0; j < 5; j++) { float q = j / 4f; P[j] = at[i] + back[i] * (r * (.4f + .95f * q)) + go * (r * 1.15f * q * q); } Blaze.Strip(5, r * .30f, 0, .9f, .95f, own + i, gone); }
+        for (int i = 3; i < used - 3; i += 2) { float t = i / (Rings - 1f), r = thick * Mathf.Lerp(1.5f, .8f, t); var go = (at[i + 1] - at[i - 1]).normalized; for (int j = 0; j < 5; j++) { float q = j / 4f; P[j] = at[i] + back[i] * (r * (.4f + .95f * q)) + go * (r * 1.15f * q * q); } Thrust.Tongue(5, r * .80f, i % 4 == 3 ? .88f : .56f, own + i, gone); }
         foreach (float t in new[] { .22f, .52f })
             foreach (int s in new[] { -1, 1 })
             {
@@ -165,7 +165,9 @@ public class Dragon
                 for (int j = 0; j < 6; j++) { float q = j / 5f; P[j] = q < .5f ? Vector3.Lerp(root, knee, q * 2) : Vector3.Lerp(knee, paw, q * 2 - 1); } Blaze.Strip(6, thick * .34f, 0, .30f, 1, own + 60 + i + s, gone);
                 for (int c = -1; c < 2; c++) { for (int j = 0; j < 4; j++) { float q = j / 3f; P[j] = paw + (go * .8f + x * (.45f * c) - back[i] * (.5f * q)) * (thick * .75f * q); } Blaze.Strip(4, thick * .13f, 0, .2f, 1, own + 70 + c, gone); }
             }
-        var end = at[used - 1]; var tail = (end - at[Mathf.Max(0, used - 5)]).normalized; for (int i = -1; i < 2; i++) { for (int j = 0; j < 6; j++) { float q = j / 5f; P[j] = end + tail * (thick * 3.4f * q) + back[used - 2] * (thick * (i * 1.1f * q + .5f * Mathf.Sin(time * 8 + q * 3) * q)); } Blaze.Strip(6, thick * .42f, 0, .96f, 1, own + 80 + i, gone); }
+        var end = at[used - 1]; var tail = (end - at[Mathf.Max(0, used - 5)]).normalized; for (int i = -1; i < 2; i++) { for (int j = 0; j < 6; j++) { float q = j / 5f; P[j] = end + tail * (thick * 3.4f * q) + back[used - 2] * (thick * (i * 1.1f * q + .5f * Mathf.Sin(time * 8 + q * 3) * q)); } Thrust.Tongue(6, thick * .66f, i == 0 ? .90f : .60f, own + 80 + i, gone); }
+        // Wisps stream back off its flanks, now on one side, now on the other.
+        for (int i = 5; i < used - 6; i += 4) { var go = (at[i - 1] - at[i + 1]).normalized; var x = Vector3.Cross(back[i], go) * (i % 8 == 1 ? 1 : -1); float r = thick * Mathf.Lerp(1.3f, .7f, i / (Rings - 1f)); for (int j = 0; j < 6; j++) { float q = j / 5f; P[j] = at[i] + x * (r * (.55f + .9f * q)) - go * (r * 3.2f * q) + back[i] * (r * .6f * q * Mathf.Sin(time * 9 + i)); } Thrust.Tongue(6, r * .75f, i % 8 == 1 ? .88f : .56f, own + 90 + i, gone); }
     }
 
     /// <summary>A snake never lies straight. Where the body looks straight from our side it swings to the left and right of its way, all the more the straighter it is. The bends belong to the place, so the body glides through them; the head stays on its way.</summary>

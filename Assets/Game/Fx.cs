@@ -770,7 +770,7 @@ public class Fx : MonoBehaviour
             for (int i = 0; i < 15; i++)
             {
                 float w = Mathf.Lerp(.02f, .98f, i / 14f) * Mathf.PI, lean = Mathf.Cos(w), tall = (.20f + .16f * Mathf.PerlinNoise(own + i * 1.7f, Time.time * 3.2f)) * burn, sway = Mathf.Sin(Time.time * 8 + i * 2.1f) * .05f;
-                for (int k = 0; k < 6; k++) { float q = k / 5f; P(k, Rim(w + (lean * .9f * q + sway * q * q) * tall / r, r * .97f + tall * .42f * (q - .12f))); } Thrust.Edge(.105f * (.6f + .4f * burn), i % 3 == 0 ? .90f : i % 3 == 1 ? .66f : .48f, own + i * 3, apart);
+                for (int k = 0; k < 6; k++) { float q = k / 5f; P(k, Rim(w + (lean * .9f * q + sway * q * q) * tall / r, r * .97f + tall * .42f * (q - .12f))); } Thrust.Tongue(6, .105f * (.6f + .4f * burn), i % 3 == 0 ? .90f : i % 3 == 1 ? .66f : .48f, own + i * 3, apart);
             }
     }
 

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>The fire of her great blows (owner, 27 December 2026: "I want all fire vfx better"): the wide punch after a block, the wake of the giant fist and what bursts where a giant blow lands, the ground wave and the pillars of her slam, the flames of her dome and its blast. Looks only.
+/// <summary>The fire of her great blows (owner, 27 December 2026: "I want all fire vfx better"): the wide punch after a block, the wake of the giant fist and what bursts where a giant blow lands, the ground wave and the pillars of her slam, the flames of her dome, its blast and the flames on her dragon. Looks only.
 /// All of it goes the way of the blow, in thin threads with dark between them, so that whoever is hit stays to be seen; it ends in stages, the bright lines first.
 /// Nothing lives here: each call lays one picture of it in the one mesh of Threads. Wide punch: at most 195 points (two corners each), wake 121, spray 121, ground wave 346, pillar 126.</summary>
 public static class Thrust
@@ -106,12 +106,12 @@ public static class Thrust
         Threads.Layer = 0;
     }
 
-    /// <summary>The small flames that stand on the edge of her dome. P: the points of one, already in Blaze.P (six).</summary>
-    public static void Edge(float fat, float heat, float seed, float gone)
+    /// <summary>One tongue of threads along the first n points of Blaze.P, broad at the root: the flames on the edge of her dome and on her dragon.</summary>
+    public static void Tongue(int n, float fat, float heat, float seed, float gone)
     {
         if (!Threads.Wake()) return;
-        for (int j = 0; j < 6; j++) { float s = j / 5f; wide[j] = Mathf.Pow(Mathf.Max(0, Mathf.Sin(Mathf.PI * (.14f + .86f * s))), .8f) * (1 - .45f * s) + .03f; }
-        Threads.Lay(6, fat, wide, FollowCam.Near, 4, heat, seed, gone, .65f, .7f, 1.2f);
+        for (int j = 0; j < n; j++) { float s = j / (n - 1f); wide[j] = Mathf.Pow(Mathf.Max(0, Mathf.Sin(Mathf.PI * (.14f + .86f * s))), .8f) * (1 - .45f * s) + .03f; }
+        Threads.Lay(n, fat, wide, FollowCam.Near, 4, heat, seed, gone, .65f, .7f, 1.2f);
     }
 
     /// <summary>A pillar of fire for one picture: strands that wind up round each other and open towards the top, with dark between them. t: seconds it burns; power: 0 out .. 1 full.</summary>

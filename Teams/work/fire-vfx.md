@@ -2,7 +2,7 @@
 
 - **Task:** the owner, 27 December 2026: "I want all fire vfx better. can u cook sth like this https://www.youtube.com/shorts/T1U6ZH0RpDk like that just an example of my detail for vfx. not that I want to change our current skill". Now: Lin's fire: the arcs of her blows (joined), then the ball round the kicking foot and the flames on fists and feet (brief `D:/AnimeArt/HeroGacha/work/briefs/fight-fire-arcs.md`)
 - **Held by:** worker "fire arcs" of the Fight team, branch `claude/fire-2` (from `claude/fight-lead`), since 28 December 2026
-- **Status:** arcs, kick, fist and foot fire in release 1.4; burning enemies seen in Unity and good; footprints and great punches ready for the lead, not seen in Unity. Next: slam and explosion of Dragon Flame, Fire Dome, dragon (brief `D:/AnimeArt/HeroGacha/work/briefs/fight-fire-2.md`)
+- **Status:** arcs, kick, fist and foot fire in release 1.4; burning enemies seen in Unity and good; footprints, great punches, slam, dome and dragon ready for the lead, not seen in Unity
 - **Plan:**
   1. [x] Log
   2. [x] Picture of today's arcs (`Tools/look`, left half)
@@ -54,6 +54,15 @@
 - **Pictures:** `punch-fan-game.jpg`, `punch-fan-side.jpg`, `punch-fist-game.jpg` in the same folder (before: `bc.jpg`, `bcs.jpg`). The fists are meshes and not in these pictures.
 - **To look at in Unity:** film "Block and counter" (and side); steps: "run 0" to "run 315", "long dash", "Flying knee". The giant fist is no longer on Lin's buttons: only the counter of the other classes and the Autopilot picture "fist" fly it.
 
+## Sixth step: her slam, her dome, her dragon (28 December, 8cde5d5, 8703365 and the next)
+
+- **Slam (Dragon Flame only):** instead of a burst, a wall of flames, a column and three pillars of broad strips: a clean ring running out to 2.9 m, tongues on it, a torn darker ring and rays, strands that twist round each other with dark between, the same small for the three. Smoke from 14 puffs a second to 6. The dragon, the crater and the dust stay.
+- **Fire Dome:** the flames on its edge, what flies when it breaks and the ring of the blast are threads. The clean ring ends at 1.4 m, the reach of the rule. Plates and marks stay.
+- **Dragon:** mane, back and tail are threads, and short wisps stream off its flanks. Body, head, whiskers and claws stay.
+- **Cost:** all in the one mesh of `Threads`, at most 2592 corners in one picture for the slam, 908 for the dome, 524 for the dragon; fewer than the old strips of the slam (about 3500 by count of its calls, not measured).
+- **Pictures:** `slam-game.jpg`, `slam-side.jpg`, `dome-game.jpg`, `dragon-game.jpg` in `D:/AnimeArt/HeroGacha/work/fire-vfx/`. Meshes (dragon, plates) are not in them. Brightness from one picture to the next at most 2.2 % (slam, close), 0.8 % dome.
+- **To look at in Unity:** the Autopilot pictures of the cyclone ("cyclone0..7", "slam0..4") or a film of "Dragon Flame"; "Dome breaks" with "side".
+
 Limits: skills, times, sizes, hit areas and behaviour stay. The design stays our own, the reference only shows the level of detail. Heroes, bars and numbers stay readable. Phone: little overdraw, no flashing (at most 8 % brightness from one picture to the next). Free only, no downloads.
 
 The owner's picture of today: `D:\AnimeArt\HeroGacha\work\fire-vfx\owner-now-2026-12-27.png` (Dragon Flame's cyclone: flat orange bands with a few ragged edges, one tone).
@@ -82,3 +91,4 @@ What we do differently: our own shapes, the thin dark drawn line of our figures,
 - 28 December: task taken over (arcs of Lin's blows).
 - 28 December: `Swing.cs` built and looked at outside Unity. Square patches where strips lay in one another (drawn by distance, piece by piece): cured with `Threads.Layer`. Old `Tools/look` could not build from a fresh checkout (`look.csproj` was ignored by Git, `Whirl.cs` gone): project file added, cyclone view replaced by the arcs.
 - 28 December: fire-2: two checks, footprints, great punches.
+- 28 December: fire-2: slam, dome, dragon.
