@@ -39,6 +39,13 @@ public class HealerBody
     {
         if (!staff || !put) return; var hold = hand[holds];
         staff.SetPositionAndRotation(Vector3.Lerp(hold.TransformPoint(inHand), onFloor, lies), Quaternion.Slerp(hold.rotation * turnHand, turnFloor, lies));
+        // The limits of her joints may have drawn the second hand off the shaft: it goes back, by its arm alone.
+        float bring = Mathf.SmoothStep(0, 1, (both_ - .7f) / .3f) * (1 - lies); int other = 1 - holds;
+        for (int k = 0; k < 3 && bring > 0; k++)
+        {
+            var way = Way; var miss = Palm(other) - staff.position; miss -= way * Vector3.Dot(miss, way); if (miss.magnitude < .003f) break;
+            var turned = hand[other].rotation; Reach(other, hand[other].position - miss * bring); hand[other].rotation = turned;
+        }
         if (!Watched || lies >= .01f) return;
         Worst = Mathf.Max(Worst, Grasp); if (both_ <= .99f) return;
         float g = Gap; Pictures++; if (g > .02f) Loose++; if (g > Second) { Second = g; When = Time.time; }
