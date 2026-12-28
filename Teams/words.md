@@ -64,7 +64,7 @@ Branch `claude/interface-home`, `HudHome.cs`; drawings in `D:\AnimeArt\HeroGacha
 | Home, tile for What's new | News |
 | Under the hero's name | Fire warrior, Light healer |
 
-Chapters are in `claude/interface-home` (`HudChapters.cs`), so Story now means the chapters only. Still to change there: the pause menu tile and the world page's title say Story, and they become Records. The later screens come screen by screen; check each word against what the screen does today.
+All of these are in `claude/interface-home` (`370eb3db`). The hero page's tab stays Story: it is that hero's own story. The later screens come screen by screen; check each word against what the screen does today.
 
 ## What is left
 
@@ -74,13 +74,14 @@ Chapters are in `claude/interface-home` (`HudChapters.cs`), so Story now means t
 
 ## Patch note lines for the next version
 
-The first line goes only into a release that changes `productName` too; each of the others only into one that holds what it names. The first stands above the groups, the others under `## Screens`.
+Each line goes only into a release that holds what it names (the first needs `productName` changed). The first stands above the groups, the others under `## Screens`, in this order. Title, home, chapters, world page and pause menu are in `claude/interface-home` (`370eb3db`, not tried on a phone); the playground is in `claude/interface-lead-3-dd015b`.
 
 - The game has a new name: Afterquiet.
+- Story: eight chapters to read, each with a button into the fight.
+- The game now opens with a title screen, then a home screen with your hero and the way to every page.
+- Records: a new page tells the story of the world.
+- Pause menu: a new look with larger buttons, and a button back to the home screen.
 - Playground: skills and moves are on one board, and the moves every hero shares are under Everyone.
-- Pause menu: a new look with larger buttons, and the legend of the world is under Records.
-- The game now opens with a title screen, then a home screen that leads to the fight, your heroes and the playground.
-- Story: the chapters can be read, and each one has a button into the fight.
 
 ## Waiting for the owner
 
