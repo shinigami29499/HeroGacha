@@ -29,8 +29,8 @@ Changed by the owner, 29 December 2026: "1 change white take on stat of range in
 
 The owner wants no questions (CLAUDE.md, "Free hand"). All numbers are starting values for the simulator.
 
-1. **Skill, together** (rest 10 s): for 6 s the whole team takes less damage or deals more. The leading half decides which; 15 % when they are close, up to 30 % when one has twice the share of the other. Within 5 % of each other: both buffs at 10 %, and the circle closes.
-2. **Ultimate, together:** the circle closes. Both halves are set to their average, then healed by 20 %, and the team gets both buffs at 20 % for 8 s. So the player chooses: let them drift apart for a stronger buff, or bring them back before one falls.
+1. **Skill, together** (rest 10 s): for 6 s the whole team takes less damage or deals more. The leading half decides which; 15 stacks when they are close, up to 30 when one has twice the share of the other (`stacks.md`: a stack is 1 %). Within 5 % of each other: 10 stacks of both, and the circle closes.
+2. **Ultimate, together:** the circle closes. Both halves are set to their average, then healed by 20 %, and the team gets 20 stacks of both for 8 s. So the player chooses: let them drift apart for a stronger buff, or bring them back before one falls.
 3. **Passive, together:** Dark stands before Light: a blow at Light from an enemy within Dark's reach is taken by Dark for one third.
 4. **Passive, change:** when one falls, the other cannot be hurt for 1.5 s, pushes back everybody near and takes the full stats of the new class. The share of health stays (30 of 50 becomes 60 % of the new class).
 5. **Light alone, ranger:** cunning. Quick shots; as every ranger she goes for assassins first, then for whoever has the least health, which suits death. Skill: marks up to 3 enemies, the marks break after 2 s for damage. Ultimate: a great circle of white that takes more from whoever has less health.
