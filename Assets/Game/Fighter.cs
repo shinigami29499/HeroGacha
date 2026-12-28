@@ -523,7 +523,7 @@ public partial class Fighter : MonoBehaviour
     Vector4 light_, drop_; bool shone;
 
     // The parts of a fighter's picture by name, for the "where" list of the performance check.
-    static readonly Unity.Profiling.ProfilerMarker PosePart = new("Fighter pose"), GroundPart = new("Fighter ground and recoil"), JointPart = new("Fighter joints"), LightPart = new("Fighter light and materials"), BurnPart = new("Fighter fire, burns and poison");
+    static readonly Unity.Profiling.ProfilerMarker PosePart = new("Fighter pose"), GroundPart = new("Fighter ground and recoil"), JointPart = new("Fighter joints"), LightPart = new("Fighter light and materials"), BurnPart = new("Fighter fire and burns");
 
     // The values of this body alone (place, dissolving, light) lie in materials of its own. A block of values on each part did the same, but kept the body out of the
     // batcher, which then set a pass for every part and pass of every body.
@@ -583,7 +583,7 @@ public partial class Fighter : MonoBehaviour
         Weather.Lit(transform.position, out var way, out var tone, out var drop); float soft = shone ? 1 - Mathf.Exp(-9 * Time.deltaTime) : 1; shone = true; light_ = Vector4.Lerp(light_, way, soft); drop_ = Vector4.Lerp(drop_, drop, soft);
         Wear(new Vector4(Drawn.x, Drawn.z, shake, stretch), tone);
         LightPart.End();
-        using (BurnPart.Auto()) { Burn(); Smart(); Sicken(); Drips(); }
+        using (BurnPart.Auto()) { Burn(); Smart(); Drips(); }
         if (echo) { echo = false; Fx.Echo(this, Tone, strike.weight); }
         if (smear) { smear = false; Fx.Trail(this, Tone, strike.weight); }
         if (!cut || move == null || (Keys(move) ?? (move.end > 0 ? Poses.Find(strike.pose) : null)) is not { } b) return;          // a cut recording takes the fire of the pose that stands in for it
@@ -728,10 +728,10 @@ public partial class Fighter : MonoBehaviour
         strike.fate = 0; fateOf = target; if (!fateOf || strike.art != Art.None || strike.damage <= 0 || strike.critical || strike.sure) return;
         strike.fate = Due(fateOf, strike) || Random.value < Lucky.often ? 1 : -1;
     }
-    /// <summary>Every blow that lands may be critical; burn and poison never are. It pushes and stuns no harder than usual.</summary>
+    /// <summary>Every blow that lands may be critical; burn and bleed never are. It pushes and stuns no harder than usual.</summary>
     Strike Chance(Strike s, Fighter at)
     {
-        if (s.damage <= 0 || s.kind is Texts.Kind.Burn or Texts.Kind.Poison or Texts.Kind.Bleed) return s; if (at != fateOf) s.fate = 0; s = Whet(s, at); if (s.critical) { Lucked(true); return s; } var (often, times) = Lucky; if (!s.sure && !Certain(at) && (s.fate != 0 ? s.fate < 0 : Random.value >= often)) { Lucked(false); return s; }
+        if (s.damage <= 0 || s.kind is Texts.Kind.Burn or Texts.Kind.Bleed) return s; if (at != fateOf) s.fate = 0; s = Whet(s, at); if (s.critical) { Lucked(true); return s; } var (often, times) = Lucky; if (!s.sure && !Certain(at) && (s.fate != 0 ? s.fate < 0 : Random.value >= often)) { Lucked(false); return s; }
         if (s.force <= 0) s.force = s.damage / Normal; s.damage *= times; s.critical = true; Lucked(true); return s;
     }
 
@@ -767,7 +767,7 @@ public partial class Fighter : MonoBehaviour
         OnHurt();
     }
 
-    /// <summary>What a blow, burn or poison really takes from the health. Somebody may hold it off.</summary>
+    /// <summary>What a blow, burn or bleed really takes from the health. Somebody may hold it off.</summary>
     protected virtual float Bear(float loss) => loss;
 
     protected virtual void OnHurt() { }
@@ -783,7 +783,7 @@ public partial class Fighter : MonoBehaviour
     /// <summary>Only for checks: every blow that lands, before anything is shown: who is hit, by whom, the blow.</summary>
     public static System.Action<Fighter, Fighter, Strike> Landed;
 
-    /// <summary>Only for checks: burn, poison or bleed takes health: from whom, whose it is, how much, which.</summary>
+    /// <summary>Only for checks: burn or bleed takes health: from whom, whose it is, how much, which.</summary>
     public static System.Action<Fighter, Fighter, float, Texts.Kind> Withered;
 
     /// <summary>Damage of a normal blow of this one at this moment.</summary>
@@ -848,7 +848,7 @@ public partial class Fighter : MonoBehaviour
 
     /// <summary>The defense number (Stats). Pierce: the part of the other one's number that this one's hits do not meet.</summary>
     protected virtual float Armor => 0; protected virtual float Pierce => 0;
-    /// <summary>The part of a hit of this attacker that comes through: the defense, and of the rest what the stacks let through (Stacks.cs). Burn and poison are not hits.</summary>
+    /// <summary>The part of a hit of this attacker that comes through: the defense, and of the rest what the stacks let through (Stacks.cs). Burn and bleed are not hits.</summary>
     float Comes(Fighter by) => Stats.Passes(Armor, by ? by.Pierce : 0) * Taken;
 
     /// <summary>In a fight of many only what touches the leader moves the camera.</summary>
@@ -863,29 +863,7 @@ public partial class Fighter : MonoBehaviour
     /// <summary>On her feet again at once.</summary>
     protected void Recover() { Cancel(); stun = dizzy = freeze = 0; push = Vector3.zero; }
 
-    float poisoned, venom, dripping; Fighter poisoner;            // seconds it is still poisoned, damage a second, seconds to the next drop; who did it (the burn: Burn.cs)
-    public bool Poisoned => poisoned > 0 && Alive;
-    /// <summary>Seconds that the poison still runs, and the damage it will still do in that time.</summary>
-    public float PoisonTime => Poisoned ? poisoned : 0;
-    public float PoisonLeft => PoisonTime * venom;
-
-    /// <summary>Poisons the body: it loses health every second. Runs beside the fire.</summary>
-    public void Poison(Fighter by, float seconds, float damage) { if (!Alive) return; if (!Poisoned && seconds > 0) Texts.Say(this, Texts.Poison, Texts.Venom); Lay(ref poisoned, ref venom, ref poisoner, by, seconds, damage); }
-
-    /// <summary>A new poison never shortens or weakens one that still runs: the longer time and the higher damage a second stay, and the stronger one counts for whoever caused it. No seconds: it is taken away.</summary>
-    static void Lay(ref float left, ref float hurt, ref Fighter cause, Fighter by, float seconds, float damage)
-    {
-        if (seconds <= 0 || left <= 0) { left = Mathf.Max(0, seconds); hurt = damage; cause = by; return; }
-        if (damage >= hurt || !cause) cause = by; left = Mathf.Max(left, seconds); hurt = Mathf.Max(hurt, damage);
-    }
-
-    void Sicken()
-    {
-        if (!Alive) { poisoned = 0; return; }
-        if (Poisoned) { Wither(poisoner, venom * Mathf.Min(poisoned, Time.deltaTime), Texts.Kind.Poison); poisoned -= Time.deltaTime; if ((dripping -= Time.deltaTime) < 0) { dripping = .4f; Hits.Drip(this); } }
-    }
-
-    /// <summary>Health that burn or poison takes. The last of it falls as a blow of the one who caused it; if that one is gone from the field, as a blow of nobody. Nobody blocks, evades or answers it.</summary>
+    /// <summary>Health that burn or bleed takes. The last of it falls as a blow of the one who caused it; if that one is gone from the field, as a blow of nobody. Nobody blocks, evades or answers it.</summary>
     void Wither(Fighter by, float loss, Texts.Kind kind)
     {
         loss = Bear(loss); Withered?.Invoke(this, by, Mathf.Min(loss, Health), kind); if (Health > loss) { Health -= loss; Texts.Number(this, loss, kind); return; }

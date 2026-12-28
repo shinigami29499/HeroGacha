@@ -13,7 +13,7 @@ public partial class Hud : MonoBehaviour
 
     // The order of Tools/ui.py.
     static readonly string[] Names = "warrior knight assassin mage ranger healer supporter melee range support pause play again heroes back auto snapped skull cracked fist dome step dragon hammer taunt wall fangs vanish hunt ball burn rain arrow leap eye storm light heart aura rebirth spark song inner bless health power guard pace reach lock".Split(' ');
-    static readonly Color White = new(.97f, .98f, 1), Dim = new(.72f, .76f, .82f), Night = new(.03f, .035f, .055f), Clear = new(1, 1, 1, 0), Fire = new(1, .50f, .13f), Gold = new(1, .78f, .36f), Sky = new(.50f, .87f, 1), Ember = new(1, .60f, .06f), Venom = Texts.Venom,
+    static readonly Color White = new(.97f, .98f, 1), Dim = new(.72f, .76f, .82f), Night = new(.03f, .035f, .055f), Clear = new(1, 1, 1, 0), Fire = new(1, .50f, .13f), Gold = new(1, .78f, .36f), Sky = new(.50f, .87f, 1), Ember = new(1, .60f, .06f),
         Paper = new(.935f, .94f, .95f), Ink = new(.11f, .12f, .15f), Lead = new(.42f, .45f, .50f), Hair = new(.62f, .65f, .70f);
     static Color A(Color c, float a) => new(c.r, c.g, c.b, a);
 
@@ -194,11 +194,11 @@ public partial class Hud : MonoBehaviour
     static void Fade(CanvasGroup g, bool on, float dt) { float to = on ? 1 : 0; if (g.alpha != to) g.alpha = Mathf.MoveTowards(g.alpha, to, dt * 5); }
 
     /// <summary>Only for checks: shares of the bar over the head, or of the block below, as they are drawn. -1: not drawn.</summary>
-    public static (float burn, float poison, float life, float stun) Drawn(Fighter f, bool below = false)
+    public static (float burn, float life, float stun) Drawn(Fighter f, bool below = false)
     {
-        if (below) { foreach (var b in one.blocks) if (b.who == f) return (b.toll.fire.Wide, b.toll.venom.Wide, b.life.Fill, -1); }
-        else foreach (var b in one.bars) if (b.who == f) return (b.toll.fire.Wide, b.toll.venom.Wide, b.life.Fill, b.held.gameObject.activeSelf ? b.stun.Fill : -1);
-        return (0, 0, -1, -1);
+        if (below) { foreach (var b in one.blocks) if (b.who == f) return (b.toll.fire.Wide, b.life.Fill, -1); }
+        else foreach (var b in one.bars) if (b.who == f) return (b.toll.fire.Wide, b.life.Fill, b.held.gameObject.activeSelf ? b.stun.Fill : -1);
+        return (0, -1, -1);
     }
 
     /// <summary>Only for checks: the number on this sign in the block of this hero, 0: it is not there.</summary>
