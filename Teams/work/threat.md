@@ -7,10 +7,10 @@
   1. [x] Baseline in the simulator.
   2. [x] `Assets/Game/Targets.cs`: the whole choice; threat and search range in `Stats`.
   3. [x] Checks (`aims`, and in `touch`).
-  4. [ ] `Threaten` in `PlayMoves.cs`, `Design/TARGETS.md`, `Design/MOVEMENT.md`.
+  4. [x] `Threaten` in `PlayMoves.cs`, `Design/TARGETS.md`, `Design/MOVEMENT.md`.
   5. [ ] Report; hand over to the interface lead.
 - **Result:** none yet.
-- **Next step:** balance split, Threaten, documents, report.
+- **Next step:** report.
 
 ## Steps
 
@@ -20,3 +20,4 @@
 - Targets.cs and the rules of all three parts (knight 8000, search only out of combat, a dash on each way into the lock, warrior leaves his lock for a dash, knight first for a free warrior). Stats columns threat and search. `lin 8 400` 12.00, `mixed 8 400` 10.75. Check `Fits` rewritten: it held "long range first" without room and knight rule; now: longest range, then weakest, among those with a place, a knight only when nobody else is there.
 - Checks: AimCheck.cs (74 set scenes; 22 of them turn WRONG when the knight line and the threat order are broken on purpose) and watching lines in LockCheck ("aims:"), so `touch` has them. Fixed on the way: the long dash of a hero warrior made her unhittable and cut the ordered dash of the playground at 3 m. All modes without new WRONG (daze 16 lines over eight seeds and holy "own colours" are known). `lin 8 400` 12.00, `mixed 8 400` 10.63.
 - Balance split. Part one and the search rules with the old dashes: lin 12.00, mixed 11.00; dashes a minute mixed warrior 3.46, assassin 7.74, critical 2.80. With the new dashes: lin 12.00, mixed 10.63; warrior 4.08, assassin 8.66, critical 3.39, assassins stopped 37 %. Ranged hand to hand, share of that time with a warrior of their own after the attacker: 27 % before, 15 % now (mixed), 14 % to 4 % (lin).
+- Playground move `Threaten` (PlayMoves.cs; dummies keep raised threat, their waiting state cleared it). Design/TARGETS.md; MOVEMENT.md points there.

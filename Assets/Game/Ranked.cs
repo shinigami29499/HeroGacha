@@ -60,7 +60,7 @@ public abstract partial class Ranked : Fighter
     void Loosen() { if (!Close) return; Loosened = Time.time; Close = false; Holder = null; clinch = Cling; }
 
     /// <summary>The fight is over.</summary>
-    protected void Calm() { dash = 0; round = -1; shunned = shunned2 = null; rival = quarry = ward = keeper = null; raises.Clear(); }
+    protected void Calm() { dash = 0; round = -1; shunned = shunned2 = null; rival = quarry = ward = keeper = null; if (this is not Foe { Dummy: true }) raises.Clear(); }          // a dummy of the playground waits in this state all the time
 
     /// <summary>In a duel: the own opponent is near and has chosen this one too.</summary>
     public bool Duel => Against is Ranked r && r.Alive && r.Against == this && Flat(r.transform.position - transform.position).magnitude < 3.1f;
