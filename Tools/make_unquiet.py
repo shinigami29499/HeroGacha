@@ -39,7 +39,8 @@ def paint(body):
     for p in me.polygons:
         for l in p.loop_indices: uv[l].uv.y = light[me.loops[l].vertex_index]
 
-def build(kind):
+def build(kind, picture=False):
+    """The file for the game carries the body turned round (Shape.turned); the pictures show it looking to the right."""
     folder = os.path.join(home, kind); os.makedirs(folder, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.fbx(filepath=source, ignore_leaf_bones=False, automatic_bone_orientation=False)
     rig = next(o for o in bpy.data.objects if o.type == "ARMATURE")
@@ -51,6 +52,7 @@ def build(kind):
     bpy.ops.object.mode_set(mode="OBJECT")
     joints = {b.name[6:]: tuple(rig.matrix_world @ b.head_local) for b in rig.data.bones if b.name.startswith("J_Bip_")}
     s = parts.MAKE[kind](joints)
+    if not picture: s.turned()
 
     grown = s.grown(); m = bpy.data.materials.new("N00_Unquiet_PLAIN"); made = []
     for rough in (False, True):                        # the soft pieces and those that stay rough, joined afterwards
@@ -79,12 +81,12 @@ def build(kind):
     m.use_nodes = True
     t = m.node_tree.nodes.new("ShaderNodeTexImage"); t.image = im; t.interpolation = "Linear"
     b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"); m.node_tree.links.new(t.outputs[0], b.inputs[0]); m.node_tree.nodes.active = t
+    if picture: return show(kind, rig, joints)
     with open(os.path.join(folder, "materials.txt"), "w", encoding="utf-8") as f: f.write("N00_Unquiet_PLAIN=palette.png")
     shutil.copy(os.path.join(os.path.dirname(source), "bones.txt"), os.path.join(folder, "bones.txt"))
     bpy.ops.export_scene.fbx(filepath=os.path.join(folder, "Hero.fbx"), object_types={"ARMATURE", "MESH"}, add_leaf_bones=False, bake_anim=False, use_mesh_modifiers=False,
                              mesh_smooth_type="OFF", path_mode="STRIP", apply_scale_options="FBX_SCALE_ALL", bake_space_transform=False)
     print("UNQUIET", kind, len(me.polygons), "triangles", len(rig.data.bones), "bones")
-    if review: show(kind, rig, joints)
 
 # ---------------------------------------------------------------- pictures in the build of the fight: the real moves of the game, line and shading as on the heroes
 def show(kind, rig, joints):
@@ -114,4 +116,6 @@ def show(kind, rig, joints):
     for name, w, h, l in (("hit3", .5, .1, .7), ("hit9", .56, .1, .6), ("hit8", .54, .12, .65), ("hit7", .6, .12, .7)):
         for i, t in enumerate((w * .55, w * .86, w + .02, w + h + l * .4)): picture(f"{name}-{i}", g["strike"](name, w, h, l, t), [("", game(-90), 2.9, False)], (420, 420))
 
-for kind in args[3:] or parts.KINDS: build(kind)
+for kind in args[3:] or parts.KINDS:
+    build(kind)
+    if review: build(kind, picture=True)

@@ -68,6 +68,11 @@ class Shape:
         for b, v in w.items(): o = add(o, mul(sub(self.fight[b], mul(self.rest[b], SIZE[b])), v))
         return mul(sub(p, o), 1 / s)
     def grown(self): return [self.back(p, w) for p, w in zip(self.V, self.W)]
+    def turned(self):
+        """The same body with left and right exchanged. All shapes here are made for an enemy that looks to the right of the screen, its left hand leading. In the game
+        enemies nearly always look to the left and their right hand leads: turned round, they look there as they do on the pictures (shield in front, the Eldest's stump behind)."""
+        side = lambda n: {"L": "R", "R": "L"}.get(n[0], n[0]) + n[1:]
+        self.V = [(-x, y, z) for x, y, z in self.V]; self.W = [{side(b): v for b, v in w.items()} for w in self.W]; self.F = [tuple(f)[::-1] for f in self.F]; return self
     @property
     def triangles(self): return sum(len(f) - 2 for f in self.F)
 
