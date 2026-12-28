@@ -23,3 +23,9 @@ Light, tone and glow are only nearly those of Unity. No other effects, only a st
 `python Tools/look/near.py <page> <picture> ...` makes close pictures of such a page with a headless Edge and prints the largest step of brightness; its first line lists the arguments. `Tools/sim/one.sh`, `Tools/touch.sh` and `Tools/film.sh` do the same kind of work for the simulator, the big check and the films.
 
 `bash Tools/sim/run.sh clay <file.json>` writes the mesh of the crater, `python Tools/look/crater.py <file.json> Assets/Stage/ground.png <out.png> [an older Crater.shader]` draws six moments of it with the real `Crater.shader`; the light is a plain stand-in.
+
+## Single pictures without a browser
+
+`still.py` draws the live fire of `frames.bin` on one core in about 0.3 s a picture, so it needs no heavy lock. `still_paint.py` holds the formulas of `Blaze.shader` by hand: change both together. `still.py <out.jpg> <pixels per metre> <columns> <frames.bin,picture,x,z,width,height[,brightness of the floor]> ...`; `frames.bin.json` must lie beside it. `still_dome.py <out.jpg>` does the same for the new Fire Dome (`Firedome.shader`). They show the drawing; the real shader is checked with `run.sh` and in Unity.
+
+`STORM=1 run.sh dome` adds the smoke of the new dome. `heavy.sh <what for> <command>` waits for the heavy lock, runs the command and gives the lock back.
