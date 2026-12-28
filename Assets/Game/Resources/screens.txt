@@ -19,7 +19,7 @@ recruit.again = Draw again
 
 items = Items
 item.coins = Coins
-item.coins.text = Used to level up heroes and to buy training books.
+item.coins.text = Used with training books to level up a hero.
 item.gems = Gems
 item.gems.text = Used to buy recruit tickets.
 item.tickets = Recruit tickets
@@ -110,14 +110,21 @@ fight.first = Chapter {0}
 fight.next = Stronger enemies
 fight.giant = A giant is coming
 fight.last = Last round
+fight.named = {0} is coming
 
 update.wait = You can keep playing.
+
+set.sound.head = Sound and vibration
+set.sound = Sound
+set.volume = Volume
+set.vibration = Vibration
 
 hint.story = Start here. Read a chapter, then win its fight to open the next one.
 hint.fight = Your heroes move and attack by themselves. You choose when to use their ultimates.
 hint.ultimate = {0} is ready. Tap it.
 hint.hold = Hold the picture of a skill to read what it does.
 hint.auto = With AUTO on, your heroes use their ultimates by themselves.
+hint.crush = This enemy is about to strike a crushing blow. Tap {0} to interrupt it.
 hint.level = Open a hero and level them up with coins and training books.
 hint.lost = Level up your heroes, then try again.
 hint.mark = An orange mark shows where something is waiting for you.
@@ -133,3 +140,11 @@ role.Lin = Fights up close, grows stronger with every hit and strikes back after
 role.Celestia = Stays back to heal and protect her allies, weaken enemies and revive the fallen.
 spoken.Lin = Watch your step.\nSmall things live here too.
 spoken.Celestia = Look up with me.\nTomorrow will be kinder, I know it.
+
+settings.frames = Last fight's frame times
+settings.frames.middle = Half under {0} ms
+settings.frames.slow = 95% under {0} ms
+settings.frames.none = Play a fight first
+
+end.best.new = New best
+end.best = Best: round {0}

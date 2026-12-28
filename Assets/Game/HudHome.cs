@@ -122,7 +122,7 @@ public partial class Hud
         Way(Drawing ? 3 : 2, "bag", true, Said("items"), "", "homeitems", () => Go("items"));
         if (Drawing) { var draw = Way(2, "cards", true, Said("recruit"), "", "homerecruit", () => Go("recruit")); if (ticket) Waits_(draw, t - 20, -10); var shop = Way(4, "shop", true, Said("shop"), "", "homeshop", () => Go("shop")); if (gift) Waits_(shop, t - 20, -10); }
         // The fights of the story end after their rounds: the endless fight has its own tile.
-        else Way(3, "flag", true, "Endless fight", Arena.Best > 0 ? "Best: round " + Arena.Best : "", "homeendless", () => { StoryRun.Quit(); Again(); });
+        else Way(3, "flag", true, "Endless fight", Arena.Best > 0 ? Said("end.best", Arena.Best) : "", "homeendless", () => { StoryRun.Quit(); Again(); });
         Way(Drawing ? 5 : 4, "fist", false, "Playground", "Try a hero", "homeplayground", () => { toHome = true; skillBack = null; Try(Playground.Who); });
 
         marked = mail ? "homemail" : task ? "homemissions" : ticket ? "homerecruit" : gift ? "homeshop" : null;
