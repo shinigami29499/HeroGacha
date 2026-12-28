@@ -10,6 +10,8 @@ public partial class Fighter
     public enum Source { RisingFlame, LastEmber, GentleFlame, DefenseBreak, HeavyBroken, Sanctuary, DragonWall, DragonBlessing, Lights }
     /// <summary>At most so many are left on somebody: attack up and down, defense up and down.</summary>
     public const int AttackMost = 100, AttackLeast = -50, DefenseMost = 60, DefenseLeast = -60;
+    /// <summary>What one stack is worth, percent.</summary>
+    public const int StackWorth = 1;
 
     struct Portion { public Source from; public Fighter by; public Trait of; public int count; public float until, full; }
     readonly List<Portion> portions = new();
@@ -31,9 +33,9 @@ public partial class Fighter
     }
     public int AttackStacks => Sum(Trait.Attack); public int DefenseStacks => Sum(Trait.Defense);
     /// <summary>The part of its damage that this one deals now, 1 = all. It counts for the health taken, not for how hard a blow strikes against the defence.</summary>
-    public float Dealt => 1 + AttackStacks / 100f;
+    public float Dealt => 1 + AttackStacks * StackWorth / 100f;
     /// <summary>The part of the damage of a hit that the stacks let through.</summary>
-    float Taken => 1 - DefenseStacks / 100f;
+    float Taken => 1 - DefenseStacks * StackWorth / 100f;
 
     /// <summary>Seconds that a skill's stacks still last on this one, whoever gave them; 0: none.</summary>
     public float Left(Source from) { float left = 0; if (Alive) foreach (var p in portions) if (p.from == from) left = Mathf.Max(left, p.until - Time.time); return left; }
@@ -48,9 +50,11 @@ public partial class Fighter
 
 public partial class Hero
 {
+    /// <summary>The stacks of Last Ember go in steps of five, so that the number beside the sign stays still while her health moves (UI writer).</summary>
+    public static int Step(int most, float awake) => Mathf.RoundToInt(most * awake / 5) * 5;
     protected override void Standing()
     {
         if (job != Job.Warrior) return; float awake = Ember;
-        Grant(Source.RisingFlame, this, Trait.Attack, FlameStacks * Stacks, fresh, Fresh); Grant(Source.LastEmber, this, Trait.Attack, Mathf.RoundToInt(Kit.EmberAttack * awake), float.PositiveInfinity); Grant(Source.LastEmber, this, Trait.Defense, Mathf.RoundToInt(Kit.EmberDefense * awake), float.PositiveInfinity);
+        Grant(Source.RisingFlame, this, Trait.Attack, FlameStacks * Stacks, fresh, Fresh); Grant(Source.LastEmber, this, Trait.Attack, Step(Kit.EmberAttack, awake), float.PositiveInfinity); Grant(Source.LastEmber, this, Trait.Defense, Step(Kit.EmberDefense, awake), float.PositiveInfinity);
     }
 }

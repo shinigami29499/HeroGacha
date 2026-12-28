@@ -26,7 +26,7 @@ public partial class Fighter
     /// <summary>It starts again; it never adds up and never gets shorter.</summary>
     public void Silence(float seconds = SilenceLasts) { if (!Alive || seconds <= 0) return; if (!Silenced) Texts.Say(this, Texts.Silence, Texts.Event); silentUntil = Mathf.Max(silentUntil, Time.time + seconds); }
     /// <summary>The defense break: the same attacker renews it.</summary>
-    public void Break(Fighter by, float seconds = BreakLasts) { if (!Alive || seconds <= 0) return; if (!Broken) Texts.Say(this, Texts.Break, Texts.Event); Grant(Source.DefenseBreak, by, Trait.Defense, -BreakStacks, seconds); }
+    public void Break(Fighter by, float seconds = BreakLasts) { if (!Alive || seconds <= 0) return; Grant(Source.DefenseBreak, by, Trait.Defense, -BreakStacks, seconds); }
 
     /// <summary>What a blow that landed leaves behind.</summary>
     void Wounded(Fighter by, in Strike s, Vector3 point) { if (!Alive) return; if (s.bleed + by.Cuts(this, s) is > 0 and var more) Bleed(by, more); Silence(s.silence); Break(by, s.rend); }

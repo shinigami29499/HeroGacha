@@ -17,7 +17,7 @@ The owner's rule and what the coordinator filled in: `Teams/confirmed/stacks.md`
 | Skill | Before | Now | For |
 |---|---|---|---|
 | Lin, Rising Flame | +4 % damage a hit, up to 12 hits | 4 attack up a hit, up to 48 | 4 s after the last hit |
-| Lin, Last Ember (by missing health) | up to +40 % damage, -40 % damage taken | up to 40 attack up, 40 defense up | while her health is low |
+| Lin, Last Ember (by missing health) | up to +40 % damage, -40 % damage taken | up to 40 attack up, 40 defense up, in steps of 5 | while her health is low |
 | Celestia, Gentle Flame | -15 % damage dealt | 15 attack down | 3 s |
 | Celestia, Sanctuary | -50 % damage taken | 50 defense up | 5 s |
 | Lielle, defense break | half of the class defense | 30 defense down | 4 s |
