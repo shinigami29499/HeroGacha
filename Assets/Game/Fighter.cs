@@ -528,6 +528,7 @@ public partial class Fighter : MonoBehaviour
                 {
                     made[worn[k]] = m = new Material(worn[k]) { name = worn[k].name, hideFlags = HideFlags.DontSave };
                     if (m.HasProperty(Line) && m.GetFloat(Line) < .01f) m.SetShaderPassEnabled("SRPDefaultUnlit", false);
+                    if (m.name.Contains("FaceMouth")) m.SetShaderPassEnabled("UniversalForwardOnly", false);          // its shadow on the floor lies inside that of the head, from whatever side the light comes
                 }
                 mine[k] = m;
             }
