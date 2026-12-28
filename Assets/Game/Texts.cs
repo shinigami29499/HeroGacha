@@ -32,8 +32,8 @@ public static class Texts
 
     static bool? numbers, words;
     /// <summary>The two switches of the menu. They count at once and are kept.</summary>
-    public static bool Numbers { get => numbers ??= PlayerPrefs.GetInt("numbers", 1) == 1; set { numbers = value; PlayerPrefs.SetInt("numbers", value ? 1 : 0); if (!value) Drop(false); } }
-    public static bool Words { get => words ??= PlayerPrefs.GetInt("words", 1) == 1; set { words = value; PlayerPrefs.SetInt("words", value ? 1 : 0); if (!value) Drop(true); } }
+    public static bool Numbers { get => numbers ??= Saved.Numbers; set { numbers = value; Saved.Numbers = value; if (!value) Drop(false); } }
+    public static bool Words { get => words ??= Saved.Words; set { words = value; Saved.Words = value; if (!value) Drop(true); } }
     static void Drop(bool word) { foreach (var n in All) if (n.on && n.kind == Kind.Word == word) n.on = false; if (!word) foreach (var d in drops) d.on = false; }
 
     /// <summary>A new game: nothing is left of the old one.</summary>

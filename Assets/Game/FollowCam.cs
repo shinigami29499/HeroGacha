@@ -22,7 +22,7 @@ public class FollowCam : MonoBehaviour
     public static void Close(Fighter f, float seconds) { star = f; closing = seconds; }
 
     /// <summary>The player may switch the shaking off in the menu.</summary>
-    public static bool Shaking { get => shaking ??= PlayerPrefs.GetInt("shake", 1) == 1; set { shaking = value; PlayerPrefs.SetInt("shake", value ? 1 : 0); if (!value) { shake = push = roll = drop = 0; } } }
+    public static bool Shaking { get => shaking ??= Saved.Shake; set { shaking = value; Saved.Shake = value; if (!value) { shake = push = roll = drop = 0; } } }
     static bool? shaking;
 
     static float drop, fallen = 9;          // drop: metres of the push down; fallen: seconds since it

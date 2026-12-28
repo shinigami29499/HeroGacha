@@ -2,7 +2,7 @@ using System.Collections;
 using System.IO;
 using UnityEngine;
 
-/// <summary>Only for looking (Autopilot, command "film"): Lin in the demo playground, seen by the camera of the game (with the word "side" among the names: everything a second time, level with her hips, straight from the side), 30 pictures a second cut out around her. Standing, running in eight directions out of the stance, and the moves below (and, only when asked for by name, "Light hit", "Block stance" and "Hit from behind"), first facing right, then facing left. Every scene has a folder of its own, so ffmpeg can make a film of each. "film Attack 1,Dome breaks": only these, by the names of the playground buttons.</summary>
+/// <summary>Only for looking (Autopilot, command "film"): Lin in the demo playground, seen by the camera of the game (with the word "side" among the names: everything a second time, level with her hips, straight from the side), 30 pictures a second cut out around her. Standing, running in eight directions out of the stance, and the moves below (and, only when asked for by name, "Light hit", "Block stance", "Hit from behind" and "pace 3.6" for any speed), first facing right, then facing left. Every scene has a folder of its own, so ffmpeg can make a film of each. "film Attack 1,Dome breaks": only these, by the names of the playground buttons.</summary>
 public static class FilmCheck
 {
     static readonly string[] Moves = { "Attack 1", "Attack 2", "Flying knee", "Evade and counter", "Block and counter", "Heavy hit", "Throw", "Dome breaks" };
@@ -59,6 +59,13 @@ public static class FilmCheck
                     Foe by = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) by = x; if (!by) { log.WriteLine($"{name}: no dummy WRONG"); continue; }
                     var star = Hero.Team[0]; star.Await(by.transform.position + Vector3.right * (side == 0 ? -1.6f : 1.6f)); for (int i = 0; i < 40; i++) yield return null; Begin(name); star.Expect(Hero.Fate.None); by.Do(Foe.Order.Blow, star); int met = star.Meets;
                     for (int i = 0; i < 300 && star.Meets == met; i++) { star.Look_(star.transform.position - by.transform.position); yield return Picture(); } for (int i = 0; i < 90; i++) yield return Picture(); star.Expect(Hero.Fate.None); continue;
+                }
+                if (name.StartsWith("pace ", System.StringComparison.OrdinalIgnoreCase))          // "pace 3.6": out of the stance 6 m away and back at so many metres a second, up to the fast walk a walk, above it a run
+                {
+                    if (!float.TryParse(name.Substring(5), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float pace)) { log.WriteLine($"{name}: no speed WRONG"); continue; }
+                    var star = Hero.Team[0]; var home = new Vector3(side == 0 ? -7 : 7, 0, -.9f); star.Await(home); for (int i = 0; i < 75; i++) yield return null; Begin(name); for (int i = 0; i < 12; i++) yield return Picture();
+                    star.Stride_(pace, pace <= Pace.WalkFast ? 1 : 0); foreach (var to in new[] { home + Vector3.right * (side == 0 ? 6 : -6), home }) { star.Head_(to); for (int i = 0; i < 60 * 8 && Mathf.Abs(star.transform.position.x - to.x) > .75f; i++) yield return Picture(); for (int i = 0; i < 24; i++) yield return Picture(); }
+                    star.Stride_(0, 0); continue;
                 }
                 var act = Playground.Actions(Job.Warrior).Find(a => a.name.Equals(name, System.StringComparison.OrdinalIgnoreCase)); if (act == null) { log.WriteLine($"{name}: no such button WRONG"); continue; } for (int i = 0; i < 300 && !act.can(); i++) yield return null; if (!act.can()) { log.WriteLine($"{name}, {way}: cannot be pressed WRONG"); continue; }
                 Begin(name); for (int i = 0; i < 12; i++) yield return Picture(); act.run(); for (int i = 0; i < 600 && Playground.Busy; i++) yield return Picture(); for (int i = 0; i < 24; i++) yield return Picture();
