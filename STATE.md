@@ -1,8 +1,10 @@
 # State of the work
 
-Written by the main session only, kept true all the time. Last change: 28 December 2026. The four leads were started anew in Orca on the owner's ask ("start building work env first") and stand by. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
+Written by the main session only, kept true all the time. Last change: 28 December 2026. No lead is at work: see "Next step". How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
 
 ## Next step
+
+**First, for the main session in the Claude app** (owner, 28 December: "what i want is the child session heirachy under claude main ... Just like what the project setting tell us"): name yourself "Hero Gacha · Main session" and start the four leads (design, fight, interface, release) as child sessions under you, standing by. The owner asked for all four at once, so "Starting sessions", point 1, does not limit this. Write their ids into "Teams". The Orca sessions listed there are retired: the Orca main could not make child sessions in the Claude app. The old "Saga · Path to Origin" may still be open: the owner wants it and its children closed.
 
 **Stand by** (owner, 28 December 05:30: stop at 06:00, log, publish the APK, wait for further instruction). Start no work until the owner says.
 
@@ -23,7 +25,7 @@ Waiting for the owner: the playground list drawing (`D:\AnimeArt\HeroGacha\inter
 
 ## Models now
 
-Tiers and who gets which: [WORKING.md](WORKING.md), "Agent budget". Checked on 28 December 2026. This account is a **Team Premium** seat (`claude auth status`: team; rate limit tier max 5x): take the **Max** column. Fight lead Opus 5.6 high, other leads and main Sonnet 5.6 high. The Orca leads started on the Pro column: the owner switches them in their tabs (Orca has no command for it).
+Tiers and who gets which: [WORKING.md](WORKING.md), "Agent budget". Checked on 28 December 2026. This account is a **Team Premium** seat (`claude auth status`: team; rate limit tier max 5x): take the **Max** column. Fight lead Opus 5.6 high, other leads and main Sonnet 5.6 high.
 
 | Tool | Strong | Middle | Light |
 | --- | --- | --- | --- |
@@ -46,9 +48,6 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
-- 28 December: "I dont see any child session from my view in pc". Orca does not list folders under `.claude/worktrees/`, so the four lead chats are hidden there. A visible example child is in `C:/Users/hangu/orca/workspaces/HeroGacha/hg-example-child` (branch of the same name, no work in it): remove it once the owner has seen it. Open: move the lead folders where Orca shows them, after the owner confirms.
-- 28 December: "Name the main session to its correct job. Try create 1 child session from it as example pl" (done: sessions are named "Hero Gacha · Main session" and "Hero Gacha · <team> lead"; example child reported; its chat stays open until the owner has seen it, then close it (dispatch `ctx_5b416483a38c`)).
-- 28 December, main session in Orca: "start building work env first like the child session and stuff then report back" (done: four leads stand by). "There is an open Saga: Path to origin. In the mean while u close them up. No not just the child session" (not done: the request was held between the sessions; the owner has the text to paste there). "U need to apply the work flow as every body else" (the main session follows these rules like any lead).
 - 28 December, 05:30: "on session restart. start doing task. stop doing task at 6:00am . logur work publish apk and stand by for further instruction". After 6:00: logs written, APK out, no new work until the owner says.
 - (picture) "lin model fix. this is more like good posture for boxing also apply to her running motion as well . also I want current detoild of her model to be slightlt smaller and have more curveness". Picture: `D:\AnimeArt\HeroGacha\work\lin-posture\boxing-guard-2026-12-28.webp`. With the design lead.
 - (picture of the playground list) "fix this list each char will have cate name u choose 1 cate -> skills pick only 2 main: (range 1, range 2) (optional), mele 1, mele 2, dash (optional), casting healing (optional), casting buff (optional) 3 cate (optional) -> block (optional), evade (optional) 4 cate (no need - will be put with skill by looping animation or even better, let chose when pick, i let u design first then we fix) special -> block and counter, evade and counter, counter, return projectile, block projectile 5. movement: (some is optional), walk, run, dash, teleport, 6. pose: victory, lose, draw, down, defeated, injured... 7. ... sth else i miss". Picture: `D:\AnimeArt\HeroGacha\work\ui\playground-list-2026-12-28.png`. With the interface lead: drawing first.
@@ -103,6 +102,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Good to know
 
+- Left over from the Orca session: an empty example work folder `C:/Users/hangu/orca/workspaces/HeroGacha/hg-example-child` (branch `hg-example-child`): remove it when the owner says yes.
 - Do not delete or clean these folders under `.claude/worktrees/`: `lock-range-75cac2` and `reverent-cray-313000` hold 7 unsaved files each. `D:/AnimeArt/HeroGacha` (11) and `E:/Project/HeroGacha-Build` (12) have unsaved files too (checked 28 December, 29 folders, 14 with something unsaved or held only there).
 - The general form of these working rules lies in `E:\Project\agent-workflow`, private: https://github.com/shinigami29499/agent-workflow (`a53316d`). **General rules in step up to `0416e46`** of this repository (WORKING.md, "The general rules repository"). `gh` is signed in on this PC.
 - Backup of the signing key, the address and `Assets/Moves`: `I:\My Drive\HeroGacha private`, 42 files compared on 27 December. A new PC: `RECOVERY.md`.
