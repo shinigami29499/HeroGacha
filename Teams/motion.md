@@ -137,6 +137,7 @@ Owner, 29 December 2026, with a picture: "bad posture. triangle hand better. bad
 - **When she holds it:** standing, stepping in the stance, between blows and after a light hit. Every punch and kick starts from it and comes back to it; in a punch the free hand stays at the chin, in a kick the front hand does and the rear arm swings back (`Design/BOXING.md`, K2).
 - **The run keeps its swinging arms:** the owner decided that on 28 December ("Walk and run motion of lin shouldnt have her hand raise guard"). Steps in the stance are not that walk and keep the guard.
 - **Sheet the owner chose from:** `D:/AnimeArt/HeroGacha/work/motion/lin-stance-2026-12-29/lin-stances.png`. In the game the rear fist stands further to the side than on the sheet, and she bends less.
+- **The shared turn (29 December 2026, after the 1.25 build, over by 05:00):** commit `7ce6e6f4` on `claude/turn-1251` holds effects, motion and the interface, without the effect of a critical blow (`bc6ce100`, reverted there for the release lead; whoever joins critical blows later has to revert that revert). The motion lead begins with it and films `lin` and `foes` with the script below; the VFX lead then moves `unity-turn` to a newer commit on top of it and films; then the motion lead films `celestia`, runs the checks "areas,hits,dome,ball,celeste,light hit,lin,run,playground" with her own body on, then `dress` and `end`.
 - **In the Unity turn:** `D:/AnimeArt/HeroGacha/work/motion/unity-2026-12-29/unity.sh` does it step by step: `begin <commit>`, `lin`, `celestia`, `foes`, `checks`, `end`. The films land beside it. The film of Celestia goes to the coordinator before `Celeste.OwnBody` is switched on.
 - **Only seen in the simulator:** no Unity picture yet; hair and belt hang still there and the fists are closed by the simulator, not by the recording.
 
@@ -147,3 +148,15 @@ Owner, 29 December 2026: "from the front and fro the back then stand straight do
 - **Check:** `Tools/sim/Straight.cs`, `run.sh straight <first seed> <seeds> <team> [seconds] [loud]`; with `OWN=1` Celestia wears her own body. Before the change it found 36 faults in two fights (Lin's chest usually 26 degrees to the side while standing).
 - **Changed for all:** `Guard` and `Sink` bend 2 degrees instead of 7 to 11; `Cheer`; the sway of the head while standing; the tilt while stepping sideways (`Footwork.cs`); the knight's shield stance. Celestia's own body was straight already.
 - **Not covered:** the check only meets the usual enemy. Shield bearer, giant, eldest and eater were straightened by their numbers (`Unquiet.cs`) and have to be looked at in Unity.
+
+## Job 6: critical blows in close combat, for the version after 1.25.1
+
+The owner, 29 December 2026: "addd some animation for critical hit on mele as well tks". Branch `claude/motion-critical`, on top of 1.25.1's motion branch. Lin first, then Lielle, then the others.
+
+- **The blow** (`Poses.Hard`, `Fighter.Throw`): made from the usual blow by code, so every blow drawn with key poses has it. Hips and shoulders wind up further and longer, turn further into the hit, and after the stop the arm sweeps on in the way of the turn. The moment of the hit and the length of the attack are the same as before: the stop of 0.10 to 0.25 s was already in every blow (six tenths of it if the other only flinches).
+- **Who is hit** (`Take`, `Flinch`, `Poses.Harsh`): head and chest are thrown further back. Whoever only flinches goes back about a fifth of a metre, unless it is in a blow of its own. Giants and whoever cannot be moved only shudder.
+- **The roll at the start** (fight lead, joined on 29 December 2026 from `claude/stacks` `6a15845a`): `strike.fate` is settled when a blow in close combat begins, for the one it is aimed at; `Fighter.Fated` reads it. Check: `run.sh fate 1 26 150`.
+- **To look at it:** simulator with `CRIT=1` before the command, Unity with the word `hard` among the names of a film. Then every blow looks critical and the damage stays as it is.
+- **Checks:** `straight`, `linc`, `dodge`, `play`, `chin` are fine with and without `CRIT=1`. `guard` allows the back 10.5 degrees in attacks, because the way back of a critical blow is wider; with `CRIT=1` `light` marks the step back.
+- **Lielle:** the branch holds hers too (`claude/motion-lielle` is merged in). A thrust stays in its line and the whole body sinks back before it; drawn back like a fist, the blade went through her dress. After the stop the blade is torn out to the side.
+- **Next:** `staff` marks "turned round, left" on `claude/stacks` (the staff 13 pictures near her face, 12 are allowed); Celestia's push with the staff, a look in Unity, the flash with the VFX lead.

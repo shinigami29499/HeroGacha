@@ -37,6 +37,16 @@ public static class RowCheck
         }
         yield return Calm(); Nurse(); who.Fill(); yield return null; bool free = Free(); int had = Hero.Calls; hit = Down("great" + i); yield return null; Up(); yield return Called(had, 4); bool used = Hero.Calls == had + 1 && Hero.Caller == who;
         log.WriteLine($"row, short touch on great{i}: used {Say(hit && used)}{(hit && used ? "" : $" (square hit {hit}, free before {free}, now alive {who.Alive}, stunned {who.Stunned}, guarding {who.Guarding}, casting {who.Casting}, mana {who.Power:0.00}, calls {Hero.Calls - had})")}");
+        // The ultimate sent by hand: drawn out onto the field the ground shows a place, back on the cards it is called off, lifted over the field it goes there.
+        if (Hero.Team.Find(h => h.Alive && h.Aims == Hero.Aiming.Place) is { } thrower)
+        {
+            who = thrower; int n = Hero.Team.IndexOf(who); var cam = Camera.main; Vector2 Over(float x) => (Vector2)cam.WorldToScreenPoint(who.transform.position + Vector3.right * x) - Vector2.up * Screen.height * .07f;
+            yield return Calm(); Nurse(); who.Fill(); yield return null; had = Hero.Calls; hit = Down("great" + n); yield return null; finger.position = Over(2); yield return Wait(.3f); var shown = Hud.Aiming; yield return shot("row-aim"); finger.position = Hud.Where("skill" + n); yield return null; yield return null; bool goes = !Hud.Aiming.on; Up(); yield return Called(had, 1);
+            log.WriteLine($"row, ultimate aimed by {who.name}: place shown {Say(hit && shown.on)}, back on the cards it goes {Say(goes)} and nothing is used {Say(Hero.Calls == had)}");
+            yield return Calm(); Nurse(); who.Fill(); yield return null; had = Hero.Calls; hit = Down("great" + n); yield return null; finger.position = Over(who.transform.position.x > 0 ? -3 : 3); yield return Wait(.4f); Nurse(); yield return null; shown = Hud.Aiming; Up(); yield return Called(had, 4); int blow = 0; for (float s = 0; s < 3 && blow == 0; s += Time.deltaTime) { yield return null; blow = Areas.Newest(Areas.Kind.Attack, Areas.Add.Dragons); }
+            float far = blow == 0 ? 99 : (Areas.Where(blow).at - shown.at).magnitude; log.WriteLine($"row, ultimate sent by hand: used {Say(hit && Hero.Calls == had + 1 && Hero.Caller == who)}, {far:0.0} m from the place that was shown {Say(shown.on && far < 1.2f)}");
+        }
+        else log.WriteLine("row, ultimate sent by hand: not judged, nobody in the team can choose a place");
         // The strength of the dome: both bars there while it stands, the same share, gone after it; a finger on it explains it.
         // A warrior is made free for it: nobody starts another ultimate, no lightning, one who is down gets up, and the enemies are kept away from her until the ultimate just tried and every stun are over.
         Hero lin = null; Foe by = null; Hero.Plain = true; int sky = Weather.Kind; Weather.Set(0);

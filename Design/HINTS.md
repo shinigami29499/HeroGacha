@@ -15,6 +15,7 @@ By the UI writer, 28 December 2026. The words stand in `Assets/Game/Resources/sc
 | `hint.lost` | Level up your heroes, then try again. | Result, at the button Heroes | The first lost story fight |
 | `hint.level` | Open a hero and level them up with coins and training books. | Home, at the tile Heroes | Home opens after the first story fight, no hero above level 1 |
 | `hint.mark` | An orange mark shows where something is waiting for you. | Home, at the first tile with a mark | The next time Home opens after `hint.level`, and there is a mark |
+| `hint.aim` | You can also aim {0}: slide your finger from its picture onto the field, then let go. ({0} = name of the ultimate) | Fight, at the picture of Lin's or Lielle's ultimate (1.26) | From chapter 2 on, the first time such an ultimate is full, AUTO off. Not for a player who has already aimed one |
 
 Rules for all of them:
 
