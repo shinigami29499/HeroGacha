@@ -40,6 +40,13 @@ The owner wants no questions (CLAUDE.md, "Free hand"). All numbers are starting 
 
 ## Look
 
+**The owner's chibi sheet is the model for their bodies in the game** (29 December 2026, 01:02: "I think u sifted the spirit model way too far from my original design so I will sent here original chibi"). Picture: `D:\AnimeArt\HeroGacha\work\twins-owner-2026-12-29\chibi-sheet.webp` (front, back, left, right of both; a third row is cut off).
+
+- From the sheet, unchanged: chibi build of about two and a half heads, big round head, small hands and feet; **white ruffled band on both**; Evyn: black hair to the shoulders with two small side tails tied with bows, red-brown eyes; Nyve: silver-lilac hair to below the skirt, black bow on each side, violet eyes; wide bell-shaped dress with a ruffled hem, bow on the chest and on each side of the skirt, ruffled bands on the arms; calm small faces.
+- Changed, because they look like children: the black dress is solid cloth, not see-through; the bodice goes up to the neck with small puffed sleeves that cover the shoulders; the skirt reaches the knee with a solid petticoat; opaque tights (white for Nyve, black for Evyn) and simple shoes.
+- The card follows the owner's first picture (`first-picture.webp`) with the same clothes, and is recognisably the same two.
+- This is an exception to "same proportions for all heroes", by the owner's own newer design.
+
 - **Ageless spirits who look young,** as in the owner's picture (owner, 29 December 2026: "I don't have any rule that they must be adult. they are pure spirit brother"). The coordinator had asked for grown women; that is withdrawn.
 - **Never sexualised, without exception,** because they look young: shoulders and chest covered, skirts to the knee over opaque tights, plain guarding poses, no low camera and no torn clothes; in the game the skirt never shows what is under it, also in falls and throws.
 - Kept from the picture: silver white and black hair, the ruffled bands and bows, white dress and black dress, the clear water light against the black smoke with embers, Dark in front with her arm out to guard, Light behind her with a finger at a knowing smile.

@@ -42,7 +42,7 @@ The owner is away, wants the whole game far better (speed, gameplay, mechanics, 
 
 **For the owner to decide:** `Assets/UnityChan` (142 MB) lies only on this PC, not in Git and not in the game; deleting it cannot be undone.
 
-**Next hero, the twins** (owner, 29 December, 00:38): one hero with two bodies, Light and Dark, life and death; supporter together, mage or knight when one falls. Words, settled rules and look: `Teams/confirmed/twins.md`. Art and story now, rules and bodies after Lielle (1.27). Named Evyn (black, life) and Nyve (white, death). They stay young-looking, ageless spirits as in the owner's picture (the owner's word), dressed plainly and never sexualised.
+**Next hero, the twins** (owner, 29 December, 00:38): one hero with two bodies, Light and Dark, life and death; supporter together, mage or knight when one falls. Words, settled rules and look: `Teams/confirmed/twins.md`. Art and story now, rules and bodies after Lielle (1.27). Named Evyn (black, life) and Nyve (white, death). They stay young-looking, ageless spirits as in the owner's picture (the owner's word), dressed plainly and never sexualised. **01:05: the owner sent the original chibi sheet; it is the model for both bodies in the game** (the drafts had gone too far from it). Clothes stay solid and covering.
 
 ## Next step
 
