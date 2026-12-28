@@ -16,4 +16,4 @@
 - 28 Dec 13:45: A done and checked (see Result), committed, READY A mailed. Next: B.
 - 28 Dec 14:00: face pipeline read; face picture reproduced exactly; waiting for the heavy lock to build.
 - 28 Dec 13:52: before renders and first try (`face/before`, `face/try1` in the work folder); lock with the release lead, fold check queued.
-- 28 Dec 14:30: B built, checked in Blender, committed, READY B mailed.
+- 28 Dec 14:09: B built, checked in Blender, committed, READY B mailed.
