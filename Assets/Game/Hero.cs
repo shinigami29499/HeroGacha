@@ -486,9 +486,10 @@ public partial class Hero : Ranked
         var stick = leads ? TouchPad.Stick : Vector2.zero; bool led = stick.magnitude > .25f, able = !led && !Plain && !Waits && guard < 0 && !casting && !Stunned && Alive;
         if (!Arena.Fighting) { Column = Formation.Of(Place, job); chosen = null; locked = false; look_ = 0; Calm(); }          // before the round everybody has a place in the team
         if (Eager && Arena.Fighting) { Eager = false; if (able) Charge(); }
+        if (!Dashing) sprint = false;
         if (Dashing)
         {
-            if (!able) Halt(); else if (Rush()) { Safe = true; idle = 0; return; }
+            if (!able && !sprint) Halt(); else if (Rush()) { Safe = true; idle = 0; return; }
             running = .5f; next = breath = 0;
         }
         else if (able && !answers && (move == null || landed || Called) && StepIn()) { next = breath = 0; return; }
@@ -553,6 +554,7 @@ public partial class Hero : Ranked
         idle += dt;
         if (dir.sqrMagnitude <= .02f) running = 0;
         if (dir.sqrMagnitude > .02f) { Head(dir); Play("run", .14f); running += dt; }
+        else if (Cheering()) Play("win", .2f);          // asked for in the playground
         else if (!won && Foe.Left == 0 && Foe.Seen) { won = true; cheer = 1.2f; Play("win", .2f); }
         else if (won && current == "win" && (cheer -= dt) > 0) { }
         else { Face(foe ? to : Plain ? Aim : Vector3.right); Play(Foe.Left == 0 && Has("rest") ? "rest" : "idle", .26f); }         // relaxed as long as nobody is there to fight
