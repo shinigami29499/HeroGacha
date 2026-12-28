@@ -35,6 +35,8 @@ One clip for each hero, made in Google Flow from her own approved card. Pictures
 - The painted pictures close exactly. In the video file the picture jumped a little twice in every round, where the compression starts afresh (1.42 of 255 at the seam and 1.34 in the middle, usual 0.27). Saved again on 29 December with one full picture for the whole loop: 0.93 at the seam, nothing in the middle, same file name. `card-video\steps.py <mp4>` measures it.
 - Her still card has the old wedge, so going from the card to the loop changes the light. Blend over about a third of a second, or show `celestia-loop-4s-first.png` as the still on that page.
 
+**Lin is stopped.** Owner, 29 December 2026: "stop the animation for lin. I think lin art card can be better". No loop, no more clips, no credits; the files stay where they are.
+
 **Lin.** Owner, 29 December 2026, about the first clip: "shorter cut as well. more lively dragon / too must burst". So that clip (`edit/47e5643f-ad68-4b9e-9988-dceb5a946a9f`) is out. New: the 4-second clip in the table, made with Omni 1.2 Flash (the only model there with a length of 4 seconds; 12 credits), first and last picture both her card. Strip: `waiting/lin-moving.jpg`. No burst, no spark shower; fists and arms can be read in every picture looked at. The owner has not seen it yet and has to save it (720p). Then `take.py` makes the loop; the whole 4 seconds go in. `F:\Woman_breathing_with_fire_dragon_7b676be7_720p.mp4` is an old clip of 27 December with her old card; `take.py` leaves it out.
 
 ## From clip to game
