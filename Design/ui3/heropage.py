@@ -32,6 +32,6 @@ def ours(theirs=False):          # theirs: the design lead's ground and shapes i
     b+=f'<div class=a style="left:0;top:0;right:0;height:13px;background:#0c0c10"></div><div class=a style="left:0;bottom:0;right:0;height:11px;background:{INK}"></div>'
     return f'<div class=a style="left:0;top:0;width:{HERE_W}px;height:855px;overflow:hidden;zoom:{Z};color:{INK}">{b}</div>'
 w=round(568*Z); g=40; one=round(HERE_W*Z)
-for name,theirs in (('czn-hero-beside',False),('czn-hero-beside-red',True)):
+for name,theirs in (('czn-hero-beside',True),):          # False: the first drawing, with ground and shapes drawn here
     body=f'<div class=a style="inset:0;background:#111"></div><img class=a style="left:0;top:0;height:1080px" src="{U(REF)}"><div class=a style="left:{w+g}px;top:0;width:{one}px;height:1080px;overflow:hidden">{ours(theirs)}</div>'
     render(name,'',body,w+g+one,1080)
