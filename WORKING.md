@@ -204,7 +204,7 @@ No separate tester session. In each team the member who did not make a thing tes
 3. **Another team's area touched?** The lead asks that team's lead now, not after a fail.
 4. **Join the queue for the Unity window** with the release lead, only when the commit is ready to run (with `main` already merged in): team, commit, checks.
 5. **In its turn:** the game starts, then the picked checks. Read the log, not the exit code; look at the pictures. No repair work: on a fail give the window back.
-6. **Pass** means: the change's own checks pass, no exception, and no `WRONG` line that the last pushed build did not have. The release lead keeps that list in `Teams/release.md`.
+6. **Pass** (owner, 28 December 2026: "build if no broken app or obvious bug. if minor bug just build then sent bug back"): the app works and there is no obvious bug. A broken app (will not start, exception, hang, something a player cannot get past) or an obvious bug (anyone playing sees it) stops the build and goes to its team. A minor bug does not: merge, push, build and ship, then send the failing lines to their team. Unsure which: treat it as obvious. A team's READY still needs its own checks run. The release lead keeps the open minor bugs in `Teams/release.md`.
 7. **Fail:** fix in the team, then run again only what failed and what the fix touches.
 8. **READY** to the release lead: commit, checks run with results, what was not tested.
 9. **Release lead:** it does not test features again. It only checks that different work runs together: join the READY commits, build, start, one fight with no exception, and checks only where two branches meet in the same code; all four only when shared core changed. A single branch that already holds the latest `main` and was tested by its team needs no second run: build, start, push. A fail goes to its team; if one branch keeps the batch failing, it comes out and the rest ships.
@@ -247,7 +247,7 @@ This is the release lead's work.
 5. Never let finished work wait; look at every lead's last report now and then, messages can get lost.
 6. **Ship an APK whenever possible** (owner, 27 December 2026: "apk should ship whenever possible. always picked up for each completed feature. can grouped some within 1 release if can finished together. otherwise ship it always. tell the agent to not ask me on every release"). Each completed feature that passed goes out with a new version, notes and the update notice (`RELEASE.md`); features that finish together may share one release. **Never ask the owner whether to release.** Say afterwards which version is out and what is in it.
 
-Nothing counts as done, is pushed as game code or goes into an APK before it ran live. "Compiles outside Unity" is not a test.
+Nothing counts as done, is pushed as game code or goes into an APK before it ran live. "Compiles outside Unity" is not a test. "Passed" everywhere here means rule 6 of "Testing": minor bugs ship and go back to their team.
 
 ## Closing a child
 

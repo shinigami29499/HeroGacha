@@ -79,7 +79,7 @@ $lines = & "E:\JDK-SDK\Android\SDK\build-tools\36.0.0\aapt2.exe" dump xmltree --
 
 **The signing key.** There is no way back. Make a new one (any first Android build does), put its SHA-256 into `FINGERPRINT` in `Tools/release.py`, and every phone has to remove the game and install it again. The progress on it is lost.
 
-**The moves**, from Mixamo, character "X Bot", into `Assets/Moves`: `Idle`, `Center Block`, `Cross Punch`, `Falling Back Death`, `Fast Run`, `Fighting Idle`, `Head Hit`, `Hit To Body`, `Hook Punch`, `Hurricane Kick`, `Illegal Knee`, `Lead Jab`, `Mma Kick`, `Right Hook`, `Roundhouse Kick`, `Side Kick`, `Standing Dodge Forward`, `Step Hook`, `Victory`. Files are named `X Bot@Cross Punch.fbx`, only `Idle.fbx` has no prefix.
+**The moves**, from Mixamo, character "X Bot", into `Assets/Moves`: `Idle`, `Center Block`, `Cross Punch`, `Falling Back Death`, `Fast Run`, `Fighting Idle`, `Head Hit`, `Hit To Body`, `Hook Punch`, `Hurricane Kick`, `Illegal Knee`, `Lead Jab`, `Mma Kick`, `Right Hook`, `Roundhouse Kick`, `Side Kick`, `Standing Dodge Forward`, `Step Hook`, `Victory`. Files are named `X Bot@Cross Punch.fbx`, only `Idle.fbx` has no prefix. `Lin Fast Run.fbx` came later and is in the backup; where it came from is not noted here.
 
 ## Not tried
 
