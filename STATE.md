@@ -22,6 +22,10 @@ The owner is away, wants the whole game far better (speed, gameplay, mechanics, 
 - **1.26:** enemies with a shape of their own, ultimates aimed by hand, Lielle to play, heroes who need each other, all screens in the new language.
 - Lin's evade goes from 40 % to 25 % with 1.26 (named in the update note). Poison and draft classes no fight uses go out.
 
+**Story, 23:30:** all eight chapters are written (scene before and after each fight), with voice lines and two named giants (the Eldest in 4, the Lantern Eater in 8): `claude/story-lead-2-d89135` `114d0212`. Accepted by the coordinator, **not in the game yet**; the scene player is in code (`b6fcf2a6`), planned for 1.25. What is ours and not the owner's: `Design/story/OURS.md` there; show it to the owner.
+
+**Animated cards, 23:30:** Lin's clip is good (10 credits, 240 left), Celestia and Lielle follow. **Saving from Flow does not work through Claude:** the click is taken, no file arrives (design lead four tries, coordinator one). The owner has to save the clips and the two still pictures themselves, or allow the download in the browser. Do not look for a way around it.
+
 ## Next step
 
 The owner, 28 December: "tell them to do their job. instead of asking me. u r the coordinator". Rules 3.0: open jobs go to their leads at once and open picks are taken ([WORKING.md](WORKING.md), "Main session").
