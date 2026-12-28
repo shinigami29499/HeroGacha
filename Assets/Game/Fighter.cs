@@ -447,10 +447,10 @@ public partial class Fighter : MonoBehaviour
             if (Vaults)
             {
                 if (u < Dip) return Pose.Mix(start, b.coil, Mathf.SmoothStep(0, 1, u / (Dip * .85f))); if (u < Off) return Pose.Mix(b.coil, b.way, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Dip, Off, u)));
-                float f = Mathf.InverseLerp(Off, 1, u); thrown = f * f * f; return Pose.Mix(b.way, b.hit, f < .55f ? .40f * Mathf.Sin(f / .55f * Mathf.PI / 2) : .40f + .60f * Mathf.Pow((f - .55f) / .45f, 1.4f));          // up first, the knee is driven in at the top
+                float f = Mathf.InverseLerp(Off, 1, u); thrown = f * f * f; return Pose.Mix(b.way, b.hit, f < .55f ? .58f * Mathf.Sin(f / .55f * Mathf.PI / 2) : .58f + .42f * Mathf.Pow((f - .55f) / .45f, 1.4f));          // up first, the knee is driven in at the top
             }
             if (u < back) return Pose.Mix(start, b.coil, b.back != null ? Mathf.SmoothStep(0, 1, u / back) : 1 - Mathf.Pow(1 - u / back, 3));
-            var tight = Pose.Mix(Stance, b.coil, 1 + .10f * Mathf.InverseLerp(back, go, u)); if (u < go) return tight;
+            float more = Mathf.InverseLerp(back, go, u); var tight = b.back != null ? Pose.Mix(b.coil, b.way ?? b.hit, (b.way != null ? .34f : .14f) * more) : Pose.Mix(Stance, b.coil, 1 + .10f * more); if (u < go) return tight;
             float t = Mathf.Pow(Mathf.InverseLerp(go, 1, u), 1.35f); thrown = t * t;
             if (b.way == null) return Pose.Mix(tight, b.hit, t);
             return t < .5f ? Pose.Mix(tight, b.way, t * 2) : Pose.Mix(b.way, b.hit, t * 2 - 1);
