@@ -92,21 +92,29 @@ All of these are in `claude/interface-home` (`370eb3db`). The hero page's tab st
 - Hero cards have a new shape, and the screens that show them are fitted to it.
 - The main orange button is now the same size on every page, so Story and Resume are smaller.
 
-## Patch note lines for the version after 1.23
+## Patch note lines for 1.24
 
-These six wait for their changes (checked against `claude/interface-buttons-join`, not seen on a phone). Leave out a line whose change is not in the release.
+Checked against `claude/interface-buttons-join` (`e9ec5d7a`) and `claude/priceless-euclid-1872bc` (`f2e1a6ad`); none of it was seen in Unity or on a phone by the writer. Six lines at most. The first two have no heading.
 
-`## Fight`
 - Your progress is now saved, with level ups, recruits, missions, mail and a shop. Nothing costs real money.
-- Story: each chapter now opens when you win the fight before it.
+- Story: the heroes now talk before and after each fight, and winning opens the next chapter.
 
 `## Heroes`
 - Celestia, Unbroken Vow: after it she now moves to a safe place and pushes back enemies three times.
 - Celestia, Sanctuary: it is now smaller, the size of Lin's dome, so it reaches fewer enemies.
+- Lin: her fire is new, with moving flames, smoke and embers.
 
 `## Screens`
-- Playground: moves are now in a list with tabs, each with a short line and a play button.
-- Skills: tap one on a hero's page to read it large, with each marked word explained, and to try it.
+- Hero page: a new look, and a tap on a skill opens it large, with each marked word explained.
+
+**If a change is not in the release, its line goes out** and the next of these comes in, in this order:
+
+1. `## Screens` Playground: moves are now in a list with tabs, each with a short line and a play button.
+2. `## Fight` Barrier: it now shows as a halo of six parts behind the head, and each part is a sixth of it.
+3. `## Screens` Short hints now help new players through their first fights.
+4. `## Fight` Fewer words and numbers now appear over the fighters at the same time.
+
+Without the scenes, the second line is: "Story: each chapter now opens when you win the fight before it."
 
 ## Playground lines and the skill page
 
@@ -143,22 +151,19 @@ Order of the coordinator: Lielle's texts, every word in the order a player meets
 
 ### Where text and code did not match
 
-| What a player reads | What the game does | Whose |
+| What a player read | Whose | State, 23:40 |
 |---|---|---|
-| "Endless fight" and "Best" in the first story fight; five dots with a giant at the end | A story fight has 3 or 5 rounds; the endless fight has no way in from the home screen | Interface |
-| Hero page, Movement speed: Lin 5.6, Celestia 5.0 m/sec | Lin runs 5 and in combat 3.6; Celestia walks 2.2 and in combat 1.7 (`Kit.pace` is only a fallback) | Fight, Interface |
-| Skill texts: the damage of level 1 at every level | A level adds 3% to skill damage too (`Hero.Boost`), so at level 30 a skill does 87% more than its text says | Fight |
-| Records shows the whole story of the world at once | It is the same text as chapters 1 to 5, which open one by one | Coordinator |
-| "Recruit: get a hero" | A new player already owns both heroes that can be drawn, so every draw gives shards | Coordinator |
-| Shards are counted and shown | Nothing uses them; the texts name no use | Coordinator |
-
-### Patch note lines for the same version
-
-- Screens: "Help: the page about rounds now fits the story fights."
-- Screens: "Records is now called The world." (only once the button says so)
-- Screens: "Short hints now help new players through their first fights." (only once they are in)
+| "Endless fight", "Best" and five dots in a story fight | Interface | Gone (`a7840eda`) |
+| The AUTO button had only a sign | Interface | Gone (`a7840eda`) |
+| "Records" | Interface | Now "The world"; the page itself goes out with the review's point 9 |
+| Hero page, Movement speed 5.6 and 5.0 m/sec | Interface | Gone: `Travels` in `HudBook.cs` takes the speeds of the fight |
+| Skill texts show the damage of level 1 at every level | Fight | Open, sent. `Hero.Boost` holds `Grown` (3% a level), `Glossary.Fact` does not |
+| "Recruit: get a hero", while a new player owns both | Coordinator | Open until Lielle can be played (1.26) |
+| Shards are counted and shown, and nothing uses them | Coordinator | Open, no text promises a use |
 
 ### Later that night
 
 - 1.23, last under Screens, sent to the release lead: "Fight: each hero's face is now shown closer and at the same size, and the skill pictures are sharper."
 - The enemies of Story mode are called **the Unquiet**, the same word for one or many (story lead's name, open to the owner's change). The help and the skill texts keep "enemies", the word of the rules.
+- **Lielle:** her texts stand in `Kit.cs` and `Glossary.cs` on this branch, in the fight lead's own names for the numbers. What waits until she can be played: `Design/LIELLE_TEXTS.md`.
+- **For 1.25:** `Design/HEAVY_ATTACK_WORDS.md` holds the crushing blow, the interrupt, sound and vibration, and one line for each chapter's rule. The chapter lines are a draft until the fight lead's list is final. The sound words are in `screens.txt`.
