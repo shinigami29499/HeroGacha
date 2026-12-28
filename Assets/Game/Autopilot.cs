@@ -193,7 +193,11 @@ public class Autopilot : MonoBehaviour
             if (Arena.Round != round) low.Clear(); foreach (var h in Hero.Team) low[h] = Mathf.Min(low.TryGetValue(h, out var v) ? v : 999, h.Health); yield return null;
         }
         log.WriteLine($"stuck in a blow {stuck}, standing idle {idles}, after {pauses} pauses"); watch.Tell(log); log.WriteLine($"fallen bodies {bodies}, dragged at most {dragged:0.00} m"); Weather.Set(own); log.WriteLine($"lightning {Weather.Strikes}, enemies hit {Weather.Hits}, heroes hit {Weather.Burnt}"); log.WriteLine($"throwers stay {farSum / Mathf.Max(1, farN):0.0} m away, the others {nearSum / Mathf.Max(1, nearN):0.0} m"); log.WriteLine($"end: round {Arena.Round}, beaten {Hero.Beaten}, {Time.time:0} s of play"); Arena.Forget(before); Hud.SetAuto(auto); Fx.Speed = speed; Time.captureFramerate = 0;
-        if (Hero.Beaten) { for (float t = 0; t < 2.6f; t += Time.unscaledDeltaTime) yield return null; yield return Shot("end"); s = At("again"); yield return null; yield return null; yield return null; log.WriteLine($"{s}, round {Arena.Round}, heroes {Hero.Team.Count}, alive {!Hero.Beaten}"); }
+        if (Hero.Beaten) { for (float t = 0; t < 2.6f; t += Time.unscaledDeltaTime) yield return null; yield return Shot("end");
+            // The way home from the defeat, by the back key; nothing opens over the home screen after it. Then once more by hand to the box, whose other button starts anew.
+            Hud.Back(); for (float t = 0; t < 2.6f; t += Time.unscaledDeltaTime) yield return null; log.WriteLine($"defeated, back: page {Hud.Page} {(Hud.Page == "home" ? "ok" : "WRONG")}"); Hud.Open("end"); while (Hud.Fading) yield return null; yield return null;
+            s = At("endhome"); for (float t = 0; t < 1; t += Time.unscaledDeltaTime) yield return null; log.WriteLine($"defeated, {s}: page {Hud.Page} {(Hud.Page == "home" ? "ok" : "WRONG")}"); Hud.Open("end"); while (Hud.Fading) yield return null; yield return null;
+            s = At("again"); yield return null; yield return null; yield return null; log.WriteLine($"{s}, round {Arena.Round}, heroes {Hero.Team.Count}, alive {!Hero.Beaten}"); }
         }
     }
     const int late = 12;

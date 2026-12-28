@@ -104,6 +104,14 @@ public class Tap : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPoint
     void Update() { if (id != int.MinValue && !told && (since += Mathf.Min(Time.unscaledDeltaTime, .05f)) >= Hint.Hold) { told = true; hold(from); } if (held <= 0) return; held = Mathf.Max(0, held - Time.unscaledDeltaTime * 6); transform.localScale = Vector3.one * (1 - .08f * held); }
 }
 
+/// <summary>A rail that is set by a tap or a drag. act: how far along it the finger is, 0 to 1.</summary>
+public class Rail : MonoBehaviour, IPointerDownHandler, IDragHandler
+{
+    public Action<float> act; public RectTransform on;
+    public void OnPointerDown(PointerEventData e) => Set(e); public void OnDrag(PointerEventData e) => Set(e);
+    void Set(PointerEventData e) { if (RectTransformUtility.ScreenPointToLocalPointInRectangle(on, e.position, e.pressEventCamera, out var p)) act?.Invoke(Mathf.InverseLerp(on.rect.xMin, on.rect.xMax, p.x)); }
+}
+
 /// <summary>A picture that can be pushed aside with the finger. act: -1 to the one before, 1 to the next.</summary>
 public class Swipe : MonoBehaviour, IPointerDownHandler, IDragHandler
 {
