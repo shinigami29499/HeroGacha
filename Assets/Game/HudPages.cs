@@ -43,7 +43,7 @@ public partial class Hud
         var p = Box(r, new Vector2(1, .5f), -right, 0, w, high, new Vector2(1, .5f));
         Flat(At(p, 0, 8, w, high), new Color(0, 0, .04f, .5f)).Round(24).Soft(40); Flat(At(p, 0, 0, w, high), Paper).Round(24).Foot(new Color(.86f, .87f, .89f));
         Flat(At(p, 14, 14, w - 28, 124), Ink).Round(16); Flat(At(p, 14, 138, w - 28, 6), Fire);
-        Word(At(p, 50, 28, 400, 58), "Paused", 48, Color.white, thick: true, dark: false); menuSub = Word(At(p, 50, 88, 500, 36), "", 28, Pale, dark: false); NewsWay(p, w - 280, 44, 240, 68); HomeWay(p, w - 280 - 100, 44, 68);
+        Word(At(p, 50, 28, 400, 58), "Paused", 48, Color.white, thick: true, dark: false); menuSub = Word(At(p, 50, 88, 500, 36), "", 28, Pale, dark: false); NewsWay(p, w - 280, 44, 240, 68); HomeWay(p, w - 280 - 130, 44, 68);
         NewNotice("pause", menu, Vector2.zero, Vector2.zero, new Vector2(left, 40), Mathf.Min(1140, wide - left - right - w - 20));
         Word(At(r, left + 8, 40, 600, 36), Updates.Installed, 26, Pale);
 

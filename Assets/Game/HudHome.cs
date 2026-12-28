@@ -44,7 +44,7 @@ public partial class Hud
     /// <summary>The way to the home screen in the head of the pause menu.</summary>
     void HomeWay(Transform on, float x, float y, float size)
     {
-        var r = At(on, x, y, 80, size); places["pausehome"] = r; Flat(r, Color.white).Capsule(size / 2); MenuSign(At(r, 19, (size - 42) / 2, 42, 42), "home", Ink); OnTap(Flat(At(r, -8, (size - 144) / 2, 96, 144), Clear), () => Open("home"));
+        var r = At(on, x, y, 80, size); places["pausehome"] = r; Flat(r, Color.white).Capsule(size / 2); MenuSign(At(r, 19, (size - 42) / 2, 42, 42), "home", Ink); OnTap(Flat(At(r, -32, (size - 144) / 2, 144, 144), Clear), () => Open("home"));
     }
 
     // ---------------------------------------------------------------- the title
@@ -54,10 +54,10 @@ public partial class Hud
         if (title) return; var r = Whole(pages, "Title"); title = r; var ground = Draw(Whole(r, "Ground"), page, new Rect(0, 0, 1, 1), Color.white); ground.raycastTarget = true; grounds.Add(ground); OnTap(ground, () => Open("home"));
         var all = Box(r, Mid, 0, 0, 1920, 1080); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / 1920);
         // Every hero there is, side by side, and the name of the game under them.
-        var list = Everybody(); float w = 430, h = 744, gap = 36, x = 960 - (list.Count * w + (list.Count - 1) * gap) / 2;
+        var list = Everybody(); const float gap = 36; float w = Mathf.Min(430, (1840 - (list.Count - 1) * gap) / list.Count), h = w * 1156 / 668, x = 960 - (list.Count * w + (list.Count - 1) * gap) / 2;
         foreach (var job in list)
         {
-            var k = Kit.Of(job); var card = At(all, x, 56, w, h); Flat(At(card, 0, 10, w, h), new Color(.1f, .1f, .18f, .3f)).Round(24).Soft(34); Late("title", Draw(At(card, 0, 0, w, h), null, Behind(w / h, 668f / 1156, .5f, 0, 1), Color.white).Round(24), k, "portrait", () => OldFace(0, w / h)); x += w + gap;
+            var k = Kit.Of(job); var card = At(all, x, 56 + (744 - h) / 2, w, h); Flat(At(card, 0, 10, w, h), new Color(.1f, .1f, .18f, .3f)).Round(24).Soft(34); Late("title", Draw(At(card, 0, 0, w, h), null, Behind(w / h, 668f / 1156, .5f, 0, 1), Color.white).Round(24), k, "portrait", () => OldFace(0, w / h)); x += w + gap;
         }
         Word(At(all, 0, 838, 1920, 130), "Afterquiet", 112, Ink, TextAnchor.MiddleCenter, true, false); Flat(At(all, 906, 964, 80, 7), Fire); Flat(At(all, 994, 964, 20, 7), Ink);
         Word(At(all, 0, 990, 1920, 60), "Tap to start", 36, Lead, TextAnchor.MiddleCenter, false, false);
