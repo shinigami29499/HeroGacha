@@ -12,7 +12,7 @@ public partial class Hero : Ranked
     public static bool Beaten { get { if (Playground.On) return false; foreach (var h in Team) if (h && (h.Alive || Holy.Returning(h))) return false; return Team.Count > 0; } }
 
     public Job job; public Kit Kit { get; private set; } public int Place { get; private set; }
-    public override Job Class => job; public override Fighter Against => chosen; protected override float Flank => -1; protected override bool Watchful => job == Job.Warrior;
+    public override Job Class => job; public override Fighter Against => chosen; protected override float Flank => -1; protected override bool Watchful => job == Job.Warrior; protected override float Ends => job == Job.Warrior && !sprint ? KneeFrom : base.Ends; protected override bool Tied => casting || answering || guard >= 0 || Rushing && rushBlow.rest != 0;
 
     // Rising Flame is a chain of five blows, all with the fists or all with the feet, by chance (owner, 27 December 2026: "same total time to finish animation, same damage"). Everything the rules know of a blow stands here once for both; the two lists below only say what it looks like. So neither chain can be better than the other, whether it lands, is hit or is broken off. Every blow travels: it drives the enemy back and she presses after.
     static readonly Strike[] Beats =
@@ -421,6 +421,7 @@ public partial class Hero : Ranked
     // ---------------------------------------------------------------- every picture
 
     public Fighter Chosen => chosen;
+    protected override void Look(Ranked at) => chosen = at;
     protected override void Forget() { chosen = null; locked = false; look_ = 0; }
     /// <summary>Which way she and her opponents circle now: 1 or -1. Changes every few seconds and at the edge of the court.</summary>
     public float Spin { get; private set; } = 1; float swap, settled, wide = 1.75f; float breath;          // settled: seconds until she may turn at the edge again; wide: how far from the opponent she circles now; breath: seconds of footwork before the next chain
@@ -430,13 +431,8 @@ public partial class Hero : Ranked
         swap = Random.Range(2.2f, 4.5f); if (!edge && circling && Outward(-side)) return; Spin = -Spin; settled = .9f;
     }
 
-    /// <summary>Whom she fights: the nearest one that is not taken yet, best the one who is after her; warrior and assassin first as Design/MOVEMENT.md says (Locks.cs). A duel, whoever holds her in close combat, for a warrior the one who is on an ally behind him, and a knight whom nobody fights come first.</summary>
-    Fighter Pick()
-    {
-        if (Rival is { } rival) return rival; if (Close) return Holder; if (Help() is { } threat) return threat; if (Must is { } knight) return knight; if (First() is { } first) return first; Fighter best = null; float least = 1e9f;
-        foreach (var f in All) if (f is Foe && f.Alive) { float d = Flat(f.transform.position - transform.position).magnitude, v = job == Job.Assassin ? f.Health * .06f + d : d - (f == chosen ? 1.2f : 0) - (((Foe)f).Prey == this ? .9f : 0); foreach (var h in Team) if (h != this && h.chosen == f && h.Alive) v += 1.3f; if (this != One && One) v += Mathf.Max(0, Flat(f.transform.position - One.transform.position).magnitude - 4) * .8f; v += Taste((Foe)f); if (v < least) { least = v; best = f; } }
-        return best;
-    }
+    /// <summary>Whom she fights: the rules in Targets.cs.</summary>
+    Fighter Pick() => Choose(chosen as Ranked);
 
     protected override void OnHurt() { if (Unbroken()) return; if (!Alive) { FollowCam.Kick(.2f); if (Beaten) Fx.Slow(.3f, .6f); } }
 
@@ -489,15 +485,15 @@ public partial class Hero : Ranked
         if (!Dashing) sprint = false;
         if (Dashing)
         {
-            if (!able && !sprint) Halt(); else if (Rush()) { Safe = true; idle = 0; return; }
+            if (!able && !sprint) Halt(); else if (Rush()) { Safe = job == Job.Assassin || sprint; idle = 0; return; }
             running = .5f; next = breath = 0;
         }
         else if (able && !answers && (move == null || landed || Called) && StepIn()) { next = breath = 0; return; }
 
         if (able) Relieve(); if (!Arena.Fighting) { }
-        else if ((look_ -= dt) < 0 || !chosen || !chosen.Alive) { look_ = .4f; var old = chosen; chosen = Pick(); if (chosen != old) { locked = false; if (!old || !old.Alive) breath = 0; } }          // a new opponent: run there first, and at once if the last one fell
+        else if ((look_ -= dt) < 0 || !chosen || !chosen.Alive) { look_ = .5f; var old = chosen; chosen = Pick(); if (chosen != old) { locked = false; if (!old || !old.Alive) breath = 0; } }          // a new opponent: run there first, and at once if the last one fell
         var foe = chosen; var to = foe ? Flat(foe.transform.position - transform.position) : Vector3.zero; float far = to.magnitude;
-        if (able && job == Job.Assassin && move == null && foe && Springs(far)) { Charge((Ranked)foe); if (Rush()) { Safe = true; idle = 0; return; } }
+        if (able && job == Job.Assassin && move == null && foe && Springs(far)) { Charge((Ranked)foe); if (Rush()) { Safe = job == Job.Assassin || sprint; idle = 0; return; } }
         float keep = Kit.Far ? Kit.reach - .2f : 2.1f; var dir = Vector3.zero; var step = Vector3.zero;
         bool thrower = foe is Foe { Thrower: true };
         if (led) { dir = TouchPad.World(stick) * Mathf.Max(.6f, stick.magnitude); if (Kit.role == Role.Support) dir = Vector3.ClampMagnitude(dir, 1); locked = false; Post = Flat(transform.position); }
@@ -536,9 +532,11 @@ public partial class Hero : Ranked
             if (foe && next <= 0 && far < 2.2f && (led ? free : away_ <= 0)) { next = Pause(); since = 0; away_ = Escape; var blow = Walking ? StaffPush : Hand; blow.damage = Kit.shot * Weak; blow.force = Kit.impact * Weak / 9; Attack(blow, foe, Boost); ByHand = true; Gleam(); return; }
         }
         else if (foe && !answering && next <= 0 && Kit.Far && far < Kit.reach && !led && (since > 2.2f || Walking || !Pressed)) { next = Pause(); since = 0; Attack(NextShot(), foe); return; }          // with somebody at her heels she runs first, but not for ever
-        if (foe && !alert && !answering && next <= 0 && breath <= 0 && !Kit.Far && (!led || free && far < 1.6f))
+        bool springs = able && free && job == Job.Warrior && foe && Springs(far);          // a dash into the lock does not wait for the next blow
+        if (foe && !alert && !answering && (next <= 0 && breath <= 0 || springs) && !Kit.Far && (!led || free && far < 1.6f))
         {
-            bool leaps = able && free && job == Job.Warrior && Springs(far); if (leaps) Sprung();          // the short dash to a new target
+            if (springs && far > Leap) { Charge((Ranked)foe); return; }          // too far for the knee: she runs in low first
+            bool leaps = springs; if (leaps) Sprung();          // the dash into the lock
             // This dash and the end of a long run are a flying knee, otherwise the next blow of the chain follows.
             if (leaps && far > 1.5f || (!Waits || knee) && free && running > .30f && far < 3.1f && far > 1.5f) { chain = Over; Either(); Flights++; running = 0; next = Pause(); Basic(Flying, foe); return; }
             if (far < 2.35f || leaps)

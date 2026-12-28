@@ -41,16 +41,12 @@ public partial class Foe : Ranked
     public Vector3 Spot;
     public const float March = 4.2f;                  // metres a second it goes there
     public bool Settled => !Alive || Flat(Spot - transform.position).magnitude < .5f;
-    /// <summary>Everybody looks for an own opponent: near, not yet taken by others, best the one who is after this one too. A knight draws them on. A duel, whoever holds this one in close combat, for a warrior the one who is on a thrower, and for throwers a knight whom nobody fights come first.</summary>
-    Hero Pick()
-    {
-        if (Rival is Hero rival) return rival; if (Close && Holder is Hero held) return held; if (Help() is Hero threat) return threat; if (Must is Hero knight) return knight; if (!Giant && First() is Hero first) return first; Hero best = null; float least = 1e9f;
-        foreach (var h in Hero.Team) if (h.Alive) { float v = Flat(h.transform.position - transform.position).magnitude - (h.job == Job.Knight ? 2.4f : 0) - (h == prey ? 1.5f : 0) - (h.Chosen == this ? 1.2f : 0); foreach (var f in All) if (f != this && f is Foe o && o.Alive && o.prey == h) v += 1.1f; v += Taste(h); if (v < least) { least = v; best = h; } }
-        return best ? best : prey ? prey : Hero.One;
-    }
+    /// <summary>Whom it fights: the rules in Targets.cs.</summary>
+    Hero Pick() => Choose(prey) is Hero h ? h : prey && prey.Alive ? prey : Hero.One;
 
     /// <summary>Only for checks: it is after this hero, for the next seconds.</summary>
     public void After(Hero h) { prey = h; look_ = 9; }
+    protected override void Look(Ranked at) => prey = at as Hero;
 
     float wait = 1.5f, down;
     bool outer; float change, ring = 2.05f;           // outer: waits in the second ring; change: seconds until it may take the other ring, or change between running and steps; ring: how far away it wants to be now
@@ -158,7 +154,7 @@ public partial class Foe : Ranked
         Safe = false; if (Eager) { Eager = false; if (!Stunned) Charge(); }
         if (Dashing) { if (Rush()) { Safe = job == Job.Assassin; return; } wait = job == Job.Assassin ? 0 : .1f; }
         else if (!Stunned && (move == null || landed || Called) && StepIn()) { wait = .1f; return; }
-        Relieve(); if ((look_ -= Time.deltaTime) < 0 || !prey || !prey.Alive) { look_ = Random.Range(.5f, .9f); var old = prey; prey = Pick(); if (prey != old && !Thrower) locked = outer = false; }          // a new opponent: run there first
+        Relieve(); if ((look_ -= Time.deltaTime) < 0 || !prey || !prey.Alive) { look_ = Random.Range(.45f, .65f); var old = prey; prey = Pick(); if (prey != old && !Thrower) locked = outer = false; }          // a new opponent: run there first
         var hero = prey; if (!hero) return;
         var to = Flat(hero.transform.position - transform.position);
         float far = to.magnitude;
