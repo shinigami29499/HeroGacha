@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>The row along the lower edge of the fight: one block for each hero with her picture, her class and element, health, mana, and her two skills as squares; the signs of what is on her have a line of their own. A light runs around a skill that works by itself. Press and hold on a sign or a square explains it (owner, 27 December 2026).</summary>
+/// <summary>The row along the lower edge of the fight: one block for each hero with a card of her face in the colour of her element, health, mana, and her two skills as squares; the signs of what is on her have a line of their own. A light runs around a skill that works by itself. Press and hold on a sign or a square explains it (owner, 27 December 2026).</summary>
 public partial class Hud
 {
     enum Phase { None, Ready, Wait, Mana, Down }
     /// <summary>One skill as a square.</summary>
     class Slot { public Slab art, line, run; public Veil veil; public Figure wait; public Phase phase; public bool auto, great; public int shown = -1; }
-    class Block { public Hero who; public RectTransform at; public Slab face, life, late, mana, line; public Toll toll; public Sheen sheen; public Ward ward; public Slab grip; public RectTransform area; public Slab touch; public Figure health, magic; public Text most, fallen; public Badges signs; public Slot skill, great; public bool leads = true, stands = true; public int hp = -1, mp = -1; }
+    class Block { public Hero who; public RectTransform at; public Slab face, strip, life, late, mana, line; public Toll toll; public Sheen sheen; public Ward ward; public Slab grip; public RectTransform area; public Slab touch; public Figure health, magic; public Text most, fallen; public Badges signs; public Slot skill, great; public bool leads = true, stands = true; public int hp = -1, mp = -1; }
     /// <summary>The end of a health bar that burn and poison will still take, each in its own colour: burn at the very end, poison before it. What stays in the colour of the bar is the health that will be left. It grows softly and shrinks with the damage.</summary>
     class Toll
     {
@@ -66,7 +66,7 @@ public partial class Hud
     }
 
     RectTransform row; readonly List<Block> blocks = new(); static readonly int TurnId = Shader.PropertyToID("_Turn"); const float Lap = 2.4f;          // seconds for the light to run once around a square
-    const float Face_ = 122, Wide_ = 352, High = 172, Side = 130, Pict = 106, Over = 46;          // the picture of the hero, a block, where the bars begin, a square, how far above the block its signs begin
+    const float Face_ = 106, Stripe = 8, Wide_ = 336, High = 172, Side = 114, Pict = 106, Over = 46;          // the card of the hero, its strip in the colour of the element, a block, where the bars begin, a square, how far above the block its signs begin
 
     /// <summary>Five blocks along the lower edge. Each holds all that belongs to one hero.</summary>
     void Blocks()
@@ -75,11 +75,10 @@ public partial class Hud
         for (int i = 0; i < n; i++)
         {
             var h = Hero.Team[i]; var b = new Block { who = h }; blocks.Add(b); b.at = At(row, i * (w + gap), 0, w, high); var e = Element(h.Kit); bool light = e.sign == "light"; Color own = light ? new Color(1, .87f, .54f) : new Color(1, .54f, .17f);
-            var face = At(b.at, 0, 0, fw, high); places["face" + i] = face; var look = Portrait(h.Kit, i, fw / high); if (look.old) Flat(At(face, 0, 0, fw, high), new Color(.46f, .15f, .13f)).Round(10).Foot(new Color(.10f, .04f, .07f));
-            b.face = Draw(At(face, 0, 0, fw, high), look, Color.white).Round(10); Flat(At(face, 0, high - 76, fw, 76), A(Night, 0)).Foot(A(Night, .95f)).Round(10).free = true;
-            // Owner, 27 December 2026: no number. The class sign on a tab in the colour of the element, the name in the middle over a line of the same colour.
-            var tab = At(face, 0, 0, 30, 34); Flat(tab, e.strip).Round(8); Sign(At(tab, 4, 6, 22, 22), Names[(int)h.job], Ink); Word(At(face, 0, high - 40, fw, 32), h.Kit.hero, h.Kit.hero.Length > 5 ? 22 : 27, White, TextAnchor.MiddleCenter, true); Flat(At(face, 22, high - 8, fw - 44, 4), e.strip);
-            b.line = Flat(At(face, 0, 0, fw, high), White).Round(10); b.line.line = 3; b.fallen = Word(At(face, 0, 54, fw, 38), "DOWN", 28, White, TextAnchor.MiddleCenter, true); b.fallen.enabled = false; OnTap(Flat(At(face, 0, 0, fw, high), Clear), () => Hero.One = h.Alive ? h : Hero.One);
+            // Owner, 28 December 2026, after a picture: an upright card with nothing but the face, close up, every head as large and every eye as high as the next one's (Tools/cards.py cuts them so), and down its left side a strip in the colour of the element.
+            var face = At(b.at, 0, 0, fw, high); places["face" + i] = face; Flat(At(face, -2, 4, fw, high), A(Night, .5f)).Round(3).Soft(10); var look = Portrait(h.Kit, i, (fw - Stripe) / high); if (look.old) Flat(At(face, 0, 0, fw, high), new Color(.46f, .15f, .13f)).Foot(new Color(.10f, .04f, .07f));
+            b.face = Draw(At(face, Stripe, 0, fw - Stripe, high), look, Color.white); b.strip = Flat(At(face, 0, 0, Stripe, high), e.strip);
+            b.line = Flat(At(face, -3, -3, fw + 6, high + 6), White).Round(4); b.line.line = 3; b.fallen = Word(At(face, Stripe, 67, fw - Stripe, 38), "DOWN", 28, White, TextAnchor.MiddleCenter, true); b.fallen.enabled = false; OnTap(Flat(At(face, 0, 0, fw, high), Clear), () => Hero.One = h.Alive ? h : Hero.One);
             b.health = Number(At(b.at, right, 1, 90, 24), "", White); b.most = Word(At(b.at, right + 54, 4, 70, 22), "/" + Mathf.RoundToInt(h.maxHealth), 18, Dim); b.magic = Number(At(b.at, w - 80, 6, 80, 18), "", Sky, 1);
             Flat(At(b.at, right, 30, rest, 13), A(Night, .92f)); b.late = Flat(At(b.at, right, 30, rest, 13), new Color(1, .42f, .36f)); b.life = Flat(At(b.at, right, 30, rest, 13), new Color(.45f, .95f, .42f)).Far(new Color(.22f, .86f, .66f)); b.toll = Segments(b.at, right, 30, rest, 13); b.sheen = Sheened(b.at, right, 30, rest, 13);
             Flat(At(b.at, right, 45, rest, 6), A(Night, .92f)); b.mana = Flat(At(b.at, right, 45, rest, 6), new Color(.30f, .66f, 1)).Far(new Color(.62f, .94f, 1));
@@ -106,9 +105,9 @@ public partial class Hud
     {
         var h = b.who; if (!h) return; float life = h.Health / h.maxHealth; b.life.Fill = life; b.toll.Show(h, life, dt); b.late.Fill = b.late.Fill < life ? life : Mathf.MoveTowards(b.late.Fill, life, dt * .5f); b.mana.Fill = h.Power; b.ward.Show(h, dt); b.sheen.Show(h, dt); bool walled = h.Guarding && h.BarrierFull > 0; if (b.grip.raycastTarget != walled) b.grip.raycastTarget = walled;
         int hp = Mathf.CeilToInt(h.Health), mp = Mathf.FloorToInt(h.Power * 100 + .01f); if (hp != b.hp) { b.hp = hp; b.health.Text = hp.ToString(); b.health.color = life < .3f && h.Alive ? new Color(1, .45f, .40f) : White; b.most.rectTransform.anchoredPosition = new Vector2(Side + 15.9f * b.health.Text.Length + 5, -4); } if (mp != b.mp) { b.mp = mp; b.magic.Text = mp.ToString(); }
-        // The leader has a white edge and stands a little higher, the others a faint one. Last Ember has its sign and does not colour the edge. Never a glow (owner, 27 December 2026).
-        if (leads != b.leads) { b.leads = leads; b.line.color = leads ? White : A(White, .42f); b.line.line = leads ? 3 : 2; b.line.SetVerticesDirty(); } var p = b.at.anchoredPosition; float y = Mathf.Lerp(p.y, leads ? 12 : 0, 1 - Mathf.Exp(-14 * dt)); if (Mathf.Abs(y - p.y) > .05f) b.at.anchoredPosition = new Vector2(p.x, y);
-        if (h.Alive != b.stands) { b.stands = h.Alive; b.fallen.enabled = !h.Alive; b.face.Grey(h.Alive ? 0 : 1); b.face.color = h.Alive ? Color.white : new Color(.42f, .42f, .44f); }
+        // The leader has a white edge and stands a little higher, the others have none. Last Ember has its sign and does not colour the edge. Never a glow (owner, 27 December 2026).
+        if (leads != b.leads) { b.leads = leads; b.line.enabled = leads; } var p = b.at.anchoredPosition; float y = Mathf.Lerp(p.y, leads ? 12 : 0, 1 - Mathf.Exp(-14 * dt)); if (Mathf.Abs(y - p.y) > .05f) b.at.anchoredPosition = new Vector2(p.x, y);
+        if (h.Alive != b.stands) { b.stands = h.Alive; b.fallen.enabled = !h.Alive; b.face.Grey(h.Alive ? 0 : 1); b.face.color = h.Alive ? Color.white : new Color(.42f, .42f, .44f); b.strip.color = h.Alive ? Element(h.Kit).strip : new Color(.35f, .35f, .37f); }
         // Only where signs are a finger is caught; beside them it reaches what lies below.
         Gather(h, b.signs, false); var all = b.signs.spots; float end = all.Count == 0 ? 0 : all[^1].at.xMax + 8; if (b.touch.raycastTarget != end > 0) b.touch.raycastTarget = end > 0; if (end > 0 && b.area.sizeDelta.x != end) b.area.sizeDelta = new Vector2(end, 50);
         Paint(b.skill, !h.Alive ? Phase.Down : h.Wait > 0 ? Phase.Wait : Phase.Ready, h.Wait / h.Kit.rest, h.Wait); Paint(b.great, !h.Alive ? Phase.Down : h.Ready && !h.Casting ? Phase.Ready : Phase.Mana, h.Power, 0);
