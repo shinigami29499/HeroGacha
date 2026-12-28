@@ -27,7 +27,7 @@ public static class BookCheck
         foreach (Job job in Enum.GetValues(typeof(Job)))
         {
             Hud.Turn(job); yield return null; int bad = 0; float least = 99; foreach (var f in Hud.Fits) { least = Mathf.Min(least, f.size); if (f.ok) continue; bad++; log.WriteLine($"page {job}, {f.name}: size {f.size:0}, needs {f.high:0} of {f.room:0}, unknown marks: {(f.wrong == "" ? "none" : f.wrong)} WRONG"); }
-            log.WriteLine($"page {job}: {Hud.Fits.Count} texts, smallest {least:0}, unfit {bad} {Say(bad == 0 && Hud.Fits.Count == (Kit.Of(job).Own == null ? 4 : 5))}"); if (job == Job.Healer) yield return shot("page-healer");
+            log.WriteLine($"page {job}: {Hud.Fits.Count} texts, smallest {least:0}, unfit {bad} {Say(bad == 0 && Hud.Fits.Count == (Kit.Of(job).Own == null ? 4 : 5))}"); if (job is Job.Healer or Job.Warrior) yield return shot(job == Job.Healer ? "page-healer" : "page-warrior");
         }
         var marks = WordCheck.Run(log);
 
