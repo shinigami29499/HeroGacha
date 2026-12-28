@@ -213,8 +213,8 @@ public partial class Hud
         const int Seen = 5; var list = Everybody(); if (list.Count < 2) return; int here = Mathf.Max(0, list.FindIndex(j => Kit.Of(j).hero == k.hero)), from = Mathf.Clamp(here - 2, 0, Mathf.Max(0, list.Count - Seen));
         for (int i = from; i < Mathf.Min(list.Count, from + Seen); i++)
         {
-            var job = list[i]; bool on = i == here; var r = At(all, x + (i - from) * 144, 10, 104, 104); places["to" + job] = r; Flat(At(r, 0, 4, 104, 104), new Color(.1f, .1f, .18f, .3f)).Cut(8).Soft(14); Flat(At(r, 0, 0, 104, 104), Color.white).Cut(8);
-            Draw(At(r, 0, 0, 104, 104), Head(Kit.Of(job)), on ? Color.white : new Color(.66f, .66f, .70f)).Cut(8); Flat(At(r, 0, 0, 104, 104), on ? Fire : Color.white).Cut(8).Line(on ? 6 : 3); OnTap(Flat(At(r, -20, -10, 144, 144), Clear), () => { if (job != shown) Turn(job); });
+            var job = list[i]; bool on = i == here; var r = At(all, x + (i - from) * 144, 10, 104, 104); Flat(At(r, 0, 4, 104, 104), new Color(.1f, .1f, .18f, .3f)).Cut(8).Soft(14); Flat(At(r, 0, 0, 104, 104), Color.white).Cut(8);
+            Draw(At(r, 0, 0, 104, 104), Head(Kit.Of(job)), on ? Color.white : new Color(.66f, .66f, .70f)).Cut(8); Flat(At(r, 0, 0, 104, 104), on ? Fire : Color.white).Cut(8).Line(on ? 6 : 3); var tap = Flat(At(r, -20, -10, 144, 144), Clear); places["to" + job] = tap.rectTransform; OnTap(tap, () => { if (job != shown) Turn(job); });
         }
     }
 
