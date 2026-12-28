@@ -55,6 +55,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- 28 December: "Lin need better flying knee / Airborn need better motion / Lin attack 2 convert to 2 kick 1 punch chain instead of current / Change current kick to be more like karate round house kick for attack 1. Do some research on it". Fight lead, `lin-kicks-knee-air.md`.
 - 28 December: "This is updated work for the floe. Update to current project and then push this on git" (version 2.0 of the flow). Done.
 - 28 December: "I see celestia designer is struggling. Plz tell her to seek support from some game. Allow some level of art tolerance". Design lead: learn the staff technique from games (no copying); small overlaps seen only up close are fine.
 - 28 December: "Change the agent org chart only" (three levels, workers are subagents; `Teams/work/org-change.md`). Left: a fresh Design lead when its work in hand (chin, staff) is done.
