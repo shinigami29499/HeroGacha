@@ -8,7 +8,7 @@ using UnityEngine.UI;
 /// Every button is 144 units each way to the finger (48 dp; main session, 28 December 2026), so what a tab holds is a list that is pushed up and down; the skills, the tabs and the keys below stay.</summary>
 public partial class Hud
 {
-    const float PanelW = 600, PanelH = 1080, Margin = 12, Across = PanelW - 2 * Margin, Finger = 144, SkillsY = 68, FootY = 936, ListEnd = 900;
+    const float PanelW = 600, PanelH = 1080, Margin = 12, Across = PanelW - 2 * Margin, Finger = 144, SkillsY = 68, FootY = 936, ListEnd = 900, ListPad = 12;          // ListPad: in the list a button is drawn at the top of its place, so that no empty band stands under the tabs
     RectTransform play; readonly List<Lamp> lamps = new();
     /// <summary>A button that follows the game: orange while it is chosen, flat and grey while it cannot be used (every action waits until the one before is over). live: 1 usable, 0 not, and the way between.</summary>
     class Lamp { public Slab plate, shade, picture; public Text word; public CanvasGroup fade; public Func<bool> on, can; public Func<string> says; public float live = 1; }
@@ -85,7 +85,7 @@ public partial class Hud
         }
         y += Finger;
         // The list, with a sign above and below where there is more.
-        float top = y + 14, high = ListEnd - top; var view = At(body, Margin, top, Across, high); Flat(view, Clear).raycastTarget = true; view.gameObject.AddComponent<RectMask2D>(); places["playbody"] = view;
+        float top = y, high = ListEnd - top; var view = At(body, Margin, top, Across, high); Flat(view, Clear).raycastTarget = true; view.gameObject.AddComponent<RectMask2D>(); places["playbody"] = view;
         var list = At(view, 0, 0, Across, high); playList = view.gameObject.AddComponent<ScrollRect>(); playList.content = list; playList.viewport = view; playList.horizontal = false; playList.scrollSensitivity = 40; playList.movementType = ScrollRect.MovementType.Clamped;
         var these = playAll.FindAll(a => a.group == playTab && !a.inside); float end = 0;
         switch (playTab)
@@ -93,7 +93,7 @@ public partial class Hud
             case Playground.Group.Actions:
                 for (int first = 0; first < these.Count;)
                 {
-                    var under = these.FindAll(a => a.head == these[first].head); Head(list, end, under[0].head); end = Row(list, under, 0, end + 24, under.Count, true); first += under.Count;
+                    var under = these.FindAll(a => a.head == these[first].head); Head(list, end, under[0].head); end = Row(list, under, 0, end + 36, under.Count, true); first += under.Count;
                 }
                 break;
             case Playground.Group.Defense:
@@ -105,13 +105,13 @@ public partial class Hud
                 }
                 end = Finger;
                 if (these.Count == 0) Word(At(list, 8, 30, Across - 16, 40), Kit.Of(Playground.Who).hero + " has no block and no evade.", 25, Lead, TextAnchor.MiddleCenter, dark: false);
-                if (open != null) { int rows = (open.more.Count + 1) / 2; Open(list, 0, end + 8, Across, rows * Finger, (these.IndexOf(open) + .5f) * Across / 2); end = Row(list, open.more, 0, end + 8, 2, true); }
+                if (open != null) { int rows = (open.more.Count + 1) / 2; Open(list, 0, end - 4, Across, rows * Finger - 32, (these.IndexOf(open) + .5f) * Across / 2); end = Row(list, open.more, 0, end, 2, true); }
                 break;
             case Playground.Group.Movement: end = Row(list, these, 0, 0, 1, true); break;
             case Playground.Group.Poses: end = Row(list, these, 0, 0, 3, true); break;
         }
         list.sizeDelta = new Vector2(Across, Mathf.Max(high, end)); list.anchoredPosition = new Vector2(0, Mathf.Clamp(off, 0, list.sizeDelta.y - high));
-        playUp = More(body, PanelW / 2 - 50, top - 35, 1); playDown = More(body, PanelW / 2 - 50, ListEnd + 1, -1);
+        playUp = More(body, PanelW / 2 - 50, top - 22, 1); playDown = More(body, PanelW / 2 - 50, ListEnd + 1, -1);
         Lamps();
     }
 
@@ -135,7 +135,7 @@ public partial class Hud
     /// <summary>A move that is still to be made: grey, and it says so.</summary>
     void Unbuilt(Transform on, float x, float y, float w, float h, Playground.Act a)
     {
-        var cell = At(on, x, y, w, h); places["act:" + a.name] = cell; float wide = w - 12, high = 80; var r = At(cell, 6, (h - high) / 2, wide, high); Flat(r, Plate).Capsule(high / 2); Flat(At(r, 0, 0, wide, high), Hair).Capsule(high / 2).Line(1.5f);
+        var cell = At(on, x, y, w, h); places["act:" + a.name] = cell; float wide = w - 12, high = 80; var r = At(cell, 6, ListPad, wide, high); Flat(r, Plate).Capsule(high / 2); Flat(At(r, 0, 0, wide, high), Hair).Capsule(high / 2).Line(1.5f);
         float top = high / 2 - 24; Word(At(r, 0, top, wide, 28), a.Label, (int)Mathf.Min(23, 23 * (wide - 20) / Wide(a.Label, 23)), Lead, TextAnchor.MiddleCenter, true, false); Word(At(r, 0, top + 29, wide, 20), "not built yet", 17, Lead, TextAnchor.MiddleCenter, dark: false);
     }
     /// <summary>The sign of the movement tab: a boot and the air behind it.</summary>
@@ -144,10 +144,10 @@ public partial class Hud
         Flat(At(r, 14, 3, 8, 16), c).Round(2); Flat(At(r, 14, 16, 15, 7), c).Round(2); for (int i = 0; i < 3; i++) Flat(At(r, i == 1 ? 3 : 5, 6 + i * 6, i == 1 ? 8 : 6, 2), c);
     }
 
-    /// <summary>A round button: the place (x, y, w, h) is what the finger hits, the drawn shape lies in its middle, wide x high. on: whether it shows as chosen now; can: whether it works now; says: a word that changes; late: it stands in a list that is pushed.</summary>
+    /// <summary>A round button: the place (x, y, w, h) is what the finger hits, the drawn shape, wide x high, lies in its middle (in the list: at its top). on: whether it shows as chosen now; can: whether it works now; says: a word that changes; late: it stands in a list that is pushed.</summary>
     void Key(Transform to, float x, float y, float w, float h, string text, string name, Action act, Func<bool> on, Func<bool> can, bool main = false, Func<string> says = null, bool late = false, float wide = 0, float high = 80)
     {
-        var cell = At(to, x, y, w, h); places[name] = cell; if (wide == 0) wide = w - 12; var r = At(cell, (w - wide) / 2, (h - high) / 2, wide, high);
+        var cell = At(to, x, y, w, h); places[name] = cell; if (wide == 0) wide = w - 12; var r = At(cell, (w - wide) / 2, late ? ListPad : (h - high) / 2, wide, high);
         var shade = Flat(At(r, 1, 4, wide - 2, high), new Color(.1f, .1f, .16f, .24f)).Capsule(high / 2).Soft(10); bool now = main || on != null && on();
         float size = text.Contains('\n') ? 21 : 27; float longest = 0; foreach (var row in text.Split('\n')) longest = Mathf.Max(longest, Wide(row, size)); var plate = Flat(At(r, 0, 0, wide, high), now ? Fire : Color.white).Capsule(high / 2); var word = Word(At(r, 0, 0, wide, high), text, (int)Mathf.Min(size, size * (wide - 16) / longest), now ? Color.white : Ink, TextAnchor.MiddleCenter, true, false);
         Flat(At(r, 0, 0, wide, high), A(Hair, .7f)).Capsule(high / 2).Line(1.5f); var tap = Flat(At(cell, 0, 0, w, h), Clear); OnTap(tap, act); tap.GetComponent<Tap>().late = late; Follow(r, plate, word, can, on, says, shade);
