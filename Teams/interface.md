@@ -4,7 +4,9 @@ Held by: Claude `orca_session_id:a1780360-6a37-43d8-a487-ee2827d5f74c`, interfac
 
 Less battery on the pages and the block "Stance" line (fight lead, 28 December 2026): passed with the fight's `a18197e` (unity-turn `dc121bd`, `touch "buttons and menus,teams"`, 0 WRONG), sent for 1.11. The camera draws nothing under a covering page; a still page is drawn about 30 times a second; a new movement on a page must be added to `Moving()` in `HudRest.cs`. Hero pages with moving cards stay at the full rate. Nothing measured on a phone. In the same turn an old fault of the hero page was found in a picture and mended (`d32bd06`, `Prose.cs`: a text showed another text's letters when the font sheet was made anew): look at the pictures, 0 WRONG does not show this. **Stop play (`live.sh stop`) before `refresh`**: a refresh during play fills the log with errors that are not the code's.
 
-"Keep screen on" (owner, 28 December 2026): a switch under "Screen" on Settings, default on (`1cc4bdf`, joined). Waits for a Unity turn (`touch "buttons and menus"`); not for 1.11.
+"Keep screen on" (owner, 28 December 2026): a switch under "Screen" on Settings, default on (`1cc4bdf`, joined). Passed its Unity turn (unity-turn `c483263`, 0 WRONG) and sent to the release lead for the version after 1.11. Not tried on a phone.
+
+New team rules (`WORKING.md`, 28 December 2026): a worker is a temporary subagent (Agent tool, `isolation: "worktree"`, sonnet, high), the lead writes the core work itself. The worker chat "help book" (`45d32d57`) is closed (marked completed, folder kept); page drawings outside Unity: `D:/AnimeArt/HeroGacha/interface/mock`. The help book cannot be walked outside Unity. Typed numbers in `help.txt` checked against the code on 28 December 2026: none wrong, the enemy count of round 1 worded clearly (not yet run in Unity; goes with the next turn).
 
 ## Open tasks and who holds them
 
@@ -147,4 +149,4 @@ Owner: "Basically any thing ing should have some what help defined only exceptio
 - Left out: looks only (craters, scorch marks, flashes, clouds), keys of a PC, classes without a design.
 - Gap check: `^` lines and `Hud.HelpGaps`, run by BookCheck. Drawn: 13 chapters, 0 cuts.
 
-Typed into `help.txt` because the code has no named constant: enemies per round (4, plus 2, up to 40), 8 at once, 12 % stronger, 25 % heal, lightning 28 %. Change the text when the rule changes.
+Typed into `help.txt` because the code has no named constant: enemies per round (6 in round 1, plus 2, up to 40), 8 at once, 12 % stronger, 25 % heal, lightning 28 %. Change the text when the rule changes.
