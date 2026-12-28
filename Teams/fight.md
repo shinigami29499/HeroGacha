@@ -1,6 +1,6 @@
 # Fight team
 
-Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Last change: 28 December 2026, 22:49: **Celestia's own body waits behind one switch, `Celeste.OwnBody`, off; `claude/owner-fixes` is READY.** The longer rows of finished work: `git show 963136c0:Teams/fight.md`; the history before that: `git show 1ccd934:Teams/fight.md`.
+Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Last change: 28 December 2026, 23:45: **Lielle's rules are built and proven in the simulator (`claude/lielle`); the feel of the fight is measured.** Before that, 22:49: **Celestia's own body waits behind one switch, `Celeste.OwnBody`, off; `claude/owner-fixes` is READY.** The longer rows of finished work: `git show 963136c0:Teams/fight.md`; the history before that: `git show 1ccd934:Teams/fight.md`.
 
 - **Held by:** Claude Code session 13a8a54e-5fbc-413d-a5e3-23e4b0b92053 (branch `claude/fight-lead-3-bb67d8`), since 28 December 2026, 20:07, from orca_session_id:89cba57f-d86f-4a27-baac-6b48d1243251 (wrapped up on 28 December 2026).
 - **Area:** rules, skills, bodies and motion of the heroes, camera, playground, the systems behind the screens, their checks. **Since 28 December, evening, the VFX lead owns how fire, smoke, beam, crater and ground marks look and are built**; handover: `vfx-handover.md` in the shared notes folder of the sessions. Briefs of the main session: `D:/AnimeArt/HeroGacha/work/briefs/common.md` and `fight.md` (the first one is still right about limits)
@@ -15,6 +15,7 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 | `claude/owner-fixes` (`90556965`) | **READY, for the version after 1.23:** Lin's guard at the face like the owner's picture, rays instead of chevron arrows in the ground marks, dark outlines and hard colour steps on the crater, the new heal beam; Celestia in the old body. `main` at `bcb11a73` is in it. `lin`, `celeste`, `playground` in Unity without a WRONG |
 | `claude/celestia-next` (`fca205ea`, holds `claude/owner-fixes`) | **Lin's chin level** (`Tucked` 24 to 0; the owner: the head looks weird when a hero faces an enemy sideways), simulator only, check `chin`; Sanctuary as small as Lin's dome, Unbroken Vow with a jump to a safe place and three pushes, the UI writer's line for it: filmed, `celeste` without a WRONG. Behind the switch: the cape that swings and the design lead's new export (staff head larger, cape with two rows), not seen in Unity. The VFX lead still draws `Holy.Pulse` and `Holy.Blink` |
 | `claude/next-join` (`8cc897ee`: also `main` 1.22, the new screens, the boards for the playground's list, the orange button sizes (`claude/interface-buttons-join`), `claude/celestia-next` and the grey body `Assets/Base`) | everything above plus the saved progress plus the playground and the home screens of the interface lead. Compiles, passes in the simulator, not run in Unity. The interface lead writes the new screens on it |
+| `claude/lielle` (`3ddf11b9`, from `claude/next-join`) | **Lielle's rules** and bleed, silence and defense break for everybody; `Design/LIELLE.md` has rules, numbers, my decisions and the table against the other classes. Simulator only. No body, not offered to the player; names from the Story lead and texts from the UI writer are still to come (`Kit.cs`, `Glossary.cs`). Unity still has to make the meta files of `Wounds.cs` and `HeroLielle.cs` |
 | `claude/progress-checked` (`ca29cfd3`) | saved progress, coins, levels, draws, chapters, missions, mail, shop, daily gift; checked by a second worker, who found and fixed seven faults. How to use it: `progress-contract-answer.md` in the shared notes folder of the sessions |
 | `claude/fight-lead-3-bb67d8` | this note and the helper scripts, nothing of the game |
 
@@ -26,6 +27,16 @@ Next steps, in this order:
 4. The grey body in Unity: on `claude/next-join` `live.sh common` (the interface lead may do it in their turn), film it in the playground, commit the meta files of `Assets/Base`.
 5. `claude/next-join` in Unity: `progress`, `playground`, `buttons and menus`, then all of `touch`. On a phone first of all a fresh install: is a new save written?
 6. The playground as a list is built (`HudPlay.cs`, interface lead) and waits for the interface lead's Unity turn. While the switch is off, Celestia's board leaves out "Staff push" and "Walk".
+
+### Feel of the fight, measured (28 December, 23:40)
+
+Simulator `feel 24 700`: the game's team of four Lins and Celestia, 24 fights with Auto. It complements `Design/REVIEW.md` of the coordinator. Not looked at in a film yet.
+
+1. **No sound at all:** no audio source or clip anywhere in the code. 5.0 hits a second are silent.
+2. **The strong kick at the end of a chain looks like any other blow to whoever is hit:** 84 % of 9,701 kicks caused only a flinch, 91 % of the usual blows. Its hit stop is twice as long (0.16 s against 0.08 s), its wind-up is 0.20 s against 0.15 s.
+3. **Rounds drag from round 10 on:** 8 s in round 1, 28 s in round 5, 56 s in round 10, 101 s in round 14. The last two enemies alone take 6.7 s of round 5 and 9.1 s of round 14.
+4. **Ultimates are never missing, there are too many:** none of the rounds won went by without one; in round 10 it is 12.5, one every 4.5 s. The first comes on average within 6 s, in round 2 after 0.1 s, often into an unhurt crowd.
+5. **Nobody can see who is winning:** the screen counts enemies, not their health. A lost fight goes on for 39.6 s after the team fell below half its health, and 10.2 numbers and words hang in the air on average.
 
 ### `claude/celestia-next`, what was found (28 December, 22:05)
 
