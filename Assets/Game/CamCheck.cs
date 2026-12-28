@@ -121,11 +121,11 @@ public static class CamCheck
             for (int i = 1; i <= 15; i++) { float out_ = 1 + .4f * i / 15; Put(f, Phase.Moved, mid + (a - mid) * out_); Put(g, Phase.Moved, mid + (b - mid) * out_); yield return null; }
             size = CamDrag.Zoom; Put(f, Phase.Ended, a); Put(g, Phase.Ended, b); yield return Frames(3);
         }
-        var low = new Vector2(w * .08f, h * .12f);          // the lower left corner, where the stick was
+        var low = new Vector2(w * .08f, h * .3f);          // low at the left, just above the hero blocks, where the stick was
         yield return Frames(3);
         yield return Pinch(new Vector2(w * .45f, h * .62f), new Vector2(w * .65f, h * .62f)); log.WriteLine($"glass: two fingers in the fight change the size to {size:0.00} {Say(size < .9f)}");
-        yield return Pinch(low, new Vector2(w * .92f, h * .2f)); log.WriteLine($"glass: two thumbs low at the sides change the size to {size:0.00} {Say(size < .9f)}");
-        yield return Drag(low, low + new Vector2(w * .15f, h * .15f)); log.WriteLine($"glass: a drag from the lower left corner moves the view {Say(went)}");
+        yield return Pinch(low, new Vector2(w * .92f, h * .3f)); log.WriteLine($"glass: two thumbs low at the sides change the size to {size:0.00} {Say(size < .9f)}");
+        yield return Drag(low, low + new Vector2(w * .15f, h * .15f)); log.WriteLine($"glass: a drag low at the left moves the view {Say(went)}");
         var card = Hud.Where("face0"); yield return Drag(card, card + Vector2.up * h * .25f); log.WriteLine($"glass: a drag from a hero's card does not {Say(!went)}");
         // The playground: a page, with the fight in sight beside its panel.
         CamDrag.Zoom = 1; Playground.Enter(Job.Warrior); for (int i = 0; i < 600 && Hud.Page != "play"; i++) yield return null; yield return Frames(120);
