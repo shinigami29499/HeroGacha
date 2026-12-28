@@ -190,9 +190,11 @@ public abstract partial class Ranked : Fighter
 
     /// <summary>The low run of a dash, the same for everybody (owner, 27 December 2026: one movement animation of each type, own ones only where named; Lin's is her flying knee).</summary>
     protected static readonly Pose Low_ = new() { hip = new(.10f, .68f), pelvis = 30, turn = 66, chest = 44, twist = 70, lead = new(.30f, -.48f, .26f), rear = new(-.62f, -.26f, .30f), leadElbow = new(-.6f, -.8f, .3f), rearElbow = new(-.6f, -.4f, .6f), leadFoot = new(.46f, .14f, -.08f), rearFoot = new(-.62f, .22f, .10f), leadHeel = -10, rearHeel = 52, leadKnee = new(1, 0, .2f), rearKnee = new(1, 0, .3f) };
+    /// <summary>The low run of this one.</summary>
+    protected virtual Pose Running => Low_;
     float dashed;          // seconds of the dash so far: the way into its pose
     /// <summary>Not on the way round to the back: there the feet run.</summary>
-    protected override Pose Evading { get { if (!Dashing || round >= 0) return null; var p = Pose.Mix(Posed, Low_, Mathf.SmoothStep(0, 1, dashed / .08f)); return Right ? p : p.Flipped(); } }
+    protected override Pose Evading { get { if (!Dashing || round >= 0) return null; var p = Pose.Mix(Posed, Running, Mathf.SmoothStep(0, 1, dashed / .08f)); return Right ? p : p.Flipped(); } }
 
     /// <summary>One picture of the dash, through everybody. False: it is over.</summary>
     protected bool Rush()

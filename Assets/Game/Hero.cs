@@ -35,10 +35,10 @@ public partial class Hero : Ranked
         new() { basic = true, windup = .25f, hold = .07f, recover = .28f, damage = 10,    freeze = .13f, push = 4.8f, follow = 1.8f, far = .64f, flow = true },
         new() { basic = true, windup = .30f, hold = .20f, recover = .47f, damage = 16.2f, freeze = .25f, push = 6.5f, far = .64f, flow = true, heavy = true, mild = true, weight = 2 },
     };
-    // name: the move; pose: the key pose over it. jab and roundhouse are cuts of recordings (Setup.Cuts): the recording is seen, and pose only stands in while it is missing. The back hand hook is her own key pose: in the recording the arm stayed folded before her chest and did not reach the enemy. low: into the body.
+    // name: the move; pose: the key pose over it, her own where the common one did not fit her guard (Design/BOXING.md). low: into the body.
     static readonly Strike[]
-        Attack1 = Lin(("hit9", null, false), ("hit2", "coverfist", false), ("hit6", null, true)),          // front hand hook, back hand hook, middle kick
-        Attack2 = Lin(("jab", "hit1", false), ("hit2", "liver", true), ("roundhouse", "hit6", true));          // front hand jab, back hand liver shot, roundhouse kick
+        Attack1 = Lin(("hit9", "linhook", false), ("hit2", "backhook", false), ("hit6", "linkick", true)),          // front hand hook, back hand hook, middle kick
+        Attack2 = Lin(("hit1", "leadjab", false), ("hit2", "liver", true), ("hit6", "linround", true));          // front hand jab, back hand liver shot, roundhouse kick
     static Strike[] Lin(params (string name, string pose, bool low)[] looks) => looks.Select((x, i) => { var s = LinBeats[i]; s.name = x.name; s.pose = x.pose; s.low = x.low; return s; }).ToArray();
     Strike[] Plainly(bool second) => job == Job.Warrior ? second ? Attack2 : Attack1 : second ? Kicks : Combo;          // the usual attack of those who strike by hand
     /// <summary>Before the first blow of a chain. Lin's attack begins with its first blow after anything that broke it off; the others go on as they always have.</summary>
@@ -47,7 +47,7 @@ public partial class Hero : Ranked
     public static System.Collections.Generic.IReadOnlyList<Strike> Blows(bool second) => second ? Attack2 : Attack1;
     public bool Kicking => kicks;
     // The end of a longer run, and her short dash to a new target: she flies in with the knee.
-    static readonly Strike Flying = new() { basic = true, name = "hit7", windup = .36f, hold = .2f, recover = .34f, damage = 14, freeze = .13f, push = 5, step = 2.4f, follow = 1.5f, flow = true, low = true, hop = .34f, weight = 1 };
+    static readonly Strike Flying = new() { basic = true, name = "hit7", pose = "linknee", windup = .36f, hold = .2f, recover = .34f, damage = 14, freeze = .13f, push = 5, step = 2.4f, follow = 1.5f, flow = true, low = true, hop = .34f, weight = 1 };
     // Shots: the straight throws fire.
     static readonly Strike Shoot_ = new() { name = "hit1", windup = .24f, hold = .08f, recover = .26f, stay = true, art = Art.Bolt };
     // Those who fight from afar, held in close combat: a weak blow by hand, a third of a shot.
