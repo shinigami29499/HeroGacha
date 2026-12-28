@@ -5,6 +5,9 @@ using UnityEngine;
 /// Counted as in Poses.cs: x to the enemy, y up, z to the viewer; "staff" is where the blade points.</summary>
 public static class LielleMoves
 {
+    /// <summary>The one switch for her own body with the rapier. Off: she wears Lin's body and moves like everybody; nothing of her model is built into the game. Off until the film of it has been seen. Only for looking, in the open editor: Tools/live.sh lielle, and Tools/live.sh dress to go back.</summary>
+    public static bool OwnBody;
+
     static Vector2 H(float x, float y) => new(x, y);
     static Vector3 P(float x, float y, float z = 0) => new(x, y, z);
 
