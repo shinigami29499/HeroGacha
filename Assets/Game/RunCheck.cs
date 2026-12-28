@@ -11,7 +11,7 @@ public static class RunCheck
     static readonly WaitForEndOfFrame End = new();          // only then body and legs belong to the same picture
     static string Say(bool ok) => ok ? "ok" : "WRONG"; static Vector3 Flat(Vector3 v) { v.y = 0; return v; } static bool Blocks(Fighter f) => f is Ranked { Covered: true };
 
-    class Seen { public int pictures; public readonly float[] low = { 99, 99, 99, 99, 99 }, high = { -99, -99, -99, -99, -99 }; public float fold, side, slide, hipLow = 99, hipHigh = -99, seconds, way, stood; public int steps; public string low_, slid; public bool walks, blocks; }
+    class Seen { public int pictures; public readonly float[] low = { 99, 99, 99, 99, 99 }, high = { -99, -99, -99, -99, -99 }; public float fold, side, slide, hipLow = 99, hipHigh = -99, seconds, way, stood, first, last; public int steps; public string low_, slid; public bool walks, blocks; }
     class Last { public float runs; public readonly bool[] stood = new bool[2]; public Vector3 at; public readonly Vector3[] foot = new Vector3[2], spot = new Vector3[2]; }
 
     /// <summary>Looks at one fighter for one picture. Only after a third of a second of running, not right after a blow, which jerks chest and head, and not over a hole in the floor, where knees and feet follow the ground.</summary>
@@ -25,7 +25,7 @@ public static class RunCheck
         for (int i = 0; i < 2; i++)
         {
             bool stands = f.Legs.Stands(i, out var spot); var toe = Flat(body.GetBoneTransform(i == 0 ? HumanBodyBones.LeftToes : HumanBodyBones.RightToes).position - f.Drawn + f.transform.position);
-            if (stands && l.stood[i] && (spot - l.spot[i]).sqrMagnitude < .0001f) { float way = (toe - l.foot[i]).magnitude / Mathf.Max(1, Time.deltaTime * 60); if (way > s.slide) { s.slide = way; if (way > .03f) s.slid = Now(); } } if (stands) s.stood += Time.deltaTime; if (stands && !l.stood[i] && l.runs > .4f) s.steps++; l.stood[i] = stands; l.spot[i] = spot; l.foot[i] = toe;
+            if (stands && l.stood[i] && (spot - l.spot[i]).sqrMagnitude < .0001f) { float way = (toe - l.foot[i]).magnitude / Mathf.Max(1, Time.deltaTime * 60); if (way > s.slide) { s.slide = way; if (way > .03f) s.slid = Now(); } } if (stands) s.stood += Time.deltaTime; if (stands && !l.stood[i] && l.runs > .4f) { if (s.steps++ == 0) s.first = Time.time; s.last = Time.time; } l.stood[i] = stands; l.spot[i] = spot; l.foot[i] = toe;
         }
     }
 
@@ -78,9 +78,9 @@ public static class RunCheck
         // Every speed of Pace, there and back: is it a walk or a run, how long and how quick are the steps, do the feet slide.
         foreach (float pace in new[] { Pace.WalkLow, Pace.WalkMedium, Pace.WalkFast, Pace.RunLow, Pace.RunMedium, Pace.RunFast })
         {
-            TouchPad.Demo = Vector2.zero; var s = new Seen(); var l = new Last(); h.Stride_(pace, pace <= Pace.WalkFast ? 1 : 0);
-            foreach (int way in new[] { 1, -1 }) { h.Put(new Vector3(-way * 5, 0, .3f)); l = new Last(); TouchPad.Demo = new Vector2(way, 0); for (int i = 0; i < 90; i++) { yield return End; Look(h, s, l); foreach (var f in Fighter.All) f.Leave(1); } }
-            float went = s.way / Mathf.Max(.01f, s.seconds), quick = s.steps / Mathf.Max(.01f, s.seconds), part = s.stood / Mathf.Max(.01f, 2 * s.seconds);
+            TouchPad.Demo = Vector2.zero; var s = new Seen(); var l = new Last(); h.Stride_(pace, pace <= Pace.WalkFast ? 1 : 0); float walked = 0; int feet = 0;
+            foreach (int way in new[] { 1, -1 }) { s.steps = 0; h.Put(new Vector3(-way * 5, 0, .3f)); l = new Last(); TouchPad.Demo = new Vector2(way, 0); for (int i = 0; i < 90; i++) { yield return End; Look(h, s, l); foreach (var f in Fighter.All) f.Leave(1); } if (s.steps > 1) { feet += s.steps - 1; walked += s.last - s.first; } }          // from the first foot coming down to the last
+            float went = s.way / Mathf.Max(.01f, s.seconds), quick = feet / Mathf.Max(.01f, walked), part = s.stood / Mathf.Max(.01f, 2 * s.seconds);
             log.WriteLine($"pace {pace:0.0}: {went:0.00} m/s, {quick:0.00} steps a second, a step {went / Mathf.Max(.01f, quick):0.00} m = {went / Mathf.Max(.01f, quick) / h.Frame.Leg:0.00} legs, a foot stands {part * 100:0} % of the time; {Tell(s)}");
         }
         h.Stride_(0, 0); TouchPad.Demo = Vector2.zero; led = false; Hero.Auto = auto; Hero.One = first;

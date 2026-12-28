@@ -8,7 +8,7 @@ public class Runner
     public static readonly bool Recorded = true;
     const float Most = 1.02f, Ahead = .40f;           // longest way of a standing foot under the body, leg lengths; the part of it in front of the hips
     const float Begins = .22f;                        // seconds from the stance into the run
-    const float WayWalk = .92f, AheadWalk = .46f;      // the same two for a walk (owner, 27 December 2026: support only walks): the feet stand for more than half of the time, so one of them is always on the floor
+    const float WayWalk = .98f, WayFast = 1.12f, AheadWalk = .45f, HipWalk = .915f, HipFast = .895f;      // the same for a walk, slow and fast, with the height of the hips: the faster, the longer the step (Design/MOTION.md) (owner, 27 December 2026: support only walks): the feet stand for more than half of the time, so one of them is always on the floor
     readonly Poser poser; readonly Transform root;
     float phase, speed, since; int frame = -9; Vector3 last; Pose from;          // phase: place in the double step of the left foot, 0 = it comes down, the right one is half a turn later
     struct Foot { public bool down, late; public Vector3 spot, loose, now; } readonly Foot[] feet = new Foot[2];          // spot: where its toes stand; loose: how far it was from its way when it was lifted; late: lifted out of turn, because she turned away from it; now: x ahead, z towards the viewer, leg lengths
@@ -29,7 +29,7 @@ public class Runner
         float Slope(int i) => i <= 0 || i >= When.Length - 1 ? 0 : (At(i + 1) - At(i - 1)) / (When[i + 1] - When[i - 1]);
         float a = At(k), b = At(k + 1), u2 = u * u, u3 = u2 * u; return a * (2 * u3 - 3 * u2 + 1) + b * (3 * u2 - 2 * u3) + (Slope(k) * (u3 - 2 * u2 + u) + Slope(k + 1) * (u3 - u2)) * wide;
     }
-    const float Shoulders = .75f, Sway = .2f, Raised = .2f, Low = .915f, Outward = .2f, Longest = .84f, Earlier = .07f;          // of the recording: how far the shoulders swing, how far the hips tilt; how much of the lean that is taken away the arms follow. Height of the hips at full speed, and longest way of a standing foot, leg lengths, and the share of it by which it stands further ahead than recorded, so that the leg reaches its last spot
+    const float Shoulders = .75f, Sway = .2f, Raised = .2f, Low = .90f, Outward = .2f, Longest = .96f, Slower = 1.09f, Earlier = .13f;          // of the recording: how far the shoulders swing, how far the hips tilt; how much of the lean that is taken away the arms follow. Height of the hips at full speed, and the way of a standing foot, leg lengths: a runner's foot stands for 30 % of the double step at 3.6 m/s and 21 % at 6.6, the recorded one for half of that, which looked like floating (Design/MOTION.md); how much longer her steps last than the recorded ones; and the share of the way by which it stands further ahead than recorded, so that the leg reaches its last spot
     static readonly float[] Place = { 0, 0, -.22f, .28f, 0, 0 };
 
     /// <summary>The pose of this picture. now: what was shown before; calm: 0 a fighter's run, 1 a walk; glance: degrees the chest may turn to us. carry: how she holds her upper body while running, put on the run before it grows out of the stance, so it is never put on twice.</summary>
@@ -48,9 +48,9 @@ public class Runner
         float hold = Mathf.Min(.5f, Most * Mathf.Lerp(1, .84f, calm) * leg / (pace * time)), way, front, back; bool played = Recorded && calm <= 0 && gait != null && gait.Any; if (played)
         {
             // The same steps on shorter legs come quicker, and at another speed half of the difference is made by the length of the step, half by its rate.
-            time = Mathf.Clamp(gait.length * Mathf.Pow(leg / gait.leg, .75f) * Mathf.Sqrt(gait.pace * gait.leg / pace), .30f, .60f); hold = Mathf.Min(.5f, Mathf.Min(Longest, (gait.stand[0] + gait.stand[1]) / 2 * gait.length * gait.pace) * leg / (pace * time));
+            time = Mathf.Clamp(gait.length * Mathf.Pow(leg / gait.leg, .75f) * Mathf.Sqrt(gait.pace * gait.leg / pace) * Slower, .30f, .60f); hold = Mathf.Min(.5f, Longest * leg / (pace * time));
         }
-        bool walks = calm > .5f; if (walks) { hold = Mathf.Lerp(.60f, .53f, Mathf.InverseLerp(Pace.WalkLow, Pace.WalkFast, pace)); time = Mathf.Clamp(WayWalk * leg / (hold * pace), .34f, .74f); }
+        bool walks = calm > .5f; if (walks) { hold = Mathf.Lerp(.60f, .53f, Mathf.InverseLerp(Pace.WalkLow, Pace.WalkFast, pace)); time = Mathf.Clamp(Mathf.Lerp(WayWalk, WayFast, Mathf.InverseLerp(Pace.WalkLow, Pace.WalkFast, pace)) * leg / (hold * pace), .34f, .94f); }
         way = hold * pace * time / leg; front = way * (walks ? AheadWalk : Ahead); if (played) { float a = (gait.Foot(0, true, 0).foot.x + gait.Foot(1, true, 0).foot.x) / 2, b = (gait.Foot(0, true, 1).foot.x + gait.Foot(1, true, 1).foot.x) / 2; front = way * (a / (a - b) + Earlier); }
         back = front - way; phase = (phase + dt / time) % 1;
         var p = new Pose { open = 0 }; float heelL = 0, heelR = 0; Vector3 footL = default, footR = default;
@@ -91,7 +91,7 @@ public class Runner
         if (walks)
         {
             // Highest over the standing leg, lowest while both feet stand; upright, the arms hang and swing a little.
-            p.hip = new Vector2(.01f, .925f + .016f * Mathf.Cos((mine - hold / 2) * 4 * Mathf.PI)); p.pelvis = 2; p.chest = 3; p.turn = 6 * swing; p.twist = -5 * later + glance * (east ? .2f : -.2f);
+            p.hip = new Vector2(.01f, Mathf.Lerp(HipWalk, HipFast, Mathf.InverseLerp(Pace.WalkLow, Pace.WalkFast, pace)) + .016f * Mathf.Cos((mine - hold / 2) * 4 * Mathf.PI)); p.pelvis = 2; p.chest = 3; p.turn = 6 * swing; p.twist = -5 * later + glance * (east ? .2f : -.2f);
         }
         if (played)
         {
