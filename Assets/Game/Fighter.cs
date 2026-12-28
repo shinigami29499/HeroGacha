@@ -371,6 +371,8 @@ public partial class Fighter : MonoBehaviour
         p.chest = Mathf.Lerp(under.chest, stance.chest, part); if (standing) p.twist = Mathf.Lerp(under.twist, stance.twist, part); p.open = Mathf.Lerp(under.open, 0, part); return p;
     }
 
+    readonly Pose goal_ = new(), sunk_ = new();          // where a standing body is headed: made anew each picture, held by nobody after it
+
     void Stage(Transform hips)
     {
         float dt = Time.deltaTime; beat += dt; if (freeze <= 0) hurting += dt;
@@ -386,9 +388,9 @@ public partial class Fighter : MonoBehaviour
             var first = guarded ? current == "body" ? LinFold : LinReel : current == "body" ? Poses.Fold : Poses.Reel;
             goal = tossed > 0 ? Poses.Flung : Dizzy && hurting > .22f ? Sway() : hurting < .13f || guarded ? first : Poses.Totter; speed = tossed > 0 ? 18 : hurting < .13f ? 60 : 9;
         }
-        else if (Alive && current == "idle") goal = Boxes ? Pose.Mix(Stance, Pose.Mix(Stance, Poses.Sink, .25f), .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2)) : Pose.Mix(Poses.Guard, Poses.Sink, .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2));
+        else if (Alive && current == "idle") goal = Boxes ? Pose.Mix(Stance, Pose.Mix(Stance, Poses.Sink, .25f, sunk_), .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2), goal_) : Pose.Mix(Poses.Guard, Poses.Sink, .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2), goal_);
         else if (current == "block") { goal = Shelter; speed = ShelterSpeed; if (goal == Poses.Dome) goal = Circle(goal); }
-        else if (current == "win") { goal = Pose.Mix(Poses.Cheer, Poses.Guard, .05f + .05f * Mathf.Sin(beat * 2.4f)); speed = 9; }
+        else if (current == "win") { goal = Pose.Mix(Poses.Cheer, Poses.Guard, .05f + .05f * Mathf.Sin(beat * 2.4f), goal_); speed = 9; }
         if (Guarded > 0 && goal != null && Alive && stun <= 0 && current == "idle") goal = Overlay(goal, Poses.ShieldBlock, Guarded, true);
         if (goal != null) pose = Pose.Mix(pose, goal, 1 - Mathf.Exp(-speed * dt));
         bool own = blow != null || goal != null || duck != null || Runs;
