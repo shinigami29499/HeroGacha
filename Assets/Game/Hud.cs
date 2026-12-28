@@ -108,7 +108,7 @@ public partial class Hud : MonoBehaviour
         }
         Bars(lead, dt); Tips(); if (open == "play") { Lamps(); return; } Notices(dt); Newsy(); Helping();
         // First the last fall is seen.
-        Outcome(); if (Hero.Beaten && !fought && !StoryRun.On) { ended += dt; if (ended > 2 && Page != "end") { Open("end"); endRound.Text = Arena.Round.ToString(); endBest.text = Arena.Round >= Arena.Best ? "Your best so far" : "Best: round " + Arena.Best; } } else ended = 0;
+        Outcome(); if (Hero.Beaten && !fought && !StoryRun.On) { ended += dt; if (ended > 2 && Page != "end") { Open("end"); endRound.Text = Arena.Round.ToString(); endBest.text = Arena.Record ? "Your best so far" : "Best: round " + Arena.Best; } } else ended = 0;
     }
 
     /// <summary>This field is or was a story fight, also after its last round.</summary>
