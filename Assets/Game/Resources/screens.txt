@@ -19,7 +19,7 @@ recruit.again = Draw again
 
 items = Items
 item.coins = Coins
-item.coins.text = Used to level up heroes and to buy training books.
+item.coins.text = Used with training books to level up a hero.
 item.gems = Gems
 item.gems.text = Used to buy recruit tickets.
 item.tickets = Recruit tickets
@@ -126,3 +126,11 @@ problem.copy = Your saved game could not be read, so an older copy of it was loa
 problem.newer = This save is from a newer version, so your progress is not being saved. Update the game.
 problem.unreadable = Your saved game could not be read. The old files were kept, and a new game was started.
 problem.save = Your progress could not be saved. Check that your phone has free space.
+
+settings.frames = Last fight's frame times
+settings.frames.middle = Half under {0} ms
+settings.frames.slow = 95% under {0} ms
+settings.frames.none = Play a fight first
+
+end.best.new = New best
+end.best = Best: round {0}

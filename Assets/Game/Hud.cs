@@ -108,7 +108,7 @@ public partial class Hud : MonoBehaviour
         }
         FrameLog.Take(open == "" && !Fx.Paused, dt); Bars(lead, dt); if (open == "play") { Lamps(); return; } Notices(dt); Newsy(); Helping();
         // First the last fall is seen.
-        Outcome(); if (Hero.Beaten && !fought && !StoryRun.On) { ended += dt; if (ended > 2 && open == "") { Open("end"); endRound.Text = Arena.Round.ToString(); endBest.text = Arena.Record ? "Your best so far" : "Best: round " + Arena.Best; } } else ended = 0;
+        Outcome(); if (Hero.Beaten && !fought && !StoryRun.On) { ended += dt; if (ended > 2 && open == "") { Open("end"); endRound.Text = Arena.Round.ToString(); endBest.text = Arena.Record ? Said("end.best.new") : Said("end.best", Arena.Best); } } else ended = 0;
     }
 
     readonly Dictionary<Figure, int> counts = new();
