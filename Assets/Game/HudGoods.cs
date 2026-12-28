@@ -76,7 +76,7 @@ public partial class Hud
         {
             string way = from[i], page = way == "story" ? "chapters" : way == "gift" ? "shop" : way; float y = 316 + i * 140;
             Flat(At(p, 40, y + 4, 650, 128), A(Plate, .6f)).Cut(20); Word(At(p, 70, y, 400, 136), Said("where." + way), 34, Ink, thick: true, dark: false);
-            Press(p, 470, y - 4, 220, 144, "itemgo" + i, Said("go"), Kind_.White, () => Go(page), size: 36);
+            Press(p, 454, y + 18, 220, 100, "itemgo" + i, Said("go"), Kind_.White, () => Go(page), size: 36);          // drawn inside its row; the finger still has 144
         }
     }
 
