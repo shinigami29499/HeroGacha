@@ -51,6 +51,12 @@ public class HealerBody
             var miss = Palm(other) - at; miss -= way * Vector3.Dot(miss, way); if (miss.magnitude < .003f) break;
             var turned = hand[other].rotation; Reach(other, hand[other].position - miss * bring); hand[other].rotation = turned;
         }
+        // Struck in the middle of a cast she folds back, and that arm is too short for the way: then the fist that carries the staff brings it back to her.
+        for (int k = 0; k < 4 && bring > 0; k++)
+        {
+            var miss = Palm(other) - at; miss -= way * Vector3.Dot(miss, way); if (miss.magnitude < .006f) break;
+            var turned = hold.rotation; Reach(holds, hold.position + miss * bring); hold.rotation = turned; at = hold.TransformPoint(inHand); stood = hold.rotation * turnHand;
+        }
         if (bring > 0) staff.SetPositionAndRotation(at, stood);          // it hangs on her left hand and must not go along with that
         if (!Watched) return;
         Worst = Mathf.Max(Worst, Grasp); if (both_ <= .99f) return;
