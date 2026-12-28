@@ -1,3 +1,9 @@
+# 19 1.19 2026-12-28
+## Heroes
+- Each hero now has a story on the hero page.
+## Screens
+- Clearer wording in skills, help and explanations.
+
 # 18 1.18 2026-12-28
 ## Fight
 - Each burn level now lasts its own 8 s. A new burn only restarts the stacks.
