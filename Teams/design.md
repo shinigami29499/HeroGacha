@@ -11,8 +11,8 @@ Lead: Design team lead. Area: card and character art, 3D models, their moves and
 | Task | Where | Status | Next step |
 | --- | --- | --- | --- |
 | Lin's and Lielle's still cards | `Assets/Art/lin/card.png`, `Assets/Art/lielle/card.png`, cuts in `Tools/cards.py` | in the project at 5:7 (668 x 936), handed to the interface lead; screen copies, not full size; not seen in Unity | interface lead builds the 5:7 screens; full-size files when Flow can be reached |
-| Lin's new card (low fists, chin like Lielle's) | `Design/cards/waiting/lin.jpg`, `D:/AnimeArt/HeroGacha/work/card-style/round-8-lin.png` | sent to the coordinator; not in the game | on a yes: `Assets/Art/lin/card.png`, new face and eye cuts in `Tools/cards.py`, the line in `ASSETS.md` |
-| Celestia's card, looking up | `Design/cards/waiting/celestia.jpg`, `D:/AnimeArt/HeroGacha/work/card-style/round-9-celestia.png` | sent to the coordinator; not in the game; screen copy | on a yes: into the game like Lin's (`Assets/Art/celeste/card.png`, `Tools/cards.py`, portrait shape 668 x 936, take out her moving card files) |
+| Lin's new card (low fists, chin like Lielle's, fire round each fist) | `Design/cards/waiting/lin.jpg`, `D:/AnimeArt/HeroGacha/work/card-style/round-10-lin.png` | sent to the coordinator; not in the game | on a yes: `Assets/Art/lin/card.png`, new face and eye cuts in `Tools/cards.py`, the line in `ASSETS.md` |
+| Celestia's card, looking up | `Design/cards/waiting/celestia.jpg`, `D:/AnimeArt/HeroGacha/work/card-style/round-13-celestia.png` | sent to the coordinator; not in the game; screen copy | on a yes: into the game like Lin's (`Assets/Art/celeste/card.png`, `Tools/cards.py`, portrait shape 668 x 936, take out her moving card files) |
 | Grey base body for the playground (drawing A picked) | `Tools/make_base.py`, `Assets/Base/` | built; being smoothed to look like the plain figure in the drawing | look at the renders, commit, fight lead writes `Setup.Common()` |
 | Sleeves and staff | `Design/celeste/PHYSICS.md` | research done, nothing built | after the fight lead's Celestia body is in: sleeve drape first, then staff inertia |
 
