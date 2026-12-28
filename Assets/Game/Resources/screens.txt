@@ -155,6 +155,12 @@ role.Lin = Fights up close, grows stronger with every hit and strikes back after
 role.Celestia = Stays back to heal and protect her allies, weaken enemies and revive the fallen.
 spoken.Lin = Watch your step.\nSmall things live here too.
 spoken.Celestia = Look up with me.\nTomorrow will be kinder, I know it.
+title.Lin = The Lone Ember
+title.Celestia = The Unfading Light
+title.Lielle = The Smiling Tide
+title.Evamor = The Unbroken Circle
+title.Eva = The First Breath
+title.Mor = The Last Breath
 
 settings.frames = Last fight's frame times
 settings.frames.middle = Half under {0} ms
