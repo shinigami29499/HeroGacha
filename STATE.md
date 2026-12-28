@@ -10,6 +10,8 @@ Written by the main session only, kept true all the time. Last change: 28 Decemb
 
 Next:
 - **1.6 (build 6) is out** (boxing poses, threat and targets, light-hit hold, 1.4 m dome blast, thin burning, no sliding; not tried on a phone). **1.7 (build 7) is out** (block stance, block angle, Lin's new fire; not tried on a phone); films shown to the owner (`work/lin-attacks/unity-30f4297`). Only warriors and knights block now (before: every enemy 40 %).
+- **1.14 (build 14) is out** (two-finger zoom, Lin's guard with hands clear of her body, two help lines; not tried on a phone or with two real fingers).
+- **1.13 (build 13) is out** (the fight works the hair out more cheaply: a little less power; not tried on a phone).
 - **1.12 (build 12) is out** (Settings: Keep screen on, on by default; not tried on a phone). The fight's second performance package is not in it: its proof did not hold; fight has the window next.
 - **1.11 (build 11) is out** (less battery use on pages and in fights, hero page text no longer overlaps, block stance help line, Lin's hand when knocked down; not tried on a phone).
 - **1.10 (build 10) is out** (Lin's lower guard, common walk and run, arms after a knockdown; Settings page with 30/60/90/120 and the switches; not tried on a phone, and 90/120 only a phone can try). Before and now films: `work/lin-posture/before-now-side.mp4`, `before-now-game.mp4`. Performance: measured only; next Unity turns: fight measures seven changes, then interface's battery work (`4088c07`).
@@ -36,10 +38,10 @@ Tiers and who gets which: [WORKING.md](WORKING.md), "Agent budget". Checked on 2
 | Team | Session | Branch (base) | State |
 | --- | --- | --- | --- |
 | Main | orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5 | `main` (main folder) | divides the work, keeps the notes |
-| Fight | orca_session_id:005b64a7-58ac-478e-b687-ccf2f0b8c7e3 | `claude/fight-lead` (from `claude/lin-attacks`, `5d0cd9f`) | Unity turn for the mended checks and Lin's attacks |
-| Interface | orca_session_id:a1780360-6a37-43d8-a487-ee2827d5f74c | `claude/interface-lead` (from `claude/interface-e197ac`, `f15d3ee`) | goes through its open wishes; playground drawing waits for the owner |
+| Fight | orca_session_id:89cba57f-d86f-4a27-baac-6b48d1243251 | `claude/fight-lead-2` | fresh lead (handoff `c51bf2a`), no task open |
+| Interface | orca_session_id:b41847e2-bfb5-47ca-a371-837138d42bd8 | `claude/interface-lead-2` | fresh lead (handoff `bcdbe8d`), no task open |
 | Design | orca_session_id:048a749e-9539-4ffd-b560-b759a7e164bd | `claude/design-lead` (from `claude/lin-art-5c379c`, `dbc3aa3`) | takes over posture, shoulders, staff |
-| Release | orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 | `claude/release-lead` (from `claude/apk-63ff67`, `ce17332`) | keeps the Unity queue; 1.4 when the fight passes |
+| Release | orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae | `claude/release-lead-2` | fresh lead |
 
 Workspaces: `C:/Users/hangu/orca/workspaces/HeroGacha/`. Older lead sessions (Orca `194897b1`, `385643b8`, `8fefd2d2`, `461d3576`, and those of the Claude app) are retired: give them nothing.
 
@@ -47,6 +49,8 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- 28 December: "Change the agent org chart only" (three levels, workers are subagents; `Teams/work/org-change.md`). Left: a fresh Design lead when its work in hand (chin, staff) is done.
+- 28 December: "I want old unneed session to close". Done; four retired chats under Main can only be closed by hand (no command closes a chat).
 - 28 December: "Lin posture hand too close to body which hide it something and from thí angle look bad / Hand posture should form a triangle would be better". Design lead.
 - 28 December: "Also fix common combat face model. Viewing shoul see more rounded chin (add more polygon for curveness?) and chin and mouth feature should not look too close". Design lead.
 - 28 December: "Add pinch and zoom". Fight lead (camera), with the interface lead for touch.
