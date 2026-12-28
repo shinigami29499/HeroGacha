@@ -93,9 +93,11 @@ public partial class Hud : MonoBehaviour
     void Snap(ref RenderTexture blur, string name, int steps)
     {
         var cam = Camera.main; if (!cam) return; int w = 480, h = Mathf.Max(1, 480 * Screen.height / Screen.width); if (!blur) blur = new RenderTexture(w, h, 24) { name = name };
+        bool dark = dimmed; Bare(false);          // behind a page the camera draws nothing: for this one picture it does
         var was = cam.targetTexture; cam.targetTexture = blur; cam.Render(); cam.targetTexture = was; var chain = new List<RenderTexture> { blur };
         for (int i = 1; i < steps; i++) { var next = RenderTexture.GetTemporary(w >> i, h >> i, 0); next.filterMode = FilterMode.Bilinear; Graphics.Blit(chain[^1], next); chain.Add(next); }
         for (int i = steps - 2; i >= 0; i--) { Graphics.Blit(chain[i + 1], chain[i]); } for (int i = 1; i < steps; i++) RenderTexture.ReleaseTemporary(chain[i]);
+        Bare(dark);
     }
 
     void Update()
@@ -104,18 +106,22 @@ public partial class Hud : MonoBehaviour
         float dt = Time.unscaledDeltaTime, beat = .5f + .5f * Mathf.Sin(Time.unscaledTime * 6); var lead = Hero.One; if (!lead) return; if (team && team.gameObject.activeSelf) Glide(dt);
         if (fight.gameObject.activeInHierarchy)
         {
-            int now = Mathf.Max(1, Arena.Round), step = (now - 1) % 5; round.Text = now.ToString(); Say(left, Foe.Left + Arena.Coming, "Enemies  "); Say(best, Arena.Best, "Best  "); autoSign.color = Hero.Auto ? White : A(White, .5f); autoGlow.enabled = Hero.Auto; pace.Text = Fx.Speed > 1 ? "x2" : "x1"; pace.color = Fx.Speed > 1 ? Sky : A(White, .6f);
+            int now = Mathf.Max(1, Arena.Round), step = (now - 1) % 5; Count(round, now); Say(left, Foe.Left + Arena.Coming, "Enemies  "); Say(best, Arena.Best, "Best  "); autoSign.color = Hero.Auto ? White : A(White, .5f); autoGlow.enabled = Hero.Auto; pace.Text = Fx.Speed > 1 ? "x2" : "x1"; pace.color = Fx.Speed > 1 ? Sky : A(White, .6f);
             for (int i = 0; i < 5; i++) nodes[i].color = i < step ? A(White, .75f) : i == step ? Color.Lerp(Fire, Gold, beat) : i == 4 ? A(Dim, .8f) : A(White, .28f);
             float fit = Mathf.Min(1.04f, (fight.rect.width - 32) / row.sizeDelta.x); if (Mathf.Abs(row.localScale.x - fit) > .001f) row.localScale = Vector3.one * fit;       // narrow glass: smaller blocks
             foreach (var b in blocks) Live(b, b.who == lead, dt); Telling(dt); Shader.SetGlobalFloat(TurnId, Time.unscaledTime / Lap % 1);
             float since = Time.unscaledTime - Arena.Began; bool say = Arena.Round > 0 && since < 1.8f; if (big.gameObject.activeSelf != say) big.gameObject.SetActive(say);
-            if (say) { bigRound.Text = Arena.Round.ToString(); bigFade.alpha = Mathf.Min(since * 6, 1) * Mathf.Min(1, (1.8f - since) * 4); small.text = Arena.Round % 5 == 0 ? "A giant is coming" : Arena.Round == 1 ? "Endless fight" : "Stronger enemies"; big.localScale = new Vector3(1 + .25f * Mathf.Pow(1 - Mathf.Min(1, since * 5), 2), 1, 1); }
+            if (say) { Count(bigRound, Arena.Round); bigFade.alpha = Mathf.Min(since * 6, 1) * Mathf.Min(1, (1.8f - since) * 4); small.text = Arena.Round % 5 == 0 ? "A giant is coming" : Arena.Round == 1 ? "Endless fight" : "Stronger enemies"; big.localScale = new Vector3(1 + .25f * Mathf.Pow(1 - Mathf.Min(1, since * 5), 2), 1, 1); }
             Call();
         }
         Bars(lead, dt); if (open == "play") { Lamps(); return; } Notices(dt); Newsy(); Helping();
         // First the last fall is seen.
         if (Hero.Beaten) { ended += dt; if (ended > 2 && Page != "end") { Open("end"); endRound.Text = Arena.Round.ToString(); endBest.text = Arena.Round >= Arena.Best ? "Your best so far" : "Best: round " + Arena.Best; } } else ended = 0;
     }
+
+    readonly Dictionary<Figure, int> counts = new();
+    /// <summary>A number in squared figures: its letters are made only when it is another one.</summary>
+    void Count(Figure f, int n) { if (counts.TryGetValue(f, out var old) && old == n) return; counts[f] = n; f.Text = n.ToString(); }
 
     /// <summary>Changes a text only if the number is another one.</summary>
     void Say(Text t, int n, string before) { if (numbers.TryGetValue(t, out var old) && old == n) return; numbers[t] = n; t.text = before + n; }
