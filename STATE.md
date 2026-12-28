@@ -2,7 +2,13 @@
 
 Written by the main session only (the coordinator). Last change: 29 December 2026, 02:45. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
 
-## Now (29 December, 02:45): read this first, it beats everything older below
+## Now (29 December, 03:25): read this first, it beats everything older below
+
+**Night plan until 06:45** (owner: "from now on until 7h tmr. u decide what best, do not ask. If thing is bad then just ship , I will check on final ouput / please make sure to wrap up everythingg by 6:45 so I can work remote from orca after"): 1.25 out by about 04:30; 1.25.1 joins at 05:15 and is out by 06:10; no new Unity turn after 06:15; by 06:30 every lead has committed and pushed and left a note; after 06:45 the owner works from Orca, so the sessions in the Claude app stay still.
+
+**The owner's answers, 03:10:** Evamor drawn again after the first picture, older (Eva about as old as the others, Mor the younger sister, clothing kept, weapons better); face cards good, Lielle's third becomes a traitor's smile; Celestia's clip accepted (`card-video/celestia-flow-2026-12-29.mp4`); Nashira settled, dark element; downloads allowed, "can download anything if needed for others as well" (free ones, licence read first and noted in ASSETS.md). Coordinator's pick: Lin's stance C, the triangle.
+
+**Sound recordings:** the server of Sonniss refuses scripts and the browser of Claude, the second server gives no answer. We do not work around it; the owner has to click the nine files of GDC 2024 on https://sonniss.com/gameaudiogdc in their own browser.
 
 | Version | What is in it | Where it stands |
 | --- | --- | --- |
@@ -28,7 +34,7 @@ Written by the main session only (the coordinator). Last change: 29 December 202
 | UI writer | texts of Lielle's rules, done | texts of Evamor's skills |
 | Release | 1.24 shipped | 1.25 in three parts, the .exe tried by hand |
 
-**Waits for the owner's eye** (shown 29 December, 03:05): Evamor's new sheet, nine face cards, Celestia's new clip in Flow (to be saved to `F:\`; 204 credits left), the mage Nashira (`Design/story/MAGE.md`, story branch). Later: Lin's fire, stance and new dome, Celestia's fight film, the home screen. **Only the owner can do:** try a version on the phone; yes or no to the download of the sound recordings.
+**Waits for the owner's eye:** in the morning everything the night has made; the old and new dome side by side. **Only the owner can do:** try a version on the phone; save the nine sound files.
 
 ## The big push (28 December, 23:15), older than "Now"
 
