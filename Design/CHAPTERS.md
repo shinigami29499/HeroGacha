@@ -10,7 +10,7 @@ Fight lead, 29 December 2026. Code: `Assets/Game/Trial.cs` (one line of numbers 
 | 4 | 5 | The Eldest: a giant whose ring is 4 m wide and who strikes again after 5 s |
 | 5 | 6.5 | A large crowd in waves of seven, each enemy weaker |
 | 6 | 7 | A third of them walk past the heroes to a goal. Five of them there and the chapter is lost. Tapping an enemy sends the free heroes to it |
-| 7 | 4.5 | All of them turn on one hero: Lielle, and until she can be played the healer |
+| 7 | 4.5 | All of them turn on one hero: Lielle, and until she can be played the healer; without a healer the first hero who stands |
 | 8 | 6 | The Lantern Eater swallows a light with each blow that is not interrupted: +10 % health, +15 % damage, a little larger, at most six times |
 
 All enemies have 70 % of the usual health, so that a round stays short; chapter 5 has 49 %, chapter 1 has 140 % and more enemies, because its rounds lasted only 6 s.
@@ -37,6 +37,13 @@ Chapter 7 gets its real shape when Lielle can be played.
 - No round over 45 s is the aim. From second 25 of a story round every blow does 15 % more each second, on both sides, and healing gets weaker by the same factor (`Arena.Pressing`). A few rounds in a hundred still last longer. It is always Celestia alone against the giant.
 - The last one or two enemies of a round go for the heroes: throwers come closer, knights leave their post, nobody waits in a second ring (`Foe.Final`).
 - A whole fight of five rounds is 70 to 107 s of fighting, without the way in and the pauses. That is less than the 2 to 4 minutes in mind. Fewer enemies would shorten it further, so their number stays.
+
+## The light and the new enemies (29 December)
+
+- **Chapters 6 and 8 have a visible light:** a ring of small lanterns behind the heroes (`Lanterns.cs`, VFX lead; place `Trial.Light`, x = -5.5). One goes out for each enemy who gets through; in chapter 8 one flies into the Lantern Eater for each blow it lands.
+- The fight by itself keeps the light near the middle of the picture only 20 to 37 % of the time. So the camera goes softly to it when an enemy comes within 3 m of it (chapter 6: 27 to 34 % of the fight) and when a light is lost. To be judged in the film.
+- After that change, 24 fresh fights each, untouched, AUTO, well played: chapter 6 won 13, 46, 88 %; chapter 8 won 13, 63, 100 %.
+- **Bodies of the Unquiet** (`Unquiet.cs`, `Arena.Body`): warrior and assassin wear `fighter`, knight `shield`, everybody from afar `caster`, the giant `giant`, in chapter 4 `eldest`, in chapter 8 `eater`. Looks only: the rules, health and blows are those of the class. A body that is not built (`live.sh unquiet`) is replaced by the old dark one.
 
 ## Ultimates (coordinator, 29 December)
 

@@ -138,7 +138,8 @@ public partial class Foe : Ranked
     void Pass_()
     {
         prey = null; locked = outer = false; if (Stunned) { Tick(Vector3.zero); return; }
-        var to = Flat(Trial.Light - transform.position); if (to.magnitude < .8f) { Trial.Through++; Destroy(gameObject); return; }          // the lantern that goes out is the sign
+        var to = Flat(Trial.Light - transform.position); if (to.magnitude < .8f) { Trial.Through++; FollowCam.Include(Trial.Light, 1.2f); Destroy(gameObject); return; }          // the lantern that goes out is the sign
+        if (to.magnitude < 3) FollowCam.Include(Trial.Light, .4f);          // the light is seldom in the picture by itself: whoever comes near it is shown in time
         var walk = Past(to, null) * PassPace; if (Firm) walk = Vector3.zero; else Head(walk); if (Tick(walk)) Play("run", .15f);
     }
 
