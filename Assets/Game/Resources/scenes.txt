@@ -1,0 +1,58 @@
+// The scenes of Story mode: what the heroes say before and after the fight of each chapter. Every word is the story lead's and goes in as it stands.
+// The chapters stand in the order of chapters.txt. No line is longer than 72 letters.
+//
+// ## 1          the number of the chapter
+// ! ...         who the enemy is and why they fight, shown before the fight
+// [before]      the scene before the fight: "Hero: what she says", two to six lines
+// [after]       the scene after the fight was won, the same way
+// > ...         the last line, told by nobody, that leads on to the next chapter
+
+## 1
+! The Unquiet woke when magic did, and they come to put out its light.
+[before]
+Celestia: ...And that is how the world began! Did you like it?
+Lin: I was only passing. Who were you telling it to?
+Celestia: The lantern! Once it's lit, my goddess can find her way home.
+Lin: Don't light it yet. There's a nest in it.
+Celestia: Oh! Then we'll move it together. Very gently.
+Lin: Later. Get behind me. The Unquiet are here.
+[after]
+Celestia: The fire was you! It was beautiful. I'm Celestia.
+Lin: Lin. Nobody has ever called it that.
+Celestia: The nest is safe, and there are seven more lanterns. Will you come?
+Lin: No.
+Lin: ...Which way is the next one?
+> One lantern burns, and far down the road, something has seen it.
+
+## 2
+! The Unquiet followed the first light, and now a giant leads them.
+[before]
+Celestia: That's the sad part. I always want to stop before it.
+Lin: Then stop.
+Celestia: I can't. People would think the story ends there.
+Lin: A high priestess, alone on this road. Where are your guards?
+Celestia: With people who need them more. And I'm not alone. I have you!
+Lin: The ground is shaking. Something big. Stay where I can see you.
+[after]
+Celestia: You always fight so far from me. Did I do something wrong?
+Lin: My fire takes whatever stands near it. It has before.
+Celestia: It was all around me today, and I only felt warm.
+Lin: ...Light your lantern.
+Celestia: I will. You can stand closer, you know. When you're ready.
+> In the trees, someone smiles and counts the lanterns. Two.
+
+## 3
+! The Unquiet were already waiting, as if someone had shown them the way.
+[before]
+Lielle: Oh, thank goodness, people! I'm lost, and so very frightened.
+Lin: You're lost, and your shoes are clean.
+Celestia: You poor thing! Come and sit with us. I'm Celestia.
+Lielle: Lielle. How kind you are. Is it always this quiet here?
+Lin: No. The birds have stopped.
+Lielle: Have they? I hadn't noticed.
+[after]
+Lin: Lost travellers don't hold a sword like that.
+Lielle: My father taught me. He did worry so.
+Celestia: Then come with us! The road is safer together.
+Lielle: Together. What a lovely word.
+> Lielle was never lost. Someone has paid her, and the name is Celestia.
