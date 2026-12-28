@@ -24,15 +24,16 @@ public partial class Foe
         c = Pose.Mix(p, p, 0); c.lead = N(p.rear); c.rear = N(p.lead); c.leadElbow = N(p.rearElbow); c.rearElbow = N(p.leadElbow); c.turn = 10; c.twist = 4; return crossed[p] = c;
     }
     static readonly Dictionary<Pose, Pose> crossed = new();
-    const bool ShieldLeft = true;                     // the arm of the model that carries the shield
+    /// <summary>The files of 36e0ad28: the shield on the left forearm, the Eldest without its right hand. The files after them are turned round, as enemies nearly always face left: then false.</summary>
+    static readonly bool ShieldLeft = true;
     Pose Armed(Pose p) => Right == ShieldLeft ? p : Crossed(p);
 
     protected override Pose Resting => kind switch { "shield" => Armed(Bearer.up), "giant" or "eldest" => Huge.up, "eater" => Eater_.up, _ => base.Resting };
     protected override Pose Sunken => kind switch { "shield" => Armed(Bearer.low), "giant" or "eldest" => Huge.low, "eater" => Eater_.low, _ => base.Sunken };
     protected override Pose Shelter => kind == "shield" ? Armed(Poses.ShieldBlock) : base.Shelter;
 
-    /// <summary>The Eldest has no right hand: no blow with it. east: the opponent stands to the right.</summary>
-    bool Lacks(string blow, bool east) => kind == "eldest" && Poses.Find(blow) is { } b && Poser.Bone(b.part, east) == HumanBodyBones.RightHand;
+    /// <summary>The Eldest has only one hand: no blow with the other. east: the opponent stands to the right.</summary>
+    bool Lacks(string blow, bool east) => kind == "eldest" && Poses.Find(blow) is { } b && Poser.Bone(b.part, east) == (ShieldLeft ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
 
     /// <summary>One light burns in the Lantern Eater from the beginning, and one more for each it swallows.</summary>
     void Glow() { if (kind == "eater") Burn_(1 + eaten); }
