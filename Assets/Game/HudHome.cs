@@ -75,7 +75,7 @@ public partial class Hud
         var size = ((RectTransform)pages).rect.size; var k = Kit.Of(Progress.HomeHero);
         // What waits for the player: a small orange square on its tile.
         bool mail = false, task = false; foreach (var l in Progress.Mail) mail |= !l.taken; foreach (var m in Progress.Missions) task |= Due(m);
-        bool ticket = Progress.Tickets > 0, gift = Progress.GiftReady; string state = $"{k.hero} {Progress.Level(Progress.HomeHero)} {picking} {mail} {task} {ticket} {gift} {Progress.Problem}";
+        bool ticket = Progress.Tickets > 0, gift = Progress.GiftReady; string state = $"{k.hero} {Progress.Level(Progress.HomeHero)} {Progress.Coins} {Progress.Gems} {Progress.Tickets} {picking} {mail} {task} {ticket} {gift} {Progress.Problem}";
         var want = (size, state); if (home && homeBuilt == want) { newsDot.enabled = Notes.New != null; return; } homeBuilt = want; Forget("home", ref home);
         var r = Whole(pages, "Home"); home = r; var ground = Draw(Whole(r, "Ground"), page, new Rect(0, 0, 1, 1), Color.white); ground.raycastTarget = true; grounds.Add(ground);
         // The hero's colour from the left edge, running out into the paper where the tiles stand.
@@ -96,7 +96,6 @@ public partial class Hud
         var news = Side(408, "homenews", "news", "News", () => Open("news")); newsDot = Flat(At(news, 126, 14, 26, 26), Fire).Cut(13); newsDot.enabled = Notes.New != null;
         Side(588, "homestory", "book", "Records", () => Open("legend"));
         Side(876, "homechange", "cards", Said("home.change"), () => { picking = true; Open("home"); });
-        came.Remove("mail"); came.Remove("missions");          // opened from here: their way back is the usual one
 
         // The settings and the help at the upper right, and what the player has beside them.
         var way = Box(r, Vector2.one, -right, -28, 144, 144, Vector2.one);
@@ -105,9 +104,9 @@ public partial class Hud
         float edge = HelpWay ? -348 : -184;
         foreach (var what in new[] { Reward.Of.Tickets, Reward.Of.Gems, Reward.Of.Coins })
         {
-            var pill = At(way, edge - 212, 36, 212, 72); edge -= 232; Flat(At(pill, 0, 0, 212, 72), A(Color.white, .95f)).Capsule(36); Worth(pill, 24, 16, 40, what); string n = Amount(Owned(what)); Word(At(pill, 72, 0, 116, 72), n, (int)Mathf.Min(34, 34 * 116 / Wide(n, 34)), Ink, TextAnchor.MiddleRight, true, false);
+            var pill = At(way, edge - 180, 38, 180, 68); edge -= 192; Flat(At(pill, 0, 0, 180, 68), A(Color.white, .95f)).Capsule(34); Worth(pill, 18, 16, 36, what); string n = Amount(Owned(what)); Word(At(pill, 60, 0, 102, 68), n, (int)Mathf.Min(32, 32 * 102 / Wide(n, 32)), Ink, TextAnchor.MiddleRight, true, false);
         }
-        if (Progress.Problem is { } problem) Word(At(Box(r, Vector2.one, -right, -186, 900, 90, Vector2.one), 0, 0, 900, 90), Said("problem." + problem), 26, new Color(.78f, .16f, .12f), TextAnchor.UpperRight, true, false, true);
+        if (Progress.Problem is { } problem) Word(Box(r, Vector2.one, -right, -174, 1200, 44, Vector2.one), Said("problem." + problem), 22, new Color(.78f, .16f, .12f), TextAnchor.MiddleRight, true, false);
 
         // Where to go. The block keeps to the right edge; on narrow glass it becomes smaller.
         const float bw = 960, gap = 20, t = (bw - 2 * gap) / 3, th = 250; var block = Box(r, new Vector2(1, 0), -right, 40, bw, 820, new Vector2(1, 0)); float room = wide - right - (cx + cw + 40); block.localScale = Vector3.one * Mathf.Clamp(room / bw, .7f, 1);
@@ -122,7 +121,6 @@ public partial class Hud
         Way(3, "bag", true, Said("items"), "", "homeitems", () => Go("items"));
         var shop = Way(4, "shop", true, Said("shop"), "", "homeshop", () => Go("shop")); if (gift) Waits_(shop, t - 20, -10);
         Way(5, "fist", false, "Playground", "Try a hero", "homeplayground", () => { toHome = true; Try(Playground.Who); });
-        came.Remove("recruit"); came.Remove("items"); came.Remove("shop");
 
         var story = At(block, 0, 540, bw, 280); places["homeplay"] = story; Flat(At(story, 0, 10, bw, 280), new Color(.45f, .16f, .02f, .34f)).Cut(36).Soft(30);
         var face = Flat(At(story, 0, 0, bw, 280), new Color(1, .55f, .18f)).Cut(36).Foot(new Color(.91f, .37f, .07f)); Flat(At(story, 16, 16, bw - 32, 248), A(Color.white, .38f)).Cut(26).Line(3); OnTap(face, () => Open("chapters"));

@@ -44,7 +44,6 @@ public partial class Hud
         HeroCard(all, "recruit", got.hero, 960 - 190, 180, 380);
         Press(all, again ? 500 : 750, 880, 420, 150, "recruitdone", Said("done"), Kind_.White, () => { pulled = null; Open("recruit"); });
         if (again) Press(all, 1000, 880, 420, 150, "recruitagain", Said("recruit.again"), Kind_.Orange, Draw_);
-        Hold("recruit");
     }
 
     // ---------------------------------------------------------------- items
