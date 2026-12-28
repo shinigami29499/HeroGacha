@@ -40,7 +40,7 @@ def sleeve(s, v, a, off=0):
     x = SLEEVE[0] + (SLEEVE[1] - SLEEVE[0]) * v; r = mix(v, .050, .054, .060, .066, .070) + off; deep = mix(v, .052, .078, .112, .146, .172) + off; up = math.cos(a)
     return Vector((s * (x + .020 * v * max(0, -up)), .022 + math.sin(a) * r * (1 - .18 * v * max(0, -up)), 1.331 + up * (r * .86 if up > 0 else deep)))
 
-HANGS = {"Front": (robe_front, (.06, .5, .94), 3), "Back": (robe_back, (.03, .265, .5, .735, .97), 3), "Cape": (cape, (.05, .275, .5, .725, .95), 1)}
+HANGS = {"Front": (robe_front, (.06, .5, .94), 3), "Back": (robe_back, (.03, .265, .5, .735, .97), 3), "Cape": (cape, (.05, .275, .5, .725, .95), 2)}
 HAIRROW = [(1.590, .146), (1.470, .152), (1.300, .182), (1.080, .232), (.870, .258), (.670, .222)]                        # height and depth of the long hair behind her
 def mane(u, v, off=0):
     """The long hair as one mantle; u from her right (0) to her left (1), v from the crown of the braid to the tips."""
@@ -64,7 +64,7 @@ def grow():
     for name, points in LOCKS.items(): chain(name, "J_Bip_C_Head", points)
     for k, u in (("R", .14), ("M", .5), ("L", .86)): chain(f"Hair_tail_{k}", "J_Bip_C_Head", [mane(u, v) for v in MANE])
     single("Halo", "J_Bip_C_Head", (0, .19, 1.640), (0, 0, .1)); single("Staff", "J_Bip_L_Hand", STAFF, STAFF_UP * .1)
-    single("Lantern", "Staff", STAFF + STAFF_UP * .77, STAFF_UP * .1)           # the head of the staff: her light leaves from here (Holy.Lantern finds it by name)
+    single("Lantern", "Staff", STAFF + STAFF_UP * .84, STAFF_UP * .1)           # the head of the staff: her light leaves from here (Holy.Lantern finds it by name)
 def single(name, parent, at, way):
     b = bones.new(name); b.head = back @ Vector(at); b.tail = back @ (Vector(at) + Vector(way)); b.parent = bones[parent]
 def chain_at(name, parent, points):
