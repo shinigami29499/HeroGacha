@@ -2,11 +2,11 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>The story of a hero, on a tab of the hero page beside the skills (owner, 28 December 2026): the card stays, the right side shows one line in the hero's words and three short parts.
+/// <summary>The story of a hero, on a tab of the hero page beside the skills (owner, 28 December 2026): the card stays, the right side shows three short parts, each with a heading.
 /// The text comes from Resources/story.txt. A hero with no story there has no tabs, so nothing unfinished reaches the player.</summary>
 public partial class Hud
 {
-    class Story { public string quote = ""; public readonly List<(string head, string text)> parts = new(); }
+    class Story { public readonly List<(string head, string text)> parts = new(); }
     Dictionary<string, Story> stories; bool inStory, storyTabs; float storyOver;          // inStory: the story tab is the chosen one; storyOver: how far the text runs past its panel
 
     Dictionary<string, Story> Stories => stories ??= ReadStories(Resources.Load<TextAsset>("story") is { } file ? file.text : "");
@@ -20,7 +20,6 @@ public partial class Hud
             if (line.StartsWith("# ")) read[line[2..]] = s = new Story();
             else if (s == null) continue;
             else if (line.StartsWith("## ")) s.parts.Add((line[3..], ""));
-            else if (line.StartsWith("> ")) s.quote = line[2..];
             else if (s.parts.Count > 0) { var (head, text) = s.parts[^1]; s.parts[^1] = (head, text == "" ? line : text + " " + line); }
         }
         return read;
@@ -42,10 +41,9 @@ public partial class Hud
     {
         const float wide = 1230, high = 866, pad = 54, inner = wide - 2 * pad;
         var r = At(all, 620, 146, wide, high); Flat(At(r, 0, 6, wide, high), new Color(.1f, .1f, .18f, .3f)).Round(16).Soft(32); Flat(At(r, 0, 0, wide, high), Color.white).Round(16);
-        float at = 40;
-        if (s.quote != "") { Line("\u201C" + s.quote + "\u201D", 40, Ink, true, 14); Flat(At(r, pad, at, 70, 6), Fire); at += 34; }
-        foreach (var (head, text) in s.parts) { Line(head, 30, new Color(.76f, .34f, .10f), true, 8); Line(text, 34, Ink, false, 26); }
-        storyOver = at - 26 - (high - 24);
+        float at = 48;
+        foreach (var (head, text) in s.parts) { Line(head, 34, new Color(.76f, .34f, .10f), true, 10); Line(text, 38, Ink, false, 44); }
+        storyOver = at - 44 - (high - 24);
 
         void Line(string text, int size, Color color, bool thick, float after)
         {
