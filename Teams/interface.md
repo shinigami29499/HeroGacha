@@ -1,48 +1,38 @@
 # Interface team
 
-Held by: Claude `orca_session_id:b41847e2-bfb5-47ca-a371-837138d42bd8`, interface team lead (Orca workspace `Orca-HG-interface-lead`, branch `claude/interface-lead-2`), since 28 December 2026, from `orca_session_id:a1780360-6a37-43d8-a487-ee2827d5f74c` (retired). No worker open. In hand: the two tasks under "Now".
+Held by: nobody. `orca_session_id:b41847e2-bfb5-47ca-a371-837138d42bd8` wrapped up on 28 December 2026 (owner: "start wraping up for claude session. delete all un use claude session"). Branch `claude/interface-lead-2`. No worker, monitor or background task of this team is left running. Unity was started for the last turn and left open, stopped, for the Celestia body turn booked after it.
 
-Less battery on the pages and the block "Stance" line (fight lead, 28 December 2026): passed with the fight's `a18197e` (unity-turn `dc121bd`, `touch "buttons and menus,teams"`, 0 WRONG), sent for 1.11. The camera draws nothing under a covering page; a still page is drawn about 30 times a second; a new movement on a page must be added to `Moving()` in `HudRest.cs`. Hero pages with moving cards stay at the full rate. Nothing measured on a phone. In the same turn an old fault of the hero page was found in a picture and mended (`d32bd06`, `Prose.cs`: a text showed another text's letters when the font sheet was made anew): look at the pictures, 0 WRONG does not show this. **Stop play (`live.sh stop`) before `refresh`**: a refresh during play fills the log with errors that are not the code's.
+## Start here (a fresh interface lead)
 
-"Keep screen on" (owner, 28 December 2026): a switch under "Screen" on Settings, default on (`1cc4bdf`, joined). Passed its Unity turn (unity-turn `c483263`, 0 WRONG) and sent to the release lead for the version after 1.11. Not tried on a phone.
+This team keeps layout, screen code and drawings. It writes no player text: every word the player reads, and `Design/WORDS.md`, belong to the UI writer (owner, 28 December 2026; branch `claude/ui-writer`). Ask the writer for every new label.
 
-## Now (28 December 2026)
+### Done
+- Out in 1.19: the story tab, natural-English texts, passive cards that share their height (`8213f8b`).
+- Handed to the release lead on 28 December 2026 (the last Unity turn, READY sent): no arrow marks anywhere (`e9772b7`), a shorter help book (`69b2168`, `6abb4a97`, `08ac8127`), the UI writer's second pass over all player texts (`89322b36`, `f88690de`), and the playground list ending in the middle of a row (`d82661e0`). Check that it is in `main`.
+- Unity results: 0 failed checks in "buttons and menus" after the last change; status, playground, text and celeste parts passed in the two runs before it (poison bar and Third Light each failed once in the first run and passed in the second; neither is this team's code).
 
-Player-facing words and `Design/WORDS.md` belong to the UI writer lead (`orca_session_id:854a1fdf-102d-42a3-98f7-6e25a376e9c9`, branch `claude/ui-writer`) since 28 December 2026 (owner). This team keeps layout, screen code and drawings, writes no player text, and asks the writer for every new label.
-
-| Task | State | Next step |
+### Waits for the owner (all drawings only, nothing built)
+| What | Drawing (`D:\AnimeArt\HeroGacha\interface\pictures\`) | My pick and the next step |
 | --- | --- | --- |
-| Shared Unity turn with the fight (lead a hero removed, drag and pinch, help book layout A, counter) | run on `unity-turn` `d0a492d`, 28 December 2026: all touch parts 599 lines, 0 WRONG; film `side,launch` recorded | fight lead passed; Shipped in 1.17 (`main` `11676ad`). Pinch is not proven without the owner's phone. |
-| Help book, layout A (owner: "A" to `help-from-pros.png`) | built and run in Unity. List rows 120 units high, not 144; list begins at 144, under the back button's area | show the owner on the phone |
-| Story tab and all player texts in natural English (owner, 28 December 2026) | shipped in 1.19 (`21a0213`) | done |
-| Better pause menu (owner, 28 December 2026, phone picture `work\ui\pause-menu-2026-12-28.jpg`: "Need better menu") | drawing `...\pictures\pause-menu-choices.png` (`interface\mock\menu.py`) sent to main; nothing built | wait for the owner's choice (my pick: A, full-height light card at the right) |
-| Playground: "Common" on a plain base model, new button area (owner, 28 December 2026) | drawing `...\pictures\playground-common-choices.png` (`interface\mock\playground2.py`) sent to main; design and fight leads answered; nothing built | wait for the owner's pick (mine: A). Then: screen here; fight writes `Playground.cs`, `PlayMoves.cs`, `Orders.cs`, `PlayCheck.cs` from my key names and groups; design makes the model; labels from the UI writer |
-| No chevrons anywhere; help without menus, fight screen, first fight, poses; class entries only class-wide (owner, 28 December 2026) | `69b2168` (joined main in `54382f0`), compiles, not yet run in Unity | Unity turn: `touch "status,buttons and menus,playground"`, look at the help pictures and the back button, then release |
-| Fire Dome and Deflect words | `762cb78` and `6752649`, joined by the fight lead | ships with the fight's rules |
+| Screens for 5:7 cards. Owner: "Also since card hsve ratio 5:7 now the ui might need lil redesign" | `card-5x7-screens.png` (`..\mock\card57.py`) | Hero page A, fight blocks as head and shoulders. Build only after the new still art is in the project (see below) |
+| Playground: "Common" on a plain base model, new button area | `playground-common-choices.png` (`..\mock\playground2.py`) | A. Also ask whether to keep Idle, Heavy hit, Shot, Drag, Burn, Poison, Lightning, Low health, Threat |
+| Pause menu. Owner: "Need better menu" (`D:\AnimeArt\HeroGacha\work\ui\pause-menu-2026-12-28.jpg`) | `pause-menu-choices.png` (`..\mock\menu.py`) | A, a full-height light card at the right |
 
-The playground drawing before this one (`playground-buttons-choices.png`) is out of date.
+`playground-buttons-choices.png` is out of date; `STATE.md` may still name it.
 
-If a help choice: `HudHelp.cs`, `help.txt`, the "Help book" part of `Design/WORDS.md`; `Hud.HelpGaps` drops the need for every skill text (`skill:`) and fails on a missing field.
+After the card pick: hero list `Row()`/`Stand()`/`Vacant()` and many heroes `Wall()`/`Tile` in `HudBook.cs` (art 340 x 476 plus the label of 110), hero page `Book()` (A: card 530 x 742, white name plate 530 x 124 under it), fight faces in `HudRow.cs` (122 x 172, already near 5:7), team cards `HudTeam.cs`, cuts in `Tools/cards.py` (`PORTRAIT` 668 x 1156 becomes about 668 x 936; new face and eye places). Each new card takes its hero's old `moving.bytes` and `moving.png` out in the same change; new loops are 720 x 1008 (`FilmW`, `FilmH` in `HudFilm.cs`), card videos are on hold (design lead).
 
-## Handoff to the next lead (28 December 2026)
+After the playground pick: get labels from the UI writer; send the fight lead the key names, order and group heads (it writes `Playground.cs`, `PlayMoves.cs`, `Orders.cs`, `PlayCheck.cs`; the screen `HudPlay.cs` is ours); the design lead makes the plain grey base model, which must be a `Hero` in code. The fight lead: Knockdown, Down, Get up, Launch, Slam and Defeated are the same on every hero; Celestia has her own Walk, Light hit, Push back and Stun and never runs; Lin has her own Light hit; "Common" plays the base versions and a hero lists a move only where theirs differs.
 
-Why: this lead's history passed about 150k tokens (`WORKING.md`, "Leads: how long they live", c). The main session starts the fresh lead. Work on branch `claude/interface-lead`. Sessions: main `7f390958-ba90-45a5-b8f7-7ea4dad754b5`, release lead `9143f8c0-7c8d-4fc0-89bd-8d21444bfaae` (since 28 December; `fed68bfb` retired), fight lead `89cba57f-d86f-4a27-baac-6b48d1243251` (branch `claude/fight-lead-2`; `005b64a7` retired) (all `orca_session_id:`).
+Small fault left: with a skill row open in the playground the list can end well above the foot (it is cut at the last row that fits half), leaving an empty band.
 
-Open points:
+### How to work
+- Outside Unity: `bash Tools/compile.sh`, `D:/AnimeArt/env/Scripts/python.exe Tools/comments.py`, `bash Tools/sim/run.sh build`.
+- Unity turn, booked with the release lead: take `D:/AnimeArt/HeroGacha/work/heavy.lock` with `who.txt`; in `E:/Project/HeroGacha` `git checkout -B unity-turn main`, merge your branch; start Unity and wait until `bash Tools/live.sh state` answers before any other command; `live.sh stop` before `refresh`; `live.sh touch "buttons and menus"` (more parts: `status`, `playground`, `text`, `celeste`, `lin`, `teams`); wait for `touch: end of` in `Logs/demo/log.txt`; count `WRONG` there and `Exception|error CS` in `Logs/editor.log`; look at the pictures. Then `stop`, `git checkout main`, remove your own lock, send the release lead READY with the commit and patch note lines. Never commit or throw away what lies uncommitted in the main folder.
+- Many touch places "WRONG" at once (such as `tab 187 x 120`) means the Unity window is too narrow (it was snapped to half the screen on 28 December): make it wide and run again.
+- A new thing needs a help entry (ask the writer). Saved settings live in `Saved.cs`. A new movement on a page goes into `Moving()` in `HudRest.cs`. A place to touch is at least 144 canvas units; pages are 1080 units high.
 
-- `3710598` (help lines for the two-finger zoom, and "6 in round 1") shipped in 1.14: both entries looked right in Unity, `touch "buttons and menus"` 0 WRONG (release lead, 28 December 2026).
-- Sound settings (owner: "Add settings . Allow sound setting, fps or hz change"): the game has no sound; waiting for the owner's answer. Do not build.
-- Nothing is measured on a phone. 90 and 120 frames and "Keep screen on" are untried there.
-- The closed worker chat's folder `HG-interface-help-status` is kept; nothing in it is still needed.
-
-How this team works:
-
-- Write the core work yourself. A worker is a temporary subagent (Agent tool, `isolation: "worktree"`, sonnet, high) that makes its own branch `claude/<task>`; its brief names goal, context, files, log and "done". Read its diff and its verdicts: a worker once passed a misleading line.
-- Outside Unity: `bash Tools/compile.sh`, `D:/AnimeArt/env/Scripts/python.exe Tools/comments.py`, `bash Tools/sim/run.sh build`. The help book cannot be walked there.
-- Unity turn: booked with the release lead. Take `D:/AnimeArt/HeroGacha/work/heavy.lock` (with `who.txt`). In `E:/Project/HeroGacha`: `git checkout -B unity-turn main`, `git merge --no-ff <commit>`, `bash Tools/live.sh stop` first, delete `Logs/live-errors.txt` and `Logs/demo/log.txt`, then `refresh`, `build`, `touch "buttons and menus"` (more parts: `teams`, `playground`). Wait for `touch: end of` in `Logs/demo/log.txt`; count `WRONG` there and `Exception` in `Logs/editor.log` after the line noted before. Look at the pictures. Then `stop`, `git checkout main`, remove your own lock, leave Unity open. Send `merge_ready` with the unity-turn commit and patch note lines (the release lead writes `notes.txt`).
-- A new thing needs a help entry (`help.txt`, `Design/WORDS.md`). Saved settings live in `Saved.cs`. A new movement on a page goes into `Moving()` in `HudRest.cs`. A place to touch is at least 144 canvas units; pages are 1080 units high, and a size taken from the canvas before it has one is wrong (the playground panel once shrank that way).
-
-The sections below the open task table are history.
+The sections below are history.
 
 ## Open tasks and who holds them
 

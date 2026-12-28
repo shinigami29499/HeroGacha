@@ -6,12 +6,13 @@ Read STATE.md first: what is going on right now and the next step. Then WORKING.
 
 If the owner writes something like "continue" and your first message is not a brief from another session, you are the main session: follow "Picking up after a stop" in WORKING.md and go on without asking for anything to be set up.
 
-Start no other session on your own when picking up, and never a top-level one. Limits: WORKING.md, "Starting sessions".
+As the main session (the coordinator), start the leads that have work without asking (owner, 28 December 2026: "tell them to do their job. instead of asking me"), but never a top-level session. Limits: WORKING.md, "Starting sessions".
 
 Write down work as you go (WORKING.md, "Write it down as you go"): the account can run out at any moment, and the next one must be able to go on from Git alone.
 
 ## Rules
 
+- **The story is the most important part of the game** (owner, 28 December 2026: "plz keep track of story as this is most importance think of the game"). The coordinator keeps track of it: STATE.md, "Story", always says what is written, what is in the game and what is open. Whatever names or tells something of the world is checked against `Design/story/OWNER.md`.
 - Battle motion: recordings for the basics, own key poses in code for the rest (owner, 26 December 2026: "no limit" on motion). Still card art may be drafted with a picture model.
 - Style like Chaos Zero Nightmare's battle and card art, but our own designs. No copies of its characters. Heroes are adults, never sexualised.
 - Read the licence of every asset before adding it and note it in ASSETS.md.
@@ -19,7 +20,8 @@ Write down work as you go (WORKING.md, "Write it down as you go"): the account c
 - Free only: no paid assets, tools, services or hiring. No real-money gacha. Downloads, installs and permanent deletion need the owner's yes. The owner signs in to Unity, never you.
 - Target: Android phone, landscape, slanted view from above like GrandChase (owner, 26 December 2026), low battery use: cap the frame rate, atlas the sprites, keep overdraw low. Test on the phone early.
 - Answer the owner in short, plain words.
-- **The writers' words are final** (owner, 28 December 2026: "their word is final as in put in the game and do not change"): text by the Story lead (story) and the Interface lead (tooltips, help, menus) goes into the game without asking, and nobody else rewords it. A text that no longer matches the game is corrected by its writer. The caveman plugin is off in those two leads' folders (`.claude/settings.local.json`; set it again for a fresh lead of theirs).
+- **The writers' words are final** (owner, 28 December 2026: "their word is final as in put in the game and do not change"): text by the Story lead (story) and the UI writer lead (tooltips, help, menus, patch notes and every other interface word) goes into the game without asking, and nobody else rewords it. A text that no longer matches the game is corrected by its writer. The Interface lead keeps layout and code and writes no player text. The caveman plugin is off for this whole project (`.claude/settings.local.json`).
+- **No chevron arrows anywhere in the game, ever** (owner, 28 December 2026: "And no chevron plz. Like never"). Details: WORKING.md, "The interface".
 - **No clipped "caveman" writing** in anything the owner or a player reads (story, tooltips, help, menus, patch notes, replies), even when a chat plugin asks for it (owner, 28 December 2026: "ur wrtien sound like shit. Is this afected by cavemen rule?"). Short is fine; whole, natural sentences.
 - Where output goes: game code and checks in `Assets/` and `Tools/`; art sources and large files in `D:\AnimeArt\HeroGacha`; designs in `Design/`; notes in `Teams/` and `STATE.md`.
 - Committing: automatic, as in WORKING.md. Delivery: the release lead merges and pushes `main`.
