@@ -62,6 +62,8 @@ The owner is away, wants the whole game far better (speed, gameplay, mechanics, 
 
 **Celestia's own body** (owner, 29 December: "why is celes model still haven t go in yet?"). It lies finished in `Assets/Celeste/Hero.fbx` and is off behind `Celeste.OwnBody` since the owner turned it down (the staff left her hand); the repair had been given to nobody. Now: fight lead (staff stays in the closed hand in every move, calm sleeves, a check for it, film), design lead (grip of the hand, match with the new card). On in 1.25 if the film is good, else 1.26. Until then she wears Lin's body in white and gold.
 
+**Effects to learn from** (owner, 29 December: "found some good vfx that we can copy"): four browser demos by Vefects on itch.io (stylized-vfx, item-pickup-vfx, level-up-vfx, smoke-bombs-vfx, each "-unity-demo"). They are demos of paid packs (about 10 to 30 dollars), without files and without a stated licence. So: study the look and build our own, take nothing out, buy nothing. VFX lead, after the 1.25 turn: slashes for Lielle and Lin, smoke with a drawn edge, level up on the hero page, light by rarity for rewards and recruiting.
+
 ## Next step
 
 The owner, 28 December: "tell them to do their job. instead of asking me. u r the coordinator". Rules 3.0: open jobs go to their leads at once and open picks are taken ([WORKING.md](WORKING.md), "Main session").
