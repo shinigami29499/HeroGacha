@@ -99,7 +99,7 @@ public class Tap : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPoint
     void Leave() { id = int.MinValue; if (told) hold(null); told = false; }
     void OnApplicationFocus(bool on) { if (!on && id != int.MinValue) Leave(); }
     public void OnPointerClick(PointerEventData e) { if (late) Do(); }
-    void Do() { if (act == null) return; Sound.Play(Tones.Kind.Button); act(); }
+    void Do() { if (act == null) return; Sound.Play(Cue.Press); act(); }
     void OnDisable() { held = 0; transform.localScale = Vector3.one; if (id != int.MinValue) Leave(); }
     void Update() { if (id != int.MinValue && !told && (since += Mathf.Min(Time.unscaledDeltaTime, .05f)) >= Hint.Hold) { told = true; hold(from); } if (held <= 0) return; held = Mathf.Max(0, held - Time.unscaledDeltaTime * 6); transform.localScale = Vector3.one * (1 - .08f * held); }
 }

@@ -71,7 +71,7 @@ public partial class Hero
     {
         if (pierce < 0) return false; if (Stunned || !pierced || !pierced.Alive) { pierce = -1; Safe = false; return false; }
         if (dt <= 0) return true; float was = pierce; pierce += dt; Safe = true; var mid = Flat(pierced.transform.position);
-        if (was < PierceCoil) { Face(mid - Flat(transform.position)); if (pierce >= PierceCoil) { Fx.Shade(this, Tone, pierceRun + PierceRound, .27f, true, .7f, .3f, 0, .04f); Ghosts.Leave(this, 5, pierceWide, pierceRun + PierceRound); } Tick(Vector3.zero); return true; }
+        if (was < PierceCoil) { Face(mid - Flat(transform.position)); if (pierce >= PierceCoil) { Sound.Play(Cue.LielleDash); Fx.Shade(this, Tone, pierceRun + PierceRound, .27f, true, .7f, .3f, 0, .04f); Ghosts.Leave(this, 5, pierceWide, pierceRun + PierceRound); } Tick(Vector3.zero); return true; }
         float t = pierce - PierceCoil, there = Mathf.Clamp01(t / pierceRun), round = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(pierceRun * .7f, pierceRun + PierceRound, t)), a = pierceFrom + pierceTurn * round;
         var to = mid + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * Mathf.Lerp(pierceWide, Back_, there); to.x = Mathf.Clamp(to.x, -Edge + .1f, Edge - .1f); to.z = Mathf.Clamp(to.z, Front_ + .05f, Back - .05f); var go = Flat(to - transform.position) / dt;
         if (round < .5f) Head(go); else Face(mid - to); Play("run", .04f); Tick(go); if (t < pierceRun + PierceRound) return true;

@@ -29,7 +29,7 @@ public partial class Hud
         Word(At(all, 580, 800, 400, 50), Said("raise.cost"), 32, Lead, thick: true, dark: false);
         Price(580, Reward.Of.Coins, coins); Price(940, Reward.Of.Books, books);
         bool can = Progress.Coins >= coins && Progress.Books >= books;
-        Orange(all, 1880 - MainW, 836, true, "raisedo", Said("raise.button"), () => { if (Progress.Raise(job)) Open("raise"); }, can: can);
+        Orange(all, 1880 - MainW, 836, true, "raisedo", Said("raise.button"), () => { if (Progress.Raise(job)) { Sound.Play(Cue.LevelUp); Open("raise"); } }, can: can);
         if (!can) Word(At(all, 580, 970, 760, 50), Said(Progress.Coins < coins ? "raise.coins" : "raise.books"), 32, new Color(.78f, .16f, .12f), thick: true, dark: false);
 
         void Line(float y, float high, string name, string was, string will, float size)
