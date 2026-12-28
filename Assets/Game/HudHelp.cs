@@ -34,7 +34,7 @@ public partial class Hud
     const float TreeTop = 144;          // the list begins under the back button's area of a touch, which reaches to 144
     bool HelpWay => HelpBook.Count > 0;
 
-    RectTransform help, helpBack, helpBody; CanvasGroup helpFade; ScrollRect rail; GameObject railUp, railDown; (Vector2, float) helpBuilt; string helpFrom = "pause";
+    RectTransform help, helpBack, helpBody; CanvasGroup helpFade; ScrollRect rail; (Vector2, float) helpBuilt; string helpFrom = "pause";
     readonly List<string> helpSpill = new(); readonly List<string> helpWords = new();          // of the shown card: what had no room, the explained words
     /// <summary>One colour for each category, so that a player knows where he is.</summary>
     static readonly Color[] HelpColors = { new(1, .50f, .13f), new(.18f, .50f, .77f), new(.75f, .33f, .10f), new(.20f, .55f, .35f), new(.16f, .55f, .60f), new(.48f, .24f, .75f), new(.71f, .20f, .17f), new(.62f, .45f, .08f), new(.33f, .38f, .52f), new(.12f, .50f, .46f), new(.60f, .24f, .48f), new(.36f, .45f, .12f), new(.24f, .29f, .66f) };
@@ -157,8 +157,8 @@ public partial class Hud
         {
             int c = i; var one_ = HelpBook[i]; bool open = i == helpAt && !helpFolded;
             var r = TreeItem(list, row++, 0, false, "chapter" + i, () => { if (c != helpAt) HelpGo(c, 0, 0, false); else { helpFolded = !helpFolded; HelpGo(c, helpEntry, helpPart, false); } });
-            HelpBadge(r, 14, 26, 60, one_.cards[0].sign, HelpColor(i)); Word(At(r, 86, 0, TreeWide - 150, TreeRow - 8), one_.title, 30, Ink, thick: true, dark: false);
-            Word(At(r, TreeWide - 100, 0, 40, TreeRow - 8), one_.cards.Count.ToString(), 24, Lead, TextAnchor.MiddleRight, dark: false); Chevron(r, TreeWide - 30, (TreeRow - 8) / 2, open, Lead);
+            HelpBadge(r, 14, 26, 60, one_.cards[0].sign, HelpColor(i)); Word(At(r, 86, 0, TreeWide - 120, TreeRow - 8), one_.title, 30, Ink, thick: true, dark: false);
+            Word(At(r, TreeWide - 70, 0, 40, TreeRow - 8), one_.cards.Count.ToString(), 24, Lead, TextAnchor.MiddleRight, dark: false);
             if (!open) continue;
             for (int k = 0; k < one_.cards.Count; k++)
             {
@@ -168,7 +168,6 @@ public partial class Hud
                 Word(At(item, 30, 0, TreeWide - 70, TreeRow - 8), one_.cards[k].title, 30, picked ? Color.white : Ink, thick: true, dark: false);
             }
         }
-        railUp = More(on, 190, TreeTop - 36, 1); railDown = More(on, 190, TreeTop + view_ + 4, -1); Railing();          // above and below the list, over no row
     }
 
     /// <summary>One row of the list: its plate, the whole row a button. Returns the plate.</summary>
@@ -177,25 +176,6 @@ public partial class Hud
         var r = At(list, 0, row * TreeRow, TreeWide, TreeRow); places[place] = r; var plate = At(r, indent, 4, TreeWide - indent, TreeRow - 8);
         Flat(plate, picked ? Ink : Color.white).Round(12); if (!picked) Flat(At(plate, 0, 0, TreeWide - indent, TreeRow - 8), Hair).Round(12).Line(1.5f);
         var tap = Flat(At(r, indent, 0, TreeWide - indent, TreeRow), Clear); OnTap(tap, act); tap.GetComponent<Tap>().late = true; return plate;
-    }
-
-    /// <summary>A small arrow head, pointing down (open) or right.</summary>
-    void Chevron(RectTransform on, float x, float y, bool open, Color c)
-    {
-        var r = At(on, x, y, 0, 0);
-        foreach (int side in new[] { -1, 1 }) { var bar = Box(r, Mid, open ? side * 5 : 0, open ? 0 : side * 5, 16, 4); bar.localRotation = Quaternion.Euler(0, 0, open ? side * 45 : -side * 45); Flat(bar, c).Round(2); }
-    }
-
-    /// <summary>The sign that the list goes on: a small dark plate with an arrow head, up (1) or down (-1). A finger goes through it.</summary>
-    GameObject More(RectTransform on, float x, float y, int way)
-    {
-        var r = At(on, x, y, 100, 34); Flat(r, A(Ink, .9f)).Capsule(17); foreach (int side in new[] { -1, 1 }) { var bar = Box(r, Mid, side * 8, 0, 22, 6); bar.localRotation = Quaternion.Euler(0, 0, -side * way * 35); Flat(bar, Color.white).Round(3); }
-        return r.gameObject;
-    }
-
-    void Railing()
-    {
-        if (!rail) return; float y = rail.content.anchoredPosition.y; railUp.SetActive(y > 2); railDown.SetActive(y < rail.content.sizeDelta.y - HelpHigh + 20);
     }
 
     // ---------------------------------------------------------------- the card
@@ -244,7 +224,7 @@ public partial class Hud
         {
             int n = shown[i]; var part = n > 0 ? card.parts[n - 1] : card.main; var r = At(on, CardLeft + i * (w + 20), y, w, SmallHigh); places["part" + n] = r;
             Flat(r, Color.white).Round(14); Flat(At(r, 0, 0, w, SmallHigh), Hair).Round(14).Line(1.5f);
-            Word(At(r, 22, 14, w - 60, 44), n > 0 ? part.title : card.title, 30, Ink, thick: true, dark: false); Chevron(r, w - 26, 36, false, Lead);
+            Word(At(r, 22, 14, w - 40, 44), n > 0 ? part.title : card.title, 30, Ink, thick: true, dark: false);
             var say = HelpLay(n > 0 ? part.line : part.effect.Count > 0 ? part.effect[0].text : "", part.job, w - 40, 23, false); HelpDraw(r, say, 22, 68); if (68 + say.high > SmallHigh) helpSpill.Add($"small card {part.title}: too high");
             OnTap(Flat(At(r, 0, 0, w, SmallHigh), Clear), () => HelpGo(helpAt, helpEntry, n, false));
         }
@@ -260,11 +240,11 @@ public partial class Hud
         {
             var e = Glossary.Of(mark); if (e == null || string.Equals(e.name, card.title, StringComparison.OrdinalIgnoreCase)) continue;
             var color = OnPaper(e.color); var r = At(long_, 0, y, TermWide, SmallHigh); var plate = Flat(At(r, 0, 0, TermWide, SmallHigh), Color.white).Round(12); Flat(At(r, 12, 0, TermWide - 24, 5), color);
-            Word(At(r, 26, 16, TermWide - 80, 42), e.name, 30, color, thick: true, dark: false);
+            var name = Word(At(r, 26, 16, TermWide - 52, 42), e.name, 30, color, thick: true, dark: false);
             var say = HelpLay(e.text, job, TermWide - 52, 25, false); HelpDraw(r, say, 26, 64); float h = Mathf.Max(SmallHigh, 64 + say.high + 18);
             r.sizeDelta = plate.rectTransform.sizeDelta = new Vector2(TermWide, h);
             var (c, k) = HelpFind(e.name);
-            if (k >= 0) { Chevron(r, TermWide - 28, 36, false, Lead); places["term" + shown] = r; var tap = Flat(At(r, 0, 0, TermWide, h), Clear); OnTap(tap, () => HelpGo(c, k, 0, false)); tap.GetComponent<Tap>().late = true; }
+            if (k >= 0) { Flat(At(r, 26, 54, Mathf.Min(TermWide - 52, Wide(e.name, 30)), 3), color); places["term" + shown] = r; var tap = Flat(At(r, 0, 0, TermWide, h), Clear); OnTap(tap, () => HelpGo(c, k, 0, false)); tap.GetComponent<Tap>().late = true; }
             y += h + 14; shown++;
         }
         long_.sizeDelta = new Vector2(TermWide, Mathf.Max(HelpHigh + 8, y + 8));
@@ -313,7 +293,7 @@ public partial class Hud
     void Helping()
     {
         if (help && !help.gameObject.activeSelf && (helpAt, helpEntry, helpPart, helpFolded) != (0, 0, 0, false)) { rail = null; helpAt = 0; helpFolded = false; HelpGo(0, 0, 0, true); }
-        Railing(); if (helpFade && helpFade.alpha < 1) helpFade.alpha = Mathf.MoveTowards(helpFade.alpha, 1, Tick * 5);
+        if (helpFade && helpFade.alpha < 1) helpFade.alpha = Mathf.MoveTowards(helpFade.alpha, 1, Tick * 5);
     }
 
     // ---------------------------------------------------------------- the file
