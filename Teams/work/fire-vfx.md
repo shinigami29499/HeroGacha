@@ -2,7 +2,7 @@
 
 - **Task:** the owner, 27 December 2026: "I want all fire vfx better. can u cook sth like this https://www.youtube.com/shorts/T1U6ZH0RpDk like that just an example of my detail for vfx. not that I want to change our current skill". Now: Lin's fire: the arcs of her blows (joined), then the ball round the kicking foot and the flames on fists and feet (brief `D:/AnimeArt/HeroGacha/work/briefs/fight-fire-arcs.md`)
 - **Held by:** worker "fire arcs" of the Fight team, branch `claude/fire-arcs`, since 28 December 2026, from the fire-vfx worker of 27 December
-- **Status:** arcs joined into `claude/fight-lead` and seen in Unity; kick, fist and foot fire ready for the lead, since 28 December 2026, not seen in Unity
+- **Status:** arcs, kick, fist and foot fire seen in Unity and passed to release 1.4; burning enemies and the rear fist ready for the lead, since 28 December 2026, not seen in Unity
 - **Plan:**
   1. [x] Log
   2. [x] Picture of today's arcs (`Tools/look`, left half)
@@ -22,6 +22,16 @@
 - **Decided by the worker:** the wide counter punch also winds round the forearm instead of the ball; without stacks no ball and no winding (before, the ball showed without stacks too); Lin's flames in her skills are threads too, as they sit on the same fists and feet.
 - **To look at in Unity:** attack 1 and 2 with stacks, both facings: the leg stays visible, the arc takes over at the hit; rear fist at guard, its tongues beside her head; flying dive and dash (the thread along the way is drawn long); skills with full fire; 0 stacks.
 - **Pictures:** `D:\AnimeArt\HeroGacha\work\fire-vfx\arcs-wind-*` (old left, new right; west and few stacks: new only). The dark figure is a stand-in.
+
+## Third step: burning enemies, the rear fist (28 December)
+
+- **Result:** new `Alight.cs`, `Fx.Ablaze` calls it for red fire: tongues at thigh, shin, hip, forearm and shoulders on the outline, one or two threads winding up from level 2 and 4, small sparks. Stacks alone: two small tongues. Level 1: four places, level 2 to 3: five, level 4 on: six; taller up to level 6. The cold fire of enemies on heroes keeps the old drops. `Threads.Room` keeps fire off a face.
+- **Rear fist:** `Flames.Lick`: near the face the tongues start at its edge and go up and back, or away from it where that would cross it; the thread along the way ends before the face (it was the line across her nose, left by the fist coming back from a punch).
+- **Cost of one burning enemy:** before, 3 to 7 drops at a time, each 495 corners and a draw of its own (about 1650 to 3300 corners), and a particle every 0.15 s. Now at most 208 corners, no draw of its own (all enemies lie in the one mesh of `Threads`), no particle.
+- **Checked:** compiles, comments clean, `Tools/sim` builds, `Tools/look` without WRONG. Brightness from one picture to the next: burn 0.03 % at game distance, 0.13 % close; Lin's film 0.14 % and 1.8 %. Everything moves with `Time.time`, so it stands still while `Fx.Paused` (HitCheck).
+- **Read by the worker:** "1 to 6 stacks" as the burn level on the badge (5 stacks make one level).
+- **To look at in Unity:** an enemy at level 1 and at 6, many burning at once, a lying and a giant enemy; her guard from both sides.
+- **Pictures:** `D:\AnimeArt\HeroGacha\work\fire-vfx\burn-*` and `guard-*` (stand-ins).
 
 Limits: skills, times, sizes, hit areas and behaviour stay. The design stays our own, the reference only shows the level of detail. Heroes, bars and numbers stay readable. Phone: little overdraw, no flashing (at most 8 % brightness from one picture to the next). Free only, no downloads.
 

@@ -99,13 +99,17 @@ public class Flames : MonoBehaviour
     {
         if (!Threads.Wake()) return;
         var near = FollowCam.Near; var at = l.bone.position + (l.bone.position - l.joint.position).normalized * l.reach; float h = l.heat, size = Over(l), time = Time.time;
-        // Away from the head as it is seen; close to the face the tongues are lower.
-        var off = at - (head ? head.position + Vector3.up * .10f : at + Vector3.up); off -= near * Vector3.Dot(off, near); float close = Mathf.InverseLerp(.50f, .22f, off.magnitude);
-        var lean = Vector3.up * (.9f - .5f * close) + off.normalized * (.55f + .6f * close); if (l.bone == striker || l.joint == striker) lean -= transform.forward * .7f; lean = lean.normalized;
+        // Away from the head as it is seen; close to the face the tongues are lower, go up and back, and never cross it.
+        float tallness = transform.lossyScale.y, keep = .17f * tallness; var face = head ? head.position + (Vector3.up * .08f + transform.forward * .04f) * tallness : at + Vector3.up * 9;
+        var off = at - face; off -= near * Vector3.Dot(off, near); float close = Mathf.InverseLerp(.50f, .22f, off.magnitude);
+        var lean = Vector3.up * (.9f - .4f * close) + off.normalized * (.55f + .6f * close); lean -= transform.forward * (l.bone == striker || l.joint == striker ? .7f : .6f * close); lean = lean.normalized;
+        // A fist in front of the face: its fire starts at the edge of the face. Where up and back would lead over it, straight away from it.
+        var out_ = off.sqrMagnitude > 1e-6f ? off.normalized : Vector3.up; var from = off.magnitude < keep ? at + out_ * (keep - off.magnitude) : at;
+        if (Threads.Room(from, lean, face, keep) < .25f * size) lean = (out_ + Vector3.up * .8f).normalized;
         var aside = Vector3.Cross(lean, near).normalized;
 
-        // Along the way it has come, short; drawn long in a dive it stays longer, but thin.
-        float most = Mathf.Lerp((.14f + .22f * h) * size, .9f, l.pull), run = 0; int used = 1; for (; used < way.Count; used++) { run += (way[used] - way[used - 1]).magnitude; if (run >= most) break; }
+        // Along the way it has come, short; drawn long in a dive it stays longer, but thin. It ends before the face: a fist that comes back to the guard leaves no line across it.
+        float most = Mathf.Lerp((.14f + .22f * h) * size, .9f, l.pull), run = 0; int used = 1; for (; used < way.Count; used++) { var step_ = way[used] - way[used - 1]; float free = Threads.Room(way[used - 1], step_.normalized, face, keep); if (free < step_.magnitude) { run += free; most = Mathf.Min(most, run); break; } run += step_.magnitude; if (run >= most) break; }
         float all = Mathf.Min(run, most);
         if (all > .06f)
         {
@@ -123,7 +127,7 @@ public class Flames : MonoBehaviour
         for (int i = 0; i < tongues; i++)
         {
             float go = time * (2.3f + .35f * i) + l.own + i * .37f, f = go - Mathf.Floor(go), place = Mathf.Sin((Mathf.Floor(go) % 89) * 12.9898f + l.own + i * 4.1f), swell = Mathf.Min(1, f * 4) * (1 - .45f * f);
-            float tall = (.06f + .11f * h) * size * swell * (1 - .35f * close); var p = at + aside * (.055f * size * place) + lean * (.015f + .07f * f * f * size);
+            float tall = (.06f + .11f * h) * size * swell * (1 - .35f * close); var p = from + aside * (.055f * size * place) + lean * (.015f + .07f * f * f * size); tall = Mathf.Min(tall, Threads.Room(p, lean, face, keep)); if (tall < .02f) continue;
             for (int k = 0; k < 6; k++)
             {
                 float s = k / 5f; Blaze.P[k] = p + lean * (tall * s) + aside * (tall * (.30f * place * s * s + .16f * s * Mathf.Sin(s * 5 - time * 11 + i * 2 + l.own)));

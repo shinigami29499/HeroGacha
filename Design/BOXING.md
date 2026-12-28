@@ -1,6 +1,6 @@
 # Lin's fighting posture
 
-The owner, 28 December 2026: "Lin posture in some move is bad. Plz go study some boxing motion then apply". Studied on 28 December 2026 against the poses of `claude/fight-lead` `ed83a10` (`Poses.cs` and `PosesSkills.cs` are the same on this branch). No game code changed yet.
+The owner, 28 December 2026: "Lin posture in some move is bad. Plz go study some boxing motion then apply". Studied on 28 December 2026 against the poses of `claude/fight-lead` `ed83a10` (`Poses.cs` and `PosesSkills.cs` are the same on this branch). The faults below are those of that commit. Mended since, in `PosesSkills.cs` only: see the column "Fixed" and "For the fight team".
 
 The sources were read as search summaries, not as full pages, and no video was watched. "(judgement)" marks a rule no source confirmed.
 
@@ -47,27 +47,27 @@ Each can be checked on a picture or a key pose. "Hand at the chin" means: the fi
 
 | Move | Judged from | What is wrong, against which rule | Fixed |
 | --- | --- | --- | --- |
-| Standing guard | film, stick | Close to the picture. Less deep, head less forward than it; rear fist in front of nose and mouth (guard note above) | Partly (posture pass in 1.4) |
-| Walk, footwork | code only | The order of the steps does not follow the direction: going back the front foot can move first (F1) | No |
+| Standing guard | film, stick | Close to the picture. Less deep, head less forward than it; rear fist in front of nose and mouth (guard note above) | Yes (`Boxer`) |
+| Walk, footwork | code only | The order of the steps does not follow the direction: going back the front foot can move first (F1) | No, fight team |
 | Run | film, 3 of 8 directions | None found: guard held, head low. Legs run and are no boxing step, which is the owner's wish | Yes (1.4) |
-| Dash to a target (crouch, low run, braking step) | film, stick | Both hands drop to hip height and trail behind, right before she strikes (G2) | No |
-| Attack 1, blow 1: front hook | film, stick | Arm straight (H1); front hand first drawn back behind the hip (P4); rear hand flung back and low (P2); very wide lunge | No |
-| Attack 1, blow 2: back hook | film, stick | Rear fist wound far back with high elbow (P4); arm almost straight at the hit (H1); front hand thrown behind (P2); very wide, rear knee nearly straight (G4) | No |
-| Attack 1, blow 3: middle kick | film, stick | Both hands leave the face (K2); chest about 56 degrees back (K3); standing foot turned only part way (K1); hands already low in the chamber (G2) | No |
-| Attack 2, blow 1: jab (recording) | film, recording | Goes under the chest; rear fist at chest height, not at the chin (P2); hand comes home low (P3) | No |
-| Attack 2, blow 2: liver shot | film, stick | Rear hand first drops to the hip (P4, G2); arm nearly straight at the hit (B1) | No |
-| Attack 2, blow 3: roundhouse (recording) | film, recording | No hand at the face: one arm stretched at the enemy, one at the waist (K2); chest far back (K3). Legs are fine | No |
-| Counter after a block (wide punch) | film, stick | The same pose as Attack 1 blow 2, the same faults. A wide swing fits its crescent; the lost front hand does not (P2) | No |
-| Counter after an evade | film, stick | Starts with the front hand at the hip (P4); ends high and long, not bent under the ribs as described (B1); rear leg nearly straight (G4) | No |
-| Counters, chin | code only | The chin tuck holds only for plain blows (`strike.basic` in `Fighter.cs`); both counters lift the head (G1) | No |
-| Flying knee | film, stick | Hands open in the wind up; both arms swung down behind at the hit, face bare (N1) | No |
+| Dash to a target (crouch, low run, braking step) | film, stick | Both hands drop to hip height and trail behind, right before she strikes (G2) | No, fight team |
+| Attack 1, blow 1: front hook | film, stick | Arm straight (H1); front hand first drawn back behind the hip (P4); rear hand flung back and low (P2); very wide lunge | Pose `linhook`, not wired |
+| Attack 1, blow 2: back hook | film, stick | Rear fist wound far back with high elbow (P4); arm almost straight at the hit (H1); front hand thrown behind (P2); very wide, rear knee nearly straight (G4) | Pose `backhook`, not wired |
+| Attack 1, blow 3: middle kick | film, stick | Both hands leave the face (K2); chest about 56 degrees back (K3); standing foot turned only part way (K1); hands already low in the chamber (G2) | Pose `linkick`, not wired |
+| Attack 2, blow 1: jab (recording) | film, recording | Goes under the chest; rear fist at chest height, not at the chin (P2); hand comes home low (P3) | Pose `leadjab`, not wired |
+| Attack 2, blow 2: liver shot | film, stick | Rear hand first drops to the hip (P4, G2); arm nearly straight at the hit (B1) | Yes (`liver`) |
+| Attack 2, blow 3: roundhouse (recording) | film, recording | No hand at the face: one arm stretched at the enemy, one at the waist (K2); chest far back (K3). Legs are fine | Pose `linround`, not wired |
+| Counter after a block (wide punch) | film, stick | The same pose as Attack 1 blow 2, the same faults. A wide swing fits its crescent; the lost front hand does not (P2) | Front hand only (`coverfist`): the wide swing stays |
+| Counter after an evade | film, stick | Starts with the front hand at the hip (P4); ends high and long, not bent under the ribs as described (B1); rear leg nearly straight (G4) | Yes (`evadeblow`) |
+| Counters, chin | code only | The chin tuck holds only for plain blows (`strike.basic` in `Fighter.cs`); both counters lift the head (G1) | No, fight team |
+| Flying knee | film, stick | Hands open in the wind up; both arms swung down behind at the hit, face bare (N1) | Pose `linknee`, not wired |
 | Block | film, stick | Nothing found: both fists at the face, elbows close (D1) | Nothing to fix |
-| Evade, side step and slip | film, stick | Hands open and fall to the waist, arms spread in the slip (D2, G2) | No |
+| Evade, side step and slip | film, stick | Hands open and fall to the waist, arms spread in the slip (D2, G2) | No, fight team |
 | Dome stance | stick, part of film | Rear arm trails low. It is the owner's own reference motion, so it stays | Nothing to fix |
 | Ultimate, Dragon Flame | stick only | A ground slam, not boxing; no guard rule applies | Nothing to fix |
-| Light and heavy hit | film (heavy), stick | Arms hang at once, also for a light hit (G2, judgement: a lone warrior keeps her hands up) | No |
+| Light and heavy hit | film (heavy), stick | Arms hang at once, also for a light hit (G2, judgement: a lone warrior keeps her hands up) | No, fight team |
 | Dizzy, pushed, lying | film (lying), stick | Loose arms fit someone who cannot act | Nothing to fix |
-| Getting up | film, stick | Hand posted and front hand forward are fine (S1); in the middle both hands are low and open | No |
+| Getting up | film, stick | Hand posted and front hand forward are fine (S1); in the middle both hands are low and open | No, fight team |
 
 Victory is not in the order's list and was not judged.
 
@@ -97,7 +97,7 @@ Every changed blow keeps its striking limb, times and damage, and must still rea
 | Recording | Seen as | Verdict |
 | --- | --- | --- |
 | Lead Jab (cut `jab`) | Attack 2, blow 1 | Replace with our pose: the low target is the movement itself |
-| Roundhouse Kick (cut `roundhouse`) | Attack 2, blow 3 | Correct arms and chest on top, keep the legs. It needs a way in `Fighter.cs`; if that is too dear, replace with our own front-leg kick |
+| Roundhouse Kick (cut `roundhouse`) | Attack 2, blow 3 | Replace with our own front-leg middle kick (`linround`), as with the jab (design lead). No new way to lay arms over a recording is needed |
 | Lin Fast Run | run | Keep: our pose already holds the upper body |
 
 The other recordings are hidden under key poses or were not seen.
@@ -105,10 +105,6 @@ The other recordings are hidden under key poses or were not seen.
 ## Liver shot, a note
 
 From her stance the rear hand lands on the enemy's left side; the liver is on the right. It reads as a deep body hook with the back hand, which is what the owner asked. Left as it is.
-
-## Limits in `RunCheck.cs`
-
-No limit there is against this study. They hold only the run; no check holds the stance or a blow to these rules. Changing `Boxer` moves what `fists over the upper chest` and `neck` measure, and `DomeCheck.cs` may follow her stance; check both after the change.
 
 ## Sources
 
@@ -135,3 +131,65 @@ No limit there is against this study. They hold only the run; no check holds the
 21. https://www.artofmanliness.com/health-fitness/fitness/boxing-basics-part-iii-defense/
 22. https://breakingmuscle.com/brazilian-jiu-jitsu-how-why-to-do-a-technical-stand-up/
 23. https://www.grapplearts.com/tag/technical-standup
+
+## For the fight team
+
+All values below were solved on Lin's skeleton in the headless build, not seen in the game. Stick figures: `D:\AnimeArt\HeroGacha\work\lin-posture\boxing-study\` (`mend-*.png` before and after, `block-stance.png`, `for-fight-team.png`).
+
+### New pose names (in `PosesSkills.cs`, ready to wire)
+
+| Strike in `Hero.cs` | Today | Set | Reach now → new, m |
+| --- | --- | --- | --- |
+| Attack 1, blow 1 | `("hit9", null)` | pose `"linhook"` | 0.60 → 0.63 |
+| Attack 1, blow 2 | `("hit2", "coverfist")` | pose `"backhook"` | 0.61 → 0.62 |
+| Attack 1, blow 3 | `("hit6", null)` | pose `"linkick"` | 0.57 → 0.61 |
+| Attack 2, blow 1 | `("jab", "hit1")`, cut recording | `("hit1", "leadjab")` | 0.57 → 0.74 |
+| Attack 2, blow 3 | `("roundhouse", "hit6")`, cut recording | `("hit6", "linround")` | 0.71 → 0.69 |
+| `Flying`, the warrior's only | `hit7`, no pose | pose `"linknee"` | 0.37 → 0.37 |
+
+- `Hits.cs`, `Shape`: a basic blow is marked as swung by `s.pose == "coverfist"`. Attack 1 blow 2 takes `"backhook"`, so add that name, or it loses the swung mark.
+- `Fighter.Reach(Strike)` measures by the strike's **name**, not its pose, so the step in front of a blow keeps today's length. That is harmless except for `linround` under the name `hit6`: she would step 12 cm too close. Set `far = .69f` on that strike, or let `Reach` ask `pose ?? name`.
+- A cut recording hides key poses, so the jab and the roundhouse show only once the strike no longer names the cut.
+- Times, damage, hit beats, striking limb and side are as before. Attack 1 and Attack 2 stay equal.
+
+### Block stance
+
+- `Poses.LinBlock`, `Poses.LinBlocked(Pose run)` (Lin and the enemy warriors), `Poses.ShieldBlock`, `Poses.ShieldBlocked(Pose run)` (knight). Neither function keeps a memory.
+- Take from them: `lead`, `rear`, `leadElbow`, `rearElbow`, `chest`, and `twist` from the two standing poses. `LinBlocked` also carries the hips of her guarded run (`Boxed`).
+- The hands of the running ones were solved for a run's square shoulders. Laying the standing hands over a run, or the running hands over the stance, puts the fists apart.
+- `Pose` has no head: keep the chin tuck (`Fighter.cs`, 20 degrees) on while the stance is up.
+- The knight and the enemy warriors have other bodies than Lin; their hands were solved on hers.
+
+### Guard hands outside the design files
+
+Hands as `(x, y, z)`; take `leadElbow (.25, -1, .15)` and `rearElbow (.30, -1, .02)` with them, and set `open = 0`. Everything else of each pose stays.
+
+| File | Pose | `lead` | `rear` |
+| --- | --- | --- | --- |
+| `HeroDodge.cs` | `Lean` | .17, .01, .01 | .31, .17, .43 |
+| `HeroDodge.cs` | `Past` | .19, .09, -.08 | .36, .14, .46 |
+| `HeroDodge.cs` | `Catch_` | .37, .20, -.03 | .46, .04, .21 |
+| `HeroDodge.cs` | `Duck_` | .35, .21, -.09 | .50, .02, .33 |
+| `HeroDodge.cs` | `By` | .16, .06, -.09 | .32, .19, .34 |
+| `HeroRush.cs` | `Coil_` | .48, .17, .05 | .47, .00, .19 |
+| `HeroRush.cs` | `Stop_` | .33, .16, .04 | .40, .11, .20 |
+| `Ranked.cs` | a `Low_` of Lin's own (the common one stays) | .50, .20, -.02 | .53, -.12, .27 |
+| `Daze.cs` | `Push` | .58, .13, .07 | stays: that hand is on the floor, with its elbow |
+
+A light hit (her hands stay up, two new poses, used instead of `Reel` and `Fold` for a light hit only): each is `hip (-.14, .76)`, `turn = 52`, `twist = 52`, feet `(.42, 0, 0)` and `(-.46, 0, .10)`, `rearHeel = 20`, knees `(1, 0, .22)` and `(.35, 0, 1)`, elbows as above.
+
+| Pose | `pelvis`, `chest` | `lead` | `rear` |
+| --- | --- | --- | --- |
+| `LinReel` (face) | -6, -6 | .28, .13, .04 | .35, .14, .21 |
+| `LinFold` (belly) | 22, 50 | .56, .17, .03 | .51, -.13, .21 |
+
+### Not poses
+
+- **Chin in counters.** `Fighter.cs` tucks only while `move == null || strike.basic`. Add the two counters: `strike.pose is "coverfist" or "evadeblow"`.
+- **Footwork order (F1).** `Footwork.cs` lifts the foot that lags most; when both lag alike it takes foot 0, the front one, also going back. Between feet that are due, take the one whose goal lies farther along `way` (`Vector3.Dot(goal - here, way)`).
+
+### Check limits
+
+- `RunCheck.cs`: no limit has to move. Lin's `fists at least ... legs over the upper chest` falls from 0.33 to 0.18 with the lower rear fist; the limit is 0.15.
+- `linc`, `play`, `dome`, `react`: output the same as with the old poses. They measure no pose shape, so they say nothing about how the blows look or land.
+- `posture` has three lines `WRONG ... the recording is switched on but the move list holds none`, the same with the old poses.
