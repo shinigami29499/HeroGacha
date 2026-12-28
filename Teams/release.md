@@ -67,6 +67,7 @@ Never commit or throw away what lies uncommitted in the main folder: `Assets/Sce
 | done | Fight | zoom and guard: READY `50db466` (`c51bf2a`), shipped in 1.14 | yes |
 | done | Design | `453b2bd` (Lin's rounder chin): `build`, `faces`, `bones front`, one `demo`, `build` again on `main`: passed, shipped in 1.15 | yes |
 | now | Fight | `claude/fight-lead-2`: kicks, block forearms, Fire Dome, own light colour: `build`, films, checks `react`, `play`, `linc`, `holy`, `words`, one measurement | no |
+| next | Interface | `a595948` (`claude/no-stick`: no leading a hero; drag and pinch): `touch camera drag,buttons and menus,playground` | no |
 
 ## Known WRONG lines (of the last pushed build, 1.12)
 
