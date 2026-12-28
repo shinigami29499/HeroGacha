@@ -23,7 +23,7 @@ Known limits of the drawings: the heroes are my own cuts from the 720 x 1008 car
 Owner, 28 December 2026: "fix in consitent main ui orange button size. . some is extremtly big". Orange means one thing: what this page is for. It has two sizes and no third, in every look, also in the drawings:
 
 - **Main, 460 x 150**, letters 60: one on a page at most, at the lower right under the thumb (in a panel in the middle: centred). Story on home, Resume, Fight, Fight again.
-- **Small, 300 x 88**, letters 31, the finger hits 144 high: inside a card, a panel or a strip. Team positions, Restart round, Got it, Update.
+- **Small, 300 x 88**, letters 31, the finger hits 144 high: inside a card, a panel or a strip. Team positions, Restart round, Got it, Update, Claim.
 
 Both stand in one place in code, `Orange` in `Assets/Game/HudParts.cs`; no screen draws its own. A switch that is on may still be orange, for it is a state, not a button. A play button in a list is dark, not orange.
 

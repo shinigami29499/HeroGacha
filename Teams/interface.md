@@ -18,9 +18,9 @@ State: study written; all 22 screens drawn and their paths sent to the coordinat
 
 The owner wants the look designed again from CZN with a free hand (`Teams/confirmed/ui.md`). Three directions of home, hero page and story chapters are drawn, see "Second round" in `Design/UI.md`; sheet: `D:/AnimeArt/HeroGacha/interface/ui3/pictures/three-directions.jpg`. **Waiting for the owner's pick.** Then: those three screens in the picked look on `claude/interface-screens`, keeping their wiring, then the others. No Unity turn for the old look. Asked from the design lead, no answer yet: large cut-outs of the heroes, painted backgrounds.
 
-**Orange buttons (owner, 28 December):** `claude/interface-buttons` on 1.22, two sizes in one place (`Orange` in `HudParts.cs`). Compiles, not seen in Unity. In `claude/interface-screens` the buttons drawn by `Press` must follow when the new look is built.
+**Orange buttons (owner, 28 December):** `claude/interface-buttons` on 1.22, two sizes in one place (`Orange` in `HudParts.cs`). `claude/interface-buttons-join` (`7e694a1f`) is the same on `claude/next-join`, conflicts solved, and there the saved-progress screens follow too (recruit, level up, team choice, claim, gift, results). **Take the join for the next version**; the first one only if 1.22 gets a small fix of its own. Both compile, neither has run in Unity.
 
-**Playground list:** drawn, waits for the owner's yes (`Design/UI.md`, "The Playground as a list"). Build it on `claude/interface-screens`, not on the old tabs of 1.22.
+**Playground list:** drawn, waits for the owner's yes (`Design/UI.md`, "The Playground as a list"). Build it on `claude/interface-buttons-join`, not on the old tabs of 1.22.
 
 ### Now (28 December 2026, evening)
 
