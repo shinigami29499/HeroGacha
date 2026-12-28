@@ -119,6 +119,23 @@ public partial class Fighter : MonoBehaviour
         float much = Mathf.SmoothStep(0, 1, laid); hips.SetPositionAndRotation(hips.position + slid * much, Quaternion.AngleAxis(yaw * much, Vector3.up) * hips.rotation);
     }
 
+    static readonly HumanBodyBones[] Arms_ = { HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, HumanBodyBones.LeftMiddleProximal, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, HumanBodyBones.RightMiddleProximal }; Transform[] arms;
+    /// <summary>The recorded fall ends with a hand in the air. Whoever lies lets the arms sink, elbow, hand and fingers one after the other, onto the floor or onto the own body.</summary>
+    void Sink()
+    {
+        if (current != "fall" || !Lying || Downed) return; var s = body.GetCurrentAnimatorStateInfo(0); float size = transform.lossyScale.y, floor = transform.position.y; if (!hips) hips = body.GetBoneTransform(HumanBodyBones.Hips);
+        float much = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.50f, .85f, s.normalizedTime)) * Mathf.InverseLerp(.50f, .34f, (hips.position.y - floor) / size); if (much <= 0) return;          // not a body that is lifted up to rise again
+        arms ??= System.Array.ConvertAll(Arms_, b => body.GetBoneTransform(b)); var line = Flat(head.position - hips.position);
+        for (int i = 0; i < arms.Length; i++)
+        {
+            if (i % 4 == 3 || !arms[i] || !arms[i + 1]) continue; Vector3 from = arms[i].position, way = arms[i + 1].position - from; float far = way.magnitude; if (far < .001f) continue;
+            var flat = Flat(way); if (flat.magnitude < far * .1f) { flat = Vector3.Cross(line, Vector3.up); if (Vector3.Dot(flat, from - hips.position) < 0) flat = -flat; } flat = flat.normalized;
+            var end = Flat(from + flat * far - hips.position); float along = Mathf.Clamp01(Vector3.Dot(end, line) / Mathf.Max(.001f, line.sqrMagnitude)); bool over = i % 4 != 0 && (end - line * along).magnitude < .17f * size;
+            float goal = over ? hips.position.y + .12f * size : floor + (i % 4 == 0 ? .06f : .04f) * size; if (way.y + from.y <= goal) continue;
+            float up = Mathf.Clamp((goal - from.y) / far, -.95f, .95f); var to = flat * Mathf.Sqrt(1 - up * up) + Vector3.up * up; arms[i].rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(way, to), much) * arms[i].rotation;
+        }
+    }
+
     /// <summary>The middle of the body, also while it flies or lies.</summary>
     public Vector3 Middle { get { if (!hips) hips = body.GetBoneTransform(HumanBodyBones.Hips); return hips ? hips.position + Vector3.up * (.14f * transform.lossyScale.y) : Drawn + Vector3.up * .7f; } } Transform hips;
     /// <summary>The place nearest to p on the line from the thighs through hips and head, however the body stands, bends or lies.</summary>
@@ -295,14 +312,11 @@ public partial class Fighter : MonoBehaviour
         // The chibi head is large enough to be read: it stays level and never looks up at the sky.
         if (small) nod_ = Gaze(nod_);
         if (Eyes is { } eyes) nod_.y = eyes;
-        // Lin running holds her face down and still, chin in like a boxer's guard (owner, 27 and 28 December 2026): no dip with the steps, nothing of the recorded head.
-        float down = this is Hero { Class: Job.Warrior } ? ran : 0;
-        nod_.x = Mathf.Lerp(nod_.x, Tucked, down); nod_.z = Mathf.Lerp(nod_.z, 0, down);
         // Chin tucked, also through the blows of her usual attacks; it comes and goes within a few pictures, so the head never snaps when one begins.
-        tuck = Mathf.MoveTowards(tuck, (Boxes && (move == null || strike.basic || strike.pose is "coverfist" or "evadeblow") || move == null && Guarded > .5f) && stun <= 0 && Alive ? 1 : 0, Time.deltaTime * 8);
+        tuck = Mathf.MoveTowards(tuck, (Boxes && (move == null && !Runs || move != null && (strike.basic || strike.pose is "coverfist" or "evadeblow")) || move == null && Guarded > .5f) && stun <= 0 && Alive ? 1 : 0, Time.deltaTime * 8);
         nod_.x = Mathf.Lerp(nod_.x, Mathf.Max(nod_.x, Tucked), tuck);
         var aim = Quaternion.LookRotation(Quaternion.AngleAxis(Mathf.Lerp(nod_.y * Side, glance * .80f, ran), Vector3.up) * transform.forward) * Quaternion.Euler(nod_.x, 0, nod_.z * Side) * Quaternion.Inverse(look);
-        aim = Quaternion.Slerp(head.rotation, Quaternion.RotateTowards(head.rotation, aim, 80), Mathf.Lerp(facing * .92f, 1, down));          // a little of the recorded head stays
+        aim = Quaternion.Slerp(head.rotation, Quaternion.RotateTowards(head.rotation, aim, 80), facing * .92f);          // a little of the recorded head stays
         if (neck) neck.rotation = Quaternion.Slerp(Quaternion.identity, aim * Quaternion.Inverse(head.rotation), .4f) * neck.rotation;
         head.rotation = aim;
     }
@@ -327,8 +341,8 @@ public partial class Fighter : MonoBehaviour
     bool lightly;          // the last blow that broke something off was not a heavy one
     // Lin after a light hit: her hands stay up (Design/BOXING.md). The face, and the belly.
     static readonly Pose
-        LinReel = new() { hip = new(-.14f, .76f), pelvis = -6, turn = 52, chest = -6, twist = 52, lead = new(.28f, .13f, .04f), rear = new(.35f, .14f, .21f), leadElbow = new(.25f, -1, .15f), rearElbow = new(.30f, -1, .02f), leadFoot = new(.42f, 0, 0), rearFoot = new(-.46f, 0, .10f), rearHeel = 20, leadKnee = new(1, 0, .22f), rearKnee = new(.35f, 0, 1) },
-        LinFold = new() { hip = new(-.14f, .76f), pelvis = 22, turn = 52, chest = 50, twist = 52, lead = new(.56f, .17f, .03f), rear = new(.51f, -.13f, .21f), leadElbow = new(.25f, -1, .15f), rearElbow = new(.30f, -1, .02f), leadFoot = new(.42f, 0, 0), rearFoot = new(-.46f, 0, .10f), rearHeel = 20, leadKnee = new(1, 0, .22f), rearKnee = new(.35f, 0, 1) };
+        LinReel = new() { hip = new(-.14f, .76f), pelvis = -6, turn = 52, chest = -6, twist = 52, lead = new(.28f, -.10f, .04f), rear = new(.35f, -.12f, .21f), leadElbow = new(.25f, -1, .15f), rearElbow = new(.30f, -1, .02f), leadFoot = new(.42f, 0, 0), rearFoot = new(-.46f, 0, .10f), rearHeel = 20, leadKnee = new(1, 0, .22f), rearKnee = new(.35f, 0, 1) },
+        LinFold = new() { hip = new(-.14f, .76f), pelvis = 22, turn = 52, chest = 50, twist = 52, lead = new(.56f, -.06f, .03f), rear = new(.51f, -.25f, .21f), leadElbow = new(.25f, -1, .15f), rearElbow = new(.30f, -1, .02f), leadFoot = new(.42f, 0, 0), rearFoot = new(-.46f, 0, .10f), rearHeel = 20, leadKnee = new(1, 0, .22f), rearKnee = new(.35f, 0, 1) };
     const float Tucked = 20; float tuck;          // degrees her face is down
     protected Pose Stance => Boxes ? Poses.Boxer : Poses.Guard;
     /// <summary>How fast the body gets into that pose: 24 takes about .12 s, 12 about .25 s.</summary>
@@ -345,16 +359,11 @@ public partial class Fighter : MonoBehaviour
     protected virtual float Fastest => 99;
     Runner runner; public Runner Legs => runner;
 
-    /// <summary>How far the block stance is up, 0 to 1 (Stance.cs).</summary>
+    /// <summary>How far the shield is up, 0 to 1 (Stance.cs): knights only.</summary>
     protected virtual float Guarded => 0;
-    bool Shielded => this is Ranked { Class: Job.Knight };
     System.Func<Pose, Pose> carry_;
-    /// <summary>How the upper body is held over a walk or a run: Lin's guarded run, and over it the block stance as far as it is up.</summary>
-    Pose Carry(Pose run)
-    {
-        var held = Boxes ? Poses.Boxed(run) : run; if (Guarded <= 0) return held;
-        return Overlay(held, Shielded ? Poses.ShieldBlocked(run) : Poses.LinBlocked(run), Guarded, false);
-    }
+    /// <summary>How the upper body is held over a walk or a run: everybody moves by the common walk and run, arms swinging (owner, 28 December 2026: "Walk and run motion of lin shouldnt have her hand raise guard"); only a knight keeps the shield before it as far as it is up.</summary>
+    Pose Carry(Pose run) => Guarded <= 0 ? run : Overlay(run, Poses.ShieldBlocked(run), Guarded, false);
     /// <summary>Arms, chest and, standing, the turn of the shoulders of the stance over whatever the body does; legs and hips stay.</summary>
     static Pose Overlay(Pose under, Pose stance, float part, bool standing)
     {
@@ -380,7 +389,7 @@ public partial class Fighter : MonoBehaviour
         else if (Alive && current == "idle") goal = Boxes ? Pose.Mix(Stance, Pose.Mix(Stance, Poses.Sink, .25f), .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2)) : Pose.Mix(Poses.Guard, Poses.Sink, .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2));
         else if (current == "block") { goal = Shelter; speed = ShelterSpeed; if (goal == Poses.Dome) goal = Circle(goal); }
         else if (current == "win") { goal = Pose.Mix(Poses.Cheer, Poses.Guard, .05f + .05f * Mathf.Sin(beat * 2.4f)); speed = 9; }
-        if (Guarded > 0 && goal != null && Alive && stun <= 0 && current == "idle") goal = Overlay(goal, Shielded ? Poses.ShieldBlock : Poses.LinBlock, Guarded, true);
+        if (Guarded > 0 && goal != null && Alive && stun <= 0 && current == "idle") goal = Overlay(goal, Poses.ShieldBlock, Guarded, true);
         if (goal != null) pose = Pose.Mix(pose, goal, 1 - Mathf.Exp(-speed * dt));
         bool own = blow != null || goal != null || duck != null || Runs;
         posed = freeze > 0 && own && posed > 0 && blow == null ? 1 : Mathf.MoveTowards(posed, own ? 1 : 0, dt * (own ? blow != null || duck != null ? 26 : 15 : 8));
@@ -459,13 +468,14 @@ public partial class Fighter : MonoBehaviour
         Flip();
         Settle();
         Present();
+        Sink();
         Lay();
         Recoil();
         Stand();
         joints.Fit();
         stretch = Mathf.Lerp(stretch, 0, 1 - Mathf.Exp(-11 * Time.deltaTime));
         // While the picture is frozen on a hit, only the one who was hit trembles.
-        float shake = freeze > 0 && stun > 0 ? (Time.frameCount / 2 % 2 * 2 - 1) * Mathf.Min(.06f, .02f + freeze * .22f) : 0;
+        float shake = freeze > 0 && stun > 0 ? ((int)(Time.time * 30) % 2 * 2 - 1) * Mathf.Min(.06f, .02f + freeze * .22f) : 0;
         place.SetVector("_Stand", new Vector4(Drawn.x, Drawn.z, shake, stretch));
         place.SetFloat("_Gone", gone);
         // The light where they stand: sun or moon if there is a gap in the clouds, else the nearest fire, or a lightning.

@@ -10,6 +10,8 @@ public abstract partial class Ranked : Fighter
 
     public abstract Job Class { get; }
     protected override float Softly => Kit.Of(Class).role == Role.Support ? 1 : 0;          // support only walks
+    /// <summary>For the checks: it moves in a walk, not in a run.</summary>
+    public bool Walks => Softly > .5f;
     /// <summary>Whom this one fights.</summary>
     public abstract Fighter Against { get; }
     /// <summary>-1: the side of the heroes, 1: the side of the enemies.</summary>

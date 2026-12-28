@@ -11,7 +11,7 @@ The real code of `Assets/Game` with a small stand-in for Unity (`Unity.cs`, `Gam
 - `bash Tools/sim/run.sh afar 8 120`: from the live check of the mixed team, who leaves a duel for somebody from afar, and the healer's distance and attack rate (add `loud`; `loud auto`: the hero also plays by herself).
 - Copies of live checks of `Autopilot.cs`, which is not compiled here: `firm 0 60 mixed` (the real stun of "stun, hero/enemy"; a try that is off says who hit it), `leap 0 60 mixed` (Dragon Flame out of reach, how far away the untouched stood). `rise 0 4 mixed`: a fallen hero is called back while `BodyCheck` watches.
 - `bash Tools/sim/run.sh lin 8 400`: rounds reached, eight fights of 400 s.
-- With `GAIT=<file>` it runs with the sampled poses of the owner's recording, otherwise with the key poses. That file is made from the recording and is not in Git.
+- With `GAIT=<file>` it runs with the sampled poses of the owner's recording, otherwise with the key poses. That file is made from the recording and is not in Git. `GAIT=E:/Project/HeroGacha/Assets/Generated/Moves.asset` reads the run as the setup has made it, the same numbers the game uses.
 - Always WRONG here and no fault: `holy` "called Celeste ... own colours" (no materials), and 32 lines of `daze` for eight seeds (known since 27 December 2026, not looked into).
 
 `bash Tools/compile.sh` compiles the game code against Unity's own dlls without opening Unity.

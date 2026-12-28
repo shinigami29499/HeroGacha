@@ -2,11 +2,11 @@
 
 Held by: orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 (Orca, `HG release lead`, Sonnet 5.6), since 28 December 2026, 07:40, from local_7d82a21d-3bea-4bc0-a823-d90fd629ab12. Branch `claude/release-lead` (from `claude/apk-63ff67` `ce17332`, `main` `ebed795` merged in: `de7c2b0`). Works alone, no workers.
 
-## Now (28 December): 1.9 is out
+## Now (28 December): 1.10 is being shipped
 
-- 1.9 (build 9) with design `2b0a5e3` (Lin's shoulders) and interface `5d69e45`, in the Drive (`Latest`, `App versions\1.9 (2026-12-28)`) and on the download route. `main` pushed. Not tried on a phone. Check of the join: `refresh`, `build`, one `demo` with 0 errors, one picture looked at.
-- Unity is closed, the lock is free. The one whose turn it is starts it: `"C:/Program Files/Unity/Hub/Editor/6000.6.7f1/Editor/Unity.exe" -projectPath E:/Project/HeroGacha -logFile E:/Project/HeroGacha/Logs/editor.log`.
-- Window: free, nobody booked.
+- `26bede4` (interface `70c60bd` + fight `a020c31`, one combined turn) is joined on this branch. One `WRONG`, the fight's, minor: `run of Lin, all directions` (lower back to 10.1 degrees, chest to 11.0).
+- Then: take the lock, main folder ff (the main session commits its `STATE.md` lines first), `refresh`, one `demo`, push, quit Unity, `release.py`, push, free the lock.
+- After it: the fight's performance measuring turn.
 
 Owner, 28 December, through the main session (`msg_91289e29b52d`): decide obvious things and what you are confident suits their taste, say it in one line in READY. Still theirs: money, sign-ins, downloads and installs, deleting for good, messages to people, a new class, and what they want to see first. Tests stay as they are. 1.4 ships as soon as it passes.
 
@@ -52,6 +52,9 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | done | Interface | `21d9b6a`: passed, 0 `WRONG`, ships as 1.8 | yes |
 | done | Design | `2b0a5e3` (Lin shoulders): passed; ships with the interface mend as 1.9 (`build` once after the join) | yes |
 | done | Interface | `5d69e45`: passed (one `WRONG`, a fault of the check), shipped in 1.9 | yes |
+| done | Fight | films and `touch` of `5942223`: 0 `WRONG`; READY `a020c31` | yes |
+| done | Interface and fight | `26bede4`: passed (one minor `WRONG`, fight), ships as 1.10 | yes |
+| next | Fight | seven performance changes to measure, about 5 minutes | no |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
 
@@ -178,3 +181,11 @@ python Tools/release.py --check
 ## Wish passed on (28 December)
 
 The owner wrote it in this chat; handed to the main session, with the words unchanged, for STATE.md and a lead: block stance for melee classes that can block, and a front block angle (knight 180, warrior 150).
+
+## Performance and battery (28 December)
+
+Owner wish, with the fight lead (brief `D:/AnimeArt/HeroGacha/work/briefs/performance.md`). Settings, package and build changes it asks for are the release lead's (`msg_6db1a7a386fd`). Nothing asked yet.
+
+Fight's first findings (`msg_c3bbf0592076`, pictures and numbers in `D:/AnimeArt/HeroGacha/work/perf-before`), for after 1.10: SMAA runs on top of MSAA 4x (`Setup.cs:264`, `404`); the fight compares pictures first, then I switch SMAA off if equal. Full screen size on Android (`resolutionScalingMode 0`) stays without a phone and the owner's yes. At the next build: look up the size of `ground.png` in `E:/Project/HeroGacha-Build/Build/contents.txt`.
+
+Cause and proposal (`msg_9c9c97570822`, not checked by a build): pictures with mips and sides that are not powers of two are stored raw (`ground.png` 17.9 MB, `faces.png` 13.7, `page.png` 8.1, portraits and large skill pictures). ASTC 4x4 as an Android override for only these would bring about 52 MB to about 16 MB in memory. After 1.10: `ground.png` and `Setup.cs` are mine; faces, page and card pictures belong to interface and design, agree with them; compare ground, faces and portraits before and after.
