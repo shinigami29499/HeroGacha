@@ -1,3 +1,7 @@
+# 13 1.13 2026-12-28
+## Fight
+- The fight needs a little less power, and looks the same
+
 # 12 1.12 2026-12-28
 ## Screens
 - Settings: "Keep screen on" stops the screen going dark while the game is open. It is on by default.
