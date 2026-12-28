@@ -76,6 +76,7 @@ public partial class Fighter : MonoBehaviour
         public float hop, follow;                     // hop: metres she leaves the floor; follow: metres a second she presses after a hit
         public int burn; public bool basic, single, shot;    // shot: it has flown; burn: stacks of burn it gives; basic: of the usual attack; single: meets nobody but the one it is meant for
         public bool critical; public Texts.Kind kind;  // a lucky blow; what its number looks like
+        public bool hand;                             // struck with hand or foot; set where the blow meets somebody (Land)
         public int weight;                            // 0 normal .. 3 finisher: how strong the afterimages are
         public float far;                             // metres in front of her at which it meets somebody, whatever the pose shows; 0: as far as the pose reaches
         public readonly bool Last => basic && weight == 2;          // the end of the chain
@@ -178,6 +179,7 @@ public partial class Fighter : MonoBehaviour
 
     protected void Play(string state, float blend = .12f, float from = 0)
     {
+        if (state == "run" && Planted && !OwnWay) state = "idle";          // held by a light blow it stands, and does not run on the spot
         if (current == state && from == 0) return;
         if (!Has(state)) return;
         current = state;
@@ -398,7 +400,7 @@ public partial class Fighter : MonoBehaviour
 
     Footwork footwork;
     /// <summary>Footwork: in the stance the feet really step where the body goes, forwards, backwards and sideways. The foot on the floor stays where it is, the other one is lifted and set down ahead.</summary>
-    Pose Stepping(Pose at) { var p = footwork.Step(at, Poses.Guard, Time.deltaTime); pose.leadFoot = Down(p.leadFoot, at.leadFoot); pose.rearFoot = Down(p.rearFoot, at.rearFoot); return p; static Vector3 Down(Vector3 v, Vector3 was) { v.y = was.y; return v; } }          // what comes next begins where the feet really are
+    Pose Stepping(Pose at) { footwork.Held = Planted; var p = footwork.Step(at, Poses.Guard, Time.deltaTime); pose.leadFoot = Down(p.leadFoot, at.leadFoot); pose.rearFoot = Down(p.rearFoot, at.rearFoot); return p; static Vector3 Down(Vector3 v, Vector3 was) { v.y = was.y; return v; } }          // what comes next begins where the feet really are
     Vector3 stroll;                                   // where the body goes by itself this picture
     /// <summary>The fastest the footwork goes, metres a second. Whoever is faster has to run.</summary>
     public const float Stride = 1.95f;
@@ -582,7 +584,7 @@ public partial class Fighter : MonoBehaviour
         float comes = Comes(by), force = (s.force > 0 ? s.force : s.damage / by.Normal) * comes, loss = Mathf.Min(Health, Bear(s.damage * comes * by.Dealt)); bool striking = Striking; Health -= loss; Texts.Number(this, loss, s.kind, s.critical); if (by != this) { by.Scored(this, loss); by.Weakens(this); if (Alive && s.burn + by.Sparks(this, s, point) is > 0 and var lit) Sear(by, lit); }
         var away = Flat(transform.position - by.transform.position); away = away == Vector3.zero ? by.Aim : away.normalized;
         bool heavy = s.heavy && (!s.mild && !Firm && !Unmoved && !Breathes || !Alive), through = Breaks(heavy, force); Met?.Invoke(this, !through ? Impact.Flinch : !Alive ? Impact.Fall : heavy ? Impact.Heavy : Impact.Mini, striking, s);
-        if (!through) { Spared(); Flinch(s.low ? away * -.7f : away); Fx.Graze(Hits.Land(this, by, s, Impact.Flinch, point, away, by.Tone), away, by.Tone, s.heavy ? 1.5f : 1); return; }
+        if (!through) { Spared(); Flinch(s.low ? away * -.7f : away); if (s.hand) Plant(); Fx.Graze(Hits.Land(this, by, s, Impact.Flinch, point, away, by.Tone), away, by.Tone, s.heavy ? 1.5f : 1); return; }
         if (Trodden(by, s, point, away)) return;
         Cancel();
         Face(-away);
@@ -652,6 +654,20 @@ public partial class Fighter : MonoBehaviour
     /// <summary>A light blow: head and chest are jerked, everything else goes on.</summary>
     void Flinch(Vector3 way) => jolting = Vector3.ClampMagnitude(jolting + way * (Jolt * Quick * 2.72f), Jolt * Quick * 2.72f * 1.3f);
 
+    // A light blow by hand also holds the feet (owner, 28 December 2026: "Mele Hit that not ministun will not interrupt nor mini stun but should lock target movment for a brief moment to look more realisstic that they being hit").
+    // Stays: seconds the body does not walk or run and takes no step, while everything else it does goes on. Between: seconds after that in which the next light blow does not hold it, or three could nail somebody down.
+    const float Stays = .2f, Between = .3f;
+    float planted, loose;                             // seconds the feet are still held; seconds until a blow may hold them again
+    /// <summary>For the checks: a light blow holds the feet.</summary>
+    public bool Planted => planted > 0;
+    /// <summary>On a way that is a move of its own, a dash or a run-up: light blows do not hold it.</summary>
+    protected virtual bool OwnWay => false;
+    void Plant()
+    {
+        if (loose > 0 || !Alive || Safe || Downed || Airborne || Borne || Unmovable || OwnWay || this is Foe { Giant: true }) return;
+        planted = Stays; loose = Stays + Between; if (current == "run" && move == null) Play("idle", .1f);
+    }
+
     /// <summary>Lays the flinch over whatever the body shows, on a spring that never jumps, however many blows come. In an own blow the chest hardly moves, so the blow keeps its line.</summary>
     void Recoil()
     {
@@ -714,7 +730,7 @@ public partial class Fighter : MonoBehaviour
     protected bool Tick(Vector3 walk)
     {
         float dt = Time.deltaTime; if (dt <= 0) return false;          // paused: a blow divides by this time and would never end
-        standing -= dt; Clocks(dt); Nudged = Vector3.zero; bool firm = Firm, borne = Carry(dt, out var ride);
+        standing -= dt; planted -= dt; loose -= dt; Clocks(dt); Nudged = Vector3.zero; bool firm = Firm, borne = Carry(dt, out var ride);
         if (freeze > 0)
         {
             freeze -= dt; if (dizzy > 0) stun = Mathf.Max(stun - dt, dizzy);          // the freeze of a blow never makes a stun longer
@@ -758,6 +774,7 @@ public partial class Fighter : MonoBehaviour
         // Running legs move as fast as the body travels, so the feet do not slide.
         else body.speed = current == "run" && set.Find("run").pace > .5f ? Mathf.Clamp(walk.magnitude / set.Find("run").pace, .5f, 1.6f) : 1;
 
+        if (Planted && move == null && !OwnWay && !Safe) walk = Vector3.zero;          // held by a light blow; Rooted: the neighbours give way instead
         if (launch > 0) { fall = launch; launch = 0; }
         else if (!walker.isGrounded || fall > 0) fall -= 19 * dt;
         else
@@ -861,7 +878,7 @@ public partial class Fighter : MonoBehaviour
     }
 
     /// <summary>Its feet carry something else than steps: a blow, a guard, a spell, reeling. A neighbour does not move it then, or it would glide over the floor in that pose; whoever is free goes the whole way instead.</summary>
-    public bool Rooted => Alive && !flying && (move != null || stun > 0 || current is not ("idle" or "run"));
+    public bool Rooted => Alive && !flying && (move != null || stun > 0 || Planted && !OwnWay || current is not ("idle" or "run"));
 
     /// <summary>The step of a blow does not end in a friend who stands in the way: what of it leads into the body is taken away.</summary>
     Vector3 Beside(Vector3 walk)
@@ -965,7 +982,7 @@ public partial class Fighter : MonoBehaviour
             bool meant = other == target; if (strike.single && !meant) continue; float away = to.magnitude - Mathf.Max(0, other.Rim - Stone);          // a blow at a dome ends at its edge
             if (away > Reach(strike) + (meant && this is Hero ? .75f : .6f) || to.magnitude > (meant ? .6f : .3f) && Vector3.Angle(Aim, to) > (strike.heavy ? 80 : 50)) continue;
             float health = other.Health;
-            other.Hurt(this, strike, point);
+            var blow = strike; blow.hand = strike.art != Art.Wave; other.Hurt(this, blow, point);
             if (strike.single && other.Health < health) Pinned(other, point);
             if (other.Health < health) { bool through = other.Stunned; freeze = strike.freeze * (through ? 1 : .6f); echo = strike.weight > 0; push = Aim * (strike.follow * (through ? 1 : .3f)); }          // who only flinches is not driven back, so she does not press after
             if (move == null) return;                       // thrown off by a perfect block

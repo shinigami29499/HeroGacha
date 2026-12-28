@@ -2,7 +2,7 @@ using System.Collections;
 using System.IO;
 using UnityEngine;
 
-/// <summary>Only for looking (Autopilot, command "film"): Lin in the demo playground, seen by the camera of the game (with the word "side" among the names: everything a second time, level with her hips, straight from the side), 30 pictures a second cut out around her. Standing, running in eight directions out of the stance, and the moves below, first facing right, then facing left. Every scene has a folder of its own, so ffmpeg can make a film of each. "film Attack 1,Dome breaks": only these, by the names of the playground buttons.</summary>
+/// <summary>Only for looking (Autopilot, command "film"): Lin in the demo playground, seen by the camera of the game (with the word "side" among the names: everything a second time, level with her hips, straight from the side), 30 pictures a second cut out around her. Standing, running in eight directions out of the stance, and the moves below (and, only when asked for by name, "Light hit"), first facing right, then facing left. Every scene has a folder of its own, so ffmpeg can make a film of each. "film Attack 1,Dome breaks": only these, by the names of the playground buttons.</summary>
 public static class FilmCheck
 {
     static readonly string[] Moves = { "Attack 1", "Attack 2", "Flying knee", "Evade and counter", "Block and counter", "Heavy hit", "Throw", "Dome breaks" };
@@ -10,7 +10,7 @@ public static class FilmCheck
     public static IEnumerator Run(string folder, string[] only)
     {
         if (Directory.Exists(folder)) Directory.Delete(folder, true); Directory.CreateDirectory(folder);
-        var end = new WaitForEndOfFrame(); Texture2D cut = null; string scene = ""; int shot = 0, tick = 0; float speed = Fx.Speed; int sky = Weather.Kind; var log = new StringWriter();
+        var end = new WaitForEndOfFrame(); Texture2D cut = null; Fighter aim = null; string scene = ""; int shot = 0, tick = 0; float speed = Fx.Speed; int sky = Weather.Kind; var log = new StringWriter();
         bool sided = System.Array.Exists(only, x => x.Equals("side", System.StringComparison.OrdinalIgnoreCase)); only = System.Array.FindAll(only, x => !x.Equals("side", System.StringComparison.OrdinalIgnoreCase));
         Time.captureFramerate = 60; Fx.Speed = 1; Weather.Set(0); Playground.Enter(Job.Warrior); for (int i = 0; i < 30; i++) yield return null;
         for (int view = 0; view < (sided ? 2 : 1); view++)
@@ -31,8 +31,20 @@ public static class FilmCheck
                 if (name.StartsWith("burning", System.StringComparison.OrdinalIgnoreCase))          // "Burning 6": a dummy that burns at that level, 0: stacks alone
                 {
                     Foe foe = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) foe = x; if (!foe || !int.TryParse(name.Substring(7), out int level)) { log.WriteLine($"{name}: no dummy or no level WRONG"); continue; }
-                    Hero.Team[0].Await(foe.transform.position + Vector3.right * (side == 0 ? -1.6f : 1.6f)); for (int i = 0; i < 40; i++) yield return null; Begin(name); foe.Ignite(null, 0, 0); foe.Sear(Hero.Team[0], level > 0 ? 0 : 3, level); for (int i = 0; i < 90; i++) yield return Picture();
-                    foe.Ignite(null, 0, 0); continue;
+                    Hero.Team[0].Await(foe.transform.position + Vector3.right * (side == 0 ? -1.6f : 1.6f)); for (int i = 0; i < 40; i++) yield return null; Begin(name); aim = foe; foe.Ignite(null, 0, 0); foe.Sear(Hero.Team[0], level > 0 ? 0 : 3, level); for (int i = 0; i < 90; i++) yield return Picture();
+                    aim = null; foe.Ignite(null, 0, 0); continue;
+                }
+                if (name.Equals("long dash", System.StringComparison.OrdinalIgnoreCase))          // she fights by herself and has her target 5.5 m away: low run, then the knee
+                {
+                    Foe foe = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) foe = x; if (!foe) { log.WriteLine($"{name}: no dummy WRONG"); continue; }
+                    Hero.Team[0].Await(foe.transform.position + Vector3.right * (side == 0 ? -5.5f : 5.5f)); for (int i = 0; i < 60; i++) yield return null; Begin(name); for (int i = 0; i < 8; i++) yield return Picture(); bool auto = Hero.Auto; Hero.Auto = false; Playground.Alone = true; for (int i = 0; i < 110; i++) yield return Picture(); Hero.Auto = auto;
+                    Playground.Alone = false; for (int i = 0; i < 60; i++) yield return null; continue;
+                }
+                if (name.Equals("Light hit", System.StringComparison.OrdinalIgnoreCase))          // an enemy walks in from the side and Lin meets it with a light blow by hand: its feet hold for a moment
+                {
+                    Foe walker = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) walker = x; if (!walker) { log.WriteLine($"{name}: no dummy WRONG"); continue; }
+                    float from = side == 0 ? 1 : -1, at = 1.6f + from; Hero.Team[0].Await(new Vector3(at, 0, -.6f)); for (int i = 0; i < 40; i++) yield return null; walker.Put(new Vector3(1.6f + from * 4.5f, 0, .1f));          // it walks back to its place, past her
+                    Begin(name); for (int i = 0; i < 200 && Mathf.Abs(walker.transform.position.x - at) > 2; i++) yield return Picture(); Hero.Team[0].Drill(1); for (int i = 0; i < 90; i++) yield return Picture(); continue;
                 }
                 var act = Playground.Actions(Job.Warrior).Find(a => a.name.Equals(name, System.StringComparison.OrdinalIgnoreCase)); if (act == null) { log.WriteLine($"{name}: no such button WRONG"); continue; } for (int i = 0; i < 300 && !act.can(); i++) yield return null; if (!act.can()) { log.WriteLine($"{name}, {way}: cannot be pressed WRONG"); continue; }
                 Begin(name); for (int i = 0; i < 12; i++) yield return Picture(); act.run(); for (int i = 0; i < 600 && Playground.Busy; i++) yield return Picture(); for (int i = 0; i < 24; i++) yield return Picture();
@@ -48,7 +60,7 @@ public static class FilmCheck
             yield return end; if (tick++ % 2 == 0)
             {
                 // The game window is small, so the picture is drawn at twice its size.
-                var all = ScreenCapture.CaptureScreenshotAsTexture(2); float big = all.width / (float)Screen.width; var at = Camera.main.WorldToScreenPoint(Hero.Team[0].transform.position + Vector3.up * .7f) * big;
+                var all = ScreenCapture.CaptureScreenshotAsTexture(2); float big = all.width / (float)Screen.width; var at = Camera.main.WorldToScreenPoint((aim ? aim : Hero.Team[0]).transform.position + Vector3.up * .7f) * big;
                 int h = (int)(all.height * (scene.StartsWith("dome", System.StringComparison.OrdinalIgnoreCase) ? .85f : .5f)) & ~1, w = h * 4 / 3 & ~1, x = Mathf.Clamp((int)at.x - w / 2, 0, all.width - w), y = Mathf.Clamp((int)at.y - h / 2, 0, all.height - h);
                 if (!cut || cut.width != w || cut.height != h) { if (cut) Object.Destroy(cut); cut = new Texture2D(w, h, TextureFormat.RGB24, false); }
                 cut.SetPixels(all.GetPixels(x, y, w, h)); Object.Destroy(all); File.WriteAllBytes($"{folder}/{scene}/{shot++:000}.jpg", cut.EncodeToJPG(93));

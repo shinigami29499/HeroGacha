@@ -36,7 +36,7 @@ public static class ReactCheck
             yield return Find(side == 0); if (x)
             {
                 x.React(Reaction.None, default, true); yield return Pass(.7f); float left = x.StunLeft; x.React(Reaction.None, default, true); bool same = x.StunLeft <= left + .001f; for (int i = 0; x && x.Dizzy && i < Most; i++) { Nurse(); Room(); yield return null; } if (x && x.Dizzy) log.WriteLine($"reactions, {who}, one stun after another: still dizzy after {Most} pictures WRONG");
-                yield return Pass(.3f); x.React(Reaction.None, default, true); bool calm = !x.Dizzy; yield return Pass(Rest - .15f); x.React(Reaction.None, default, true); bool again = x.Dizzy; log.WriteLine($"reactions, {who}, one stun after another: not longer {Say(same)}, none 0.3 s after it {Say(calm)}, again after {Rest + .15f:0.00} s {Say(again)}"); yield return Pass(1.7f);
+                yield return Pass(.3f); x.React(Reaction.None, default, true); bool calm = !x.Dizzy; yield return Pass(Rest - .15f); for (int i = 0; x && i < 90 && (x.Dashing || x.Safe); i++) { Nurse(); Room(); yield return null; } string state = $"breathes {x.Breathes}, safe {x.Safe}, dashes {x.Dashing}, lies {x.Downed}, alive {x.Alive}"; x.React(Reaction.None, default, true); bool again = x.Dizzy; if (!again) log.WriteLine($"reactions, {who}, one stun after another: {state}"); log.WriteLine($"reactions, {who}, one stun after another: not longer {Say(same)}, none 0.3 s after it {Say(calm)}, again after {Rest + .15f:0.00} s {Say(again)}"); yield return Pass(1.7f);
             }
             // The stronger Move wins, whoever lies is not moved.
             yield return Find(side == 0); if (x)
