@@ -77,11 +77,6 @@ Shader "Game/Area"
                     float w = (a + t * .10) * 4.0, c0 = abs(cos(w)), c1 = abs(sin(w)); float2 way = float2(.50 + .32 * sqrt(c0 + .02), .34 + .22 * sqrt(c1 + .02)); float2 g = float2(.64 * sin(w * 2.0) / sqrt(c0 + .02) / max(c0, .15), .44 * sin(w * 2.0) / sqrt(c1 + .02) / max(c1, .15)) * .5 / max(u, .1);
                     float large = abs(u - way.x) / sqrt(1.0 + g.x * g.x) * reach - .016, small_ = abs(u - way.y) / sqrt(1.0 + g.y * g.y) * reach - .011, vein = max(abs(sin(w)) * r * .25 * step(.7, c0) + 9.0 * step(c0, .7) - .007, abs(u - .66) * reach - .07 * reach); return min(min(large, small_), vein);
                 }
-                if (add > 6.5)          // the pull: six arms that wind to the middle, thin outside and full inside, an arrow head at the end of each
-                {
-                    float n = 6.0, i = (frac((a + 1.5 * u + t * .9) / 6.2832 * n) - .5) * 6.2832 / n, side = abs(i) * r, v = saturate((u - .30) / .58), arm = max(side - reach * .050 * (1.0 - v) * smoothstep(1.0, .8, v), max(.36 - u, u - .88) * reach);
-                    float head = max(side - (u - .24) * reach * .85, max(.24 - u, u - .40) * reach); return min(arm, head);
-                }
                 // The vow: feathers of light that spread outwards from her, every second one shorter, with a quill.
                 float w6 = a / .5236 + .5, i6 = (frac(w6) - .5) * .5236, small = abs(frac(floor(w6) * .5) - .5) * 2.0, bow = i6 - .05 * sin((u - .3) * 5.0); float side6 = abs(bow) * r, leaf = Leaf_(u, .28, .90 - .16 * small, side6, reach * .046);
                 return max(max(leaf, (.007 - side6) * step(u, .74 - .14 * small)), (.006 - abs(frac((u + side6 * .5) * 9.0) - .5) * reach / 9.0) * step(.45, u) * step(0.0, bow));

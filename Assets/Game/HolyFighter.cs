@@ -14,6 +14,9 @@ public partial class Fighter
     /// <summary>A blow of this one has landed on somebody.</summary>
     protected virtual void Weakens(Fighter other) { }
 
+    /// <summary>Only for checks: somebody has been cleansed out of a stun.</summary>
+    public static System.Action<Fighter> Cleaned;
+
     /// <summary>Takes burn, poison, stun and Weaken off. Whoever lies on the floor stands up as always, only without the wait. True: something was taken off.</summary>
     public bool Cleanse()
     {
@@ -21,7 +24,7 @@ public partial class Fighter
         // The entries stay until Smart drops them in its next picture: the vow may cleanse while Smart walks through this list.
         foreach (var b in burns) { had |= b.level > 0 || b.stacks > 0; b.level = b.stacks = 0; b.left = b.power = 0; }
         poisoned = 0; weakUntil = 0;
-        if (Dizzy) { dizzy = 0; knocked = false; if (tumble == null || tumble.Now is Tumble.Part.None or Tumble.Part.Reels) stun = 0; }
+        if (Dizzy) { Cleaned?.Invoke(this); dizzy = 0; knocked = false; if (tumble == null || tumble.Now is Tumble.Part.None or Tumble.Part.Reels) stun = 0; }
         return had;
     }
 }

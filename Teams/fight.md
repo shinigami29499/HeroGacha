@@ -2,6 +2,17 @@
 
 Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Branch `claude/rules-30db51`, session local_7b4b30c7-db77-4216-b75e-dca98d03b760. Last change: 27 December 2026.
 
+- **Held by:** local_7b4b30c7-db77-4216-b75e-dca98d03b760 (Fight team lead), since 27 December 2026
+
+| Open task | Holder | Branch | Log | Status |
+| --- | --- | --- | --- | --- |
+| Fails of the combined run `live-4a48a1c` | done: all six were check faults | `claude/lin-dome` | `Teams/work/fix-run.md` | READY sent; needs a Unity turn |
+| Base stats by class (owner, `Design/STATS.md`) | lead judged it; member after release | own worktree | `Teams/work/class-stats.md` | waiting for fix and join |
+| Lin: dome and ultimate (owner, 28 December) | done, joined | `claude/lin-dome` | `Teams/work/lin-dome.md` | READY sent; needs a Unity turn |
+| Unity turn and READY for `5318bb2` | lead | `claude/rules-30db51` | this note | in the release lead's queue, 28 December, 01:00 |
+
+No member is at work.
+
 ## Next step
 
 The healer is called Celestia now (owner, 27 December 2026). Code, files and folders keep the name Celeste; the shown name comes from the interface branch (`5b0e1a6`).
@@ -25,11 +36,19 @@ Wishes of the owner, night of 27 December 2026, passed on by the main session, w
 - Done, checked only outside Unity, rules and numbers in `Design/FIGHT.md`. A: small 1.4 m, medium 1.9 m, large 2.4 m (`Sizes.cs`); outer ring 2.8 to 2.4 m; pull-up 1.4 m with its own mark. B: 57 damage and 3.47 s for both chains. C: vertical beam. D: call 0.55 to 1.55 s, float 6.2 to 0.95 m, landing 0.75 s, knock away about 1.7 m. E: the swirl is a column (`Whirl.cs`), pictures `D:\AnimeArt\HeroGacha\work\fire-vfx\swirl-3d-*`.
 - Lin's head-down run (`2c5c9ea`) is joined through `main`.
 
-Next, from `STATE.md`, not begun:
-- [ ] "fix issue that lin pull up char at end location instead or around her on start": the pull-up takes those around her where she starts. Touches `Cyclone.cs`, `HeroAreas.cs` (mark `pull_`), `CycloneCheck.cs`, `AreaCheck.cs` and the text of Dragon Flame.
-- [ ] Knock and stun rules, `Design/REACTIONS.md`.
-- [ ] Two basic attacks for every model with the same times, one animation per other skill; shared movement animations (with the design team).
-- Texts that change go to the interface lead (local_1f35bd18-1559-4f19-982d-59e2e6f09ce3).
+Stopped here on 27 December 2026, usage limit of the account. Last code commit `2f07e6f`, everything committed.
+- [x] Pull-up of Dragon Flame around her start (before: around the landing, as the owner said); those caught are carried along to the slam.
+- [x] Knock and stun reactions, `Design/REACTIONS.md`. Simulator: `react`, `linc`, `cyc`, `locks`, `play`, `crowd` 0 WRONG; rounds lin 12.88, mixed 10.75. Not compiled or played in Unity.
+- [ ] NEXT: WRONG lines of the live test, log `E:/Project/HeroGacha/Logs/live-94b5087/touch.txt`; only read, nothing changed, no cause known: "flinch hero, heavy blow during an own blow" (Flinch, hit1, stunned False); "dome of the knight", others moved 12.6 m/s; "run of the other heroes" and "of enemies", hips 0.66 legs high; "run of the healer", hips 0.98; "hits alone" covers 88 to 174 % (`HitCheck.cs`, lines 121 to 132). "picture of area" is with the interface team.
+- [x] Effects lines of the live test `11caecd` (all four were faults of the checks), joined `70f91c9`, not run in Unity. The other fire effects still wait for the owner's yes to the cyclone (`Teams/work/fire-vfx.md`).
+- [x] One common set of movement animations (owner's words in `Design/MOVEMENT.md`): a common low run for every dash, Lin keeps the flying knee and the head-down run. Never seen: look at an assassin and an enemy warrior dashing.
+- [x] Rules and movement lines of the live test: all were faults of the checks except the sinking runners (`9bab565`). Loosened: a walker's neck to -11.
+- [x] `touch` in parts: `bash Tools/live.sh touch <part>,<part>`; an unknown name lists them. Never run in Unity.
+- [x] `touch` judges movement and numbers only for warrior, assassin and healer (owner, 28 December); what went is in `Teams/removed-checks.md`, the switch is `Judged` in `LockCheck.cs`. READY sent, not run in Unity.
+- [ ] Not found, nothing changed: camera sideways 12.1 m, knight's dome 0.53 s inside (`f0c4a06`), dome of the knight 12.6 m/s (`94b5087`); not seen in newer logs.
+- [x] Poses of the design team (`0ffc35a`, names on the strikes, joined `70f91c9`; owner sees a film first): they fill `Assets/Game/PosesSkills.cs` (`shoot2`, `sanctuary`, `rebirth`, `coverfist`, `evadeblow`, `dragon`); then name them on the strikes with `pose = "..."`.
+- [ ] READY to the test lead for `2f07e6f`, final text of Dragon Flame and the reactions to the interface lead.
+- Known: `holy` "Sanctuary: cleansed both" is WRONG now and then in the simulator, also in older code; the check then finds another ally covered.
 
 000. Demo playground (owner: "each hero have demo mode ... preview all their skill and move and mechanic"). The interface team (local_1f35bd18-1559-4f19-982d-59e2e6f09ce3) builds entry, screen and buttons, we the logic. The logic is done and waits for their screen: `Playground.cs` (mode, dummies, list of buttons; its comments are the contract), `Orders.cs` (what a hero and a dummy do when asked), `PlayCheck.cs` (presses every button; part "playground" of `touch`, and `Tools/sim/run.sh play 0 4`). A new hero: add a `case` in `Playground.Actions`, a line for each new name in `PlayCheck.One`, and the class in `PlayCheck.Heroes`. Nothing opens it yet in the game except the check.
 00. Celestia's third attack throws a holy beam (owner: "the 3rd heal basic attack of her will through a holy beam"). Done, waits for the live test. Taken to mean: the heal of every third attack goes to the weakest ally as a beam; heal (8 %), bolt at the enemy and count stay. If the owner meant a beam at the enemy, `Hero.Shine` is the place. Pictures: `D:\AnimeArt\HeroGacha\work\holy-beam`.

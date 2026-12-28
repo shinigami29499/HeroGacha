@@ -89,7 +89,7 @@ Once, to set it up; the browser asks for one click, on the row `shinigami.id.vn`
 E:\Project\HeroGacha\Tools\server.ps1 setup
 ```
 
-Then `server.ps1 start`, `stop`, `status`. `server.ps1 auto-on` starts both with Windows (a shortcut in the Startup folder), `auto-off` takes it away. After a change of `server.py`: `stop`, then `setup` again (it copies the new file and keeps everything else).
+Then `server.ps1 start`, `stop`, `status`. `start` asks Windows Explorer to run the two (through `run.lnk`), so they go on when the window it was typed in, or the program around it, is closed; `start.log` says when and by whom. `server.ps1 auto-on` starts both with Windows (a shortcut in the Startup folder), `auto-off` takes it away. After a change of `server.py`: `stop`, then `setup` again (it copies the new file and keeps everything else).
 
 The key, `tunnel.json`, `tunnel.yml` and `cert.pem` in `E:\Secrets\HeroGacha` are secrets: never in Git, a log or a message. A new key or address reaches the phones only through a new build, installed by hand.
 

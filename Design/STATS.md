@@ -60,8 +60,27 @@ from idea: u can rebalance given stat
 - Attack of a healer drives her healing.
 - The fight lead picks the numbers behind low, med, high, very high, may rebalance them to fit the ideas, and shows the table.
 
-## Open, asked to the owner
+## The owner's answers, word for word
 
-1. Range distances were left empty. Proposed: med 5 m, long 8 m (today 7 to 7.4 m for all).
-2. Lin dodges 40 percent today. Is the 10 percent base her whole dodge, or does her passive add to it?
-3. Med range has no special. Meant so?
+```
+ass can get interrupt by warrior so keep it that way. incase happen they can still fight instead of being hard countered
+range need no dodge
+need add defense calculation
+penetration will penetration base number stat before those number calculate into final %
+block = just a block animation. some have shield some not. we need to decide the animation or how it work per char
+healer + support bypass rule and set damge to low for both unless stated otherwise
+```
+
+Read as:
+
+- Assassin stays as written (medium defense, high attack). No rebalance.
+- No dodge for ranged classes.
+- Defense is a number that becomes a share of damage stopped; penetration cuts the number first. Tough classes and enemies carry defense.
+- A block stops the hit and plays a block animation. Shield or not, the animation and how it works are decided per character, with the owner.
+- Healer and Supporter: attack low. Healing is its own number (medium), so low attack does not weaken it.
+
+## Settled (owner: "yes 5m and 8m, block takes no damage. lin add more on top")
+
+- Range: med 5 m, long 8 m.
+- A blocked hit does no damage.
+- Lin's passive adds its dodge on top of the 10 percent base.

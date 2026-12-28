@@ -19,7 +19,9 @@ public abstract partial class Ranked : Fighter
     protected abstract bool Watchful { get; }
     public int Column { get; set; } = 1;
     /// <summary>Only for checks: stands there at once.</summary>
-    public void Put(Vector3 at) => Place_(at);
+    public void Put(Vector3 at) { Placed = Time.time; Place_(at); }
+    /// <summary>For the checks: when one of them last set somebody down by hand, often right into others.</summary>
+    public static float Placed = -9;
     /// <summary>The round begins now: an assassin dashes, if it is free to.</summary>
     public bool Eager;
     public bool Far => Kit.Of(Class).Far;
@@ -208,14 +210,20 @@ public abstract partial class Ranked : Fighter
     /// <summary>The dash starts. An assassin's goes to the weakest of those who fight from afar, if there is none to the last column; at: to this one instead.</summary>
     protected void Charge(Ranked at = null)
     {
-        if (Class == Job.Assassin) { var weak = Weakest(); if (weak) at = weak; else if (!at) at = Deepest(); } if (!at) return; mark = at; if (Class == Job.Warrior) Sprung(); else { rest_ = Time.time + HuntRest; Set_?.Invoke(this, at); } round = -1; Cancel(); hunter = null; dash = Flat(mark.transform.position - transform.position).magnitude / Speed + .4f;
+        if (Class == Job.Assassin) { var weak = Weakest(); if (weak) at = weak; else if (!at) at = Deepest(); } if (!at) return; mark = at; if (Class == Job.Warrior) Sprung(); else { rest_ = Time.time + HuntRest; Set_?.Invoke(this, at); } round = -1; Cancel(); hunter = null; dashed = 0; dash = Flat(mark.transform.position - transform.position).magnitude / Speed + .4f;
         Fx.Shade(this, Tone, dash, .27f, true, .7f, .3f, 0, .045f); Fx.Dust(transform.position, Flat(transform.position - mark.transform.position).normalized * 1.8f, 8);
     }
+
+    /// <summary>The low run of a dash, the same for everybody (owner, 27 December 2026: one movement animation of each type, own ones only where named; Lin's is her flying knee).</summary>
+    protected static readonly Pose Low_ = new() { hip = new(.10f, .68f), pelvis = 30, turn = 66, chest = 44, twist = 70, lead = new(.30f, -.48f, .26f), rear = new(-.62f, -.26f, .30f), leadElbow = new(-.6f, -.8f, .3f), rearElbow = new(-.6f, -.4f, .6f), leadFoot = new(.46f, .14f, -.08f), rearFoot = new(-.62f, .22f, .10f), leadHeel = -10, rearHeel = 52, leadKnee = new(1, 0, .2f), rearKnee = new(1, 0, .3f) };
+    float dashed;          // seconds of the dash so far: the way into its pose
+    /// <summary>Not on the way round to the back: there the feet run.</summary>
+    protected override Pose Evading { get { if (!Dashing || round >= 0) return null; var p = Pose.Mix(Posed, Low_, Mathf.SmoothStep(0, 1, dashed / .08f)); return Right ? p : p.Flipped(); } }
 
     /// <summary>One picture of the dash, through everybody. False: it is over.</summary>
     protected bool Rush()
     {
-        dash -= Time.deltaTime; if (!mark || !mark.Alive || Stunned || dash <= 0) { dash = 0; round = -1; return false; } if (round >= 0) { if (Slips_()) return true; round = -1; dash = 0; Face(mark.transform.position - transform.position); return false; }
+        dash -= Time.deltaTime; dashed += Time.deltaTime; if (!mark || !mark.Alive || Stunned || dash <= 0) { dash = 0; round = -1; return false; } if (round >= 0) { if (Slips_()) return true; round = -1; dash = 0; Face(mark.transform.position - transform.position); return false; }
         var to = Flat(mark.transform.position - transform.position);
         if (to.magnitude < Near) { dash = 0; Fx.Dust(transform.position, Aim, 6); if (Class != Job.Assassin) return false; Meet(mark, 2.5f); Ended?.Invoke(this, null); seen_ = Random.value < Notice; return Pounce(); }
         Head(to); Play("run", .08f); Tick(to.normalized * Speed); return true;
