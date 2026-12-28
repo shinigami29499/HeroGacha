@@ -6,7 +6,37 @@ One game mode: Story. No real money anywhere. No chevron arrows anywhere. Our ow
 
 ## Study
 
-(Being written: what makes game UI good, and how Chaos Zero Nightmare builds its screens.)
+Researched 28 December 2026. "Seen" is something visible in a screenshot, a video frame or a source; "our rule" is what we take from it. Sounds, haptics and transition timings of the example could not be seen.
+
+### How Chaos Zero Nightmare builds its screens (seen)
+
+Sources: a Japanese UI designer's critique with screenshots (<https://note.com/togetogedesign/n/nc2f1042fe54e>) and player videos (<https://www.youtube.com/watch?v=h1W84idIB5A>, <https://www.youtube.com/watch?v=X7KgZDmBqP8>, <https://www.youtube.com/watch?v=jI_V4i3DjKI>, <https://www.youtube.com/watch?v=2V8qDNR7nd0>).
+
+- **Home:** the chosen hero nearly the full screen height in the middle; one column of destinations at the right, the story largest with the current chapter under it; player level and one current task at the top left; stamina and the menu at the top right; banners in the lower corners. No tab bar. Mail, storage, shop, achievements and settings sit in a drawer.
+- **Every other screen:** back and the screen's name at the top left, home and menu at the top right, and only the money that screen spends.
+- **Hero page:** a column of hero faces, so you change hero without going back; tabs beside it; large art in the middle; numbers and one orange button at the right.
+- **Before a fight:** three tall slots at the left; the stage, its three star goals and Enter at the right. The result screen ticks the same three goals.
+- **Fight:** one health bar for the team at the top left; cards at the bottom centre; special skills bottom left; end turn bottom right. (It is turn based; ours is not.)
+- **Look:** menus pale with thin lines, home and fight dark; badges are small red diamonds, repeated at each level down to the thing that waits.
+- **Locked things** stay in place, greyed with a padlock. Items say where to get them and lead there.
+
+### What makes game interface good (the rules we build by)
+
+1. One largest "next thing" a screen; everything else clearly quieter.
+2. The common tasks lie on the home screen, not in a drawer. A few more taps are fine if each step is obvious.
+3. Back, name and home always in the same place; the Android back key closes what is on top first.
+4. Frequent buttons near the lower corners, under the thumbs; every place to touch at least 144 units (48 dp) with space between; nothing to touch in the camera cutout or right at the side edges (<https://support.google.com/accessibility/android/answer/7101858>, <https://developer.apple.com/design/human-interface-guidelines/game-controls>).
+5. A press answers within a tenth of a second; a page comes in 200 to 300 ms and leaves a little faster (<https://www.nngroup.com/articles/animation-duration/>). Ours fade in 450 ms, chosen earlier so that the step from the dark fight to the light page does not flash; between two light pages it can be shorter.
+6. Readable text: the example's smallest text is about 8 pt on a phone, under Apple's 11 pt minimum, so we do not copy its sizes (<https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/101>).
+7. A badge only for something the player can act on, gone when done.
+8. A locked thing says how to open it; an empty screen says what will be there and how to get it (<https://www.nngroup.com/articles/empty-state-interface-design/>).
+9. Never tell two things apart by colour alone.
+
+### What we take, and what we leave
+
+- Take: the hero large on the home screen, back and name left with home right, only the money a screen spends, a strip of hero faces on the hero page, star goals carried from the stage to the result, "where to get it" on items.
+- Do better: mail, missions and items on the home screen itself (our game is small enough to need no drawer); larger text.
+- Leave: its arrow shapes (they are chevrons, which the game never shows), thin pale labels, many kinds of money.
 
 ## Our look
 
@@ -25,8 +55,8 @@ Pictures: `D:\AnimeArt\HeroGacha\interface\pictures\ui2\`. Scripts that draw the
 | Picture | Screen | In the game today |
 | --- | --- | --- |
 | `01-screen-map.png` | every screen and the ways between them | |
-| `02-title.png` | title, tap to start | no |
-| `03-home.png` | home: the chosen hero large, Story, Heroes, Team, Recruit, Items, Shop, Playground, Mail, Missions, News, Records | no (the pause menu does some of it) |
+| `02-title.png` | title, tap to start | built on `claude/interface-home`, not yet run in Unity |
+| `03-home.png` | home: the chosen hero large, Story, Heroes, Team, Recruit, Items, Shop, Playground, Mail, Missions, News, Records | built on `claude/interface-home`, not yet run in Unity, with what the game has today (Heroes, Team, Playground, Story, News, Records, Settings, Help) |
 | `04-story-chapters.png` | chapters | no |
 | `05-chapter-stages.png` | the stages of a chapter and the chosen one | no |
 | `06-team-before-fight.png` | team and places before a fight | no |
@@ -76,8 +106,8 @@ Every new word in the drawings: screen names, tile names and their small lines, 
 
 ## Build order
 
-1. The sheet of new signs and the common parts (top bar, buttons, plates).
-2. Home, with what exists wired to it, and the title.
+1. The sheet of new signs and the common parts (top bar, buttons, plates). *Signs and tile done.*
+2. Home, with what exists wired to it, and the title. *Written; waits for Unity. Until there are chapters, Story goes on with the fight there is.*
 3. Heroes and hero page with the 5:7 cards, settings, records.
 4. Story: chapters, stages, team before the fight, results. Stand-in: the chapter's stages are the rounds of today's fight until the story rules are decided.
 5. Recruit, items, missions, mail, shop, raising a hero: after the rules above are answered.

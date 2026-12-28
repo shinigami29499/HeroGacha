@@ -12,6 +12,8 @@ Owner's words to the coordinator: "i want interface lead to go learn how to make
 
 Where it is kept: the study and the screen map in `Design/UI.md`, the drawing scripts in `Design/ui/`, the pictures in `D:\AnimeArt\HeroGacha\interface\pictures\ui2\`.
 
+State: study written; all 22 screens drawn and their paths sent to the coordinator with the rules the owner has to decide and the art the design lead has to make (both at the end of `Design/UI.md`); title and home written in code. Next: heroes and hero page with the 5:7 cards, settings, records, then Story (chapters, stages, team, results). Screens that need rules wait.
+
 ### Now (28 December 2026, evening)
 
 The coordinator took the three picks (the owner told it not to ask): pause menu A, playground A with Idle, Heavy hit, Shot, Drag, Burn, Poison, Lightning, Low health and Threat kept, 5:7 screens hero page A and fight faces head and shoulders. No workers are open.
@@ -20,6 +22,7 @@ The coordinator took the three picks (the owner told it not to ask): pause menu 
 | --- | --- | --- | --- |
 | Pause menu A (`HudPages.cs`, `HudNotice.cs`, `HudNews.cs`) | `claude/interface-pause-menu` (`109b4c88`), also in the lead's branch | compiles; **not run in Unity** | a Unity turn from the coordinator (asked, no answer yet): `touch "buttons and menus"`, with `Logs/update.txt` in the main folder so the notice shows, pictures `pause`, `pause-weathers`, `notice`, `legend`; also open it on 16:9 and look; commit the new `Resources/world.txt.meta` Unity writes |
 | Story of the world (coordinator, 28 December): a fifth small tile "Story" in the pause menu opens "The world" in two columns (`HudStory.cs` `Legend()`, `Resources/world.txt`) | the same branch (`c02830f8`) | compiles; **not run in Unity**; drawings `..\pictures\legend-page.png`, `legend-menu.png` (`..\mock\legend.py`) | the same turn. `world.txt` is a word-for-word copy of "## The world" in `Design/story/WORLD.md`: when the story lead changes that part, copy it again |
+| Title and home screen (`HudHome.cs`, `Resources/menu-signs.png` from `Tools/ui.py`); a Home button in the pause head | `claude/interface-home` (`3f0b80b7`), on top of the pause menu branch, so **it is the branch for the Unity turn** | compiles; **not run in Unity** | the same turn: `touch "buttons and menus"` now also walks home and title (pictures `home`, `title`); then look at both pictures and at the home button in the pause head; commit the `.meta` files Unity writes for `HudHome.cs` and `menu-signs.png`. "Records" and "Tap to start" are asked of the UI writer |
 | Playground A (`HudPlay.cs`, `BookCheck.cs`) | `claude/interface-lead-3-dd015b` (`74754da1`, WIP) | screen written; compiles only with stand-ins | merge the fight lead's side, compile, Unity turn (`touch "buttons and menus,playground"`) |
 | 5:7 screens | nothing yet | waits for the design lead's new still cards in `Assets/` (Celestia's needs the owner's yes); 720 x 1008 stand-ins to lay out with: `Design/cards/now/` `lin.jpg`, `lielle.jpg`, `celestia.jpg` on `claude/design-lead-3-396d51` | build as under "After the card pick" below |
 
