@@ -145,6 +145,7 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 ## Warrior | warrior
 ^ job:Warrior
 = Fights up close and protects those who fight from afar.
+- [on:Has:] a default [block:block], see Defense
 - [on:Attacks first:] whoever is on a ranged ally, then the nearest
 - [on:Assassins:] within [n:@guards m] count [n:@nearer m] nearer
 ! Keep a warrior near your support.
@@ -179,6 +180,7 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 ## Enemy knight | knight
 ^ job:Knight
 = An enemy that stands in front and lasts longer.
+- [on:Has:] a default [block:block], see Defense
 - [on:Attacks:] the nearest enemy
 - [on:From:] round 3
 - [on:Ranged heroes:] must shoot it while nobody else fights it
@@ -311,12 +313,22 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 > Stopping and avoiding hits
 ## Block | guard
 = [block:Block] a hit and take no damage.
+- [on:Who:] warriors and knights, heroes and enemies
+- [on:Only:] hits from inside the front angle
 - [on:During a stun:] not possible
-### Lin
+- [on:Stance:] guard up in melee or against a shot, kept [n:@lingers s] after
+- [on:Any side:] [barrier:barrier] and [safe:invulnerable]
+### Lin | Warrior
 - [on:Chance:] [n:@block%]
-- [on:Fire Dome:] stops every hit, even during a [stun:stun]
-### Enemies
-- [on:Only:] light blows, giants never
+- [on:Angle:] [n:@angle] degrees
+- [on:Fire Dome:] stops every hit from any side, even during a [stun:stun]
+### Enemy warriors | Warrior
+- [on:Who:] also enemies without a class sign
+- [on:Chance:] [n:@classblock%], light blows only
+- [on:Angle:] [n:@angle] degrees
+### Enemy knight | Knight
+- [on:Chance:] [n:@block%], light blows only
+- [on:Angle:] [n:@angle] degrees
 
 ## Evade | vanish
 = [evade:Evade] a hit and take no damage.
@@ -324,6 +336,7 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 ### Lin
 - [on:Chance:] [n:@evade%]
 - [on:How:] steps aside, sometimes behind the attacker
+- [on:Side:] any, the front angle is only for blocks
 
 ## Counter | fist
 = Striking back after a block or an evade.
