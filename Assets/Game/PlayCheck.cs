@@ -13,10 +13,10 @@ public static class PlayCheck
 
     public static IEnumerator Run(StringWriter log)
     {
-        int round = Arena.Round, best = Arena.Best; float speed = Fx.Speed;
+        int round = Arena.Round, best = Arena.Best; float speed = Fx.Speed; int rate = Time.captureFramerate; Time.captureFramerate = 60;          // the same steps alone and in a long list of parts, so its time limit fits both
         foreach (var who in Heroes) { Playground.Enter(who); for (int i = 0; i < 10; i++) yield return null; yield return One(log); }
         Playground.Leave(); for (int i = 0; i < 6; i++) yield return null; for (float t = 0; t < 3 && Arena.Round < Mathf.Max(1, round); t += Time.deltaTime) yield return null;          // the round counts up a moment after the new start
-        log.WriteLine($"playground: back in round {Arena.Round} of {round}, best {Arena.Best} of {best}, team of {Hero.Team.Count} {Say(!Playground.On && Arena.Round == Mathf.Max(1, round) && Arena.Best == best && Hero.Team.Count == 5)}"); Fx.Speed = speed;
+        log.WriteLine($"playground: back in round {Arena.Round} of {round}, best {Arena.Best} of {best}, team of {Hero.Team.Count} {Say(!Playground.On && Arena.Round == Mathf.Max(1, round) && Arena.Best == best && Hero.Team.Count == 5)}"); Fx.Speed = speed; Time.captureFramerate = rate;
     }
 
     /// <summary>A button that shows its action over and over: it has to come a second time by itself, and to end when the once of the same skill is pressed.</summary>
