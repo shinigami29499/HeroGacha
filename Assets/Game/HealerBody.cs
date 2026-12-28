@@ -6,7 +6,7 @@ public class HealerBody
 {
     const float Foot = .80f;          // the staff in the fight, metres below the fist
     // Metres on the screen between the middle of her face and: the shaft, the middle of the head of the staff (a ring), a fist. The same numbers as in Tools/play_moves.py.
-    const float OffShaft = .17f, OffHead = .26f, OffFist = .22f, HeadAt = .51f, Slide = .18f, SlideBoth = .04f;
+    const float OffShaft = .17f, OffHead = .26f, OffFist = .235f, HeadAt = .51f, Slide = .18f, SlideBoth = .04f;
     const float Fists = .07f;          // so near do the two hands come on the shaft, unless a pose asks for less
     readonly Transform root, staff, neck, head, chest; readonly Poser poser; readonly Cloth cloth;
     readonly Transform[] upper = new Transform[2], lower = new Transform[2], hand = new Transform[2];          // 0 left, 1 right
