@@ -10,6 +10,7 @@
   4. [ ] Attack 2: jab, low kick, spinning back kick (proposed by the main session)
   5. [ ] Flying knee; thrown and launched bodies, landing into lying
   6. [ ] compile, comments, simulator, Unity turn with films before and after (both facings, game camera and side), design judges, READY
+- **Judges the look:** design lead `orca_session_id:45518e5c-5a75-43e3-82ed-96650d40f5ce` (new since 28 December, afternoon)
 - **Unchanged:** beats, damage, total time, chance, speeds, rules, CC times
 - **Result:** nothing yet
 - **Next step:** research, then the stick films
