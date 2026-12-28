@@ -74,7 +74,7 @@ public static class ReactCheck
             s = default; var from = Flat(x.transform.position); float t = 0; bool ended = false; s.lain = -1; var landed = Fighter.Landed; Fighter.Landed = (of, by, blow) => { landed?.Invoke(of, by, blow); if (of == x) s.struck = true; };          // somebody else came in between
             for (int i = 0; t < most && x && x.Alive && !ended && i < Most; i++)
             {
-                Nurse(); Room(); yield return null; t += Time.deltaTime; if (x.Stunned || t < .1f) s.way = Vector3.Dot(Flat(x.transform.position) - from, way); s.high = Mathf.Max(s.high, x.transform.position.y, x.Aloft); s.dizzy |= x.Dizzy; if (x.Downed && !s.down) { s.down = true; s.lain = t; s.stop = t; } if (x.transform.position.y > .06f) s.stop = t; if (x.Dizzy) s.stunned = t;
+                Nurse(); Room(); yield return null; t += Time.deltaTime; if (x.Stunned || t < .1f) s.way = Vector3.Dot(Flat(x.transform.position) - from, way); s.high = Mathf.Max(s.high, x.transform.position.y, x.Aloft); s.dizzy |= x.Dizzy; if (x.Downed && !s.down) { s.down = true; s.lain = t; s.stop = t; } if (x.transform.position.y > .005f) s.stop = t; if (x.Dizzy) s.stunned = t;
                 if (!x.Stunned && t > .1f) { ended = true; s.free = t; }
             }
             Fighter.Landed = landed;
