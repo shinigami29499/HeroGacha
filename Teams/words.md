@@ -188,12 +188,12 @@ Order of the coordinator: Lielle's texts, every word in the order a player meets
 
 ## Evyn & Nyve, the hero of two bodies (1.27)
 
-Rules: `Teams/confirmed/twins.md` (`4060e85f`). Names by the story lead, agreed to on 29 December 2026, open to the owner's change. Evyn is the black one, a knight when alone; Nyve is the white one, a mage when alone.
+Rules: `Teams/confirmed/twins.md` (`4060e85f`). Names by the story lead, agreed to on 29 December 2026, open to the owner's change. Evyn is the black one, a knight when alone; Nyve is the white one, a ranger when alone.
 
 | Form | Skill | Ultimate | Passives |
 |---|---|---|---|
 | Together, supporter | Tipping Scale | Full Circle | In Her Shadow; The Other Half |
-| Nyve alone, mage | Numbered Days | Last Snow | |
+| Nyve alone, ranger | Numbered Days | Last Snow | |
 | Evyn alone, knight | Come and Try | Sheltering Night | |
 
-No name yet: the class passives of supporter, mage and knight, because the rules do not say what they do. The texts are written once the fight lead has built the rules. What the rules call a shield is a "barrier" in the texts, the word the game explains already.
+No name yet: the class passives of supporter, ranger and knight, because the rules do not say what they do. The texts are written once the fight lead has built the rules. What the rules call a shield is a "barrier" in the texts, the word the game explains already.
