@@ -1,0 +1,15 @@
+# The first mage, dark element
+
+Owner, 29 December 2026, with a picture (`D:\AnimeArt\HeroGacha\mage\owner\idea.webp`): "first mage idea. dark element go cook base on our current art style / make a stoy, personality as well, u cook it".
+
+So the owner has settled: a mage, dark element, the look of the picture as an idea, in our art style. Everything else is ours to propose and the owner's to change.
+
+## Direction of the coordinator (not yet seen by the owner as a finished page)
+
+- **Core:** everybody fears the dark since a man taken by it struck down the gods. To her the dark is the night sky, the only place where stars can be seen.
+- **Character:** proud, theatrical, points at people, awake at night and sleepy by day; lonely, and afraid that people are right about her. A grown woman, never sexualised.
+- **Look:** keeps the rose hair, violet eyes, pointing hand with a star, open coat with long tails, one white and one black leg, belts, metal boots. Changed, because pink hair, side braid and flower clip together come too close to Tenebria of Chaos Zero Nightmare: hair turning to night violet, ornament of a star or moon, closed top, violet and black in the lead.
+- **Fight:** far away, damage to groups, night marks as stacks, a dark star that draws enemies together, a night sky as ultimate.
+- **Limits:** no link to the challenger beyond the common tale, nothing of the hidden twist.
+
+Order: story page (story lead, now), three sketches (design lead, after Evamor's sheet), rules on paper (fight lead, after Evamor's). Sheet, card, body and code only after the owner has picked. Planned 1.28.

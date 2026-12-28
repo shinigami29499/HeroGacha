@@ -13,16 +13,18 @@ Written by the main session only (the coordinator). Last change: 29 December 202
 | after that | the new look with the immersive home screen and face cards, moving cards of Celestia and Lielle, titles, gradients | `claude/interface-look` |
 | 1.26 | Lielle to play, recruiting, stacks | `claude/interface-126`, `claude/stacks`, `claude/lielle` |
 | 1.27 | Evamor | order settled, drawing next |
+| 1.28 | the first mage, dark element (owner, 29 December) | `Teams/confirmed/mage.md`; story page and sketches first |
 
 | Lead | Now | Next |
 | --- | --- | --- |
 | Fight | stacks for 1.26 | Lielle stands longer, rules of Evamor |
 | Motion (new) | Lin's boxing stance, three pictures; joins the repairs of Celestia's staff and sleeves | Celestia's film in Unity, Lielle's moves, Evamor's plan |
 | VFX | old dome back; ends the Unity turn (the Unquiet, chapters 6 and 8) | three looks of Lin's fire as pictures for the owner, the new dome in the same style (old one stays in the game), slashes |
-| Design (cards and drawings) | Lin's card B, finished | Celestia's clip in Flow, face cards (three for each hero), Evamor's sheet, sketches of the home background, Celestia's hand if still needed, skill pictures (Celestia, then Lin) |
+| Design (cards and drawings) | Lin's card B, finished | Celestia's clip in Flow, face cards (three for each hero), Evamor's sheet, sketches of the new mage, sketches of the home background, Celestia's hand if still needed, skill pictures (Celestia, then Lin) |
 | Model (new) | takes over; Lielle's body | heads from the side, Evamor's two bodies after the sheet |
 | Interface | numbers and bars for 1.25 | still pictures of the new home screen and hero page, the new look |
-| UI writer, Story | idle, all delivered | texts of Evamor's skills; whatever changes |
+| Story | who the new mage is: names, story, personality, lines | whatever changes |
+| UI writer | texts of Lielle's rules, done | texts of Evamor's skills |
 | Release | 1.24 shipped | 1.25 in three parts, the .exe tried by hand |
 
 **Waits for the owner's eye:** Celestia's clip (to be saved from Flow), Evamor's sheet, Celestia's fight film, before and after of the new look. **Only the owner can do:** try a version on the phone; yes or no to the download of the sound recordings.
