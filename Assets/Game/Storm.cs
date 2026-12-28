@@ -3,8 +3,8 @@ using UnityEngine;
 /// <summary>The shell of Lin's Fire Dome as one smooth ball of fire with slanted bands that stream round it (owner, 29 December 2026, with a picture: "lin can u do bomb like this? if not keep current"). Firedome.shader draws it: two draws, the half behind her and the half before her, instead of the three of the plates. Size, outline, times and rules are those of Fx.Shine.</summary>
 public static class Storm
 {
-    /// <summary>The switch: false draws the plates of cooled lava as before.</summary>
-    public static bool On = true;
+    /// <summary>The switch: false draws the plates of cooled lava as before. Off since the first films in Unity (29 December 2026): where several domes stand, the bands hide the fighters, and they are pointed (Teams/vfx.md).</summary>
+    public static bool On;
 
     const int Around = 48, Down = 14;
     static Material far, near; static Mesh shell; static bool missing;
