@@ -242,7 +242,7 @@ public partial class Hero : Ranked
 
     void Loose()
     {
-        if (Close) return; var foe = target && target.Alive ? target : Pick(); if (!foe) return; shots++;
+        if (Lights) { Gleam(); return; } if (Close) return; var foe = target && target.Alive ? target : Pick(); if (!foe) return; shots++;
         var from = transform.position + Aim * .55f + Vector3.up * .85f;
         switch (job)
         {
@@ -534,7 +534,7 @@ public partial class Hero : Ranked
         if (roll > 0 || free && move != null) return;          // the skill has begun a move of its own
         if (Kit.Far && Close)
         {
-            if (foe && next <= 0 && far < 2.2f && (led ? free : away_ <= 0)) { next = Pause(); since = 0; away_ = Escape; var blow = Walking ? StaffPush : Hand; blow.damage = Kit.shot * Weak; blow.force = Kit.impact * Weak / 9; Attack(blow, foe, Boost); ByHand = true; Gleam(); return; }
+            if (foe && next <= 0 && far < 2.2f && (led ? free : away_ <= 0)) { next = Pause(); since = 0; away_ = Escape; if (Lights) { Attack(NextShot(), foe); return; } var blow = Walking ? StaffPush : Hand; blow.damage = Kit.shot * Weak; blow.force = Kit.impact * Weak / 9; Attack(blow, foe, Boost); ByHand = true; Counts(); return; }
         }
         else if (foe && !answering && next <= 0 && Kit.Far && far < Kit.reach && !led && (since > 2.2f || Walking || !Pressed)) { next = Pause(); since = 0; Attack(NextShot(), foe); return; }          // with somebody at her heels she runs first, but not for ever
         bool springs = able && free && job == Job.Warrior && foe && Springs(far);          // a dash into the lock does not wait for the next blow

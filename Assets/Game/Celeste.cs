@@ -37,6 +37,8 @@ public class Celeste
 
     int attacks; readonly float[] ready = { float.NegativeInfinity, float.NegativeInfinity };
 
+    /// <summary>The next attack is a third one.</summary>
+    public bool Due => attacks == 2;
     /// <summary>To be asked once for every attack: true for each third one.</summary>
     public bool Attack() { attacks++; if (attacks < 3) return false; attacks = 0; return true; }
 
