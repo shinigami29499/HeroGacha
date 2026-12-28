@@ -70,5 +70,7 @@ Every round of pictures: write here and into the Flow project's saved rule what 
 
 - Liked: Lielle, the standard. Lin's pose and face on the local draft.
 - Disliked: a lower body that does not match the 3D model; glossy, soft fire laid on top of the drawing; sharp spiky fire; Celestia's flower of light; too much empty ground around Lin and Celestia; a figure scale that differs between heroes; a look that does not match the anime model; painting in old Flow projects ("Using old project might have bad result").
+- Liked (28 December, later): the first Lin of the new Flow project ("Lin art is okay now").
+- Celestia, after her rework: "it better if celese look a bit up". Head and gaze lifted a little.
 
 The sizes and measures above this section were written for 720 x 1280. When the card videos are taken up again, the moving card is 720 x 1008 and `card_kit.py` changes with it.
