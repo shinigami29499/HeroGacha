@@ -16,7 +16,7 @@ Light, tone and glow are only nearly those of Unity. No other effects, only a st
 
 `bash Tools/look/run.sh slam` shows the ground wave and pillars of her slam (`Thrust.cs`); the dragon is a mesh and is not drawn.
 
-`bash Tools/look/run.sh dome` shows the burning ring, flames and smoke at the foot of her dome (`Domefire.cs`), the flames on its edge, what flies when it breaks and the ring of its blast; the plates are a mesh and are not drawn. Those: `python Tools/look/dome.py <picture of the game> <out.jpg>`, above as on main, below as now: whole, half used up, two that overlap, three moments of the burst.
+`bash Tools/look/run.sh dome` shows the burning ring, flames and smoke at the foot of her dome (`Domefire.cs`), the flames on its edge, what flies when it breaks and the ring of its blast; the ball is a mesh and is not drawn. With it: `python Tools/look/shell.py <page of run.sh dome> <new page> storm|plates [two]`, `calm` with a page of `run.sh dome calm`, then `near.py ... 2`. The plates alone: `python Tools/look/dome.py <picture of the game> <out.jpg>`, above as on main, below as now: whole, half used up, two that overlap, three moments of the burst.
 
 `bash Tools/look/run.sh dragon` shows the flames on her dragon (`Forge.cs`, its class alone is cut out of the file for this); a dark stand-in lies where its body goes.
 

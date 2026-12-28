@@ -25,6 +25,19 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - Coordinator, after the films: right; the fire on the fists should read as a ball at 6 and 12 stacks, the figure must stay readable at 12. Done in the preview: rounder ball with a clear edge, one narrow flame on top, trails thinner and shorter while no blow lands. Look at both again in Unity.
 - Not seen in Unity. Film there: `stacks 1`, `stacks 6`, `stacks 12`, `Dome breaks`; then `touch` with `areas,hits,dome,lin`.
 
+## Lin's Fire Dome: a ball of streaming fire (29 December 2026), in the 1.25 branch
+
+- Owner, with a picture (`D:\AnimeArt\HeroGacha\work\dome-owner-2026-12-29\reference.png`, Vefects "Fire Storm Smoke Bomb", to learn from only): "lin can u do bomb like this? if not keep current".
+- `Storm.cs` and `Resources/Firedome.shader`, our own drawing: long slanted bands in clear steps round one smooth ball, dense behind her and at the outline, few and torn before her. Wear: slower, darker, larger holes. A blow: a bright ragged wave from where it hit. By force: torn outwards; at the end of its time: faster, then out. Size, outline, times and rules as before.
+- Switch: `Storm.On` (true). False, or a missing shader, draws the plates of `Dome.shader`. In a film: the word `plates` beside the others.
+- Two draws for each dome instead of three. The cost on the phone is not measured.
+- Film, today beside new, preview without Unity: `D:\AnimeArt\HeroGacha\work\vfx-dome\dome-today-and-new.mp4`. Made with `Tools/look/shell.py`. Not seen in Unity: film `Dome breaks`, `domes` and the same with `plates`, touch `dome,ball`.
+
+## The design lead's view of the films (29 December 2026)
+
+- Done for 1.25 (2c65da9d): hand trails half as wide and a third shorter in a run from 6 stacks, small prints with one stack, smoke as few large puffs, no clean circles at the burst, uneven tongues on the arch.
+- For 1.26, on `claude/vfx-slash`: Lielle's water cooler and greyer (light CFDAE6 to C2DEF0, body 84A2BF to 6F95BD, edge 2D4258, heart white), rapier 0.92 m from the middle of her fist, uneven ripples open in one place; Lin's side kick with the tongues of the low kick, thick at the heel, thin towards the hip, ending in red.
+
 ## Order of work
 
 1. New fire: burn, hand fire, feet and steps, dome, dragon strike, ultimate. Done when close pictures and a short film from the game are with the coordinator, for the owner to judge. Nothing ships before.
