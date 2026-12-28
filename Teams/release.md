@@ -2,11 +2,10 @@
 
 Held by: orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 (Orca, `HG release lead`, Sonnet 5.6), since 28 December 2026, 07:40, from local_7d82a21d-3bea-4bc0-a823-d90fd629ab12. Branch `claude/release-lead` (from `claude/apk-63ff67` `ce17332`, `main` `ebed795` merged in: `de7c2b0`). Works alone, no workers.
 
-## Now (28 December): 1.7 is out
+## Now (28 December): 1.8 is being shipped
 
-- 1.7 (build 7) with the fight's `89afdd5`, in the Drive (`Latest`, `App versions\1.7 (2026-12-28)`) and on the download route. `main` pushed. Not tried on a phone. Check of the join: `refresh`, one `demo` with 0 errors in `editor.log`, one picture looked at; game files identical to what the fight ran.
-- Unity is closed, the lock is free. The one whose turn it is starts it: `"C:/Program Files/Unity/Hub/Editor/6000.6.7f1/Editor/Unity.exe" -projectPath E:/Project/HeroGacha -logFile E:/Project/HeroGacha/Logs/editor.log`.
-- Window now: the interface's short turn (`b318524`, merges `main` first).
+- Interface READY `21d9b6a` is joined on this branch with `main`. Waits for the heavy lock. Then: main folder ff, `refresh`, one `demo`, push, quit Unity, `release.py`, push, free the lock.
+- Then design's picture turn (`24d7acb`, merge `main` first).
 
 Owner, 28 December, through the main session (`msg_91289e29b52d`): decide obvious things and what you are confident suits their taste, say it in one line in READY. Still theirs: money, sign-ins, downloads and installs, deleting for good, messages to people, a new class, and what they want to see first. Tests stay as they are. 1.4 ships as soon as it passes.
 
@@ -49,7 +48,7 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | done | Fight | `f2c39df`: passed, ships as 1.6 | yes |
 | done | Interface | `c24a715`: **failed** (playground panel drawn at 0.71 size), not joined | yes |
 | done | Fight | `89afdd5`: passed, ships as 1.7 | yes |
-| now | Interface | `b318524` (one line mend, `f33d85e` merged in): `touch "buttons and menus"` only | no |
+| done | Interface | `21d9b6a`: passed, 0 `WRONG`, ships as 1.8 | yes |
 | next | Design | `24d7acb` (Lin shoulders: `Hero.fbx`, `red_parts.py`): pictures before and after: `refresh`, `bones front`, `bones front full`, one `demo` | no |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
