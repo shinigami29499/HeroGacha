@@ -6,8 +6,8 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Starts: when the last round ends
 + Ends: when the last enemy falls
 = Clear every round to win the fight.
-= Each round brings more enemies.
-= Enemies get 12% stronger each round.
+= Each round brings more and stronger enemies.
+= In a long round, all hits get stronger and healing gets weaker.
 = Round [n:@giantevery] brings a giant.
 = A fallen hero stays down until a skill can [revive:revive] them.
 = If every hero falls, the fight is lost.
@@ -176,7 +176,8 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Wait: full [mana:mana]
 = The strongest skill. Uses all [mana:mana].
 = The hero is [safe:invulnerable] while using it.
-= With AUTO on, heroes use it by themselves.
+= Cannot be used right at the start of a fight.
+= With AUTO on, heroes wait for a good moment to use it.
 - [stun:Stun].
 - The hero is down.
 ! Save it for a crowd or a giant.
