@@ -39,6 +39,11 @@ Branch `claude/priceless-euclid-1872bc`, with 1.25 (24b1c166) and the motion lea
 - Not checked: anything in Unity, Lin herself, the phone.
 - Cost by the preview, same 3.2 s, attack 2, the rejected balls and look B: 11.4 and 12.4 m2s at 1 stack, 15.7 and 16.5 at 6, 23.0 and 24.0 at 12. No new draw call, but each pixel of a ball costs more. If `perf` says dearer than 1.24, take it from the smoke first.
 
+## Slashes for 1.26 (29 December 2026, 03:52)
+
+- Branch `claude/vfx-126`, 4fdca3fe: `claude/stacks` (3c2c4c17), 1.25.1 as of e8488c5c and `claude/vfx-slash`. Only Lielle's rapier (water) uses `Slashes.cs`; the fire crescent of Lin's kicks had points and is left out. Compiles, simulator right, shader seen in the browser, not seen in Unity (film words: `lielle,Attack 1,Attack 2`).
+- What still changes in 1.25.1 has to be merged into it; then tell the fight lead the commit.
+
 ## Lin's fire is round (29 December 2026, night), turned down by the owner
 
 - Owner's words and the rule: `Teams/confirmed/game-art.md`, first section on Lin's fire. Film: `D:\AnimeArt\HeroGacha\work\vfx-lin-fire\lin-round-fire.mp4` (attack 1, attack 2, run; 1, 6, 12 stacks; preview without Unity).
