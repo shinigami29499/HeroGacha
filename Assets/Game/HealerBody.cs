@@ -6,7 +6,7 @@ public class HealerBody
 {
     const float Foot = .80f;          // the staff in the fight, metres below the fist
     // Metres on the screen between the middle of her face and: the shaft, the middle of the head of the staff (a ring), a fist. The same numbers as in Tools/play_moves.py.
-    const float OffShaft = .17f, OffHead = .272f, OffFist = .235f, HeadAt = .51f, Slide = .18f, SlideBoth = .04f;
+    const float OffShaft = .17f, OffHead = .301f, OffFist = .235f, HeadAt = .539f, Slide = .18f, SlideBoth = .04f;
     const float Fists = .07f;          // so near do the two hands come on the shaft, unless a pose asks for less
     // The staff changes sides of her face: seconds it takes, degrees its head is tipped from upright on the screen towards the camera, metres past the middle before it starts, how much further from her it goes meanwhile.
     const float SwingTime = .4f, Tip = 45, HoldSide = .03f, Out = .23f;
