@@ -19,6 +19,7 @@ Write down work as you go (WORKING.md, "Write it down as you go"): the account c
 - Free only: no paid assets, tools, services or hiring. No real-money gacha. Downloads, installs and permanent deletion need the owner's yes. The owner signs in to Unity, never you.
 - Target: Android phone, landscape, slanted view from above like GrandChase (owner, 26 December 2026), low battery use: cap the frame rate, atlas the sprites, keep overdraw low. Test on the phone early.
 - Answer the owner in short, plain words.
+- **A new class is never filled in by guessing** (owner, 28 December 2026: "whenever creating new class. if I miss anything, u need to ask me before implement"). Before building one, list what the owner has not said and ask it in one go: role, movement (walk or run, speeds, dash), target and lock, stats, the two basic attacks, skills and ultimate, reactions, look. This beats "decide it yourself".
 - **Judge every ask before doing it** (main session and every lead). Owner, 27 December 2026: "correct if i am wrong or implemt if i correct or improve if i need".
   - Wrong (a wrong fact, or it would break another thing or an earlier decision): say so first, with the reason and what would work instead. Never build it silently, never drop it silently. The call stays with the owner.
   - Right: do it as asked.

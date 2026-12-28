@@ -83,6 +83,8 @@ public static class Playground
                 Skill(0, () => Blows(3)); if (kit.second == Kit.Second.Dome) Skill(1, () => Struck(Hero.Fate.Dome)); if (kit.second == Kit.Second.Slip) Skill(1, () => Struck(Hero.Fate.Evade)); Skill(3, Ultimate); break;
         }
         Add(Group.Happens, "Light hit", () => Struck(Hero.Fate.None)); Add(Group.Happens, "Heavy hit", () => Struck(Hero.Fate.None, Foe.Order.Heavy)); Add(Group.Happens, "Shot", () => Struck(Hero.Fate.None, Foe.Order.Star));
+        Vector3 Off(Hero h, float far) => Flat_(h.transform.position - Near(h).transform.position).normalized * far;
+        Add(Group.Happens, "Push", () => Now(h => h.React(Fighter.Reaction.Push, Off(h, .8f)))); Add(Group.Happens, "Pull", () => Now(h => h.React(Fighter.Reaction.Pull, Off(h, -.8f)))); Add(Group.Happens, "Throw", () => Now(h => h.React(Fighter.Reaction.Throw, Off(h, 1.7f)))); Add(Group.Happens, "Launch", () => Now(h => h.React(Fighter.Reaction.Launch, Vector3.zero))); Add(Group.Happens, "Slam", () => Now(h => h.React(Fighter.Reaction.Slam, Vector3.zero))); Add(Group.Happens, "Throw and stun", () => Now(h => h.React(Fighter.Reaction.Throw, Off(h, 1.7f), true)));
         Add(Group.Happens, "Stun", () => Now(h => h.Stagger((h.transform.position - Near(h).transform.position).normalized * 3, Defence.Held))); Add(Group.Happens, "Burn", () => Now(h => h.Ignite(Near(h), 5, 4))); Add(Group.Happens, "Poison", () => Now(h => h.Poison(Near(h), 5, 4)));
         Add(Group.Happens, "Lightning", Thunder); Add(Group.Happens, "Low health", () => Now(h => h.Leave(.2f))); Add(Group.Happens, "Full health", () => Now(h => h.Leave(1))); Add(Group.Happens, "Defeat", () => Fall(Star)); if (who == Job.Healer) Add(Group.Happens, "Ally defeated", () => Fall(Ally));
 
@@ -91,6 +93,7 @@ public static class Playground
         return all;
     }
 
+    static Vector3 Flat_(Vector3 v) { v.y = 0; return v; }
     static bool Free() => On && arena && !Busy && Star && Star.Alive && dummies.Count > 0;
 
     // ---------------------------------------------------------------- what they show

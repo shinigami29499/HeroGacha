@@ -311,6 +311,8 @@ public partial class Fighter : MonoBehaviour
 
     /// <summary>How she guards herself.</summary>
     protected virtual Pose Shelter => Poses.Cover;
+    /// <summary>How fast the body gets into that pose: 24 takes about .12 s, 12 about .25 s.</summary>
+    protected virtual float ShelterSpeed => 24;
 
     /// <summary>The pose of a dodge at this moment, its feet already where they stand; null: no dodge. Eyes: degrees the face is turned to us meanwhile.</summary>
     protected virtual Pose Evading => null; protected virtual float? Eyes => null; protected Pose Posed => pose ?? Poses.Guard;
@@ -335,10 +337,10 @@ public partial class Fighter : MonoBehaviour
         else if (Alive && stun > 0)
         {
             var first = current == "body" ? Poses.Fold : Poses.Reel;
-            goal = tossed > 0 ? Poses.Flung : swept && hurting > .1f ? Towed() : Dizzy && hurting > .22f ? Sway() : hurting < .13f ? first : Poses.Totter; speed = tossed > 0 ? 18 : hurting < .13f ? 60 : 9;
+            goal = tossed > 0 ? Poses.Flung : Dizzy && hurting > .22f ? Sway() : hurting < .13f ? first : Poses.Totter; speed = tossed > 0 ? 18 : hurting < .13f ? 60 : 9;
         }
         else if (Alive && current == "idle") goal = Pose.Mix(Poses.Guard, Poses.Sink, .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2));
-        else if (current == "block") { goal = Shelter; speed = 24; if (goal == Poses.Dome) goal = Circle(goal); }
+        else if (current == "block") { goal = Shelter; speed = ShelterSpeed; if (goal == Poses.Dome) goal = Circle(goal); }
         else if (current == "win") { goal = Pose.Mix(Poses.Cheer, Poses.Guard, .05f + .05f * Mathf.Sin(beat * 2.4f)); speed = 9; }
         if (goal != null) pose = Pose.Mix(pose, goal, 1 - Mathf.Exp(-speed * dt));
         bool own = blow != null || goal != null || duck != null || Runs;
@@ -525,18 +527,16 @@ public partial class Fighter : MonoBehaviour
     /// <summary>Pushed off without being hurt.</summary>
     public void Nudge(Vector3 speed) { if (Alive && move == null) push = speed; }
 
-    /// <summary>The real stun, with stars and bar, only for skills: dome, slam, giant fist, a broken dash, lightning. Every one lasts Defence.Held, whatever is asked for. It never cuts a longer one that still runs (the drag of the cyclone).</summary>
+    /// <summary>The real stun, with stars and bar, only for skills: dome, slam, giant fist, a broken dash, lightning. Every one lasts Defence.Held, whatever is asked for. With a push of its own, from Knock on a Throw. Skills use React, which also asks for the immunities of the Move; here are those callers that go by speed.</summary>
     public void Stagger(Vector3 speed, float seconds)
     {
-        if (!Alive) return; if (!Dizzy) Texts.Say(this, Texts.Stun, Texts.Dazed); seconds = Defence.Held; if (seconds >= dizzy) dizzy = dazed = seconds;
-        Cancel(); worn = 0; steady = Toughness.steady; push = Knocked(speed); stun = dizzy; freeze = .1f; current = null; Play("react", .03f, .0001f);
-        hurting = 0; pose = Poses.Reel; Fx.Stars(this);
+        if (!Alive) return; bool clear = Clearheaded; if (!clear) Daze_(false); else { if (speed == Vector3.zero) return; Cancel(); stun = Mathf.Max(stun, .05f); } push = Knocked(speed);
     }
 
     /// <summary>The mini stun without a blow, where a dash ends: no stars, no word, no damage. It never cuts a longer one.</summary>
     public void Startle(Vector3 speed)
     {
-        if (!Alive || Firm) return; Cancel(); push = Knocked(speed); stun = Mathf.Max(stun, Defence.Mini); freeze = Mathf.Max(freeze, .06f); if (Dizzy) return; current = null; Play("react", .03f, .0001f); hurting = 0; pose = Poses.Reel;
+        if (!Alive || Firm) return; if (Clearheaded) { if (speed != Vector3.zero) { Cancel(); push = Knocked(speed); } return; } Cancel(); push = Knocked(speed); stun = Mathf.Max(stun, Defence.Mini); freeze = Mathf.Max(freeze, .06f); if (Dizzy) return; current = null; Play("react", .03f, .0001f); hurting = 0; pose = Poses.Reel;
     }
 
     public void Hurt(Fighter by, Strike s, Vector3 point)
@@ -567,7 +567,7 @@ public partial class Fighter : MonoBehaviour
         Landed?.Invoke(this, by, s);
         float force = (s.force > 0 ? s.force : s.damage / by.Normal) * Soak, loss = Mathf.Min(Health, Bear(s.damage * Soak * by.Dealt)); bool striking = Striking; Health -= loss; Texts.Number(this, loss, s.kind, s.critical); if (by != this) { by.Scored(this, loss); by.Weakens(this); if (Alive && s.burn + by.Sparks(this, s, point) is > 0 and var lit) Sear(by, lit); }
         var away = Flat(transform.position - by.transform.position); away = away == Vector3.zero ? by.Aim : away.normalized;
-        bool heavy = s.heavy && (!s.mild && !Firm && !Unmoved || !Alive), through = Breaks(heavy, force); Met?.Invoke(this, !through ? Impact.Flinch : !Alive ? Impact.Fall : heavy ? Impact.Heavy : Impact.Mini, striking, s);
+        bool heavy = s.heavy && (!s.mild && !Firm && !Unmoved && !Breathes || !Alive), through = Breaks(heavy, force); Met?.Invoke(this, !through ? Impact.Flinch : !Alive ? Impact.Fall : heavy ? Impact.Heavy : Impact.Mini, striking, s);
         if (!through) { Spared(); Flinch(s.low ? away * -.7f : away); Fx.Graze(Hits.Land(this, by, s, Impact.Flinch, point, away, by.Tone), away, by.Tone, s.heavy ? 1.5f : 1); return; }
         if (Trodden(by, s, point, away)) return;
         Cancel();
@@ -620,7 +620,7 @@ public partial class Fighter : MonoBehaviour
     /// <summary>Does this blow stop what the one who is hit does? If not, it is only a flinch.</summary>
     bool Breaks(bool heavy, float force)
     {
-        if (!Alive) return true; var d = Toughness;
+        if (!Alive) return true; var d = Toughness; if (!heavy && Clearheaded && !flying) return false;
         if (!flying || heavy) kept = 0;
         if (!heavy && !(flying && kept++ < 2))        // whoever flies is kept up by two more blows, not for ever
         {
@@ -696,10 +696,10 @@ public partial class Fighter : MonoBehaviour
     protected bool Tick(Vector3 walk)
     {
         float dt = Time.deltaTime; if (dt <= 0) return false;          // paused: a blow divides by this time and would never end
-        standing -= dt; Nudged = Vector3.zero; bool firm = Firm, borne = Carry(dt, out var ride);
+        standing -= dt; Clocks(dt); Nudged = Vector3.zero; bool firm = Firm, borne = Carry(dt, out var ride);
         if (freeze > 0)
         {
-            freeze -= dt; if (dizzy > 0) { dizzy -= dt; stun -= dt; }          // the freeze of a blow never makes a stun longer
+            freeze -= dt; if (dizzy > 0) stun = Mathf.Max(stun - dt, dizzy);          // the freeze of a blow never makes a stun longer
             body.speed = 0; if (Ousted(dt, out var off_)) Drift(off_, dt); else if (borne) Drift(Outside(ride, dt, true), dt);
             return false;
         }
@@ -709,7 +709,7 @@ public partial class Fighter : MonoBehaviour
         bool free = true; var wish = walk;
         if (stun > 0 || !Alive)          // the fallen never walk, however long they lie
         {
-            stun -= dt; dizzy -= dt; free = false; body.speed = 1; walk = Vector3.zero;
+            stun = Mathf.Max(stun - dt, Alive ? dizzy : 0); free = false; body.speed = 1; walk = Vector3.zero;
         }
         else if (move != null)
         {

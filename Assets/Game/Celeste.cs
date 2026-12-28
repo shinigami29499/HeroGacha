@@ -95,7 +95,7 @@ public class Celeste
     /// <summary>Throws all living enemies around somebody away and stuns them: Sanctuary when it rises, Unbroken Vow with longer numbers. lose: they also lose their target (Sanctuary, owner). Gives back how many.</summary>
     public static int Repel(Fighter who, float wide, float push, float stun, bool lose = false)
     {
-        int n = 0; for (int i = Fighter.All.Count - 1; i >= 0; i--) { var f = Fighter.All[i]; if (f is not Foe || !f.Alive || f.Safe) continue; var d = Way(who, f); float far = d.magnitude; if (far > wide) continue; f.Stagger((far > .01f ? d / far : who.Aim) * push, stun); if (lose) ((Foe)f).Unlock(who as Ranked); n++; }
+        int n = 0; for (int i = Fighter.All.Count - 1; i >= 0; i--) { var f = Fighter.All[i]; if (f is not Foe || !f.Alive || f.Safe) continue; var d = Way(who, f); float far = d.magnitude; if (far > wide) continue; f.React(Fighter.Reaction.Throw, (far > .01f ? d / far : who.Aim) * (push / Fighter.Carry_), stun > 0); if (lose) ((Foe)f).Unlock(who as Ranked); n++; }
         return n;
     }
     static Vector3 Way(Fighter a, Fighter b) { var d = b.transform.position - a.transform.position; d.y = 0; return d; }

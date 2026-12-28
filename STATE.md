@@ -1,21 +1,42 @@
 # State of the work
 
-Written by the main session only, kept true all the time. Last change: 27 December 2026, 15:50. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
+Written by the main session only, kept true all the time. Last change: 28 December 2026. Four leads work in Orca: see "Teams". How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
 
 ## Next step
 
-1. The release lead holds the Unity window and the final check since 28 December 00:35 (`Teams/test.md` on `claude/test-lead-e4b414`). Nothing pushed, no build passed yet: many WRONG lines, mostly from the role movement commit `16c2fd3`; the fight lead has them.
-2. From now each team tests its own work before READY; the release lead checks all together, pushes and ships APK 1.3 (WORKING.md, "Testing"). START.md and ASSETS.md get the texts below.
-3. Then Blender is free for the Celestia staff worker.
+**Go** (owner, 28 December, in the Orca session: "can u work from here. continue the project", "Yes go all in", "Start working on all other issues in parralel as well", then "Start build a heirachy like in project instruction", in Orca). The Orca main session (`orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`) only divides the work again; the leads stand under it in Orca (WORKING.md, "In Orca").
+
+The whole `touch` ran to its end on `7b45bb0` (`main` + class stats + Lin's attacks), 07:28 to 07:39: 461 lines ok, 12 WRONG, no exception. Log: `Logs/live-7b45bb0/log.txt` in the main folder. Causes found and mended up to `5d0cd9f`, not yet run in Unity. Open: feet off the ground in craters and a 23.6 cm slide (worker `sliding`), "words 0 to 1 each" at the cyclone (line 400, not looked at), sign covers 0 % (known, noisy).
+
+Four background workers of the main session finish their tasks, then the lead of the area takes the branch over:
+
+| Task | Branch | Team |
+| --- | --- | --- |
+| sliding, feet in craters | `claude/sliding` | fight |
+| Lin's boxing posture with new run limits | `claude/lin-posture-join` | design, then fight tests |
+| Lin's shoulders | `claude/lin-shoulders` | design |
+| Celestia's staff and film | `claude/angry-moser-adf22d` | design |
+
+Heavy jobs take turns by the lock `D:/AnimeArt/HeroGacha/work/heavy.lock` (`worker-rules.md` beside it).
+
+Order of work:
+
+1. Fight: fix the 1.3 fails, then class stats (`claude/class-stats`, `591d483`), then Lin's attack 1 and 2 (`claude/lin-attacks`, `a39c887`). `Teams/fight.md` on that branch.
+2. Interface: 1.3 fails (help, playground lines; `Teams/interface.md`), then the new playground list once the owner approves the drawing.
+3. Design: Lin's boxing posture (`d9e56a5`, needs new run limits, not joined), shoulders (Blender rebuild), Celestia's staff (`f0eac16`, unfinished, no film).
+
+Waiting for the owner: the playground list drawing (`D:\AnimeArt\HeroGacha\interface\pictures\playground-draft2-*.png`); six class-stat points (passives on top? enemy archers 5 m? 10 % healing only heals? giants and knights have defense? dome holds 55? stars roll dodge once?); the knight's block and design; Lin's block look; Lin's step while attacking; knight and assassin attacks too?; did "no crater" include the ultimate, and is the fire dragon part of the swirl?; six new pose pictures.
 
 ## Game
 
-- `main` has version 1.2 (build 2). Game code last tested on `26fde05`: `touch` ran to the end, 326 ok, 14 WRONG. All 14 have an answer in the branches below, none is confirmed in Unity yet.
-- Nothing of the branches below was played in Unity or on the phone.
+- **1.3 (build 3) is out** since 28 December 05:37 (Drive and download route), `main` pushed. Known minor bugs: `Teams/release.md`, "1.3 is out". Not tried on a phone.
+- The main folder is on `main` with uncommitted files Unity changed (scene, settings, packages, `.meta`): the release lead's to sort out, do not throw away unseen.
+
+- `Assets/_Recovery/` in the main folder is untracked (Unity's scene recovery): look before touching.
 
 ## Models now
 
-Tiers and who gets which: [WORKING.md](WORKING.md), "Agent budget". Checked on 28 December 2026. This account is on **Pro**: take the Pro column.
+Tiers and who gets which: [WORKING.md](WORKING.md), "Agent budget". Checked on 28 December 2026. This account is a **Team Premium** seat (`claude auth status`: team; rate limit tier max 5x): take the **Max** column. Fight lead Opus 5.6 high, other leads and main Sonnet 5.6 high.
 
 | Tool | Strong | Middle | Light |
 | --- | --- | --- | --- |
@@ -25,21 +46,27 @@ Tiers and who gets which: [WORKING.md](WORKING.md), "Agent budget". Checked on 2
 
 ## Teams
 
-| Team | Session | Branch, folder under `.claude/worktrees/` | State |
+| Team | Session | Branch (base) | State |
 | --- | --- | --- | --- |
-| Main | local_a4b52b19-3a37-4872-af5c-d1177acc397a | `claude/wonderful-jones-648e01` | only divides the work, keeps the notes |
-| Fight | local_7b4b30c7-db77-4216-b75e-dca98d03b760 | `claude/rules-30db51` | READY `bf0a3c0`, merged locally, untested; two check lines open |
-| Interface | local_1f35bd18-1559-4f19-982d-59e2e6f09ce3 | `claude/interface-e197ac` | READY `f483015`, merged locally, untested |
-| Design | local_4f44660a-4681-4433-bb4b-5434ae25ca4d | `claude/lin-art-5c379c`, `claude/celeste-model-9471d5` (`7ce3b72`) | worker local_85b6ad3b-ec0a-49da-95af-45fa5af60dcd keeps the staff off Celestia's face; film only when Unity is free |
-| Release | local_7d82a21d-3bea-4bc0-a823-d90fd629ab12 | `claude/apk-63ff67` | READY `76a894a`: server and tunnel no longer hang on a terminal; waits for the order for 1.3 |
-| Test | local_7a698b2b-ecad-45ca-8cbc-7bb147924780 | retired | handed over to Release; archive it when the app lets it |
+| Main | orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5 | `main` (main folder) | divides the work, keeps the notes |
+| Fight | being started | `claude/fight-lead` (from `claude/lin-attacks`, `5d0cd9f`) | Unity turn for the mended checks and Lin's attacks |
+| Interface | being started | `claude/interface-lead` (from `claude/interface-e197ac`, `f15d3ee`) | goes through its open wishes; playground drawing waits for the owner |
+| Design | being started | `claude/design-lead` (from `claude/lin-art-5c379c`, `dbc3aa3`) | takes over posture, shoulders, staff |
+| Release | being started | `claude/release-lead` (from `claude/apk-63ff67`, `ce17332`) | keeps the Unity queue; 1.4 when the fight passes |
+
+Workspaces: `C:/Users/hangu/orca/workspaces/HeroGacha/`. Older lead sessions (Orca `194897b1`, `385643b8`, `8fefd2d2`, `461d3576`, and those of the Claude app) are retired: give them nothing.
 
 Closed on 27 December, work joined into the leads' branches: Celestia and effects (`holy-2cc73f`), Ground markers (`markers-e0b62e`), Free camera (`camera-0ddf8e`), Words (`words-7033e2`), Celestia's art (`celeste-art-2abe3f`). Older `claude/*` branches are history.
 
 ## Open wishes of the owner
 
-- "also team lead need to take more responsible. don't ask my perms for obvious stuff anymore. like no need to ask me to create a member for their task". Done in the rules.
-- "each core team should have their own tester, like a main tester team should only test for compatibily (this could even fall into realease apk team) like if problem can affect other team they they go ask that team". Done in the rules.
+- 28 December, 05:30: "on session restart. start doing task. stop doing task at 6:00am . logur work publish apk and stand by for further instruction". After 6:00: logs written, APK out, no new work until the owner says.
+- (picture) "lin model fix. this is more like good posture for boxing also apply to her running motion as well . also I want current detoild of her model to be slightlt smaller and have more curveness". Picture: `D:\AnimeArt\HeroGacha\work\lin-posture\boxing-guard-2026-12-28.webp`. With the design lead.
+- (picture of the playground list) "fix this list each char will have cate name u choose 1 cate -> skills pick only 2 main: (range 1, range 2) (optional), mele 1, mele 2, dash (optional), casting healing (optional), casting buff (optional) 3 cate (optional) -> block (optional), evade (optional) 4 cate (no need - will be put with skill by looping animation or even better, let chose when pick, i let u design first then we fix) special -> block and counter, evade and counter, counter, return projectile, block projectile 5. movement: (some is optional), walk, run, dash, teleport, 6. pose: victory, lose, draw, down, defeated, injured... 7. ... sth else i miss". Picture: `D:\AnimeArt\HeroGacha\work\ui\playground-list-2026-12-28.png`. With the interface lead: drawing first.
+- "lin need redesign basic attack not punch chain or kick chain. instead -> attack 1, attack 2 both is 3 combo combined / 1: front hand hook, back hand hook, then mma med kick / 2: front hand jab, back hand liver shot then mma round house kick". Pictures: `D:\AnimeArt\HeroGacha\work\lin-attacks\`. Read as: two basic attacks of three hits each, replacing punch chain and kick chain; same total time and damage as each other, picked at random; same hit beats. With the fight lead.
+- (picture of the playground buttons) "fix this UI": `D:\AnimeArt\HeroGacha\work\ui\playground-buttons-2026-12-28.png`. With the interface lead.
+- "remove all current check defined movement, stat stuff for all sub class , only keep ass , warrior, healer or their class I will defined as we go . so touch does not test work that will be reworked". Read as: checks only, the game unchanged; keep the movement and stat checks of assassin, warrior and healer/support. With the fight lead.
+- "lin dom lin body animation change: refer this motion. like from standing then like that. dom should be smaller ulti mate remove the swirling and pull up effect. dom spear should not create cradle and lower ground". Motion: `D:\AnimeArt\HeroGacha\work\lin-dome\` (Mixamo, never in Git). Read as: dome pose from standing into that crouch block, smaller dome; ultimate loses both the swirl and the pulling up of enemies; the spear strike leaves no crater. With the fight lead (design helps). The earlier pull-up place bug and marker are dropped with it.
 - "i see some team leader is doing too much without assignig task to their member": fight and interface leads told to put up cards for two standing workers each; the owner clicks them in the lead's session.
 - Standing rule: ship an APK for every completed, tested feature, never asking (WORKING.md, "Taking over and shipping"). Nothing has shipped since 1.2: the tests still fail.
 - "need a help book for stuff like that. for now put class (movent logic, ...), state(combat, locked, target, ...), movement, status in it. can put more if u feel need to or redesign my suggestion as u see fit". With the interface lead; drawing first.
@@ -75,8 +102,8 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Waiting for the owner
 
-- Celestia staff worker: a yes for its Blender runs, in its session.
-- Nothing right now. Celestia's film comes when the staff is fixed.
+- The open points are listed under "Next step".
+- Fire effects: the cyclone that waited for a yes was removed with Lin's dome work, so the wish needs a new first effect (fight lead).
 
 ## For the notes at the next merge
 
@@ -87,7 +114,8 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Good to know
 
-- The general form of these working rules lies in `E:\Project\agent-workflow`, private: https://github.com/shinigami29499/agent-workflow (`a53316d`). **General rules in step up to `b16101d`** of this repository (WORKING.md, "The general rules repository"). `gh` is signed in on this PC.
+- Do not delete or clean these folders under `.claude/worktrees/`: `lock-range-75cac2` and `reverent-cray-313000` hold 7 unsaved files each. `D:/AnimeArt/HeroGacha` (11) and `E:/Project/HeroGacha-Build` (12) have unsaved files too (checked 28 December, 29 folders, 14 with something unsaved or held only there).
+- The general form of these working rules lies in `E:\Project\agent-workflow`, private: https://github.com/shinigami29499/agent-workflow (`a53316d`). **General rules in step up to `0416e46`** of this repository (WORKING.md, "The general rules repository"). `gh` is signed in on this PC.
 - Backup of the signing key, the address and `Assets/Moves`: `I:\My Drive\HeroGacha private`, 42 files compared on 27 December. A new PC: `RECOVERY.md`.
 - Uncommitted in the main folder and not ours to commit: `Fight.unity`, `Arena.asset`, two `loop.mp4.meta`, `ProjectSettings`, `Packages` (written by Unity and the owner's AI assistant package), `CLAUDE_GLOBAL.md`, `SESSIONS_HANDOVER.md` (older handover, replaced by this file). `AGENTS.md` is in Git now and only points to these rules; the older agent files with their own process were moved to `D:\AnimeArt\HeroGacha\work\old-agent-files\`.
 - Google Flow of the owner: Lin https://flow.google.com/project/b0e369c4-da02-4686-861a-f22f0532fd7b, Celestia https://flow.google.com/project/c134984d-1c1c-4865-9231-81080d6e3440. 245 credits left; using them needs the owner's yes.

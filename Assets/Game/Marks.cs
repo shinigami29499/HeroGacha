@@ -76,7 +76,7 @@ public class Marks : MonoBehaviour
     }
     /// <summary>For every picture of the dome. size: its radius; up, apart: how far it has risen and broken apart; struck: 1..0 after a blow at the place met.</summary>
     public static void Dome(int i, Vector3 at, float size, float up, float apart, float struck, Vector3 met) { if (!one || i < 0) return; var d = one.domes[i]; at.y = 0; d.at = at; d.size = size; d.up = up; d.apart = apart; d.struck = struck; d.met = met; }
-    /// <summary>The dome is gone, a scorched ring stays for a moment.</summary>
+    /// <summary>The dome is gone, its ring on the floor goes out.</summary>
     public static void Leave(int i) { if (one && i >= 0) { one.domes[i].left = true; one.domes[i].apart = 1; } }
 
     void LateUpdate()

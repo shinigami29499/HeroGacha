@@ -39,12 +39,12 @@ public static class BodyCheck
         foreach (var f in Fighter.All)
         {
             var at = Flat(f.transform.position); var hips = Flat(f.Middle - f.Shift); if (!looks.TryGetValue(f, out var l)) looks[f] = l = new Look { at = at, hips = hips };
-            if (f.Wall) walls++;
+            if (f.Wall) walls++; if (!Judged.It(f)) continue;
             float went = (at - l.at).magnitude; l.at = at; l.hips = hips; if (went > .6f) { l.Rest(); continue; }          // put there by another check
             if (!f.Alive)
             {
                 if (!l.dead) { l.dead = true; l.down = l.way = 0; l.seen = -1; if (f is Hero) heroes++; else foes++; }
-                l.down += dt; l.Rest(); if (l.down < Thrown || f.Carried) continue; l.way += went; if (l.down > f.set.Find("fall").length + .3f && !Crater.Any) { if (l.seen < 0) { l.seen = 0; l.bed = hips; } l.seen = Mathf.Max(l.seen, (hips - l.bed).magnitude); }          // the clip itself still lets the body sink down
+                l.down += dt; l.Rest(); if (l.down < Thrown || f.Carried) continue; l.way += went; if (Holy.Returning(f)) l.seen = -1; else if (l.down > f.set.Find("fall").length + .3f && !Crater.Any) { if (l.seen < 0) { l.seen = 0; l.bed = hips; } l.seen = Mathf.Max(l.seen, (hips - l.bed).magnitude); }          // the clip itself still lets the body sink down; Return to Light lifts the body it calls back, that one does not lie
                 if (f is Hero) { heroWay = Mathf.Max(heroWay, l.way); heroSeen = Mathf.Max(heroSeen, l.seen); longestDown = Mathf.Max(longestDown, l.down); } else { foeWay = Mathf.Max(foeWay, l.way); foeSeen = Mathf.Max(foeSeen, l.seen); }
                 continue;
             }
