@@ -137,7 +137,8 @@ public class Flames : MonoBehaviour
             // How far behind the limb the trail burns: behind the forearm as well. The smoke stands even behind her head.
             float deep = hand ? Mathf.Clamp(Vector3.Dot(l.joint.position - l.bone.position, into) + .05f * tall, .7f * R, .18f * tall) : .6f * R, past = Mathf.Clamp(Vector3.Dot(mind - at, into) + .30f * tall, .30f * tall, .8f * tall);
             Pyre.Floor(floor, 8 * R, 5.5f * R, .16f * on); Pyre.Glow(at, 2.8f * ball * flick, .20f * on, past);
-            Trail(l, ball * (strikes && !hand ? 1.32f : 1.12f), strikes ? 12 : 7, own, on, hand && new Vector2(Vector3.Dot(off, right), Vector3.Dot(off, up)).magnitude < .34f * tall ? past : deep); Smokes(l, ball, strikes, past, dt);
+            float full = Mathf.InverseLerp(Third, 1, Lit);          // few stacks: the fire sits on the limb; all of them: long trails behind arms and legs
+            Trail(l, ball * (strikes && !hand ? 1.32f : 1.12f), strikes ? Mathf.Lerp(8.5f, 14, full) : Mathf.Lerp(4, 9, full), own, on, hand && new Vector2(Vector3.Dot(off, right), Vector3.Dot(off, up)).magnitude < .34f * tall ? past : deep); Smokes(l, ball, strikes, past, dt);
             if (hand) { var sphere = new Vector4(at.x, at.y, at.z, 1.35f * Fist * tall * Mathf.Clamp(l.size, .8f, 1.4f) * on); if (i == 0) first = sphere; else second = sphere; }
             // The ball: closed at the first stack already, more stacks make it larger. For a foot it lies along the sole from the heel to the toes.
             Pyre.Orb(at, ball, lean_, own + (hand ? 3.7f : 0), -before - (hand ? 0 : Mathf.Abs(Vector3.Dot(sole, into))), on, hand ? default : sole);
