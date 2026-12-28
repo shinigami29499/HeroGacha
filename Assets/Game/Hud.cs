@@ -69,7 +69,7 @@ public partial class Hud : MonoBehaviour
     public static void Choose(Hero h) { if (h && h.Alive) Hero.One = h; }
 
     /// <summary>The back key: into the menu, out of a page.</summary>
-    public static void Back() { if (!one || Page == "end") return; if (Page == "play") { Quit(); return; } if (one.sheet && Page == "pause") { one.Got(); return; } Open(Page switch { "team" => one.cameFrom, "help" => one.helpFrom, "hero" => "heroes", "heroes" => "pause", "pause" => "", "play" => "", _ => "pause" }); }
+    public static void Back() { if (!one || Page == "end") return; if (Page == "play") { Quit(); return; } if (one.sheet && Page == "pause") { one.Got(); return; } if (Page == "help") { one.HelpUp(); return; } Open(Page switch { "team" => one.cameFrom, "hero" => "heroes", "heroes" => "pause", "pause" => "", "play" => "", _ => "pause" }); }
 
     string cameFrom = "heroes";                       // where the page with the places was opened from: its way back
 
