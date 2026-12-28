@@ -124,6 +124,7 @@ rule.4 = New: the Eldest, with wider crushing blows.
 rule.5 = New: large waves of weaker enemies.
 rule.6 = New: if all your lights go out, you lose.
 rule.7 = New: every enemy goes for your healer.
+rule.7.other = New: every enemy goes for the same hero.
 rule.8 = New: crushing blows feed the Lantern Eater.
 
 update.wait = You can keep playing.
