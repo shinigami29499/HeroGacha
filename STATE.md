@@ -9,11 +9,11 @@ Written by the main session only, kept true all the time. Last change: 28 Decemb
 **1.4 (build 4) is out** (28 December, about 08:30; Drive and download route, `main` pushed). In it: Lin's attack 1 and 2, boxing posture, fire threads on her blows, class stats, smaller dome blast (1.9 m), burn and poison and Dragon Flame fixes. Not tried on a phone. Films: `D:\AnimeArt\HeroGacha\work\lin-attacks\unity-ee10b0f\`.
 
 Next:
-- Fight: dome blast 1.4 m, light-hit hold, long dash, thinner burning, threat and target rules (`Design/TARGETS.md`): run in Unity on `claude/fight-lead`, films shown to the owner 28 December, not READY (four `WRONG` lines). Then boxing blows, block stance, `claude/sliding`.
-- Interface: help book (13 chapters) and new playground list passed Unity (`2e145cd`), with the release lead for the next version. Then taller, scrolling help rows, and help and playground for threat.
+- Fight: dome blast 1.4 m, light-hit hold, long dash, thinner burning, threat and target rules (`Design/TARGETS.md`): run in Unity on `claude/fight-lead`, films shown to the owner 28 December, not READY (four `WRONG` lines). Then boxing blows, block stance, `claude/sliding` (READY `713c84d`, with the fight lead, not run in Unity).
+- **1.5 (build 5) is out** (help book, new playground list, "push back and knockdown" texts; not tried on a phone). Interface next: taller, scrolling help rows, help and playground for threat.
 - Design: boxing study of Lin, shoulders, Celestia's staff and film.
 
-Background workers of the main session (the lead of the area takes the branch at READY): `claude/sliding` (fight), `claude/lin-shoulders` (design, Blender), `claude/angry-moser-adf22d` (design, Blender). Heavy jobs take turns by the lock `D:/AnimeArt/HeroGacha/work/heavy.lock` (`worker-rules.md` beside it).
+Background workers of the main session (the lead of the area takes the branch at READY): `claude/lin-shoulders` (design, Blender), `claude/angry-moser-adf22d` (design, Blender). Heavy jobs take turns by the lock `D:/AnimeArt/HeroGacha/work/heavy.lock` (`worker-rules.md` beside it).
 
 Decided by us (owner, 28 December: "not ask for obvious and to do when confident that it suit my style best"): each lead names its decisions in READY; the leads' notes hold them. Waiting for the owner: the knight's block and design, attacks of the knight and the draft heroes (new class: ask, never guess); the film of Celestia's model; whether Lin's ultimate should lose its crater too.
 
