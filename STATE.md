@@ -15,6 +15,13 @@ The owner is away, wants the whole game far better (speed, gameplay, mechanics, 
 - **UI writer (Opus):** Lielle's texts, a pass over every word, first-minutes hints. **Story (Opus):** scenes for the chapters, fight lines; gaps filled with marked ideas of ours, the twist stays unwritten.
 - **Workers of the coordinator:** `claude/cleanup` (dead code, assets, speed; last run 918,000 triangles, 487 draw calls with 11 fighters) and an outside review of the gameplay (`review.md` in the coordinator's scratchpad; its list goes to the leads).
 
+**The review sets the order** (`Design/REVIEW.md`, 28 December, an outside look at 1.23 with the simulator: an untouched team lasts 12.2 rounds, Auto 13.9; no sound; the enemies are Lin in navy). All ten changes are accepted by the coordinator:
+
+- **1.24:** face cards, playground list, skill page, sharp cards, burning fire and barrier A, the fight fixes, the review's small bugs.
+- **1.25, the story version:** chapters with their own strength and one new thing each, scenes before and after, first-minutes hints, the heavy attack that an ultimate breaks, sounds made in code (with a switch), fewer words and numbers on screen.
+- **1.26:** enemies with a shape of their own, ultimates aimed by hand, Lielle to play, heroes who need each other, all screens in the new language.
+- Lin's evade goes from 40 % to 25 % with 1.26 (named in the update note). Poison and draft classes no fight uses go out.
+
 ## Next step
 
 The owner, 28 December: "tell them to do their job. instead of asking me. u r the coordinator". Rules 3.0: open jobs go to their leads at once and open picks are taken ([WORKING.md](WORKING.md), "Main session").
