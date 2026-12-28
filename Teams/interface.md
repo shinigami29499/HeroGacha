@@ -7,7 +7,7 @@ Held by: Claude `orca_session_id:a1780360-6a37-43d8-a487-ee2827d5f74c`, interfac
 | Task | Holder | Branch, log | State |
 | --- | --- | --- | --- |
 | Help book chapter "Status and hits" | worker "HG interface · help status" (Sonnet 5.6, medium) | `claude/help-status`, `Teams/work/help-status.md`, brief `D:\AnimeArt\HeroGacha\work\briefs\help-status.md` | started 28 December; waits for its `merge_ready` |
-| New playground list | lead | plan below | waits for the owner's yes to the drawing |
+| New playground list | worker "Orca · HG interface · playground list" (Sonnet 5.6, medium) | `claude/playground-list`, `Teams/work/playground-list.md`, brief `D:\AnimeArt\HeroGacha\work\briefs\playground-list.md` | approved 28 December (main session, for the owner; Gentle Flame stays, Push/Launch/Slam/Throw = knocked back and down); started; new moves come from the fight lead (`PlayMoves.cs`) |
 
 Sessions of the earlier lead are retired. Their logs `ui-pages.md` and `ui-words.md` are finished work, joined and in 1.3.
 
@@ -103,11 +103,11 @@ In code: `Slab.Round` cuts the corner, `Slab.Capsule` keeps it round. A new long
 - "tap on Light hit: no button: it runs" (both heroes): not looked into; perhaps the button is hidden at that scroll place (check's fault) or a real tap fault. Open the playground and try.
 - "before the buttons / before the menu: page play", tap0/tap1 "reacts": page "play" stayed up after the fight's playground part. Perhaps `Hud` does not close "play" when `Playground.Leave` is called without `Quit` (not checked).
 
-## Plan: new playground list (28 December 2026, not to be built before the owner's yes)
+## Plan: new playground list (approved 28 December 2026)
 
 Drawing: `D:\AnimeArt\HeroGacha\interface\pictures\playground-draft2-*.png`. Owner's words: in STATE.md and above.
 
-Open with the drawing: does Gentle Flame stay (under Actions) or go like Last Ember; do Push, Launch, Slam, Throw stand for "knocked back / down".
+Decided: Gentle Flame stays under Actions; Push, Launch, Slam, Throw stand for "knocked back / down". The brief has the newer file split: `Playground.cs` and `PlayCheck.cs` ours for this job, `Orders.cs` and `PlayMoves.cs` fight's.
 
 What it is: skill row stays above four tabs with fixed signs (Actions, Defense, Movement, Poses). A tapped skill opens one row under it (Once, variants, Over and over). Block and Evade open one row (Then counter, shot, only). No tab scrolls. A button that is not built is grey with "not built yet".
 
@@ -121,3 +121,7 @@ Checks: `bash Tools/compile.sh`, `Tools/comments.py`, drawing outside Unity (`in
 ## 1.3 fault "before the buttons: page play" (looked into, 28 December)
 
 Not a fault of the pages. In `Logs\live-9b8025d\touch.txt` the leap part (line 73) broke with a destroyed hero and the page already "play": the playground was switched on during that part, so every later menu check met it (`Hud.Update` opens "play" while `Playground.On`, as it should). What switched it on is not known; a click in the Unity window would explain it, not proven. The playground part later ends "back in round 1" ok. Nothing to mend unless it comes again.
+
+## Owner, 28 December 2026: decide yourself
+
+"Tell ur agen to not ask for obvious and to do when confident that it suit my style best, for now I dont want to baby sit too much". Obvious or confident: do it, name it in READY. Unsure between two: the nearest to their words, easy to change. Still theirs: money, sign-ins, downloads, installs, deleting for good, messages to people, a new class, what they said they want to see first. Tests stay.
