@@ -127,9 +127,10 @@ class Shape:
         return self.loft([inner8(lo, i), t(lo, hi, s), t(lo, hi, 1 - s), inner8(hi, i)], [colour, colour, edge], weight)
     def ball(self, c, r, colour, weight, n=8, m=5):
         return self.loft([self.ring(add(c, (0, 0, -r * math.cos(math.pi * (i + .35) / (m - .3 + 0)))), r * math.sin(math.pi * (i + .35) / (m - .3)), r * math.sin(math.pi * (i + .35) / (m - .3)), n) for i in range(m)], colour, weight)
-    def cap(self, axis, radii, opening, high, light=True, colours=(STONE, DARK), rows=9, weight=None, glow=.036, flat=1.0, tilt=.26):
+    def cap(self, axis, radii, opening, high, light=True, colours=(STONE, DARK), rows=9, weight=None, glow=.052, flat=1.0, tilt=.26, out=.52):
         """The candle snuffer. axis: places of the middle line from the rim to the tip; radii: half width there; opening: half angle of the opening in front; high: how far up it goes (0 to 1).
         Inside it is empty and black, with one small light. flat: depth against width.
+        out: how far in front the light sits (0 the middle, 1 the rim); it stays inside, but the side view of the game still has to show it.
         tilt: how far the whole cap is tipped back (radians): the camera of the game looks down at 44 degrees, so the opening and its light have to look up a little."""
         weight = weight or self.only("C_Head"); fine = 40; line = curve(axis, fine); wide = [ramp(i / (fine - 1), *((k / (len(radii) - 1), r) for k, r in enumerate(radii))) for i in range(fine)]
         front, rear = 11, 9; angles = [-opening + 2 * opening * k / (front - 1) for k in range(front)] + [opening + (math.tau - 2 * opening) * k / (rear + 1) for k in range(1, rear + 1)]
@@ -152,7 +153,7 @@ class Shape:
         lip = [self.corner(p, weight(p)) for p in [spot(a, start(a) + .012, .90) for a in angles]]; deep = [self.corner(p, weight(p)) for p in [spot(a, start(a) * .8 + .10, .62) for a in angles]]; end = tip(add(line[int(fine * .22)], (0, .02, 0))); e = self.corner(end, weight(end))
         for q in range(n):
             r = (q + 1) % n; self.face([rows_[0][r], rows_[0][q], lip[q], lip[r]], EDGE); self.face([lip[r], lip[q], deep[q], deep[r]], EMPTY); self.face([deep[r], deep[q], e], EMPTY)
-        if light: self.ball(spot(0, high * .56, .66), glow, LIGHT, weight, n=10, m=6)
+        if light: self.ball(spot(0, high * .56, out), glow, LIGHT, weight, n=10, m=6)
     def foot(self, k, wide, long, high, colour):
         a = self.at(f"{k}_Foot"); x = a[0]; rows = [(a[1] + .055, wide * .7, high * .8), (a[1] + .03, wide * .95, high), (a[1] - long * .45, wide, high * .85), (a[1] - long * .85, wide * .75, high * .45), (a[1] - long, wide * .3, high * .2)]
         self.loft([self.ring((x, y, h * .5), w, h * .5, 8, .75, (1, 0, 0), (0, 0, 1)) for y, w, h in rows], colour, self.only(f"{k}_Foot"))
@@ -192,7 +193,7 @@ def shield(j):
     s = Shape(j)
     s.body([(.50, .165, .115, .0), (.60, .190, .130, .005), (.75, .180, .122, .010), (.90, .195, .126, .012), (1.02, .185, .118, .014), (1.08, .125, .092, .016)], CLOTH, n=14, square=.75)
     teeth = 14; top = s.ring((0, 0, .70), .205, .145, teeth, .8); low = s.ring((0, 0, .40), .270, .205, teeth, .8); s.loft([top, [lerp(a, b, .55) for a, b in zip(top, low)], [(p[0], p[1], p[2] + (.07 if q % 2 else -.03)) for q, p in enumerate(low)]], DEEP, s.cloth(.55), caps=(True, True))
-    s.cap([(0, .035, 1.045), (0, .035, 1.10), (0, .035, 1.17), (0, .038, 1.23), (0, .040, 1.30), (0, .040, 1.39)], [.245, .255, .200, .120, .046, .004], 1.20, .38, glow=.042, flat=.80, tilt=.26)
+    s.cap([(0, .035, 1.045), (0, .035, 1.10), (0, .035, 1.17), (0, .038, 1.23), (0, .040, 1.30), (0, .040, 1.39)], [.245, .255, .200, .120, .046, .004], 1.20, .38, glow=.056, flat=.80, tilt=.26, out=.62)
     for k, m in (("L", 1), ("R", -1)):
         h, n, f = (s.at(f"{k}_{b}") for b in ("UpperLeg", "LowerLeg", "Foot")); x = lambda p, dx=0, dz=0, dy=0: (p[0] + m * dx, p[1] + dy, p[2] + dz)
         s.pipe([(x(h, .015, .0), .095, .100), (x(n, .025, .08), .092, .100), (x(n, .025), .088, .096), (x(f, .020, .10), .096, .104), (x(f, .015, -.02), .100, .110), (x(f, .012, -.080), .094, .100)], [DARK, DARK, STONE, STONE, STONE], s.leg(k), n=10, square=.75, up=(0, 1, 0))
@@ -216,13 +217,16 @@ def shield(j):
 
 # ---------------------------------------------------------------- the caster: a bell with a bent cap
 def caster(j):
-    s = Shape(j); n = 18
+    s = Shape(j); n = 24; back = (2, n - 3)              # two deep folds run down the back of the robe
     rows = [(1.09, .080, .066), (1.03, .130, .092), (.92, .128, .096), (.78, .140, .112), (.60, .185, .160), (.40, .245, .220), (.20, .305, .280), (.05, .350, .325)]; rings = []
     for i, (z, w, d) in enumerate(rows):
-        fold = .10 * max(0, (.95 - z)) ; rings.append([(p[0] * (1 + fold * math.cos(6 * math.tau * (q + .5) / n)), p[1] * (1 + fold * math.cos(6 * math.tau * (q + .5) / n)), p[2] + (.035 * math.cos(6 * math.tau * (q + .5) / n) if i == len(rows) - 1 else 0)) for q, p in enumerate(s.ring((0, .01, z), w, d, n))])
-    robe = s.cloth(.62, .30); s.loft(rings, [CLOTH] * 6 + [DEEP], lambda p: s.trunk(p) if p[2] > .70 else robe(p))
+        fold = .10 * max(0, (.95 - z)); deep = lambda q: 1 + fold * math.cos(6 * math.tau * (q + .5) / n) - (min(.20, .5 * max(0, .98 - z)) if q in back else 0)
+        rings.append([(p[0] * deep(q), p[1] * deep(q), p[2] + (.035 * math.cos(6 * math.tau * (q + .5) / n) if i == len(rows) - 1 else 0)) for q, p in enumerate(s.ring((0, .01, z), w, d, n))])
+    robe = s.cloth(.62, .30); at = len(s.F); s.loft(rings, [CLOTH] * 6 + [DEEP], lambda p: s.trunk(p) if p[2] > .70 else robe(p))
+    for i in range(2, 6):
+        for q in (back[0], back[1] - 1): s.C[at + i * n + q] = DEEP              # the shaded side of the fold
     s.body([(.965, .070, .110, .0), (1.02, .150, .118, .0), (1.085, .150, .110, .004), (1.13, .090, .078, .010), (1.20, .052, .048, .014)], [STONE, EDGE, STONE, DARK], n=12)
-    s.cap([(0, .0, 1.10), (0, .0, 1.34), (0, .0, 1.58), (0, -.045, 1.78), (0, -.190, 1.915), (0, -.360, 1.900), (0, -.470, 1.770)], [.178, .205, .178, .142, .106, .064, .004], 1.15, .33, rows=11, glow=.038, tilt=.20)
+    s.cap([(0, .0, 1.10), (0, .0, 1.34), (0, .0, 1.58), (0, -.045, 1.78), (0, -.190, 1.915), (0, -.360, 1.900), (0, -.470, 1.770)], [.178, .205, .178, .142, .106, .064, .004], 1.15, .33, rows=11, glow=.056, tilt=.20, out=.58)
     for k, m in (("L", 1), ("R", -1)):
         a, e, w = (s.at(f"{k}_{b}") for b in ("UpperArm", "LowerArm", "Hand")); x = lambda p, dx=0, dz=0, dy=0: (p[0] + m * dx, p[1] + dy, p[2] + dz)
         s.pipe([(x(a, -.02), .052, .056), (x(a, .08, -.004), .056, .062), (x(e, -.02, -.016), .060, .080), (x(e, .06, -.045), .064, .118), (x(w, -.03, -.085), .070, .165), (x(w, .0, -.080), .050, .130)], [CLOTH, CLOTH, CLOTH, CLOTH, EMPTY], s.arm(k), n=10)

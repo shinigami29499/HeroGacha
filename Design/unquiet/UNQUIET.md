@@ -35,6 +35,26 @@ Colours: stone 5a5e76, light edge 777c96, dark stone 3b3e52, cloth 453d58, dark 
 - The giant is drawn for the size 1.45 that the game gives it.
 - The Eldest has no right forearm or hand. A blow with the right hand would strike with nothing, so it needs only blows of the left hand and the feet.
 
+## The six bodies in numbers
+
+Accepted by the coordinator on 29 December 2026 for version 1.25. All of them: one mesh `Body`, one material `N00_Unquiet_PLAIN` with one picture `palette.png` (128 x 64), 65 bones with the heroes' names.
+
+| Folder in `Assets/Unquiet/` | Triangles | Scale in the game | Where | Stance |
+| --- | --- | --- | --- | --- |
+| `fighter` | 7,456 | 1 | `Job.Warrior`, `Job.Assassin` | as now |
+| `shield` | 7,264 | 1 | `Job.Knight` | own |
+| `caster` | about 6,200 | 1 | `Job.Ranger` | as now |
+| `giant` | 7,044 | 1.45 (as now) | `Foe.Giant` | own |
+| `eldest` | 9,432 | 1.45 | chapter 4 | own, no blow with the right hand |
+| `eater` | 8,620 | 1.45 | chapter 8 | own |
+
+Own stance, in the fields of `Pose`, laid over `Guard` and `Sink`:
+
+- `shield`: `lead` (0.62, -0.42, -0.02), `leadElbow` (-0.2, -0.6, -1), `rear` (0.1, -0.72, 0.3), `rearElbow` (-0.6, -0.3, 1), `pelvis` 6, `chest` 14, `turn` 40, `twist` 34
+- `giant`: `lead` (0.34, -0.72, -0.42), `leadElbow` (-0.5, -0.1, -1), `rear` (0.3, -0.74, 0.46), `rearElbow` (-0.5, -0.1, 1), `pelvis` 8, `chest` 20, `turn` 30, `twist` 24
+- `eldest`: `lead` (0.34, -0.72, -0.42), `leadElbow` (-0.5, -0.1, -1), `rear` (0.3, -0.74, 0.46), `rearElbow` (-0.5, -0.1, 1), `pelvis` 8, `chest` 20, `turn` 30, `twist` 24
+- `eater`: `lead` (0.2, -0.74, -0.56), `leadElbow` (-0.5, -0.1, -1), `rear` (0.14, -0.74, 0.6), `rearElbow` (-0.5, -0.1, 1), `pelvis` 8, `chest` 20, `turn` 30, `twist` 24
+
 ## The models
 
 `models.jpg` shows the finished models (Blender, line and shade nearly as in the game). Rows: fighter, shield bearer, caster, giant, Eldest, Lantern Eater; first standing, then in the four blows.
