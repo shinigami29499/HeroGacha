@@ -19,6 +19,20 @@ Decided by the owner, 28 December 2026: "Lielle is good". Say it lee-EL. "Lie" a
 
 Other names offered: Lilie, Lilura, Lilith, Liriope.
 
+### Her skills
+
+Chosen by the UI writer and agreed by the story lead, 28 December 2026. Checked against `OWNER.md`: water, the smile that never fades, the betrayal. The texts are the UI writer's (`Design/LIELLE_TEXTS.md` on `claude/ui-writer-2-3c9048`).
+
+| What | Name |
+| --- | --- |
+| First passive, evade | Like Water |
+| Skill | Silent Current |
+| Second passive, bleed | Broken Trust |
+| Ultimate | Parting Smile |
+| Passive of the class | Gathering Tide |
+
+The passive of the class carries a name in her own colour, as Last Ember does for the warrior and Gentle Flame for the healer.
+
 ## Lin and Celestia
 
 Owner, 28 December 2026: "Recommend other name for other 2". **Decided by the owner, 28 December 2026: "Keep current name".** Lin and Celestia stay. No more naming work. The tables below are the proposals that were offered.
