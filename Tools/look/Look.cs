@@ -34,7 +34,7 @@ public static class Look
     static void Main(string[] a)
     {
         if(a[1] is "beam" or "call"){Beam(a[0],a[1]=="call");return;}
-        if(a[1]=="kick"){Film(a);return;}if(a[1]=="burn"){Burns(a);return;}if(a[1]=="steps"){Steps_(a);return;}if(a[1] is "fan" or "fist"){Punches(a);return;}
+        if(a[1]=="kick"){Film(a);return;}if(a[1]=="burn"){Burns(a);return;}if(a[1]=="steps"){Steps_(a);return;}if(a[1] is "fan" or "fist"){Punches(a);return;}if(a[1]=="slam"){Slams_(a);return;}
         // The blows of Lin, one after another: as before on the left (Fx.Arc, Fx.Lance), as now on the right (Swing.cs). The places of chest, hips, fist and foot are read off her key poses, about.
         bool west=a.Length>2&&a[2]=="west";float fire=a.Length>3?float.Parse(a[3],System.Globalization.CultureInfo.InvariantCulture):1;const int fps=30;using var w=new BinaryWriter(File.Create(a[0]));int each=Each,count=a[1]=="all"?Blows.Length:1;w.Write(count*each);w.Write(fps);
         typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Skin());UnityEngine.Random.R=new System.Random(5);
@@ -182,6 +182,24 @@ public static class Look
             json.Append(i>0?",[":"[").Append(string.Join(",",seg.Select(x=>FormattableString.Invariant($"[{x.a.x:0.###},{x.a.y:0.###},{x.a.z:0.###},{x.b.x:0.###},{x.b.y:0.###},{x.b.z:0.###},{x.r:0.###}]")))).Append(']');
         }
         File.WriteAllText(a[0]+".json",json.Append(']').ToString());Console.WriteLine($"{a[1]}: most corner points of threads in one picture {most}");
+    }
+    // The slam of her dragon with eight stand-ins round it: ground wave, pillar, three small ones, as Fx.Slammed and Fx.After call them. The dragon itself is a mesh and is not drawn.
+    static void Slams_(string[] a)
+    {
+        const int fps=30,frames=54;Time.captureFramerate=fps;if(a.Length>2&&a[2]=="side")FollowCam.View=Quaternion.identity;
+        using var w=new BinaryWriter(File.Create(a[0]));w.Write(frames);w.Write(fps);Skin();typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Held);
+        var json=new System.Text.StringBuilder("[");var most=0;Vector3 foot=new(0,.03f,0);
+        for(int i=0;i<frames;i++)
+        {
+            float t=i/(float)fps,dt=1f/fps;Time.frameCount++;Time.deltaTime=dt;Time.time+=dt;var seg=new List<(Vector3 a,Vector3 b,float r)>();
+            for(int n=0;n<8;n++){float q=n*.785f+.3f,d=n%2==0?1.1f:2.2f;var at=new Vector3(Mathf.Cos(q)*d,0,Mathf.Sin(q)*d*.8f);Vector3 M(float y,float u=0)=>at+Vector3.right*u+Vector3.up*y;seg.AddRange(new[]{(M(1.02f),M(1.02f),.14f),(M(.55f),M(.84f),.11f),(M(.53f),M(.05f,-.12f),.065f),(M(.53f),M(.05f,.12f),.065f)});}
+            float s=t-3*dt;
+            if(s>=0){Thrust.Crown(foot,2.9f,1,s/.72f,7);float k=s/1.35f;if(k<1){float up=1-Mathf.Pow(1-Mathf.Min(1,k*2.4f),3),power=up*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.45f,1,k)));Thrust.Pillar(foot,3.3f*(.35f+.65f*up),.85f,s,power,5);}
+                float small=s-.42f*1.35f;if(small>0&&small<.62f)for(int n=0;n<3;n++){var spot=foot+new Vector3((n-1)*1.75f,0,n==1?1.1f:-.55f);float b=small/.62f;Thrust.Pillar(spot,1.1f,.31f,small,Mathf.Min(1,.3f+b*5)*(1-Mathf.SmoothStep(0,1,(b-.4f)/.6f)),9+n,6);Thrust.Crown(spot,.62f,.36f,b,12+n,9);}}
+            Dump(w,typeof(Blaze),false);most=Math.Max(most,Get<List<Vector3>>(typeof(Threads),"v").Count);Sort();Dump(w,typeof(Threads),true);
+            json.Append(i>0?",[":"[").Append(string.Join(",",seg.Select(x=>FormattableString.Invariant($"[{x.a.x:0.###},{x.a.y:0.###},{x.a.z:0.###},{x.b.x:0.###},{x.b.y:0.###},{x.b.z:0.###},{x.r:0.###}]")))).Append(']');
+        }
+        File.WriteAllText(a[0]+".json",json.Append(']').ToString());Console.WriteLine($"slam: most corner points of threads in one picture {most}");
     }
     static void Burns(string[] a)
     {

@@ -285,7 +285,14 @@ public class Fx : MonoBehaviour
         foot.y = .03f; var at = foot + Vector3.up * .3f + FollowCam.Near * .4f; Solid(flash, Flash, at + FollowCam.Near * 1.5f, FollowCam.View, 1.9f * size, .22f, tone, .3f, whole: .8f); Flakes(foot, Vector3.up, tone, 10, .4f);
         if (lead) Slow(.08f, Hold); for (float t = 0; t < Hold; t += Blaze.Real) { dragon?.Draw(molten, .155f, 6, 0); yield return null; }
         if (lead) Slow(.42f, .24f); FollowCam.Kick(lead ? .24f : .05f, lead ? .30f : .04f); if (!Crater.Dig(foot, 1.4f * size, 1)) StartCoroutine(Burst_(foot, 3.3f * size)); Light(at, tone, 1.4f, 4.2f * size, 1.2f, 0); StartCoroutine(After(foot, side, dragon, size, true));
-        Blaze.Burst(at, Vector3.up, 10, 1.6f * size, .55f, false); Blaze.Wall(foot, .5f, 2.9f * size, .60f, 20, .85f, false); Flakes(foot, Vector3.up * 2.5f, tone, 26, 1.4f);
+        if (dragon != null) StartCoroutine(Crowning(foot, 2.9f * size, size, .72f)); else { Blaze.Burst(at, Vector3.up, 10, 1.6f * size, .55f, false); Blaze.Wall(foot, .5f, 2.9f * size, .60f, 20, .85f, false); } Flakes(foot, Vector3.up * 2.5f, tone, 26, 1.4f);
+    }
+    IEnumerator Crowning(Vector3 foot, float to, float size, float life) { float own = Random.Range(0, 50f); for (float t = 0; t < life; t += Time.deltaTime) { Thrust.Crown(foot, to, size, t / life, own); yield return null; } }
+    /// <summary>One of the three small pillars round the slam of her dragon, in the same fire as its ground wave.</summary>
+    IEnumerator Small(Vector3 foot, float size)
+    {
+        foot += Crater.Shift(foot); Splinters(foot, Color.red, size, 5 + (int)(5 * size)); Flakes(foot, Vector3.up * .8f, Color.red, 8, .3f); float own = Random.Range(0, 50f); const float life = .62f;
+        for (float t = 0; t < life; t += Time.deltaTime) { float a = t / life; Thrust.Pillar(foot, 1.7f * size, .48f * size, t, Mathf.Min(1, .3f + a * 5) * (1 - Mathf.SmoothStep(0, 1, (a - .4f) / .6f)), own, 6); Thrust.Crown(foot, .95f * size, .55f * size, a, own + 3, 9); yield return null; }
     }
     const float Hold = .07f;          // real seconds between the contact and the floor giving way
 
@@ -312,8 +319,8 @@ public class Fx : MonoBehaviour
         for (float t = 0; t < life; t += Time.deltaTime)
         {
             float a = t / life, up = 1 - Mathf.Pow(1 - Mathf.Min(1, a * 2.4f), 3), power = up * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.45f, 1, a)));          // it rises and settles
-            Blaze.Column(foot, high * (.35f + .65f * up), 1.05f * size, t, power, own);
-            if ((puffed -= Time.deltaTime) < 0) { puffed = .07f; float h = Random.Range(.30f, 1.05f); Puffs(foot + Vector3.up * (high * up * h) + Vector3.right * (Random.Range(-.3f, .3f) * h), 1, (.26f + .26f * h) * size); }
+            if (dragon != null) Thrust.Pillar(foot, high * (.35f + .65f * up), .85f * size, t, power, own); else Blaze.Column(foot, high * (.35f + .65f * up), 1.05f * size, t, power, own);
+            if ((puffed -= Time.deltaTime) < 0) { puffed = dragon != null ? .18f : .07f; float h = Random.Range(.30f, 1.05f); Puffs(foot + Vector3.up * (high * up * h) + Vector3.right * (Random.Range(-.3f, .3f) * h), 1, (.26f + .26f * h) * size); }
             if (great && t < Rush) { float w = t / Rush; bump.SetVector(Life, new Vector4(w, size * (.5f + 3.1f * (1 - Mathf.Pow(1 - w, 2.2f))), own, 1)); Graphics.DrawMesh(roll, Matrix4x4.Translate(foot), surge, 0, null, 0, bump, false, false); }
             else if (!great && t < .5f) { bump.SetVector(Age, new Vector4(1, Mathf.InverseLerp(.15f, .5f, t), .3f, 0)); bump.SetVector(HitAt, foot); float r = 2.9f * size * (1 - Mathf.Pow(1 - t / .5f, 3)); Graphics.DrawMesh(bowl, Matrix4x4.TRS(foot, Quaternion.identity, new Vector3(r, r * .55f, r)), shell, 0, null, 0, bump, false, false); }
             if (dragon != null)
@@ -321,7 +328,7 @@ public class Fx : MonoBehaviour
                 float w = side * t * 8.5f + own, r = (.78f + .25f * a) * Mathf.SmoothStep(0, 1, t / .2f); dragon.Go(foot + new Vector3(Mathf.Cos(w) * r, .15f + (high + 1.0f) * Mathf.SmoothStep(0, 1, a * 1.05f), Mathf.Sin(w) * r));          // out of the hole in a widening circle, without a corner
                 dragon.Draw(molten, .155f, 6, Mathf.InverseLerp(.72f, 1, a));
             }
-            if (!three && t > .42f) { three = true; for (int i = 0; i < 3; i++) { var spot = foot + new Vector3((i - 1) * 1.75f, 0, i == 1 ? 1.1f : -.55f) * size; Erupt(spot, Color.red, dragon != null ? .65f : .85f, false); Puffs(spot + Vector3.up * .8f, dragon != null ? 2 : 3, .22f); } if (dragon == null) FollowCam.Kick(.2f); }
+            if (!three && t > .42f) { three = true; for (int i = 0; i < 3; i++) { var spot = foot + new Vector3((i - 1) * 1.75f, 0, i == 1 ? 1.1f : -.55f) * size; if (dragon != null) { StartCoroutine(Small(spot, .65f)); Puffs(spot + Vector3.up * .8f, 1, .2f); } else { Erupt(spot, Color.red, .85f, false); Puffs(spot + Vector3.up * .8f, 3, .22f); } } if (dragon == null) FollowCam.Kick(.2f); }
             yield return null;
         }
         dragon?.Free();
