@@ -49,6 +49,14 @@ Owner, 29 December 2026: "bad dom. revert to old dom better"; then "how bout u k
 - In the game: the dome of plates as in 1.24. The new one stays behind the switch `Storm.On`, which is off.
 - The new one keeps its look and gets a closed sphere: bands of fire round the whole ball down to the ground, the full round outline seen at every moment, a thin clear glow between the bands. Lin and the enemies stay clear, also where domes overlap. Bands with round ends, smoke, burning ground.
 
+## Ground markers have soft edges
+
+Owner, 29 December 2026: "ground marker make outliner softer so it does not looked raw". Every ring and mark on the floor: no hard, thin, even line, but an edge that fades to both sides, a little uneven like paint on stone, slightly brighter inside. Warnings of enemy blows stay as easy to see as before.
+
+## A critical blow from close by has its own show
+
+Owner, 29 December 2026: "addd some animation for critical hit on mele as well". Body: a movement of its own (motion lead). Effect: one short flash in the hero's colours, a broad curved stroke along the way of the blow, a small ring of dust on the floor. More than a usual hit, less than an ultimate, no pointed rays.
+
 ## Lin's boxing stance
 
 Owner, 29 December 2026: "bad posture. triangle hand better. bad boxing pose.", with Tyson and Ali to learn from. Shown three stances (`D:/AnimeArt/HeroGacha/work/motion/lin-stance-2026-12-29/lin-stances.png`), the owner picked B, the one after Ali: "i would pick ally".

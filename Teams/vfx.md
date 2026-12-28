@@ -26,18 +26,18 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - Coordinator, after the films: right; the fire on the fists should read as a ball at 6 and 12 stacks, the figure must stay readable at 12. Done in the preview: rounder ball with a clear edge, one narrow flame on top, trails thinner and shorter while no blow lands. Look at both again in Unity.
 - Not seen in Unity. Film there: `stacks 1`, `stacks 6`, `stacks 12`, `Dome breaks`; then `touch` with `areas,hits,dome,lin`.
 
-## Lin's fire is drawn (29 December 2026, 03:15), for 1.25.1: in work
+## 1.25.1 (29 December 2026, 03:50): built, waits for the Unity window
 
-- The owner turned down the smooth balls below; 1.25 ships with the fire and the dome of 1.24. The words are in `Teams/confirmed/game-art.md`.
-- Order of the coordinator: a film or pictures of three degrees (A gently refined, B clearly drawn flames, C longest trails and most smoke), each standing, running, in a punch and in a kick, the present balls beside them. Only the picked one is built. Then the new dome, closed (film: old and new, rising, standing, two overlapping, breaking). Then the slashes; `claude/vfx-slash` is joined onto `claude/stacks` (bfe4850c) for 1.26.
-- `Blaze.shader`: `Tones` (five clear tones), `Curl` (one rolling round flame); `Ball`, `Tail` and `Flame` are made of them. `Look` in `Blaze.shader` and `Flames.cs` is the degree (1, 2, 3); it goes away with the choice.
-- Why there was no trail in a run: its old places went along with 72 % of the body's way. They stay where they were now.
-- `Firedome.shader`: bands side by side round the whole ball, an outline that burns all round, a thin glow between; `Storm.On` stays false.
-- **For the owner's choice:** `D:\AnimeArt\HeroGacha\work\vfx-lin-fire\three-looks.mp4` and `three-looks.jpg` (the balls they saw, A, B, C; stand-in figure with her real moves, 6 stacks). My pick is B: clear trails, and she stays readable at 12 stacks. C hides more of her and costs more smoke.
-- Picture area over the same 3.2 s, attack 2, balls of before and B: 11.4 and 12.4 m2s at 1 stack, 15.7 and 16.5 at 6, 23.0 and 24.0 at 12; the run 9.8 and 11.6 at 6. C at 6: 18.2. No new draw call; each pixel of a ball costs more than before (six flames instead of one ball). Measure with `perf` after the choice and, if dearer than 1.24, take it from the smoke, the largest part.
-- Hands and feet: at most 3 pixels at an edge show in one picture at 1, 6 and 12 stacks.
-- The dome: seen as single pictures only (`Tools/look/still_dome.py`). The film beside the old dome (`D:\AnimeArt\HeroGacha\work\vfx-dome\dome-old-and-closed.mp4`) waits for the heavy lock.
-- Open: the real shaders in a browser and in Unity, on Lin herself; burning enemies and the dome's foot use the new round `Flame`, not looked at yet.
+Branch `claude/priceless-euclid-1872bc`, with 1.25 (24b1c166) and the motion lead's stances (30a8cc8d) inside. One Unity turn for both leads: `D:\AnimeArt\HeroGacha\work\vfx-turn-4\turn4.sh <commit> "<film words of the motion lead>"`, then `checks4.sh`. The release lead gives the window; the tested commit is due at 05:15.
+
+- **Lin's fire, look B** (clearly drawn; the coordinator was asked and had not answered by 03:50, B was the agreed choice then). `Blaze.shader`: `Tones` (five clear tones), `Curl` (one rolling round flame); `Ball`, `Tail` and `Flame` are made of them. A trail on every limb whenever it moves: its old places stay where they were (before, 72 % of the body's way went along). Prints get smaller and redder as they go out. Film of the three looks: `D:\AnimeArt\HeroGacha\work\vfx-lin-fire\three-looks.mp4`.
+- **Ground markers** (`Area.shader`, `Blob.shader`): edges fade to both sides, are a little uneven, brighter inside; enemy warnings keep their strength.
+- **Burning enemies** (`Alight.cs`): fewer, rounder flames, no embers and dots, a little smoke from the first stack on.
+- **Critical blow** (`Hits.Stroke`, `HitShape.hlsl` size 7, `Fx.Rolled`): flash, one broad curved stroke, dust on the floor; only fist and foot of a hero, never more than three at once. In a commit of its own (bc6ce100), so it can be left out. The body's part comes from the motion lead later: flash and stroke start with `Fx.Hit`, strongest in the 0.08 s of standing still.
+- **Closed dome** (`Firedome.shader`, `Storm.On` false): bands round the whole ball, an outline that burns all round, a thin glow between; it stays closed when it is worn; the pointed flames on its rim are left out. It is switched on only if it is clearly better in Unity. Film of both (made when the heavy lock is free): `D:\AnimeArt\HeroGacha\work\vfx-dome\dome-old-and-closed.mp4`.
+- Checked: compiles; the real shaders in the browser with a stand-in figure and her new stance; simulator `gone 3`, `straight 0 4 mixed 60`, `linc 0 2 lin`, `dome 0 2 lin`, `watch react 0 2 lin` without `WRONG`. After a merge run `Tools/sim/run.sh build` first: the simulator keeps its old build without a word.
+- Not checked: anything in Unity, Lin herself, the phone.
+- Cost by the preview, same 3.2 s, attack 2, the rejected balls and look B: 11.4 and 12.4 m2s at 1 stack, 15.7 and 16.5 at 6, 23.0 and 24.0 at 12. No new draw call, but each pixel of a ball costs more. If `perf` says dearer than 1.24, take it from the smoke first.
 
 ## Lin's fire is round (29 December 2026, night), turned down by the owner
 
