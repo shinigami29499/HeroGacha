@@ -70,6 +70,7 @@ public class Domefire : MonoBehaviour
             Pyre.Embers(r.at + Vector3.up * .05f, .075f, r.own, r.full ? 6 : 3, 2 * r.size, Vector3.zero, -.1f, flames);
         }
         if (r.gone > 0) return;
+        if (Storm.On) for (int i = 0; i < 2; i++) { float go = time * .55f + r.own * 1.3f + i * .5f, turn = Mathf.Floor(go), f = go - turn, x = (Chance(turn + i * 5.1f) - .5f) * 1.1f; Pyre.Fume(r.at + new Vector3(x * r.size, 0, .2f) + Vector3.up * (r.size * (1.05f - .25f * x * x) + .55f * f), r.size * (.50f + .45f * f), r.size * (.46f + .42f * f), r.own + i * 6.3f + turn % 47, 1.2f * Mathf.Min(1, f * 4) * (1 - f) * r.up, .5f); }          // rolls off the top of the ball
         for (int i = 0, n = 2; i < n; i++)
         {
             // At both sides and behind, never before her.

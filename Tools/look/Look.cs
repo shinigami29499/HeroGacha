@@ -6,6 +6,7 @@ public class Cloth:MonoBehaviour{}
 public class Hero:Fighter{public Job job;public float Flare=1;}
 public static class FollowCam{public static float Closeup=>0;public static Quaternion View=Quaternion.Euler(44,0,0);public static Vector3 Near=>View*Vector3.back;}
 public static class Areas{public static bool Ready=true;}
+public static class Storm{public static bool On=Environment.GetEnvironmentVariable("STORM")!=null;}          // STORM=1: with the smoke of the new shell
 public static class Crater{public static Vector3 Shift(Vector3 a)=>Vector3.zero;}
 public static class Forge{public static Mesh Head()=>new Mesh();}
 public static class Fx{public static void Track(Vector3 a,float b,Color c,Vector3 back=default)=>Footfire.Drop(a,back,b);public static void Tongue(Mesh m,float h,float o,Color c){}public static bool Paused;public static void Indraw(Vector3 a,float b,float c){}}

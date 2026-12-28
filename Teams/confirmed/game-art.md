@@ -23,6 +23,12 @@ A lasting rule for the fire of her basic attacks and her run:
 - **Always smoke that one can see:** dark round puffs off the trail of each blow, at each hit and from each print, behind the figure and never over the face.
 - **More stacks:** a larger ball, a longer trail, more smoke. The body stays readable at 12.
 
+Owner, 29 December 2026, after seeing the first round balls in the game: "bad fire vfx", then, with a picture, "need more refined. and trail effect". So round alone is not enough:
+
+- **Drawn, not smooth.** Inside the ball curling flames with round ends, in clear tones: dark red edge, orange, yellow, a small pale heart. A living outline, never an even oval. No white glow that washes the drawing out on bright stone.
+- **Feet smaller than fists,** so that they do not look like slippers.
+- **A trail whenever a limb moves,** also in a step and a run: as wide as the ball, narrowing softly, breaking into a few round flakes and then into smoke. Longer the faster the limb is.
+
 The small swirls round her arms are gone: this thin, they always read as pointed hooks.
 
 ## Lin's fire: balls with trails, burning steps, a dome that burns the ground
@@ -35,3 +41,10 @@ No later rework drops any of these:
 - **Hand and foot are not seen while they burn** (owner, 29 December 2026: "lin fire on hand and foot. like if I have this burning effect, i woulnd't be able to see the hand nor foot. make sense ? since it is covered in fire"): the ball closes round the whole fist and the whole foot up to the wrist and the ankle, white-yellow in the middle, orange at the edge, from the first stack on and from every side. More stacks make it larger with a longer trail, not denser. Without stacks bare hands. This replaces the older wish that the knuckles stay clear. Forearms, face and body stay readable.
 - **Fire steps:** each step of a run leaves a burning print with smoke, from the first stack on. Without stacks none.
 - **Fire Dome:** flames, smoke and a burning ring on the ground while it stands; when it breaks or ends, smoke rises and the ground stays scorched and glows out. Flat burn marks and embers only, never plates, never anything that looks like a hole ("dom spear should not create cradle and lower ground").
+
+## Lin's Fire Dome: the old one stays until the owner says yes to the new one
+
+Owner, 29 December 2026: "bad dom. revert to old dom better"; then "how bout u keep old dom if i want revert. but conitnue working on new one"; then "current is decent but the sphere is not completed".
+
+- In the game: the dome of plates as in 1.24. The new one stays behind the switch `Storm.On`, which is off.
+- The new one keeps its look and gets a closed sphere: bands of fire round the whole ball down to the ground, the full round outline seen at every moment, a thin clear glow between the bands. Lin and the enemies stay clear, also where domes overlap. Bands with round ends, smoke, burning ground.

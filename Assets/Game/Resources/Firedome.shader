@@ -49,26 +49,29 @@ Shader "Game/Firedome"
                 float3 axis = float3(-.470, .635, .613), side = float3(.883, .338, .327), deep = float3(0, .695, -.719), p = normalize(i.n);
                 float2 at = i.v.xy / i.v.z; float away = _Side > 1.5 ? 0 : 1, out_ = length(at), middle = length(at - float2(0, .10)) * 1.25, b = _Burst.z, worn = _Wear.x * (1 - _Wear.y), force = b * _Wear.y;
                 float across = dot(p, axis), along = atan2(dot(p, deep), dot(p, side)) / 6.28318 + .5, own = floor(_Burst.y), run = _HitAt.w;
-                float bend = Weave(float2(along * 4 + run * .5, across * 2.2 + 9), 4, own) - .5, y = across * 8.5 + bend * 2.6;          // long and narrow: three times as fine across as along
-                float h = Weave(float2(along * 4 + run, y + 20), 4, own + 40) * .64 + Weave(float2(along * 9 + run * 2.2, y * 2.3 + 50), 9, own + 90) * .36;
-                // How hot a place has to be to burn at all: dense behind her and near the outline, few bands before her.
-                float open = smoothstep(.45, .98, middle), need = lerp(lerp(.62, .43, open), .40, away) + .07 * worn + 1.1 * b * lerp(1, .75, _Wear.y);
-                [branch] if (worn > .05) need += smoothstep(.70 - .28 * worn, .80 - .28 * worn, Weave(float2(along * 6 + run * .4, across * 3.4 + 30), 6, own + 7)) * .8 * smoothstep(.05, .3, worn);          // worn: round holes that grow
+                // Broad bands that curl, one beside the other round the whole ball: every place has one near, so the ball is closed whatever the noise does (owner, 29 December 2026: "current is decent but the sphere is not completed").
+                float bend = Weave(float2(along * 4 + run * .5, across * 2.2 + 9), 4, own) - .5, curl = Weave(float2(along * 9 + run * 1.1, across * 4.2 + 70), 9, own + 20) - .5, y = across * 3.1 + bend * 1.9 + curl * .75;
+                float band = 1 - abs(frac(y) - .5) * 2, body = Weave(float2(along * 5 + run, y * 1.6 + 20), 5, own + 40), rolls = abs(Weave(float2(along * 12 + run * 2.2, y * 3 + 50), 12, own + 90) * 2 - 1), h = band * .56 + body * .30 + rolls * .20;
+                // How hot a place has to be to burn at all: broad bands behind her and near the outline, narrow ones before her.
+                float open = smoothstep(.45, .98, middle), need = lerp(lerp(.60, .40, open), .42, away) + .05 * worn + 1.1 * b * lerp(1, .75, _Wear.y);
+                [branch] if (worn > .05) need += smoothstep(.70 - .28 * worn, .80 - .28 * worn, Weave(float2(along * 6 + run * .4, across * 3.4 + 30), 6, own + 7)) * .5 * smoothstep(.05, .3, worn) * (1 - .7 * smoothstep(.85, .97, out_));          // worn: round holes that grow, never in the outline
+                float ring = smoothstep(.925, .965, out_ + (rolls - .5) * .035) * (1 - away) * (1 - smoothstep(0, .35, b)); need -= ring * .5;          // the outline burns all round, at every moment
                 // It rises from the ground: the fire climbs up the ball.
                 float climb = (p.y - Cut) / (1 - Cut) - _Burst.x * 1.35 + .22 + (h - .5) * .5; need += saturate(climb * 4) * 2;
                 float e = clamp(fwidth(h) * .8, .006, .05), full = smoothstep(need - e, need + e, h);
                 // Clear steps from the ragged edge to the heart of a band.
                 float heat = (h - need) * 2.7 + .06 * open - .26 * worn + .30 * force + .10; e = max(e * 3.4, .03);
                 half3 c = lerp(half3(.30, .030, .006), half3(.95, .120, .006), smoothstep(.12 - e, .12 + e, heat)); c = lerp(c, half3(1.42, .42, .012), smoothstep(.34 - e, .34 + e, heat)); c = lerp(c, half3(1.80, .88, .045), smoothstep(.60 - e, .60 + e, heat)); c = lerp(c, half3(2.20, 1.50, .32), smoothstep(.96 - e, .96 + e, heat));
-                half a = full * lerp(lerp(.62, .92, open), .84, away); c *= lerp(1, .60, away);
+                half a = full * lerp(lerp(.66, .92, open), .80, away); c *= lerp(1, .60, away);
                 // Dark brown smoke between the bands, only behind her and at the outline, so the bright bands stand out on bright ground too.
                 half veil = lerp(.62 * smoothstep(.62, 1, out_), .58, away) * (1 - .45 * worn) * saturate(1 - 3 * b) * saturate(1 - climb * 4); c = lerp(half3(.075, .020, .010), c, saturate(full + .0001)); a = max(a, veil);
+                half thin = (1 - a) * lerp(lerp(.07, .20, open), .16, away) * saturate(1 - 3 * b) * saturate(1 - climb * 4) * (1 - .5 * worn);          // a thin clear glow between the bands: the ball is there without hiding anybody
                 // A stopped blow: bright where it met, and a wave that runs out from there.
                 float far = distance(i.w, _HitAt.xyz), flare = saturate(_Burst.w * _Burst.w * smoothstep(.70, .05, far) * 1.2 + _Burst.w * smoothstep(.20, 0, abs(far - (1 - _Burst.w) * 2.8)) * .9), glow = flare + (h - .5) * 1.3, lit = smoothstep(.36, .42, glow) * step(.02, _Burst.w);
                 c = lerp(c, lerp(half3(1.80, .88, .045), half3(2.3, 1.70, .55), smoothstep(.62, .68, glow)), lit); a = max(a, lit * .85);
                 a *= lerp(1, .16, max(Over(at, _Near0), Over(at, _Near1)) * smoothstep(.97, .90, out_) * step(b, .001));          // only the rims overlap
-                a *= smoothstep(0, .06, _Burst.x) * (1 - smoothstep(.75, 1, b));
-                return Shine(lerp(c, 1, _Impact) * a, a);
+                float there = smoothstep(0, .06, _Burst.x) * (1 - smoothstep(.75, 1, b)); a *= there; thin *= there;
+                return Shine(lerp(c, 1, _Impact) * a + half3(1.0, .20, .02) * thin * (1 - _Impact), a + thin * .25);
             }
             ENDHLSL
         }

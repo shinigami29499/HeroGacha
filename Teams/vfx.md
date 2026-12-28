@@ -26,7 +26,15 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - Coordinator, after the films: right; the fire on the fists should read as a ball at 6 and 12 stacks, the figure must stay readable at 12. Done in the preview: rounder ball with a clear edge, one narrow flame on top, trails thinner and shorter while no blow lands. Look at both again in Unity.
 - Not seen in Unity. Film there: `stacks 1`, `stacks 6`, `stacks 12`, `Dome breaks`; then `touch` with `areas,hits,dome,lin`.
 
-## Lin's fire is round (29 December 2026, night), in the 1.25 branch
+## Lin's fire is drawn (29 December 2026, 03:15), for 1.25.1: in work
+
+- The owner turned down the smooth balls below; 1.25 ships with the fire and the dome of 1.24. The words are in `Teams/confirmed/game-art.md`.
+- Order of the coordinator: a film or pictures of three degrees (A gently refined, B clearly drawn flames, C longest trails and most smoke), each standing, running, in a punch and in a kick, the present balls beside them. Only the picked one is built. Then the new dome, closed (film: old and new, rising, standing, two overlapping, breaking). Then the slashes; `claude/vfx-slash` is joined onto `claude/stacks` (bfe4850c) for 1.26.
+- `Blaze.shader`: `Tones` (five clear tones), `Curl` (one rolling round flame); `Ball`, `Tail` and `Flame` are made of them. `Look` in `Blaze.shader` and `Flames.cs` is the degree (1, 2, 3); it goes away with the choice.
+- Why there was no trail in a run: its old places went along with 72 % of the body's way. They stay where they were now.
+- `Firedome.shader`: bands side by side round the whole ball, an outline that burns all round, a thin glow between; `Storm.On` stays false.
+
+## Lin's fire is round (29 December 2026, night), turned down by the owner
 
 - Owner's words and the rule: `Teams/confirmed/game-art.md`, first section on Lin's fire. Film: `D:\AnimeArt\HeroGacha\work\vfx-lin-fire\lin-round-fire.mp4` (attack 1, attack 2, run; 1, 6, 12 stacks; preview without Unity).
 - `Flames.cs`: the same closed ball on all four limbs; `Trail` runs evenly along the way, ends where the limb turns back, stays after the hit until it has burnt out; `Smokes`. `Footfire.cs`: one round patch, stops shrinking at 62 % and fades, two puffs. `HitShape.hlsl` `RoundHit`. `Blaze.shader`: ball, trail and smoke new; smoke lies under all fire (`under` in `Pyre.cs`).
