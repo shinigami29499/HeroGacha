@@ -61,8 +61,8 @@ public partial class Hud
     {
         if (screens.TryGetValue(name, out var old)) { screens.Remove(name); Forget(name, ref old); }
         var all = Hall(name, out var root); screens[name] = root; TopBack(all, name + "back", title, back);
-        var way = At(all, 1762, 28, 118, 88); places[name + "home"] = way; Flat(At(way, 0, 6, 118, 88), new Color(.1f, .1f, .18f, .25f)).Cut(20).Soft(18); Flat(At(way, 0, 0, 118, 88), Color.white).Cut(20); MenuSign(At(way, 35, 20, 48, 48), "home", Ink);
-        OnTap(Flat(At(way, -13, -28, 144, 144), Clear), ToHome);
+        var way = At(all, 1762, 28, 118, 88); Flat(At(way, 0, 6, 118, 88), new Color(.1f, .1f, .18f, .25f)).Cut(20).Soft(18); Flat(At(way, 0, 0, 118, 88), Color.white).Cut(20); MenuSign(At(way, 35, 20, 48, 48), "home", Ink);
+        var finger = places[name + "home"] = At(way, -13, -28, 144, 144); OnTap(Flat(finger, Clear), ToHome);
         float x = 1762 - 20 - money.Length * 232;
         foreach (var what in money)
         {
