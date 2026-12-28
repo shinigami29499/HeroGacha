@@ -158,7 +158,14 @@ public static class BookCheck
         }
         Hud.Open("title"); yield return Calm(); log.WriteLine($"title: page {Hud.Page} {Say(Hud.Page == "title")}"); yield return shot("title");
         s = touch("titlearea"); yield return Calm(); log.WriteLine($"title, {s}: page {Hud.Page} {Say(Hud.Page == "home")}");
-        s = touch("homeplay"); yield return Calm(); log.WriteLine($"home, {s}: page '{Hud.Page}', the fight goes on {Say(Hud.Page == "" && !Fx.Paused)}");
+        s = touch("homeplay"); yield return Calm(); int chapters = Hud.ChapterState.all; log.WriteLine($"story, {s}: page {Hud.Page}, {chapters} chapters {Say(Hud.Page == "chapters" && chapters > 0)}"); yield return shot("chapters");
+        float worst = float.MinValue; string lost = "";
+        for (int i = 0; i < chapters; i++)
+        {
+            s = touch("chapter" + i); yield return Calm(); if (Hud.Page != "chapter") { lost += " " + s; continue; } worst = Mathf.Max(worst, Hud.ChapterState.over); if (i == 0 || i == 5) yield return shot("chapter-" + (i + 1)); if (i < chapters - 1) { touch("chapterback"); yield return Calm(); }
+        }
+        log.WriteLine($"story, every chapter opens{lost}, the longest runs {Mathf.Max(0, worst):0} past its panel {Say(lost == "" && worst <= 0)}");
+        s = touch("chapterfight"); yield return Calm(); log.WriteLine($"story, {s}: page '{Hud.Page}', the fight goes on {Say(Hud.Page == "" && !Fx.Paused)}");
         Hud.Open("pause"); yield return Calm();
     }
 
@@ -167,7 +174,7 @@ public static class BookCheck
     {
         IEnumerator Calm() { float t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t < 2.5f || Hud.Fading && Time.realtimeSinceStartup - t < 8) yield return null; }
         var cam = Camera.main; int held = Frames.Held, mask = cam.cullingMask == 0 ? -1 : cam.cullingMask; Frames.Held = 0; Frames.Apply();
-        foreach (string page in new[] { "home", "title", "pause", "settings", "legend", "help", "heroes", "hero", "team", "news", "pause" })
+        foreach (string page in new[] { "home", "title", "chapters", "chapter", "pause", "settings", "legend", "help", "heroes", "hero", "team", "news", "pause" })
         {
             Hud.Open(page); yield return Calm(); int cards = page is "home" or "title" or "heroes" or "hero" ? Hud.Films(page).cards : 0, want = cards > 0 ? 1 : Mathf.Max(1, Application.targetFrameRate / 30), every = UnityEngine.Rendering.OnDemandRendering.renderFrameInterval;
             log.WriteLine($"battery, page {page}: the camera draws {(cam.cullingMask == 0 ? "nothing" : "the fight")}, every {every}. picture of {Application.targetFrameRate} a second is drawn, {cards} moving cards {Say(Hud.Page == page && cam.cullingMask == 0 && every == want)}");

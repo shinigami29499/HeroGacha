@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>The title and the home screen (Design/UI.md, drawings 02 and 03). Home: the card of the hero who leads stands large at the left, what is done most lies under the right thumb, Story largest of all.
-/// Only what the game has today stands here; the rest of the drawing comes with its rules. Until there are chapters, Story goes on with the fight there is.
+/// Only what the game has today stands here; the rest of the drawing comes with the systems behind it.
 /// The pages that are opened from here lead back here, those opened from the pause menu lead back there.</summary>
 public partial class Hud
 {
@@ -103,7 +103,7 @@ public partial class Hud
         int many = Everybody().Count; Way(0, "heroes", false, "Heroes", many == 1 ? "1 hero" : $"{many} heroes", "homeheroes", () => Open("heroes")); Way(1, "melee", false, "Team", "positions", "hometeam", () => Open("team")); Way(2, "fist", false, "Playground", "Try a hero", "homeplayground", () => { toHome = true; Try(Playground.Who); });
 
         var story = At(block, 0, 560, bw, 280); places["homeplay"] = story; Flat(At(story, 0, 10, bw, 280), new Color(.45f, .16f, .02f, .34f)).Cut(36).Soft(30);
-        var face = Flat(At(story, 0, 0, bw, 280), new Color(1, .55f, .18f)).Cut(36).Foot(new Color(.91f, .37f, .07f)); Flat(At(story, 16, 16, bw - 32, 248), A(Color.white, .38f)).Cut(26).Line(3); OnTap(face, () => Open(""));
+        var face = Flat(At(story, 0, 0, bw, 280), new Color(1, .55f, .18f)).Cut(36).Foot(new Color(.91f, .37f, .07f)); Flat(At(story, 16, 16, bw - 32, 248), A(Color.white, .38f)).Cut(26).Line(3); OnTap(face, () => Open("chapters"));
         MenuSign(At(story, 70, 70, 140, 140), "book", Color.white); Word(At(story, 260, 66, 640, 150), "Story", 120, Color.white, thick: true, dark: false);
     }
 }
