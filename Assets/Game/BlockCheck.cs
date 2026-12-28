@@ -27,8 +27,10 @@ public partial class Hero
                     }
                     if (wrong == null) fine++; else lines.Add($"blocks: {(hero ? "hero" : "enemy")} {job}, {(shot ? "shot" : "by hand")}: {wrong} WRONG");
                 }
+        // An open dome stops a blow from behind too: no angle is asked there.
+        { me.job = Job.Warrior; me.Kit = global::Kit.Of(me.job); me.Put(Vector3.zero); me.Look_(Vector3.right); foe.Put(Vector3.left * 1.5f); float health = me.Health; me.guard = 0; bool stopped = me.Parry(foe, new Strike { damage = 1 }, me.transform.position); me.guard = -1; lines.Add($"blocks: a blow from behind {(stopped && me.Health == health ? "is stopped by the dome ok" : "goes through the dome WRONG")}"); }
         me.job = was.job; me.Kit = was.Kit; foe.job = was.foeJob; me.Put(was.position); me.transform.rotation = was.rotation; me.Look_(was.Aim); foe.Put(was.there); foe.transform.rotation = was.turn; foe.Look_(was.aim);
-        lines.Insert(0, $"blocks: {fine} of {fine + lines.Count} set sweeps right (7 classes, hero and enemy, by hand and shot, all round) {(lines.Count == 0 ? "ok" : "WRONG")}");
+        lines.Insert(0, $"blocks: {fine} of {fine + lines.Count - 1} set sweeps right (7 classes, hero and enemy, by hand and shot, all round) {(fine == 28 ? "ok" : "WRONG")}");
         return lines;
     }
 }
