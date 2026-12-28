@@ -11,10 +11,11 @@ public static partial class Poses
         DomeBreath = new() { hip = H(.06f, .425f), pelvis = 12, turn = 40, chest = 31, twist = 68, roll = 13, lead = P(.51f, -.08f, .40f), leadElbow = P(.61f, -.06f, -.79f), rear = P(-.74f, -.62f, .16f), rearElbow = P(-.56f, .58f, -.59f), leadFoot = P(.36f, 0, -.23f), rearFoot = P(-.36f, 0, .23f), rearHeel = 32, leadKnee = P(1, 0, .05f), rearKnee = P(.26f, 0, .96f) };
 
     /// <summary>The blow lands on Lin's guard and jolts her back, between the snap into Cover and what follows it (decided by the design lead, 28 December 2026). Only Lin.</summary>
-    public static readonly Pose CoverJolt = new() { hip = H(-.24f, .70f), pelvis = 2, turn = 58, chest = 6, twist = 50, lead = P(.20f, .02f, .14f), rear = P(.32f, -.12f, -.26f), leadFoot = P(.34f, 0), rearFoot = P(-.54f, 0, .08f), leadHeel = -12, rearHeel = 20 };
+    public static readonly Pose CoverJolt = new() { hip = H(-.24f, .70f), pelvis = 2, turn = 58, chest = 6, twist = 50, lead = P(.60f, .02f, .14f), leadElbow = P(.10f, -1, -.45f), rear = P(.56f, -.14f, .02f), rearElbow = P(.15f, -1, .65f), leadFoot = P(.34f, 0), rearFoot = P(-.54f, 0, .08f), leadHeel = -12, rearHeel = 20 };
 
     // Lin's boxing posture (owner, 28 December 2026: "good posture for boxing ... also apply to her running motion"): knees bent, back rounded, head low behind both fists.
-    public static readonly Pose Boxer = new() { hip = H(-.07f, .76f), pelvis = 10, turn = 46, chest = 32, twist = 46, lead = P(.48f, -.05f, .05f), leadElbow = P(.25f, -1, .15f), rear = P(.48f, -.26f, .19f), rearElbow = P(.30f, -1, .02f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 24, leadHeel = 4, leadKnee = P(1, 0, .22f), rearKnee = P(.35f, 0, 1) };
+    // The fists stand well clear of the body and the arms close to a triangle before her (owner, the same day: "hand too close to body which hide it"): lead fist far out, rear fist back and lower, elbows apart.
+    public static readonly Pose Boxer = new() { hip = H(-.07f, .76f), pelvis = 10, turn = 46, chest = 32, twist = 46, lead = P(.80f, -.06f, .08f), leadElbow = P(.10f, -1, -.45f), rear = P(.64f, -.22f, .06f), rearElbow = P(.15f, -1, .70f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 24, leadHeel = 4, leadKnee = P(1, 0, .22f), rearKnee = P(.35f, 0, 1) };
 
     // The block stance (owner, 28 December 2026: "Mele char that csn block should have block stance"). The fight team lays arms, chest and head over whatever the legs do.
     // Only the knight: shield arm in front at chin height, weapon hand back. Warriors block from their ordinary guard (owner, the same day: "remove curreny block posture as it hand raise too high look weird").
