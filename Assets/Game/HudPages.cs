@@ -49,7 +49,7 @@ public partial class Hud
 
         // Where to go.
         float big = (inner - 40) / 3;
-        Big(0, "heroes", "Heroes", "", "heroes", () => Open("heroes")); Big(1, "melee", "Team", "positions", "team", () => Open("team")); Big(2, "fist", "Playground", "", "playground", () => Try(Playground.Who));
+        int heroes = Everybody().Count; Big(0, "heroes", "Heroes", heroes == 1 ? "1 hero" : $"{heroes} heroes", "heroes", () => Open("heroes")); Big(1, "melee", "Team", "positions", "team", () => Open("team")); Big(2, "fist", "Playground", "Try a hero", "playground", () => Try(Playground.Who));
 
         // Now and then: help, the settings, the weather and a new start. The weather's tile puts the five weathers in the place of this row.
         usual = At(p, 30, 530, inner, 160); skies = At(p, 30, 530, inner, 160); var row = new List<(string name, Action<RectTransform, float> face, string text, string note, Action act)>();
