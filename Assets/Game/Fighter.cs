@@ -119,6 +119,23 @@ public partial class Fighter : MonoBehaviour
         float much = Mathf.SmoothStep(0, 1, laid); hips.SetPositionAndRotation(hips.position + slid * much, Quaternion.AngleAxis(yaw * much, Vector3.up) * hips.rotation);
     }
 
+    static readonly HumanBodyBones[] Arms_ = { HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, HumanBodyBones.LeftMiddleProximal, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, HumanBodyBones.RightMiddleProximal }; Transform[] arms;
+    /// <summary>The recorded fall ends with a hand in the air. Whoever lies lets the arms sink, elbow, hand and fingers one after the other, onto the floor or onto the own body.</summary>
+    void Sink()
+    {
+        if (current != "fall" || !Lying || Downed) return; var s = body.GetCurrentAnimatorStateInfo(0); float size = transform.lossyScale.y, floor = transform.position.y; if (!hips) hips = body.GetBoneTransform(HumanBodyBones.Hips);
+        float much = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.50f, .85f, s.normalizedTime)) * Mathf.InverseLerp(.50f, .34f, (hips.position.y - floor) / size); if (much <= 0) return;          // not a body that is lifted up to rise again
+        arms ??= System.Array.ConvertAll(Arms_, b => body.GetBoneTransform(b)); var line = Flat(head.position - hips.position);
+        for (int i = 0; i < arms.Length; i++)
+        {
+            if (i % 4 == 3 || !arms[i] || !arms[i + 1]) continue; Vector3 from = arms[i].position, way = arms[i + 1].position - from; float far = way.magnitude; if (far < .001f) continue;
+            var flat = Flat(way); if (flat.magnitude < far * .1f) { flat = Vector3.Cross(line, Vector3.up); if (Vector3.Dot(flat, from - hips.position) < 0) flat = -flat; } flat = flat.normalized;
+            var end = Flat(from + flat * far - hips.position); float along = Mathf.Clamp01(Vector3.Dot(end, line) / Mathf.Max(.001f, line.sqrMagnitude)); bool over = i % 4 != 0 && (end - line * along).magnitude < .17f * size;
+            float goal = over ? hips.position.y + .12f * size : floor + (i % 4 == 0 ? .06f : .04f) * size; if (way.y + from.y <= goal) continue;
+            float up = Mathf.Clamp((goal - from.y) / far, -.95f, .95f); var to = flat * Mathf.Sqrt(1 - up * up) + Vector3.up * up; arms[i].rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(way, to), much) * arms[i].rotation;
+        }
+    }
+
     /// <summary>The middle of the body, also while it flies or lies.</summary>
     public Vector3 Middle { get { if (!hips) hips = body.GetBoneTransform(HumanBodyBones.Hips); return hips ? hips.position + Vector3.up * (.14f * transform.lossyScale.y) : Drawn + Vector3.up * .7f; } } Transform hips;
     /// <summary>The place nearest to p on the line from the thighs through hips and head, however the body stands, bends or lies.</summary>
@@ -451,6 +468,7 @@ public partial class Fighter : MonoBehaviour
         Flip();
         Settle();
         Present();
+        Sink();
         Lay();
         Recoil();
         Stand();

@@ -58,7 +58,7 @@ public class Transform:Component,System.Collections.IEnumerable{Transform up_;pu
  public Quaternion rotation{get=>up==null?localRotation:up.rotation*localRotation;set=>localRotation=up==null?value:Quaternion.Inverse(up.rotation)*value;}
  public Vector3 position{get=>up==null?localPosition:up.TransformPoint(localPosition);set=>localPosition=up==null?value:up.InverseTransformPoint(value);}
  public Vector3 forward=>rotation*Vector3.forward;public Vector3 right=>rotation*Vector3.right;public Vector3 TransformPoint(Vector3 p)=>position+rotation*(p*S);public Vector3 InverseTransformPoint(Vector3 p)=>Quaternion.Inverse(rotation)*(p-position)/S;public void SetPositionAndRotation(Vector3 p,Quaternion q){position=p;rotation=q;}}
-public enum HumanBodyBones{Hips,LeftUpperLeg,RightUpperLeg,LeftLowerLeg,RightLowerLeg,LeftFoot,RightFoot,Spine,Chest,Neck,Head,LeftShoulder,RightShoulder,LeftUpperArm,RightUpperArm,LeftLowerArm,RightLowerArm,LeftHand,RightHand,LeftToes,RightToes,LeftThumbProximal=24,RightThumbProximal=39,RightLittleDistal=53,UpperChest=54}
+public enum HumanBodyBones{Hips,LeftUpperLeg,RightUpperLeg,LeftLowerLeg,RightLowerLeg,LeftFoot,RightFoot,Spine,Chest,Neck,Head,LeftShoulder,RightShoulder,LeftUpperArm,RightUpperArm,LeftLowerArm,RightLowerArm,LeftHand,RightHand,LeftToes,RightToes,LeftThumbProximal=24,LeftMiddleProximal=30,RightThumbProximal=39,RightMiddleProximal=45,RightLittleDistal=53,UpperChest=54}
 public enum AvatarIKGoal{LeftFoot,RightFoot}
 public struct AnimatorStateInfo{public float length,normalizedTime;public int fullPathHash;}
 public class Animator:Behaviour{public float speed;public bool applyRootMotion;public Vector3 bodyPosition;public Quaternion bodyRotation;Dictionary<HumanBodyBones,Transform> b;
