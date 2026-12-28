@@ -10,11 +10,13 @@ Health and damage are compared with a plain enemy (1 and 1). All numbers are sta
 
 | Who | Class in the code | Health, damage | What is special | What it asks of the player |
 | --- | --- | --- | --- | --- |
-| **Gate Guard** | knight | 0.8, 0.5 | Two or more within 1.2 m of each other form a wall: 40 defense stacks against hits from the front. The last blow of a chain pushes one out, and his neighbours lose the wall for 3 s | Nothing alone: he buys time for the others |
-| **Night Spear** | warrior | 0.5, 0.9 | Stands 1.4 m behind a guard and strikes over him, 3 m far. Anyone who gets within 1.2 m of him takes only half the damage | Tap a spear, and the free heroes go around the wall |
-| **Watch Captain** | warrior | 1.5, 0.8 | While he stands, every soldier within 6 m has 20 attack stacks and 20 defense stacks. When he falls, all of them are stunned for 2 s | Tap him, or keep an ultimate for him |
+| **Gate Guard** | knight | 0.8, 0.6 | Two or more within 1.6 m of each other form a wall: 30 defense stacks each. Whoever is stunned or pushed away loses it; a daze or a blow that knocks him down also takes it from his neighbours for 2 s | Nothing alone: he buys time for the others |
+| **Night Spear** | warrior | 0.5, 1.3 | Stands 1.4 m behind a guard and strikes over him, 3 m far. Anyone who gets within 1.2 m of him takes only half the damage | Tap a spear, and the free heroes go around the wall |
+| **Watch Captain** | warrior | 1.1, 1.2 | While he stands, every soldier within 6 m has 40 attack stacks and 25 defense stacks. When he falls, those near him are stunned for 1.5 s, and all of them have 30 attack and 30 defense stacks less until the end | Tap him, or keep an ultimate for him |
 
 **One squad:** 5 guards, 4 spears, 1 captain. Together they are worth about 7.5 plain enemies in health, against 8 plain ones on the field today. They come in as one block, guards in front, and wait for each other. Once the captain has fallen, each fights for himself.
+
+**Built in the simulator** (29 December 2026, `claude/watch` `77265f41`, `FoeWatch.cs`, switch `Foe.Watches`, off). In the endless fight a squad opens round 4 (4 guards, 3 spears, captain), then every fifth round (5, 4, captain). A hero whom the player sends to a soldier in the line goes there even if a shield holds them. Round 4, 108 fights each: as usual 20.0 s, squad left to AUTO 20.7 s, captain tapped 19.7 s, with 302, 250 and 250 damage taken. A whole endless fight with squads lasted 7.6 rounds instead of 8.2; with only 24 fights each that may be chance.
 
 ## The beasts
 
