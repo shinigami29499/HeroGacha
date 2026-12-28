@@ -805,7 +805,7 @@ public class Fx : MonoBehaviour
     static void BurstPlates(Vector3 mid, float own, float fit)
     {
         if (one) one.StartCoroutine(one.Scattering(mid + Vector3.up * (BallHigh * fit), BallWide * fit, own));
-        if (!Storm.On) { Flakes(mid + Vector3.up * (.6f * fit), Vector3.up * .8f, Color.red, 24, 1.3f * fit); Pyre.Burst(mid + Vector3.up * (.7f * fit), 8, .40f * fit); }          // the new ball is fire enough: the puffs sat round her body like flowers for (int i = 0; i < 6; i++) { float w = i * 1.05f + own; var way = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)); Puffs(mid + (Vector3.up * .2f + way) * fit, 1, .16f * fit); }
+        if (!Storm.On) { Flakes(mid + Vector3.up * (.6f * fit), Vector3.up * .8f, Color.red, 24, 1.3f * fit); Pyre.Burst(mid + Vector3.up * (.7f * fit), 8, .40f * fit); }
     }
 
     IEnumerator Scattering(Vector3 mid, float round, float own) { const float life = .40f; for (float t = 0; t < life; t += Time.deltaTime) { if (Storm.On) Domefire.Scraps(mid, round, t / life, own); else Thrust.Scatter(mid, round, t / life, own); yield return null; } }
