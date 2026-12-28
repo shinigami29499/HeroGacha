@@ -91,8 +91,10 @@ class Picture:
     def __init__(self, back, body):
         self.fb = back.copy()
         self.body = body          # where she stands: what lies behind her is hidden there
+        y = np.mgrid[0:body.shape[0], 0:body.shape[1]][0]
+        self.head = body * ((y < 372) & (np.mgrid[0:body.shape[0], 0:body.shape[1]][1] > 424))
 
-    def quad(self, mode, root, tip, half, seed, t, power=1.0, hollow=0.0, behind=False):
+    def quad(self, mode, root, tip, half, seed, t, power=1.0, hollow=0.0, behind=False, head=False):
         ax, ay = tip[0] - root[0], tip[1] - root[1]
         length = max(np.hypot(ax, ay), 1e-3)
         ax, ay = ax / length, ay / length
@@ -113,6 +115,9 @@ class Picture:
         col = col * inside[..., None]
         if behind:
             see = 1 - self.body[y0:y1, x0:x1]
+            cover, col = cover * see, col * see[..., None]
+        if head:          # her head stands nearer to the camera than what burns at her wrists
+            see = 1 - self.head[y0:y1, x0:x1]
             cover, col = cover * see, col * see[..., None]
         self.fb[y0:y1, x0:x1] = col + self.fb[y0:y1, x0:x1] * (1 - cover[..., None])
 
@@ -138,7 +143,7 @@ R = 13.0          # half the width of a fist in this frame, pixels
 
 class Limb:
     def __init__(self, seed, hand):
-        self.seed, self.hand, self.way, self.vel = seed, hand, [], np.zeros(2)
+        self.seed, self.hand, self.way, self.vel, self.strikes = seed, hand, [], np.zeros(2), False
 
 
 def embers(pic, at, seed, t, count, spread, drift):
@@ -151,6 +156,15 @@ def embers(pic, at, seed, t, count, spread, drift):
         pic.quad(EMBER, p + (0, size), p - (0, size), size * .5, 0, t, min(1, (1 - f) * 1.6))
 
 
+def hand_line(limb, at, elbow, axis, stretch):
+    """Where a fist's flames begin (the back of the hand) and which way they lick: up and back along the forearm; lower in the guard, full in a blow."""
+    back = (elbow - at) / np.linalg.norm(elbow - at)
+    lick = np.array((np.clip(.20 * back[0] - limb.vel[0] * .0016, -1.6, 1.6), -1 - limb.vel[1] * .0006))
+    lick /= np.linalg.norm(lick)
+    out = 1 if limb.strikes else np.clip((np.hypot(*limb.vel) - 150) / 380, 0, 1)
+    return back, at + back * R * .7, lick, (.80 + .20 * out) * stretch
+
+
 def hand_fire(pic, limb, at, elbow, t, front):
     """One fist: behind it the body of the fire, two tongues and smoke; in front a hollow veil and the light of the heart."""
     speed = np.hypot(*limb.vel)
@@ -161,21 +175,22 @@ def hand_fire(pic, limb, at, elbow, t, front):
     s = limb.seed
     if not front:
         pic.disc(GLOW, at + axis * R * 1.6, R * 13, R * 12, s, t, .55, behind=True)
-        pic.disc(GLOW, at + (0, R * 9.5), R * 11, R * 4.6, s, t, .40, behind=True)          # its light on the floor
+        pic.disc(GLOW, at + (0, R * 9.5), R * 17, R * 6.5, s, t, .22, behind=True)          # its light on the floor
         for k in range(2):
             go = t * .55 + s + k * .5
             f = go - np.floor(go)
             base = at + axis * R * (4.4 + 4.4 * f) + side * (np.sin(go * 3 + k * 4) * R * 1.1)
             pic.disc(SMOKE, base - limb.vel * .03 * f, R * (3.2 + 3.2 * f), R * (4.6 + 4.0 * f), s + k * 9.7 + np.floor(go) * 3.1, t, min(1, f * 5) * (1 - f) * 1.9)
-        pic.quad(FLAME, at - axis * R * 1.9, at + axis * R * 6.0 * stretch, R * 2.4, s, t, 1.0, behind=True)
-        back = (elbow - at) / np.linalg.norm(elbow - at)
-        along = axis + back * 1.2
+        back, wrist, lick, high = hand_line(limb, at, elbow, axis, stretch)
+        pic.quad(FLAME, wrist - lick * R * 1.2, wrist + lick * R * 6 * high, R * 2.3, s, t, 1.0, head=True)
+        along = lick + back * 1.2
         along /= np.linalg.norm(along)
-        root = at + back * R * .8
-        pic.quad(FLAME, root - along * R * .6, root + along * R * 4.6 * stretch, R * 1.55, s + 11.3, t * 1.12, .92, behind=True)
+        root = wrist + back * R * .7
+        pic.quad(FLAME, root - along * R * .5, root + along * R * 4.6 * high, R * 1.5, s + 11.3, t * 1.12, .92, head=True)
         pic.disc(GLOW, at, R * 4.0, R * 4.0, s, t, .50)
     else:
-        pic.quad(FLAME, at - axis * R * 1.5, at + axis * R * 3.6 * stretch, R * 1.7, s + 5.1, t * 1.25, .65, hollow=.85)
+        back, wrist, lick, high = hand_line(limb, at, elbow, axis, stretch)
+        pic.quad(FLAME, wrist - lick * R * .9, wrist + lick * R * 3 * high, R * 1.35, s + 5.1, t * 1.25, .55, hollow=.6)
         flick = 1 + .12 * np.sin(t * 23 + s) + .08 * np.sin(t * 37 + s * 3)
         pic.disc(GLOW, at, R * 3.4 * flick, R * 3.4 * flick, s, t, .42)
         embers(pic, at, s, t, 7, R * 3, -limb.vel * .10)
@@ -259,7 +274,7 @@ def foot_fire(pic, limb, at, t, front):
     axis = np.array((lean, -1.0))
     axis /= np.linalg.norm(axis)
     if not front:
-        pic.disc(GLOW, at + (0, R * .8), R * 8, R * 3.6, s, t, .50)
+        pic.disc(GLOW, at + (0, R * .8), R * 11, R * 5, s, t, .28)
         pic.quad(FLAME, at - axis * R * .4, at + axis * R * 3.5, R * 1.35, s, t, .92)
     else:
         for k, off in enumerate((-.9, .95)):
@@ -314,6 +329,7 @@ def main():
             u = (t - 4.0) % 1.0          # a punch a second: back, out fast, hold, return
             punch = -16 * smooth(0, .18, u) * (1 - smooth(.18, .26, u)) + 105 * smooth(.20, .32, u) * (1 - smooth(.52, .80, u))
         move = np.array((-1.0, -.22)) * punch
+        limbs[1].strikes = punch > 40
         now_f = [fists[0].copy(), fists[1] + move]
         now_e = [elbows[0].copy(), elbows[1] + move * .62]
         places = now_f + feet
