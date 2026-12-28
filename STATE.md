@@ -10,6 +10,7 @@ Written by the main session only, kept true all the time. Last change: 28 Decemb
 
 Next:
 - **1.6 (build 6) is out** (boxing poses, threat and targets, light-hit hold, 1.4 m dome blast, thin burning, no sliding; not tried on a phone). **1.7 (build 7) is out** (block stance, block angle, Lin's new fire; not tried on a phone); films shown to the owner (`work/lin-attacks/unity-30f4297`). Only warriors and knights block now (before: every enemy 40 %).
+- **1.11 (build 11) is out** (less battery use on pages and in fights, hero page text no longer overlaps, block stance help line, Lin's hand when knocked down; not tried on a phone). Keep screen on is not in it (`d85b3bf`, booked for a Unity turn, after the fight's second performance package).
 - **1.10 (build 10) is out** (Lin's lower guard, common walk and run, arms after a knockdown; Settings page with 30/60/90/120 and the switches; not tried on a phone, and 90/120 only a phone can try). Before and now films: `work/lin-posture/before-now-side.mp4`, `before-now-game.mp4`. Performance: measured only; next Unity turns: fight measures seven changes, then interface's battery work (`4088c07`).
 - **1.9 (build 9) is out** (Lin's smaller shoulders, dummies no longer behind the panel; not tried on a phone).
 - **1.5 (build 5) is out** (help book, new playground list, "push back and knockdown" texts; not tried on a phone). Interface next: taller, scrolling help rows, help and playground for threat.
