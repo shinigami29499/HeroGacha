@@ -46,8 +46,8 @@ public static class BookCheck
         if (!all.Contains("Lielle")) { Hud.ShowCard("Lielle", "lielle"); yield return One("Lielle", "opened", "lielle"); }
         IEnumerator One(string who, string how, string art)
         {
-            yield return Calm(); var p = Hud.Larges("card"); bool clip = Resources.Load<UnityEngine.Video.VideoClip>("Cards/" + art + "/loop"); float t = Time.realtimeSinceStartup; while (clip && !Hud.Loop.runs && Time.realtimeSinceStartup - t < 6) yield return null; float came = Time.realtimeSinceStartup - t; var a = Hud.Loop; yield return shot("card-" + who); yield return new WaitForSecondsRealtime(4); var b = Hud.Loop; if (clip) yield return shot("card-" + who + "-later");
-            log.WriteLine($"card, {who}, {how}: page {Hud.Page}, pictures {p.drawn} of {p.all}, {(clip ? $"moves after {came:0.0} s, {a.off:0.0} of 255 from the drawing, picture {a.frame} and 4 s later {b.frame}" : "no clip")} {Say(Hud.Page == "card" && p.drawn == p.all && p.all > 0 && a.runs == clip && (!clip || a.frame != b.frame))}");
+            yield return Calm(); var p = Hud.Larges("card"); bool clip = Resources.Load<UnityEngine.Video.VideoClip>("Cards/" + art + "/loop"); float t = Time.realtimeSinceStartup; while (clip && !Hud.Loop.runs && Time.realtimeSinceStartup - t < 6) yield return null; float came = Time.realtimeSinceStartup - t; var a = Hud.Loop; yield return shot("card-" + who); yield return new WaitForSecondsRealtime(2.7f); var b = Hud.Loop; if (clip) yield return shot("card-" + who + "-later");
+            log.WriteLine($"card, {who}, {how}: page {Hud.Page}, pictures {p.drawn} of {p.all}, {(clip ? $"moves after {came:0.0} s, {a.off:0.0} of 255 from the drawing, picture {a.frame} and 2.7 s later {b.frame}" : "no clip")} {Say(Hud.Page == "card" && p.drawn == p.all && p.all > 0 && a.runs == clip && (!clip || a.frame != b.frame))}");
             string back = touch("cardbackarea"); yield return Calm(); log.WriteLine($"card, {back}: page {Hud.Page}, {Hud.Loop.held} parts of a clip in memory {Say(Hud.Page == "hero" && Hud.Loop.held == 0)}");
         }
     }
