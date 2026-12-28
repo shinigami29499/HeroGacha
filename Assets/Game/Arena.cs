@@ -11,6 +11,8 @@ public class Arena : MonoBehaviour
     public static int Round { get; private set; } public static int Coming { get; private set; }       // Coming: how many of this round are still to come
     public static float Began { get; private set; } = -9;                                              // when the round began, unscaled
     public static int Best { get => PlayerPrefs.GetInt("best round", 0); private set => PlayerPrefs.SetInt("best round", value); }
+    /// <summary>This run has come further than every run before it.</summary>
+    public static bool Record { get; private set; }
     /// <summary>Only for checks: a test is not a record.</summary>
     public static void Forget(int before) => Best = before;
     /// <summary>Only for checks: the next round is a later one.</summary>
@@ -68,11 +70,12 @@ public class Arena : MonoBehaviour
 
     IEnumerator Start()
     {
+        FrameLog.Begin();
         if (Playground.On) { yield return null; Foe.Hard = 1; Foe.Fury = 2.5f; Crater.Shut(); Marks.Shut(); Fighting = true; yield return Playground.Run(this); }
         yield return new WaitForSeconds(.6f);
         while (true)
         {
-            Round++; foreach (var h in Hero.Team) { life[h.Place] = h.Alive ? h.Health / h.maxHealth : 0; power[h.Place] = h.Power; } Began = Time.unscaledTime; Crater.Shut(); Marks.Shut(); if (!StoryRun.On && Round > Best) Best = Round;
+            Round++; foreach (var h in Hero.Team) { life[h.Place] = h.Alive ? h.Health / h.maxHealth : 0; power[h.Place] = h.Power; } Began = Time.unscaledTime; Crater.Shut(); Marks.Shut(); if (Round == 1) Record = false; if (!StoryRun.On && Round > Best) { Best = Round; Record = true; }
             Coming = Mathf.Min(4 + Round * 2, 40); bool giant = Round % Amounts.GiantEvery == 0; Foe.Hard = Mathf.Pow(1.12f, Round - 1); Foe.Fury = 2.5f * Mathf.Pow(1.12f, Round - 1); int sent = 0;
             // The first of them come in as a team.
             int first = Mathf.Min(Coming, Mathf.Min(Crowd, 4 + Round)); var count = new int[Formation.Columns + 1]; var next = new int[Formation.Columns + 1]; for (int i = 0; i < first; i++) count[Formation.Usual(Post(i, Round, giant && i == 0).job)]++;

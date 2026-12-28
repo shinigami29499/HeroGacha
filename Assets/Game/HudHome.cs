@@ -74,8 +74,8 @@ public partial class Hud
     {
         var size = ((RectTransform)pages).rect.size; var k = Kit.Of(Progress.HomeHero);
         // What waits for the player: a small orange square on its tile.
-        bool mail = false, task = false; foreach (var l in Progress.Mail) mail |= !l.taken; foreach (var m in Progress.Missions) task |= Due(m);
-        bool ticket = Progress.Tickets > 0, gift = Progress.GiftReady; string state = $"{k.hero} {Progress.Level(Progress.HomeHero)} {Progress.Coins} {Progress.Gems} {Progress.Tickets} {picking} {mail} {task} {ticket} {gift} {Progress.Problem}";
+        bool mail = false, task = false; foreach (var l in Progress.Mail) mail |= !l.taken; if (Drawing) foreach (var m in Progress.Missions) task |= Due(m);
+        bool ticket = Drawing && Progress.Tickets > 0, gift = Drawing && Progress.GiftReady; string state = $"{k.hero} {Progress.Level(Progress.HomeHero)} {Progress.Coins} {Progress.Gems} {Progress.Tickets} {Progress.Books} {Arena.Best} {picking} {mail} {task} {ticket} {gift} {Progress.Problem}";
         var want = (size, state); if (home && homeBuilt == want) { newsDot.enabled = Notes.New != null; return; } homeBuilt = want; Forget("home", ref home);
         var r = Whole(pages, "Home"); home = r; var ground = Draw(Whole(r, "Ground"), page, new Rect(0, 0, 1, 1), Color.white); ground.raycastTarget = true; grounds.Add(ground);
         // The hero's colour from the left edge, running out into the paper where the tiles stand.
@@ -92,9 +92,9 @@ public partial class Hud
         // Now and then, at the left edge.
         RectTransform Side(float y, string place, string sign, string name, Action act) { var t = Tile(r, left, y, 168, 156, place, A(Color.white, .95f), act); MenuSign(At(t, 52, 22, 64, 64), sign, Ink); Word(At(t, 0, 100, 168, 40), name, (int)Mathf.Min(28, 28 * 156 / Wide(name, 28)), Ink, TextAnchor.MiddleCenter, true, false); return t; }
         var post = Side(48, "homemail", "mail", Said("mail"), () => Go("mail")); if (mail) Waits_(post, 140, -10);
-        var jobs = Side(228, "homemissions", "tasks", Said("missions"), () => Go("missions")); if (task) Waits_(jobs, 140, -10);
-        var news = Side(408, "homenews", "news", "News", () => Open("news")); newsDot = Flat(At(news, 126, 14, 26, 26), Fire).Cut(13); newsDot.enabled = Notes.New != null;
-        Side(588, "homestory", "book", "Records", () => Open("legend"));
+        float down = 228; if (Drawing) { var jobs = Side(down, "homemissions", "tasks", Said("missions"), () => Go("missions")); if (task) Waits_(jobs, 140, -10); down += 180; }
+        var news = Side(down, "homenews", "news", "News", () => Open("news")); newsDot = Flat(At(news, 126, 14, 26, 26), Fire).Cut(13); newsDot.enabled = Notes.New != null;
+        Side(down + 180, "homestory", "book", "Records", () => Open("legend"));
         Side(876, "homechange", "cards", Said("home.change"), () => { picking = true; Open("home"); });
 
         // The settings and the help at the upper right, and what the player has beside them.
@@ -102,7 +102,7 @@ public partial class Hud
         var gear = Tile(way, 0, 0, 144, 144, "homesettings", Color.white, () => Open("settings")); MenuSign(At(gear, 40, 40, 64, 64), "gear", Ink);
         if (HelpWay) { var ask = Tile(way, -164, 0, 144, 144, "homehelp", Color.white, () => Open("help")); Word(At(ask, 0, 0, 144, 144), "?", 68, Fire, TextAnchor.MiddleCenter, true, false); }
         float edge = HelpWay ? -348 : -184;
-        foreach (var what in new[] { Reward.Of.Tickets, Reward.Of.Gems, Reward.Of.Coins })
+        foreach (var what in Drawing ? new[] { Reward.Of.Tickets, Reward.Of.Gems, Reward.Of.Coins } : new[] { Reward.Of.Books, Reward.Of.Coins })
         {
             var pill = At(way, edge - 180, 38, 180, 68); edge -= 192; Flat(At(pill, 0, 0, 180, 68), A(Color.white, .95f)).Capsule(34); Worth(pill, 18, 16, 36, what); string n = Amount(Owned(what)); Word(At(pill, 60, 0, 102, 68), n, (int)Mathf.Min(32, 32 * 102 / Wide(n, 32)), Ink, TextAnchor.MiddleRight, true, false);
         }
@@ -112,15 +112,17 @@ public partial class Hud
         const float bw = 960, gap = 20, t = (bw - 2 * gap) / 3, th = 315; var block = Box(r, new Vector2(1, 0), -right, 40, bw, 820, new Vector2(1, 0)); float room = wide - right - (cx + cw + 40); block.localScale = Vector3.one * Mathf.Clamp(room / bw, .7f, 1);
         RectTransform Way(int i, string sign, bool menu, string name, string note, string place, Action act)
         {
-            var b = Tile(block, i % 3 * (t + gap), i / 3 * (th + gap), t, th, place, Color.white, act); var s = At(b, 34, 44, 108, 108); if (menu) MenuSign(s, sign, Fire); else Sign(s, sign, Fire);
-            Word(At(b, 30, note == "" ? 220 : 188, t - 40, 60), name, (int)Mathf.Min(44, 44 * (t - 44) / Wide(name, 44)), Ink, thick: true, dark: false); if (note != "") Word(At(b, 30, 248, t - 40, 40), note, 28, Lead, dark: false); return b;
+            // Three above; below three as well, or two wide ones as long as the draws are hidden.
+            float bt = i > 2 && !Drawing ? (bw - gap) / 2 : t; var b = Tile(block, i % 3 * (bt + gap), i / 3 * (th + gap), bt, th, place, Color.white, act); var s = At(b, 34, 44, 108, 108); if (menu) MenuSign(s, sign, Fire); else Sign(s, sign, Fire);
+            Word(At(b, 30, note == "" ? 220 : 188, bt - 40, 60), name, (int)Mathf.Min(44, 44 * (bt - 44) / Wide(name, 44)), Ink, thick: true, dark: false); if (note != "") Word(At(b, 30, 248, bt - 40, 40), note, 28, Lead, dark: false); return b;
         }
         int many = 0; foreach (var j in Everybody()) if (Progress.Owns(j)) many++;
         Way(0, "heroes", false, "Heroes", many == 1 ? "1 hero" : $"{many} heroes", "homeheroes", () => Open("heroes")); Way(1, "melee", false, "Team", "positions", "hometeam", () => Open("team"));
-        var draw = Way(2, "cards", true, Said("recruit"), "", "homerecruit", () => Go("recruit")); if (ticket) Waits_(draw, t - 20, -10);
-        Way(3, "bag", true, Said("items"), "", "homeitems", () => Go("items"));
-        var shop = Way(4, "shop", true, Said("shop"), "", "homeshop", () => Go("shop")); if (gift) Waits_(shop, t - 20, -10);
-        Way(5, "fist", false, "Playground", "Try a hero", "homeplayground", () => { toHome = true; skillBack = null; Try(Playground.Who); });
+        Way(Drawing ? 3 : 2, "bag", true, Said("items"), "", "homeitems", () => Go("items"));
+        if (Drawing) { var draw = Way(2, "cards", true, Said("recruit"), "", "homerecruit", () => Go("recruit")); if (ticket) Waits_(draw, t - 20, -10); var shop = Way(4, "shop", true, Said("shop"), "", "homeshop", () => Go("shop")); if (gift) Waits_(shop, t - 20, -10); }
+        // The fights of the story end after their rounds: the endless fight has its own tile.
+        else Way(3, "flag", true, "Endless fight", Arena.Best > 0 ? "Best: round " + Arena.Best : "", "homeendless", () => { StoryRun.Quit(); Again(); });
+        Way(Drawing ? 5 : 4, "fist", false, "Playground", "Try a hero", "homeplayground", () => { toHome = true; skillBack = null; Try(Playground.Who); });
 
         Orange(block, bw - MainW, 820 - MainH, true, "homeplay", "Story", () => Open("chapters"), "book", true);
         if (picking) Picking(r);

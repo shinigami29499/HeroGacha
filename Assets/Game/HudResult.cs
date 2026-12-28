@@ -18,13 +18,13 @@ public partial class Hud
     void ResultPage()
     {
         if (screens.TryGetValue("result", out var old)) { screens.Remove("result"); Forget("result", ref old); }
-        if (outcome is not { } o) return; int chapter = o.chapter;
+        if (outcome is not { } o) return; int chapter = o.chapter; var got = Given(o.got);
         var p = Panel("Result", 1400, 800, Said(o.won ? "result.won" : "result.lost"), out var back); screens["result"] = (RectTransform)p.parent; back.picture = blur;
         hub = "home";
         if (chapter >= 0 && chapter < Chapters.Count) Word(At(p, 0, 150, 1400, 60), Chapters[chapter].title, 44, Ink, TextAnchor.MiddleCenter, true, false);
-        Word(At(p, 0, 230, 1400, 44), Said(o.got.Count > 0 ? "result.gained" : "result.nothing"), 30, Lead, TextAnchor.MiddleCenter, false, false);
-        float x = 700 - o.got.Count * 130;
-        foreach (var r in o.got) { var t = At(p, x + 20, 300, 220, 230); x += 260; Flat(t, A(Plate, .8f)).Cut(28); Worth(t, 55, 32, 110, r.what); Word(At(t, 0, 160, 220, 56), "+" + Amount(r.amount), 48, Ink, TextAnchor.MiddleCenter, true, false); }
+        Word(At(p, 0, 230, 1400, 44), Said(got.Count > 0 ? "result.gained" : "result.nothing"), 30, Lead, TextAnchor.MiddleCenter, false, false);
+        float x = 700 - got.Count * 130;
+        foreach (var r in got) { var t = At(p, x + 20, 300, 220, 230); x += 260; Flat(t, A(Plate, .8f)).Cut(28); Worth(t, 55, 32, 110, r.what); Word(At(t, 0, 160, 220, 56), "+" + Amount(r.amount), 48, Ink, TextAnchor.MiddleCenter, true, false); }
         const float y = 600, h = MainH, w = 390, gap = 30;          // the last one is orange
         bool more = o.won && chapter + 1 < StoryRun.Chapters;
         float at = (1400 - (more || !o.won ? 2 * w + 2 * gap : w + gap) - MainW) / 2;

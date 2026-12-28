@@ -61,7 +61,7 @@ public partial class Hud : MonoBehaviour
     public static void Choose(Hero h) { if (h && h.Alive) Hero.One = h; }
 
     /// <summary>The back key: into the menu, out of a page.</summary>
-    public static void Back() { if (!one || Page == "end") return; if (Page == "play") { Quit(); return; } if (one.sheet && Page == "pause") { one.Got(); return; } if (Page == "pause" && one.Skies(false)) return; if (Page == "help") { one.HelpUp(); return; } if (Page == "recruit" && one.pulled != null) { one.pulled = null; Open("recruit"); return; } if (Page == "home" && one.picking) { one.picking = false; Open("home"); return; } if (Page is "title" or "home") { Background(); return; } Open(Page switch { "team" => one.cameFrom, "hero" => "heroes", "chapter" => "chapters", "pause" => "", "play" => "", "raise" or "skill" => "hero", "members" => "team", "result" => "chapters", "chapters" or "recruit" or "items" or "shop" or "missions" or "mail" or "heroes" => one.Back_(Page), _ => one.hub }); }
+    public static void Back() { if (!one) return; if (Page == "end") { one.ToHome(); return; } if (Page == "play") { Quit(); return; } if (one.sheet && Page == "pause") { one.Got(); return; } if (Page == "pause" && one.Skies(false)) return; if (Page == "help") { one.HelpUp(); return; } if (Page == "recruit" && one.pulled != null) { one.pulled = null; Open("recruit"); return; } if (Page == "home" && one.picking) { one.picking = false; Open("home"); return; } if (Page is "title" or "home") { Background(); return; } Open(Page switch { "team" => one.cameFrom, "hero" => "heroes", "chapter" => "chapters", "pause" => "", "play" => "", "raise" or "skill" => "hero", "members" => "team", "result" => "chapters", "chapters" or "recruit" or "items" or "shop" or "missions" or "mail" or "heroes" => one.Back_(Page), _ => one.hub }); }
 
     string cameFrom = "heroes";                       // where the page with the places was opened from: its way back
 
@@ -106,9 +106,9 @@ public partial class Hud : MonoBehaviour
             if (say) { Count(bigRound, Arena.Round); bigFade.alpha = Mathf.Min(since * 6, 1) * Mathf.Min(1, (1.8f - since) * 4); small.text = Arena.Round % 5 == 0 ? "A giant is coming" : Arena.Round == 1 ? "Endless fight" : "Stronger enemies"; big.localScale = new Vector3(1 + .25f * Mathf.Pow(1 - Mathf.Min(1, since * 5), 2), 1, 1); }
             Call();
         }
-        Bars(lead, dt); if (open == "play") { Lamps(); return; } Notices(dt); Newsy(); Helping();
+        FrameLog.Take(open == "" && !Fx.Paused, dt); Bars(lead, dt); if (open == "play") { Lamps(); return; } Notices(dt); Newsy(); Helping();
         // First the last fall is seen.
-        Outcome(); if (Hero.Beaten && !fought && !StoryRun.On) { ended += dt; if (ended > 2 && Page != "end") { Open("end"); endRound.Text = Arena.Round.ToString(); endBest.text = Arena.Round >= Arena.Best ? "Your best so far" : "Best: round " + Arena.Best; } } else ended = 0;
+        Outcome(); if (Hero.Beaten && !fought && !StoryRun.On) { ended += dt; if (ended > 2 && open == "") { Open("end"); endRound.Text = Arena.Round.ToString(); endBest.text = Arena.Record ? "Your best so far" : "Best: round " + Arena.Best; } } else ended = 0;
     }
 
     readonly Dictionary<Figure, int> counts = new();
