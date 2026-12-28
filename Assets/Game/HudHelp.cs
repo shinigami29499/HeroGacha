@@ -136,7 +136,7 @@ public partial class Hud
     {
         int was = helpAt; float off = rail ? rail.content.anchoredPosition.y : 0;
         helpAt = Math.Clamp(chapter, 0, HelpBook.Count - 1); helpEntry = Math.Clamp(entry, 0, HelpBook[helpAt].cards.Count - 1); helpPart = Math.Clamp(part, 0, HelpOpen.parts.Count);
-        if (helpAt != was) { helpFolded = false; if (was < helpAt && rail) off -= HelpBook[was].cards.Count * TreeRow; }          // the entries above the tapped category are gone
+        if (helpAt != was) { if (!helpFolded && was < helpAt && rail) off -= HelpBook[was].cards.Count * TreeRow; helpFolded = false; }          // the entries above the tapped category are gone
         foreach (Transform old in helpBody) Destroy(old.gameObject); var on = At(helpBody, 0, 0, 1920, 1080); helpFade = on.gameObject.AddComponent<CanvasGroup>(); helpFade.alpha = now ? 1 : 0;
         HelpTree(on, off); HelpShowCard(on);
     }
@@ -182,7 +182,7 @@ public partial class Hud
     void Chevron(RectTransform on, float x, float y, bool open, Color c)
     {
         var r = At(on, x, y, 0, 0);
-        foreach (int side in new[] { -1, 1 }) { var bar = Box(r, Mid, open ? side * 5 : 0, open ? 0 : side * 5, open ? 16 : 16, 4); bar.localRotation = Quaternion.Euler(0, 0, open ? side * 45 : -side * 45); Flat(bar, c).Round(2); }
+        foreach (int side in new[] { -1, 1 }) { var bar = Box(r, Mid, open ? side * 5 : 0, open ? 0 : side * 5, 16, 4); bar.localRotation = Quaternion.Euler(0, 0, open ? side * 45 : -side * 45); Flat(bar, c).Round(2); }
     }
 
     /// <summary>The sign that the list goes on: a small dark plate with an arrow head, up (1) or down (-1). A finger goes through it.</summary>
