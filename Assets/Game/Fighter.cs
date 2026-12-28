@@ -320,11 +320,11 @@ public partial class Fighter : MonoBehaviour
         // The chibi head is large enough to be read: it stays level and never looks up at the sky.
         if (small) nod_ = Gaze(nod_);
         if (Eyes is { } eyes) nod_.y = eyes;
-        // Chin tucked, also through the blows of her usual attacks; it comes and goes within a few pictures, so the head never snaps when one begins.
-        tuck = Mathf.MoveTowards(tuck, Boxes && move == null && Runs && Alive ? .6f : (Boxes && (move == null || move != null && (strike.basic || strike.pose is "coverfist" or "evadeblow")) || move == null && Guarded > .5f) && stun <= 0 && Alive ? 1 : 0, Time.deltaTime * 8);
-        nod_.x = Mathf.Lerp(nod_.x, Mathf.Max(nod_.x, Tucked), tuck);
+        // Lin: chin level however far the back is bent, also through the blows of her usual attacks. Lowered, the slanted camera sees only hair from the side (owner, 28 December 2026: her head "looks weird" facing an enemy sideways); raised to the camera the owner turned it down twice. It comes and goes within a few pictures, so the head never snaps when a blow begins.
+        tuck = Mathf.MoveTowards(tuck, (Boxes && (move == null || move != null && (strike.basic || strike.pose is "coverfist" or "evadeblow")) || move == null && Guarded > .5f) && stun <= 0 && Alive ? 1 : 0, Time.deltaTime * 8);
+        nod_.x = Mathf.Lerp(nod_.x, Tucked, tuck);
         var aim = Quaternion.LookRotation(Quaternion.AngleAxis(Mathf.Lerp(nod_.y * Side, glance * .80f, ran), Vector3.up) * transform.forward) * Quaternion.Euler(nod_.x, 0, nod_.z * Side) * Quaternion.Inverse(look);
-        aim = Quaternion.Slerp(head.rotation, Quaternion.RotateTowards(head.rotation, aim, 80), facing * .92f);          // a little of the recorded head stays
+        aim = Quaternion.Slerp(head.rotation, Quaternion.RotateTowards(head.rotation, aim, Boxes ? 90 : 80), facing * .92f);          // a little of the recorded head stays
         if (neck) neck.rotation = Quaternion.Slerp(Quaternion.identity, aim * Quaternion.Inverse(head.rotation), .4f) * neck.rotation;
         head.rotation = aim;
     }
@@ -353,7 +353,7 @@ public partial class Fighter : MonoBehaviour
     static readonly Pose
         LinReel = new() { hip = new(-.14f, .76f), pelvis = -6, turn = 52, chest = -2, twist = 52, lead = new(.62f, .16f, .08f), rear = new(.52f, .00f, .06f), leadElbow = new(.10f, -1, -.45f), rearElbow = new(.15f, -1, .65f), leadFoot = new(.42f, 0, 0), rearFoot = new(-.46f, 0, .10f), rearHeel = 20, leadKnee = new(1, 0, .22f), rearKnee = new(.35f, 0, 1) },
         LinFold = new() { hip = new(-.14f, .76f), pelvis = 22, turn = 52, chest = 50, twist = 52, lead = new(.68f, .20f, .08f), rear = new(.56f, .02f, .06f), leadElbow = new(.10f, -1, -.45f), rearElbow = new(.15f, -1, .65f), leadFoot = new(.42f, 0, 0), rearFoot = new(-.46f, 0, .10f), rearHeel = 20, leadKnee = new(1, 0, .22f), rearKnee = new(.35f, 0, 1) };
-    const float Tucked = 24; float tuck;          // degrees her face is down
+    const float Tucked = 0; float tuck;          // degrees her face is down in the guard; a little of the recording comes on top
     protected Pose Stance => Boxes ? Poses.Boxer : Poses.Guard;
     /// <summary>How fast the body gets into that pose: 24 takes about .12 s, 12 about .25 s.</summary>
     protected virtual float ShelterSpeed => 24;
