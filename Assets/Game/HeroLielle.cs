@@ -16,8 +16,8 @@ public partial class Hero
     // Two blows for each attack, together as strong for each blow and each second as every class (Stats.MiddleBlow): the second one is the heavy one.
     static readonly Strike[] LielleBeats =
     {
-        new() { basic = true, windup = .17f, hold = .06f, recover = .20f, damage = 10,    freeze = .09f, push = 2.6f, follow = 1.4f, far = .70f, flow = true },
-        new() { basic = true, windup = .22f, hold = .14f, recover = .30f, damage = 12.8f, freeze = .16f, push = 4.2f, far = .70f, flow = true, heavy = true, mild = true, weight = 2 },
+        new() { basic = true, windup = .17f, hold = .06f, recover = .20f, damage = 10,    freeze = .09f, push = 2.6f, follow = 1.4f, far = 1.20f, flow = true },
+        new() { basic = true, windup = .22f, hold = .14f, recover = .30f, damage = 12.8f, freeze = .16f, push = 4.2f, far = 1.20f, flow = true, heavy = true, mild = true, weight = 2 },
     };
     static readonly Strike[]
         Rapier1 = Blade("hit1", "hit2"),          // thrust, thrust
