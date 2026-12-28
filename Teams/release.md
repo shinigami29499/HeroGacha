@@ -2,7 +2,7 @@
 
 Held by: `local_68eb75f7-6266-43aa-8d40-6ee978bf55e4` (release lead, Claude app, Sonnet 5.6), since 28 December 2026, about 21:20, from `orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae` (wrapped up). Branch `claude/release-lead-3`: it replaces `claude/release-lead-2` wherever "Handoff" names it. It stands under the coordinator `local_185ab84c-8d69-403f-807b-77fc9a211ecd`; report by SendMessage, not Orca mail. Older parts of this note are in Git (`git log -p Teams/release.md`).
 
-## In hand (29 December, 05:30)
+## In hand (29 December, 06:20)
 
 For a session that knows nothing: this section is what is out, what is open and where it lies. Below it is how a release is made.
 
@@ -14,9 +14,9 @@ For a session that knows nothing: this section is what is out, what is open and 
 ### Open, in order
 1. **1.25.2, the clean-up alone:** `claude/cleanup` `934d75f9` (my earlier join of it: `claude/release-cleanup`). Two clean full checks first, and the "fallen, hips" line solved. `Storm` is not dead code. Release with `--point`.
 2. **Celestia's own body** is in the game but off (`Celeste.OwnBody = false`, `Assets/Game/Celeste.cs`). Near the edge of the picture she looks as if she sat: mostly the camera's perspective, about 6 degrees are her pose. The motion lead works on the stance; on with one switch.
-3. **1.26, not released:** joined in `claude/motion-critical` = `claude/stacks` `775e5d45` (Lielle, recruiting, stacks, aiming an ultimate by hand, critical blows, new interface). Pieces: `claude/vfx-126`, `claude/interface-126`, `claude/clean-126`, `claude/words-126`.
-4. **1.27:** `claude/evamor`, `claude/motion-127`, `claude/words-127`.
-5. **Sound:** `claude/sound`. The owner said it was really bad; 1.25 and 1.25.1 have it off and hidden. They hear it before it ships.
+3. **1.26, not released:** take `claude/stacks` (the fight lead's; their team note says what is in it). It holds `claude/motion-critical`: Lielle, recruiting, stacks, aiming an ultimate by hand, critical blows, the new interface. It ran in Unity up to `77372081` without a new error; the commits after about 06:00 have not (among them `74e74767`: Lielle switched on after the design lead's yes). Not done: film of the pale aiming mark, Lielle's two critical attacks with the new effects, a phone. Pieces: `claude/vfx-126`, `claude/interface-126`, `claude/clean-126`, `claude/words-126`.
+4. **1.27:** `claude/evamor`, `claude/motion-127`, `claude/words-127`, `claude/motion-nashira` (new exports of Eva, Mor and Nashira).
+5. **Sound:** `claude/sound`. The owner said it was really bad; 1.25 and 1.25.1 have it off and hidden. A new first set is on the branch and ships only after the owner has heard it: `D:/AnimeArt/HeroGacha/sound/listening-clip-2026-12-29.mp4`.
 
 ### Known faults in 1.25.1 (none stops a fight or loses a save)
 - Rarely an enemy trembles at the edge of a dome (older than 1.25.1; mended in `claude/clean-126`).
@@ -27,6 +27,7 @@ For a session that knows nothing: this section is what is out, what is open and 
 - `python Tools/release.py [--point] "## Fight" "line" ...` from the main folder on `main`, with `D:/AnimeArt/HeroGacha/work/heavy.lock` held. It needs 6 GB of memory free and now stops if a shader of the game does not compile (the crater shader had failed for phones without anyone seeing it: the editor on this PC cannot show that).
 - `bash Tools/compile.sh`; the player's code is compiled by `Tools/compile_player.sh`, which is only on `claude/cleanup`: `git show claude/cleanup:Tools/compile_player.sh > Tools/compile_player.sh`, run, delete.
 - Unity stays open (owner: "no just don't close it"). Close no program of the owner's.
+- The main folder has ten changed `Assets/Lielle/*.meta` from the 1.26 build (Unity's import settings, written again at each build). They do not reach a release, which is built from a commit. The other changed files there are older and stay as they are.
 - Patch notes and every player word come from the story and UI writer leads, word for word.
 
 ## Handoff (28 December)
