@@ -18,6 +18,8 @@ One clip for each hero, made in Google Flow from her own approved card. Pictures
 - When the files are there, run `D:\AnimeArt\HeroGacha\card-video\take.py`: it finds the clips and the two full-size cards by name, makes the loops and the sharp cards, and writes check pictures. Written, not tried yet.
 - The small mark of the video model sits in the lower right corner of a clip. For Lin it falls outside the card; for Celestia and Lielle a faint rest stays in the corner of the loop.
 
+- Sharper cards without the saved files are not possible (tried 29 December 2026): a screen copy gives 530 x 708 at most, the same as the copies the cards were cut from. Chrome does not make the window taller than its monitor, and the viewer of Flow does not enlarge a picture. Lin's picture: edit/cf55d3f2-e59d-421c-b44b-23f07042f790.
+
 ## From clip to game
 
 `D:\AnimeArt\HeroGacha\card-video\make_loop.py <card.png> <clip> <folder> <name>` lines the clip up with the still card, keeps the still card where the clip is narrower, fades the end into the start and writes a loop of 720 x 1008, 24 pictures a second, without sound, 2 megabits a second at most (2 MB at most). Tried with stand-in clips made of screen pictures for Celestia and Lielle: no visible seam. Not tried with a real clip, and not for Lin.
