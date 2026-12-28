@@ -21,8 +21,8 @@ def hang(name, us, rows):
     return f
 
 def cloth(point, vs, cols, thick, tie, out, inner, shape, trim=.018, hem=True, sides=True, middle=None, trim_colour="bronze"):
-    """A cut of cloth with its lining and a flat border of the same width everywhere. point(u, v); tie(u, v, p) gives the weights; middle: a point inside, to know the outer side."""
-    rows = list(vs); fine = np.linspace(0, 1, 61); grid, uv = [], []
+    """A cut of cloth with its lining and a flat border of the same width everywhere. point(u, v); tie(u, v, p) gives the weights; out may be a function of u; middle: a point inside, to know the outer side."""
+    rows = list(vs); at_u = out if callable(out) else lambda u, only=out: only; out = at_u(0); fine = np.linspace(0, 1, 61); grid, uv = [], []
     if hem:
         a, b = point(.5, 1), point(.5, .97); rows = [v for v in rows if v < 1 - .05] + [1 - .03 * trim / (a - b).length, 1]
     for v in rows:
@@ -34,7 +34,7 @@ def cloth(point, vs, cols, thick, tie, out, inner, shape, trim=.018, hem=True, s
     border = lambda a, b: (hem and a == R - 2) or (sides and b in (0, N - 2))
     for a in range(R - 1):
         for b in range(N - 1):
-            q = (a * N + b, a * N + b + 1, (a + 1) * N + b + 1, (a + 1) * N + b); f += [q, tuple(o + i for i in reversed(q))]; c += [trim_colour if border(a, b) else out, inner]
+            q = (a * N + b, a * N + b + 1, (a + 1) * N + b + 1, (a + 1) * N + b); f += [q, tuple(o + i for i in reversed(q))]; c += [trim_colour if border(a, b) else at_u(b / (N - 1)), inner]
     rim = [b for b in range(N)] + [a * N + N - 1 for a in range(1, R)] + [(R - 1) * N + b for b in range(N - 2, -1, -1)] + [a * N for a in range(R - 2, 0, -1)]
     f += [(rim[i], rim[(i + 1) % len(rim)], o + rim[(i + 1) % len(rim)], o + rim[i]) for i in range(len(rim))]; c += [trim_colour if hem or sides else out] * len(rim)
     flat = [q for r in uv for q in r]; ways = iter([tie(u, v, U(p)) for (u, v), p in zip(flat + flat, v_)]); w = lambda p: next(ways); w.region = shape
@@ -156,7 +156,7 @@ def shawl(u, v):
     """The flat round collar that lies on the cape; its ends meet under the brooch."""
     a0 = deg(4); a = a0 + (math.tau - 2 * a0) * u; w = v * .34; a1 = deg(mix(w, 26, 32, 28, 24, 21)); q = cape((a - a1) / (math.tau - 2 * a1), w, 0); f = max(0, math.cos(a))
     return U((q.x * 1.03, q.y - .008 - .020 * v * f ** 2, q.z + .007 - v * .034 * f ** 3))
-cloth(shawl, np.linspace(0, 1, 5), 24 if LOW else 36, .004, lambda u, v, p: on_cape(u, v * .36, p), "robe", "robe", small_cape, trim=.0, hem=False, sides=False, middle=(0, .02, 1.2))
+cloth(shawl, np.linspace(0, 1, 5), 24 if LOW else 36, .004, lambda u, v, p: on_cape(u, v * .36, p), lambda u: "gold" if .07 < min(u, 1 - u) < .37 else "robe", "robe", small_cape, trim=.0, hem=False, sides=False, middle=(0, .02, 1.2))
 def fixed(region):
     f = lambda p: trunk((0, p[1], 1.30)); f.region = region; return f
 BROOCH = U((0, -.136, 1.318)); LEAN = Matrix.Rotation(deg(-20), 3, "X"); pin = fixed(small_cape); v_ = [BROOCH + LEAN @ U((0, -.014, 0)), BROOCH + LEAN @ U((0, .006, 0))]
@@ -320,7 +320,7 @@ for i in range(16):
 SW = rigid("Staff"); GRIP = 1.0; pole = lambda h, x=0, y=0: STAFF + STAFF_UP * (h - GRIP) + U((x, 0, y)); n = 8
 def turned(hs, colour):
     loft([[pole(h, r * math.cos(a), r * math.sin(a)) for a in np.linspace(0, math.tau, n, False)] for h, r in hs], colour, SW)
-turned([(0, .003), (.018, .016), (.032, .021), (.040, .015), (.205, .0165)], "bronze"); turned([(.200, .021), (.224, .021)], "bronze"); turned([(.215, .0145), (.75, .0145), (1.345, .0145)], "navy")
+turned([(0, .003), (.018, .016), (.032, .021), (.040, .015), (.205, .0165)], "bronze"); turned([(.200, .021), (.224, .021)], "bronze"); turned([(.215, .0145), (.75, .0145), (1.345, .0145)], "wood")
 turned([(1.334, .0205), (1.350, .0205)], "bronze"); turned([(1.345, .0165), (1.475, .0165), (1.480, .024), (1.500, .020), (1.516, .014)], "bronze")
 TOP = 1.674; tube([pole(TOP + math.cos(a) * .155, math.sin(a) * .155) for a in np.linspace(0, math.tau, 32 if LOW else 44, False)], .0175, "bronze", SW, sides=6, closed=True)
 v_ = [pole(TOP + .091)] + [pole(TOP + h, .039 * math.cos(a), .039 * math.sin(a)) for h in (.039, -.042) for a in np.linspace(0, math.tau, 6, False)] + [pole(TOP - .091)]
