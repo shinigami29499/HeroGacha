@@ -72,6 +72,8 @@ Never commit or throw away what lies uncommitted in the main folder: `Assets/Sce
 | done | Fight | `claude/fight-lead-2`: kicks, block forearms, Fire Dome, own light colour: `build`, films, checks `react`, `play`, `linc`, `holy`, `words`, one measurement | READY `4befdba`, shipped in 1.16 |
 | done | Interface | `05a5b54` (`claude/interface-lead-2`: no leading a hero, drag and pinch, rebuilt help book), once the fight is in `main` (the help uses its `762cb78`); if the fight takes long, `a595948` alone: `touch camera drag,buttons and menus,playground` | READY `55dfa97`, shipped in 1.17 |
 | done | Fight | `bf1ac63` (on `4befdba`: critical hits, softer landing, playground check clock): planned in one turn with interface, both need `playground`; waits for fight to name its parts | passed, shipped in 1.17 |
+| now | Fight | `f3355a6` (new burn rule, mended checks): `lin`, `status`, `text`, `skills of a hero`, `buttons and menus`, `playground`; add the owner's burn line to `START.md` when shipped | no |
+| next | Interface | `a060071` on the fight commit (burn sign shows its time): `status`, `buttons and menus`; ship both in one version | no |
 
 ## Known WRONG lines (of the last pushed build, 1.12)
 
