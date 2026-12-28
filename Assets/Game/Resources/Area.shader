@@ -2,6 +2,7 @@
 // All markers are squares of one mesh. They lie on the floor, above craters and burns, under all figures and their shadows. The outer rim of the drawn edge is exactly the reach of the rule.
 // No edge is a hard even line (owner, 29 December 2026: "ground marker make outliner softer so it does not looked raw"): each fades to both sides, is a little uneven like paint on stone, and the surface is brighter along it.
 // Ours: one line that swells like a brush stroke. Danger: broad rounded dashes and a striped surface, so it is known without its colour. Help: two thin lines with pearls between them.
+// Aim: the line of ours in a pale colour, for a place the player is only choosing.
 // Break: a heavy attack that can be broken. A solid rim round a cracked plate; the cracks light up from the middle outwards. This magenta is used for nothing else in the game.
 // _Place: x z of the middle (circle) or of the point it starts from (fan, line), reach in metres, shape 0 circle 1 fan 2 line. _Look: x z the way it points, half the angle (fan, radians) or half the width (line, metres), kind + a tenth of the sign.
 // For a circle _Look z is the reach of its inner area, 0 without one: that area is denser, has a solid edge of its own and holds the drawing; around it stand short strokes of even width with blunt ends, the way whoever stands there is thrown.
@@ -105,12 +106,13 @@ Shader "Game/Area"
             {
                 float on, run, kind = floor(look.w + .01), add = floor(now.w * .5 + .01), rest = now.w - 2.0 * add, thin = floor(rest + .01), hush = saturate((rest - thin) * 2.5), sign = floor(frac(look.w + .01) * 10.0 + .5), d = Edge(q, place, look, on, run), in_ = -d, px = max(length(float2(ddx(d), ddy(d))), .0005);
                 if (d > .05) return half4(0, 0, 0, 0);
-                if (kind > 2.5) { half4 p = Plate(q, place.z, now.x, now.z, in_, px); float light = dot(_SkyTone.rgb + _SunTone.rgb * .5, half3(.3, .59, .11)); p.rgb *= lerp(.72, 1.0, saturate(light * 1.15)); return p * now.y; }
-                float n = Noise(w.xz * 3.1 + 7.0), grain = Noise(w.xz * 11.0 + 3.0), snow = saturate(_Air.z * 1.6), grown = now.x, there = now.y, pulse = now.z, dash = abs(frac(on) - .5);
+                if (kind > 2.5 && kind < 3.5) { half4 p = Plate(q, place.z, now.x, now.z, in_, px); float light = dot(_SkyTone.rgb + _SunTone.rgb * .5, half3(.3, .59, .11)); p.rgb *= lerp(.72, 1.0, saturate(light * 1.15)); return p * now.y; }
+                float n = Noise(w.xz * 3.1 + 7.0), grain = Noise(w.xz * 11.0 + 3.0), snow = saturate(_Air.z * 1.6), grown = now.x, there = now.y, pulse = now.z, dash = abs(frac(on) - .5), aim = step(3.5, kind), faint = 1.0 - .55 * aim * thin;
                 // Three flat tones for each kind: edge, surface, dark line.
                 half3 edge, ground, ink;
                 if (kind < .5) { edge = half3(1.32, .47, .035); ground = half3(1.05, .27, .02); ink = InkFire; }
                 else if (kind < 1.5) { edge = half3(1.25, .075, .04); ground = half3(.72, .012, .018); ink = half3(.09, .006, .012); }
+                else if (aim > .5) { edge = half3(1.06, 1.02, .94); ground = half3(.80, .76, .68); ink = half3(.045, .040, .050); }          // only a choice: pale, near to white
                 else { edge = lerp(half3(1.12, .98, .66), half3(1.00, .66, .20), snow); ground = lerp(half3(.95, .78, .42), half3(.86, .56, .16), snow); ink = InkHoly; }
 
                 // The surface: faint everywhere, denser where it has already grown to, with a soft brighter front.
@@ -118,16 +120,16 @@ Shader "Game/Area"
                 float core = place.w < .5 ? look.z : 0.0, far = length(q), deep = core > 0.0 ? smoothstep(core + px, core - px, far) : 0.0, a = lerp(.15, .36, full) + .18 * lip; if (kind > .5 && kind < 1.5) { float stripe = abs(frac((w.x + w.z) * 1.35) - .5) * 2.0; a += (.20 * full + .08) * smoothstep(.40, .52, stripe); }
                 if (place.w < 1.5) a *= lerp(1.0, .66, smoothstep(1.2, 3.4, place.z));          // a large one covers much of the picture: calmer
                 if (core > 0.0) a = lerp(a * .62, a * 1.55 + .10, deep);          // the inner area is the hot one
-                a = (a * (1.0 - thin) + (.30 - .10 * thin) * exp(-max(in_, 0.0) * 6.5) * (.7 + .6 * n)) * smoothstep(-.03, .035, in_); half3 c = kind < .5 ? lerp(ground, half3(1.10, .10, .015), deep * .8) : ground; half4 o = half4(c * a, a);
+                a = (a * (1.0 - thin) + (.30 - .10 * thin) * exp(-max(in_, 0.0) * 6.5) * (.7 + .6 * n)) * smoothstep(-.03, .035, in_) * faint; half3 c = kind < .5 ? lerp(ground, half3(1.10, .10, .015), deep * .8) : ground; half4 o = half4(c * a, a);
 
                 // The edge. Its outer rim is the reach. body: metres from the rim inwards to the middle of the line, less half its width.
                 // body: metres to the middle of the line; fade: over how many metres it fades, to both sides.
                 float body, bed = 0.0, fade, uneven = (n - .5) * .022 + (grain - .5) * .012, inn = in_ + uneven;
-                if (kind < .5) { float swell = .5 + .5 * cos(on * 2.0944); body = abs(inn - .040) - .002 - .014 * swell * swell; fade = .072; }
+                if (kind < .5 || aim > .5) { float swell = .5 + .5 * cos(on * 2.0944); body = abs(inn - .040) - .002 - .014 * swell * swell; fade = .072; }
                 else if (kind < 1.5) { float2 e = float2(max(dash * .52 - .135, 0.0), inn - .066); body = min(length(e) - .036, abs(inn - .020) + .012); fade = .044; bed = smoothstep(.19, .07, in_) * smoothstep(-.035, .02, in_) * .72; }          // the dashes lie on a dark band: seen without any colour
                 else { float2 e = float2(dash * .52, inn - .088); body = min(min(abs(inn - .032) - .002, abs(inn - .160) + .010), length(e) - .014); fade = .048; }
                 fade += px * .5; float line_ = smoothstep(fade, -fade * .35, body); line_ *= .86 + .28 * grain; float dark = smoothstep(fade + .05, .0, body) * (1.0 - saturate(line_)) * .26;
-                line_ = saturate(line_); float lit = (.90 + .22 * pulse); dark = max(dark, bed * (1.0 - line_)); o = o * (1.0 - dark) + half4(ink, 1) * dark; o = o * (1.0 - line_ * .94) + half4(edge * lit, 1) * line_ * .94;
+                line_ = saturate(line_) * faint; float lit = (.90 + .22 * pulse); dark = max(dark, bed * (1.0 - line_)); o = o * (1.0 - dark) + half4(ink, 1) * dark; o = o * (1.0 - line_ * .94) + half4(edge * lit, 1) * line_ * .94;
 
                 if (core > 0.0)
                 {
