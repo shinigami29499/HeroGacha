@@ -53,6 +53,7 @@ public class Print : MaskableGraphic
             {
                 case Texts.Kind.Critical: size = 39; y += .10f + .34f * out_; grow *= 1 + .24f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(n.age / .32f)); break;
                 case Texts.Kind.Burn: size = 22; x = -.36f + .06f * Mathf.Sin(n.age * 4.2f); y += -.10f + .62f * t; break;
+                case Texts.Kind.Bleed: size = 22; x = .06f * Mathf.Sin(n.age * 4.2f); y += -.22f + .62f * t; break;
                 case Texts.Kind.Poison: size = 22; x = .36f - .06f * Mathf.Sin(n.age * 4.2f); y += -.10f + .62f * t; break;
                 case Texts.Kind.Holy: size = 29; y += .05f + .44f * out_; break;
                 case Texts.Kind.Hurt: size = n.big ? 34 : 26; x = -.24f; y += .28f - .36f * out_; break;

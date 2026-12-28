@@ -1,6 +1,6 @@
 # Words: how texts of skills and explanations are written
 
-The UI writer lead writes all of them (owner, 28 December 2026: a writer of its own, apart from the story writer): `Kit.cs` and `Celeste.cs` (skills), `Glossary.cs` (explained words), `help.txt`, `notes.txt`, `screens.txt` (the screens behind the saved progress), and the words on the screens. The story and the hero stories are the Story lead's. The page draws them, `WordCheck.cs` checks what they say, `BookCheck.cs` whether they fit.
+The UI writer lead writes all of them (owner, 28 December 2026: a writer of its own, apart from the story writer): `Kit.cs` and `Celeste.cs` (skills), `Glossary.cs` (explained words), `help.txt`, `notes.txt`, `screens.txt` (the screens behind the saved progress), `playground.txt` (one line for each playground move), and the words on the screens. The story and the hero stories are the Story lead's. The page draws them, `WordCheck.cs` checks what they say, `BookCheck.cs` whether they fit.
 
 ## Ground rules
 
@@ -100,7 +100,10 @@ Not used: resistance (say less damage taken), dodge (evade), cannot be hurt (inv
 | Taking a reward or a gift | Claim, then Claimed |
 | Making a hero stronger | Level up; written "Level 12", never "Lv." |
 | Getting a hero with a ticket | Recruit (the page), Draw (the button) |
-| Story mode | Story is the chapters; Records is the story of the world |
+| Story mode | Story is the chapters; The world is the page with the story of the world. Not "Records": in a game that means best scores |
+| Touching the screen | Tap; keep the finger on it: Hold; two fingers: Pinch. Never "touch" |
+| Where a hero stands | Column 1, 2, 3; the page is Team positions, its button Team |
+| When a change counts | "takes effect in the next round", "in the next fight" |
 
 A button says what it does in one or two words. A line about a problem says what happened to the save and, where the player can do something, what to do.
 

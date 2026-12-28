@@ -67,8 +67,38 @@ public static class Setup
         foreach (var m in set.moves) Debug.Log($"{m.name}: {m.length:0.00}s, hit at {m.impact:0.00}s with {m.limb}, reach {m.reach:0.00}m, pace {m.pace:0.00}m/s, raised at {m.raise:0.00}s, turn {m.turn:0}, swapped {m.swap}");
 
         PlayerSettings.runInBackground = true;
-        Scene(hero, controller, set);
+        Scene(hero, controller, set); Common(); if (Celeste.OwnBody) Healer(); else AssetDatabase.DeleteAsset(Out + "/Resources/Celestia.prefab");          // what lies in Resources goes into the game, used or not
         Debug.Log("Test fight is ready. Press Play.");
+    }
+
+    /// <summary>The body of Celestia from Assets/Celeste (Tools/make_celeste.py), with the moves of the fight that is built already. The game finds it by its name (Arena.Of).</summary>
+    [MenuItem("Game/Build Celestia")]
+    public static void Healer()
+    {
+        const string folder = Out + "/Celeste"; if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop the game first"); if (!File.Exists("Assets/Celeste/Hero.fbx")) { Debug.LogError("Assets/Celeste/Hero.fbx is missing"); return; }
+        Directory.CreateDirectory(folder); Directory.CreateDirectory(Out + "/Resources"); AssetDatabase.Refresh(); GameObject go = null;
+        try
+        {
+            Vrm.Of = "Assets/Celeste"; var body = Vrm.Load(folder); Chibi.SizesForBorrowed(); body = Chibi.Make(body, folder);
+            go = Body(body, "Celestia", false, AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(Out + "/Fight.controller")); var hero = go.AddComponent<Hero>(); hero.set = AssetDatabase.LoadAssetAtPath<MoveSet>(Out + "/Moves.asset"); hero.maxHealth = 100; go.SetActive(false);
+            PrefabUtility.SaveAsPrefabAsset(go, Out + "/Resources/Celestia.prefab"); AssetDatabase.SaveAssets(); Debug.Log("Celestia is ready");
+        }
+        finally { Vrm.Of = null; if (go) UnityEngine.Object.DestroyImmediate(go); }
+    }
+
+    /// <summary>The plain body of the playground from Assets/Base, on Lin's skeleton, with the moves of the fight that is built already. The game finds it by its name (Arena.Of). Until Assets/Base is there, the plain model has Lin's body.</summary>
+    [MenuItem("Game/Build the plain body")]
+    public static void Common()
+    {
+        const string folder = Out + "/Common"; if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop the game first"); if (!File.Exists("Assets/Base/Hero.fbx")) { Debug.Log("Assets/Base is not there yet: the plain model of the playground has Lin's body"); return; }
+        Directory.CreateDirectory(folder); Directory.CreateDirectory(Out + "/Resources"); AssetDatabase.Refresh(); GameObject go = null;
+        try
+        {
+            Vrm.Of = "Assets/Base"; var body = Vrm.Load(folder); Chibi.SizesForBorrowed(); body = Chibi.Make(body, folder);
+            go = Body(body, "Common", false, AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(Out + "/Fight.controller")); var hero = go.AddComponent<Hero>(); hero.set = AssetDatabase.LoadAssetAtPath<MoveSet>(Out + "/Moves.asset"); hero.maxHealth = 100; go.SetActive(false);
+            PrefabUtility.SaveAsPrefabAsset(go, Out + "/Resources/Common.prefab"); AssetDatabase.SaveAssets(); Debug.Log("The plain body is ready");
+        }
+        finally { Vrm.Of = null; if (go) UnityEngine.Object.DestroyImmediate(go); }
     }
 
     /// <summary>For the command line: builds the fight and a Windows program to try it.</summary>

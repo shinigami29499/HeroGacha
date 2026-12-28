@@ -5,15 +5,16 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 ## Round | again
 + Starts: when the last round ends
 + Ends: when the last enemy falls
+= Clear every round to win the fight.
 = Round 1 has 6 enemies, and each round adds 2.
-= A round has at most 40, with 8 on the field at once.
 = Enemies get 12% stronger each round.
-= Every 5th round brings a giant.
+= Round [n:@giantevery] brings a giant.
 = A fallen hero stays down until a skill can [revive:revive] them.
-= If every hero falls, the fight starts over at round 1.
+= If every hero falls, the fight is lost.
 - Heroes still standing [heal:heal] 25% health.
 - They go back to their columns.
-! Change their columns in the pause menu, under Team positions.
+- You get [n:@roundcoins] coins, and keep them if you lose later.
+! Tap Team in the pause menu to change their columns.
 
 # classes Classes
 & Range, Hits first, Moves | Has
@@ -78,11 +79,12 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Range: melee
 + Hits first: the nearest
 + Moves: runs
-= Has 6 times the health and comes every 5th round.
+= Has 6 times the health and comes in round [n:@giantevery].
 = Its heavy blows [down:knock down].
 = [n:-@foedefense%] [less:damage taken], like a knight.
 - Nothing can knock it down, and it never uses [block:block].
 - A [stun:stun] still works on it.
+- Gives [n:@giantfirst] training books on the first win, then [n:@giantbooks].
 ! Save your ultimates for it.
 
 # stats Hero numbers
@@ -91,6 +93,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Used for: staying up
 = A hero with no health falls.
 - [heal:Heal] and the end of a round give it back.
+- Each level adds [n:@gain%].
 ! Nothing special
 ### Warrior | Warrior
 ~ [n:@health] health.
@@ -104,6 +107,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = The damage of basic attacks.
 - [more:More damage] raises it.
 - [weaken:Weaken] lowers it.
+- Each level adds [n:@gain%].
 ! Nothing special
 ### Warrior | Warrior
 ~ Medium.
@@ -161,11 +165,11 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Use: tap, or by itself
 + Wait: by skill
 = Each hero has one skill.
-= A round one starts only by itself.
-= A square one you can tap, and the hero may use it too.
+= One marked "Auto skill" on the hero page starts only by itself.
+= Any other you can tap, and the hero may use it too.
 - [stun:Stun].
 - The hero is down.
-! Hold its square to read it without using it.
+! Hold its picture to read it without using it.
 
 ## Ultimate | storm
 + Use: tap, or AUTO
@@ -284,9 +288,9 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 ## Walk | step
 + Who: support heroes
 + Starts: by itself
-+ Speed: [n:@walkfast m/s]
++ Speed: [n:@walkfast m/sec]
 = Walk to the target, and never run.
-= Slower in combat: [n:@walkmed m/s].
+= Slower in combat: [n:@walkmed m/sec].
 - [stun:Stun], [down:knockdown].
 ! Nothing special
 
@@ -299,22 +303,22 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 - [stun:Stun], [down:knockdown].
 ! Nothing special
 ### Warrior | Warrior
-~ [n:@runmed m/s].
+~ [n:@runmed m/sec].
 + Who: Warrior
-+ Speed: [n:@runmed m/s]
++ Speed: [n:@runmed m/sec]
 = Run to the target.
-= In combat: [n:@runlow m/s].
+= In combat: [n:@runlow m/sec].
 ### Assassin | Assassin
-~ [n:@runfast m/s].
+~ [n:@runfast m/sec].
 + Who: Assassin
-+ Speed: [n:@runfast m/s]
++ Speed: [n:@runfast m/sec]
 = Run to the target.
-= In combat: [n:@runmed m/s].
+= In combat: [n:@runmed m/sec].
 
 ## Dash | storm
 + Who: Warrior, Assassin
 + Starts: by itself
-+ Speed: [n:@dash m/s]
++ Speed: [n:@dash m/sec]
 = Rush to the target.
 = Used only out of combat.
 = The target must be over [n:@binds m] away.
@@ -324,6 +328,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 ~ Up to [n:@seeks m]. Stops an assassin's dash.
 + Who: Warrior
 = Used on a target [n:@binds] to [n:@seeks m] away.
+= Usually ends in a flying knee: [n:@knee damage].
 = Can step into an assassin's dash.
 - [stun:Stun], [down:knockdown].
 ### Assassin | Assassin

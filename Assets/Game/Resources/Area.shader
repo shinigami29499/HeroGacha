@@ -1,9 +1,10 @@
 // The one marker for every area skill (Areas.cs): shape says where, colour and edge say who, the growing surface says when.
 // All markers are squares of one mesh. They lie on the floor, above craters and burns, under all figures and their shadows. The outer rim of the drawn edge is exactly the reach of the rule.
 // Ours: one line that swells like a brush stroke. Danger: broad rounded dashes and a striped surface, so it is known without its colour. Help: two thin lines with pearls between them.
+// Break: a heavy attack that can be broken. A solid rim round a cracked plate; the cracks light up from the middle outwards. This magenta is used for nothing else in the game.
 // _Place: x z of the middle (circle) or of the point it starts from (fan, line), reach in metres, shape 0 circle 1 fan 2 line. _Look: x z the way it points, half the angle (fan, radians) or half the width (line, metres), kind + a tenth of the sign.
-// For a circle _Look z is the reach of its inner area, 0 without one: that area is denser, has a solid edge of its own and holds the drawing; around it arrows point outwards, the way whoever stands there is thrown.
-// _Now: how far the surface has grown 0..1, how far the marker is there 0..1, the soft pulse 0..1, 1 only an edge + twice the add-on + .4 if that is hidden.
+// For a circle _Look z is the reach of its inner area, 0 without one: that area is denser, has a solid edge of its own and holds the drawing; around it short rays run outwards and end in a point, the way whoever stands there is thrown.
+// _Now: how far the surface has grown 0..1, how far the marker is there 0..1, the soft pulse 0..1 (above 1: a broken plate falls to pieces, 1..2), 1 only an edge + twice the add-on + .4 if that is hidden.
 // On top of the common marker every skill of a hero has a drawing of its own between edge and sign (Extra), in the same tones: thin while it waits, full where the surface has reached it.
 Shader "Game/Area"
 {
@@ -82,10 +83,28 @@ Shader "Game/Area"
                 return max(max(leaf, (.007 - side6) * step(u, .74 - .14 * small)), (.006 - abs(frac((u + side6 * .5) * 9.0) - .5) * reach / 9.0) * step(.45, u) * step(0.0, bow));
             }
 
+            // The plate of a heavy attack: seven jagged cracks from the middle, each piece split once more.
+            half4 Plate(float2 q, float reach, float grown, float pulse, float in_, float px)
+            {
+                const half3 hot = half3(1.30, .10, .66), deep = half3(.62, .010, .27), pale = half3(1.45, .80, 1.15), ink = half3(.055, .002, .040);
+                float gone = saturate(pulse - 1.0), r = length(q), u = r / reach, soft = .045 / reach, e = px * .8;
+                float s = (atan2(q.y, q.x) / 6.2832 + .5) * 7.0, id = floor(s + .5), kink = frac((id - 7.0 * floor(id / 7.0)) * .618 + .21), bend = u * (1.1 + .5 * kink) + kink * 3.0;          // every crack bends at places of its own: no row of zigzags
+                float off = s - id + (abs(frac(bend) - .5) - .25) * .9 + (abs(frac(bend * 2.7 + kink) - .5) - .25) * .22, left = id + (off < 0.0 ? -1.0 : 0.0), own = frac((left - 7.0 * floor(left / 7.0)) * .618 + .13), f = off + (off < 0.0 ? .5 : -.5);
+                float crack = min(abs(off) * .8976 * r, abs(u - .36 - .34 * own - f * (own > .5 ? .26 : -.22)) * reach);
+                float full = smoothstep(grown + soft, grown - soft, u) * step(.001, grown), lip = full * smoothstep(grown - .09, grown, u) * saturate((1.0 - grown) * 9.0);
+                float a = lerp(.20, .50, full) + .22 * lip; half4 o = half4(lerp(deep, hot, lip * .6) * a, a);
+                float bed = smoothstep(.052 + e, .0, crack) * lerp(.45, .75, full), line_ = smoothstep(e, -e, crack - lerp(.006, .024, full)) * lerp(.25, .95, full);
+                o = o * (1.0 - bed) + half4(ink, 1) * bed; o = o * (1.0 - line_) + half4(lerp(hot, pale, full), 1) * line_;
+                float rim = abs(in_ - .066) - .054, dark = smoothstep(.030 + e, .0, rim) * .8, edge = smoothstep(e, -e, rim) * .96; o = o * (1.0 - dark) + half4(ink, 1) * dark; o = o * (1.0 - edge) + half4(hot * (.92 + .25 * saturate(pulse)), 1) * edge;
+                if (gone > 0.0) { float piece = smoothstep(-e, e, crack - gone * gone * .46), glow = smoothstep(.10, .0, crack - gone * gone * .46); o.rgb = lerp(o.rgb, pale * o.a, glow * .7); o *= piece * (1.0 - gone * gone); }
+                return o;
+            }
+
             half4 Paint(float2 q, float3 w, float4 place, float4 look, float4 now)
             {
                 float on, run, kind = floor(look.w + .01), add = floor(now.w * .5 + .01), rest = now.w - 2.0 * add, thin = floor(rest + .01), hush = saturate((rest - thin) * 2.5), sign = floor(frac(look.w + .01) * 10.0 + .5), d = Edge(q, place, look, on, run), in_ = -d, px = max(length(float2(ddx(d), ddy(d))), .0005);
                 if (d > px) return half4(0, 0, 0, 0);
+                if (kind > 2.5) { half4 p = Plate(q, place.z, now.x, now.z, in_, px); float light = dot(_SkyTone.rgb + _SunTone.rgb * .5, half3(.3, .59, .11)); p.rgb *= lerp(.72, 1.0, saturate(light * 1.15)); return p * now.y; }
                 float n = Noise(w.xz * 3.1 + 7.0), snow = saturate(_Air.z * 1.6), grown = now.x, there = now.y, pulse = now.z, dash = abs(frac(on) - .5);
                 // Three flat tones for each kind: edge, surface, dark line.
                 half3 edge, ground, ink;
@@ -110,8 +129,8 @@ Shader "Game/Area"
 
                 if (core > 0.0)
                 {
-                    float rim_ = abs(far - core + .045) - .045, many = floor(6.2832 * (core + place.z) * .5 / 1.05 + .5), side = abs((frac(atan2(q.y, q.x) / 6.2832 * many) - .5) * 6.2832 / many * far), to = far - lerp(core, place.z, .56) + side * .75;          // solid edge; arrows of two hooks, the point outwards
-                    float hook = max(min(abs(to) - .040, abs(to + .19) - .030), side - .20), f = min(rim_, hook), e = px * .8, shape = smoothstep(e, -e, f), under = smoothstep(.022 + e, .0, f) * (1.0 - shape) * .55, shown = rim_ < hook ? .96 : lerp(.55, .92, max(full, thin));
+                    float rim_ = abs(far - core + .045) - .045, many = floor(6.2832 * (core + place.z) * .5 / 1.05 + .5), side = abs((frac(atan2(q.y, q.x) / 6.2832 * many) - .5) * 6.2832 / many * far), to = (far - lerp(core, place.z, .56)) / .19;          // solid edge; short rays that grow thin outwards: thrown away from here (never a chevron, owner, 28 December 2026)
+                    float ray = max((abs(to) - 1.0) * .19, side - lerp(.052, .010, saturate(to * .5 + .5))), f = min(rim_, ray), e = px * .8, shape = smoothstep(e, -e, f), under = smoothstep(.022 + e, .0, f) * (1.0 - shape) * .55, shown = rim_ < ray ? .96 : lerp(.55, .92, max(full, thin));
                     o = o * (1.0 - under * shown) + half4(ink, 1) * (under * shown); o = o * (1.0 - shape * shown) + half4(edge * lit, 1) * (shape * shown);
                 }
                 if (add > .5)

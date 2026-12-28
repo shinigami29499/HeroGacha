@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>Story mode (owner, 28 December 2026: "the chapters are read, with today's fights between them"): all chapters on one page, a column for each part, and the page on which one chapter is read, with the way on into the fight.
-/// The words are the story lead's and stand in Resources/chapters.txt. Nothing is locked: which chapter opens when is not decided.</summary>
+/// The words are the story lead's and stand in Resources/chapters.txt. A chapter opens when the fight before it is won (StoryRun); a locked one shows neither its name nor its words.</summary>
 public partial class Hud
 {
     class Chapter { public string part, title, hero, line; public readonly List<string> text = new(); }
@@ -32,7 +32,7 @@ public partial class Hud
 
     void ChapterList()
     {
-        if (chapterList) return; var all = Hall("Chapters", out chapterList); TopBack(all, "chaptersback", "Story", () => Open(hub));
+        Forget("chapters", ref chapterList); var all = Hall("Chapters", out chapterList); TopBack(all, "chaptersback", "Story", () => Open(Back_("chapters")));
         const float wide = 596, gap = 26, high = 270, top = 212; var parts = new List<string>(); var full = new List<int>();
         for (int i = 0; i < Chapters.Count; i++)
         {
@@ -43,7 +43,12 @@ public partial class Hud
 
         void Card(RectTransform on, int i, Chapter c, float x, float y, float w, float h)
         {
-            var r = At(on, x, y, w, h); places["chapter" + i] = r; Flat(At(r, 0, 8, w, h), new Color(.1f, .1f, .18f, .26f)).Cut(24).Soft(26); var plate = Flat(At(r, 0, 0, w, h), Color.white).Cut(24); OnTap(plate, () => Read(i));
+            var r = At(on, x, y, w, h); places["chapter" + i] = r; Flat(At(r, 0, 8, w, h), new Color(.1f, .1f, .18f, .26f)).Cut(24).Soft(26); bool shut = !StoryRun.Open(i); var plate = Flat(At(r, 0, 0, w, h), shut ? Plate : Color.white).Cut(24);
+            if (shut)
+            {
+                Number(At(r, 28, 26, 80, 34), (i + 1).ToString(), Lead); Sign(At(r, w / 2 - 32, 82, 64, 64), "lock", Lead); Word(At(r, 28, 170, w - 56, 40), Said("story.after", i), 28, Lead, TextAnchor.MiddleCenter, false, false); return;
+            }
+            OnTap(plate, () => Read(i)); if (StoryRun.Won(i)) MenuSign(At(r, 96, 20, 44, 44), "check", Fire); else Waits_(r, -10, -10);
             float inner = w - 56; int job = Everybody().FindIndex(j => Kit.Of(j).hero == c.hero); string art = job >= 0 ? Kit.Of(Everybody()[job]).art : c.hero?.ToLowerInvariant();          // a hero who cannot fight yet has a card all the same
             if (art != null)
             {
@@ -61,7 +66,7 @@ public partial class Hud
 
     void ChapterPage()
     {
-        Forget("chapter", ref chapterPage); if (chosen < 0 || chosen >= Chapters.Count) return; var c = Chapters[chosen];
+        Forget("chapter", ref chapterPage); if (chosen < 0 || chosen >= Chapters.Count || !StoryRun.Open(chosen)) return; var c = Chapters[chosen];
         var all = Hall("Chapter", out chapterPage); TopBack(all, "chapterback", c.title, () => Open("chapters"));
         const float wide = 1840, high = 752, column = 1420, left = (wide - column) / 2, top = 44, room = high - 2 * top;
         var r = At(all, 40, 130, wide, high); Flat(At(r, 0, 6, wide, high), new Color(.1f, .1f, .18f, .3f)).Round(16).Soft(32); Flat(At(r, 0, 0, wide, high), Color.white).Round(16);
@@ -78,9 +83,11 @@ public partial class Hud
         float y = top + Mathf.Max(0, (room - sum) / 2);
         for (int i = 0; i < told.Count; i++) { var at = told[i].rectTransform; at.anchoredPosition = new Vector2(left, -y); at.sizeDelta = new Vector2(column, tall[i]); y += tall[i] + told[i].fontSize * .8f; }
         chapterOver = sum - room;
+        StoryRun.MarkRead(chosen);          // the whole chapter stands on this one page
 
         // On into the fight.
-        Orange(all, 1920 - 40 - MainW, 908, true, "chapterfight", "Fight", () => Open(""));
+        int fight = chosen; Orange(all, 1920 - 40 - MainW, 908, true, "chapterfight", "Fight", () => StartStory(fight));
+        Word(At(all, 1920 - 40 - MainW - 420, 958, 390, 50), Said("story.rounds", StoryRun.Rounds(chosen)), 34, Lead, TextAnchor.MiddleRight, true, false);
     }
 
     /// <summary>Only for checks: how many chapters there are, and how far the text of the open one runs past its panel.</summary>

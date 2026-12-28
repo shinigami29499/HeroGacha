@@ -1,38 +1,35 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>The burn on a body (owner, 27 December 2026: "I want all fire vfx better"): thin tongues of threads that lick up from thighs, shins, arms and shoulders, a thread or two that winds up round the body, and small sparks. Looks only.
-/// On more places and taller with the level of the burn, up to six; stacks alone only smoulder. It stands on the outline of the body and leaves the face free. All burning bodies lie in the one mesh of Threads, laid anew in every picture from the clock of the game alone, so a paused picture stands still.
-/// At most 104 points (two corners each) for one body, 208 corners and no draw of its own. The drops of fire before (Fx.Ablaze) were 3 to 7 at a time, each 495 corners and a draw.</summary>
+/// <summary>The burn on a body (owner, 28 December 2026: "fire spell should have some form of smoke"; "i want sth more of a burning"): live flames (Pyre.cs) rooted on the floor, thin smoke and embers. Looks only.
+/// The flames stand in uneven clumps of unlike height, lean and pace, never a row (design lead: "a picket fence"). Level 1 and 2: clumps round the feet; 3 and 4: taller ones behind the body as well; 5 and 6: taller, and one climbs a leg. Stacks alone: two small licks. The face stays free.
+/// Asked for anew in every picture by the clock of the game alone, so a paused picture stands still.</summary>
 [DefaultExecutionOrder(400)]
 public class Alight : MonoBehaviour
 {
-    class One { public Transform root, hips, head; public readonly Transform[] from = new Transform[Places], to = new Transform[Places]; public int level; public float fed, power, own; }
+    class One { public Transform root, hips, head; public int level; public float fed, power, own, puff, floor; }
     static readonly List<One> all = new(); static Alight one;
-    const int Places = 6, Long = 7, Short = 5, Winds = 10;
-    const float Waits = .3f, Comes = 6, Goes = 8;          // seconds without a call until it goes out; shares a second it comes and goes
+    const float Waits = .3f, Comes = 5, Goes = 6;          // seconds without a call until it goes out; shares a second it comes and goes
 
-    // The places, in the order in which they catch fire: thigh, shin, hip, forearm, one shoulder, the other. part: how far from the first bone to the second; round: how thick the body is there, metres.
-    static readonly HumanBodyBones[] first = { HumanBodyBones.LeftUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightUpperLeg, HumanBodyBones.LeftLowerArm, HumanBodyBones.RightUpperArm, HumanBodyBones.LeftUpperArm };
-    static readonly HumanBodyBones[] second = { HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightFoot, HumanBodyBones.RightLowerLeg, HumanBodyBones.LeftHand, HumanBodyBones.RightLowerArm, HumanBodyBones.LeftLowerArm };
-    static readonly float[] part = { .45f, .35f, .12f, .35f, .10f, .10f }, round = { .085f, .065f, .11f, .05f, .075f, .075f }, side = { -1, 1, 1, -1, 1, -1 };
-    static readonly float[] wide = new float[Winds];
+    // In heights of the figure, x to the right of the screen from the middle of the body. Round the feet, two clumps and one small flame between: where, how high at level 1, which way it leans (of its height).
+    static readonly float[] lickAt = { -.25f, -.19f, -.13f, .14f, .21f, .02f }, lickHigh = { .12f, .23f, .09f, .18f, .10f, .07f }, lickLean = { -.40f, -.12f, .22f, .30f, .08f, -.06f };
+    // Behind the body: root, tip, height of the tip over the floor at level 3 and at level 5, half their width, root over the floor, pace of its own clock.
+    static readonly float[] backAt = { -.18f, -.12f, .16f, .21f, .04f }, tipAt = { -.34f, -.14f, .20f, .36f, .07f }, tipLow = { .50f, .30f, .42f, .27f, .22f }, tipHigh = { .66f, .40f, .55f, .34f, .28f }, backWide = { .105f, .068f, .095f, .062f, .080f }, backFoot = { .06f, .07f, .09f, .06f, .10f }, backPace = { .82f, 1.18f, .95f, 1.27f, .74f };
 
     /// <summary>For the checks: bodies that burn now.</summary>
     public static int Live => all.Count;
 
-    /// <summary>Called again and again as long as this body burns. level: of the burn, 0 stacks alone. False: the body has no bones, or threads cannot be drawn; show the old fire.</summary>
+    /// <summary>Called again and again as long as this body burns. level: of the burn, 0 stacks alone. False: the body has no bones, or the drawn fire is missing; show the old fire.</summary>
     public static bool Feed(Transform body, int level)
     {
-        if (!Threads.Wake()) return false;
+        if (!Pyre.Wake()) return false;
         if (!one) one = new GameObject("Alight").AddComponent<Alight>();
         One b = null; foreach (var x in all) if (x.root == body) { b = x; break; }
         if (b == null)
         {
             var a = body.GetComponent<Animator>(); if (!a) return false;
             b = new One { root = body, hips = a.GetBoneTransform(HumanBodyBones.Hips), head = a.GetBoneTransform(HumanBodyBones.Head), own = Random.Range(0, 50f) };
-            for (int i = 0; i < Places; i++) { b.from[i] = a.GetBoneTransform(first[i]); b.to[i] = a.GetBoneTransform(second[i]); }
-            if (!b.hips) return false;
+            if (!b.hips || !b.head) return false;
             all.Add(b);
         }
         b.level = level; b.fed = Time.time; return true;
@@ -42,77 +39,76 @@ public class Alight : MonoBehaviour
     void OnDestroy() { if (one == this) { one = null; all.Clear(); } }
     void LateUpdate() => Step(Time.deltaTime);
 
-    /// <summary>Lays all of them for this picture.</summary>
+    /// <summary>Stamps all of them for this picture.</summary>
     public static void Step(float dt)
     {
-        if (all.Count == 0 || !Threads.Wake()) return;
         for (int i = all.Count - 1; i >= 0; i--)
         {
             var b = all[i]; bool fed = b.root && b.hips && Time.time - b.fed < Waits; b.power = Mathf.MoveTowards(b.power, fed ? 1 : 0, dt * (fed ? Comes : Goes));
-            if (!b.root || !b.hips || !fed && b.power <= 0) { all.RemoveAt(i); continue; }
-            Lay(b);
+            if (!b.root || !b.hips || !b.head || !fed && b.power <= 0) { all.RemoveAt(i); continue; }
+            Lay(b, dt);
         }
-        Threads.Layer = 0;
     }
 
     static float R(float n) { n = Mathf.Sin(n * 12.9898f) * 43758.547f; return n - Mathf.Floor(n); }
 
-    static void Lay(One b)
+    static void Lay(One b, float dt)
     {
-        var near = FollowCam.Near; var across = Vector3.Cross(Vector3.up, near).normalized;
-        float time = Time.time, size = b.root.lossyScale.y, more = Mathf.Clamp01(b.level / 6f), power = b.power, gone = (1 - power) * .9f, grown = .5f + .5f * power;
-        int places = b.level <= 0 ? 2 : b.level == 1 ? 4 : b.level < 4 ? 5 : 6;
-        var middle = b.hips.position; var face = b.head ? b.head.position + Vector3.up * .08f * size : middle + Vector3.up * 9;
+        var right = FollowCam.View * Vector3.right; var up = FollowCam.View * Vector3.up; float size = b.root.lossyScale.y;
+        var floor = new Vector3(b.hips.position.x, b.root.position.y + Crater.Shift(b.root.position).y, b.hips.position.z);
+        // The height of the figure as it is seen, from the floor to the top of its head. It is taken slowly: a flinch does not shake the fire.
+        float seen = Mathf.Max(.3f, Vector3.Dot(b.head.position + Vector3.up * (.17f * size) - floor, up)); b.floor = b.floor <= 0 ? seen : Mathf.Lerp(b.floor, seen, 1 - Mathf.Exp(-4 * dt)); float H = b.floor;
+        Vector3 At(float x, float y) => floor + right * (x * H) + up * (y * H);
+        float time = Time.time, power = b.power, grown = .45f + .55f * power, more = 1 + .33f * Mathf.Clamp01((b.level - 1) / 5f);
+        float Live(float k, float much) => 1 + much * (Mathf.Sin(time * (5 + k % 4) + k * 2.3f + b.own) + .5f * Mathf.Sin(time * (11 + k % 3) + k * 5.1f));
+        float Sway(float k) => .022f * Mathf.Sin(time * (4 + k % 3) + k * 4.1f + b.own * 3);
 
-        for (int i = 0; i < places; i++)
-        {
-            if (!b.from[i] || !b.to[i]) continue;
-            var bone = Vector3.Lerp(b.from[i].position, b.to[i].position, part[i]);
-            // To the side of the outline that is away from the middle of the body, as we see it.
-            float lies = Vector3.Dot(bone - middle, across), sign = Mathf.Abs(lies) > .06f * size ? Mathf.Sign(lies) : side[i]; var out_ = across * sign;
-            var root = bone + out_ * (round[i] * size) + near * (round[i] * 1.3f * size);
-            var lean = (Vector3.up + out_ * (i < 4 ? .22f : .75f)).normalized; var aside = Vector3.Cross(lean, near).normalized;
-            float tall = ((b.level <= 0 ? .18f : .29f + .17f * more) * (i < 4 ? 1 : .8f)) * size * grown, fat = ((b.level <= 0 ? .070f : .090f) + .038f * more) * size * grown;
-            tall = Mathf.Min(tall, Threads.Room(root, lean, face, .16f * size));          // never over the face
-            if (tall < .03f) continue;
-            // The tongue of this place and a smaller, redder one beside it, each in its own time.
-            for (int k = 0; k < 2; k++)
+        if (b.level >= 3)          // the tall ones behind the body
+            for (int i = 0; i < 5; i++)
             {
-                float go = time * (2.1f + .23f * i + .5f * k) + b.own + i * .41f + k * .5f, f = go - Mathf.Floor(go), place = R(Mathf.Floor(go) % 89 + i * 7 + k * 3 + b.own) * 2 - 1, swell = Mathf.Min(1, .45f + f * 2.5f) * (1 - .28f * f * f), high = tall * swell * (k == 0 ? 1 : .65f);
-                var p = root + aside * ((.035f * place + (k == 0 ? 0 : .045f * sign)) * size) + Vector3.up * (.06f * f * f * size);
-                int n = k == 0 ? Long : Short;
-                for (int j = 0; j < n; j++)
-                {
-                    float s = j / (n - 1f); Blaze.P[j] = p + lean * (high * s) + aside * (high * (.28f * place * s * s + .15f * s * Mathf.Sin(s * 5 - time * 10 + i * 2 + k + b.own)));
-                    wide[j] = Mathf.Pow(Mathf.Max(0, Mathf.Sin(Mathf.PI * (.14f + .86f * s))), .8f) * (1 - .55f * s) + .03f;
-                }
-                Threads.Layer = 2 - k; Threads.Lay(n, fat * swell * (k == 0 ? 1 : .75f), wide, near, 4, .64f + .20f * more - .08f * k - .30f * f, b.own + i * 9.1f + k * 3, Mathf.Max(gone, Mathf.SmoothStep(0, .7f, (f - .7f) / .3f)), .70f, .65f, .8f);
+                float tall = b.level >= 5 ? tipHigh[i] : tipLow[i] * (b.level >= 4 ? 1.06f : 1), foot = backFoot[i];
+                var root = At(backAt[i], foot); var tip = At(tipAt[i] + Sway(i), foot + (tall - foot) * grown * Live(i, .11f));
+                Pyre.Lick(root, tip, 1.25f * backWide[i] * H * power, b.own + i * 3.7f, .30f * size, power, backPace[i]);
             }
+
+        // A soft light behind the body, stronger with the level.
+        Pyre.Glow(At(0, .26f), (1.0f + .09f * b.level) * H, (.22f + .06f * b.level) * power, .45f * size);
+
+        // Round the feet, in front of them. From here on nothing burns before the face: legs and hips only (design lead: nothing is ever fixed to a face; the one flame on the shoulder still reached it).
+        Pyre.Face(b.head.position + Vector3.up * (.08f * size), .135f * size);
+        if (b.level <= 0) for (int i = 0; i < 2; i++) { float x = i == 0 ? -.13f : .13f, high = .09f * grown * Live(i, .14f); Pyre.Lick(At(x, .035f), At(x + Sway(i), .035f + high), .040f * H * power, b.own + i * 5.3f, -.30f * size, power); }
+        else
+            for (int i = 0; i < 6; i++)
+            {
+                float high = lickHigh[i] * more * grown * Live(i + 7, .14f);
+                Pyre.Lick(At(lickAt[i], .022f), At(lickAt[i] + lickLean[i] * high + Sway(i + 7), .032f + high * 1.1f), (.028f + .15f * lickHigh[i]) * H * power, b.own * 2 + i * 2.9f, -.30f * size, power, .8f + .13f * (i * 3 % 5));
+            }
+
+        if (b.level >= 5)          // one tongue climbs a leg
+            Pyre.Lick(At(.07f, .08f), At(.13f + Sway(20), .09f + .32f * grown * Live(20, .09f)), .070f * H * power, b.own + 17, -.20f * size, power * .9f);
+
+        // Embers: as many as the level, rising from the hips beside the body.
+        for (int i = 0; i < Mathf.Clamp(b.level, 1, 6); i++)
+        {
+            float go = Time.time * (.8f + .07f * i) + b.own + i * .41f, f = go - Mathf.Floor(go), pick = R(Mathf.Floor(go) % 89 + i * 11 + b.own);
+            float x = (i % 2 == 0 ? -1 : 1) * (.16f + .16f * pick), y = .24f + .34f * f + .08f * pick, s = .085f * H * (1 - .5f * f) * power;
+            var at = At(x + .03f * Mathf.Sin(f * 7 + i), y); Pyre.Spark(at - up * (.4f * s), at + up * (.4f * s), .22f * s, -.30f * size);
         }
 
-        // From level 2 a thin thread winds up round the body, from level 4 a second one. What goes round the back is hidden by it.
-        int winds = b.level >= 4 ? 2 : b.level >= 2 ? 1 : 0;
-        for (int i = 0; i < winds; i++)
+        // Fine sparks that fly up from the flames.
+        for (int i = 0; i < b.level; i++)
         {
-            float go = time * .9f + b.own + i * .5f, f = go - Mathf.Floor(go), swell = Mathf.Sin(Mathf.PI * f), from = R(Mathf.Floor(go) % 89 + i * 5 + b.own) * 6.283f;
-            var foot = new Vector3(middle.x, middle.y + (-.42f + .34f * f + .10f * i) * size, middle.z);
-            for (int j = 0; j < Winds; j++)
-            {
-                float s = j / (Winds - 1f), a = from + s * 2.0f + f * 2.2f, r = (.19f - .06f * s) * size;
-                Blaze.P[j] = foot + new Vector3(Mathf.Cos(a) * r, s * .48f * size, Mathf.Sin(a) * r); wide[j] = Mathf.Pow(Mathf.Max(0, Mathf.Sin(Mathf.PI * (.06f + .88f * s))), .7f);
-            }
-            Threads.Layer = 3; Threads.Lay(Winds, (.024f + .012f * more) * size * swell, wide, near, 1, .46f + .24f * swell, b.own + i * 13, gone, 0, .2f, 1.2f);
+            float go = Time.time * (1.5f + .13f * i) + b.own * 2 + i * .29f, f = go - Mathf.Floor(go), pick = R(Mathf.Floor(go) % 89 + i * 17 + b.own);
+            var from = At((pick - .5f) * .62f, .14f + .46f * f); Pyre.Spark(from, from + up * (.075f * H * (1 - f)) + right * ((pick - .5f) * .03f * H), .0085f * H * power * (1 - .6f * f), -.30f * size);
         }
 
-        // Sparks: short lines that rise from the places that burn and are gone above the hips or shoulders.
-        int sparks = b.level <= 0 ? 1 : Mathf.Min(4, 1 + (b.level + 1) / 2);
-        for (int i = 0; i < sparks; i++)
+        Pyre.Face();
+
+        // Smoke behind it all, more and larger with the level. Stacks alone do not smoke.
+        if (b.level > 0 && b.power > .5f && (b.puff -= dt) <= 0)
         {
-            float go = time * 1.3f + b.own + i * .37f, f = go - Mathf.Floor(go), pick = R(Mathf.Floor(go) % 89 + i * 11 + b.own); int at = (int)(pick * places) % places;
-            if (!b.from[at] || !b.to[at]) continue;
-            var start = Vector3.Lerp(b.from[at].position, b.to[at].position, part[at]) + across * ((pick * 2 - 1) * .16f * size) + near * (.14f * size);
-            var p = start + Vector3.up * ((.08f + .46f * f) * size) + across * (.05f * size * Mathf.Sin(f * 5 + i));
-            Threads.Layer = 4; Threads.Spark(p, p + Vector3.up * (.065f * (1 - .5f * f) * size), .028f * size * power, .80f - .42f * f, Mathf.Max(gone, f * f), near);
+            b.puff = 1 / (1.6f + .35f * b.level);
+            Pyre.Smoke(At(Random.Range(-.22f, .22f), Random.Range(.26f, .40f + .035f * b.level)), Vector3.up * (.55f * H) + right * Random.Range(-.08f, .08f), (.30f + .022f * b.level) * H, Random.Range(.9f, 1.3f), .45f * size);
         }
     }
 }

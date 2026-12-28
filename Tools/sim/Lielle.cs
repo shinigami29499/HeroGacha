@@ -1,0 +1,50 @@
+using System;using System.Collections.Generic;using System.Linq;using UnityEngine;
+// lielle [seeds]: each rule of Lielle (Teams/confirmed/lielle.md) and of bleed, silence and defense break, one after the other, in a real fight that is arranged for it.
+// classes <fights> <seconds> <class|all> [alone]: the team of the game, four Lins and Celestia, with one Lin replaced by this class (alone: only this one). Rounds, rounds won, and for the replaced one damage a second while the fight runs, health lost, falls.
+public static partial class Sim{
+ static void Team_(params Job[] jobs)=>Arena.Mix=jobs;
+ static int wrongs_;static void Rule_(string what,bool ok,string seen){if(!ok)wrongs_++;Console.WriteLine($"  {what}: {seen} {(ok?"ok":"WRONG")}");}
+ static bool About_(double a,double b,double off)=>Math.Abs(a-b)<=off;
+ static void Lielle_(string[] a){int seeds=a.Length>1?int.Parse(a[1]):3;wrongs_=0;
+  for(int s=1;s<=seeds;s++){Console.WriteLine($"seed {s}");Team_(Job.Assassin,Job.Warrior,Job.Healer);Start(s,true);Ready();for(int i=0;i<60+s*17;i++)World.Frame(1/60f);
+   var l=Hero.Team[0];var others=Hero.Team.Skip(1).ToArray();var foes=Fighter.All.OfType<Foe>().Where(f=>f.Alive&&!f.Giant).ToList();
+   void Nurse(){foreach(var h in Hero.Team)if(h.Alive){h.Leave(1);}foreach(var f in foes)if(f.Alive)f.Leave(f.Health/f.maxHealth);}
+   void Go(float t){for(int i=0;i<t*60;i++){Nurse();World.Frame(1/60f);}}
+   foreach(var f in foes)f.maxHealth=1e6f;foreach(var f in foes)f.Leave(1);Hero.Auto=false;
+   // bleed
+   var x=foes[0];Hero.Held=l;Go(.5f);x.Cleanse();double lost=0;Fighter.Withered=(f,b,m,k)=>{if(f==x&&k==Texts.Kind.Bleed)lost+=m;};x.Bleed(l,1);Go(1);double one=lost;x.Bleed(l,2);int three=x.BleedStacks;float left=x.BleedTime;lost=0;Go(1);double thr=lost;x.Bleed(l,9);int most=x.BleedStacks;Go(4.8f);int still=x.BleedStacks;Go(.4f);
+   Rule_("bleed, damage a second of 1 and of 3 stacks",About_(one,Fighter.BleedHurts,.3)&&About_(thr,3*Fighter.BleedHurts,.6),$"{one:0.0} and {thr:0.0}");Rule_("bleed, a new stack restarts the time",three==3&&About_(left,5,.05),$"{three} stacks, {left:0.0} s");Rule_("bleed, most and end",most==5&&still==5&&x.BleedStacks==0,$"{most}, after 4.8 s {still}, after 5.2 s {x.BleedStacks}");
+   // cleanse, silence and defense break
+   x.Bleed(l,2);x.Silence();x.Break();var list=new Fighter.State[Fighter.MostStates];int n=x.States(list);int seen=list.Take(n).Count(q=>q.what is Fighter.Mark.Bleed or Fighter.Mark.Silence or Fighter.Mark.Break);bool had=x.Cleanse();Rule_("cleanse",had&&seen==3&&x.BleedStacks==0&&!x.Silenced&&!x.Broken,$"three signs seen {seen}, all gone after it");
+   var h0=others[1];h0.Silence();bool no=!h0.Can(h0.Kit.Active)&&!h0.Can(h0.Kit.Ultimate);h0.Fill();h0.Ask();int calls=Hero.Calls;Go(1.8f);bool held=Hero.Calls==calls;Go(1.2f);Rule_("silence on a hero",no&&held&&Hero.Calls==calls+1,$"no ultimate for 2 s, then it comes ({Hero.Calls-calls})");
+   var kn=foes.Find(f=>f.job==Job.Knight)??x;kn.job=Job.Knight;kn.Cleanse();float o0=kn.Open;kn.Break();float o1=kn.Open;Go(3.8f);bool on=kn.Broken;Go(.4f);Rule_("defense break on a knight",About_(o0,.8,.001)&&About_(o1,1/1.125,.001)&&on&&!kn.Broken,$"a hit does {o0*100:0} %, then {o1*100:0} %, for 4 s");
+   // evade, and what it gives
+   Hero.Held=null;int dodged=0,tries=0;float hasteAt=0;for(int i=0;i<4000&&tries<300;i++){Nurse();World.Frame(1/60f);if(!l.Alive||l.Safe||l.Stunned||l.Casting||l.Piercing)continue;tries++;int d=Hero.Dodges;float hp=l.Health;l.Hurt(x,new Fighter.Strike{damage=.01f,force=.0001f,push=0},l.transform.position);if(Hero.Dodges>d){dodged++;hasteAt=l.Fleet?1:0;}}
+   Rule_("evade",About_(dodged/(double)tries,.5,.09)&&hasteAt==1,$"{dodged} of {tries}, faster after it {hasteAt==1}");
+   // her skill, from all sides
+   int good=0,all=0;string bad="";double hurt=0,run=0;Action<Fighter,Fighter,Fighter.Strike> seenBlow=null;Fighter.Landed=(f,b,k)=>seenBlow?.Invoke(f,b,k);
+   for(int i=0;i<12;i++){var y=foes.Where(f=>f.Alive&&!f.Safe&&!f.Dashing).OrderBy(f=>f.home).ElementAtOrDefault(i%foes.Count)??x;while(l.Casting||l.Stunned||l.Safe||l.Striking)Go(.05f);y.Cleanse();l.Put(y.transform.position+Quaternion.Euler(0,i*30,0)*Vector3.right*(1.2f+i%4));Fighter.Strike? hit=null;seenBlow=(f,b,k)=>{if(f==y&&b==l&&k.name=="hit2"&&k.silence>0)hit=k;};float hp=l.Health;l.AskPierce(y);bool safe=true;float t=0;Vector3 back=-y.Aim;while(l.Piercing&&t<2){safe&=l.Safe;Nurse();World.Frame(1/60f);t+=1/60f;}run=Math.Max(run,t);var off=l.transform.position-y.transform.position;off.y=0;float ang=Vector3.Angle(off,back);int stacks=y.BleedStacks;for(int j=0;j<60&&hit==null;j++){Nurse();World.Frame(1/60f);}
+    all++;bool ok=safe&&hit is{critical:true}&&y.Silenced&&y.BleedStacks>=1&&(ang<65||Mathf.Abs(y.transform.position.z)>1.6f||Mathf.Abs(y.transform.position.x)>12.5f);if(hit is{}g)hurt=g.damage;if(ok)good++;else bad+=$" [{i}: safe {safe}, hit {hit!=null}, critical {hit?.critical}, silenced {y.Silenced}, bleed {y.BleedStacks}, {ang:0} degrees off the back, there {y.transform.position.x:0.0} {y.transform.position.z:0.0}, stunned {l.Stunned}]";Go(.6f);}
+   Rule_("skill from 12 places",good>=all-1,$"{good} of {all}: nothing hits her on the way, she comes out behind, critical ({hurt:0}), silence, bleed; way at most {run:0.00} s{bad}");
+   // the bleed that is used up
+   seenBlow=null;Fighter.Strike? last=null;var z=foes.Find(f=>f.Alive);foreach(int st in new[]{2,3}){for(int i=0;i<300&&(l.Striking||l.Safe||l.Casting||l.Stunned||l.Piercing||z.Safe||z.Dashing);i++)Go(1/60f);if(foes.Find(f=>f.Alive&&!f.Safe&&!f.Dashing) is {} fit)z=fit;z.Cleanse();z.Bleed(l,st);last=null;seenBlow=(f,b,k)=>{if(f==z&&b==l&&last==null)last=k;};z.Hurt(l,new Fighter.Strike{damage=1,force=.001f,push=0,weight=1},z.transform.position);if(last==null)Console.WriteLine($"  not hit: alive {z.Alive} safe {z.Safe} {z.job} giant {z.Giant}, {foes.Count(f=>f.Alive)} of {foes.Count} live, she {l.Alive}");if(st==2)Rule_("2 stacks stay",z.BleedStacks>=2&&!z.Broken,$"{z.BleedStacks} left");else Rule_("3 stacks are used up",last is{critical:true}&&z.BleedStacks==0&&z.Broken,$"critical {last?.critical}, damage {last?.damage:0} instead of 1, stacks {z.BleedStacks}, defense broken {z.Broken}");}
+   // the passive of the class
+   z.Cleanse();var hits=new List<(bool c,float d)>();seenBlow=(f,b,k)=>{if(b==l&&k.name=="probe")hits.Add((k.critical,k.damage));};bool sums=true;int crits=0;for(int i=0;i<600;i++){if(foes.Find(f=>f.Alive&&!f.Safe) is {} open)z=open;z.Cleanse();float edge=l.Edge_;int c0=hits.Count;z.Hurt(l,new Fighter.Strike{name="probe",damage=1,force=.0001f,push=0,weight=1},z.transform.position);if(hits.Count==c0){Go(1/60f);continue;}var(c,d)=hits[^1];if(c){crits++;sums&=About_(d,2+edge,.001)&&l.Edge_==0;}else sums&=About_(l.Edge_,edge+.025,.0001);}
+   Rule_("critical chance and what misses add",sums&&hits.Count>100&&About_(crits/(double)hits.Count,.25,.08),$"{crits} of {hits.Count}, sums right {sums}");
+   // the ultimate
+   seenBlow=null;int right=0,ult=0;string why="";for(int i=0;i<6;i++){for(int j=0;j<600&&(l.Striking||l.Safe||l.Casting||l.Stunned);j++)Go(1/60f);var live=foes.Where(f=>f.Alive&&Mathf.Abs(f.transform.position.x)<13.5f).ToList();if(live.Count<2)break;var w=live[i%live.Count];if(i%2==0)w.job=Job.Ranger;else if(w.job==Job.Ranger)w.job=Job.Warrior;foreach(var f in live){f.Cleanse();f.Leave(f==w?.4f:.9f);}l.Fill();l.Ask();Fighter.Strike? hit=null;Fighter who=null;seenBlow=(f,b,k)=>{if(b==l&&k.weight==3&&hit==null){hit=k;who=f;}};for(int j=0;j<240&&hit==null;j++)Go(1/60f);ult++;bool crit=w.job==Job.Ranger;if(who==w&&(hit.Value.critical||!crit)&&w.BleedStacks>=1&&l.Against==w)right++;else why+=$" [{i}: struck {(who?who.name+" "+((Foe)who).job:"nobody")}, wanted {w.job}, critical {hit?.critical}, bleed {w.BleedStacks}, fights it {l.Against==w}, health {string.Join(" ",live.Select(f=>(f.Health/f.maxHealth).ToString("0.0")))}]";Go(.5f);}
+   Rule_("ultimate",ult>=4&&right>=ult-1,$"{right} of {ult} at the weakest, critical against ranged, bleed, she stays with it{why}");
+   Fighter.Landed=null;Fighter.Withered=null;Hero.Auto=true;}
+  Console.WriteLine(wrongs_==0?"lielle: ok":$"lielle: {wrongs_} WRONG");}
+
+ static void Classes_(string[] a){int fights=int.Parse(a[1]);float limit=float.Parse(a[2]);bool alone=a.Contains("alone");var jobs=a[3]=="all"?Enum.GetValues<Job>():new[]{Enum.Parse<Job>(a[3])};
+  foreach(var job in jobs){double time=0,done=0,taken=0,dot=0,up=0;int falls=0,rounds=0;var got=new List<int>();var by=new Dictionary<string,double>();double team=0;var after=new List<double>();
+   for(int s=1;s<=fights;s++){if(alone)Team_(job);else Team_(Job.Warrior,Job.Warrior,Job.Warrior,job,Job.Healer);Start(s,true);Ready();var x=Hero.Team[alone?0:3];
+    void Add(string n,double d){done+=d;by[n]=by.GetValueOrDefault(n)+d;}
+    Fighter.Landed=(f,b,k)=>{double d=Math.Min(f.Health,k.damage*f.Open*b.Dealt);if(k.kind is Texts.Kind.Burn or Texts.Kind.Poison or Texts.Kind.Bleed)return;if(f is Foe&&b is Hero)team+=d;if(b==x&&f is Foe)Add(k.weight==3?"ultimate":k.silence>0?"skill":k.basic?"basic":"other",d);if(f==x&&b!=x)taken+=d;};
+    Fighter.Withered=(f,b,m,k)=>{if(f is Foe&&b is Hero)team+=m;if(b==x&&f is Foe){Add(k.ToString().ToLower(),m);dot+=m;}};
+    bool was=true;while(!Hero.Beaten&&Time.time<limit){World.Frame(1/60f);Texts.Step(1/60f);if(!Arena.Fighting)continue;time+=1/60.0;if(x.Alive)up+=1/60.0;if(was&&!x.Alive)falls++;was=x.Alive;}
+    rounds+=Arena.Round;got.Add(Arena.Round);}
+   Fighter.Landed=null;Fighter.Withered=null;double c=got.Average();
+   Console.WriteLine($"{job,-9} rounds {c,5:0.0}  won 6: {100.0*got.Count(r=>r>6)/fights,3:0} %, 10: {100.0*got.Count(r=>r>10)/fights,3:0} %, 11: {100.0*got.Count(r=>r>11)/fights,3:0} %, 12: {100.0*got.Count(r=>r>12)/fights,3:0} % | damage/s {done/time,5:0.0} ({100*done/Math.Max(1,team),2:0} % of the team), standing {done/Math.Max(1,up),5:0.0} | hurt/s {taken/Math.Max(1,up),4:0.0} | falls each 100 rounds {100.0*falls/rounds,3:0}, on her feet {100*up/time,3:0} % | {string.Join(", ",by.OrderByDescending(q=>q.Value).Select(q=>$"{q.Key} {q.Value/time:0.0}"))}");}}
+}

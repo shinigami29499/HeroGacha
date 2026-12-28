@@ -23,6 +23,7 @@ half4 HitShape(float2 p, float4 m, float front, float form, float high)
     if (look < .5) { low = half3(.80, .075, .02); mid = half3(1.30, .34, .035); top = half3(1.52, .88, .20); ink = InkFire; }
     else if (look < 1.5) { low = half3(.02, .20, .50); mid = half3(.06, .56, .80); top = half3(.62, 1.18, 1.22); ink = InkCold; }
     else if (look < 2.5) { low = half3(.80, .42, .34); mid = half3(1.18, .80, .34); top = half3(1.30, 1.18, .86); ink = InkHoly; }
+    else if (look > 3.5) { low = half3(.62, .010, .27); mid = half3(1.30, .10, .66); top = half3(1.45, .80, 1.15); ink = half3(.055, .002, .040); }          // a heavy attack is broken: the magenta of its ring (Area.shader, Plate)
     else { low = half3(.26, .05, .44); mid = half3(.50, .16, .76); top = half3(.84, .58, 1.06); ink = InkVenom; }
 
     if (size > 5.5)          // a drop of poison
@@ -75,8 +76,11 @@ half4 HitShape(float2 p, float4 m, float front, float form, float high)
 
     if (front > .5)
     {
+        // The accent of the first moment: a hollow star of light, longer along the blow, that shuts to a point.
+        float shut = 1 - smoothstep(.04, .34, t), arm = .50 + .12 * big; float2 z = abs(p - float2(.04, 0)) / float2(arm * (.55 + .45 * shut), arm * .62 * shut + .001); float in2 = (1 - sqrt(z.x) - sqrt(z.y)) * arm * .5, a3 = smoothstep(-w * .6, w * .9, in2) * step(.02, shut);
+        Over(o, lerp(mid, lerp(top, half3(1.62, 1.46, 1.08), holy > .5 ? .7 : .8 * smoothstep(.05, .09, in2)), smoothstep(.016, .040, in2)), a3);
         // The core: pressed flat against the body, gone after a moment.
-        float k = saturate(t / .30), core = (.150 + .02 * big) * sin(3.1416 * pow(k, .45)) * step(k, .999), ray = atan2(p.y, p.x + .02), torn = .62 + .38 * sin(ray * 5 + own * 9) * sin(ray * 2 + own * 4), in_ = core * torn - length((p - float2(.03, 0)) * float2(1.25, .80)), a2 = smoothstep(-w * 1.5, w * 1.5, in_) * step(.01, core);
+        float k = saturate(t / .30), core = (.150 + .02 * big) * sin(3.1416 * pow(k, .45)) * step(k, .999), ray = atan2(p.y, p.x + .02), torn = .62 + .38 * sin(ray * 5 + own * 9) * sin(ray * 2 + own * 4), in_ = core * torn - length((p - float2(.03, 0)) * float2(1.25, .80)), a2 = smoothstep(-w * 1.5, w * 1.5, in_) * step(.01, core) * step(look, 3.5);          // the break has only its star
         Over(o, lerp(mid, lerp(top, half3(1.62, 1.40, .98), look < .5 || holy > .5 ? .6 : .25), smoothstep(.0, .030, in_)), a2);
         // Sparks that fly on, small slivers along their way.
         float many = 3 + 3 * big + (form > 3.5 ? 2 : 0);

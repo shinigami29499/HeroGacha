@@ -123,10 +123,10 @@ IN = (0, .06, .6)
 for way, wide in ((((.37, .36), (.44, .56), (.565, .82)), .040), (((.60, .30), (.64, .50), (.70, .74)), .026), (((.24, .28), (.225, .50), (.20, .78)), .028), (((.80, .22), (.82, .44), (.85, .70)), .024), (((.07, .20), (.085, .42), (.10, .66)), .018), (((.95, .30), (.935, .50), (.91, .76)), .018)): inlay(back_, robe_back, way, lambda u, w=wide: w * fold(u ** 1.3), "robe", IN, tone=0, lift=.0020)
 
 # ---------------------------------------------------------------- cape with round collar and brooch
-tie_cape = hang("Cape", HANGS["Cape"][1], 1)
+tie_cape = hang("Cape", HANGS["Cape"][1], HANGS["Cape"][2])
 def on_cape(u, v, p):
     t = step(.12, .50, v); w = {n: x * (1 - t) for n, x in trunk(p).items()}
-    for n, x in tie_cape(u, v).items(): w[n] = w.get(n, 0) + x * t
+    for n, x in tie_cape(u, max(0, (v - .25) / .75)).items(): w[n] = w.get(n, 0) + x * t
     best = sorted(w.items(), key=lambda q: -q[1])[:4]; total = sum(x for _, x in best); return {n: x / total for n, x in best}
 v0, f0 = len(V), len(F); cloth(cape, np.linspace(0, 1, 9 if LOW else 14), 30 if LOW else 48, .005, on_cape, "robe", "lining", small_cape, trim=.020, middle=(0, .02, 1.1)); wrap = Skin(v0, f0); IN = (0, .02, 1.1)
 for u0, u1, wide in ((.10, .125, .016), (.205, .19, .022), (.30, .33, .020), (.42, .40, .018)):
@@ -319,6 +319,6 @@ def turned(hs, colour):
     loft([[pole(h, r * math.cos(a), r * math.sin(a)) for a in np.linspace(0, math.tau, n, False)] for h, r in hs], colour, SW)
 turned([(0, .003), (.018, .016), (.032, .021), (.040, .015), (.205, .0165)], "bronze"); turned([(.200, .021), (.224, .021)], "bronze"); turned([(.215, .0145), (.75, .0145), (1.345, .0145)], "navy")
 turned([(1.334, .0205), (1.350, .0205)], "bronze"); turned([(1.345, .0165), (1.475, .0165), (1.480, .024), (1.500, .020), (1.516, .014)], "bronze")
-TOP = 1.638; tube([pole(TOP + math.cos(a) * .119, math.sin(a) * .119) for a in np.linspace(0, math.tau, 32 if LOW else 44, False)], .0135, "bronze", SW, sides=6, closed=True)
-v_ = [pole(TOP + .070)] + [pole(TOP + h, .030 * math.cos(a), .030 * math.sin(a)) for h in (.030, -.032) for a in np.linspace(0, math.tau, 6, False)] + [pole(TOP - .070)]
+TOP = 1.674; tube([pole(TOP + math.cos(a) * .155, math.sin(a) * .155) for a in np.linspace(0, math.tau, 32 if LOW else 44, False)], .0175, "bronze", SW, sides=6, closed=True)
+v_ = [pole(TOP + .091)] + [pole(TOP + h, .039 * math.cos(a), .039 * math.sin(a)) for h in (.039, -.042) for a in np.linspace(0, math.tau, 6, False)] + [pole(TOP - .091)]
 add(v_, [(0, 1 + i, 1 + (i + 1) % 6) for i in range(6)] + [(1 + i, 7 + i, 7 + (i + 1) % 6, 1 + (i + 1) % 6) for i in range(6)] + [(13, 7 + (i + 1) % 6, 7 + i) for i in range(6)], "crystal", SW, smooth=False)

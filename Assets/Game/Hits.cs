@@ -7,7 +7,7 @@ public static class Hits
 {
     /// <summary>Flinch: a usual blow. Stop: it stops the body for a moment. Strong: the last of a chain, critical, deadly, a shot sent back. Heavy: throws the body, counter, giants, lightning. Great: an ultimate. Block: stopped by arms or barrier, not a hit. Drop: poison at work, not a hit.</summary>
     public enum Size { Flinch, Stop, Strong, Heavy, Great, Block, Drop }
-    public enum Look { Fire, Cold, Holy, Venom }
+    public enum Look { Fire, Cold, Holy, Venom, Seal }
     /// <summary>What kind of blow: every one of a chain opens its flames in another way, the last one the widest.</summary>
     public enum Form { Straight, Swung, Knee, Kick, Last, Giant }
 
@@ -23,7 +23,7 @@ public static class Hits
     public static void Clear() { foreach (var m in All) m.on = false; }
 
     /// <summary>A usual blow covers about a third of the body, a strong or heavy one at most two thirds, only the giant fist and the slam more: the fighters have to stay readable in a crowd.</summary>
-    static float Wide(Size s) => s switch { Size.Flinch => .36f, Size.Stop => .39f, Size.Strong => .48f, Size.Heavy => .50f, Size.Great => 1.00f, Size.Block => .46f, _ => .13f };
+    static float Wide(Size s) => s switch { Size.Flinch => .42f, Size.Stop => .44f, Size.Strong => .48f, Size.Heavy => .50f, Size.Great => 1.00f, Size.Block => .46f, _ => .13f };
     static float Lasts(Size s) => s switch { Size.Flinch => .30f, Size.Stop => .34f, Size.Strong => .46f, Size.Heavy => .52f, Size.Great => .60f, Size.Block => .30f, _ => .60f };
     /// <summary>How much of a body one sign covers, 0..1 of its height. The sparks that fly on do not count.</summary>
     public static float Part(Mark m) => m.wide * Span / Tall;
@@ -38,12 +38,16 @@ public static class Hits
         var size = s.weight >= 3 ? Size.Great : s.heavy && !s.mild || by is Foe { Giant: true } ? Size.Heavy : s.heavy || s.critical || s.weight > 0 || impact == Fighter.Impact.Fall ? Size.Strong : impact == Fighter.Impact.Flinch ? Size.Flinch : Size.Stop;
         var look = s.kind switch { Texts.Kind.Poison => Look.Venom, Texts.Kind.Burn => Look.Fire, Texts.Kind.Holy => Look.Holy, _ => by == who ? Look.Cold : Of(tone) };          // by == who: lightning
         var at = Contact(who, point, away); var form = Shape(s); 
-        bool plain = size != Size.Great && form != Form.Giant && s.name != "giant fist" && s.kind == default; float lit = plain && by is Hero h ? h.Flare : 1;          // without stacks her blow is smaller and calmer
-        var m = Put(size, look, at, away, form == Form.Giant ? 1.6f : (s.critical && size == Size.Strong ? 1.08f : 1) * Mathf.Lerp(.70f, 1, Mathf.Sqrt(lit)), form); m.lit = lit; Made?.Invoke(who, by, s, m); return at;
+        bool plain = size != Size.Great && form != Form.Giant && s.name != "giant fist" && s.kind == default; float lit = plain && by is Hero h ? h.Flare : 1, seen = Hero.Unwatched(by) ? .80f : 1;          // without stacks her blow is smaller and calmer
+        var m = Put(size, look, at, away, form == Form.Giant ? 1.6f : (s.critical && size == Size.Strong ? 1.08f : 1) * Mathf.Lerp(.84f, 1, Mathf.Sqrt(lit)) * seen, form); m.lit = lit; Made?.Invoke(who, by, s, m); return at;
     }
 
     /// <summary>A blow or shot was stopped at this place. out_: from the defender to the one who struck.</summary>
     public static void Guard(Vector3 at, Vector3 out_, bool cold) => Put(Size.Block, cold ? Look.Cold : Look.Fire, at, out_, cold ? 1 : 1.3f);
+
+    /// <summary>A heavy attack is broken: the largest sign there is, in the colour of its ring, straight up out of the enemy who made it. It is gone after BreakTime seconds, also in the slow motion.</summary>
+    public static void Break(Fighter who) => Put(Size.Great, Look.Seal, who.Middle, Vector3.up, 1.1f, Form.Giant).life = BreakTime;
+    public const float BreakTime = .28f;
 
     /// <summary>A body that flies into a friend knocks it over: the sign stands between both, in the colour of the other side.</summary>
     public static void Knock(Fighter who, Vector3 way) => Put(Size.Stop, who is Hero ? Look.Cold : Look.Fire, Contact(who, who.Middle - way * Skin, way), way, 1);
@@ -73,6 +77,6 @@ public static class Hits
     public static float Hand = -1;
     static int Rank(Size s) => s == Size.Drop ? 0 : s == Size.Block ? 2 : 1 + (int)s;
 
-    /// <summary>Once a picture. dt: slowed down with the game, but never quicker than real time, so that a hit can also be read at double speed.</summary>
-    public static void Step(float dt) { foreach (var m in All) if (m.on && (m.age += dt) >= m.life) m.on = false; }
+    /// <summary>Once a picture. dt: slowed down with the game, but never quicker than real time, so that a hit can also be read at double speed. real: not slowed down, for the star of a broken attack.</summary>
+    public static void Step(float dt, float real) { foreach (var m in All) if (m.on && (m.age += m.look == Look.Seal ? real : dt) >= m.life) m.on = false; }
 }

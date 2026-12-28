@@ -19,7 +19,7 @@ public partial class Foe : Ranked
     // From further away they throw a turning star.
     static readonly Strike Throw = new() { name = "hit3", windup = .6f, hold = .12f, recover = .6f, damage = 0, stay = true, art = Art.Wave };
     static readonly Strike Star = new() { shot = true, damage = 6.4f, freeze = .1f, push = 3.6f }, Returned = new() { name = "star sent back", damage = 18, freeze = .16f, push = 5.5f, heavy = true, weight = 1 };
-    float shoot = 4; static float quiet;              // seconds until the next throw; no two at once
+    float shoot = 4; static float quiet;              // seconds until the next throw; no two at once. For whoever fights by hand the star is the one move besides its blows, so silence stops it; for a thrower it is the basic attack
     int blow = -1; float guard;                       // next blow; seconds the arms stay up
     public static int Guards;                         // for the checks
 
@@ -34,7 +34,7 @@ public partial class Foe : Ranked
     public bool Drilled;
     /// <summary>Has a class that the player should see.</summary>
     public bool Marked => job != Job.Warrior || Drilled;
-    public override Job Class => job; public override Fighter Against => prey; protected override float Flank => 1; protected override bool Watchful => Drilled;
+    public override Job Class => job; public override Fighter Against => prey ? prey : null; protected override float Flank => 1; protected override bool Watchful => Drilled;
     /// <summary>Fights from afar: keeps away and throws stars.</summary>
     public bool Thrower => job == Job.Ranger;
     /// <summary>Its place in the team while the round has not begun yet.</summary>
@@ -203,7 +203,7 @@ public partial class Foe : Ranked
         {
             wait = Random.Range(.8f, 1.7f); Swing(hero, far, false); return;
         }
-        if (hero.Alive && !Close && (Thrower || far > 2.2f) && far < (Thrower ? 7 : 5.5f) && shoot <= 0 && Time.time > quiet && (shoot < -2 || !Pressed)) { Shoot(); return; }
+        if (hero.Alive && !Close && (Thrower || far > 2.2f) && far < (Thrower ? 7 : 5.5f) && shoot <= 0 && (Thrower || !Silenced) && Time.time > quiet && (shoot < -2 || !Pressed)) { Shoot(); return; }
         Play(runs ? "run" : !hero.Alive && Has("win") ? "win" : "idle", .15f);
     }
 }

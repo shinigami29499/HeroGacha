@@ -21,8 +21,16 @@ float saturate(float x) { return clamp(x, 0.0, 1.0); } vec2 saturate(vec2 x) { r
 old = head + noise + lava + ink + flow + 'struct V { vec2 uv; vec2 l; vec4 c; float high; };' + fire + 'void main() { o = frag(V(uv, a, c, high)); }'
 new = head + noise + thread + 'void main() { o = Paint(uv, vec4(a, b), c); }'
 lit = head + 'void sincos(float a, out float s, out float c) { s = sin(a); c = cos(a); }\n' + noise + ink + 'struct V { vec2 a; vec4 b; vec2 what; float high; };' + holy + 'void main() { o = frag(V(uv, vec4(b, c.xy), a, high)); }'
-if len(sys.argv) > 4: old = new = lit          # her light, not fire
+live = read('Resources/Blaze.shader'); live = glsl(live[live.index('// Colour of fire'):live.index('ENDHLSL')]).replace(': SV_Target', '')
+live = head + 'const float PI = 3.14159265; void sincos(float a, out float s, out float c) { s = sin(a); c = cos(a); }\n' + noise + ink + 'struct V { vec2 uv; vec3 kind; vec4 two; };' + live + 'void main() { o = frag(V(uv, vec3(a.y, b), c)); }'
+mode = sys.argv[4] if len(sys.argv) > 4 else ''
+if mode == 'hit':          # left the hit marks of main, right as now
+    import subprocess
+    def marks(s): return head + noise + ink + glsl(s[s.index('// One tongue'):]).replace('vec4 o = 0.0;', 'vec4 o = vec4(0.0);') + 'void main() { o = HitShape(uv, vec4(b.y, c.xyz), b.x, a.y, high); if (o.a < .004) discard; o = Shine(o.rgb, o.a); }'
+    old, new = marks(subprocess.run(['git', '-C', here, 'show', 'origin/main:Assets/Game/HitShape.hlsl'], capture_output=True, check=True).stdout.decode('utf8').replace('\r', '')), marks(read('HitShape.hlsl'))
+if mode == 'holy': old = new = lit          # her light, not fire
+if mode == 'live': old, new = new, live          # the live fire on the right
 b64 = lambda f: base64.b64encode(open(f, 'rb').read()).decode()
 page = open(here + '/page.html', encoding='utf8').read().replace('radians(44.0)', 'radians(%s)' % os.environ.get('TILT', '44.0'))
-for k, v in (('@OLD@', old), ('@NEW@', new), ('@FRAMES@', b64(sys.argv[1])), ('@PICTURE@', b64(sys.argv[2])), ('@LIMBS@', open(sys.argv[1] + '.json').read() if len(sys.argv) < 5 and os.path.exists(sys.argv[1] + '.json') else '[]')): page = page.replace(k, v)
+for k, v in (('@OLD@', old), ('@NEW@', new), ('@FRAMES@', b64(sys.argv[1])), ('@PICTURE@', b64(sys.argv[2])), ('@LIVE@', '1' if mode == 'live' else '0'), ('@LIMBS@', open(sys.argv[1] + '.json').read() if mode not in ('holy', 'hit') and os.path.exists(sys.argv[1] + '.json') else '[]')): page = page.replace(k, v)
 open(sys.argv[3], 'w', encoding='utf8').write(page)

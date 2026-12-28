@@ -12,7 +12,7 @@ public abstract partial class Ranked : Fighter
     protected override float Softly => Kit.Of(Class).role == Role.Support ? 1 : 0;          // support only walks
     /// <summary>For the checks: it moves in a walk, not in a run.</summary>
     public bool Walks => Softly > .5f;
-    /// <summary>Whom this one fights.</summary>
+    /// <summary>Whom this one fights. Never somebody who was taken away while alive (fewer enemies in the playground): null then, because "is" and "?." do not see that.</summary>
     public abstract Fighter Against { get; }
     /// <summary>-1: the side of the heroes, 1: the side of the enemies.</summary>
     protected abstract float Flank { get; }
@@ -53,6 +53,8 @@ public abstract partial class Ranked : Fighter
         if (shunned != avoid) { shunned2 = shunned; shuns2 = shuns; } shunned = avoid; shuns = Time.time + Shuns; dash = 0; mark = null; if (quarry) { quarry.hunter = null; quarry = null; } Loosen(); Forget(); rival = null;
         foreach (var f in All) if (Foe_(f, out var r)) { if (r.Against == this) r.Forget(); if (r.rival == this) r.rival = null; if (r.Holder == this) r.Loosen(); if (r.quarry == this) r.quarry = null; if (r.mark == this) { r.dash = 0; r.mark = null; } }
     }
+    /// <summary>Leaves its lock, its dash and its duel. Nobody is driven off by it, but whoever fought it looks round at once.</summary>
+    protected void Breakaway() { dash = 0; round = -1; mark = null; rival = null; Loosen(); foreach (var f in All) if (Foe_(f, out var r)) { if (r.rival == this) r.rival = null; if (r.Against == this) r.look_ = Mathf.Min(r.look_, 0); } }
     /// <summary>Has nobody to fight until it chooses again.</summary>
     protected abstract void Forget();
     /// <summary>Only for checks: it really faces this way from now on.</summary>
@@ -88,7 +90,7 @@ public abstract partial class Ranked : Fighter
     /// <summary>Forced into close combat: an enemy who fights hand to hand has chosen exactly this one and stands near. No shots then, only weak blows by hand; skills still work unless they say no (Skill.afar). Whoever fights somebody else in the crowd does not count, however near.</summary>
     public bool Close { get; private set; }
     /// <summary>Who holds this one in close combat.</summary>
-    public Ranked Holder { get; private set; }
+    public Ranked Holder { get => holder ? holder : null; private set => holder = value; } Ranked holder;
     /// <summary>The blow that is playing is the weak one by hand.</summary>
     public bool ByHand { get; protected set; }
     /// <summary>A blow by hand does this part of the damage of a shot.</summary>

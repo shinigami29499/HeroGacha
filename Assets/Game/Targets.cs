@@ -97,7 +97,7 @@ public abstract partial class Ranked
         if (Class == Job.Knight && Beyond(r) is > 0 and var deep && Company()) v += 3 + 3 * deep;          // the knight holds the front
         bool ours = this is Hero; if (r.Against == this) v -= ours ? .9f : 1.2f;
         foreach (var f in All) if (f != this && f is Ranked { Alive: true } o && o.Flank == Flank && o.Against == r) v += ours ? 1.3f : 1.1f;
-        if (ours && this != Hero.One && Hero.One) v += Mathf.Max(0, Flat(r.transform.position - Hero.One.transform.position).magnitude - 4) * .8f;
+        if (ours && Hero.First is { } first && first != this) v += Mathf.Max(0, Flat(r.transform.position - first.transform.position).magnitude - 4) * .8f;          // the team keeps together around its first one, whomever the player looks at
         return v;
     }
 

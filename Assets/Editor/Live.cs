@@ -101,8 +101,11 @@ public static class Live
             {
                 case "refresh": AssetDatabase.Refresh(); break;
                 case "build": Setup.Build(); break;
+                case "healer": Setup.Healer(); Celeste.OwnBody = true; break;                 // only the body of Celestia, and she wears it until the code is built again
+                case "common": Setup.Common(); break;                 // only the plain body of the playground
+                case "dress": Celeste.OwnBody = false; AssetDatabase.DeleteAsset("Assets/Generated/Resources/Celestia.prefab"); break;                 // Lin's body in her colours again, as in the game that goes out
                 case "apk": Release.Here(); break;                     // blocks the window for minutes; the usual way is Tools/release.py
-                case "play": EditorApplication.EnterPlaymode(); break;
+                case "play": if (!EditorApplication.isPlaying) SessionState.SetBool(Autopilot.LiveRun, true); EditorApplication.EnterPlaymode(); break;
                 case "state": Write(Answer, $"playing {EditorApplication.isPlaying} paused {EditorApplication.isPaused} frame {Time.frameCount} time {Time.time:0.00} hero {(Hero.One ? Hero.One.transform.position.ToString() : "none")} foes {Foe.Left} autopilot {UnityEngine.Object.FindAnyObjectByType<Autopilot>()}\n{Beats()}\n"); break;
                 case "demo": case "show": case "combo": case "film": case "touch": case "perf": case "skills": case "holy": case "balance": case string _ when word.StartsWith("touch ") || word.StartsWith("film ") || word.StartsWith("perf "): EditorApplication.isPaused = false; EditorApplication.ExecuteMenuItem("Window/General/Game"); File.WriteAllText("Logs/demo.txt", word); EditorApplication.EnterPlaymode(); break;
                 case "faces": Faces.Sheet(); break;

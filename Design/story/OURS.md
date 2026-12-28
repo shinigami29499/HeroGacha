@@ -1,0 +1,35 @@
+# Ours, open to the owner's change
+
+What the story lead filled in on 28 December 2026, on the owner's order to go on without them ("make my game 1000 more better", with open questions decided by the coordinator). The owner's words in [OWNER.md](OWNER.md) stand above all of it. Each point can be taken back alone; the last column says what then changes. Nothing the game reads touches the secret for later chapters.
+
+## Answers to the open questions
+
+| | Question | Our answer | In a player's text? | If the owner says no |
+| --- | --- | --- | --- | --- |
+| 1 | Is any god still alive? | Yes: one good god, the goddess Celestia believes in | Only as Celestia's hope: "my goddess can find her way home" | Nothing has to change, because it is only what she believes |
+| 2 | Who made the challenger immortal? | A falling god, with its last breath | No | Nothing |
+| 3 | Do angels, monsters and knights stay? | Yes. The monsters are the Unquiet. Knights and angels have no scene yet | The Unquiet only | See 10 |
+| 4 | What brought magic back? | Whatever holds him is weakening, and the magic seeps back | No | Nothing |
+| 5 | Was his story twisted, or forgotten? | Forgotten, and retold over the ages | No | Nothing |
+| 6 | Do the hero stories belong in Story mode? | Yes, as chapters 6 to 8, and on the hero page too | Yes | Chapters 6 to 8 go |
+| 7 | Whom does the story follow? | Lin first. She meets Celestia in chapter 1, and Lielle joins in chapter 3 | Yes | The scenes are written again |
+| 8 | A love story of the gods now? | No, that waits for the owner | No | We write it with the owner |
+
+Whether chapters have fights is no longer open. The owner said yes to "the chapters are read, with today's fights between them" (`Teams/confirmed/game-rules.md`).
+
+## What the scenes add
+
+| | Ours | Where | If the owner says no |
+| --- | --- | --- | --- |
+| 9 | Celestia walks an old road of eight temple courts and lights a lantern in each, so that her goddess can find the way home | All chapters | The scenes need another reason to travel |
+| 10 | The enemies are called **the Unquiet**. They woke when magic did, and they come to put out its light | The "!" line of every chapter, and chapters 1, 4, 6 and 8 | Another name goes in; the scenes stay |
+| 11 | The first human to awaken did so in the fourth court. Nobody knows who it was, only that they got away | Chapter 4 | Its first scene and its "!" line |
+| 12 | Someone has paid Lielle for Celestia's life. She has not done it and has not given it up. What she chooses, and who paid, are the owner's to decide | The last line of 3 and 6, both scenes of 7 | Those lines; the rest stands |
+| 13 | Lielle says that her father taught her the sword. It is one of her lies: the palace did | Chapter 3 | One line |
+| 14 | The Unquiet take Lielle for one of their own, because of the dark that grows in her | Chapter 7, first scene | Its "!" line and two spoken lines |
+| 15 | Somebody in Lin's old village puts a lamp in a window. Nobody says who, or for whom | Chapter 6, second scene | Four lines |
+| 16 | The last court is Celestia's own temple. When its lantern burns, the colours of the old sky begin to return | Chapter 8 | Its scenes |
+| 17 | At the very end someone is walking on the road. Who it is belongs to the owner | The last line of 8 | One line |
+| 18 | The spoken lines on the hero page and in the fight | `WORLD.md`, `voices.txt` | The line goes |
+| 19 | **The Eldest,** the first of the Unquiet, is the giant of chapter 4 | Chapter 4 | Its "!" line, two spoken lines |
+| 20 | **The Lantern Eater,** which has swallowed the seven lights, is the giant of chapter 8 | Chapter 8 | Its "!" line, three spoken lines |

@@ -2,22 +2,42 @@ using System.Collections;
 using System.IO;
 using UnityEngine;
 
-/// <summary>Only for looking (Autopilot, command "film"): Lin in the demo playground, seen by the camera of the game (with the word "side" among the names: everything a second time, level with her hips, straight from the side), 30 pictures a second cut out around her. Standing, running in eight directions out of the stance, and the moves below (and, only when asked for by name, "Light hit", "Block stance", "Hit from behind" and "pace 3.6" for any speed), first facing right, then facing left. Every scene has a folder of its own, so ffmpeg can make a film of each. "film Attack 1,Dome breaks": only these, by the names of the playground buttons.</summary>
+/// <summary>Only for looking (Autopilot, command "film"): Lin in the demo playground, seen by the camera of the game (with the word "side" among the names: everything a second time, level with her hips, straight from the side), 30 pictures a second cut out around her. Standing, running in eight directions out of the stance, and the moves below (and, only when asked for by name, "Light hit", "Block stance", "Hit from behind" and "pace 3.6" for any speed), first facing right, then facing left. Every scene has a folder of its own, so ffmpeg can make a film of each. "film Attack 1,Dome breaks": only these, by the names of the playground buttons, and "Stand".
+/// More words among the names: "healer": Celestia instead of Lin, with Lin as her ally; "ally": cut out around that ally; "wide": the whole height of the picture, around the middle between the two. "film healer,wide,Third Light".</summary>
 public static class FilmCheck
 {
     static readonly string[] Moves = { "Attack 1", "Attack 2", "Flying knee", "Evade and counter", "Block and counter", "Heavy hit", "Throw", "Dome breaks" };
+    static readonly string[] Hers = { "Stand", "Walk", "Holy shot", "Staff push", "Third Light", "Sanctuary", "Heavy hit", "Slam", "Get up" };
+
+    static bool Whole(string x) => x.Equals("field", System.StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>"field": the first round as it is played, five heroes and six enemies, the whole picture as the player sees it, 15 s with 30 pictures a second. Can one still tell who is who? Afterwards everything is as it was.</summary>
+    static IEnumerator Field(string folder, StringWriter log)
+    {
+        int best = Arena.Best, sky = Weather.Kind, shot = 0; bool auto = Hero.Auto, plain = Hero.Plain; float speed = Fx.Speed; var places = Formation.Saved(); var end = new WaitForEndOfFrame(); string into = folder + "/field"; Directory.CreateDirectory(into);
+        Time.captureFramerate = 60; Formation.Restore(new int[5]); Random.InitState(7); Arena.Restart(); yield return null; yield return null; Hero.Auto = true; Hero.Plain = false; Fx.Speed = 1; Weather.Set(0); Weather.Hold();
+        for (int i = 0; i < 1200 && !Arena.Fighting; i++) yield return null; int foes = 0; foreach (var f in Fighter.All) if (f is Foe { Alive: true }) foes++; log.WriteLine($"field: {Hero.Team.Count} heroes, {foes} enemies {(Hero.Team.Count == 5 && foes >= 5 ? "ok" : "WRONG")}");
+        for (int i = 0; i < 900; i++)
+        {
+            yield return end; if (i % 2 == 0) { var all = ScreenCapture.CaptureScreenshotAsTexture(2); File.WriteAllBytes($"{into}/{shot++:000}.jpg", all.EncodeToJPG(92)); Object.Destroy(all); }
+            yield return null;
+        }
+        log.WriteLine($"field: {shot} pictures"); Weather.Free(); Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = 0; Arena.Restart(); yield return null; yield return null;
+    }
 
     public static IEnumerator Run(string folder, string[] only)
     {
         if (Directory.Exists(folder)) Directory.Delete(folder, true); Directory.CreateDirectory(folder);
         var end = new WaitForEndOfFrame(); Texture2D cut = null; Fighter aim = null; string scene = ""; int shot = 0, tick = 0; float speed = Fx.Speed; int sky = Weather.Kind; var log = new StringWriter();
-        bool sided = System.Array.Exists(only, x => x.Equals("side", System.StringComparison.OrdinalIgnoreCase)); only = System.Array.FindAll(only, x => !x.Equals("side", System.StringComparison.OrdinalIgnoreCase));
-        Time.captureFramerate = 60; Fx.Speed = 1; Weather.Set(0); Playground.Enter(Job.Warrior); for (int i = 0; i < 30; i++) yield return null;
+        if (System.Array.Exists(only, Whole)) { yield return Field(folder, log); only = System.Array.FindAll(only, x => !Whole(x)); if (only.Length == 0) { File.WriteAllText(folder + "/log.txt", log.ToString()); yield break; } }
+        bool Word(string word) { int had = only.Length; only = System.Array.FindAll(only, x => !x.Equals(word, System.StringComparison.OrdinalIgnoreCase)); return only.Length < had; }
+        bool sided = Word("side"), healer = Word("healer"), ally = Word("ally") && healer, wide = Word("wide"); var who = healer ? Job.Healer : Job.Warrior; if (healer && only.Length == 0) only = Hers;
+        Time.captureFramerate = 60; Fx.Speed = 1; Weather.Set(0); Playground.Enter(who); for (int i = 0; i < 30; i++) yield return null;
         for (int view = 0; view < (sided ? 2 : 1); view++)
         for (int side = 0; side < 2; side++)
         {
             FollowCam.Level = view == 1 ? Hero.Team[0].transform : null;
-            string way = side == 0 ? "right" : "left"; var place = new Vector3(side == 0 ? -2.4f : 5.6f, 0, .3f);          // the dummy stands at 1.6
+            string way = side == 0 ? "right" : "left"; float far = healer ? 5.8f : 4; var place = new Vector3(1.6f + (side == 0 ? -far : far), 0, .3f);          // the dummy stands at 1.6
             if (only.Length == 0) { yield return Back(); Begin("stand"); for (int i = 0; i < 90; i++) yield return Picture(); }
             for (int d = 0; only.Length == 0 && side == 0 && d < 8; d++)
             {
@@ -28,11 +48,44 @@ public static class FilmCheck
             foreach (string name in only.Length == 0 ? Moves : only)
             {
                 yield return Back();
+                if (name.Equals("Stand", System.StringComparison.OrdinalIgnoreCase)) { Begin(name); for (int i = 0; i < 180; i++) yield return Picture(); continue; }
                 if (name.StartsWith("burning", System.StringComparison.OrdinalIgnoreCase))          // "Burning 6": a dummy that burns at that level, 0: stacks alone
                 {
                     Foe foe = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) foe = x; if (!foe || !int.TryParse(name.Substring(7), out int level)) { log.WriteLine($"{name}: no dummy or no level WRONG"); continue; }
                     Hero.Team[0].Await(foe.transform.position + Vector3.right * (side == 0 ? -1.6f : 1.6f)); for (int i = 0; i < 40; i++) yield return null; Begin(name); aim = foe; foe.Ignite(null, 0, 0); foe.Sear(Hero.Team[0], level > 0 ? 0 : 3, level); for (int i = 0; i < 90; i++) yield return Picture();
                     aim = null; foe.Ignite(null, 0, 0); continue;
+                }
+                if (name.StartsWith("light ", System.StringComparison.OrdinalIgnoreCase))          // "light barrier": one of Celestia's lights by itself on whoever stands there: barrier, sanctuary, vow, pulse, blink, heal, shot
+                {
+                    var star = Hero.Team[0]; var feet = star.transform.position; feet.y = 0; Vector3 ahead = Vector3.right * (side == 0 ? 1 : -1), chest = Vector3.up * .75f; Begin(name); for (int i = 0; i < 8; i++) yield return Picture();
+                    switch (name.Substring(6).ToLowerInvariant())
+                    {
+                        case "barrier": case "barrier half": case "barrier last":          // whole; three of six parts; the last one, then gone
+                            Holy.Left = name.EndsWith("half") ? .5f : name.EndsWith("last") ? 1 / 6f : 1; Holy.Barrier(star, 9, false); for (int i = 0; i < 110; i++) yield return Picture(); Holy.Left = 0; for (int i = 0; i < 50; i++) yield return Picture(); Holy.Left = -1; continue;
+                        case "sanctuary": Holy.Sanctuary(star, 1.6f); break;
+                        case "vow": Holy.Vow(star, 1); break;
+                        case "pulse": for (int k = 1; k < 4; k++) { Holy.Pulse(star, k, 2.4f); for (int i = 0; i < 40; i++) yield return Picture(); } break;
+                        case "blink": Holy.Blink(star, feet - ahead * 1.2f, feet + ahead * 1.2f); break;
+                        case "heal": Holy.Third(star); break;
+                        case "shot": Holy.Hit(feet + chest, ahead); break;
+                        case "break":          // round the enemy, she stands beside it
+                        {
+                            Foe foe = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) foe = x; if (!foe) { log.WriteLine($"{name}: no dummy WRONG"); break; }
+                            star.Await(foe.transform.position - ahead * 1.3f); aim = foe; for (int i = 0; i < 40; i++) yield return null; var under = foe.transform.position; under.y = 0;
+                            int plate = Areas.Show(Areas.Kind.Break, Areas.Sign.None, under, 3, 2.6f); for (int i = 0; i < 120; i++) yield return Picture(); Areas.Shatter(plate); Fx.Broken(foe); for (int i = 0; i < 90; i++) yield return Picture(); aim = null; continue;
+                        }
+                        case "heavy": Areas.Show(Areas.Kind.Break, Areas.Sign.None, feet, 3, 2.6f); for (float t = 0; t < 2.6f; t += Time.deltaTime) yield return Picture(); Fx.Heavy(feet); break;
+                        default: log.WriteLine($"{name}: no such light WRONG"); break;
+                    }
+                    for (int i = 0; i < 150; i++) yield return Picture(); continue;
+                }
+                if (name.StartsWith("stacks ", System.StringComparison.OrdinalIgnoreCase))          // "stacks 8": her fire with that many stacks: she stands, throws her two attacks and takes a few quick steps
+                {
+                    if (!int.TryParse(name.Substring(7), out int n)) { log.WriteLine($"{name}: no number WRONG"); continue; }
+                    var star = Hero.Team[0]; Begin(name); for (int i = 0; i < 180; i++) { star.Stack(n); yield return Picture(); }
+                    foreach (var button in new[] { "Attack 1", "Attack 2" }) { var blow = Playground.Actions(Job.Warrior).Find(a => a.name == button); for (int i = 0; i < 300 && !blow.can(); i++) { star.Stack(n); yield return null; } blow.run(); for (int i = 0; i < 600 && Playground.Busy; i++) { star.Stack(n); yield return Picture(); } }
+                    TouchPad.Demo = new Vector2(1, 0); for (int i = 0; i < 80; i++) { star.Stack(n); yield return Picture(); } TouchPad.Demo = Vector2.zero; for (int i = 0; i < 60; i++) { star.Stack(n); yield return Picture(); }
+                    continue;
                 }
                 if (name.Equals("long dash", System.StringComparison.OrdinalIgnoreCase))          // she fights by herself and has her target 5.5 m away: low run, then the knee
                 {
@@ -67,12 +120,12 @@ public static class FilmCheck
                     star.Stride_(pace, pace <= Pace.WalkFast ? 1 : 0); foreach (var to in new[] { home + Vector3.right * (side == 0 ? 6 : -6), home }) { star.Head_(to); for (int i = 0; i < 60 * 8 && Mathf.Abs(star.transform.position.x - to.x) > .75f; i++) yield return Picture(); for (int i = 0; i < 24; i++) yield return Picture(); }
                     star.Stride_(0, 0); continue;
                 }
-                var act = Playground.Actions(Job.Warrior).Find(a => a.name.Equals(name, System.StringComparison.OrdinalIgnoreCase)); if (act == null) { log.WriteLine($"{name}: no such button WRONG"); continue; } for (int i = 0; i < 300 && !act.can(); i++) yield return null; if (!act.can()) { log.WriteLine($"{name}, {way}: cannot be pressed WRONG"); continue; }
+                var act = Playground.Actions(who).Find(a => a.name.Equals(name, System.StringComparison.OrdinalIgnoreCase)); if (act == null) { log.WriteLine($"{name}: no such button WRONG"); continue; } for (int i = 0; i < 300 && !act.can(); i++) yield return null; if (!act.can()) { log.WriteLine($"{name}, {way}: cannot be pressed WRONG"); continue; }
                 Begin(name); for (int i = 0; i < 12; i++) yield return Picture(); act.run(); for (int i = 0; i < 600 && Playground.Busy; i++) yield return Picture(); for (int i = 0; i < 24; i++) yield return Picture();
             }
 
             void Begin(string name) { if (scene != "") log.WriteLine($"{scene}: {shot} pictures"); scene = name + ", " + way + (view == 1 ? ", from the side" : ""); shot = tick = 0; Directory.CreateDirectory($"{folder}/{scene}"); }
-            IEnumerator Back() { TouchPad.Demo = Vector2.zero; var star = Hero.Team[0]; star.Leave(1); star.Cleanse(); star.Renew(); star.Await(place); for (int i = 0; i < 75; i++) yield return null; }          // the camera comes after her
+            IEnumerator Back() { TouchPad.Demo = Vector2.zero; var star = Hero.Team[0]; star.Leave(1); star.Cleanse(); star.Renew(); star.Await(place); if (healer && Hero.Team.Count > 1 && Hero.Team[1].Alive) { Hero.Team[1].Leave(1); Hero.Team[1].Await(place + new Vector3(side == 0 ? 2.3f : -2.3f, 0, -1.2f)); } for (int i = 0; i < 75; i++) yield return null; }          // the camera comes after her
         }
         FollowCam.Level = null; log.WriteLine($"{scene}: {shot} pictures"); Playground.Leave(); if (cut) Object.Destroy(cut); Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = 0; File.WriteAllText(folder + "/log.txt", log.ToString());
 
@@ -81,8 +134,8 @@ public static class FilmCheck
             yield return end; if (tick++ % 2 == 0)
             {
                 // The game window is small, so the picture is drawn at twice its size. The dome and Dragon Flame need nearly all of its height.
-                var all = ScreenCapture.CaptureScreenshotAsTexture(2); float big = all.width / (float)Screen.width; var at = Camera.main.WorldToScreenPoint((aim ? aim : Hero.Team[0]).transform.position + Vector3.up * .7f) * big;
-                int h = (int)(all.height * (scene.StartsWith("dome", System.StringComparison.OrdinalIgnoreCase) || scene.StartsWith("dragon", System.StringComparison.OrdinalIgnoreCase) ? .95f : .5f)) & ~1, w = h * 4 / 3 & ~1, x = Mathf.Clamp((int)at.x - w / 2, 0, all.width - w), y = Mathf.Clamp((int)at.y - h / 2, 0, all.height - h);
+                var all = ScreenCapture.CaptureScreenshotAsTexture(2); float big = all.width / (float)Screen.width; var spot = (aim ? aim : Hero.Team[0]).transform.position; if (healer && Hero.Team.Count > 1) { var other = Hero.Team[1].transform.position; spot = ally ? other : wide ? (spot + other) / 2 : spot; } var at = Camera.main.WorldToScreenPoint(spot + Vector3.up * .7f) * big;
+                int h = (int)(all.height * (wide || scene.StartsWith("dome", System.StringComparison.OrdinalIgnoreCase) || scene.StartsWith("dragon", System.StringComparison.OrdinalIgnoreCase) || scene.StartsWith("light", System.StringComparison.OrdinalIgnoreCase) ? .95f : .5f)) & ~1, w = h * 4 / 3 & ~1, x = Mathf.Clamp((int)at.x - w / 2, 0, all.width - w), y = Mathf.Clamp((int)at.y - h / 2, 0, all.height - h);
                 if (!cut || cut.width != w || cut.height != h) { if (cut) Object.Destroy(cut); cut = new Texture2D(w, h, TextureFormat.RGB24, false); }
                 cut.SetPixels(all.GetPixels(x, y, w, h)); Object.Destroy(all); File.WriteAllBytes($"{folder}/{scene}/{shot++:000}.jpg", cut.EncodeToJPG(93));
             }

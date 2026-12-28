@@ -8,7 +8,7 @@ public class Fx : MonoBehaviour
     public Material glow, rock, soft, puff, fire, cel, flame, shell, molten, dome, crack; public Material fume; public Material crater, surge;          // crater, surge: may be missing in an old scene, then the slam falls back on crack and shell
     public static Material Molten => one.molten; public static Material Plates => one.dome;
 
-    ParticleSystem sparks, dust, lines, embers, rocks, blast, smoke, crosses;
+    ParticleSystem sparks, dust, lines, embers, rocks, blast, smoke;
 
     /// <summary>Solid balls of smoke that swell and are eaten away.</summary>
     static ParticleSystem Balls(string name, Material skin, int most)
@@ -74,12 +74,6 @@ public class Fx : MonoBehaviour
         var stone = rocks.GetComponent<ParticleSystemRenderer>(); stone.renderMode = ParticleSystemRenderMode.Mesh; stone.mesh = Splinter(); stone.sharedMaterial = rock; stone.alignment = ParticleSystemRenderSpace.World;
         rocks.Play(); 
 
-        // Healing: small crosses that turn to us.
-        crosses = new GameObject("Crosses").AddComponent<ParticleSystem>(); crosses.Stop();
-        var cm = crosses.main; cm.simulationSpace = ParticleSystemSimulationSpace.World; cm.maxParticles = 90; cm.loop = true; var cn = crosses.emission; cn.enabled = false;
-        var cs = crosses.sizeOverLifetime; cs.enabled = true; cs.size = new ParticleSystem.MinMaxCurve(1, new AnimationCurve(new Keyframe(0, 0, 0, 12), new Keyframe(.18f, 1.15f), new Keyframe(.6f, 1), new Keyframe(1, 0)));
-        var cr = crosses.GetComponent<ParticleSystemRenderer>(); cr.renderMode = ParticleSystemRenderMode.Mesh; cr.mesh = Cross(); cr.sharedMaterial = glow; cr.alignment = ParticleSystemRenderSpace.View; crosses.Play();
-
         dust = Balls("Dust", puff, 90); blast = Balls("Blast", fire, 80); smoke = Balls("Smoke", fume, 110); var swell = smoke.sizeOverLifetime; swell.size = new ParticleSystem.MinMaxCurve(1, new AnimationCurve(new Keyframe(0, .35f, 0, 3), new Keyframe(.35f, .9f), new Keyframe(1, 1.35f))); plates = Forge.Plates(); fist = Forge.Fist(); slowTo = 1; slowLeft = 0; Paused = false; gameObject.AddComponent<Blaze>().skin = flame;
         bowl = Turned(48, 14, t => new Vector2(Mathf.Cos(t * Mathf.PI * .5f), Mathf.Sin(t * Mathf.PI * .5f))); flash = Quad(); star = Star(); pyre = Turned(32, 14, t => new Vector2(.66f * Mathf.Sin(Mathf.PI * Mathf.Pow(t, .42f)) * (1 - .45f * t), t * 2.7f));          // a closed drop, so no ring is seen from above
         plane = new Mesh { vertices = new[] { new Vector3(-.5f, -.5f), new Vector3(-.5f, .5f), new Vector3(.5f, .5f), new Vector3(.5f, -.5f) }, triangles = new[] { 0, 1, 2, 0, 2, 3 }, bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f) };
@@ -114,15 +108,6 @@ public class Fx : MonoBehaviour
         }
     }
 
-    static Mesh Cross()
-    {
-        const float o = .5f, i = .17f; var p = new[] { new Vector3(-i, -o), new Vector3(-i, o), new Vector3(i, o), new Vector3(i, -o), new Vector3(-o, -i), new Vector3(-o, i), new Vector3(-i, i), new Vector3(-i, -i), new Vector3(i, -i), new Vector3(i, i), new Vector3(o, i), new Vector3(o, -i) };
-        // First the same cross a little larger and lower in the dark tone of the drawn edge, then the bright one on it.
-        const int n = 12; var v = new Vector3[n * 2]; var mid = new Vector2[n * 2]; var order = new[] { 0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7, 8, 9, 10, 8, 10, 11 }; var tri = new int[order.Length * 2];
-        for (int k = 0; k < n; k++) { v[k] = p[k] + new Vector3(Grown(p[k].x), Grown(p[k].y) - .03f); mid[k] = new Vector2(2, .5f); v[n + k] = p[k]; mid[n + k] = new Vector2(.75f, .5f); } for (int k = 0; k < order.Length; k++) { tri[k] = order[k]; tri[order.Length + k] = n + order[k]; }
-        return new Mesh { name = "Cross", vertices = v, uv = mid, triangles = tri }; static float Grown(float x) => x > 0 ? .085f : -.085f;
-    }
-
     /// <summary>One tongue of fire behind a limb, for one picture (see Flames).</summary>
     public static void Tongue(Mesh shape, float heat, float own, Color tone)
     {
@@ -145,45 +130,26 @@ public class Fx : MonoBehaviour
         Flakes(at, Vector3.up * .5f, tone, 1, .1f);
     }
 
-    static readonly Color Fresh = new(.32f, 1.25f, .30f);
+    static readonly Color Ember = new(1.5f, .82f, .26f);
 
-    /// <summary>One green cross and a mote rise around a body that heals; called again and again.</summary>
+    /// <summary>Warm sparks rise round Lin while her fire heals her; called again and again. Green is only for the number and the bar.</summary>
     public static void Mend(Vector3 at, float strength = 1)
     {
-        if (!one) return;
-        float a = Random.Range(0, 6.28f); Vector3 Spot(float r) => at + new Vector3(Mathf.Cos(a) * r, Random.Range(.10f, .75f), Mathf.Sin(a) * r);
-        one.crosses.Emit(new ParticleSystem.EmitParams { position = Spot(.42f) + FollowCam.Near * .3f, velocity = Vector3.up * Random.Range(.7f, 1.1f), startSize = Random.Range(.10f, .17f) * strength, startLifetime = Random.Range(.6f, .9f), startColor = Color.Lerp(new Color(.12f, .80f, .14f), new Color(.45f, 1.15f, .22f), Random.value) }, 1); a += 2;
-        one.embers.Emit(new ParticleSystem.EmitParams { position = Spot(.38f), velocity = Vector3.up * 1.2f, startSize = Random.Range(.04f, .08f), startLifetime = .8f, startColor = Fresh }, 1);
+        if (!one) return; float a = Random.Range(0, 6.28f);
+        for (int i = 0; i < 2; i++) { float w = a + i * 2.6f; one.embers.Emit(new ParticleSystem.EmitParams { position = at + new Vector3(Mathf.Cos(w) * .36f, Random.Range(.08f, .55f), Mathf.Sin(w) * .36f), velocity = Vector3.up * Random.Range(.9f, 1.4f), startSize = Random.Range(.05f, .085f) * strength, startLifetime = Random.Range(.6f, .9f), startColor = Ember }, 1); }
     }
 
-    /// <summary>Healing sets in: a ring of light opens on the floor, two green ribbons wind up around the body, crosses rise.</summary>
+    /// <summary>Lin's fire heals her after her dome: two thin bands of flame wind up round the body, warm sparks rise.</summary>
     public static void Cure(Transform who, float strength = 1) { if (one) one.StartCoroutine(one.Heal_(who, strength)); }
 
     IEnumerator Heal_(Transform who, float strength)
     {
-        const float seconds = 1.05f; float own = Random.Range(0, 50f), next = 0; one.Light(Fighter.Spot_(who) + Vector3.up * .5f, Fresh, .55f * strength, 1.8f, .6f, 0);
+        const float seconds = .85f; float own = Random.Range(0, 50f), next = 0; one.Light(Fighter.Spot_(who) + Vector3.up * .5f, Ember, .45f * strength, 1.5f, .5f, 0);
         for (float t = 0; t < seconds && who; t += Time.deltaTime)
         {
-            float a = t / seconds, wide = 1 - Mathf.Pow(1 - Mathf.Min(1, a * 2.2f), 3); var foot = Fighter.Spot_(who); if ((next -= Time.deltaTime) < 0) { next = .07f; Mend(foot, strength); }
-            Blaze.Healing = true;
-            for (int half = 0; half < 2; half++) { for (int k = 0; k < 34; k++) { float w = (half + k / 32f) * Mathf.PI + t * 2; P(k, foot + new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)) * (.20f + .52f * wide * strength) + Vector3.up * .04f); } Blaze.Strip(34, .050f, .02f, .25f, .9f, own + half * 9, Mathf.InverseLerp(.55f, 1, a)); }
-            for (int i = 0; i < 2; i++) Blaze.Spiral(foot, 1.45f, .50f, .26f, .08f, i * Mathf.PI + t * 6, 1.25f, .060f * strength, .92f, .9f, own + i * 5, Mathf.InverseLerp(.70f, 1, a), false, Mathf.Max(0, a * 1.5f - .55f), Mathf.Min(1, a * 1.9f));
-            Blaze.Healing = false; yield return null;
+            float a = t / seconds; var foot = Fighter.Spot_(who); if ((next -= Time.deltaTime) < 0) { next = .09f; Mend(foot, strength); }
+            for (int i = 0; i < 2; i++) Blaze.Spiral(foot, 1.35f, .44f, .24f, .08f, i * Mathf.PI + t * 6, 1.25f, .042f * strength, .92f, .9f, own + i * 5, Mathf.InverseLerp(.62f, 1, a), false, Mathf.Max(0, a * 1.6f - .55f), Mathf.Min(1, a * 1.9f)); yield return null;
         }
-    }
-
-    /// <summary>Life steal: a green wisp flies from whoever was struck back into her.</summary>
-    public static void Leech(Vector3 from, Transform to) { if (one) one.StartCoroutine(one.Wisp(from, to)); }
-
-    IEnumerator Wisp(Vector3 from, Transform to)
-    {
-        float own = Random.Range(0, 50f); var side = new Vector3(Random.Range(-.5f, .5f), Random.Range(.35f, .8f), 0); const float seconds = .38f;
-        for (float t = 0; t < seconds && to; t += Time.deltaTime)
-        {
-            var end = Fighter.Spot_(to) + Vector3.up * .7f; Vector3 At(float s) { s = Mathf.Clamp01(s); s *= s; return Vector3.Lerp(from, end, s) + side * (4 * s * (1 - s)) + FollowCam.Near * .25f; }
-            for (int k = 0; k < 8; k++) P(k, At(t / seconds + .05f - k * .035f)); Blaze.Healing = true; Blaze.Strip(8, .055f, 0, .95f, 1, own); Blaze.Healing = false; yield return null;
-        }
-        if (to) Mend(Fighter.Spot_(to), .8f);
     }
 
     /// <summary>A quick step leaves a small fire on the floor (Footfire). back: against the way it goes. The cold fire of an enemy keeps the drop.</summary>
@@ -285,13 +251,34 @@ public class Fx : MonoBehaviour
         foot.y = .03f; var at = foot + Vector3.up * .3f + FollowCam.Near * .4f; Solid(flash, Flash, at + FollowCam.Near * 1.5f, FollowCam.View, 1.9f * size, .22f, tone, .3f, whole: .8f); Flakes(foot, Vector3.up, tone, 10, .4f);
         if (lead) Slow(.08f, Hold); for (float t = 0; t < Hold; t += Blaze.Real) { dragon?.Draw(molten, .155f, 6, 0); yield return null; }
         if (lead) Slow(.42f, .24f); FollowCam.Kick(lead ? .24f : .05f, lead ? .30f : .04f); if (!Crater.Dig(foot, 1.4f * size, 1)) StartCoroutine(Burst_(foot, 3.3f * size)); Light(at, tone, 1.4f, 4.2f * size, 1.2f, 0); StartCoroutine(After(foot, side, dragon, size, true));
-        if (dragon != null) StartCoroutine(Crowning(foot, 2.9f * size, size, .72f)); else { Blaze.Burst(at, Vector3.up, 10, 1.6f * size, .55f, false); Blaze.Wall(foot, .5f, 2.9f * size, .60f, 20, .85f, false); } Flakes(foot, Vector3.up * 2.5f, tone, 26, 1.4f);
+        if (dragon != null) StartCoroutine(Crowning(foot, 2.9f * size, size, .58f)); else { Blaze.Burst(at, Vector3.up, 10, 1.6f * size, .55f, false); Blaze.Wall(foot, .5f, 2.9f * size, .60f, 20, .85f, false); } Flakes(foot, Vector3.up * 2.5f, tone, 26, 1.4f);
     }
+    static readonly Color Seal = new(1.30f, .16f, .70f);          // the colour of a heavy attack (Area.shader, Plate), for nothing else
+
+    /// <summary>A heavy attack is broken: the world holds its breath, a star of light, and the plate on the floor (Areas.Shatter) goes up in splinters. who: the enemy whose attack it was, the star sits on him and on nobody else; reach: of the ring.</summary>
+    public static void Broken(Fighter who, float reach = 3)
+    {
+        if (!one || !who) return; var foot = who.transform.position; foot.y = .03f; var at = who.Middle; Slow(.10f, .16f); FollowCam.Kick(.32f, .20f); one.Light(at, Seal, 1.4f, 3.5f, .7f, 0);
+        Hits.Break(who);
+        for (int i = 0; i < 24; i++)
+        {
+            float w = i * 2.399f, r = reach * Mathf.Sqrt((i + .5f) / 24); var out_ = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w));
+            one.embers.Emit(new ParticleSystem.EmitParams { position = foot + out_ * r, velocity = out_ * Random.Range(1.2f, 2.6f) + Vector3.up * Random.Range(1.8f, 4), startSize = Random.Range(.08f, .17f), startLifetime = Random.Range(.55f, .95f), startColor = Seal }, 1);
+        }
+    }
+
+    /// <summary>A heavy attack lands because nobody broke it: dust rolls out to the rim of its ring, stones jump.</summary>
+    public static void Heavy(Vector3 foot, float reach = 3)
+    {
+        if (!one) return; foot.y = .03f; FollowCam.Kick(.30f, .24f); Splinters(foot, Seal, 1.3f, 12); if (one.roll) one.StartCoroutine(one.Rolls(foot, reach / 3.6f)); else Dust(foot, Vector3.up, 14);
+    }
+    IEnumerator Rolls(Vector3 foot, float size) { var bump = new MaterialPropertyBlock(); float own = Random.Range(0, 50f); for (float t = 0; t < Rush; t += Time.deltaTime) { float w = t / Rush; bump.SetVector(Life, new Vector4(w, size * (.5f + 3.1f * (1 - Mathf.Pow(1 - w, 2.2f))), own, 1)); Graphics.DrawMesh(roll, Matrix4x4.Translate(foot), surge, 0, null, 0, bump, false, false); yield return null; } }
+
     IEnumerator Crowning(Vector3 foot, float to, float size, float life) { float own = Random.Range(0, 50f); for (float t = 0; t < life; t += Time.deltaTime) { Thrust.Crown(foot, to, size, t / life, own); yield return null; } }
     /// <summary>One of the three small pillars round the slam of her dragon, in the same fire as its ground wave.</summary>
     IEnumerator Small(Vector3 foot, float size)
     {
-        foot += Crater.Shift(foot); Splinters(foot, Color.red, size, 5 + (int)(5 * size)); Flakes(foot, Vector3.up * .8f, Color.red, 8, .3f); float own = Random.Range(0, 50f); const float life = .62f;
+        foot += Crater.Shift(foot); Splinters(foot, Color.red, size, 5 + (int)(5 * size)); Flakes(foot, Vector3.up * .8f, Color.red, 8, .3f); float own = Random.Range(0, 50f); const float life = .44f;
         for (float t = 0; t < life; t += Time.deltaTime) { float a = t / life; Thrust.Pillar(foot, 1.7f * size, .48f * size, t, Mathf.Min(1, .3f + a * 5) * (1 - Mathf.SmoothStep(0, 1, (a - .4f) / .6f)), own, 6); Thrust.Crown(foot, .95f * size, .55f * size, a, own + 3, 9); yield return null; }
     }
     const float Hold = .07f;          // real seconds between the contact and the floor giving way
@@ -318,9 +305,9 @@ public class Fx : MonoBehaviour
         float own = Random.Range(0, 50f), life = dragon != null ? 1.35f : .8f, high = 3.3f * size; bool three = false; float puffed = 0; var bump = new MaterialPropertyBlock(); great &= roll;          // great: with the roll of dust instead of the ball of heat
         for (float t = 0; t < life; t += Time.deltaTime)
         {
-            float a = t / life, up = 1 - Mathf.Pow(1 - Mathf.Min(1, a * 2.4f), 3), power = up * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.45f, 1, a)));          // it rises and settles
-            if (dragon != null) Thrust.Pillar(foot, high * (.35f + .65f * up), .85f * size, t, power, own); else Blaze.Column(foot, high * (.35f + .65f * up), 1.05f * size, t, power, own);
-            if ((puffed -= Time.deltaTime) < 0) { puffed = dragon != null ? .18f : .07f; float h = Random.Range(.30f, 1.05f); Puffs(foot + Vector3.up * (high * up * h) + Vector3.right * (Random.Range(-.3f, .3f) * h), 1, (.26f + .26f * h) * size); }
+            float a = t / life, up = 1 - Mathf.Pow(1 - Mathf.Min(1, a * 2.4f), 3), power = up * (1 - (dragon != null ? Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.30f, Clear, t)) : Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.45f, 1, a))));          // it rises and settles
+            if (dragon != null) { if (t < Clear) Thrust.Pillar(foot, high * (.35f + .65f * up), .85f * size, t, power, own); } else Blaze.Column(foot, high * (.35f + .65f * up), 1.05f * size, t, power, own);
+            if ((dragon == null || t < .3f) && (puffed -= Time.deltaTime) < 0) { puffed = dragon != null ? .18f : .07f; float h = Random.Range(.30f, 1.05f); Puffs(foot + Vector3.up * (high * up * h) + Vector3.right * (Random.Range(-.3f, .3f) * h), 1, (.26f + .26f * h) * size); }
             if (great && t < Rush) { float w = t / Rush; bump.SetVector(Life, new Vector4(w, size * (.5f + 3.1f * (1 - Mathf.Pow(1 - w, 2.2f))), own, 1)); Graphics.DrawMesh(roll, Matrix4x4.Translate(foot), surge, 0, null, 0, bump, false, false); }
             else if (!great && t < .5f) { bump.SetVector(Age, new Vector4(1, Mathf.InverseLerp(.15f, .5f, t), .3f, 0)); bump.SetVector(HitAt, foot); float r = 2.9f * size * (1 - Mathf.Pow(1 - t / .5f, 3)); Graphics.DrawMesh(bowl, Matrix4x4.TRS(foot, Quaternion.identity, new Vector3(r, r * .55f, r)), shell, 0, null, 0, bump, false, false); }
             if (dragon != null)
@@ -328,24 +315,25 @@ public class Fx : MonoBehaviour
                 float w = side * t * 8.5f + own, r = (.78f + .25f * a) * Mathf.SmoothStep(0, 1, t / .2f); dragon.Go(foot + new Vector3(Mathf.Cos(w) * r, .15f + (high + 1.0f) * Mathf.SmoothStep(0, 1, a * 1.05f), Mathf.Sin(w) * r));          // out of the hole in a widening circle, without a corner
                 dragon.Draw(molten, .155f, 6, Mathf.InverseLerp(.72f, 1, a));
             }
-            if (!three && t > .42f) { three = true; for (int i = 0; i < 3; i++) { var spot = foot + new Vector3((i - 1) * 1.75f, 0, i == 1 ? 1.1f : -.55f) * size; if (dragon != null) { StartCoroutine(Small(spot, .65f)); Puffs(spot + Vector3.up * .8f, 1, .2f); } else { Erupt(spot, Color.red, .85f, false); Puffs(spot + Vector3.up * .8f, 3, .22f); } } if (dragon == null) FollowCam.Kick(.2f); }
+            if (!three && t > (dragon != null ? .16f : .42f)) { three = true; for (int i = 0; i < 3; i++) { var spot = foot + new Vector3((i - 1) * 1.75f, 0, i == 1 ? 1.1f : -.55f) * size; if (dragon != null) { StartCoroutine(Small(spot, .65f)); } else { Erupt(spot, Color.red, .85f, false); Puffs(spot + Vector3.up * .8f, 3, .22f); } } if (dragon == null) FollowCam.Kick(.2f); }
             yield return null;
         }
-        dragon?.Free();
+        if (dragon != null) { dragon.Free(); for (int i = 0; i < 5; i++) { float w = i * 1.257f + own; Curl(foot + new Vector3(Mathf.Cos(w) * 1.9f, .05f, Mathf.Sin(w) * 1.3f) * size, .38f); } yield break; }          // only low flames on the rim are left
         for (int i = 0; i < 7; i++) { float w = i * .9f + own; Puffs(foot + new Vector3(Mathf.Cos(w) * 1.7f, .15f, Mathf.Sin(w) * 1.1f) * size, 1, .2f); Curl(foot + new Vector3(Mathf.Cos(w) * 1.9f, .05f, Mathf.Sin(w) * 1.3f) * size, .75f); }
         yield return new WaitForSeconds(.35f); for (int i = 0; i < 5; i++) { float w = i * 1.257f + own; Curl(foot + new Vector3(Mathf.Cos(w) * 1.5f, .05f, Mathf.Sin(w) * 1.0f) * size, .5f); }
     }
 
+    const float Clear = .60f;          // seconds after the slam of her dragon: from here on nothing but the dragon stands before a body, the rest lies on the floor
     const float Rush = .85f; static readonly int Life = Shader.PropertyToID("_Life");          // seconds the dust rolls
 
     /// <summary>A loose tongue that rolls itself up while it burns out.</summary>
     static void Curl(Vector3 at, float size) { float w = Random.Range(0, 6.28f); var d = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)); Blaze.Throw(at, Vector3.up * size + d * size * .35f, -d * size * .9f + Vector3.up * size * .1f, d * .3f + Vector3.up * .35f, size * .19f, Random.Range(.5f, .8f), false); }
 
-    /// <summary>Soft grey smoke that rises behind the fire; young puffs are still lit red from below.</summary>
+    /// <summary>Smoke that rises behind the fire: flat drawn puffs of dark see-through smoke (Pyre.cs; owner, 28 December 2026: "fire spell should have some form of smoke"). size: the width of one of the old round puffs, metres.</summary>
     public static void Puffs(Vector3 at, int count, float size)
     {
         if (!one) return;
-        for (int i = 0; i < count; i++) one.smoke.Emit(new ParticleSystem.EmitParams { position = at + Random.insideUnitSphere * size - FollowCam.Near * .35f, velocity = Vector3.up * Random.Range(.7f, 1.5f) + Random.insideUnitSphere * .35f, startSize = size * Random.Range(.9f, 1.7f), startLifetime = Random.Range(1.1f, 1.9f), startColor = Color.Lerp(new Color(.26f, .23f, .27f), new Color(.40f, .35f, .38f), Random.value), rotation3D = Random.insideUnitSphere * 180 }, 1);
+        for (int i = 0; i < count; i++) if (!Pyre.Smoke(at + Random.insideUnitSphere * size, Vector3.up * Random.Range(.6f, 1.2f) + Random.insideUnitSphere * .3f, size * Random.Range(1.7f, 2.7f), Random.Range(1.0f, 1.6f), .35f)) one.smoke.Emit(new ParticleSystem.EmitParams { position = at + Random.insideUnitSphere * size - FollowCam.Near * .35f, velocity = Vector3.up * Random.Range(.7f, 1.5f) + Random.insideUnitSphere * .35f, startSize = size * Random.Range(.9f, 1.7f), startLifetime = Random.Range(1.1f, 1.9f), startColor = Color.Lerp(new Color(.26f, .23f, .27f), new Color(.40f, .35f, .38f), Random.value), rotation3D = Random.insideUnitSphere * 180 }, 1);
     }
 
     /// <summary>A thin breath from hot ground: smoke, or steam in the rain.</summary>
@@ -465,7 +453,7 @@ public class Fx : MonoBehaviour
     {
         if (!one) return;
         Solid(one.flash, Flash, at + FollowCam.Near * .5f, FollowCam.View, 1.9f * size, .16f, Color.red, .3f, whole: .8f);
-        for (int i = 0; i < (int)(11 * size); i++) { var d = Random.onUnitSphere; one.blast.Emit(new ParticleSystem.EmitParams { position = at + d * .14f * size, velocity = d * Random.Range(1.2f, 3.0f) * size + Vector3.up * .4f, startSize = Random.Range(.22f, .46f) * size, startLifetime = Random.Range(.28f, .50f), startColor = new Color(.40f, .06f, .03f), rotation3D = Random.insideUnitSphere * 360 }, 1); }
+        if (!Pyre.Burst(at, 4 + (int)(4 * size), .34f * size)) for (int i = 0; i < (int)(11 * size); i++) { var d = Random.onUnitSphere; one.blast.Emit(new ParticleSystem.EmitParams { position = at + d * .14f * size, velocity = d * Random.Range(1.2f, 3.0f) * size + Vector3.up * .4f, startSize = Random.Range(.22f, .46f) * size, startLifetime = Random.Range(.28f, .50f), startColor = new Color(.40f, .06f, .03f), rotation3D = Random.insideUnitSphere * 360 }, 1); }
         Blaze.Burst(at, Vector3.up, 9, .95f * size, .48f, false); var foot = at; foot.y = .03f; Blaze.Wall(foot, .3f * size, 1.25f * size, .32f, 10, .5f, false); Puffs(at + Vector3.up * .2f, 2, .16f * size); Flakes(at, Vector3.up, Color.red, 9, .3f * size);
     }
 
@@ -786,7 +774,7 @@ public class Fx : MonoBehaviour
     static void BurstPlates(Vector3 mid, float own, float fit)
     {
         if (one) one.StartCoroutine(one.Scattering(mid + Vector3.up * (BallHigh * fit), BallWide * fit, own));
-        Flakes(mid + Vector3.up * (.6f * fit), Vector3.up * .8f, Color.red, 24, 1.3f * fit); for (int i = 0; i < 6; i++) { float w = i * 1.05f + own; var way = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)); Puffs(mid + (Vector3.up * .2f + way) * fit, 1, .16f * fit); }
+        Flakes(mid + Vector3.up * (.6f * fit), Vector3.up * .8f, Color.red, 24, 1.3f * fit); Pyre.Burst(mid + Vector3.up * (.7f * fit), 8, .40f * fit); for (int i = 0; i < 6; i++) { float w = i * 1.05f + own; var way = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)); Puffs(mid + (Vector3.up * .2f + way) * fit, 1, .16f * fit); }
     }
 
     IEnumerator Scattering(Vector3 mid, float round, float own) { const float life = .40f; for (float t = 0; t < life; t += Time.deltaTime) { Thrust.Scatter(mid, round, t / life, own); yield return null; } }
@@ -802,7 +790,7 @@ public class Fx : MonoBehaviour
 
     IEnumerator Shine(Hero h, float seconds)
     {
-        var g = new Guard { who = h, left = seconds }; guards.Add(g); var look = new MaterialPropertyBlock(); bool loud = h == Hero.One || h.Guarding; float fit = h.DomeFit; float born = Time.time, age = 0, up = 0, apart = 0, turn = Random.Range(0, 360f), own = Random.Range(0, 50f), side = h.Right ? 1 : -1, next = 0; Vector3 stand = h.transform.position, at = h.Drawn; int circle = Marks.Lay();
+        var g = new Guard { who = h, left = seconds }; guards.Add(g); var look = new MaterialPropertyBlock(); bool loud = h == Hero.One || h.Guarding; float fit = h.DomeFit; float born = Time.time, age = 0, up = 0, apart = 0, turn = Random.Range(0, 360f), own = Random.Range(0, 50f), side = h.Right ? 1 : -1, next = 0, reek = .2f; Vector3 stand = h.transform.position, at = h.Drawn; int circle = Marks.Lay();
         Solid(flash, Flash, at + Vector3.up * 1.0f + FollowCam.Near * .9f, FollowCam.View, 1.5f, .20f, Color.red, .3f, whole: 1);
         while (apart < 1)
         {
@@ -817,6 +805,7 @@ public class Fx : MonoBehaviour
             Marks.Dome(circle, stand, BallMark * fit, up, apart, g.struck, g.met - at + stand); Ball(at, turn, own, up, apart, g.struck, g.met, look, true, g.worn, g.burst, fit);
             if (circle < 0) for (int i = 0; i < 2; i++) { const int n = 40; for (int k = 0; k < n; k++) { float w = turn * .02f + i * Mathf.PI + k / (n - 1f) * 3.4f; P(k, at + new Vector3(Mathf.Cos(w) * BallMark * fit, .05f, Mathf.Sin(w) * BallMark * fit)); } Blaze.Strip(n, .055f, 0, .7f, .9f, own + 50 + i, Mathf.Max(1 - up, apart)); }       // a burning ring on the floor, where the painted circle is missing
             if (loud && (next -= dt) < 0 && apart == 0) { next = .10f; Flakes(at + Vector3.up * .7f, Vector3.up * .5f, Color.red, 1, .7f); }
+            if (held && (reek -= dt) < 0) { reek = .34f; Pyre.Smoke(at + FollowCam.View * new Vector3(Random.Range(-.8f, .8f), 0, 0) * fit + Vector3.up * (1.5f * fit), Vector3.up * .45f, Random.Range(.38f, .52f) * fit, 1.1f, .2f); }
             yield return null;
         }
         guards.Remove(g); Marks.Leave(circle);

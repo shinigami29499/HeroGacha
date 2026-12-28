@@ -27,7 +27,7 @@ public partial class Hero
     /// <summary>Every picture, for every hero, before anything else.</summary>
     void Hallow(float dt)
     {
-        Smoulder(dt); Chart(); haven -= dt; unhurt -= dt; blest -= dt; veiled -= dt; vowed = false; if (!Alive) { haven = blest = veil = veiled = 0; return; }
+        Smoulder(dt); Chart(); haven -= dt; unhurt -= dt; blest -= dt; veiled -= dt; vowed = false; if (!Alive) { haven = blest = veil = veiled = 0; fled = -1; return; } Flee_(dt);
         if (blest > 0 && (beat_ -= dt) <= 0) { beat_ += Celeste.Beat; Heal(maxHealth * Celeste.BlessMend * Celeste.Beat * Kit.Of(Job.Healer).healing); }
         if (!Healer) return; unused = Wait <= 0 && Foe.Left > 0 && Arena.Fighting ? unused + dt : 0; Shelter_(); touched -= dt;
     }
@@ -46,9 +46,25 @@ public partial class Hero
         if (LightBarrier > 0) { float took = Mathf.Min(veil, loss); veil -= took; loss -= took; if (loss <= 0) return 0; }
         if (!Healer || !Alive) return loss;
         float left = Rules.Hold(Health, Health - loss, maxHealth, Time.time, out int line); if (line == 0) return loss;
-        vowed = true; if (Cleanse()) Holy.Cleansed(this); Holy.Barrier(this, Celeste.VowSafe, true); unhurt = Celeste.VowSafe; Safe = true; Stand(Celeste.VowSafe); Vows++; Holy.Vow(this, line); Vowed_(); Texts.Say(this, Texts.Invulnerable, Texts.Event, 3); Celeste.Repel(this, Celeste.VowWide, Celeste.VowPush, Celeste.VowStun); Shake(.3f); return Health - left;
+        vowed = true; if (Cleanse()) Holy.Cleansed(this); Holy.Barrier(this, Celeste.VowSafe, true); unhurt = Celeste.VowSafe; Safe = true; Stand(Celeste.VowSafe); Vows++; Holy.Vow(this, line); Vowed_(); Texts.Say(this, Texts.Invulnerable, Texts.Event, 3); Celeste.Repel(this, Celeste.VowWide, Celeste.VowPush, Celeste.VowStun); fled = 0; pulsed = 0; Shake(.3f); return Health - left;
     }
     /// <summary>The blow has landed. True if the vow stopped it: then she stands, whatever hit her.</summary>
+    // ---- After the vow: away from the enemies, then the pulses.
+    float fled = -1, gap; int pulsed;          // seconds since a line held, -1: over; seconds since the last push, or since she is there; how many pushes came
+    /// <summary>For the checks: how often she went to a safe place, how many pulses came and how many enemies they pushed.</summary>
+    public static int Escapes, Pulses, Pulsed; public bool Flees => fled >= 0;
+    void Flee_(float dt)
+    {
+        if (fled < 0 || casting) return; float before = fled; fled += dt;
+        if (before < Celeste.FleeAfter && fled >= Celeste.FleeAfter)
+        {
+            gap = 0;
+            var to = Celeste.Refuge(this); Ghosts.Leave(this, 3, .6f, .2f); Holy.Blink(this, transform.position, to); Place_(new Vector3(to.x, transform.position.y, to.z)); Escapes++;
+            Ranked near = null; float least = 99; foreach (var f in All) if (f is Foe { Alive: true } x && Flat(x.transform.position - transform.position).magnitude is var d && d < least) { least = d; near = x; } if (near) Face(near.transform.position - transform.position);
+        }
+        if (fled < Celeste.FleeAfter) return; gap += dt; if (gap >= Celeste.PulseLate || gap >= Celeste.PulseSoon && Celeste.Pressed(this)) { gap = 0; pulsed++; Pulses++; Pulsed += Celeste.Pulse(this); Holy.Pulse(this, pulsed, Celeste.PulseWide); }
+        if (pulsed >= Celeste.Pulses) fled = -1;
+    }
     protected override void Spared() => Unbroken();          // the vow makes her firm, so the blow is only a flinch; a stun she already had ends all the same
     bool Unbroken() { if (!vowed) return false; vowed = false; Recover(); return true; }
 
@@ -66,7 +82,7 @@ public partial class Hero
     /// <summary>She goes with her staff: she walks only.</summary>
     public bool Walking => Healer && Celeste.Staff;
     /// <summary>Metres a second on her way.</summary>
-    public float Stroll => stride > 0 ? stride : Gait_ > 0 ? Gait_ : Kit.pace;
+    public float Stroll => stride > 0 ? stride : (Gait_ > 0 ? Gait_ : Kit.pace) * (Fleet ? FleetPace : 1);
     /// <summary>For finding a good place: more room to every enemy, and how far behind the own warriors she likes to be (the usual: 0 and 1.8).</summary>
     public float Room => Walking ? Celeste.Early : 0; public float Lag => Walking ? Celeste.Behind : 1.8f;
 
@@ -126,7 +142,7 @@ public partial class Hero
     void Hallowed_() { blest = Celeste.BlessTime; beat_ = Celeste.Beat; veil = LightBarrierFull; veiled = Celeste.LightBarrierTime; Holy.Barrier(this, Celeste.LightBarrierTime, false); }
 
     /// <summary>Only for checks: both lines of the vow are ready again.</summary>
-    public void Renew() => holy = null;
+    public void Renew() { holy = null; fled = -1; }
     /// <summary>Only for checks: casts one of her skills now, whatever the rules for using it say.</summary>
     public void Pray(bool ultimate) { if (ultimate) StartCoroutine(Beckon()); else Cover(Celeste.Why.None, Celeste.Endangered(this)); }
     /// <summary>Only for checks: Sanctuary is ready, and has been for so many seconds.</summary>

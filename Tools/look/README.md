@@ -4,9 +4,9 @@
 
 Light, tone and glow are only nearly those of Unity. No other effects, only a stand-in figure for depth. It replaces no test in the game.
 
-`bash Tools/look/run.sh kick [west] [fire 0..1]` is one film of 84 pictures at 30 a second: stance, a roundhouse with its gathering, a jab. A stand-in of bones moves (`Film` in `Look.cs`, its places go to `frames.bin.json`). Left the ball of `Fx.Gather` as it was, right the real `Wind.cs`, `Swing.cs` and `Flames.cs`. The old flames on fists and feet are not in the left half. At fire 0 the harness still draws the arc, because it calls `Begin` directly; in the game `Takes` draws nothing without stacks.
+`bash Tools/look/run.sh kick [west] [fire 0..1]` is one film of 84 pictures at 30 a second: stance, a roundhouse with its gathering, a jab. A stand-in of bones moves (`Film` in `Look.cs`, its places go to `frames.bin.json`). Left the threads of her blows (`Wind.cs`, `Swing.cs`), right the live fire on fists and feet (`Flames.cs`, `Pyre.cs`, `Blaze.shader`). At fire 0 the harness still draws the arc, because it calls `Begin` directly; in the game `Takes` draws nothing without stacks.
 
-`bash Tools/look/run.sh burn` shows four stand-ins that burn with stacks alone, level 1, 3 and 6, from left to right, with the real `Alight.cs`. The drops of `Fx.Ablaze`, which the cold fire of the enemies keeps, cannot be drawn here.
+`bash Tools/look/run.sh burn` shows four stand-ins that burn with stacks alone, level 1, 3 and 6, from left to right, with the real `Alight.cs` on the right half. `bash Tools/look/run.sh halo` shows Celestia's barrier: used up blow by blow on the left, whole and struck once on the right. The drops of `Fx.Ablaze`, which the cold fire of the enemies keeps, cannot be drawn here.
 
 `bash Tools/look/run.sh steps` shows two stand-ins that run and leave the prints of `Footfire.cs`; `TILT=0.0 bash Tools/look/run.sh steps side` shows the same seen level from the side. The drops of before cannot be drawn here.
 
@@ -21,3 +21,5 @@ Light, tone and glow are only nearly those of Unity. No other effects, only a st
 `python Tools/look/area.py <picture of the game> Logs/look/area.html` shows ground markers with the real `Area.shader`. In the console of the page: `draw([[x, z, reach, shape], [way x, way z, wide, kind + sign / 10], [grown, there, pulse, thin + 2 * drawing]], …)`.
 
 `python Tools/look/near.py <page> <picture> ...` makes close pictures of such a page with a headless Edge and prints the largest step of brightness; its first line lists the arguments. `Tools/sim/one.sh`, `Tools/touch.sh` and `Tools/film.sh` do the same kind of work for the simulator, the big check and the films.
+
+`bash Tools/sim/run.sh clay <file.json>` writes the mesh of the crater, `python Tools/look/crater.py <file.json> Assets/Stage/ground.png <out.png> [an older Crater.shader]` draws six moments of it with the real `Crater.shader`; the light is a plain stand-in.

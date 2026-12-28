@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-/// <summary>Press and hold on a marked word opens its explanation beside the finger, letting go closes it, sliding to another marked word changes it, a short tap does nothing. Draws nothing itself: a clear pane over the cards that catches the finger. All places are measured from the upper left corner of the board, y downwards.</summary>
+/// <summary>Press and hold on a marked word opens its explanation beside the finger, letting go closes it, sliding to another marked word changes it, a short tap is told to the page (tap). Draws nothing itself: a clear pane over the cards that catches the finger. All places are measured from the upper left corner of the board, y downwards.</summary>
 [RequireComponent(typeof(CanvasRenderer))]
 public class Hint : Graphic, IPointerDownHandler, IInitializePotentialDragHandler, IDragHandler, IPointerUpHandler
 {
@@ -12,6 +12,8 @@ public class Hint : Graphic, IPointerDownHandler, IInitializePotentialDragHandle
     public readonly List<Word> words = new(); public RectTransform board, panel; public CanvasGroup fade; public Graphic[] lights;          // lights: the soft plates over the touched word
     /// <summary>Writes the explanation into the panel and says how large it is now.</summary>
     public Func<string, Vector2> fill;
+    /// <summary>A finger that came and went at once, without moving: where.</summary>
+    public Action<Vector2> tap; float since; Vector2 first;
 
     public const float Hold = .3f, Room = 44, Margin = 22; const float Finger = 66, Gap = 16;          // seconds; so far beside a word still counts as the word; the panel stays so far away from the edge; what a finger hides to each side; room to the panel
     int id = int.MinValue, group = -1; float held; Vector2 finger; bool open;
@@ -38,13 +40,13 @@ public class Hint : Graphic, IPointerDownHandler, IInitializePotentialDragHandle
     public static Rect Shrink(Rect r) => Rect.MinMaxRect(r.xMin + Margin, r.yMin + Margin, r.xMax - Margin, r.yMax - Margin);
 
     public void OnInitializePotentialDrag(PointerEventData e) => e.useDragThreshold = false;
-    public void OnPointerDown(PointerEventData e) { if (id != int.MinValue) return; id = e.pointerId; held = 0; finger = At(e); group = Find(finger); }
+    public void OnPointerDown(PointerEventData e) { if (id != int.MinValue) return; id = e.pointerId; held = 0; since = Time.unscaledTime; first = finger = At(e); group = Find(finger); }
     public void OnDrag(PointerEventData e)
     {
         if (e.pointerId != id) return; finger = At(e); int now = Find(finger); if (now < 0) { if (!open) group = -1; return; }          // between two words the last one stays
         if (now == group) return; group = now; if (open) Open(); else held = 0;
     }
-    public void OnPointerUp(PointerEventData e) { if (e.pointerId == id) Close(); }
+    public void OnPointerUp(PointerEventData e) { if (e.pointerId != id) return; bool quick = !open && Time.unscaledTime - since < Hold && (At(e) - first).magnitude < Room; Close(); if (quick) tap?.Invoke(first); }
     protected override void OnDisable() { Close(); if (fade) fade.alpha = 0; base.OnDisable(); }
     void OnApplicationFocus(bool on) { if (!on) Close(); }
 
