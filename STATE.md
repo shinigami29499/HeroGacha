@@ -22,6 +22,10 @@ The owner, 28 December: "plz keep track of story as this is most importance thin
 - **Open:** five plot holes (`Design/story/HOLES.md`), for the owner. The hidden twist is not to be written yet.
 - **Name of the game: Afterquiet** (the coordinator's pick, open to a "no"; the owner: "base on our story. plz rename that game"). The story begins when the world's long quiet ends. Others: Quietfall, First Waking. A quick web search found no game under the first two; no trademark search was done. To change with the next release: `productName` in ProjectSettings and `Assets/Game/Updates.cs` line 61. **The package id `com.herogacha.game`, folders, the signing key and the download address stay**, or installed games would stop updating. The story lead checks the name and notes it in `Design/story/NAMES.md`.
 
+## Failed, being fixed (owner, 28 December)
+
+"lin need posture fix. celestia is what the fuck bro?" Celestia's own body in the game (the staff leaves her hand) and Lin's stance (not the boxing guard) are with the fight lead; neither ships as it is. Celestia's card is no longer on hold: the design lead redoes head and upper body. Asked the owner whether Lin's posture meant the game or the card.
+
 ## The whole UI (owner, 28 December)
 
 "i want interface lead to go learn how to make good ui and actually make a good UI . now we start design whole thing . take chaos for example. add all ui like that, except game mode current have story mode? got it. go go amazed me". Read as: every screen such a game has, our own look and art, **Story the only game mode** (it does not exist yet). The interface lead studies first, then sends the screen map and home screen; missing game rules come back as a list, never guessed.
