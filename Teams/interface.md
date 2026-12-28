@@ -12,7 +12,7 @@ Why: this lead's history passed about 150k tokens (`WORKING.md`, "Leads: how lon
 
 Open points:
 
-- `3710598` (help lines for the fight's two-finger zoom; also holds `b39702d`, "6 in round 1") is with the release lead, to be joined with the fight's READY. Neither help page has been drawn or run in Unity: look at "Camera" and "Round" in the next turn.
+- `3710598` (help lines for the two-finger zoom, and "6 in round 1") shipped in 1.14: both entries looked right in Unity, `touch "buttons and menus"` 0 WRONG (release lead, 28 December 2026).
 - Sound settings (owner: "Add settings . Allow sound setting, fps or hz change"): the game has no sound; waiting for the owner's answer. Do not build.
 - Nothing is measured on a phone. 90 and 120 frames and "Keep screen on" are untried there.
 - The closed worker chat's folder `HG-interface-help-status` is kept; nothing in it is still needed.
