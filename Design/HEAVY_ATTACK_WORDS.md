@@ -60,17 +60,24 @@ No line under them: each word says all there is to say.
 
 ## One line for each chapter's new rule
 
-On the chapter page beside "3 rounds" and under the "!" line of the story. The "!" line tells who the enemy is and is the story lead's; this one tells what is new in the fight. Drafts after the review's list, **not in `screens.txt` until the fight lead's list is final**.
+Final, after the fight lead's rules (`Design/CHAPTERS.md`, `0720d3f6`). On the chapter page beside the number of rounds. The "!" line of the story tells who the enemy is; this one tells what is new in the fight.
 
 | Key | Words |
 |---|---|
-| `rule.1` | Warriors only. Watch your heroes fight, and tap their ultimates. |
-| `rule.2` | New: a giant in the last round, and crushing blows. |
-| `rule.3` | New: throwers attack from behind the others. |
-| `rule.4` | New: the Eldest, a giant stronger than the last. |
-| `rule.5` | New: more enemies at once. |
-| `rule.6` | New: assassins go for your healer. |
-| `rule.7` | New: knights shield the throwers behind them. |
-| `rule.8` | New: the Lantern Eater strikes two crushing blows in each round. |
+| `rule.1` | Only warriors come. Your first hero starts with a full ultimate. |
+| `rule.2` | New: crushing blows, and a giant in the last round. |
+| `rule.3` | New: half of the enemies come from behind. |
+| `rule.4` | New: the Eldest strikes wider crushing blows, and more often. |
+| `rule.5` | New: large waves of weaker enemies. |
+| `rule.6` | New: if {0} enemies get past your heroes in one round, you lose. |
+| `rule.7` | New: every enemy goes for your healer. |
+| `rule.8` | New: the Lantern Eater grows unless you interrupt crushing blows. |
 
-If a chapter names its giant, `fight.giant` ("A giant is coming") becomes "The Eldest is coming" and "The Lantern Eater is coming": `fight.named = {0} is coming`.
+- `rule.6`: {0} is `Trial.Of(5).through`. The line does not speak of a goal, because nothing on the field shows one.
+- `rule.7` changes on the day Lielle can be played: "New: every enemy goes for Lielle, or for your healer without her."
+- `fight.passed` ("2 of 5 got past") belongs under the round line in chapter 6. `result.passed` belongs on the result page when chapter 6 was lost that way.
+- `hint.pass` is a ninth hint, only for chapter 6: see `HINTS.md`.
+
+## Built
+
+The glossary, the help card and the playground lines stand in the game files (`claude/next-125`). The files count from now on, not the drafts above. "Interrupt" now only means the player's: the assassin's stopped dash says nothing.

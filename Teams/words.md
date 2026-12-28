@@ -111,6 +111,9 @@ If the VFX branch (`f2e1a6ad`) is in too, this line comes last under Heroes, and
 
 ## Patch note lines waiting for the version after that
 
+- Crushing blow: a slow, heavy attack of your enemies. Any ultimate that hits the enemy interrupts it.
+- Story: each chapter now has its own rule, shown on its page before the fight.
+- Tap an enemy to send your free heroes to it.
 - Playground: moves are now in a list with tabs, each with a short line and a play button. (in 1.24 already, there was no room for a seventh line)
 - Story: the heroes now talk before and after each fight.
 - Hero page: a new look, with the hero large beside the numbers and skills.
@@ -169,7 +172,7 @@ Order of the coordinator: Lielle's texts, every word in the order a player meets
 - 1.23, last under Screens, sent to the release lead: "Fight: each hero's face is now shown closer and at the same size, and the skill pictures are sharper."
 - The enemies of Story mode are called **the Unquiet**, the same word for one or many (story lead's name, open to the owner's change). The help and the skill texts keep "enemies", the word of the rules.
 - **Lielle:** her texts stand in `Kit.cs` and `Glossary.cs` on this branch, in the fight lead's own names for the numbers. What waits until she can be played: `Design/LIELLE_TEXTS.md`.
-- **For 1.25:** `Design/HEAVY_ATTACK_WORDS.md` holds the crushing blow, the interrupt, sound and vibration, and one line for each chapter's rule. The chapter lines are a draft until the fight lead's list is final. The sound words are in `screens.txt`.
+- **For 1.25:** `Design/HEAVY_ATTACK_WORDS.md` holds the crushing blow, the interrupt, sound and vibration, and one line for each chapter's rule. The chapter lines are final since 29 December (`claude/next-125`, `0720d3f6`). The sound words are in `screens.txt`.
 
 ### Words for `claude/interface-124`, sent to the Interface lead, who puts them into `screens.txt`
 
