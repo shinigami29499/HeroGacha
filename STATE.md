@@ -64,6 +64,8 @@ The owner is away, wants the whole game far better (speed, gameplay, mechanics, 
 
 **Effects to learn from** (owner, 29 December: "found some good vfx that we can copy"): four browser demos by Vefects on itch.io (stylized-vfx, item-pickup-vfx, level-up-vfx, smoke-bombs-vfx, each "-unity-demo"). They are demos of paid packs (about 10 to 30 dollars), without files and without a stated licence. So: study the look and build our own, take nothing out, buy nothing. VFX lead, after the 1.25 turn: slashes for Lielle and Lin, smoke with a drawn edge, level up on the hero page, light by rarity for rewards and recruiting.
 
+**Lin's fire, back and stronger** (owner, 29 December: "also flame passive following lin hand and feet. u u make it like a ball of fire that follow the more with it on trail. also add fire step / dom skill need smoke and ground burn for sphere as well. / idk why these was remove at some point"). Why they went: on 27 December the fire was tied to her stacks, on 28 December it was redrawn with short flames and small steps, and the burnt ground of the dome went with "dom spear should not create cradle and lower ground". Now, VFX lead, before the four demos: ball of fire with a trail on fists and feet, burning steps from the first stack on, smoke and flat burning ground at the dome, no hole. 1.25 if ready for the Unity turn, else 1.26. These stay in every later rework.
+
 ## Next step
 
 The owner, 28 December: "tell them to do their job. instead of asking me. u r the coordinator". Rules 3.0: open jobs go to their leads at once and open picks are taken ([WORKING.md](WORKING.md), "Main session").
