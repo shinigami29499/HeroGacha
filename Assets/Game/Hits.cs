@@ -46,7 +46,7 @@ public static class Hits
     public static void Guard(Vector3 at, Vector3 out_, bool cold) => Put(Size.Block, cold ? Look.Cold : Look.Fire, at, out_, cold ? 1 : 1.3f);
 
     /// <summary>A heavy attack is broken: the largest sign there is, in the colour of its ring, straight up out of the enemy.</summary>
-    public static void Break(Vector3 at) => Put(Size.Great, Look.Seal, at, Vector3.up, 2.2f, Form.Giant);
+    public static void Break(Vector3 at) => Put(Size.Great, Look.Seal, at, Vector3.up, 1.6f, Form.Giant);
 
     /// <summary>A body that flies into a friend knocks it over: the sign stands between both, in the colour of the other side.</summary>
     public static void Knock(Fighter who, Vector3 way) => Put(Size.Stop, who is Hero ? Look.Cold : Look.Fire, Contact(who, who.Middle - way * Skin, way), way, 1);
