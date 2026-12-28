@@ -107,6 +107,19 @@ Not used: resistance (say less damage taken), dodge (evade), cannot be hurt (inv
 
 A button says what it does in one or two words. A line about a problem says what happened to the save and, where the player can do something, what to do.
 
+## Names and titles of the heroes
+
+By the story lead, 29 December 2026 (`Design/story/WORLD.md`, "Heroes, the title", `b9254c19`). The title stands under or behind the name. In a sentence a comma stands between them: "Lin, The Lone Ember".
+
+| Hero | Title |
+| --- | --- |
+| Lin | The Lone Ember |
+| Celestia | The Unfading Light |
+| Lielle | The Smiling Tide |
+| Evamor | The Unbroken Circle |
+| Eva, alone | The First Breath |
+| Mor, alone | The Last Breath |
+
 ## States, for the icons
 
 Each icon shows the name and the explanation of its word (`Glossary.Of`). How strong and how long stands in the skill text.
