@@ -30,7 +30,7 @@ HEROES = {
 }
 SHEET = 1024
 FACE, EYES, SKILL, ULTIMATE = (200, 299), (504, 186), (186, 186), (125, 186)
-PORTRAIT, SQUARES = (668, 1156), [(176, 176), (440, 440), (176, 176), (440, 440)]       # about 1.33 times the place on a screen 1080 high; multiples of four, else the PC cannot compress them
+PORTRAIT, SQUARES = (668, 1156), [(512, 512)] * 4                                        # the skill page shows them 480 pixels wide on a sharp phone; multiples of four, else the PC cannot compress them
 
 
 def cut(hero, what, size):
