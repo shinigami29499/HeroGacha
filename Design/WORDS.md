@@ -43,7 +43,7 @@ Damage is the usual number, before stacks and other bonuses. Percent of health i
 |---|---|---|---|---|
 | `stun` | Stun: unable to act | | `counter` | Counter |
 | `mini` | Mini stun | | `crit` | Critical hit |
-| `knock` | Knock away | | `speed` | Attack speed |
+| | | | `speed` | Attack speed |
 | `burn` | Burn | | `stacks` | Stacks |
 | `poison` | Poison | | `area` | Around the impact (m) |
 | `block` | Block | | `near` | Nearby, around a hero (m) |
@@ -59,7 +59,7 @@ Damage is the usual number, before stacks and other bonuses. Percent of health i
 | `barrier` | Barrier: absorbs damage | | `down` | Knockdown, to the ground |
 | `weaken` | Weaken: deals less damage | | `cleanse` | Removes bad states |
 
-Knock away = push back + knockdown (owner, 27 December 2026). A skill that does only one of them uses only that word.
+A skill that pushes back and knocks down says both, with their two marks (owner, 28 December 2026: not "knock away").
 
 Immune and invulnerable are two things. Always say to what somebody is immune: "immune to stuns".
 
@@ -83,10 +83,10 @@ Each icon shows the name and the explanation of its word (`Glossary.Of`). How st
 | Good: Barrier, with its strength | `barrier` | Fire Dome of Lin, Return to Light |
 | Good: Block | `block` | Fire Dome of knight and mage |
 | Good: Invulnerable | `safe` | Unbroken Vow |
-| Good: Immune | `immune` | Fire Dome and Sanctuary, to push back and knockdown |
+| Good: Immune | `immune` | Fire Dome and Sanctuary, to push back and knockdown; the dome also to stun |
 | Good: Healing | `regen` | Fire Dome, Return to Light |
 
-No icon: mini stun, knock away and drag are over at once; Gentle Flame is always on.
+No icon: mini stun, push back, knockdown and drag are over at once; Gentle Flame is always on.
 
 ## Good and bad
 
@@ -140,7 +140,7 @@ No icon: mini stun, knock away and drag are over at once; Gentle Flame is always
 
 **Common to special:** what holds for everyone stands once, at the top. A special part names only the difference.
 
-**Reaction names,** the same in the book, the skill texts and on the playground: Push back, Knockdown, Knock away (= Push back and Knockdown), Mini stun, Stun. The code and `REACTIONS.md` call them Push, Slam and Throw. Pull and Launch are in the playground only.
+**Reaction names,** the same in the book, the skill texts and on the playground: Push back, Knockdown, Drag, Launch, Mini stun, Stun; both at once: push back and knockdown. The code and `REACTIONS.md` call them Push, Slam, Pull and (for both) Throw. Drag and Launch are in the playground only.
 
 **"Do this"** is something the player does, never a fact.
 

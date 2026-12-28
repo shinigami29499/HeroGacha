@@ -120,6 +120,8 @@ public static class BookCheck
             }
         }
         touch("helpback"); yield return Calm(); log.WriteLine($"help, back to the first page {Say(Hud.HelpShown.view == 0)}");
+        // The back key of the phone goes one page back inside the book.
+        Press("chapter1"); yield return Calm(); Hud.Back(); yield return Calm(); log.WriteLine($"help, the back key from a category: page {Hud.Page} {Say(Hud.Page == "help" && Hud.HelpShown.view == 0)}");
         yield return Watch(log, "help book to menu", mean, 0, () => s = touch("helpback")); yield return Calm(); log.WriteLine($"help, {s}: page {Hud.Page} {Say(Hud.Page == "pause")}");
     }
 

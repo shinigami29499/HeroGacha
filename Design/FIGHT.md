@@ -9,8 +9,8 @@ Three sizes, metres from the middle (`Assets/Game/Sizes.cs`). Every skill with a
 | Size | Radius | Used by |
 |---|---|---|
 | Small | 1.4 m | Dragon Flame: inner area of the slam. Fireball. Every ball of Rain of Fire |
-| Medium | 1.9 m | Sanctuary: throws off when it catches a blow |
-| Large | 2.4 m | Dragon Flame: whole slam. Dragon Wall. Blast of Fire Dome. Unbroken Vow: throws off when it rises |
+| Medium | 1.9 m | Sanctuary: throws off when it catches a blow. Blast of Fire Dome (owner, 28 December 2026: smaller in the same measure as her dome) |
+| Large | 2.4 m | Dragon Flame: whole slam. Dragon Wall. Unbroken Vow: throws off when it rises |
 
 Not round and so without a size: fan of the counter punch (3 m), giant fist, arrows, beam.
 

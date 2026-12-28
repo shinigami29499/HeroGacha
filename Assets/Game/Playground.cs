@@ -112,7 +112,7 @@ public static partial class Playground
         Vector3 Off(Hero h, float far) => Flat_(h.transform.position - Near(h).transform.position).normalized * far;
         Pose("Idle", Idle); Pose("Victory", Victory); Pose("Lose", null); Pose("Draw", null); Pose("Injured", null); Pose("Down", Down); Pose("Defeated", () => Fall(Star)); Pose("Get up", GetUp);
         Pose("Light hit", () => Struck(Hero.Fate.None)); Pose("Heavy hit", () => Struck(Hero.Fate.None, Foe.Order.Heavy)); Pose("Shot", () => Struck(Hero.Fate.None, Foe.Order.Star));
-        Pose("Push", () => Now(h => h.React(Fighter.Reaction.Push, Off(h, .8f))), "Push back"); Pose("Pull", () => Now(h => h.React(Fighter.Reaction.Pull, Off(h, -.8f)))); Pose("Throw", () => Now(h => h.React(Fighter.Reaction.Throw, Off(h, 1.7f))), "Knock away"); Pose("Launch", () => Now(h => h.React(Fighter.Reaction.Launch, Vector3.zero))); Pose("Slam", () => Now(h => h.React(Fighter.Reaction.Slam, Vector3.zero)), "Knockdown");
+        Pose("Push", () => Now(h => h.React(Fighter.Reaction.Push, Off(h, .8f))), "Push back"); Pose("Pull", () => Now(h => h.React(Fighter.Reaction.Pull, Off(h, -.8f))), "Drag"); Pose("Throw", () => Now(h => h.React(Fighter.Reaction.Throw, Off(h, 1.7f))), "Push back +\nknockdown"); Pose("Launch", () => Now(h => h.React(Fighter.Reaction.Launch, Vector3.zero))); Pose("Slam", () => Now(h => h.React(Fighter.Reaction.Slam, Vector3.zero)), "Knockdown");
         Pose("Stun", () => Now(h => h.Stagger((h.transform.position - Near(h).transform.position).normalized * 3, Defence.Held))); Pose("Burn", () => Now(h => h.Ignite(Near(h), 5, 4))); Pose("Poison", () => Now(h => h.Poison(Near(h), 5, 4)));
         Pose("Lightning", Thunder); Pose("Low health", () => Now(h => h.Leave(.2f)));
 

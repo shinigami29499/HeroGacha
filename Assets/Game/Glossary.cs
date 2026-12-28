@@ -21,7 +21,6 @@ public static class Glossary
         // what happens to a body
         E("stun", "Stun", "star", Stun, "Unable to act."),
         E("mini", "Mini stun", "hammer", Stun, "Interrupts the current action."),
-        E("knock", "Knock away", "hammer", Event, "[push:Push back] and [down:knockdown] together."),
         E("push", "Push back", "speed", Event, "Moved back, still standing."),
         E("down", "Knockdown", "hammer", Event, "Thrown to the ground. Unable to act until up again. Giants stay standing."),
         E("pull", "Drag", "again", Event, "Pulled to one point."),

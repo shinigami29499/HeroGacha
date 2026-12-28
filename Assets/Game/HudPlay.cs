@@ -142,7 +142,7 @@ public partial class Hud
     void Key(Transform to, float x, float y, float w, float h, string text, string name, Action act, Func<bool> on, Func<bool> can, bool main = false, Func<string> says = null)
     {
         var r = At(to, x, y, w, h); places[name] = r; var shade = Flat(At(r, 1, 4, w - 2, h), new Color(.1f, .1f, .16f, .24f)).Capsule(h / 2).Soft(10); bool now = main || on != null && on();
-        float size = h < 55 ? 25 : 27; var plate = Flat(At(r, 0, 0, w, h), now ? Fire : Color.white).Capsule(h / 2); var word = Word(At(r, 0, 0, w, h), text, (int)Mathf.Min(size, size * (w - 16) / Wide(text, size)), now ? Color.white : Ink, TextAnchor.MiddleCenter, true, false);
+        float size = text.Contains('\n') ? 19 : h < 55 ? 25 : 27; float wide = 0; foreach (var row in text.Split('\n')) wide = Mathf.Max(wide, Wide(row, size)); var plate = Flat(At(r, 0, 0, w, h), now ? Fire : Color.white).Capsule(h / 2); var word = Word(At(r, 0, 0, w, h), text, (int)Mathf.Min(size, size * (w - 16) / wide), now ? Color.white : Ink, TextAnchor.MiddleCenter, true, false);
         Flat(At(r, 0, 0, w, h), A(Hair, .7f)).Capsule(h / 2).Line(1.5f); OnTap(Flat(At(r, 0, 0, w, h), Clear), act); Follow(r, plate, word, can, on, says, shade);
     }
     void Follow(RectTransform r, Slab plate, Text word, Func<bool> can, Func<bool> on = null, Func<string> says = null, Slab shade = null, Slab picture = null)

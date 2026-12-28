@@ -51,6 +51,18 @@ public static class ReactCheck
             giant.Giant = true; giant.transform.localScale = Vector3.one * 1.45f; yield return Pass(.1f); giant.React(Reaction.Throw, way * 1.7f, true); yield return Watch(3); log.WriteLine($"reactions, giant, Throw and Stun: only pushed {s.way:0.00} m {Say(!s.down && s.way is > .2f and < .9f)}, stunned {Say(s.dizzy)}");
             yield return Pass(1.2f); giant.React(Reaction.Slam, default); yield return Watch(2); log.WriteLine($"reactions, giant, Slam: stays on the feet {Say(!s.down)}"); giant.Giant = false; giant.transform.localScale = Vector3.one;
         }
+        // The slam of Dragon Flame: an ultimate goes through the breath, but not through an immunity, and whoever lies is not moved.
+        string[] slams = { "free", "just after a stun", "immune to Move", "immune to Stun", "immune to both", "standing firm", "lying" };
+        for (int k = 0; k < slams.Length; k++)
+        {
+            yield return Find(false); if (!x) { log.WriteLine($"reactions, slam of Dragon Flame, {slams[k]}: nobody free, not judged"); continue; }
+            if (k == 1) { x.React(Reaction.None, default, true); for (int i = 0; x && x.Dizzy && i < Most; i++) { Nurse(); Room(); yield return null; } yield return Pass(.1f); }
+            if (k is 2 or 4) x.Resist(true, false, 4); if (k is 3 or 4) x.Resist(false, true, 4); if (k == 5) x.Stand(4);
+            if (k == 6) { x.React(Reaction.Slam, default); for (int i = 0; x && !x.Downed && i < Most; i++) { Nurse(); Room(); yield return null; } }
+            if (!x) continue; bool stays = k is 2 or 4 or 5 or 6, deaf = k is 3 or 4; var from = Flat(x.transform.position); x.Toss(from + way * 2, Held); bool dizzy = x.Dizzy, flung = x.Tossed; yield return Pass(.7f); if (!x) continue;
+            float gone = Vector3.Dot(Flat(x.transform.position) - from, way); log.WriteLine($"reactions, slam of Dragon Flame, {slams[k]}: {gone:0.00} m, {(dizzy ? "stunned" : "not stunned")} {Say(dizzy == !deaf && flung == !stays && (!stays ? gone > 1.5f : !dizzy || Mathf.Abs(gone) < .25f))}");          // who is not stunned walks on by itself
+            x.Resist(true, true, 0); x.Stand(0); yield return Pass(2.6f);
+        }
         Hero.Auto = auto; Hero.Plain = plain; Weather.Set(sky);
 
         void Nurse() { Close(); foreach (var f in Fighter.All) f.Leave(1); }
@@ -64,10 +76,16 @@ public static class ReactCheck
         // Nobody else comes near the one that is watched.
         void Room() { foreach (var f in Fighter.All) if (f != x && f is Ranked { Alive: true } r && Flat(r.transform.position - x.transform.position).magnitude < 3.5f) r.Put(new Vector3(x.transform.position.x + (x.transform.position.x > 0 ? -7 : 7), 0, r.transform.position.z)); }
         IEnumerator Pass(float seconds) { float t = 0; for (int i = 0; t < seconds && x && i < Most; i++) { Nurse(); Room(); yield return null; t += Time.deltaTime; } }
+        bool Free(Ranked r, bool hero) => r && r is { Alive: true, Stunned: false, Safe: false, Carried: false, Firm: false, Dashing: false, Breathes: false, Downed: false } && r is Hero == hero && r is not Hero { Casting: true } and not Hero { Sheltered: true } and not Foe { Giant: true };
         IEnumerator Find(bool hero)
         {
-            x = null; for (int i = 0; i < 600 && !x; i++) { Nurse(); foreach (var f in Fighter.All) if (f is Ranked { Alive: true, Stunned: false, Safe: false, Carried: false, Firm: false, Dashing: false, Breathes: false, Downed: false } r && Judged.It(r) && r is Hero == hero && r is not Hero { Casting: true } and not Hero { Sheltered: true } and not Foe { Giant: true }) { x = r; break; } if (!x) yield return null; }
-            if (!x) yield break; x.Put(new Vector3(Mathf.Clamp(x.transform.position.x, -3, 3), 0, .3f)); x.Resist(true, true, 0); for (int i = 0; i < 20; i++) { Nurse(); Room(); yield return null; } way = x.transform.position.x > 0 ? Vector3.left : Vector3.right;
+            // Within the pictures in which it comes to its place it may begin a dash or a guard of its own: wait until that is over, and if it does not end, take another one.
+            Ranked busy = null; for (int tries = 0; tries < 12; tries++)
+            {
+                x = null; for (int i = 0; i < 600 && !x; i++) { Nurse(); foreach (var f in Fighter.All) if (f is Ranked r && Judged.It(r) && (r != busy || i > 120) && Free(r, hero)) { x = r; break; } if (!x) yield return null; }
+                if (!x) yield break; x.Put(new Vector3(Mathf.Clamp(x.transform.position.x, -3, 3), 0, .3f)); x.Resist(true, true, 0); for (int i = 0; x && (i < 20 || i < 90 && !Free(x, hero)); i++) { Nurse(); Room(); yield return null; } if (!x) continue; way = x.transform.position.x > 0 ? Vector3.left : Vector3.right; if (Free(x, hero)) yield break; busy = x;
+            }
+            x = null;
         }
         IEnumerator Watch(float most)
         {

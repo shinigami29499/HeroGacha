@@ -10,6 +10,9 @@ public static partial class Poses
         DomeCrouch = new() { hip = H(.06f, .40f), pelvis = 13, turn = 40, chest = 34, twist = 68, roll = 14, lead = P(.51f, -.10f, .40f), leadElbow = P(.61f, -.06f, -.79f), rear = P(-.74f, -.60f, .16f), rearElbow = P(-.56f, .58f, -.59f), leadFoot = P(.36f, 0, -.23f), rearFoot = P(-.36f, 0, .23f), rearHeel = 32, leadKnee = P(1, 0, .05f), rearKnee = P(.26f, 0, .96f) },
         DomeBreath = new() { hip = H(.06f, .425f), pelvis = 12, turn = 40, chest = 31, twist = 68, roll = 13, lead = P(.51f, -.08f, .40f), leadElbow = P(.61f, -.06f, -.79f), rear = P(-.74f, -.62f, .16f), rearElbow = P(-.56f, .58f, -.59f), leadFoot = P(.36f, 0, -.23f), rearFoot = P(-.36f, 0, .23f), rearHeel = 32, leadKnee = P(1, 0, .05f), rearKnee = P(.26f, 0, .96f) };
 
+    /// <summary>The blow lands on Lin's guard and jolts her back, between the snap into Cover and what follows it (decided by the design lead, 28 December 2026). Only Lin.</summary>
+    public static readonly Pose CoverJolt = new() { hip = H(-.24f, .70f), pelvis = 2, turn = 58, chest = 6, twist = 50, lead = P(.20f, .30f, .14f), rear = P(.32f, .24f, -.26f), leadFoot = P(.34f, 0), rearFoot = P(-.54f, 0, .08f), leadHeel = -12, rearHeel = 20 };
+
     // Lin's boxing posture (owner, 28 December 2026: "good posture for boxing ... also apply to her running motion"): knees bent, back rounded, head low behind both fists.
     public static readonly Pose Boxer = new() { hip = H(-.07f, .79f), pelvis = 9, turn = 46, chest = 30, twist = 46, lead = P(.50f, .22f, .16f), leadElbow = P(.25f, -1, .15f), rear = P(.46f, .20f, .26f), rearElbow = P(.30f, -1, .02f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 22, leadHeel = 4, leadKnee = P(1, 0, .22f), rearKnee = P(.35f, 0, 1) };
 

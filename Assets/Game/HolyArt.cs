@@ -3,7 +3,7 @@ using UnityEngine;
 /// <summary>The shapes and the timing of Celeste's light, without any object of the scene: every effect is a function of its age that lays petals, ribbons, feathers and circles into one list of points.
 /// Holy.cs counts the ages and draws the list as one mesh with Holy.shader. Because nothing here needs Unity to run, it can also be drawn and measured outside of it.
 /// Rules: everything swells and fades (never less than .1 s), nothing blinks; every shape is a petal, a feather or a soft veil, no plain rings and no straight thin lines.</summary>
-public static class HolyArt
+public static partial class HolyArt
 {
     /// <summary>One point. a: x along, y across, z kind, w own number; b: x burnt away, y light on it, z strength, w extra (see Holy.shader).</summary>
     public struct Point { public Vector3 at; public Vector4 a, b; }

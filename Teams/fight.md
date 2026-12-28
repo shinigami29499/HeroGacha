@@ -12,13 +12,17 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 
 | Open task | Holder | Branch | Log | Status |
 | --- | --- | --- | --- | --- |
+| First new fire effect: arcs of Lin's blows | worker, orca_session_id:b7431ffc-7f7e-4e3b-9a63-707a87ebbc12 | `claude/fire-arcs` | `Teams/work/fire-vfx.md` | working since 28 December, 07:48; brief `D:/AnimeArt/HeroGacha/work/briefs/fight-fire-arcs.md` |
+| Playground moves (`PlayMoves.cs`, for the interface team), Lin's block jolt, Celestia's hand light | worker, orca_session_id:bf7d8e45-c38e-4bea-8865-d3dec8dd5532 | `claude/play-moves` | `Teams/work/play-moves.md` | working since 28 December, 07:48; brief `D:/AnimeArt/HeroGacha/work/briefs/fight-moves.md` |
+| Dragon Flame obeys the immunities (found by the interface lead, 28 December): `Fighter.Toss` ignores the Fire Dome, Move immunity and lying. Decided by the lead: it keeps going through the breath (`Design/REACTIONS.md`, rule 5), but whoever is immune to Move is not thrown, immune to Stun by dome or skill not stunned, and whoever lies stays and is only stunned | open, next for the worker of `claude/play-moves` | - | - | not begun; when changed, tell the interface lead (`orca_session_id:a1780360-6a37-43d8-a487-ee2827d5f74c`), whose help book tells what the code does today |
+| Slides, feet in craters | worker of the main session | `claude/sliding` | on its branch | comes to us at READY |
 | Fails of the combined run `live-4a48a1c` | done: all six were check faults | `claude/lin-dome` | `Teams/work/fix-run.md` | READY sent; needs a Unity turn |
 | Lin: attack 1 and attack 2 (owner) | done, joined | `claude/lin-attacks` | `Teams/work/lin-attacks.md` | not in Unity; release queue after the stats |
 | Base stats by class (owner, `Design/STATS.md`) | done, joined | `claude/class-stats` | `Teams/work/class-stats.md` | READY sent; needs a Unity turn |
 | Lin: dome and ultimate (owner, 28 December) | done, joined | `claude/lin-dome` | `Teams/work/lin-dome.md` | READY sent; needs a Unity turn |
 | Unity turn and READY for `5318bb2` | lead | `claude/rules-30db51` | this note | in the release lead's queue, 28 December, 01:00 |
 
-No member is at work.
+
 
 ## Next step
 
