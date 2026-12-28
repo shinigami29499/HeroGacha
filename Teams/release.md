@@ -13,7 +13,7 @@ Owner, 28 December, through the main session (`msg_91289e29b52d`): decide obviou
 
 ## 1.4: patch notes draft (build 4)
 
-Class stats (`591d483`) and Lin's attack 1 and 2 (`a39c887`, both in `claude/fight-lead`). Add what else has passed by then; drop what has not.
+Class stats (`591d483`) and Lin's attack 1 and 2 (`a39c887`, both in `claude/fight-lead`). Add what else has passed by then; drop what has not. Never "Knock away" in the notes: the owner's words are "push back and knockdown" (`msg_ad23c8c0af23`; the game texts are the interface lead's, 1.4 does not wait for them). No line of the draft needs it now.
 
 ```
 "## Heroes"
