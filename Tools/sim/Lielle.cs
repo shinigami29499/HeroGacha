@@ -34,6 +34,11 @@ public static partial class Sim{
    // the ultimate
    seenBlow=null;int right=0,ult=0;string why="";for(int i=0;i<6;i++){for(int j=0;j<600&&(l.Striking||l.Safe||l.Casting||l.Stunned);j++)Go(1/60f);var live=foes.Where(f=>f.Alive&&Mathf.Abs(f.transform.position.x)<13.5f).ToList();if(live.Count<2)break;var w=live[i%live.Count];if(i%2==0)w.job=Job.Ranger;else if(w.job==Job.Ranger)w.job=Job.Warrior;foreach(var f in live){f.Cleanse();f.Leave(f==w?.4f:.9f);}l.Fill();l.Ask();Fighter.Strike? hit=null;Fighter who=null;seenBlow=(f,b,k)=>{if(b==l&&k.weight==3&&hit==null){hit=k;who=f;}};for(int j=0;j<240&&hit==null;j++)Go(1/60f);ult++;bool crit=w.job==Job.Ranger;if(who==w&&(hit.Value.critical||!crit)&&w.BleedStacks>=1&&l.Against==w)right++;else why+=$" [{i}: struck {(who?who.name+" "+((Foe)who).job:"nobody")}, wanted {w.job}, critical {hit?.critical}, bleed {w.BleedStacks}, fights it {l.Against==w}, health {string.Join(" ",live.Select(f=>(f.Health/f.maxHealth).ToString("0.0")))}]";Go(.5f);}
    Rule_("ultimate",ult>=4&&right>=ult-1,$"{right} of {ult} at the weakest, critical against ranged, bleed, she stays with it{why}");
+   // an enemy brought down gives something back, by a hit and by bleed
+   foreach(bool bled in new[]{false,true}){seenBlow=null;for(int j=0;j<600&&(l.Striking||l.Safe||l.Casting||l.Stunned||l.Piercing||l.Wait>0);j++)Go(1/60f);var p=foes.Find(f=>f.Alive&&!f.Safe&&!f.Dashing);if(p==null)break;p.Cleanse();l.AskPierce(p);l.Leave(.5f);float w0=l.Wait,h0_=l.Health;p.Leave(.0000005f);Fighter by=null;seenBlow=(f,b,k)=>{if(f==p&&p.Alive)by=b;};
+    if(bled){p.Bleed(l,1);for(int j=0;j<240&&p.Alive;j++){l.Leave(.5f);w0=l.Wait;World.Frame(1/60f);}}else for(int j=0;j<60&&p.Alive;j++)p.Hurt(l,new Fighter.Strike{damage=5,push=0,weight=1},p.transform.position);
+    if(!p.Alive&&by!=l){bool none=About_(w0-l.Wait,0,.05)&&About_(l.Health-h0_,0,1.2);Rule_($"somebody else ({by?.name}) brought it down",none,$"skill ready {w0-l.Wait:0.0} s sooner, {l.Health-h0_:0.0} health back");continue;}
+    Rule_(bled?"enemy brought down by bleed":"enemy brought down by a hit",!p.Alive&&About_(w0-l.Wait,Mathf.Min(w0,Hero.PreyRest),.05)&&About_(l.Health-h0_,l.maxHealth*Hero.PreyMend,1.2),$"down {!p.Alive}, skill ready {w0-l.Wait:0.0} s sooner, {l.Health-h0_:0.0} health back");}
    Fighter.Landed=null;Fighter.Withered=null;Hero.Auto=true;}
   Console.WriteLine(wrongs_==0?"lielle: ok":$"lielle: {wrongs_} WRONG");}
 
@@ -47,4 +52,18 @@ public static partial class Sim{
     rounds+=Arena.Round;got.Add(Arena.Round);}
    Fighter.Landed=null;Fighter.Withered=null;double c=got.Average();
    Console.WriteLine($"{job,-9} rounds {c,5:0.0}  won 6: {100.0*got.Count(r=>r>6)/fights,3:0} %, 10: {100.0*got.Count(r=>r>10)/fights,3:0} %, 11: {100.0*got.Count(r=>r>11)/fights,3:0} %, 12: {100.0*got.Count(r=>r>12)/fights,3:0} % | damage/s {done/time,5:0.0} ({100*done/Math.Max(1,team),2:0} % of the team), standing {done/Math.Max(1,up),5:0.0} | hurt/s {taken/Math.Max(1,up),4:0.0} {(open>0?$"| an enemy has a defense break {100*open/time:0} % of the time, {100*extra/Math.Max(1,team):0} % of the damage hits it ":"")}| kills {100.0*kills/Math.Max(1,all),2:0} % of all, {60*kills/Math.Max(1,up):0.0} a minute standing, {first/Math.Max(1,lives):0.0} before each fall | falls each 100 rounds {100.0*falls/rounds,3:0}, on her feet {100*up/time,3:0} % | {string.Join(", ",by.OrderByDescending(q=>q.Value).Select(q=>$"{q.Key} {q.Value/time:0.0}"))}");}}
+ // why <fights> <class>: what hurts the replaced one, by who strikes, by what she does at that moment, by round, and how long after her last loss of health she falls.
+ static void Why_(string[] a){int fights=int.Parse(a[1]);var job=Enum.Parse<Job>(a[2]);var who=new Dictionary<string,double>();var what=new Dictionary<string,double>();var near=new double[8];var time=new double[8];var fell=new int[20];var seen=new int[20];double all=0,healed=0;int blows=0,dodged=0;var burst=new List<double>();var state=new Dictionary<string,double>();
+  for(int s=1;s<=fights;s++){Team_(Job.Warrior,Job.Warrior,Job.Warrior,job,Job.Healer);Start(s,true);Ready();var x=Hero.Team[3];var recent=new List<(float t,double d)>();x.Got+=m=>healed+=m;
+   string Doing()=>x.Stunned?"stunned":x.Striking?"striking":x.Dashing?"dashing":"other";
+   int Close()=>Math.Min(7,Fighter.All.Count(q=>q is Foe{Alive:true}&&Gap(q,x)<2.2f));
+   Fighter.Landed=(f,b,k)=>{if(f!=x||b==x)return;double d=Math.Min(f.Health,k.damage*f.Open*b.Dealt);if(d<=0)return;blows++;all+=d;string n=b is Foe z?(z.Giant?"giant":z.job.ToString()):"other";if(k.weight==3)n+=" great";who[n]=who.GetValueOrDefault(n)+d;string g=Doing();what[g]=what.GetValueOrDefault(g)+d;near[Close()]+=d;recent.Add((Time.time,d));};
+   int r=-1;bool was=true;while(!Hero.Beaten&&Time.time<400){World.Frame(1/60f);Texts.Step(1/60f);if(!Arena.Fighting)continue;if(Arena.Round!=r){r=Arena.Round;if(x.Alive)seen[Math.Min(19,r)]++;}if(x.Alive){time[Close()]+=1/60.0;string g=Doing();state[g]=state.GetValueOrDefault(g)+1/60.0;}if(was&&!x.Alive){fell[Math.Min(19,r)]++;burst.Add(recent.Where(q=>q.t>Time.time-3).Sum(q=>q.d)/x.maxHealth);}was=x.Alive;}}
+  Fighter.Landed=null;double sum=time.Sum();burst.Sort();
+  Console.WriteLine($"{job}: hurt {all/sum:0.00} a second standing, {blows/sum:0.00} blows a second, {all/Math.Max(1,blows):0.0} each, health {Hero.Team[3].maxHealth:0}, healed {healed/sum:0.00} a second");
+  Console.WriteLine("  by "+string.Join(", ",who.OrderByDescending(q=>q.Value).Select(q=>$"{q.Key} {100*q.Value/all:0} %")));
+  Console.WriteLine("  while "+string.Join(", ",what.OrderByDescending(q=>q.Value).Select(q=>$"{q.Key} {100*q.Value/all:0} % (of the time {100*state.GetValueOrDefault(q.Key)/sum:0} %)")));
+  Console.WriteLine("  enemies within 2.2 m: "+string.Join(", ",Enumerable.Range(0,8).Select(i=>$"{i}: {100*time[i]/sum:0} % time, {near[i]/Math.Max(.1,time[i]):0.0}/s")));
+  Console.WriteLine("  falls by round: "+string.Join(" ",Enumerable.Range(1,14).Select(i=>$"{i}:{fell[i]}/{seen[i]}"))+(burst.Count>0?$" | lost in the last 3 s before a fall, share of health: middle {burst[burst.Count/2]:0.00}":""));
+ }
 }
