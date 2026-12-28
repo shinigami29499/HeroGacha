@@ -70,7 +70,6 @@ public class Arena : MonoBehaviour
 
     IEnumerator Start()
     {
-        FrameLog.Begin();
         if (Playground.On) { yield return null; Foe.Hard = 1; Foe.Fury = 2.5f; Crater.Shut(); Marks.Shut(); Fighting = true; yield return Playground.Run(this); }
         yield return new WaitForSeconds(.6f);
         while (true)
