@@ -18,7 +18,7 @@ public partial class Fighter
     /// <summary>More stacks. The stronger wound counts for all of them.</summary>
     public void Bleed(Fighter by, int stacks)
     {
-        if (!Alive || !by || stacks <= 0) return; if (BleedStacks == 0) { cuts = 0; wound = 0; Texts.Say(this, Texts.Bleed, Texts.Wound); }
+        if (!Alive || !by || stacks <= 0) return; if (BleedStacks == 0) { cuts = 0; wound = 0; }
         cuts = Mathf.Min(BleedMost, cuts + stacks); bleeding = BleedLasts; wound = Mathf.Max(wound, by.Gash); cutter = by;
     }
     /// <summary>Takes the bleed off. Gives back how many stacks it had.</summary>
