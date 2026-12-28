@@ -56,7 +56,7 @@ cloth(cloak, (0, .045, .09, .14, .20, .27, .36, .48, .62, .78, .92) if LOW else 
 HC = lambda t: (.088 * math.sin(math.pi * t) ** .55 * (1 + .45 * math.sin(math.pi * min(t, 1 - t) * 2)), t)
 def hood(t, g):
     """The hood that lies down: a roll from one clasp behind the neck to the other. t along it, g round it; at the back it hangs down in a soft point."""
-    a = (2 * t - 1) * 2.42; k = math.cos(a / 2); back__ = max(0, math.cos(a * .62)) ** 1.5; rx, ry = .096 + .030 * math.sin(a) ** 2, .082 + .012 * back__ + .052 * step(1.5, 2.42, abs(a)); c = U((math.sin(a) * rx, .022 + math.cos(a) * ry, 1.316 + .076 * step(2.55, 1.05, abs(a)) - .012 * back__)); out = U((math.sin(a), math.cos(a), 0))
+    a = (2 * t - 1) * 2.42; k = math.cos(a / 2); back__ = max(0, math.cos(a * .62)) ** 1.5; rx, ry = .096 + .030 * math.sin(a) ** 2, .082 + .012 * back__ + .070 * step(1.5, 2.42, abs(a)); c = U((math.sin(a) * rx, .022 + math.cos(a) * ry, 1.316 + .076 * step(2.55, 1.05, abs(a)) - .012 * back__)); out = U((math.sin(a), math.cos(a), 0))
     thick = .011 + .020 * step(2.42, 1.5, abs(a)) + .014 * back__; tall = .013 + .020 * step(2.42, 1.4, abs(a)) + .016 * back__; hangs = .072 * back__ ** 2 * max(0, -math.cos(g)) ** 1.5
     return c + out * math.sin(g) * thick + U((0, 0, math.cos(g) * tall - hangs)) + out * (.012 * back__ * max(0, -math.cos(g)))
 HN = 12 if LOW else 18; HT = np.linspace(.012, .988, 19 if LOW else 41); GA = np.linspace(0, math.tau, HN, False); onw = there(on_shoulders, small_cloak); first = len(V)
@@ -98,8 +98,8 @@ for s in (1, -1):
 def grown(first): LENGTH.update({i: step(1.60, 1.04, V[i][2]) ** .9 for i in range(first, len(V))})
 start = len(V)
 def line(az): return deg(float(np.interp(abs(math.degrees(az)), [0, 40, 62, 82, 100, 125, 180], [46, 40, 22, 12, -6, -34, -48])))
-A = np.linspace(-math.pi, math.pi, 28 if LOW else 56, False); n_ = len(A); k0 = len(C); ups = np.linspace(0, 1, 7 if LOW else 11)
-loft([[skull(az, line(az), -.016) for az in A]] + [[skull(az, line(az) + (deg(85) - line(az)) * t, .004) for az in A] for t in ups], "hair", HEADW, "HAIR")
+A = np.linspace(-math.pi, math.pi, 28 if LOW else 56, False); n_ = len(A); k0 = len(C); ups = np.linspace(0, 1, 8 if LOW else 12)
+loft([[skull(az, line(az), -.016) for az in A]] + [[skull(az, line(az) + (deg(88.5) - line(az)) * t, .005) for az in A] for t in ups], "hair", HEADW, "HAIR")
 for i in range(k0, len(C)):                               # rose before a clean line from ear to ear
     q = i - k0; j = q % n_ if q < n_ * len(ups) or q >= n_ * (len(ups) + 1) else 0
     if j < n_ - 1 and abs(A[j] + A[j + 1]) / 2 < deg(90): C[i] = "rose"
