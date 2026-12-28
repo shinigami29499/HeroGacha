@@ -10,6 +10,33 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - Celestia, after the fire: "her self buff aoe still kind big. put it same size with lin dom. also add pulsing effect with push enemy back . for 33 66 spell . on trigger, trigger 3 more push after  celestia teleport to safe range". Sanctuary's petals to 0.95 m, fewer marks, one gold edge; Unbroken Vow: three outward pulses after the teleport (`Holy.Pulse(Fighter who, int number, float wide)`, called by the fight lead; no chevrons) and something that shows the teleport. The fight lead does the ground mark and the push.
 - Unity: never quit or restart the owner's editor; start it only if it is not running.
 
+## Where VFX stands (29 December 2026, 04:50): start here
+
+**1.25.1: READY given, ca055784 on `claude/turn-1251`.** The release lead merges it. In it: Lin's flowing fire with trails, flat burning steps, soft ground markers, rounder burning enemies, the new Fire Dome (ON; `Storm.On = false` in `Storm.cs` brings the old one back, film word `plates`), full precision in the first pass of `Crater.shader`. The critical blow is out.
+- Coordinator, 29 December: dome and fire accepted for 1.25.1 without waiting for the owner. The owner has not seen them yet.
+- Settled: the fire covers fist and foot completely (owner: "like if I have this burning effect, i woulnd't be able to see the hand nor foot. make sense ? since it is covered in fire"). The small swirls on the forearm are gone because they read as thin hooks; tell the owner so.
+- Films: `D:\AnimeArt\HeroGacha\work\vfx-1251-films` (dome old and new side by side, Lin with 6 and 12 stacks, markers, the last film with the flat steps, a burning enemy).
+- Cost on the PC, graphics chip, mean per picture: fight 1.41 ms and 307 draw calls, crowd 1.41 ms and 329; with Celestia's own body 1.41 ms and 308, 1.43 ms and 341. `main` of that night (1c1fbea0): fight 2.21 to 2.41 ms and 507 to 526, crowd 2.33 ms and 637. The fights were not identical: not dearer, no exact saving. **Not measured on a phone.**
+- Checks in Unity on 3adabdb7: areas, hits, dome without a fault. `ball` WRONG six times, because it also measured the height of the dome while it rises, and the new fire climbs from the ground on purpose; standing it is full. The check is corrected on `claude/vfx-126`, not run in Unity yet.
+
+**1.26: `claude/vfx-126`** holds `claude/stacks` 6a15845a, the slashes (Lielle only), all effect commits of 1.25.1 and the aiming mark. The interface of 1.25.1 is not merged there: `HudBook.cs` conflicts on the hero page, the interface lead decides it.
+- Aiming mark (`Aim.cs`): `Aim.At(hero, place)` in every picture, `Aim.Off()`, `Aim.Now` for checks. Lin: her blow with inner and outer reach, and a thin edge at 7 m; Lielle: a ring round the feet of the target; Celestia: none. Compiles, seen in the browser. Next: the interface lead puts it into the drag (`claude/interface-126`, HudAim.cs); then look at it in Unity.
+- Standing still, flames should rise a little higher from fists and feet, so they do not look like gloves and shoes of fire (coordinator).
+- The scraps of the breaking dome without points.
+- With the interface lead: the new Fire Dome picture, `Design/cards/waiting/lin-skills.jpg` on `claude/design-lead-3-396d51`, already drawn.
+- Critical blow back in: bc6ce100 was taken out by 7ce6e6f4, so revert that revert. Its length comes from `Strike.freeze` (.10 to .25 s, six tenths for a flinch). It joins `claude/motion-critical`.
+- Wishes for Lielle's slashes go to the motion lead first.
+
+**1.27: Evamor's weapons.** Picture `Design/cards/waiting/evamor.jpg`, notes `Design/cards/TWINS.md` (bc6f7578 on `claude/design-lead-3-396d51`).
+- Eva's sword: no handle or guard, a core line from her fist, a narrow blade of white water-light whose edge and tip run out into drops and a few stars, about 1.1 m. Her ring: water-light, turning, open in the middle, about .45 m, before her open hand, two or three thin streams.
+- Mor's bow: strands of soft black smoke with few orange embers, thick in the middle, loose wisps at the ends, about 1.1 m; the string a thin dark ray with a pale edge.
+- Swirls of white water and black smoke only for the ultimate or the change of form.
+- The model lead builds plain shapes (Sword, Ring, Bow) on `claude/model-lead-390293` and writes again; they may be covered or left out. Bones: Sword (Eva's right fist), Ring (before her open left palm), Bow (Mor's left fist).
+
+**Later:** smoke with a drawn edge, then the light of a level-up, then of rewards and recruiting (order of the Vefects demos; the smoke waits for the coordinator's word on the slashes); dragon scraps; more gold at the edge of Celestia's shot; numbers and effects of heroes who do not lead smaller; fire in the middle of the crater; blue enemy shots and the slam from close up; unused parts of the fire atlas; lilac step dust; cost on the phone.
+
+Do not delete `Logs/look/film` in this worktree (a safety check refused it).
+
 ## Later, 1.27: the weapons of Evamor are effects (noted 29 December 2026, no work yet)
 
 - Evamor are two sisters (29 December 2026; the brother is withdrawn): black Eva, the big one, with the white sword and shield, and white Mor with the black bow. Where this note says Evan, it is Eva.
