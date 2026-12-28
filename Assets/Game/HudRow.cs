@@ -59,6 +59,12 @@ public partial class Hud
     /// <summary>The star out of the sign of the supporter: the sign for a stun.</summary>
     static Rect Star { get { var r = Cell("supporter"); return new Rect(r.x + r.width * .234f, r.y + r.height * .406f, r.width * .531f, r.height * .516f); } }
 
+    /// <summary>The blocks of the heroes with their signs: not all of it is a button, but none of it is the fight, so no finger there moves the view.</summary>
+    public static bool OnBlocks(Vector2 screen)
+    {
+        var r = one ? one.row : null; if (!r) return false; var c = new Vector3[4]; r.GetWorldCorners(c); return screen.x > c[0].x && screen.x < c[2].x && screen.y < c[2].y + Over * r.lossyScale.y;
+    }
+
     RectTransform row; readonly List<Block> blocks = new(); static readonly int TurnId = Shader.PropertyToID("_Turn"); const float Lap = 2.4f;          // seconds for the light to run once around a square
     const float Face_ = 122, Wide_ = 352, High = 172, Side = 130, Pict = 106, Over = 46;          // the picture of the hero, a block, where the bars begin, a square, how far above the block its signs begin
 
@@ -103,7 +109,7 @@ public partial class Hud
         // The leader has a white edge and stands a little higher, the others a faint one. Last Ember has its sign and does not colour the edge. Never a glow (owner, 27 December 2026).
         if (leads != b.leads) { b.leads = leads; b.line.color = leads ? White : A(White, .42f); b.line.line = leads ? 3 : 2; b.line.SetVerticesDirty(); } var p = b.at.anchoredPosition; float y = Mathf.Lerp(p.y, leads ? 12 : 0, 1 - Mathf.Exp(-14 * dt)); if (Mathf.Abs(y - p.y) > .05f) b.at.anchoredPosition = new Vector2(p.x, y);
         if (h.Alive != b.stands) { b.stands = h.Alive; b.fallen.enabled = !h.Alive; b.face.Grey(h.Alive ? 0 : 1); b.face.color = h.Alive ? Color.white : new Color(.42f, .42f, .44f); }
-        // Only where signs are a finger is caught; beside them it reaches the stick below.
+        // Only where signs are a finger is caught; beside them it reaches what lies below.
         Gather(h, b.signs, false); var all = b.signs.spots; float end = all.Count == 0 ? 0 : all[^1].at.xMax + 8; if (b.touch.raycastTarget != end > 0) b.touch.raycastTarget = end > 0; if (end > 0 && b.area.sizeDelta.x != end) b.area.sizeDelta = new Vector2(end, 50);
         Paint(b.skill, !h.Alive ? Phase.Down : h.Wait > 0 ? Phase.Wait : Phase.Ready, h.Wait / h.Kit.rest, h.Wait); Paint(b.great, !h.Alive ? Phase.Down : h.Ready && !h.Casting ? Phase.Ready : Phase.Mana, h.Power, 0);
     }

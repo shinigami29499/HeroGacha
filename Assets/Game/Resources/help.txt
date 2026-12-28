@@ -18,13 +18,6 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 - [on:x1, x2:] speed of the game
 ! Turn AUTO off to save an ultimate.
 
-## Lead a hero | stick
-= You can walk one hero yourself.
-- [on:Choose:] tap a face in the row below
-- [on:Walk:] drag in the lower left corner
-- [on:Look around:] drag anywhere else
-! Walk a hero out of danger, or up to an enemy.
-
 ## Team positions | melee
 ^ place:team place:teamback place:column place:card place:positions place:redo
 = You choose the column where each hero starts.
@@ -55,8 +48,8 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 ## Hero cards | heroes
 = One card for each hero, along the lower edge.
 ^ place:face place:barrier
-! Tap a face to lead that hero.
-- [on:White edge:] the hero you lead
+! Tap a face to watch that hero.
+- [on:White edge:] the hero the view follows
 - [on:Numbers:] health, and [mana:mana] in blue
 - [on:Red number:] health below 30%
 - [on:DOWN:] fallen
@@ -112,14 +105,13 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 - [on:Red:] danger, such as lightning
 - [on:Gold:] help for your heroes
 - [on:Outer rim:] exactly as far as it reaches
-! Walk your hero out of a red area.
 
 ## Ultimate banner | storm
 = The eyes of the hero who uses an ultimate.
 - [on:Shows:] the name of the ultimate and of the hero
 
 ## Camera | reach
-= The view follows the hero you lead.
+= The view follows the hero with the white edge.
 - [on:Look around:] drag over a free part of the fight
 - [on:Comes back:] after a moment, a new round, or a tap on a face
 - [on:Closer, further:] two fingers there, apart or together
@@ -178,7 +170,6 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 = An enemy that throws stars from afar.
 - [on:Attacks first:] assassins, then the least health
 - [on:From:] round 2
-! Walk Lin up to it.
 
 ## Enemy knight | knight
 ^ job:Knight
@@ -351,7 +342,6 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 ## Shots | arrow
 = Stars thrown from afar can be stopped too.
 - [on:Counter:] only if the thrower is within reach
-! Walk Lin up to the thrower.
 ### Lin
 - [on:Block or evade:] as against a blow
 - [on:Fire Dome:] sends the star back
@@ -622,9 +612,8 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 = Evening, rain, thunder, snow or night.
 ^ place:weather weather:Evening weather:Rain weather:Thunder weather:Snow weather:Night
 - [on:Changes the fight:] only thunder, the others are looks
-! Walk out of the red circle before the lightning falls.
 ### Thunder
-- [on:Lightning:] near the hero you lead, a red circle warns
+- [on:Lightning:] near the hero the view follows, a red circle warns
 - [on:Hits:] everyone within [n:@bolt m], heroes and enemies
 - [on:Does:] 28% of full health, [down:knock down] and [stun:stun] for [n:@held s]
 - [on:Fire Dome:] takes the hit
