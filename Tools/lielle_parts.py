@@ -270,7 +270,8 @@ def mantle(off, long_, colour, cols, rows):
         for b in range(N - 1): q = (a * N + b, a * N + b + 1, (a + 1) * N + b + 1, (a + 1) * N + b); f += [q, tuple(o + i for i in reversed(q))]
     rim = [b for b in range(N)] + [a * N + N - 1 for a in range(1, R)] + [(R - 1) * N + b for b in range(N - 2, -1, -1)] + [a * N for a in range(R - 2, 0, -1)]; f += [(rim[i], rim[(i + 1) % len(rim)], o + rim[(i + 1) % len(rim)], o + rim[i]) for i in range(len(rim))]
     flat = [u for r in g for u, _ in r]; it = iter([on_mane(U(p), u) for u, p in zip(flat + flat, v_)]); add(v_, f, colour, lambda p: next(it), "HAIR"); P[-len(v_):] = [None] * len(v_)
-mantle(0, 1, "hair", 30 if LOW else 50, 16 if LOW else 26)
+first = len(V); mantle(-.004, .90, "hair", 30 if LOW else 50, 16 if LOW else 26)
+TONE.update({i: .68 - .42 * step(1.60, 1.36, V[i][2]) for i in range(first, len(V)) if i not in TONE})      # in the shade of the strands that lie on it
 mantle(-.027, .95, "deep", 24 if LOW else 36, 12 if LOW else 18)
 def hanging(u):
     f = lambda p: on_mane(U(p), u); f.region = None; return f
@@ -283,6 +284,10 @@ for i, (u, v0, v1, wide, swing, off) in enumerate(((.02, .02, .84, .030, -.9, -.
                                                    (.07, .10, .92, .026, -1.0, .010), (.31, .30, .94, .028, -.8, .012), (.57, .26, .96, .028, .7, .012), (.93, .10, .92, .026, 1.0, .010))):
     p = [fall_(u, v0 + (v1 - v0) * t, off + .012 * math.sin(t * math.pi) ** .6 - (.016 if v0 > .05 else .003) * (1 - step(0, .18, t))) + U(((.022 + .022 * t) * math.sin(t * 8 + i * 1.7) * step(.15, .5, t), .018 * math.sin(t * 11 + i * 2) * t * step(.2, .5, t), 0)) for t in np.r_[np.linspace(0, .2, 5), np.linspace(.2, 1, 9)[1:]]]
     lock(p + curl(p[-1], (swing, .5, 0), .062, .44, 4)[1:], wide, "deep" if i in (3, 5) else "hair", .32, hanging(u), U((0, -.10, 1.05)), taper, 20 if LOW else 32)
+# five full strands over the back, each with its own length, width and wave (design lead, 29 December 2026: "one flat sheet")
+for i, (u, v0, v1, wide, swing, off, beat) in enumerate(((.15, .09, .80, .046, -.8, .020, .3), (.33, .12, .97, .054, -.5, .027, 1.6), (.51, .08, .86, .050, .5, .022, 3.2), (.68, .13, 1.0, .054, .4, .028, 4.4), (.86, .10, .76, .046, .8, .020, 5.9))):
+    p = [fall_(u, v0 + (v1 - v0) * t, off * step(0, .30, t) - .022 * (1 - step(0, .22, t))) + U(((.014 + .034 * t) * math.sin(t * 7.5 + beat) * step(.10, .45, t), .020 * math.sin(t * 9 + beat * 1.7) * t, 0)) for t in np.linspace(0, 1, 11)]
+    lock(p + curl(p[-1], (swing, .5, 0), .070, .46, 4)[1:], wide, "hair", .40, hanging(u), U((0, -.10, 1.05)), lambda u_: min(1, .04 + 2.6 * u_) * (1 - max(0, (u_ - .55) / .45) ** 1.5), 20 if LOW else 32)
 # the wide curls at her sides that spread out, as on the card
 for s in (1, -1):
     u = .02 if s < 0 else .98
@@ -323,8 +328,8 @@ def lily(c, long_, turn_):
         a = turn_ + .5 + math.tau * i / 3; tip = c + (ea * math.cos(a) + eb * math.sin(a)) * long_ * .34 + OUT * long_ * .66
         tube([c + OUT * .004, c.lerp(tip, .5) + OUT * long_ * .14, tip], lambda t: .0020, "gold", HEADW, sides=3); ball(tip, (.0030,) * 3, "gold", HEADW, n=6, m=5)
     WHOLE = False
-lily(LILY + OUT * .012, .066, .3)
-lily(LILY + U((.004, -.014, -.052)) + OUT * .004, .044, 1.1)
+lily(LILY + OUT * .003, .066, .3)
+lily(LILY + U((.004, -.014, -.052)) + OUT * .002, .044, 1.1)
 bow(KNOT, (0, 1, .25), (0, 0, 1), OUT, .058, .022, .012, "blue", HEADW)
 for i in range(2):
     name = f"Ribbon_lily_{i}"; pts = RIBBONS[name][1]; strip(pts, lambda u: .009 + .006 * u, (-1, 0, 0), "blue", there(along(name, pts), None))

@@ -66,7 +66,7 @@ LOCKS = {"Hair_lock_front0": [skull(deg(-16), deg(64), .012), skull(deg(-40), de
          "Hair_lock_front2": [skull(deg(-6), deg(62), .012), skull(deg(38), deg(10), .016)]}
 for s, k in ((1, "L"), (-1, "R")):                      # the long strands stay behind the cheek and come forward only under the chin
     LOCKS[f"Hair_lock_long{k}"] = [skull(s * deg(70), deg(26), .016), Vector((s * .138, -.016, 1.490)), Vector((s * .110, -.066, 1.375)), Vector((s * .092, -.096, 1.262))]
-LILY = skull(deg(-66), deg(32), .024)                   # over her right ear
+LILY = skull(deg(-63), deg(31), .008)                   # over her right ear
 KNOT = LILY + Vector((-.004, .032, -.018))
 RIBBONS = {"Ribbon_lily_0": ("J_Bip_C_Head", [KNOT, KNOT + Vector((-.020, .022, -.085)), KNOT + Vector((-.012, .040, -.180))]),
            "Ribbon_lily_1": ("J_Bip_C_Head", [KNOT, KNOT + Vector((-.004, .050, -.075)), KNOT + Vector((.012, .092, -.150))])}
@@ -145,6 +145,22 @@ def slim():
         for k in keys: k.data[i].co += d
         face.data.vertices[i].co = keys[0].data[i].co
 slim()
+def large_eyes(grow=1.15, nearer=.0030):
+    """Eyes a little larger and closer together (design lead, 29 December 2026, after her face cards). Whites, iris, lids, lashes and the skin round them slide along the curve of the face, in the face and in every expression."""
+    m, back = face.matrix_world, face.matrix_world.inverted(); keys = face.data.shape_keys.key_blocks; at = [m @ k.co for k in keys[0].data]
+    of = lambda part: {i for p in face.data.polygons if part in face.data.materials[p.material_index].name for i in p.vertices}
+    ring_ = [at[i] for i in of("EyeIris")]; ex, ez = float(np.mean([abs(p.x) for p in ring_])), float(np.mean([p.z for p in ring_]))
+    near = [at[i] for i in of("_Face_00_SKIN") if abs(abs(at[i].x) - ex) < .045 and abs(at[i].z - ez) < .040 and at[i].y < -.02]; form = lambda x, z: [1, x * x, z, z * z, x * x * z, x ** 4]
+    fit = np.linalg.lstsq(np.array([form(p.x, p.z - ez) for p in near]), np.array([p.y for p in near]), rcond=None)[0]; deep = lambda x, z: float(np.dot(fit, form(x, z - ez)))
+    def moved(p):
+        dx, dz = abs(p.x) - ex, p.z - ez; t = step(1.75, .85, math.hypot(dx / .030, dz / .026)) * step(.0, -.035, p.y) * step(.004, .016, abs(p.x))
+        if t <= 0: return p
+        x, z = math.copysign(ex + dx * (1 + (grow - 1) * t) - nearer * t, p.x), ez + dz * (1 + (grow - 1) * t); return Vector((x, p.y + deep(x, z) - deep(p.x, p.z), z))
+    for k in keys:
+        for q in k.data: q.co = back @ moved(m @ q.co)
+    for v, q in zip(face.data.vertices, keys[0].data): v.co = q.co
+    print("EYES at %.4f %.4f from %d places of skin" % (ex, ez, len(near)))
+large_eyes()
 parts("lielle_parts.py")
 
 def kept(c, name):
@@ -158,7 +174,18 @@ fight_build()
 exec(compile(open(os.path.join(here, "hero_view.py"), encoding="utf-8").read(), "hero_view.py", "exec"))
 SHADES["CLOTH"] = (.66, .71, .87); SHADES["HAIR"] = (.72, .80, .92)                        # white hair needs a cool shade, in the game too
 def seen(one, low): return skinned(one, frame_of(REST, low))
-both(); smaller_head(); round_chin(); soft_profile()
+both(); smaller_head(); round_chin(); soft_profile(chin_=0)
+def short_chin(up=.0085, back_=.0050):
+    """Her chin ends under the lips and the jaw is a little shorter (design lead, 29 December 2026), in the face and in every expression."""
+    m, inv = face.matrix_world, face.matrix_world.inverted().to_3x3(); keys = face.data.shape_keys.key_blocks; at = [m @ k.co for k in keys[0].data]
+    of = lambda part: {i for p in face.data.polygons if part in face.data.materials[p.material_index].name for i in p.vertices}
+    skin, inside = of("_Face_00_SKIN"), of("FaceMouth"); low = min(at[i].z for i in skin); lips = [at[i].z for i in skin if abs(at[i].x) < .016 and at[i].y < -.06 and any((at[i] - at[j]).length < .0006 for j in inside)]; mouth = min(lips) if lips else low + .036
+    for i in skin:
+        p = at[i]; t = step(mouth - .003, low + .002, p.z) * step(.035, -.02, p.y); d = inv @ Vector((0, back_ * t * step(-.02, -.06, p.y), up * t))
+        for k in keys: k.data[i].co += d
+        face.data.vertices[i].co = keys[0].data[i].co
+    print("CHIN mouth %.4f chin %.4f" % (mouth, low))
+short_chin()
 save(lambda g: np.clip(np.where(g < .5, np.array([.08, .26, .54]) * (.35 + .65 * g / .5), np.array([.08, .26, .54]) + (g - .5) / .5 * np.array([.55, .60, .42])), 0, 1))       # deep water blue
 
 def own_face():

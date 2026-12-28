@@ -302,10 +302,10 @@ def giant(j, who="giant"):
     return s
 
 # ---------------------------------------------------------------- the soldiers: empty suits of old armour that got up when magic woke. One body and armour, three outfits
-STEEL, WOOD, PLUME = STONE, ROOT, MOSS                 # their own palette lies on the same fields: PALETTE
+STEEL, SIGN, PLUME = STONE, ROOT, MOSS                 # their own palette lies on the same fields: PALETTE
 SOLDIERS = ("soldier", "spearman", "captain")
 def soldier(j, who="soldier"):
-    """who: soldier (sword and round shield), spearman, captain (plume, long blade). The shield is blank until the design lead has a sign for it. Every face stays as built, nothing is made finer afterwards."""
+    """who: soldier (sword and round shield), spearman, captain (plume, long blade). The sign on the shield is the design lead's: a lamp ring that has gone out. Every face stays as built, nothing is made finer afterwards."""
     s = Shape(j); tau = math.tau; hd = s.only("C_Head")
     def oval(z, w, d, y=0.0, n=16, keel=0.0, square=.92):
         """A row that starts in front; keel: how far the middle of the front stands out."""
@@ -371,8 +371,13 @@ def soldier(j, who="soldier"):
         bent = lambda q, r: r * (1 - (.075 if q in (4, 11) else .030 if q in (5, 12) else 0) * (r > .2))
         disc = lambda r0, off: [add((mid[0] + r * math.sin(tau * q / N), mid[1], mid[2]), add(mul(out, .098 + off), mul(long, r * math.cos(tau * q / N)))) for q in range(N) for r in (bent(q, r0),)]
         s.loft([disc(.10, .0), disc(.205, -.030), disc(.222, -.022), disc(.224, -.008), disc(.206, .004), disc(.184, .002), disc(.182, -.006), disc(.12, .016), disc(.070, .028), disc(.066, .042), disc(.046, .060), disc(.012, .070)], [DARK, DARK, EDGE, EDGE, EDGE, DARK, CLOTH, CLOTH, DARK, STEEL, EDGE], only)
+        # the sign: one ring round the boss, open for 50 degrees at the upper right in the game (the body is turned round there), thickest opposite the gap; two old cuts across it
+        field = lambda r_: ramp(r_, (.066, .028), (.120, .016), (.182, -.006)); GAP, HALF_ = math.radians(-45), math.radians(25); spot = lambda a, r_, off: add((mid[0] + r_ * math.sin(a), mid[1], mid[2]), add(mul(out, .098 + field(r_) + off), mul(long, r_ * math.cos(a)))); rows = []
+        for i in range(19): g_ = i / 18; a = GAP + HALF_ + (tau - 2 * HALF_) * g_; r_ = .090 + .015 + .030 * math.sin(math.pi * g_) ** 1.2; rows.append([spot(a, .090, -.004), spot(a, .090, .0045), spot(a, (.090 + r_) / 2, .0055), spot(a, r_, .0045), spot(a, r_, -.004)])
+        s.loft(rows, SIGN, only)
+        for a, b in (((GAP + 2.45, .080), (GAP + 2.75, .146)), ((GAP + 4.05, .150), (GAP + 4.22, .084))): s.strip([spot(*a, .006), spot((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, .008), spot(*b, .006)], [.001, .0045, .001], DARK, only, .003, side=(0, math.sin(t), -math.cos(t)))
     if who == "spearman":
-        at, w = carried("R", .30); s.loft([[at(u, r * math.sin(tau * q / 6), r * math.cos(tau * q / 6)) for q in range(6)] for u, r in ((-.52, .010), (-.50, .015), (.70, .014))], [EDGE, WOOD], w)
+        at, w = carried("R", .30); s.loft([[at(u, r * math.sin(tau * q / 6), r * math.cos(tau * q / 6)) for q in range(6)] for u, r in ((-.52, .010), (-.50, .015), (.70, .014))], [EDGE, DARK], w)
         s.loft([[at(u, r * math.sin(tau * q / 8), r * math.cos(tau * q / 8)) for q in range(8)] for u, r in ((.665, .015), (.675, .026), (.70, .026), (.725, .016))], DARK, w)
         s.loft([[at(u, q * r, t_ * .012 * k) for q, t_ in ((1, 0), (.25, 1), (-.25, 1), (-1, 0), (-.25, -1), (.25, -1))] for u, r, k in ((.710, .012, 1), (.760, .046, 1), (.80, .040, 1), (.92, .002, .15))], EDGE, w)
     if who == "captain":
@@ -382,5 +387,5 @@ def soldier(j, who="soldier"):
     s.rough = set(range(len(s.F))); return s
 
 MAKE = dict(fighter=fighter, shield=shield, caster=caster, giant=giant, eldest=lambda j: giant(j, "eldest"), eater=lambda j: giant(j, "eater"), soldier=soldier, spearman=lambda j: soldier(j, "spearman"), captain=lambda j: soldier(j, "captain"))
-PALETTE = {k: ["5f6673", "8b93a1", "3c4250", "4a4163", "28243a", "0b0b12", "d6fff7", "5b4f7c", "3b3d4a"] + ["5f6672"] * 7 for k in SOLDIERS}      # dull cold steel; the violet cloth of the other Unquiet; no gold, nothing warm
+PALETTE = {k: ["5f6673", "8b93a1", "3c4250", "4a4163", "28243a", "0b0b12", "d6fff7", "5b4f7c", "9fb0bc"] + ["5f6672"] * 7 for k in SOLDIERS}      # dull cold steel; the violet cloth of the other Unquiet; no gold, nothing warm
 TALL = dict.fromkeys(SOLDIERS, .86)                    # how large the game shows them: short beside a hero
