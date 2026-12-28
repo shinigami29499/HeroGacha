@@ -34,8 +34,8 @@ public class Celeste
     // ---------------------------------------------------------------- her own body, with the staff
 
     /// <summary>The one switch. Off: she wears Lin's body in her colours (HolyDress) and fights without a staff; nothing of her own model is built into the game. On: her own model with staff, robe and cape (Setup.Healer, Arena.Of).
-    /// On since 1.25.1. Only for looking, in the open editor: Tools/live.sh dress turns it off, Tools/live.sh healer on again.</summary>
-    public static bool OwnBody = true;
+    /// Off: at the size of the fight she still looks as if she sat (Teams/motion.md). Only for looking, in the open editor: Tools/live.sh dress turns it off, Tools/live.sh healer on again.</summary>
+    public static bool OwnBody;
     /// <summary>With the staff: she walks and never runs, leaves earlier, stays further behind the own warriors, shoots also with somebody at her heels, and strikes with the times of her staff.</summary>
     public static bool Staff => OwnBody;
     /// <summary>Metres: so much more room she wants to every enemy, and so far she likes to stand behind the own warriors.</summary>
