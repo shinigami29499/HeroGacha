@@ -314,6 +314,8 @@ One message that starts with READY: branch, commit, what changed, what was check
 
 ## Testing
 
+**Unity stays open** (owner, 28 December 2026: "no just don't close it"). No team quits or restarts the owner's Unity editor, not at the end of a turn and not before a release; this overrides any step that says so. Start it only when it is not running. If a release build has too little memory with it open, say so to the owner and ask; do not close it on your own.
+
 The owner on 27 December 2026: "it is importance for any work to be build and tested live on start up", "each core team should have their own tester [...] if problem can affect other team they they go ask that team", "each test should only test what actually might be affected", "in this case they should book a testing session", and on 28 December: "for testing base on my req, u define what the best flow and apply".
 
 No separate tester session. In each team the member who did not make a thing tests it; a lead with one member or none tests itself.
