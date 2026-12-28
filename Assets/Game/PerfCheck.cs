@@ -47,7 +47,7 @@ public static class PerfCheck
         where = words.Contains("where") && Application.isEditor; Open(); taken = new float[Stats.Length + Own.Length][]; for (int i = 0; i < taken.Length; i++) taken[i] = new float[Room];
         UnityEngine.Events.UnityAction<Scene, LoadSceneMode> seed = (_, _) => UnityEngine.Random.InitState(Seed);
         Time.captureFramerate = Rate; yield return null; Formation.Restore(new int[5]); Tell(log, words);
-        Sway.Proving = words.Contains("sway"); Sway.Apart = Sway.Remembered = 0; Sway.Compared = 0;
+        Sway.Proving = words.Contains("sway"); Sway.Forget();
 
         if (all || words.Contains("fight"))
         {
@@ -72,8 +72,14 @@ public static class PerfCheck
             Tap("heroWarrior"); yield return Still(log, "page of one hero", "hero", words);
             Hud.Open("");
         }
-        if (Sway.Proving) log.WriteLine($"sway, old against new from the same state: largest distance of a drawn end {Sway.Apart * 1000:0.0000} mm, of what a piece remembers {Sway.Remembered * 1000:0.0000} mm, over {Sway.Compared} pieces");
-        Sway.Proving = false; Memory(log);
+        if (Sway.Proving)
+        {
+            log.WriteLine($"sway, old against new from the same state: largest distance of a drawn end {Sway.Apart * 1000:0.0000} mm, of what a piece remembers {Sway.Remembered * 1000:0.0000} mm, over {Sway.Compared} pieces, {Sway.Over} of them more than 1 mm");
+            log.WriteLine($"sway, furthest apart: {Sway.Worst}");
+            log.WriteLine($"sway, the old code against itself, start moved by a millionth of a metre: {Sway.SelfOver} of the same pieces more than 1 mm apart, furthest {Sway.SelfApart * 1000:0.0000} mm");
+            log.WriteLine($"sway, old against new, the first pieces more than 1 mm apart:\n{Sway.Cases()}"); log.WriteLine($"sway, the job's forms against the engine's: {Sway.Forms()}");
+        }
+        Sway.Proving = false; Weather.Free(); Memory(log);
 
         for (int i = 0; i < recorders.Length; i++) if (recorders[i].Valid) recorders[i].Dispose();
         taken = null; Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = rate; Arena.Restart();
@@ -105,7 +111,7 @@ public static class PerfCheck
     /// <summary>After a new start of the scene: the same settings in every run, whatever the player had chosen.</summary>
     static void Begin(HashSet<string> words, int round)
     {
-        Hero.Auto = true; Hero.Plain = false; Fx.Speed = 1; Weather.Set(0); Arena.Jump(round);
+        Hero.Auto = true; Hero.Plain = false; Fx.Speed = 1; Weather.Set(0); Weather.Hold(); Arena.Jump(round);
         var cam = Camera.main; if (!cam) return; var view = cam.GetComponent<UniversalAdditionalCameraData>();
         if (words.Contains("nomsaa")) cam.allowMSAA = false; if (words.Contains("nohdr")) cam.allowHDR = false;
         if (view && words.Contains("nosmaa")) view.antialiasing = AntialiasingMode.None; if (view && words.Contains("nopost")) view.renderPostProcessing = false;

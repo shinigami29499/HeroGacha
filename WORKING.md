@@ -10,12 +10,24 @@ The owner on 27 December 2026: "Since I want ur only job is the divinding task [
 - A wish that fits no team gets a new team: a new lead under the main session, with its area in the table below. Say so to the owner in one line, within "Starting sessions".
 - Keeps [STATE.md](STATE.md) and these rules, commits them (notes only, never game files) and answers the owner from them.
 - Does no other work: no game code, no art, no merge of game code, no Unity window, no tests, no release. However small the job.
+- Sets direction, priorities and the bounds of each team, settles what two teams disagree on, and reviews what the leads report. It does not manage their workers.
+- Retires leads that are no longer needed or too costly to resume ("Leads: how long they live") and tells the owner.
 - Several wishes in one message are several tasks. Drop none.
 - Taste, names and whether to commit are decided without asking. Ask only before spending money, signing in, downloading or installing, deleting for good, messages to people.
 
 ## Teams
 
 Since 27 December 2026 (owner, after the design lead worked well: "re organzied our agent"). The main session gives each wish to one lead; the lead gets it done and reports one READY for the whole wish.
+
+Three levels since 28 December 2026 (owner's order, "Change the agent org chart only"):
+
+```
+Main session (persistent)
+  Team leads (persistent, one for each real area, as few as possible)
+    Workers (temporary subagents, one task each)
+```
+
+Questions go up one level at a time: worker, lead, main session, owner. The owner is asked only about things that cannot be undone, a change of scope, or an unclear need of the game.
 
 | Lead | Area | Usual workers |
 | --- | --- | --- |
@@ -26,17 +38,32 @@ Since 27 December 2026 (owner, after the design lead worked well: "re organzied 
 
 A lead:
 - **Takes the responsibility** (owner: "team lead need to take more responsible. don't ask my perms for obvious stuff anymore. like no need to ask me to create a member for their task"). Anything obvious or easy to undo is decided and done: members, splitting, order of work, file and name choices, tests, joining, releases. Only these go to the owner: money, signing in, downloading or installing, deleting for good, messages to people, and taste that needs a look.
-- **The lead hands the work out** (owner: "some team leader is doing too much without assignig task to their member"). A lead plans, reviews, joins and reports; it writes no code and makes no art while it can have members. A team with code or art work keeps up to two standing workers and gives them task after task by message, each with its own log. It never asks the owner whether to open a member (the owner's standing yes, within "Starting sessions"): it starts the worker session directly; where the app would show a card or refuse, it does not wait but runs the member as a background agent in its own worktree, with the same brief and log.
-- Splits the wish, starts one worker for each task that stands alone (limits: "Starting sessions"), answers its questions, reads its diff, joins its branch into the lead's own branch, compiles outside Unity, and reports READY to the main session: one branch, one commit. It writes no code or art itself, except to solve conflicts.
+- **Writes the core and hard code itself** (art lead: the hard art), and hands out only what is worth it: a task that stands alone, is clearly defined and repays the context, coordination and review it costs (owner, 28 December 2026; replaces "the lead writes no code" of 27 December).
+- **A worker is a temporary subagent** of the lead, started for one task, gone after it: never a session of its own. The lead starts it with the Agent tool in its own worktree (`isolation: "worktree"`), with the model and effort of "Agent budget". It never asks the owner whether to (the owner's standing yes).
+- **Each brief states** the goal, the context needed, the files it may change, the name of its log and what "done" means. No two workers write the same file.
+- **A worker returns** the files it changed, the real test results and what blocks it. It does not speak to the owner and starts no agents. The lead checks all of it before taking it over.
+- Owns the quality of the team: reads every diff, joins the workers' branches into its own, compiles outside Unity, and reports READY to the main session: one branch, one commit.
 - Settles files and names with the other leads directly. A wish that touches two teams has one lead in charge; the main session says who.
-- Starts its workers itself, so that they stand under it in the list. The app cannot move a session under another one: a session that stands in the wrong place hands its work over and is closed, and the right lead starts a new one when there is work.
-- Starts a worker only when there is work, and gives a new job to a worker it still has before starting another. Models, effort and numbers: "Agent budget".
-- A standing worker stays for the next task. It is closed when its team has no more work for it or its history has grown long: idle, nothing uncommitted, no unanswered message of the owner, no program running from its folder. Archive, never delete. Leads stay until the owner says otherwise.
+- Stands under the main session in the list. The app cannot move a session under another one: a lead that stands in the wrong place hands its work over and is retired.
+- A worker ends with its task. The next task gets a new worker.
 - Asks the owner about taste only when there is something to look at. Otherwise it takes the most likely reading and names it in READY.
 
 Children decide open points themselves and go on ("predict and go"). The owner on 28 December 2026: "not ask for obvious and to do when confident that it suit my style best, for now I dont want to baby sit too much". So: confident means do it and name the decision in READY; unsure means take what is nearest to their words, easy to change. Still asked, once and with a recommendation, while other work goes on: money, signing in, downloads and installs, deleting for good, messages to people, a new class, and what they said they want to see first. They may look things up on the web with Claude in Chrome.
 
-Only the release lead merges game code into `main` and pushes. The Unity window is used in turns ("Testing"). Everything under "Child sessions" counts for leads and workers alike; where it says "main session" for reports, a worker reports to its lead.
+Only the release lead merges game code into `main` and pushes. The Unity window is used in turns ("Testing"). Everything under "Workers and their files" counts for leads and workers alike; where it says "main session" for reports, a worker reports to its lead.
+
+### Leads: how long they live
+
+- A lead is a long-lived child session: started once, resumed for later tasks. A fitting lead is reused before a new one is made.
+- Do not ping, poll or ask an idle lead for its state.
+- The main session looks over the leads at each milestone (a version out, or a lead's READY taken) and before starting a new one. A lead is retired when one of these holds:
+  - a. It has had no task for one active working day (a day with agent work on the project) and none is planned.
+  - b. Its area is finished or fits inside another lead's.
+  - c. Resuming it costs more than starting fresh from a short handoff: at a milestone its history is over about 150k tokens (input, cache read and cache write of its last reply, in its transcript under `~/.claude/projects/`). The number is an estimate; a fresh lead starts near 50k.
+- Never retire a lead with unfinished or unchecked work: finish it or give it to another first.
+- To retire: the lead writes a short handoff into its team note (decisions, conventions, open points, key files), the reason is written down there, and the session is not used again. Its history is not deleted.
+- For c, a fresh lead starts from the handoff. For a and b, a new lead is made only when real work needs one.
+- The main session may retire a lead without asking the owner, and says afterwards that it did.
 
 ## One process for every tool
 
@@ -53,24 +80,24 @@ These limits come before every other rule about sessions.
 1. **Picking up starts at most one session.** "continue" or a new account means: read the notes, then give the first open step to its lead (work not tested: its team's lead; tested but not shipped: the release lead).
 2. **Start one only when the next step needs it:** product code or art that no open session can do. One at a time. The next one only when the next step needs it too.
 3. **Look first.** A session that is open, or archived and fit to reopen, gets the job by message. There is never a second lead for one area.
-4. **Always under the one who starts it.** The main session is the only top-level session: leads stand under it, workers under their lead. A tool that cannot do that starts none and does the roles itself, one after another.
-5. **Never more than:** one lead for each area, two workers in a team, and ten sessions open besides the main one (four leads, two workers each for design, fight and interface). More needs the owner's yes.
+4. **Always under the one who starts it.** The main session is the only top-level session: leads stand under it, and workers are subagents inside their lead. A tool that cannot do that starts none and does the roles itself, one after another.
+5. **Never more than:** one lead for each area, and two workers of a team at work at once. More needs the owner's yes.
 6. **Say it** in one line before starting: which session, for what.
-7. **Close what is finished** ("Closing a child") at once after its work is joined, and look through the list again when picking up and before starting another.
+7. **Close what is finished** ("Closing a worker") at once after its work is joined, and look through the list again when picking up and before starting another.
 
 ### In Orca
 
-Orca can show the hierarchy (28 December 2026: the owner asked for it there, "build a heirachy like in project instruction"). A session's place in the list comes from its workspace, so every lead and worker gets one made by Orca, under the one who starts it:
+Orca can show the hierarchy (28 December 2026: the owner asked for it there, "build a heirachy like in project instruction"). A session's place in the list comes from its workspace, so every lead gets one made by Orca, under the main session. Workers are subagents and do not appear in the list:
 
 ```
 "$ORCA_CLI_COMMAND" worktree create --name "<name>" --parent-worktree active --branch <branch> --base-branch <branch to start from> --agent claude --model <id> --effort <level> --prompt '<read the brief at this path>' --json
 ```
 
-- Workspaces under `.claude/worktrees/` stay hidden in Orca's list. Do not start a lead or worker there.
-- Names: `Orca · HG <team> lead`, `Orca · HG <team> · <task>`. Every Orca session and workspace name starts with `Orca · ` (owner, 28 December 2026: "rename add prefix orca so i dont get misstaken with offline claude session"): the chat is renamed right after the start with `chat rename --session orca_session_id:<id> --name 'Orca · ...'`. Branches: `claude/<team>-lead`, `claude/<task>`. Put a longer brief into a file and name its path.
+- Workspaces under `.claude/worktrees/` stay hidden in Orca's list. Do not start a lead there.
+- Names: `Orca · HG <team> lead`. Every Orca session and workspace name starts with `Orca · ` (owner, 28 December 2026: "rename add prefix orca so i dont get misstaken with offline claude session"): the chat is renamed right after the start with `chat rename --session orca_session_id:<id> --name 'Orca · ...'`. Branches: `claude/<team>-lead`, and `claude/<task>` for a worker. Put a longer brief into a file and name its path.
 - Reports and questions go by Orca mail, never typed into another session: `orchestration send --to orca_session_id:<id> --type merge_ready|question|status --subject '...' --body-file <file>`. A `status` wakes nobody: READY is `merge_ready`, BLOCKED and everything that needs an answer is `question`, work passed on is `handoff`.
 - Keep the card true: `worktree set --worktree active --comment '<status>'`.
-- Close: after the checks of "Closing a child", `worktree set --workspace-status completed`. `worktree rm` deletes the folder: only for a workspace you started, everything joined, nothing unsaved, never with `--force`.
+- Close: after the checks of "Closing a worker", `worktree set --workspace-status completed`. `worktree rm` deletes the folder: only for a workspace you started, everything joined, nothing unsaved, never with `--force`.
 
 ## Agent budget
 
@@ -103,7 +130,7 @@ For a new task ask four things: what does a mistake cost, would a check catch it
 - Strong is the most a lead may get, and only the main session gives it. A lead that fails twice at the same problem gets it for that job and goes back afterwards. Workers never get it.
 - Nothing above high effort, and no mode that starts its own helpers.
 - A long history costs more with every turn: when the notes are true, a fresh session is cheaper. Keep a session on one model for its whole task.
-- At most two workers of a team at work at once, and a worker only when there is work. No worker for a job of a few minutes that an open one can do.
+- At most two workers of a team at work at once, and a worker only when there is work. A job of a few minutes the lead does itself.
 - A tool that cannot choose a model for each session, or cannot start sessions, does the roles itself one after another, with the same notes and tests.
 - One heavy job on this PC at a time (see "The computer").
 - A plan limit is no reason to wait or to do less. It can stop everything at any moment, so the notes must always be true.
@@ -184,18 +211,18 @@ For a new account or a new session. One request such as "continue" is enough; as
 6. Work that was not tested live goes to its own team's tester first ("Testing").
 7. Write the new session ids into STATE.md and tell the owner in a few lines where things stand.
 
-## Child sessions
+## Workers and their files
 
-- One per task or area, in its own worktree and branch. No two children own the same file. If two tasks need the same file, they go one after the other.
-- Only the release lead changes `Assets/Scenes/`, prefabs, `Assets/Stage/Arena.asset` (built by `Setup.cs`), `ProjectSettings/`, `Packages/`, `START.md`, `ASSETS.md`. A child sends the text for the notes in its report.
-- A child has the Unity window only during its team's turn ("Testing"). Outside it, it says plainly what was not compiled or played. Never open a second Unity window.
+- One worker per task, in its own worktree and branch. No two own the same file. If two tasks need the same file, they go one after the other.
+- Only the release lead changes `Assets/Scenes/`, prefabs, `Assets/Stage/Arena.asset` (built by `Setup.cs`), `ProjectSettings/`, `Packages/`, `START.md`, `ASSETS.md`. A worker sends the text for the notes in its report.
+- A worker has the Unity window only during its team's turn ("Testing"). Outside it, it says plainly what was not compiled or played. Never open a second Unity window.
 - A fresh worktree does not hold what Git ignores, such as `Library`, `Assets/Guest` and `Assets/Moves`. Read those in the main folder, change nothing there, commit none of it, and make no junctions.
 - `.meta` files are committed together with their files.
-- A child commits on its own branch. It never merges into `main` and never pushes.
+- A worker commits on its own branch. It never merges into `main` and never pushes.
 
 ### The designer
 
-One standing session leads all art: "Hero Gacha · Design team lead" (owner, 27 December 2026: "This one leads"). It takes art orders from the main session, starts one child for each character and kind of art, reviews their work and reports READY. It paints nothing itself. Its children work in the owner's Google Flow project of that hero or paint on this PC. Other children may use placeholder art; the redesign goes to the lead through the main session. The design team owns `Assets/Art/` and writes no code: another child puts the pictures into the interface. Credits: only when really needed, less than 200 in total, and at least 50 stay with the owner. The lead is not archived after a task, only when the owner says so.
+One standing session leads all art: "Hero Gacha · Design team lead" (owner, 27 December 2026: "This one leads"). It takes art orders from the main session, does the hard art itself, hands a separate task for one character or kind of art to a temporary worker, reviews the work and reports READY. The art is made in the owner's Google Flow project of that hero or on this PC. Other workers may use placeholder art; the redesign goes to the design lead through the main session. The design team owns `Assets/Art/` and writes no code: the interface team puts the pictures into the interface. Credits: only when really needed, less than 200 in total, and at least 50 stay with the owner.
 
 ### Brief
 
@@ -263,9 +290,9 @@ This is the release lead's work.
 
 Nothing counts as done, is pushed as game code or goes into an APK before it ran live. "Compiles outside Unity" is not a test. "Passed" everywhere here means rule 6 of "Testing": minor bugs ship and go back to their team.
 
-## Closing a child
+## Closing a worker
 
-As soon as its work is joined into its lead's branch or `main`, without asking. Check first: idle, no unanswered message of the owner in it, no uncommitted or ignored files that are needed, every commit in the other branch, no program running from its folder. Then archive it: it leaves the list and can still be reopened. Deleting for good only when the owner says so for that session.
+A subagent ends by itself. Its worktree and branch are removed only after its work is joined, and only when nothing uncommitted or ignored in it is still needed and no program runs from it. An older worker that is a session of its own is archived after the same checks: it leaves the list and can still be reopened. Deleting for good only when the owner says so.
 
 ## The computer
 

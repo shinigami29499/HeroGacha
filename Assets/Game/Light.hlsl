@@ -8,12 +8,14 @@ float4 _Sun;                  // way to the sun or the moon
 float4 _SunTone, _SkyTone;    // light that comes straight from it; light of the sky, which also reaches the shade
 float4 _Cloud;                // xy: how far the clouds have drifted, z: how much of the sky they cover, w: how soft their edges are
 float4 _Strike;               // place where lightning came down, w: its light
+float _Since;                 // only for checks: the moment the clock of the weather starts at (Weather.Hold); 0 in the game
+#define SKY_CLOCK (_Time.y - _Since)
 static const float3 Lamps[6] = { float3(-4.6, 1.3, 5.2), float3(3.4, 1.3, 5.2), float3(-7.6, 1.2, 4.7), float3(8.1, 1.2, 4.7), float3(-24.6, 1.3, 5.2), float3(23.4, 1.3, 5.2) };          // fire bowls and lanterns, see Stage.cs
 
 // Warm light of bowls, lanterns and burning figures. n: which way the surface looks.
 half3 Pools(float3 w, float3 n)
 {
-    float lamps = 0, fires = 0, t = _Time.y;
+    float lamps = 0, fires = 0, t = SKY_CLOCK;
     for (int i = 0; i < 6; i++)
     {
         float3 d = Lamps[i] - w; float far = dot(d, d); lamps += exp(-far * .13) * (.35 + .65 * saturate(dot(n, d) * rsqrt(far + .01) * .5 + .5)) * (.93 + .07 * sin(t * (2.1 + i * .37) + i * 2));
@@ -29,7 +31,7 @@ float Open(float3 w)
     return smoothstep(_Cloud.z - _Cloud.w, _Cloud.z + _Cloud.w, n);
 }
 // Leaves of the trees around the court break the light into spots.
-float Leaves(float3 w) { float t = _Time.y; return lerp(.72, 1.06, smoothstep(.34, .58, Noise(w.xz * 1.15 + float2(sin(t * .55) * .22, t * .03)))); }
+float Leaves(float3 w) { float t = SKY_CLOCK; return lerp(.72, 1.06, smoothstep(.34, .58, Noise(w.xz * 1.15 + float2(sin(t * .55) * .22, t * .03)))); }
 
 // All light from above on a surface that looks to n.
 half3 Above(float3 w, float3 n) { return _SkyTone.rgb * (.80 + .20 * n.y) + _SunTone.rgb * (Open(w) * Leaves(w) * saturate(dot(n, _Sun.xyz) * 1.35)) + half3(.18, .22, .42) * _Air.w; }
