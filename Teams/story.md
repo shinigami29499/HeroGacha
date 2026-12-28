@@ -10,7 +10,7 @@ The owner: "plz keep track of story as this is most importance think of the game
 - [x] Story mode planned (`Design/story/STORYMODE.md`), chapter titles and lines written (below).
 - [x] Open points for the owner listed; since answered by us for now (below).
 - [x] New order, passed on by the coordinator: "make my game 1000 more better", open questions decided by us until the owner says otherwise. All our answers and additions: `Design/story/OURS.md`.
-- [x] Scenes before and after the fight for all eight chapters: `Assets/Game/Resources/scenes.txt`. What happens in each: `Design/story/STORYMODE.md`.
+- [x] Scenes before and after the fight for all eight chapters: `Assets/Game/Resources/scenes.txt`. What happens in each, and how a scene plays: `Design/story/STORYMODE.md`. The coordinator accepted chapters 1 to 3 as they stand; 4, 7 and 8 were reworked on its word (a named giant at 4 and 8, Lielle's betrayal left as a choice, an open and hopeful end).
 - [x] Lines in the fight, two for each hero and moment: `Assets/Game/Resources/voices.txt`.
 - [x] Lielle's skill names agreed with the UI writer (`2faac0cc`): Like Water, Silent Current, Broken Trust, Parting Smile, Gathering Tide.
 - [ ] See the scenes on the screen once the interface lead has built them. The two files have no `.meta` yet; Unity writes them.
