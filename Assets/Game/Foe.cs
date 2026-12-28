@@ -20,7 +20,7 @@ public partial class Foe : Ranked
     static readonly Strike Throw = new() { name = "hit3", windup = .6f, hold = .12f, recover = .6f, damage = 0, stay = true, art = Art.Wave };
     static readonly Strike Star = new() { shot = true, damage = 6.4f, freeze = .1f, push = 3.6f }, Returned = new() { name = "star sent back", damage = 18, freeze = .16f, push = 5.5f, heavy = true, weight = 1 };
     float shoot = 4; static float quiet;              // seconds until the next throw; no two at once
-    int blow = -1; float guard, tired;                // next blow; seconds the arms stay up; seconds until the next block
+    int blow = -1; float guard;                       // next blow; seconds the arms stay up
     public static int Guards;                         // for the checks
 
     protected override Color Tone => new(.05f, .75f, .68f);
@@ -75,13 +75,13 @@ public partial class Foe : Ranked
         if (!Alive) { Left--; if (Left == 0 && Arena.Coming == 0) Fx.Slow(.3f, .45f); }       // the last one falls in slow motion
     }
 
-    /// <summary>Now and then one gets the arms up against a light blow, and strikes back at once. Heavy blows and fire go through.</summary>
+    /// <summary>Warriors and knights have a default block, with the chance of their class (Stats); plain enemies count as warriors, nobody else has one (owner, 28 December 2026). Against light blows only: heavy ones and fire go through. Then it strikes back at once.</summary>
     protected override bool Parry(Fighter by, Strike s, Vector3 point)
     {
         if (Giant || Dummy && Playground.Still) return false;
         if (guard > 0 && !s.heavy) { }
-        else if (s.heavy || s.weight > 0 || Stunned || move != null || tired > 0 || !Has("block") || Random.value > .4f) return false;
-        guard = .34f; tired = 4; wait = .1f; Guards++; Texts.Say(this, Texts.Block, Texts.Event);
+        else if (s.heavy || s.weight > 0 || Stunned || move != null || !Has("block") || Random.value >= Stats.Of(job).block) return false;
+        guard = .34f; wait = .1f; Guards++; Texts.Say(this, Texts.Block, Texts.Event);
         Face(by.transform.position - transform.position);
         var away = -Aim;
         Shove(away * 3, .06f); Fx.Block(point, away, false); Fx.Dust(transform.position, away, 4); FollowCam.Kick(.03f);
@@ -131,7 +131,7 @@ public partial class Foe : Ranked
     void Update()
     {
         shoot -= Time.deltaTime; Grapple();
-        guard -= Time.deltaTime; tired -= Time.deltaTime;
+        guard -= Time.deltaTime;
         if (!Alive) 
         {
             Tick(Vector3.zero);                       // the fallen still fly, bounce and slide
