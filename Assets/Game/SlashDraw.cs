@@ -23,7 +23,7 @@ public class SlashDraw : MonoBehaviour
     {
         if (f is not Hero h || h.Blank) return false; bool water = h.job == Job.Assassin; if (!water && !(h.job == Job.Warrior && foot && s.basic)) return false;
         if (!water && h.Flare <= .02f || !Ready()) return false;          // bare feet: no fire
-        if (!water) Wind.Release(f); Slashes.Blow(water ? Slashes.Look.Water : Slashes.Look.Fire, f, from, limb.position, limb.parent ? limb.parent.position : from, roll, s.heavy, water ? 1 : h.Flare); return true;
+        if (!water) { Wind.Release(f); if (f.TryGetComponent<Flames>(out var fire)) fire.Hush(); } Slashes.Blow(water ? Slashes.Look.Water : Slashes.Look.Fire, f, from, limb.position, limb.parent ? limb.parent.position : from, roll, s.heavy, water ? 1 : h.Flare); return true;
     }
 
     void LateUpdate()

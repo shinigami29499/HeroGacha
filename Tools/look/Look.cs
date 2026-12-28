@@ -8,7 +8,7 @@ public static class FollowCam{public static float Closeup=>0;public static Quate
 public static class Areas{public static bool Ready=true;}
 public static class Crater{public static Vector3 Shift(Vector3 a)=>Vector3.zero;}
 public static class Forge{public static Mesh Head()=>new Mesh();}
-public static class Fx{public static void Track(Vector3 a,float b,Color c,Vector3 back=default){}public static void Tongue(Mesh m,float h,float o,Color c){}public static bool Paused;public static void Indraw(Vector3 a,float b,float c){}}
+public static class Fx{public static void Track(Vector3 a,float b,Color c,Vector3 back=default)=>Footfire.Drop(a,back,b);public static void Tongue(Mesh m,float h,float o,Color c){}public static bool Paused;public static void Indraw(Vector3 a,float b,float c){}}
 public static class Resources{public static T Load<T>(string s) where T:class=>null;}
 public class Texture2D:UnityEngine.Object{}
 public static class More{public static void SetTexture(this Material m,string s,Texture2D t){}}
@@ -84,6 +84,11 @@ public static class Look
         if(bad>0)Console.WriteLine($"WRONG: {bad} values are no numbers");
     }
     // The swings and thrusts of Slashes.cs. water: Lielle's thrust, slash, thrust one after the other, left in the borrowed fire she has now; fire: Lin's low kick and side kick, left with the threads she has now.
+    // The swings and thrusts of this picture, for Slash.shader.
+    static void Lash(BinaryWriter w,float dt)
+    {
+        int m=Slashes.Step(dt,FollowCam.Near);w.Write(Slashes.Count);w.Write(m);for(int v=0;v<Slashes.Count;v++){var p=Slashes.Points[v];foreach(var x in new[]{p.at.x,p.at.y,p.at.z,p.a.x,p.a.y,p.a.z,p.a.w,p.b.x,p.b.y,p.b.z,p.b.w,0,0}){if(float.IsNaN(x)||float.IsInfinity(x))bad++;w.Write(x);}}for(int v=0;v<m;v++)w.Write(Slashes.Order[v]);
+    }
     static void Slash(string file,bool water)
     {
         const int fps=60,each=30;int count=water?3:2;using var w=new BinaryWriter(File.Create(file));w.Write(count*each);w.Write(fps);typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Skin());UnityEngine.Random.R=new System.Random(5);
@@ -97,7 +102,7 @@ public static class Look
                 Time.frameCount++;Time.deltaTime=1f/fps;Time.time+=1f/fps;
                 if(i==3){Slashes.Blow(water?Slashes.Look.Water:Slashes.Look.Fire,who,from,tip,joint,straight?null:roll,heavy,1);if(!water)Swing.Begin(who,from,tip,joint,straight?null:roll,heavy?2:1,1);}
                 if(water){if(i>=3)was.Lay((i-3)/(float)fps,true);Dump(w,typeof(Blaze),false);}else{Swing.Step(1f/fps);Sort();Dump(w,typeof(Threads),true);}
-                int m=Slashes.Step(1f/fps,FollowCam.Near);w.Write(Slashes.Count);w.Write(m);for(int v=0;v<Slashes.Count;v++){var p=Slashes.Points[v];foreach(var x in new[]{p.at.x,p.at.y,p.at.z,p.a.x,p.a.y,p.a.z,p.a.w,p.b.x,p.b.y,p.b.z,p.b.w,0,0}){if(float.IsNaN(x)||float.IsInfinity(x))bad++;w.Write(x);}}for(int v=0;v<m;v++)w.Write(Slashes.Order[v]);
+                Lash(w,1f/fps);
             }
         }
         if(bad>0)Console.WriteLine($"WRONG: {bad} values are no numbers");
@@ -106,7 +111,7 @@ public static class Look
     {
         if(a[1]=="slash"){Slash(a[0],a.Length<3||a[2]!="fire");return;}
         if(a[1] is "beam" or "call"){Beam(a[0],a[1]=="call");return;}if(a[1]=="halo"){Halo(a[0]);return;}if(a[1]=="hits"){Marks_(a[0]);return;}if(a[1] is "sanct" or "vow" or "shot" or "pulse"){Light(a[0],a[1]);return;}
-        if(a[1]=="kick"){Film(a);return;}if(a[1]=="burn"){Burns(a);return;}if(a[1]=="steps"){Steps_(a);return;}if(a[1] is "fan" or "fist"){Punches(a);return;}if(a[1]=="slam"){Slams_(a);return;}if(a[1]=="dome"){Domes(a);return;}if(a[1]=="dragon"){Drakes(a);return;}
+        if(a[1]=="kick"){Film(a);return;}if(a[1]=="lin"){Runs(a);return;}if(a[1]=="burn"){Burns(a);return;}if(a[1]=="steps"){Steps_(a);return;}if(a[1] is "fan" or "fist"){Punches(a);return;}if(a[1]=="slam"){Slams_(a);return;}if(a[1]=="dome"){Domes(a);return;}if(a[1]=="dragon"){Drakes(a);return;}
         // The blows of Lin, one after another: as before on the left (Fx.Arc, Fx.Lance), as now on the right (Swing.cs). The places of chest, hips, fist and foot are read off her key poses, about.
         bool west=a.Length>2&&a[2]=="west";float fire=a.Length>3?float.Parse(a[3],System.Globalization.CultureInfo.InvariantCulture):1;const int fps=30;using var w=new BinaryWriter(File.Create(a[0]));int each=Each,count=a[1]=="all"?Blows.Length:1;w.Write(count*each);w.Write(fps);
         typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Skin());UnityEngine.Random.R=new System.Random(5);
@@ -209,6 +214,32 @@ public static class Look
         File.WriteAllText(a[0]+".json",json.Append(']').ToString());Console.WriteLine($"kick: most corner points of threads in one picture {most}");
         if(bad>0)Console.WriteLine($"WRONG: {bad} values are no numbers");
     }
+    // Lin runs in from the left, stops, kicks and strikes with her fist: the fire of her hands, feet and steps with so many stacks (1 to 12).
+    static void Runs(string[] a)
+    {
+        const int fps=30,frames=96;Time.captureFramerate=fps;float lit=(a.Length>2?int.Parse(a[2]):12)/12f;
+        using var w=new BinaryWriter(File.Create(a[0]));w.Write(frames);w.Write(fps);Live();Slashes.Clear();UnityEngine.Random.R=new System.Random(5);
+        var go=new GameObject("Lin");var body=go.AddComponent<Animator>();var who=go.AddComponent<Hero>();who.Right=true;go.transform.rotation=Quaternion.LookRotation(Vector3.right);Transform B(HumanBodyBones b)=>body.GetBoneTransform(b);
+        const float speed=3.2f,stop=1.05f,begin=1.35f,hit=1.62f,jab=2.15f,lands=2.32f;float X(float t)=>-2.35f+speed*Mathf.Min(t,stop);go.transform.position=new Vector3(X(0),0,0);B(HumanBodyBones.Hips);var flames=go.AddComponent<Flames>();flames.Wake(body);flames.Ruled=true;flames.Lit=lit;
+        static Vector3 Way((float t,Vector3 at)[] k,float t){int i=0;while(i<k.Length-1&&k[i+1].t<t)i++;if(i==k.Length-1)return k[i].at;float u=Mathf.SmoothStep(0,1,(t-k[i].t)/(k[i+1].t-k[i].t));return Vector3.Lerp(k[i].at,k[i+1].at,u);}
+        static Vector3 M(float x,float y,float z=0)=>new(x,y,z);var json=new System.Text.StringBuilder("[");int most=0;
+        var kick=new[]{(0f,M(-.20f,.07f,.08f)),(begin,M(-.20f,.07f,.08f)),(begin+.13f,M(-.14f,.42f,-.28f)),(hit,M(.54f,.68f,-.02f)),(hit+.18f,M(.52f,.66f,-.02f)),(hit+.42f,M(-.20f,.07f,.08f))};
+        var fist=new[]{(0f,M(.20f,.93f,-.08f)),(jab,M(.20f,.93f,-.08f)),(jab+.08f,M(.05f,.88f,-.10f)),(lands,M(.55f,.90f,-.02f)),(lands+.12f,M(.55f,.90f,-.02f)),(lands+.34f,M(.20f,.93f,-.08f))};
+        for(int i=0;i<frames;i++)
+        {
+            float t=i/(float)fps,dt=1f/fps,run=1-Mathf.SmoothStep(0,1,(t-stop+.05f)/.16f),lean=Mathf.SmoothStep(0,1,(t-begin)/(hit-begin))*(1-Mathf.SmoothStep(0,1,(t-hit-.2f)/.26f)),q=t*17;Time.frameCount++;Time.deltaTime=dt;Time.time+=dt;var at=new Vector3(X(t),0,0);go.transform.position=at;
+            Vector3 Leg(float p)=>M(.34f*Mathf.Cos(p),.09f+.26f*Mathf.Max(0,-Mathf.Sin(p)),0);Vector3 Arm(float p,float z)=>M(.10f+.26f*Mathf.Cos(p),.74f+.10f*Mathf.Cos(p),z);
+            Vector3 hips=at+M(0,.55f),chest=at+M(.02f+.12f*run-.16f*lean,.80f-.04f*lean),head=at+M(.05f+.18f*run-.30f*lean,.98f-.03f*run-.08f*lean),foot=at+Vector3.Lerp(Way(kick,t),Leg(q)+M(0,0,.07f),run),stand=at+Vector3.Lerp(M(.14f,.07f,-.06f),Leg(q+Mathf.PI)+M(0,0,-.07f),run),front=at+Vector3.Lerp(Way(fist,t),Arm(q,-.17f),run),back=at+Vector3.Lerp(M(.13f-.20f*lean,.95f-.07f*lean,.12f),Arm(q+Mathf.PI,.17f),run);
+            Vector3 Joint(Vector3 root,Vector3 end,Vector3 out_,float low){var mid=(root+end)*.5f+out_;return end+(mid-end).normalized*low;}
+            var knee=Joint(hips,foot,M(.12f,.06f,-.06f),.252f);var knee2=Joint(hips,stand,M(.12f,0,0),.252f);var elbow=Joint(chest,front,M(-.10f*run,-.12f,-.06f),.171f);var elbow2=Joint(chest,back,M(-.10f*run,-.12f,.06f),.171f);
+            void Put(HumanBodyBones b,Vector3 p)=>B(b).position=p;Put(HumanBodyBones.Head,head-Vector3.up*.08f);Put(HumanBodyBones.RightLowerLeg,knee);Put(HumanBodyBones.RightFoot,foot);Put(HumanBodyBones.LeftLowerLeg,knee2);Put(HumanBodyBones.LeftFoot,stand);Put(HumanBodyBones.LeftLowerArm,elbow);Put(HumanBodyBones.LeftHand,front);Put(HumanBodyBones.RightLowerArm,elbow2);Put(HumanBodyBones.RightHand,back);
+            Transform striking=t>=begin&&t<hit+.22f?B(HumanBodyBones.RightFoot):t>=jab&&t<lands+.22f?B(HumanBodyBones.LeftHand):null;
+            flames.Show(striking,.30f,.26f,run>.5f,Color.red);Footfire.Step();most=Math.Max(most,Get<List<Vector3>>(typeof(Pyre),"fv").Count);if(t>=hit&&t<hit+dt){Slashes.Blow(Slashes.Look.Fire,who,hips,foot,knee,62,false,lit);flames.Hush();}Lash(w,dt);Flare(w,dt);
+            var seg=new List<(Vector3 a,Vector3 b,float r)>{(head,head,.15f),(hips,chest,.11f),(chest,elbow,.050f),(elbow,front,.045f),(chest,elbow2,.050f),(elbow2,back,.045f),(hips,knee,.075f),(knee,foot,.062f),(hips,knee2,.075f),(knee2,stand,.062f)};
+            json.Append(i>0?",[":"[").Append(string.Join(",",seg.Select(x=>FormattableString.Invariant($"[{x.a.x:0.###},{x.a.y:0.###},{x.a.z:0.###},{x.b.x:0.###},{x.b.y:0.###},{x.b.z:0.###},{x.r:0.###}]")))).Append(']');
+        }
+        File.WriteAllText(a[0]+".json",json.Append(']').ToString());Console.WriteLine($"lin: most corner points of fire in one picture {most}");if(bad>0)Console.WriteLine($"WRONG: {bad} values are no numbers");
+    }
     // Four enemies that burn: stacks alone, level 1, 3 and 6, from left to right, as stand-ins that sway. Only the new fire: the drops of Fx.Ablaze are drawn with a shader this harness does not have.
     // Two stand-ins run, one across the picture and one slantwise towards us, and leave their prints. "side": seen level from the side.
     static void Steps_(string[] a)
@@ -273,7 +304,7 @@ public static class Look
     // Her dome that breaks: flames on its edge (the plates are a mesh and are not drawn), then the tongues that fly and the ring that runs out to the reach of the rule (a second ring of dim points at 1.4 m is not drawn).
     static void Domes(string[] a)
     {
-        const int fps=30,frames=36;Time.captureFramerate=fps;if(a.Length>2&&a[2]=="side")FollowCam.View=Quaternion.identity;
+        const int fps=30,frames=132;const float breaks=1.6f;Time.captureFramerate=fps;if(a.Length>2&&a[2]=="side")FollowCam.View=Quaternion.identity;
         using var w=new BinaryWriter(File.Create(a[0]));w.Write(frames);w.Write(fps);Live();Skin();typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Held);
         var json=new System.Text.StringBuilder("[");var most=0;const float fit=.8f,wideBall=1.2f,high=.45f,mark=1.1f,reach=1.4f;
         for(int i=0;i<frames;i++)
@@ -281,10 +312,10 @@ public static class Look
             float t=i/(float)fps,dt=1f/fps;Time.frameCount++;Time.deltaTime=dt;Time.time+=dt;var seg=new List<(Vector3 a,Vector3 b,float r)>();
             for(int n=0;n<3;n++){float q=n*2.1f+.4f;var at=new Vector3(Mathf.Cos(q)*1.25f,0,Mathf.Sin(q));Vector3 M(float y,float u=0)=>at+Vector3.right*u+Vector3.up*y;seg.AddRange(new[]{(M(1.02f),M(1.02f),.14f),(M(.55f),M(.84f),.11f),(M(.53f),M(.05f,-.12f),.065f),(M(.53f),M(.05f,.12f),.065f)});}
             seg.AddRange(new[]{(Vector3.up*.95f,Vector3.up*.95f,.14f),(Vector3.up*.45f,Vector3.up*.75f,.11f),(Vector3.up*.45f,new Vector3(-.2f,.05f,0),.065f),(Vector3.up*.45f,new Vector3(.2f,.05f,0),.065f)});
-            float s=t-12*dt,r=wideBall*fit;var mid=Vector3.up*(high*fit);var view=FollowCam.View;Vector3 right=view*Vector3.right,top=view*Vector3.up;
-            if(s<.1f){float burn=Mathf.Clamp01(1-s*10);for(int n=0;n<15;n++){float q=Mathf.Lerp(.02f,.98f,n/14f)*Mathf.PI,lean=Mathf.Cos(q),tall=(.28f+.08f*Mathf.Sin(n*1.7f+Time.time*9))*burn,sway=Mathf.Sin(Time.time*8+n*2.1f)*.05f;for(int k=0;k<6;k++){float u=k/5f,ang=q+(lean*.9f*u+sway*u*u)*tall/r;Blaze.P[k]=mid+(right*Mathf.Cos(ang)+top*Mathf.Sin(ang))*(r*.97f+tall*.42f*(u-.12f));}Thrust.Tongue(6, .105f*(.6f+.4f*burn),n%3==0?.90f:n%3==1?.66f:.48f,n*3,0);}}
+            float s=t-breaks,r=wideBall*fit;var mid=Vector3.up*(high*fit);var view=FollowCam.View;Vector3 right=view*Vector3.right,top=view*Vector3.up;
+            if(s<0)Domefire.Hold(json,Vector3.zero,mark*fit,Mathf.Min(1,t*3.4f),Mathf.Clamp01(1-Mathf.Abs(t-1)*3),true);else if(s<dt)Pyre.Burst(Vector3.up*(.7f*fit),8,.40f*fit);Domefire.Step(dt);if(s<.1f){float burn=Mathf.Clamp01(t*3-.5f)*Mathf.Clamp01(1-s*10);for(int n=0;n<15;n++){float q=Mathf.Lerp(.02f,.98f,n/14f)*Mathf.PI,lean=Mathf.Cos(q),tall=(.28f+.08f*Mathf.Sin(n*1.7f+Time.time*9))*burn,sway=Mathf.Sin(Time.time*8+n*2.1f)*.05f;for(int k=0;k<6;k++){float u=k/5f,ang=q+(lean*.9f*u+sway*u*u)*tall/r;Blaze.P[k]=mid+(right*Mathf.Cos(ang)+top*Mathf.Sin(ang))*(r*.97f+tall*.42f*(u-.12f));}Thrust.Tongue(6, .105f*(.6f+.4f*burn),n%3==0?.90f:n%3==1?.66f:.48f,n*3,0);}}
             if(s>=0){Thrust.Scatter(mid,r,s/.40f,5);float size=.55f*fit;Thrust.Crown(Vector3.zero,reach-.06f*size,size,s/.56f,7,16,mark*.75f*fit,.2f);}
-            Dump(w,typeof(Blaze),false);most=Math.Max(most,Get<List<Vector3>>(typeof(Threads),"v").Count);Sort();Dump(w,typeof(Threads),true);
+            most=Math.Max(most,Get<List<Vector3>>(typeof(Threads),"v").Count);Sort();Dump(w,typeof(Threads),true);Flare(w,dt);
             json.Append(i>0?",[":"[").Append(string.Join(",",seg.Select(x=>FormattableString.Invariant($"[{x.a.x:0.###},{x.a.y:0.###},{x.a.z:0.###},{x.b.x:0.###},{x.b.y:0.###},{x.b.z:0.###},{x.r:0.###}]")))).Append(']');
         }
         File.WriteAllText(a[0]+".json",json.Append(']').ToString());Console.WriteLine($"dome: most corner points of threads in one picture {most}");

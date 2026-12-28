@@ -9,7 +9,7 @@ public class Pyre : MonoBehaviour
 {
     struct Puff { public Vector3 at, rise; public float size, life, age, push, own; }
     struct Ball { public Vector3 at, way; public float size, life, age, own; }          // a curling puff of fire that flies out of a burst
-    const int OfFlame = 0, OfStrip = 1, OfGlow = 2, OfSmoke = 3, OfEmber = 4;          // the kinds of Blaze.shader
+    const int OfFlame = 0, OfStrip = 1, OfGlow = 2, OfSmoke = 3, OfEmber = 4, OfBall = 5, OfTail = 6, OfBurnt = 7;          // the kinds of Blaze.shader
     static readonly List<Vector3> v = new(), fv = new(); static readonly List<Vector2> uv = new(), deep = new(), fuv = new(); static readonly List<Vector4> fone = new(), ftwo = new(); static readonly List<int> tri = new(), ftri = new();
     static readonly List<Puff> puffs = new(48); static readonly List<Ball> balls = new(48); static Pyre one; Mesh mesh, live; Material skin, fire;
     const int Most = 40, MostFlames = 2000;          // puffs at once; squares of fire at once
@@ -82,13 +82,51 @@ public class Pyre : MonoBehaviour
     {
         if (!Room || n < 2 || half <= .0005f || power <= .01f) return;
         float all = 0; for (int i = 1; i < n; i++) all += (line[i] - line[i - 1]).magnitude; if (all < .005f) return;
+        Band(OfStrip, line, n, half, all, seed, power, 0, push);
+    }
+
+    static void Band(int kind, Vector3[] line, int n, float half, float all, float seed, float power, float hollow, float push)
+    {
+        if (!Room || n < 2 || half <= .0005f || power <= .01f) return;
         var eye = FollowCam.Near; var side = Vector3.zero; int first = fv.Count; float gone = 0;
         for (int i = 0; i < n; i++)
         {
             var go = line[Mathf.Min(n - 1, i + 1)] - line[Mathf.Max(0, i - 1)]; var s = Vector3.Cross(go, eye); if (s.sqrMagnitude > 1e-10f) { s = s.normalized; if (i > 0 && Vector3.Dot(s, side) < 0) s = -s; side = s; }
             if (i > 0) gone += (line[i] - line[i - 1]).magnitude;
-            Point(line[i] - side * half, -1, gone / all, push, OfStrip, seed, 1, power, 0); Point(line[i] + side * half, 1, gone / all, push, OfStrip, seed, 1, power, 0);
+            Point(line[i] - side * half, -1, gone / all, push, kind, seed, 1, power, hollow); Point(line[i] + side * half, 1, gone / all, push, kind, seed, 1, power, hollow);
             if (i > 0) { int q = first + i * 2; ftri.Add(q - 2); ftri.Add(q); ftri.Add(q - 1); ftri.Add(q - 1); ftri.Add(q); ftri.Add(q + 1); }
+        }
+    }
+
+    /// <summary>A ball of fire round this place. size: its radius, metres; back: where its tongues lean, against its way; the longer that is (0..1), the longer they are.</summary>
+    public static void Orb(Vector3 at, float size, Vector3 back, float seed, float push = 0, float power = 1)
+    {
+        if (!Room || size <= .004f || power <= .01f) return;
+        var right = Right; var up = Up; var dir = new Vector2(Vector3.Dot(back, right), Vector3.Dot(back, up)); float pull = Mathf.Min(1, dir.magnitude); dir = pull > .01f ? dir * (1 / dir.magnitude) : new Vector2(0, 1); var on = right * dir.x + up * dir.y;
+        float half = size * 1.75f, tall = half * (2 + .55f * pull); Square(OfBall, at - on * (tall * .37f), at + on * (tall * .63f), (right * dir.y - up * dir.x) * half, seed, 1, power, 0, push);
+    }
+
+    /// <summary>The trail of a ball of fire along the first n points, the first is the ball. half: half its width there, metres.</summary>
+    public static void Tail(Vector3[] line, int n, float half, float seed, float push = 0, float power = 1)
+    {
+        float all = 0; for (int i = 1; i < n; i++) all += (line[i] - line[i - 1]).magnitude; if (all < half) return; Band(OfTail, line, n, half, all, seed, power, all / half, push);
+    }
+
+    /// <summary>A burnt spot, flat on the floor. along: its long side; heat: 1 fresh .. 0 cold.</summary>
+    public static void Burnt(Vector3 at, Vector3 along, float half, float length, float seed, float heat, float power)
+    {
+        if (!Room || power <= .01f) return; along.y = 0; along.Normalize(); at.y += .012f; along *= length;
+        Square(OfBurnt, at - along, at + along, new Vector3(along.z, 0, -along.x).normalized * half, seed, heat, power, 0, 0);
+    }
+
+    /// <summary>A burnt ring, flat on the floor, with nothing in its middle: no point of the open middle is drawn at all. reach: the radius of its hottest line, metres.</summary>
+    public static void Scorch(Vector3 at, float reach, float seed, float heat, float power)
+    {
+        if (!Room || power <= .01f) return; const int n = 20; float wide = reach / .82f; int first = fv.Count; at.y += .012f;
+        for (int i = 0; i <= n; i++)
+        {
+            float w = i * Mathf.PI * 2 / n, x = Mathf.Cos(w), z = Mathf.Sin(w); for (int k = 0; k < 2; k++) { float r = k == 0 ? .64f : 1; Point(at + new Vector3(x, 0, z) * (wide * r), x * r, z * r * .5f + .5f, 0, OfBurnt, seed, heat, power, 1); }
+            if (i > 0) { int q = first + i * 2; ftri.Add(q - 2); ftri.Add(q - 1); ftri.Add(q); ftri.Add(q); ftri.Add(q - 1); ftri.Add(q + 1); }
         }
     }
 

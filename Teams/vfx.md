@@ -15,7 +15,18 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - Coordinator's order after the owner's four demos: learn, build our own, page and film of number 1 first, then wait. Page: `Design/EFFECTS_STUDY.md`. Film: `D:\AnimeArt\HeroGacha\work\vfx-slash\slashes.mp4`.
 - `Slashes.cs` (what is where), `SlashDraw.cs` (one mesh, one draw; `Takes` is asked in `Fighter.cs` before `Swing.Takes`), `Resources/Slash.shader`. Lielle: water; Lin's kicks in the plain attacks: fire. Her punches keep the threads of `Swing.cs`.
 - Compiles; seen only in the preview (`run.sh slash water|fire`), never in Unity. Cost in the preview: fewer corners and less picture area than today; the shader itself is not measured.
-- Kept off the branch for 1.25 (`claude/priceless-euclid-1872bc`, 6a5ef1b1) on purpose. Next: the coordinator's word, then a film in Unity, then number 2 (smoke).
+- Joined with Lin's new fire (02:20): the crescent of a kick ends in the ball on her foot and has the colours of `Blaze.shader`; the trail of that foot goes out when the crescent begins (`Flames.Hush`), so one blow has one trace. `run.sh lin 12`, side 2 of `near.py` shows both layers. Film: `D:\AnimeArt\HeroGacha\work\vfx-slash\kick-with-new-fire.mp4`. For Unity: `film lielle` and `film stacks 1,stacks 12`.
+- Kept off the branch for 1.25 (`claude/priceless-euclid-1872bc`) on purpose. Next: the coordinator's word, then a film in Unity, then number 2 (smoke).
+
+## Lin's fire: balls, trails, steps, dome (29 December 2026, 01:55), in the 1.25 branch
+
+- Owner's words and what must stay: `Teams/confirmed/game-art.md`. Films (today against new, preview without Unity): `D:\AnimeArt\HeroGacha\work\vfx-lin-fire`, `lin-run-and-strike.mp4` (1, 6, 12 stacks) and `dome.mp4` (its plates are a mesh and are not drawn there).
+- Why they were gone: only the fists called `Trail`, the feet never did; steps waited for three stacks (`Paces`); the plates of the dome went in 6a720de3 and only a thin ring was left.
+- `Flames.cs` (ball `Pyre.Orb`, trail `Pyre.Tail`, evenly in time), `Footfire.cs` (print, 1.15 to 1.55 s), `Domefire.cs` (new: ring, flames, smoke, glows out in 2.2 s), `Blaze.shader` (kinds 5 ball, 6 trail, 7 burnt ground; smoke now has a dark body and a lighter top, before it had the brightness of the floor). No new draw call.
+- Gone for it: the painted circle of the dome in `Marks.cs` and `Crater.shader` with its own draw call. The check of the marks looks at `Domefire` now.
+- Picture area over the same 3.2 s, today and new: 1 stack 3.9 and 5.8 m2s, 6 stacks 11.2 and 11.1, 12 stacks 17.7 and 17.6. The dome from start to glow-out: 12.5 m2s new; its old circle alone was about 10 (reckoned, not measured). Only the leader leaves prints, as before.
+- Coordinator, after the films: right; the fire on the fists should read as a ball at 6 and 12 stacks, the figure must stay readable at 12. Done in the preview: rounder ball with a clear edge, one narrow flame on top, trails thinner and shorter while no blow lands. Look at both again in Unity.
+- Not seen in Unity. Film there: `stacks 1`, `stacks 6`, `stacks 12`, `Dome breaks`; then `touch` with `areas,hits,dome,lin`.
 
 ## Order of work
 

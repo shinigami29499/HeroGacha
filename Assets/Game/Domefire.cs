@@ -1,0 +1,81 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>What burns at the foot of Lin's Fire Dome (owner, 29 December 2026: "dom skill need smoke and ground burn for sphere as well"): a burning ring on the floor, small flames that stand on it, smoke that rises round the ball. When the dome breaks or ends, smoke goes up and the ground stays scorched and glows out. Looks only.
+/// Everything is flat burn marks and embers and the middle stays open: plates and dark ground inside looked like a hole (owner, 28 December 2026), so they never come back.
+/// Whoever has a dome asks for it in every picture; once nobody asks any more, it goes out by itself.</summary>
+[DefaultExecutionOrder(410)]
+public class Domefire : MonoBehaviour
+{
+    class Ring { public object who; public Vector3 at; public float size, up, struck, own, gone; public bool held, full; }
+    static readonly List<Ring> all = new(); static Domefire one;
+    /// <summary>Seconds the ground glows and stays scorched afterwards.</summary>
+    public const float Stays = 2.2f; const int Most = 8;
+
+    /// <summary>For the checks: rings that are seen; those without a dome.</summary>
+    public static int Seen => all.Count;
+    public static int Left { get { int n = 0; foreach (var r in all) if (r.gone > 0) n++; return n; } }
+
+    /// <summary>For the checks: how far the middle of the nearest ring under a standing dome is from a place.</summary>
+    public static float Off(Vector3 at) { float off = 99; foreach (var r in all) if (r.gone <= 0) { var d = r.at - at; d.y = 0; off = Mathf.Min(off, d.magnitude); } return off; }
+    /// <summary>What domes have left goes out now, softly.</summary>
+    public static void Shut() { foreach (var r in all) if (r.gone > 0) r.gone = Mathf.Max(r.gone, Stays * .65f); }
+
+    /// <summary>For every picture of the dome. size: the radius of its foot, metres; up: how far it has risen; struck: 1..0 after a blow; full: the dome of the leader, the others burn with fewer flames.</summary>
+    public static void Hold(object who, Vector3 at, float size, float up, float struck, bool full)
+    {
+        if (!Pyre.Wake()) return; if (!one) one = new GameObject("Domefire").AddComponent<Domefire>();
+        var r = all.Find(x => x.who == who && x.gone <= 0); if (r == null) { if (all.Count >= Most) all.RemoveAt(0); all.Add(r = new Ring { who = who, own = Random.Range(0, 50f) }); }
+        r.at = at; r.size = size; r.up = up; r.struck = struck; r.full = full; r.held = true;
+    }
+
+    void Awake() => all.Clear();
+    void OnDestroy() { if (one == this) { one = null; all.Clear(); } }
+    void LateUpdate() => Step(Time.deltaTime);
+
+    /// <summary>Lays all of them for this picture.</summary>
+    public static void Step(float dt)
+    {
+        for (int i = all.Count - 1; i >= 0; i--)
+        {
+            var r = all[i];
+            if (!r.held) { if (r.gone <= 0) { Rise(r); r.who = null; } r.gone += Mathf.Max(dt, 1e-4f); if (r.gone >= Stays) { all.RemoveAt(i); continue; } }
+            r.held = false; Lay(r);
+        }
+    }
+
+    /// <summary>The dome is gone: smoke goes up all round.</summary>
+    static void Rise(Ring r)
+    {
+        int n = r.full ? 6 : 4; for (int i = 0; i < n; i++) { float w = (i + Random.Range(-.3f, .3f)) * Mathf.PI * 2 / n; Pyre.Smoke(r.at + new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)) * (r.size * .85f) + Vector3.up * .25f, Vector3.up * Random.Range(.45f, .75f), Random.Range(.50f, .72f) * r.size, Random.Range(1.3f, 1.9f), .1f); }
+    }
+
+    static void Lay(Ring r)
+    {
+        float u = r.gone / Stays, time = Time.time, flames = r.up * (1 - Mathf.SmoothStep(0, 1, r.gone / .7f));
+        Pyre.Scorch(r.at, r.size, r.own, r.gone > 0 ? 1 - Mathf.SmoothStep(0, 1, u * 1.25f) : .85f + .15f * r.struck, r.up * (1 - Mathf.SmoothStep(0, 1, (u - .72f) / .28f)));
+        if (flames > .02f)
+        {
+            int n = r.full ? 13 : 8;
+            for (int i = 0; i < n; i++)
+            {
+                // Each stands up, licks and goes out, then the next begins a little farther along the ring.
+                float go = time * (1.25f + .11f * (i * 5 % 4)) + r.own + i * .37f, turn = Mathf.Floor(go), f = go - turn, w = (i + .7f * Chance(turn + i * 3.1f)) * Mathf.PI * 2 / n, s = Mathf.Sin(w), swell = Mathf.Sin(Mathf.PI * Mathf.Pow(f, .7f));
+                var out_ = new Vector3(Mathf.Cos(w), 0, s); var root = r.at + out_ * r.size;
+                // Before her they stay low, so that she and whoever stands there are seen.
+                float tall = (s < -.2f ? .21f : .40f) * (.75f + .5f * Chance(turn * 1.7f + i)) * swell * (1 + .5f * r.struck) * flames;
+                Pyre.Lick(root - Vector3.up * .02f, root + Vector3.up * tall + out_ * (.25f * tall), .105f * (.6f + .4f * swell), r.own + i * 3.7f + turn % 31, 0, Mathf.Min(1, flames * 1.5f));
+            }
+            Pyre.Embers(r.at + Vector3.up * .05f, .075f, r.own, r.full ? 6 : 3, 2 * r.size, Vector3.zero, -.1f, flames);
+        }
+        if (r.gone > 0) return;
+        for (int i = 0, n = r.full ? 3 : 2; i < n; i++)
+        {
+            // At both sides and behind, never before her.
+            float go = time * .62f + r.own + i / (float)n, turn = Mathf.Floor(go), f = go - turn, w = Mathf.PI * (.02f + .96f * (i + Chance(turn + i * 7.3f)) / n);
+            Pyre.Fume(r.at + new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)) * (r.size * (1.05f + .12f * f)) + Vector3.up * (.22f + .95f * f), r.size * (.34f + .30f * f), r.size * (.48f + .42f * f), r.own + i * 9.1f + turn % 53, 1.35f * Mathf.Min(1, f * 5) * (1 - f) * r.up, .1f);
+        }
+    }
+
+    static float Chance(float n) { n = Mathf.Sin(n * 12.9898f) * 43758.547f; return n - Mathf.Floor(n); }
+}

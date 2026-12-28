@@ -1,6 +1,6 @@
-// Live fire (owner, 28 December 2026: "i want sth more of a burning"): flames, swirls, their light, thin smoke and embers, all drawn here from moving noise, so nothing repeats and nothing has a drawn outline.
-// One mesh and one draw for all of it (Pyre.cs), premultiplied: what glows mostly adds, what is thick covers. Tools/flame_look.py does the same sums outside Unity: change both together.
-// uv: x across -1..1, y along 0 root .. 1 tip; uv1: push behind (+) or in front (-) for the depth alone (metres), kind, own number, speed of its own clock; uv2: strength, how hollow its middle is, how far beside and above a head it lies, counted in heads (Pyre.Face): there it burns away.
+// Live fire (owner, 28 December 2026: "i want sth more of a burning"): flames, swirls, their light, thin smoke and embers, all drawn here from moving noise, so nothing repeats and nothing has a drawn outline; balls of fire with their trails and burnt ground too.
+// One mesh and one draw for all of it (Pyre.cs), premultiplied: what glows mostly adds, what is thick covers. Outside Unity: Tools/look (run.sh lin, dome).
+// uv: x across -1..1, y along 0 root .. 1 tip; uv1: push behind (+) or in front (-) for the depth alone (metres), kind, own number, speed of its own clock; uv2: strength, how hollow its middle is (trail: how long; burnt ground: 1 a ring, and the speed of the clock is its heat), how far beside and above a head it lies, counted in heads (Pyre.Face): there it burns away.
 Shader "Game/Blaze"
 {
     SubShader
@@ -60,21 +60,53 @@ Shader "Game/Blaze"
                 float cover = smoothstep(-.02, .30, d) * .88 * power;
                 return float4(Ramp(d * (1.05 - .55 * y)) * cover, cover);
             }
+            // A ball of fire: a round white-yellow heart, an orange body that boils, short tongues that lean back against its way (towards y = 1).
+            float4 Ball(float x, float y, float seed, float t, float power, float bare)
+            {
+                float2 q = float2(x, y * 2 - .74); float back = saturate(q.y + .15);
+                float n = Noise(q * 2.7 + float2(seed, seed * 1.7 - t * 3.0)) * .6 + Noise(q * 5.6 + float2(-seed, -t * 5.8)) * .4 - .5;
+                float r = length(float2(q.x * (1 + .30 * back * back), q.y * (q.y > 0 ? .78 : 1)));
+                float d = (1 - r / .62) + n * (.26 + .80 * back * back); d *= 1 - smoothstep(.84, 1, max(abs(x), abs(y * 2 - 1))); d -= bare * 1.6;
+                float cover = smoothstep(0, .13, d) * .96 * power;          // a clear round edge: orange all round, the heart in the middle
+                return float4(Ramp(.24 + d * .56 + n * .22) * cover, cover);
+            }
+            // The trail behind a ball: full at the ball, thinner and redder to its end, torn along its way. far: how many times longer than half its width, so long and short ones tear alike.
+            float4 Tail(float x, float y, float seed, float t, float power, float far, float bare)
+            {
+                float n = Noise(float2(x * 1.5 + seed, y * far * .42 - t * 3.4)) * .6 + Noise(float2(x * 3.4 - seed, y * far * .95 - t * 6.4)) * .4 - .5;
+                float bent = x + (Noise(float2(seed + y * far * .30 - t * 2.2, seed * 2.3)) - .5) * .9 * y, thick = pow(saturate(1 - y), .55);
+                float d = (1 - abs(bent) / max(thick * .82, .001)) * .74 + n * (.40 + 1.7 * y) - .10 * y; d *= (1 - smoothstep(.78, 1, abs(x))) * (1 - smoothstep(.88, 1, y)); d -= bare * 1.6;
+                float cover = smoothstep(-.02, .24, d) * (.92 - .20 * y) * power;
+                return float4(Ramp(d * (.92 - .58 * y)) * cover, cover);
+            }
+            // Burnt ground, lying flat: soot in patches and embers in it. ring 0: a print; 1: only a band round an open middle, so it never looks like a hole. heat: 1 fresh .. 0 cold. Nothing here has a slope or a shaded edge.
+            float4 Burnt(float x, float y, float seed, float heat, float cover, float ring)
+            {
+                float2 q = float2(x, y * 2 - 1); float r = length(q), t = _Time.y; q = q * lerp(1.7, 6.5, ring) + seed;
+                float n = Noise(q * 1.3), fine = Noise(q * 3.7), e = ring > .5 ? abs(r - .82) / .18 : r;
+                float soot = smoothstep(1.0, .40, e + (n - .5) * .75 + (fine - .5) * .3) * (1 - smoothstep(.92, 1, r)) * .66 * cover;
+                float vein = 1 - abs(Noise(q * 2.3 + 7) * 2 - 1), glow = smoothstep(1.15 - .45 * heat, 1.25, vein + (fine - .5) * .4 + .45 * heat * smoothstep(.9, .1, e)) * soot * 1.5 * (.75 + .25 * sin(t * 5 + n * 20)) * smoothstep(0, .25, heat);
+                // A ring burns along one ragged line that breaks into embers as it cools, with a few embers beside it: a net of glowing cracks would look like plates of lava again.
+                if (ring > .5) glow = max(glow * .28, smoothstep(.42, .06, abs(r - .82 + (n - .5) * .16) / .18) * (.35 + .65 * smoothstep(.25, .6, Noise(q * 1.1 + float2(t * .9, -t * .7)))) * smoothstep(0, .6, heat) * smoothstep(.72 - .85 * heat, 1 - .85 * heat, fine * .6 + n * .4)) * cover;
+                float3 c = float3(.016, .012, .013) * soot; float g = saturate(glow); return float4(c * (1 - g) + Ramp(.14 + .50 * heat * g) * g, soot + g * (1 - soot));
+            }
             float4 Fume(float x, float y, float seed, float t, float power)
             {
                 float n1 = Noise(float2(x * 2.0 + seed, y * 2.6 - t * 1.3));
                 float n2 = Noise(float2(x * 4.5 - seed, y * 5.5 - t * 2.1));
                 float bent = x + (Noise(float2(seed + y * 2.2 - t * .9, seed)) - .5) * 1.1;
                 float d = 1 - length(float2(bent * 1.35, (y - .5) * 2.1)) + (n1 * .6 + n2 * .4 - .5) * 1.5;
-                float cover = smoothstep(0, .65, d) * (1 - smoothstep(.72, 1, length(float2(x, (y - .5) * 2)))) * .40 * power;
-                return float4(float3(.085, .070, .072) * cover, cover);
+                // Dark smoke with a clear shape, a little lighter where the sky meets it, so it is seen on dark ground and on bright ground.
+                float cover = smoothstep(0, .34, d) * (1 - smoothstep(.72, 1, length(float2(x, (y - .5) * 2)))) * .58 * power;
+                return float4(lerp(float3(.022, .017, .020), float3(.150, .128, .130), smoothstep(.25, .85, y + (n1 - .5) * .9 - d * .25)) * cover, cover);
             }
             half4 frag(V i) : SV_Target
             {
                 float x = i.uv.x, y = i.uv.y, seed = i.kind.y, t = _Time.y * i.kind.z, power = i.two.x, kind = i.kind.x, bare = 1 - smoothstep(.80, 1.30, length(i.two.zw));
-                if (kind < 1.5)
+                if (kind < 1.5 || kind > 4.5)
                 {
-                    float4 c = kind < .5 ? Flame(x, y, seed, t, power, i.two.y, bare) : Strip(x, y, seed, t, power, bare);
+                    if (kind > 6.5) { if (_Impact > .5) return half4(0, 0, 0, 0); float4 b = Burnt(x, y, seed, i.kind.z, power, i.two.y); return Shine(b.rgb, b.a); }
+                    float4 c = kind < .5 ? Flame(x, y, seed, t, power, i.two.y, bare) : kind < 1.5 ? Strip(x, y, seed, t, power, bare) : kind < 5.5 ? Ball(x, y, seed, t, power, bare) : Tail(x, y, seed, t, power, i.two.y, bare);
                     if (_Impact > .5) return half4(1, 1, 1, 1) * step(.4, c.a);
                     return Shine(c.rgb, c.a);
                 }

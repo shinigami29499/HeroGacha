@@ -25,7 +25,8 @@ Shader "Game/Slash"
             {
                 float water = step(.5, look), w = max(fwidth(p.y), 1e-4) * 1.2; half3 low, mid, top, white, ink;
                 if (look > .5) { low = half3(.012, .055, .34); mid = half3(.045, .27, .98); top = half3(.40, .92, 1.42); white = half3(1.35, 1.62, 1.75); ink = half3(.004, .016, .110); }
-                else { low = half3(.62, .045, .015); mid = half3(1.30, .30, .030); top = half3(1.62, .86, .20); white = half3(1.75, 1.52, .98); ink = half3(.30, .015, .008); }
+                else { low = half3(.70, .040, .004); mid = half3(1.30, .25, .008); top = half3(1.70, .72, .040); white = half3(2.30, 1.75, .70);          // the colours of Blaze.shader, so crescent and ball are one fire
+                       ink = half3(.30, .015, .008); }
 
                 if (kind > 1.5)          // the ripple: x how thick it is here, y across the band; never quite closed
                 {
@@ -40,8 +41,8 @@ Shader "Game/Slash"
                 // The outer edge: a little restless, in fire more so.
                 float wave = Noise(float2(x * more * 1.3 - run * 3.0, own + 7.0)) - .5; outer += wave * lerp(.17, .07, water) * smoothstep(.02, .3, thick);
                 // The inner side is drawn out into strands, the more the older.
-                float back = kind < .5 ? outer - y : abs(y) * 1.6, lick = Noise(float2(x * more * 2.3 + back * 2.1 + run * 2.2, own * 5.0 + y * .7)); lick = lick * lick * 1.75 - .30;          // in fire tongues stream off the inner side and lie back
-                float torn = lerp(-lick * .74, (n - .42) * .46, water) * (.60 + lerp(.35, .9, water) * gone) * smoothstep(1.02, .60, x); inner += torn * smoothstep(.02, .4, thick);
+                float back = kind < .5 ? outer - y : abs(y) * 1.6, lick = Noise(float2(x * lerp(max(more, 4.2) * 2.6, more * 2.3, water) + back * 2.1 + run * 2.2, own * 5.0 + y * .7)); lick = lick * lick * 1.75 - .30;          // in fire tongues stream off the inner side and lie back
+                float torn = lerp(-lick * .98, (n - .42) * .46, water) * (.60 + lerp(.35, .9, water) * gone) * smoothstep(1.02, .60, x); inner += torn * smoothstep(.02, .4, thick);
                 float d = min(outer - y, y - inner); if (kind > .5) d = min(d, thick * .5 - abs(y) - torn * lerp(.55, -.35, water) * smoothstep(.02, .4, thick));
                 float deep = saturate((outer - y) / max(lerp(outer - inner, thick, water), .02));          // 0 at the outer edge, 1 at the inner one
                 if (kind > .5) deep = saturate(abs(y) / max(thick * .5, .02));
