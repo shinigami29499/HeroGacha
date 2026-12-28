@@ -2,15 +2,39 @@
 
 - **Task:** "Optimzed perf and battery consumption without breaking the game or make it less smooth" (owner, 28 December 2026)
 - **Held by:** Orca worker `Orca · HG fight · perf`, under the fight lead `orca_session_id:005b64a7-58ac-478e-b687-ccf2f0b8c7e3`, since 28 December 2026
-- **Status:** working, since 28 December 2026
-- **Plan:** 1. [x] measuring tool (`PerfCheck.cs`, command `perf`)  2. [x] read the code, table below  3. [ ] READY 1, lead runs `perf`  4. [ ] changes one at a time, each with number before and after
-- **Result:** tool compiles (`Tools/compile.sh`, `Tools/comments.py`, `Tools/sim/run.sh build`); not run in Unity
-- **Next step:** lead runs `bash Tools/live.sh perf` in the next Unity turn; then changes one at a time
+- **Status:** waiting for the lead's run of `perf fight where` and `perf crowd where`, since 28 December 2026
+- **Plan:** 1. [x] measuring tool  2. [x] likely places  3. [x] first run by the lead (`D:/AnimeArt/HeroGacha/work/perf-before`)  4. changes: [x] memory, rows 1, 2, 3, 5, 6  [ ] main thread (needs the `where` run)  [x] set-pass  [x] rows 13, 14
+- **Result:** commits below; compiles, comments silent, simulator `lin 8 400` 12.00 and `mixed 8 400` 10.63; none of the changes seen in Unity yet
+- **Next step:** read the `where` lists; then main thread and whatever gives out the 15 KB a picture and the 1 MB once
 - Brief: `D:/AnimeArt/HeroGacha/work/briefs/fight-perf.md`. No change to the motion files until the lead says the motion work is out.
 
 ## Steps
 - tool written and wired (`Autopilot.cs`, `Assets/Editor/Live.cs`), commit `3d4c79c`
 - code read, table below; no phone on `adb devices` (28 December), so no battery figure is claimed
+
+## Changes, one commit each (expected, not measured)
+
+| Commit | Change | Should lower |
+| --- | --- | --- |
+| `5e4d23e` | `MoveSet.Find` plain loop | memory per picture, fight |
+| `7c2fae9` | `Team.Exists` for `Team.Any` (`Hero.cs`) | same |
+| `43ad549` | dissolving enemy: one list for its shadow | memory per picture after kills |
+| `db1f263` | target choice without delegate and closure | same, slightly |
+| `e47cc63` | afterimage meshes used again, 16 kept | worst picture at dashes; "meshes" may show the 16 kept. Probably not the 1 MB once |
+| `353ba9f` | outline pass off where `_Line` is 0 (`Mood.cs`) | set-pass and draw calls, 8 of about 45 a fighter; picture identical (every pixel was clipped) |
+| `55147d3` | afterimage picture borrowed, not held | render textures about 55 MB between dashes |
+
+## Set-pass calls: why about 48 a fighter
+
+- A fighter is 11 parts (`Body` 3 materials, `Face` 8) and each part is drawn 4 times: depth prepass, painted shadow (`Cast`), colour, outline. 44, and the blob shadow.
+- Every part and pass is its own set-pass: the fighter's values go by `MaterialPropertyBlock` (`Fighter.cs:466`), which keeps a renderer out of the SRP batcher. `_Key`, `_KeyTone`, `_Drop` also stand outside `UnityPerMaterial` (`Toon.shader:77`).
+- Done: 8 outline passes that drew nothing.
+- Larger, written down only (`Fighter.cs` is closed): each fighter its own material copies, values set on them instead of the block, the three vectors moved into the CBUFFER. The batcher then sets a pass about once per pass kind: most of the remaining 450 should go. Cost: about 11 materials a fighter and 7 values set on each a picture; draw order stays. To be tried and measured, not promised.
+- Not taken: merging the face materials (needs one atlas, model work); skipping the face parts in `Cast` (their shadow should lie inside the head's, not proven).
+
+## Row 14, ground picture
+
+`Assets/Stage/ground.png` is set to compressed in its import settings. It lies uncompressed in the editor because the PC format cannot compress a picture with mips whose sides are not powers of two (2560 x 1792). Android's ASTC can, so the phone should hold about 3 MB, not 41. Not verified: that needs the Android build target (release lead). Nothing changed. To check there: the build report's size for `ground.png`.
 
 ## How to run
 
