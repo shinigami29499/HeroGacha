@@ -210,8 +210,9 @@ def fire(im, uf, x, y, power, cool=0.):
 
 
 # ---------------------------------------------------------------- the dragon
-# Its way round her in the entrance: out of the near fist, down, low in front of her legs to the right, up the far side, over her
+# Its way round her in the entrance: out of the near fist, down, low behind her legs to the right, up the far side, over her
 # head, down to its head's place. On the low stretch it flies to the right, so there it is turned over (its horns stay up).
+# The whole dragon is always behind her: nothing of it may lie on her body (she is never sexualised).
 FLIGHT = [(153, 938), (180, 1062), (285, 1165), (430, 1188), (535, 1135), (600, 1010), (618, 860), (624, 640), (612, 420), (568, 250), (470, 132), (330, 105), (205, 140), (100, 232), (45, 338)]
 
 
@@ -223,8 +224,7 @@ def spine_at(way, sig, at):
 
 
 def dragon_points(f, uf, calm):
-    """Middle line of the dragon, from head to tail: places, size across, how much it shows, how much it is in front of her,
-    and the place along the painted strip."""
+    """Middle line of the dragon, from head to tail: places, size across, how much it shows, which side of the strip is up."""
     way, sig, L = G['way'], G['sig'], G['sig'][-1]
     s = np.arange(0, 1996, 6.)
     u, _ = kit.moment(f)
@@ -239,9 +239,9 @@ def dragon_points(f, uf, calm):
     sway = .30 * calm * (amp * (np.sin(s / 170 + TAU * (U0 + u)) - np.sin(s / 170 + TAU * U0)) + 5 * (np.sin(TAU * (U0 + u) + .4) - np.sin(TAU * U0 + .4)))
     p = p + nrm * (wave + sway)[:, None]
     show = step(-9, 25, top - s + lead)
-    size = np.ones(len(s)); front = np.zeros(len(s))
+    size = np.ones(len(s))
     up = np.ones(len(s))            # 1 the painted side up, 0 turned over, between: both are drawn, one fading into the other
-    if f >= kit.ENTRANCE: return p, size, show, front, up
+    if f >= kit.ENTRANCE: return p, size, show, up
 
     fist = np.array(NEAR_FIST)
     if f < 27:
@@ -254,8 +254,7 @@ def dragon_points(f, uf, calm):
         p = fist + d * ((1 - g ** 1.3)[:, None])
         size = size * (1 - .88 * g)
         show = show * (1 - step(.86, 1.0, g))
-        front = step(.58, .62, g)
-        return p, size, show, front, up
+        return p, size, show, up
 
     # ---- release and settle: it bursts out of the fist, goes round her, and lies down in its place
     fway, fsig = G['fway'], G['fsig']; FL = fsig[-1]
@@ -265,21 +264,21 @@ def dragon_points(f, uf, calm):
     q, tq = spine_at(fway, fsig, np.clip(fat, 0, FL)); qn = np.stack([-tq[:, 1], tq[:, 0]], 1)
     q = q + qn * (np.sin(s / 120 - f * .55) * 22 * step(100, 500, s) * (1 - step(52, 76, np.full(len(s), float(f)))))[:, None]
     fshow = step(-4, 50, fat)
-    near = step(20, 60, fat) * (1 - step(G['front_end'] - 8, G['front_end'] + 8, fat))          # the low stretch in front of her
+    near = step(20, 60, fat) * (1 - step(G['front_end'] - 8, G['front_end'] + 8, fat))          # the low stretch, a little larger
     cut = float(step(38, 54, f)) * (G['front_end'] + 190)
-    thin = step(cut - 170, cut, fat) if cut > 0 else np.ones(len(s))          # the tail grows thin and leaves that stretch before it lies down
+    thin = step(cut - 170, cut, fat) if cut > 0 else np.ones(len(s))          # the tail grows thin and leaves the low stretch before it lies down
     fsize = np.clip(.22 + np.maximum(fat, 0) / 330, 0, 1) * (1 + .14 * near)
     roll = step(G['front_end'] - 30, G['front_end'] + 170, fat)          # turns back over as it goes up the far side
     m = step(50 + 14 * s / 1995, 74 + 14 * s / 1995, np.full(len(s), float(f)))
     pos = q * (1 - m)[:, None] + p * m[:, None]
     wide = fsize * thin * fshow * (1 - m) + size * show * m          # what comes and goes does so by its width: nothing is see-through
     seen = np.where(m >= 1, show, step(.05, .2, wide))
-    return pos, np.where(m >= 1, size, wide), seen, near * step(.05, .25, thin) * (1 - step(.0, .06, m)), roll * (1 - step(0, .5, m)) + up * step(0, .5, m)
+    return pos, np.where(m >= 1, size, wide), seen, roll * (1 - step(0, .5, m)) + up * step(0, .5, m)
 
 
-def dragon_net(uf, pos, size, show, front, side_):
+def dragon_net(uf, pos, size, show, side_):
     """The painted strip as a net of points laid along the dragon's middle line, as Tools/moving.py does it for the game.
-    Gives the places on the strip (columns, rows, 2), where each is on the card, and its strength and share in front."""
+    Gives the places on the strip (columns, rows, 2), where each is on the card, and its strength."""
     pos = pos.copy(); tg = np.gradient(pos, axis=0); tg /= np.maximum(np.hypot(*tg.T), 1e-3)[:, None]          # head to tail
     k = np.ones(9) / 9; tg = np.stack([np.convolve(np.pad(tg[:, i], 4, 'edge'), k, 'valid') for i in (0, 1)], 1); tg /= np.maximum(np.hypot(*tg.T), 1e-3)[:, None]
     n = len(pos); s = np.arange(n) * 6.
@@ -293,35 +292,34 @@ def dragon_net(uf, pos, size, show, front, side_):
     get = lambda q: np.interp(at, s, q)
     px, py, tx, ty = get(pos[:, 0]), get(pos[:, 1]), get(tg[:, 0]), get(tg[:, 1])
     ln = np.maximum(np.hypot(tx, ty), 1e-3); tx, ty = tx / ln, ty / ln
-    size_, show_, front_ = get(size), get(show), get(front)
+    size_, show_ = get(size), get(show)
     across = 1.12 * (1 + .16 * step(330, 600, a)) * np.maximum(size_, .06) * side_
     over_ = (along - at) * np.maximum(size_, .06); up = v * across          # the nose reaches past the first point
     xy = np.stack([px + tx * over_ + ty * up, py + ty * over_ - tx * up], -1)
-    return np.stack([sx, sy], -1), xy, show_, front_
+    return np.stack([sx, sy], -1), xy, show_
 
 
 def dragon(f, uf, calm):
-    """The dragon drawn alone: colour times cover and cover, and the same for the part that is in front of her (or None)."""
-    pos, size, shown, infront, up = dragon_points(f, uf, calm)
+    """The dragon drawn alone: colour times cover, and cover. It is laid on the card before her."""
+    pos, size, shown, up = dragon_points(f, uf, calm)
     nets = []
     for side, weight in ((-1, 1 - step(.5, 1, up)), (1, step(0, .5, up))):
-        if (shown * weight).max() > .002: nets.append(dragon_net(uf, pos, size, shown * weight, infront, side))
-    front = infront
-    full = np.zeros((H, W, 4), np.float32); fore = np.zeros((H, W, 4), np.float32); any_front = front.max() > .001
+        if (shown * weight).max() > .002: nets.append(dragon_net(uf, pos, size, shown * weight, side))
+    full = np.zeros((H, W, 4), np.float32)
     used = G['used']; group = 4
-    if not nets: return full, None
-    for end, (uv, xy, show, front_) in [(e, net) for e in range(nets[0][0].shape[0] - 1, 0, -group) for net in nets]:          # from the tail to the head, so that the head lies on top
+    if not nets: return full
+    for end, (uv, xy, show) in [(e, net) for e in range(nets[0][0].shape[0] - 1, 0, -group) for net in nets]:          # from the tail to the head, so that the head lies on top
         cells = [(i, j) for i in range(max(0, end - group), end) for j in range(uv.shape[1] - 1) if used[i, j] and show[i:i + 2, j:j + 2].max() > .002]
         if not cells: continue
         i0 = min(c[0] for c in cells); corners = xy[i0:end + 1].reshape(-1, 2)
         lo = np.floor(corners.min(0)).astype(int); hi = np.ceil(corners.max(0)).astype(int) + 1
         x0, y0 = max(0, lo[0]), max(0, lo[1]); x1, y1 = min(W, hi[0]), min(H, hi[1])
         if x1 <= x0 or y1 <= y0: continue
-        maps = np.full((y1 - y0, x1 - x0, 4), -10., np.float32); maps[..., 2:] = 0
+        maps = np.full((y1 - y0, x1 - x0, 3), -10., np.float32); maps[..., 2] = 0
         for i, j in cells:
             q = ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))
             for tri in ((q[0], q[1], q[2]), (q[0], q[2], q[3])):
-                p = np.array([xy[t] for t in tri]); val = np.array([[*uv[t], show[t], front_[t]] for t in tri], np.float32)
+                p = np.array([xy[t] for t in tri]); val = np.array([[*uv[t], show[t]] for t in tri], np.float32)
                 bx0, by0 = max(x0, int(p[:, 0].min())), max(y0, int(p[:, 1].min())); bx1, by1 = min(x1, int(p[:, 0].max()) + 2), min(y1, int(p[:, 1].max()) + 2)
                 if bx1 <= bx0 or by1 <= by0: continue
                 (ax, ay), (bx, by), (cx, cy) = p; det = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
@@ -335,9 +333,7 @@ def dragon(f, uf, calm):
         l = sample0(G['strip'], maps[..., 0], maps[..., 1]) * np.clip(maps[..., 2:3], 0, 1)
         l[..., :3] = l[..., :3] * .94 + l[..., 3:] * np.array([.30, .17, .15], np.float32) * .06          # paler in the light behind her
         part = full[y0:y1, x0:x1]; part *= 1 - l[..., 3:]; part += l
-        if any_front:
-            lf = l * np.clip(maps[..., 3:4], 0, 1); part = fore[y0:y1, x0:x1]; part *= 1 - l[..., 3:]; part += lf
-    return full, (fore if any_front else None)
+    return full
 
 
 # ---------------------------------------------------------------- ground and small pictures
@@ -405,23 +401,23 @@ def pulse_in_out(f, a, b, c, d):
     return float(step(a, b, f) * (1 - step(c, d, f)))
 
 
-def ground_ring(im, f, front):
+def ground_ring(im, f, near_half):
     """A ring of fire that runs out along the ground from under her. Coloured in flat bands like the flames of her fists:
-    front, the near half of the ellipse; else the far half."""
+    near_half: the half of the ellipse towards us; else the far half. Both are laid before she is, so it stays behind her."""
     t = (f - 25) / 34
     if t <= 0 or t >= 1: return
     cx, cy = ROOT_OF_RING
     rx = 60 + 370 * (1 - (1 - t) ** 2.2); ry = rx * .21
     fade = float(step(0, .10, t) * (1 - step(.62, 1.0, t)))
-    tall = (150 if front else 118) * float(step(0, .16, t)) * (1 - .55 * t) * (1 - .75 * float(step(.45, 1.0, t)))
+    tall = (150 if near_half else 118) * float(step(0, .16, t)) * (1 - .55 * t) * (1 - .75 * float(step(.45, 1.0, t)))
     x0, x1 = max(0, int(cx - rx - 40)), min(W, int(cx + rx + 40)); y0, y1 = max(0, int(cy - ry - tall * 1.6)), min(H, int(cy + ry + 30))
     if x1 <= x0 or y1 <= y0 or tall < 6: return
     x, y = kit.X[y0:y1, x0:x1], kit.Y[y0:y1, x0:x1]
     q = np.clip((x - cx) / rx, -1, 1); arc = np.arccos(q) * (rx * .8 + 60); rise_ = np.sqrt(np.maximum(1 - q * q, 0))
-    base = cy + (ry if front else -ry) * rise_
+    base = cy + (ry if near_half else -ry) * rise_
     up = np.maximum(base - y, 0) / tall; clock = f / 30
     lean = np.clip(up, 0, 2)
-    n1 = tile(G['n1'], arc / 260 + .08 * np.sin(y / 23 + clock * 9) + (0 if front else .37), y / 300 + clock * 1.7)
+    n1 = tile(G['n1'], arc / 260 + .08 * np.sin(y / 23 + clock * 9) + (0 if near_half else .37), y / 300 + clock * 1.7)
     n2 = tile(G['n2'], arc / 118 + .11 * lean, y / 170 + clock * 2.9)
     lick = n1 * .62 + n2 * .38
     v = .90 - up * (1.45 - 1.9 * (lick - .5)) + (lick - .5) * 1.35
@@ -445,10 +441,9 @@ def ring_light(im, f):
             kit.sprite(im, 'ring', fx, fy, r, r * .92, colour=(1., .66, .22), strength=strength * float(step(0, .27, t) * (1 - step(.3, 1, t))))
 
 
-def embers_of_blast(im, f, front):
+def embers_of_blast(im, f):
     """Sparks: drawn into the fists while they gather, thrown out at the release."""
     for i, (ang, speed, size, born, side, hand) in enumerate(G['sparks']):
-        if (i % 3 == 0) != front: continue
         if i < 36:          # inward
             t = (f - 3 - born * 9) / 13
             if not 0 < t < 1: continue
@@ -508,7 +503,7 @@ def frame(f):
 
     # ---- the ground, the dragon's light on it, the dragon
     im = G['ground'] * (1 - .24 * dim)
-    drg, drg_front = dragon(f, uf, calm)
+    drg = dragon(f, uf, calm)
     cover = sized(drg[..., 3], W // 4, H // 4, cv2.INTER_AREA)
     lit = np.clip(cv2.dilate(cover, np.ones((3, 3), np.uint8)) * 1.3, 0, 1)
     wide = blur(lit, 11); light = sized(wide * (1 - sized(lit, W // 4, H // 4)), W, H)
@@ -520,10 +515,11 @@ def frame(f):
         glow(im, 360, 640, 760, (.62, .09, .03), .28 * pulse_in_out(f, 24, 36, 46, 84))
         ring_light(im, f)
     petals(im, f, False)
+    if entering: ground_ring(im, f, False)          # the far half of the ring, the dragon, the near half: all of it behind her
     im = im * (1 - drg[..., 3:]) + drg[..., :3]
     if entering:
-        ground_ring(im, f, False)
-        embers_of_blast(im, f, False)
+        ground_ring(im, f, True)
+        embers_of_blast(im, f)
 
     # ---- she: put together on a clear sheet of her own
     b = kit.closed(f, 'lin')
@@ -574,12 +570,8 @@ def frame(f):
     small = np.clip(cv2.resize(her, (W, int(round(SH * PART))), interpolation=cv2.INTER_AREA), 0, 1)[:H, :W]
     im = im * (1 - small[..., 3:]) + small[..., :3]
 
-    # ---- in front of her
-    if drg_front is not None:
-        im = im * (1 - drg_front[..., 3:]) + drg_front[..., :3]
+    # ---- in front of her: of the fire only what is on her forearms and fists (drawn with her, above)
     if entering:
-        ground_ring(im, f, True)
-        embers_of_blast(im, f, True)
         eye = pulse_in_out(f, 66, 74, 74, 89.9)          # the dragon's eye lights as it lies down
         if eye > 0:
             glow(im, 138, 232, 46, (1., .72, .30), .75 * eye)
