@@ -300,7 +300,7 @@ class Sheet:
         return out
 THIGH, SHIN, ARM = .100, .085, .075
 # metres on the screen between the middle of her face and: the shaft, the middle of the head of the staff (a ring), a fist. The same numbers as in Assets/Game/HealerBody.cs
-OFF_SHAFT, OFF_HEAD, OFF_FIST, HEAD_AT, SLIDE = .17, .265, .235, .51, .18
+OFF_SHAFT, OFF_HEAD, OFF_FIST, HEAD_AT, SLIDE = .17, .272, .235, .51, .18
 SLIDE_BOTH = .04
 FISTS = .07          # so near do the two hands come on the shaft, unless a pose asks for less
 def outside(p, a, b, radius, longer, home):
