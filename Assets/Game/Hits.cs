@@ -40,14 +40,14 @@ public static class Hits
         var look = s.kind switch { Texts.Kind.Poison => Look.Venom, Texts.Kind.Burn => Look.Fire, Texts.Kind.Holy => Look.Holy, _ => by == who ? Look.Cold : Of(tone) };          // by == who: lightning
         var at = Contact(who, point, away); var form = Shape(s); 
         bool plain = size != Size.Great && form != Form.Giant && s.name != "giant fist" && s.kind == default; float lit = plain && by is Hero h ? h.Flare : 1, seen = Hero.Unwatched(by) ? .80f : 1;          // without stacks her blow is smaller and calmer
-        var m = Put(size, look, at, away, form == Form.Giant ? 1.6f : (s.critical && size == Size.Strong ? 1.08f : 1) * Mathf.Lerp(.84f, 1, Mathf.Sqrt(lit)) * seen, form); m.lit = lit; Made?.Invoke(who, by, s, m); if (plain && s.critical && s.hand && by is Hero) Stroke(who, look, at, away, m); return at;
+        var m = Put(size, look, at, away, form == Form.Giant ? 1.6f : (s.critical && size == Size.Strong ? 1.08f : 1) * Mathf.Lerp(.84f, 1, Mathf.Sqrt(lit)) * seen, form); m.lit = lit; Made?.Invoke(who, by, s, m); if (plain && s.critical && s.hand && by is Hero) Stroke(who, look, at, away, m, s.freeze); return at;
     }
 
     /// <summary>A critical blow from close by (owner, 29 December 2026: "addd some animation for critical hit on mele as well"): from the moment it lands a short flash in the colours of the hero, strongest while the two stand still, a broad stroke with round ends along the way of the blow, dust that rolls out over the floor. More than a usual hit, less than an ultimate. Never more than three strokes at once.</summary>
-    static void Stroke(Fighter who, Look look, Vector3 at, Vector3 away, Mark sign)
+    static void Stroke(Fighter who, Look look, Vector3 at, Vector3 away, Mark sign, float still)          // still: seconds the blow stands still; the stroke is at its strongest then and goes with it
     {
         int live = 0; foreach (var x in All) if (x.on && x.size == Size.Stroke) live++; if (live >= 3) return;
-        Put(Size.Stroke, look, at, away, who is Foe { Giant: true } ? 1.25f : 1); Newest = sign; Fx.Rolled(who.transform.position);
+        Put(Size.Stroke, look, at, away, who is Foe { Giant: true } ? 1.25f : 1).life = .24f + Mathf.Clamp(still, .08f, .26f); Newest = sign; Fx.Rolled(who.transform.position);
     }
 
     /// <summary>A blow or shot was stopped at this place. out_: from the defender to the one who struck.</summary>

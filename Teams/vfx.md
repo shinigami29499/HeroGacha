@@ -19,12 +19,13 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - Cost on the PC, graphics chip, mean per picture: fight 1.41 ms and 307 draw calls, crowd 1.41 ms and 329; with Celestia's own body 1.41 ms and 308, 1.43 ms and 341. `main` of that night (1c1fbea0): fight 2.21 to 2.41 ms and 507 to 526, crowd 2.33 ms and 637. The fights were not identical: not dearer, no exact saving. **Not measured on a phone.**
 - Checks in Unity on 3adabdb7: areas, hits, dome without a fault. `ball` WRONG six times, because it also measured the height of the dome while it rises, and the new fire climbs from the ground on purpose; standing it is full. The check is corrected on `claude/vfx-126`, not run in Unity yet.
 
-**1.26: `claude/vfx-126`** holds `claude/stacks` 6a15845a, the slashes (Lielle only), all effect commits of 1.25.1 and the aiming mark. The interface of 1.25.1 is not merged there: `HudBook.cs` conflicts on the hero page, the interface lead decides it.
+**1.26: `claude/vfx-126`** holds `claude/stacks` 6a15845a, `claude/motion-critical` 32b51c3e (with 1.25.1, its interface and the critical blows), the slashes (Lielle only), the aiming mark and the points below. All of it compiles; nothing of the new things has been seen in Unity yet.
 - Aiming mark (`Aim.cs`): `Aim.At(hero, place)` in every picture, `Aim.Off()`, `Aim.Now` for checks. Lin: her blow with inner and outer reach, and a thin edge at 7 m; Lielle: a ring round the feet of the target; Celestia: none. Compiles, seen in the browser. Next: the interface lead puts it into the drag (`claude/interface-126`, HudAim.cs); then look at it in Unity.
-- Standing still, flames should rise a little higher from fists and feet, so they do not look like gloves and shoes of fire (coordinator).
-- The scraps of the breaking dome without points.
+- Done, seen in the browser: standing still, round flames rise from fists and feet, higher with more stacks (`Flames.cs`, `calm`); they go down as soon as she moves, when the trails begin, so both never burn at once. In `Blaze.shader` no tongue comes loose as a dot any more.
+- Done, seen in the browser: the breaking dome. Its shell tears into broad round pieces (`Firedome.shader`, `force`), round flames fly off it (`Domefire.Scraps`, in the mesh of the live fire, so without a draw of its own).
+- First Unity turn: `film stacks 3,stacks 12,Dome breaks,burning 3,lielle`, the drag with the aiming mark, checks `areas,hits,dome,ball,lin`, then `measure`.
 - With the interface lead: the new Fire Dome picture, `Design/cards/waiting/lin-skills.jpg` on `claude/design-lead-3-396d51`, already drawn.
-- Critical blow back in: bc6ce100 was taken out by 7ce6e6f4, so revert that revert. Its length comes from `Strike.freeze` (.10 to .25 s, six tenths for a flinch). It joins `claude/motion-critical`.
+- Critical blow: back in; the stroke lasts .24 s longer than the blow stands still (`Strike.freeze`).
 - Wishes for Lielle's slashes go to the motion lead first.
 
 **1.27: Evamor's weapons.** Picture `Design/cards/waiting/evamor.jpg`, notes `Design/cards/TWINS.md` (bc6f7578 on `claude/design-lead-3-396d51`).

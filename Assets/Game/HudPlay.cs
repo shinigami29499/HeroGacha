@@ -35,7 +35,7 @@ public partial class Hud
         foreach (var job in Everybody())
         {
             var cell = At(head, x, 0, Finger, Finger); x += Finger; places["play" + job] = cell; var j = job; bool mine = !plain && job == tried; OnTap(Flat(cell, Clear), () => { if (j != Playground.Who || Playground.Plain) Try(j); });
-            var f = At(cell, 26, 26, 92, 92); Flat(f, mine ? Fire : Color.white).Cut(10); Draw(At(f, 5, 5, 82, 82), Portrait(Kit.Of(job), 0, 1, .8f), mine ? Color.white : new Color(.7f, .7f, .72f)).Round(8);
+            var f = At(cell, 26, 26, 92, 92); Flat(f, mine ? Fire : Color.white).Cut(10); Draw(At(f, 5, 5, 82, 82), Head(Kit.Of(job)), mine ? Color.white : new Color(.7f, .7f, .72f)).Round(8);
         }
         var common = At(head, x, 0, Finger, Finger); x += Finger; places["playcommon"] = common; OnTap(Flat(common, Clear), () => { if (!Playground.Plain) Plainly(); });
         var tile = At(common, 20, 20, 104, 104); Flat(tile, plain ? Fire : Color.white).Cut(10); Flat(At(tile, 5, 5, 94, 94), plain ? Ink : Color.white).Cut(8); var ink = plain ? Color.white : Ink;
@@ -94,7 +94,7 @@ public partial class Hud
     {
         ["Attack 1"] = "fist", ["Attack 2"] = "step", ["Dash"] = "vanish", ["Flying knee"] = "leap", ["Threat"] = "eye", ["Only block"] = "guard", ["Block a shot"] = "wall", ["Deflect a shot"] = "again", ["Dome breaks"] = "dome", ["Only evade"] = "vanish", ["Evade a shot"] = "arrow", ["Block and counter"] = "fist", ["Evade and counter"] = "range",
         ["Holy shot"] = "light", ["Staff push"] = "power", ["Heal an ally"] = "healer", ["Cleanse"] = "aura", ["Gentle Flame"] = "inner", ["Walk"] = "step", ["Run"] = "vanish",
-        ["Light hit"] = "melee", ["Heavy hit"] = "fist", ["Shot"] = "arrow", ["Push"] = "pace", ["Pull"] = "again", ["Slam"] = "hammer", ["Throw"] = "ball", ["Stun"] = "star", ["Burn"] = "burn", ["Poison"] = "skull", ["Lightning"] = "spark", ["Low health"] = "health",
+        ["Light hit"] = "melee", ["Heavy hit"] = "fist", ["Shot"] = "arrow", ["Push"] = "pace", ["Pull"] = "again", ["Slam"] = "hammer", ["Throw"] = "ball", ["Stun"] = "star", ["Burn"] = "burn", ["Poison"] = "skull", ["Attack down"] = "snapped", ["Defense down"] = "cracked", ["Lightning"] = "spark", ["Low health"] = "health",
         ["Down"] = "hammer", ["Get up"] = "leap", ["Launch"] = "rebirth", ["Idle"] = "warrior", ["Victory"] = "bless", ["Defeated"] = "skull"
     };
 
