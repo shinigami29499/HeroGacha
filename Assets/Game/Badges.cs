@@ -2,11 +2,11 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>A row of small signs for what is on a fighter: a flat coloured plate with a white sign, the number beside it, below a thin line that runs down with the time left; for the burn five pieces, one for each stack to the next level. Bad ones have two corners cut. All signs of a row are one mesh, built anew only when something that can be seen has changed.</summary>
+/// <summary>A row of small signs for what is on a fighter: a flat coloured plate with a white sign, the number beside it, below a thin line that runs down with the time left; the burn has five pieces above it as well, one for each stack to the next level. Bad ones have two corners cut. All signs of a row are one mesh, built anew only when something that can be seen has changed.</summary>
 [RequireComponent(typeof(CanvasRenderer))]
 public class Badges : MaskableGraphic
 {
-    /// <summary>One sign. id: what it stands for (Hud.States_); number: 0 = none; share: of the line below; pieces: of five instead of the line, -1 = a line.</summary>
+    /// <summary>One sign. id: what it stands for (Hud.States_); number: 0 = none; share: of the line below; pieces: how many of the five above the sign are lit, -1 = no pieces.</summary>
     public struct Tag { public int id, number, pieces; public Rect sign; public Color plate, line; public bool bad; public float share; }
     /// <summary>Where a sign is, from the upper left corner, y downwards.</summary>
     public struct Spot { public int id; public Rect at; }
@@ -40,8 +40,8 @@ public class Badges : MaskableGraphic
         for (int i = 0; i < spots.Count; i++)
         {
             var t = tags[i]; var at = spots[i].at; float x = at.x, w = at.width; end = x + w + gap; bool low = t.pieces >= 0 && t.number == 0; Body(x, 0, w, q, t.plate, t.bad); float rim = q * .09f; Quad(x + rim, rim, q - 2 * rim, q - 2 * rim, t.sign, low ? new Color(1, 1, 1, .6f) : Color.white); if (t.number > 0) Digits(t.number.ToString(), x + q * .98f, q * .21f, q * .58f);
-            if (t.pieces < 0) { Flat(x, size - h, w, h, dark); if (t.share > 0) Flat(x, size - h, w * t.share, h, t.line); continue; }
-            float gap5 = size * .05f, wide = (w - 4 * gap5) / 5; for (int k = 0; k < 5; k++) Flat(x + k * (wide + gap5), size - h, wide, h, k < t.pieces ? t.line : dark);
+            Flat(x, size - h, w, h, dark); if (t.share > 0) Flat(x, size - h, w * t.share, h, t.line); if (t.pieces < 0) continue;
+            float gap5 = size * .05f, wide = (w - 4 * gap5) / 5; for (int k = 0; k < 5; k++) Flat(x + k * (wide + gap5), -h - gap5, wide, h, k < t.pieces ? t.line : dark);
         }
         if (hidden > 0) Digits("+" + hidden, end, q * .20f, q * .60f);
 
