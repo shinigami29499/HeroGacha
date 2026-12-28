@@ -18,7 +18,7 @@ Written by the main session only (the coordinator). Last change: 29 December 202
 | Fight | hands motion over | stacks, Lielle stands longer, rules of Evamor |
 | Motion (new) | takes over; Celestia's staff and sleeves | Lielle's moves, Evamor's plan |
 | VFX | Lin's covering fire | Unity turn for 1.25, Fire Dome as a shell of fire, slashes |
-| Design (cards and drawings) | finishes Celestia's grip; three versions of Lin's card | Evamor's sheet, skill pictures (Celestia first) |
+| Design (cards and drawings) | three versions of Lin's card (the owner is waiting) | Celestia's clip in Flow, Evamor's sheet, Celestia's grip, skill pictures (Celestia first) |
 | Model (new) | takes over; Lielle's body | heads from the side, Evamor's two bodies after the sheet |
 | Interface | 1.24 in Unity | numbers and bars for 1.25, the new look |
 | UI writer, Story | idle, all delivered | texts of Evamor's skills; whatever changes |
@@ -82,7 +82,7 @@ The owner is away, wants the whole game far better (speed, gameplay, mechanics, 
 
 **Skill pictures** (owner, 29 December: "does the design redesign the skill icon base on new card art style?"). They were not: Lin has her old clothes on black ground, Celestia's light is violet. Ordered from the design lead: a new set of twelve (Lin, Celestia, Lielle) in the card style on the hero's theme colour; Lin's four first, for the owner to judge. After the twins' Flow sheet, the moving cards and Lielle's body. Since Lin's card is being redrawn: Celestia's four first, Lin's after her new card is picked.
 
-**Moving cards in the game, 01:16:** Celestia (4 s) and Lielle (2 s) are in `claude/interface-look`, compiled, not run in Unity or on a phone. Lin's is stopped (owner, 29 December: "stop the animation for lin. I think lin art card can be better").
+**Moving cards in the game, 01:16:** Celestia (4 s) and Lielle (2 s) are in `claude/interface-look`, compiled, not run in Unity or on a phone. Lin's is stopped (owner, 29 December: "stop the animation for lin. I think lin art card can be better"). **Celestia's is made again in Flow** (owner, 02:15: "use flow. fix what I asked"): 4 seconds, drifting holy beams, soft small light at the lily; at most 3 tries of 12 credits, 228 left before, floor 100. The owner saves the file; until then the loop painted in code stays.
 
 **Lin's card gets better** (same message). Beside the other two, red hair is lost on the red ground, the fire is equally bright everywhere, the dragon melts into it, there is little light and shade, and a second braid runs behind her. Design lead draws three versions in a clean Flow project, 0 credits: A today's pose, B the dragon as a ring round her, C a quiet standing moment. Face, clothes and burning fists stay. The owner picks; until then today's card stays in the game. No more clips of Lin before that.
 
