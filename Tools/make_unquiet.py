@@ -14,10 +14,13 @@ args = sys.argv[sys.argv.index("--") + 1:]
 source, home = os.path.abspath(args[0]), os.path.abspath(args[1]); review = os.path.abspath(args[2]) if len(args) > 2 else None
 
 
-def soften(body):
+def soften(body, finer):
     """One step finer and rounder, so the edges are as soft as those of the heroes."""
-    bpy.context.view_layer.objects.active = body; m = body.modifiers.new("Soft", "SUBSURF"); m.levels = m.render_levels = 1; m.uv_smooth = "NONE"; m.boundary_smooth = "PRESERVE_CORNERS"
-    bpy.ops.object.modifier_apply(modifier="Soft"); me = body.data
+    bpy.context.view_layer.objects.active = body; body.select_set(True)
+    if finer:
+        m = body.modifiers.new("Soft", "SUBSURF"); m.levels = m.render_levels = 1; m.uv_smooth = "NONE"; m.boundary_smooth = "PRESERVE_CORNERS"
+        bpy.ops.object.modifier_apply(modifier="Soft")
+    me = body.data
     bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.triangulate(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
     for p in me.polygons: p.use_smooth = True
     for v in me.vertices:                              # the game takes four bones for a corner
@@ -49,26 +52,33 @@ def build(kind):
     joints = {b.name[6:]: tuple(rig.matrix_world @ b.head_local) for b in rig.data.bones if b.name.startswith("J_Bip_")}
     s = parts.MAKE[kind](joints)
 
-    me = bpy.data.meshes.new("Body"); me.from_pydata(s.grown(), [], s.F); me.update()
-    uv = me.uv_layers.new(name="UVMap")
-    for p, c in zip(me.polygons, s.C):
-        p.use_smooth = True
-        for l in p.loop_indices: uv.data[l].uv = ((c + .5) / 16, .5)
-    bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
-    body = bpy.data.objects.new("Body", me); bpy.context.scene.collection.objects.link(body); body.parent = rig; body.matrix_parent_inverse = rig.matrix_world.inverted()
-    groups = {n: body.vertex_groups.new(name="J_Bip_" + n) for n in sorted({n for w in s.W for n in w})}
-    for i, w in enumerate(s.W):
-        for n, v in w.items(): groups[n].add([i], v, "REPLACE")
-    soften(body); paint(body); body.modifiers.new("Armature", "ARMATURE").object = rig
+    grown = s.grown(); m = bpy.data.materials.new("N00_Unquiet_PLAIN"); made = []
+    for rough in (False, True):                        # the soft pieces and those that stay rough, joined afterwards
+        take = [k for k in range(len(s.F)) if (k in s.rough) == rough]; used = sorted({i for k in take for i in s.F[k]}); new = {i: n for n, i in enumerate(used)}
+        if not take: continue
+        me = bpy.data.meshes.new("Body"); me.from_pydata([grown[i] for i in used], [], [[new[i] for i in s.F[k]] for k in take]); me.update(); me.materials.append(m); uv = me.uv_layers.new(name="UVMap")
+        for p, k in zip(me.polygons, take):
+            for l in p.loop_indices: uv.data[l].uv = ((s.C[k] + .5) / 16, .5)
+        bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
+        o = bpy.data.objects.new("Body", me); bpy.context.scene.collection.objects.link(o); groups = {n: o.vertex_groups.new(name="J_Bip_" + n) for n in sorted({n for i in used for n in s.W[i]})}
+        for i in used:
+            for n, v in s.W[i].items(): groups[n].add([new[i]], v, "REPLACE")
+        soften(o, not rough); made.append(o)
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in made: o.select_set(True)
+    body = bpy.context.view_layer.objects.active = made[0]
+    if len(made) > 1: bpy.ops.object.join()
+    body.name = "Body"; me = body.data; me.name = "Body"; body.parent = rig; body.matrix_parent_inverse = rig.matrix_world.inverted()
+    paint(body); body.modifiers.new("Armature", "ARMATURE").object = rig
 
     im = bpy.data.images.new("palette", 128, 64, alpha=True); px = np.ones((64, 128, 4), np.float32); up = np.linspace(0, 1, 64)
     for c, h in enumerate(parts.COLOURS):
-        base = np.array([int(h[k:k + 2], 16) / 255 for k in (0, 2, 4)]); dark, light = (base, base) if c in parts.PLAIN else (base * (.56, .52, .64), np.clip(base * (1.24, 1.24, 1.20) + .03, 0, 1))
+        base = np.array([int(h[k:k + 2], 16) / 255 for k in (0, 2, 4)]); dark, light = (base, base) if c in parts.PLAIN else (base * (.56, .52, .64), np.clip(base * (1.16, 1.16, 1.14) + .015, 0, 1))
         for ch in range(3): px[:, c * 8:c * 8 + 8, ch] = np.interp(up, [0, .42, .60, 1], [dark[ch], base[ch], base[ch], light[ch]])[:, None]
     im.pixels.foreach_set(px.ravel()); im.filepath_raw = os.path.join(folder, "palette.png"); im.file_format = "PNG"; im.save()
-    m = bpy.data.materials.new("N00_Unquiet_PLAIN"); m.use_nodes = True
+    m.use_nodes = True
     t = m.node_tree.nodes.new("ShaderNodeTexImage"); t.image = im; t.interpolation = "Linear"
-    b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"); m.node_tree.links.new(t.outputs[0], b.inputs[0]); m.node_tree.nodes.active = t; me.materials.append(m)
+    b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"); m.node_tree.links.new(t.outputs[0], b.inputs[0]); m.node_tree.nodes.active = t
     with open(os.path.join(folder, "materials.txt"), "w", encoding="utf-8") as f: f.write("N00_Unquiet_PLAIN=palette.png")
     shutil.copy(os.path.join(os.path.dirname(source), "bones.txt"), os.path.join(folder, "bones.txt"))
     bpy.ops.export_scene.fbx(filepath=os.path.join(folder, "Hero.fbx"), object_types={"ARMATURE", "MESH"}, add_leaf_bones=False, bake_anim=False, use_mesh_modifiers=False,
@@ -93,10 +103,10 @@ def show(kind, rig, joints):
     body = g["BODY"] = g["Body"](True); one = bpy.data.objects["Body"]; one.hide_render = True; bpy.context.view_layer.update(); s_ = math.radians(44); game = lambda a: (math.sin(math.radians(a)) * math.cos(s_), -math.cos(math.radians(a)) * math.cos(s_), math.sin(s_))
     def picture(name, pose, views, size=(520, 620)):
         body.pose(pose); got = g["drawn"](one, g["skinned"](one, body.frame())); g["stage"](size)
-        for tag, way, high, ortho in views: g["shot"](os.path.join(review, f"{kind}-{name}{tag}.png"), way, (0, 0, .95 if high > 2 else .8), high, ortho)
+        for tag, way, high, ortho in views: g["shot"](os.path.join(review, f"{kind}-{name}{tag}.png"), way, (0, 0, 1.08 if kind == "caster" else .95), high, ortho)
         for o in got: bpy.data.objects.remove(o)
     # she looks to -y, the enemy to its left or right on the screen: 90 is the view from its right side
-    stand = g["idle"](0); tall = 2.35 if kind != "fighter" else 2.1
+    stand = g["idle"](0); tall = {"fighter": 2.1, "caster": 2.75}.get(kind, 2.35)
     picture("stand", stand, [("-front", (0, -1, .05), tall, True), ("-quarter", (-.7, -.7, .1), tall, True), ("-side", (-1, 0, .05), tall, True), ("-back", (.3, 1, .1), tall, True), ("-game", game(-90), 2.6, False), ("-game-front", game(-35), 2.6, False)])
     picture("stand-real", stand, [("", game(-90), 2.6, False)], (150, 150))
     picture("run", g["run"](.1), [("", game(-90), 2.6, False)])
