@@ -33,7 +33,6 @@ public partial class Hud
     const float HelpTop = 136, HelpHigh = 922, TreeRow = 120, TreeWide = 400, CardLeft = 470, CardWide = 960, SmallHigh = 144, TermLeft = 1462, TermWide = 418;
     const float TreeTop = 144;          // the list begins under the back button's area of a touch, which reaches to 144
     bool HelpWay => HelpBook.Count > 0;
-    const string Empty = "Nothing special";          // a field that has nothing to say
 
     RectTransform help, helpBack, helpBody; CanvasGroup helpFade; ScrollRect rail; (Vector2, float) helpBuilt; string helpFrom = "pause";
     readonly List<string> helpSpill = new(); readonly List<string> helpWords = new();          // of the shown card: what had no room, the explained words
@@ -182,7 +181,7 @@ public partial class Hud
         float x = 32, y = 146;
         foreach (string field in chapter.fields)
         {
-            var found = part.chips.Where(c => c.label == field).Concat(main.chips.Where(c => c.label == field)).FirstOrDefault(); string value = found.value ?? Empty; if (value == Empty) continue;
+            var found = part.chips.Where(c => c.label == field).Concat(main.chips.Where(c => c.label == field)).FirstOrDefault(); string value = found.value ?? "Nothing special";
             float label = Wide(field, 23), room = CardWide - 64 - label - 48; var chip = At(r, x, y, 10, 58); var back = Flat(At(chip, 0, 0, 10, 58), Paper).Round(10);
             var words = HelpLay(value, part.job, room, 28, true); float w = label + 12 + words.wide + 36;
             if (x > 32 && x + w > CardWide - 32) { x = 32; y += 68; chip.anchoredPosition = new Vector2(x, -y); }
@@ -193,21 +192,13 @@ public partial class Hud
 
         // the effect, one to a line
         foreach (var (text, job) in part.effect) { var p = HelpLay(text, job, CardWide - 68, 36, true); HelpDraw(r, p, 34, y); y += p.high + 4; }
-        var block = (part.block.Count > 0 ? part.block : main.block).Where(b => b.text != Empty).ToList();
-        if (block.Count > 0)
-        {
-            y += 16; Flat(At(r, 34, y, CardWide - 68, 2), Hair); Flat(At(r, 34, y - 2, 44, 6), color); y += 16;
-            Word(At(r, 34, y, 500, 40), chapter.head, 27, color, thick: true, dark: false); y += 48;
-            foreach (var (text, job) in block) { var p = HelpLay(text, job, CardWide - 68, 31, false); HelpDraw(r, p, 34, y); y += p.high + 4; }
-        }
+        y += 16; Flat(At(r, 34, y, CardWide - 68, 2), Hair); Flat(At(r, 34, y - 2, 44, 6), color); y += 16;
+        Word(At(r, 34, y, 500, 40), chapter.head, 27, color, thick: true, dark: false); y += 48;
+        foreach (var (text, job) in part.block.Count > 0 ? part.block : main.block) { var p = HelpLay(text, job, CardWide - 68, 31, false); HelpDraw(r, p, 34, y); y += p.high + 4; }
 
         // the tip stands at the lower edge
-        string tip = part.tip != "" ? part.tip : main.tip; float at = high - 20;
-        if (tip != "" && tip != Empty)
-        {
-            var say = HelpLay(tip, part.job, CardWide - 48 - 140, 29, false); float low = Mathf.Max(72, say.high + 24); at -= low;
-            var box = At(r, 24, at, CardWide - 48, low); Flat(box, new Color(1, .945f, .902f)).Round(12); Word(At(box, 22, 0, 90, low), "Tip", 28, new Color(.70f, .33f, .04f), thick: true, dark: false); HelpDraw(box, say, 116, (low - say.high) / 2);
-        }
+        string tip = part.tip != "" ? part.tip : main.tip; var say = HelpLay(tip == "" ? "Nothing special" : tip, part.job, CardWide - 48 - 140, 29, false); float low = Mathf.Max(72, say.high + 24), at = high - 20 - low;
+        var box = At(r, 24, at, CardWide - 48, low); Flat(box, new Color(1, .945f, .902f)).Round(12); Word(At(box, 22, 0, 90, low), "Tip", 28, new Color(.70f, .33f, .04f), thick: true, dark: false); HelpDraw(box, say, 116, (low - say.high) / 2);
         if (y > at - 4) helpSpill.Add($"{card.title} {part.title}: {y - at + 4:0} too high");
 
         if (card.parts.Count > 0) HelpSmall(on, card, HelpTop + high + 20);
