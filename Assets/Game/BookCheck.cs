@@ -231,14 +231,20 @@ public static class BookCheck
         Hud.Open("home"); yield return Calm(); s = touch("homechange"); yield return Calm(); Large("home", "standsWarrior", "standsHealer"); yield return shot("home-pick");
         s = touch("standsHealer"); yield return Calm(); log.WriteLine($"screens, {s}: {Progress.HomeHero} stands there {Say(Progress.HomeHero == Job.Healer)}"); yield return shot("home-healer"); Progress.HomeHero = Job.Warrior; Hud.Open("home"); yield return Calm();
         // A story fight, lost and then won.
-        Hud.Open("chapters"); yield return Calm(); touch("chapter0"); yield return Calm(); s = touch("chapterfight"); yield return Fight();
+        Hud.Open("chapters"); yield return Calm(); touch("chapter0"); yield return Calm(); touch("chapterfight"); yield return Calm(); Large("scene", "sceneskip"); var read = Hud.ScenesRead; float over = Hud.SceneOver();
+        log.WriteLine($"scene, before the first fight: page {Hud.Page}, {read.all} scenes, {read.strangers} lines of nobody, the longest line {over:0} past its place {Say(Hud.Page == "scene" && read.all == StoryRun.Chapters && read.strangers == 0 && over <= 0)}");
+        yield return new WaitForSecondsRealtime(2); var told = Hud.SceneState; yield return shot("scene-first"); touch("scenenext"); yield return null; yield return null; var next = Hud.SceneState; touch("scenenext"); yield return null; yield return null; bool whole = Hud.SceneState.whole && Hud.SceneState.beat == next.beat;
+        log.WriteLine($"scene, a tap: line {told.beat} of {told.all}, then {next.beat}, a tap while it is written shows the whole of it {Say(told.whole && next.beat == told.beat + 1 && !next.whole && whole)}"); yield return new WaitForSecondsRealtime(.6f); yield return shot("scene-second");
+        for (int i = 0; i < 40 && Hud.SceneState.beat < Hud.SceneState.all - 1; i++) { touch("scenenext"); yield return null; yield return null; }
+        log.WriteLine($"scene, the last line stands alone {Say(Hud.SceneState.who == "" && Hud.Page == "scene")}"); yield return shot("scene-foe"); s = touch("sceneskip"); yield return Fight();
         log.WriteLine($"screens, {s}: a story fight {Say(StoryRun.On && StoryRun.Chapter == 0 && Hud.Page == "" && !Fx.Paused)}");
         Hud.Open("pause"); yield return Calm(); yield return shot("pause-story"); Hud.Open(""); yield return Calm();
         StoryRun.Lost(); yield return new WaitForSecondsRealtime(2.5f); yield return Calm(); Large("result", "resulthome", "resultheroes", "resultagain"); yield return shot("result-lost");
         s = touch("resultagain"); yield return Fight(); log.WriteLine($"screens, {s}: the fight once more {Say(StoryRun.On && Hud.Page == "")}");
-        coins = Progress.Coins; StoryRun.Cleared(StoryRun.Rounds(0)); yield return new WaitForSecondsRealtime(1); yield return Calm(); Large("result", "resulthome", "resultagain", "resultnext"); yield return shot("result-won");
+        coins = Progress.Coins; StoryRun.Cleared(StoryRun.Rounds(0)); yield return new WaitForSecondsRealtime(1); yield return Calm(); log.WriteLine($"scene, after the first win: page {Hud.Page} {Say(Hud.Page == "scene")}"); yield return shot("scene-after"); touch("sceneskip"); yield return Calm(); Large("result", "resulthome", "resultagain", "resultnext"); yield return shot("result-won");
         log.WriteLine($"screens, won: coins {coins} to {Progress.Coins}, the second chapter open {Say(Progress.Coins > coins && StoryRun.Won(0) && StoryRun.Open(1) && !StoryRun.On)}");
-        s = touch("resultnext"); yield return Calm(); log.WriteLine($"screens, {s}: page {Hud.Page} {Say(Hud.Page == "chapter")}");
+        foreach (int c in new[] { 2, 6, 7 }) { Hud.ShowScene(c, c == 6); yield return Calm(); yield return new WaitForSecondsRealtime(1.5f); yield return shot("scene-chapter" + (c + 1)); }
+        Hud.Open("result"); yield return Calm(); s = touch("resultnext"); yield return Calm(); log.WriteLine($"screens, {s}: page {Hud.Page} {Say(Hud.Page == "chapter")}");
         // Home, and the endless fight again for the checks that follow.
         Hud.Open("home"); yield return Calm(); Arena.Restart(); yield return Fight(); Hud.Open("pause"); yield return Calm();
         log.WriteLine($"screens, every word is written{(Hud.Unsaid == "" ? "" : ": missing " + Hud.Unsaid)} {Say(Hud.Unsaid == "")}");

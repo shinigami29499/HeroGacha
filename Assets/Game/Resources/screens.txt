@@ -126,3 +126,5 @@ problem.copy = Your saved game could not be read, so an older copy of it was loa
 problem.newer = This save is from a newer version, so your progress is not being saved. Update the game.
 problem.unreadable = Your saved game could not be read. The old files were kept, and a new game was started.
 problem.save = Your progress could not be saved. Check that your phone has free space.
+
+scene.skip = Skip

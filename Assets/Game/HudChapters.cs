@@ -86,7 +86,7 @@ public partial class Hud
         StoryRun.MarkRead(chosen);          // the whole chapter stands on this one page
 
         // On into the fight.
-        int fight = chosen; Orange(all, 1920 - 40 - MainW, 908, true, "chapterfight", "Fight", () => StartStory(fight));
+        int fight = chosen; Orange(all, 1920 - 40 - MainW, 908, true, "chapterfight", "Fight", () => ToFight(fight));
         Word(At(all, 1920 - 40 - MainW - 420, 958, 390, 50), Said("story.rounds", StoryRun.Rounds(chosen)), 34, Lead, TextAnchor.MiddleRight, true, false);
     }
 

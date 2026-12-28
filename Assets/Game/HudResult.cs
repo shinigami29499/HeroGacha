@@ -10,10 +10,12 @@ public partial class Hud
     void Heed(int chapter, bool won, IReadOnlyList<Reward> got) { outcome = (chapter, won, got); outcomeAt = Time.unscaledTime; fought = true; }
 
     /// <summary>A moment after the fight has ended, its result; a lost one a little later, so that the last fall is seen.</summary>
-    void Outcome() { if (outcome is { } o && open == "" && Time.unscaledTime - outcomeAt > (o.won ? .3f : 2)) Open("result"); }
+    void Outcome() { if (outcome is { } o && open == "" && Time.unscaledTime - outcomeAt > (o.won ? .3f : 2)) { if (Told(o.chapter, o.won)) Open("result"); else Tell(o.chapter, true); } }
 
     /// <summary>The fight after this chapter. The scene is loaded anew.</summary>
     void StartStory(int chapter) { Fx.Paused = false; StoryRun.Fight(chapter); }
+    /// <summary>The same fight once more, without the scene before it.</summary>
+    void Again_(int chapter) { fromPage = false; StartStory(chapter); }
 
     void ResultPage()
     {
@@ -31,13 +33,13 @@ public partial class Hud
         Press(p, at, y, w, h, "resulthome", Said("result.home"), Kind_.White, ToHome); at += w + gap;
         if (o.won)
         {
-            if (!more) Orange(p, at, y, true, "resultagain", Said("result.again"), () => StartStory(chapter));
-            else { Press(p, at, y, w, h, "resultagain", Said("result.again"), Kind_.White, () => StartStory(chapter)); Orange(p, at + w + gap, y, true, "resultnext", Said("result.next"), () => { came.Clear(); Read(chapter + 1); }); }
+            if (!more) Orange(p, at, y, true, "resultagain", Said("result.again"), () => Again_(chapter));
+            else { Press(p, at, y, w, h, "resultagain", Said("result.again"), Kind_.White, () => Again_(chapter)); Orange(p, at + w + gap, y, true, "resultnext", Said("result.next"), () => { came.Clear(); Read(chapter + 1); }); }
         }
         else
         {
             Press(p, at, y, w, h, "resultheroes", Said("result.heroes"), Kind_.White, () => { came.Clear(); Open("heroes"); }); at += w + gap;
-            Orange(p, at, y, true, "resultagain", Said("result.retry"), () => StartStory(chapter));
+            Orange(p, at, y, true, "resultagain", Said("result.retry"), () => Again_(chapter));
         }
     }
 }

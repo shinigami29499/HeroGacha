@@ -9,7 +9,7 @@ public partial class Hud
 {
     /// <summary>Seconds a page needs to come or to go; the same after the scene was loaded anew, from a light page straight into the dark fight; and seconds until another weather is seen behind the menu.</summary>
     public const float Soft = .45f, Leaving = .75f, Turning = .5f;
-    static readonly string[] Order = { "home", "chapters", "chapter", "recruit", "items", "shop", "missions", "mail", "pause", "settings", "legend", "news", "heroes", "hero", "skill", "raise", "help", "team", "members", "play", "end", "result", "title" };          // from the lowest to the highest
+    static readonly string[] Order = { "home", "chapters", "chapter", "recruit", "items", "shop", "missions", "mail", "pause", "settings", "legend", "news", "heroes", "hero", "skill", "raise", "help", "team", "members", "play", "end", "scene", "result", "title" };          // from the lowest to the highest
 
     /// <summary>One page on its way. share: 0 away, 1 fully there. going: it was made anew, this is the old one that only fades away.</summary>
     class Leaf { public int rank; public RectTransform root; public CanvasGroup group; public float share; public bool going; }
@@ -66,7 +66,7 @@ public partial class Hud
     void LateUpdate()
     {
         if (mist > 0) { mist = Mathf.MoveTowards(mist, 0, Tick / Turning); Thin(); if (mist <= 0 && stale) { stale = false; Change(); } }
-        Roll(); bool covered = false; float step = Tick / Soft; int now = Array.IndexOf(Order, open);
+        Speak(); Roll(); bool covered = false; float step = Tick / Soft; int now = Array.IndexOf(Order, open);
         for (int i = leaves.Count - 1; i >= 0; i--)
         {
             var l = leaves[i]; if (l.share <= 0 && !Mine(l)) { if (l.root.gameObject.activeSelf || l.going) Away(l); continue; }

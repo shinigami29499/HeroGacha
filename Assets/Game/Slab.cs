@@ -13,6 +13,7 @@ public class Slab : MaskableGraphic
     public bool free;                                 // foot keeps its own strength; otherwise it fades together with the colour
     public bool run;                                  // a light that runs around the outline (line: its width, soft: its glow); Hud turns it for all at once
     public bool painted;                              // the picture holds its colours as painted, not linear (Puppet.cs)
+    public float lean;                                // how far the upper edge stands to the right of the lower one
     public bool up;                                   // fills from below instead of from the left
     float begin, fill = 1, start, stop; Color foot; int way;              // way: 1 fades to foot downwards, 2 to the right
 
@@ -52,7 +53,7 @@ public class Slab : MaskableGraphic
         void Corner(float x, float y)
         {
             var v = UIVertex.simpleVert; var at = new Vector2(r.x + r.width * x + (x > .5f || x == w && w > 0 && x != 0 ? soft : -soft), r.y + r.height * y + (y > .5f || y == h && y != 0 ? soft : -soft));
-            v.position = at; v.color = way == 0 ? color : Color.Lerp(color, low, Share(way == 1 ? 1 - y : x)); v.uv0 = new Vector4(part.x + part.width * x, part.y + part.height * y, run ? 1 : 0, painted ? 1 : 0); v.uv1 = new Vector4(at.x - mid.x, at.y - mid.y, half.x, half.y); v.uv2 = new Vector4(Form(half), line, soft, grey); vh.AddVert(v);
+            v.position = new Vector2(at.x + (lean == 0 ? 0 : lean * ((at.y - mid.y) / r.height)), at.y); v.color = way == 0 ? color : Color.Lerp(color, low, Share(way == 1 ? 1 - y : x)); v.uv0 = new Vector4(part.x + part.width * x, part.y + part.height * y, run ? 1 : 0, painted ? 1 : 0); v.uv1 = new Vector4(at.x - mid.x, at.y - mid.y, half.x, half.y); v.uv2 = new Vector4(Form(half), line, soft, grey); vh.AddVert(v);
         }
         float Share(float t) => stop > start ? Mathf.SmoothStep(0, 1, (t - start) / (stop - start)) : t;
         if (way > 0 && stop > start)
