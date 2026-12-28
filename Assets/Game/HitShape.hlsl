@@ -26,7 +26,7 @@ half4 RoundHit(float2 p, float t, float own, float size, float front, float form
     float burn = smoothstep(.0, .20, warm); cover *= lerp(.78, .96, burn) * (1 - smoothstep(.42, .88, t)); return half4(lerp(smoke, fire, burn) * cover, cover);
 }
 
-// p: x the way of the blow, 1 = the size of the sign; m: x age 0..1, y own number, z colours (0 fire, 1 lightning, 2 holy, 3 poison, 4 a broken heavy attack, 5 the enemies), w size (Hits.Size); front: 1 the half before the body, 0 the half behind it; form: what kind of blow (Hits.Form); high: height in the world. Gives colour times cover, cover.
+// p: x the way of the blow, 1 = the size of the sign; m: x age 0..1, y own number, z colours (0 fire, 1 lightning, 2 holy, 3 poison, 4 a broken heavy attack, 5 the enemies), w size (Hits.Size, 7 the stroke of a critical blow); front: 1 the half before the body, 0 the half behind it; form: what kind of blow (Hits.Form); high: height in the world. Gives colour times cover, cover.
 half4 HitShape(float2 p, float4 m, float front, float form, float high)
 {
     float t = m.x, own = m.y, look = m.z, size = m.w, px = max(fwidth(p.y), fwidth(p.x)), w = max(px, 1e-4) * 1.1; half3 low, mid, top, ink;
@@ -39,6 +39,15 @@ half4 HitShape(float2 p, float4 m, float front, float form, float high)
 
     bool cool = abs(look - 1) < .5 || look > 4.5; half3 white = cool ? half3(1.12, 1.56, 1.48) : half3(1.62, 1.44, 1.04);          // the heart of a cold blow is never golden
 
+    if (size > 6.5)          // a critical blow of fist or foot: a flash where it lands, then one broad curved stroke with round ends along the way of the blow
+    {
+        float side = frac(own * 5.7) < .5 ? -1 : 1, roll = Billow(p * 3.2 + own * 2.3 - float2(t * 2, 0)) - .42; float2 q = p - float2(.05, -.95 * side); q.y *= side;          // the stroke lies on a circle that touches the place of contact
+        float a = atan2(q.x, q.y), u = saturate(t / .34), v = saturate((t - .24) / .76), head = -.62 + 1.62 * (1 - (1 - u) * (1 - u) * (1 - u)), tail = -.62 + 1.28 * v * v * (3 - 2 * v), fat = .20 * (1 - .55 * v), k = saturate((a - tail) / max(head - tail, .01));
+        float e1 = saturate(1 - (head - a) / (fat * .72)), e0 = saturate(1 - (a - tail) / (fat * .5)), thick = fat * (.42 + .50 * sin(2.45 * pow(k, 1.2))) * sqrt(saturate(1 - e1 * e1)) * sqrt(saturate(1 - e0 * e0)) * step(tail, a) * step(a, head), d = thick + roll * .10 * thick / .2 - abs(length(q) - 1);
+        float in_ = d / fat, cover = smoothstep(0, .02 + w, d) * step(.004, thick) * (1 - smoothstep(.58, .86, t)), warm = in_ * 1.15 + .30 * k - .55 * v + roll * .25;
+        half3 c2 = lerp(low, mid, smoothstep(.16, .28, warm)); c2 = lerp(c2, top, smoothstep(.52, .66, warm)); c2 = lerp(c2, white, smoothstep(.92, 1.08, warm)); half4 o2 = half4(c2 * cover, cover) * .94;
+        float r2 = length(p - float2(.05, .02)) / (1 + roll * .16), flash = 1 - smoothstep(.16, .42, t), a2 = smoothstep(.40, .06, r2) * flash; Over(o2, lerp(top, white, smoothstep(.30, .12, r2)), a2 * .92); float glow = exp(-r2 * r2 * 7) * flash * .35; o2.rgb += mid * glow * (1 - o2.a); return front * o2;
+    }
     if (size > 5.5)          // a drop of poison
     {
         float r0 = .72 - length(p), a0 = smoothstep(-w, w, r0) * (1 - smoothstep(.6, 1.0, t)); half3 c0 = lerp(low, mid, smoothstep(.75, .35, length(p))); c0 = lerp(c0, top, smoothstep(.34, .18, length(p - float2(.2, .22)))); c0 = lerp(c0, ink, Drawn(r0, high, 0)); return front * half4(c0 * a0, a0);
