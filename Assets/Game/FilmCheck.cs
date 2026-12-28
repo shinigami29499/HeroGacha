@@ -34,6 +34,22 @@ public static class FilmCheck
                     Hero.Team[0].Await(foe.transform.position + Vector3.right * (side == 0 ? -1.6f : 1.6f)); for (int i = 0; i < 40; i++) yield return null; Begin(name); aim = foe; foe.Ignite(null, 0, 0); foe.Sear(Hero.Team[0], level > 0 ? 0 : 3, level); for (int i = 0; i < 90; i++) yield return Picture();
                     aim = null; foe.Ignite(null, 0, 0); continue;
                 }
+                if (name.StartsWith("light ", System.StringComparison.OrdinalIgnoreCase))          // "light barrier": one of Celestia's lights by itself on whoever stands there: barrier, sanctuary, vow, pulse, blink, heal, shot
+                {
+                    var star = Hero.Team[0]; var feet = star.transform.position; feet.y = 0; Vector3 ahead = Vector3.right * (side == 0 ? 1 : -1), chest = Vector3.up * .75f; Begin(name); for (int i = 0; i < 8; i++) yield return Picture();
+                    switch (name.Substring(6).ToLowerInvariant())
+                    {
+                        case "barrier": Holy.Barrier(star, 2.2f, true); break;
+                        case "sanctuary": Holy.Sanctuary(star, 1.6f); break;
+                        case "vow": Holy.Vow(star, 1); break;
+                        case "pulse": for (int k = 1; k < 4; k++) { Holy.Pulse(star, k, 2.4f); for (int i = 0; i < 40; i++) yield return Picture(); } break;
+                        case "blink": Holy.Blink(star, feet - ahead * 1.2f, feet + ahead * 1.2f); break;
+                        case "heal": Holy.Third(star); break;
+                        case "shot": Holy.Hit(feet + chest, ahead); break;
+                        default: log.WriteLine($"{name}: no such light WRONG"); break;
+                    }
+                    for (int i = 0; i < 150; i++) yield return Picture(); continue;
+                }
                 if (name.StartsWith("stacks ", System.StringComparison.OrdinalIgnoreCase))          // "stacks 8": her fire with that many stacks: she stands, throws her two attacks and takes a few quick steps
                 {
                     if (!int.TryParse(name.Substring(7), out int n)) { log.WriteLine($"{name}: no number WRONG"); continue; }
@@ -90,7 +106,7 @@ public static class FilmCheck
             {
                 // The game window is small, so the picture is drawn at twice its size. The dome and Dragon Flame need nearly all of its height.
                 var all = ScreenCapture.CaptureScreenshotAsTexture(2); float big = all.width / (float)Screen.width; var at = Camera.main.WorldToScreenPoint((aim ? aim : Hero.Team[0]).transform.position + Vector3.up * .7f) * big;
-                int h = (int)(all.height * (scene.StartsWith("dome", System.StringComparison.OrdinalIgnoreCase) || scene.StartsWith("dragon", System.StringComparison.OrdinalIgnoreCase) ? .95f : .5f)) & ~1, w = h * 4 / 3 & ~1, x = Mathf.Clamp((int)at.x - w / 2, 0, all.width - w), y = Mathf.Clamp((int)at.y - h / 2, 0, all.height - h);
+                int h = (int)(all.height * (scene.StartsWith("dome", System.StringComparison.OrdinalIgnoreCase) || scene.StartsWith("dragon", System.StringComparison.OrdinalIgnoreCase) || scene.StartsWith("light", System.StringComparison.OrdinalIgnoreCase) ? .95f : .5f)) & ~1, w = h * 4 / 3 & ~1, x = Mathf.Clamp((int)at.x - w / 2, 0, all.width - w), y = Mathf.Clamp((int)at.y - h / 2, 0, all.height - h);
                 if (!cut || cut.width != w || cut.height != h) { if (cut) Object.Destroy(cut); cut = new Texture2D(w, h, TextureFormat.RGB24, false); }
                 cut.SetPixels(all.GetPixels(x, y, w, h)); Object.Destroy(all); File.WriteAllBytes($"{folder}/{scene}/{shot++:000}.jpg", cut.EncodeToJPG(93));
             }
