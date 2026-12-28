@@ -11,6 +11,7 @@ The owner is away, wants the whole game far better (speed, gameplay, mechanics, 
 - **Fight (Opus):** Lielle's rules (`Teams/confirmed/lielle.md`, settled), fixes without Celestia's own body, feel of a fight.
 - **Interface (Opus):** face cards, playground list, skill page; then every screen in the language of the owner's CZN hero page, no waiting for more pictures.
 - **Design (Opus):** sharp cards from the two Flow originals, Lielle's model, side-view heads, layers.
+- **Animated cards** (owner: "card art look good now. so use my flow credit to make some good animated card art. stop when hit 100 left okay?"): design lead, Lin, Celestia B, Lielle; never below 100 credits (the old floor of 190 is gone). The two still-picture downloads from Flow wait for the owner's own yes. Keep going until the owner is back.
 - **UI writer (Opus):** Lielle's texts, a pass over every word, first-minutes hints. **Story (Opus):** scenes for the chapters, fight lines; gaps filled with marked ideas of ours, the twist stays unwritten.
 - **Workers of the coordinator:** `claude/cleanup` (dead code, assets, speed; last run 918,000 triangles, 487 draw calls with 11 fighters) and an outside review of the gameplay (`review.md` in the coordinator's scratchpad; its list goes to the leads).
 
