@@ -61,14 +61,14 @@ public partial class Hud : MonoBehaviour
     public static void Choose(Hero h) { if (h && h.Alive) Hero.One = h; }
 
     /// <summary>The back key: into the menu, out of a page.</summary>
-    public static void Back() { if (!one || Page == "end") return; if (Page == "play") { Quit(); return; } if (Page == "scene") { one.SceneBack(); return; } if (one.sheet && Page == "pause") { one.Got(); return; } if (Page == "pause" && one.Skies(false)) return; if (Page == "help") { one.HelpUp(); return; } if (Page == "recruit" && one.pulled != null) { one.pulled = null; Open("recruit"); return; } if (Page == "home" && one.picking) { one.picking = false; Open("home"); return; } if (Page is "title" or "home") { Background(); return; } Open(Page switch { "team" => one.cameFrom, "hero" => "heroes", "chapter" => "chapters", "pause" => "", "play" => "", "raise" or "skill" => "hero", "members" => "team", "result" => "chapters", "chapters" or "recruit" or "items" or "shop" or "missions" or "mail" or "heroes" => one.Back_(Page), _ => one.hub }); }
+    public static void Back() { if (!one) return; if (Page == "end") { one.ToHome(); return; } if (Page == "play") { Quit(); return; } if (Page == "scene") { one.SceneBack(); return; } if (one.sheet && Page == "pause") { one.Got(); return; } if (Page == "pause" && one.Skies(false)) return; if (Page == "help") { one.HelpUp(); return; } if (Page == "recruit" && one.pulled != null) { one.pulled = null; Open("recruit"); return; } if (Page == "home" && one.picking) { one.picking = false; Open("home"); return; } if (Page is "title" or "home") { Background(); return; } Open(Page switch { "team" => one.cameFrom, "hero" => "heroes", "chapter" => "chapters", "pause" => "", "play" => "", "raise" or "skill" => "hero", "members" => "team", "result" => "chapters", "chapters" or "recruit" or "items" or "shop" or "missions" or "mail" or "heroes" => one.Back_(Page), _ => one.hub }); }
 
     string cameFrom = "heroes";                       // where the page with the places was opened from: its way back
 
     /// <summary>Shows a page: "pause", "heroes" (all of them), "hero" (one of them), "team", "end" or none.</summary>
     public static void Open(string what)
     {
-        if (!one) return; var h = one; string was = Page; if (what == "team" && was != "team" && was != "members") h.cameFrom = was == "heroes" ? "heroes" : h.hub; if (what == "help" && was != "help") h.helpFrom = was == "hero" ? "hero" : h.hub; if (what == "home") { h.hub = "home"; h.came.Clear(); } if (what is "pause" or "") { h.hub = "pause"; h.came.Clear(); } if (what != "recruit") h.pulled = null; if (what != "home") h.picking = false; if (what is "end" or "result" && was != what || what == "pause" && was is "" or "pause") h.Blur();
+        if (!one) return; var h = one; string was = Page; if (what == "home" && Newcomer) { h.hub = "home"; h.came.Clear(); h.chosen = 0; what = "chapter"; } if (what == "team" && was != "team" && was != "members") h.cameFrom = was == "heroes" ? "heroes" : h.hub; if (what == "help" && was != "help") h.helpFrom = was == "hero" ? "hero" : h.hub; if (what == "home") { h.hub = "home"; h.came.Clear(); } if (what is "pause" or "") { h.hub = "pause"; h.came.Clear(); } if (what != "recruit") h.pulled = null; if (what != "home") h.picking = false; if (what is "end" or "result" && was != what || what == "pause" && was is "" or "pause") h.Blur();
         if (what == "pause") { if (!h.menu) h.Menu(); h.menuSub.text = StoryRun.On ? Said("story.pause", StoryRun.Chapter + 1, Mathf.Max(1, Arena.Round), StoryRun.Rounds(StoryRun.Chapter)) : $"Round {Mathf.Max(1, Arena.Round)}  ·  Best {Mathf.Max(1, Arena.Best)}"; h.Skies(false); h.showSky(); h.Fresh_(); } if (what == "title") h.Title(); if (what == "home") h.Home(); if (what == "chapters") h.ChapterList(); if (what == "chapter") h.ChapterPage(); if (what == "news") h.News(); if (what == "settings") h.Settings(); if (what == "legend") h.Legend(); if (what == "heroes") h.Gallery(); if (what == "hero") h.Book(); if (what == "team") h.Positions(); if (what == "help") h.Help(); if (what == "play") h.Yard(); if (what == "end" && !h.end) h.End(); if (what == "recruit") h.RecruitPage(); if (what == "items") h.ItemsPage(); if (what == "shop") h.ShopPage(); if (what == "missions") h.MissionsPage(); if (what == "mail") h.MailPage(); if (what == "raise") h.RaisePage(); if (what == "skill") h.SkillPage(); if (what == "members") h.MembersPage(); if (what == "scene") h.ScenePage(); if (what == "result") h.ResultPage();
         h.Show(what);
         if (what == "heroes") h.places["back"] = h.galleryBack; if (what == "hero") h.places["back"] = h.bookBack; if (what == "help") h.places["back"] = h.helpBack; if (what == "settings") h.places["back"] = h.settingsBack.rectTransform; if (what == "legend") h.places["back"] = h.places["legendback"];
@@ -94,7 +94,7 @@ public partial class Hud : MonoBehaviour
 
     void Update()
     {
-        if (Hero.Team.Count == 0) return; if (blocks.Count == 0) Blocks(); if (!met) { met = true; Greet(); } if (Playground.On && open == "") Open("play");          // every start of the playground loads the scene anew
+        if (Hero.Team.Count == 0) return; if (blocks.Count == 0) Blocks(); if (!met) { met = true; FrameLog.Begin(); Greet(); } if (Playground.On && open == "") Open("play");          // every start of the playground loads the scene anew
         float dt = Time.unscaledDeltaTime, beat = .5f + .5f * Mathf.Sin(Time.unscaledTime * 6); var lead = Hero.One; if (!lead) return; if (team && team.gameObject.activeSelf) Glide(dt);
         if (fight.gameObject.activeInHierarchy)
         {
@@ -106,9 +106,9 @@ public partial class Hud : MonoBehaviour
             if (say) { Count(bigRound, Arena.Round); bigFade.alpha = Mathf.Min(since * 6, 1) * Mathf.Min(1, (1.8f - since) * 4); Headline(); big.localScale = new Vector3(1 + .25f * Mathf.Pow(1 - Mathf.Min(1, since * 5), 2), 1, 1); }
             Call();
         }
-        Bars(lead, dt); Tips(); if (open == "play") { Lamps(); return; } Notices(dt); Newsy(); Helping();
+        FrameLog.Take(open == "" && !Fx.Paused, dt); Bars(lead, dt); Tips(); if (open == "play") { Lamps(); return; } Notices(dt); Newsy(); Helping();
         // First the last fall is seen.
-        Outcome(); if (Hero.Beaten && !fought && !StoryRun.On) { ended += dt; if (ended > 2 && Page != "end") { Open("end"); endRound.Text = Arena.Round.ToString(); endBest.text = Arena.Round >= Arena.Best ? "Your best so far" : "Best: round " + Arena.Best; } } else ended = 0;
+        Outcome(); if (Hero.Beaten && !fought && !StoryRun.On) { ended += dt; if (ended > 2 && open == "") { Open("end"); endRound.Text = Arena.Round.ToString(); endBest.text = Arena.Record ? "Your best so far" : "Best: round " + Arena.Best; } } else ended = 0;
     }
 
     /// <summary>This field is or was a story fight, also after its last round.</summary>

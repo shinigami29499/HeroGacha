@@ -24,6 +24,7 @@ public partial class Hud
             if (!Progress.Listed("fought", 0)) return null; bool raised = false; foreach (var j in Everybody()) raised |= Progress.Owns(j) && Progress.Level(j) > 1;
             if (!raised && !Seen_(Tip.Level)) return (Tip.Level, "homeheroes", null); if (marked != null && !Seen_(Tip.Mark)) return (Tip.Mark, marked, null); return null;
         }
+        if (open == "chapter" && Newcomer) return Seen_(Tip.Story) ? null : (Tip.Story, "chapterfight", null);
         if (open == "result") return outcome is { won: false } && !Seen_(Tip.Lost) ? (Tip.Lost, "resultheroes", null) : null;
         if (open != "" || !StoryRun.On || Hero.Auto || !Arena.Fighting || Time.unscaledTime - Arena.Began < 2.2f || blocks.Count == 0) return null;
         if (!StoryRun.Won(0))

@@ -58,9 +58,9 @@ public partial class Hud
         var m = list[letter]; var p = Sheet_(all, 720, 150, 1160, 890, Color.white);
         string head = Said($"mail.{m.id}.title"); Word(At(p, 56, 40, 1040, 70), head, (int)Mathf.Min(52, 52 * 1040 / Wide(head, 52)), Ink, thick: true, dark: false); Word(At(p, 56, 116, 1040, 40), Said($"mail.{m.id}.from"), 30, Lead, dark: false); Flat(At(p, 56, 172, 1048, 2), Hair);
         Word(At(p, 56, 200, 1048, 340), Said($"mail.{m.id}.text"), 36, Ink, TextAnchor.UpperLeft, false, false, true);
-        for (int i = 0; i < m.reward.Count; i++)
+        var gifts = Given(m.reward); for (int i = 0; i < gifts.Count; i++)
         {
-            var got = m.reward[i]; var t = At(p, 56 + i * 220, 560, 200, 190); Flat(t, A(Plate, .7f)).Cut(24); Worth(t, 55, 26, 90, got.what); Word(At(t, 0, 128, 200, 50), Amount(got.amount), 40, Ink, TextAnchor.MiddleCenter, true, false);
+            var got = gifts[i]; var t = At(p, 56 + i * 220, 560, 200, 190); Flat(t, A(Plate, .7f)).Cut(24); Worth(t, 55, 26, 90, got.what); Word(At(t, 0, 128, 200, 50), Amount(got.amount), 40, Ink, TextAnchor.MiddleCenter, true, false);
         }
         if (m.taken) { MenuSign(At(p, 760, 788, 48, 48), "check", Lead); Word(At(p, 824, 780, 300, 64), Said("claimed"), 36, Lead, dark: false); }
         else Orange(p, 1104 - SmallW, 768, false, "mailclaim", Said("claim"), () => { if (Progress.Take(m)) Open("mail"); });

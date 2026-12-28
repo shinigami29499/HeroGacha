@@ -26,9 +26,17 @@ public partial class Hud
         }
         Part(520, "In the fight"); const float Third = (1840 - 2 * Gap) / 3;
         Switch(0, 590, "Damage numbers", "numbers", () => Texts.Numbers, on => Texts.Numbers = on); Switch(1, 590, "Status words", "words", () => Texts.Words, on => Texts.Words = on); Switch(2, 590, "Screen shake", "shake", () => FollowCam.Shaking, on => FollowCam.Shaking = on);
-        Part(780, "Screen"); Switch(0, 850, "Keep screen on", "keepon", () => Saved.KeepOn, on => Saved.KeepOn = on);
+        Part(780, "Screen"); Switch(0, 850, "Keep screen on", "keepon", () => Saved.KeepOn, on => Saved.KeepOn = on); Smooth();
         settingsShow();
 
+        // How the last fight ran on this phone: two figures to read, nothing to touch.
+        void Smooth()
+        {
+            float w = 2 * Third + Gap; var r = At(all, 40 + Third + Gap, 850, w, 150); places["frames"] = r; Tile(r, w, 150); Word(At(r, 36, 0, 340, 150), Said("settings.frames"), 30, Ink, dark: false);
+            var middle = Word(At(r, 390, 0, 390, 150), "", 32, Ink, TextAnchor.MiddleLeft, true, false); var slow = Word(At(r, 790, 0, w - 820, 150), "", 32, Ink, TextAnchor.MiddleLeft, true, false);
+            string Ms(float ms) => ms.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+            shows.Add(() => { var last = FrameLog.Last; middle.text = last is { } a ? Said("settings.frames.middle", Ms(a.middle)) : Said("settings.frames.none"); slow.text = last is { } b ? Said("settings.frames.slow", Ms(b.slow)) : ""; });
+        }
         void Part(float y, string text) { Word(At(all, 40, y, 500, 44), text, 30, Ink, thick: true, dark: false); Flat(At(all, 40, y + 54, 1840, 1.5f), Hair); Flat(At(all, 40, y + 52, 56, 5), Fire); }
         Slab Tile(RectTransform r, float w, float h) { Flat(At(r, 0, 6, w, h), new Color(.1f, .1f, .18f, .22f)).Round(14).Soft(20); var plate = Flat(At(r, 0, 0, w, h), Color.white).Round(14); Flat(At(r, 0, 0, w, h), Hair).Round(14).Line(1.5f); return plate; }
         void Switch(int i, float y, string text, string name, Func<bool> get, Action<bool> set)

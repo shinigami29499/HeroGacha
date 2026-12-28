@@ -47,31 +47,31 @@ public partial class Hud
 
     // ---------------------------------------------------------------- items
 
-    int thing;          // the tile that is chosen: 0 to 3 as Reward.Of, then one for the shards of each hero the player has
+    int thing;          // the tile that is chosen: first what is useful, then one for the shards of each hero the player has
 
     void ItemsPage()
     {
         var all = Ledger("items", Said("items"), () => Open(Back_("items")));
-        var shards = new List<Job>(); foreach (var j in Amounts.Built) if (Progress.Owns(j)) shards.Add(j);
-        thing = Mathf.Clamp(thing, 0, 3 + shards.Count);
+        var shards = new List<Job>(); if (Drawing) foreach (var j in Amounts.Built) if (Progress.Owns(j)) shards.Add(j); int goods = Useful.Length;
+        thing = Mathf.Clamp(thing, 0, goods - 1 + shards.Count);
         const float side = 250, gap = 20;
-        for (int i = 0; i < 4 + shards.Count; i++)
+        for (int i = 0; i < goods + shards.Count; i++)
         {
             int n = i; var r = Sheet_(all, 40 + i % 4 * (side + gap), 160 + i / 4 * (side + gap), side, side, Color.white); places["item" + i] = r;
-            string count = Amount(i < 4 ? Owned((Reward.Of)i) : Progress.Shards(shards[i - 4]));
-            if (i < 4) Worth(r, 65, 34, 120, (Reward.Of)i);
-            else { var k = Kit.Of(shards[i - 4]); Draw(At(r, 55, 24, 140, 140), Portrait(k, 0, 1, .8f), Color.white).Cut(24); Flat(At(r, 55, 154, 140, 10), Element(k).strip); }
+            string count = Amount(i < goods ? Owned(Useful[i]) : Progress.Shards(shards[i - goods]));
+            if (i < goods) Worth(r, 65, 34, 120, Useful[i]);
+            else { var k = Kit.Of(shards[i - goods]); Draw(At(r, 55, 24, 140, 140), Portrait(k, 0, 1, .8f), Color.white).Cut(24); Flat(At(r, 55, 154, 140, 10), Element(k).strip); }
             Word(At(r, 20, 176, side - 40, 56), count, 46, Ink, TextAnchor.MiddleRight, true, false);
             if (i == thing) Flat(At(r, 0, 0, side, side), Fire).Cut(28).Line(7);
             OnTap(Flat(At(r, 0, 0, side, side), Clear), () => { thing = n; Open("items"); });
         }
         // The chosen one: what it is and where it comes from.
-        var p = Sheet_(all, 1150, 150, 730, 890, Color.white); bool shard = thing >= 4; string name = shard ? Said("item.shards", Kit.Of(shards[thing - 4]).hero) : Said(WorthKeys[thing]);
+        var p = Sheet_(all, 1150, 150, 730, 890, Color.white); bool shard = thing >= goods; var what = shard ? Reward.Of.Tickets : Useful[thing]; string key = shard ? "item.shards" : WorthKeys[(int)what], name = shard ? Said(key, Kit.Of(shards[thing - goods]).hero) : Said(key);
         Word(At(p, 40, 30, 650, 66), name, (int)Mathf.Min(50, 50 * 650 / Wide(name, 50)), Ink, thick: true, dark: false); Flat(At(p, 40, 106, 90, 6), Fire);
-        Word(At(p, 40, 130, 650, 130), Said(shard ? "item.shards.text" : WorthKeys[thing] + ".text"), 30, Lead, TextAnchor.UpperLeft, false, false, true);
+        Word(At(p, 40, 130, 650, 130), Said(key + ".text"), 30, Lead, TextAnchor.UpperLeft, false, false, true);
         Word(At(p, 40, 268, 650, 40), Said("where"), 28, Ink, thick: true, dark: false);
         // Where it comes from, as Amounts has it.
-        string[] from = thing switch { 0 => new[] { "story", "missions", "mail", "gift" }, 1 => new[] { "story" }, 2 => new[] { "missions", "mail", "shop" }, 3 => new[] { "story", "missions", "shop", "gift" }, _ => new[] { "recruit" } };
+        string[] from = shard ? new[] { "recruit" } : what switch { Reward.Of.Coins => Drawing ? new[] { "story", "missions", "mail", "gift" } : new[] { "story", "mail" }, Reward.Of.Gems => new[] { "story" }, Reward.Of.Tickets => new[] { "missions", "mail", "shop" }, _ => Drawing ? new[] { "story", "missions", "shop", "gift" } : new[] { "story" } };
         for (int i = 0; i < from.Length; i++)
         {
             string way = from[i], page = way == "story" ? "chapters" : way == "gift" ? "shop" : way; float y = 316 + i * 140;
