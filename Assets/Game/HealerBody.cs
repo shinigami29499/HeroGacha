@@ -20,6 +20,7 @@ public class HealerBody
     bool kept, keptEast; float side, goes, keptAt; Vector3 keptHips, keptFist, keptWay;
     readonly Transform root, staff, neck, head, chest; readonly Poser poser; readonly Cloth cloth;
     readonly Transform[] upper = new Transform[2], lower = new Transform[2], hand = new Transform[2];          // 0 left, 1 right
+    const float Lifted = 9;          // degrees
     readonly Quaternion[] handRest = new Quaternion[2]; readonly Quaternion neckRest, headRest, chestRest, staffRest;
     Vector3 offset; readonly float handScale;          // from the left wrist to the middle of the fist, seen from her root
     // How far the fist has given way, where the second hand is along the shaft and how it is turned round it: these follow softly, else both hands twitch whenever the best place changes.
@@ -112,11 +113,12 @@ public class HealerBody
     public void Lay(Pose p, bool level = true)
     {
         Vector3 ahead = root.forward, up = Vector3.up, near = poser.East ? Vector3.Cross(up, ahead) : Vector3.Cross(ahead, up);
-        // She looks at the enemy, her head level; turned away from him it goes with her body.
+        // She looks at the enemy, her face lifted a little: she stands for hope, and the camera looks down on her. Turned away from him her head goes with her body.
         var top = chest.rotation * Quaternion.Inverse(root.rotation * chestRest);
         if (level) neck.rotation = Quaternion.Slerp(Quaternion.identity, top, .45f) * root.rotation * neckRest;
         float t = Mathf.Repeat(p.twist + 180, 360) - 180, yaw = Mathf.Clamp(Mathf.Clamp(t * .4f, -25, 28), t - 45, t + 45);
-        if (level) head.rotation = Quaternion.Slerp(Quaternion.AngleAxis(poser.East ? yaw : -yaw, up), top, p.lying) * root.rotation * headRest;
+        float raises = Mathf.SmoothStep(0, 1, (Mathf.Max(hand[0].position.y, hand[1].position.y) - upper[0].position.y) / (.08f * hand[0].lossyScale.x / handScale) + 1.5f);          // a hand that goes up to her shoulder brings the staff over her: then her head is level
+        if (level) head.rotation = Quaternion.Slerp(Quaternion.AngleAxis(poser.East ? yaw : -yaw, up) * Quaternion.AngleAxis(-Lifted * (1 - raises), root.right), top, p.lying) * root.rotation * headRest;
         if (!staff) return;
 
         int first = poser.East ? 0 : 1, second = 1 - first; var way = (ahead * p.staff.x + up * p.staff.y + near * p.staff.z).normalized;
