@@ -189,7 +189,7 @@ Shader "Game/Toon"
         Pass
         {
             Name "Outline"
-            Tags { "LightMode"="FighterOutline" }          // drawn after all figures, in one go (Figures.cs)
+            Tags { "LightMode"="SRPDefaultUnlit" }
             Cull Front
             Stencil { Ref 8 WriteMask 8 Pass Replace }
             HLSLPROGRAM
@@ -258,7 +258,7 @@ Shader "Game/Toon"
         {
             // The body thrown flat onto the floor as one dark shape: it ties the figure to the ground.
             Name "Cast"
-            Tags { "LightMode"="FighterCast" }          // drawn after all outlines (Figures.cs)
+            Tags { "LightMode"="UniversalForwardOnly" }
             Cull Off ZWrite Off Blend DstColor Zero
             Stencil { Ref 16 ReadMask 16 WriteMask 16 Comp NotEqual Pass Replace }
             HLSLPROGRAM
