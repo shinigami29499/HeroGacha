@@ -13,10 +13,15 @@ public partial class Fighter
     /// <summary>How far off the floor the body is seen. Only for what is drawn above it.</summary>
     public float Aloft => lift;
 
-    /// <summary>The slam throws this one to that place. The stun lasts so many seconds from the moment it lies still; a stun that is running goes on, without a new word.</summary>
+    /// <summary>The slam throws this one to that place. The stun lasts so many seconds from the moment it lies still; a stun that is running goes on, without a new word.
+    /// It is an ultimate, so the breath does not help; every other immunity does (Design/REACTIONS.md): immune to Move or lying, it stays where it is; immune to Stun by a dome or a skill, it is not stunned. Damage is the business of whoever calls.</summary>
     public void Toss(Vector3 to, float seconds)
     {
-        if (!Alive) return; if (!Dizzy) Daze_(true); throwing = true; tossTime = Flight; tossUp = .34f; Cancel(); push = Vector3.zero; freeze = .1f; dizzy = stun = Mathf.Max(dizzy, seconds); dazed = Mathf.Max(dazed, dizzy); steady = Toughness.steady;
+        if (!Alive) return; bool deaf = noStun > 0 || this is Hero { Guarding: true }, stays = Unmovable || Downed;
+        if (!deaf) { if (!Dizzy) Daze_(true); Cancel(); freeze = .1f; dizzy = stun = Mathf.Max(dizzy, seconds); dazed = Mathf.Max(dazed, dizzy); steady = Toughness.steady; }
+        if (stays) return;
+        if (deaf) { Cancel(); freeze = .1f; stun = Mathf.Max(stun, .5f); if (!Dizzy) { current = null; Play("react", .03f, .0001f); hurting = 0; pose = Poses.Reel; } }          // thrown, its head stays clear
+        throwing = true; tossTime = Flight; tossUp = .34f; push = Vector3.zero;
         high_ = hover; tossed = Flight; tossFrom = Flat(transform.position); tossTo = to; Fx.Dust(transform.position, Flat(to - tossFrom).normalized * 1.6f, 6);
     }
     /// <summary>Whoever fell under the slam flies out of the crater as well.</summary>
@@ -82,7 +87,8 @@ public partial class Hero
         {
             if (i >= All.Count || All[i] is not Foe { Alive: true } f) continue; var d = Flat(f.transform.position - at); float far = d.magnitude; if (far >= CycloneWide) continue; var way = far > .01f ? d / far : Aim; Hit++;
             f.Hurt(this, far < CoreWide ? core : brim, f.Drawn + Vector3.up * (.6f + f.Aloft)); if (!f.Alive) { f.Fling(way * (far < CoreWide ? 1.5f : 4)); continue; }
-            f.Sear(this, 0, SlamLevel); thrown.Add((f, Mathf.Atan2(way.z, way.x), far)); if (far < CoreWide) inner++;
+            f.Sear(this, 0, SlamLevel); if (f.Unmovable || f.Downed) { taken.Add((Flat(f.transform.position), .55f)); f.Toss(f.transform.position, SlamStun); continue; }          // it is not thrown: its place is taken
+            thrown.Add((f, Mathf.Atan2(way.z, way.x), far)); if (far < CoreWide) inner++;
         }
         thrown.Sort(static (a, b) => a.angle.CompareTo(b.angle));
         foreach (var (f, angle, far) in thrown) if (far >= CoreWide) { float a = Away(at, angle, far, f.Giant ? far + .7f : Outside_, out float r); f.Toss(Out(at, a, r), SlamStun); }

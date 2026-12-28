@@ -51,6 +51,18 @@ public static class ReactCheck
             giant.Giant = true; giant.transform.localScale = Vector3.one * 1.45f; yield return Pass(.1f); giant.React(Reaction.Throw, way * 1.7f, true); yield return Watch(3); log.WriteLine($"reactions, giant, Throw and Stun: only pushed {s.way:0.00} m {Say(!s.down && s.way is > .2f and < .9f)}, stunned {Say(s.dizzy)}");
             yield return Pass(1.2f); giant.React(Reaction.Slam, default); yield return Watch(2); log.WriteLine($"reactions, giant, Slam: stays on the feet {Say(!s.down)}"); giant.Giant = false; giant.transform.localScale = Vector3.one;
         }
+        // The slam of Dragon Flame: an ultimate goes through the breath, but not through an immunity, and whoever lies is not moved.
+        string[] slams = { "free", "just after a stun", "immune to Move", "immune to Stun", "immune to both", "standing firm", "lying" };
+        for (int k = 0; k < slams.Length; k++)
+        {
+            yield return Find(false); if (!x) { log.WriteLine($"reactions, slam of Dragon Flame, {slams[k]}: nobody free, not judged"); continue; }
+            if (k == 1) { x.React(Reaction.None, default, true); for (int i = 0; x && x.Dizzy && i < Most; i++) { Nurse(); Room(); yield return null; } yield return Pass(.1f); }
+            if (k is 2 or 4) x.Resist(true, false, 4); if (k is 3 or 4) x.Resist(false, true, 4); if (k == 5) x.Stand(4);
+            if (k == 6) { x.React(Reaction.Slam, default); for (int i = 0; x && !x.Downed && i < Most; i++) { Nurse(); Room(); yield return null; } }
+            if (!x) continue; bool stays = k is 2 or 4 or 5 or 6, deaf = k is 3 or 4; var from = Flat(x.transform.position); x.Toss(from + way * 2, Held); bool dizzy = x.Dizzy, flung = x.Tossed; yield return Pass(.7f); if (!x) continue;
+            float gone = Vector3.Dot(Flat(x.transform.position) - from, way); log.WriteLine($"reactions, slam of Dragon Flame, {slams[k]}: {gone:0.00} m, {(dizzy ? "stunned" : "not stunned")} {Say(dizzy == !deaf && flung == !stays && (!stays ? gone > 1.5f : !dizzy || Mathf.Abs(gone) < .25f))}");          // who is not stunned walks on by itself
+            x.Resist(true, true, 0); x.Stand(0); yield return Pass(2.6f);
+        }
         Hero.Auto = auto; Hero.Plain = plain; Weather.Set(sky);
 
         void Nurse() { Close(); foreach (var f in Fighter.All) f.Leave(1); }
