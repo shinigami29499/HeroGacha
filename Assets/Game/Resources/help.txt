@@ -553,7 +553,7 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 - [on:Start again:] a new fight from round 1
 - [on:Round, Best:] where you are and the highest so far
 
-## Settings | words
+## Settings | auto
 = What the fight shows, in the pause menu.
 ^ place:numbers place:words place:shake
 - [on:Damage numbers:] the numbers over heads
