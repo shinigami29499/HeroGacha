@@ -25,12 +25,12 @@ public partial class Hud
         // She still follows the stick: it moves from the hidden fight onto the glass of the pages, under the panel. Leaving loads the scene anew.
         if (fight && fight.Find("Stick") is { } stick) { stick.SetParent(pages, false); stick.SetAsFirstSibling(); }
         // Upper left: the way back and who is tried.
-        var head = Box(play, Corner, 0, 0, 1000, 130, Corner); var back = At(head, 40, 28, 118, 64); places["playback"] = back; Flat(back, Ink).Cut(12); Sign(At(back, 40, 13, 38, 38), "back", White); OnTap(Flat(At(back, -16, -20, 150, 104), Clear), Quit);
+        var head = Box(play, Corner, 0, 0, 1000, 130, Corner); var back = At(head, 40, 28, 118, 64); places["playback"] = back; Flat(back, Ink).Cut(12); Sign(At(back, 40, 13, 38, 38), "back", White); OnTap(Flat(At(back, -40, -28, 184, 144), Clear), Quit);
         Word(At(head, 184, 28, 280, 64), "Playground", 40, White, thick: true); float x = 470;
         foreach (var job in Everybody())
         {
             var f = At(head, x, 16, 92, 92); x += 104; places["play" + job] = f; bool mine = job == tried; Flat(f, mine ? Fire : Color.white).Cut(10);
-            Draw(At(f, 5, 5, 82, 82), Portrait(Kit.Of(job), 0, 1, .8f), mine ? Color.white : new Color(.7f, .7f, .72f)).Round(8); var j = job; OnTap(Flat(At(f, 0, 0, 92, 92), Clear), () => { if (j != Playground.Who) Try(j); });
+            Draw(At(f, 5, 5, 82, 82), Portrait(Kit.Of(job), 0, 1, .8f), mine ? Color.white : new Color(.7f, .7f, .72f)).Round(8); var j = job; OnTap(Flat(At(f, -6, -16, 104, 144), Clear), () => { if (j != Playground.Who) Try(j); });
         }
         // The panel at the right.
         var side = Box(play, new Vector2(1, .5f), -40, 0, PanelW, PanelH, new Vector2(1, .5f)); side.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.height / 1080); playSide = side; places["playpanel"] = side;
@@ -45,7 +45,7 @@ public partial class Hud
             playFrames[a.name] = Flat(At(r, -6, -6, 112, 112), Fire).Cut(16); Flat(At(r, 0, 0, 100, 100), Color.white).Round(12);
             var s = k.skills[a.skill]; var picture = Draw(At(r, 4, 4, 92, 92), null, new Rect(0, 0, 1, 1), Color.white).Round(10); Late("play", picture, k, "skill" + a.skill, () => OldSkill(s, 1));
             Word(At(r, -17, 105, 134, 28), a.name, (int)Mathf.Min(20, 20 * 132 / Wide(a.name, 20)), Ink, TextAnchor.MiddleCenter, true, false);
-            OnTap(Flat(At(r, 0, 0, 100, 100), Clear), () => { a.run?.Invoke(); playSkill = a.name; Body(); }); Follow(r, null, null, a.can, picture: picture);
+            OnTap(Flat(At(r, -17, -13, 134, 153), Clear), () => { a.run?.Invoke(); playSkill = a.name; Body(); }); Follow(r, null, null, a.can, picture: picture);
         }
         // The dummies and the keys, below the tabs.
         Flat(At(side, 24, FootLine, PanelW - 48, 2), Hair); Word(At(side, 36, 808, 200, 24), "Dummies", 22, Lead, thick: true, dark: false);
@@ -53,13 +53,14 @@ public partial class Hud
         foreach (var a in playAll.FindAll(a => a.group == Playground.Group.Dummies))
         {
             bool number = a.label != null; float w = number ? 67 : 144; if (!number && at < 268) at = 268;
-            Key(side, at, 841, w, 61, a.Label, "act:" + a.name, a.run, a.on, a.can); at += w + (number ? 7 : 8);
+            Key(side, at, 841, w, 61, a.Label, "act:" + a.name, a.run, a.on, a.can, reach: new Vector4(3.5f, 48, 3.5f, 10)); at += w + (number ? 7 : 8);
         }
         Flat(At(side, 24, 925, PanelW - 48, 2), Hair);
+        var foot = new Vector4(6, 33, 6, 41);
         static string Pace() => Playground.Speed > .9f ? "Speed 1x" : Playground.Speed > .4f ? "Speed 1/2" : "Speed 1/4";
-        Key(side, 36, 945, 168, 70, Pace(), "playslow", () => Playground.Speed = Playground.Speed > .9f ? .5f : Playground.Speed > .4f ? .25f : 1, () => Playground.Speed < .9f, null, says: Pace);
-        Key(side, 216, 945, 168, 70, "By herself", "playalone", () => Playground.Alone = !Playground.Alone, () => Playground.Alone, null);
-        Key(side, 396, 945, 168, 70, "Reset", "playreset", () => { Fx.Paused = false; Playground.Reset(); }, null, null, true);
+        Key(side, 36, 945, 168, 70, Pace(), "playslow", () => Playground.Speed = Playground.Speed > .9f ? .5f : Playground.Speed > .4f ? .25f : 1, () => Playground.Speed < .9f, null, says: Pace, reach: foot);
+        Key(side, 216, 945, 168, 70, "By herself", "playalone", () => Playground.Alone = !Playground.Alone, () => Playground.Alone, null, reach: foot);
+        Key(side, 396, 945, 168, 70, "Reset", "playreset", () => { Fx.Paused = false; Playground.Reset(); }, null, null, true, reach: foot);
         playFixed = lamps.Count; Body();
     }
 
@@ -75,7 +76,7 @@ public partial class Hud
         if (skill?.more != null)
         {
             int at = playAll.FindAll(a => a.group == Playground.Group.Skills && !a.inside).IndexOf(skill);
-            Open(body, 239, 66, 98 + at * 134.3f); Row(body, skill.more, 246, 52, skill.more.Count, 58); y = 317;
+            Open(body, 239, 66, 98 + at * 134.3f); Row(body, skill.more, 246, 52, skill.more.Count, 58, 9, 18); y = 317;
         }
         // The tabs, with their signs.
         var tabs = new[] { (Playground.Group.Actions, "fist"), (Playground.Group.Defense, "guard"), (Playground.Group.Movement, ""), (Playground.Group.Poses, "heroes") };
@@ -84,7 +85,7 @@ public partial class Hud
             var (group, sign) = tabs[i]; bool on = group == playTab; var r = At(body, 36 + i * 134, y, 126, 67); places["tab:" + group] = r; Color ink = on ? Color.white : Ink;
             Flat(r, on ? Ink : Color.white).Cut(12); if (!on) Flat(At(r, 0, 0, 126, 67), Hair).Cut(12).Line(1.5f); else Flat(At(r, 15, 61, 96, 4), Fire);
             if (sign != "") Sign(At(r, 49, 7, 28, 28), sign, ink); else Boot(At(r, 47, 8, 32, 26), ink);
-            Word(At(r, 0, 36, 126, 26), group.ToString(), 21, ink, TextAnchor.MiddleCenter, true, false); var g = group; OnTap(Flat(At(r, 0, 0, 126, 67), Clear), () => { playTab = g; Body(); });
+            Word(At(r, 0, 36, 126, 26), group.ToString(), 21, ink, TextAnchor.MiddleCenter, true, false); var g = group; OnTap(Flat(At(r, -4, 0, 134, 80), Clear), () => { playTab = g; Body(); });
         }
         y += 80; var these = playAll.FindAll(a => a.group == playTab && !a.inside);
         switch (playTab)
@@ -92,7 +93,7 @@ public partial class Hud
             case Playground.Group.Actions:
                 for (int first = 0; first < these.Count;)
                 {
-                    var under = these.FindAll(a => a.head == these[first].head); Head(body, y - 1, under[0].head); Row(body, under, y + 48, 57, under.Count, 0); first += under.Count; y += 116;
+                    var under = these.FindAll(a => a.head == these[first].head); Head(body, y - 1, under[0].head); Row(body, under, y + 48, 57, under.Count, 0, 29, 30); first += under.Count; y += 116;
                 }
                 break;
             case Playground.Group.Defense:
@@ -100,12 +101,12 @@ public partial class Hud
                 for (int i = 0; i < these.Count; i++)
                 {
                     var a = these[i]; float w = (Inner - 11) / 2; var run = a.more == null ? a.run : () => { playDefense = a.name; Body(); };
-                    if (a.Built) Key(body, 36 + i * (w + 11), y, w, 69, a.Label, "act:" + a.name, run, () => playDefense == a.name && a.more != null, a.can); else Unbuilt(body, 36 + i * (w + 11), y, w, 69, a);
+                    if (a.Built) Key(body, 36 + i * (w + 11), y, w, 69, a.Label, "act:" + a.name, run, () => playDefense == a.name && a.more != null, a.can, reach: new Vector4(5.5f, 0, 5.5f, 24)); else Unbuilt(body, 36 + i * (w + 11), y, w, 69, a);
                 }
-                if (open != null) { int rows = (open.more.Count + 1) / 2; y += 90; Open(body, y, 8 + rows * 70, 36 + (these.IndexOf(open) + .5f) * (Inner + 11) / 2 - 5.5f); Row(body, open.more, y + 8, 61, 2, 70); }
+                if (open != null) { int rows = (open.more.Count + 1) / 2; y += 90; Open(body, y, 8 + rows * 70, 36 + (these.IndexOf(open) + .5f) * (Inner + 11) / 2 - 5.5f); Row(body, open.more, y + 8, 61, 2, 70, 5, 4); }
                 break;
-            case Playground.Group.Movement: Row(body, these, y, 69, 1, 82); break;
-            case Playground.Group.Poses: Row(body, these, y, 49, 3, 55); break;
+            case Playground.Group.Movement: Row(body, these, y, 69, 1, 82, 0, 13); break;
+            case Playground.Group.Poses: Row(body, these, y, 49, 3, 55, 0, 6); break;
         }
         Lamps();
     }
@@ -115,14 +116,14 @@ public partial class Hud
     {
         Flat(At(on, 25, y, 551, h), Color.white).Cut(14); var tip = Box(on, Corner, x, -y, 18, 18); tip.localRotation = Quaternion.Euler(0, 0, 45); Flat(tip, Color.white);
     }
-    /// <summary>Buttons in rows of so many, over the whole width.</summary>
-    void Row(Transform on, List<Playground.Act> these, float y, float h, int across, float step)
+    /// <summary>Buttons in rows of so many, over the whole width. up, down: how far the area of a touch reaches into the free room above and below.</summary>
+    void Row(Transform on, List<Playground.Act> these, float y, float h, int across, float step, float up, float down)
     {
         float w = (Inner - (across - 1) * 11) / across;
         for (int i = 0; i < these.Count; i++)
         {
             var a = these[i]; float left = 36 + i % across * (w + 11), top = y + i / across * step;
-            if (a.Built) Key(on, left, top, w, h, a.Label, "act:" + a.name, a.run, a.on, a.can); else Unbuilt(on, left, top, w, h, a);
+            if (a.Built) Key(on, left, top, w, h, a.Label, "act:" + a.name, a.run, a.on, a.can, reach: new Vector4(5.5f, up, 5.5f, down)); else Unbuilt(on, left, top, w, h, a);
         }
     }
     void Head(Transform on, float y, string text) { Word(At(on, 36, y, Inner, 34), text, 25, Ink, thick: true, dark: false); Flat(At(on, 36, y + 38, Inner, 2), Hair); Flat(At(on, 36, y + 36, 40, 6), Fire); }
@@ -138,12 +139,12 @@ public partial class Hud
         Flat(At(r, 14, 3, 8, 16), c).Round(2); Flat(At(r, 14, 16, 15, 7), c).Round(2); for (int i = 0; i < 3; i++) Flat(At(r, i == 1 ? 3 : 5, 6 + i * 6, i == 1 ? 8 : 6, 2), c);
     }
 
-    /// <summary>A round button of the panel. on: whether it shows as chosen now; can: whether it works now; says: a word that changes.</summary>
-    void Key(Transform to, float x, float y, float w, float h, string text, string name, Action act, Func<bool> on, Func<bool> can, bool main = false, Func<string> says = null)
+    /// <summary>A round button of the panel. on: whether it shows as chosen now; can: whether it works now; says: a word that changes; reach: how far the area of a touch goes past the drawn button (left, up, right, down), only into free gaps.</summary>
+    void Key(Transform to, float x, float y, float w, float h, string text, string name, Action act, Func<bool> on, Func<bool> can, bool main = false, Func<string> says = null, Vector4 reach = default)
     {
         var r = At(to, x, y, w, h); places[name] = r; var shade = Flat(At(r, 1, 4, w - 2, h), new Color(.1f, .1f, .16f, .24f)).Capsule(h / 2).Soft(10); bool now = main || on != null && on();
         float size = text.Contains('\n') ? 19 : h < 55 ? 25 : 27; float wide = 0; foreach (var row in text.Split('\n')) wide = Mathf.Max(wide, Wide(row, size)); var plate = Flat(At(r, 0, 0, w, h), now ? Fire : Color.white).Capsule(h / 2); var word = Word(At(r, 0, 0, w, h), text, (int)Mathf.Min(size, size * (w - 16) / wide), now ? Color.white : Ink, TextAnchor.MiddleCenter, true, false);
-        Flat(At(r, 0, 0, w, h), A(Hair, .7f)).Capsule(h / 2).Line(1.5f); OnTap(Flat(At(r, 0, 0, w, h), Clear), act); Follow(r, plate, word, can, on, says, shade);
+        Flat(At(r, 0, 0, w, h), A(Hair, .7f)).Capsule(h / 2).Line(1.5f); OnTap(Flat(At(r, -reach.x, -reach.y, w + reach.x + reach.z, h + reach.y + reach.w), Clear), act); Follow(r, plate, word, can, on, says, shade);
     }
     void Follow(RectTransform r, Slab plate, Text word, Func<bool> can, Func<bool> on = null, Func<string> says = null, Slab shade = null, Slab picture = null)
     {
