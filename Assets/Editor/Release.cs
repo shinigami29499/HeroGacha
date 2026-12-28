@@ -10,11 +10,14 @@ using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
-/// <summary>Builds the Android file of the game. Tools/release.py calls it in a second, clean copy of the project and does the rest: version, signature, note for the phones.
+/// <summary>Builds the game: the Android file and, since the owner asked for it on 28 December 2026, the Windows program. Tools/release.py calls it in a second, clean copy of the project and does the rest: version, signature, note for the phones, the zip.
 /// The file made here has only Unity's test signature. No password ever comes near Unity.</summary>
 public static class Release
 {
     const string Scene = "Assets/Scenes/Fight.unity", Apk = "Build/HeroGacha.apk", Answer = "Build/result.txt", Contents = "Build/contents.txt", Link = "E:/Secrets/HeroGacha/link.txt";
+    const string Windows64 = "Build/Windows", Exe = Windows64 + "/Afterquiet.exe", WindowsAnswer = "Build/result-windows.txt", WindowsContents = "Build/contents-windows.txt";
+    const int Wide = 1600, High = 900;          // the window on a PC at its first start; Alt+Enter gives the whole screen
+    static string answer = Answer;
     // Not ours to hand out, or only for work in the editor.
     static readonly string[] Never = { "Assets/Guest/", "Assets/UnityChan/", "Assets/Editor/", "Packages/com.unity.ai." };
 
@@ -24,6 +27,45 @@ public static class Release
         bool good = false;
         try { good = Make(true); } catch (Exception e) { Debug.LogException(e); Tell("failed: " + e.Message); }
         EditorApplication.Exit(good ? 0 : 1);
+    }
+
+    /// <summary>For the command line: the same game for Windows, in a folder that is handed on as a zip. It holds no address for updates, so it never asks for a newer version.</summary>
+    public static void Windows()
+    {
+        answer = WindowsAnswer; bool good = false;
+        try { good = MakeWindows(); } catch (Exception e) { Debug.LogException(e); Tell("failed: " + e.Message); }
+        EditorApplication.Exit(good ? 0 : 1);
+    }
+
+    static bool MakeWindows()
+    {
+        Directory.CreateDirectory("Build"); File.Delete(WindowsAnswer); File.Delete(WindowsContents); if (Directory.Exists(Windows64)) Directory.Delete(Windows64, true);
+        if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Standalone, BuildTarget.StandaloneWindows64)) return Tell("failed: Windows Build Support is not installed");
+        if (File.ReadAllText("Packages/manifest.json").Contains("com.unity.ai.")) return Tell("failed: com.unity.ai packages are in Packages/manifest.json and would come into the game");
+        if (!Fresh()) return Tell("failed: the fight could not be built, see the log");
+        var bad = Borrowed(); if (bad.Length > 0) return Tell("failed: must not be in the game: " + string.Join(", ", bad));
+
+        var version = File.ReadAllText("version.json"); int build = int.Parse(Regex.Match(version, "\"build\":\\s*(\\d+)").Groups[1].Value); string name = Regex.Match(version, "\"name\":\\s*\"([\\d.]+)\"").Groups[1].Value;
+        if (build < 1 || name == "") return Tell("failed: version.json has no version yet");
+
+        // Only for this build. A window of a size that fits most screens, and no waiting for the screen's own rate, or the player's choice of frames would not count.
+        var (oldName, oldMode, oldNative, oldWide, oldHigh) = (PlayerSettings.bundleVersion, PlayerSettings.fullScreenMode, PlayerSettings.defaultIsNativeResolution, PlayerSettings.defaultScreenWidth, PlayerSettings.defaultScreenHeight);
+        int level = QualitySettings.GetQualityLevel(); var waits = new int[QualitySettings.names.Length];
+        try
+        {
+            PlayerSettings.bundleVersion = name; PlayerSettings.fullScreenMode = FullScreenMode.Windowed; PlayerSettings.defaultIsNativeResolution = false; PlayerSettings.defaultScreenWidth = Wide; PlayerSettings.defaultScreenHeight = High;
+            for (int i = 0; i < waits.Length; i++) { QualitySettings.SetQualityLevel(i, false); waits[i] = QualitySettings.vSyncCount; QualitySettings.vSyncCount = 0; }
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, locationPathName = Exe, target = BuildTarget.StandaloneWindows64, targetGroup = BuildTargetGroup.Standalone, options = BuildOptions.CompressWithLz4HC });
+            if (report.summary.result != BuildResult.Succeeded) return Tell($"failed: {report.summary.result}, {report.summary.totalErrors} errors, see the log");
+            List(report, WindowsContents); bad = File.ReadAllLines(WindowsContents).Where(l => Never.Any(n => l.Contains("KB  " + n))).ToArray(); if (bad.Length > 0) return Tell("failed: must not be in the game: " + string.Join(", ", bad));
+            return Tell($"ok {build} {name} {report.summary.totalTime.TotalSeconds:0}s");
+        }
+        finally
+        {
+            for (int i = 0; i < waits.Length; i++) { QualitySettings.SetQualityLevel(i, false); QualitySettings.vSyncCount = waits[i]; }
+            QualitySettings.SetQualityLevel(level, true);
+            PlayerSettings.bundleVersion = oldName; PlayerSettings.fullScreenMode = oldMode; PlayerSettings.defaultIsNativeResolution = oldNative; PlayerSettings.defaultScreenWidth = oldWide; PlayerSettings.defaultScreenHeight = oldHigh; AssetDatabase.SaveAssets();
+        }
     }
 
     /// <summary>For the open window (Tools/live.sh apk). It cannot be used for anything else meanwhile, and it changes to Android and back.</summary>
@@ -54,7 +96,7 @@ public static class Release
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP); PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, locationPathName = Apk, target = BuildTarget.Android, targetGroup = BuildTargetGroup.Android, options = BuildOptions.CompressWithLz4HC });
             if (report.summary.result != BuildResult.Succeeded) return Tell($"failed: {report.summary.result}, {report.summary.totalErrors} errors, see the log");
-            List(report); bad = File.ReadAllLines(Contents).Where(l => Never.Any(n => l.Contains("KB  " + n))).ToArray(); if (bad.Length > 0) return Tell("failed: must not be in the game: " + string.Join(", ", bad));
+            List(report, Contents); bad = File.ReadAllLines(Contents).Where(l => Never.Any(n => l.Contains("KB  " + n))).ToArray(); if (bad.Length > 0) return Tell("failed: must not be in the game: " + string.Join(", ", bad));
             return Tell($"ok {build} {name} {report.summary.totalTime.TotalSeconds:0}s");
         }
         finally
@@ -79,14 +121,14 @@ public static class Release
     }
 
     /// <summary>What the game consists of, the largest first. Sizes are before packing.</summary>
-    static void List(BuildReport report)
+    static void List(BuildReport report, string file)
     {
         var sizes = new Dictionary<string, ulong>();
         foreach (var pack in report.packedAssets) foreach (var c in pack.contents) { string p = string.IsNullOrEmpty(c.sourceAssetPath) ? "(made by Unity)" : c.sourceAssetPath; sizes[p] = sizes.TryGetValue(p, out var s) ? s + c.packedSize : c.packedSize; }
-        File.WriteAllLines(Contents, sizes.OrderByDescending(x => x.Value).Select(x => $"{x.Value / 1024f,10:0.0} KB  {x.Key}"));
+        File.WriteAllLines(file, sizes.OrderByDescending(x => x.Value).Select(x => $"{x.Value / 1024f,10:0.0} KB  {x.Key}"));
     }
 
-    static bool Tell(string text) { File.WriteAllText(Answer, text + "\n"); Debug.Log("RELEASE " + text); return text.StartsWith("ok"); }
+    static bool Tell(string text) { File.WriteAllText(answer, text + "\n"); Debug.Log("RELEASE " + text); return text.StartsWith("ok"); }
 
     /// <summary>What the update needs in the Android project: its permissions, the provider that shows the file to the installer, the daily look with its notification, and the address of the note.
     /// The address is hard to guess and stays outside the repository; without it the game asks nobody.</summary>

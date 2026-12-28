@@ -1,18 +1,14 @@
 # Release lead
 
-Held by: orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae (Orca, release lead, Sonnet 5.6), since 28 December 2026 13:30, from orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 (retired: history over 150k, `WORKING.md`, "Leads: how long they live"). Branch `claude/release-lead-2`: it replaces `claude/release-lead` wherever "Handoff" names it. Works alone. Older parts of this note are in Git (`git log -p Teams/release.md`).
+Held by: `local_68eb75f7-6266-43aa-8d40-6ee978bf55e4` (release lead, Claude app, Sonnet 5.6), since 28 December 2026, about 21:20, from `orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae` (wrapped up). Branch `claude/release-lead-3`: it replaces `claude/release-lead-2` wherever "Handoff" names it. It stands under the coordinator `local_185ab84c-8d69-403f-807b-77fc9a211ecd`; report by SendMessage, not Orca mail. Older parts of this note are in Git (`git log -p Teams/release.md`).
 
-## Wrapped (28 December, about 19:50): start here
+## In hand (28 December, about 22:00)
 
-Owner: "start wraping up for claude session. delete all un use claude session" (through the main session); later the owner closed for the day. This lead has stopped. Nothing is in hand.
-
-- **Out:** 1.21 (build 21), `main` pushed. 1.14 to 1.21 were released by this session; see "Versions".
-- **Window:** free; main folder on `main`, lock off, Unity closed. No program, monitor or wait of this lead is running.
-- **Joined at the wrap up (notes and helper scripts only):** `claude/story-lead` `d3e0f3c0`, `Teams/words.md` of `claude/ui-writer` `b81fff23`, `claude/fight-lead-2` `143f5fe9`, `claude/main-notes` `74908cda`; the interface lead's notes came with its READY `edd28293`.
-- **Not on `main`:** `claude/design-lead-2` (`5f6a3683`; the design lead was still working when this lead stopped, its note there is the newest), and the waiting branches `claude/celestia-body`, `claude/body-and-light`, `claude/soft-light`, `claude/soft-fire` (stay unjoined, must not be deleted).
-- **Next:** the fight team's Unity turn for Celestia's own body (`claude/celestia-body`, about an hour, first run in Unity; films go to the design lead before its READY). When it ships: `ASSETS.md` loses `Assets/Game/Resources/celeste.png` and gets a line for `Assets/Celeste`. Owner's yes: "The physic on her sleeve and staf still bad. Do some resarch, throe in game for now. Refind after rseach".
-- **Owner's wishes typed to this lead, passed to the main session:** "For demo session. A blank model or base model can be use for common stuff that the same for all. So the ui dont get stacked" (`msg_3d0a4551d340`); "Also no need the once and over row / Those under pos ui is also unacceptablr / Button do not have to be round / And no chevron plz. Like never" (`msg_7fa487c189de`, picture `D:\AnimeArt\HeroGacha\work\ui\owner-playground-poses-2026-12-28.jpg`). No arrow marks went out in 1.21; the playground layout is the interface team's.
-- **Waits for the owner:** nothing from this lead. Never tried on a phone by us (the owner has opened the playground on one); two real fingers not proven.
+- **Out:** 1.22 (build 22), `main` pushed (`e3de3ef8`). See "Versions".
+- **Now:** a Windows build of 1.22 (owner through the coordinator: "tell release lead to build .exe as well"), and from then on with every release.
+- **Window:** the VFX lead (`local_f29e9944-edd0-4c55-aae5-778284a10a73`, `claude/priceless-euclid-1872bc` `91f3e3a4`, films only, nothing to ship), 10 to 15 minutes, maybe a second short turn.
+- **Unity stays open** (owner, 28 December: "no just don't close it"): nobody quits or restarts the owner's editor.
+- **For the fight team's next ship (`claude/owner-fixes`):** after `refresh`, once `bash Tools/live.sh healer`, because Celestia's body is made into the ignored `Assets/Generated`; check that the second copy gets it too.
 
 ## Handoff (28 December)
 
@@ -28,8 +24,8 @@ Sessions: main `7f390958-ba90-45a5-b8f7-7ea4dad754b5`, fight `89cba57f-d86f-4a27
 2. In the release worktree: merge `main`, then the tested commit. `git diff <tested> HEAD --stat -- Assets ProjectSettings Packages` must be empty (else run the checks of what differs). Update this note.
 3. Take the lock (`mkdir D:/AnimeArt/HeroGacha/work/heavy.lock`, `who.txt`). If taken, wait with a background `until` loop. Remove only your own.
 4. Main folder `E:/Project/HeroGacha` (on `main`): `git merge --ff-only claude/release-lead-2`.
-5. Unity open there (wait until `live.sh state` answers `state ok` before any other command, else it can enter play mode before it has compiled): `bash Tools/live.sh refresh`, wait 45 s, `build` (only when assets or `Setup.cs` changed), `demo`, wait until `Logs/demo/log.txt` is new, `stop` (a demo does not leave play mode by itself). No `Exception|error CS|Shader error` in the new lines of `Logs/editor.log`; look at one picture `Logs/demo/NNN.png`. The team falling late in a `demo` is meant.
-6. `git push origin main`; `bash Tools/live.sh quit`, wait 30 s; `python Tools/release.py --check`; `python Tools/release.py "## Fight" "line" ...` in the background (headings `## Heroes`, `## Fight`, `## Screens`; at most 6 lines of 120 characters).
+5. Unity open there (never quit or restart an editor that is open; if none runs, start it, and wait until `live.sh state` answers `state ok` before any other command, else it can enter play mode before it has compiled): `bash Tools/live.sh refresh`, wait 45 s, `build` (only when assets or `Setup.cs` changed), `demo`, wait until `Logs/demo/log.txt` is new, `stop` (a demo does not leave play mode by itself). No `Exception|error CS|Shader error` in the new lines of `Logs/editor.log`; look at one picture `Logs/demo/NNN.png`. The team falling late in a `demo` is meant.
+6. `git push origin main`; **leave Unity open** (owner, 28 December: the build runs on the second copy, so both can run); `python Tools/release.py --check` (if it says memory is short with Unity open, tell the coordinator, do not close it); `python Tools/release.py "## Fight" "line" ...` in the background (headings `## Heroes`, `## Fight`, `## Screens`; at most 6 lines of 120 characters).
 7. `--check` answers the new version; remove the lock; push; merge `main` into the release branch, update this note, fast-forward `main`, push.
 8. Tell main (version, what is in it, what was not tried), give the next team the window, answer the READY.
 
@@ -62,6 +58,7 @@ Never commit or throw away what lies uncommitted in the main folder: `Assets/Sce
 
 ## Versions of 28 December
 
+- 1.22 (build 22): interface `370eb3db` (title, home, new pause menu, the world's story, Story chapters), the game is named Afterquiet (`productName`; package, folders, key and address unchanged), in the Drive and on the download route. `main` pushed. Patch notes: `Teams/words.md` of `7c6e041e`, without the playground line; its newer list (`bdc9b6ef`) still holds lines for title, home and chapters, which are shipped now. Check: the interface's two runs, then `refresh`, `build`, one `demo` and `touch buttons and menus` with 0 `WRONG` and no errors, pictures of title, home, records and fight looked at. The APK's label reads Afterquiet. Not tried on a phone, nor an update from 1.21 on one.
 - 1.21 (build 21): interface `edd28293` (no arrow marks, shorter help book, second pass of the player texts), in the Drive and on the download route. `main` pushed. Check: the interface's turn (last run of `buttons and menus` 0 `WRONG`), then `refresh` and one `demo` with 0 `WRONG` and no errors, two pictures looked at. Not tried on a phone.
 - 1.20 (build 20): fight `ee4acd1` (Celestia's third attack only heals), in the Drive and on the download route. `main` pushed. Check: the fight's turn (484 lines, 0 `WRONG`), then `refresh` and one `demo` with 0 `WRONG` and no errors. Not tried on a phone.
 - 1.19 (build 19): interface `21a0213` (every player text rewritten, hero stories on the Story tab), in the Drive and on the download route. `main` pushed. Check: the interface's turn (0 `WRONG` after its fix), then `refresh` and one `demo` with 0 `WRONG` and no errors. Not tried on a phone.
@@ -93,7 +90,8 @@ Never commit or throw away what lies uncommitted in the main folder: `Assets/Sce
 | done | Fight | `19f695d` (`claude/third-light`, holds interface `19ce7fb`: Celestia's third attack only heals): `touch celeste,playground,skills of a hero,buttons and menus`; later a second turn for Celestia's model (`STATE.md` still says it waits for the owner's yes) | READY `ee4acd1`, shipped in 1.20 |
 | done | Interface | `5a1fe41` or newer (`claude/interface-lead-2`: no chevrons, shorter help book): `touch status,buttons and menus,playground`, pictures of help and playground | READY `edd28293`, shipped in 1.21 |
 | done | Main | notes only, a few minutes, between the two turns: mail it that `main` is its own after the interface ships, call the fight when it says done | replaced by `claude/main-notes`, joined |
-| next | Fight | Celestia's own body, `claude/celestia-body` (about an hour; owner's yes 28 December: "throe in game for now. Refind after rseach"); when it ships, `ASSETS.md`: `Assets/Game/Resources/celeste.png` is gone, add `Assets/Celeste` | no |
+| next | VFX | `claude/priceless-euclid-1872bc` `91f3e3a4`: import of `Drawn.png` and two shaders, films `film Burning 1,...`; nothing to ship | no |
+| later | Fight | Celestia's own body, `claude/celestia-body` (about an hour; owner's yes 28 December: "throe in game for now. Refind after rseach"); when it ships, `ASSETS.md`: `Assets/Game/Resources/celeste.png` is gone, add `Assets/Celeste` | no |
 
 ## Known WRONG lines (of the last pushed build, 1.12)
 
