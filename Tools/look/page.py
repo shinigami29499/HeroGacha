@@ -28,9 +28,14 @@ if mode == 'hit':          # left the hit marks of main, right as now
     import subprocess
     def marks(s): return head + noise + ink + glsl(s[s.index('// One tongue'):]).replace('vec4 o = 0.0;', 'vec4 o = vec4(0.0);') + 'void main() { o = HitShape(uv, vec4(b.y, c.xyz), b.x, a.y, high); if (o.a < .004) discard; o = Shine(o.rgb, o.a); }'
     old, new = marks(subprocess.run(['git', '-C', here, 'show', 'origin/main:Assets/Game/HitShape.hlsl'], capture_output=True, check=True).stdout.decode('utf8').replace('\r', '')), marks(read('HitShape.hlsl'))
+if mode == 'slash':          # swings and thrusts: right Slash.shader, left nothing
+    s = read('Resources/Slash.shader'); s = glsl(s[s.index('// BEGIN PAINT'):s.index('// END PAINT')])
+    new = head + noise + ink + s + 'void main() { o = Paint(uv, a.x, a.y, b.x, b.y, c.x, c.y, high); if (o.a < .004) discard; o = Shine(o.rgb, o.a); }'
 if mode == 'holy': old = new = lit          # her light, not fire
 if mode == 'live': old, new = new, live          # the live fire on the right
+if mode == 'fight': marks_ = read('HitShape.hlsl'); old, new = head + noise + ink + glsl(marks_[marks_.index('// One tongue'):]).replace('vec4 o = 0.0;', 'vec4 o = vec4(0.0);') + 'void main() { o = HitShape(uv, vec4(b.y, c.xyz), b.x, a.y, high); if (o.a < .004) discard; o = Shine(o.rgb, o.a); }', live          # the marks of the hits and the live fire, both in one picture
 b64 = lambda f: base64.b64encode(open(f, 'rb').read()).decode()
 page = open(here + '/page.html', encoding='utf8').read().replace('radians(44.0)', 'radians(%s)' % os.environ.get('TILT', '44.0'))
+if mode == 'fight': page = page.replace('k * @LIVE@', '1')          # both lie in depth
 for k, v in (('@OLD@', old), ('@NEW@', new), ('@FRAMES@', b64(sys.argv[1])), ('@PICTURE@', b64(sys.argv[2])), ('@LIVE@', '1' if mode == 'live' else '0'), ('@LIMBS@', open(sys.argv[1] + '.json').read() if mode not in ('holy', 'hit') and os.path.exists(sys.argv[1] + '.json') else '[]')): page = page.replace(k, v)
 open(sys.argv[3], 'w', encoding='utf8').write(page)

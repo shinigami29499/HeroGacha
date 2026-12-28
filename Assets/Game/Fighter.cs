@@ -83,6 +83,7 @@ public partial class Fighter : MonoBehaviour
         public readonly bool Last => basic && weight == 2;          // the end of the chain
         public bool sure; public int bleed; public float silence, rend;          // sure: critical for certain; bleed: stacks it gives; silence, rend: seconds of silence and of defense break
         public bool great;                            // of an ultimate: it interrupts a crushing blow
+        public int fate;                              // of a blow in close combat: 1 it will be critical, -1 it will not; settled when it begins, for the one it is aimed at; 0: settled where it lands
         public int rest;                              // a passive counter, after a block (1) or an evade (2): its rest begins when it reaches somebody
     }
 
@@ -452,13 +453,11 @@ public partial class Fighter : MonoBehaviour
     }
 
     /// <summary>The blow at this moment: quickly drawn back, there almost at rest but still winding up, thrown within a few pictures and a little too far, held, let go.</summary>
-    /// <summary>This blow is known to be critical from its start, so the body shows it.</summary>
-    protected bool Fated => strike.critical || strike.sure || Fateful && strike.art == Art.None;
     /// <summary>For the checks and films: every blow is shown as a critical one.</summary>
     public static bool Fateful;
     Pose Throw(Blow b, out float thrown)
     {
-        if (Fated) b = Poses.Hard(b); float back = b.wide != null ? .52f : .40f, go = b.wide != null ? b.hit.aim > 0 ? .74f : .80f : .72f, u = raised / strike.windup; thrown = 0;          // a critical one is drawn back longer and thrown faster; it lands at the same moment
+        if (Fated) b = Poses.Hard(b); float back = b.wide != null ? .52f : .40f, go = b.wide != null ? b.hit.aim > 0 ? .70f : .80f : .72f, u = raised / strike.windup; thrown = 0;          // a critical one is drawn back longer and thrown faster; it lands at the same moment
         if (!landed)
         {
             if (Leaps && u < Fall + .18f)
@@ -592,7 +591,8 @@ public partial class Fighter : MonoBehaviour
         if (Shines(Limb(move))) return;          // light of her own instead of fire (HolyHand.cs)
         var tip = Limb(move).position; var hips = body.GetBoneTransform(HumanBodyBones.Hips).position; var chest = (body.GetBoneTransform(HumanBodyBones.LeftUpperArm).position + body.GetBoneTransform(HumanBodyBones.RightUpperArm).position) / 2;
         bool hand = b.part is Blow.Part.LeadHand or Blow.Part.RearHand; var from = hand ? chest : hips;
-        if (Swing.Takes(this, strike, b.swing, from, Limb(move))) return;          // Lin's plain blows and counters draw their fire out of threads
+        if (Carries(strike)) return;          // the ball of fire on the limb and its trail are the fire of this blow (Flames.cs)
+        if (SlashDraw.Takes(this, strike, b.swing, from, Limb(move))) return;          // the rapier of Lielle: one large shape of water (Slashes.cs)
         if (b.swing is { } roll) Fx.Sweep(this, from, tip, roll, strike.weight, Tone); else Fx.Thrusts(this, from, tip, strike.weight, strike.heavy, Tone);
     }
 
@@ -610,6 +610,9 @@ public partial class Fighter : MonoBehaviour
             f.small = !on; f.poser.Size(!on); f.Round(!on);
         }
     }
+
+    /// <summary>The fire that the striking limb carries is the fire of this blow; nothing else is drawn for it.</summary>
+    protected virtual bool Carries(in Strike s) => false;
 
     /// <summary>Colour of smear and afterimage.</summary>
     protected virtual Color Tone => new(.95f, .1f, .16f);
@@ -642,7 +645,7 @@ public partial class Fighter : MonoBehaviour
     {
         var m = set.Find(s.name);
         if (m == null) return;
-        strike = s; raised = held = 0; start = pose;
+        strike = s; raised = held = 0; start = pose; Settle_();
         move = m;
         landed = skipped = false;
         // From the raised pose: arm or knee drawn in, clearly seen before the hit.
@@ -650,7 +653,7 @@ public partial class Fighter : MonoBehaviour
         if (s.flow && target) Fx.Dust(transform.position, Aim * -1.2f, 4);
         current = null;
         Play(s.name, .05f, Mathf.Max(clock, .0001f));
-        if (s.heavy && !Wind.Takes(this, s, Limb(m))) Fx.Charge(Limb(m), m.impact - clock, s.weight, Tone);          // Lin's kick gathers its fire in threads
+        if (s.heavy && !Carries(s)) Fx.Charge(Limb(m), m.impact - clock, s.weight, Tone);
     }
 
     /// <summary>This blow is a leap: crouch, away over the others, a dive onto the place. Glide says how fast the body travels over the floor then; u: share of the wind-up.</summary>
@@ -715,10 +718,20 @@ public partial class Fighter : MonoBehaviour
     protected virtual (float often, float times) Lucky => (Kit.Often, Kit.Times);
     /// <summary>This blow is critical for sure. It is asked once for every blow that lands.</summary>
     protected virtual bool Certain(Fighter at) => false;
+    /// <summary>Whether that is already known when the blow begins; asks only and uses nothing up.</summary>
+    protected virtual bool Due(Fighter at, in Strike s) => false;
+    /// <summary>Known from the start of the blow: it will be critical for the one it is aimed at. The body shows it with a motion of its own.</summary>
+    protected bool Fated => strike.critical || strike.sure || strike.fate > 0 || Fateful && strike.art == Art.None;
+    Fighter fateOf;          // whom it is settled for; everybody else this blow meets has a luck of their own
+    void Settle_()
+    {
+        strike.fate = 0; fateOf = target; if (!fateOf || strike.art != Art.None || strike.damage <= 0 || strike.critical || strike.sure) return;
+        strike.fate = Due(fateOf, strike) || Random.value < Lucky.often ? 1 : -1;
+    }
     /// <summary>Every blow that lands may be critical; burn and poison never are. It pushes and stuns no harder than usual.</summary>
     Strike Chance(Strike s, Fighter at)
     {
-        if (s.damage <= 0 || s.kind is Texts.Kind.Burn or Texts.Kind.Poison or Texts.Kind.Bleed) return s; s = Whet(s, at); if (s.critical) { Lucked(true); return s; } var (often, times) = Lucky; if (!s.sure && !Certain(at) && Random.value >= often) { Lucked(false); return s; }
+        if (s.damage <= 0 || s.kind is Texts.Kind.Burn or Texts.Kind.Poison or Texts.Kind.Bleed) return s; if (at != fateOf) s.fate = 0; s = Whet(s, at); if (s.critical) { Lucked(true); return s; } var (often, times) = Lucky; if (!s.sure && !Certain(at) && (s.fate != 0 ? s.fate < 0 : Random.value >= often)) { Lucked(false); return s; }
         if (s.force <= 0) s.force = s.damage / Normal; s.damage *= times; s.critical = true; Lucked(true); return s;
     }
 

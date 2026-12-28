@@ -89,6 +89,7 @@ public abstract partial class Ranked
         var go = Vector3.ClampMagnitude(Flat(to - transform.position) / dt, Pace.Dash * 1.3f); Head(go); Play("run", .05f); Tick(go); return u < 1;
     }
 
+    protected override bool Due(Fighter at, in Strike s) => Time.time + s.windup <= sure || base.Due(at, s);
     /// <summary>The first hit of an assassin that has just got behind somebody is critical.</summary>
     protected override bool Certain(Fighter at) { if (Time.time > sure) return false; sure = 0; if (at is Ranked r) Backstab?.Invoke(this, r); return true; }
 }
