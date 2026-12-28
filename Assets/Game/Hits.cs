@@ -5,7 +5,7 @@ using UnityEngine;
 /// There are never more than Most, all made in advance. If all are in use, the smallest and oldest gives way. It is read by shape and movement and is not brighter than the fire around it, so it needs no limit like the stars of light (Fx.Solid).</summary>
 public static class Hits
 {
-    /// <summary>Flinch: a usual blow. Stop: it stops the body for a moment. Strong: the last of a chain, critical, deadly, a shot sent back. Heavy: throws the body, counter, giants, lightning. Great: an ultimate. Block: stopped by arms or barrier, not a hit. Drop: poison at work, not a hit. Stroke: what a critical blow of fist or foot shows on top of its sign: a flash and one broad curved stroke.</summary>
+    /// <summary>Flinch: a usual blow. Stop: it stops the body for a moment. Strong: the last of a chain, critical, deadly, a shot sent back. Heavy: throws the body, counter, giants, lightning. Great: an ultimate. Block: stopped by arms or barrier, not a hit. Drop: nothing uses it at the moment (the shader still draws it), like the look Venom. Stroke: what a critical blow of fist or foot shows on top of its sign: a flash and one broad curved stroke.</summary>
     public enum Size { Flinch, Stop, Strong, Heavy, Great, Block, Drop, Stroke }
     /// <summary>Cold: lightning and the arms of a hero that stop a blow. Unquiet: everything the enemies do, in the blue-green of the light they carry; nobody else has it, and they have no fire and no gold.</summary>
     public enum Look { Fire, Cold, Holy, Venom, Seal, Unquiet }
@@ -37,7 +37,7 @@ public static class Hits
     public static Vector3 Land(Fighter who, Fighter by, in Fighter.Strike s, Fighter.Impact impact, Vector3 point, Vector3 away, Color tone)
     {
         var size = s.weight >= 3 ? Size.Great : s.heavy && !s.mild || by is Foe { Giant: true } ? Size.Heavy : s.heavy || s.critical || s.weight > 0 || impact == Fighter.Impact.Fall ? Size.Strong : impact == Fighter.Impact.Flinch ? Size.Flinch : Size.Stop;
-        var look = s.kind switch { Texts.Kind.Poison => Look.Venom, Texts.Kind.Burn => Look.Fire, Texts.Kind.Holy => Look.Holy, _ => by == who ? Look.Cold : Of(tone) };          // by == who: lightning
+        var look = s.kind switch { Texts.Kind.Burn => Look.Fire, Texts.Kind.Holy => Look.Holy, _ => by == who ? Look.Cold : Of(tone) };          // by == who: lightning
         var at = Contact(who, point, away); var form = Shape(s); 
         bool plain = size != Size.Great && form != Form.Giant && s.name != "giant fist" && s.kind == default; float lit = plain && by is Hero h ? h.Flare : 1, seen = Hero.Unwatched(by) ? .80f : 1;          // without stacks her blow is smaller and calmer
         var m = Put(size, look, at, away, form == Form.Giant ? 1.6f : (s.critical && size == Size.Strong ? 1.08f : 1) * Mathf.Lerp(.84f, 1, Mathf.Sqrt(lit)) * seen, form); m.lit = lit; Made?.Invoke(who, by, s, m); if (plain && s.critical && s.hand && by is Hero) Stroke(who, look, at, away, m, s.freeze); return at;
@@ -60,8 +60,6 @@ public static class Hits
     /// <summary>A body that flies into a friend knocks it over: the sign stands between both, in the colour of the other side.</summary>
     public static void Knock(Fighter who, Vector3 way) => Put(Size.Stop, who is Hero ? Look.Unquiet : Look.Fire, Contact(who, who.Middle - way * Skin, way), way, 1);
 
-    /// <summary>Poison at work: a small dark drop rises from the body. Called again and again.</summary>
-    public static void Drip(Fighter who) => Put(Size.Drop, Look.Venom, who.Middle + new Vector3(UnityEngine.Random.Range(-.22f, .22f), UnityEngine.Random.Range(-.1f, .35f), 0), Vector3.up, UnityEngine.Random.Range(.8f, 1.2f));
 
     static Form Shape(in Fighter.Strike s) => s.weight >= 3 || s.Last ? Form.Last : s.pose == "liver" || s.basic && s.pose == "backhook" ? Form.Swung : s.name switch { "hit9" or "hit4" => Form.Swung, "hit7" => Form.Knee, "hit8" or "hit6" => Form.Kick, "hit5" => Form.Last, "giant fist" when !s.mild => Form.Giant, _ => Form.Straight };
 
