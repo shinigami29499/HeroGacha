@@ -117,7 +117,7 @@ class Body:
                 on_way = at_side is not None and abs(at_side) < 1
                 if on_way: s.swing(at_side, give, stand, goal, asked)
                 else: give(at_side)
-                s.ease(c, stand, on_way)
+                s.ease(c, stand)
                 s.left = s.short(s.at["Staff"], s.staff_way)
             elif s.grip > 0:                                     # this hand holds the staff too: the palm comes onto the shaft and the fingers go round it
                 off = s.palm(side); to = s.at["Staff"] + s.staff_way * s.clear_hand(side, s.at["Staff"], s.staff_way, p["above"])
@@ -171,7 +171,7 @@ class Body:
         off, _, v = s.seen(fist); x = float(off @ unit(cross(vec(0, 1, 0), v))); now = s.clock; was = s.swung if now is not None else None
         if was is None or not 0 <= now - was[2] < .2 or np.linalg.norm(s.hips - was[3]) > .3: at = goes = 1. if x >= 0 else -1.          # no moment before this one, or she was put somewhere else
         else:
-            at, goes, then = was[:3]; goes = goes if s.grip > .2 else 1. if x > HOLD_SIDE else -1. if x < -HOLD_SIDE else goes; step = 2 * (now - then) / SWING; at = max(-1., min(1., at + max(-step, min(step, goes - at))))
+            at, goes, then = was[:3]; goes = goes if s.grip > HELD else 1. if x > HOLD_SIDE else -1. if x < -HOLD_SIDE else goes; step = 2 * (now - then) / SWING; at = max(-1., min(1., at + max(-step, min(step, goes - at))))
         if now is not None: s.swung = (at, goes, now, s.hips.copy()) + (was[4:] if was is not None and len(was) > 4 and np.linalg.norm(s.hips - was[3]) <= .3 else ())
         return at
     def swing(s, at_side, give, stand, goal, asked):
@@ -184,22 +184,23 @@ class Body:
         apart = max(angle_of(between(way0, way1)) / 40, np.linalg.norm(aim1 - aim0) / .15); much = min(1, apart) * smooth(min(t, 1 - t) / .3)          # nothing to go round if both sides are much the same
         aim = aim0 + (aim1 - aim0) * smooth((t - .2) / .6); way = slerp(way0, way1, smooth((t - .2) / .6))
         s.staff_way = unit(slerp(way, low, much)); aim = aim + (under - aim) * much; stand(aim, s.staff_way)
-    def ease(s, hand, stand, on_way):
-        """However fast she turns, the fist and the staff travel to where they go: no more than STEP metres and SPIN degrees in 1/30 s."""
+    def ease(s, hand, stand):
+        """However fast she turns, the fist and the staff travel to where they go: no more than STEP metres and SPIN degrees in 1/30 s. If it brushes her face on the way, or on the side it is held on,
+        it is tipped towards the one who looks and taken a little down and out."""
         if s.clock is None or s.swung is None: return
-        was = s.swung[4] if len(s.swung) > 4 else None; moved = False; aim = s.at[hand].copy(); fist = s.at["Staff"].copy()          # where the wrist and the fist have got to
+        was = s.swung[4] if len(s.swung) > 4 else None; moved = False; fist = s.at["Staff"].copy()          # where the fist has got to
         if was is not None and 0 <= s.clock - was[2] < .2:
-            much = 30 * (s.clock - was[2]) * (1 - .4 * min(1, 4 * s.lying)); go = fist - was[0]; far = np.linalg.norm(go); turn = angle_of(between(was[1], s.staff_way))
+            much = 30 * (s.clock - was[2]) * (1 - .4 * min(1, 4 * s.lying)) * (1 - .35 * (s.grip > HELD)); go = fist - was[0]; far = np.linalg.norm(go); turn = angle_of(between(was[1], s.staff_way))
             if turn > SPIN * much: s.staff_way = slerp(was[1], s.staff_way, SPIN * much / turn); moved = True
             if far > STEP * much: fist = was[0] + go * (STEP * much / far); moved = True
         if moved:
-            for _ in range(3): aim = s.at[hand] + (fist - s.at["Staff"]); stand(aim, s.staff_way)          # the hand turns as the arm moves: settled in a few rounds
-        if moved or on_way:                                 # between two places it can brush her face: then a little lower
-            top = vec(0, 1, 0); head = s.at[B_("C_Head")] + s.D[B_("C_Head")] @ vec(0, .11, .02); v = unit(s.root + s.eye - head); top = unit(top - v * v[1])
-            for _ in range(4):
-                over = s.short(s.at["Staff"], s.staff_way)
-                if over <= 0: break
-                aim = s.at[hand] - top * min(.015, over + .01); s.staff_way = unit(slerp(s.staff_way, v, .2)); stand(aim, s.staff_way)
+            for _ in range(3): stand(s.at[hand] + (fist - s.at["Staff"]), s.staff_way)          # the hand turns as the arm moves: settled in a few rounds
+        head = s.at[B_("C_Head")] + s.D[B_("C_Head")] @ vec(0, .11, .02); v = unit(s.root + s.eye - head); top = unit(vec(0, 1, 0) - v * v[1])
+        for k in range(20):
+            over = s.short(s.at["Staff"], s.staff_way)
+            if over <= SLACK: break
+            away = s.at[hand] - s.at[B_("C_Hips")]; down = 0 if k < 3 and s.grip > HELD else .015 if k < 10 else .05          # held with both hands it is tipped first and only then moved
+            aim = s.at[hand] - (top - 1.6 * unit(vec(away[0], 0, away[2]))) * min(down, over + .01); s.staff_way = unit(slerp(s.staff_way, v, .2)); stand(aim, s.staff_way)
         s.swung = s.swung[:4] + ((s.at["Staff"].copy(), s.staff_way.copy(), s.clock),)
     def clear_face(s, fist, way, stay=False, side=None):
         """Neither the staff nor the fist that holds it stands before her face as the game's camera sees it. Returns how far the fist gives way, and the new direction of the staff. stay: the fist stays where it is."""
@@ -372,11 +373,14 @@ THIGH, SHIN, ARM = .100, .085, .075
 # metres on the screen between the middle of her face and: the shaft, the middle of the head of the staff (a ring), a fist. The same numbers as in Assets/Game/HealerBody.cs
 OFF_SHAFT, OFF_HEAD, OFF_FIST, HEAD_AT, SLIDE = .17, .272, .235, .51, .18
 SLIDE_BOTH = .04
-# the staff changes sides of her face: seconds it takes, degrees its head is tipped from upright on the screen towards the camera, metres past the middle before it starts
-SWING, TIP, HOLD_SIDE = .35, 52, .03
-STEP, SPIN = .155, 13
-OUT = .12
-LEG_ROOM = .09          # metres between the shaft and the middle of her shin or foot
+# the staff changes sides of her face: seconds it takes, degrees its head is tipped from upright on the screen towards the camera, metres past the middle before it starts;
+# how much further from her it goes meanwhile (OUT)
+SWING, TIP, HOLD_SIDE = .4, 45, .03
+STEP, SPIN = .175, 13          # metres and degrees in 1/30 s, see Body.ease
+# the staff stays on its side while the second hand is this far on it; so much too near her face is let pass (the measure is generous: the pixel check says whether it covers)
+HELD, SLACK = .6, .03
+OUT = .23
+LEG_ROOM = .12          # metres between the shaft and the middle of her shin or foot
 COUCH = 0, -.2, 0, -40, 0          # the fist this much lower, the staff turned (degrees about the upright) and raised
 FISTS = .07          # so near do the two hands come on the shaft, unless a pose asks for less
 def outside(p, a, b, radius, longer, home):
