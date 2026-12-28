@@ -55,7 +55,7 @@ The game plays only the loop today. The entrance needs a change of the player, a
 Owner, 28 December 2026: "I want above art style. Model portion, etc , new ratio as ground rule", "re background rule now will be simple art, bg color following char main theme". The picture meant is `D:/AnimeArt/HeroGacha/rapier/draft/rapier2-hush-24.png`, the water assassin. It holds for card art, still and moving, not for the 3D models.
 
 - Shape: 5:7. The master is 1440 x 2016. A wider shape is painted on to the sides, the figure is not cut.
-- Drawing: thin clean line, muted colours, light from behind. Shading between flat and glossy: two or three tones with clear edges, a little soft blending on skin, hair and metal, only small highlights. No plastic gloss and no airbrush, but not as flat as `rapier2-hush-24.png` (owner, 28 December 2026, on the first Flow test: "Yes but some thing in middle").
+- Drawing: as the approved card of the new hero, Lielle (owner, 28 December 2026: "Lirlle is good", the art style must match the anime model that made her): thin clean tapered line, flat cel shading with two tones and hard edges, pale cool shadows, bright light from behind; no gloss, no soft airbrush, no painterly or 3D look. This replaces the earlier wish for shading "in middle".
 - Proportions: a clearly adult woman, small head, long legs, about seven to eight heads tall, never chibi, modest.
 - Framing: the figure is cut between mid-thigh and knee and is wide in the frame.
 - Same scale for every hero (owner, 28 December 2026: "All portion for diff char should have same ratio with card so no one feel stand out"). Guide lines, measured from the upper edge of the card: skull top about 10 %, eyes 26 %, chin 33 %, waist 56 %, hips 69 %, lower edge at mid-thigh to knee. A leaning or crouching pose keeps the size of the head and body, not the line positions. Hair, weapons, dragon or halo may reach further. Before showing a card, lay the lines over it beside the other heroes' cards.
@@ -63,5 +63,12 @@ Owner, 28 December 2026: "I want above art style. Model portion, etc , new ratio
 - Lin's fire (owner, 28 December 2026): "Fire should be soft, like that dragon vfx. Fire like her character. Powerful but gentl". Rounded, flowing flames, no sharp spikes, drawn with the same line and shading as the card.
 - At most one motif of the hero behind her (Lin: the fire dragon, Celestia: her halo) and a few small things of the element. No hall or landscape.
 - Way of making (owner, 28 December 2026): "If need to wait. Then use flow, otherwise use pc then refine it". PC busy (heavy lock held): paint in Google Flow. PC free: paint with the local model (Animagine XL 4.0), one picture at a time, then refine. Either way it must look like the approved card of the new hero (Lielle) before it is shown.
+
+### Owner's verdicts, newest last
+
+Every round of pictures: write here and into the Flow project's saved rule what the owner liked and disliked (owner, 28 December 2026: "Advice creating new project then refine as we go").
+
+- Liked: Lielle, the standard. Lin's pose and face on the local draft.
+- Disliked: a lower body that does not match the 3D model; glossy, soft fire laid on top of the drawing; sharp spiky fire; Celestia's flower of light; too much empty ground around Lin and Celestia; a figure scale that differs between heroes; a look that does not match the anime model; painting in old Flow projects ("Using old project might have bad result").
 
 The sizes and measures above this section were written for 720 x 1280. When the card videos are taken up again, the moving card is 720 x 1008 and `card_kit.py` changes with it.
