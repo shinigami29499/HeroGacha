@@ -21,11 +21,11 @@ public static class HealerMoves
 
     public static readonly Dictionary<string, Pose> Calm = new()
     {
-        // At rest her knees are nearly straight and her hips over her feet: the camera looks down on her at a slant, and near the edge of the picture the smallest bend looks as if she sat.
+        // At rest and while she draws a shot (that is most of a fight) her knees are nearly straight and her hips over her feet: the camera looks down on her at a slant, and near the edge of the picture the smallest bend looks as if she sat.
         ["stand"] = Gentle(42, 46, P(.52f, -.36f, -.16f), P(.34f, -.4f, -.5f), p => { p.hip = H(.02f, 1.012f); p.pelvis = 1; p.chest = 2; p.leadFoot = P(.10f, 0, -.05f); p.rearFoot = P(-.07f, 0, .06f); }),
         ["breath"] = Gentle(42, 47, P(.52f, -.34f, -.16f), P(.36f, -.38f, -.49f), p => { p.hip = H(.02f, 1.015f); p.pelvis = 1; p.chest = 1; p.leadFoot = P(.10f, 0, -.05f); p.rearFoot = P(-.07f, 0, .06f); }),
         ["shy"] = Gentle(48, 50, P(.56f, -.34f, .06f), P(.4f, -.4f, -.4f), p => { p.both = 1; p.above = -.1f; p.chest = 4; p.rearHeel = 6; }),
-        ["draw"] = Gentle(62, 74, P(.3f, -.1f, .02f), P(.5f, -.2f, -.3f), p => { p.hip = H(-.06f, .965f); p.pelvis = -3; p.chest = -5; p.staff = P(-.12f, 1, .06f); p.rearFoot = P(-.17f, 0, .08f); p.leadHeel = 8; p.both = 1; p.above = -.2f; }),
+        ["draw"] = Gentle(62, 74, P(.3f, -.1f, .02f), P(.5f, -.2f, -.3f), p => { p.hip = H(0, 1.008f); p.pelvis = 0; p.chest = 0; p.staff = P(-.08f, 1, .06f); p.leadFoot = P(.10f, 0, -.05f); p.rearFoot = P(-.09f, 0, .07f); p.both = 1; p.above = -.2f; }),
         ["send"] = Gentle(30, 26, P(.64f, -.04f, .1f), P(.3f, -.42f, .3f), p => { p.hip = H(.09f, .955f); p.pelvis = 4; p.chest = 9; p.staff = P(.11f, 1, .04f); p.both = 1; p.above = -.12f; p.leadFoot = P(.3f, 0, -.04f); p.rearFoot = P(-.16f, 0, .07f); p.rearHeel = 24; }),
         ["hug"] = Gentle(48, 50, P(.34f, -.34f, .2f), P(.3f, -.34f, -.3f), p => { p.hip = H(-.08f, .95f); p.pelvis = -3; p.chest = -6; p.staff = P(-.05f, 1, .12f); p.both = 1; p.above = .17f; p.leadFoot = P(.1f, 0, -.04f); p.rearFoot = P(-.16f, 0, .06f); p.leadHeel = 10; }),
         ["push"] = Gentle(24, 20, P(.82f, -.16f, .22f), P(.8f, -.1f, -.2f), p => { p.hip = H(.15f, .945f); p.pelvis = 9; p.chest = 14; p.staff = P(.11f, 1, .14f); p.both = 1; p.above = .19f; p.leadFoot = P(.27f, 0, -.04f); p.rearFoot = P(-.15f, 0, .06f); p.rearHeel = 38; }),
