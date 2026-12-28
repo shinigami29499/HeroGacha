@@ -58,6 +58,7 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | done | Interface and fight | `dc121bd`: passed, 0 `WRONG`, ships as 1.11 | yes |
 | done | Fight | `claude/perf-join`: nothing to ship yet (one change costs graphics time, the hair job needs a proof); books again after the mend | yes |
 | now | Interface | `d85b3bf` (Keep screen on switch): `refresh`, `build`, `touch "buttons and menus"` | no |
+| next | Fight | `claude/fight-lead` `8e0a0c1`: a proof for the hair job and the closing checks, about 10 minutes | no |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
 
