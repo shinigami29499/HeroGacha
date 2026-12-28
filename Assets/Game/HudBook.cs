@@ -165,7 +165,8 @@ public partial class Hud
         // Both skills in the same size, the two passives in two rows beside them, the passive of the class as a flat card below, as wide as all of them (owner, 27 December 2026).
         const float skillW = 375, passiveX = 620 + 2 * (skillW + 20), passiveW = 1850 - passiveX; float high = k.Own != null ? CardsH - Strip - Between : CardsH;
         Head(620, "Skills", 2 * skillW + 20); Head(passiveX, "Passives", passiveW); Tall(620, k.Active, false); Tall(620 + skillW + 20, k.Ultimate, true);
-        float half = (high - Between) / 2; Lying(CardsY, k.First); Lying(CardsY + half + Between, k.Other); if (k.Own != null) Flat_(k.Own);
+        // The two passives are of the same height; where the text of one does not fit, it takes the room the other leaves free.
+        float both = high - Between, need = Need(k.First), one = Mathf.Clamp(both / 2, need, Mathf.Max(need, both - Need(k.Other))); Lying(CardsY, one, k.First); Lying(CardsY + one + Between, both - one, k.Other); if (k.Own != null) Flat_(k.Own);
         Panel_(k, words);
 
         void Head(float x, string text, float w) { Word(At(all, x, 212, 300, 40), text, 27, Ink, thick: true, dark: false); float after = x + 20 + Measure(text, 27); Flat(At(all, after, 232, x + w - after, 1.5f), Hair); Flat(At(all, x + w - 40, 230, 40, 5), Lead); }
@@ -210,13 +211,17 @@ public partial class Hud
             Word(At(c, 12, 0, n, 50), number, 32, great ? onPlate : Color.white, thick: true, dark: false); Write(c, from + new Vector2(x, y), 12 + n + 7, 14, p);
         }
 
-        void Lying(float y, Skill s)
+        // Where the text of a passive begins on its card (below the name, and the word for its kind), and how high the card has to be for the text at the smallest size.
+        float From(Skill s, out float big) { big = Title(s.name, 30, passiveW - 166); return 18 + big + 10 + (s.tag == "Passive" ? 0 : 27); }
+        float Need(Skill s) => From(s, out _) + 14 + Passage.Lay(s.text, k, passiveW - 166, Smallest, ruler).high;
+
+        void Lying(float y, float tall, Skill s)
         {
-            const float x = passiveX, w = passiveW, round = 14, wide = 120, left = 154, inner = w - left - 12; var from = new Vector2(x, y); var r = At(all, x, y, w, half);
-            Flat(At(r, 0, 5, w, half), new Color(.1f, .1f, .18f, .38f)).Round(round).Soft(26); Flat(At(r, 0, 0, w, half), Deep).Round(round); Square(At(r, 18, 20, wide, wide), s, White, 2);
-            string tag = s.tag == "Passive" ? "" : s.tag.ToUpperInvariant(); float big = Title(s.name, 30, inner), top = 18 + big + 10; Word(At(r, left, 18, inner, big), s.name, (int)big, White, thick: true, dark: false);
-            if (tag != "") { Word(At(r, left, top - 3, inner, 24), tag, 20, Dim, thick: true, dark: false); top += 27; }
-            float room = half - 14 - top; var p = Best(s.text, inner, room, 23); Note(s.name, p, room); Write(r, from, left, top, p); Flat(At(r, 0, 0, w, half), A(White, .5f)).Round(round).Line(2);
+            const float x = passiveX, w = passiveW, round = 14, wide = 120, left = 154, inner = w - left - 12; var from = new Vector2(x, y); var r = At(all, x, y, w, tall);
+            Flat(At(r, 0, 5, w, tall), new Color(.1f, .1f, .18f, .38f)).Round(round).Soft(26); Flat(At(r, 0, 0, w, tall), Deep).Round(round); Square(At(r, 18, 20, wide, wide), s, White, 2);
+            string tag = s.tag == "Passive" ? "" : s.tag.ToUpperInvariant(); float top = From(s, out float big); Word(At(r, left, 18, inner, big), s.name, (int)big, White, thick: true, dark: false);
+            if (tag != "") Word(At(r, left, top - 30, inner, 24), tag, 20, Dim, thick: true, dark: false);
+            float room = tall - 14 - top; var p = Best(s.text, inner, room, 23); Note(s.name, p, room); Write(r, from, left, top, p); Flat(At(r, 0, 0, w, tall), A(White, .5f)).Round(round).Line(2);
         }
 
         // The passive of the class: sign, name, a thin line, the text in the middle of the height.

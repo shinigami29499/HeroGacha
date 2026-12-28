@@ -50,6 +50,7 @@ Never commit or throw away what lies uncommitted in the main folder: `Assets/Sce
 
 ## Versions of 28 December
 
+- 1.19 (build 19): interface `21a0213` (every player text rewritten, hero stories on the Story tab), in the Drive and on the download route. `main` pushed. Check: the interface's turn (0 `WRONG` after its fix), then `refresh` and one `demo` with 0 `WRONG` and no errors. Not tried on a phone.
 - 1.18 (build 18): fight `e6dc1fe` (every burn level keeps its own 8 s; the sign shows the longest time; two mended checks), in the Drive and on the download route. `main` pushed. Check: the fight's turn, then `refresh` and one `demo` with 0 `WRONG` and no errors. Not tried on a phone.
 - 1.17 (build 17): interface and fight `55dfa97` (help book rebuilt, no walking a hero, drag and pinch in the playground and low on the screen, critical hits, softer landing), in the Drive and on the download route. `main` pushed. Check: the shared turn (599 lines, 0 `WRONG`, film), then `refresh` and one `demo` with 0 `WRONG` and no errors. Not tried on a phone.
 - 1.16 (build 16): fight `4befdba` (new kicks and flying knee, block forearms, Fire Dome, own colour of fire and holy light), in the Drive and on the download route. `main` pushed. Check: `refresh`, `build`, one `demo` with 0 `WRONG` and no errors, one picture looked at. Not tried on a phone. Seen once in five runs, cause not found: `dash to a blow` `WRONG`.
@@ -74,6 +75,8 @@ Never commit or throw away what lies uncommitted in the main folder: `Assets/Sce
 | done | Fight | `bf1ac63` (on `4befdba`: critical hits, softer landing, playground check clock): planned in one turn with interface, both need `playground`; waits for fight to name its parts | passed, shipped in 1.17 |
 | done | Fight | `f3355a6` (new burn rule, mended checks): `lin`, `status`, `text`, `skills of a hero`, `buttons and menus`, `playground`; add the owner's burn line to `START.md` when shipped | READY `e6dc1fe` (with the sign), shipped in 1.18 |
 | done | Interface | hidden Story tab, `bf0d39a`: `touch buttons and menus` 0 `WRONG`; on `main`, no version (players see nothing), goes out with the next one | yes |
+| done | Interface | `ee1cc4c` (every player text rewritten, hero stories): `touch status,buttons and menus,text,celeste,lin,playground`, pictures of help, hero and story pages | READY `21a0213`, shipped in 1.19 |
+| now | Fight | `19f695d` (`claude/third-light`, holds interface `19ce7fb`: Celestia's third attack only heals): `touch celeste,playground,skills of a hero,buttons and menus`; later a second turn for Celestia's model (`STATE.md` still says it waits for the owner's yes) | no |
 
 ## Known WRONG lines (of the last pushed build, 1.12)
 
