@@ -153,8 +153,10 @@ problem.save = Your progress could not be saved. Check that your phone has free 
 scene.skip = Skip
 
 role.Lin = Fights up close, grows stronger with every hit and strikes back after a block or an evade.
+role.Lielle = Slips behind an enemy, makes it bleed, then lowers its defense.
 role.Celestia = Stays back to heal and protect her allies, lower the attack of enemies and revive the fallen.
 spoken.Lin = Watch your step.\nSmall things live here too.
+spoken.Lielle = Of course you can trust me.\nWhy would I ever lie to you?
 spoken.Celestia = Look up with me.\nTomorrow will be kinder, I know it.
 title.Lin = The Lone Ember
 title.Celestia = The Unfading Light

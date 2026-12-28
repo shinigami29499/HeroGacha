@@ -241,14 +241,16 @@ Two more for 1.25.1, sent the same night:
 
 Six lines at most: drop Lin's burning steps first, then the Fire Dome ring, then Celestia's moving card. If the home screen is in, its line stands first, without a heading.
 
-## Patch lines waiting for 1.26 (not sent yet)
+## Patch lines of 1.26, six (with Lielle)
 
-## Heroes
+(no heading)
+- Lielle, a new hero: an assassin who slips behind an enemy, makes it bleed, then lowers its defense.
+- Recruit and the gem shop are open: use a recruit ticket to draw a hero.
+
+## Heroes (heading in the notes)
 - Lin: her chance to evade is now 25% instead of 40%.
 - Lin, Fire Dome: she can use it again after 10 seconds instead of 7.
 
-## Fight
+## Fight (heading in the notes)
 - Attack and defense bonuses are now stacks. Each stack is worth 1%, and plus and minus cancel out.
 - Ultimates: slide from the picture onto the field to choose where yours goes.
-
-**1.25.1, final at 04:50** (replaces the two lists above): Heroes: "Lin, Rising Flame: fire now closes around her fists and feet, and flows out behind her blows." / "Lin, Fire Dome: it is now a ball of fire that climbs from the ground, and you still see who is inside." / "Lin: she now stands in a new boxing guard." / "Lin: a new card picture, with her dragon as a ring around her." / "Lin: when she leads the team, her steps now leave low flames from her first hit on." Fight: "Heavy blows: broken ground, with its craters, slabs and cracks, now shows on phones too." Only if they get in: Celestia's body (first under Heroes, steps line out), the home screen (top, no heading, guard line out).
