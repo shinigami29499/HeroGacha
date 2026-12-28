@@ -4,6 +4,8 @@ By the UI writer, 28 December 2026. Rules: `Teams/confirmed/lielle.md`. The word
 
 ## Names
 
+Agreed by the story lead, 28 December 2026.
+
 | What | Name | Why it is hers |
 |---|---|---|
 | First passive | **Like Water** | Blows pass through her as through water. Evade is what this passive is about |

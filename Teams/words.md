@@ -136,7 +136,7 @@ Nothing about these texts.
 
 Order of the coordinator: Lielle's texts, every word in the order a player meets it, hints for the first minutes.
 
-- **Lielle:** names, skill texts, glossary words, help and playground lines in `Design/LIELLE_TEXTS.md`. The story lead checks the names, the fight lead builds from it.
+- **Lielle:** names, skill texts, glossary words, help and playground lines in `Design/LIELLE_TEXTS.md`. The story lead has agreed to all five names; the fight lead builds from it.
 - **Hints and screen words:** `Design/HINTS.md`, words in `screens.txt`. The interface lead places them.
 - **Changed in the game files:** `help.txt` (Round and Giant fit the story fights, a round skill medal that no longer exists, levels, flying knee, "m/sec" as on the hero page), `Celeste.cs` (Third Light: "heal the ally with the lowest health by ...%"), `Glossary.cs` (facts `giantevery`, `roundcoins`, `gain`), `Design/WORDS.md`.
 - The code compiles with `Tools/compile.sh`. Not seen in Unity: the card "Round" of the help is the fullest one and has to be looked at.
@@ -157,3 +157,8 @@ Order of the coordinator: Lielle's texts, every word in the order a player meets
 - Screens: "Help: the page about rounds now fits the story fights."
 - Screens: "Records is now called The world." (only once the button says so)
 - Screens: "Short hints now help new players through their first fights." (only once they are in)
+
+### Later that night
+
+- 1.23, last under Screens, sent to the release lead: "Fight: each hero's face is now shown closer and at the same size, and the skill pictures are sharper."
+- The enemies of Story mode are called **the Unquiet**, the same word for one or many (story lead's name, open to the owner's change). The help and the skill texts keep "enemies", the word of the rules.
