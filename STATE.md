@@ -10,7 +10,7 @@ Written by the main session only, kept true all the time. Last change: 28 Decemb
 
 Next:
 - Fight: dome blast 1.4 m, light-hit hold, long dash, thinner burning, threat and target rules (`Design/TARGETS.md`): run in Unity on `claude/fight-lead`, films shown to the owner 28 December, not READY (four `WRONG` lines). Then boxing blows, block stance, `claude/sliding`.
-- Interface: Unity turn (help chapter, words, playground list), then the new help book in two parts.
+- Interface: help book (13 chapters) and new playground list passed Unity (`2e145cd`), with the release lead for the next version. Then taller, scrolling help rows, and help and playground for threat.
 - Design: boxing study of Lin, shoulders, Celestia's staff and film.
 
 Background workers of the main session (the lead of the area takes the branch at READY): `claude/sliding` (fight), `claude/lin-shoulders` (design, Blender), `claude/angry-moser-adf22d` (design, Blender). Heavy jobs take turns by the lock `D:/AnimeArt/HeroGacha/work/heavy.lock` (`worker-rules.md` beside it).
