@@ -100,3 +100,4 @@ public static class World{
 }
 namespace UnityEngine.SceneManagement{public struct Scene{public int buildIndex=>0;}public static class SceneManager{public static void LoadScene(int i){}public static Scene GetActiveScene()=>default;}}
 namespace UnityEngine.InputSystem{}
+namespace Unity.Profiling{public struct ProfilerMarker{public ProfilerMarker(string n){}public void Begin(){}public void End(){}public Scope Auto()=>default;public struct Scope:System.IDisposable{public void Dispose(){}}}}

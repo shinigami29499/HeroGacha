@@ -465,6 +465,9 @@ public partial class Fighter : MonoBehaviour
 
     Vector4 light_, drop_; bool shone;
 
+    // The parts of a fighter's picture by name, for the "where" list of the performance check.
+    static readonly Unity.Profiling.ProfilerMarker PosePart = new("Fighter pose"), GroundPart = new("Fighter ground and recoil"), JointPart = new("Fighter joints"), LightPart = new("Fighter light and materials"), BurnPart = new("Fighter fire, burns and poison");
+
     // The values of this body alone (place, dissolving, light) lie in materials of its own. A block of values on each part did the same, but kept the body out of the
     // batcher, which then set a pass for every part and pass of every body.
     Material[] own; Material[][] first;          // own: the copies; first: what each part wore before
@@ -506,21 +509,18 @@ public partial class Fighter : MonoBehaviour
 
     void LateUpdate()
     {
-        Flip();
-        Settle();
-        Present();
-        Sink();
-        Lay();
-        Recoil();
-        Stand();
-        joints.Fit();
+        using (PosePart.Auto()) { Flip(); Settle(); Present(); }
+        using (GroundPart.Auto()) { Sink(); Lay(); Recoil(); Stand(); }
+        using (JointPart.Auto()) joints.Fit();
         stretch = Mathf.Lerp(stretch, 0, 1 - Mathf.Exp(-11 * Time.deltaTime));
         // While the picture is frozen on a hit, only the one who was hit trembles.
         float shake = freeze > 0 && stun > 0 ? ((int)(Time.time * 30) % 2 * 2 - 1) * Mathf.Min(.06f, .02f + freeze * .22f) : 0;
         // The light where they stand: sun or moon if there is a gap in the clouds, else the nearest fire, or a lightning.
+        LightPart.Begin();
         Weather.Lit(transform.position, out var way, out var tone, out var drop); float soft = shone ? 1 - Mathf.Exp(-9 * Time.deltaTime) : 1; shone = true; light_ = Vector4.Lerp(light_, way, soft); drop_ = Vector4.Lerp(drop_, drop, soft);
         Wear(new Vector4(Drawn.x, Drawn.z, shake, stretch), tone);
-        Burn(); Smart(); Sicken();
+        LightPart.End();
+        using (BurnPart.Auto()) { Burn(); Smart(); Sicken(); }
         if (echo) { echo = false; Fx.Echo(this, Tone, strike.weight); }
         if (smear) { smear = false; Fx.Trail(this, Tone, strike.weight); }
         if (!cut || move == null || (Keys(move) ?? (move.end > 0 ? Poses.Find(strike.pose) : null)) is not { } b) return;          // a cut recording takes the fire of the pose that stands in for it
