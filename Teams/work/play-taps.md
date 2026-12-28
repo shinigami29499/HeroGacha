@@ -10,7 +10,7 @@ Brief: `D:/AnimeArt/HeroGacha/work/briefs/play-taps.md`. Branch `claude/help-sta
 - `BookCheck` pushes the list before it presses, measures every place to touch and looks for overlaps, each tab at its start and end. `PlayCheck` presses no buttons on the screen and is unchanged.
 
 ## Room
-List: 508 high, 364 while the row of a tapped skill is open (two whole rows of 144 and more).
+List: 544 high, 400 while the row of a tapped skill is open: three whole rows of buttons then, four without it. In the list a button is drawn at the top of its place (the lead: no empty band under the tabs).
 
 ## Open
 - A third hero would push the dummies under the panel; the top bar needs another look then.
