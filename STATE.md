@@ -9,6 +9,7 @@ Written by the main session only, kept true all the time. Last change: 28 Decemb
 **1.4 (build 4) is out** (28 December, about 08:30; Drive and download route, `main` pushed). In it: Lin's attack 1 and 2, boxing posture, fire threads on her blows, class stats, smaller dome blast (1.9 m), burn and poison and Dragon Flame fixes. Not tried on a phone. Films: `D:\AnimeArt\HeroGacha\work\lin-attacks\unity-ee10b0f\`.
 
 Next:
+- **1.17 (build 17) is out** (no leading a hero, help book rebuilt, drag and pinch in the playground and low on the screen, critical hits 15 % and double damage, softer landing; not tried on a phone, pinch not proven on a device). **1.16 (build 16) is out** (Lin's new kicks and flying knee, both arms up on block, Fire Dome pushes back and is immune to crowd control, fire and holy light keep their colour).
 - **1.6 (build 6) is out** (boxing poses, threat and targets, light-hit hold, 1.4 m dome blast, thin burning, no sliding; not tried on a phone). **1.7 (build 7) is out** (block stance, block angle, Lin's new fire; not tried on a phone); films shown to the owner (`work/lin-attacks/unity-30f4297`). Only warriors and knights block now (before: every enemy 40 %).
 - **1.15 (build 15) is out** (Lin's rounder chin, mouth a little higher; not tried on a phone). Pictures: `work/lin-guard-chin/unity/before-faces.png`, `after-faces.png`; the owner has not judged it.
 - **1.14 (build 14) is out** (two-finger zoom, Lin's guard with hands clear of her body, two help lines; not tried on a phone or with two real fingers).
@@ -44,10 +45,10 @@ Tiers and who gets which: [WORKING.md](WORKING.md), "Agent budget". Checked on 2
 | Team | Session | Branch (base) | State |
 | --- | --- | --- | --- |
 | Main | orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5 | `main` (main folder) | divides the work, keeps the notes |
-| Fight | orca_session_id:89cba57f-d86f-4a27-baac-6b48d1243251 | `claude/fight-lead-2` | kicks, block, Fire Dome, light done (`4befdba`), with release; critical hits now |
-| Interface | orca_session_id:b41847e2-bfb5-47ca-a371-837138d42bd8 | `claude/interface-lead-2` | help layout A built; pinch and no leading a hero; playground waits for the pick |
-| Design | orca_session_id:45518e5c-5a75-43e3-82ed-96650d40f5ce | `claude/design-lead-2` | card videos and the new hero's card; Celestia's model waits for a yes |
-| Release | orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae | `claude/release-lead-2` | 1.16 waits for the heavy lock |
+| Fight | orca_session_id:89cba57f-d86f-4a27-baac-6b48d1243251 | `claude/fight-lead-2` | kicks, block, Fire Dome, light in 1.16; critical hits in 1.17 |
+| Interface | orca_session_id:b41847e2-bfb5-47ca-a371-837138d42bd8 | `claude/interface-lead-2` | help book, pinch, no leading a hero in 1.17; playground buttons wait for the pick |
+| Design | orca_session_id:45518e5c-5a75-43e3-82ed-96650d40f5ce | `claude/design-lead-2` | card work on hold for the card shape; Celestia's model waits for a yes |
+| Release | orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae | `claude/release-lead-2` | 1.17 out |
 
 Workspaces: `C:/Users/hangu/orca/workspaces/HeroGacha/`. Older lead sessions (Orca `194897b1`, `385643b8`, `8fefd2d2`, `461d3576`, and those of the Claude app) are retired: give them nothing.
 
@@ -55,6 +56,8 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- 28 December: "For main card art can u find out curent game chao zerro nightmore and epic7 their card width height ratio. I feel our ratio is a bit tall idk go pending card task do research on report back". All card work is on hold. Found on fan sites (their copies of the cards, not an official rule): Chaos Zero Nightmare about 3:4 (262x358 prydwen.gg, 384x512 gacha.gg), Epic Seven 5:7 (280x392 gacha.gg), ours 9:16 (1152x2048). Recommended 5:7.
+- 28 December: "A is good. Also the background of 2 prev need to commonlize . The level of detail. Current 3rd is good prev should follow it. Hold up the animated background for now until we have good card first. But then use credit to pratice. Keep above 190 is gud". New hero card A picked (`D:\AnimeArt\HeroGacha\rapier\card\draft-a.png`). Lin and Celestia backgrounds follow its level of detail (drafts in `D:\AnimeArt\HeroGacha\work\card-bg`, rule `Design/CARDS.md` on the design branch); card videos on hold; Flow credits for practice only, balance above 190. Where the card work stands: `Teams/design.md` on `claude/design-lead-2`.
 - 28 December: new hero. "From this. U can check our flow, it lie somewhere, cook a new hero following our model art style. Assasin, 1 rapier / Personality, cunning, always smile but have dark personality, betrayal. Water type / Gen art card first no need to animated. We will animated wehn all is good, but this does not block u from putting it ingame". Design lead: still card first, a clearly adult hero in our proportions (the reference picture is chibi), `D:\AnimeArt\HeroGacha\rapier\ref\owner-ref.jpg`. Nothing of the kit is guessed. Waiting for the owner: name, two basic attacks, skill, ultimate, two passives, what water does, movement, anything special for reactions and look.
 - 28 December: "Create new animated video for 2 animated card hero. Expect same art style. Same base art, expect common rule for the ammount of motion in card, expect some wow effect". Design lead: one common motion rule, then a video each for Lin and Celestia; into the game only after a yes. Then "Allow to use credit until hit 100", "Keep 100 left": Flow credits may be spent until 100 are left, never below.
 - 28 December, help book: "Help left col is really bad. Should be more compact"; "2nd layer detail when click on card should expand and show ful detail. Always 1 main card as main detail tske highlight spot"; "Desc need more detailed exaplination"; (picture of a hero card in Warrior) "No need hero specific like this"; "Each help category should define in same format. Csn put n/a or nothing special on detail dont have"; "Help ui and desc need to go learn from pro. Arknight or chaoszero nightmare or epicsevn 7"; then "A" (layout: words explained beside the card). Interface lead: built on `claude/interface-lead-2`, not run in Unity; ships after the fight lead's work.
@@ -118,6 +121,8 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Waiting for the owner
 
+- Card shape: 5:7 (recommended), 3:4, or keep 9:16. All card work waits for it.
+- Then: Lin background 1 (same dragon) or 2 (flat dragon, recommended), and is Celestia's plain background right?
 - The new water assassin: the answers listed in the wish above.
 - Playground buttons: A (recommended), B or C, and may Launch stay (`D:\AnimeArt\HeroGacha\interface\pictures\playground-buttons-choices.png`).
 - Attack 2 is punch, low kick, side kick: does the owner want the spinning kick back? Films: `D:\AnimeArt\HeroGacha\work\fight-turn-2026-12-28\films`.
@@ -138,5 +143,5 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 - The general form of these working rules lies in `E:\Project\agent-workflow`, public: https://github.com/shinigami29499/agent-workflow. **Rules in step with its CHANGELOG.md version 2.0** (`ce554a7`). `gh` is signed in on this PC.
 - Backup of the signing key, the address and `Assets/Moves`: `I:\My Drive\HeroGacha private`, 42 files compared on 27 December. A new PC: `RECOVERY.md`.
 - Uncommitted in the main folder and not ours to commit: `Fight.unity`, `Arena.asset`, two `loop.mp4.meta`, `ProjectSettings`, `Packages` (written by Unity and the owner's AI assistant package), `CLAUDE_GLOBAL.md`, `SESSIONS_HANDOVER.md` (older handover, replaced by this file). `AGENTS.md` is in Git now and only points to these rules; the older agent files with their own process were moved to `D:\AnimeArt\HeroGacha\work\old-agent-files\`.
-- Google Flow of the owner: Lin https://flow.google.com/project/b0e369c4-da02-4686-861a-f22f0532fd7b, Celestia https://flow.google.com/project/c134984d-1c1c-4865-9231-81080d6e3440. 245 credits on 27 December; yes given on 28 December: spend until 100 are left.
+- Google Flow of the owner: Lin https://flow.google.com/project/b0e369c4-da02-4686-861a-f22f0532fd7b, Celestia https://flow.google.com/project/c134984d-1c1c-4865-9231-81080d6e3440. 245 credits on 27 December; yes given on 28 December: practice only, the balance stays above 190.
 - Do not touch: the old cloudflared service of this PC, existing DNS records, ShinigaCim, the signing key.
