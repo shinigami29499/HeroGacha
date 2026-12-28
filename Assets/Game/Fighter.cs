@@ -199,7 +199,7 @@ public partial class Fighter : MonoBehaviour
         if (!reaches.TryGetValue(name, out var far)) reaches[name] = far = poser.Reach(b);
         return far;
     }
-    protected float Reach(in Strike s) => s.far > 0 ? s.far : Reach(s.name);
+    protected float Reach(in Strike s) => s.far > 0 ? s.far : Reach(s.pose != null && Poses.Find(s.pose) != null ? s.pose : s.name);
     readonly Dictionary<string, float> reaches = new();
 
     Blow Keys(MoveSet.Move m) => m.end > 0 ? null : Poses.Find(m == move && strike.pose != null ? strike.pose : m.name);
