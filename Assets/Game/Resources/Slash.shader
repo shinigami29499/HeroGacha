@@ -24,7 +24,7 @@ Shader "Game/Slash"
             half4 Paint(float2 p, float kind, float t, float gone, float own, float look, float more, float high)
             {
                 float water = step(.5, look), w = max(fwidth(p.y), 1e-4) * 1.2; half3 low, mid, top, white, ink;
-                if (look > .5) { low = half3(.012, .055, .34); mid = half3(.045, .27, .98); top = half3(.40, .92, 1.42); white = half3(1.35, 1.62, 1.75); ink = half3(.004, .016, .110); }
+                if (look > .5) { low = half3(.095, .175, .310); mid = half3(.250, .430, .680); top = half3(.700, .930, 1.130); white = half3(1.45, 1.58, 1.66); ink = half3(.020, .046, .090); }
                 else { low = half3(.70, .040, .004); mid = half3(1.30, .25, .008); top = half3(1.70, .72, .040); white = half3(2.30, 1.75, .70);          // the colours of Blaze.shader, so crescent and ball are one fire
                        ink = half3(.30, .015, .008); }
 
@@ -43,7 +43,12 @@ Shader "Game/Slash"
                 // The inner side is drawn out into strands, the more the older.
                 float back = kind < .5 ? outer - y : abs(y) * 1.6, lick = Noise(float2(x * lerp(max(more, 4.2) * 2.6, more * 2.3, water) + back * 2.1 + run * 2.2, own * 5.0 + y * .7)); lick = lick * lick * 1.75 - .30;          // in fire tongues stream off the inner side and lie back
                 float torn = lerp(-lick * .98, (n - .42) * .46, water) * (.60 + lerp(.35, .9, water) * gone) * smoothstep(1.02, .60, x); inner += torn * smoothstep(.02, .4, thick);
-                float d = min(outer - y, y - inner); if (kind > .5) d = min(d, thick * .5 - abs(y) - torn * lerp(.55, -.35, water) * smoothstep(.02, .4, thick));
+                float d = kind > .5 && water < .5 ? 9.0 : min(outer - y, y - inner); if (kind > .5)
+                {
+                    // A kick straight ahead: broad at the heel, tongues on both sides that lie back and run out thin towards the hip.
+                    float notch = Noise(float2(x * more * 1.5 + abs(y) * 2.6 + run * 2.4, own * 5.0 + step(0.0, y) * 17.0)); notch = smoothstep(.34, .72, notch) * smoothstep(.98, .72, x) * (.62 + .25 * gone);          // cuts only into the edge, the body stays whole
+                    d = min(d, lerp(thick * .5 * (1.35 - notch) - abs(y), thick * .5 - abs(y) + torn * .35 * smoothstep(.02, .4, thick), water));
+                }
                 float deep = saturate((outer - y) / max(lerp(outer - inner, thick, water), .02));          // 0 at the outer edge, 1 at the inner one
                 if (kind > .5) deep = saturate(abs(y) / max(thick * .5, .02));
 
@@ -52,7 +57,7 @@ Shader "Game/Slash"
                 float soft_ = lerp(.13, 0.0, water), full = smoothstep(-w * .5, w + soft_, d) * (1.0 - smoothstep(.86, 1.0, t));          // fire has no hard edge
 
                 // Two clear steps behind a bright edge.
-                float heat = 1.0 - deep * (1.05 + .25 * gone) + (1.0 - water) * .04 + (n - .5) * .55 - .35 * gone + .10 * x; float soft = max(fwidth(heat) * .8, .035);
+                float heat = 1.0 - deep * (1.05 + .25 * gone) + (1.0 - water) * .04 + (n - .5) * .55 - .35 * gone + .10 * x - (1.0 - water) * step(.5, kind) * saturate(.80 - x) * 1.25; float soft = max(fwidth(heat) * .8, .035);
                 half3 c = lerp(low, mid, smoothstep(.22 - soft, .22 + soft, heat)); c = lerp(c, top, smoothstep(.60 - soft, .60 + soft, heat)); c = lerp(c, white, smoothstep(.84 - soft, .84 + soft, heat) * (1.0 - .8 * gone));
                 c = lerp(c, ink, Drawn(d, high, saturate(1.0 - water + smoothstep(.75, 1.0, x) + gone * .6)));          // only water is drawn with a line
                 half4 o = half4(c * full, full * lerp(.86, .92, water));

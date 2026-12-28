@@ -22,8 +22,8 @@ public static class Slashes
         best.on = true; best.look = look; best.age = 0; best.life = life; best.own = seed = (seed + 7.31f) % 50; best.with = with; best.from = with ? with.position : default; best.rings = 0; return best;
     }
 
-    /// <summary>Metres from the hand to the point of the rapier.</summary>
-    public const float Blade = .72f;
+    /// <summary>Metres from the middle of the fist to the point of the rapier (Lielle's model, design lead).</summary>
+    public const float Blade = .92f;
     /// <summary>What a blow leaves. from: chest or hips; tip: fist or foot; joint: elbow or knee; roll: see Blow.swing, null: straight; fire: 0..1, how much there is of it (Hero.Flare), 1 for water.</summary>
     public static void Blow(Look look, Fighter f, Vector3 from, Vector3 tip, Vector3 joint, float? roll, bool heavy, float fire)
     {
@@ -31,7 +31,7 @@ public static class Slashes
         if (roll is not { } r)
         {
             var go = tip - joint; if (go.sqrMagnitude < 1e-6f) go = tip - from; go = go.normalized;
-            if (water) Thrust(look, tip + go * (Blade + .06f), go, heavy ? 1.45f : 1.20f, heavy ? .21f : .155f, life, heavy ? 2 : 1, f.transform); else Thrust(look, tip + go * .16f, go, heavy ? .95f : .80f, (heavy ? .20f : .16f) * thin, life, 0, f.transform); return;
+            if (water) Thrust(look, tip + go * (Blade + .06f), go, heavy ? 1.45f : 1.20f, heavy ? .21f : .155f, life, heavy ? 2 : 1, f.transform); else Thrust(look, tip + go * .16f, go, heavy ? 1.02f : .88f, (heavy ? .22f : .185f) * thin, life, 0, f.transform); return;
         }
         var way = tip - from; float far = way.magnitude; way = way.normalized; var back = Vector3.ProjectOnPlane(Vector3.Cross(f.transform.forward, Vector3.up), way).normalized;
         var turn = Quaternion.AngleAxis(r * (f.Right ? 1 : -1), way) * Quaternion.LookRotation(back, Vector3.Cross(back, way));
@@ -98,7 +98,7 @@ public static class Slashes
         var tip = w.mid + with + w.way * (w.size * (-.30f * (1 - go) + .06f * gone)); float size = w.size * (.35f + .65f * go); int first = Count; const int n = 10;
         for (int k = 0; k <= n; k++)
         {
-            float x = Mathf.Lerp(tail, 1, k / (float)n); var at = tip - w.way * (size * (1 - x)); float y = Mathf.Min(1, .06f + .87f * Mathf.Pow(x, 1.25f) * Mathf.Pow(1 - x, .42f) * (w.look == Look.Fire ? 1.5f : 1.2f)); Put(at - side * (w.wide * y), x, -y, 1, t, gone, w.own, (int)w.look, w.size / w.wide); Put(at + side * (w.wide * y), x, y, 1, t, gone, w.own, (int)w.look, w.size / w.wide);
+            float x = Mathf.Lerp(tail, 1, k / (float)n); var at = tip - w.way * (size * (1 - x)); float y = Mathf.Min(1, .06f + .87f * Mathf.Pow(x, 1.25f) * Mathf.Pow(1 - x, .42f) * (w.look == Look.Fire ? 1.75f : 1.2f)); Put(at - side * (w.wide * y), x, -y, 1, t, gone, w.own, (int)w.look, w.size / w.wide); Put(at + side * (w.wide * y), x, y, 1, t, gone, w.own, (int)w.look, w.size / w.wide);
             if (k > 0) Quad(first + k * 2 - 2, first + k * 2 - 1, first + k * 2 + 1, first + k * 2);
         }
         if (w.rings == 0) return;
@@ -110,7 +110,7 @@ public static class Slashes
             float s = Mathf.Clamp01((t - .06f - .16f * j) / .74f), far = r * (.16f + (.76f - .26f * j) * (1 - (1 - s) * (1 - s))), thick = r * .085f * (1 - s); if (s <= 0 || s >= 1) continue; first = Count;
             for (int k = 0; k <= Round; k++)
             {
-                float a = k * 2 * Mathf.PI / Round; var out_ = u * Mathf.Cos(a) + v * Mathf.Sin(a); float x = .55f + .45f * Mathf.Sin(a * 2 + w.own + j * 2);
+                float a = k * 2 * Mathf.PI / Round; var out_ = u * Mathf.Cos(a) + v * Mathf.Sin(a); float x = Mathf.Clamp01((.5f - .5f * Mathf.Cos(a - w.own - j * 2.4f)) * 1.5f - .22f) * (.72f + .28f * Mathf.Sin(a * 3 + w.own * 2 + j));          // uneven and open in one place: water, not a drawn circle
                 Put(mid + out_ * (far - thick), x, -1, 2, t, gone, w.own, (int)w.look, 0); Put(mid + out_ * (far + thick), x, 1, 2, t, gone, w.own, (int)w.look, 0); if (k > 0) Quad(first + k * 2 - 2, first + k * 2 - 1, first + k * 2 + 1, first + k * 2);
             }
         }

@@ -44,7 +44,7 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 ## The design lead's view of the films (29 December 2026)
 
 - Done for 1.25 (2c65da9d): hand trails half as wide and a third shorter in a run from 6 stacks, small prints with one stack, smoke as few large puffs, no clean circles at the burst, uneven tongues on the arch.
-- For 1.26, on `claude/vfx-slash`: Lielle's water cooler and greyer (light CFDAE6 to C2DEF0, body 84A2BF to 6F95BD, edge 2D4258, heart white), rapier 0.92 m from the middle of her fist, uneven ripples open in one place; Lin's side kick with the tongues of the low kick, thick at the heel, thin towards the hip, ending in red.
+- Done in the preview for 1.26, on `claude/vfx-slash` (film `D:\AnimeArt\HeroGacha\work\vfx-slash\slashes-2.mp4`, not seen in Unity): Lielle's water cooler and greyer (light CFDAE6 to C2DEF0, body 84A2BF to 6F95BD, edge 2D4258, heart white), rapier 0.92 m from the middle of her fist, uneven ripples open in one place; Lin's side kick with the tongues of the low kick, thick at the heel, thin towards the hip, ending in red.
 
 ## Order of work
 
