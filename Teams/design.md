@@ -153,3 +153,9 @@ Held, everything kept:
 Owner: they like the local model's style; "Can slip some to google if they produce good art? I dont want my pc burned to the ground". Local painting in small batches, one heavy job at a time with pauses, nothing overnight. When the Google sign-in is there: one card in Flow with Nano Banana, `rapier2-hush-24.png` as the style picture, shown beside the local one (credits stay above 190). The local model stays until that test is approved.
 
 Running: Lin and Celestia in the look of `Design/CARDS.md`, `D:/AnimeArt/HeroGacha/work/card-style/` (`paint-small.json`, `one.sh`, 7 pictures). Then the new hero to 5:7 (`D:/AnimeArt/HeroGacha/rapier/jobs/widen.py`, make it 2 seeds first).
+
+## Card painting goes to Nano Banana (28 December)
+
+Owner: "Hmm better to use banana then". No more local painting batches; the graphics card recording is dropped. Stopped after the first group: `D:/AnimeArt/HeroGacha/work/card-style/lin-front-31.png`, `-32.png` (kept, the local ones to compare with). Not painted: Lin from behind, Celestia, the 5:7 widening of the new hero (`rapier/jobs/widen.py`, not run).
+
+Waiting for the owner to sign in to Google in the open Orca tab (the nanobanana key was tried again and is refused, nothing charged). Then: one test card, Lin, with `rapier2-hush-24.png` as the style picture, shown beside `lin-front`, before the rest. Credits stay above 190.

@@ -60,6 +60,6 @@ Owner, 28 December 2026: "I want above art style. Model portion, etc , new ratio
 - Framing: head top about 8 % from the upper edge, eyes about 25 %, the figure cut between mid-thigh and knee and wide in the frame.
 - Ground: simple, in the hero's theme colour. Water assassin: pale water blue. Lin: fire red. Celestia: white and gold light.
 - At most one motif of the hero behind her (Lin: the fire dragon, Celestia: her halo) and a few small things of the element. No hall or landscape.
-- Way of making: the local model Animagine XL 4.0 with the settings of `D:/AnimeArt/paint.py` (Euler a, 28 steps, guidance 5.5, a second pass at 1.5 times with strength 0.4). Each set keeps its job file.
+- Way of making: Google Nano Banana (Flow, or the nanobanana tool once its key works), with `rapier2-hush-24.png` as the style and proportion picture (owner, 28 December: "Hmm better to use banana then"). The local model only for small mends and cuts.
 
 The sizes and measures above this section were written for 720 x 1280. When the card videos are taken up again, the moving card is 720 x 1008 and `card_kit.py` changes with it.
