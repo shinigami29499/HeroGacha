@@ -2,10 +2,11 @@
 
 Held by: orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 (Orca, `HG release lead`, Sonnet 5.6), since 28 December 2026, 07:40, from local_7d82a21d-3bea-4bc0-a823-d90fd629ab12. Branch `claude/release-lead` (from `claude/apk-63ff67` `ce17332`, `main` `ebed795` merged in: `de7c2b0`). Works alone, no workers.
 
-## Now (28 December): 1.11 is being shipped
+## Now (28 December): 1.11 is out
 
-- `dc121bd` (interface `4088c07` + `d32bd06`, fight `a18197e`, one turn, 0 `WRONG`) is joined on this branch. Then: lock, main folder ff, `refresh`, `build`, one `demo`, push, quit Unity, `release.py`, push, free the lock.
-- After it: fight (`claude/perf-join`), then the interface (`d85b3bf`, Keep screen on).
+- 1.11 (build 11) with `dc121bd` (interface `4088c07` + `d32bd06`, fight `a18197e`), in the Drive (`Latest`, `App versions\1.11 (2026-12-28)`) and on the download route. `main` pushed. Not tried on a phone (the fight changed `Toon.shader`: look at it on Android when a phone is there). Check of the join: `refresh`, `build`, one `demo` with 0 errors, one picture looked at.
+- Unity is closed, the lock is free. The one whose turn it is starts it: `"C:/Program Files/Unity/Hub/Editor/6000.6.7f1/Editor/Unity.exe" -projectPath E:/Project/HeroGacha -logFile E:/Project/HeroGacha/Logs/editor.log`.
+- Window now: fight (`claude/perf-join`), then the interface (`d85b3bf`).
 
 Owner, 28 December, through the main session (`msg_91289e29b52d`): decide obvious things and what you are confident suits their taste, say it in one line in READY. Still theirs: money, sign-ins, downloads and installs, deleting for good, messages to people, a new class, and what they want to see first. Tests stay as they are. 1.4 ships as soon as it passes.
 
@@ -55,8 +56,8 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | done | Interface and fight | `26bede4`: passed (one minor `WRONG`, fight), ships as 1.10 | yes |
 | done | Fight | measured; READY `a18197e` (performance package, Lin's hand on the floor) | yes |
 | done | Interface and fight | `dc121bd`: passed, 0 `WRONG`, ships as 1.11 | yes |
-| next | Fight | `claude/perf-join`: measure and look at the second performance package, about 15 minutes; not for 1.11. It has the first Burst job (hair): the Android build after it has never compiled Burst, expect a longer first build | no |
-| after it | Interface | `d85b3bf` (Keep screen on switch): `refresh`, `build`, `touch "buttons and menus"` | no |
+| now | Fight | `claude/perf-join`: measure and look at the second performance package, about 15 minutes; not for 1.11. It has the first Burst job (hair): the Android build after it has never compiled Burst, expect a longer first build | no |
+| next | Interface | `d85b3bf` (Keep screen on switch): `refresh`, `build`, `touch "buttons and menus"` | no |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
 
@@ -73,7 +74,7 @@ Blender is free while the window is (01:40).
 
 A turn: in the main folder `git checkout -B unity-turn main`, merge the commit there, build and test, `git checkout main`, tell the release lead. Nobody joins into `main` while the folder is not on `main`. Uncommitted files there stay as they are.
 
-## Known WRONG lines (of the last pushed build, 1.10)
+## Known WRONG lines (of the last pushed build, 1.11)
 
 A run passes only with no `WRONG` line outside this list (`WORKING.md`, "Testing", point 6). From the fight's READY for `89afdd5` and the earlier ones; all minor.
 
@@ -83,9 +84,8 @@ A run passes only with no `WRONG` line outside this list (`WORKING.md`, "Testing
 | `playground` | two `run of ...` lines in the block stance: mended in the check (`ad53633`), playground part not run again |
 | by the simulator | `linc 0 32 mixed`: "chains ... not judged" when only freshly hit enemy warriors are left |
 | `buttons and menus` | `Healer, One, fight back: 1 in sight`: fault of the check (it asks for two off screen, the others are down) |
-| `teams` or `watch` | `run of Lin, all directions`: lower back to 10.1, chest to 11.0 degrees (fight) |
 
-Not run for 1.10: phone, `demo` by the fight, `combo`, `show`, one full `touch`.
+Not run for 1.11: phone, `demo` by the fight, `combo`, `show`, one full `touch`.
 
 A `WRONG` line about movement or stats of a class other than assassin, warrior or healer/support does not fail a run (owner, 28 December, through the main session; the fight lead is removing those checks).
 
