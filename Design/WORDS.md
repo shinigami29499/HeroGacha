@@ -128,7 +128,7 @@ No icon: mini stun, push back, knockdown and drag are over at once; Gentle Flame
 
 `Assets/Game/Resources/help.txt`, for players. Format at the top of `Assets/Game/HudHelp.cs`. Three pages: categories, the entries of one, one entry; an answer is at most two taps from the first page.
 
-**Order:** what a new player needs first stands first: what to do (First fight), who fights (Classes), what they do (Actions), how to stop a hit (Defense), how they get there (Movement), what stays on them (Status), what a hit does (Reactions), what they are doing (States), what is seen between (Poses). Inside a category the common and the most often met stand first. Where the playground has the thing too, the book uses its name.
+**Order:** what a new player needs first stands first: what to do (First fight), what is on the screen (Fight screen), how it goes on (Rounds), who fights (Classes, Hero numbers), what they do (Actions), how to stop a hit (Defense), how they get there (Movement), what stays on them (Status), what a hit does (Reactions), what they are doing (States), what is seen between (Poses), what stands outside the fight (Menus). Inside a category the common and the most often met stand first. Where the playground has the thing too, the book uses its name.
 
 **An entry, always in this order:**
 
@@ -137,6 +137,8 @@ No icon: mini stun, push back, knockdown and drag are over at once; Gentle Flame
 3. Facts, one to a line, with a label: when, how much, how long, from what. A number comes from the code (`@name`) wherever a constant has it.
 4. "Do this": what the player can do about it. Left out if there is nothing to do.
 5. Special parts: first what differs for a class, then for a hero with something of their own.
+
+**Everything has help** (owner, 28 December 2026). A line `^ keys` in an entry names what it explains: `mark:Burn`, `reaction:Push`, `word:Block`, `number:Heal`, `area:Danger`, `job:Knight`, `weather:Rain`, `play:Poses`, `place:pause` (a button). `Hud.HelpGaps` lists what no entry names and `BookCheck` fails on it, so a new sign, class or button needs its line.
 
 **Common to special:** what holds for everyone stands once, at the top. A special part names only the difference.
 

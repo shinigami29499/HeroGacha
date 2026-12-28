@@ -7,15 +7,16 @@ using UnityEngine.UI;
 /// What it says comes from Resources/help.txt:
 /// "# classes Classes" starts a category (id, title), "> Who is on the field" is its line,
 /// "## Warrior | warrior" an entry (name and a sign of Hud.Names, the sign may be missing), "= One sentence." its short answer,
-/// "- One fact." a fact, "! What to do." the tip, "### Lin" a part that holds only for one class or hero; facts after it belong to the part,
+/// "- One fact." a fact, "! What to do." the tip, "### Lin" a part that holds only for one class or hero; facts after it belong to the part, and "### Lin | Warrior" takes their numbers from that class,
+/// "^ place:pause mark:Burn" what of the game the entry explains (HelpGaps looks for what no entry names),
 /// "% Warrior 1" is the text of that skill as the hero page shows it (4: the passive of the class), so that no skill is written twice.
 /// Sentences, facts and tips may hold the marks of the skill texts ([stun:Stuns], @domestun); every other line is passed over.
 /// A category without an entry is left out.</summary>
 public partial class Hud
 {
     class HelpChapter { public string id, title, about = ""; public readonly List<HelpCard> cards = new(); }
-    class HelpPart { public string title = ""; public readonly List<(string text, Job job)> lines = new(); }
-    class HelpCard { public string title, sign, short_ = "", tip = ""; public readonly List<HelpPart> parts = new() { new() }; }
+    class HelpPart { public string title = ""; public Job job = Job.Warrior; public readonly List<(string text, Job job)> lines = new(); }
+    class HelpCard { public string title, sign, short_ = "", tip = ""; public readonly List<HelpPart> parts = new() { new() }; public readonly List<string> covers = new(); }
 
     List<HelpChapter> helpBook; int helpAt, helpEntry, helpView;          // view: 0 the categories, 1 the entries of one, 2 one entry
 
@@ -29,7 +30,7 @@ public partial class Hud
 
     RectTransform help, helpBack, helpBody; CanvasGroup helpFade; (Vector2, float) helpBuilt; string helpFrom = "pause";
     /// <summary>One colour for each category, so that a player knows where he is.</summary>
-    static readonly Color[] HelpColors = { new(1, .50f, .13f), new(.18f, .50f, .77f), new(.75f, .33f, .10f), new(.20f, .55f, .35f), new(.16f, .55f, .60f), new(.48f, .24f, .75f), new(.71f, .20f, .17f), new(.62f, .45f, .08f), new(.33f, .38f, .52f) };
+    static readonly Color[] HelpColors = { new(1, .50f, .13f), new(.18f, .50f, .77f), new(.75f, .33f, .10f), new(.20f, .55f, .35f), new(.16f, .55f, .60f), new(.48f, .24f, .75f), new(.71f, .20f, .17f), new(.62f, .45f, .08f), new(.33f, .38f, .52f), new(.12f, .50f, .46f), new(.60f, .24f, .48f), new(.36f, .45f, .12f), new(.24f, .29f, .66f) };
     Color HelpColor(int chapter) => HelpColors[chapter % HelpColors.Length];
 
     /// <summary>Only for checks: how many categories, which one is open, its title and how many entries it has.</summary>
@@ -42,6 +43,31 @@ public partial class Hud
         var cut = new List<string>(); if (!one.help) return cut;
         foreach (var t in one.help.GetComponentsInChildren<Text>()) { var room = t.rectTransform.rect; if (t.horizontalOverflow == HorizontalWrapMode.Overflow ? t.preferredWidth > room.width + 1 : t.preferredHeight > room.height + 1) cut.Add(t.text); }
         return cut;
+    }
+
+    /// <summary>What of the game no entry explains: a sign, a reaction, a word, a number, a floor marker, a class, a weather, a tab of the playground, a skill, or a button out of those given (the places of the pages).
+    /// So a new thing without help is found. Heroes that are not in the game yet, and what only they give, are left out; so are the ways back and the book itself.</summary>
+    public static List<string> HelpGaps()
+    {
+        var known = new HashSet<string>(); foreach (var c in one.HelpBook) foreach (var card in c.cards) known.UnionWith(card.covers);
+        var need = new List<string>();
+        foreach (var x in Enum.GetValues(typeof(Fighter.Mark))) if (x is not (Fighter.Mark.Song or Fighter.Mark.Blessing or Fighter.Mark.Wall)) need.Add("mark:" + x);
+        foreach (var x in Enum.GetValues(typeof(Fighter.Reaction))) if ((Fighter.Reaction)x != Fighter.Reaction.None) need.Add("reaction:" + x);
+        foreach (var f in typeof(Texts).GetFields()) if (f.IsLiteral && f.FieldType == typeof(string) && f.Name != "Letters") need.Add("word:" + f.Name);
+        foreach (var x in Enum.GetValues(typeof(Texts.Kind))) if ((Texts.Kind)x != Texts.Kind.Word) need.Add("number:" + x);
+        foreach (var x in Enum.GetValues(typeof(Areas.Kind))) need.Add("area:" + x);
+        foreach (var x in Enum.GetValues(typeof(Job))) if ((Job)x is not (Job.Mage or Job.Supporter)) need.Add("job:" + x);
+        foreach (var x in Weather.Names) need.Add("weather:" + x);
+        foreach (var x in Enum.GetValues(typeof(Playground.Group))) need.Add("play:" + x);
+        foreach (var job in Everybody()) { var k = Kit.Of(job); for (int n = 0; n < k.skills.Length; n++) need.Add($"skill:{job}:{n}"); if (k.Own != null) need.Add($"skill:{job}:4"); }
+        foreach (string place in one.places.Keys)
+        {
+            string name = place.Split(':')[0].TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
+            foreach (var job in Enum.GetNames(typeof(Job))) if (name.EndsWith(job)) name = name.Substring(0, name.Length - job.Length);
+            if (name.EndsWith("Update")) name = "Update";
+            if (!name.StartsWith("help") && name is not ("chapter" or "entry" or "back") && !need.Contains("place:" + name)) need.Add("place:" + name);
+        }
+        need.RemoveAll(known.Contains); return need;
     }
 
     /// <summary>The way from the page of a hero: a round button left of the team positions.</summary>
@@ -92,7 +118,13 @@ public partial class Hud
         int rows = (HelpBook.Count + 2) / 4; float w = 440, h = Mathf.Min(398, (792 - (rows - 1) * 20) / Mathf.Max(1, rows));
         for (int i = 1; i < HelpBook.Count; i++)
         {
-            int k = i; var c = HelpBook[i]; var tile = HelpPlate(on, 50 + (i - 1) % 4 * (w + 20), 264 + (i - 1) / 4 * (h + 20), w, h, () => HelpGo(1, k, 0, false), "chapter" + i); HelpBadge(tile, w / 2 - 64, 16, 128, c.cards[0].sign, HelpColor(i));
+            int k = i; var c = HelpBook[i]; var tile = HelpPlate(on, 50 + (i - 1) % 4 * (w + 20), 264 + (i - 1) / 4 * (h + 20), w, h, () => HelpGo(1, k, 0, false), "chapter" + i); if (h < 300)
+            {
+                // Three rows: a smaller sign, and no names of the entries.
+                HelpBadge(tile, w / 2 - 48, 14, 96, c.cards[0].sign, HelpColor(i));
+                Word(At(tile, 12, 122, w - 24, 48), c.title, 36, Ink, TextAnchor.MiddleCenter, true, false); Word(At(tile, 12, 174, w - 24, 32), c.about, 24, Lead, TextAnchor.MiddleCenter, dark: false); Flat(At(tile, 60, h - 22, w - 120, 3), HelpColor(i)); continue;
+            }
+            HelpBadge(tile, w / 2 - 64, 16, 128, c.cards[0].sign, HelpColor(i));
             Word(At(tile, 12, 150, w - 24, 48), c.title, 38, Ink, TextAnchor.MiddleCenter, true, false); Word(At(tile, 12, 198, w - 24, 32), c.about, 24, Lead, TextAnchor.MiddleCenter, dark: false);
             Flat(At(tile, 60, 238, w - 120, 3), HelpColor(i)); Word(At(tile, 16, 248, w - 32, h - 254), HelpNames(c), 28, Ink, TextAnchor.MiddleCenter, dark: false, wrap: true);
         }
@@ -176,7 +208,7 @@ public partial class Hud
         foreach (string raw in text.Split('\n'))
         {
             string line = raw.Trim(), rest = line.Length > 2 ? line.Substring(2).Trim() : "";
-            if (line.StartsWith("### ")) card?.parts.Add(new HelpPart { title = line.Substring(4).Trim() });
+            if (line.StartsWith("### ")) { var head = line.Substring(4).Split('|'); card?.parts.Add(new HelpPart { title = head[0].Trim(), job = head.Length > 1 && Enum.TryParse(head[1].Trim(), out Job whose) ? whose : Job.Warrior }); }
             else if (line.StartsWith("## "))
             {
                 if (chapter == null) continue; int bar = line.IndexOf('|');
@@ -191,10 +223,12 @@ public partial class Hud
             else if (card == null) continue;
             else if (line.StartsWith("= ")) card.short_ = rest;
             else if (line.StartsWith("! ")) card.tip = rest;
-            else if (line.StartsWith("- ")) card.parts[^1].lines.Add((rest, Job.Warrior));
+            else if (line.StartsWith("- ")) card.parts[^1].lines.Add((rest, card.parts[^1].job));
+            else if (line.StartsWith("^ ")) card.covers.AddRange(rest.Split(' ', StringSplitOptions.RemoveEmptyEntries));
             else if (line.StartsWith("% ") && rest.Split(' ') is { Length: 2 } of && Enum.TryParse(of[0], out Job job) && int.TryParse(of[1], out int n))
             {
                 var kit = Kit.Of(job); var skill = n == 4 ? kit.Own : n >= 0 && n < kit.skills.Length ? kit.skills[n] : null;
+                card.covers.Add($"skill:{job}:{n}");
                 if (skill != null) foreach (string l in skill.text.Split('\n')) card.parts[^1].lines.Add((l, job));
             }
         }

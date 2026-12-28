@@ -26,15 +26,124 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 ! Walk a hero out of danger, or up to an enemy.
 
 ## Team positions | melee
+^ place:team place:teamback place:column place:card place:positions place:redo
 = You choose the column where each hero starts.
 - [on:Melee:] column 1 or 2, column 1 is in front
 - [on:Ranged and support:] column 2 or 3
 - [on:In a fight:] counts from the next round
+- [on:Restart round:] use the new places at once
 ! Open it from the pause menu.
+
+# screen Fight screen
+> What you see in a fight
+
+## Top line | eye
+= The round, the enemies and your best round.
+- [on:Round:] the large number
+- [on:Enemies:] all that are left in this round
+- [on:Best:] the highest round so far
+- [on:Five dots:] rounds until the giant
+
+## Top buttons | pause
+= Menu, automatic play and speed.
+^ place:pause place:auto place:speed
+- [on:Pause:] open the menu, the fight stands still
+- [on:AUTO:] heroes use ultimates by themselves
+- [on:x1, x2:] speed of the game
+- [on:Orange mark:] a new version is there
+
+## Hero cards | heroes
+= One card for each hero, along the lower edge.
+^ place:face place:barrier
+! Tap a face to lead that hero.
+- [on:White edge:] the hero you lead
+- [on:Numbers:] health, and [mana:mana] in blue
+- [on:Red number:] health below 30%
+- [on:DOWN:] fallen
+- [on:Gold bar:] a [barrier:barrier], hold it to read its strength
+
+## Skill squares | dragon
+= The skill and the ultimate of each hero.
+^ place:skill place:great
+! Hold a square to read it, nothing is used.
+- [on:Full picture:] ready
+- [on:Grey with seconds:] [wait:waiting time]
+- [on:Filling from below:] not enough [mana:mana]
+- [on:Running light:] works by itself
+
+## Health bars | health
+= A thin bar over the head.
+- [on:Green:] heroes, with the number of their card
+- [on:Red:] enemies, with a class sign if they have one
+- [on:No bar:] a plain enemy that is not hurt yet
+- [on:Gold plates:] strength of a Fire Dome
+- [on:Pale strip:] [barrier:barrier] of light
+- [on:White bar with a star:] time of a [stun:stun]
+- [on:Orange part:] health that [burn:burn] will still take
+- [on:Purple part:] health that [poison:poison] will still take
+
+## Signs | bless
+= What is on a fighter, as small plates.
+^ place:signs mark:Stun mark:Burn mark:Poison mark:Flame mark:Dome mark:Sanctuary mark:Light mark:Invulnerable mark:Weaken mark:Barrier
+! Hold the signs on a card to read one.
+- [on:Line below:] time left
+- [on:Gold:] makes the fighter stronger
+- [on:Blue:] protects
+- [on:Red, orange, violet:] harms
+- [on:Sword down:] [weaken:weaken]
+- [on:Burn:] the number is the level, five pieces are the stacks
+
+## Numbers and words | power
+= What rises over a head after a hit.
+^ number:Plain number:Critical number:Burn number:Poison number:Holy number:Hurt number:Heal word:Stun word:Burn word:Poison word:Block word:Evaded word:Invulnerable word:Revive word:Interrupted
+- [on:White:] damage to an enemy
+- [on:Large gold:] a [crit:critical hit]
+- [on:Red:] damage to a hero
+- [on:Orange, purple:] [burn:burn] and [poison:poison]
+- [on:Pale gold:] damage by light
+- [on:Green:] [heal:heal]
+- [on:Words:] Stun, Burn, Poison, Block, Evade, Invulnerable, Revive, Interrupt
+! Switch numbers or words off in the pause menu.
+
+## Floor markers | range
+= The area of a skill, shown before it hits.
+^ area:Attack area:Danger area:Help
+- [on:Orange:] a skill of your heroes
+- [on:Red:] danger, such as lightning
+- [on:Gold:] help for your heroes
+- [on:Outer rim:] exactly as far as it reaches
+! Walk your hero out of a red area.
+
+## Ultimate banner | storm
+= The eyes of the hero who uses an ultimate.
+- [on:Shows:] the name of the ultimate and of the hero
+
+## Camera | reach
+= The view follows the hero you lead.
+- [on:Look around:] drag over a free part of the fight
+- [on:Comes back:] after a moment, a new round, or a tap on a face
+
+# rounds Rounds
+> Enemies, giants and the end
+
+## Round | again
+= The enemies come as a team, round after round.
+- [on:Enemies:] 4, and 2 more for each round, up to 40
+- [on:At once:] 8 at most, the others follow
+- [on:Each round:] enemies 12% stronger
+- [on:Every fifth:] a giant
+- [on:After it:] heroes still standing [heal:heal] 25% health and go back to their columns
+
+## Defeat | skull
+= The fight ends when every hero is down.
+^ place:again
+- [on:Shows:] the round you reached and your best
+- [on:Fight again:] start from round 1
 
 # classes Classes
 > Who is on the field
 ## Warrior | warrior
+^ job:Warrior
 = Fights up close and protects those who fight from afar.
 - [on:Attacks first:] whoever is on a ranged ally, then assassins
 ! Keep a warrior near your support.
@@ -42,6 +151,7 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 - [on:Own:] gets faster and stronger with every hit
 
 ## Support | support
+^ job:Healer
 = Fights from afar, keeps the team alive and protected.
 - [on:Attacks:] an enemy within reach
 - [on:Forced close:] only weak blows, 33% of the damage
@@ -50,17 +160,20 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 - [on:Own:] [heal:heal], protect, [cleanse:cleanse] and [revive:revive]
 
 ## Assassin | assassin
+^ job:Assassin
 = An enemy that goes for your ranged and support heroes.
 - [on:Attacks first:] long range, then the least health
 - [on:From:] round 3
 ! Keep a warrior close to stop its dash.
 
 ## Thrower | ranger
+^ job:Ranger
 = An enemy that throws stars from afar.
 - [on:From:] round 2
 ! Walk Lin up to it.
 
 ## Enemy knight | knight
+^ job:Knight
 = An enemy that stands in front and lasts longer.
 - [on:From:] round 3
 - [on:Ranged heroes:] must shoot it while nobody else fights it
@@ -74,6 +187,56 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 - [on:Never:] falls to a knockdown, never uses [block:block]
 - [on:Can:] be hit by a [stun:stun]
 ! Save ultimates for it.
+
+# stats Hero numbers
+> Health, attack and more
+
+## Health | health
+= A hero with no health falls.
+### Lin | Warrior
+- [on:Health:] [n:@health]
+### Celestia | Healer
+- [on:Health:] [n:@health]
+
+## Attack | power
+= The damage of basic attacks.
+### Lin | Warrior
+- [on:Each blow:] [n:@blowleast] to [n:@blowmost]
+### Celestia | Healer
+- [on:Each shot:] [n:@shot]
+
+## Attack speed | fangs
+= How fast attacks follow each other.
+### Lin | Warrior
+- [on:Each second:] [n:@persec] attacks
+### Celestia | Healer
+- [on:Each second:] [n:@persec] attacks
+
+## Defense | guard
+= The part of every hit that never arrives.
+- [on:Not for:] [burn:burn] and [poison:poison]
+### Lin | Warrior
+- [on:Stops:] [n:@guard%] of a hit
+### Celestia | Healer
+- [on:Stops:] nothing
+
+## Critical hit | hunt
+= A hit that does more damage.
+- [on:Never:] [burn:burn] and [poison:poison]
+### Lin | Warrior
+- [on:Chance:] [n:@often%]
+- [on:Damage:] [n:@times] times
+### Celestia | Healer
+- [on:Chance:] [n:@often%]
+- [on:Damage:] [n:@times] times
+
+## Mana | spark
+= Fills the [ultimate:ultimate].
+- [on:Fills:] over time, and faster with every hit
+### Lin | Warrior
+- [on:Without hits:] full after [n:@charge s]
+### Celestia | Healer
+- [on:Without hits:] full after [n:@charge s]
 
 # actions Actions
 > Attacks, skills and casts
@@ -304,12 +467,14 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 - [on:Also:] a stopped dash, an assassin arriving
 
 ## Push back | leap
+^ reaction:Push reaction:Throw
 = Moved back, still standing.
 - [on:From:] blows, the Fire Dome, a stopped dash
 - [on:With a knockdown:] heavy blows, Sanctuary, Unbroken Vow, Dragon Flame
 ! Use Sanctuary to hold heroes in place.
 
 ## Knockdown | taunt
+^ reaction:Slam reaction:Throw
 = Thrown to the ground, unable to act until up again.
 - [on:From:] heavy blows, lightning, Sanctuary, Unbroken Vow, Dragon Flame
 - [on:While down:] still takes damage, blows do not move it
@@ -317,6 +482,10 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 - [on:After it:] plain blows cannot knock down for a moment
 - [on:Giants:] stay standing
 ! Use Sanctuary to keep heroes on their feet.
+
+## Drag and launch | again
+^ reaction:Pull reaction:Launch
+= Not in fights yet, only on the playground.
 
 ## Two immunities | lock
 = One against being moved, one against [stun:stun].
@@ -373,3 +542,66 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 
 ## Resting | aura
 = Relaxed while no enemy is near.
+
+# menus Menus
+> Pause, heroes, playground, updates
+
+## Pause menu | pause
+= The fight stands still while it is open.
+^ place:resume place:restart
+- [on:Resume:] go on with the fight
+- [on:Start again:] a new fight from round 1
+- [on:Round, Best:] where you are and the highest so far
+
+## Settings | words
+= What the fight shows, in the pause menu.
+^ place:numbers place:words place:shake
+- [on:Damage numbers:] the numbers over heads
+- [on:Status words:] the words over heads
+- [on:Screen shake:] the shake of the view on heavy hits
+
+## Weather | light
+= Evening, rain, thunder, snow or night.
+^ place:weather weather:Evening weather:Rain weather:Thunder weather:Snow weather:Night
+- [on:Changes the fight:] only thunder, the others are looks
+! Walk out of the red circle before the lightning falls.
+### Thunder
+- [on:Lightning:] near the hero you lead, a red circle warns
+- [on:Hits:] everyone within [n:@bolt m], heroes and enemies
+- [on:Does:] 28% of full health, [down:knock down] and [stun:stun] for [n:@held s]
+- [on:Fire Dome:] takes the hit
+- [on:Sanctuary:] less damage, no knockdown
+
+## Heroes | warrior
+= Every hero, and all numbers and skills of one.
+^ place:heroes place:hero place:class place:to
+- [on:Open:] pause menu, Heroes, then a card
+- [on:Top:] the numbers of the hero
+- [on:Coloured words:] hold one to read it
+- [on:Another hero:] swipe the large card, or tap a small face
+
+## Playground | fist
+= Try a hero against dummies, nothing counts.
+^ place:playground place:playback place:playpanel place:playbody place:play place:act place:tab place:playslow place:playalone place:playreset play:Skills play:Actions play:Defense play:Movement play:Poses play:Dummies
+- [on:Open:] pause menu, Playground
+- [on:Top:] choose the hero
+- [on:Skills:] tap one, then once or over and over
+### Tabs
+- [on:Actions:] basic attacks and casts
+- [on:Defense:] [block:block], [evade:evade] and counters
+- [on:Movement:] walk, run and dash
+- [on:Poses:] hits, reactions and states
+### Buttons below
+- [on:1, 3, 8:] number of dummies
+- [on:Stand still, Fight back:] what the dummies do
+- [on:Speed:] 1x, 1/2 or 1/4
+- [on:By herself:] the hero fights without your taps
+- [on:Reset:] begin anew
+
+## What's new and updates | rebirth
+= What changed in each version, and new versions.
+^ place:whatsnew place:pauseNews place:ticket place:newsupdate place:newsback place:gotit place:Update
+- [on:Open:] pause menu, the version or All changes
+- [on:Check for updates:] ask at once
+- [on:Update, then Install:] get the new version
+- [on:No connection:] check the internet and try again
