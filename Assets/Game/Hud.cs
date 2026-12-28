@@ -22,7 +22,7 @@ public partial class Hud : MonoBehaviour
 
     class Bar { public RectTransform at; public Slab life, late, mana, trough, stun, sign, disc; public Figure number; public Fighter who; public Toll toll; public Sheen sheen; public Ward ward; public CanvasGroup fade, held; public Badges signs; public Text name; public int seen; }
     Canvas glass; readonly List<Bar> bars = new(); readonly Dictionary<Text, int> numbers = new();
-    readonly Slab[] nodes = new Slab[5]; RectTransform wayLine, wayAt, roundAt; Text autoWord; int ways = -1, saidRound = -1; Slab giant, autoSign, autoGlow, callFace, menuBack, endBack; Figure round, pace, bigRound, endRound; Text left, best, small, callName, callWho, endBest, menuSub;
+    readonly Slab[] nodes = new Slab[5]; RectTransform wayLine, wayAt, roundAt; Text autoWord; int ways = -1, saidRound = -1; Slab giant, autoSign, autoGlow, callFace, menuBack, endBack; Figure round, pace, bigRound, endRound; Text left, best, small, callName, callWho, menuSub;
     RectTransform fight, over, texts, menu, gallery, book, team, end, call, big; CanvasGroup bigFade; Transform pages; RenderTexture blur; CanvasGroup callFade; Transform callHips; const float CallLow = 262, CallSize = .72f; float callTime, ended; Hero called;
 
     void Awake()
@@ -69,7 +69,7 @@ public partial class Hud : MonoBehaviour
     public static void Open(string what)
     {
         if (!one) return; var h = one; string was = Page; if (what == "home" && Newcomer) { h.hub = "home"; h.came.Clear(); h.chosen = 0; what = "chapter"; } if (what == "team" && was != "team" && was != "members") h.cameFrom = was == "heroes" ? "heroes" : h.hub; if (what == "help" && was != "help") h.helpFrom = was == "hero" ? "hero" : h.hub; if (what == "home") { h.hub = "home"; h.came.Clear(); } if (what is "pause" or "") { h.hub = "pause"; h.came.Clear(); } if (what != "recruit") h.pulled = null; if (what != "home") h.picking = false; if (what is "end" or "result" && was != what || what == "pause" && was is "" or "pause") h.Blur();
-        if (what == "pause") { if (!h.menu) h.Menu(); h.menuSub.text = StoryRun.On ? Said("story.pause", StoryRun.Chapter + 1, Mathf.Max(1, Arena.Round), StoryRun.Rounds(StoryRun.Chapter)) : $"Round {Mathf.Max(1, Arena.Round)}  ·  Best {Mathf.Max(1, Arena.Best)}"; h.Skies(false); h.showSky(); h.Fresh_(); } if (what == "title") h.Title(); if (what == "home") h.Home(); if (what == "chapters") h.ChapterList(); if (what == "chapter") h.ChapterPage(); if (what == "news") h.News(); if (what == "settings") h.Settings(); if (what == "legend") h.Legend(); if (what == "heroes") h.Gallery(); if (what == "hero") h.Book(); if (what == "team") h.Positions(); if (what == "help") h.Help(); if (what == "play") h.Yard(); if (what == "end" && !h.end) h.End(); if (what == "recruit") h.RecruitPage(); if (what == "items") h.ItemsPage(); if (what == "shop") h.ShopPage(); if (what == "missions") h.MissionsPage(); if (what == "mail") h.MailPage(); if (what == "raise") h.RaisePage(); if (what == "skill") h.SkillPage(); if (what == "members") h.MembersPage(); if (what == "scene") h.ScenePage(); if (what == "result") h.ResultPage();
+        if (what == "pause") { if (!h.menu) h.Menu(); h.menuSub.text = StoryRun.On ? Said("story.pause", StoryRun.Chapter + 1, Mathf.Max(1, Arena.Round), StoryRun.Rounds(StoryRun.Chapter)) : $"Round {Mathf.Max(1, Arena.Round)}"; h.Skies(false); h.showSky(); h.Fresh_(); } if (what == "title") h.Title(); if (what == "home") h.Home(); if (what == "chapters") h.ChapterList(); if (what == "chapter") h.ChapterPage(); if (what == "news") h.News(); if (what == "settings") h.Settings(); if (what == "legend") h.Legend(); if (what == "heroes") h.Gallery(); if (what == "hero") h.Book(); if (what == "team") h.Positions(); if (what == "help") h.Help(); if (what == "play") h.Yard(); if (what == "end" && !h.end) h.End(); if (what == "recruit") h.RecruitPage(); if (what == "items") h.ItemsPage(); if (what == "shop") h.ShopPage(); if (what == "missions") h.MissionsPage(); if (what == "mail") h.MailPage(); if (what == "raise") h.RaisePage(); if (what == "skill") h.SkillPage(); if (what == "members") h.MembersPage(); if (what == "scene") h.ScenePage(); if (what == "result") h.ResultPage();
         h.Show(what);
         if (what == "heroes") h.places["back"] = h.galleryBack; if (what == "hero") h.places["back"] = h.bookBack; if (what == "help") h.places["back"] = h.helpBack; if (what == "settings") h.places["back"] = h.settingsBack.rectTransform; if (what == "legend") h.places["back"] = h.places["legendback"];
         Fx.Paused = what is "title" or "home" or "chapters" or "chapter" or "pause" or "settings" or "legend" or "news" or "heroes" or "hero" or "team" or "help" or "recruit" or "items" or "shop" or "missions" or "mail" or "raise" or "skill" or "members" or "scene" or "result"; if (what == "") h.fight.parent.gameObject.SetActive(true);
@@ -108,15 +108,15 @@ public partial class Hud : MonoBehaviour
         }
         FrameLog.Take(open == "" && !Fx.Paused, dt); Bars(lead, dt); Tips(); if (open == "play") { Lamps(); return; } Notices(dt); Newsy(); Helping();
         // First the last fall is seen.
-        Outcome(); if (Hero.Beaten && !fought && !StoryRun.On) { ended += dt; if (ended > 2 && open == "") { Open("end"); endRound.Text = Arena.Round.ToString(); endBest.text = Arena.Record ? Said("end.best.new") : Said("end.best", Arena.Best); } } else ended = 0;
+        Outcome(); if (Hero.Beaten && !fought && !StoryRun.On) { ended += dt; if (ended > 2 && open == "") { Open("end"); endRound.Text = Arena.Round.ToString(); } } else ended = 0;
     }
 
     /// <summary>This field is or was a story fight, also after its last round.</summary>
     bool InTale => StoryRun.On || fought;
-    /// <summary>Above the field: in the endless fight the way to the next giant and the best round; in a story fight as many points as it has rounds, a giant only where one comes, and which round of how many this is.</summary>
+    /// <summary>Above the field: as many points as the fight has rounds, a giant only where one comes, and which round of how many this is.</summary>
     void Rounds_(int now)
     {
-        int all = InTale ? StoryRun.Rounds(StoryRun.Chapter) : 0; if (all == 0) Say(best, Arena.Best, "Best  "); else if (!numbers.TryGetValue(best, out var old) || old != -now) { numbers[best] = -now; best.text = Said("fight.round", now, all); }
+        int all = InTale ? StoryRun.Rounds(StoryRun.Chapter) : 0; if (all > 0 && (!numbers.TryGetValue(best, out var old) || old != -now)) { numbers[best] = -now; best.text = Said("fight.round", now, all); }
         if (ways == all) return; ways = all; int shown = all == 0 ? 5 : Mathf.Min(5, all); for (int i = 0; i < 5; i++) nodes[i].enabled = i < shown; giant.enabled = shown == 5; wayLine.sizeDelta = new Vector2((shown - 1) * 51, 3);
         // "Round 1 of 3" says it all: the large number beside it would say the same once more, so it goes, and the rest moves to its place.
         bool tale = all > 0; roundAt.gameObject.SetActive(!tale); wayAt.anchoredPosition = new Vector2(tale ? -130 : 0, 0); best.rectTransform.anchoredPosition = new Vector2(tale ? 164 : 316, -20); left.rectTransform.anchoredPosition = new Vector2(tale ? 366 : 164, -20); best.fontSize = tale ? 26 : 21; best.color = tale ? White : Dim;
@@ -127,7 +127,7 @@ public partial class Hud : MonoBehaviour
     void Headline()
     {
         int r = Arena.Round; if (saidRound == r) return; saidRound = r; bool great = r % Amounts.GiantEvery == 0;
-        small.text = great ? GiantName is { } name ? Said("fight.named", name) : Said("fight.giant") : InTale ? r == 1 ? Said("fight.first", StoryRun.Chapter + 1) : r == StoryRun.Rounds(StoryRun.Chapter) ? Said("fight.last") : Said("fight.next") : r == 1 ? "Endless fight" : Said("fight.next");
+        small.text = great ? GiantName is { } name ? Said("fight.named", name) : Said("fight.giant") : InTale ? r == 1 ? Said("fight.first", StoryRun.Chapter + 1) : r == StoryRun.Rounds(StoryRun.Chapter) ? Said("fight.last") : Said("fight.next") : r == 1 ? "" : Said("fight.next");
     }
 
     readonly Dictionary<Figure, int> counts = new();

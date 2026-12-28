@@ -148,6 +148,3 @@ settings.frames = Last fight's frame times
 settings.frames.middle = Half under {0} ms
 settings.frames.slow = 95% under {0} ms
 settings.frames.none = Play a fight first
-
-end.best.new = New best
-end.best = Best: round {0}
