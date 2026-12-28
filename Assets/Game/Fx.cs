@@ -253,6 +253,27 @@ public class Fx : MonoBehaviour
         if (lead) Slow(.42f, .24f); FollowCam.Kick(lead ? .24f : .05f, lead ? .30f : .04f); if (!Crater.Dig(foot, 1.4f * size, 1)) StartCoroutine(Burst_(foot, 3.3f * size)); Light(at, tone, 1.4f, 4.2f * size, 1.2f, 0); StartCoroutine(After(foot, side, dragon, size, true));
         if (dragon != null) StartCoroutine(Crowning(foot, 2.9f * size, size, .58f)); else { Blaze.Burst(at, Vector3.up, 10, 1.6f * size, .55f, false); Blaze.Wall(foot, .5f, 2.9f * size, .60f, 20, .85f, false); } Flakes(foot, Vector3.up * 2.5f, tone, 26, 1.4f);
     }
+    static readonly Color Seal = new(1.30f, .16f, .70f);          // the colour of a heavy attack (Area.shader, Plate), for nothing else
+
+    /// <summary>A heavy attack is broken: the world holds its breath, a star of light, and the plate on the floor (Areas.Shatter) goes up in splinters. foot: under the enemy; reach: of the ring.</summary>
+    public static void Broken(Vector3 foot, float reach = 3)
+    {
+        if (!one) return; foot.y = .03f; var at = foot + Vector3.up * .8f; Slow(.10f, .16f); FollowCam.Kick(.32f, .20f); one.Light(at, Seal, 1.4f, 3.5f, .7f, 0);
+        Solid(one.flash, Flash, at + FollowCam.Near * 1.2f, FollowCam.View, 2.6f, .24f, Seal, .4f, whole: .8f);
+        for (int i = 0; i < 24; i++)
+        {
+            float w = i * 2.399f, r = reach * Mathf.Sqrt((i + .5f) / 24); var out_ = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w));
+            one.rocks.Emit(new ParticleSystem.EmitParams { position = foot + out_ * r, velocity = out_ * Random.Range(1.6f, 3.2f) + Vector3.up * Random.Range(2.4f, 5), startSize = Random.Range(.07f, .16f), startLifetime = Random.Range(.55f, .95f), startColor = Seal, rotation3D = Random.insideUnitSphere * 360, angularVelocity3D = Random.insideUnitSphere * 700 }, 1);
+        }
+    }
+
+    /// <summary>A heavy attack lands because nobody broke it: dust rolls out to the rim of its ring, stones jump.</summary>
+    public static void Heavy(Vector3 foot, float reach = 3)
+    {
+        if (!one) return; foot.y = .03f; FollowCam.Kick(.30f, .24f); Splinters(foot, Seal, 1.3f, 12); if (one.roll) one.StartCoroutine(one.Rolls(foot, reach / 3.6f)); else Dust(foot, Vector3.up, 14);
+    }
+    IEnumerator Rolls(Vector3 foot, float size) { var bump = new MaterialPropertyBlock(); float own = Random.Range(0, 50f); for (float t = 0; t < Rush; t += Time.deltaTime) { float w = t / Rush; bump.SetVector(Life, new Vector4(w, size * (.5f + 3.1f * (1 - Mathf.Pow(1 - w, 2.2f))), own, 1)); Graphics.DrawMesh(roll, Matrix4x4.Translate(foot), surge, 0, null, 0, bump, false, false); yield return null; } }
+
     IEnumerator Crowning(Vector3 foot, float to, float size, float life) { float own = Random.Range(0, 50f); for (float t = 0; t < life; t += Time.deltaTime) { Thrust.Crown(foot, to, size, t / life, own); yield return null; } }
     /// <summary>One of the three small pillars round the slam of her dragon, in the same fire as its ground wave.</summary>
     IEnumerator Small(Vector3 foot, float size)

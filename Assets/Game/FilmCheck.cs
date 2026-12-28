@@ -46,6 +46,8 @@ public static class FilmCheck
                         case "blink": Holy.Blink(star, feet - ahead * 1.2f, feet + ahead * 1.2f); break;
                         case "heal": Holy.Third(star); break;
                         case "shot": Holy.Hit(feet + chest, ahead); break;
+                        case "break": { int plate = Areas.Show(Areas.Kind.Break, Areas.Sign.None, feet, 3, 2.6f); for (int i = 0; i < 120; i++) yield return Picture(); Areas.Shatter(plate); Fx.Broken(feet); break; }
+                        case "heavy": Areas.Show(Areas.Kind.Break, Areas.Sign.None, feet, 3, 2.6f); for (float t = 0; t < 2.6f; t += Time.deltaTime) yield return Picture(); Fx.Heavy(feet); break;
                         default: log.WriteLine($"{name}: no such light WRONG"); break;
                     }
                     for (int i = 0; i < 150; i++) yield return Picture(); continue;
