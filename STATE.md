@@ -24,6 +24,11 @@ No background worker of the main session is left. Heavy jobs take turns by the l
 
 Decided by us (owner, 28 December: "not ask for obvious and to do when confident that it suit my style best"): each lead names its decisions in READY; the leads' notes hold them. Waiting for the owner: the knight's block and design, attacks of the knight and the draft heroes (new class: ask, never guess); the film of Celestia's model; yes or no to adding sound (free ones, download needs the yes); whether Lin's ultimate should lose its crater too.
 
+## Permissions and limits
+
+- **Standing yes:** commit, push, closing old sessions, releases (owner, 28 December).
+- **Limits:** plan `100` (Team Premium): up to 3 workers and 3 leads at work at once (`WORKING.md`, "Account and usage").
+
 ## Models now
 
 Tiers and who gets which: [WORKING.md](WORKING.md), "Agent budget". Checked on 28 December 2026. This account is a **Team Premium** seat (`claude auth status`: team; rate limit tier max 5x): take the **Max** column. Fight lead Opus 5.6 high, other leads and main Sonnet 5.6 high.
@@ -50,6 +55,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- 28 December: "This is updated work for the floe. Update to current project and then push this on git" (version 2.0 of the flow). Done.
 - 28 December: "I see celestia designer is struggling. Plz tell her to seek support from some game. Allow some level of art tolerance". Design lead: learn the staff technique from games (no copying); small overlaps seen only up close are fine.
 - 28 December: "Change the agent org chart only" (three levels, workers are subagents; `Teams/work/org-change.md`). Left: a fresh Design lead when its work in hand (chin, staff) is done.
 - 28 December: "I want old unneed session to close". Done; four retired chats under Main can only be closed by hand (no command closes a chat).
@@ -114,7 +120,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 ## Good to know
 
 - Do not delete or clean these folders under `.claude/worktrees/`: `lock-range-75cac2` and `reverent-cray-313000` hold 7 unsaved files each. `D:/AnimeArt/HeroGacha` (11) and `E:/Project/HeroGacha-Build` (12) have unsaved files too (checked 28 December, 29 folders, 14 with something unsaved or held only there).
-- The general form of these working rules lies in `E:\Project\agent-workflow`, private: https://github.com/shinigami29499/agent-workflow (`555eb78`). **General rules in step up to `24aedf1`** of this repository (WORKING.md, "The general rules repository"). `gh` is signed in on this PC.
+- The general form of these working rules lies in `E:\Project\agent-workflow`, public: https://github.com/shinigami29499/agent-workflow. **Rules in step with its CHANGELOG.md version 2.0** (`ce554a7`). `gh` is signed in on this PC.
 - Backup of the signing key, the address and `Assets/Moves`: `I:\My Drive\HeroGacha private`, 42 files compared on 27 December. A new PC: `RECOVERY.md`.
 - Uncommitted in the main folder and not ours to commit: `Fight.unity`, `Arena.asset`, two `loop.mp4.meta`, `ProjectSettings`, `Packages` (written by Unity and the owner's AI assistant package), `CLAUDE_GLOBAL.md`, `SESSIONS_HANDOVER.md` (older handover, replaced by this file). `AGENTS.md` is in Git now and only points to these rules; the older agent files with their own process were moved to `D:\AnimeArt\HeroGacha\work\old-agent-files\`.
 - Google Flow of the owner: Lin https://flow.google.com/project/b0e369c4-da02-4686-861a-f22f0532fd7b, Celestia https://flow.google.com/project/c134984d-1c1c-4865-9231-81080d6e3440. 245 credits left; using them needs the owner's yes.
