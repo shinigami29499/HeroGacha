@@ -41,6 +41,8 @@ Shader "Game/Slab"
                 #ifdef UNITY_UI_CLIP_RECT
                 c.a *= UnityGet2DClipping(i.at, _ClipRect);
                 #endif
+                // Less than one step of brightness, another one at every point: a long dark fade shows no stripes. A plain colour is not changed by it.
+                float n = frac(52.9829189 * frac(dot(i.p.xy, float2(.06711056, .00583715)))) - .5; float3 lit = max(c.rgb, 0); c.rgb = lit + n * .0089 * (lit * .6 + sqrt(lit) * .4);
                 return c;
             }
             ENDHLSL

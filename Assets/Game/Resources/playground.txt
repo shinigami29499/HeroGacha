@@ -24,11 +24,11 @@ Celestia | Third Light | In place of every third attack, heal the weakest ally.
 Celestia | Sanctuary | Guard herself and an ally, and throw nearby enemies back.
 Celestia | Unbroken Vow | Stop a hit as health falls and turn invulnerable.
 Celestia | Return to Light | Revive a fallen ally, or cleanse and heal a hurt one.
-Celestia | Holy shot | Shoot light from afar to weaken the enemy it hits.
+Celestia | Holy shot | Shoot light from afar to lower the attack of the enemy it hits.
 Celestia | Staff push | Strike an enemy up close with her staff.
 Celestia | Heal an ally | Cleanse a hurt ally, heal them and give them a barrier.
 Celestia | Cleanse | Cleanse burn and poison from herself and an ally.
-Celestia | Gentle Flame | Heal herself over time, and weaken the enemies she hits.
+Celestia | Gentle Flame | Heal herself over time, and lower the attack of enemies she hits.
 Celestia | Walk | Walk away and back with her staff. She never runs.
 Celestia | Light hit | Take a light blow in her own way.
 Celestia | Push back | Move back without falling, in her own way.

@@ -71,8 +71,8 @@ public class Kit
     public float reach => Stat.Range;
     /// <summary>The plain attack, so that damage a second follows the attack of the class whatever its pace: what the blows of the chain are multiplied with, and the damage of one shot.</summary>
     public float blow => attack * interval / Stats.MiddlePace; public float shot => Far ? Stats.MiddleBlow * blow : 0;
-    /// <summary>Passive of the warrior, Last Ember: so much more damage dealt and so much less taken once the health is down to the share EmberFull. Above that it grows evenly from nothing at full health.</summary>
-    public const float EmberMight = .40f, EmberGuard = .40f, EmberFull = .20f;
+    /// <summary>Passive of the warrior, Last Ember: so many stacks of attack and of defense once the health is down to the share EmberFull. Above that it grows evenly from nothing at full health.</summary>
+    public const float EmberFull = .20f; public const int EmberAttack = 40, EmberDefense = 40;
     /// <summary>The same passive: this part of the damage dealt comes back as health once it is fully awake, less above that.</summary>
     public const float EmberLeech = .20f;
     /// <summary>How far the passive of the class is awake at this share of the health: 0 to 1, always 0 for the other classes.</summary>
@@ -93,20 +93,20 @@ public class Kit
     static readonly Kit[] all =
     {
         new() { job = Job.Warrior, role = Role.Melee, about = "Gets faster and stronger with every hit.", rest = 7, second = Second.Dome, art = "lin", faces = 5, skills = new[] {
-            S("Rising Flame", "Passive", "fist", "[on:On hit:] 1 stack: [n:+@haste%] [speed:attack speed] and [n:+@might%] [more:damage].\nUp to [n:@most] [stacks:stacks]. All are lost after [n:@fresh s] without a hit.\n[on:Every @burnevery basic hits:] add [n:@hitburn] [burn:burn stack]."),
+            S("Rising Flame", "Passive", "fist", "[on:On hit:] [n:+@might] [atkup:attack stacks] and [n:+@haste%] [speed:attack speed], up to [n:@most] times.\nAll are lost after [n:@fresh s] without a hit.\n[on:Every @burnevery basic hits:] add [n:@hitburn] [burn:burn stack]."),
             S("Fire Dome", "Skill", "dome", "[on:Before a hit:] a dome with a [barrier:barrier] of [n:@barrier] for up to [n:@dometime s].\n[push:Push back] the enemies inside and melee attackers.\n[deflect:Deflect] shots.\n[immune:Immune] to [cc:crowd control].\n[on:On break:] [n:@domeblast damage] and [n:@domeburn] [burn:burn stacks] to [near m=@domeblastwide:nearby enemies].\n[on:When the dome ends:] [heal:heal] [n:@domeheal health/sec] for [n:@domeseconds s]."),
             S("Ember Step", "Passive", "step", "[n:@evade%] [evade:evade] and [n:@block%] [block:block] chance.\n[on:After a block:] [n:@punch damage] and [n:@fistburn] [burn:burn stack] to all enemies in front.\n[on:After an evade:] [n:@point damage] and [n:@pointburn] [burn:burn stacks] to a [point:weak point] within [n:@pointfar m].\n[dim:After a counter lands, the same one waits @counterrest s.]"),
             S("Dragon Flame", "Ultimate", "dragon", "Leap up to [range:@leap m] to the largest group of enemies.\n[on:On landing, within @core m:] [n:@slam damage] and [down:knock down].\n[on:Up to @cyclone m:] [n:@slamouter damage], [push:push back] and [down:knock down].\n[on:Both areas:] [stun:stun] for [n:@slamstun s] and add [n:@slamlevel] [burn:burn level]: [n:@flame damage/sec] for [n:@burnlasts s].") },
-            Own = S("Last Ember", "Warrior passive", "burn", "[on:As her health drops:] up to [n:+@embermight%] [more:damage], [n:-@emberguard%] [less:damage taken] and [n:+@leech%] [leech:life steal].\n[dim:Full strength at @emberfull% health.]") },
+            Own = S("Last Ember", "Warrior passive", "burn", "[on:As her health drops:] up to [n:+@embermight] [atkup:attack stacks], [n:+@emberguard] [defup:defense stacks] and [n:+@leech%] [leech:life steal].\n[dim:Full strength at @emberfull% health.]") },
         new() { job = Job.Knight, role = Role.Melee, about = "Stands in front and takes the hits.", might = .75f, pace = 5, interval = 1.05f, rest = 7, charge = 50, second = Second.Dome, skills = new[] {
             S("Guard Breaker", "Attack", "hammer", "Slow attacks.\n[on:On hit:] [heal:heal] [n:@knightheal health]."),
             S("Fire Dome", "Skill", "dome", "[on:Before hit:] dome for up to [n:@dometime s]. [block:Block] all hits, [deflect:deflect] shots.\n[push:Push back] enemies inside.\n[immune:Immune] to [push:push back], [down:knockdown], [stun:stun].\n[stun:Stun] melee attackers for [n:@domestun s]."),
-            S("Challenge", "Passive", "taunt", "Enemies prefer to attack the knight.\n[n:-@guard%] [less:damage taken]."),
-            S("Dragon Wall", "Ultimate", "wall", "[n:@wallslam damage] to enemies [area m=@wallarea:around the impact]. [stun:Stun] for [n:@slamstun s].\n[on:All heroes:] [n:-@wallguard%] [less:damage taken] for [n:@walltime s].") } },
-        new() { job = Job.Assassin, role = Role.Melee, about = "Slips behind an enemy, makes it bleed, then breaks its defense.", hero = "Lielle", might = 1, pace = 6.6f, interval = .62f, rest = 6, charge = 35, often = Often + Hero.EdgeOften, times = Times, second = Second.Pierce, skills = new[] {
+            S("Challenge", "Passive", "taunt", "Enemies prefer to attack the knight.\nStops [n:@guard%] of every hit."),
+            S("Dragon Wall", "Ultimate", "wall", "[n:@wallslam damage] to enemies [area m=@wallarea:around the impact]. [stun:Stun] for [n:@slamstun s].\n[on:All heroes:] [n:+@wallguard] [defup:defense stacks] for [n:@walltime s].") } },
+        new() { job = Job.Assassin, role = Role.Melee, about = "Slips behind an enemy, makes it bleed, then lowers its defense.", hero = "Lielle", might = 1, pace = 6.6f, interval = .62f, rest = 6, charge = 35, often = Often + Hero.EdgeOften, times = Times, second = Second.Pierce, skills = new[] {
             S("Like Water", "Passive", "step", "[n:@evade%] [evade:evade] chance.\n[on:After an evade:] [n:+@fleethaste%] [speed:attack speed] and [n:+@fleetpace%] movement speed for [n:@fleettime s].\n[on:Every @bleedevery basic hits:] add [n:@bleedhit] [bleed:bleed stack]."),
             S("Silent Current", "Skill", "vanish", "Dash behind a target up to [n:@piercefar m] away and hit a [point:weak point]: [n:@stab damage].\n[on:On hit:] [silence:silence] for [n:@silencelasts s] and add [n:@piercebleed] [bleed:bleed stack].\n[on:During the dash:] [safe:invulnerable]."),
-            S("Broken Trust", "Passive", "fangs", "[on:On a hit against @bleeduses or more bleed stacks:] use up all [bleed:bleed] for a [crit:critical hit], at least as strong as her strongest basic attack.\n[rend:Break defense] for [n:@breaklasts s]: [n:-@breakcut%] defense."),
+            S("Broken Trust", "Passive", "fangs", "[on:On a hit against @bleeduses or more bleed stacks:] use up all [bleed:bleed] for a [crit:critical hit], at least as strong as her strongest basic attack.\n[n:-@breakcut] [defdown:defense stacks] on the enemy for [n:@breaklasts s]."),
             S("Parting Smile", "Ultimate", "hunt", "Leave the current fight and appear behind the enemy with the [weak:lowest health].\n[on:On hit:] [n:@execute damage] and [n:@fallbleed] [bleed:bleed stack].\n[on:Against a ranged enemy:] always a [crit:critical hit].") },
             Own = S("Gathering Tide", "Assassin passive", "power", "[n:@often%] chance of a [crit:critical hit].\n[on:On a hit that is not critical:] [n:+@edgegain%] critical damage for the next hits.\n[on:On a critical hit:] lose this bonus.") },
         new() { job = Job.Mage, role = Role.Range, about = "Burns whole groups from afar.", might = 1.1f, pace = 4.8f, interval = 1.35f, impact = 13, flame = 3, rest = 13, charge = 50, second = Second.Dome, skills = new[] {
@@ -124,7 +124,7 @@ public class Kit
             S("Spark", "Attack", "spark", "[n:@shot damage], [range:from afar]."),
             S("War Song", "Skill", "song", "[on:Enemy near:] [n:+@songhaste%] [speed:attack speed] for all heroes for [n:@songtime s]."),
             S("Inner Fire", "Passive", "inner", "Fill [mana:mana] of all heroes [n:@inner%] faster."),
-            S("Dragon Blessing", "Ultimate", "bless", "[on:All heroes:] [n:+@blesshaste%] [speed:attack speed], [n:+@blessmight%] [more:damage] for [n:@blesstime s].") } },
+            S("Dragon Blessing", "Ultimate", "bless", "[on:All heroes:] [n:+@blesshaste%] [speed:attack speed] and [n:+@blessmight] [atkup:attack stacks] for [n:@blesstime s].") } },
     };
 
     public static Kit Of(Job j) => all[(int)j];

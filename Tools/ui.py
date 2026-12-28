@@ -3,7 +3,7 @@ Plates, lines and glows are not painted but worked out by Assets/Game/Slab.shade
 import math, os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
-NAMES = "warrior knight assassin mage ranger healer supporter melee range support pause play again heroes back auto speed skull stick fist dome step dragon hammer taunt wall fangs vanish hunt ball burn rain arrow leap eye storm light heart aura rebirth spark song inner bless health power guard pace reach lock".split()
+NAMES = "warrior knight assassin mage ranger healer supporter melee range support pause play again heroes back auto snapped skull cracked fist dome step dragon hammer taunt wall fangs vanish hunt ball burn rain arrow leap eye storm light heart aura rebirth spark song inner bless health power guard pace reach lock".split()
 S = 512; W = (255, 255, 255, 255); O = (0, 0, 0, 0)
 R = lambda d: d * math.pi / 180
 class Sheet:
@@ -34,6 +34,12 @@ def fist(s, x=0, y=0, k=1):
 def shield(s, k=1, c=255): return s.poly(*[(x * k, y * k) for x, y in [(0, .95), (.75, .68), (.72, .05), (.52, -.45), (0, -.95), (-.52, -.45), (-.72, .05), (-.75, .68)]], c=c)
 def blade(s, a): 
     t = Sheet(); t.poly((-.09, -.35), (.09, -.35), (.09, .72), (0, .98), (-.09, .72)).line((-.28, -.38), (.28, -.38), w=.12).line((0, -.42), (0, -.80), w=.12).disc(0, -.86, .10); t.turn(a); s.im.paste(255, (0, 0), t.im); s.d = ImageDraw.Draw(s.im); return s
+def sword(s, broken=False):
+    """A broad sword, point to the upper right, readable at 15 points."""
+    t = Sheet(); grip = lambda: t.line((-.44, -.36), (.44, -.36), w=.24).line((0, -.40), (0, -.92), w=.24)
+    if not broken: t.poly((-.19, -.36), (.19, -.36), (.19, .70), (0, 1.06), (-.19, .70)); grip()
+    else: t.poly((-.21, -.36), (.21, -.36), (.21, .20), (.07, .10), (-.03, .46), (-.21, .34)); grip(); t.poly((.12, .66), (.24, .34), (.36, .50), (.54, .36), (.54, .74), (.33, 1.10))
+    t.turn(-45); s.im.paste(255, (0, 0), t.im); s.d = ImageDraw.Draw(s.im); return s
 def heart(s, x, y, k, c=255): return s.poly(*[(x + k * .062 * 16 * math.sin(t) ** 3, y + k * .062 * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t))) for t in [i * math.tau / 80 for i in range(80)]], c=c)
 def arrow(s, a, x=0, y=0, k=1):
     f = lambda u, v: (x + k * (u * math.cos(R(a)) - v * math.sin(R(a))), y + k * (u * math.sin(R(a)) + v * math.cos(R(a))))
@@ -76,7 +82,7 @@ def draw(n):
     elif n == "mage": s.ring(0, 0, .80, .10).flame(0, .02, .58); [s.disc(.80 * math.cos(R(a)), .80 * math.sin(R(a)), .13) for a in (45, 135, 225, 315)]
     elif n == "ranger": s.ring(-.45, 0, .95, .12, -62, 62).line((0, .84), (0, -.84), w=.05); arrow(s, 0, 0, 0, .95)
     elif n == "healer": heart(s, 0, -.02, .92); s.line((0, .34), (0, -.38), w=.2, c=0).line((-.36, -.02), (.36, -.02), w=.2, c=0)
-    elif n == "supporter": s.star(0, .28, .66, 5, .45).line((-.7, -.55), (0, -.32), (.7, -.55), w=.16).line((-.7, -.88), (0, -.65), (.7, -.88), w=.16)
+    elif n == "supporter": s.star(0, .28, .66, 5, .45).line((-.62, -.62), (.62, -.62), w=.16).line((-.34, -.90), (.34, -.90), w=.16)          # a star on two straight steps: no chevrons anywhere (owner)
     elif n == "melee": blade(s, 45); blade(s, -45)
     elif n == "range": s.ring(0, 0, .62, .11).disc(0, 0, .16); [s.line((.5 * x, .5 * y), (.95 * x, .95 * y), w=.11) for x, y in ((1, 0), (-1, 0), (0, 1), (0, -1))]
     elif n == "support": s.line((0, .7), (0, -.7), w=.42).line((-.7, 0), (.7, 0), w=.42)
@@ -86,9 +92,10 @@ def draw(n):
     elif n == "heroes": s.disc(0, .42, .32).poly((-.55, -.75), (-.45, -.15), (0, .02), (.45, -.15), (.55, -.75)).disc(-.68, .28, .2).disc(.68, .28, .2).poly((-1, -.55), (-.92, -.12), (-.62, .0), (-.62, -.55)).poly((1, -.55), (.92, -.12), (.62, .0), (.62, -.55))
     elif n == "back": s.line((-.3, 0), (.85, 0), w=.24).poly((-.95, 0), (-.18, .66), (-.18, -.66))          # an arrow with a shaft: no chevrons anywhere (owner)
     elif n == "auto": s.ring(0, 0, .72, .14, 20, 160).ring(0, 0, .72, .14, 200, 340).poly((-1, .32), (-.42, .36), (-.72, -.12)).poly((1, -.32), (.42, -.36), (.72, .12)).poly((-.16, .28), (.32, 0), (-.16, -.28))
-    elif n == "speed": s.poly((-.85, .62), (0, 0), (-.85, -.62)).poly((0, .62), (.85, 0), (0, -.62))
+    elif n == "snapped": sword(s, True)          # less attack: the sword of "power", its upper half broken off and slipped aside
     elif n == "skull": s.disc(0, .18, .66).poly((-.38, -.2), (.38, -.2), (.34, -.78), (-.34, -.78)).disc(-.26, .12, .17, 0).disc(.26, .12, .17, 0).poly((0, -.08), (.10, -.28), (-.10, -.28), c=0).line((-.12, -.55), (-.12, -.8), w=.05, c=0).line((.12, -.55), (.12, -.8), w=.05, c=0)
-    elif n == "stick": s.ring(0, 0, .85, .06).disc(0, 0, .36)
+    elif n == "cracked":          # less defense: the shield of "guard", burst into three pieces
+        shield(s); s.line((.34, 1.05), (.10, .56), (.26, .36), (-.06, .02), (.12, -.20), (-.10, -.52), (.02, -1.05), w=.20, c=0).line((-.06, .02), (-.34, .10), (-.46, -.10), (-.95, -.02), w=.17, c=0)
     elif n == "fist": fist(s, 0, .05, 1.05)
     elif n == "dome": s.poly(*[(.92 * math.cos(R(a)), -.5 + 1.1 * math.sin(R(a))) for a in range(0, 181, 6)]); [s.line(*[(x + .27 * math.cos(R(a)), y + .27 * math.sin(R(a))) for a in range(30, 391, 60)], w=.06, c=0) for x, y in ((0, .1), (-.46, .1), (.46, .1), (-.23, -.3), (.23, -.3), (-.69, -.3), (.69, -.3))]; s.line((-1, -.68), (1, -.68), w=.1)
     elif n == "step": s.poly((-.1, .75), (.35, .75), (.38, -.15), (.92, -.38), (.92, -.68), (-.12, -.68)); [s.line((-.95 + .1 * i, .45 - .4 * i), (-.35, .45 - .4 * i), w=.1) for i in range(3)]
@@ -115,7 +122,7 @@ def draw(n):
     elif n == "inner": s.ring(0, 0, .85, .11).flame(0, 0, .6)
     elif n == "bless": s.star(-.22, -.14, .80); s.star(.56, .56, .44); s.star(.52, -.66, .30)
     elif n == "health": heart(s, 0, 0, 1)
-    elif n == "power": blade(s, -45)
+    elif n == "power": sword(s)
     elif n == "guard": shield(s)
     elif n == "pace": [s.line((-.8 + .1 * i, y), (.4 + .1 * i, y), w=.16) for i, y in enumerate((.45, 0, -.45))]; s.disc(.8, 0, .16)
     elif n == "reach": arrow(s, 0); 
