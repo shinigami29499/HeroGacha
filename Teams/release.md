@@ -6,7 +6,7 @@ Held by: orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 (Orca, `HG release
 
 - 1.6 (build 6) with the fight's `f2c39df`, in the Drive (`Latest`, `App versions\1.6 (2026-12-28)`) and on the download route. `main` pushed. Not tried on a phone. Check of the join: `refresh`, `build`, one `demo` with 0 errors in `editor.log`, one picture looked at; game files identical to what the fight ran.
 - Unity is closed, the lock is free. The one whose turn it is starts it: `"C:/Program Files/Unity/Hub/Editor/6000.6.7f1/Editor/Unity.exe" -projectPath E:/Project/HeroGacha -logFile E:/Project/HeroGacha/Logs/editor.log`.
-- Window now: interface (merges `main` first), then fight (`1ed6ad1`).
+- Window: interface's turn failed (table below); fight now (`8bdbcee`), then interface's short one.
 
 Owner, 28 December, through the main session (`msg_91289e29b52d`): decide obvious things and what you are confident suits their taste, say it in one line in READY. Still theirs: money, sign-ins, downloads and installs, deleting for good, messages to people, a new class, and what they want to see first. Tests stay as they are. 1.4 ships as soon as it passes.
 
@@ -47,8 +47,9 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | done | Fight | `ed83a10` turn: no exception, films right, no READY (four `aims:` / `locks:` `WRONG` lines, being mended) | yes |
 | done | Interface | `2e145cd`: passed (one `WRONG`, a timing fault of the check), shipped in 1.5 | yes |
 | done | Fight | `f2c39df`: passed, ships as 1.6 | yes |
-| now | Interface | `cea48e2` (holds `66bd2a0`, `a1cf89e`; playground with 48 dp buttons): `touch "buttons and menus,playground"` | no |
-| after it | Fight | `8bdbcee` (block stance, front block angle, new fire footprints and punches; 1.6 merged in): two films and a short `touch`, about 15 minutes, no scene build; merges `main` first | no |
+| done | Interface | `c24a715`: **failed** (playground panel drawn at 0.71 size), not joined | yes |
+| now | Fight | `8bdbcee` (block stance, front block angle, new fire footprints and punches; 1.6 merged in): two films and a short `touch`, about 15 minutes, no scene build; merges `main` first | no |
+| next | Interface | one line mend, commit to come: `touch "buttons and menus"` only | no |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
 
