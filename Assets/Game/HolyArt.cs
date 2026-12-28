@@ -179,20 +179,27 @@ public static partial class HolyArt
             for (int i = 0; i < n; i++) { float s = i / (n - 1f), h = Mathf.Lerp(tail, head, 1 - (1 - s) * (1 - s)); line[i] = mid + Vector3.up * (h + .02f) + Right * (.05f * Mathf.Sin(h * 1.3f + t * 5 + own) * S(0, 1.5f, h)); wide[i] = thick * swell * S(0, .55f + .35f * drain, s + .08f) * (1 + .16f * Mathf.Exp(-h * 2.2f)); }
             Stream(n, own, 1, .97f, h => S(8.6f, 3.2f, h));
         }
-        // two broad ribbons wind down around the body, lie once around its feet and run out
-        for (int k = 0; k < 2; k++) Coil(at, own + k * 7.3f, k * Mathf.PI + own, great ? .52f : .42f, thick * (k == 0 ? .40f : .31f), t - .05f - .07f * k);
+        // two ribbons wind down around the body, ever closer, and run into it at its feet; at the height of the head they are at its sides, never before the face
+        for (int k = 0; k < 2; k++) Coil(at, own + k * 7.3f, k * Mathf.PI - 2.7f + .25f * Mathf.Sin(own), great ? .50f : .40f, thick * (k == 0 ? .36f : .28f), t - .05f - .07f * k);
+        // small round drops of light rise off the one who is healed
+        for (int k = 0; k < (great ? 7 : 5); k++)
+        {
+            float q = (t - HealLands - .02f - .075f * k) / .52f; if (q <= 0 || q >= 1) continue; float a = own * 3 + k * 2.4f, up = .35f + .16f * (k % 3) + .95f * Out(q), long_ = .20f * (1 - .5f * q); var p = at + Side(a) * (.34f + .05f * (k % 2));
+            for (int i = 0; i < 5; i++) { float s = i / 4f, h = up - long_ * (1 - s); line[i] = p + Vector3.up * h + Right * (.035f * Mathf.Sin(h * 6 + a)); wide[i] = (.046f + .014f * (k % 2)) * S(0, .7f, s) * S(0, .2f, q) * S(1, .55f, q); }
+            Stream(5, own + k, 0, .96f, null);
+        }
         Card(Kind.Haze, at + Vector3.up * .03f, Right * (thick * 2.5f), Vector3.forward * (thick * 2.1f), own + 3, 0, .80f, .62f * met * (1 - gone), 0, true); Haze(at + Vector3.up * .80f, thick * 2.6f, own + 8, .78f, .24f * met * (1 - gone));
     }
 
     /// <summary>A band of light on its way down around a body, like the body of Lin's dragon: a round head, a long thin tail. t: seconds since it set out.</summary>
     static void Coil(Vector3 at, float own, float turn, float far, float thick, float t)
     {
-        const int n = 26; const float down = 3.6f, around = 1.7f, all = down + around, length = 2.9f;          // metres of its way that come down, and that lie around the feet
+        const int n = 30; const float down = 3.6f, around = .8f, all = down + around, length = 2.9f;          // metres of its way that come down, and that run into the feet
         float head = Mathf.Min(all, all * Out(t / .95f) * 1.04f), tail = Mathf.Max(0, all * S(.22f, 1.12f, t) - .2f); tail = Mathf.Max(tail, head - length); if (t <= 0 || head - tail < .12f) return;
         for (int i = 0; i < n; i++)
         {
             float s = i / (n - 1f), q = Mathf.Lerp(tail, head, s), low = Mathf.Clamp01((q - down) / around), high = down - q; high = high > .5f ? high : .5f * Mathf.Exp((high - .5f) * 2);          // it lands in a soft bow
-            float a = turn + q * (1.75f + .5f * low), r = far * (1 - .45f * low) * (1 - .30f * S(2, 3.6f, high)); line[i] = at + Side(a) * r + Vector3.up * (.06f + high); wide[i] = thick * S(0, .60f, s) * S(all + .05f, all - 1.1f, tail) * S(0, .16f, t);
+            float a = turn + q * 1.12f + low * 1.7f, r = far * (1 - .62f * low) * (1 - .30f * S(2, 3.6f, high)); line[i] = at + Side(a) * r + Vector3.up * (.06f + high); wide[i] = thick * S(0, .60f, s) * S(all + .05f, all - 1.1f, tail) * S(0, .16f, t);
         }
         Stream(n, own, 0, .96f, null);
     }
