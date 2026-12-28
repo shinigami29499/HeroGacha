@@ -75,7 +75,7 @@ public class FollowCam : MonoBehaviour
             bool two = (keep -= dt) > 0 && Mathf.Abs(also.x - hero.transform.position.x) is > 2.5f and < 14; if (two) { sum += also * n; n *= 2; spread = Mathf.Max(spread, Mathf.Abs(also.x - hero.transform.position.x)); }          // half way between the two
             sum /= n; sum.y = 0; float behind = Mathf.Clamp(low - (sum.z - 2.1f), -1.5f, 0);          // whoever stands nearest to us must not disappear behind the blocks
             var aim = new Vector3(sum.x, 0, Mathf.Clamp(sum.z, -1.2f, 2.1f) + behind); float near = Mathf.InverseLerp(1, .8f, tall / (High * room));
-            if (near > 0) { var her = hero.transform.position; float wide_ = tall / 2 * lens.aspect * .45f, deep = tall * .16f; aim = Vector3.Lerp(aim, new Vector3(Mathf.Clamp(aim.x, her.x - wide_, her.x + wide_), 0, Mathf.Clamp(aim.z, her.z - deep, her.z + deep)), near); }          // the player has pulled the picture closer: the leader stays in it
+            if (near > 0) { var her = hero.transform.position; float wide_ = tall / 2 * lens.aspect * .4f; aim = Vector3.Lerp(aim, new Vector3(Mathf.Clamp(aim.x, her.x - wide_, her.x + wide_), 0, Mathf.Clamp(aim.z, her.z, her.z + tall * .2f)), near); }          // the player has pulled the picture closer: the leader stays in it
             mid = Vector3.Lerp(mid, aim, 1 - Mathf.Exp(-Mathf.Lerp(4.5f, 8, near) * dt));
             if (!CamDrag.Held && !CamDrag.Pinching) room = Mathf.Lerp(room, 1 + .42f * Mathf.InverseLerp(2.6f, 7.5f, spread), 1 - Mathf.Exp((two ? -4 : -1.5f) * dt));          // the player's picture does not zoom by itself
         }
