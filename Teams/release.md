@@ -2,11 +2,11 @@
 
 Held by: orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 (Orca, `HG release lead`, Sonnet 5.6), since 28 December 2026, 07:40, from local_7d82a21d-3bea-4bc0-a823-d90fd629ab12. Branch `claude/release-lead` (from `claude/apk-63ff67` `ce17332`, `main` `ebed795` merged in: `de7c2b0`). Works alone, no workers.
 
-## Now (28 December): 1.6 is being shipped
+## Now (28 December): 1.6 is out
 
-- Fight READY `f2c39df` (`msg_2e08b8268b2b`, correction: one game line in `Ranked.cs` ran in the later two runs) is joined with `main` on this branch (`d6939b5`); game files identical to `f2c39df`.
-- Waits for the heavy lock (a Blender worker). Then: main folder ff, `refresh`, `build` (needed: the cuts `jab`, `roundhouse` left `Setup.cs`), one `demo`, push, quit Unity, `release.py`, push, free the lock.
-- Then the interface's turn (`cea48e2`, merge `main` first).
+- 1.6 (build 6) with the fight's `f2c39df`, in the Drive (`Latest`, `App versions\1.6 (2026-12-28)`) and on the download route. `main` pushed. Not tried on a phone. Check of the join: `refresh`, `build`, one `demo` with 0 errors in `editor.log`, one picture looked at; game files identical to what the fight ran.
+- Unity is closed, the lock is free. The one whose turn it is starts it: `"C:/Program Files/Unity/Hub/Editor/6000.6.7f1/Editor/Unity.exe" -projectPath E:/Project/HeroGacha -logFile E:/Project/HeroGacha/Logs/editor.log`.
+- Window now: interface (merges `main` first), then fight (`1ed6ad1`).
 
 Owner, 28 December, through the main session (`msg_91289e29b52d`): decide obvious things and what you are confident suits their taste, say it in one line in READY. Still theirs: money, sign-ins, downloads and installs, deleting for good, messages to people, a new class, and what they want to see first. Tests stay as they are. 1.4 ships as soon as it passes.
 
@@ -47,7 +47,7 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | done | Fight | `ed83a10` turn: no exception, films right, no READY (four `aims:` / `locks:` `WRONG` lines, being mended) | yes |
 | done | Interface | `2e145cd`: passed (one `WRONG`, a timing fault of the check), shipped in 1.5 | yes |
 | done | Fight | `f2c39df`: passed, ships as 1.6 | yes |
-| next | Interface | `cea48e2` (holds `66bd2a0`, `a1cf89e`; playground with 48 dp buttons): `touch "buttons and menus,playground"` | no |
+| now | Interface | `cea48e2` (holds `66bd2a0`, `a1cf89e`; playground with 48 dp buttons): `touch "buttons and menus,playground"` | no |
 | after it | Fight | `1ed6ad1` (block stance, front block angle; on `f2c39df`): two films and a short `touch`, about 15 minutes, no scene build; merges `main` first | no |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
@@ -65,18 +65,18 @@ Blender is free while the window is (01:40).
 
 A turn: in the main folder `git checkout -B unity-turn main`, merge the commit there, build and test, `git checkout main`, tell the release lead. Nobody joins into `main` while the folder is not on `main`. Uncommitted files there stay as they are.
 
-## Known WRONG lines (of the last pushed build, 1.5)
+## Known WRONG lines (of the last pushed build, 1.6)
 
-A run passes only with no `WRONG` line outside this list (`WORKING.md`, "Testing", point 6). From the fight's READY for `a634667`; all minor, with the fight lead.
+A run passes only with no `WRONG` line outside this list (`WORKING.md`, "Testing", point 6). From the fight's READY for `f2c39df` and the interface's for `2e145cd`; all minor.
 
 | Check | Line |
 | --- | --- |
-| `locks` | 4 or 5 of 45000 to 64000 pictures: a locked enemy fights outside the lock |
-| `hits alone, usual` | covers 0 % now and then (noisy) |
-| by eye | a thin flame of Lin's rear fist crosses her nose in the guard |
-| `playground` | `back in round 1 of 2`: timing fault of the check, mended in `a1cf89e` |
+| `hits alone` | covers 0 % (a fight worker is at it) |
+| by the simulator | Lin's punch after a block hits nobody in 1 to 5 of 256 set tries (older) |
+| by eye | the fire footprints of her run are still the old ones |
+| `playground` | `back in round 1 of 2`: timing fault of the check, mended in `a1cf89e`, not joined yet |
 
-Not run for 1.4: phone, `combo`, `show`, one full `touch`.
+Not run for 1.6: phone, `combo`, `show`, one full `touch`.
 
 A `WRONG` line about movement or stats of a class other than assassin, warrior or healer/support does not fail a run (owner, 28 December, through the main session; the fight lead is removing those checks).
 
