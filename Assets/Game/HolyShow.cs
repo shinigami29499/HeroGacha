@@ -45,7 +45,7 @@ public class HolyShow : MonoBehaviour
     static void Begin()
     {
         const string word = "Logs/demo.txt"; if (!File.Exists(word) || File.ReadAllText(word).Trim() != "holy") return;
-        File.Delete(word); var s = new GameObject("HolyShow").AddComponent<HolyShow>(); DontDestroyOnLoad(s.gameObject); s.StartCoroutine(s.Check());
+        File.Delete(word); Frames.Held = 60; var s = new GameObject("HolyShow").AddComponent<HolyShow>(); DontDestroyOnLoad(s.gameObject); s.StartCoroutine(s.Check());
     }
 
     /// <summary>All effects in the evening, then the brightest in snow and at night. In each: pictures, the greatest change of brightness between two pictures, draw calls and corners, garbage of the effects.</summary>

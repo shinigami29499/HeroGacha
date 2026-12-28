@@ -2,13 +2,16 @@
 
 Held by: Claude `orca_session_id:a1780360-6a37-43d8-a487-ee2827d5f74c`, interface team lead (Orca workspace `HG-interface-lead`, branch `claude/interface-lead`), since 28 December 2026, from `orca_session_id:8fefd2d2-bce5-4c7e-ab5a-5834ff579170` (retired). `main` merged in (b27a544).
 
+Less battery on the pages and the block "Stance" line (fight lead, 28 December 2026): joined (`b5acb1c`), waits for a Unity turn (`touch "buttons and menus"`). The camera draws nothing under a covering page; a still page is drawn about 30 times a second; a new movement on a page must be added to `Moving()` in `HudRest.cs`. Hero pages with moving cards stay at the full rate. Nothing measured on a phone.
+
 ## Open tasks and who holds them
 
 | Task | Holder | Branch, log | State |
 | --- | --- | --- | --- |
-| Playground: Lin's single dummy starts mostly behind the panel (seen in the Unity pictures; on a 1080 pixel phone 1.5 to 1.7 already show it) | worker "Orca · HG interface · help book" | `claude/help-status`, `Teams/work/play-sight.md`, brief `D:/AnimeArt/HeroGacha/work/briefs/play-sight.md` | joined (`8315f29`: `FollowCam.cs`, the fight team's; the camera had settled half way between two aims), log removed; turn booked with `6d06940` after design's |
+| Settings page with frame rate (owner, 28 December 2026: "Add settings . Allow sound setting, fps or hz change"): 30/60/90/120 as the screen can, default 60, the three switches move there, one place for saved settings; no sound settings until the owner answers. Drawing to the main session, build without waiting; fight lead agrees: `TouchPad.cs` is ours; 60 stays the preset in the fight; a lower rate only where nothing moves (still menus, pause, background), if at all | lead | joined (`83fde6d`), log removed | **passed** in Unity (unity-turn `26bede4`, with fight `a020c31`), sent READY; 90 and 120 untried on a phone |
 
 Fourth turn, `21d9b6a` (on 1.7): **passed**, out as **1.8**. It holds the 48 dp help list and playground (a pushed list, dummies at the top, a hero shows only what they have), help for threat, search range, targets and the block stance, the Threat button, and the panel size mend (`Yard` had scaled the panel before the canvas had its size).
+The dummy no longer stands behind the panel (`FollowCam.cs`; the camera had settled half way between two aims): out as **1.9** (`5d69e45`). `4683409` (one check line, no change to the game) goes with the next turn. Worker chat "help book" is done and can be reused.
 
 The better help book and the new playground list are out in **1.5** (`2e145cd`). `a1cf89e` (check timing, one help word) goes with the next turn.
 

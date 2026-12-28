@@ -28,7 +28,7 @@ public partial class Hud : MonoBehaviour
     void Awake()
     {
         one = this; played = null; _ = Notes.New;          // asked at the very start, so that a phone remembers the version it was installed with, even if nobody opens the menu
-        Slab.Look = plates; Hero.Auto = PlayerPrefs.GetInt("auto", 0) == 1; Fx.Speed = PlayerPrefs.GetInt("speed", 1);
+        Slab.Look = plates; Hero.Auto = Saved.Auto; Fx.Speed = Saved.Speed;
         if (!EventSystem.current) new GameObject("Touch", typeof(EventSystem), typeof(InputSystemUIInputModule));
         over = (RectTransform)Sheet("Bars", 0).transform; texts = (RectTransform)Sheet("Texts", 1).transform; Print.Begin(texts, icons, heavy); var main = glass = Sheet("Fight", 2); main.gameObject.AddComponent<GraphicRaycaster>();
         // The fades reach to the edge of the glass.
@@ -54,7 +54,7 @@ public partial class Hud : MonoBehaviour
         RectTransform Button(float x, string name, Action act) { var r = Box(fight, Vector2.one, x, -12, 92, 92, Vector2.one); places[name] = r; OnTap(Flat(r, Clear), act); return r; }
         var m = Button(-22, "pause", () => Open("pause")); Sign(Box(m, Mid, 0, 0, 58, 58), "pause", White); fightMark = Flat(Box(m, Mid, 30, 26, 18, 18), Fire).Cut(9); fightMark.gameObject.SetActive(false); Flat(Box(fight, Vector2.one, -126, -58, 2, 34), A(White, .35f));
         var a = Button(-140, "auto", () => SetAuto(!Hero.Auto)); autoGlow = Flat(Box(a, Mid, 0, 0, 52, 52), A(Sky, .75f)).Round(26).Soft(20); autoSign = Sign(Box(a, Mid, 0, 0, 66, 66), "auto", White);
-        var s = Button(-240, "speed", () => { Fx.Speed = Fx.Speed > 1 ? 1 : 2; PlayerPrefs.SetInt("speed", (int)Fx.Speed); }); pace = Number(Box(s, Mid, 0, 0, 64, 32), "x1", White, .5f);
+        var s = Button(-240, "speed", () => { Fx.Speed = Fx.Speed > 1 ? 1 : 2; Saved.Speed = (int)Fx.Speed; }); pace = Number(Box(s, Mid, 0, 0, 64, 32), "x1", White, .5f);
         // The new round, large in the middle for a moment.
         big = Box(fight, Mid, 0, 352, 900, 190); bigFade = big.gameObject.AddComponent<CanvasGroup>(); Flat(At(big, 0, 20, 450, 150), A(Night, 0)).Far(A(Night, .72f)).free = true; Flat(At(big, 450, 20, 450, 150), A(Night, .72f)).Far(A(Night, 0));
         Word(At(big, 0, 26, 900, 30), "ROUND", 25, Dim, TextAnchor.MiddleCenter, true); bigRound = Number(At(big, 0, 58, 900, 72), "1", White, .5f); Flat(At(big, 250, 92, 110, 2), A(White, .6f)); Flat(At(big, 540, 92, 110, 2), A(White, .6f)); small = Word(At(big, 0, 136, 900, 30), "", 24, Gold, TextAnchor.MiddleCenter);
@@ -63,7 +63,7 @@ public partial class Hud : MonoBehaviour
         Flat(At(call, 0, 0, 860, 3), Fire).Far(A(Fire, 0)); Flat(At(call, 0, 147, 860, 3), Fire).Far(A(Fire, 0)); callName = Word(At(call, 404, 34, 420, 54), "", 48, White, thick: true); callWho = Word(At(call, 406, 90, 400, 30), "", 25, Gold); call.gameObject.SetActive(false);
     }
 
-    public static void SetAuto(bool on) { Hero.Auto = on; PlayerPrefs.SetInt("auto", on ? 1 : 0); }
+    public static void SetAuto(bool on) { Hero.Auto = on; Saved.Auto = on; }
 
     /// <summary>This hero leads now.</summary>
     public static void Choose(Hero h) { if (h && h.Alive) Hero.One = h; }
@@ -77,10 +77,10 @@ public partial class Hud : MonoBehaviour
     public static void Open(string what)
     {
         if (!one) return; var h = one; string was = Page; if (what == "team" && was != "team") h.cameFrom = was == "heroes" ? "heroes" : "pause"; if (what == "help" && was != "help") h.helpFrom = was == "hero" ? "hero" : "pause"; if (what == "end" || what == "pause" && was is "" or "pause") h.Blur();
-        if (what == "pause") { if (!h.menu) h.Menu(); h.menuRound.Text = Mathf.Max(1, Arena.Round).ToString(); h.menuBest.Text = Mathf.Max(1, Arena.Best).ToString(); h.Fresh_(); } if (what == "news") h.News(); if (what == "heroes") h.Gallery(); if (what == "hero") h.Book(); if (what == "team") h.Positions(); if (what == "help") h.Help(); if (what == "play") h.Yard(); if (what == "end" && !h.end) h.End();
+        if (what == "pause") { if (!h.menu) h.Menu(); h.menuRound.Text = Mathf.Max(1, Arena.Round).ToString(); h.menuBest.Text = Mathf.Max(1, Arena.Best).ToString(); h.Fresh_(); } if (what == "news") h.News(); if (what == "settings") h.Settings(); if (what == "heroes") h.Gallery(); if (what == "hero") h.Book(); if (what == "team") h.Positions(); if (what == "help") h.Help(); if (what == "play") h.Yard(); if (what == "end" && !h.end) h.End();
         h.Show(what);
-        if (what == "heroes") h.places["back"] = h.galleryBack; if (what == "hero") h.places["back"] = h.bookBack; if (what == "help") h.places["back"] = h.helpBack;
-        Fx.Paused = what is "pause" or "news" or "heroes" or "hero" or "team" or "help"; if (what == "") h.fight.parent.gameObject.SetActive(true);
+        if (what == "heroes") h.places["back"] = h.galleryBack; if (what == "hero") h.places["back"] = h.bookBack; if (what == "help") h.places["back"] = h.helpBack; if (what == "settings") h.places["back"] = h.settingsBack.rectTransform;
+        Fx.Paused = what is "pause" or "settings" or "news" or "heroes" or "hero" or "team" or "help"; if (what == "") h.fight.parent.gameObject.SetActive(true);
     }
 
     /// <summary>One small picture of the fight, made soft; it lies behind the pages.</summary>
@@ -93,9 +93,11 @@ public partial class Hud : MonoBehaviour
     void Snap(ref RenderTexture blur, string name, int steps)
     {
         var cam = Camera.main; if (!cam) return; int w = 480, h = Mathf.Max(1, 480 * Screen.height / Screen.width); if (!blur) blur = new RenderTexture(w, h, 24) { name = name };
+        bool dark = dimmed; Bare(false);          // behind a page the camera draws nothing: for this one picture it does
         var was = cam.targetTexture; cam.targetTexture = blur; cam.Render(); cam.targetTexture = was; var chain = new List<RenderTexture> { blur };
         for (int i = 1; i < steps; i++) { var next = RenderTexture.GetTemporary(w >> i, h >> i, 0); next.filterMode = FilterMode.Bilinear; Graphics.Blit(chain[^1], next); chain.Add(next); }
         for (int i = steps - 2; i >= 0; i--) { Graphics.Blit(chain[i + 1], chain[i]); } for (int i = 1; i < steps; i++) RenderTexture.ReleaseTemporary(chain[i]);
+        Bare(dark);
     }
 
     void Update()
@@ -104,18 +106,22 @@ public partial class Hud : MonoBehaviour
         float dt = Time.unscaledDeltaTime, beat = .5f + .5f * Mathf.Sin(Time.unscaledTime * 6); var lead = Hero.One; if (!lead) return; if (team && team.gameObject.activeSelf) Glide(dt);
         if (fight.gameObject.activeInHierarchy)
         {
-            int now = Mathf.Max(1, Arena.Round), step = (now - 1) % 5; round.Text = now.ToString(); Say(left, Foe.Left + Arena.Coming, "Enemies  "); Say(best, Arena.Best, "Best  "); autoSign.color = Hero.Auto ? White : A(White, .5f); autoGlow.enabled = Hero.Auto; pace.Text = Fx.Speed > 1 ? "x2" : "x1"; pace.color = Fx.Speed > 1 ? Sky : A(White, .6f);
+            int now = Mathf.Max(1, Arena.Round), step = (now - 1) % 5; Count(round, now); Say(left, Foe.Left + Arena.Coming, "Enemies  "); Say(best, Arena.Best, "Best  "); autoSign.color = Hero.Auto ? White : A(White, .5f); autoGlow.enabled = Hero.Auto; pace.Text = Fx.Speed > 1 ? "x2" : "x1"; pace.color = Fx.Speed > 1 ? Sky : A(White, .6f);
             for (int i = 0; i < 5; i++) nodes[i].color = i < step ? A(White, .75f) : i == step ? Color.Lerp(Fire, Gold, beat) : i == 4 ? A(Dim, .8f) : A(White, .28f);
             float fit = Mathf.Min(1.04f, (fight.rect.width - 32) / row.sizeDelta.x); if (Mathf.Abs(row.localScale.x - fit) > .001f) row.localScale = Vector3.one * fit;       // narrow glass: smaller blocks
             foreach (var b in blocks) Live(b, b.who == lead, dt); Telling(dt); Shader.SetGlobalFloat(TurnId, Time.unscaledTime / Lap % 1);
             float since = Time.unscaledTime - Arena.Began; bool say = Arena.Round > 0 && since < 1.8f; if (big.gameObject.activeSelf != say) big.gameObject.SetActive(say);
-            if (say) { bigRound.Text = Arena.Round.ToString(); bigFade.alpha = Mathf.Min(since * 6, 1) * Mathf.Min(1, (1.8f - since) * 4); small.text = Arena.Round % 5 == 0 ? "A giant is coming" : Arena.Round == 1 ? "Endless fight" : "Stronger enemies"; big.localScale = new Vector3(1 + .25f * Mathf.Pow(1 - Mathf.Min(1, since * 5), 2), 1, 1); }
+            if (say) { Count(bigRound, Arena.Round); bigFade.alpha = Mathf.Min(since * 6, 1) * Mathf.Min(1, (1.8f - since) * 4); small.text = Arena.Round % 5 == 0 ? "A giant is coming" : Arena.Round == 1 ? "Endless fight" : "Stronger enemies"; big.localScale = new Vector3(1 + .25f * Mathf.Pow(1 - Mathf.Min(1, since * 5), 2), 1, 1); }
             Call();
         }
         Bars(lead, dt); if (open == "play") { Lamps(); return; } Notices(dt); Newsy(); Helping();
         // First the last fall is seen.
         if (Hero.Beaten) { ended += dt; if (ended > 2 && Page != "end") { Open("end"); endRound.Text = Arena.Round.ToString(); endBest.text = Arena.Round >= Arena.Best ? "Your best so far" : "Best: round " + Arena.Best; } } else ended = 0;
     }
+
+    readonly Dictionary<Figure, int> counts = new();
+    /// <summary>A number in squared figures: its letters are made only when it is another one.</summary>
+    void Count(Figure f, int n) { if (counts.TryGetValue(f, out var old) && old == n) return; counts[f] = n; f.Text = n.ToString(); }
 
     /// <summary>Changes a text only if the number is another one.</summary>
     void Say(Text t, int n, string before) { if (numbers.TryGetValue(t, out var old) && old == n) return; numbers[t] = n; t.text = before + n; }

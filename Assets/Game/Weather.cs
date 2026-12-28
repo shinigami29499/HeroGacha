@@ -22,13 +22,13 @@ public class Weather : MonoBehaviour
     static readonly int Air = Shader.PropertyToID("_Air"), Fires = Shader.PropertyToID("_Fires"), Strike = Shader.PropertyToID("_Strike"), Fall = Shader.PropertyToID("_Fall"), Mid = Shader.PropertyToID("_Mid"), Sun = Shader.PropertyToID("_Sun"), SunTone = Shader.PropertyToID("_SunTone"), SkyTone = Shader.PropertyToID("_SkyTone"), Cloud = Shader.PropertyToID("_Cloud"), Haze = Shader.PropertyToID("_HazeTone");
 
     static Weather one; static int kind = -1;
-    public static int Kind { get { if (kind < 0) kind = Mathf.Clamp(PlayerPrefs.GetInt("weather", 0), 0, all.Length - 1); return kind; } }
+    public static int Kind { get { if (kind < 0) kind = Mathf.Clamp(Saved.Weather, 0, all.Length - 1); return kind; } }
     /// <summary>What falls on the ground now.</summary>
     public static bool Raining => all[Kind].fall > 0 && !Snowing; public static bool Snowing => all[Kind].snow > 0;
     /// <summary>Only for checks: where the last lightning came down.</summary>
     public static Vector3 Struck => one ? one.foot : default;
     /// <summary>Changes the weather at once. Marks and craters of the old one close.</summary>
-    public static void Set(int k) { if (k != Kind) { Crater.Shut(); Marks.Shut(); } kind = k; PlayerPrefs.SetInt("weather", k); if (one) one.Apply(); }
+    public static void Set(int k) { if (k != Kind) { Crater.Shut(); Marks.Shut(); } kind = k; Saved.Weather = k; if (one) one.Apply(); }
 
     /// <summary>Only for checks: from this moment on the sky and the ground look the same in every run. The clouds start at a fixed place instead of where the dice fell before the seed was set, and what
     /// flickers, drifts and falls in the shaders counts from now instead of from when the game was started. Free gives the shaders their clock back.</summary>
