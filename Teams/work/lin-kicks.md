@@ -11,7 +11,7 @@
   5. [x] Flying knee; thrown and launched bodies, landing into lying
   6. [x] Lin raises her forearms when her default block triggers (`Raised`, `RaisedLow`)
   7. [x] compile, comments, simulator (`lin 8 400` 12.00 as before; `mixed 8 400` 10.63 before, 10.88 with the dome rules)
-  8. [ ] Unity turn: films before and after, design judges, READY
+  8. [x] Unity turn: films before and after, design passed all, READY sent
 - **Judges the look:** design lead `orca_session_id:45518e5c-5a75-43e3-82ed-96650d40f5ce`; the stick films are with them
 - **Unchanged:** beats, damage, total time, chance, speeds, rules, CC times
-- **Next step:** the Unity turn, together with the Fire Dome and the light sources
+- **Next step:** the owner looks at the films (`D:/AnimeArt/HeroGacha/work/fight-turn-2026-12-28/films`)
