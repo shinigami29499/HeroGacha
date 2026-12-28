@@ -300,3 +300,5 @@ Asked for by the owner; where older parts of this file differ, this part is righ
 - Lin's Fire Dome pushes back who strikes it and is immune to crowd control (`Fighter.Sealed`); the two other domes stun.
 - Critical hits: 15 % chance, twice the damage (`Kit.Often`, `Kit.Times`).
 - What glows by itself uses `Shine` in `Ink.hlsl`, which takes the weather's grading out again (`Weather.Glowing`); the sun's beams are drawn before the effects.
+- The game is called **Afterquiet** since 1.22 (28 December 2026). The package id `com.herogacha.game`, folders, file names, the signing key and the download address keep the old name: with another id or key, installed games would stop updating.
+- Screens since 1.22: a title once after each start of the app, then a home screen with the leading hero, Story (the only game mode), Heroes, Team, Playground, News, Records (the story of the world), help and settings. The checks skip the title and go straight into the fight. Eight Story chapters are read, each with a button into today's fight; nothing is locked yet. Coins, levels, draws and saved progress are not built (`Teams/confirmed/game-rules.md`).

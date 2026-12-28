@@ -281,7 +281,7 @@ def to_drive(apk, version, news):
         shutil.rmtree(part, ignore_errors=True)          # only what was made here a moment ago
         raise
     with open(part + "/What is new.txt", "w", encoding="utf-8", newline="\r\n") as f:
-        f.write(f"Hero Gacha {name}\n{today.tm_mday} {time.strftime('%B %Y', today)}\n\nWhat is new:\n" + "".join(f"\n{l[3:]}\n" if heading(l) else f"- {l}\n" for l in news))
+        f.write(f"Afterquiet {name}\n{today.tm_mday} {time.strftime('%B %Y', today)}\n\nWhat is new:\n" + "".join(f"\n{l[3:]}\n" if heading(l) else f"- {l}\n" for l in news))
     rename(part, folder)
     same(f"{folder}/HeroGacha-{name}.apk", apk)
     latest = DRIVE + "/Latest/HeroGacha.apk"

@@ -7,6 +7,15 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 3.1 · 2026-12-28 · Session names end with the tool; the story comes first
+
+- **Before:** Orca sessions started with `Orca · `; no rule for other tools; the story had no place of its own in the state note.
+- **After:** every session name ends with the tool (`… · Claude`, `… · Orca`); the coordinator keeps a "Story" section in `STATE.md`.
+- **Why:** the owner: "add rule to add sufix to the session base on what using"; "plz keep track of story as this is most importance".
+- **Read:** `WORKING.md` "Session names"; `CLAUDE.md`, the story rule.
+- **On the next request:** end your session's name with your tool.
+- **Ask first:** nothing.
+
 ### 3.0 · 2026-12-28 · The coordinator hands out the work without asking
 
 A major number: two rules are reversed (one session when picking up; asking about taste that needs a look).

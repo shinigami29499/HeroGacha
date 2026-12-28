@@ -55,7 +55,7 @@ public partial class Hud
     void Gallery()
     {
         inStory = false; string now = ""; foreach (var h in Hero.Team) now += h.Kit.hero + " "; var want = (((RectTransform)pages).rect.size, only, now); if (gallery && hung == want) return; hung = want; Forget("heroes", ref gallery);
-        var all = Hall("Gallery", out gallery); galleryBack = Header(all, "back", "Heroes", () => Open("pause")); var list = Everybody(); if (list.Count > Few) { Classes(all); if (only is { } o) list.RemoveAll(j => j != o); } else only = null;
+        var all = Hall("Gallery", out gallery); galleryBack = Header(all, "back", "Heroes", () => Open(hub)); var list = Everybody(); if (list.Count > Few) { Classes(all); if (only is { } o) list.RemoveAll(j => j != o); } else only = null;
         if (list.Count <= Few && only == null) Row(all, list); else Wall(all, list);
     }
     /// <summary>The way to the places of the team.</summary>

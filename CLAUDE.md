@@ -12,6 +12,7 @@ Write down work as you go (WORKING.md, "Write it down as you go"): the account c
 
 ## Rules
 
+- **The story is the most important part of the game** (owner, 28 December 2026: "plz keep track of story as this is most importance think of the game"). The coordinator keeps track of it: STATE.md, "Story", always says what is written, what is in the game and what is open. Whatever names or tells something of the world is checked against `Design/story/OWNER.md`.
 - Battle motion: recordings for the basics, own key poses in code for the rest (owner, 26 December 2026: "no limit" on motion). Still card art may be drafted with a picture model.
 - Style like Chaos Zero Nightmare's battle and card art, but our own designs. No copies of its characters. Heroes are adults, never sexualised.
 - Read the licence of every asset before adding it and note it in ASSETS.md.
