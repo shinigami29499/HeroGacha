@@ -10,8 +10,8 @@ Tabs: Skills, Actions, Defense, Poses. The heading for what happens to a hero wh
 | Lin | Ember Step | Block or evade a hit, then strike back with fire. |
 | Lin | Dragon Flame | Leap into the biggest group to knock down, stun and burn. |
 | Lin | Rising Flame | Each hit adds speed and damage. Some hits also burn. |
-| Lin | Attack 1 | Throw three punches at the nearest enemy. |
-| Lin | Attack 2 | Throw three kicks at the nearest enemy. |
+| Lin | Attack 1 | Throw two hooks, then a roundhouse kick. |
+| Lin | Attack 2 | Throw a jab, then a low kick and a side kick. |
 | Lin | Flying knee | Jump at the nearest enemy and strike with her knee. |
 | Lin | Dash | Rush low to the nearest enemy, then run back. |
 | Lin | Only block | Block a blow and do not strike back. |
@@ -62,5 +62,3 @@ Tabs: Skills, Actions, Defense, Poses. The heading for what happens to a hero wh
 | Everyone | Get up | Fall flat and get up at once. |
 | Everyone | Launch | Fly up into the air and come down. |
 | Everyone | Defeated | Lose all health and fall. |
-
-The hero boards in `Playground.cs` have Victory as their only pose: Idle and Defeated are on the Everyone board. If the list shows them for Lin and Celestia, the Fight lead has to add them there.
