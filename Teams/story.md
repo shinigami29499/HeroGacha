@@ -27,4 +27,5 @@ Reading notes: `Design/story/SOURCES.md`.
 - Looking only on the web: classic fiction, fantasy, ancient myths. Our own words, no copied text, no characters or settings of modern works or games.
 - Names and lore are proposals until the owner says yes. The main session shows them.
 - Story text holds only what the owner said (owner, 28 December 2026: "Removed added as detail I shall decide"). Ideas of ours go to `Design/story/IDEAS.md`, one line each, listed only when asked.
+- The story is to be beautiful (owner: "For story i want beatiful word"): images and a slow rhythm, easy words, no new facts, people or events.
 - Text that players or the owner read is full, flowing prose, never the clipped chat style (owner: "ur wrtien sound like shit").
