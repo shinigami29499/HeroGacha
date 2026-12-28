@@ -43,7 +43,19 @@ Shader "Game/Toon"
         CBUFFER_START(UnityPerMaterial)
         float4 _BaseMap_ST; half4 _Tint, _One, _Shade, _Accent, _Plain, _Rim, _Crack; half _Grade, _Dye, _Void, _Dense, _Eye, _Fighter, _Cutoff, _Line, _Face, _Cover, _Shine, _Painted; float _Front, _Gone; float4 _Stand;
         float4 _Key, _KeyTone, _Drop;         // set for every figure by Fighter: way to the light that is strongest where it stands, share of the sun there; its colour; how far and how dark it throws its shadow
+        float4 _Fist0, _Fist1;                 // set for Lin by Flames: fists that are alight; xyz the middle, w how far the fire reaches, 0: not burning
         CBUFFER_END
+
+        // The fist itself on fire (owner, 28 December 2026: "the fire cover the hand"): how far out of the fire a spot of the body lies, 0 the heart of a fist, 1 where it ends. The border licks upwards in drawn steps.
+        float Alight(float3 w)
+        {
+            float d = 9;
+            if (_Fist0.w > 0) d = distance(w, _Fist0.xyz) / _Fist0.w;
+            if (_Fist1.w > 0) d = min(d, distance(w, _Fist1.xyz) / _Fist1.w);
+            if (d > 1.6) return 9;
+            float t = floor(_Time.y * 10) / 10;
+            return d + (Noise(float2(w.x * 34 + w.z * 29, w.y * 26 - t * 7)) - .5) * .55;
+        }
 
         float4 Flat(float3 w)
         {
@@ -181,6 +193,16 @@ Shader "Game/Toon"
                 o = lerp(o, _Crack.rgb * (.5 + light), _Eye);
                 o *= lerp(1, lerp(half3(.60, .60, .74), half3(1.10, 1.08, 1.03), smoothstep(.05, 1.15, i.w.y)), _Fighter);          // light above, dark feet: head, chest and fists are read first, as in League of Legends
                 o = lerp(o, _Crack.rgb * 1.3, smoothstep(.09, .03, left));
+                if (_Fist0.w + _Fist1.w > 0)
+                {
+                    float d = Alight(i.w), soft = clamp(fwidth(d), .01, .08);
+                    // Flat steps like the drawn flames, the yellow heart in the middle of the fist; the drawn lines between the fingers stay.
+                    half3 fire = lerp(half3(1.25, .95, .45), half3(1.20, .66, .045), smoothstep(.22 - soft, .22 + soft, d));
+                    fire = lerp(fire, half3(1.0, .26, .010), smoothstep(.55 - soft, .55 + soft, d));
+                    fire = lerp(fire, half3(.76, .048, .006), smoothstep(.85 - soft, .85 + soft, d));
+                    fire = lerp(fire, half3(.22, .008, .003), line_ * .75);
+                    o = lerp(o, fire, smoothstep(1.06 + soft, 1.06 - soft, d) * (1 - _Face));
+                }
                 return half4(MixFog(o, i.fog), 1);
             }
             ENDHLSL
@@ -213,7 +235,9 @@ Shader "Game/Toon"
                 clip(_Line - .01); Left(i.w);
                 if (_Impact > .5) return 1;
                 half4 c = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
-                return half4(MixFog(Recolour(c.rgb) * _Tint.rgb * lerp(half3(.50, .36, .40), half3(.24, .25, .34), _Void), i.fog), 1);
+                half3 o = Recolour(c.rgb) * _Tint.rgb * lerp(half3(.50, .36, .40), half3(.24, .25, .34), _Void);
+                if (_Fist0.w + _Fist1.w > 0) o = lerp(o, half3(.55, .030, .006), step(Alight(i.w), 1.1) * (1 - _Face));
+                return half4(MixFog(o, i.fog), 1);
             }
             ENDHLSL
         }

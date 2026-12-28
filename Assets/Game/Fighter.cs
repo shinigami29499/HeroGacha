@@ -538,6 +538,10 @@ public partial class Fighter : MonoBehaviour
         own = new Material[made.Count]; made.Values.CopyTo(own, 0);
     }
 
+    static readonly int Fist0 = Shader.PropertyToID("_Fist0"), Fist1 = Shader.PropertyToID("_Fist1");
+    /// <summary>Fists that are alight themselves (Toon.shader): for each the middle of the fist and how far the fire reaches, metres; 0: not burning. Looks only.</summary>
+    public void Fists(Vector4 one, Vector4 other) { if (own != null) foreach (var m in own) { m.SetVector(Fist0, one); m.SetVector(Fist1, other); } }
+
     /// <summary>What a part of this body wears without the values of this moment: the shades are drawn with that, in the plain light.</summary>
     public Material[] PlainOf(Renderer part) { int i = first == null ? -1 : System.Array.IndexOf(skins, part); return i < 0 ? part.sharedMaterials : first[i]; }
 

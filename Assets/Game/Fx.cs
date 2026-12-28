@@ -341,11 +341,11 @@ public class Fx : MonoBehaviour
     /// <summary>A loose tongue that rolls itself up while it burns out.</summary>
     static void Curl(Vector3 at, float size) { float w = Random.Range(0, 6.28f); var d = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)); Blaze.Throw(at, Vector3.up * size + d * size * .35f, -d * size * .9f + Vector3.up * size * .1f, d * .3f + Vector3.up * .35f, size * .19f, Random.Range(.5f, .8f), false); }
 
-    /// <summary>Soft grey smoke that rises behind the fire; young puffs are still lit red from below.</summary>
+    /// <summary>Smoke that rises behind the fire: flat drawn puffs of dark see-through smoke (Pyre.cs; owner, 28 December 2026: "fire spell should have some form of smoke"). size: the width of one of the old round puffs, metres.</summary>
     public static void Puffs(Vector3 at, int count, float size)
     {
         if (!one) return;
-        for (int i = 0; i < count; i++) one.smoke.Emit(new ParticleSystem.EmitParams { position = at + Random.insideUnitSphere * size - FollowCam.Near * .35f, velocity = Vector3.up * Random.Range(.7f, 1.5f) + Random.insideUnitSphere * .35f, startSize = size * Random.Range(.9f, 1.7f), startLifetime = Random.Range(1.1f, 1.9f), startColor = Color.Lerp(new Color(.26f, .23f, .27f), new Color(.40f, .35f, .38f), Random.value), rotation3D = Random.insideUnitSphere * 180 }, 1);
+        for (int i = 0; i < count; i++) if (!Pyre.Smoke(at + Random.insideUnitSphere * size, Vector3.up * Random.Range(.6f, 1.2f) + Random.insideUnitSphere * .3f, size * Random.Range(1.7f, 2.7f), Random.Range(1.0f, 1.6f), .35f)) one.smoke.Emit(new ParticleSystem.EmitParams { position = at + Random.insideUnitSphere * size - FollowCam.Near * .35f, velocity = Vector3.up * Random.Range(.7f, 1.5f) + Random.insideUnitSphere * .35f, startSize = size * Random.Range(.9f, 1.7f), startLifetime = Random.Range(1.1f, 1.9f), startColor = Color.Lerp(new Color(.26f, .23f, .27f), new Color(.40f, .35f, .38f), Random.value), rotation3D = Random.insideUnitSphere * 180 }, 1);
     }
 
     /// <summary>A thin breath from hot ground: smoke, or steam in the rain.</summary>
@@ -802,7 +802,7 @@ public class Fx : MonoBehaviour
 
     IEnumerator Shine(Hero h, float seconds)
     {
-        var g = new Guard { who = h, left = seconds }; guards.Add(g); var look = new MaterialPropertyBlock(); bool loud = h == Hero.One || h.Guarding; float fit = h.DomeFit; float born = Time.time, age = 0, up = 0, apart = 0, turn = Random.Range(0, 360f), own = Random.Range(0, 50f), side = h.Right ? 1 : -1, next = 0; Vector3 stand = h.transform.position, at = h.Drawn; int circle = Marks.Lay();
+        var g = new Guard { who = h, left = seconds }; guards.Add(g); var look = new MaterialPropertyBlock(); bool loud = h == Hero.One || h.Guarding; float fit = h.DomeFit; float born = Time.time, age = 0, up = 0, apart = 0, turn = Random.Range(0, 360f), own = Random.Range(0, 50f), side = h.Right ? 1 : -1, next = 0, reek = .2f; Vector3 stand = h.transform.position, at = h.Drawn; int circle = Marks.Lay();
         Solid(flash, Flash, at + Vector3.up * 1.0f + FollowCam.Near * .9f, FollowCam.View, 1.5f, .20f, Color.red, .3f, whole: 1);
         while (apart < 1)
         {
@@ -817,6 +817,7 @@ public class Fx : MonoBehaviour
             Marks.Dome(circle, stand, BallMark * fit, up, apart, g.struck, g.met - at + stand); Ball(at, turn, own, up, apart, g.struck, g.met, look, true, g.worn, g.burst, fit);
             if (circle < 0) for (int i = 0; i < 2; i++) { const int n = 40; for (int k = 0; k < n; k++) { float w = turn * .02f + i * Mathf.PI + k / (n - 1f) * 3.4f; P(k, at + new Vector3(Mathf.Cos(w) * BallMark * fit, .05f, Mathf.Sin(w) * BallMark * fit)); } Blaze.Strip(n, .055f, 0, .7f, .9f, own + 50 + i, Mathf.Max(1 - up, apart)); }       // a burning ring on the floor, where the painted circle is missing
             if (loud && (next -= dt) < 0 && apart == 0) { next = .10f; Flakes(at + Vector3.up * .7f, Vector3.up * .5f, Color.red, 1, .7f); }
+            if (held && (reek -= dt) < 0) { reek = .34f; Pyre.Smoke(at + FollowCam.View * new Vector3(Random.Range(-.8f, .8f), 0, 0) * fit + Vector3.up * (1.5f * fit), Vector3.up * .45f, Random.Range(.38f, .52f) * fit, 1.1f, .2f); }
             yield return null;
         }
         guards.Remove(g); Marks.Leave(circle);
