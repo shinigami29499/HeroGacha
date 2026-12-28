@@ -18,10 +18,13 @@ public class SlashDraw : MonoBehaviour
     }
     void OnDestroy() { if (mesh) Destroy(mesh); if (skin) Destroy(skin); if (one == this) { one = null; Slashes.Clear(); } }
 
+    /// <summary>Lielle: her slash is the only large shape of a blow. The swirl of a heavy wind-up, the coloured copies of the body and flying tongues stay away from her (they covered half of her).</summary>
+    public static bool Owns(Fighter f) => f is Hero { Blank: false, job: Job.Assassin };
+
     /// <summary>A blow of this one is thrown. True: its trace is drawn here; false: it is not one of these.</summary>
     public static bool Takes(Fighter f, in Fighter.Strike s, float? roll, Vector3 from, Transform limb)
     {
-        if (f is not Hero { Blank: false, job: Job.Assassin } || !Ready()) return false;
+        if (!Owns(f) || !Ready()) return false;
         Slashes.Blow(Slashes.Look.Water, f, from, limb.position, limb.parent ? limb.parent.position : from, roll, s.heavy, 1); return true;
     }
 

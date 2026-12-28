@@ -36,8 +36,20 @@ public class Domefire : MonoBehaviour
         for (int i = 0; i < many; i++)
         {
             float odd = Mathf.Repeat(i * .618f + own, 1), other = Mathf.Repeat(i * .755f + own * 1.7f, 1), w = (i + .6f * (odd - .5f)) * Mathf.PI * 2 / many, lift = .05f + 1.05f * odd; var way = new Vector3(Mathf.Cos(w) * Mathf.Cos(lift), Mathf.Sin(lift), Mathf.Sin(w) * Mathf.Cos(lift));
+            if (Vector3.Dot(way, FollowCam.Near) > .85f) continue;          // straight at the eye: it would lie over her face
             float far = round * (.55f + .45f * other), half = round * (.15f + .08f * other) * less, length = half * 2 * (1.25f + .9f * (1 - go)); var head = mid + way * (round * .95f + far * go) + Vector3.up * (.10f * round * u);
             Pyre.Lick(head, head - way * length, half, own + i * 5.7f, 0, there, 1.5f);
+        }
+    }
+
+    /// <summary>The blow of the breaking dome: low round flames run out over the ground from its foot as far as the rule reaches, none beyond, and go out there. from, to: metres; size: of her dome against the first build; u: 0 .. 1.</summary>
+    public static void Blast(Vector3 mid, float from, float to, float size, float u, float own)
+    {
+        if (u >= 1) return; const int many = 13; float go = 1 - (1 - u) * (1 - u) * (1 - u), there = Mathf.Min(1, u * 8) * (1 - Mathf.SmoothStep(0, 1, (u - .5f) / .5f));
+        for (int i = 0; i < many; i++)
+        {
+            float odd = Mathf.Repeat(i * .618f + own, 1), w = (i + .5f * (odd - .5f)) * Mathf.PI * 2 / many, half = (.085f + .04f * odd) * size * (1 - .35f * u); var way = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w));
+            var head = mid + way * Mathf.Lerp(from, to - half * .5f, go) + Vector3.up * (half * .7f); Pyre.Lick(head, head - way * (half * (2.4f + 2.2f * (1 - u))) + Vector3.up * (.35f * half), half, own + i * 3.3f, 0, there, 1.4f);
         }
     }
 

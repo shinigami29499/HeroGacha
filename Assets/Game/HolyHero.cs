@@ -13,11 +13,11 @@ public partial class Hero
     /// <summary>The barrier of Return to Light: how much damage it still takes, how much it took when it was new, the seconds it still stands, and the part that is left (0..1).</summary>
     public float LightBarrier => Alive && veiled > 0 ? veil : 0; public float LightBarrierFull => Celeste.LightBarrier * maxHealth; public float LightBarrierLeft => LightBarrier > 0 ? veiled : 0; public float LightShare => LightBarrier / LightBarrierFull;
     /// <summary>For the checks: how often each of her skills was used, and what it did.</summary>
-    public static int Bolts, Thirds, Havens, Vows, Returns, Graces;
+    public static int Bolts, BoltsMet, BoltsSpent, BoltsTurned, Thirds, Havens, Vows, Returns, Graces;
     /// <summary>For the screen: seconds until the vow holds again at line 1 or 2.</summary>
     public float VowWait(int line) => Healer ? Rules.Wait(line, Time.time) : 0;
 
-    static readonly Color Gold = new(1, .78f, .36f); protected override Color Tone => Healer ? Gold : base.Tone;
+    static readonly Color Gold = new(1, .78f, .36f), Water = new(.24f, .56f, .95f); protected override Color Tone => Healer ? Gold : Assassin ? Water : base.Tone;
     // The arm that lifts the lantern for Sanctuary. Only a gesture: the petals stand already.
     static readonly Strike Lift = new() { name = "hit1", pose = "sanctuary", windup = .20f, hold = .16f, recover = .22f, stay = true, art = Art.Call };
 
@@ -98,7 +98,8 @@ public partial class Hero
     void Shine(Fighter foe)
     {
         Bolts++; var s = Missile(1); s.kind = Texts.Kind.Holy; Counts();
-        float flies = Holy.Shoot(Holy.Lantern(this), foe, f => { if (this && f && f.Alive) f.Hurt(this, s, f.Drawn + Vector3.up * .72f); }); if (foe is Ranked aim) aim.Aimed(flies, transform.position - aim.transform.position);
+        float flies = Holy.Shoot(Holy.Lantern(this), foe, f => { if (!this || !f || !f.Alive) { BoltsSpent++; return; } BoltsMet++; float was = f.Health; f.Hurt(this, s, f.Drawn + Vector3.up * .72f); if (f.Alive && f.Health >= was) BoltsTurned++; });          // BoltsSpent: the enemy fell while it flew; BoltsTurned: he blocked, stepped aside or could not be hurt
+        if (foe is Ranked aim) aim.Aimed(flies, transform.position - aim.transform.position);
     }
     /// <summary>To be called with every plain attack that strikes or shoots, from afar or by hand.</summary>
     void Counts() { if (Healer && !Plain) Rules.Attack(); }
