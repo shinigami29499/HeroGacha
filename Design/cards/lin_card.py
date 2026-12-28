@@ -145,15 +145,30 @@ def scales():
         G.setdefault('measured', {})[n] = (max(np.hypot(*(c.tip(rest + a * SHAPE[n](u, c.u)) - home)) for u in us) * PART, np.degrees(a * max(np.abs(SHAPE[n](u, c.u)).max() for u in us)))
 
 
+THROW = {'braid': -38., 'lock-left': 9., 'lock-right': 11., 'tassel-near': 26., 'tassel-far': -18.}          # card pixels the blast throws each tip; sign: which way
+
+
+def blown(n, q):
+    """Which places of a chain the blast moves, and how much each."""
+    return step(.05, .6, q) * (1 + .5 * q) if n == 'braid' else step(0, .4, q)
+
+
+def throws():
+    """The bend that throws each tip THROW pixels from rest."""
+    G['throw'] = {}
+    for n, far in THROW.items():
+        c = G['chain'][n]; rest = G['rest'][n]; home = c.tip(rest); sign = np.sign(far)
+        one = np.hypot(*(c.tip(rest + sign * .05 * blown(n, c.u)) - home)) * PART
+        G['throw'][n] = sign * .05 * abs(far) / one
+
+
 def thrown(f, n, q):
     """The blast of the release throws what hangs loose: a push out and a swing that dies away. In bend angle."""
-    t = (f - 26) / 30
-    if t <= 0 or f >= kit.ENTRANCE: return 0.
-    env = float(step(0, .22, t) * (1 - step(.55, 2.0, t)))
-    lag = q * 2.4
-    osc = np.cos(TAU * 1.05 * np.maximum(t - .22, 0) - lag * .8) * .75 + .25
-    far = {'braid': -2.7, 'lock-left': 2.2, 'lock-right': 2.4, 'tassel-near': 2.6, 'tassel-far': -2.4, 'arm-near': 0, 'arm-far': 0}[n]
-    return far * G['amp'][n] * env * osc * (step(.05, .6, q) * (1 + .5 * q) if n == 'braid' else step(0, .4, q))
+    t = (f - 25) / 36
+    if t <= 0 or f >= kit.ENTRANCE or n not in THROW: return 0.
+    env = float(step(0, .2, t) * (1 - step(.45, 1.6, t)))
+    osc = np.cos(TAU * 1.15 * np.maximum(t - .2, 0) - q * 1.4 * float(step(.2, .6, t))) * .8 + .2          # the tip lags behind
+    return G['throw'][n] * env * osc * blown(n, q)
 
 
 # ---------------------------------------------------------------- the face: eyelids
@@ -466,7 +481,7 @@ def prepare():
     spec = {'braid': (60, 140, 9.), 'arm-near': (26, 70, 26.), 'arm-far': (26, 66, 26.), 'lock-left': (14, 40, 9.), 'lock-right': (14, 40, 9.), 'tassel-near': (12, 34, 9.), 'tassel-far': (10, 30, 9.)}
     G['chain'] = {n: Chain(n, *spec[n]) for n in spec}
     for n in ('braid', 'lock-left', 'lock-right'): G['chain'][n].shadow()
-    G['rest'] = rest_bends(); scales()
+    G['rest'] = rest_bends(); scales(); throws()
     G['strip'] = kit.layer('lin', 'dragon-straight')
     sh_, sw_ = G['strip'].shape[:2]; G['cols'] = np.linspace(0, sw_ - 1, 128); G['rows'] = np.linspace(0, sh_ - 1, 22)
     a = G['strip'][..., 3]; cx, ry = G['cols'].astype(int), G['rows'].astype(int)
