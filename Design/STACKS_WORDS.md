@@ -35,12 +35,12 @@ These four take the place of `weaken`, `rend`, `more` and `less`.
 
 ```
 E("atkup", "Attack up", "power", Number, "Deal [n:@stackworth%] more damage with hits for each attack stack."),
-E("atkdown", "Attack down", "power", Event, "Deal [n:@stackworth%] less damage with hits for each attack stack."),
+E("atkdown", "Attack down", "snapped", Event, "Deal [n:@stackworth%] less damage with hits for each attack stack."),
 E("defup", "Defense up", "guard", Event, "Take [n:@stackworth%] less damage from hits for each defense stack."),
-E("defdown", "Defense down", "guard", Event, "Take [n:@stackworth%] more damage from hits for each defense stack."),
+E("defdown", "Defense down", "cracked", Event, "Take [n:@stackworth%] more damage from hits for each defense stack."),
 ```
 
-The signs are the Interface lead's choice. Changed with them:
+The signs are the Interface lead's (`d3e89ccf` on `claude/interface-look`): a whole sword and a broken one, a whole shield and a broken one. Changed with them:
 
 - `cleanse`: "Remove [burn:burn], [bleed:bleed], [stun:stun], [silence:silence], [atkdown:attack down] and [defdown:defense down]."
 - `interrupt`: "Stop a [crush:crushing blow]. The enemy gets [stun:stun] and [defdown:defense down]."
