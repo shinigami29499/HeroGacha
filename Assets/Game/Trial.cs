@@ -37,6 +37,9 @@ public static class Trial
     /// <summary>Only for checks: a rule of a chapter, so that it can be tuned.</summary>
     public static Rule Of(int chapter) => Chapters[chapter];
 
+    /// <summary>Only for films (FilmCheck): the rules of this chapter without a story fight, so nothing is won, paid or saved; -1: as usual.</summary>
+    public static int Filmed = -1;
+
     public static Rule Now { get; private set; } = Endless;
     /// <summary>Lights the Lantern Eater has swallowed in this fight; enemies who have reached the light behind the heroes in this round.</summary>
     public static int Swallowed; public static int Through;
@@ -48,5 +51,5 @@ public static class Trial
     internal static void Show() { if (Now.through > 0) Lanterns.Keep(Light, Now.through - Through, Now.through); else if (Now.eater) Lanterns.Keep(Light, Foe.SwallowMost - Mathf.Min(Swallowed, Foe.SwallowMost), Foe.SwallowMost); }
 
     /// <summary>A field is built.</summary>
-    internal static void Begin() { Now = Playground.On ? Quiet : StoryRun.On ? Chapters[StoryRun.Chapter] : Endless; Swallowed = Through = 0; Foe.Fresh_(); }
+    internal static void Begin() { Now = Playground.On ? Quiet : StoryRun.On ? Chapters[StoryRun.Chapter] : Filmed >= 0 ? Chapters[Filmed] : Endless; Swallowed = Through = 0; Foe.Fresh_(); }
 }
