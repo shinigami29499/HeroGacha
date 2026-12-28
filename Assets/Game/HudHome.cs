@@ -15,7 +15,7 @@ public partial class Hud
     /// Back from a playground that was entered from the home screen, the home screen is there again.</summary>
     void Greet()
     {
-        if (Playground.On || FindAnyObjectByType<Autopilot>()) return; if (!greeted) { greeted = true; Open("title"); } else if (toHome) { toHome = false; Open("home"); }
+        if (Playground.On || FindAnyObjectByType<Autopilot>()) return; if (!greeted) { greeted = true; Open("title"); } else if (toHome) { toHome = false; Open("home"); SkillAgain(); }
     }
 
     /// <summary>The back key on the title and on the home screen: out of the app, which stays as it is in the background.</summary>
@@ -120,7 +120,7 @@ public partial class Hud
         var draw = Way(2, "cards", true, Said("recruit"), "", "homerecruit", () => Go("recruit")); if (ticket) Waits_(draw, t - 20, -10);
         Way(3, "bag", true, Said("items"), "", "homeitems", () => Go("items"));
         var shop = Way(4, "shop", true, Said("shop"), "", "homeshop", () => Go("shop")); if (gift) Waits_(shop, t - 20, -10);
-        Way(5, "fist", false, "Playground", "Try a hero", "homeplayground", () => { toHome = true; Try(Playground.Who); });
+        Way(5, "fist", false, "Playground", "Try a hero", "homeplayground", () => { toHome = true; skillBack = null; Try(Playground.Who); });
 
         Orange(block, bw - MainW, 820 - MainH, true, "homeplay", "Story", () => Open("chapters"), "book", true);
         if (picking) Picking(r);
