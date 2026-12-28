@@ -131,3 +131,29 @@ Nothing about these texts.
 
 - The Duel entry says "after a short while": the 4 s is a private constant (`Ranked.Together`, fight lead). Make it public to name it.
 - The classes that are not in the game as heroes (knight, assassin, mage, ranger, supporter) still have their draft skill texts; nobody reads them.
+
+## The read-through as a new player (28 December 2026, night; the lead now runs on Opus 5.6)
+
+Order of the coordinator: Lielle's texts, every word in the order a player meets it, hints for the first minutes.
+
+- **Lielle:** names, skill texts, glossary words, help and playground lines in `Design/LIELLE_TEXTS.md`. The story lead checks the names, the fight lead builds from it.
+- **Hints and screen words:** `Design/HINTS.md`, words in `screens.txt`. The interface lead places them.
+- **Changed in the game files:** `help.txt` (Round and Giant fit the story fights, a round skill medal that no longer exists, levels, flying knee, "m/sec" as on the hero page), `Celeste.cs` (Third Light: "heal the ally with the lowest health by ...%"), `Glossary.cs` (facts `giantevery`, `roundcoins`, `gain`), `Design/WORDS.md`.
+- The code compiles with `Tools/compile.sh`. Not seen in Unity: the card "Round" of the help is the fullest one and has to be looked at.
+
+### Where text and code did not match
+
+| What a player reads | What the game does | Whose |
+|---|---|---|
+| "Endless fight" and "Best" in the first story fight; five dots with a giant at the end | A story fight has 3 or 5 rounds; the endless fight has no way in from the home screen | Interface |
+| Hero page, Movement speed: Lin 5.6, Celestia 5.0 m/sec | Lin runs 5 and in combat 3.6; Celestia walks 2.2 and in combat 1.7 (`Kit.pace` is only a fallback) | Fight, Interface |
+| Skill texts: the damage of level 1 at every level | A level adds 3% to skill damage too (`Hero.Boost`), so at level 30 a skill does 87% more than its text says | Fight |
+| Records shows the whole story of the world at once | It is the same text as chapters 1 to 5, which open one by one | Coordinator |
+| "Recruit: get a hero" | A new player already owns both heroes that can be drawn, so every draw gives shards | Coordinator |
+| Shards are counted and shown | Nothing uses them; the texts name no use | Coordinator |
+
+### Patch note lines for the same version
+
+- Screens: "Help: the page about rounds now fits the story fights."
+- Screens: "Records is now called The world." (only once the button says so)
+- Screens: "Short hints now help new players through their first fights." (only once they are in)
