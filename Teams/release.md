@@ -167,3 +167,7 @@ python Tools/release.py --check
 ## Next
 
 1. 1.3, as soon as a run of the joined state passes. `link.txt` is in place, so 1.3 gets the address. Phones with 1.2 install 1.3 once by hand from the Drive: say so in the patch notes.
+
+## Wish passed on (28 December)
+
+The owner wrote it in this chat; handed to the main session, with the words unchanged, for STATE.md and a lead: block stance for melee classes that can block, and a front block angle (knight 180, warrior 150).
