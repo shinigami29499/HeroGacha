@@ -29,8 +29,9 @@ public class HealerBody
     public float Grasp { get { if (!staff || !put) return 0; return Off_(holds); } }
     public float Gap => staff && put && both_ > .99f ? Off_(1 - holds) : 0;
     public float Tipped => staff ? Vector3.Angle(Way, Vector3.up) : 0; public float Lies => lies;
-    /// <summary>Only while a check looks: the worst of both since it was set to 0.</summary>
-    public static float Worst; public static bool Watched;
+    /// <summary>Only while a check looks: the worst of the hand that carries it and of the second one since Watch, how many pictures there were with the second one on it, how many of them over 2 cm, and when the worst was.</summary>
+    public static float Worst, Second, When; public static int Pictures, Loose; public static bool Watched;
+    public static void Watch() { Worst = Second = When = 0; Pictures = Loose = 0; Watched = true; }
     float both_; Vector3 Way => staff.rotation * Quaternion.Inverse(staffRest) * Vector3.forward;
     float Off_(int i) { var d = Palm(i) - staff.position; return (d - Way * Vector3.Dot(d, Way)).magnitude; }
     /// <summary>After everything else that moves the body in a picture: the staff is where her hand is now.</summary>
@@ -38,7 +39,16 @@ public class HealerBody
     {
         if (!staff || !put) return; var hold = hand[holds];
         staff.SetPositionAndRotation(Vector3.Lerp(hold.TransformPoint(inHand), onFloor, lies), Quaternion.Slerp(hold.rotation * turnHand, turnFloor, lies));
-        if (Watched && lies < .01f) Worst = Mathf.Max(Worst, Grasp, Gap);
+        // The limits of her joints may have drawn the second hand off the shaft: it goes back, by its arm alone.
+        float bring = Mathf.SmoothStep(0, 1, (both_ - .7f) / .3f) * (1 - lies); int other = 1 - holds;
+        for (int k = 0; k < 3 && bring > 0; k++)
+        {
+            var way = Way; var miss = Palm(other) - staff.position; miss -= way * Vector3.Dot(miss, way); if (miss.magnitude < .003f) break;
+            var turned = hand[other].rotation; Reach(other, hand[other].position - miss * bring); hand[other].rotation = turned;
+        }
+        if (!Watched || lies >= .01f) return;
+        Worst = Mathf.Max(Worst, Grasp); if (both_ <= .99f) return;
+        float g = Gap; Pictures++; if (g > .02f) Loose++; if (g > Second) { Second = g; When = Time.time; }
     }
 
     public HealerBody(Animator body, Poser poser)
