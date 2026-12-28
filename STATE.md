@@ -78,6 +78,8 @@ Celestia's card: versions A, B, C shown (Nano Banana 2.1); waiting for the owner
 
 **Story, hero lines** (story lead, `662c2a0d` on `claude/story-lead-2-d89135`, `Design/story/WORLD.md`, not merged): Lin "Watch your step. Small things live here too." Celestia "Look up with me. Tomorrow will be kinder, I know it." Lielle, for later, "Of course you can trust me. Why would I ever lie to you?"
 
+**Lielle's sheet shown** (`Design/cards/waiting/lielle-sheet.jpg`, design branch). Open with the owner: her eye colour and whether the eyes open in a fight; scabbard or not; the invented parts (white stockings, white ankle boots with blue heels, blue back lacing and bow, hair to the knee). Model code started; where sheet and card differ, the card wins.
+
 ## The whole UI (owner, 28 December)
 
 "i want interface lead to go learn how to make good ui and actually make a good UI . now we start design whole thing . take chaos for example. add all ui like that, except game mode current have story mode? got it. go go amazed me". Read as: every screen such a game has, our own look and art, **Story the only game mode** (it does not exist yet). The interface lead studies first, then sends the screen map and home screen; missing game rules come back as a list, never guessed.
