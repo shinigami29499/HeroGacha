@@ -75,3 +75,33 @@ def mantle(off, long_, colour, cols, nrows):
     rim = [b for b in range(N)] + [a * N + N - 1 for a in range(1, R)] + [(R - 1) * N + b for b in range(N - 2, -1, -1)] + [a * N for a in range(R - 2, 0, -1)]; f += [(rim[i], rim[(i + 1) % len(rim)], o + rim[(i + 1) % len(rim)], o + rim[i]) for i in range(len(rim))]
     it = iter([on_mane(p, u) for p, u in zip(v_, list(us) * R * 2)]); w = lambda p: next(it); w.region = None; first = len(V); add(v_, f, colour, w, "HAIR"); TONE.update({first + i: .34 if i < o else .1 for i in range(2 * o)})
 full = lambda u: min(1, .06 + 3.0 * u) * (1 - max(0, (u - .56) / .44) ** 1.6)
+def hang(name, us, rows):
+    """Weights for a surface that hangs on the chains Cloth_name_chain_row (they stand at us): the two nearest chains, the two nearest pieces."""
+    def f(u, v):
+        c = min(len(us) - 2, max(0, int(np.searchsorted(us, u)) - 1)); x = min(1, max(0, (u - us[c]) / (us[c + 1] - us[c]))); w = {}; t = max(0, v) * rows - .5; i = max(0, min(rows - 1, math.floor(t))); y = min(1, max(0, t - i)); n = min(i + 1, rows - 1)
+        for a, p in ((c, 1 - x), (c + 1, x)):
+            for r, q in ((i, 1 - y), (n, y)): w[f"Cloth_{name}_{a}_{r}"] = w.get(f"Cloth_{name}_{a}_{r}", 0) + p * q
+        return w
+    return f
+def cloth(point, vs, cols, thick, tie, out, inner, shape, trim, trim_colour, middle, light=None, uv_out=None, uv_in=None):
+    """A cut of cloth with a lining and a flat border of one width at both sides and at the hem. point(u, v); tie(u, v, p): weights; out: colour, or a function of u and v; light(u, v): painted light outside; uv_out, uv_in: place of a corner in a painted field (written into SPOT)."""
+    colour = out if callable(out) else lambda u, v: out; fine = np.linspace(0, 1, 121); rows = [v for v in vs if v < .955]; a, b = point(.5, 1), point(.5, .97); rows += [1 - .03 * trim / (a - b).length, 1]; g, uv = [], []
+    for v in rows:
+        q = np.array([tuple(point(u, v)) for u in fine]); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]; us = np.interp([0, *np.linspace(trim, L[-1] - trim, cols), L[-1]], L, fine); uv.append(list(us)); g.append([tuple(point(u, v)) for u in us])
+    g = np.array(g); R, N = g.shape[:2]; n = np.cross(np.gradient(g, axis=1), np.gradient(g, axis=0)); n /= np.linalg.norm(n, axis=2, keepdims=True) + 1e-9; n = -n if ((g - np.array(tuple(middle))) * n).sum() < 0 else n
+    v_ = list(g.reshape(-1, 3)) + list((g - n * thick).reshape(-1, 3)); o = R * N; f, c = [], []
+    for a in range(R - 1):
+        for b in range(N - 1):
+            q = (a * N + b, a * N + b + 1, (a + 1) * N + b + 1, (a + 1) * N + b); f += [q, tuple(o + i for i in reversed(q))]; edge = a == R - 2 or b in (0, N - 2); c += [trim_colour if edge else colour((uv[a][b] + uv[a][b + 1]) / 2, (rows[a] + rows[a + 1]) / 2), inner]
+    rim = [b for b in range(N)] + [a * N + N - 1 for a in range(1, R)] + [(R - 1) * N + b for b in range(N - 2, -1, -1)] + [a * N for a in range(R - 2, 0, -1)]; f += [(rim[i], rim[(i + 1) % len(rim)], o + rim[(i + 1) % len(rim)], o + rim[i]) for i in range(len(rim))]; c += [trim_colour] * len(rim)
+    flat = [(u, v) for us, v in zip(uv, rows) for u in us]; ways = iter([tie(u, v, U(p)) for (u, v), p in zip(flat + flat, v_)]); w = lambda p: next(ways); w.region = shape; k, first = len(C), len(V); add(v_, f, "black", w); C[k:] = c
+    for i, (u, v) in enumerate(flat):
+        if light: TONE[first + i] = max(0, min(1, light(u, v)))
+        TONE[first + o + i] = .40
+        if uv_out: SPOT[first + i] = uv_out(u, v)
+        if uv_in: SPOT[first + o + i] = uv_in(u, v)
+def spark(c, out, r, thick, colour, weight, n=8, turn_=0, inner=.42):
+    """A small cut star with n points."""
+    global WHOLE
+    c, out = U(c), U(out).normalized(); a = out.cross(U((0, 0, 1))).normalized(); b = a.cross(out).normalized(); m = 2 * n; at = lambda i: c + (a * math.sin(turn_ + math.tau * i / m) + b * math.cos(turn_ + math.tau * i / m)) * (r * (1 if i % 2 == 0 else inner) * (1 if i % 4 == 0 else .82 if i % 2 == 0 else 1))
+    old, WHOLE = WHOLE, True; add([at(i) for i in range(m)] + [c + out * thick, c - out * thick], [(i, (i + 1) % m, m) for i in range(m)] + [((i + 1) % m, i, m + 1) for i in range(m)], colour, weight, smooth=False); WHOLE = old
