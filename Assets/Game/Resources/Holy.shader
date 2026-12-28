@@ -151,11 +151,21 @@ Shader "Game/Holy"
                 float m = smoothstep(1.0, .30, r + (n - .5) * .60 * (.3 + x)) * smoothstep(.02, .26, x); return Paint(Grace(saturate(.30 + .74 * m)), m * i.b.z * (1 - i.b.x) * .72);
             }
 
+            // A full, round band of light, made like the body of Lin's dragon: solid, two clear tones that lie softly side by side, a round head, broad slow waves along its sides, light that streams towards the head. a.x: how far behind the head, in half widths; b.y: 1 a column without a drawn edge.
+            half4 Stream(V i)
+            {
+                float back = i.a.x, y = i.a.y * 1.5, t = _Time.y, s = i.what.y, sway = Noise(float2(back * .34 + t * 1.5, s + (y < 0 ? 0 : 17))) - .5;
+                float r = length(float2(y * (1 - .34 * sway), max(0, 1.5 - back))), f = 1 - r, flow = Noise(float2(y * 1.9 + s, back * .20 + t * 1.7)) * .65 + Noise(float2(y * 4.2 - s, back * .38 + t * 2.5)) * .35;
+                float body = smoothstep(0, max(fwidth(f) * 1.5, lerp(.10, .30, i.b.y)), f), h = saturate(.34 + .80 * smoothstep(0, .75, f) + .16 * y + (flow - .5) * .55);
+                half3 c = Grace(Steps(h, .45)); half ink = Drawn(f, i.high, i.b.y) * .7 * (1 - i.b.y); c = lerp(c, InkHoly, ink);
+                float glow = exp(-max(r - 1, 0) * 5.5) * smoothstep(1.5, 1.05, r) * .42; return Paint(lerp(Grace(.50), c, body), max(body, glow) * i.b.z);
+            }
+
             half4 frag(V i) : SV_Target
             {
                 float k = i.what.x; 
                 if (k < .5) return Ribbon(i); if (k < 1.5) return Petal(i); if (k < 2.5) return Circle(i); if (k < 3.5) return Wave(i); if (k < 4.5) return Sign(i);
-                if (k < 5.5) return Halo(i); if (k < 6.5) return Haze(i); if (k < 7.5) return Beam(i); if (k < 8.5) return Feather(i); return Aura(i);
+                if (k < 5.5) return Halo(i); if (k < 6.5) return Haze(i); if (k < 7.5) return Beam(i); if (k < 8.5) return Feather(i); if (k < 9.5) return Aura(i); return Stream(i);
             }
             ENDHLSL
         }

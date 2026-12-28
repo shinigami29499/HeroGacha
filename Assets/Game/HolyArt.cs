@@ -7,7 +7,7 @@ public static partial class HolyArt
 {
     /// <summary>One point. a: x along, y across, z kind, w own number; b: x burnt away, y light on it, z strength, w extra (see Holy.shader).</summary>
     public struct Point { public Vector3 at; public Vector4 a, b; }
-    enum Kind { Ribbon, Petal, Circle, Wave, Sign, Halo, Haze, Beam, Feather, Aura }
+    enum Kind { Ribbon, Petal, Circle, Wave, Sign, Halo, Haze, Beam, Feather, Aura, Stream }
 
     public const int Room = 12000, Corners = 48000;
     public static readonly Point[] Points = new Point[Room]; public static readonly ushort[] Order = new ushort[Corners];          // Order: what lies on the floor first, so it is drawn under everything else
@@ -170,9 +170,45 @@ public static partial class HolyArt
     /// <summary>Every heal of hers that shows on somebody: a holy beam that comes down vertically onto the body, with a bright heart, and a soft pool of light where it meets the floor. No flower (owner, 27 December 2026). great: the one of Return to Light, broader. t: seconds.</summary>
     public static void Heal(Vector3 at, float own, float t, bool great)
     {
-        float on = S(0, .16f, t), gone = S(HealHolds, HealTime, t), broad = great ? .64f : .46f, met = S(HealLands - .10f, HealLands + .12f, t); if (gone >= 1) return;
-        Pillar(at, broad, own, t / HealLands, gone, (great ? .92f : .84f) * on); Pillar(at, broad * .34f, own + 5, t / HealLands, gone, .80f * on);          // the veil, and its heart
-        Card(Kind.Haze, at + Vector3.up * .03f, Right * (broad * 1.7f), Vector3.forward * (broad * 1.45f), own + 3, 0, .78f, .58f * met * (1 - gone), 0, true); Haze(at + Vector3.up * .75f, broad * 1.5f, own + 8, .72f, .26f * met * (1 - gone));
+        if (t >= HealTime) return; float thick = great ? .31f : .23f, met = S(HealLands - .10f, HealLands + .14f, t), gone = S(HealTime - .42f, HealTime, t);
+        // the column: its round head falls, it stands on the floor behind the body and swells once, then its tail comes down as well and all of it goes into the one who is healed
+        float fall = Mathf.Clamp01(t / HealLands), head = 8.2f * (1 - fall * (.35f + .65f * fall)), drain = Mathf.Clamp01((t - HealHolds) / (HealTime - .10f - HealHolds)), tail = Mathf.Lerp(9.4f, .5f, drain * drain * (3 - 2 * drain)); const int n = 20;
+        if (tail > head + .3f)
+        {
+            float swell = 1 + .20f * S(HealLands - .06f, HealLands + .10f, t) * S(HealHolds + .1f, HealLands + .10f, t); var mid = at + Vector3.forward * .26f;
+            for (int i = 0; i < n; i++) { float s = i / (n - 1f), h = Mathf.Lerp(tail, head, 1 - (1 - s) * (1 - s)); line[i] = mid + Vector3.up * (h + .02f) + Right * (.05f * Mathf.Sin(h * 1.3f + t * 5 + own) * S(0, 1.5f, h)); wide[i] = thick * swell * S(0, .55f + .35f * drain, s + .08f) * (1 + .16f * Mathf.Exp(-h * 2.2f)); }
+            Stream(n, own, 1, .97f, h => S(8.6f, 3.2f, h));
+        }
+        // two broad ribbons wind down around the body, lie once around its feet and run out
+        for (int k = 0; k < 2; k++) Coil(at, own + k * 7.3f, k * Mathf.PI + own, great ? .52f : .42f, thick * (k == 0 ? .40f : .31f), t - .05f - .07f * k);
+        Card(Kind.Haze, at + Vector3.up * .03f, Right * (thick * 2.5f), Vector3.forward * (thick * 2.1f), own + 3, 0, .80f, .62f * met * (1 - gone), 0, true); Haze(at + Vector3.up * .80f, thick * 2.6f, own + 8, .78f, .24f * met * (1 - gone));
+    }
+
+    /// <summary>A band of light on its way down around a body, like the body of Lin's dragon: a round head, a long thin tail. t: seconds since it set out.</summary>
+    static void Coil(Vector3 at, float own, float turn, float far, float thick, float t)
+    {
+        const int n = 26; const float down = 3.6f, around = 1.7f, all = down + around, length = 2.9f;          // metres of its way that come down, and that lie around the feet
+        float head = Mathf.Min(all, all * Out(t / .95f) * 1.04f), tail = Mathf.Max(0, all * S(.22f, 1.12f, t) - .2f); tail = Mathf.Max(tail, head - length); if (t <= 0 || head - tail < .12f) return;
+        for (int i = 0; i < n; i++)
+        {
+            float s = i / (n - 1f), q = Mathf.Lerp(tail, head, s), low = Mathf.Clamp01((q - down) / around), high = down - q; high = high > .5f ? high : .5f * Mathf.Exp((high - .5f) * 2);          // it lands in a soft bow
+            float a = turn + q * (1.75f + .5f * low), r = far * (1 - .45f * low) * (1 - .30f * S(2, 3.6f, high)); line[i] = at + Side(a) * r + Vector3.up * (.06f + high); wide[i] = thick * S(0, .60f, s) * S(all + .05f, all - 1.1f, tail) * S(0, .16f, t);
+        }
+        Stream(n, own, 0, .96f, null);
+    }
+
+    /// <summary>A round, full band along the line, turned to us: its last point is the round head, the width runs out at its first one. soft: 1 a column without a drawn edge.</summary>
+    static void Stream(int n, float own, float soft, float strong, System.Func<float, float> fade)
+    {
+        const float More = 1.5f; if (!Fits(n * 3)) return; int first = points; float all = 0, done = 0, w = Mathf.Max(.02f, wide[n - 1]); var side = Vector3.zero;          // More: room for the glow beside it, as in the shader
+        for (int i = 1; i < n; i++) all += (line[i] - line[i - 1]).magnitude; var on = (line[n - 1] - line[n - 2]).normalized * (w * .5f);
+        for (int i = 0; i < n; i++)
+        {
+            if (i > 0) done += (line[i] - line[i - 1]).magnitude; var go = line[i < n - 1 ? i + 1 : i] - line[i > 0 ? i - 1 : 0]; var s = Vector3.Cross(go, Near); if (s.sqrMagnitude > 1e-9f) { s = s.normalized; if (i > 0 && Vector3.Dot(s, side) < 0) s = -s; side = s; }
+            float end = (all - done) / w + .5f; var p = line[i] + (i == n - 1 ? on : Vector3.zero); if (i == n - 1) end = 0; float shown = strong * (fade == null ? 1 : fade(line[i].y));
+            for (int k = -1; k < 2; k++) Put(p + side * (wide[i] * More * k), end, k, Kind.Stream, own, 0, soft, shown, 0);
+            if (i > 0) { int q = first + i * 3; Four(q - 3, q - 2, q, q + 1); Four(q - 2, q - 1, q + 1, q + 2); }
+        }
     }
 
     // ---------------------------------------------------------------- Sanctuary
