@@ -12,3 +12,4 @@
 
 ## Steps
 
+- 28 Dec: shoulder change of `be390cd` (`claude/lin-posture`) taken into `Tools/red_parts.py` (WIP, not built); review script `D:\AnimeArt\HeroGacha\work\lin-shoulders\scripts\review.py`, old scripts beside it in `scripts\before`. Next: wait for the lock, build.
