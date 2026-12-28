@@ -40,6 +40,18 @@ The owner wants no questions (CLAUDE.md, "Free hand"). All numbers are starting 
 9. **Which is life and which is death:** Dark, who protects, is life; Light, pure to look at and cunning, is death. It fits the buffs and turns the usual picture round. The story lead may turn it back if the owner says so.
 10. **Element strip and face card:** half white, half black; both faces in one card, the fallen one grey.
 
+## Spirit weapons
+
+Owner, 29 December 2026: "their spirit weapon is a magical bow for white. a magical sword and magic shield for black".
+
+The rest is filled in by the coordinator, open to the owner's change:
+
+- They carry the same weapons together and alone. The weapons are made of magic and appear when a fight begins; outside a fight their hands are free.
+- **Nyve's bow:** clear water light, a slim curve with a thin bright string; arrows of light, no quiver. Every plain attack is an arrow. The marks of her skill are arrows that stay in the enemy and break after 2 s.
+- **Evyn's sword and shield:** black smoke with a hard dark edge and embers along it. The sword is short, for her size. The shield is a round disc grown out of the ring of smoke at her outstretched hand in the owner's first picture. She strikes with the sword, and the shield does her blocking, the third of the blows she takes for Nyve, and her taunt.
+- **On the card:** the poses stay. The ring at Evyn's hand becomes the shield, the sword is in her lowered hand, Nyve's bow floats beside her.
+- The white one of the League of Legends Kindred also has a bow. So ours has no mask, no wolf, no wool and no bow shaped like hers.
+
 ## Look
 
 **The owner's chibi sheet is the model for their bodies in the game** (29 December 2026, 01:02: "I think u sifted the spirit model way too far from my original design so I will sent here original chibi"). Picture: `D:\AnimeArt\HeroGacha\work\twins-owner-2026-12-29\chibi-sheet.webp` (front, back, left, right of both; a third row is cut off).
