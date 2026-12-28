@@ -1,6 +1,6 @@
 # Release lead
 
-Held by: orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 (Orca, `HG release lead`, Sonnet 5.6), branch `claude/release-lead`. Works alone. A fresh lead was asked for by the main session (history over 150k, `WORKING.md`, "Leads: how long they live"): start from "Handoff". Older parts of this note are in Git (`git log -p Teams/release.md`).
+Held by: orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae (Orca, release lead, Sonnet 5.6), since 28 December 2026 13:30, from orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 (retired: history over 150k, `WORKING.md`, "Leads: how long they live"). Branch `claude/release-lead-2`: it replaces `claude/release-lead` wherever "Handoff" names it. Works alone. Older parts of this note are in Git (`git log -p Teams/release.md`).
 
 ## Handoff (28 December)
 
@@ -8,7 +8,7 @@ Held by: orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 (Orca, `HG release
 
 Join the teams' tested work, check that it runs together, push `main`, release, keep `START.md`, `ASSETS.md`, the download route and the queue of the Unity window. Only this lead merges game code into `main` and pushes. Ship every passed feature without asking, then say which version is out. Briefs: `D:/AnimeArt/HeroGacha/work/briefs/common.md`, `release.md`; lock for heavy jobs: `D:/AnimeArt/HeroGacha/work/worker-rules.md`.
 
-Sessions: main `7f390958-ba90-45a5-b8f7-7ea4dad754b5`, fight `005b64a7-58ac-478e-b687-ccf2f0b8c7e3`, interface `a1780360-6a37-43d8-a487-ee2827d5f74c`, design `048a749e-9539-4ffd-b560-b759a7e164bd` (each as `orca_session_id:<id>`). A `status` mail wakes nobody: what needs action goes as `handoff`, `question` or `merge_ready`.
+Sessions: main `7f390958-ba90-45a5-b8f7-7ea4dad754b5`, fight `89cba57f-d86f-4a27-baac-6b48d1243251` (`claude/fight-lead-2`), interface `b41847e2-bfb5-47ca-a371-837138d42bd8`, design `048a749e-9539-4ffd-b560-b759a7e164bd` (each as `orca_session_id:<id>`). A `status` mail wakes nobody: what needs action goes as `handoff`, `question` or `merge_ready`.
 
 ### A release, step by step
 
@@ -39,7 +39,7 @@ Never commit or throw away what lies uncommitted in the main folder: `Assets/Sce
 
 ### Open points
 
-- Fight: pinch to zoom (`1ccd934`), READY to come after its turn. Join interface `3710598` (help line, round 1 has 6 enemies; not run in Unity) together with it, not before. Lines: Fight "Zoom the fight with two fingers"; Heroes "Lin's guard: hands clear of the body"; Screens "Help: says that round 1 has 6 enemies".
+- Unity may be closed when a turn starts: check the process before `live.sh`, else start it (command under "A release, step by step"). A `touch` run writes no new `end.png`: wait for `touch: end of` in `Logs/demo/log.txt`.
 - Performance (below): ASTC for the large raw pictures not done.
 - Never tried on a phone: any release, update and notification, 90/120 frames, Keep screen on, the changed `Toon.shader`, the first Burst job (ARM64). Full-resolution scaling needs a phone and the owner's yes.
 - Never tried: start after a restart of Windows, restart of the download server after a crash, `RECOVERY.md` on a second PC.
@@ -50,9 +50,10 @@ Never commit or throw away what lies uncommitted in the main folder: `Assets/Sce
 
 ## Versions of 28 December
 
+- 1.14 (build 14): fight `c51bf2a` (two-finger zoom, Lin's guard) and interface `3710598` (help lines), in the Drive and on the download route. `main` pushed. Check of the join: `refresh`, one `demo` without errors, `touch buttons and menus` 0 `WRONG`, two help entries looked at. Not tried on a phone, nor two real fingers.
 - 1.13 (build 13) with `e485295` (hair in a Burst job; the APK holds `lib_burst_generated.so` for ARM64), in the Drive and on the download route. `main` pushed. Not tried on a phone. Check of the join: `refresh`, one `demo` with 0 errors, one picture looked at.
 - 1.4 to 1.12: what each holds is in its patch notes (`notes.txt`) and the queue below.
-- Window: fight, for the pinch zoom (`1ccd934`). The lock is free, Unity closed.
+- Window: free. The lock is free, Unity closed.
 
 ## Queue of the Unity window (latest)
 
@@ -62,7 +63,7 @@ Never commit or throw away what lies uncommitted in the main folder: `Assets/Sce
 | done | Interface | `c483263`: passed, 0 `WRONG`, shipped in 1.12 | yes |
 | done | Fight | `8e0a0c1`: window free again, the hair job proof does not hold, no READY, not joined | yes |
 | done | Fight | hair job check: the proof holds; READY `e485295`, shipped in 1.13 | yes |
-| now | Fight | `1ccd934`: pinch to zoom in the fight, about 6 minutes | no |
+| done | Fight | zoom and guard: READY `50db466` (`c51bf2a`), shipped in 1.14 | yes |
 
 ## Known WRONG lines (of the last pushed build, 1.12)
 

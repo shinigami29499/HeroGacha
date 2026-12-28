@@ -122,13 +122,16 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 = The view follows the hero you lead.
 - [on:Look around:] drag over a free part of the fight
 - [on:Comes back:] after a moment, a new round, or a tap on a face
+- [on:Closer, further:] two fingers there, apart or together
+- [on:Size:] stays until you change it or close the app
+- [on:Near normal:] it takes the normal size again
 
 # rounds Rounds
 > Enemies, giants and the end
 
 ## Round | again
 = The enemies come as a team, round after round.
-- [on:Enemies:] 4, and 2 more for each round, up to 40
+- [on:Enemies:] 6 in round 1, then 2 more each round, up to 40
 - [on:At once:] 8 at most, the others follow
 - [on:Each round:] enemies 12% stronger
 - [on:Every fifth:] a giant
