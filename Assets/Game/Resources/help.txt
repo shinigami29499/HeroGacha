@@ -103,7 +103,7 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 - [on:Pale gold:] damage by light
 - [on:Green:] [heal:heal]
 - [on:Words:] Stun, Burn, Poison, Block, Evade, Invulnerable, Revive, Interrupt
-! Switch numbers or words off in the pause menu.
+! Switch numbers or words off in Settings.
 
 ## Floor markers | range
 = The area of a skill, shown before it hits.
@@ -604,8 +604,12 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 - [on:Round, Best:] where you are and the highest so far
 
 ## Settings | auto
-= What the fight shows, in the pause menu.
-^ place:numbers place:words place:shake
+= Frame rate and what the fight shows.
+^ place:settings place:settingsarea place:setback place:setbackarea place:fps place:numbers place:words place:shake
+! Open it from the pause menu.
+- [on:Frame rate:] a higher one is smoother and uses more battery
+- [on:30, 60:] on every phone
+- [on:90, 120:] only where the screen can do it
 - [on:Damage numbers:] the numbers over heads
 - [on:Status words:] the words over heads
 - [on:Screen shake:] the shake of the view on heavy hits

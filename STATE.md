@@ -44,6 +44,8 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- 28 December: "Add settings . Allow sound setting, fps or hz change". Settings page with frame rate: interface lead, `settings.md`. Sound: the game has none; waiting for the owner (add sounds: free ones need their yes to download).
+- 28 December: "Optimzed perf and battery consumption without breaking the game or make it less smooth". Fight lead with one worker, `performance.md`; measure first, no lower frame rate in fights.
 - 28 December: "Also fix lin down posture with weird hand". Read as: her knocked-down and lying poses. Design lead.
 - 28 December: "Posture fix...": the raised block pose goes (rule stays), Lin's combat guard a bit lower, common walk and run without a guard, research so that they fit each default speed. Design lead with fight, `lin-guard-and-common-motion.md`. Movement types confirmed ("Good. Now do it"); speeds and types stay, the warrior keeps running.
 - 28 December (typed to the release lead): block stance for warrior and knight, and a front block angle (knight 180, warrior 150 degrees; a hit from outside passes the default block, not a dome). Fight lead, design for the look; the owner's words in `block-stance.md`.
