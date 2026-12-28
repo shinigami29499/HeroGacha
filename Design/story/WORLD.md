@@ -2,10 +2,11 @@
 
 Written 28 December 2026 from the owner's own story. **Plain text is the owner's story in our words. *Italic is our addition*: strike whatever you do not want.** Section titles are ours. Not yet approved, so none of it is in the game. Story only: no skills or game rules follow from it.
 
-Two points are still open, and we took these readings:
+Settled by the owner: when Lin's power woke, it was her own fire. It killed her teacher, burned down her house, and the village turned its back on her.
 
-1. **Reading 1:** the martial artist who raised Lin is the one killed, at the moment her power wakes. By whose hand is left open.
-2. **Reading 2:** the world is quiet for millennia; then the first human wakes magic; the game begins when more and more people have power and the world is in chaos. *The owner also wrote "100 years": we read it as the first awakening, a hundred years before the game.*
+One point is still open, and we took this reading:
+
+- **The time skip:** the world is quiet for millennia; then the first human wakes magic; the game begins when more and more people have power and the world is in chaos. *The owner also wrote "100 years": we read it as the first awakening, a hundred years before the game.*
 
 ## After the Gods
 
@@ -42,10 +43,10 @@ One quote of at most 60 characters, then three parts, each a heading of 1 or 2 w
 > *"Stand behind me. Mind the snail."*
 
 **Past**
-War took her family. A martial artist raised her from young. The day her power woke, that teacher was killed. *She does not speak of it.*
+War took her family. A martial artist raised her. Then her power woke, and her own fire killed her teacher and burned down her house.
 
 **Path**
-She walks alone and tries hard to be tough. *She steps between strangers and harm, then leaves before anyone can thank her.*
+The whole village turned its back on her. She walks alone and tries hard to be tough. *She helps, and leaves before anyone can turn away.*
 
 **Secret**
 Her heart is good and gentle, like a warm sun. She loves small things: *a sparrow, a snail, a child's paper bird.*
@@ -82,7 +83,7 @@ Her partner betrayed her, and she barely survived. She swore never to trust agai
 
 War took Lin's family when she was a small girl. A martial artist took her in and raised her. *Her teacher taught her to stand, to breathe, and to hold her temper.*
 
-Then her power woke, *in fire,* and at that moment her teacher was killed (reading 1). By whose hand is not told.
+Then her power woke, and it was fire. Her own fire killed her teacher and burned down her house. The whole village turned its back on her. *Nobody asked whether she had meant it.*
 
 *Since then* she walks alone. She is serious, and she always tries to be tough. Under that she has a good heart, gentle like a warm sun. She loves small things. *They ask nothing of her, and this time she can keep them safe.*
 
