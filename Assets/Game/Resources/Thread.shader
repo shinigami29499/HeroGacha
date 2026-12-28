@@ -15,6 +15,7 @@ Shader "Game/Thread"
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "../Noise.hlsl"
+            #include "../Ink.hlsl"
             struct A { float4 p : POSITION; float2 uv : TEXCOORD0; float2 own : TEXCOORD1; float2 run : TEXCOORD2; half4 c : COLOR; };
             struct V { float4 p : SV_POSITION; float2 uv : TEXCOORD0; float4 own : TEXCOORD1; half4 c : COLOR; };
             V vert(A i) { V o; o.p = TransformObjectToHClip(i.p.xyz); o.uv = i.uv; o.own = float4(i.own, i.run); o.c = i.c; return o; }
@@ -34,10 +35,10 @@ Shader "Game/Thread"
                 float h = body * (.62 + .38 * c.r) + rough * ((a - .5) * 1.05 + (b - .5) * .95 - .20) - c.b * x * x * (.35 + 1.0 * torn) - c.g * (.85 + .75 * torn);
                 h *= smoothstep(1, .90, side);
                 float soft = max(fwidth(h), .02), m = smoothstep(.10 - soft, .10 + soft, h);
-                return half4(Tone(h) * m, m * lerp(.80, 1.0, saturate(h * 3 - .3)));
+                return half4(Tone(h) * m, m * lerp(.94, 1.0, saturate(h * 3 - .3)));
             }
             // END PAINT
-            half4 frag(V i) : SV_Target { return Paint(i.uv, i.own, i.c); }
+            half4 frag(V i) : SV_Target { half4 p = Paint(i.uv, i.own, i.c); return Shine(p.rgb, p.a); }
             ENDHLSL
         }
     }

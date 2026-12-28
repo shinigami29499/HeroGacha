@@ -40,7 +40,7 @@ Shader "Game/Molten"
                 // the line around it: where a part turns away from us, thicker below. Round parts turn slowly, so it is counted in the turn as well as in pixels.
                 float low = smoothstep(.55, -.75, dot(n, float3(.42, .78, -.46))), rim = lerp(.16, .40, low); half ink = max((1 - smoothstep(rim, rim + .07 + w, face)) * lerp(.60, .85, low), Ink(face / max(fwidth(face), 1e-4), low, 0)); if (kind > 1.5 && kind < 2.5) ink = 0; c = lerp(c, InkFire, ink);
                 c = lerp(c, white, step(.02, _Burst.x) * smoothstep(.16, .04, 1.02 - _Burst.x * 1.1 - flow * _Burst.x));        // burning rim where it falls apart
-                return half4(lerp(c, 1, _Impact), 1);
+                return Shine(lerp(c, 1, _Impact), 1);
             }
             ENDHLSL
         }

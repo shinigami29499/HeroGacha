@@ -22,7 +22,7 @@ Shader "Game/Fire"
             V vert(A i) { V o; float3 w = TransformObjectToWorld(i.p.xyz); o.p = TransformWorldToHClip(w); o.uv = i.uv; o.l = i.l; o.c = i.c; o.high = w.y; return o; }
             half4 frag(V i) : SV_Target
             {
-                if (i.c.a > .5) return half4(lerp(half3(2.2, 1.9, 1.2), 0, _Impact), 1) * smoothstep(1, .5, abs(i.uv.y - .5) * 2 + abs(i.uv.x - .5));
+                if (i.c.a > .5) { half white = smoothstep(1, .5, abs(i.uv.y - .5) * 2 + abs(i.uv.x - .5)); return Shine(lerp(half3(2.2, 1.9, 1.2), 0, _Impact) * white, white); }
                 float x = i.uv.x, y = i.uv.y, side = abs(y - .5) * 2, t = _Time.y, l = i.l.x, s = i.l.y;
                 float n = Flow(float2(y * 1.7 + s, l * 5.5 - t * 3.4)), lick = Noise(float2(y * 4.2 + s, l * 13 - t * 7)), fine = Noise(float2(y * 11 + s, l * 9 - t * 5));
                 float body = 1.0 - x * .95 - side * (.55 + .75 * x) + (n - .5) * (.5 + 2.0 * x) + (lick - .5) * (.35 + 1.1 * x) + (fine - .5) * .45 * x - i.c.g * (.55 + 1.1 * n + .5 * x);
@@ -32,8 +32,8 @@ Shader "Game/Fire"
                 // a slightly deeper tone on the lower side
                 float2 grow = float2(ddx(m), ddy(m) * -sign(ddy(i.high) + 1e-9) * -1); 
                 float under = smoothstep(.15, .75, dot(normalize(grow + 1e-6), float2(.63, .78))) * (1 - smoothstep(.30, .80, m)); c = lerp(c, c * half3(.72, .50, .50), under * .35 * (1 - smoothstep(.74, .96, h)));
-                half full = m * (2 - m), ink = Drawn(body - .10, i.high, max(smoothstep(.55, .95, x), i.c.g));          // thin places let the ground shine through, but not the line
-                c = lerp(c, i.c.b > .75 ? InkCold : i.c.b > .25 ? InkLeaf : InkFire, ink); full = max(full, ink * smoothstep(.05, .12, body)); return half4(c * full, full * max(lerp(.70, .97, m), ink));
+                half full = m * (2 - m), ink = Drawn(body - .10, i.high, max(smoothstep(.55, .95, x), i.c.g));          // only the thinnest places let a little of the ground through, never enough to colour the fire
+                c = lerp(c, i.c.b > .75 ? InkCold : i.c.b > .25 ? InkLeaf : InkFire, ink); full = max(full, ink * smoothstep(.05, .12, body)); return Shine(c * full, full * max(lerp(.92, .98, m), ink));
             }
             ENDHLSL
         }
