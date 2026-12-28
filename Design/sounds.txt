@@ -74,16 +74,16 @@ CelestiaShot-3 | whsynth.wav | 3.68 |  | 0 | 3500 | 1.5
 CelestiaShot-3 | bell.wav | 0.06 | 0.02 | -14 | 6000 | 1.33
 CelestiaShot-4 | whsynth.wav | 3.68 |  | 0 | 3500 | 1.6
 CelestiaShot-4 | bell.wav | 0.06 | 0.02 | -14 | 6000 | 1.89
-CelestiaHit-1 | whsynth.wav | 3.80 |  | 0 | 3000 | 1.0
+CelestiaHit-1 | whsynth.wav | 3.94 |  | 0 | 3000 | 1.0
 CelestiaHit-1 | gore.wav | 13.76 |  | -7 | 350
 CelestiaHit-1 | bell.wav | 0.06 |  | -13 | 4000 | 0.75
-CelestiaHit-2 | whsynth.wav | 3.80 |  | 0 | 3000 | 1.08
+CelestiaHit-2 | whsynth.wav | 3.94 |  | 0 | 3000 | 1.08
 CelestiaHit-2 | gore.wav | 2.25 |  | -7 | 350
 CelestiaHit-2 | bell.wav | 0.06 |  | -13 | 4000 | 0.84
-CelestiaHit-3 | whsynth.wav | 3.80 |  | 0 | 3000 | 1.16
+CelestiaHit-3 | whsynth.wav | 3.94 |  | 0 | 3000 | 1.16
 CelestiaHit-3 | gore.wav | 4.61 |  | -7 | 350
 CelestiaHit-3 | bell.wav | 0.06 |  | -13 | 4000 | 0.67
-CelestiaHit-4 | whsynth.wav | 3.80 |  | 0 | 3000 | 1.24
+CelestiaHit-4 | whsynth.wav | 3.94 |  | 0 | 3000 | 1.24
 CelestiaHit-4 | gore.wav | 16.6 |  | -7 | 350
 CelestiaHit-4 | bell.wav | 0.06 |  | -13 | 4000 | 0.94
 CelestiaHeal-1 | bell.wav | 0.06 |  | -3 | 4500 | 0.75
