@@ -67,7 +67,7 @@ public static class Setup
         foreach (var m in set.moves) Debug.Log($"{m.name}: {m.length:0.00}s, hit at {m.impact:0.00}s with {m.limb}, reach {m.reach:0.00}m, pace {m.pace:0.00}m/s, raised at {m.raise:0.00}s, turn {m.turn:0}, swapped {m.swap}");
 
         PlayerSettings.runInBackground = true;
-        Scene(hero, controller, set); Healer(); Common();
+        Scene(hero, controller, set); Common(); if (Celeste.OwnBody) Healer(); else AssetDatabase.DeleteAsset(Out + "/Resources/Celestia.prefab");          // what lies in Resources goes into the game, used or not
         Debug.Log("Test fight is ready. Press Play.");
     }
 

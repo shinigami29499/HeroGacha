@@ -374,7 +374,7 @@ class Sheet:
         return out
 THIGH, SHIN, ARM, NEAR, WIDE = .100, .085, .075, .015, .75
 # metres on the screen between the middle of her face and: the shaft, the middle of the head of the staff (a ring), a fist. The same numbers as in Assets/Game/HealerBody.cs
-OFF_SHAFT, OFF_HEAD, OFF_FIST, HEAD_AT, SLIDE = .17, .272, .235, .51, .18
+OFF_SHAFT, OFF_HEAD, OFF_FIST, HEAD_AT, SLIDE = .17, .301, .235, .539, .18
 SLIDE_BOTH = .04
 # the staff changes sides of her face: seconds it takes, degrees its head is tipped from upright on the screen towards the camera, metres past the middle before it starts;
 # how much further from her it goes meanwhile (OUT)

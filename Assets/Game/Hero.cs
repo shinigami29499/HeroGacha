@@ -124,7 +124,7 @@ public partial class Hero : Ranked
     public bool Ready => Power >= 1 && Alive;
     public bool Casting => casting;
 
-    protected override void Awake() { Kit = Kit.Of(job); maxHealth = Kit.health * Grown; base.Awake(); Place = Team.Count; Team.Add(this); Power = .25f + .06f * (Place * 3 % 7); }
+    protected override void Awake() { Kit = Kit.Of(job); maxHealth = Kit.health * Grown; base.Awake(); Place = Team.Count; Team.Add(this); if (Healer && Hers == null) HolyDress.Wear(this); Power = .25f + .06f * (Place * 3 % 7); }
     protected override void OnDestroy() { base.OnDestroy(); Team.Remove(this); }
     /// <summary>A new game begins.</summary>
     public static void Clear() { Team.Clear(); Holy.Clear(); leader = null; songEnd = blessEnd = wallEnd = 0; called = CalledAt = -9; Caller = null; }
