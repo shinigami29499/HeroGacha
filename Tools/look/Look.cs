@@ -1,6 +1,8 @@
-// Lays the fire of the game (the real Blaze.cs, Threads.cs, Whirl.cs) picture by picture and writes the strips to a file that page.py turns into a page with the real shaders. See README.md.
+// Lays the fire of the game (the real Blaze.cs, Threads.cs, Swing.cs) picture by picture and writes the strips to a file that page.py turns into a page with the real shaders. See README.md.
 using System;using System.Collections.Generic;using System.IO;using System.Linq;using System.Reflection;using UnityEngine;
-public class Fighter:MonoBehaviour{}
+public class Fighter:MonoBehaviour{public struct Strike{public bool basic,heavy;public string pose;public int weight;}public bool Right=true;public Vector3 Drawn=>default;}
+public enum Job{Warrior}
+public class Hero:Fighter{public Job job;public float Flare=1;}
 public static class FollowCam{public static Quaternion View=Quaternion.Euler(44,0,0);public static Vector3 Near=>View*Vector3.back;}
 public static class Areas{public static bool Ready=true;}
 public static class Crater{public static Vector3 Shift(Vector3 a)=>Vector3.zero;}
@@ -32,14 +34,73 @@ public static class Look
     static void Main(string[] a)
     {
         if(a[1] is "beam" or "call"){Beam(a[0],a[1]=="call");return;}
-        float leap=float.Parse(a[1],System.Globalization.CultureInfo.InvariantCulture);bool cut=a.Length>2&&a[2]=="cut";const int fps=30;int frames=(int)((leap+.7f)*fps);using var w=new BinaryWriter(File.Create(a[0]));w.Write(frames);w.Write(fps);
-        typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Skin());var now=new Whirl();var old=new WhirlOld();var who=new Fighter();UnityEngine.Random.R=new System.Random(5);
-        for(int i=0;i<frames;i++)
+        // The blows of Lin, one after another: as before on the left (Fx.Arc, Fx.Lance), as now on the right (Swing.cs). The places of chest, hips, fist and foot are read off her key poses, about.
+        bool west=a.Length>2&&a[2]=="west";float fire=a.Length>3?float.Parse(a[3],System.Globalization.CultureInfo.InvariantCulture):1;const int fps=30;using var w=new BinaryWriter(File.Create(a[0]));int each=Each,count=a[1]=="all"?Blows.Length:1;w.Write(count*each);w.Write(fps);
+        typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Skin());UnityEngine.Random.R=new System.Random(5);
+        var who=new GameObject("Lin").AddComponent<Fighter>();who.Right=!west;who.transform.rotation=Quaternion.LookRotation(Vector3.right*(west?-1:1));
+        foreach(var blow in Blows)
         {
-            Time.frameCount++;Time.deltaTime=1f/fps;Time.time+=1f/fps;float u=i/(leap*fps);bool on=u<(cut?.6f:1);if(on){WhirlOld.Go(who,Vector3.zero,2.8f,u);Whirl.Go(who,Vector3.zero,1.4f,u);}
-            Call(old,"LateUpdate");Dump(w,typeof(Blaze),false);Call(now,"LateUpdate");Dump(w,typeof(Threads),true);
+            if(a[1]!="all"&&a[1]!=blow.name)continue;Vector3 M(Vector3 v)=>new(west?-v.x:v.x,v.y,v.z);Vector3 from=M(blow.from),tip=M(blow.tip),joint=M(blow.joint);var was=new Before(who,from,tip,blow.roll,blow.weight,fire,blow.heavy);Vector2 most=default;
+            for(int i=0;i<each;i++)
+            {
+                Time.frameCount++;Time.deltaTime=1f/fps;Time.time+=1f/fps;
+                if(i==Lead)Swing.Begin(who,from,tip,joint,blow.straight?null:blow.roll,blow.heavy?blow.weight:Math.Min(blow.weight,1),fire);
+                if(i>=Lead)was.Lay((i-Lead)/(float)fps);
+                most.x=Math.Max(most.x,Get<List<Vector3>>(typeof(Blaze),"v").Count);Dump(w,typeof(Blaze),false);Swing.Step(1f/fps);most.y=Math.Max(most.y,Get<List<Vector3>>(typeof(Threads),"v").Count);Sort();Dump(w,typeof(Threads),true);
+            }
+            Console.WriteLine($"{blow.name}: most corner points before {most.x}, now {most.y}, {most.y/most.x:0.00} of before");
         }
         if(bad>0)Console.WriteLine($"WRONG: {bad} values are no numbers");
     }
-    static Threads Skin(){var t=new Threads();typeof(Threads).GetField("skin",BindingFlags.NonPublic|BindingFlags.Instance).SetValue(t,System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Material)));return t;}
+    const int Lead=2,Each=Lead+22;
+    record Blow(string name,Vector3 from,Vector3 tip,Vector3 joint,float? roll,int weight,bool heavy=false,bool straight=false);
+    // x towards the enemy, y up, z away from us, metres.
+    static readonly Blow[] Blows={
+        new("fronthook",new(.10f,.86f,0),new(.44f,.92f,-.06f),new(.30f,.90f,-.20f),-68,0),
+        new("backhook",new(.10f,.84f,0),new(.40f,.90f,.14f),new(.28f,.92f,-.06f),82,0),
+        new("middlekick",new(.02f,.54f,0),new(.54f,.68f,0),new(.30f,.68f,0),62,2,true),
+        new("jab",new(.08f,.88f,0),new(.50f,.90f,0),new(.28f,.89f,0),null,0,false,true),
+        new("liver",new(.10f,.76f,0),new(.44f,.66f,.04f),new(.24f,.58f,-.08f),48,0,false,true),
+        new("roundhouse",new(.02f,.54f,0),new(.54f,.68f,0),new(.30f,.68f,0),62,2,true),
+        new("knee",new(.10f,.60f,0),new(.40f,.66f,0),new(.20f,.40f,0),20,1),
+        new("widepunch",new(.12f,.78f,0),new(.44f,.82f,.14f),new(.30f,.84f,-.06f),82,1,true),
+        new("weakpoint",new(.12f,.82f,0),new(.46f,.94f,0),new(.30f,.74f,0),8,2)};
+    // The fire of a blow as it was (Fx.Arc and Fx.Lance on the branch before Swing.cs), for the left half.
+    class Before
+    {
+        readonly Vector3 middle,tip,way;readonly float size,life,thin,own,big;readonly Quaternion turn;readonly int weight;readonly float? roll;
+        public Before(Fighter f,Vector3 from,Vector3 tip_,float? roll_,int weight_,float fire,bool heavy)
+        {
+            middle=from;tip=tip_;weight=weight_;roll=roll_;own=UnityEngine.Random.Range(0,50f);var d=tip-from;way=d.normalized;size=d.magnitude*1.02f;thin=Mathf.Lerp(.25f,1,Mathf.Sqrt(fire));
+            big=(heavy?.90f+.08f*weight:.62f)*Mathf.Lerp(.2f,1,Mathf.Sqrt(fire));life=roll!=null?weight>0?.36f:.26f:heavy?.32f:.22f;
+            if(roll is { } r){var far=Vector3.Cross(f.transform.forward,Vector3.up);far=Vector3.ProjectOnPlane(far,way).normalized;turn=Quaternion.AngleAxis(r*(f.Right?1:-1),way)*Quaternion.LookRotation(far,Vector3.Cross(far,way));}
+        }
+        Vector3 Spot(float degrees,float r)=>middle+turn*new Vector3(Mathf.Cos(degrees*Mathf.Deg2Rad)*r,Mathf.Sin(degrees*Mathf.Deg2Rad)*r,0);
+        public void Lay(float t)
+        {
+            if(roll!=null)for(int i=0;i<1+weight&&i<3;i++)
+            {
+                float age=t-.03f*i,l=.30f;if(age<0||age>=l)continue;float d=-18-24*i,b=age/l,out_=1-(1-b)*(1-b)*(1-b),root=b*b*.80f;var spot=Spot(d,size*.95f);var lean=(Spot(d+40,size)-spot)*.24f;
+                for(int k=0;k<9;k++){float s=Mathf.Lerp(root,1,k/8f)*out_;Blaze.P[k]=spot+Vector3.up*.3f*age+(spot-middle).normalized*size*.24f*s+lean*(s*s);}
+                Blaze.Strip(9,size*.055f*thin*(1-.35f*b),.04f+.22f*b,1,.8f,i*11,Mathf.InverseLerp(.55f,1,b));
+            }
+            if(t>=life)return;float a=t/life,go=1-(1-a)*(1-a);
+            if(roll!=null)for(int j=(weight>0?2:1)-1;j>=0;j--)
+            {
+                const int n=24;float head=5-12*j+8*go,far=(weight>0?125-30*j:95)*(1-.70f*go),r=size*(1-.15f*j)*(1+.07f*go);
+                for(int k=0;k<n;k++)Blaze.P[k]=Spot(head-far*k/(n-1f),r)+FollowCam.Near*(.05f-.03f*j);
+                Blaze.Strip(n,size*thin*((weight>0?.115f:.085f)-.03f*j),.02f+.25f*a,1,1-.2f*j,own+j*9,Mathf.InverseLerp(.30f,1,a));
+            }
+            else
+            {
+                float gone=Mathf.InverseLerp(.40f,1,a);var head=tip+way*(big*(.02f+.20f*go));Vector3 u=Vector3.Cross(way,FollowCam.Near).normalized,q_=Vector3.Cross(way,u);
+                for(int i=0;i<(big>.8f?2:1);i++){for(int k=0;k<18;k++){float s=k/17f,r=big*(.05f+.24f*s)*(.6f+.6f*go),q=i*Mathf.PI+s*8-t*22;Blaze.P[k]=head-way*(s*big*1.05f)+u*(Mathf.Cos(q)*r)+q_*(Mathf.Sin(q)*r);}Blaze.Strip(18,.055f*big,0,1,.9f,own+i*5,gone);}
+                for(int k=0;k<14;k++)Blaze.P[k]=head-way*(k/13f*big*1.15f);Blaze.Strip(14,.125f*big,.02f+.2f*a,1,1,own+20,gone);
+            }
+        }
+    }
+    static Threads Held;
+    // Far strips first, as Threads.Bake does it.
+    static void Sort(){var sorted=(List<int>)typeof(Threads).GetMethod("Behind",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,null);var tri=Get<List<int>>(typeof(Threads),"tri");var copy=sorted.ToArray();tri.Clear();tri.AddRange(copy);}
+    static Threads Skin(){Held=new Threads();typeof(Threads).GetField("mesh",BindingFlags.NonPublic|BindingFlags.Instance).SetValue(Held,new Mesh());typeof(Threads).GetField("skin",BindingFlags.NonPublic|BindingFlags.Instance).SetValue(Held,System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Material)));return Held;}
 }
