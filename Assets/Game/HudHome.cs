@@ -107,7 +107,7 @@ public partial class Hud
         void Play() { toHome = true; skillBack = null; Try(Playground.Who); } if (Drawing) Read("homeplayground", "fist", false, "Playground", Play);
 
         // The menu at the right edge, over the dark that is painted into the picture.
-        const float Column = 640, First = 180, Step = 144; var menu_ = Box(r, Vector2.one, -right, -132, Column, First + 5 * Step, Vector2.one);
+        const float Column = 640, First = 172, Step = 144; var menu_ = Box(r, Vector2.one, -right, -152, Column, First + 5 * Step, Vector2.one);
         var story = At(menu_, -120, 0, Column + 120, First); places["homeplay"] = story; MenuSign(At(story, Column, 20, 120, 120), "book", Fire); Word(At(story, 0, 6, Column - 24, 92), "Story", 78, White, TextAnchor.MiddleRight, true);
         string where = Chapters.Count > next ? $"Chapter {next + 1}  \u00b7  {Chapters[next].title}" : ""; Word(At(story, 0, 98, Column - 24, 48), where, (int)Mathf.Min(33, 33 * (Column - 24) / Mathf.Max(1, Wide(where, 33))), Dim, TextAnchor.MiddleRight); Flat(At(story, Column - 24 - 110, 156, 110, 6), Fire); OnTap(Flat(At(story, 0, 0, Column + 120, First), Clear), () => Open("chapters")); Slide(story, 40);
         int row = 0;
