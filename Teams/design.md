@@ -97,3 +97,20 @@ Owner, 28 December 2026: "Tell ur agen to not ask for obvious and to do when con
 ## Storage
 
 Originals in `D:/AnimeArt/HeroGacha`, copied with robocopy (never `/MIR`) to `I:/My Drive/HeroGacha/Art storage`. Prompts in `recipes/` there and in `Design/celeste/`.
+
+## Handoff to a fresh lead
+
+The main session asked for it on 28 December 2026 (new rules in WORKING.md: workers are subagents, this lead's history is over 150k). Order: finish the two open tasks (staff; guard and chin), close their worker sessions, then mail the main session a `question` that this note is ready. Not ready yet.
+
+Conventions and decisions that are not written elsewhere:
+- Review pictures and films yourself before anything counts. A film: cut it with ffmpeg, a contact sheet of every fourth frame, then consecutive frames at turns and fast moves.
+- A new or changed `Assets/Design/Hero.fbx` shows in Unity only after the live command `build`; `refresh` alone keeps the old fight body. Shoulder turn that worked: main folder `git checkout -B unity-turn main`, `bones front` and `bones front full` (copy `Logs/bones.png` after each), merge the commit, `build`, the same pictures, one `demo`, `stop`, back to `main`, `build`, `quit`, remove the heavy lock. The demo is done when `Logs/demo/end.png` is new, not when play mode ends.
+- With the fight lead, name one file split in one mail and do not accept theirs in the same hour you send yours: two splits crossed once. Poses are data in `Poses.cs` and `PosesSkills.cs`; `Fighter.cs`, `Stance.cs`, `Runner.cs`, `RunCheck.cs`, `Daze.cs`, `Tumble.cs` are usually the fight lead's.
+- Design READY for code or model goes to the release lead; pictures and one line to the main session. Workers' briefs live in `D:/AnimeArt/HeroGacha/work/briefs/` and name the lead's session id: a fresh lead must mail running workers its own id.
+
+Open points:
+- Celestia's staff: face free in `becfdfa`; the jump at turns and the clipping in the ranged attack are with `claude/staff-swing`. Main shows the owner the old film; the model goes into the game only after their yes, and then by `Design/celeste/model/PLAN.md` on `claude/celeste-model-9471d5` (export by design, code by the fight lead). `claude/angry-moser-adf22d` is not joined into `claude/design-lead`.
+- Guard triangle and chin: `claude/guard-chin`. After READY A send the fight lead the light-hit hand values (`LinReel`, `LinFold` in `Fighter.cs`).
+- Not judged by the owner: posture, boxing moves, shoulders, guard and motion films.
+- Knight's block and design wait for the owner (`Teams/work/block-looks.md`).
+
