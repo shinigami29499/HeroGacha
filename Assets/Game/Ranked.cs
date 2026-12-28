@@ -241,6 +241,7 @@ public abstract partial class Ranked : Fighter
     /// <summary>He would leave a blow or a run for it.</summary>
     protected bool Called => Watchful && (quarry || Breakable());
 
+    protected override bool OwnWay => Dashing || quarry;
     /// <summary>The warrior steps into the way of a dash. True as long as he is on his way.</summary>
     protected bool StepIn()
     {

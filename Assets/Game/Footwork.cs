@@ -11,6 +11,8 @@ public class Footwork
     const float Deepest = .14f; Vector3 last, speed; float still, sunk; int frame = -9;
     public Footwork(Poser poser, Transform root) { this.poser = poser; this.root = root; }
 
+    /// <summary>Held by a light blow: no new step begins; a foot that is in the air still comes down.</summary>
+    public bool Held;
     /// <summary>She faces the other side now: the leading foot is the other one, both stand where they stood.</summary>
     public void Flip() => (feet[0], feet[1]) = (feet[1], feet[0]);
 
@@ -30,10 +32,10 @@ public class Footwork
                 f.air += dt; float s = Mathf.Clamp01(f.air / f.time); f.spot = Vector3.Lerp(f.from, goal + speed * (f.time * .9f), Mathf.SmoothStep(0, 1, s)); if (s >= 1) { f.up = false; still = 0; }
                 continue;
             }
-            var off = (goal - f.spot) / leg; if (off.magnitude > Farthest) { f.up = true; f.air = 0; f.time = Quick; f.from = f.spot; continue; }
+            var off = (goal - f.spot) / leg; if (off.magnitude > Farthest && !Held) { f.up = true; f.air = 0; f.time = Quick; f.from = f.spot; continue; }
             float behind = way == Vector3.zero ? off.magnitude : Mathf.Max(Vector3.Dot(off, way), (off - way * Vector3.Dot(off, way)).magnitude * .8f); if (behind > most) { most = behind; first = i; }          // ahead of the body it stands well: the body comes to it
         }
-        if (first >= 0 && (!feet[1 - first].up && (still >= Rest * (1 - fast) || most > .2f) || most > Far)) { ref var f = ref feet[first]; f.up = true; f.air = 0; f.time = time; f.from = f.spot; }
+        if (first >= 0 && !Held && (!feet[1 - first].up && (still >= Rest * (1 - fast) || most > .2f) || most > Far)) { ref var f = ref feet[first]; f.up = true; f.air = 0; f.time = time; f.from = f.spot; }
         float lifted = 0; for (int i = 0; i < 2; i++)
         {
             ref var f = ref feet[i]; var v = poser.Along(f.spot - here); if (f.up) { float s = Mathf.Clamp01(f.air / f.time), far = Mathf.Clamp01((f.spot - f.from).magnitude / leg * 2.5f); v.y = Mathf.Max(.004f, Mathf.Sin(s * Mathf.PI) * Mathf.Lerp(.05f, .16f, far)); lifted = Mathf.Max(lifted, v.y); }
