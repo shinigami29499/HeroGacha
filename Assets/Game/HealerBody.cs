@@ -20,7 +20,7 @@ public class HealerBody
     bool kept, keptEast; float side, goes, keptAt; Vector3 keptHips, keptFist, keptWay;
     readonly Transform root, staff, neck, head, chest; readonly Poser poser; readonly Cloth cloth;
     readonly Transform[] upper = new Transform[2], lower = new Transform[2], hand = new Transform[2];          // 0 left, 1 right
-    const float Lifted = 9;          // degrees
+    const float Lifted = 7;          // degrees; more shows as a lean to the side, seen from the front of her hips (check: straight)
     readonly Quaternion[] handRest = new Quaternion[2]; readonly Quaternion neckRest, headRest, chestRest, staffRest;
     Vector3 offset; readonly float handScale;          // from the left wrist to the middle of the fist, seen from her root
     // How far the fist has given way, where the second hand is along the shaft and how it is turned round it: these follow softly, else both hands twitch whenever the best place changes.
