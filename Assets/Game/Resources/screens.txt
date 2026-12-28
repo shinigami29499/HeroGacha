@@ -128,3 +128,8 @@ problem.unreadable = Your saved game could not be read. The old files were kept,
 problem.save = Your progress could not be saved. Check that your phone has free space.
 
 scene.skip = Skip
+
+role.Lin = Fights up close, grows stronger with every hit and strikes back after a block or an evade.
+role.Celestia = Stays back to heal and protect her allies, weaken enemies and revive the fallen.
+spoken.Lin = Watch your step.\nSmall things live here too.
+spoken.Celestia = Look up with me.\nTomorrow will be kinder, I know it.

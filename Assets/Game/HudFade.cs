@@ -46,7 +46,7 @@ public partial class Hud
             if (mine) { if (covered) l.share = 1; l.group.alpha = Seen(l.share); l.root.gameObject.SetActive(true); }          // under a page that covers everything it may be there at once
             covered |= l.share >= 1 && Order[l.rank] != "play";          // the playground hides nothing
         }
-        if (hint) hint.enabled = what == "hero"; Hold(what); Bare(Covering);          // a way back to the fight: the camera has all back before the next picture
+        Hold(what); Bare(Covering);          // a way back to the fight: the camera has all back before the next picture
         // Paper is a little darker while the light outside is low.
         var tone = Weather.Snowing ? Color.white : new Color(.93f, .93f, .94f); grounds.RemoveAll(g => !g); foreach (var g in grounds) if (g.color != tone) g.color = tone;
     }
@@ -66,7 +66,7 @@ public partial class Hud
     void LateUpdate()
     {
         if (mist > 0) { mist = Mathf.MoveTowards(mist, 0, Tick / Turning); Thin(); if (mist <= 0 && stale) { stale = false; Change(); } }
-        Speak(); Roll(); bool covered = false; float step = Tick / Soft; int now = Array.IndexOf(Order, open);
+        Slides(); Speak(); Roll(); bool covered = false; float step = Tick / Soft; int now = Array.IndexOf(Order, open);
         for (int i = leaves.Count - 1; i >= 0; i--)
         {
             var l = leaves[i]; if (l.share <= 0 && !Mine(l)) { if (l.root.gameObject.activeSelf || l.going) Away(l); continue; }
@@ -75,6 +75,19 @@ public partial class Hud
         }
         var hud = fight.parent.gameObject; bool see = open == "" || !covered && open != "play"; if (hud.activeSelf != see) hud.SetActive(see);          // no blocks of the team in the playground
         Rest();
+    }
+
+    // Parts of a page that come from the side while it opens. Only their place changes, nothing is drawn anew.
+    const float SlideTime = .32f; readonly List<(RectTransform at, float goal, float off, float since)> slides = new();
+    /// <summary>This part comes to its place from so far to the right (below 0: from the left).</summary>
+    void Slide(RectTransform r, float off) { slides.Add((r, r.anchoredPosition.x, off, 0)); r.anchoredPosition += new Vector2(off, 0); }
+    void Slides()
+    {
+        for (int i = slides.Count - 1; i >= 0; i--)
+        {
+            var (at, goal, off, since) = slides[i]; if (!at) { slides.RemoveAt(i); continue; } since += Tick; float left = 1 - Mathf.Clamp01(since / SlideTime); at.anchoredPosition = new Vector2(goal + off * left * left * left, at.anchoredPosition.y);
+            if (left <= 0) slides.RemoveAt(i); else slides[i] = (at, goal, off, since);
+        }
     }
 
     /// <summary>Nothing of this page is seen any more: its large pictures go, and an old one goes altogether.</summary>
@@ -87,7 +100,7 @@ public partial class Hud
     /// <summary>A page is made anew: the old one fades away above the new one, or goes at once if nobody sees it.</summary>
     void Forget(string page, ref RectTransform it)
     {
-        if (!it) return; var root = it; it = null; foreach (var x in larges) if (x.page == page) x.page = "old"; if (page == "hero" && hint) { hint.enabled = false; hint = null; }
+        if (!it) return; var root = it; it = null; foreach (var x in larges) if (x.page == page) x.page = "old";
         var leaf = leaves.Find(l => l.root == root); if (leaf == null) { Destroy(root.gameObject); return; } leaf.going = true; leaf.group.blocksRaycasts = false; if (leaf.share <= 0) Away(leaf); else if (leaf.share >= 1) foreach (var g in grounds) if (g && g.transform.IsChildOf(root)) g.enabled = false;          // the new page has the same paper; a second one would shine through the cards for a moment
     }
 

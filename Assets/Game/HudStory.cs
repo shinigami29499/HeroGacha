@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>The story of a hero, on a tab of the hero page beside the skills (owner, 28 December 2026): the card stays, the right side shows three short parts, each with a heading.
+/// <summary>The story of a hero, on a tab of the hero page beside the skills (owner, 28 December 2026): the figure stays, the right side shows three short parts, each with a heading.
 /// The text comes from Resources/story.txt. A hero with no story there has no tabs, so nothing unfinished reaches the player.</summary>
 public partial class Hud
 {
@@ -26,11 +26,11 @@ public partial class Hud
     }
 
     /// <summary>"Skills" and "Story", above the right side of the page.</summary>
-    void StoryTabs(RectTransform all, float x, float w)
+    void StoryTabs(RectTransform all, float x, float y, float w)
     {
         for (int i = 0; i < 2; i++)
         {
-            bool story = i == 1, on = inStory == story; var r = At(all, x + i * (w + 8), 24, w, 80); places["herotab" + i] = r;
+            bool story = i == 1, on = inStory == story; var r = At(all, x + i * (w + 8), y, w, 80); places["herotab" + i] = r;
             Flat(r, on ? Ink : Color.white).Cut(14); if (on) Flat(At(r, 30, 68, w - 60, 6), Fire);
             Word(At(r, 0, 0, w, 80), story ? "Story" : "Skills", 34, on ? Color.white : Ink, TextAnchor.MiddleCenter, true, false);
             var tap = At(r, 0, -24, w, 144); places["herotabarea" + i] = tap; OnTap(Flat(tap, Clear), () => { if (inStory == story) return; inStory = story; Open("hero"); });
@@ -39,17 +39,17 @@ public partial class Hud
 
     void StoryPanel(RectTransform all, Story s)
     {
-        const float wide = 1230, high = 866, pad = 54, inner = wide - 2 * pad;
-        var r = At(all, 620, 146, wide, high); Flat(At(r, 0, 6, wide, high), new Color(.1f, .1f, .18f, .3f)).Round(16).Soft(32); Flat(At(r, 0, 0, wide, high), Color.white).Round(16);
-        float at = 48;
-        foreach (var (head, text) in s.parts) { Line(head, 34, new Color(.76f, .34f, .10f), true, 10); Line(text, 38, Ink, false, 44); }
-        storyOver = at - 44 - (high - 24);
-
-        void Line(string text, int size, Color color, bool thick, float after)
+        const float wide = SideW, high = SideH - 100, pad = 48, inner = wide - 2 * pad;
+        var r = At(all, 0, 100, wide, high); Flat(At(r, 0, 6, wide, high), new Color(.1f, .1f, .18f, .3f)).Round(16).Soft(32); Flat(At(r, 0, 0, wide, high), Color.white).Round(16);
+        // The largest letters with which all of it fits.
+        var told = new List<(Text text, bool head)>(); foreach (var (head, text) in s.parts) { Line(head, new Color(.76f, .34f, .10f), true); Line(text, Ink, false); }
+        for (int size = 38; ; size -= 2)
         {
-            var t = Word(At(r, pad, at, inner, size), text, size, color, TextAnchor.UpperLeft, thick, false, true); t.lineSpacing = 1.1f;
-            float tall = t.preferredHeight; t.rectTransform.sizeDelta = new Vector2(inner, tall); at += tall + after;
+            float at = 40; foreach (var (t, head) in told) { t.fontSize = head ? size - 4 : size; float tall = t.preferredHeight; var on = t.rectTransform; on.anchoredPosition = new Vector2(pad, -at); on.sizeDelta = new Vector2(inner, tall); at += tall + (head ? 8 : size); }
+            storyOver = at - size - (high - 24); if (storyOver <= 0 || size <= 28) break;
         }
+
+        void Line(string text, Color color, bool head) { var t = Word(At(r, pad, 0, inner, 40), text, 38, color, TextAnchor.UpperLeft, head, false, true); t.lineSpacing = 1.1f; told.Add((t, head)); }
     }
 
     // ---------------------------------------------------------------- the story of the world

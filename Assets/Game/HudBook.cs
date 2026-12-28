@@ -5,8 +5,7 @@ using UnityEngine.UI;
 
 /// <summary>All heroes, and the page of one of them.
 /// Gallery: every hero stands there once, on a card with the strip of the element; a star marks who is in the team. Few heroes: one row of large cards. Many: two rows that are pushed sideways, and a choice of the class.
-/// Page (owner's drawing, 26 December 2026): the large card on the left, the numbers above, then two tall cards, the skill and the wider ultimate, and the three passives lying one below the other. Arrows, the small portraits above or a push on the large card lead to the next hero.
-/// The texts come out of Kit.cs with their marks (Glossary, Passage). Words with a dotted line below explain themselves on press and hold (Hint). A short tap on a card opens the skill page (HudSkill.cs).</summary>
+/// Page: the hero cut out, large, with the name, the numbers and the skills; a tap on a skill opens its page (HudSkill.cs), where the text and every marked word stand in large letters.</summary>
 public partial class Hud
 {
     // ---------------------------------------------------------------- the large pictures
@@ -132,130 +131,86 @@ public partial class Hud
     // ---------------------------------------------------------------- the page of one hero
 
     public const float Smallest = 20;                 // no text of a skill is smaller than this, of 1080
-    const float CardsY = 262, CardsH = 750, Strip = 96, Between = 18;          // where the cards begin and how far down they reach; the flat card of the class passive below the others; room between two cards
+    const float SideW = 950, SideH = 814;          // the right side of the page
     static readonly Color Deep = new(.071f, .024f, .035f);
-    Job shown = Job.Warrior; (Job, Vector2, float, bool, bool, int) built; Hint hint; Func<char, bool, float, float> ruler;
+    Job shown = Job.Warrior; (Job, Vector2, float, bool, bool, int) built; Func<char, bool, float, float> ruler;
     (Job, Vector2, float, bool, bool, int) Glass() { var r = ((RectTransform)pages).rect; return (shown, r.size, pages.GetComponent<Canvas>().scaleFactor, Fights(Kit.Of(shown)), inStory, Progress.Level(shown)); }
 
-    /// <summary>What a text has got and what it needs. ok: large enough to read, whole, and every mark known.</summary>
-    public struct Fitted { public string name, wrong; public float size, high, room; public bool ok; }
-    readonly List<Fitted> fits = new();
+    string heroFault = ""; int heroSkills;          // what does not fit on the page, "" if all does; how many skills it shows
 
+    /// <summary>The page of one hero (Design/UI.md, "CZN screen by screen"): the hero stands large at the left, cut out, on pale ground with leaning blocks in the colour of the element; on it the name, element, class and what the hero does; beside it what the hero says and the faces of the others. At the right the numbers, the skills as pictures (a tap opens the skill page, where every word is explained) and the way to the next level.</summary>
     void Book()
     {
-        if (book && built == Glass()) return; Forget("hero", ref book); var k = Kit.Of(shown); var e = Element(k); built = Glass(); fits.Clear(); bool light = e.sign == "light"; Color plate = light ? new Color(.97f, .82f, .47f) : new Color(.94f, .478f, .11f), frame = light ? new Color(1, .87f, .55f) : new Color(1, .698f, .243f), onPlate = light ? Ink : Color.white; ruler = Prose.Ruler(plain, heavy, built.Item3);
-        var all = Hall("Hero", out book); bookBack = Header(all, "back", "Heroes", () => Open("heroes")); Where_(all); if (HelpWay) HelpButton(all);
-        // The clear pane that catches the finger lies over the cards, but below nothing that can be touched.
-        hint = null; var words = new List<Hint.Word>(); var cards = new List<(Rect at, int skill)>();
-        // The large card.
-        const float W = 530, H = 742; var card = At(all, 70, 146, W, H); Flat(At(card, 0, 6, W, H), new Color(.1f, .1f, .18f, .4f)).Round(16).Soft(40); var deep = new Color(.045f, .015f, .025f); Flat(At(card, 0, 0, W, H), new Color(.40f, .16f, .15f)).Round(16).Foot(deep);
-        Late("hero", Draw(At(card, 0, 0, W, H), null, new Rect(0, 0, 1, 1), Color.white).Round(16), k, "portrait", () => OldFace(0, W / H)); Edge(card, 20, e.strip); Flat(At(card, -12, -12, W + 24, H + 24), A(Lead, .55f)).Round(26).Line(1.5f); Flat(At(card, 0, 0, W, H), A(Color.white, .9f)).Round(16).Line(4);
-        // The name stands on a white plate of its own below the card, which is 5:7 and shows the whole drawing.
-        var name = At(all, 70, 146 + H + 10, W, 122); Flat(At(name, 0, 6, W, 122), new Color(.1f, .1f, .18f, .28f)).Round(16).Soft(30); Flat(At(name, 0, 0, W, 122), Color.white).Round(16); Flat(At(name, 16, 24, 7, 74), e.strip);
-        Word(At(name, 40, 4, 300, 80), k.hero, (int)Mathf.Min(68, 68 * 300 / Measure(k.hero, 68)), Ink, thick: true, dark: false); Word(At(name, 42, 80, 420, 32), e.word + " " + k.Name.ToLowerInvariant(), 27, Lead, dark: false); if (Fights(k)) { Member(name, 330, 47, 28, Fire); Word(At(name, 368, 43, 160, 36), "In the team", 25, Ink, thick: true, dark: false); }
-        for (int i = 0; i < 2; i++) { Flat(At(card, 38, 24 + i * 62, 52, 52), i == 0 ? Ink : e.strip).Cut(10); Sign(At(card, 45, 31 + i * 62, 38, 38), i == 0 ? Names[(int)k.job] : e.sign, i == 0 || e.sign == "burn" ? White : Ink); }
-        var story = Stories.GetValueOrDefault(k.hero); storyTabs = story != null;
-        int faces = Others(all, card, W, H, k);
-        // The level, and the way to raise it, at the top of the card.
-        if (Progress.Owns(shown)) { Press(card, W - 236, 20, 216, 144, "raise", "", Kind_.White, () => Open("raise")); Word(At(card, W - 236, 38, 216, 50), Said("level", Progress.Level(shown)), 34, Fire, TextAnchor.MiddleCenter, true, false); Word(At(card, W - 236, 92, 216, 50), Said("raise"), 36, Ink, TextAnchor.MiddleCenter, true, false); }
-        float grown = Grown(Progress.Level(shown));
-        if (story != null) { float x = Mathf.Max(850, 620 + faces * 98 + 18); StoryTabs(all, x, Mathf.Min(224, (1312 - x) / 2)); if (inStory) { StoryPanel(all, story); return; } }
-        // Numbers: seven in one row (owner, 27 December 2026). The name above over the whole width, below it sign and value. Defense is the part of a hit that never arrives.
-        string Part(float v) => (v * 100).ToString("0") + "%";
-        (string sign, string name, float v, string text)[] list = { ("health", "Health", k.health * grown / 200, (k.health * grown).ToString("0")), ("power", "Attack", k.attack * grown / Stats.VeryHighAttack, Hits(k, grown)), ("knight", "Defense", (1 - k.soak) / .6f, Part(1 - k.soak)), ("vanish", "Evade", k.evade / .6f, Part(k.evade)), ("guard", "Block", k.block / .6f, Part(k.block)), ("assassin", "Attack speed", 1 / k.interval / 1.8f, (1 / k.interval).ToString("0.0") + "/sec"), ("step", "Movement speed", k.pace / 7, k.pace.ToString("0.0") + " m/sec") };
-        const float statH = 72, fast = 191, few = (1230 - 6 * 12 - 2 * fast) / 5; float statX = 620;          // the two speeds have long names and get wider plates
+        if (book && built == Glass()) return; Forget("hero", ref book); var k = Kit.Of(shown); var e = Element(k); built = Glass(); heroFault = ""; ruler = Prose.Ruler(plain, heavy, built.Item3); int tone = k.hero == "Celestia" ? 2 : 0;
+        var all = Whole(pages, "Hero"); book = all; float wide = built.Item2.x, unit = 1080f / Screen.height, edge = Mathf.Max(60, (Screen.width - Screen.safeArea.xMax) * unit + 16), left = Mathf.Max(0, Screen.safeArea.xMin * unit), right = wide - edge - SideW;
+        var ground = Draw(Whole(all, "Ground"), page, new Rect(0, 0, 1, 1), Color.white); ground.raycastTarget = true; grounds.Add(ground);
+
+        // The thin ring, the leaning blocks and the hero on them.
+        var (light, deep) = Blocks_[tone]; Flat(At(all, left + 170, 60, 860, 860), A(light, .5f)).Round(430).Line(12); Flat(At(all, left + 110, 0, 980, 980), A(light, .45f)).Round(490).Line(2);
+        void Lean(float x, float y, float w, float h) => Flat(At(all, left + x, y, w, h), light).Foot(deep).lean = h * .25f;
+        Lean(230, 130, 640, 260); Lean(900, 130, 60, 260); Lean(330, 420, 500, 285); Lean(130, 740, 300, 220);
+        Flat(At(all, left + 60, 1060, right - left - 120, 2), A(Lead, .35f)); Flat(At(all, left + 60, 1054, 60, 14), A(Lead, .5f));
+        bool cut = k.art != null; float fw = !cut ? 590 : tone == 2 ? 864 : 1248, fh = !cut ? 826 : tone == 2 ? 1210 : 1188; var figure = At(all, left + (!cut ? 200 : tone == 2 ? 160 : 0), tone == 2 && cut ? -26 : cut ? -4 : 130, fw, fh);
+        larges.Add(new Large { page = "hero", on = Draw(figure, null, new Rect(0, 0, 1, 1), Color.white), file = cut ? File(k, "stand") : null, part = new Rect(0, 0, 1, 1), old = () => OldFace(0, fw / fh) }); Slide(figure, -70);
+        var push = Flat(At(all, left, 130, 1130, 680), Clear); push.raycastTarget = true; push.gameObject.AddComponent<Swipe>().act = Next;
+
+        // The way back, the help and the places of the team.
+        TopBack(all, "back", "Heroes", () => Open("heroes")); bookBack = places["back"]; var bar = At(all, wide - edge - 1850, 0, 1920, 1080); Where_(bar); if (HelpWay) HelpButton(bar);
+
+        // The name on its dark bar, element and class, and what the hero does.
+        const float NameW = 652; var name = At(all, left + 171, 812, NameW, 230); Flat(At(name, -10, -10, NameW + 20, 250), A(Color.white, .5f)).Cut(14); Flat(At(name, 0, 0, NameW, 230), A(Color.white, .96f)).Cut(8); Flat(At(name, 0, 0, NameW, 64), Ink).Cut(8);
+        Word(At(name, 0, 0, NameW, 62), k.hero, 42, Color.white, TextAnchor.MiddleCenter, true, false); if (Fights(k)) { Word(At(name, NameW - 260, 0, 200, 62), "In the team", 25, Gold, TextAnchor.MiddleRight, true, false); Member(name, NameW - 50, 17, 28, Gold); }
+        float first = Wide(e.word, 34) + 66, second = Wide(k.Name, 34) + 66, from = (NameW - first - second - 50) / 2; Badge(from, e.sign, e.word, e.strip, e.sign == "burn" ? Color.white : Ink); Badge(from + first + 50, Names[(int)k.job], k.Name, Ink, Color.white); Flat(At(name, 48, 138, NameW - 96, 1.5f), Hair);
+        if (cut) Fit("role", Word(At(name, 30, 144, NameW - 60, 80), Said("role." + k.hero), 26, Ink, TextAnchor.MiddleCenter, false, false, true), 80);
+        void Badge(float at, string sign, string word, Color plate, Color ink) { Flat(At(name, at, 76, 52, 52), plate).Cut(8); Sign(At(name, at + 8, 84, 36, 36), sign, ink); Word(At(name, at + 66, 76, 300, 52), word, 34, Ink, thick: true, dark: false); }
+
+        // What the hero says, and the faces of the others.
+        if (cut) Fit("spoken", Word(At(all, right - 270, 122, 900, 92), Said("spoken." + k.hero), 34, Ink, TextAnchor.UpperLeft, false, false), 92);
+        Others(all, right - 158, 250, k);
+
+        // The right side: skills or story.
+        var story = Stories.GetValueOrDefault(k.hero); storyTabs = story != null; var column = At(all, right, 226, SideW, SideH); Slide(column, 50);
+        if (story != null) { StoryTabs(column, 0, 0, 250); if (inStory) { StoryPanel(column, story); return; } }
+
+        // The level and seven numbers. Defense is the part of a hit that never arrives.
+        static string Part(float v) => (v * 100).ToString("0") + "%";
+        bool owned = Progress.Owns(shown); int level = Progress.Level(shown); float grown = Grown(level);
+        (string sign, string name, string text)[] list = { ("health", "Health", (k.health * grown).ToString("0")), ("power", "Attack", Hits(k, grown)), ("knight", "Defense", Part(1 - k.soak)), ("vanish", "Evade", Part(k.evade)), ("guard", "Block", Part(k.block)), ("assassin", "Attack speed", (1 / k.interval).ToString("0.0") + "/sec"), ("step", "Movement speed", Travels(k).ToString("0.0") + " m/sec") };
+        const float StatY = 100, CellW = SideW / 4, CellH = 108; Flat(At(column, 0, StatY + 6, SideW, 2 * CellH), new Color(.1f, .1f, .18f, .22f)).Cut(12).Soft(24); Flat(At(column, 0, StatY, SideW, 2 * CellH), A(Color.white, .96f)).Cut(12); Flat(At(column, 24, StatY + CellH, SideW - 48, 1.5f), Hair);
+        if (owned) { string text = Said("level", level); Word(At(column, 24, StatY, CellW - 30, CellH), text, (int)Mathf.Min(46, 46 * (CellW - 36) / Wide(text, 46)), Fire, thick: true, dark: false); }
         for (int i = 0; i < list.Length; i++)
         {
-            float statW = i < 5 ? few : fast; var r = At(all, statX, 134, statW, statH); statX += statW + 12; Flat(r, A(Color.white, .75f)).Round(6); Word(At(r, 12, 5, statW - 16, 24), list[i].name, 20, Lead, dark: false); Sign(At(r, 11, 32, 26, 26), list[i].sign, Lead); Word(At(r, 44, 28, statW - 56, 34), list[i].text, 25, Ink, TextAnchor.MiddleRight, true, false);
-            Flat(At(r, 12, 63, statW - 24, 4), new Color(.80f, .82f, .85f)).Round(2); var v = Flat(At(r, 12, 63, statW - 24, 4), Fire).Far(Gold); v.round = 2; v.Fill = Mathf.Clamp01(list[i].v);
+            var (sign, what, text) = list[i]; var c = At(column, (i + 1) % 4 * CellW, StatY + (i + 1) / 4 * CellH, CellW, CellH); Sign(At(c, 20, 18, 28, 28), sign, Lead);
+            Word(At(c, 54, 14, CellW - 58, 36), what, (int)Mathf.Min(25, 25 * (CellW - 62) / Wide(what, 25)), Lead, dark: false); Word(At(c, 22, 50, CellW - 30, 46), text, (int)Mathf.Min(36, 36 * (CellW - 36) / Wide(text, 36)), Ink, thick: true, dark: false);
         }
-        // Cards.
-        // Both skills in the same size, the two passives in two rows beside them, the passive of the class as a flat card below, as wide as all of them (owner, 27 December 2026).
-        const float skillW = 375, passiveX = 620 + 2 * (skillW + 20), passiveW = 1850 - passiveX; float high = k.Own != null ? CardsH - Strip - Between : CardsH;
-        Head(620, "Skills", 2 * skillW + 20); Head(passiveX, "Passives", passiveW); Tall(620, k.Active, false); Tall(620 + skillW + 20, k.Ultimate, true);
-        // The two passives are of the same height; where the text of one does not fit, it takes the room the other leaves free.
-        float both = high - Between, need = Need(k.First), one = Mathf.Clamp(both / 2, need, Mathf.Max(need, both - Need(k.Other))); Lying(CardsY, one, k.First); Lying(CardsY + one + Between, both - one, k.Other); if (k.Own != null) Flat_(k.Own);
-        Panel_(k, words);
 
-        void Head(float x, string text, float w) { Word(At(all, x, 212, 300, 40), text, 27, Ink, thick: true, dark: false); float after = x + 20 + Measure(text, 27); Flat(At(all, after, 232, x + w - after, 1.5f), Hair); Flat(At(all, x + w - 40, 230, 40, 5), Lead); }
-
-        // Letters of a passage, its dotted lines, and what of it can be held.
-        void Write(RectTransform on, Vector2 from, float x, float y, Passage p)
+        // The skills: picture, kind and name.
+        var told = Told(k); heroSkills = told.Count; const float SkillY = 344, Gap = 14, Pic = (SideW - 4 * Gap) / 5, SkillH = 298;
+        for (int i = 0; i < told.Count; i++)
         {
-            var r = At(on, x, y, p.wide, p.high); r.gameObject.AddComponent<Prose>().Say(p, plain, false); Still(r); r = At(on, x, y, p.wide, p.high); r.gameObject.AddComponent<Prose>().Say(p, heavy, true); Still(r); if (p.spots.Count == 0) return;
-            r = At(on, x, y, p.wide, p.high); var d = r.gameObject.AddComponent<Dots>(); d.picture = icons; d.full = Cell("").center; d.say = p; Still(r); int first = words.Count == 0 ? 0 : words[^1].group + 1;
-            foreach (var s in p.spots) words.Add(new Hint.Word { id = s.id, group = first + s.group, at = new Rect(from.x + x + s.at.x, from.y + y + s.at.y, s.at.width, s.at.height) });
+            int n = i; var s = told[i]; bool great = s == k.Ultimate; var r = At(column, i * (Pic + Gap), SkillY, Pic, SkillH); places["heroskill" + i] = r;
+            Flat(At(r, 0, 5, Pic, Pic), new Color(.1f, .1f, .18f, .3f)).Cut(10).Soft(18); SkillTile(r, 0, 0, Pic, k, s, "hero"); Flat(At(r, 0, 0, Pic, Pic), great ? Amber : Color.white).Cut(10).Line(great ? 6 : 4);
+            string kind = Kind(k, s); Word(At(r, 0, Pic + 10, Pic, 26), kind, (int)Mathf.Min(20, 20 * Pic / Wide(kind, 20)), great ? AmberFoot : Lead, TextAnchor.MiddleCenter, true, false);
+            var (rows, size) = Named(s.name, 27, Pic); if (rows.Count > 2 || size < Smallest) heroFault += $" {s.name}: {rows.Count} rows of {size:0};"; float y = Pic + 38; foreach (string part in rows) { Word(At(r, 0, y, Pic, size * 1.14f), part, (int)size, Ink, TextAnchor.MiddleCenter, true, false); y += size * 1.14f; }
+            OnTap(Flat(At(r, 0, 0, Pic, SkillH), Clear), () => ShowSkill(n));
         }
-        static void Still(RectTransform r) => r.GetComponent<Graphic>().raycastTarget = false;
+        if (owned) Orange(column, SideW - MainW, SideH - MainH, true, "raise", Said("raise"), () => Open("raise"));
 
-        // The largest size at which the text has room, not below the smallest one.
-        Passage Best(string text, float width, float room, float size, float least = Smallest) { while (true) { var p = Passage.Lay(text, k, width, size, ruler); if (p.high <= room && !p.torn || size <= least) return p; size = Mathf.Max(least, size - 1); } }
-        void Note(string name, Passage p, float room) => fits.Add(new Fitted { name = name, wrong = string.Join(" ", p.wrong), size = p.size, high = p.high, room = room, ok = p.high <= room + .5f && !p.torn && p.size >= Smallest && p.wrong.Count == 0 });
-
-        // The picture of a skill as a square, in the form of the tiles of the fight.
-        void Square(RectTransform r, Skill s, Color edge, float thick) { float w = r.sizeDelta.x; Late("hero", Draw(At(r, 0, 0, w, w), null, new Rect(0, 0, 1, 1), Color.white).Round(10), k, "skill" + Array.IndexOf(k.skills, s), () => OldSkill(s, 1)); Flat(At(r, 0, 0, w, w), A(edge, .9f)).Round(10).Line(thick); More(r, w > 150 ? 38 : 30); }
-
-        void Tall(float x, Skill s, bool great)
-        {
-            cards.Add((new Rect(x, CardsY, skillW, high), great ? 1 : 0)); var from = new Vector2(x, CardsY); const float w = skillW, round = 14, left = 24, foot = 22, side = 184, aside = left + side + 16, narrow = w - aside - 22; var r = At(all, x, CardsY, w, high); float inner = w - left - 18; var line = great ? frame : s.auto ? Sky : light ? plate : Fire;
-            Flat(At(r, 0, 6, w, high), great ? light ? new Color(.74f, .58f, .26f, .55f) : new Color(.80f, .34f, .10f, .62f) : new Color(.1f, .1f, .18f, .38f)).Round(round).Soft(great ? 38 : 26); Flat(At(r, 0, 0, w, high), Deep).Round(round);
-            // Above the picture as a square like the tile of the fight, beside it name and cost, below the text over the whole width.
-            Square(At(r, left, left, side, side), s, White, 3); var (rows, big) = Rows(s.name, 34, narrow); float y = left - 4; foreach (string part in rows) { Word(At(r, aside, y, narrow, big * 1.12f), part, (int)big, great ? new Color(1, .784f, .31f) : White, thick: true, dark: false); y += big * 1.12f; }
-            Word(At(r, aside, y + 5, narrow, 24), great ? "ULTIMATE" : s.auto ? "AUTO SKILL" : "SKILL", 20, great ? light ? plate : Glossary.Burn : Glossary.Event, thick: true, dark: false); Cost(r, from, aside, left + side - 50, great ? "100" : k.rest.ToString("0.#"), great ? "[mana:mana]" : "[wait:sec]", great);
-            float top = left + side + 18, room = high - foot - top; var p = Best(s.text, inner, room, 24); Note(s.name, p, room); Write(r, from, left, top, p); Flat(At(r, 0, 0, w, high), s.auto || great ? line : A(line, .8f)).Round(round).Line(great ? 4 : 3);
-        }
-        float Title(string text, float size, float width) => Mathf.Floor(Mathf.Min(size, size * width / Mathf.Max(1, Measure(text, size))));
-        // A name in one row or more, broken between words, as large as the longest word allows.
-        (List<string> rows, float size) Rows(string text, float size, float width)
-        {
-            var parts = text.Split(' '); foreach (string one in parts) size = Mathf.Min(size, Title(one, size, width)); var rows = new List<string>();
-            foreach (string one in parts) if (rows.Count > 0 && Measure(rows[^1] + " " + one, size) <= width) rows[^1] += " " + one; else rows.Add(one); return (rows, size);
-        }
-
-        // What it costs, beside the picture.
-        void Cost(RectTransform r, Vector2 from, float x, float y, string number, string unit, bool great)
-        {
-            float n = Measure(number, 32); var p = Passage.Lay(unit, k, 200, Smallest, ruler, great ? onPlate : null); var c = At(r, x, y, 12 + n + 7 + p.wide + 12, 50); Flat(c, great ? A(plate, .95f) : new Color(.13f, .12f, .19f)).Round(10);
-            Word(At(c, 12, 0, n, 50), number, 32, great ? onPlate : Color.white, thick: true, dark: false); Write(c, from + new Vector2(x, y), 12 + n + 7, 14, p);
-        }
-
-        // Where the text of a passive begins on its card (below the name, and the word for its kind), and how high the card has to be for the text at the smallest size.
-        float From(Skill s, out float big) { big = Title(s.name, 30, passiveW - 166); return 18 + big + 10 + (s.tag == "Passive" ? 0 : 27); }
-        float Need(Skill s) => From(s, out _) + 14 + Passage.Lay(s.text, k, passiveW - 166, Smallest, ruler).high;
-
-        void Lying(float y, float tall, Skill s)
-        {
-            const float x = passiveX, w = passiveW, round = 14, wide = 120, left = 154, inner = w - left - 12; cards.Add((new Rect(x, y, w, tall), s == k.First ? 2 : 3)); var from = new Vector2(x, y); var r = At(all, x, y, w, tall);
-            Flat(At(r, 0, 5, w, tall), new Color(.1f, .1f, .18f, .38f)).Round(round).Soft(26); Flat(At(r, 0, 0, w, tall), Deep).Round(round); Square(At(r, 18, 20, wide, wide), s, White, 2);
-            string tag = s.tag == "Passive" ? "" : s.tag.ToUpperInvariant(); float top = From(s, out float big); Word(At(r, left, 18, inner, big), s.name, (int)big, White, thick: true, dark: false);
-            if (tag != "") Word(At(r, left, top - 30, inner, 24), tag, 20, Dim, thick: true, dark: false);
-            float room = tall - 14 - top; var p = Best(s.text, inner, room, 23); Note(s.name, p, room); Write(r, from, left, top, p); Flat(At(r, 0, 0, w, tall), A(White, .5f)).Round(round).Line(2);
-        }
-
-        // The passive of the class: sign, name, a thin line, the text in the middle of the height.
-        void Flat_(Skill s)
-        {
-            const float x = 620, w = 1230, round = 14, left = 330, inner = w - left - 20; float y = CardsY + CardsH - Strip; cards.Add((new Rect(x, y, w, Strip), 4)); var from = new Vector2(x, y); var r = At(all, x, y, w, Strip); Flat(At(r, 0, 5, w, Strip), new Color(.1f, .1f, .18f, .38f)).Round(round).Soft(26); Flat(At(r, 0, 0, w, Strip), Deep).Round(round);
-            Flat(At(r, 16, 16, 64, 64), plate).Round(10); Sign(At(r, 28, 28, 40, 40), s.icon, onPlate); float big = Title(s.name, 29, left - 114); Word(At(r, 98, 16, left - 114, 34), s.name, (int)big, White, thick: true, dark: false); Word(At(r, 98, 52, left - 114, 26), s.tag.ToUpperInvariant(), 20, new Color(.957f, .76f, .353f), thick: true, dark: false); Flat(At(r, left - 18, 18, 1.5f, Strip - 36), A(White, .35f));
-            const float room = Strip - 16; var p = Best(s.text, inner, room, 23); Note(s.name, p, room); Write(r, from, left, (Strip - p.high) / 2, p); Flat(At(r, 0, 0, w, Strip), plate).Round(round).Line(3);
-        }
-
-        // The panel with the explanation. One for all words; only its letters change.
-        void Panel_(Kit kit, List<Hint.Word> held)
-        {
-            var r = At(all, 610, CardsY - 10, 1250, CardsH + 20); hint = r.gameObject.AddComponent<Hint>(); hint.board = all; hint.words.AddRange(held); hint.tap = p => { foreach (var c in cards) if (c.at.Contains(p)) { ShowSkill(c.skill); return; } }; hint.lights = new Graphic[2]; for (int i = 0; i < 2; i++) { hint.lights[i] = Flat(At(all, 0, 0, 10, 10), A(White, .16f)).Round(7); hint.lights[i].enabled = false; }
-            var n = NewPane(all); hint.panel = n.at; hint.fade = n.fade; hint.fill = id => { var g = Glossary.Of(id); return n.Say(g.name, g.sign == "star" ? Star : Cell(g.sign), g.color, Passage.Lay(g.text, kit, Pane.Wide - 2 * Pane.Side, 23, ruler, flat: true)); };
-        }
+        void Fit(string what, Text t, float room) { if (t.preferredHeight > room + .5f) heroFault += $" {what}: needs {t.preferredHeight:0} of {room:0};"; }
     }
 
-    /// <summary>The way to the other heroes: the small portraits above, and a push on the large card. No arrows on the card (owner, 27 December 2026).
-    /// Returns how many portraits stand there; fewer where the page has tabs beside them.</summary>
-    int Others(RectTransform all, RectTransform card, float W, float H, Kit k)
+    /// <summary>Metres a second on the way outside of combat, as the fight does it (Locks.cs).</summary>
+    static float Travels(Kit k) => k.role == Role.Support ? Pace.WalkFast : k.job == Job.Warrior ? Pace.RunMedium : k.job == Job.Assassin ? Pace.RunFast : k.pace;
+
+    /// <summary>The faces of the heroes one below the other: a tap opens the page of that hero, a push on the figure the next one.</summary>
+    void Others(RectTransform all, float x, float y, Kit k)
     {
-        var push = Flat(At(card, 0, 0, W, H), Clear); push.raycastTarget = true; push.gameObject.AddComponent<Swipe>().act = Next; var list = Everybody(); if (list.Count < 2) return 0; int here = Mathf.Max(0, list.FindIndex(j => Kit.Of(j).hero == k.hero));
-        int Seen = storyTabs ? 3 : 6; int from = Mathf.Clamp(here - 2, 0, Mathf.Max(0, list.Count - Seen));
-        for (int i = from; i < Mathf.Min(list.Count, from + Seen); i++) { var job = list[i]; bool on = i == here; var o = Kit.Of(job); var r = At(all, 620 + (i - from) * 98, 18, 86, 86); places["to" + job] = r; Draw(At(r, 0, 0, 86, 86), Portrait(o, 0, 1, .8f), on ? Color.white : new Color(.72f, .72f, .76f)).Round(12); Flat(At(r, 0, 0, 86, 86), on ? Fire : Hair).Round(12).Line(on ? 5 : 2); OnTap(Flat(At(r, -6, -14, 98, 110), Clear), () => { if (job != shown) Turn(job); }); }
-        return Mathf.Min(Seen, list.Count);
+        const int Seen = 5; var list = Everybody(); if (list.Count < 2) return; int here = Mathf.Max(0, list.FindIndex(j => Kit.Of(j).hero == k.hero)), from = Mathf.Clamp(here - 2, 0, Mathf.Max(0, list.Count - Seen));
+        for (int i = from; i < Mathf.Min(list.Count, from + Seen); i++)
+        {
+            var job = list[i]; bool on = i == here; var r = At(all, x, y + (i - from) * 146, 116, 116); places["to" + job] = r; Flat(At(r, 0, 4, 116, 116), new Color(.1f, .1f, .18f, .3f)).Cut(8).Soft(14); Flat(At(r, 0, 0, 116, 116), Color.white).Cut(8);
+            Draw(At(r, 0, 0, 116, 116), Portrait(Kit.Of(job), 0, 1, .8f), on ? Color.white : new Color(.66f, .66f, .70f)).Cut(8); Flat(At(r, 0, 0, 116, 116), on ? Fire : Color.white).Cut(8).Line(on ? 6 : 3); OnTap(Flat(At(r, -14, -14, 144, 144), Clear), () => { if (job != shown) Turn(job); });
+        }
     }
 
     float Measure(string text, float size) { float w = 0; foreach (char c in text) w += ruler(c, true, size); return w; }
@@ -270,10 +225,8 @@ public partial class Hud
     public static List<Job> Heroes => Everybody(); public static Job Shown => one.shown;
     /// <summary>Only for checks: as if the large card were pushed to the side.</summary>
     public static void Push(int way) => one.Next(way);
-    /// <summary>Only for checks: all texts of the page, and the pane with the words that can be held.</summary>
-    public static IReadOnlyList<Fitted> Fits => one.fits; public static Hint Held => one.hint;
+    /// <summary>Only for checks: what does not fit on the page, "" if all does; and how many skills it shows, 0 while it shows the story.</summary>
+    public static (string fault, int skills) HeroState => (one.heroFault, one.storyTabs && one.inStory ? 0 : one.heroSkills);
     /// <summary>Only for checks: how this text would be broken into lines.</summary>
     public static Passage Try(string text, float width, float size) => Passage.Lay(text, Kit.Of(one.shown), width, size, one.ruler);
-    /// <summary>Only for checks: a place on the page in points of the glass.</summary>
-    public static Vector2 OnGlass(Vector2 board) { if (!one || !one.hint || !one.hint.board) return default; var r = one.hint.board.rect; return one.hint.board.TransformPoint(new Vector3(r.xMin + board.x, r.yMax - board.y)); }
 }
