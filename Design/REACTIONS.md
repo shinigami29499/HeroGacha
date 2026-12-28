@@ -54,6 +54,14 @@ Owner: fight team lead (from 27 December 2026; first written by the main session
 8. **Who is immune to what:** list every skill and enemy that gives or has an immunity (Fire Dome, Invulnerable, big enemies).
 9. **What is not a reaction:** damage, burn, poison and healing go on as before.
 
+## A light blow by hand holds the feet
+
+The owner, 28 December 2026:
+
+> Fix issue where a model start walking when being hit by mele. Mele Hit that not ministun will not interrupt nor mini stun but should lock target movment for a brief moment to look more realisstic that they being hit
+
+The rule (`Fighter.Plant`, both numbers there): a light blow by hand or foot, one that stops nothing, holds the feet of the one who is hit for 0.2 s. It takes no step and does not walk or run; head and chest jerk as before, the body does not slide, and its own attack, cast or guard goes on. It is no reaction and no crowd control: no star, no word, no immunity or breath starts or ends by it. For 0.3 s after a hold the next light blow does not hold, so several attackers cannot nail somebody down. Not held: by a shot; during a dash, a run-up or a leap; whoever is immune to Move or invulnerable, lies or is in the air; giants. The same for heroes, enemies and the hero the player leads. Checks: `LightCheck.cs` (lines "light hit", in the simulator `light 0 8`).
+
 ## How the game does it
 
 Code: `Assets/Game/Reactions.cs` (`Fighter.React`), body motions in `Daze.cs`, checks in `ReactCheck.cs` (lines "reactions", in the simulator `react 0 4 lin`). In the demo playground every reaction has a button.
