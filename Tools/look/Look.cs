@@ -34,7 +34,7 @@ public static class Look
     static void Main(string[] a)
     {
         if(a[1] is "beam" or "call"){Beam(a[0],a[1]=="call");return;}
-        if(a[1]=="kick"){Film(a);return;}if(a[1]=="burn"){Burns(a);return;}if(a[1]=="steps"){Steps_(a);return;}
+        if(a[1]=="kick"){Film(a);return;}if(a[1]=="burn"){Burns(a);return;}if(a[1]=="steps"){Steps_(a);return;}if(a[1] is "fan" or "fist"){Punches(a);return;}
         // The blows of Lin, one after another: as before on the left (Fx.Arc, Fx.Lance), as now on the right (Swing.cs). The places of chest, hips, fist and foot are read off her key poses, about.
         bool west=a.Length>2&&a[2]=="west";float fire=a.Length>3?float.Parse(a[3],System.Globalization.CultureInfo.InvariantCulture):1;const int fps=30;using var w=new BinaryWriter(File.Create(a[0]));int each=Each,count=a[1]=="all"?Blows.Length:1;w.Write(count*each);w.Write(fps);
         typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Skin());UnityEngine.Random.R=new System.Random(5);
@@ -162,6 +162,26 @@ public static class Look
             json.Append(i>0?",[":"[").Append(string.Join(",",seg.Select(x=>FormattableString.Invariant($"[{x.a.x:0.###},{x.a.y:0.###},{x.a.z:0.###},{x.b.x:0.###},{x.b.y:0.###},{x.b.z:0.###},{x.r:0.###}]")))).Append(']');
         }
         File.WriteAllText(a[0]+".json",json.Append(']').ToString());Console.WriteLine($"steps: most corner points of threads for all prints in one picture {most}");
+    }
+    // The wide punch ("fan") or the giant fist with its wake and burst ("fist"), with three stand-ins where enemies would be. The fist itself is a mesh and cannot be drawn here. "side": seen level.
+    static void Punches(string[] a)
+    {
+        const int fps=30,frames=30;Time.captureFramerate=fps;if(a.Length>2&&a[2]=="side")FollowCam.View=Quaternion.identity;
+        using var w=new BinaryWriter(File.Create(a[0]));w.Write(frames);w.Write(fps);Skin();typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Held);
+        var json=new System.Text.StringBuilder("[");var most=0;Vector3 from=new(-1.5f,0,0),dir=Vector3.right;bool fan=a[1]=="fan";
+        var stand=fan?new[]{new Vector3(-.2f,0,.1f),new Vector3(.7f,0,.9f),new Vector3(.8f,0,-.8f)}:new[]{new Vector3(1.4f,0,0),new Vector3(.3f,0,.5f),new Vector3(1.9f,0,-.3f)};
+        for(int i=0;i<frames;i++)
+        {
+            float t=i/(float)fps,dt=1f/fps;Time.frameCount++;Time.deltaTime=dt;Time.time+=dt;var seg=new List<(Vector3 a,Vector3 b,float r)>();
+            foreach(var at in stand){Vector3 M(float y,float u=0)=>at+Vector3.right*u+Vector3.up*y;seg.AddRange(new[]{(M(1.02f),M(1.02f),.14f),(M(.55f),M(.84f),.11f),(M(.53f),M(.05f,-.12f),.065f),(M(.53f),M(.05f,.12f),.065f)});}
+            seg.AddRange(new[]{(from+Vector3.up*1.02f,from+Vector3.up*1.02f,.14f),(from+Vector3.up*.53f,from+Vector3.up*.86f,.11f),(from+Vector3.up*.53f,from+new Vector3(-.2f,.05f,0),.065f),(from+Vector3.up*.53f,from+new Vector3(.2f,.05f,0),.065f)});
+            float start=4*dt,s=t-start;
+            if(fan&&s>=0&&s<.52f){float k=Mathf.Min(1,s/.22f),go=1-(1-k)*(1-k);Thrust.Fan(from,dir,55,Mathf.Lerp(.45f,3,go),Mathf.SmoothStep(.4f,1,k*3),Mathf.InverseLerp(.22f,.52f,s),7);for(int n=0;n<3;n++){var to=stand[n]+Vector3.up*.7f;if(s>.12f)Thrust.Spray(to,(stand[n]-from).normalized,.95f,(s-.12f)/.46f,3+n);}}
+            if(!fan&&s>=0){const float fly=.4f;float k=Mathf.Min(1,s/fly),go=1-(1-k)*(1-k);var way=dir*3;var at=from+dir*.75f+Vector3.up*.78f+way*go;if(s<.34f)Thrust.Spray(from+dir*.75f+Vector3.up*.78f,dir,.7f,s/.34f,11);if(s<fly+.1f)Thrust.Wake(at,dir,1.05f*Mathf.SmoothStep(.35f,1,k*5),Mathf.Min(2.4f,.5f+way.magnitude*go),s,Mathf.InverseLerp(fly,fly+.1f,s),5);else Thrust.Spray(from+dir*.75f+Vector3.up*.78f+way+dir*.2f,dir,1.55f,(s-fly-.1f)/.5f,9);}
+            Dump(w,typeof(Blaze),false);most=Math.Max(most,Get<List<Vector3>>(typeof(Threads),"v").Count);Sort();Dump(w,typeof(Threads),true);
+            json.Append(i>0?",[":"[").Append(string.Join(",",seg.Select(x=>FormattableString.Invariant($"[{x.a.x:0.###},{x.a.y:0.###},{x.a.z:0.###},{x.b.x:0.###},{x.b.y:0.###},{x.b.z:0.###},{x.r:0.###}]")))).Append(']');
+        }
+        File.WriteAllText(a[0]+".json",json.Append(']').ToString());Console.WriteLine($"{a[1]}: most corner points of threads in one picture {most}");
     }
     static void Burns(string[] a)
     {

@@ -194,7 +194,7 @@ public class Fx : MonoBehaviour
         if (Random.value < .6f) Flakes(at + Vector3.up * .1f, Vector3.up * .3f, tone, 1, .1f);
     }
 
-    /// <summary>A blow lands. weight: 0 light, 1 heavy .. 4 finisher. Its sign is drawn by Hits; here only what flies away from it: sparks, flakes, a few loose tongues. Rings of flames over the floor belong to the giant fist and the slam alone, everything else stays smaller than the body.</summary>
+    /// <summary>A blow lands. weight: 0 light, 1 heavy .. 4 finisher. Its sign is drawn by Hits; here only what flies away from it: sparks, flakes, a few loose tongues. A giant one throws its streaks on the way of the blow (Thrust); nothing else is larger than the body.</summary>
     public static void Hit(Vector3 at, Vector3 away, int weight, Color tone)
     {
         if (!one) return;
@@ -203,12 +203,12 @@ public class Fx : MonoBehaviour
         one.sparks.transform.SetPositionAndRotation(at, Quaternion.LookRotation(away));
         one.sparks.Emit(new ParticleSystem.EmitParams { startColor = Warm(tone) }, giant ? 14 : Mathf.CeilToInt((heavy ? 7 : 3) * Mathf.Lerp(.4f, 1, lit)));
         Flakes(at, away, tone, giant ? 22 : Mathf.CeilToInt((heavy ? 9 : 3) * Mathf.Lerp(.4f, 1, lit)), size * .3f);
-        if (giant) Blaze.Burst(at, away, 8, size, .46f, cold); else if (heavy && lit > .25f) Loose(at, away, 3, size * Mathf.Lerp(.7f, 1, lit), cold);
+        if (giant && cold) Blaze.Burst(at, away, 8, size, .46f, cold); else if (giant) Burst_(at, away, size * 1.25f, .46f); else if (heavy && lit > .25f) Loose(at, away, 3, size * Mathf.Lerp(.7f, 1, lit), cold);
         // No star of light here: only two a second are allowed in the whole picture, so most blows would go without. The sign of every blow is drawn by Hits.
         one.Light(at, tone, heavy ? .9f + .25f * weight : .4f, heavy ? 2.3f + .25f * weight : 1.45f, heavy ? .5f : .25f, heavy ? .3f + .06f * weight : 0);
-        if (!cold && heavy) Puffs(at + Vector3.up * size * .3f, giant ? 4 : 1, size * .24f);
+        if (!cold && heavy) Puffs(at + Vector3.up * size * .3f, giant ? 2 : 1, size * .24f);
         if (!giant) return;
-        Blaze.Wall(foot, .15f, size * 1.3f, .26f + .04f * weight, 9 + 2 * weight, .46f, cold);
+        if (cold) Blaze.Wall(foot, .15f, size * 1.3f, .26f + .04f * weight, 9 + 2 * weight, .46f, cold);
         if (weight == 2) Erupt(foot + Vector3.forward * .35f, tone, .6f + .08f * weight);
     }
 
@@ -399,51 +399,41 @@ public class Fx : MonoBehaviour
 
     IEnumerator Punch(Vector3 from, Vector3 way, float seconds)
     {
-        var dir = way.normalized; float own = Random.Range(0, 50f), next = .04f; var look = new MaterialPropertyBlock(); Vector3 u = Vector3.Cross(dir, FollowCam.Near).normalized, w = Vector3.Cross(dir, u); var turn = Quaternion.LookRotation(dir, FollowCam.Near * .8f + Vector3.up * .5f);
-        Solid(flash, Flash, from + FollowCam.Near * .4f, FollowCam.View, 2.2f, .18f, Color.red, .3f, whole: 1); Blaze.Burst(from, dir, 7, .75f, .34f, false); int rings = 0;
+        var dir = way.normalized; float own = Random.Range(0, 50f), next = .04f; var look = new MaterialPropertyBlock(); var turn = Quaternion.LookRotation(dir, FollowCam.Near * .8f + Vector3.up * .5f);
+        Solid(flash, Flash, from + FollowCam.Near * .4f, FollowCam.View, 2.2f, .18f, Color.red, .3f, whole: 1); Burst_(from, dir, .7f, .34f); int rings = 0;
         for (float t = 0; t < seconds + .10f; t += Time.deltaTime)
         {
             float a = Mathf.Min(1, t / seconds), go = 1 - (1 - a) * (1 - a), big = 1.05f * Mathf.SmoothStep(.35f, 1, a * 5), gone = Mathf.InverseLerp(seconds, seconds + .10f, t); var at = from + way * go;
             look.SetVector(Age, new Vector4(gone, 0, own, 0)); Graphics.DrawMesh(fist, Matrix4x4.TRS(at, turn * Quaternion.Euler(0, 0, 10 * Mathf.Sin(t * 30)), Vector3.one * big), molten, 0, null, 0, look, false, false);
             // fire torn off its edges, streaming back
             float tail = Mathf.Min(2.4f, .5f + way.magnitude * go);
-            for (int i = 0; i < 11; i++)
-            {
-                float r = i * .571f + own, wide = (.44f + .10f * Mathf.Sin(i * 2.4f)) * big; var rim = u * Mathf.Cos(r) + w * Mathf.Sin(r);
-                for (int k = 0; k < 11; k++) { float s = k / 10f; P(k, at + dir * (.30f * big) + rim * (wide * (1 - .75f * s) * (1 + .25f * Mathf.Sin(s * 9 - t * 40 + i))) - dir * (tail * s * (.7f + .3f * Mathf.Sin(i * 1.9f)))); } Blaze.Strip(11, .17f * big, .05f, 1, 1, own + i * 4, gone);
-            }
+            Thrust.Wake(at, dir, big, tail, t, gone, own);
             if (t > next && rings < 3) { rings++; next += .09f; Ring(at - dir * .55f, .32f, .72f, .28f, .045f, (dir + FollowCam.Near * .7f).normalized, -dir * .5f); }
             yield return null;
         }
-        Boom(from + way + dir * .2f, 1.25f); Marks.Put(Marks.Kind.Cracks, from + way, 1.15f); Ring(from + way, .3f, 1.3f, .32f, .06f, (dir + FollowCam.Near * .7f).normalized);
+        Burst_(from + way + dir * .2f, dir, 1.55f, .5f); Puffs(from + way + Vector3.up * .2f, 2, .2f); Flakes(from + way, dir, Color.red, 9, .37f); Marks.Put(Marks.Kind.Cracks, from + way, 1.15f); Ring(from + way, .3f, 1.3f, .32f, .06f, (dir + FollowCam.Near * .7f).normalized);
     }
+
+    /// <summary>The fire of a giant blow that lands, on its way (Thrust.Spray).</summary>
+    static void Burst_(Vector3 at, Vector3 dir, float size, float life) { if (one) one.StartCoroutine(one.Spraying(at, dir, size, life)); }
+    IEnumerator Spraying(Vector3 at, Vector3 dir, float size, float life) { dir.y = 0; dir = dir.sqrMagnitude > 1e-6f ? dir.normalized : Vector3.right; float own = Random.Range(0, 50f); for (float t = 0; t < life; t += Time.deltaTime) { Thrust.Spray(at, dir, size, t / life, own); yield return null; } }
 
     /// <summary>The wide counter punch: the fist of fire thrusts forward and a low crescent of flames runs out from it over everything it hits. from: her place on the floor; dir: where she strikes; reach: metres; half: half the opening angle in degrees; seconds: until the front is at its end; might: 0 usual .. 1, a larger fist and more and higher fire on the same area. It covers exactly the area of the rule and does not flash.</summary>
     public static void Fan(Vector3 from, Vector3 dir, float reach, float half, float seconds) { if (one) one.StartCoroutine(one.Sweep_(from, dir, reach, half, seconds)); }
 
     IEnumerator Sweep_(Vector3 from, Vector3 dir, float reach, float half, float seconds)
     {
-        const float after = .30f; const int n = 30; dir.y = 0; dir = dir.normalized; var side = Vector3.Cross(Vector3.up, dir); float own = Random.Range(0, 50f), next = 0; var look = new MaterialPropertyBlock(); var turn = Quaternion.LookRotation(dir, FollowCam.Near * .8f + Vector3.up * .5f); const int lines = 3, tongues = 9; int thrown = 0;
+        const float after = .30f; dir.y = 0; dir = dir.normalized; var side = Vector3.Cross(Vector3.up, dir); float own = Random.Range(0, 50f); var look = new MaterialPropertyBlock(); var turn = Quaternion.LookRotation(dir, FollowCam.Near * .8f + Vector3.up * .5f);
         Vector3 Way(float share) { float w = share * half * Mathf.Deg2Rad; return dir * Mathf.Cos(w) + side * Mathf.Sin(w); }
         for (float t = 0; t < seconds + after; t += Time.deltaTime)
         {
             float a = Mathf.Min(1, t / seconds), go = 1 - (1 - a) * (1 - a), gone = Mathf.InverseLerp(seconds, seconds + after, t), front = Mathf.Lerp(.45f, reach, go);
-            // the front: three lines of flame behind each other, the first one high, thinner towards both ends
-            for (int j = lines - 1; j >= 0; j--)
-            {
-                float r = Mathf.Max(.3f, front - .34f * j * go), high = Mathf.Max(.06f, .34f - .10f * j), late = j;
-                for (int k = 0; k < n; k++) { float s = k / (n - 1f) * 2 - 1; P(k, from + Way(s) * r + Vector3.up * (high * (1 - .55f * s * s) + .03f)); crest[k] = Mathf.Sqrt(Mathf.Max(.02f, 1 - s * s * s * s)); }
-                Blaze.Strip(n, (.21f - .045f * late) * Mathf.SmoothStep(.4f, 1, a * 3), .20f + .10f * late, .20f + .10f * late, 1 - .15f * late, own + j * 9, Mathf.Max(gone, .10f * late), widths: crest);
-            }
-            // tongues torn off the front, from the middle to both sides
-            for (; t >= next && thrown < tongues; thrown++, next += seconds / tongues) { float s = (thrown % 2 == 0 ? 1 : -1) * ((thrown + 1) / 2) / (tongues / 2 + .6f); var way = Way(s); Blaze.Throw(from + way * front + Vector3.up * .15f, way * .42f + Vector3.up * .16f, Vector3.up * .22f, way * 1.1f + Vector3.up * .4f, .12f, .36f, false); }
-            if (t < seconds + .06f) { float big = .72f * Mathf.SmoothStep(.35f, 1, a * 4), burnt = Mathf.InverseLerp(seconds * .55f, seconds + .06f, t); look.SetVector(Age, new Vector4(burnt, 0, own, 0)); Graphics.DrawMesh(fist, Matrix4x4.TRS(from + dir * Mathf.Lerp(.55f, reach * .72f, go) + Vector3.up * .62f, turn, Vector3.one * big), molten, 0, null, 0, look, false, false); }
+            Thrust.Fan(from, dir, half, front, Mathf.SmoothStep(.4f, 1, a * 3), gone, own);
+            if (t < seconds + .06f) { float big = .72f * Mathf.SmoothStep(.35f, 1, a * 4), burnt = Mathf.InverseLerp(seconds * .3f, seconds + .06f, t); look.SetVector(Age, new Vector4(burnt, 0, own, 0)); Graphics.DrawMesh(fist, Matrix4x4.TRS(from + dir * Mathf.Lerp(.55f, reach * .72f, go) + Vector3.up * .62f, turn, Vector3.one * big), molten, 0, null, 0, look, false, false); }
             yield return null;
         }
         for (int i = -1; i < 2; i++) Marks.Put(Marks.Kind.Scorch, from + Way(i * .6f) * (reach * .85f), .34f);
     }
-    static readonly float[] crest = new float[64];
-
     /// <summary>The blow at a weak point: four bright corners close in on the place, then a small cross of light opens there. It comes besides the usual sign of the blow. dir: where the blow goes.</summary>
     public static void Weak(Fighter foe, Vector3 point, Vector3 dir) { if (one) one.StartCoroutine(one.Pierce(foe, point, dir)); }
 

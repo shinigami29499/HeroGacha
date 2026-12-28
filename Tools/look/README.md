@@ -10,4 +10,6 @@ Light, tone and glow are only nearly those of Unity. No other effects, only a st
 
 `bash Tools/look/run.sh steps` shows two stand-ins that run and leave the prints of `Footfire.cs`; `TILT=0.0 bash Tools/look/run.sh steps side` shows the same seen level from the side. The drops of before cannot be drawn here.
 
+`bash Tools/look/run.sh fan` shows the wide punch and `fist` the wake and burst of the giant fist (`Thrust.cs`), with three stand-ins where enemies would be; the fist itself is a mesh and is not drawn.
+
 `python Tools/look/area.py <picture of the game> Logs/look/area.html` shows ground markers with the real `Area.shader`. In the console of the page: `draw([[x, z, reach, shape], [way x, way z, wide, kind + sign / 10], [grown, there, pulse, thin + 2 * drawing]], …)`.
