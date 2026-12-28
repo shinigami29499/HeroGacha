@@ -58,6 +58,8 @@ The owner is away, wants the whole game far better (speed, gameplay, mechanics, 
 
 **Moving cards in the game, 01:16:** Celestia (4 s) and Lielle (2 s) are in `claude/interface-look`, compiled, not run in Unity or on a phone. Lin waits for her new clip.
 
+**Clean-up, 01:20** (`claude/release-cleanup` 632c12d4): measured by the release lead in the same fight: vertices 1.6 million to 0.79 million, GPU 2.26 to 1.54 ms, memory 2.5-2.6 to 2.2-2.4 GB, frame 8.4 to 8.2 ms, same picture. But the full check gave 269 MissingReference errors in the targeting and a fallen hero whose hips moved 108.9 cm, both only with the clean-up. **Decided: not in 1.24.** It goes into 1.25 when the cause is found and the full check is clean twice. 1.24 goes on without it.
+
 ## Next step
 
 The owner, 28 December: "tell them to do their job. instead of asking me. u r the coordinator". Rules 3.0: open jobs go to their leads at once and open picks are taken ([WORKING.md](WORKING.md), "Main session").
