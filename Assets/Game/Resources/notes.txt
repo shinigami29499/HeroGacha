@@ -1,3 +1,13 @@
+# 16 1.16 2026-12-28
+## Heroes
+- Lin: new kicks. Attack 1 ends with a roundhouse, attack 2 is a punch and two kicks
+- Lin: better flying knee, and better motion when thrown into the air
+- Lin: raise both arms to block
+## Fight
+- Lin, Fire Dome: push back melee attackers, no more stun
+- Lin, Fire Dome: immune to all crowd control while it stands
+- Fire and holy light keep their own colour in every weather
+
 # 15 1.15 2026-12-28
 ## Heroes
 - Lin has a rounder chin, and her mouth sits a little higher above it
