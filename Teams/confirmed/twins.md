@@ -5,6 +5,7 @@
 - **The black one is a boy, Mor's big brother:** slightly older and a little taller, still a child. So they are brother and sister, no longer twins.
 - **His name is Evan** (coordinator's pick, open to the owner's change). "Eva" is a girl's name. Joined it stays **Evamor**: he gives up his last letter, and the name still begins with Eva, life, and still holds *amor*.
 - **The weapons are spirit, not things:** see "Spirit weapons".
+- **The weapon colours are crossed** (owner, right after: "also white use black weapon black have white weapon"): white Mor has the black bow, black Evan the white sword and shield. As in yin and yang, each carries a piece of the other.
 - **Mor wears the owner's dress, unchanged** (owner, a moment later: "btw the original white girl clothing i gave . u changed it again, do not do that"). The collar, puffed sleeves and longer skirt we had put on her are gone. Nobody redesigns what the owner has drawn.
 
 Owner, 29 December 2026, with a picture (`D:\AnimeArt\HeroGacha\work\twins-owner-2026-12-29\first-picture.webp`) and its Flow project (https://flow.google.com/project/5fa40063-4577-402f-a653-5a407045f0f2/edit/a1fb2ba1-8d4b-4488-9202-dc6d98e60cba). Word for word:
@@ -55,9 +56,10 @@ The rest is filled in by the coordinator, open to the owner's change:
 
 - They carry the same weapons together and alone. The weapons are made of magic and appear when a fight begins; outside a fight their hands are free.
 - **No solid thing in their hands** (owner: "even more spritual weapon. this is too formed"). No grip, no guard, no rim, no hard outline all round. Each weapon is light or smoke that gathers when it is needed and comes apart again after. So that it reads from the battle camera, each keeps one clear core line; only the edges are loose.
-- **Mor's bow:** strands of clear water light that flow into a curve when she draws, open at both ends, drops falling off; the string is a ray. After the shot it runs apart. Every plain attack is an arrow of light. The marks of her skill are arrows that stay in the enemy and break after 2 s.
-- **Evan's sword:** a **long** blade of black smoke, about three quarters of his own height, a dark core with a line of embers, the edge and the tip fray and trail behind each blow.
-- **Evan's shield:** a turning ring of black smoke with embers, open in the middle, as at the outstretched hand in the owner's first picture. It thickens where a blow lands. It does his blocking, the third of the blows he takes for Mor, and his taunt.
+- **Mor's bow, black:** strands of black smoke with a few embers that flow into a curve when she draws, open at both ends; the string is a thin dark ray with a pale edge. After the shot it runs apart. Every plain attack is a black arrow that trails smoke. The marks of her skill are black arrows that stay in the enemy and break after 2 s.
+- **Evan's sword, white:** a **long** blade of clear white light, about three quarters of his own height, a bright core line, the edge and the tip run out into light and drops and trail behind each blow.
+- **Evan's shield, white:** a turning ring of clear white light, open in the middle, in the shape of the ring at the outstretched hand in the owner's first picture (there it is black). It thickens where a blow lands. It does his blocking, the third of the blows he takes for Mor, and his taunt.
+- **So that both read in the fight:** the black weapon gets a thin pale edge on dark ground, the white one a thin dark edge on light ground. When one falls, the other still holds the colour of the one who is gone.
 - **On the card:** the poses stay. The ring at Evan's hand becomes the shield, the sword is in his lowered hand, the strands of Mor's bow drift beside her.
 - The white one of the League of Legends Kindred also has a bow. So ours has no mask, no wolf, no wool and no bow shaped like hers.
 
@@ -73,7 +75,7 @@ The rest is filled in by the coordinator, open to the owner's change:
 
 - **Ageless spirits who look young,** as in the owner's picture (owner, 29 December 2026: "I don't have any rule that they must be adult. they are pure spirit brother"). The coordinator had asked for grown women; that is withdrawn.
 - **Never sexualised, without exception,** both of them, because they look young: all cloth is solid, never see-through; plain poses that fit a child; no low camera, no close view of the body, no torn clothes; in the game the skirt never shows what is under it, also in falls and throws. This is about how they are shown, not a reason to redraw Mor's dress.
-- Kept from the picture: silver white and black hair, Mor's ruffled band and bows, white dress and black suit, the clear water light against the black smoke with embers, Dark in front with his arm out to guard, Light behind her with a finger at a knowing smile.
+- Kept from the picture: silver white and black hair, Mor's ruffled band and bows, white dress and black suit, the clear water light against the black smoke with embers (now crossed in their weapons), Dark in front with his arm out to guard, Light behind her with a finger at a knowing smile.
 - Drawn as `card-art.md` says: Lielle's card sets the drawing, each has her own face, 5:7, a simple ground (here half white, half black, one circle), no small marks.
 - "Kindred" is taken as the bond of two halves. Nothing is copied from the League of Legends character of that name.
 
