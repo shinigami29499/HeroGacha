@@ -64,7 +64,7 @@ Final, after the fight lead's rules (`Design/CHAPTERS.md`). On the chapter page 
 
 | Key | Words |
 |---|---|
-| `rule.1` | Only warriors, and one ultimate is ready. |
+| `rule.1` | Only warriors, and one ultimate is full. |
 | `rule.2` | New: a giant, and crushing blows. |
 | `rule.3` | New: half of the enemies come from behind. |
 | `rule.4` | New: the Eldest, with wider crushing blows. |
