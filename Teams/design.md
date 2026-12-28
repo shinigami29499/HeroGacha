@@ -11,6 +11,7 @@ Lead: "HG design lead", branch `claude/design-lead`, folder `C:/Users/hangu/orca
 | Lin's boxing posture | lead (worker done) | `claude/lin-posture-join` `dec8b0b` | `Teams/work/lin-posture-join.md` | joined here (`a2719cd`, compiles, comments silent, not seen in Unity); the diff also brings the fight stack of `claude/lin-attacks`; ran in Unity on `d066a23` and passed the lead's picture review (28 December); ships with the fight lead's READY. Knees a little less deep than the owner's picture, left so. Comparison: `D:\AnimeArt\HeroGacha\work\lin-posture\game-vs-picture-d066a23.png`; the owner has not judged it |
 | Lin's shoulders | background worker `lin-shoulders` of the main session | `claude/lin-shoulders` | `Teams/work/lin-shoulders.md` there | working, model not built yet |
 | Celestia's staff and film | background worker of the main session | `claude/angry-moser-adf22d` | `Teams/work/celeste-staff.md` there | working |
+| Boxing study, then mend Lin's poses (owner: "Lin posture in some move is bad. Plz go study some boxing motion then apply") | worker `orca_session_id:a218cc91-bdc4-4cac-8866-6445d837ec9b` ("Orca · HG design · boxing study") | `claude/boxing-study` | `Teams/work/boxing-study.md` there | studying; no code until the files are agreed with the fight lead (asked). Order: `D:/AnimeArt/HeroGacha/work/briefs/lin-boxing-motion.md`, worker brief `boxing-study.md` beside it. 1.4 is out, so code may start after the study |
 
 Start no other worker for these. Change nothing on their branches before the main session mails READY.
 
