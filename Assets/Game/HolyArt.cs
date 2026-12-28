@@ -7,7 +7,7 @@ public static partial class HolyArt
 {
     /// <summary>One point. a: x along, y across, z kind, w own number; b: x burnt away, y light on it, z strength, w extra (see Holy.shader).</summary>
     public struct Point { public Vector3 at; public Vector4 a, b; }
-    enum Kind { Ribbon, Petal, Circle, Wave, Sign, Halo, Haze, Beam, Feather, Aura, Stream, Spark }
+    enum Kind { Ribbon, Petal, Circle, Wave, Sign, Halo, Haze, Beam, Feather, Aura, Stream, Spark, Sixths }
 
     public const int Room = 12000, Corners = 48000;
     public static readonly Point[] Points = new Point[Room]; public static readonly ushort[] Order = new ushort[Corners];          // Order: what lies on the floor first, so it is drawn under everything else
@@ -263,18 +263,15 @@ public static partial class HolyArt
 
     // ---------------------------------------------------------------- the barrier
 
-    public const float BarrierFall = .45f;          // seconds it takes to go
-    /// <summary>A barrier of light: eight clear petals close like a bud around somebody and turn slowly, the near ones thin so that the body is seen. share: 0..1, so much of it is left; petal after petal is eaten away. left: seconds until it is gone.</summary>
-    public static void Barrier(Vector3 at, float own, float t, float left, float share)
+    public const float BarrierFall = .45f; public const int Sixths = 6;          // seconds it takes to go; parts of the halo
+    const float Round = .34f;          // radius of the halo, metres
+    /// <summary>The middle of the part k of the halo round this head; the first one is right of the top, then clockwise.</summary>
+    public static Vector3 Sixth(Vector3 head, int k) { float a = (k + .5f) * 6.283f / Sixths; return head + (Right * Mathf.Sin(a) + Up * Mathf.Cos(a)) * Round; }
+    /// <summary>A barrier of light: her halo stands behind the head, the body stays free. Each of its six parts is a sixth of the barrier; what is used up goes part by part and leaves a faint line. head: the middle of the head; share: 0..1, so much of it is left; struck: 1..0 after a blow took some of it; left: seconds until it is gone.</summary>
+    public static void Barrier(Vector3 head, float own, float t, float left, float share, float struck)
     {
-        float on = S(0, .28f, t) * S(0, BarrierFall, left); if (on <= 0) return; const int n = 8; float turn = own + t * .55f, open = Over(S(0, .36f, t)), away = 1 - S(0, BarrierFall, left);
-        Haze(at + Vector3.up * .75f - Near * .35f, 1.05f, own, .70f, .28f * on);
-        Ground(Kind.Circle, at, .84f, own - t * .3f, own, 0, 1, .70f * on, 1);
-        for (int half = 0; half < 2; half++) for (int i = 0; i < n; i++)          // first what stands behind, then what stands before the body
-        {
-            var d = Side(turn + i * 6.283f / n); bool front = Vector3.Dot(d, Near) > 0; if (front != (half == 1)) continue; float kept = Mathf.Clamp01(share * n - i);
-            Petal(at + d * .50f + Vector3.up * .04f, Vector3.up, d, 1.55f * (.35f + .65f * open), .27f, .40f + .5f * away, -1.05f, .55f, own + i * 1.9f, (1 - kept) * .9f, kept > 0 ? on * (front ? .36f : .82f) : 0, .02f, .20f);
-        }
+        float on = S(0, .10f, t) * S(0, BarrierFall, left), size = Round * 1.35f * (.55f + .45f * Over(t / .30f)) * (1 + .06f * struck); if (on <= 0) return;
+        Card(Kind.Sixths, head - Near * .24f, Right * size, Up * size, own, 1 - S(0, BarrierFall, left), Mathf.Max(struck, S(.34f, .06f, t)), on, share);
     }
 
     /// <summary>Seconds the cleansing is seen.</summary>

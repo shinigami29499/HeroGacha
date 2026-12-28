@@ -1,6 +1,6 @@
 // Lays the fire of the game (the real Blaze.cs, Threads.cs, Swing.cs) picture by picture and writes the strips to a file that page.py turns into a page with the real shaders. See README.md.
 using System;using System.Collections.Generic;using System.IO;using System.Linq;using System.Reflection;using UnityEngine;
-public class Fighter:MonoBehaviour{public struct Strike{public bool basic,heavy;public string pose;public int weight;public float windup;}public bool Right=true,Busy_=true,Stunned=false;public Vector3 Drawn=>default;}
+public class Fighter:MonoBehaviour{public struct Strike{public bool basic,heavy;public string pose;public int weight;public float windup;}public bool Right=true,Busy_=true,Stunned=false;public Vector3 Drawn=>default;public void Fists(Vector4 a,Vector4 b){}}
 public enum Job{Warrior}
 public class Hero:Fighter{public Job job;public float Flare=1;}
 public static class FollowCam{public static float Closeup=>0;public static Quaternion View=Quaternion.Euler(44,0,0);public static Vector3 Near=>View*Vector3.back;}
@@ -9,6 +9,8 @@ public static class Crater{public static Vector3 Shift(Vector3 a)=>Vector3.zero;
 public static class Forge{public static Mesh Head()=>new Mesh();}
 public static class Fx{public static void Track(Vector3 a,float b,Color c,Vector3 back=default){}public static void Tongue(Mesh m,float h,float o,Color c){}public static bool Paused;public static void Indraw(Vector3 a,float b,float c){}}
 public static class Resources{public static T Load<T>(string s) where T:class=>null;}
+public class Texture2D:UnityEngine.Object{}
+public static class More{public static void SetTexture(this Material m,string s,Texture2D t){}}
 public static class Debug{public static void LogWarning(object o){}}
 public static class Look
 {
@@ -21,6 +23,15 @@ public static class Look
         t.GetMethod("Clear",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,null);
     }
     static int bad;
+    // The live fire (Pyre.cs) of this picture, for Blaze.shader. The puffs of a burst are sprites and are left out.
+    static Pyre Burn;
+    static void Live(){Burn=(Pyre)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Pyre));foreach(var n in new[]{"skin","fire"})typeof(Pyre).GetField(n,BindingFlags.NonPublic|BindingFlags.Instance).SetValue(Burn,System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Material)));typeof(Pyre).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Burn);}
+    static void Flare(BinaryWriter w,float dt)
+    {
+        var t=typeof(Pyre);t.GetMethod("Step",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,new object[]{dt});var v=Get<List<Vector3>>(t,"fv");var uv=Get<List<Vector2>>(t,"fuv");var a=Get<List<Vector4>>(t,"fone");var b=Get<List<Vector2>>(t,"ftwo");var tri=Get<List<int>>(t,"ftri");
+        w.Write(v.Count);w.Write(tri.Count);for(int i=0;i<v.Count;i++){float[] f={v[i].x,v[i].y,v[i].z,uv[i].x,uv[i].y,a[i].x,a[i].y,a[i].z,a[i].w,b[i].x,b[i].y,0,0};foreach(var x in f){if(float.IsNaN(x)||float.IsInfinity(x))bad++;w.Write(x);}}foreach(int i in tri)w.Write((ushort)i);
+        t.GetMethod("Clear",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,null);
+    }
     // The heals of Celestia: left the one of every third attack, right the one of Return to Light on somebody who stands; with 'call' left her call and right the way of the one who comes back.
     static void Holy(BinaryWriter w)
     {
@@ -32,9 +43,17 @@ public static class Look
         for(int i=0;i<frames;i++){float t=i/(float)fps;for(int k=0;k<2;k++){HolyArt.Clear();if(!call)HolyArt.Heal(at,own,t,k==1);else if(k==0)HolyArt.Call(at,at+up*1.5f,own,t,1.55f);else HolyArt.Return(at,at+up*(.5f+HolyArt.Height(t)),own,t);Holy(w);}}
         if(bad>0)Console.WriteLine($"WRONG: {bad} values are no numbers");
     }
+    // Her barrier: left one that is used up blow by blow, right one that stays whole and is struck once.
+    static void Halo(string file)
+    {
+        const int fps=30,frames=105;using var w=new BinaryWriter(File.Create(file));w.Write(frames);w.Write(fps);Vector3 head=new(0,1.12f,0);HolyArt.Near=FollowCam.Near;HolyArt.Up=FollowCam.View*Vector3.up;float share=1,struck=0;
+        for(int i=0;i<frames;i++){float t=i/(float)fps,want=1-.25f*Math.Clamp((int)((t-.2f)/.6f),0,4);if(want<share-.001f)struck=1;share=Mathf.MoveTowards(share,want,1.5f/fps);
+            HolyArt.Clear();HolyArt.Barrier(head,3,t,share>0?9:0,share,struck);Holy(w);HolyArt.Clear();HolyArt.Barrier(head,9,t,3.4f-t,1,t<1?0:Mathf.Exp(-7*(t-1)));Holy(w);struck*=Mathf.Exp(-7f/fps);}
+        if(bad>0)Console.WriteLine($"WRONG: {bad} values are no numbers");
+    }
     static void Main(string[] a)
     {
-        if(a[1] is "beam" or "call"){Beam(a[0],a[1]=="call");return;}
+        if(a[1] is "beam" or "call"){Beam(a[0],a[1]=="call");return;}if(a[1]=="halo"){Halo(a[0]);return;}
         if(a[1]=="kick"){Film(a);return;}if(a[1]=="burn"){Burns(a);return;}if(a[1]=="steps"){Steps_(a);return;}if(a[1] is "fan" or "fist"){Punches(a);return;}if(a[1]=="slam"){Slams_(a);return;}if(a[1]=="dome"){Domes(a);return;}if(a[1]=="dragon"){Drakes(a);return;}
         // The blows of Lin, one after another: as before on the left (Fx.Arc, Fx.Lance), as now on the right (Swing.cs). The places of chest, hips, fist and foot are read off her key poses, about.
         bool west=a.Length>2&&a[2]=="west";float fire=a.Length>3?float.Parse(a[3],System.Globalization.CultureInfo.InvariantCulture):1;const int fps=30;using var w=new BinaryWriter(File.Create(a[0]));int each=Each,count=a[1]=="all"?Blows.Length:1;w.Write(count*each);w.Write(fps);
@@ -102,12 +121,12 @@ public static class Look
         }
     }
     static Threads Held;
-    // One film of her body: the stance, a roundhouse with the gathering before it, the stance again, a jab. Left the ball of Fx.Gather as it was (the old flames on the limbs cannot be drawn here, see the pictures of the game), right Wind.cs, Swing.cs and Flames.cs as now.
+    // One film of her body: the stance, a roundhouse with the gathering before it, the stance again, a jab. Left the threads of the blows (Wind.cs, Swing.cs), right the live fire on fists and feet (Flames.cs).
     // The body is a stand-in of bones: its places are written to <frames>.json and page.py hangs dark shapes on them.
     static void Film(string[] a)
     {
         bool west=a.Length>2&&a[2]=="west";float fire=a.Length>3?float.Parse(a[3],System.Globalization.CultureInfo.InvariantCulture):1;const int fps=30,frames=84;Time.captureFramerate=fps;
-        using var w=new BinaryWriter(File.Create(a[0]));w.Write(frames);w.Write(fps);Skin();typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Held);UnityEngine.Random.R=new System.Random(5);
+        using var w=new BinaryWriter(File.Create(a[0]));w.Write(frames);w.Write(fps);Live();Skin();typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Held);UnityEngine.Random.R=new System.Random(5);
         var go=new GameObject("Lin");var body=go.AddComponent<Animator>();var who=go.AddComponent<Hero>();who.Right=!west;go.transform.rotation=Quaternion.LookRotation(Vector3.right*(west?-1:1));
         Transform B(HumanBodyBones b)=>body.GetBoneTransform(b);var flames=go.AddComponent<Flames>();B(HumanBodyBones.Hips);flames.Wake(body);flames.Ruled=true;flames.Lit=fire;
         Vector3 M(float x,float y,float z=0)=>new(west?-x:x,y,z);var json=new System.Text.StringBuilder("[");var most=0;
@@ -130,11 +149,8 @@ public static class Look
             if(t>=hit&&t<hit+dt){Wind.Release(who);Swing.Begin(who,hips,foot,knee,62,2,fire);}
             if(t>=lands&&t<lands+dt)Swing.Begin(who,chest,front,elbow,null,0,fire);
             who.Busy_=t>=begin&&t<hit+.5f;
-            // As it was: the ball of Fx.Gather.
-            if(t>=begin&&t<hit+.10f){float s=hit-begin+.10f,u=(t-begin)/s,size=Mathf.Lerp(.20f,.42f,Mathf.Sin(u*2.6f));for(int n=0;n<6;n++){for(int k=0;k<11;k++){float q=k/10f,r=size*(.15f+1.25f*q),ang=n*6.283f/6+(t-begin)*13+q*2.8f;Blaze.P[k]=foot+FollowCam.View*new Vector3(Mathf.Cos(ang)*r,Mathf.Sin(ang)*r,-.06f);}Blaze.Strip(11,size*.34f,0,1,1,11+n*7);}}
-            Dump(w,typeof(Blaze),false);
             Transform striking=t>=begin&&t<hit+.22f?B(HumanBodyBones.RightFoot):t>=jab&&t<lands+.22f?B(HumanBodyBones.LeftHand):null;
-            flames.Show(striking,.30f+.38f*fire,.26f*fire,false,Color.red);Wind.Step(dt);Swing.Step(dt);most=Math.Max(most,Get<List<Vector3>>(typeof(Threads),"v").Count);Sort();Dump(w,typeof(Threads),true);
+            flames.Show(striking,.30f+.38f*fire,.26f*fire,false,Color.red);Wind.Step(dt);Swing.Step(dt);most=Math.Max(most,Get<List<Vector3>>(typeof(Threads),"v").Count);Sort();Dump(w,typeof(Threads),true);Flare(w,dt);
             var seg=new List<(Vector3 a,Vector3 b,float r)>{(head,head,.15f),(hips,chest,.11f),(chest,elbow,.050f),(elbow,front,.045f),(chest,elbow2,.050f),(elbow2,back,.045f),(hips,knee,.075f),(knee,foot,.062f),(hips,knee2,.075f),(knee2,stand,.062f),(foot,foot+(foot-knee).normalized*.07f,.055f)};
             json.Append(i>0?",[":"[").Append(string.Join(",",seg.Select(x=>FormattableString.Invariant($"[{x.a.x:0.###},{x.a.y:0.###},{x.a.z:0.###},{x.b.x:0.###},{x.b.y:0.###},{x.b.z:0.###},{x.r:0.###}]")))).Append(']');
         }
@@ -146,7 +162,7 @@ public static class Look
     static void Steps_(string[] a)
     {
         const int fps=30,frames=54;Time.captureFramerate=fps;if(a.Length>2&&a[2]=="side")FollowCam.View=Quaternion.identity;
-        using var w=new BinaryWriter(File.Create(a[0]));w.Write(frames);w.Write(fps);Skin();typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Held);UnityEngine.Random.R=new System.Random(5);
+        using var w=new BinaryWriter(File.Create(a[0]));w.Write(frames);w.Write(fps);Live();Skin();typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Held);UnityEngine.Random.R=new System.Random(5);
         var from=new[]{new Vector3(-1.7f,0,.35f),new Vector3(-.2f,0,1.3f)};var way=new[]{new Vector3(1,0,0),new Vector3(.75f,0,-.66f).normalized};var last=new[]{from[0],from[1]};var left=new bool[2];
         var json=new System.Text.StringBuilder("[");var most=0;
         for(int i=0;i<frames;i++)
@@ -159,16 +175,16 @@ public static class Look
                 Vector3 M(float y,float u=0)=>at+way[n]*u+Vector3.up*y;float s=.14f*Mathf.Sin(i*dt*13);
                 seg.AddRange(new[]{(M(1.02f,.08f),M(1.02f,.08f),.14f),(M(.55f),M(.84f,.06f),.11f),(M(.53f),M(.05f,s),.065f),(M(.53f),M(.07f,-s),.065f)});
             }
-            Dump(w,typeof(Blaze),false);Footfire.Step();most=Math.Max(most,Get<List<Vector3>>(typeof(Threads),"v").Count);Sort();Dump(w,typeof(Threads),true);
+            Dump(w,typeof(Blaze),false);Footfire.Step();most=Math.Max(most,Get<List<Vector3>>(typeof(Pyre),"fv").Count);Flare(w,dt);
             json.Append(i>0?",[":"[").Append(string.Join(",",seg.Select(x=>FormattableString.Invariant($"[{x.a.x:0.###},{x.a.y:0.###},{x.a.z:0.###},{x.b.x:0.###},{x.b.y:0.###},{x.b.z:0.###},{x.r:0.###}]")))).Append(']');
         }
-        File.WriteAllText(a[0]+".json",json.Append(']').ToString());Console.WriteLine($"steps: most corner points of threads for all prints in one picture {most}");
+        File.WriteAllText(a[0]+".json",json.Append(']').ToString());Console.WriteLine($"steps: most corner points of fire for all prints in one picture {most}");
     }
     // The wide punch ("fan") or the giant fist with its wake and burst ("fist"), with three stand-ins where enemies would be. The fist itself is a mesh and cannot be drawn here. "side": seen level.
     static void Punches(string[] a)
     {
         const int fps=30,frames=30;Time.captureFramerate=fps;if(a.Length>2&&a[2]=="side")FollowCam.View=Quaternion.identity;
-        using var w=new BinaryWriter(File.Create(a[0]));w.Write(frames);w.Write(fps);Skin();typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Held);
+        using var w=new BinaryWriter(File.Create(a[0]));w.Write(frames);w.Write(fps);Live();Skin();typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Held);
         var json=new System.Text.StringBuilder("[");var most=0;Vector3 from=new(-1.5f,0,0),dir=Vector3.right;bool fan=a[1]=="fan";
         var stand=fan?new[]{new Vector3(-.2f,0,.1f),new Vector3(.7f,0,.9f),new Vector3(.8f,0,-.8f)}:new[]{new Vector3(1.4f,0,0),new Vector3(.3f,0,.5f),new Vector3(1.9f,0,-.3f)};
         for(int i=0;i<frames;i++)
@@ -188,7 +204,7 @@ public static class Look
     static void Slams_(string[] a)
     {
         const int fps=30,frames=54;Time.captureFramerate=fps;if(a.Length>2&&a[2]=="side")FollowCam.View=Quaternion.identity;
-        using var w=new BinaryWriter(File.Create(a[0]));w.Write(frames);w.Write(fps);Skin();typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Held);
+        using var w=new BinaryWriter(File.Create(a[0]));w.Write(frames);w.Write(fps);Live();Skin();typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Held);
         var json=new System.Text.StringBuilder("[");var most=0;Vector3 foot=new(0,.03f,0);
         for(int i=0;i<frames;i++)
         {
@@ -206,7 +222,7 @@ public static class Look
     static void Domes(string[] a)
     {
         const int fps=30,frames=36;Time.captureFramerate=fps;if(a.Length>2&&a[2]=="side")FollowCam.View=Quaternion.identity;
-        using var w=new BinaryWriter(File.Create(a[0]));w.Write(frames);w.Write(fps);Skin();typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Held);
+        using var w=new BinaryWriter(File.Create(a[0]));w.Write(frames);w.Write(fps);Live();Skin();typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Held);
         var json=new System.Text.StringBuilder("[");var most=0;const float fit=.8f,wideBall=1.2f,high=.45f,mark=1.1f,reach=1.4f;
         for(int i=0;i<frames;i++)
         {
@@ -225,7 +241,7 @@ public static class Look
     static void Drakes(string[] a)
     {
         const int fps=30,frames=42;Time.captureFramerate=fps;if(a.Length>2&&a[2]=="side")FollowCam.View=Quaternion.identity;
-        using var w=new BinaryWriter(File.Create(a[0]));w.Write(frames);w.Write(fps);Skin();typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Held);
+        using var w=new BinaryWriter(File.Create(a[0]));w.Write(frames);w.Write(fps);Live();Skin();typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Held);
         var json=new System.Text.StringBuilder("[");var most=0;var drake=new Dragon();var path=new List<Vector3>();
         for(int i=0;i<frames;i++)
         {
@@ -241,7 +257,7 @@ public static class Look
     static void Burns(string[] a)
     {
         const int fps=30,frames=60;Time.captureFramerate=fps;
-        using var w=new BinaryWriter(File.Create(a[0]));w.Write(frames);w.Write(fps);Skin();typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Held);UnityEngine.Random.R=new System.Random(5);
+        using var w=new BinaryWriter(File.Create(a[0]));w.Write(frames);w.Write(fps);Live();Skin();typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Held);UnityEngine.Random.R=new System.Random(5);
         int[] level={0,1,3,6};var who=new Animator[4];for(int n=0;n<4;n++){who[n]=new GameObject("Foe"+n).AddComponent<Animator>();who[n].GetBoneTransform(HumanBodyBones.Hips);}
         var json=new System.Text.StringBuilder("[");var most=0;
         for(int i=0;i<frames;i++)
@@ -258,10 +274,10 @@ public static class Look
                 if(i%4==0&&!Alight.Feed(who[n].transform,level[n]))Console.WriteLine("WRONG: a body does not burn");
                 seg.AddRange(new[]{(head,head,.14f),(hips,chest,.11f),(armL,armR,.06f),(armL,elbowL,.05f),(elbowL,handL,.045f),(armR,elbowR,.05f),(elbowR,handR,.045f),(hipL,kneeL,.075f),(kneeL,footL,.06f),(hipR,kneeR,.075f),(kneeR,footR,.06f)});
             }
-            Dump(w,typeof(Blaze),false);Alight.Step(dt);most=Math.Max(most,Get<List<Vector3>>(typeof(Threads),"v").Count);Sort();Dump(w,typeof(Threads),true);
+            Dump(w,typeof(Blaze),false);Alight.Step(dt);most=Math.Max(most,Get<List<Vector3>>(typeof(Pyre),"fv").Count);Flare(w,dt);
             json.Append(i>0?",[":"[").Append(string.Join(",",seg.Select(x=>FormattableString.Invariant($"[{x.a.x:0.###},{x.a.y:0.###},{x.a.z:0.###},{x.b.x:0.###},{x.b.y:0.###},{x.b.z:0.###},{x.r:0.###}]")))).Append(']');
         }
-        File.WriteAllText(a[0]+".json",json.Append(']').ToString());Console.WriteLine($"burn: most corner points of threads for four bodies in one picture {most}");
+        File.WriteAllText(a[0]+".json",json.Append(']').ToString());Console.WriteLine($"burn: most corner points of fire for four bodies in one picture {most}");
         if(bad>0)Console.WriteLine($"WRONG: {bad} values are no numbers");
     }
     // Far strips first, as Threads.Bake does it.

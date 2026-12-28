@@ -75,11 +75,11 @@ public class Holy : MonoBehaviour
     /// <summary>The barrier goes before its time, for example at the end of a round.</summary>
     public static void Close(Fighter who) { if (one) foreach (var a in one.acts) if (a.kind == Kind.Sanctuary && a.who == who) a.life = Mathf.Min(a.life, a.t + HolyArt.Falling); }
 
-    /// <summary>A barrier of light around a body, for so many seconds. vow: the one of Unbroken Vow, always whole; else the one of Return to Light, which loses petals as it is used up and goes when it is gone.</summary>
+    /// <summary>A barrier of light around a body, for so many seconds. vow: the one of Unbroken Vow, always whole; else the one of Return to Light, which loses a part of its halo with every sixth that is used up and goes when it is gone.</summary>
     public static void Barrier(Fighter who, float seconds, bool vow)
     {
         int line = vow ? 1 : 0; foreach (var x in Ready().acts) if (x.kind == Kind.Barrier && x.who == who && x.line == line) { x.life = x.t + seconds + HolyArt.BarrierFall; return; }
-        var a = Start_(Kind.Barrier, who, seconds + HolyArt.BarrierFall); a.line = line; a.struck = 1;
+        var a = Start_(Kind.Barrier, who, seconds + HolyArt.BarrierFall); a.line = line; a.struck = 1; a.mark = Bone(who, HumanBodyBones.Head); a.shed = HolyArt.Sixths;
     }
     /// <summary>Something bad is taken off: motes and small petals rise from the body.</summary>
     public static void Cleansed(Fighter who) { Start_(Kind.Cleanse, who, HolyArt.CleanseTime); HolyArt.Scatter(who.Drawn + Vector3.up * .25f, Vector3.up * 1.5f, 0, 3, 8, .35f, .34f, .9f); }
@@ -178,8 +178,9 @@ public class Holy : MonoBehaviour
             case Kind.Cleanse: HolyArt.Cleanse(a.at, a.own, a.t); break;
             case Kind.Glint: if (a.mark) a.at = a.mark.position; HolyArt.Glint(a.at, a.own, a.t); break;
             case Kind.Barrier:
-                float share = a.line == 1 ? 1 : a.who is Hero h ? h.LightShare : 0; if (share <= 0) a.life = Mathf.Min(a.life, a.t + HolyArt.BarrierFall); else a.struck = Mathf.MoveTowards(a.struck, share, dt * 1.5f);
-                HolyArt.Barrier(a.at, a.own, a.t, a.life - a.t, a.struck); break;
+                float share = a.line == 1 ? 1 : a.who is Hero h ? h.LightShare : 0; if (share <= 0) a.life = Mathf.Min(a.life, a.t + HolyArt.BarrierFall); else { if (share < a.struck - .001f) a.blessing = 1; a.struck = Mathf.MoveTowards(a.struck, share, dt * 1.5f); }
+                var crown = a.mark ? a.mark.position + up * .09f : a.at + up * 1.05f; while (a.shed > 0 && a.struck * HolyArt.Sixths <= a.shed - 1 + .001f && share < 1) { a.shed--; HolyArt.Scatter(HolyArt.Sixth(crown, a.shed), up * .3f, 0, 0, 4, .7f, .05f, .6f); }          // a part is gone: it leaves as motes
+                HolyArt.Barrier(crown, a.own, a.t, a.life - a.t, a.struck, a.blessing); a.blessing *= Mathf.Exp(-7 * dt); break;
         }
     }
 }

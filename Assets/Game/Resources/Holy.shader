@@ -122,6 +122,19 @@ Shader "Game/Holy"
                 return Paint(lerp(Grace(.36), c, a), max(a * .97, max(glow, veil) * smoothstep(1, .7, length(p))) * keep * i.b.z);
             }
 
+            // The barrier: her halo in six parts, clockwise from the top. b.w: 0..1, so much of it is left; b.y: 1 it was struck just now. Deep gold, a pale lit side, a white star in each, a thin dark edge; where a part is gone only a faint line stays.
+            half4 Sixths(V i)
+            {
+                float2 p = i.a.xy * 1.35; float r = length(p), off = r - 1; if (abs(off) > .34) return half4(0, 0, 0, 0);
+                const float W = 6.2832 / 6; float a = atan2(p.x, p.y); a += a < 0 ? 6.2832 : 0; float k = min(floor(a / W), 5), z = a - (k + .5) * W, kept = saturate(i.b.w * 6 - k), mid = 1 - z * z * 4 / (W * W);
+                float along = min(W * .5 - .055 - abs(z), (kept * W - z - W * .5) + step(1, kept)), f = min(along, .085 + .045 * mid - abs(off)), e = fwidth(off) * 1.2 + .003;
+                float light = saturate(.5 + off * 3.2 + p.y * .28), star = Star(float2(z, off), .125), hit = i.b.y;
+                half3 c = lerp(half3(.80, .42, .07), half3(1.10, .74, .25), smoothstep(.34, .40, light)); c = lerp(c, half3(1.30, 1.14, .78), smoothstep(.70, .76, light)); c = lerp(c, half3(1.50, 1.42, 1.20), max(smoothstep(e, -e, star), hit * .42));
+                c = lerp(c, half3(.40, .15, .02), smoothstep(.024 + e, .024 - e, f) * .92);
+                float body = smoothstep(-e, e, f), line_ = smoothstep(.012 + e, .012, abs(off)) * step(kept, .999) * .45, glow = exp(-max(-f, 0) * 13) * smoothstep(.34, .20, abs(off)) * (.26 + .5 * hit) * step(.001, kept);
+                return Paint(lerp(half3(1.10, .70, .22), c, body), max(body * .97, max(line_, glow)) * i.b.z * (1 - i.b.x));
+            }
+
             // Haze: soft uneven glow without an edge. b.y: how light it is.
             half4 Haze(V i) { float2 p = i.a.xy; float r = length(p), n = Noise(p * 2.2 + i.what.y + _Time.y * .15) * .6 + Noise(p * 5 - i.what.y) * .4, m = smoothstep(1, .05, r + (n - .5) * .5) * (1 - r * r); return Paint(Grace(i.b.y * (1 - .55 * r)), saturate(m) * i.b.z * (1 - i.b.x)); }
 
@@ -187,7 +200,7 @@ Shader "Game/Holy"
             {
                 float k = i.what.x; 
                 if (k < .5) return Ribbon(i); if (k < 1.5) return Petal(i); if (k < 2.5) return Circle(i); if (k < 3.5) return Wave(i); if (k < 4.5) return Sign(i);
-                if (k < 5.5) return Halo(i); if (k < 6.5) return Haze(i); if (k < 7.5) return Beam(i); if (k < 8.5) return Feather(i); if (k < 9.5) return Aura(i); if (k < 10.5) return Stream(i); return Spark(i);
+                if (k < 5.5) return Halo(i); if (k < 6.5) return Haze(i); if (k < 7.5) return Beam(i); if (k < 8.5) return Feather(i); if (k < 9.5) return Aura(i); if (k < 10.5) return Stream(i); if (k < 11.5) return Spark(i); return Sixths(i);
             }
             ENDHLSL
         }

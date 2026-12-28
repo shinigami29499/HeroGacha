@@ -64,7 +64,7 @@ public class Pyre : MonoBehaviour
     public static void Lick(Vector3 root, Vector3 tip, float half, float seed, float push = 0, float power = 1, float rate = 1, float hollow = 0)
     {
         if (!Room || half <= .001f || power <= .01f) return;
-        var right = Right; var up = Up; var go = tip - root; var dir = new Vector2(Vector3.Dot(go, right), Vector3.Dot(go, up)); if (dir.magnitude < .005f) return; dir.Normalize();
+        var right = Right; var up = Up; var go = tip - root; var dir = new Vector2(Vector3.Dot(go, right), Vector3.Dot(go, up)); if (dir.magnitude < .005f) return; dir = dir * (1 / dir.magnitude);
         Square(OfFlame, root, tip, (right * dir.y - up * dir.x) * half, seed, rate, power, hollow, push);
     }
 
@@ -145,9 +145,9 @@ public class Pyre : MonoBehaviour
         puffs.Add(new Puff { at = at, rise = rise, size = size, life = life, push = push, own = Random.Range(0, 60f) }); return true;
     }
 
-    void LateUpdate()
+    /// <summary>Smoke and flying puffs go on and are laid for this picture.</summary>
+    static void Step(float dt)
     {
-        float dt = Time.deltaTime;
         for (int i = puffs.Count - 1; i >= 0; i--)
         {
             var p = puffs[i]; p.age += dt; if (p.age >= p.life) { puffs.RemoveAt(i); continue; }
@@ -166,7 +166,11 @@ public class Pyre : MonoBehaviour
             float u = p.age / p.life, size = p.size * (.55f + .45f * (1 - (1 - u) * (1 - u) * (1 - u)));          // quickly to its size
             Fume(p.at, size, size * 1.35f, p.own, 1.5f * Mathf.Min(1, u * 5) * (1 - u), p.push);
         }
-        Burning = (v.Count + fv.Count) / 4;
+    }
+
+    void LateUpdate()
+    {
+        Step(Time.deltaTime); Burning = (v.Count + fv.Count) / 4;
         if (skin && tri.Count > 0) { mesh.Clear(); mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetUVs(1, deep); mesh.SetTriangles(tri, 0); mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f); Graphics.DrawMesh(mesh, Matrix4x4.identity, skin, 0, null, 0, null, false, false); }
         if (fire && ftri.Count > 0) { live.Clear(); live.SetVertices(fv); live.SetUVs(0, fuv); live.SetUVs(1, fone); live.SetUVs(2, ftwo); live.SetTriangles(ftri, 0); live.bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f); Graphics.DrawMesh(live, Matrix4x4.identity, fire, 0, null, 0, null, false, false); }
         Clear();

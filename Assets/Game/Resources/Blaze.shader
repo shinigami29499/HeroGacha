@@ -71,17 +71,17 @@ Shader "Game/Blaze"
             }
             half4 frag(V i) : SV_Target
             {
-                float x = i.uv.x, y = i.uv.y, seed = i.kind.y, t = _Time.y * i.kind.z, power = i.two.x; int kind = (int)(i.kind.x + .5);
-                if (kind <= 1)
+                float x = i.uv.x, y = i.uv.y, seed = i.kind.y, t = _Time.y * i.kind.z, power = i.two.x, kind = i.kind.x;
+                if (kind < 1.5)
                 {
-                    float4 c = kind == 0 ? Flame(x, y, seed, t, power, i.two.y) : Strip(x, y, seed, t, power);
-                    if (_Impact > .5) return step(.4, c.a);
+                    float4 c = kind < .5 ? Flame(x, y, seed, t, power, i.two.y) : Strip(x, y, seed, t, power);
+                    if (_Impact > .5) return half4(1, 1, 1, 1) * step(.4, c.a);
                     return Shine(c.rgb, c.a);
                 }
-                if (_Impact > .5) return 0;
-                if (kind == 3) return Fume(x, y, seed, t, power);
+                if (_Impact > .5) return half4(0, 0, 0, 0);
+                if (kind > 2.5 && kind < 3.5) return Fume(x, y, seed, t, power);
                 float r = length(float2(x, (y - .5) * 2));
-                if (kind == 2) { float k = pow(saturate(1 - r), 2) * power; return Shine(float3(1, .34, .035) * k, k * .10); }          // light: it hardly covers
+                if (kind < 2.5) { float k = pow(saturate(1 - r), 2) * power; return Shine(float3(1, .34, .035) * k, k * .10); }          // light: it hardly covers
                 float spark = saturate(1 - r) * power;
                 return Shine(float3(2.6, 1.0, .08) * spark, saturate(spark * 1.4));
             }

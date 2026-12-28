@@ -4,9 +4,9 @@
 
 Light, tone and glow are only nearly those of Unity. No other effects, only a stand-in figure for depth. It replaces no test in the game.
 
-`bash Tools/look/run.sh kick [west] [fire 0..1]` is one film of 84 pictures at 30 a second: stance, a roundhouse with its gathering, a jab. A stand-in of bones moves (`Film` in `Look.cs`, its places go to `frames.bin.json`). Left the ball of `Fx.Gather` as it was, right the real `Wind.cs`, `Swing.cs` and `Flames.cs`. The old flames on fists and feet are not in the left half. At fire 0 the harness still draws the arc, because it calls `Begin` directly; in the game `Takes` draws nothing without stacks.
+`bash Tools/look/run.sh kick [west] [fire 0..1]` is one film of 84 pictures at 30 a second: stance, a roundhouse with its gathering, a jab. A stand-in of bones moves (`Film` in `Look.cs`, its places go to `frames.bin.json`). Left the threads of her blows (`Wind.cs`, `Swing.cs`), right the live fire on fists and feet (`Flames.cs`, `Pyre.cs`, `Blaze.shader`). At fire 0 the harness still draws the arc, because it calls `Begin` directly; in the game `Takes` draws nothing without stacks.
 
-`bash Tools/look/run.sh burn` shows four stand-ins that burn with stacks alone, level 1, 3 and 6, from left to right, with the real `Alight.cs`. The drops of `Fx.Ablaze`, which the cold fire of the enemies keeps, cannot be drawn here.
+`bash Tools/look/run.sh burn` shows four stand-ins that burn with stacks alone, level 1, 3 and 6, from left to right, with the real `Alight.cs` on the right half. `bash Tools/look/run.sh halo` shows Celestia's barrier: used up blow by blow on the left, whole and struck once on the right. The drops of `Fx.Ablaze`, which the cold fire of the enemies keeps, cannot be drawn here.
 
 `bash Tools/look/run.sh steps` shows two stand-ins that run and leave the prints of `Footfire.cs`; `TILT=0.0 bash Tools/look/run.sh steps side` shows the same seen level from the side. The drops of before cannot be drawn here.
 
