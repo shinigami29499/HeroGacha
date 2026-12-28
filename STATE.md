@@ -9,7 +9,7 @@ Written by the main session only, kept true all the time. Last change: 28 Decemb
 **1.4 (build 4) is out** (28 December, about 08:30; Drive and download route, `main` pushed). In it: Lin's attack 1 and 2, boxing posture, fire threads on her blows, class stats, smaller dome blast (1.9 m), burn and poison and Dragon Flame fixes. Not tried on a phone. Films: `D:\AnimeArt\HeroGacha\work\lin-attacks\unity-ee10b0f\`.
 
 Next:
-- **1.6 (build 6) is out** (boxing poses, threat and targets, light-hit hold, 1.4 m dome blast, thin burning, no sliding; not tried on a phone). Fight next: block stance and angle (`1ed6ad1`, waits for the window), the rest of Lin's fire.
+- **1.6 (build 6) is out** (boxing poses, threat and targets, light-hit hold, 1.4 m dome blast, thin burning, no sliding; not tried on a phone). **1.7 (build 7) is out** (block stance, block angle, Lin's new fire; not tried on a phone); films shown to the owner (`work/lin-attacks/unity-30f4297`). Only warriors and knights block now (before: every enemy 40 %).
 - **1.5 (build 5) is out** (help book, new playground list, "push back and knockdown" texts; not tried on a phone). Interface next: taller, scrolling help rows, help and playground for threat.
 - Design: boxing study of Lin, shoulders, Celestia's staff and film.
 

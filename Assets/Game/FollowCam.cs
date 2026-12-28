@@ -43,7 +43,7 @@ public class FollowCam : MonoBehaviour
     /// <summary>The camera goes softly so far that this place is seen together with the leader.</summary>
     public static void Include(Vector3 at, float seconds) { also = at; keep = seconds; }
 
-    const float Damp = 6; Camera lens; Vector3 mid; float room = 1;
+    const float Damp = 6; Camera lens; Vector3 mid; float room = 1; Vector2 shaken;
 
     void Awake() { shake = push = roll = drop = close = closing = Wide = wide = keep = 0; Zoom = 1; CamDrag.Reset(); Middle = Vector3.zero; lens = GetComponent<Camera>(); lens.nearClipPlane = .3f; lens.farClipPlane = 160; }
 
@@ -76,7 +76,8 @@ public class FollowCam : MonoBehaviour
         shake *= Mathf.Exp(-9 * dt); push *= Mathf.Exp(-4.5f * dt); roll *= Mathf.Exp(-5 * dt); fallen += dt; float swing = drop * Mathf.Exp(-Damp * fallen) * Mathf.Sin(15 * fallen);
         // A cut in, a slow drift closer, a quick way back.
         Wide -= dt; wide = Mathf.Lerp(wide, Wide > 0 ? 1 : 0, 1 - Mathf.Exp(-(Wide > 0 ? 14 : 2.2f) * dt)); closing -= dt; close = closing > 0 && star ? Mathf.Max(close, .86f) + (1 - Mathf.Max(close, .86f)) * (1 - Mathf.Exp(-2.5f * dt)) : Mathf.MoveTowards(close, 0, dt * 9);
-        Vector3 jolt = Random.insideUnitCircle * shake * .3f; jolt.y -= swing * (1 - close); float side = star ? star.Right ? 1 : -1 : 0;
+        if (dt > 0) shaken = Random.insideUnitCircle;          // a paused game holds the shake still: the shake does not die down then, the picture would tremble on and on
+        Vector3 jolt = shaken * shake * .3f; jolt.y -= swing * (1 - close); float side = star ? star.Right ? 1 : -1 : 0;
         var face = star ? star.transform.position + new Vector3(side * .22f, 1.10f, 0) : Vector3.zero;
         float away = Mathf.Lerp(Away, 2.25f * Zoom, close), fight = High * room * (1 - .10f * push - .15f * swing) * (1 + .22f * wide), high = Mathf.Lerp(fight, 1.35f * Zoom, close);
         lens.fieldOfView = 2 * Mathf.Atan(high / 2 / away) * Mathf.Rad2Deg;
