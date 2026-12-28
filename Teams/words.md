@@ -80,22 +80,48 @@ All of these are in `claude/interface-home` (`370eb3db`). The hero page's tab st
 - [ ] See the words in Unity once the Interface lead has put them in; shorten what does not fit.
 - [ ] The second-pass texts are out in 1.21, and the Interface note reports 0 failed checks. Nobody has reported looking at them by eye: look at the help cards, both hero pages (the skill cards must fit at size 20: Rising Flame, Fire Dome, Third Light and Unbroken Vow are the ones to watch), the Burn and Warrior help cards and the pause menu.
 
-## Patch note lines for the next version
+## Patch note lines for 1.23 (sent to the Release lead)
 
-A version has at most six lines (`Design/WORDS.md`). These are written for a release that holds the new screens (`claude/interface-screens`, which has the title, home, chapters and pause menu in it) and the playground (`claude/interface-lead-3-dd015b`). Leave out a line whose branch is not in the release; the first needs `productName` changed. Nothing here has been tried on a phone.
-
-- The game has a new name: Afterquiet.
+1.23 holds the two new cards, the screens fitted to the 5:7 shape and the one size for the orange buttons. The Windows version gets no line: the notes are read on the phone, and it changes nothing there.
 
 `## Heroes`
-- Heroes can now be levelled up with coins and training books, for more health and attack.
-
-`## Fight`
-- Story: eight chapters to read, each followed by a fight that opens the next one.
+- Lin: a new card picture. It is a still picture now, and the moving card is gone.
+- Celestia: a new card picture.
 
 `## Screens`
-- A title screen and a home screen lead to every page, and the pause menu has a new look.
-- New pages: recruit, items, shop, missions and mail. Nothing costs real money.
-- Playground: skills and moves are on one board, and the moves every hero shares are under Everyone.
+- Hero cards have a new shape, and the screens that show them are fitted to it.
+- The main orange button is now the same size on every page, so Story and Resume are smaller.
+
+## Patch note lines for the version after 1.23
+
+These six wait for their changes (checked against `claude/interface-buttons-join`, not seen on a phone). Leave out a line whose change is not in the release.
+
+`## Fight`
+- Your progress is now saved, with level ups, recruits, missions, mail and a shop. Nothing costs real money.
+- Story: each chapter now opens when you win the fight before it.
+
+`## Heroes`
+- Celestia, Unbroken Vow: after it she now moves to a safe place and pushes back enemies three times.
+- Celestia, Sanctuary: it is now smaller, the size of Lin's dome, so it reaches fewer enemies.
+
+`## Screens`
+- Playground: moves are now in a list with tabs, each with a short line and a play button.
+- Skills: tap one on a hero's page to read it large, with each marked word explained, and to try it.
+
+## Playground lines and the skill page
+
+The lines stand in `Assets/Game/Resources/playground.txt` on `claude/interface-buttons-join` (`fe82b38b`), the same as `Design/PLAYGROUND_LINES.md`; change them in the game file. The skill page's button is "Try it" (the code still says "Playground" until the Interface lead changes it).
+
+## Unbroken Vow's skill text
+
+The line for the move to safety and the three pushes, and the `vowpulses` number, are in `claude/next-join`. Still to see in Unity: the card was already one of the longest.
+
+## Name panel of the hero page (sent to the Interface lead)
+
+One sentence on what the hero does in a fight, at most 100 letters. The hero's spoken line on the same page is the Story lead's.
+
+- Lin: Fights up close, grows stronger with every hit and strikes back after a block or an evade.
+- Celestia: Stays back to heal and protect her allies, weaken enemies and revive the fallen.
 
 ## Waiting for the owner
 
@@ -105,3 +131,34 @@ Nothing about these texts.
 
 - The Duel entry says "after a short while": the 4 s is a private constant (`Ranked.Together`, fight lead). Make it public to name it.
 - The classes that are not in the game as heroes (knight, assassin, mage, ranger, supporter) still have their draft skill texts; nobody reads them.
+
+## The read-through as a new player (28 December 2026, night; the lead now runs on Opus 5.6)
+
+Order of the coordinator: Lielle's texts, every word in the order a player meets it, hints for the first minutes.
+
+- **Lielle:** names, skill texts, glossary words, help and playground lines in `Design/LIELLE_TEXTS.md`. The story lead has agreed to all five names; the fight lead builds from it.
+- **Hints and screen words:** `Design/HINTS.md`, words in `screens.txt`. The interface lead places them.
+- **Changed in the game files:** `help.txt` (Round and Giant fit the story fights, a round skill medal that no longer exists, levels, flying knee, "m/sec" as on the hero page), `Celeste.cs` (Third Light: "heal the ally with the lowest health by ...%"), `Glossary.cs` (facts `giantevery`, `roundcoins`, `gain`), `Design/WORDS.md`.
+- The code compiles with `Tools/compile.sh`. Not seen in Unity: the card "Round" of the help is the fullest one and has to be looked at.
+
+### Where text and code did not match
+
+| What a player reads | What the game does | Whose |
+|---|---|---|
+| "Endless fight" and "Best" in the first story fight; five dots with a giant at the end | A story fight has 3 or 5 rounds; the endless fight has no way in from the home screen | Interface |
+| Hero page, Movement speed: Lin 5.6, Celestia 5.0 m/sec | Lin runs 5 and in combat 3.6; Celestia walks 2.2 and in combat 1.7 (`Kit.pace` is only a fallback) | Fight, Interface |
+| Skill texts: the damage of level 1 at every level | A level adds 3% to skill damage too (`Hero.Boost`), so at level 30 a skill does 87% more than its text says | Fight |
+| Records shows the whole story of the world at once | It is the same text as chapters 1 to 5, which open one by one | Coordinator |
+| "Recruit: get a hero" | A new player already owns both heroes that can be drawn, so every draw gives shards | Coordinator |
+| Shards are counted and shown | Nothing uses them; the texts name no use | Coordinator |
+
+### Patch note lines for the same version
+
+- Screens: "Help: the page about rounds now fits the story fights."
+- Screens: "Records is now called The world." (only once the button says so)
+- Screens: "Short hints now help new players through their first fights." (only once they are in)
+
+### Later that night
+
+- 1.23, last under Screens, sent to the release lead: "Fight: each hero's face is now shown closer and at the same size, and the skill pictures are sharper."
+- The enemies of Story mode are called **the Unquiet**, the same word for one or many (story lead's name, open to the owner's change). The help and the skill texts keep "enemies", the word of the rules.

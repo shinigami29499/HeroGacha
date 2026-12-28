@@ -36,9 +36,9 @@ public static class RunCheck
         if (s.blocks) { held = s.low[3] > -8 && s.low[4] > -7; for (int i = 0; i < Parts.Length; i++) held &= s.high[i] < Behind[i] && (i > 2 || s.low[i] > 1.5f); }
         else
         {
-            held = s.low[3] > (s.walks ? -11 : -8) && s.high[3] < (s.boxer ? 18 : 10); for (int i = 0; i < 3; i++) held &= s.low[i] > 1.5f && s.high[i] < (s.boxer ? 19 : 13);          // Lin runs bent forward with her chin down (owner, 28 December 2026)
+            held = s.low[3] > (s.walks ? -11 : -8) && s.high[3] < (s.boxer ? 13 : 10); for (int i = 0; i < 3; i++) held &= s.low[i] > 1.5f && s.high[i] < (s.boxer ? 19 : 13);          // Lin runs bent forward, but her head stays level like everybody's (owner, 28 December 2026); the neck joins the two
                      // the neck goes with the head, which looks ahead and not at the floor. A walker holds the chest nearly upright, so her neck bends a little further back to keep the head level.
-            rest = s.low[4] > -7 && s.high[4] < (s.boxer ? 18 : 9);
+            rest = s.low[4] > -7 && s.high[4] < 9;
         }
         return $"{s.pictures} pictures, degrees ahead: {all} {Say(held && rest)}, pelvis against back at most {s.fold:0.0} {Say(s.fold < most)}, to the side {s.side:0.0} {Say(s.side < 6)}, hips {s.hipLow:0.00} to {s.hipHigh:0.00} legs high {Say(s.hipLow > 1.02f && s.hipHigh - s.hipLow < (s.mixed ? .12f : .10f))}{(s.low_ == null ? "" : $" ({s.low_})")}, standing foot slides {s.slide * 100:0.0} cm in 1/60 s {Say(s.slide < .03f)}{(s.slid == null ? "" : $" ({s.slid})")}";
     }
