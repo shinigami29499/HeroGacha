@@ -6,7 +6,7 @@ from collections import defaultdict
 
 STONE, EDGE, DARK, CLOTH, DEEP, EMPTY, LIGHT, MOSS, ROOT = range(9)
 WARM = 9                                               # from here seven colours, one for each light the Lantern Eater has swallowed: the game makes them bright one after the other
-COLOURS = ["5a5e76", "777c96", "3b3e52", "453d58", "2f293e", "0b0b12", "d6fff7", "5d6f52", "4b4038"] + ["ffc56e"] * 7
+COLOURS = ["5a5e76", "8a90ac", "3b3e52", "453d58", "2f293e", "0b0b12", "d6fff7", "5d6f52", "4b4038"] + ["ffc56e"] * 7
 PLAIN = {EMPTY, LIGHT, *range(WARM, WARM + 7)}         # no painted light and shade on these
 # A stance of their own for the two broad ones (fields of Pose in Poses.cs, instead of those of Guard and Sink): the boxer's guard would hold the fists inside their caps and hide the light.
 STANCE = dict(shield=dict(lead=(.62, -.42, -.02), leadElbow=(-.2, -.6, -1), rear=(.10, -.72, .30), rearElbow=(-.6, -.3, 1), pelvis=6, chest=14, turn=40, twist=34),
@@ -137,8 +137,7 @@ class Shape:
         def tip(p): return (p[0], y0 + (p[1] - y0) * co + (p[2] - z0) * si, z0 + (p[2] - z0) * co - (p[1] - y0) * si)
         def spot(a, t, shrink=1.0):
             x = t * (fine - 1); k = min(int(x), fine - 2); f = x - k; p = lerp(line[k], line[k + 1], f); r = (wide[k] + (wide[k + 1] - wide[k]) * f) * shrink
-            d = unit(sub(line[min(k + 2, fine - 1)], line[max(k - 1, 0)])); fore = unit(cross(d, (1, 0, 0)))            # ahead, square to the middle line
-            if fore[1] > 0 and k < fine * .3: fore = mul(fore, -1)
+            d = unit(sub(line[min(k + 2, fine - 1)], line[max(k - 1, 0)])); fore = unit(cross((1, 0, 0), d))            # ahead, square to the middle line
             return tip(add(p, add((math.sin(a) * r, 0, 0), mul(fore, math.cos(a) * r * flat))))
         def start(a):
             a = (a + math.pi) % math.tau - math.pi; return high * math.sqrt(max(0, 1 - (a / opening) ** 2)) if abs(a) < opening else 0
@@ -153,7 +152,7 @@ class Shape:
         lip = [self.corner(p, weight(p)) for p in [spot(a, start(a) + .012, .90) for a in angles]]; deep = [self.corner(p, weight(p)) for p in [spot(a, start(a) * .8 + .10, .62) for a in angles]]; end = tip(add(line[int(fine * .22)], (0, .02, 0))); e = self.corner(end, weight(end))
         for q in range(n):
             r = (q + 1) % n; self.face([rows_[0][r], rows_[0][q], lip[q], lip[r]], EDGE); self.face([lip[r], lip[q], deep[q], deep[r]], EMPTY); self.face([deep[r], deep[q], e], EMPTY)
-        if light: self.ball(spot(0, high * .56, .74), glow, LIGHT, weight, n=10, m=6)
+        if light: self.ball(spot(0, high * .56, .66), glow, LIGHT, weight, n=10, m=6)
     def foot(self, k, wide, long, high, colour):
         a = self.at(f"{k}_Foot"); x = a[0]; rows = [(a[1] + .055, wide * .7, high * .8), (a[1] + .03, wide * .95, high), (a[1] - long * .45, wide, high * .85), (a[1] - long * .85, wide * .75, high * .45), (a[1] - long, wide * .3, high * .2)]
         self.loft([self.ring((x, y, h * .5), w, h * .5, 8, .75, (1, 0, 0), (0, 0, 1)) for y, w, h in rows], colour, self.only(f"{k}_Foot"))
@@ -201,7 +200,7 @@ def shield(j):
         a, e, w = (s.at(f"{k}_{b}") for b in ("UpperArm", "LowerArm", "Hand"))
         s.block([(m * .13, -.150, .945), (m * .400, -.165, .925), (m * .400, .165, .925), (m * .13, .150, .945), (m * .12, -.135, 1.135), (m * .375, -.150, 1.160), (m * .375, .150, 1.160), (m * .12, .135, 1.135)], STONE if m > 0 else DARK, s.only(f"{k}_Shoulder"), .022)
         s.pipe([(x(a, .0), .070, .070), (x(e, -.05), .064, .064), (x(e, .01), .066, .066)], DARK, s.arm(k), n=8)
-        s.pipe([(x(e, -.03), .062, .062), (x(e, .02), .086, .086), (x(w, -.02), .092, .092), (x(w, .05), .092, .086), (x(w, .13), .078, .070), (x(w, .16), .040, .036)], [STONE, STONE, EDGE, DARK, DARK], s.arm(k), n=8, square=.75)
+        s.pipe([(x(e, -.03), .062, .062), (x(e, .02), .086, .086), (x(w, -.02), .092, .092), (x(w, .05), .092, .086), (x(w, .13), .078, .070), (x(w, .16), .040, .036)], [DARK, DARK, DARK, STONE, STONE], s.arm(k), n=8, square=.75)
     # the shield: on the left forearm. In the pose ShieldBlock the side of the arm that looks back in the T looks at the opponent, so it sits there, tilted a little for the walking guard.
     e, w = s.at("L_LowerArm"), s.at("L_Hand"); cx, cz = (e[0] + w[0]) / 2 + .03, e[2]; only = s.only("L_LowerArm"); rows = []
     line = [(-.30, .115), (-.27, .175), (-.10, .215), (.10, .205), (.25, .130), (.34, .012)]              # along the shield: from the upper edge to the point
@@ -210,8 +209,9 @@ def shield(j):
     n = 7; front, rear = [], []
     for u, half in line:
         front.append([face(u, half * (2 * q / (n - 1) - 1), .030) for q in range(n)]); rear.append([face(u, half * (2 * q / (n - 1) - 1), -.012) for q in range(n)])
-    loops = [f + r[::-1] for f, r in zip(front, rear)]; s.loft(loops, [EDGE, STONE, STONE, STONE, STONE], only)
-    s.strip([face(u, v, .033) for u, v in ((-.29, .01), (-.12, -.03), (-.02, .035), (.14, -.01))], [.004, .010, .009, .001], EMPTY, only, .003)
+    loops = [f + r[::-1] for f, r in zip(front, rear)]; s.loft(loops, [EDGE, EDGE, EDGE, EDGE, EDGE], only)
+    inset = [[face(u * .80 + .01, half * .74 * (2 * q / (n - 1) - 1), .036) for q in range(n)] + [face(u * .80 + .01, half * .74 * (2 * q / (n - 1) - 1), .010) for q in range(n)][::-1] for u, half in line]; s.loft(inset, STONE, only)
+    s.strip([face(u, v, .040) for u, v in ((-.23, .01), (-.12, -.03), (-.02, .035), (.14, -.01))], [.004, .010, .009, .001], EMPTY, only, .003)
     return s
 
 # ---------------------------------------------------------------- the caster: a bell with a bent cap
@@ -254,12 +254,10 @@ def giant(j, who="giant"):
         rows.append([(p[0] * (1 + .055 * rough(i * 13 + q * 5)), p[1] * (1 + .055 * rough(i * 17 + q * 3)), p[2] + .012 * rough(i * 7 + q)) for q, p in enumerate(s.ring((.012 * rough(i), y, z), w, d, 16, .85))])
     s.loft(rows, [DARK, DARK, DARK, STONE, STONE, STONE, STONE, EDGE, EDGE], s.trunk)
     # plates of stone over it: belly, sides, hips
-    for c, rx, ry, rz, seed, col, w in (((-.150, -.085, .735), .110, .100, .075, 3, STONE, s.trunk), ((.125, -.095, .720), .120, .095, .085, 5, DARK, s.trunk), ((.215, .010, .845), .105, .140, .105, 8, STONE, s.trunk), ((-.230, .015, .870), .100, .145, .120, 9, DARK, s.trunk),
-                                       ((-.165, .02, .615), .105, .145, .080, 12, DARK, hips), ((.170, .015, .610), .100, .150, .085, 14, STONE, hips), ((.0, .150, .800), .190, .110, .130, 15, DARK, s.trunk)):
-        boulder(s, c, rx, ry, rz, seed, col, w)
+    for c, rx, ry, rz, seed, col, w in (((-.165, .0, .715), .125, .165, .105, 3, DARK, s.trunk), ((.170, -.005, .705), .125, .160, .110, 5, DARK, s.trunk), ((.0, .150, .800), .200, .115, .140, 15, DARK, s.trunk)): boulder(s, c, rx, ry, rz, seed, col, w)
     n = 14; top = s.ring((0, .01, .66), .225, .190, n, .85); low = s.ring((0, .01, .41), .290, .245, n, .85); s.loft([top, [lerp(a, b, .55) for a, b in zip(top, low)], [(p[0], p[1], p[2] + (.08 if q % 2 else -.03) + .03 * rough(q)) for q, p in enumerate(low)]], DEEP, s.cloth(.5))
     # its small empty cap, low before the hill
-    s.cap([(0, -.165, 1.155), (0, -.160, 1.21), (0, -.145, 1.30), (0, -.120, 1.38), (0, -.080, 1.475)], [.135, .140, .100, .046, .004], 1.15, .36, light=False, colours=(DEEP, DEEP), rows=7, tilt=.20)
+    s.cap([(0, -.165, 1.155), (0, -.160, 1.21), (0, -.145, 1.30), (0, -.120, 1.38), (0, -.080, 1.475)], [.160, .166, .122, .056, .004], 1.20, .42, light=False, colours=(DEEP, DEEP), rows=7, tilt=.50)
     # the hollow in its chest, tipped up: a stone ring, black inside, one light; the Eater has a wider one with seven
     big = 1.22 if eater else 1.0; c = (0, -.212, .905); tip = .42
     def inside(x, y, z): return add(c, (x * big, (y * math.cos(tip) + z * math.sin(tip)) * big, (z * math.cos(tip) - y * math.sin(tip)) * big))
@@ -271,23 +269,23 @@ def giant(j, who="giant"):
         for q in range(6): s.ball(inside(.060 * math.sin(math.tau * q / 6), -.010, .060 * math.cos(math.tau * q / 6)), .021, WARM + 1 + q, chest, n=7)
         for q in range(4): a = math.tau * (q + .5) / 4; s.pipe([(inside(.128 * math.sin(a), -.020, .128 * math.cos(a)), .012, .012), (inside(.070 * math.sin(a), -.060, .070 * math.cos(a)), .010, .010), (inside(.028 * math.sin(a), -.056, .028 * math.cos(a)), .003, .003)], DARK, chest, n=5)
     # broken slabs on its back, each leaning its own way
-    for i, (x, y, z, w, d, h, lx, ly, top_, col) in enumerate(((-.10, .17, 1.10, .11, .07, .46, -.05, .10, .12, DARK), (.10, .19, 1.08, .10, .065, .40, .07, .13, .18, STONE), (.24, .16, 1.00, .09, .06, .34, .14, .10, .15, DARK), (-.25, .17, .98, .085, .06, .30, -.13, .10, .2, STONE), (.02, .25, .92, .13, .07, .34, .01, .20, .3, DARK))):
+    for i, (x, y, z, w, d, h, lx, ly, top_, col) in enumerate(((-.12, .17, 1.08, .15, .085, .40, -.05, .09, .46, STONE), (.13, .18, 1.06, .14, .080, .31, .07, .10, .52, DARK), (.27, .15, .98, .11, .075, .24, .11, .08, .50, STONE), (-.29, .15, .96, .10, .075, .20, -.10, .07, .55, DARK), (.01, .25, .86, .19, .085, .27, .01, .15, .60, DARK))):
         k = .72 if old and i in (0, 2) else 1; s.block(box(x - w, x + w, y - d, y + d, z, z + h * k, .55 if k < 1 else top_, (lx * k, ly * k)), col, up, .016)
     for k, m in (("L", 1), ("R", -1)):
         h, k_, f = (s.at(f"{k}_{b}") for b in ("UpperLeg", "LowerLeg", "Foot")); x = lambda p, dx=0, dz=0, dy=0: (p[0] + m * dx, p[1] + dy, p[2] + dz); t = 40 if m > 0 else 60
         s.pipe([(x(h, .03, .0), .105, .110), (x(k_, .045, .08), .092, .098), (x(k_, .045), .086, .092), (x(f, .040, .10), .094, .100), (x(f, .035, -.02), .100, .106)], DARK, s.leg(k), n=9, square=.85, up=(0, 1, 0))
         boulder(s, x(h, .045, -.115, -.020), .115, .125, .115, t + 1, STONE if m > 0 else DARK, s.only(f"{k}_UpperLeg")); boulder(s, x(f, .040, .135, -.012), .118, .125, .105, t + 2, STONE, s.only(f"{k}_LowerLeg")); boulder(s, x(f, .035, -.035, -.050), .115, .165, .068, t + 3, DARK, s.only(f"{k}_Foot"))
         a, e, w = (s.at(f"{k}_{b}") for b in ("UpperArm", "LowerArm", "Hand")); up_, fore, hand = s.only(f"{k}_UpperArm"), s.only(f"{k}_LowerArm"), s.only(f"{k}_Hand")
-        boulder(s, (m * .285, .015, 1.095), .150, .175, .130, t + 4, STONE if m > 0 else DARK, s.only(f"{k}_Shoulder"), wild=.13); boulder(s, (m * .235, .060, 1.215), .100, .120, .070, t + 5, EDGE, s.only(f"{k}_Shoulder"), wild=.14)
+        boulder(s, (m * .285, .030, 1.120), .175, .200, .165, t + 4, STONE, s.only(f"{k}_Shoulder"), wild=.11)
         gone = old and m < 0
         s.pipe([(x(a, .02), .086, .086), (x(e, -.06), .076, .076), (x(e, .01), .070, .070)] if not gone else [(x(a, .02), .086, .086), (x(a, .10), .078, .080), (x(a, .15, .01), .030, .034)], DARK, s.arm(k), n=8)
         if gone:                                       # the stump: splinters of stone and a root that holds it
             for q in range(3): z = (q - 1) * .045; s.block([(a[0] - .10, a[1] - .03 + z, a[2] - .05), (a[0] - .10, a[1] + .02 + z, a[2] - .05), (a[0] - .10, a[1] + .02 + z, a[2] + .05), (a[0] - .10, a[1] - .03 + z, a[2] + .05), (a[0] - .20 - .03 * q, a[1] - .008 + z, a[2] - .012), (a[0] - .20 - .03 * q, a[1] + .004 + z, a[2] - .012), (a[0] - .20 - .03 * q, a[1] + .004 + z, a[2] + .012), (a[0] - .20 - .03 * q, a[1] - .008 + z, a[2] + .012)], STONE, up_, .008)
             continue
-        boulder(s, x(e, .045, .0), .100, .108, .100, t + 6, DARK, fore); boulder(s, x(e, .150, -.005), .110, .128, .122, t + 7, STONE, fore, wild=.12); boulder(s, x(w, .105, -.012), .135, .140, .125, t + 8, DARK, hand)
-        for q in range(3): boulder(s, x(w, .200, -.020, (q - 1) * .085), .062, .048, .068, t + 9 + q, STONE, hand, n=7, m=5)
+        boulder(s, x(e, .110, -.004), .150, .130, .124, t + 7, STONE, fore, wild=.11); boulder(s, x(w, .105, -.012), .135, .140, .125, t + 8, DARK, hand)
+        for q in range(2): boulder(s, x(w, .205, -.020, (q - .5) * .125), .070, .066, .076, t + 9 + q, DARK, hand, n=7, m=5)
     if old:                                            # moss on what looks up, roots over chest, back and leg
-        for c, rx, ry, rz, seed, w in (((.265, .050, 1.262), .115, .125, .040, 71, s.only("L_Shoulder")), ((-.250, .050, 1.262), .105, .120, .038, 72, s.only("R_Shoulder")), ((.03, .115, 1.375), .120, .100, .040, 73, up), ((.150, -.105, .805), .090, .060, .030, 74, s.trunk)): boulder(s, c, rx, ry, rz, seed, MOSS, w, n=11, m=5, wild=.22)
+        for c, rx, ry, rz, seed, w in (((.290, .045, 1.272), .120, .135, .040, 71, s.only("L_Shoulder")), ((-.285, .045, 1.272), .115, .130, .038, 72, s.only("R_Shoulder")), ((.03, .115, 1.375), .120, .100, .040, 73, up), ((.150, -.105, .805), .090, .060, .030, 74, s.trunk)): boulder(s, c, rx, ry, rz, seed, MOSS, w, n=11, m=5, wild=.22)
         for line, thick, w in (([(-.29, -.02, 1.19), (-.24, -.21, 1.08), (-.21, -.25, .93), (-.16, -.215, .78), (-.17, -.17, .62)], .020, s.trunk), ([(-.10, .30, 1.30), (.05, .31, 1.10), (.02, .28, .90), (.10, .20, .72)], .024, s.trunk), ([(.10, -.17, .70), (.17, -.14, .55), (.135, -.12, .40)], .015, s.cloth(.8)), ([(-.24, -.05, 1.12), (-.34, -.06, 1.06), (-.33, -.03, .92)], .016, s.only("R_Shoulder"))):
             P = curve(line, 9); s.pipe([(p, thick * (1 - .75 * i / 8), thick * (1 - .75 * i / 8)) for i, p in enumerate(P)], ROOT, w, n=6, up=(1, .2, .1))
     return s

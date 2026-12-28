@@ -31,3 +31,5 @@ Colours: stone 5a5e76, light edge 777c96, dark stone 3b3e52, cloth 453d58, dark 
 - The shield sits on the left forearm so that it faces the opponent in `ShieldBlock`.
 - The look `_Void` (almost black, with cracks) would hide the painted colours. These bodies want it off. Their light needs a glow by its place in the palette: field 6 of 16 for the cold light, fields 9 to 15 for the Lantern Eater.
 - The Eldest has no right forearm or hand. A blow with the right hand would strike with nothing, so it needs only blows of the left hand and the feet.
+
+`shapes.jpg` shows the built shapes in the guard of the game: from the front, the side and the back, then twice from the camera of the game. It is drawn by a small script (`D:\AnimeArt\HeroGacha\work\unquiet\draw.py`), so edges are still hard and painted light is missing. Rows: fighter, shield bearer, caster, giant, Eldest, Lantern Eater.
