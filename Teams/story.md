@@ -12,6 +12,8 @@ Area: world, story, names and lore. Owner, 28 December 2026: "Ah i think we need
 - Heroes are adults, never sexualised.
 - **The canon:** the owner's story of 28 December 2026, in their words in `D:\AnimeArt\HeroGacha\work\briefs\story-owner-story.md` (gods create the world, a corrupted human takes them down, magic vanishes, returns millennia later, chaos; backgrounds of Lin, Celestia, Lielle). Older world text gives way where it differs.
 
+- **Secret, for later chapters:** read `D:\AnimeArt\HeroGacha\work\briefs\story-hidden-twist.md` before writing anything about the gods or the one who challenged them. Write none of it until the owner says, and let no player text give it away; the public story stays the legend as people tell it. A love story of the gods waits for the main session's word.
+
 ## Now (28 December 2026)
 
 | Task | State | Next step |
