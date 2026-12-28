@@ -44,7 +44,7 @@ The owner, 28 December: "plz keep track of story as this is most importance thin
 
 **Effects reference** (owner: "our fire can learn from this", "even our beam can like learnsome think from it"; `work\fire-owner-2026-12-28\fire-learn-from.webp`): the VFX lead learns from it; the heal beam is held until it has and the owner has seen it. The pack it comes from (Asset Store 283604, $6.50, Built-in only) is not bought.
 
-**The interface is designed again** (owner: "our currently suck ass ... now I let u cook"): `Teams/confirmed/ui.md`. The interface lead shows home, hero page and chapters in two or three directions before building; the design lead supplies full-height cut-out heroes and backgrounds. 1.22 still ships with the first new screens.
+**The interface is designed again** (owner: "our currently suck ass ... now I let u cook"): `Teams/confirmed/ui.md`. The interface lead shows home, hero page and chapters in two or three directions before building; the design lead supplies full-height cut-out heroes and backgrounds. 1.22 still ships with the first new screens. The interface lead runs on Opus 5.6 for the redesign (owner: "Yes, use Opus").
 
 **Celestia's cape** (owner: "can have more physic on celestia shoulder cloth . it look a lil stiff"): with the fight lead, design lead for bones if needed. Also "her staff top a bit small": bigger staff head, design lead to fight lead.
 
