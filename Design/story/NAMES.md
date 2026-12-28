@@ -40,8 +40,8 @@ The owner's own idea of how the names should work, 29 December 2026: one name fo
 | | Name | Why |
 | --- | --- | --- |
 | Both together | **Evamor** (EV-a-mor) | It sounds close to "evermore", for two who are as old as the world. Across the seam stands *amor*, love, which is there only while they are joined. It means the devotion of two sisters, never romance |
-| The black one, life, the big sister | **Eva** | The name goes back to the Hebrew for life |
-| The white one, death, the little sister | **Mor** | The beginning of the Latin *mors*, death; also a real name, in Hebrew "myrrh" |
+| The black one, life, the older sister | **Eva** | The name goes back to the Hebrew for life |
+| The white one, death, the younger sister | **Mor** | The beginning of the Latin *mors*, death; also a real name, in Hebrew "myrrh" |
 
 When one falls, the name on the health bar becomes the name of the one who still stands.
 
@@ -67,6 +67,20 @@ Agreed with the UI writer on 29 December 2026 (`0d8ee75c`). The passives of the 
 | Mor alone | Ultimate | Last Snow |
 | Eva alone | Skill, draws the enemies | Come and Try |
 | Eva alone | Ultimate | Sheltering Night |
+
+## The first mage: Nashira
+
+Final, 29 December 2026. The owner left the choice to the coordinator ("she is a dark element, but then u decide"), who took our pick.
+
+| Name | Meaning | Checked on 29 December 2026 |
+| --- | --- | --- |
+| **Nashira** (na-SHEE-ra) | A real star. The old Arabic name is mostly given as "bearer of good news", though not all scholars agree | No game hero found. A spirit in the *Dark-Hunter* novels has the name and, from memory, a queen in the novel *The Bone Season* |
+| **Hesper** (HES-per) | The evening star, the first light of every night | No hero of a known video game found. It is close to Vesper, which many games use |
+| **Syrma** (SEER-ma) | A real star; the name means the train of a robe, like her long coat | No game hero found |
+
+We pick Nashira because everyone takes her for bad news, and her name says the opposite. It was a quick web search, not a trademark search.
+
+**Title:** Nashira, **The Brightest Night**. She chose it herself, of course.
 
 ## Lin and Celestia
 

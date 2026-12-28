@@ -37,7 +37,7 @@ Whether chapters have fights is no longer open. The owner said yes to "the chapt
 
 ## Evamor, the hero of two spirits
 
-The owner's own: two world spirits, life and death, yin and yang; black is tough, strong and naive and stands in front; white looks pure and is cunning; they always walk together; the black one is the big sister and the white one the little one; their weapons have crossed colours. The rest is ours, 29 December 2026.
+The owner's own: two world spirits, life and death, yin and yang; black is tough, strong and naive and stands in front; white looks pure and is cunning; they always walk together; the black one is the older sister and looks about as old as Lin, the white one is the younger; their weapons have crossed colours. The rest is ours, 29 December 2026.
 
 | | Ours | Where | If the owner says no |
 | --- | --- | --- | --- |
@@ -52,13 +52,13 @@ The owner's own: two world spirits, life and death, yin and yang; black is tough
 
 They appear after chapter 8, and no scene names them. The one who walks on the road at the end (17) could be these two, so close together that they look like one from afar. That is only an offer; the owner decides.
 
-## The first mage, a draft
+## Nashira, the first mage
 
-The owner's own: she is the first mage, her element is the dark, and the picture. Story and personality are ours on the owner's order ("make a stoy, personality as well, u cook it"), 29 December 2026. Everything is on one page, [MAGE.md](MAGE.md), and nothing of it is in the game before the owner has seen it.
+The owner's own: she is the first mage, her element is the dark, and the picture. Story and personality are ours on the owner's order ("make a stoy, personality as well, u cook it"), 29 December 2026. The owner then left it to the coordinator ("she is a dark element, but then u decide"), who made it final on the same day. Her texts are in `WORLD.md` and `voices.txt`, the rest in [MAGE.md](MAGE.md).
 
 | | Ours | If the owner says no |
 | --- | --- | --- |
-| 30 | The name Nashira and the title The Brightest Night | Hesper or Syrma, or a new one |
+| 30 | The name Nashira and the title The Brightest Night | Another name goes in everywhere |
 | 31 | People fear the dark because of the tale of the gods. She believes the tale like everybody else | "Path" and the first part of the long version |
 | 32 | She is a lamplighter's daughter who named the stars from the roofs | "Past" and the second part |
 | 33 | Her magic turned noon into a night full of stars, and the town lit every lamp against her. That it was her own father who lit the street lamps is only to be guessed | "Path", two parts of the long version |

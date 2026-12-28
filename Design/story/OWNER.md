@@ -49,6 +49,7 @@ link is the project in flow. see if need change then request some more
 - On the black one and the weapons (29 December 2026): "i want even more spritual weapon. this is too formed. like the sword. how ever the sword can be longer. black one -> change to male and slightly older than white. still a kid but more of a bigger brother"
 - On the colours of their weapons (29 December 2026): "also white use black weapon black have white weapon"
 - On the brother and his name, after the word play was explained (29 December 2026): "evan would not fit. black girl again but young white and bigger old sist black". This takes back the brother: they are two sisters, black the big one, white the young one.
+- On how old they look, newest word (29 December 2026): "raise age (keep clothing), white is still younger than black, black almost same age as other". Read by the coordinator as: Eva looks about as old as Lin, and Mor is her younger sister and no small child. They stay ageless spirits.
 
 ## Titles for the heroes
 
@@ -57,6 +58,8 @@ link is the project in flow. see if need change then request some more
 ## The first mage
 
 29 December 2026, with a picture (`D:/AnimeArt/HeroGacha/mage/owner/idea.webp`), as passed on by the coordinator: "first mage idea. dark element go cook base on our current art style / make a stoy, personality as well, u cook it"
+
+After seeing the page, the same day: "she is a dark element, but then u decide"
 
 ## New enemies
 

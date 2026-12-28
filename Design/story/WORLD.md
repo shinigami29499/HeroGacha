@@ -1,6 +1,6 @@
 # The story of the world
 
-This text tells only what the owner has said, except for the heroes' titles, their spoken lines and parts of the background of Evamor, which are listed in [OURS.md](OURS.md). Their words as typed are in [OWNER.md](OWNER.md). It is final and goes into the game as it stands (owner, 28 December 2026), so nobody changes a word of it on the way.
+This text tells only what the owner has said, except for the heroes' titles, their spoken lines, parts of the background of Evamor and all of Nashira, which are listed in [OURS.md](OURS.md). Their words as typed are in [OWNER.md](OWNER.md). It is final and goes into the game as it stands (owner, 28 December 2026), so nobody changes a word of it on the way.
 
 ## The world
 
@@ -62,6 +62,17 @@ The waking magic woke them too, into a world where far too many leave too soon. 
 **Heart**
 People kneel to the white one and run from the black one. Eva has never understood why. Mor understands it very well, and has told no one.
 
+### Nashira
+
+**Past**
+Her father lit the lamps of their town. She climbed on past him to the highest roof, where the light ended, and gave every star a name.
+
+**Path**
+When the dark awoke in her, noon filled with stars. She looked up, and everyone else ran. That night they lit every lamp they had against her.
+
+**Heart**
+Proud, quick and never tired after midnight, she points at the sky until you look. She tells no one that she fears they were right about her.
+
 ## Heroes, the title
 
 It stands under or behind the name: "Lin, The Lone Ember".
@@ -74,6 +85,7 @@ It stands under or behind the name: "Lin, The Lone Ember".
 | Evamor | The Unbroken Circle |
 | Eva, alone | The First Breath |
 | Mor, alone | The Last Breath |
+| Nashira | The Brightest Night |
 
 ## Heroes, the spoken line
 
@@ -98,6 +110,11 @@ Why would I ever lie to you?
 
 Eva, first row: We will keep you alive!
 Mor, second row: For now. I am in no hurry.
+
+### Nashira
+
+Put out that lamp and look up.
+There. You're welcome.
 
 ## Heroes, the long version
 
@@ -129,12 +146,24 @@ Water is her element, and a single rapier is her blade: slender, silent and very
 
 ### Evamor
 
-When the world drew its first breath, Eva was in it, and she is life. When that same breath went out again, Mor was in it, and she is death. Eva is the elder by a single breath, and she has been the big sister ever since. They look as young as the morning and are as old as the hills, and in all that time neither has taken a step without the other.
+When the world drew its first breath, Eva was in it, and she is life. When that same breath went out again, Mor was in it, and she is death. Eva is the elder by a single breath, and she has been the older sister ever since. They look as young as the morning and are as old as the hills, and in all that time neither has taken a step without the other.
 
 When the magic left and the world grew quiet, they grew quiet too. They lay down side by side and slept for thousands of years, and what lies before that sleep is no more to them now than a dream is in the morning. All the while things were born and things died, gently and each in its own time, as though the two were only breathing in their sleep.
 
 Then magic awakened, and they awakened with it. They opened their eyes on a world in chaos, where far too many were leaving far too soon. Eva could not bear it. Mor does not like to be hurried. So they set out together, to bring life and death back into step.
 
-People always mistake them. They see Mor, so white and so still, and kneel to her for a long life. They see Eva, all in black with smoke about her shoulders, and they run. Eva has never understood it. She is strong as deep earth, she stands before anyone who needs her, and before her little sister most of all, and she believes whatever she is told. Mor understands it perfectly. She never lies. She only lets people finish the thought for themselves.
+People always mistake them. They see Mor, so white and so still, and kneel to her for a long life. They see Eva, all in black with smoke about her shoulders, and they run. Eva has never understood it. She is strong as deep earth, she stands before anyone who needs her, and before her younger sister most of all, and she believes whatever she is told. Mor understands it perfectly. She never lies. She only lets people finish the thought for themselves.
 
 Eva thinks that Mor is the wisest and kindest soul there is. Mor thinks that her big sister is a great fool, and has never once let go of her hand. For a life that has no end would have no shape, and an end with no life before it would be nothing at all. Say their names in one breath, and there is a word in the middle that neither of them has alone. Even their weapons tell of it: Eva's sword and shield are white, and Mor's bow is black, for each of them carries a piece of the other. When one of them falls, the other takes up the work of both, and waits, still holding the colour of the one who is gone.
+
+### Nashira
+
+Everybody knows the tale. There was a man whose heart the darkness had taken, and by his hand the gods fell. So people leave a lamp burning and bar the door at dusk, and hardly anyone goes out to look at the sky.
+
+Nashira did. Her father was the lamplighter of a small town in the hills, and as a child she carried his ladder. When the last lamp was lit, he went home. She went on, up over the roofs to the highest chimney, where the light ended and the stars began. She gave each of them a name and wrote it in a little book, so that not one would be forgotten.
+
+She was a grown woman when magic came to her, at noon, in the middle of the market. The day went out like a candle, and above the stalls stood the whole of the night sky, so near that she could have touched it. It was the most beautiful thing she had ever made. She turned round to show them, and the square was empty.
+
+That evening the town lit every lamp it had, until not one star was left to see. Nobody told her who had lit them. There was only one lamplighter. She did not wait to be sent away. She walked down the middle of the street with her chin held high, and wished every barred door a good night.
+
+Now she tells all the world that she is the greatest mage alive, since nobody else will say it. She points at people as she has always pointed at stars, so as not to lose them. One night, she swears, every lamp will be put out, and the whole world will look up and see what she sees. And when each night ends, before she lets herself sleep, she looks up once more, to be sure that she still finds it beautiful. For if the darkness ever takes a heart, she thinks, that must be the first thing to go.

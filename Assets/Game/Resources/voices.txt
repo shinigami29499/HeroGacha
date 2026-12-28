@@ -9,7 +9,7 @@
 // Two lines each: take one of the two, by turns.
 //
 // The hero of two bodies has three headings. "Evamor": both stand, and " | " parts what Eva says from what Mor answers.
-// "Eva" and "Mor", the big sister and the little one: the other one has fallen, and this one fights alone. "enter" is then the moment in which the other falls.
+// "Eva" and "Mor", the older sister and the younger one: the other one has fallen, and this one fights alone. "enter" is then the moment in which the other falls.
 // back          the fallen one stands again
 
 # Lin
@@ -50,7 +50,7 @@ lose = Never... turn your back.
 
 # Evamor
 enter = Nobody gets past me! | Nobody living, at least.
-enter = Stay close, little sister! | If you insist.
+enter = Stay close to me, sister! | If you insist.
 ultimate = Breathe in, everyone! | And out.
 ultimate = Both of us, together! | And round it goes.
 low = It's only a scratch! | It is not only a scratch.
@@ -85,3 +85,15 @@ win = There. All quiet. ...Eva?
 win = I finished your sentence, Eva.
 lose = So this is... how it feels.
 lose = Don't start... without me.
+
+# Nashira
+enter = You there! Yes, you. Look up!
+enter = I am Nashira. Remember it.
+ultimate = Lamps out. Now you'll see.
+ultimate = Every star, come when I call!
+low = I'm not tired. You're tired.
+low = Careful! There's a moth in here!
+win = Naturally. ...Did you see it?
+win = There. Now the stars can be seen.
+lose = Is it... morning already?
+lose = Somebody... write down my name.
