@@ -61,13 +61,15 @@ Shader "Game/Blaze"
                 return float4(Ramp(d * (1.05 - .55 * y)) * cover, cover);
             }
             // A ball of fire: a round white-yellow heart, an orange body that boils, short tongues that lean back against its way (towards y = 1).
-            float4 Ball(float x, float y, float seed, float t, float power, float bare)
+            // line: 0 a ball, or half the line round which it lies, see Pyre.Orb. Up to .50 it is closed whatever the noise and the face do: what burns is not seen.
+            float4 Ball(float x, float y, float seed, float t, float power, float line_, float bare)
             {
-                float2 q = float2(x, y * 2 - .74); float back = saturate(q.y + .15);
-                float n = Noise(q * 2.7 + float2(seed, seed * 1.7 - t * 3.0)) * .6 + Noise(q * 5.6 + float2(-seed, -t * 5.8)) * .4 - .5;
-                float r = length(float2(q.x * (1 + .30 * back * back), q.y * (q.y > 0 ? .78 : 1)));
-                float d = (1 - r / .62) + n * (.26 + .80 * back * back); d *= 1 - smoothstep(.84, 1, max(abs(x), abs(y * 2 - 1))); d -= bare * 1.6;
-                float cover = smoothstep(0, .13, d) * .96 * power;          // a clear round edge: orange all round, the heart in the middle
+                float far = floor(line_) / 64, sn, cs; sincos((frac(line_) - .01) / .98 * 6.28318, sn, cs); float2 on = float2(cs, sn);
+                float2 q = float2(x, y * 2 - .74) * (1 + far); q -= on * clamp(dot(q, on), -far, far); float back = saturate(q.y + .15);
+                float n = Noise(float2(x, y * 2) * (1 + far) * 2.7 + float2(seed, seed * 1.7 - t * 3.0)) * .6 + Noise(float2(x, y * 2) * (1 + far) * 5.6 + float2(-seed, -t * 5.8)) * .4 - .5;
+                float r = length(float2(q.x * (1 + .30 * back * back), q.y * (q.y > 0 ? .78 : 1))), whole = length(q);
+                float d = (1 - r / .62) + n * (.26 + .80 * back * back); d *= 1 - smoothstep(.84, 1, max(abs(x), abs(y * 2 - 1))); d = max(d - bare * 1.6, (.56 - whole) * 1.5);
+                float cover = smoothstep(0, .09, d) * power;          // a clear round edge: orange all round, the heart in the middle
                 return float4(Ramp(.24 + d * .56 + n * .22) * cover, cover);
             }
             // The trail behind a ball: full at the ball, thinner and redder to its end, torn along its way. far: how many times longer than half its width, so long and short ones tear alike.
@@ -105,7 +107,7 @@ Shader "Game/Blaze"
                 if (kind < 1.5 || kind > 4.5)
                 {
                     if (kind > 6.5) { if (_Impact > .5) return half4(0, 0, 0, 0); float4 b = Burnt(x, y, seed, i.kind.z, power, i.two.y); return Shine(b.rgb, b.a); }
-                    float4 c = kind < .5 ? Flame(x, y, seed, t, power, i.two.y, bare) : kind < 1.5 ? Strip(x, y, seed, t, power, bare) : kind < 5.5 ? Ball(x, y, seed, t, power, bare) : Tail(x, y, seed, t, power, i.two.y, bare);
+                    float4 c = kind < .5 ? Flame(x, y, seed, t, power, i.two.y, bare) : kind < 1.5 ? Strip(x, y, seed, t, power, bare) : kind < 5.5 ? Ball(x, y, seed, t, power, i.two.y, bare) : Tail(x, y, seed, t, power, i.two.y, bare);
                     if (_Impact > .5) return half4(1, 1, 1, 1) * step(.4, c.a);
                     return Shine(c.rgb, c.a);
                 }

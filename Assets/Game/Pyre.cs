@@ -98,12 +98,16 @@ public class Pyre : MonoBehaviour
         }
     }
 
-    /// <summary>A ball of fire round this place. size: its radius, metres; back: where its tongues lean, against its way; the longer that is (0..1), the longer they are.</summary>
-    public static void Orb(Vector3 at, float size, Vector3 back, float seed, float push = 0, float power = 1)
+    /// <summary>Share of its size up to which a ball is closed: nothing shows through there, before a face neither.</summary>
+    public const float Solid = .875f;
+    /// <summary>A ball of fire round this place. size: its radius, metres; back: where its tongues lean, against its way; the longer that is (0..1), the longer they are; along: half the line round which it lies, for a foot; zero: a ball.</summary>
+    public static void Orb(Vector3 at, float size, Vector3 back, float seed, float push = 0, float power = 1, Vector3 along = default)
     {
         if (!Room || size <= .004f || power <= .01f) return;
-        var right = Right; var up = Up; var dir = new Vector2(Vector3.Dot(back, right), Vector3.Dot(back, up)); float pull = Mathf.Min(1, dir.magnitude); dir = pull > .01f ? dir * (1 / dir.magnitude) : new Vector2(0, 1); var on = right * dir.x + up * dir.y;
-        float half = size * 1.75f, tall = half * (2 + .55f * pull); Square(OfBall, at - on * (tall * .37f), at + on * (tall * .63f), (right * dir.y - up * dir.x) * half, seed, 1, power, 0, push);
+        var right = Right; var up = Up; var dir = new Vector2(Vector3.Dot(back, right), Vector3.Dot(back, up)); float pull = Mathf.Min(1, dir.magnitude); dir = pull > .01f ? dir * (1 / dir.magnitude) : new Vector2(0, 1); var on = right * dir.x + up * dir.y; var side = right * dir.y - up * dir.x;
+        // Length and angle of that line on the picture go into one number for Blaze.shader (Ball): whole part its length in 64ths, rest its angle.
+        float half = size * 1.75f, sx = Vector3.Dot(along, side) / half, sy = Vector3.Dot(along, on) / (half * (1 + .275f * pull)), far = Mathf.Min(3, Mathf.Sqrt(sx * sx + sy * sy)), line = far < .02f ? 0 : Mathf.Floor(far * 64) + 1 + .01f + .98f * Mathf.Repeat(Mathf.Atan2(sy, sx) / (2 * Mathf.PI), 1);
+        half *= 1 + Mathf.Floor(line) / 64; float tall = half * (2 + .55f * pull); Square(OfBall, at - on * (tall * .37f), at + on * (tall * .63f), side * half, seed, 1, power, line, push);
     }
 
     /// <summary>The trail of a ball of fire along the first n points, the first is the ball. half: half its width there, metres.</summary>

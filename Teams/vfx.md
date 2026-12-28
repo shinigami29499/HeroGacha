@@ -12,6 +12,7 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 
 ## Later, 1.27: the weapons of Evamor are effects (noted 29 December 2026, no work yet)
 
+- Evamor are two sisters (29 December 2026; the brother is withdrawn): black Eva, the big one, with the white sword and shield, and white Mor with the black bow. Where this note says Evan, it is Eva.
 - Owner: "i want even more spritual weapon. this is too formed." The colours are crossed: white Mor has a black bow of smoke and embers with black arrows; black Evan has a long white sword and a white ring shield of clear light. This replaces the first order (bow of water light, shield and sword of smoke).
 - Order: `Teams/confirmed/twins.md`, "Spirit weapons", on `claude/elastic-antonelli-8d5ed8` (b665045d). The design lead draws them first.
 
@@ -24,6 +25,12 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - Picture area over the same 3.2 s, today and new: 1 stack 3.9 and 5.8 m2s, 6 stacks 11.2 and 11.1, 12 stacks 17.7 and 17.6. The dome from start to glow-out: 12.5 m2s new; its old circle alone was about 10 (reckoned, not measured). Only the leader leaves prints, as before.
 - Coordinator, after the films: right; the fire on the fists should read as a ball at 6 and 12 stacks, the figure must stay readable at 12. Done in the preview: rounder ball with a clear edge, one narrow flame on top, trails thinner and shorter while no blow lands. Look at both again in Unity.
 - Not seen in Unity. Film there: `stacks 1`, `stacks 6`, `stacks 12`, `Dome breaks`; then `touch` with `areas,hits,dome,lin`.
+
+## Lin's hands and feet are closed in fire (29 December 2026), in the 1.25 branch
+
+- Owner's words: `Teams/confirmed/game-art.md`. `Flames.cs`: the ball sits in the middle of the fist (wrist to knuckles) and, long, along the sole from heel to toe; `Cover` is what it must hide, shares measured on `Assets/Design/Hero.fbx`; it grows with a fist or foot that grows in a blow, and is drawn in front of wrist and ankle. `Blaze.shader`, `Ball`: closed up to `Pyre.Solid` of its size, whatever the noise and the face do.
+- Checked in the preview (`Tools/look/covered.py`): no pixel of a hand or foot shows at 1, 6 and 12 stacks in guard, run, kick and blow seen from the battle camera; with 1 and 12 stacks also turned by 180 and 90 degrees. Not seen in Unity: look there at the open hand of other poses and at the feet in a jump.
+- Picture area over the same 3.2 s: 1 stack 4.0 to 4.3 m2s, 6 stacks 9.7 to 9.7, 12 stacks 16.5 to 16.4. No new draw call.
 
 ## Lin's Fire Dome: a ball of streaming fire (29 December 2026), in the 1.25 branch
 
