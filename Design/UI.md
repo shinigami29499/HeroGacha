@@ -18,6 +18,15 @@ Planned motion, not shown yet: hair, fire and snow drift at rest; layers slide a
 
 Known limits of the drawings: the heroes are my own cuts from the 720 x 1008 cards, enlarged, so they are soft; the backgrounds are drawn by code; numbers are examples. Not placed yet on the hero page: the Story tab, movement speed, the passive of the class, the way to the team places. Letters: Be Vietnam Pro (SIL Open Font License 1.1, copied from the ShinigaCim folder on this PC); it goes into `ASSETS.md` when it goes into the game.
 
+## The orange button
+
+Owner, 28 December 2026: "fix in consitent main ui orange button size. . some is extremtly big". Orange means one thing: what this page is for. It has two sizes and no third, in every look, also in the drawings:
+
+- **Main, 460 x 150**, letters 60: one on a page at most, at the lower right under the thumb (in a panel in the middle: centred). Story on home, Resume, Fight, Fight again.
+- **Small, 300 x 88**, letters 31, the finger hits 144 high: inside a card, a panel or a strip. Team positions, Restart round, Got it, Update.
+
+Both stand in one place in code, `Orange` in `Assets/Game/HudParts.cs`; no screen draws its own. A switch that is on may still be orange, for it is a state, not a button. A play button in a list is dark, not orange.
+
 Owner, 28 December 2026, to the coordinator: "i want interface lead to go learn how to make good ui and actually make a good UI . now we start design whole thing . take chaos for example. add all ui like that, except game mode current have story mode? got it. go go amazed me".
 
 One game mode: Story. No real money anywhere. No chevron arrows anywhere. Our own look: nothing is copied from Chaos Zero Nightmare or another game. Words come from the UI writer, story text from the story lead. Game rules that are not decided are stand-ins, marked in the drawings with a dotted underline and listed below.
