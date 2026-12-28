@@ -29,15 +29,16 @@ Owner: fight team lead (from 27 December 2026; first written by the main session
 
 ## Names
 
-| No. | Name | What the body does | System |
-| --- | --- | --- | --- |
-| 1 | Push | shoved a little, stays standing | Move |
-| 2 | Throw | flies back, lands, gets up | Move |
-| 3 | Stun | stands dizzy and does nothing | Stun |
-| 4 | Pull (proposed: the owner skipped 4) | dragged towards a point | Move |
-| 5 | Launch | knocked a little way up, comes down | Move |
-| 6 | Slam | put flat on the ground at once | Move |
+| No. | Name (code and design) | What the player reads | What the body does | System |
+| --- | --- | --- | --- | --- |
+| 1 | Push | Push back | shoved a little, stays standing | Move |
+| 2 | Throw | Knockdown | flies back, lands, gets up | Move |
+| 3 | Stun | Stun, Mini stun when short | stands dizzy and does nothing | Stun |
+| 4 | Pull (proposed: the owner skipped 4) | Drag | dragged towards a point | Move |
+| 5 | Launch | Launch | knocked a little way up, comes down | Move |
+| 6 | Slam | Knockdown | put flat on the ground at once | Move |
 
+- **Words for the player** (owner, 28 December 2026: "instead of knock away. Say pushed back and knockdown is better"): Slam and Throw are names in code and in this file only.
 - Every reaction stops what the fighter is doing, then does what it says.
 - **Two systems, two immunities:** immune to Move, immune to Stun. A blow with both does the part the target is not immune to. Invulnerable means immune to both and no damage.
 
