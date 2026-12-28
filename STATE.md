@@ -130,7 +130,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Waiting for the owner
 
-- Story: yes or no to the written story and backgrounds; the world was quiet for millennia or 100 years?
+- Story: yes or no to the written story and backgrounds (settled: quiet and peaceful for millennia, until 100 years ago).
 - Yes or no to the repainted cards of Lin and Celestia, when the design lead has them.
 - Lielle: two basic attacks, skill, ultimate, two passives, what water does, movement, anything else on reactions and look.
 - Playground buttons: A (recommended), B or C, and may Launch stay (`D:\AnimeArt\HeroGacha\interface\pictures\playground-buttons-choices.png`).

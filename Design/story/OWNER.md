@@ -21,3 +21,4 @@ Now cook some shit bro.
 ## Answers added later
 
 - To who is killed when Lin's power wakes, and whether it was her own power (28 December 2026): "1. Yes. Her firre burned down her house, all the village turn their back on her"
+- To whether the world was quiet for thousands of years (28 December 2026): "2. Yes. World was quite and peaful until 100years ago."
