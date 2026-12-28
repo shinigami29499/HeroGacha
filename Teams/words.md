@@ -207,4 +207,4 @@ No name yet: the class passives of supporter, ranger and knight, because the rul
 
 ## Attack and defense stacks (1.26)
 
-Everything is in `Design/STACKS_WORDS.md`, the rule for texts in `Design/WORDS.md`. "+30 defense stacks", "-15 attack stacks"; Weaken and Defense break go. The texts go into the game files with the fight lead's branch for 1.26, together with Lielle's (`Design/LIELLE_TEXTS.md`), never into 1.24 or 1.25.
+Everything is in `Design/STACKS_WORDS.md`, the rule for texts in `Design/WORDS.md`. "+30 defense stacks", "-15 attack stacks"; Weaken and Defense break go. The texts are in the game files on `claude/words-126`, on top of the fight lead's `claude/stacks`; Lielle's (`Design/LIELLE_TEXTS.md`) follow when she can be played. Never into 1.24 or 1.25. Not seen in Unity yet.

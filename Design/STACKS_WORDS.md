@@ -2,6 +2,8 @@
 
 By the UI writer, 29 December 2026. Rule: `Teams/confirmed/stacks.md` (`63335e5b` on `claude/elastic-antonelli-8d5ed8`). **For 1.26 only.** Nothing here goes into 1.24 or 1.25. Numbers are names for `Glossary.Fact`; the fight lead's final values count.
 
+**In the game files since 29 December 2026** on `claude/words-126`, which stands on the fight lead's `claude/stacks` (`a556cd83`). From now on the files count, not the drafts below. Still open there: the signs `snapped` and `cracked` for the two "down" states (they come with `claude/interface-look`; until then the whole sword and shield stand in), everything of Lielle's in `LIELLE_TEXTS.md`, and the playground lines for Attack down and Defense down, which need their boards first.
+
 ## The decision
 
 There are two kinds of stacks, **attack stacks** and **defense stacks**, and each can go up or down. The sign says which: **"+30 defense stacks"**, **"-15 attack stacks"**.
@@ -63,7 +65,7 @@ Only the lines that change. The facts keep their names; they already give a plai
 | Dragon Blessing (draft class) | `[on:All heroes:] [n:+@blesshaste%] [speed:attack speed] and [n:+@blessmight] [atkup:attack stacks] for [n:@blesstime s].` |
 | Tipping Scale (Evamor, 1.27) | `[on:Eva has more health:] up to [n:+@...] [defup:defense stacks] for all heroes.` and the same for Mor with attack stacks |
 
-Challenge (knight) stays in percent: it is the defense of the class, and the rule leaves base stats alone.
+Challenge (knight) stays in percent, as "Stops 20% of every hit.": it is the defense of the class, and the rule leaves base stats alone.
 
 ## For `help.txt`, group Status
 
@@ -106,6 +108,8 @@ The names behind `mark:` are the ones the fight lead gives the four states. Othe
 - Celestia's name panel: "Stays back to heal and protect her allies, lower the attack of enemies and revive the fallen."
 
 ## To settle with the fight lead
+
+Point 1 is settled: burn, bleed and poison are no longer touched (`a556cd83`).
 
 1. The rule says stacks do not touch burn, bleed and poison. Today they do: `Fighter.Wither` multiplies with `Dealt`, so Weaken makes burn weaker too. The texts say "with hits", as the rule does.
 2. Last Ember changes with her health from moment to moment. If its number of stacks moves all the time, the sign will too; steps of 5 would be calmer to read.
