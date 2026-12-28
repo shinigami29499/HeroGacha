@@ -1,0 +1,14 @@
+using UnityEngine;
+
+/// <summary>Where Lielle's own moves (LielleMoves.cs) come into the fight. All of it only while her body carries the rapier: on the borrowed body she moves like everybody.</summary>
+public partial class Hero
+{
+    /// <summary>Her own body, with the blade in its hand.</summary>
+    bool Fences => Frame.Blade != null;
+    protected override Blow Own(in Strike s) => Fences ? LielleMoves.For(s).At(Right) : null;
+    protected override Pose Resting => Fences ? LielleMoves.Stance.At(Right) : base.Resting; protected override Pose Sunken => Fences ? LielleMoves.Low.At(Right) : base.Sunken;
+    protected override Pose Winning => Fences ? LielleMoves.Won.At(Right) : base.Winning;
+    protected override Pose Carries(Pose run) => Fences ? LielleMoves.Carried(run, Right, Softly > .5f ? 1 : 0) : base.Carries(run);
+    /// <summary>The way of a dash: down first when she has the time for it, then flat over the floor.</summary>
+    Pose Darts(float down, float off) { var p = down < 1 ? Pose.Mix(Posed, LielleMoves.Crouch.At(Right), Mathf.SmoothStep(0, 1, down)) : Pose.Mix(LielleMoves.Crouch.At(Right), LielleMoves.Dash.At(Right), Mathf.SmoothStep(0, 1, off)); return p; }
+}
