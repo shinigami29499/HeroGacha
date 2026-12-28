@@ -53,3 +53,7 @@ The first draft had Eva fall first in 13 of 14 changes, so nobody would have see
 - **Interface lead:** one card for two bodies with a bar in two halves. `Hero.Team` holds six bodies then; Mor is always after the others. `Hero.Standing_` gives the one to show, `Hero.Twin` the other.
 - **UI writer:** the texts of all eight skills. They are empty in `Kit.cs` (`Kit.EvaPair`, `MorPair`, `Eva`, `Mor`); the numbers have names in `HeroTwins.cs`, and I add them to the word list when the texts are there.
 - **The old draft of the supporter** (War Song, Dragon Blessing) still stands under `Job.Supporter`, which now means Evamor. It goes with the clean-up of the draft classes.
+
+## Their age
+
+Since 29 December 2026 both sisters are older, about as tall as Lin (owner). The rules on this page stay as they are.
