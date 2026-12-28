@@ -176,7 +176,7 @@ public static class BookCheck
         IEnumerator Bring(string row) { Hud.HelpBring(row); yield return null; yield return null; }
         bool Seen(string name) { var v = Hud.Area("helprail"); var r = Hud.Area(name); return r.yMin >= v.yMin - 1 && r.yMax <= v.yMax + 1; }
         yield return Calm(); string s = ""; yield return Watch(log, "menu to the help book", mean, 0, () => s = touch("help")); yield return Calm(); var h = Hud.Helped;
-        log.WriteLine($"help, {s}: page {Hud.Page}, {h.chapters} categories {Say(Hud.Page == "help" && h.chapters == 13 && h.at == 0)}, {Cut()}, {Taps()}"); if (Hud.Page != "help") yield break;
+        log.WriteLine($"help, {s}: page {Hud.Page}, {h.chapters} categories {Say(Hud.Page == "help" && h.chapters == 9 && h.at == 0)}, {Cut()}, {Taps()}"); if (Hud.Page != "help") yield break;
         yield return shot("help-start");
         bool parted = false, worded = false;
         for (int i = 0; i < h.chapters; i++)

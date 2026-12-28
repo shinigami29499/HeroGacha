@@ -1,8 +1,8 @@
 # Fight team
 
-Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Last change: 28 December 2026, evening: **handoff, nobody holds the team now.** The longer rows of finished work: `git show 963136c0:Teams/fight.md`; the history before that: `git show 1ccd934:Teams/fight.md`.
+Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Last change: 28 December 2026, evening: **taken over, the Unity turn is being run.** The longer rows of finished work: `git show 963136c0:Teams/fight.md`; the history before that: `git show 1ccd934:Teams/fight.md`.
 
-- **Held by:** nobody. Last lead: orca_session_id:89cba57f-d86f-4a27-baac-6b48d1243251 (Orca, folder `Orca-HG-fight-lead`), stopped on 28 December 2026 because the owner said: "start wraping up for claude session. delete all un use claude session" (`msg_1b5748a9377b`).
+- **Held by:** Claude Code session 13a8a54e-5fbc-413d-a5e3-23e4b0b92053 (branch `claude/fight-lead-3-bb67d8`), since 28 December 2026, 20:07, from orca_session_id:89cba57f-d86f-4a27-baac-6b48d1243251 (wrapped up on 28 December 2026).
 - **Area:** rules, skills, effects, ground markers, camera, their checks. Briefs of the main session: `D:/AnimeArt/HeroGacha/work/briefs/common.md` and `fight.md` (the first one is still right about limits)
 - **Running programs, monitors, workers:** none of this team. The main folder was given back on `main`, without a lock of ours.
 

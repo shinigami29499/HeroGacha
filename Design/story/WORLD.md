@@ -4,15 +4,15 @@ This text tells only what the owner has said. Their words as typed are in [OWNER
 
 ## The world
 
-In the beginning, the gods made the world. They made it gentle and they made it beautiful, and there was peace from one edge of it to the other.
+In the beginning, the gods made the world, and they did not spare their colours. While they held it, the skies blazed blue by day and burned gold at evening, the seas flashed green and silver, and every hill was drunk with blossom. Rivers ran bright, the very air seemed to sing, and the nights were so crowded with stars that the dark could scarcely find a place to rest. It was a world brimming over with life, beautiful past all telling, and there was peace from one edge of it to the other.
 
 But whatever is beautiful is sure to be seen, and not every eye that sees it is kind. There was a man whose heart the darkness had taken. He lifted his hand against the very gods who had made all things, and one by one they fell, until not one was left to fall. Then he was gone, and the magic of the world went with him, as warmth goes with the setting sun.
 
-So the world grew quiet. It was not the quiet of fear. It was deep and soft, like a field beneath new snow, and it lasted while thousands of years drifted by.
+So the world grew quiet, and the quiet was peaceful. It was a beautiful, gentle stillness, soft as a field beneath new snow, and it lasted while thousands of years drifted by.
 
-Then, a hundred years ago, someone woke with magic in their hands, the first in all those long ages. It was the first green shoot after an endless winter: the world was coming back to life. People began to whisper, and the whisper grew into a prophecy. The god will return, it says, and set the world in balance once more.
+Then, a hundred years ago, someone awakened with magic in their hands, the first in all those long ages. It was the first green shoot after an endless winter: the world was coming back to life. People began to whisper, and the whisper grew into a prophecy. The god will return, it says, and set the world in balance once more.
 
-But spring did not stop at a single shoot. Another woke, and another, and soon more than anyone could count. And the world that had slept so peacefully woke into chaos.
+But spring did not stop at a single shoot. Another awakened, and another, and soon more than anyone could count. And the world that had slept so peacefully awakened into chaos.
 
 ## Heroes, for the game screen
 
@@ -24,7 +24,7 @@ Three parts for each hero, each a heading of one or two words and at most 160 ch
 War took her family while she was still small. A martial artist took her in, and under that one steady roof she learned to have a home again.
 
 **Path**
-Then her own fire woke. It took her teacher and it took her house, and when the flames died, the whole village turned its back on her.
+Then her own fire awakened. It took her teacher and it took her house, and when the flames died, the whole village turned its back on her.
 
 **Heart**
 She walks alone and tries to be hard as stone. Yet her heart is gentle as a warm sun, and small things are very dear to her.
@@ -57,7 +57,7 @@ Sweet, smiling, innocent: no one lies more beautifully. Under that still surface
 
 Lin was still small when war swept through her life and left her without a family. A martial artist took her in and raised her, and for a while the world was kind to her again.
 
-Then the power woke. It came as fire, and it came from her. Before it was done, the one who had raised her was dead, and the house that had sheltered her was ash. The whole village saw what her fire had left behind, and turned its back.
+Then the power awakened. It came as fire, and it came from her. Before it was done, the one who had raised her was dead, and the house that had sheltered her was ash. The whole village saw what her fire had left behind, and turned its back.
 
 So she stands alone. She is a warrior now, grave and guarded, forever trying to be tougher than she feels. But the fire never reached the best part of her. Her heart is as gentle as a warm sun, and she who has lost so much still stoops to love what is small.
 
