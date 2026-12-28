@@ -8,7 +8,7 @@ Written by the main session only (the coordinator). Last change: 29 December 202
 
 **The owner's answers, 03:10:** Evamor drawn again after the first picture, older (Eva about as old as the others, Mor the younger sister, clothing kept, weapons better); face cards good, Lielle's third becomes a traitor's smile; Celestia's clip accepted (`card-video/celestia-flow-2026-12-29.mp4`); Nashira settled, dark element; downloads allowed, "can download anything if needed for others as well" (free ones, licence read first and noted in ASSETS.md). Coordinator's pick: Lin's stance C, the triangle.
 
-**Sound recordings:** the server of Sonniss refuses scripts and the browser of Claude, the second server gives no answer. We do not work around it; the owner has to click the nine files of GDC 2024 on https://sonniss.com/gameaudiogdc in their own browser.
+**Sound recordings:** the company proxy blocks sonniss.com (seen in the owner's Chrome, 03:30), and probably refused our scripts too. We do not work around it, also not over the second server. Either the owner loads the nine files of GDC 2024 (https://sonniss.com/gameaudiogdc, 23.5 GB, licence read) in a network of their own, or the interface lead finds free sounds at a source that is open here, with the licence read and no copy of a blocked site.
 
 | Version | What is in it | Where it stands |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ Written by the main session only (the coordinator). Last change: 29 December 202
 | UI writer | texts of Lielle's rules, done | texts of Evamor's skills |
 | Release | 1.24 shipped | 1.25 in three parts, the .exe tried by hand |
 
-**Waits for the owner's eye:** in the morning everything the night has made; the old and new dome side by side. **Only the owner can do:** try a version on the phone; save the nine sound files.
+**Waits for the owner's eye:** in the morning everything the night has made; the old and new dome side by side. **Only the owner can do:** try a version on the phone; load the nine sound files outside the company network.
 
 ## The big push (28 December, 23:15), older than "Now"
 
