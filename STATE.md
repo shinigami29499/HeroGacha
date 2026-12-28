@@ -10,9 +10,9 @@ Written by the main session only, kept true all the time. Last change: 28 Decemb
 
 Next:
 - **1.6 (build 6) is out** (boxing poses, threat and targets, light-hit hold, 1.4 m dome blast, thin burning, no sliding; not tried on a phone). **1.7 (build 7) is out** (block stance, block angle, Lin's new fire; not tried on a phone); films shown to the owner (`work/lin-attacks/unity-30f4297`). Only warriors and knights block now (before: every enemy 40 %).
-- **1.8 (build 8) is out** (48 dp playground buttons with scrolling lists, Threat button, taller help list; not tried on a phone). Interface next: Lin's single dummy starts behind the panel.
+- **1.9 (build 9) is out** (Lin's smaller shoulders, dummies no longer behind the panel; not tried on a phone).
 - **1.5 (build 5) is out** (help book, new playground list, "push back and knockdown" texts; not tried on a phone). Interface next: taller, scrolling help rows, help and playground for threat.
-- Design: Lin's shoulders passed Unity, with the release lead (`claude/design-lead` `2b0a5e3`), Celestia's staff: film shown to the owner (`D:\AnimeArt\HeroGacha\celeste\model\celeste-moves-dd5a374.mp4`, `claude/angry-moser-adf22d` `becfdfa`), waiting for their yes before the model goes into the game.
+- Design: Lin's shoulders in 1.9, Celestia's staff: film shown to the owner (`D:\AnimeArt\HeroGacha\celeste\model\celeste-moves-dd5a374.mp4`, `claude/angry-moser-adf22d` `becfdfa`), waiting for their yes before the model goes into the game.
 
 No background worker of the main session is left. Heavy jobs take turns by the lock `D:/AnimeArt/HeroGacha/work/heavy.lock` (`worker-rules.md` beside it).
 
@@ -44,6 +44,8 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- 28 December: "Also fix lin down posture with weird hand". Read as: her knocked-down and lying poses. Design lead.
+- 28 December: "Posture fix...": the raised block pose goes (rule stays), Lin's combat guard a bit lower, common walk and run without a guard, research so that they fit each default speed. Design lead with fight, `lin-guard-and-common-motion.md`. Movement types confirmed ("Good. Now do it"); speeds and types stay, the warrior keeps running.
 - 28 December (typed to the release lead): block stance for warrior and knight, and a front block angle (knight 180, warrior 150 degrees; a hit from outside passes the default block, not a dome). Fight lead, design for the look; the owner's words in `block-stance.md`.
 - 28 December: "Lin posture in some move is bad. Plz go study some boxing motion then apply". Design lead with the fight lead, brief `lin-boxing-motion.md`. Mended and seen in Unity (`7705b57`), before and after shown to the owner (`work/lin-posture/boxing-study/`); in 1.6.
 - 28 December: threat, search range and new target rules (knight 8000, assassin searches everywhere, search only out of combat, warrior and assassin dash on each new lock, a free warrior dashes to a knight first). Fight lead; the owner's words are in `threat-and-targets.md` and `threat-and-targets-2.md`.
