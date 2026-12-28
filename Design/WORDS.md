@@ -131,6 +131,8 @@ By the story lead, 29 December 2026 (`Design/story/WORLD.md`, "Heroes, the title
 | Evan, alone | The First Breath |
 | Mor, alone | The Last Breath |
 
+The last three are drafts: the owner has not chosen the names of the hero of two bodies yet.
+
 ## States, for the icons
 
 Each icon shows the name and the explanation of its word (`Glossary.Of`). How strong and how long stands in the skill text.

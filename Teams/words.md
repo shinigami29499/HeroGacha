@@ -189,6 +189,8 @@ Order of the coordinator: Lielle's texts, every word in the order a player meets
 
 ## Evamor, the hero of two bodies (1.27)
 
+**The names are on hold (story lead, 29 December 2026):** the owner has not chosen yet. Evan is only a draft, the joined name Evamor can still change with it, and so can the titles. No new text uses these names until the story lead writes. Settled: the black one is a boy, Mor's slightly older brother (he, him), with a white sword and shield; Mor has a black bow; the skill names stay, "In His Shadow" included.
+
 Rules: `Teams/confirmed/twins.md` (`4060e85f`). Skill names by the story lead, agreed to on 29 December 2026. The hero's names were chosen the same day, and the owner has not judged them yet (`Design/story/NAMES.md`, `660d3dbd` on `claude/story-lead-2-d89135`; at first they were Evyn & Nyve, then Eva and Mor):
 
 - **Evamor:** the whole hero while both stand.
