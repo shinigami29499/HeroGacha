@@ -2,7 +2,7 @@ using System.Collections;
 using System.IO;
 using UnityEngine;
 
-/// <summary>Only for looking (Autopilot, command "film"): Lin in the demo playground, seen by the camera of the game, 30 pictures a second cut out around her. Standing, running in eight directions out of the stance, and the moves below, first facing right, then facing left. Every scene has a folder of its own, so ffmpeg can make a film of each. "film Attack 1,Dome breaks": only these, by the names of the playground buttons.</summary>
+/// <summary>Only for looking (Autopilot, command "film"): Lin in the demo playground, seen by the camera of the game, 30 pictures a second cut out around her. Standing, running in eight directions out of the stance, and the moves below (and, only when asked for by name, "Light hit"), first facing right, then facing left. Every scene has a folder of its own, so ffmpeg can make a film of each. "film Attack 1,Dome breaks": only these, by the names of the playground buttons.</summary>
 public static class FilmCheck
 {
     static readonly string[] Moves = { "Attack 1", "Attack 2", "Flying knee", "Evade and counter", "Block and counter", "Heavy hit", "Throw", "Dome breaks" };
@@ -36,6 +36,12 @@ public static class FilmCheck
                     Foe foe = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) foe = x; if (!foe) { log.WriteLine($"{name}: no dummy WRONG"); continue; }
                     Hero.Team[0].Await(foe.transform.position + Vector3.right * (side == 0 ? -5.5f : 5.5f)); for (int i = 0; i < 60; i++) yield return null; Begin(name); for (int i = 0; i < 8; i++) yield return Picture(); bool auto = Hero.Auto; Hero.Auto = false; Playground.Alone = true; for (int i = 0; i < 110; i++) yield return Picture(); Hero.Auto = auto;
                     Playground.Alone = false; for (int i = 0; i < 60; i++) yield return null; continue;
+                }
+                if (name.Equals("Light hit", System.StringComparison.OrdinalIgnoreCase))          // an enemy walks in from the side and Lin meets it with a light blow by hand: its feet hold for a moment
+                {
+                    Foe walker = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) walker = x; if (!walker) { log.WriteLine($"{name}: no dummy WRONG"); continue; }
+                    float from = side == 0 ? 1 : -1, at = 1.6f + from; Hero.Team[0].Await(new Vector3(at, 0, -.6f)); for (int i = 0; i < 40; i++) yield return null; walker.Put(new Vector3(1.6f + from * 4.5f, 0, .1f));          // it walks back to its place, past her
+                    Begin(name); for (int i = 0; i < 200 && Mathf.Abs(walker.transform.position.x - at) > 2; i++) yield return Picture(); Hero.Team[0].Drill(1); for (int i = 0; i < 90; i++) yield return Picture(); continue;
                 }
                 var act = Playground.Actions(Job.Warrior).Find(a => a.name.Equals(name, System.StringComparison.OrdinalIgnoreCase)); if (act == null) { log.WriteLine($"{name}: no such button WRONG"); continue; } for (int i = 0; i < 300 && !act.can(); i++) yield return null; if (!act.can()) { log.WriteLine($"{name}, {way}: cannot be pressed WRONG"); continue; }
                 Begin(name); for (int i = 0; i < 12; i++) yield return Picture(); act.run(); for (int i = 0; i < 600 && Playground.Busy; i++) yield return Picture(); for (int i = 0; i < 24; i++) yield return Picture();
