@@ -52,7 +52,7 @@ The owner, 28 December: "plz keep track of story as this is most importance thin
 
 **Lin's fire fists** (owner: "fire first should span more, have lil fire squirl around her arm up to near elbow"): wider fire, fist alight, thin swirls to near the elbow, arm still readable. Card: design lead; game: VFX lead.
 
-**Playground moves** (owner: "still shit maybe detail list with play button like epic seven is better"): a list, one row a move with icon, name, what it does and a play button. Interface lead; words from the UI writer. Orange buttons get one size (`Teams/confirmed/ui.md`).
+**Playground moves** (owner: "still shit maybe detail list with play button like epic seven is better"): a list, one row a move with icon, name, what it does and a play button. Interface lead; words from the UI writer. Orange buttons get one size (`Teams/confirmed/ui.md`). Poses page ("poses still have too much shit"): only Idle, Victory, Defeated; hit reactions move to Defense; nothing "not built yet" is shown.
 
 ## The whole UI (owner, 28 December)
 
