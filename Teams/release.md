@@ -6,7 +6,7 @@ Held by: orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 (Orca, `HG release
 
 - 1.9 (build 9) with design `2b0a5e3` (Lin's shoulders) and interface `5d69e45`, in the Drive (`Latest`, `App versions\1.9 (2026-12-28)`) and on the download route. `main` pushed. Not tried on a phone. Check of the join: `refresh`, `build`, one `demo` with 0 errors, one picture looked at.
 - Unity is closed, the lock is free. The one whose turn it is starts it: `"C:/Program Files/Unity/Hub/Editor/6000.6.7f1/Editor/Unity.exe" -projectPath E:/Project/HeroGacha -logFile E:/Project/HeroGacha/Logs/editor.log`.
-- Window: free, nobody booked.
+- Window: fight, short film run (`f54aa83`).
 
 Owner, 28 December, through the main session (`msg_91289e29b52d`): decide obvious things and what you are confident suits their taste, say it in one line in READY. Still theirs: money, sign-ins, downloads and installs, deleting for good, messages to people, a new class, and what they want to see first. Tests stay as they are. 1.4 ships as soon as it passes.
 
@@ -52,6 +52,7 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | done | Interface | `21d9b6a`: passed, 0 `WRONG`, ships as 1.8 | yes |
 | done | Design | `2b0a5e3` (Lin shoulders): passed; ships with the interface mend as 1.9 (`build` once after the join) | yes |
 | done | Interface | `5d69e45`: passed (one `WRONG`, a fault of the check), shipped in 1.9 | yes |
+| now | Fight | `claude/film-paces` `f54aa83`: one film run, about 5 minutes, "before" films, nothing to ship | no |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
 
