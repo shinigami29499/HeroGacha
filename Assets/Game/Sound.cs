@@ -11,18 +11,20 @@ public class Sound : MonoBehaviour
     static readonly float[] Gap = { .09f, .12f, .12f, .15f, .14f, .5f, .2f, .2f, .3f, .3f, .3f, .3f, 1, 1, .05f };
     static readonly int[] Rank = { 0, 1, 1, 0, 1, 3, 3, 3, 2, 2, 2, 2, 3, 3, 2 };
 
-    public static bool On { get => PlayerPrefs.GetInt("sound", 1) == 1; set { PlayerPrefs.SetInt("sound", value ? 1 : 0); on = value; if (!value && one) foreach (var v in one.voices) v.Stop(); } }
-    /// <summary>0 to 1.</summary>
-    public static float Volume { get => PlayerPrefs.GetFloat("volume", .7f); set { volume = Mathf.Clamp01(value); PlayerPrefs.SetFloat("volume", volume); } }
-    public static bool Vibration { get => PlayerPrefs.GetInt("vibration", 1) == 1; set => PlayerPrefs.SetInt("vibration", value ? 1 : 0); }
+    public static bool On { get => PlayerPrefs.GetInt("sound", 1) == 1; set { PlayerPrefs.SetInt("sound", value ? 1 : 0); PlayerPrefs.Save(); on = value; if (!value && one) foreach (var v in one.voices) v.Stop(); } }
+    /// <summary>0 to 1. Like the switches it is saved at once: Android may close the game without a word.</summary>
+    public static float Volume { get => PlayerPrefs.GetFloat("volume", .6f); set { value = Mathf.Clamp01(value); if (value == volume) return; volume = value; PlayerPrefs.SetFloat("volume", volume); PlayerPrefs.Save(); } }
+    public static bool Vibration { get => PlayerPrefs.GetInt("vibration", 1) == 1; set { PlayerPrefs.SetInt("vibration", value ? 1 : 0); PlayerPrefs.Save(); } }
     static bool on; static float volume;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
         if (one) return; on = On; volume = Volume; var go = new GameObject("Sound"); DontDestroyOnLoad(go); one = go.AddComponent<Sound>();
-        for (int i = 0; i < Most; i++) { var v = one.voices[i] = go.AddComponent<AudioSource>(); v.playOnAwake = false; v.spatialBlend = 0; } for (int i = 0; i < Tones.Count; i++) one.last[i] = -9; one.StartCoroutine(one.Prepare());
+        for (int i = 0; i < Most; i++) { var v = one.voices[i] = go.AddComponent<AudioSource>(); v.playOnAwake = false; v.spatialBlend = 0; } for (int i = 0; i < Tones.Count; i++) one.last[i] = -9; one.StartCoroutine(one.Prepare()); Guard(); UnityEngine.SceneManagement.SceneManager.sceneLoaded += (_, _) => Guard();
     }
+    /// <summary>The ear of the scene gets the limit; every scene has a new one.</summary>
+    static void Guard() { var ear = FindAnyObjectByType<AudioListener>(); if (ear && !ear.GetComponent<Limiter>()) ear.gameObject.AddComponent<Limiter>(); }
     /// <summary>One sound a picture, so that the start does not stop.</summary>
     IEnumerator Prepare() { for (int i = 0; i < Tones.Count; i++) { Clip(i); yield return null; } }
     AudioClip Clip(int i) { if (clips[i]) return clips[i]; var wave = Tones.Make((Tones.Kind)i); clips[i] = AudioClip.Create(((Tones.Kind)i).ToString(), wave.Length, 1, Tones.Rate, false); clips[i].SetData(wave, 0); return clips[i]; }
@@ -58,4 +60,12 @@ public class Sound : MonoBehaviour
         catch (Exception e) { Debug.LogWarning("vibration: " + e.Message); }
 #endif
     }
+}
+
+/// <summary>Beside the ear of the scene: the sum of all sounds never goes over the top, at any volume (Tones.Hold). Unity calls it on its sound thread.</summary>
+public class Limiter : MonoBehaviour
+{
+    int rate; float held;
+    void Awake() => rate = AudioSettings.outputSampleRate;
+    void OnAudioFilterRead(float[] data, int channels) { if (rate > 0) Tones.Hold(data, channels, rate, ref held); }
 }
