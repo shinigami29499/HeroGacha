@@ -1,3 +1,13 @@
+# 17 1.17 2026-12-28
+## Fight
+- Leading a hero is removed (the stick and W A S D)
+- Critical hits: 15% chance, double damage
+- Softer landing: the arms sink after it instead of snapping
+## Screens
+- Help book rebuilt: list at the left, one card for each entry, explained words beside it
+- Help: counter has its own place
+- Drag and two-finger zoom now work in the playground and low on the screen
+
 # 16 1.16 2026-12-28
 ## Heroes
 - Lin: new kicks. Attack 1 ends with a roundhouse, attack 2 is a punch and two kicks
