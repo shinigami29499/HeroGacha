@@ -48,7 +48,7 @@ def kept(c, name):
     """Of the old body only neck, forearms with hands, legs down into the boots and the scalp stay."""
     if "HairBack" in name: return "HAIR", "hair"
     if "Body_00_SKIN" in name and (c.z < .815 and c.z > .30 or c.z > 1.352 and abs(c.x) < .075 or abs(c.x) > .40): return ("SKIN", "skin") if c.z > .712 else ("CLOTH", "stocking")
-cut(kept); fight_build(); both(); smaller_head()
+cut(kept); fight_build(); both(); smaller_head(); round_chin()
 
 # eyes: red-brown like in the sheet
 save(lambda g: np.clip(np.where(g < .55, np.array([.62, .16, .13]) * g / .55 + .03, np.array([.62, .16, .13]) + (g - .55) / .45 * np.array([.36, .45, .36])), 0, 1))
