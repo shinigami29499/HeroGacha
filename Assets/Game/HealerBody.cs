@@ -319,11 +319,11 @@ public class HealerBody
         return way;
     }
 
-    // How her left hand closes round a shaft of 1.3 cm, worked out on the corners of her hand (how: Teams/motion.md): for each joint, on top of the one before, the turn against her open hand, in the axes of her body as she stands. The right hand is its mirror.
+    // How her left hand closes round a shaft of 1.3 cm, from the design lead (Design/models/celestia-grip.md): for each joint, on top of the one before, the turn against her open hand, in the axes of her body as she stands. The right hand is its mirror.
     static readonly Vector4[] Closed =
     {
-        new(-.1921f, -.4635f, .2153f, .8378f), new(-.3135f, .0838f, .2782f, .9041f), new(.2817f, .2520f, -.3024f, .8750f),          // thumb, over the fingers on the far side of the shaft
-        Curl(37), Curl(61), Curl(53), Curl(28), Curl(98), Curl(22), Curl(26), Curl(105), Curl(22), Curl(24), Curl(92), Curl(30),          // index, middle, ring, little finger
+        new(-.2891f, -.4039f, .2693f, .8251f), new(-.3682f, .0805f, .2622f, .8884f), new(-.3675f, .1748f, .2999f, .8628f),          // thumb, over the fingers
+        Curl(37), Curl(61), Curl(53), Curl(28), Curl(98), Curl(15), Curl(26), Curl(105), Curl(15), Curl(24), Curl(74), Curl(15),          // index, middle, ring, little finger
     };
     static Vector4 Curl(float degrees) => new(0, 0, Mathf.Sin(degrees * Mathf.Deg2Rad / 2), Mathf.Cos(degrees * Mathf.Deg2Rad / 2));
     /// <summary>From the wrist to the middle of the shaft in the closed left hand, metres in the fight, sideways and up; along the shaft she holds it where the model does.</summary>

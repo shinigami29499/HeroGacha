@@ -21,8 +21,8 @@ def hang(name, us, rows):
     return f
 
 def cloth(point, vs, cols, thick, tie, out, inner, shape, trim=.018, hem=True, sides=True, middle=None, trim_colour="bronze"):
-    """A cut of cloth with its lining and a flat border of the same width everywhere. point(u, v); tie(u, v, p) gives the weights; middle: a point inside, to know the outer side."""
-    rows = list(vs); fine = np.linspace(0, 1, 61); grid, uv = [], []
+    """A cut of cloth with its lining and a flat border of the same width everywhere. point(u, v); tie(u, v, p) gives the weights; out may be a function of u; middle: a point inside, to know the outer side."""
+    rows = list(vs); at_u = out if callable(out) else lambda u, only=out: only; out = at_u(0); fine = np.linspace(0, 1, 61); grid, uv = [], []
     if hem:
         a, b = point(.5, 1), point(.5, .97); rows = [v for v in rows if v < 1 - .05] + [1 - .03 * trim / (a - b).length, 1]
     for v in rows:
@@ -34,7 +34,7 @@ def cloth(point, vs, cols, thick, tie, out, inner, shape, trim=.018, hem=True, s
     border = lambda a, b: (hem and a == R - 2) or (sides and b in (0, N - 2))
     for a in range(R - 1):
         for b in range(N - 1):
-            q = (a * N + b, a * N + b + 1, (a + 1) * N + b + 1, (a + 1) * N + b); f += [q, tuple(o + i for i in reversed(q))]; c += [trim_colour if border(a, b) else out, inner]
+            q = (a * N + b, a * N + b + 1, (a + 1) * N + b + 1, (a + 1) * N + b); f += [q, tuple(o + i for i in reversed(q))]; c += [trim_colour if border(a, b) else at_u(b / (N - 1)), inner]
     rim = [b for b in range(N)] + [a * N + N - 1 for a in range(1, R)] + [(R - 1) * N + b for b in range(N - 2, -1, -1)] + [a * N for a in range(R - 2, 0, -1)]
     f += [(rim[i], rim[(i + 1) % len(rim)], o + rim[(i + 1) % len(rim)], o + rim[i]) for i in range(len(rim))]; c += [trim_colour if hem or sides else out] * len(rim)
     flat = [q for r in uv for q in r]; ways = iter([tie(u, v, U(p)) for (u, v), p in zip(flat + flat, v_)]); w = lambda p: next(ways); w.region = shape
@@ -156,7 +156,7 @@ def shawl(u, v):
     """The flat round collar that lies on the cape; its ends meet under the brooch."""
     a0 = deg(4); a = a0 + (math.tau - 2 * a0) * u; w = v * .34; a1 = deg(mix(w, 26, 32, 28, 24, 21)); q = cape((a - a1) / (math.tau - 2 * a1), w, 0); f = max(0, math.cos(a))
     return U((q.x * 1.03, q.y - .008 - .020 * v * f ** 2, q.z + .007 - v * .034 * f ** 3))
-cloth(shawl, np.linspace(0, 1, 5), 24 if LOW else 36, .004, lambda u, v, p: on_cape(u, v * .36, p), "robe", "robe", small_cape, trim=.0, hem=False, sides=False, middle=(0, .02, 1.2))
+cloth(shawl, np.linspace(0, 1, 5), 24 if LOW else 36, .004, lambda u, v, p: on_cape(u, v * .36, p), lambda u: "gold" if .07 < min(u, 1 - u) < .37 else "robe", "robe", small_cape, trim=.0, hem=False, sides=False, middle=(0, .02, 1.2))
 def fixed(region):
     f = lambda p: trunk((0, p[1], 1.30)); f.region = region; return f
 BROOCH = U((0, -.136, 1.318)); LEAN = Matrix.Rotation(deg(-20), 3, "X"); pin = fixed(small_cape); v_ = [BROOCH + LEAN @ U((0, -.014, 0)), BROOCH + LEAN @ U((0, .006, 0))]
@@ -259,8 +259,8 @@ for i, (u, v0, v1, wide, bend) in enumerate(((.03, .20, .76, .026, .05), (.13, .
     lock([mane(u + bend * t * t, v0 + (v1 - v0) * t, -.006 + .013 * math.sin(t * math.pi) ** .6) for t in np.linspace(0, 1, 9)], wide, "hair", .26, hanging(u), U((0, -.10, 1.05)), lambda u: min(1, .15 + 2.2 * u) * (1 - max(0, (u - .57) / .43) ** 1.35), 14 if LOW else 22)
 # the crown of the head behind the braid: flat strands from the middle down, so that it is no smooth ball from above
 for i, az in enumerate((78, 104, 130, 156, 182, 208, 234, 260, 286)):
-    first = len(V); lock([skull(deg(az), deg(84 + (max(4, math.degrees(line(deg(az if az <= 180 else az - 360))) + 26) - 84) * t), -.005 + .009 * math.sin(math.pi * t) ** .6) for t in np.linspace(0, 1, 7)], .034, "hair", .17, shape=lambda u: math.sin(math.pi * min(1, .05 + .93 * u)) ** .8, n=10)
-    shade(first, 10, 8, lambda u, g: max(0, .60 + .30 * math.exp(-((u - .48) / .13) ** 2) * (math.sin(g) > .3) - .70 * max(0, math.cos(g) + .2) ** .9 - .25 * u))
+    first = len(V); lock([skull(deg(az), deg(84 + (max(4, math.degrees(line(deg(az if az <= 180 else az - 360))) + 26) - 84) * t), .0030 + .0045 * math.sin(math.pi * t) ** .6) for t in np.linspace(0, 1, 7)], .033, "hair", .12, shape=lambda u: math.sin(math.pi * min(1, .05 + .93 * u)) ** .8, n=10)
+    shade(first, 10, 8, lambda u, g: max(0, .60 + .30 * math.exp(-((u - .48) / .13) ** 2) * (math.sin(g) > .3) - .36 * max(0, math.cos(g) + .2) ** .9 - .14 * u))
 
 # fringe parted a little to her left: a wide sweep to her right, a shorter one to her left, long strands before the ears
 TO_RIGHT, TO_LEFT = along("Hair_lock_front0", LOCKS["Hair_lock_front0"]), along("Hair_lock_front1", LOCKS["Hair_lock_front1"])
@@ -273,8 +273,8 @@ for pts, wide, lift, dark, side, w in (
 fall = lambda u: min(1, .04 + 2.6 * u) * (1 - max(0, (u - .34) / .66) ** 1.35)
 for s, k, wide in ((1, "L", .013), (-1, "R", .017)):                                                     # long soft strands before the ears, in an easy curve
     name = f"Hair_lock_long{k}"; w = along(name, LOCKS[name])
-    lock([skull(s * deg(50), deg(50), -.010), skull(s * deg(60), deg(26), .012), U((s * .131, -.046, 1.560)), U((s * .134, -.056, 1.500)), U((s * .118, -.070, 1.430)), U((s * .106, -.080, 1.360)), U((s * .122, -.082, 1.295))], wide, weight=w, shape=fall)
-    lock([skull(s * deg(66), deg(42), -.010), skull(s * deg(70), deg(20), .010), U((s * .134, -.022, 1.530)), U((s * .128, -.034, 1.460)), U((s * .134, -.042, 1.395))], wide * .85, "deep", weight=w, shape=fall)
+    lock([skull(s * deg(62), deg(50), -.010), skull(s * deg(76), deg(24), .014), U((s * .138, -.012, 1.560)), U((s * .139, -.018, 1.500)), U((s * .124, -.036, 1.430)), U((s * .108, -.066, 1.360)), U((s * .120, -.074, 1.295))], wide, weight=w, shape=fall)
+    lock([skull(s * deg(76), deg(42), -.010), skull(s * deg(84), deg(16), .010), U((s * .138, .006, 1.530)), U((s * .130, -.004, 1.460)), U((s * .138, -.018, 1.395))], wide * .85, "deep", weight=w, shape=fall)
 
 # braid round the head like a crown: high over the forehead, low at the back
 def crown(az): return deg(float(np.interp(abs(math.degrees(az)), [0, 30, 60, 90, 120, 150, 180], [66, 60, 44, 23, 3, -11, -16])))
@@ -286,8 +286,8 @@ for i in range(count):
     WHOLE = True; tube([a.lerp(b, t) + side * s * .0045 * math.sin(t * math.pi) + out * .0055 * math.sin(t * math.pi) for t in np.linspace(0, 1, 7)], lambda t: .0098 * math.sin(math.pi * min(1, .10 + t * .86)) ** .65 + .001, "hair", HEADW, "HAIR", 7); WHOLE = False
     shade(first, 7, 7, lambda u, g: .72 - .72 * step(.40, .95, u) - .35 * step(.25, 0, u))
 
-# rose and ribbon over her left ear
-OUT = U((.80, -.58, .12)).normalized(); EA = OUT.cross(U((0, 0, 1))).normalized(); EB = EA.cross(OUT).normalized(); WHOLE = True
+# rose and ribbon over her right ear
+OUT = U((-.80, -.58, .12)).normalized(); EA = OUT.cross(U((0, 0, 1))).normalized(); EB = EA.cross(OUT).normalized(); WHOLE = True
 def petal(turn_, r, wide, high, open_, colour):
     g = []
     for v in np.linspace(0, 1, 4):
@@ -301,23 +301,26 @@ for n, r, wide, high, open_, colour in ((5, .034, .80, .010, .30, "rose"), (5, .
 ball(ROSE, (.012, .012, .012), "rose", HEADW, n=8, m=6)
 KNOT = ROSE + U((.000, .004, -.036))
 for dx, dy, z1, wide in ((.010, -.026, -.088, .012), (.012, .004, -.118, .014), (.010, .034, -.100, .013)):
-    p = [KNOT + EA * dy * t + U((dx * t, 0, z1 * t)) for t in np.linspace(0, 1, 5)]; slab([[q + EA * wide * x * (.45 + .75 * t) + U((0, 0, -.012 * (1 - abs(x)) * (-1 if t == 1 else 0))) for x in (-1, 0, 1)] for t, q in zip(np.linspace(0, 1, 5), p)], .003, "navy", HEADW)
-for d in (-1, 1): ball(KNOT + EA * d * .018 + U((.002, 0, .004)), (.013, .014, .012), "navy", HEADW, n=8, m=6)
+    p = [KNOT + EA * dy * t + U((-dx * t, 0, z1 * t)) for t in np.linspace(0, 1, 5)]; slab([[q + EA * wide * x * (.45 + .75 * t) + U((0, 0, -.012 * (1 - abs(x)) * (-1 if t == 1 else 0))) for x in (-1, 0, 1)] for t, q in zip(np.linspace(0, 1, 5), p)], .003, "navy", HEADW)
+for d in (-1, 1): ball(KNOT + EA * d * .018 + U((-.002, 0, .004)), (.013, .014, .012), "navy", HEADW, n=8, m=6)
 WHOLE = False
 
-# ---------------------------------------------------------------- halo: exact shape of Design/celeste/halo.py (radius 170, band 26, gap at 45 degrees, rays 150 and 80)
+# ---------------------------------------------------------------- halo of her card: two whole rings with arches between them, eight long rays and eight short ones
 HW = rigid("Halo"); HC = U((0, .215 if LOW else .190, 1.655 if LOW else 1.640)); HK = .196 / 170; tilt = Matrix.Rotation(math.radians(-24 if LOW else 16), 3, "X")      # leans back in the fight, so that the camera above sees the ring
 def disc(a, r, y=0): a = math.radians(a); return HC + tilt @ U((r * HK * math.sin(a), y, r * HK * math.cos(a)))
-rows = [[disc(g, r, y) for r, y in ((170, 0), (157, -.006), (144, 0), (157, .006))] for g in np.linspace(62, 388, 33 if LOW else 57)]; loft(rows, "halo", HW)
-for g in (0, 90, 135, 180, 225, 270, 315):
-    long_ = 150 if g % 90 == 0 else 80; r0, r1 = 164, 170 + long_; m_ = r0 + (r1 - r0) * .25; w_ = math.degrees(15 / m_)
+def hoop(r, wide, deep_, n): loft([[disc(g, q, y) for q, y in ((r + wide, 0), (r, -deep_), (r - wide, 0), (r, deep_))] for g in np.linspace(0, 360, n + 1)], "halo", HW)
+hoop(166, 9, .005, 40 if LOW else 64); hoop(124, 6, .004, 32 if LOW else 64)
+for i in range(16):                                      # the arches: each springs from the inner ring at one ray and meets the outer one at the next
+    for d in (-1, 1): tube([disc(22.5 * i + d * 22.5 * t, 124 + 42 * math.sin(t * math.pi / 2)) for t in np.linspace(0, 1, 4 if LOW else 7)], .0030, "halo", HW, sides=4)
+for i in range(16):
+    g = 22.5 * i; long_, half = (150, 15) if i % 4 == 0 else (105, 14) if i % 2 == 0 else (40, 8); r0, r1 = 162, 170 + long_; m_ = r0 + (r1 - r0) * .22; w_ = math.degrees(half / m_)
     WHOLE = True; v_ = [disc(g, r0), disc(g - w_, m_), disc(g, m_, -.007), disc(g + w_, m_), disc(g, m_, .007), disc(g, r1)]; add(v_, [(0, 1 + i, 1 + (i + 1) % 4) for i in range(4)] + [(5, 1 + (i + 1) % 4, 1 + i) for i in range(4)], "halo", HW, smooth=False); WHOLE = False
 
 # ---------------------------------------------------------------- staff: 1.78 m, held at GRIP above its foot
 SW = rigid("Staff"); GRIP = 1.0; pole = lambda h, x=0, y=0: STAFF + STAFF_UP * (h - GRIP) + U((x, 0, y)); n = 8
 def turned(hs, colour):
     loft([[pole(h, r * math.cos(a), r * math.sin(a)) for a in np.linspace(0, math.tau, n, False)] for h, r in hs], colour, SW)
-turned([(0, .003), (.018, .016), (.032, .021), (.040, .015), (.205, .0165)], "bronze"); turned([(.200, .021), (.224, .021)], "bronze"); turned([(.215, .0145), (.75, .0145), (1.345, .0145)], "navy")
+turned([(0, .003), (.018, .016), (.032, .021), (.040, .015), (.205, .0165)], "bronze"); turned([(.200, .021), (.224, .021)], "bronze"); turned([(.215, .0145), (.75, .0145), (1.345, .0145)], "wood")
 turned([(1.334, .0205), (1.350, .0205)], "bronze"); turned([(1.345, .0165), (1.475, .0165), (1.480, .024), (1.500, .020), (1.516, .014)], "bronze")
 TOP = 1.674; tube([pole(TOP + math.cos(a) * .155, math.sin(a) * .155) for a in np.linspace(0, math.tau, 32 if LOW else 44, False)], .0175, "bronze", SW, sides=6, closed=True)
 v_ = [pole(TOP + .091)] + [pole(TOP + h, .039 * math.cos(a), .039 * math.sin(a)) for h in (.039, -.042) for a in np.linspace(0, math.tau, 6, False)] + [pole(TOP - .091)]

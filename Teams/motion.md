@@ -4,7 +4,7 @@ Written by the Motion lead only (rules: "Teams" and "Write it down as you go" in
 
 - **Task:** how every body in the fight moves. Owner, 29 December 2026: "should fight lead handle both motion and fight rule?", then "Yes, start one".
 - **Held by:** Claude Code session "Motion lead", branch `claude/motion-lead-0f59e7`, since 29 December 2026, 02:05, from the fight lead (`claude/celestia-staff` `67df973d`, which held merges only).
-- **Status:** job 1 is joined with the fight lead's own repair (`929e6e48` on `claude/celestia-staff`), built and checked in the simulator; waiting for the Unity window (queue of the release lead, after the VFX lead's turn for 1.25).
+- **Status:** job 1 is joined with the fight lead's own repair (`929e6e48` on `claude/celestia-staff`), built and checked in the simulator; waiting for the Unity window (queue of the release lead: VFX lead, interface lead with 1.25, then this team).
 - **Running programs, workers:** none.
 - **Next step:** the Unity turn of job 1 (below). Until then job 2.
 
@@ -12,10 +12,10 @@ Written by the Motion lead only (rules: "Teams" and "Write it down as you go" in
 
 - **Mine:** `Poses.cs` (with `Poser`), `PosesSkills.cs`, `Gait.cs`, `Footwork.cs`, `Runner.cs`, `Sway.cs`, `Cloth.cs`, `HealerBody.cs`, `HealerCloth.cs`, `HealerMoves.cs`, `HealerFighter.cs`, `HolyDress.cs`, `Tools/play_moves.py`, and in `Tools/sim` the files `Staff.cs`, `Sleeve.cs`, `Robe.cs`, `Draw.cs`, `Cape.cs`, `Chin.cs`, `Guard.cs`.
 - **Shared, ask the fight lead first:** `Fighter.cs`, `Hero.cs`, `HeroDodge.cs`. When a blow counts, reach and numbers are the fight lead's.
-- **Model lead's:** `Assets/Celeste/*`, `Assets/Lielle/*`, `Tools/make_celeste.py`, `Tools/celeste_parts.py`; settle bones, weights and exports there. Asked for (29 December): bone names, rest pose, the open hand and the origin of the bone `Staff` stay the same; no answer yet.
-- **Design lead's:** the verdict on looks. The design lead is making a Celestia with a closed hand: `HealerBody.Closed` closes the fingers in code, so together they would bend twice. One of the two has to go.
+- **Model lead's:** `Assets/Celeste/*`, `Assets/Lielle/*`, `Tools/make_celeste.py`, `Tools/celeste_parts.py`; settle bones, weights and exports there. Asked for (29 December): bone names, rest pose, the open hand and the origin of the bone `Staff` stay the same; agreed. Lielle's skeleton is final.
+- **Design lead's:** the verdict on looks. The closed hand (`HealerBody.Closed`) has the design lead's turns from `Design/models/celestia-grip.md`; the hand in the model stays open.
 
-## Job 1: Celestia's own body, for 1.25
+## Job 1: Celestia's own body, for 1.25.1
 
 Owner: "hand should be close like grabing the staff"; "why is celes model still haven t go in yet?"; "The physic on her sleeve and staf still bad". Off behind `Celeste.OwnBody`. The switch goes on only after the film is good.
 
@@ -28,7 +28,7 @@ Owner: "hand should be close like grabing the staff"; "why is celes model still 
 
 ### What was done (29 December 2026)
 
-- **Fingers** (`HealerBody.Close`): four fingers and the thumb close round the shaft, 150 degrees round it. The numbers were worked out on the corners of her hand; tool and picture: `D:/AnimeArt/HeroGacha/work/motion/grip` (`grip2.py`, `hand3.png`).
+- **Fingers** (`HealerBody.Close`): four fingers and the thumb close round the shaft, 150 degrees round it. The numbers are the design lead's (`Design/models/celestia-grip.md`).
 - **Turning round** (`Pass`): the old hand brings the staff to the middle, both hold it, the new hand takes it. It leapt to the other hand in one picture before.
 - **Falls** (`Floor`): she lies with the staff in her hand, along her body. It does not leap when she rolls over and no end goes into the floor.
 - **Weight** (`Weigh`): a staff that is only carried stays behind when she sets off and rocks 2 degrees with her steps. Off in blows, spells and falls: no hit comes later.
@@ -59,7 +59,7 @@ Not checked: anything in Unity. The simulator cannot play recordings, so stances
 - [x] Sleeves that hang, robe that stays calm in turns
 - [x] Checks `staff` and `robe`
 - [x] Joined with the fight lead's repair
-- [ ] New model file from the model lead, then all checks again
+- [x] New model file (`d80bf64b`), all checks again
 - [ ] Unity turn: `build` first (new models show only then), commit the new meta files of `Assets/Lielle` and `Assets/Unquiet`, film Defeated with `wide`; a whole fight and each move close up; `live.sh healer`, `celeste` check, films of walk, run, turn, stop, every spell, being hit, launched, falling; `live.sh dress`; frame time with the new cloth on the phone build
 - [ ] Films to the design lead (looks) and the coordinator; then `Celeste.OwnBody` on, or 1.26
 
