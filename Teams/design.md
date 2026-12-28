@@ -49,18 +49,22 @@ Owner: "Fix staff first. The staff no longer crosses the face; then you see a ne
 - The film, watched frame by frame: face free, no staff through the body, no jumps between poses.
 - The model goes into the game only after the owner's yes to the film (`Design/celeste/model/PLAN.md` on `claude/celeste-model-9471d5`).
 
+## Who decides
+
+Owner, 28 December 2026: "Tell ur agen to not ask for obvious and to do when confident that it suit my style best, for now I dont want to baby sit too much". Decide and name it in one line in READY. Still the owner's: money, sign-ins, downloads, installs, permanent deletion, messages to people, a new class, and Celestia's model going into the game (their yes to the film first). Tests stay as they are.
+
 ## Other wishes
 
 | Wish | State | Proof |
 | --- | --- | --- |
-| Lin's run, head down | in `main` and 1.3; the owner has not judged it. The boxing posture goes further | `2c5c9ea`; picture `E:/Project/HeroGacha/Logs/live-f0c4a06/lin-run-before-after.png` |
-| Six blow poses (second shot, Sanctuary, rebirth, two counters, Dragon Flame) | in `main` and 1.3; waits for the owner's judgement | `0ffc35a`; `D:\AnimeArt\HeroGacha\work\poses-skills\game-6daaf03` |
+| Lin's run, head down | in `main` and 1.3; kept, the boxing posture goes further | `2c5c9ea` |
+| Six blow poses (second shot, Sanctuary, rebirth, two counters, Dragon Flame) | in `main` and 1.3; kept as built (lead, 28 December); look at Celestia's three again once her model is in the game | `0ffc35a`; `D:\AnimeArt\HeroGacha\work\poses-skills\game-6daaf03` |
 | Lin's dome stance | in `main` and 1.3; no judgement recorded | `0ae1a31` |
-| Lin's square skill pictures | in `main` and 1.3; the owner has not judged them in the game | `5a9500a` |
+| Lin's square skill pictures | in `main` and 1.3; kept | `5a9500a` |
 | One common movement set | table done; common dash and teleport open (fight team) | `c50373e`, `Teams/work/move-table.md` |
 | Two basic attacks, one animation a skill | partly: table and six poses in `main`; Lin's attack 1 and 2 with the fight team; draft heroes wait for the owner's design | `3ffb0c3`, `0ffc35a` |
 | Lin's attack 1 and 2, design part | liver shot pose done, not in `main` (fight team). Open with the owner: front hand hook has no recording, "Mma Kick" is head high | `3d60ae2` |
-| Block looks | proposal, nothing built; waits for the owner (Lin's look, eight knight questions) | `c694657`, `Teams/work/block-looks.md` |
+| Block looks | Lin decided: `Poses.Cover` plus a short jolt, not the recorded block; sent to the fight lead to build, not built. The knight's block and design wait for the owner (eight questions) | `c694657`, `Teams/work/block-looks.md` |
 
 ## Open ideas (start only when the owner asks)
 
