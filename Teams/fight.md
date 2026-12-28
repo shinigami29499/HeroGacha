@@ -1,6 +1,6 @@
 # Fight team
 
-Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Last change: 29 December 2026, 00:50: **the crushing blow, eight chapters with their own rules, and calculated sound are built on `claude/next-125`; simulator only, never run in Unity.** Before that, **Lielle's rules are built and proven in the simulator (`claude/lielle`); the feel of the fight is measured.** Before that, 22:49: **Celestia's own body waits behind one switch, `Celeste.OwnBody`, off; `claude/owner-fixes` is READY.** The longer rows of finished work: `git show 963136c0:Teams/fight.md`; the history before that: `git show 1ccd934:Teams/fight.md`.
+Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Last change: 29 December 2026, 00:55: **the six bodies of the Unquiet and the lanterns are in `claude/next-125`, simulator only.** Before that: **the crushing blow, eight chapters with their own rules, and calculated sound are built on `claude/next-125`; simulator only, never run in Unity.** Before that, **Lielle's rules are built and proven in the simulator (`claude/lielle`); the feel of the fight is measured.** Before that, 22:49: **Celestia's own body waits behind one switch, `Celeste.OwnBody`, off; `claude/owner-fixes` is READY.** The longer rows of finished work: `git show 963136c0:Teams/fight.md`; the history before that: `git show 1ccd934:Teams/fight.md`.
 
 - **Held by:** Claude Code session 13a8a54e-5fbc-413d-a5e3-23e4b0b92053 (branch `claude/fight-lead-3-bb67d8`), since 28 December 2026, 20:07, from orca_session_id:89cba57f-d86f-4a27-baac-6b48d1243251 (wrapped up on 28 December 2026).
 - **Area:** rules, skills, bodies and motion of the heroes, camera, playground, the systems behind the screens, their checks. **Since 28 December, evening, the VFX lead owns how fire, smoke, beam, crater and ground marks look and are built**; handover: `vfx-handover.md` in the shared notes folder of the sessions. Briefs of the main session: `D:/AnimeArt/HeroGacha/work/briefs/common.md` and `fight.md` (the first one is still right about limits)
@@ -45,6 +45,18 @@ Next steps, in this order:
 - **Conflicts to expect:** both branches with the interface branches in `Hud.cs` and `screens.txt` (theirs to join), with the VFX branch only in `FilmCheck.cs` (mine).
 - **First in the next Unity turn:** `next-124` with `areas, playground, daze, reactions, skills of a hero, buttons and menus, run, progress`; meta files for `Wounds.cs`, `HeroLielle.cs`, `Assets/Base`. For `next-125` also those of `Crush.cs, Trial.cs, Wanted.cs, Voice.cs, Tones.cs, Sound.cs`, a film of the crushing blow landing and interrupted, and chapters 2, 4, 6 and 8.
 - **After that, 1.26:** Lielle to play, ultimates aimed by hold and drag, Lin's evade 40 to 25 %, dome rest 10 s, columns with an effect, poison and unused draft classes out.
+
+### Newest state (29 December, 00:55)
+
+| Branch | Holds |
+| --- | --- |
+| `claude/fight-124` (`6bb34793`) | **This is what I test for 1.24:** the interface lead's `e1bfb799` and one repaired line in `HolyCheck.cs`. The check "the enemy beside her is stunned" could pick an enemy who had just been stunned and cannot be stunned again for 1 s; found by reading, still to be confirmed in Unity. Compiles. If the clean-up goes into `main` first, join `main` before the turn. |
+| `claude/next-125` (`c1f98327`) | everything of 1.25: interface `c478a452`, UI writer `2d350ec5`, VFX `9a05cce2`, 1.24, the six bodies of `36e0ad28`, lanterns in chapters 6 and 8, chapter 7 without a healer. Compiles; the simulator checks show only the old lines of `holy` and `daze`. Not in Unity. |
+
+- **Waiting for:** the Unity turn (the release lead writes), and the design lead's turned models (shield on the right arm, the Eldest without its left hand). With them set `ShieldLeft` in `Unquiet.cs` to false; it changes both.
+- **In the 1.25 turn:** `live.sh unquiet`, then the film words `fighter, shield, caster, giant, eldest, eater` put that body on the dummy. Look at: stance, shield in front on both sides, light, being hit, falling, lying, thrown, the camera going to the light in chapter 6, one lost fight for the bar. The lamp in the Lantern Eater lights at once, the light flies 0.8 s: decide after the film.
+- **Lielle's kills** (`classes 16 400`, all 16 fights each): 24 % of all enemies, 12.8 a minute on her feet, the most of all classes (Mage 10.0, Warrior 9.5, Ranger 6.7), but 13.9 before each fall (Mage 27.1, Warrior 25.0, Ranger 18.8). She kills fast enough and falls too early.
+- **The twins** (1.27, `Teams/confirmed/twins.md` of the coordinator): my answer went to the coordinator. Two `Hero` bodies with one shared core; balance through shared damage, not through threat.
 
 ### Feel of the fight, measured (28 December, 23:40)
 
