@@ -52,8 +52,9 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | done | Interface | `21d9b6a`: passed, 0 `WRONG`, ships as 1.8 | yes |
 | done | Design | `2b0a5e3` (Lin shoulders): passed; ships with the interface mend as 1.9 (`build` once after the join) | yes |
 | done | Interface | `5d69e45`: passed (one `WRONG`, a fault of the check), shipped in 1.9 | yes |
-| now | Fight | `f54aa83` "before" films, then the same films and one `touch` of `claude/fight-lead` `2ce28de`, about 20 minutes; stops after the running step if another team needs the window | no |
-| next | Interface | `70c60bd` (Settings page with the frame rate choice): `refresh`, `build`, `touch "buttons and menus,teams"`; its Android calls for 90 and 120 frames only a phone can try | no |
+| done | Fight | films and `touch` of `5942223`: 0 `WRONG`; READY `a020c31` | yes |
+| now | Interface and fight | `70c60bd` with `a020c31` merged in: `refresh`, `build`, `touch "buttons and menus,teams,playground,watch"`; a pass ships both as 1.10 (fight alone if only the interface fails) | no |
+| next | Fight | seven performance changes to measure, about 5 minutes | no |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
 
