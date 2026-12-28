@@ -30,16 +30,18 @@ Next steps, in this order:
 
 ### Read this first: 1.26 is joined, waits for Unity (29 December, 04:20)
 
-- **`claude/stacks` (`6a15845a`) is all of 1.26 so far:** 1.25 as shipped, 1.25.1 up to `e8488c5c`, the stacks, the slashes (`claude/vfx-126`), Lielle's own motion (`claude/motion-lielle` up to `41d85909`). Compiles, simulator checks clean but for the old lines (`holy` 4, `locks` 1), one of `staff` (told the motion lead) and one of `dodge` ("answers with the fist") that came once in 36 fights and is not explained. **Never run in Unity.**
+- **Newest, 04:45:** `claude/stacks` is at `b58e8d37`. It now also holds the motion of critical blows and the newest Lielle (`claude/motion-critical` `61774bd0`), aiming by hand and the new interface (`claude/interface-126` `f05aeb3c`) and the words (`claude/words-126` `1a4ed206`). All checks again: clean but for the old lines and `staff` (motion lead repairs it). **Unity turn about 05:40, over by 06:15.** In it: build, `words`, the checks `aim` and `row`, films of a critical blow and of Lielle (`live.sh lielle`, back with `live.sh dress`), then the design lead looks at her.
+- **`claude/stacks` (`6a15845a`) held at first:** 1.25 as shipped, 1.25.1 up to `e8488c5c`, the stacks, the slashes (`claude/vfx-126`), Lielle's own motion (`claude/motion-lielle` up to `41d85909`). Compiles, simulator checks clean but for the old lines (`holy` 4, `locks` 1), one of `staff` (told the motion lead) and one of `dodge` ("answers with the fist") that came once in 36 fights and is not explained. **Never run in Unity.**
 - **New rules in it:**
   - A blow in close combat knows at its start whether it will be critical (`Strike.fate`, `Fighter.Fated`), for the one it is aimed at. The motion lead reads it on `claude/motion-critical` and joins `claude/stacks` there. Check: `fate <first seed> <seeds> [seconds]`.
-  - Ultimates go where the player sends them: `Hero.Ask(place)`, `Hero.Aims`, `Hero.AimSize`, `Hero.Aimed_(finger, out at, out who)` (`HeroAim.cs`). A tap is `Ask()` as before. **Open: the interface lead reads the finger, the VFX lead draws the place.** Check: `aimed <seeds>`.
+  - Ultimates go where the player sends them: `Hero.Ask(place)`, `Hero.Aims`, `Hero.AimSize`, `Hero.Aimed_(finger, out at, out who)` (`HeroAim.cs`). A tap is `Ask()` as before. The interface lead has built the finger part (`HudAim.cs`, marks from `Areas`). Check: `aimed <seeds>`.
   - Lielle comes into the game with one switch: `LielleMoves.OwnBody` on gives her body, her page, drawing (`Amounts.Recruiting`) and her place in the team (`Amounts.Lielle`). It is off until she was seen in Unity and the design lead has said yes. `LIELLE=1 ./sim.exe progress` checks the draws with her.
   - Lielle no longer dodges out of her own great thrust (the skill was wasted). Her basic attacks reach 1.2 m, to the point of the blade: 8.2 rounds instead of 7.9.
-- **`claude/evamor` (`fcd0fc7a`), 1.27:** her rules on top of this 1.26. 7.7 rounds, Eva left alone in 53 % of the changes (72 fights). Both sisters are older now, about as tall as Lin (owner); the rules stay.
+- **`claude/evamor` (`93962be8`), 1.27,** stands on that and has her eight texts. Mor no longer spends Numbered Days on somebody who cannot be marked. `evamor 180 121` and the 120 before: 4 odd lines in 180 fights; not explained is seed 26 of `evamor 60 1` (Sheltering Night hits two, nobody goes down).
+- **Evamor,** her rules on top of this 1.26. 7.7 rounds, Eva left alone in 53 % of the changes (72 fights). Both sisters are older now, about as tall as Lin (owner); the rules stay.
 - **Still open for 1.26:** the Unity turn; columns with an effect (changes the balance again, needs texts); poison and the unused draft classes out; playground boards for attack down and defense down.
 - **`claude/watch` (`c07f4af8`), on top of `claude/stacks`:** the Old Watch runs in the simulator, switched off (`Foe.Watches`). Numbers in `Design/ENEMIES.md`. Missing: the bodies `Unquiet soldier`, `spearman`, `captain` in `Resources` (the owner has not seen them yet), stance behind the shield and spear thrust (motion lead), and `perf crowd` with 8 and 10. With squads the endless fight lasts 7.8 rounds instead of 8.1.
-- **For the UI writer:** Lin's evade 25 % and dome rest 10 s for the update note; Evamor's eight skill texts; one line on aiming an ultimate.
+- **The UI writer** has written everything asked so far.
 
 ### Before that: Evamor's rules run, 1.25 is judged, new enemies are on paper (29 December, 04:15)
 
