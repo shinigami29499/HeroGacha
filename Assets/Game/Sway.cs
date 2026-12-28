@@ -29,6 +29,7 @@ public partial class Sway : MonoBehaviour
     Transform hips, chest, head; Fighter fighter;
     Matrix4x4 before; float down;                      // down: 0 she is up .. 1 she lies, then the long hair only falls
     Cloth robe;                                       // set when she wears a cape: the long hair stays behind it
+    Cloth cloak;                                      // the same for the cloak of Cloth.cs; all other rules for her hair are the common ones
 
     static bool Hair(Transform t)
     {
@@ -43,7 +44,7 @@ public partial class Sway : MonoBehaviour
         chest = body.GetBoneTransform(HumanBodyBones.Neck); if (!chest) chest = head;
         Collect(hips);
         Gather();
-        var cloth = GetComponent<Cloth>(); foreach (var t in GetComponentsInChildren<Transform>()) if (t.name.StartsWith("Cloth_Cape_")) { robe = cloth; break; }
+        var cloth = GetComponent<Cloth>(); foreach (var t in GetComponentsInChildren<Transform>()) if (t.name.StartsWith("Cloth_Cape_")) { robe = cloth; break; } else if (t.name.StartsWith("Cloth_Cloak_")) { cloak = cloth; break; }
         before = transform.localToWorldMatrix;
     }
 
@@ -65,6 +66,14 @@ public partial class Sway : MonoBehaviour
             var s = strands[k]; locks[k] = new Lock { first = s.first, count = s.bone.Length, bend = s.bend, drag = s.drag, beat = s.beat, tail = s.tail ? 1 : 0 };
             for (int i = 0; i < s.bone.Length; i++) pieces[s.first + i] = new Piece { rest = s.rest[i], axis = s.axis[i], length = s.length[i], hold = s.hold[i], round = s.round[i] };
         }
+    }
+
+    /// <summary>Hands the points of the cape to the job; back comes how many.</summary>
+    int Lay(Vector3[] all)
+    {
+        if (!cape.IsCreated || cape.Length != all.Length) { if (cape.IsCreated) cape.Dispose(); cape = new(all.Length, Allocator.Persistent); }
+        for (int i = 0; i < all.Length; i++) cape[i] = all[i];
+        return all.Length;
     }
 
     void OnDestroy() { if (cape.IsCreated) cape.Dispose(); if (pieces.IsCreated) { pieces.Dispose(); locks.Dispose(); now.Dispose(); last.Dispose(); local.Dispose(); seen.Dispose(); } }
@@ -112,7 +121,7 @@ public partial class Sway : MonoBehaviour
 
     void LateUpdate()
     {
-        if (Proving && !robe && down <= 0 && !(fighter && fighter.Lying)) Prove(); else Step();          // the old code never knew a cape, nor hair that lies on the floor
+        if (Proving && !robe && !cloak && down <= 0 && !(fighter && fighter.Lying)) Prove(); else Step();          // the old code never knew a cape, nor hair that lies on the floor
     }
 
     /// <summary>One picture of all strands: what the engine must tell (head, trunk, where each strand hangs) is read here, the sums run in a job that Burst compiles, the turns of the pieces are written back here.</summary>
@@ -133,9 +142,9 @@ public partial class Sway : MonoBehaviour
         if (robe)
         {
             lies = Mathf.InverseLerp(.75f, .35f, spine.normalized.y); var flat = Vector3.ProjectOnPlane(front, Vector3.up); if (flat.sqrMagnitude > .04f && lies <= 0) ahead = flat.normalized;
-            if (robe.Cape is { } all) { if (!cape.IsCreated || cape.Length != all.Length) { if (cape.IsCreated) cape.Dispose(); cape = new(all.Length, Allocator.Persistent); } for (int i = 0; i < all.Length; i++) cape[i] = all[i]; panes = all.Length; }
+            if (robe.Cape is { } all) panes = Lay(all);
         }
-        else { down = Mathf.MoveTowards(down, fighter && fighter.Lying ? Mathf.InverseLerp(.75f, .35f, spine.normalized.y) : 0, dt * 5); lies = down; }
+        else { down = Mathf.MoveTowards(down, fighter && fighter.Lying ? Mathf.InverseLerp(.75f, .35f, spine.normalized.y) : 0, dt * 5); lies = down; if (cloak && lies <= 0 && cloak.Cape is { } all) panes = Lay(all); }
         if (!cape.IsCreated) cape = new(1, Allocator.Persistent);
         var job = new Mane
         {
