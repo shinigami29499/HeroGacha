@@ -32,6 +32,22 @@ The owner, 28 December: "plz keep track of story as this is most importance thin
 
 **Fight lead's picks, the owner can refuse any** (amounts in one table): start with 1,000 coins, 100 gems, 3 tickets, 5 books, Lin and Celestia; level up costs 100 x level coins and books, up to 30, +3 % attack and health a level (not in the playground); 1 ticket a draw, second copy 20 shards; a chapter opens when the fight before it is won; repeat fights give coins only; first chapter 3 rounds, later 5; day changes 04:00. Until a third hero exists every draw is a second copy.
 
+**Tools the owner asked about:** Remotion 4.0.552 installed in `E:\Project\HeroGacha-Video` (outside this repo, "install remotion then"), free for one person or up to 3; for videos only, not battle motion; not used yet. `Donchitos/Claude-Code-Game-Studios` (MIT) looked at on request, not installed: a template for a new project with its own CLAUDE.md, shell hooks and ask-before-writing.
+
+**Lin's card, round 8, turned down for the fire** (owner: "bad fire. like fire should wrap around hand both"): the pose stays, the fire wraps both fists the same way. With the design lead.
+
+**The fire in the game is turned down** (owner: "this kind of ing fire is out of placed.."; pictures in `D:\AnimeArt\HeroGacha\work\fire-owner-2026-12-28`): the burn on enemies and Lin's hand fire, soft fire included, which does not ship. Design lead draws it, fight lead builds it.
+
+**Celestia's card:** "celestia face look a lil out of art. posture is good". Only the face is redrawn, to the Lielle standard (design lead). Lin's fire is to be better still, card and game: "the fire cover the hand . like firestorm in fantasic 4" (the Human Torch): the fist itself alight. Her card is not in the game until the owner sees it.
+
+**VFX lead started** (owner: "Yes, start one"): `local_f29e9944-edd0-4c55-aae5-778284a10a73`, all effects; new fire with smoke first. The fight lead keeps rules, bodies, motion, camera and the systems behind the screens.
+
+**Effects reference** (owner: "our fire can learn from this", "even our beam can like learnsome think from it"; `work\fire-owner-2026-12-28\fire-learn-from.webp`): the VFX lead learns from it; the heal beam is held until it has and the owner has seen it. The pack it comes from (Asset Store 283604, $6.50, Built-in only) is not bought.
+
+**The interface is designed again** (owner: "our currently suck ass ... now I let u cook"): `Teams/confirmed/ui.md`. The interface lead shows home, hero page and chapters in two or three directions before building; the design lead supplies full-height cut-out heroes and backgrounds. 1.22 still ships with the first new screens. The interface lead runs on Opus 5.6 for the redesign (owner: "Yes, use Opus").
+
+**Celestia's cape** (owner: "can have more physic on celestia shoulder cloth . it look a lil stiff"): with the fight lead, design lead for bones if needed. Also "her staff top a bit small": bigger staff head, design lead to fight lead.
+
 ## The whole UI (owner, 28 December)
 
 "i want interface lead to go learn how to make good ui and actually make a good UI . now we start design whole thing . take chaos for example. add all ui like that, except game mode current have story mode? got it. go go amazed me". Read as: every screen such a game has, our own look and art, **Story the only game mode** (it does not exist yet). The interface lead studies first, then sends the screen map and home screen; missing game rules come back as a list, never guessed.
