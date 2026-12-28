@@ -56,6 +56,14 @@ Not yet in the game: the screen code is the Interface lead's, the head words and
 - [ ] See the words in Unity once the Interface lead has put them in; shorten what does not fit.
 - [ ] The second-pass texts are out in 1.21, and the Interface note reports 0 failed checks. Nobody has reported looking at them by eye: look at the help cards, both hero pages (the skill cards must fit at size 20: Rising Flame, Fire Dome, Third Light and Unbroken Vow are the ones to watch), the Burn and Warrior help cards and the pause menu.
 
+## Patch note lines for the next version
+
+The first line goes only into a release that changes `productName` too; the other two only into one that holds the new playground and pause menu. The first stands above the groups, the others under `## Screens`.
+
+- The game has a new name: Afterquiet.
+- Playground: skills and moves are on one board, and the moves every hero shares are under Everyone.
+- Pause menu: a new look with larger buttons, and the legend of the world is under Story.
+
 ## Waiting for the owner
 
 Nothing about these texts.
