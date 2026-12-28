@@ -95,7 +95,8 @@ public class Flames : MonoBehaviour
     }
 
     /// <summary>Half the width of a fist and of a foot of the first build, metres.</summary>
-    const float Fist = .050f, Foot = .058f;
+    const float Fist = .058f, Foot = .058f;
+    readonly Vector3[] swirl = new Vector3[18];
 
     /// <summary>Lin's fire (owner, 28 December 2026: "fire should wrap around hand both"; "the fire cover the hand"): the fists themselves are alight (Toon.shader), a ball of flame stands behind each and small licks over the knuckles, with embers, a little glow and now and then a puff of smoke. The feet burn smaller. Never anything on the forearm or along a way through the air: the fire of a blow is drawn by Swing.cs.</summary>
     void Hands(float dt)
@@ -105,7 +106,7 @@ public class Flames : MonoBehaviour
         var right = FollowCam.View * Vector3.right; var up = FollowCam.View * Vector3.up; float tall = transform.lossyScale.y; Vector4 first = default, second = default;
         for (int i = 0; i < limbs.Count; i++)
         {
-            var l = limbs[i]; var dir = (l.bone.position - l.joint.position).normalized; var at = l.bone.position + dir * l.reach;
+            var l = limbs[i]; var dir = (l.bone.position - l.joint.position).normalized; var at = l.bone.position + dir * (i < 2 ? l.reach + .012f : l.reach);
             var move = dt > 0 ? (at - l.last) / dt : Vector3.zero; l.last = at;
             float want = Full && (l.bone == striker || l.joint == striker) ? Mathf.Max(1, stacks) : stacks; if (want > .01f) l.big = Mathf.MoveTowards(l.big, want, dt * 8);          // gone stacks: it goes out with its size
             float on = Mathf.SmoothStep(0, 1, l.heat * 6); if (on <= .02f) continue;
@@ -113,12 +114,14 @@ public class Flames : MonoBehaviour
             // It leans away from where the limb goes, up to 25 degrees, and stays on it.
             l.lean = Mathf.Lerp(l.lean, Mathf.Clamp(Vector3.Dot(move - transform.forward * Vector3.Dot(move, transform.forward) * .3f, right) / 2.2f, -1, 1) * 25, 1 - Mathf.Exp(-14 * dt));
             int draw = ((int)(Time.time * 10) + i) % 3;          // three drawings in turn, the two fists one apart
-            var pivot = new Vector2(.5f, .3125f); float wide = 6.4f * R;
+            var pivot = new Vector2(.5f, .3125f); float wide = 7.0f * R;
             Pyre.Stamp(draw, 0, at, wide, wide, pivot, l.lean, false, (hand ? .7f : .9f) * R);
             Pyre.Stamp(draw, 1, at, wide * 1.15f, wide * 1.15f, pivot, l.lean, false, -1.5f * R);
             if (!hand) continue;
-            var sphere = new Vector4(at.x, at.y, at.z, 1.5f * Fist * tall * Mathf.Clamp(l.size, .8f, 1.4f) * on); if (i == 0) first = sphere; else second = sphere;
-            Pyre.Glow(at + up * (.6f * R), 7.5f * R, .34f * on, -2 * R);
+            var sphere = new Vector4(at.x, at.y, at.z, 1.35f * Fist * tall * Mathf.Clamp(l.size, .8f, 1.4f) * on); if (i == 0) first = sphere; else second = sphere;
+            Pyre.Glow(at + up * (.7f * R), 11 * R, .75f * on, 2.5f * R);          // wide and soft behind the hard flames
+            Pyre.Glow(at, 4.5f * R, .30f * on, -2 * R);
+            Swirls(l, R, on);
             for (int k = 0; k < 2; k++)
             {
                 float go = Time.time * (1.1f + .25f * k) + l.own + k * .5f, f = go - Mathf.Floor(go), s = R * 1.3f * (1 - .6f * f);
@@ -127,6 +130,26 @@ public class Flames : MonoBehaviour
             if ((l.smoke -= dt) <= 0) { l.smoke = .34f; Pyre.Smoke(at + up * (3.0f * R), Vector3.up * .45f - transform.forward * .15f, 3.6f * R, .75f, 2 * R); }
         }
         if (body_ && (first.w > 0 || second.w > 0 || glowing)) { body_.Fists(first, second); glowing = first.w > 0 || second.w > 0; }
+    }
+
+    /// <summary>Two small thin swirls of flame wind round the forearm, from the fist to near the elbow, turning slowly (owner, 28 December 2026: "have lil fire squirl around her arm up to near elbow"). Thin, with gaps, so the arm stays readable.</summary>
+    void Swirls(Limb l, float R, float on)
+    {
+        var wrist = l.bone.position; var arm = l.joint.position - wrist; var along = arm.normalized;
+        var u = Vector3.Cross(along, FollowCam.Near); if (u.sqrMagnitude < .01f) u = Vector3.Cross(along, Vector3.up); u.Normalize(); var w = Vector3.Cross(along, u);
+        float thick = R / Fist, time = Time.time;          // the size of the fire on this fist against the first build
+        for (int k = 0; k < 2; k++)
+        {
+            // Each runs from the fist towards the elbow and begins again, one half a way behind the other.
+            float go = time * .55f + l.own + k * .5f, f = go - Mathf.Floor(go), from = -.10f + .42f * f, to = from + .50f, swell = Mathf.Sin(Mathf.PI * (.12f + .76f * f));
+            for (int j = 0; j < swirl.Length; j++)
+            {
+                float s = Mathf.Lerp(to, from, j / (swirl.Length - 1f)), a = s * 7.6f - time * 3.4f + k * Mathf.PI, r = R * (1.20f - .28f * s) * (1 + .12f * Mathf.Sin(s * 23 + time * 7));
+                swirl[j] = wrist + arm * s + (u * Mathf.Cos(a) + w * Mathf.Sin(a)) * r;
+            }
+            Pyre.Ribbon(swirl, swirl.Length, .0125f * thick * swell * on);          // the head is near the fist
+            if (k == 0) Pyre.Spark(swirl[0], swirl[0] + Vector3.up * (.9f * R * (1 + f)) + u * (R * .5f * Mathf.Sin(time * 5 + l.own)), .006f * thick * on);
+        }
     }
 
     void OnDestroy() { foreach (var l in limbs) Destroy(l.mesh); }

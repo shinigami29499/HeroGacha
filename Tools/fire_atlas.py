@@ -1,11 +1,12 @@
 # Draws the sprites of the drawn fire and its smoke into Assets/Game/Resources/Drawn.png (1024 x 1024, cells of 256).
-# The flame shapes are the design lead's (Design/fire/draw.py, 28 December 2026); the smoke puffs, the glow and the drop are added here.
+# The flame shapes are the design lead's (Design/fire/draw.py, 28 December 2026); the smoke puffs, the glow, the fire puff and the ribbon are added here.
+# Colours after the owner's picture (fire-learn-from.webp, look only): a white-hot heart, yellow, orange, and a thin deep red edge.
 # Needs PIL only. Run from the project folder: python Tools/fire_atlas.py [preview.png]
 import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-INK, OUT, MID, CORE, HOT = (128, 24, 10), (226, 62, 18), (255, 134, 22), (255, 206, 58), (255, 244, 172)
+INK, OUT, MID, CORE, HOT = (170, 26, 6), (242, 76, 10), (255, 146, 18), (255, 218, 60), (255, 252, 234)
 CELL, S = 256, 4                                                        # drawn larger, then scaled down
 
 
@@ -51,7 +52,7 @@ def paint(img, m, col):
     return Image.fromarray(rgb.round().astype(np.uint8), 'RGBA')
 
 
-def sprite(pts, anchor, edge, inner=((.76, MID), (.54, CORE), (.32, HOT))):
+def sprite(pts, anchor, edge, inner=((.82, MID), (.63, CORE), (.41, HOT))):
     """One flame: a dark drawn edge, the red body, then smaller copies of its own shape toward the root."""
     m = mask(pts)
     body = thinner(m, edge)
@@ -136,10 +137,46 @@ def puff(circles):
     return img
 
 
+def fire_puff(circles):
+    """A rounded, curling puff of fire for bursts: lumps of fire, each with a curl, a white-hot heart."""
+    union = Image.new('L', (CELL * S, CELL * S), 0)
+    d = ImageDraw.Draw(union)
+    for x, y, r in circles:
+        d.ellipse([(x - r) * S, (y - r) * S, (x + r) * S, (y + r) * S], fill=255)
+    body = thinner(union, 3.5)
+    img = paint(Image.new('RGBA', (CELL, CELL), INK + (255,)), body, OUT)
+
+    def disc(cx, cy, rr):
+        lay = Image.new('L', union.size, 0)
+        ImageDraw.Draw(lay).ellipse([(cx - rr) * S, (cy - rr) * S, (cx + rr) * S, (cy + rr) * S], fill=255)
+        return lay
+
+    for x, y, r in circles:                        # each lump: orange, then yellow up and inwards
+        img = paint(img, both(disc(x + (128 - x) * .10, y + (136 - y) * .10, r * .82), body), MID)
+    for x, y, r in circles[:5]:
+        img = paint(img, both(disc(x + (128 - x) * .22, y + (136 - y) * .22, r * .66), body), CORE)
+    for x, y, r in circles[:4]:                    # the curls
+        rim = np.array(disc(x, y, r * .56), np.int16) - np.array(disc(x + r * .20, y + r * .16, r * .50), np.int16)
+        img = paint(img, both(Image.fromarray(np.clip(rim, 0, 255).astype(np.uint8)), body), OUT)
+    for cx, cy, r in ((120, 134, 24), (148, 146, 17), (112, 158, 15), (140, 118, 13)):          # the white heart, uneven
+        img = paint(img, both(disc(cx, cy, r), body), HOT)
+    img.putalpha(small(union))
+    return img
+
+
+def ribbon():
+    """A strip of fire, sampled across: thin deep red edge, orange, yellow, white in the middle. For the swirls round the arms and the sparks."""
+    img = Image.new('RGBA', (CELL, CELL), INK + (0,))
+    d = ImageDraw.Draw(img)
+    for share, col in ((.84, INK), (.72, OUT), (.54, MID), (.36, CORE), (.16, HOT)):
+        d.rectangle([0, 128 - 128 * share, CELL - 1, 127 + 128 * share], fill=col + (255,))
+    return img
+
+
 def glow():
     y, x = np.mgrid[0:CELL, 0:CELL]
     a = np.clip(1 - np.hypot(x - 127.5, y - 127.5) / 118, 0, 1) ** 1.6
-    img = Image.new('RGBA', (CELL, CELL), (255, 120, 30, 0))
+    img = Image.new('RGBA', (CELL, CELL), (255, 124, 16, 0))
     img.putalpha(Image.fromarray((a * 255).round().astype(np.uint8)))
     return img
 
@@ -153,26 +190,26 @@ def put(im, col, row):
 
 for i in range(3):
     body, anchor, licks = fist_shapes((128, 176), 40, i)
-    put(sprite(body, anchor, 40 * .13), i, 0)
+    put(sprite(body, anchor, 40 * .065), i, 0)
     front = Image.new('RGBA', (CELL, CELL), INK + (0,))
     for lick, b in licks:
-        front.alpha_composite(sprite(lick, b, 40 * .08, ((.66, MID), (.36, CORE))))
+        front.alpha_composite(sprite(lick, b, 40 * .05, ((.72, CORE), (.40, HOT))))
     put(front, i, 1)
-put(sprite(ember(np.array((128., 128.)), 46), np.array((128., 128.)), 9, ((.6, CORE),)), 3, 0)
-put(sprite(tongue((128, 204), (148, 8), 52, .12), np.array((128., 204.)), 7), 3, 1)          # tall tongue
-put(sprite(tongue((128, 208), (168, 10), 46, -.20), np.array((128., 208.)), 7), 0, 2)        # lick, curled
+put(sprite(ember(np.array((128., 128.)), 46), np.array((128., 128.)), 6, ((.74, CORE), (.40, HOT))), 3, 0)
+put(sprite(tongue((128, 204), (148, 8), 52, .12), np.array((128., 204.)), 3.5), 3, 1)          # tall tongue
+put(sprite(tongue((128, 208), (168, 10), 46, -.20), np.array((128., 208.)), 3.5), 0, 2)        # lick, curled
 w = shape((655, 700), [((640, 610), (470, 640), (385, 575)), ((340, 545), (300, 500), (318, 425)),
                        ((330, 480), (365, 505), (420, 525)), ((520, 565), (650, 555), (668, 640)), ((675, 670), (668, 690), (655, 700))])
 lo = w.min(0)
 f = 232 / (w.max(0) - lo).max()
 w = (w - lo) * f + (CELL - (w.max(0) - lo) * f) / 2                                    # in the middle of its cell
-put(sprite(w, w.mean(0) + (-4, 8), 5, ((.80, MID), (.52, CORE))), 1, 2)                       # the band that winds round a leg
+put(sprite(w, w.mean(0) + (-4, 8), 3, ((.82, MID), (.56, CORE), (.28, HOT))), 1, 2)                       # the band that winds round a leg
 put(glow(), 2, 2)
-put(sprite(tongue((128, 190), (134, 26), 58, .06), np.array((128., 190.)), 9, ((.72, MID), (.46, CORE))), 3, 2)          # a small round lick
+put(sprite(tongue((128, 190), (134, 26), 58, .06), np.array((128., 190.)), 4.5, ((.80, MID), (.58, CORE), (.34, HOT))), 3, 2)          # a small round lick
 put(puff([(92, 150, 58), (150, 122, 66), (176, 168, 48), (118, 182, 46), (70, 192, 30)]), 0, 3)
-put(puff([(104, 128, 64), (162, 146, 56), (128, 178, 52), (74, 164, 38), (190, 104, 30)]), 1, 3)
-put(puff([(128, 118, 70), (78, 156, 46), (178, 156, 46), (128, 176, 50), (58, 112, 24)]), 2, 3)
-put(puff([(110, 160, 62), (156, 112, 50), (170, 164, 52), (80, 120, 34), (132, 196, 34)]), 3, 3)
+put(puff([(128, 118, 70), (78, 156, 46), (178, 156, 46), (128, 176, 50), (58, 112, 24)]), 1, 3)
+put(fire_puff([(118, 128, 68), (172, 116, 48), (168, 172, 46), (108, 184, 46), (66, 140, 40), (74, 92, 24), (190, 66, 18)]), 2, 3)
+put(ribbon(), 3, 3)
 
 atlas.save('Assets/Game/Resources/Drawn.png', optimize=True)
 if len(sys.argv) > 1:

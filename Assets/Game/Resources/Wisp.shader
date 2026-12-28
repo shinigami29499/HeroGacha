@@ -28,7 +28,8 @@ Shader "Game/Wisp"
             half4 frag(V i) : SV_Target
             {
                 half4 c = SAMPLE_TEXTURE2D(_Tex, sampler_Tex, i.uv);
-                if (i.c.r > .5) { half g = c.a * i.c.a; return half4(c.rgb * g * (_Impact > .5 ? 0 : 1), 0); }
+                // A glow tints and adds: on the light floor light alone would only look pale.
+                if (i.c.r > .5) { half g = c.a * i.c.a * (_Impact > .5 ? 0 : 1); return half4(c.rgb * g * 1.25, g * .42); }
                 // Eaten away in holes at its end, not only faded: it stays a drawn shape to the last.
                 half left = Noise(i.uv * 46 + i.c.b * 17) - i.c.g * 1.15 + .12;
                 half a = c.a * i.c.a * saturate(left * 8) * (_Impact > .5 ? 0 : 1);

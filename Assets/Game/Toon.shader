@@ -196,11 +196,11 @@ Shader "Game/Toon"
                 if (_Fist0.w + _Fist1.w > 0)
                 {
                     float d = Alight(i.w), soft = clamp(fwidth(d), .01, .08);
-                    // Flat steps like the drawn flames, the yellow heart in the middle of the fist; the drawn lines between the fingers stay.
-                    half3 fire = lerp(half3(1.25, .95, .45), half3(1.20, .66, .045), smoothstep(.22 - soft, .22 + soft, d));
-                    fire = lerp(fire, half3(1.0, .26, .010), smoothstep(.55 - soft, .55 + soft, d));
-                    fire = lerp(fire, half3(.76, .048, .006), smoothstep(.85 - soft, .85 + soft, d));
-                    fire = lerp(fire, half3(.22, .008, .003), line_ * .75);
+                    // Flat steps like the drawn flames: white-hot on the knuckles, yellow, orange, a thin red edge; the drawn lines between the fingers stay.
+                    half3 fire = lerp(half3(1.90, 1.70, 1.20), half3(1.55, .95, .08), smoothstep(.34 - soft, .34 + soft, d));
+                    fire = lerp(fire, half3(1.20, .34, .008), smoothstep(.68 - soft, .68 + soft, d));
+                    fire = lerp(fire, half3(.80, .075, .004), smoothstep(.94 - soft, .94 + soft, d));
+                    fire = lerp(fire, half3(.75, .09, .006), line_ * .8);
                     o = lerp(o, fire, smoothstep(1.06 + soft, 1.06 - soft, d) * (1 - _Face));
                 }
                 return half4(MixFog(o, i.fog), 1);
@@ -236,7 +236,7 @@ Shader "Game/Toon"
                 if (_Impact > .5) return 1;
                 half4 c = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
                 half3 o = Recolour(c.rgb) * _Tint.rgb * lerp(half3(.50, .36, .40), half3(.24, .25, .34), _Void);
-                if (_Fist0.w + _Fist1.w > 0) o = lerp(o, half3(.55, .030, .006), step(Alight(i.w), 1.1) * (1 - _Face));
+                if (_Fist0.w + _Fist1.w > 0) o = lerp(o, half3(.90, .12, .006), step(Alight(i.w), 1.1) * (1 - _Face));
                 return half4(MixFog(o, i.fog), 1);
             }
             ENDHLSL

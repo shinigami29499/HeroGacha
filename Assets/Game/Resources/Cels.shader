@@ -30,7 +30,7 @@ Shader "Game/Cels"
                 half4 c = SAMPLE_TEXTURE2D(_Tex, sampler_Tex, i.uv);
                 clip(c.a - .5);
                 if (_Impact > .5) return 1;
-                c.rgb *= 1 + .30 * smoothstep(.45, .85, c.g);          // the yellow heart glows
+                c.rgb *= 1 + .18 * smoothstep(.2, .6, c.g) + .65 * smoothstep(.55, .95, c.b);          // yellow glows, the white heart glows hot (the bloom makes the soft light round it)
                 return half4(Shine(c.rgb, 1).rgb, 1);
             }
             ENDHLSL

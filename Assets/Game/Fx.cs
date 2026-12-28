@@ -465,7 +465,7 @@ public class Fx : MonoBehaviour
     {
         if (!one) return;
         Solid(one.flash, Flash, at + FollowCam.Near * .5f, FollowCam.View, 1.9f * size, .16f, Color.red, .3f, whole: .8f);
-        for (int i = 0; i < (int)(11 * size); i++) { var d = Random.onUnitSphere; one.blast.Emit(new ParticleSystem.EmitParams { position = at + d * .14f * size, velocity = d * Random.Range(1.2f, 3.0f) * size + Vector3.up * .4f, startSize = Random.Range(.22f, .46f) * size, startLifetime = Random.Range(.28f, .50f), startColor = new Color(.40f, .06f, .03f), rotation3D = Random.insideUnitSphere * 360 }, 1); }
+        if (!Pyre.Burst(at, 4 + (int)(4 * size), .34f * size)) for (int i = 0; i < (int)(11 * size); i++) { var d = Random.onUnitSphere; one.blast.Emit(new ParticleSystem.EmitParams { position = at + d * .14f * size, velocity = d * Random.Range(1.2f, 3.0f) * size + Vector3.up * .4f, startSize = Random.Range(.22f, .46f) * size, startLifetime = Random.Range(.28f, .50f), startColor = new Color(.40f, .06f, .03f), rotation3D = Random.insideUnitSphere * 360 }, 1); }
         Blaze.Burst(at, Vector3.up, 9, .95f * size, .48f, false); var foot = at; foot.y = .03f; Blaze.Wall(foot, .3f * size, 1.25f * size, .32f, 10, .5f, false); Puffs(at + Vector3.up * .2f, 2, .16f * size); Flakes(at, Vector3.up, Color.red, 9, .3f * size);
     }
 
@@ -786,7 +786,7 @@ public class Fx : MonoBehaviour
     static void BurstPlates(Vector3 mid, float own, float fit)
     {
         if (one) one.StartCoroutine(one.Scattering(mid + Vector3.up * (BallHigh * fit), BallWide * fit, own));
-        Flakes(mid + Vector3.up * (.6f * fit), Vector3.up * .8f, Color.red, 24, 1.3f * fit); for (int i = 0; i < 6; i++) { float w = i * 1.05f + own; var way = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)); Puffs(mid + (Vector3.up * .2f + way) * fit, 1, .16f * fit); }
+        Flakes(mid + Vector3.up * (.6f * fit), Vector3.up * .8f, Color.red, 24, 1.3f * fit); Pyre.Burst(mid + Vector3.up * (.7f * fit), 8, .40f * fit); for (int i = 0; i < 6; i++) { float w = i * 1.05f + own; var way = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)); Puffs(mid + (Vector3.up * .2f + way) * fit, 1, .16f * fit); }
     }
 
     IEnumerator Scattering(Vector3 mid, float round, float own) { const float life = .40f; for (float t = 0; t < life; t += Time.deltaTime) { Thrust.Scatter(mid, round, t / life, own); yield return null; } }

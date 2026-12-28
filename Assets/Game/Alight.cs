@@ -94,6 +94,14 @@ public class Alight : MonoBehaviour
             Pyre.Stamp(3, 0, At(x + .03f * Mathf.Sin(f * 7 + i), y), s, s, new Vector2(.5f, .5f), x * -20, false, -.30f * size);
         }
 
+        // A soft light behind the body, stronger with the level, and fine sparks that fly up from the flames.
+        Pyre.Glow(At(0, .26f), (1.0f + .09f * b.level) * H, (.22f + .06f * b.level) * power, .45f * size);
+        for (int i = 0; i < b.level; i++)
+        {
+            float go = Time.time * (1.5f + .13f * i) + b.own * 2 + i * .29f, f = go - Mathf.Floor(go), pick = R(Mathf.Floor(go) % 89 + i * 17 + b.own);
+            var from = At((pick - .5f) * .62f, .14f + .46f * f); Pyre.Spark(from, from + up * (.075f * H * (1 - f)) + right * ((pick - .5f) * .03f * H), .0085f * H * power * (1 - .6f * f), -.30f * size);
+        }
+
         // Smoke behind it all, more and larger with the level. Stacks alone do not smoke.
         if (b.level > 0 && b.power > .5f && (b.puff -= dt) <= 0)
         {
