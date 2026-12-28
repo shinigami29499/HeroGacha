@@ -1,6 +1,7 @@
 """celeste_film.py: Celeste's own moves outside Unity, as stills of every key pose or as a film.
 blender -b --factory-startup -P Tools/celeste_film.py -- hero.vrm <folder> [poses | film | faces] [python with PIL]
 faces: no pictures; counts the moments in which the staff or a hand covers her face, seen by the game's camera (celeste_faces.py).
+FILMVIEW=game: the film as the game's own camera sees her (FollowCam.cs: 44 degrees down, 4.7 m high, 16:9), into <folder>/celeste-moves-game.mp4.
 Builds her into <folder>/model, draws into <folder>/poses or <folder>/film, and writes <folder>/poses.png or <folder>/celeste-moves.mp4 (needs ffmpeg). Moves: play_moves.py and healer_moves.py."""
 import os, sys, math, glob, json, subprocess
 _all = sys.argv[sys.argv.index("--") + 1:]; _source, _out = _all[0], os.path.abspath(_all[1]); _mode = _all[2] if len(_all) > 2 else "poses"; _py = _all[3] if len(_all) > 3 else "D:/AnimeArt/env/Scripts/python.exe"
@@ -47,7 +48,7 @@ def stills():
     subprocess.run([_py, "-c", board, os.path.join(_out, "poses"), os.path.join(_out, "poses.png")], check=True)
 
 def film(check=None):
-    os.makedirs(os.path.join(_out, "film"), exist_ok=True); [os.remove(f) for f in glob.glob(os.path.join(_out, "film", "*.png"))]; stage((560, 560))
+    os.makedirs(os.path.join(_out, "film"), exist_ok=True); [os.remove(f) for f in glob.glob(os.path.join(_out, "film", "*.png"))]; game = os.environ.get("FILMVIEW") == "game"; stage((1280, 720) if game else (560, 560))
     body, head = Actor(simple), Actor(face)
     # the floor: small spots that go by as she walks
     mat = bpy.data.materials.new("spot"); mat.use_nodes = True; t = mat.node_tree; t.nodes.clear(); e = t.nodes.new("ShaderNodeEmission"); e.inputs[0].default_value = (.20, .24, .19, 1); o_ = t.nodes.new("ShaderNodeOutputMaterial"); t.links.new(e.outputs[0], o_.inputs[0])
@@ -56,7 +57,7 @@ def film(check=None):
         for j in range(-5, 6):
             k = len(vs); x, y = i * step_ + (j % 2) * step_ / 2, j * step_; vs += [(x + .045 * math.cos(a), y + .045 * math.sin(a), -.004) for a in np.linspace(0, math.tau, 10, endpoint=False)]; fs.append(list(range(k, k + 10)))
     me = bpy.data.meshes.new("floor"); me.from_pydata(vs, [], fs); me.materials.append(mat); floor = bpy.data.objects.new("floor", me); bpy.context.scene.collection.objects.link(floor)
-    if not check: BODY.eye = TO.T @ np.array((-math.cos(SIDE), -.40, math.sin(SIDE))) * 12 + vec(0, .9, 0)          # she gives way to the camera that films her, as in the game to the game's own
+    if not check and not game: BODY.eye = TO.T @ np.array((-math.cos(SIDE), -.40, math.sin(SIDE))) * 12 + vec(0, .9, 0)          # she gives way to the camera that films her, as in the game to the game's own
     calm = CALM["stand"]; walk = Walk(); dress = Dress(BODY); travel = np.zeros(2); clock = [0.]; count = [0]; labels = []; worst = {}
     def go(label, length, pose, way=(0, 0), mood=None, record=True):
         t = 0.
@@ -67,7 +68,8 @@ def film(check=None):
             if record and clock[0] * 20 >= count[0]:
                 fr = BODY.frame(); pl = body.places(fr); body.show(pl); head.show(head.places(fr, mood(t) if mood else None))
                 q = TO @ ON(travel); floor.location = (-(q[0] % step_), -(q[1] % (step_ * 2)), 0)
-                lies = BODY.lying; shot(os.path.join(_out, "film", f"{count[0]:04}.png"), (-math.cos(SIDE), -.40, math.sin(SIDE)), Vector(TO @ vec(0, .66 - .3 * lies, BODY.at[B_("C_Hips")][2] * lies - .15 * lies)), 2.0 + .2 * lies)
+                if game: up_ = math.radians(44); shot(os.path.join(_out, "film", f"{count[0]:04}.png"), (-math.cos(up_), 0, math.sin(up_)), Vector(TO @ vec(.62, .38, 0)), 4.7, ortho=False)
+                lies = BODY.lying; game or shot(os.path.join(_out, "film", f"{count[0]:04}.png"), (-math.cos(SIDE), -.40, math.sin(SIDE)), Vector(TO @ vec(0, .66 - .3 * lies, BODY.at[B_("C_Hips")][2] * lies - .15 * lies)), 2.0 + .2 * lies)
                 if count[0] % 5 == 0:
                     for k, v in cuts.all([Vector(x) for x in pl]).items():
                         if v > worst.get(label, {}).get(k, -1): worst.setdefault(label, {})[k] = v
@@ -96,9 +98,9 @@ def film(check=None):
     for k, v in worst.items(): print("CHECK worst", k or "between", v)
     json.dump(labels, open(os.path.join(_out, "film", "labels.json"), "w"))
     write = ("import json,os,sys\nfrom PIL import Image,ImageDraw,ImageFont\nd=sys.argv[1];f=ImageFont.truetype('C:/Windows/Fonts/segoeui.ttf',24)\n"
-             "for i,t in enumerate(json.load(open(os.path.join(d,'labels.json')))):\n    p=os.path.join(d,f'{i:04}.png');im=Image.open(p).convert('RGB');g=ImageDraw.Draw(im);g.text((14,10),t,font=f,fill=(25,30,30));g.text((400,524),'enemy  \\u2192',font=f,fill=(25,30,30));im.save(p)")
+             "for i,t in enumerate(json.load(open(os.path.join(d,'labels.json')))):\n    p=os.path.join(d,f'{i:04}.png');im=Image.open(p).convert('RGB');g=ImageDraw.Draw(im);g.text((14,10),t,font=f,fill=(25,30,30));g.text((im.width-160,im.height-36),'enemy  \\u2192',font=f,fill=(25,30,30));im.save(p)")
     subprocess.run([_py, "-c", write, os.path.join(_out, "film")], check=True)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "20", "-i", os.path.join(_out, "film", "%04d.png"), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", os.path.join(_out, "celeste-moves.mp4")], check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "20", "-i", os.path.join(_out, "film", "%04d.png"), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", os.path.join(_out, "celeste-moves-game.mp4" if game else "celeste-moves.mp4")], check=True)
     print("CHECK film", count[0])
 
 def faces():
