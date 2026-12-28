@@ -63,7 +63,7 @@ Only the lines that change. The facts keep their names; they already give a plai
 | Broken Trust | `[n:-@breakcut] [defdown:defense stacks] on the enemy for [n:@breaklasts s].` |
 | Dragon Wall (draft class) | `[on:All heroes:] [n:+@wallguard] [defup:defense stacks] for [n:@walltime s].` |
 | Dragon Blessing (draft class) | `[on:All heroes:] [n:+@blesshaste%] [speed:attack speed] and [n:+@blessmight] [atkup:attack stacks] for [n:@blesstime s].` |
-| Tipping Scale (Evamor, 1.27) | `[on:Eva has more health:] up to [n:+@...] [defup:defense stacks] for all heroes.` and the same for Mor with attack stacks |
+| Tipping Scale (Evamor, 1.27) | `[on:Evan has more health:] up to [n:+@...] [defup:defense stacks] for all heroes.` and the same for Mor with attack stacks |
 
 Challenge (knight) stays in percent, as "Stops 20% of every hit.": it is the defense of the class, and the rule leaves base stats alone.
 
