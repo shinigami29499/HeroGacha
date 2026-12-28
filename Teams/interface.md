@@ -12,7 +12,8 @@ The coordinator took the three picks (the owner told it not to ask): pause menu 
 
 | Task | Branch | State | Next step |
 | --- | --- | --- | --- |
-| Pause menu A (`HudPages.cs`, `HudNotice.cs`, `HudNews.cs`) | `claude/interface-pause-menu` (`bba180da`), also in the lead's branch | compiles; **not run in Unity** | a Unity turn from the coordinator: `touch "buttons and menus"`, with `Logs/update.txt` in the main folder so the notice shows, pictures `pause`, `pause-weathers`, `notice`; also open it on 16:9 and look |
+| Pause menu A (`HudPages.cs`, `HudNotice.cs`, `HudNews.cs`) | `claude/interface-pause-menu` (`c02830f8`), also in the lead's branch | compiles; **not run in Unity** | a Unity turn from the coordinator (asked, no answer yet): `touch "buttons and menus"`, with `Logs/update.txt` in the main folder so the notice shows, pictures `pause`, `pause-weathers`, `notice`, `legend`; also open it on 16:9 and look; commit the new `Resources/world.txt.meta` Unity writes |
+| Story of the world (coordinator, 28 December): a fifth small tile "Story" in the pause menu opens "The world" in two columns (`HudStory.cs` `Legend()`, `Resources/world.txt`) | the same commit `c02830f8` | compiles; **not run in Unity**; drawings `..\pictures\legend-page.png`, `legend-menu.png` (`..\mock\legend.py`) | the same turn. `world.txt` is a word-for-word copy of "## The world" in `Design/story/WORLD.md`: when the story lead changes that part, copy it again |
 | Playground A (`HudPlay.cs`, `BookCheck.cs`) | `claude/interface-lead-3-dd015b` (`74754da1`, WIP) | screen written; compiles only with stand-ins | merge the fight lead's side, compile, Unity turn (`touch "buttons and menus,playground"`) |
 | 5:7 screens | nothing yet | waits for the design lead's new still cards | build as under "After the card pick" below |
 
