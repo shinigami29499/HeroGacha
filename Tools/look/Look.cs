@@ -9,7 +9,7 @@ public static class Areas{public static bool Ready=true;}
 public static class Storm{public static bool On=Environment.GetEnvironmentVariable("STORM")!=null;}          // STORM=1: with the smoke of the new shell
 public static class Crater{public static Vector3 Shift(Vector3 a)=>Vector3.zero;}
 public static class Forge{public static Mesh Head()=>new Mesh();}
-public static class Fx{public static void Track(Vector3 a,float b,Color c,Vector3 back=default)=>Footfire.Drop(a,back,b);public static void Tongue(Mesh m,float h,float o,Color c){}public static bool Paused;public static void Indraw(Vector3 a,float b,float c){}}
+public static class Fx{public const float BallWide=1.20f,BallHigh=.45f,BallMark=1.10f;public static void Track(Vector3 a,float b,Color c,Vector3 back=default)=>Footfire.Drop(a,back,b);public static void Tongue(Mesh m,float h,float o,Color c){}public static bool Paused;public static void Indraw(Vector3 a,float b,float c){}}
 public static class Resources{public static T Load<T>(string s) where T:class=>null;}
 public class Texture2D:UnityEngine.Object{}
 public static class More{public static void SetTexture(this Material m,string s,Texture2D t){}}

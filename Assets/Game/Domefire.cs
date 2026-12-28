@@ -70,6 +70,16 @@ public class Domefire : MonoBehaviour
             Pyre.Embers(r.at + Vector3.up * .05f, .075f, r.own, r.full ? 6 : 3, 2 * r.size, Vector3.zero, -.1f, flames);
         }
         if (r.gone > 0) return;
+        if (Storm.On && flames > .02f)          // small round flames climb along the outline of the ball towards its top, so that its edge is fire and not a ring of glass
+        {
+            Vector3 right = FollowCam.View * Vector3.right, top = FollowCam.View * Vector3.up; float ball = r.size * Fx.BallWide / Fx.BallMark; var mid = r.at + Vector3.up * (Fx.BallHigh / Fx.BallWide * ball); int n = r.full ? 10 : 6;
+            Vector3 On(float w, float by) => mid + (right * Mathf.Cos(w) + top * Mathf.Sin(w)) * (ball * by);
+            for (int i = 0; i < n; i++)
+            {
+                float go = time * (1.05f + .13f * (i * 3 % 4)) + r.own + i * .43f, turn = Mathf.Floor(go), f = go - turn, u = (i + .15f + .7f * Chance(turn * 1.3f + i * 4.7f)) / n, w = Mathf.PI * Mathf.Lerp(-.06f, 1.06f, u), climb = Mathf.Cos(w) * .10f, swell = Mathf.Sin(Mathf.PI * Mathf.Pow(f, .7f)), tall = (.12f + .10f * Chance(turn * 2.1f + i)) * swell * (1 + .4f * r.struck);
+                Pyre.Lick(On(w + climb * f, .965f), On(w + climb * (f + 1.4f), .965f + tall), .085f * ball * (.5f + .5f * swell), r.own + i * 5.3f + turn % 29, 0, Mathf.Min(1, flames * 1.5f));
+            }
+        }
         if (Storm.On) for (int i = 0; i < 2; i++) { float go = time * .55f + r.own * 1.3f + i * .5f, turn = Mathf.Floor(go), f = go - turn, x = (Chance(turn + i * 5.1f) - .5f) * 1.1f; Pyre.Fume(r.at + new Vector3(x * r.size, 0, .2f) + Vector3.up * (r.size * (1.05f - .25f * x * x) + .55f * f), r.size * (.50f + .45f * f), r.size * (.46f + .42f * f), r.own + i * 6.3f + turn % 47, 1.2f * Mathf.Min(1, f * 4) * (1 - f) * r.up, .5f); }          // rolls off the top of the ball
         for (int i = 0, n = 2; i < n; i++)
         {
