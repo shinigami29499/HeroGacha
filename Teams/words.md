@@ -94,29 +94,28 @@ All of these are in `claude/interface-home` (`370eb3db`). The hero page's tab st
 
 ## Patch note lines for 1.24
 
-Shop, missions and draws are hidden in 1.24 (coordinator), so no line names them.
-
-Checked against `claude/interface-buttons-join` (`e9ec5d7a`) and `claude/priceless-euclid-1872bc` (`f2e1a6ad`); none of it was seen in Unity or on a phone by the writer. Six lines at most. The first two have no heading.
+Checked against `claude/interface-124` (`ccc496be`); not seen in Unity or on a phone by the writer. Shop, missions and draws are hidden in 1.24 (coordinator), so no line names them. Scenes, hints and the new hero page are not in that branch. The first two lines have no heading.
 
 - Your progress is now saved, and story fights give coins and training books to level up your heroes.
-- Story: the heroes now talk before and after each fight, and winning opens the next chapter.
+- Story: each chapter now opens when you win the fight before it.
 
 `## Heroes`
 - Celestia, Unbroken Vow: after it she now moves to a safe place and pushes back enemies three times.
 - Celestia, Sanctuary: it is now smaller, the size of Lin's dome, so it reaches fewer enemies.
-- Lin: her fire is new, with moving flames, smoke and embers.
 
 `## Screens`
-- Hero page: a new look, and a tap on a skill opens it large, with each marked word explained.
+- Skills: tap one on a hero's page to read it large, with each marked word explained, and to try it.
+- Playground: moves are now in a list with tabs, each with a short line and a play button.
 
-**If a change is not in the release, its line goes out** and the next of these comes in, in this order:
+If the VFX branch (`f2e1a6ad`) is in too, this line comes last under Heroes, and the Playground line goes out: "Lin: her fire is new, with moving flames, smoke and embers."
 
-1. `## Screens` Playground: moves are now in a list with tabs, each with a short line and a play button.
-2. `## Fight` Barrier: it now shows as a halo of six parts behind the head, and each part is a sixth of it.
-3. `## Screens` Short hints now help new players through their first fights.
-4. `## Fight` Fewer words and numbers now appear over the fighters at the same time.
+## Patch note lines waiting for the version after that
 
-Without the scenes, the second line is: "Story: each chapter now opens when you win the fight before it."
+- Story: the heroes now talk before and after each fight.
+- Hero page: a new look, with the hero large beside the numbers and skills.
+- Short hints now help new players through their first fights.
+- Barrier: it now shows as a halo of six parts behind the head, and each part is a sixth of it.
+- Fewer words and numbers now appear over the fighters at the same time.
 
 ## Playground lines and the skill page
 
