@@ -49,7 +49,7 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | done | Fight | `ed83a10` turn: no exception, films right, no READY (four `aims:` / `locks:` `WRONG` lines, being mended) | yes |
 | done | Interface | `2e145cd`: passed (one `WRONG`, a timing fault of the check), shipped in 1.5 | yes |
 | now | Fight | `claude/fight-lead` (`bbe12dd` seen): `build`, films about 4 minutes, run about 7; waits for the lock (a Blender worker) | no |
-| next | Interface | `ee75df4` (holds `66bd2a0`, `a1cf89e`; playground with 48 dp buttons): `touch "buttons and menus,playground"` | no |
+| next | Interface | `cea48e2` (holds `66bd2a0`, `a1cf89e`; playground with 48 dp buttons): `touch "buttons and menus,playground"` | no |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
 
