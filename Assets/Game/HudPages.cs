@@ -54,7 +54,7 @@ public partial class Hud
         // Now and then: help, the settings, the weather and a new start. The weather's tile puts the five weathers in the place of this row.
         usual = At(p, 30, 530, inner, 160); skies = At(p, 30, 530, inner, 160); var row = new List<(string name, Action<RectTransform, float> face, string text, string note, Action act)>();
         if (HelpWay) row.Add(("help", (t, x) => Word(At(t, x, 14, 80, 80), "?", 64, Fire, TextAnchor.MiddleCenter, true, false), "Help", "", () => Open("help")));
-        row.Add(("legend", (t, x) => Tome(t, x + 8, 22), "Story", "", () => Open("legend")));
+        row.Add(("legend", (t, x) => Tome(t, x + 8, 22), "Records", "", () => Open("legend")));
         row.Add(("settings", (t, x) => { var c = Box(t, Corner, x + 40, -54, 56, 56); Cog(c, 28, 28, Ink); c.localScale = Vector3.one * 1.8f; }, "Settings", "", () => Open("settings")));
         row.Add(("weather", null, "", "", () => Skies(true)));
         row.Add(("restart", (t, x) => Sign(At(t, x + 12, 24, 56, 56), "again", Ink), "Restart", "from round 1", Again));
