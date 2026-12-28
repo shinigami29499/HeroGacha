@@ -24,13 +24,12 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 ## Now (step 1)
 
 - Base: the design lead's `Design/fire` layout (their words: a first try, not the target). Added: white-hot core and thin edge, fists alight themselves (Toon.shader `_Fist0/1`), thin swirls round the forearms, soft glows, sparks, curling fire puffs in bursts (explosions, the dome breaking), flat smoke.
-- Built, compiles outside Unity, **not yet seen in Unity** (shaders are only compiled there): `Pyre.cs`, `Resources/Cels.shader`, `Resources/Wisp.shader`, `Resources/Drawn.png` (drawn by `Tools/fire_atlas.py`), `Alight.cs`, `Footfire.cs`, `Flames.Hands` and `Swirls`, `Fx.Puffs`, `Fx.Boom`, the dome.
-- Not changed: the shapes of the dragon's slam, the dome's edge and the arcs of her blows (they get the new smoke only).
-- Next: the Unity turn (asked from the release lead, `Tools/turn.sh`): import, shader errors, `film Burning 1,Burning 3,Burning 6,stacks 1,stacks 8,stacks 12,Attack 1,Dome breaks,Dragon Flame`, tune, then pictures and a film to the design lead (who judges the look) and the coordinator.
+- Seen in Unity on 28 December and tuned there (flames no longer cut off by the floor, fuller burn, thinner smoke, visible arm swirls, flame tongues round the fist instead of drops). Pictures and films: `D:/AnimeArt/HeroGacha/work/vfx-fire-2026-12-28` (`close.jpg`, `hands.mp4`, `punches.mp4`, `burn.mp4`, `beam.mp4`). Code: `Pyre.cs`, `Resources/Cels.shader`, `Resources/Wisp.shader`, `Resources/Drawn.png` (drawn by `Tools/fire_atlas.py`), `Alight.cs`, `Footfire.cs`, `Flames.Hands` and `Swirls`, `Fx.Puffs`, `Fx.Boom`, the dome.
+- **Not released.** Waits for the design lead's judgement and the owner. Still open: the dragon slam and ultimate not filmed, dome break not judged close up, step of brightness and cost not measured in Unity.
+- `live.sh holy` finds no team since 1.22 starts on the home screen (needs a fix in `HolyShow.cs`); the beam was filmed with a temporary scene in `FilmCheck.cs`, not committed.
 - Fight lead's handover: `vfx-handover.md` in the coordinator's shared notes folder. Crater and chevron-free marks are done on `claude/owner-fixes`; still open there: the crater's middle fire (drawn edge, three flat steps) and chipped stones (`Design/crater`).
 
 ## Step 3, heal beam
 
 - Branch `claude/vfx-heal-beam` (pushed): `main`, the two beam commits of the fight lead (`9faa7257`, `13879057`), then `e28984a8`: the look from the owner's picture (white-hot heart in three clear steps, drawn gold edge, soft glow, swirling ring, rising sparks). No flower and no petals (the petals of the first draft are out again, design lead and owner). Nothing of Celestia's body.
-- Seen only in the preview without Unity (`bash Tools/look/run.sh beam`, page `Logs/look/page.html`); largest step of brightness between two pictures there 7.7% (limit 8%). Compiles.
-- Next: in the Unity turn `live.sh holy`, look at "third", send it to the design lead and the coordinator for the owner; only after that READY to the release lead.
+- Seen in Unity on Lin in the playground (`beam.mp4` in the folder above); largest step of brightness in the preview without Unity 7.7% (limit 8%). Next: design lead and owner; only then READY to the release lead.
