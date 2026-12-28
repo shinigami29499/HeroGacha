@@ -33,6 +33,7 @@ public partial class Hud
     const float HelpTop = 136, HelpHigh = 922, TreeRow = 120, TreeWide = 400, CardLeft = 470, CardWide = 960, SmallHigh = 144, TermLeft = 1462, TermWide = 418;
     const float TreeTop = 144;          // the list begins under the back button's area of a touch, which reaches to 144
     bool HelpWay => HelpBook.Count > 0;
+    const string Empty = "Nothing special";          // a field that has nothing to say
 
     RectTransform help, helpBack, helpBody; CanvasGroup helpFade; ScrollRect rail; (Vector2, float) helpBuilt; string helpFrom = "pause";
     readonly List<string> helpSpill = new(); readonly List<string> helpWords = new();          // of the shown card: what had no room, the explained words
@@ -59,27 +60,16 @@ public partial class Hud
         float y = -row.anchoredPosition.y, most = one.rail.content.sizeDelta.y - HelpHigh + 22; one.rail.content.anchoredPosition = new Vector2(0, Mathf.Clamp(y - 390, 0, Mathf.Max(0, most)));
     }
 
-    /// <summary>What of the game no entry explains: a sign, a reaction, a word, a number, a floor marker, a class, a weather, a tab of the playground, or a button out of those given (the places of the pages);
-    /// and every field an entry or a special case is missing. So a new thing without help is found. Heroes that are not in the game yet, and what only they give, are left out; so are the ways back and the book itself.</summary>
+    /// <summary>What of the rules no entry explains: a status, a reaction of the fight, a class, the weather that changes the fight; and every field an entry or a special case is missing.
+    /// Menus, the screen of the fight and poses have no entries: a player sees them anyway (owner, 28 December 2026). Heroes that are not in the game yet are left out.</summary>
     public static List<string> HelpGaps()
     {
         var known = new HashSet<string>(); foreach (var c in one.HelpBook) foreach (var card in c.cards) known.UnionWith(card.covers);
         var need = new List<string>();
-        foreach (var x in Enum.GetValues(typeof(Fighter.Mark))) if (x is not (Fighter.Mark.Song or Fighter.Mark.Blessing or Fighter.Mark.Wall)) need.Add("mark:" + x);
-        foreach (var x in Enum.GetValues(typeof(Fighter.Reaction))) if ((Fighter.Reaction)x != Fighter.Reaction.None) need.Add("reaction:" + x);
-        foreach (var f in typeof(Texts).GetFields()) if (f.IsLiteral && f.FieldType == typeof(string) && f.Name != "Letters") need.Add("word:" + f.Name);
-        foreach (var x in Enum.GetValues(typeof(Texts.Kind))) if ((Texts.Kind)x != Texts.Kind.Word) need.Add("number:" + x);
-        foreach (var x in Enum.GetValues(typeof(Areas.Kind))) need.Add("area:" + x);
+        foreach (var x in new[] { Fighter.Mark.Stun, Fighter.Mark.Burn, Fighter.Mark.Weaken, Fighter.Mark.Dome, Fighter.Mark.Barrier }) need.Add("mark:" + x);
+        foreach (var x in Enum.GetValues(typeof(Fighter.Reaction))) if ((Fighter.Reaction)x is not (Fighter.Reaction.None or Fighter.Reaction.Pull or Fighter.Reaction.Launch)) need.Add("reaction:" + x);
         foreach (var x in Enum.GetValues(typeof(Job))) if ((Job)x is not (Job.Mage or Job.Supporter)) need.Add("job:" + x);
-        foreach (var x in Weather.Names) need.Add("weather:" + x);
-        foreach (var x in Enum.GetValues(typeof(Playground.Group))) need.Add("play:" + x);
-        foreach (string place in one.places.Keys)
-        {
-            string name = place.Split(':')[0].TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
-            foreach (var job in Enum.GetNames(typeof(Job))) if (name.EndsWith(job)) name = name.Substring(0, name.Length - job.Length);
-            if (name.EndsWith("Update")) name = "Update";
-            if (!name.StartsWith("help") && name is not ("chapter" or "entry" or "part" or "term" or "back") && !need.Contains("place:" + name)) need.Add("place:" + name);
-        }
+        need.Add("weather:Thunder");
         need.RemoveAll(known.Contains); need.AddRange(HelpFields(one.HelpBook)); return need;
     }
 
@@ -192,7 +182,7 @@ public partial class Hud
         float x = 32, y = 146;
         foreach (string field in chapter.fields)
         {
-            var found = part.chips.Where(c => c.label == field).Concat(main.chips.Where(c => c.label == field)).FirstOrDefault(); string value = found.value ?? "Nothing special";
+            var found = part.chips.Where(c => c.label == field).Concat(main.chips.Where(c => c.label == field)).FirstOrDefault(); string value = found.value ?? Empty; if (value == Empty) continue;
             float label = Wide(field, 23), room = CardWide - 64 - label - 48; var chip = At(r, x, y, 10, 58); var back = Flat(At(chip, 0, 0, 10, 58), Paper).Round(10);
             var words = HelpLay(value, part.job, room, 28, true); float w = label + 12 + words.wide + 36;
             if (x > 32 && x + w > CardWide - 32) { x = 32; y += 68; chip.anchoredPosition = new Vector2(x, -y); }
@@ -203,13 +193,21 @@ public partial class Hud
 
         // the effect, one to a line
         foreach (var (text, job) in part.effect) { var p = HelpLay(text, job, CardWide - 68, 36, true); HelpDraw(r, p, 34, y); y += p.high + 4; }
-        y += 16; Flat(At(r, 34, y, CardWide - 68, 2), Hair); Flat(At(r, 34, y - 2, 44, 6), color); y += 16;
-        Word(At(r, 34, y, 500, 40), chapter.head, 27, color, thick: true, dark: false); y += 48;
-        foreach (var (text, job) in part.block.Count > 0 ? part.block : main.block) { var p = HelpLay(text, job, CardWide - 68, 31, false); HelpDraw(r, p, 34, y); y += p.high + 4; }
+        var block = (part.block.Count > 0 ? part.block : main.block).Where(b => b.text != Empty).ToList();
+        if (block.Count > 0)
+        {
+            y += 16; Flat(At(r, 34, y, CardWide - 68, 2), Hair); Flat(At(r, 34, y - 2, 44, 6), color); y += 16;
+            Word(At(r, 34, y, 500, 40), chapter.head, 27, color, thick: true, dark: false); y += 48;
+            foreach (var (text, job) in block) { var p = HelpLay(text, job, CardWide - 68, 31, false); HelpDraw(r, p, 34, y); y += p.high + 4; }
+        }
 
         // the tip stands at the lower edge
-        string tip = part.tip != "" ? part.tip : main.tip; var say = HelpLay(tip == "" ? "Nothing special" : tip, part.job, CardWide - 48 - 140, 29, false); float low = Mathf.Max(72, say.high + 24), at = high - 20 - low;
-        var box = At(r, 24, at, CardWide - 48, low); Flat(box, new Color(1, .945f, .902f)).Round(12); Word(At(box, 22, 0, 90, low), "Tip", 28, new Color(.70f, .33f, .04f), thick: true, dark: false); HelpDraw(box, say, 116, (low - say.high) / 2);
+        string tip = part.tip != "" ? part.tip : main.tip; float at = high - 20;
+        if (tip != "" && tip != Empty)
+        {
+            var say = HelpLay(tip, part.job, CardWide - 48 - 140, 29, false); float low = Mathf.Max(72, say.high + 24); at -= low;
+            var box = At(r, 24, at, CardWide - 48, low); Flat(box, new Color(1, .945f, .902f)).Round(12); Word(At(box, 22, 0, 90, low), "Tip", 28, new Color(.70f, .33f, .04f), thick: true, dark: false); HelpDraw(box, say, 116, (low - say.high) / 2);
+        }
         if (y > at - 4) helpSpill.Add($"{card.title} {part.title}: {y - at + 4:0} too high");
 
         if (card.parts.Count > 0) HelpSmall(on, card, HelpTop + high + 20);

@@ -1,175 +1,18 @@
 The help book. The pattern and the rules stand in Design/WORDS.md, "The help card"; the format at the top of HudHelp.cs.
 
-# first First fight
-& Where, When | How
-## The fight | play
-+ Where: on the battlefield
-+ When: every round
-= Your heroes move and attack on their own.
-= A giant comes every 5th round.
-= A fallen hero stays down until a skill can [revive:revive] them.
-= You lose when every hero is down.
-- Use your skills and ultimates.
-- Choose where each hero starts.
-! Watch the red markers on the floor.
-
-## Your buttons | spark
-+ Where: lower edge and top
-+ When: during a fight
-= Each square is a hero's skill or ultimate.
-= With AUTO on, heroes use their ultimates by themselves.
-= x1 and x2 set the speed of the game.
-- Tap a square, AUTO or the speed.
-- Hold a square or a sign to read it.
-! Turn AUTO off to save an ultimate.
-
-## Team positions | melee
-^ place:team place:teamback place:column place:card place:positions place:redo
-+ Where: pause menu
-+ When: from the next round
-= Choose the column each hero starts in.
-= Melee heroes start in column 1 or 2. Column 1 is in front.
-= Ranged and support heroes start in column 2 or 3.
-- Open it from the pause menu.
-- Restart the round to use the new places at once.
-! Nothing special
-
-# screen Fight screen
-& Where, Touch | Shows
-## Top line | eye
-+ Where: top edge
-+ Touch: Nothing special
-= Shows how the fight is going.
-- The large number is the round.
-- Enemies left in this round.
-- Best is the highest round you have reached.
-- The five dots count the rounds until the giant.
-! Nothing special
-
-## Top buttons | pause
-^ place:pause place:auto place:speed
-+ Where: top edge
-+ Touch: tap
-= Open the menu, turn on AUTO and set the speed.
-- Pause opens the menu and stops the fight.
-- With AUTO on, heroes use their ultimates by themselves.
-- x1 and x2 set the speed of the game.
-- An orange mark means a new version is out.
-! Nothing special
-
-## Hero cards | heroes
-^ place:face place:barrier
-+ Where: lower edge
-+ Touch: tap a face
-= One card for each hero.
-- The white edge marks the hero the camera follows.
-- Shows health, with [mana:mana] in blue.
-- The number turns red below 30% health.
-- DOWN means the hero has fallen.
-- A gold bar is a [barrier:barrier]. Hold it to read about it.
-! Tap a face to watch that hero.
-
-## Skill squares | dragon
-^ place:skill place:great
-+ Where: hero cards
-+ Touch: tap to use, hold to read
-= The skill and the ultimate of each hero.
-- A bright square is ready to use.
-- A grey square shows the [wait:waiting time] in seconds.
-- A square filling from below needs more [mana:mana].
-- A light running around it means it works by itself.
-! Hold a square to read it. Nothing gets used.
-
-## Health bars | health
-+ Where: over each head
-+ Touch: Nothing special
-= A thin bar shows the health.
-- Green bars are heroes, with their card number.
-- Red bars are enemies, with a class sign if they have one.
-- A plain enemy has no bar until it is hurt.
-- Gold plates show how strong a Fire Dome still is.
-- A pale strip is a [barrier:barrier] of light.
-! Nothing special
-### Marks on the bar
-~ Stun, burn and poison.
-= They show the damage that is still coming.
-- A white bar with a star shows how long a [stun:stun] lasts.
-- The orange part is health that [burn:burn] will take.
-- The purple part is health that [poison:poison] will take.
-
-## Signs | bless
-^ place:signs mark:Stun mark:Burn mark:Poison mark:Flame mark:Dome mark:Sanctuary mark:Light mark:Invulnerable mark:Weaken mark:Barrier
-+ Where: heads and hero cards
-+ Touch: hold on a card
-= Small signs show the effects on a fighter.
-- The line below a sign is the time left.
-- Gold signs make stronger. Blue signs protect.
-- Red, orange and violet signs do harm.
-- A sword pointing down is [weaken:weaken].
-- On burn, the number is the level and the five pieces are [stacks:stacks].
-! Hold the signs on a hero card to read them.
-
-## Numbers and words | power
-^ number:Plain number:Critical number:Burn number:Poison number:Holy number:Hurt number:Heal word:Stun word:Burn word:Poison word:Block word:Deflect word:Evaded word:Invulnerable word:Revive word:Interrupted
-+ Where: over heads
-+ Touch: Nothing special
-= Shows what each hit did.
-- White is damage to an enemy, and red is damage to a hero.
-- Large gold numbers are [crit:critical hits].
-- Orange is [burn:burn] damage, and purple is [poison:poison] damage.
-- Pale gold is light damage. Green is [heal:heal].
-- Words show Stun, Burn, Poison, Block, Deflect and Evade.
-- They also show Invulnerable, Revive and Interrupt.
-! You can switch numbers or words off in Settings.
-
-## Floor markers | range
-^ area:Attack area:Danger area:Help
-+ Where: on the floor
-+ Touch: Nothing special
-= Shows where a skill will hit, before it hits.
-- Orange is a skill of your heroes.
-- Red is danger, such as lightning.
-- Gold is help for your heroes.
-- The outer edge shows exactly how far it reaches.
-! Nothing special
-
-## Ultimate banner | storm
-+ Where: over the fight
-+ Touch: Nothing special
-= Appears when a hero uses an [ultimate:ultimate].
-- It shows the names of the ultimate and the hero.
-! Nothing special
-
-## Camera | reach
-+ Where: the whole fight
-+ Touch: drag, two fingers
-= The view follows one hero.
-- Drag an empty part to look around.
-- Pinch with two fingers to zoom in or out.
-- Tap a face, or wait for a new round, to follow again.
-- The zoom stays until you change it.
-! Nothing special
-
 # rounds Rounds
 & Starts, Ends | After it
 ## Round | again
-+ Starts: after the last round
-+ Ends: the last enemy falls
++ Starts: when the last round ends
++ Ends: when the last enemy falls
 = Round 1 has 6 enemies, and each round adds 2.
-= A round has at most 40 enemies, 8 at once.
+= A round has at most 40 enemies, and at most 8 at once.
 = Enemies get 12% stronger each round.
 = Every 5th round brings a giant.
+= A fallen hero stays down until a skill can [revive:revive] them.
+= If every hero falls, you start again from round 1.
 - Heroes still standing [heal:heal] 25% health.
 - They go back to their columns.
-! Nothing special
-
-## Defeat | skull
-^ place:again
-+ Starts: every hero is down
-+ Ends: Fight again
-= The fight is lost.
-= It shows the round you reached and your best.
-- Fight again starts over from round 1.
 ! Nothing special
 
 # classes Classes
@@ -177,23 +20,25 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 ## Warrior | warrior
 ^ job:Warrior
 + Range: melee
-+ Hits first: attackers of allies
++ Hits first: attackers of the back line
 + Moves: runs, dashes
 = Fights up close and protects the others.
-= After that, the nearest enemy.
+= With nobody on the back line, goes for the nearest enemy.
 = Assassins within [n:@guards m] count as [n:@nearer m] closer.
-- Has [block:block] by default, see Defense.
-! Keep a warrior near your support.
+- Starts in column 1 or 2.
+- Can [block:block] and [evade:evade], see Defense.
+! Keep a warrior near your healer.
 
-## Support | support
+## Healer | support
 ^ job:Healer
 + Range: long
 + Hits first: the nearest
 + Moves: walks
-= Fights from afar and keeps the team alive.
-= In close combat, blows do only 33% damage.
-- Can [heal:heal], protect, [cleanse:cleanse] and [revive:revive].
-! Get an enemy off your support quickly.
+= Keeps the team alive from afar.
+= Up close, blows do only 33% damage.
+- Starts in column 2 or 3.
+- Can [heal:heal] the team.
+! Get an enemy off your healer quickly.
 
 ## Assassin | assassin
 ^ job:Assassin
@@ -201,10 +46,11 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Hits first: support, ranged, then melee
 + Moves: runs, dashes
 = Goes for your ranged and support heroes.
-= Among those, the one with the least health.
+= Among those, the one with the least health comes first.
 = Attacks knights only when nobody else is left.
 = Appears from round 3.
-- It is [safe:invulnerable] while it dashes.
+- [safe:Invulnerable] while it dashes.
+- Can [evade:evade], see Defense.
 ! Keep a warrior close to stop its dash.
 
 ## Thrower | ranger
@@ -224,9 +70,8 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Moves: runs
 = Stands in front and is harder to bring down.
 = Appears from round 3.
-= Shoot it while nobody else is fighting it.
-- Has [block:block] by default, see Defense.
-! Send a warrior at it to keep your support safe.
+- Can [block:block], see Defense.
+! Send a warrior at it to keep your healer safe.
 
 ## Giant | skull
 + Range: melee
@@ -235,7 +80,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = Has 6 times the health and comes every 5th round.
 = Its heavy blows [down:knock down].
 = Takes [n:-@foedefense%] from every hit, like knights.
-- It cannot be knocked down and never uses [block:block].
+- Nothing can knock it down, and it never uses [block:block].
 - A [stun:stun] still works on it.
 ! Save your ultimates for it.
 
@@ -249,34 +94,28 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 ### Warrior | Warrior
 ~ [n:@health] health.
 = [n:@health] health.
-### Support | Healer
+### Healer | Healer
 ~ [n:@health] health.
 = [n:@health] health.
 
 ## Attack | power
 + Used for: basic attacks
-= How much damage basic attacks do.
+= The damage of basic attacks.
 - [more:More damage] raises it.
 - [weaken:Weaken] lowers it.
 ! Nothing special
 ### Warrior | Warrior
-~ [n:@blowleast] to [n:@blowmost] per blow.
-= Each blow does [n:@blowleast] to [n:@blowmost] damage.
-### Support | Healer
-~ [n:@shot] per shot.
-= Each shot does [n:@shot] damage.
+~ Medium.
+= Warriors have medium attack.
+### Healer | Healer
+~ Low.
+= Healers have low attack.
 
 ## Attack speed | fangs
 + Used for: attacks each second
-= How fast attacks follow each other.
+= How often a fighter can attack.
 - [speed:Attack speed] effects change it.
 ! Nothing special
-### Warrior | Warrior
-~ [n:@persec] attacks per second.
-= [n:@persec] attacks per second.
-### Support | Healer
-~ [n:@persec] attacks per second.
-= [n:@persec] attacks per second.
 
 ## Defense | guard
 + Used for: every hit taken
@@ -287,34 +126,23 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 ### Warrior | Warrior
 ~ [n:@guard%] of a hit.
 = Stops [n:@guard%] of every hit.
-### Support | Healer
-~ Stops nothing.
-= Does not make hits any weaker.
+### Healer | Healer
+~ No defense.
+= Every hit does its full damage.
 
 ## Critical hit | hunt
 + Used for: more damage
-= A hit that does more damage.
+= A hit that does extra damage.
+= Usually a [n:@often%] chance to do [n:@times] times the damage.
 = [burn:Burn] and [poison:poison] are never critical.
 - A hit on a [point:weak point] is always critical.
 ! Nothing special
-### Warrior | Warrior
-~ [n:@often%] chance.
-= [n:@often%] chance to do [n:@times] times the damage.
-### Support | Healer
-~ [n:@often%] chance.
-= [n:@often%] chance to do [n:@times] times the damage.
 
 ## Mana | spark
 + Used for: the [ultimate:ultimate]
 = Fills over time and with every hit.
 - Nothing special
 ! Nothing special
-### Warrior | Warrior
-~ Full after [n:@charge s].
-= With no hits at all, it fills in [n:@charge s].
-### Support | Healer
-~ Full after [n:@charge s].
-= With no hits at all, it fills in [n:@charge s].
 
 # actions Actions
 & Use, Wait | Stopped by
@@ -323,18 +151,18 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Wait: none
 = The hero keeps using it.
 = Each hit fills [mana:mana].
-= Melee heroes strike. Ranged heroes shoot.
+= Melee heroes strike and ranged heroes shoot.
 - [stun:Stun], [down:knockdown], [mini:mini stun].
 ! Nothing special
 
 ## Skill | dragon
 + Use: tap the square
 + Wait: by skill
-= Each hero has a skill of their own.
+= Each hero has one skill.
 = A round square starts by itself.
 - [stun:Stun].
 - The hero is down.
-! Hold a square to read it. Nothing gets used.
+! Hold its square to read it without using it.
 
 ## Ultimate | storm
 + Use: tap the square, or AUTO
@@ -354,23 +182,24 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = Take no damage from one hit.
 = A [barrier:barrier] stops hits from every side.
 - The hit comes from behind.
-- The fighter is under [stun:stun].
+- The fighter has a [stun:stun] on them.
 ! Nothing special
 ### Warrior | Warrior
-~ [n:@block%] chance, [n:@angle] degrees.
+~ [n:@classblock%] chance, [n:@angle] degrees.
 + Who: Warrior
-+ Chance: [n:@block%]
++ Chance: [n:@classblock%]
 + Side: front, [n:@angle] degrees
 = Take no damage from one hit.
+= Some skills add to the chance.
 ### Enemy warrior | Warrior
-~ Only light blows.
+~ Light blows only.
 + Who: enemy warriors
 + Chance: [n:@classblock%]
 + Side: front, [n:@angle] degrees
 = Take no damage from one light blow.
 = Enemies without a class sign do the same.
 ### Enemy knight | Knight
-~ Only light blows.
+~ Light blows only.
 + Who: enemy knight
 + Chance: [n:@block%]
 + Side: front, [n:@angle] degrees
@@ -381,27 +210,28 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Chance: by class
 + Side: any
 = Take no damage from one hit.
-- The fighter is under [stun:stun].
+- The fighter has a [stun:stun] on them.
 ! Nothing special
 ### Warrior | Warrior
-~ [n:@evade%] chance.
+~ [n:@classevade%] chance.
 + Who: Warrior
-+ Chance: [n:@evade%]
++ Chance: [n:@classevade%]
 = Take no damage from one hit.
 = Sometimes the hero ends up behind the attacker.
+= Some skills add to the chance.
 ### Assassin | Assassin
-~ [n:@evade%] chance.
+~ [n:@classevade%] chance.
 + Who: Assassin
-+ Chance: [n:@evade%]
++ Chance: [n:@classevade%]
 = Take no damage from one hit.
 
 ## Counter | fist
-+ Who: Warrior
++ Who: by skill
 + Chance: Nothing special
 + Side: Nothing special
 = A quick strike back at an enemy.
 = It happens by itself.
-= After a hit lands, it waits [n:@counterrest s].
+= After a counter hits, the next one waits [n:@counterrest s].
 - The one who threw a shot is too far away.
 ! Nothing special
 ### Strike all in front | Warrior
@@ -417,11 +247,11 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Side: same as blows
 = Stars thrown from afar can be stopped.
 = [block:Block], [evade:evade] or [deflect:deflect] them.
-- The fighter is under [stun:stun].
+- The fighter has a [stun:stun] on them.
 ! Nothing special
 
 ## Deflect | again
-+ Who: Warrior in a dome
++ Who: a hero in a dome
 + Chance: always
 + Side: any
 = Send a shot back to the thrower.
@@ -434,10 +264,10 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Who: by skill
 + Chance: always
 + Side: any
-= Cannot be affected by the named effect.
+= The named effect cannot touch the fighter.
 = You still take damage.
 = The skill text says which effects.
-- The effect is not named.
+- Any effect that is not named.
 ! Nothing special
 
 ## Invulnerable | wall
@@ -453,20 +283,20 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 # movement Movement
 & Who, Starts, Speed | Stopped by
 ## Walk | step
-+ Who: Support
++ Who: support heroes
 + Starts: by itself
 + Speed: [n:@walkfast m/s]
 = Walks slowly to a target and never runs.
-= In combat: [n:@walkmed m/s].
+= Slower in combat: [n:@walkmed m/s].
 - [stun:Stun], [down:knockdown].
 ! Nothing special
 
 ## Run | speed
-+ Who: all but Support
++ Who: all but support heroes
 + Starts: by itself
 + Speed: by class
 = Run to the target.
-= Slower while in combat.
+= Slower in combat.
 - [stun:Stun], [down:knockdown].
 ! Nothing special
 ### Warrior | Warrior
@@ -489,8 +319,8 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = Rush to the target.
 = Only used out of combat.
 = The target must be over [n:@binds m] away.
-- A warrior's dash into an assassin's: [mini:mini stun], [push:push back].
-! Keep a warrior near your support.
+- A warrior's dash stops an assassin's, with a [mini:mini stun] and [push:push back].
+! Keep a warrior near your healer.
 ### Warrior | Warrior
 ~ Up to [n:@seeks m]. Stops an assassin's dash.
 + Who: Warrior
@@ -504,17 +334,10 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = On arrival, [mini:mini stun], then move behind the target.
 = A hit within [n:@sure s] of arriving is [crit:critical].
 
-## Teleport | vanish
-+ Who: Nothing special
-+ Starts: Nothing special
-+ Speed: Nothing special
-= Not in the game yet.
-- Nothing special
-! Nothing special
-
 # status Status
 & Lasts, Again after, From | Removed by
 ## Stun | light
+^ mark:Stun
 + Lasts: [n:@held s]
 + Again after: [n:@breath s]
 + From: skills, lightning
@@ -523,29 +346,23 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = Some ultimates stun again at once.
 - [cleanse:Cleanse].
 - Being [immune:immune] or [safe:invulnerable].
-! Cleanse a stunned ally first.
+! Cleanse an ally under [stun:stun] first.
 
 ## Burn | burn
+^ mark:Burn
 + Lasts: [n:@burnlasts s]
 + Again after: at once
 + From: skills
 = 1 level: [n:@flame damage/sec] for [n:@burnlasts s].
 = Every [n:@burnstep] [stacks:stacks] become 1 level.
 = A new burn restarts the time of the stacks, not of the levels.
+= On the burn sign, the number is the level and the five pieces are [stacks:stacks].
 = [less:Less damage taken] does not lower it.
 - [cleanse:Cleanse].
 ! Keep attacking one enemy to build up levels.
 
-## Poison | skull
-+ Lasts: Nothing special
-+ Again after: Nothing special
-+ From: Nothing special
-= Take damage every second.
-= Not in fights yet.
-- [cleanse:Cleanse].
-! Nothing special
-
 ## Weaken | power
+^ mark:Weaken
 + Lasts: [n:@weakentime s]
 + Again after: at once
 + From: skills
@@ -558,12 +375,13 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Lasts: at once
 + Again after: Nothing special
 + From: skills
-= Remove [burn:burn], [poison:poison], [stun:stun], [weaken:weaken].
-= A stunned hero on the ground gets back up.
+= Remove [burn:burn], [poison:poison], [stun:stun] and [weaken:weaken].
+= A hero lying under a [stun:stun] gets back up.
 - Nothing special
-! Save a cleanse to free a stunned hero.
+! Save a cleanse for a hero under [stun:stun].
 
 ## Shields | dome
+^ mark:Dome mark:Barrier
 + Lasts: by skill
 + Again after: Nothing special
 + From: skills
@@ -612,16 +430,6 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 - Giants stay standing.
 ! Being immune keeps heroes on their feet.
 
-## Drag and launch | again
-^ reaction:Pull reaction:Launch
-+ From: the playground only
-+ How far: Nothing special
-= Drag moves a fighter to one point.
-= Launch throws a fighter into the air.
-= Not in fights yet.
-- [immune:Immune] to [cc:crowd control].
-! Nothing special
-
 ## Two immunities | lock
 + From: skills
 + How far: Nothing special
@@ -630,21 +438,32 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 - [safe:Invulnerable] stops both, and all damage.
 ! Nothing special
 
+## Lightning | light
+^ weather:Thunder
++ From: thunder weather
++ How far: within [n:@bolt m]
+= A red circle near your watched hero warns first.
+= Hits everyone inside it, heroes and enemies.
+= Takes 28% of full health, with [down:knockdown] and [stun:stun].
+- A dome takes the hit instead.
+- Anyone [immune:immune] to knockdown stays standing.
+! Step out of the red circle with a dash.
+
 # states States
 & Starts, Ends | Changes
 ## In combat | melee
-+ Starts: a lock or a near enemy
-+ Ends: no lock, no enemy near
++ Starts: an enemy nearby, or a lock
++ Ends: no lock and no enemy near
 = While fighting, movement is slower.
 = Melee fighters count as fighting while locked.
-= Ranged and support: an enemy in range, or a lock.
+= Ranged and support heroes fight while an enemy is in range.
 - Out of combat, everyone moves faster.
 ! Nothing special
 
 ## Threat | supporter
 + Starts: Nothing special
 + Ends: Nothing special
-= Fighters with higher threat get targeted first.
+= The higher the threat, the sooner a fighter is chosen as a target.
 = In a lock, the highest threat is the target.
 = Between equal choices, higher threat goes first.
 - It can rise by up to [n:@mostraised] for a while.
@@ -657,7 +476,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = Warrior| Warrior [n:@threat]
 = Assassin| Assassin [n:@threat]
 = Ranger| Thrower [n:@threat]
-= Healer| Support [n:@threat]
+= Healer| Healer [n:@threat]
 - Nothing special
 
 ## Search range | mage
@@ -665,12 +484,12 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Ends: in combat
 = Targets are chosen within this distance.
 = With nobody inside, the nearest enemy is chosen.
-- Ranged and support keep a target that is inside it.
+- Ranged and support heroes keep a target that is inside it.
 ! Nothing special
 ### By class
 ~ Assassin: no limit.
 = Warrior| Warrior [n:@search m]
-= Healer| Support [n:@search m]
+= Healer| Healer [n:@search m]
 = Knight| Enemy knight [n:@search m]
 = Assassin| Assassin: no limit
 = Ranger| Thrower [n:@search m]
@@ -697,7 +516,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Starts: an enemy locks on
 + Ends: Nothing special
 = An enemy is holding you at close range.
-= The highest threat in the lock gets targeted.
+= The attacker with the highest threat becomes your target.
 = Ranged fighters can only strike weakly by hand.
 - Nothing special
 ! Nothing special
@@ -708,113 +527,4 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = The warrior and the assassin fight only each other.
 = The assassin gets a [mini:mini stun] and [push:push back].
 - Nothing special
-! Nothing special
-
-# poses Poses
-& When | Seen
-## Victory | heroes
-+ When: last enemy of a round falls
-= Heroes cheer.
-- Enemies cheer over a fallen hero.
-! Nothing special
-
-## Down | hammer
-+ When: after a [down:knockdown]
-= Lies on the ground, then gets up.
-= Can still be hit.
-- First lying down, then getting up.
-! Nothing special
-
-## Fallen | skull
-+ When: no health left
-= Cannot be hit.
-= Only [revive:revive] brings them back.
-- Stays on the ground.
-! Nothing special
-
-## Resting | aura
-+ When: no enemy near
-= Stands relaxed.
-- Nothing special
-! Nothing special
-
-# menus Menus
-& Where | You can
-## Pause menu | pause
-^ place:resume place:restart
-+ Where: the pause button
-= The fight pauses while it is open.
-- Resume continues the fight.
-- Start again begins a new fight from round 1.
-- See your round and your best.
-! Nothing special
-
-## Settings | auto
-^ place:settings place:settingsarea place:setback place:setbackarea place:fps place:numbers place:words place:shake place:keepon
-+ Where: pause menu
-= Set the frame rate, the screen and what the fight shows.
-- A higher frame rate is smoother but uses more battery.
-- Every phone has 30 and 60. Some also have 90 and 120.
-- Damage numbers shows the numbers over heads.
-- Status words shows the words over heads.
-- Screen shake shakes the screen on heavy hits.
-- Keep screen on stops the screen from going dark.
-! Nothing special
-
-## Weather | light
-^ place:weather weather:Evening weather:Rain weather:Thunder weather:Snow weather:Night
-+ Where: pause menu
-= Choose evening, rain, thunder, snow or night.
-= Only thunder changes the fight.
-- Tap one to switch.
-! Nothing special
-### Thunder
-~ Lightning strikes.
-= A red circle near your watched hero warns first.
-= It hits everyone within [n:@bolt m], heroes and enemies.
-= It takes 28% of full health, with [down:knockdown] and [stun:stun].
-- A dome takes the hit instead.
-- Anyone [immune:immune] to knockdown stays standing.
-
-## Heroes | warrior
-^ place:heroes place:hero place:class place:to place:herotab place:herotabarea
-+ Where: pause menu
-= See every hero with all their numbers and skills.
-- Tap a card for one hero.
-- Hold a coloured word to read it.
-- Swipe the large card to see another hero.
-! Nothing special
-
-## Playground | fist
-^ place:playground place:playback place:playpanel place:playbody place:playbackarea place:play place:act place:tab place:playslow place:playalone place:playreset play:Skills play:Actions play:Defense play:Movement play:Poses play:Dummies
-+ Where: pause menu
-= Try a hero against dummies.
-= Nothing there counts for your record.
-- Choose the hero and the dummies at the top.
-- Tap a skill, then play it once or over and over.
-- Swipe the list up or down.
-! Nothing special
-### Tabs
-~ Actions, Defense, Movement, Poses.
-= Actions has basic attacks and casts.
-= Defense has [block:block], [evade:evade] and counters.
-= Movement has walk, run and dash.
-= Poses has hits, reactions and states.
-### Dummies
-~ How many, and what they do.
-= Use 1, 3 or 8 dummies.
-= They can stand still or fight back.
-### Buttons below
-~ Speed, By herself, Reset.
-= Speed can be 1x, 1/2 or 1/4.
-= By herself lets the hero fight without your taps.
-= Reset starts over.
-
-## What's new and updates | rebirth
-^ place:whatsnew place:pauseNews place:ticket place:newsupdate place:newsback place:gotit place:Update
-+ Where: pause menu, the version
-= Shows what changed in each version.
-- Check for updates looks for a new version now.
-- Tap Update, then Install, to get the new version.
-- With no connection, check your internet and try again.
 ! Nothing special
