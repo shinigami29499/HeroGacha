@@ -45,8 +45,9 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | done | Interface | `6ce20c9`: `touch "buttons and menus"` 113 ok, 0 `WRONG`; logs `Logs\live-e66a22c` | passed 01:46, waits for the team's READY |
 | done | Fight | `ee10b0f` | passed, shipped in 1.4 |
 | done | Interface | `37e294d`: **failed** (help check cannot reach entries below the fold; `playground: back in round 9 of 10`), not joined; books again after the fix | yes |
-| now | Fight | `ed83a10` (1.4 merged in): `film Dome breaks,Attack 1,Attack 2,Throw,Burning 0,Burning 1,Burning 6`, then `touch hits,lin,dome,watch`, about 8 minutes | no |
-| next | Interface | `2e145cd`: `touch "buttons and menus,playground"` (both faults of `37e294d` were in the check) | no |
+| done | Fight | `ed83a10` turn: no exception, films right, no READY (four `aims:` / `locks:` `WRONG` lines, being mended) | yes |
+| now | Interface | `2e145cd`: `touch "buttons and menus,playground"` | no |
+| next | Fight | `claude/fight-lead` with the target rules mended and Lin's boxing poses (commit to come): `build`, films about 4 minutes, run about 7 | no |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
 
