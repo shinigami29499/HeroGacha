@@ -478,13 +478,13 @@ public class Fx : MonoBehaviour
         for (int i = 0; i < 5; i++) { float a = i * 1.257f + t * 9; var rim = u * Mathf.Cos(a) + w * Mathf.Sin(a); for (int k = 0; k < 9; k++) { float s = k / 8f; P(k, at + way * (size * .55f) + rim * (size * .55f * Mathf.Sin(Mathf.Min(1, s * 2.5f) * 1.57f) * (1 - s * .7f)) - way * (size * 5.2f * s)); } Blaze.Strip(9, size * .52f, 0, 1, 1, own + i * 5); }
     }
 
-    /// <summary>Fire winds up around somebody who is healed or made stronger.</summary>
-    public static void Bless(Transform who, float seconds, float strength = 1) { if (one) one.StartCoroutine(one.Wind(who, seconds, strength)); }
+    /// <summary>Fire winds up around somebody who is healed or made stronger. water: the grey blue of Lielle instead of fire.</summary>
+    public static void Bless(Transform who, float seconds, float strength = 1, bool water = false) { if (one) one.StartCoroutine(one.Wind(who, seconds, strength, water ? Cool.Water : default)); }
 
-    IEnumerator Wind(Transform who, float seconds, float strength)
+    IEnumerator Wind(Transform who, float seconds, float strength, Cool cold)
     {
-        float own = Random.Range(0, 50f); Ring(Fighter.Spot_(who) + Vector3.up * .05f, .15f, .75f, .4f, .05f);
-        for (float t = 0; t < seconds && who; t += Time.deltaTime) { float a = t / seconds; var foot = Fighter.Spot_(who); for (int i = 0; i < 3; i++) Blaze.Spiral(foot, 1.5f, .52f, .36f, .06f, i * 2.094f + t * 7, .9f, .065f * strength, 1, .9f, own + i * 5, Mathf.InverseLerp(.65f, 1, a), false, Mathf.Max(0, a * 1.5f - .6f), Mathf.Min(1, a * 2.4f)); yield return null; }
+        float own = Random.Range(0, 50f); if (!cold) Ring(Fighter.Spot_(who) + Vector3.up * .05f, .15f, .75f, .4f, .05f);
+        for (float t = 0; t < seconds && who; t += Time.deltaTime) { float a = t / seconds; var foot = Fighter.Spot_(who); for (int i = 0; i < 3; i++) Blaze.Spiral(foot, 1.5f, .52f, .36f, .06f, i * 2.094f + t * 7, .9f, .065f * strength, 1, .9f, own + i * 5, Mathf.InverseLerp(.65f, 1, a), cold, Mathf.Max(0, a * 1.5f - .6f), Mathf.Min(1, a * 2.4f)); yield return null; }
     }
 
     /// <summary>Turns local x to a direction and local z away from us, seen by a fighter from its side.</summary>
