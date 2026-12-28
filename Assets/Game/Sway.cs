@@ -228,7 +228,7 @@ public partial class Sway : MonoBehaviour
         static float3 Unit(float3 v) { float m = math.length(v); return m > 1e-5f ? v / m : float3.zero; }
         static float3 Clamped(float3 v, float most) { float m = math.lengthsq(v); return m > most * most ? v / math.sqrt(m) * most : v; }
         /// <summary>want, turned towards the way to (length 1) by at most so many radians; its length stays. Like the engine's, it leaves want as it is when the two are nearly the same way,
-        /// under about 4.5 thousandths of a radian: turning there after all added up along a strand, to 13.5 mm.</summary>
+        /// under about 4.5 thousandths of a radian, and takes the side to turn to from want alone when they are nearly opposite: another side there put a strand up to 13.6 mm off.</summary>
         internal static float3 Towards(float3 want, float3 to, float most)
         {
             float length = math.length(want); if (length <= 1e-5f || math.lengthsq(to) <= 1e-10f) return want;

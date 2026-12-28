@@ -4,8 +4,8 @@
 - **Held by:** Orca worker `Orca · HG fight · perf`, under the fight lead `orca_session_id:005b64a7-58ac-478e-b687-ccf2f0b8c7e3`, since 28 December 2026
 - **Status:** hair proof failed (13.6 mm in 3 pieces); the check the lead asked for is in `4c8d6e6`, hash sent, the lead runs it, since 28 December 2026
 - **Plan:** 1-4 [x] memory, hair and its Burst job, property blocks, weather clock  [x] grouped outlines and shadows: measured, taken out  [ ] the hair's proof  [x] flames: not taken  [x] poses: left, the lead agrees
-- **Result:** nothing of the second package shipped. Compiles, comments silent; simulator 12.00 and 10.63 (it holds neither the hair nor the materials)
-- **Next step:** read the `sway` lines of `perf fight sway` on `4c8d6e6` (see "Hair job" below for what decides)
+- **Result:** hair job proven in Unity on `c6deefc` (28 December, 13:17; the lead mended the turn between nearly opposite ways in `c9ce3de`): furthest .89 mm, none over 1 mm; hair .97 to .48 ms. The rest of the second package is dropped (graphics time went up)
+- **Next step:** none, the job is done; the release lead ships the hair job
 - Brief: `D:/AnimeArt/HeroGacha/work/briefs/fight-perf.md`. The motion files are open since the lead's handoff of 28 December (motion work out, `a020c31`).
 
 ## Steps
