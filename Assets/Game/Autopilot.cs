@@ -588,7 +588,7 @@ public class Autopilot : MonoBehaviour
         // Stunned means unable to act: skill 2 is ready, a blow and a star come, and it does not save the hero. Right after the stun it does.
         foreach (var h in Hero.Team.ToArray())
         {
-            if (h.Kit.second is not (Kit.Second.Dome or Kit.Second.Slip)) continue; string said = "not tried"; Foe Near_() { foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) return x; return null; }
+            if (h.Kit.second is not Kit.Second.Dome) continue; string said = "not tried"; Foe Near_() { foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) return x; return null; }
             void Blow(Foe by) => h.Hurt(by, new Fighter.Strike { damage = .1f, force = .01f, push = 0 }, h.transform.position + Vector3.up * .8f);
             for (float from = Time.time; said == "not tried" && Time.time - from < 25;)
             {

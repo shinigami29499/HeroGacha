@@ -27,6 +27,9 @@ public static class Glossary
         E("cc", "Crowd control", "star", Stun, "Any of these: [push:push back], [down:knockdown], [pull:drag], launch, [stun:stun] and [mini:mini stun]."),
         E("burn", "Burn", "burn", Burn, "Take damage every second for each burn level. Every [n:@burnstep] [stacks:stacks] turn into 1 level. A new burn restarts the time of the stacks, not of the levels. Each hero's burn counts separately."),
         E("poison", "Poison", "skull", Poison, "Take damage every second."),
+        E("bleed", "Bleed", "fangs", Texts.Wound, "Take damage every second for each stack. A new stack restarts the time of all stacks."),          // these three are drafts for the UI writer
+        E("silence", "Silence", "lock", Event, "Unable to use skills or the ultimate."),
+        E("rend", "Defense break", "wall", Event, "Have less defense."),
         E("weaken", "Weaken", "power", Event, "Deal less damage."),
         E("cleanse", "Cleanse", "bless", Heal, "Remove [burn:burn], [stun:stun] and [weaken:weaken]."),
         // what keeps damage away
@@ -123,7 +126,11 @@ public static class Glossary
             "lookstays" => CamDrag.Stays, "stackslast" => Hero.StacksLast, "walkmed" => Pace.WalkMedium, "walkfast" => Pace.WalkFast, "runlow" => Pace.RunLow, "runmed" => Pace.RunMedium, "runfast" => Pace.RunFast, "dash" => Pace.Dash, "lindefense" => Stopped(Kit.Of(Job.Warrior).defense), "foedefense" => Stopped(Stats.MedDefense), "knee" => Mathf.Round(Blow("Flying") * Kit.Of(Job.Warrior).might),
             // the drafts
             "knightheal" => Rule("KnightHeal"), "walltime" => Rule("WallTime"), "wallguard" => (1 - Rule("WallSoak")) * 100, "wallslam" => Mathf.Round(Blow("Quake") * k.might * Rule("WallPart")), "wallarea" => Rule("SlamWide"),
-            "strikes" => Rule("Strikes"), "ballwide" => Rule("BallWide"), "ballstacks" => Rule("BallStacks"), "rainballs" => Rule("RainBalls"), "rainwide" => Rule("RainWide"), "rainstacks" => Rule("RainStacks"),
+            // the assassin
+            "dodgeplus" => Hero.DodgePlus * 100, "fleethaste" => (Hero.FleetHaste - 1) * 100, "fleetpace" => (Hero.FleetPace - 1) * 100, "fleettime" => Hero.FleetTime, "bleedevery" => Hero.BleedEvery, "bleedhit" => Hero.BleedHit, "bleeduses" => Hero.BleedUses, "edgeoften" => Hero.EdgeOften * 100, "edgegain" => Hero.EdgeGain * 100,
+            "stab" => Mathf.Round(Blow("Stab") * k.might * k.times), "execute" => Mathf.Round(Blow("Execute") * k.might), "executecrit" => Mathf.Round(Blow("Execute") * k.might * k.times), "piercebleed" => Hero.PierceBleed, "fallbleed" => Hero.FallBleed, "piercefar" => Hero.PierceFar,
+            "bleedhurts" => Fighter.BleedHurts, "bleedlasts" => Fighter.BleedLasts, "bleedmost" => Fighter.BleedMost, "silencelasts" => Fighter.SilenceLasts, "breaklasts" => Fighter.BreakLasts, "breakcut" => (1 - Fighter.BreakLeaves) * 100,
+            "ballwide" => Rule("BallWide"), "ballstacks" => Rule("BallStacks"), "rainballs" => Rule("RainBalls"), "rainwide" => Rule("RainWide"), "rainstacks" => Rule("RainStacks"),
             "sharp" => Rule("Sharp"), "sharptimes" => Rule("SharpTimes"), "fans" => Rule("Fans"), "fan" => Rule("Fan"),
             "songtime" => Rule("SongTime"), "songhaste" => (Rule("SongHaste") - 1) * 100, "inner" => (Rule("InnerFire") - 1) * 100, "blesstime" => Rule("BlessTime"), "blesshaste" => (Rule("BlessHaste") - 1) * 100, "blessmight" => (Rule("BlessMight") - 1) * 100,
             _ => float.NaN,

@@ -49,13 +49,13 @@ public readonly struct Stats
 public class Skill { public string name, tag, text, icon; public int art; public bool auto, afar; }
 
 /// <summary>Everything that makes a class. The owner's rule: every hero shows one skill with a short waiting time and one ultimate that costs mana, and has two passives; the plain attack does not count as a skill. Besides that every class has a passive of its own that fits how it fights (Own; Last Ember for the warrior, Gentle Flame for the healer). The page of the hero tells it.
-/// The warrior (Lin) and the healer (Celeste, Design/celeste/CELESTE.md) are designed. The other five are drafts that are not in the game: wait for the owner's design.</summary>
+/// The warrior (Lin), the healer (Celeste, Design/celeste/CELESTE.md) and the assassin (Lielle, Design/LIELLE.md; not offered to the player before she has her own body and her texts) are designed. The other four are drafts that are not in the game: wait for the owner's design.</summary>
 public class Kit
 {
     /// <summary>Critical blows of heroes and usual enemies: how often, and how many times the damage. A class may have its own: often, times.</summary>
     public const float Often = .15f, Times = 2;          // owner, 28 December 2026: "Critchance base set to 15% critdame base set to +100% currnet damage"
     public float often = Often, times = Times, flame = 2;          // flame: health a second that one level of her burn takes, before anything makes her stronger
-    public enum Second { Dome, Slip, Leap, Sanctuary, Song }
+    public enum Second { Dome, Pierce, Leap, Sanctuary, Song }
     public Job job; public Role role; public string about;
     public float might = 1, pace = 5.6f, interval = .85f, rest = 9, charge = 20, impact, mend;       // might: strength of the class's own skills, not of its plain attack; charge: seconds until the ultimate is full; impact: so hard a plain shot counts against a defence, this many / 9 usual blows; mend: part of the full health that comes back every second, before the healing of the class
     // The base stats of the class, out of its row (Stats).
@@ -66,7 +66,7 @@ public class Kit
     /// <summary>The front angle of the block of this class. A passive that widens it adds here; none does today.</summary>
     public float angle => Stat.angle;
     /// <summary>Chance to evade and to block a hit: what every hero of the class has, and for the warrior Ember Step on top (owner: "lin add more on top").</summary>
-    public float evade => Stat.dodge + (job == Job.Warrior ? StepEvade : 0); public float block => Stat.block + (job == Job.Warrior ? StepBlock : 0);
+    public float evade => Stat.dodge + (job == Job.Warrior ? StepEvade : job == Job.Assassin ? Hero.DodgePlus : 0); public float block => Stat.block + (job == Job.Warrior ? StepBlock : 0);
     public const float StepEvade = .30f, StepBlock = .05f;
     public float reach => Stat.Range;
     /// <summary>The plain attack, so that damage a second follows the attack of the class whatever its pace: what the blows of the chain are multiplied with, and the damage of one shot.</summary>
@@ -103,11 +103,13 @@ public class Kit
             S("Fire Dome", "Skill", "dome", "[on:Before hit:] dome for up to [n:@dometime s]. [block:Block] all hits, [deflect:deflect] shots.\n[push:Push back] enemies inside.\n[immune:Immune] to [push:push back], [down:knockdown], [stun:stun].\n[stun:Stun] melee attackers for [n:@domestun s]."),
             S("Challenge", "Passive", "taunt", "Enemies prefer to attack the knight.\n[n:-@guard%] [less:damage taken]."),
             S("Dragon Wall", "Ultimate", "wall", "[n:@wallslam damage] to enemies [area m=@wallarea:around the impact]. [stun:Stun] for [n:@slamstun s].\n[on:All heroes:] [n:-@wallguard%] [less:damage taken] for [n:@walltime s].") } },
-        new() { job = Job.Assassin, role = Role.Melee, about = "Hunts the weakest enemy in the back.", might = 1.05f, pace = 6.6f, interval = .62f, rest = 8, charge = 18, often = .25f, times = 2, second = Second.Slip, skills = new[] {
-            S("Twin Fangs", "Attack", "fangs", "Very fast attacks. Back row first.\n[n:@often%] chance of a [crit:critical hit]: [n:@times] times the damage."),
-            S("Vanish", "Skill", "vanish", "[on:Before hit:] [evade:evade] it."),
-            S("Ember Step", "Passive", "step", "[n:@evade%] [evade:evade] chance.\n[on:After evade:] [counter:counter] for [n:@fist damage] to all enemies in the way. [stun:Stun] the attacker for [n:@fiststun s]."),
-            S("Burning Hunt", "Ultimate", "hunt", "Jump from enemy to enemy.\n[n:@strikes] strikes.") } },
+        new() { job = Job.Assassin, role = Role.Melee, about = "Hunts the weakest enemy in the back.", hero = "Lielle", might = 1, pace = 6.6f, interval = .62f, rest = 6, charge = 15, often = Often + Hero.EdgeOften, times = Times, second = Second.Pierce, skills = new[] {
+            // Working names and drafts: names from the Story lead, texts from the UI writer.
+            S("Evade passive", "Passive", "step", "[n:+@dodgeplus%] [evade:evade] chance.\n[on:After an evade:] [n:+@fleethaste%] [speed:attack speed] and movement speed for [n:@fleettime s].\n[on:Every @bleedevery basic hits:] add [n:@bleedhit] [bleed:bleed stack]."),
+            S("Pierce", "Skill", "vanish", "Dash behind the target. No hit can land on the way.\n[on:On hit:] [n:@stab damage] to a [point:weak point], [silence:silence] for [n:@silencelasts s] and [n:@piercebleed] [bleed:bleed stack]."),
+            S("Bleed passive", "Passive", "fangs", "[on:On a hit against @bleeduses bleed stacks:] use up the [bleed:bleed]. The hit is always [crit:critical] and adds [rend:defense break] for [n:@breaklasts s]."),
+            S("Execute", "Ultimate", "hunt", "Leave the fight and appear behind the enemy with the [weak:lowest health].\n[on:On hit:] [n:@execute damage] and [n:@fallbleed] [bleed:bleed stack]. Always [crit:critical] against ranged enemies.") },
+            Own = S("Edge", "Assassin passive", "power", "[n:+@edgeoften%] [crit:critical] chance.\n[on:On a hit that is not critical:] [n:+@edgegain%] critical damage until the next critical hit.") },
         new() { job = Job.Mage, role = Role.Range, about = "Burns whole groups from afar.", might = 1.1f, pace = 4.8f, interval = 1.35f, impact = 13, flame = 3, rest = 13, charge = 22, second = Second.Dome, skills = new[] {
             S("Fireball", "Attack", "ball", "[n:@shot damage] to enemies [area m=@ballwide:around the impact], [range:from afar]."),
             S("Fire Dome", "Skill", "dome", "[on:Before hit:] dome for up to [n:@dometime s]. [block:Block] all hits, [deflect:deflect] shots.\n[push:Push back] enemies inside.\n[immune:Immune] to [push:push back], [down:knockdown], [stun:stun].\n[stun:Stun] melee attackers for [n:@domestun s]."),
