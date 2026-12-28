@@ -41,7 +41,9 @@ public partial class Hud
 
     /// <summary>Every hero once, in the order of the classes. A class without a hero of its own, drawn and named, does not count.</summary>
     static List<Job> Everybody() { var list = new List<Job>(); var names = new HashSet<string>(); foreach (Job j in Enum.GetValues(typeof(Job))) { var k = Kit.Of(j); if (k.art != null && names.Add(k.hero)) list.Add(j); } return list; }
-    static bool Fights(Kit k) { foreach (var h in Hero.Team) if (h.Kit.hero == k.hero) return true; return false; }
+    /// <summary>How often this hero stands in the team the player has chosen.</summary>
+    static int Fielding(Kit k) { int n = 0; foreach (var j in Progress.Fielded()) if (Kit.Of(j).hero == k.hero) n++; return n; }
+    static bool Fights(Kit k) => Fielding(k) > 0;
     /// <summary>The element of a hero: its sign, its word, the colour of the word on dark cards and of the strip.</summary>
     static (string sign, string word, Color tone, Color strip) Element(Kit k) => k.hero == "Celestia" ? ("light", "Light", new Color(1, .90f, .66f), new Color(.96f, .76f, .34f)) : ("burn", "Fire", Gold, Fire);
     /// <summary>The part of a drawing that fills a window of this shape. at: middle of the picture, from the left; top: how much of it is left out above; zoom: 1 = as much as possible is seen.</summary>
@@ -54,7 +56,7 @@ public partial class Hud
 
     void Gallery()
     {
-        inStory = false; string now = ""; foreach (var h in Hero.Team) now += h.Kit.hero + " "; var want = (((RectTransform)pages).rect.size, only, now); if (gallery && hung == want) return; hung = want; Forget("heroes", ref gallery);
+        inStory = false; string now = ""; foreach (var j in Progress.Fielded()) now += Kit.Of(j).hero + " "; var want = (((RectTransform)pages).rect.size, only, now); if (gallery && hung == want) return; hung = want; Forget("heroes", ref gallery);
         var all = Hall("Gallery", out gallery); galleryBack = Header(all, "back", "Heroes", () => Open(hub)); var list = Everybody(); if (list.Count > Few) { Classes(all); if (only is { } o) list.RemoveAll(j => j != o); } else only = null;
         if (list.Count <= Few && only == null) Row(all, list); else Wall(all, list);
     }
@@ -79,7 +81,7 @@ public partial class Hud
         Flat(At(r, 0, pic - 3, w, 7), e.strip);
         Word(At(r, 18, pic + 10, w - 30, 52), k.hero, 40, Ink, thick: true, dark: false); float line = pic + 66; Sign(At(r, 18, line, 28, 28), Names[(int)job], Lead); Word(At(r, 52, line, 150, 28), k.Name, 23, Lead, dark: false);
         float word = Wide(e.word, 23), at = w - 18 - word; Word(At(r, at, line, word + 6, 28), e.word, 23, Lead, dark: false); Sign(At(r, at - 34, line, 28, 28), e.sign, e.strip);
-        int many = 0; foreach (var t in Hero.Team) if (t.Kit.hero == k.hero) many++;
+        int many = Fielding(k);
         if (many > 0) { float tag = many > 1 ? 92 : 52; Flat(At(r, w - tag - 10, 10, tag, 44), A(Ink, .9f)).Round(10); Member(r, w - tag + 2, 19, 26, Gold); if (many > 1) Word(At(r, w - tag + 32, 10, 56, 44), "x" + many, 27, Color.white, thick: true); }
         Flat(At(r, 0, 0, w, h), A(Color.white, .9f)).Round(14).Line(3); OnTap(Flat(At(r, 0, 0, w, h), Clear), () => Turn(job));
     }
@@ -98,7 +100,7 @@ public partial class Hud
     {
         const float H = 128; var r = At(all, 60, 930, 1800, H); Flat(At(r, 0, 6, 1800, H), new Color(.1f, .1f, .18f, .3f)).Round(14).Soft(26); Flat(At(r, 0, 0, 1800, H), Color.white).Round(14); Flat(At(r, 0, 20, 7, H - 40), Fire);
         Word(At(r, 36, 0, 220, H), "Your team", 32, Ink, thick: true, dark: false); int i = 0;
-        foreach (var h in Hero.Team) { if (i >= Slots) break; var f = At(r, 260 + i++ * 112, 14, 100, 100); Draw(At(f, 0, 0, 100, 100), Portrait(h.Kit, 0, 1, .8f), Color.white).Round(12); Flat(At(f, 0, 93, 100, 7), Element(h.Kit).strip); }
+        foreach (var j in Progress.Fielded()) { if (i >= Slots) break; var k = Kit.Of(j); var f = At(r, 260 + i++ * 112, 14, 100, 100); Draw(At(f, 0, 0, 100, 100), Portrait(k, 0, 1, .8f), Color.white).Round(12); Flat(At(f, 0, 93, 100, 7), Element(k).strip); }
         for (; i < Slots; i++) { var f = At(r, 260 + i * 112, 14, 100, 100); Flat(f, A(Hair, .28f)).Round(12); Flat(At(f, 0, 0, 100, 100), A(Lead, .45f)).Round(12).Line(2); Flat(At(f, 36, 36, 28, 28), A(Lead, .35f)).Cut(14); }
         var b = At(r, 1372, 20, 408, 88); places["positions"] = b; Flat(b, Fire).Capsule(44).Foot(new Color(.90f, .38f, .09f)); Sign(At(b, 40, 25, 38, 38), "melee", Color.white); Word(At(b, 96, 0, 300, 88), "Team positions", 32, Color.white, thick: true, dark: false); OnTap(Flat(At(b, 0, 0, 408, 88), Clear), () => Open("team"));
     }
@@ -131,8 +133,8 @@ public partial class Hud
     public const float Smallest = 20;                 // no text of a skill is smaller than this, of 1080
     const float CardsY = 262, CardsH = 750, Strip = 96, Between = 18;          // where the cards begin and how far down they reach; the flat card of the class passive below the others; room between two cards
     static readonly Color Deep = new(.071f, .024f, .035f);
-    Job shown = Job.Warrior; (Job, Vector2, float, bool, bool) built; Hint hint; Func<char, bool, float, float> ruler;
-    (Job, Vector2, float, bool, bool) Glass() { var r = ((RectTransform)pages).rect; return (shown, r.size, pages.GetComponent<Canvas>().scaleFactor, Fights(Kit.Of(shown)), inStory); }
+    Job shown = Job.Warrior; (Job, Vector2, float, bool, bool, int) built; Hint hint; Func<char, bool, float, float> ruler;
+    (Job, Vector2, float, bool, bool, int) Glass() { var r = ((RectTransform)pages).rect; return (shown, r.size, pages.GetComponent<Canvas>().scaleFactor, Fights(Kit.Of(shown)), inStory, Progress.Level(shown)); }
 
     /// <summary>What a text has got and what it needs. ok: large enough to read, whole, and every mark known.</summary>
     public struct Fitted { public string name, wrong; public float size, high, room; public bool ok; }
@@ -151,10 +153,13 @@ public partial class Hud
         for (int i = 0; i < 2; i++) { Flat(At(card, 38, 24 + i * 62, 52, 52), i == 0 ? Ink : e.strip).Cut(10); Sign(At(card, 45, 31 + i * 62, 38, 38), i == 0 ? Names[(int)k.job] : e.sign, i == 0 || e.sign == "burn" ? White : Ink); }
         var story = Stories.GetValueOrDefault(k.hero); storyTabs = story != null;
         int faces = Others(all, card, W, H, k);
+        // The level, and the way to raise it, at the top of the card.
+        if (Progress.Owns(shown)) { Press(card, W - 236, 20, 216, 144, "raise", "", Kind_.White, () => Open("raise")); Word(At(card, W - 236, 38, 216, 50), Said("level", Progress.Level(shown)), 34, Fire, TextAnchor.MiddleCenter, true, false); Word(At(card, W - 236, 92, 216, 50), Said("raise"), 36, Ink, TextAnchor.MiddleCenter, true, false); }
+        float grown = Grown(Progress.Level(shown));
         if (story != null) { float x = Mathf.Max(850, 620 + faces * 98 + 18); StoryTabs(all, x, Mathf.Min(224, (1312 - x) / 2)); if (inStory) { StoryPanel(all, story); return; } }
         // Numbers: seven in one row (owner, 27 December 2026). The name above over the whole width, below it sign and value. Defense is the part of a hit that never arrives.
         string Part(float v) => (v * 100).ToString("0") + "%";
-        (string sign, string name, float v, string text)[] list = { ("health", "Health", k.health / 200, k.health.ToString("0")), ("power", "Attack", k.attack / Stats.VeryHighAttack, k.Far ? $"{k.shot:0}" : $"{7 * k.blow:0} - {20 * k.blow:0}"), ("knight", "Defense", (1 - k.soak) / .6f, Part(1 - k.soak)), ("vanish", "Evade", k.evade / .6f, Part(k.evade)), ("guard", "Block", k.block / .6f, Part(k.block)), ("assassin", "Attack speed", 1 / k.interval / 1.8f, (1 / k.interval).ToString("0.0") + "/sec"), ("step", "Movement speed", k.pace / 7, k.pace.ToString("0.0") + " m/sec") };
+        (string sign, string name, float v, string text)[] list = { ("health", "Health", k.health * grown / 200, (k.health * grown).ToString("0")), ("power", "Attack", k.attack * grown / Stats.VeryHighAttack, Hits(k, grown)), ("knight", "Defense", (1 - k.soak) / .6f, Part(1 - k.soak)), ("vanish", "Evade", k.evade / .6f, Part(k.evade)), ("guard", "Block", k.block / .6f, Part(k.block)), ("assassin", "Attack speed", 1 / k.interval / 1.8f, (1 / k.interval).ToString("0.0") + "/sec"), ("step", "Movement speed", k.pace / 7, k.pace.ToString("0.0") + " m/sec") };
         const float statH = 72, fast = 191, few = (1230 - 6 * 12 - 2 * fast) / 5; float statX = 620;          // the two speeds have long names and get wider plates
         for (int i = 0; i < list.Length; i++)
         {
