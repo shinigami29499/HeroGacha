@@ -6,12 +6,9 @@ Held by: Claude `orca_session_id:a1780360-6a37-43d8-a487-ee2827d5f74c`, interfac
 
 | Task | Holder | Branch, log | State |
 | --- | --- | --- | --- |
-| Help for threat and targets (fight handoff, 28 December 2026): entries Threat and Search range, "whom they attack" under each class (`Design/TARGETS.md`); a playground button for `Playground.Threaten`, Lin only | worker "Orca · HG interface · help book" | `claude/help-status` (on `f2c39df`), `Teams/work/help-threat.md`, brief `D:/AnimeArt/HeroGacha/work/briefs/help-threat.md` | joined (`98f97be`, after 1.6), log removed; in the Unity turn |
-| Help list rows 144 units (48 dp) and scrolling, larger taps (main session, 28 December 2026) | lead | joined (`50d3f45`), log removed | waits for a Unity turn |
-| Playground buttons at least 48 dp: a pushed list, skills and tabs stay, dummies moved to the top bar; a hero shows only what they have (no Block or Evade for the Healer, main session, 28 December 2026) | lead | joined (`b4ccd71` and two small edits), log removed | waits for the Unity turn |
-| Help for the block stance (fight handoff, 28 December 2026, from `claude/block-stance` `766b59e`): default block only for warriors and knights, heroes and enemies (plain enemies count as warriors, giants none); angle knight 180, warrior 150 degrees, evade ignores it; chance warrior 10 % (Lin adds), knight 25 %; enemy blocks against light blows only, no 4 s rest; all round: Fire Dome, barriers, invulnerability; stance raised in melee combat or when a shot is aimed, held 0.5 s, speed unchanged | worker "Orca · HG interface · help book" | `claude/help-status` (on `89afdd5`), `Teams/work/help-block.md`, brief `D:/AnimeArt/HeroGacha/work/briefs/help-block.md` | joined after 1.7, log removed; in the short turn |
+| Playground: Lin's single dummy starts mostly behind the panel (seen in the Unity pictures; on a 1080 pixel phone 1.5 to 1.7 already show it) | worker "Orca · HG interface · help book" | `claude/help-status`, `Teams/work/play-sight.md`, brief `D:/AnimeArt/HeroGacha/work/briefs/play-sight.md` | handed over; next version |
 
-Unity turn with `c24a715` (on 1.6): failed, one fault: the playground panel was scaled down (about 0.71) because `Yard` read the canvas height before the canvas had its size; in 1.5 too. Mended in `b318524`; new turn booked behind the fight turn, `touch "buttons and menus"` only. It carries the 48 dp help list and playground, the threat help and the Threat button.
+Fourth turn, `21d9b6a` (on 1.7): **passed**, sent READY. It holds the 48 dp help list and playground (a pushed list, dummies at the top, a hero shows only what they have), help for threat, search range, targets and the block stance, the Threat button, and the panel size mend (`Yard` had scaled the panel before the canvas had its size).
 
 The better help book and the new playground list are out in **1.5** (`2e145cd`). `a1cf89e` (check timing, one help word) goes with the next turn.
 
