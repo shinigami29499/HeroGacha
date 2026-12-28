@@ -1,6 +1,6 @@
 # Release lead
 
-Held by: orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 (Orca, `HG release lead`, Sonnet 5.6), branch `claude/release-lead`. Works alone. A fresh lead was asked for by the main session (history over 150k, `WORKING.md`, "Leads: how long they live"): start from "Handoff". Older parts of this note are in Git (`git log -p Teams/release.md`).
+Held by: orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae (Orca, release lead, Sonnet 5.6), since 28 December 2026 13:30, from orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 (retired: history over 150k, `WORKING.md`, "Leads: how long they live"). Branch `claude/release-lead-2`: it replaces `claude/release-lead` wherever "Handoff" names it. Works alone. Older parts of this note are in Git (`git log -p Teams/release.md`).
 
 ## Handoff (28 December)
 
