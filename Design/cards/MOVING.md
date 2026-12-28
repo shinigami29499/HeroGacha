@@ -33,3 +33,4 @@ The still for each loop is the card already in the game (`Assets/Art/<hero>/card
 - No sound track, the phone's own H.264 decoder, one picture buffer of 720 x 1008 without mipmaps.
 - If the phone is in power saving or the loop does not start, the still card stays. Nothing else depends on it.
 - Battery use is not measured; it has to be checked on the owner's phone.
+- Lielle's clip was saved by the owner on 29 December 2026 (`F:\Untitled_Scene_12-28_17_51_56-clip-1_b1434507.mp4`). The loop is made: `D:\AnimeArt\HeroGacha\card-video\loop\lielle.mp4`, 720 x 1008, 24 pictures a second, 7.7 s, no sound; it begins and ends on her card. `F:\Woman_breathing_with_fire_dragon_7b676be7_720p.mp4` is an old clip of 27 December with Lin's old card, not the accepted one.
