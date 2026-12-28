@@ -28,7 +28,7 @@ public static class Glossary
         E("burn", "Burn", "burn", Burn, "Take damage every second for each burn level. Every [n:@burnstep] [stacks:stacks] turn into 1 level. A new burn restarts the time of the stacks, not of the levels. Each hero's burn counts separately."),
         E("poison", "Poison", "skull", Poison, "Take damage every second."),
         E("weaken", "Weaken", "power", Event, "Deal less damage."),
-        E("cleanse", "Cleanse", "bless", Heal, "Remove [burn:burn], [poison:poison], [stun:stun] and [weaken:weaken]."),
+        E("cleanse", "Cleanse", "bless", Heal, "Remove [burn:burn], [stun:stun] and [weaken:weaken]."),
         // what keeps damage away
         E("block", "Block", "guard", Event, "Stop a hit and take no damage."),
         E("barrier", "Barrier", "dome", Event, "A shield that takes damage until it runs out."),
@@ -36,7 +36,7 @@ public static class Glossary
         E("deflect", "Deflect", "again", Event, "Send a shot back to the thrower."),
         E("safe", "Invulnerable", "wall", Event, "Cannot be damaged."),
         E("immune", "Immune", "lock", Event, "Cannot be affected by the named effect."),
-        E("less", "Less damage taken", "knight", Event, "Take less damage from hits. [burn:Burn] and [poison:poison] stay the same."),
+        E("less", "Less damage taken", "knight", Event, "Take less damage from hits. [burn:Burn] stays the same."),
         // health
         E("heal", "Heal", "healer", Heal, "Restore lost health."),
         E("regen", "Healing", "aura", Heal, "Restore health every second."),
@@ -45,7 +45,7 @@ public static class Glossary
         E("weak", "Lowest health", "health", Strong, "Whoever has the smallest percentage of health left."),
         // blows
         E("counter", "Counter", "fist", Event, "Strike back at an enemy."),
-        E("crit", "Critical hit", "power", Number, "A hit with extra damage. [burn:Burn] and [poison:poison] are never critical."),
+        E("crit", "Critical hit", "power", Number, "A hit with extra damage. [burn:Burn] is never critical."),
         E("point", "Weak point", "hunt", Number, "A hit here is always [crit:critical]."),
         E("more", "More damage", "hammer", Number, "Deal more damage."),
         E("speed", "Attack speed", "fangs", Strong, "How fast attacks follow each other."),
@@ -120,7 +120,7 @@ public static class Glossary
             "back" => Celeste.Back * 100, "graceleast" => Celeste.MendLeast * k.healing * 100, "gracemost" => Celeste.MendMost * k.healing * 100, "gracefrom" => Celeste.MendFrom * 100, "light" => Celeste.BlessTime, "lightbarrier" => Celeste.LightBarrier * 100, "lightveil" => Celeste.LightBarrierTime, "weakencut" => Celeste.WeakenCut * 100, "weakentime" => Celeste.WeakenTime, "lightmend" => Celeste.BlessMend * k.healing * 100,
             // the help book
             "health" => k.health, "persec" => Mathf.Round(10 / k.interval) / 10, "blowleast" => Mathf.Round(7 * k.blow), "blowmost" => Mathf.Round(20 * k.blow), "bolt" => Weather.Reach, "held" => Defence.Held, "ministun" => Defence.Mini, "breath" => Fighter.Breath, "binds" => Ranked.Binds, "loses" => Ranked.Loses, "seeks" => Stats.Of(Job.Warrior).search, "search" => Stats.Of(k.job).search, "threat" => Stats.Of(k.job).threat, "mostraised" => Ranked.MostRaised, "guards" => Ranked.Guards, "nearer" => Ranked.Nearer, "angle" => k.angle, "classblock" => Stats.Of(k.job).block * 100, "classevade" => Stats.Of(k.job).dodge * 100, "lingers" => Ranked.Lingers, "sure" => Ranked.Sure,
-            "lookstays" => CamDrag.Stays, "walkmed" => Pace.WalkMedium, "walkfast" => Pace.WalkFast, "runlow" => Pace.RunLow, "runmed" => Pace.RunMedium, "runfast" => Pace.RunFast, "dash" => Pace.Dash, "lindefense" => Stopped(Kit.Of(Job.Warrior).defense), "foedefense" => Stopped(Stats.MedDefense), "knee" => Mathf.Round(Blow("Flying") * Kit.Of(Job.Warrior).might),
+            "lookstays" => CamDrag.Stays, "stackslast" => Hero.StacksLast, "walkmed" => Pace.WalkMedium, "walkfast" => Pace.WalkFast, "runlow" => Pace.RunLow, "runmed" => Pace.RunMedium, "runfast" => Pace.RunFast, "dash" => Pace.Dash, "lindefense" => Stopped(Kit.Of(Job.Warrior).defense), "foedefense" => Stopped(Stats.MedDefense), "knee" => Mathf.Round(Blow("Flying") * Kit.Of(Job.Warrior).might),
             // the drafts
             "knightheal" => Rule("KnightHeal"), "walltime" => Rule("WallTime"), "wallguard" => (1 - Rule("WallSoak")) * 100, "wallslam" => Mathf.Round(Blow("Quake") * k.might * Rule("WallPart")), "wallarea" => Rule("SlamWide"),
             "strikes" => Rule("Strikes"), "ballwide" => Rule("BallWide"), "ballstacks" => Rule("BallStacks"), "rainballs" => Rule("RainBalls"), "rainwide" => Rule("RainWide"), "rainstacks" => Rule("RainStacks"),

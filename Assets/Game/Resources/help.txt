@@ -6,14 +6,14 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Starts: when the last round ends
 + Ends: when the last enemy falls
 = Round 1 has 6 enemies, and each round adds 2.
-= A round has at most 40 enemies, and at most 8 at once.
+= A round has at most 40, with 8 on the field at once.
 = Enemies get 12% stronger each round.
 = Every 5th round brings a giant.
 = A fallen hero stays down until a skill can [revive:revive] them.
-= If every hero falls, you start again from round 1.
+= If every hero falls, the fight starts over at round 1.
 - Heroes still standing [heal:heal] 25% health.
 - They go back to their columns.
-! Nothing special
+! Change their columns in the pause menu, under Team positions.
 
 # classes Classes
 & Range, Hits first, Moves | Has
@@ -24,10 +24,10 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Moves: runs, dashes
 = Fights up close and protects the others.
 = With nobody on the back line, goes for the nearest enemy.
-= Assassins within [n:@guards m] count as [n:@nearer m] closer.
+= An assassin within [n:@guards m] counts as [n:@nearer m] closer.
 - Starts in column 1 or 2.
 - Can [block:block] and [evade:evade], see Defense.
-! Keep a warrior near your healer.
+! Put a warrior in column 1 to meet the enemies first.
 
 ## Healer | support
 ^ job:Healer
@@ -35,23 +35,22 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Hits first: the nearest
 + Moves: walks
 = Keeps the team alive from afar.
-= Up close, blows do only 33% damage.
+= Held up close, can only hit by hand, for 33% damage.
 - Starts in column 2 or 3.
 - Can [heal:heal] the team.
-! Get an enemy off your healer quickly.
+! Put your healer in column 3, behind the others.
 
 ## Assassin | assassin
 ^ job:Assassin
 + Range: melee
-+ Hits first: support, ranged, then melee
++ Hits first: long range, mid range, then melee
 + Moves: runs, dashes
-= Goes for your ranged and support heroes.
-= Among those, the one with the least health comes first.
-= Attacks knights only when nobody else is left.
+= Goes for your heroes who fight from afar.
+= Among those, takes the one with the least health first.
+= Goes for a knight only when nobody else is left.
 = Appears from round 3.
 - [safe:Invulnerable] while it dashes.
-- Can [evade:evade], see Defense.
-! Keep a warrior close to stop its dash.
+! Put a warrior in column 2 to guard your healer.
 
 ## Thrower | ranger
 ^ job:Ranger
@@ -59,8 +58,9 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Hits first: assassins, then least health
 + Moves: runs
 = An enemy that throws stars.
+= Keeps away from your heroes.
 = Appears from round 2.
-- Nothing special
+- Throws stars, see Shots.
 ! Nothing special
 
 ## Enemy knight | knight
@@ -69,17 +69,18 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Hits first: the nearest
 + Moves: runs
 = Stands in front and is harder to bring down.
+= Your heroes go for a knight nearby first.
 = Appears from round 3.
-- Can [block:block], see Defense.
-! Send a warrior at it to keep your healer safe.
+- Can [block:block] light blows, see Defense.
+! Nothing special
 
 ## Giant | skull
 + Range: melee
-+ Hits first: Nothing special
-+ Moves: Nothing special
++ Hits first: the nearest
++ Moves: runs
 = Has 6 times the health and comes every 5th round.
 = Its heavy blows [down:knock down].
-= Takes [n:-@foedefense%] from every hit, like knights.
+= [n:-@foedefense%] [less:damage taken], like a knight.
 - Nothing can knock it down, and it never uses [block:block].
 - A [stun:stun] still works on it.
 ! Save your ultimates for it.
@@ -89,7 +90,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 ## Health | health
 + Used for: staying up
 = A hero with no health falls.
-- You get it back with [heal:heal].
+- [heal:Heal] and the end of a round give it back.
 ! Nothing special
 ### Warrior | Warrior
 ~ [n:@health] health.
@@ -114,13 +115,13 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 ## Attack speed | fangs
 + Used for: attacks each second
 = How often a fighter can attack.
-- [speed:Attack speed] effects change it.
+- [speed:Attack speed] effects raise it.
 ! Nothing special
 
 ## Defense | guard
 + Used for: every hit taken
 = The part of each hit that does no damage.
-= It does not work against [burn:burn] and [poison:poison].
+= It does not work against [burn:burn].
 - Nothing special
 ! Nothing special
 ### Warrior | Warrior
@@ -134,13 +135,14 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Used for: more damage
 = A hit that does extra damage.
 = Usually a [n:@often%] chance to do [n:@times] times the damage.
-= [burn:Burn] and [poison:poison] are never critical.
+= [burn:Burn] is never critical.
 - A hit on a [point:weak point] is always critical.
 ! Nothing special
 
 ## Mana | spark
 + Used for: the [ultimate:ultimate]
-= Fills over time and with every hit.
+= Fills over time while enemies are on the field.
+= Fills more with every hit.
 - Nothing special
 ! Nothing special
 
@@ -151,24 +153,26 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Wait: none
 = The hero keeps using it.
 = Each hit fills [mana:mana].
-= Melee heroes strike and ranged heroes shoot.
+= Melee heroes strike, and ranged heroes shoot.
 - [stun:Stun], [down:knockdown], [mini:mini stun].
 ! Nothing special
 
 ## Skill | dragon
-+ Use: tap the square
++ Use: tap, or by itself
 + Wait: by skill
 = Each hero has one skill.
-= A round square starts by itself.
+= A round one starts only by itself.
+= A square one you can tap, and the hero may use it too.
 - [stun:Stun].
 - The hero is down.
 ! Hold its square to read it without using it.
 
 ## Ultimate | storm
-+ Use: tap the square, or AUTO
++ Use: tap, or AUTO
 + Wait: full [mana:mana]
 = The strongest skill. Uses all [mana:mana].
 = The hero is [safe:invulnerable] while using it.
+= With AUTO on, heroes use it by themselves.
 - [stun:Stun].
 - The hero is down.
 ! Save it for a crowd or a giant.
@@ -180,7 +184,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = The view goes back after [n:@lookstays s].
 = Pinch with two fingers to zoom in or out.
 = Your zoom stays until you change it.
-- Tapping a hero's face ends a drag at once.
+- Tapping a hero's face brings the view back at once.
 ! Zoom out to see the whole crowd.
 
 # defense Defense
@@ -190,9 +194,9 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Chance: by class
 + Side: front
 = Take no damage from one hit.
-= A [barrier:barrier] stops hits from every side.
+= Enemies block light blows only.
 - The hit comes from behind.
-- The fighter has a [stun:stun] on them.
+- The fighter is under [stun:stun].
 ! Nothing special
 ### Warrior | Warrior
 ~ [n:@classblock%] chance, [n:@angle] degrees.
@@ -216,24 +220,14 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = Take no damage from one light blow.
 
 ## Evade | vanish
-+ Who: Warrior, Assassin
-+ Chance: by class
-+ Side: any
-= Take no damage from one hit.
-- The fighter has a [stun:stun] on them.
-! Nothing special
-### Warrior | Warrior
-~ [n:@classevade%] chance.
-+ Who: Warrior
++ Who: Warrior heroes
 + Chance: [n:@classevade%]
++ Side: any
 = Take no damage from one hit.
 = Sometimes the hero ends up behind the attacker.
 = Some skills add to the chance.
-### Assassin | Assassin
-~ [n:@classevade%] chance.
-+ Who: Assassin
-+ Chance: [n:@classevade%]
-= Take no damage from one hit.
+- The hero is under [stun:stun].
+! Nothing special
 
 ## Counter | fist
 + Who: by skill
@@ -241,15 +235,9 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Side: Nothing special
 = A quick strike back at an enemy.
 = It happens by itself.
-= After a counter hits, the next one waits [n:@counterrest s].
-- The one who threw a shot is too far away.
+= After one lands, the same kind waits [n:@counterrest s].
+- The attacker is too far away.
 ! Nothing special
-### Strike all in front | Warrior
-~ After a block.
-= After a [block:block], strike everyone in front.
-### Strike a weak point | Warrior
-~ After an evade.
-= After an [evade:evade], strike a [point:weak point].
 
 ## Shots | arrow
 + Who: everyone
@@ -257,7 +245,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Side: same as blows
 = Stars thrown from afar can be stopped.
 = [block:Block], [evade:evade] or [deflect:deflect] them.
-- The fighter has a [stun:stun] on them.
+- The fighter is under [stun:stun].
 ! Nothing special
 
 ## Deflect | again
@@ -275,8 +263,9 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Chance: always
 + Side: any
 = The named effect cannot touch the fighter.
-= You still take damage.
+= Damage still gets through.
 = The skill text says which effects.
+= Immune to being moved does not stop a [stun:stun].
 - Any effect that is not named.
 ! Nothing special
 
@@ -288,7 +277,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = Heroes have it while using an [ultimate:ultimate].
 = Assassins have it while they dash.
 - Nothing special
-! Use an ultimate to sit out a heavy hit.
+! Tap an ultimate just before a heavy hit.
 
 # movement Movement
 & Who, Starts, Speed | Stopped by
@@ -296,7 +285,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Who: support heroes
 + Starts: by itself
 + Speed: [n:@walkfast m/s]
-= Walks slowly to a target and never runs.
+= Walk to the target, and never run.
 = Slower in combat: [n:@walkmed m/s].
 - [stun:Stun], [down:knockdown].
 ! Nothing special
@@ -327,10 +316,10 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Starts: by itself
 + Speed: [n:@dash m/s]
 = Rush to the target.
-= Only used out of combat.
+= Used only out of combat.
 = The target must be over [n:@binds m] away.
-- A warrior's dash stops an assassin's, with a [mini:mini stun] and [push:push back].
-! Keep a warrior near your healer.
+- A warrior stops an assassin's dash with a [mini:mini stun] and [push:push back].
+! Nothing special
 ### Warrior | Warrior
 ~ Up to [n:@seeks m]. Stops an assassin's dash.
 + Who: Warrior
@@ -341,8 +330,8 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 ~ [safe:Invulnerable] on the way.
 + Who: Assassin
 = [safe:Invulnerable] on the way.
-= On arrival, [mini:mini stun], then move behind the target.
-= A hit within [n:@sure s] of arriving is [crit:critical].
+= On a ranged target: [mini:mini stun], then get behind it.
+= The first hit within [n:@sure s] is then [crit:critical].
 
 # status Status
 & Lasts, Again after, From | Removed by
@@ -354,9 +343,9 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = Unable to move, attack, [block:block] or [evade:evade].
 = A second stun adds no time.
 = Some ultimates stun again at once.
+= An [immune:immune] or [safe:invulnerable] fighter cannot get it.
 - [cleanse:Cleanse].
-- Being [immune:immune] or [safe:invulnerable].
-! Cleanse an ally under [stun:stun] first.
+! Nothing special
 
 ## Burn | burn
 ^ mark:Burn
@@ -365,11 +354,12 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + From: skills
 = 1 level: [n:@flame damage/sec] for [n:@burnlasts s].
 = Every [n:@burnstep] [stacks:stacks] become 1 level.
-= A new burn restarts the time of the stacks, not of the levels.
-= On the burn sign, the number is the level and the five pieces are [stacks:stacks].
+= Stacks are lost after [n:@stackslast s] without a new one.
+= A new stack does not restart the time of a level.
+= Its sign shows the level number and five [stacks:stacks] pieces.
 = [less:Less damage taken] does not lower it.
 - [cleanse:Cleanse].
-! Keep attacking one enemy to build up levels.
+! Nothing special
 
 ## Weaken | power
 ^ mark:Weaken
@@ -385,10 +375,10 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Lasts: at once
 + Again after: Nothing special
 + From: skills
-= Remove [burn:burn], [poison:poison], [stun:stun] and [weaken:weaken].
+= Remove [burn:burn], [stun:stun] and [weaken:weaken].
 = A hero lying under a [stun:stun] gets back up.
 - Nothing special
-! Save a cleanse for a hero under [stun:stun].
+! Nothing special
 
 ## Shields | dome
 ^ mark:Dome mark:Barrier
@@ -396,10 +386,10 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Again after: Nothing special
 + From: skills
 = Protection that takes damage for you.
-= A [barrier:barrier] lasts until it is used up.
+= A [barrier:barrier] lasts until used up, or until its time ends.
 = [less:Less damage taken] cuts part of every hit.
-- A barrier ends after enough damage.
-! Shield your support when enemies crowd around.
+- Enough damage breaks a barrier.
+! Nothing special
 
 # reactions Reactions
 & From, How far | Stopped by
@@ -426,7 +416,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = Move back without falling.
 = Heavy blows also [down:knock down].
 - [immune:Immune], [safe:invulnerable].
-! Being immune keeps heroes in place.
+! Nothing special
 
 ## Knockdown | taunt
 ^ reaction:Slam reaction:Throw
@@ -435,36 +425,28 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = Unable to act until back up.
 = While down, a fighter takes damage but cannot be moved.
 = With a [stun:stun], stays down until the stun ends.
-= Afterwards, plain blows cannot knock down.
+= For [n:@breath s] after getting up, plain blows cannot knock down.
 - [immune:Immune], [safe:invulnerable].
 - Giants stay standing.
-! Being immune keeps heroes on their feet.
-
-## Two immunities | lock
-+ From: skills
-+ How far: Nothing special
-= One stops being moved, the other stops [stun:stun].
-= If one hit has both, the other part still works.
-- [safe:Invulnerable] stops both, and all damage.
 ! Nothing special
 
 ## Lightning | light
 ^ weather:Thunder
 + From: thunder weather
 + How far: within [n:@bolt m]
-= A red circle near your watched hero warns first.
+= A red circle on the floor warns first.
 = Hits everyone inside it, heroes and enemies.
 = Takes 28% of full health, with [down:knockdown] and [stun:stun].
 - A dome takes the hit instead.
 - Anyone [immune:immune] to knockdown stays standing.
-! Step out of the red circle with a dash.
+! Pick another weather in the pause menu to stop it.
 
 # states States
 & Starts, Ends | Changes
 ## In combat | melee
-+ Starts: an enemy nearby, or a lock
-+ Ends: no lock and no enemy near
-= While fighting, movement is slower.
++ Starts: an enemy in reach, or a lock
++ Ends: no lock and no enemy in reach
+= Movement is slower while fighting.
 = Melee fighters count as fighting while locked.
 = Ranged and support heroes fight while an enemy is in range.
 - Out of combat, everyone moves faster.
@@ -473,12 +455,10 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 ## Threat | supporter
 + Starts: Nothing special
 + Ends: Nothing special
-= The higher the threat, the sooner a fighter is chosen as a target.
+= The higher the threat, the sooner a fighter is targeted.
 = In a lock, the highest threat is the target.
 = Between equal choices, higher threat goes first.
-- It can rise by up to [n:@mostraised] for a while.
-- Raised threat beats its own class, never a higher one.
-- No skill raises it yet.
+- Nothing special
 ! Nothing special
 ### By class
 ~ Highest: the enemy knight.
@@ -507,7 +487,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 
 ## Target | range
 + Starts: when a fight begins
-+ Ends: a much better target
++ Ends: it falls, or a much better one comes
 = The one enemy a fighter goes for.
 = A knight in search range comes first.
 = After that, the class rule applies, see Classes.
@@ -524,7 +504,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 
 ## Locked | lock
 + Starts: an enemy locks on
-+ Ends: Nothing special
++ Ends: they let go
 = An enemy is holding you at close range.
 = The attacker with the highest threat becomes your target.
 = Ranged fighters can only strike weakly by hand.
@@ -533,7 +513,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 
 ## Duel | taunt
 + Starts: a warrior stops a dash
-+ Ends: Nothing special
++ Ends: after a short while
 = The warrior and the assassin fight only each other.
 = The assassin gets a [mini:mini stun] and [push:push back].
 - Nothing special
