@@ -26,7 +26,7 @@ The owner, 28 December: "plz keep track of story as this is most importance thin
 
 "i want interface lead to go learn how to make good ui and actually make a good UI . now we start design whole thing . take chaos for example. add all ui like that, except game mode current have story mode? got it. go go amazed me". Read as: every screen such a game has, our own look and art, **Story the only game mode** (it does not exist yet). The interface lead studies first, then sends the screen map and home screen; missing game rules come back as a list, never guessed.
 
-At work: fight, interface and story leads. **Story lead:** `local_c3c6f9b7-cc19-47f2-90b3-bd4905588a8c` (new name, Story mode chapters). UI writer: READY (`claude/ui-writer-2-3c9048`, `d1406342`), goes out with the interface work after Unity.
+At work: fight, interface and story leads. **Story lead:** `local_c3c6f9b7-cc19-47f2-90b3-bd4905588a8c` (READY `29189998` on `claude/story-lead-2-d89135`: the name checked, eight Story mode chapters, nine questions for the owner in `Design/story/STORYMODE.md`). Design lead: putting Lin's and Lielle's cards into the game. UI writer: READY (`claude/ui-writer-2-3c9048`, `d1406342`), goes out with the interface work after Unity.
 
 ## Waiting for the owner
 
