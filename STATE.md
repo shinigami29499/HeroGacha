@@ -43,6 +43,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- 28 December (typed to the release lead): block stance for warrior and knight, and a front block angle (knight 180, warrior 150 degrees; a hit from outside passes the default block, not a dome). Fight lead, design for the look; the owner's words in `block-stance.md`.
 - 28 December: "Lin posture in some move is bad. Plz go study some boxing motion then apply". Design lead with the fight lead, brief `lin-boxing-motion.md`.
 - 28 December: threat, search range and new target rules (knight 8000, assassin searches everywhere, search only out of combat, warrior and assassin dash on each new lock, a free warrior dashes to a knight first). Fight lead; the owner's words are in `threat-and-targets.md` and `threat-and-targets-2.md`.
 - 28 December: "Fix issue where a model start walking when being hit by mele...". Fight lead, `light-hit-plant.md`. (Briefs named here lie in `D:\AnimeArt\HeroGacha\work\briefs`.)
