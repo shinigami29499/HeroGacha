@@ -159,10 +159,10 @@ Order of the coordinator: Lielle's texts, every word in the order a player meets
 | The AUTO button had only a sign | Interface | Gone (`a7840eda`) |
 | "Records" | Interface | Now "The world"; the page itself goes out with the review's point 9 |
 | Hero page, Movement speed 5.6 and 5.0 m/sec | Interface | Gone: `Travels` in `HudBook.cs` takes the speeds of the fight |
-| Skill texts show the damage of level 1 at every level | Fight | Open, sent. `Hero.Boost` holds `Grown` (3% a level), `Glossary.Fact` does not |
+| Skill texts show the damage of level 1 at every level | Fight | Decided by the coordinator: a fault of the game, the fight lead makes the text show the real number. Not built yet. `Hero.Boost` holds `Grown` (3% a level), `Glossary.Fact` does not |
 | "Recruit: get a hero", while a new player owns both | Coordinator | Settled: draws are hidden in 1.24 |
 | Shards are counted and shown, and nothing uses them | Coordinator | Settled with the draws |
-| "Level up your heroes, then try again", while books run out | Coordinator, Interface | Open: with shop, daily gift and missions hidden, a player gets 12 training books in all (5 at the start, 1 for the first giant of chapters 2 to 8), enough for 12 level ups |
+| "Level up your heroes, then try again", while books run out | Interface | Decided by the coordinator: a giant gives its book on every win. Not built yet. Before that: with shop, daily gift and missions hidden, a player gets 12 training books in all (5 at the start, 1 for the first giant of chapters 2 to 8), enough for 12 level ups |
 
 ### Later that night
 
