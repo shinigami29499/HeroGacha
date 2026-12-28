@@ -45,7 +45,7 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | done | Interface | `6ce20c9`: `touch "buttons and menus"` 113 ok, 0 `WRONG`; logs `Logs\live-e66a22c` | passed 01:46, waits for the team's READY |
 | done | Fight | `ee10b0f` | passed, shipped in 1.4 |
 | next | Interface | its branch with `main` merged in: `touch "buttons and menus"`, `"playground"` (called 28 December, after 1.4) | no |
-| after it | Fight | `e398e74` (dome blast 1.4 m): `film Dome breaks`, `touch lin,dome`, about 5 minutes | no |
+| after it | Fight | `ed83a10` (1.4 merged in): `film Dome breaks,Attack 1,Attack 2,Throw,Burning 0,Burning 1,Burning 6`, then `touch hits,lin,dome,watch`, about 8 minutes | no |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
 
