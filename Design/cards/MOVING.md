@@ -10,7 +10,7 @@ One clip for each hero, made in Google Flow from her own approved card. Pictures
 | Celestia | "Anime character holding light", `edit/2266db94-2047-4532-813e-55dca4b890ad` | she closes her eyes as if in prayer, light bursts from the lily, rays and petals | 4 | none seen; her halo hardly turns |
 | Lielle | "Woman breathing in wind", `edit/373b9395-6f23-4d9d-bb7e-8a3434b036d8` | she opens her blue eyes at 4 s, the drops hang still, then fall into the water | 1 | the little flower on the rapier's hilt is gone from about 3 to 7 s |
 
-- Celestia's and Lielle's clips: Veo 3.1 Lite, 8 seconds, 720 x 1280, 10 credits, first and last picture both her card. The floor is 100 credits; before Lin's new clip (12) there were 240.
+- Celestia's and Lielle's clips: Veo 3.1 Lite, 8 seconds, 720 x 1280, 10 credits, first and last picture both her card. The floor is 100 credits; after Lin's new clip (12) there are 228 (read in Flow on 29 December 2026).
 - Judged from about ten still pictures of each clip, not yet by watching the saved file.
 - What did not work for Celestia: every text that said her lily opens or closes made the model fade the flower or put a new one on her staff. A short text about light that swells and settles worked.
 - The clips are not saved on this PC. Flow says the download is done, but no file arrives when Claude clicks. The owner clicks once for each clip (the 720p entry); Chrome saves to `F:\`.
@@ -32,7 +32,7 @@ One clip for each hero, made in Google Flow from her own approved card. Pictures
 - The still wedge is taken out of the ground. Seven shafts from one place above drift and swell out of step behind her, with dust in them; they catch hair, shoulder and staff a little. Her face is the same as on the card.
 - The lily only breathes: it dims a little and comes back, at its brightest as on the card. No rays; its light stays within one and a half flower widths.
 - One strand of hair, the front locks and the ribbon sway, the petals fall. No blink; the hair tips beside the lily stand still.
-- The loop closes exactly: the step at the seam is the same as between any other two pictures (0.22 of 255, on average).
+- The painted pictures close exactly. In the video file the picture jumped a little twice in every round, where the compression starts afresh (1.42 of 255 at the seam and 1.34 in the middle, usual 0.27). Saved again on 29 December with one full picture for the whole loop: 0.93 at the seam, nothing in the middle, same file name. `card-video\steps.py <mp4>` measures it.
 - Her still card has the old wedge, so going from the card to the loop changes the light. Blend over about a third of a second, or show `celestia-loop-4s-first.png` as the still on that page.
 
 **Lin.** Owner, 29 December 2026, about the first clip: "shorter cut as well. more lively dragon / too must burst". So that clip (`edit/47e5643f-ad68-4b9e-9988-dceb5a946a9f`) is out. New: the 4-second clip in the table, made with Omni 1.2 Flash (the only model there with a length of 4 seconds; 12 credits), first and last picture both her card. Strip: `waiting/lin-moving.jpg`. No burst, no spark shower; fists and arms can be read in every picture looked at. The owner has not seen it yet and has to save it (720p). Then `take.py` makes the loop; the whole 4 seconds go in. `F:\Woman_breathing_with_fire_dragon_7b676be7_720p.mp4` is an old clip of 27 December with her old card; `take.py` leaves it out.

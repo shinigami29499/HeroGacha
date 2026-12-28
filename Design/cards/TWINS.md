@@ -4,7 +4,7 @@ Eva is the black one (life, in front), Mor the white one (death, behind). The ow
 
 **Sheet for the owner:** `waiting/evamor.jpg` (29 December 2026): the owner's two pictures on the left, ours on the right. Not yet seen by the owner.
 
-**Flow project:** "Hero Gacha - Evyn and Nyve", https://flow.google.com/project/bf653495-4e3b-407e-94c4-b754d59d3de1. New, as the owner asked, and made only from the owner's chibi sheet and first picture. Nano Banana 3, still pictures, 0 credits.
+**Flow project:** "Hero Gacha - Evamor", https://flow.google.com/project/bf653495-4e3b-407e-94c4-b754d59d3de1. New, as the owner asked, and made only from the owner's chibi sheet and first picture. Nano Banana 3, still pictures, 0 credits.
 
 | | Flow | Copy from the screen, `D:\AnimeArt\HeroGacha\twins\draft` |
 | --- | --- | --- |
@@ -19,7 +19,6 @@ Eva is the black one (life, in front), Mor the white one (death, behind). The ow
 
 Small things to see to in the model: on the sheet the skirts end just above the knee, in the model they reach it; a solid petticoat goes under both. The sword's blade is a little jagged; in the model a plain blade, so that it reads when small.
 
-The Flow project still carries the first names, Evyn and Nyve.
 
 ## Grey model (29 December 2026)
 
