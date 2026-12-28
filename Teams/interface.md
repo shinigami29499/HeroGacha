@@ -6,7 +6,7 @@ Less battery on the pages and the block "Stance" line (fight lead, 28 December 2
 
 "Keep screen on" (owner, 28 December 2026): a switch under "Screen" on Settings, default on (`1cc4bdf`, joined). Passed its Unity turn (unity-turn `c483263`, 0 WRONG) and sent to the release lead for the version after 1.11. Not tried on a phone.
 
-New team rules (`WORKING.md`, 28 December 2026): a worker is a temporary subagent (Agent tool, `isolation: "worktree"`, sonnet, high), the lead writes the core work itself. The worker chat "help book" (`45d32d57`) is closed (marked completed, folder kept); page drawings outside Unity: `D:/AnimeArt/HeroGacha/work/interface/mock`. The help book cannot be walked outside Unity. Typed numbers in `help.txt` checked against the code on 28 December 2026: none wrong, the enemy count of round 1 worded clearly (not yet run in Unity; goes with the next turn).
+New team rules (`WORKING.md`, 28 December 2026): a worker is a temporary subagent (Agent tool, `isolation: "worktree"`, sonnet, high), the lead writes the core work itself. The worker chat "help book" (`45d32d57`) is closed (marked completed, folder kept); page drawings outside Unity: `D:/AnimeArt/HeroGacha/interface/mock`. The help book cannot be walked outside Unity. Typed numbers in `help.txt` checked against the code on 28 December 2026: none wrong, the enemy count of round 1 worded clearly (not yet run in Unity; goes with the next turn).
 
 ## Open tasks and who holds them
 
