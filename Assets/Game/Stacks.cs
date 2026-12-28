@@ -14,12 +14,12 @@ public partial class Fighter
     struct Portion { public Source from; public Fighter by; public Trait of; public int count; public float until, full; }
     readonly List<Portion> portions = new();
 
-    /// <summary>Gives stacks, below zero for less attack or defense. The same skill of the same giver renews what it gave: the new number and the new time count. No stacks: they are taken away. seconds: infinity for what stays as long as its reason does.</summary>
-    public void Grant(Source from, Fighter by, Trait of, int count, float seconds)
+    /// <summary>Gives stacks, below zero for less attack or defense. The same skill of the same giver renews what it gave: the new number and the new time count. No stacks: they are taken away. seconds: infinity for what stays as long as its reason does; full: how long it lasted when it began, if that was longer.</summary>
+    public void Grant(Source from, Fighter by, Trait of, int count, float seconds, float full = 0)
     {
         int at = -1; for (int i = 0; i < portions.Count; i++) { var p = portions[i]; if (p.from == from && p.of == of && p.by == by) { at = i; break; } }
         if (count == 0 || seconds <= 0 || !Alive) { if (at >= 0) portions.RemoveAt(at); return; }
-        var made = new Portion { from = from, by = by, of = of, count = count, until = Time.time + seconds, full = seconds }; if (at >= 0) portions[at] = made; else portions.Add(made);
+        var made = new Portion { from = from, by = by, of = of, count = count, until = Time.time + seconds, full = full > 0 ? full : seconds }; if (at >= 0) portions[at] = made; else portions.Add(made);
     }
     /// <summary>What follows from the state of this fighter at this moment (Last Ember from the health, Rising Flame from its hits) is written anew before anybody reads the stacks.</summary>
     protected virtual void Standing() { }
@@ -51,6 +51,6 @@ public partial class Hero
     protected override void Standing()
     {
         if (job != Job.Warrior) return; float awake = Ember;
-        Grant(Source.RisingFlame, this, Trait.Attack, FlameStacks * Stacks, fresh); Grant(Source.LastEmber, this, Trait.Attack, Mathf.RoundToInt(Kit.EmberAttack * awake), float.PositiveInfinity); Grant(Source.LastEmber, this, Trait.Defense, Mathf.RoundToInt(Kit.EmberDefense * awake), float.PositiveInfinity);
+        Grant(Source.RisingFlame, this, Trait.Attack, FlameStacks * Stacks, fresh, Fresh); Grant(Source.LastEmber, this, Trait.Attack, Mathf.RoundToInt(Kit.EmberAttack * awake), float.PositiveInfinity); Grant(Source.LastEmber, this, Trait.Defense, Mathf.RoundToInt(Kit.EmberDefense * awake), float.PositiveInfinity);
     }
 }

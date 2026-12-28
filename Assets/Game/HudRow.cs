@@ -139,7 +139,7 @@ public partial class Hud
     {
         Fighter.Mark.Stun => (Star, Red_, true), Fighter.Mark.Burn => (Cell("burn"), Hot, true), Fighter.Mark.Poison => (Cell("skull"), Violet, true),
         Fighter.Mark.Flame => (Cell("bless"), Good, false), Fighter.Mark.Song => (Cell("song"), Good, false), Fighter.Mark.Blessing => (Cell("light"), Good, false),
-        Fighter.Mark.Bleed => (Cell("fangs"), Red_, true), Fighter.Mark.Silence => (Cell("lock"), Dull, true), Fighter.Mark.Break => (Cell("wall"), Dull, true),
+        Fighter.Mark.Bleed => (Cell("fangs"), Red_, true), Fighter.Mark.Silence => (Cell("lock"), Dull, true),
         Fighter.Mark.AttackUp => (Cell("power"), Good, false), Fighter.Mark.AttackDown => (Dropped, Dull, true), Fighter.Mark.DefenseUp => (Cell("wall"), Calm, false), Fighter.Mark.DefenseDown => (Cell("wall"), Dull, true), Fighter.Mark.Barrier => (Cell("guard"), Calm, false),
         Fighter.Mark.Light => (Cell("healer"), Calm, false), Fighter.Mark.Dome => (Cell("dome"), Calm, false), Fighter.Mark.Sanctuary => (Cell("aura"), Calm, false), _ => (Cell("wall"), Calm, false),
     };
@@ -214,7 +214,7 @@ public partial class Hud
     static (string title, string text) Meaning(int id, ref Kit kit)
     {
         if (id == EmberMark) return Of(kit.Own); string word;
-        switch ((Fighter.Mark)id) { case Fighter.Mark.Flame: return Of(kit.First); case Fighter.Mark.Song: kit = Kit.Of(Job.Supporter); return Of(kit.Active); case Fighter.Mark.Blessing: kit = Kit.Of(Job.Supporter); return Of(kit.Ultimate); case Fighter.Mark.Stun: word = "stun"; break; case Fighter.Mark.Burn: word = "burn"; break; case Fighter.Mark.Poison: word = "poison"; break; case Fighter.Mark.Barrier: word = "barrier"; break; case Fighter.Mark.AttackDown: word = "weaken"; break; case Fighter.Mark.AttackUp: word = "more"; break; case Fighter.Mark.DefenseUp: word = "less"; break; case Fighter.Mark.DefenseDown: word = "rend"; break; case Fighter.Mark.Light: word = "regen"; break; case Fighter.Mark.Bleed: word = "bleed"; break; case Fighter.Mark.Silence: word = "silence"; break; case Fighter.Mark.Break: word = "rend"; break; case Fighter.Mark.Invulnerable: word = "safe"; break; case Fighter.Mark.Sanctuary: case Fighter.Mark.Wall: word = "less"; break; default: word = "block"; break; }
+        switch ((Fighter.Mark)id) { case Fighter.Mark.Flame: return Of(kit.First); case Fighter.Mark.Song: kit = Kit.Of(Job.Supporter); return Of(kit.Active); case Fighter.Mark.Blessing: kit = Kit.Of(Job.Supporter); return Of(kit.Ultimate); case Fighter.Mark.Stun: word = "stun"; break; case Fighter.Mark.Burn: word = "burn"; break; case Fighter.Mark.Poison: word = "poison"; break; case Fighter.Mark.Barrier: word = "barrier"; break; case Fighter.Mark.AttackDown: word = "weaken"; break; case Fighter.Mark.AttackUp: word = "more"; break; case Fighter.Mark.DefenseUp: word = "less"; break; case Fighter.Mark.DefenseDown: word = "rend"; break; case Fighter.Mark.Light: word = "regen"; break; case Fighter.Mark.Bleed: word = "bleed"; break; case Fighter.Mark.Silence: word = "silence"; break; case Fighter.Mark.Invulnerable: word = "safe"; break; case Fighter.Mark.Sanctuary: word = "less"; break; default: word = "block"; break; }
         var e = Glossary.Of(word); return (e.name, e.text); static (string, string) Of(Skill s) => (s.name, s.text);
     }
 

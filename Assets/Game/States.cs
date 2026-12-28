@@ -3,11 +3,11 @@ using UnityEngine;
 /// <summary>What is on a fighter now, for icons and explanations. Only to be read: nothing here changes a rule.</summary>
 public partial class Fighter
 {
-    public enum Mark { Stun, Burn, Poison, Flame, Dome, Sanctuary, Light, Invulnerable, Song, Blessing, Wall, Weaken, Barrier, Bleed, Silence, Break, AttackUp, AttackDown, DefenseUp, DefenseDown }
-    /// <summary>left: seconds it still lasts; full: how long it lasted when it began, 0 if nobody knows; count: stacks, 1 for whatever does not stack; AttackUp to DefenseDown: what is left after up and down cancel out, with the time of the longest portion, at most one of each pair (Weaken, Break and Wall are told by them now); level: of the burn, 0 for everything else. The burn is the highest entry with the longest time of all levels; it stands here as soon as there are stacks, level 0 and their time while it only builds up.</summary>
+    public enum Mark { Stun, Burn, Poison, Flame, Dome, Sanctuary, Light, Invulnerable, Song, Blessing, Barrier, Bleed, Silence, AttackUp, AttackDown, DefenseUp, DefenseDown }
+    /// <summary>left: seconds it still lasts; full: how long it lasted when it began, 0 if nobody knows; count: stacks, 1 for whatever does not stack; AttackUp to DefenseDown: what is left after up and down cancel out, with the time of the longest portion, at most one of each pair; level: of the burn, 0 for everything else. The burn is the highest entry with the longest time of all levels; it stands here as soon as there are stacks, level 0 and their time while it only builds up.</summary>
     public readonly struct State { public readonly Mark what; public readonly float left, full; public readonly int count, level; public State(Mark what, float left, float full = 0, int count = 1, int level = 0) { this.what = what; this.left = left; this.full = full; this.count = count; this.level = level; } }
     /// <summary>As many states as somebody can have at once.</summary>
-    public const int MostStates = 20;
+    public const int MostStates = 17;
 
     /// <summary>Writes the states into this list (MostStates long, made once and used again) and gives back how many there are.</summary>
     public virtual int States(State[] into)
