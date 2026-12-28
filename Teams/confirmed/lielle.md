@@ -24,7 +24,7 @@ Replaces the placeholder Assassin in `Assets/Game/Kit.cs`. Keep the words below 
 
 ## Open (asked on 28 December; not built until answered)
 
-1. Passive 2 as written takes the bleed on her very next hit, so bleed never stacks. Suggested: it takes the bleed at 3 stacks.
+1. **Answered:** passive 2 takes the bleed only at 3 stacks (owner: "Yes, at 3"). As written it would have taken it on her next hit.
 2. Numbers. Suggested: skill cooldown 8 s, ultimate charge 18 s (the placeholder's).
 3. Bleed. Suggested: 2 damage/sec a stack for 5 s, at most 5 stacks.
 4. Silence stops skills and ultimate, not basic attacks (suggested). Defense break suggested: defense halved for 4 s.
