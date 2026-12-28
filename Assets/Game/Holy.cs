@@ -86,6 +86,10 @@ public class Holy : MonoBehaviour
     /// <summary>Weaken takes hold: a few petals sink from above the head.</summary>
     public static void Weakened(Fighter who) { Ready(); HolyArt.Scatter(who.Drawn + Vector3.up * 1.35f, Vector3.down * 1.1f, 0, 6, 3, .15f, .22f, .9f); }
 
+    /// <summary>One of the pushes after Unbroken Vow. number: 1 to 3; wide: how far it reaches, metres. The VFX team draws it; until then an edge on the floor.</summary>
+    public static void Pulse(Fighter who, int number, float wide) => Areas.Show(Areas.Kind.Help, Areas.Sign.Light, who.transform.position, wide, .15f, Areas.Add.Feathers);
+    /// <summary>She is gone from one place and stands at another one. The VFX team draws it.</summary>
+    public static void Fled(Fighter who, Vector3 from, Vector3 to) { }
     /// <summary>Unbroken Vow. line: 1 at 66 %, 2 at 33 %.</summary>
     public static void Vow(Fighter who, int line) { var a = Start_(Kind.Vow, who, HolyArt.VowTime); a.line = line; a.mark = Bone(who, HumanBodyBones.Head); }
 
