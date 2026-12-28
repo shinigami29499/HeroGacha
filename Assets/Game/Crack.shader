@@ -31,7 +31,7 @@ Shader "Game/Crack"
                 float on = step(r + (n - .5) * .25, front), line_ = smoothstep(wide + e, wide - e, gap) * on, heat = saturate(1.25 - r * .9 - cool * 1.5 + (n - .5) * .5), halo = smoothstep(wide * 3.5 + .06, 0, gap) * on * heat;
                 half burnt = smoothstep(1, .35, r + (n - .5) * .5) * .62 * on * (1 - smoothstep(.7, 1, cool));
                 half3 lava = Heat(.10 + .78 * heat * heat);
-                half a = max(burnt, line_ * (1 - smoothstep(.75, 1, cool))); half3 c = half3(.045, .03, .035) * burnt * (1 - line_) + lava * line_ * (1 - smoothstep(.75, 1, cool)) + Heat(.24) * halo * .6 * (1 - line_);
+                half a = max(max(burnt, line_ * (1 - smoothstep(.75, 1, cool))), halo * .6 * (1 - line_)); half3 c = half3(.045, .03, .035) * burnt * (1 - line_) + (lava * line_ * (1 - smoothstep(.75, 1, cool)) + Heat(.24) * halo * .6 * (1 - line_)) * (1 + _Own.xyz);
                 half ink = smoothstep(wide * 1.5 + e * 2.5, wide + e * .5, gap) * on * (1 - line_) * (1 - smoothstep(.6, 1, cool)) * .70; c = c * (1 - ink) + (_Cold > .5 ? InkCold : InkFire) * ink; a = max(a, ink);          // the drawn edge of the glowing cracks
                 return half4(lerp(c, a, _Impact), a);
             }

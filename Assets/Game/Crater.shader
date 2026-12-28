@@ -61,7 +61,7 @@ Shader "Game/Crater"
                     float side = abs(i.kind.z) + (fine - .5) * .5; a *= smoothstep(1, .62, side) * i.glow.y * .92; line_ = smoothstep(.38, .62, side); o *= .30; g *= smoothstep(.75, .0, side) * 1.05;
                 }
                 else if (i.kind.x < .5) { float vein = 1 - abs(n * .62 + fine * .38 - .5) * 2; g *= .20 + .42 * n + .42 * smoothstep(.55, 1, vein); }          // embers in the ground: a soft bed, brighter veins
-                half3 c = o * i.light + (o + .02) * i.pools * 1.5; half h = saturate(g); c = Air(c, i.w); float x = smoothstep(.2, 1, _Life.x); half3 hot = cold ? half3(.34, .58, 1.45) * ((.35 + .9 * h) * (1 - x) * (1 - x)) + Lava(h * .34) * (x * x) : Lava(h * .72); c = lerp(c, hot, smoothstep(.04, .72, h) * .90); c = lerp(c, (cold ? InkCold : InkFire) * .8, line_ * .75); a *= i.glow.w;
+                half3 c = o * i.light + (o + .02) * i.pools * 1.5; half h = saturate(g); c = Air(c, i.w); float x = smoothstep(.2, 1, _Life.x); half3 hot = cold ? half3(.34, .58, 1.45) * ((.35 + .9 * h) * (1 - x) * (1 - x)) + Lava(h * .34) * (x * x) : Lava(h * .72); c = lerp(c, hot * (1 + _Own.xyz), smoothstep(.04, .72, h) * .90); c = lerp(c, (cold ? InkCold : InkFire) * .8, line_ * .75); a *= i.glow.w;
                 return half4(c * a, a);
             }
             ENDHLSL
@@ -77,6 +77,7 @@ Shader "Game/Crater"
             #pragma fragment frag
             #include "Stage.hlsl"
             #include "Lava.hlsl"
+            #include "Ink.hlsl"
             TEXTURE2D(_Map); SAMPLER(sampler_Map); float4 _Size, _Spot[24], _Age[24], _Met[24];
             struct V { float4 p : SV_POSITION; float2 q : TEXCOORD0; float3 w : TEXCOORD1; half3 light : TEXCOORD2; nointerpolation float4 spot : TEXCOORD3; nointerpolation float4 life : TEXCOORD4; nointerpolation float3 met : TEXCOORD5; };
             V vert(float3 p : POSITION)
@@ -142,7 +143,7 @@ Shader "Game/Crater"
                     }
                     hot = Hot(glow, tone, t);
                 }
-                half3 c = Air(o.rgb / max(o.a, .001), i.w) * o.a; half g = smoothstep(.04, .72, glow) * .92; c = c * (1 - g) + hot * g; return half4(c, o.a + g * (1 - o.a));
+                half3 c = Air(o.rgb / max(o.a, .001), i.w) * o.a; half g = smoothstep(.04, .72, glow) * .92; c = c * (1 - g) + hot * (1 + _Own.xyz) * g; return half4(c, o.a + g * (1 - o.a));
             }
             ENDHLSL
         }
