@@ -29,7 +29,7 @@ public partial class Hud
         Word(At(all, 580, 800, 400, 50), Said("raise.cost"), 32, Lead, thick: true, dark: false);
         Price(580, Reward.Of.Coins, coins); Price(940, Reward.Of.Books, books);
         bool can = Progress.Coins >= coins && Progress.Books >= books;
-        Press(all, 1360, 820, 520, 180, "raisedo", Said("raise.button"), Kind_.Orange, () => { if (Progress.Raise(job)) Open("raise"); }, can, 66);
+        Orange(all, 1880 - MainW, 836, true, "raisedo", Said("raise.button"), () => { if (Progress.Raise(job)) Open("raise"); }, can: can);
         if (!can) Word(At(all, 580, 970, 760, 50), Said(Progress.Coins < coins ? "raise.coins" : "raise.books"), 32, new Color(.78f, .16f, .12f), thick: true, dark: false);
 
         void Line(float y, float high, string name, string was, string will, float size)
@@ -68,7 +68,7 @@ public partial class Hud
         }
         Press(all, x, y, 260, 180, "pickempty", Said("members.empty"), Kind_.White, () => Seat(null), size: 34);
         Word(At(all, 87, y + 196, 1300, 44), Said("members.note"), 30, Lead, dark: false);
-        Press(all, 1500, y, 380, 180, "membersdone", Said("done"), Kind_.Orange, () => Open("team"), size: 52);
+        Orange(all, 1880 - MainW, y + 15, true, "membersdone", Said("done"), () => Open("team"));
     }
 
     /// <summary>Into the chosen place. A team without anybody is not taken.</summary>

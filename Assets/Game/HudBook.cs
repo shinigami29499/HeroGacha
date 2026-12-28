@@ -102,7 +102,7 @@ public partial class Hud
         Word(At(r, 36, 0, 220, H), "Your team", 32, Ink, thick: true, dark: false); int i = 0;
         foreach (var j in Progress.Fielded()) { if (i >= Slots) break; var k = Kit.Of(j); var f = At(r, 260 + i++ * 112, 14, 100, 100); Draw(At(f, 0, 0, 100, 100), Portrait(k, 0, 1, .8f), Color.white).Round(12); Flat(At(f, 0, 93, 100, 7), Element(k).strip); }
         for (; i < Slots; i++) { var f = At(r, 260 + i * 112, 14, 100, 100); Flat(f, A(Hair, .28f)).Round(12); Flat(At(f, 0, 0, 100, 100), A(Lead, .45f)).Round(12).Line(2); Flat(At(f, 36, 36, 28, 28), A(Lead, .35f)).Cut(14); }
-        var b = At(r, 1372, 20, 408, 88); places["positions"] = b; Flat(b, Fire).Capsule(44).Foot(new Color(.90f, .38f, .09f)); Sign(At(b, 40, 25, 38, 38), "melee", Color.white); Word(At(b, 96, 0, 300, 88), "Team positions", 32, Color.white, thick: true, dark: false); OnTap(Flat(At(b, 0, 0, 408, 88), Clear), () => Open("team"));
+        Orange(r, 1800 - 28 - SmallW, (H - SmallH) / 2, false, "positions", "Team positions", () => Open("team"), "melee");
     }
 
     /// <summary>Two rows that can be pushed sideways.</summary>

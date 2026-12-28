@@ -83,8 +83,8 @@ public partial class Hud
         float w = Across / keys.Count; Flat(At(side, Margin, FootY - 4, Across, 2), Hair);
         for (int i = 0; i < keys.Count; i++)
         {
-            var (name, text, act, on, says) = keys[i]; var cell = At(side, Margin + i * w, FootY, w, Finger); places[name] = cell; OnTap(Flat(cell, Clear), act); bool main = name == "playreset";
-            var lamp = YardButton(cell, w, text, 27, main ? Fire : Plate, main ? Color.white : Ink); lamp.on = on; lamp.says = says; lamps.Add(lamp);
+            var (name, text, act, on, says) = keys[i]; var cell = At(side, Margin + i * w, FootY, w, Finger); places[name] = cell; OnTap(Flat(cell, Clear), act);
+            var lamp = YardButton(cell, w, text, 27, Plate, Ink); lamp.on = on; lamp.says = says; lamps.Add(lamp);
         }
         static string SpeedWord() => Playground.Speed > .9f ? "Speed 1x" : Playground.Speed > .4f ? "Speed 1/2" : "Speed 1/4";
     }

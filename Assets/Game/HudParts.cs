@@ -76,6 +76,26 @@ public partial class Hud
     /// <summary>Only for checks: moves the list of this name, 0 its top, 1 its end. Returns how far it can be moved.</summary>
     public static float Scroll(string name, float share) { if (!one.places.TryGetValue(name, out var r) || !r || !r.TryGetComponent(out ScrollRect push)) return 0; push.velocity = Vector2.zero; push.verticalNormalizedPosition = 1 - share; return push.content.rect.height - push.viewport.rect.height; }
 
+    // ---------------------------------------------------------------- the orange button
+
+    /// <summary>The two sizes of the orange button (Design/UI.md, "The orange button"): the one main button of a page, and the one inside a card, a panel or a strip. No screen has another.</summary>
+    const float MainW = 460, MainH = 150, SmallW = 300, SmallH = 88;
+    static readonly Color Amber = new(1, .55f, .18f), AmberFoot = new(.91f, .37f, .07f);
+    /// <summary>An orange button with its upper left corner here. What the finger hits is never lower than 144. can: false shows it grey and it does nothing.</summary>
+    RectTransform Orange(Transform on, float x, float y, bool main, string place, string text, Action act, out Slab plate, out Text word, string sign = "", bool menu = false, bool can = true)
+    {
+        float w = main ? MainW : SmallW, h = main ? MainH : SmallH, more = Mathf.Max(0, 144 - h) / 2, cut = main ? 30 : 18, face = main ? 72 : 36, gap = main ? 24 : 14; int size = main ? 60 : 31; var ink = can ? Color.white : Lead;
+        var cell = At(on, x, y - more, w, h + 2 * more); places[place] = cell; if (can) OnTap(Flat(cell, Clear), act);
+        if (can) Flat(At(cell, 0, more + (main ? 8 : 5), w, h), new Color(.1f, .1f, .16f, .30f)).Cut(cut).Soft(main ? 26 : 14); plate = Flat(At(cell, 0, more, w, h), Amber).Cut(cut); Meant(plate, can, Plate);
+        if (sign == "") { if (text != "") size = (int)Mathf.Min(size, size * (w - 40) / Wide(text, size)); word = Word(At(cell, 0, more, w, h), text, size, ink, TextAnchor.MiddleCenter, true, false); return cell; }
+        float room = w - face - gap - (main ? 70 : 40), said = Wide(text, size); if (said > room) { size = (int)(size * room / said); said = Wide(text, size); }
+        float from = (w - face - gap - said) / 2; var s = At(cell, from, more + (h - face) / 2, face, face); if (menu) MenuSign(s, sign, ink); else Sign(s, sign, ink);
+        word = Word(At(cell, from + face + gap, more, said, h), text, size, ink, thick: true, dark: false); return cell;
+    }
+    RectTransform Orange(Transform on, float x, float y, bool main, string place, string text, Action act, string sign = "", bool menu = false, bool can = true) => Orange(on, x, y, main, place, text, act, out _, out _, sign, menu, can);
+    /// <summary>The same button in orange, or in another colour while it is not what is meant.</summary>
+    static void Meant(Slab plate, bool on, Color off) { plate.color = on ? Amber : off; plate.Foot(on ? AmberFoot : off); }
+
     /// <summary>The coloured edge of a card with its little marks.</summary>
     void Edge(RectTransform card, float wide, Color c)
     {

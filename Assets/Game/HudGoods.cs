@@ -24,12 +24,11 @@ public partial class Hud
         Word(At(board, 180, 50, 600, 96), Said("recruit.title"), 56, Ink, thick: true, dark: false);
         Word(At(board, 50, 190, 760, 220), Said("recruit.rule", Amounts.Shards), 34, Lead, TextAnchor.UpperLeft, false, false, true);
         bool can = Progress.Tickets > 0;
-        var draw = Press(all, 1360, 800, 520, 200, "recruitdraw", "", Kind_.Orange, Draw_, can);
-        Word(At(draw, 0, 26, 520, 90), Said("recruit.draw"), 70, can ? Color.white : Lead, TextAnchor.MiddleCenter, true, false); MenuSign(At(draw, 208, 130, 48, 48), "ticket", can ? Color.white : Lead); Word(At(draw, 266, 130, 80, 48), "1", 42, can ? Color.white : Lead, thick: true, dark: false);
+        Orange(all, 1880 - MainW, 850, true, "recruitdraw", Said("recruit.draw"), Draw_, can: can); Worth(all, 1880 - MainW / 2 - 50, 782, 48, Reward.Of.Tickets); Word(At(all, 1880 - MainW / 2 + 10, 782, 80, 48), "1", 42, can ? Ink : Lead, thick: true, dark: false);          // what it costs stands over it
         if (!can)
         {
             Word(At(all, 1020, 620, 860, 50), Said("recruit.none"), 36, Ink, thick: true, dark: false);
-            Press(all, 1020, 820, 300, 160, "recruitget", Said("missions"), Kind_.White, () => Go("missions"));
+            Press(all, 1020, 850, 300, MainH, "recruitget", Said("missions"), Kind_.White, () => Go("missions"));
         }
         if (pulled is { } got) Drawn(got, can);
     }
@@ -42,8 +41,8 @@ public partial class Hud
         var over = Whole(screens["recruit"], "Drawn"); Flat(over, A(Night, .9f)).raycastTarget = true; var all = Box(over, Mid, 0, 0, 1920, 1080);
         Word(At(all, 0, 60, 1920, 90), got.fresh ? Said("recruit.new") : Said("recruit.shards", got.shards), 70, got.fresh ? Gold : White, TextAnchor.MiddleCenter, true);
         HeroCard(all, "recruit", got.hero, 960 - 190, 180, 380);
-        Press(all, again ? 500 : 750, 880, 420, 150, "recruitdone", Said("done"), Kind_.White, () => { pulled = null; Open("recruit"); });
-        if (again) Press(all, 1000, 880, 420, 150, "recruitagain", Said("recruit.again"), Kind_.Orange, Draw_);
+        Press(all, again ? 480 : 730, 880, MainW, MainH, "recruitdone", Said("done"), Kind_.White, () => { pulled = null; Open("recruit"); });
+        if (again) Orange(all, 980, 880, true, "recruitagain", Said("recruit.again"), Draw_);
     }
 
     // ---------------------------------------------------------------- items
@@ -89,7 +88,7 @@ public partial class Hud
         const float w = 520, h = 700, gap = 60; var goods = Progress.Shop; float x = 960 - ((goods.Count + 1) * w + goods.Count * gap) / 2;
         // The free daily gift first.
         bool ready = Progress.GiftReady; var gift = Card(x, "shop.gift"); for (int i = 0; i < Progress.Gift.Count; i++) { var g = Progress.Gift[i]; float cx = w / 2 - Progress.Gift.Count * 110 + i * 220; Worth(gift, cx + 40, 170, 140, g.what); Word(At(gift, cx, 330, 220, 60), "+" + Amount(g.amount), 48, Ink, TextAnchor.MiddleCenter, true, false); }
-        Press(gift, 40, 500, w - 80, 160, "shopgift", Said(ready ? "shop.free" : "shop.taken"), Kind_.Orange, () => { if (Progress.TakeGift()) Open("shop"); }, ready);
+        Orange(gift, (w - SmallW) / 2, 536, false, "shopgift", Said(ready ? "shop.free" : "shop.taken"), () => { if (Progress.TakeGift()) Open("shop"); }, can: ready);
         if (ready) Waits_(gift, w - 20, -12);
         foreach (var good in goods)
         {

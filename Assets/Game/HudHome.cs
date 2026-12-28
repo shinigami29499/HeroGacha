@@ -109,11 +109,11 @@ public partial class Hud
         if (Progress.Problem is { } problem) Word(Box(r, Vector2.one, -right, -174, 1200, 44, Vector2.one), Said("problem." + problem), 22, new Color(.78f, .16f, .12f), TextAnchor.MiddleRight, true, false);
 
         // Where to go. The block keeps to the right edge; on narrow glass it becomes smaller.
-        const float bw = 960, gap = 20, t = (bw - 2 * gap) / 3, th = 250; var block = Box(r, new Vector2(1, 0), -right, 40, bw, 820, new Vector2(1, 0)); float room = wide - right - (cx + cw + 40); block.localScale = Vector3.one * Mathf.Clamp(room / bw, .7f, 1);
+        const float bw = 960, gap = 20, t = (bw - 2 * gap) / 3, th = 315; var block = Box(r, new Vector2(1, 0), -right, 40, bw, 820, new Vector2(1, 0)); float room = wide - right - (cx + cw + 40); block.localScale = Vector3.one * Mathf.Clamp(room / bw, .7f, 1);
         RectTransform Way(int i, string sign, bool menu, string name, string note, string place, Action act)
         {
-            var b = Tile(block, i % 3 * (t + gap), i / 3 * (th + gap), t, th, place, Color.white, act); var s = At(b, 34, 32, 88, 88); if (menu) MenuSign(s, sign, Fire); else Sign(s, sign, Fire);
-            Word(At(b, 30, note == "" ? 160 : 132, t - 40, 60), name, (int)Mathf.Min(44, 44 * (t - 44) / Wide(name, 44)), Ink, thick: true, dark: false); if (note != "") Word(At(b, 30, 192, t - 40, 40), note, 28, Lead, dark: false); return b;
+            var b = Tile(block, i % 3 * (t + gap), i / 3 * (th + gap), t, th, place, Color.white, act); var s = At(b, 34, 44, 108, 108); if (menu) MenuSign(s, sign, Fire); else Sign(s, sign, Fire);
+            Word(At(b, 30, note == "" ? 220 : 188, t - 40, 60), name, (int)Mathf.Min(44, 44 * (t - 44) / Wide(name, 44)), Ink, thick: true, dark: false); if (note != "") Word(At(b, 30, 248, t - 40, 40), note, 28, Lead, dark: false); return b;
         }
         int many = 0; foreach (var j in Everybody()) if (Progress.Owns(j)) many++;
         Way(0, "heroes", false, "Heroes", many == 1 ? "1 hero" : $"{many} heroes", "homeheroes", () => Open("heroes")); Way(1, "melee", false, "Team", "positions", "hometeam", () => Open("team"));
@@ -122,9 +122,7 @@ public partial class Hud
         var shop = Way(4, "shop", true, Said("shop"), "", "homeshop", () => Go("shop")); if (gift) Waits_(shop, t - 20, -10);
         Way(5, "fist", false, "Playground", "Try a hero", "homeplayground", () => { toHome = true; Try(Playground.Who); });
 
-        var story = At(block, 0, 540, bw, 280); places["homeplay"] = story; Flat(At(story, 0, 10, bw, 280), new Color(.45f, .16f, .02f, .34f)).Cut(36).Soft(30);
-        var face = Flat(At(story, 0, 0, bw, 280), new Color(1, .55f, .18f)).Cut(36).Foot(new Color(.91f, .37f, .07f)); Flat(At(story, 16, 16, bw - 32, 248), A(Color.white, .38f)).Cut(26).Line(3); OnTap(face, () => Open("chapters"));
-        MenuSign(At(story, 70, 70, 140, 140), "book", Color.white); Word(At(story, 260, 66, 640, 150), "Story", 120, Color.white, thick: true, dark: false);
+        Orange(block, bw - MainW, 820 - MainH, true, "homeplay", "Story", () => Open("chapters"), "book", true);
         if (picking) Picking(r);
     }
 

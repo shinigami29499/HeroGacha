@@ -26,8 +26,8 @@ public partial class Hud
             Prizes(r, 900, 52, m.reward, 44, m.taken ? Lead : Ink);
             string way = Toward(m.id);
             if (m.taken) { MenuSign(At(r, w - 300, 50, 48, 48), "check", Lead); Word(At(r, w - 236, 0, 220, h), Said("claimed"), 34, Lead, dark: false); }
-            else if (Due(m)) Press(r, w - 330, 2, 310, 144, "claim" + m.id, Said("claim"), Kind_.Orange, () => { if (Progress.Take(m)) Open("missions"); });
-            else if (way != null) Press(r, w - 330, 2, 310, 144, "go" + m.id, Said("go"), Kind_.White, () => Go(way));
+            else if (Due(m)) Orange(r, w - 30 - SmallW, (h - SmallH) / 2, false, "claim" + m.id, Said("claim"), () => { if (Progress.Take(m)) Open("missions"); });
+            else if (way != null) Press(r, w - 30 - SmallW, (h - SmallH) / 2, SmallW, SmallH, "go" + m.id, Said("go"), Kind_.White, () => Go(way), size: 31);
             if (Due(m)) Waits_(r, -10, -10);
         }
 
@@ -63,6 +63,6 @@ public partial class Hud
             var got = m.reward[i]; var t = At(p, 56 + i * 220, 560, 200, 190); Flat(t, A(Plate, .7f)).Cut(24); Worth(t, 55, 26, 90, got.what); Word(At(t, 0, 128, 200, 50), Amount(got.amount), 40, Ink, TextAnchor.MiddleCenter, true, false);
         }
         if (m.taken) { MenuSign(At(p, 760, 788, 48, 48), "check", Lead); Word(At(p, 824, 780, 300, 64), Said("claimed"), 36, Lead, dark: false); }
-        else Press(p, 680, 720, 420, 150, "mailclaim", Said("claim"), Kind_.Orange, () => { if (Progress.Take(m)) Open("mail"); }, size: 52);
+        else Orange(p, 1104 - SmallW, 768, false, "mailclaim", Said("claim"), () => { if (Progress.Take(m)) Open("mail"); });
     }
 }
