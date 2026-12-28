@@ -1,3 +1,13 @@
+# 26 1.25.1 2026-12-29
+- Home: the first screen is now one painted view, with the menu at its right edge.
+## Heroes
+- Lin, Rising Flame: fire now closes around her fists and feet, and flows out behind her blows.
+- Lin, Fire Dome: it is now a ball of fire that climbs from the ground, and you still see who is inside.
+- Lin: a new card picture, with her dragon as a ring around her.
+- Lin: when she leads the team, her steps now leave low flames from her first hit on.
+## Fight
+- Heavy blows: broken ground, with its craters, slabs and cracks, now shows on phones too.
+
 # 25 1.25 2026-12-29
 - Story: your heroes now talk before and after the fight of each chapter.
 ## Fight
