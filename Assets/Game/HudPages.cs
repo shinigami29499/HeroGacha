@@ -54,6 +54,7 @@ public partial class Hud
         // Now and then: help, the settings, the weather and a new start. The weather's tile puts the five weathers in the place of this row.
         usual = At(p, 30, 530, inner, 160); skies = At(p, 30, 530, inner, 160); var row = new List<(string name, Action<RectTransform, float> face, string text, string note, Action act)>();
         if (HelpWay) row.Add(("help", (t, x) => Word(At(t, x, 14, 80, 80), "?", 64, Fire, TextAnchor.MiddleCenter, true, false), "Help", "", () => Open("help")));
+        row.Add(("legend", (t, x) => Tome(t, x + 8, 22), "Story", "", () => Open("legend")));
         row.Add(("settings", (t, x) => { var c = Box(t, Corner, x + 40, -54, 56, 56); Cog(c, 28, 28, Ink); c.localScale = Vector3.one * 1.8f; }, "Settings", "", () => Open("settings")));
         row.Add(("weather", null, "", "", () => Skies(true)));
         row.Add(("restart", (t, x) => Sign(At(t, x + 12, 24, 56, 56), "again", Ink), "Restart", "from round 1", Again));
@@ -94,6 +95,12 @@ public partial class Hud
     }
     static readonly Color Pale = new(.79f, .81f, .84f);
     RectTransform usual, skies, skyNow; Action showSky;
+
+    /// <summary>An open book, 64 wide: two pages with their lines.</summary>
+    void Tome(RectTransform on, float x, float y)
+    {
+        for (int side = 0; side < 2; side++) { float at = x + side * 34; Flat(At(on, at, y + 6, 30, 46), Ink).Round(5); for (int i = 0; i < 3; i++) Flat(At(on, at + 6, y + 15 + i * 11, 18, 4), Color.white); }
+    }
 
     /// <summary>A tile of the menu: it gives way under the finger as a whole, with all that stands on it.</summary>
     RectTransform MenuTile(Transform on, float x, float y, float w, float h, string name, Action act, Color fill, float corner, out Slab plate)

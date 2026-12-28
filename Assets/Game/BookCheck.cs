@@ -84,7 +84,7 @@ public static class BookCheck
         int n = 0; foreach (string id in new[] { "down", "stun" }) { yield return Ready(); var w = pane.words.Find(x => Glossary.Head(x.id) == id); if (w.id == null) { log.WriteLine($"picture of {id}: no such word WRONG"); continue; } Down(w.at.center); yield return Opened(); yield return Wait(.15f); yield return shot("explain" + ++n); Up(); yield return Wait(.2f); }
         yield return Ready(); var ask = Hud.Area("helphero"); log.WriteLine($"help button of the hero page: {ask.width / Hud.Unit:0} x {ask.height / Hud.Unit:0} {Say(Mathf.Min(ask.width, ask.height) >= 144 * Hud.Unit - .5f)}");
         log.WriteLine($"page, {touch("back")}"); yield return null; yield return null; log.WriteLine($"gallery, {touch("back")}, {Hud.Page} {Say(Hud.Page == "pause")}"); yield return null;
-        yield return Options(log, touch, shot); yield return Resting(log); yield return Manual(log, mean, touch, shot); yield return Yard(log, touch, shot);
+        yield return Options(log, touch, shot); yield return World(log, touch, shot); yield return Resting(log); yield return Manual(log, mean, touch, shot); yield return Yard(log, touch, shot);
         // Every page has been open by now, so every button is known.
         var gaps = Hud.HelpGaps(); log.WriteLine($"help, without an entry: {(gaps.Count == 0 ? "nothing" : string.Join(" ", gaps))} {Say(gaps.Count == 0)}");
     }
@@ -133,12 +133,22 @@ public static class BookCheck
         Saved.Rate = kept; Frames.Pretend = null; Frames.Held = held; Frames.Apply();
     }
 
+    /// <summary>The story of the world: from the menu, every paragraph of the file on the page and all of it inside its panel, and back. Begins and ends in the pause menu.</summary>
+    static IEnumerator World(StringWriter log, Func<string, string> touch, Func<string, IEnumerator> shot)
+    {
+        IEnumerator Calm() { yield return null; for (int i = 0; i < 200 && Hud.Fading; i++) yield return null; for (int i = 0; i < 20; i++) yield return null; }
+        string s = touch("legend"); yield return Calm(); var now = Hud.LegendState; var file = Resources.Load<TextAsset>("world"); int paragraphs = 0, shown = 0;
+        foreach (var raw in (file ? file.text : "").Split('\n')) { var line = raw.Trim(); if (line == "" || line.StartsWith("//") || line.StartsWith("#")) continue; paragraphs++; if (now.words != null && now.words.Contains(line)) shown++; }
+        log.WriteLine($"world story, {s}: page {Hud.Page}, {shown} of {paragraphs} paragraphs, past the panel {Mathf.Max(0, now.over):0} {Say(Hud.Page == "legend" && paragraphs > 0 && shown == paragraphs && now.over <= 0)}"); yield return shot("legend");
+        s = touch("legendback"); yield return Calm(); log.WriteLine($"world story, {s}: page {Hud.Page} {Say(Hud.Page == "pause")}");
+    }
+
     /// <summary>Battery: on every page that covers the fight the camera draws nothing, a still page is drawn about 30 times a second, and both are back in the fight. No finger may be on the glass meanwhile. Begins and ends in the pause menu.</summary>
     static IEnumerator Resting(StringWriter log)
     {
         IEnumerator Calm() { float t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t < 2.5f || Hud.Fading && Time.realtimeSinceStartup - t < 8) yield return null; }
         var cam = Camera.main; int held = Frames.Held, mask = cam.cullingMask == 0 ? -1 : cam.cullingMask; Frames.Held = 0; Frames.Apply();
-        foreach (string page in new[] { "pause", "settings", "help", "heroes", "hero", "team", "news", "pause" })
+        foreach (string page in new[] { "pause", "settings", "legend", "help", "heroes", "hero", "team", "news", "pause" })
         {
             Hud.Open(page); yield return Calm(); int cards = page is "heroes" or "hero" ? Hud.Films(page).cards : 0, want = cards > 0 ? 1 : Mathf.Max(1, Application.targetFrameRate / 30), every = UnityEngine.Rendering.OnDemandRendering.renderFrameInterval;
             log.WriteLine($"battery, page {page}: the camera draws {(cam.cullingMask == 0 ? "nothing" : "the fight")}, every {every}. picture of {Application.targetFrameRate} a second is drawn, {cards} moving cards {Say(Hud.Page == page && cam.cullingMask == 0 && every == want)}");
