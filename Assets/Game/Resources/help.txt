@@ -180,6 +180,20 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 - The hero is down.
 ! Save it for a crowd or a giant.
 
+## Crushing blow | skull
++ Use: giants and some warriors
++ Wait: [n:@crushevery s]
+= A ring shows whom it will hit, for [n:@crushwind s].
+= Takes [n:@crushpart%] of full health and [down:knock down].
+= A giant's takes [n:@crushgiant%].
+= [block:Block] and [evade:evade] do not help.
+= [barrier:Barriers] do not help either.
+= Sanctuary halves the damage.
+- Any [ultimate:ultimate] that hits the enemy.
+- It then gets [stun:stun] and takes [n:+@crushmore%] damage for [n:@crushopen s].
+- The hero who does it gets [n:@crushmana] [mana:mana].
+! Keep an ultimate ready for it. AUTO does not wait for it.
+
 ## Camera | reach
 + Use: drag or pinch
 + Wait: none

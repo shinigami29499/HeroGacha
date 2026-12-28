@@ -59,7 +59,7 @@ public partial class Hero : Ranked
     // Leaps up, hangs in the air for a moment, dives.
     static readonly Strike Slam = new() { name = "hit2", pose = "dragon", windup = 1.22f, hold = .62f, recover = .5f, freeze = .14f, hop = 1.75f, heavy = true, stay = true, weight = 3, art = Art.Slam };
     // Dragon Flame has two areas: in the middle it hurts more and knocks down, around that less and it knocks away (owner, 27 December 2026).
-    static readonly Strike Core = new() { name = "dragon", damage = 50, freeze = .16f, push = 3, weight = 3 }, Brim = new() { name = "dragon", damage = 28, freeze = .12f, push = 3, weight = 2 };
+    static readonly Strike Core = new() { name = "dragon", great = true, damage = 50, freeze = .16f, push = 3, weight = 3 }, Brim = new() { name = "dragon", great = true, damage = 28, freeze = .12f, push = 3, weight = 2 };
     static readonly Strike Quake = new() { name = "dragon", damage = 34, freeze = .16f, push = 3, weight = 3 };
     // Arms up: ultimates that are called, not struck.
     static readonly Strike Raise_ = new() { name = "hit1", pose = "cast", windup = .55f, hold = .45f, recover = .4f, stay = true, art = Art.Call };
@@ -98,6 +98,7 @@ public partial class Hero : Ranked
     public static bool Auto = true; static float called = -9;        // when somebody last called one by itself
     /// <summary>For the screen: who has just called an ultimate.</summary>
     public static Hero Caller; public static float CalledAt = -9;
+    bool told;                                                       // this ultimate was tapped by the player, not chosen by AUTO: it goes to whoever prepares a crushing blow, if that one is in reach
     bool asked;                                                      // the player tapped the ultimate
     /// <summary>Only for checks: this one stands in the stance, does nothing, and no blow and no shot touches her. Her stacks do not run out. Has to be set to null afterwards.</summary>
     public static Hero Held;
@@ -216,7 +217,7 @@ public partial class Hero : Ranked
         if (knight) { Fx.Quake(at, Right ? 1 : -1, Tone, .8f); FollowCam.Kick(lead ? .5f : .15f); if (lead) Fx.Slow(.30f, .30f); } else Fx.Slam(at, Right ? 1 : -1, Tone, dragon, leap ? .75f : 1, lead);
         dragon = null;          // from here on the effect leads it
         if (leap) { Burst(at); return; }
-        var hard = Quake; hard.damage *= Might; if (knight) { hard.damage *= WallPart; wallEnd = Time.time + WallTime; Stand(1.6f); Fx.Shield(this, 1.6f); foreach (var h in Team) if (h != this && h.Alive) Fx.Bless(h.transform, 1.4f, 1.2f); }
+        var hard = Quake; hard.great = true; hard.damage *= Might; if (knight) { hard.damage *= WallPart; wallEnd = Time.time + WallTime; Stand(1.6f); Fx.Shield(this, 1.6f); foreach (var h in Team) if (h != this && h.Alive) Fx.Bless(h.transform, 1.4f, 1.2f); }
         foreach (var f in All.ToArray())
             if (f is Foe && f.Alive && Flat(f.transform.position - at).magnitude < SlamWide)
             {
@@ -311,10 +312,11 @@ public partial class Hero : Ranked
     public Vector3 Landing => land;
     public bool Aimed => falls;
 
+    Vector3 mid_;
     void Spring(Fighter foe)
     {
         leap = true; off = falls = false; Stand(strike.windup * Crouch);          // nobody pushes her about while she crouches
-        leapt = transform.position; if (!Pays(leapt, Reach_, foe, out var mid)) mid = leapt + Aim * 1.5f; wish = foe;
+        leapt = transform.position; if (told && Foe.Crusher is { } c && Flat(c.transform.position - leapt).magnitude <= Reach_ + CoreWide) { mid_ = Flat(leapt) + Vector3.ClampMagnitude(Flat(c.transform.position - leapt), Reach_); foe = c; } else if (!Pays(leapt, Reach_, foe, out mid_)) mid_ = leapt + Aim * 1.5f; var mid = mid_; wish = foe;
         Settle(leapt, mid); first = Aim; float far = Flat(land - leapt).magnitude; peak = Inside(land - Aim * Mathf.Clamp(far * .36f, .9f, Dive));          // never straight up and down: from close by she leaps back a little first
         FollowCam.Include(land, 2.4f);
         if (Flat(land - peak).magnitude < .6f) peak = Inside(land + new Vector3(0, 0, land.z > .3f ? -1 : 1));          // no room behind her at the edge
@@ -360,7 +362,7 @@ public partial class Hero : Ranked
             Areas.Show(Areas.Kind.Attack, Areas.Sign.Fire, spot, RainWide, RainFlight, Areas.Add.Drops);
             var from = spot + new Vector3(-1.6f, 5, .8f); float own = Random.Range(0, 50f); var way = (spot - from).normalized;
             for (float t = 0; t < RainFlight; t += Time.deltaTime) { Fx.Comet(Vector3.Lerp(from, spot + Crater.Shift(spot), t * t / (RainFlight * RainFlight)), way, .34f, own); yield return null; }
-            Fx.Erupt(spot, Tone, .95f); Fx.Boom(spot + Crater.Shift(spot) + Vector3.up * .3f, .8f); FollowCam.Kick(.12f); var s = Strong(new Strike { damage = 20, freeze = .06f, push = 2, weight = 0 });
+            Fx.Erupt(spot, Tone, .95f); Fx.Boom(spot + Crater.Shift(spot) + Vector3.up * .3f, .8f); FollowCam.Kick(.12f); var s = Strong(new Strike { great = true, damage = 20, freeze = .06f, push = 2, weight = 0 });
             foreach (var f in All.ToArray()) if (f is Foe && f.Alive && Flat(f.transform.position - spot).magnitude < RainWide) { f.Hurt(this, s, f.Drawn + Vector3.up * .6f); f.Sear(this, RainStacks); }
         }
     }
@@ -374,7 +376,7 @@ public partial class Hero : Ranked
         }
         IEnumerator Arrow(Vector3 dir, bool trace)          // trace: only some leave a mark, 21 would be too many
         {
-            var at = transform.position + dir * .5f + Vector3.up * .75f; var met = new HashSet<Fighter>(); float own = Random.Range(0, 50f); var s = Strong(new Strike { damage = 9, freeze = .04f, push = 2.6f, weight = 0 }); var ride = Shift;
+            var at = transform.position + dir * .5f + Vector3.up * .75f; var met = new HashSet<Fighter>(); float own = Random.Range(0, 50f); var s = Strong(new Strike { great = true, damage = 9, freeze = .04f, push = 2.6f, weight = 0 }); var ride = Shift;
             for (float t = 0; t < .62f; t += Time.deltaTime)
             {
                 at += dir * (14 * Time.deltaTime); ride = Vector3.Lerp(ride, Crater.Shift(at), 1 - Mathf.Exp(-12 * Time.deltaTime)); Fx.Comet(new Vector3(at.x, Mathf.Lerp(at.y, .08f, Mathf.InverseLerp(.40f, .62f, t)), at.z) + ride, dir, .13f, own);
@@ -396,7 +398,7 @@ public partial class Hero : Ranked
 
     void Cast(Fighter foe)
     {
-        Cancel(); Power = 0; chain = Over; guard = evade = ward = -1; due = false; roll = 0; asked = false; casting = Safe = true; Caller = this; CalledAt = Time.unscaledTime; called = Time.time; Calls++;
+        Cancel(); Power = 0; chain = Over; guard = evade = ward = -1; due = false; roll = 0; told = asked; asked = false; casting = Safe = true; Caller = this; CalledAt = Time.unscaledTime; called = Time.time; Calls++; Voice.Call(this, Voice.Kind.Ultimate);
         float far = foe ? Flat(foe.transform.position - transform.position).magnitude : 0;
         switch (job)
         {
@@ -431,7 +433,7 @@ public partial class Hero : Ranked
     /// <summary>Whom she fights: the rules in Targets.cs.</summary>
     Fighter Pick() => Choose(chosen as Ranked);
 
-    protected override void OnHurt() { if (Unbroken()) return; if (!Alive) { FollowCam.Kick(.2f); if (Beaten) Fx.Slow(.3f, .6f); } }
+    protected override void OnHurt() { if (Unbroken()) return; if (!Alive) Voice.Call(this, Voice.Kind.Lose); else if (Health < maxHealth * Voice.Low) Voice.Call(this, Voice.Kind.Low); if (!Alive) { FollowCam.Kick(.2f); if (Beaten) Fx.Slow(.3f, .6f); } }
 
     /// <summary>Her place in the team. The fallen leave no gap.</summary>
     public Vector3 Spot { get { int k = 0, n = 0; foreach (var h in Team) if ((h.Alive || h == this) && h.Column == Column) { n++; if (h.Place < Place) k++; } return Formation.Spot(Column, k, n, Flank); } }

@@ -61,7 +61,7 @@ public partial class Foe : Ranked
     }
 
     protected override void Awake() { base.Awake(); Light(2); Left++; Seen = true; wait = Random.Range(.5f, 1.8f); shoot = Random.Range(3f, 7f); quiet = 0; }
-    protected override void OnDestroy() { base.OnDestroy(); if (Alive) Left--; }
+    protected override void OnDestroy() { base.OnDestroy(); if (Crusher == this) Crusher = null; if (Alive) Left--; }
 
     protected override (float often, float times) Lucky => Giant ? (0, 1) : base.Lucky;          // a giant hits hard enough
     public override Defence Toughness => Giant ? Defence.Giant : Thrower ? Defence.FoeAfar : Defence.Foe;
@@ -96,7 +96,7 @@ public partial class Foe : Ranked
     public void Shoot() { shoot = Thrower ? Random.Range(2.2f, 3.4f) : Random.Range(6f, 10f); quiet = Time.time + (Thrower ? .8f : 2); if (!Alive || Stunned) return; Fx.Warn(Drawn + Vector3.up * 1.5f); Cancel(); target = null; ByHand = false; since = 0; Begin(Throw); }
     protected override void Caught() => wait = Mathf.Min(wait, .4f);
 
-    protected override void Struck(Strike s) { if (s.art == Art.Wave && prey && !Close) prey.StartCoroutine(Fly(this)); }
+    protected override void Struck(Strike s) { if (s.art == Art.Crush) Crash(); if (s.art == Art.Wave && prey && !Close) prey.StartCoroutine(Fly(this)); }
 
     static System.Collections.IEnumerator Fly(Foe by)
     {
@@ -127,9 +127,18 @@ public partial class Foe : Ranked
     {
         Fx.Warn(Drawn + Vector3.up * 1.4f); target = hero;
         if (blow < 0) blow = Random.Range(0, Blows.Length);
-        var s = Blows[blow++ % Blows.Length]; if (!Has(s.name)) s.name = "hit3"; s.damage *= Fury * (Giant ? 1.4f : 1); if (Giant || hard) { s.heavy = true; s.windup *= 1.25f; }
+        var s = Blows[blow++ % Blows.Length]; if (!Has(s.name)) s.name = "hit3"; s.damage *= Fury * (Giant ? 1.4f : 1) * bigger; if (Giant || hard) { s.heavy = true; s.windup *= 1.25f; }
         s.step = Mathf.Clamp(far - Reach(s.name) - .22f, 0, 1.7f);
         Begin(s);
+    }
+
+    /// <summary>Walks past the heroes to the light behind them and strikes nobody (Trial.Rule.through).</summary>
+    public bool Passer; const float PassPace = 2;          // metres a second
+    void Pass_()
+    {
+        prey = null; locked = outer = false; if (Stunned) { Tick(Vector3.zero); return; }
+        var to = Flat(Trial.Light - transform.position); if (to.magnitude < .8f) { Trial.Through++; Fx.Burst(Drawn + Vector3.up * .6f, .7f); Destroy(gameObject); return; }
+        var walk = Past(to, null) * PassPace; if (Firm) walk = Vector3.zero; else Head(walk); if (Tick(walk)) Play("run", .15f);
     }
 
     /// <summary>Takes shape in half a second: the player may have the picture so wide that the place is seen. Looks only.</summary>
@@ -142,7 +151,7 @@ public partial class Foe : Ranked
         guard -= Time.deltaTime;
         if (!Alive) 
         {
-            Tick(Vector3.zero);                       // the fallen still fly, bounce and slide
+            Lower(false); Tick(Vector3.zero);         // the fallen still fly, bounce and slide
             // The whole recorded fall is seen, then the body falls apart.
             down += Time.deltaTime; gone = Mathf.Clamp01((down - set.Find("fall").length - .3f) / .8f);
             if (gone > .3f) { GetComponentsInChildren(shades); foreach (var r in shades) r.enabled = false; }          // the painted shadow
@@ -161,6 +170,7 @@ public partial class Foe : Ranked
             if (go) { Head(gap); Play("run", .15f); } else { Face(Vector3.left); Play("idle", .15f); } return;
         }
         Safe = false; if (Eager) { Eager = false; if (!Stunned) Charge(); }
+        Hero.Ring(this); if (!Dashing && Crushes_(Time.deltaTime)) return; if (Passer) { Pass_(); return; }
         if (Dashing) { if (Rush()) { Safe = job == Job.Assassin; return; } wait = job == Job.Assassin ? 0 : .1f; }
         else if (!Stunned && (move == null || landed || Called) && StepIn()) { wait = .1f; return; }
         Relieve(); if ((look_ -= Time.deltaTime) < 0 || !prey || !prey.Alive) { look_ = Random.Range(.45f, .65f); var old = prey; prey = Pick(); if (prey != old && !Thrower) locked = outer = false; }          // a new opponent: run there first

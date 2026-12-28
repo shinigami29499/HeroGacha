@@ -24,7 +24,7 @@ public partial class Hero
     static Strike[] Blade(string first, string second) { var a = LielleBeats[0]; var b = LielleBeats[1]; a.name = first; b.name = second; return new[] { a, b }; }
     static readonly Strike
         Stab = new() { name = "hit2", windup = .20f, hold = .18f, recover = .26f, damage = 50, freeze = .18f, push = 2.5f, heavy = true, mild = true, single = true, weight = 2, sure = true, silence = PierceSilence, bleed = PierceBleed },
-        Execute = new() { name = "hit2", windup = .30f, hold = .24f, recover = .34f, damage = 150, freeze = .22f, push = 4, heavy = true, mild = true, single = true, weight = 3, bleed = FallBleed };
+        Execute = new() { name = "hit2", great = true, windup = .30f, hold = .24f, recover = .34f, damage = 150, freeze = .22f, push = 4, heavy = true, mild = true, single = true, weight = 3, bleed = FallBleed };
 
     bool Assassin => job == Job.Assassin;
     int thrusts; float edge, fleet; bool aimed;          // thrusts: basic hits that landed; edge: critical damage gathered; fleet: seconds she is still faster; aimed: her blow goes at a weak point
@@ -98,7 +98,7 @@ public partial class Hero
     IEnumerator Executes_()
     {
         Stand(FallCoil); for (float t = 0; t < FallCoil && Alive; t += Time.deltaTime) yield return null;
-        var foe = Alive ? Frailest() : null; if (!foe) { casting = false; yield break; }
+        var foe = !Alive ? null : told && Foe.Crusher ? Foe.Crusher : Frailest(); if (!foe) { casting = false; yield break; }
         Executes++; var off = Flat(transform.position - foe.transform.position); if (off.magnitude < .05f) off = -Aim; float a = Mathf.Atan2(off.z, off.x) + Round(foe, off); var at = Flat(foe.transform.position) + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * Back_;
         Fx.Shade(this, Tone, .22f, .30f, true, .55f, .4f, 0, .05f); Fx.Dust(transform.position, Vector3.zero, 8); Breakaway(); Place_(at + Vector3.up * .02f); chosen = foe; look_ = 1; locked = false; Face(foe.transform.position - at); Fx.Dust(at, Vector3.zero, 6);
         var s = Execute; s.sure = foe.Far; aimed = foe.Far; Attack(s, foe);
