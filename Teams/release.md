@@ -6,7 +6,7 @@ Held by: orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 (Orca, `HG release
 
 - 1.8 (build 8) with the interface's `21d9b6a`, in the Drive (`Latest`, `App versions\1.8 (2026-12-28)`) and on the download route. `main` pushed. Not tried on a phone. Check of the join: `refresh`, one `demo` with 0 errors in `editor.log`; game files identical to what the interface ran.
 - Unity is closed, the lock is free. The one whose turn it is starts it: `"C:/Program Files/Unity/Hub/Editor/6000.6.7f1/Editor/Unity.exe" -projectPath E:/Project/HeroGacha -logFile E:/Project/HeroGacha/Logs/editor.log`.
-- Window now: design's picture turn (`24d7acb`), then the interface's camera mend (`6d06940`).
+- Design passed (`2b0a5e3`). Window now: the interface's camera mend (`6d06940`); then both ship together as 1.9 (design alone if the mend fails). After the join run `live.sh build` (the fight body stays old after `refresh`).
 
 Owner, 28 December, through the main session (`msg_91289e29b52d`): decide obvious things and what you are confident suits their taste, say it in one line in READY. Still theirs: money, sign-ins, downloads and installs, deleting for good, messages to people, a new class, and what they want to see first. Tests stay as they are. 1.4 ships as soon as it passes.
 
@@ -50,8 +50,8 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | done | Interface | `c24a715`: **failed** (playground panel drawn at 0.71 size), not joined | yes |
 | done | Fight | `89afdd5`: passed, ships as 1.7 | yes |
 | done | Interface | `21d9b6a`: passed, 0 `WRONG`, ships as 1.8 | yes |
-| now | Design | `24d7acb` (Lin shoulders: `Hero.fbx`, `red_parts.py`): pictures before and after: `refresh`, `bones front`, `bones front full`, one `demo` | no |
-| next | Interface | `6d06940` (playground camera: dummy no longer behind the panel): `refresh`, `build`, `touch "buttons and menus"` | no |
+| done | Design | `2b0a5e3` (Lin shoulders): passed; ships with the interface mend as 1.9 (`build` once after the join) | yes |
+| now | Interface | `6d06940` (playground camera: dummy no longer behind the panel): `refresh`, `build`, `touch "buttons and menus"` | no |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
 
