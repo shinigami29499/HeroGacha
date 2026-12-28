@@ -144,6 +144,9 @@ public partial class Hero : Ranked
     /// <summary>A round begins again: she is as she was at its beginning. No life: she had already fallen and lies there.</summary>
     public void Resume(float life, float power) { Power = power; if (life > 0) { Leave(life); return; } Lie(); }
 
+    /// <summary>One roll for both: 1 she evades, 2 she blocks, 0 neither. From outside her front angle only the block falls away.</summary>
+    int Rolled(Fighter by, in Strike s, float luck) => luck < Kit.evade ? 1 : luck < Kit.evade + Kit.block && Inside(by, s, Kit.angle) ? 2 : 0;
+
     /// <summary>Every blow against her comes here first: an open dome stops it, else she may step aside, else skill 2 may save her. Whoever is stunned can do neither; a dome that already stands still stops it.</summary>
     protected override bool Parry(Fighter by, Strike s, Vector3 point)
     {
@@ -151,8 +154,8 @@ public partial class Hero : Ranked
         if (Waits) { if (Meet_(by, point, s.shot)) return true; }
         else if (guard < 0 && !Plain && !casting && !Stunned)
         {
-            float luck = Random.value; if (luck < Kit.evade) { Slip(by, s.shot); return true; }
-            if (luck < Kit.evade + Kit.block) { if (Stats.Blocked > 0) Spend(s.damage * by.Dealt * Open * Stats.Blocked); Brace(by, point, s.shot); return true; }
+            int roll_ = Rolled(by, s, Random.value); if (roll_ == 1) { Slip(by, s.shot); return true; }
+            if (roll_ == 2) { if (Stats.Blocked > 0) Spend(s.damage * by.Dealt * Open * Stats.Blocked); Brace(by, point, s.shot); return true; }
             if (!Can(Kit.Active)) { }
             else if (Wait <= 0 && Kit.second == Kit.Second.Slip) { Wait = Kit.rest; Slip(by, s.shot); return true; }
             else if (Wait <= 0 && Kit.second == Kit.Second.Dome) Raise(by);
@@ -258,7 +261,7 @@ public partial class Hero : Ranked
         for (float t = 0; t < 1.6f; t += Time.deltaTime)
         {
             if (foe && foe.Alive) way = (foe.transform.position + Vector3.up * .7f - at).normalized; else { way = (way + Vector3.down * (2.5f * Time.deltaTime)).normalized; if (at.y < .08f) { Fx.Land(at, Tone, size); yield break; } }          // its target has fallen: it comes down
-            at += way * (speed * Time.deltaTime); float left = foe && foe.Alive ? (foe.transform.position + Vector3.up * .7f - at).magnitude : 1; ride = Vector3.Lerp(ride, foe && foe.Alive ? foe.Shift : Crater.Shift(at), speed * Time.deltaTime / Mathf.Max(left, speed * Time.deltaTime)); Fx.Comet(at + ride, way, size, own);
+            at += way * (speed * Time.deltaTime); float left = foe && foe.Alive ? (foe.transform.position + Vector3.up * .7f - at).magnitude : 1; ride = Vector3.Lerp(ride, foe && foe.Alive ? foe.Shift : Crater.Shift(at), speed * Time.deltaTime / Mathf.Max(left, speed * Time.deltaTime)); Fx.Comet(at + ride, way, size, own); if (foe is Ranked aim && aim.Alive) aim.Aimed(.1f, -way);
             if (foe && foe.Alive && (foe.transform.position + Vector3.up * .7f - at).magnitude < .30f + speed * Time.deltaTime)
             {
                 if (wide > 0) { Fx.Boom(at + ride, wide * .75f); foreach (var f in All.ToArray()) if (f is Foe && f != foe && f.Alive && Flat(f.transform.position - at).magnitude < wide) f.Hurt(this, s, f.Drawn + Vector3.up * .7f); }

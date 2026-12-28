@@ -83,7 +83,7 @@ public partial class Hero
     void Answer(int rest = 0, bool weak = false)
     {
         if (weak && job == Job.Warrior && Flat(prey.transform.position - transform.position).magnitude > PointFar) { open = 0; return; }
-        open = 0; if (job != Job.Warrior) guard = -1; chain = 0; roll = 0; answering = true; Counters++; Answers++;
+        open = 0; if (job != Job.Warrior) guard = -1; chain = 0; roll = 0; answering = Safe = true; Counters++; Answers++;          // safe from this picture on: what arrives in the same one would make her dodge and lose the answer
         if (job != Job.Warrior) { Attack(FistBlow, prey); return; } if (!weak) { punchRest = rest; Attack(Punch, prey); Ahead(FistWide, FistHalf); return; }
         var s = Point; s.force = s.damage * Might / Normal; s.damage *= Kit.times; s.critical = true; s.rest = rest; Points++; Attack(s, prey);          // no harder a push than a usual blow of this strength
     }
