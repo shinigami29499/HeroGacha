@@ -147,3 +147,9 @@ Held, everything kept:
 - Water assassin card A: approved, not finished, not in the game. Finger fix not run; script `D:/AnimeArt/HeroGacha/rapier/jobs/fix_hand.py` (run from `D:/AnimeArt`, heavy lock), source `rapier/draft/rapier2-hush-22.png`, card `rapier/card/draft-a.png` (1152 x 2048). Then ASSETS.md line (Animagine XL 4.0); showing it in the game needs a hero page entry without name or skills (interface lead).
 - Lin and Celestia backgrounds: drafts `D:/AnimeArt/HeroGacha/work/card-bg/`, script `Design/cards/backgrounds.py`; owner's choice open (Lin 1 or 2, Celestia yes or no).
 - Current shape everywhere: 9:16 (moving card 720 x 1280, main pictures 1152 x 2048, hero page cut 668 x 1156). A new shape means new crops in `Tools/cards.py`, `CARDS.md` sizes, `card_kit.py` W and H, and the drafts again.
+
+## Painting: spare the PC (28 December)
+
+Owner: they like the local model's style; "Can slip some to google if they produce good art? I dont want my pc burned to the ground". Local painting in small batches, one heavy job at a time with pauses, nothing overnight. When the Google sign-in is there: one card in Flow with Nano Banana, `rapier2-hush-24.png` as the style picture, shown beside the local one (credits stay above 190). The local model stays until that test is approved.
+
+Running: Lin and Celestia in the look of `Design/CARDS.md`, `D:/AnimeArt/HeroGacha/work/card-style/` (`paint-small.json`, `one.sh`, 7 pictures). Then the new hero to 5:7 (`D:/AnimeArt/HeroGacha/rapier/jobs/widen.py`, make it 2 seeds first).
