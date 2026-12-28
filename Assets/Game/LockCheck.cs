@@ -95,8 +95,8 @@ public static class LockCheck
         foreach (var f in Fighter.All)
         {
             if (f is not Ranked { Alive: true } r) continue; guards.TryGetValue(r, out var was);
-            if (r.InStance && !r.Guarder) { others++; Say_($"{r.name} ({r.Class}) takes the stance"); }
-            if (r.Guarder) { guarded += dt; if (r.InStance && !was.up) ups++; was.quiet = r.Provoked ? 0 : was.quiet + dt; was.without = r.Provoked && !r.InStance ? was.without + dt : 0; if (r.InStance && was.quiet > Ranked.Lingers + .1f) { lingering++; was.quiet = 0; Say_($"{r.name} keeps the stance"); } if (was.without > .1f) { lacking++; was.without = 0; Say_($"{r.name} has a reason and no stance"); } }
+            if (r.InStance && !r.Shields) { others++; Say_($"{r.name} ({r.Class}) takes the stance"); }
+            if (r.Shields) { guarded += dt; if (r.InStance && !was.up) ups++; was.quiet = r.Provoked ? 0 : was.quiet + dt; was.without = r.Provoked && !r.InStance ? was.without + dt : 0; if (r.InStance && was.quiet > Ranked.Lingers + .1f) { lingering++; was.quiet = 0; Say_($"{r.name} keeps the stance"); } if (was.without > .1f) { lacking++; was.without = 0; Say_($"{r.name} has a reason and no stance"); } }
             was.up = r.InStance; guards[r] = was;
         }
     }
@@ -114,7 +114,7 @@ public static class LockCheck
         float minutes = Mathf.Max(.01f, watched / 60);          // disturbed moments are not in it
         yield return minutes < 1 ? $"aims: changes of a living target: watched only {watched:0} s without a check's hands on the fight, not judged" : $"aims: {changes / minutes:0.0} changes of a living target a minute of a fighter, {returns / minutes:0.00} of them back again within 2 s {Say(returns / minutes < 2)}{(returns / minutes < 2 ? "" : "; " + again)}";
         yield return $"aims: without a target while enemies live {without} times {Say(without == 0)}; dashes of others than warrior and assassin {strangers} {Say(strangers == 0)}; two dashes for one way in {twice} {Say(twice == 0)}; two warriors for one dash {crowds} {Say(crowds == 0)}{(without == 0 ? "" : "; " + lost)}";
-        yield return $"blocks: stance up {ups / Mathf.Max(.01f, guarded / 60):0.0} times a minute of a warrior or knight; missing {lacking} {Say(lacking == 0)}, kept too long {lingering} {Say(lingering == 0)}, taken by another class {others} {Say(others == 0)}";
+        yield return $"blocks: stance up {ups / Mathf.Max(.01f, guarded / 60):0.0} times a minute of a knight; missing {lacking} {Say(lacking == 0)}, kept too long {lingering} {Say(lingering == 0)}, taken by another class {others} {Say(others == 0)}";
         yield return $"locks: {locks} pictures of somebody locked, {many} of them by several {Say(locks > 0)}; a locked warrior or assassin who fights somebody outside of the lock: {bad} {Say(bad == 0)}{(bad == 0 ? "" : "; " + outside)}";
         yield return $"locks: {dashes} dashes of assassins, {unfit} not to the weakest at the longest range {Say(unfit == 0)}; {reached} arrived there{(unfit == 0 ? "" : " (" + wrongly + ")")}, {open} stunned for a moment, behind the target {behind}, stopped on the way there {cut} {(reached - cut < 5 ? "too few to judge" : Say(behind >= (reached - cut) * .6f))}, first hit critical {critical} {(reached < 5 ? "too few to judge" : Say(critical > 0))}";
         yield return $"locks: {broken} dashes broken up by a warrior, short stun {stunned}, thrown back {back / Mathf.Max(1, broken):0.00} m on average, still at each other {bound} {(broken < 3 ? "too few to judge" : Say(stunned >= broken * .7f && bound >= broken * .7f))}; {leaps} short dashes of warriors to a new target {(leaps == 0 ? "not seen" : "ok")}{(first == "" ? "" : "; first: " + first)}";

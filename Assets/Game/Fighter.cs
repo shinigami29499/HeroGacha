@@ -295,14 +295,11 @@ public partial class Fighter : MonoBehaviour
         // The chibi head is large enough to be read: it stays level and never looks up at the sky.
         if (small) nod_ = Gaze(nod_);
         if (Eyes is { } eyes) nod_.y = eyes;
-        // Lin running holds her face down and still, chin in like a boxer's guard (owner, 27 and 28 December 2026): no dip with the steps, nothing of the recorded head.
-        float down = this is Hero { Class: Job.Warrior } ? ran : 0;
-        nod_.x = Mathf.Lerp(nod_.x, Tucked, down); nod_.z = Mathf.Lerp(nod_.z, 0, down);
         // Chin tucked, also through the blows of her usual attacks; it comes and goes within a few pictures, so the head never snaps when one begins.
-        tuck = Mathf.MoveTowards(tuck, (Boxes && (move == null || strike.basic || strike.pose is "coverfist" or "evadeblow") || move == null && Guarded > .5f) && stun <= 0 && Alive ? 1 : 0, Time.deltaTime * 8);
+        tuck = Mathf.MoveTowards(tuck, (Boxes && (move == null && !Runs || move != null && (strike.basic || strike.pose is "coverfist" or "evadeblow")) || move == null && Guarded > .5f) && stun <= 0 && Alive ? 1 : 0, Time.deltaTime * 8);
         nod_.x = Mathf.Lerp(nod_.x, Mathf.Max(nod_.x, Tucked), tuck);
         var aim = Quaternion.LookRotation(Quaternion.AngleAxis(Mathf.Lerp(nod_.y * Side, glance * .80f, ran), Vector3.up) * transform.forward) * Quaternion.Euler(nod_.x, 0, nod_.z * Side) * Quaternion.Inverse(look);
-        aim = Quaternion.Slerp(head.rotation, Quaternion.RotateTowards(head.rotation, aim, 80), Mathf.Lerp(facing * .92f, 1, down));          // a little of the recorded head stays
+        aim = Quaternion.Slerp(head.rotation, Quaternion.RotateTowards(head.rotation, aim, 80), facing * .92f);          // a little of the recorded head stays
         if (neck) neck.rotation = Quaternion.Slerp(Quaternion.identity, aim * Quaternion.Inverse(head.rotation), .4f) * neck.rotation;
         head.rotation = aim;
     }
@@ -345,16 +342,11 @@ public partial class Fighter : MonoBehaviour
     protected virtual float Fastest => 99;
     Runner runner; public Runner Legs => runner;
 
-    /// <summary>How far the block stance is up, 0 to 1 (Stance.cs).</summary>
+    /// <summary>How far the shield is up, 0 to 1 (Stance.cs): knights only.</summary>
     protected virtual float Guarded => 0;
-    bool Shielded => this is Ranked { Class: Job.Knight };
     System.Func<Pose, Pose> carry_;
-    /// <summary>How the upper body is held over a walk or a run: Lin's guarded run, and over it the block stance as far as it is up.</summary>
-    Pose Carry(Pose run)
-    {
-        var held = Boxes ? Poses.Boxed(run) : run; if (Guarded <= 0) return held;
-        return Overlay(held, Shielded ? Poses.ShieldBlocked(run) : Poses.LinBlocked(run), Guarded, false);
-    }
+    /// <summary>How the upper body is held over a walk or a run: everybody moves by the common walk and run, arms swinging (owner, 28 December 2026: "Walk and run motion of lin shouldnt have her hand raise guard"); only a knight keeps the shield before it as far as it is up.</summary>
+    Pose Carry(Pose run) => Guarded <= 0 ? run : Overlay(run, Poses.ShieldBlocked(run), Guarded, false);
     /// <summary>Arms, chest and, standing, the turn of the shoulders of the stance over whatever the body does; legs and hips stay.</summary>
     static Pose Overlay(Pose under, Pose stance, float part, bool standing)
     {
@@ -380,7 +372,7 @@ public partial class Fighter : MonoBehaviour
         else if (Alive && current == "idle") goal = Boxes ? Pose.Mix(Stance, Pose.Mix(Stance, Poses.Sink, .25f), .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2)) : Pose.Mix(Poses.Guard, Poses.Sink, .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2));
         else if (current == "block") { goal = Shelter; speed = ShelterSpeed; if (goal == Poses.Dome) goal = Circle(goal); }
         else if (current == "win") { goal = Pose.Mix(Poses.Cheer, Poses.Guard, .05f + .05f * Mathf.Sin(beat * 2.4f)); speed = 9; }
-        if (Guarded > 0 && goal != null && Alive && stun <= 0 && current == "idle") goal = Overlay(goal, Shielded ? Poses.ShieldBlock : Poses.LinBlock, Guarded, true);
+        if (Guarded > 0 && goal != null && Alive && stun <= 0 && current == "idle") goal = Overlay(goal, Poses.ShieldBlock, Guarded, true);
         if (goal != null) pose = Pose.Mix(pose, goal, 1 - Mathf.Exp(-speed * dt));
         bool own = blow != null || goal != null || duck != null || Runs;
         posed = freeze > 0 && own && posed > 0 && blow == null ? 1 : Mathf.MoveTowards(posed, own ? 1 : 0, dt * (own ? blow != null || duck != null ? 26 : 15 : 8));
