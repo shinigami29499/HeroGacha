@@ -1,3 +1,9 @@
+# 9 1.9 2026-12-28
+## Heroes
+- Lin has slightly smaller, rounder shoulders
+## Screens
+- In the playground the dummies are no longer hidden behind the panel
+
 # 8 1.8 2026-12-28
 ## Screens
 - Playground: every button fits a finger, long lists scroll, dummies are chosen at the top, Lin has a Threat button
