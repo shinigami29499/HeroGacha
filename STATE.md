@@ -10,6 +10,7 @@ Written by the main session only, kept true all the time. Last change: 28 Decemb
 
 Next:
 - **1.6 (build 6) is out** (boxing poses, threat and targets, light-hit hold, 1.4 m dome blast, thin burning, no sliding; not tried on a phone). **1.7 (build 7) is out** (block stance, block angle, Lin's new fire; not tried on a phone); films shown to the owner (`work/lin-attacks/unity-30f4297`). Only warriors and knights block now (before: every enemy 40 %).
+- **1.15 (build 15) is out** (Lin's rounder chin, mouth a little higher; not tried on a phone). Pictures: `work/lin-guard-chin/unity/before-faces.png`, `after-faces.png`; the owner has not judged it.
 - **1.14 (build 14) is out** (two-finger zoom, Lin's guard with hands clear of her body, two help lines; not tried on a phone or with two real fingers).
 - **1.13 (build 13) is out** (the fight works the hair out more cheaply: a little less power; not tried on a phone).
 - **1.12 (build 12) is out** (Settings: Keep screen on, on by default; not tried on a phone). The fight's second performance package is not in it: its proof did not hold; fight has the window next.
