@@ -68,3 +68,17 @@ The owner's own: she is the first mage, her element is the dark, and the picture
 | 37 | How she stands to the other heroes | Each point alone |
 
 She has no link to the man of the tale beyond the tale that everybody knows, and she appears in no chapter.
+
+## New enemies, a draft
+
+The owner's own: soldiers like those in the picture, and monsters for us to invent ("sol model. cook some monster"), 29 December 2026. That the soldiers are empty armour of the Unquiet, their three ranks and the kinds of beasts are the coordinator's. Everything is on one page, [ENEMIES.md](ENEMIES.md), and nothing of it is in the game before the owner has seen it.
+
+| | Ours | If the owner says no |
+| --- | --- | --- |
+| 38 | The Old Watch: the guards went home when the long quiet began, and nobody told their armour | The soldiers need another reason to walk |
+| 39 | They still keep the order "lights out, and let nobody pass", and what they guard is the quiet itself | Two sentences |
+| 40 | The names Gate Guard, Night Spear and Watch Captain, and the closed gate as their crest | Other names, another crest |
+| 41 | The beasts Hushhound, Snufflings, Shutterwing and Cobbleback | Each alone |
+| 42 | The boss, the Tolling Hill: a beast with an empty chapel on its back | Another boss |
+
+The page adds nothing to the story of the gods, and no chapter names these enemies yet.

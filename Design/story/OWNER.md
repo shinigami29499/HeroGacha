@@ -57,3 +57,7 @@ link is the project in flow. see if need change then request some more
 ## The first mage
 
 29 December 2026, with a picture (`D:/AnimeArt/HeroGacha/mage/owner/idea.webp`), as passed on by the coordinator: "first mage idea. dark element go cook base on our current art style / make a stoy, personality as well, u cook it"
+
+## New enemies
+
+29 December 2026, with a picture of a squad of small knights in full plate (`D:/AnimeArt/HeroGacha/enemies/owner/soldiers.png`), as passed on by the coordinator: "sol model. cook some monster"
