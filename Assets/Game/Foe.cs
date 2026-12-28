@@ -144,7 +144,7 @@ public partial class Foe : Ranked
         {
             Tick(Vector3.zero);                       // the fallen still fly, bounce and slide
             // The whole recorded fall is seen, then the body falls apart.
-            down += Time.deltaTime; gone = Mathf.Clamp01((down - set.Find("fall").length - .3f) / .8f);
+            float was = gone; down += Time.deltaTime; gone = Mathf.Clamp01((down - set.Find("fall").length - .3f) / .8f); Fx.Fade(this, was, gone);
             if (gone > .3f) { GetComponentsInChildren(shades); foreach (var r in shades) r.enabled = false; }          // the painted shadow
             if (gone >= 1) Destroy(gameObject);
             return;
