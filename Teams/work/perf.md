@@ -2,10 +2,10 @@
 
 - **Task:** "Optimzed perf and battery consumption without breaking the game or make it less smooth" (owner, 28 December 2026)
 - **Held by:** Orca worker `Orca · HG fight · perf`, under the fight lead `orca_session_id:005b64a7-58ac-478e-b687-ccf2f0b8c7e3`, since 28 December 2026
-- **Status:** READY sent to the fight lead, waiting for the lead's measurement, since 28 December 2026
-- **Plan:** 1. [x] measuring tool  2. [x] likely places  3. [x] first runs by the lead (`D:/AnimeArt/HeroGacha/work/perf-before`)  4. changes: [x] memory, rows 1, 2, 3, 5, 6  [x] main thread: hair  [x] set-pass  [x] rows 13, 14
-- **Result:** commits below; compiles, comments silent; simulator `lin 8 400` 12.00 and `mixed 8 400` 10.63 last run before the hair and face changes, neither of which the simulator contains; none of the changes seen in Unity yet
-- **Next step:** all files open since `a020c31` (merged): `Fighter.LateUpdate` and the property blocks, then the memory of the still pause page and the 1 MB once
+- **Status:** READY sent to the fight lead (second time), waiting for the lead's measurement, since 28 December 2026
+- **Plan:** 1. [x] measuring tool  2. [x] likely places  3. [x] first runs by the lead (`D:/AnimeArt/HeroGacha/work/perf-before`)  4. [x] memory, rows 1, 2, 3, 5, 6, 13, 14  [x] hair  [x] property blocks (set-pass)  [ ] `Fighter.LateUpdate` time (needs the `where` run with the part names)  [ ] the 15 KB on still pages and the 1 MB once (needs `perf pages where`)
+- **Result:** commits below; compiles, comments silent, simulator `lin 8 400` 12.00 and `mixed 8 400` 10.63 after the last one; none of the changes seen in Unity yet
+- **Next step:** read the lead's measurement: the line of `perf fight sway`, the picture side by side for `3d7f414`, the lists of `perf fight where` and `perf pages where`
 - Brief: `D:/AnimeArt/HeroGacha/work/briefs/fight-perf.md`. The motion files are open since the lead's handoff of 28 December (motion work out, `a020c31`).
 
 ## Steps
@@ -26,6 +26,11 @@
 | `41f7c11` | tool: its own coroutines left out of the `where` list | nothing in the game |
 | `ff798fb` | hair: same maths, far fewer engine calls (`Sway.cs`) | main thread, part of the 1.44 ms (fight) / 1.83 ms (crowd) of `Sway.LateUpdate`; how much is not known yet |
 | `16e960f` | faces set without a new list (`Mood.cs`) | memory per picture, about 640 bytes fight, 830 crowd |
+| `3d7f414` | own material copies for each fighter, no property block; light vectors in the CBUFFER | set-pass calls, most of about 450; **needs pictures side by side**: fight, a dash with afterimages, Celeste, a dissolving enemy, night with a fire near |
+| `8d6eac0` | tool: `where` also lists the worst picture's memory | nothing in the game |
+| `897b76d` | idle and win: two poses a picture less; bone turns read only for a half laid pose | memory per picture; a little main thread |
+| `7759878` | parts of `Fighter.LateUpdate` named for the profiler | nothing in play |
+| `d00e374` | no new pose while paused | memory per picture on pages |
 
 ## Proof that the hair moves as before
 
@@ -39,15 +44,9 @@ Not done for the hair: a job (the transform reads and writes stay, more code and
 
 ## Memory still given out
 
-`Fighter.LateUpdate`: 4.7 KB a picture in the fight, 6.6 KB in the crowd. `Pose` is a class (`Poses.cs:6`) and `Pose.Mix` (`Poses.cs:24`) makes a new one at every call: `Fighter.cs:372` (three for each standing fighter), `Fighter.cs:376` (one for each posed fighter), `Fighter.cs:374`, `Fighter.cs:401`-`415` (blows). Also `Poses.cs:393`: a new array at every pose with open hands. Read in the code, not measured line by line. Fix, not made (closed files): a `Mix` that writes into a pose the caller keeps; care where a pose is held on to (`start = pose` in `Fighter.Begin`, `from = Shown` in `Daze.cs`), those need a copy.
+`Pose` is a class (`Poses.cs:6`) and `Pose.Mix` makes a new one at every call. Done: the two in-between poses of a standing or cheering fighter are written into kept ones, and none is made while paused. Left: the pose a fighter wears (`Stage`, one a picture for each posed one) and those of blows and runs. It is held on to (`start = pose`, `from` in `Runner` and `Daze`), so writing into it in place could change a held pose; not done without a measure that says it is worth it.
 
-## Set-pass calls: why about 48 a fighter
-
-- A fighter is 11 parts (`Body` 3 materials, `Face` 8) and each part is drawn 4 times: depth prepass, painted shadow (`Cast`), colour, outline. 44, and the blob shadow.
-- Every part and pass is its own set-pass: the fighter's values go by `MaterialPropertyBlock` (`Fighter.cs:466`), which keeps a renderer out of the SRP batcher. `_Key`, `_KeyTone`, `_Drop` also stand outside `UnityPerMaterial` (`Toon.shader:77`).
-- Done: 8 outline passes that drew nothing.
-- Larger, written down only (`Fighter.cs` is closed): each fighter its own material copies, values set on them instead of the block, the three vectors moved into the CBUFFER. The batcher then sets a pass about once per pass kind: most of the remaining 450 should go. Cost: about 11 materials a fighter and 7 values set on each a picture; draw order stays. To be tried and measured, not promised.
-- Not taken: merging the face materials (needs one atlas, model work); skipping the face parts in `Cast` (their shadow should lie inside the head's, not proven).
+The 15 KB on still pages is the same on all three pages. Read in the code, not measured: idle fighters under the page made three to four poses each, a picture. What is left after that needs `perf pages where`. The 1 MB once: the new last list of a `where` run names it.
 
 ## Row 14, ground picture
 
