@@ -24,7 +24,9 @@ The owner is away, wants the whole game far better (speed, gameplay, mechanics, 
 
 **Story, 23:30:** all eight chapters are written (scene before and after each fight), with voice lines and two named giants (the Eldest in 4, the Lantern Eater in 8): `claude/story-lead-2-d89135` `114d0212`. Accepted by the coordinator, **not in the game yet**; the scene player is in code (`b6fcf2a6`), planned for 1.25. What is ours and not the owner's: `Design/story/OURS.md` there; show it to the owner.
 
-**Animated cards, 23:30:** Lin's clip is good (10 credits, 240 left), Celestia and Lielle follow. **Saving from Flow does not work through Claude:** the click is taken, no file arrives (design lead four tries, coordinator one). The owner has to save the clips and the two still pictures themselves, or allow the download in the browser. Do not look for a way around it.
+**Animated cards, 23:50:** one good clip each for Lin, Celestia and Lielle, accepted by the coordinator; 190 credits left, no more to be spent before the owner has seen them. **They lie only in Flow: saving does not work through Claude** (the click is taken, no file arrives). The owner has to save the three clips (720p) and the two still pictures; then `make_loop.py` makes the loops: `Design/cards/MOVING.md` on `claude/design-lead-3-396d51`. Do not look for a way around it.
+
+**Effects, 23:50:** first films in `D:\AnimeArt\HeroGacha\work\vfx-turn-1`. Good: heal, ring of the heavy attack. To fix before 1.24: flames over Lin's face at 12 stacks, flame on a burning enemy's face, halo barrier too pale.
 
 **Clean-up, 23:40:** `claude/cleanup` `934d75f9`, notes in its `Design/CLEANUP.md`. Compiles, simulator fights identical, **never run in Unity**; the release lead tests it after 1.23 and takes it into 1.24 if right. Next gains, not started: lighter bodies for enemies and companions, small face pieces as one mesh part, SMAA off on Android (the phone runs MSAA 4 and SMAA together). Budget: 650,000 triangles, 300 draw calls. No phone was measured so far.
 
