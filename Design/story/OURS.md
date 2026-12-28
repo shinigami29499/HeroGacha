@@ -33,6 +33,7 @@ Whether chapters have fights is no longer open. The owner said yes to "the chapt
 | 18 | The spoken lines on the hero page and in the fight | `WORLD.md`, `voices.txt` | The line goes |
 | 19 | **The Eldest,** the first of the Unquiet, is the giant of chapter 4 | Chapter 4 | Its "!" line, two spoken lines |
 | 20 | **The Lantern Eater,** which has swallowed the seven lights, is the giant of chapter 8 | Chapter 8 | Its "!" line, three spoken lines |
+| 27 | The heroes' titles, all in one form: "The", one describing word, one noun. The wish for titles is the owner's, the first picks are the coordinator's | `WORLD.md`, "Heroes, the title" | That title only |
 
 ## Evamor, the hero of two spirits
 

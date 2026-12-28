@@ -18,6 +18,7 @@ The owner: "plz keep track of story as this is most importance think of the game
 - [x] Their eight skill names agreed with the UI writer (`0d8ee75c`, `NAMES.md`).
 - They are ageless spirits as old as the world who look young (owner, 29 December 2026). No text calls them women or sisters, and no line of theirs is ever romantic, flirting or about their looks. What holds them together is the bond of life and death.
 - How they speak: Eva begins and Mor ends the sentence in another way than Eva meant. Eva is loud, short and takes everything at its word. Mor is polite, dry and never lies. Neither ever speaks of the gods. Lielle lies sweetly and Mor tells the truth, which keeps the two apart.
+- [x] A title for each hero (`WORLD.md`, "Heroes, the title"). Celestia is "The Unfading Light", not "Dawn", because Leona of League of Legends is "the Radiant Dawn".
 - Follow-up outside this team: `CLAUDE.md` still calls "Hero Gacha" the working name.
 
 ## Story mode: what the screen shows

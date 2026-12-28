@@ -1,6 +1,6 @@
 # The story of the world
 
-This text tells only what the owner has said, except for the heroes' spoken lines and parts of the background of Evamor, which are listed in [OURS.md](OURS.md). Their words as typed are in [OWNER.md](OWNER.md). It is final and goes into the game as it stands (owner, 28 December 2026), so nobody changes a word of it on the way.
+This text tells only what the owner has said, except for the heroes' titles, their spoken lines and parts of the background of Evamor, which are listed in [OURS.md](OURS.md). Their words as typed are in [OWNER.md](OWNER.md). It is final and goes into the game as it stands (owner, 28 December 2026), so nobody changes a word of it on the way.
 
 ## The world
 
@@ -61,6 +61,19 @@ The waking magic woke them too, into a world where far too many leave too soon. 
 
 **Heart**
 People kneel to the white one and run from the black one. Eva has never understood why. Mor understands it very well, and has told no one.
+
+## Heroes, the title
+
+It stands under or behind the name: "Lin, The Lone Ember".
+
+| Hero | Title |
+| --- | --- |
+| Lin | The Lone Ember |
+| Celestia | The Unfading Light |
+| Lielle | The Smiling Tide |
+| Evamor | The Unbroken Circle |
+| Eva, alone | The First Breath |
+| Mor, alone | The Last Breath |
 
 ## Heroes, the spoken line
 
