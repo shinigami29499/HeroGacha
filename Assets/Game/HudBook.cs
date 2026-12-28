@@ -146,17 +146,17 @@ public partial class Hud
         var ground = Draw(Whole(all, "Ground"), page, new Rect(0, 0, 1, 1), Color.white); ground.raycastTarget = true; grounds.Add(ground);
 
         bool cut = k.art != null; Staged(all, "hero", k, left); Flat(At(all, left + 60, 1060, right - left - 120, 2), A(Lead, .35f)); Flat(At(all, left + 60, 1054, 60, 14), A(Lead, .5f));
-        var push = Flat(At(all, left, 130, 1130, 680), Clear); push.raycastTarget = true; push.gameObject.AddComponent<Swipe>().act = Next; if (cut) { OnTap(push, () => ShowCard(k.hero, k.art)); push.GetComponent<Tap>().late = true; CardWay(all, left + 63, 883, "herocard", k.hero, k.art); }          // a tap opens the whole card, a push the next hero
+        var push = Flat(At(all, left, 130, 1130, 680), Clear); push.raycastTarget = true; push.gameObject.AddComponent<Swipe>().act = Next; if (cut) { OnTap(push, () => ShowCard(k.hero, k.art)); push.GetComponent<Tap>().late = true; CardWay(all, left + 63, Has(TitleKey(k.hero)) ? 863 : 883, "herocard", k.hero, k.art); }          // a tap opens the whole card, a push the next hero
 
         // The way back, the help and the places of the team.
         TopBack(all, "back", "Heroes", () => Open("heroes")); bookBack = places["back"]; var bar = At(all, wide - edge - 1850, 0, 1920, 1080); Where_(bar); if (HelpWay) HelpButton(bar);
 
         // The name on its dark bar, element and class, and what the hero does.
-        const float NameW = 652; var name = At(all, left + 171, 812, NameW, 230); Flat(At(name, -10, -10, NameW + 20, 250), A(Color.white, .5f)).Cut(14); Flat(At(name, 0, 0, NameW, 230), A(Color.white, .96f)).Cut(8); Flat(At(name, 0, 0, NameW, 64), Ink).Cut(8);
+        const float NameW = 652; float more = Has(TitleKey(k.hero)) ? 40 : 0, nameH = 230 + more; var name = At(all, left + 171, 812 - more, NameW, nameH); Flat(At(name, -10, -10, NameW + 20, nameH + 20), A(Color.white, .5f)).Cut(14); Flat(At(name, 0, 0, NameW, nameH), A(Color.white, .96f)).Cut(8); Flat(At(name, 0, 0, NameW, 64 + more), Ink).Cut(8); if (more > 0) TitleOf(name, k.hero, 30, 52, NameW - 60, 30, TextAnchor.MiddleCenter);
         Word(At(name, 0, 0, NameW, 62), k.hero, 42, Color.white, TextAnchor.MiddleCenter, true, false); if (Fights(k)) { Word(At(name, NameW - 260, 0, 200, 62), "In the team", 25, Gold, TextAnchor.MiddleRight, true, false); Member(name, NameW - 50, 17, 28, Gold); }
-        float first = Wide(e.word, 34) + 66, second = Wide(k.Name, 34) + 66, from = (NameW - first - second - 50) / 2; Badge(from, e.sign, e.word, e.strip, e.sign == "burn" ? Color.white : Ink); Badge(from + first + 50, Names[(int)k.job], k.Name, Ink, Color.white); Flat(At(name, 48, 138, NameW - 96, 1.5f), Hair);
-        if (cut) Fit("role", Word(At(name, 30, 144, NameW - 60, 80), Said("role." + k.hero), 26, Ink, TextAnchor.MiddleCenter, false, false, true), 80);
-        void Badge(float at, string sign, string word, Color plate, Color ink) { Flat(At(name, at, 76, 52, 52), plate).Cut(8); Sign(At(name, at + 8, 84, 36, 36), sign, ink); Word(At(name, at + 66, 76, 300, 52), word, 34, Ink, thick: true, dark: false); }
+        float first = Wide(e.word, 34) + 66, second = Wide(k.Name, 34) + 66, from = (NameW - first - second - 50) / 2; Badge(from, e.sign, e.word, e.strip, e.sign == "burn" ? Color.white : Ink); Badge(from + first + 50, Names[(int)k.job], k.Name, Ink, Color.white); Flat(At(name, 48, 138 + more, NameW - 96, 1.5f), Hair);
+        if (cut) Fit("role", Word(At(name, 30, 144 + more, NameW - 60, 80), Said("role." + k.hero), 26, Ink, TextAnchor.MiddleCenter, false, false, true), 80);
+        void Badge(float at, string sign, string word, Color plate, Color ink) { Flat(At(name, at, 76 + more, 52, 52), plate).Cut(8); Sign(At(name, at + 8, 84 + more, 36, 36), sign, ink); Word(At(name, at + 66, 76 + more, 300, 52), word, 34, Ink, thick: true, dark: false); }
 
         // What the hero says, and the faces of the others.
         if (cut) Fit("spoken", Word(At(all, right - 270, 122, 900, 92), Said("spoken." + k.hero), 34, Ink, TextAnchor.UpperLeft, false, false), 92);
@@ -218,6 +218,11 @@ public partial class Hud
             Draw(At(r, 0, 0, 116, 116), Portrait(Kit.Of(job), 0, 1, .8f), on ? Color.white : new Color(.66f, .66f, .70f)).Cut(8); Flat(At(r, 0, 0, 116, 116), on ? Fire : Color.white).Cut(8).Line(on ? 6 : 3); OnTap(Flat(At(r, -14, -14, 144, 144), Clear), () => { if (job != shown) Turn(job); });
         }
     }
+
+    /// <summary>The title a hero carries behind the name (owner, 29 December 2026), a smaller line under it. Its words stand in screens.txt as "title." and the name; a hero without one has no such line.</summary>
+    static string TitleKey(string hero) => "title." + hero;
+    /// <summary>The title in this place, made smaller where it would not fit. It always stands on dark ground.</summary>
+    void TitleOf(Transform on, string hero, float x, float y, float w, float size, TextAnchor how) { if (!Has(TitleKey(hero))) return; string title = Said(TitleKey(hero)); Word(At(on, x, y, w, size * 1.4f), title, (int)Mathf.Min(size, size * w / (Wide(title, size) * 1.05f)), Dim, how, false, false); }
 
     float Measure(string text, float size) { float w = 0; foreach (char c in text) w += ruler(c, true, size); return w; }
     void Next(int way) { var list = Everybody(); if (list.Count < 2) return; int i = list.FindIndex(j => Kit.Of(j).hero == Kit.Of(shown).hero); Turn(list[((i + way) % list.Count + list.Count) % list.Count]); }

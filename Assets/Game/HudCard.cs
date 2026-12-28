@@ -36,7 +36,7 @@ public partial class Hud
 
         // The way back and the name.
         var way = At(all, 40, 28, 118, 64); places["cardback"] = way; Flat(way, Color.white).Cut(12); Sign(At(way, 40, 13, 38, 38), "back", Ink); var tap = Flat(At(way, -26, -28, 170, 144), Clear); OnTap(tap, () => Open(cardFrom)); places["cardbackarea"] = tap.rectTransform;
-        Word(At(all, 184, 28, 380, 64), cardHero, 42, Color.white, thick: true, dark: false); Flat(At(all, 184, 94, 56, 6), Fire); Flat(At(all, 246, 94, 14, 6), Color.white);
+        Word(At(all, 184, 28, 380, 64), cardHero, 42, Color.white, thick: true, dark: false); Flat(At(all, 184, 94, 56, 6), Fire); Flat(At(all, 246, 94, 14, 6), Color.white); TitleOf(all, cardHero, 184, 108, 390, 34, TextAnchor.MiddleLeft);
 
         string file = "Cards/" + cardArt + "/loop"; loopFile = broken.Contains(file) || Saving ? null : file;
     }

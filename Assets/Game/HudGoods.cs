@@ -40,7 +40,7 @@ public partial class Hud
     {
         var over = Whole(screens["recruit"], "Drawn"); Flat(over, A(Night, .9f)).raycastTarget = true; var all = Box(over, Mid, 0, 0, 1920, 1080);
         Word(At(all, 0, 60, 1920, 90), got.fresh ? Said("recruit.new") : Said("recruit.shards", got.shards), 70, got.fresh ? Gold : White, TextAnchor.MiddleCenter, true);
-        HeroCard(all, "recruit", got.hero, 960 - 190, 180, 380);
+        HeroCard(all, "recruit", got.hero, 960 - 190, 180, 380); TitleOf(all, Kit.Of(got.hero).hero, 460, 732, 1000, 38, TextAnchor.MiddleCenter);
         Press(all, again ? 480 : 730, 880, MainW, MainH, "recruitdone", Said("done"), Kind_.White, () => { pulled = null; Open("recruit"); });
         if (again) Orange(all, 980, 880, true, "recruitagain", Said("recruit.again"), Draw_);
     }
