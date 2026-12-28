@@ -1,19 +1,37 @@
 # How we work together
 
-The owner on 26 December 2026: work as ShinigaCim does. "u the orchestrator. any sub task please create child flow. child flow then do work and report back, then u delete it." [CLAUDE.md](CLAUDE.md) wins over this file.
+The owner on 26 December 2026: work as ShinigaCim does. "u the orchestrator. any sub task please create child flow. child flow then do work and report back, then u delete it." On 28 December 2026 the owner gave version 2.0 of the general flow: "Update to current project". For people: [GUIDE.md](GUIDE.md).
 
-## Main session: it only divides the work
+**Order of authority:** the owner's words, then [CLAUDE.md](CLAUDE.md), then the project's own skills and procedures, then this file. Where this file and a skill disagree, follow the skill and report it. Never edit a skill to make it fit this file.
+
+## When to use what
+
+| Situation | Use |
+| --- | --- |
+| A question, a review, one small edit | Do it. No team, no worker |
+| One unit that finishes in one session | The area's lead. A note if it may stop |
+| Several units, several agents, or work over more than a session | Leads, workers and notes |
+| "continue", a new account, after a stop | "Picking up after a stop" |
+
+The owner does not have to name a team or a skill: the session chooses from what they ask. "do A and B match?", "is it ready?" and "does the code match the design?" are read only; "recheck" redoes the failed points only; "we decided: ..." goes to `Teams/confirmed/`. With no target named, take it from the open wishes in STATE.md, then the conversation, and say which was taken. Nothing fits or several do: one question.
+
+## Main session: it directs and divides the work
 
 The owner on 27 December 2026: "Since I want ur only job is the divinding task [...] if a new request come to u, u should assign task or create another team that suit for that job".
 
 - Takes each wish, gives it to the lead whose area it is, and passes on what comes back: a team's tested READY to the release lead, a failed final check to the area's lead (if the release lead has not sent it itself).
 - A wish that fits no team gets a new team: a new lead under the main session, with its area in the table below. Say so to the owner in one line, within "Starting sessions".
 - Keeps [STATE.md](STATE.md) and these rules, commits them (notes only, never game files) and answers the owner from them.
-- Does no other work: no game code, no art, no merge of game code, no Unity window, no tests, no release. However small the job.
+- **Small work** (a question, one edit, a few tool calls) stays here (version 2.0). Other product work, merge of game code, the Unity window, tests and releases do not.
+- A separate task that arrives while the main session is busy, and belongs to no lead, goes to a **contractor** (below).
 - Sets direction, priorities and the bounds of each team, settles what two teams disagree on, and reviews what the leads report. It does not manage their workers.
 - Retires leads that are no longer needed or too costly to resume ("Leads: how long they live") and tells the owner.
 - Several wishes in one message are several tasks. Drop none.
 - Taste, names and whether to commit are decided without asking. Ask only before spending money, signing in, downloading or installing, deleting for good, messages to people.
+
+### Contractor
+
+A separate task with a result of its own that arrives while the main session is busy, and is no lead's product work, goes to a contractor: a child session the owner can see and open, named `Orca · HG contractor · <task>`. A small one, or a correction of the current task, the main session does itself and goes back. The brief is complete (task, files, what done looks like, what not to touch). A contractor that writes has its own worktree and branch; a task that needs uncommitted work or the same files waits. The main session checks its result before calling it done.
 
 ## Teams
 
@@ -43,6 +61,8 @@ A lead:
 - **Each brief states** the goal, the context needed, the files it may change, the name of its log and what "done" means. No two workers write the same file.
 - **A worker returns** the files it changed, the real test results and what blocks it. It does not speak to the owner and starts no agents. The lead checks all of it before taking it over.
 - Owns the quality of the team: reads every diff, joins the workers' branches into its own, compiles outside Unity, and reports READY to the main session: one branch, one commit.
+- **Parallel is the default.** First the lead builds what the units share (interfaces, contracts, registrations, shared files); then every unit that shares no file runs at the same time, up to the limit; last it joins them and checks that they fit: names, inputs, outputs, errors, links.
+- **Never invents a requirement or a game rule.** A gap or a contradiction is reported.
 - Settles files and names with the other leads directly. A wish that touches two teams has one lead in charge; the main session says who.
 - Stands under the main session in the list. The app cannot move a session under another one: a lead that stands in the wrong place hands its work over and is retired.
 - A worker ends with its task. The next task gets a new worker.
@@ -78,12 +98,35 @@ The owner on 27 December 2026: "I don't want any diff in process. So make sure i
 These limits come before every other rule about sessions.
 
 1. **Picking up starts at most one session.** "continue" or a new account means: read the notes, then give the first open step to its lead (work not tested: its team's lead; tested but not shipped: the release lead).
-2. **Start one only when the next step needs it:** product code or art that no open session can do. One at a time. The next one only when the next step needs it too.
+2. **Start one only when the next step needs it:** work that no open session can do.
 3. **Look first.** A session that is open, or archived and fit to reopen, gets the job by message. There is never a second lead for one area.
 4. **Always under the one who starts it.** The main session is the only top-level session: leads stand under it, and workers are subagents inside their lead. A tool that cannot do that starts none and does the roles itself, one after another.
-5. **Never more than:** one lead for each area, and two workers of a team at work at once. More needs the owner's yes.
+5. **Never more than the plan allows** ("Account and usage"), and one lead for each area. More needs the owner's yes.
 6. **Say it** in one line before starting: which session, for what.
 7. **Close what is finished** ("Closing a worker") at once after its work is joined, and look through the list again when picking up and before starting another.
+
+### Account and usage
+
+Work at the same time spends the plan limit faster. Read plan and usage before starting a lead or a group of workers.
+
+- **Plan:** `.local/plan` (ignored by Git, each person their own) holds `20`, `100` or `200`. A Team Standard seat counts as `20`, a Team Premium seat as `100`. Missing and not named by the tool: ask once; no answer: `20`.
+- **Usage:** where the tool shows it, the fuller of the short and weekly limit counts. Elsewhere go by the plan and stop at the first limit warning.
+
+| Plan | Workers at work at once, over all teams | Leads at work at once |
+| --- | --- | --- |
+| 20 | 1 | Up to 3 |
+| 100 | Up to 3 | Up to 3 |
+| 200 | Each unit with no shared files, up to 8 | One for each area |
+
+An idle lead does not count; a contractor counts as a lead. Start as few as the work needs. On `20` a lead does its units itself and keeps the worker for the second check.
+
+| Used | Do |
+| --- | --- |
+| Under 60% | As the plan says |
+| 60% to 85% | Half the workers and running leads, rounded down, at least 1 |
+| Over 85% | Start nothing new. Finish what is at work, write the notes, tell the owner the reset time |
+
+The owner can set another number, in STATE.md or in words. This replaces "a plan limit is no reason to do less" of 27 December.
 
 ### In Orca
 
@@ -130,10 +173,11 @@ For a new task ask four things: what does a mistake cost, would a check catch it
 - Strong is the most a lead may get, and only the main session gives it. A lead that fails twice at the same problem gets it for that job and goes back afterwards. Workers never get it.
 - Nothing above high effort, and no mode that starts its own helpers.
 - A long history costs more with every turn: when the notes are true, a fresh session is cheaper. Keep a session on one model for its whole task.
-- At most two workers of a team at work at once, and a worker only when there is work. A job of a few minutes the lead does itself.
+- Workers and running leads: "Account and usage". A job of a few minutes the lead does itself.
+- Read a change log from the last version seen, never whole ("Change logs").
 - A tool that cannot choose a model for each session, or cannot start sessions, does the roles itself one after another, with the same notes and tests.
 - One heavy job on this PC at a time (see "The computer").
-- A plan limit is no reason to wait or to do less. It can stop everything at any moment, so the notes must always be true.
+- A plan limit can stop everything at any moment, so the notes must always be true.
 - No money: only what the plan and free tools give. Google Flow credits: see "The designer".
 
 ## Write it down as you go
@@ -173,6 +217,8 @@ The top of every log, so that another account or tool can go on the same way (ow
 - **Next step:** <a step someone else could do at once>
 ```
 
+Decisions the owner confirmed go, with their source and date, into `Teams/confirmed/<subject>.md`, written by the main session from the owner's words, and are kept.
+
 ## Read the log before going on
 
 The owner on 27 December 2026: "also as instruction when resume task . each agent should go read the log before continuing. incase s1 already takeover. all upper level session should know what is going on . so they can like control the work".
@@ -191,13 +237,28 @@ Taking over a task: before the first change, write `Held by: <your session id, o
 - A lead's team note lists every open task of the team: holder, branch, log, status. The main session keeps the leads and their tasks in [STATE.md](STATE.md).
 - A level above that pauses, moves or stops a task writes it into the log or note and tells the holder.
 
+## Change logs
+
+A change of the rules reaches other sessions and people through [WORKFLOW_CHANGELOG.md](WORKFLOW_CHANGELOG.md).
+
+1. Every change to the rules, scripts or hooks adds an entry in the same commit. Without it the change is not done.
+2. Heading, exactly: `### <major>.<minor> · <yyyy-mm-dd> · <title>`; a script reads it. No other heading inside an entry.
+3. Newest first. Add `0.1` for a change; raise the major number when a rule others rely on is reversed or removed.
+4. Never rewrite or delete an old entry. A correction is a new entry.
+5. Short and plain: what a person notices first.
+6. Fields: **Before**, **After**, **Why**, **Read** (the file and section to open, or "nothing now"), **On the next request**, **Ask first**.
+7. Read it from the last version seen: `sh .claude/scripts/log-since.sh WORKFLOW_CHANGELOG.md <version>`.
+8. A sync informs. It never commits, pushes or rewrites existing work.
+
+The hook `.claude/hooks/workflow-sync.sh` shows each checkout the entries it has not seen, on its next prompt. A tool without the hook runs it once before its first task. Who may change the rules and how scripts are written: `.claude/SKILL_RULES.md`.
+
 ## The general rules repository
 
 The general form of these rules, without anything of this project, lies in `E:\Project\agent-workflow`, the private repository https://github.com/shinigami29499/agent-workflow. On another PC: `git clone` it first.
 
-- Every change to how sessions work (this file, `CLAUDE.md`, `AGENTS.md`) is carried there in the same turn: no project name, path, person or secret. Check that the repository is still private, commit and push.
+- Every change to how sessions work (this file, `CLAUDE.md`, `AGENTS.md`) is carried there in the same turn: no project name, path, person or secret. Add an entry to its `CHANGELOG.md`, read the whole diff for names, paths, people and secrets (it is public), then commit and push.
 - This project's own rule files go to its GitHub at once as well, without game code that has not passed.
-- STATE.md says up to which commit of `main` the general rules are in step. On picking up: `git log <that commit>..main -- WORKING.md CLAUDE.md AGENTS.md`; carry over what is general before other work, then write the new commit into STATE.md.
+- STATE.md says up to which version of its `CHANGELOG.md` the rules are in step. On picking up, compare and carry over what is general before other work.
 
 ## Picking up after a stop
 
@@ -237,6 +298,10 @@ One message that starts with READY: branch, commit, what changed, what was check
 The owner on 27 December 2026: "it is importance for any work to be build and tested live on start up", "each core team should have their own tester [...] if problem can affect other team they they go ask that team", "each test should only test what actually might be affected", "in this case they should book a testing session", and on 28 December: "for testing base on my req, u define what the best flow and apply".
 
 No separate tester session. In each team the member who did not make a thing tests it; a lead with one member or none tests itself.
+
+- A check that did not run is reported as "not run", with the reason.
+- **Second check:** work where a mistake costs most (saved settings and progress, updates, the download server, signing) is checked by a worker that did not write it, on every plan.
+- **Review before approval:** a document others will build from (a design, a specification) is reviewed by a session that did not write it, before the owner approves it.
 
 ### The flow
 
