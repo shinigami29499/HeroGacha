@@ -1,25 +1,30 @@
 # Fight team
 
-Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Last change: 28 December 2026, night: **the Unity turn is done, the films wait for the owner.** The longer rows of finished work: `git show 963136c0:Teams/fight.md`; the history before that: `git show 1ccd934:Teams/fight.md`.
+Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Last change: 28 December 2026, night: **corrections after the owner turned down body and stance.** The longer rows of finished work: `git show 963136c0:Teams/fight.md`; the history before that: `git show 1ccd934:Teams/fight.md`.
 
 - **Held by:** Claude Code session 13a8a54e-5fbc-413d-a5e3-23e4b0b92053 (branch `claude/fight-lead-3-bb67d8`), since 28 December 2026, 20:07, from orca_session_id:89cba57f-d86f-4a27-baac-6b48d1243251 (wrapped up on 28 December 2026).
 - **Area:** rules, skills, effects, ground markers, camera, their checks. Briefs of the main session: `D:/AnimeArt/HeroGacha/work/briefs/common.md` and `fight.md` (the first one is still right about limits)
-- **Running programs, monitors, workers:** none of this team. The main folder was given back on `main`, without a lock of ours.
+- **Running programs, monitors, workers:** two workers (`claude/playground-a`, `claude/progress`). The main folder was given back on `main`, without a lock of ours.
 
 ## Start here
 
-The Unity turn of 28 December is done: Celestia's own body, the new heal beam and Lin's soft fire ran in Unity and are filmed. **Nothing is merged, pushed or shipped.** The branches exist only in the repository on this PC; the main folder is back on `main`, the lock is off, Unity is closed.
+**The owner turned down two things on 28 December (evening): Celestia's own body and Lin's stance.** "lin need posture fix. celestia is what the fuck bro?" Neither ships until close pictures from both sides are right. My judgement "good, ready to show" was wrong: in the films the staff leaves her hand while she walks, and the old check compared it with a planned place instead of the hand.
 
 | Branch | Holds |
 | --- | --- |
-| `claude/fight-lead-3-bb67d8` | this note and the helper scripts, `main` 1.21 is in it. Nothing of the game |
-| `claude/celestia-body` (`a951fbcd`) | Celestia's own body with the staff rules, the film words, `main` 1.21 |
-| `claude/body-and-light` (`f4a59e2a`) | the same, the heal beam and Lin's soft fire. **This is the one to ship if the owner likes all three** |
-| `claude/soft-light`, `claude/soft-fire` | older drafts without the body, on `main` 1.19; the soft fire there is the first draft, not the one in the films |
+| `claude/owner-fixes` | **the work of now**, made from `claude/body-and-light`: the staff stays in Celestia's closed hand, Lin's guard at the face, ground marks with rays instead of chevron arrows. Compiles, checked in the simulator, **not seen in Unity yet** |
+| `claude/playground-a` | the fight side of Playground A and the plain "Common" model, being written by a worker; the contract is `playground-contract.md` in the shared notes folder of the sessions |
+| `claude/progress` | the systems behind the new screens (saved progress, coins, levels, draws, chapters, missions, mail, shop, daily gift), being written by a worker. Somebody who did not write it checks the saving |
+| `claude/body-and-light` (`f4a59e2a`) | the state of the finished Unity turn: rejected body, new heal beam, final soft fire. Beam and fire can ship without the body: take `Flames.cs`, `Footfire.cs`, `Thread.shader` from here, not from `claude/soft-fire` |
+| `claude/fight-lead-3-bb67d8` | this note and the helper scripts, nothing of the game |
 
-**Films for the owner:** `D:/AnimeArt/HeroGacha/work/fight-turn-2026-12-28b/show/`: `1-beam-and-dragon`, `2-beam-before-after`, `3-celestia-own-body`, `4a-fire-attack-before-after`, `4b-fire-dash-before-after` (old left, new right). Every single film, both sides, and the copies of the checks lie one folder up.
+Next steps, in this order: the Unity window after the interface lead (`live.sh healer`, then `celeste`, `lin`, `run`, `daze`, `reactions`, `hits`, `ember`, `playground`, `buttons and menus`); close pictures from both sides of Celestia (standing, walking, bolt, push, hit) and of Lin beside the owner's picture; a picture of the Dragon Flame ring. If her body is still not right, it is taken out and the old one stays. Films go to the design lead, then READY to the coordinator, who no longer waits for the owner's yes. After that: join the two other branches with the screens of the interface lead.
 
-Next step: the owner's word on the films. Yes: join `main`, build her prefab (`live.sh healer`, also part of a full build), run the checks of the parts touched, READY to the release lead, and ask them to correct `START.md` ("every strip needs pointed ends" no longer holds for the soft flames).
+New tool: `bash Tools/sim/run.sh staff` runs her real body code through every button in both facings and says WRONG when the staff leaves a hand; on the old code it does (up to 41 cm).
+
+Known, not ours alone: `MissingReferenceException` in `Ranked.Help` (`Ranked.cs:169`, from `Targets.cs:73`) once on `main`, cause not proven. `START.md` still says that every strip needs pointed ends; the soft flames do not.
+
+Films of the finished turn: `D:/AnimeArt/HeroGacha/work/fight-turn-2026-12-28b/show/`.
 
 ### What the turn showed
 
@@ -27,7 +32,7 @@ Next step: the owner's word on the films. Yes: join `main`, build her prefab (`l
 - **Checks on `claude/body-and-light`:** at `f1ba713e` `celeste` and the light check `holy` without a WRONG, largest step of brightness of the beam 1.06 % (Third Light) and 1.80 % (heal of an ally). At the last commit `lin`, `run`, `hits` without a WRONG, `ember` one WRONG in four runs ("line of the block 1.00 of 0.93", most likely a heal in that very picture), `buttons and menus` twice, 28 of 28.
 - **Not run:** `playground` and `celeste` again after the last change of the fire; a brightness step for hands and steps alone in Unity (preview: under .2 %, `hits` with the fire on 2.7 %); the full `touch`; a build; a phone.
 - **Cost**, `perf fight`, two runs each, mean of the main thread / GPU / draw calls: `main` 8.67 and 9.43 ms / 1.9 ms / 482; body 9.13 and 9.21 / 2.5 / 492; all three 9.04 and 7.91 / 2.0 / 492. The fights are not the same ones, so this only says: about ten draw calls more, no difference in time that stands out of the noise.
-- **Own judgement.** Body: good, ready to show; robe and hair do not tear, she fits beside Lin. The staff stays upright for a moment after she already lies; the glow of the bolt sits at her hand and not at the head of the staff; her hair is yellower than on the card (design). Beam: clearly better than the grey old one, belongs to the dragon. Fire: hands, feet and steps are full and soft; the arcs of the blows and the flames on the enemy beside them are still thin and sharp and now stand out.
+- **Own judgement.** Body: **turned down by the owner, see above**; robe and hair do not tear, she fits beside Lin. The staff stays upright for a moment after she already lies; the glow of the bolt sits at her hand and not at the head of the staff; her hair is yellower than on the card (design). Beam: clearly better than the grey old one, belongs to the dragon. Fire: hands, feet and steps are full and soft; the arcs of the blows and the flames on the enemy beside them are still thin and sharp and now stand out.
 - `Resources/Celestia.prefab` and her materials are made by the setup and ignored by Git. They were moved out of the main folder to `generated-celestia` beside the films, so that a build from `main` does not pack them; `live.sh healer` makes them again.
 
 ## Open tasks
