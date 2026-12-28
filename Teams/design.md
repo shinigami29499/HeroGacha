@@ -108,9 +108,9 @@ The rule itself and every verdict: `Design/CARDS.md`.
 Small copies are in Git, `Design/cards/now/`. All three are screen-size captures (about 530 x 708), not full size.
 
 - **Lin**: `lin.jpg`. The owner's pick (first Flow test, project of Lin, titled "Woman warrior posing with flames"), the whole picture zoomed 15 percent and cut to 5:7 (`D:/AnimeArt/HeroGacha/work/card-style/round-3-lin.png`; the pick itself `owner-pick-lin-pose.png`). The owner has not seen the zoomed set yet or has given no word.
-- **Celestia**: `celestia.jpg`. Reworked: staff upright, flower of light over the palm, honey-gold ground. The owner wants her to look a bit up: see "Next step".
+- **Celestia**: `celestia.jpg` (`D:/AnimeArt/HeroGacha/work/card-style/round-4-celestia.png`). Staff upright, flower of light over the palm, honey-gold ground, and now looking a bit up: the face alone was repainted on the PC (`work/card-style/lookup/head.py`, `head2.py`, `head3.py`, then a pixel fix of the nose light and blush; full picture `lookup/card-final.png`). The face is flatter than before and the jaw and collar show a slight seam when enlarged. Sent to main, no word from the owner yet. The Flow picture without the repaint is `round-2-celestia-margin.png`.
 - **Lielle** (the new hero, so the owner calls her): `lielle.jpg`. Approved as the standard, do not repaint. No name of skills, no model, no moving card: a new class is never filled in by guessing.
-- All three side by side: `three.jpg`.
+- All three side by side: `three.jpg` (`work/card-style/three-cards-3.jpg`).
 
 Nothing of the new cards is in the game. Before they go in: the owner's yes, full-size files, and for Lielle a hero-page entry without name or skills (interface lead), her `ASSETS.md` line, `Tools/cards.py` crops for 5:7.
 
@@ -127,6 +127,22 @@ Nothing of the new cards is in the game. Before they go in: the owner's yes, ful
 ### Local painting
 
 Animagine XL 4.0, `D:/AnimeArt/paint.py` (run from `D:/AnimeArt`; `SMALL=1`, `PAUSE=seconds`), one heavy job at a time under the lock folder `D:/AnimeArt/HeroGacha/work/heavy.lock` (`mkdir`, write `who.txt`, remove only your own). Lielle comes from `D:/AnimeArt/HeroGacha/rapier/draft/rapier2-hush-24.png`, job `rapier/jobs/drafts2.json`. Never run: `work/card-style/lin2.json`, `cel2.json`.
+
+## Next step
+
+1. Wait for the owner's word on the three side by side; write it into `Design/CARDS.md` and the card project's saved rule.
+2. Celestia in the game: see below (the fight lead sends a film from Unity).
+3. Then the sleeve and staff research.
+
+## Waits for the owner
+
+- A word on the zoomed Lin and on Celestia looking up.
+- A working full-size download: the 2K download from Flow fails, so no card is at full size. Pressing Download in Flow themself may work.
+- The playground drawing (decides the blank mannequin).
+
+## Still running
+
+Nothing of this lead: no monitor, no background job, no worker, no Chrome helper, and the heavy lock is not held by design. One empty "New tab" may be left in the owner's browser from the Chrome runs.
 
 ## Celestia in the game
 
