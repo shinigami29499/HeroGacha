@@ -25,7 +25,7 @@ Written by the main session only (the coordinator). Last change: 29 December 202
 | UI writer, Story | idle, all delivered | texts of Evamor's skills; whatever changes |
 | Release | 1.24 shipped | 1.25 in three parts, the .exe tried by hand |
 
-**Waits for the owner's eye:** Celestia's clip (to be saved from Flow), Evamor's sheet, Celestia's fight film, before and after of the new look. **Only the owner can do:** try a version on the phone.
+**Waits for the owner's eye:** Celestia's clip (to be saved from Flow), Evamor's sheet, Celestia's fight film, before and after of the new look. **Only the owner can do:** try a version on the phone; listen to one fight of 1.25 (no person has heard the new sound, it is only measured; start volume about 60 %).
 
 ## The big push (28 December, 23:15), older than "Now"
 
