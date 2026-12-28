@@ -95,14 +95,14 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 
 ## Numbers and words | power
 = What rises over a head after a hit.
-^ number:Plain number:Critical number:Burn number:Poison number:Holy number:Hurt number:Heal word:Stun word:Burn word:Poison word:Block word:Evaded word:Invulnerable word:Revive word:Interrupted
+^ number:Plain number:Critical number:Burn number:Poison number:Holy number:Hurt number:Heal word:Stun word:Burn word:Poison word:Block word:Deflect word:Evaded word:Invulnerable word:Revive word:Interrupted
 - [on:White:] damage to an enemy
 - [on:Large gold:] a [crit:critical hit]
 - [on:Red:] damage to a hero
 - [on:Orange, purple:] [burn:burn] and [poison:poison]
 - [on:Pale gold:] damage by light
 - [on:Green:] [heal:heal]
-- [on:Words:] Stun, Burn, Poison, Block, Evade, Invulnerable, Revive, Interrupt
+- [on:Words:] Stun, Burn, Poison, Block, Deflect, Evade, Invulnerable, Revive, Interrupt
 ! Switch numbers or words off in Settings.
 
 ## Floor markers | range
@@ -324,7 +324,7 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 ### Lin | Warrior
 - [on:Chance:] [n:@block%]
 - [on:Angle:] [n:@angle] degrees
-- [on:Fire Dome:] stops every hit from any side, even during a [stun:stun]
+- [on:Fire Dome:] stops every hit from any side
 ### Enemy warriors | Warrior
 - [on:Who:] also enemies without a class sign
 - [on:Chance:] [n:@classblock%], light blows only
@@ -354,14 +354,22 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 ! Walk Lin up to the thrower.
 ### Lin
 - [on:Block or evade:] as against a blow
-- [on:Fire Dome:] sends the star back
+- [on:Fire Dome:] [deflect:deflect] the star
+
+## Deflect | again
+= Send a shot back to whoever threw it.
+- [on:Counts:] shots only, not blows
+- [on:Damage:] the dome still takes it
+### Lin
+- [on:From:] her Fire Dome
 
 ## Immune | lock
 = Not affected by the named effect.
 - [on:Note:] an immune fighter still takes damage
 - [on:Dragon Flame:] cannot throw or stun the immune, the damage is the same
 ### Lin: Fire Dome
-- [on:Immune to:] [push:push back], [down:knockdown], [stun:stun]
+- [on:Immune to:] [cc:crowd control]
+- [on:That is:] [push:push back], [down:knockdown], [pull:drag], launch, [stun:stun], [mini:mini stun]
 ### Celestia: Sanctuary
 - [on:Immune to:] [push:push back], [down:knockdown]
 - [on:Not to:] [stun:stun]

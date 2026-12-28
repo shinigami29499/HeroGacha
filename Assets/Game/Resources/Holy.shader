@@ -1,5 +1,5 @@
 // The one light of Celeste: every holy effect is drawn with it, all together in one mesh (HolyArt.cs), as Game/Fire is for Lin.
-// White-gold light on the bright side, gold at every edge, rose and violet in the shadows. The gold edge and the violet side keep it readable in snow, where plain white would be lost.
+// White-gold light on the bright side, gold at every edge, rose and violet in the shadows. It is light: its colours are the same on every ground and in every weather; on snow it only covers more of the white.
 // Around petals, feathers, stars and the light that flies runs a thin brown-gold line, thicker below (Ink.hlsl).
 // Nothing here blinks: brightness only follows the age that HolyArt gives, and the movement inside the light is slow.
 // a: x along (or -1..1 to the side), y across -1..1, z kind, w own number. b: x burnt away 0..1, y light on this spot 0..1, z strength 0..1, w depends on the kind.
@@ -19,7 +19,7 @@ Shader "Game/Holy"
             #include "../Noise.hlsl"
             #include "../Ink.hlsl"
             float4 _Air;          // z: snow, set by Weather
-            float Snowy() { return saturate(_Air.z * 1.6); }          // on white ground gold gets deeper and shadows violet-grey; without snow nothing changes
+            float Snowy() { return saturate(_Air.z * 1.6); }          // on white ground it covers more, so that the white does not wash it out; its colours stay
             struct A { float3 p : POSITION; float4 a : TEXCOORD0; float4 b : TEXCOORD1; };
             struct V { float4 p : SV_POSITION; float2 a : TEXCOORD0; float4 b : TEXCOORD1; nointerpolation float2 what : TEXCOORD2; float high : TEXCOORD3; };          // what: kind, own number; never blended, or the noise jumps between two rows
             V vert(A i) { V o; o.p = TransformWorldToHClip(i.p); o.a = i.a.xy; o.what = i.a.zw; o.b = i.b; o.high = i.p.y; return o; }          // the mesh lies in the world already
@@ -39,7 +39,7 @@ Shader "Game/Holy"
             float Ray(float2 p, float a, float r0, float r1, float w) { p = Turned(p, -a); float s = saturate((p.x - r0) / (r1 - r0)); return max(abs(p.y) - w * (1 - s) * (.55 + .45 * smoothstep(0, .25, s)), max(r0 - p.x, p.x - r1)); }
             // A ring with a gap at the angle g, half as wide as open; its ends run out thin.
             float Hoop(float2 p, float r, float w, float g, float open) { float a = abs(atan2(p.y, p.x) - g); a = min(a, 6.2832 - a); float k = smoothstep(open, open + .5, a); return abs(length(p) - r) - w * k + .05 * smoothstep(.25, 0, k); }
-            half4 Paint(half3 c, float a) { return half4(lerp(c, 1, _Impact) * a, a); }
+            half4 Paint(half3 c, float a) { return Shine(lerp(c, 1, _Impact) * a, a); }
 
             // Ribbon of light: dense at its head, thin veils towards its end. b.w: how torn.
             half4 Ribbon(V i)
@@ -63,10 +63,10 @@ Shader "Game/Holy"
                 c = lerp(c, Grace(.72), seam);
                 float snow = Snowy(); if (snow > 0)
                 {
-                    float edge = smoothstep(.80, .90, side + (n - .5) * .08), gold = smoothstep(.54, .70, side + (n - .5) * .12) * (1 - edge); c = lerp(c, c * lerp(half3(.52, .44, .74), half3(.86, .80, .94), saturate(light)), snow); c = lerp(c, half3(.92, .43, .06), gold * snow * .95); c = lerp(c, half3(.13, .08, .21), edge * snow * .95);
+                    float edge = smoothstep(.80, .90, side + (n - .5) * .08), gold = smoothstep(.54, .70, side + (n - .5) * .12) * (1 - edge);
                     a = lerp(a, max(a, max(.52 + .20 * foot, max(gold, edge) * .97)) * smoothstep(1, 1 - soft * 2, side), snow);
                 }
-                half ink = Drawn((1 - side) * .32, i.high, max(smoothstep(.70, 1, x) * .7, step(.01, i.b.x) * smoothstep(.3, .0, left))) * lerp(.85, .3, snow); c = lerp(c, InkHoly, ink); a = max(a, ink * .95);          // open towards the tip
+                half ink = Drawn((1 - side) * .32, i.high, max(smoothstep(.70, 1, x) * .7, step(.01, i.b.x) * smoothstep(.3, .0, left))) * .85; c = lerp(c, InkHoly, ink); a = max(a, ink * .95);          // open towards the tip
                 return Paint(c, saturate(a + seam * .4) * keep * i.b.z * smoothstep(1, .55, i.b.x));
             }
 
@@ -85,7 +85,7 @@ Shader "Game/Holy"
                 float drawn = smoothstep(0, .12, i.b.y * 1.15 - abs(frac(a / 6.2832 + .5 - .143) - .5) * 1.7 * (1 - .25 * r)), keep = drawn * smoothstep(0, .18, 1.1 - i.b.x * 1.3 - n * .2) * i.b.z;
                 d -= .007 * Snowy(); float lineA = smoothstep(e, -e, d) * (.62 + .38 * n), glow = exp(-max(d, 0) * 24), pool = smoothstep(.76, .30, r) * (.55 + .45 * n) * (1 - i.b.w);
                 half3 c = lerp(Grace(.02), Grace(.40), saturate(glow * 1.1)); c = lerp(c, Silk(.62), pool * (1 - glow) * .8); c = lerp(c, Grace(.60 + .28 * n), lineA);          // violet round every line: seen on white ground too
-                float snow = Snowy(); c = lerp(c, lerp(half3(.17, .11, .27), half3(.95, .46, .07), saturate(lineA * 1.3)), snow * saturate(lineA + glow) * .85);
+                float snow = Snowy();
                 return Paint(c, max(lineA * .95, max(glow * lerp(.46, .85, snow), pool * lerp(.24, .34, snow))) * keep);
             }
 

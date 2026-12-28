@@ -22,7 +22,7 @@ Shader "Game/Hit"
                 // The front half is as deep as if it stood nearer to the camera, so nobody hides it; the other half stands just behind the struck body.
                 float3 at = TransformObjectToWorld(i.p.xyz); V o; o.p = TransformWorldToHClip(at); float4 deep = TransformWorldToHClip(at + normalize(_WorldSpaceCameraPos - at) * (i.uv.z > .5 ? 1.1 : -.4)); o.p.z = deep.z / deep.w * o.p.w; o.uv = i.uv; o.m = i.m; o.high = at.y; return o;
             }
-            half4 frag(V i) : SV_Target { half4 c = HitShape(i.uv.xy, i.m, i.uv.z > .5 ? 1 : 0, i.uv.w, i.high); clip(c.a - .004); return c; }
+            half4 frag(V i) : SV_Target { half4 c = HitShape(i.uv.xy, i.m, i.uv.z > .5 ? 1 : 0, i.uv.w, i.high); clip(c.a - .004); return Shine(c.rgb, c.a); }
             ENDHLSL
         }
     }

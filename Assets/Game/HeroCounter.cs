@@ -42,19 +42,22 @@ public partial class Hero
     void Falls() { guard = -1; if (job != Job.Warrior) return; bool broke = Barrier <= 0; if (broke) due = Safe = true; DomeEnded?.Invoke(this, BarrierSpent, broke); }
 
     /// <summary>Under her dome Lin goes down from standing into a crouch block and holds it, breathing slowly (owner, 28 December 2026). The others stand in the common pose.</summary>
-    protected override Pose Shelter => !Guarding ? Jolted ? Poses.CoverJolt : base.Shelter : job != Job.Warrior ? Poses.Dome : Pose.Mix(Poses.DomeCrouch, Poses.DomeBreath, .5f - .5f * Mathf.Cos(guard * 2.6f));
+    protected override Pose Shelter => !Guarding ? job == Job.Warrior ? Arms : base.Shelter : job != Job.Warrior ? Poses.Dome : Pose.Mix(Poses.DomeCrouch, Poses.DomeBreath, .5f - .5f * Mathf.Cos(guard * 2.6f));
     protected override float ShelterSpeed => job != Job.Warrior ? base.ShelterSpeed : Guarding ? 12 : ward >= 0 ? Snaps : base.ShelterSpeed;
     // Her block by chance, seconds: the arms are up; the blow jolts her until here. The counter comes at Braced, as before.
     const float Up_ = .05f, Snaps = 60; bool sparks;
-    bool Jolted => job == Job.Warrior && ward >= Up_;
+    // No counter follows: the arms stay up for a moment longer, seconds; a look only, she may already act.
+    const float Lowers = .18f; float dropped = -9; bool beneath;          // beneath: the blow comes low
+    Pose Arms => ward >= Up_ && ward < Up_ + .07f ? beneath ? Poses.RaisedLowJolt : Poses.RaisedJolt : beneath ? Poses.RaisedLow : Poses.Raised;
+    protected override Pose Still => job == Job.Warrior && Time.time - dropped < Lowers ? Arms : null;
     /// <summary>Where her forearms are.</summary>
     Vector3 Forearms { get { var a = GetComponent<Animator>(); Vector3 At(HumanBodyBones b) => a.GetBoneTransform(b).position; return (At(HumanBodyBones.LeftLowerArm) + At(HumanBodyBones.LeftHand) + At(HumanBodyBones.RightLowerArm) + At(HumanBodyBones.RightHand)) / 4; } }
     public override float Flame => Kit.flame * Might;
 
     /// <summary>A blow is stopped with the arms, without a dome.</summary>
-    void Brace(Fighter by, Vector3 point, bool shot = false)
+    void Brace(Fighter by, Vector3 point, bool shot = false, bool low = false)
     {
-        Recover(); chain = 0; roll = 0; evade = -1; ward = 0; Safe = true; Face(by.transform.position - transform.position); var away = -Aim; current = null; Play("block", .03f, Mathf.Max(.0001f, set.Find("block") is { } m ? m.impact - .05f : 0));
+        Recover(); chain = 0; roll = 0; evade = -1; ward = 0; beneath = low; dropped = -9; Safe = true; Face(by.transform.position - transform.position); var away = -Aim; current = null; Play("block", .03f, Mathf.Max(.0001f, set.Find("block") is { } m ? m.impact - .05f : 0));
         Shove(away * 2, .05f); sparks = job == Job.Warrior; if (!sparks) Fx.Block(point, away, false, this); Fx.Dust(transform.position, away, 4); Shake(.1f); prey = by; open = job == Job.Warrior ? 1.4f : 0; within = shot ? FistWide : 99; Blocks++; Wards++; Texts.Say(this, Texts.Block, Texts.Event);          // only the warrior's block has a counter
     }
     /// <summary>For the checks: she blocks a blow of this one by chance; she raises the dome against it.</summary>
@@ -64,7 +67,7 @@ public partial class Hero
     {
         if (ward < 0) return false; if (Stunned) { ward = -1; return false; } ward += dt; Safe = true; Tick(Vector3.zero); if (sparks && ward >= Up_) { sparks = false; Fx.Block(Forearms, -Aim, false, this); }
         if (ward < Braced) return true;
-        ward = -1; Safe = false; if (CanCounter && Passive(blockAt)) Answer(rest: 1); else Play("idle", .1f); return true;
+        ward = -1; Safe = false; if (CanCounter && Passive(blockAt)) Answer(rest: 1); else { dropped = Time.time; Play("idle", .1f); } return true;
     }
 
     /// <summary>May the warrior's passive counter come? The others have no rest.</summary>

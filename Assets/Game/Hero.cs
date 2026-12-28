@@ -37,8 +37,8 @@ public partial class Hero : Ranked
     };
     // name: the move; pose: the key pose over it, her own where the common one did not fit her guard (Design/BOXING.md). low: into the body.
     static readonly Strike[]
-        Attack1 = Lin(("hit9", "linhook", false), ("hit2", "backhook", false), ("hit6", "linkick", true)),          // front hand hook, back hand hook, middle kick
-        Attack2 = Lin(("hit1", "leadjab", false), ("hit2", "liver", true), ("hit6", "linround", true));          // front hand jab, back hand liver shot, roundhouse kick
+        Attack1 = Lin(("hit9", "linhook", false), ("hit2", "backhook", false), ("hit6", "linkick", true)),          // front hand hook, back hand hook, karate roundhouse
+        Attack2 = Lin(("hit1", "leadjab", false), ("hit6", "linlow", true), ("hit6", "linside", true));          // front hand jab, low kick with the back leg, side thrust kick with the front leg (owner, 28 December 2026: "2 kick 1 punch chain")
     static Strike[] Lin(params (string name, string pose, bool low)[] looks) => looks.Select((x, i) => { var s = LinBeats[i]; s.name = x.name; s.pose = x.pose; s.low = x.low; return s; }).ToArray();
     Strike[] Plainly(bool second) => job == Job.Warrior ? second ? Attack2 : Attack1 : second ? Kicks : Combo;          // the usual attack of those who strike by hand
     /// <summary>Before the first blow of a chain. Lin's attack begins with its first blow after anything that broke it off; the others go on as they always have.</summary>
@@ -47,7 +47,7 @@ public partial class Hero : Ranked
     public static System.Collections.Generic.IReadOnlyList<Strike> Blows(bool second) => second ? Attack2 : Attack1;
     public bool Kicking => kicks;
     // The end of a longer run, and her short dash to a new target: she flies in with the knee.
-    static readonly Strike Flying = new() { basic = true, name = "hit7", pose = "linknee", windup = .36f, hold = .2f, recover = .34f, damage = 14, freeze = .13f, push = 5, step = 2.4f, follow = 1.5f, flow = true, low = true, hop = .34f, weight = 1 };
+    static readonly Strike Flying = new() { basic = true, name = "hit7", pose = "linknee", far = .375f, windup = .36f, hold = .2f, recover = .34f, damage = 14, freeze = .13f, push = 5, step = 2.4f, follow = 1.5f, flow = true, low = true, hop = .34f, weight = 1 };
     // Shots: the straight throws fire.
     static readonly Strike Shoot_ = new() { name = "hit1", windup = .24f, hold = .08f, recover = .26f, stay = true, art = Art.Bolt };
     // Those who fight from afar, held in close combat: a weak blow by hand, a third of a shot.
@@ -80,7 +80,8 @@ public partial class Hero : Ranked
 
     const float DomeTime = 1.5f, HealTime = 4, HealRate = 5, SlamWide = Sizes.Large, SlamStun = Defence.Held, FistStun = Defence.Held;
     // Numbers the skill texts name as well (Glossary.Fact reads them by their names).
-    const float DomeStun = Defence.Held;          // stun of whoever strikes the dome
+    const float DomeStun = Defence.Held;          // stun of whoever strikes the dome; Lin's only pushes back (owner, 28 December 2026: "Lin dom now pushed back attacker only instead of stun")
+    const float DomePush = 4.5f;          // metres a second: how hard a dome throws back whoever strikes it
     const float KnightHeal = 2, WallTime = 6, WallSoak = .5f, WallPart = .5f;          // knight: health for a hit; Dragon Wall: seconds, part of the damage that comes through, part of the damage of the slam
     const int Strikes = 5, RainBalls = 10, Sharp = 3, Fans = 3, Fan = 7;          // blows of the hunt; balls of the rain; every so many arrows one is stronger; fans of the storm, arrows of each
     const float BallWide = Sizes.Small, RainWide = Sizes.Small, RainFlight = .42f, SharpTimes = 2;          // fireball and rain: metres; the stronger arrow: times the damage
@@ -112,6 +113,7 @@ public partial class Hero : Ranked
     public bool Guarding => guard >= 0 && Alive;
     /// <summary>The dome does not slide, so whoever is in it does not either.</summary>
     public override bool Firm => Guarding || base.Firm; public override bool Clearheaded => Guarding || base.Clearheaded;
+    protected override bool Sealed => Guarding && job == Job.Warrior;
     /// <summary>Size of her dome against the common one (ball 1.2 m, mark on the floor 1.10 m: Fx.BallWide, Fx.BallMark). Lin's is smaller, she crouches under it (owner, 28 December 2026: "dom should be smaller").</summary>
     public float DomeFit => job == Job.Warrior ? LinDome : 1;
     const float LinDome = .95f / 1.2f;
@@ -155,7 +157,7 @@ public partial class Hero : Ranked
         else if (guard < 0 && !Plain && !casting && !Stunned)
         {
             int roll_ = Rolled(by, s, Random.value); if (roll_ == 1) { Slip(by, s.shot); return true; }
-            if (roll_ == 2) { if (Stats.Blocked > 0) Spend(s.damage * by.Dealt * Open * Stats.Blocked); Brace(by, point, s.shot); return true; }
+            if (roll_ == 2) { if (Stats.Blocked > 0) Spend(s.damage * by.Dealt * Open * Stats.Blocked); Brace(by, point, s.shot, s.low); return true; }
             if (!Can(Kit.Active)) { }
             else if (Wait <= 0 && Kit.second == Kit.Second.Slip) { Wait = Kit.rest; Slip(by, s.shot); return true; }
             else if (Wait <= 0 && Kit.second == Kit.Second.Dome) Raise(by);
@@ -163,7 +165,7 @@ public partial class Hero : Ranked
         if (guard < 0) return false;
         if (move == null) Face(by.transform.position - transform.position); var away = Flat(transform.position - by.transform.position) is { sqrMagnitude: > .01f } back ? back.normalized : -Aim;
         if (move == null) Shove(Vector3.zero, .08f); Fx.Block(point, away, true, this); Fx.Dust(transform.position, away, 5); Shake(.2f, .35f, .28f);
-        by.Stagger((Flat(by.transform.position - transform.position) is { sqrMagnitude: > .01f } off ? off.normalized : -away) * 4.5f, DomeStun); if (move == null) prey = by; if (job != Job.Warrior) { open = 1.4f; if (move == null) within = s.shot ? FistFar : 99; } Blocks++; Texts.Say(this, Texts.Block, Texts.Event); Absorb(s.damage * by.Dealt);
+        var off = Flat(by.transform.position - transform.position) is { sqrMagnitude: > .01f } to ? to.normalized : -away; if (job != Job.Warrior) by.Stagger(off * DomePush, DomeStun); else if (!s.shot) by.React(Reaction.Push, off * (DomePush / Carry_)); if (move == null) prey = by; if (job != Job.Warrior) { open = 1.4f; if (move == null) within = s.shot ? FistFar : 99; } Blocks++; Texts.Say(this, Texts.Block, Texts.Event); Absorb(s.damage * by.Dealt);
         return true;
     }
 
@@ -195,7 +197,7 @@ public partial class Hero : Ranked
     public void Deflect(Fighter by, Vector3 point, Vector3 seen, float damage)
     {
         var away = Flat(transform.position - point).normalized;
-        if (move == null) Shove(Vector3.zero, .07f); Fx.Block(point + seen, away, true, this); Shake(.16f, .4f, .16f); if (move == null) prey = by; if (job != Job.Warrior) { open = 1.4f; if (move == null) within = FistFar; } Deflects++; Texts.Say(this, Texts.Block, Texts.Event); Absorb(damage * by.Dealt);
+        if (move == null) Shove(Vector3.zero, .07f); Fx.Block(point + seen, away, true, this); Shake(.16f, .4f, .16f); if (move == null) prey = by; if (job != Job.Warrior) { open = 1.4f; if (move == null) within = FistFar; } Deflects++; Texts.Say(this, Texts.Deflect, Texts.Event); Absorb(damage * by.Dealt);
     }
 
     protected override void Struck(Strike s)

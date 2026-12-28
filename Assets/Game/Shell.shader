@@ -30,7 +30,7 @@ Shader "Game/Shell"
                 a = max(a, saturate(edge + foot * .8) * .92); c = lerp(c, Lava(.80), saturate(edge + foot)); c = lerp(c, Lava(1), saturate(wave) * .8); a = max(a, saturate(wave) * .8);
                 half ink = (1 - smoothstep(.10, .10 + fwidth(face) + .02, face)) * .75; c = lerp(c, InkFire, ink); a = max(a, ink);
                 a *= lerp(.45, 1, front) * smoothstep(high - .05, high + .05, _Burst.x * 1.1); a *= 1 - smoothstep(-.12, .12, _Burst.y * 1.25 - heat);
-                return half4(lerp(c, 1, _Impact) * a, a);
+                return Shine(lerp(c, 1, _Impact) * a, a);
             }
             ENDHLSL
         }

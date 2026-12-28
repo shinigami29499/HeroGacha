@@ -20,7 +20,7 @@ Learned from Chaos Zero Nightmare (cards: the number first, one effect to a line
 2. The number first, then what it is, then who gets it: "34 damage to enemies around the impact", "1 burn stack". No "deals", no "applies".
 3. The trigger stands before it, in colour, with a colon, always in one form: "On hit:", "After block:", "On landing:", "On break:", "Below 30% health:".
 4. What goes up or down gets a sign: "+5% attack speed", "-40% damage taken".
-5. Every action word has one form, the plain one, everywhere (skills, explanations, help, playground, menus, words over the heads): push back, knock down, stun, drag, launch, heal, cleanse, block, evade, burn, weaken, return, leap. Never "pushes", "pushed", "pushing" (owner, 28 December 2026). A state is that word with its time: "stun for 2.4 s". The hero is always the one who acts; where that is unclear, name who gets it: "Heal the ally in most danger". The names of things are the same plain words; Knockdown is the name, "knock down" the action. A whole sentence in the help may stay normal English, but a marked word keeps its plain form.
+5. Every action word has one form, the plain one, everywhere (skills, explanations, help, playground, menus, words over the heads): push back, knock down, stun, drag, launch, heal, cleanse, block, evade, deflect, burn, weaken, return, leap. Never "pushes", "pushed", "pushing" (owner, 28 December 2026). A state is that word with its time: "stun for 2.4 s". The hero is always the one who acts; where that is unclear, name who gets it: "Heal the ally in most danger". The names of things are the same plain words; Knockdown is the name, "knock down" the action. A whole sentence in the help may stay normal English, but a marked word keeps its plain form.
 6. Over time, always the same way: "2 damage/sec for 6 s", "heal 5 health/sec for 4 s". Never a sum the player has to divide.
 7. A chance is a number and a word: "40% evade chance".
 8. Same effect, same words, in every skill, and the same as over the heads (`Texts.cs`).
@@ -48,6 +48,7 @@ Damage is the usual number, before stacks and other bonuses. Percent of health i
 | `poison` | Poison | | `area` | Around the impact (m) |
 | `block` | Block | | `near` | Nearby, around a hero (m) |
 | `evade` | Evade | | `range` | Range |
+| `deflect` | Deflect: a shot goes back to its thrower | | `cc` | Crowd control: push back, knockdown, drag, launch, stun, mini stun |
 | `safe` | Invulnerable: cannot be damaged | | `mana` | Mana |
 | `immune` | Immune: not affected by something the skill names | | `wait` | Waiting time |
 | `less` | Less damage taken | | `ultimate` | Ultimate |
@@ -83,7 +84,7 @@ Each icon shows the name and the explanation of its word (`Glossary.Of`). How st
 | Good: Barrier, with its strength | `barrier` | Fire Dome of Lin, Return to Light |
 | Good: Block | `block` | Fire Dome of knight and mage |
 | Good: Invulnerable | `safe` | Unbroken Vow |
-| Good: Immune | `immune` | Fire Dome and Sanctuary, to push back and knockdown; the dome also to stun |
+| Good: Immune | `immune` | Fire Dome and Sanctuary, to push back and knockdown; the dome also to stun; the dome of Lin to all crowd control |
 | Good: Healing | `regen` | Fire Dome, Return to Light |
 
 No icon: mini stun, push back, knockdown and drag are over at once; Gentle Flame is always on.
