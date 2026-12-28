@@ -180,6 +180,21 @@ public static class LinCheck
                 if (time > 0 && foe.Alive) took = $"{lost / time:0.0} a second, wanted {power:0.0} {Say(Mathf.Abs(lost / time - power) < power * .1f)}";
             }
             log.WriteLine("burn, damage of two levels: " + took);
+
+            // A level and 3 stacks; a second later one stack more and a level more: the stacks begin again, the first level does not (owner, 28 December 2026). All within one picture, so nobody strikes in between.
+            if (foe.Alive)
+            {
+                const float step = .05f; foe.Ignite(lin, 0, 0); foe.Leave(1); foe.Sear(lin, 3, 1); for (int i = 0; i < 20; i++) { foe.Smoulder(step); foe.Leave(1); }
+                float was = foe.BurnTime; foe.Sear(lin, 1); bool kept = foe.BurnTime == was && foe.BurnOf(lin) == (1, 4); foe.Sear(lin, 0, 1); kept &= foe.BurnTime == Hero.BurnLasts && foe.BurnOf(lin) == (2, 4);
+                float stacks = -1, first = -1, second = -1; bool shows = true; var signs = new Fighter.State[Fighter.MostStates];
+                for (float time = step; second < 0 && time < Hero.BurnLasts + 3; time += step)
+                {
+                    foe.Smoulder(step); foe.Leave(1); var b = foe.BurnOf(lin); if (stacks < 0 && b.stacks == 0) stacks = time; if (first < 0 && b.level < 2) first = time + 1; if (b.level == 0) second = time;
+                    int n = foe.States(signs); for (int i = 0; i < n; i++) if (signs[i].what == Fighter.Mark.Burn) shows &= signs[i].level == b.level && signs[i].left == foe.BurnTime && signs[i].full == Hero.BurnLasts;
+                }
+                static bool About(float is_, float wanted) => Mathf.Abs(is_ - wanted) < .11f;
+                log.WriteLine($"burn, own times: a new stack leaves the level alone {Say(kept)}, the stacks end {stacks:0.0} s after the last one {Say(About(stacks, Hero.StacksLast))}, the first level {first:0.0} s after it was made {Say(About(first, Hero.BurnLasts))}, the second {second:0.0} s {Say(About(second, Hero.BurnLasts))}, the sign shows the longest time {Say(shows)}");
+            }
         }
 
         // Every second usual hit gives a stack.

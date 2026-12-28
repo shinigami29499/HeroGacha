@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-/// <summary>Only for checks (Autopilot.Touch): how the body is held while running, in all eight directions. The leader is led by the stick, all others are watched while they run by themselves.</summary>
+/// <summary>Only for checks (Autopilot.Touch): how the body is held while running, in all eight directions. The leader is led by hand (TouchPad.Demo), all others are watched while they run by themselves.</summary>
 public static class RunCheck
 {
     static readonly HumanBodyBones[] Parts = { HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.UpperChest, HumanBodyBones.Neck, HumanBodyBones.Head }; static readonly string[] Names = { "pelvis", "lower back", "chest", "neck", "head" };

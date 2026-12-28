@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-/// <summary>One hero of the team. All seven share the body of the fire boxer for now; the class (Kit) decides how they fight. The leader follows the stick, everybody else fights alone.</summary>
+/// <summary>One hero of the team. All seven share the body of the fire boxer for now; the class (Kit) decides how they fight. Everybody fights alone.</summary>
 public partial class Hero : Ranked
 {
     public static readonly List<Hero> Team = new(); static Hero leader;
@@ -443,7 +443,7 @@ public partial class Hero : Ranked
 
     /// <summary>Her place in the team. The fallen leave no gap.</summary>
     public Vector3 Spot { get { int k = 0, n = 0; foreach (var h in Team) if ((h.Alive || h == this) && h.Column == Column) { n++; if (h.Place < Place) k++; } return Formation.Spot(Column, k, n, Flank); } }
-    /// <summary>In her place, or led by the player.</summary>
+    /// <summary>In her place, or led by a check.</summary>
     public bool Settled => !Alive || this == One && TouchPad.Stick.magnitude > .25f || Flat(Spot - transform.position).magnitude < .8f;
 
     // Only for checks (Plain): where the others stand around the leader.
@@ -483,7 +483,7 @@ public partial class Hero : Ranked
         if (Rushing && !answers && !Plain && !Waits && Arena.Fighting && Called) Unrush();
         if (Rushing_(dt)) { Safe = answering; idle = 0; return; }
 
-        // The stick leads the leader; everybody else goes where the class wants to be.
+        // Everybody goes where the class wants to be. Only checks lead the leader by hand (TouchPad.Demo); the player cannot.
         var stick = leads ? TouchPad.Stick : Vector2.zero; bool led = stick.magnitude > .25f, able = !led && !Plain && !Waits && guard < 0 && !casting && !Stunned && Alive;
         if (!Arena.Fighting) { Column = Formation.Of(Place, job); chosen = null; locked = false; look_ = 0; Calm(); }          // before the round everybody has a place in the team
         if (Eager && Arena.Fighting) { Eager = false; if (able) Charge(); }
