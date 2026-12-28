@@ -1,8 +1,8 @@
 # Fight team
 
-Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Branch `claude/rules-30db51`, session local_7b4b30c7-db77-4216-b75e-dca98d03b760. Last change: 27 December 2026.
+Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Last change: 28 December 2026.
 
-- **Held by:** orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5 (main session, also doing the fight, interface and release roles), since 28 December 2026
+- **Held by:** orca_session_id:005b64a7-58ac-478e-b687-ccf2f0b8c7e3 (Fight team lead in Orca, branch `claude/fight-lead`), since 28 December 2026, 07:50, from the main session
 - **Go, 28 December 07:20** (owner: "can u work from here. continue the project", "Yes go all in", then "Start working on all other issues in parralel as well"; for STATE.md once the main folder is back on `main`). Unity turn since 07:28: this branch in the main folder on `unity-turn`, full `touch`, result in `Logs/demo`. Fixes of the 1.3 fails: `Teams/work/fix-run-13.md`. In parallel, background workers of the main session, each with its log: `sliding` (slides of 20 to 36 cm, feet off the ground in a crater), `lin-posture-join`, `lin-shoulders`, `celeste-staff`.
 - **Stop, 28 December 06:00 (owner):** the team stands by; no member is at work. The newest branch is `claude/lin-attacks`: it holds everything below in order. `0e05687` shipped in 1.3 (its fails: `Teams/work/fix-run-13.md`). Next for the release queue: `591d483` (class stats), then `claude/lin-attacks` (attack 1 and 2, needs `bash Tools/live.sh build` first; `Teams/work/lin-attacks.md`). Waiting: Lin's boxing posture from design, `d9e56a5` on `claude/lin-posture-fight` (not joined; `RunCheck.cs` needs new limits for Lin). Open with the owner: six questions on the stats, block looks, the attacks (two defaults, and whether she should stop moving while attacking).
 
