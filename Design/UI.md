@@ -1,6 +1,17 @@
 # The whole interface
 
-## Second round: three directions (28 December 2026, evening)
+## CZN screen by screen (28 December 2026, night): this replaces A, B and C
+
+Owner, through the coordinator: "out ui still look like shit. can u copy czn ui exactly as it is then we reconfig from there". Each screen follows theirs as closely as it can: layout, places, sizes, spacing, order of importance, colour mood, motion. No ideas of our own in this first pass. Ours are every picture, sign, letter face and word. Nothing of theirs goes into the game or the repo; their pictures stay in `D:/AnimeArt/HeroGacha/interface/czn-screens/`. Left out: modes and paid things we do not have, and chevrons. No screen is rebuilt from memory: the owner sends the pictures. One screen is shown beside the original before the rest is built.
+
+**Hero page** (owner: "event hero art -> layering sth like this / the background color -> transparent then create our own style"). Picture `hero-intro-layers-owner-2026-12-28.webp`, 568 x 855; its right side is cut off. Drawn beside it: `ui3/pictures/czn-hero-beside.png`, script `Design/ui3/heropage.py`. Not built.
+
+- Layers from the back: pale ground with a faint grid (`back-<name>`), large flat shapes in the hero's colour (`shape-<name>`), the hero on transparent (`hero-<name>`), the panels. The design lead makes them, 2340 x 1080, the hero 2048 high, three faces of 256 (`face-<name>-1..3`).
+- Measured in the picture's own pixels (times 1.263 for 1080): name panel x 23 to 539, y 651 to 816 with a clear rim of 6; dark head 45 high, name 27 bold in the middle; signs 38 with words of 22; a thin line; two centred rows of 14.5. Faces 91, every 104, from x 517, y 260. Spoken line from x 425, y 163, rows of 20 (ours starts at 462, because Lin's hair reaches further). Mark at the upper right 35 high from x 511, y 49.
+- Different from theirs on purpose: the way back stands where their logo is; the mark says "In the team".
+- Open: the right side of the screen, and where numbers, skills and Level up go. Words: the spoken line from the story lead, the role line from the UI writer.
+
+## Second round: three directions (28 December 2026, evening; stopped)
 
 The owner threw the first look out and gave a free hand with CZN as the base (`Teams/confirmed/ui.md`). The 22 older drawings below no longer count for the look; what each screen reads and calls still does. Three screens set the look: home, hero page, story chapters. **Nothing here is built. The owner picks first.**
 
