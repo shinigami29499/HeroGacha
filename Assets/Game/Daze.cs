@@ -29,7 +29,7 @@ public class Tumble
 
     readonly Poser poser; readonly Transform root, hips, chest, neck, head; readonly Quaternion chestRest, neckRest, headRest;
     readonly List<(Transform bone, Vector3 at)> skin = new();          // places on the back, the flanks and the head that touch the floor
-    readonly float own; float clock, fix, grip; Pose from; Vector3 bow, bowFrom; float level = 1, arc; bool dazed;
+    readonly float own; float clock, fix, grip; Pose from; Vector3 bow, bowFrom; float level = 1, arc, air = Air; bool dazed;
     readonly Transform[] arm = new Transform[2], hand = new Transform[2];          // of the rear arm, facing left and right
     readonly Vector3[] foot = new Vector3[2]; readonly float[] step = new float[2]; readonly Vector3[] stepFrom = new Vector3[2];          // dizzy on the feet: where the soles stand in the world
 
@@ -79,8 +79,8 @@ public class Tumble
     /// <summary>The spot of a sole in the pose the reeling began with; one that hung in the air is set down where it belongs.</summary>
     Vector3 Foot(int i) { bool free = (i == 0 ? from.leadFree : from.rearFree) > 0; var p = free ? i == 0 ? Swim.leadFoot : Swim.rearFoot : i == 0 ? from.leadFoot : from.rearFoot; p.y = 0; return p; }
 
-    /// <summary>Off the feet from now on. high: metres of the hop, when nothing else lifts the body.</summary>
-    public void Throw(Pose shown, float high) { Go(Part.Flies, shown); arc = high; Since = 0; }
+    /// <summary>Off the feet from now on. high: metres of the hop, when nothing else lifts the body; seconds: shorter than usual for somebody who is slammed down.</summary>
+    public void Throw(Pose shown, float high, float seconds = Air) { Go(Part.Flies, shown); arc = high; air = seconds; Since = 0; }
 
     /// <summary>Died on the floor: stays as it lies.</summary>
     public void Rest() { dazed = false; if (Now == Part.Rises || Now == Part.Lies && Time_ < .05f) Go(Part.Lies); }
@@ -92,7 +92,7 @@ public class Tumble
         switch (Now)
         {
             case Part.Reels: return !dizzy;
-            case Part.Flies: if (!aloft && Time_ >= Air) { Go(Part.Lies); clock = 0; Since = 0; } return false;
+            case Part.Flies: if (!aloft && Time_ >= air) { Go(Part.Lies); clock = 0; Since = 0; } return false;
             case Part.Lies: if (alive && !dizzy && Since >= Still) Go(Part.Rises); return false;
             case Part.Rises: if (dizzy && Time_ < Up * .5f) { Go(Part.Lies); clock = 0; } return Now == Part.Rises && Time_ >= Up;
         }
@@ -111,7 +111,7 @@ public class Tumble
                 goal = Swaying(a); nod = new Vector3(25 + 10 * Mathf.Sin(a - .9f), 42 + 10 * Mathf.Sin(a * .5f), 24 * Mathf.Cos(a - .9f)); Follow(goal, nod, 1, 9, dt); Feet(dt); break;
             case Part.Flies:
             {
-                float u = Mathf.Clamp01(Time_ / Air); goal = Pose.Mix(from, Thrown, Ease(Time_ / .20f)); if (arc > 0) lift += arc * 4 * u * (1 - u); nod = new Vector3(18, 30, 6); Follow(goal, nod, 0, 30, dt); break;
+                float u = Mathf.Clamp01(Time_ / air); goal = Pose.Mix(from, Thrown, Ease(Time_ / (air * .7f))); if (arc > 0) lift += arc * 4 * u * (1 - u); nod = new Vector3(18, 30, 6); Follow(goal, nod, 0, 30, dt); break;
             }
             case Part.Lies: goal = Lying(out nod); Follow(goal, nod, 0, Time_ < .12f ? 20 : 11, dt); break;
             default:
@@ -202,13 +202,15 @@ public partial class Fighter
     public bool Downed => tumble != null && tumble.Down;
     /// <summary>For the checks: what runs now.</summary>
     public Tumble Fall_ => tumble;
+    /// <summary>No blow moves this one from its place or throws it down, but unlike somebody who stands firm it still walks: under the petals of Sanctuary.</summary>
+    protected virtual bool Unmoved => noMove > 0 && Alive;
     /// <summary>Too heavy to be knocked off the feet, or bound to its place.</summary>
-    bool Steadfast => Firm || this is Foe { Giant: true };
+    bool Steadfast => Firm || Unmoved || this is Foe { Giant: true };
 
     /// <summary>To be asked for every push that comes with a stun: what is left of it. A hard one knocks off the feet; whoever lies stays where it is.</summary>
     Vector3 Knocked(Vector3 speed)
     {
-        if (Downed && !Borne) return Vector3.zero; if (speed.magnitude >= Knock && !Steadfast && !Borne) { knocked = true; Face(-speed); } return speed;
+        if (Downed && !Borne || Unmoved) return Vector3.zero; if (speed.magnitude >= Knock && !Steadfast && !Borne) { knocked = true; Face(-speed); } return speed;
     }
 
     /// <summary>A blow that would throw or stop somebody who lies: it hurts and jerks, nothing more. False: does not lie.</summary>
@@ -223,7 +225,6 @@ public partial class Fighter
     bool Dazed()
     {
         float dt = Time.deltaTime; if (tumble == null) return false;
-        if (swept) { tumble.Clear(); knocked = false; return false; }
         if (!Alive)
         {
             if (!tumble.Down) { tumble.Clear(); knocked = false; return false; }          // on the feet or in the air: the fall of the dead
@@ -235,13 +236,13 @@ public partial class Fighter
         if (off && tumble.Now != Tumble.Part.Flies && (!tumble.Down || tossed > 0))
         {
             if (own && !thrown) { Cancel(); current = null; Play("react", .03f, .0001f); }
-            tumble.Throw(Posed, thrown ? 0 : .16f); hurting = 0;
+            tumble.Throw(Posed, thrown ? 0 : .16f, tossed > 0 && !throwing ? Flatten : Tumble.Air); hurting = 0;
         }
         else if (tumble.Now == Tumble.Part.None && Dizzy && !flying && tossed <= 0 && move == null && hurting > .18f && freeze <= 0) tumble.Reel(Posed);
         if (tumble.Now == Tumble.Part.None) return false; if (tumble.Now == Tumble.Part.Reels && (flying || move != null)) { tumble.Clear(); return false; }
 
         float t = freeze > 0 ? 0 : dt; beat += dt; hurting += t;
-        bool up = tumble.Step(Dizzy, flying || tossed > 0, true, t); if (tumble.Now != Tumble.Part.Reels) stun = up ? Mathf.Max(0, dizzy) : Mathf.Max(stun, .5f);          // may act again from here on
+        bool up = tumble.Step(Dizzy, flying || tossed > 0, true, t); if (tumble.Now != Tumble.Part.Reels) stun = up ? Mathf.Max(0, dizzy) : Mathf.Max(stun, .5f); if (up && tumble.Now != Tumble.Part.Reels) breath = Breath;          // may act again from here on
         // Dizzy or off the feet a blow only jerks the body a little, or the flinch would throw the face up to the sky, lift the body off the floor and whip the head about.
         jolting = Vector3.ClampMagnitude(jolting, Jolt * Quick * 2.72f * .3f);
         tumble.Show(lift, t); posed = facing = 1; pose = tumble.Shown; if (up) tumble.Clear(); return true;

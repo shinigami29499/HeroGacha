@@ -1,6 +1,6 @@
 # Celeste card art: notes from the designer
 
-State on 27 December 2026: the owner approved the whole set ("good ship it"). All nine files are in `Assets/Art/celeste`, 1152 x 2048, without .meta files yet. The 2K originals are in `D:/AnimeArt/HeroGacha/celeste/new`.
+State on 27 December 2026: the owner approved the whole set ("good ship it"). All nine files are in `Assets/Art/celeste`, 1152 x 2048, with their .meta files. The 2K originals are in `D:/AnimeArt/HeroGacha/celeste/new`.
 
 All pictures: Google Flow, Nano Banana 2.1, 0 credits (245 before and after), 1K, enlarged to 2K by Flow when saved, then `card.py` makes 1152 x 2048. Prompts: `prompts.md`, numbers 26 to 33.
 
@@ -40,7 +40,7 @@ x, y, width, height in pixels of 1152 x 2048, y from the top. Tried on the saved
 
 ## Moving main avatar, approved by the owner on 27 December 2026 ("Yes, ship it")
 
-In `Assets/Art/celeste/moving`, in the format of Lin's folder, without .meta files: `loop.mp4` (720 x 1280, 30 a second, 6 s, repeats without a jump, no sound), `still.png`, the layers as see-through pictures and `joints.json` with order, joints, waves and blink. `moving_export.py` makes the layers; laid on each other at rest they differ from the approved figure by 0.77 of 255 on average, only along thin edges. The entrance is only in `moving-card.mp4`. Nothing is wired into the game.
+In `Assets/Art/celeste/moving`, in the format of Lin's folder, with .meta files: `loop.mp4` (720 x 1280, 30 a second, 6 s, repeats without a jump, no sound), `still.png`, the layers as see-through pictures and `joints.json` with order, joints, waves and blink. `moving_export.py` makes the layers; laid on each other at rest they differ from the approved figure by 0.77 of 255 on average, only along thin edges. The entrance is only in `moving-card.mp4`. In the game: `Tools/moving.py` packs the layers for the card, `Puppet.cs` moves it; only the loop is used, not the entrance.
 
 The owner asked for the main card to be animated in the way of Lin's. `moving_card.py` draws it, `moving-card.mp4` shows the entrance and two rounds of the loop (720 x 1280, 60 pictures a second), the loop alone is `loop.mp4`.
 
@@ -59,4 +59,4 @@ Entry for `cards` of `celeste` in `Tools/cards.py`, tried in a scratch folder, n
 
     cards=[("third", (60, 170, 1000, 1000)), ("sanctuary-square", (0, 0, 2048, 2048)), ("vow-square", (0, 0, 2048, 2048)), ("return-square", (0, 0, 2048, 2048))]
 
-`ultimate` stays on the tall `return.png`. Not seen in the running game. The originals are not in the art storage, it stood at 298 of 300 MB; the files here are the originals.
+`ultimate` stays on the tall `return.png`. Not seen in the running game. The same three files are in the art storage, `D:/AnimeArt/HeroGacha/celeste/new`, and in its copy on the owner's Google Drive, `HeroGacha / Art storage`; kept art no longer goes to Git.

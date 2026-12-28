@@ -2,28 +2,200 @@
 
 The owner on 26 December 2026: work as ShinigaCim does. "u the orchestrator. any sub task please create child flow. child flow then do work and report back, then u delete it." [CLAUDE.md](CLAUDE.md) wins over this file.
 
-## Main session: the orchestrator
+## Main session: it only divides the work
 
-- Takes the owner's wishes, splits them into tasks, gives each to a child session, takes the finished work over, tests it, ships it, tells the owner. It never writes game code, however small the change (owner, reminded on 26 December 2026: "never work, only act as orchestrator").
-- Does itself only: merging, conflicts, running the tests in the Unity window, notes, answers to questions. Bugs, one-line repairs and number changes go to a child, too; a failed test goes back to the child with the exact lines.
-- A bug that shows only in play: a child writes the measuring code, the main session runs it and sends the log back.
-- Is the only one that uses the Unity window and `Tools/live.sh`, edits the main folder `E:\Project\HeroGacha`, and pushes `main`.
-- A search or review whose answer is needed at once goes to a subagent, not to a child session.
+The owner on 27 December 2026: "Since I want ur only job is the divinding task [...] if a new request come to u, u should assign task or create another team that suit for that job".
+
+- Takes each wish, gives it to the lead whose area it is, and passes on what comes back: a team's tested READY to the release lead, a failed final check to the area's lead (if the release lead has not sent it itself).
+- A wish that fits no team gets a new team: a new lead under the main session, with its area in the table below. Say so to the owner in one line, within "Starting sessions".
+- Keeps [STATE.md](STATE.md) and these rules, commits them (notes only, never game files) and answers the owner from them.
+- Does no other work: no game code, no art, no merge of game code, no Unity window, no tests, no release. However small the job.
+- Several wishes in one message are several tasks. Drop none.
 - Taste, names and whether to commit are decided without asking. Ask only before spending money, signing in, downloading or installing, deleting for good, messages to people.
-- Several wishes in one message are several tasks. Drop none. A new wish for an area goes to the child that already knows it.
+
+## Teams
+
+Since 27 December 2026 (owner, after the design lead worked well: "re organzied our agent"). The main session gives each wish to one lead; the lead gets it done and reports one READY for the whole wish.
+
+| Lead | Area | Usual workers |
+| --- | --- | --- |
+| Design team lead | card and character art, 3D models, their moves and cloth | one for each character and kind of art; the one who did not make it tests it |
+| Fight team lead | rules, skills, effects, ground markers, camera, their checks | rules; effects; each tests the other's work |
+| Interface team lead | menus, pages, blocks in the fight, texts, patch notes | pages; words and patch notes; each tests the other's work |
+| Release lead | joins the teams' tested work, checks that it runs together, pushes, `START.md` and `ASSETS.md`, builds, download server, tunnel, updates; works alone | none |
+
+A lead:
+- **Takes the responsibility** (owner: "team lead need to take more responsible. don't ask my perms for obvious stuff anymore. like no need to ask me to create a member for their task"). Anything obvious or easy to undo is decided and done: members, splitting, order of work, file and name choices, tests, joining, releases. Only these go to the owner: money, signing in, downloading or installing, deleting for good, messages to people, and taste that needs a look.
+- **The lead hands the work out** (owner: "some team leader is doing too much without assignig task to their member"). A lead plans, reviews, joins and reports; it writes no code and makes no art while it can have members. A team with code or art work keeps up to two standing workers and gives them task after task by message, each with its own log. It never asks the owner whether to open a member (the owner's standing yes, within "Starting sessions"): it starts the worker session directly; where the app would show a card or refuse, it does not wait but runs the member as a background agent in its own worktree, with the same brief and log.
+- Splits the wish, starts one worker for each task that stands alone (limits: "Starting sessions"), answers its questions, reads its diff, joins its branch into the lead's own branch, compiles outside Unity, and reports READY to the main session: one branch, one commit. It writes no code or art itself, except to solve conflicts.
+- Settles files and names with the other leads directly. A wish that touches two teams has one lead in charge; the main session says who.
+- Starts its workers itself, so that they stand under it in the list. The app cannot move a session under another one: a session that stands in the wrong place hands its work over and is closed, and the right lead starts a new one when there is work.
+- Starts a worker only when there is work, and gives a new job to a worker it still has before starting another. Models, effort and numbers: "Agent budget".
+- A standing worker stays for the next task. It is closed when its team has no more work for it or its history has grown long: idle, nothing uncommitted, no unanswered message of the owner, no program running from its folder. Archive, never delete. Leads stay until the owner says otherwise.
+- Asks the owner about taste only when there is something to look at. Otherwise it takes the most likely reading and names it in READY.
+
+Children decide open points themselves and go on ("predict and go"). They may look things up on the web with Claude in Chrome.
+
+Only the release lead merges game code into `main` and pushes. The Unity window is used in turns ("Testing"). Everything under "Child sessions" counts for leads and workers alike; where it says "main session" for reports, a worker reports to its lead.
+
+## One process for every tool
+
+The owner on 27 December 2026: "I don't want any diff in process. So make sure if need then write. otherwise, all their input should be refered to our". Claude Code, Codex, Copilot and any other tool work by these files and no others.
+
+- A tool's own instruction file (`AGENTS.md`, `.github/copilot-instructions.md` and the like) only points here. It is written only when the tool does not read what is already there, and holds no rule of its own.
+- A rule that a tool or the owner brings goes into this file or `CLAUDE.md`, never into a file only one tool reads, and never only into a private memory.
+- Where a rule names a tool's feature that another tool lacks, that role is done by hand, with the same notes, tests and limits.
+
+## Starting sessions
+
+These limits come before every other rule about sessions.
+
+1. **Picking up starts at most one session.** "continue" or a new account means: read the notes, then give the first open step to its lead (work not tested: its team's lead; tested but not shipped: the release lead).
+2. **Start one only when the next step needs it:** product code or art that no open session can do. One at a time. The next one only when the next step needs it too.
+3. **Look first.** A session that is open, or archived and fit to reopen, gets the job by message. There is never a second lead for one area.
+4. **Always under the one who starts it.** The main session is the only top-level session: leads stand under it, workers under their lead. A tool that cannot do that starts none and does the roles itself, one after another.
+5. **Never more than:** one lead for each area, two workers in a team, and ten sessions open besides the main one (four leads, two workers each for design, fight and interface). More needs the owner's yes.
+6. **Say it** in one line before starting: which session, for what.
+7. **Close what is finished** ("Closing a child") at once after its work is joined, and look through the list again when picking up and before starting another.
+
+### In Orca
+
+Orca can show the hierarchy (28 December 2026: the owner asked for it there, "build a heirachy like in project instruction"). A session's place in the list comes from its workspace, so every lead and worker gets one made by Orca, under the one who starts it:
+
+```
+"$ORCA_CLI_COMMAND" worktree create --name "<name>" --parent-worktree active --branch <branch> --base-branch <branch to start from> --agent claude --model <id> --effort <level> --prompt '<read the brief at this path>' --json
+```
+
+- Workspaces under `.claude/worktrees/` stay hidden in Orca's list. Do not start a lead or worker there.
+- Names: `HG <team> lead`, `HG <team> · <task>`. Branches: `claude/<team>-lead`, `claude/<task>`. Put a longer brief into a file and name its path.
+- Reports and questions go by Orca mail, never typed into another session: `orchestration send --to orca_session_id:<id> --type merge_ready|question|status --subject '...' --body-file <file>`. The mail wakes the receiver. READY is `merge_ready`.
+- Keep the card true: `worktree set --worktree active --comment '<status>'`.
+- Close: after the checks of "Closing a child", `worktree set --workspace-status completed`. `worktree rm` deletes the folder: only for a workspace you started, everything joined, nothing unsaved, never with `--force`.
+
+## Agent budget
+
+Decided by the owner on 27 December 2026. No model is named here, because models change ("just define ground rule for general logic on choosing model"). Which model stands for which tier now: [STATE.md](STATE.md), "Models now". This holds for Claude Code, Codex, Copilot and any other tool.
+
+| Tier | What it is in the tool | For |
+| --- | --- | --- |
+| Strong | its most capable model for coding | hard judgement, costly mistakes |
+| Middle | its balanced everyday model | the default for almost everything |
+| Light | its cheap, fast model | mechanical work that a check can verify |
+
+Find the tiers in the tool's own model list, never from memory, and take the newest model of a tier. A model that costs several times as much as Strong needs the owner's yes. The main session checks "Models now" when it takes over and when a list changes, and dates it.
+
+**The account's plan decides the column.** Find the plan at the start (Claude Code: the usage tool; other tools: the account page) and write it into STATE.md, "Models now". A Team Standard seat counts as Pro, a Team Premium seat as Max. A change of plan changes the running sessions too, not only new ones.
+
+| Who | Pro, Team Standard | Max (5x or 20x), Team Premium |
+| --- | --- | --- |
+| Main session | Middle, medium | Middle, high |
+| Fight team lead: joins the most code, faults there break fights | Middle, high | Strong, high |
+| Other team leads | Middle, medium | Middle, high |
+| Release lead | Middle, medium | Middle, high |
+| Worker: texts, renames, searches, a small fix with a clear check | Middle, low | Middle, low |
+| Worker: a usual task | Middle, medium | Middle, medium |
+| Worker: hard code | Middle, high | Middle, high |
+
+On Pro, Strong is only for one job that a lead failed twice, then it goes back. Light only if the owner allows it for that tool. Never above high.
+
+For a new task ask four things: what does a mistake cost, would a check catch it, how unclear is it, how much must be held in mind at once. Raise the effort one step before raising the tier. If facts are missing, neither helps: give the files and notes.
+
+- Strong is the most a lead may get, and only the main session gives it. A lead that fails twice at the same problem gets it for that job and goes back afterwards. Workers never get it.
+- Nothing above high effort, and no mode that starts its own helpers.
+- A long history costs more with every turn: when the notes are true, a fresh session is cheaper. Keep a session on one model for its whole task.
+- At most two workers of a team at work at once, and a worker only when there is work. No worker for a job of a few minutes that an open one can do.
+- A tool that cannot choose a model for each session, or cannot start sessions, does the roles itself one after another, with the same notes and tests.
+- One heavy job on this PC at a time (see "The computer").
+- A plan limit is no reason to wait or to do less. It can stop everything at any moment, so the notes must always be true.
+- No money: only what the plan and free tools give. Google Flow credits: see "The designer".
+
+## Write it down as you go
+
+The owner on 27 December 2026: "add rule to document work as we go, so whenever an account credit die out. The next one can pick off from just 1 request. without needing to set up any thing". A session can stop at any moment, in the middle of a sentence. Whatever is only in a chat is then lost: another account cannot read it. So everything needed to go on is in Git, all the time.
+
+| File | Who writes it | Where |
+| --- | --- | --- |
+| [STATE.md](STATE.md) | main session only | on `main`, pushed at once |
+| `Teams/<team>.md` (`design`, `fight`, `interface`, `release`) | that lead only | on the lead's branch |
+| `Teams/work/<task>.md` | that worker only | on the worker's branch; the lead deletes it when joining |
+
+- Main session: a new wish goes into STATE.md with the owner's words before the order goes out. Update it again after each READY, merge, test, build and decision of the owner. It says what is true now, not what happened: finished things leave it, lasting rules move to this file, lasting facts about the game to START.md. At most about 100 lines.
+- Lead and worker: the note has the task with the owner's words, what is done (commits), what is next as a step someone else could do at once, what was tried and failed, open questions, programs that run and how to start them again. Write it when you take the task, after every step, and before every long job.
+- Commit work in progress after every step that stands alone, and never sit on more than about 20 minutes of work. Start the message with `WIP` when it does not compile or was not checked.
+- No fact lives only in a chat, a temporary folder or a private memory. Pictures and plans others need go into the project or `D:\AnimeArt\HeroGacha`, with the path in the note. Never write keys, passwords or the secret download address into a note; name the place where they lie.
+
+### Every worker keeps a temporary work copy
+
+The owner on 27 December 2026: "each sub member under lead should have a temporary copy of their work [...] when done they can remove it. but when working, they need to log their work so if I switch account. other ppl can pick up where they left off".
+
+While a task is open, everything the worker has made and knows lies where another account can take it over:
+
+- **Log:** `Teams/work/<task>.md` on the worker's branch. It is made and committed before the first change. Its top says where things stand (layout below) and is rewritten at every step. After every step it also gets one line: time, what was done, commit, result, next step. It also has what is half done right now, and in which file.
+- **Work:** every step is committed on the worker's branch, unfinished ones as `WIP`. Files Git does not take (large pictures, films, models, results) are copied to `D:\AnimeArt\HeroGacha\work\<task>\`, with the path in the log.
+- **Lead:** starts no worker without the name of its log in the brief, and lists each open worker with branch and log in its own note. It does not accept READY when the log is missing or old.
+- **Done:** when the lead has joined the work, the log and the temporary copy are removed, so old logs do not pile up; a new task gets a new log. What stays true goes into the team's note first, and files that are still needed get a lasting place. Nobody removes the copy of a task that is still open, or files they did not make.
+
+The top of every log, so that another account or tool can go on the same way (owner, 27 December 2026):
+
+```
+- **Task:** <in the owner's words>
+- **Held by:** <session id, or tool and name>, since <date, time>
+- **Status:** <working / waiting for ... / blocked by ... / ready>, since <date, time>
+- **Plan:** <numbered steps, done ones marked [x]>
+- **Result:** <what has come out, commit, checked how or not checked>
+- **Next step:** <a step someone else could do at once>
+```
+
+## Read the log before going on
+
+The owner on 27 December 2026: "also as instruction when resume task . each agent should go read the log before continuing. incase s1 already takeover. all upper level session should know what is going on . so they can like control the work".
+
+Every session, main, lead and worker, does this before it goes on after any break: a stop, used-up credits, a restart, a shortened history, "continue", or a message about a task it has not touched for a while. What it remembers may be old.
+
+1. Read the newest copy of its note, on whatever branch it is: `git log --all -3 --format="%h %ar %D" -- <file>`, then `git show <commit>:<file>`, and the file in the other session's folder if it has one. Main: [STATE.md](STATE.md) and the team notes. Lead: its team note and its workers' logs. Worker: its log. Then `git status` and the newest commits of its branch.
+2. Read the **Held by** line. If it names another session, the task was taken over: change nothing, stop the programs you started, tell the level above in one line and end. Only the level above can give it back. A log that is gone means the task is finished: ask before doing anything.
+3. Where the note and Git differ from memory, the note and Git are right.
+
+Taking over a task: before the first change, write `Held by: <your session id, or tool and name>, since <date, time>, from <the one before>` at the top of the log, commit it at once, and tell the level above.
+
+**The levels above always know who does what**, so that they can pause, move or stop it:
+
+- A worker tells its lead, and a lead tells the main session, when it starts, takes over, hands over, is blocked or finishes a task.
+- A lead's team note lists every open task of the team: holder, branch, log, status. The main session keeps the leads and their tasks in [STATE.md](STATE.md).
+- A level above that pauses, moves or stops a task writes it into the log or note and tells the holder.
+
+## The general rules repository
+
+The general form of these rules, without anything of this project, lies in `E:\Project\agent-workflow`, the private repository https://github.com/shinigami29499/agent-workflow. On another PC: `git clone` it first.
+
+- Every change to how sessions work (this file, `CLAUDE.md`, `AGENTS.md`) is carried there in the same turn: no project name, path, person or secret. Check that the repository is still private, commit and push.
+- This project's own rule files go to its GitHub at once as well, without game code that has not passed.
+- STATE.md says up to which commit of `main` the general rules are in step. On picking up: `git log <that commit>..main -- WORKING.md CLAUDE.md AGENTS.md`; carry over what is general before other work, then write the new commit into STATE.md.
+
+## Picking up after a stop
+
+For a new account or a new session. One request such as "continue" is enough; ask the owner nothing that can be read here.
+
+1. Read [STATE.md](STATE.md), then this file. You are the main session now, unless your first message is a brief from another session.
+2. Compare it with what is there: `git -C E:/Project/HeroGacha status --short`, `git worktree list`, `git log --oneline -5 main`, and for each branch in STATE.md `git log --oneline main..<branch>` and `git -C <its folder> status --short`. Git wins over the note.
+3. Read each open branch's note: `git show <branch>:Teams/<team>.md`, or the file in its folder, which may be newer. Then the logs of its open workers: `Teams/work/<task>.md` on their branches.
+4. Look at the session list. Leads that are there and answer go on as they are. Leads of another account are not there. Do not start them all: start one only when the next step needs it ("Starting sessions"), with `Teams/<team>.md` and the branch in its brief. It makes its own worktree from that branch. Uncommitted work in the old folder is committed there first as `WIP`, never thrown away.
+5. Make sure no old session still works on the same files.
+6. Work that was not tested live goes to its own team's tester first ("Testing").
+7. Write the new session ids into STATE.md and tell the owner in a few lines where things stand.
 
 ## Child sessions
 
 - One per task or area, in its own worktree and branch. No two children own the same file. If two tasks need the same file, they go one after the other.
-- Only the main session changes `Assets/Scenes/`, prefabs, `Assets/Stage/Arena.asset` (built by `Setup.cs`), `ProjectSettings/`, `Packages/`, `START.md`, `ASSETS.md`. A child sends the text for the notes in its report.
-- A child has no Unity window. It writes scripts, shaders, art and data, reads its own diff again, and says plainly that nothing was compiled or played. Never open a second Unity window.
+- Only the release lead changes `Assets/Scenes/`, prefabs, `Assets/Stage/Arena.asset` (built by `Setup.cs`), `ProjectSettings/`, `Packages/`, `START.md`, `ASSETS.md`. A child sends the text for the notes in its report.
+- A child has the Unity window only during its team's turn ("Testing"). Outside it, it says plainly what was not compiled or played. Never open a second Unity window.
 - A fresh worktree does not hold what Git ignores, such as `Library`, `Assets/Guest` and `Assets/Moves`. Read those in the main folder, change nothing there, commit none of it, and make no junctions.
 - `.meta` files are committed together with their files.
 - A child commits on its own branch. It never merges into `main` and never pushes.
 
 ### The designer
 
-One standing child session per hero makes the card and character art (owner, 26 December 2026: Lin's designer shall not be overloaded, Celeste gets her own, with a Flow project of her own). It works in the owner's Google Flow project through Claude in Chrome or paints on this PC. Other children may use placeholder art; the redesign goes to the designer through the main session. It owns `Assets/Art/` and writes no code: another child puts the pictures into the interface. Credits: only when really needed, less than 200 in total, and at least 50 stay with the owner. It is not archived after a task, only when the owner says so.
+One standing session leads all art: "Hero Gacha · Design team lead" (owner, 27 December 2026: "This one leads"). It takes art orders from the main session, starts one child for each character and kind of art, reviews their work and reports READY. It paints nothing itself. Its children work in the owner's Google Flow project of that hero or paint on this PC. Other children may use placeholder art; the redesign goes to the lead through the main session. The design team owns `Assets/Art/` and writes no code: another child puts the pictures into the interface. Credits: only when really needed, less than 200 in total, and at least 50 stay with the owner. The lead is not archived after a task, only when the owner says so.
 
 ### Brief
 
@@ -33,22 +205,72 @@ The owner's words verbatim; what done looks like; files it owns; files it must n
 
 One message that starts with READY: branch, commit, what changed, what was checked on that commit, what was not, licence of every new asset, text for the notes. Nothing is taken over without READY. If blocked, say so at once.
 
+## Testing
+
+The owner on 27 December 2026: "it is importance for any work to be build and tested live on start up", "each core team should have their own tester [...] if problem can affect other team they they go ask that team", "each test should only test what actually might be affected", "in this case they should book a testing session", and on 28 December: "for testing base on my req, u define what the best flow and apply".
+
+No separate tester session. In each team the member who did not make a thing tests it; a lead with one member or none tests itself.
+
+### The flow
+
+1. **Name what is touched:** the main change and what else uses the changed code (Graphify, below). Pick the checks from the table. Nothing else is run.
+2. **Test outside Unity first**, any time, all teams at once: `bash Tools/compile.sh`, `Tools/comments.py`, for fight rules `Tools/sim`. Do not join the queue before these pass.
+3. **Another team's area touched?** The lead asks that team's lead now, not after a fail.
+4. **Join the queue for the Unity window** with the release lead, only when the commit is ready to run (with `main` already merged in): team, commit, checks.
+5. **In its turn:** the game starts, then the picked checks. Read the log, not the exit code; look at the pictures. No repair work: on a fail give the window back.
+6. **Pass** (owner, 28 December 2026: "build if no broken app or obvious bug. if minor bug just build then sent bug back"): the app works and there is no obvious bug. A broken app (will not start, exception, hang, something a player cannot get past) or an obvious bug (anyone playing sees it) stops the build and goes to its team. A minor bug does not: merge, push, build and ship, then send the failing lines to their team. Unsure which: treat it as obvious. A team's READY still needs its own checks run. The release lead keeps the open minor bugs in `Teams/release.md`.
+7. **Fail:** fix in the team, then run again only what failed and what the fix touches.
+8. **READY** to the release lead: commit, checks run with results, what was not tested.
+9. **Release lead:** it does not test features again. It only checks that different work runs together: join the READY commits, build, start, one fight with no exception, and checks only where two branches meet in the same code; all four only when shared core changed. A single branch that already holds the latest `main` and was tested by its team needs no second run: build, start, push. A fail goes to its team; if one branch keeps the batch failing, it comes out and the rest ships.
+
+### What to run
+
+| What changed | What to run |
+| --- | --- |
+| notes, rules | nothing |
+| words, pages, menus | compile; open that screen and look |
+| one skill or fight rule | compile; its `Tools/sim` check; in Unity the combat checks of that hero |
+| an effect, a look, an animation | compile; `demo`, `combo` or `show` of that hero, pictures |
+| builds, server, updates | the build and that part; no fight checks |
+| shared core: code every fighter or screen runs on | all four (`touch`, `demo`, `show`, `combo`) |
+
+Never the whole `touch` for a small change: name the parts the change can break, the changed one and whatever may get worse from it: `bash Tools/live.sh touch <part>,<part>` (an unknown name lists the parts). The whole of it only for shared core. Until this partial run is in `main` (first in the queue, owner: "okay prio apply that rule first"), run `touch` only when fight code changed.
+
+### The window
+
+One Unity window on this PC (our own set-up, not a limit of Unity), so one team at a time. **A queue, not time slots** (owner, 28 December 2026: "it not like book a time slot. it should be book the order to use the 1 unity slot to test. when that one done then call next one"). The release lead keeps the queue in `Teams/release.md` (order, team, commit, done) and calls the first at once when the window is free. The one in the window says "done" as soon as it is, pass or fail, and the release lead calls the next in the same turn. A team that is not ready when called, or does not answer, loses its place to the next and joins again.
+
+**Combine runs that overlap** (owner, 28 December 2026: yes to combining, "to prevent duplicated test func on 2 team"). When teams waiting in the queue need the same check, the release lead joins their ready commits and they are tested in one turn: each needed check once, each team reads its own lines. A combined pass also counts as the check that the work runs together, so it can ship at once. A fail with no clear owner: split them and run again one by one. Teams with no check in common take their own turns.
+
+- The one called makes the main folder `git checkout -B unity-turn main`, merges its commit there, builds and tests, then `git checkout main` and tells the release lead. Files already uncommitted there stay untouched. New `.meta` files Unity wrote are committed on `unity-turn` and taken into the team's branch.
+- While the main folder is not on `main`, nobody joins anything into `main`; the main session waits with its notes.
+
+**Finding what a change touches: Graphify** (owner's yes, 28 December 2026; installed on this PC). In your own folder: `GRAPHIFY_NO_AUTO_REFRESH=1 graphify update .` (about 10 seconds, reads code on this PC, no model, no plan use), then `graphify callers <Name>` or `graphify affected "<file>::<Name>"`. Its folder `graphify-out/` stays out of Git. It does not see scenes, prefabs or shaders, and can miss calls: a help, not proof. Do not run `graphify install` (it adds instructions of its own) and do not let it read documents or pictures (that uses the model) without the owner's yes.
+
 ## Taking over and shipping
 
-1. Read the diff, merge into the main folder, build in the Unity window.
-2. Run `touch`, `demo`, `show` and `combo` one after the other on exactly that state. Read the log, not the exit code. Measure brightness jumps when effects or light changed. Look at the pictures.
-3. If it fails, send the exact error lines back to the child.
-4. If it passes, commit, push `main`, update START.md, leave the game running for the owner.
-5. One small delivery at a time. Never let finished work wait; look at every child's last report now and then, messages can get lost.
+This is the release lead's work.
+
+- After a stop it begins by building `main` and starting the game, then runs the checks for what changed since the last test that ran to its end ("Testing"). The result goes into STATE.md.
+- It checks only that the teams' work runs together. A team's work without its own test result goes back.
+
+1. Merge the tested READY commits into the main folder, build.
+2. Run only what step 9 of "Testing" asks for, on exactly that state.
+3. A fail: send the exact lines to the lead of the area. If one branch keeps the set failing, take it out and ship the rest.
+4. A pass: commit, push `main`, update START.md, leave the game running for the owner.
+5. Never let finished work wait; look at every lead's last report now and then, messages can get lost.
+6. **Ship an APK whenever possible** (owner, 27 December 2026: "apk should ship whenever possible. always picked up for each completed feature. can grouped some within 1 release if can finished together. otherwise ship it always. tell the agent to not ask me on every release"). Each completed feature that passed goes out with a new version, notes and the update notice (`RELEASE.md`); features that finish together may share one release. **Never ask the owner whether to release.** Say afterwards which version is out and what is in it.
+
+Nothing counts as done, is pushed as game code or goes into an APK before it ran live. "Compiles outside Unity" is not a test. "Passed" everywhere here means rule 6 of "Testing": minor bugs ship and go back to their team.
 
 ## Closing a child
 
-As soon as its work is in `main`, without asking. Check first: idle, no unanswered message of the owner in it, no uncommitted files, every commit in `main`, no program running from its folder. Then archive it: it leaves the list and can still be reopened. Deleting for good only when the owner says so for that session.
+As soon as its work is joined into its lead's branch or `main`, without asking. Check first: idle, no unanswered message of the owner in it, no uncommitted or ignored files that are needed, every commit in the other branch, no program running from its folder. Then archive it: it leaves the list and can still be reopened. Deleting for good only when the owner says so for that session.
 
 ## The computer
 
-It is shared with the ShinigaCim sessions and has crashed from too many heavy jobs. At most two children writing code at once, the designer beside them. No heavy job beside a test in the Unity window. Stop only programs you started.
+It is shared with the ShinigaCim sessions and has crashed from too many heavy jobs. At most one heavy job at a time over all teams (Blender, renders, builds). No heavy job beside a test in the Unity window. Stop only programs you started.
 
 ## The interface
 
-One standing child session designs and builds the whole interface (owner, 27 December 2026: "pass the ui design and creating job to 1 session"): menus, hero pages, team positions, the blocks in the fight. Designs are shown to the owner as drawings before anything is built. The look must be our own, clearly different from Chaos Zero Nightmare and other games (owner: "so we don't get copy right issued").
+The Interface team lead has the whole interface (owner, 27 December 2026: "pass the ui design and creating job to 1 session"): menus, hero pages, team positions, the blocks in the fight. Designs are shown to the owner as drawings before anything is built. The look must be our own, clearly different from Chaos Zero Nightmare and other games (owner: "so we don't get copy right issued").

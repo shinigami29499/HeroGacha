@@ -81,7 +81,7 @@ Shader "Game/Crater"
             struct V { float4 p : SV_POSITION; float2 q : TEXCOORD0; float3 w : TEXCOORD1; half3 light : TEXCOORD2; nointerpolation float4 spot : TEXCOORD3; nointerpolation float4 life : TEXCOORD4; nointerpolation float3 met : TEXCOORD5; };
             V vert(float3 p : POSITION)
             {
-                V o; int i = (int)(p.z + .5); float4 s = _Spot[i]; bool snow = _Air.z > .01; float wide = s.w > 2.5 && s.w < 3.5 ? snow ? 2.10 : 1.70 : snow ? 1.55 : 1.12; if (s.w > 3.5 && !snow) s.z = 0;          // melted ground is only seen in snow
+                V o; int i = (int)(p.z + .5); float4 s = _Spot[i]; bool snow = _Air.z > .01; float wide = s.w > 2.5 && s.w < 3.5 ? 1.12 : snow ? 1.55 : 1.12; if (s.w > 3.5 && !snow) s.z = 0;          // melted ground is only seen in snow
                 o.q = p.xy * wide; o.w = float3(s.x + o.q.x * s.z, .003, s.y + o.q.y * s.z); o.p = TransformWorldToHClip(o.w); o.spot = s; o.life = _Age[i]; o.met = _Met[i].xyz; float3 up = float3(0, 1, 0); o.light = Above(o.w, up) + Pools(o.w, up) * 1.5; return o;
             }
             void Lay(inout half4 o, half3 c, half a) { o.rgb = o.rgb * (1 - a) + c * a; o.a = o.a + a * (1 - o.a); }
@@ -108,24 +108,18 @@ Shader "Game/Crater"
                 float2 q = i.q; float r = length(q), size = i.spot.z, kind = floor(i.spot.w + .01), tone = round(frac(i.spot.w + .01) * 10), t = i.life.x, back = i.life.y, own = i.life.z; bool dome = kind == 3;
                 float n = Noise(i.w.xz * 3.3 + own), fine = Noise(i.w.xz * 9.1 + own), rain = smoothstep(.6, .85, _Air.y), tc = t * (1 + .9 * rain); half4 o = 0; float pix = fwidth(i.w.x);
                 half3 map = SAMPLE_TEXTURE2D(_Map, sampler_Map, (i.w.xz - float2(0, _Size.z)) / _Size.xy).rgb; map = lerp(dot(map, half3(.3, .59, .11)), map, .68) * half3(.80, .81, .84) * lerp(1, .78, _Air.y); half3 light = i.light;
-                [branch] if (_Air.z > .01)
+                [branch] if (_Air.z > .01 && !dome)
                 {
                     // The snow is gone here: the wet paving is painted over it. The patch opens and closes from its middle.
-                    float open = dome ? t * (1 - smoothstep(.15, 1, back)) : smoothstep(0, .7, t) * (1 - smoothstep(0, 1, back)), rim = (dome ? 1.95 : 1.32) * open; Lay(o, map * .76 * light, smoothstep(rim, rim - .30, r + (n - .5) * .45) * saturate(open * 4)); if (kind > 3.5) return half4(Air(o.rgb / max(o.a, .001), i.w) * o.a, o.a);
+                    float open = smoothstep(0, .7, t) * (1 - smoothstep(0, 1, back)), rim = 1.32 * open; Lay(o, map * .76 * light, smoothstep(rim, rim - .30, r + (n - .5) * .45) * saturate(open * 4)); if (kind > 3.5) return half4(Air(o.rgb / max(o.a, .001), i.w) * o.a, o.a);
                 }
                 half3 soot = (half3(.050, .042, .046) + .035 * fine) * light + .004; float glow = 0; half3 hot = 0;
                 [branch] if (dome)
                 {
-                    // The plates of the barrier (Dome.shader), seen flat: they catch fire from her feet outwards and reach past the place it keeps free (r = 1) by a third: a mark under the ball, calmer than it; one plate after the other fades out at the edge.
-                    const float cell = .36; float2 s = float2(1, 1.7320508), h = s * .5, p = q * size / cell, a = p - s * floor(p / s) - h, b = p - h - s * floor((p - h) / s) - h, g = dot(a, a) < dot(b, b) ? a : b, id = p - g; float ap = abs(g.x) * 2, d = max(ap, dot(abs(g), h) * 2), e = pix * 2 / cell + .002;
-                    float apart = i.met.z, plate = Hash(id + own), lit = saturate((t * 2.1 - length(id) * cell / size - plate * .15) * 3.2), dim = lerp(.35, 1, smoothstep(.45, .95, r)), in_ = smoothstep(1.58, 1.30, r + (plate - .5) * .22 + (n - .5) * .10), cool = 1 - smoothstep(0, .9, apart + (n - .5) * .3);
-                    float seam = smoothstep(.80, .97, d + (fine - .5) * .16), heart = smoothstep(.945 - e, .945 + e, d + (fine - .5) * .05), beat = .5 + .5 * sin(_Time.y * 3 + plate * 6.28);
-                    float ring = r + (fine - .5) * .05, band = ring > 1 ? exp((1 - ring) * 5) : smoothstep(.86, 1, ring), core = smoothstep(.06, .0, abs(ring - 1.0)), on = smoothstep(.5, .95, t), ash = smoothstep(.36, .08, abs(r - 1.06) + (n - .5) * .24) * smoothstep(1.50, 1.38, r);          // the place it keeps free: a quiet line, a little light on the ground outside
-                    float near = i.life.w * i.life.w * smoothstep(1.1, .1, distance(i.w.xz, i.met.xy)), fresh = smoothstep(1, .4, lit) * step(.01, lit);
-                    Lay(o, soot * .8, max(ash * .92, seam * in_ * .50) * smoothstep(0, .5, apart) * (1 - smoothstep(.65, 1, back)));          // what stays: a scorched ring and the burnt seams
-                    Lay(o, lerp(half3(.075, .026, .026), half3(.17, .035, .02), smoothstep(.42, .60, n)) * (.2 + light * .9), in_ * lit * lerp(.55, .86, smoothstep(.2, .9, r)) * cool);
-                    glow = max(max(seam * .30 * dim, heart * (.52 + .12 * beat) * dim) * in_ * lit, max(band * .20, core * .26) * on); glow = saturate(glow + (near * .5 + fresh * .30) * in_ * (.25 + seam)) * cool; glow = max(glow, smoothstep(.60, .95, fine) * ash * smoothstep(.4, .9, apart) * .55 * (1 - smoothstep(.1, .6, back)));
-                    hot = Lava(glow * .80);
+                    // The barrier on the floor: only a thin ring at her feet, at the edge of the place it keeps free. No plates and nothing dark inside: they read as lowered ground (owner, 28 December 2026).
+                    float apart = i.met.z, ring = abs(r + (fine - .5) * .03 - 1.0), core = smoothstep(.040, .008, ring), band = smoothstep(.11, .02, ring), on = smoothstep(0.0, .5, t);
+                    float near = i.life.w * i.life.w * smoothstep(1.1, .1, distance(i.w.xz, i.met.xy)), cool = (1 - smoothstep(0, .9, apart + (n - .5) * .3)) * (1 - smoothstep(.65, 1, back));
+                    glow = saturate(max(core * .55, band * .18) * on + near * band * .4) * cool; hot = Lava(glow * .80);
                 }
                 else
                 {

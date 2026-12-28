@@ -3,14 +3,15 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-/// <summary>Only for checks (Autopilot.Touch): whoever is in an open Fire Dome does not move, however hard she is struck and pushed, and the enemies inside are pushed out, all at once, one that comes later, and at the edge of the court.</summary>
+/// <summary>Only for checks (Autopilot.Touch): Lin crouches under her Fire Dome with her head well inside it, the others keep their height; whoever is in an open Fire Dome does not move, however hard she is struck and pushed, and the enemies inside are pushed out, all at once, one that comes later, and at the edge of the court.</summary>
 public static class DomeCheck
 {
     const float Drawn = 1.10f, Soon = .35f;           // metres: the edge as it is drawn; seconds until everybody has to be out
+    const float Ball = 1.20f, Middle = .45f, Skull = .25f, Lin = .95f / 1.2f;          // metres: radius of the common ball and height of its middle; what of a head is above its bone, hair and all; Lin's ball against the common one
     static string Say(bool ok) => ok ? "ok" : "WRONG"; static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
 
     // How tall everybody with a dome is drawn, in the stance and inside the dome, on flat ground.
-    class Tall { public float hips, head, size; public int n; public void Add(float a, float b, float c) { hips += a; head += b; size += c; n++; } }
+    class Tall { public float hips, head, size, top, out_; public int n; public void Add(float a, float b, float c, float aside) { hips += a; head += b; size += c; top = Mathf.Max(top, b); out_ = Mathf.Max(out_, aside); n++; } }
     static readonly Dictionary<Job, (Tall stance, Tall dome)> tall = new(); static readonly WaitForEndOfFrame End = new();
     /// <summary>Runs beside all other checks.</summary>
     public static IEnumerator Watch()
@@ -21,8 +22,8 @@ public static class DomeCheck
             yield return End; if (Time.deltaTime <= 0) continue;
             foreach (var h in Hero.Team)
             {
-                bool up = h.Guarding && h.Showing == "block", calm = up || !h.Guarding && h.Alive && h.Showing == "idle" && !h.Stunned && !h.Safe && !h.Carried && h.Steps.magnitude < .25f; float t = since[h] = calm && h.Seat == 0 && size.GetValueOrDefault(h) == (up ? 1 : 2) ? since.GetValueOrDefault(h) + Time.deltaTime : 0; size[h] = up ? 1 : 2; if (t < .35f) continue;
-                var body = h.GetComponent<Animator>(); if (!tall.TryGetValue(h.job, out var both)) tall[h.job] = both = (new Tall(), new Tall()); var hips = body.GetBoneTransform(HumanBodyBones.Hips); (up ? both.dome : both.stance).Add(hips.position.y - h.Drawn.y, body.GetBoneTransform(HumanBodyBones.Head).position.y - h.Drawn.y, hips.lossyScale.y);
+                if (!Judged.It(h)) continue; bool up = h.Guarding && h.Showing == "block", calm = up || !h.Guarding && h.Alive && h.Showing == "idle" && !h.Stunned && !h.Safe && !h.Carried && !h.Rushing && h.Steps.magnitude < .25f; float t = since[h] = calm && h.Seat == 0 && size.GetValueOrDefault(h) == (up ? 1 : 2) ? since.GetValueOrDefault(h) + Time.deltaTime : 0; size[h] = up ? 1 : 2; if (t < .35f) continue;
+                var body = h.GetComponent<Animator>(); if (!tall.TryGetValue(h.job, out var both)) tall[h.job] = both = (new Tall(), new Tall()); var hips = body.GetBoneTransform(HumanBodyBones.Hips); var head = body.GetBoneTransform(HumanBodyBones.Head).position - h.Drawn; (up ? both.dome : both.stance).Add(hips.position.y - h.Drawn.y, head.y, hips.lossyScale.y, new Vector3(head.x, head.y - Middle * h.DomeFit, head.z).magnitude);
             }
         }
     }
@@ -32,6 +33,7 @@ public static class DomeCheck
         {
             if (b.n == 0) continue; if (a.n < 20 || b.n < 20) { log.WriteLine($"dome of the {job.ToString().ToLower()}, height: {a.n} pictures in the stance, {b.n} in the dome, too few to judge"); continue; }
             float hips = (b.hips / b.n - a.hips / a.n) * 100, head = (b.head / b.n - a.head / a.n) * 100, size = b.size / b.n - a.size / a.n;
+            if (job == Job.Warrior) { log.WriteLine($"dome of the warrior, the crouch against the stance: hips {hips:0.0} cm {Say(hips < -12)}, head {head:0.0} cm {Say(head < -18)}, head bone at most {b.top:0.00} m up and {b.out_:0.00} m from the middle of her ball (radius {Ball * Lin:0.00}) {Say(b.out_ < Ball * Lin - Skull)}, size {size:0.000} {Say(Mathf.Abs(size) < .0005f)}"); continue; }
             log.WriteLine($"dome of the {job.ToString().ToLower()}, against the stance on flat ground: hips {hips:0.0} cm {Say(Mathf.Abs(hips) < 2)}, head {head:0.0} cm {Say(Mathf.Abs(head) < 2)}, size {size:0.000} {Say(Mathf.Abs(size) < .0005f)}");
         }
     }
@@ -58,7 +60,7 @@ public static class DomeCheck
                     for (int i = 0; i < inside.Count; i++) inside[i].Put(at + new Vector3(i * .25f, 0, i * .1f)); if (friend) friend.Put(at + Vector3.left * .6f);
 
                     var was = new Dictionary<Fighter, Vector3>(); var entered = new Dictionary<Fighter, float>(); foreach (var f in Fighter.All) if (f is Foe) was[f] = f.transform.position;
-                    float t = 0, slid = 0, jump = 0, longest = 0, blow = .30f, tight = 9; int blows = 0, hurt = 0; void Hurt(Fighter of, Fighter by, Fighter.Strike s) { if (by == h && s.name is not ("star sent back" or "giant fist") && s.kind == default && (s.name != null || !h.Kit.Far)) hurt++; }          // her punch out of it, the burn, stars thrown back and own shots still in the air do hurt
+                    float t = 0, slid = 0, jump = 0, longest = 0, blow = .30f, tight = 9; int blows = 0, hurt = 0; void Hurt(Fighter of, Fighter by, Fighter.Strike s) { if (by == h && s.name is not ("star sent back" or "giant fist") && s.kind == default && (s.name != null || !h.Kit.Far)) hurt++; }          // a counter, the burn, stars thrown back and own shots still in the air do hurt
                     Fighter.Landed += Hurt; bool off = false, came = false, giant = false; foreach (var x in inside) giant |= x.Giant;
                     while (h.Guarding && t < 3)
                     {
@@ -69,7 +71,7 @@ public static class DomeCheck
                         foreach (var f in Fighter.All)
                         {
                             if (f is not Foe { Alive: true } x) continue; var now = x.transform.position; if (was.TryGetValue(x, out var old)) jump = Mathf.Max(jump, Flat(now - old).magnitude / Mathf.Max(1, Time.deltaTime * 60)); was[x] = now; off |= Mathf.Abs(now.x) > Fighter.Edge + .01f || now.z > Fighter.Back + .01f || now.z < Fighter.Front_ - .01f;
-                            entered[x] = Flat(now - at).magnitude < Drawn ? entered.GetValueOrDefault(x) + Time.deltaTime : 0; longest = Mathf.Max(longest, entered[x]);
+                            entered[x] = Flat(now - at).magnitude < Drawn * h.DomeFit ? entered.GetValueOrDefault(x) + Time.deltaTime : 0; longest = Mathf.Max(longest, entered[x]);
                         }
                         if (t is > Soon and < Soon + .1f) foreach (var a in inside) foreach (var b in inside) if (a && b && a != b && a.Alive && b.Alive && !a.Downed && !b.Downed) tight = Mathf.Min(tight, Flat(a.transform.position - b.transform.position).magnitude);
                         Nurse();

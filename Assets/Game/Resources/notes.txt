@@ -1,15 +1,29 @@
-# 2 1.2
-- Fire Dome bursts when it breaks: a blast of fire with 2 burn stacks on everybody near
-- If its time runs out, it spins and Lin strikes back with one strong punch
-- Counters after a block or an evade rest for 1 second
-- Lin has new cards in red fire, Celeste three new skill pictures
-- New page What's new, with the changes of every version
-- Stunned fighters keep their heads down
+# 3 1.3 2026-12-28
+## Heroes
+- Lin: Dragon Flame no longer pulls or stuns on the leap, and her Fire Dome is smaller
+- Celeste is now called Celestia; new ways heroes get knocked, stunned and move in a fight
+## Screens
+- Playground: try a hero's skills and moves on dummies
+- Help book on the hero page; skill explanations on a dark frosted panel
+- Check for updates, with a notice on the phone when a new version is out
+- Install this one once from the Drive: from now on the game finds updates itself
 
-# 1 1.1
-- Lin and Celeste fight together, each with two skills and two passives
-- Fire Dome has a barrier: hits wear it down, then Lin strikes back
-- Every area skill now shows its reach on the ground
-- Burn builds up in stacks and levels, without a limit
-- Heroes get dizzy, fall and have to stand up again
-- New bottom row, new cards and short skill texts
+# 2 1.2 2026-12-27
+## Heroes
+- Lin, Fire Dome: a broken barrier bursts and gives nearby enemies 2 burn stacks
+- Lin, Fire Dome: a barrier that holds ends in a punch, harder the more it absorbed
+- Lin: the counter after a block or an evade now rests 1 s
+- Lin has new cards in red fire, Celestia three new skill pictures
+## Screens
+- What's new: a new page with the changes of every version
+
+# 1 1.1 2026-12-27
+## Heroes
+- Lin and Celestia fight together, each with a skill, an ultimate and two passives
+- Lin, Fire Dome: a barrier takes the hits for her, then she strikes back
+## Fight
+- Burn: stacks turn into levels, and levels have no limit
+- Stun and knockdown: fighters get dizzy, fall and have to stand up again
+- Area skills show their reach on the ground
+## Screens
+- New hero cards at the bottom and shorter skill texts

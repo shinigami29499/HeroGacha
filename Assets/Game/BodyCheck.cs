@@ -39,18 +39,18 @@ public static class BodyCheck
         foreach (var f in Fighter.All)
         {
             var at = Flat(f.transform.position); var hips = Flat(f.Middle - f.Shift); if (!looks.TryGetValue(f, out var l)) looks[f] = l = new Look { at = at, hips = hips };
-            if (f.Wall) walls++;
+            if (f.Wall) walls++; if (!Judged.It(f)) continue;
             float went = (at - l.at).magnitude; l.at = at; l.hips = hips; if (went > .6f) { l.Rest(); continue; }          // put there by another check
             if (!f.Alive)
             {
                 if (!l.dead) { l.dead = true; l.down = l.way = 0; l.seen = -1; if (f is Hero) heroes++; else foes++; }
-                l.down += dt; l.Rest(); if (l.down < Thrown || f.Carried) continue; l.way += went; if (l.down > f.set.Find("fall").length + .3f && !Crater.Any) { if (l.seen < 0) { l.seen = 0; l.bed = hips; } l.seen = Mathf.Max(l.seen, (hips - l.bed).magnitude); }          // the clip itself still lets the body sink down
+                l.down += dt; l.Rest(); if (l.down < Thrown || f.Carried) continue; l.way += went; if (Holy.Returning(f)) l.seen = -1; else if (l.down > f.set.Find("fall").length + .3f && !Crater.Any) { if (l.seen < 0) { l.seen = 0; l.bed = hips; } l.seen = Mathf.Max(l.seen, (hips - l.bed).magnitude); }          // the clip itself still lets the body sink down; Return to Light lifts the body it calls back, that one does not lie
                 if (f is Hero) { heroWay = Mathf.Max(heroWay, l.way); heroSeen = Mathf.Max(heroSeen, l.seen); longestDown = Mathf.Max(longestDown, l.down); } else { foeWay = Mathf.Max(foeWay, l.way); foeSeen = Mathf.Max(foeSeen, l.seen); }
                 continue;
             }
             l.dead = false;
             if (f is not Hero h || Arena.Fighting || !Foe.Seen || Hero.Plain || h == Hero.One && TouchPad.Stick.magnitude > .1f || h.Stunned || h.Firm || h.Carried || h.Safe || h.Casting || h.Showing is not ("run" or "idle" or "win" or "rest") || Flat(h.Spot - at).magnitude < Goal) { l.Rest(); continue; }
-            walkers++; float to = Flat(h.Spot - at).magnitude; l.slow = h.Showing == "run" && l.left > 0 && (l.left - to) / dt < h.Kit.pace * .5f ? l.slow + dt : 0; l.left = to; slowest = Mathf.Max(slowest, l.slow); if (went / dt >= Slow) { l.still = l.spot = 0; continue; }
+            walkers++; float to = Flat(h.Spot - at).magnitude; l.slow = h.Showing == "run" && l.left > 0 && (l.left - to) / dt < h.Stroll * .5f ? l.slow + dt : 0; l.left = to; slowest = Mathf.Max(slowest, l.slow); if (went / dt >= Slow) { l.still = l.spot = 0; continue; }
             float least = 99; foreach (var g in Hero.Team) if (g != h && g.Alive) least = Mathf.Min(least, Flat(g.transform.position - at).magnitude);
             if (l.still == 0) stops++; l.still += dt; if (h.Showing == "run") l.spot += dt; onSpot = Mathf.Max(onSpot, l.spot); if (l.still > longest) { longest = l.still; worst = $"{h.name}, {h.Showing}, {Flat(h.Spot - at).magnitude:0.0} m to go"; }
             if (l.still > .1f) { nearest = Mathf.Min(nearest, least); farthest = Mathf.Max(farthest, least); }

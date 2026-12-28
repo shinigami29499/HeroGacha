@@ -11,13 +11,13 @@ public static class BallCheck
 
     public static IEnumerator Run(StringWriter log, string folder, Func<Texture2D, float> mean)
     {
-        bool auto = Hero.Auto, plain = Hero.Plain, paused = Fx.Paused; int sky = Weather.Kind; Hero.Auto = false; Hero.Plain = true; Weather.Set(0); for (float t = 0; t < 2; t += Time.deltaTime) { foreach (var f in Fighter.All) f.Leave(1); yield return null; }
+        bool auto = Hero.Auto, plain = Hero.Plain, paused = Fx.Paused; int sky = Weather.Kind; Hero.Auto = false; Hero.Plain = true; Fx.Unstarred = true; Weather.Set(0); for (float t = 0; t < 2; t += Time.deltaTime) { foreach (var f in Fighter.All) f.Leave(1); yield return null; }          // the stars over the stunned turn on while the game stands still, and would count as part of the ball
         var cam = Camera.main; var end = new WaitForEndOfFrame(); var photo = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); var look = new MaterialPropertyBlock(); int w = photo.width, h = photo.height; var moves = new bool[w * h]; string[] names = { "left", "middle", "right" };
         for (int far = 0; far < 2; far++)
         {
             Fx.Paused = false; FollowCam.Wide = far == 1 ? 99 : 0; for (int i = 0; i < 90; i++) yield return null;
             // Nobody acts any more, so that shots and leaps are over before the picture is taken.
-            float next = 0; for (float t = 0; t < 4.5f; t += Time.deltaTime) { bool again = t >= next; if (again) next += .5f; foreach (var f in Fighter.All.ToArray()) { f.Leave(1); if (again && f.Alive && !f.Safe) f.Stagger(Vector3.zero, .9f); } yield return null; }
+            float next = 0; for (float t = 0; t < 4.5f; t += Time.deltaTime) { bool again = t >= next; if (again) next += .5f; foreach (var f in Fighter.All.ToArray()) { f.Leave(1); if (again && f.Alive && !f.Safe) f.Fresh().Stagger(Vector3.zero, .9f); } yield return null; }
             // Everybody goes to the back, so that nobody hides a part of the outline.
             int n = 0; foreach (var f in Fighter.All.ToArray()) if (f is Ranked r) r.Put(new Vector3(-6 + 12f * n++ / Mathf.Max(1, Fighter.All.Count - 1), 0, Fighter.Back - .1f)); Fx.Paused = true; for (int i = 0; i < 180; i++) yield return null;
             yield return end; mean(photo); var empty = photo.GetRawTextureData<byte>().ToArray(); yield return HitCheck.Restless(empty, mean, photo, moves);
@@ -40,6 +40,6 @@ public static class BallCheck
                 for (int a = start; a < to && a - last <= gap; a++) if (New(a)) last = a; for (int a = start; a >= from && first - a <= gap; a--) if (New(a)) first = a; return last - first + 1;
             }
         }
-        UnityEngine.Object.Destroy(photo); FollowCam.Wide = 0; Fx.Paused = paused; Hero.Auto = auto; Hero.Plain = plain; Weather.Set(sky); for (int i = 0; i < 10; i++) yield return null;
+        UnityEngine.Object.Destroy(photo); FollowCam.Wide = 0; Fx.Paused = paused; Fx.Unstarred = false; Hero.Auto = auto; Hero.Plain = plain; Weather.Set(sky); for (int i = 0; i < 10; i++) yield return null;
     }
 }

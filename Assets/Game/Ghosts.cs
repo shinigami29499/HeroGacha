@@ -7,6 +7,7 @@ public static class Ghosts
 {
     const int Most = 14; const float Life = .50f, In = .05f;          // images at once; seconds one is seen; seconds in which it comes, so that nothing flashes
     class Image { public readonly List<Mesh> meshes = new(); public readonly List<Matrix4x4> at = new(); public int parts, last = -9; public float age, share; public Fighter who; }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Fresh() => System.Array.Clear(all, 0, Most);          // the editor keeps them from the last play, with a picture number far ahead
     static readonly Image[] all = new Image[Most]; static readonly List<SkinnedMeshRenderer> skins = new(); static readonly Dictionary<Mesh, int[]> light = new(); static Material look;
 
     /// <summary>For the checks: how many were left so far, and how many are seen now.</summary>

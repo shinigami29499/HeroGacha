@@ -8,10 +8,11 @@ public partial class Hero
     /// <summary>Every picture, for every hero, also for the fallen.</summary>
     void Chart()
     {
-        // Dragon Flame and Dragon Wall: a circle where the slam will come down, from the crouch to the impact.
-        if (Striking && strike.art == Art.Slam)
+        // Dragon Flame and Dragon Wall: from the beginning the circle where the slam will come down, until the impact.
+        bool slams = Striking && strike.art == Art.Slam;
+        if (slams)
         {
-            var at = Centre; if (blow_ == 0) { fan = false; blow_ = leap ? Areas.Show(Areas.Kind.Attack, Areas.Sign.Fire, at, CycloneWide, 0, Areas.Add.Dragons) : Areas.Show(Areas.Kind.Attack, Areas.Sign.Fire, at, SlamWide + (job == Job.Knight ? WallMore : 0), 0, job == Job.Knight ? Areas.Add.Scales : Areas.Add.Dragons); }
+            var at = Centre; if (blow_ == 0) { fan = false; blow_ = Areas.Show(Areas.Kind.Attack, Areas.Sign.Fire, at, leap ? CycloneWide : SlamWide, 0, job == Job.Knight ? Areas.Add.Scales : Areas.Add.Dragons); if (leap) Areas.Core(blow_, CoreWide); }
         }
         if (blow_ != 0)
         {

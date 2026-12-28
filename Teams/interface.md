@@ -1,0 +1,93 @@
+# Interface team
+
+Held by: Claude `local_1f35bd18-1559-4f19-982d-59e2e6f09ce3`, session "Interface team lead" (worktree `interface-e197ac`), since 27 December 2026.
+
+## Open tasks and who holds them
+
+| Task | Holder | State |
+| --- | --- | --- |
+| Help book page | worker `local_83d467c3-d4f4-4eab-816d-bbb3cfc4f2d3`, branch `claude/nice-lovelace-f08325`, log `Teams/work/ui-pages.md` | on, layout A one column (76c7dfc, joined); words worker tests it |
+| Help book texts, patch notes | worker `local_3c4f8e38-f4df-45e7-8f4d-7ee0b24814ff`, branch `claude/beautiful-kapitsa-fcae73`, log `Teams/work/ui-words.md` | help.txt done (67d54a3, joined); tests the pages |
+| Playground, glass tooltip, small card | lead | built, with the test team, not run in Unity by us |
+
+Lead: session "Interface team lead". Worker "Words and patch notes" is closed; start a new one only when there is work. Branch `claude/interface-e197ac`, not yet in `main`.
+
+## The owner's choices (27 December 2026)
+
+- Heroes page: "I want better card . scale down height show can see full view. UI need redeisng with better ui placement". Then layout C (cards in a row, team dock below), "but need placeholder for un filled slot".
+- What's new: "this ui not match outr project ui", "patch note is writen in horrible writing", "I want a checkde for update function", "a notification whenever there is new update". Chosen: layout A (installed version and button at the left, version list below, all changes of one version at the right, in groups).
+- Corners: "re - design all current UI with sharp border in stead of round" (like the back button), "but also need to make sure they all not look too boring".
+- Round again: the long buttons ("this button look actualy good", with ring sign and three dots), "What's new", the switches ("same go for toggle"). "keep those alike button rounded".
+- Everything else stays cut straight: panels, cards, tiles, signs, back button, weather tiles.
+- Earlier: fight tile without the READY text; keep the light card style; no glow, no blinking.
+
+In code: `Slab.Round` cuts the corner, `Slab.Capsule` keeps it round. A new long button uses `Capsule`.
+
+## Done (last READY: `6e51fab`)
+
+- The above, built. `HudFade` NullReference cured (`7e4ae76`). Weaken, Barrier and `less` signs explain themselves.
+- Lin's four square skill pictures (`f915680`).
+- Words and apk branches joined (`c78d3bf`, `2e34f1a`).
+- Celeste is Celestia (owner: "rename: celeste -> celestia"): everything the player reads. Code, file and folder names stay `celeste`; unmerged branches use them. Project notes still to change by their owners: START.md, ASSETS.md, STATE.md, Design/celeste, Teams/fight.md.
+- Owner bug "celeste card not start animated instantly on menu open": the second moving card stood still up to 1.2 s to keep blinks apart; it now moves at once, slower until the gap is there (`HudFilm.cs`). Not run in Unity.
+- Fire Dome text: no damage when the time runs out (owner: "lin fire dom now no longer aaply damage when time run out"). The rule itself is on `claude/rules-30db51`. For the notes of 1.3: "Lin, Fire Dome: no longer deals damage when its time runs out. Broken by hits, it still bursts into fire."
+- Compiles outside Unity. Screens drawn outside Unity only. The main session is testing `6e51fab` in Unity now.
+
+## Next
+
+1. Unity test of `6e51fab` (one run): pages work, `HudFade` cured. `hold less ... drawn False` cured in `BookCheck.cs` (the check looked before the panel had come in, right after a reopened page; inferred, not yet run). Watch for it in the next run. Why the page was left to `heroes` during that check is not known. `marks: pictures 3 of 6` is the fight team's.
+2. Show the owner the running pages and take their wishes.
+
+## Open
+
+- Not played on a phone. "Check for updates" never tried against a real server.
+- Google's star shows on Lin's Dome, Ember and Dragon skill pictures (designer's source; do not paint out).
+- Lin's card picture ends above the knees; Celestia's halo tip, hem and staff end are cut off (design team).
+- `Hud.Stick()` line for the camera is put in by the Fight team lead.
+
+## Pictures and drawing screens without Unity
+
+`D:\AnimeArt\HeroGacha\interface\pictures\` and `...\interface\mock\` (stand-in `Mock.cs`, `draw.py`, `run.sh`, compile lists `a.rsp`, `r.rsp`). The scripts name paths of the first session's temporary folder: change them before use.
+
+## Demo playground (27 December 2026)
+- Owner chose "Build A" (27 December 2026).
+- Screen built (`HudPlay.cs`, menu button "Playground", page "play"), drawn outside Unity only (`pictures\playground-built-mock.png`). Contract for the fight side: `Drill` at the top of `HudPlay.cs`; the menu button shows only once `Drill.Enter` is set. Next: fight team fills it in; then run in Unity, READY to the test lead.
+- Owner: "I want demo function Each hero have demo mode . put then in demo playground add dummy assest each hero in preview mode should be able to preview all their skill and move and mechanic"
+- Drawing shown before building: `D:\AnimeArt\HeroGacha\interface\pictures\playground-layouts.png` (A: panel at the right, recommended; B: tabs at the bottom). Waiting for the owner's choice.
+- Split proposed to the fight lead (message queued, no answer yet): screen, buttons and menu entry here; the mode, the dummies, reset and the list of actions per hero in a fight file of theirs.
+
+## Small hero card in the fight (27 December 2026)
+- Owner: "this card design can be better. no need number" (screenshot `D:\AnimeArt\HeroGacha\work\card-design\owner-card-2026-12-27.png`).
+- Drawn: `D:\AnimeArt\HeroGacha\interface\pictures\card-choices.png`. A: class sign on a colour tab, name in the middle with a colour line (recommended; no element sign). B: light name bar. C: both signs small at the side. Waiting for the owner.
+
+## Playground: the fight side's contract
+- Done: merged the fight side (`0b1b2d7`), screen uses `Playground` (`Drill` is gone). Drawn outside Unity, not run in Unity. The panel scrolls: dummy switches are below the first view.
+
+## Glass tooltips (27 December 2026)
+- Owner: "add ui glorassy for skill tooltips". Only the tooltips; the rest keeps the light card style. No live blur: one soft picture taken when the tooltip opens.
+- Drawn: `D:\AnimeArt\HeroGacha\interface\pictures\tooltip-glass-choices.png`. A: dark frosted (recommended, keeps the word colours). B: white frosted. Waiting for the owner. Code: `Pane` in `HudRow.cs`, used by the fight and the hero page.
+
+## 27 December 2026: "pick A (my pick)"
+- Owner answered while two choices were open (tooltip and card, A was recommended in both): built glass A and card A. Each can be taken back by itself.
+- Card: no number, class sign on a tab, name in the middle. The bars over the heads still carry the numbers.
+
+## Help book (27 December 2026)
+- Owner: "need a help book for stuff like that. for now put class (movent logic, ...), state(combat, locked, target, ...), movement, status in it. can put more if u feel need to or redesign my suggestion as u see fit"
+- Drawn: `D:\AnimeArt\HeroGacha\interface\pictures\help-book-choices.png`. A: chapters at the left (recommended). B: chapters along the top. Waiting for the owner.
+- Chapters: Classes, Combat states, Movement, Status and hits, Defence. Menu button "Help", also from the hero page. Sources: Design/MOVEMENT.md, REACTIONS.md, glossary; only what is built. Asked the fight lead what differs (message queued).
+- Fight lead on what is built (for the help book): Push, Throw, Stun (1.5 s), Slam built; Pull/Launch only in Dragon Flame. No separate Stun immunity; Move immunity only under Sanctuary / in Fire Dome. Giants are not knocked off their feet. No "one second without a new reaction". The "Status and hits" chapter waits for the fight lead's READY (`Design/REACTIONS.md`, "How the game does it").
+
+## Workers (lead hands the building out, 27 December 2026)
+- Owner: "i see some team leader is doing too much without assignig task to their member". This lead now plans, reviews, joins and reports only.
+- Proposed as cards, waiting for the owner's click: `ui-pages` (help book page, log `Teams/work/ui-pages.md`), `ui-words` (help texts and patch notes, log `Teams/work/ui-words.md`). Model Sonnet.
+
+## Rule for worker briefs
+- CLAUDE.md, last rule (judge each ask of the owner first): in every new brief. The two waiting cards were made before it; their workers get it from CLAUDE.md, and the lead sends it when they start.
+
+## 28 December 2026
+- Both worker branches joined (09c0a52), compiles (`Tools/compile.sh`), `Tools/comments.py` clean. `help.txt` not yet readable by `HudHelp.cs` (old format).
+- New rules: members test each other; Unity turns booked with the release lead; READY goes to the release lead; members are opened without asking the owner.
+- 1.3 patch note lines from the words worker: in its READY (`claude/beautiful-kapitsa-fcae73`, 11024c5).
+- Owner chose the help book layout (28 December 2026): "A but only 1 col". Sent to the pages worker (chapters left, one column of cards, scroll).
+- Help book on (layout A, one column) with the shader clip fix (228f404). Tested outside Unity by the other worker: pass. Unity booking asked from the release lead. Not yet in `main`.
+- 28 December: playground panel fixed (owner picture; 731407c) and list buttons act on finger up (6ce20c9), both joined. First Unity run failed on a one-frame flash in "menu to the notes", fix dbf5691 (unproven). Release lead has the turn for e66a22c / 6ce20c9. Screens not yet seen in Unity.
