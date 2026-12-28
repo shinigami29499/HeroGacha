@@ -9,3 +9,4 @@ public static partial class Sim{public static bool Holes;public static int Digs;
    Console.WriteLine($"fps {fps} v {v}: jump {jump*100:0.00} cm low {low:0.00} behind {behind*100:0.0} cm, change of step {acc*100:0.00}");}
   Crater.Shut();for(int i=0;i<90;i++)World.Frame(1/60f);h.Stand(3);h.Put(new Vector3(0,0,.4f));Crater.Dig(new Vector3(0,0,.4f),1.4f,1);string t="";for(int i=0;i<330;i++){h.Stand(.3f);World.Frame(1/60f);if(i<30?i%2==0:i>195&&i%8==0)t+=$" {i}:{h.Seat:0.00}/{Crater.Ground(h.transform.position):0.00}";}Console.WriteLine(t);
   Console.WriteLine($"shift at bottom {Crater.Shift(new Vector3(0,0,.4f),-.8f)}");}}
+public class Slim:MonoBehaviour{public void Wear(SkinnedMeshRenderer on,int step){}}

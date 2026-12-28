@@ -7,7 +7,7 @@ using UnityEngine.UI;
 /// The pages that are opened from here lead back here, those opened from the pause menu lead back there.</summary>
 public partial class Hud
 {
-    RectTransform title, home; (Vector2 size, string hero) homeBuilt; string hub = "pause";
+    RectTransform title, home; (Vector2 size, string hero) homeBuilt; string hub = "pause"; Sprite wash;
     static bool greeted, toHome; bool met; Slab newsDot;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void NotGreeted() => greeted = toHome = false;
 
