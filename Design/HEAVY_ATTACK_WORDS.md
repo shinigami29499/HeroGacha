@@ -74,6 +74,7 @@ Final, after the fight lead's rules (`Design/CHAPTERS.md`). On the chapter page 
 | `rule.8` | New: crushing blows feed the Lantern Eater. |
 
 - `rule.6` speaks of the golden lights at the top of the screen (`HudBalance.cs`): one goes out for each enemy who walks past the heroes. They all burn again in the next round.
+- `fight.passed` ("2 of 5 got past") stands under the lights and says why one goes out.
 - `rule.7` changes on the day Lielle can be played: "New: every enemy goes for Lielle."
 - `result.passed` ("All your lights went out.") belongs on the result page when chapter 6 was lost that way.
 - `hint.pass` is a ninth hint, only for chapter 6: see `HINTS.md`.
