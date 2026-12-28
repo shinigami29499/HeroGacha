@@ -1,3 +1,8 @@
+# 8 1.8 2026-12-28
+## Screens
+- Playground: every button fits a finger, long lists scroll, dummies are chosen at the top, Lin has a Threat button
+- Help book: a bigger chapter list you can scroll, and new texts on threat, targets and the block stance
+
 # 7 1.7 2026-12-28
 ## Heroes
 - Lin: new fire in thin flames for her footprints, great punches, Fire Dome and Dragon Flame

@@ -102,7 +102,6 @@ public static partial class Playground
                 Put(Group.Actions, "Holy shot", () => Blows(1), head: "From afar"); Put(Group.Actions, "Third Light, from afar", Third, "Third Light", "From afar");
                 Put(Group.Actions, "Staff push", Push, head: "Close"); Put(Group.Actions, "Second staff move", null, head: "Close");
                 Put(Group.Actions, "Heal an ally", Grace, head: "Casting"); Put(Group.Actions, "Cleanse", Cleanse, head: "Casting"); Put(Group.Actions, kit.Own.name, Gentle, head: "Casting");
-                Put(Group.Defense, "Block", null); Put(Group.Defense, "Evade", null);
                 break;
             default:          // not designed yet
                 Skill(0, () => Blows(3)); if (kit.second == Kit.Second.Dome) Skill(1, () => Struck(Hero.Fate.Dome)); if (kit.second == Kit.Second.Slip) Skill(1, () => Struck(Hero.Fate.Evade)); Skill(3, Ultimate); break;
@@ -115,6 +114,7 @@ public static partial class Playground
         Pose("Push", () => Now(h => h.React(Fighter.Reaction.Push, Off(h, .8f))), "Push back"); Pose("Pull", () => Now(h => h.React(Fighter.Reaction.Pull, Off(h, -.8f))), "Drag"); Pose("Throw", () => Now(h => h.React(Fighter.Reaction.Throw, Off(h, 1.7f))), "Push back +\nknockdown"); Pose("Launch", () => Now(h => h.React(Fighter.Reaction.Launch, Vector3.zero))); Pose("Slam", () => Now(h => h.React(Fighter.Reaction.Slam, Vector3.zero)), "Knockdown");
         Pose("Stun", () => Now(h => h.Stagger((h.transform.position - Near(h).transform.position).normalized * 3, Defence.Held))); Pose("Burn", () => Now(h => h.Ignite(Near(h), 5, 4))); Pose("Poison", () => Now(h => h.Poison(Near(h), 5, 4)));
         Pose("Lightning", Thunder); Pose("Low health", () => Now(h => h.Leave(.2f)));
+        if (who == Job.Warrior) Pose("Threat", Threaten);
 
         Switch("One", "1", () => crowd == 1, () => Gather(1)); Switch("Three", "3", () => crowd == 3, () => Gather(3)); Switch("Eight", "8", () => crowd == 8, () => Gather(8));
         Switch("Stand still", null, () => Still, () => Still = true); Switch("Fight back", null, () => !Still, () => Still = false);
