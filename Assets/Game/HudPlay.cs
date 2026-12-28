@@ -14,8 +14,8 @@ public partial class Hud
     class Lamp { public Slab plate, shade, picture; public Text word; public CanvasGroup fade; public Func<bool> on, can; public Func<string> says; public float live = 1; }
     // What is shown of the panel. It stays as it is when the scene starts again.
     static Playground.Group playTab = Playground.Group.Actions; static string playSkill, playDefense;
-    ScrollRect playList; GameObject playUp, playDown; Playground.Group playListOf;
-    RectTransform playSide, playBody; readonly Dictionary<string, Slab> playFrames = new(); List<Playground.Act> playAll; int playFixed;          // playFixed: the lamps that are not part of the tabs
+    ScrollRect playList; Playground.Group playListOf;
+    RectTransform playSide, playBody; readonly Dictionary<string, Slab> playFrames = new(); readonly List<float> playRows = new(); List<Playground.Act> playAll; int playFixed;          // playFixed: the lamps that are not part of the tabs
 
     /// <summary>Into the playground with this hero, or to another one. The scene is loaded anew; the page comes back by itself (Update).</summary>
     static void Try(Job job) { Fx.Paused = false; Playground.Enter(job); }
@@ -82,10 +82,10 @@ public partial class Hud
             Word(At(r, 0, 60, 134, 30), group.ToString(), 23, ink, TextAnchor.MiddleCenter, true, false); var g = group; OnTap(Flat(At(cell, 0, 0, Finger, Finger), Clear), () => { playTab = g; Body(); });
         }
         y += Finger;
-        // The list, with a sign above and below where there is more.
+        // The list. No arrows (owner, 28 December 2026): a row that is half cut shows that there is more.
         float top = y, high = ListEnd - top; var view = At(body, Margin, top, Across, high); Flat(view, Clear).raycastTarget = true; view.gameObject.AddComponent<RectMask2D>(); places["playbody"] = view;
         var list = At(view, 0, 0, Across, high); playList = view.gameObject.AddComponent<ScrollRect>(); playList.content = list; playList.viewport = view; playList.horizontal = false; playList.scrollSensitivity = 40; playList.movementType = ScrollRect.MovementType.Clamped;
-        var these = playAll.FindAll(a => a.group == playTab && !a.inside); float end = 0;
+        var these = playAll.FindAll(a => a.group == playTab && !a.inside); float end = 0; playRows.Clear();
         switch (playTab)
         {
             case Playground.Group.Actions:
@@ -108,8 +108,9 @@ public partial class Hud
             case Playground.Group.Movement: end = Row(list, these, 0, 0, 1, true); break;
             case Playground.Group.Poses: end = Row(list, these, 0, 0, 3, true); break;
         }
+        // Where the list goes on, the window ends in the middle of the buttons of a row, wherever the rows lie.
+        if (end > high) { float cut = 0; foreach (float row in playRows) if (row + ListPad + 40 <= high) cut = Mathf.Max(cut, row + ListPad + 40); if (cut > 0) view.sizeDelta = new Vector2(Across, high = cut); }
         list.sizeDelta = new Vector2(Across, Mathf.Max(high, end)); list.anchoredPosition = new Vector2(0, Mathf.Clamp(off, 0, list.sizeDelta.y - high));
-        playUp = More(body, PanelW / 2 - 50, top - 34, 1); playDown = More(body, PanelW / 2 - 50, ListEnd + 1, -1);
         Lamps();
     }
 
@@ -124,7 +125,7 @@ public partial class Hud
         float w = Across / across;
         for (int i = 0; i < these.Count; i++)
         {
-            var a = these[i]; float left = x + i % across * w, top = y + i / across * Finger;
+            var a = these[i]; float left = x + i % across * w, top = y + i / across * Finger; if (late && i % across == 0) playRows.Add(top);
             if (a.Built) Key(on, left, top, w, Finger, a.Label, "act:" + a.name, a.run, a.on, a.can, late: late); else Unbuilt(on, left, top, w, Finger, a);
         }
         return y + (these.Count + across - 1) / across * Finger;
@@ -168,7 +169,6 @@ public partial class Hud
     /// <summary>Every picture: the buttons follow what is so.</summary>
     void Lamps()
     {
-        if (playList) { float y = playList.content.anchoredPosition.y; playUp.SetActive(y > 2); playDown.SetActive(y < playList.content.sizeDelta.y - playList.viewport.sizeDelta.y - 2); }
         foreach (var l in lamps)
         {
             if (l.says != null) { var s = l.says(); if (l.word.text != s) l.word.text = s; }
