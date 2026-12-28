@@ -2,7 +2,7 @@
 
 Owner, 28 December 2026: "card art look good now. so use my flow credit to make some good animated card art. stop when hit 100 left okay?"
 
-One clip for each hero, made in Google Flow from her own approved card. Pictures of each clip: `Design/cards/waiting/lin-moving.jpg`, `celestia-moving.jpg`, `lielle-moving.jpg`. The owner has not seen them yet.
+One clip for each hero, made in Google Flow from her own approved card. Pictures of each clip: `Design/cards/waiting/lin-moving.jpg`, `celestia-moving.jpg`, `lielle-moving.jpg`. The owner has seen Lielle's and Celestia's.
 
 | Hero | Clip in Flow (project "Hero Gacha - cards") | What happens | Tries | Small flaws |
 | --- | --- | --- | --- | --- |
@@ -20,11 +20,26 @@ One clip for each hero, made in Google Flow from her own approved card. Pictures
 
 - Sharper cards without the saved files are not possible (tried 29 December 2026): a screen copy gives 530 x 708 at most, the same as the copies the cards were cut from. Chrome does not make the window taller than its monitor, and the viewer of Flow does not enlarge a picture. Lin's picture: edit/cf55d3f2-e59d-421c-b44b-23f07042f790.
 
+## The loops (29 December 2026)
+
+**Lielle.** Owner: "only loop the first 2 sec". File for the game: `D:\AnimeArt\HeroGacha\card-video\lielle-loop-2s.mp4` (720 x 1008, 48 pictures, no sound, 0.4 MB; the same file is in `loop\lielle.mp4`). Only the first 64 pictures of the clip go in, blended over 16 with a soft curve, crf 20; with 8 the seam stepped more. In the script: `make_loop.py <card> <clip> <folder> lielle 64 16`. The owner said it about Lielle only: ask before cutting Lin the same way. The clip as saved: `F:\Untitled_Scene_12-28_17_51_56-clip-1_b1434507.mp4`.
+
+**Celestia.** Owner, about the clip from Flow: "i want short loop. 2-4sec is okay. / bg light -> actual holy beam not static / the flower beam too bright, soften , reduce range". So that clip is out. New: `D:\AnimeArt\HeroGacha\card-video\celestia-loop-4s.mp4` (720 x 1008, 96 pictures, 4 seconds, no sound, 0.4 MB); four times in a row for judging: `celestia-loop-4s-x4.mp4`; strip: `waiting/celestia-light-loop.jpg`. The owner has not seen it yet.
+
+- Painted in code over her card, no credits: `D:\AnimeArt\HeroGacha\card-video\celestia-light\` (`parts.py` takes the card apart, `light.py` paints, `film.py` writes the files). Run in that folder with `D:\AnimeArt\hy3d\venv\Scripts\python.exe`.
+- The still wedge is taken out of the ground. Seven shafts from one place above drift and swell out of step behind her, with dust in them; they catch hair, shoulder and staff a little. Her face is the same as on the card.
+- The lily only breathes: it dims a little and comes back, at its brightest as on the card. No rays; its light stays within one and a half flower widths.
+- One strand of hair, the front locks and the ribbon sway, the petals fall. No blink; the hair tips beside the lily stand still.
+- The loop closes exactly: the step at the seam is the same as between any other two pictures (0.22 of 255, on average).
+- Her still card has the old wedge, so going from the card to the loop changes the light. Blend over about a third of a second, or show `celestia-loop-4s-first.png` as the still on that page.
+
+**Lin.** Stays as it is until the owner has spoken about it; not saved yet. `F:\Woman_breathing_with_fire_dragon_7b676be7_720p.mp4` is an old clip of 27 December with her old card, not the accepted one. `take.py` leaves out files from before 28 December.
+
 ## From clip to game
 
 `D:\AnimeArt\HeroGacha\card-video\make_loop.py <card.png> <clip> <folder> <name>` lines the clip up with the still card, keeps the still card where the clip is narrower, fades the end into the start and writes a loop of 720 x 1008, 24 pictures a second, without sound, 2 megabits a second at most (2 MB at most). Tried with stand-in clips made of screen pictures for Celestia and Lielle: no visible seam. Not tried with a real clip, and not for Lin.
 
-The still for each loop is the card already in the game (`Assets/Art/<hero>/card.png`), so the change from still to moving does not jump.
+The still for each loop is the card already in the game (`Assets/Art/<hero>/card.png`), so the change from still to moving does not jump (Celestia: see above).
 
 ## How to play it on a phone
 
@@ -33,4 +48,3 @@ The still for each loop is the card already in the game (`Assets/Art/<hero>/card
 - No sound track, the phone's own H.264 decoder, one picture buffer of 720 x 1008 without mipmaps.
 - If the phone is in power saving or the loop does not start, the still card stays. Nothing else depends on it.
 - Battery use is not measured; it has to be checked on the owner's phone.
-- Lielle's clip was saved by the owner on 29 December 2026 (`F:\Untitled_Scene_12-28_17_51_56-clip-1_b1434507.mp4`). The loop is made: `D:\AnimeArt\HeroGacha\card-video\loop\lielle.mp4`, 720 x 1008, 24 pictures a second, 7.7 s, no sound; it begins and ends on her card. `F:\Woman_breathing_with_fire_dragon_7b676be7_720p.mp4` is an old clip of 27 December with Lin's old card, not the accepted one.
