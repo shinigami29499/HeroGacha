@@ -30,13 +30,15 @@ Next steps, in this order:
 
 ### Read this first: 1.26 runs in Unity (29 December, 05:40)
 
-- **1.26 is `claude/stacks` at `775e5d45`,** the same commit as `claude/motion-critical`. It holds all of 1.25.1, the stacks, critical blows, aiming an ultimate by hand, the new interface, the newest effects, Celestia in her own body, and no poison any more (nobody used it). Simulator checks are clean but for the old lines (`holy` 4, `locks` 1).
+- **1.26 is `claude/stacks` at `e2d71226`.** The Unity turn began on `775e5d45` (`f998c618` with Celestia's stance); since then only what is listed under "Since the start of the turn". It holds all of 1.25.1, the stacks, critical blows, aiming an ultimate by hand, the new interface, the newest effects, Celestia in her own body, and no poison any more (nobody used it). Simulator checks are clean but for the old lines (`holy` 4, `locks` 1).
 - **The Unity turn is running since 05:30, over by 06:15. The motion lead holds the lock** and runs our checks and films too. Results lie in `D:/AnimeArt/HeroGacha/work/motion/unity-126`.
   - Checks `lin`, `bottom row`, `status`, `celeste`, `light hit`: all ok but one line. Burn is exact (4.0 of 4.0 a second); an ultimate sent by hand lands 0.0 m from the place shown; the bars are right without the poison part.
-  - The one line: Celestia, "4 bolts, 2 landed". A bolt counts for nothing when its enemy falls in flight, and four bolts are few. It came once before; no fault.
+  - The one line: Celestia, "4 bolts, 2 landed". Proven in the simulator: of 312 bolts 280 met a living enemy, 32 flew at one who had just fallen, none went astray. The check counts them now.
   - Critical blows of Lin seen in the film (`hard-lin`): she winds up lower, a broad stroke of fire, a large orange number. Reads well. In a film with the word `hard` every blow only looks critical, so plain numbers there are right.
-  - Still to see: Lin's breaking dome and the flames on her fists and feet, then Lielle. After Lielle's films the design lead says yes or no; on a yes `LielleMoves.OwnBody` goes on.
-- **Not explained:** burn showed 13.9 instead of 5.9 a second once in Unity (1.25.1, `3adabdb7`) and never again. Most likely the old line also counted what others did to that enemy. In `holy`, one enemy in 14 fights is pushed 0.8 m by Unbroken Vow instead of 1.6 m.
+  - Lin's breaking dome and the crowd with domes (`dome`) seen: right and readable. Two small remarks sent to the VFX lead.
+  - **Since the start of the turn:** Lielle burned like Lin (every hero but Celestia got Lin's flames). Now only Lin has flames (`Hero.Burn`), Lielle's colour is water (`HolyHero.cs`). The motion lead films her again on `a5b4cd33`; then the design lead says yes or no, and on a yes `LielleMoves.OwnBody` goes on. Three checks of Celestia mended (bolts, vow, Sanctuary); no rule changed.
+  - **Next join, after the turn:** the pale aiming mark, `claude/vfx-126` from `6181d33f` on (never `0d508ef4` alone, it does not compile).
+- **Not explained:** burn showed 13.9 instead of 5.9 a second once in Unity (1.25.1, `3adabdb7`) and never again. Most likely the old line also counted what others did to that enemy.
 - **No phone has run 1.26 yet.**
 - **`claude/stacks` (`6a15845a`) held at first:** 1.25 as shipped, 1.25.1 up to `e8488c5c`, the stacks, the slashes (`claude/vfx-126`), Lielle's own motion (`claude/motion-lielle` up to `41d85909`). Compiles, simulator checks clean but for the old lines (`holy` 4, `locks` 1), one of `staff` (told the motion lead) and one of `dodge` ("answers with the fist") that came once in 36 fights and is not explained. **Never run in Unity.**
 - **New rules in it:**
