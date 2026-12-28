@@ -42,6 +42,10 @@ For the interface lead. These words are final and go in as they stand. A chapter
 
 The area is world, story, names and lore. The team changes no game code and never makes up skills, attacks or game rules. The first brief is `D:\AnimeArt\HeroGacha\work\briefs\story-1.md`.
 
+## Spoken lines (hero page)
+
+Asked by the interface lead on 28 December 2026 for the new hero page (the owner's order, passed on by the coordinator). Text: `Design/story/WORLD.md`, "Heroes, the spoken line". Lin and Celestia are wanted now; Lielle's is kept for later.
+
 ## The secret: not to be written yet
 
 The owner has a plot twist for later chapters, kept in the brief named in step 3. **Do not write it until the owner says so**, and let nothing a player reads give it away. The public story stays the legend as people tell it. A love story of the gods also waits for the main session's word; the main session has asked the owner whether it is wanted now.
