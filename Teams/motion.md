@@ -32,11 +32,11 @@ Owner: "hand should be close like grabing the staff"; "why is celes model still 
 - **Falls** (`Floor`): she lies with the staff in her hand, along her body. It does not leap when she rolls over and no end goes into the floor.
 - **Weight** (`Weigh`): a staff that is only carried stays behind when she sets off and rocks 2 degrees with her steps. Off in blows, spells and falls: no hit comes later.
 - **Robe** (`HealerCloth.Drape`): it goes round with her hips, no longer with her as a whole, and is left behind by 1.1 m/s at most. The hem flew up 43 to 55 cm in turns, now 5 cm; 27 cm at most when she is thrown.
-- **Sleeves** (`Hang`): the heavy side slips under the arm; the steeper the arm, the closer the wide end. The rows of the plan in `PHYSICS.md` do not exist: a sleeve has three strips with one joint each. If it still reads as a cup in the game, the model needs a second joint in the sleeve (design lead).
+- **Sleeves** (`Hang`): the heavy side slips under the arm; the steeper the arm, the closer the wide end. The rows of the plan in `PHYSICS.md` do not exist: a sleeve has three strips with one joint each. If it still reads as a cup in the game, the model needs a second joint in the sleeve (model lead).
 
 ### Checks (all on the commit of this note)
 
-`staff`: 44 runs ok. `robe` (new): 44 runs ok, the old cloth fails in 16. `cape`, `chin`, `guard`, `vow`, `holy`, `linc ... mixed`, the last two also with `OWN=1`: ok. `play`: no fault. Game and editor code compile, `comments.py` ok. `daze` says WRONG for bodies thrown away: they lie 6 to 8 cm above the floor. The code from before this work (`67df973d`) says exactly the same, so it is an old fault: open, see "Open".
+`staff`: 44 runs ok. `robe` (new): 44 runs ok, the old cloth fails in 13. `cape`, `chin`, `guard`, `vow`, `holy`, `linc ... mixed`, the last two also with `OWN=1`: ok. `play`: no fault. Game and editor code compile, `comments.py` ok. `daze` says WRONG for bodies thrown away: they lie 6 to 8 cm above the floor. The code from before this work (`67df973d`) says exactly the same, so it is an old fault: open, see "Open".
 
 Not checked: anything in Unity. The simulator cannot play recordings, so stances from recordings (Idle and Victory when no enemy is left, common falls) are not judged; hair stands still in its pictures.
 
