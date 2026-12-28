@@ -2,16 +2,18 @@
 
 Held by: `local_68eb75f7-6266-43aa-8d40-6ee978bf55e4` (release lead, Claude app, Sonnet 5.6), since 28 December 2026, about 21:20, from `orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae` (wrapped up). Branch `claude/release-lead-3`: it replaces `claude/release-lead-2` wherever "Handoff" names it. It stands under the coordinator `local_185ab84c-8d69-403f-807b-77fc9a211ecd`; report by SendMessage, not Orca mail. Older parts of this note are in Git (`git log -p Teams/release.md`).
 
-## In hand (29 December, about 00:20)
+## In hand (29 December, about 01:25)
 
-- **Out:** 1.23 (build 23), APK and Windows zip, `main` pushed (`aac28f35`). See "Versions".
-- **Window:** VFX (`local_f29e9944-edd0-4c55-aae5-778284a10a73`), about 15 minutes. Then the clean-up test (`claude/cleanup` `934d75f9`, run by me: `Design/CLEANUP.md` on that branch; `perf` before and after with the same seed; it joins before the larger branches, or 1.24 goes without it), then fight, then interface.
-- **1.24** (coordinator: face cards, playground list, skill page, sharp cards, fire and barrier, fixes; leave a late part out): interface `claude/interface-124` (lead: READY pending). Patch lines: the UI writer's latest message or `Teams/words.md` on `claude/ui-writer-2-3c9048`; they change with what is in, ask the writer when the content differs. Do not merge the writer's branch (it holds Lielle's rules). VFX: wait for its new READY, then run `touch areas` again before the build. 1.25 is the story version.
-- **From `claude/cleanup` on:** run `Tools/compile_player.sh` before every release; release builds no longer take `-demo`.
-- **Memory:** the build needs 6 GB free. The Windows build alone runs with about 5 (no IL2CPP, no Gradle). Tell the teams "quiet time" (no compile, simulator, picture scripts, Blender) about ten minutes before, and lift it after. ShinigaCim's builds share this PC: the coordinator sets the order.
-- **Windows version:** `release.py` makes it after the APK. Checked: it starts and runs without a window, no errors. **Not tried:** its window, size, mouse (the owner was using the PC). On PC the update button does nothing, there are no notices, no quit button.
-- **Unity stays open** (owner, 28 December: "no just don't close it"): nobody quits or restarts the owner's editor. Close no program of the owner's.
-- **Celestia's own body was turned down by the owner:** nothing shipped may show it. The fight lead put it behind the switch `Celeste.OwnBody` (off); do **not** run `live.sh healer` for a release.
+- **Out:** 1.23 (build 23), APK and Windows zip. See "Versions".
+- **Window:** the fight lead (`local_f7fcbbfb-7911-4f4e-953b-feddba4bcc00`), for 1.24. Then the interface lead, then build and ship. After 1.24: VFX (`6a5ef1b1`, about 25 minutes, for 1.25).
+- **1.24:** `claude/interface-124` (`6bb34793` or newer: interface, fight and VFX `e9ae616d` in one); `claude/vfx-124` `b4e652c0` if not too late (with `touch areas`). Then one demo fight, one pass through all screens, `Tools/compile_player.sh` (it comes with `claude/cleanup`, not in main yet), APK and .exe. Do not merge `claude/next-124` (old 1.25 pages) or the UI writer's branch. Patch lines: the writer's latest (`Teams/words.md`, `claude/ui-writer-2-3c9048`).
+- **Clean-up (`claude/cleanup` `934d75f9`): left out of 1.24, goes into 1.25** (coordinator). Measured, same seed, before to after: draw calls 482-490 to 472-477, vertices 1.6M to 0.79M, meshes 183-255 to 112-143 MB, GPU 2.26 to 1.54 ms, frame 8.4 to 8.2 ms, same picture. Its full check had "fallen, hips 108.9 cm WRONG" and 269 `MissingReferenceException`; main had neither. Cause found so far: `Ranked.Duel` throws for a foe destroyed while alive (handed to the fight lead; trace in `D:/AnimeArt/HeroGacha/work/release-1.24/first-error.txt`). Ready when the full check runs twice without the error and without the hips line.
+- **Old lines of the full check on main** (not from a version's changes): six "glass:" finger lines and "moving row, after closing: nets 2" (editor state), "texts, holy: healing 22 in 2 numbers", "celeste, Unbroken Vow: burning stops at 66 %".
+- **When the owner is away from the PC:** open the .exe once in a window and try the mouse (coordinator).
+- **Memory:** the build needs 6 GB free; the Windows build alone runs with about 5. "Quiet time" to the teams about ten minutes before, lift it after. Tell the teams when a speed measurement starts and ends.
+- **Unity stays open** (owner, 28 December: "no just don't close it"). Close no program of the owner's.
+- **Celestia's own body was turned down:** nothing shipped may show it (switch `Celeste.OwnBody` off; no `live.sh healer` for a release).
+- **For later:** 1.25 also gets white and orange damage numbers and loses the 1 2 3 beside the health bars; 1.26 gets attack and defense stacks (`Teams/confirmed/stacks.md`).
 
 ## Handoff (28 December)
 
@@ -98,10 +100,11 @@ Never commit or throw away what lies uncommitted in the main folder: `Assets/Sce
 | done | Interface | `370eb3db`, shipped in 1.22 | yes |
 | done | Interface | `e8c5500a`, shipped in 1.23 | yes |
 | done | VFX | films; `9beb85dd` READY taken back for four corrections | yes |
-| now | VFX | films of the corrections | no |
-| next | Release lead | `claude/cleanup` `934d75f9` | no |
-| then | Fight | fixes without Celestia's body, Lin's head; the READY is the fight lead's word | no |
-| then | Interface | `claude/interface-124`, then `claude/interface-buttons-join` (1.25) | no |
+| done | VFX | films of the corrections, READY `e9ae616d` | yes |
+| done | Release lead | `claude/cleanup` `934d75f9`: measured, not taken into 1.24 | yes |
+| now | Fight | `claude/interface-124` `6bb34793` for 1.24 | no |
+| next | Interface | the same, for 1.24 | no |
+| then | VFX | `6a5ef1b1` for 1.25 | no |
 | dropped | Fight | Celestia's own body, `claude/celestia-body`: turned down by the owner | yes |
 
 ## Known WRONG lines
