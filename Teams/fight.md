@@ -9,7 +9,7 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 
 | Task | Where | State and next step |
 | --- | --- | --- |
-| **Zoom** (owner, 28 December: "Add pinch and zoom") and **Lin's guard as a triangle** (owner, the same day: hands too close to the body) | `claude/fight-lead`; `CamDrag.cs`, `FollowCam.cs`, `CamCheck.cs`, `Foe.Appear`; `Poses.Boxer`, `Cover`, `CoverJolt`, light hits in `Fighter.cs` | READY sent with `50db466` (game code), interface's texts `3710598`. Seen in Unity 28 December, 13:29 to 13:41; design judged the films (`D:/AnimeArt/HeroGacha/work/lin-posture/unity-triangle-50db466`) and said yes. Next: nothing, unless the release lead or the owner comes back. Two real fingers were never tried |
+| **Zoom** (owner, 28 December: "Add pinch and zoom") and **Lin's guard as a triangle** (owner, the same day: hands too close to the body) | `claude/fight-lead`; `CamDrag.cs`, `FollowCam.cs`, `CamCheck.cs`, `Foe.Appear`; `Poses.Boxer`, `Cover`, `CoverJolt`, light hits in `Fighter.cs` | Out in 1.14 (`50db466`, `main` at `b5b49af`). Seen in Unity 28 December, 13:29 to 13:41; design judged the films (`D:/AnimeArt/HeroGacha/work/lin-posture/unity-triangle-50db466`) and said yes. Next: nothing, unless the owner comes back. Two real fingers were never tried |
 
 Waiting for the owner, nothing to do before: attacks of the knight and the assassin and drafts of other heroes (**a new class is never filled in by guessing**, CLAUDE.md), `Celeste.Staff` (off until her new model has the owner's yes), a second move for Celestia's staff, poses for "Lose, Draw, Injured" in the playground (design).
 
