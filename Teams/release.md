@@ -2,11 +2,10 @@
 
 Held by: orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 (Orca, `HG release lead`, Sonnet 5.6), since 28 December 2026, 07:40, from local_7d82a21d-3bea-4bc0-a823-d90fd629ab12. Branch `claude/release-lead` (from `claude/apk-63ff67` `ce17332`, `main` `ebed795` merged in: `de7c2b0`). Works alone, no workers.
 
-## Now (28 December): 1.6 is out
+## Now (28 December): 1.7 is being shipped
 
-- 1.6 (build 6) with the fight's `f2c39df`, in the Drive (`Latest`, `App versions\1.6 (2026-12-28)`) and on the download route. `main` pushed. Not tried on a phone. Check of the join: `refresh`, `build`, one `demo` with 0 errors in `editor.log`, one picture looked at; game files identical to what the fight ran.
-- Unity is closed, the lock is free. The one whose turn it is starts it: `"C:/Program Files/Unity/Hub/Editor/6000.6.7f1/Editor/Unity.exe" -projectPath E:/Project/HeroGacha -logFile E:/Project/HeroGacha/Logs/editor.log`.
-- Window: interface's turn failed (table below); fight now (`8bdbcee`), then interface's short one.
+- Fight READY `89afdd5` (`msg_636075c1f0cf` thread; game code of `7dc634f`) is joined on this branch with `main`. Waits for the heavy lock (a Blender worker). Then: main folder ff, `refresh`, one `demo`, push, quit Unity, `release.py`, push, free the lock.
+- Then the interface's short turn (`b318524`, merge `main` first).
 
 Owner, 28 December, through the main session (`msg_91289e29b52d`): decide obvious things and what you are confident suits their taste, say it in one line in READY. Still theirs: money, sign-ins, downloads and installs, deleting for good, messages to people, a new class, and what they want to see first. Tests stay as they are. 1.4 ships as soon as it passes.
 
@@ -48,7 +47,7 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | done | Interface | `2e145cd`: passed (one `WRONG`, a timing fault of the check), shipped in 1.5 | yes |
 | done | Fight | `f2c39df`: passed, ships as 1.6 | yes |
 | done | Interface | `c24a715`: **failed** (playground panel drawn at 0.71 size), not joined | yes |
-| now | Fight | `8bdbcee` (block stance, front block angle, new fire footprints and punches; 1.6 merged in): two films and a short `touch`, about 15 minutes, no scene build; merges `main` first | no |
+| done | Fight | `89afdd5`: passed, ships as 1.7 | yes |
 | next | Interface | `b318524` (one line mend, `f33d85e` merged in): `touch "buttons and menus"` only | no |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
