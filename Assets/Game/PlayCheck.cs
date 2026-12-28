@@ -15,7 +15,7 @@ public static class PlayCheck
     {
         int round = Arena.Round, best = Arena.Best; float speed = Fx.Speed;
         foreach (var who in Heroes) { Playground.Enter(who); for (int i = 0; i < 10; i++) yield return null; yield return One(log); }
-        Playground.Leave(); for (int i = 0; i < 6; i++) yield return null; for (float t = 0; t < 3 && Arena.Round == 0; t += Time.deltaTime) yield return null;
+        Playground.Leave(); for (int i = 0; i < 6; i++) yield return null; for (float t = 0; t < 3 && Arena.Round < Mathf.Max(1, round); t += Time.deltaTime) yield return null;          // the round counts up a moment after the new start
         log.WriteLine($"playground: back in round {Arena.Round} of {round}, best {Arena.Best} of {best}, team of {Hero.Team.Count} {Say(!Playground.On && Arena.Round == Mathf.Max(1, round) && Arena.Best == best && Hero.Team.Count == 5)}"); Fx.Speed = speed;
     }
 
