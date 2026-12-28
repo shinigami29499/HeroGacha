@@ -1,10 +1,19 @@
 # Interface team
 
-Held by: Claude `orca_session_id:b41847e2-bfb5-47ca-a371-837138d42bd8`, interface team lead (Orca workspace `Orca-HG-interface-lead`, branch `claude/interface-lead-2`), since 28 December 2026, from `orca_session_id:a1780360-6a37-43d8-a487-ee2827d5f74c` (retired). Nothing in hand, no worker open; waiting for a task.
+Held by: Claude `orca_session_id:b41847e2-bfb5-47ca-a371-837138d42bd8`, interface team lead (Orca workspace `Orca-HG-interface-lead`, branch `claude/interface-lead-2`), since 28 December 2026, from `orca_session_id:a1780360-6a37-43d8-a487-ee2827d5f74c` (retired). No worker open. In hand: the two tasks under "Now".
 
 Less battery on the pages and the block "Stance" line (fight lead, 28 December 2026): passed with the fight's `a18197e` (unity-turn `dc121bd`, `touch "buttons and menus,teams"`, 0 WRONG), sent for 1.11. The camera draws nothing under a covering page; a still page is drawn about 30 times a second; a new movement on a page must be added to `Moving()` in `HudRest.cs`. Hero pages with moving cards stay at the full rate. Nothing measured on a phone. In the same turn an old fault of the hero page was found in a picture and mended (`d32bd06`, `Prose.cs`: a text showed another text's letters when the font sheet was made anew): look at the pictures, 0 WRONG does not show this. **Stop play (`live.sh stop`) before `refresh`**: a refresh during play fills the log with errors that are not the code's.
 
 "Keep screen on" (owner, 28 December 2026): a switch under "Screen" on Settings, default on (`1cc4bdf`, joined). Passed its Unity turn (unity-turn `c483263`, 0 WRONG) and sent to the release lead for the version after 1.11. Not tried on a phone.
+
+## Now (28 December 2026)
+
+| Task | State | Next step |
+| --- | --- | --- |
+| Fire Dome and Deflect words (wish through the fight lead: "Lin dom now pushed back attacker only instead of stun / Add tooltip for deflect / Dom now immune to crowd control") | `762cb78`, `merge_ready` sent to the fight lead; compiles, not run in Unity | the fight lead joins and tests it with its rules. A "Deflect" word over the head is offered to them, not built |
+| Playground buttons and the Poses tab (owner: "Demo ui is good but then button to select under the tab is extremtly bad. Also pose contain too much") | drawing `D:\AnimeArt\HeroGacha\interface\pictures\playground-buttons-choices.png` (made by `interface\mock\buttons.py`), sent to the main session. Nothing built | wait for the owner's choice (my pick: A, tiles), then build it |
+
+If A is chosen: `HudPlay.cs` (square tiles with a sign, 4 a row, picked one dark like the tabs, group heads, no list to push); foot key "Repeat" replaces the row "Once / Over and over"; "Dome breaks" becomes a button under Actions; Poses keeps Victory, Lose, Draw, Injured, Down, Defeated; Light hit, Push back, Knockdown, Stun go to Defense as "Take a hit"; the other 12 go. `Playground.cs` and `PlayCheck.cs` hold the list and the checks: tell the fight lead first. `BookCheck.cs` walks the panel.
 
 ## Handoff to the next lead (28 December 2026)
 
