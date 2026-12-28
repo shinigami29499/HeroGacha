@@ -84,8 +84,31 @@ public static class Look
         }
         if(bad>0)Console.WriteLine($"WRONG: {bad} values are no numbers");
     }
+    // The swings and thrusts of this picture, for Slash.shader.
+    static void Lash(BinaryWriter w,float dt)
+    {
+        int m=Slashes.Step(dt,FollowCam.Near);w.Write(Slashes.Count);w.Write(m);for(int v=0;v<Slashes.Count;v++){var p=Slashes.Points[v];foreach(var x in new[]{p.at.x,p.at.y,p.at.z,p.a.x,p.a.y,p.a.z,p.a.w,p.b.x,p.b.y,p.b.z,p.b.w,0,0}){if(float.IsNaN(x)||float.IsInfinity(x))bad++;w.Write(x);}}for(int v=0;v<m;v++)w.Write(Slashes.Order[v]);
+    }
+    static void Slash(string file,bool water)
+    {
+        const int fps=60,each=30;int count=water?3:2;using var w=new BinaryWriter(File.Create(file));w.Write(count*each);w.Write(fps);UnityEngine.Random.R=new System.Random(5);
+        var who=new GameObject("Hero").AddComponent<Fighter>();who.transform.rotation=Quaternion.LookRotation(Vector3.right);Slashes.Clear();
+        for(int n=0;n<count;n++)
+        {
+            bool straight=water?n!=1:n==1,heavy=n==count-1;Vector3 from=water?new(.10f,.86f,0):new(.02f,.54f,0),tip=water?new(straight?.50f:.42f,.88f,0):straight?new(.60f,.74f,0):new(.54f,.40f,0),joint=water?new(.28f,.88f,0):new(.30f,.60f,0);float roll=water?-52:62;
+            for(int i=0;i<each;i++)
+            {
+                Time.frameCount++;Time.deltaTime=1f/fps;Time.time+=1f/fps;
+                if(i==3){Slashes.Blow(water?Slashes.Look.Water:Slashes.Look.Fire,who,from,tip,joint,straight?null:roll,heavy,1);}
+w.Write(0);w.Write(0);
+                Lash(w,1f/fps);
+            }
+        }
+        if(bad>0)Console.WriteLine($"WRONG: {bad} values are no numbers");
+    }
     static void Main(string[] a)
     {
+        if(a[1]=="slash"){Slash(a[0],true);return;}
         if(a[1] is "beam" or "call"){Beam(a[0],a[1]=="call");return;}if(a[1]=="halo"){Halo(a[0]);return;}if(a[1]=="hits"){Marks_(a[0]);return;}if(a[1] is "sanct" or "vow" or "shot" or "pulse"){Light(a[0],a[1]);return;}
         if(a[1]=="fight"){Fight(a);return;}if(a[1]=="lin"){Runs(a);return;}if(a[1]=="burn"){Burns(a);return;}if(a[1]=="steps"){Steps_(a);return;}if(a[1] is "fan" or "fist"){Punches(a);return;}if(a[1]=="slam"){Slams_(a);return;}if(a[1]=="dome"){Domes(a);return;}if(a[1]=="dragon"){Drakes(a);return;}
         Console.WriteLine("no such picture: "+a[1]);

@@ -10,6 +10,14 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - Celestia, after the fire: "her self buff aoe still kind big. put it same size with lin dom. also add pulsing effect with push enemy back . for 33 66 spell . on trigger, trigger 3 more push after  celestia teleport to safe range". Sanctuary's petals to 0.95 m, fewer marks, one gold edge; Unbroken Vow: three outward pulses after the teleport (`Holy.Pulse(Fighter who, int number, float wide)`, called by the fight lead; no chevrons) and something that shows the teleport. The fight lead does the ground mark and the push.
 - Unity: never quit or restart the owner's editor; start it only if it is not running.
 
+## Swings and thrusts (29 December 2026, 01:45), branch `claude/vfx-slash`, for 1.26
+
+- Coordinator's order after the owner's four demos: learn, build our own, page and film of number 1 first, then wait. Page: `Design/EFFECTS_STUDY.md`. Film: `D:\AnimeArt\HeroGacha\work\vfx-slash\slashes.mp4`.
+- `Slashes.cs` (what is where), `SlashDraw.cs` (one mesh, one draw; `Takes` is asked in `Fighter.cs` before `Swing.Takes`), `Resources/Slash.shader`. Lielle: water; Lin's kicks in the plain attacks: fire. Her punches keep the threads of `Swing.cs`.
+- Compiles; seen only in the preview (`run.sh slash water|fire`), never in Unity. Cost in the preview: fewer corners and less picture area than today; the shader itself is not measured.
+- Joined with Lin's new fire (02:20): the crescent of a kick ends in the ball on her foot and has the colours of `Blaze.shader`; the trail of that foot goes out when the crescent begins (`Flames.Hush`), so one blow has one trace. `run.sh lin 12`, side 2 of `near.py` shows both layers. Film: `D:\AnimeArt\HeroGacha\work\vfx-slash\kick-with-new-fire.mp4`. For Unity: `film lielle` and `film stacks 1,stacks 12`.
+- Kept off the branch for 1.25 (`claude/priceless-euclid-1872bc`) on purpose. Next: the coordinator's word, then a film in Unity, then number 2 (smoke).
+
 ## Later, 1.27: the weapons of Evamor are effects (noted 29 December 2026, no work yet)
 
 - Evamor are two sisters (29 December 2026; the brother is withdrawn): black Eva, the big one, with the white sword and shield, and white Mor with the black bow. Where this note says Evan, it is Eva.
@@ -74,7 +82,7 @@ Branch `claude/priceless-euclid-1872bc`, with 1.25 (24b1c166) and the motion lea
 ## The design lead's view of the films (29 December 2026)
 
 - Done for 1.25 (2c65da9d): hand trails half as wide and a third shorter in a run from 6 stacks, small prints with one stack, smoke as few large puffs, no clean circles at the burst, uneven tongues on the arch.
-- For 1.26, on `claude/vfx-slash`: Lielle's water cooler and greyer (light CFDAE6 to C2DEF0, body 84A2BF to 6F95BD, edge 2D4258, heart white), rapier 0.92 m from the middle of her fist, uneven ripples open in one place; Lin's side kick with the tongues of the low kick, thick at the heel, thin towards the hip, ending in red.
+- Done in the preview for 1.26, on `claude/vfx-slash` (film `D:\AnimeArt\HeroGacha\work\vfx-slash\slashes-2.mp4`, not seen in Unity): Lielle's water cooler and greyer (light CFDAE6 to C2DEF0, body 84A2BF to 6F95BD, edge 2D4258, heart white), rapier 0.92 m from the middle of her fist, uneven ripples open in one place; Lin's side kick with the tongues of the low kick, thick at the heel, thin towards the hip, ending in red.
 
 ## Order of work
 
