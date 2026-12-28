@@ -24,7 +24,14 @@ public static class FilmCheck
             }
             foreach (string name in only.Length == 0 ? Moves : only)
             {
-                yield return Back(); var act = Playground.Actions(Job.Warrior).Find(a => a.name.Equals(name, System.StringComparison.OrdinalIgnoreCase)); if (act == null) { log.WriteLine($"{name}: no such button WRONG"); continue; } for (int i = 0; i < 300 && !act.can(); i++) yield return null; if (!act.can()) { log.WriteLine($"{name}, {way}: cannot be pressed WRONG"); continue; }
+                yield return Back();
+                if (name.StartsWith("burning", System.StringComparison.OrdinalIgnoreCase))          // "Burning 6": a dummy that burns at that level, 0: stacks alone
+                {
+                    Foe foe = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) foe = x; if (!foe || !int.TryParse(name.Substring(7), out int level)) { log.WriteLine($"{name}: no dummy or no level WRONG"); continue; }
+                    Hero.Team[0].Await(foe.transform.position + Vector3.right * (side == 0 ? -1.6f : 1.6f)); for (int i = 0; i < 40; i++) yield return null; Begin(name); foe.Ignite(null, 0, 0); foe.Sear(Hero.Team[0], level > 0 ? 0 : 3, level); for (int i = 0; i < 90; i++) yield return Picture();
+                    foe.Ignite(null, 0, 0); continue;
+                }
+                var act = Playground.Actions(Job.Warrior).Find(a => a.name.Equals(name, System.StringComparison.OrdinalIgnoreCase)); if (act == null) { log.WriteLine($"{name}: no such button WRONG"); continue; } for (int i = 0; i < 300 && !act.can(); i++) yield return null; if (!act.can()) { log.WriteLine($"{name}, {way}: cannot be pressed WRONG"); continue; }
                 Begin(name); for (int i = 0; i < 12; i++) yield return Picture(); act.run(); for (int i = 0; i < 600 && Playground.Busy; i++) yield return Picture(); for (int i = 0; i < 24; i++) yield return Picture();
             }
 
@@ -39,7 +46,7 @@ public static class FilmCheck
             {
                 // The game window is small, so the picture is drawn at twice its size.
                 var all = ScreenCapture.CaptureScreenshotAsTexture(2); float big = all.width / (float)Screen.width; var at = Camera.main.WorldToScreenPoint(Hero.Team[0].transform.position + Vector3.up * .7f) * big;
-                int h = (int)(all.height * .5f) & ~1, w = h * 4 / 3 & ~1, x = Mathf.Clamp((int)at.x - w / 2, 0, all.width - w), y = Mathf.Clamp((int)at.y - h / 2, 0, all.height - h);
+                int h = (int)(all.height * (scene.StartsWith("dome", System.StringComparison.OrdinalIgnoreCase) ? .85f : .5f)) & ~1, w = h * 4 / 3 & ~1, x = Mathf.Clamp((int)at.x - w / 2, 0, all.width - w), y = Mathf.Clamp((int)at.y - h / 2, 0, all.height - h);
                 if (!cut || cut.width != w || cut.height != h) { if (cut) Object.Destroy(cut); cut = new Texture2D(w, h, TextureFormat.RGB24, false); }
                 cut.SetPixels(all.GetPixels(x, y, w, h)); Object.Destroy(all); File.WriteAllBytes($"{folder}/{scene}/{shot++:000}.jpg", cut.EncodeToJPG(93));
             }

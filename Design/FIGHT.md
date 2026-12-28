@@ -8,8 +8,8 @@ Three sizes, metres from the middle (`Assets/Game/Sizes.cs`). Every skill with a
 
 | Size | Radius | Used by |
 |---|---|---|
-| Small | 1.4 m | Dragon Flame: inner area of the slam. Fireball. Every ball of Rain of Fire |
-| Medium | 1.9 m | Sanctuary: throws off when it catches a blow. Blast of Fire Dome (owner, 28 December 2026: smaller in the same measure as her dome) |
+| Small | 1.4 m | Dragon Flame: inner area of the slam. Fireball. Every ball of Rain of Fire. Blast of Fire Dome (owner, 28 December 2026: the blast matches the size of her dome; dome 0.95 m, enemies stand at 1.11 m) |
+| Medium | 1.9 m | Sanctuary: throws off when it catches a blow. |
 | Large | 2.4 m | Dragon Flame: whole slam. Dragon Wall. Unbroken Vow: throws off when it rises |
 
 Not round and so without a size: fan of the counter punch (3 m), giant fist, arrows, beam.
@@ -22,7 +22,7 @@ Slam, large area. Inner part (small): most damage, knockdown. Outer part: less d
 
 ## Fire Dome: size and floor
 
-Lin's barrier is smaller than the common one (owner, 28 December 2026: "dom should be smaller"): ball 0.95 m in radius and 1.31 m high (common: 1.2 m and 1.65 m), ring on the floor 0.87 m, enemies kept 1.11 m away (common: 1.34 m). She crouches under it: from standing down into a crouch block in about .25 s, held with a slow breath while the dome stands (poses of the design team, `Poses.DomeCrouch` and `DomeBreath`). The blast of a broken one stays 2.4 m. Under every barrier there is only a thin glowing ring at the edge of the place it keeps free: no plates and nothing dark inside, and in snow no melted patch ("dom spear should not create cradle and lower ground").
+Lin's barrier is smaller than the common one (owner, 28 December 2026: "dom should be smaller"): ball 0.95 m in radius and 1.31 m high (common: 1.2 m and 1.65 m), ring on the floor 0.87 m, enemies kept 1.11 m away (common: 1.34 m). She crouches under it: from standing down into a crouch block in about .25 s, held with a slow breath while the dome stands (poses of the design team, `Poses.DomeCrouch` and `DomeBreath`). The blast of a broken one reaches 1.4 m, and its ring of fire ends there; only plates and sparks fly farther. Under every barrier there is only a thin glowing ring at the edge of the place it keeps free: no plates and nothing dark inside, and in snow no melted patch ("dom spear should not create cradle and lower ground").
 
 ## Celestia
 
