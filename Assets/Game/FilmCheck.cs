@@ -34,6 +34,14 @@ public static class FilmCheck
                     Hero.Team[0].Await(foe.transform.position + Vector3.right * (side == 0 ? -1.6f : 1.6f)); for (int i = 0; i < 40; i++) yield return null; Begin(name); aim = foe; foe.Ignite(null, 0, 0); foe.Sear(Hero.Team[0], level > 0 ? 0 : 3, level); for (int i = 0; i < 90; i++) yield return Picture();
                     aim = null; foe.Ignite(null, 0, 0); continue;
                 }
+                if (name.StartsWith("stacks ", System.StringComparison.OrdinalIgnoreCase))          // "stacks 8": her fire with that many stacks: she stands, throws her two attacks and takes a few quick steps
+                {
+                    if (!int.TryParse(name.Substring(7), out int n)) { log.WriteLine($"{name}: no number WRONG"); continue; }
+                    var star = Hero.Team[0]; Begin(name); for (int i = 0; i < 180; i++) { star.Stack(n); yield return Picture(); }
+                    foreach (var button in new[] { "Attack 1", "Attack 2" }) { var blow = Playground.Actions(Job.Warrior).Find(a => a.name == button); for (int i = 0; i < 300 && !blow.can(); i++) { star.Stack(n); yield return null; } blow.run(); for (int i = 0; i < 600 && Playground.Busy; i++) { star.Stack(n); yield return Picture(); } }
+                    TouchPad.Demo = new Vector2(1, 0); for (int i = 0; i < 80; i++) { star.Stack(n); yield return Picture(); } TouchPad.Demo = Vector2.zero; for (int i = 0; i < 60; i++) { star.Stack(n); yield return Picture(); }
+                    continue;
+                }
                 if (name.Equals("long dash", System.StringComparison.OrdinalIgnoreCase))          // she fights by herself and has her target 5.5 m away: low run, then the knee
                 {
                     Foe foe = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) foe = x; if (!foe) { log.WriteLine($"{name}: no dummy WRONG"); continue; }
