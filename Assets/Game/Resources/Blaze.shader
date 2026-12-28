@@ -41,11 +41,10 @@ Shader "Game/Blaze"
                 float d = thick * (.72 + .40 * roll) - abs(x) - bare * 1.6, cover = smoothstep(0, .30, d) * .90 * power;
                 return float4(Ramp(.24 + d * .52 + (roll - .4) * .20) * cover, cover);
             }
-            static const float Look = 2;
             // The same fire drawn by hand: five clear tones, dark red outside, red, orange, yellow, a small pale heart (owner, 29 December 2026: "need more refined").
             float3 Tones(float h)
             {
-                float w = Look < 1.5 ? .07 : .025; float3 c = float3(.24, .010, .005);
+                const float w = .025; float3 c = float3(.24, .010, .005);
                 c = lerp(c, float3(.88, .062, .004), smoothstep(.175 - w, .175 + w, h)); c = lerp(c, float3(1.38, .30, .007), smoothstep(.375 - w, .375 + w, h));
                 c = lerp(c, float3(1.60, .78, .040), smoothstep(.595 - w, .595 + w, h)); return lerp(c, float3(1.85, 1.50, .55), smoothstep(.845 - w, .845 + w, h));
             }
@@ -65,8 +64,8 @@ Shader "Game/Blaze"
                 for (float k = 0; k < 6; k += 1)
                 {
                     float odd = k - 2 * floor(k * .5), way = odd > .5 ? 1 : -1, u = t * 1.05 + k * .382 + odd * .17 + seed, turn = floor(u), f = u - turn, h = Hash(float2(turn * .73 + k * 3.1, floor(seed * 7) + k)), g = Hash(float2(turn * 1.31 + k, floor(seed * 5) + 9));
-                    float size = (.17 + .17 * h) * (way > 0 ? 1 : .82) * (Look > 2.5 ? 1.18 : 1) * smoothstep(-.1, .25, f) * (1 - .62 * smoothstep(.50, 1, f)), show = smoothstep(0, .16, f) * (1 - smoothstep(.80, 1, f)); if (Look < 1.5 && k > 3.5) show = 0;
-                    float2 at = float2(way * lerp(.06 + .26 * g, .34 - .16 * h, sin(f * 2.6)), lerp(-.30, (Look < 1.5 ? .46 : Look > 2.5 ? .68 : .56) + .14 * g, f)) + on * far * (g * 1.7 - .85) * (1 - .4 * f);
+                    float size = (.17 + .17 * h) * (way > 0 ? 1 : .82) * smoothstep(-.1, .25, f) * (1 - .62 * smoothstep(.50, 1, f)), show = smoothstep(0, .16, f) * (1 - smoothstep(.80, 1, f));
+                    float2 at = float2(way * lerp(.06 + .26 * g, .34 - .16 * h, sin(f * 2.6)), lerp(-.30, .56 + .14 * g, f)) + on * far * (g * 1.7 - .85) * (1 - .4 * f);
                     float sl, cl; sincos(way * (.55 - 1.1 * f), sl, cl); float2 p = full - at, c = Curl(float2(p.x * cl - p.y * sl, p.x * sl + p.y * cl), size, way, (f - .5) * 1.6, 1); float e = c.x * size - (1 - show) * .20;
                     heat = lerp(heat, max(c.y * lerp(.72, 1.05, warm) * (1.10 - .55 * f), .42 * (1 - smoothstep(.10, .40, f))), smoothstep(0, .035, e) * smoothstep(.02, .25, f)); d = max(d, e);          // a young one has no dark rim: small dark rings would look like eyes
                 }
@@ -99,7 +98,7 @@ Shader "Game/Blaze"
                     float2 p = float2(x - way * (wide * (.30 + .55 * g) - .35 * big), s - at); p.x -= p.y * way * (.10 + .30 * (g - .5)); float2 c = Curl(p, size, way, (h - .5) * 1.2, .60); float e = c.x * size - (1 - show) * .45;
                     heat = lerp(heat, c.y * 1.04 * (1 - .40 * along), smoothstep(0, .05, e)); d = max(d, e);
                 }
-                float cover = smoothstep(0, .06, d) * power * (1 - .45 * smoothstep(.55, .95, y)), smoke = smoothstep(0, .45, wide * 1.35 * (.60 + .55 * roll) - abs(x)) * smoothstep(.28, .60, y) * (1 - smoothstep(.70, 1, y)) * (Look < 1.5 ? .5 : .7) * power * (1 - cover);
+                float cover = smoothstep(0, .06, d) * power * (1 - .45 * smoothstep(.55, .95, y)), smoke = smoothstep(0, .45, wide * 1.35 * (.60 + .55 * roll) - abs(x)) * smoothstep(.28, .60, y) * (1 - smoothstep(.70, 1, y)) * .7 * power * (1 - cover);
                 return float4(Tones(heat - .22 * y) * cover + lerp(float3(.030, .024, .026), float3(.120, .098, .094), roll) * smoke, cover + smoke);
             }
             // Burnt ground, lying flat: soot in patches and embers in it. ring 0: a print; 1: only a band round an open middle, so it never looks like a hole. heat: 1 fresh .. 0 cold. Nothing here has a slope or a shaded edge.
