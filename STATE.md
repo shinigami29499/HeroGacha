@@ -8,9 +8,9 @@ Written by the main session only (the coordinator). Last change: 29 December 202
 
 **The owner's answers, 03:10:** Evamor drawn again after the first picture, older (Eva about as old as the others, Mor the younger sister, clothing kept, weapons better); face cards good, Lielle's third becomes a traitor's smile; Celestia's clip accepted (`card-video/celestia-flow-2026-12-29.mp4`); Nashira settled, dark element; downloads allowed, "can download anything if needed for others as well" (free ones, licence read first and noted in ASSETS.md). Lin's stance: **B, after Ali** (owner: "i would pick ally"), in place of the coordinator's C. **Lasting rule for every body** (owner: "btw clse from the front and fro the back then stand straight don't till left or right. even in normel . don't ever till model left or right too much"): seen from the front or back a body stands straight; the motion lead sets limits and a check.
 
-**New, 03:32** (owner: "addd some animation for critical hit on mele as well tks / ground marker make outliner softer so it does not looked raw"): soft edges for every mark on the floor (VFX lead, 1.25.1 if ready by 05:15); own motion and effect for critical blows from close by (motion and VFX leads, the version after 1.25.1). The nine sound files are loading to `F:\` since 03:22, clicked by the owner.
+**New, 03:32** (owner: "addd some animation for critical hit on mele as well tks / ground marker make outliner softer so it does not looked raw"): soft edges for every mark on the floor (VFX lead, 1.25.1 if ready by 05:15); own motion and effect for critical blows from close by (motion and VFX leads, the version after 1.25.1).
 
-**Sound recordings:** corrected 03:40: this PC (SHINIGAMI) has no company block. Claude in Chrome was connected to Edge on another machine, the owner's company one, and only that one is blocked. Here sonniss.com asks every script to prove it is a person (Cloudflare), which we do not get round. The page is open in the owner's Chrome on this PC; they click the nine files of GDC 2024 (23.5 GB, licence read). They go to `D:\AnimeArt\HeroGacha\sound`.
+**Sound recordings:** the Sonniss GDC 2024 set, loaded by the owner, lies in `D:\AnimeArt\HeroGacha\sound\sonniss-gdc2024` (nine zips, 609 WAV; licence https://sonniss.com/gdc-bundle-license/: free for any project, not to be passed on as sound files, not for training AI; originals never into Git). Few punches and little fire by name. Interface lead: first set and a listening clip; nothing goes into a version before the owner has heard it.
 
 | Version | What is in it | Where it stands |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ Written by the main session only (the coordinator). Last change: 29 December 202
 | UI writer | texts of Lielle's rules, done | texts of Evamor's skills |
 | Release | 1.24 shipped | 1.25 in three parts, the .exe tried by hand |
 
-**Waits for the owner's eye:** in the morning everything the night has made; the old and new dome side by side. **Only the owner can do:** try a version on the phone; click the nine sound files in Chrome on this PC.
+**Waits for the owner's eye:** in the morning everything the night has made; the old and new dome side by side. **Only the owner can do:** try a version on the phone; listen to the sound clip when it is there.
 
 ## The big push (28 December, 23:15), older than "Now"
 
