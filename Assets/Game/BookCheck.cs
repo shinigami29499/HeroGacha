@@ -27,7 +27,7 @@ public static class BookCheck
         foreach (Job job in Enum.GetValues(typeof(Job)))
         {
             Hud.Turn(job); yield return null; int bad = 0; float least = 99; foreach (var f in Hud.Fits) { least = Mathf.Min(least, f.size); if (f.ok) continue; bad++; log.WriteLine($"page {job}, {f.name}: size {f.size:0}, needs {f.high:0} of {f.room:0}, unknown marks: {(f.wrong == "" ? "none" : f.wrong)} WRONG"); }
-            log.WriteLine($"page {job}: {Hud.Fits.Count} texts, smallest {least:0}, unfit {bad} {Say(bad == 0 && Hud.Fits.Count == (Kit.Of(job).Own == null ? 4 : 5))}"); if (job == Job.Healer) yield return shot("page-healer");
+            log.WriteLine($"page {job}: {Hud.Fits.Count} texts, smallest {least:0}, unfit {bad} {Say(bad == 0 && Hud.Fits.Count == (Kit.Of(job).Own == null ? 4 : 5))}"); if (job is Job.Healer or Job.Warrior) yield return shot(job == Job.Healer ? "page-healer" : "page-warrior");
         }
         var marks = WordCheck.Run(log);
 
@@ -89,22 +89,25 @@ public static class BookCheck
         var gaps = Hud.HelpGaps(); log.WriteLine($"help, without an entry: {(gaps.Count == 0 ? "nothing" : string.Join(" ", gaps))} {Say(gaps.Count == 0)}");
     }
 
-    /// <summary>The Story tab, with made-up stories as long as a story may be, since the file may still be empty: no tabs without a story; with one, the tab shows it, all of it fits, and "Skills" leads back. Begins anywhere, ends in the pause menu.</summary>
+    /// <summary>The Story tab: no tabs without a story; with the file, and with made-up stories as long as a story may be, the tab shows it, all of it fits, and "Skills" leads back. Begins anywhere, ends in the pause menu.</summary>
     static IEnumerator Tales(StringWriter log, Func<string, string> touch, Func<string, IEnumerator> shot)
     {
         static string Long(int letters) { string s = ""; while (s.Length < letters) s += "Only a check of the room a story has, in plain words. "; return s[..letters].Trim(); }
         var who = Hud.Heroes; Hud.Open("pause"); yield return null; Hud.TryStories(""); Hud.Turn(who[0]); yield return null; yield return null;
         log.WriteLine($"story: without one the hero page has no tabs {Say(!Hud.StoryState.tabs && Hud.Fits.Count > 0)}");
-        string all = ""; foreach (var job in who) all += $"# {Kit.Of(job).hero}\n> {Long(60)}\n## Past\n{Long(160)}\n## Path\n{Long(160)}\n## Secret\n{Long(160)}\n";
-        Hud.Open("pause"); yield return null; Hud.TryStories(all);
+        string all = ""; foreach (var job in who) all += $"# {Kit.Of(job).hero}\n## Past\n{Long(160)}\n## Path\n{Long(160)}\n## Heart\n{Long(160)}\n";
+        foreach (var (stories, what) in new[] { (all, "longest"), ((string)null, "story") })          // null: the file
+        {
+        Hud.Open("pause"); yield return null; Hud.TryStories(stories);
         foreach (var job in who)
         {
             Hud.Turn(job); yield return null; yield return null; var area = Hud.Area("herotabarea1"); string s = touch("herotab1"); yield return null; yield return null; for (int i = 0; i < 100 && Hud.Fading; i++) yield return null;
             var now = Hud.StoryState; bool large = Mathf.Min(area.width, area.height) >= 144 * Hud.Unit - .5f;
-            log.WriteLine($"story of {Kit.Of(job).hero}, {s}: shown {now.shown}, past the panel {Mathf.Max(0, now.over):0}, tab {area.width / Hud.Unit:0} x {area.height / Hud.Unit:0} {Say(now.shown && now.over <= 0 && large)}");
-            yield return shot("story-" + job); string t = touch("herotab0"); yield return null; yield return null; log.WriteLine($"story, {t}: the skills again, {Hud.Fits.Count} texts {Say(!Hud.StoryState.shown && Hud.Fits.Count > 0)}");
+            log.WriteLine($"{what} of {Kit.Of(job).hero}, {s}: shown {now.shown}, past the panel {Mathf.Max(0, now.over):0}, tab {area.width / Hud.Unit:0} x {area.height / Hud.Unit:0} {Say(now.shown && now.over <= 0 && large)}");
+            yield return shot(what + "-" + job); string t = touch("herotab0"); yield return null; yield return null; log.WriteLine($"story, {t}: the skills again, {Hud.Fits.Count} texts {Say(!Hud.StoryState.shown && Hud.Fits.Count > 0)}");
         }
-        Hud.Open("pause"); yield return null; Hud.TryStories(null);
+        }
+        Hud.Open("pause");
     }
 
     /// <summary>The page Settings: from the menu, on a screen with one rate and on one with three; every frame rate offered is pressed, followed and kept, the switches turn there, every place to touch is large enough and alone, and back to the menu. Begins and ends in the pause menu.</summary>
