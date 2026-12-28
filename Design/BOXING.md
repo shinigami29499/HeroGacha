@@ -38,6 +38,23 @@ Each can be checked on a picture or a key pose. "Hand at the chin" means: the fi
 | D2 | Slip, duck, pull back: small, by the knees, hands stay at the cheeks, eyes on the enemy | [20], [21] |
 | S1 | Getting up: one hand on the floor, the other rests on the lead knee; no guard until upright | owner, 28 December 2026 |
 
+## Kicks and the flying knee
+
+The owner, 28 December 2026: "Lin need better flying knee / Airborn need better motion / Lin attack 2 convert to 2 kick 1 punch chain instead of current / Change current kick to be more like karate round house kick for attack 1. Do some research on it". This replaces the third blow of Attack 1 and blows 2 and 3 of Attack 2 in the tables below. The pages were read in full; only the technique was taken, no picture and no recording. Rule K3 (chest at most 30 degrees back) still holds.
+
+| Move, pose | How it goes | Source |
+| --- | --- | --- |
+| Karate roundhouse, `linkick` (Attack 1, blow 3) | The knee comes up forward and to the side first; the standing foot turns, at the hit its heel points at the enemy; the hips roll over, the shin snaps out nearly level and comes back through the bent knee | [24], [25] |
+| Low kick with the back leg, `linlow` (Attack 2, blow 2) | Small step out, hips and shoulders turn together, standing leg a little bent, the shin comes down into the thigh; the arm on the kicking side swings back | [26], [27] |
+| Side thrust kick with the front leg, `linside` (Attack 2, blow 3) | Knee up, hips turned side on, the heel is thrust straight out and pulled back the same way | (judgement) |
+| Flying knee, `linknee` | Both knees bend, she pushes off, the hips go forward, the knee lands at the top of the jump, she comes down softly on bent legs | [28], [29] |
+
+Not said by any page, so our judgement: how high the heel is while the knee is up, the lean of the chest, what the other leg does in the jump, and how a thrown body moves. A spinning kick is out (owner, 26 December 2026).
+
+**In the air.** A thrown body: the hips lead, the back arches, head, arms and legs come late, back and shoulders land first and the legs drop after (`Hurled`, `Arched`, `Topples` in `Daze.cs`). A launched one is lifted by the chest, hangs, and lands on its feet with giving knees (`Lifted`, `Floats`, `Falls` in `Poses.cs`).
+
+**Block.** The owner, 28 December 2026: "Lin block posture is same with combat. She should raise hand to block the attack if it is triggered as default block". `Raised`: upright forearms close together before chin and face, fists no higher than the brow; `RaisedLow` against a low blow. Each has a jolt. Without a counter the arms stay up 0.18 s longer; that is only a look.
+
 ## What was looked at
 
 - **Game view:** `D:\AnimeArt\HeroGacha\work\lin-attacks\unity-41707df\pictures` (commit `41707df`: stand, run, Attack 1 and 2, flying knee, evade, block, heavy hit, throw) and `unity-ee10b0f` (commit `ee10b0f`: the dome breaking). `Poses.cs`, `PosesSkills.cs`, `Hero.cs`, `Fighter.cs` and `Setup.cs` did not change since `41707df`.
@@ -135,6 +152,12 @@ From her stance the rear hand lands on the enemy's left side; the liver is on th
 21. https://www.artofmanliness.com/health-fitness/fitness/boxing-basics-part-iii-defense/
 22. https://breakingmuscle.com/brazilian-jiu-jitsu-how-why-to-do-a-technical-stand-up/
 23. https://www.grapplearts.com/tag/technical-standup
+24. https://en.wikipedia.org/wiki/Mawashi_geri
+25. https://www.flashmavi.com/learn/mawashi-geri-karate
+26. https://glorykickboxing.com/news/the-art-of-low-kicks
+27. https://rajadamnern.com/blog/low-kick-boxing-techniques/
+28. https://www.muay-thai-guy.com/blog/flying-knee
+29. https://evolve-university.com/blog/how-to-land-a-flying-knee-in-muay-thai/
 
 ## For the fight team
 
