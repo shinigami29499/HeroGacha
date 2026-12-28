@@ -1,15 +1,17 @@
-"""The twins Eva (black) and Mor (white) as plain grey models, to judge build and size before anything is painted. The model is the owner's chibi sheet, with closed clothes: Design/cards/TWINS.md.
+"""The sisters Eva (black, the big one) and Mor (white, the little one) as plain grey models, to judge build, size and clothes before anything is painted. After the second sheet, with the owner's dresses as drawn: Design/cards/TWINS.md, Teams/confirmed/twins.md.
 blender -b --factory-startup -P Tools/make_twins.py -- <folder of a hero with painted eyes> <out folder> <folder for pictures> [lin.blend: Lin as she stands in the fight]
-One base body for both (face, trunk, dress, arms, legs, ruffled band); hair and weapons are their own. All sizes are read from the sheet: KX metres for a point of the picture, then SIZE for the height in the fight."""
+Everything is built in Mor's sizes, read from the sheet. Eva gets the same body through tall(), with longer legs, and the same head a little larger through head(). SIZE makes metres of it.
+Always: solid cloth, opaque tights, a skirt that is closed underneath (closed() checks it), plain poses, level or high views. Their weapons are light and smoke and come from the VFX lead."""
 import math, os, sys
 import bpy, bmesh
 import numpy as np
 from mathutils import Matrix, Vector
 args = sys.argv[sys.argv.index("--") + 1:]; faces_from, out, review = (os.path.abspath(a) for a in args[:3]); beside = args[3] if len(args) > 3 else None
-SIZE = .85                                             # 1.02 m with the band: up to Lin's chest
+TALL = dict(Eva=1.18, Mor=1.02)                         # metres, with the band
+TOP, CHIN = 1.1995, .708; SIZE = TALL["Mor"] / TOP     # top of the band and chin in Mor's sizes
 TAU, PI = math.tau, math.pi
 sin, cos = math.sin, math.cos
-GREY = dict(skin=.90, white=.95, eva=.40, eva2=.33, mor=.80, mor2=.72, black=.42, black2=.36, pale=.88, pale2=.80, dark=.30, tights_eva=.36, tights_mor=.93, water=.60, light=.98, smoke=.34, edge=.24, ember=.70)
+GREY = dict(skin=.90, white=.95, eva=.40, eva2=.33, mor=.80, mor2=.72, black=.34, black2=.29, pale=.88, pale2=.80, dark=.22, tights_eva=.27, tights_mor=.93, edge=.24)
 
 def smooth(xs, ys):
     """A soft way through the points, without overshoot."""
@@ -63,16 +65,27 @@ def skull(az, el, off=0):
     a, e = math.radians(az), math.radians(el); y = -cos(a) * cos(e); return MID + Vector((sin(a) * cos(e) * (WIDE + off), y * ((FRONT if y < 0 else BACK) + off), sin(e) * (HIGH + off)))
 def face_place(p):
     x, y, z = p.x * 1.45, p.y * 1.38 - .024, .711 + (p.z - 1.431) * 1.43
-    e = max(0, 1 - ((abs(x) - .066) / .075) ** 2) * max(0, 1 - ((z - .846) / .085) ** 2); z += (z - .846) * .42 * e; x += math.copysign((abs(x) - .066) * .16 * e, x)      # larger eyes
+    e = max(0, 1 - ((abs(x) - .066) / .075) ** 2) * max(0, 1 - ((z - .846) / .085) ** 2); z += (z - .846) * .55 * e; x += math.copysign((abs(x) - .066) * .24 * e, x)      # larger eyes
     x *= 1 + .07 * math.exp(-((z - .765) / .040) ** 2)                                                          # full cheeks, small chin
     return Vector((x, y, z))
 
-# ---------------------------------------------------------------- dress: one closed shape from the neck to the knee
-TRUNK = [(.225, .250, .226), (.25, .244, .220), (.32, .224, .200), (.40, .190, .166), (.46, .150, .130), (.500, .116, .096), (.525, .104, .085), (.57, .105, .083), (.62, .108, .080), (.655, .100, .071), (.680, .078, .060), (.700, .056, .050), (.722, .050, .046)]
-RX, RY = smooth([r[0] for r in TRUNK], [r[1] for r in TRUNK]), smooth([r[0] for r in TRUNK], [r[2] for r in TRUNK]); WAIST, HEM = .525, .225
+# ---------------------------------------------------------------- Eva is no larger copy of Mor: longer legs, a head smaller for her height
+LEGS = smooth([-.2, 0, .06, .242, .475, .598, CHIN, 1.0], [-.216, 0, .066, .320, .630, .755, .838, 1.15])
+def tall(p): return Vector((p[0] * 1.06, p[1] * 1.06, LEGS(p[2])))
+HEAD = (TALL["Eva"] / SIZE - .838) / (TOP - CHIN)
+def head(p): return Vector((p[0] * HEAD, p[1] * HEAD, .838 + (p[2] - CHIN) * HEAD))
+def grown(part, who, how):
+    if who == "Eva": part.V = [how(v) for v in part.V]
+    return part
+
+# ---------------------------------------------------------------- dress: from the ruffled edge over the chest to the hem, gathered under the bow; bare shoulders above it
+TRUNK = [(.255, .240, .216), (.30, .222, .199), (.36, .190, .168), (.42, .150, .131), (.455, .122, .104), (.480, .107, .089), (.505, .107, .087), (.55, .109, .086), (.600, .106, .080)]
+RX, RY = smooth([r[0] for r in TRUNK], [r[1] for r in TRUNK]), smooth([r[0] for r in TRUNK], [r[2] for r in TRUNK]); WAIST, HEM, EDGE = .478, .255, .595
+BARE = [(.54, .100, .077), (.60, .099, .073), (.635, .094, .064), (.660, .078, .053), (.680, .058, .046), (.700, .043, .041), (.735, .038, .038)]
+SX, SY = smooth([r[0] for r in BARE], [r[1] for r in BARE]), smooth([r[0] for r in BARE], [r[2] for r in BARE])
 def dress(a, z, off=0):
     """a = 0 is the front, positive to her left."""
-    t = max(0, min(1, (WAIST - .02 - z) / (WAIST - .02 - HEM))); k = off + .016 * t * cos(15 * a) + .004 * t * cos(7 * a + 1); return Vector((sin(a) * (RX(z) + k), .012 - cos(a) * (RY(z) + k), z))
+    t = max(0, min(1, (WAIST - z) / (WAIST - HEM))); k = off + .014 * t * cos(13 * a) + .004 * t * cos(7 * a + 1) + .0025 * (z < WAIST) * cos(26 * a) * max(0, 1 - 3 * t); return Vector((sin(a) * (RX(z) + k), .012 - cos(a) * (RY(z) + k), z))
 def normal(p, z0=0): return Vector((p.x, p.y - .012, 0)).normalized()
 
 def bow(s, c, n, wide, colour, tails=.09, up=Vector((0, 0, 1)), knot=None):
@@ -87,50 +100,62 @@ def bow(s, c, n, wide, colour, tails=.09, up=Vector((0, 0, 1)), knot=None):
         if tails: s.sheet([[c + side * (k * (wide * .10 + t * tails * .42) + q * wide * (.10 + .17 * t)) - u * (tails * t * (1 - .13 * (1 - abs(q) if t == 1 else 0))) + n * (.004 + .016 * sin(t * 5)) for q in (-1, 0, 1)] for t in np.linspace(0, 1, 6)], .006, colour)
     s.ball(c + n * wide * .10, (wide * .17, wide * .17, wide * .20), knot or colour, Matrix((side, n, u)).transposed(), 10, 7)
 
-def arm_line(s, elbow, wrist): return way([Vector((s * .080, .012, .648)), Vector((s * .118, .012, .634)), Vector(elbow), Vector(wrist)], 14)
+def arm_line(s, elbow, wrist): return way([Vector((s * .070, .012, .640)), Vector((s * .112, .012, .630)), Vector(elbow), Vector(wrist)], 14)
 def hand(b, wrist, along, palm, curl, s):
-    """A small hand; along: way of the fingers, palm: way the palm looks, curl: 0 open to 1 closed."""
+    """A small hand; along: way of the fingers, palm: way the palm looks, curl: 0 open to 1 closed; two numbers: the first finger, then the rest."""
+    first, curl = curl if isinstance(curl, tuple) else (curl, curl)
     x = Vector(along).normalized(); n = Vector(palm); n = (n - x * n.dot(x)).normalized(); w = x.cross(n) * s; o = Vector(wrist); m = Matrix((x, w, n)).transposed()
     b.ball(o + x * .024, (.034, .027, .0165), "skin", m)
     for i in range(4):
         q = o + x * .046 + w * (.0195 - .013 * i); d = x; pts = [q - x * .012, q]; step_ = (.0165, .013, .010)
-        for k in range(3): g = curl * (1.45, 1.55, 1.0)[k] + .10; d = (d * cos(g) + n * sin(g)).normalized(); q = q + d * step_[k] * (.86 if i in (0, 3) else 1); pts.append(q)
+        for k in range(3): g = (first if i == 0 else curl) * (1.45, 1.55, 1.0)[k] + .10; d = (d * cos(g) + n * sin(g)).normalized(); q = q + d * step_[k] * (.86 if i in (0, 3) else 1); pts.append(q)
         b.tube(way(pts, 9), lambda u: .0082 * (1 - .25 * u) * (1 if u < .95 else .7), "skin", 8)
     t = [o + x * .010 + w * .020, o + x * .026 + w * (.036 - .006 * curl) + n * .006, o + x * (.044 - .008 * curl) + w * (.040 - .018 * curl) + n * (.010 + .022 * curl)]; b.tube(way(t, 7), lambda u: .0092 * (1 - .22 * u), "skin", 8)
 
 def body(who, pose):
-    """The same for both but for the grey of the cloth."""
-    b = Part(); cloth, dark_ = ("black", "black2") if who == "Eva" else ("pale", "pale2"); trim = "dark"; tights = "tights_eva" if who == "Eva" else "tights_mor"; ring = np.linspace(0, TAU, 90, False)
-    b.tube([(0, .030, .66), (0, .026, .70), (0, .020, .745)], .040, "skin", 14)
-    b.loft([[dress(a, z) for a in ring] for z in np.linspace(.722, .225, 40)], cloth)
-    # hem: a pleated ruffle with its cord, a solid petticoat under it
-    b.sheet([[dress(a, .262 - .066 * v, .006 + .024 * v + .011 * v * cos(30 * a)) for a in np.linspace(0, TAU, 240, False)] for v in np.linspace(0, 1, 5)], .008, dark_, True)
-    b.tube([dress(a, .259, .009) for a in np.linspace(0, TAU, 100, False)], .0065, cloth, 6, closed=True)
-    b.loft([[Vector((dress(a, .24).x * .93, .012 + (dress(a, .24).y - .012) * .93, z)) + normal(dress(a, .24)) * (.006 * cos(36 * a) + .010 * v) for a in np.linspace(0, TAU, 240, False)] for v, z in ((0, .24), (.5, .205), (1, .176))], "pale2" if who == "Mor" else "black")
-    b.tube([dress(a, WAIST, .004) for a in ring], .012, dark_, 8, .45, True, normal)
-    for s in (1, -1):                                  # collar in two round halves
-        b.sheet([[dress(s * (.06 + 3.02 * u), .718 - .056 * v * (.30 + .70 * min(1, 1 - (1 - min(1, u / .16)) ** 2) ** .5), .007 + .010 * v) for u in np.linspace(0, 1, 40) ** 1.5] for v in np.linspace(0, 1, 5)], .006, "white" if who == "Mor" else "black2")
-    bow(b, dress(0, .650, .014), (0, -1, .25), .048, trim, .062)
-    for z in (.592, .562): b.ball(dress(0, z, .003), (.0075, .005, .0075), trim, None, 10, 6)
-    for s in (1, -1): p = dress(s * 1.32, .335, .016); bow(b, p, normal(p) + Vector((0, 0, .18)), .050, trim, .070)
-    # legs and shoes
-    for s in (1, -1):
-        leg = [(.34, .058, .012, .050), (.25, .058, .012, .047), (.20, .058, .010, .044), (.13, .058, .016, .042), (.075, .058, .018, .036), (.030, .058, .014, .034)]
-        b.loft([[Vector((s * x + r * cos(a), y + r * 1.04 * sin(a), z)) for a in np.linspace(0, TAU, 18, False)] for z, x, y, r in leg], tights)
-        def shoe(a, v): c, q = cos(a), sin(a); long_ = .078 if q < 0 else .050; return Vector((s * .060 + c * .041 * v, .012 + math.copysign(abs(q) ** .85, q) * long_ * v, 0))
-        A = np.linspace(0, TAU, 28, False); toe = lambda a: max(0, -sin(a))
-        b.loft([[shoe(a, w) + Vector((0, 0, z)) for a in A] for z, w in ((0, .97), (.010, 1.02), (.012, 1.02))], "edge" if who == "Eva" else "pale2")
-        b.loft([[shoe(a, w) + Vector((0, -.004 * k, z - .018 * k * toe(a) * (z > .02))) for a in A] for z, w, k in ((.010, .97, 0), (.024, 1.0, 0), (.036, .95, .3), (.046, .84, .7), (.051, .70, .9))], "black2" if who == "Eva" else "white")
-        b.tube(way([(s * .060 + .043 * k, .012 - .010 * (1 - k * k), .030 + .036 * (1 - k * k) ** .6) for k in np.linspace(-1, 1, 11)], 13), .0075, "edge" if who == "Eva" else "pale2", 8, .6, out_=lambda p, s=s: p - Vector((s * .060, .012, .02)))
-    # arms, puffed sleeves over the shoulders, a ruffle at their end
+    """The same for both but for the grey of the cloth and what the sheet draws for one of them only."""
+    b = Part(); eva = who == "Eva"; cloth, dark_ = ("black", "black2") if eva else ("pale", "pale2"); trim = "dark"; tights = "tights_eva" if eva else "tights_mor"; ring = np.linspace(0, TAU, 78, False)
+    b.loft([[Vector((sin(a) * SX(z), .012 - cos(a) * SY(z), z)) for a in np.linspace(0, TAU, 28, False)] for z in np.linspace(.54, .735, 14)], "skin")
+    b.loft([[dress(a, z) for a in ring] for z in np.linspace(EDGE, HEM, 30)], cloth)                               # closed at both ends
+    # hem: a pleated ruffle with its cord
+    b.sheet([[dress(a, .284 - .044 * v, .005 + .024 * v + .010 * v * cos(28 * a)) for a in np.linspace(0, TAU, 224, False)] for v in np.linspace(0, 1, 5)], .008, dark_, True)
+    b.tube([dress(a, .283, .008) for a in np.linspace(0, TAU, 90, False)], .0055, cloth, 6, closed=True)
+    # the petticoat: a solid cushion of pleats that closes the skirt from below; the legs come out of it
+    def under(a, z, k): q = dress(a, HEM + .01); return Vector((q.x * k, .012 + (q.y - .012) * k, z))
+    b.loft([[under(a, z, k * (1 + .018 * cos(30 * a))) for a in np.linspace(0, TAU, 150, False)] for z, k in ((.300, .86), (.272, .93), (.250, .95), (.246, .90), (.252, .70), (.258, .45), (.260, .15))], dark_)
+    # upper edge: a small ruffle that stands up, its cord, the cord under the chest
+    b.sheet([[dress(a, EDGE - .012 + .034 * v, .002 + .010 * v + .0045 * v * cos(32 * a)) for a in np.linspace(0, TAU, 224, False)] for v in np.linspace(0, 1, 4)], .006, dark_, True)
+    b.tube([dress(a, EDGE - .008, .003) for a in ring], .005, cloth, 6, closed=True); b.tube([dress(a, WAIST, .001) for a in ring], .0065, dark_, 8, .6, True, normal)
+    for s in (1, -1):                                  # thin straps over the shoulders, Eva has two on each side
+        for x in ((.036, .058) if eva else (.052,)):
+            top = next(z for z in np.linspace(.735, .60, 200) if SX(z) > x); zs = EDGE + (top - EDGE) * np.sin(np.linspace(0, PI / 2, 9)); y = lambda z: SY(z) * max(0, 1 - (x / SX(z)) ** 2) ** .5
+            pts = [Vector((s * x, .012 - y(z), z)) for z in zs] + [Vector((s * x, .012 + y(z), z)) for z in zs[-2::-1]]; mid = Vector((s * x * .6, .012, .60)); b.tube([p + (p - mid).normalized() * .003 for p in pts], .0062, dark_, 8, .45, out_=lambda p, m=mid: p - m)
+    bow(b, dress(0, .572, .012), (0, -1, .12), .044, trim, .078)
+    for s in (1, -1): p = dress(s * 1.30, .352, .014); bow(b, p, normal(p) + Vector((0, 0, .30)), .046, trim, .066)
+    # legs in opaque tights, plain flat shoes
     for s, k in ((1, "L"), (-1, "R")):
-        elbow, wrist, along, palm, curl = pose[k]; line = arm_line(s, elbow, wrist); b.tube(line[4:], lambda u: .031 - .008 * u, "skin", 14)
-        hand(b, wrist, along, palm, curl, s); d = (line[6] - line[2]).normalized(); c = line[4]; side = d.cross(Vector((0, 1, 0))).normalized(); up = side.cross(d)
-        g_ = np.linspace(0, TAU, 60, False); q = lambda a: side * cos(a) + up * sin(a)
-        b.loft([[c + d * x + q(a) * r * (1 + .045 * cos(12 * a) * (r > .04)) for a in g_] for x, r in ((-.052, .030), (-.040, .050), (-.018, .062), (.008, .064), (.028, .055), (.038, .040))], cloth)
-        b.sheet([[c + d * (.036 + .026 * v) + q(a) * (.037 + .017 * v + .006 * v * cos(14 * a)) for a in g_] for v in np.linspace(0, 1, 4)], .006, dark_, True)
-        b.tube([c + d * .037 + q(a) * .040 for a in g_[::2]], .0055, trim if who == "Mor" else "edge", 6, closed=True)
-    # the ruffled band over the head, from ear to ear
+        dx, dy, turn = pose.get("feet", {}).get(k, (0, 0, 0)); go = lambda z: max(0, 1 - z / .30); c_, s_ = cos(turn), sin(turn)
+        def foot(p): x, y = p[0] - s * .060, p[1] - .012; return Vector((s * .060 + x * c_ - y * s_ + dx, .012 + x * s_ + y * c_ + dy, p[2]))
+        leg = [(.300, .056, .012, .054), (.25, .057, .012, .052), (.20, .058, .010, .048), (.155, .058, .011, .0455), (.115, .058, .016, .0445), (.075, .058, .018, .038), (.045, .058, .015, .034), (.025, .058, .013, .033)]
+        b.loft([[Vector((s * x + r * cos(a) + dx * go(z), y + r * 1.04 * sin(a) + dy * go(z), z)) for a in np.linspace(0, TAU, 18, False)] for z, x, y, r in leg], tights)
+        def shoe(a, v): c, q = cos(a), sin(a); long_ = .076 if q < 0 else .046; return Vector((s * .060 + c * .040 * v, .012 + math.copysign(abs(q) ** .85, q) * long_ * v, 0))
+        A = np.linspace(0, TAU, 28, False); toe = lambda a: max(0, -sin(a))
+        b.loft([[foot(shoe(a, w) + Vector((0, 0, z))) for a in A] for z, w in ((0, .97), (.008, 1.01), (.010, 1.01))], "edge" if eva else "pale2")
+        b.loft([[foot(shoe(a, w) + Vector((0, -.004 * k, z - .018 * k * toe(a) * (z > .02)))) for a in A] for z, w, k in ((.008, .97, 0), (.022, 1.0, 0), (.034, .95, .3), (.044, .86, .7), (.050, .76, .9))], "black2" if eva else "white")
+        b.tube([foot(q) for q in way([(s * .060 + .041 * k, .012 - .010 * (1 - k * k), .030 + .033 * (1 - k * k) ** .6) for k in np.linspace(-1, 1, 11)], 13)], .0060, "edge" if eva else "pale2", 8, .6, out_=lambda p, m=foot((s * .060, .012, .02)): p - m)
+    # bare arms, a puffed band with two ruffles on the upper arm
+    for s, k in ((1, "L"), (-1, "R")):
+        elbow, wrist, along, palm, curl = pose[k]; line = arm_line(s, elbow, wrist); b.tube(line, lambda u: .0335 - .0105 * u, "skin", 14)
+        hand(b, wrist, along, palm, curl, s); d = (line[5] - line[3]).normalized(); c = line[4]; side = d.cross(Vector((0, 1, 0))).normalized(); up = side.cross(d)
+        g_ = np.linspace(0, TAU, 56, False); q = lambda a: side * cos(a) + up * sin(a); puff = .006 if eva else 0      # Eva's are fuller
+        b.loft([[c + d * x + q(a) * (r + puff * (r > .037)) * (1 + .035 * cos(14 * a) * (r > .037)) for a in g_] for x, r in ((-.024, .031), (-.020, .039), (-.008, .043), (.008, .043), (.020, .038), (.024, .030))], cloth)
+        for f in (1, -1): b.sheet([[c + d * f * (.020 + .020 * v) + q(a) * (.036 + .013 * v + .0045 * v * cos(14 * a)) for a in g_] for v in np.linspace(0, 1, 4)], .005, dark_, True)
+        if not eva: b.tube([c + q(a) * .0445 for a in g_[::2]], .0075, trim, 8, .45, True, lambda p: p - c)          # Mor's black ribbon
+    return b
+
+def band():
+    """The ruffled band over the head, from ear to ear."""
+    b = Part()
     def arc(phi, r, y): t = math.radians(phi); return MID + Vector((sin(t) * (WIDE + r), y - .018 + .036 * (abs(phi) / 78) ** 2, cos(t) * (HIGH + r)))
     P = np.linspace(-80, 80, 180)
     for f, long_, n in ((-1, .046, 26), (1, .034, 24)):
@@ -148,9 +173,9 @@ def cap(h, line, colour):
 def curtain(who):
     """The falling hair as a wall round the back: half width and depth at a height."""
     if who == "Eva": Z, X, Y = (.52, .62, .70, .80, .935), (.150, .172, .176, .192, .202), (.165, .172, .176, .196, .205)
-    else: Z, X, Y = (.28, .40, .52, .66, .80, .935), (.285, .300, .276, .232, .206, .202), (.235, .240, .232, .218, .210, .205)
-    fx, fy = smooth(Z, X), smooth(Z, Y)
-    def f(az, z, off=0): a = math.radians(az); return Vector((sin(a) * (fx(z) + off), MID.y - cos(a) * (fy(z) + off), z))
+    else: Z, X, Y = (.28, .40, .52, .66, .80, .935), (.350, .372, .330, .256, .210, .202), (.262, .280, .262, .226, .210, .205)
+    fx, fy = smooth(Z, X), smooth(Z, Y); back = lambda z: .050 * min(1, max(0, (.76 - z) / .14))                 # behind the arms
+    def f(az, z, off=0): a = math.radians(az); return Vector((sin(a) * (fx(z) + off), MID.y + back(z) - cos(a) * (fy(z) + off), z))
     return f
 def fringe(h, rows, colour):
     for (az0, el0), (az1, z1), wide, lift in rows:
@@ -180,37 +205,9 @@ def hair(who):
         fringe(h, (((14, 66), (-54, .872), .042, .012), ((20, 66), (54, .872), .042, .014), ((10, 70), (-36, .884), .042, .017), ((18, 68), (37, .882), .036, .018), ((8, 72), (-16, .876), .038, .021), ((14, 72), (18, .892), .030, .022), ((11, 74), (1, .880), .028, .026)), main)
         for s in (1, -1):
             lock(h, [skull(s * 50, 60, -.012), skull(s * 57, 40, .002), skull(s * 66, 12, .012), (s * .178, -.050, .84), (s * .166, -.068, .74), (s * .152, -.084, .645), (s * .176, -.092, .55)], .030, main)
-            lock(h, [skull(s * 66, 56, -.012), skull(s * 74, 36, .002), skull(s * 80, 6, .010), (s * .196, .004, .80), (s * .218, .016, .68), (s * .272, .026, .57), (s * .276, .034, .47), (s * .318, .030, .375)], .044, main, .36, 22)
+            lock(h, [skull(s * 66, 56, -.012), skull(s * 74, 36, .002), skull(s * 80, 6, .010), (s * .198, .012, .80), (s * .226, .062, .68), (s * .305, .082, .57), (s * .345, .088, .47), (s * .412, .080, .385)], .044, main, .36, 22)
             bow(h, (s * .216, .010, .945), (s * .80, -.58, .10), .068, "dark", .115)
     return h
-
-# ---------------------------------------------------------------- the three weapons, each a part of its own with its grip at the origin
-def bow_weapon():
-    """Clear water light: a slim curve, x is the way the arrow flies, z is up."""
-    w = Part(); half = [(0, 0), (.004, .07), (-.004, .15), (-.045, .245), (-.100, .325), (-.118, .375), (-.104, .410), (-.112, .432)]; pts = [Vector((x, 0, -z)) for x, z in reversed(half)] + [Vector((x, 0, z)) for x, z in half[1:]]
-    w.tube(way(pts, 44), lambda u: .0085 + .0085 * sin(PI * u) ** 1.4 + .004 * (abs(u - .5) < .07), "water", 10); w.tube([(-.113, 0, -.385), (-.113, 0, .385)], .0034, "light", 6)
-    for s in (1, -1): w.ball((-.108, 0, s * .428), (.014, .013, .017), "light"); w.tube([Vector((-.104 + .017 * cos(a), .017 * sin(a), s * .345)) for a in np.linspace(0, TAU, 14, False)], .0055, "light", 6, closed=True)
-    return w
-def arrow():
-    """An arrow of light; flies along x, the middle of the shaft is the origin."""
-    a = Part(); a.tube([(-.20, 0, 0), (.20, 0, 0)], .0070, "light", 8)
-    a.loft([[Vector((x, r * cos(g), r * sin(g) * .45)) for g in np.linspace(0, TAU, 8, False)] for x, r in ((.185, .008), (.180, .040), (.215, .030), (.285, .002))], "light")
-    for g in (0, TAU / 3, 2 * TAU / 3): d = Vector((0, cos(g), sin(g))); a.sheet([[Vector((x, 0, 0)) + d * r for r in np.linspace(.004, .036 * k, 3)] for x, k in ((-.115, .15), (-.150, 1), (-.205, 1.1), (-.222, .9))], .004, "water")
-    return a
-def sword():
-    """Short, for her size; the blade points along x."""
-    s = Part(); s.tube([(-.055, 0, 0), (.050, 0, 0)], .0115, "smoke", 10); s.ball((-.066, 0, 0), (.017, .017, .017), "edge"); s.loft([[Vector((.056 + x, y * k, z * k * .5)) for y, z in ((.070, 0), (.02, .030), (-.02, .030), (-.070, 0), (-.02, -.030), (.02, -.030))] for x, k in ((-.012, .85), (0, 1), (.012, .85))], "edge")
-    s.loft([[Vector((x, y * r, z * .009 * (1 if x < .33 else .5))) for y, z in ((1, 0), (.28, 1), (-.28, 1), (-1, 0), (-.28, -1), (.28, -1))] for x, r in ((.062, .030), (.12, .034), (.27, .032), (.32, .026), (.385, .002))], "smoke")
-    s.loft([[Vector((x, y * r, z * .0125)) for y, z in ((1, 0), (0, 1), (-1, 0), (0, -1))] for x, r in ((.075, .006), (.20, .007), (.33, .002))], "ember"); return s
-def shield():
-    """A round disc, domed; x is the way it looks, the grip lies behind it."""
-    d = Part(); g = np.linspace(0, TAU, 48, False); R = .215
-    d.loft([[Vector((x, r * cos(a), r * sin(a))) for a in g] for x, r in ((.026, R * .985), (.040, R), (.056, R * .93), (.078, R * .70), (.092, R * .40), (.096, R * .08))], "smoke"); d.loft([[Vector((x, r * cos(a), r * sin(a))) for a in g] for x, r in ((.030, R * .96), (.036, R * .80), (.050, R * .1))], "edge")
-    d.tube([Vector((.040, R * cos(a), R * sin(a))) for a in g], .013, "edge", 8, closed=True)
-    for a0, k, long_ in ((.4, .80, 1.3), (2.3, .74, 1.0), (3.9, .82, 1.4), (5.4, .60, .8), (1.5, .48, .9)): d.tube([Vector((.060 + .034 * (1 - (k + .02 * sin(9 * t)) ** 2) * 1.25, R * k * cos(a0 + long_ * t), R * k * sin(a0 + long_ * t))) for t in np.linspace(0, 1, 12)], lambda u: .0062 * sin(PI * min(1, u + .02)) + .0006, "ember", 6)
-    d.tube([(.034, -.05, 0), (0, -.035, 0), (0, .035, 0), (.034, .05, 0)], .009, "edge", 8); return d
-def held(part, grip, x, z):
-    x = Vector(x).normalized(); z = Vector(z); z = (z - x * z.dot(x)).normalized(); m = Matrix((x, z.cross(x), z)).transposed(); part.V = [Vector(grip) + m @ v for v in part.V]; return part
 
 # ---------------------------------------------------------------- drawing: soft shade, one thin line around
 sc = bpy.context.scene
@@ -242,30 +239,38 @@ bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
 MATS = {n: paint(n, g) for n, g in GREY.items()}; INKS = {n: paint(n + " line", g, ink=True) for n, g in GREY.items()}
 bpy.ops.import_scene.fbx(filepath=os.path.join(faces_from, "Hero.fbx")); source = bpy.data.objects["Face"]; pics = dict(l.split("=") for l in open(os.path.join(faces_from, "materials.txt"), encoding="utf-8").read().split("\n") if "=" in l)
 def face(name):
+    grown_face = head if name.startswith("Eva") else lambda p: p
     me = source.data.copy(); o = bpy.data.objects.new(name, me); mw = source.matrix_world.copy()
     if me.shape_keys: o.shape_key_clear()
-    for v in me.vertices: v.co = face_place(mw @ v.co) * SIZE
+    for v in me.vertices: v.co = grown_face(face_place(mw @ v.co)) * SIZE
     drop = [i for i, m in enumerate(me.materials) if "Highlight" in m.name]; skin = [i for i, m in enumerate(me.materials) if "_Face_00_SKIN" in m.name]; sc.collection.objects.link(o)
     for i, m in enumerate(me.materials): me.materials[i] = paint(name + m.name, .9, os.path.join(faces_from, next(v for k, v in pics.items() if m.name.startswith(k))), dim=(.34 if name.startswith("Eva") else .62) if "Iris" in m.name else 1)
     bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in drop], context="FACES"); bm.to_mesh(me); bm.free(); me.update()
     e = lined(me, name, .0016, [INKS["skin"]] * len(me.materials)); bm = bmesh.new(); bm.from_mesh(e.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index not in skin], context="FACES"); bm.to_mesh(e.data); bm.free(); return [o, e]
 
-SHEET = {k: (Vector((s * .235, .006, .600)), Vector((s * .335, .000, .570)), (s, 0, -.28), (0, -.25, -1), .04) for s, k in ((1, "L"), (-1, "R"))}
-GUARD = {"Eva": {"L": (Vector((.205, -.040, .555)), Vector((.225, -.150, .510)), (.05, -1, -.05), (-1, 0, 0), 1), "R": (Vector((-.200, .000, .555)), Vector((-.262, -.070, .490)), (-.45, -.75, -.45), (.55, -.10, -.80), 1)},
-         "Mor": {"L": (Vector((.215, -.050, .600)), Vector((.305, -.150, .600)), (.70, -.70, .05), (-.70, -.70, 0), 1), "R": (Vector((-.190, -.010, .545)), Vector((-.205, -.105, .555)), (.20, -.95, .10), (.95, .25, 0), 1)}}
-def grip(q, s): e, w, along, palm, _ = q; return Vector(w) + Vector(along).normalized() * .046 + Vector(palm).normalized() * .022
+SHEET = {k: (Vector((s * .255, .006, .600)), Vector((s * .385, .000, .556)), (s, 0, -.22), (0, -.25, -1), .04) for s, k in ((1, "L"), (-1, "R"))}
+# as on the card: Eva in front, one arm out for her sister; Mor quiet, a finger at her smile
+CARD = {"Eva": {"L": (Vector((.235, -.050, .632)), Vector((.340, -.130, .640)), (.80, -.42, .55), (.42, -.90, .10), .10), "R": (Vector((-.190, .010, .530)), Vector((-.240, -.050, .425)), (-.30, -.30, -1), (.90, -.30, -.2), .75), "feet": {"L": (.045, -.020, .25), "R": (-.045, .030, -.30)}},
+        "Mor": {"L": (Vector((.172, .020, .520)), Vector((.196, -.020, .405)), (.10, -.12, -1), (-1, 0, 0), .20), "R": (Vector((-.178, -.055, .525)), Vector((-.090, -.178, .640)), (.35, -.10, .95), (.35, .93, 0), (.12, 1))}}
+def closed(part, who, pose):
+    """From below nothing but petticoat, tights and shoes may be met, and all of it no higher than the petticoat."""
+    from mathutils.bvhtree import BVHTree
+    tree = BVHTree.FromPolygons(part.V, part.F); lift = tall if who == "Eva" else Vector; high = lift((0, 0, .262)).z; seen, bad = 0, 0
+    for a in np.linspace(0, TAU, 72, False):
+        for k in np.linspace(.02, .99, 30):
+            q = dress(a, HEM); p = lift((q.x * k, .012 + (q.y - .012) * k, -.05)); hit, n, i, d = tree.ray_cast(p, Vector((0, 0, 1))); seen += 1; bad += hit is None or hit.z > high + .001
+    print(f"TWIN {who} {pose}: skirt from below, {seen} looks, open {bad}")
 got = {}
 for who in ("Eva", "Mor"):
-    hair_ = hair(who); got[who, "sheet"] = made(body(who, SHEET), f"{who} body sheet") + made(hair_, f"{who} hair sheet") + face(f"{who} face sheet")
-    g = GUARD[who]; got[who, "guard"] = made(body(who, g), f"{who} body") + made(hair_, f"{who} hair") + face(f"{who} face")
-    if who == "Eva": got[who, "arms"] = made(held(sword(), grip(g["R"], -1), (-.22, -.62, .75), (1, 0, 0)), "Eva sword") + made(held(shield(), grip(g["L"], 1), (.34, -1, .10), (0, 0, 1)), "Eva shield")
-    else: got[who, "arms"] = made(held(bow_weapon(), grip(g["L"], 1), (1, -.40, 0), (.10, 0, 1)), "Mor bow") + made(held(arrow(), grip(g["R"], -1), (-.10, -.25, 1), (1, 0, 0)), "Mor arrow")
+    top_ = grown(hair(who), who, head); band_ = grown(band(), who, head)
+    for pose, q in (("sheet", SHEET), ("card", CARD[who])):
+        b_ = grown(body(who, q), who, tall); closed(b_, who, pose); got[who, pose] = made(b_, f"{who} body {pose}") + made(band_, f"{who} band {pose}") + made(top_, f"{who} hair {pose}") + face(f"{who} face {pose}")
 for o in list(bpy.data.objects):
     if o not in [q for l in got.values() for q in l]: bpy.data.objects.remove(o)
 if beside:
     with bpy.data.libraries.load(os.path.abspath(beside)) as (src, dst): dst.objects = [n for n in src.objects if n.startswith("Lin")]
     got["Lin"] = [o for o in dst.objects if o]; [sc.collection.objects.link(o) for o in got["Lin"]]
-print("TWIN height", max(v.co.z for v in got["Eva", "sheet"][0].data.vertices))
+for who in ("Eva", "Mor"): print("TWIN", who, "height", round(max(v.co.z for o in got[who, "sheet"][::2] for v in o.data.vertices), 4), "chin about", round((.838 if who == "Eva" else CHIN) * SIZE, 3))
 
 sc.render.engine = "BLENDER_EEVEE"; sc.eevee.taa_render_samples = 16; sc.view_settings.view_transform = "Standard"; sc.world = bpy.data.worlds.new("w"); sc.world.use_nodes = True
 bg = next(n for n in sc.world.node_tree.nodes if n.type == "BACKGROUND"); bg.inputs[0].default_value = (.58 ** 2.2, .60 ** 2.2, .62 ** 2.2, 1); cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam; cam.data.sensor_fit = "VERTICAL"
@@ -279,10 +284,9 @@ def shot(name, seen, d, middle, high, size, ortho=True):
     sc.render.filepath = os.path.join(review, name + ".png"); bpy.ops.render.render(write_still=True)
 os.makedirs(review, exist_ok=True); s_ = math.radians(44); down = (0, -cos(s_), sin(s_))
 for who in ("Eva", "Mor"):
-    for name, d in (("front", (0, -1, 0)), ("back", (0, 1, 0)), ("left", (1, 0, 0)), ("right", (-1, 0, 0)), ("quarter", (-.6, -.75, .12))): shot(f"{who}-{name}", [((who, "sheet"), 0, 0)], d, (0, .03, .52), 1.12, (760, 900))
-    shot(f"{who}-face", [((who, "guard"), 0, 0)], (0, -1, 0), (0, 0, .78), .52, (700, 700)); shot(f"{who}-guard", [((who, "guard"), 0, 0), ((who, "arms"), 0, 0)], (.35, -1, .10), (0, 0, .54), 1.16, (900, 900))
-for n, d in (("front", (0, -1, .06)), ("game", down)):
-    row = [(k, x, 0) for who, x in (("Eva", -.05), ("Mor", .78)) for k in ((who, "guard"), (who, "arms"))] + ([("Lin", -.85, 0)] if beside else []); shot("beside-" + n, row, d, (0, 0, .70), 1.75, (1500, 900), n != "game")
-pair = [(("Eva", w), -.16, -.35) for w in ("guard", "arms")] + [(("Mor", w), .34, .30) for w in ("guard", "arms")]
-shot("pair", pair, (-.25, -1, .22), (.06, 0, .55), 1.5, (1100, 900)); shot("real", pair + ([("Lin", -.95, 0)] if beside else []), down, (-.2, 0, .6), 4.7 * 500 / 1080, (900, 500), False)
+    for name, d in (("front", (0, -1, 0)), ("back", (0, 1, 0)), ("left", (1, 0, 0)), ("right", (-1, 0, 0)), ("quarter", (-.6, -.75, .12))): shot(f"{who}-{name}", [((who, "sheet"), 0, 0)], d, (0, .03, .59), 1.26, (760, 900))
+    shot(f"{who}-face", [((who, "sheet"), 0, 0)], (0, -1, 0), (0, 0, .92 if who == "Eva" else .78), .56, (700, 700)); shot(f"{who}-card", [((who, "card"), 0, 0)], (.35, -1, .10), (0, 0, .59), 1.26, (760, 900))
+for n, d in (("front", (0, -1, .06)), ("game", down)): shot("beside-" + n, [(("Eva", "card"), -.02, 0), (("Mor", "card"), .72, 0)] + ([("Lin", -.85, 0)] if beside else []), d, (0, 0, .70), 1.75, (1500, 900), n != "game")
+pair = [(("Eva", "card"), -.12, -.32), (("Mor", "card"), .30, .22)]
+shot("pair", pair, (-.25, -1, .22), (.06, 0, .60), 1.5, (1100, 900)); shot("real", pair + ([("Lin", -.95, 0)] if beside else []), down, (-.2, 0, .6), 4.7 * 500 / 1080, (900, 500), False)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, "twins-grey.blend"))
