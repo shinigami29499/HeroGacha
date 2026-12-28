@@ -17,6 +17,10 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 3. Heal beam releasable alone on `main`, without Celestia's body; READY to the release lead.
 4. The rest of the design lead's sheet (`Design/detail/detail-sheet.jpg`, branch `claude/design-lead-3-396d51`), one at a time.
 
+## Celestia's barrier (pick open)
+
+- Owner, 28 December: "the close flower effect look bad. find another way" (read by the coordinator as the closed bud of petals, `HolyArt.Barrier`). Three options drawn over a game frame: `Design/barrier/options.jpg` (`Design/barrier/draw.py`): A halo and veil, B folded wings, C circling shields, each full and half used up. Sketches only; **nothing is built until the owner picks**. Sent to the design lead first.
+
 ## Now (step 1)
 
 - Base: the design lead's `Design/fire` layout (their words: a first try, not the target). Added: white-hot core and thin edge, fists alight themselves (Toon.shader `_Fist0/1`), thin swirls round the forearms, soft glows, sparks, curling fire puffs in bursts (explosions, the dome breaking), flat smoke.
