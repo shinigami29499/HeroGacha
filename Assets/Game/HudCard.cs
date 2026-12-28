@@ -22,7 +22,7 @@ public partial class Hud
         var all = Box(root, Mid, 0, 0, 1920, 1080); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / 1920);
 
         // The blocks of the other pages, only just seen, so that the card is the one bright thing.
-        var (tone, deep) = Blocks_[cardHero == "Celestia" ? 2 : cardHero == "Lielle" ? 1 : 0];
+        var (tone, deep) = Blocks_[Own(cardHero)];
         void Lean(float x, float y, float w, float h) => Flat(At(all, x, y, w, h), A(tone, .16f)).Foot(A(deep, .16f)).lean = h * .25f;
         Lean(250, 130, 520, 300); Lean(1190, 640, 520, 300);
 

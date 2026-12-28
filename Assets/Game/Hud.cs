@@ -157,7 +157,7 @@ public partial class Hud : MonoBehaviour
     Bar NewBar()
     {
         var r = Box(over, Vector2.zero, 0, 0, 100, 12); var b = new Bar { at = r, fade = r.gameObject.AddComponent<CanvasGroup>(), trough = Flat(At(r, -1.5f, -1.5f, 103, 15), A(Night, .85f)) }; b.late = Flat(At(r, 0, 0, 100, 12), White); b.life = Flat(At(r, 0, 0, 100, 12), White); b.toll = Segments(r, 0, 0, 100, 12); b.sheen = Sheened(r, 0, 0, 100, 12);
-        b.mana = Flat(At(r, 0, 14, 100, 4), Sky); b.edge = Flat(At(r, -4, -4, 108, 26), White).Line(2); b.edge.enabled = false;          // the hero the player leads has the white edge of the card
+        b.mana = Shaded(Flat(At(r, 0, 14, 100, 4), Sky), Manaful); b.edge = Flat(At(r, -4, -4, 108, 26), White).Line(2); b.edge.enabled = false;          // the hero the player leads has the white edge of the card
         b.dark = Flat(At(r, -1.5f, 14, 103, 11), A(Night, .85f)); b.crush = Flat(At(r, 0, 15.5f, 100, 8), new Color(1, .30f, .75f)); b.dark.enabled = b.crush.enabled = false;          // a crushing blow on its way; magenta stands for nothing else
         b.disc = Flat(At(r, -42, -12, 36, 36), A(Night, .82f)).Round(18); b.sign = Sign(At(r, -37, -7, 26, 26), "warrior", White);          // enemies: the class
         b.ward = Warded(r, 0, -8, 100, 4.5f);          // between the health and the signs over it
@@ -178,7 +178,7 @@ public partial class Hud : MonoBehaviour
             if (b == null)
             {
                 b = idle ?? NewBar(); b.who = f; if (big_ && !b.name) b.name = Word(At(b.at, -100, -44, 300, 26), "", 17, White, TextAnchor.MiddleCenter, true); if (b.name) { b.name.enabled = big_; if (big_) b.name.text = GiantName; } b.late.Fill = v; b.toll.Clear(); b.sheen.Clear(); b.ward.Clear(); b.fade.alpha = b.held.alpha = 0; b.held.gameObject.SetActive(false); b.mana.enabled = h; b.edge.enabled = false; b.sign.enabled = b.disc.enabled = role; if (role) { b.sign.part = Cell(Names[(int)((Foe)f).job]); b.sign.SetVerticesDirty(); }
-                b.life.color = h ? new Color(.45f, .95f, .42f) : new Color(.90f, .12f, .20f); b.life.Far(h ? new Color(.22f, .86f, .66f) : new Color(.72f, .08f, .24f));          // a deep red, so that the orange of a burn stands out
+                Shaded(b.life, h ? Healthy : Hostile);          // a deep red, so that the orange of a burn stands out
                 b.at.gameObject.SetActive(true);
             }
             Fade(b.fade, want, dt); if (!want && b.fade.alpha <= 0) continue; b.seen = now;

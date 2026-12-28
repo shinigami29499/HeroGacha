@@ -82,13 +82,13 @@ public partial class Hud
         bool mail = false, task = false; foreach (var l in Progress.Mail) mail |= !l.taken; foreach (var m in Progress.Missions) task |= Due(m);
         bool ticket = Drawing && Progress.Tickets > 0, gift = Progress.GiftReady; string state = $"{k.hero} {Progress.Level(Progress.HomeHero)} {Progress.Coins} {Progress.Gems} {Progress.Tickets} {Progress.Books} {picking} {mail} {task} {ticket} {gift} {Progress.Problem}";
         var want = (size, state); if (home && homeBuilt == want) { newsDot.enabled = Notes.New != null; return; } homeBuilt = want; Forget("home", ref home);
-        var r = Whole(pages, "Home"); home = r; var ground = Draw(Whole(r, "Ground"), page, new Rect(0, 0, 1, 1), Color.white); ground.raycastTarget = true; grounds.Add(ground);
+        var r = Whole(pages, "Home"); home = r; Dusk(r, k.hero);
         // The hero who stands here, as on the page of the hero; a tap opens that page.
         float unit = 1080f / Screen.height, left = Mathf.Max(40, Screen.safeArea.xMin * unit + 16), right = Mathf.Max(40, (Screen.width - Screen.safeArea.xMax) * unit + 16), wide = size.x, stage = left + 180, scale = Mathf.Clamp((wide - right - stage - 860) / 960, .7f, 1), block_ = wide - right - 960 * scale;
-        Staged(r, "home", k, stage); var job = Progress.HomeHero; var hers = At(r, left + 190, 60, Mathf.Min(860, block_ - left - 210), 800); places["homehero"] = hers; OnTap(Flat(hers, Clear), () => Turn(job));
-        var plate = At(r, left + 230, 896, 560, 144); Flat(At(plate, -10, -10, 580, 164), A(Color.white, .5f)).Cut(14); Flat(At(plate, 0, 0, 560, 144), A(Color.white, .96f)).Cut(8); Flat(At(plate, 0, 0, 560, 80), Ink).Cut(8);
+        Staged(r, "home", k, stage, true); var job = Progress.HomeHero; var hers = At(r, left + 190, 60, Mathf.Min(860, block_ - left - 210), 800); places["homehero"] = hers; OnTap(Flat(hers, Clear), () => Turn(job));
+        var plate = At(r, left + 230, 896, 560, 144); Flat(At(plate, -10, -10, 580, 164), A(Color.white, .16f)).Cut(14); Flat(At(plate, 0, 0, 560, 144), A(Color.white, .96f)).Cut(8); Flat(At(plate, 0, 0, 560, 80), Ink).Cut(8);
         Word(At(plate, 0, 0, 560, 78), k.hero, 50, Color.white, TextAnchor.MiddleCenter, true, false); Word(At(plate, 0, 84, 560, 56), Said("level", Progress.Level(job)) + "  ·  " + Element(k).word + " " + k.Name.ToLower(), 32, Ink, TextAnchor.MiddleCenter, false, false);
-        if (k.art != null) Word(At(r, stage + 760, 118, 700, 92), Said("spoken." + k.hero), 34, Ink, TextAnchor.UpperLeft, false, false);
+        if (k.art != null) Word(At(r, Mathf.Min(stage + 1025, wide - right - 880), 134, 700, 86), Said("spoken." + k.hero), 34, White, TextAnchor.UpperLeft, false, false);          // beside the hero, not over hair or staff
 
         // Now and then, at the left edge.
         RectTransform Side(float y, string place, string sign, string name, Action act) { var t = Tile(r, left, y, 168, 156, place, A(Color.white, .95f), act); MenuSign(At(t, 52, 22, 64, 64), sign, Ink); Word(At(t, 0, 100, 168, 40), name, (int)Mathf.Min(28, 28 * 156 / Wide(name, 28)), Ink, TextAnchor.MiddleCenter, true, false); return t; }

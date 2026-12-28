@@ -138,28 +138,28 @@ public partial class Hud
 
     string heroFault = ""; int heroSkills;          // what does not fit on the page, "" if all does; how many skills it shows
 
-    /// <summary>The page of one hero (Design/UI.md, "CZN screen by screen"): the hero stands large at the left, cut out, on pale ground with leaning blocks in the colour of the element; on it the name, element, class and what the hero does; beside it what the hero says and the faces of the others. At the right the numbers, the skills as pictures (a tap opens the skill page, where every word is explained) and the way to the next level.</summary>
+    /// <summary>The page of one hero (Design/UI.md, "CZN screen by screen"): the hero stands large at the left, cut out, on a ground that goes from the colour of the element into dark, with leaning blocks; on it the name, element, class and what the hero does; beside it what the hero says and the faces of the others. At the right the numbers, the skills as pictures (a tap opens the skill page, where every word is explained) and the way to the next level.</summary>
     void Book()
     {
         if (book && built == Glass()) return; Forget("hero", ref book); var k = Kit.Of(shown); var e = Element(k); built = Glass(); heroFault = ""; ruler = Prose.Ruler(plain, heavy, built.Item3);
         var all = Whole(pages, "Hero"); book = all; float wide = built.Item2.x, unit = 1080f / Screen.height, edge = Mathf.Max(60, (Screen.width - Screen.safeArea.xMax) * unit + 16), left = Mathf.Max(0, Screen.safeArea.xMin * unit), right = wide - edge - SideW;
-        var ground = Draw(Whole(all, "Ground"), page, new Rect(0, 0, 1, 1), Color.white); ground.raycastTarget = true; grounds.Add(ground);
+        Dusk(all, k.hero);
 
-        bool cut = k.art != null; Staged(all, "hero", k, left); Flat(At(all, left + 60, 1060, right - left - 120, 2), A(Lead, .35f)); Flat(At(all, left + 60, 1054, 60, 14), A(Lead, .5f));
+        bool cut = k.art != null; Staged(all, "hero", k, left, true); Flat(At(all, left + 60, 1060, right - left - 120, 2), A(Dim, .3f)); Flat(At(all, left + 60, 1054, 60, 14), A(Dim, .45f));
         var push = Flat(At(all, left, 130, 1130, 680), Clear); push.raycastTarget = true; push.gameObject.AddComponent<Swipe>().act = Next; if (cut) { OnTap(push, () => ShowCard(k.hero, k.art)); push.GetComponent<Tap>().late = true; CardWay(all, left + 63, Has(TitleKey(k.hero)) ? 863 : 883, "herocard", k.hero, k.art); }          // a tap opens the whole card, a push the next hero
 
         // The way back, the help and the places of the team.
-        TopBack(all, "back", "Heroes", () => Open("heroes")); bookBack = places["back"]; var bar = At(all, wide - edge - 1850, 0, 1920, 1080); Where_(bar); if (HelpWay) HelpButton(bar);
+        TopBack(all, "back", "Heroes", () => Open("heroes"), true); bookBack = places["back"]; var bar = At(all, wide - edge - 1850, 0, 1920, 1080); Where_(bar); if (HelpWay) HelpButton(bar);
 
         // The name on its dark bar, element and class, and what the hero does.
-        const float NameW = 652; float more = Has(TitleKey(k.hero)) ? 40 : 0, nameH = 230 + more; var name = At(all, left + 171, 812 - more, NameW, nameH); Flat(At(name, -10, -10, NameW + 20, nameH + 20), A(Color.white, .5f)).Cut(14); Flat(At(name, 0, 0, NameW, nameH), A(Color.white, .96f)).Cut(8); Flat(At(name, 0, 0, NameW, 64 + more), Ink).Cut(8); if (more > 0) TitleOf(name, k.hero, 30, 52, NameW - 60, 30, TextAnchor.MiddleCenter);
+        const float NameW = 652; float more = Has(TitleKey(k.hero)) ? 40 : 0, nameH = 230 + more; var name = At(all, left + 171, 812 - more, NameW, nameH); Flat(At(name, -10, -10, NameW + 20, nameH + 20), A(Color.white, .16f)).Cut(14); Flat(At(name, 0, 0, NameW, nameH), A(Color.white, .96f)).Cut(8); Flat(At(name, 0, 0, NameW, 64 + more), Ink).Cut(8); if (more > 0) TitleOf(name, k.hero, 30, 52, NameW - 60, 30, TextAnchor.MiddleCenter);
         Word(At(name, 0, 0, NameW, 62), k.hero, 42, Color.white, TextAnchor.MiddleCenter, true, false); if (Fights(k)) { Word(At(name, NameW - 260, 0, 200, 62), "In the team", 25, Gold, TextAnchor.MiddleRight, true, false); Member(name, NameW - 50, 17, 28, Gold); }
         float first = Wide(e.word, 34) + 66, second = Wide(k.Name, 34) + 66, from = (NameW - first - second - 50) / 2; Badge(from, e.sign, e.word, e.strip, e.sign == "burn" ? Color.white : Ink); Badge(from + first + 50, Names[(int)k.job], k.Name, Ink, Color.white); Flat(At(name, 48, 138 + more, NameW - 96, 1.5f), Hair);
         if (cut) Fit("role", Word(At(name, 30, 144 + more, NameW - 60, 80), Said("role." + k.hero), 26, Ink, TextAnchor.MiddleCenter, false, false, true), 80);
         void Badge(float at, string sign, string word, Color plate, Color ink) { Flat(At(name, at, 76 + more, 52, 52), plate).Cut(8); Sign(At(name, at + 8, 84 + more, 36, 36), sign, ink); Word(At(name, at + 66, 76 + more, 300, 52), word, 34, Ink, thick: true, dark: false); }
 
         // What the hero says, and the faces of the others.
-        if (cut) Fit("spoken", Word(At(all, right - 270, 122, 900, 92), Said("spoken." + k.hero), 34, Ink, TextAnchor.UpperLeft, false, false), 92);
+        if (cut) Fit("spoken", Word(At(all, right - 270, 122, 900, 92), Said("spoken." + k.hero), 34, White, TextAnchor.UpperLeft, false, false), 92);
         Others(all, right - 158, 250, k);
 
         // The right side: skills or story.
@@ -184,8 +184,8 @@ public partial class Hud
         {
             int n = i; var s = told[i]; bool great = s == k.Ultimate; var r = At(column, i * (Pic + Gap), SkillY, Pic, SkillH); places["heroskill" + i] = r;
             Flat(At(r, 0, 5, Pic, Pic), new Color(.1f, .1f, .18f, .3f)).Cut(10).Soft(18); SkillTile(r, 0, 0, Pic, k, s, "hero"); Flat(At(r, 0, 0, Pic, Pic), great ? Amber : Color.white).Cut(10).Line(great ? 6 : 4);
-            string kind = Kind(k, s); Word(At(r, 0, Pic + 10, Pic, 26), kind, (int)Mathf.Min(20, 20 * Pic / Wide(kind, 20)), great ? AmberFoot : Lead, TextAnchor.MiddleCenter, true, false);
-            var (rows, size) = Named(s.name, 27, Pic); if (rows.Count > 2 || size < Smallest) heroFault += $" {s.name}: {rows.Count} rows of {size:0};"; float y = Pic + 38; foreach (string part in rows) { Word(At(r, 0, y, Pic, size * 1.14f), part, (int)size, Ink, TextAnchor.MiddleCenter, true, false); y += size * 1.14f; }
+            string kind = Kind(k, s); Word(At(r, 0, Pic + 10, Pic, 26), kind, (int)Mathf.Min(20, 20 * Pic / Wide(kind, 20)), great ? Amber : Dim, TextAnchor.MiddleCenter, true, false);
+            var (rows, size) = Named(s.name, 27, Pic); if (rows.Count > 2 || size < Smallest) heroFault += $" {s.name}: {rows.Count} rows of {size:0};"; float y = Pic + 38; foreach (string part in rows) { Word(At(r, 0, y, Pic, size * 1.14f), part, (int)size, White, TextAnchor.MiddleCenter, true, false); y += size * 1.14f; }
             OnTap(Flat(At(r, 0, 0, Pic, SkillH), Clear), () => ShowSkill(n));
         }
         if (owned) Orange(column, SideW - MainW, SideH - MainH, true, "raise", Said("raise"), () => Open("raise"));
@@ -194,15 +194,16 @@ public partial class Hud
     }
 
     /// <summary>The hero cut out, large, on a thin ring and leaning blocks in the colour of the element; about 1250 wide from x on. The whole drawing with its feet at the foot of the page. A class without a drawing of its own shows the old face.</summary>
-    Slab Staged(RectTransform all, string page, Kit k, float x) => Staged(all, page, k.hero, k.art != null ? File(k, "stand") : null, x);
-    /// <summary>The same for a hero who may have no class yet: the name and the drawing, null for none.</summary>
-    Slab Staged(RectTransform all, string page, string hero, string file, float x)
+    Slab Staged(RectTransform all, string page, Kit k, float x, bool dusk = false) => Staged(all, page, k.hero, k.art != null ? File(k, "stand") : null, x, dusk);
+    /// <summary>The same for a hero who may have no class yet: the name and the drawing, null for none. dusk: on the dark ground of the hero (Dusk) the ring and the blocks are only just seen.</summary>
+    Slab Staged(RectTransform all, string page, string hero, string file, float x, bool dusk = false)
     {
-        bool cut = file != null, light = hero == "Celestia", slim = hero == "Lielle"; var (tone, deep) = Blocks_[light ? 2 : slim ? 1 : 0]; Flat(At(all, x + 170, 60, 860, 860), A(tone, .5f)).Round(430).Line(12); Flat(At(all, x + 110, 0, 980, 980), A(tone, .45f)).Round(490).Line(2);
-        void Lean(float at, float y, float w, float h) => Flat(At(all, x + at, y, w, h), tone).Foot(deep).lean = h * .25f;
+        bool cut = file != null, light = hero == "Celestia", slim = hero == "Lielle"; var (tone, deep) = Blocks_[Own(hero)]; Flat(At(all, x + 170, 60, 860, 860), A(tone, dusk ? .28f : .5f)).Round(430).Line(12); Flat(At(all, x + 110, 0, 980, 980), A(tone, dusk ? .22f : .45f)).Round(490).Line(2); if (dusk) { tone.a = .30f; deep.a = .10f; }
+        void Lean(float at, float y, float w, float h) { var b = Flat(At(all, x + at, y, w, h), tone).Foot(deep); b.free = true; b.lean = h * .25f; }
         Lean(230, 130, 640, 260); Lean(900, 130, 60, 260); Lean(330, 420, 500, 285); Lean(130, 740, 300, 220);
         var (at_, size) = !cut ? (new Vector2(200, 130), new Vector2(590, 826)) : light ? (new Vector2(160, -26), new Vector2(864, 1210)) : slim ? (new Vector2(150, -30), new Vector2(893, 1250)) : (new Vector2(0, -4), new Vector2(1248, 1188)); var figure = At(all, x + at_.x, at_.y, size.x, size.y);
-        var drawn = Draw(figure, null, new Rect(0, 0, 1, 1), Color.white); larges.Add(new Large { page = page, on = drawn, file = file, part = new Rect(0, 0, 1, 1), old = () => OldFace(0, size.x / size.y) }); Slide(figure, -70); return drawn;
+        var drawn = Draw(figure, null, new Rect(0, 0, 1, 1), Color.white); if (dusk && light) { drawn.color = A(Color.white, 0); drawn.Far(Color.white).Ramp(0, .07f).free = true; }          // her drawing is cut off at the left: on dark ground the edge would show
+        larges.Add(new Large { page = page, on = drawn, file = file, part = new Rect(0, 0, 1, 1), old = () => OldFace(0, size.x / size.y) }); Slide(figure, -70); return drawn;
     }
 
     /// <summary>Metres a second on the way outside of combat, as the fight does it (Locks.cs).</summary>

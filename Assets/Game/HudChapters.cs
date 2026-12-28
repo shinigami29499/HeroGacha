@@ -28,7 +28,7 @@ public partial class Hud
         }
     }
 
-    void TopBack(RectTransform all, string place, string title, System.Action act) { var r = Header(all, place, title, act); var way = r.GetComponentInChildren<Tap>(); Reach(way, 26, 28, 170, 144); places[place + "area"] = (RectTransform)way.transform; }
+    void TopBack(RectTransform all, string place, string title, System.Action act, bool dusk = false) { var r = Header(all, place, title, act, dusk); var way = r.GetComponentInChildren<Tap>(); Reach(way, 26, 28, 170, 144); places[place + "area"] = (RectTransform)way.transform; }
 
     /// <summary>The chapter to go on with: the first open one whose fight is not won, or the last one when all are won.</summary>
     int Next_ { get { int at = 0; for (int i = 0; i < Chapters.Count; i++) if (StoryRun.Open(i)) { at = i; if (!StoryRun.Won(i)) break; } return at; } }
