@@ -28,6 +28,7 @@ public abstract partial class Ranked
     bool Leaping => move != null && !landed && Leaps;
 
     static readonly List<Ranked> open_ = new(), some = new();
+    System.Predicate<Ranked> full_;          // made once: a choice gives out no memory
 
     /// <summary>Everybody who could be chosen. Whoever this one was just driven off from only counts when there is nobody else.</summary>
     List<Ranked> Open_()
@@ -66,7 +67,7 @@ public abstract partial class Ranked
         bool none = some.Count == 0; if (none) some.AddRange(all);
         if (hunts && some.Exists(r => r.Class != Job.Knight)) some.RemoveAll(r => r.Class == Job.Knight);
         else if (hunts && all.Exists(r => r.Class != Job.Knight)) { some.Clear(); some.AddRange(all); some.RemoveAll(r => r.Class == Job.Knight); }          // only a knight is near: it takes somebody farther off
-        if (some.Exists(r => !Full(r))) some.RemoveAll(Full);
+        foreach (var r in some) if (!Full(r)) { some.RemoveAll(full_ ??= Full); break; }
         // A knight comes before every rule of a class.
         if (!hunts && !none && some.Exists(r => r.Class == Job.Knight)) { some.RemoveAll(r => r.Class != Job.Knight); return Highest(some, present); }
         if (Help() is { } threat) return threat;
@@ -103,7 +104,8 @@ public abstract partial class Ranked
     /// <summary>The rule of the class. In each class the nearest or weakest one stands for it, and one of the same class with raised threat takes its place. nearest: nobody is in the search range.</summary>
     Ranked Best(List<Ranked> of, Ranked present, bool nearest)
     {
-        float margin = Weakest_ && !nearest ? Stays : Kept, held = present && of.Contains(present) && !of.Exists(r => r.Threat > present.Threat && (nearest || Line(r) == Line(present))) ? margin : 0;
+        bool stays = present && of.Contains(present); if (stays) { float high = present.Threat; foreach (var r in of) if (r.Threat > high && (nearest || Line(r) == Line(present))) { stays = false; break; } }
+        float held = stays ? Weakest_ && !nearest ? Stays : Kept : 0;
         Ranked best = null; int line = 0; float least = 0;
         foreach (var r in of)
         {

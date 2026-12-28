@@ -121,7 +121,7 @@ public partial class Hero : Ranked
     public bool Casting => casting;
 
     protected override void Awake() { Kit = Kit.Of(job); maxHealth = Kit.health; base.Awake(); Place = Team.Count; Team.Add(this); if (Healer) HolyDress.Wear(this); Power = .25f + .06f * (Place * 3 % 7); }
-    void OnDestroy() => Team.Remove(this);
+    protected override void OnDestroy() { base.OnDestroy(); Team.Remove(this); }
     /// <summary>A new game begins.</summary>
     public static void Clear() { Team.Clear(); Holy.Clear(); leader = null; songEnd = blessEnd = wallEnd = 0; called = CalledAt = -9; Caller = null; }
 
@@ -452,7 +452,7 @@ public partial class Hero : Ranked
         float dt = Time.deltaTime; bool leads = this == One; Light(leads ? 1 : 2); Grapple(); Hallow(dt);
         if (this == Held) { Safe = true; if (evade >= 0) evade = -1; Tick(Vector3.zero); if (move == null && !Stunned) Play("idle", .2f); return; }
         open -= dt; next -= dt; Wait = Mathf.Max(0, Wait - dt);
-        if (!casting && Foe.Left > 0) Power = Mathf.Min(1, Power + dt / Kit.charge * (Team.Any(h => h.job == Job.Supporter && h.Alive) ? InnerFire : 1));
+        if (!casting && Foe.Left > 0) Power = Mathf.Min(1, Power + dt / Kit.charge * (Team.Exists(h => h.job == Job.Supporter && h.Alive) ? InnerFire : 1));
         if ((fresh -= dt) < 0) Stacks = 0;
         if (Kit.mend > 0) Heal(maxHealth * Kit.mend * Kit.healing * dt);
         if (healing > 0 && Alive && guard < 0) { bool hurt = Health < maxHealth - 1; if (healing >= HealTime && hurt) Fx.Cure(transform); healing -= dt; Heal(HealRate * dt); if (hurt && (spark -= dt) < 0) { spark = .22f; Fx.Mend(Drawn, .8f); } }          // it begins when the dome falls, or nobody would see it

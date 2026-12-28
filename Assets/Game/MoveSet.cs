@@ -31,5 +31,6 @@ public class MoveSet : ScriptableObject
     /// <summary>The recorded run as the key poses count, see Runner.</summary>
     public Gait gait = new();
 
-    public Move Find(string name) => Array.Find(moves, m => m.name == name);
+    // A plain loop: it is asked every picture, and Array.Find with the name would give out memory each time.
+    public Move Find(string name) { foreach (var m in moves) if (m.name == name) return m; return null; }
 }

@@ -26,6 +26,9 @@ Shader "Game/Toon"
         _Painted ("The picture is a palette of plain colours", Range(0,1)) = 0
         _Gone ("Dissolved", Range(0,1)) = 0
         _Front ("Pulled to the front, metres", Range(0,.05)) = 0
+        [HideInInspector] _Key ("Light: way, share of sun or moon", Vector) = (0,0,0,0)
+        [HideInInspector] _KeyTone ("Light: colour", Vector) = (0,0,0,0)
+        [HideInInspector] _Drop ("Shadow: throw and darkness", Vector) = (0,0,0,0)
     }
     SubShader
     {
@@ -39,6 +42,7 @@ Shader "Game/Toon"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         CBUFFER_START(UnityPerMaterial)
         float4 _BaseMap_ST; half4 _Tint, _One, _Shade, _Accent, _Plain, _Rim, _Crack; half _Grade, _Dye, _Void, _Dense, _Eye, _Fighter, _Cutoff, _Line, _Face, _Cover, _Shine, _Painted; float _Front, _Gone; float4 _Stand;
+        float4 _Key, _KeyTone, _Drop;         // set for every figure by Fighter: way to the light that is strongest where it stands, share of the sun there; its colour; how far and how dark it throws its shadow
         CBUFFER_END
 
         float4 Flat(float3 w)
@@ -74,7 +78,6 @@ Shader "Game/Toon"
             return c;
         }
 
-        float4 _Key, _KeyTone, _Drop;         // set for every figure by Fighter: way to the light that is strongest where it stands, share of the sun there; its colour; how far and how dark it throws its shadow
         float3 Key() { return _KeyTone.a > .5 ? _Key.xyz : float3(.5, .62, -.6); }
         // One soft shadow, only on what is really turned away.
         half Lit(float3 n)

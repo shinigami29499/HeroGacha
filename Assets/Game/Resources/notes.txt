@@ -1,3 +1,22 @@
+# 11 1.11 2026-12-28
+## Fight
+- The fight needs a little less power and memory, and looks the same
+## Screens
+- Less battery use on the pause and menu pages
+- Hero page: a line of text no longer covers another when a page first opens
+- Help: the block stance line says when the shield is raised
+## Heroes
+- Lin's hand rests on her belly after a knock down
+
+# 10 1.10 2026-12-28
+## Heroes
+- Lin holds her fists lower and no longer lifts them in front of her face to block
+- Everybody walks and runs more naturally, with steps that fit the speed
+- Lin's arms lie naturally after a knock down or a defeat
+## Screens
+- New Settings page in the pause menu: frame rate, damage numbers, status words and screen shake
+- Frame rate: 30 or 60, and 90 or 120 where the screen can
+
 # 9 1.9 2026-12-28
 ## Heroes
 - Lin has slightly smaller, rounder shoulders
