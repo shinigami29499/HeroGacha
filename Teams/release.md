@@ -77,6 +77,7 @@ Never commit or throw away what lies uncommitted in the main folder: `Assets/Sce
 | done | Interface | hidden Story tab, `bf0d39a`: `touch buttons and menus` 0 `WRONG`; on `main`, no version (players see nothing), goes out with the next one | yes |
 | done | Interface | `ee1cc4c` (every player text rewritten, hero stories): `touch status,buttons and menus,text,celeste,lin,playground`, pictures of help, hero and story pages | READY `21a0213`, shipped in 1.19 |
 | now | Fight | `19f695d` (`claude/third-light`, holds interface `19ce7fb`: Celestia's third attack only heals): `touch celeste,playground,skills of a hero,buttons and menus`; later a second turn for Celestia's model (`STATE.md` still says it waits for the owner's yes) | no |
+| next | Interface | `5a1fe41` or newer (`claude/interface-lead-2`: no chevrons, shorter help book): `touch status,buttons and menus,playground`, pictures of help and playground | no |
 
 ## Known WRONG lines (of the last pushed build, 1.12)
 
