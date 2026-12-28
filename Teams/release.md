@@ -2,26 +2,28 @@
 
 Held by: orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 (Orca, `HG release lead`, Sonnet 5.6), since 28 December 2026, 07:40, from local_7d82a21d-3bea-4bc0-a823-d90fd629ab12. Branch `claude/release-lead` (from `claude/apk-63ff67` `ce17332`, `main` `ebed795` merged in: `de7c2b0`). Works alone, no workers.
 
-## Now (28 December, 07:55)
+## Now (28 December, 08:17): 1.4 is being shipped
 
-- Window: the fight lead has the turn (lock `D:/AnimeArt/HeroGacha/work/heavy.lock`). Next in the queue: interface (table below).
-- `START.md` and `ASSETS.md` changes of `STATE.md` are on this branch; they go in at the 1.4 join. No Dragon Flame pull line: the pull is gone since `claude/lin-dome` (in 1.3).
-- Main folder: at the join commit the two `loop.mp4.meta`; leave the rest (report sent to main, `msg_abbf3ea4d71c`). `SESSIONS_HANDOVER.md` moved to `D:/AnimeArt/HeroGacha/work/old-agent-files/` (main's yes).
-- Next step: wait for the fight lead's pass, then join, build, start, one fight, push, `release.py` with the lines below ("Taking over and shipping", `WORKING.md`). Tell the main session before and after `main` moves.
+- Fight READY `a634667` (tested in Unity as `ee10b0f`, then notes only; `msg_b0dbc2cb9370`) is joined with `main` `0c5fc58` on this branch: `19dce63`, game code identical to `a634667`.
+- Waits for the heavy lock (held by the Blender worker `lin-shoulders` since 08:16).
+- Then: take the lock; main folder `git merge --ff-only claude/release-lead` (the two `loop.mp4.meta` go in one commit with it); `bash Tools/live.sh refresh`, `bash Tools/live.sh build` (cuts the new recordings), start, one fight with no exception; push; close the Unity window; `python Tools/release.py` with the lines below; push; remove the lock; report the version; call interface.
+- Known WRONG, minor, shipped with it (back to fight): "locks" 4 or 5 of 45000 to 64000 pictures a locked enemy fights outside the lock; "hits alone, usual" covers 0 % now and then; a thin flame of Lin's rear fist crosses her nose in the guard. Not run: phone, `demo`, `combo`, `show`, one full `touch`.
 
 Owner, 28 December, through the main session (`msg_91289e29b52d`): decide obvious things and what you are confident suits their taste, say it in one line in READY. Still theirs: money, sign-ins, downloads and installs, deleting for good, messages to people, a new class, and what they want to see first. Tests stay as they are. 1.4 ships as soon as it passes.
 
 ## 1.4: patch notes draft (build 4)
 
-Class stats (`591d483`) and Lin's attack 1 and 2 (`a39c887`, both in `claude/fight-lead`). Add what else has passed by then; drop what has not. Never "Knock away" in the notes: the owner's words are "push back and knockdown" (`msg_ad23c8c0af23`; the game texts are the interface lead's, 1.4 does not wait for them). No line of the draft needs it now. Action words in the plain form (push back, knock down, stun, heal), never "pushes" or "pushed" (`msg_75629aaf2ebd`).
+Everything of the fight up to `a634667`, lines from its READY. Never "Knock away" in the notes: the owner's words are "push back and knockdown" (`msg_ad23c8c0af23`; the game texts are the interface lead's, 1.4 does not wait for them). No line of the draft needs it now. Action words in the plain form (push back, knock down, stun, heal), never "pushes" or "pushed" (`msg_75629aaf2ebd`).
 
 ```
 "## Heroes"
-"Each class now has its own health, defense and attack, and some can dodge or block"
-"Lin: two new basic attacks of three blows each, by chance, in place of the punch and kick chains"
+"Lin has two new combos: hook, back hook, middle kick, or jab, liver shot, roundhouse kick"
+"Lin stands and runs like a boxer, and her blows leave threads of fire that grow with her stacks"
+"Lin, Fire Dome: the blast of a broken dome now reaches less far"
 "## Fight"
-"Med and long range stand 5 m and 8 m away; assassins go for long range first"
+"Each class now has its own health, defense, attack and range, and some can dodge or block"
 "Nobody can block or dodge the last tick of burn and poison any more"
+"Dragon Flame cannot throw or stun a fighter who is immune to it"
 ```
 
 ## The job since 28 December
