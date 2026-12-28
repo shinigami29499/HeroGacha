@@ -21,12 +21,15 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 
 - Owner, 28 December: "the close flower effect look bad. find another way" (read by the coordinator as the closed bud of petals, `HolyArt.Barrier`). Drawn over a game frame: `Design/barrier/options.jpg` (`Design/barrier/draw.py`), each full and half used up. After the design lead's view (C reshaped, drop B): **A** a halo behind the head in six parts, **C** four arcs of her halo at shoulder height (their pick). Sketches only; **nothing is built until the owner picks**.
 
-## Now (step 1)
+## Now (step 1): Lin burns
 
-- Base: the design lead's `Design/fire` layout (their words: a first try, not the target). Added: white-hot core and thin edge, fists alight themselves (Toon.shader `_Fist0/1`), thin swirls round the forearms, soft glows, sparks, curling fire puffs in bursts (explosions, the dome breaking), flat smoke.
-- Seen in Unity on 28 December and tuned there (flames no longer cut off by the floor, fuller burn, thinner smoke, visible arm swirls, flame tongues round the fist instead of drops). Pictures and films: `D:/AnimeArt/HeroGacha/work/vfx-fire-2026-12-28` (`close.jpg`, `hands.mp4`, `punches.mp4`, `burn.mp4`, `beam.mp4`). Code: `Pyre.cs`, `Resources/Cels.shader`, `Resources/Wisp.shader`, `Resources/Drawn.png` (drawn by `Tools/fire_atlas.py`), `Alight.cs`, `Footfire.cs`, `Flames.Hands` and `Swirls`, `Fx.Puffs`, `Fx.Boom`, the dome.
-- **Not released.** Waits for the design lead's judgement and the owner. Still open: the dragon slam and ultimate not filmed, dome break not judged close up, step of brightness and cost not measured in Unity.
+- Owner, 28 December: "bad fire . i want sth more of a burning . some of the original design is good, but idk u keep them . for this plz like cook sth u think is best". Free hand for VFX; show a film with idle, running and a punch before it goes in.
+- Flames are no longer sprites: `Resources/Blaze.shader` fills one square per flame with moving noise (flames, forearm swirls, trail, light, floor light, smoke, embers: one mesh, one draw, `Pyre.cs`). `Flames.Hands` places them; `Alight.cs` (enemy burn) and `Footfire.cs` use the same flames. The fists glow in `Toon.shader`. Only the puffs of a burst are still sprites (`Cels.shader`, `Drawn.png`; the other cells of `fire_atlas.py` are unused and can go once the owner has said yes).
+- `Tools/flame_look.py` shows the same sums outside Unity; change shader and script together. Preview: `D:/AnimeArt/HeroGacha/work/vfx-fire-burning`.
+- **Not released.** To do: film in Unity, design lead's view, owner's yes, cost on the phone, brightness step, dragon slam and ultimate, dome break.
+- Before this: the sprite fire (up to `6293c888`), seen in Unity and turned down by the owner as flat stickers.
 - `live.sh holy` finds no team since 1.22 starts on the home screen (needs a fix in `HolyShow.cs`); the beam was filmed with a temporary scene in `FilmCheck.cs`, not committed.
+- After the fire: `Holy.Pulse` and `Holy.Blink` (stubs on `claude/celestia-next`, 46af6149) and Sanctuary's petals at 0.95 m; details in the fight lead's messages: pulse reaches `wide` (2.4 m), must read within 0.45 s. Ground rays: taper both ends if touched (design lead's wish).
 - Fight lead's handover: `vfx-handover.md` in the coordinator's shared notes folder. Crater and chevron-free marks are done on `claude/owner-fixes`; still open there: the crater's middle fire (drawn edge, three flat steps) and chipped stones (`Design/crater`).
 
 ## Step 3, heal beam
