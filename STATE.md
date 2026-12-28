@@ -38,7 +38,7 @@ The owner, 28 December: "plz keep track of story as this is most importance thin
 
 **The fire in the game is turned down** (owner: "this kind of ing fire is out of placed.."; pictures in `D:\AnimeArt\HeroGacha\work\fire-owner-2026-12-28`): the burn on enemies and Lin's hand fire, soft fire included, which does not ship. Design lead draws it, fight lead builds it.
 
-**Celestia's card:** "celestia face look a lil out of art. posture is good". Only the face is redrawn, to the Lielle standard (design lead). Lin's round with the wrapped fire waits for the owner's yes.
+**Celestia's card:** "celestia face look a lil out of art. posture is good". Only the face is redrawn, to the Lielle standard (design lead). Lin's fire is to be better still, card and game: "the fire cover the hand . like firestorm in fantasic 4" (the Human Torch): the fist itself alight. Her card is not in the game until the owner sees it.
 
 ## The whole UI (owner, 28 December)
 
