@@ -46,11 +46,28 @@ public class Pose
 }
 
 /// <summary>A blow as key poses: drawn back, on the way (may be missing), thrown. part: which body part hits. swing: the blow is swung and comes from 0 below, 90 our side, 180 above, -90 the far side; none: a straight one. back: the pose it comes home through (may be missing): a kick bends its knee again before the foot goes down, a flying knee lands on bent legs; with it the leg is also drawn up calmly before the blow and not torn up.</summary>
-public class Blow { public Pose coil, way, hit, back; public Part part; public float? swing; public enum Part { LeadHand, RearHand, LeadKnee, RearKnee, LeadFoot, RearFoot } }
+public class Blow { public Pose coil, way, hit, back, wide; public Part part; public float? swing; public enum Part { LeadHand, RearHand, LeadKnee, RearKnee, LeadFoot, RearFoot } }
 
 /// <summary>All key poses. Drawn after what fighters do in Guilty Gear: hips very low, feet far apart, the chest wrung from one side to the other, one long line from the standing foot into the blow.</summary>
 public static partial class Poses
 {
+    static readonly Dictionary<Blow, Blow> hard = new(); static readonly Dictionary<Pose, Pose> harsh = new();
+    /// <summary>The same blow as a critical one: wound up further, hips and shoulders turned further into it, and past the hit the hand sweeps on in the way of the turn (wide). Where and when it hits does not change.</summary>
+    public static Blow Hard(Blow b)
+    {
+        if (hard.TryGetValue(b, out var h)) return h;
+        float side = b.hit.twist >= b.coil.twist ? 1 : -1; bool lead = b.part == Blow.Part.LeadHand, rear = b.part == Blow.Part.RearHand;
+        Pose Turned(Pose p, float twist, float turn) { var q = Pose.Mix(p, p, 0); q.twist += side * twist; q.turn += side * turn; return q; }
+        bool blade = b.hit.aim > 0; float draw = blade ? 0 : .30f;          // a blade drawn back like a fist would go through her own dress: there the whole body sinks back instead
+        var coil = blade ? Turned(b.coil, 0, -8) : Turned(b.coil, -30, -20); coil.hip += blade ? new Vector2(-.13f, -.08f) : new Vector2(-.08f, -.06f); if (lead) { coil.lead.x -= draw; coil.lead.y -= .06f; } if (rear) { coil.rear.x -= draw; coil.rear.y -= .06f; }
+        var hit = blade ? Turned(b.hit, 4, 3) : Turned(b.hit, 14, 10); hit.hip.x += .04f; var wide = blade ? Turned(hit, 12, 8) : Turned(hit, 34, 22); wide.hip += new Vector2(.05f, -.03f);          // a thrust stays in its line; only then the blade is torn out to the side
+        Vector3 On(Vector3 v) => Quaternion.AngleAxis((blade ? -20 : -48) * side, Vector3.up) * v; if (blade && b.swing == null) wide.staff = Quaternion.AngleAxis(-32 * side, Vector3.up) * wide.staff;
+        if (lead) { wide.lead = On(wide.lead).normalized * .97f; wide.leadElbow = On(wide.leadElbow); } if (rear) { wide.rear = On(wide.rear).normalized * .97f; wide.rearElbow = On(wide.rearElbow); }
+        return hard[b] = new Blow { coil = coil, way = b.way, hit = hit, back = b.back, wide = wide, part = b.part, swing = b.swing };
+    }
+    /// <summary>A hurt pose after a critical blow: the same, thrown further out of the stance.</summary>
+    public static Pose Harsh(Pose hurt, Pose stance, float much) => harsh.TryGetValue(hurt, out var p) ? p : harsh[hurt] = Pose.Mix(stance, hurt, much);
+
     static Vector2 H(float x, float y) => new(x, y);
     static Vector3 P(float x, float y, float z = 0) => new(x, y, z);
 
