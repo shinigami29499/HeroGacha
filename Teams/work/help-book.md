@@ -12,3 +12,5 @@ Brief: D:/AnimeArt/HeroGacha/work/briefs/help-book.md. Branch `claude/help-statu
 ## Steps
 - 2026-12-28 first text by the pattern, then rewritten common-to-special with the eight categories and First fight; new facts in Glossary.
 - 2026-12-28 page built (start, category, entry, special parts), drawn outside Unity, drafts mailed. Next: WORDS.md, BookCheck.
+- 2026-12-28 WORDS.md "Help book" section and the help part of BookCheck written; claude/interface-lead merged again (one conflict in Glossary.cs, solved).
+- 2026-12-28 lead's two draft faults and the five "mend on the way" points done; compiles, 9 chapters drawn, 0 cuts. Next: merge_ready for part 1, then part 2.

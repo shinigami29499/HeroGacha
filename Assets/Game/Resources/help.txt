@@ -8,7 +8,7 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 - [on:After a round:] heroes still standing [heal:heal] 25% health
 - [on:Fallen:] stay down until [revive:revived]
 - [on:Lost:] when every hero is down
-! You step in with skills, ultimates and positions.
+! Use skills, ultimates and positions to help.
 
 ## Your buttons | spark
 = Skill, ultimate, automatic play and speed.
@@ -51,14 +51,14 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 
 ## Assassin | assassin
 = An enemy that goes for your ranged and support heroes.
-- [on:Attacks first:] the one with the least health
+- [on:Attacks first:] long range, then the least health
 - [on:From:] round 3
-! A warrior nearby stops its dash.
+! Keep a warrior close to stop its dash.
 
 ## Thrower | ranger
 = An enemy that throws stars from afar.
 - [on:From:] round 2
-! Reach it with a warrior.
+! Walk Lin up to it.
 
 ## Enemy knight | knight
 = An enemy that stands in front and lasts longer.
@@ -70,6 +70,7 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 = A huge enemy with 6 times the health.
 - [on:Comes:] every 5th round
 - [on:Its blows:] heavy, they [down:knock down]
+- [on:Defense:] [n:-@foedefense%] from every hit, as knights
 - [on:Never:] knocked down, never [block:blocks]
 - [on:Can:] be [stun:stunned]
 ! Save ultimates for it.
@@ -143,7 +144,6 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 ## Block | guard
 = A blocked hit does no damage.
 - [on:While stunned:] not possible
-! A [counter:counter] may follow.
 ### Lin
 - [on:Chance:] [n:@block%]
 - [on:Fire Dome:] stops every hit, even while she is [stun:stunned]
@@ -159,7 +159,6 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 
 ## Counter | fist
 = Striking back after a block or an evade.
-! Nothing to press.
 ### Lin
 - [on:After a block:] [n:@punch damage] to all in front
 - [on:After an evade:] [n:@point damage] to a [point:weak point]
@@ -168,7 +167,7 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 ## Shots | arrow
 = Stars thrown from afar can be stopped too.
 - [on:Counter:] only if the thrower is within reach
-! Raise the dome, or send a warrior.
+! Walk Lin up to the thrower.
 ### Lin
 - [on:Block or evade:] as against a blow
 - [on:Fire Dome:] sends the star back
@@ -185,7 +184,7 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 ## Invulnerable | wall
 = Cannot be damaged.
 - [on:Ultimates:] while a hero uses one
-! An ultimate can save a hero from a heavy hit.
+! Use an ultimate to sit out a heavy hit.
 ### Celestia
 - [on:Unbroken Vow:] [n:@vowsafe s] at [n:@vowfirst%] and [n:@vowsecond%] health
 
@@ -198,7 +197,7 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 - [on:Speed:] [n:@walkfast m/s], in combat [n:@walkmed m/s]
 - [on:Never:] runs
 
-## Run | pace
+## Run | speed
 = The usual way to get to a target.
 - [on:In combat:] slower
 ### Warrior
@@ -208,7 +207,7 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 ### Lin
 - [on:Own:] runs with her head low
 
-## Dash | speed
+## Dash | storm
 = A very fast movement to a target.
 - [on:Speed:] [n:@dash m/s], faster than any run
 - [on:Use:] happens by itself
@@ -222,22 +221,24 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 - [on:Arrival:] [mini:mini stun], around to the back, strikes
 - [on:First hit:] [crit:critical] within [n:@sure s]
 - [on:Again:] after [n:@huntrest s]
-! Only a warrior stops it.
+! Keep a warrior near your support.
 ### Lin
-- [on:Own:] a flying knee
+- [on:As the warrior:] but she flies in with a knee
+- [on:Hit:] [n:@knee damage] as she arrives
+- [on:Also:] ends a long run of hers
 
 ## Teleport | vanish
 = Not in the game yet.
 
 # status Status
 > What stays on a fighter
-## Stun | hammer
+## Stun | light
 = Unable to act.
 - [on:Lasts:] [n:@held s]
 - [on:From:] skills, and lightning in a thunderstorm
 - [on:A second one:] does not make it longer
 - [on:After it:] no new [stun:stun] for [n:@breath s]
-! Celestia's [cleanse:cleanse] ends it.
+! Use Sanctuary to free a stunned hero.
 ### Lin: Dragon Flame
 - [on:Goes through:] [immune:immune] to [stun:stun], and starts anew
 
@@ -250,6 +251,10 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 - [on:Each level:] [n:@flame damage/sec] for [n:@burnlasts s]
 - [on:Two of her:] each one's burn counts on its own
 ! Keep her on one enemy to build levels.
+
+## Poison | skull
+= Takes damage every second.
+- [on:In fights:] not in the game yet
 
 ## Weaken | power
 = The enemy deals less damage.
@@ -281,7 +286,7 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 - [on:Fire Dome:] [n:@barrier] strength, [n:@dometime s]
 - [on:Return to Light:] [n:@lightbarrier%] health, [n:@lightveil s]
 ### Less damage taken
-- [on:Lin:] [n:-@linguard%] always, more with Last Ember
+- [on:Lin:] [n:-@lindefense%] from hits by her defense, more with Last Ember
 - [on:Sanctuary:] [n:-@shelterguard%] for those it covers
 
 # reactions Reactions
@@ -296,10 +301,10 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 - [on:From:] a strong blow, or several quick ones
 - [on:Also:] a stopped dash, an assassin arriving
 
-## Push back | speed
+## Push back | leap
 = Moved back, still standing.
 - [on:From:] blows, the Fire Dome, a stopped dash
-! Sanctuary and the Fire Dome keep heroes in place.
+! Use Sanctuary to hold heroes in place.
 
 ## Knockdown | taunt
 = Thrown to the ground, unable to act until up again.
@@ -308,12 +313,12 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 - [on:If stunned:] stays down until the [stun:stun] ends
 - [on:After it:] plain blows cannot knock down for a moment
 - [on:Giants:] stay standing
-! Sanctuary and the Fire Dome keep heroes on their feet.
+! Use Sanctuary to keep heroes on their feet.
 
 ## Knock away | fangs
 = [push:Push back] and [down:knockdown] together.
 - [on:From:] heavy blows, Sanctuary, Unbroken Vow, Dragon Flame
-! It buys your support room.
+! Use Sanctuary to knock enemies off your support.
 
 ## Two immunities | lock
 = One against being moved, one against [stun:stun].
@@ -326,14 +331,14 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 = Fighting, so moving more slowly.
 - [on:Melee:] locking somebody, or locked
 - [on:Ranged, support:] an enemy within range, or locked
-! Out of combat, everybody moves faster.
+- [on:Out of it:] everybody moves faster
 
 ## Target | range
 = The one enemy a fighter goes for.
 ### Warrior
 - [on:First:] whoever is on a ranged ally, then assassins
 ### Assassin
-- [on:First:] ranged and support, the least health
+- [on:First:] long range, then med range, the least health
 ### Support
 - [on:First:] an enemy within reach
 

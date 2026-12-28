@@ -27,13 +27,13 @@ public static class GroundCheck
             if (!stood) foreach (var (name, far) in new[] { ("middle", 0f), ("half way", .55f), ("rim", 1.06f) })
             {
                 var spot = mid + Vector3.right * (far * Wide); if (!dug) { Keep(hero, spot); dug = Crater.Dig(mid, Wide, 1); if (!dug) break; }
-                float body = 0, feet = 0; int judged = 0, calm = 0;
+                float body = 0, feet = 0; int judged = 0, calm = 0; string then = "";
                 for (int i = 0; i < 52 && whole; i++)
                 {
                     Clear(); Keep(hero, spot); yield return null; if (!Fine()) { whole = false; break; } calm = hero.Striking || hero.Rushing ? 0 : calm + 1; if (i < 36 || calm < 16) continue;
-                    body = Mathf.Max(body, (hero.Shift - Crater.Shift(hero.transform.position, Crater.Level(hero.transform.position))).magnitude); for (int k = 0; k < 2; k++) if (hero.Frame.Off(k) is >= 0 and var off) { judged++; feet = Mathf.Max(feet, off); }
+                    body = Mathf.Max(body, (hero.Shift - Crater.Shift(hero.transform.position, Crater.Level(hero.transform.position))).magnitude); for (int k = 0; k < 2; k++) if (hero.Frame.Off(k) is >= 0 and var off) { judged++; if (off > feet) { feet = off; if (off >= Near) then = $", foot {k} in picture {i}: {hero.Showing}, steps {hero.Steps.magnitude:0.00}, facing {hero.transform.forward.x:0.0}, pushed {hero.Nudged.magnitude:0.00}"; } }
                 }
-                if (judged == 0) whole = false; if (!whole) break; bool ok = body < Near && feet < Near; said += $" {name} at {Crater.Ground(spot):0.00} m: body {body * 100:0.0} cm, feet {feet * 100:0.0} cm off ({judged} judged) {Say(ok && Mathf.Abs(Crater.Ground(spot)) > .01f)};";
+                if (judged == 0) whole = false; if (!whole) break; bool ok = body < Near && feet < Near; said += $" {name} at {Crater.Ground(spot):0.00} m: body {body * 100:0.0} cm, feet {feet * 100:0.0} cm off ({judged} judged{then}) {Say(ok && Mathf.Abs(Crater.Ground(spot)) > .01f)};";
             }
             if (!dug) { log.WriteLine("ground: WRONG, no crater. Has the scene been built since Crater.shader came?"); break; }
             if (!whole) { log.WriteLine($"ground: try {tries + 1} was disturbed, once more"); continue; }

@@ -140,4 +140,8 @@ No icon: mini stun, knock away and drag are over at once; Gentle Flame is always
 
 **Common to special:** what holds for everyone stands once, at the top. A special part names only the difference.
 
+**Reaction names,** the same in the book, the skill texts and on the playground: Push back, Knockdown, Knock away (= Push back and Knockdown), Mini stun, Stun. The code and `REACTIONS.md` call them Push, Slam and Throw. Pull and Launch are in the playground only.
+
+**"Do this"** is something the player does, never a fact.
+
 **Rules:** the words of the skill texts, the same marks and rates ("2 damage/sec for 6 s"). Only the effect: no looks, except in Poses. A skill is never written twice: `% Warrior 1` shows its tooltip text. What the game does not have is left out, or says "Not in the game yet". What a class without a design does is not guessed. Left out as well: formulas, how a fighter weighs targets, check limits, frame timing.

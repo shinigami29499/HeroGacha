@@ -92,9 +92,9 @@ public partial class Hud
         int rows = (HelpBook.Count + 2) / 4; float w = 440, h = Mathf.Min(398, (792 - (rows - 1) * 20) / Mathf.Max(1, rows));
         for (int i = 1; i < HelpBook.Count; i++)
         {
-            int k = i; var c = HelpBook[i]; var tile = HelpPlate(on, 50 + (i - 1) % 4 * (w + 20), 264 + (i - 1) / 4 * (h + 20), w, h, () => HelpGo(1, k, 0, false), "chapter" + i); HelpBadge(tile, 24, 24, 88, c.cards[0].sign, HelpColor(i));
-            Word(At(tile, 130, 24, w - 142, 48), c.title, 36, Ink, thick: true, dark: false); Word(At(tile, 130, 72, w - 142, 60), c.about, 24, Lead, TextAnchor.UpperLeft, dark: false, wrap: true);
-            Flat(At(tile, 28, 144, w - 56, 3), HelpColor(i)); Word(At(tile, 28, 162, w - 56, h - 174), HelpNames(c), 28, Ink, TextAnchor.UpperLeft, dark: false, wrap: true);
+            int k = i; var c = HelpBook[i]; var tile = HelpPlate(on, 50 + (i - 1) % 4 * (w + 20), 264 + (i - 1) / 4 * (h + 20), w, h, () => HelpGo(1, k, 0, false), "chapter" + i); HelpBadge(tile, w / 2 - 64, 16, 128, c.cards[0].sign, HelpColor(i));
+            Word(At(tile, 12, 150, w - 24, 48), c.title, 38, Ink, TextAnchor.MiddleCenter, true, false); Word(At(tile, 12, 198, w - 24, 32), c.about, 24, Lead, TextAnchor.MiddleCenter, dark: false);
+            Flat(At(tile, 60, 238, w - 120, 3), HelpColor(i)); Word(At(tile, 16, 248, w - 32, h - 254), HelpNames(c), 28, Ink, TextAnchor.MiddleCenter, dark: false, wrap: true);
         }
     }
 
