@@ -1,28 +1,29 @@
 # State of the work
 
-Written by the main session only (the coordinator). Last change: 29 December 2026, 02:10. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
+Written by the main session only (the coordinator). Last change: 29 December 2026, 02:45. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
 
-## Now (29 December, 02:10): read this first, it beats everything older below
+## Now (29 December, 02:45): read this first, it beats everything older below
 
 | Version | What is in it | Where it stands |
 | --- | --- | --- |
-| 1.23 | cards, face cards in the fight, .exe | out; not tried on a phone |
-| **1.24** | playground list, skill pages, new fire, targeting fix, fight fixes | fight lead's part done (`d96c8649`), interface lead's Unity turn (`7121c694` joined), then the release lead builds and ships |
-| 1.25 | story scenes, eight chapters, crushing blow, the Unquiet, sound, clean-up, number colours, Lin's fire that covers hands and feet, Celestia's own body if good | `claude/next-125`; after 1.24: VFX lead's turn, then the motion lead's |
-| after 1.25 | the new look, moving cards of Celestia and Lielle, titles, gradients | `claude/interface-look` |
+| **1.24** | saved progress, missions, mail, daily gift, chapters by winning, playground list, skill pages, new fire, targeting fix, fight fixes | **out**, build 24, 02:38, `main` at `cff2826d`; not tried on a phone, nor the .exe's window and mouse |
+| 1.25 | story scenes, eight chapters, crushing blow, the Unquiet, sound, number colours, no 1 2 3; Lin's round fire if it passes tonight | `claude/next-125`; VFX lead has the Unity turn |
+| 1.25.1 | what was not ready: Lin's round fire, new Fire Dome, Lin's card B, Celestia's own body if the film is good | VFX, design and motion leads |
+| 1.25.2 | the clean-up alone, so a fault can be traced to it | `claude/release-cleanup`; line "fallen hero, hips" still unsolved |
+| after that | the new look with the immersive home screen and face cards, moving cards of Celestia and Lielle, titles, gradients | `claude/interface-look` |
 | 1.26 | Lielle to play, recruiting, stacks | `claude/interface-126`, `claude/stacks`, `claude/lielle` |
 | 1.27 | Evamor | order settled, drawing next |
 
 | Lead | Now | Next |
 | --- | --- | --- |
-| Fight | hands motion over | stacks, Lielle stands longer, rules of Evamor |
-| Motion (new) | takes over; Celestia's staff and sleeves | Lielle's moves, Evamor's plan |
+| Fight | stacks for 1.26 | Lielle stands longer, rules of Evamor |
+| Motion (new) | joins the two repairs of Celestia's staff and sleeves (`076c446b`) | her film in Unity, Lielle's moves, Evamor's plan |
 | VFX | Lin's round fire with smoke, no points | Unity turn for 1.25, Fire Dome as a shell of fire (built, `ce90f9cd`, not seen), slashes |
 | Design (cards and drawings) | Lin's card B, finished | Celestia's clip in Flow, face cards (three for each hero), Evamor's sheet, sketches of the home background, Celestia's hand if still needed, skill pictures (Celestia, then Lin) |
 | Model (new) | takes over; Lielle's body | heads from the side, Evamor's two bodies after the sheet |
-| Interface | 1.24 in Unity | numbers and bars for 1.25, the new look |
+| Interface | numbers and bars for 1.25 | still pictures of the new home screen and hero page, the new look |
 | UI writer, Story | idle, all delivered | texts of Evamor's skills; whatever changes |
-| Release | waits for 1.24 | build, ship, clean-up test |
+| Release | 1.24 shipped | 1.25 in three parts, the .exe tried by hand |
 
 **Waits for the owner's eye:** Celestia's clip (to be saved from Flow), Evamor's sheet, Celestia's fight film, before and after of the new look. **Only the owner can do:** try a version on the phone.
 
