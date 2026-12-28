@@ -6,12 +6,12 @@ Written by the main session only. Last change: 28 December 2026, about 20:00, at
 
 The owner, 28 December: "start wraping up for claude session. delete all un use claude session", then "some left but keep it for tmr session. now wrap all update, and close so we work on claude". Read as: tomorrow's work starts in Claude, maybe without Orca; these notes and the team notes are enough to go on from "continue".
 
-1. **1.21:** the release lead had it joined on `claude/release-lead-2` and waited for the heavy lock. It holds: no chevrons, shorter help book, the UI writer's new texts. Check `git log main`; if it is not out, release it (`Teams/release.md`).
+1. **1.21 (build 21) is out** (no chevrons, shorter help book, the UI writer's new texts, hero stories and Celestia's heal from before; not tried on a phone). `main` `50c55492`; all notes branches are joined except design's.
 2. **Cards:** the design lead repaints Celestia's face so that she looks a bit up. Show the owner the three cards side by side when that is done (`D:\AnimeArt\HeroGacha\work\card-style\`, `Teams/design.md`).
 3. **Celestia's own body and new light:** one Unity turn of about an hour, never run yet. `Teams/fight.md` on `claude/fight-lead-2` says how. Branches `claude/celestia-body` and `claude/body-and-light` exist only on this PC: keep them.
 4. **The owner's picks** below.
 
-1.20 (build 20) is out: Third Light only heals. 1.19 brought the hero stories. None of 1.6 to 1.20 was tried on a phone by us; the owner has run the game and fetched an update on theirs.
+1.20 made Third Light only heal; 1.19 brought the hero stories. None of 1.6 to 1.21 was tried on a phone by us; the owner has run the game and fetched an update on theirs.
 
 ## Waiting for the owner
 
@@ -52,9 +52,9 @@ Tiers: [WORKING.md](WORKING.md), "Agent budget". Checked 28 December 2026, accou
 | Design | `claude/design-lead-2` | cards (above); then Celestia's sleeve and staff physics; card videos on hold |
 | Fight | `claude/fight-lead-2` | Celestia's body, holy beam, Lin's soft fire: written, not run |
 | Interface | `claude/interface-lead-2` | layout and code only; three drawings wait for picks |
-| UI writer | `claude/ui-writer` | owns every interface word and patch note; texts in 1.21, not all seen in Unity (`Teams/words.md`) |
+| UI writer | `claude/ui-writer` (joined) | owns every interface word and patch note; texts out in 1.21 (`Teams/words.md`) |
 | Story | `claude/story-lead` | story written; waits for the plot-hole answers |
-| Release | `claude/release-lead-2` | 1.20 out, 1.21 in hand |
+| Release | `claude/release-lead-2` | 1.21 out; Unity closed |
 
 Team notes are `Teams/<team>.md`, newest on the team's branch. Orca workspaces of the leads: `C:/Users/hangu/orca/workspaces/HeroGacha/`.
 
