@@ -15,7 +15,7 @@
 - [on:Fights:] up close
 - [on:Target:] the weakest ranged or support enemy
 - [on:Moves:] runs fast and dashes to the target
-- [on:Special:] [stun:stuns], gets behind, first hit [crit:critical]
+- [on:Special:] [mini:mini stun], gets behind, first hit [crit:critical]
 - Enemy only for now.
 
 ## More classes
@@ -67,8 +67,54 @@
 
 ## Behind the back | assassin
 - [on:When:] an assassin reaches a ranged or support enemy
-- [on:Then:] short [stun:stun], around to the back, strikes
+- [on:Then:] [mini:mini stun], around to the back, strikes
 - [on:First hit:] [crit:critical]
+
+# status Status and hits
+## Stun | hammer
+- [on:Means:] unable to act
+- [on:From:] some skills, and lightning
+- [on:Again:] a second [stun:stun] does not make it longer
+- [on:Afterwards:] [immune:immune] to [stun:stun] for a moment
+- [on:Dragon Flame:] stuns even then, and starts a stun anew
+
+## Mini stun | hammer
+- [on:Means:] the current action is interrupted
+- [on:From:] a strong blow, or several quick ones
+- [on:Also:] a stopped dash, or an assassin's pounce
+
+## Push back | speed
+- [on:Means:] moved back, still standing
+- [on:From:] blows, a Fire Dome, a stopped dash
+
+## Knockdown | hammer
+- [on:Means:] thrown to the ground, unable to act until up
+- [on:From:] heavy blows, lightning, Dragon Flame
+- [on:While down:] still takes damage, blows do not move it
+- [on:If stunned:] stays down until the [stun:stun] ends
+- [on:Afterwards:] plain blows cannot knock down for a moment
+- [on:Giants:] stay standing
+
+## Knock away | hammer
+- [on:Means:] [push:push back] and [down:knockdown] together
+- [on:From:] heavy blows, Sanctuary, Unbroken Vow, Dragon Flame
+
+## Burn | burn
+- [on:From:] Lin's fire
+- [on:Levels:] every [n:@burnstep] [stacks:stacks] become 1 level
+- [on:Damage:] each level hurts every second, stacks alone do not
+- [on:Time:] new [burn:burn] restarts it
+- [on:Two Lins:] each one's [burn:burn] counts on its own
+
+## Weaken | power
+- [on:From:] Celestia's attacks
+- [on:Does:] [n:-@weakencut%] damage dealt
+- [on:Again:] restarts the time, never adds up
+
+## Cleanse | bless
+- [on:From:] Celestia, for herself and allies
+- [on:Removes:] bad states, such as [stun:stun]
+- [on:If down:] gets up without waiting out the [stun:stun]
 
 # defence Defence
 ## Block | guard
@@ -99,9 +145,9 @@
 
 ## Immune | lock
 - [on:Means:] not affected by the named effect
-- [on:Inside Fire Dome:] no [down:knockdown]; blows the dome stops never push
+- [on:Inside Fire Dome:] no [push:push back], [down:knockdown] or [stun:stun]
 - [on:Under Sanctuary:] no [push:push back], no [down:knockdown]
-- [on:Still works:] [stun:stun]
+- [on:Still works:] [stun:stun] under Sanctuary
 
 ## Counter | fist
 - [on:Lin:] strikes back after a [block:block] or an [evade:evade]
