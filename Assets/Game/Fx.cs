@@ -645,6 +645,9 @@ public class Fx : MonoBehaviour
         UnityEngine.Rendering.CommandBufferPool.Release(c);
     }
 
+    // Meshes of shades that are over are kept for the next ones: making and destroying one for every part of a body at every dash costs time. So many at most.
+    static readonly System.Collections.Generic.Stack<Mesh> idle = new(); const int Kept = 16;
+
     class Stamp { public (Mesh mesh, Matrix4x4 at, Material[] skin)[] shapes; public Vector3 move, middle; public float row, age; }
 
     /// <summary>Leaves the pose of this moment standing as a shade, and for some seconds one more for every bit of the way. fresh: each with the pose of its own moment.</summary>
@@ -690,7 +693,7 @@ public class Fx : MonoBehaviour
         (Mesh, Matrix4x4, Material[])[] Bake()
         {
             var all = new (Mesh, Matrix4x4, Material[])[skins.Length];
-            for (int i = 0; i < skins.Length; i++) { var m = new Mesh(); made.Add(m); skins[i].BakeMesh(m, true); Lighter(m, skins[i].sharedMesh); all[i] = (m, skins[i].transform.localToWorldMatrix, skins[i].sharedMaterials); }
+            for (int i = 0; i < skins.Length; i++) { var m = idle.Count > 0 ? idle.Pop() : null; if (m) m.Clear(); else m = new Mesh(); made.Add(m); skins[i].BakeMesh(m, true); Lighter(m, skins[i].sharedMesh); all[i] = (m, skins[i].transform.localToWorldMatrix, skins[i].sharedMaterials); }
             return all;
         }
         var shapes = Bake(); Vector3 baked = f.Drawn, last = baked;
@@ -715,7 +718,7 @@ public class Fx : MonoBehaviour
             }
             yield return null;
         }
-        foreach (var m in made) Destroy(m);
+        foreach (var m in made) if (idle.Count < Kept) idle.Push(m); else Destroy(m);
     }
 
     /// <summary>Dust from the floor. at: spot on the floor, way: where it is blown.</summary>
