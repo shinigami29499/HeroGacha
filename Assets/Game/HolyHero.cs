@@ -59,7 +59,7 @@ public partial class Hero
         if (before < Celeste.FleeAfter && fled >= Celeste.FleeAfter)
         {
             gap = 0;
-            var to = Celeste.Refuge(this); Ghosts.Leave(this, 3, .6f, .2f); Holy.Fled(this, transform.position, to); Place_(new Vector3(to.x, transform.position.y, to.z)); Escapes++;
+            var to = Celeste.Refuge(this); Ghosts.Leave(this, 3, .6f, .2f); Holy.Blink(this, transform.position, to); Place_(new Vector3(to.x, transform.position.y, to.z)); Escapes++;
             Ranked near = null; float least = 99; foreach (var f in All) if (f is Foe { Alive: true } x && Flat(x.transform.position - transform.position).magnitude is var d && d < least) { least = d; near = x; } if (near) Face(near.transform.position - transform.position);
         }
         if (fled < Celeste.FleeAfter) return; gap += dt; if (gap >= Celeste.PulseLate || gap >= Celeste.PulseSoon && Celeste.Pressed(this)) { gap = 0; pulsed++; Pulses++; Pulsed += Celeste.Pulse(this); Holy.Pulse(this, pulsed, Celeste.PulseWide); }
