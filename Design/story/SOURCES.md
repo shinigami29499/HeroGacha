@@ -16,3 +16,16 @@ Looking only. Ideas, never text, and no character or setting of a modern work or
 | Lilura | https://nabasque.eus/names.html , https://www.ehu.eus/eeh/cgi/bila?h=lilura | name |
 
 Not checked: the German word *Lilie* is from our own knowledge.
+
+## Second round, 28 December 2026 (also search summaries)
+
+| Subject | Read at | Idea drawn |
+| --- | --- | --- |
+| Qilin | https://www.worldhistory.org/Qilin/ , https://en.wikipedia.org/wiki/Qilin | name "Lin"; a gentle sign beast |
+| Linnet | https://en.wikipedia.org/wiki/Common_linnet | name |
+| Twinflower | https://en.wikipedia.org/wiki/Linnaea | name |
+| Styx oath (Hesiod) | https://en.wikipedia.org/wiki/Styx | vows sworn on water |
+| Fisher King (Chrétien de Troyes) | https://en.wikipedia.org/wiki/Fisher_King | a waste land healed by a question |
+| Watchers (1 Enoch), Tiamat (Enuma Elish) | https://en.wikipedia.com/wiki/I_Enoch | angels who came down; monsters with a mother |
+
+Not checked: Elpis and Latin *caelestis*, *aurum* are from our own knowledge.

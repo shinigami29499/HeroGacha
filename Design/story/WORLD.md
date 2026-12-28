@@ -1,8 +1,8 @@
 # World and heroes
 
-**Proposal, 28 December 2026. Nothing here is decided until the owner says yes.** The owner's own words are only: a fantasy world with angels, a goddess, monsters and knights; Lin a serious lone warrior who loves small things; Celestia naive, soft and hopeful, with a staff and a flower spell of white light; the new hero's water, one rapier, "Personality, cunning, always smile but have dark personality, betrayal". All else is ours. Story only: no skills or game rules follow from it.
+**Proposal, 28 December 2026. The world and the lores are neither approved nor refused: the owner is thinking ("World build u study for now"). None of it goes into the game.** The only decision: the water assassin is **Lielle** ("Lielle is good"). The owner's own words are only: a fantasy world with angels, a goddess, monsters and knights; Lin a serious lone warrior who loves small things; Celestia naive, soft and hopeful, with a staff and a flower spell of white light; the new hero's water, one rapier, "Personality, cunning, always smile but have dark personality, betrayal". All else is ours. Story only: no skills or game rules follow from it.
 
-"Lilie" is a stand-in until the owner picks a name ([NAMES.md](NAMES.md)).
+Names: [NAMES.md](NAMES.md). Deeper notes for us: [STUDY.md](STUDY.md).
 
 ## The world, short (for the game)
 
@@ -39,7 +39,7 @@ She set out to meet the people she had prayed for. She trusts every stranger, fo
 **Secret**
 The flower in her hand is the last spark of the Goddess. She thinks it is only a healing spell. The angels know, and they are watching.
 
-### Lilie (the water assassin)
+### Lielle (the water assassin)
 
 > "Of course you can trust me. Close your eyes."
 
@@ -76,7 +76,7 @@ Adult. Belongs to the middle of this world: the light of the Goddess. Naive beca
 
 With Lin: Celestia talks, Lin does not. Lin stands in front of her without being asked, and counts her among the small things. She would never say so.
 
-### Lilie
+### Lielle
 
 Adult. The smile is older than the betrayal; after it, the smile became a tool. She is not sorry. She is patient, polite and keeps every promise that costs her nothing. Water, because it takes the shape of any cup and still goes where it wants. The white lily is what she wore the winter they gave her away.
 
@@ -86,6 +86,5 @@ Ideas taken from: the drowned and wronged girl who returns as a water spirit (ru
 
 ## Open points
 
-- The name of the new hero.
-- Does Lilie betray the player's team one day? Proposed: not told. "She is on your side today" is the feeling to keep.
+- Does Lielle betray the player's team one day? Proposed: not told. "She is on your side today" is the feeling to keep.
 - Is the Goddess's silence the right big mystery?
