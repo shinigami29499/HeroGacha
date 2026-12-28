@@ -9,6 +9,8 @@ public partial class Hero : Ranked
     public static readonly List<Hero> Team = new(); static Hero leader;
     /// <summary>The leader: chosen by the player, or the first one who still stands.</summary>
     public static Hero One { get { if (leader && leader.Alive) return leader; foreach (var h in Team) if (h && h.Alive) return h; return leader ? leader : Team.Count > 0 ? Team[0] : null; } set => leader = value; }
+    /// <summary>A hero who is not the one the player looks at: what he does is drawn smaller.</summary>
+    public static bool Unwatched(Fighter f) => f is Hero h && Team.Count > 1 && h != One;
     public static bool Beaten { get { if (Playground.On) return false; foreach (var h in Team) if (h && (h.Alive || Holy.Returning(h))) return false; return Team.Count > 0; } }
 
     public Job job; public int level = 1; public Kit Kit { get; private set; } public int Place { get; private set; }

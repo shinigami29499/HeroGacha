@@ -23,7 +23,7 @@ public static class Hits
     public static void Clear() { foreach (var m in All) m.on = false; }
 
     /// <summary>A usual blow covers about a third of the body, a strong or heavy one at most two thirds, only the giant fist and the slam more: the fighters have to stay readable in a crowd.</summary>
-    static float Wide(Size s) => s switch { Size.Flinch => .36f, Size.Stop => .39f, Size.Strong => .48f, Size.Heavy => .50f, Size.Great => 1.00f, Size.Block => .46f, _ => .13f };
+    static float Wide(Size s) => s switch { Size.Flinch => .42f, Size.Stop => .44f, Size.Strong => .48f, Size.Heavy => .50f, Size.Great => 1.00f, Size.Block => .46f, _ => .13f };
     static float Lasts(Size s) => s switch { Size.Flinch => .30f, Size.Stop => .34f, Size.Strong => .46f, Size.Heavy => .52f, Size.Great => .60f, Size.Block => .30f, _ => .60f };
     /// <summary>How much of a body one sign covers, 0..1 of its height. The sparks that fly on do not count.</summary>
     public static float Part(Mark m) => m.wide * Span / Tall;
@@ -38,8 +38,8 @@ public static class Hits
         var size = s.weight >= 3 ? Size.Great : s.heavy && !s.mild || by is Foe { Giant: true } ? Size.Heavy : s.heavy || s.critical || s.weight > 0 || impact == Fighter.Impact.Fall ? Size.Strong : impact == Fighter.Impact.Flinch ? Size.Flinch : Size.Stop;
         var look = s.kind switch { Texts.Kind.Poison => Look.Venom, Texts.Kind.Burn => Look.Fire, Texts.Kind.Holy => Look.Holy, _ => by == who ? Look.Cold : Of(tone) };          // by == who: lightning
         var at = Contact(who, point, away); var form = Shape(s); 
-        bool plain = size != Size.Great && form != Form.Giant && s.name != "giant fist" && s.kind == default; float lit = plain && by is Hero h ? h.Flare : 1;          // without stacks her blow is smaller and calmer
-        var m = Put(size, look, at, away, form == Form.Giant ? 1.6f : (s.critical && size == Size.Strong ? 1.08f : 1) * Mathf.Lerp(.70f, 1, Mathf.Sqrt(lit)), form); m.lit = lit; Made?.Invoke(who, by, s, m); return at;
+        bool plain = size != Size.Great && form != Form.Giant && s.name != "giant fist" && s.kind == default; float lit = plain && by is Hero h ? h.Flare : 1, seen = Hero.Unwatched(by) ? .80f : 1;          // without stacks her blow is smaller and calmer
+        var m = Put(size, look, at, away, form == Form.Giant ? 1.6f : (s.critical && size == Size.Strong ? 1.08f : 1) * Mathf.Lerp(.84f, 1, Mathf.Sqrt(lit)) * seen, form); m.lit = lit; Made?.Invoke(who, by, s, m); return at;
     }
 
     /// <summary>A blow or shot was stopped at this place. out_: from the defender to the one who struck.</summary>
