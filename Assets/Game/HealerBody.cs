@@ -6,12 +6,13 @@ public class HealerBody
 {
     const float Foot = .80f;          // the staff in the fight, metres below the fist
     // Metres on the screen between the middle of her face and: the shaft, the middle of the head of the staff (a ring), a fist. The same numbers as in Tools/play_moves.py.
-    const float OffShaft = .17f, OffHead = .26f, OffFist = .20f, HeadAt = .51f, Slide = .18f, SlideBoth = .04f;
+    const float OffShaft = .17f, OffHead = .26f, OffFist = .22f, HeadAt = .51f, Slide = .18f, SlideBoth = .04f;
     const float Fists = .07f;          // so near do the two hands come on the shaft, unless a pose asks for less
     readonly Transform root, staff, neck, head, chest; readonly Poser poser; readonly Cloth cloth;
     readonly Transform[] upper = new Transform[2], lower = new Transform[2], hand = new Transform[2];          // 0 left, 1 right
     readonly Quaternion[] handRest = new Quaternion[2]; readonly Quaternion neckRest, headRest, chestRest, staffRest;
     readonly Vector3 offset; readonly float handScale;          // from the left wrist to the middle of the fist, seen from her root
+    Vector3 lain; float lies;          // where the staff lies beside her, and how far it is drawn there
     /// <summary>For the checks: metres between the second hand and the shaft.</summary>
     public float Gap { get; private set; }
 
@@ -46,6 +47,7 @@ public class HealerBody
         void Turn(int i, Vector3 along, float much) { var full = Grip(i, along) * root.rotation * handRest[i]; hand[i].rotation = Quaternion.Slerp(hand[i].rotation, full, much); }
 
         float on = 1 - Mathf.Pow(1 - p.both * holding, 4);          // how far the second hand is on the staff: there long before the reach ends
+        lies = Mathf.SmoothStep(0, 1, p.lying); lain = new Vector3(root.position.x, root.position.y + .035f, root.position.z) + ahead * .40f + near * (Vector3.Dot(head.position - root.position, near) + .22f);
         // Neither the staff nor the fist that holds it stands before her face: the fist gives way, then the staff leans. The turn of the fist moves the staff a little, so both are settled in a few rounds.
         Vector3 asked = way, aim = hand[first].position; var was = hand[first].rotation;
         for (int i = 0; i < 4; i++)
@@ -56,9 +58,7 @@ public class HealerBody
         }
         ClearFace(Palm(first), asked, scale, on, out way, true); hand[first].rotation = was; Turn(first, way, holding);          // an arm may not get as far as was asked
         var fist = Palm(first); float raise = Mathf.Max(0, root.position.y + .02f - (fist.y - way.y * Foot)) / Mathf.Max(.3f, way.y); var at = fist + way * raise;          // a staff that would go into the floor slides up in her fist
-        var lay = head.position;
-        var lain = new Vector3(root.position.x, root.position.y + .035f, root.position.z) + ahead * .40f + near * (Vector3.Dot(lay - root.position, near) + .22f);
-        staff.SetPositionAndRotation(Vector3.Lerp(at, lain, Mathf.SmoothStep(0, 1, p.lying)), Quaternion.LookRotation(way, near) * Quaternion.Inverse(Quaternion.LookRotation(root.forward, up)) * root.rotation * staffRest);
+        staff.SetPositionAndRotation(Vector3.Lerp(at, lain, lies), Quaternion.LookRotation(way, near) * Quaternion.Inverse(Quaternion.LookRotation(root.forward, up)) * root.rotation * staffRest);
 
         float grip = p.both * holding; Gap = 0;
         var to = Vector3.zero;
@@ -102,7 +102,7 @@ public class HealerBody
         for (int i = 0; i < 27; i++)
         {
             float t = i < 24 ? Mathf.Lerp(-Foot, .38f, i / 23f) : HeadAt + .08f * (i - 25), need = i < 24 ? OffShaft : i == 25 ? OffHead : OffHead - .025f;
-            var off = Seen(q + w * (t * scale + raise), out var near, out _);
+            var off = Seen(Vector3.Lerp(q + w * raise, lain, lies) + w * (t * scale), out var near, out _);
             if (near > -.08f) worst = Mathf.Max(worst, (need * scale - off.magnitude) * Mathf.Clamp01((near + .08f) / .05f));
         }
         return worst;

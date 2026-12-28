@@ -139,9 +139,10 @@ class Body:
         k = s.size["Staff"] / .8; off, near, v = s.seen(fist); right = unit(np.cross(vec(0, 1, 0), v)); side = 1. if off @ right >= 0 else -1.
         head = s.at[B_("C_Head")] + s.D[B_("C_Head")] @ vec(0, .11, .02)
         along = np.r_[np.linspace(STAFF_ENDS[0] * s.size["Staff"], .38 * k, 24), np.array((-.08, 0, .08)) * k + HEAD_AT * k]; need = np.r_[np.full(24, OFF_SHAFT), OFF_HEAD - .025, OFF_HEAD, OFF_HEAD - .025]; foot = STAFF_ENDS[0] * s.size["Staff"]
+        lain = vec(.40, .035, s.at[B_("C_Head")][2] + .22); lies = smooth(s.lying)          # where hold_staff draws the staff while she lies down
         def shorts(q, ws):
             """How far the staff is too close to her face, fist at q, for every direction of ws (n, 3); below 0: clear."""
-            low = np.maximum(0, .02 - (q[1] + ws[:, 1] * foot)) / np.maximum(.3, ws[:, 1]); d = q - head + (along[None, :] + low[:, None])[..., None] * ws[:, None, :]; n = d @ v; o = d - n[..., None] * v
+            low = np.maximum(0, .02 - (q[1] + ws[:, 1] * foot)) / np.maximum(.3, ws[:, 1]); foot_ = q + ws * low[:, None]; foot_ = foot_ + (lain - foot_) * lies; d = foot_[:, None, :] - head + along[None, :, None] * ws[:, None, :]; n = d @ v; o = d - n[..., None] * v
             over = (need - np.sqrt((o * o).sum(-1))) * np.clip((n + .08) / .05, 0, 1); return np.where(n > -.08, over, -1.).max(1)
         short = lambda q, w: shorts(q, w[None])[0]
         s.short = short
@@ -299,7 +300,7 @@ class Sheet:
         return out
 THIGH, SHIN, ARM = .100, .085, .075
 # metres on the screen between the middle of her face and: the shaft, the middle of the head of the staff (a ring), a fist. The same numbers as in Assets/Game/HealerBody.cs
-OFF_SHAFT, OFF_HEAD, OFF_FIST, HEAD_AT, SLIDE = .17, .26, .20, .51, .18
+OFF_SHAFT, OFF_HEAD, OFF_FIST, HEAD_AT, SLIDE = .17, .26, .22, .51, .18
 SLIDE_BOTH = .04
 FISTS = .07          # so near do the two hands come on the shaft, unless a pose asks for less
 def outside(p, a, b, radius, longer, home):
