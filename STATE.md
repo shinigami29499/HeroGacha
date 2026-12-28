@@ -50,6 +50,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- 28 December: "I see celestia designer is struggling. Plz tell her to seek support from some game. Allow some level of art tolerance". Design lead: learn the staff technique from games (no copying); small overlaps seen only up close are fine.
 - 28 December: "Change the agent org chart only" (three levels, workers are subagents; `Teams/work/org-change.md`). Left: a fresh Design lead when its work in hand (chin, staff) is done.
 - 28 December: "I want old unneed session to close". Done; four retired chats under Main can only be closed by hand (no command closes a chat).
 - 28 December: "Lin posture hand too close to body which hide it something and from thí angle look bad / Hand posture should form a triangle would be better". Design lead.
