@@ -6,7 +6,15 @@ using System;using System.Collections.Generic;using System.Linq;using UnityEngin
 public static partial class Sim{
  static string V_(Vector3 v)=>$"{v.x*100:0},{v.y*100:0},{v.z*100:0}";
  const float Fist_=140,Near_=.055f;          // degrees; metres from the middle of the shaft to the furthest finger joint of a closed hand
+ // staff real <from> <to>: whole fights of a mixed team, every picture with both her hands on the staff: how far the second one is off the shaft, and what she did where it was over 2 cm.
+ static void Grips_(string[] a){
+  Component.Dressed=true;int n=0,loose=0;float worst=0;var what=new Dictionary<string,(int n,float d)>();
+  for(int s=int.Parse(a[2]);s<int.Parse(a[3]);s++){Start(s+1,true);for(int i=0;i<60*60&&!Hero.Beaten;i++){World.Frame(1/60f);Texts.Step(1/60f);foreach(var h in Hero.Team)if(h.Hers is {Both:true} b){n++;float g=b.Gap;worst=Mathf.Max(worst,g);if(g<=.02f)continue;loose++;var k=$"{h.Showing}, lies {b.Lies:0.0}, stunned {h.Stunned}, alive {h.Alive}";what.TryGetValue(k,out var o);what[k]=(o.n+1,Mathf.Max(o.d,g));}}}
+  foreach(var k in what.OrderByDescending(x=>x.Value.n).Take(14))Console.WriteLine($"  {k.Value.n} pictures, at most {k.Value.d*100:0.0} cm: {k.Key}");
+  Console.WriteLine($"staff in real fights: {n} pictures with both hands, second hand at most {worst*100:0.0} cm off, over 2 cm in {loose} {(n>0&&worst<.03f&&loose*50<=n?"ok":"WRONG")}");
+ }
  static void Staff_(string[] a){
+  if(a.Length>3&&a[1]=="real"){Grips_(a);return;}
   Component.Dressed=true;bool loud=a.Contains("loud");var only=a.Length>1&&a[^1]!="loud"?a[^1].Split(','):null;int bad=0,lain=0,flown=0;
   foreach(var name in Playground.Actions(Job.Healer).Select(x=>x.name).Distinct().Concat(Hurt_.Keys).ToArray())foreach(var way in new[]{"right","left"}){
    if(only!=null&&!only.Contains(name))continue;
