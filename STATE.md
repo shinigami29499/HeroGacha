@@ -10,7 +10,7 @@ The owner, 28 December: "tell them to do their job. instead of asking me. u r th
 2. **Fight lead:** the Unity turn with Celestia's own body, the new heal beam and Lin's soft fire. Films go to the design lead, then READY; release it, then show the owner.
 3. **Design lead:** cards (`D:\AnimeArt\HeroGacha\work\card-style\three-cards-3.jpg`): redo Celestia's head with the upper body; "lin portion need updated just saying" (owner, 28 December). Then, with a picture: "i think this is is final for lin but need posture update like the 1 i just gave" (`D:\AnimeArt\HeroGacha\work\card-style\lin-final-owner-2026-12-28.webp`; read as: this picture is the final Lin, posture and size included). Then the playground's plain model, then sleeve and staff physics.
 4. **Interface lead:** pause menu A, the world legend into the game, playground A, then the 5:7 screens once the cards are in. Waits for the Unity window after the fight lead.
-5. **When a place is free:** story lead (check the name, below), release lead (on the first READY), UI writer (on the interface lead's list of new labels).
+5. **When a place is free:** story lead (check the name, below), release lead (on the first READY), UI writer (on the interface lead's list of new labels). Unity queue: fight (holds it), then interface (`claude/interface-pause-menu` `bba180da`, pause menu A, touch "buttons and menus"). Labels for the writer, stand-ins in place: Common, Counter, Her own way, Take a hit, Fall (playground); on the menu, empty now, "2 heroes" under Heroes and "try a hero" under Playground; if wanted, "All in front", "Weak point", "after block", "after evade", a short "Restart".
 
 ## Story (the most important part of the game)
 
