@@ -66,6 +66,14 @@ Branch `claude/interface-home`, `HudHome.cs`; drawings in `D:\AnimeArt\HeroGacha
 
 All of these are in `claude/interface-home` (`370eb3db`). The hero page's tab stays Story: it is that hero's own story. The later screens come screen by screen; check each word against what the screen does today.
 
+## Words for the screens behind the saved progress (sent to the Interface lead)
+
+`Assets/Game/Resources/screens.txt`, written for `claude/interface-screens` (`1aef2fd6`); the finished file went to the Interface lead through the session notes. Checked against the code:
+
+- Missions count story fights only, so both fight missions say so. A giant comes in round 5, so the first chapter's fight (3 rounds) has none.
+- Shards have no use yet, so no line promises or mentions one.
+- "Level up" everywhere instead of "Raise", and "Level 12" instead of "Lv. 12".
+
 ## What is left
 
 - [x] Game name in the update line (`Updates.cs`, "Allow installs for Afterquiet"). `productName` in ProjectSettings still says Hero Gacha; it has to change in the same release, or Android's settings show the old name (STATE.md).
@@ -74,13 +82,19 @@ All of these are in `claude/interface-home` (`370eb3db`). The hero page's tab st
 
 ## Patch note lines for the next version
 
-Each line goes only into a release that holds what it names (the first needs `productName` changed). The first stands above the groups, the others under `## Screens`, in this order. Title, home, chapters, world page and pause menu are in `claude/interface-home` (`370eb3db`, not tried on a phone); the playground is in `claude/interface-lead-3-dd015b`.
+A version has at most six lines (`Design/WORDS.md`). These are written for a release that holds the new screens (`claude/interface-screens`, which has the title, home, chapters and pause menu in it) and the playground (`claude/interface-lead-3-dd015b`). Leave out a line whose branch is not in the release; the first needs `productName` changed. Nothing here has been tried on a phone.
 
 - The game has a new name: Afterquiet.
-- Story: eight chapters to read, each with a button into the fight.
-- The game now opens with a title screen, then a home screen with your hero and the way to every page.
-- Records: a new page tells the story of the world.
-- Pause menu: a new look with larger buttons, and a button back to the home screen.
+
+`## Heroes`
+- Heroes can now be levelled up with coins and training books, for more health and attack.
+
+`## Fight`
+- Story: eight chapters to read, each followed by a fight that opens the next one.
+
+`## Screens`
+- A title screen and a home screen lead to every page, and the pause menu has a new look.
+- New pages: recruit, items, shop, missions and mail. Nothing costs real money.
 - Playground: skills and moves are on one board, and the moves every hero shares are under Everyone.
 
 ## Waiting for the owner
