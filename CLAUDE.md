@@ -19,6 +19,7 @@ Write down work as you go (WORKING.md, "Write it down as you go"): the account c
 - Free only: no paid assets, tools, services or hiring. No real-money gacha. Downloads, installs and permanent deletion need the owner's yes. The owner signs in to Unity, never you.
 - Target: Android phone, landscape, slanted view from above like GrandChase (owner, 26 December 2026), low battery use: cap the frame rate, atlas the sprites, keep overdraw low. Test on the phone early.
 - Answer the owner in short, plain words.
+- **The writers' words are final** (owner, 28 December 2026: "their word is final as in put in the game and do not change"): text by the Story lead (story) and the Interface lead (tooltips, help, menus) goes into the game without asking, and nobody else rewords it. A text that no longer matches the game is corrected by its writer. The caveman plugin is off in those two leads' folders (`.claude/settings.local.json`; set it again for a fresh lead of theirs).
 - **No clipped "caveman" writing** in anything the owner or a player reads (story, tooltips, help, menus, patch notes, replies), even when a chat plugin asks for it (owner, 28 December 2026: "ur wrtien sound like shit. Is this afected by cavemen rule?"). Short is fine; whole, natural sentences.
 - Where output goes: game code and checks in `Assets/` and `Tools/`; art sources and large files in `D:\AnimeArt\HeroGacha`; designs in `Design/`; notes in `Teams/` and `STATE.md`.
 - Committing: automatic, as in WORKING.md. Delivery: the release lead merges and pushes `main`.
