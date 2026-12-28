@@ -82,20 +82,27 @@ All of these are in `claude/interface-home` (`370eb3db`). The hero page's tab st
 
 ## Patch note lines for the next version
 
-A version has at most six lines (`Design/WORDS.md`). These are written for a release that holds the new screens (`claude/interface-screens`, which has the title, home, chapters and pause menu in it) and the playground (`claude/interface-lead-3-dd015b`). Leave out a line whose branch is not in the release; the first needs `productName` changed. Nothing here has been tried on a phone.
-
-- The game has a new name: Afterquiet.
-
-`## Heroes`
-- Heroes can now be levelled up with coins and training books, for more health and attack.
+1.22 is out with the name, the title and home screens, the chapters, Records and the new pause menu. These six are for the version after it (checked against `claude/interface-buttons-join`, not seen on a phone). Leave out a line whose change is not in the release.
 
 `## Fight`
-- Story: eight chapters to read, each followed by a fight that opens the next one.
+- Your progress is now saved, with level ups, recruits, missions, mail and a shop. Nothing costs real money.
+- Story: each chapter now opens when you win the fight before it.
+
+`## Heroes`
+- Celestia, Unbroken Vow: after it she now moves to a safe place and pushes back enemies three times.
+- Celestia, Sanctuary: it is now smaller, the size of Lin's dome, so it reaches fewer enemies.
 
 `## Screens`
-- A title screen and a home screen lead to every page, and the pause menu has a new look.
-- New pages: recruit, items, shop, missions and mail. Nothing costs real money.
 - Playground: skills and moves are on one board, and the moves every hero shares are under Everyone.
+- The main orange button is now the same size on every page, so Story and Resume are smaller.
+
+## Skill text that has to go in with the next version
+
+Unbroken Vow does more now, and its text does not say so. In `Celeste.Texts`, add this line before the dim line:
+
+`[on:Then:] move to safety and [push:push back] [near m=@vowwide:nearby enemies] @vowpulses times.`
+
+In `Glossary.Fact`, add `"vowpulses" => Celeste.Pulses`. The card has to be seen in Unity: it was already one of the longest.
 
 ## Waiting for the owner
 
