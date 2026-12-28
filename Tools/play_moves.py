@@ -81,7 +81,7 @@ class Body:
         high = (p["hip"][1] + (.95 - p["hip"][1]) * .22 if s.low else p["hip"][1]) * s.leg; low = Frame(p["pelvis"], p["turn"]); s.hips = s.root + ahead * p["hip"][0] * s.leg + up * (high + s.ankle) - low @ s.socket; s.place()
         for n, q in (("C_Hips", low), ("C_Spine", Between(.35)), ("C_Chest", Between(.7)), ("C_UpperChest", Between(1))): s.put(B_(n), q)
         s.put(B_("C_Neck"), part_of(Between(1), .45)); t_ = p["twist"]; level = spin(up, max(t_ - 45, min(t_ + 45, min(28, max(-25, t_ * .4))))); lies = p.get("lying", 0); s.lying = lies          # she looks at the enemy, her head level
-        s.put(B_("C_Head"), level @ part_of(level.T @ Between(1), lies)); s.fell = 0; s.staff_way = unit(World(p["staff"])) if "staff" in p else None; s.hold_robe = p.get("hold", 0); s.grip = p.get("both", 0) * (1 - lies); s.gap = 0
+        s.put(B_("C_Head"), level @ part_of(level.T @ Between(1), lies)); s.fell = 0; s.staff_way = unit(World(p["staff"])) if "staff" in p else None; s.hold_robe = p.get("hold", 0); s.grip = p.get("both", 0) * (1 - lies); s.gap = 0; s.on = 1 - (1 - s.grip) ** 3          # a reaching hand is at the shaft long before the reach ends: the other fist has often given way to the side
         def Bend(a, b, c, goal, hint, back):
             A, x, y = s.at[a], np.linalg.norm(s.at[b] - s.at[a]), np.linalg.norm(s.at[c] - s.at[b]); way = goal - A; d = min(max(np.linalg.norm(way), abs(x - y) + .02), (x + y) * .998); way = unit(way) if np.linalg.norm(way) > 1e-3 else ahead
             hint = hint - way * (hint @ way); hint = unit(hint) if np.linalg.norm(hint) > 3e-3 else unit(near - way * (near @ way)); k = min(1, max(-1, (x * x + d * d - y * y) / (2 * x * d))); joint = way * k * x + hint * math.sqrt(1 - k * k) * x
@@ -101,18 +101,17 @@ class Body:
                     go, s.staff_way = s.clear_face(s.at["Staff"], asked)
                     if go @ go > 1e-6: aim = aim + go; fore, line = Bend(a, b, c, aim, hint, vec(0, 0, -1)); s.put(c, fore @ line)
                     s.regrip(side, s.staff_way, 1 - lies)
-                s.staff_way = s.clear_face(s.at["Staff"], asked)[1]; s.left = s.short(s.at["Staff"], s.staff_way)
+                s.staff_way = s.clear_face(s.at["Staff"], asked, stay=True)[1]; s.left = s.short(s.at["Staff"], s.staff_way)          # an arm may not get as far as was asked
             elif s.grip > 0:                                     # this hand holds the staff too: the palm comes onto the shaft and the fingers go round it
-                to = s.at["Staff"] + s.staff_way * s.clear_hand(s.at["Staff"], s.staff_way, p["above"]); off = s.palm(side); free_D = s.D[c].copy()
-                for _ in range(3):
-                    want = goal + (to - s.gripping(side, s.staff_way) @ off - goal) * s.grip; fore, line = Bend(a, b, c, want, hint, vec(0, 0, -1)); s.put(c, fore @ line); s.regrip(side, s.staff_way, s.grip)
-                s.gap = float(np.linalg.norm(s.at[c] + s.D[c] @ off - to)) * s.grip
+                off = s.palm(side); to = s.at["Staff"] + s.staff_way * s.clear_hand(side, s.at["Staff"], s.staff_way, p["above"])
+                want, turn = s.hold_at(side, to, goal, hint); fore, line = Bend(a, b, c, want, hint, vec(0, 0, -1)); s.put(c, fore @ line); s.put(c, part_of(turn @ s.D[c].T, s.on) @ s.D[c])
             if side == "R" and s.grip < 1:                           # an open hand does not stand before her face either
                 aim = s.at[c].copy(); palm = s.D[c] @ s.palm(side)
                 for _ in range(3):
                     off_, near, _ = s.seen(s.at[c] + palm); far = np.linalg.norm(off_)
                     if near <= -.08 or far >= OFF_FIST: break
-                    turn = s.D[c].copy(); aim = aim + (off_ / max(far, 1e-4)) * (OFF_FIST - far) * (1 - s.grip) * min(1, (near + .08) / .05); Bend(a, b, c, aim, hint, vec(0, 0, -1)); s.put(c, turn)
+                    turn = s.D[c].copy(); aim = aim + (off_ / max(far, 1e-4)) * (OFF_FIST - far) * (1 - s.on) * min(1, (near + .08) / .05); Bend(a, b, c, aim, hint, vec(0, 0, -1)); s.put(c, turn)
+        if s.grip > 0 and s.staff_way is not None: s.gap = float(np.linalg.norm(s.at[B_("R_Hand")] + s.D[B_("R_Hand")] @ s.palm("R") - to)) * s.grip
         for side, w in (("L", "lead"), ("R", "rear")):
             a, b, c, t_ = (B_(f"{side}_{n}") for n in ("UpperLeg", "LowerLeg", "Foot", "ToeBase")); knee, heel, free, spot = p[w + "Knee"], p[w + "Heel"], p[w + "Free"], p[w + "Foot"]; hip = s.at[a].copy(); toes = World(vec(knee[0], 0, knee[2])); toes = toes if toes @ toes > .01 else ahead
             r = math.radians(max(0, heel)); level = look(toes, up); ground = s.root + World(spot) * s.leg + up * (s.ankle + math.sin(r) * s.foot) + level @ vec(0, 0, 1) * ((1 - math.cos(r)) * s.foot)
@@ -134,8 +133,8 @@ class Body:
         """q against the middle of her face, as the camera sees it: (on the screen: right, up, as a vector), nearer than the face by."""
         head = s.at[B_("C_Head")] + s.D[B_("C_Head")] @ vec(0, .11, .02); v = unit(s.root + s.eye - head); d = q - head; near = d @ v
         return d - v * near, near, v
-    def clear_face(s, fist, way):
-        """Neither the staff nor the fist that holds it stands before her face as the game's camera sees it. Returns how far the fist gives way, and the new direction of the staff."""
+    def clear_face(s, fist, way, stay=False):
+        """Neither the staff nor the fist that holds it stands before her face as the game's camera sees it. Returns how far the fist gives way, and the new direction of the staff. stay: the fist stays where it is."""
         if "Staff" not in s.size: return vec(0, 0, 0), way
         k = s.size["Staff"] / .8; off, near, v = s.seen(fist); right = unit(np.cross(vec(0, 1, 0), v)); side = 1. if off @ right >= 0 else -1.
         head = s.at[B_("C_Head")] + s.D[B_("C_Head")] @ vec(0, .11, .02)
@@ -150,6 +149,7 @@ class Body:
         if near > -.08 and far < OFF_FIST: go = (off / far if far > 1e-4 else right * side) * (OFF_FIST - far)
         more = short(fist + go, way)
         if more > 0: go = go + right * side * min(SLIDE, more)
+        if stay: go = vec(0, 0, 0)
         if short(fist + go, way) <= 0: return go, way
         k_ = np.array(((0, -v[2], v[1]), (v[2], 0, -v[0]), (-v[1], v[0], 0))); k2 = k_ @ k_
         def leans(angles, w): a = np.radians(-w * np.asarray(angles, float))[:, None]; return way + np.sin(a) * (k_ @ way) + (1 - np.cos(a)) * (k2 @ way)          # turned about the line of sight
@@ -159,12 +159,31 @@ class Body:
             if len(clear):
                 hi = steps[clear[0]]; fine = np.linspace(hi - 4, hi, 17); return go, leans(fine[shorts(at, leans(fine, w)) <= 0][:1], w)[0]
         return go, way
-    def clear_hand(s, fist, way, above_):
-        """Where on the shaft the second hand takes hold: as asked, or so much lower that it is not before her face."""
-        for k in range(30):
-            a = above_ - .02 * k; o, n, _ = s.seen(fist + way * a)
-            if n <= -.08 or np.linalg.norm(o) >= OFF_FIST: return a
-        return above_
+    def clear_hand(s, side, fist, way, above_):
+        """Where on the shaft the second hand takes hold: as near to what was asked as the arm reaches, not before her face and not in the other fist. In this order: within reach, face free, beside the other fist."""
+        sh, b, c = (B_(f"{side}_{n}") for n in ("UpperArm", "LowerArm", "Hand")); arm = (np.linalg.norm(s.at[b] - s.at[sh]) + np.linalg.norm(s.at[c] - s.at[b])) * .995
+        k = s.size["Staff"] / .8; low, high = STAFF_ENDS[0] * s.size["Staff"] + .08, .34 * k; off = s.gripping(side, way) @ s.palm(side); ring = np.linalg.norm(off - way * (off @ way))          # the wrist can be anywhere on a ring round the shaft
+        def over(a):
+            d = s.at[sh] - (fist + way * a - way * (off @ way)); t = d @ way; return max(0., math.hypot(t, np.linalg.norm(d - way * t) - ring) - arm)
+        asked = min(high, max(low, above_)); spots = [asked] + [min(high, max(low, asked + d * .01 * i)) for i in range(1, 61) for d in (-1, 1)]
+        def cost(a):
+            o, n, _ = s.seen(fist + way * a)
+            return (round(over(a), 2), round(max(0., OFF_FIST - np.linalg.norm(o)), 2) if n > -.08 else 0., abs(a) < FISTS and abs(a) < abs(above_), abs(a - above_))
+        return min(spots, key=cost)
+    def hold_at(s, side, to, goal, hint):
+        """Where the wrist goes so that the palm lies on `to`, and the turn of the hand there. The hand may sit anywhere round the shaft: taken is where it goes on most nearly from the forearm
+        that reaches it. (Turning hand and arm one after the other does not settle: the forearm then flips from try to try and the hand ends beside the staff.)"""
+        a, b, c = (B_(f"{side}_{n}") for n in ("UpperArm", "LowerArm", "Hand")); A, x, y = s.at[a], np.linalg.norm(s.at[b] - s.at[a]), np.linalg.norm(s.at[c] - s.at[b])
+        way = s.staff_way; base = s.gripping(side, way); off = base @ s.palm(side); along = way * (off @ way); out = off - along
+        f0 = s.at[c] - s.at[b]; u = unit(f0 - way * (f0 @ way))
+        def cost(angles):
+            r = np.radians(angles)[:, None]; us = np.cos(r) * u + np.sin(r) * cross(way, u); wrist = to - along - (np.cos(r) * out + np.sin(r) * cross(way, out)); want = goal + (wrist - goal) * s.on
+            to_ = want - A; far = np.linalg.norm(to_, axis=1); d = np.clip(far, abs(x - y) + .02, (x + y) * .998); w = to_ / np.maximum(far, 1e-6)[:, None]
+            h = hint - w * (w @ hint)[:, None]; n = np.linalg.norm(h, axis=1); h = h / np.maximum(n, 1e-9)[:, None]; k = np.clip((x * x + d * d - y * y) / (2 * x * d), -1, 1)[:, None]
+            f = w * d[:, None] - (w * k + h * np.sqrt(1 - k * k)) * x; f = f - way * (f @ way)[:, None]; f = f / np.maximum(np.linalg.norm(f, axis=1), 1e-9)[:, None]
+            return 20 * np.maximum(0, far - (x + y) * .998) + 1 - (f * us).sum(1), want
+        angles = np.arange(-180., 180., 5.); best = angles[np.argmin(cost(angles)[0])]; angles = best + np.arange(-5., 5.1, .5); got, want = cost(angles); i = int(np.argmin(got))
+        return want[i], spin(way, angles[i]) @ base
     def robe_point(s):
         """Where her free hand takes hold of the robe when she hurries: the side of the front panel, lifted a little."""
         h = B_("C_Hips"); return s.at[h] + s.D[h] @ (s.home["Cloth_Front_0_2"] - s.home[h]) + vec(0, .06, 0)
@@ -281,6 +300,7 @@ class Sheet:
 THIGH, SHIN, ARM = .100, .085, .075
 # metres on the screen between the middle of her face and: the shaft, the middle of the head of the staff (a ring), a fist. The same numbers as in Assets/Game/HealerBody.cs
 OFF_SHAFT, OFF_HEAD, OFF_FIST, HEAD_AT, SLIDE = .17, .26, .20, .51, .18
+FISTS = .07          # so near do the two hands come on the shaft, unless a pose asks for less
 def outside(p, a, b, radius, longer, home):
     way = b - a; far = np.linalg.norm(way); way = way / far; mid = a + way * np.clip((p - a) @ way, 0, far + longer)[:, None]; off = p - mid; inside = np.linalg.norm(off, axis=1) < radius
     if not inside.any(): return p
