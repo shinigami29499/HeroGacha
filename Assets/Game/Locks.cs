@@ -8,7 +8,7 @@ public abstract partial class Ranked
 {
     public const float Binds = 2.4f, Loses = 3.2f;                          // metres: so near a lock begins, so far away it ends
     public const float Leap = 4.2f, Again = 1;                               // metres: the longest flying knee; seconds: a lock that breaks and is back within them is the same fight, with no new dash
-    public const float Guards = 4.5f, Nearer = 3;                           // warrior: an assassin so near comes first; so many metres nearer it seems to one who is free
+    public const float Guards = 4.5f, Nearer = 3;                           // for a warrior who is free, an assassin so near counts as so many metres nearer than it is
     public const float Sure = 2; const float Round_ = .16f, Turned = .14f, Back_ = 1.05f, Kept = .8f, Stays = 15, Gains = 14;          // seconds in which the first hit behind somebody is critical; seconds the way round the target takes at least, and more for half a turn; metres it then stands behind; how much nearer, or how much weaker, another one must be to be taken instead; metres a second a speed changes in a second
 
     /// <summary>Whom this one holds in a lock: its opponent, once it is near. Only who fights hand to hand does that.</summary>
