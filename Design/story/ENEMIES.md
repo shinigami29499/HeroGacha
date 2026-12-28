@@ -26,9 +26,9 @@ Not everything that magic woke was made by human hands. The beasts have no face 
 
 | Name | What it is | Its one light | How to beat it |
 | --- | --- | --- | --- |
-| **Hushhound,** the pack hunter | It runs without a sound, and when the birds stop singing, the pack is already behind you. | In its throat, where a bark should be | The pack goes for a hero who stands alone, so put your heroes close together under Team positions. |
+| **Hushhound,** the pack hunter | It runs without a sound, and when the birds stop singing, the pack is already behind you. | In its throat, where a bark should be | The pack goes for a hero who stands alone, so tap one of the hounds and your free heroes come to help; a hound that is hit in the middle of its leap scatters the whole pack. |
 | **Snufflings,** the swarm | They are no bigger than a candle snuffer, and a hundred of them can put out a bonfire. | One spark each, under the little cap | One hit is enough for each, so wait until they crowd together, and then use an ultimate that hits them all. |
-| **Shutterwing,** the flyer | It flies to every lamp it sees and closes its wings around it like shutters, until the lamp is out. | Between its wings, seen only when they open | It flies over your front row, so tap it and let the heroes who fight from afar bring it down while it sits on a lamp. |
+| **Shutterwing,** the flyer | It flies to whatever shines brightest, be it a lamp or a hero full of magic, and closes its wings around it like shutters, until the light is gone. | Between its wings, seen only when they open | It dives at the hero with the most mana and drains it, so use that hero's ultimate before it lands, or tap it while it sits there and everyone can reach it. |
 | **Cobbleback,** the burrower | It lay down under the old road so long ago that the road was paved across its back. | On its belly | Its back turns blows aside, so wait until it rears up to strike; an ultimate then throws it over, and the soft side lies open. |
 
 ## The boss: the Tolling Hill
@@ -50,6 +50,6 @@ In the form of the "!" lines in `scenes.txt`, each at most 72 letters:
 
 ## For the leads
 
-- **Fight:** the sentences on how to beat them use only what a player can do today: tap an enemy, use an ultimate, set the columns. They still need your rules behind them: the captain strengthens its squad, the spear is weak up close, the hounds choose whoever stands alone, the Shutterwing sits still on a lamp, and the last blows of the Cobbleback and the Hill can be broken like a crushing blow. If a rule turns out differently, the sentence changes and I write it again.
+- **Fight:** the sentences on how to beat them match the rules on paper (`Design/ENEMIES.md` on the fight lead's branch, checked by the fight lead on 29 December 2026; the Hushhound and the Shutterwing were written again after that). Nothing is built yet. If a rule changes, the sentence changes and I write it again.
 - **Drawing and model:** the bell has to be seen swinging, because the sound is off. The captain's plume may keep the blue of the picture. No fire, no gold, nothing gory; the armour is empty.
 - **UI writer:** the sentences on how to beat them are the content, not the final help texts. Those are yours.
