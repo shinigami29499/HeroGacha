@@ -56,3 +56,91 @@ Lielle: My father taught me. He did worry so.
 Celestia: Then come with us! The road is safer together.
 Lielle: Together. What a lovely word.
 > Lielle was never lost. Someone has paid her, and the name is Celestia.
+
+## 4
+! The Unquiet are thickest here, where they first woke beside the magic.
+[before]
+Celestia: It was here! The first one awakened in this very court.
+Lielle: How thrilling. And who was it?
+Celestia: Nobody knows. I always hope they weren't alone.
+Lin: They were. Everyone is, when it comes.
+Celestia: Then we'll be there for the next one.
+Lin: Later. The Unquiet woke here, too.
+[after]
+Lielle: There was one right behind you, Celestia. You never looked.
+Celestia: I didn't have to. You were there.
+Lielle: You really shouldn't say that to people.
+Lin: That's the first true thing you've said.
+Celestia: Wait. Do you hear that? Somebody is crying.
+> Beyond the hill the sky is red, and people are running.
+
+## 5
+! The Unquiet hunt the newly awakened, and here there are hundreds.
+[before]
+Celestia: So many people, and all of them running!
+Lin: Newly awakened. They can't stop it. I know that look.
+Lielle: We could slip out the back. Nobody would ever know.
+Celestia: I would.
+Lin: I'll hold the gate. You two get them through.
+Lielle: Oh, very well. But I'll complain the whole time.
+[after]
+Celestia: That was the last of them. Everyone is through!
+Lielle: A child gave me a button. What am I to do with a button?
+Lin: Keep it.
+Lielle: It's a very ugly button.
+Celestia: You're holding it so carefully, though.
+> The sixth lantern hangs above the village that turned its back on Lin.
+
+## 6
+! The Unquiet want the old fire that still glows where Lin's house stood.
+[before]
+Lin: Now you know what my fire did. So stand back.
+Celestia: You carried that all this way, alone?
+Lielle: I've known killers, Lin. They sleep well. You don't.
+Lin: The Unquiet will go straight through the village.
+Celestia: The village that sent you away.
+Lin: Small things live there, too.
+[after]
+Celestia: You stood right beside me. The whole fight!
+Lin: I noticed.
+Lielle: Look down there. Somebody has put a lamp in a window.
+Lin: There was never one before.
+Celestia: Maybe it's for you.
+Lin: It's a small light. ...I like it.
+> Two lanterns are left, and so is the name that Lielle was paid for.
+
+## 7
+! The Unquiet feel the dark in Lielle and have come to take her home.
+[before]
+Lin: They've stopped. They're all looking at you, Lielle.
+Lielle: How flattering. They think I'm one of theirs.
+Celestia: Well, they're wrong.
+Lielle: Someone paid me to kill you, Celestia. I'm very good at it.
+Celestia: I know. I was awake when you came. You fixed my blanket.
+Lielle: ...Get behind me, you impossible woman.
+[after]
+Lin: You could have let them take her.
+Lielle: I know. It's terribly annoying.
+Celestia: So you trust us now?
+Lielle: No. I swore I never would again.
+Celestia: That's all right. I can trust enough for two.
+Lielle: ...One lantern left. Do try to keep up.
+> The last lantern hangs in Celestia's temple, and every shadow knows it.
+
+## 8
+! Every Unquiet on the road has come to put out the last light.
+[before]
+Celestia: We're home! This is my temple, and the last lantern.
+Lin: And every Unquiet on the road is behind us.
+Celestia: Lin? What if my light isn't enough?
+Lielle: Then borrow ours. And never tell anyone I said that.
+Lin: Celestia. Look up.
+Celestia: ...Yes. Tomorrow will be kinder. I know it.
+[after]
+Celestia: It's lit! All eight, all the way down the road!
+Lielle: It's rather pretty. I'll deny I said so.
+Lin: The sky. I've never seen those colours.
+Celestia: They're the ones from the tale. They're coming back!
+Lin: Someone will have seen our lights.
+Celestia: I hope so. Oh, I do hope so!
+> Eight lanterns burn, and far down the road, someone is walking.

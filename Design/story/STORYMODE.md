@@ -21,14 +21,22 @@ Eight chapters, in this order. Every one of them already has its full text in [W
 
 - The order of chapters 1 to 5 is the order the owner told them in. The break between the two parts is the owner's "Time skip".
 - The heroes stand in the order the owner told them: Lin, Lielle, Celestia.
-- **Our reading, not the owner's words:** that each step of the legend is a chapter of its own, and that the three hero stories sit inside Story mode as well as on the hero page. The second is asked in [HOLES.md](HOLES.md).
-- **Not told yet:** what happens after the chaos. The owner has spoken of later chapters but has not told them, so none is planned, named or hinted at here.
-- **Not decided:** whether a chapter is only read or also has fights, and whether chapters open one after another. These are game rules and are the owner's.
+- What we filled in ourselves, each point with what changes if the owner says no: [OURS.md](OURS.md).
+- **Not told yet:** what happens after chapter 8. That belongs to the owner.
 
-## Our own ideas, not part of the story
+## How a chapter runs
 
-None of these counts unless the owner picks it, and none is in any text the player reads.
+The player reads the chapter, sees who the enemy is, and the heroes speak. Then comes the fight, and after a win they speak again and one last line leads on. The spoken words are in `Assets/Game/Resources/scenes.txt`. The three heroes speak in every scene they belong to, whoever stands in the player's team.
 
-- **Idea:** the first chapter after the legend follows Lin, and the other two join her.
-- **Idea:** the first place where the three meet is the kingdom where Celestia is high priestess.
-- **Idea:** the colours of the chapter screen follow the legend: bright for the age of the gods, hushed for the quiet, restless for the chaos.
+The legend is the tale Celestia tells at each court of the old road, so the page the player reads and the scene that follows belong together. The arena is always a temple court with lanterns, which is why every chapter takes place in one. No scene names an hour or a weather, because the player chooses those.
+
+| | What happens | What the player learns | The enemy, and why they fight |
+| --- | --- | --- | --- |
+| 1 | Lin stops Celestia from lighting a lantern with a nest in it, and goes along "to the next one" | The world was once bright, and Celestia wants to light its way back | The Unquiet, who want to put out the light of magic |
+| 2 | Celestia asks why Lin fights so far from her | The gods fell. Lin fears her own fire | They followed the first lantern, led by their first giant |
+| 3 | Lielle joins, "lost", with clean shoes | The quiet was gentle, but this silence is not. Lielle was paid, and the name is Celestia | They were waiting, as if someone had shown them the way |
+| 4 | At the court of the first awakening Lielle saves Celestia without meaning to | Whoever awakens is alone. Lin was, and Lielle is not as cold as she thinks | This is where they first woke, so they are thickest here |
+| 5 | They hold a gate so that hundreds of frightened people can flee | What the chaos looks like, and that Lielle stays although she could leave | They hunt the newly awakened |
+| 6 | Lin protects the village that sent her away, with Celestia at her side | What Lin's fire did, and that she can let someone stand close | They want the old fire in the ashes of her house |
+| 7 | Lielle tells Celestia the truth and stands before her | Lielle was betrayed and trusts nobody. Celestia knew, and trusted her | They take Lielle for one of their own |
+| 8 | Celestia doubts herself, Lin tells her to look up, and all eight lanterns burn | What Celestia's hope costs her. The colours of the old world return | All of them come for the last light |
