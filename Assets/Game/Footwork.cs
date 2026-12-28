@@ -6,6 +6,7 @@ public class Footwork
 {
     const float Slack = .035f, Far = .36f, Farthest = .62f;          // leg lengths a foot may stand off its place before it steps; from here on it steps although the other one is still in the air; from here on it does not wait at all
     const float Slow = .25f, Quick = .15f, Rest = .05f;              // seconds in the air at a slow and at the fastest step; both feet on the floor in between when nothing hurries
+    const float Reach = .70f;          // leg lengths from the hips along the floor that a standing foot can be; farther off it would be dragged along
     readonly Poser poser; readonly Transform root;
     struct Foot { public Vector3 spot, from; public float air, time; public bool up; } readonly Foot[] feet = new Foot[2];          // 0 the leading, 1 the rear one
     const float Deepest = .14f; Vector3 last, speed; float still, sunk; int frame = -9;
@@ -30,7 +31,7 @@ public class Footwork
                 f.air += dt; float s = Mathf.Clamp01(f.air / f.time); f.spot = Vector3.Lerp(f.from, goal + speed * (f.time * .9f), Mathf.SmoothStep(0, 1, s)); if (s >= 1) { f.up = false; still = 0; }
                 continue;
             }
-            var off = (goal - f.spot) / leg; if (off.magnitude > Farthest) { f.up = true; f.air = 0; f.time = Quick; f.from = f.spot; continue; }
+            var off = (goal - f.spot) / leg; var from = poser.Along(f.spot - here); if (off.magnitude > Farthest || new Vector2(from.x - at.hip.x, from.z).magnitude > Reach) { f.up = true; f.air = 0; f.time = Quick; f.from = f.spot; continue; }          // Reach: also a foot set down ahead of a body that then stopped short of it
             float behind = way == Vector3.zero ? off.magnitude : Mathf.Max(Vector3.Dot(off, way), (off - way * Vector3.Dot(off, way)).magnitude * .8f); if (behind > most) { most = behind; first = i; }          // ahead of the body it stands well: the body comes to it
         }
         if (first >= 0 && (!feet[1 - first].up && (still >= Rest * (1 - fast) || most > .2f) || most > Far)) { ref var f = ref feet[first]; f.up = true; f.air = 0; f.time = time; f.from = f.spot; }
