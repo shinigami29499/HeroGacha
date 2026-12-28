@@ -60,7 +60,7 @@ public partial class Hud
             int n = i; var r = Sheet_(all, 40 + i % 4 * (side + gap), 160 + i / 4 * (side + gap), side, side, Color.white); places["item" + i] = r;
             string count = Amount(i < goods ? Owned(Useful[i]) : Progress.Shards(shards[i - goods]));
             if (i < goods) Worth(r, 65, 34, 120, Useful[i]);
-            else { var k = Kit.Of(shards[i - goods]); Draw(At(r, 55, 24, 140, 140), Portrait(k, 0, 1, .8f), Color.white).Cut(24); Flat(At(r, 55, 154, 140, 10), Element(k).strip); }
+            else { var k = Kit.Of(shards[i - goods]); Draw(At(r, 55, 24, 140, 140), Head(k), Color.white).Cut(24); Flat(At(r, 55, 154, 140, 10), Element(k).strip); }
             Word(At(r, 20, 176, side - 40, 56), count, 46, Ink, TextAnchor.MiddleRight, true, false);
             if (i == thing) Flat(At(r, 0, 0, side, side), Fire).Cut(28).Line(7);
             OnTap(Flat(At(r, 0, 0, side, side), Clear), () => { thing = n; Open("items"); });
@@ -76,7 +76,7 @@ public partial class Hud
         {
             string way = from[i], page = way == "story" ? "chapters" : way == "gift" ? "shop" : way; float y = 316 + i * 140;
             Flat(At(p, 40, y + 4, 650, 128), A(Plate, .6f)).Cut(20); Word(At(p, 70, y, 400, 136), Said("where." + way), 34, Ink, thick: true, dark: false);
-            Press(p, 470, y - 4, 220, 144, "itemgo" + i, Said("go"), Kind_.White, () => Go(page), size: 36);
+            Press(p, 454, y + 18, 220, 100, "itemgo" + i, Said("go"), Kind_.White, () => Go(page), size: 36);          // drawn inside its row; the finger still has 144
         }
     }
 

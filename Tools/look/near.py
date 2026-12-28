@@ -2,7 +2,7 @@
 import sys, subprocess, os, tempfile, re
 from PIL import Image
 from concurrent.futures import ThreadPoolExecutor
-page,out,which,high,shift,xs,cols,w,fr=sys.argv[1:10]; figure='' if len(sys.argv)<11 else 'bodies=[[%s,0,%s,0]];' % tuple(sys.argv[10].split(',')); fr=[int(x) for x in fr.split(',')]; cols=int(cols); w=int(w); h=round(w*766/1438); x0,x1=[float(x) for x in xs.split(',')]
+page,out,which,high,shift,xs,cols,w,fr=sys.argv[1:10]; figure='' if len(sys.argv)<11 else 'bodies=[%s];' % ','.join('[%s,0,%s,0]' % tuple(f.split(',')) for f in sys.argv[10].split(';')); fr=[int(x) for x in fr.split(',')]; cols=int(cols); w=int(w); h=round(w*766/1438); x0,x1=[float(x) for x in xs.split(',')]
 src=open(page,encoding='utf8').read(); key="play(); say('left: old, right: new');"; exe=r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
 def edge(js,name,extra):
     t=f'{out}.{name}.html'; open(t,'w',encoding='utf8').write(src.replace(key,js)); r=subprocess.run([exe,'--headless=new','--hide-scrollbars','--force-device-scale-factor=1','--virtual-time-budget=9000',f'--user-data-dir={tempfile.mkdtemp()}',*extra,'file:///'+os.path.abspath(t).replace('\\','/')],capture_output=True,timeout=100); os.remove(t); return r.stdout.decode('utf8','ignore')

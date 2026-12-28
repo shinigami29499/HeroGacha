@@ -21,6 +21,7 @@ public partial class Fighter
     /// <summary>One picture of her on her feet. The light leaves, or the staff lands, exactly when the fight says so: her move is played as fast as the blow is.</summary>
     void Glide(float dt)
     {
+        if (mineAt >= Time.frameCount - 1) pose = mine;          // a hit puts the common flinch into the pose, one picture long; she goes on from her own
         var calm = HealerMoves.Stand(beat); var goal = calm; float speed = 14;
         if (move != null)
         {
@@ -30,8 +31,9 @@ public partial class Fighter
         else if (stun > 0) { goal = HealerMoves.Calm[Dizzy ? "lean" : "shrink"]; if (hurting < .13f) speed = 45; }
         else if (current == "win") { goal = Pose.Mix(calm, HealerMoves.Calm["lift"], .75f); speed = 6; }
         var v = poser.Along(Going) * poser.Leg; var next = gliding.Step(goal, stun > 0 ? Vector2.zero : new Vector2(v.x, v.z), poser.Leg, dt);
-        if (dt > 0) pose = speed > 900 ? next : Pose.Mix(pose, next, 1 - Mathf.Exp(-speed * dt)); posed = 1; dropped = 0; poser.Apply(pose, 1, lift); hers.Lay(pose);
+        if (dt > 0) pose = speed > 900 ? next : Pose.Mix(pose, next, 1 - Mathf.Exp(-speed * dt)); posed = 1; dropped = 0; poser.Apply(pose, 1, lift); hers.Lay(pose); mine = pose; mineAt = Time.frameCount;
     }
+    Pose mine; int mineAt = -9;          // her pose in the picture before
 
     /// <summary>Whatever else has posed her: the staff goes with her fist, over with her body and flat on the floor when she lies.</summary>
     void Droop(float dt)

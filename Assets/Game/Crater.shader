@@ -80,7 +80,7 @@ Shader "Game/Crater"
             ENDHLSL
         }
         // Everything flat that spells leave behind (Marks.cs): many squares in one draw, painted here. The second pass, so that marks and craters share one material.
-        // _Spot: x z of the middle, radius, kind + a tenth of the tone; _Age: seconds, how far it has closed, own number (dome: how far it is up, how far its ring has gone, own number, flash of a blow); _Met: x z of that blow, how far the dome has broken apart.
+        // _Spot: x z of the middle, radius, kind + a tenth of the tone; _Age: seconds, how far it has closed, own number.
         Pass
         {
             Tags { "LightMode"="UniversalForwardOnly" }
@@ -91,12 +91,12 @@ Shader "Game/Crater"
             #include "Stage.hlsl"
             #include "Lava.hlsl"
             #include "Ink.hlsl"
-            TEXTURE2D(_Map); SAMPLER(sampler_Map); float4 _Size, _Spot[24], _Age[24], _Met[24];
-            struct V { float4 p : SV_POSITION; float2 q : TEXCOORD0; float3 w : TEXCOORD1; half3 light : TEXCOORD2; nointerpolation float4 spot : TEXCOORD3; nointerpolation float4 life : TEXCOORD4; nointerpolation float3 met : TEXCOORD5; };
+            TEXTURE2D(_Map); SAMPLER(sampler_Map); float4 _Size, _Spot[24], _Age[24];
+            struct V { float4 p : SV_POSITION; float2 q : TEXCOORD0; float3 w : TEXCOORD1; half3 light : TEXCOORD2; nointerpolation float4 spot : TEXCOORD3; nointerpolation float4 life : TEXCOORD4; };
             V vert(float3 p : POSITION)
             {
-                V o; int i = (int)(p.z + .5); float4 s = _Spot[i]; bool snow = _Air.z > .01; float wide = s.w > 2.5 && s.w < 3.5 ? 1.12 : snow ? 1.55 : 1.12; if (s.w > 3.5 && !snow) s.z = 0;          // melted ground is only seen in snow
-                o.q = p.xy * wide; o.w = float3(s.x + o.q.x * s.z, .003, s.y + o.q.y * s.z); o.p = TransformWorldToHClip(o.w); o.spot = s; o.life = _Age[i]; o.met = _Met[i].xyz; float3 up = float3(0, 1, 0); o.light = Above(o.w, up) + Pools(o.w, up) * 1.5; return o;
+                V o; int i = (int)(p.z + .5); float4 s = _Spot[i]; bool snow = _Air.z > .01; float wide = snow ? 1.55 : 1.12; if (s.w > 3.5 && !snow) s.z = 0;          // melted ground is only seen in snow
+                o.q = p.xy * wide; o.w = float3(s.x + o.q.x * s.z, .003, s.y + o.q.y * s.z); o.p = TransformWorldToHClip(o.w); o.spot = s; o.life = _Age[i]; float3 up = float3(0, 1, 0); o.light = Above(o.w, up) + Pools(o.w, up) * 1.5; return o;
             }
             void Lay(inout half4 o, half3 c, half a) { o.rgb = o.rgb * (1 - a) + c * a; o.a = o.a + a * (1 - o.a); }
             // A line with corners.
@@ -119,43 +119,33 @@ Shader "Game/Crater"
             }
             half4 frag(V i) : SV_Target
             {
-                float2 q = i.q; float r = length(q), size = i.spot.z, kind = floor(i.spot.w + .01), tone = round(frac(i.spot.w + .01) * 10), t = i.life.x, back = i.life.y, own = i.life.z; bool dome = kind == 3;
+                float2 q = i.q; float r = length(q), size = i.spot.z, kind = floor(i.spot.w + .01), tone = round(frac(i.spot.w + .01) * 10), t = i.life.x, back = i.life.y, own = i.life.z;
                 float n = Noise(i.w.xz * 3.3 + own), fine = Noise(i.w.xz * 9.1 + own), rain = smoothstep(.6, .85, _Air.y), tc = t * (1 + .9 * rain); half4 o = 0; float pix = fwidth(i.w.x);
                 half3 map = SAMPLE_TEXTURE2D(_Map, sampler_Map, (i.w.xz - float2(0, _Size.z)) / _Size.xy).rgb; map = lerp(dot(map, half3(.3, .59, .11)), map, .68) * half3(.80, .81, .84) * lerp(1, .78, _Air.y); half3 light = i.light;
-                [branch] if (_Air.z > .01 && !dome)
+                [branch] if (_Air.z > .01)
                 {
                     // The snow is gone here: the wet paving is painted over it. The patch opens and closes from its middle.
                     float open = smoothstep(0, .7, t) * (1 - smoothstep(0, 1, back)), rim = 1.32 * open; Lay(o, map * .76 * light, smoothstep(rim, rim - .30, r + (n - .5) * .45) * saturate(open * 4)); if (kind > 3.5) return half4(Air(o.rgb / max(o.a, .001), i.w) * o.a, o.a);
                 }
                 half3 soot = (half3(.050, .042, .046) + .035 * fine) * light + .004; float glow = 0; half3 hot = 0;
-                [branch] if (dome)
+                float run = 1 - exp(-12 * t), left = smoothstep(1.11, 1.0, r) * (1 - smoothstep(.15, 1, back + (n - .5) * .2 * step(.001, back)));
+                [branch] if (kind < .5)
                 {
-                    // The barrier on the floor: only a thin ring at her feet, at the edge of the place it keeps free. No plates and nothing dark inside: they read as lowered ground (owner, 28 December 2026).
-                    float apart = i.met.z, ring = abs(r + (fine - .5) * .03 - 1.0), core = smoothstep(.040, .008, ring), band = smoothstep(.11, .02, ring), on = smoothstep(0.0, .5, t);
-                    float near = i.life.w * i.life.w * smoothstep(1.1, .1, distance(i.w.xz, i.met.xy)), cool = (1 - smoothstep(0, .9, apart + (n - .5) * .3)) * (1 - smoothstep(.65, 1, back));
-                    glow = saturate(max(core * .55, band * .18) * on + near * band * .4) * cool; hot = Lava(glow * .80);
+                    float e = r + (n - .5) * .75 + (fine - .5) * .25; Lay(o, lerp(soot, soot * 2.2, smoothstep(.35, 0, e)), smoothstep(.92, .22, e) * .66 * left * run); glow = smoothstep(.60, .05, e) * (.35 + .65 * fine) * (1 - smoothstep(.1, 1.1, tc)) * run;
+                }
+                else [branch] if (kind < 1.5)
+                {
+                    // A shallow dent: the paving once more, lit as if it sloped towards the middle, then soot and cracks.
+                    float rd = r / .58 + (n - .5) * .22, slope = smoothstep(1.02, .80, rd) * smoothstep(.15, .75, rd); float2 way = q / max(r, .001), sun = normalize(_Sun.xz + .0001); half shade = (1 - .95 * slope * dot(way, sun)) * lerp(1, .74, smoothstep(1, .55, rd));
+                    Lay(o, map * light * max(shade, .3), smoothstep(1.08, .95, rd) * left * run); Lay(o, soot, smoothstep(.95, .10, rd + (fine - .5) * .5) * .42 * left * run);
+                    float line_ = max(Rays(q, r, 6, own, .30, .042, .02, 1), Rays(q, r, 11, own + 20, .30, .020, .30, .80)) * smoothstep(run * 1.1, run * 1.1 - .12, r); Lay(o, soot * .8, line_ * .86 * left); glow = line_ * (1 - smoothstep(.0, .70, r)) * (1 - smoothstep(.15, 1.3, tc)) * .62;
                 }
                 else
                 {
-                    float run = 1 - exp(-12 * t), left = smoothstep(1.11, 1.0, r) * (1 - smoothstep(.15, 1, back + (n - .5) * .2 * step(.001, back)));
-                    [branch] if (kind < .5)
-                    {
-                        float e = r + (n - .5) * .75 + (fine - .5) * .25; Lay(o, lerp(soot, soot * 2.2, smoothstep(.35, 0, e)), smoothstep(.92, .22, e) * .66 * left * run); glow = smoothstep(.60, .05, e) * (.35 + .65 * fine) * (1 - smoothstep(.1, 1.1, tc)) * run;
-                    }
-                    else [branch] if (kind < 1.5)
-                    {
-                        // A shallow dent: the paving once more, lit as if it sloped towards the middle, then soot and cracks.
-                        float rd = r / .58 + (n - .5) * .22, slope = smoothstep(1.02, .80, rd) * smoothstep(.15, .75, rd); float2 way = q / max(r, .001), sun = normalize(_Sun.xz + .0001); half shade = (1 - .95 * slope * dot(way, sun)) * lerp(1, .74, smoothstep(1, .55, rd));
-                        Lay(o, map * light * max(shade, .3), smoothstep(1.08, .95, rd) * left * run); Lay(o, soot, smoothstep(.95, .10, rd + (fine - .5) * .5) * .42 * left * run);
-                        float line_ = max(Rays(q, r, 6, own, .30, .042, .02, 1), Rays(q, r, 11, own + 20, .30, .020, .30, .80)) * smoothstep(run * 1.1, run * 1.1 - .12, r); Lay(o, soot * .8, line_ * .86 * left); glow = line_ * (1 - smoothstep(.0, .70, r)) * (1 - smoothstep(.15, 1.3, tc)) * .62;
-                    }
-                    else
-                    {
-                        float e = r * 2.0 + (n - .5) * .7 + (fine - .5) * .2, line_ = max(Rays(q, r, 8, own, .34, .040, .12, 1), Rays(q, r, 15, own + 20, .36, .020, .34, .80)); float soft = max(line_, .55 * Rays(q, r, 8, own, .34, .115, .12, 1)); float shown = smoothstep(run * 1.15, run * 1.15 - .15, r);
-                        Lay(o, soot, max(smoothstep(1.25, .45, e) * .72, soft * shown * .80) * left * run); glow = max(line_ * shown * (1 - .55 * r), smoothstep(.8, .3, e) * .35) * (1 - smoothstep(.35, 1.9, tc + r * .5)) * .9;
-                    }
-                    hot = Hot(glow, tone, t);
+                    float e = r * 2.0 + (n - .5) * .7 + (fine - .5) * .2, line_ = max(Rays(q, r, 8, own, .34, .040, .12, 1), Rays(q, r, 15, own + 20, .36, .020, .34, .80)); float soft = max(line_, .55 * Rays(q, r, 8, own, .34, .115, .12, 1)); float shown = smoothstep(run * 1.15, run * 1.15 - .15, r);
+                    Lay(o, soot, max(smoothstep(1.25, .45, e) * .72, soft * shown * .80) * left * run); glow = max(line_ * shown * (1 - .55 * r), smoothstep(.8, .3, e) * .35) * (1 - smoothstep(.35, 1.9, tc + r * .5)) * .9;
                 }
+                hot = Hot(glow, tone, t);
                 half3 c = Air(o.rgb / max(o.a, .001), i.w) * o.a; half g = smoothstep(.04, .72, glow) * .92; c = c * (1 - g) + hot * (1 + _Own.xyz) * g; return half4(c, o.a + g * (1 - o.a));
             }
             ENDHLSL

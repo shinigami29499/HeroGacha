@@ -8,8 +8,8 @@ MARK = "Celeste"
 exec(compile(open(os.path.join(here, "hero_base.py"), encoding="utf-8").read(), "hero_base.py", "exec"))
 
 # ---------------------------------------------------------------- colours: the 16 of the sheet (Design/celeste/board.py), each with its shade
-SHADED = dict(skin=("fbe6da", "dcaea6"), robe=("f6f6f8", "b9bcd8"), bronze=("b0835a", "7d573c"), lining=("4a5078", "34385a"), navy=("34344e", "232338"), hair=("efdfb4", "cfae8a"), deep=("dcc296", "b8936f"),
-              halo=("f7e6b4", "e2c384"), crystal=("fff6da", "efd59a"), rose=("d9647c", "a8425e"), tassel=("94405c", "682a42"), petal=("eb8d9e", "bf5670"))
+SHADED = dict(skin=("fbe6da", "dcaea6"), robe=("f6f6f8", "b9bcd8"), bronze=("b0835a", "7d573c"), lining=("4a5078", "34385a"), navy=("34344e", "232338"), hair=("f5e7cb", "d6b699"), deep=("e4cda9", "c29c82"),
+              halo=("fff3cc", "f0d48e"), crystal=("fff6da", "efd59a"), rose=("d9647c", "a8425e"), tassel=("94405c", "682a42"), petal=("eb8d9e", "bf5670"), gold=("d3aa70", "9e7646"), wood=("5b4a45", "3b2f2f"))
 COLOURS = {n: c for n, (c, _) in SHADED.items()}
 NAMES = list(COLOURS)
 def tones(name, base):
@@ -51,8 +51,8 @@ MANE = (.14, .42, .70, 1)                             # where the pieces of the 
 LOCKS = {"Hair_lock_front0": [skull(deg(4), deg(62), .012), skull(deg(-36), deg(4), .016)],
          "Hair_lock_front1": [skull(deg(8), deg(62), .012), skull(deg(44), deg(6), .016)]}
 for s, k in ((1, "L"), (-1, "R")):
-    LOCKS[f"Hair_lock_long{k}"] = [skull(s * deg(56), deg(26), .014), Vector((s * .118, -.050, 1.480)), Vector((s * .096, -.066, 1.330))]
-ROSE = Vector((.146, .030, 1.626))
+    LOCKS[f"Hair_lock_long{k}"] = [skull(s * deg(72), deg(26), .014), Vector((s * .126, -.018, 1.480)), Vector((s * .102, -.060, 1.330))]
+ROSE = Vector((-.146, .030, 1.626))                                    # at her right temple, as on her card
 STAFF, STAFF_UP = Vector((.668, -.004, 1.296)), Vector((0, -1, 0))                                       # in her left fist: the shaft runs across the palm
 
 def grow():

@@ -14,13 +14,18 @@ public class Pose
     public float leadHeel, rearHeel, leadFree, rearFree, open;                                    // degrees the heel is up (free foot: toes stretched); 1 = the foot is in the air; open: hands open instead of fists
     // The healer only (HealerMoves.cs): where the head of her staff points; 1 = the free hand holds the staff too, so far above the other one (metres); 1 = she lies; 1 = the free hand has taken up the robe.
     public Vector3 staff = new(.05f, 1, .02f); public float both, above, lying, hold;
+    // Lielle only (LielleMoves.cs, RapierHand.cs): how much her blade points where "staff" says; 0: it follows her forearm.
+    public float aim;
 
     /// <summary>The same pose told from the other side: the other foot leads, the viewer stands on the other hand.</summary>
     public Pose Flipped()
     {
         static Vector3 N(Vector3 v) => new(v.x, v.y, -v.z);
-        return new Pose { hip = hip, pelvis = pelvis, turn = -turn, chest = chest, twist = -twist, roll = -roll, lead = N(rear), rear = N(lead), leadElbow = N(rearElbow), rearElbow = N(leadElbow), leadFoot = N(rearFoot), rearFoot = N(leadFoot), leadKnee = N(rearKnee), rearKnee = N(leadKnee), leadHeel = rearHeel, rearHeel = leadHeel, leadFree = rearFree, rearFree = leadFree, open = open, staff = N(staff), both = both, above = above, lying = lying, hold = hold };
+        return new Pose { hip = hip, pelvis = pelvis, turn = -turn, chest = chest, twist = -twist, roll = -roll, lead = N(rear), rear = N(lead), leadElbow = N(rearElbow), rearElbow = N(leadElbow), leadFoot = N(rearFoot), rearFoot = N(leadFoot), leadKnee = N(rearKnee), rearKnee = N(leadKnee), leadHeel = rearHeel, rearHeel = leadHeel, leadFree = rearFree, rearFree = leadFree, open = open, staff = N(staff), both = both, above = above, lying = lying, hold = hold, aim = aim };
     }
+
+    /// <summary>The same picture with the arms exchanged: whoever holds a blade in one hand keeps it there, and where it was, when the body is mirrored.</summary>
+    public Pose Crossed() { var p = Mix(this, this, 0); (p.lead, p.rear, p.leadElbow, p.rearElbow) = (rear, lead, rearElbow, leadElbow); return p; }
 
     /// <summary>A mixture; t over 1 goes past the second pose.</summary>
     public static Pose Mix(Pose a, Pose b, float t) => Mix(a, b, t, new Pose());
@@ -34,7 +39,8 @@ public class Pose
         into.lead = Arc(a.lead, b.lead); into.rear = Arc(a.rear, b.rear); into.leadElbow = V(a.leadElbow, b.leadElbow); into.rearElbow = V(a.rearElbow, b.rearElbow);
         into.leadFoot = V(a.leadFoot, b.leadFoot); into.rearFoot = V(a.rearFoot, b.rearFoot); into.leadKnee = V(a.leadKnee, b.leadKnee); into.rearKnee = V(a.rearKnee, b.rearKnee);
         into.leadHeel = F(a.leadHeel, b.leadHeel); into.rearHeel = F(a.rearHeel, b.rearHeel); into.leadFree = Mathf.Clamp01(F(a.leadFree, b.leadFree)); into.rearFree = Mathf.Clamp01(F(a.rearFree, b.rearFree)); into.open = Mathf.Clamp01(F(a.open, b.open));
-        into.staff = V(a.staff, b.staff); into.both = Mathf.Clamp01(F(a.both, b.both)); into.above = F(a.above, b.above); into.lying = Mathf.Clamp01(F(a.lying, b.lying)); into.hold = Mathf.Clamp01(F(a.hold, b.hold));
+        float shown = a.aim * (1 - t) + b.aim * t; into.staff = a.aim <= 0 && b.aim <= 0 || shown <= 0 ? V(a.staff, b.staff) : t > 1 || a.aim == b.aim ? V(a.staff, b.staff) : a.staff * (a.aim * (1 - t) / shown) + b.staff * (b.aim * t / shown); into.aim = Mathf.Clamp01(shown);          // a pose that says nothing about the blade has no say in where it points
+        into.both = Mathf.Clamp01(F(a.both, b.both)); into.above = F(a.above, b.above); into.lying = Mathf.Clamp01(F(a.lying, b.lying)); into.hold = Mathf.Clamp01(F(a.hold, b.hold));
         return into;
     }
 }
@@ -49,8 +55,8 @@ public static partial class Poses
     static Vector3 P(float x, float y, float z = 0) => new(x, y, z);
 
     public static readonly Pose
-        Guard = new() { hip = H(-.03f, .88f), pelvis = 3, turn = 50, chest = 7, twist = 52, lead = P(.66f, .10f, .22f), leadElbow = P(.05f, -1, .25f), rear = P(.34f, -.02f, .40f), rearElbow = P(-.35f, -1, .55f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 14, leadKnee = P(1, 0, .22f), rearKnee = P(.18f, 0, 1) },
-        Sink = new() { hip = H(.01f, .82f), pelvis = 5, turn = 54, chest = 11, twist = 57, lead = P(.64f, .04f, .22f), leadElbow = P(.05f, -1, .25f), rear = P(.34f, -.07f, .40f), rearElbow = P(-.35f, -1, .55f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 20, leadHeel = 3, leadKnee = P(1, 0, .22f), rearKnee = P(.18f, 0, 1) },
+        Guard = new() { hip = H(-.02f, .88f), pelvis = 1, turn = 50, chest = 2, twist = 52, lead = P(.66f, .10f, .22f), leadElbow = P(.05f, -1, .25f), rear = P(.34f, -.02f, .40f), rearElbow = P(-.35f, -1, .55f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 14, leadKnee = P(1, 0, .22f), rearKnee = P(.18f, 0, 1) },
+        Sink = new() { hip = H(-.01f, .82f), pelvis = 1, turn = 54, chest = 2, twist = 57, lead = P(.64f, .04f, .22f), leadElbow = P(.05f, -1, .25f), rear = P(.34f, -.07f, .40f), rearElbow = P(-.35f, -1, .55f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 20, leadHeel = 3, leadKnee = P(1, 0, .22f), rearKnee = P(.18f, 0, 1) },
         // Dome: as tall as in the stance (the middle of Guard and Sink), one open palm at the enemy, the other raised behind.
         Dome = new() { hip = H(0, .85f), pelvis = 4, turn = 80, chest = 9, twist = 78, lead = P(.90f, .20f, .15f), rear = P(-.72f, .52f, .2f), leadElbow = P(0, -1, .2f), rearElbow = P(-.3f, -1, .1f), leadFoot = P(.42f, 0, 0), rearFoot = P(-.42f, 0, .04f), rearHeel = 10, leadKnee = P(1, 0, .5f), rearKnee = P(-.4f, 0, .9f), open = 1 },
         Cover = new() { hip = H(-.14f, .74f), pelvis = 10, turn = 50, chest = 18, twist = 40, lead = P(.74f, 0, .12f), leadElbow = P(.10f, -1, -.45f), rear = P(.66f, -.16f, .04f), rearElbow = P(.15f, -1, .65f), leadFoot = P(.34f, 0), rearFoot = P(-.52f, 0, .08f), rearHeel = 34 },
@@ -68,7 +74,7 @@ public static partial class Poses
         Lifted = new() { hip = H(.02f, .94f), pelvis = -14, turn = 62, chest = -46, twist = 66, lead = P(.24f, -.90f, .25f), rear = P(-.16f, -.86f, .42f), leadElbow = P(-.4f, -.4f, 1), rearElbow = P(-.8f, -.2f, .7f), leadFoot = P(-.16f, -.95f, .02f), rearFoot = P(-.48f, -.78f, .16f), leadFree = 1, rearFree = 1, leadHeel = 70, rearHeel = 78, leadKnee = P(1, 0, .2f), rearKnee = P(1, -.3f, .6f), open = .8f },
         Floats = new() { hip = H(-.09f, .92f), pelvis = -36, turn = 62, chest = -58, twist = 68, lead = P(.62f, .52f, .40f), rear = P(.10f, .66f, .70f), leadElbow = P(0, -.3f, 1), rearElbow = P(-.6f, 0, 1), leadFoot = P(.80f, -.30f, .02f), rearFoot = P(.40f, -.56f, .20f), leadFree = 1, rearFree = 1, leadHeel = 40, rearHeel = 52, leadKnee = P(.7f, 1, .2f), rearKnee = P(1, .8f, .6f), open = 1 },
         Falls = new() { hip = H(-.02f, .92f), pelvis = 4, turn = 58, chest = 22, twist = 58, lead = P(.44f, .82f, .35f), rear = P(-.06f, .84f, .48f), leadElbow = P(.2f, -.3f, .9f), rearElbow = P(-.5f, -.2f, .8f), leadFoot = P(.22f, -.92f, -.02f), rearFoot = P(-.26f, -.88f, .10f), leadFree = 1, rearFree = 1, leadHeel = 34, rearHeel = 40, leadKnee = P(1, .2f, .3f), rearKnee = P(1, .1f, .6f), open = .8f },
-        Cheer = new() { hip = H(-.03f, .97f), pelvis = -3, turn = 66, chest = -8, twist = 62, roll = 3, lead = P(-.30f, -.60f, .05f), leadElbow = P(1, .1f, -.1f), rear = P(-.16f, .97f, .22f), rearElbow = P(-1, 0, .6f), leadFoot = P(.24f, 0, .05f), rearFoot = P(-.12f, 0, 0), leadHeel = 8, leadKnee = P(.9f, 0, .4f) };
+        Cheer = new() { hip = H(-.02f, .97f), pelvis = -1, turn = 66, chest = -2, twist = 62, roll = 1, lead = P(-.30f, -.60f, .05f), leadElbow = P(1, .1f, -.1f), rear = P(-.16f, .97f, .22f), rearElbow = P(-1, 0, .6f), leadFoot = P(.24f, 0, .05f), rearFoot = P(-.12f, 0, 0), leadHeel = 8, leadKnee = P(.9f, 0, .4f) };
 
     static readonly Dictionary<string, Blow> blows = new()
     {
@@ -214,9 +220,12 @@ public class Poser
         toes0 = all.ContainsKey(Left[6]) ? At(Left[5]).y - At(Left[6]).y : 0;
         socket0 = back * ((At(Left[3]) + At(Right[3])) / 2 - At(HumanBodyBones.Hips));
         for (var b = HumanBodyBones.LeftThumbProximal; b <= HumanBodyBones.RightLittleDistal; b++) { var t = a.GetBoneTransform(b); if (t) (b < HumanBodyBones.RightThumbProximal ? leftFingers : rightFingers).Add((t, t.localRotation)); }
+        if (RapierHand.Find(a) is { } blade && blade) Blade = new RapierHand(a, blade);
         Size(false);
     }
 
+    /// <summary>The rapier in her right hand; null: none.</summary>
+    public readonly RapierHand Blade;
     /// <summary>She carries a staff in her leading hand.</summary>
     public bool Staff;
     bool small;
@@ -339,5 +348,6 @@ public class Poser
         // A hand that holds a staff is a fist round it, whatever the pose says: the leading one always, the other as far as it holds on too.
         if (p.open > 0) { Open(right ? leftFingers : rightFingers, Staff ? p.open * p.lying : p.open); Open(right ? rightFingers : leftFingers, Staff ? p.open * (1 - p.both) : p.open); }
         void Open(List<(Transform, Quaternion)> list, float open) { if (open > 0) foreach (var (t, rest) in list) t.localRotation = Quaternion.Slerp(t.localRotation, rest, open * share * .85f); }
+        Blade?.Lay(p, ahead, near, share);
     }
 }

@@ -28,7 +28,10 @@ Judged on films from the game of 28 December 2026 (`D:\AnimeArt\HeroGacha\work\v
 | 4 | Hit marks of light blows | almost not there at the size of the phone | new, seen in Unity on 28 December 2026, not released |
 | 5 | Fire in the middle of the crater | one flat orange lake with a hard rim, next to a crater that is drawn well | next, once the new crater is on `main` |
 | 6 | Barrier (the closed bud) | hid the body; the owner turned it down | new, seen in Unity on 28 December 2026, not released: halo in six parts |
-| 7 | Lin's fists, feet and steps, burning enemies | flat stickers; the owner turned them down | new, seen in Unity on 28 December 2026, not released: living fire |
+| 7 | Lin's fists, feet and steps | smooth balls; the owner: "need more refined. and trail effect" | drawn curling flames in clear tones, a trail on every limb that moves (rule: `Teams/confirmed/game-art.md`); 1.25.1, not seen in Unity yet |
+| 7b | Burning enemies | pointed flames, dots | fewer, round flames in the same drawing, smoke; 1.25.1, not seen in Unity yet |
+| 7c | Critical blow from close by | only a slightly larger sign | flash, one broad curved stroke, dust on the floor; not seen in Unity yet |
+| 7d | Ground markers | hard, even line | soft, uneven edge, brighter inside; not seen in Unity yet |
 | 8 | Heal beam | was a plain pale strip | new, seen in Unity on Lin, not released: stepped heart, gold edge, ring |
 | 9 | Blue wave and shots of enemies | not judged close up yet | look at in the next Unity turn |
 | 10 | Lin's dome and its burst | good shape; edge flames to be compared with the new fire | look at in the next Unity turn |
