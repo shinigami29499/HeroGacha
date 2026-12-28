@@ -19,7 +19,7 @@ public class Swing : MonoBehaviour
     public static bool Takes(Fighter f, in Fighter.Strike s, float? roll, Vector3 from, Transform limb)
     {
         if (f is not Hero { job: Job.Warrior } h || !s.basic && s.pose is not ("coverfist" or "evadeblow")) return false;          // her skills keep their own fire
-        if (s.pose == "liver") roll = null;          // the hook to the liver is short and close: a streak, not an arc
+        Wind.Release(f); if (s.pose == "liver") roll = null;          // the hook to the liver is short and close: a streak, not an arc
         if (h.Flare <= .02f) return true;          // bare hands: no stacks, no fire
         if (!one) one = new GameObject("Swing").AddComponent<Swing>();
         Begin(f, from, limb.position, limb.parent ? limb.parent.position : from, roll, s.heavy ? s.weight : Mathf.Min(s.weight, 1), h.Flare); return true;          // only the kick is drawn large
