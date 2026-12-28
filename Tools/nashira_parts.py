@@ -132,10 +132,10 @@ for s, k in ((1, "L"), (-1, "R")):                       # the two rose strands 
 
 # ---------------------------------------------------------------- two silver crescents above the ears, the moth on the one at her left
 def horn(s, t):
-    b = skull(s * deg(82), deg(24), -.010); a = -.55 + 2.35 * t; r = .098 if s > 0 else .090; c = b + U((-s * .012, .004, .083)); return c + U((s * math.cos(a) * r * .62 + s * .022, -.012 * t, math.sin(a) * r * 1.12))
+    b = skull(s * deg(82), deg(24), -.010); a = -.55 + 2.35 * t; r = .098 if s > 0 else .090; c = b + U((-s * .066, .004, .046)); return c + U((s * math.cos(a) * r * .62 + s * .022, -.012 * t, math.sin(a) * r * 1.12))
 for s in (1, -1):
     n = 10 if LOW else 18; q = [horn(s, t) for t in np.linspace(0, 1, n)]; fr = frames(q); rings = []; first = len(V)
-    for i, (p, a, b) in enumerate(fr): t = i / (n - 1); r = max(.0008, .0215 * min(1, .55 + 1.8 * t) * (1 - t ** 2.2)); out = (p - (q[0] + q[-1]) * .5).normalized(); d = U((0, 1, 0)); rings.append([p + out * math.cos(g) * r + d * math.sin(g) * r * .55 for g in np.linspace(0, math.tau, 8, False)])
+    for i, (p, a, b) in enumerate(fr): t = i / (n - 1); r = max(.0008, .0215 * min(1, .75 + 1.2 * t) * (1 - t ** 2.2)); out = (p - (q[0] + q[-1]) * .5).normalized(); d = U((0, 1, 0)); rings.append([p + out * math.cos(g) * r + d * math.sin(g) * r * .55 for g in np.linspace(0, math.tau, 8, False)])
     loft(rings, "silver", HEADW); tone(first, [8] * n, lambda i, u: .52 + .40 * math.cos(math.tau * u) + .06 * math.sin(i * 2))
 at = horn(1, .52) + U((.026, -.004, .004)); WHOLE = True
 for s, up, long_w, wide_w in ((1, .85, .058, .030), (-1, 1.45, .050, .026), (1, -.05, .036, .022), (-1, .55, .030, .018)):          # four wings, half open

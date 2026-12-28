@@ -35,6 +35,7 @@ def picture():
         yy, xx = np.mgrid[:f.shape[0], :f.shape[1]]; t = (np.exp(-((xx - x) ** 2 + (yy - y) ** 2) / r ** 2) * strong)[..., None]; f[:] = f * (1 - t) + np.array(colour) * t
     def cross(f, x, y, long_, colour):
         yy, xx = np.mgrid[:f.shape[0], :f.shape[1]]; dx, dy = np.abs(xx - x), np.abs(yy - y); t = np.maximum(np.clip(1 - dx / long_, 0, 1) * np.exp(-(dy / 1.1) ** 2), np.clip(1 - dy / long_, 0, 1) * np.exp(-(dx / 1.1) ** 2))[..., None]; f[:] = f * (1 - t) + np.array(colour) * t
+    a[768:, :, :3] = rgb("26252d")
     s = field("sky"); h, w = s.shape[:2]; s[:] = rgb("1f1d45") + (rgb("36356c") - rgb("1f1d45")) * np.linspace(1, 0, h)[:, None, None]                 # lighter towards the hem
     for i in range(16): t = i / 15; dot(s, w * (.06 + .88 * t), h * (.30 + .34 * t + .07 * math.sin(i * 1.7)), 34 + 12 * math.sin(i * 2.1), rgb("4c4488"), .34)       # one soft band of far light
     for i in range(170): dot(s, dice.uniform(3, w - 3), dice.uniform(3, h - 3), dice.uniform(.8, 1.5), rgb("c9cdf4"), dice.uniform(.35, .9))
@@ -42,7 +43,7 @@ def picture():
     yy, xx = np.mgrid[:h, :w]; cx, cy = w * .865, h * .50; moon = (np.clip(15.5 - np.hypot(xx - cx, yy - cy), 0, 1) * np.clip(np.hypot(xx - cx - 7, yy - cy - 4) - 13, 0, 1))[..., None]; s[:] = s * (1 - moon) + rgb("dfeaff") * moon
     p = field("panel"); h, w = p.shape[:2]; p[:] = rgb("26252d"); half = h // 2                                                                         # two halves, one for each front; along the picture runs the way from the collar (left) to the hem
     for k in (0, 1):
-        q = p[k * half:(k + 1) * half]; n = 9; pts = [(w * (.03 + .94 * i / (n - 1)), half * (.5 + (.27 if (i + k) % 2 else -.27) * dice.uniform(.6, 1))) for i in range(n)]; yy, xx = np.mgrid[:half, :w]
+        q = p[k * half:(k + 1) * half]; across = ((.22, -.10, -.26, .04, .27, .12, -.24, -.16, .20), (-.20, .06, .25, .18, -.12, -.27, .02, .26, -.08))[k]; along_ = ((.03, .13, .29, .37, .50, .65, .72, .88, .97), (.03, .17, .25, .41, .49, .62, .77, .86, .97))[k]; pts = [(w * x, half * (.5 + y)) for x, y in zip(along_, across)]                    # uneven, as stars stand in the sky; yy, xx = np.mgrid[:half, :w]
         for i, ((x0, y0), (x1, y1)) in enumerate(zip(pts, pts[1:])):
             if i in (3 + k, 6): continue                                                 # the figures end and begin anew
             t = np.clip(((xx - x0) * (x1 - x0) + (yy - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1); d = np.hypot(xx - x0 - t * (x1 - x0), (yy - y0 - t * (y1 - y0))); m_ = (np.clip(1.7 - d, 0, 1) * .60)[..., None]; q[:] = q * (1 - m_) + rgb("a9adc6") * m_
