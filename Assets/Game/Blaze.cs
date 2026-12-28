@@ -1,6 +1,15 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>Which cold fire: none, the blue-green of the enemies, or the grey blue water of Lielle. Counts as true if it is cold at all. tint: what Fire.shader reads in blue.</summary>
+public readonly struct Cool
+{
+    public readonly float tint; Cool(float t) => tint = t;
+    public static readonly Cool Enemy = new(1), Water = new(.85f);
+    public static implicit operator bool(Cool c) => c.tint > 0;
+    public static implicit operator Cool(bool cold) => cold ? Enemy : default;
+}
+
 /// <summary>One fire for everything: hits, arcs, the dome, wings and the phoenix are all made of the same strips of flame (Fire.shader), collected during a picture and drawn as a single mesh.
 /// Strips can be laid by hand for one picture (Strip, Wing, Bird, Spiral), or thrown as tongues that live by themselves (Throw, Burst, Wall).</summary>
 [DefaultExecutionOrder(500)]
@@ -22,7 +31,7 @@ public class Blaze : MonoBehaviour
     /// <summary>How fine the fire is torn along a strip: 1 like on the fists, less for long feathers, so their shape stays.</summary>
     static float grain = 1;
 
-    struct Tongue { public Vector3 at, way, bend, drift; public float wide, life, age, heat, own; public bool cold; }
+    struct Tongue { public Vector3 at, way, bend, drift; public float wide, life, age, heat, own; public Cool cold; }
 
     void Awake() { tongues.Clear(); Clear(); mesh = new Mesh { name = "Fire" }; mesh.MarkDynamic(); }
     void OnDestroy() => Destroy(mesh);
@@ -35,9 +44,11 @@ public class Blaze : MonoBehaviour
         into.SetVertices(v); into.SetUVs(0, uv); into.SetUVs(1, more); into.SetColors(c); into.SetTriangles(tri, 0); into.bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f); Clear(); return true;
     }
 
-    void LateUpdate()
+    void LateUpdate() { Fly(Time.deltaTime); if (Bake(mesh)) Graphics.DrawMesh(mesh, Matrix4x4.identity, skin, 0, null, 0, null, false, false); }
+
+    /// <summary>Moves the thrown tongues on and lays them for this picture.</summary>
+    static void Fly(float dt)
     {
-        float dt = Time.deltaTime;
         for (int i = tongues.Count - 1; i >= 0; i--)
         {
             var g = tongues[i]; g.age += dt; if (g.age >= g.life) { tongues.RemoveAt(i); continue; }
@@ -46,16 +57,15 @@ public class Blaze : MonoBehaviour
             for (int k = 0; k < 9; k++) { float s = Mathf.Lerp(root, 1, k / 8f) * out_; P[k] = at + g.way * s + g.bend * (s * s); }
             Strip(9, g.wide * (1 - .35f * a), .04f + .22f * a, 1, g.heat, g.own, Mathf.InverseLerp(.55f, 1, a), g.cold);
         }
-        if (Bake(mesh)) Graphics.DrawMesh(mesh, Matrix4x4.identity, skin, 0, null, 0, null, false, false);
     }
 
     // ---------------------------------------------------------------- strips for one picture
 
     /// <summary>Lays a strip of flame along the first n points of P. from, to: how old the flame is at root and end (a high end is torn, a low one solid); shaped: use the widths in W, or the ones given here, instead of the usual tongue.</summary>
-    public static void Strip(int n, float wide, float from, float to, float heat, float seed, float gone = 0, bool cold = false, Vector3 eye = default, bool shaped = false, bool white = false, float[] widths = null)
+    public static void Strip(int n, float wide, float from, float to, float heat, float seed, float gone = 0, Cool cold = default, Vector3 eye = default, bool shaped = false, bool white = false, float[] widths = null)
     {
         if (gone >= 1 || wide <= .001f || v.Count > 60000) return;
-        if (eye == default) eye = FollowCam.Near; var form = widths ?? W; shaped |= widths != null; Vector3 side = Vector3.zero; float far = 0; int first = v.Count; var tint = new Color(heat, gone, cold ? 1 : 0, white ? 1 : 0);
+        if (eye == default) eye = FollowCam.Near; var form = widths ?? W; shaped |= widths != null; Vector3 side = Vector3.zero; float far = 0; int first = v.Count; var tint = new Color(heat, gone, cold.tint, white ? 1 : 0);
         for (int i = 0; i < n; i++)
         {
             var go = P[Mathf.Min(n - 1, i + 1)] - P[Mathf.Max(0, i - 1)]; var s = Vector3.Cross(go, eye); if (s.sqrMagnitude > 1e-9f) { s = s.normalized; if (i > 0 && Vector3.Dot(s, side) < 0) s = -s; side = s; }
@@ -69,7 +79,7 @@ public class Blaze : MonoBehaviour
     }
 
     /// <summary>A strip that winds up around a middle line. turns: how often it goes round; r0, r1: radius below and above; belly: more radius halfway.</summary>
-    public static void Spiral(Vector3 foot, float high, float r0, float r1, float belly, float start, float turns, float wide, float to, float heat, float seed, float gone = 0, bool cold = false, float low = 0, float top = 1)
+    public static void Spiral(Vector3 foot, float high, float r0, float r1, float belly, float start, float turns, float wide, float to, float heat, float seed, float gone = 0, Cool cold = default, float low = 0, float top = 1)
     {
         const int n = 34;
         for (int i = 0; i < n; i++) { float t = Mathf.Lerp(low, top, i / (n - 1f)), a = start + turns * t * Mathf.PI * 2, r = Mathf.Lerp(r0, r1, t) + belly * Mathf.Sin(t * Mathf.PI); P[i] = foot + new Vector3(Mathf.Cos(a) * r, high * t, Mathf.Sin(a) * r); }
@@ -78,7 +88,7 @@ public class Blaze : MonoBehaviour
 
     /// <summary>A standing fire, for one picture: tongues that are born broad at the foot, sway and curl in while they climb, tear off and are eaten, each in its own time. Never straight.
     /// t: seconds it burns already; power: 0 out .. 1 full; high, wide: metres.</summary>
-    public static void Column(Vector3 foot, float high, float wide, float t, float power, float seed, bool cold = false)
+    public static void Column(Vector3 foot, float high, float wide, float t, float power, float seed, Cool cold = default)
     {
         if (power <= .02f) return; const int n = 16, count = 11; var x = FollowCam.View * Vector3.right; static float R(float s) { s = Mathf.Sin(s) * 43758.5f; return s - Mathf.Floor(s); }
         for (int i = 0; i < count; i++)
@@ -115,7 +125,7 @@ public class Blaze : MonoBehaviour
     }
 
     /// <summary>A wing of flames. at: the shoulder; view: its plane, x to the side, z away from us; side: 1 right, -1 left.</summary>
-    public static void Wing(Vector3 at, Quaternion view, float size, float side, Flap f, float heat, float seed, float gone = 0, bool cold = false)
+    public static void Wing(Vector3 at, Quaternion view, float size, float side, Flap f, float heat, float seed, float gone = 0, Cool cold = default)
     {
         grain = .42f; var eye = view * Vector3.back; float time = Now, hand = f.lag - 66 * f.fold; Vector2 wrist = Bones[2];
         float Bent(float t) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.42f, .85f, t));
@@ -180,11 +190,11 @@ public class Blaze : MonoBehaviour
     // ---------------------------------------------------------------- tongues that live by themselves
 
     /// <summary>One tongue shoots out from a spot, bends, and is eaten up from its root.</summary>
-    public static void Throw(Vector3 at, Vector3 way, Vector3 bend, Vector3 drift, float wide, float life, bool cold, float heat = .9f, float wait = 0) =>
+    public static void Throw(Vector3 at, Vector3 way, Vector3 bend, Vector3 drift, float wide, float life, Cool cold, float heat = .9f, float wait = 0) =>
         tongues.Add(new Tongue { at = at, way = way, bend = bend, drift = drift, wide = wide, life = life, age = -wait, heat = heat, own = Random.Range(0, 60f), cold = cold });
 
     /// <summary>Tongues into all directions, all curling the same way round. away: they are longer to this side.</summary>
-    public static void Burst(Vector3 at, Vector3 away, int count, float size, float life, bool cold)
+    public static void Burst(Vector3 at, Vector3 away, int count, float size, float life, Cool cold)
     {
         var view = FollowCam.View; var lean = Quaternion.Inverse(view) * away; float spin = Random.value < .5f ? -1 : 1, start = Random.Range(0, 360);
         for (int i = 0; i < count; i++)
@@ -195,7 +205,7 @@ public class Blaze : MonoBehaviour
     }
 
     /// <summary>A ring of flames that runs outwards over the floor.</summary>
-    public static void Wall(Vector3 foot, float from, float to, float high, int count, float life, bool cold, float wait = 0)
+    public static void Wall(Vector3 foot, float from, float to, float high, int count, float life, Cool cold, float wait = 0)
     {
         for (int i = 0; i < count; i++)
         {

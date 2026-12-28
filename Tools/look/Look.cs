@@ -111,7 +111,7 @@ w.Write(0);w.Write(0);
     {
         if(a[1]=="slash"){Slash(a[0],true);return;}
         if(a[1] is "beam" or "call"){Beam(a[0],a[1]=="call");return;}if(a[1]=="halo"){Halo(a[0]);return;}if(a[1]=="hits"){Marks_(a[0]);return;}if(a[1] is "sanct" or "vow" or "shot" or "pulse"){Light(a[0],a[1]);return;}
-        if(a[1]=="fight"){Fight(a);return;}if(a[1]=="lin"){Runs(a);return;}if(a[1]=="burn"){Burns(a);return;}if(a[1]=="steps"){Steps_(a);return;}if(a[1] is "fan" or "fist"){Punches(a);return;}if(a[1]=="slam"){Slams_(a);return;}if(a[1]=="dome"){Domes(a);return;}if(a[1]=="dragon"){Drakes(a);return;}
+        if(a[1]=="fight"){Fight(a);return;}if(a[1]=="lin"){Runs(a);return;}if(a[1]=="burn"){Burns(a);return;}if(a[1]=="cold"){Colds(a);return;}if(a[1]=="steps"){Steps_(a);return;}if(a[1] is "fan" or "fist"){Punches(a);return;}if(a[1]=="slam"){Slams_(a);return;}if(a[1]=="dome"){Domes(a);return;}if(a[1]=="dragon"){Drakes(a);return;}
         Console.WriteLine("no such picture: "+a[1]);
     }
     static Threads Held;
@@ -179,6 +179,19 @@ w.Write(0);w.Write(0);
         File.WriteAllText(a[0]+".json",json.Append(']').ToString());Console.WriteLine($"lin: most corner points of fire in one picture {most}");if(bad>0)Console.WriteLine($"WRONG: {bad} values are no numbers");
     }
     // Four enemies that burn: stacks alone, level 1, 3 and 6, from left to right, as stand-ins that sway. Only the new fire: the drops of Fx.Ablaze are drawn with a shader this harness does not have.
+    // The flames of a giant blow, as Fx.Hit throws them: of an enemy on the left, of Lielle (water) on the right, one stand-in under each.
+    static void Colds(string[] a)
+    {
+        const int fps=30,frames=20;Time.captureFramerate=fps;using var w=new BinaryWriter(File.Create(a[0]));w.Write(frames);w.Write(fps);Live();Skin();typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Held);UnityEngine.Random.R=new System.Random(5);
+        var json=new System.Text.StringBuilder("[");var fly=typeof(Blaze).GetMethod("Fly",BindingFlags.NonPublic|BindingFlags.Static);
+        for(int i=0;i<frames;i++)
+        {
+            Time.frameCount++;Time.deltaTime=1f/fps;Time.time+=1f/fps;var seg=new List<string>();
+            for(int n=0;n<2;n++){float x=n==0?-1.1f:1.1f;Cool cold=n==0?Cool.Enemy:Cool.Water;if(i==0){Blaze.Burst(new Vector3(x,.75f,-.2f),Vector3.right,8,1,.46f,cold);Blaze.Wall(new Vector3(x,.03f,0),.15f,1.3f,.34f,13,.46f,cold);}foreach(var q in new[]{(1.02f,1.02f,.14f),(.55f,.84f,.11f),(.05f,.53f,.065f)})seg.Add(FormattableString.Invariant($"[{x},{q.Item1},0,{x},{q.Item2},0,{q.Item3}]"));}
+            fly.Invoke(null,new object[]{1f/fps});Dump(w,typeof(Blaze),false);Flare(w,1f/fps);json.Append(i>0?",[":"[").Append(string.Join(",",seg)).Append(']');
+        }
+        File.WriteAllText(a[0]+".json",json.Append(']').ToString());
+    }
     // Two stand-ins run, one across the picture and one slantwise towards us, and leave their prints. "side": seen level from the side.
     static void Steps_(string[] a)
     {
