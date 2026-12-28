@@ -33,8 +33,8 @@ public static class HolyCheck
         int holy = 0, block = 0, unhurt = 0, revive = 0; void Read(Fighter who, Texts.Kind kind, int much, string word) { if (kind == Texts.Kind.Holy && who is Foe) holy++; if (word == Texts.Block && who == healer) block++; if (word == Texts.Invulnerable && who == healer) unhurt++; if (word == Texts.Revive && who == ally) revive++; } Texts.Printed += Read;
 
         // Name, place, body. Without any mesh (simulator) there is no body to judge.
-        bool empty = healer.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length == 0, own = healer.Hers != null && ally.Hers == null; float grip = own ? healer.Hers.Gap : 0;
-        log.WriteLine($"celeste: called {healer.name}, column {healer.Column} {Say(healer.name == "Celeste" && healer.Column is 2 or 3)}, {(empty ? "no body to judge" : own ? $"her own body ok, second hand {grip * 100:0.0} cm off the staff {Say(grip < .03f)}" : "her own body WRONG")}");
+        bool empty = healer.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length == 0, own = healer.Hers != null && ally.Hers == null; HealerBody.Worst = 0; HealerBody.Watched = own;
+        log.WriteLine($"celeste: called {healer.name}, column {healer.Column} {Say(healer.name == "Celeste" && healer.Column is 2 or 3)}, {(empty ? "no body to judge" : own ? "her own body ok" : "her own body WRONG")}");
 
         // Attack and Third Light. The signs of her blows must be golden, for the bolt and, by her colour alone, for a plain blow by hand.
         int signs = 0, golden = 0; var made = Hits.Made; void Sign(Fighter who, Fighter by, Fighter.Strike s, Hits.Mark m) { if (by != healer) return; signs++; if (m.look == Hits.Look.Holy) golden++; } Hits.Made += Sign;
@@ -112,6 +112,7 @@ public static class HolyCheck
         // And for one who stands.
         yield return Pass(1); ally.Leave(1); float open_ = ally.Open; his = .2f; Nurse(); var who = Celeste.Called(healer); his = -1; ally.Poison(foe, 9, .1f); ally.Fresh().Stagger(Vector3.zero, 1.5f); healer.Pray(true); float after = ally.Health / ally.maxHealth, shell = ally.LightShare; bool washed = !ally.Poisoned && !ally.Dizzy; var strike_ = new Fighter.Strike { damage = 4, freeze = .05f, critical = true }; if (foe) foe.Cleanse(); float stock = ally.LightBarrier, was_ = ally.Health; if (foe) ally.Take(foe, strike_, ally.transform.position + Vector3.up * .7f); float kept_off = stock - ally.LightBarrier, through = was_ - ally.Health; ally.Leave(1); float open__ = ally.Open; ally.Leave(after); yield return Pass(.35f); yield return shot("celeste5");
         his = 1; Nurse(); hers = .3f; Nurse(); var not = Celeste.Called(healer); log.WriteLine($"celeste, Return to Light on the weakest: {(who ? who.name : "nobody")} {Say(who == ally)}, {after * 100:0} % after 20 % {Say(Mathf.Abs(after - .2f - Celeste.Grace(.2f) * more) < .02f)}, cleansed {Say(washed)}, barrier of {shell * Celeste.LightBarrier * 100:0} % of the health {Say(shell > .99f)}, it took {kept_off:0.00} of a blow and the health lost {through:0.00} {Say(kept_off > 0 && through < .01f)}, no less damage by itself {Say(Mathf.Abs(open__ - open_) < .001f)}, white light {Say(ally.Hallowed)}; never on herself {Say(not && not != healer)}");
+        if (own) log.WriteLine($"celeste, staff: in every picture of this check at most {HealerBody.Worst * 100:0.0} cm from the hands that hold it {Say(HealerBody.Worst is > 0 and < .02f)}"); HealerBody.Watched = false;
         log.WriteLine($"celeste, texts: {holy} holy numbers {Say(holy > 0)}, Block {block} {Say(block == 0)}, Invulnerable {unhurt} {Say(unhurt > 0)}, Revive {revive} {Say(revive == 1)}");
     }
 }

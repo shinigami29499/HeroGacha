@@ -110,8 +110,8 @@ Shader "Game/Area"
 
                 if (core > 0.0)
                 {
-                    float rim_ = abs(far - core + .045) - .045, many = floor(6.2832 * (core + place.z) * .5 / 1.05 + .5), side = abs((frac(atan2(q.y, q.x) / 6.2832 * many) - .5) * 6.2832 / many * far), to = far - lerp(core, place.z, .56) + side * .75;          // solid edge; arrows of two hooks, the point outwards
-                    float hook = max(min(abs(to) - .040, abs(to + .19) - .030), side - .20), f = min(rim_, hook), e = px * .8, shape = smoothstep(e, -e, f), under = smoothstep(.022 + e, .0, f) * (1.0 - shape) * .55, shown = rim_ < hook ? .96 : lerp(.55, .92, max(full, thin));
+                    float rim_ = abs(far - core + .045) - .045, many = floor(6.2832 * (core + place.z) * .5 / 1.05 + .5), side = abs((frac(atan2(q.y, q.x) / 6.2832 * many) - .5) * 6.2832 / many * far), to = (far - lerp(core, place.z, .56)) / .19;          // solid edge; short rays that grow thin outwards: thrown away from here (never a chevron, owner, 28 December 2026)
+                    float ray = max((abs(to) - 1.0) * .19, side - lerp(.052, .010, saturate(to * .5 + .5))), f = min(rim_, ray), e = px * .8, shape = smoothstep(e, -e, f), under = smoothstep(.022 + e, .0, f) * (1.0 - shape) * .55, shown = rim_ < ray ? .96 : lerp(.55, .92, max(full, thin));
                     o = o * (1.0 - under * shown) + half4(ink, 1) * (under * shown); o = o * (1.0 - shape * shown) + half4(edge * lit, 1) * (shape * shown);
                 }
                 if (add > .5)

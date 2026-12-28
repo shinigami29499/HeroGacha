@@ -23,8 +23,23 @@ public class HealerBody
     readonly Quaternion[] handRest = new Quaternion[2]; readonly Quaternion neckRest, headRest, chestRest, staffRest;
     readonly Vector3 offset; readonly float handScale;          // from the left wrist to the middle of the fist, seen from her root
     Vector3 lain; float lies;          // where the staff lies beside her, and how far it is drawn there
-    /// <summary>For the checks: metres between the second hand and the shaft.</summary>
-    public float Gap { get; private set; }
+    // Her staff hangs on the bone of her left hand: whatever moves that hand after the staff was put into its place takes it along. So it is put there last, and once more when the whole body is done (Keep).
+    int holds; Vector3 inHand, onFloor; Quaternion turnHand, turnFloor; bool put;
+    /// <summary>For the checks, measured on the staff as it is drawn: metres between the shaft and the palm that holds it, and the second one while both hold it; how far it is tipped from upright, degrees; how far it lies on the floor, 0 to 1.</summary>
+    public float Grasp { get { if (!staff || !put) return 0; return Off_(holds); } }
+    public float Gap => staff && put && both_ > .99f ? Off_(1 - holds) : 0;
+    public float Tipped => staff ? Vector3.Angle(Way, Vector3.up) : 0; public float Lies => lies;
+    /// <summary>Only while a check looks: the worst of both since it was set to 0.</summary>
+    public static float Worst; public static bool Watched;
+    float both_; Vector3 Way => staff.rotation * Quaternion.Inverse(staffRest) * Vector3.forward;
+    float Off_(int i) { var d = Palm(i) - staff.position; return (d - Way * Vector3.Dot(d, Way)).magnitude; }
+    /// <summary>After everything else that moves the body in a picture: the staff is where her hand is now.</summary>
+    public void Keep()
+    {
+        if (!staff || !put) return; var hold = hand[holds];
+        staff.SetPositionAndRotation(Vector3.Lerp(hold.TransformPoint(inHand), onFloor, lies), Quaternion.Slerp(hold.rotation * turnHand, turnFloor, lies));
+        if (Watched && lies < .01f) Worst = Mathf.Max(Worst, Grasp, Gap);
+    }
 
     public HealerBody(Animator body, Poser poser)
     {
@@ -122,9 +137,9 @@ public class HealerBody
         }
         kept = true; keptEast = poser.East; keptAt = Time.time; keptHips = here; keptFist = Palm(first) - root.position; keptWay = way;
         var fist = Palm(first); float raise = Mathf.Max(0, root.position.y + .02f - (fist.y - way.y * Foot)) / Mathf.Max(.3f, way.y); var at = fist + way * raise;          // a staff that would go into the floor slides up in her fist
-        staff.SetPositionAndRotation(Vector3.Lerp(at, lain, lies), Quaternion.LookRotation(way, near) * Quaternion.Inverse(Quaternion.LookRotation(root.forward, up)) * root.rotation * staffRest);
+        holds = first; onFloor = lain; turnFloor = Quaternion.LookRotation(way, near) * Quaternion.Inverse(Quaternion.LookRotation(root.forward, up)) * root.rotation * staffRest; inHand = hand[first].InverseTransformPoint(at); turnHand = Quaternion.Inverse(hand[first].rotation) * turnFloor; put = true;
 
-        float grip = p.both * holding; Gap = 0;
+        float grip = both_ = p.both * holding, gathers = p.hold * (1 - Mathf.Clamp01(grip * 4));          // the hand that is on the staff, or on its way there, lets go of the robe
         var to = Vector3.zero;
         if (grip > 0)
         {
@@ -134,12 +149,12 @@ public class HealerBody
         }
         if (cloth)
         {
-            cloth.HeldLeft = !poser.East; cloth.Held = p.hold;
-            if (p.hold > 0) Reach(second, Vector3.Lerp(hand[second].position, cloth.Fold, p.hold));
+            cloth.HeldLeft = !poser.East; cloth.Held = gathers;
+            if (gathers > 0) Reach(second, Vector3.Lerp(hand[second].position, cloth.Fold, gathers));
         }
         if (grip < 1) Away(second, 1 - on, scale);          // an open hand does not stand before her face either
-        if (grip > 0) Gap = Vector3.Distance(Palm(second), to) * grip;
-        if (cloth && p.hold > 0) cloth.Palm = Palm(second);
+        Keep();
+        if (cloth && gathers > 0) cloth.Palm = Palm(second);
     }
 
     /// <summary>Which side of her face the staff stands on: -1 or 1, and in between while it travels over, which takes SwingTime however fast the fist goes under her chin.</summary>

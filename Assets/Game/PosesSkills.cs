@@ -12,7 +12,7 @@ public static partial class Poses
 
     /// <summary>Lin blocks by chance: she raises both forearms out of her guard into the way of the blow (owner, 28 December 2026: "She should raise hand to block the attack if it is triggered as default block"). Upright forearms close together before chin and face, elbows in, fists no higher than the brow: hands above the head were taken out the same day ("hand raise too high look weird"). Against a low blow the arms close before chest and belly and she sinks deeper. Only Lin; the others stand in Cover.</summary>
     public static readonly Pose
-        Raised = new() { hip = H(-.12f, .72f), pelvis = 10, turn = 50, chest = 24, twist = 44, lead = P(.50f, .30f, .10f), leadElbow = P(.30f, -1, -.20f), rear = P(.46f, .22f, .04f), rearElbow = P(.30f, -1, .25f), leadFoot = P(.36f, 0, -.06f), rearFoot = P(-.48f, 0, .10f), rearHeel = 30, leadKnee = P(1, 0, .22f), rearKnee = P(.35f, 0, 1) },
+        Raised = new() { hip = H(-.12f, .72f), pelvis = 10, turn = 50, chest = 24, twist = 44, lead = P(.50f, .44f, .10f), leadElbow = P(.30f, -1, -.20f), rear = P(.46f, .36f, .04f), rearElbow = P(.30f, -1, .25f), leadFoot = P(.36f, 0, -.06f), rearFoot = P(-.48f, 0, .10f), rearHeel = 30, leadKnee = P(1, 0, .22f), rearKnee = P(.35f, 0, 1) },
         RaisedLow = new() { hip = H(-.12f, .64f), pelvis = 14, turn = 50, chest = 36, twist = 44, lead = P(.54f, -.12f, .10f), leadElbow = P(.30f, -1, -.20f), rear = P(.50f, -.20f, .04f), rearElbow = P(.30f, -1, .25f), leadFoot = P(.36f, 0, -.06f), rearFoot = P(-.48f, 0, .10f), rearHeel = 34, leadKnee = P(1, 0, .22f), rearKnee = P(.35f, 0, 1) },
         RaisedJolt = Shaken(Raised), RaisedLowJolt = Shaken(RaisedLow);
     /// <summary>The blow lands on the raised arms and jolts her back: hips and chest give, the arms are pressed towards her, the front toes lift.</summary>
@@ -20,7 +20,7 @@ public static partial class Poses
 
     // Lin's boxing posture (owner, 28 December 2026: "good posture for boxing ... also apply to her running motion"): knees bent, back rounded, head low behind both fists.
     // The fists stand well clear of the body and the arms close to a triangle before her (owner, the same day: "hand too close to body which hide it"): lead fist far out, rear fist back and lower, elbows apart.
-    public static readonly Pose Boxer = new() { hip = H(-.07f, .76f), pelvis = 10, turn = 46, chest = 32, twist = 46, lead = P(.80f, -.06f, .08f), leadElbow = P(.10f, -1, -.45f), rear = P(.64f, -.22f, .06f), rearElbow = P(.15f, -1, .70f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 24, leadHeel = 4, leadKnee = P(1, 0, .22f), rearKnee = P(.35f, 0, 1) };
+    public static readonly Pose Boxer = new() { hip = H(-.07f, .73f), pelvis = 12, turn = 46, chest = 38, twist = 46, lead = P(.68f, .20f, .08f), leadElbow = P(.10f, -1, -.30f), rear = P(.52f, .04f, .06f), rearElbow = P(.12f, -1, .45f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 24, leadHeel = 4, leadKnee = P(1, 0, .22f), rearKnee = P(.35f, 0, 1) };
 
     // The block stance (owner, 28 December 2026: "Mele char that csn block should have block stance"). The fight team lays arms, chest and head over whatever the legs do.
     // Only the knight: shield arm in front at chin height, weapon hand back. Warriors block from their ordinary guard (owner, the same day: "remove curreny block posture as it hand raise too high look weird").
