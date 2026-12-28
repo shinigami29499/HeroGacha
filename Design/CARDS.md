@@ -60,6 +60,7 @@ Owner, 28 December 2026: "I want above art style. Model portion, etc , new ratio
 - Framing: the figure is cut between mid-thigh and knee and is wide in the frame.
 - Same scale for every hero (owner, 28 December 2026: "All portion for diff char should have same ratio with card so no one feel stand out"). Guide lines, measured from the upper edge of the card: skull top about 10 %, eyes 26 %, chin 33 %, waist 56 %, hips 69 %, lower edge at mid-thigh to knee. A leaning or crouching pose keeps the size of the head and body, not the line positions. Hair, weapons, dragon or halo may reach further. Before showing a card, lay the lines over it beside the other heroes' cards.
 - Ground: simple, in the hero's theme colour. Water assassin: pale water blue. Lin: fire red. Celestia: white and gold light.
+- Lin's fire (owner, 28 December 2026): "Fire should be soft, like that dragon vfx. Fire like her character. Powerful but gentl". Rounded, flowing flames, no sharp spikes, drawn with the same line and shading as the card.
 - At most one motif of the hero behind her (Lin: the fire dragon, Celestia: her halo) and a few small things of the element. No hall or landscape.
 - Way of making: Google Nano Banana (Flow, or the nanobanana tool once its key works), with `rapier2-hush-24.png` as the style and proportion picture (owner, 28 December: "Hmm better to use banana then"). The local model only for small mends and cuts.
 
