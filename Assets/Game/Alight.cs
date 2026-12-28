@@ -18,9 +18,6 @@ public class Alight : MonoBehaviour
     static readonly float[] part = { .45f, .35f, .12f, .35f, .10f, .10f }, round = { .085f, .065f, .11f, .05f, .075f, .075f }, side = { -1, 1, 1, -1, 1, -1 };
     static readonly float[] wide = new float[Winds];
 
-    /// <summary>For the checks: bodies that burn now.</summary>
-    public static int Live => all.Count;
-
     /// <summary>Called again and again as long as this body burns. level: of the burn, 0 stacks alone. False: the body has no bones, or threads cannot be drawn; show the old fire.</summary>
     public static bool Feed(Transform body, int level)
     {

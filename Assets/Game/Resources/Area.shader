@@ -131,7 +131,7 @@ Shader "Game/Area"
                 }
                 // Paint on the floor, not a lamp: it takes a part of the light of the place, so it is calm at night.
                 float day = dot(_SkyTone.rgb + _SunTone.rgb * .5, half3(.3, .59, .11)); o.rgb *= lerp(.62, 1.0, saturate(day * 1.15));
-                half3 seen = Air(o.rgb / max(o.a, .001), w); o.rgb = lerp(seen, o.rgb / max(o.a, .001), _Impact > .5 ? 0.0 : .72 * (1.0 - _Night)) * o.a;
+                half3 seen = Air(o.rgb / max(o.a, .001), w); o.rgb = lerp(seen, o.rgb / max(o.a, .001), _Impact > .5 ? 0.0 : .72) * o.a;
                 return o * there;
             }
             // END PAINT

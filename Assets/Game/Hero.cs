@@ -45,7 +45,6 @@ public partial class Hero : Ranked
     int Over => job == Job.Warrior ? -1 : 0;
     /// <summary>For the checks: the blows of Lin's attack 1 (false) or attack 2 (true).</summary>
     public static System.Collections.Generic.IReadOnlyList<Strike> Blows(bool second) => second ? Attack2 : Attack1;
-    public bool Kicking => kicks;
     // The end of a longer run, and her short dash to a new target: she flies in with the knee.
     static readonly Strike Flying = new() { basic = true, name = "hit7", pose = "linknee", far = .375f, windup = .36f, hold = .2f, recover = .34f, damage = 14, freeze = .13f, push = 5, step = 2.4f, follow = 1.5f, flow = true, low = true, hop = .34f, weight = 1 };
     // Shots: the straight throws fire.

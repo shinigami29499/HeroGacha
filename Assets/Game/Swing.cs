@@ -12,8 +12,6 @@ public class Swing : MonoBehaviour
     static readonly List<One> all = new(); static Swing one;
     const int Long = 24; const float In = .09f;          // In: seconds until the whole of it stands
     static readonly float[] wide = new float[Long], warm = new float[Long];
-    /// <summary>For the checks: arcs and streaks that are on their way now.</summary>
-    public static int Live => all.Count;
 
     /// <summary>A blow of this one is thrown. True: its fire is drawn here; false: it is not one of these, draw it as before. roll: see Blow.swing, null: straight.</summary>
     public static bool Takes(Fighter f, in Fighter.Strike s, float? roll, Vector3 from, Transform limb)

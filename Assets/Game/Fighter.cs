@@ -246,7 +246,6 @@ public partial class Fighter : MonoBehaviour
     float ran, glance;                                // 0..1 running; degrees chest and head may turn to us meanwhile
     float extra;                                      // further degrees towards us, or her back would show
     float turned, facing, held;                       // degrees towards us; 0..1 face to us; seconds the hit is held
-    const float FaceTurn = 52;                        // 0 = pure side view, 90 = straight into the camera
     Vector3 nod, nodding; float height, lift;         // head: degrees down, towards us, to the side, and their speed; last height of the hips; metres off the floor
 
     /// <summary>Where she holds her head. It gets there on a spring, so it arrives late and swings a little past, like a head on a neck.</summary>
@@ -278,11 +277,10 @@ public partial class Fighter : MonoBehaviour
     /// <summary>How the chibi head is held: level, the eyes on the enemy, never up to the camera.</summary>
     public static Vector3 Gaze(Vector3 nod) => new(nod.x * .5f + 1, nod.y * .8f + 4, nod.z * .6f);
 
-    bool small = true;                                // wears the chibi build of the fight
 
     void Present()
     {
-        joints.Build(small);
+        joints.Build(true);
         float dt = Time.deltaTime, want = move != null ? move.turn : current == "run" ? set.Find("run").turn : TurnOf(current);          // running: the small error of the recording, so the feet push exactly backwards
         turned = move != null && skipped ? want : Mathf.Lerp(turned, want, 1 - Mathf.Exp(-(move != null ? 30 : 11) * dt));
         facing = Mathf.Lerp(facing, move != null ? 1 : FaceOf(current), 1 - Mathf.Exp(-14 * dt));
@@ -317,7 +315,7 @@ public partial class Fighter : MonoBehaviour
         if (facing < .01f) return;
         var nod_ = nod;
         // The chibi head is large enough to be read: it stays level and never looks up at the sky.
-        if (small) nod_ = Gaze(nod_);
+        nod_ = Gaze(nod_);
         if (Eyes is { } eyes) nod_.y = eyes;
         // Chin tucked, also through the blows of her usual attacks; it comes and goes within a few pictures, so the head never snaps when one begins.
         tuck = Mathf.MoveTowards(tuck, (Boxes && (move == null && !Runs || move != null && (strike.basic || strike.pose is "coverfist" or "evadeblow")) || move == null && Guarded > .5f) && stun <= 0 && Alive ? 1 : 0, Time.deltaTime * 8);
@@ -571,17 +569,6 @@ public partial class Fighter : MonoBehaviour
     /// <summary>How light the body is drawn: 0 everything, more = fewer triangles.</summary>
     protected void Light(int step) { if (step == drawn) return; drawn = step; foreach (var s in skins) if (s.TryGetComponent(out Slim two)) two.Wear((SkinnedMeshRenderer)s, step); else if (s is SkinnedMeshRenderer { sharedMesh: { } m }) s.forceMeshLod = (short)Mathf.Min(step, m.lodCount - 1); }
     int drawn = -1;
-
-    /// <summary>Two models for everybody: the complete grown one (close-ups) or the chibi one (fights). Both hang on the same bones.</summary>
-    protected static void Fine(bool on)
-    {
-        foreach (var f in All)
-        {
-            bool two = false; foreach (var s in f.skins) two |= s.name == "Full"; if (!two) continue;
-            foreach (var s in f.skins) if (s.name is "Full" or "Body") s.gameObject.SetActive(s.name == "Full" == on);
-            f.small = !on; f.poser.Size(!on); f.Round(!on);
-        }
-    }
 
     /// <summary>Colour of smear and afterimage.</summary>
     protected virtual Color Tone => new(.95f, .1f, .16f);
