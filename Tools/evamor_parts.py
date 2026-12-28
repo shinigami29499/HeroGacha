@@ -99,7 +99,7 @@ mantle(-.004, .92, "deep", 19 if LOW else 37, 8 if LOW else 14)
 BACK = (((.06, .02, .82, .034, -1.0, .006), (.20, .0, .96, .044, -.7, .011), (.36, .0, .88, .046, -.4, .006), (.50, .0, 1.0, .048, .3, .013), (.65, .0, .90, .046, .5, .006), (.80, .0, .98, .044, .7, .011), (.94, .02, .84, .034, 1.0, .006)) if EVA else
         ((.05, .02, .90, .040, -.8, .006), (.18, .0, 1.0, .050, -.5, .012), (.34, .0, .93, .054, -.3, .006), (.50, .0, 1.0, .056, .15, .014), (.66, .0, .94, .054, .3, .006), (.82, .0, 1.0, .050, .5, .012), (.95, .02, .91, .040, .8, .006)))
 for i, (u, v0, v1, wide, swing, off) in enumerate(BACK):
-    size = .026 if EVA else .018; p = [fall_(u, v0 + (v1 - v0) * t, off * step(0, .25, t) - .004) + U((size * t * math.sin(t * 7 + i * 1.9) * step(.15, .5, t), size * .6 * math.sin(t * 8 + i * 2.3) * t, 0)) for t in np.r_[np.linspace(0, .28, 5), np.linspace(.28, 1, 8)[1:]]]
+    size = .026 if EVA else .034; p = [fall_(u, v0 + (v1 - v0) * t, off * step(0, .25, t) - .004) + U((size * t * math.sin(t * 7 + i * 1.9) * step(.15, .5, t), size * .6 * math.sin(t * 8 + i * 2.3) * t, 0)) for t in np.r_[np.linspace(0, .28, 5), np.linspace(.28, 1, 8)[1:]]]
     p += [p[-1] + U((swing * .016, .012, -.012)), p[-1] + U((swing * .040, .020, -.014 if EVA else -.030))]; lock(p, wide, "hair", .36, hanging(u), U((0, -.08, 1.15)), full, 17 if LOW else 30)
 for s in (1, -1):                                       # looser strands at the sides: Eva's turn up at the tips, Mor's fall wide over the arms
     u = .03 if s < 0 else .97; g = hanging(u); c = U((0, -.08, 1.15))

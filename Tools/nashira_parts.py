@@ -108,8 +108,8 @@ mantle(-.004, .92, "deep", 19 if LOW else 37, 8 if LOW else 14)
 #        across, from, to, half width, how far the tip swings out, how high it lies
 BACK = ((.05, .02, .86, .038, -1.0, .006), (.18, .0, 1.0, .048, -.7, .012), (.34, .0, .92, .052, -.4, .006), (.50, .0, 1.0, .054, .3, .014), (.66, .0, .94, .052, .5, .006), (.82, .0, 1.0, .048, .7, .012), (.95, .02, .88, .038, 1.0, .006)); c = U((0, -.08, 1.15))
 for i, (u, v0, v1, wide, swing, off) in enumerate(BACK):
-    p = [fall_(u, v0 + (v1 - v0) * t, off * step(0, .25, t) - .004) + U((.036 * t * math.sin(t * 9.5 + i * 1.9) * step(.15, .5, t), .018 * math.sin(t * 8 + i * 2.3) * t, 0)) for t in np.r_[np.linspace(0, .28, 5), np.linspace(.28, 1, 8)[1:]]]
-    p += [p[-1] + U((swing * .020, .014, -.014)), p[-1] + U((swing * .050, .022, -.010))]; lock(p, wide, "hair", .36, hanging(u), c, full, 17 if LOW else 30)
+    p = [fall_(u, v0 + (v1 - v0) * t, off * step(0, .25, t) - .004) + U((.050 * t * math.sin(t * 9.5 + i * 1.9) * step(.15, .5, t), .018 * math.sin(t * 8 + i * 2.3) * t, 0)) for t in np.r_[np.linspace(0, .28, 5), np.linspace(.28, 1, 8)[1:]]]
+    p += [p[-1] + U((swing * .020, .014, -.014)), p[-1] + U((swing * .066, .024, -.002))]; lock(p, wide, "hair", .36, hanging(u), c, full, 17 if LOW else 30)
 for s in (1, -1):                                        # loose waves at the sides, turned up at the tips, in front of the shoulders of the cloak
     u = .03 if s < 0 else .97; g = hanging(u)
     lock([fall_(u, .10, -.004), fall_(u, .30, .008), U((s * .188, .100, 1.330)), U((s * .214, .104, 1.235)), U((s * .232, .110, 1.150)), U((s * .262, .108, 1.100)), U((s * .300, .102, 1.108))], .030, "hair", .36, g, c, full, 13 if LOW else 26)

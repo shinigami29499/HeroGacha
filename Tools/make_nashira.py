@@ -91,7 +91,7 @@ def cloak(u, v, off=0):
 # ---------------------------------------------------------------- long hair behind her, on top of hood and cloak
 HAIRROW = [(1.600, .146), (1.480, .162), (1.375, .206), (1.265, .232), (1.160, .222), (1.065, .222)]
 def mane(u, v, off=0):
-    s = 2 * u - 1; z = mix(v, *[q[0] for q in HAIRROW]); y = mix(v, *[q[1] for q in HAIRROW]); wide = mix(v, .120, .138, .176, .208, .226, .200) + off; bow_ = mix(v, .110, .095, .085, .085, .080, .060); wave_ = .020 * math.sin(v * 12 + u * 9) * step(.2, .5, v)
+    s = 2 * u - 1; z = mix(v, *[q[0] for q in HAIRROW]); y = mix(v, *[q[1] for q in HAIRROW]); wide = mix(v, .120, .140, .184, .224, .246, .222) + off; bow_ = mix(v, .110, .095, .085, .085, .080, .060); wave_ = .028 * math.sin(v * 12 + u * 9) * step(.2, .5, v)
     return Vector((wide * math.sin(s * 1.35) / math.sin(1.35) + wave_ * .8, y - bow_ * abs(s) ** 2.2 + off + wave_ * .6, z))
 OVER = .24
 def fall_(u, v, off=0):

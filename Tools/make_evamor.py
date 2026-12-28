@@ -14,7 +14,7 @@ exec(compile(open(os.path.join(here, "hero_face.py"), encoding="utf-8").read(), 
 # ---------------------------------------------------------------- colours: plain, shade, light
 SHADED = dict(skin=("fbe6da", "dcaea6", "fff0e6"), dress=("352c2a", "1a1515", "4e423d"), frill=("2f2725", "171213", "4a3e39"), black=("34323b", "19181f", "565460"), hair=("32313f", "1c1b27", "565468"), deep=("262531", "151420", "3a3949"),
               white=("f7f7fa", "b3b8d2", "ffffff"), legs=("fbe6da", "dcaea6", "fff0e6"), shoe=("2a2930", "151419", "4b4a55")) if EVA else \
-         dict(skin=("fbe6da", "dcaea6", "fff0e6"), dress=("f7f7fb", "b0b5d3", "ffffff"), frill=("eeeff7", "a6abcc", "fbfbff"), black=("2b2a33", "17161d", "45444f"), hair=("e6e1f3", "b9b2d9", "f8f6fd"), deep=("d3cce8", "a59dcb", "e2dcf2"),
+         dict(skin=("fbe6da", "dcaea6", "fff0e6"), dress=("f7f7fb", "b0b5d3", "ffffff"), frill=("eeeff7", "a6abcc", "fbfbff"), black=("2b2a33", "17161d", "45444f"), hair=("eae8ef", "bdb9cd", "fbfafd"), deep=("d6d3df", "a8a3bb", "e7e4ec"),
               white=("f7f7fa", "b3b8d2", "ffffff"), legs=("eeebf6", "b9b2d3", "fbfaff"), shoe=("2a2930", "151419", "4b4a55"))
 COLOURS = {n: c[0] for n, c in SHADED.items()}; NAMES = list(COLOURS)
 def tones(name, base): return tuple(np.array([int(c[k:k + 2], 16) / 255 for k in (0, 2, 4)]) for c in SHADED[name][1:])
@@ -100,7 +100,7 @@ cut(kept)
 fight_build()
 exec(compile(open(os.path.join(here, "hero_view.py"), encoding="utf-8").read(), "hero_view.py", "exec"))
 if EVA: SHADES["CLOTH"] = (.80, .74, .78); SHADES["HAIR"] = (.74, .74, .86)
-else: SHADES["CLOTH"] = (.74, .76, .88); SHADES["HAIR"] = (.84, .82, .93)                   # white cloth and pale hair need a cool shade, in the game too
+else: SHADES["CLOTH"] = (.74, .76, .88); SHADES["HAIR"] = (.86, .85, .91)                   # white cloth and pale hair need a cool shade, in the game too
 def seen(one, low): return skinned(one, frame_of(REST, low))
 both(); smaller_head(); round_chin(); soft_profile(chin_=0); short_chin(.0040, .0040)
 save(lambda g: np.repeat(g, 3, 1)); own_face()
