@@ -29,7 +29,7 @@ public static class CrowdCheck
             string name = idle ? "stance" : f.Stunned ? "reeling" : f.Striking || f.Busy_ ? "blow" : f.Showing; bool fresh = name != l.name; l.name = name; if (pushed <= .02f || f.Runs || jumped || fresh || Time.time - Ranked.Placed < 1.5f) { l.go = 0; continue; }          // nor right after a check has set somebody down: it may have set them into each other
             if (!idle) slid = pushed * dt; var (w, t) = by.GetValueOrDefault(name); by[name] = (w + slid, t + dt);
             if (Loud && slid > .02f) Told?.Invoke($"{Time.time:0.00} {f.name} {name} {slid * 100:0.0} cm, pushed {pushed:0.00}, goes {f.Going.magnitude:0.00}");
-            l.go += slid; if (l.go > worst) { worst = l.go; who = $"{f.name}, {name}"; }
+            l.go += slid; if (l.go > worst) { worst = l.go; who = $"{f.name}, {name}, at {Time.time:0} s, pushed {pushed:0.0}, goes {f.Going.magnitude:0.0}"; }
         }
     }
 

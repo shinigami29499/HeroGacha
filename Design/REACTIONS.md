@@ -29,15 +29,16 @@ Owner: fight team lead (from 27 December 2026; first written by the main session
 
 ## Names
 
-| No. | Name | What the body does | System |
-| --- | --- | --- | --- |
-| 1 | Push | shoved a little, stays standing | Move |
-| 2 | Throw | flies back, lands, gets up | Move |
-| 3 | Stun | stands dizzy and does nothing | Stun |
-| 4 | Pull (proposed: the owner skipped 4) | dragged towards a point | Move |
-| 5 | Launch | knocked a little way up, comes down | Move |
-| 6 | Slam | put flat on the ground at once | Move |
+| No. | Name (code and design) | What the player reads | What the body does | System |
+| --- | --- | --- | --- | --- |
+| 1 | Push | Push back | shoved a little, stays standing | Move |
+| 2 | Throw | Knockdown | flies back, lands, gets up | Move |
+| 3 | Stun | Stun, Mini stun when short | stands dizzy and does nothing | Stun |
+| 4 | Pull (proposed: the owner skipped 4) | Drag | dragged towards a point | Move |
+| 5 | Launch | Launch | knocked a little way up, comes down | Move |
+| 6 | Slam | Knockdown | put flat on the ground at once | Move |
 
+- **Words for the player** (owner, 28 December 2026: "instead of knock away. Say pushed back and knockdown is better"): Slam and Throw are names in code and in this file only.
 - Every reaction stops what the fighter is doing, then does what it says.
 - **Two systems, two immunities:** immune to Move, immune to Stun. A blow with both does the part the target is not immune to. Invulnerable means immune to both and no damage.
 
@@ -74,5 +75,5 @@ Answers to the gaps, what is different from the proposal is marked:
 5. One second (`Breath`) after a stun or getting up: no stun, and no plain blow throws. **Changed:** skills still move the body in that second, and ultimates go through. **Added:** a second stun does not make a running one longer.
 6. Cannot happen now: whoever casts an ultimate is invulnerable.
 7. The edge stops the body.
-8. Immune to Move: Fire Dome, Sanctuary, somebody who stands firm. Immune to Stun: Fire Dome, the breath. Both: invulnerable. Giants: Throw, Launch and Slam only push them, at most 0.6 m; they are stunned; Dragon Flame lifts them 0.4 m. A skill gives an immunity with `Fighter.Resist`.
+8. Immune to Move: Fire Dome, Sanctuary, somebody who stands firm. Immune to Stun: Fire Dome, the breath. Both: invulnerable. The slam of Dragon Flame (`Fighter.Toss`) keeps these rules too, though it goes through the breath. Giants: Throw, Launch and Slam only push them, at most 0.6 m; they are stunned; Dragon Flame lifts them 0.4 m. A skill gives an immunity with `Fighter.Resist`.
 9. As proposed.

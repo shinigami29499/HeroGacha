@@ -5,7 +5,7 @@ using UnityEngine;
 
 /// <summary>The demo playground (owner, 27 December 2026): one hero and dummies that stand still and never fall, to look at every skill, move and mechanic as often as one likes. No rounds, no rewards, the best round stays as it is.
 /// Here are the mode and the list of what the buttons do; the screen draws them. What a hero or a dummy does on such an order stands in Orders.cs. Every action runs the real rules of the fight: a block is a real blow that is really blocked.</summary>
-public static class Playground
+public static partial class Playground
 {
     public enum Group { Skills, Moves, Happens, Dummies }
     /// <summary>One button. skill: the place in Kit.skills, 4 is Kit.Own, -1: no skill, then name says what it is. can: it works now. on: for a switch, whether it is chosen now; null for everything else.</summary>
@@ -73,7 +73,7 @@ public static class Playground
         {
             case Job.Warrior:
                 Skill(0, () => Blows(12)); Skill(1, Dome); Skill(2, Counters); Skill(3, Ultimate); Skill(4, Ember);
-                Add(Group.Moves, "Punch chain", () => Blows(5)); Add(Group.Moves, "Kick chain", () => Blows(5, true)); Add(Group.Moves, "Flying knee", Knee);
+                Add(Group.Moves, "Attack 1", () => Blows(3)); Add(Group.Moves, "Attack 2", () => Blows(3, true)); Add(Group.Moves, "Flying knee", Knee);
                 Add(Group.Moves, "Block and counter", () => Struck(Hero.Fate.Block)); Add(Group.Moves, "Evade and counter", () => Struck(Hero.Fate.Evade));
                 Add(Group.Moves, "Evade a shot", () => Struck(Hero.Fate.Evade, Foe.Order.Star)); Add(Group.Moves, "Return a shot", () => Struck(Hero.Fate.Dome, Foe.Order.Star)); Add(Group.Moves, "Dome breaks", Breaks); break;
             case Job.Healer:

@@ -25,7 +25,7 @@ public static class LockCheck
     public static void Listen()
     {
         eyes.Clear(); later.Clear(); hunts.Clear();
-        Ranked.Set_ = (who, at) => { if (who.Class == Job.Warrior) { leaps++; return; } dashes++; if (!who.Fits(at)) { unfit++; Say_($"{who.name} dashes to {at.name} ({at.Class}, {at.Health:0}), not the weakest"); } };
+        Ranked.Set_ = (who, at) => { if (who.Class == Job.Warrior) { leaps++; return; } dashes++; if (!who.Fits(at)) { unfit++; Say_($"{who.name} dashes to {at.name} ({at.Class}, {at.Health:0}), not the first in order"); } };
         Ranked.Stopped = (who, by) => { broken++; later.Add((who, by, Time.time, Flat(who.transform.position), true, false)); };
         Ranked.Pounced = (who, at, held) => { reached++; if (held) open++; hunts[who] = Time.time; later.Add((who, at, Time.time, Flat(who.transform.position), false, false)); };
         Ranked.Backstab = (who, at) => { if (hunts.Remove(who)) critical++; };
@@ -42,7 +42,7 @@ public static class LockCheck
         for (int i = later.Count - 1; i >= 0; i--)
         {
             var (who, other, at, from, stop, seen) = later[i]; float t = Time.time - at; if (!who || !who.Alive || !other || !other.Alive) { later.RemoveAt(i); continue; }
-            if (stop) { if (t < .15f) continue; if (!seen) { if (who.Stunned) stunned++; later[i] = (who, other, at, from, stop, true); } if (t < .9f) continue; back += (Flat(who.transform.position) - from).magnitude; if (who.Against == other || who.Bound(other)) bound++; }
+            if (stop) { if (t < .15f) continue; if (!seen) { if (who.Stunned) stunned++; later[i] = (who, other, at, from, stop, true); } if (t < .9f) continue; float gone = (Flat(who.transform.position) - from).magnitude; if (gone > 3.5f) broken--; else { back += gone; if (who.Against == other || who.Bound(other)) bound++; } }          // farther than any throw: another check has put this one elsewhere meanwhile
             else { if (t < .05f || who.Rounding) continue; var d = Flat(who.transform.position - other.transform.position); if (Vector3.Angle(d, -other.Aim) < 65) behind++; else if (t < .16f) cut++; else Say_($"{who.name} stands {Vector3.Angle(d, -other.Aim):0} degrees from the back of {other.name}, {t:0.00} s after it came"); }
             later.RemoveAt(i);
         }
@@ -68,7 +68,7 @@ public static class LockCheck
                 yield return $"{who}: {s.way / s.time:0.00} m a second on average, at most {s.top:0.00}, should be {want:0.0} {Say(s.way / s.time > want * .7f && s.top < want + .25f)} ({s.time:0} s)";
             }
         yield return $"locks: {locks} pictures of somebody locked, {many} of them by several {Say(locks > 0)}; a locked warrior or assassin who fights somebody outside of the lock: {bad} {Say(bad == 0)}";
-        yield return $"locks: {dashes} dashes of assassins, {unfit} not to the weakest from afar {Say(unfit == 0)}; {reached} arrived there, {open} stunned for a moment, behind the target {behind}, stopped on the way there {cut} {(reached - cut < 5 ? "too few to judge" : Say(behind >= (reached - cut) * .6f))}, first hit critical {critical} {(reached < 5 ? "too few to judge" : Say(critical > 0))}";
+        yield return $"locks: {dashes} dashes of assassins, {unfit} not to the weakest at the longest range {Say(unfit == 0)}; {reached} arrived there, {open} stunned for a moment, behind the target {behind}, stopped on the way there {cut} {(reached - cut < 5 ? "too few to judge" : Say(behind >= (reached - cut) * .6f))}, first hit critical {critical} {(reached < 5 ? "too few to judge" : Say(critical > 0))}";
         yield return $"locks: {broken} dashes broken up by a warrior, short stun {stunned}, thrown back {back / Mathf.Max(1, broken):0.00} m on average, still at each other {bound} {(broken < 3 ? "too few to judge" : Say(stunned >= broken * .7f && bound >= broken * .7f))}; {leaps} short dashes of warriors to a new target {(leaps == 0 ? "not seen" : "ok")}{(first == "" ? "" : "; first: " + first)}";
     }
     public static void Tell(StringWriter log) { on = false; foreach (var l in Lines()) log.WriteLine(l); }

@@ -11,7 +11,7 @@ public static class CycloneCheck
     static readonly WaitForEndOfFrame End = new(); static string Say(bool ok) => ok ? "ok" : "WRONG"; static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
     /// <summary>Share of the edge of the cyclone that is in the picture.</summary>
     static float InView(Vector3 mid) { int n = 0; var lens = Camera.main; if (!lens) return 1; for (int i = 0; i < 16; i++) { float a = i * Mathf.PI / 8; var p = lens.WorldToViewportPoint(mid + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * Wide); if (p.x is > 0 and < 1 && p.y is > 0 and < 1) n++; } return n / 16f; }
-    class Seen { public Foe who; public Vector3 last; public float met = -1, harm, rest = -1; public bool near, inside, fell; public int words; public bool over; }
+    class Seen { public Foe who; public Vector3 last; public float met = -1, harm, rest = -1; public bool near, inside, fell; public int words; public bool over, held; }
 
     public static IEnumerator Run(StringWriter log, Action<string> picture)
     {
@@ -34,7 +34,7 @@ public static class CycloneCheck
                 for (int i = 0; i < all.Count; i++)
                 {
                     all[i].near = i % 2 == 0 && all[i].who != away; var round = all[i].near ? begin : mid; var at = round; for (int k = 0; k < 40; k++) { float a = i * 2.4f + k * .5f; at = round + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a) * .9f) * far[i % far.Length]; if (Mathf.Abs(at.x) < Fighter.Edge && at.z < Fighter.Back - .02f && at.z > Fighter.Front_ + .02f) break; }
-                    if (all[i].who == away) at = new Vector3(mid.x + (mid.x > 0 ? -1 : 1) * 6, 0, mid.z * .5f); all[i].who.Put(at); all[i].last = Flat(at);
+                    if (all[i].who == away) at = new Vector3(mid.x + (mid.x > 0 ? -1 : 1) * 6, 0, mid.z * .5f); all[i].who.Put(at); all[i].last = Flat(at); all[i].held = all[i].who.Dizzy;          // stunned by somebody else before: the slam begins that stun anew without a second word
                 }
                 void Word(Fighter who, Texts.Kind kind, int much, string word) { if (word == Texts.Stun) foreach (var s in all) if (s.who == who && !s.over) s.words++; } Texts.Printed += Word;
                 void Blow(Fighter of, Fighter by, Fighter.Strike b) { if (by == hero && b.name == "dragon") foreach (var s in all) if (s.who == of) s.harm = b.critical ? b.damage / hero.Kit.times : b.damage; } Fighter.Landed += Blow;
@@ -57,14 +57,14 @@ public static class CycloneCheck
                         if (hit >= 0 && t - hit is > .6f and < .64f && s.inside && !s.who.Giant) { float off_ = (at - mid).magnitude; if (s.met < Core - .03f) deepest = Mathf.Max(deepest, off_); else if (s.met > Core + .03f) { bool rim = Mathf.Abs(at.x) > Fighter.Edge - .1f || at.z > Fighter.Back - .1f || at.z < Fighter.Front_ + .1f; lone = Mathf.Min(lone, off_ - s.met + (rim ? .6f : 0)); } foreach (var o in all) if (o != s && o.inside && o.who && o.who.Alive) near = Mathf.Min(near, Flat(o.who.transform.position - at).magnitude); }
                     }
                 }
-                Texts.Printed -= Word; Fighter.Landed -= Blow; if (hit < 0 || area < 2) { why += hit < 0 ? " no slam;" : $" only {area} under the slam;"; continue; } foreach (var s in all) if (s.inside) { if (s.words != 1) twice++; most = Mathf.Max(most, s.words); least = Mathf.Min(least, s.words); }
+                Texts.Printed -= Word; Fighter.Landed -= Blow; if (hit < 0 || area < 2) { why += hit < 0 ? " no slam;" : $" only {area} under the slam;"; continue; } foreach (var s in all) if (s.inside && !s.held) { if (s.words != 1) twice++; most = Mathf.Max(most, s.words); least = Mathf.Min(least, s.words); }
                 int left = 0; foreach (var s in all) if (s.near && !s.inside) left++;
                 string Areas_()
                 {
                     int deep = 0, wide_ = 0, down = 0; float a = 0, b = 0; foreach (var s in all) { if (!s.inside || s.harm <= 0) continue; if (s.met < Core - .03f) { deep++; a = Mathf.Max(a, s.harm); } else if (s.met > Core + .03f) { wide_++; b = Mathf.Max(b, s.harm); } else continue; if (s.fell || s.who && s.who.Giant) down++; }
                     return $"{deep} in the inner area {a:0} damage, {wide_} in the outer one {b:0} {Say(deep == 0 || wide_ == 0 || a > b * 1.5f)}, on the floor {down} {Say(down == deep + wide_)}, 0.6 s later the inner ones lie at most {deepest:0.00} m from the middle {Say(deepest < Core + .1f)}, the outer ones were thrown at least {(lone > 8 ? 0 : lone):0.00} m farther out {Say(lone > .5f)}";
                 }
-                said = $"before the impact nobody lifted ({up:0.00} m) or stunned {Say(up < Kicks && !early)}, friends stay {Say(!friend)}, {left} by her start left alone; on the court {Say(!off)}; slam hits {Hero.Hit} {Say(Hero.Hit >= area)}, {Areas_()}, {near:0.00} m between them {Say(near > .4f)}, at rest stunned for {shortest:0.00} to {longest:0.00} s {Say(shortest > Full - .1f && longest < Full + .15f)}, words {least} to {most} each {Say(twice == 0)}, {seen * 100:0} % of the slam in the picture{(wall && other ? ", the leader 8 m away" : "")} {Say(seen > .8f)}";
+                said = $"before the impact nobody lifted ({up:0.00} m) or stunned {Say(up < Kicks && !early)}, friends stay {Say(!friend)}, {left} by her start left alone; on the court {Say(!off)}; slam hits {Hero.Hit} {Say(Hero.Hit >= area)}, {Areas_()}, {near:0.00} m between them {Say(near > .4f)}, at rest stunned for {shortest:0.00} to {longest:0.00} s {Say(shortest > Full - .1f && longest < Full + .15f)}, words {Mathf.Min(least, most)} to {most} each {Say(twice == 0)}, {seen * 100:0} % of the slam in the picture{(wall && other ? ", the leader 8 m away" : "")} {Say(seen > .8f)}";
             }
             log.WriteLine($"cyclone{(wall ? " at the edge of the court" : "")}: {said}{(said == "not judged" ? $" ({why})" : "")}"); for (int i = 0; i < 40; i++) yield return End;
         }

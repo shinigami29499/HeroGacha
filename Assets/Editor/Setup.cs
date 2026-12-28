@@ -23,6 +23,12 @@ public static class Setup
         ("hit3", "hook"), ("hit2", "cross|straight"), ("hit1", "jab"), ("run", "run|sprint|jog"), ("rest", "^(x bot@)?idle$"), ("idle", "idle|stance"),
     };
 
+    // Lin's attacks show these stretches of three recordings as they are (Teams/work/liver-shot.md), as states of their own that no key pose is named after. Seconds of the recording: start, hit, end; limb: what hits.
+    static readonly (string state, string of, float start, float hit, float end, HumanBodyBones limb)[] Cuts =
+    {
+        ("jab", "hit1", .20f, .48f, .75f, HumanBodyBones.LeftHand), ("roundhouse", "hit6", .70f, 1f, 1.40f, HumanBodyBones.LeftFoot),
+    };
+
     [MenuItem("Game/Build test fight")]
     public static void Build()
     {
@@ -45,8 +51,9 @@ public static class Setup
         var controller = AnimatorController.CreateAnimatorControllerAtPath(Out + "/Fight.controller");
         var machine = controller.layers[0].stateMachine;
         controller.AddParameter("Mirror", AnimatorControllerParameterType.Bool); controller.AddParameter("Swap", AnimatorControllerParameterType.Bool);
-        var moves = clips.Select(c => Measure(hero, c.state, c.clip)).ToArray();
-        foreach (var (state, clip) in clips)
+        var cuts = Cuts.Where(c => clips.Any(x => x.state == c.of)).Select(c => (cut: c, clip: clips.First(x => x.state == c.of).clip)).ToArray();          // no recording, no cut: the blow then shows its key pose
+        var moves = clips.Select(c => Measure(hero, c.state, c.clip)).Concat(cuts.Select(c => Measure(hero, c.cut.state, c.clip, c.cut))).ToArray();
+        foreach (var (state, clip) in clips.Concat(cuts.Select(c => (state: c.cut.state, clip: c.clip))))
         {
             var s = machine.AddState(state);
             s.motion = clip;
@@ -126,18 +133,19 @@ public static class Setup
     }
 
     /// <summary>Finds the moment a hand or foot is stretched furthest from the hips.</summary>
-    static MoveSet.Move Measure(GameObject hero, string state, AnimationClip clip)
+    static MoveSet.Move Measure(GameObject hero, string state, AnimationClip clip, (string state, string of, float start, float hit, float end, HumanBodyBones limb)? cut = null)
     {
         var m = new MoveSet.Move { name = state, length = clip.length, limb = HumanBodyBones.RightHand };
         if (state == "run") { m.pace = Pace(hero, clip); var (feet, turn) = Stride.Measure(hero, clip); m.turn = -feet; Debug.Log($"run: feet point {feet:0.0} degrees aside, hips {turn:0.0}"); }
         if (state == "block") m.impact = Guard(hero, clip);
-        if (!state.StartsWith("hit")) return m;
+        if (cut == null && !state.StartsWith("hit")) return m;
         var go = (GameObject)UnityEngine.Object.Instantiate(hero);
         try
         {
             var body = go.GetComponent<Animator>();
             body.applyRootMotion = false;
-            var limbs = state is "hit4" or "hit6"
+            var limbs = cut is { } only ? new[] { only.limb }
+                : state is "hit4" or "hit6"
                 ? new[] { HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot }
                 : state is "hit7" ? new[] { HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg }        // the knee itself
                 : state is "hit5" ? new[] { HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, HumanBodyBones.LeftHand, HumanBodyBones.RightHand }        // the counter may be a kick or a punch
@@ -145,7 +153,7 @@ public static class Setup
             var hips = body.GetBoneTransform(HumanBodyBones.Hips);
             float tall = hips.position.y;
             AnimationMode.StartAnimationMode();
-            for (float t = clip.length * .08f; t < clip.length * .92f; t += 1 / 60f)
+            for (float t = cut?.hit ?? clip.length * .08f; t < (cut is { } one ? one.hit + .001f : clip.length * .92f); t += 1 / 60f)          // a cut says when it hits
             {
                 AnimationMode.BeginSampling();
                 AnimationMode.SampleAnimationClip(go, clip, t);
@@ -162,11 +170,13 @@ public static class Setup
             void At(float t) { AnimationMode.BeginSampling(); AnimationMode.SampleAnimationClip(go, clip, t); AnimationMode.EndSampling(); }
             Vector3 Level(Vector3 v) { v.y = 0; return v; }
             // The limb must stretch exactly to the side in the picture, and we must see her chest, not her back.
+            if (cut is { } said) { m.impact = said.hit; m.raise = said.start; m.end = said.end; m.limb = said.limb; }
             At(m.impact);
             float aim = Vector3.SignedAngle(Vector3.forward, Level(body.GetBoneTransform(m.limb).position - hips.position), Vector3.up);
             var chest = Vector3.Cross(Level(body.GetBoneTransform(HumanBodyBones.RightUpperArm).position - body.GetBoneTransform(HumanBodyBones.LeftUpperArm).position), Vector3.up);
             float open = Mathf.DeltaAngle(aim, Vector3.SignedAngle(Vector3.forward, chest, Vector3.up));
-            m.swap = open < 0; m.turn = m.swap ? aim : -aim;
+            m.swap = cut == null && open < 0; m.turn = m.swap ? aim : -aim;          // a cut is never mirrored: front hand and front foot have to stay in front
+            if (cut != null) return m;
             // The raised pose: hand or foot closest to its own shoulder or hip in the last moments before the hit.
             bool foot = m.limb is not (HumanBodyBones.LeftHand or HumanBodyBones.RightHand), isLeft = m.limb is HumanBodyBones.LeftFoot or HumanBodyBones.LeftHand or HumanBodyBones.LeftLowerLeg;
             var root = body.GetBoneTransform(foot ? isLeft ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg : isLeft ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm);

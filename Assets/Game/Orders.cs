@@ -12,6 +12,21 @@ public partial class Hero
     /// <summary>Where she waits in the playground, and goes back to after every action: her place at the start, or where the player has led her.</summary>
     public Vector3 Post { get; private set; } public void Await(Vector3 at) { Put(at); Post = at; }
 
+    /// <summary>For the moves of the playground (PlayMoves.cs). stride: metres a second on the way, 0: her own; soft: 1 a walk, 0 a run.</summary>
+    float stride, soft, cheers; bool sprint, bare;
+    public void Stride_(float pace, float walk) { stride = pace; soft = walk; }
+    protected override float Softly => stride > 0 ? soft : base.Softly;
+    /// <summary>A place to go to; it is her post until another one is given.</summary>
+    public void Head_(Vector3 at) => Post = at;
+    /// <summary>The dash of the fight, to this one.</summary>
+    public void Sprint(Foe at) { sprint = true; Charge(at); }
+    public bool Sprinting => sprint && Dashing;
+    /// <summary>Her arms up for so many seconds, whoever still stands.</summary>
+    public void Cheer(float seconds) => cheers = seconds;
+    bool Cheering() => cheers > 0 && (cheers -= Time.deltaTime) > 0;
+    /// <summary>The next block or evade is not answered with a counter.</summary>
+    public void Bare() => bare = true;
+
     /// <summary>So many plain attacks at the nearest enemy, from the first of the chain on. 0: none any more.</summary>
     public void Drill(int blows, bool kicks = false, bool knee = false) { drill = blows; this.knee = knee; this.kicks = kicks; backing = knee ? 1.6f : 0; if (blows <= 0) return; idle = 9; running = next = breath = away_ = look_ = 0; }
     /// <summary>The next blow or shot is met like this, once. The rests of her counters are over.</summary>
@@ -24,6 +39,7 @@ public partial class Hero
     bool Meet_(Fighter by, Vector3 point, bool shot = false)
     {
         Meets++; var f = fate; fate = Fate.None; if (guard >= 0 || casting || Stunned) return false;
+        bool quiet = bare; bare = false; if (quiet) blockAt = evadeAt = Time.time + 9;          // a rest that has not run out: no counter
         if (f == Fate.Evade) { Slip(by, shot); return true; } if (f == Fate.Block) { Brace(by, point, shot); return true; } if (f == Fate.Dome) Raise(by); return false;
     }
 }
