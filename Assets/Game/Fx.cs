@@ -732,13 +732,6 @@ public class Fx : MonoBehaviour
         at += Crater.Shift(at); Roll(one.dust, at + Vector3.up * .06f, way * .8f + Vector3.up * .25f, count, .10f, new Color(.72f, .64f, .66f), 1.1f);
     }
 
-    /// <summary>A low ring of dust that rolls outwards over the floor from under a struck body.</summary>
-    public static void Rolled(Vector3 at)
-    {
-        if (!one) return; at += Crater.Shift(at); float from = Random.Range(0, 6.28f);
-        for (int i = 0; i < 9; i++) { float w = from + i * .698f; var way = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)); Roll(one.dust, at + way * .20f + Vector3.up * .05f, way * 1.9f, 1, .13f, new Color(.72f, .64f, .66f), .15f); }
-    }
-
     class Guard { public Hero who; public bool still, burst, over; public float struck, left, used, worn, fit, there, run; public Vector3 met, at; }          // run: how far the bands of Storm have run
     readonly System.Collections.Generic.List<Guard> guards = new(); Material far_, near_, loose_;
 
@@ -791,7 +784,7 @@ public class Fx : MonoBehaviour
         Vector3 Base(float w, float by, float up_) { var p = floor + new Vector3(Mathf.Cos(w) * by, up_, Mathf.Sin(w) * by); float z = Vector3.Dot(p - mid, ahead); var off = p - eye; off -= ahead * Vector3.Dot(off, ahead); p += off * (z / deep); if (p.y < .03f) p = eye + (p - eye) * ((.03f - eye.y) / (p.y - eye.y)); return p; }
         // Where the outline of the ball meets the ground, as an angle on the outline and on the ground circle.
         float cut = BallHigh / BallWide, low = cut / top.y, foot = Mathf.Sqrt(1 - cut * cut), meet = Mathf.Asin(Mathf.Min(1, low)), meets = Mathf.Acos(Mathf.Min(1, Mathf.Cos(meet) / foot));
-        if (lit > .02f) { const int n = 44; for (int half = 0; half < 2; half++) { for (int k = 0; k < n; k++) { float u = k / (n - 1f); P(k, half == 0 ? Rim(Mathf.Lerp(-meet, Mathf.PI + meet, u), r * .985f) : Base(Mathf.Lerp(Mathf.PI + meets, Mathf.PI * 2 - meets, u), r * foot * .985f, .03f)); } Blaze.Strip(n, (.020f + .010f * struck) * Mathf.Lerp(.6f, 1, lit), .12f, .12f, 1, own + half * 7, apart, widths: even); } }
+        if (lit > .02f) { const int n = 44; for (int half = Storm.On ? 1 : 0; half < 2; half++) { for (int k = 0; k < n; k++) { float u = k / (n - 1f); P(k, half == 0 ? Rim(Mathf.Lerp(-meet, Mathf.PI + meet, u), r * .985f) : Base(Mathf.Lerp(Mathf.PI + meets, Mathf.PI * 2 - meets, u), r * foot * .985f, .03f)); } Blaze.Strip(n, (.020f + .010f * struck) * Mathf.Lerp(.6f, 1, lit), .12f, .12f, 1, own + half * 7, apart, widths: even); } }
         // Flames stand on the upper edge as we see it and lean along it towards the top, so that the circle stays a circle.
         if (flames && burn > .05f && !Storm.On)          // the closed ball of Storm burns at its outline by itself
             for (int i = 0; i < 15; i++)

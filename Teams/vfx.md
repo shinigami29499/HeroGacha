@@ -47,6 +47,14 @@ Branch `claude/priceless-euclid-1872bc`, with 1.25 (24b1c166) and the motion lea
 - Not checked: anything in Unity, Lin herself, the phone.
 - Cost by the preview, same 3.2 s, attack 2, the rejected balls and look B: 11.4 and 12.4 m2s at 1 stack, 15.7 and 16.5 at 6, 23.0 and 24.0 at 12. No new draw call, but each pixel of a ball costs more. If `perf` says dearer than 1.24, take it from the smoke first.
 
+## Fire that flows, dome that climbs (29 December 2026, 04:03): 55e10c5a, waits for the films in Unity
+
+- The commit of the shared turn is on `claude/turn-1251` (effects, motion lead's stances, interface; the critical blow bc6ce100 is reverted there and comes back after 1.25.1: revert the revert 7ce6e6f4). Lock and order: motion lead films first, then `JOINED=1 turn4.sh` in `D:/AnimeArt/HeroGacha/work/vfx-turn-4`, then their checks with "areas,hits,dome,ball" among them. Over by 05:00, READY by 05:15.
+- Lin's fire (coordinator and design lead: "must flow, not look like stones"): few large flames without lines between them, the dark rim only round the whole; trails part into long round tongues and end in smoke; at 6 stacks the fire sits on the limb, at 12 long trails run behind arms and legs. Fist and foot stay covered: the owner's whole sentence says so, the coordinator took the opposite wish back.
+- Dome: the fire climbs from the ground, thins towards the top (where all tongues would meet in a star), the edge changes in width, the even line of Fx.Ball is left out for it. Single flames set on the edge looked like drops and are out. `Storm.On` is false until both were seen in Unity.
+- Evamor's weapons for 1.27: `Design/cards/waiting/evamor.jpg` and `Design/cards/TWINS.md`, bc6f7578 on `claude/design-lead-3-396d51`.
+- Critical blow, when it comes back: take its length from `Strike.freeze` (.10 to .25 s, six tenths of that for a flinch), join `claude/motion-critical` 4b0d632a; the motion lead renames their film word to "hard".
+
 ## Slashes for 1.26 (29 December 2026, 03:52)
 
 - Branch `claude/vfx-126`, 4fdca3fe: `claude/stacks` (3c2c4c17), 1.25.1 as of e8488c5c and `claude/vfx-slash`. Only Lielle's rapier (water) uses `Slashes.cs`; the fire crescent of Lin's kicks had points and is left out. Compiles, simulator right, shader seen in the browser, not seen in Unity (film words: `lielle,Attack 1,Attack 2`).
