@@ -344,7 +344,7 @@ TextureImporter:
   assetBundleVariant: 
 """                                             # format 49: ASTC with fields of 5 x 5
 # Lin is out: her still card is new (28 December 2026) and lin() would lay the old picture over it. Back when her new loop is painted.
-HEROES = {"celeste": celeste}
+HEROES = {}                             # both heroes have still cards since 28 December 2026, until new loops are painted
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or HEROES: HEROES[name]().write(ROOT / "Assets/UI/Resources/Cards" / name)
