@@ -7,7 +7,7 @@
   3. [x] `Design/BOXING.md`: rules with sources
   4. [x] list of faults, worst first, files and poses to change
   5. [x] limits of `RunCheck.cs` against the study (none is against it)
-  6. [ ] READY to the design lead
+  6. [x] READY to the design lead (`msg_0dd1f2ed9a60`, commit `c5d4669`)
 - **Result:** `Design/BOXING.md`; pictures in `D:/AnimeArt/HeroGacha/work/lin-posture/boxing-study/`. Sources read as search summaries only; no video watched. No game code changed, nothing run in Unity.
 - **Next step:** design lead reads the list and agrees the pose names with the fight lead; then the code pass.
 
