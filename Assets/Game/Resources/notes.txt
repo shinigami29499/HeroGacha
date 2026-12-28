@@ -1,3 +1,13 @@
+# 4 1.4 2026-12-28
+## Heroes
+- Lin has two new combos: hook, back hook, middle kick, or jab, liver shot, roundhouse kick
+- Lin stands and runs like a boxer, and her blows leave threads of fire that grow with her stacks
+- Lin, Fire Dome: the blast of a broken dome now reaches less far
+## Fight
+- Each class now has its own health, defense, attack and range, and some can dodge or block
+- Nobody can block or dodge the last tick of burn and poison any more
+- Dragon Flame cannot throw or stun a fighter who is immune to it
+
 # 3 1.3 2026-12-28
 ## Heroes
 - Lin: Dragon Flame no longer pulls or stuns on the leap, and her Fire Dome is smaller

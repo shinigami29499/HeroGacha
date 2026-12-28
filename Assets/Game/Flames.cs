@@ -19,20 +19,20 @@ public class Flames : MonoBehaviour
     public float Heat(int pair) => Mathf.Max(limbs[pair].heat, limbs[pair + 1].heat); public int Steps { get; private set; }
     /// <summary>For the checks: how strongly a foot burns that does not strike.</summary>
     public float Tread { get; private set; }
-    readonly List<Limb> limbs = new(); Vector3 step, before; bool left;
+    readonly List<Limb> limbs = new(); Vector3 step, before; bool left; Transform head, striker;          // striker: the limb that hits now, or null
     readonly List<Vector3> v = new(), way = new(); readonly List<Vector2> uv = new(), more = new(); readonly List<int> tri = new(); readonly List<float> old = new();
 
     public void Wake(Animator body)
     {
         void Add(HumanBodyBones b, HumanBodyBones from, float reach) { var m = new Mesh(); m.MarkDynamic(); limbs.Add(new Limb { bone = body.GetBoneTransform(b), joint = body.GetBoneTransform(from), reach = reach, mesh = m, own = limbs.Count * 13.7f }); }
         Add(HumanBodyBones.LeftHand, HumanBodyBones.LeftLowerArm, .05f); Add(HumanBodyBones.RightHand, HumanBodyBones.RightLowerArm, .05f); Add(HumanBodyBones.LeftFoot, HumanBodyBones.LeftLowerLeg, .03f); Add(HumanBodyBones.RightFoot, HumanBodyBones.RightLowerLeg, .03f);
-        step = before = transform.position;
+        head = body.GetBoneTransform(HumanBodyBones.Head); step = before = transform.position;
     }
 
     /// <summary>After the pose of this picture is final. striking: the limb that hits, or null; fists: how strongly the fists burn; feet: the same for the feet; steps: quick steps burn the floor.</summary>
     public void Show(Transform striking, float fists, float feet, bool steps, Color tone)
     {
-        float hands = Mathf.Pow(Lit, .75f); if (Ruled) { float g = Grown(Lit) * Part; fists = fists > 0 ? g : 0; feet = feet > 0 ? g * Mathf.Lerp(1.2f, .9f, Lit / Third) : 0; more_ = 1 + .18f * Mathf.InverseLerp(Third, 1, Lit); } else more_ = 1; Tread = feet; steps &= Lit >= Paces;
+        float hands = Mathf.Pow(Lit, .75f); if (Ruled) { float g = Grown(Lit) * Part; fists = fists > 0 ? g : 0; feet = feet > 0 ? g * Mathf.Lerp(1.2f, .9f, Lit / Third) : 0; more_ = 1 + .18f * Mathf.InverseLerp(Third, 1, Lit); } else more_ = 1; Tread = feet; steps &= Lit >= Paces; striker = striking;
         float dt = Time.deltaTime, near = 1 - FollowCam.Closeup; var drag = (transform.position - before) * Drag;
         for (int i = 0; i < limbs.Count; i++)
         {
@@ -77,6 +77,7 @@ public class Flames : MonoBehaviour
         }
         // Over the old size it is livelier: the tongue bends to and fro, more towards its tip.
         float wild = (more_ - 1) * 2 * l.free * (1 - pull); if (wild > .01f) { var aside = Vector3.Cross(Vector3.up, eye).normalized; float time = Time.time * 7; for (int i = 1; i < way.Count; i++) { float u = i / (way.Count - 1f); way[i] += aside * (wild * u * (.10f * Mathf.Sin(l.own - time + u * 4) + .05f * Mathf.Sin(l.own * 1.7f - time * 1.9f + u * 7))); } }
+        if (Ruled) { Lick(l); return; }          // Lin's are threads; all others as before
         // A round head in front of the limb.
         var first = way.Count > 1 ? way[0] - way[1] : Vector3.down; way.Insert(0, way[0] + (first.sqrMagnitude > 1e-6f ? first.normalized : Vector3.down) * wide * .7f); old.Insert(0, 0); all += wide * .7f;
         for (int i = 0; i < way.Count; i++)
@@ -89,6 +90,48 @@ public class Flames : MonoBehaviour
         }
         l.mesh.Clear(); l.mesh.SetVertices(v); l.mesh.SetUVs(0, uv); l.mesh.SetUVs(1, more); l.mesh.SetTriangles(tri, 0); l.mesh.bounds = new Bounds(transform.position, Vector3.one * 8);
         Fx.Tongue(l.mesh, l.heat, l.own, tone);
+    }
+
+    const int Few = 8; static readonly float[] wide = new float[Few];
+
+    /// <summary>Lin's fire on a fist or foot: a few thin tongues of threads that lean away from her head and, on the limb that strikes, back to her, and a thread along the way the limb has just come. More, taller and hotter with her stacks. Never a patch, never over her face. All of it goes into the one mesh of Threads.</summary>
+    void Lick(Limb l)
+    {
+        if (!Threads.Wake()) return;
+        var near = FollowCam.Near; var at = l.bone.position + (l.bone.position - l.joint.position).normalized * l.reach; float h = l.heat, size = Over(l), time = Time.time;
+        // Away from the head as it is seen; close to the face the tongues are lower.
+        var off = at - (head ? head.position + Vector3.up * .10f : at + Vector3.up); off -= near * Vector3.Dot(off, near); float close = Mathf.InverseLerp(.50f, .22f, off.magnitude);
+        var lean = Vector3.up * (.9f - .5f * close) + off.normalized * (.55f + .6f * close); if (l.bone == striker || l.joint == striker) lean -= transform.forward * .7f; lean = lean.normalized;
+        var aside = Vector3.Cross(lean, near).normalized;
+
+        // Along the way it has come, short; drawn long in a dive it stays longer, but thin.
+        float most = Mathf.Lerp((.14f + .22f * h) * size, .9f, l.pull), run = 0; int used = 1; for (; used < way.Count; used++) { run += (way[used] - way[used - 1]).magnitude; if (run >= most) break; }
+        float all = Mathf.Min(run, most);
+        if (all > .06f)
+        {
+            float gone_ = 0; int j = 1;
+            for (int k = 0; k < Few; k++)
+            {
+                float want = all * k / (Few - 1f); while (j < way.Count - 1 && gone_ + (way[j] - way[j - 1]).magnitude < want) { gone_ += (way[j] - way[j - 1]).magnitude; j++; }
+                float part = (way[j] - way[j - 1]).magnitude; Blaze.P[k] = Vector3.Lerp(way[j - 1], way[j], part > 1e-5f ? (want - gone_) / part : 0); wide[k] = Mathf.Sin(Mathf.PI * (.12f + .88f * k / (Few - 1f))) * (1 - .5f * k / (Few - 1f)) + .03f;
+            }
+            Threads.Layer = 0; Threads.Lay(Few, (.035f + .030f * h) * size, wide, near, 2, .42f + .30f * h, l.own, .25f * (1 - h), .75f, 1, 2);
+        }
+
+        // Tongues, each in its own time: they rise from the limb, bend, turn dark red and are gone.
+        int tongues = 3 + (h > .45f ? 1 : 0) + (h > .75f ? 1 : 0);
+        for (int i = 0; i < tongues; i++)
+        {
+            float go = time * (2.3f + .35f * i) + l.own + i * .37f, f = go - Mathf.Floor(go), place = Mathf.Sin((Mathf.Floor(go) % 89) * 12.9898f + l.own + i * 4.1f), swell = Mathf.Min(1, f * 4) * (1 - .45f * f);
+            float tall = (.06f + .11f * h) * size * swell * (1 - .35f * close); var p = at + aside * (.055f * size * place) + lean * (.015f + .07f * f * f * size);
+            for (int k = 0; k < 6; k++)
+            {
+                float s = k / 5f; Blaze.P[k] = p + lean * (tall * s) + aside * (tall * (.30f * place * s * s + .16f * s * Mathf.Sin(s * 5 - time * 11 + i * 2 + l.own)));
+                wide[k] = Mathf.Pow(Mathf.Max(0, Mathf.Sin(Mathf.PI * (.14f + .86f * s))), .8f) * (1 - .55f * s) + .03f;
+            }
+            Threads.Layer = 1 + i % 2; Threads.Lay(6, (.036f + .022f * h) * size * swell, wide, near, 3, .46f + .40f * h - .36f * f, l.own + i * 9.1f, .50f * f * f, .55f, .8f, .9f);
+        }
+        Threads.Layer = 0;
     }
 
     void OnDestroy() { foreach (var l in limbs) Destroy(l.mesh); }

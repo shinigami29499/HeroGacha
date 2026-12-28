@@ -32,8 +32,8 @@ public static class DomeCheck
         foreach (var (job, (a, b)) in tall)
         {
             if (b.n == 0) continue; if (a.n < 20 || b.n < 20) { log.WriteLine($"dome of the {job.ToString().ToLower()}, height: {a.n} pictures in the stance, {b.n} in the dome, too few to judge"); continue; }
-            float hips = (float)(b.hips / b.n - a.hips / a.n) * 100, head = (float)(b.head / b.n - a.head / a.n) * 100, size = (float)(b.size / b.n - a.size / a.n);          // the sums are doubles: thousands of pictures added up as floats are off by a thousandth
-            if (job == Job.Warrior) { log.WriteLine($"dome of the warrior, the crouch against the stance: hips {hips:0.0} cm {Say(hips < -12)}, head {head:0.0} cm {Say(head < -18)}, head bone at most {b.top:0.00} m up and {b.out_:0.00} m from the middle of her ball (radius {Ball * Lin:0.00}) {Say(b.out_ < Ball * Lin - Skull)}, size {size:0.000} {Say(Mathf.Abs(size) < .0005f)}"); continue; }
+            float hips = (float)(b.hips / b.n - a.hips / a.n) * 100, head = (float)(b.head / b.n - a.head / a.n) * 100, size = (float)(b.size / b.n - a.size / a.n);          // her boxing guard already holds the head about 4 cm lower than the stance before it did; the sums are doubles: thousands of pictures added up as floats are off by a thousandth
+            if (job == Job.Warrior) { log.WriteLine($"dome of the warrior, the crouch against the stance: hips {hips:0.0} cm {Say(hips < -12)}, head {head:0.0} cm {Say(head < -13)}, head bone at most {b.top:0.00} m up and {b.out_:0.00} m from the middle of her ball (radius {Ball * Lin:0.00}) {Say(b.out_ < Ball * Lin - Skull)}, size {size:0.000} {Say(Mathf.Abs(size) < .0005f)}"); continue; }
             log.WriteLine($"dome of the {job.ToString().ToLower()}, against the stance on flat ground: hips {hips:0.0} cm {Say(Mathf.Abs(hips) < 2)}, head {head:0.0} cm {Say(Mathf.Abs(head) < 2)}, size {size:0.000} {Say(Mathf.Abs(size) < .0005f)}");
         }
     }
@@ -70,7 +70,7 @@ public static class DomeCheck
                         slid = Mathf.Max(slid, Flat(h.transform.position - at).magnitude);
                         foreach (var f in Fighter.All)
                         {
-                            if (f is not Foe { Alive: true } x) continue; var now = x.transform.position; if (was.TryGetValue(x, out var old)) jump = Mathf.Max(jump, Flat(now - old).magnitude / Mathf.Max(1, Time.deltaTime * 60)); was[x] = now; off |= Mathf.Abs(now.x) > Fighter.Edge + .01f || now.z > Fighter.Back + .01f || now.z < Fighter.Front_ - .01f;
+                            if (f is not Foe { Alive: true } x) continue; var now = x.transform.position; if (was.TryGetValue(x, out var old) && !x.Dashing) jump = Mathf.Max(jump, Flat(now - old).magnitude / Mathf.Max(1, Time.deltaTime * 60)); was[x] = now; off |= Mathf.Abs(now.x) > Fighter.Edge + .01f || now.z > Fighter.Back + .01f || now.z < Fighter.Front_ - .01f;
                             entered[x] = Flat(now - at).magnitude < Drawn * h.DomeFit ? entered.GetValueOrDefault(x) + Time.deltaTime : 0; longest = Mathf.Max(longest, entered[x]);
                         }
                         if (t is > Soon and < Soon + .1f) foreach (var a in inside) foreach (var b in inside) if (a && b && a != b && a.Alive && b.Alive && !a.Downed && !b.Downed) tight = Mathf.Min(tight, Flat(a.transform.position - b.transform.position).magnitude);

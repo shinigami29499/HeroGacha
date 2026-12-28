@@ -1,8 +1,15 @@
 # Release lead
 
-Held by: local_7d82a21d-3bea-4bc0-a823-d90fd629ab12 (Claude Code, Release lead, the id as in `STATE.md`), since 27 December 2026; the same session since it started as `apk`.
+Held by: orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 (Orca, `HG release lead`, Sonnet 5.6), since 28 December 2026, 07:40, from local_7d82a21d-3bea-4bc0-a823-d90fd629ab12. Branch `claude/release-lead` (from `claude/apk-63ff67` `ce17332`, `main` `ebed795` merged in: `de7c2b0`). Works alone, no workers.
 
-Note of 28 December 2026, 00:40.
+## Now (28 December, 08:30): 1.4 is out
+
+- 1.4 (build 4) built from `3197bae`, in the Drive (`Latest`, `App versions\1.4 (2026-12-28)`) and on the download route (`release.py --check` answers 1.4). `main` pushed (`0a3dd34`). Not tried on a phone.
+- In it: the fight up to `a634667`. Check of the join: `refresh`, `build ok`, one `demo` with 0 errors in `editor.log`, two pictures looked at; game code identical to what the fight tested.
+- Unity is closed (for the build). The one whose turn it is takes the lock and starts it: `"C:/Program Files/Unity/Hub/Editor/6000.6.7f1/Editor/Unity.exe" -projectPath E:/Project/HeroGacha -logFile E:/Project/HeroGacha/Logs/editor.log`.
+- Next: interface's turn, then the fight's short one.
+
+Owner, 28 December, through the main session (`msg_91289e29b52d`): decide obvious things and what you are confident suits their taste, say it in one line in READY. Still theirs: money, sign-ins, downloads and installs, deleting for good, messages to people, a new class, and what they want to see first. Tests stay as they are. 1.4 ships as soon as it passes.
 
 ## The job since 28 December
 
@@ -36,9 +43,9 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | combined | Interface `db2b0fc` + fight `5318bb2` | `touch` parts, demo, combo, show; unity-turn `4a48a1c`, logs `Logs\live-4a48a1c` | **failed** 01:40, not joined |
 | done | Design | `dcbd946` pose pictures | done 01:44 |
 | done | Interface | `6ce20c9`: `touch "buttons and menus"` 113 ok, 0 `WRONG`; logs `Logs\live-e66a22c` | passed 01:46, waits for the team's READY |
-
-| now | Release lead | 1.3 candidate: `a21c741` + fight `0e05687` | checking |
-| next | Fight | `591d483` (class stats), after the 1.3 build | no |
+| done | Fight | `ee10b0f` | passed, shipped in 1.4 |
+| next | Interface | its branch with `main` merged in: `touch "buttons and menus"`, `"playground"` (called 28 December, after 1.4) | no |
+| after it | Fight | `e398e74` (dome blast 1.4 m): `film Dome breaks`, `touch lin,dome`, about 5 minutes | no |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
 
@@ -55,21 +62,17 @@ Blender is free while the window is (01:40).
 
 A turn: in the main folder `git checkout -B unity-turn main`, merge the commit there, build and test, `git checkout main`, tell the release lead. Nobody joins into `main` while the folder is not on `main`. Uncommitted files there stay as they are.
 
-## Known WRONG lines (of the last pushed build)
+## Known WRONG lines (of the last pushed build, 1.4)
 
-A run passes only with no `WRONG` line outside this list (`WORKING.md`, "Testing", point 6). Game code of the last push: `26fde05` (later pushes are pictures and rules).
-
-`STATE.md` counts 14 `WRONG` for it, but that log is gone, and `Teams/fight.md` says most of them came from state left by a hung test. The list is what `Logs\last\progress.txt` shows (27 December 05:31, stops at `cyclone`):
+A run passes only with no `WRONG` line outside this list (`WORKING.md`, "Testing", point 6). From the fight's READY for `a634667`; all minor, with the fight lead.
 
 | Check | Line |
 | --- | --- |
-| `hits alone` (usual, strong, cold, holy) | covers too much of the body in the picture |
-| `marks` | brightness ok, `pictures 5 of 6` |
-| `hold push`, `hold less` | `drawn False, closed True` |
-| `areas: rim against the reach` | Attack and Danger shapes off the reach |
-| `status enemy` | `longer stun` |
+| `locks` | 4 or 5 of 45000 to 64000 pictures: a locked enemy fights outside the lock |
+| `hits alone, usual` | covers 0 % now and then (noisy) |
+| by eye | a thin flame of Lin's rear fist crosses her nose in the guard |
 
-Anything else counts as new, also if it may be old: its area lead shows it is, then it is added here. After a pass the list is replaced by the lines of the pushed run.
+Not run for 1.4: phone, `combo`, `show`, one full `touch`.
 
 A `WRONG` line about movement or stats of a class other than assassin, warrior or healer/support does not fail a run (owner, 28 December, through the main session; the fight lead is removing those checks).
 

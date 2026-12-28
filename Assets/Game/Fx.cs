@@ -738,9 +738,9 @@ public class Fx : MonoBehaviour
     /// <summary>How much of the strength of the barrier is used up, 0..1. To be called whenever it changes, or every picture.</summary>
     public static void Wear(Hero h, float used) { var g = one ? one.guards.FindLast(x => x.who == h) : null; if (g != null) g.used = Mathf.Clamp01(used); }
     /// <summary>The barrier is broken by force: its plates burst outwards. To be called in the moment in which it ends; without it the plates fade away calmly.</summary>
-    public static void Shatter(Hero h, float reach = BlastWide) { var g = one ? one.guards.FindLast(x => x.who == h) : null; if (g != null) { g.burst = true; g.used = 1; g.left = 0; one.StartCoroutine(one.Blast_(g.at, reach)); } }
+    public static void Shatter(Hero h, float reach = BlastWide) { var g = one ? one.guards.FindLast(x => x.who == h) : null; if (g != null) { g.burst = true; g.used = 1; g.left = 0; one.StartCoroutine(one.Blast_(g.at, reach, h.DomeFit)); } }
     /// <summary>How far the fire of the breaking barrier runs out, metres.</summary>
-    public const float BlastWide = Sizes.Large;
+    public const float BlastWide = Sizes.Medium;
 
     /// <summary>Only for checks: where the dome of this one is drawn.</summary>
     public static bool DomeAt(Hero h, out Vector3 at) { var g = one ? one.guards.FindLast(x => x.who == h) : null; at = g != null ? g.at : default; return g != null; }
@@ -778,28 +778,28 @@ public class Fx : MonoBehaviour
     }
 
     /// <summary>What flies between the bursting plates: tongues of fire, straight away from the middle, and flakes.</summary>
-    static void BurstPlates(Vector3 mid, float own)
+    static void BurstPlates(Vector3 mid, float own, float fit)
     {
-        for (int i = 0; i < 14; i++) { float w = i * Mathf.PI / 7 + .3f * Mathf.Sin(own + i * 2.7f), up = .35f + .35f * Mathf.Sin(own * 3 + i * 1.9f); var way = new Vector3(Mathf.Cos(w), up, Mathf.Sin(w)).normalized; Blaze.Throw(mid + Vector3.up * BallHigh + way * BallWide * .95f, way * .46f, Vector3.up * .16f, way * 2.6f + Vector3.up * .3f, .12f, .30f, false); }
-        Flakes(mid + Vector3.up * .6f, Vector3.up * .8f, Color.red, 24, 1.3f); for (int i = 0; i < 6; i++) { float w = i * 1.05f + own; var way = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)); Puffs(mid + Vector3.up * .2f + way, 1, .16f); }
+        for (int i = 0; i < 14; i++) { float w = i * Mathf.PI / 7 + .3f * Mathf.Sin(own + i * 2.7f), up = .35f + .35f * Mathf.Sin(own * 3 + i * 1.9f); var way = new Vector3(Mathf.Cos(w), up, Mathf.Sin(w)).normalized; Blaze.Throw(mid + (Vector3.up * BallHigh + way * BallWide * .95f) * fit, way * (.46f * fit), Vector3.up * (.16f * fit), way * (2.6f * fit) + Vector3.up * .3f, .12f * fit, .30f, false); }
+        Flakes(mid + Vector3.up * (.6f * fit), Vector3.up * .8f, Color.red, 24, 1.3f * fit); for (int i = 0; i < 6; i++) { float w = i * 1.05f + own; var way = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)); Puffs(mid + (Vector3.up * .2f + way) * fit, 1, .16f * fit); }
     }
 
     /// <summary>The breaking barrier: rings of fire run out over the ground from its foot to the reach of the rule and die there.</summary>
-    IEnumerator Blast_(Vector3 at, float reach)
+    IEnumerator Blast_(Vector3 at, float reach, float fit)          // fit: size of her dome, the whole effect is made smaller with it
     {
         const float seconds = .26f, after = .26f; const int n = 40; at.y = 0; at += Crater.Shift(at); float own = Random.Range(0, 50f), next = 0; int thrown = 0;
         for (float t = 0; t < seconds + after; t += Time.deltaTime)
         {
-            float a = Mathf.Min(1, t / seconds), go = 1 - (1 - a) * (1 - a), gone = Mathf.InverseLerp(seconds, seconds + after, t), front = Mathf.Lerp(BallMark * .8f, reach, go);
+            float a = Mathf.Min(1, t / seconds), go = 1 - (1 - a) * (1 - a), gone = Mathf.InverseLerp(seconds, seconds + after, t), front = Mathf.Lerp(BallMark * .8f * fit, reach, go);
             for (int j = 2; j >= 0; j--)
             {
-                float r = Mathf.Max(BallMark * .7f, front - .36f * j * go), high = .30f - .10f * j;
-                for (int half = 0; half < 2; half++) { for (int k = 0; k < n; k++) { float w = (half + 1.03f * k / (n - 1f)) * Mathf.PI; P(k, at + new Vector3(Mathf.Cos(w) * r, high * (.75f + .25f * Mathf.Sin(w * 5 + own + j * 2)) + .03f, Mathf.Sin(w) * r)); } Blaze.Strip(n, (.23f - .05f * j) * Mathf.SmoothStep(.4f, 1, a * 3), .10f + .06f * j, .10f + .06f * j, 1 - .15f * j, own + j * 9 + half * 5, Mathf.Max(gone, .10f * j), widths: even); }
+                float r = Mathf.Max(BallMark * .7f * fit, front - .36f * fit * j * go), high = (.30f - .10f * j) * fit;
+                for (int half = 0; half < 2; half++) { for (int k = 0; k < n; k++) { float w = (half + 1.03f * k / (n - 1f)) * Mathf.PI; P(k, at + new Vector3(Mathf.Cos(w) * r, high * (.75f + .25f * Mathf.Sin(w * 5 + own + j * 2)) + .03f, Mathf.Sin(w) * r)); } Blaze.Strip(n, (.23f - .05f * j) * fit * Mathf.SmoothStep(.4f, 1, a * 3), .10f + .06f * j, .10f + .06f * j, 1 - .15f * j, own + j * 9 + half * 5, Mathf.Max(gone, .10f * j), widths: even); }
             }
-            for (; t >= next && thrown < 16; thrown++, next += seconds / 16) { float w = thrown * 2.4f + own; var way = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)); Blaze.Throw(at + way * front + Vector3.up * .12f, way * .40f + Vector3.up * .26f, Vector3.up * .24f, way * 1.1f + Vector3.up * .4f, .13f, .36f, false); }
+            for (; t >= next && thrown < 16; thrown++, next += seconds / 16) { float w = thrown * 2.4f + own; var way = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)); Blaze.Throw(at + way * front + Vector3.up * (.12f * fit), (way * .40f + Vector3.up * .26f) * fit, Vector3.up * (.24f * fit), way * (1.1f * fit) + Vector3.up * .4f, .13f * fit, .36f, false); }
             yield return null;
         }
-        for (int i = 0; i < 5; i++) { float w = i * 1.257f + own; Marks.Put(Marks.Kind.Scorch, at + new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)) * (reach * .8f), .36f); }
+        for (int i = 0; i < 5; i++) { float w = i * 1.257f + own; Marks.Put(Marks.Kind.Scorch, at + new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)) * (reach * .8f), .36f * fit); }
     }
 
     IEnumerator Shine(Hero h, float seconds)
@@ -813,7 +813,7 @@ public class Fx : MonoBehaviour
             if (h && !g.burst && apart == 0 && h.BarrierFull > 0 && h.BarrierBroke >= born) Shatter(h);
             float dt = Time.deltaTime; age += dt; g.left -= dt; g.still |= h && h.Firm; bool wants = h && h.Alive && !g.burst && (h.Firm || !g.still && (g.left > 0 || g.struck > .3f || age < .85f)) && apart == 0; if (!wants && up >= 1) g.over = true; bool held = wants && !g.over;          // still: its hero stood firm in it, so it stays where it is and fades as soon as she is free
             if (held || up < 1) up = Mathf.MoveTowards(up, 1, dt * 3.4f);
-            else if (g.burst && apart == 0) { apart = .001f; BurstPlates(at, own); }
+            else if (g.burst && apart == 0) { apart = .001f; BurstPlates(at, own, fit); }
             else { if (apart == 0) Flakes(at + Vector3.up * .7f, Vector3.up * .5f, Color.red, loud ? 8 : 4, .8f); apart = Mathf.MoveTowards(apart, 1, dt * (g.burst ? 2.9f : 2.6f)); }
             g.worn = Mathf.MoveTowards(g.worn, g.used, dt * .9f); g.struck = Mathf.MoveTowards(g.struck, 0, dt * 2.6f); if (h && apart == 0 && !(g.still && !h.Firm)) stand = h.transform.position; g.at = stand; at = stand + (h && (h.transform.position - stand).sqrMagnitude < .01f ? h.Shift : Crater.Shift(stand)); turn += (10 + 90 * g.struck) * dt * side;
             Marks.Dome(circle, stand, BallMark * fit, up, apart, g.struck, g.met - at + stand); Ball(at, turn, own, up, apart, g.struck, g.met, look, true, g.worn, g.burst, fit);

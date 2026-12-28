@@ -1,20 +1,23 @@
 # Fight team
 
-Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Branch `claude/rules-30db51`, session local_7b4b30c7-db77-4216-b75e-dca98d03b760. Last change: 27 December 2026.
+Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Last change: 28 December 2026.
 
-- **Held by:** orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5 (main session, also doing the fight, interface and release roles), since 28 December 2026
+- **Held by:** orca_session_id:005b64a7-58ac-478e-b687-ccf2f0b8c7e3 (Fight team lead in Orca, branch `claude/fight-lead`), since 28 December 2026, 07:50, from the main session
 - **Go, 28 December 07:20** (owner: "can u work from here. continue the project", "Yes go all in", then "Start working on all other issues in parralel as well"; for STATE.md once the main folder is back on `main`). Unity turn since 07:28: this branch in the main folder on `unity-turn`, full `touch`, result in `Logs/demo`. Fixes of the 1.3 fails: `Teams/work/fix-run-13.md`. In parallel, background workers of the main session, each with its log: `sliding` (slides of 20 to 36 cm, feet off the ground in a crater), `lin-posture-join`, `lin-shoulders`, `celeste-staff`.
 - **Stop, 28 December 06:00 (owner):** the team stands by; no member is at work. The newest branch is `claude/lin-attacks`: it holds everything below in order. `0e05687` shipped in 1.3 (its fails: `Teams/work/fix-run-13.md`). Next for the release queue: `591d483` (class stats), then `claude/lin-attacks` (attack 1 and 2, needs `bash Tools/live.sh build` first; `Teams/work/lin-attacks.md`). Waiting: Lin's boxing posture from design, `d9e56a5` on `claude/lin-posture-fight` (not joined; `RunCheck.cs` needs new limits for Lin). Open with the owner: six questions on the stats, block looks, the attacks (two defaults, and whether she should stop moving while attacking).
 
+- **Unity turn of 28 December, 07:43 to 08:16, is over:** main folder back on `main`, lock removed. Closing run `ee10b0f` (`touch hits,dome,reactions,lin,cyclone,watch`, log `E:/Project/HeroGacha/Logs/live-ee10b0f`): no exception, one WRONG, the known rare lock line. Before it `d066a23` and `b6cff0f` (logs beside it) with the other parts. Films: `D:/AnimeArt/HeroGacha/work/lin-attacks/unity-ee10b0f`. Known and minor: "locks", 4 or 5 pictures of about 45000 to 64000 in which a locked enemy fights somebody outside the lock.
+- **Line 400 of the run of `7b45bb0`** ("words 0 to 1 each"): the check was wrong. An enemy stunned by somebody else before the slam gets its stun begun anew by rule, without a second word. Mended in `b6cff0f`.
+- **Owner, 28 December 2026:** "Tell ur agen to not ask for obvious and to do when confident that it suit my style best, for now I dont want to baby sit too much". So the six class-stat points stay as built (list them in READY), and Lin's step while attacking, "no crater", the swirl and the first new fire effect are ours to decide. Attacks of the knight and draft heroes wait.
+
 | Open task | Holder | Branch | Log | Status |
 | --- | --- | --- | --- | --- |
-| Fails of the combined run `live-4a48a1c` | done: all six were check faults | `claude/lin-dome` | `Teams/work/fix-run.md` | READY sent; needs a Unity turn |
-| Lin: attack 1 and attack 2 (owner) | done, joined | `claude/lin-attacks` | `Teams/work/lin-attacks.md` | not in Unity; release queue after the stats |
-| Base stats by class (owner, `Design/STATS.md`) | done, joined | `claude/class-stats` | `Teams/work/class-stats.md` | READY sent; needs a Unity turn |
-| Lin: dome and ultimate (owner, 28 December) | done, joined | `claude/lin-dome` | `Teams/work/lin-dome.md` | READY sent; needs a Unity turn |
-| Unity turn and READY for `5318bb2` | lead | `claude/rules-30db51` | this note | in the release lead's queue, 28 December, 01:00 |
+| Everything joined on `claude/fight-lead`: class stats, Lin's dome and ultimate, attack 1 and 2, boxing posture, fire in threads, playground moves, block jolt, Celestia's hand light, smaller blast of the dome, immunities against Dragon Flame | lead | `claude/fight-lead` | this note | READY sent to the release lead, 28 December 08:18 |
+| New look of Lin's fire: arcs and kick are done; next slam and explosion, giant fist, burning enemies, dome, dragon; the flame of her rear fist crosses her nose in the guard | worker, orca_session_id:b7431ffc-7f7e-4e3b-9a63-707a87ebbc12 | `claude/fire-arcs` | `Teams/work/fire-vfx.md` | arcs and kick joined; waits for the next effect |
+| Moves worker, no open task | orca_session_id:bf7d8e45-c38e-4bea-8865-d3dec8dd5532 | `claude/play-moves` | `Teams/work/play-moves.md` | all joined |
+| Slides, feet in craters | worker of the main session | `claude/sliding` | on its branch | comes to us at READY |
 
-No member is at work.
+
 
 ## Next step
 

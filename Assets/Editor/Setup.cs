@@ -26,7 +26,7 @@ public static class Setup
     // Lin's attacks show these stretches of three recordings as they are (Teams/work/liver-shot.md), as states of their own that no key pose is named after. Seconds of the recording: start, hit, end; limb: what hits.
     static readonly (string state, string of, float start, float hit, float end, HumanBodyBones limb)[] Cuts =
     {
-        ("jab", "hit1", .20f, .48f, .75f, HumanBodyBones.LeftHand), ("backhook", "hit8", .07f, .32f, .60f, HumanBodyBones.RightHand), ("roundhouse", "hit6", .70f, 1f, 1.40f, HumanBodyBones.LeftFoot),
+        ("jab", "hit1", .20f, .48f, .75f, HumanBodyBones.LeftHand), ("roundhouse", "hit6", .70f, 1f, 1.40f, HumanBodyBones.LeftFoot),
     };
 
     [MenuItem("Game/Build test fight")]

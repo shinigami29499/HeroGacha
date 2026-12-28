@@ -9,8 +9,8 @@ Three sizes, metres from the middle (`Assets/Game/Sizes.cs`). Every skill with a
 | Size | Radius | Used by |
 |---|---|---|
 | Small | 1.4 m | Dragon Flame: inner area of the slam. Fireball. Every ball of Rain of Fire |
-| Medium | 1.9 m | Sanctuary: throws off when it catches a blow |
-| Large | 2.4 m | Dragon Flame: whole slam. Dragon Wall. Blast of Fire Dome. Unbroken Vow: throws off when it rises |
+| Medium | 1.9 m | Sanctuary: throws off when it catches a blow. Blast of Fire Dome (owner, 28 December 2026: smaller in the same measure as her dome) |
+| Large | 2.4 m | Dragon Flame: whole slam. Dragon Wall. Unbroken Vow: throws off when it rises |
 
 Not round and so without a size: fan of the counter punch (3 m), giant fist, arrows, beam.
 
@@ -33,7 +33,7 @@ Lin's barrier is smaller than the common one (owner, 28 December 2026: "dom shou
 ## Lin's plain attack: attack 1 or attack 2
 
 - Owner, 28 December 2026: "not punch chain or kick chain. instead -> attack 1, attack 2 / both is 3 combo combined". Each time one of the two, by chance; it feeds Rising Flame as before.
-  - Attack 1: front hand hook (key pose `hit9`), back hand hook (recording Right Hook), middle kick (key pose `hit6`).
+  - Attack 1: front hand hook (key pose `hit9`), back hand hook (own key pose `coverfist`), middle kick (key pose `hit6`).
   - Attack 2: front hand jab (recording Lead Jab), back hand liver shot (key pose `liver`), roundhouse kick (recording Roundhouse Kick).
 - Times, damage, push, freeze and range stand once in `Hero.LinBeats` for both: 8, 10 and 16.2 damage (34.2; five blows were 57, the same for each blow), 2.09 s of moves (five blows: 3.47 s). The kick is the heavy third blow. After the third she steps round for 0.45 to 0.75 s.
 - After anything that breaks it off (stun, step, dome, flying knee) the next attack begins with its first blow.

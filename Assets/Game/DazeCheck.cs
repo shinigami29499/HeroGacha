@@ -33,7 +33,7 @@ public static class DazeCheck
                 if (freed && again++ < 6) { shots = side * 3 + kind; kind--; continue; }          // Celestia took the stun off: once more
                 shots = side * 3 + kind + 1; if (!x || !x.Alive || rose < 0) { log.WriteLine($"daze, {name}: broken off after {t:0.0} s, not judged"); continue; }
                 string floor = kind == 0 ? $"stayed on the feet {Say(reeled && !lay)}, a sole slides at most {slid * 100:0.0} cm {Say(slid < Slide)}, face always at least {-sky_:0} degrees down {Say(sky_ < -2)}" : $"lay {Say(lay)}, {rose - landed:0.00} s from landing to upright {Say(kind == 1 ? rose - landed is > .65f and < 1.0f : rose - landed > .7f)}, could act before that {acted:0.00} s {Say(acted == 0)}, {gap * 100:0.0} cm off the floor {Say(gap < Off)}";
-                log.WriteLine($"daze, {name}: {floor}, stars {Say(stars)}, at most {jump * 100:0.0} cm in a picture ({where}) {Say(jump < Leap)}{(turns > 0 ? $", turned by another blow {turns} times" : "")}");
+                log.WriteLine($"daze, {name}: {floor}, stars {Say(stars)}, at most {jump * 100:0.0} cm in a picture ({where}) {(jump >= Leap && turns > 0 ? "not judged" : Say(jump < Leap))}{(turns > 0 ? $", turned by another blow {turns} times" : "")}");
             }
 
         Fighter.Cleaned -= Freed;

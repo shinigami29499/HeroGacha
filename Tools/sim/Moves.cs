@@ -1,0 +1,11 @@
+using System;using System.Collections;using System.Collections.Generic;using System.Reflection;using UnityEngine;
+// The moves of the playground that are not on the list yet (PlayMoves.cs): each one is run as a button would, then she has to stand at her post with nothing left over.
+public static partial class Sim{static void Moves(string[] a){int wrong=0;for(int s=int.Parse(a[1]);s<int.Parse(a[2]);s++)foreach(var who in new[]{Job.Warrior,Job.Healer}){Playground.Enter(who);Start(s+1,false);Ready();for(int i=0;i<60;i++)World.Frame(1/60f);
+ const BindingFlags any=BindingFlags.NonPublic|BindingFlags.Public|BindingFlags.Static;var star=Hero.Team[0];
+ foreach(var name in new[]{"Walk","Run","Dash","Idle","Victory","GetUp","Down","OnlyBlock","OnlyEvade","BlockShot"}){for(int i=0;i<90;i++)World.Frame(1/60f);star.Leave(1);var post=star.Post;var at=star.transform.position;int counters=Hero.Counters;
+  var move=(IEnumerator)typeof(Playground).GetMethod(name,any,null,Type.EmptyTypes,null).Invoke(null,null);var st=new Stack<IEnumerator>();st.Push((IEnumerator)typeof(Playground).GetMethod("Show",any).Invoke(null,new object[]{move}));
+  float far=0,time=0;bool lay=false,dizzy=false,win=false,ran=false,dashed=false;while(st.Count>0&&time<30){if(!st.Peek().MoveNext()){st.Pop();continue;}if(st.Peek().Current is IEnumerator e){st.Push(e);continue;}World.Frame(1/60f);Texts.Step(1/60f);time+=1/60f;var d=star.transform.position-at;d.y=0;far=Mathf.Max(far,d.magnitude);lay|=star.Downed;dizzy|=star.Dizzy;win|=star.Feels==Fighter.Mind.Joy;ran|=star.Runs;dashed|=star.Sprinting;}
+  for(int i=0;i<30;i++)World.Frame(1/60f);var gap=star.transform.position-post;gap.y=0;counters=Hero.Counters-counters;bool lin=who==Job.Warrior;
+  bool did=name switch{"Walk" or "Run"=>far>3&&ran,"Dash"=>lin?dashed&&far>1.5f:far<.3f,"Victory"=>win,"GetUp"=>lay,"Down"=>lay&&dizzy,"OnlyBlock" or "OnlyEvade" or "BlockShot"=>counters==0,_=>true};
+  bool ok=did&&time<20&&gap.magnitude<.9f&&!star.Stunned&&!star.Downed&&(star.Post-post).magnitude<.01f;if(!ok)wrong++;if(!ok||a.Length>3)Console.WriteLine($"{s} {who} {name}: {time:0.0} s, far {far:0.0}, from post {gap.magnitude:0.00}, counters {counters} {(ok?"ok":"WRONG")}");}}
+ Console.WriteLine($"moves: {wrong} WRONG");}}

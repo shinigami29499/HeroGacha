@@ -35,9 +35,9 @@ public partial class Hero : Ranked
         new() { basic = true, windup = .25f, hold = .07f, recover = .28f, damage = 10,    freeze = .13f, push = 4.8f, follow = 1.8f, far = .64f, flow = true },
         new() { basic = true, windup = .30f, hold = .20f, recover = .47f, damage = 16.2f, freeze = .25f, push = 6.5f, far = .64f, flow = true, heavy = true, mild = true, weight = 2 },
     };
-    // name: the move; pose: the key pose over it. jab, backhook and roundhouse are cuts of recordings (Setup.Cuts): the recording is seen, and pose only stands in while it is missing. low: into the body.
+    // name: the move; pose: the key pose over it. jab and roundhouse are cuts of recordings (Setup.Cuts): the recording is seen, and pose only stands in while it is missing. The back hand hook is her own key pose: in the recording the arm stayed folded before her chest and did not reach the enemy. low: into the body.
     static readonly Strike[]
-        Attack1 = Lin(("hit9", null, false), ("backhook", "coverfist", false), ("hit6", null, true)),          // front hand hook, back hand hook, middle kick
+        Attack1 = Lin(("hit9", null, false), ("hit2", "coverfist", false), ("hit6", null, true)),          // front hand hook, back hand hook, middle kick
         Attack2 = Lin(("jab", "hit1", false), ("hit2", "liver", true), ("roundhouse", "hit6", true));          // front hand jab, back hand liver shot, roundhouse kick
     static Strike[] Lin(params (string name, string pose, bool low)[] looks) => looks.Select((x, i) => { var s = LinBeats[i]; s.name = x.name; s.pose = x.pose; s.low = x.low; return s; }).ToArray();
     Strike[] Plainly(bool second) => job == Job.Warrior ? second ? Attack2 : Attack1 : second ? Kicks : Combo;          // the usual attack of those who strike by hand
@@ -486,9 +486,10 @@ public partial class Hero : Ranked
         var stick = leads ? TouchPad.Stick : Vector2.zero; bool led = stick.magnitude > .25f, able = !led && !Plain && !Waits && guard < 0 && !casting && !Stunned && Alive;
         if (!Arena.Fighting) { Column = Formation.Of(Place, job); chosen = null; locked = false; look_ = 0; Calm(); }          // before the round everybody has a place in the team
         if (Eager && Arena.Fighting) { Eager = false; if (able) Charge(); }
+        if (!Dashing) sprint = false;
         if (Dashing)
         {
-            if (!able) Halt(); else if (Rush()) { Safe = true; idle = 0; return; }
+            if (!able && !sprint) Halt(); else if (Rush()) { Safe = true; idle = 0; return; }
             running = .5f; next = breath = 0;
         }
         else if (able && !answers && (move == null || landed || Called) && StepIn()) { next = breath = 0; return; }
@@ -553,6 +554,7 @@ public partial class Hero : Ranked
         idle += dt;
         if (dir.sqrMagnitude <= .02f) running = 0;
         if (dir.sqrMagnitude > .02f) { Head(dir); Play("run", .14f); running += dt; }
+        else if (Cheering()) Play("win", .2f);          // asked for in the playground
         else if (!won && Foe.Left == 0 && Foe.Seen) { won = true; cheer = 1.2f; Play("win", .2f); }
         else if (won && current == "win" && (cheer -= dt) > 0) { }
         else { Face(foe ? to : Plain ? Aim : Vector3.right); Play(Foe.Left == 0 && Has("rest") ? "rest" : "idle", .26f); }         // relaxed as long as nobody is there to fight
