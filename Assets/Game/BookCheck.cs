@@ -165,7 +165,7 @@ public static class BookCheck
     {
         IEnumerator Calm() { yield return null; for (int i = 0; i < 200 && Hud.Fading; i++) yield return null; for (int i = 0; i < 40; i++) yield return null; }
         string s = touch("pausehome"); yield return Calm(); log.WriteLine($"home, {s}: page {Hud.Page} {Say(Hud.Page == "home")}"); yield return shot("home");
-        var names = new List<string> { "homehero", "homemail", "homenews", "homestory", "homechange", "homesettings", "homeheroes", "hometeam", "homeitems", "homeplayground", "homeplay" }; names.AddRange(Hud.Drawing ? new[] { "homemissions", "homerecruit", "homeshop" } : new[] { "homeendless" }); if (Hud.Where("homehelp").x >= 0) names.Add("homehelp");
+        var names = new List<string> { "homehero", "homemail", "homenews", "homestory", "homechange", "homesettings", "homeheroes", "hometeam", "homeitems", "homeplayground", "homeplay" }; if (Hud.Drawing) names.AddRange(new[] { "homemissions", "homerecruit", "homeshop" }); if (Hud.Where("homehelp").x >= 0) names.Add("homehelp");
         string bad = ""; for (int i = 0; i < names.Count; i++) { var a = Hud.Area(names[i]); if (Mathf.Min(a.width, a.height) < 144 * Hud.Unit - .5f) bad += $" {names[i]} {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0};"; if (a.xMin < 0 || a.yMin < 0 || a.xMax > Screen.width + .5f || a.yMax > Screen.height + .5f) bad += $" {names[i]} past the glass;"; for (int k = i + 1; k < names.Count; k++) if (a.Overlaps(Hud.Area(names[k]))) bad += $" {names[i]} over {names[k]};"; }
         log.WriteLine($"home, {names.Count} places to touch{bad} {Say(bad == "")}");
         foreach (var (on, page, back) in new[] { ("homeheroes", "heroes", "back"), ("hometeam", "team", "teamback"), ("homesettings", "settings", "setback"), ("homenews", "news", "newsback"), ("homestory", "legend", "legendback"), ("homemail", "mail", "mailback"), ("homemissions", "missions", "missionsback"), ("homerecruit", "recruit", "recruitback"), ("homeitems", "items", "itemsback"), ("homeshop", "shop", "shopback"), ("homehero", "hero", "") })
@@ -242,7 +242,7 @@ public static class BookCheck
         log.WriteLine($"screens, won: coins {coins} to {Progress.Coins}, the second chapter open {Say(Progress.Coins > coins && StoryRun.Won(0) && StoryRun.Open(1) && !StoryRun.On)}");
         s = touch("resultnext"); yield return Calm(); log.WriteLine($"screens, {s}: page {Hud.Page} {Say(Hud.Page == "chapter")}");
         // Home, and the endless fight again for the checks that follow.
-        Hud.Open("home"); yield return Calm(); if (Hud.Drawing) Arena.Restart(); else { s = touch("homeendless"); yield return null; } yield return Fight(); log.WriteLine($"screens, {s}: the endless fight {Say(!StoryRun.On && Hud.Page == "" && Arena.Round == 1)}"); Hud.Open("pause"); yield return Calm();
+        Hud.Open("home"); yield return Calm(); Arena.Restart(); yield return Fight(); log.WriteLine($"screens, the field of the checks again: the endless fight {Say(!StoryRun.On && Hud.Page == "" && Arena.Round == 1)}"); Hud.Open("pause"); yield return Calm();
         log.WriteLine($"screens, every word is written{(Hud.Unsaid == "" ? "" : ": missing " + Hud.Unsaid)} {Say(Hud.Unsaid == "")}");
     }
 

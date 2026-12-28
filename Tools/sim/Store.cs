@@ -19,7 +19,7 @@ public static partial class Sim{
   x=Play_(0,false);Ok($"chapter 1 is won after 3 rounds ({ended}, round {x.rounds})",ended=="0 True Coins 150"&&x.rounds==3&&StoryRun.Won(0));
   Ok($"the file is written once for each round and never while anybody fights ({x.written} times, {x.early} early)",x.written==3&&x.early==0);
   for(float t=Time.time+8;Time.time<t;)World.Frame(1/60f);Ok("after the last round no other one begins",Arena.Round==3&&Foe.Left==0&&!Arena.Fighting);
-  StoryRun.MarkRead(1);x=Play_(1,false);Ok($"chapter 2 is won after 5 rounds, the giant gives a book and gems ({ended})",ended=="1 True Coins 250 Gems 10 Books 1"&&x.rounds==5&&x.written==5&&x.early==0);
+  StoryRun.MarkRead(1);x=Play_(1,false);Ok($"chapter 2 is won after 5 rounds, the giant gives books and gems ({ended})",ended=="1 True Coins 250 Gems 10 Books 3"&&x.rounds==5&&x.written==5&&x.early==0);
   Ok($"a story fight is no record of the endless one (best {Arena.Best})",Arena.Best==0);
   // Levels in the fight.
   float Health(Job job){foreach(var h in Hero.Team)if(h.job==job)return h.maxHealth;return 0;} float Grown_(Job job){foreach(var h in Hero.Team)if(h.job==job)return h.Boost;return 0;}

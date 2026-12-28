@@ -132,8 +132,8 @@ public static class ProgressCheck
         StoryRun.Ended -= Hear;
         // A fight longer than to its first giant: it is left after the giant and begun again.
         Progress.RoundCleared(1, 5, false); var had = Purse(); Again(); Progress.RoundCleared(1, 5, false);
-        Ok($"books and gems of a giant only once, also when its fight was never won ({had}, then {Purse()})", had == "1250/110/3/6" && Purse() == "1300/110/3/6");
-        Progress.RoundCleared(1, 10, false); Ok("the next giant of that fight has its own", Purse() == "1350/120/3/7");
+        Ok($"the gems and the many books of a giant only once, one book every time, also when its fight was never won ({had}, then {Purse()})", had == "1250/110/3/8" && Purse() == "1300/110/3/9");
+        Progress.RoundCleared(1, 10, false); Ok("the next giant of that fight has its own", Purse() == "1350/120/3/12");
     }
 
     static void Apart_()
@@ -279,9 +279,9 @@ public static class ProgressCheck
         Ok("won: the next chapter is open", ended.LastOrDefault() == "0 True Coins 150" && !StoryRun.On && StoryRun.Won(0) && StoryRun.Open(1) && !StoryRun.Open(2) && Progress.Coins == 1250);
         int heard = ended.Count; StoryRun.Cleared(4); StoryRun.Lost(); Ok("after its end a fight says nothing more", ended.Count == heard && Progress.Coins == 1250);
         Ok("the second chapter has to be read first", !StoryRun.Fight(1)); StoryRun.MarkRead(1); StoryRun.Fight(1); for (int r = 1; r <= 5; r++) StoryRun.Cleared(r);
-        Ok("the first win of a fight with a giant: coins, a book and 10 gems", ended.LastOrDefault() == "1 True Coins 250 Gems 10 Books 1" && Purse() == "1500/110/3/6" && StoryRun.Open(2) && !StoryRun.Open(3));
+        Ok("the first win of a fight with a giant: coins, 3 books and 10 gems", ended.LastOrDefault() == "1 True Coins 250 Gems 10 Books 3" && Purse() == "1500/110/3/8" && StoryRun.Open(2) && !StoryRun.Open(3));
         StoryRun.Fight(1); for (int r = 1; r <= 5; r++) StoryRun.Cleared(r);
-        Ok("won again: the coins, but no book and no gems", ended.LastOrDefault() == "1 True Coins 250" && Purse() == "1750/110/3/6");
+        Ok("won again: the coins and one book, but no gems", ended.LastOrDefault() == "1 True Coins 250 Books 1" && Purse() == "1750/110/3/9");
         Again(); Ok("read and won are saved", StoryRun.Read(0) && StoryRun.Read(1) && !StoryRun.Read(2) && StoryRun.Won(0) && StoryRun.Won(1) && !StoryRun.Won(2) && StoryRun.Open(2));
         for (int c = 2; c < StoryRun.Chapters; c++) { StoryRun.MarkRead(c); StoryRun.Fight(c); for (int r = 1; r <= StoryRun.Rounds(c); r++) StoryRun.Cleared(r); }
         Ok("one after the other to the last", StoryRun.Won(StoryRun.Chapters - 1) && !StoryRun.Open(StoryRun.Chapters));
