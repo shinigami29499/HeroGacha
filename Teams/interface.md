@@ -22,6 +22,8 @@ The owner wants the look designed again from CZN with a free hand (`Teams/confir
 
 **Next Unity turn** (third in line; the release lead writes when it is ours): the head of `claude/interface-buttons-join` (`fe42bf61`: `7e694a1f` plus the writer's new line of Unbroken Vow). Look whether Celestia's card for Unbroken Vow still fits (it was one of the longest; if not, the UI writer shortens it). Patch notes of the version: `Teams/words.md` on `claude/ui-writer-2-3c9048` (`75ff4b19`). Run `live.sh touch "buttons and menus"`, then `"progress"` (WRONG lines go to the fight lead), then, if there is time, `live.sh common`, which builds the plain grey body (new, never run; an error goes to the fight lead). It makes new meta files in `Assets/Base`: leave them there and tell the fight lead. Unity stays open. Then: results, tested commit and the writer's patch note line to the release lead, and a line to the fight lead, who comes next.
 
+**Cut-outs of the heroes** (design lead, 28 December): `D:/AnimeArt/HeroGacha/interface-art/lin.png`, `celestia.png`, `lielle.png`, transparent, 2016 high, real detail about 700 to 1000. They come from newer cards of Lin and Celestia that the owner has not approved, so the three drawings keep the old cards; the new ones go in when the look is built and the cards are approved. Asked for: Lin's fire dragon as a layer of its own, cleaner hair edges on Celestia. Backgrounds follow from the design lead when the heavy lock is free.
+
 **Playground list:** drawn, waits for the owner's yes (`Design/UI.md`, "The Playground as a list"). Build it on `claude/interface-buttons-join`, not on the old tabs of 1.22.
 
 ### Now (28 December 2026, evening)
