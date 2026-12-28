@@ -40,7 +40,7 @@ public partial class Hero
     protected override Strike Whet(Strike s, Fighter at)
     {
         if (!Assassin || at.BleedStacks < BleedUses) return s; at.Drain(); Drinks++; if (s.force <= 0) s.force = s.damage / Normal;
-        s.damage = Mathf.Max(s.damage, LielleBeats[1].damage * Kit.blow * Boost); s.sure = true; s.rend = BreakLasts; return s;          // the top of her attack: at least her strongest basic attack
+        s.damage = Mathf.Max(s.damage, LielleBeats[1].damage * Kit.blow * Grown); s.sure = true; s.rend = BreakLasts; return s;          // the top of her attack: at least her strongest basic attack
     }
     protected override void Lucked(bool critical) { if (Assassin) edge = critical ? 0 : edge + EdgeGain; }
 

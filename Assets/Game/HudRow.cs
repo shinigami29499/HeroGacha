@@ -126,8 +126,8 @@ public partial class Hud
     /// <summary>The passive Last Ember has no mark of its own: it follows from the health.</summary>
     public const int EmberMark = 31; const float EmberShown = .5f;          // from this strength on its sign is seen
     readonly Fighter.State[] states = new Fighter.State[Fighter.MostStates]; readonly List<Badges.Tag> tags = new();
-    static readonly int[] InBlock = { EmberMark, (int)Fighter.Mark.Flame, (int)Fighter.Mark.Light, (int)Fighter.Mark.Dome, (int)Fighter.Mark.Barrier, (int)Fighter.Mark.Sanctuary, (int)Fighter.Mark.Invulnerable, (int)Fighter.Mark.Song, (int)Fighter.Mark.Blessing, (int)Fighter.Mark.Stun, (int)Fighter.Mark.Burn, (int)Fighter.Mark.Poison, (int)Fighter.Mark.Bleed, (int)Fighter.Mark.Silence, (int)Fighter.Mark.Break },
-        OverHead = { (int)Fighter.Mark.Bleed, (int)Fighter.Mark.Burn, (int)Fighter.Mark.Silence, (int)Fighter.Mark.Break, (int)Fighter.Mark.Poison, (int)Fighter.Mark.Weaken, (int)Fighter.Mark.Flame, (int)Fighter.Mark.Light, (int)Fighter.Mark.Dome, (int)Fighter.Mark.Barrier, (int)Fighter.Mark.Sanctuary, (int)Fighter.Mark.Invulnerable, (int)Fighter.Mark.Song, (int)Fighter.Mark.Blessing };          // no stun there: the white bar with the star tells it. Less damage has no sign (owner)
+    static readonly int[] InBlock = { EmberMark, (int)Fighter.Mark.Flame, (int)Fighter.Mark.Light, (int)Fighter.Mark.Dome, (int)Fighter.Mark.Barrier, (int)Fighter.Mark.Sanctuary, (int)Fighter.Mark.Invulnerable, (int)Fighter.Mark.Song, (int)Fighter.Mark.Blessing, (int)Fighter.Mark.Stun, (int)Fighter.Mark.Burn, (int)Fighter.Mark.Poison, (int)Fighter.Mark.Bleed, (int)Fighter.Mark.Silence, (int)Fighter.Mark.DefenseDown, (int)Fighter.Mark.AttackDown, (int)Fighter.Mark.AttackUp, (int)Fighter.Mark.DefenseUp },
+        OverHead = { (int)Fighter.Mark.Bleed, (int)Fighter.Mark.Burn, (int)Fighter.Mark.Silence, (int)Fighter.Mark.DefenseDown, (int)Fighter.Mark.Poison, (int)Fighter.Mark.AttackDown, (int)Fighter.Mark.Flame, (int)Fighter.Mark.AttackUp, (int)Fighter.Mark.DefenseUp, (int)Fighter.Mark.Light, (int)Fighter.Mark.Dome, (int)Fighter.Mark.Barrier, (int)Fighter.Mark.Sanctuary, (int)Fighter.Mark.Invulnerable, (int)Fighter.Mark.Song, (int)Fighter.Mark.Blessing };          // no stun there: the white bar with the star tells it. Less damage has no sign (owner)
     const int MostOverHead = 3;
     static Color Hex(int c) => new((c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f);
     static readonly (Color plate, Color line) Good = (Hex(0xB9801C), Hex(0xFFD36B)), Calm = (Hex(0x2F7FC4), Hex(0x7FD0FF)), Red_ = (Hex(0xB5342B), Hex(0xFF8D7C)), Violet = (Hex(0x7A3CC0), Hex(0xCF9BFF)), Hot = (Hex(0xC4541A), Hex(0xFFB35C)), Dull = (Hex(0x4A5878), Hex(0x9FB0D8)); static readonly Color Faint = Hex(0x5A3423);
@@ -140,7 +140,7 @@ public partial class Hud
         Fighter.Mark.Stun => (Star, Red_, true), Fighter.Mark.Burn => (Cell("burn"), Hot, true), Fighter.Mark.Poison => (Cell("skull"), Violet, true),
         Fighter.Mark.Flame => (Cell("bless"), Good, false), Fighter.Mark.Song => (Cell("song"), Good, false), Fighter.Mark.Blessing => (Cell("light"), Good, false),
         Fighter.Mark.Bleed => (Cell("fangs"), Red_, true), Fighter.Mark.Silence => (Cell("lock"), Dull, true), Fighter.Mark.Break => (Cell("wall"), Dull, true),
-        Fighter.Mark.Weaken => (Dropped, Dull, true), Fighter.Mark.Barrier => (Cell("guard"), Calm, false),
+        Fighter.Mark.AttackUp => (Cell("power"), Good, false), Fighter.Mark.AttackDown => (Dropped, Dull, true), Fighter.Mark.DefenseUp => (Cell("wall"), Calm, false), Fighter.Mark.DefenseDown => (Cell("wall"), Dull, true), Fighter.Mark.Barrier => (Cell("guard"), Calm, false),
         Fighter.Mark.Light => (Cell("healer"), Calm, false), Fighter.Mark.Dome => (Cell("dome"), Calm, false), Fighter.Mark.Sanctuary => (Cell("aura"), Calm, false), _ => (Cell("wall"), Calm, false),
     };
 
@@ -155,7 +155,7 @@ public partial class Hud
             if (id != EmberMark)
             {
                 var s = states[at]; float full = s.full > 0 ? s.full : on.longest[id] = Mathf.Max(on.longest[id], s.left); t.share = full > 0 ? s.left / full : 1;
-                if (id == (int)Fighter.Mark.Burn) { t.number = s.level; t.pieces = Mathf.Clamp(s.count, 0, 5); if (s.level == 0) t.plate = Faint; } else if (id is (int)Fighter.Mark.Flame or (int)Fighter.Mark.Bleed) t.number = s.count;
+                if (id == (int)Fighter.Mark.Burn) { t.number = s.level; t.pieces = Mathf.Clamp(s.count, 0, 5); if (s.level == 0) t.plate = Faint; } else if (id is (int)Fighter.Mark.Flame or (int)Fighter.Mark.Bleed or >= (int)Fighter.Mark.AttackUp) t.number = s.count;
             }
             tags.Add(t);
         }
@@ -214,7 +214,7 @@ public partial class Hud
     static (string title, string text) Meaning(int id, ref Kit kit)
     {
         if (id == EmberMark) return Of(kit.Own); string word;
-        switch ((Fighter.Mark)id) { case Fighter.Mark.Flame: return Of(kit.First); case Fighter.Mark.Song: kit = Kit.Of(Job.Supporter); return Of(kit.Active); case Fighter.Mark.Blessing: kit = Kit.Of(Job.Supporter); return Of(kit.Ultimate); case Fighter.Mark.Stun: word = "stun"; break; case Fighter.Mark.Burn: word = "burn"; break; case Fighter.Mark.Poison: word = "poison"; break; case Fighter.Mark.Barrier: word = "barrier"; break; case Fighter.Mark.Weaken: word = "weaken"; break; case Fighter.Mark.Light: word = "regen"; break; case Fighter.Mark.Bleed: word = "bleed"; break; case Fighter.Mark.Silence: word = "silence"; break; case Fighter.Mark.Break: word = "rend"; break; case Fighter.Mark.Invulnerable: word = "safe"; break; case Fighter.Mark.Sanctuary: case Fighter.Mark.Wall: word = "less"; break; default: word = "block"; break; }
+        switch ((Fighter.Mark)id) { case Fighter.Mark.Flame: return Of(kit.First); case Fighter.Mark.Song: kit = Kit.Of(Job.Supporter); return Of(kit.Active); case Fighter.Mark.Blessing: kit = Kit.Of(Job.Supporter); return Of(kit.Ultimate); case Fighter.Mark.Stun: word = "stun"; break; case Fighter.Mark.Burn: word = "burn"; break; case Fighter.Mark.Poison: word = "poison"; break; case Fighter.Mark.Barrier: word = "barrier"; break; case Fighter.Mark.AttackDown: word = "weaken"; break; case Fighter.Mark.AttackUp: word = "more"; break; case Fighter.Mark.DefenseUp: word = "less"; break; case Fighter.Mark.DefenseDown: word = "rend"; break; case Fighter.Mark.Light: word = "regen"; break; case Fighter.Mark.Bleed: word = "bleed"; break; case Fighter.Mark.Silence: word = "silence"; break; case Fighter.Mark.Break: word = "rend"; break; case Fighter.Mark.Invulnerable: word = "safe"; break; case Fighter.Mark.Sanctuary: case Fighter.Mark.Wall: word = "less"; break; default: word = "block"; break; }
         var e = Glossary.Of(word); return (e.name, e.text); static (string, string) Of(Skill s) => (s.name, s.text);
     }
 
