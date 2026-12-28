@@ -27,7 +27,7 @@ Celestia | Return to Light | Revive a fallen ally, or cleanse and heal a hurt on
 Celestia | Holy shot | Shoot light from afar to lower the attack of the enemy it hits.
 Celestia | Staff push | Strike an enemy up close with her staff.
 Celestia | Heal an ally | Cleanse a hurt ally, heal them and give them a barrier.
-Celestia | Cleanse | Cleanse burn, poison, attack down and defense down from herself and an ally.
+Celestia | Cleanse | Cleanse burn, attack down and defense down from herself and an ally.
 Celestia | Gentle Flame | Heal herself over time, and lower the attack of enemies she hits.
 Celestia | Walk | Walk away and back with her staff. She never runs.
 Celestia | Light hit | Take a light blow in her own way.
