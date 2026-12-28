@@ -1,8 +1,12 @@
 # Release lead
 
-Held by: orca_session_id:461d3576-d55e-4083-ae17-dacbd91b8e96 (Claude Code session fcaffacd-561d-4b55-9ba1-6134700ab337, Release lead), since 28 December 2026, from local_7d82a21d-3bea-4bc0-a823-d90fd629ab12. Stands by: no go from the owner yet.
+Held by: orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 (Orca, `HG release lead`, Sonnet 5.6), since 28 December 2026, 07:55, from local_7d82a21d-3bea-4bc0-a823-d90fd629ab12. Branch `claude/release-lead` (from `claude/apk-63ff67` `ce17332`, `main` `ebed795` merged in: `de7c2b0`). Works alone, no workers.
 
-Note of 28 December 2026, 00:40.
+## Now (28 December, 07:55)
+
+- Window: the fight lead has the turn (handed over by the main session; lock `D:/AnimeArt/HeroGacha/work/heavy.lock`). Next in the queue: nobody booked.
+- Next step: prepare 1.4 (patch note lines below) and the `START.md` / `ASSETS.md` changes of `STATE.md`, "For the notes at the next merge". Ship when the fight lead reports a pass ("Taking over and shipping", `WORKING.md`). Tell the main session before and after `main` moves.
+- Main folder: uncommitted files of Unity and others stay as they are; what each is goes by mail to the main session.
 
 ## The job since 28 December
 
