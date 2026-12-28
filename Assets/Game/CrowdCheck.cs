@@ -28,8 +28,8 @@ public static class CrowdCheck
             for (int i = 0; i < 2; i++) { bool stands = f.Frame.Foot(i, out var spot); int k = f.Frame.Then ? i : 1 - i; if (idle && next && !jumped && stands && l.stood[k] && pushed > .02f) slid = Mathf.Max(slid, Flat(spot - l.foot[k]).magnitude); l.foot[k] = spot; l.stood[k] = stands; }          // k: the left or the right one, whichever leads
             string name = idle ? "stance" : f.Stunned ? "reeling" : f.Striking || f.Busy_ ? "blow" : f.Showing; bool fresh = name != l.name; l.name = name; if (pushed <= .02f || f.Runs || jumped || fresh || Time.time - Ranked.Placed < 1.5f) { l.go = 0; continue; }          // nor right after a check has set somebody down: it may have set them into each other
             if (!idle) slid = pushed * dt; var (w, t) = by.GetValueOrDefault(name); by[name] = (w + slid, t + dt);
-            if (Loud && slid > .02f) Told?.Invoke($"{Time.time:0.00} {f.name} {name} {slid * 100:0.0} cm, pushed {pushed:0.00}, goes {f.Going.magnitude:0.00}");
-            l.go += slid; if (l.go > worst) { worst = l.go; who = $"{f.name}, {name}, at {Time.time:0} s, pushed {pushed:0.0}, goes {f.Going.magnitude:0.0}"; }
+            l.go += slid; if (Loud && slid > .02f) Told?.Invoke($"{Time.time:0.00} {f.name} {name} {slid * 100:0.0} cm, {l.go * 100:0.0} at once, pushed {pushed:0.00}, goes {f.Going.magnitude:0.00}");
+             if (l.go > worst) { worst = l.go; who = $"{f.name}, {name}, at {Time.time:0} s, pushed {pushed:0.0}, goes {f.Going.magnitude:0.0}"; }
         }
     }
 
