@@ -94,7 +94,7 @@ Warrior and assassin only. Each time they go from out of combat into the lock, w
 - Closer than 2.4 m: no dash.
 - **Warrior:** once the target is inside 6 m. Lin flies her knee up to 4.2 m; from farther she runs in low first and takes off for the knee 3 m away. Enemies: only warriors with the class sign.
 - **Assassin:** whatever the distance.
-- Whoever dashes has that one as its target from the start, also in the dash it opens a fight with.
+- While somebody dashes, its target is the goal of the dash, also in the dash it opens a fight with.
 
 ### A warrior against a dash
 

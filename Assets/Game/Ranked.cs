@@ -53,7 +53,7 @@ public abstract partial class Ranked : Fighter
     }
     /// <summary>Has nobody to fight until it chooses again.</summary>
     protected abstract void Forget();
-    /// <summary>It fights this one from now on: for checks, and for a dash.</summary>
+    /// <summary>Only for checks: it fights this one from now on.</summary>
     protected abstract void Look(Ranked at);
     /// <summary>For the checks: whose dash this warrior is breaking up.</summary>
     public Ranked Quarry => quarry;
@@ -186,8 +186,7 @@ public abstract partial class Ranked : Fighter
     /// <summary>The dash starts. It goes to the target of the rules (Targets.cs); at: to this one.</summary>
     protected void Charge(Ranked at = null)
     {
-        if (!at) { if (Class != Job.Assassin) return; at = Choose(null); } if (!at) return; if (Against != at) Look(at); mark = at; fought = at;          // who dashes fights that one, also when nobody has chosen for it yet (an opening dash)
-         fought_at = Time.time; if (Class == Job.Warrior) Sprints++; Set_?.Invoke(this, at); round = -1; Cancel(); hunter = null; dashed = 0; dash = Flat(mark.transform.position - transform.position).magnitude / Speed + .4f;
+        if (!at) { if (Class != Job.Assassin) return; at = Choose(null); } if (!at) return; mark = at; fought = at; fought_at = Time.time; if (Class == Job.Warrior) Sprints++; Set_?.Invoke(this, at); round = -1; Cancel(); hunter = null; dashed = 0; dash = Flat(mark.transform.position - transform.position).magnitude / Speed + .4f;
         Fx.Shade(this, Tone, dash, .27f, true, .7f, .3f, 0, .045f); Fx.Dust(transform.position, Flat(transform.position - mark.transform.position).normalized * 1.8f, 8);
     }
 
