@@ -69,7 +69,8 @@ class Body:
             if n in s.fixed: s.at[n] = s.fixed[n]
     def put(s, name, q):
         """Turns a bone; what hangs on it goes along."""
-        old = s.D[name]; go = q @ old.T; s.D[name] = go @ old
+        q = q @ (1.5 * np.eye(3) - .5 * q.T @ q)          # kept a pure turn: a hand is turned many times over while the staff is settled, and the rounding would double every time
+        go = q @ s.D[name].T; s.D[name] = q
         for n in UNDER[name]: s.D[n] = go @ s.D[n]
         s.place(UNDER[name])
     eye = np.array((8.64, 8.72, -.62))          # the camera from her root: near the viewer, up, to the enemy (FollowCam.cs, she faces along the screen)
@@ -87,16 +88,22 @@ class Body:
             hint = hint - way * (hint @ way); hint = unit(hint) if np.linalg.norm(hint) > 3e-3 else unit(near - way * (near @ way)); k = min(1, max(-1, (x * x + d * d - y * y) / (2 * x * d))); joint = way * k * x + hint * math.sqrt(1 - k * k) * x
             line = lambda u, v: look(J3[v] - J3[u], back).T
             s.put(a, look(joint, hint) @ line(a, b)); last = look(way * d - joint, hint); s.put(b, last @ line(b, c)); return last, line(b, c)
+        for side, w in (("L", "lead"), ("R", "rear")):
+            a, b, c, t_ = (B_(f"{side}_{n}") for n in ("UpperLeg", "LowerLeg", "Foot", "ToeBase")); knee, heel, free, spot = p[w + "Knee"], p[w + "Heel"], p[w + "Free"], p[w + "Foot"]; hip = s.at[a].copy(); toes = World(vec(knee[0], 0, knee[2])); toes = toes if toes @ toes > .01 else ahead
+            r = math.radians(max(0, heel)); level = look(toes, up); ground = s.root + World(spot) * s.leg + up * (s.ankle + math.sin(r) * s.foot) + level @ vec(0, 0, 1) * ((1 - math.cos(r)) * s.foot)
+            shin, line = Bend(a, b, c, ground + (hip + World(spot) * s.leg - ground) * free, World(knee), vec(0, 0, 1)); stand = level @ spin((1, 0, 0), heel); hang = spin(shin @ vec(1, 0, 0), heel) @ shin @ line
+            mixed = lambda q, h: q @ part_of(q.T @ h, free); s.put(c, mixed(stand, hang)); s.put(t_, mixed(level if heel > 0 else stand, hang))
         for side, hand, elbow in (("L", "lead", "leadElbow"), ("R", "rear", "rearElbow")):
             sh, a, b, c = (B_(f"{side}_{n}") for n in ("Shoulder", "UpperArm", "LowerArm", "Hand")); way = World(p[hand]); s.put(sh, Between(1)); arm_ = s.at[a] - s.at[sh]; go = way.copy()
             if go[1] < 0: go = go - up * go[1] * .8
             go = go + unit(arm_) * .35; s.put(sh, part_of(between(arm_, go), .34 * min(1, np.linalg.norm(way))) @ s.D[sh])
             now = np.linalg.norm(s.at[b] - s.at[a]) + np.linalg.norm(s.at[c] - s.at[b]); goal = s.at[a] + way * now; hint = World(p[elbow])
+            if side == "L" and s.staff_way is not None: goal = s.couch(goal)
             if side == "R" and s.hold_robe > 0: goal = goal + (s.robe_point() - goal) * s.hold_robe
             fore, line = Bend(a, b, c, goal, hint, vec(0, 0, -1)); s.put(c, fore @ line)
             if s.staff_way is None: continue
             if side == "L":
-                asked, open_ = s.staff_way, s.D[c].copy()
+                asked, open_ = s.off_legs(s.at["Staff"], s.staff_way), s.D[c].copy(); s.staff_way = asked
                 def stand(to, way):
                     fore, line = Bend(a, b, c, to, hint, vec(0, 0, -1)); s.put(c, fore @ line); s.regrip(side, way, 1 - lies)
                 def give(to_side):                                  # the fist and the staff clear of her face, the staff on that side of it
@@ -122,11 +129,6 @@ class Body:
                     if near <= -.08 or far >= OFF_FIST: break
                     turn = s.D[c].copy(); aim = aim + (off_ / max(far, 1e-4)) * (OFF_FIST - far) * (1 - s.on) * min(1, (near + .08) / .05); Bend(a, b, c, aim, hint, vec(0, 0, -1)); s.put(c, turn)
         if s.grip > 0 and s.staff_way is not None: s.gap = float(np.linalg.norm(s.at[B_("R_Hand")] + s.D[B_("R_Hand")] @ s.palm("R") - to)) * s.grip
-        for side, w in (("L", "lead"), ("R", "rear")):
-            a, b, c, t_ = (B_(f"{side}_{n}") for n in ("UpperLeg", "LowerLeg", "Foot", "ToeBase")); knee, heel, free, spot = p[w + "Knee"], p[w + "Heel"], p[w + "Free"], p[w + "Foot"]; hip = s.at[a].copy(); toes = World(vec(knee[0], 0, knee[2])); toes = toes if toes @ toes > .01 else ahead
-            r = math.radians(max(0, heel)); level = look(toes, up); ground = s.root + World(spot) * s.leg + up * (s.ankle + math.sin(r) * s.foot) + level @ vec(0, 0, 1) * ((1 - math.cos(r)) * s.foot)
-            shin, line = Bend(a, b, c, ground + (hip + World(spot) * s.leg - ground) * free, World(knee), vec(0, 0, 1)); stand = level @ spin((1, 0, 0), heel); hang = spin(shin @ vec(1, 0, 0), heel) @ shin @ line
-            mixed = lambda q, h: q @ part_of(q.T @ h, free); s.put(c, mixed(stand, hang)); s.put(t_, mixed(level if heel > 0 else stand, hang))
         s.helpers()
     def palm(s, side):
         """From the wrist to the middle of the fist, in the standing hand."""
@@ -143,6 +145,26 @@ class Body:
         """q against the middle of her face, as the camera sees it: (on the screen: right, up, as a vector), nearer than the face by."""
         head = s.at[B_("C_Head")] + s.D[B_("C_Head")] @ vec(0, .11, .02); v = unit(s.root + s.eye - head); d = q - head; near = d @ v
         return d - v * near, near, v
+    def couch(s, goal):
+        """A staff that is sent level to the enemy passes beside her: the fist goes out and the foot of the staff clears her arm and chest."""
+        much = smooth((s.staff_way[2] - .12) / .33) * (1 - s.lying)
+        if much <= 0: return goal
+        dx, dy, dz, turn, rise = COUCH
+        s.staff_way = unit(spin((0, 1, 0), turn * much) @ s.staff_way + vec(0, rise * much, 0)); return goal + vec(dx, dy, dz) * much
+    def off_legs(s, fist, way):
+        """An upright staff stays off her legs: its lower end gives way outwards."""
+        if "Staff" not in s.size or way[1] < .7 or s.lying: return way
+        low = STAFF_ENDS[0] * s.size["Staff"]; limbs = [(s.at[B_(f"{k}_{a}")], s.at[B_(f"{k}_{b}")]) for k in "LR" for a, b in (("LowerLeg", "Foot"), ("Foot", "ToeBase"))]
+        for _ in range(3):
+            push, at = vec(0, 0, 0), 1.
+            for t_ in np.linspace(.6, 1, 9) * low:
+                q = fist + way * t_
+                for a, b in limbs:
+                    ab = b - a; d = q - a - ab * min(1, max(0, (q - a) @ ab / max(ab @ ab, 1e-9))); d[1] = 0; far = np.linalg.norm(d); deep = LEG_ROOM - far
+                    if far > 1e-4 and deep > np.linalg.norm(push): push, at = d / far * deep, t_
+            if not push @ push: break
+            way = unit(way + push / at)          # turned about the fist, so that the end there goes `push` further out
+        return way
     def over_to(s, fist):
         """Which side of her face the staff stands on: -1 or 1, and in between while it travels over, which takes SWING seconds however fast the fist goes under her chin."""
         if "Staff" not in s.size: return None
@@ -352,8 +374,10 @@ OFF_SHAFT, OFF_HEAD, OFF_FIST, HEAD_AT, SLIDE = .17, .272, .235, .51, .18
 SLIDE_BOTH = .04
 # the staff changes sides of her face: seconds it takes, degrees its head is tipped from upright on the screen towards the camera, metres past the middle before it starts
 SWING, TIP, HOLD_SIDE = .35, 52, .03
-STEP, SPIN = .14, 20
+STEP, SPIN = .16, 20
 OUT = .12
+LEG_ROOM = .09          # metres between the shaft and the middle of her shin or foot
+COUCH = 0, -.2, 0, -40, 0          # the fist this much lower, the staff turned (degrees about the upright) and raised
 FISTS = .07          # so near do the two hands come on the shaft, unless a pose asks for less
 def outside(p, a, b, radius, longer, home):
     way = b - a; far = np.linalg.norm(way); way = way / far; mid = a + way * np.clip((p - a) @ way, 0, far + longer)[:, None]; off = p - mid; inside = np.linalg.norm(off, axis=1) < radius
