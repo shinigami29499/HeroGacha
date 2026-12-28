@@ -7,7 +7,7 @@ Written by the main session only (the coordinator). Last change: 28 December 202
 The owner, 28 December: "tell them to do their job. instead of asking me. u r the coordinator". Rules 3.0: open jobs go to their leads at once and open picks are taken ([WORKING.md](WORKING.md), "Main session").
 
 1. **1.21 (build 21) is out** (not tried on a phone by us; the owner has run the game and fetched an update on theirs).
-2. **Fight lead:** the Unity turn with Celestia's own body, the new heal beam and Lin's soft fire. Films go to the design lead, then READY; release it, then show the owner.
+2. **Fight lead:** the Unity turn with Celestia's own body, the new heal beam and Lin's soft fire. Films go to the design lead, then READY; release it, then show the owner. From the stills, the owner: "hand should be close like grabing the staff" (her hand closed around the staff).
 3. **Design lead:** cards (`D:\AnimeArt\HeroGacha\work\card-style\three-cards-3.jpg`): redo Celestia's head with the upper body; "lin portion need updated just saying" (owner, 28 December). Then, with a picture: "i think this is is final for lin but need posture update like the 1 i just gave" (`D:\AnimeArt\HeroGacha\work\card-style\lin-final-owner-2026-12-28.webp`; read as: this picture is the final Lin, posture and size included). Then the playground's plain model, then sleeve and staff physics. **Celestia's card redo is on hold:** "i am considering change celes art since it took u 3 three and the physic is still not done" (owner, 28 December). Not decided; waits for the film of her own body. Then: "See film first". The design lead's answer on her physics is at the top of `Design/celeste/PHYSICS.md` (branch `claude/design-lead-3-396d51`); its grey model waits for the Unity window.
    - **UI writer lead:** started, `local_acb6078a-9ba0-4d93-8b87-acacdfec79f5` (labels, and the new name in the update line).
 4. **Interface lead:** pause menu A, the world legend into the game, playground A, then the 5:7 screens once the cards are in. Waits for the Unity window after the fight lead.
@@ -21,6 +21,20 @@ The owner, 28 December: "plz keep track of story as this is most importance thin
 - **In the game:** the three hero stories (Story tab, since 1.19). **Not yet:** the world legend (interface lead).
 - **Open:** five plot holes (`Design/story/HOLES.md`), for the owner. The hidden twist is not to be written yet.
 - **Name of the game: Afterquiet** (the coordinator's pick, open to a "no"; the owner: "base on our story. plz rename that game"). The story begins when the world's long quiet ends. Others: Quietfall, First Waking. A quick web search found no game under the first two; no trademark search was done. To change with the next release: `productName` in ProjectSettings and `Assets/Game/Updates.cs` line 61. **The package id `com.herogacha.game`, folders, the signing key and the download address stay**, or installed games would stop updating. The story lead checks the name and notes it in `Design/story/NAMES.md`.
+
+## Failed, being fixed (owner, 28 December)
+
+"lin need posture fix. celestia is what the fuck bro?" Celestia's own body in the game (the staff leaves her hand) and Lin's stance (not the boxing guard) are with the fight lead; neither ships as it is. Celestia's card is no longer on hold: the design lead redoes head and upper body. **Lin's card** (owner: "for lin use this pos (hand placement) but use 2nd image art"): the art of `lin-art-owner-2026-12-28.png` with the hands of `lin-hands-owner-2026-12-28.png` (both fists low), in `D:\AnimeArt\HeroGacha\work\card-style`; with the design lead. The boxing guard stays the order for her stance in the game unless the owner says otherwise.
+
+## The whole UI (owner, 28 December)
+
+"i want interface lead to go learn how to make good ui and actually make a good UI . now we start design whole thing . take chaos for example. add all ui like that, except game mode current have story mode? got it. go go amazed me". Read as: every screen such a game has, our own look and art, **Story the only game mode** (it does not exist yet). The interface lead studies first, then sends the screen map and home screen; missing game rules come back as a list, never guessed.
+
+**All 22 screens are drawn** (`D:\AnimeArt\HeroGacha\interface\pictures\ui2\all-screens.jpg`; note `Design/UI.md` on `claude/interface-lead-3-dd015b`); the interface lead is building home, title, heroes, settings, records, story. Chevrons in the ground marks (`Area.shader`) are with the fight lead.
+
+**Game rules decided** (owner: "Use your rules"): `Teams/confirmed/game-rules.md`. The fight lead writes the systems behind the screens (saved progress, money, levels, draws, stages) after its Unity turn; the interface lead the screens.
+
+At work: fight, interface and story leads. **Story lead:** `local_c3c6f9b7-cc19-47f2-90b3-bd4905588a8c` (READY `29189998` on `claude/story-lead-2-d89135`: the name checked, eight Story mode chapters, nine questions for the owner in `Design/story/STORYMODE.md`). Design lead: putting Lin's and Lielle's cards into the game. UI writer: READY (`claude/ui-writer-2-3c9048`, `d1406342`), goes out with the interface work after Unity.
 
 ## Waiting for the owner
 
