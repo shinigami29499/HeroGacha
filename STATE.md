@@ -46,7 +46,7 @@ Tiers and who gets which: [WORKING.md](WORKING.md), "Agent budget". Checked on 2
 | Main | orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5 | `main` (main folder) | divides the work, keeps the notes |
 | Fight | orca_session_id:89cba57f-d86f-4a27-baac-6b48d1243251 | `claude/fight-lead-2` | fresh lead (handoff `c51bf2a`), no task open |
 | Interface | orca_session_id:b41847e2-bfb5-47ca-a371-837138d42bd8 | `claude/interface-lead-2` | fresh lead (handoff `bcdbe8d`), no task open |
-| Design | orca_session_id:048a749e-9539-4ffd-b560-b759a7e164bd | `claude/design-lead` (from `claude/lin-art-5c379c`, `dbc3aa3`) | takes over posture, shoulders, staff |
+| Design | orca_session_id:45518e5c-5a75-43e3-82ed-96650d40f5ce | `claude/design-lead-2` | fresh lead (handoff `ea2eac1`); waits for the owner's yes on Celestia, then judges the kicks |
 | Release | orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae | `claude/release-lead-2` | fresh lead |
 
 Workspaces: `C:/Users/hangu/orca/workspaces/HeroGacha/`. Older lead sessions (Orca `194897b1`, `385643b8`, `8fefd2d2`, `461d3576`, and those of the Claude app) are retired: give them nothing.
@@ -58,7 +58,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 - 28 December: "Lin need better flying knee / Airborn need better motion / Lin attack 2 convert to 2 kick 1 punch chain instead of current / Change current kick to be more like karate round house kick for attack 1. Do some research on it". Fight lead, `lin-kicks-knee-air.md`.
 - 28 December: "This is updated work for the floe. Update to current project and then push this on git" (version 2.0 of the flow). Done.
 - 28 December: "I see celestia designer is struggling. Plz tell her to seek support from some game. Allow some level of art tolerance". Design lead: learn the staff technique from games (no copying); small overlaps seen only up close are fine.
-- 28 December: "Change the agent org chart only" (three levels, workers are subagents; `Teams/work/org-change.md`). Left: a fresh Design lead when its work in hand (chin, staff) is done.
+- 28 December: "Celestia's film": staff passed the lead's review (`celeste/model/celeste-moves-469556f-game.mp4`, code `claude/staff-swing` `2d99f55`, not joined, not seen in Unity). Asked the owner: may the model go into the game?
 - 28 December: "I want old unneed session to close". Done; four retired chats under Main can only be closed by hand (no command closes a chat).
 - 28 December: "Lin posture hand too close to body which hide it something and from thí angle look bad / Hand posture should form a triangle would be better". Design lead.
 - 28 December: "Also fix common combat face model. Viewing shoul see more rounded chin (add more polygon for curveness?) and chin and mouth feature should not look too close". Design lead.
