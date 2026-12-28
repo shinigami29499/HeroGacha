@@ -1,6 +1,6 @@
 # State of the work
 
-Written by the main session only, kept true all the time. Last change: 28 December 2026. Four leads work in Orca: see "Teams". How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
+Written by the main session only, kept true all the time. Last change: 28 December 2026. Five leads work in Orca: see "Teams". How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
 
 ## Next step
 
@@ -9,6 +9,7 @@ Written by the main session only, kept true all the time. Last change: 28 Decemb
 **1.4 (build 4) is out** (28 December, about 08:30; Drive and download route, `main` pushed). In it: Lin's attack 1 and 2, boxing posture, fire threads on her blows, class stats, smaller dome blast (1.9 m), burn and poison and Dragon Flame fixes. Not tried on a phone. Films: `D:\AnimeArt\HeroGacha\work\lin-attacks\unity-ee10b0f\`.
 
 Next:
+- **1.18 (build 18) is out** (every burn level keeps its own 8 s, only stacks restart, the sign shows the longest; not tried on a phone).
 - **1.17 (build 17) is out** (no leading a hero, help book rebuilt, drag and pinch in the playground and low on the screen, critical hits 15 % and double damage, softer landing; not tried on a phone, pinch not proven on a device). **1.16 (build 16) is out** (Lin's new kicks and flying knee, both arms up on block, Fire Dome pushes back and is immune to crowd control, fire and holy light keep their colour).
 - **1.6 (build 6) is out** (boxing poses, threat and targets, light-hit hold, 1.4 m dome blast, thin burning, no sliding; not tried on a phone). **1.7 (build 7) is out** (block stance, block angle, Lin's new fire; not tried on a phone); films shown to the owner (`work/lin-attacks/unity-30f4297`). Only warriors and knights block now (before: every enemy 40 %).
 - **1.15 (build 15) is out** (Lin's rounder chin, mouth a little higher; not tried on a phone). Pictures: `work/lin-guard-chin/unity/before-faces.png`, `after-faces.png`; the owner has not judged it.
@@ -49,6 +50,7 @@ Tiers and who gets which: [WORKING.md](WORKING.md), "Agent budget". Checked on 2
 | Interface | orca_session_id:b41847e2-bfb5-47ca-a371-837138d42bd8 | `claude/interface-lead-2` | help book, pinch, no leading a hero in 1.17; playground buttons wait for the pick |
 | Design | orca_session_id:45518e5c-5a75-43e3-82ed-96650d40f5ce | `claude/design-lead-2` | repaints Lin's and Celestia's cards, Nano Banana after the sign-in; Celestia's model waits for a yes |
 | Release | orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae | `claude/release-lead-2` | 1.17 out |
+| Story | orca_session_id:e5c12b98-efe2-4da5-8f1b-c8349dbd76b2 | `claude/story-lead` | story written from the owner's text; waits for their yes |
 
 Workspaces: `C:/Users/hangu/orca/workspaces/HeroGacha/`. Older lead sessions (Orca `194897b1`, `385643b8`, `8fefd2d2`, `461d3576`, and those of the Claude app) are retired: give them nothing.
 
@@ -56,6 +58,9 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- 28 December, the story (the owner's words in full: [Design/story/OWNER.md](Design/story/OWNER.md)), then "1. Yes. Her firre burned down her house, all the village turn their back on her". It is the canon; the earlier world and lores give way. Story lead: written (`Design/story/WORLD.md` on `claude/story-lead`, additions in italic), being shown to the owner.
+- 28 December, new hero and story team: "I gave u the art i pick but u should have re drawn it with common rule ratio yeh"; "Close to lily but with some wording. Ah i think we need a story team lead, create 1, go read story, fantasy, ancenit myth, stuff"; "Also have ui added some interesting background lore for them"; "This is hard job as it blow the life inside the game"; "Pick A for story" (Story tab: on main `ae206b6`, hidden until the text is approved); "Lielle is good. Recommend other name for other 2. World build u study for now, lett me though on it first"; "Keep current name" (**the new hero is Lielle**; Lin and Celestia keep their names).
+- 28 December, card art: "For lin need better flame on hand"; "1. Yes but some thing in middle 2. Yes Note that my flow using old rule, u might qwant to update it" (Lin test right, shading in between; 2K download of this card allowed; Flow projects get the new rule). "Tell designer to report back". Flow is reached through Claude in Chrome; 250 credits. Design lead.
 - 28 December, on the first repainted Lin draft: "Lin art is nice but the lower part clothing not match our model"; "Also keep in mind. All portion for diff char should have same ratio with card so no one feel stand out" (same figure scale on every card). And "Okay use cic then": Flow is reached through Claude in Chrome (`claude -p --chrome`, browser tools only) instead of a sign-in in the Orca tab; one test Lin card first. Design lead.
 - 28 December: "Change game logic. Burn stack reset duratuon when reapply. Burn dot not, but now burn longer to make up for lost dps, each burn now have it own duation. Ui show the longest". Fight lead, texts with the interface lead: stacks restart on reapply; each burn level has its own longer time (found in the simulator so damage stays about as now); the screen shows the longest. Said to the owner: burn no longer piles up without limit, so long fights against one tough enemy do less.
 - 28 December, card art: "Go for it. Also i like this. better / Go for this one, re background rule now will be simple art, bg color following char main theme theme" (picture `D:\AnimeArt\HeroGacha\rapier\draft\rapier2-hush-24.png`, the new hero's card in place of A; shape read as 5:7); "Start fixing other char card art first and sent me approvr"; "I want above art style. Model portion, etc , new ratio as ground rule" (every hero card: that style, proportions and framing, 5:7, simple ground in the theme colour; Lin and Celestia are repainted and shown before the game changes; card art only, not the 3D models). Design lead.
@@ -125,11 +130,11 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Waiting for the owner
 
+- Story: yes or no to the written story and backgrounds (settled: quiet and peaceful for millennia, until 100 years ago).
 - Yes or no to the repainted cards of Lin and Celestia, when the design lead has them.
-- The new water assassin: the answers listed in the wish above.
+- Lielle: two basic attacks, skill, ultimate, two passives, what water does, movement, anything else on reactions and look.
 - Playground buttons: A (recommended), B or C, and may Launch stay (`D:\AnimeArt\HeroGacha\interface\pictures\playground-buttons-choices.png`).
 - Attack 2 is punch, low kick, side kick: does the owner want the spinning kick back? Films: `D:\AnimeArt\HeroGacha\work\fight-turn-2026-12-28\films`.
-- Sign in to Google in the open Orca tab, card painting and the video model wait for it (the `nanobanana` tool answers "API key not valid").
 - The open points are listed under "Next step".
 - Fire effects: the cyclone that waited for a yes was removed with Lin's dome work, so the wish needs a new first effect (fight lead).
 
