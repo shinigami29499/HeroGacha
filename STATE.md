@@ -40,6 +40,8 @@ The owner, 28 December: "plz keep track of story as this is most importance thin
 
 **Celestia's card:** "celestia face look a lil out of art. posture is good". Only the face is redrawn, to the Lielle standard (design lead). Lin's fire is to be better still, card and game: "the fire cover the hand . like firestorm in fantasic 4" (the Human Torch): the fist itself alight. Her card is not in the game until the owner sees it.
 
+**VFX lead started** (owner: "Yes, start one"): `local_f29e9944-edd0-4c55-aae5-778284a10a73`, all effects; new fire with smoke first. The fight lead keeps rules, bodies, motion, camera and the systems behind the screens.
+
 ## The whole UI (owner, 28 December)
 
 "i want interface lead to go learn how to make good ui and actually make a good UI . now we start design whole thing . take chaos for example. add all ui like that, except game mode current have story mode? got it. go go amazed me". Read as: every screen such a game has, our own look and art, **Story the only game mode** (it does not exist yet). The interface lead studies first, then sends the screen map and home screen; missing game rules come back as a list, never guessed.

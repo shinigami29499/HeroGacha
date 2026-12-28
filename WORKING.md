@@ -61,7 +61,8 @@ Questions go up one level at a time: worker, lead, main session, owner. The owne
 | Lead | Area | Usual workers |
 | --- | --- | --- |
 | Design team lead | card and character art, 3D models, their moves and cloth | one for each character and kind of art; the one who did not make it tests it |
-| Fight team lead | rules, skills, effects, ground markers, camera, their checks | rules; effects; each tests the other's work |
+| Fight team lead | rules, skills, heroes' bodies and motion, camera, saved progress and the systems behind the screens, their checks | rules; motion; each tests the other's work |
+| VFX lead | how every effect looks and is built: fire, smoke, light, beam, crater, ground marks, hit marks; their code, shaders and checks (owner, 28 December 2026). The design lead judges the look | one for each effect |
 | Interface team lead | layout, screen code and drawings of menus, pages and the blocks in the fight; no player text | pages; each tests the other's work |
 | UI writer lead | every interface word a player reads: skill texts, tooltips, help, menus, patch notes, `Design/WORDS.md`; studies how good games write | none usually |
 | Story team lead | world, story, names and lore; reads classic fiction, fantasy and myths, writes in our own words (`Design/story/`); the owner's story is the canon; no game code, no game rules | none usually |
@@ -205,7 +206,7 @@ The owner on 27 December 2026: "add rule to document work as we go, so whenever 
 | File | Who writes it | Where |
 | --- | --- | --- |
 | [STATE.md](STATE.md) | main session only | on `main`, pushed at once |
-| `Teams/<team>.md` (`design`, `fight`, `interface`, `release`) | that lead only | on the lead's branch |
+| `Teams/<team>.md` (`design`, `fight`, `interface`, `release`, `vfx`) | that lead only | on the lead's branch |
 | `Teams/work/<task>.md` | that worker only | on the worker's branch; the lead deletes it when joining |
 
 - Main session: a new wish goes into STATE.md with the owner's words before the order goes out. Update it again after each READY, merge, test, build and decision of the owner. It says what is true now, not what happened: finished things leave it, lasting rules move to this file, lasting facts about the game to START.md. At most about 100 lines.
