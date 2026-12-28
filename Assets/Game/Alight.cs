@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>The burn on a body (owner, 28 December 2026: "fire spell should have some form of smoke"; "i want sth more of a burning"): live flames (Pyre.cs) rooted on the floor, all of them round, and smoke. Looks only.
-/// The flames stand in uneven clumps of unlike height, lean and pace, never a row (design lead: "a picket fence"). Level 1 and 2: clumps round the feet; 3 and 4: taller ones behind the body as well; 5 and 6: taller, and one climbs a leg. Stacks alone: one low round flame on each foot. The face stays free.
+/// The flames stand in uneven clumps of unlike height, lean and pace, never a row (design lead: "a picket fence"). Level 1 and 2: clumps round the feet; 3 and 4: taller ones behind the body as well; 5 and 6: taller, and one climbs a leg. Stacks alone: one low flat tongue at each foot. The face stays free.
 /// Asked for anew in every picture by the clock of the game alone, so a paused picture stands still.</summary>
 [DefaultExecutionOrder(400)]
 public class Alight : MonoBehaviour
@@ -75,7 +75,7 @@ public class Alight : MonoBehaviour
 
         // Round the feet, in front of them. From here on nothing burns before the face: legs and hips only (design lead: nothing is ever fixed to a face; the one flame on the shoulder still reached it).
         Pyre.Face(b.head.position + Vector3.up * (.08f * size), .135f * size);
-        if (b.level <= 0) for (int i = 0; i < 2; i++) { float x = i == 0 ? -.13f : .13f, high = .17f * grown * Live(i, .10f); Pyre.Lick(At(x, -.01f), At(x + .5f * Sway(i), -.01f + high), .088f * H * power, b.own + i * 5.3f, -.30f * size, power); }
+        if (b.level <= 0) for (int i = 0; i < 2; i++) { float way = i == 0 ? -1 : 1, x = way * .07f, far = .24f * grown * Live(i, .12f); Pyre.Lick(At(x, .02f), At(x + way * far, .02f + .30f * far + .5f * Sway(i)), .072f * H * power, b.own + i * 5.3f, -.30f * size, power); }          // stacks alone: a low flat tongue from each foot, as in her burning steps
         else
             for (int i = 0; i < 4; i++)
             {
