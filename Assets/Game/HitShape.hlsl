@@ -23,6 +23,7 @@ half4 HitShape(float2 p, float4 m, float front, float form, float high)
     if (look < .5) { low = half3(.80, .075, .02); mid = half3(1.30, .34, .035); top = half3(1.52, .88, .20); ink = InkFire; }
     else if (look < 1.5) { low = half3(.02, .20, .50); mid = half3(.06, .56, .80); top = half3(.62, 1.18, 1.22); ink = InkCold; }
     else if (look < 2.5) { low = half3(.80, .42, .34); mid = half3(1.18, .80, .34); top = half3(1.30, 1.18, .86); ink = InkHoly; }
+    else if (look > 3.5) { low = half3(.62, .010, .27); mid = half3(1.30, .10, .66); top = half3(1.45, .80, 1.15); ink = half3(.055, .002, .040); }          // a heavy attack is broken: the magenta of its ring (Area.shader, Plate)
     else { low = half3(.26, .05, .44); mid = half3(.50, .16, .76); top = half3(.84, .58, 1.06); ink = InkVenom; }
 
     if (size > 5.5)          // a drop of poison

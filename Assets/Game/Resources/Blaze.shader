@@ -21,7 +21,7 @@ Shader "Game/Blaze"
             V vert(A i)
             {
                 V o; float3 w = TransformObjectToWorld(i.p.xyz); o.p = TransformWorldToHClip(w); o.uv = i.uv; o.kind = i.one.yzw; o.two = i.two;
-                float3 on = -UNITY_MATRIX_V[2].xyz; float far = i.one.x; if (far > 0 && on.y < -.05) far = min(far, max(0, w.y - .03) / -on.y);          // never under the floor, which would cut it off flat
+                float3 on = -UNITY_MATRIX_V[2].xyz; float far = i.one.x; if (on.y < -.05 && (far > 0 || o.kind.x > 1.5 && o.kind.x < 2.5)) far = min(far, (w.y - .03) / -on.y);          // never under the floor, which would cut it off flat; what hangs below it comes forward
                 float4 behind = TransformWorldToHClip(w + on * far); o.p.z = behind.z / behind.w * o.p.w;
                 return o;
             }
@@ -66,8 +66,8 @@ Shader "Game/Blaze"
                 float n2 = Noise(float2(x * 4.5 - seed, y * 5.5 - t * 2.1));
                 float bent = x + (Noise(float2(seed + y * 2.2 - t * .9, seed)) - .5) * 1.1;
                 float d = 1 - length(float2(bent * 1.35, (y - .5) * 2.1)) + (n1 * .6 + n2 * .4 - .5) * 1.5;
-                float cover = smoothstep(0, .65, d) * (1 - smoothstep(.72, 1, length(float2(x, (y - .5) * 2)))) * .60 * power;
-                return float4(float3(.044, .033, .033) * cover, cover);
+                float cover = smoothstep(0, .65, d) * (1 - smoothstep(.72, 1, length(float2(x, (y - .5) * 2)))) * .40 * power;
+                return float4(float3(.085, .070, .072) * cover, cover);
             }
             half4 frag(V i) : SV_Target
             {

@@ -7,7 +7,7 @@ public static class Hits
 {
     /// <summary>Flinch: a usual blow. Stop: it stops the body for a moment. Strong: the last of a chain, critical, deadly, a shot sent back. Heavy: throws the body, counter, giants, lightning. Great: an ultimate. Block: stopped by arms or barrier, not a hit. Drop: poison at work, not a hit.</summary>
     public enum Size { Flinch, Stop, Strong, Heavy, Great, Block, Drop }
-    public enum Look { Fire, Cold, Holy, Venom }
+    public enum Look { Fire, Cold, Holy, Venom, Seal }
     /// <summary>What kind of blow: every one of a chain opens its flames in another way, the last one the widest.</summary>
     public enum Form { Straight, Swung, Knee, Kick, Last, Giant }
 
@@ -44,6 +44,9 @@ public static class Hits
 
     /// <summary>A blow or shot was stopped at this place. out_: from the defender to the one who struck.</summary>
     public static void Guard(Vector3 at, Vector3 out_, bool cold) => Put(Size.Block, cold ? Look.Cold : Look.Fire, at, out_, cold ? 1 : 1.3f);
+
+    /// <summary>A heavy attack is broken: the largest sign there is, in the colour of its ring, straight up out of the enemy.</summary>
+    public static void Break(Vector3 at) => Put(Size.Great, Look.Seal, at, Vector3.up, 2.2f, Form.Giant);
 
     /// <summary>A body that flies into a friend knocks it over: the sign stands between both, in the colour of the other side.</summary>
     public static void Knock(Fighter who, Vector3 way) => Put(Size.Stop, who is Hero ? Look.Cold : Look.Fire, Contact(who, who.Middle - way * Skin, way), way, 1);

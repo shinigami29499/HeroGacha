@@ -81,8 +81,8 @@ def shade(mode, x, y, seed, t, power, hollow):
         n2 = noise(x * 4.5 - seed, y * 5.5 - t * 2.1)
         x1 = x + (noise(seed + y * 2.2 - t * .9, seed) - .5) * 1.1
         d = 1 - np.hypot(x1 * 1.35, (y - .5) * 2.1) + (n1 * .6 + n2 * .4 - .5) * 1.5
-        cover = smooth(.0, .65, d) * smooth(1, .72, r) * .60 * power
-        return np.array((.044, .033, .033)) * cover[..., None], cover
+        cover = smooth(.0, .65, d) * smooth(1, .72, r) * .40 * power
+        return np.array((.085, .070, .072)) * cover[..., None], cover
     k = np.clip(1 - np.hypot(x, (y - .5) * 2), 0, 1) * power          # an ember
     return np.dstack((k * 2.6, k * 1.0, k * .08)), np.clip(k * 1.4, 0, 1)
 
