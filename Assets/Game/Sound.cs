@@ -11,7 +11,9 @@ public class Sound : MonoBehaviour
     static readonly float[] Gap = { .09f, .12f, .12f, .15f, .14f, .5f, .2f, .2f, .3f, .3f, .3f, .3f, 1, 1, .05f };
     static readonly int[] Rank = { 0, 1, 1, 0, 1, 3, 3, 3, 2, 2, 2, 2, 3, 3, 2 };
 
-    public static bool On { get => PlayerPrefs.GetInt("sound", 1) == 1; set { PlayerPrefs.SetInt("sound", value ? 1 : 0); PlayerPrefs.Save(); on = value; if (!value && one) foreach (var v in one.voices) v.Stop(); } }
+    /// <summary>Off until the game has recorded sounds (coordinator, 29 December 2026: the calculated ones are not good enough). Nothing is played and the settings do not offer it; vibration works all the same.</summary>
+    public static readonly bool Ready = false;
+    public static bool On { get => Ready && PlayerPrefs.GetInt("sound", 1) == 1; set { PlayerPrefs.SetInt("sound", value ? 1 : 0); PlayerPrefs.Save(); on = value; if (!value && one) foreach (var v in one.voices) v.Stop(); } }
     /// <summary>0 to 1. Like the switches it is saved at once: Android may close the game without a word.</summary>
     public static float Volume { get => PlayerPrefs.GetFloat("volume", .6f); set { value = Mathf.Clamp01(value); if (value == volume) return; volume = value; PlayerPrefs.SetFloat("volume", volume); PlayerPrefs.Save(); } }
     public static bool Vibration { get => PlayerPrefs.GetInt("vibration", 1) == 1; set { PlayerPrefs.SetInt("vibration", value ? 1 : 0); PlayerPrefs.Save(); } }
@@ -20,7 +22,7 @@ public class Sound : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (one) return; on = On; volume = Volume; var go = new GameObject("Sound"); DontDestroyOnLoad(go); one = go.AddComponent<Sound>();
+        if (one || !Ready) return; on = On; volume = Volume; var go = new GameObject("Sound"); DontDestroyOnLoad(go); one = go.AddComponent<Sound>();
         for (int i = 0; i < Most; i++) { var v = one.voices[i] = go.AddComponent<AudioSource>(); v.playOnAwake = false; v.spatialBlend = 0; } for (int i = 0; i < Tones.Count; i++) one.last[i] = -9; one.StartCoroutine(one.Prepare()); Guard(); UnityEngine.SceneManagement.SceneManager.sceneLoaded += (_, _) => Guard();
     }
     /// <summary>The ear of the scene gets the limit; every scene has a new one.</summary>
