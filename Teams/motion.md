@@ -4,13 +4,13 @@ Written by the Motion lead only (rules: "Teams" and "Write it down as you go" in
 
 - **Task:** how every body in the fight moves. Owner, 29 December 2026: "should fight lead handle both motion and fight rule?", then "Yes, start one".
 - **Held by:** Claude Code session "Motion lead", branch `claude/motion-lead-0f59e7`, since 29 December 2026, 02:05, from the fight lead (`claude/celestia-staff` `67df973d`, which held merges only).
-- **Status (29 December, 03:40):** the owner picked stance B, after Ali, and set the rule that every body stands straight from the front; both are built on `claude/motion-lead-0f59e7` for 1.25.1 (joins at 05:15), with Celestia's own body and the model lead's repaired shoulders `c3209ce3`. Simulator only, **nothing has run in Unity yet**; the window comes at about 04:30, after the 1.25 build. `claude/motion-lielle` still holds the older stance C: bring this branch in before its Unity turn. `Celeste.OwnBody` stays off until the coordinator has judged the film.
+- **Status (29 December, 03:40):** the owner picked stance B, after Ali, and set the rule that every body stands straight from the front; both are built on `claude/motion-lead-0f59e7` for 1.25.1 (joins at 05:15), with Celestia's own body and the model lead's repaired shoulders `c3209ce3`. Simulator only, **nothing has run in Unity yet**; the window comes at about 04:30, after the 1.25 build. `claude/motion-lielle` holds all of this too, and there Lielle stands straight as well (2 to 3 degrees instead of 5 to 8). `Celeste.OwnBody` stays off until the coordinator has judged the film.
 - **Running programs, workers:** none.
-- **Next step:** the Unity turn of this branch: Lin's stance (job 4) and Celestia's own body (job 1). If staff, hands and sleeves look right in the film, `Celeste.OwnBody` goes on for 1.25.1 without asking (coordinator, 29 December 2026). 1.25.1 joins at 05:15. Then the turn of job 2 (branch `claude/motion-lielle`).
+- **Next step:** the Unity turn of `claude/motion-lead-0f59e7`: Lin's stance (job 4) and Celestia's own body (job 1). If staff, hands and sleeves look right in the film, `Celeste.OwnBody` goes on for 1.25.1 without asking (coordinator, 29 December 2026). 1.25.1 joins at 05:15. Then the turn of job 2 (branch `claude/motion-lielle`).
 
 ## Who owns what
 
-- **Mine:** `Poses.cs` (with `Poser`), `PosesSkills.cs`, `Gait.cs`, `Footwork.cs`, `Runner.cs`, `Sway.cs`, `Cloth.cs`, `HealerBody.cs`, `HealerCloth.cs`, `HealerMoves.cs`, `HealerFighter.cs`, `HolyDress.cs`, `Tools/play_moves.py`, and in `Tools/sim` the files `Staff.cs`, `Sleeve.cs`, `Robe.cs`, `Draw.cs`, `Cape.cs`, `Chin.cs`, `Guard.cs`.
+- **Mine:** `Poses.cs` (with `Poser`), `PosesSkills.cs`, `Gait.cs`, `Footwork.cs`, `Runner.cs`, `Sway.cs`, `Cloth.cs`, `HealerBody.cs`, `HealerCloth.cs`, `HealerMoves.cs`, `HealerFighter.cs`, `HolyDress.cs`, `RapierHand.cs`, `LielleMoves.cs`, `LielleFighter.cs`, `Tools/play_moves.py`, and in `Tools/sim` the files `Staff.cs`, `Sleeve.cs`, `Robe.cs`, `Draw.cs`, `Cape.cs`, `Chin.cs`, `Guard.cs`, `Blade.cs`.
 - **Shared, ask the fight lead first:** `Fighter.cs`, `Hero.cs`, `HeroDodge.cs`. When a blow counts, reach and numbers are the fight lead's.
 - **Model lead's:** `Assets/Celeste/*`, `Assets/Lielle/*`, `Tools/make_celeste.py`, `Tools/celeste_parts.py`; settle bones, weights and exports there. Asked for (29 December): bone names, rest pose, the open hand and the origin of the bone `Staff` stay the same; agreed. Lielle's skeleton is final.
 - **Design lead's:** the verdict on looks. The closed hand (`HealerBody.Closed`) has the design lead's turns from `Design/models/celestia-grip.md`; the hand in the model stays open.
@@ -72,13 +72,61 @@ Not checked: anything in Unity. The simulator cannot play recordings, so stances
 
 ## Job 2: Lielle, for 1.26
 
-Not begun. `Teams/confirmed/lielle.md` (coordinator's branch `claude/elastic-antonelli-8d5ed8`), rules on `claude/lielle`, model `Assets/Lielle` on the design lead's branch, slashes on `claude/vfx-slash`.
+Branch **`claude/motion-lielle`**: job 1, `claude/stacks` (`077d3688`, the rules of 1.26) and her final body (`ea97edda`). Her own body is behind `LielleMoves.OwnBody`, off: until it is on, nothing changes in the game.
 
-From the fight lead: she borrows Lin's clips (hit1, hit2, hit9); there is no setup of her prefab like `Setup.Healer`. The slash (attack 2, blow 1) comes from below or from our side, because the water crescent passes low. Watch her knee-long hair in the dash and the teleport. `windup`, `hold` and `recover` in `LielleBeats` are when blows count: ask first.
+### What is there
+
+- **The rapier** (`RapierHand.cs`) sits on the bone `Rapier` of her right hand and stays there whichever way she faces. The fingers close round the grip, the blade turns in the fist (up to 35 degrees), the wrist bends the rest, the forearm turns along. The point stays 3 cm above the floor.
+- **No leaps:** from one picture to the next the blade turns 28 degrees at most, in a blow 60. A long way round goes low and past her outside; when she lies, above her. A blade that is only carried gives way to her own body.
+- **Her own key poses** (`LielleMoves.cs`): stance, deep stance, walk (blade beside her), run (blade trailing), dash, stop, the two thrusts, the lunge, the slash from below, the thrust of the skill, the ultimate, victory. Every pose stands there twice, because the blade leads when she faces left and is in the hand nearer to us when she faces right.
+- **The gesture of her card:** a finger at her lips, the blade lowered, while the ultimate gathers and when she has won (`Lips`).
+- **Evading:** the common dodge, but no guard before her face; the blade stays low and on the enemy (`Slips`).
+- **Falls:** the common ones; the blade sinks to the floor beside her while she lies.
+- **Where it hooks in** (`LielleFighter.cs`): `Own` (key poses of a blow), `Resting`, `Sunken`, `Winning`, `Carries` in `Fighter`; one line each in `HeroLielle`, `HeroDodge`, `HeroCounter`, `HeroRush`; `Ranked.dashed` is protected now. All of it only when the body carries a blade.
+- **Building and loading:** `Setup.Assassin` (menu "Build Lielle"), `Arena.Of`, `Tools/live.sh lielle` to look at it, `Tools/live.sh dress` to go back.
+
+### Checks
+
+`bash Tools/sim/run.sh blade ["button,button"] [loud]`: every button and everything that is done to her, both ways: is the blade in her body or under the floor, does it slip in the hand, is the fist closed, does it leap, does a thrust point at the enemy. 44 runs, 0 wrong. "Defeated" is not judged: only Unity lets her fall.
+
+Two limits are wide on purpose: 75 degrees a picture in a blow or a dash, and 70 (not 40) while she is thrown about, because the arm itself is flung that fast. The highest value seen there was 67.
+
+Celestia's `staff`, `robe`, `sleeve`, `cape`, `chin`, `guard`, `vow` and the rules `lielle`, `classes`, `stacks` are clean on this branch. Game and editor code compile. Still wrong, and not from here: `holy 0 2 mixed` "called Healer" and `linc 0 3 mixed` "after an evade by hand 0 answers" (the same on the base `e5b8f03d`).
+
+Films without Unity, both ways, from the game camera and the side: `D:/AnimeArt/HeroGacha/work/motion/lielle-2026-12-29` (36). Her hair stands still in them; in the game `Sway.cs` moves it.
+
+### Steps
+
+- [x] The rapier in the closed hand, her own poses, the check, films
+- [x] Building and loading of her body, off
+- [ ] Unity: `build`, `live.sh lielle`; film a fight and each move. Look at the hair in the dash and in the skill, at Defeated, and at the frame time
+- [ ] The design lead's verdict, then `LielleMoves.OwnBody` on, with the release lead
+
+### Open
+
+- `far = .70f` in her basic attacks: the blade is .92 m long and goes right through the enemy at that distance. About 1.2 m would show the point landing. Reach is the fight lead's; asked.
+- Facing right, the lunge shows her back, because the hand with the blade is the one nearer to us. For the design lead to judge.
+- Being hit and staggering she has the common poses, with the blade.
+
+**The design lead's verdict (29 December 2026) and what was done:** in victory her head leans about 8 degrees towards the finger at her lips, the chin a little lower, and she stands so for 1.7 s instead of 1.2 (`Hero.cs`, `Cheers`). All thrusts to the right turn hips and chest 22 to 30 degrees more towards us and the free arm goes back lower, so face and dress stay visible. In the run-up her own dash pose places the feet (`Skims`): the shared footwork had set the front foot far ahead of the fast body, which looked like a slide. Pictures: `D:/AnimeArt/HeroGacha/work/motion/lielle-2026-12-29/thrusts-opened.png` and `victory-head-tilted-*.png`.
 
 ## Job 3: Evamor, for 1.27
 
-Plan only, not begun. `Teams/confirmed/twins.md`, same branch. Poses needed. Bow: stance, draw, loose, walk, run, skill, ultimate. Sword and shield: stance, two attacks, block, walk, run, skill, ultimate. `Poser.Bone` changes the leading hand with the side a body faces, but a weapon stays in its hand.
+Plan only. Nothing is built before the coordinator says so. From `Teams/confirmed/twins.md` (branch `claude/elastic-antonelli-8d5ed8`): Eva, black, 1.18 m, long sword and ring shield of white light; Mor, white, 1.02 m, bow of black smoke. Both look like children: plain poses, nothing suggestive, no low camera, and the skirt never shows what is under it, also in falls and throws.
+
+**What can be used again.** `RapierHand` for Eva's sword: make length, grip and the turn in the fist a setting; her sword is longer against her body (about .88 m), so the point needs more room above the floor. The poses that stand twice (`LielleMoves.Two`), since sword, shield and bow also stay in their hands. The gliding walk of `HealerFighter` for Mor.
+
+**What is new.**
+
+1. **Two bodies, one hero.** Mor walks, Eva keeps her place before her with one arm out. Each has her own feet; the pair turns round its own middle, so Eva walks the longer way. To settle with the fight lead: which body holds the place in the row, how far apart they may be, what happens when one is thrown away.
+2. **The bow.** Both hands on one thing: the bow hand points, the other draws to the cheek. The string breaks when the arrow leaves and the hand springs back. The curve of the bow is an effect: the VFX lead needs two points (bow hand, string hand) and how far it is drawn, 0 to 1.
+3. **The shield.** A ring at the outstretched hand, square to the attacker. The VFX lead needs its middle, its direction and the moment of a blow.
+4. **Weapons that come and go.** Hands are open outside a fight and close when the weapon gathers. A sword of light has no grip, so the hand closes less than round the rapier.
+5. **Skirts.** Bell-shaped, to be kept down in falls and throws: a limit on how far the hem may rise, with its own check, before any film.
+
+**Poses.** Mor: stance, draw, loose, walk, run, skill, ultimate. Eva: stance with the arm out, two attacks, block, walk, run, skill, ultimate. Both: hit, stagger, thrown, lying, getting up, the moment the other falls, coming back, victory hand in hand.
+
+**Order.** Skeletons from the model lead (small bodies: leg and arm lengths differ from the others, `Poser` counts in leg lengths and should fit), then the pair walking, then Eva's sword and shield, then the bow, then the change when one falls, and films after each.
 
 ## Job 4: Lin's boxing stance, for 1.25.1
 
@@ -109,4 +157,5 @@ The owner, 29 December 2026: "addd some animation for critical hit on mele as we
 - **Open, asked of the fight lead:** the game rolls the critical when the blow lands, so the longer draw back cannot be seen in a usual fight yet. `Fighter.Fated` says whether a blow is known to be critical from its start; today that is only so for the counter after an evade and for Lielle's stab.
 - **To look at it:** simulator with `CRIT=1` before the command, Unity with the word `critical` among the names of a film. Then every blow looks critical and the damage stays as it is.
 - **Checks:** `straight`, `linc`, `dodge`, `play`, `chin` are fine with and without `CRIT=1`. With it `guard` marks both attacks, because it counts the follow-through as standing, and `light` marks the step back.
-- **Next:** the roll at the start, Lielle's own thrusts (`LielleMoves` does not go through `Throw`), Celestia's push with the staff, a look in Unity, the flash with the VFX lead.
+- **Lielle:** the branch holds hers too (`claude/motion-lielle` is merged in). A thrust stays in its line and the whole body sinks back before it; drawn back like a fist, the blade went through her dress. After the stop the blade is torn out to the side.
+- **Next:** the roll at the start, Celestia's push with the staff, a look in Unity, the flash with the VFX lead.

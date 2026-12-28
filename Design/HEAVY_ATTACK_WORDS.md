@@ -74,11 +74,10 @@ Final, after the fight lead's rules (`Design/CHAPTERS.md`). On the chapter page 
 | `rule.7.other` | New: every enemy goes for the same hero. |
 | `rule.8` | New: crushing blows feed the Lantern Eater. |
 
-- `rule.7.other` is for a team without a healer: then they hunt the first hero who still stands.
+- `rule.7.other` is for a team without a healer, where they hunt the first hero who still stands, and for a team with Lielle, whom they hunt before the healer. The page chooses the line by itself (`0e443f67`), so nothing changes here on the day Lielle can be played.
 - **The lights:** the ring of small flames behind the heroes (`Lanterns.cs`, chapters 6 and 8) and the golden points at the top of the screen are both called "lights" in every text, because flames are what the player sees.
 - `rule.6` speaks of these lights (`HudBalance.cs`): one goes out for each enemy who walks past the heroes. They all burn again in the next round.
 - `fight.passed` ("2 of 5 got past") stands under the lights and says why one goes out.
-- `rule.7` changes on the day Lielle can be played: "New: every enemy goes for Lielle."
 - `result.passed` ("All your lights went out.") belongs on the result page when chapter 6 was lost that way.
 - `hint.pass` is a ninth hint, only for chapter 6: see `HINTS.md`.
 

@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-/// <summary>What Lielle, the assassin, does besides the common rules (Teams/confirmed/lielle.md has the owner's words; Design/LIELLE.md says how they are built). Her skill: a dash that comes out behind the target, then one blow at the weak point. Her ultimate: she leaves her lock, stands behind the enemy with the smallest share of health and strikes once. Her passives: a hit on somebody with enough bleed uses the bleed up; an evade makes her faster; every second basic attack that lands adds a stack; misses of luck make her next critical hit stronger.
+/// <summary>What Lielle, the assassin, does besides the common rules (Teams/confirmed/lielle.md has the owner's words; Design/LIELLE.md says how they are built). Her skill: a dash that comes out behind the target, then one blow at the weak point. Her ultimate: she leaves her lock, stands behind the enemy with the smallest share of health and strikes once. Her passives: a hit on somebody with enough bleed uses the bleed up; an evade makes her faster; every second basic attack that lands adds a stack; misses of luck make her next critical hit stronger; an enemy brought down gives back time of her skill and a little health.
 /// Until she has a body of her own she borrows the common one, so no blade is seen yet.</summary>
 public partial class Hero
 {
@@ -9,6 +9,7 @@ public partial class Hero
     public const int BleedEvery = 2, BleedHit = 1, BleedUses = 3;          // so many basic hits for that many stacks; from so many stacks on the next hit uses all of them up
     public const float EdgeOften = .10f, EdgeGain = .025f;          // the passive of the class: more critical chance; what every hit that is not critical adds to the critical damage until one is
     public const float PierceFar = 6, PierceSilence = SilenceLasts; public const int PierceBleed = 1, FallBleed = 1;          // the skill: metres to the target at most, seconds, stacks; stacks of the ultimate
+    public const float PreyRest = 3, PreyMend = .10f;          // for every enemy she brings down, also by bleed: seconds less until her skill is ready, health back as a part of all
     const float PierceCoil = .12f, PierceSpeed = 16, PierceRound = .14f;          // seconds she crouches; metres a second of the way there; seconds of the way round to the back
     const float FallCoil = .22f;          // seconds she crouches before she is gone
 
@@ -40,7 +41,7 @@ public partial class Hero
     protected override Strike Whet(Strike s, Fighter at)
     {
         if (!Assassin || at.BleedStacks < BleedUses) return s; at.Drain(); Drinks++; if (s.force <= 0) s.force = s.damage / Normal;
-        s.damage = Mathf.Max(s.damage, LielleBeats[1].damage * Kit.blow * Boost); s.sure = true; s.rend = BreakLasts; return s;          // the top of her attack: at least her strongest basic attack
+        s.damage = Mathf.Max(s.damage, LielleBeats[1].damage * Kit.blow * Grown); s.sure = true; s.rend = BreakLasts; return s;          // the top of her attack: at least her strongest basic attack
     }
     protected override void Lucked(bool critical) { if (Assassin) edge = critical ? 0 : edge + EdgeGain; }
 
@@ -83,7 +84,7 @@ public partial class Hero
     {
         if (!Assassin || move == null || landed || !strike.single || !target || !target.Alive) return; var to = Flat(target.transform.position - transform.position); float left = to.magnitude - Reach(strike) - .3f; if (to.magnitude > .2f) Face(to); if (left > 0) Drift(to.normalized * Mathf.Min(Lunges, left / Mathf.Max(dt, .001f)), dt);
     }
-    Pose PiercePose { get { var p = pierce < PierceCoil ? Pose.Mix(Posed, Coil_, Mathf.SmoothStep(0, 1, pierce / PierceCoil)) : Pose.Mix(Coil_, Running, Mathf.SmoothStep(0, 1, (pierce - PierceCoil) / .06f)); return Right ? p : p.Flipped(); } }
+    Pose PiercePose { get { if (Fences) return Darts(pierce / PierceCoil, (pierce - PierceCoil) / .06f); var p = pierce < PierceCoil ? Pose.Mix(Posed, Coil_, Mathf.SmoothStep(0, 1, pierce / PierceCoil)) : Pose.Mix(Coil_, Running, Mathf.SmoothStep(0, 1, (pierce - PierceCoil) / .06f)); return Right ? p : p.Flipped(); } }
 
     // ---------------------------------------------------------------- the ultimate
 

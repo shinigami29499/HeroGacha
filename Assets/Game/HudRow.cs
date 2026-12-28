@@ -80,8 +80,8 @@ public partial class Hud
             b.face = Draw(At(face, Stripe, 0, fw - Stripe, high), look, Color.white); b.strip = Flat(At(face, 0, 0, Stripe, high), e.strip);
             b.line = Flat(At(face, -3, -3, fw + 6, high + 6), White).Round(4); b.line.line = 3; b.fallen = Word(At(face, Stripe, 67, fw - Stripe, 38), "DOWN", 28, White, TextAnchor.MiddleCenter, true); b.fallen.enabled = false; OnTap(Flat(At(face, 0, 0, fw, high), Clear), () => Hero.One = h.Alive ? h : Hero.One);
             b.health = Number(At(b.at, right, 1, 90, 24), "", White); b.most = Word(At(b.at, right + 54, 4, 70, 22), "/" + Mathf.RoundToInt(h.maxHealth), 18, Dim); b.magic = Number(At(b.at, w - 80, 6, 80, 18), "", Sky, 1);
-            Flat(At(b.at, right, 30, rest, 13), A(Night, .92f)); b.late = Flat(At(b.at, right, 30, rest, 13), new Color(1, .42f, .36f)); b.life = Flat(At(b.at, right, 30, rest, 13), new Color(.45f, .95f, .42f)).Far(new Color(.22f, .86f, .66f)); b.toll = Segments(b.at, right, 30, rest, 13); b.sheen = Sheened(b.at, right, 30, rest, 13);
-            Flat(At(b.at, right, 45, rest, 6), A(Night, .92f)); b.mana = Flat(At(b.at, right, 45, rest, 6), new Color(.30f, .66f, 1)).Far(new Color(.62f, .94f, 1));
+            Flat(At(b.at, right, 30, rest, 13), A(Night, .92f)); b.late = Flat(At(b.at, right, 30, rest, 13), new Color(1, .42f, .36f)); b.life = Shaded(Flat(At(b.at, right, 30, rest, 13), White), Healthy); b.toll = Segments(b.at, right, 30, rest, 13); b.sheen = Sheened(b.at, right, 30, rest, 13);
+            Flat(At(b.at, right, 45, rest, 6), A(Night, .92f)); b.mana = Shaded(Flat(At(b.at, right, 45, rest, 6), White), Manaful);
             // Under the mana, in the free gap above the skills. The finger may miss it a little: the whole field of bars counts while it stands.
             b.ward = Warded(b.at, right, 55, rest, 7); var field = At(b.at, right - 4, 24, rest + 8, 41); places["barrier" + i] = field; b.grip = Flat(field, Clear); OnHold(b.grip, null, p => { if (p is { } at) Tell(Spot_(field), at, Walled.name, Cell("dome"), Plated, Walled.text, h.Kit, "", () => Mathf.CeilToInt(h.Barrier) + " / " + Mathf.RoundToInt(h.BarrierFull)); else Hush(); }); b.grip.raycastTarget = false;
             b.signs = Signs(At(b.at, 0, -Over, w, 36), 36, 7); b.area = At(b.at, -4, -Over - 8, w + 4, 50); places["signs" + i] = b.area; b.touch = Flat(b.area, Clear); OnHold(b.touch, null, p => Told(b, p)); b.touch.raycastTarget = false;
@@ -123,40 +123,35 @@ public partial class Hud
 
     // ---------------------------------------------------------------- signs of what is on a fighter
 
-    /// <summary>The passive Last Ember has no mark of its own: it follows from the health.</summary>
-    public const int EmberMark = 31; const float EmberShown = .5f;          // from this strength on its sign is seen
     readonly Fighter.State[] states = new Fighter.State[Fighter.MostStates]; readonly List<Badges.Tag> tags = new();
-    static readonly int[] InBlock = { EmberMark, (int)Fighter.Mark.Flame, (int)Fighter.Mark.Light, (int)Fighter.Mark.Dome, (int)Fighter.Mark.Barrier, (int)Fighter.Mark.Sanctuary, (int)Fighter.Mark.Invulnerable, (int)Fighter.Mark.Song, (int)Fighter.Mark.Blessing, (int)Fighter.Mark.Stun, (int)Fighter.Mark.Burn, (int)Fighter.Mark.Poison, (int)Fighter.Mark.Bleed, (int)Fighter.Mark.Silence, (int)Fighter.Mark.Break },
-        OverHead = { (int)Fighter.Mark.Bleed, (int)Fighter.Mark.Burn, (int)Fighter.Mark.Silence, (int)Fighter.Mark.Break, (int)Fighter.Mark.Poison, (int)Fighter.Mark.Weaken, (int)Fighter.Mark.Flame, (int)Fighter.Mark.Light, (int)Fighter.Mark.Dome, (int)Fighter.Mark.Barrier, (int)Fighter.Mark.Sanctuary, (int)Fighter.Mark.Invulnerable, (int)Fighter.Mark.Song, (int)Fighter.Mark.Blessing };          // no stun there: the white bar with the star tells it. Less damage has no sign (owner)
+    // What a skill gives in stacks of attack and defense has one sign for each, with the number that is left (owner, 29 December 2026). The skills behind them, Rising Flame, Last Ember, Sanctuary and Dragon Blessing, therefore have no sign of their own: the same bonus would stand there twice.
+    // The stacks come first in the block, always in the same place. Over a head bad ones come first, and more defense is not shown there (owner); only heroes have it, and their block tells it.
+    static readonly int[] InBlock = Of(Fighter.Mark.AttackUp, Fighter.Mark.AttackDown, Fighter.Mark.DefenseUp, Fighter.Mark.DefenseDown, Fighter.Mark.Light, Fighter.Mark.Dome, Fighter.Mark.Barrier, Fighter.Mark.Invulnerable, Fighter.Mark.Song, Fighter.Mark.Stun, Fighter.Mark.Burn, Fighter.Mark.Poison, Fighter.Mark.Bleed, Fighter.Mark.Silence),
+        OverHead = Of(Fighter.Mark.Bleed, Fighter.Mark.Burn, Fighter.Mark.Silence, Fighter.Mark.DefenseDown, Fighter.Mark.Poison, Fighter.Mark.AttackDown, Fighter.Mark.AttackUp, Fighter.Mark.Light, Fighter.Mark.Dome, Fighter.Mark.Barrier, Fighter.Mark.Invulnerable, Fighter.Mark.Song);          // no stun there: the white bar with the star tells it
+    static int[] Of(params Fighter.Mark[] all) => System.Array.ConvertAll(all, m => (int)m);
     const int MostOverHead = 3;
     static Color Hex(int c) => new((c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f);
     static readonly (Color plate, Color line) Good = (Hex(0xB9801C), Hex(0xFFD36B)), Calm = (Hex(0x2F7FC4), Hex(0x7FD0FF)), Red_ = (Hex(0xB5342B), Hex(0xFF8D7C)), Violet = (Hex(0x7A3CC0), Hex(0xCF9BFF)), Hot = (Hex(0xC4541A), Hex(0xFFB35C)), Dull = (Hex(0x4A5878), Hex(0x9FB0D8)); static readonly Color Faint = Hex(0x5A3423);
 
-    /// <summary>The sword of attack turned point down: this one hits weaker.</summary>
-    static Rect Dropped { get { var r = Cell("power"); return new Rect(r.x, r.yMax, r.width, -r.height); } }
-
-    static (Rect sign, (Color plate, Color line) tone, bool bad) Look(int id) => id == EmberMark ? (Cell("inner"), Good, false) : (Fighter.Mark)id switch
+    static (Rect sign, (Color plate, Color line) tone, bool bad) Look(int id) => (Fighter.Mark)id switch
     {
         Fighter.Mark.Stun => (Star, Red_, true), Fighter.Mark.Burn => (Cell("burn"), Hot, true), Fighter.Mark.Poison => (Cell("skull"), Violet, true),
-        Fighter.Mark.Flame => (Cell("bless"), Good, false), Fighter.Mark.Song => (Cell("song"), Good, false), Fighter.Mark.Blessing => (Cell("light"), Good, false),
-        Fighter.Mark.Bleed => (Cell("fangs"), Red_, true), Fighter.Mark.Silence => (Cell("lock"), Dull, true), Fighter.Mark.Break => (Cell("wall"), Dull, true),
-        Fighter.Mark.Weaken => (Dropped, Dull, true), Fighter.Mark.Barrier => (Cell("guard"), Calm, false),
-        Fighter.Mark.Light => (Cell("healer"), Calm, false), Fighter.Mark.Dome => (Cell("dome"), Calm, false), Fighter.Mark.Sanctuary => (Cell("aura"), Calm, false), _ => (Cell("wall"), Calm, false),
+        Fighter.Mark.Song => (Cell("song"), Good, false),
+        Fighter.Mark.Bleed => (Cell("fangs"), Red_, true), Fighter.Mark.Silence => (Cell("lock"), Dull, true), Fighter.Mark.Barrier => (Cell("dome"), Calm, false),
+        Fighter.Mark.AttackUp => (Cell("power"), Good, false), Fighter.Mark.AttackDown => (Cell("snapped"), Red_, true), Fighter.Mark.DefenseUp => (Cell("guard"), Calm, false), Fighter.Mark.DefenseDown => (Cell("cracked"), Red_, true),
+        Fighter.Mark.Light => (Cell("healer"), Calm, false), Fighter.Mark.Dome => (Cell("dome"), Calm, false), _ => (Cell("wall"), Calm, false),
     };
 
     /// <summary>Reads what is on this fighter and shows it.</summary>
     void Gather(Fighter f, Badges on, bool head)
     {
-        int n = Read(f); tags.Clear(); float ember = !head && f is Hero h && h.Alive ? h.Ember : 0;
+        int n = Read(f); tags.Clear();
         foreach (int id in head ? OverHead : InBlock)
         {
-            int at = -1; for (int i = 0; i < n; i++) if ((int)states[i].what == id) { at = i; break; } if (id != EmberMark && at < 0) { on.longest[id] = 0; continue; } if (id == EmberMark && ember < EmberShown || head && tags.Count == MostOverHead) continue;
-            var look = Look(id); var t = new Badges.Tag { id = id, sign = look.sign, plate = look.tone.plate, line = look.tone.line, bad = look.bad, pieces = -1, share = ember };
-            if (id != EmberMark)
-            {
-                var s = states[at]; float full = s.full > 0 ? s.full : on.longest[id] = Mathf.Max(on.longest[id], s.left); t.share = full > 0 ? s.left / full : 1;
-                if (id == (int)Fighter.Mark.Burn) { t.number = s.level; t.pieces = Mathf.Clamp(s.count, 0, 5); if (s.level == 0) t.plate = Faint; } else if (id is (int)Fighter.Mark.Flame or (int)Fighter.Mark.Bleed) t.number = s.count;
-            }
+            int at = -1; for (int i = 0; i < n; i++) if ((int)states[i].what == id) { at = i; break; } if (at < 0) { on.longest[id] = 0; continue; } if (head && tags.Count == MostOverHead) continue;
+            var look = Look(id); var t = new Badges.Tag { id = id, sign = look.sign, plate = look.tone.plate, line = look.tone.line, bad = look.bad, pieces = -1 };
+            var s = states[at]; float full = s.full > 0 ? s.full : on.longest[id] = Mathf.Max(on.longest[id], s.left); t.share = full > 0 ? s.left / full : 1;
+            if (id == (int)Fighter.Mark.Burn) { t.number = s.level; t.pieces = Mathf.Clamp(s.count, 0, 5); if (s.level == 0) t.plate = Faint; } else if (id is (int)Fighter.Mark.Bleed or >= (int)Fighter.Mark.AttackUp) t.number = s.count;
             tags.Add(t);
         }
         on.Show(tags);
@@ -204,7 +199,7 @@ public partial class Hud
         if (where is not { } screen) { Hush(); return; } var all = b.signs.spots; if (all.Count == 0) return; var box = Spot_(b.signs.rectTransform); float x = OnFight(screen).x - box.x, k = box.width / b.signs.rectTransform.rect.width, least = 1e9f; var best = all[0];
         foreach (var s in all) { float d = Mathf.Max(s.at.xMin * k - x, x - s.at.xMax * k); if (d < least) { least = d; best = s; } }
         var look = Look(best.id); var kit = b.who.Kit; var (title, text) = Meaning(best.id, ref kit); int id = best.id; var who = b.who;
-        Tell(new Rect(box.x + best.at.x * k, box.y, best.at.width * k, box.height), screen, title, look.sign, look.tone.line, text, kit, "", id == EmberMark ? null : () => { int n = Read(who); for (int i = 0; i < n; i++) if ((int)states[i].what == id && states[i].left > 0) return states[i].left.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " s"; return ""; });
+        Tell(new Rect(box.x + best.at.x * k, box.y, best.at.width * k, box.height), screen, title, look.sign, look.tone.line, text, kit, "", () => { int n = Read(who); for (int i = 0; i < n; i++) if ((int)states[i].what == id && states[i].left > 0) return states[i].left.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " s"; return ""; });
     }
 
     /// <summary>The explanation of a barrier with a strength.</summary>
@@ -213,9 +208,9 @@ public partial class Hud
     /// <summary>What a sign means: the explanation of its word, or the text of the skill it comes from, for whatever only one skill gives. kit: whose numbers the text names.</summary>
     static (string title, string text) Meaning(int id, ref Kit kit)
     {
-        if (id == EmberMark) return Of(kit.Own); string word;
-        switch ((Fighter.Mark)id) { case Fighter.Mark.Flame: return Of(kit.First); case Fighter.Mark.Song: kit = Kit.Of(Job.Supporter); return Of(kit.Active); case Fighter.Mark.Blessing: kit = Kit.Of(Job.Supporter); return Of(kit.Ultimate); case Fighter.Mark.Stun: word = "stun"; break; case Fighter.Mark.Burn: word = "burn"; break; case Fighter.Mark.Poison: word = "poison"; break; case Fighter.Mark.Barrier: word = "barrier"; break; case Fighter.Mark.Weaken: word = "weaken"; break; case Fighter.Mark.Light: word = "regen"; break; case Fighter.Mark.Bleed: word = "bleed"; break; case Fighter.Mark.Silence: word = "silence"; break; case Fighter.Mark.Break: word = "rend"; break; case Fighter.Mark.Invulnerable: word = "safe"; break; case Fighter.Mark.Sanctuary: case Fighter.Mark.Wall: word = "less"; break; default: word = "block"; break; }
-        var e = Glossary.Of(word); return (e.name, e.text); static (string, string) Of(Skill s) => (s.name, s.text);
+        string word;
+        switch ((Fighter.Mark)id) { case Fighter.Mark.Song: kit = Kit.Of(Job.Supporter); return (kit.Active.name, kit.Active.text); case Fighter.Mark.Stun: word = "stun"; break; case Fighter.Mark.Burn: word = "burn"; break; case Fighter.Mark.Poison: word = "poison"; break; case Fighter.Mark.Barrier: word = "barrier"; break; case Fighter.Mark.AttackDown: word = "atkdown"; break; case Fighter.Mark.AttackUp: word = "atkup"; break; case Fighter.Mark.DefenseUp: word = "defup"; break; case Fighter.Mark.DefenseDown: word = "defdown"; break; case Fighter.Mark.Light: word = "regen"; break; case Fighter.Mark.Bleed: word = "bleed"; break; case Fighter.Mark.Silence: word = "silence"; break; case Fighter.Mark.Invulnerable: word = "safe"; break; default: word = "block"; break; }
+        var e = Glossary.Of(word); return (e.name, e.text);
     }
 
     /// <summary>Every picture: the panel comes and goes softly, its time runs.</summary>
@@ -225,7 +220,7 @@ public partial class Hud
         float to = told.open ? 1 : 0; if (told.fade.alpha != to) told.fade.alpha = Mathf.MoveTowards(told.fade.alpha, to, dt * 9); if (!told.open && told.fade.alpha == 0) told.at.gameObject.SetActive(false);
     }
 
-    /// <summary>Only for checks: the numbers of the signs in the block of this hero (Fighter.Mark, EmberMark = Last Ember), the name of what is explained now ("" = nothing), and whether its panel lies inside the glass.</summary>
+    /// <summary>Only for checks: the numbers of the signs in the block of this hero (Fighter.Mark), the name of what is explained now ("" = nothing), and whether its panel lies inside the glass.</summary>
     public static List<int> Shows(Hero h) { var all = new List<int>(); foreach (var b in one.blocks) if (b.who == h) foreach (var s in b.signs.spots) all.Add(s.id); return all; }
     /// <summary>Only for checks: the strength shown over the head and in the block, 0 to 1; -1: no bar.</summary>
     public static (float head, float block) Walls(Hero h)

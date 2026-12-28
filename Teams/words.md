@@ -114,6 +114,7 @@ If the VFX branch (`f2e1a6ad`) is in too, this line comes last under Heroes, and
 - Crushing blow: a slow, heavy attack of your enemies. Any ultimate that hits the enemy interrupts it.
 - Story: each chapter now has its own rule, shown on its page before the fight.
 - Tap an enemy to send your free heroes to it.
+- Damage numbers have new colours: critical hits are orange and larger, damage to your heroes is red.
 - Playground: moves are now in a list with tabs, each with a short line and a play button. (in 1.24 already, there was no room for a seventh line)
 - Story: the heroes now talk before and after each fight.
 - Hero page: a new look, with the hero large beside the numbers and skills.
@@ -186,14 +187,24 @@ Order of the coordinator: Lielle's texts, every word in the order a player meets
 
 **Story is the only game mode** (owner, 28 December 2026, `Teams/confirmed/game-rules.md`). No text for players names an endless fight or a best round.
 
-## Evyn & Nyve, the hero of two bodies (1.27)
+## Evamor, the hero of two bodies (1.27)
 
-Rules: `Teams/confirmed/twins.md` (`4060e85f`). Names by the story lead, agreed to on 29 December 2026, open to the owner's change. Evyn is the black one, a knight when alone; Nyve is the white one, a mage when alone.
+Rules: `Teams/confirmed/twins.md` (`4060e85f`). Skill names by the story lead, agreed to on 29 December 2026. The hero's names are final, by the owner's word of the same day (earlier drafts: Evyn & Nyve, Evan):
+
+- **Evamor:** the whole hero while both stand.
+- **Eva:** the black one, life; a knight when alone. The big sister: she, her.
+- **Mor:** the white one, death; a ranger when alone. The little sister: she, her. Her name sounds like "more", so no text puts it where "more" would make sense too: "Mor marks three enemies", never "Mor damage" or "heal Mor".
+
+When one falls, the name on the health bar becomes Eva or Mor.
 
 | Form | Skill | Ultimate | Passives |
 |---|---|---|---|
 | Together, supporter | Tipping Scale | Full Circle | In Her Shadow; The Other Half |
-| Nyve alone, mage | Numbered Days | Last Snow | |
-| Evyn alone, knight | Come and Try | Sheltering Night | |
+| Mor alone, ranger | Numbered Days | Last Snow | |
+| Eva alone, knight | Come and Try | Sheltering Night | |
 
-No name yet: the class passives of supporter, mage and knight, because the rules do not say what they do. The texts are written once the fight lead has built the rules. What the rules call a shield is a "barrier" in the texts, the word the game explains already.
+No name yet: the class passives of supporter, ranger and knight, because the rules do not say what they do. The texts are written once the fight lead has built the rules. What the rules call a shield is a "barrier" in the texts, the word the game explains already.
+
+## Attack and defense stacks (1.26)
+
+Everything is in `Design/STACKS_WORDS.md`, the rule for texts in `Design/WORDS.md`. "+30 defense stacks", "-15 attack stacks"; Weaken and Defense break go. The texts are in the game files, joined with the signs on `claude/interface-126` (`e1668172`); `claude/words-126` goes on from there. Lielle's (`Design/LIELLE_TEXTS.md`) follow when she can be played. Never into 1.24 or 1.25. Not seen in Unity yet.

@@ -117,5 +117,5 @@ public class Swipe : MonoBehaviour, IPointerDownHandler, IDragHandler
 {
     public Action<int> act; Vector2 from; bool done; const float Far = .055f;          // of the width of the glass
     public void OnPointerDown(PointerEventData e) { from = e.position; done = false; }
-    public void OnDrag(PointerEventData e) { float x = e.position.x - from.x; if (done || Mathf.Abs(x) < Screen.width * Far || Mathf.Abs(x) < Mathf.Abs(e.position.y - from.y) * 1.5f) return; done = true; act?.Invoke(x < 0 ? 1 : -1); }
+    public void OnDrag(PointerEventData e) { float x = e.position.x - from.x; if (done || Mathf.Abs(x) < Screen.width * Far || Mathf.Abs(x) < Mathf.Abs(e.position.y - from.y) * 1.5f) return; done = true; e.eligibleForClick = false; act?.Invoke(x < 0 ? 1 : -1); }
 }
