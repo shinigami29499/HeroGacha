@@ -42,7 +42,7 @@ The owner on 28 December 2026: "tell them to do their job. instead of asking me.
 
 ### Contractor
 
-A separate task with a result of its own that arrives while the main session is busy, and is no lead's product work, goes to a contractor: a child session the owner can see and open, named `Orca · HG contractor · <task>`. A small one, or a correction of the current task, the main session does itself and goes back. The brief is complete (task, files, what done looks like, what not to touch). A contractor that writes has its own worktree and branch; a task that needs uncommitted work or the same files waits. The main session checks its result before calling it done.
+A separate task with a result of its own that arrives while the main session is busy, and is no lead's product work, goes to a contractor: a child session the owner can see and open, named as in "Session names". A small one, or a correction of the current task, the main session does itself and goes back. The brief is complete (task, files, what done looks like, what not to touch). A contractor that writes has its own worktree and branch; a task that needs uncommitted work or the same files waits. The main session checks its result before calling it done.
 
 ## Teams
 
@@ -118,6 +118,10 @@ These limits come before every other rule about sessions.
 6. **Say it** in one line before starting: which session, for what.
 7. **Close what is finished** ("Closing a worker") at once after its work is joined, and look through the list again when picking up and before starting another.
 
+### Session names
+
+The owner on 28 December 2026: "add rule to add sufix to the session base on what using. example claude orca". Every session name ends with the tool it runs in, so that nobody mistakes one for another: `Hero Gacha · Coordinator · Claude`, `Hero Gacha · Fight lead · Claude`, `Hero Gacha · Fight lead · Orca`, `Hero Gacha · Contractor · <task> · Claude`. Another tool ends with its own name (`Codex`, `Copilot`). Name or rename the session right after its start.
+
 ### Account and usage
 
 Work at the same time spends the plan limit faster. Read plan and usage before starting a lead or a group of workers.
@@ -151,7 +155,7 @@ The owner on 28 December 2026: "also next time I dont want orca to create sessio
 
 - A lead does **not** work in the main folder. It makes a plain `git worktree` of its own for its files (under `.claude/worktrees/`, which Orca keeps hidden) and works there by path. The main folder stays the release lead's and the Unity window's.
 - A helper run of Claude Code (`claude -p`, for example with Chrome) takes `--no-session-persistence`, so that it leaves no chat behind. With Chrome also `--disallowedTools "mcp__claude-in-chrome__javascript_tool"`.
-- Names: `Orca · HG <team> lead`. Every Orca session name starts with `Orca · ` (owner, 28 December 2026: "rename add prefix orca so i dont get misstaken with offline claude session"): the chat is renamed right after the start with `chat rename --session orca_session_id:<id> --name 'Orca · ...'`. Branches: `claude/<team>-lead`, and `claude/<task>` for a worker. Put a longer brief into a file and name its path.
+- Names: as in "Session names", ending in ` · Orca`; the chat is renamed right after the start with `chat rename --session orca_session_id:<id> --name '... · Orca'`. Branches: `claude/<team>-lead`, and `claude/<task>` for a worker. Put a longer brief into a file and name its path.
 - Reports and questions go by Orca mail, never typed into another session: `orchestration send --to orca_session_id:<id> --type merge_ready|question|status --subject '...' --body-file <file>`. A `status` wakes nobody: READY is `merge_ready`, BLOCKED and everything that needs an answer is `question`, work passed on is `handoff`.
 - Keep the card true: `worktree set --worktree active --comment '<status>'`.
 - Close: after the checks of "Closing a worker", `git worktree remove` for a folder you made: everything joined, nothing unsaved, never with `--force`.
