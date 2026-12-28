@@ -88,7 +88,7 @@ public partial class Hud
     void ChapterPage()
     {
         Forget("chapter", ref chapterPage); if (chosen < 0 || chosen >= Chapters.Count || !StoryRun.Open(chosen)) return; var c = Chapters[chosen];
-        var all = Hall("Chapter", out chapterPage); Front(all, "chapter", chosen); TopBack(all, "chapterback", Said("fight.first", chosen + 1), () => Open("chapters"));
+        var all = Hall("Chapter", out chapterPage); Front(all, "chapter", chosen); if (Art(c) is { } art) { OnTap(Flat(At(all, 40, 180, 630, 700), Clear), () => ShowCard(c.hero, art)); CardWay(all, 63, 911, "chaptercard", c.hero, art); } TopBack(all, "chapterback", Said("fight.first", chosen + 1), () => Open("chapters"));
         // The text on a white panel, its name on the dark bar.
         const float from = 690, wide = 1190, high = 842, bar = 76, left = 56, column = wide - 2 * left, top = bar + 34, room = high - top - 34;
         var r = At(all, from, 40, wide, high); Slide(r, 50); Flat(At(r, -10, -10, wide + 20, high + 20), A(Color.white, .5f)).Cut(14); Flat(At(r, 0, 0, wide, high), A(Color.white, .96f)).Cut(8); Flat(At(r, 0, 0, wide, bar), Ink).Cut(8);

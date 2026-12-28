@@ -146,7 +146,7 @@ public partial class Hud
         var ground = Draw(Whole(all, "Ground"), page, new Rect(0, 0, 1, 1), Color.white); ground.raycastTarget = true; grounds.Add(ground);
 
         bool cut = k.art != null; Staged(all, "hero", k, left); Flat(At(all, left + 60, 1060, right - left - 120, 2), A(Lead, .35f)); Flat(At(all, left + 60, 1054, 60, 14), A(Lead, .5f));
-        var push = Flat(At(all, left, 130, 1130, 680), Clear); push.raycastTarget = true; push.gameObject.AddComponent<Swipe>().act = Next;
+        var push = Flat(At(all, left, 130, 1130, 680), Clear); push.raycastTarget = true; push.gameObject.AddComponent<Swipe>().act = Next; if (cut) { OnTap(push, () => ShowCard(k.hero, k.art)); push.GetComponent<Tap>().late = true; CardWay(all, left + 63, 883, "herocard", k.hero, k.art); }          // a tap opens the whole card, a push the next hero
 
         // The way back, the help and the places of the team.
         TopBack(all, "back", "Heroes", () => Open("heroes")); bookBack = places["back"]; var bar = At(all, wide - edge - 1850, 0, 1920, 1080); Where_(bar); if (HelpWay) HelpButton(bar);
