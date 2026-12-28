@@ -292,9 +292,12 @@ public partial class Fighter : MonoBehaviour
         // The chibi head is large enough to be read: it stays level and never looks up at the sky.
         if (small) nod_ = Gaze(nod_);
         if (Eyes is { } eyes) nod_.y = eyes;
-        // Lin running holds her face 12 degrees down and still, chin in like a boxer's guard (owner, 27 December 2026): no dip with the steps, nothing of the recorded head.
+        // Lin running holds her face down and still, chin in like a boxer's guard (owner, 27 and 28 December 2026): no dip with the steps, nothing of the recorded head.
         float down = this is Hero { Class: Job.Warrior } ? ran : 0;
-        nod_.x = Mathf.Lerp(nod_.x, 12, down); nod_.z = Mathf.Lerp(nod_.z, 0, down);
+        nod_.x = Mathf.Lerp(nod_.x, Tucked, down); nod_.z = Mathf.Lerp(nod_.z, 0, down);
+        // Chin tucked, also through the blows of her usual attacks; it comes and goes within a few pictures, so the head never snaps when one begins.
+        tuck = Mathf.MoveTowards(tuck, Boxes && (move == null || strike.basic) && stun <= 0 && Alive ? 1 : 0, Time.deltaTime * 8);
+        nod_.x = Mathf.Lerp(nod_.x, Mathf.Max(nod_.x, Tucked), tuck);
         var aim = Quaternion.LookRotation(Quaternion.AngleAxis(Mathf.Lerp(nod_.y * Side, glance * .80f, ran), Vector3.up) * transform.forward) * Quaternion.Euler(nod_.x, 0, nod_.z * Side) * Quaternion.Inverse(look);
         aim = Quaternion.Slerp(head.rotation, Quaternion.RotateTowards(head.rotation, aim, 80), Mathf.Lerp(facing * .92f, 1, down));          // a little of the recorded head stays
         if (neck) neck.rotation = Quaternion.Slerp(Quaternion.identity, aim * Quaternion.Inverse(head.rotation), .4f) * neck.rotation;
@@ -312,6 +315,11 @@ public partial class Fighter : MonoBehaviour
 
     /// <summary>How she guards herself.</summary>
     protected virtual Pose Shelter => Poses.Cover;
+
+    /// <summary>Lin holds herself like a boxer; everybody else as before.</summary>
+    bool Boxes => this is Hero { Class: Job.Warrior };
+    const float Tucked = 20; float tuck;          // degrees her face is down
+    protected Pose Stance => Boxes ? Poses.Boxer : Poses.Guard;
     /// <summary>How fast the body gets into that pose: 24 takes about .12 s, 12 about .25 s.</summary>
     protected virtual float ShelterSpeed => 24;
 
@@ -333,20 +341,20 @@ public partial class Fighter : MonoBehaviour
         var duck = blow == null && Alive && stun <= 0 ? Evading : null;
         if (blow != null) pose = Throw(blow, out _);
         else if (duck != null) pose = duck;
-        else if (Runs) pose = runner.Step(pose, Softly, glance, dt);
+        else if (Runs) pose = runner.Step(pose, Softly, glance, dt, Boxes ? Poses.Boxed : null);
         else if (Alive && flying) { goal = Poses.Flung; speed = 16; }
         else if (Alive && stun > 0)
         {
             var first = current == "body" ? Poses.Fold : Poses.Reel;
             goal = tossed > 0 ? Poses.Flung : Dizzy && hurting > .22f ? Sway() : hurting < .13f ? first : Poses.Totter; speed = tossed > 0 ? 18 : hurting < .13f ? 60 : 9;
         }
-        else if (Alive && current == "idle") goal = Pose.Mix(Poses.Guard, Poses.Sink, .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2));
+        else if (Alive && current == "idle") goal = Boxes ? Pose.Mix(Stance, Pose.Mix(Stance, Poses.Sink, .25f), .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2)) : Pose.Mix(Poses.Guard, Poses.Sink, .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2));
         else if (current == "block") { goal = Shelter; speed = ShelterSpeed; if (goal == Poses.Dome) goal = Circle(goal); }
         else if (current == "win") { goal = Pose.Mix(Poses.Cheer, Poses.Guard, .05f + .05f * Mathf.Sin(beat * 2.4f)); speed = 9; }
         if (goal != null) pose = Pose.Mix(pose, goal, 1 - Mathf.Exp(-speed * dt));
         bool own = blow != null || goal != null || duck != null || Runs;
         posed = freeze > 0 && own && posed > 0 && blow == null ? 1 : Mathf.MoveTowards(posed, own ? 1 : 0, dt * (own ? blow != null || duck != null ? 26 : 15 : 8));
-        if (posed <= 0) { pose = Poses.Guard; hips.position += Vector3.up * lift + Shift; return; }
+        if (posed <= 0) { pose = Stance; hips.position += Vector3.up * lift + Shift; return; }
         hips.position += Shift;
         poser.Apply(blow == null && current == "idle" ? Stepping(pose) : pose, Mathf.SmoothStep(0, 1, posed), lift);
         if (blow == null) return;
@@ -373,7 +381,7 @@ public partial class Fighter : MonoBehaviour
                 thrown = Mathf.InverseLerp(.93f, 1, u); return Pose.Mix(Pose.Mix(arch, Plunge, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Fall - .07f, .90f, u))), b.hit, thrown);
             }
             if (u < back) return Pose.Mix(start, b.coil, 1 - Mathf.Pow(1 - u / back, 3));
-            var tight = Pose.Mix(Poses.Guard, b.coil, 1 + .10f * Mathf.InverseLerp(back, go, u)); if (u < go) return tight;
+            var tight = Pose.Mix(Stance, b.coil, 1 + .10f * Mathf.InverseLerp(back, go, u)); if (u < go) return tight;
             float t = Mathf.Pow(Mathf.InverseLerp(go, 1, u), 1.35f); thrown = t * t;
             if (b.way == null) return Pose.Mix(tight, b.hit, t);
             return t < .5f ? Pose.Mix(tight, b.way, t * 2) : Pose.Mix(b.way, b.hit, t * 2 - 1);
@@ -382,7 +390,7 @@ public partial class Fighter : MonoBehaviour
         var out_ = Pose.Mix(b.way ?? b.coil, b.hit, over);
         float let = held < strike.hold ? 0 : Mathf.SmoothStep(0, 1, rest * 1.15f); thrown = 1 - Mathf.Clamp01(let * 3);
         // A kick comes back over its chamber, not straight down.
-        return b.way != null && b.part is Blow.Part.LeadFoot or Blow.Part.RearFoot ? let < .45f ? Pose.Mix(out_, b.way, let / .45f) : Pose.Mix(b.way, Poses.Guard, (let - .45f) / .55f) : Pose.Mix(out_, Poses.Guard, let);
+        return b.way != null && b.part is Blow.Part.LeadFoot or Blow.Part.RearFoot ? let < .45f ? Pose.Mix(out_, b.way, let / .45f) : Pose.Mix(b.way, Stance, (let - .45f) / .55f) : Pose.Mix(out_, Stance, let);
     }
 
     Footwork footwork;
