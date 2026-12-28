@@ -203,7 +203,7 @@ When one falls, the name on the health bar becomes Eva or Mor.
 | Mor alone, ranger | Numbered Days | Last Snow | |
 | Eva alone, knight | Come and Try | Sheltering Night | |
 
-No name yet: the class passives of supporter, ranger and knight, because the rules do not say what they do. The texts are written once the fight lead has built the rules. What the rules call a shield is a "barrier" in the texts, the word the game explains already.
+**The eight texts are in `Kit.cs`** (`claude/words-127`, on `claude/evamor` `fcd0fc7a`), their numbers in `Glossary.Fact`, and the word check reads them; not seen in Unity. Still without words: the class passives of supporter, ranger and knight (the rules give them none), and `role.Evamor` and her spoken line for the hero page, needed once a player can choose her. What the rules call a shield is a "barrier" in the texts, the word the game explains already.
 
 ## Attack and defense stacks (1.26)
 
