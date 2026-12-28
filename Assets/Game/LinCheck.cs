@@ -176,9 +176,9 @@ public static class LinCheck
             string took = "somebody struck in between, not judged";
             for (int tries = 0; tries < 8 && took.EndsWith("judged") && foe.Alive; tries++)
             {
-                foe.Ignite(lin, 0, 0); foe.Leave(1); foe.Sear(lin, 0, 2); power = lin.Flame * 2; float lost = 0, time = 0, was = foe.Health; void Blow(Fighter of, Fighter by, Fighter.Strike s) { if (of == foe) time = -99; } Fighter.Landed += Blow;
-                for (int i = 0; i < 90 && foe.Alive; i++) { foe.Put(new Vector3(lin.transform.position.x > 0 ? -Fighter.Edge : Fighter.Edge, 0, 0)); yield return null; time += Time.deltaTime; } lost = was - foe.Health; Fighter.Landed -= Blow;
-                if (time > 0 && foe.Alive) took = $"{lost / time:0.0} a second, wanted {power:0.0} {Say(Mathf.Abs(lost / time - power) < power * .1f)}";
+                foe.Ignite(lin, 0, 0); foe.Leave(1); foe.Sear(lin, 0, 2); power = lin.Flame * 2; float lost = 0, time = 0, was = foe.Health, else_ = 0; string whose = ""; void Took(Fighter of, Fighter by, float much, Texts.Kind kind) { if (of != foe) return; if (by == lin && kind == Texts.Kind.Burn) lost += much; else { else_ += much; whose = $"{(by as Ranked)?.Class} {kind}"; } } Fighter.Withered += Took; void Blow(Fighter of, Fighter by, Fighter.Strike s) { if (of == foe) time = -99; } Fighter.Landed += Blow;
+                for (int i = 0; i < 90 && foe.Alive; i++) { foe.Put(new Vector3(lin.transform.position.x > 0 ? -Fighter.Edge : Fighter.Edge, 0, 0)); yield return null; time += Time.deltaTime; } Fighter.Landed -= Blow; Fighter.Withered -= Took; float all = was - foe.Health;
+                if (time > 0 && foe.Alive) took = $"{lost / time:0.0} a second, wanted {power:0.0} {Say(Mathf.Abs(lost / time - power) < power * .1f)}, health lost in all {all:0.0} in {time:0.00} s{(else_ > 0 ? $", {else_:0.0} of it by {whose}" : "")}";
             }
             log.WriteLine("burn, damage of two levels: " + took);
 

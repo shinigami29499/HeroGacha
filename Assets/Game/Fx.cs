@@ -732,6 +732,13 @@ public class Fx : MonoBehaviour
         at += Crater.Shift(at); Roll(one.dust, at + Vector3.up * .06f, way * .8f + Vector3.up * .25f, count, .10f, new Color(.72f, .64f, .66f), 1.1f);
     }
 
+    /// <summary>A low ring of dust that rolls outwards over the floor from under a struck body.</summary>
+    public static void Rolled(Vector3 at)
+    {
+        if (!one) return; at += Crater.Shift(at); float from = Random.Range(0, 6.28f);
+        for (int i = 0; i < 9; i++) { float w = from + i * .698f; var way = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)); Roll(one.dust, at + way * .20f + Vector3.up * .05f, way * 1.9f, 1, .13f, new Color(.72f, .64f, .66f), .15f); }
+    }
+
     class Guard { public Hero who; public bool still, burst, over; public float struck, left, used, worn, fit, there, run; public Vector3 met, at; }          // run: how far the bands of Storm have run
     readonly System.Collections.Generic.List<Guard> guards = new(); Material far_, near_, loose_;
 
@@ -794,14 +801,14 @@ public class Fx : MonoBehaviour
             }
     }
 
-    /// <summary>What flies between the bursting plates: tongues of fire, straight away from the middle, and flakes.</summary>
+    /// <summary>What flies between the bursting plates: round flames (of the plates: tongues), straight away from the middle, and flakes.</summary>
     static void BurstPlates(Vector3 mid, float own, float fit)
     {
         if (one) one.StartCoroutine(one.Scattering(mid + Vector3.up * (BallHigh * fit), BallWide * fit, own));
         Flakes(mid + Vector3.up * (.6f * fit), Vector3.up * .8f, Color.red, 24, 1.3f * fit); Pyre.Burst(mid + Vector3.up * (.7f * fit), 8, .40f * fit); for (int i = 0; i < 6; i++) { float w = i * 1.05f + own; var way = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)); Puffs(mid + (Vector3.up * .2f + way) * fit, 1, .16f * fit); }
     }
 
-    IEnumerator Scattering(Vector3 mid, float round, float own) { const float life = .40f; for (float t = 0; t < life; t += Time.deltaTime) { Thrust.Scatter(mid, round, t / life, own); yield return null; } }
+    IEnumerator Scattering(Vector3 mid, float round, float own) { const float life = .40f; for (float t = 0; t < life; t += Time.deltaTime) { if (Storm.On) Domefire.Scraps(mid, round, t / life, own); else Thrust.Scatter(mid, round, t / life, own); yield return null; } }
 
     /// <summary>The breaking barrier: rings of fire run out over the ground from its foot to the reach of the rule and die there.</summary>
     IEnumerator Blast_(Vector3 at, float reach, float fit)          // fit: size of her dome, the whole effect is made smaller with it

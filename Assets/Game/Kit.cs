@@ -7,7 +7,7 @@ public enum Job { Warrior, Knight, Assassin, Mage, Ranger, Healer, Supporter }
 public enum Band { Close, Med, Long }
 
 /// <summary>The base stats (owner, 28 December 2026, Design/STATS.md): one row for each class, and every hero of a class reads its row. No hero has numbers of its own here; skills keep theirs.
-/// health. defense: a number n stops n / (n + 100) of a hit, not of burn or poison. attack: damage a second of the plain attack, as a part of the middle one. dodge and block: chance for each hit. pierce: part of the other one's defense number that does not count. healing: what its heals are multiplied with.</summary>
+/// health. defense: a number n stops n / (n + 100) of a hit, not of burn or bleed. attack: damage a second of the plain attack, as a part of the middle one. dodge and block: chance for each hit. pierce: part of the other one's defense number that does not count. healing: what its heals are multiplied with.</summary>
 public readonly struct Stats
 {
     public const float LowHealth = 90, MedHealth = 120, HighHealth = 190;
