@@ -137,6 +137,7 @@ public partial class Hero : Ranked
     {
         if (job == Job.Warrior) { Stacks = Mathf.Min(Most, Stacks + 1); fresh = Fresh; }
         if (job == Job.Warrior && loss * Kit.EmberLeech * Ember is > 0 and var drunk) { bool hurt = Health < maxHealth - .5f; Heal(drunk); if (hurt) Kindle.Back(this, other.Drawn + Vector3.up * .7f, drunk); }          // Last Ember: life steal
+        if (Assassin && !other.Alive) { Wait = Mathf.Max(0, Wait - PreyRest); Heal(maxHealth * PreyMend); }
         if (job == Job.Knight) Heal(KnightHeal); if (!casting) Power = Mathf.Min(1, Power + PerBlow);
     }
 
