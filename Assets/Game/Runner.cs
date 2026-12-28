@@ -32,8 +32,8 @@ public class Runner
     const float Shoulders = .75f, Sway = .2f, Raised = .2f, Low = .915f, Outward = .2f, Longest = .84f, Earlier = .07f;          // of the recording: how far the shoulders swing, how far the hips tilt; how much of the lean that is taken away the arms follow. Height of the hips at full speed, and longest way of a standing foot, leg lengths, and the share of it by which it stands further ahead than recorded, so that the leg reaches its last spot
     static readonly float[] Place = { 0, 0, -.22f, .28f, 0, 0 };
 
-    /// <summary>The pose of this picture. now: what was shown before; calm: 0 a fighter's run, 1 a walk; glance: degrees the chest may turn to us.</summary>
-    public Pose Step(Pose now, float calm, float glance, float dt)
+    /// <summary>The pose of this picture. now: what was shown before; calm: 0 a fighter's run, 1 a walk; glance: degrees the chest may turn to us. carry: how she holds her upper body while running, put on the run before it grows out of the stance, so it is never put on twice.</summary>
+    public Pose Step(Pose now, float calm, float glance, float dt, System.Func<Pose, Pose> carry = null)
     {
         var at = root.position; at.y = 0; bool fresh = Time.frameCount - frame > 1, east = poser.East; int lead = east ? 0 : 1; float leg = poser.Leg;
         if (fresh)
@@ -103,7 +103,7 @@ public class Runner
             Vector3 Up(Vector3 v) => new(v.x * cos - v.y * sin, v.y * cos + v.x * sin, v.z * sign); void Take(in Gait.Side s, out Vector3 hand, out Vector3 elbow) { hand = Vector3.Lerp(new Vector3(.12f, -.62f, 0), Up(s.hand), much); elbow = Up(s.elbow); }          // the elbows a little outwards, so that they swing around the body and never flip over when she starts or stops
 
             Take(east ? m.left : m.right, out p.lead, out p.leadElbow); Take(east ? m.right : m.left, out p.rear, out p.rearElbow); p.leadElbow.z -= Outward; p.rearElbow.z += Outward;
-            return since < Begins ? Pose.Mix(from, p, Mathf.SmoothStep(0, 1, since / Begins)) : p;
+            return Out(p);
         }
 
         // Elbows at right angles and close to the body, the hand comes up to the chest in front and to the hip behind.
@@ -113,6 +113,8 @@ public class Runner
             float a = (-17 + wide * s) * Mathf.Deg2Rad, b = a + (bend + 4 * s) * Mathf.Deg2Rad; var upper = new Vector3(Mathf.Sin(a), -Mathf.Cos(a), 0); hand = (upper + new Vector3(Mathf.Sin(b), -Mathf.Cos(b), 0)) * .5f; hand.z = inward * (-.06f + .10f * Mathf.Max(0, s)); elbow = upper; elbow.z = -inward * .34f;
         }
         Arm(-later, 1, out p.lead, out p.leadElbow); Arm(later, -1, out p.rear, out p.rearElbow);
-        return since < Begins ? Pose.Mix(from, p, Mathf.SmoothStep(0, 1, since / Begins)) : p;
+        return Out(p);
+
+        Pose Out(Pose run) { if (carry != null) run = carry(run); return since < Begins ? Pose.Mix(from, run, Mathf.SmoothStep(0, 1, since / Begins)) : run; }
     }
 }

@@ -1,11 +1,11 @@
 using UnityEngine;
 
-/// <summary>What the warrior does out of her defence. Her passive lets her evade or block by chance. A block by chance is answered with a punch that sends a crescent of fire over everybody in front of her; an evade with one blow at the weak point. Her Fire Dome is a barrier with a strength of its own: whatever it catches is taken from that. When its time is over it only closes and she fights on (owner, 27 December 2026). When it breaks, fire bursts out of it over everybody around her. What the dome stops is its own affair and never calls the passive counter; that one rests a second after a block and a second after an evade, each for itself. The rest begins when the counter reaches somebody, who is hit, evades or blocks it; one that strikes at nobody costs no rest.</summary>
+/// <summary>What the warrior does out of her defence. Her class and her passive let her evade or block by chance (other classes may block by their class alone, and only block). A block of hers by chance is answered with a punch that sends a crescent of fire over everybody in front of her; an evade with one blow at the weak point. Her Fire Dome is a barrier with a strength of its own: whatever it catches is taken from that. When its time is over it only closes and she fights on (owner, 27 December 2026). When it breaks, fire bursts out of it over everybody around her. What the dome stops is its own affair and never calls the passive counter; that one rests a second after a block and a second after an evade, each for itself. The rest begins when the counter reaches somebody, who is hit, evades or blocks it; one that strikes at nobody costs no rest.</summary>
 public partial class Hero
 {
     public const int BurnStep = 5, HitBurn = 1, BurnEvery = 2, FistBurn = 1, PointBurn = 2, SlamLevel = 1, BallStacks = 2, RainStacks = 3;          // stacks that make a level; stacks of a usual hit, and every so many hits; of the counter punch; of the blow at the weak point; levels of Dragon Flame; stacks of the mage's fireball and of a ball of her rain
     public const float BurnLasts = 6;                 // seconds a burn lasts without anything new
-    public const float BlockChance = .15f, FistWide = 3, FistHalf = 55, CounterRest = 1, DomeStrength = 36, DomeBlast = 30, DomeBlastWide = Fx.BlastWide;          // chance to block; the punch: metres, half of its opening angle in degrees; seconds until a block, or an evade, is answered again; then the barrier of her dome: damage it catches before it breaks; damage of the blast when it breaks, and how far it reaches in metres
+    public const float FistWide = 3, FistHalf = 55, CounterRest = 1, DomeStrength = 36, DomeBlast = 30, DomeBlastWide = Fx.BlastWide;          // the punch: metres, half of its opening angle in degrees; seconds until a block, or an evade, is answered again; then the barrier of her dome: damage it catches before it breaks; damage of the blast when it breaks, and how far it reaches in metres
     public const float PointFar = 2.4f;          // metres: an attacker who is farther away after an evade gets no counter
     public const int DomeBurn = 2;          // stacks of burn of the blast
     const float Braced = .15f;          // seconds the guard is seen before she strikes back
@@ -36,7 +36,7 @@ public partial class Hero
     /// <summary>The dome stops something: what it would have taken from her health is taken from the barrier. The blow that breaks it is swallowed whole.</summary>
     public void Absorb(float damage)
     {
-        if (!Guarding || BarrierFull <= 0) return; Barrier = Mathf.Max(0, Barrier - damage * Soak); if (Barrier > 0) return; BarrierBroke = Time.time; Falls();
+        if (!Guarding || BarrierFull <= 0) return; Barrier = Mathf.Max(0, Barrier - damage * Open); if (Barrier > 0) return; BarrierBroke = Time.time; Falls();
     }
     /// <summary>The dome is over. If its time ran out, that is all. If it broke, the blast comes with her next picture; until then nothing may hit her.</summary>
     void Falls() { guard = -1; if (job != Job.Warrior) return; bool broke = Barrier <= 0; if (broke) due = Safe = true; DomeEnded?.Invoke(this, BarrierSpent, broke); }
@@ -50,7 +50,7 @@ public partial class Hero
     void Brace(Fighter by, Vector3 point, bool shot = false)
     {
         Recover(); chain = 0; roll = 0; evade = -1; ward = 0; Safe = true; Face(by.transform.position - transform.position); var away = -Aim; current = null; Play("block", .03f, Mathf.Max(.0001f, set.Find("block") is { } m ? m.impact - .05f : 0));
-        Shove(away * 2, .05f); Fx.Block(point, away, false, this); Fx.Dust(transform.position, away, 4); Shake(.1f); prey = by; open = 1.4f; within = shot ? FistWide : 99; Blocks++; Wards++; Texts.Say(this, Texts.Block, Texts.Event);
+        Shove(away * 2, .05f); Fx.Block(point, away, false, this); Fx.Dust(transform.position, away, 4); Shake(.1f); prey = by; open = job == Job.Warrior ? 1.4f : 0; within = shot ? FistWide : 99; Blocks++; Wards++; Texts.Say(this, Texts.Block, Texts.Event);          // only the warrior's block has a counter
     }
     /// <summary>For the checks: she blocks a blow of this one by chance; she raises the dome against it.</summary>
     public void Fend(Fighter by, bool rested = true, bool shot = false) { if (rested) blockAt = -9; Brace(by, Drawn + Vector3.up * .8f, shot); } public void Rear(Fighter by) => Raise(by);
