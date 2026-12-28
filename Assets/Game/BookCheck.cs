@@ -90,7 +90,7 @@ public static class BookCheck
     {
         IEnumerator Calm() { yield return null; for (int i = 0; i < 200 && Hud.Fading; i++) yield return null; for (int i = 0; i < 40; i++) yield return null; }
         yield return Calm(); string s = ""; yield return Watch(log, "menu to the help book", mean, 0, () => s = touch("help")); yield return Calm(); var h = Hud.Helped;
-        log.WriteLine($"help, {s}: page {Hud.Page}, {h.chapters} chapters {Say(Hud.Page == "help" && h.chapters == 4)}"); if (Hud.Page != "help") yield break;
+        log.WriteLine($"help, {s}: page {Hud.Page}, {h.chapters} chapters {Say(Hud.Page == "help" && h.chapters == 5)}"); if (Hud.Page != "help") yield break;
         for (int i = 0; i < h.chapters; i++)
         {
             s = touch("chapter" + i); yield return Calm(); var c = Hud.Helped; log.WriteLine($"help, {s}: {c.title}, {c.cards} cards {Say(c.at == i && c.cards > 0)}"); yield return shot("help-" + i);

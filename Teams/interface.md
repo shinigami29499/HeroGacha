@@ -6,7 +6,7 @@ Held by: Claude `orca_session_id:a1780360-6a37-43d8-a487-ee2827d5f74c`, interfac
 
 | Task | Holder | Branch, log | State |
 | --- | --- | --- | --- |
-| Help book chapter "Status and hits" | worker "HG interface · help status" (Sonnet 5.6, medium) | `claude/help-status`, `Teams/work/help-status.md`, brief `D:\AnimeArt\HeroGacha\work\briefs\help-status.md` | started 28 December; waits for its `merge_ready` |
+| Help book chapter "Status and hits" | lead | joined (`11d31b5`), check expects five chapters, `cb9d49e` of the fight branch cherry-picked so the help page is pictured | waits for a Unity turn (`touch "buttons and menus"`), then READY |
 | New playground list | worker "Orca · HG interface · playground list" (Sonnet 5.6, medium) | `claude/playground-list`, `Teams/work/playground-list.md`, brief `D:\AnimeArt\HeroGacha\work\briefs\playground-list.md` | approved 28 December (main session, for the owner; Gentle Flame stays, Push/Launch/Slam/Throw = knocked back and down); started; new moves come from the fight lead (`PlayMoves.cs` on `claude/play-moves`: Walk, Run, Dash, Idle, Victory, GetUp, Down, maybe OnlyBlock, OnlyEvade, BlockShot; if after our READY, the lead wires them) |
 
 Sessions of the earlier lead are retired. Their logs `ui-pages.md` and `ui-words.md` are finished work, joined and in 1.3.
