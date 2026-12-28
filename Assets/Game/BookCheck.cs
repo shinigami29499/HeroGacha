@@ -83,6 +83,8 @@ public static class BookCheck
         int n = 0; foreach (string id in new[] { "down", "stun" }) { yield return Ready(); var w = pane.words.Find(x => Glossary.Head(x.id) == id); if (w.id == null) { log.WriteLine($"picture of {id}: no such word WRONG"); continue; } Down(w.at.center); yield return Opened(); yield return Wait(.15f); yield return shot("explain" + ++n); Up(); yield return Wait(.2f); }
         log.WriteLine($"page, {touch("back")}"); yield return null; yield return null; log.WriteLine($"gallery, {touch("back")}, {Hud.Page} {Say(Hud.Page == "pause")}"); yield return null;
         yield return Manual(log, mean, touch, shot); yield return Yard(log, touch, shot);
+        // Every page has been open by now, so every button is known.
+        var gaps = Hud.HelpGaps(); log.WriteLine($"help, without an entry: {(gaps.Count == 0 ? "nothing" : string.Join(" ", gaps))} {Say(gaps.Count == 0)}");
     }
 
     /// <summary>The help book: from the menu, the first page, every category and every entry with its picture and no text cut off, the longest entry pushed to its end without a card coming over the title, and back to the menu. Begins and ends in the pause menu.</summary>
@@ -98,7 +100,7 @@ public static class BookCheck
         }
         string Cut() { var cut = Hud.HelpCut(); return cut.Count == 0 ? "nothing cut ok" : "cut " + string.Join(" / ", cut) + " WRONG"; }
         yield return Calm(); string s = ""; yield return Watch(log, "menu to the help book", mean, 0, () => s = touch("help")); yield return Calm(); var h = Hud.Helped;
-        log.WriteLine($"help, {s}: page {Hud.Page}, {h.chapters} categories {Say(Hud.Page == "help" && h.chapters == 9 && Hud.HelpShown.view == 0)}, {Cut()}"); if (Hud.Page != "help") yield break;
+        log.WriteLine($"help, {s}: page {Hud.Page}, {h.chapters} categories {Say(Hud.Page == "help" && h.chapters == 13 && Hud.HelpShown.view == 0)}, {Cut()}"); if (Hud.Page != "help") yield break;
         yield return shot("help-start");
         for (int i = 0; i < h.chapters; i++)
         {
