@@ -22,7 +22,8 @@ Shader "Game/Wisp"
             V vert(A i)
             {
                 V o; float3 w = TransformObjectToWorld(i.p.xyz); o.p = TransformWorldToHClip(w); o.uv = i.uv; o.c = i.c;
-                float4 behind = TransformWorldToHClip(w - UNITY_MATRIX_V[2].xyz * i.deep.x); o.p.z = behind.z / behind.w * o.p.w;
+                float3 on = -UNITY_MATRIX_V[2].xyz; float far = i.deep.x; if (far > 0 && on.y < -.05) far = min(far, max(0, w.y - .03) / -on.y);          // never under the floor, which would cut it off flat
+                float4 behind = TransformWorldToHClip(w + on * far); o.p.z = behind.z / behind.w * o.p.w;
                 return o;
             }
             half4 frag(V i) : SV_Target
@@ -32,7 +33,7 @@ Shader "Game/Wisp"
                 if (i.c.r > .5) { half g = c.a * i.c.a * (_Impact > .5 ? 0 : 1); return half4(c.rgb * g * 1.25, g * .42); }
                 // Eaten away in holes at its end, not only faded: it stays a drawn shape to the last.
                 half left = Noise(i.uv * 46 + i.c.b * 17) - i.c.g * 1.15 + .12;
-                half a = c.a * i.c.a * saturate(left * 8) * (_Impact > .5 ? 0 : 1);
+                half a = c.a * i.c.a * saturate(left * 8) * (_Impact > .5 ? 0 : .72); c.rgb = lerp(c.rgb, half3(.42, .35, .31), .45);          // thin and light: a dark, hard puff looks like a pebble at this size
                 return half4(c.rgb * a, a);
             }
             ENDHLSL

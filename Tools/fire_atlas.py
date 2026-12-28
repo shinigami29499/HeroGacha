@@ -83,15 +83,11 @@ def fist_shapes(c, R, step):
         (P(1.55, 1.15), P(1.75, 1.0, .5), P(2.15, 1.05, 1)),
         (P(1.75, .65, .5), P(1.72, .2), P(1.60, -.25)),
         (P(1.45, -1.05), P(.8, -1.50), P(0, -1.5))])
-    licks = []
-    for x, y, h, lean in ((1.05, -.50, 1.05, .25), (.55, -.85, .75, .30), (.95, .05, .60, .55)):      # small licks over the knuckles
-        b = P(x, y)
-        tip = P(x + lean + w[0], y + h + w[1])
-        lick = shape(b + (-.24 * R, .06 * R), [
-            (b + (-.34 * R, -.30 * R), tip + (-.05 * R, .40 * R), tip),
-            (tip + (.16 * R, .36 * R), b + (.36 * R, -.22 * R), b + (.24 * R, .10 * R)),
-            (b + (.14 * R, .28 * R), b + (-.18 * R, .28 * R), b + (-.24 * R, .06 * R))])
-        licks.append((lick, b))
+    licks = []          # two tongues that curl up round the lower edge of the fist (drops over the knuckles read as water)
+    def Q(x, y): return np.array((c[0] + x * R, c[1] - y * R))
+    for root, tip, wide, bend in (((-.80, -1.02), (-1.55 + w[0], .95 + w[1]), .46, .20), ((.82, -1.08), (1.66 + w[0], .62 + w[1]), .42, -.22)):
+        b = Q(*root)
+        licks.append((tongue(b, Q(*tip), wide * R, bend), b))
     return body, P(0, -.55), licks
 
 
@@ -193,7 +189,7 @@ for i in range(3):
     put(sprite(body, anchor, 40 * .065), i, 0)
     front = Image.new('RGBA', (CELL, CELL), INK + (0,))
     for lick, b in licks:
-        front.alpha_composite(sprite(lick, b, 40 * .05, ((.72, CORE), (.40, HOT))))
+        front.alpha_composite(sprite(lick, b, 40 * .06, ((.76, MID), (.56, CORE), (.30, HOT))))
     put(front, i, 1)
 put(sprite(ember(np.array((128., 128.)), 46), np.array((128., 128.)), 6, ((.74, CORE), (.40, HOT))), 3, 0)
 put(sprite(tongue((128, 204), (148, 8), 52, .12), np.array((128., 204.)), 3.5), 3, 1)          # tall tongue

@@ -197,7 +197,7 @@ Shader "Game/Toon"
                 {
                     float d = Alight(i.w), soft = clamp(fwidth(d), .01, .08);
                     // Flat steps like the drawn flames: white-hot on the knuckles, yellow, orange, a thin red edge; the drawn lines between the fingers stay.
-                    half3 fire = lerp(half3(1.90, 1.70, 1.20), half3(1.55, .95, .08), smoothstep(.34 - soft, .34 + soft, d));
+                    half3 fire = lerp(half3(1.70, 1.42, .78), half3(1.55, .95, .08), smoothstep(.24 - soft, .24 + soft, d));
                     fire = lerp(fire, half3(1.20, .34, .008), smoothstep(.68 - soft, .68 + soft, d));
                     fire = lerp(fire, half3(.80, .075, .004), smoothstep(.94 - soft, .94 + soft, d));
                     fire = lerp(fire, half3(.75, .09, .006), line_ * .8);

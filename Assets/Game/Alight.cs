@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>The burn on a body (owner, 28 December 2026: "this kind of ing fire is out of placed.."; "fire spell should have some form of smoke"). The design lead's drawing (Design/fire/FIRE.md): closed flames with a drawn edge, rooted on the floor, and flat puffs of dark smoke behind them. Looks only.
-/// Level 1 and 2: six curled licks round the feet; 3 and 4: five tall tongues behind the body as well; 5 and 6: taller, and a band of flame winds up one leg. Stacks alone: two small licks. The face stays free: nothing in front goes above .4 of the figure's height.
+/// Level 1 and 2: six curled licks round the feet; 3 and 4: five tall tongues behind the body as well; 5 and 6: taller, and one tongue climbs a leg. Stacks alone: two small licks. The face stays free: nothing in front goes above .4 of the figure's height.
 /// Stamped anew in every picture from the clock of the game alone (Pyre.cs), so a paused picture stands still.</summary>
 [DefaultExecutionOrder(400)]
 public class Alight : MonoBehaviour
@@ -12,9 +12,9 @@ public class Alight : MonoBehaviour
     const float Waits = .3f, Comes = 5, Goes = 6;          // seconds without a call until it goes out; shares a second it comes and goes
 
     // In heights of the figure, x to the right of the screen from the middle of the body. The licks round the feet: where, and how high at level 1.
-    static readonly float[] lickAt = { -.26f, -.18f, -.06f, .06f, .16f, .26f }, lickHigh = { .15f, .10f, .07f, .08f, .11f, .16f };
+    static readonly float[] lickAt = { -.26f, -.18f, -.06f, .06f, .16f, .26f }, lickHigh = { .21f, .14f, .10f, .11f, .15f, .22f };
     // The tongues behind: root, tip, height of the tip over the floor at level 3 and at level 5, half their width, root over the floor.
-    static readonly float[] backAt = { -.17f, .20f, -.08f, .14f, .01f }, tipAt = { -.30f, .29f, -.20f, .23f, -.01f }, tipLow = { .43f, .48f, .48f, .34f, .34f }, tipHigh = { .55f, .61f, .61f, .44f, .44f }, backWide = { .070f, .074f, .052f, .050f, .080f }, backFoot = { .06f, .06f, .10f, .10f, .06f };
+    static readonly float[] backAt = { -.17f, .20f, -.08f, .14f, .01f }, tipAt = { -.36f, .35f, -.24f, .28f, -.01f }, tipLow = { .43f, .48f, .48f, .34f, .34f }, tipHigh = { .55f, .61f, .61f, .44f, .44f }, backWide = { .095f, .100f, .072f, .068f, .108f }, backFoot = { .06f, .06f, .10f, .10f, .06f };
 
     /// <summary>For the checks: bodies that burn now.</summary>
     public static int Live => all.Count;
@@ -77,14 +77,11 @@ public class Alight : MonoBehaviour
             for (int i = 0; i < 6; i++)
             {
                 float high = lickHigh[i] * more * grown * Live(i + 7, .14f);
-                Pyre.Lick(Pyre.Curled, At(lickAt[i], .032f), At(lickAt[i] + (i % 2 == 0 ? -.16f : .16f) * high + Sway(i + 7), .032f + high), (.028f + .012f * (i is 0 or 5 ? 1 : 0)) * H * power, i % 2 == 1, -.30f * size);
+                Pyre.Lick(Pyre.Curled, At(lickAt[i], .032f), At(lickAt[i] + (i % 2 == 0 ? -.16f : .16f) * high + Sway(i + 7), .032f + high), (.043f + .015f * (i is 0 or 5 ? 1 : 0)) * H * power, i % 2 == 1, -.30f * size);
             }
 
-        if (b.level >= 5)          // the band that winds up a leg
-        {
-            float wide = .46f * H * grown, bob = Sway(20) * .6f;
-            Pyre.Stamp(1, 2, At(.03f + bob, .28f + .015f * Mathf.Sin(step * 7 + b.own)), wide, wide, new Vector2(.5f, .5f), 0, false, -.20f * size);
-        }
+        if (b.level >= 5)          // one tongue climbs a leg
+            Pyre.Lick(Pyre.Curled, At(.07f, .09f), At(.13f + Sway(20), .09f + .30f * grown * Live(20, .09f)), .055f * H * power, false, -.20f * size);
 
         // Embers: as many as the level, rising from the hips beside the body.
         for (int i = 0; i < Mathf.Clamp(b.level, 1, 6); i++)

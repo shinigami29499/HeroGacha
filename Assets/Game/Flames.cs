@@ -127,7 +127,7 @@ public class Flames : MonoBehaviour
                 float go = Time.time * (1.1f + .25f * k) + l.own + k * .5f, f = go - Mathf.Floor(go), s = R * 1.3f * (1 - .6f * f);
                 Pyre.Stamp(3, 0, at + right * (R * ((k == 0 ? -1.5f : 1.4f) + .35f * Mathf.Sin(f * 6 + k * 3))) + up * (R * (1.8f + 2.4f * f)), s, s, new Vector2(.5f, .5f), 0, false, -.5f * R);
             }
-            if ((l.smoke -= dt) <= 0) { l.smoke = .34f; Pyre.Smoke(at + up * (3.0f * R), Vector3.up * .45f - transform.forward * .15f, 3.6f * R, .75f, 2 * R); }
+            if ((l.smoke -= dt) <= 0) { l.smoke = .34f; Pyre.Smoke(at + up * (3.4f * R), Vector3.up * .60f - transform.forward * .15f, 4.8f * R, .85f, 2 * R); }
         }
         if (body_ && (first.w > 0 || second.w > 0 || glowing)) { body_.Fists(first, second); glowing = first.w > 0 || second.w > 0; }
     }
@@ -147,7 +147,7 @@ public class Flames : MonoBehaviour
                 float s = Mathf.Lerp(to, from, j / (swirl.Length - 1f)), a = s * 7.6f - time * 3.4f + k * Mathf.PI, r = R * (1.20f - .28f * s) * (1 + .12f * Mathf.Sin(s * 23 + time * 7));
                 swirl[j] = wrist + arm * s + (u * Mathf.Cos(a) + w * Mathf.Sin(a)) * r;
             }
-            Pyre.Ribbon(swirl, swirl.Length, .0125f * thick * swell * on);          // the head is near the fist
+            Pyre.Ribbon(swirl, swirl.Length, .022f * thick * swell * on);          // the head is near the fist
             if (k == 0) Pyre.Spark(swirl[0], swirl[0] + Vector3.up * (.9f * R * (1 + f)) + u * (R * .5f * Mathf.Sin(time * 5 + l.own)), .006f * thick * on);
         }
     }

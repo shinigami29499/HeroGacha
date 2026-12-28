@@ -22,7 +22,8 @@ Shader "Game/Cels"
             V vert(A i)
             {
                 V o; float3 w = TransformObjectToWorld(i.p.xyz); o.p = TransformWorldToHClip(w); o.uv = i.uv;
-                float4 behind = TransformWorldToHClip(w - UNITY_MATRIX_V[2].xyz * i.deep.x); o.p.z = behind.z / behind.w * o.p.w;
+                float3 on = -UNITY_MATRIX_V[2].xyz; float far = i.deep.x; if (far > 0 && on.y < -.05) far = min(far, max(0, w.y - .03) / -on.y);          // never under the floor, which would cut it off flat
+                float4 behind = TransformWorldToHClip(w + on * far); o.p.z = behind.z / behind.w * o.p.w;
                 return o;
             }
             half4 frag(V i) : SV_Target
