@@ -58,7 +58,7 @@ mail = Mail
 mail.empty = You have no mail.
 mail.welcome.title = A welcome gift
 mail.welcome.from = The Afterquiet team
-mail.welcome.text = Welcome to Afterquiet. Here are a few things to help you start.
+mail.welcome.text = Welcome to Afterquiet. Here are some coins to help you start.
 
 raise = Level up
 raise.button = Level up

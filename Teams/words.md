@@ -104,13 +104,14 @@ Checked against `claude/interface-124` (`ccc496be`); not seen in Unity or on a p
 - Celestia, Sanctuary: it is now smaller, the size of Lin's dome, so it reaches fewer enemies.
 
 `## Screens`
+- Home: the endless fight now has its own button, and it shows your best round.
 - Skills: tap one on a hero's page to read it large, with each marked word explained, and to try it.
-- Playground: moves are now in a list with tabs, each with a short line and a play button.
 
-If the VFX branch (`f2e1a6ad`) is in too, this line comes last under Heroes, and the Playground line goes out: "Lin: her fire is new, with moving flames, smoke and embers."
+If the VFX branch (`f2e1a6ad`) is in too, this line comes last under Heroes, and the Skills line goes out: "Lin: her fire is new, with moving flames, smoke and embers."
 
 ## Patch note lines waiting for the version after that
 
+- Playground: moves are now in a list with tabs, each with a short line and a play button. (in 1.24 already, it only found no room there)
 - Story: the heroes now talk before and after each fight.
 - Hero page: a new look, with the hero large beside the numbers and skills.
 - Short hints now help new players through their first fights.
