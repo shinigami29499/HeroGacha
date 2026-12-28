@@ -5,8 +5,8 @@ Held by: orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 (Orca, `HG release
 ## Now (28 December, 08:10)
 
 - Window: the fight lead has the turn (lock `D:/AnimeArt/HeroGacha/work/heavy.lock`). Next in the queue: nobody booked.
-- `START.md` and `ASSETS.md` changes of `STATE.md` are on this branch; they go in at the 1.4 join. `STATE.md`'s "Dragon Flame pulls within 2.8 m" is outdated (no pull since `claude/lin-dome`, in 1.3), so it was not copied.
-- Main folder: at the join commit the two `loop.mp4.meta`; leave the rest (report sent to main, `msg_abbf3ea4d71c`; open: move `SESSIONS_HANDOVER.md`).
+- `START.md` and `ASSETS.md` changes of `STATE.md` are on this branch; they go in at the 1.4 join. No Dragon Flame pull line: the pull is gone since `claude/lin-dome` (in 1.3).
+- Main folder: at the join commit the two `loop.mp4.meta`; leave the rest (report sent to main, `msg_abbf3ea4d71c`). `SESSIONS_HANDOVER.md` moved to `D:/AnimeArt/HeroGacha/work/old-agent-files/` (main's yes).
 - Next step: wait for the fight lead's pass, then join, build, start, one fight, push, `release.py` with the lines below ("Taking over and shipping", `WORKING.md`). Tell the main session before and after `main` moves.
 
 ## 1.4: patch notes draft (build 4)
