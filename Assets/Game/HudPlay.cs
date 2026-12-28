@@ -21,7 +21,7 @@ public partial class Hud
 
     void Yard()
     {
-        Forget("play", ref play); lamps.Clear(); playFrames.Clear(); playBody = null; play = Whole(pages, "Playground"); var tried = Playground.Who; var k = Kit.Of(tried);
+        Forget("play", ref play); lamps.Clear(); playFrames.Clear(); playBody = null; foreach (var gone in new List<string>(places.Keys)) if (gone.StartsWith("act:") || gone.StartsWith("tab:")) places.Remove(gone); play = Whole(pages, "Playground"); var tried = Playground.Who; var k = Kit.Of(tried);
         // She still follows the stick: it moves from the hidden fight onto the glass of the pages, under the panel. Leaving loads the scene anew.
         if (fight && fight.Find("Stick") is { } stick) { stick.SetParent(pages, false); stick.SetAsFirstSibling(); }
         // Upper left: the way back and who is tried.
@@ -135,7 +135,7 @@ public partial class Hud
     /// <summary>The sign of the movement tab: a boot and the air behind it.</summary>
     void Boot(RectTransform r, Color c)
     {
-        Flat(At(r, 13, 0, 10, 20), c).Round(2); Flat(At(r, 13, 17, 19, 9), c).Round(3); for (int i = 0; i < 3; i++) Flat(At(r, i == 1 ? 0 : 2, 3 + i * 7, i == 1 ? 10 : 8, 3), c);
+        Flat(At(r, 14, 3, 8, 16), c).Round(2); Flat(At(r, 14, 16, 15, 7), c).Round(2); for (int i = 0; i < 3; i++) Flat(At(r, i == 1 ? 3 : 5, 6 + i * 6, i == 1 ? 8 : 6, 2), c);
     }
 
     /// <summary>A round button of the panel. on: whether it shows as chosen now; can: whether it works now; says: a word that changes.</summary>

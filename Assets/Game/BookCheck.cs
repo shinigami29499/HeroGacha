@@ -137,7 +137,7 @@ public static class BookCheck
             var list = Playground.Actions(job); var skills = list.FindAll(a => a.group == Playground.Group.Skills && !a.inside); var tabs = new[] { "Actions", "Defense", "Movement", "Poses" };
             IEnumerator Free() { yield return Until(() => skills[0].can(), 25); }
             log.WriteLine($"playground screen, {job}: page {Hud.Page} {Say(Hud.Page == "play" && Playground.Who == job)}");
-            // The tabs while no skill has been tapped yet for this hero.
+            // The tabs as they are now, later once more with the row of a skill above them.
             foreach (string tab in tabs) { Press("tab:" + tab); yield return Look(job, tab); }
             Press("tab:Actions"); yield return Frames(5); yield return Free(); string first = list.Find(a => a.group == Playground.Group.Actions).name; s = Press("act:" + first); yield return null; log.WriteLine($"playground screen, {job}, tap on {first}, {s}: it runs {Say(Playground.Busy)}");
             foreach (var skill in skills) { yield return Free(); s = Press("act:" + skill.name); yield return null; bool runs = Playground.Busy; yield return Frames(5); log.WriteLine($"playground screen, {job}, {s}: it runs, its row opens {Say(runs && Hud.Area("act:" + skill.name + ", once").width > 0)}"); yield return Look(job, "row-" + skill.name.Replace(' ', '-')); }

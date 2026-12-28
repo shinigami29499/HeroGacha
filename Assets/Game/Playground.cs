@@ -46,11 +46,11 @@ public static partial class Playground
     /// <summary>Arena runs this instead of the rounds.</summary>
     public static IEnumerator Run(Arena a)
     {
-        arena = a; Busy = false; again = queued = null; dummies.Clear(); Fx.Speed = speed; Star.Await(Star.Kit.Far ? Behind : Place); if (Ally) Ally.Await(Beside); Gather(crowd);
+        arena = a; Busy = false; again = queued = null; dummies.Clear(); Fx.Speed = speed; Star.Await(Star.Kit.Far ? Behind : Place); if (Ally) Ally.Await(Beside); Gather(crowd); float idle = 0;
         while (true)
         {
             var h = Star; if (h && !h.Alive && h.Down > 2.4f && !Holy.Returning(h)) h.Rise(1);          // nobody stays down here; the ally does, until the healer calls her back or she is needed
-            if (Free() && (queued ?? again) is { } next) { queued = null; arena.StartCoroutine(Show(next())); }
+            idle = Free() ? idle + Time.deltaTime : 0; if (idle > .4f && (queued ?? again) is { } next) { queued = null; arena.StartCoroutine(Show(next())); }          // a short breath between two
             yield return null;
         }
     }
