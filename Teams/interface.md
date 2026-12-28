@@ -6,12 +6,26 @@ Held by: `local_e412d9c7-48c9-4f76-b998-13e12002f268` ("Claude: Hero Gacha · In
 
 This team keeps layout, screen code and drawings. It writes no player text: every word the player reads, and `Design/WORDS.md`, belong to the UI writer (owner, 28 December 2026; branch `claude/ui-writer`). Ask the writer for every new label.
 
+### Now (28 December 2026, evening)
+
+The coordinator took the three picks (the owner told it not to ask): pause menu A, playground A with Idle, Heavy hit, Shot, Drag, Burn, Poison, Lightning, Low health and Threat kept, 5:7 screens hero page A and fight faces head and shoulders. No workers are open.
+
+| Task | Branch | State | Next step |
+| --- | --- | --- | --- |
+| Pause menu A (`HudPages.cs`, `HudNotice.cs`, `HudNews.cs`) | `claude/interface-pause-menu` (`bba180da`), also in the lead's branch | compiles; **not run in Unity** | a Unity turn from the coordinator: `touch "buttons and menus"`, with `Logs/update.txt` in the main folder so the notice shows, pictures `pause`, `pause-weathers`, `notice`; also open it on 16:9 and look |
+| Playground A (`HudPlay.cs`, `BookCheck.cs`) | `claude/interface-lead-3-dd015b` (`74754da1`, WIP) | screen written; compiles only with stand-ins | merge the fight lead's side, compile, Unity turn (`touch "buttons and menus,playground"`) |
+| 5:7 screens | nothing yet | waits for the design lead's new still cards | build as under "After the card pick" below |
+
+Playground: the contract sent to the fight lead is in the session notes (`playground-contract.md`: `Group.Moves`, `Plain`, `EnterPlain()`, `Repeat`, the boards and head words); the plain grey model is asked of the design lead. The panel stands 40 from the right and is 600 wide: `FollowCam.cs` counts with 650. On glass narrower than about 19:9 the dummies stand in a second row.
+
+Wanted from the UI writer (drawing words or old ones stand in meanwhile): "Common", "Counter", "Her own way", "Take a hit", "Fall"; for the menu "2 heroes" under Heroes and "try a hero" under Playground (both left empty now); under the counters "after block" and "after evade", on the buttons "All in front" and "Weak point" (now "Block and counter", "Evade and counter"); a short "Restart" tile text (now "Restart" over "from round 1").
+
 ### Done
 - Out in 1.19: the story tab, natural-English texts, passive cards that share their height (`8213f8b`).
 - Handed to the release lead on 28 December 2026 (the last Unity turn, READY sent): no arrow marks anywhere (`e9772b7`), a shorter help book (`69b2168`, `6abb4a97`, `08ac8127`), the UI writer's second pass over all player texts (`89322b36`, `f88690de`), and the playground list ending in the middle of a row (`d82661e0`). Check that it is in `main`.
 - Unity results: 0 failed checks in "buttons and menus" after the last change; status, playground, text and celeste parts passed in the two runs before it (poison bar and Third Light each failed once in the first run and passed in the second; neither is this team's code).
 
-### Waits for the owner (all drawings only, nothing built)
+### The drawings (picked on 28 December; see "Now")
 | What | Drawing (`D:\AnimeArt\HeroGacha\interface\pictures\`) | My pick and the next step |
 | --- | --- | --- |
 | Screens for 5:7 cards. Owner: "Also since card hsve ratio 5:7 now the ui might need lil redesign" | `card-5x7-screens.png` (`..\mock\card57.py`) | Hero page A, fight blocks as head and shoulders. Build only after the new still art is in the project (see below) |
