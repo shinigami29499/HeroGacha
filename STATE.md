@@ -48,7 +48,7 @@ The owner is away, wants the whole game far better (speed, gameplay, mechanics, 
 
 **Core mechanic: attack and defense in stacks** (owner, 29 December): "buff resitance + 50% defense -> buff 50xdefense stack. each stack 1%". Rule, limits and today's skills in the new form: `Teams/confirmed/stacks.md`. Built now on its own branch after `claude/next-125`, out with Lielle in 1.26.
 
-**Damage numbers** (owner, 29 December: "should attack number show in white and crit in orange instead of like by element?"). Settled by the coordinator: yes. Every direct hit on an enemy is white, whatever the element; every critical hit is orange and larger. Burn moves from orange to yellow so that it is not taken for a critical hit. Bleed, poison, healing (green) and damage to our heroes (red) keep their colours. Interface lead, for 1.25.
+**Damage numbers** (owner, 29 December: "should attack number show in white and crit in orange instead of like by element?", then "no need elemental color"). No number has the colour of an element. All damage to enemies is white, burn, bleed and poison too, those smaller; every critical hit is orange and larger. Healing stays green and damage to our heroes red, since these are no elements. Interface lead, for 1.25.
 
 ## Next step
 
