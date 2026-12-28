@@ -360,8 +360,8 @@ public partial class Fighter : MonoBehaviour
     bool lightly;          // the last blow that broke something off was not a heavy one
     // Lin after a light hit: her hands stay up (Design/BOXING.md). The face, and the belly.
     static readonly Pose
-        LinReel = new() { hip = new(-.10f, .86f), pelvis = -5, turn = 50, chest = -9, twist = 48, lead = new(.62f, .06f, .14f), rear = new(.32f, .15f, .36f), leadElbow = new(.10f, -1, -.10f), rearElbow = new(-.05f, -1, .35f), leadFoot = new(.33f, 0, -.08f), rearFoot = new(-.36f, 0, .11f), rearHeel = 18, leadKnee = new(1, 0, .20f), rearKnee = new(.45f, 0, 1) },
-        LinFold = new() { hip = new(-.10f, .82f), pelvis = 6, turn = 50, chest = 16, twist = 48, lead = new(.58f, .02f, .14f), rear = new(.34f, .10f, .34f), leadElbow = new(.10f, -1, -.10f), rearElbow = new(-.05f, -1, .35f), leadFoot = new(.33f, 0, -.08f), rearFoot = new(-.36f, 0, .11f), rearHeel = 18, leadKnee = new(1, 0, .20f), rearKnee = new(.45f, 0, 1) };
+        LinReel = new() { hip = new(-.10f, .86f), pelvis = -5, turn = 50, chest = -9, twist = 48, lead = new(.62f, .06f, .14f), rear = new(.25f, -.02f, .36f), leadElbow = new(.10f, -1, -.10f), rearElbow = new(-.05f, -1, .35f), leadFoot = new(.33f, 0, -.08f), rearFoot = new(-.36f, 0, .11f), rearHeel = 18, leadKnee = new(1, 0, .20f), rearKnee = new(.45f, 0, 1) },
+        LinFold = new() { hip = new(-.10f, .82f), pelvis = 6, turn = 50, chest = 16, twist = 48, lead = new(.58f, .02f, .14f), rear = new(.27f, -.07f, .34f), leadElbow = new(.10f, -1, -.10f), rearElbow = new(-.05f, -1, .35f), leadFoot = new(.33f, 0, -.08f), rearFoot = new(-.36f, 0, .11f), rearHeel = 18, leadKnee = new(1, 0, .20f), rearKnee = new(.45f, 0, 1) };
     const float Tucked = 0; float tuck;          // degrees her face is down in the guard; a little of the recording comes on top
     protected Pose Stance => Boxes ? Poses.Boxer : Resting;
     /// <summary>Whose feet show where she stands when she steps or lands: Lin stands a little wider and shorter than the rest.</summary>
