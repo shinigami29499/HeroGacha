@@ -13,7 +13,7 @@ public static class Vrm
     static bool Designed => File.Exists("Assets/Design/Hero.fbx");
     /// <summary>Finished models keep their own shape and colours.</summary>
     public static bool AsIs => Of != null || Designed || Borrowed;
-    /// <summary>The folder of another hero of ours while her body is made (Setup.Healer); null: the first hero.</summary>
+    /// <summary>The folder of another body of ours while it is made (Setup.Healer, Setup.Common); null: the first hero.</summary>
     public static string Of;
     static string Home => Of != null ? Of : Designed ? "Assets/Design" : Borrowed ? "Assets/Guest" : "Assets/Hero";
     static string File_ => Home + "/Hero.fbx";

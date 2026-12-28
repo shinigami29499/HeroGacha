@@ -76,7 +76,7 @@ public partial class Hero : Ranked
     protected override float Soak => (Walled ? WallSoak : 1) * (1 - Kit.EmberGuard * Ember) * (Sheltered ? 1 - Celeste.SanctuaryGuard : 1);
     protected override float Armor => Kit.defense; protected override float Pierce => Kit.pierce;
     /// <summary>How far her Last Ember is awake: 0 at full health, 1 at a fifth of it and below. It counts for blows, skills and the burn she lights, and for every blow, shot and lightning against her; not for shots the dome sends back, nor for burn and poison on her.</summary>
-    public float Ember => Kit.Ember(Health / maxHealth); float Wrath => 1 + Kit.EmberMight * Ember;
+    public float Ember => Blank ? 0 : Kit.Ember(Health / maxHealth); float Wrath => 1 + Kit.EmberMight * Ember;
 
     const float DomeTime = 1.5f, HealTime = 4, HealRate = 5, SlamWide = Sizes.Large, SlamStun = Defence.Held, FistStun = Defence.Held;
     // Numbers the skill texts name as well (Glossary.Fact reads them by their names).
@@ -581,6 +581,7 @@ public partial class Hero : Ranked
     protected override void Burn()
     {
         if (Healer) return;                          // her light comes from the lantern
+        if (Blank) return;                           // the plain model: no fire, so no burning steps either, and nothing that glows
         if (!flames) { flames = gameObject.AddComponent<Flames>(); flames.Wake(GetComponent<Animator>()); }
         bool leads = this == One, calm = move == null && (Foe.Left == 0 || !Alive), quick = move != null || current == "dodge" || Rushing, run = current == "run" && move == null;
         float full = Stacks / (float)Most + (Blessed ? .4f : 0), part = leads ? 1 : .45f;             // the fire on her limbs grows with every blow that lands
