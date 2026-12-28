@@ -39,9 +39,16 @@ public class Arena : MonoBehaviour
         for (int i = 0; i < team.Length; i++)
         {
             int c = Formation.Of(i, team[i]); var at = Formation.Spot(c, next[c]++, count[c], -1);
-            var h = Instantiate(hero, at, Quaternion.LookRotation(Vector3.right)); h.name = Mixed && !Playground.On ? team[i] + " " + (i + 1) : team[i] == Job.Healer ? "Celeste" : "Lin " + (i + 1); h.job = team[i]; h.Column = c; h.home = at.z + i; h.gameObject.SetActive(true);
+            var h = Instantiate(Of(team[i]), at, Quaternion.LookRotation(Vector3.right)); h.name = Mixed && !Playground.On ? team[i] + " " + (i + 1) : team[i] == Job.Healer ? "Celeste" : "Lin " + (i + 1); h.job = team[i]; h.Column = c; h.home = at.z + i; h.gameObject.SetActive(true);
         }
         Hero.One = Hero.Team[0]; if (again > 0) { Round = again - 1; again = 0; foreach (var h in Hero.Team) h.Resume(life[h.Place], power[h.Place]); if (!Hero.One.Alive) Hero.One = Hero.Team.Find(h => h.Alive) ?? Hero.One; }
+    }
+
+    static Hero healer;
+    /// <summary>The body of this class: Celestia has her own, made by the setup (Setup.Healer).</summary>
+    Hero Of(Job job)
+    {
+        if (job != Job.Healer) return hero; if (!healer) healer = Resources.Load<Hero>("Celestia"); if (!healer) Debug.LogError("The body of Celestia is missing: Game / Build Celestia"); return healer ? healer : hero;
     }
 
     // How every hero was when the round began, and the round that is to begin again.

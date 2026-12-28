@@ -46,14 +46,15 @@ public class HealerBody
         handScale = hand[0].lossyScale.x;
     }
 
-    public void Lay(Pose p)
+    /// <summary>level: her head is held by this pose; false: whoever posed the body has already turned it, as in a fall.</summary>
+    public void Lay(Pose p, bool level = true)
     {
         Vector3 ahead = root.forward, up = Vector3.up, near = poser.East ? Vector3.Cross(up, ahead) : Vector3.Cross(ahead, up);
         // She looks at the enemy, her head level; turned away from him it goes with her body.
         var top = chest.rotation * Quaternion.Inverse(root.rotation * chestRest);
-        neck.rotation = Quaternion.Slerp(Quaternion.identity, top, .45f) * root.rotation * neckRest;
+        if (level) neck.rotation = Quaternion.Slerp(Quaternion.identity, top, .45f) * root.rotation * neckRest;
         float t = Mathf.Repeat(p.twist + 180, 360) - 180, yaw = Mathf.Clamp(Mathf.Clamp(t * .4f, -25, 28), t - 45, t + 45);
-        head.rotation = Quaternion.Slerp(Quaternion.AngleAxis(poser.East ? yaw : -yaw, up), top, p.lying) * root.rotation * headRest;
+        if (level) head.rotation = Quaternion.Slerp(Quaternion.AngleAxis(poser.East ? yaw : -yaw, up), top, p.lying) * root.rotation * headRest;
         if (!staff) return;
 
         int first = poser.East ? 0 : 1, second = 1 - first; var way = (ahead * p.staff.x + up * p.staff.y + near * p.staff.z).normalized;

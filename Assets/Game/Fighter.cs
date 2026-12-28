@@ -167,7 +167,7 @@ public partial class Fighter : MonoBehaviour
         Health = maxHealth;
         head = body.GetBoneTransform(HumanBodyBones.Head); neck = body.GetBoneTransform(HumanBodyBones.Neck);
         look = Quaternion.Inverse(Quaternion.Inverse(head.rotation) * transform.rotation);
-        poser = new Poser(body); tumble = new Tumble(body, poser, home); runner = new Runner(poser, transform, set.gait); footwork = new Footwork(poser, transform); pose = Poses.Guard; joints = GetComponent<Joints>(); if (!joints) joints = gameObject.AddComponent<Joints>(); joints.Wake(); poser.Size(true);
+        poser = new Poser(body); tumble = new Tumble(body, poser, home); runner = new Runner(poser, transform, set.gait); footwork = new Footwork(poser, transform); pose = Poses.Guard; joints = GetComponent<Joints>(); if (!joints) joints = gameObject.AddComponent<Joints>(); joints.Wake(); if (GetComponentsInChildren<Transform>(true) is var bones && System.Array.Exists(bones, t => t.name.StartsWith("Cloth_Cape_"))) hers = new HealerBody(body, poser); poser.Size(true);
         body.SetBool("Swap", true);
         skins = GetComponentsInChildren<SkinnedMeshRenderer>(true); Round(true);
         // Heel and ball of both shoes, taken from the standing rest pose, where the soles lie on the floor.
@@ -176,6 +176,7 @@ public partial class Fighter : MonoBehaviour
             var t = body.GetBoneTransform(b); if (!t) continue;
             var p = t.position; p.y = transform.position.y; soles.Add((t, t.InverseTransformPoint(p)));
         }
+        if (hers != null) Settled_();
     }
 
     readonly List<(Transform bone, Vector3 at)> soles = new();
@@ -311,8 +312,8 @@ public partial class Fighter : MonoBehaviour
         if (landed && strike.art == Art.Slam) lift = 0; else if (!up) lift = Borne ? hover : Mathf.Max(hover, lift - dt * 3.2f); else if (landed && Vaults) { float down = Mathf.InverseLerp(.1f, .92f, held / strike.hold); lift = strike.hop * (1 - down * down); }          // the flying knee does not hang at the top: it falls while the blow stands
         else if (!landed) { float r = raised / strike.windup; lift = strike.hop * (strike.art == Art.Slam ? r < .82f ? Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.16f, .44f, r)) + .05f * Mathf.InverseLerp(.44f, .82f, r) : 1.05f * (1 - Mathf.Pow(Mathf.InverseLerp(.82f, 1, r), 2.2f)) : Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.35f, 1, r))); }          // a slam hangs in the air and falls at once          // the cyclone says the height itself, whoever it lets go falls
         Nod(hips.position.y - transform.position.y);
-        if (Dazed()) return;          // Daze.cs
-        Stage(hips);
+        if (Dazed()) { if (hers != null) Droop(dt); return; }          // Daze.cs
+        Stage(hips); if (hers != null) { if (own_) return; Droop(dt); }          // her own body holds her head itself (HealerFighter.cs)
 
         if (facing < .01f) return;
         var nod_ = nod;
@@ -361,7 +362,7 @@ public partial class Fighter : MonoBehaviour
     protected virtual Pose Evading => null; protected virtual float? Eyes => null; protected Pose Posed => pose ?? Poses.Guard;
 
     /// <summary>Runs, and nothing else moves the body.</summary>
-    public bool Runs => current == "run" && move == null && !flying && stun <= 0 && Alive;
+    public bool Runs => hers == null && current == "run" && move == null && !flying && stun <= 0 && Alive;
     /// <summary>1: a soft run, smaller steps, calmer arms.</summary>
     protected virtual float Softly => 0;
     /// <summary>Metres a second on the own way that not even a push of a neighbour makes more of.</summary>
@@ -384,7 +385,7 @@ public partial class Fighter : MonoBehaviour
 
     void Stage(Transform hips)
     {
-        float dt = Time.deltaTime; beat += dt; if (freeze <= 0) hurting += dt;
+        float dt = Time.deltaTime; beat += dt; if (freeze <= 0) hurting += dt; own_ = hers != null && Alive && !flying; if (own_) { Glide(dt); return; }
         var blow = move != null ? Keys(move) : null; Pose goal = null; float speed = 12;
         var duck = blow == null && Alive && stun <= 0 ? Evading : null;
         if (blow != null) pose = Throw(blow, out _);
@@ -515,7 +516,7 @@ public partial class Fighter : MonoBehaviour
         foreach (var m in own) { m.SetVector(StandAt, stand); m.SetFloat(Gone, gone); m.SetVector(KeyWay, light_); m.SetVector(KeyColour, tone); m.SetVector(DropTo, drop_); }
     }
 
-    /// <summary>At the first picture, when the body wears what it will wear (HolyDress). One copy of each material for this body. The outline pass of a material without a line
+    /// <summary>At the first picture, when the body wears what it will wear (Arena.Of). One copy of each material for this body. The outline pass of a material without a line
     /// throws every pixel away (Toon.shader, clip): switched off it is one draw less for each, and the picture is the same. The eight parts of a face have none.</summary>
     void Copy()
     {

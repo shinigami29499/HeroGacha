@@ -12,8 +12,10 @@ public static class Vrm
     /// <summary>The hero the owner drew, built by Tools/make_red.py. She comes first.</summary>
     static bool Designed => File.Exists("Assets/Design/Hero.fbx");
     /// <summary>Finished models keep their own shape and colours.</summary>
-    public static bool AsIs => Designed || Borrowed;
-    static string Home => Designed ? "Assets/Design" : Borrowed ? "Assets/Guest" : "Assets/Hero";
+    public static bool AsIs => Of != null || Designed || Borrowed;
+    /// <summary>The folder of another hero of ours while her body is made (Setup.Healer); null: the first hero.</summary>
+    public static string Of;
+    static string Home => Of != null ? Of : Designed ? "Assets/Design" : Borrowed ? "Assets/Guest" : "Assets/Hero";
     static string File_ => Home + "/Hero.fbx";
 
     public static GameObject Load(string folder)
@@ -89,8 +91,8 @@ public static class Vrm
     static void Flat(Material m, string name)
     {
         var c = Color.clear;
-        m.SetFloat("_Painted", name.Contains("_Red_") ? 1 : 0);
-        if (name.Contains("_Red_")) { }              // her picture is already made of plain colours
+        m.SetFloat("_Painted", name.Contains("_Red_") || name.Contains("_Celeste_") ? 1 : 0);
+        if (name.Contains("_Red_") || name.Contains("_Celeste_")) { }              // her picture is already made of plain colours
         else if (name.Contains("HAIR")) { c = Usual("N00_000_Hair_00_HAIR", false); if (c.a > 0) c.a = 1; }
         else if (name.Contains("Body_00_SKIN")) { c = Usual("N00_000_00_Face_00_SKIN", true); if (c.a > 0) c.a = .5f; }
         m.SetColor("_One", c);
@@ -100,10 +102,11 @@ public static class Vrm
     static void Lent(Material m, string name, Texture picture, bool foe)
     {
         bool Is(string words) => Regex.IsMatch(name, words);
-        bool hair = Is("HAIR"), face = Is("_Face|_Eye"), skin = Is("SKIN"), iris = Is("EyeIris"), light = Is("EyeHighlight"), ink = Is("FaceBrow|FaceEyelash|FaceEyeline");
+        bool hair = Is("HAIR"), face = Is("_Face|_Eye"), skin = Is("SKIN"), iris = Is("EyeIris"), light = Is("EyeHighlight"), ink = Is("FaceBrow|FaceEyelash|FaceEyeline"), pale = Is("_Celeste_");
         m.SetTexture("_BaseMap", picture); m.SetFloat("_Fighter", 1); m.renderQueue = 2010;
         m.SetColor("_Tint", Is("SKIN") ? new Color(.95f, .86f, .82f) : Is("CLOTH") ? Is("_Red_") ? new Color(1.32f, 1.28f, 1.3f) : new Color(1.25f, 1.22f, 1.35f) : Color.white); m.SetFloat("_Grade", 0); m.SetFloat("_Dye", 0);
         m.SetColor("_Shade", foe ? new Color(.2f, .2f, .3f) : face ? new Color(.8f, .64f, .7f) : skin ? new Color(.74f, .58f, .66f) : hair ? new Color(.6f, .42f, .55f) : new Color(.55f, .52f, .7f));
+        if (pale && !skin) { if (!hair) m.SetColor("_Tint", new Color(.94f, 1, 1.14f)); m.SetColor("_Shade", hair ? new Color(.74f, .60f, .60f) : new Color(.62f, .64f, .84f)); }          // Lin's dark cloth is lifted, white must not be; a little blue, or the warm light turns it into skin
         m.SetColor("_Rim", foe ? new Color(.12f, .8f, .72f, .6f) : new Color(1, .9f, .85f, .4f));
         m.SetFloat("_Void", foe ? 1 : 0); m.SetColor("_Crack", new Color(.08f, 1.5f, 1.25f)); m.SetFloat("_Dense", hair ? .1f : 1); m.SetFloat("_Eye", foe && iris ? 1 : 0);
         m.SetFloat("_Shine", 0); m.SetFloat("_Cover", 0);

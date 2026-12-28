@@ -26,10 +26,10 @@ public class Celeste
     /// <summary>Weaken, laid on an enemy by every attack of hers that lands: part of its damage that is lost (owner), seconds (ours).</summary>
     public const float WeakenCut = .15f, WeakenTime = 3;
 
-    // ---------------------------------------------------------------- her staff: for the model with the staff. Off until that model is in the game.
+    // ---------------------------------------------------------------- her staff. On since her own model is in the game (28 December 2026).
 
     /// <summary>The switch. On: she walks and never runs, leaves earlier, stays further behind the own warriors, shoots also with somebody at her heels, and strikes with the times of her staff.</summary>
-    public static bool Staff;
+    public static bool Staff = true;
     /// <summary>Metres: so much more room she wants to every enemy, and so far she likes to stand behind the own warriors.</summary>
     public const float Early = 2, Behind = 3;
     /// <summary>Part of the full health Return to Light gives to one who stands. share: the health there is, of the full one.</summary>

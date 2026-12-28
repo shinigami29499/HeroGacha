@@ -1,0 +1,42 @@
+using UnityEngine;
+
+/// <summary>The body of Celestia in the fight: her own stance, moves and walk (HealerMoves.cs) with staff, robe and level head (HealerBody.cs). In the air, on the floor and while she stands up she moves like everybody; then the staff only stays in her hand or lies beside her.
+/// Any body with a cape is hers.</summary>
+public partial class Fighter
+{
+    HealerBody hers; readonly HealerMoves.Walk gliding = new(); float after, dropped; bool own_;          // after: seconds since her blow landed; dropped: 0 the staff is in her hand .. 1 it lies on the floor; own_: Glide has posed her in this picture
+    /// <summary>For the checks: her own body, null for everybody else; whether she is posed by it now.</summary>
+    public HealerBody Hers => hers; public bool Glides => own_;
+
+    /// <summary>Cloth and hair measure themselves at their start: they shall find her as small as she fights, her soles on the floor.</summary>
+    void Settled_()
+    {
+        Transform foot = body.GetBoneTransform(HumanBodyBones.LeftFoot), hips = body.GetBoneTransform(HumanBodyBones.Hips); float ankle = (foot.position.y - transform.position.y) * Joints.Feet;
+        joints.Build(true); hips.position -= Vector3.up * (foot.position.y - transform.position.y - ankle);
+    }
+
+    /// <summary>Which of her moves a blow is: the staff goes up for whatever is called down, is sent to the enemy for a shot, is pushed close up.</summary>
+    static HealerMoves.Act Plays(in Strike s) => HealerMoves.Acts[s.art == Art.Call || s.pose is "sanctuary" or "rebirth" or "cast" ? "heal" : s.art == Art.Bolt ? "ranged" : "push"];
+
+    /// <summary>One picture of her on her feet. The light leaves, or the staff lands, exactly when the fight says so: her move is played as fast as the blow is.</summary>
+    void Glide(float dt)
+    {
+        var calm = HealerMoves.Stand(beat); var goal = calm; float speed = 14;
+        if (move != null)
+        {
+            var act = Plays(strike); if (!landed) after = 0; else if (freeze <= 0) after += dt;
+            goal = act.At(landed ? act.wind + after : act.wind * Mathf.Clamp01(raised / strike.windup), calm, calm); speed = landed || raised > strike.windup * .5f ? 999 : 24;          // into the move softly, out of whatever she did before
+        }
+        else if (stun > 0) { goal = HealerMoves.Calm[Dizzy ? "lean" : "shrink"]; if (hurting < .13f) speed = 45; }
+        else if (current == "win") { goal = Pose.Mix(calm, HealerMoves.Calm["lift"], .75f); speed = 6; }
+        var v = poser.Along(Going) * poser.Leg; var next = gliding.Step(goal, stun > 0 ? Vector2.zero : new Vector2(v.x, v.z), poser.Leg, dt);
+        if (dt > 0) pose = speed > 900 ? next : Pose.Mix(pose, next, 1 - Mathf.Exp(-speed * dt)); posed = 1; dropped = 0; poser.Apply(pose, 1, lift); hers.Lay(pose);
+    }
+
+    /// <summary>Whatever else has posed her: the staff goes with her hand, and lies beside her when she lies.</summary>
+    void Droop(float dt)
+    {
+        bool down = Lying && !flying && tumble.Now is not (Tumble.Part.Flies or Tumble.Part.Rises) || tumble.Now == Tumble.Part.Rises && tumble.Time_ < Tumble.Up * .5f; dropped = Mathf.MoveTowards(dropped, down ? 1 : 0, dt * 6);
+        var p = Pose.Mix(pose, pose, 0); p.staff = Vector3.Lerp(new Vector3(.05f, 1, .02f), new Vector3(-1, 0, .1f), dropped); p.lying = dropped; p.both = p.hold = 0; hers.Lay(p, false);
+    }
+}
