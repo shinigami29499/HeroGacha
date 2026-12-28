@@ -10,6 +10,11 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - Celestia, after the fire: "her self buff aoe still kind big. put it same size with lin dom. also add pulsing effect with push enemy back . for 33 66 spell . on trigger, trigger 3 more push after  celestia teleport to safe range". Sanctuary's petals to 0.95 m, fewer marks, one gold edge; Unbroken Vow: three outward pulses after the teleport (`Holy.Pulse(Fighter who, int number, float wide)`, called by the fight lead; no chevrons) and something that shows the teleport. The fight lead does the ground mark and the push.
 - Unity: never quit or restart the owner's editor; start it only if it is not running.
 
+## Later, 1.27: the weapons of Evamor are effects (noted 29 December 2026, no work yet)
+
+- Owner: "i want even more spritual weapon. this is too formed." The colours are crossed: white Mor has a black bow of smoke and embers with black arrows; black Evan has a long white sword and a white ring shield of clear light. This replaces the first order (bow of water light, shield and sword of smoke).
+- Order: `Teams/confirmed/twins.md`, "Spirit weapons", on `claude/elastic-antonelli-8d5ed8` (b665045d). The design lead draws them first.
+
 ## Lin's fire: balls, trails, steps, dome (29 December 2026, 01:55), in the 1.25 branch
 
 - Owner's words and what must stay: `Teams/confirmed/game-art.md`. Films (today against new, preview without Unity): `D:\AnimeArt\HeroGacha\work\vfx-lin-fire`, `lin-run-and-strike.mp4` (1, 6, 12 stacks) and `dome.mp4` (its plates are a mesh and are not drawn there).
