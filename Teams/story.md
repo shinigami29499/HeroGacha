@@ -28,6 +28,7 @@ For the interface lead. These words are final and go in as they stand. A chapter
 | Heroes | The Golden Child | Celestia walks in hope, and her faith in the goddess of creation has no end. |
 
 - The longest title is 22 characters and the longest line 84.
+- In the game code: `Assets/Game/Resources/chapters.txt` on `claude/interface-home` (`59a348a2`), checked here on 28 December 2026: every title, line and paragraph is word for word. It was being run in Unity, result not yet known. If this table or `WORLD.md` changes, tell the interface lead.
 - Only if the screen shows a closed place for what comes later: title **Not Yet Told**, line **This part of the story is still waiting to be told.**
 - Numbers, "Chapter", button words and the name of the mode are interface words and belong to the UI writer.
 - Whether chapters open one after another, or hold fights, is not decided. Draw no locks, stages or rewards on the strength of this table.
