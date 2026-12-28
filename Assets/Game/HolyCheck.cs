@@ -70,7 +70,7 @@ public static class HolyCheck
         }
         void Near_(Hero at) { var f = Someone(); if (f) f.Put(at.transform.position + (at.transform.position.x > 0 ? Vector3.left : Vector3.right)); }
         bool[] hurt = new bool[2], idle = new bool[2], struck = new bool[2], touch = new bool[2]; hers = 1;
-        his = .7f; yield return Reason(Celeste.Why.Hurt, 0, () => { Nurse(); Near_(ally); }, 3, hurt);
+        his = .7f; yield return Reason(Celeste.Why.Hurt, 0, () => { Nurse(); if (Gap(ally, healer) > Celeste.SanctuaryReach - 1) ally.Put(Beside(2)); Near_(ally); }, 3, hurt);          // whoever stands too far off cannot be helped
         his = 1; yield return Reason(Celeste.Why.Idle, Celeste.SanctuaryIdle - .5f, () => { Nurse(); Near_(ally); }, 3, idle);
         float took = 0; yield return Reason(Celeste.Why.Struck, 0, () => { Nurse(); foreach (var f in Fighter.All) if (f is Foe { Alive: true, Far: false, Safe: false } x) { x.Put(Beside(1)); healer.Hurt(x, Even(20), healer.transform.position + Vector3.up * .7f); took = healer.maxHealth - healer.Health; break; } }, 1, struck);
         yield return Reason(Celeste.Why.Asked, 0, () => { Nurse(); healer.AskSkill(); }, .4f, touch);
