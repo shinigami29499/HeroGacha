@@ -189,21 +189,19 @@ Order of the coordinator: Lielle's texts, every word in the order a player meets
 
 ## Evamor, the hero of two bodies (1.27)
 
-**The names are on hold (story lead, 29 December 2026):** the owner has not chosen yet. Evan is only a draft, the joined name Evamor can still change with it, and so can the titles. No new text uses these names until the story lead writes. Settled: the black one is a boy, Mor's slightly older brother (he, him), with a white sword and shield; Mor has a black bow; the skill names stay, "In His Shadow" included.
-
-Rules: `Teams/confirmed/twins.md` (`4060e85f`). Skill names by the story lead, agreed to on 29 December 2026. The hero's names were chosen the same day, and the owner has not judged them yet (`Design/story/NAMES.md`, `660d3dbd` on `claude/story-lead-2-d89135`; at first they were Evyn & Nyve, then Eva and Mor):
+Rules: `Teams/confirmed/twins.md` (`4060e85f`). Skill names by the story lead, agreed to on 29 December 2026. The hero's names are final, by the owner's word of the same day (earlier drafts: Evyn & Nyve, Evan):
 
 - **Evamor:** the whole hero while both stand.
-- **Evan:** the black one, life; a knight when alone. A boy, Mor's slightly older brother (owner): he, him, his.
-- **Mor:** the white one, death; a ranger when alone. She, her. Her name sounds like "more", so no text puts it where "more" would make sense too: "Mor marks three enemies", never "Mor damage" or "heal Mor".
+- **Eva:** the black one, life; a knight when alone. The big sister: she, her.
+- **Mor:** the white one, death; a ranger when alone. The little sister: she, her. Her name sounds like "more", so no text puts it where "more" would make sense too: "Mor marks three enemies", never "Mor damage" or "heal Mor".
 
-When one falls, the name on the health bar becomes Evan or Mor.
+When one falls, the name on the health bar becomes Eva or Mor.
 
 | Form | Skill | Ultimate | Passives |
 |---|---|---|---|
-| Together, supporter | Tipping Scale | Full Circle | In His Shadow; The Other Half |
+| Together, supporter | Tipping Scale | Full Circle | In Her Shadow; The Other Half |
 | Mor alone, ranger | Numbered Days | Last Snow | |
-| Evan alone, knight | Come and Try | Sheltering Night | |
+| Eva alone, knight | Come and Try | Sheltering Night | |
 
 No name yet: the class passives of supporter, ranger and knight, because the rules do not say what they do. The texts are written once the fight lead has built the rules. What the rules call a shield is a "barrier" in the texts, the word the game explains already.
 
