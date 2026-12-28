@@ -13,3 +13,4 @@ Done: 0 crossing moments of 4746 (16 views); no staff jump over 25 cm in 1/30 s 
 ## Log
 - 28 Dec: taken over; read brief and `Teams/work/celeste-staff.md`; next: measure jumps without Blender.
 - 28 Dec 13:10: solver done in `play_moves.py` (swing under the chin `over_to`/`swing`, speed limit `ease`, ranged `couch`, `off_legs`; a rounding drift in `put` fixed). Blender-free tools in the work folder `swing\` (`run.py`, `find.py`, `rep.py`); they repeat Blender's stuck count. Next: check numbers, C# port, then Blender: 16-view check and film.
+- 28 Dec 14:20: tuned and committed (adc635d), C# the same, compiles. Blender-free, one view: 0 fist jumps over 25 cm, 0 covered, stuck 108 of 1582. Running: 16-view face check (`swing\check16.sh`, no Blender). Next: Blender film under the lock (`swing\film.sh`), look at it, final numbers, READY.
