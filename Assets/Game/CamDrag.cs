@@ -13,8 +13,8 @@ public static class CamDrag
     const float Spring = 3.5f, Back = 2.5f, Slide = 8, Fastest = 14;  // the way back; the glide after letting go, how fast it dies and its limit in m/s
     const int None = int.MinValue, Mouse_ = -1;
 
-    /// <summary>Metres: the lowest and the highest picture the player can make. By itself it is 4.7 to 6.7 m high; higher, those who follow later would be seen coming out of nothing.</summary>
-    public const float Nearest = 3.1f, Farthest = 6.9f;
+    /// <summary>Metres: the lowest and the highest picture the player can make. By itself it is 4.7 to 6.7 m high, 8.1 when a round begins.</summary>
+    public const float Nearest = 3.1f, Farthest = 8.5f;
     const float Catch = .05f, Follows = 22, Notch = 1.1f;             // so close to the camera's own height it takes that again; how fast the picture follows the fingers; one step of the wheel
 
     enum Way { Auto, Held, Returning }
