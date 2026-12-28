@@ -26,10 +26,13 @@ public class Celeste
     /// <summary>Weaken, laid on an enemy by every attack of hers that lands: part of its damage that is lost (owner), seconds (ours).</summary>
     public const float WeakenCut = .15f, WeakenTime = 3;
 
-    // ---------------------------------------------------------------- her staff. On since her own model is in the game (28 December 2026).
+    // ---------------------------------------------------------------- her own body, with the staff
 
-    /// <summary>The switch. On: she walks and never runs, leaves earlier, stays further behind the own warriors, shoots also with somebody at her heels, and strikes with the times of her staff.</summary>
-    public static bool Staff = true;
+    /// <summary>The one switch. Off: she wears Lin's body in her colours (HolyDress) and fights without a staff; nothing of her own model is built into the game. On: her own model with staff, robe and cape (Setup.Healer, Arena.Of).
+    /// Off until the owner has seen that body again and said yes. Only for looking, in the open editor: Tools/live.sh healer turns it on, Tools/live.sh dress off again.</summary>
+    public static bool OwnBody;
+    /// <summary>With the staff: she walks and never runs, leaves earlier, stays further behind the own warriors, shoots also with somebody at her heels, and strikes with the times of her staff.</summary>
+    public static bool Staff => OwnBody;
     /// <summary>Metres: so much more room she wants to every enemy, and so far she likes to stand behind the own warriors.</summary>
     public const float Early = 2, Behind = 3;
     /// <summary>Part of the full health Return to Light gives to one who stands. share: the health there is, of the full one.</summary>

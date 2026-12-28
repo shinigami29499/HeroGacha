@@ -45,10 +45,10 @@ public class Arena : MonoBehaviour
     }
 
     static Hero healer;
-    /// <summary>The body of this class: Celestia has her own, made by the setup (Setup.Healer).</summary>
+    /// <summary>The body of this class: Celestia has her own, made by the setup (Setup.Healer), once Celeste.OwnBody is on.</summary>
     Hero Of(Job job)
     {
-        if (job != Job.Healer) return hero; if (!healer) healer = Resources.Load<Hero>("Celestia"); if (!healer) Debug.LogError("The body of Celestia is missing: Game / Build Celestia"); return healer ? healer : hero;
+        if (job != Job.Healer || !Celeste.OwnBody) return hero; if (!healer) healer = Resources.Load<Hero>("Celestia"); if (!healer) Debug.LogError("The body of Celestia is missing: Game / Build Celestia"); return healer ? healer : hero;
     }
 
     // How every hero was when the round began, and the round that is to begin again.
