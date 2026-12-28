@@ -10,7 +10,7 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - Celestia, after the fire: "her self buff aoe still kind big. put it same size with lin dom. also add pulsing effect with push enemy back . for 33 66 spell . on trigger, trigger 3 more push after  celestia teleport to safe range". Sanctuary's petals to 0.95 m, fewer marks, one gold edge; Unbroken Vow: three outward pulses after the teleport (`Holy.Pulse(Fighter who, int number, float wide)`, called by the fight lead; no chevrons) and something that shows the teleport. The fight lead does the ground mark and the push.
 - Unity: never quit or restart the owner's editor; start it only if it is not running.
 
-## Where VFX stands (29 December 2026, 05:50): start here
+## Where VFX stands (29 December 2026, 06:05): start here
 
 **1.25.1 is out (29 December 2026, 05:21), with ca055784.** In it: Lin's flowing fire with trails, flat burning steps, soft ground markers, rounder burning enemies, the new Fire Dome (ON; `Storm.On = false` in `Storm.cs` brings the old one back, film word `plates`), full precision in the first pass of `Crater.shader`. The critical blow is out.
 - Coordinator, 29 December: dome and fire accepted for 1.25.1 without waiting for the owner. The owner has not seen them yet.
@@ -25,7 +25,7 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - Done, seen in the browser: the breaking dome. Its shell tears into broad round pieces (`Firedome.shader`, `force`), round flames fly off it (`Domefire.Scraps`, in the mesh of the live fire, so without a draw of its own).
 - Fight lead, 29 December: Unity turn for 1.26 at about 05:40 with `claude/stacks` 0384e54e (holds ac9b4a2f, so everything of VFX); films a critical blow, the flames on fists and feet and the breaking dome, and sends the place.
 - **After the first Unity turn** (films and pictures: `D:\AnimeArt\HeroGacha\work\motion\unity-126`; fight lead: "It reads well"):
-  - Lin's flames on fists and feet and the trails look right in `hard-lin`. The rising flames while she stands still were not filmed: the film "stand" shows her without stacks.
+  - Lin's flames on fists and feet and the trails look right in `hard-lin`. The rising flames while she stands: see the second Unity turn below.
   - Aiming mark: nearly white, Lin's colour only in the inner circle, reach line faint, stays round over a crater (`Areas.Kind.Aim`). The ultimate lands 0.0 m from the place shown.
   - Fan of Lin's burning counter: round corners, round tongues.
   - Breaking dome: the puffs that sat round her like flowers and the thin slivers on the ground are gone; low round flames run out along the ground as far as the rule reaches (`Domefire.Blast`), and no scrap flies over her face.
@@ -34,7 +34,8 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
   - Straight light blows of lightning, enemies and Lielle could open to an even V, an arrowhead. The pair of tongues behind now turns to one side and the middle one is always long (`HitShape.hlsl`). Look at it with `WATER=2 bash Tools/look/run.sh hits`; the cold flames with `run.sh cold`.
   - Critical blow of Lin (`hard-lin`, build f998c618): accepted. One broad stroke of fire with a short flash, gone after about 7 pictures; Lin stays visible and the number is readable. Critical blow of Lielle: not judged yet. `hard-lielle2` (build 8967d785) is older than 5b83c3c6 and still shows the teal swirl, and her enemy stands at the edge of the picture; film her again with the enemy inside it.
   - Mistake to avoid: a comment put into the middle of a long line switches off the code behind it, and it still compiles. It happened three times on 29 December (Areas.cs; in Fx.cs the smoke of the breaking dome and the place of the sparks). Comments go to the end of the line; look at the diff for it before pushing.
-  - Next in Unity: film `stacks 12,Stand`, `Dome breaks`, Lielle's Attack 1, Attack 2 and Parting Smile; checks `areas,hits,dome,ball`; then `measure`.
+  - Second Unity turn on 77372081 (films: `unity-126\late`, folders `fire` and `lielle`), judged by VFX and the fight lead. Accepted: the breaking dome, Lielle's Attack 1 and Attack 2. Two things corrected afterwards, **seen only in the browser**: Lin's flames while she stands were only nubs on the balls, so fists looked like gloves; they are about 1.4 times as high now and stay behind the ball (`Flames.cs`). The burst of Parting Smile covered Lielle's face for about three pictures; tongues that fly back at the one who strikes stay short now (`Blaze.Burst`, for enemies too).
+  - Next in Unity: film Lin standing with 12 and with 2 stacks, Parting Smile, the pale aiming mark, sparks of Celestia and an enemy, a little smoke round the breaking dome; checks `areas,hits,dome,ball`; then `measure` (the cost of 1.26 is not measured, and never on a phone).
 - First Unity turn: `film stacks 3,stacks 12,Dome breaks,burning 3,lielle`, the drag with the aiming mark, checks `areas,hits,dome,ball,lin`, then `measure`.
 - With the interface lead: the new Fire Dome picture, `Design/cards/waiting/lin-skills.jpg` on `claude/design-lead-3-396d51`, already drawn.
 - Critical blow: back in; the stroke lasts .24 s longer than the blow stands still (`Strike.freeze`).

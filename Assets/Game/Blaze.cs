@@ -199,7 +199,7 @@ public class Blaze : MonoBehaviour
         var view = FollowCam.View; var lean = Quaternion.Inverse(view) * away; float spin = Random.value < .5f ? -1 : 1, start = Random.Range(0, 360);
         for (int i = 0; i < count; i++)
         {
-            float a = (start + (i + Random.Range(-.3f, .3f)) * 360 / count) * Mathf.Deg2Rad; var d = new Vector3(Mathf.Cos(a), Mathf.Sin(a)); float l = size * Random.Range(.55f, 1) * (1 + .55f * Mathf.Max(-.6f, Vector3.Dot(d, lean)));
+            float a = (start + (i + Random.Range(-.3f, .3f)) * 360 / count) * Mathf.Deg2Rad; var d = new Vector3(Mathf.Cos(a), Mathf.Sin(a)); float l = size * Random.Range(.55f, 1) * (1 + .55f * Mathf.Max(-.6f, Vector3.Dot(d, lean))); if (Vector3.Dot(d, lean) < -.15f) l *= .4f;          // those that would fly back over the one who strikes stay short: no fire before a face
             Throw(at + view * (d * size * .06f + Vector3.back * .02f * i), view * d * l, view * new Vector3(-d.y, d.x) * (spin * l * Random.Range(.25f, .60f)), Vector3.up * .5f, size * Random.Range(.13f, .20f), life * Random.Range(.8f, 1.15f), cold);
         }
     }
