@@ -45,6 +45,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- 28 December: "Add do not turn off screen for settings". A switch "Keep screen on" on the Settings page: interface lead.
 - 28 December: "Add settings . Allow sound setting, fps or hz change". Settings page with frame rate: interface lead, `settings.md`. Sound: the game has none; waiting for the owner (add sounds: free ones need their yes to download).
 - 28 December: "Optimzed perf and battery consumption without breaking the game or make it less smooth". Fight lead with one worker, `performance.md`; measure first, no lower frame rate in fights.
 - 28 December: "Also fix lin down posture with weird hand". Read as: her knocked-down and lying poses. Design lead.
