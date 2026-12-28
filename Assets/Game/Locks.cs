@@ -32,6 +32,7 @@ public abstract partial class Ranked
     /// <summary>Every picture: who is locked, who is in combat, how fast this one goes.</summary>
     void Bind()
     {
+        Stands();
         Notice_(); var foe = Against as Ranked; if (!Alive || !Arena.Fighting) { Locking = null; InCombat = false; fought = null; sure = 0; }
         else
         {

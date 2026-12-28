@@ -18,10 +18,10 @@ public static class LockCheck
     class Eye { public Vector3 at; public int frame = -9; public bool combat, dashed; public float since, wrong; }
     class Sum { public float way, time, top; }
     static readonly Dictionary<Ranked, Eye> eyes = new(); static readonly Dictionary<(Job job, bool combat), Sum> speeds = new(); static readonly List<(Ranked who, Ranked other, float at, Vector3 from, bool broken, bool seen)> later = new(); static readonly Dictionary<Ranked, float> hunts = new();
-    static List<string> scenes; static readonly Dictionary<Ranked, (Ranked now, Ranked before, float at, float none)> aims = new(); static readonly Dictionary<Ranked, (Ranked to, float at)> sent = new(); static float watched; static int changes, returns, without, twice, strangers, crowds;
+    static readonly Dictionary<Ranked, (bool up, float quiet, float without)> guards = new(); static int ups, lacking, lingering, others; static float guarded; static List<string> scenes; static readonly Dictionary<Ranked, (Ranked now, Ranked before, float at, float none)> aims = new(); static readonly Dictionary<Ranked, (Ranked to, float at)> sent = new(); static float watched; static int changes, returns, without, twice, strangers, crowds;
     static int locks, many, cut, bad, dashes, unfit, broken, through, stunned, bound, reached, open, behind, critical, leaps; static float back, fought; static string first; static bool on; public static bool Loud; public static System.Action<string> Told;
 
-    public static void Begin() { eyes.Clear(); speeds.Clear(); later.Clear(); hunts.Clear(); scenes = null; aims.Clear(); sent.Clear(); watched = 0; changes = returns = without = twice = strangers = crowds = 0; locks = many = cut = bad = dashes = unfit = broken = through = stunned = bound = reached = open = behind = critical = leaps = 0; back = fought = 0; first = ""; }
+    public static void Begin() { eyes.Clear(); speeds.Clear(); later.Clear(); hunts.Clear(); scenes = null; guards.Clear(); ups = lacking = lingering = others = 0; guarded = 0; aims.Clear(); sent.Clear(); watched = 0; changes = returns = without = twice = strangers = crowds = 0; locks = many = cut = bad = dashes = unfit = broken = through = stunned = bound = reached = open = behind = critical = leaps = 0; back = fought = 0; first = ""; }
     /// <summary>Own listeners, beside those of other checks.</summary>
     public static void Listen()
     {
@@ -48,14 +48,14 @@ public static class LockCheck
             later.RemoveAt(i);
         }
         if (!Arena.Fighting) { eyes.Clear(); aims.Clear(); return; }
-        if (scenes == null && Ranked.Scenes) { scenes = Ranked.Aimed(); eyes.Clear(); aims.Clear(); return; }
-        Aims(dt);
+        if (scenes == null && Ranked.Scenes) { scenes = Ranked.Aimed(); scenes.AddRange(Hero.Angles()); eyes.Clear(); aims.Clear(); return; }
+        Aims(dt); Stances(dt);
         foreach (var f in Fighter.All)
         {
             if (f is not Ranked { Alive: true } r || r is Foe { Giant: true } or Foe { Dummy: true }) continue; if (!eyes.TryGetValue(r, out var e)) eyes[r] = e = new Eye { since = Time.time, combat = r.InCombat }; var at = Flat(r.transform.position); float went = Time.frameCount - e.frame == 1 ? (at - e.at).magnitude / dt : -1; e.at = at; e.frame = Time.frameCount; if (r.InCombat != e.combat) { e.combat = r.InCombat; e.since = Time.time; }
             fought += dt; int held = 0; foreach (var g in Fighter.All) if (g is Ranked { Alive: true } o && o.Locking == r) held++; if (held > 0) locks++; if (held > 1) many++;
             bool support = Kit.Of(r.Class).role == Role.Support; if (!Judged.Class(r.Class)) continue;
-            if (went >= 0 && r.Runs && !r.Dashing && !e.dashed && !r.Catching && !r.Carried && r is not Hero { Rushing: true } && Time.time - e.since > Settled) { var key = (support ? Job.Supporter : r.Class, r.InCombat); if (!speeds.TryGetValue(key, out var s)) speeds[key] = s = new Sum(); s.way += r.Going.magnitude * dt; s.time += dt; s.top = Mathf.Max(s.top, (r.Going - r.Nudged).magnitude); }
+            if (went >= 0 && r.Runs && !r.Dashing && !e.dashed && !r.Catching && !r.Carried && !r.Expelled && r is not Hero { Rushing: true } && Time.time - e.since > Settled) { var key = (support ? Job.Supporter : r.Class, r.InCombat); if (!speeds.TryGetValue(key, out var s)) speeds[key] = s = new Sum(); s.way += r.Going.magnitude * dt; s.time += dt; s.top = Mathf.Max(s.top, (r.Going - r.Nudged).magnitude); }
             e.dashed = r.Dashing; if (support) continue;
             bool astray = r.InCombat && !r.Called_ && !r.Stunned && !r.Carried && !r.Dashing && !r.Bound(r.Against as Ranked); if (astray) { bool group = false; foreach (var g in Fighter.All) if (g is Ranked { Alive: true } o && r.Bound(o) && !r.Avoids(o)) group = true; astray = group; } e.wrong = astray ? e.wrong + dt : 0; if (e.wrong > Look) { e.wrong = 0; bad++; Say_($"{r.name} ({r.Class}) is locked and fights {(r.Against ? r.Against.name : "nobody")}, who is not in the lock"); }
         }
@@ -74,6 +74,18 @@ public static class LockCheck
         }
     }
 
+    /// <summary>The block stance: who takes it, that it is there while there is a reason and gone soon after.</summary>
+    static void Stances(float dt)
+    {
+        foreach (var f in Fighter.All)
+        {
+            if (f is not Ranked { Alive: true } r) continue; guards.TryGetValue(r, out var was);
+            if (r.InStance && !r.Guarder) { others++; Say_($"{r.name} ({r.Class}) takes the stance"); }
+            if (r.Guarder) { guarded += dt; if (r.InStance && !was.up) ups++; was.quiet = r.Provoked ? 0 : was.quiet + dt; was.without = r.Provoked && !r.InStance ? was.without + dt : 0; if (r.InStance && was.quiet > Ranked.Lingers + .1f) { lingering++; was.quiet = 0; Say_($"{r.name} keeps the stance"); } if (was.without > .1f) { lacking++; was.without = 0; Say_($"{r.name} has a reason and no stance"); } }
+            was.up = r.InStance; guards[r] = was;
+        }
+    }
+
     static float Wants(Job job, bool combat) => job == Job.Supporter ? combat ? Pace.WalkMedium : Pace.WalkFast : job == Job.Assassin ? combat ? Pace.RunMedium : Pace.RunFast : combat ? Pace.RunLow : Pace.RunMedium;
     public static IEnumerable<string> Lines()
     {
@@ -86,6 +98,7 @@ public static class LockCheck
         if (scenes == null) yield return "aims: never enough fighters for the set scenes, not judged"; else foreach (var l in scenes) yield return l;
         float minutes = Mathf.Max(.01f, watched / 60); yield return $"aims: {changes / minutes:0.0} changes of a living target a minute of a fighter, {returns / minutes:0.00} of them back again within 2 s {Say(returns / minutes < 2)}";
         yield return $"aims: without a target while enemies live {without} times {Say(without == 0)}; dashes of others than warrior and assassin {strangers} {Say(strangers == 0)}; two dashes for one way in {twice} {Say(twice == 0)}; two warriors for one dash {crowds} {Say(crowds == 0)}";
+        yield return $"blocks: stance up {ups / Mathf.Max(.01f, guarded / 60):0.0} times a minute of a warrior or knight; missing {lacking} {Say(lacking == 0)}, kept too long {lingering} {Say(lingering == 0)}, taken by another class {others} {Say(others == 0)}";
         yield return $"locks: {locks} pictures of somebody locked, {many} of them by several {Say(locks > 0)}; a locked warrior or assassin who fights somebody outside of the lock: {bad} {Say(bad == 0)}";
         yield return $"locks: {dashes} dashes of assassins, {unfit} not to the weakest at the longest range {Say(unfit == 0)}; {reached} arrived there, {open} stunned for a moment, behind the target {behind}, stopped on the way there {cut} {(reached - cut < 5 ? "too few to judge" : Say(behind >= (reached - cut) * .6f))}, first hit critical {critical} {(reached < 5 ? "too few to judge" : Say(critical > 0))}";
         yield return $"locks: {broken} dashes broken up by a warrior, short stun {stunned}, thrown back {back / Mathf.Max(1, broken):0.00} m on average, still at each other {bound} {(broken < 3 ? "too few to judge" : Say(stunned >= broken * .7f && bound >= broken * .7f))}; {leaps} short dashes of warriors to a new target {(leaps == 0 ? "not seen" : "ok")}{(first == "" ? "" : "; first: " + first)}";

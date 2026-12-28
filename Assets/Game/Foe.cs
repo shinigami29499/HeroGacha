@@ -75,12 +75,15 @@ public partial class Foe : Ranked
         if (!Alive) { Left--; if (Left == 0 && Arena.Coming == 0) Fx.Slow(.3f, .45f); }       // the last one falls in slow motion
     }
 
+    /// <summary>A block by chance: with the chance of the class, only inside its front angle.</summary>
+    public bool Guards_(Fighter by, in Strike s, float luck) => luck < Stats.Of(job).block && Inside(by, s, Stats.Of(job).angle);
+
     /// <summary>Warriors and knights have a default block, with the chance of their class (Stats); plain enemies count as warriors, nobody else has one (owner, 28 December 2026). Against light blows only: heavy ones and fire go through. Then it strikes back at once.</summary>
     protected override bool Parry(Fighter by, Strike s, Vector3 point)
     {
-        if (Giant || Dummy && Playground.Still || !Inside(by, s, Stats.Of(job).angle)) return false;
-        if (guard > 0 && !s.heavy) { }
-        else if (s.heavy || s.weight > 0 || Stunned || move != null || !Has("block") || Random.value >= Stats.Of(job).block) return false;
+        if (Giant || Dummy && Playground.Still) return false;
+        if (guard > 0 && !s.heavy) { if (!Inside(by, s, Stats.Of(job).angle)) return false; }
+        else if (s.heavy || s.weight > 0 || Stunned || move != null || !Has("block") || !Guards_(by, s, Random.value)) return false;
         guard = .34f; wait = .1f; Guards++; Texts.Say(this, Texts.Block, Texts.Event);
         Face(by.transform.position - transform.position);
         var away = -Aim;
@@ -107,6 +110,7 @@ public partial class Foe : Ranked
             foreach (var h in Hero.Team.ToArray())
             {
                 if (back || !h.Alive) continue; float far = Flat(h.transform.position - at).magnitude;
+                if (Vector3.Dot(Flat(h.transform.position - at), way) > 0 && Vector3.Cross(Flat(h.transform.position - at), way).magnitude < .6f) h.Aimed(.1f, -way);          // the star is on its way to her
                 if (far < 1.3f && warned.Add(h)) h.Shot(by);                                                   // she may step aside or raise the dome in time
                 if (far >= (h.Guarding ? 1.2f : .42f)) continue;
                 if (h.Guarding) { h.Deflect(by, at, ride, star.damage); hero = h; back = true; way = Flat(by.transform.position - at).normalized; tone = Color.red; t = 0; }
