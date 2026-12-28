@@ -9,6 +9,8 @@ Held by: orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 (Orca, `HG release
 - Main folder: at the join commit the two `loop.mp4.meta`; leave the rest (report sent to main, `msg_abbf3ea4d71c`). `SESSIONS_HANDOVER.md` moved to `D:/AnimeArt/HeroGacha/work/old-agent-files/` (main's yes).
 - Next step: wait for the fight lead's pass, then join, build, start, one fight, push, `release.py` with the lines below ("Taking over and shipping", `WORKING.md`). Tell the main session before and after `main` moves.
 
+Owner, 28 December, through the main session (`msg_91289e29b52d`): decide obvious things and what you are confident suits their taste, say it in one line in READY. Still theirs: money, sign-ins, downloads and installs, deleting for good, messages to people, a new class, and what they want to see first. Tests stay as they are. 1.4 ships as soon as it passes.
+
 ## 1.4: patch notes draft (build 4)
 
 Class stats (`591d483`) and Lin's attack 1 and 2 (`a39c887`, both in `claude/fight-lead`). Add what else has passed by then; drop what has not.
