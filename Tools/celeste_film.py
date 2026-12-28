@@ -6,7 +6,7 @@ import os, sys, math, glob, json, subprocess
 _all = sys.argv[sys.argv.index("--") + 1:]; _source, _out = _all[0], os.path.abspath(_all[1]); _mode = _all[2] if len(_all) > 2 else "poses"; _py = _all[3] if len(_all) > 3 else "D:/AnimeArt/env/Scripts/python.exe"
 sys.argv = sys.argv[:sys.argv.index("--") + 1] + [_source, os.path.join(_out, "model")]
 _tools = os.path.dirname(os.path.abspath(__file__)); __file__ = os.path.join(_tools, "make_celeste.py"); exec(compile(open(__file__, encoding="utf-8").read(), "make_celeste.py", "exec"))
-for _n in ("play_moves.py", "healer_moves.py"): exec(compile(open(os.path.join(_tools, _n), encoding="utf-8").read(), _n, "exec"))
+for _n in ("play_moves.py", "healer_moves.py"): exec(compile(open(os.environ.get("PLAYMOVES" if _n == "play_moves.py" else "", os.path.join(_tools, _n)), encoding="utf-8").read(), _n, "exec"))          # PLAYMOVES: another version of the solver, to compare
 
 # her painted eyes and mouth on the pictures of the source
 _skin = os.path.join(folder, "face.png")
@@ -56,6 +56,7 @@ def film(check=None):
         for j in range(-5, 6):
             k = len(vs); x, y = i * step_ + (j % 2) * step_ / 2, j * step_; vs += [(x + .045 * math.cos(a), y + .045 * math.sin(a), -.004) for a in np.linspace(0, math.tau, 10, endpoint=False)]; fs.append(list(range(k, k + 10)))
     me = bpy.data.meshes.new("floor"); me.from_pydata(vs, [], fs); me.materials.append(mat); floor = bpy.data.objects.new("floor", me); bpy.context.scene.collection.objects.link(floor)
+    if not check: BODY.eye = TO.T @ np.array((-math.cos(SIDE), -.40, math.sin(SIDE))) * 12 + vec(0, .9, 0)          # she gives way to the camera that films her, as in the game to the game's own
     calm = CALM["stand"]; walk = Walk(); dress = Dress(BODY); travel = np.zeros(2); clock = [0.]; count = [0]; labels = []; worst = {}
     def go(label, length, pose, way=(0, 0), mood=None, record=True):
         t = 0.

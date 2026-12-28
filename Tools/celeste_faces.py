@@ -1,6 +1,7 @@
 """celeste_faces.py: does the staff, its head or a hand cover Celeste's face, as the game's camera sees it (FollowCam.cs)? Run through celeste_film.py ... faces.
 Every second step of the simulation (30 a second) is looked at from several places: she may stand up to 4 m beside the middle of the picture and face up to 50 degrees into or out of it.
-Facing the other side she is the mirror image, so one side stands for both. A moment counts when one point of her face that the camera would see lies behind the staff or a hand."""
+Facing the other side she is the mirror image, so one side stands for both. A moment counts when one point of her face that the camera would see lies behind the staff or a hand.
+A long run can be cut up: FACEFROM, FACETO (moments), FACEOUT (a file that gets the counts). FACEQUICK: 6 views instead of 16. FACESTUCK: only whether the staff sticks in her body, hair or clothes."""
 import re
 _P = math.radians(44); _AWAY = 12.
 def _camera(yaw, dx):
@@ -47,7 +48,7 @@ class Part:
         np.add.at(out, s.r, np.einsum("nij,nj->ni", tab[s.c], s.co) * s.w[:, None]); return out / s.sum
 
 class Faces:
-    def __init__(s): s.got = None; s.count = 0; s.bad = {}; s.worst = {}; s.views = {}; s.gap = {}; s.stuck = {}; s.why = {}; s.shown = {}
+    def __init__(s): s.full = {}; s.got = None; s.count = 0; s.bad = {}; s.worst = {}; s.views = {}; s.gap = {}; s.stuck = {}; s.why = {}; s.shown = {}
     def pick(s, body):
         names = body.names; main = np.full(len(body.co), -1); best = np.zeros(len(body.co))
         for r, c, w in zip(body.r, body.c, body.w):
@@ -69,11 +70,16 @@ class Faces:
                 sys.exit()
         if s.count < int(os.environ.get("FACEFROM", "0")):          # moments already looked at in a run that was stopped: she only moves on
             s.count += 1; return
+        if s.count >= int(os.environ.get("FACETO", "1000000")): s.report(); sys.exit()
+        if os.environ.get("FACESTUCK"):
+            if s.count % 500 == 0: print("PROGRESS", s.count, label, flush=True)
+            s.count += 1; B.pose(p); fists(B, 1., .25 + .75 * max(B.grip, B.hold_robe)); hold_staff(B); B.place(); s.cut(label, B, body); return
         hit = {}; gap = 0.
         if not hasattr(s, "part"): s.part = Part(body, s.got)
         for k, (name, eye) in enumerate(VIEWS):
             # the staff gives way to the camera that looks, so she is posed anew for every one
             B.eye = eye; B.pose(p); fists(B, 1., .25 + .75 * max(B.grip, B.hold_robe)); hold_staff(B); B.place(); gap = max(gap, B.gap)
+            if B.grip > .99: s.full[label] = max(s.full.get(label, 0), B.gap)
             fr = B.frame(); pl = s.part.places(fr)
             if k == 0:          # the head is the same from everywhere
                 fc = head.places(fr, mood); ft = fc[head.tri]; mid = fc.mean(0); normal = np.cross(ft[:, 1] - ft[:, 0], ft[:, 2] - ft[:, 0])
@@ -111,6 +117,7 @@ class Faces:
             for name in ACTS: go("moves out of a walk", 1.0, lambda t: calm, way); go("moves out of a walk", 1.6, lambda t: back(name, t))
             go("moves out of a walk", 1.0, lambda t: calm, way); go("hit out of a walk", 1.35, hit)
     def report(s):
+        if os.environ.get("FACEOUT"): json.dump(dict(count=s.count, first=int(os.environ.get("FACEFROM", "0")), views=len(VIEWS), bad=s.bad, gap=s.gap, full=s.full, stuck=s.stuck, seen=s.views), open(os.environ["FACEOUT"], "w"))
         print("CHECK face, moments looked at", s.count, "views", len(VIEWS))
         total = dict(moments=0, staff=0, hands=0, any=0)
         for label, a in s.bad.items():

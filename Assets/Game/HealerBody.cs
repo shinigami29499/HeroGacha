@@ -6,7 +6,7 @@ public class HealerBody
 {
     const float Foot = .80f;          // the staff in the fight, metres below the fist
     // Metres on the screen between the middle of her face and: the shaft, the middle of the head of the staff (a ring), a fist. The same numbers as in Tools/play_moves.py.
-    const float OffShaft = .17f, OffHead = .26f, OffFist = .20f, HeadAt = .51f, Slide = .18f;
+    const float OffShaft = .17f, OffHead = .26f, OffFist = .20f, HeadAt = .51f, Slide = .18f, SlideBoth = .04f;
     const float Fists = .07f;          // so near do the two hands come on the shaft, unless a pose asks for less
     readonly Transform root, staff, neck, head, chest; readonly Poser poser; readonly Cloth cloth;
     readonly Transform[] upper = new Transform[2], lower = new Transform[2], hand = new Transform[2];          // 0 left, 1 right
@@ -45,21 +45,22 @@ public class HealerBody
         float holding = 1 - p.lying, scale = hand[0].lossyScale.x / handScale;
         void Turn(int i, Vector3 along, float much) { var full = Grip(i, along) * root.rotation * handRest[i]; hand[i].rotation = Quaternion.Slerp(hand[i].rotation, full, much); }
 
+        float on = 1 - Mathf.Pow(1 - p.both * holding, 4);          // how far the second hand is on the staff: there long before the reach ends
         // Neither the staff nor the fist that holds it stands before her face: the fist gives way, then the staff leans. The turn of the fist moves the staff a little, so both are settled in a few rounds.
         Vector3 asked = way, aim = hand[first].position; var was = hand[first].rotation;
         for (int i = 0; i < 4; i++)
         {
-            var go = ClearFace(Palm(first), asked, scale, out way);
+            var go = ClearFace(Palm(first), asked, scale, on, out way);
             if (go.sqrMagnitude > 1e-6f) { aim += go; Reach(first, aim); }
             hand[first].rotation = was; Turn(first, way, holding);
         }
-        ClearFace(Palm(first), asked, scale, out way, true); hand[first].rotation = was; Turn(first, way, holding);          // an arm may not get as far as was asked
+        ClearFace(Palm(first), asked, scale, on, out way, true); hand[first].rotation = was; Turn(first, way, holding);          // an arm may not get as far as was asked
         var fist = Palm(first); float raise = Mathf.Max(0, root.position.y + .02f - (fist.y - way.y * Foot)) / Mathf.Max(.3f, way.y); var at = fist + way * raise;          // a staff that would go into the floor slides up in her fist
         var lay = head.position;
         var lain = new Vector3(root.position.x, root.position.y + .035f, root.position.z) + ahead * .40f + near * (Vector3.Dot(lay - root.position, near) + .22f);
         staff.SetPositionAndRotation(Vector3.Lerp(at, lain, Mathf.SmoothStep(0, 1, p.lying)), Quaternion.LookRotation(way, near) * Quaternion.Inverse(Quaternion.LookRotation(root.forward, up)) * root.rotation * staffRest);
 
-        float grip = p.both * holding, on = 1 - (1 - grip) * (1 - grip) * (1 - grip); Gap = 0;          // a reaching hand is at the shaft long before the reach ends: the other fist has often given way to the side
+        float grip = p.both * holding; Gap = 0;
         var to = Vector3.zero;
         if (grip > 0)
         {
@@ -108,13 +109,13 @@ public class HealerBody
     }
 
     /// <summary>Returns how far the fist gives way; lean: the new direction of the staff. stay: the fist stays where it is.</summary>
-    Vector3 ClearFace(Vector3 fist, Vector3 way, float scale, out Vector3 lean, bool stay = false)
+    Vector3 ClearFace(Vector3 fist, Vector3 way, float scale, float on, out Vector3 lean, bool stay = false)
     {
         lean = way; if (!Camera.main) return Vector3.zero;
         var off = Seen(fist, out var near, out var view); var right = Vector3.Cross(Vector3.up, view).normalized; float side = Vector3.Dot(off, right) >= 0 ? 1 : -1;
         var go = Vector3.zero; float far = off.magnitude;
         if (near > -.08f && far < OffFist * scale) go = (far > 1e-4f ? off / far : right * side) * (OffFist * scale - far);
-        float more = Short(fist + go, way, scale); if (more > 0) go += right * (side * Mathf.Min(Slide * scale, more));
+        float more = Short(fist + go, way, scale); if (more > 0) go += right * (side * Mathf.Min(Mathf.Lerp(Slide, SlideBoth, on) * scale, more));          // held with both hands it leans more and slides less, or the second arm does not reach
         if (stay) go = Vector3.zero;
         if (Short(fist + go, way, scale) <= 0) return go;
         // The staff turns about the line of sight until it is clear, first to the side the fist is on.

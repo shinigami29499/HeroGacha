@@ -81,7 +81,7 @@ class Body:
         high = (p["hip"][1] + (.95 - p["hip"][1]) * .22 if s.low else p["hip"][1]) * s.leg; low = Frame(p["pelvis"], p["turn"]); s.hips = s.root + ahead * p["hip"][0] * s.leg + up * (high + s.ankle) - low @ s.socket; s.place()
         for n, q in (("C_Hips", low), ("C_Spine", Between(.35)), ("C_Chest", Between(.7)), ("C_UpperChest", Between(1))): s.put(B_(n), q)
         s.put(B_("C_Neck"), part_of(Between(1), .45)); t_ = p["twist"]; level = spin(up, max(t_ - 45, min(t_ + 45, min(28, max(-25, t_ * .4))))); lies = p.get("lying", 0); s.lying = lies          # she looks at the enemy, her head level
-        s.put(B_("C_Head"), level @ part_of(level.T @ Between(1), lies)); s.fell = 0; s.staff_way = unit(World(p["staff"])) if "staff" in p else None; s.hold_robe = p.get("hold", 0); s.grip = p.get("both", 0) * (1 - lies); s.gap = 0; s.on = 1 - (1 - s.grip) ** 3          # a reaching hand is at the shaft long before the reach ends: the other fist has often given way to the side
+        s.put(B_("C_Head"), level @ part_of(level.T @ Between(1), lies)); s.fell = 0; s.staff_way = unit(World(p["staff"])) if "staff" in p else None; s.hold_robe = p.get("hold", 0); s.grip = p.get("both", 0) * (1 - lies); s.gap = 0; s.on = 1 - (1 - s.grip) ** 4          # a reaching hand is at the shaft long before the reach ends: the other fist has often given way to the side
         def Bend(a, b, c, goal, hint, back):
             A, x, y = s.at[a], np.linalg.norm(s.at[b] - s.at[a]), np.linalg.norm(s.at[c] - s.at[b]); way = goal - A; d = min(max(np.linalg.norm(way), abs(x - y) + .02), (x + y) * .998); way = unit(way) if np.linalg.norm(way) > 1e-3 else ahead
             hint = hint - way * (hint @ way); hint = unit(hint) if np.linalg.norm(hint) > 3e-3 else unit(near - way * (near @ way)); k = min(1, max(-1, (x * x + d * d - y * y) / (2 * x * d))); joint = way * k * x + hint * math.sqrt(1 - k * k) * x
@@ -148,7 +148,7 @@ class Body:
         go = vec(0, 0, 0); far = np.linalg.norm(off)
         if near > -.08 and far < OFF_FIST: go = (off / far if far > 1e-4 else right * side) * (OFF_FIST - far)
         more = short(fist + go, way)
-        if more > 0: go = go + right * side * min(SLIDE, more)
+        if more > 0: go = go + right * side * min(SLIDE + (SLIDE_BOTH - SLIDE) * s.on, more)          # held with both hands it leans more and slides less, or the second arm does not reach
         if stay: go = vec(0, 0, 0)
         if short(fist + go, way) <= 0: return go, way
         k_ = np.array(((0, -v[2], v[1]), (v[2], 0, -v[0]), (-v[1], v[0], 0))); k2 = k_ @ k_
@@ -300,6 +300,7 @@ class Sheet:
 THIGH, SHIN, ARM = .100, .085, .075
 # metres on the screen between the middle of her face and: the shaft, the middle of the head of the staff (a ring), a fist. The same numbers as in Assets/Game/HealerBody.cs
 OFF_SHAFT, OFF_HEAD, OFF_FIST, HEAD_AT, SLIDE = .17, .26, .20, .51, .18
+SLIDE_BOTH = .04
 FISTS = .07          # so near do the two hands come on the shaft, unless a pose asks for less
 def outside(p, a, b, radius, longer, home):
     way = b - a; far = np.linalg.norm(way); way = way / far; mid = a + way * np.clip((p - a) @ way, 0, far + longer)[:, None]; off = p - mid; inside = np.linalg.norm(off, axis=1) < radius
