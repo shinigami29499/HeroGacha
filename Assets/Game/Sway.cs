@@ -233,11 +233,14 @@ public partial class Sway : MonoBehaviour
         {
             float length = math.length(want); if (length <= 1e-5f || math.lengthsq(to) <= 1e-10f) return want;
             float3 a = want / length; float same = math.dot(a, to); if (same > 1 - 1e-5f) return want;
+            if (same < -1 + 1e-5f) return math.mul(quaternion.AxisAngle(Aside(a), math.min(most, math.PI)), a) * length;          // nearly opposite: the engine takes the side from want alone
             float3 side = math.cross(a, to); float sine = math.length(side), angle = math.atan2(sine, same);
             if (angle <= most) return to * length;
             side = sine > 1e-6f ? side / sine : Unit(math.cross(a, math.abs(a.y) < .9f ? new float3(0, 1, 0) : new float3(1, 0, 0)));
             return math.mul(quaternion.AxisAngle(side, most), a) * length;
         }
+        /// <summary>A way at right angles to n (length 1), the one the engine picks.</summary>
+        static float3 Aside(float3 n) => math.abs(n.z) > .70710678f ? new float3(0, -n.z, n.y) / math.sqrt(n.y * n.y + n.z * n.z) : new float3(-n.y, n.x, 0) / math.sqrt(n.x * n.x + n.y * n.y);
         /// <summary>The shortest turn that brings the way a onto the way b.</summary>
         internal static quaternion Between(float3 a, float3 b)
         {
