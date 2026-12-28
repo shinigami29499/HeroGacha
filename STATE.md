@@ -55,6 +55,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- 28 December: "Demo ui is good but then button to select under the tab is extremtly bad. Also pose contain too much". Interface lead: drawing of new buttons and a shorter Pose list first.
 - 28 December: "Fix light source. Fire and holy beam is light source. Them before tint by battle ground color is bad. Plz fix this". Fight lead: fire and holy light keep their own colour on any ground.
 - 28 December: "Lin dom now pushed back attacker only instead of stun / Add tooltip for deflect / Dom now immune to crowd control". Fight lead, texts with the interface lead. Read as: Lin's dome only; push instead of stun; immune to all crowd control; a Deflect keyword.
 - 28 December: "Lin need better flying knee / Airborn need better motion / Lin attack 2 convert to 2 kick 1 punch chain instead of current / Change current kick to be more like karate round house kick for attack 1. Do some research on it". Fight lead, `lin-kicks-knee-air.md`.
