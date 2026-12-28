@@ -111,6 +111,9 @@ fight.next = Stronger enemies
 fight.giant = A giant is coming
 fight.last = Last round
 fight.named = {0} is coming
+// The story lead's names of the two giants, by the chapter in whose last round each comes.
+giant.4 = The Eldest
+giant.8 = The Lantern Eater
 
 update.wait = You can keep playing.
 

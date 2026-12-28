@@ -85,7 +85,7 @@ public static class BookCheck
         {
             Frames.Pretend = screen; string s = touch("settings"); yield return Calm(); var offer = Frames.Offered();
             var button = Hud.Area("settingsarea"); log.WriteLine($"settings, {s}: page {Hud.Page}, {offer.Count} frame rates {Say(Hud.Page == "settings" && offer.Count == (screen.Length > 1 ? 4 : 2))}");
-            var names = new List<string> { "setbackarea", "numbers", "words", "shake", "keepon" }; foreach (int rate in offer) names.Add("fps" + rate);
+            var names = new List<string> { "setbackarea", "numbers", "words", "shake", "keepon" }; if (Hud.Sounding) names.AddRange(new[] { "sound", "volume", "vibration" }); foreach (int rate in offer) names.Add("fps" + rate);
             string bad = ""; for (int i = 0; i < names.Count; i++) { var a = Hud.Area(names[i]); if (Mathf.Min(a.width, a.height) < 144 * Hud.Unit - .5f) bad += $" {names[i]} {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0};"; for (int k = i + 1; k < names.Count; k++) if (a.Overlaps(Hud.Area(names[k]))) bad += $" {names[i]} over {names[k]};"; }
             log.WriteLine($"settings, {names.Count} places to touch{bad} {Say(bad == "")}");
             foreach (int rate in offer) { s = touch("fps" + rate); yield return null; log.WriteLine($"settings, {s}: the game draws {Application.targetFrameRate}, kept {Saved.Rate} {Say(Application.targetFrameRate == rate && Saved.Rate == rate)}"); }

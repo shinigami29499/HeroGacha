@@ -10,6 +10,11 @@ public static class Saved
     public static bool Auto { get => PlayerPrefs.GetInt("auto", 0) == 1; set => PlayerPrefs.SetInt("auto", value ? 1 : 0); }
     public static int Speed { get => PlayerPrefs.GetInt("speed", 1); set => PlayerPrefs.SetInt("speed", value); }
     public static int Weather { get => PlayerPrefs.GetInt("weather", 0); set => PlayerPrefs.SetInt("weather", value); }
+    /// <summary>Sound on, how loud from 0 to 1, and vibration. The listener is set here alone; what vibrates asks Vibration first.</summary>
+    public static bool Sound { get => PlayerPrefs.GetInt("sound", 1) == 1; set { PlayerPrefs.SetInt("sound", value ? 1 : 0); Hear(); } }
+    public static float Volume { get => PlayerPrefs.GetFloat("volume", .8f); set { PlayerPrefs.SetFloat("volume", Mathf.Clamp01(value)); Hear(); } }
+    public static bool Vibration { get => PlayerPrefs.GetInt("vibration", 1) == 1; set => PlayerPrefs.SetInt("vibration", value ? 1 : 0); }
+    [RuntimeInitializeOnLoadMethod] public static void Hear() => AudioListener.volume = Sound ? Volume : 0;
     /// <summary>The screen does not go dark while the game is open: a fight plays without a touch.</summary>
     public static bool KeepOn { get => PlayerPrefs.GetInt("keep on", 1) == 1; set { PlayerPrefs.SetInt("keep on", value ? 1 : 0); Wake(); } }
     public static void Wake() => Screen.sleepTimeout = KeepOn ? SleepTimeout.NeverSleep : SleepTimeout.SystemSetting;
