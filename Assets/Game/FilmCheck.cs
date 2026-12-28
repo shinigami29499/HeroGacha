@@ -31,7 +31,7 @@ public static class FilmCheck
         var end = new WaitForEndOfFrame(); Texture2D cut = null; Fighter aim = null; string scene = ""; int shot = 0, tick = 0; float speed = Fx.Speed; int sky = Weather.Kind; var log = new StringWriter();
         if (System.Array.Exists(only, Whole)) { yield return Field(folder, log); only = System.Array.FindAll(only, x => !Whole(x)); if (only.Length == 0) { File.WriteAllText(folder + "/log.txt", log.ToString()); yield break; } }
         bool Word(string word) { int had = only.Length; only = System.Array.FindAll(only, x => !x.Equals(word, System.StringComparison.OrdinalIgnoreCase)); return only.Length < had; }
-        bool sided = Word("side"), healer = Word("healer"), ally = Word("ally") && healer, wide = Word("wide"); var who = healer ? Job.Healer : Job.Warrior; if (healer && only.Length == 0) only = Hers;
+        bool sided = Word("side"), healer = Word("healer"), ally = Word("ally") && healer, wide = Word("wide"); foreach (var kind in new[] { "fighter", "shield", "caster", "giant", "eldest", "eater" }) if (Word(kind)) Arena.Worn = kind; var who = healer ? Job.Healer : Job.Warrior; if (healer && only.Length == 0) only = Hers;
         Time.captureFramerate = 60; Fx.Speed = 1; Weather.Set(0); Playground.Enter(who); for (int i = 0; i < 30; i++) yield return null;
         for (int view = 0; view < (sided ? 2 : 1); view++)
         for (int side = 0; side < 2; side++)
@@ -127,7 +127,7 @@ public static class FilmCheck
             void Begin(string name) { if (scene != "") log.WriteLine($"{scene}: {shot} pictures"); scene = name + ", " + way + (view == 1 ? ", from the side" : ""); shot = tick = 0; Directory.CreateDirectory($"{folder}/{scene}"); }
             IEnumerator Back() { TouchPad.Demo = Vector2.zero; var star = Hero.Team[0]; star.Leave(1); star.Cleanse(); star.Renew(); star.Await(place); if (healer && Hero.Team.Count > 1 && Hero.Team[1].Alive) { Hero.Team[1].Leave(1); Hero.Team[1].Await(place + new Vector3(side == 0 ? 2.3f : -2.3f, 0, -1.2f)); } for (int i = 0; i < 75; i++) yield return null; }          // the camera comes after her
         }
-        FollowCam.Level = null; log.WriteLine($"{scene}: {shot} pictures"); Playground.Leave(); if (cut) Object.Destroy(cut); Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = 0; File.WriteAllText(folder + "/log.txt", log.ToString());
+        FollowCam.Level = null; Arena.Worn = null; log.WriteLine($"{scene}: {shot} pictures"); Playground.Leave(); if (cut) Object.Destroy(cut); Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = 0; File.WriteAllText(folder + "/log.txt", log.ToString());
 
         IEnumerator Picture()
         {

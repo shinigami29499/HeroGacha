@@ -85,7 +85,7 @@ public partial class Foe
     /// <summary>The Lantern Eater grows with so many lights. Only the first SwallowMost count.</summary>
     public void Feed(int lights)
     {
-        lights = Mathf.Min(lights, SwallowMost - eaten); if (lights <= 0) return; eaten += lights; bigger = 1 + SwallowMight * eaten; float more = maxHealth / (1 + Swallow * (eaten - lights)) * Swallow * lights; maxHealth += more; Health += more; transform.localScale = Vector3.one * (1.45f * (1 + SwallowSize * eaten));
+        lights = Mathf.Min(lights, SwallowMost - eaten); if (lights <= 0) return; eaten += lights; Glow(); bigger = 1 + SwallowMight * eaten; float more = maxHealth / (1 + Swallow * (eaten - lights)) * Swallow * lights; maxHealth += more; Health += more; transform.localScale = Vector3.one * (1.45f * (1 + SwallowSize * eaten));
     }
     int eaten; /// <summary>Lights inside the Lantern Eater.</summary>
     public int Lights_ => eaten;

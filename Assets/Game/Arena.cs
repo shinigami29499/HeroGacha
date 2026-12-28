@@ -134,9 +134,12 @@ public class Arena : MonoBehaviour
     /// <summary>The body of an enemy of this kind: the one of the Unquiet if it has been built (Setup.Unquiet), otherwise the dark one of the field.</summary>
     Foe Body(Job job, bool giant)
     {
-        string kind = giant ? "giant" : job is Job.Warrior or Job.Assassin ? "fighter" : job == Job.Knight ? "shield" : "caster";
-        if (!bodies.TryGetValue(kind, out var b) || !b) bodies[kind] = b = Resources.Load<Foe>("Unquiet " + kind); return b ? b : foe;
+        string kind = giant ? Trial.Now.eldest ? "eldest" : Trial.Now.eater ? "eater" : "giant" : job is Job.Warrior or Job.Assassin ? "fighter" : job == Job.Knight ? "shield" : "caster";
+        return Body(kind);
     }
+    Foe Body(string kind) { if (!bodies.TryGetValue(kind, out var b) || !b) bodies[kind] = b = Resources.Load<Foe>("Unquiet " + kind); return b ? b : foe; }
+    /// <summary>Only for films: the body the dummies of the playground wear (Foe.kind); null: the dark one.</summary>
+    public static string Worn;
 
     Foe Send(int i, bool giant, Vector3 at)
     {
@@ -147,7 +150,7 @@ public class Arena : MonoBehaviour
     /// <summary>A dummy for the playground: an enemy of round 1 with more health.</summary>
     public Foe Dummy(Vector3 at)
     {
-        var f = Instantiate(foe, at, Quaternion.LookRotation(Vector3.left)); f.name = "Dummy"; f.Dummy = true; f.job = Job.Warrior; f.Column = 1; f.home = at.z; f.Spot = at; f.maxHealth = foe.maxHealth * 3; f.gameObject.SetActive(true); return f;
+        var f = Instantiate(Worn == null ? foe : Body(Worn), at, Quaternion.LookRotation(Vector3.left)); f.name = "Dummy"; if (Worn is "giant" or "eldest" or "eater") f.transform.localScale = Vector3.one * 1.45f; f.Dummy = true; f.job = Job.Warrior; f.Column = 1; f.home = at.z; f.Spot = at; f.maxHealth = foe.maxHealth * 3; f.gameObject.SetActive(true); return f;
     }
 
     public static void Restart() { Hud.Part(); Fx.Paused = false; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); }

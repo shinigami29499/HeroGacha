@@ -127,6 +127,7 @@ public partial class Foe : Ranked
     {
         Fx.Warn(Drawn + Vector3.up * 1.4f); target = hero;
         if (blow < 0) blow = Random.Range(0, Blows.Length);
+        for (int i = 0; i < Blows.Length && Lacks(Blows[blow % Blows.Length].name, hero.transform.position.x > transform.position.x); i++) blow++;
         var s = Blows[blow++ % Blows.Length]; if (!Has(s.name)) s.name = "hit3"; s.damage *= Fury * (Giant ? 1.4f : 1) * bigger; if (Giant || hard) { s.heavy = true; s.windup *= 1.25f; }
         s.step = Mathf.Clamp(far - Reach(s.name) - .22f, 0, 1.7f);
         Begin(s);
