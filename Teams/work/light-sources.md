@@ -2,15 +2,15 @@
 
 - **Task:** the owner, 28 December 2026: "Fix light source. Fire and holy beam is light source. Them before tint by battle ground color is bad. Plz fix this". Brief: `D:/AnimeArt/HeroGacha/work/briefs/light-sources.md`
 - **Held by:** Claude worker "light sources" of the Fight team, branch `claude/light-sources` (from `claude/fight-lead-2`), since 28 December 2026
-- **Status:** working, since 28 December 2026
+- **Status:** ready for the lead, not seen in Unity, since 28 December 2026
 - **Plan:**
   1. [x] Log
   2. [x] List of glowing effects: shader, blend, where ground / weather / fog / grade gets in
   3. [x] Numbers before and after, swatch picture
-  4. [ ] Mend at the cause
-  5. [ ] Unity turn prepared, report
-- **Result:** causes found (below), numbers in the table
-- **Next step:** mend: `Ink.hlsl` `Shine`, `Weather.cs` `_Own`, `Beam.shader` queue, alpha in Thread/Fire/Cel/Kindle/Crack, snow recolour out of `Holy.shader`
+  4. [x] Mend at the cause
+  5. [x] Unity turn prepared, report
+- **Result:** mended in 2cbe303 (film helper 0747650). C# compiles, comment check clean, 34 shader stages pass Windows' HLSL compiler with a stub for URP. Not compiled by Unity, not seen running
+- **Next step:** the Unity turn below
 
 ## Log
 - 28 December: log made. Next: the list.
@@ -55,7 +55,7 @@ WITHOUT a sun beam
 | fire yellow | f5d475 / f5d475 | f5d475 / f5d475 | ecd27e | f0d478 | e6d275 | edd56f | 21 > 13 |
 | tongue rim | dd764e / e18e74 | dc7142 / df805c | d88d7b | dd7a50 | d1734e | d9703e | 45 > 35 |
 | holy gold ring | daba80 / dcbd88 | daba80 / dcbd88 | cbac72 | dabf87 | ccb884 | d6bb7d | 43 > 15 |
-| holy petal | a999a4 / c2b5b8 | a999a4 / c2b5b8 | b2a6c1 | c2b6c2 | 9d97ae | a699a8 | 41 > 30 |
+| holy petal | a999a4 / c2b5b8 | a999a4 / c2b5b8 | b2a6c1 | c8bac6 | 9d97ae | a699a8 | 41 > 35 |
 | holy haze | afa18a / c8bdad | afa18a / c8bdad | c0bab7 | cac1b4 | a29f91 | aba18d | 46 > 43 |
 | ember glow | a97c73 / cdb5ae | a57165 / c3a49c | c5b3b8 | c39e9b | 9e7979 | a26f69 | 69 > 65 |
 
@@ -68,7 +68,7 @@ WITH a sun beam at the place of the effect
 | fire yellow | f6d77e / f6d77e | f5d475 / f5d475 | edd58a | f0d478 | e8d9aa | edd56f | 44 > 13 |
 | tongue rim | e1885d / e59b7c | dd7445 / df825e | db9988 | dd7c52 | d5989c | da7855 | 78 > 42 |
 | holy gold ring | dec087 / e0c38e | dabb81 / dcbe88 | d0b381 | dabf88 | d1c5b0 | d6bd84 | 63 > 13 |
-| holy petal | b5a4a8 / cabbbb | b1a0a6 / c7b9ba | baafc5 | c5b9c4 | acaec7 | aea7ba | 44 > 38 |
+| holy petal | b5a4a8 / cabbbb | b1a0a6 / c7b9ba | baafc5 | c9bbc7 | acaec7 | aea7ba | 44 > 38 |
 | holy haze | baaa90 / cfc2b0 | b7a88f / cdc0af | c6c0bc | cdc3b7 | b0b3b7 | b3afac | 60 > 54 |
 | ember glow | b58c7c / d3bbb1 | ae7f6c / c8ab9f | cab9bd | c6a4a0 | ad9cac | ac8d98 | 81 > 78 |
 
@@ -78,3 +78,30 @@ fire red Rain 13>6 Thunder 21>9 Snow 10>4 Night 12>10
 fire orange Rain 13>7 Thunder 21>11 Snow 9>5 Night 14>12
 fire yellow Rain 13>8 Thunder 21>12 Snow 9>5 Night 15>8
 ```
+- 28 December: film helper `LightFilm.cs` (0747650); mend (2cbe303); table redone with the shader's snow coverage. Next: Unity turn.
+
+## Mend
+
+- Beams of the weather are drawn before the effects (`Beam.shader`, queue Transparent-70); fire balls just after them (`Puff.shader`, Transparent-65, still writes depth).
+- `Shine` in `Ink.hlsl` with the global `_Own` (set by `Weather.Glowing`): the weather's exposure and colour filter are undone for what glows (evening is the measure and unchanged), and on snow the light covers more. Saturation is not undone (2 to 4 %). Thunder's red gain is 1.31: a little more bloom there, not limited.
+- Holy light is not recoloured on snow any more; it still covers more there.
+- Less ground through: threads alpha .80 to .94, flame strips .70 to .92, Cel flash .55 m to m, Crack halo covers, Kindle premultiplied instead of added.
+- Cost: no more draws, passes or full-screen work; a few multiplies per glowing pixel.
+- Still takes the ground: soft see-through things (holy haze, petals, ember halo, barrier, dome) by what they let through; floor glows of Crater (8 %); sun beams still lie over Crater's floor glow and the stage's fire bowls; rain and snow drops fall in front of effects (meant).
+
+## Unity turn
+
+`LightFilm.cs.meta` is written by Unity: commit it. Worst cases: night (strongest, bluest beams) for fire, snow for holy light, thunder for the filter.
+
+Before: check out 0747650 (helper without the mend). After: 2cbe303 or later. On each:
+
+```
+bash Tools/live.sh refresh
+bash Tools/live.sh "film weather night Attack 1,Attack 2,Dome breaks,Dragon Flame,Burning 6"    # then weather evening, thunder, snow; pictures in Logs/film-<weather>
+bash Tools/live.sh holy                                                                          # Logs/holy: evening, snow, night
+bash Tools/measure.sh light-<before|after> "fight crowd"
+```
+
+Keep the film folders under another name before the second run (the same weather overwrites). "Dragon Flame" as a button name was not checked: the film's `log.txt` says `no such button WRONG` if not. Look in the log for `Shader error`.
+
+To look at: the same fire in all four films; no sun beam over fire; Last Ember's glow on snow; her guard and Fire Dome still let her be seen (snow covers more); holy petals and circle still readable on snow without the violet; impact flash not too solid over the struck one; brightness lines of `holy` within 8 %.
