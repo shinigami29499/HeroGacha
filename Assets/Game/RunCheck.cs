@@ -11,7 +11,7 @@ public static class RunCheck
     static readonly WaitForEndOfFrame End = new();          // only then body and legs belong to the same picture
     static string Say(bool ok) => ok ? "ok" : "WRONG"; static Vector3 Flat(Vector3 v) { v.y = 0; return v; } static bool Blocks(Fighter f) => f is Ranked { Covered: true };
 
-    class Seen { public int pictures; public readonly float[] low = { 99, 99, 99, 99, 99 }, high = { -99, -99, -99, -99, -99 }; public float fold, side, slide, hipLow = 99, hipHigh = -99, seconds, way, stood, first, last; public int steps; public string low_, slid; public bool walks, blocks, mixed; }          // mixed: many fighters at different speeds, whose hips are not equally high
+    class Seen { public int pictures; public readonly float[] low = { 99, 99, 99, 99, 99 }, high = { -99, -99, -99, -99, -99 }; public float fold, side, slide, hipLow = 99, hipHigh = -99, seconds, way, stood, first, last; public int steps; public string low_, slid; public bool walks, blocks, mixed; }          // mixed: many fighters at different speeds, whose hips are not equally high; one walking picture among them is enough for the limits of a walk
     class Last { public float runs; public readonly bool[] stood = new bool[2]; public Vector3 at; public readonly Vector3[] foot = new Vector3[2], spot = new Vector3[2]; }
 
     /// <summary>Looks at one fighter for one picture. Only after a third of a second of running, not right after a blow, which jerks chest and head, and not over a hole in the floor, where knees and feet follow the ground.</summary>
@@ -19,7 +19,7 @@ public static class RunCheck
     {
         if (l.runs > .33f) { s.seconds += Time.deltaTime; s.way += Flat(f.transform.position - l.at).magnitude; } l.at = f.transform.position;
         l.runs = !f.Runs || f is Ranked { Dashing: true } || f.Carried || f.Pushed || f.Jerked || f.Seat != 0 || f.Shift != Vector3.zero ? 0 : l.runs + Time.deltaTime; if (l.runs < .33f) { l.stood[0] = l.stood[1] = false; return; }
-        var body = f.GetComponent<Animator>(); s.pictures++; s.walks = f is Ranked { Walks: true }; float pelvis = f.Frame.Tilt(HumanBodyBones.Hips).x, chest = f.Frame.Tilt(HumanBodyBones.UpperChest).x; s.fold = Mathf.Max(s.fold, Mathf.Abs(pelvis - chest), Mathf.Abs(pelvis - f.Frame.Tilt(HumanBodyBones.Spine).x));
+        var body = f.GetComponent<Animator>(); s.pictures++; s.walks = f is Ranked { Walks: true } || s.mixed && s.walks; float pelvis = f.Frame.Tilt(HumanBodyBones.Hips).x, chest = f.Frame.Tilt(HumanBodyBones.UpperChest).x; s.fold = Mathf.Max(s.fold, Mathf.Abs(pelvis - chest), Mathf.Abs(pelvis - f.Frame.Tilt(HumanBodyBones.Spine).x));
         for (int i = 0; i < Parts.Length; i++) { var t = f.Frame.Tilt(Parts[i]); s.low[i] = Mathf.Min(s.low[i], t.x); s.high[i] = Mathf.Max(s.high[i], t.x); if (i < 3) s.side = Mathf.Max(s.side, Mathf.Abs(t.y)); }
         float hip = (body.GetBoneTransform(HumanBodyBones.LeftUpperLeg).position.y - f.Drawn.y) / f.Frame.Leg; string Now() => $"{f.name}, {l.runs:0.0} s into the run, at {f.transform.position.x:0.0} {f.transform.position.z:0.0}"; if (hip < s.hipLow) { s.hipLow = hip; if (hip < 1.02f) s.low_ = Now(); } s.hipHigh = Mathf.Max(s.hipHigh, hip);
         for (int i = 0; i < 2; i++)
