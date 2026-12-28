@@ -173,10 +173,12 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 ! Hold its picture to read it without using it.
 
 ## Ultimate | storm
-+ Use: tap, or AUTO
++ Use: tap, aim or AUTO
 + Wait: full [mana:mana]
 = The strongest skill. Uses all [mana:mana].
 = The hero is [safe:invulnerable] while using it.
+= To aim, slide from its picture to the field.
+= Slide back to the heroes to call it off.
 = Cannot be used right at the start of a fight.
 = With AUTO on, heroes wait for a good moment to use it.
 - [stun:Stun].

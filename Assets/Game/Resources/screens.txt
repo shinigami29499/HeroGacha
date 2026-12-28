@@ -140,6 +140,7 @@ hint.ultimate = {0} is ready. Tap it.
 hint.hold = Hold the picture of a skill to read what it does.
 hint.pass = Some enemies walk past you to put out your lights. Tap one to send your heroes to it.
 hint.crush = This enemy is about to strike a crushing blow. Tap {0} to interrupt it.
+hint.aim = You can also aim {0}: slide your finger from its picture onto the field, then let go.
 hint.level = Open a hero and level them up with coins and training books.
 hint.lost = Level up your heroes, then try again.
 hint.mark = An orange mark shows where something is waiting for you.
