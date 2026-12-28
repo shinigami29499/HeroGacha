@@ -2,11 +2,11 @@
 
 Held by: orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 (Orca, `HG release lead`, Sonnet 5.6), since 28 December 2026, 07:40, from local_7d82a21d-3bea-4bc0-a823-d90fd629ab12. Branch `claude/release-lead` (from `claude/apk-63ff67` `ce17332`, `main` `ebed795` merged in: `de7c2b0`). Works alone, no workers.
 
-## Now (28 December): 1.11 is out
+## Now (28 December): 1.12 is out
 
+- 1.12 (build 12) with interface `c483263` (Keep screen on), in the Drive (`Latest`, `App versions\1.12 (2026-12-28)`) and on the download route. `main` pushed. Not tried on a phone. Check of the join: `refresh`, one `demo` with 0 errors, one picture looked at.
 - 1.11 (build 11) with `dc121bd` (interface `4088c07` + `d32bd06`, fight `a18197e`), in the Drive (`Latest`, `App versions\1.11 (2026-12-28)`) and on the download route. `main` pushed. Not tried on a phone (the fight changed `Toon.shader`: look at it on Android when a phone is there). Check of the join: `refresh`, `build`, one `demo` with 0 errors, one picture looked at.
 - Unity is closed, the lock is free. The one whose turn it is starts it: `"C:/Program Files/Unity/Hub/Editor/6000.6.7f1/Editor/Unity.exe" -projectPath E:/Project/HeroGacha -logFile E:/Project/HeroGacha/Logs/editor.log`.
-- Passed and waiting for 1.12: interface `c483263` (Keep screen on; line: Settings: "Keep screen on" stops the screen going dark while the game is open. It is on by default.). The fight's proof did not hold (no READY): 1.12 ships with the interface alone, being released now.
 
 Owner, 28 December, through the main session (`msg_91289e29b52d`): decide obvious things and what you are confident suits their taste, say it in one line in READY. Still theirs: money, sign-ins, downloads and installs, deleting for good, messages to people, a new class, and what they want to see first. Tests stay as they are. 1.4 ships as soon as it passes.
 
@@ -57,8 +57,9 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | done | Fight | measured; READY `a18197e` (performance package, Lin's hand on the floor) | yes |
 | done | Interface and fight | `dc121bd`: passed, 0 `WRONG`, ships as 1.11 | yes |
 | done | Fight | `claude/perf-join`: nothing to ship yet (one change costs graphics time, the hair job needs a proof); books again after the mend | yes |
-| done | Interface | `c483263`: passed, 0 `WRONG`; ships as 1.12 after the fight's turn (alone if the fight has no READY) | yes |
+| done | Interface | `c483263`: passed, 0 `WRONG`, shipped in 1.12 | yes |
 | done | Fight | `8e0a0c1`: window free again, the hair job proof does not hold, no READY, not joined | yes |
+| now | Fight | `claude/fight-lead` `2940566` and a trial `claude/hair-mend` `c9ce3de`: check of the hair job; closing checks and a READY if the proof holds. About 10 minutes, not urgent | no |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
 
@@ -75,7 +76,7 @@ Blender is free while the window is (01:40).
 
 A turn: in the main folder `git checkout -B unity-turn main`, merge the commit there, build and test, `git checkout main`, tell the release lead. Nobody joins into `main` while the folder is not on `main`. Uncommitted files there stay as they are.
 
-## Known WRONG lines (of the last pushed build, 1.11)
+## Known WRONG lines (of the last pushed build, 1.12)
 
 A run passes only with no `WRONG` line outside this list (`WORKING.md`, "Testing", point 6). From the fight's READY for `89afdd5` and the earlier ones; all minor.
 
@@ -86,7 +87,7 @@ A run passes only with no `WRONG` line outside this list (`WORKING.md`, "Testing
 | by the simulator | `linc 0 32 mixed`: "chains ... not judged" when only freshly hit enemy warriors are left |
 | `buttons and menus` | `Healer, One, fight back: 1 in sight`: fault of the check (it asks for two off screen, the others are down) |
 
-Not run for 1.11: phone, `demo` by the fight, `combo`, `show`, one full `touch`.
+Not run for 1.11 and 1.12: phone, `demo` by the fight, `combo`, `show`, one full `touch`.
 
 A `WRONG` line about movement or stats of a class other than assassin, warrior or healer/support does not fail a run (owner, 28 December, through the main session; the fight lead is removing those checks).
 
