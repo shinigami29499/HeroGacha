@@ -2,11 +2,10 @@
 
 Held by: orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 (Orca, `HG release lead`, Sonnet 5.6), since 28 December 2026, 07:40, from local_7d82a21d-3bea-4bc0-a823-d90fd629ab12. Branch `claude/release-lead` (from `claude/apk-63ff67` `ce17332`, `main` `ebed795` merged in: `de7c2b0`). Works alone, no workers.
 
-## Now (28 December): 1.10 is out
+## Now (28 December): 1.11 is being shipped
 
-- 1.10 (build 10) with `26bede4` (interface `70c60bd`, fight `a020c31`), in the Drive (`Latest`, `App versions\1.10 (2026-12-28)`) and on the download route. `main` pushed. Not tried on a phone. Check of the join: `refresh`, `build`, one `demo` with 0 errors, one picture looked at.
-- Unity is closed, the lock is free. The one whose turn it is starts it: `"C:/Program Files/Unity/Hub/Editor/6000.6.7f1/Editor/Unity.exe" -projectPath E:/Project/HeroGacha -logFile E:/Project/HeroGacha/Logs/editor.log`.
-- Window now: the fight's measuring turn, then the interface (`4088c07`).
+- `dc121bd` (interface `4088c07` + `d32bd06`, fight `a18197e`, one turn, 0 `WRONG`) is joined on this branch. Then: lock, main folder ff, `refresh`, `build`, one `demo`, push, quit Unity, `release.py`, push, free the lock.
+- After it: fight (`claude/perf-join`), then the interface (`d85b3bf`, Keep screen on).
 
 Owner, 28 December, through the main session (`msg_91289e29b52d`): decide obvious things and what you are confident suits their taste, say it in one line in READY. Still theirs: money, sign-ins, downloads and installs, deleting for good, messages to people, a new class, and what they want to see first. Tests stay as they are. 1.4 ships as soon as it passes.
 
@@ -55,8 +54,9 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | done | Fight | films and `touch` of `5942223`: 0 `WRONG`; READY `a020c31` | yes |
 | done | Interface and fight | `26bede4`: passed (one minor `WRONG`, fight), ships as 1.10 | yes |
 | done | Fight | measured; READY `a18197e` (performance package, Lin's hand on the floor) | yes |
-| now | Interface and fight | `4088c07` with `a18197e` merged in: `refresh`, `build`, `touch "buttons and menus,teams"`; a pass ships both as 1.11 (fight alone if only the interface fails) | no |
+| done | Interface and fight | `dc121bd`: passed, 0 `WRONG`, ships as 1.11 | yes |
 | next | Fight | `claude/perf-join`: measure and look at the second performance package, about 15 minutes; not for 1.11. It has the first Burst job (hair): the Android build after it has never compiled Burst, expect a longer first build | no |
+| after it | Interface | `d85b3bf` (Keep screen on switch): `refresh`, `build`, `touch "buttons and menus"` | no |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
 
