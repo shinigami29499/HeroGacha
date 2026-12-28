@@ -167,11 +167,11 @@ public class Fx : MonoBehaviour
         var foot = new Vector3(at.x, .03f, at.z) + away * .15f; at += FollowCam.Near * .35f;
         Cool cold = Cold(tone); bool heavy = weight > 0, giant = Hits.Newest is { } m && (m.size == Hits.Size.Great || m.form == Hits.Form.Giant); float size = giant ? .80f + .10f * weight : heavy ? .46f : .30f, lit = Hits.Newest is { } n ? n.lit : 1;
         // Fire has no sparks and drops: the ball rolls open (HitShape.hlsl) and smoke puffs up behind both (owner, 29 December 2026: "pointy flame is bad / lil dot flame on foot is also bad / also her vfx need smoke to feel better").
-        bool fire = Hits.Newest is { look: Hits.Look.Fire }, water = Hits.Newest is { look: Hits.Look.Water }; one.sparks.transform.SetPositionAndRotation(at, Quaternion.LookRotation(away));          // water: her slash is the large shape, so no tongues fly off; a giant blow keeps the low ring on the ground
+        bool fire = Hits.Newest is { look: Hits.Look.Fire }, water = Hits.Newest is { look: Hits.Look.Water }; one.sparks.transform.SetPositionAndRotation(at, Quaternion.LookRotation(away));          // water: her slash is the large shape, so no loose tongues fly off; only a giant blow bursts, at the enemy
         if (fire && lit > .02f) Pyre.Puffs(at - FollowCam.Near * .35f, away, size, heavy ? 4 : 2, lit);
         if (!fire) one.sparks.Emit(new ParticleSystem.EmitParams { startColor = Warm(tone) }, giant ? 14 : Mathf.CeilToInt((heavy ? 7 : 3) * Mathf.Lerp(.4f, 1, lit)));
         if (!fire) Flakes(at, away, tone, giant ? 22 : Mathf.CeilToInt((heavy ? 9 : 3) * Mathf.Lerp(.4f, 1, lit)), size * .3f);
-        if (water) { } else if (giant && cold) Blaze.Burst(at, away, 8, size, .46f, cold); else if (giant) Burst_(at, away, size * 1.25f, .46f); else if (heavy && !fire && lit > .25f) Loose(at, away, 3, size * Mathf.Lerp(.7f, 1, lit), cold);
+        if (giant && cold) Blaze.Burst(at, away, 8, size, .46f, cold); else if (giant) Burst_(at, away, size * 1.25f, .46f); else if (heavy && !fire && !water && lit > .25f) Loose(at, away, 3, size * Mathf.Lerp(.7f, 1, lit), cold);
         // No star of light here: only two a second are allowed in the whole picture, so most blows would go without. The sign of every blow is drawn by Hits.
         one.Light(at, tone, heavy ? .9f + .25f * weight : .4f, heavy ? 2.3f + .25f * weight : 1.45f, heavy ? .5f : .25f, heavy ? .3f + .06f * weight : 0);
         if (!cold && !fire && heavy) Puffs(at + Vector3.up * size * .3f, giant ? 2 : 1, size * .24f);
