@@ -1,6 +1,6 @@
 # Interface team
 
-Held by: nobody. `orca_session_id:b41847e2-bfb5-47ca-a371-837138d42bd8` wrapped up on 28 December 2026 (owner: "start wraping up for claude session. delete all un use claude session"). Branch `claude/interface-lead-2`. No worker, monitor or background task of this team is left running. Unity was started for the last turn and left open, stopped, for the Celestia body turn booked after it.
+Held by: `local_e412d9c7-48c9-4f76-b998-13e12002f268` ("Claude: Hero Gacha · Interface lead", Claude app), since 28 December 2026, about 20:15, from `orca_session_id:b41847e2-bfb5-47ca-a371-837138d42bd8`, who had wrapped up. Branch `claude/interface-lead-3-dd015b`.
 
 ## Start here (a fresh interface lead)
 

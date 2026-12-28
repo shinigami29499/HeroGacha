@@ -32,9 +32,9 @@ public static class HolyCheck
         // What is printed over the heads.
         int holy = 0, block = 0, unhurt = 0, revive = 0; void Read(Fighter who, Texts.Kind kind, int much, string word) { if (kind == Texts.Kind.Holy && who is Foe) holy++; if (word == Texts.Block && who == healer) block++; if (word == Texts.Invulnerable && who == healer) unhurt++; if (word == Texts.Revive && who == ally) revive++; } Texts.Printed += Read;
 
-        // Name, place, body. Without any mesh (simulator) there is no body to judge.
-        bool empty = healer.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length == 0, own = healer.Hers != null && ally.Hers == null; if (own) HealerBody.Watch(); float since = Time.time;
-        log.WriteLine($"celeste: called {healer.name}, column {healer.Column} {Say(healer.name == "Celeste" && healer.Column is 2 or 3)}, {(empty ? "no body to judge" : own ? "her own body ok" : "her own body WRONG")}");
+        // Name, place, body: her own one, or Lin's in her colours, as Celeste.OwnBody says. Without any mesh (simulator) there is no body to judge.
+        bool empty = healer.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length == 0, own = healer.Hers != null && ally.Hers == null; int Dressed(Hero h) { int n = 0; foreach (var r in h.GetComponentsInChildren<SkinnedMeshRenderer>(true)) foreach (var m in r.sharedMaterials) if (m && m.name.EndsWith("(Celeste)")) n++; return n; } if (own) HealerBody.Watch(); float since = Time.time;
+        log.WriteLine($"celeste: called {healer.name}, column {healer.Column} {Say(healer.name == "Celeste" && healer.Column is 2 or 3)}, {(empty ? "no body to judge" : own ? $"her own body {Say(Celeste.OwnBody)}" : $"Lin's body, her colours on {Dressed(healer)} materials, on {Dressed(ally)} of Lin's {Say(!Celeste.OwnBody && Dressed(healer) >= 2 && Dressed(ally) == 0)}")}");
 
         // Attack and Third Light. The signs of her blows must be golden, for the bolt and, by her colour alone, for a plain blow by hand.
         int signs = 0, golden = 0; var made = Hits.Made; void Sign(Fighter who, Fighter by, Fighter.Strike s, Hits.Mark m) { if (by != healer) return; signs++; if (m.look == Hits.Look.Holy) golden++; } Hits.Made += Sign;

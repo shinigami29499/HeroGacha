@@ -1,5 +1,18 @@
 # Names
 
+## The game: Afterquiet
+
+Owner, 28 December 2026: "base on our story. plz rename that game". **Afterquiet** is the coordinator's pick. The owner has not yet said yes or no to it.
+
+Checked against the story (`OWNER.md`) on 28 December 2026. It fits.
+
+- The owner's story turns on the quiet: the gods fall, "the wwolrd gona quiet ever since", and it was "quite and peaful until 100years ago". The game is played in what comes after that quiet, when magic is awake again and the world is in chaos. The name says exactly that.
+- It gives nothing away. It names no god and no man, so it is safe for what is not yet to be told.
+- It asks the player a gentle question, what came after the quiet, and the story answers it.
+- A chapter of Story mode is called "The Long Quiet", so the name has its root in plain sight.
+
+A web search on 28 December 2026 found no game with the title Afterquiet. The nearest in look is *AfterQuest*, a role-playing game shown on Steam and not yet released. No trademark search and no search inside the app stores was done.
+
 ## The water assassin: Lielle
 
 Decided by the owner, 28 December 2026: "Lielle is good". Say it lee-EL. "Lie" and *elle*, French for "she"; made up by us, close to "lily".
