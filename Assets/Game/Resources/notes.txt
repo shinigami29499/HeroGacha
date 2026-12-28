@@ -1,3 +1,11 @@
+# 22 1.22 2026-12-28
+- The game has a new name: Afterquiet.
+## Screens
+- Story: eight chapters to read, each with a button into the fight.
+- The game now opens with a title screen, then a home screen with your hero and the way to every page.
+- Records: a new page tells the story of the world.
+- Pause menu: a new look with larger buttons, and a button back to the home screen.
+
 # 21 1.21 2026-12-28
 ## Screens
 - Arrow marks are gone from lists, help cards and the playground, and the back button has a new arrow.
