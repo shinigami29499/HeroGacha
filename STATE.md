@@ -12,7 +12,7 @@ Written by the main session only (the coordinator). Last change: 29 December 202
 | --- | --- | --- |
 | **1.25** | story scenes, eight chapters, crushing blow, the Unquiet, sound off | **out** 03:59, build 25, `925a3f58` |
 | **1.25.1** | painted home screen, Lin's finer fire with trail and smoke, closed Fire Dome (old one: `Storm.On = false`), stance B after Ali, Lin's card B, faces, soft ground marks, broken ground also on phones | **out** 05:21, build 26, `d7541538`; not tried on a phone |
-| **1.26, next** | Lielle to play, recruiting, stacks, aiming an ultimate by hand, critical blows, new interface, no poison | joined on `claude/stacks`, ran in Unity until 06:05; exact commit and open points: `Teams/fight.md` on `claude/fight-lead-3-bb67d8`. Before it ships: Lielle's hair when she lies defeated, then `LielleMoves.OwnBody` on; a full Unity run of the final commit |
+| **1.26, next** | Lielle to play, recruiting, stacks, aiming an ultimate by hand, critical blows, new interface, no poison | joined on `claude/stacks` `34df84a9`, Lielle's own body on, Celestia's off; an earlier state of it ran in Unity until 06:05; open points: `Teams/fight.md` on `claude/fight-lead-3-bb67d8`. **First step:** join Lielle's texts (`claude/words-126` `51e2bceb`), the inside of her hair (`claude/model-lead-390293` `352e8824`) and her blue revival (`claude/vfx-126` `37bceaaa`); then one full Unity turn (films of the defeats of Lin, Lielle and an enemy, cost measured), then the release |
 | 1.27 | Evamor | rules and texts on `claude/evamor`, bodies on `claude/model-lead-390293`; never in Unity |
 | 1.28 | Nashira, dark mage | card, body sheet, first body; rules `Design/MAGE.md` (fight branch), story `Design/story/MAGE.md` (story branch) |
 | later | soldiers (bodies done) and beasts (drawn) | `Teams/confirmed/enemies.md`, `Design/ENEMIES.md` (fight branch), `Design/story/ENEMIES.md` (story branch, draft until the owner has seen it) |
@@ -25,7 +25,9 @@ Written by the main session only (the coordinator). Last change: 29 December 202
 - **Effects for 1.26:** higher flames when Lin stands still, no pointed scraps when the dome breaks. Lin's fist and foot stay fully covered by the fire (owner).
 - **Home screen:** the river should become warm pale gold; blue-green belongs to the Unquiet.
 - The small star in model-made pictures is Google's mark and stays: never paint it out or cover it on purpose.
-- No phone has measured anything since 1.24.
+- Celestia's four new skill pictures replace the ones in the game with 1.26 (coordinator: yes; `Design/cards/waiting/celestia-skills.jpg`, design branch).
+- The rule about the heroes' ages in CLAUDE.md: `main` still says "Heroes are adults, never sexualised"; the newer line with the owner's words of 29 December lies on `claude/elastic-antonelli-8d5ed8` and waits for the owner's yes.
+- No version has been tried on a phone since 1.23.
 
 **The owner's words of this night**
 
@@ -39,7 +41,7 @@ Written by the main session only (the coordinator). Last change: 29 December 202
 | --- | --- | --- |
 | Release | `Teams/release.md`, `claude/release-lead-3` | 1.26 |
 | Fight | `Teams/fight.md`, `claude/fight-lead-3-bb67d8` | 1.26 through Unity, then Evamor |
-| Motion | `Teams/motion.md`, `claude/motion-lead-0f59e7` | Lielle's hair, Celestia's stance, then the sisters |
+| Motion | `Teams/motion.md`, `claude/motion-nashira` (newest) | Lielle's hair, Celestia's stance, then the sisters |
 | VFX | `Teams/vfx.md`, `claude/priceless-euclid-1872bc` | effects of 1.26, light on Evamor's weapons |
 | Design | `Teams/design.md`, `claude/design-lead-3-396d51` | gold river, corrections of the new bodies |
 | Model | `Teams/model.md`, `claude/model-lead-390293` | corrections of Eva, Mor and Nashira |
