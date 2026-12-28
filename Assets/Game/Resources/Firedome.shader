@@ -1,6 +1,6 @@
 // The new shell of Lin's Fire Dome (owner, 29 December 2026, with a picture: "lin can u do bomb like this? if not keep current"): one smooth ball of fire, cut off by the ground, round which long slanted bands stream. Our own drawing, nothing of the pack is used. Behind Storm.On; without it Dome.shader draws the plates.
 // The bands are drawn in clear steps, like the rest of her fire: dark brown, red, orange, yellow. Whoever is inside or beside it has to be seen: before her the bands are few, thin and torn open, dense only near the outline and behind her; where two domes overlap only the rims stay (_Near0, _Near1: xy the middle of another dome on the screen, z its size against this one, w how much it is there).
-// The more of its strength is used up, the slower and darker the bands and the larger the holes. A stopped blow sends a bright wave from where it hit. Broken by force the shell tears and flies outwards; at the end of its time it spins faster (Storm) and goes out.
+// The more of its strength is used up, the slower, thinner and darker the bands; the ball stays closed. A stopped blow sends a bright wave from where it hit. Broken by force the shell tears and flies outwards; at the end of its time it spins faster (Storm) and goes out.
 // Its outline is that of a true ball on the screen, see Round in Dome.shader.
 // _Burst: how far it is up 0..1, own number, breaking apart 0..1, flash of a stopped blow 1..0. _HitAt: where the blow met it, w: how far the bands have run. _Wear: how much of the strength is used up 0..1; 1: broken by force.
 Shader "Game/Firedome"
@@ -53,8 +53,8 @@ Shader "Game/Firedome"
                 float bend = Weave(float2(along * 4 + run * .5, across * 2.2 + 9), 4, own) - .5, curl = Weave(float2(along * 9 + run * 1.1, across * 4.2 + 70), 9, own + 20) - .5, y = across * 3.1 + bend * 1.9 + curl * .75;
                 float band = 1 - abs(frac(y) - .5) * 2, body = Weave(float2(along * 5 + run, y * 1.6 + 20), 5, own + 40), lump = Weave(float2(along * 20 + run * 2.4, across * 4.6 + bend * 2 + 50), 20, own + 90) * 2 - 1, rolls = saturate(sqrt(lump * lump + .02) * 1.3), h = smoothstep(0, 1, band) * .60 + body * .20 + rolls * .22;          // rolls: round billows, so no band ends in a point
                 // How hot a place has to be to burn at all: broad bands behind her and near the outline, narrow ones before her.
-                float open = smoothstep(.45, .98, middle), need = lerp(lerp(.63, .42, open), .47, away) + .05 * worn + b * lerp(1.1, .60, _Wear.y);
-                [branch] if (worn > .05) need += smoothstep(.70 - .28 * worn, .80 - .28 * worn, Weave(float2(along * 6 + run * .4, across * 3.4 + 30), 6, own + 7)) * .5 * smoothstep(.05, .3, worn) * (1 - .7 * smoothstep(.85, .97, out_));          // worn: round holes that grow, never in the outline
+                float open = smoothstep(.45, .98, middle), need = lerp(lerp(.60, .42, open), .46, away) + .03 * worn + b * lerp(1.1, .60, _Wear.y);
+                [branch] if (worn > .05) need += smoothstep(.70 - .28 * worn, .80 - .28 * worn, Weave(float2(along * 6 + run * .4, across * 3.4 + 30), 6, own + 7)) * .16 * smoothstep(.05, .3, worn) * (1 - .7 * smoothstep(.85, .97, out_));          // worn: the bands get thinner in round places, but the ball stays closed; the darker colour tells the rest
                 float ring = smoothstep(.91, .945, out_ + (rolls - .5) * .07) * (1 - away) * (1 - smoothstep(0, .35, b)); need -= ring * .6;          // the outline burns all round, at every moment
                 // It rises from the ground: the fire climbs up the ball.
                 float climb = (p.y - Cut) / (1 - Cut) - _Burst.x * 1.35 + .22 + (h - .5) * .5; need += saturate(climb * 4) * 2;
