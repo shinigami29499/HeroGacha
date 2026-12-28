@@ -3,11 +3,11 @@ using UnityEngine;
 
 /// <summary>Before Lin's kick fire gathers in threads that wind round the shin and foot (owner, 27 December 2026: "I want all fire vfx better"), and round the forearm before her wide punch. Small at first, more the higher the limb is and the nearer the hit, drawn along by it; the limb stays seen between the threads.
 /// At the hit it lets go and burns away while the arc (Swing.cs) comes, so the fire never breaks off. Looks only; made of threads (Threads.cs). It takes the place of the ball of Fx.Charge for her.
-/// At most 73 points (two corners each) for one limb; the ball had six strips of 11 points with three corners.</summary>
+/// At most 93 points (two corners each) for one limb, 186 corners; the ball had six strips of 11 points with three corners, 198.</summary>
 [DefaultExecutionOrder(400)]
 public class Wind : MonoBehaviour
 {
-    const int Long = 12, Past = 8; const float Gone = .14f;          // Past: places of the foot that are remembered; Gone: seconds it burns away after the hit
+    const int Long = 17, Past = 8; const float Gone = .14f;          // Past: places of the foot that are remembered; Gone: seconds it burns away after the hit
     class One { public Fighter f; public Transform limb, joint; public float age, long_, let = -1, thin, own, size; public readonly Vector3[] way = new Vector3[Past]; public int seen; }
     static readonly List<One> all = new(); static Wind one;
     static readonly float[] wide = new float[Long], warm = new float[Long];
@@ -72,11 +72,11 @@ public class Wind : MonoBehaviour
             Threads.Layer = layer; Threads.Lay(n, broad * size, wide, near, many, heat, w.own + seed, fade, torn, rough, 2.4f, null, warm);
         }
         float heat = .56f + .24f * k;
-        for (int i = 0; i < 3; i++) Coil(1, Long, i * 2.094f, .95f + .15f * i, .085f, .115f - .012f * i, (.040f + .018f * k) - .006f * i, 3, heat - .07f * i, gone * .9f, .45f, .9f, i * 7.3f);
-        Coil(3, Long, 1.3f, 1.25f, .10f, .135f, .016f, 1, .90f, Mathf.Max(gone * 1.3f, 1 - k * 1.6f), 0, 0, 23);
+        for (int i = 0; i < 3; i++) Coil(1, Long, i * 2.094f, .70f + .14f * i, .085f, .115f - .012f * i, (.040f + .018f * k) - .006f * i, 3, heat - .07f * i, gone * .9f, .45f, .9f, i * 7.3f);
+        Coil(3, Long, 1.3f, 1.05f, .10f, .135f, .016f, 1, .90f, Mathf.Max(gone * 1.3f, 1 - k * 1.6f), 0, 0, 23);
 
         // Drawn along: two thin threads along the way the foot has just come.
-        float run = 0; int count = 1; for (int i = 1; i < w.seen; i++) { run += (w.way[i] - w.way[i - 1]).magnitude; count++; if (run > .42f * w.size) break; }
+        float run = 0; int count = 1; for (int i = 1; i < w.seen; i++) { run += (w.way[i] - w.way[i - 1]).magnitude; count++; if (run > .28f * w.size) break; }
         if (count > 1 && run > .05f)
             for (int side = -1; side < 2; side += 2)
             {

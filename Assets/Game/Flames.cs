@@ -119,17 +119,17 @@ public class Flames : MonoBehaviour
         }
 
         // Tongues, each in its own time: they rise from the limb, bend, turn dark red and are gone.
-        int tongues = 2 + (h > .45f ? 1 : 0) + (h > .75f ? 1 : 0);
+        int tongues = 3 + (h > .45f ? 1 : 0) + (h > .75f ? 1 : 0);
         for (int i = 0; i < tongues; i++)
         {
             float go = time * (2.3f + .35f * i) + l.own + i * .37f, f = go - Mathf.Floor(go), place = Mathf.Sin((Mathf.Floor(go) % 89) * 12.9898f + l.own + i * 4.1f), swell = Mathf.Min(1, f * 4) * (1 - .45f * f);
-            float tall = (.07f + .13f * h) * size * swell * (1 - .35f * close); var p = at + aside * (.040f * size * place) + lean * (.015f + .07f * f * f * size);
+            float tall = (.06f + .11f * h) * size * swell * (1 - .35f * close); var p = at + aside * (.055f * size * place) + lean * (.015f + .07f * f * f * size);
             for (int k = 0; k < 6; k++)
             {
                 float s = k / 5f; Blaze.P[k] = p + lean * (tall * s) + aside * (tall * (.30f * place * s * s + .16f * s * Mathf.Sin(s * 5 - time * 11 + i * 2 + l.own)));
                 wide[k] = Mathf.Pow(Mathf.Max(0, Mathf.Sin(Mathf.PI * (.14f + .86f * s))), .8f) * (1 - .55f * s) + .03f;
             }
-            Threads.Layer = 1 + i % 2; Threads.Lay(6, (.046f + .030f * h) * size * swell, wide, near, 2, .46f + .40f * h - .36f * f, l.own + i * 9.1f, .50f * f * f, .55f, .8f, .9f);
+            Threads.Layer = 1 + i % 2; Threads.Lay(6, (.036f + .022f * h) * size * swell, wide, near, 3, .46f + .40f * h - .36f * f, l.own + i * 9.1f, .50f * f * f, .55f, .8f, .9f);
         }
         Threads.Layer = 0;
     }

@@ -2,4 +2,4 @@
 # Old and new fire side by side, without Unity: run.sh [a blow of Lin or all (see Blows in Look.cs), beam for the heals of Celestia, or call for her call and the way back] [west] [fire 0..1]. Opens nothing: the page is Logs/look/page.html. See README.md.
 D=$(cd "$(dirname "$0")" && pwd -W 2>/dev/null || pwd); O="$D/../../Logs/look"; mkdir -p "$O"; PY="${PYTHON:-D:/AnimeArt/env/Scripts/python.exe}"
 dotnet build "$D/look.csproj" -c Release -o "$O/out" --nologo </dev/null 2>&1 | grep "error" | sort -u | cut -c1-260 | head -20
-"$O/out/look.exe" "$O/frames.bin" "${1:-all}" $2 $3 && "$PY" "$D/page.py" "$O/frames.bin" "${PICTURE:-E:/Project/HeroGacha/Logs/demo/000.png}" "$O/page.html" $([ "$1" = beam -o "$1" = call ] && echo holy) </dev/null
+rm -f "$O/frames.bin.json"; "$O/out/look.exe" "$O/frames.bin" "${1:-all}" $2 $3 && "$PY" "$D/page.py" "$O/frames.bin" "${PICTURE:-E:/Project/HeroGacha/Logs/demo/000.png}" "$O/page.html" $([ "$1" = beam -o "$1" = call ] && echo holy) </dev/null
