@@ -37,6 +37,8 @@ public class Celeste
 
     int attacks; readonly float[] ready = { float.NegativeInfinity, float.NegativeInfinity };
 
+    /// <summary>The next attack is a third one.</summary>
+    public bool Due => attacks == 2;
     /// <summary>To be asked once for every attack: true for each third one.</summary>
     public bool Attack() { attacks++; if (attacks < 3) return false; attacks = 0; return true; }
 
@@ -103,9 +105,7 @@ public class Celeste
     /// <summary>Her skills as the player reads them, in the order of Kit.skills, then the passive of the healer. The marks in brackets and the numbers (@) are explained in Glossary; how to write stands in Design/WORDS.md.</summary>
     public static readonly (string name, string tag, string text)[] Texts =
     {
-        ("Third Light", "Passive", "[on:Every third attack:] [heal:heal] [n:@third%] health to the ally with the [weak:lowest health].\n[dim:Heal herself only when nobody else is hurt.]"),
-        ("Sanctuary", "Skill", "Cover herself and the ally in most danger for [n:@shelter s].\n[on:While covered:] [n:-@shelterguard%] [less:damage taken]. [immune:Immune] to [push:push back] and [down:knockdown].\n[on:On opening:] [cleanse:cleanse] both, then [push:push back], [down:knock down] and [stun:stun] [near m=@shelterwide:nearby enemies] for [n:@shelterstun s]. They lose their target.\n[on:She uses it when:] an enemy reaches her, threatens an ally below [n:@shelterhurt%] health, or is near after [n:@shelteridle s] unused."),
-        ("Unbroken Vow", "Passive", "[on:At @vowfirst% and @vowsecond% health:] the hit stops there. [cleanse:cleanse] herself and become [safe:invulnerable] for [n:@vowsafe s].\n[push:Push back], [down:knock down] and [stun:stun] [near m=@vowwide:nearby enemies] for [n:@vowstun s].\n[dim:Each works once every @vowrest s.]"),
+        ("Third Light", "Passive", "[on:In place of every third attack:] [heal:heal] [n:@third%] health to the ally with the [weak:lowest health].\n[dim:Heal herself only when nobody else is hurt.]"),
         ("Return to Light", "Ultimate", "[on:If an ally is down:] [revive:revive] one with [n:@back%] health.\n[on:Otherwise:] [cleanse:cleanse] the ally with the [weak:lowest health], [heal:heal] [n:@graceleast%], rising to [n:@gracemost%] the lower the health below [n:@gracefrom%].\n[on:After that:] a [barrier:barrier] of [n:@lightbarrier%] health for [n:@lightveil s], and [heal:heal] [n:@lightmend% health/sec] for [n:@light s]."),
         ("Gentle Flame", "Healer passive", "[heal:Heal] herself for [n:@mend% health/sec].\n[on:On hit:] [weaken:weaken] for [n:@weakentime s]: [n:-@weakencut%] damage dealt."),
     };
