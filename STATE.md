@@ -32,7 +32,11 @@ The owner is away, wants the whole game far better (speed, gameplay, mechanics, 
 
 **1.23 is out** (29 December, 00:11, build 23, `main` `cb7295cb`): new cards, face cards in the fight, one orange button size; for the first time with a Windows version (`HeroGacha\Latest\HeroGacha-windows.zip`). Not tried: on a phone, and the .exe with its window and mouse. **Next, 1.24:** VFX film, clean-up test with `perf`, then the join (`claude/next-124`, `claude/interface-124`, `claude/cleanup`). **1.25** is in code on `next-125` and `claude/interface-buttons-join`, not run in Unity; the fight's feel is to change by the five finds in `Teams/fight.md` (rounds of 45 s at most, fewer ultimates, stagger, one bar for who is winning).
 
-**The Unquiet** (new enemies, 1.26): sheet accepted, `Design/unquiet/sheet.jpg` on the design branch; models in the making.
+**The Unquiet:** six bodies built (fighter, shield bearer, caster, giant, the Eldest, the Lantern Eater), accepted 00:35, moved up to **1.25**; the fight lead puts them in. Pictures: `D:\AnimeArt\HeroGacha\work\unquiet\review`.
+
+**1.25 in numbers** (simulator, `Design/CHAPTERS.md` on `next-125` `89d9960f`): Auto wins chapters 5 to 8 in 50 to 58 %, good play in 92 to 100 %, untouched 8 to 21 % from chapter 4 on; a fight lasts 70 to 107 s. Not run in Unity.
+
+**1.24:** second effect film accepted (halo barrier, fire, burn); open are the wedges around Dragon Flame's circle (they read as arrows) and overlapping domes. Clean-up test running at 00:26. Order of the join: clean-up, `next-124`, VFX, `interface-124`.
 
 **Corrected, 00:00:** the coordinator had missions, mail and the daily gift hidden after the review; the owner had confirmed them, so they are back in 1.24. Recruiting stays hidden only until Lielle can be drawn (1.26); tell the owner. A giant gives 1 training book on every win, 3 on the first. Claude-Code-Game-Studios stays uninstalled (coordinator's advice, asked by the owner).
 
