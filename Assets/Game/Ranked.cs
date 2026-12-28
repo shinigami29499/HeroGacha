@@ -53,6 +53,8 @@ public abstract partial class Ranked : Fighter
         if (shunned != avoid) { shunned2 = shunned; shuns2 = shuns; } shunned = avoid; shuns = Time.time + Shuns; dash = 0; mark = null; if (quarry) { quarry.hunter = null; quarry = null; } Loosen(); Forget(); rival = null;
         foreach (var f in All) if (Foe_(f, out var r)) { if (r.Against == this) r.Forget(); if (r.rival == this) r.rival = null; if (r.Holder == this) r.Loosen(); if (r.quarry == this) r.quarry = null; if (r.mark == this) { r.dash = 0; r.mark = null; } }
     }
+    /// <summary>Leaves its lock, its dash and its duel. Nobody is driven off by it, but whoever fought it looks round at once.</summary>
+    protected void Breakaway() { dash = 0; round = -1; mark = null; rival = null; Loosen(); foreach (var f in All) if (Foe_(f, out var r)) { if (r.rival == this) r.rival = null; if (r.Against == this) r.look_ = Mathf.Min(r.look_, 0); } }
     /// <summary>Has nobody to fight until it chooses again.</summary>
     protected abstract void Forget();
     /// <summary>Only for checks: it really faces this way from now on.</summary>
@@ -263,7 +265,7 @@ public abstract partial class Ranked : Fighter
     void Block(Vector3 gap)
     {
         var other = quarry; quarry = null; other.Halt(); other.Safe = false; if (gap.sqrMagnitude < .01f) gap = -other.Aim; Face(gap); other.Face(-gap);
-        Texts.Say(other, Texts.Interrupted, Texts.Event); other.Startle(gap.normalized * Thrown); Hits.Guard(other.Middle - gap.normalized * Hits.Skin, -gap.normalized, this is Foe); Fx.Graze(other.Drawn + Vector3.up * .8f, gap.normalized, Tone); Fx.Dust(other.transform.position, gap.normalized, 6);
+        other.Startle(gap.normalized * Thrown); Hits.Guard(other.Middle - gap.normalized * Hits.Skin, -gap.normalized, this is Foe); Fx.Graze(other.Drawn + Vector3.up * .8f, gap.normalized, Tone); Fx.Dust(other.transform.position, gap.normalized, 6);
         Meet(other, Together); other.Meet(this, Together); Ended?.Invoke(other, this); Stopped?.Invoke(other, this);
     }
 }

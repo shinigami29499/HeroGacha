@@ -94,11 +94,12 @@ public class Tap : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPoint
     public Action act; public bool late; float held;          // late: only when the finger lets go without having moved, for lists that can be pushed
     /// <summary>For places that explain themselves: called with the place of the finger when it stays (Hint.Hold), with null when it goes. Then act comes only if the finger lets go before that.</summary>
     public Action<Vector2?> hold; int id = int.MinValue; float since; bool told; Vector2 from;
-    public void OnPointerDown(PointerEventData e) { held = 1; if (hold == null) { if (!late) act?.Invoke(); return; } if (id != int.MinValue) return; id = e.pointerId; since = 0; told = false; from = e.position; }
-    public void OnPointerUp(PointerEventData e) { if (hold == null || e.pointerId != id) return; bool read = told; Leave(); if (!read && (e.position - from).magnitude < Screen.height * .06f) act?.Invoke(); }
+    public void OnPointerDown(PointerEventData e) { held = 1; if (hold == null) { if (!late) Do(); return; } if (id != int.MinValue) return; id = e.pointerId; since = 0; told = false; from = e.position; }
+    public void OnPointerUp(PointerEventData e) { if (hold == null || e.pointerId != id) return; bool read = told; Leave(); if (!read && (e.position - from).magnitude < Screen.height * .06f) Do(); }
     void Leave() { id = int.MinValue; if (told) hold(null); told = false; }
     void OnApplicationFocus(bool on) { if (!on && id != int.MinValue) Leave(); }
-    public void OnPointerClick(PointerEventData e) { if (late) act?.Invoke(); }
+    public void OnPointerClick(PointerEventData e) { if (late) Do(); }
+    void Do() { if (act == null) return; Sound.Play(Tones.Kind.Button); act(); }
     void OnDisable() { held = 0; transform.localScale = Vector3.one; if (id != int.MinValue) Leave(); }
     void Update() { if (id != int.MinValue && !told && (since += Mathf.Min(Time.unscaledDeltaTime, .05f)) >= Hint.Hold) { told = true; hold(from); } if (held <= 0) return; held = Mathf.Max(0, held - Time.unscaledDeltaTime * 6); transform.localScale = Vector3.one * (1 - .08f * held); }
 }

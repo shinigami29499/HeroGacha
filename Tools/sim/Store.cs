@@ -5,7 +5,7 @@ public static partial class Sim{
   var dir=Path.Combine(Directory.GetCurrentDirectory(),"progress-check");Directory.CreateDirectory(dir);
   int wrong=ProgressCheck.Run(dir,Console.WriteLine);
   void Ok(string what,bool good){if(!good)wrong++;Console.WriteLine($"{(good?"ok   ":"WRONG")} {what}");}
-  var fight=Path.Combine(dir,"fight");Directory.CreateDirectory(fight);Progress.Folder=fight;Progress.Clock=()=>new DateTime(2026,12,28,12,0,0);Progress.Reset();
+  var fight=Path.Combine(dir,"fight");Directory.CreateDirectory(fight);Progress.Apart(fight);Progress.Clock=()=>new DateTime(2026,12,28,12,0,0);Progress.Reset();
   string ended=null;StoryRun.Ended+=(c,won,got)=>{ended=$"{c} {won}";foreach(var r in got)ended+=$" {r.what} {r.amount}";};
   // One story fight as the screen starts it. lose: Celestia alone with almost no health. Returns how often the file was written, and how many of those times somebody still fought or an enemy was alive.
   (int written,int early,int rounds) Play_(int chapter,bool lose){ended=null;if(!StoryRun.Fight(chapter))return(-1,0,0);if(lose)Progress.Team=new Job?[]{Job.Healer,null,null,null,null};else Progress.Team=new Job?[]{Job.Warrior,Job.Warrior,Job.Warrior,Job.Warrior,Job.Healer};
@@ -33,7 +33,7 @@ public static partial class Sim{
   Playground.Enter(Job.Warrior);Start(1,false);Ready();Ok("the playground counts level 1",Playground.On&&Health(Job.Warrior)==one);Playground.Leave();
   var team=new Job?[]{Job.Healer,null,Job.Warrior,null,null};Progress.Team=team;Start(1,false);Ready();Ok($"the team of the player takes the field ({Hero.Team.Count})",Hero.Team.Count==2&&Hero.Team[0].job==Job.Healer&&Hero.Team[1].job==Job.Warrior);
   // A restart from the pause menu loads the field again while the same fight runs on.
-  Progress.Folder=Path.Combine(dir,"again");Progress.Reset();StoryRun.Ended+=(c,won,got)=>{ended=$"{c} {won}";foreach(var r in got)ended+=$" {r.what} {r.amount}";};
+  Progress.Apart(Path.Combine(dir,"again"));StoryRun.Ended+=(c,won,got)=>{ended=$"{c} {won}";foreach(var r in got)ended+=$" {r.what} {r.amount}";};
   void Run_until(Func<bool> done){float limit=Time.time+600;while(!done()&&Time.time<limit)World.Frame(1/60f);}
   StoryRun.MarkRead(0);ended=null;StoryRun.Fight(0);Start(3,false);Ready();Run_until(()=>Arena.Round==3);
   Start(3,false);Ready();Run_until(()=>ended!=null);

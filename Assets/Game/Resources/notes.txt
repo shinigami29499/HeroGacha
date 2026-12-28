@@ -1,3 +1,12 @@
+# 23 1.23 2026-12-29
+## Heroes
+- Lin: a new card picture. It is a still picture now, and the moving card is gone.
+- Celestia: a new card picture.
+## Screens
+- Hero cards have a new shape, and the screens that show them are fitted to it.
+- The main orange button is now the same size on every page, so Story and Resume are smaller.
+- Fight: each hero's face is now shown closer and at the same size, and the skill pictures are sharper.
+
 # 22 1.22 2026-12-28
 - The game has a new name: Afterquiet.
 ## Screens

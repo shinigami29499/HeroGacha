@@ -73,7 +73,7 @@ public static class CamDrag
             if (id == finger) { finger = other; now = second; }
             other = None; spent = pinching; pinching = false; down = last = now; if (Mathf.Abs(aim - 1) < Catch) aim = 1; return;          // two fingers never leave at the same moment: the last one must not drag the view
         }
-        if (id != finger) return; finger = None; spent = false; if (!dragging) return; dragging = false; wait = Stays;
+        if (id != finger) return; bool tap = !spent && !dragging && Hud.Page == ""; finger = None; spent = false; if (tap) Hero.Tapped(now); if (!dragging) return; dragging = false; wait = Stays;
         if (speed.magnitude < .4f) speed = Vector3.zero; else speed = Vector3.ClampMagnitude(speed, Fastest);
     }
 

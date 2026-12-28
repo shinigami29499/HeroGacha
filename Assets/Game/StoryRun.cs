@@ -52,7 +52,7 @@ public static class StoryRun
 
     static void End(bool won)
     {
-        On = false; var all = new List<Reward>(); for (int i = 0; i < got.Length; i++) if (got[i] > 0) all.Add(new((Reward.Of)i, got[i]));
+        Sound.Play(won ? Tones.Kind.Win : Tones.Kind.Lose); On = false; var all = new List<Reward>(); for (int i = 0; i < got.Length; i++) if (got[i] > 0) all.Add(new((Reward.Of)i, got[i]));
         int chapter = Chapter; if (Ended != null) foreach (Action<int, bool, IReadOnlyList<Reward>> one in Ended.GetInvocationList()) try { one(chapter, won, all); } catch (Exception e) { Debug.LogError(e); }
     }
 }

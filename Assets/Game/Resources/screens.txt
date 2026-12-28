@@ -126,7 +126,6 @@ hint.story = Start here. Read a chapter, then win its fight to open the next one
 hint.fight = Your heroes move and attack by themselves. You choose when to use their ultimates.
 hint.ultimate = {0} is ready. Tap it.
 hint.hold = Hold the picture of a skill to read what it does.
-hint.auto = With AUTO on, your heroes use their ultimates by themselves.
 hint.crush = This enemy is about to strike a crushing blow. Tap {0} to interrupt it.
 hint.level = Open a hero and level them up with coins and training books.
 hint.lost = Level up your heroes, then try again.
