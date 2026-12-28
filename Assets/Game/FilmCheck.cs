@@ -73,9 +73,9 @@ public static class FilmCheck
         {
             yield return end; if (tick++ % 2 == 0)
             {
-                // The game window is small, so the picture is drawn at twice its size.
+                // The game window is small, so the picture is drawn at twice its size. The dome and Dragon Flame need nearly all of its height.
                 var all = ScreenCapture.CaptureScreenshotAsTexture(2); float big = all.width / (float)Screen.width; var at = Camera.main.WorldToScreenPoint((aim ? aim : Hero.Team[0]).transform.position + Vector3.up * .7f) * big;
-                int h = (int)(all.height * (scene.StartsWith("dome", System.StringComparison.OrdinalIgnoreCase) ? .85f : .5f)) & ~1, w = h * 4 / 3 & ~1, x = Mathf.Clamp((int)at.x - w / 2, 0, all.width - w), y = Mathf.Clamp((int)at.y - h / 2, 0, all.height - h);
+                int h = (int)(all.height * (scene.StartsWith("dome", System.StringComparison.OrdinalIgnoreCase) || scene.StartsWith("dragon", System.StringComparison.OrdinalIgnoreCase) ? .95f : .5f)) & ~1, w = h * 4 / 3 & ~1, x = Mathf.Clamp((int)at.x - w / 2, 0, all.width - w), y = Mathf.Clamp((int)at.y - h / 2, 0, all.height - h);
                 if (!cut || cut.width != w || cut.height != h) { if (cut) Object.Destroy(cut); cut = new Texture2D(w, h, TextureFormat.RGB24, false); }
                 cut.SetPixels(all.GetPixels(x, y, w, h)); Object.Destroy(all); File.WriteAllBytes($"{folder}/{scene}/{shot++:000}.jpg", cut.EncodeToJPG(93));
             }
