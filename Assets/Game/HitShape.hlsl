@@ -26,17 +26,18 @@ half4 RoundHit(float2 p, float t, float own, float size, float front, float form
     float burn = smoothstep(.0, .20, warm); cover *= lerp(.78, .96, burn) * (1 - smoothstep(.42, .88, t)); return half4(lerp(smoke, fire, burn) * cover, cover);
 }
 
-// p: x the way of the blow, 1 = the size of the sign; m: x age 0..1, y own number, z colours (0 fire, 1 lightning, 2 holy, 3 a broken heavy attack, 4 the enemies), w size (Hits.Size, 5 a stopped blow, 6 the stroke of a critical blow); front: 1 the half before the body, 0 the half behind it; form: what kind of blow (Hits.Form); high: height in the world. Gives colour times cover, cover.
+// p: x the way of the blow, 1 = the size of the sign; m: x age 0..1, y own number, z colours (0 fire, 1 lightning, 2 holy, 3 a broken heavy attack, 4 the enemies, 5 water), w size (Hits.Size, 5 a stopped blow, 6 the stroke of a critical blow); front: 1 the half before the body, 0 the half behind it; form: what kind of blow (Hits.Form); high: height in the world. Gives colour times cover, cover.
 half4 HitShape(float2 p, float4 m, float front, float form, float high)
 {
     float t = m.x, own = m.y, look = m.z, size = m.w, px = max(fwidth(p.y), fwidth(p.x)), w = max(px, 1e-4) * 1.1; half3 low, mid, top, ink;
     if (look < .5) { low = half3(.80, .075, .02); mid = half3(1.30, .34, .035); top = half3(1.52, .88, .20); ink = InkFire; }
     else if (look < 1.5) { low = half3(.02, .20, .50); mid = half3(.06, .56, .80); top = half3(.62, 1.18, 1.22); ink = InkCold; }
     else if (look < 2.5) { low = half3(.80, .42, .34); mid = half3(1.18, .80, .34); top = half3(1.30, 1.18, .86); ink = InkHoly; }
+    else if (look > 4.5) { low = half3(.16, .30, .51); mid = half3(.30, .47, .72); top = half3(.84, .97, 1.14); ink = half3(.026, .054, .098); }          // Lielle: water, as on her rapier
     else if (look > 3.5) { low = half3(.010, .20, .19); mid = half3(.045, .62, .56); top = half3(.62, 1.34, 1.20); ink = half3(.004, .050, .055); }          // the Unquiet: the blue-green of the light they carry
     else { low = half3(.62, .010, .27); mid = half3(1.30, .10, .66); top = half3(1.45, .80, 1.15); ink = half3(.055, .002, .040); }          // a heavy attack is broken: the magenta of its ring (Area.shader, Plate)
 
-    bool cool = abs(look - 1) < .5 || look > 3.5; half3 white = cool ? half3(1.12, 1.56, 1.48) : half3(1.62, 1.44, 1.04);          // the heart of a cold blow is never golden
+    bool cool = abs(look - 1) < .5 || look > 3.5; half3 white = look > 4.5 ? half3(1.36, 1.46, 1.56) : cool ? half3(1.12, 1.56, 1.48) : half3(1.62, 1.44, 1.04);          // the heart of a cold blow is never golden
 
     if (size > 5.5)          // a critical blow of fist or foot: a flash where it lands, then one broad curved stroke with round ends along the way of the blow
     {
@@ -84,7 +85,7 @@ half4 HitShape(float2 p, float4 m, float front, float form, float high)
     {
         float a = Hash(float2(i + 1.3 + front * 9, floor(own * 13) + 2)), b = Hash(float2(floor(own * 11) + 5, i + 7.7 + front * 9));          // uneven: every tongue has its own angle, length, thickness and moment
         float wait = .06 * i * (.5 + b), x = saturate((t - wait) / (.92 - wait)), go = 1 - pow(1 - x, 3.2); if (x <= 0) continue;
-        float at = lean + ((i + .5) / count * 2 - 1) * spread * (front > .5 ? 1 : 1.5) * turn + (a - .5) * .35, main = 1 - abs((i + .5) / count * 2 - 1);
+        float at = lean + ((i + .5) / count * 2 - 1) * spread * (front > .5 ? 1 : 1.5) * turn + (a - .5) * .35 + (front > .5 ? 0 : .55 * turn * (1 - holy)), main = 1 - abs((i + .5) / count * 2 - 1); b = max(b, .75 * step(.9, main));          // the pair behind turns to one side and the middle tongue is always long: otherwise they open to an even V, an arrowhead, and those are forbidden
         float far = lerp(.40 + .52 * b * lerp(.45, 1, main), .62 + .34 * main, holy) * lerp(.35, 1, go), fat = lerp(.25 + .13 * a, .27 + .08 * a, holy) * (1 - .35 * x), side = form > .5 && form < 1.5 ? turn : (at - lean >= 0 ? 1 : -1), curl = side * whirl * (.30 + 1.35 * x) * (.5 + .9 * a) * (1 - .4 * holy), loose = smoothstep(.16, 1, x) * (.72 + .22 * a);
         float e = Tongue(q, at, far, fat, curl, loose, holy, s); if (e > d) tip = smoothstep(.55, .92, s); d = Melt(e, d, lerp(.075, .03, holy)); heat = max(heat, saturate(e / max(fat * far, .001) * 1.35) * .55 + saturate(e * 30) * .62 * (1 - saturate((s - loose) / max(1 - loose, .01))));
     }
