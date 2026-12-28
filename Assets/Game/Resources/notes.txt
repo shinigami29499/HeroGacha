@@ -1,3 +1,10 @@
+# 21 1.21 2026-12-28
+## Screens
+- Arrow marks are gone from lists, help cards and the playground, and the back button has a new arrow.
+- The help book is shorter. It no longer repeats what you can already see on the screen.
+- Help: wrong tips and claims are corrected, and there is a new entry for the camera.
+- Lin and Celestia: skill texts now say exactly when each effect happens.
+
 # 20 1.20 2026-12-28
 ## Fight
 - Celestia's third attack is now only a heal. It deals no damage and no longer weakens.
