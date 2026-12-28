@@ -50,7 +50,7 @@ public static class FilmCheck
                 {
                     Foe by = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) by = x; if (!by) { log.WriteLine($"{name}: no dummy WRONG"); continue; }
                     var star = Hero.Team[0]; star.Await(by.transform.position + Vector3.right * (side == 0 ? -4.5f : 4.5f)); for (int i = 0; i < 90; i++) yield return null; Begin(name); for (int i = 0; i < 24; i++) yield return Picture();
-                    by.Do(Foe.Order.Star, star); for (int i = 0; i < 300 && by.Ordered; i++) { star.Aimed(.1f, by.transform.position); yield return Picture(); } star.Aimed(3, by.transform.position); for (int i = 0; i < 30; i++) yield return Picture();
+                    by.Do(Foe.Order.Star, star); for (int i = 0; i < 300 && by.Ordered; i++) { star.Aimed(.1f, by.transform.position - star.transform.position); yield return Picture(); } star.Aimed(3, by.transform.position - star.transform.position); for (int i = 0; i < 30; i++) yield return Picture();
                     foreach (var go in new[] { Vector2.right, Vector2.left }) { TouchPad.Demo = go; for (int i = 0; i < 40; i++) yield return Picture(); }
                     TouchPad.Demo = Vector2.zero; for (int i = 0; i < 180; i++) yield return Picture(); continue;
                 }
