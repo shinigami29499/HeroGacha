@@ -165,7 +165,7 @@ w = shape((655, 700), [((640, 610), (470, 640), (385, 575)), ((340, 545), (300, 
                        ((330, 480), (365, 505), (420, 525)), ((520, 565), (650, 555), (668, 640)), ((675, 670), (668, 690), (655, 700))])
 lo = w.min(0)
 f = 232 / (w.max(0) - lo).max()
-w = (w - lo) * f + 12
+w = (w - lo) * f + (CELL - (w.max(0) - lo) * f) / 2                                    # in the middle of its cell
 put(sprite(w, w.mean(0) + (-4, 8), 5, ((.80, MID), (.52, CORE))), 1, 2)                       # the band that winds round a leg
 put(glow(), 2, 2)
 put(sprite(tongue((128, 190), (134, 26), 58, .06), np.array((128., 190.)), 9, ((.72, MID), (.46, CORE))), 3, 2)          # a small round lick

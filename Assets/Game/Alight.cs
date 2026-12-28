@@ -68,7 +68,7 @@ public class Alight : MonoBehaviour
             {
                 float tall = b.level >= 5 ? tipHigh[i] : tipLow[i] * (b.level >= 4 ? 1.06f : 1), foot = backFoot[i];
                 var root = At(backAt[i], foot); var tip = At(tipAt[i] + Sway(i), foot + (tall - foot) * grown * Live(i, .09f));
-                Pyre.Lick(i == 4 ? Pyre.Round : Pyre.Curled, root, tip, backWide[i] * H * power, i < 4 && tipAt[i] < backAt[i], .30f * size);
+                Pyre.Lick(i == 4 ? Pyre.Round : Pyre.Curled, root, tip, backWide[i] * H * power, i is 1 or 2, .30f * size);
             }
 
         // Round the feet, in front of them.
@@ -77,7 +77,7 @@ public class Alight : MonoBehaviour
             for (int i = 0; i < 6; i++)
             {
                 float high = lickHigh[i] * more * grown * Live(i + 7, .14f);
-                Pyre.Lick(i % 2 == 0 ? Pyre.Curled : Pyre.Tall, At(lickAt[i], .032f), At(lickAt[i] * 1.12f + Sway(i + 7), .032f + high), (.034f + .016f * (i is 0 or 5 ? 1 : 0)) * H * power, i % 2 == (lickAt[i] < 0 ? 0 : 1), -.30f * size);
+                Pyre.Lick(Pyre.Curled, At(lickAt[i], .032f), At(lickAt[i] + (i % 2 == 0 ? -.16f : .16f) * high + Sway(i + 7), .032f + high), (.028f + .012f * (i is 0 or 5 ? 1 : 0)) * H * power, i % 2 == 1, -.30f * size);
             }
 
         if (b.level >= 5)          // the band that winds up a leg

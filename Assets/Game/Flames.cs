@@ -117,7 +117,7 @@ public class Flames : MonoBehaviour
             Pyre.Stamp(draw, 0, at, wide, wide, pivot, l.lean, false, (hand ? .7f : .9f) * R);
             Pyre.Stamp(draw, 1, at, wide * 1.15f, wide * 1.15f, pivot, l.lean, false, -1.5f * R);
             if (!hand) continue;
-            var sphere = new Vector4(at.x, at.y, at.z, 1.75f * Fist * tall * Mathf.Clamp(l.size, .8f, 1.4f) * on); if (i == 0) first = sphere; else second = sphere;
+            var sphere = new Vector4(at.x, at.y, at.z, 1.5f * Fist * tall * Mathf.Clamp(l.size, .8f, 1.4f) * on); if (i == 0) first = sphere; else second = sphere;
             Pyre.Glow(at + up * (.6f * R), 7.5f * R, .34f * on, -2 * R);
             for (int k = 0; k < 2; k++)
             {
