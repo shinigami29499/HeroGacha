@@ -13,17 +13,17 @@ public class Autopilot : MonoBehaviour
     [RuntimeInitializeOnLoadMethod]
     static void Begin()
     {
-        bool show = false, combo = false, touch = false, skills = false, film = false; Hero.Plain = false; Hero.Blocks = Hero.Dodges = Hero.Counters = Hero.Deflects = Hero.Slams = Hero.Fires = Hero.Flights = Hero.Calls = 0;      // the editor keeps them from the last run
+        bool show = false, combo = false, touch = false, skills = false, film = false, perf = false; Hero.Plain = false; Hero.Blocks = Hero.Dodges = Hero.Counters = Hero.Deflects = Hero.Slams = Hero.Fires = Hero.Flights = Hero.Calls = 0;      // the editor keeps them from the last run
         var args = Environment.GetCommandLineArgs(); string parts = "";          // what touch is to run: empty, everything
         int i = Array.IndexOf(args, "-demo");
         string folder = i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
-        if (Application.isEditor && File.Exists("Logs/demo.txt")) { string word = File.ReadAllText("Logs/demo.txt").Trim(); show = word == "show"; combo = word == "combo"; touch = word == "touch" || word.StartsWith("touch "); if (touch) parts = word.Substring(5); skills = word == "skills"; film = word.Split(' ')[0] == "film"; if (film) parts = word.Substring(4); File.Delete("Logs/demo.txt"); folder = show ? "Logs/show" : film ? "Logs/film" : "Logs/demo"; }
+        if (Application.isEditor && File.Exists("Logs/demo.txt")) { string word = File.ReadAllText("Logs/demo.txt").Trim(); show = word == "show"; combo = word == "combo"; touch = word == "touch" || word.StartsWith("touch "); if (touch) parts = word.Substring(5); skills = word == "skills"; film = word.Split(' ')[0] == "film"; if (film) parts = word.Substring(4); perf = word.Split(' ')[0] == "perf"; if (perf) parts = word.Substring(4); File.Delete("Logs/demo.txt"); folder = show ? "Logs/show" : film ? "Logs/film" : perf ? "Logs/perf" : "Logs/demo"; }
         if (folder == null) return;
         Frames.Held = 60; Frames.Apply();          // the checks count pictures; the player's choice waits and holds again in the next play
         var a = new GameObject("Autopilot").AddComponent<Autopilot>();
         a.folder = folder; a.combo = combo; a.asked = parts.ToLowerInvariant().Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).ToArray();
         DontDestroyOnLoad(a.gameObject);
-        Directory.CreateDirectory(folder); a.StartCoroutine(film ? FilmCheck.Run(folder, a.asked) : skills ? a.Skills() : touch ? a.Touch() : show ? a.Show() : a.Run());
+        Directory.CreateDirectory(folder); a.StartCoroutine(perf ? PerfCheck.Run("Logs/perf.txt", a.asked) : film ? FilmCheck.Run(folder, a.asked) : skills ? a.Skills() : touch ? a.Touch() : show ? a.Show() : a.Run());
     }
 
 #if UNITY_EDITOR

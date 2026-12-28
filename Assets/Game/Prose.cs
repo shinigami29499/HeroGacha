@@ -98,8 +98,9 @@ public class Prose : MaskableGraphic
 
     protected override void OnPopulateMesh(VertexHelper vh)
     {
-        vh.Clear(); if (say == null || !font || !canvas) return; int px = Points(say.size, canvas.scaleFactor); float k = say.size / px; var r = rectTransform.rect;
+        if (say == null || !font || !canvas) { vh.Clear(); return; } int px = Points(say.size, canvas.scaleFactor); float k = say.size / px; var r = rectTransform.rect;
         drawing = true; foreach (var run in say.runs) if (run.bold == bold) font.RequestCharactersInTexture(run.text, px); foreach (var run in say.runs) if (run.bold == bold) font.RequestCharactersInTexture(run.text, px); drawing = false;          // twice: if the sheet of letters was made anew in between, the first ones are asked for again
+        vh.Clear();          // only now: a new sheet makes the other texts draw themselves at once, in the same builder, and their letters would stay in this one
         foreach (var run in say.runs)
         {
             if (run.bold != bold) continue; float x = r.xMin + run.x, y = r.yMax - run.y; Color32 c = run.color * color;
