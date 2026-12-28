@@ -55,7 +55,7 @@ public partial class Foe
 
     void Heave()
     {
-        Cancel(); Halt(); Crusher = this; crushing = true; landed_ = false; crushed_ = 0; Crushes++; Resist(true, true, CrushWind + .2f); if (prey) Face(prey.transform.position - transform.position); target = null; ByHand = false; since = 0; Begin(Crush);
+        Cancel(); Halt(); Crusher = this; crushing = true; landed_ = false; crushed_ = 0; Crushes++; Resist(true, true, CrushWind + .2f); Sound.Play(Tones.Kind.Warning); if (prey) Face(prey.transform.position - transform.position); target = null; ByHand = false; since = 0; Begin(Crush);
         Areas.Drop(ring_); ring_ = Areas.Show(Areas.Kind.Break, Areas.Sign.None, Flat(transform.position), RingWide, 0);
     }
     /// <summary>It is over, in one way or the other. shattered: an ultimate stopped it.</summary>
@@ -68,14 +68,14 @@ public partial class Foe
     /// <summary>An ultimate has hit this one.</summary>
     protected override void Shaken(Fighter by)
     {
-        if (!crushing || landed_ || !Alive) return; Lower(true); Interrupts++; Cancel(); cracked = CrushOpen; Fx.Broken(Flat(transform.position), RingWide); Texts.Say(this, Texts.Interrupted, Texts.Event, 3); Fresh(); Stagger(Vector3.zero, Defence.Held);
+        if (!crushing || landed_ || !Alive) return; Lower(true); Interrupts++; Cancel(); cracked = CrushOpen; Fx.Broken(Flat(transform.position), RingWide); Sound.Play(Tones.Kind.Broken); Sound.Shiver(40, 130); Texts.Say(this, Texts.Interrupted, Texts.Event, 3); Fresh(); Stagger(Vector3.zero, Defence.Held);
         if (by is Hero h) { h.Gain(CrushMana); Stopped?.Invoke(h, this); }
     }
 
     /// <summary>Nobody has stopped it.</summary>
     void Crash()
     {
-        landed_ = true; Crushed++; var at = Flat(transform.position); Areas.Hit(ring_); Fx.Heavy(at, RingWide); bool took = false; float share = Giant ? CrushGiant : CrushPart;
+        landed_ = true; Crushed++; var at = Flat(transform.position); Areas.Hit(ring_); Fx.Heavy(at, RingWide); Sound.Play(Tones.Kind.Slam); Sound.Shiver(80, 200); bool took = false; float share = Giant ? CrushGiant : CrushPart;
         foreach (var h in Hero.Team.ToArray()) if (h.Alive && Flat(h.transform.position - at).magnitude < RingWide && h.Crushed_(this, share)) { took = true; CrushedHeroes++; }
         if (Trial.Now.eater) { Trial.Swallowed++; if (Giant) Feed(1); }
     }

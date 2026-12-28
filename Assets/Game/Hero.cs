@@ -398,7 +398,7 @@ public partial class Hero : Ranked
 
     void Cast(Fighter foe)
     {
-        Cancel(); Power = 0; chain = Over; guard = evade = ward = -1; due = false; roll = 0; told = asked; asked = false; casting = Safe = true; Caller = this; CalledAt = Time.unscaledTime; called = Time.time; Calls++; Voice.Call(this, Voice.Kind.Ultimate);
+        Cancel(); Power = 0; chain = Over; guard = evade = ward = -1; due = false; roll = 0; told = asked; asked = false; casting = Safe = true; Caller = this; CalledAt = Time.unscaledTime; called = Time.time; Calls++; Voice.Call(this, Voice.Kind.Ultimate); Sound.Ultimate(job);
         float far = foe ? Flat(foe.transform.position - transform.position).magnitude : 0;
         switch (job)
         {
@@ -433,7 +433,7 @@ public partial class Hero : Ranked
     /// <summary>Whom she fights: the rules in Targets.cs.</summary>
     Fighter Pick() => Choose(chosen as Ranked);
 
-    protected override void OnHurt() { if (Unbroken()) return; if (!Alive) Voice.Call(this, Voice.Kind.Lose); else if (Health < maxHealth * Voice.Low) Voice.Call(this, Voice.Kind.Low); if (!Alive) { FollowCam.Kick(.2f); if (Beaten) Fx.Slow(.3f, .6f); } }
+    protected override void OnHurt() { if (Unbroken()) return; if (!Alive) Voice.Call(this, Voice.Kind.Lose); else if (Health < maxHealth * Voice.Low) Voice.Call(this, Voice.Kind.Low); if (!Alive) { FollowCam.Kick(.2f); if (Beaten) { Fx.Slow(.3f, .6f); if (!StoryRun.On) Sound.Play(Tones.Kind.Lose); } } }
 
     /// <summary>Her place in the team. The fallen leave no gap.</summary>
     public Vector3 Spot { get { int k = 0, n = 0; foreach (var h in Team) if ((h.Alive || h == this) && h.Column == Column) { n++; if (h.Place < Place) k++; } return Formation.Spot(Column, k, n, Flank); } }

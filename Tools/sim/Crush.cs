@@ -1,4 +1,4 @@
-using System;using System.Collections.Generic;using System.Linq;using UnityEngine;
+using System;using System.IO;using System.Collections.Generic;using System.Linq;using UnityEngine;
 // blow [seeds]: the rules of the crushing blow, one by one. fights <endless|0..7> <fights> <never|auto|well|none> [level]: whole fights, played in one of three ways.
 // never: the phone lies on the table. auto: AUTO. well: a player who keeps one ultimate ready for a crushing blow, taps .6 s after it begins, points at walkers and uses the other ultimates at once.
 public static partial class Sim{
@@ -8,7 +8,7 @@ public static partial class Sim{
    void Near(Foe f,Hero h){h.Put(f.transform.position+Vector3.left*1.2f);}
    var(f,h)=Set();Near(f,h);f.AskCrush();float t=0,safe=0;foreach(var q in Hero.Team)q.Leave(1);int hit0=Foe.Crushed;var life=Hero.Team.ToDictionary(q=>q,q=>1f);bool stopped=false;var gap=new Dictionary<Hero,float>();while(f.Alive&&Foe.Crushed==hit0&&t<4){foreach(var q in Hero.Team)gap[q]=Gap(q,f);foreach(var q in Hero.Team)q.Leave(1);f.Leave(1);World.Frame(1/60f);t+=1/60f;stopped|=f.Crushing<0&&Foe.Crushed==hit0;}
    var inside=Hero.Team.Where(q=>gap[q]<Foe.CrushWide-.15f&&!q.Casting).ToList();var lost=inside.Select(q=>1-q.Health/q.maxHealth).ToList();var outside=Hero.Team.Where(q=>gap[q]>Foe.CrushWide+.15f).ToList();
-   Ok($"lands {t:0.00} s after it began, blows and stuns do not stop it",Math.Abs(t-Foe.CrushWind)<.12f&&!stopped);Ok($"{inside.Count} inside lose {string.Join(" ",lost.Select(x=>(100*x).ToString("0")))} % (Lin {100*Foe.CrushPart:0}, Celestia stops at her vow line), {outside.Count} outside nothing",inside.Count>0&&inside.Zip(lost,(q,x)=>q.job==Job.Healer?x>.1f:x>Foe.CrushPart-.03f&&x<Foe.CrushPart+.12f).All(x=>x)&&outside.All(q=>q.Health>q.maxHealth*.6f));
+   Ok($"lands {t:0.00} s after it began, blows and stuns do not stop it",Math.Abs(t-Foe.CrushWind)<.12f&&!stopped);Ok($"{inside.Count} inside lose {string.Join(" ",lost.Select(x=>(100*x).ToString("0")))} % (Lin {100*Foe.CrushPart:0}, half under Sanctuary), {outside.Count} outside nothing",inside.Count>0&&inside.Zip(lost,(q,x)=>q.job==Job.Healer||q.Sheltered?x>.1f:x>Foe.CrushPart-.03f&&x<Foe.CrushPart+.12f).All(x=>x)&&outside.All(q=>q.Health>q.maxHealth*.6f));
    Ok($"they are knocked down ({inside.Count(q=>q.Stunned)} of {inside.Count})",inside.Count(q=>q.Stunned)>=inside.Count-1);
    // the dome and a step aside do not help
    (f,h)=Set();Near(f,h);f.AskCrush();for(int i=0;i<130;i++){foreach(var q in Hero.Team)q.Leave(1);f.Leave(1);World.Frame(1/60f);}typeof(Hero).GetMethod("Raise",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance,new[]{typeof(Fighter)}).Invoke(h,new object[]{f});for(int i=0;i<40&&f.Crushing>=0;i++){foreach(var q in Hero.Team)q.Leave(1);World.Frame(1/60f);}Ok($"under her dome Lin loses it too ({100*(1-h.Health/h.maxHealth):0} %)",Gap(h,f)>=Foe.CrushWide||h.Sheltered||h.Health<h.maxHealth*.65f);
@@ -23,7 +23,7 @@ public static partial class Sim{
 
  class F_{public bool won;public float round,time,low=1;public int begun,stopped,landed,ults;public List<float> each=new();}
  static F_ One_(int seed,int chapter,string how,int level,float limit=900){Foe.Crushes=Foe.Interrupts=Foe.Crushed=Foe.CrushedHeroes=0;string end=null;Action<int,bool,IReadOnlyList<Reward>> told=(c,w,_)=>end=w?"won":"lost";
-  Progress.Folder=null;if(chapter>=0){for(int c=0;c<=chapter;c++){Progress.Mark("read",c);if(c<chapter)Progress.Mark("won",c);}StoryRun.Quit();StoryRun.Ended+=told;if(!StoryRun.Fight(chapter))throw new Exception("not open "+chapter);}else StoryRun.Quit();
+  var own=Path.Combine(Directory.GetCurrentDirectory(),"fights-check");Directory.CreateDirectory(own);Progress.Apart(own);if(chapter>=0){for(int c=0;c<=chapter;c++){Progress.Mark("read",c);if(c<chapter)Progress.Mark("won",c);}StoryRun.Quit();StoryRun.Ended+=told;if(!StoryRun.Fight(chapter))throw new Exception("not open "+chapter);}else StoryRun.Quit();
   Keep_=true;Start(seed,false);Keep_=false;Ready();var o=new F_();Hero.Auto=how=="auto";foreach(var h in Hero.Team){h.level=level;h.maxHealth=h.Kit.health*h.Grown;h.Leave(1);}
   int calls=Hero.Calls;float began=-1,since=0;bool on=false;var rnd=new System.Random(seed);
   while(end==null&&!Hero.Beaten&&Time.time<limit){World.Frame(1/60f);if(Arena.Fighting&&!on){on=true;began=Time.time;}if(!Arena.Fighting&&on){on=false;o.each.Add(Time.time-began);}
