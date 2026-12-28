@@ -23,7 +23,7 @@ public class Arena : MonoBehaviour
     /// <summary>Only for checks: five times Lin, without Celeste. Counts from the next start.</summary>
     public static bool Lins;
     static readonly Job[] Mix = { Job.Knight, Job.Warrior, Job.Assassin, Job.Mage, Job.Healer };
-    static readonly Job[] Team = { Job.Warrior, Job.Warrior, Job.Warrior, Job.Warrior, Job.Healer };       // four times Lin and Celeste, until the owner has designed more heroes
+    static readonly Job[] Team = Amounts.Team;          // for the check with five times Lin only: the team of the game is Progress.Team
 
     /// <summary>What number i of a round is. From round 2 on every fourth throws, from round 3 on every eighth is a knight, an assassin or a warrior who breaks up dashes. That warrior stands in the middle in even rounds and at the edge in odd ones.</summary>
     static (Job job, bool drilled) Post(int i, int round, bool giant)
@@ -32,14 +32,18 @@ public class Arena : MonoBehaviour
         return (i % 8) switch { 1 => (Job.Knight, false), 2 => (Job.Assassin, false), var n => (Job.Warrior, n == (round % 2 == 0 ? 4 : 6)) };
     }
 
+    int story;                                        // the run of the story fight this field was built for
+    bool Telling => StoryRun.On && story == StoryRun.Number;
+
     void Awake()
     {
-        Physics.IgnoreLayerCollision(8, 8); Foe.Left = 0; Foe.Seen = false; Round = 0; Coming = 0; Hero.Clear(); Fighting = false; Formation.Load(); var team = Playground.On ? Playground.Team : Mixed ? Mix : Lins ? System.Array.ConvertAll(Team, _ => Job.Warrior) : Team; var count = new int[Formation.Columns + 1]; var next = new int[Formation.Columns + 1];
+        story = StoryRun.Number;
+        Physics.IgnoreLayerCollision(8, 8); Foe.Left = 0; Foe.Seen = false; Round = 0; Coming = 0; Hero.Clear(); Fighting = false; Formation.Load(); var team = Playground.On ? Playground.Team : Mixed ? Mix : Lins ? System.Array.ConvertAll(Team, _ => Job.Warrior) : Progress.Fielded(); bool even = Playground.On || Mixed || Lins; var count = new int[Formation.Columns + 1]; var next = new int[Formation.Columns + 1];
         for (int i = 0; i < team.Length; i++) count[Formation.Of(i, team[i])]++;
         for (int i = 0; i < team.Length; i++)
         {
             int c = Formation.Of(i, team[i]); var at = Formation.Spot(c, next[c]++, count[c], -1);
-            var h = Instantiate(Of(team[i]), at, Quaternion.LookRotation(Vector3.right)); h.name = Mixed && !Playground.On ? team[i] + " " + (i + 1) : team[i] == Job.Healer ? "Celeste" : "Lin " + (i + 1); h.job = team[i]; h.Column = c; h.home = at.z + i; h.gameObject.SetActive(true);
+            var h = Instantiate(Of(team[i]), at, Quaternion.LookRotation(Vector3.right)); h.name = Mixed && !Playground.On ? team[i] + " " + (i + 1) : team[i] == Job.Healer ? "Celeste" : "Lin " + (i + 1); h.job = team[i]; h.Column = c; h.home = at.z + i; h.level = even ? 1 : Progress.Level(team[i]); h.gameObject.SetActive(true);
         }
         Hero.One = Hero.Team[0]; if (again > 0) { Round = again - 1; again = 0; foreach (var h in Hero.Team) h.Resume(life[h.Place], power[h.Place]); if (!Hero.One.Alive) Hero.One = Hero.Team.Find(h => h.Alive) ?? Hero.One; }
     }
@@ -65,8 +69,8 @@ public class Arena : MonoBehaviour
         yield return new WaitForSeconds(.6f);
         while (true)
         {
-            Round++; foreach (var h in Hero.Team) { life[h.Place] = h.Alive ? h.Health / h.maxHealth : 0; power[h.Place] = h.Power; } Began = Time.unscaledTime; Crater.Shut(); Marks.Shut(); if (Round > Best) Best = Round;
-            Coming = Mathf.Min(4 + Round * 2, 40); bool giant = Round % 5 == 0; Foe.Hard = Mathf.Pow(1.12f, Round - 1); Foe.Fury = 2.5f * Mathf.Pow(1.12f, Round - 1); int sent = 0;
+            Round++; foreach (var h in Hero.Team) { life[h.Place] = h.Alive ? h.Health / h.maxHealth : 0; power[h.Place] = h.Power; } Began = Time.unscaledTime; Crater.Shut(); Marks.Shut(); if (!StoryRun.On && Round > Best) Best = Round;
+            Coming = Mathf.Min(4 + Round * 2, 40); bool giant = Round % Amounts.GiantEvery == 0; Foe.Hard = Mathf.Pow(1.12f, Round - 1); Foe.Fury = 2.5f * Mathf.Pow(1.12f, Round - 1); int sent = 0;
             // The first of them come in as a team.
             int first = Mathf.Min(Coming, Mathf.Min(Crowd, 4 + Round)); var count = new int[Formation.Columns + 1]; var next = new int[Formation.Columns + 1]; for (int i = 0; i < first; i++) count[Formation.Usual(Post(i, Round, giant && i == 0).job)]++;
             for (float t = 0; sent < first || t < 2.2f && !Stand() && !Touching(); t += Time.deltaTime)
@@ -81,11 +85,14 @@ public class Arena : MonoBehaviour
             Fighting = true; foreach (var h in Hero.Team) h.Eager = true; FollowCam.Wide = 1.2f;
             while (Coming > 0 || Foe.Left > 0)
             {
+                if (Telling && Hero.Beaten) StoryRun.Lost();
                 if (Coming > 0 && Foe.Left < Mathf.Min(Crowd, 4 + Round) && !Hero.Beaten) { Send(sent, false, Outside(sent)).Appear(); sent++; Coming--; yield return new WaitForSeconds(.22f); }
                 else yield return null;
             }
-            Fighting = false; if (Hero.Beaten) yield break; foreach (var h in Hero.Team) h.Heal(h.maxHealth * .25f);
+            Fighting = false; if (Hero.Beaten) { if (Telling) StoryRun.Lost(); yield break; } foreach (var h in Hero.Team) h.Heal(h.maxHealth * .25f);
             for (float t = 0; t < 1.2f || t < 2.4f && !Hero.Team.TrueForAll(h => h.Settled); t += Time.deltaTime) yield return null;
+            // A story fight pays and saves the round now, well after the last blow; after its last round nothing more comes.
+            if (Telling) { StoryRun.Cleared(Round); if (!StoryRun.On) yield break; }
         }
     }
 
