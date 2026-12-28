@@ -788,7 +788,8 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 ## Playground | fist
 ^ place:playground place:playback place:playpanel place:playbody place:playbackarea place:play place:act place:tab place:playslow place:playalone place:playreset play:Skills play:Actions play:Defense play:Movement play:Poses play:Dummies
 + Where: pause menu
-= Try a hero against dummies, nothing counts.
+= Try a hero against dummies.
+= Nothing there counts.
 - Top: choose the hero and the dummies.
 - Skills: tap one, then once or over and over.
 - The list: push it up or down.
