@@ -39,6 +39,8 @@ public abstract partial class Ranked : Fighter
     protected Ranked Rival => rival && rival.Alive && Time.time < until ? rival : null;
     /// <summary>Only for checks: these two are in a duel.</summary>
     public bool Rivals(Ranked other) => Rival == other && other.Rival == this;
+    /// <summary>For the checks: its own side of a duel, also when the other one has turned to somebody else.</summary>
+    public bool Rivals_(Ranked other) => other && Rival == other;
     void Meet(Ranked other, float seconds) { rival = other; until = Time.time + seconds; look_ = 0; }
     const float Shuns = 3;                            // seconds somebody driven off does not go back to the one it was driven off from
     Ranked shunned, shunned2; float shuns, shuns2;    // who that is, and until when; two, because Sanctuary covers two and may throw the same one off both

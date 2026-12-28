@@ -36,10 +36,11 @@ public static class LockCheck
     static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
     /// <summary>A check has its hands on the fight: in the demo playground, or a moment ago it has put somebody somewhere or set somebody's health. Whom they fight then says nothing about the rules.</summary>
     static bool Disturbed => Playground.On || Time.time - Ranked.Placed < 2;
-    // Whom to fight is chosen every half second or so: the dash may go by the healths of that moment, so those of the last Back_ seconds are kept.
+    // Whom to fight is chosen every half second or so, and health, room and duels change meanwhile: a dash is right when its goal was right in any picture of the last Back_ seconds.
     const float Back_ = .7f;
-    static readonly Queue<(float at, Dictionary<Ranked, float> health)> past = new();
-    static bool Fitted(Ranked who, Ranked goal) { if (who.Rivals(goal) || who.Fits(goal)) return true; /* a duel comes before the order of the classes */ foreach (var (_, then) in past) if (who.Fits(goal, r => then.TryGetValue(r, out var h) ? h : r.Health)) return true; return false; }
+    static readonly Queue<(float at, HashSet<(Ranked, Ranked)> right)> past = new();
+    static bool Right(Ranked who, Ranked goal) => who.Rivals_(goal) || who.Fits(goal);          // the opponent of a duel comes before the order of the classes
+    static bool Fitted(Ranked who, Ranked goal) { if (Right(who, goal)) return true; foreach (var (_, right) in past) if (right.Contains((who, goal))) return true; return false; }
     static string Note(string had, string what) => had.Split('|').Length > 3 ? had : had == "" ? what : had + " | " + what;
     static string Name(Fighter f) => f ? f.name : "nobody";
     /// <summary>Who it was and how it stood, so that a run in Unity answers by itself.</summary>
@@ -60,7 +61,7 @@ public static class LockCheck
         if (!Arena.Fighting) { eyes.Clear(); aims.Clear(); return; }
         if (scenes == null && Ranked.Scenes) { scenes = Ranked.Aimed(); eyes.Clear(); aims.Clear(); return; }
         while (past.Count > 0 && (Time.time - past.Peek().at > Back_ || past.Peek().at > Time.time)) past.Dequeue();
-        var now = new Dictionary<Ranked, float>(); foreach (var f in Fighter.All) if (f is Ranked { Alive: true } x) now[x] = x.Health; past.Enqueue((Time.time, now));
+        var right = new HashSet<(Ranked, Ranked)>(); foreach (var f in Fighter.All) if (f is Ranked { Alive: true, Class: Job.Assassin } a) foreach (var g in Fighter.All) if (g is Ranked { Alive: true } o && o is Hero != a is Hero && Right(a, o)) right.Add((a, o)); past.Enqueue((Time.time, right));
         Aims(dt);
         foreach (var f in Fighter.All)
         {
