@@ -9,7 +9,7 @@
   3. [x] "side" word in `FilmCheck.cs`.
   4. [ ] Last, after the light hit is joined: `LinReel`, `LinFold`, chin, order of the feet.
   5. [ ] Checks, READY. Then the block stance on `claude/block-stance`.
-- **Next step:** checks, then wait for the light hit (4).
+- **Next step:** wait for the lead: light hit joined, then 4.
 
 ## Steps
 
@@ -17,3 +17,4 @@
 - Six blows wired (`linhook`, `backhook`, `linkick`, `leadjab`, `linround`, `linknee`); cuts `jab` and `roundhouse` out of `Setup.cs` and the simulator: one build in Unity is needed. `Reach` asks pose, then name. All basic blows carry `far = .64`, so their step does not change; the only step that changes is the counter after an evade (`evadeblow`): 10.2 cm closer. Knight and assassin chains unchanged (they carry `far` too). Names: `Hits.Shape` takes `backhook` as swung; `Swing` and `Wind` need no new name (the blows are basic); `coverfist` and `evadeblow` stay for the counters. Arcs: same swing and side as before, `linround` mirrored because it is the front leg now.
 - Guard hands set as the table says in `HeroDodge`, `HeroRush`, `Daze`; `LinLow_` (her own low run) in `HeroRush`, used by her dash and her way to a blow (`Running`); knight and assassin keep the common one.
 - `film side`: `FollowCam.Level` puts the camera level with her hips straight from the side (4.4 m high picture, foreground cut away), folders "..., from the side"; set back at the end. Not seen in Unity.
+- Checks after 1 to 3: compile, comments.py, linc, play, dome, react, punch, crowd, chk, moves, dodge, aims check, posture: no WRONG; daze the known 16 lines. `mixed 8 400` 10.63. `lin 8 400` 11.88 (one fight of eight ends a round earlier); `lin 24 400` 11.96 against 12.00 on claude/fight-lead. The only change of a rule is the step of the counter after an evade.
