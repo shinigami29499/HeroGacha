@@ -2,10 +2,12 @@
 
 Eva is the black one, the older sister, life; Mor is the white one, the younger sister, death. The owner's words, the rules and the look: `Teams/confirmed/twins.md`, first block.
 
-**Sheet:** `waiting/evamor.jpg` (third sheet, 29 December 2026, 03:40). The owner judged the second one: "art style not match . evn port tion. clothing not match. please follow my firs picture. anyway . raise age (keep clothing) ... weapon look decent but can be better". This one is drawn from their first picture itself. Not yet seen by the owner; the coordinator lets the bodies start without waiting.
+**Sheet:** `waiting/evamor.jpg` (third sheet, 29 December 2026, 03:40). The owner judged the second one: "art style not match . evn port tion. clothing not match. please follow my firs picture. anyway . raise age (keep clothing) ... weapon look decent but can be better". This one is drawn from their first picture itself. Accepted by the coordinator on 29 December; not yet seen by the owner. The bodies are being built.
 
 **Pictures:** `D:\AnimeArt\HeroGacha\twins\sheet-older-2026-12-29\`: `card.png` (720 x 1008), `body.png`, `sheet.py`, `tried\`. Screen copies; the originals lie in the Flow project "Hero Gacha - Evamor" (https://flow.google.com/project/bf653495-4e3b-407e-94c4-b754d59d3de1). Nano Banana 3, still pictures, 0 credits. No request was refused.
 
+- **For the model:** `views\` in the same folder: front, angle, side and back of each sister alone (`eva-front.png` ... `mor-back.png`, 800 x 1000, 600 pixels are one metre, feet at y 960), and close-ups from the card (`card-eva-head.png`, `card-mor-dress.png` and so on), made by `views.py`. They are enlarged from a sheet on which each figure is about 325 pixels tall, so for small things the card counts.
+- **Eva's hair:** loose and long down her back; only a small strand at each side is tied with a bow. No ponytails.
 - **Age and size:** both are grown. Eva stands 1.48 m like Lin, Mor 1.32 m, half a head shorter and slimmer. Hero proportions of the game, not small ones. On the body sheet both are drawn equally tall; the numbers count.
 - **Clothes, piece by piece as in the first picture:** thin straps, ruffled neck edge, bow in the middle of the chest, ruffled band on each upper arm, loose skirt with two bows and one wide ruffle at the hem, white ruffled headband, a black bow at each side of the head. Mor has a black ribbon round her arm bands (seen in the first picture, missing on the body sheet: the model needs it) and white tights. Eva's legs are bare, as in the first picture. Black shoes for both; Mor's show at the lower edge of the first picture.
 - **Colour of the black dress:** a warm brownish black, as in the first picture.

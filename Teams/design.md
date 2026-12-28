@@ -46,7 +46,7 @@ Everything ordered for this night is drawn and committed on `claude/design-lead-
 - **The owner has not seen yet:** Evamor's third sheet, Nashira's card and body sheet, the five beasts, Lin's four skill pictures, Lielle's new smile, the two layers of the home background.
 - **Waiting on others:** the model lead builds the bodies of Eva and Mor after `Design/cards/TWINS.md` (the start needs no yes) and changes three things at Lielle's head; the VFX lead draws Evamor's weapons and corrects Lin's round fire and the bands on the dome; the interface lead has the faces, Celestia's loop, Lin's cut-out `stand.png` and the home background.
 - **Next for design:** faces and four skill pictures for Evamor, then the same for Nashira once the owner has looked at her sheet; look at the new bodies beside their cards.
-- **Google Flow** (the owner's account in Chrome; still pictures cost 0 credits; 204 credits, never below 100; never the edit box, it costs 40; Google's star stays):
+- **Google Flow** (the owner's account in Chrome; still pictures cost 0 credits; 204 credits, never below 100; never the edit box, it costs 40; Google's star stays). On 29 December, a little after 04:00, Flow refused still pictures: "the usage limit is used up, try again later". Two empty tries lie in the Evamor project. So try again in the morning; the wanted pictures are Eva and Mor alone and larger, then their faces and skill pictures:
 
 | Project | Address |
 | --- | --- |
