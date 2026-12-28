@@ -10,7 +10,7 @@ The owner, 28 December: "tell them to do their job. instead of asking me. u r th
 2. **Fight lead:** the Unity turn with Celestia's own body, the new heal beam and Lin's soft fire. Films go to the design lead, then READY; release it, then show the owner.
 3. **Design lead:** cards (`D:\AnimeArt\HeroGacha\work\card-style\three-cards-3.jpg`): redo Celestia's head with the upper body; "lin portion need updated just saying" (owner, 28 December). Then the playground's plain model, then sleeve and staff physics.
 4. **Interface lead:** pause menu A, the world legend into the game, playground A, then the 5:7 screens once the cards are in. Waits for the Unity window after the fight lead.
-5. **When a place is free:** story lead (the game's name, below), release lead (on the first READY), UI writer (on the interface lead's list of new labels).
+5. **When a place is free:** story lead (check the name, below), release lead (on the first READY), UI writer (on the interface lead's list of new labels).
 
 ## Story (the most important part of the game)
 
@@ -19,7 +19,7 @@ The owner, 28 December: "plz keep track of story as this is most importance thin
 - **Written:** the world legend and the three heroes (`Design/story/WORLD.md`); the owner's words are the canon (`Design/story/OWNER.md`).
 - **In the game:** the three hero stories (Story tab, since 1.19). **Not yet:** the world legend (interface lead).
 - **Open:** five plot holes (`Design/story/HOLES.md`), for the owner. The hidden twist is not to be written yet.
-- **Name of the game:** the owner: "base on our story. plz rename that game". "Hero Gacha" is the old working name.
+- **Name of the game: Afterquiet** (the coordinator's pick, open to a "no"; the owner: "base on our story. plz rename that game"). The story begins when the world's long quiet ends. Others: Quietfall, First Waking. A quick web search found no game under the first two; no trademark search was done. To change with the next release: `productName` in ProjectSettings and `Assets/Game/Updates.cs` line 61. **The package id `com.herogacha.game`, folders, the signing key and the download address stay**, or installed games would stop updating. The story lead checks the name and notes it in `Design/story/NAMES.md`.
 
 ## Waiting for the owner
 
@@ -64,7 +64,7 @@ Tiers: [WORKING.md](WORKING.md), "Agent budget". Checked 28 December 2026, accou
 | Fight | `claude/fight-lead-3-bb67d8` | at work: Unity turn |
 | Interface | `claude/interface-lead-3` | at work: pause menu, legend, playground, 5:7 screens |
 | UI writer | `claude/ui-writer` (joined) | not running; owns every interface word and patch note (`Teams/words.md`) |
-| Story | `claude/story-lead` | not running; plot holes wait; next: the game's name |
+| Story | `claude/story-lead` | not running; plot holes wait; next: check the new name |
 | Release | `claude/release-lead-2` | not running; starts on the first READY |
 
 Team notes are `Teams/<team>.md`, newest on the team's branch.
