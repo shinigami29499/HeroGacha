@@ -15,14 +15,14 @@ public partial class Hero
     public Hero Standing_ => half != Half.None && !Alive && Twin && Twin.Alive ? Twin : this;
 
     // Numbers the skill texts name as well.
-    public const float ScaleTime = 6, ScaleEven = .05f; public const int ScaleLeast = 15, ScaleMost = 30, ScaleBoth = 10;          // Tipping Scale: seconds; so near to each other the two count as even; stacks for a small lead, for twice the share, of both when even
-    public const float CircleHeal = .20f, CircleTime = 8; public const int CircleStacks = 20;          // Full Circle: health for each as a part of all, seconds, stacks of attack and of defense
-    public const float ShadowPart = 1 / 3f, HalfSafe = 1.5f;          // In Her Shadow: the part of a blow at Mor that Eva takes; The Other Half: seconds nobody can hurt the one who is left
+    public const float ScaleTime = 6, ScaleEven = .05f; public const int ScaleLeast = 20, ScaleMost = 35, ScaleBoth = 15;          // Tipping Scale: seconds; so near to each other the two count as even; stacks for a small lead, for twice the share, of both when even
+    public const float CircleHeal = .25f, CircleTime = 8; public const int CircleStacks = 20;          // Full Circle: health for each as a part of all, seconds, stacks of attack and of defense
+    public const float ShadowPart = 1 / 3f, HalfSafe = 1.5f, HalfHeal = .25f;          // In Her Shadow: the part of a blow at one of them that the other takes; The Other Half: seconds nobody can hurt the one who is left, and the health she gets back, as a part of her new full health
     public const float DaysFar = 7, DaysTime = 2; public const int DaysMost = 3;          // Numbered Days: metres, seconds until the marks break, marks
     public const float SnowWide = 3.6f;          // Last Snow: metres around its middle
     public const float DareWide = 6, DareTime = 3; public const int DareStacks = 40;          // Come and Try: metres, seconds, stacks of defense behind the shield
     public const float NightWide = 4.5f, NightLeast = .10f, NightEach = .04f, NightMost = .30f, NightTime = 8;          // Sheltering Night: metres; the shield as a part of the full health: always, for each enemy it hit, at most; seconds
-    const float Leash = 2.8f, Before = 1.1f, HalfBlow = .5f;          // metres from Mor an enemy may stand for Eva to fight it; how far before Mor she stands; the mana a blow of one of the two brings, against a usual one
+    const float Leash = 2.8f, Before = 1.1f, HalfBlow = .5f, Apart = 2.4f;          // metres from Mor an enemy may stand for Eva to fight it; how far before Mor she stands; the mana a blow of one of the two brings, against a usual one; so far Mor goes from Eva
     static readonly Strike Mark_ = new() { name = "numbered days", damage = 30, freeze = .08f, push = 1.5f, weight = 1 }, Snow_ = new() { name = "last snow", great = true, damage = 34, freeze = .12f, push = 2.5f, heavy = true, weight = 2 }, Night_ = new() { name = "sheltering night", great = true, damage = 30, freeze = .14f, push = 5, heavy = true, weight = 2 };
     const float SnowMore = 1.5f;          // so much more it takes from somebody with no health left, as a part; nothing more at full health
 
@@ -42,7 +42,7 @@ public partial class Hero
         if (half == Half.None || !Twin || !Alive) return;
         if (!alone && !Twin.Alive)
         {
-            alone = true; Form_(half == Half.Eva ? Kit.Eva : Kit.Mor, Share); if (half == Half.Eva) EvaLeft++; else MorLeft++;
+            alone = true; Form_(half == Half.Eva ? Kit.Eva : Kit.Mor, Share + HalfHeal); if (half == Half.Eva) EvaLeft++; else MorLeft++;
             Cancel(); casting = answering = false; unhurt = Mathf.Max(unhurt, HalfSafe); Safe = true; Stand(HalfSafe); Wait = Mathf.Min(Wait, 1); chosen = null; look_ = 0; Celeste.Pulse(this); Texts.Say(this, Texts.Invulnerable, Texts.Event, 3);
         }
         else if (alone && Twin.Alive)
@@ -62,10 +62,10 @@ public partial class Hero
     // ---- together
 
     Fighter struckBy;          // who strikes this one at this moment
-    /// <summary>In Her Shadow: Eva takes a part of a blow at Mor, if whoever strikes stands in her reach; and while Eva has less left than Mor, Mor takes the same part of a blow at Eva, in the reach of her bow. Whoever is stunned takes nothing. It counts against the defense of the one who takes it, and it never brings her down.</summary>
+    /// <summary>In Her Shadow: Eva takes a part of a blow at Mor, if whoever strikes stands in her reach, and Mor the same part of a blow at Eva, in the reach of her bow. Whoever is stunned takes nothing. It counts against the defense of the one who takes it, and it never brings her down.</summary>
     float Shadow_(float loss)
     {
-        var by = struckBy; struckBy = null; if (loss <= 0 || half == Half.None || !Joined || !by || by == this || Twin.Stunned || Twin.unhurt > 0 || half == Half.Eva && Share >= Twin.Share || Flat(by.transform.position - Twin.transform.position).magnitude > Twin.Kit.reach) return loss;
+        var by = struckBy; struckBy = null; if (loss <= 0 || half == Half.None || !Joined || !by || by == this || Twin.Stunned || Twin.unhurt > 0 || Flat(by.transform.position - Twin.transform.position).magnitude > Twin.Kit.reach) return loss;
         float part = loss * ShadowPart, hers = part / Mathf.Max(.01f, Open) * Twin.Open; Twin.Spend(hers); if (half == Half.Mor) Shadowed += part; else Lent += part; return loss - part;
     }
 
@@ -75,6 +75,8 @@ public partial class Hero
         Ranked best = null; float least = 0; foreach (var f in All) if (f is Foe { Alive: true } r && Mathf.Abs(r.transform.position.x) <= Edge + .1f && Flat(r.transform.position - Twin.transform.position).magnitude is var d && d <= Leash) { float v = Flat(r.transform.position - transform.position).magnitude + d * .5f - (r.Against == Twin ? 2 : 0) - (r == chosen ? .6f : 0); if (!best || v < least) { best = r; least = v; } }
         return best;
     }
+    /// <summary>Mor goes no farther from Eva than this, for Eva may be held up or thrown back: what leads away from her falls away.</summary>
+    Vector3 Tether(Vector3 way) { if (half != Half.Mor || !Joined) return way; var to = Flat(Twin.transform.position - transform.position); float far = to.magnitude; if (far < Apart) return way; to /= far; float off = Vector3.Dot(way, to); return off < 0 ? way - to * off : way; }
     bool Strays => half == Half.Eva && Joined;
     /// <summary>Where Eva stands while nobody is near enough: before Mor, towards the nearest enemy.</summary>
     Vector3 Shields_()

@@ -135,8 +135,8 @@ public class Kit
         mor = { S("In Her Shadow", "Passive", "guard", ""), S("Numbered Days", "Skill", "hunt", ""), S("The Other Half", "Passive", "heart", ""), S("Last Snow", "Ultimate", "storm", "") },
         eva = { S("In Her Shadow", "Passive", "guard", ""), S("Come and Try", "Skill", "taunt", ""), S("The Other Half", "Passive", "heart", ""), S("Sheltering Night", "Ultimate", "wall", "") };
     public static readonly Kit
-        EvaPair = new() { job = Job.Knight, role = Role.Melee, hero = "Evamor", together = true, pace = 5.8f, interval = 1.05f, rest = 10, charge = 50, second = Second.Spirit, skills = pair },
-        MorPair = new() { job = Job.Ranger, role = Role.Range, hero = "Evamor", together = true, pace = 5.6f, interval = .70f, impact = 7, rest = 10, charge = 50, second = Second.Spirit, skills = pair },
+        EvaPair = new() { job = Job.Knight, role = Role.Melee, hero = "Evamor", together = true, pace = 5.8f, interval = 1.05f, rest = 8, charge = 50, second = Second.Spirit, skills = pair },
+        MorPair = new() { job = Job.Ranger, role = Role.Range, hero = "Evamor", together = true, pace = 5.6f, interval = .70f, impact = 7, rest = 8, charge = 50, second = Second.Spirit, skills = pair },
         Eva = new() { job = Job.Knight, role = Role.Melee, hero = "Eva", pace = 5.2f, interval = 1.05f, rest = 9, charge = 45, second = Second.Spirit, skills = eva },
         Mor = new() { job = Job.Ranger, role = Role.Range, hero = "Mor", pace = 5.8f, interval = .70f, impact = 7, rest = 8, charge = 45, second = Second.Spirit, skills = mor };
 
