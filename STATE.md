@@ -50,6 +50,8 @@ The owner is away, wants the whole game far better (speed, gameplay, mechanics, 
 
 **Damage numbers** (owner, 29 December: "should attack number show in white and crit in orange instead of like by element?", then "no need elemental color"). No number has the colour of an element. All damage to enemies is white, burn, bleed and poison too, those smaller; every critical hit is orange and larger. Healing stays green and damage to our heroes red, since these are no elements. Interface lead, for 1.25.
 
+**No 1 2 3 on the heroes in a fight** (owner, 29 December, with a picture of the health bar over a head: "no ned 1 2 3 on hero fight model as well"). The number beside the bar goes, and the same number on the cards at the bottom if it is still there. Interface lead, for 1.25.
+
 ## Next step
 
 The owner, 28 December: "tell them to do their job. instead of asking me. u r the coordinator". Rules 3.0: open jobs go to their leads at once and open picks are taken ([WORKING.md](WORKING.md), "Main session").
