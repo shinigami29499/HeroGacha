@@ -11,14 +11,14 @@ public static class DazeCheck
 
     public static IEnumerator Run(StringWriter log, string folder)
     {
-        bool auto = Hero.Auto, plain = Hero.Plain; int sky = Weather.Kind; Hero.Auto = false; Hero.Plain = true; Weather.Set(0); int shots = 0, again = 0; Fighter watched = null; bool freed = false; void Freed(Fighter who) => freed |= who == watched; void Struck(Fighter who, Fighter by, Fighter.Strike s) => freed |= who == watched; Fighter.Cleaned += Freed; Fighter.Landed += Struck; void Nurse() { foreach (var f in Fighter.All) f.Leave(1); }
+        bool auto = Hero.Auto, plain = Hero.Plain; int sky = Weather.Kind; Hero.Auto = false; Hero.Plain = true; Weather.Set(0); int shots = 0, again = 0; Fighter watched = null; bool freed = false; void Freed(Fighter who) => freed |= who == watched; Fighter.Cleaned += Freed; void Nurse() { foreach (var f in Fighter.All) f.Leave(1); }
         if (!Arena.Fighting) { Arena.Jump(3); for (float from = Time.time; !Arena.Fighting && Time.time - from < 8;) { Nurse(); yield return null; } }
         for (int side = 0; side < 2; side++)
             for (int kind = 0; kind < 3; kind++)
             {
                 string name = $"{(side == 0 ? "hero" : "enemy")}, {(kind == 0 ? "stunned" : kind == 1 ? "knocked away" : "knocked away and stunned")}"; Ranked x = null; yield return Find(side == 0, false, r => x = r); if (!x) { log.WriteLine($"daze, {name}: nobody free, not judged"); continue; }
                 watched = x; freed = false;
-                var by = Other(x); var away = x.Right ? Vector3.left : Vector3.right; const float stun = 1.6f; if (kind == 1) x.Fresh().Take(by, new Fighter.Strike { name = "hit5", damage = .1f, push = 5, freeze = .05f, heavy = true, weight = 1 }, x.Drawn + Vector3.up * .7f); else x.Fresh().Stagger(kind == 0 ? Vector3.zero : away * 6, stun); freed = false;          // from here on every blow is that of somebody else
+                var by = Other(x); var away = x.Right ? Vector3.left : Vector3.right; const float stun = 1.6f; if (kind == 1) x.Fresh().Take(by, new Fighter.Strike { name = "hit5", damage = .1f, push = 5, freeze = .05f, heavy = true, weight = 1 }, x.Drawn + Vector3.up * .7f); else x.Fresh().Stagger(kind == 0 ? Vector3.zero : away * 6, stun);
                 var body = x.GetComponent<Animator>(); Transform hips = body.GetBoneTransform(HumanBodyBones.Hips), head = body.GetBoneTransform(HumanBodyBones.Head); var toes = new[] { body.GetBoneTransform(HumanBodyBones.LeftFoot), body.GetBoneTransform(HumanBodyBones.RightFoot) }; var was = new[] { hips.position, head.position, toes[0].position, toes[1].position }; var last = Tumble.Part.None; float t = 0, slid = 0, gap = 0, jump = 0, landed = -1, rose = -1, acted = 0; bool lay = false, reeled = false, stars = kind == 1; float sky_ = -90; string where = ""; var ahead = x.transform.forward; int turns = 0;          // turns: another blow has turned the body, also by a little, which always happens within one picture
                 while (t < 5 && x && x.Alive && !freed)
                 {
@@ -30,13 +30,13 @@ public static class DazeCheck
                     if (last != Tumble.Part.None && now == Tumble.Part.None && rose < 0) { rose = t; if (!x.Downed && kind == 0 || lay) break; }
                     if (side == 0 ? shots == kind && t > (kind == 1 ? 1.0f : .9f) : shots == kind + 3 && t > (kind == 1 ? .75f : 1.2f)) { ScreenCapture.CaptureScreenshot($"{folder}/daze{shots}.png"); shots++; } last = now; yield return null;
                 }
-                if ((freed || turns > 0) && again++ < 12) { shots = side * 3 + kind; kind--; continue; }          // Celestia took the stun off, or somebody else struck or stunned it: once more
+                if ((freed || turns > 0) && again++ < 24) { shots = side * 3 + kind; kind--; continue; }          // Celestia took the stun off, or a blow of somebody else threw or stunned it anew: once more
                 shots = side * 3 + kind + 1; if (!x || !x.Alive || rose < 0) { log.WriteLine($"daze, {name}: broken off after {t:0.0} s, not judged"); continue; }
                 string floor = kind == 0 ? $"stayed on the feet {Say(reeled && !lay)}, a sole slides at most {slid * 100:0.0} cm {Say(slid < Slide)}, face always at least {-sky_:0} degrees down {Say(sky_ < -2)}" : $"lay {Say(lay)}, {rose - landed:0.00} s from landing to upright {Say(kind == 1 ? rose - landed is > .65f and < 1.0f : rose - landed > .7f)}, could act before that {acted:0.00} s {Say(acted == 0)}, {gap * 100:0.0} cm off the floor {Say(gap < Off)}";
                 log.WriteLine($"daze, {name}: {floor}, stars {Say(stars)}, at most {jump * 100:0.0} cm in a picture ({where}) {(jump >= Leap && turns > 0 ? "not judged" : Say(jump < Leap))}{(turns > 0 ? $", turned by another blow {turns} times" : "")}");
             }
 
-        Fighter.Cleaned -= Freed; Fighter.Landed -= Struck;
+        Fighter.Cleaned -= Freed;
 
         // Too heavy: dizzy on the feet. There is not a giant in every round.
         Ranked great = null; yield return Find(false, true, r => great = r); Foe made = null;
