@@ -1,0 +1,45 @@
+// What the heroes call out in a fight. Every word is the story lead's and goes in as it stands. No line is longer than 34 letters.
+//
+// # Lin         the name of the hero
+// enter         she comes onto the field
+// ultimate      she begins her ultimate
+// low           her health has become low
+// win           the fight is won
+// lose          she falls
+// Two lines each: take one of the two, by turns.
+
+# Lin
+enter = Stay behind me.
+enter = I'll make this quick.
+ultimate = Stand clear. It burns.
+ultimate = Dragon, rise!
+low = One ember is enough.
+low = I've stood through worse.
+win = It's over. Is everyone whole?
+win = Good. Mind the flowers.
+lose = Go on... without me.
+lose = My fire... went out.
+
+# Celestia
+enter = Stay close to me, everyone!
+enter = It will be all right. I know it.
+ultimate = Come back to the light!
+ultimate = Goddess, lend me your hands!
+low = It only hurts a little.
+low = I won't stop hoping!
+win = We did it! Is anyone hurt?
+win = See? I knew we could!
+lose = Just... a little rest.
+lose = Please... don't lose hope.
+
+# Lielle
+enter = Hello there. Do hold still.
+enter = What a pleasure to meet you.
+ultimate = There you are.
+ultimate = You looked so tired.
+low = Oh, now I'm cross.
+low = You're not the first to try.
+win = Thank you. You were so helpful.
+win = Nobody saw that, did they?
+lose = How careless... of me.
+lose = Never... turn your back.

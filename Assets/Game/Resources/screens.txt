@@ -94,7 +94,49 @@ result.retry = Try again
 result.next = Next chapter
 result.heroes = Heroes
 
+world = The world
+
+team.note = Who fights where
+team.hint = Drag a hero into a column, or tap the hero and then the column.
+team.first = Tap a hero first.
+team.choose = Now choose a column\nfor {0}.
+team.now = Your heroes move there right away.
+team.later = Changes take effect in the next round.
+team.moved = The new positions take effect in the next round. Restart this round to use them now.
+team.all = Everyone
+
+fight.round = Round {0} of {1}
+fight.first = Chapter {0}
+fight.next = Stronger enemies
+fight.giant = A giant is coming
+fight.last = Last round
+fight.named = {0} is coming
+
+update.wait = You can keep playing.
+
+set.sound.head = Sound and vibration
+set.sound = Sound
+set.volume = Volume
+set.vibration = Vibration
+
+hint.story = Start here. Read a chapter, then win its fight to open the next one.
+hint.fight = Your heroes move and attack by themselves. You choose when to use their ultimates.
+hint.ultimate = {0} is ready. Tap it.
+hint.hold = Hold the picture of a skill to read what it does.
+hint.auto = With AUTO on, your heroes use their ultimates by themselves.
+hint.crush = This enemy is about to strike a crushing blow. Tap {0} to interrupt it.
+hint.level = Open a hero and level them up with coins and training books.
+hint.lost = Level up your heroes, then try again.
+hint.mark = An orange mark shows where something is waiting for you.
+
 problem.copy = Your saved game could not be read, so an older copy of it was loaded.
 problem.newer = This save is from a newer version, so your progress is not being saved. Update the game.
 problem.unreadable = Your saved game could not be read. The old files were kept, and a new game was started.
 problem.save = Your progress could not be saved. Check that your phone has free space.
+
+scene.skip = Skip
+
+role.Lin = Fights up close, grows stronger with every hit and strikes back after a block or an evade.
+role.Celestia = Stays back to heal and protect her allies, weaken enemies and revive the fallen.
+spoken.Lin = Watch your step.\nSmall things live here too.
+spoken.Celestia = Look up with me.\nTomorrow will be kinder, I know it.

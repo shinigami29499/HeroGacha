@@ -51,6 +51,25 @@ Once, she had a partner. That partner betrayed her. She barely lived, and on the
 **Heart**
 Sweet, smiling, innocent: no one lies more beautifully. Under that still surface the water runs deep, and it grows darker.
 
+## Heroes, the spoken line
+
+One line each, said to the player beside the hero on the hero page. Two rows, broken where shown, each at most 38 characters.
+
+### Lin
+
+Watch your step.
+Small things live here too.
+
+### Celestia
+
+Look up with me.
+Tomorrow will be kinder, I know it.
+
+### Lielle
+
+Of course you can trust me.
+Why would I ever lie to you?
+
 ## Heroes, the long version
 
 ### Lin
