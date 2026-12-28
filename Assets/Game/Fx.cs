@@ -619,8 +619,12 @@ public class Fx : MonoBehaviour
     {
         slowLeft -= Blaze.Real; Pace(); Glimmer(); night = Mathf.MoveTowards(night, dark, Blaze.Real * 1.6f); Shader.SetGlobalFloat(Night_, night);
         shown.Clear();                                // the traces run right after this and fill it again
+        Given();
         if (Hero.One) embers.transform.position = Hero.One.transform.position + Vector3.up * .5f;
     }
+
+    /// <summary>The picture of the shades is large (screen size, four samples). It is borrowed for the picture it is drawn in: Unity hands the same one out again at once while there are shades, and frees it a moment after the last.</summary>
+    void Given() { if (trail) { RenderTexture.ReleaseTemporary(trail); trail = null; } }
 
     void LateUpdate() { if (shown.Count > 0) Graphics.DrawMesh(plane, Matrix4x4.identity, soft, 0, Camera.main, 0, null, false, false); }
 
@@ -633,8 +637,9 @@ public class Fx : MonoBehaviour
         int h = Mathf.Min(1080, cam.pixelHeight), w = h * cam.pixelWidth / cam.pixelHeight;
         if (!trail || trail.width != w || trail.height != h)
         {
-            if (trail) trail.Release();
-            trail = new RenderTexture(w, h, 24) { antiAliasing = 4 };         // clean edges, no blur
+            Given();
+            trail = RenderTexture.GetTemporary(w, h, 24, RenderTextureFormat.Default, RenderTextureReadWrite.Default, 4);         // four samples: clean edges, no blur
+            trail.wrapMode = TextureWrapMode.Repeat; trail.filterMode = FilterMode.Bilinear;
         }
         var c = UnityEngine.Rendering.CommandBufferPool.Get("Shades");
         c.SetRenderTarget(trail); c.ClearRenderTarget(true, true, Color.clear);
@@ -951,7 +956,7 @@ public class Fx : MonoBehaviour
     void OnDestroy()
     {
         UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= DrawTrail;
-        if (trail) trail.Release(); if (roll) Destroy(roll);
+        Given(); if (roll) Destroy(roll);
         Time.timeScale = 1; Shader.SetGlobalFloat(Impact, 0); Shader.SetGlobalFloat(Dim, 0); Shader.SetGlobalVector(Flare, Vector4.zero);
     }
 }
