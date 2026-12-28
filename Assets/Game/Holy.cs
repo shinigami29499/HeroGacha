@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 public class Holy : MonoBehaviour
 {
     public const float Swift = 11, Carry = HolyArt.HealLands;          // metres a second of a bolt; seconds until the beam of a heal is there
-    enum Kind { Bolt, Hit, Heal, Sanctuary, Vow, Call, Return, Blessed, Barrier, Cleanse }
+    enum Kind { Bolt, Hit, Heal, Sanctuary, Vow, Call, Return, Blessed, Barrier, Cleanse, Glint }
 
     class Act
     {
@@ -58,6 +58,9 @@ public class Holy : MonoBehaviour
 
     /// <summary>Only the burst of a bolt. away: where it flew.</summary>
     public static void Hit(Vector3 at, Vector3 away) { var a = Start_(Kind.Hit, null, HolyArt.HitTime); a.at = a.goal = at; a.goal.y = 0; a.way = away.sqrMagnitude > .001f ? away.normalized : Vector3.right; }
+
+    /// <summary>A soft light on her striking hand, which goes with the hand (HolyHand.cs).</summary>
+    public static void Glint(Fighter by, Transform hand) { var a = Start_(Kind.Glint, by, HolyArt.GlintTime); a.mark = hand; a.at = hand.position; HolyArt.Scatter(a.at, by.Aim * .9f, 0, 2, 5, .45f, .08f, .6f); }
 
     /// <summary>Third Light: a holy beam comes down on the one who is healed. healed: called when it arrives.</summary>
     public static void Third(Fighter ally, System.Action<Fighter> healed = null) { Start_(Kind.Heal, ally, HolyArt.HealTime).then = healed; Rays++; }
@@ -173,6 +176,7 @@ public class Holy : MonoBehaviour
                 HolyArt.Return(a.at, a.mark ? a.mark.position : a.at + up * .5f, a.own, a.t); break;
             case Kind.Blessed: HolyArt.Blessed(a.at, 1.4f, a.own, a.t, a.life - a.t); break;
             case Kind.Cleanse: HolyArt.Cleanse(a.at, a.own, a.t); break;
+            case Kind.Glint: if (a.mark) a.at = a.mark.position; HolyArt.Glint(a.at, a.own, a.t); break;
             case Kind.Barrier:
                 float share = a.line == 1 ? 1 : a.who is Hero h ? h.LightShare : 0; if (share <= 0) a.life = Mathf.Min(a.life, a.t + HolyArt.BarrierFall); else a.struck = Mathf.MoveTowards(a.struck, share, dt * 1.5f);
                 HolyArt.Barrier(a.at, a.own, a.t, a.life - a.t, a.struck); break;
