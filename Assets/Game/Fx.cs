@@ -732,6 +732,13 @@ public class Fx : MonoBehaviour
         at += Crater.Shift(at); Roll(one.dust, at + Vector3.up * .06f, way * .8f + Vector3.up * .25f, count, .10f, new Color(.72f, .64f, .66f), 1.1f);
     }
 
+    /// <summary>A low ring of dust that rolls outwards over the floor from under a struck body.</summary>
+    public static void Rolled(Vector3 at)
+    {
+        if (!one) return; at += Crater.Shift(at); float from = Random.Range(0, 6.28f);
+        for (int i = 0; i < 9; i++) { float w = from + i * .698f; var way = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)); Roll(one.dust, at + way * .20f + Vector3.up * .05f, way * 1.9f, 1, .13f, new Color(.72f, .64f, .66f), .15f); }
+    }
+
     class Guard { public Hero who; public bool still, burst, over; public float struck, left, used, worn, fit, there, run; public Vector3 met, at; }          // run: how far the bands of Storm have run
     readonly System.Collections.Generic.List<Guard> guards = new(); Material far_, near_, loose_;
 

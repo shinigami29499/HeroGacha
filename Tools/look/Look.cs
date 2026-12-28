@@ -57,13 +57,13 @@ public static class Look
     static void Marks_(string file)
     {
         const int fps=30,frames=16;using var w=new BinaryWriter(File.Create(file));w.Write(frames);w.Write(fps);var view=FollowCam.View;Vector3 right=view*Vector3.right,up=view*Vector3.up,near=FollowCam.Near;
-        var set=new (float old,float now,float life,float form,float look,float size)[]{(.36f*.70f,.42f*.84f,.30f,0,0,0),(.39f*.70f,.44f*.84f,.34f,1,0,1),(.48f,.48f,.46f,3,0,2),(.50f,.50f,.52f,4,5,3),(.36f,.42f,.30f,0,5,0),(.39f,.44f,.34f,0,2,1)};
+        var set=new (float old,float now,float life,float form,float look,float size)[]{(.36f*.70f,.42f*.84f,.30f,0,0,0),(.39f*.70f,.44f*.84f,.34f,1,0,1),(.48f,.48f,.46f,3,0,2),(.50f,.50f,.52f,4,5,3),(.36f,.42f,.30f,0,5,0),(.39f,.44f,.34f,0,2,1)};bool crit=Environment.GetEnvironmentVariable("CRIT")!=null;if(crit)set=new[]{(.48f,.52f,.46f,1f,0f,2f),(.8f,.8f,.36f,0,0,7),(.48f,.52f,.46f,0,2,2),(.8f,.8f,.36f,0,2,7),(.48f,.52f,.46f,3,1,2),(.8f,.8f,.36f,0,1,7),(.42f,.42f,.30f,0,0,0)};          // CRIT=1: critical blows of fire, light and cold, a usual one last
         for(int i=0;i<frames;i++)for(int k=0;k<2;k++)
         {
             w.Write(set.Length*8);w.Write(set.Length*12);float t=(i+.5f)/fps;
             for(int half=0;half<2;half++)for(int n=0;n<set.Length;n++)
             {
-                var s=set[n];float age=t/s.life,wide=age>=1?0:k==0?s.old:s.now;var at=new Vector3(-2+.8f*n-.2f,.75f,0)+near*(half==1?.5f:-.3f)+right*(.10f*wide*age);
+                var s=set[n];float age=t/s.life,wide=age>=1?0:k==0?s.old:s.now;var at=new Vector3(crit?-1.95f+1.25f*(n/2):-2+.8f*n-.2f,.75f,0)+near*(half==1?.5f:-.3f)+right*(.10f*wide*age);
                 for(int c=0;c<4;c++){float x=c<2?-.70f:1.45f,y=c is 0 or 3?-1:1;var p=at+(right*x+up*y)*wide;foreach(var f in new[]{p.x,p.y,p.z,x,y,0,s.form,half,Math.Min(age,1),3.7f+n*5.3f,k==0&&s.look==5?1:s.look,s.size,0})w.Write(f);}
             }
             for(int q=0;q<set.Length*2;q++)foreach(int c in new[]{0,1,2,0,2,3})w.Write((ushort)(q*4+c));
