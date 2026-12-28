@@ -52,6 +52,7 @@ Questions go up one level at a time: worker, lead, main session, owner. The owne
 | Design team lead | card and character art, 3D models, their moves and cloth | one for each character and kind of art; the one who did not make it tests it |
 | Fight team lead | rules, skills, effects, ground markers, camera, their checks | rules; effects; each tests the other's work |
 | Interface team lead | menus, pages, blocks in the fight, texts, patch notes | pages; words and patch notes; each tests the other's work |
+| Story team lead | world, story, names and lore; reads classic fiction, fantasy and myths, writes in our own words (`Design/story/`); the owner's story is the canon; no game code, no game rules | none usually |
 | Release lead | joins the teams' tested work, checks that it runs together, pushes, `START.md` and `ASSETS.md`, builds, download server, tunnel, updates; works alone | none |
 
 A lead:
