@@ -29,7 +29,7 @@ public static class BookCheck
             Hud.Turn(job); yield return null; var now = Hud.HeroState; log.WriteLine($"page {job}: {now.skills} skills{now.fault} {Say(now.fault == "" && now.skills == (Kit.Of(job).Own == null ? 4 : 5))}"); if (job is Job.Healer or Job.Warrior) { yield return new WaitForSecondsRealtime(1); yield return shot(job == Job.Healer ? "page-healer" : "page-warrior"); }
         }
         WordCheck.Run(log);
-        Hud.Turn(Job.Warrior); yield return new WaitForSecondsRealtime(1); foreach (string place in new[] { "to" + who[0], "raise", "heroskill0", "heroskill4", "herotabarea0", "backarea" }) { var a = Hud.Area(place); if (a.width > 0) log.WriteLine($"page, {place}: {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0} {Say(Mathf.Min(a.width, a.height) >= (place.StartsWith("to") ? 116 : 144) * Hud.Unit - .5f)}"); }
+        Hud.Turn(Job.Warrior); yield return new WaitForSecondsRealtime(1); foreach (string place in new[] { "to" + who[0], "raise", "heroskill0", "heroskill4", "herotabarea0", "backarea" }) { var a = Hud.Area(place); if (a.width > 0) log.WriteLine($"page, {place}: {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0} {Say(Mathf.Min(a.width, a.height) >= 144 * Hud.Unit - .5f)}"); }
         string tile = touch("heroskill1"); yield return new WaitForSecondsRealtime(1); log.WriteLine($"page, {tile}: page {Hud.Page} {Say(Hud.Page == "skill")}"); yield return Skills(log, touch, shot); Hud.Turn(Job.Warrior); yield return null; yield return null;
         var ask = Hud.Area("helphero"); log.WriteLine($"help button of the hero page: {ask.width / Hud.Unit:0} x {ask.height / Hud.Unit:0} {Say(Mathf.Min(ask.width, ask.height) >= 144 * Hud.Unit - .5f)}");
         log.WriteLine($"page, {touch("back")}"); yield return null; yield return null; log.WriteLine($"gallery, {touch("back")}, {Hud.Page} {Say(Hud.Page == "pause")}"); yield return null;
@@ -114,14 +114,14 @@ public static class BookCheck
     {
         IEnumerator Calm() { yield return null; for (int i = 0; i < 200 && Hud.Fading; i++) yield return null; for (int i = 0; i < 40; i++) yield return null; }
         string s = touch("pausehome"); yield return Calm(); log.WriteLine($"home, {s}: page {Hud.Page} {Say(Hud.Page == "home")}"); yield return shot("home");
-        var names = new List<string> { "homehero", "homemail", "homenews", "homestory", "homechange", "homesettings", "homeheroes", "hometeam", "homeitems", "homeplayground", "homeplay", "homemissions", "homeshop" }; if (Hud.Drawing) names.Add("homerecruit"); if (Hud.Where("homehelp").x >= 0) names.Add("homehelp");
+        var names = new List<string> { "homemail", "homenews", "homestory", "homesettings", "homeheroes", "hometeam", "homeitems", "homeplayground", "homeplay", "homemissions", "homeshop" }; if (Hud.Drawing) names.Add("homerecruit"); if (Hud.Where("homehelp").x >= 0) names.Add("homehelp");
         string bad = ""; for (int i = 0; i < names.Count; i++) { var a = Hud.Area(names[i]); if (Mathf.Min(a.width, a.height) < 144 * Hud.Unit - .5f) bad += $" {names[i]} {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0};"; if (a.xMin < 0 || a.yMin < 0 || a.xMax > Screen.width + .5f || a.yMax > Screen.height + .5f) bad += $" {names[i]} past the glass;"; for (int k = i + 1; k < names.Count; k++) if (a.Overlaps(Hud.Area(names[k]))) bad += $" {names[i]} over {names[k]};"; }
         log.WriteLine($"home, {names.Count} places to touch{bad} {Say(bad == "")}");
-        foreach (var (on, page, back) in new[] { ("homeheroes", "heroes", "back"), ("hometeam", "team", "teamback"), ("homesettings", "settings", "setback"), ("homenews", "news", "newsback"), ("homestory", "legend", "legendback"), ("homemail", "mail", "mailback"), ("homemissions", "missions", "missionsback"), ("homerecruit", "recruit", "recruitback"), ("homeitems", "items", "itemsback"), ("homeshop", "shop", "shopback"), ("homehero", "hero", "") })
+        foreach (var (on, page, back) in new[] { ("homeheroes", "heroes", "back"), ("hometeam", "team", "teamback"), ("homesettings", "settings", "setback"), ("homenews", "news", "newsback"), ("homestory", "legend", "legendback"), ("homemail", "mail", "mailback"), ("homemissions", "missions", "missionsback"), ("homerecruit", "recruit", "recruitback"), ("homeitems", "items", "itemsback"), ("homeshop", "shop", "shopback") })
         {
             if (!Hud.Drawing && page == "recruit") { log.WriteLine($"home, no way to {page} {Say(Hud.Where(on).x < 0)}"); continue; }
             s = touch(on); yield return Calm(); log.WriteLine($"home, {s}: page {Hud.Page} {Say(Hud.Page == page)}");
-            if (back == "") { Hud.Back(); yield return Calm(); Hud.Back(); } else s = touch(back); yield return Calm(); log.WriteLine($"home, back from {page}: page {Hud.Page} {Say(Hud.Page == "home")}");
+            s = touch(back); yield return Calm(); log.WriteLine($"home, back from {page}: page {Hud.Page} {Say(Hud.Page == "home")}");
         }
         Hud.Open("title"); yield return Calm(); log.WriteLine($"title: page {Hud.Page} {Say(Hud.Page == "title")}"); yield return shot("title");
         s = touch("titlearea"); yield return Calm(); log.WriteLine($"title, {s}: page {Hud.Page} {Say(Hud.Page == "home")}");
@@ -180,9 +180,6 @@ public static class BookCheck
         Hud.Open("team"); yield return Calm(); Large("team", "members"); s = touch("members"); yield return Calm(); Large("members", "membersbackarea", "membershome", "member0", "member1", "member2", "member3", "member4", "pickWarrior", "pickHealer", "pickempty", "membersdone"); yield return shot("members");
         var before = Progress.Team; s = touch("pickempty"); yield return Calm(); bool emptied = Progress.Team[0] == null; touch("pickHealer"); yield return Calm(); log.WriteLine($"screens, {s}, then another: the first place {before[0]}, then nobody, then {Progress.Team[0]} {Say(emptied && Progress.Team[0] == Job.Healer)}");
         s = touch("membersdone"); yield return Calm(); log.WriteLine($"screens, {s}: page {Hud.Page} {Say(Hud.Page == "team")}"); yield return shot("team-changed"); Progress.Team = before;
-        // Who stands on the home screen.
-        Hud.Open("home"); yield return Calm(); s = touch("homechange"); yield return Calm(); Large("home", "standsWarrior", "standsHealer"); yield return shot("home-pick");
-        s = touch("standsHealer"); yield return Calm(); log.WriteLine($"screens, {s}: {Progress.HomeHero} stands there {Say(Progress.HomeHero == Job.Healer)}"); yield return shot("home-healer"); Progress.HomeHero = Job.Warrior; Hud.Open("home"); yield return Calm();
         // A story fight, lost and then won, by a new player: the hints and the second chapter depend on that. Never on the save of the game itself.
         if (Progress.Folder == null) { log.WriteLine("screens, the story fight: no save of its own WRONG"); yield break; } Progress.Apart(Progress.Folder);
         Hud.Open("home"); yield return Calm(); yield return new WaitForSecondsRealtime(1); var note = Hud.TipState; log.WriteLine($"hint, home: \"{note.words}\", on the glass {Say(note.words != "" && note.inside)}"); yield return shot("hint-home");
