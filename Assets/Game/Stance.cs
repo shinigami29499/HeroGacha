@@ -13,6 +13,8 @@ public abstract partial class Ranked
     /// <summary>The stance is wanted: the reason is there, or has just ended.</summary>
     public bool InStance => Alive && Time.time < stays;
     protected override float Guarded => raised_;
+    /// <summary>For the checks: the arms are up, on their way up or on their way down.</summary>
+    public bool Covered => raised_ > 0;
     /// <summary>For the checks: there is a reason for the stance right now.</summary>
     public bool Provoked { get; private set; }
 
