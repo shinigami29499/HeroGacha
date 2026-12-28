@@ -111,9 +111,12 @@ fight.next = Stronger enemies
 fight.giant = A giant is coming
 fight.last = Last round
 fight.named = {0} is coming
+// The story lead's names of the two giants, by the chapter in whose last round each comes.
+giant.4 = The Eldest
+giant.8 = The Lantern Eater
+fight.passed = {0} of {1} got past
 result.passed = All your lights went out.
 
-// What is new in the fight of each chapter, on its page. At most 45 letters.
 rule.1 = Only warriors, and one ultimate is ready.
 rule.2 = New: a giant, and crushing blows.
 rule.3 = New: half of the enemies come from behind.
@@ -122,10 +125,6 @@ rule.5 = New: large waves of weaker enemies.
 rule.6 = New: if all your lights go out, you lose.
 rule.7 = New: every enemy goes for your healer.
 rule.8 = New: crushing blows feed the Lantern Eater.
-
-// The story lead's names of the two giants, by the chapter in whose last round each comes.
-giant.4 = The Eldest
-giant.8 = The Lantern Eater
 
 update.wait = You can keep playing.
 
