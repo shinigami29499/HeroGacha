@@ -286,8 +286,8 @@ for i in range(count):
     WHOLE = True; tube([a.lerp(b, t) + side * s * .0045 * math.sin(t * math.pi) + out * .0055 * math.sin(t * math.pi) for t in np.linspace(0, 1, 7)], lambda t: .0098 * math.sin(math.pi * min(1, .10 + t * .86)) ** .65 + .001, "hair", HEADW, "HAIR", 7); WHOLE = False
     shade(first, 7, 7, lambda u, g: .72 - .72 * step(.40, .95, u) - .35 * step(.25, 0, u))
 
-# rose and ribbon over her left ear
-OUT = U((.80, -.58, .12)).normalized(); EA = OUT.cross(U((0, 0, 1))).normalized(); EB = EA.cross(OUT).normalized(); WHOLE = True
+# rose and ribbon over her right ear
+OUT = U((-.80, -.58, .12)).normalized(); EA = OUT.cross(U((0, 0, 1))).normalized(); EB = EA.cross(OUT).normalized(); WHOLE = True
 def petal(turn_, r, wide, high, open_, colour):
     g = []
     for v in np.linspace(0, 1, 4):
@@ -301,16 +301,19 @@ for n, r, wide, high, open_, colour in ((5, .034, .80, .010, .30, "rose"), (5, .
 ball(ROSE, (.012, .012, .012), "rose", HEADW, n=8, m=6)
 KNOT = ROSE + U((.000, .004, -.036))
 for dx, dy, z1, wide in ((.010, -.026, -.088, .012), (.012, .004, -.118, .014), (.010, .034, -.100, .013)):
-    p = [KNOT + EA * dy * t + U((dx * t, 0, z1 * t)) for t in np.linspace(0, 1, 5)]; slab([[q + EA * wide * x * (.45 + .75 * t) + U((0, 0, -.012 * (1 - abs(x)) * (-1 if t == 1 else 0))) for x in (-1, 0, 1)] for t, q in zip(np.linspace(0, 1, 5), p)], .003, "navy", HEADW)
-for d in (-1, 1): ball(KNOT + EA * d * .018 + U((.002, 0, .004)), (.013, .014, .012), "navy", HEADW, n=8, m=6)
+    p = [KNOT + EA * dy * t + U((-dx * t, 0, z1 * t)) for t in np.linspace(0, 1, 5)]; slab([[q + EA * wide * x * (.45 + .75 * t) + U((0, 0, -.012 * (1 - abs(x)) * (-1 if t == 1 else 0))) for x in (-1, 0, 1)] for t, q in zip(np.linspace(0, 1, 5), p)], .003, "navy", HEADW)
+for d in (-1, 1): ball(KNOT + EA * d * .018 + U((-.002, 0, .004)), (.013, .014, .012), "navy", HEADW, n=8, m=6)
 WHOLE = False
 
-# ---------------------------------------------------------------- halo: exact shape of Design/celeste/halo.py (radius 170, band 26, gap at 45 degrees, rays 150 and 80)
+# ---------------------------------------------------------------- halo of her card: two whole rings with arches between them, eight long rays and eight short ones
 HW = rigid("Halo"); HC = U((0, .215 if LOW else .190, 1.655 if LOW else 1.640)); HK = .196 / 170; tilt = Matrix.Rotation(math.radians(-24 if LOW else 16), 3, "X")      # leans back in the fight, so that the camera above sees the ring
 def disc(a, r, y=0): a = math.radians(a); return HC + tilt @ U((r * HK * math.sin(a), y, r * HK * math.cos(a)))
-rows = [[disc(g, r, y) for r, y in ((170, 0), (157, -.006), (144, 0), (157, .006))] for g in np.linspace(62, 388, 33 if LOW else 57)]; loft(rows, "halo", HW)
-for g in (0, 90, 135, 180, 225, 270, 315):
-    long_ = 150 if g % 90 == 0 else 80; r0, r1 = 164, 170 + long_; m_ = r0 + (r1 - r0) * .25; w_ = math.degrees(15 / m_)
+def hoop(r, wide, deep_, n): loft([[disc(g, q, y) for q, y in ((r + wide, 0), (r, -deep_), (r - wide, 0), (r, deep_))] for g in np.linspace(0, 360, n + 1)], "halo", HW)
+hoop(166, 9, .005, 40 if LOW else 64); hoop(124, 6, .004, 32 if LOW else 64)
+for i in range(16):                                      # the arches: each springs from the inner ring at one ray and meets the outer one at the next
+    for d in (-1, 1): tube([disc(22.5 * i + d * 22.5 * t, 124 + 42 * math.sin(t * math.pi / 2)) for t in np.linspace(0, 1, 4 if LOW else 7)], .0030, "halo", HW, sides=4)
+for i in range(16):
+    g = 22.5 * i; long_, half = (150, 15) if i % 4 == 0 else (105, 14) if i % 2 == 0 else (40, 8); r0, r1 = 162, 170 + long_; m_ = r0 + (r1 - r0) * .22; w_ = math.degrees(half / m_)
     WHOLE = True; v_ = [disc(g, r0), disc(g - w_, m_), disc(g, m_, -.007), disc(g + w_, m_), disc(g, m_, .007), disc(g, r1)]; add(v_, [(0, 1 + i, 1 + (i + 1) % 4) for i in range(4)] + [(5, 1 + (i + 1) % 4, 1 + i) for i in range(4)], "halo", HW, smooth=False); WHOLE = False
 
 # ---------------------------------------------------------------- staff: 1.78 m, held at GRIP above its foot
