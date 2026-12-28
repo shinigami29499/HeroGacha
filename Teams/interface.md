@@ -20,6 +20,8 @@ The owner wants the look designed again from CZN with a free hand (`Teams/confir
 
 **Orange buttons (owner, 28 December):** `claude/interface-buttons` on 1.22, two sizes in one place (`Orange` in `HudParts.cs`). `claude/interface-buttons-join` (`7e694a1f`) is the same on `claude/next-join`, conflicts solved, and there the saved-progress screens follow too (recruit, level up, team choice, claim, gift, results). **Take the join for the next version**; the first one only if 1.22 gets a small fix of its own. Both compile, neither has run in Unity.
 
+**Next Unity turn** (third in line; the release lead writes when it is ours): commit `7e694a1f`, which is also `claude/next-join`. Run `live.sh touch "buttons and menus"`, then `"progress"` (WRONG lines go to the fight lead), then, if there is time, `live.sh common`, which builds the plain grey body (new, never run; an error goes to the fight lead). It makes new meta files in `Assets/Base`: leave them there and tell the fight lead. Unity stays open. Then: results, tested commit and the writer's patch note line to the release lead, and a line to the fight lead, who comes next.
+
 **Playground list:** drawn, waits for the owner's yes (`Design/UI.md`, "The Playground as a list"). Build it on `claude/interface-buttons-join`, not on the old tabs of 1.22.
 
 ### Now (28 December 2026, evening)
