@@ -30,7 +30,11 @@ The owner is away, wants the whole game far better (speed, gameplay, mechanics, 
 
 **Clean-up, 23:40:** `claude/cleanup` `934d75f9`, notes in its `Design/CLEANUP.md`. Compiles, simulator fights identical, **never run in Unity**; the release lead tests it after 1.23 and takes it into 1.24 if right. Next gains, not started: lighter bodies for enemies and companions, small face pieces as one mesh part, SMAA off on Android (the phone runs MSAA 4 and SMAA together). Budget: 650,000 triangles, 300 draw calls. No phone was measured so far.
 
-**1.23, 23:40:** checked, `main` at `22554029`, not built: 6 GB of memory needed. Quiet time for all teams from 23:48, build tried again at midnight; the release lead tells everybody when it is through.
+**1.23, 00:00 (29 December):** checked, `main` at `22554029`, **not built**. ShinigaCim's 1.3 APK builds first (agreed with their coordinator, who writes when it is through); then APK and .exe of 1.23. 6 GB of memory needed, 5.1 free while the owner's own game runs; close nothing of theirs. The owner said "go" for the .exe on Drive (`HeroGacha\Latest\HeroGacha-windows.zip`).
+
+**The Unquiet** (new enemies, 1.26): sheet accepted, `Design/unquiet/sheet.jpg` on the design branch; models in the making.
+
+**Corrected, 00:00:** the coordinator had missions, mail and the daily gift hidden after the review; the owner had confirmed them, so they are back in 1.24. Recruiting stays hidden only until Lielle can be drawn (1.26); tell the owner. A giant gives 1 training book on every win, 3 on the first. Claude-Code-Game-Studios stays uninstalled (coordinator's advice, asked by the owner).
 
 **For the owner to decide:** `Assets/UnityChan` (142 MB) lies only on this PC, not in Git and not in the game; deleting it cannot be undone.
 
