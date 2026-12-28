@@ -15,7 +15,7 @@ public partial class Hud
     // What is shown of the panel. It stays as it is when the scene starts again.
     static Playground.Group playTab = Playground.Group.Actions; static string playSkill, playDefense;
     ScrollRect playList; Playground.Group playListOf;
-    RectTransform playSide, playBody; readonly Dictionary<string, Slab> playFrames = new(); List<Playground.Act> playAll; int playFixed;          // playFixed: the lamps that are not part of the tabs
+    RectTransform playSide, playBody; readonly Dictionary<string, Slab> playFrames = new(); readonly List<float> playRows = new(); List<Playground.Act> playAll; int playFixed;          // playFixed: the lamps that are not part of the tabs
 
     /// <summary>Into the playground with this hero, or to another one. The scene is loaded anew; the page comes back by itself (Update).</summary>
     static void Try(Job job) { Fx.Paused = false; Playground.Enter(job); }
@@ -85,7 +85,7 @@ public partial class Hud
         // The list. No arrows (owner, 28 December 2026): a row that is half cut shows that there is more.
         float top = y, high = ListEnd - top; var view = At(body, Margin, top, Across, high); Flat(view, Clear).raycastTarget = true; view.gameObject.AddComponent<RectMask2D>(); places["playbody"] = view;
         var list = At(view, 0, 0, Across, high); playList = view.gameObject.AddComponent<ScrollRect>(); playList.content = list; playList.viewport = view; playList.horizontal = false; playList.scrollSensitivity = 40; playList.movementType = ScrollRect.MovementType.Clamped;
-        var these = playAll.FindAll(a => a.group == playTab && !a.inside); float end = 0;
+        var these = playAll.FindAll(a => a.group == playTab && !a.inside); float end = 0; playRows.Clear();
         switch (playTab)
         {
             case Playground.Group.Actions:
@@ -108,6 +108,8 @@ public partial class Hud
             case Playground.Group.Movement: end = Row(list, these, 0, 0, 1, true); break;
             case Playground.Group.Poses: end = Row(list, these, 0, 0, 3, true); break;
         }
+        // Where the list goes on, the window ends in the middle of the buttons of a row, wherever the rows lie.
+        if (end > high) { float cut = 0; foreach (float row in playRows) if (row + ListPad + 40 <= high) cut = Mathf.Max(cut, row + ListPad + 40); if (cut > 0) view.sizeDelta = new Vector2(Across, high = cut); }
         list.sizeDelta = new Vector2(Across, Mathf.Max(high, end)); list.anchoredPosition = new Vector2(0, Mathf.Clamp(off, 0, list.sizeDelta.y - high));
         Lamps();
     }
@@ -123,7 +125,7 @@ public partial class Hud
         float w = Across / across;
         for (int i = 0; i < these.Count; i++)
         {
-            var a = these[i]; float left = x + i % across * w, top = y + i / across * Finger;
+            var a = these[i]; float left = x + i % across * w, top = y + i / across * Finger; if (late && i % across == 0) playRows.Add(top);
             if (a.Built) Key(on, left, top, w, Finger, a.Label, "act:" + a.name, a.run, a.on, a.can, late: late); else Unbuilt(on, left, top, w, Finger, a);
         }
         return y + (these.Count + across - 1) / across * Finger;
