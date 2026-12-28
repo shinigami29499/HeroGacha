@@ -990,6 +990,7 @@ public partial class Fighter : MonoBehaviour
         return best;
     }
 
+    float round_ = 1, rounded = -9;          // which way it goes round a dome, 1 or -1, and when it last did
     /// <summary>Nobody enters the dome of an enemy: what of the way leads in is taken away, and whoever runs goes round it.</summary>
     Vector3 Outside(Vector3 go, float dt, bool runs)
     {
@@ -998,7 +999,9 @@ public partial class Fighter : MonoBehaviour
             if (f.Rim <= 0 || f.GetType() == GetType()) continue; var off = Flat(transform.position - f.transform.position); float far = off.magnitude; if (far < .01f || Flat(off + go * dt).magnitude >= f.Rim) continue;
             off /= far; float into = Vector3.Dot(go, off), speed = go.magnitude; if (into >= 0) continue; float gap = Mathf.Max(0, far - f.Rim); go -= off * (into + gap / dt);
             if (move != null && -into > speed * .4f) { go = off * Vector3.Dot(go, off); continue; }          // the step of a blow ends there and does not slide along the edge
-            if (!runs) continue; var along = Vector3.Cross(Vector3.up, off); float side = Vector3.Dot(go, along); if (Mathf.Abs(side) < speed * .1f) side = Vector3.Dot(along, new Vector3(-transform.position.x * .1f, 0, (Front_ + Back) / 2 - transform.position.z)); go += along * (Mathf.Sign(side) * speed - Vector3.Dot(go, along));
+            if (!runs) continue; var along = Vector3.Cross(Vector3.up, off); float side = Vector3.Dot(go, along);
+            if (Time.time - rounded > .25f || Outward(along * round_)) { if (Mathf.Abs(side) < speed * .1f) side = Vector3.Dot(along, new Vector3(-transform.position.x * .1f, 0, (Front_ + Back) / 2 - transform.position.z)); round_ = side < 0 ? -1 : 1; if (Outward(along * round_)) round_ = -round_; }          // chosen once: somebody standing in the way would make it turn round in every picture
+            rounded = Time.time; go = Beside(go + along * (round_ * speed - Vector3.Dot(go, along)));
         }
         return go;
     }
