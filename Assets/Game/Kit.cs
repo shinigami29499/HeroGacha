@@ -55,7 +55,7 @@ public class Kit
     /// <summary>Critical blows of heroes and usual enemies: how often, and how many times the damage. A class may have its own: often, times.</summary>
     public const float Often = .15f, Times = 2;          // owner, 28 December 2026: "Critchance base set to 15% critdame base set to +100% currnet damage"
     public float often = Often, times = Times, flame = 2;          // flame: health a second that one level of her burn takes, before anything makes her stronger
-    public enum Second { Dome, Pierce, Leap, Sanctuary, Song }
+    public enum Second { Dome, Pierce, Leap, Sanctuary, Song, Spirit }
     public Job job; public Role role; public string about;
     public float might = 1, pace = 5.6f, interval = .85f, rest = 9, charge = 46, impact, mend;       // might: strength of the class's own skills, not of its plain attack; charge: seconds until the ultimate is full; impact: so hard a plain shot counts against a defence, this many / 9 usual blows; mend: part of the full health that comes back every second, before the healing of the class
     // The base stats of the class, out of its row (Stats).
@@ -68,6 +68,8 @@ public class Kit
     /// <summary>Chance to evade and to block a hit: what every hero of the class has, and for the warrior Ember Step on top (owner: "lin add more on top").</summary>
     public float evade => Stat.dodge + (job == Job.Warrior ? StepEvade : job == Job.Assassin ? Hero.DodgePlus : 0); public float block => Stat.block + (job == Job.Warrior ? StepBlock : 0);
     public const float StepEvade = .15f, StepBlock = .05f;
+    /// <summary>The full health: that of the class, or half of the supporter's for each of the two of Evamor while both stand.</summary>
+    public float Whole => together ? Stats.Of(Job.Supporter).health / 2 : health; public bool together;
     public float reach => Stat.Range;
     /// <summary>The plain attack, so that damage a second follows the attack of the class whatever its pace: what the blows of the chain are multiplied with, and the damage of one shot.</summary>
     public float blow => attack * interval / Stats.MiddlePace; public float shot => Far ? Stats.MiddleBlow * blow : 0;
@@ -126,6 +128,17 @@ public class Kit
             S("Inner Fire", "Passive", "inner", "Fill [mana:mana] of all heroes [n:@inner%] faster."),
             S("Dragon Blessing", "Ultimate", "bless", "[on:All heroes:] [n:+@blesshaste%] [speed:attack speed] and [n:+@blessmight] [atkup:attack stacks] for [n:@blesstime s].") } },
     };
+
+    // Evamor (HeroTwins.cs): one kit for each of the two, together and alone. The names are the Story lead's; the UI writer writes the texts.
+    static readonly Skill[]
+        pair = { S("In Her Shadow", "Passive", "guard", ""), S("Tipping Scale", "Skill", "bless", ""), S("The Other Half", "Passive", "heart", ""), S("Full Circle", "Ultimate", "rebirth", "") },
+        mor = { S("In Her Shadow", "Passive", "guard", ""), S("Numbered Days", "Skill", "hunt", ""), S("The Other Half", "Passive", "heart", ""), S("Last Snow", "Ultimate", "storm", "") },
+        eva = { S("In Her Shadow", "Passive", "guard", ""), S("Come and Try", "Skill", "taunt", ""), S("The Other Half", "Passive", "heart", ""), S("Sheltering Night", "Ultimate", "wall", "") };
+    public static readonly Kit
+        EvaPair = new() { job = Job.Knight, role = Role.Melee, hero = "Evamor", together = true, pace = 5.8f, interval = 1.05f, rest = 10, charge = 50, second = Second.Spirit, skills = pair },
+        MorPair = new() { job = Job.Ranger, role = Role.Range, hero = "Evamor", together = true, pace = 5.6f, interval = .70f, impact = 7, rest = 10, charge = 50, second = Second.Spirit, skills = pair },
+        Eva = new() { job = Job.Knight, role = Role.Melee, hero = "Eva", pace = 5.2f, interval = 1.05f, rest = 9, charge = 45, second = Second.Spirit, skills = eva },
+        Mor = new() { job = Job.Ranger, role = Role.Range, hero = "Mor", pace = 5.8f, interval = .70f, impact = 7, rest = 8, charge = 45, second = Second.Spirit, skills = mor };
 
     public static Kit Of(Job j) => all[(int)j];
 }

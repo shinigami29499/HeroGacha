@@ -43,7 +43,12 @@ public class Arena : MonoBehaviour
         for (int i = 0; i < team.Length; i++)
         {
             int c = Formation.Of(i, team[i]); var at = Formation.Spot(c, next[c]++, count[c], -1);
-            var h = Instantiate(Of(team[i]), at, Quaternion.LookRotation(Vector3.right)); h.Blank = Playground.On && Playground.Plain; h.name = h.Blank ? "Plain" : Mixed && !Playground.On ? team[i] + " " + (i + 1) : team[i] == Job.Healer ? "Celeste" : "Lin " + (i + 1); h.job = team[i]; h.Column = c; h.home = at.z + i; h.level = even ? 1 : Progress.Level(team[i]); h.gameObject.SetActive(true);
+            var h = Instantiate(Of(team[i]), at, Quaternion.LookRotation(Vector3.right)); h.Blank = Playground.On && Playground.Plain; h.name = h.Blank ? "Plain" : Mixed && !Playground.On ? team[i] + " " + (i + 1) : team[i] == Job.Healer ? "Celeste" : "Lin " + (i + 1); h.job = team[i] == Job.Supporter ? Job.Knight : team[i]; h.half = team[i] == Job.Supporter ? Hero.Half.Eva : Hero.Half.None; h.Column = c; h.home = at.z + i; h.level = even ? 1 : Progress.Level(team[i]); h.gameObject.SetActive(true);
+        }
+        // The second body of Evamor comes after everybody else, so the places of the others stay.
+        for (int i = 0; i < team.Length; i++) if (team[i] == Job.Supporter && Hero.Team[i] is { half: Hero.Half.Eva } eva)
+        {
+            var m = Instantiate(Of(Job.Ranger), eva.transform.position + new Vector3(-1.1f, 0, .2f), eva.transform.rotation); m.name = "Mor"; eva.name = "Eva"; m.job = Job.Ranger; m.half = Hero.Half.Mor; m.Column = eva.Column; m.home = eva.home + .5f; m.level = eva.level; m.gameObject.SetActive(true); Hero.Pair(eva, m);
         }
         if (Trial.Now.ready) Hero.Team[0].Begin_(); Fought = into = 0; Hero.One = Hero.Team[0]; if (again > 0) { Round = again - 1; again = 0; foreach (var h in Hero.Team) h.Resume(life[h.Place], power[h.Place]); if (!Hero.One.Alive) Hero.One = Hero.Team.Find(h => h.Alive) ?? Hero.One; }
     }
@@ -59,7 +64,7 @@ public class Arena : MonoBehaviour
     }
 
     // How every hero was when the round began, and the round that is to begin again.
-    static readonly float[] life = new float[5], power = new float[5]; static int again;
+    static readonly float[] life = new float[10], power = new float[10]; static int again;
     /// <summary>The same round once more, with the places the player has chosen. Health, mana and the fallen are as they were when it began, so nobody is healed by it.</summary>
     public static void Redo() { again = Round; Restart(); }
 
