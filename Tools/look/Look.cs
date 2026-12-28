@@ -1,7 +1,7 @@
 // Lays the fire of the game (the real Blaze.cs, Threads.cs, Pyre.cs, Flames.cs) picture by picture and writes the strips to a file that page.py turns into a page with the real shaders. See README.md.
 using System;using System.Collections.Generic;using System.IO;using System.Linq;using System.Reflection;using UnityEngine;
 public class Fighter:MonoBehaviour{public struct Strike{public bool basic,heavy;public string pose;public int weight;public float windup;}public bool Right=true,Busy_=true,Stunned=false;public Vector3 Drawn=>default;public void Fists(Vector4 a,Vector4 b){}}
-public enum Job{Warrior,Healer}
+public enum Job{Warrior,Knight,Assassin,Mage,Ranger,Healer,Supporter}
 public class Cloth:MonoBehaviour{}
 public class Hero:Fighter{public Job job;public float Flare=1;}
 public static class FollowCam{public static float Closeup=>0;public static Quaternion View=Quaternion.Euler(44,0,0);public static Vector3 Near=>View*Vector3.back;}
