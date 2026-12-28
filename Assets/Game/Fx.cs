@@ -83,7 +83,7 @@ public class Fx : MonoBehaviour
 
     Mesh star, flash, pyre, bowl, plates, fist, roll;
     const int Facet = 6, Flash = 8, Tail = 14, Floor = 15;               // kinds in Cel.shader
-    static bool Cold(Color tone) => tone.g > tone.r;
+    static Cool Cold(Color tone) => tone.g <= tone.r ? default : tone.b > tone.g * 1.3f ? Cool.Water : Cool.Enemy;
 
     static float night, dark;
     /// <summary>1: the garden sinks into a red night, only fire and figures stay bright.</summary>
@@ -165,7 +165,7 @@ public class Fx : MonoBehaviour
     {
         if (!one) return;
         var foot = new Vector3(at.x, .03f, at.z) + away * .15f; at += FollowCam.Near * .35f;
-        bool heavy = weight > 0, cold = Cold(tone), giant = Hits.Newest is { } m && (m.size == Hits.Size.Great || m.form == Hits.Form.Giant); float size = giant ? .80f + .10f * weight : heavy ? .46f : .30f, lit = Hits.Newest is { } n ? n.lit : 1;
+        Cool cold = Cold(tone); bool heavy = weight > 0, giant = Hits.Newest is { } m && (m.size == Hits.Size.Great || m.form == Hits.Form.Giant); float size = giant ? .80f + .10f * weight : heavy ? .46f : .30f, lit = Hits.Newest is { } n ? n.lit : 1;
         // Fire has no sparks and drops: the ball rolls open (HitShape.hlsl) and smoke puffs up behind both (owner, 29 December 2026: "pointy flame is bad / lil dot flame on foot is also bad / also her vfx need smoke to feel better").
         bool fire = Hits.Newest is { look: Hits.Look.Fire }; one.sparks.transform.SetPositionAndRotation(at, Quaternion.LookRotation(away));
         if (fire && lit > .02f) Pyre.Puffs(at - FollowCam.Near * .35f, away, size, heavy ? 4 : 2, lit);
@@ -181,7 +181,7 @@ public class Fx : MonoBehaviour
     }
 
     /// <summary>A few small tongues that tear off and fly on the way of the blow.</summary>
-    static void Loose(Vector3 at, Vector3 away, int count, float size, bool cold)
+    static void Loose(Vector3 at, Vector3 away, int count, float size, Cool cold)
     {
         var over = Vector3.Cross(away, FollowCam.Near).normalized;
         for (int i = 0; i < count; i++) { float s = (i + Random.Range(-.3f, .3f)) * 2 / Mathf.Max(1, count - 1) - 1; var d = (away + over * (s * .8f)).normalized; Blaze.Throw(at + d * size * .45f, d * size * Random.Range(.35f, .55f), over * (s * size * .22f), d * .9f + Vector3.up * .25f, size * Random.Range(.09f, .13f), Random.Range(.32f, .46f), cold, .85f, .05f + .03f * i); }
@@ -199,7 +199,7 @@ public class Fx : MonoBehaviour
     /// <summary>A light blow that only makes somebody flinch: a few flakes besides its sign. No flash and no light, because many of them come at once.</summary>
     public static void Graze(Vector3 at, Vector3 away, Color tone, float size = 1)
     {
-        if (!one) return; at += FollowCam.Near * .35f; bool cold = Cold(tone);
+        if (!one) return; at += FollowCam.Near * .35f; Cool cold = Cold(tone);
         Flakes(at, away, tone, 2, .08f); if (size > 1.2f) Loose(at, away, 2, .28f, cold);
     }
 
@@ -242,7 +242,7 @@ public class Fx : MonoBehaviour
     }
 
     /// <summary>Six strips of flame wind around each other, shoot up and are eaten from below.</summary>
-    IEnumerator Pillar(Vector3 foot, float high, float wide, float life, bool cold)
+    IEnumerator Pillar(Vector3 foot, float high, float wide, float life, Cool cold)
     {
         float own = Random.Range(0, 50f);
         for (float t = 0; t < life; t += Time.deltaTime)
@@ -363,7 +363,7 @@ public class Fx : MonoBehaviour
     }
 
     /// <summary>The floor bursts: cracks run out from the spot, glow, and cool down.</summary>
-    IEnumerator Burst_(Vector3 foot, float size, bool cold = false)
+    IEnumerator Burst_(Vector3 foot, float size, Cool cold = default)
     {
         var look = new MaterialPropertyBlock(); float own = Mathf.Floor(Random.Range(0, 50f)); foot.y = .02f; if (cold) look.SetFloat("_Cold", 1);
         for (float t = 0; t < 2.7f; t += Time.deltaTime)
@@ -498,7 +498,7 @@ public class Fx : MonoBehaviour
     /// <summary>How much fire a blow drags behind it: a hero without stacks strikes with bare hands (Hero.Flare).</summary>
     static float Fire_(Fighter f) => f is Hero h ? h.Flare : 1;
 
-    IEnumerator Arc(Fighter f, Vector3 middle, Vector3 tip, float roll, int weight, bool cold)
+    IEnumerator Arc(Fighter f, Vector3 middle, Vector3 tip, float roll, int weight, Cool cold)
     {
         var way = tip - middle; float side = f.Right ? 1 : -1, size = way.magnitude * 1.02f, life = weight > 0 ? .36f : .26f, thin = Mathf.Lerp(.25f, 1, Mathf.Sqrt(Fire_(f))), own = Random.Range(0, 50f); way = way.normalized;
         var turn = Quaternion.AngleAxis(roll * side, way) * Along(way, f); var body = f.transform; var from = body.position; int rows = weight > 0 ? 2 : 1;
@@ -522,7 +522,7 @@ public class Fx : MonoBehaviour
     /// <summary>One thrown crescent. way: how far it flies.</summary>
     public static void Wave(Vector3 from, Vector3 way, float seconds, Color tone) { if (one) one.StartCoroutine(one.Crescent(from, way, seconds * 1.2f, Cold(tone))); }
 
-    IEnumerator Crescent(Vector3 from, Vector3 way, float life, bool cold)
+    IEnumerator Crescent(Vector3 from, Vector3 way, float life, Cool cold)
     {
         var go = way.normalized; float own = Random.Range(0, 50f), next = 0;
         for (float t = 0; t < life; t += Time.deltaTime)
@@ -593,7 +593,7 @@ public class Fx : MonoBehaviour
     /// <summary>A straight blow drives a lance of fire ahead of fist or foot, two thin flames wind around it.</summary>
     public static void Thrusts(Fighter f, Vector3 from, Vector3 tip, int weight, bool heavy, Color tone) { if (one && Fire_(f) is > .02f and var lit) one.StartCoroutine(one.Lance(f, from, tip, (heavy ? .90f + .08f * weight : .62f) * Mathf.Lerp(.2f, 1, Mathf.Sqrt(lit)), heavy ? .32f : .22f, Cold(tone))); }
 
-    IEnumerator Lance(Fighter f, Vector3 from, Vector3 tip, float big, float life, bool cold)
+    IEnumerator Lance(Fighter f, Vector3 from, Vector3 tip, float big, float life, Cool cold)
     {
         var way = (tip - from).normalized; var start = f.Drawn; float own = Random.Range(0, 50f); Vector3 u = Vector3.Cross(way, FollowCam.Near).normalized, w = Vector3.Cross(way, u);
         for (float t = 0; t < life; t += Time.deltaTime)
@@ -805,7 +805,7 @@ public class Fx : MonoBehaviour
     static void BurstPlates(Vector3 mid, float own, float fit)
     {
         if (one) one.StartCoroutine(one.Scattering(mid + Vector3.up * (BallHigh * fit), BallWide * fit, own));
-        Flakes(mid + Vector3.up * (.6f * fit), Vector3.up * .8f, Color.red, 24, 1.3f * fit); Pyre.Burst(mid + Vector3.up * (.7f * fit), 8, .40f * fit); for (int i = 0; i < 6; i++) { float w = i * 1.05f + own; var way = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)); Puffs(mid + (Vector3.up * .2f + way) * fit, 1, .16f * fit); }
+        if (!Storm.On) { Flakes(mid + Vector3.up * (.6f * fit), Vector3.up * .8f, Color.red, 24, 1.3f * fit); Pyre.Burst(mid + Vector3.up * (.7f * fit), 8, .40f * fit); }          // the new ball is fire enough: the puffs sat round her body like flowers for (int i = 0; i < 6; i++) { float w = i * 1.05f + own; var way = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)); Puffs(mid + (Vector3.up * .2f + way) * fit, 1, .16f * fit); }
     }
 
     IEnumerator Scattering(Vector3 mid, float round, float own) { const float life = .40f; for (float t = 0; t < life; t += Time.deltaTime) { if (Storm.On) Domefire.Scraps(mid, round, t / life, own); else Thrust.Scatter(mid, round, t / life, own); yield return null; } }
@@ -815,7 +815,7 @@ public class Fx : MonoBehaviour
     {
         const float life = .56f; at.y = 0; at += Crater.Shift(at); float own = Random.Range(0, 50f), size = .55f * fit;
         // The clean ring ends where the damage ends; the tongues on it lean only a little, so none reaches past it.
-        for (float t = 0; t < life; t += Time.deltaTime) { Thrust.Crown(at, reach - .06f * size, size, t / life, own, 16, BallMark * .75f * fit, .2f, ring: false); yield return null; }
+        for (float t = 0; t < life; t += Time.deltaTime) { if (Storm.On) Domefire.Blast(at, BallMark * .8f * fit, reach, fit, t / life, own); else Thrust.Crown(at, reach - .06f * size, size, t / life, own, 16, BallMark * .75f * fit, .2f, ring: false); yield return null; }
         for (int i = 0; i < 5; i++) { float w = i * 1.257f + own; Marks.Put(Marks.Kind.Scorch, at + new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)) * (reach * .8f), .36f * fit); }
     }
 
