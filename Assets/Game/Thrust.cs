@@ -52,14 +52,14 @@ public static class Thrust
         Threads.Layer = 0;
     }
 
-    /// <summary>The ground wave of her slam: a clean bright ring runs out, tongues stand on it, a torn darker ring and dark rays follow. to: metres it runs; size: of the slam; u: 0 .. 1 of its life.</summary>
-    public static void Crown(Vector3 mid, float to, float size, float u, float own, int count = 20, float from = 0, float lean = .55f)
+    /// <summary>The ground wave of her slam: a clean bright ring runs out, tongues stand on it, a torn darker ring and dark rays follow. ring: false, only the tongues and rays. to: metres it runs; size: of the slam; u: 0 .. 1 of its life.</summary>
+    public static void Crown(Vector3 mid, float to, float size, float u, float own, int count = 20, float from = 0, float lean = .55f, bool ring = true)
     {
         if (u >= 1 || !Threads.Wake()) return;
         var near = FollowCam.Near; var up = Vector3.up; float time = Time.time, go = 1 - (1 - u) * (1 - u) * (1 - u), r = Mathf.Lerp(from > 0 ? from : .18f * to, to, go), come = Mathf.Min(1, .4f + u * 6);
         static Vector3 Out(float a) => new(Mathf.Cos(a), 0, Mathf.Sin(a));
         for (int i = 0; i < Arc; i++) level[i] = Vector3.up;
-        for (int half = 0; half < 2; half++)
+        for (int half = 0; ring && half < 2; half++)
             for (int b = 0; b < 2; b++)
             {
                 for (int j = 0; j < Arc; j++) { float s = j / (Arc - 1f); Blaze.P[j] = mid + Out((half + s) * Mathf.PI + own + b * .7f) * (r * (b == 0 ? 1 : .76f)) + up * (.035f - .01f * b); wide[j] = .35f + .65f * Mathf.Sin(Mathf.PI * s); }
