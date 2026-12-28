@@ -30,35 +30,56 @@ public partial class Hud
 
     void TopBack(RectTransform all, string place, string title, System.Action act) { var r = Header(all, place, title, act); var way = r.GetComponentInChildren<Tap>(); Reach(way, 26, 28, 170, 144); places[place + "area"] = (RectTransform)way.transform; }
 
+    /// <summary>The chapter to go on with: the first open one whose fight is not won, or the last one when all are won.</summary>
+    int Next_ { get { int at = 0; for (int i = 0; i < Chapters.Count; i++) if (StoryRun.Open(i)) { at = i; if (!StoryRun.Won(i)) break; } return at; } }
+
+    /// <summary>The folder with the drawings of the hero whose chapter it is, null for a chapter without one. A hero who cannot fight yet has drawings all the same.</summary>
+    static string Art(Chapter c) { if (c.hero == null) return null; var all = Everybody(); int job = all.FindIndex(j => Kit.Of(j).hero == c.hero); return job >= 0 ? Kit.Of(all[job]).art : c.hero.ToLowerInvariant(); }
+
+    /// <summary>The left side of both pages: the hero whose chapter it is, or its number on leaning blocks.</summary>
+    void Front(RectTransform all, string page, int i)
+    {
+        var c = Chapters[i]; if (Art(c) is { } art) { Staged(all, page, c.hero, "Cards/" + art + "/stand", -280); return; }
+        var (tone, deep) = Blocks_[c.part == Chapters[0].part ? 2 : 1]; var r = At(all, 0, 0, 680, 1080); Flat(At(r, -110, 60, 860, 860), A(tone, .5f)).Round(430).Line(12);
+        void Lean(float x, float y, float w, float h) => Flat(At(r, x, y, w, h), tone).Foot(deep).lean = h * .25f;
+        Lean(20, 150, 560, 190); Lean(90, 365, 480, 230); Lean(-60, 620, 420, 200); Number(At(r, 40, 215, 620, 340), (i + 1).ToString(), Color.white, .5f); Slide(r, -70);
+    }
+
     void ChapterList()
     {
-        Forget("chapters", ref chapterList); var all = Hall("Chapters", out chapterList); TopBack(all, "chaptersback", "Story", () => Open(Back_("chapters")));
-        const float wide = 596, gap = 26, high = 270, top = 212; var parts = new List<string>(); var full = new List<int>();
-        for (int i = 0; i < Chapters.Count; i++)
-        {
-            var c = Chapters[i]; int column = parts.IndexOf(c.part);
-            if (column < 0) { column = parts.Count; parts.Add(c.part); full.Add(0); Word(At(all, 40 + column * (wide + gap), 130, wide, 60), c.part, 40, Ink, TextAnchor.MiddleLeft, true, false); Flat(At(all, 40 + column * (wide + gap), 194, wide, 4), Hair); }
-            Card(all, i, c, 40 + column * (wide + gap), top + full[column]++ * (high + 20), wide, high);
-        }
+        Forget("chapters", ref chapterList); var all = Hall("Chapters", out chapterList); if (Chapters.Count == 0) { TopBack(all, "chaptersback", "Story", () => Open(Back_("chapters"))); return; }
+        int next = Next_; var now = Chapters[next]; Front(all, "chapters", next); TopBack(all, "chaptersback", "Story", () => Open(Back_("chapters")));
 
-        void Card(RectTransform on, int i, Chapter c, float x, float y, float w, float h)
+        // The chapter to go on with: its name on a panel, and the one button of the page.
+        const float PlateW = 620, PlateY = 660, PlateH = 226; OnTap(Flat(At(all, 40, 140, PlateW, PlateY + PlateH - 140), Clear), () => Read(next)); var plate = At(all, 40, PlateY, PlateW, PlateH);
+        Flat(At(plate, -10, -10, PlateW + 20, PlateH + 20), A(Color.white, .5f)).Cut(14); Flat(At(plate, 0, 0, PlateW, PlateH), A(Color.white, .96f)).Cut(8); Flat(At(plate, 0, 0, PlateW, 64), Ink).Cut(8);
+        Word(At(plate, 0, 0, PlateW, 62), Said("fight.first", next + 1), 36, Color.white, TextAnchor.MiddleCenter, true, false);
+        Word(At(plate, 24, 72, PlateW - 48, 60), now.title, (int)Mathf.Min(44, 44 * (PlateW - 60) / Wide(now.title, 44)), Ink, TextAnchor.MiddleCenter, true, false);
+        var line = Word(At(plate, 30, 134, PlateW - 60, 84), now.line, 30, Ink, TextAnchor.UpperCenter, false, false, true); while (line.preferredHeight > 84 && line.fontSize > 26) line.fontSize -= 1;
+        Orange(all, 40 + (PlateW - MainW) / 2, 908, true, "chapternext", Said("go"), () => Read(next));
+
+        // All chapters, a column for each part.
+        const float From = 710, Gap = 20, High = 300, Top = 118; var parts = new List<string>(); foreach (var c in Chapters) if (!parts.Contains(c.part)) parts.Add(c.part);
+        float wide = (1880 - From - (parts.Count - 1) * Gap) / parts.Count; var full = new int[parts.Count];
+        for (int n = 0; n < parts.Count; n++) { float x = From + n * (wide + Gap); Word(At(all, x, 36, wide, 60), parts[n], 38, Ink, TextAnchor.MiddleLeft, true, false); Flat(At(all, x, 98, wide, 4), Hair); }
+        for (int i = 0; i < Chapters.Count; i++) { int column = parts.IndexOf(Chapters[i].part); Card(i, Chapters[i], From + column * (wide + Gap), Top + full[column]++ * (High + Gap), wide, High); }
+
+        void Card(int i, Chapter c, float x, float y, float w, float h)
         {
-            var r = At(on, x, y, w, h); places["chapter" + i] = r; Flat(At(r, 0, 8, w, h), new Color(.1f, .1f, .18f, .26f)).Cut(24).Soft(26); bool shut = !StoryRun.Open(i); var plate = Flat(At(r, 0, 0, w, h), shut ? Plate : Color.white).Cut(24);
+            var r = At(all, x, y, w, h); places["chapter" + i] = r; Slide(r, 50); bool shut = !StoryRun.Open(i); if (!shut) Flat(At(r, 0, 6, w, h), new Color(.1f, .1f, .18f, .22f)).Cut(12).Soft(24); var plate = Flat(At(r, 0, 0, w, h), shut ? Plate : A(Color.white, .96f)).Cut(12);
             if (shut)
             {
-                Number(At(r, 28, 26, 80, 34), (i + 1).ToString(), Lead); Sign(At(r, w / 2 - 32, 82, 64, 64), "lock", Lead); Word(At(r, 28, 170, w - 56, 40), Said("story.after", i), 28, Lead, TextAnchor.MiddleCenter, false, false); return;
+                Number(At(r, 24, 24, 80, 40), (i + 1).ToString(), Lead); Sign(At(r, w / 2 - 32, 84, 64, 64), "lock", Lead); Word(At(r, 24, 168, w - 48, 90), Said("story.after", i), 28, Lead, TextAnchor.UpperCenter, false, false, true); return;
             }
-            OnTap(plate, () => Read(i)); if (StoryRun.Won(i)) MenuSign(At(r, 96, 20, 44, 44), "check", Fire); else Waits_(r, -10, -10);
-            float inner = w - 56; int job = Everybody().FindIndex(j => Kit.Of(j).hero == c.hero); string art = job >= 0 ? Kit.Of(Everybody()[job]).art : c.hero?.ToLowerInvariant();          // a hero who cannot fight yet has a card all the same
-            if (art != null)
+            OnTap(plate, () => Read(i)); if (StoryRun.Won(i)) MenuSign(At(r, w - 68, 22, 44, 44), "check", Fire); else Waits_(r, w - 20, -10);
+            Number(At(r, 24, 24, 80, 40), (i + 1).ToString(), Fire); var title = Word(At(r, 24, 84, w - 48, 90), c.title, 36, Ink, TextAnchor.UpperLeft, true, false, true); while (title.preferredHeight > 90 && title.fontSize > 28) title.fontSize -= 1;
+            if (Art(c) is { } art)
             {
-                // The card of the hero whose chapter it is, cut to a strip at the right.
-                const float strip = 190; inner -= strip - 16; var s = Draw(At(r, w - strip - 8, 8, strip, h - 16), null, new Rect(0, 0, 1, 1), Color.white).Cut(18);
-                larges.Add(new Large { page = "chapters", on = s, file = "Cards/" + art + "/portrait", part = s.part, window = strip / (h - 16), old = () => OldFace(0, strip / (h - 16)) });
+                // The face of the hero whose chapter it is, a small square.
+                const float Face = 130; var s = Draw(At(r, w - Face - 20, h - Face - 20, Face, Face), null, new Rect(0, 0, 1, 1), Color.white).Cut(8);
+                larges.Add(new Large { page = "chapters", on = s, file = "Cards/" + art + "/portrait", part = s.part, window = 1, old = () => OldFace(0, 1) }); Flat(At(r, w - Face - 20, h - Face - 20, Face, Face), Ink).Cut(8).Line(3);
             }
-            Number(At(r, 28, 26, 80, 34), (i + 1).ToString(), Fire);
-            var title = Word(At(r, 28, 70, inner, 50), c.title, 40, Ink, TextAnchor.UpperLeft, true, false); while (title.preferredWidth > inner && title.fontSize > 30) title.fontSize -= 2;
-            var said = Word(At(r, 28, 132, inner, h - 150), c.line, 30, Lead, TextAnchor.UpperLeft, false, false, true); while (said.preferredHeight > h - 150 && said.fontSize > 24) said.fontSize -= 2;
+            if (i == next) Flat(At(r, 0, 0, w, h), Fire).Cut(12).Line(6);
         }
     }
 
@@ -67,9 +88,11 @@ public partial class Hud
     void ChapterPage()
     {
         Forget("chapter", ref chapterPage); if (chosen < 0 || chosen >= Chapters.Count || !StoryRun.Open(chosen)) return; var c = Chapters[chosen];
-        var all = Hall("Chapter", out chapterPage); TopBack(all, "chapterback", c.title, () => Open("chapters"));
-        const float wide = 1840, high = 752, column = 1420, left = (wide - column) / 2, top = 44, room = high - 2 * top;
-        var r = At(all, 40, 130, wide, high); Flat(At(r, 0, 6, wide, high), new Color(.1f, .1f, .18f, .3f)).Round(16).Soft(32); Flat(At(r, 0, 0, wide, high), Color.white).Round(16);
+        var all = Hall("Chapter", out chapterPage); Front(all, "chapter", chosen); TopBack(all, "chapterback", Said("fight.first", chosen + 1), () => Open("chapters"));
+        // The text on a white panel, its name on the dark bar.
+        const float from = 690, wide = 1190, high = 842, bar = 76, left = 56, column = wide - 2 * left, top = bar + 34, room = high - top - 34;
+        var r = At(all, from, 40, wide, high); Slide(r, 50); Flat(At(r, -10, -10, wide + 20, high + 20), A(Color.white, .5f)).Cut(14); Flat(At(r, 0, 0, wide, high), A(Color.white, .96f)).Cut(8); Flat(At(r, 0, 0, wide, bar), Ink).Cut(8);
+        Word(At(r, 0, 0, wide, bar - 2), c.title, 44, Color.white, TextAnchor.MiddleCenter, true, false);
         var told = new List<Text>();
         Text Line(string words, Color color, bool thick) { var t = Word(At(r, left, 0, column, 40), words, 38, color, TextAnchor.UpperLeft, thick, false, true); t.lineSpacing = 1.1f; told.Add(t); return t; }
         Line(c.line, new Color(.76f, .34f, .10f), true); foreach (var p in c.text) Line(p, Ink, false);
@@ -87,7 +110,7 @@ public partial class Hud
 
         // On into the fight.
         int fight = chosen; Orange(all, 1920 - 40 - MainW, 908, true, "chapterfight", "Fight", () => ToFight(fight));
-        string rule = "rule." + (chosen + 1); if (Has(rule)) { string says = Said(rule); Word(At(all, 40, 902, 1920 - 80 - MainW - 30, 50), says, (int)Mathf.Min(34, 34 * 1330 / Wide(says, 34)), Ink, TextAnchor.MiddleRight, true, false); }          // what is new in this fight
+        string rule = "rule." + (chosen + 1); if (Has(rule)) { string says = Said(rule); Word(At(all, from, 902, 1920 - 40 - MainW - 30 - from, 50), says, (int)Mathf.Min(34, 34 * (1920 - 40 - MainW - 30 - from) / Wide(says, 34)), Ink, TextAnchor.MiddleRight, true, false); }          // what is new in this fight
         Word(At(all, 1920 - 40 - MainW - 420, 958, 390, 50), Said("story.rounds", StoryRun.Rounds(chosen)), 34, Lead, TextAnchor.MiddleRight, true, false);
     }
 

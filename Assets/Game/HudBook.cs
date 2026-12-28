@@ -194,13 +194,15 @@ public partial class Hud
     }
 
     /// <summary>The hero cut out, large, on a thin ring and leaning blocks in the colour of the element; about 1250 wide from x on. The whole drawing with its feet at the foot of the page. A class without a drawing of its own shows the old face.</summary>
-    Slab Staged(RectTransform all, string page, Kit k, float x)
+    Slab Staged(RectTransform all, string page, Kit k, float x) => Staged(all, page, k.hero, k.art != null ? File(k, "stand") : null, x);
+    /// <summary>The same for a hero who may have no class yet: the name and the drawing, null for none.</summary>
+    Slab Staged(RectTransform all, string page, string hero, string file, float x)
     {
-        bool cut = k.art != null, light = k.hero == "Celestia"; var (tone, deep) = Blocks_[light ? 2 : 0]; Flat(At(all, x + 170, 60, 860, 860), A(tone, .5f)).Round(430).Line(12); Flat(At(all, x + 110, 0, 980, 980), A(tone, .45f)).Round(490).Line(2);
+        bool cut = file != null, light = hero == "Celestia", slim = hero == "Lielle"; var (tone, deep) = Blocks_[light ? 2 : slim ? 1 : 0]; Flat(At(all, x + 170, 60, 860, 860), A(tone, .5f)).Round(430).Line(12); Flat(At(all, x + 110, 0, 980, 980), A(tone, .45f)).Round(490).Line(2);
         void Lean(float at, float y, float w, float h) => Flat(At(all, x + at, y, w, h), tone).Foot(deep).lean = h * .25f;
         Lean(230, 130, 640, 260); Lean(900, 130, 60, 260); Lean(330, 420, 500, 285); Lean(130, 740, 300, 220);
-        var (at_, size) = !cut ? (new Vector2(200, 130), new Vector2(590, 826)) : light ? (new Vector2(160, -26), new Vector2(864, 1210)) : (new Vector2(0, -4), new Vector2(1248, 1188)); var figure = At(all, x + at_.x, at_.y, size.x, size.y);
-        var drawn = Draw(figure, null, new Rect(0, 0, 1, 1), Color.white); larges.Add(new Large { page = page, on = drawn, file = cut ? File(k, "stand") : null, part = new Rect(0, 0, 1, 1), old = () => OldFace(0, size.x / size.y) }); Slide(figure, -70); return drawn;
+        var (at_, size) = !cut ? (new Vector2(200, 130), new Vector2(590, 826)) : light ? (new Vector2(160, -26), new Vector2(864, 1210)) : slim ? (new Vector2(150, -30), new Vector2(893, 1250)) : (new Vector2(0, -4), new Vector2(1248, 1188)); var figure = At(all, x + at_.x, at_.y, size.x, size.y);
+        var drawn = Draw(figure, null, new Rect(0, 0, 1, 1), Color.white); larges.Add(new Large { page = page, on = drawn, file = file, part = new Rect(0, 0, 1, 1), old = () => OldFace(0, size.x / size.y) }); Slide(figure, -70); return drawn;
     }
 
     /// <summary>Metres a second on the way outside of combat, as the fight does it (Locks.cs).</summary>
