@@ -18,7 +18,7 @@ Area: world, story, names and lore. Owner, 28 December 2026: "Ah i think we need
 | --- | --- | --- |
 | 1. Names for the new hero | **done: Lielle** | none |
 | 3. Names for Lin and Celestia (owner: "Recommend other name for other 2") | **done:** both keep their names (owner: "Keep current name") | none |
-| 2. `Design/story/WORLD.md`: world and three lores | rewritten from the owner's story, our additions in italics; lengths counted; sent to show | owner's yes and strikes (no open readings left) |
+| 2. `Design/story/WORLD.md`: world and three lores | owner's words only, in prose; no quotes, headings Past, Path, Heart; sent to show | owner's yes |
 
 Reading notes: `Design/story/SOURCES.md`.
 
@@ -26,3 +26,5 @@ Reading notes: `Design/story/SOURCES.md`.
 
 - Looking only on the web: classic fiction, fantasy, ancient myths. Our own words, no copied text, no characters or settings of modern works or games.
 - Names and lore are proposals until the owner says yes. The main session shows them.
+- Story text holds only what the owner said (owner, 28 December 2026: "Removed added as detail I shall decide"). Ideas of ours go to `Design/story/IDEAS.md`, one line each, listed only when asked.
+- Text that players or the owner read is full, flowing prose, never the clipped chat style (owner: "ur wrtien sound like shit").
