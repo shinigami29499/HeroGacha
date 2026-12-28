@@ -7,7 +7,7 @@ public partial class Fighter
 {
     public enum Trait { Attack, Defense }
     /// <summary>The skills that give stacks.</summary>
-    public enum Source { RisingFlame, LastEmber, GentleFlame, DefenseBreak, HeavyBroken, Sanctuary, DragonWall, DragonBlessing, Lights }
+    public enum Source { RisingFlame, LastEmber, GentleFlame, DefenseBreak, HeavyBroken, Sanctuary, DragonWall, DragonBlessing, Lights, Captain, ShieldWall }
     /// <summary>At most so many are left on somebody: attack up and down, defense up and down.</summary>
     public const int AttackMost = 100, AttackLeast = -50, DefenseMost = 60, DefenseLeast = -60;
     /// <summary>What one stack is worth, percent.</summary>

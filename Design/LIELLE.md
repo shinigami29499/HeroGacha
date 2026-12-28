@@ -69,3 +69,9 @@ The others on the same day (32 fights, knight before this change): Mage 9.5, Hea
 | Healer (a second one) | 100 % | 3 % | 0 % | 3.9 | 4.3 | 2.5 | 9 | 92 % |
 
 How to read it: with 32 fights a share can be off by about 10 to 15 points, so 91, 94 and 97 % are the same. The numbers were chosen on these same fights. With the first numbers she had 14.8 damage a second and 75 % past round 11. She is clearly behind Lin: Lin hits harder and hardly ever falls. That comes from Lin's own protection; making Lielle stronger still would hide it.
+
+## In the fight since 29 December 2026
+
+- Her two basic attacks reach 1.2 m, to the point of the blade.
+- During Stab and Execute she neither dodges nor blocks on her own. She used to dodge out of her own thrust, and the skill was wasted.
+- `LielleMoves.OwnBody` brings her into the game: body, page, drawing and place in the team. It stays off until she has been seen in Unity and the design lead has said yes.
