@@ -196,7 +196,8 @@ Design lead: stand, dash, Parting Smile, both attacks and Victory accepted; her 
 - **Legs** (`Fighter.Rests`, called by `Sink`): the last pose of the recorded fall has one leg in the air. Thigh, shin and foot sink; for everybody who has fallen for good. A shin or toe under the floor would lift the whole body (`Stand`).
 - **Rapier** (`RapierHand.Drop`): the fallen lets go, it lies beside her and points past her head. Whoever is only knocked down keeps it.
 - **Victory:** `Upright`, as Celestia.
-- **To film in the next turn:** `live.sh lielle`, then `film "lielle,Defeated,Victory"`; also Lin's defeat and one enemy's, whose legs change too (Lin drawn in the simulator, no enemy).
+- **Design lead (06:10): accepted in the simulator, may go into 1.26. If the Unity film shows the same, the fight lead may switch her on without asking again.**
+- **To film in the next turn:** `unity.sh falls` in `work/motion/unity-126` (written, not run yet): Lin's defeat, a whole round ("field", for the defeat of an enemy), Lielle's defeat and Victory. Look at Lielle's hair on the floor: we see its inner side, in the simulator one smooth pale sheet with a rim. If it looks like a blanket in Unity too, let the strands fall closer together (`Sway.cs`) or ask the model lead for the strand lines of the outside on the inner side.
 - **New in the simulator:** `draw … hair` and `fall=` (README there): the real hair code and the recorded fall. The playground lifts her up again 2.4 s after she fell, so its last pictures are not the end pose of a fight.
 
 ## Next: Celestia must not look as if she sat
