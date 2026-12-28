@@ -134,10 +134,10 @@ public class Fx : MonoBehaviour
     /// <summary>How big the fire of a burn is for its level: it grows at level 1, 2, 4 and 7 and then stays, or nobody could see the body any more.</summary>
     public static int Heat(int level) => level >= 7 ? 4 : level >= 4 ? 3 : level >= 2 ? 2 : level >= 1 ? 1 : 0;
 
-    /// <summary>A flame on a burning body; called again and again. level: of the burn, see Heat.</summary>
+    /// <summary>A flame on a burning body; called again and again. level: of the burn. Her red fire is drawn in threads (Alight.cs); the cold fire of the enemies and the look without bones stay the drops, see Heat.</summary>
     public static void Ablaze(Transform body, Color tone, int level = 1)
     {
-        if (!one) return; int step = Heat(level); float big = .80f + .12f * step; Vector3 at = default;
+        if (!one || !Cold(tone) && Alight.Feed(body, level)) return; int step = Heat(level);float big = .80f + .12f * step; Vector3 at = default;
         for (int i = 0; i < (step >= 4 || step == 3 && Random.value < .5f ? 2 : 1); i++)          // the second flame stands lower and beside the body
         {
             var off = new Vector3(i == 0 ? Random.Range(-.16f, .16f) : Random.Range(.15f, .26f) * (Random.value < .5f ? -1 : 1), i == 0 ? Random.Range(.05f, .75f) : Random.Range(.02f, .35f), Random.Range(-.12f, .02f)); at = Fighter.Spot_(body) + off; Solid(one.pyre, Floor, at, Quaternion.Euler(0, Random.Range(0, 360), 0), Random.Range(.13f, .20f) * big, .5f, tone, .2f, 1, body);
