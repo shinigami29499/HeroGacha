@@ -1,18 +1,14 @@
 # Release lead
 
-Held by: orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae (Orca, release lead, Sonnet 5.6), since 28 December 2026 13:30, from orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 (retired: history over 150k, `WORKING.md`, "Leads: how long they live"). Branch `claude/release-lead-2`: it replaces `claude/release-lead` wherever "Handoff" names it. Works alone. Older parts of this note are in Git (`git log -p Teams/release.md`).
+Held by: `local_68eb75f7-6266-43aa-8d40-6ee978bf55e4` (release lead, Claude app, Sonnet 5.6), since 28 December 2026, about 21:20, from `orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae` (wrapped up). Branch `claude/release-lead-3`: it replaces `claude/release-lead-2` wherever "Handoff" names it. It stands under the coordinator `local_185ab84c-8d69-403f-807b-77fc9a211ecd`; report by SendMessage, not Orca mail. Older parts of this note are in Git (`git log -p Teams/release.md`).
 
-## Wrapped (28 December, about 19:50): start here
+## In hand: 1.22 (start here)
 
-Owner: "start wraping up for claude session. delete all un use claude session" (through the main session); later the owner closed for the day. This lead has stopped. Nothing is in hand.
-
-- **Out:** 1.21 (build 21), `main` pushed. 1.14 to 1.21 were released by this session; see "Versions".
-- **Window:** free; main folder on `main`, lock off, Unity closed. No program, monitor or wait of this lead is running.
-- **Joined at the wrap up (notes and helper scripts only):** `claude/story-lead` `d3e0f3c0`, `Teams/words.md` of `claude/ui-writer` `b81fff23`, `claude/fight-lead-2` `143f5fe9`, `claude/main-notes` `74908cda`; the interface lead's notes came with its READY `edd28293`.
-- **Not on `main`:** `claude/design-lead-2` (`5f6a3683`; the design lead was still working when this lead stopped, its note there is the newest), and the waiting branches `claude/celestia-body`, `claude/body-and-light`, `claude/soft-light`, `claude/soft-fire` (stay unjoined, must not be deleted).
-- **Next:** the fight team's Unity turn for Celestia's own body (`claude/celestia-body`, about an hour, first run in Unity; films go to the design lead before its READY). When it ships: `ASSETS.md` loses `Assets/Game/Resources/celeste.png` and gets a line for `Assets/Celeste`. Owner's yes: "The physic on her sleeve and staf still bad. Do some resarch, throe in game for now. Refind after rseach".
-- **Owner's wishes typed to this lead, passed to the main session:** "For demo session. A blank model or base model can be use for common stuff that the same for all. So the ui dont get stacked" (`msg_3d0a4551d340`); "Also no need the once and over row / Those under pos ui is also unacceptablr / Button do not have to be round / And no chevron plz. Like never" (`msg_7fa487c189de`, picture `D:\AnimeArt\HeroGacha\work\ui\owner-playground-poses-2026-12-28.jpg`). No arrow marks went out in 1.21; the playground layout is the interface team's.
-- **Waits for the owner:** nothing from this lead. Never tried on a phone by us (the owner has opened the playground on one); two real fingers not proven.
+- **Order (coordinator):** release `claude/interface-home` `370eb3db` (title, home, pause menu, the world's story, Story chapters), notes of `claude/elastic-antonelli-8d5ed8`, `claude/ui-writer-2-3c9048`, `claude/story-lead-2-d89135`; `productName` Afterquiet, package id, folders, key and address unchanged. **Not in it:** `claude/interface-playground`, `claude/celestia-body`, `claude/body-and-light` (Celestia's body, turned down by the owner), `claude/interface-cards` (not run in Unity).
+- **Patch notes:** word for word from `Teams/words.md`, "Patch note lines for the next version", without the playground line.
+- **Done:** all four joined; `productName` and the drive's "What is new" title say Afterquiet; lines in `ASSETS.md` and `START.md`; `bash Tools/compile.sh` and `Tools/comments.py` pass.
+- **Next:** wait for the fight lead to free the window (asked by message), then "A release, step by step"; in the window also `touch buttons and menus` (home, title, "Records").
+- **Main folder:** its uncommitted `ProjectSettings/ProjectSettings.asset` changes other lines (Android icon slots, editor define symbols) than `productName`, so Git can keep both. Copy of all uncommitted changes there before the turn: `D:/AnimeArt/HeroGacha/work/main-folder-backup-2026-12-28`.
 
 ## Handoff (28 December)
 
