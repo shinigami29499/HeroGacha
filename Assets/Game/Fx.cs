@@ -770,32 +770,25 @@ public class Fx : MonoBehaviour
             for (int i = 0; i < 15; i++)
             {
                 float w = Mathf.Lerp(.02f, .98f, i / 14f) * Mathf.PI, lean = Mathf.Cos(w), tall = (.20f + .16f * Mathf.PerlinNoise(own + i * 1.7f, Time.time * 3.2f)) * burn, sway = Mathf.Sin(Time.time * 8 + i * 2.1f) * .05f;
-                for (int k = 0; k < 6; k++) { float q = k / 5f; P(k, Rim(w + (lean * .9f * q + sway * q * q) * tall / r, r * .97f + tall * .42f * (q - .12f))); } Blaze.Strip(6, .066f * (.6f + .4f * burn), .02f, 1, .95f, own + i * 3, apart);
+                for (int k = 0; k < 6; k++) { float q = k / 5f; P(k, Rim(w + (lean * .9f * q + sway * q * q) * tall / r, r * .97f + tall * .42f * (q - .12f))); } Thrust.Edge(.105f * (.6f + .4f * burn), i % 3 == 0 ? .90f : i % 3 == 1 ? .66f : .48f, own + i * 3, apart);
             }
     }
 
     /// <summary>What flies between the bursting plates: tongues of fire, straight away from the middle, and flakes.</summary>
     static void BurstPlates(Vector3 mid, float own, float fit)
     {
-        for (int i = 0; i < 14; i++) { float w = i * Mathf.PI / 7 + .3f * Mathf.Sin(own + i * 2.7f), up = .35f + .35f * Mathf.Sin(own * 3 + i * 1.9f); var way = new Vector3(Mathf.Cos(w), up, Mathf.Sin(w)).normalized; Blaze.Throw(mid + (Vector3.up * BallHigh + way * BallWide * .95f) * fit, way * (.46f * fit), Vector3.up * (.16f * fit), way * (2.6f * fit) + Vector3.up * .3f, .12f * fit, .30f, false); }
+        if (one) one.StartCoroutine(one.Scattering(mid + Vector3.up * (BallHigh * fit), BallWide * fit, own));
         Flakes(mid + Vector3.up * (.6f * fit), Vector3.up * .8f, Color.red, 24, 1.3f * fit); for (int i = 0; i < 6; i++) { float w = i * 1.05f + own; var way = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)); Puffs(mid + (Vector3.up * .2f + way) * fit, 1, .16f * fit); }
     }
+
+    IEnumerator Scattering(Vector3 mid, float round, float own) { const float life = .40f; for (float t = 0; t < life; t += Time.deltaTime) { Thrust.Scatter(mid, round, t / life, own); yield return null; } }
 
     /// <summary>The breaking barrier: rings of fire run out over the ground from its foot to the reach of the rule and die there.</summary>
     IEnumerator Blast_(Vector3 at, float reach, float fit)          // fit: size of her dome, the whole effect is made smaller with it
     {
-        const float seconds = .26f, after = .26f; const int n = 40; at.y = 0; at += Crater.Shift(at); float own = Random.Range(0, 50f), next = 0; int thrown = 0;
-        for (float t = 0; t < seconds + after; t += Time.deltaTime)
-        {
-            float a = Mathf.Min(1, t / seconds), go = 1 - (1 - a) * (1 - a), gone = Mathf.InverseLerp(seconds, seconds + after, t), front = Mathf.Lerp(BallMark * .8f * fit, reach - .23f * fit, go);          // the band is .23 wide to each side: its outer edge ends where the damage ends
-            for (int j = 2; j >= 0; j--)
-            {
-                float r = Mathf.Max(BallMark * .7f * fit, front - .36f * fit * j * go), high = (.30f - .10f * j) * fit;
-                for (int half = 0; half < 2; half++) { for (int k = 0; k < n; k++) { float w = (half + 1.03f * k / (n - 1f)) * Mathf.PI; P(k, at + new Vector3(Mathf.Cos(w) * r, high * (.75f + .25f * Mathf.Sin(w * 5 + own + j * 2)) + .03f, Mathf.Sin(w) * r)); } Blaze.Strip(n, (.23f - .05f * j) * fit * Mathf.SmoothStep(.4f, 1, a * 3), .10f + .06f * j, .10f + .06f * j, 1 - .15f * j, own + j * 9 + half * 5, Mathf.Max(gone, .10f * j), widths: even); }
-            }
-            for (; t >= next && thrown < 16; thrown++, next += seconds / 16) { float w = thrown * 2.4f + own; var way = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)); Blaze.Throw(at + way * front + Vector3.up * (.12f * fit), (way * .40f + Vector3.up * .26f) * fit, Vector3.up * (.24f * fit), way * (1.1f * fit) + Vector3.up * .4f, .13f * fit, .36f, false); }
-            yield return null;
-        }
+        const float life = .56f; at.y = 0; at += Crater.Shift(at); float own = Random.Range(0, 50f), size = .55f * fit;
+        // The clean ring ends where the damage ends; the tongues on it lean only a little, so none reaches past it.
+        for (float t = 0; t < life; t += Time.deltaTime) { Thrust.Crown(at, reach - .06f * size, size, t / life, own, 16, BallMark * .75f * fit, .2f); yield return null; }
         for (int i = 0; i < 5; i++) { float w = i * 1.257f + own; Marks.Put(Marks.Kind.Scorch, at + new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)) * (reach * .8f), .36f * fit); }
     }
 

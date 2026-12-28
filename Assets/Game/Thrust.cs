@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>The fire of her great blows (owner, 27 December 2026: "I want all fire vfx better"): the wide punch after a block, the wake of the giant fist and what bursts where a giant blow lands, the ground wave and the pillars of her slam. Looks only.
+/// <summary>The fire of her great blows (owner, 27 December 2026: "I want all fire vfx better"): the wide punch after a block, the wake of the giant fist and what bursts where a giant blow lands, the ground wave and the pillars of her slam, the flames of her dome and its blast. Looks only.
 /// All of it goes the way of the blow, in thin threads with dark between them, so that whoever is hit stays to be seen; it ends in stages, the bright lines first.
 /// Nothing lives here: each call lays one picture of it in the one mesh of Threads. Wide punch: at most 195 points (two corners each), wake 121, spray 121, ground wave 346, pillar 126.</summary>
 public static class Thrust
@@ -53,10 +53,10 @@ public static class Thrust
     }
 
     /// <summary>The ground wave of her slam: a clean bright ring runs out, tongues stand on it, a torn darker ring and dark rays follow. to: metres it runs; size: of the slam; u: 0 .. 1 of its life.</summary>
-    public static void Crown(Vector3 mid, float to, float size, float u, float own, int count = 20)
+    public static void Crown(Vector3 mid, float to, float size, float u, float own, int count = 20, float from = 0, float lean = .55f)
     {
         if (u >= 1 || !Threads.Wake()) return;
-        var near = FollowCam.Near; var up = Vector3.up; float time = Time.time, go = 1 - (1 - u) * (1 - u) * (1 - u), r = Mathf.Lerp(.18f * to, to, go), come = Mathf.Min(1, .4f + u * 6);
+        var near = FollowCam.Near; var up = Vector3.up; float time = Time.time, go = 1 - (1 - u) * (1 - u) * (1 - u), r = Mathf.Lerp(from > 0 ? from : .18f * to, to, go), come = Mathf.Min(1, .4f + u * 6);
         static Vector3 Out(float a) => new(Mathf.Cos(a), 0, Mathf.Sin(a));
         for (int i = 0; i < Arc; i++) level[i] = Vector3.up;
         for (int half = 0; half < 2; half++)
@@ -78,7 +78,7 @@ public static class Thrust
             var way = Out((i + R(own + i * 11) * .5f) * Mathf.PI * 2 / count); var across = Vector3.Cross(up, way); var root = mid + way * Mathf.Max(.2f, r - .14f * size) + up * .04f;
             for (int j = 0; j < Long; j++)
             {
-                float s = j / (Long - 1f); Blaze.P[j] = root + way * (high * .55f * s * s) + up * (high * s) + across * (high * .2f * s * Mathf.Sin(s * 5 - time * 12 + phase));
+                float s = j / (Long - 1f); Blaze.P[j] = root + way * (high * lean * s * s) + up * (high * s) + across * (high * .2f * s * Mathf.Sin(s * 5 - time * 12 + phase));
                 wide[j] = Mathf.Pow(Mathf.Max(0, Mathf.Sin(Mathf.PI * (.14f + .86f * s))), .8f) * (1 - .5f * s) + .03f;
             }
             Threads.Layer = 1; Threads.Lay(Long, .24f * size * come * (1 - .35f * u), wide, near, 4, (i % 3 == 0 ? .90f : i % 3 == 1 ? .68f : .46f) - .40f * u, own + i * 9.7f, Step(.12f + .3f * R(own + i * 13), .95f, u), .65f, .75f, 1.6f);
@@ -89,6 +89,29 @@ public static class Thrust
             Threads.Layer = 3; Threads.Spark(p, p + (way + up * (.8f - 1.8f * f)) * (.11f * size), .036f * size, .88f - .45f * f, f * f, near);
         }
         Threads.Layer = 0;
+    }
+
+    /// <summary>Tongues that fly straight away from a breaking ball of fire. mid: its middle; round: its radius; u: 0 .. 1 of their flight.</summary>
+    public static void Scatter(Vector3 mid, float round, float u, float own)
+    {
+        if (u >= 1 || !Threads.Wake()) return;
+        var near = FollowCam.Near; float go = 1 - (1 - u) * (1 - u);
+        for (int i = 0; i < 16; i++)
+        {
+            float w = i * Mathf.PI / 8 + .5f * R(own + i), lift = -.1f + 1.1f * ((i * .618f + own) % 1); var way = new Vector3(Mathf.Cos(w) * Mathf.Cos(lift), Mathf.Sin(lift), Mathf.Sin(w) * Mathf.Cos(lift));
+            float length = round * (.8f + .45f * R(own + i * 3)), head = round * .9f + length * go, tail = round * .9f + length * Step(.05f, 1, u) * .85f;
+            for (int j = 0; j < Ray; j++) { float s = j / (Ray - 1f), r = Mathf.Lerp(tail, head, s); Blaze.P[j] = mid + way * r + Vector3.up * (.12f * round * (Mathf.Sin(s * 5 + i) * u - u * u)); wide[j] = Mathf.Sin(Mathf.PI * (.08f + .84f * s)) * (.4f + .6f * s); }
+            Threads.Layer = 1; Threads.Lay(Ray, .25f * round * (1 - .5f * u), wide, near, 3, (i % 3 == 0 ? .92f : i % 3 == 1 ? .66f : .42f) - .4f * u, own + i * 5.7f, Step(.4f, 1, u), .4f, .7f, 2);
+        }
+        Threads.Layer = 0;
+    }
+
+    /// <summary>The small flames that stand on the edge of her dome. P: the points of one, already in Blaze.P (six).</summary>
+    public static void Edge(float fat, float heat, float seed, float gone)
+    {
+        if (!Threads.Wake()) return;
+        for (int j = 0; j < 6; j++) { float s = j / 5f; wide[j] = Mathf.Pow(Mathf.Max(0, Mathf.Sin(Mathf.PI * (.14f + .86f * s))), .8f) * (1 - .45f * s) + .03f; }
+        Threads.Lay(6, fat, wide, FollowCam.Near, 4, heat, seed, gone, .65f, .7f, 1.2f);
     }
 
     /// <summary>A pillar of fire for one picture: strands that wind up round each other and open towards the top, with dark between them. t: seconds it burns; power: 0 out .. 1 full.</summary>
