@@ -46,7 +46,7 @@ public static partial class Sim{
 
  static void Classes_(string[] a){int fights=int.Parse(a[1]);float limit=float.Parse(a[2]);bool alone=a.Contains("alone");var jobs=a[3]=="all"?Enum.GetValues<Job>():new[]{Enum.Parse<Job>(a[3])};
   foreach(var job in jobs){double time=0,done=0,taken=0,dot=0,up=0,first=0;double open=0,extra=0;int falls=0,rounds=0,kills=0,all=0,lives=0,life=0;var got=new List<int>();var by=new Dictionary<string,double>();double team=0;var after=new List<double>();
-   for(int s=1;s<=fights;s++){if(alone)Team_(job);else Team_(Job.Warrior,Job.Warrior,Job.Warrior,job,Job.Healer);Start(s,true);Ready();var x=Hero.Team[alone?0:3];var last=new Dictionary<Fighter,Fighter>();
+   int first_=a.Length>4&&int.TryParse(a[4],out var fs)?fs:1;for(int s=first_;s<first_+fights;s++){if(alone)Team_(job);else Team_(Job.Warrior,Job.Warrior,Job.Warrior,job,Job.Healer);Start(s,true);Ready();var x=Hero.Team[alone?0:3];var last=new Dictionary<Fighter,Fighter>();
     void Add(string n,double d){done+=d;by[n]=by.GetValueOrDefault(n)+d;}
     Fighter.Landed=(f,b,k)=>{double d=Math.Min(f.Health,k.damage*f.Open*b.Dealt);if(k.kind is Texts.Kind.Burn or Texts.Kind.Poison or Texts.Kind.Bleed)return;if(f is Foe&&b is Hero){team+=d;last[f]=b;if(f.Broken)extra+=d;}if(b==x&&f is Foe)Add(k.weight==3?"ultimate":k.silence>0?"skill":k.basic?"basic":"other",d);if(f==x&&b!=x)taken+=d;};
     Fighter.Withered=(f,b,m,k)=>{if(f is Foe&&b is Hero){team+=m;last[f]=b;}if(b==x&&f is Foe){Add(k.ToString().ToLower(),m);dot+=m;}};
