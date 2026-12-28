@@ -6,7 +6,7 @@ Written by the Motion lead only (rules: "Teams" and "Write it down as you go" in
 - **Held by:** Claude Code session "Motion lead", branch `claude/motion-lead-0f59e7`, since 29 December 2026, 02:05, from the fight lead (`claude/celestia-staff` `67df973d`, which held merges only).
 - **Status:** job 1 is joined with the fight lead's own repair (`929e6e48` on `claude/celestia-staff`), built and checked in the simulator; waiting for the Unity window (queue of the release lead: VFX lead, interface lead with 1.25, then this team).
 - **Running programs, workers:** none.
-- **Next step:** the Unity turn of job 1 (below). Until then job 2.
+- **Next step:** Lin's boxing stance (job 4 below): the owner picks from the sheet; then it is built on `claude/motion-lead-0f59e7`. After that: the Unity turn of job 1 (branch `claude/motion-lead-0f59e7`), then the one of job 2 (branch `claude/motion-lielle`). Both are ready in the simulator.
 
 ## Who owns what
 
@@ -79,3 +79,15 @@ From the fight lead: she borrows Lin's clips (hit1, hit2, hit9); there is no set
 ## Job 3: Evamor, for 1.27
 
 Plan only, not begun. `Teams/confirmed/twins.md`, same branch. Poses needed. Bow: stance, draw, loose, walk, run, skill, ultimate. Sword and shield: stance, two attacks, block, walk, run, skill, ultimate. `Poser.Bone` changes the leading hand with the side a body faces, but a weapon stays in its hand.
+
+## Job 4: Lin's boxing stance, for 1.25.1
+
+Owner, 29 December 2026, with a picture: "bad posture. triangle hand better. bad boxing pose." and "please go watch some miketyson, muhamed alii pose".
+
+- **Sheet for the owner:** `D:/AnimeArt/HeroGacha/work/motion/lin-stance-2026-12-29/lin-stances.png`: today beside A (after Tyson), B (after Ali) and C (triangle), at the game's camera both ways and close from the front and the side. The scripts that draw it lie beside it. Nothing in the game has changed yet.
+- **The three stances as numbers:** `Tools/sim/stances/A.txt`, `B.txt`, `C.txt` (the names of `Pose`). To see one: `run.sh draw <lin.bin> <folder> Idle who=lin way=right pose=Tools/sim/stances/C.txt see=whole,face,flank`. The model is `Assets/Design/Hero.fbx`, not `Assets/Hero`.
+- **What was wrong today:** her shoulders are turned so far that the rear hand must reach forward, so that forearm lies across her chest; the back is bent 46 degrees and the hips hang behind the feet.
+- **What the photos show** (looked at only, nothing taken): Tyson holds both gloves together at the chin with the elbows wider than the fists, shoulders square, low; Ali stands tall on the balls of his feet with the front hand long.
+- **The Motion lead's pick is C:** it shows both fists best from the game's camera, and punches and kicks start from it with the least change.
+- **After the pick:** the stance is `Poses.Boxer` (`PosesSkills.cs`), not `Poses.Guard`, which the enemies share. With it go `LinReel` and `LinFold` (light hits), the bounce (`Fighter.cs`, the line of "idle"), the arms while she steps and walks, and the free hand at the chin in every blow. Then the note in `Teams/confirmed/game-art.md`.
+- **Only seen in the simulator:** no Unity picture yet; hair and belt hang still there and the fists are closed by the simulator, not by the recording.

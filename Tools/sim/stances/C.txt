@@ -1,0 +1,15 @@
+hip .03 .78
+pelvis 8
+chest 19
+turn 42
+twist 36
+lead .62 .31 .16
+leadElbow .10 -1 -.30
+rear .49 .09 .13
+rearElbow .10 -1 .45
+leadFoot .33 0 -.17
+rearFoot -.31 0 .15
+rearHeel 28
+leadHeel 3
+leadKnee 1 0 .10
+rearKnee .60 0 .9
