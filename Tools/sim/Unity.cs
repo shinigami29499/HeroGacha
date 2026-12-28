@@ -86,13 +86,14 @@ public static class World{
  public static Component Clone(Component o,GameObject g){g.activeSelf=false;foreach(var p in o.gameObject.parts){if(p is Transform)continue;var c=(Component)Activator.CreateInstance(p.GetType());c.gameObject=g;c.name=p.name;foreach(var f in p.GetType().GetFields(System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.Instance))if(f.Name!="gameObject"&&f.DeclaringType.Namespace!="UnityEngine")f.SetValue(c,f.GetValue(p));g.parts.Add(c);}return g.parts.First(p=>p.GetType()==o.GetType());}
  public static void Run(MonoBehaviour w,IEnumerator e){var c=new Co{who=w};c.s.Push(e);if(Step(c))cos.Add(c);}public static void Stop(MonoBehaviour w)=>cos.RemoveAll(c=>ReferenceEquals(c.who,w));
  static bool Step(Co c){while(c.s.Count>0){if(!c.s.Peek().MoveNext()){c.s.Pop();continue;}var v=c.s.Peek().Current;if(v is IEnumerator i){c.s.Push(i);continue;}if(v is WaitForSeconds w)c.until=Time.time+w.s;return true;}return false;}
+ public static Action After;
  public static void Frame(float dt){Time.deltaTime=Time.unscaledDeltaTime=dt;Time.time+=dt;Time.unscaledTime+=dt;Time.realtimeSinceStartup+=dt;Time.frameCount++;
   foreach(var m in fresh.ToArray())if(!m.dead)Call(m,"Start");fresh.Clear();
   foreach(var m in live.ToArray())if(!m.dead)Fast(m,"Update");
   foreach(var c in cos.ToArray()){if(c.who.dead){cos.Remove(c);continue;}if(c.until>Time.time)continue;if(!Step(c))cos.Remove(c);}
   foreach(var m in live.ToArray())if(!m.dead&&m is Fighter)m.GetComponent<Animator>().Rest();
   foreach(var m in live.ToArray())if(!m.dead)Fast(m,"LateUpdate");
-  foreach(var g in Doomed)Kill(g);Doomed.Clear();}
+  foreach(var g in Doomed)Kill(g);Doomed.Clear();After?.Invoke();}
  static void Kill(GameObject g){if(g.dead)return;foreach(var p in g.parts){if(p is MonoBehaviour m&&m.awake){Call(m,"OnDisable");Call(m,"OnDestroy");live.Remove(m);}p.dead=true;}g.dead=true;}
  public static void Reset(){foreach(var m in live.ToArray())Kill(m.gameObject);live.Clear();cos.Clear();fresh.Clear();Doomed.Clear();Time.time=Time.unscaledTime=0;}}
 }
