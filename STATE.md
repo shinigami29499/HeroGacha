@@ -9,7 +9,7 @@ Written by the main session only, kept true all the time. Last change: 28 Decemb
 **1.4 (build 4) is out** (28 December, about 08:30; Drive and download route, `main` pushed). In it: Lin's attack 1 and 2, boxing posture, fire threads on her blows, class stats, smaller dome blast (1.9 m), burn and poison and Dragon Flame fixes. Not tried on a phone. Films: `D:\AnimeArt\HeroGacha\work\lin-attacks\unity-ee10b0f\`.
 
 Next:
-- Fight: READY `f2c39df` (boxing poses, threat and targets, light-hit hold, 1.4 m dome blast, thin burning, no sliding, help lines) is with the release lead for the next version. At work: block stance and block angle, the rest of Lin's fire.
+- **1.6 (build 6) is out** (boxing poses, threat and targets, light-hit hold, 1.4 m dome blast, thin burning, no sliding; not tried on a phone). Fight next: block stance and angle (`1ed6ad1`, waits for the window), the rest of Lin's fire.
 - **1.5 (build 5) is out** (help book, new playground list, "push back and knockdown" texts; not tried on a phone). Interface next: taller, scrolling help rows, help and playground for threat.
 - Design: boxing study of Lin, shoulders, Celestia's staff and film.
 
@@ -44,7 +44,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 ## Open wishes of the owner
 
 - 28 December (typed to the release lead): block stance for warrior and knight, and a front block angle (knight 180, warrior 150 degrees; a hit from outside passes the default block, not a dome). Fight lead, design for the look; the owner's words in `block-stance.md`.
-- 28 December: "Lin posture in some move is bad. Plz go study some boxing motion then apply". Design lead with the fight lead, brief `lin-boxing-motion.md`. Mended and seen in Unity (`7705b57`), before and after shown to the owner (`work/lin-posture/boxing-study/`); goes out with the next fight build.
+- 28 December: "Lin posture in some move is bad. Plz go study some boxing motion then apply". Design lead with the fight lead, brief `lin-boxing-motion.md`. Mended and seen in Unity (`7705b57`), before and after shown to the owner (`work/lin-posture/boxing-study/`); in 1.6.
 - 28 December: threat, search range and new target rules (knight 8000, assassin searches everywhere, search only out of combat, warrior and assassin dash on each new lock, a free warrior dashes to a knight first). Fight lead; the owner's words are in `threat-and-targets.md` and `threat-and-targets-2.md`.
 - 28 December: "Fix issue where a model start walking when being hit by mele...". Fight lead, `light-hit-plant.md`. (Briefs named here lie in `D:\AnimeArt\HeroGacha\work\briefs`.)
 - 28 December, 05:30: "on session restart. start doing task. stop doing task at 6:00am . logur work publish apk and stand by for further instruction". After 6:00: logs written, APK out, no new work until the owner says.
