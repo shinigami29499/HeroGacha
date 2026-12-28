@@ -44,12 +44,12 @@ public partial class Hud
         void Card(RectTransform on, int i, Chapter c, float x, float y, float w, float h)
         {
             var r = At(on, x, y, w, h); places["chapter" + i] = r; Flat(At(r, 0, 8, w, h), new Color(.1f, .1f, .18f, .26f)).Cut(24).Soft(26); var plate = Flat(At(r, 0, 0, w, h), Color.white).Cut(24); OnTap(plate, () => Read(i));
-            float inner = w - 56; var job = Everybody().FindIndex(j => Kit.Of(j).hero == c.hero);
-            if (job >= 0)
+            float inner = w - 56; int job = Everybody().FindIndex(j => Kit.Of(j).hero == c.hero); string art = job >= 0 ? Kit.Of(Everybody()[job]).art : c.hero?.ToLowerInvariant();          // a hero who cannot fight yet has a card all the same
+            if (art != null)
             {
                 // The card of the hero whose chapter it is, cut to a strip at the right.
-                const float strip = 190; inner -= strip - 16; var k = Kit.Of(Everybody()[job]); var s = Draw(At(r, w - strip - 8, 8, strip, h - 16), null, Behind(strip / (h - 16), 668f / 1156, .5f, 0, 1), Color.white).Cut(18);
-                larges.Add(new Large { page = "chapters", on = s, file = File(k, "portrait"), part = s.part, old = () => OldFace(0, strip / (h - 16)) });
+                const float strip = 190; inner -= strip - 16; var s = Draw(At(r, w - strip - 8, 8, strip, h - 16), null, new Rect(0, 0, 1, 1), Color.white).Cut(18);
+                larges.Add(new Large { page = "chapters", on = s, file = "Cards/" + art + "/portrait", part = s.part, window = strip / (h - 16), old = () => OldFace(0, strip / (h - 16)) });
             }
             Number(At(r, 28, 26, 80, 34), (i + 1).ToString(), Fire);
             var title = Word(At(r, 28, 70, inner, 50), c.title, 40, Ink, TextAnchor.UpperLeft, true, false); while (title.preferredWidth > inner && title.fontSize > 30) title.fontSize -= 2;

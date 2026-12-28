@@ -54,7 +54,7 @@ public partial class Hud
         if (title) return; var r = Whole(pages, "Title"); title = r; var ground = Draw(Whole(r, "Ground"), page, new Rect(0, 0, 1, 1), Color.white); ground.raycastTarget = true; grounds.Add(ground); places["titlearea"] = (RectTransform)ground.transform; OnTap(ground, () => Open("home"));
         var all = Box(r, Mid, 0, 0, 1920, 1080); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / 1920);
         // Every hero there is, side by side, and the name of the game under them.
-        var list = Everybody(); const float gap = 36; float w = Mathf.Min(430, (1840 - (list.Count - 1) * gap) / list.Count), h = w * 1156 / 668, x = 960 - (list.Count * w + (list.Count - 1) * gap) / 2;
+        var list = Everybody(); const float gap = 36; float w = Mathf.Min(520, (1840 - (list.Count - 1) * gap) / list.Count), h = w * 7 / 5, x = 960 - (list.Count * w + (list.Count - 1) * gap) / 2;
         foreach (var job in list)
         {
             var k = Kit.Of(job); var card = At(all, x, 56 + (744 - h) / 2, w, h); Flat(At(card, 0, 10, w, h), new Color(.1f, .1f, .18f, .3f)).Round(24).Soft(34); Late("title", Draw(At(card, 0, 0, w, h), null, Behind(w / h, 668f / 1156, .5f, 0, 1), Color.white).Round(24), k, "portrait", () => OldFace(0, w / h)); x += w + gap;
@@ -77,7 +77,7 @@ public partial class Hud
         var fade = At(r, 0, 0, Mathf.Min(1400, wide * .62f), 1080); fade.anchorMin = Vector2.zero; fade.anchorMax = new Vector2(0, 1); fade.sizeDelta = new Vector2(fade.sizeDelta.x, 0); fade.pivot = new Vector2(0, .5f); fade.anchoredPosition = Vector2.zero; Flat(fade, colour).Far(A(colour, 0)).Ramp(.52f, 1).free = true;
 
         // The card of the hero who leads; a tap opens the hero's page.
-        const float ch = 1000, cw = ch * 668 / 1156; float cx = left + 232; var card = At(r, cx, 40, cw, ch); places["homehero"] = card; Flat(At(card, 0, 14, cw, ch), new Color(.08f, .04f, .08f, .42f)).Round(28).Soft(40);
+        const float ch = 1000, cw = ch * 5 / 7; float cx = left + 232; var card = At(r, cx, 40, cw, ch); places["homehero"] = card; Flat(At(card, 0, 14, cw, ch), new Color(.08f, .04f, .08f, .42f)).Round(28).Soft(40);
         Late("home", Draw(At(card, 0, 0, cw, ch), null, new Rect(0, 0, 1, 1), Color.white).Round(28), k, "portrait", () => OldFace(0, cw / ch)); Flat(At(card, 0, 0, cw, ch), A(Color.white, .85f)).Round(28).Line(4);
         OnTap(Flat(At(card, 0, 0, cw, ch), Clear), () => Turn(k.job));
         Flat(At(card, 0, ch - 210, cw, 210), A(Night, 0)).Foot(A(Night, .9f)).Round(28).free = true;
