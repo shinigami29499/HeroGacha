@@ -50,6 +50,7 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | done | Interface | `c24a715`: **failed** (playground panel drawn at 0.71 size), not joined | yes |
 | done | Fight | `89afdd5`: passed, ships as 1.7 | yes |
 | now | Interface | `b318524` (one line mend, `f33d85e` merged in): `touch "buttons and menus"` only | no |
+| next | Design | `24d7acb` (Lin shoulders: `Hero.fbx`, `red_parts.py`): pictures before and after: `refresh`, `bones front`, `bones front full`, one `demo` | no |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
 
