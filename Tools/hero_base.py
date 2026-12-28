@@ -712,6 +712,20 @@ def round_chin(DOWN=.0047, UP=.0026, WIDE=.049):
     me.normals_split_custom_set(out)
     print("SHAPE mouth %.4f chin %.4f, edges cut %d, new corners bent %d, faces %d" % (mouth, low, len(edges), bent, len(me.polygons)))
 
+def soft_profile(lips_=.0030, chin_=.0016, fold_=.0010):
+    """Seen from the side the face ran in one straight line from the nose back to the chin (owner: "when she facing enemy direction horizontal to her. then her head look weird"). Lips and chin get a small bow, the hollow under the lip a small dip; from the front nothing changes.
+    In the face and in every expression. Call after round_chin()."""
+    me, turn = face.data, face.matrix_world.inverted().to_3x3(); keys = me.shape_keys.key_blocks; at = [face.matrix_world @ k.co for k in keys[0].data]
+    skin = {i for p in me.polygons if "_Face_00_SKIN" in me.materials[p.material_index].name for i in p.vertices}; low = min(at[i].z for i in skin)
+    inside = {i for p in me.polygons if "FaceMouth" in me.materials[p.material_index].name for i in p.vertices}; rim = [at[i].z for i in skin if abs(at[i].x) < .016 and at[i].y < -.06 and any((at[i] - at[j]).length < .0006 for j in inside)]
+    mouth = sum(rim) / len(rim) if rim else low + .040; hill = lambda x, mid, wide: math.exp(-((x - mid) / wide) ** 2)
+    for i, p in enumerate(at):
+        d = (lips_ * hill(p.z, mouth, .0085) - fold_ * hill(p.z, mouth - .0125, .0045)) * hill(p.x, 0, .017) + chin_ * hill(p.z, low + .010, .009) * hill(p.x, 0, .020)
+        d = turn @ Vector((0, -d * step(-.03, -.06, p.y), 0))
+        for k in keys: k.data[i].co += d
+        me.vertices[i].co = keys[0].data[i].co
+    print("PROFILE mouth %.4f chin %.4f from %d corners" % (mouth, low, len(rim)))
+
 def save(iris):
     """Lists, eyes and the FBX. iris(grey): colours of the eyes from their light and dark."""
     lines = [l for l in open(os.path.join(folder, "materials.txt"), encoding="utf-8").read().split("\n") if "_Face" in l or "_Eye" in l]

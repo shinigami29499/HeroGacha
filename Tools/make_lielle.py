@@ -158,7 +158,7 @@ fight_build()
 exec(compile(open(os.path.join(here, "hero_view.py"), encoding="utf-8").read(), "hero_view.py", "exec"))
 SHADES["CLOTH"] = (.66, .71, .87); SHADES["HAIR"] = (.72, .80, .92)                        # white hair needs a cool shade, in the game too
 def seen(one, low): return skinned(one, frame_of(REST, low))
-both(); smaller_head(); round_chin()
+both(); smaller_head(); round_chin(); soft_profile()
 save(lambda g: np.clip(np.where(g < .5, np.array([.08, .26, .54]) * (.35 + .65 * g / .5), np.array([.08, .26, .54]) + (g - .5) / .5 * np.array([.55, .60, .42])), 0, 1))       # deep water blue
 
 def own_face():

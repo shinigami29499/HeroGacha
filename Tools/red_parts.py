@@ -221,7 +221,7 @@ for name, _, points, wide, colour in LOOSE:
     if wide: lock(points, wide, colour, weight=along(name, CHAINS[name]), shape=sharp)
 def carried(az):
     name = f"Hair_lock_front{min(range(len(FRINGE)), key=lambda i: abs(FRINGE[i] - az))}"; return along(name, CHAINS[name])
-for way, wide, lift, dark, side in STRANDS: sweep(way, wide, carried(way[-1][0]), lift, dark=dark, side=side)
+for way, wide, lift, dark, side in STRANDS: sweep(way, wide, carried(way[-1][0]), lift * (.55 if lift > 0 else 1), end=.0005, dark=dark, side=side)          # close to the forehead: standing off it, the fringe hid the eye from the side
 for s, k in ((1, "L"), (-1, "R")):                     # a second, thinner strand beside each long one
     name = f"Hair_lock_long{k}"; lock([skull(s * deg(68), deg(48), -.010), skull(s * deg(82), deg(20), .012), Vector((s * .133, .002, 1.555)), Vector((s * .127, -.008, 1.500)), Vector((s * .118, -.016, 1.452))], .011, "mid", weight=along(name, CHAINS[name]), shape=sharp)
 
