@@ -690,11 +690,11 @@ public partial class Fighter : MonoBehaviour
         if (Poisoned) { Wither(poisoner, venom * Mathf.Min(poisoned, Time.deltaTime), Texts.Kind.Poison); poisoned -= Time.deltaTime; if ((dripping -= Time.deltaTime) < 0) { dripping = .4f; Hits.Drip(this); } }
     }
 
-    /// <summary>Health that burn or poison takes. The last of it falls as a blow of the one who caused it; if that one is gone from the field, as a blow of nobody.</summary>
+    /// <summary>Health that burn or poison takes. The last of it falls as a blow of the one who caused it; if that one is gone from the field, as a blow of nobody. Nobody blocks, evades or answers it.</summary>
     void Wither(Fighter by, float loss, Texts.Kind kind)
     {
         loss = Bear(loss * (by ? by.Dealt : 1)); if (Health > loss) { Health -= loss; Texts.Number(this, loss, kind); return; }
-        Safe = false; var last = new Strike { damage = 99, push = 1, weight = 1, kind = kind }; var at = Drawn + Vector3.up * .6f; if (by) Hurt(by, last, at); else Take(this, last, at);
+        Safe = false; var last = new Strike { damage = 99, push = 1, weight = 1, kind = kind }; var at = Drawn + Vector3.up * .6f; Take(by ? by : this, last, at);
     }
 
     /// <summary>Runs the attack and the push. Returns false while the body is frozen, stunned or attacking.</summary>

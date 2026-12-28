@@ -13,5 +13,12 @@
   7. [ ] `crowd: ... at most 24.5 cm at once (Lin 3, stance)`
   8. [ ] `dome of the warrior ... size -0.001`
   9. Not ours as far as seen: the button and menu lines (`before the buttons`, `help`, `playground screen ... no button`) are the interface team's; `chains, fists and feet ...` is a line to look at (cut off in the log here)
-- **Result:** nothing yet
-- **Next step:** point 1
+- **Result (28 December, compiles, simulator clean, not run in Unity yet):**
+  - 1: game fault: the last tick of burn or poison went through `Parry`, so it could be blocked, evaded or answered; `Wither` now uses `Take`. The bars: most likely Celestia cleansed him; the check tries again.
+  - 2: check: an ultimate begins a running stun anew by rule.
+  - 3: not found; the check now says which foot, picture and state. It came again in the run of 07:28 (middle, 18 cm).
+  - 5: check: Celestia took the stun off (`Fighter.Cleaned`); once more then.
+  - 6: check: a stun holds the body .1 s first, limit .31 s.
+  - 7: not found; simulator at most 8 cm; the check now says when and how hard it was pushed.
+  - 8: check: sums as floats lose a thousandth, doubles now.
+- **Next step:** Unity run of this commit: `touch status,ground,daze,reactions,dome`

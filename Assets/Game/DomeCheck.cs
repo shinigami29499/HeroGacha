@@ -11,7 +11,7 @@ public static class DomeCheck
     static string Say(bool ok) => ok ? "ok" : "WRONG"; static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
 
     // How tall everybody with a dome is drawn, in the stance and inside the dome, on flat ground.
-    class Tall { public float hips, head, size, top, out_; public int n; public void Add(float a, float b, float c, float aside) { hips += a; head += b; size += c; top = Mathf.Max(top, b); out_ = Mathf.Max(out_, aside); n++; } }
+    class Tall { public double hips, head, size; public float top, out_; public int n; public void Add(float a, float b, float c, float aside) { hips += a; head += b; size += c; top = Mathf.Max(top, b); out_ = Mathf.Max(out_, aside); n++; } }
     static readonly Dictionary<Job, (Tall stance, Tall dome)> tall = new(); static readonly WaitForEndOfFrame End = new();
     /// <summary>Runs beside all other checks.</summary>
     public static IEnumerator Watch()
@@ -32,7 +32,7 @@ public static class DomeCheck
         foreach (var (job, (a, b)) in tall)
         {
             if (b.n == 0) continue; if (a.n < 20 || b.n < 20) { log.WriteLine($"dome of the {job.ToString().ToLower()}, height: {a.n} pictures in the stance, {b.n} in the dome, too few to judge"); continue; }
-            float hips = (b.hips / b.n - a.hips / a.n) * 100, head = (b.head / b.n - a.head / a.n) * 100, size = b.size / b.n - a.size / a.n;
+            float hips = (float)(b.hips / b.n - a.hips / a.n) * 100, head = (float)(b.head / b.n - a.head / a.n) * 100, size = (float)(b.size / b.n - a.size / a.n);          // the sums are doubles: thousands of pictures added up as floats are off by a thousandth
             if (job == Job.Warrior) { log.WriteLine($"dome of the warrior, the crouch against the stance: hips {hips:0.0} cm {Say(hips < -12)}, head {head:0.0} cm {Say(head < -18)}, head bone at most {b.top:0.00} m up and {b.out_:0.00} m from the middle of her ball (radius {Ball * Lin:0.00}) {Say(b.out_ < Ball * Lin - Skull)}, size {size:0.000} {Say(Mathf.Abs(size) < .0005f)}"); continue; }
             log.WriteLine($"dome of the {job.ToString().ToLower()}, against the stance on flat ground: hips {hips:0.0} cm {Say(Mathf.Abs(hips) < 2)}, head {head:0.0} cm {Say(Mathf.Abs(head) < 2)}, size {size:0.000} {Say(Mathf.Abs(size) < .0005f)}");
         }
