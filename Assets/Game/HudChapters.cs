@@ -1,0 +1,89 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>Story mode (owner, 28 December 2026: "the chapters are read, with today's fights between them"): all chapters on one page, a column for each part, and the page on which one chapter is read, with the way on into the fight.
+/// The words are the story lead's and stand in Resources/chapters.txt. Nothing is locked: which chapter opens when is not decided.</summary>
+public partial class Hud
+{
+    class Chapter { public string part, title, hero, line; public readonly List<string> text = new(); }
+    List<Chapter> chapters; RectTransform chapterList, chapterPage; int chosen; float chapterOver;          // chapterOver: how far the text of the open chapter runs past its panel
+
+    List<Chapter> Chapters
+    {
+        get
+        {
+            if (chapters != null) return chapters; chapters = new(); string part = ""; Chapter c = null;
+            foreach (var raw in (Resources.Load<TextAsset>("chapters") is { } file ? file.text : "").Split('\n'))
+            {
+                var line = raw.Trim(); if (line == "" || line.StartsWith("//")) continue;
+                if (line.StartsWith("## ")) chapters.Add(c = new Chapter { part = part, title = line[3..] });
+                else if (line.StartsWith("# ")) part = line[2..];
+                else if (c == null) continue;
+                else if (line.StartsWith("= ")) c.hero = line[2..];
+                else if (line.StartsWith("> ")) c.line = line[2..];
+                else c.text.Add(line);
+            }
+            return chapters;
+        }
+    }
+
+    void TopBack(RectTransform all, string place, string title, System.Action act) { var r = Header(all, place, title, act); var way = r.GetComponentInChildren<Tap>(); Reach(way, 26, 28, 170, 144); places[place + "area"] = (RectTransform)way.transform; }
+
+    void ChapterList()
+    {
+        if (chapterList) return; var all = Hall("Chapters", out chapterList); TopBack(all, "chaptersback", "Story", () => Open(hub));
+        const float wide = 596, gap = 26, high = 270, top = 212; var parts = new List<string>(); var full = new List<int>();
+        for (int i = 0; i < Chapters.Count; i++)
+        {
+            var c = Chapters[i]; int column = parts.IndexOf(c.part);
+            if (column < 0) { column = parts.Count; parts.Add(c.part); full.Add(0); Word(At(all, 40 + column * (wide + gap), 130, wide, 60), c.part, 40, Ink, TextAnchor.MiddleLeft, true, false); Flat(At(all, 40 + column * (wide + gap), 194, wide, 4), Hair); }
+            Card(all, i, c, 40 + column * (wide + gap), top + full[column]++ * (high + 20), wide, high);
+        }
+
+        void Card(RectTransform on, int i, Chapter c, float x, float y, float w, float h)
+        {
+            var r = At(on, x, y, w, h); places["chapter" + i] = r; Flat(At(r, 0, 8, w, h), new Color(.1f, .1f, .18f, .26f)).Cut(24).Soft(26); var plate = Flat(At(r, 0, 0, w, h), Color.white).Cut(24); OnTap(plate, () => Read(i));
+            float inner = w - 56; var job = Everybody().FindIndex(j => Kit.Of(j).hero == c.hero);
+            if (job >= 0)
+            {
+                // The card of the hero whose chapter it is, cut to a strip at the right.
+                const float strip = 190; inner -= strip - 16; var k = Kit.Of(Everybody()[job]); var s = Draw(At(r, w - strip - 8, 8, strip, h - 16), null, Behind(strip / (h - 16), 668f / 1156, .5f, 0, 1), Color.white).Cut(18);
+                larges.Add(new Large { page = "chapters", on = s, file = File(k, "portrait"), part = s.part, old = () => OldFace(0, strip / (h - 16)) });
+            }
+            Number(At(r, 28, 26, 80, 34), (i + 1).ToString(), Fire);
+            var title = Word(At(r, 28, 70, inner, 50), c.title, 40, Ink, TextAnchor.UpperLeft, true, false); while (title.preferredWidth > inner && title.fontSize > 30) title.fontSize -= 2;
+            var said = Word(At(r, 28, 132, inner, h - 150), c.line, 30, Lead, TextAnchor.UpperLeft, false, false, true); while (said.preferredHeight > h - 150 && said.fontSize > 24) said.fontSize -= 2;
+        }
+    }
+
+    void Read(int i) { chosen = i; Open("chapter"); }
+
+    void ChapterPage()
+    {
+        Forget("chapter", ref chapterPage); if (chosen < 0 || chosen >= Chapters.Count) return; var c = Chapters[chosen];
+        var all = Hall("Chapter", out chapterPage); TopBack(all, "chapterback", c.title, () => Open("chapters"));
+        const float wide = 1840, high = 752, column = 1420, left = (wide - column) / 2, top = 44, room = high - 2 * top;
+        var r = At(all, 40, 130, wide, high); Flat(At(r, 0, 6, wide, high), new Color(.1f, .1f, .18f, .3f)).Round(16).Soft(32); Flat(At(r, 0, 0, wide, high), Color.white).Round(16);
+        var told = new List<Text>();
+        Text Line(string words, Color color, bool thick) { var t = Word(At(r, left, 0, column, 40), words, 38, color, TextAnchor.UpperLeft, thick, false, true); t.lineSpacing = 1.1f; told.Add(t); return t; }
+        Line(c.line, new Color(.76f, .34f, .10f), true); foreach (var p in c.text) Line(p, Ink, false);
+        // The largest letters with which the whole chapter fits.
+        var tall = new float[told.Count]; float sum = 0;
+        for (int size = 38; ; size -= 2)
+        {
+            sum = 0; for (int i = 0; i < told.Count; i++) { told[i].fontSize = size; tall[i] = told[i].preferredHeight; sum += tall[i] + (i < told.Count - 1 ? size * .8f : 0); }
+            if (sum <= room || size <= 28) break;
+        }
+        float y = top + Mathf.Max(0, (room - sum) / 2);
+        for (int i = 0; i < told.Count; i++) { var at = told[i].rectTransform; at.anchoredPosition = new Vector2(left, -y); at.sizeDelta = new Vector2(column, tall[i]); y += tall[i] + told[i].fontSize * .8f; }
+        chapterOver = sum - room;
+
+        // On into the fight.
+        const float bw = 460, bh = 150; var go = At(all, 1920 - 40 - bw, 908, bw, bh); places["chapterfight"] = go; Flat(At(go, 0, 8, bw, bh), new Color(.45f, .16f, .02f, .34f)).Cut(30).Soft(26);
+        var face = Flat(At(go, 0, 0, bw, bh), new Color(1, .55f, .18f)).Cut(30).Foot(new Color(.91f, .37f, .07f)); OnTap(face, () => Open("")); Word(At(go, 0, 0, bw, bh), "Fight", 66, Color.white, TextAnchor.MiddleCenter, true, false);
+    }
+
+    /// <summary>Only for checks: how many chapters there are, and how far the text of the open one runs past its panel.</summary>
+    public static (int all, float over) ChapterState => (one.Chapters.Count, one.chapterOver);
+}

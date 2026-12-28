@@ -1,0 +1,39 @@
+// The chapters of Story mode. Titles, parts and the one line: Teams/story.md, "Story mode: what the screen shows" (story lead). The texts: Design/story/WORLD.md, "The world" (chapters 1 to 5) and "Heroes, the long version" (6 to 8).
+// Every word is the story lead's and goes in as it stands. "#" a part, "##" a chapter, "=" its hero, ">" its one line, then its paragraphs.
+# The Legend
+## When the World Was New
+> The gods made the world, and they did not spare their colours.
+In the beginning, the gods made the world, and they did not spare their colours. While they held it, the skies blazed blue by day and burned gold at evening, the seas flashed green and silver, and every hill was drunk with blossom. Rivers ran bright, the very air seemed to sing, and the nights were so crowded with stars that the dark could scarcely find a place to rest. It was a world brimming over with life, beautiful past all telling, and there was peace from one edge of it to the other.
+## The Fall of the Gods
+> A man whose heart the darkness had taken lifted his hand against the gods.
+But whatever is beautiful is sure to be seen, and not every eye that sees it is kind. There was a man whose heart the darkness had taken. He lifted his hand against the very gods who had made all things, and one by one they fell, until not one was left to fall. Then he was gone, and the magic of the world went with him, as warmth goes with the setting sun.
+## The Long Quiet
+> The world lay gentle and still while thousands of years drifted by.
+So the world grew quiet, and the quiet was peaceful. It was a beautiful, gentle stillness, soft as a field beneath new snow, and it lasted while thousands of years drifted by.
+# The Awakening
+## The First Awakening
+> A hundred years ago someone awakened with magic, and a whisper grew into prophecy.
+Then, a hundred years ago, someone awakened with magic in their hands, the first in all those long ages. It was the first green shoot after an endless winter: the world was coming back to life. People began to whisper, and the whisper grew into a prophecy. The god will return, it says, and set the world in balance once more.
+## A World in Chaos
+> Another awakened, and another, until the sleeping world woke into chaos.
+But spring did not stop at a single shoot. Another awakened, and another, and soon more than anyone could count. And the world that had slept so peacefully awakened into chaos.
+# Heroes
+## The Warm Sun
+= Lin
+> War took Lin's family and her own fire took her home, yet her heart is still gentle.
+Lin was still small when war swept through her life and left her without a family. A martial artist took her in and raised her, and for a while the world was kind to her again.
+Then the power awakened. It came as fire, and it came from her. Before it was done, the one who had raised her was dead, and the house that had sheltered her was ash. The whole village saw what her fire had left behind, and turned its back.
+So she stands alone. She is a warrior now, grave and guarded, forever trying to be tougher than she feels. But the fire never reached the best part of her. Her heart is as gentle as a warm sun, and she who has lost so much still stoops to love what is small.
+## Still Water
+= Lielle
+> Lielle smiles so sweetly, and she has sworn never to trust again.
+She grew up within the walls of a palace, and there she was made into an assassin. She learned her lessons far too well. No one lies as she lies, and no one betrays so gently.
+To those who meet her she is all sweetness and innocence, with a smile that never fades. Behind it waits a quick and cunning mind. Many deaths that shook the powerful were her work. None of them bears her name, and she has never been caught.
+Then her own partner betrayed her, and she barely came away with her life. In that hour she swore that she would never trust again. Something dark took root in her then, deep down where no light goes, and it is growing still.
+Water is her element, and a single rapier is her blade: slender, silent and very sharp.
+## The Golden Child
+= Celestia
+> Celestia walks in hope, and her faith in the goddess of creation has no end.
+Some lives seem to begin in sunlight. Celestia was a golden child, and wherever she went, luck and happiness went with her, as though they could not bear to be anywhere else.
+She was never one to walk past a person in need. She helped, and helped again, and in time those open hands carried her all the way to the highest honour of her faith: high priestess of the kingdom.
+Yet the world has not made her hard. She is soft still, innocent still, and brimming with hope, and her faith in the goddess of creation has no end to it. She carries a staff, and when she casts her spell, a flower of white light opens, as pale and pure as the first blossom of the year.
