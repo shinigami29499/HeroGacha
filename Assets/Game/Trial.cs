@@ -23,7 +23,7 @@ public static class Trial
     static readonly Rule Endless = new() { crushFrom = 3 }, Quiet = new();
     static readonly Rule[] Chapters =
     {
-        new() { start = 0, life = Shorter, plain = true, ready = true },
+        new() { start = 0, life = 1.4f, crowd = 1.6f, plain = true, ready = true },
         new() { start = 2, life = Shorter, crushFrom = 1, gentle = true },
         new() { start = 4, life = Shorter, crushFrom = 1, ambush = true },
         new() { start = 6, life = Shorter, crushFrom = 1, eldest = true },
