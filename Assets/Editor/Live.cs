@@ -102,6 +102,7 @@ public static class Live
                 case "refresh": AssetDatabase.Refresh(); break;
                 case "build": Setup.Build(); break;
                 case "healer": Setup.Healer(); Celeste.OwnBody = true; break;                 // only the body of Celestia, and she wears it until the code is built again
+                case "unquiet": Setup.Unquiet(); break;               // the bodies of the new enemies
                 case "common": Setup.Common(); break;                 // only the plain body of the playground
                 case "dress": Celeste.OwnBody = false; AssetDatabase.DeleteAsset("Assets/Generated/Resources/Celestia.prefab"); break;                 // Lin's body in her colours again, as in the game that goes out
                 case "apk": Release.Here(); break;                     // blocks the window for minutes; the usual way is Tools/release.py

@@ -8,7 +8,7 @@ public partial class Foe
     public const float CrushPart = .60f, CrushGiant = .85f;                      // share of full health: of a warrior, of a giant
     public const float CrushMore = .50f, CrushOpen = 6, CrushMana = .60f;        // interrupted: more damage taken, for so many seconds; mana for the hero who did it
     const float CrushFirst = 4, EldestWide = 4, EldestEvery = 5, Hale = .55f, Patience = 2;          // seconds into a round; the Eldest's own; so much of its health whoever begins still has; seconds after which one hero inside is enough
-    const float Swallow = .10f, SwallowMight = .15f, SwallowSize = .05f; const int SwallowMost = 6;          // the Lantern Eater, for every light: health, damage, size
+    const float Swallow = .10f, SwallowMight = .15f, SwallowSize = .05f; public const int SwallowMost = 6;          // the Lantern Eater, for every light: health, damage, size
     static readonly Strike Crush = new() { name = "hit3", pose = "crush", windup = CrushWind, hold = .40f, recover = .70f, freeze = .12f, stay = true, weight = 3, art = Art.Crush };
 
     float crushed_, cracked, bigger = 1; int ring_; bool crushing; static float next; static int for_;          // next: when the next one may begin; for_: the round that is counted for; crushed_: seconds since this one began; cracked: seconds it still takes more damage; bigger: times its damage
@@ -71,7 +71,7 @@ public partial class Foe
     /// <summary>An ultimate has hit this one.</summary>
     protected override void Shaken(Fighter by)
     {
-        if (!crushing || landed_ || !Alive) return; Lower(true); Interrupts++; Cancel(); cracked = CrushOpen; Fx.Broken(Flat(transform.position), RingWide); Sound.Play(Tones.Kind.Broken); Sound.Shiver(40, 130); Texts.Say(this, Texts.Interrupted, Texts.Event, 3); Fresh(); Stagger(Vector3.zero, Defence.Held);
+        if (!crushing || landed_ || !Alive) return; Lower(true); Interrupts++; Cancel(); cracked = CrushOpen; Fx.Broken(this, RingWide); Sound.Play(Tones.Kind.Broken); Sound.Shiver(40, 130); Texts.Say(this, Texts.Interrupted, Texts.Event, 3); Fresh(); Stagger(Vector3.zero, Defence.Held);
         if (by is Hero h) { h.Gain(CrushMana); Stopped?.Invoke(h, this); }
     }
 
@@ -80,7 +80,7 @@ public partial class Foe
     {
         landed_ = true; Crushed++; var at = Flat(transform.position); Areas.Hit(ring_); Fx.Heavy(at, RingWide); Sound.Play(Tones.Kind.Slam); Sound.Shiver(80, 200); bool took = false; float share = Giant ? CrushGiant : CrushPart;
         foreach (var h in Hero.Team.ToArray()) if (h.Alive && Flat(h.transform.position - at).magnitude < RingWide && h.Crushed_(this, share)) { took = true; CrushedHeroes++; }
-        if (Trial.Now.eater) { Trial.Swallowed++; if (Giant) Feed(1); }
+        if (Trial.Now.eater) { Trial.Swallowed++; if (Giant) { if (Trial.Swallowed <= SwallowMost) Lanterns.Swallow(Lanterns.Flame(SwallowMost - Trial.Swallowed), transform); Feed(1); } }
     }
     /// <summary>The Lantern Eater grows with so many lights. Only the first SwallowMost count.</summary>
     public void Feed(int lights)

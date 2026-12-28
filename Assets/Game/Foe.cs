@@ -137,7 +137,7 @@ public partial class Foe : Ranked
     void Pass_()
     {
         prey = null; locked = outer = false; if (Stunned) { Tick(Vector3.zero); return; }
-        var to = Flat(Trial.Light - transform.position); if (to.magnitude < .8f) { Trial.Through++; Fx.Burst(Drawn + Vector3.up * .6f, .7f); Destroy(gameObject); return; }
+        var to = Flat(Trial.Light - transform.position); if (to.magnitude < .8f) { Trial.Through++; Destroy(gameObject); return; }          // the lantern that goes out is the sign
         var walk = Past(to, null) * PassPace; if (Firm) walk = Vector3.zero; else Head(walk); if (Tick(walk)) Play("run", .15f);
     }
 

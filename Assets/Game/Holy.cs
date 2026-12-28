@@ -75,6 +75,8 @@ public class Holy : MonoBehaviour
     /// <summary>The barrier goes before its time, for example at the end of a round.</summary>
     public static void Close(Fighter who) { if (one) foreach (var a in one.acts) if (a.kind == Kind.Sanctuary && a.who == who) a.life = Mathf.Min(a.life, a.t + HolyArt.Falling); }
 
+    /// <summary>Only for checks: so much of every barrier is left, 0..1; below 0 usual.</summary>
+    public static float Left = -1;
     /// <summary>A barrier of light around a body, for so many seconds. vow: the one of Unbroken Vow, always whole; else the one of Return to Light, which loses a part of its halo with every sixth that is used up and goes when it is gone.</summary>
     public static void Barrier(Fighter who, float seconds, bool vow)
     {
@@ -184,7 +186,7 @@ public class Holy : MonoBehaviour
             case Kind.Cleanse: HolyArt.Cleanse(a.at, a.own, a.t); break;
             case Kind.Glint: if (a.mark) a.at = a.mark.position; HolyArt.Glint(a.at, a.own, a.t); break;
             case Kind.Barrier:
-                float share = a.line == 1 ? 1 : a.who is Hero h ? h.LightShare : 0; if (share <= 0) a.life = Mathf.Min(a.life, a.t + HolyArt.BarrierFall); else { if (share < a.struck - .001f) a.blessing = 1; a.struck = Mathf.MoveTowards(a.struck, share, dt * 1.5f); }
+                float share = Left >= 0 ? Left : a.line == 1 ? 1 : a.who is Hero h ? h.LightShare : 0; if (share <= 0) a.life = Mathf.Min(a.life, a.t + HolyArt.BarrierFall); else { if (share < a.struck - .001f) a.blessing = 1; a.struck = Mathf.MoveTowards(a.struck, share, dt * 1.5f); }
                 var crown = a.mark ? a.mark.position + up * .09f : a.at + up * 1.05f; while (a.shed > 0 && a.struck * HolyArt.Sixths <= a.shed - 1 + .001f && share < 1) { a.shed--; HolyArt.Scatter(HolyArt.Sixth(crown, a.shed), up * .3f, 0, 0, 4, .7f, .05f, .6f); }          // a part is gone: it leaves as motes
                 HolyArt.Barrier(crown, a.own, a.t, a.life - a.t, a.struck, a.blessing); a.blessing *= Mathf.Exp(-7 * dt); break;
         }
