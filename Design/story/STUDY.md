@@ -2,6 +2,8 @@
 
 Owner, 28 December 2026: "World build u study for now, lett me though on it first". **Nothing here goes into the game.** Threads we could use, each from an old story, told in our words. Nothing is decided.
 
+**The owner has since written the story ([WORLD.md](WORLD.md)). That is the canon.** Where a thread below differs (a hurt or silent goddess, the lake knights), the thread gives way. Kept as a store of ideas.
+
 ## The shape so far
 
 Three ages: **the old dark** (before her), **the Goddess's light** (the dark sleeps), **the silence** (now).

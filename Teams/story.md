@@ -10,6 +10,7 @@ Area: world, story, names and lore. Owner, 28 December 2026: "Ah i think we need
 - Lin: always a serious lone warrior who loves small things. Celestia: naive, soft, hopeful; staff and a flower spell of white light.
 - New hero, **Lielle** (owner, 28 December 2026: "Lielle is good"): water, assassin, one rapier. "Personality, cunning, always smile but have dark personality, betrayal." Name: "Close to lily but with some wording." "Also have ui added some interesting background lore for them".
 - Heroes are adults, never sexualised.
+- **The canon:** the owner's story of 28 December 2026, in their words in `D:\AnimeArt\HeroGacha\work\briefs\story-owner-story.md` (gods create the world, a corrupted human takes them down, magic vanishes, returns millennia later, chaos; backgrounds of Lin, Celestia, Lielle). Older world text gives way where it differs.
 
 ## Now (28 December 2026)
 
@@ -17,7 +18,7 @@ Area: world, story, names and lore. Owner, 28 December 2026: "Ah i think we need
 | --- | --- | --- |
 | 1. Names for the new hero | **done: Lielle** | none |
 | 3. Names for Lin and Celestia (owner: "Recommend other name for other 2") | **done:** both keep their names (owner: "Keep current name") | none |
-| 2. `Design/story/WORLD.md`: world and three lores | proposed; owner is thinking ("World build u study for now"), nothing into the game | go on studying: `Design/story/STUDY.md` |
+| 2. `Design/story/WORLD.md`: world and three lores | rewritten from the owner's story, our additions in italics; lengths counted; sent to show | owner's yes, strikes, and the two readings |
 
 Reading notes: `Design/story/SOURCES.md`.
 

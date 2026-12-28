@@ -1,90 +1,109 @@
-# World and heroes
+# The story of the world
 
-**Proposal, 28 December 2026. The world and the lores are neither approved nor refused: the owner is thinking ("World build u study for now"). None of it goes into the game.** The only decision: the water assassin is **Lielle** ("Lielle is good"). The owner's own words are only: a fantasy world with angels, a goddess, monsters and knights; Lin a serious lone warrior who loves small things; Celestia naive, soft and hopeful, with a staff and a flower spell of white light; the new hero's water, one rapier, "Personality, cunning, always smile but have dark personality, betrayal". All else is ours. Story only: no skills or game rules follow from it.
+Written 28 December 2026 from the owner's own story. **Plain text is the owner's story in our words. *Italic is our addition*: strike whatever you do not want.** Section titles are ours. Not yet approved, so none of it is in the game. Story only: no skills or game rules follow from it.
 
-Names: [NAMES.md](NAMES.md). Deeper notes for us: [STUDY.md](STUDY.md).
+Two points are still open, and we took these readings:
 
-## The world, short (for the game)
+1. **Reading 1:** the martial artist who raised Lin is the one killed, at the moment her power wakes. By whose hand is left open.
+2. **Reading 2:** the world is quiet for millennia; then the first human wakes magic; the game begins when more and more people have power and the world is in chaos. *The owner also wrote "100 years": we read it as the first awakening, a hundred years before the game.*
 
-> **The Silent Sky**
-> The Goddess once kept the dark asleep with her light. Then she stopped answering. Her angels wait for a word that does not come. Monsters wake. Knights hold the walls, and not all of them keep their vows.
+## After the Gods
+
+### The Making
+
+In the beginning the gods made the world. *They raised the mountains, filled the seas and lit the sky.* It was peaceful, and it was beautiful.
+
+### The Fall
+
+But beauty draws evil. A human, corrupted by darkness, rose against the gods of creation. *Nobody believed a mortal could wound a god. He did.* One after another he brought them down, until none was left.
+
+Then he vanished, and the magic of the world vanished with him. *No grave was ever found.*
+
+### The Long Quiet
+
+The world went quiet. Millennia passed. *Temples stood with nobody inside to answer. Angels, with no voice left to obey, stood still for so long that people took them for statues.* Magic became a tale told to children.
+
+### The First Spark
+
+*A hundred years ago,* after all that silence, one human woke to magic, the first in millennia. It was a sign that the world was coming back to life. A rumour grew into a prophecy: the god will return and set the world in balance again.
+
+### The Chaos
+
+Then more woke, and more. *Power came to the kind and to the cruel, and it did not ask which was which.* The world fell into chaos. *Kings hire the gifted or hunt them. Monsters stir in places that were quiet since the Fall. Knights still hold the walls, but not all of them know for whom.*
+
+*And there is one question nobody asks aloud. He left with the magic. The magic is back.*
 
 ## Heroes, for the game screen
 
-Shape agreed with the interface lead (28 December 2026): one quote of at most 60 characters, then three parts, each a heading of 1 or 2 words and at most 160 characters. The same headings for every hero.
+One quote of at most 60 characters, then three parts, each a heading of 1 or 2 words and at most 160 characters. *All three quotes are ours.*
 
 ### Lin
 
-> "Stand behind me. Mind the snail."
+> *"Stand behind me. Mind the snail."*
 
 **Past**
-She came over the mountains alone. Her old teacher said fire is a dragon: feed it anger and one day it eats the hand that holds it.
+War took her family. A martial artist raised her from young. The day her power woke, that teacher was killed. *She does not speak of it.*
 
 **Path**
-No banner, no pay, no friends. She walks toward whatever others run from, and she is gone before anyone can thank her.
+She walks alone and tries hard to be tough. *She steps between strangers and harm, then leaves before anyone can thank her.*
 
 **Secret**
-In her pouch: a blue pebble, a chipped button, a paper bird folded by a child. She checks on them every night. Do not laugh.
+Her heart is good and gentle, like a warm sun. She loves small things: *a sparrow, a snail, a child's paper bird.*
 
 ### Celestia
 
-> "There is good in you. I'm sure of it. Hold still?"
+> *"There is good in you. I'm sure of it. Hold still?"*
 
 **Past**
-She grew up in a quiet temple and learned to heal before she learned to doubt. Nobody had the heart to tell her the Goddess was silent.
+A golden child. Luck and happiness came with her wherever she went. *Nobody who sat beside her stayed sad for long.*
 
 **Path**
-She set out to meet the people she had prayed for. She trusts every stranger, forgives every thief, and is surprised every time.
+Never able to stop helping, she grew up to be high priestess of the kingdom. *She still trusts every stranger.*
 
 **Secret**
-The flower in her hand is the last spark of the Goddess. She thinks it is only a healing spell. The angels know, and they are watching.
-
-### Lielle (the water assassin)
-
-> "Of course you can trust me. Close your eyes."
-
-**Past**
-She believed in the knights of the lake. One winter they gave her to the deep water to buy themselves a safe night. The water gave her back.
-
-**Path**
-She joins with a warm smile, learns what each friend fears, and leaves before dawn with the one thing they could not lose.
-
-**Secret**
-She keeps the names of the knights who sold her. Some are crossed out in very neat lines. There is space left at the bottom.
-
-## Longer version, for us
-
-### The world
-
-- **The Goddess** lived close to the world, and where her light fell the old dark slept. Nobody knows why she stopped answering: tired, hurt, hiding, or turned away. We keep the reason open on purpose, so later chapters can choose it.
-- **Angels** are her messengers. Without her word they watch and do not act. A halo with a ray missing is a sign that something of hers broke.
-- **Monsters** come from where her light no longer reaches. Each year that is a little more ground.
-- **Knights** swore to hold the walls until she returns. Some still do. Some sell what they guard to stay alive one more night. Trust is the thing this world is short of.
-- **The hope:** she can still be called back. A light that went away can be drawn out again.
-
-Ideas taken from: the last immortal leaving a wicked earth (Astraea), the sun goddess shut in a cave and coaxed out again (Amaterasu). Details in [SOURCES.md](SOURCES.md).
-
-### Lin
-
-Adult. A wandering fighter from far away, beyond the mountains, so the temple, the knights and their vows mean nothing to her. She fights with her hands because a weapon can be taken. Her fire is a dragon that she raises with patience; she is serious because a careless moment burns. She loves small things because they ask nothing of her and she can keep them safe, which she could not always do for larger ones. What she lost is not told yet.
-
-Idea taken from: the carp that climbs the waterfall and becomes a dragon, effort that changes the one who makes it.
-
-### Celestia
-
-Adult. Belongs to the middle of this world: the light of the Goddess. Naive because she was protected, not because she is slow. Her hope is real and it is tested by every traitor she meets. She does not know what the flower is. If she learns that the Goddess is silent, the question is whether she still believes; she does.
-
-With Lin: Celestia talks, Lin does not. Lin stands in front of her without being asked, and counts her among the small things. She would never say so.
+Her faith in the goddess of creation has no end. *The flower of light in her hand may be all that is left of that goddess.*
 
 ### Lielle
 
-Adult. The smile is older than the betrayal; after it, the smile became a tool. She is not sorry. She is patient, polite and keeps every promise that costs her nothing. Water, because it takes the shape of any cup and still goes where it wants. The white lily is what she wore the winter they gave her away.
+> *"Of course you can trust me. Close your eyes."*
 
-With Celestia: the easiest mark she has ever met, and she has not robbed her yet. It annoys her. With Lin: Lin does not trust the smile and keeps the pouch closed.
+**Past**
+Raised in a palace to be an assassin. All who meet her see someone kind and naive. *Her smile is the first thing she learned.*
 
-Ideas taken from: the drowned and wronged girl who returns as a water spirit (rusalka), the water bride whose husband breaks faith (Undine).
+**Path**
+Lies and betrayal are what she does best. Many quiet political deaths are her work, and she has never been caught.
 
-## Open points
+**Secret**
+Her partner betrayed her, and she barely survived. She swore never to trust again. Something dark is still growing deep inside her.
 
-- Does Lielle betray the player's team one day? Proposed: not told. "She is on your side today" is the feeling to keep.
-- Is the Goddess's silence the right big mystery?
+## Heroes, the long version
+
+### Lin
+
+War took Lin's family when she was a small girl. A martial artist took her in and raised her. *Her teacher taught her to stand, to breathe, and to hold her temper.*
+
+Then her power woke, *in fire,* and at that moment her teacher was killed (reading 1). By whose hand is not told.
+
+*Since then* she walks alone. She is serious, and she always tries to be tough. Under that she has a good heart, gentle like a warm sun. She loves small things. *They ask nothing of her, and this time she can keep them safe.*
+
+### Celestia
+
+Celestia was a golden child. From her earliest years she brought luck and happiness. She was always helping someone, and she grew up to be high priestess of the kingdom. Her faith in the goddess of creation never ends. *She knows the old story of the Fall. She believes anyway, and she is sure the god of the prophecy will be hers.*
+
+She is naive, soft and full of hope. She carries a staff, and her spell is a flower of white light. *The flower may be the last spark of the goddess. She does not know it.*
+
+### Lielle
+
+Lielle was raised in a palace to be an assassin. Lying and betrayal are what she does best. People know her as kind and naive. Behind that face lies a long row of political deaths that no one has named her for. She was never caught.
+
+Then her partner betrayed her. *It was the only person she had ever let stand behind her.* She barely survived. *Cold water closed over her and gave her back, and it has answered her ever since.* She swore never to trust again, and a deep darkness has grown inside her.
+
+*She still smiles. It is the same smile. Now there is nothing behind it but patience.*
+
+## *Where their paths could cross*
+
+*All of this section is ours and can go without harming the rest.*
+
+- *The palace that trained Lielle and the temple Celestia leads stand in the same kingdom. Celestia has met her at court and thinks she is lovely.*
+- *Lielle has never met anyone so easy to fool, and has not done it yet. It annoys her.*
+- *Lin does not trust a smile that never changes. Celestia she cannot leave alone: she counts her among the small things, and would never say so.*
