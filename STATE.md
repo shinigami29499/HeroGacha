@@ -52,6 +52,8 @@ The owner is away, wants the whole game far better (speed, gameplay, mechanics, 
 
 **No 1 2 3 on the heroes in a fight** (owner, 29 December, with a picture of the health bar over a head: "no ned 1 2 3 on hero fight model as well"). The number beside the bar goes, and the same number on the cards at the bottom if it is still there. Interface lead, for 1.25.
 
+**Gradients in the interface** (owner, 29 December: "gradient color would make ui better?"). Settled by the coordinator: yes, but quiet and only where they do something. Main button, health and mana bars, page backgrounds in the hero's colour, the dark fade under text on a picture. Two shades of one colour, light above. Not on text, icons, small buttons or list rows. Interface lead, in the new look after 1.25; before and after pictures for the owner.
+
 ## Next step
 
 The owner, 28 December: "tell them to do their job. instead of asking me. u r the coordinator". Rules 3.0: open jobs go to their leads at once and open picks are taken ([WORKING.md](WORKING.md), "Main session").
