@@ -2,12 +2,12 @@ using System.Collections;
 using System.IO;
 using UnityEngine;
 
-/// <summary>Only for looking (Autopilot, command "film"): Lin in the demo playground, seen by the camera of the game, 30 pictures a second cut out around her. Standing, running in eight directions out of the stance, and the moves below, first facing right, then facing left. Every scene has a folder of its own, so ffmpeg can make a film of each.</summary>
+/// <summary>Only for looking (Autopilot, command "film"): Lin in the demo playground, seen by the camera of the game, 30 pictures a second cut out around her. Standing, running in eight directions out of the stance, and the moves below, first facing right, then facing left. Every scene has a folder of its own, so ffmpeg can make a film of each. "film Attack 1,Dome breaks": only these, by the names of the playground buttons.</summary>
 public static class FilmCheck
 {
-    static readonly string[] Moves = { "Attack 1", "Attack 2", "Flying knee", "Evade and counter", "Block and counter", "Heavy hit", "Throw" };
+    static readonly string[] Moves = { "Attack 1", "Attack 2", "Flying knee", "Evade and counter", "Block and counter", "Heavy hit", "Throw", "Dome breaks" };
 
-    public static IEnumerator Run(string folder)
+    public static IEnumerator Run(string folder, string[] only)
     {
         if (Directory.Exists(folder)) Directory.Delete(folder, true); Directory.CreateDirectory(folder);
         var end = new WaitForEndOfFrame(); Texture2D cut = null; string scene = ""; int shot = 0, tick = 0; float speed = Fx.Speed; int sky = Weather.Kind; var log = new StringWriter();
@@ -15,16 +15,16 @@ public static class FilmCheck
         for (int side = 0; side < 2; side++)
         {
             string way = side == 0 ? "right" : "left"; var place = new Vector3(side == 0 ? -2.4f : 5.6f, 0, .3f);          // the dummy stands at 1.6
-            yield return Back(); Begin("stand"); for (int i = 0; i < 90; i++) yield return Picture();
-            for (int d = 0; side == 0 && d < 8; d++)
+            if (only.Length == 0) { yield return Back(); Begin("stand"); for (int i = 0; i < 90; i++) yield return Picture(); }
+            for (int d = 0; only.Length == 0 && side == 0 && d < 8; d++)
             {
                 yield return Back(); Begin("run " + d * 45); for (int i = 0; i < 12; i++) yield return Picture();
                 TouchPad.Demo = new Vector2(Mathf.Cos(d * Mathf.PI / 4), Mathf.Sin(d * Mathf.PI / 4)); for (int i = 0; i < 48; i++) yield return Picture();
                 TouchPad.Demo = Vector2.zero; for (int i = 0; i < 24; i++) yield return Picture();
             }
-            foreach (string name in Moves)
+            foreach (string name in only.Length == 0 ? Moves : only)
             {
-                yield return Back(); var act = Playground.Actions(Job.Warrior).Find(a => a.name == name); for (int i = 0; i < 300 && !act.can(); i++) yield return null; if (!act.can()) { log.WriteLine($"{name}, {way}: cannot be pressed WRONG"); continue; }
+                yield return Back(); var act = Playground.Actions(Job.Warrior).Find(a => a.name.Equals(name, System.StringComparison.OrdinalIgnoreCase)); if (act == null) { log.WriteLine($"{name}: no such button WRONG"); continue; } for (int i = 0; i < 300 && !act.can(); i++) yield return null; if (!act.can()) { log.WriteLine($"{name}, {way}: cannot be pressed WRONG"); continue; }
                 Begin(name); for (int i = 0; i < 12; i++) yield return Picture(); act.run(); for (int i = 0; i < 600 && Playground.Busy; i++) yield return Picture(); for (int i = 0; i < 24; i++) yield return Picture();
             }
 

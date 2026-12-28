@@ -86,35 +86,35 @@ public class Kit
     {
         new() { job = Job.Warrior, role = Role.Melee, about = "Gets faster and stronger with every hit.", rest = 7, second = Second.Dome, art = "lin", faces = 5, skills = new[] {
             S("Rising Flame", "Passive", "fist", "[on:On hit:] [n:+@haste%] [speed:attack speed], [n:+@might%] [more:damage].\nUp to [n:@most] [stacks:stacks]. Removed after [n:@fresh s] without a hit.\n[on:Every @burnevery basic hits:] [n:@hitburn] [burn:burn stack]."),
-            S("Fire Dome", "Skill", "dome", "[on:Before a hit lands:] dome with a [barrier:barrier] of [n:@barrier] for up to [n:@dometime s].\nReturns shots. [stun:Stuns] melee attackers for [n:@domestun s].\n[push:Pushes back] enemies inside.\n[immune:Immune] to [push:push back], [down:knockdown], [stun:stun].\n[on:If it breaks:] [n:@domeblast damage], [n:@domeburn] [burn:burn stacks] to [near m=@domeblastwide:nearby enemies].\n[on:Then:] [heal:heals] [n:@domeheal health/sec] for [n:@domeseconds s]."),
-            S("Ember Step", "Passive", "step", "[n:@evade%] [evade:evade], [n:@block%] [block:block] chance.\n[on:After a block:] [n:@punch damage], [n:@fistburn] [burn:burn stack] to all in front.\n[on:After an evade:] [n:@point damage], [n:@pointburn] [burn:burn stacks] to a [point:weak point] within [n:@pointfar m].\n[dim:A counter that reaches an enemy rests @counterrest s.]"),
-            S("Dragon Flame", "Ultimate", "dragon", "Leaps up to [range:@leap m] to the largest group of enemies.\n[on:On landing, within @core m:] [n:@slam damage], [down:knocks down].\n[on:Up to @cyclone m:] [n:@slamouter damage], [push:pushes back] and [down:knocks down].\n[on:Both:] [stun:stuns] for [n:@slamstun s], [n:@slamlevel] [burn:burn level]: [n:@flame damage/sec] for [n:@burnlasts s].") },
+            S("Fire Dome", "Skill", "dome", "[on:Before hit:] dome with a [barrier:barrier] of [n:@barrier] for up to [n:@dometime s].\nReturn shots. [stun:Stun] melee attackers for [n:@domestun s].\n[push:Push back] enemies inside.\n[immune:Immune] to [push:push back], [down:knockdown], [stun:stun].\n[on:On break:] [n:@domeblast damage], [n:@domeburn] [burn:burn stacks] to [near m=@domeblastwide:nearby enemies].\n[on:Then:] [heal:heal] [n:@domeheal health/sec] for [n:@domeseconds s]."),
+            S("Ember Step", "Passive", "step", "[n:@evade%] [evade:evade], [n:@block%] [block:block] chance.\n[on:After block:] [n:@punch damage], [n:@fistburn] [burn:burn stack] to all in front.\n[on:After evade:] [n:@point damage], [n:@pointburn] [burn:burn stacks] to a [point:weak point] within [n:@pointfar m].\n[dim:A counter that reaches an enemy rests @counterrest s.]"),
+            S("Dragon Flame", "Ultimate", "dragon", "Leap up to [range:@leap m] to the largest group of enemies.\n[on:On landing, within @core m:] [n:@slam damage], [down:knock down].\n[on:Up to @cyclone m:] [n:@slamouter damage], [push:push back] and [down:knock down].\n[on:Both:] [stun:stun] for [n:@slamstun s], [n:@slamlevel] [burn:burn level]: [n:@flame damage/sec] for [n:@burnlasts s].") },
             Own = S("Last Ember", "Warrior passive", "burn", "[on:The lower her health:] up to [n:+@embermight%] [more:damage], [n:-@emberguard%] [less:damage taken], [n:+@leech%] [leech:life steal].\n[dim:Maximum at @emberfull% health.]") },
         new() { job = Job.Knight, role = Role.Melee, about = "Stands in front and takes the hits.", might = .75f, pace = 5, interval = 1.05f, rest = 7, charge = 22, second = Second.Dome, skills = new[] {
-            S("Guard Breaker", "Attack", "hammer", "Slow attacks.\n[on:On hit:] [heal:heals] [n:@knightheal health]."),
-            S("Fire Dome", "Skill", "dome", "[on:Before a hit lands:] dome for up to [n:@dometime s]. [block:Blocks] all hits, returns shots.\n[push:Pushes back] enemies inside.\n[immune:Immune] to [push:push back], [down:knockdown], [stun:stun].\n[stun:Stuns] melee attackers for [n:@domestun s]."),
+            S("Guard Breaker", "Attack", "hammer", "Slow attacks.\n[on:On hit:] [heal:heal] [n:@knightheal health]."),
+            S("Fire Dome", "Skill", "dome", "[on:Before hit:] dome for up to [n:@dometime s]. [block:Block] all hits, return shots.\n[push:Push back] enemies inside.\n[immune:Immune] to [push:push back], [down:knockdown], [stun:stun].\n[stun:Stun] melee attackers for [n:@domestun s]."),
             S("Challenge", "Passive", "taunt", "Enemies prefer to attack the knight.\n[n:-@guard%] [less:damage taken]."),
-            S("Dragon Wall", "Ultimate", "wall", "[n:@wallslam damage] to enemies [area m=@wallarea:around the impact]. [stun:Stuns] for [n:@slamstun s].\n[on:All heroes:] [n:-@wallguard%] [less:damage taken] for [n:@walltime s].") } },
+            S("Dragon Wall", "Ultimate", "wall", "[n:@wallslam damage] to enemies [area m=@wallarea:around the impact]. [stun:Stun] for [n:@slamstun s].\n[on:All heroes:] [n:-@wallguard%] [less:damage taken] for [n:@walltime s].") } },
         new() { job = Job.Assassin, role = Role.Melee, about = "Hunts the weakest enemy in the back.", might = 1.05f, pace = 6.6f, interval = .62f, rest = 8, charge = 18, often = .25f, times = 2, second = Second.Slip, skills = new[] {
             S("Twin Fangs", "Attack", "fangs", "Very fast attacks. Back row first.\n[n:@often%] chance of a [crit:critical hit]: [n:@times] times the damage."),
-            S("Vanish", "Skill", "vanish", "[on:Before a hit lands:] [evade:evades] it."),
-            S("Ember Step", "Passive", "step", "[n:@evade%] [evade:evade] chance.\n[on:After an evade:] [counter:counters] for [n:@fist damage] to all enemies in the way. [stun:Stuns] the attacker for [n:@fiststun s]."),
-            S("Burning Hunt", "Ultimate", "hunt", "Jumps from enemy to enemy.\n[n:@strikes] strikes.") } },
+            S("Vanish", "Skill", "vanish", "[on:Before hit:] [evade:evade] it."),
+            S("Ember Step", "Passive", "step", "[n:@evade%] [evade:evade] chance.\n[on:After evade:] [counter:counter] for [n:@fist damage] to all enemies in the way. [stun:Stun] the attacker for [n:@fiststun s]."),
+            S("Burning Hunt", "Ultimate", "hunt", "Jump from enemy to enemy.\n[n:@strikes] strikes.") } },
         new() { job = Job.Mage, role = Role.Range, about = "Burns whole groups from afar.", might = 1.1f, pace = 4.8f, interval = 1.35f, impact = 13, flame = 3, rest = 13, charge = 22, second = Second.Dome, skills = new[] {
             S("Fireball", "Attack", "ball", "[n:@shot damage] to enemies [area m=@ballwide:around the impact], [range:from afar]."),
-            S("Fire Dome", "Skill", "dome", "[on:Before a hit lands:] dome for up to [n:@dometime s]. [block:Blocks] all hits, returns shots.\n[push:Pushes back] enemies inside.\n[immune:Immune] to [push:push back], [down:knockdown], [stun:stun].\n[stun:Stuns] melee attackers for [n:@domestun s]."),
-            S("Kindle", "Passive", "burn", "[on:When a fireball hits:] [n:@ballstacks] [burn:burn stacks].\n[burn:Burn level]: [n:@flame damage/sec] for [n:@burnlasts s]."),
+            S("Fire Dome", "Skill", "dome", "[on:Before hit:] dome for up to [n:@dometime s]. [block:Block] all hits, return shots.\n[push:Push back] enemies inside.\n[immune:Immune] to [push:push back], [down:knockdown], [stun:stun].\n[stun:Stun] melee attackers for [n:@domestun s]."),
+            S("Kindle", "Passive", "burn", "[on:On hit:] [n:@ballstacks] [burn:burn stacks].\n[burn:Burn level]: [n:@flame damage/sec] for [n:@burnlasts s]."),
             S("Rain of Fire", "Ultimate", "rain", "[n:@rainballs] fireballs on the enemies.\n[on:Each:] damage and [n:@rainstacks] [burn:burn stacks] to enemies [area m=@rainwide:around the impact].") } },
         new() { job = Job.Ranger, role = Role.Range, about = "Quick shots, keeps a distance.", might = .95f, pace = 5.8f, interval = .70f, impact = 7, rest = 5, charge = 19, second = Second.Leap, skills = new[] {
             S("Fire Arrows", "Attack", "arrow", "Fast attacks [range:from afar].\n[n:@shot damage]."),
-            S("Leap Back", "Skill", "leap", "[on:When an enemy comes close:] leaps away. Cannot be hit during the leap."),
-            S("Keen Eye", "Passive", "eye", "[on:Every @sharp arrows:] one deals [n:@sharptimes] times the damage."),
-            S("Arrow Storm", "Ultimate", "storm", "[n:@fans] times [n:@fan] arrows.\nPierces all enemies in the way.") } },
+            S("Leap Back", "Skill", "leap", "[on:Enemy close:] leap away. Cannot be hit during the leap."),
+            S("Keen Eye", "Passive", "eye", "[on:Every @sharp arrows:] deal [n:@sharptimes] times the damage."),
+            S("Arrow Storm", "Ultimate", "storm", "[n:@fans] times [n:@fan] arrows.\nPierce all enemies in the way.") } },
         new() { job = Job.Healer, role = Role.Support, about = "Heals and protects the team.", hero = "Celestia", might = .55f, pace = 5, interval = 1.2f, impact = 9, mend = .02f, rest = Celeste.SanctuaryRest, charge = 26, second = Second.Sanctuary, art = "celeste", faces = 5, skills = new[] { Hers(0, "light"), Hers(1, "aura"), Hers(2, "guard"), Hers(3, "rebirth") }, Own = Hers(4, "heart") },
         new() { job = Job.Supporter, role = Role.Support, about = "Makes the whole team stronger.", might = .65f, pace = 5.2f, interval = 1.05f, impact = 9, rest = 9, charge = 24, second = Second.Song, skills = new[] {
             S("Spark", "Attack", "spark", "[n:@shot damage], [range:from afar]."),
-            S("War Song", "Skill", "song", "[on:When an enemy is near:] [n:+@songhaste%] [speed:attack speed] for all heroes for [n:@songtime s]."),
-            S("Inner Fire", "Passive", "inner", "[mana:Mana] of all heroes fills [n:@inner%] faster over time."),
+            S("War Song", "Skill", "song", "[on:Enemy near:] [n:+@songhaste%] [speed:attack speed] for all heroes for [n:@songtime s]."),
+            S("Inner Fire", "Passive", "inner", "Fill [mana:mana] of all heroes [n:@inner%] faster."),
             S("Dragon Blessing", "Ultimate", "bless", "[on:All heroes:] [n:+@blesshaste%] [speed:attack speed], [n:+@blessmight%] [more:damage] for [n:@blesstime s].") } },
     };
 

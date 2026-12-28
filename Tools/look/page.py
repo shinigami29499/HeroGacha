@@ -24,5 +24,5 @@ lit = head + 'void sincos(float a, out float s, out float c) { s = sin(a); c = c
 if len(sys.argv) > 4: old = new = lit          # her light, not fire
 b64 = lambda f: base64.b64encode(open(f, 'rb').read()).decode()
 page = open(here + '/page.html', encoding='utf8').read()
-for k, v in (('@OLD@', old), ('@NEW@', new), ('@FRAMES@', b64(sys.argv[1])), ('@PICTURE@', b64(sys.argv[2]))): page = page.replace(k, v)
+for k, v in (('@OLD@', old), ('@NEW@', new), ('@FRAMES@', b64(sys.argv[1])), ('@PICTURE@', b64(sys.argv[2])), ('@LIMBS@', open(sys.argv[1] + '.json').read() if len(sys.argv) < 5 and os.path.exists(sys.argv[1] + '.json') else '[]')): page = page.replace(k, v)
 open(sys.argv[3], 'w', encoding='utf8').write(page)

@@ -1,8 +1,8 @@
 # Better fire effects (looks only)
 
-- **Task:** the owner, 27 December 2026: "I want all fire vfx better. can u cook sth like this https://www.youtube.com/shorts/T1U6ZH0RpDk like that just an example of my detail for vfx. not that I want to change our current skill". Now: the fire arcs of Lin's usual blows, the flying knee and the counter blows (brief `D:/AnimeArt/HeroGacha/work/briefs/fight-fire-arcs.md`)
+- **Task:** the owner, 27 December 2026: "I want all fire vfx better. can u cook sth like this https://www.youtube.com/shorts/T1U6ZH0RpDk like that just an example of my detail for vfx. not that I want to change our current skill". Now: Lin's fire: the arcs of her blows (joined), then the ball round the kicking foot and the flames on fists and feet (brief `D:/AnimeArt/HeroGacha/work/briefs/fight-fire-arcs.md`)
 - **Held by:** worker "fire arcs" of the Fight team, branch `claude/fire-arcs`, since 28 December 2026, from the fire-vfx worker of 27 December
-- **Status:** ready for the lead, since 28 December 2026; not seen in Unity
+- **Status:** arcs joined into `claude/fight-lead` and seen in Unity; kick, fist and foot fire ready for the lead, since 28 December 2026, not seen in Unity
 - **Plan:**
   1. [x] Log
   2. [x] Picture of today's arcs (`Tools/look`, left half)
@@ -13,6 +13,15 @@
 - **Next step:** live test in Unity (below), then the owner's yes; after that the other fire effects: slam and explosion, giant fist, fire on fists and feet, burning enemies, Fire Dome, the dragon
 - **To look at in Unity:** attack 1 and 2 of Lin with stacks (none without), both facings: the arc sits at fist and foot; the far part is hidden by her body; jab and liver streak lie along the forearm; flying knee and both counters; enemies and the other heroes keep their old arcs
 - **Decided by the worker:** only Lin's arcs change (other heroes and enemies keep the old ones, skills keep their own); the liver hook is a streak although its pose counts as swung; only the kick is drawn large (the weak point counts as a middle one); fire grows with her stacks as before
+
+## Second step: the kick, the fists, the feet (28 December)
+
+- **Result:** new `Wind.cs`: three coils and a clean line of threads round the shin, two threads along the way of the foot, three sparks; they start small, grow to the hit, and go in 0.14 s when the arc starts. One line in `Fighter.cs` calls it instead of `Fx.Charge`. `Flames.Lick`: for Lin (`Ruled`) 3 to 5 thin tongues and one thread per fist and foot instead of the patch; all in the one mesh of `Threads`. Others keep the old flames.
+- **Checked:** compiles, comments clean, `Tools/sim` builds, `Tools/look` without WRONG, both facings, few stacks. Brightness from one picture to the next: game distance 0.19 % (ball 0.39), close 1.9 % (ball 3.8). Corner points: kick 186 (ball 198); a fist or foot about 76 (old flame about 75 at 30 pictures a second).
+- **Sim build:** broken since the first step's commit (`Swing` was missing from the stubs), mended with stubs for `Swing` and `Wind` in `Tools/sim/Game.cs`.
+- **Decided by the worker:** the wide counter punch also winds round the forearm instead of the ball; without stacks no ball and no winding (before, the ball showed without stacks too); Lin's flames in her skills are threads too, as they sit on the same fists and feet.
+- **To look at in Unity:** attack 1 and 2 with stacks, both facings: the leg stays visible, the arc takes over at the hit; rear fist at guard, its tongues beside her head; flying dive and dash (the thread along the way is drawn long); skills with full fire; 0 stacks.
+- **Pictures:** `D:\AnimeArt\HeroGacha\work\fire-vfx\arcs-wind-*` (old left, new right; west and few stacks: new only). The dark figure is a stand-in.
 
 Limits: skills, times, sizes, hit areas and behaviour stay. The design stays our own, the reference only shows the level of detail. Heroes, bars and numbers stay readable. Phone: little overdraw, no flashing (at most 8 % brightness from one picture to the next). Free only, no downloads.
 
