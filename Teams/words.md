@@ -80,9 +80,21 @@ All of these are in `claude/interface-home` (`370eb3db`). The hero page's tab st
 - [ ] See the words in Unity once the Interface lead has put them in; shorten what does not fit.
 - [ ] The second-pass texts are out in 1.21, and the Interface note reports 0 failed checks. Nobody has reported looking at them by eye: look at the help cards, both hero pages (the skill cards must fit at size 20: Rising Flame, Fire Dome, Third Light and Unbroken Vow are the ones to watch), the Burn and Warrior help cards and the pause menu.
 
-## Patch note lines for the next version
+## Patch note lines for 1.23 (sent to the Release lead)
 
-1.22 is out with the name, the title and home screens, the chapters, Records and the new pause menu. These six are for the version after it (the line about the size of the orange buttons is left out for room) (checked against `claude/interface-buttons-join`, not seen on a phone). Leave out a line whose change is not in the release.
+1.23 holds the two new cards, the screens fitted to the 5:7 shape and the one size for the orange buttons. The Windows version gets no line: the notes are read on the phone, and it changes nothing there.
+
+`## Heroes`
+- Lin: a new card picture. It is a still picture now, and the moving card is gone.
+- Celestia: a new card picture.
+
+`## Screens`
+- Hero cards have a new shape, and the screens that show them are fitted to it.
+- The main orange button is now the same size on every page, so Story and Resume are smaller.
+
+## Patch note lines for the version after 1.23
+
+These six wait for their changes (checked against `claude/interface-buttons-join`, not seen on a phone). Leave out a line whose change is not in the release.
 
 `## Fight`
 - Your progress is now saved, with level ups, recruits, missions, mail and a shop. Nothing costs real money.
