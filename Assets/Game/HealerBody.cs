@@ -10,7 +10,7 @@ public class HealerBody
     const float Fists = .07f;          // so near do the two hands come on the shaft, unless a pose asks for less
     // The staff changes sides of her face: seconds it takes, degrees its head is tipped from upright on the screen towards the camera, metres past the middle before it starts, how much further from her it goes meanwhile.
     const float SwingTime = .35f, Tip = 52, HoldSide = .03f, Out = .12f;
-    const float Step = .16f, Spin = 20;          // however fast she turns, the fist and the staff travel no further than this in 1/30 s
+    const float Step = .155f, Spin = 13;          // however fast she turns, the fist and the staff travel no further than this in 1/30 s
     const float LegRoom = .09f;          // metres between the shaft and the middle of her shin or foot
     const float CouchDown = .2f, CouchTurn = -40;          // a staff sent level to the enemy passes beside her: the fist this much lower, the staff turned about the upright
     readonly Transform hips; readonly Transform[,] leg = new Transform[2, 3];          // lower leg, foot, toes
@@ -85,7 +85,7 @@ public class HealerBody
         }
         var here = hips.position - root.position;
         if (kept && (Time.time - keptAt >= .2f || Vector3.Distance(here, keptHips) > .3f || keptEast != poser.East)) kept = false;          // no moment before this one, or she was put somewhere else
-        float over = OverTo(Palm(first)); bool onWay = Mathf.Abs(over) < 1;
+        float over = OverTo(Palm(first), p.both * holding); bool onWay = Mathf.Abs(over) < 1;
         if (!onWay) Give(over);
         else
         {
@@ -113,7 +113,7 @@ public class HealerBody
             for (int k = 0; k < 8; k++)
             {
                 float much = Short(Palm(first), way, scale); if (much <= 0) break;
-                way = Vector3.Slerp(way, view, .12f).normalized; Stand(hand[first].position - upright * Mathf.Min(.08f, much + .01f));
+                way = Vector3.Slerp(way, view, .2f).normalized; Stand(hand[first].position - upright * Mathf.Min(.015f, much + .01f));
             }
         }
         kept = true; keptEast = poser.East; keptAt = Time.time; keptHips = here; keptFist = Palm(first) - root.position; keptWay = way;
@@ -139,12 +139,12 @@ public class HealerBody
     }
 
     /// <summary>Which side of her face the staff stands on: -1 or 1, and in between while it travels over, which takes SwingTime however fast the fist goes under her chin.</summary>
-    float OverTo(Vector3 fist)
+    float OverTo(Vector3 fist, float grip)
     {
         if (!Camera.main) return 1;
         var off = Seen(fist, out _, out var view); float x = Vector3.Dot(off, Vector3.Cross(Vector3.up, view).normalized);
         if (!kept) return side = goes = x >= 0 ? 1 : -1;
-        goes = x > HoldSide ? 1 : x < -HoldSide ? -1 : goes;
+        goes = grip > .2f ? goes : x > HoldSide ? 1 : x < -HoldSide ? -1 : goes;          // while both hands hold it, it stays on its side: the other arm does not reach across
         return side = Mathf.MoveTowards(side, goes, 2 * (Time.time - keptAt) / SwingTime);
     }
 
