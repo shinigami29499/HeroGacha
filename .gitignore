@@ -29,3 +29,6 @@
 # VRoid sources in the art storage: on this PC only
 /Storage/*/source/
 /graphify-out/
+
+# Personal to each computer: the plan and the last rule version seen
+/.local/
