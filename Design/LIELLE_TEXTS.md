@@ -75,7 +75,7 @@ The entry Cleanse there takes the same list as the explanation above. A line in 
 Lielle | Like Water | Evade a hit, then attack and move faster for a while.
 Lielle | Silent Current | Dash behind the target, hit a weak point and silence it.
 Lielle | Broken Trust | Use up all bleed for a critical hit that breaks defense.
-Lielle | Parting Smile | Appear beside the weakest enemy and make it bleed.
+Lielle | Parting Smile | Appear behind the weakest enemy and make it bleed.
 Lielle | Gathering Tide | Each hit that is not critical makes the next one stronger.
 Lielle | Attack 1 | Thrust twice with her rapier.
 Lielle | Attack 2 | Slash, then thrust with her rapier.
