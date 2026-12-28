@@ -224,17 +224,19 @@ public partial class Sway : MonoBehaviour
         // The engine's own functions of the same name, as far as they are used here.
         static float3 Unit(float3 v) { float m = math.length(v); return m > 1e-5f ? v / m : float3.zero; }
         static float3 Clamped(float3 v, float most) { float m = math.lengthsq(v); return m > most * most ? v / math.sqrt(m) * most : v; }
-        /// <summary>want, turned towards the way to by at most so many radians; its length stays.</summary>
-        static float3 Towards(float3 want, float3 to, float most)
+        /// <summary>want, turned towards the way to (length 1) by at most so many radians; its length stays. Like the engine's, it leaves want as it is when the two are nearly the same way,
+        /// under about 4.5 thousandths of a radian: turning there after all added up along a strand, to 13.5 mm.</summary>
+        internal static float3 Towards(float3 want, float3 to, float most)
         {
-            float length = math.length(want); if (length < 1e-5f || math.lengthsq(to) < 1e-10f) return want;
-            float3 a = want / length, side = math.cross(a, to); float sine = math.length(side), angle = math.atan2(sine, math.dot(a, to));
+            float length = math.length(want); if (length <= 1e-5f || math.lengthsq(to) <= 1e-10f) return want;
+            float3 a = want / length; float same = math.dot(a, to); if (same > 1 - 1e-5f) return want;
+            float3 side = math.cross(a, to); float sine = math.length(side), angle = math.atan2(sine, same);
             if (angle <= most) return to * length;
             side = sine > 1e-6f ? side / sine : Unit(math.cross(a, math.abs(a.y) < .9f ? new float3(0, 1, 0) : new float3(1, 0, 0)));
             return math.mul(quaternion.AxisAngle(side, most), a) * length;
         }
         /// <summary>The shortest turn that brings the way a onto the way b.</summary>
-        static quaternion Between(float3 a, float3 b)
+        internal static quaternion Between(float3 a, float3 b)
         {
             a = Unit(a); b = Unit(b); float w = 1 + math.dot(a, b); float3 side = math.cross(a, b);
             if (w < 1e-6f) return quaternion.AxisAngle(Unit(math.cross(a, math.abs(a.y) < .9f ? new float3(0, 1, 0) : new float3(1, 0, 0))), math.PI);

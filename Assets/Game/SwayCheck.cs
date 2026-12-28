@@ -7,6 +7,25 @@ public partial class Sway
     public static bool Proving;
     /// <summary>Largest distance so far between the two: of a drawn end of a piece, and of what a piece remembers. Pieces compared.</summary>
     public static float Apart, Remembered; public static long Compared;
+    /// <summary>Pieces more than a millimetre apart, and the one that came furthest apart: which it was and how things stood.</summary>
+    public static long Over; public static string Worst = "none";
+
+    public static void Forget() { Apart = Remembered = 0; Compared = Over = 0; Worst = "none"; }
+
+    /// <summary>The job's own forms of two functions of the engine against the engine's, over many pairs of ways from a hundred thousandth of a radian to one: the largest difference, millimetres at a metre.</summary>
+    public static string Forms()
+    {
+        var dice = new System.Random(7); float R() => (float)dice.NextDouble(); Vector3 Any() => new(R() * 2 - 1, R() * 2 - 1, R() * 2 - 1);
+        float turn = 0, arc = 0;
+        for (int i = 0; i < 20000; i++)
+        {
+            var a = Any().normalized; var axis = Vector3.Cross(a, Any()).normalized; var side = Vector3.Cross(a, axis);
+            var b = (Quaternion.AngleAxis(Mathf.Pow(10, -5 + 5 * R()) * Mathf.Rad2Deg, axis) * a).normalized; float most = .1f + .52f * R();
+            var way = Vector3.RotateTowards(a, b, most, 0); turn = Mathf.Max(turn, (way - (Vector3)Mane.Towards(a, b, most)).magnitude);
+            arc = Mathf.Max(arc, (Quaternion.FromToRotation(a, way) * side - (Vector3)Unity.Mathematics.math.mul(Mane.Between(a, way), side)).magnitude);
+        }
+        return $"RotateTowards {turn * 1000:0.0000} mm, FromToRotation {arc * 1000:0.0000} mm";
+    }
 
     Vector3[][] now0, last0, tip, now1, last1; Matrix4x4 before0;
 
@@ -19,7 +38,13 @@ public partial class Sway
         before = before0; Step();
         for (int k = 0; k < strands.Count; k++)
         {
-            var s = strands[k]; for (int i = 0; i < s.bone.Length; i++) { Apart = Mathf.Max(Apart, (Drawn(s, i) - tip[k][i]).magnitude); Remembered = Mathf.Max(Remembered, Mathf.Max((s.now[i] - now1[k][i]).magnitude, (s.last[i] - last1[k][i]).magnitude)); Compared++; }
+            var s = strands[k];
+            for (int i = 0; i < s.bone.Length; i++)
+            {
+                float off = (Drawn(s, i) - tip[k][i]).magnitude; Remembered = Mathf.Max(Remembered, Mathf.Max((s.now[i] - now1[k][i]).magnitude, (s.last[i] - last1[k][i]).magnitude)); Compared++; if (off > .001f) Over++;
+                if (off <= Apart) continue; Apart = off;
+                Worst = $"{s.bone[i].name} of {name}, piece {i + 1} of {s.bone.Length}, {(s.tail ? "hanging" : "cut")}, rank {s.depth}, at {Time.time:0.00} s, picture of {Time.deltaTime * 1000:0.0} ms, showing \"{(fighter ? fighter.Showing : "")}\", piece moved {(now0[k][i] - last0[k][i]).magnitude * 1000:0.0} mm a step before, old end {tip[k][i]:0.000}, new end {Drawn(s, i):0.000}";
+            }
         }
         Vector3[][] Room() { var all = new Vector3[strands.Count][]; for (int k = 0; k < all.Length; k++) all[k] = new Vector3[strands[k].bone.Length]; return all; }
     }

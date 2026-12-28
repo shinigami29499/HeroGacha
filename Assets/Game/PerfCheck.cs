@@ -47,7 +47,7 @@ public static class PerfCheck
         where = words.Contains("where") && Application.isEditor; Open(); taken = new float[Stats.Length + Own.Length][]; for (int i = 0; i < taken.Length; i++) taken[i] = new float[Room];
         UnityEngine.Events.UnityAction<Scene, LoadSceneMode> seed = (_, _) => UnityEngine.Random.InitState(Seed);
         Time.captureFramerate = Rate; yield return null; Formation.Restore(new int[5]); Tell(log, words);
-        Sway.Proving = words.Contains("sway"); Sway.Apart = Sway.Remembered = 0; Sway.Compared = 0;
+        Sway.Proving = words.Contains("sway"); Sway.Forget();
 
         if (all || words.Contains("fight"))
         {
@@ -72,7 +72,11 @@ public static class PerfCheck
             Tap("heroWarrior"); yield return Still(log, "page of one hero", "hero", words);
             Hud.Open("");
         }
-        if (Sway.Proving) log.WriteLine($"sway, old against new from the same state: largest distance of a drawn end {Sway.Apart * 1000:0.0000} mm, of what a piece remembers {Sway.Remembered * 1000:0.0000} mm, over {Sway.Compared} pieces");
+        if (Sway.Proving)
+        {
+            log.WriteLine($"sway, old against new from the same state: largest distance of a drawn end {Sway.Apart * 1000:0.0000} mm, of what a piece remembers {Sway.Remembered * 1000:0.0000} mm, over {Sway.Compared} pieces, {Sway.Over} of them more than 1 mm");
+            log.WriteLine($"sway, furthest apart: {Sway.Worst}"); log.WriteLine($"sway, the job's forms against the engine's: {Sway.Forms()}");
+        }
         Sway.Proving = false; Weather.Free(); Memory(log);
 
         for (int i = 0; i < recorders.Length; i++) if (recorders[i].Valid) recorders[i].Dispose();
