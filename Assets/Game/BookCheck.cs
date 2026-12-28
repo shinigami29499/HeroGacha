@@ -22,6 +22,7 @@ public static class BookCheck
         touch("hero" + who[0]); yield return null; string round = ""; bool right = true; for (int i = 1; i < who.Count; i++) { round += " " + touch("to" + who[i]); yield return null; round += " " + Hud.Shown; right &= Hud.Shown == who[i]; } log.WriteLine($"next hero:{round} {Say(right)}");
         if (who.Count > 1) { Hud.Push(1); yield return null; var first = Hud.Shown; Hud.Push(-1); yield return null; log.WriteLine($"card pushed: {first}, back {Hud.Shown} {Say(first == who[0] && Hud.Shown == who[^1])}"); }
         yield return Moving(log, touch, shot);
+        yield return Tales(log, touch, shot);
         // Texts: every class once.
         foreach (Job job in Enum.GetValues(typeof(Job)))
         {
@@ -86,6 +87,24 @@ public static class BookCheck
         yield return Options(log, touch, shot); yield return Resting(log); yield return Manual(log, mean, touch, shot); yield return Yard(log, touch, shot);
         // Every page has been open by now, so every button is known.
         var gaps = Hud.HelpGaps(); log.WriteLine($"help, without an entry: {(gaps.Count == 0 ? "nothing" : string.Join(" ", gaps))} {Say(gaps.Count == 0)}");
+    }
+
+    /// <summary>The Story tab, with made-up stories as long as a story may be, since the file may still be empty: no tabs without a story; with one, the tab shows it, all of it fits, and "Skills" leads back. Begins anywhere, ends in the pause menu.</summary>
+    static IEnumerator Tales(StringWriter log, Func<string, string> touch, Func<string, IEnumerator> shot)
+    {
+        static string Long(int letters) { string s = ""; while (s.Length < letters) s += "Only a check of the room a story has, in plain words. "; return s[..letters].Trim(); }
+        var who = Hud.Heroes; Hud.Open("pause"); yield return null; Hud.TryStories(""); Hud.Turn(who[0]); yield return null; yield return null;
+        log.WriteLine($"story: without one the hero page has no tabs {Say(!Hud.StoryState.tabs && Hud.Fits.Count > 0)}");
+        string all = ""; foreach (var job in who) all += $"# {Kit.Of(job).hero}\n> {Long(60)}\n## Past\n{Long(160)}\n## Path\n{Long(160)}\n## Secret\n{Long(160)}\n";
+        Hud.Open("pause"); yield return null; Hud.TryStories(all);
+        foreach (var job in who)
+        {
+            Hud.Turn(job); yield return null; yield return null; var area = Hud.Area("herotabarea1"); string s = touch("herotab1"); yield return null; yield return null; for (int i = 0; i < 100 && Hud.Fading; i++) yield return null;
+            var now = Hud.StoryState; bool large = Mathf.Min(area.width, area.height) >= 144 * Hud.Unit - .5f;
+            log.WriteLine($"story of {Kit.Of(job).hero}, {s}: shown {now.shown}, past the panel {Mathf.Max(0, now.over):0}, tab {area.width / Hud.Unit:0} x {area.height / Hud.Unit:0} {Say(now.shown && now.over <= 0 && large)}");
+            yield return shot("story-" + job); string t = touch("herotab0"); yield return null; yield return null; log.WriteLine($"story, {t}: the skills again, {Hud.Fits.Count} texts {Say(!Hud.StoryState.shown && Hud.Fits.Count > 0)}");
+        }
+        Hud.Open("pause"); yield return null; Hud.TryStories(null);
     }
 
     /// <summary>The page Settings: from the menu, on a screen with one rate and on one with three; every frame rate offered is pressed, followed and kept, the switches turn there, every place to touch is large enough and alone, and back to the menu. Begins and ends in the pause menu.</summary>

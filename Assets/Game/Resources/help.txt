@@ -777,7 +777,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 - [immune:Immune] to knockdown: stays standing.
 
 ## Heroes | warrior
-^ place:heroes place:hero place:class place:to
+^ place:heroes place:hero place:class place:to place:herotab place:herotabarea
 + Where: pause menu
 = Every hero, with all numbers and skills.
 - Tap a card for one hero.
