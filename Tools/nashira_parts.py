@@ -56,7 +56,7 @@ cloth(cloak, (0, .045, .09, .14, .20, .27, .36, .48, .62, .78, .92) if LOW else 
 HC = lambda t: (.088 * math.sin(math.pi * t) ** .55 * (1 + .45 * math.sin(math.pi * min(t, 1 - t) * 2)), t)
 def hood(t, g):
     """The hood that lies down: a roll from one clasp behind the neck to the other. t along it, g round it; at the back it hangs down in a soft point."""
-    a = (2 * t - 1) * 2.42; k = math.cos(a / 2); back__ = max(0, math.cos(a * .62)) ** 1.5; rx, ry = .096 + .030 * math.sin(a) ** 2, .082 + .012 * back__; c = U((math.sin(a) * rx, .022 + math.cos(a) * ry, 1.330 + .062 * step(2.42, 1.55, abs(a)) - .012 * back__)); out = U((math.sin(a), math.cos(a), 0))
+    a = (2 * t - 1) * 2.42; k = math.cos(a / 2); back__ = max(0, math.cos(a * .62)) ** 1.5; rx, ry = .096 + .030 * math.sin(a) ** 2, .082 + .012 * back__ + .052 * step(1.5, 2.42, abs(a)); c = U((math.sin(a) * rx, .022 + math.cos(a) * ry, 1.316 + .076 * step(2.55, 1.05, abs(a)) - .012 * back__)); out = U((math.sin(a), math.cos(a), 0))
     thick = .011 + .020 * step(2.42, 1.5, abs(a)) + .014 * back__; tall = .013 + .020 * step(2.42, 1.4, abs(a)) + .016 * back__; hangs = .072 * back__ ** 2 * max(0, -math.cos(g)) ** 1.5
     return c + out * math.sin(g) * thick + U((0, 0, math.cos(g) * tall - hangs)) + out * (.012 * back__ * max(0, -math.cos(g)))
 HN = 12 if LOW else 18; HT = np.linspace(.012, .988, 19 if LOW else 41); GA = np.linspace(0, math.tau, HN, False); onw = there(on_shoulders, small_cloak); first = len(V)
@@ -71,7 +71,7 @@ for s in (1, -1):
     w = arm(s); B = np.linspace(0, math.tau, 14 if LOW else 24, False); r_ = lambda x: float(np.interp(x, [.055, .085, .110, .16, .23, .30, .35, .40, .47], [.044, .049, .048, .043, .040, .0385, .0390, .0385, .034]))
     first = len(V); xs = (.055, .085, .110, .145, .19, .24, .285, .320, .345, .365, .39, .42, .47) if LOW else np.linspace(.055, .47, 26)
     loft([[U((s * x, .022 + math.sin(a) * r_(x) * (1 + .02 * math.sin(x * 90)), 1.329 + math.cos(a) * r_(x) * (1 + .03 * math.sin(x * 90 + a)))) for a in B] for x in xs], "black", w); tone(first, [len(B)] * len(xs), lambda i, u: .50 + .28 * math.cos(math.tau * u) + .16 * math.sin(i * 2.4))
-    top_ = lambda a: .408 - .050 * max(0, math.cos(a)) ** 2; bx = lambda a, t: top_(a) + (.560 - top_(a)) * t; br = lambda t: float(np.interp(t, [0, .3, .7, 1], [.0475, .0440, .0370, .0350])); first = len(V)
+    top_ = lambda a: .408 - .050 * max(0, math.cos(a)) ** 2; bx = lambda a, t: top_(a) + (.560 - top_(a)) * t; br = lambda t: float(np.interp(t, [0, .3, .7, 1], [.0445, .0412, .0355, .0338])); first = len(V)
     loft([[U((s * bx(a, t), .022 + math.sin(a) * (br(t) + o), 1.331 + math.cos(a) * (br(t) + o))) for a in B] for t, o in ((.03, -.010), (0, 0), (.05, .003), (.10, 0), (.5, 0), (.90, 0), (.95, .003), (1, 0), (.985, -.009))], "silver", w); tone(first, [len(B)] * 9, lambda i, u: .45 + .40 * math.cos(math.tau * u * 2 + .4) - .3 * (i in (0, 3, 5, 8)))
     if not LOW: tube([U((s * x, .022 + y, 1.331 + br(.4) + .001 - y * y * 11)) for x, y in ((.385, 0), (.43, .016), (.47, 0), (.51, -.013), (.545, 0))], .0022, "silver", w, sides=4)
 
@@ -92,7 +92,7 @@ for s in (1, -1):
     shoe = [(.074, .014, .046, .122), (.064, .036, .036, .140), (.036, .0420, .032, .150), (.006, .0425, .022, .146), (-.020, .0430, .014, .124), (-.044, .0430, .007, .098), (-.070, .0410, .002, .078), (-.096, .0340, .002, .060), (-.118, .0215, .004, .044), (-.134, .006, .010, .028)]
     first = len(V); loft([hoop2(*r) for r in shoe], "silver", fw); tone(first, [12 if LOW else 18] * len(shoe), lambda i, u: .42 + .30 * math.sin(math.tau * u) + .22 * (i % 2)); half = lambda y: float(np.interp(-y, [-r[0] for r in shoe], [r[1] for r in shoe]))
     ys = (.026, .044, .060, .068); loft([[U((s * X + sx * half(y) * n, y, z)) for sx, y in [(1, y) for y in ys] + [(-1, y) for y in reversed(ys)]] for z, n in ((0, .78), (.026, .82), (.054, .98))], "silver", fw)
-    for y0, h in ((-.030, .118), (-.066, .086)): loft([[U((s * X + math.cos(a) * (half(y0 + dy) + o), y0 + dy, .012 + math.sin(a) * (h - .012 + o * .8))) for a in np.linspace(-.25, math.pi + .25, 9 if LOW else 14)] for dy, o in ((.016, -.004), (.014, .004), (-.012, .0055), (-.016, -.003))], "silver", fw)      # the plates over the instep
+    for y0, h in ((-.030, .118), (-.066, .086)): loft([[U((s * X + math.cos(a) * (half(y0 + dy) + o), y0 + dy, .012 + math.sin(a) * (h - .012 + o * .8))) for a in np.linspace(.42, math.pi - .42, 7 if LOW else 12)] for dy, o in ((.016, -.004), (.014, .004), (-.012, .0055), (-.016, -.003))], "silver", fw)      # the plates over the instep
 
 # ---------------------------------------------------------------- hair. grown(): how far down the hair each new corner lies, for the way from violet to blue
 def grown(first): LENGTH.update({i: step(1.60, 1.04, V[i][2]) ** .9 for i in range(first, len(V))})
@@ -100,13 +100,15 @@ start = len(V)
 def line(az): return deg(float(np.interp(abs(math.degrees(az)), [0, 40, 62, 82, 100, 125, 180], [46, 40, 22, 12, -6, -34, -48])))
 A = np.linspace(-math.pi, math.pi, 28 if LOW else 56, False); n_ = len(A); k0 = len(C); ups = np.linspace(0, 1, 7 if LOW else 11)
 loft([[skull(az, line(az), -.016) for az in A]] + [[skull(az, line(az) + (deg(85) - line(az)) * t, .004) for az in A] for t in ups], "hair", HEADW, "HAIR")
-for i in range(k0, len(C)):
-    if np.mean([V[q][1] for q in F[i]]) < ROSEFRONT + .004: C[i] = "rose"
+for i in range(k0, len(C)):                               # rose before a clean line from ear to ear
+    q = i - k0; j = q % n_ if q < n_ * len(ups) or q >= n_ * (len(ups) + 1) else 0
+    if j < n_ - 1 and abs(A[j] + A[j + 1]) / 2 < deg(90): C[i] = "rose"
+tone(start, [n_] * (len(ups) + 1), lambda i, u: .40 + .34 * math.exp(-((i / len(ups) - .62) / .13) ** 2) - .10 * (i < 2)); TONE.update({start + n_ * (len(ups) + 1) + i: .42 for i in range(2)})
 mantle(-.004, .92, "deep", 19 if LOW else 37, 8 if LOW else 14)
 #        across, from, to, half width, how far the tip swings out, how high it lies
 BACK = ((.05, .02, .86, .038, -1.0, .006), (.18, .0, 1.0, .048, -.7, .012), (.34, .0, .92, .052, -.4, .006), (.50, .0, 1.0, .054, .3, .014), (.66, .0, .94, .052, .5, .006), (.82, .0, 1.0, .048, .7, .012), (.95, .02, .88, .038, 1.0, .006)); c = U((0, -.08, 1.15))
 for i, (u, v0, v1, wide, swing, off) in enumerate(BACK):
-    p = [fall_(u, v0 + (v1 - v0) * t, off * step(0, .25, t) - .004) + U((.026 * t * math.sin(t * 8 + i * 1.9) * step(.15, .5, t), .014 * math.sin(t * 8 + i * 2.3) * t, 0)) for t in np.r_[np.linspace(0, .28, 5), np.linspace(.28, 1, 8)[1:]]]
+    p = [fall_(u, v0 + (v1 - v0) * t, off * step(0, .25, t) - .004) + U((.036 * t * math.sin(t * 9.5 + i * 1.9) * step(.15, .5, t), .018 * math.sin(t * 8 + i * 2.3) * t, 0)) for t in np.r_[np.linspace(0, .28, 5), np.linspace(.28, 1, 8)[1:]]]
     p += [p[-1] + U((swing * .020, .014, -.014)), p[-1] + U((swing * .050, .022, -.010))]; lock(p, wide, "hair", .36, hanging(u), c, full, 17 if LOW else 30)
 for s in (1, -1):                                        # loose waves at the sides, turned up at the tips, in front of the shoulders of the cloak
     u = .03 if s < 0 else .97; g = hanging(u)
@@ -127,7 +129,7 @@ for pts, wide, lift, dark, side, i in FRINGE: sweep(pts, wide, FR[i], lift, end=
 long_ = lambda u: min(1, .04 + 2.6 * u) * (1 - max(0, (u - .50) / .50) ** 1.5)
 for s, k in ((1, "L"), (-1, "R")):                       # the two rose strands before the ears, down to the chest
     name = f"Hair_lock_long{k}"; w = along(name, LOCKS[name])
-    lock([skull(s * deg(52), deg(50), -.010), skull(s * deg(68), deg(24), .014), U((s * .136, -.026, 1.545)), U((s * .140, -.022, 1.490)), U((s * .130, -.050, 1.430)), U((s * .114, -.088, 1.375)), U((s * .112, -.120, 1.318)), U((s * .122, -.134, 1.262)), U((s * .106, -.140, 1.215)), U((s * .090, -.142, 1.200))], .027, "rose", .36, w, shape=long_, n=16 if LOW else 28)
+    lock([skull(s * deg(52), deg(50), -.010), skull(s * deg(68), deg(24), .014), U((s * .136, -.026, 1.545)), U((s * .140, -.022, 1.490)), U((s * .130, -.050, 1.430)), U((s * .110, -.086, 1.392)), U((s * .116, -.112, 1.352)), U((s * .130, -.124, 1.318)), U((s * .116, -.130, 1.288)), U((s * .092, -.130, 1.280))], .026, "rose", .36, w, shape=long_, n=16 if LOW else 28)
     lock([skull(s * deg(74), deg(38), -.010), skull(s * deg(80), deg(12), .012), U((s * .146, .000, 1.520)), U((s * .140, -.012, 1.450)), U((s * .146, -.050, 1.390)), U((s * .158, -.070, 1.350))], .017, "rose", .36, w, shape=long_, n=10 if LOW else 18)
 
 # ---------------------------------------------------------------- two silver crescents above the ears, the moth on the one at her left

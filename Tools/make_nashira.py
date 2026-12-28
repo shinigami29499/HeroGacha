@@ -11,8 +11,8 @@ if not args[2]: review = None
 exec(compile(open(os.path.join(here, "hero_face.py"), encoding="utf-8").read(), "hero_face.py", "exec"))
 
 # ---------------------------------------------------------------- colours: plain, shade, light
-SHADED = dict(skin=("fbe6da", "dcaea6", "fff0e6"), hair=("5b4a83", "382c5c", "8a76b4"), deep=("463a6b", "2b2349", "625389"), rose=("eea3b8", "c26f92", "fbd0da"),
-              black=("2c2b33", "18171d", "46454f"), violet=("493c5e", "2e2541", "65557e"), lining=("a35a78", "743c58", "c17c96"), silver=("b9bdcb", "777c93", "eef0f6"),
+SHADED = dict(skin=("fbe6da", "dcaea6", "fff0e6"), hair=("6a5891", "463870", "9a87c2"), deep=("524576", "352b57", "6f6096"), rose=("f3b4c4", "d2849f", "fddde4"),
+              black=("2c2b33", "18171d", "46454f"), violet=("56486c", "3a2f50", "74638e"), lining=("a35a78", "743c58", "c17c96"), silver=("b9bdcb", "777c93", "eef0f6"),
               belt=("6d4a3a", "432b24", "946b55"), white=("f1f1f6", "aeb2cf", "ffffff"), moth=("f0a5b5", "c8708d", "fccfd6"), star=("eef0ff", "c3c8ea", "ffffff"), sky=("2b2958", "1d1c42", "3a3a75"), panel=("26252d", "17161c", "3c3b46"))
 COLOURS = {n: c[0] for n, c in SHADED.items()}; NAMES = list(COLOURS)
 rgb = lambda c: np.array([int(c[k:k + 2], 16) / 255 for k in (0, 2, 4)])
@@ -40,7 +40,7 @@ def picture():
     for i in range(16): t = i / 15; dot(s, w * (.06 + .88 * t), h * (.30 + .34 * t + .07 * math.sin(i * 1.7)), 34 + 12 * math.sin(i * 2.1), rgb("4c4488"), .34)       # one soft band of far light
     for i in range(170): dot(s, dice.uniform(3, w - 3), dice.uniform(3, h - 3), dice.uniform(.8, 1.5), rgb("c9cdf4"), dice.uniform(.35, .9))
     for i in range(16): cross(s, dice.uniform(12, w - 12), dice.uniform(12, h - 12), dice.uniform(5, 9), (1, 1, 1))
-    yy, xx = np.mgrid[:h, :w]; cx, cy = w * .865, h * .50; moon = (np.clip(15.5 - np.hypot(xx - cx, yy - cy), 0, 1) * np.clip(np.hypot(xx - cx - 7, yy - cy - 4) - 13, 0, 1))[..., None]; s[:] = s * (1 - moon) + rgb("dfeaff") * moon
+    yy, xx = np.mgrid[:h, :w]; cx, cy = w * .925, h * .43; moon = (np.clip(15.5 - np.hypot(xx - cx, yy - cy), 0, 1) * np.clip(np.hypot(xx - cx - 7, yy - cy - 4) - 13, 0, 1))[..., None]; s[:] = s * (1 - moon) + rgb("dfeaff") * moon
     p = field("panel"); h, w = p.shape[:2]; p[:] = rgb("26252d"); half = h // 2                                                                         # two halves, one for each front; along the picture runs the way from the collar (left) to the hem
     for k in (0, 1):
         q = p[k * half:(k + 1) * half]; across = ((.22, -.10, -.26, .04, .27, .12, -.24, -.16, .20), (-.20, .06, .25, .18, -.12, -.27, .02, .26, -.08))[k]; along_ = ((.03, .13, .29, .37, .50, .65, .72, .88, .97), (.03, .17, .25, .41, .49, .62, .77, .86, .97))[k]; pts = [(w * x, half * (.5 + y)) for x, y in zip(along_, across)]; yy, xx = np.mgrid[:half, :w]        # uneven, as stars stand in the sky
@@ -81,7 +81,7 @@ def coat(u, v, off=0):
 def coat_u(a, v=0): return min(1, max(0, (a % math.tau) / math.tau))
 
 # ---------------------------------------------------------------- cloak: pinned at the collarbones, over the shoulders, then behind the arms down to the middle of the lower leg
-CLOAK = np.array([(1.392, 2.62, .070, .062, .026, .012), (1.352, 2.56, .116, .096, .018, .040), (1.305, 2.42, .168, .122, .014, .062), (1.225, 2.08, .226, .134, .018, .030), (1.120, 1.68, .258, .142, .024, 0), (1.000, 1.44, .270, .152, .030, 0), (.800, 1.36, .288, .176, .032, 0), (.550, 1.34, .310, .204, .036, 0), (.280, 1.34, .338, .232, .040, 0)])
+CLOAK = np.array([(1.392, 2.62, .070, .062, .026, .012), (1.352, 2.56, .116, .096, .018, .040), (1.305, 2.42, .168, .122, .014, .062), (1.225, 2.08, .226, .134, .018, .030), (1.120, 1.68, .258, .142, .024, 0), (1.000, 1.44, .270, .152, .030, 0), (.800, 1.40, .298, .178, .032, 0), (.550, 1.42, .336, .208, .036, 0), (.280, 1.44, .378, .238, .040, 0)])
 CLOAKV = np.r_[0, np.cumsum(np.hypot(np.diff(CLOAK[:, 0]), np.diff(CLOAK[:, 3])))]; CLOAKV /= CLOAKV[-1]
 def cloak(u, v, off=0):
     """u from her right (0) to her left (1), v from the collar to the hem."""
@@ -100,7 +100,7 @@ def fall_(u, v, off=0):
 MANE = (.06, .30, .52, .76, 1)
 
 LOCKS = {"Hair_lock_front0": [skull(deg(-16), deg(64), .012), skull(deg(-40), deg(10), .016)], "Hair_lock_front1": [skull(deg(-2), deg(64), .012), skull(deg(4), deg(6), .016)], "Hair_lock_front2": [skull(deg(12), deg(62), .012), skull(deg(38), deg(10), .016)]}
-for s, k in ((1, "L"), (-1, "R")): LOCKS[f"Hair_lock_long{k}"] = [skull(s * deg(66), deg(26), .016), Vector((s * .136, -.022, 1.490)), Vector((s * .114, -.082, 1.375)), Vector((s * .112, -.128, 1.250))]
+for s, k in ((1, "L"), (-1, "R")): LOCKS[f"Hair_lock_long{k}"] = [skull(s * deg(66), deg(26), .016), Vector((s * .136, -.022, 1.490)), Vector((s * .112, -.082, 1.395)), Vector((s * .116, -.126, 1.300))]
 COATU, CLOAKU = np.linspace(.02, .98, 8), np.linspace(.03, .97, 7)
 CLOAKTOP = .24                                          # from here on the cloak hangs free
 def grow():
@@ -116,7 +116,7 @@ def at_rest():
     m, inv = face.matrix_world, face.matrix_world.inverted().to_3x3(); keys = face.data.shape_keys.key_blocks; base = [k.co.copy() for k in keys[0].data]; move = lambda n: [q.co - b for q, b in zip(keys[n].data, base)]
     used = {i for p in face.data.polygons if "FaceMouth" in face.data.materials[p.material_index].name for i in p.vertices}; mouth = float(np.mean([(m @ base[i]).z for i in used if abs((m @ base[i]).x) > .012]))
     d = [Vector() for _ in base]; shut = move("Fcl_EYE_Close"); lids = .12
-    for i, q in enumerate(move("Fcl_BRW_Angry")): d[i] += q * .22
+    for i, q in enumerate(move("Fcl_BRW_Angry")): d[i] += q * .05
     for i, b in enumerate(base):
         p = m @ b; near = math.exp(-((p.z - mouth) / .013) ** 2) * step(.034, .018, abs(p.x)) * step(-.04, -.07, p.y); d[i] += inv @ Vector((0, 0, near * .0036 * (min(1, abs(p.x) / .018) ** 1.8 - .3)))
     for k in keys:
@@ -125,9 +125,8 @@ def at_rest():
     for v, q in zip(face.data.vertices, keys[0].data): v.co = q.co
 at_rest(); slim(.045, .120); large_eyes(1.05, .0015)
 parts("nashira_parts.py")
-ROSEFRONT = .006                                         # hair before this depth is rose, behind it violet
 def kept(c, name):
-    if "HairBack" in name: return "HAIR", "rose" if c.y < ROSEFRONT and c.z > 1.52 else "hair"
+    if "HairBack" in name: return "HAIR", "rose" if c.y < MID.y and c.z > 1.52 else "hair"
     if "Body_00_SKIN" in name and (c.z > 1.352 and abs(c.x) < .075 or abs(c.x) > .545): return "SKIN", "skin"
 cut(kept)
 fight_build()
