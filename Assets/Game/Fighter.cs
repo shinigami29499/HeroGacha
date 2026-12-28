@@ -401,6 +401,7 @@ public partial class Fighter : MonoBehaviour
         else if (current == "block") { goal = Shelter; speed = ShelterSpeed; if (goal == Poses.Dome) goal = Circle(goal); }
         else if (current == "win") { goal = Pose.Mix(Poses.Cheer, Poses.Guard, .05f + .05f * Mathf.Sin(beat * 2.4f), goal_); speed = 9; }
         if (Guarded > 0 && goal != null && Alive && stun <= 0 && current == "idle") goal = Overlay(goal, Poses.ShieldBlock, Guarded, true);
+        if (Alive && !flying && gave < Settles && hurting >= .13f) speed *= Mathf.Lerp(.2f, 1, gave / Settles);          // down again: the arms are still high and sink with the knees
         if (goal != null && dt > 0) pose = Pose.Mix(pose, goal, 1 - Mathf.Exp(-speed * dt));          // paused, the step is nothing: no new pose for it
         bool own = blow != null || goal != null || duck != null || Runs;
         posed = freeze > 0 && own && posed > 0 && blow == null ? 1 : Mathf.MoveTowards(posed, own ? 1 : 0, dt * (own ? blow != null || duck != null ? 26 : 15 : 8));
@@ -421,6 +422,7 @@ public partial class Fighter : MonoBehaviour
     bool Vaults => move != null && strike.hop > .3f && strike.art == Art.None && Keys(move) is { back: not null, way: not null };
     const float Dip = .24f, Off = .40f;          // shares of the wind-up: until then she sinks on both legs; until then the front foot pushes off (the body leaves the floor at .35, Present)
 
+    const float Settles = .16f;                       // seconds after the landing until the body moves at its usual speed again
     float gave = 9;                                   // seconds since the feet came down out of the air
     /// <summary>Down on the feet: they stand from this picture on.</summary>
     void Touch() { gave = 0; if (pose == null || Downed) return; pose = Pose.Mix(pose, pose, 0); pose.leadFree = pose.rearFree = 0; pose.leadFoot.y = pose.rearFoot.y = 0; }

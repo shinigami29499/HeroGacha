@@ -15,7 +15,7 @@ public static partial class Playground
 
     /// <summary>The mode runs. Who: the hero that is shown.</summary>
     public static bool On { get; private set; } public static Job Who { get; private set; } = Job.Warrior;
-    /// <summary>False: she waits for a button and only follows the stick. True: she fights the dummies by herself, with all her rules.</summary>
+    /// <summary>False: she waits for a button. True: she fights the dummies by herself, with all her rules.</summary>
     public static bool Alone { get => alone; set { alone = value; foreach (var h in Hero.Team) h.Drill(0); } } static bool alone;
     /// <summary>1 as usual, less is slow motion.</summary>
     public static float Speed { get => speed; set { speed = Mathf.Clamp(value, .1f, 2); if (On) Fx.Speed = speed; } } static float speed = 1;
