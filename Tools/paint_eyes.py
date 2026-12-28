@@ -1,12 +1,14 @@
 """paint_eyes.py : the own eyes, brows and lids of Celeste and Lielle, drawn by us in the places of the pictures of our VRoid hero: round soft irises, a thin clean lid line, bright eyeballs, light brows.
-python Tools/paint_eyes.py [folder] [celeste | lielle]     writes picture3, 4, 7, 8, 9 and 10; without a word Celeste's, into Assets/Celeste. Run after make_celeste.py, which writes the pictures of the source there. Lielle's go to Assets/Lielle, make_lielle.py takes them from there."""
+python Tools/paint_eyes.py [folder] [celeste | lielle | eva | mor]     writes picture3, 4, 7, 8, 9 and 10; without a word Celeste's, into Assets/Celeste. Run after make_celeste.py, which writes the pictures of the source there. Lielle's go to Assets/Lielle, make_lielle.py takes them from there."""
 import os, sys
 import numpy as np
 from PIL import Image, ImageDraw
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); folder = sys.argv[1] if len(sys.argv) > 1 else os.path.join(root, "Assets", "Celeste")
 K = 4
 HUE = {"celeste": dict(ground=(.42, .22, .50), top=(.50, .28, .60), mid=(.76, .47, .80), low=(1.0, .80, .93), pupil=(.34, .15, .42), lid=(.30, .14, .38), rim=(.38, .18, .44), line=(.27, .16, .18), warm=(.22, .10, .08), crease=(.80, .58, .53), under=(.66, .43, .44), brow=(.66, .49, .38), white=(.86, .79, .86)),
-       "lielle": dict(ground=(.16, .36, .60), top=(.17, .39, .66), mid=(.33, .63, .84), low=(.70, .94, .98), pupil=(.08, .23, .47), lid=(.10, .25, .50), rim=(.12, .28, .52), line=(.13, .17, .29), warm=(.10, .12, .16), crease=(.74, .60, .62), under=(.56, .52, .62), brow=(.55, .64, .76), white=(.80, .84, .92))}[sys.argv[2] if len(sys.argv) > 2 else "celeste"]
+       "lielle": dict(ground=(.16, .36, .60), top=(.17, .39, .66), mid=(.33, .63, .84), low=(.70, .94, .98), pupil=(.08, .23, .47), lid=(.10, .25, .50), rim=(.12, .28, .52), line=(.13, .17, .29), warm=(.10, .12, .16), crease=(.74, .60, .62), under=(.56, .52, .62), brow=(.55, .64, .76), white=(.80, .84, .92)),
+       "eva": dict(ground=(.24, .11, .10), top=(.27, .12, .11), mid=(.56, .29, .21), low=(.93, .62, .40), pupil=(.14, .06, .07), lid=(.16, .07, .08), rim=(.20, .09, .09), line=(.10, .08, .12), warm=(.14, .06, .05), crease=(.80, .58, .53), under=(.60, .40, .42), brow=(.20, .18, .24), white=(.80, .76, .82)),
+       "mor": dict(ground=(.33, .29, .56), top=(.38, .33, .64), mid=(.60, .55, .86), low=(.88, .84, 1.0), pupil=(.23, .19, .45), lid=(.25, .21, .47), rim=(.30, .25, .52), line=(.22, .19, .31), warm=(.12, .08, .12), crease=(.76, .60, .64), under=(.60, .50, .62), brow=(.62, .56, .74), white=(.82, .82, .92))}[sys.argv[2] if len(sys.argv) > 2 else "celeste"]
 globals().update({k.upper(): np.array(v) for k, v in HUE.items()})
 def grid(w, h): return np.meshgrid(np.arange(w) + .5, np.arange(h) + .5)
 def soft(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)

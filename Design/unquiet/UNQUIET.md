@@ -71,7 +71,7 @@ Empty suits of old armour that got up when magic woke. One body and one armour, 
 
 | Kind | Triangles | Scale in the game |
 | --- | --- | --- |
-| `soldier` | 4,868 | .86 |
+| `soldier` | 5,118 | .86 |
 | `spearman` | 4,380 | .86 |
 | `captain` | 4,608 | .86 |
 

@@ -371,8 +371,8 @@ def soldier(j, who="soldier"):
         bent = lambda q, r: r * (1 - (.075 if q in (4, 11) else .030 if q in (5, 12) else 0) * (r > .2))
         disc = lambda r0, off: [add((mid[0] + r * math.sin(tau * q / N), mid[1], mid[2]), add(mul(out, .098 + off), mul(long, r * math.cos(tau * q / N)))) for q in range(N) for r in (bent(q, r0),)]
         s.loft([disc(.10, .0), disc(.205, -.030), disc(.222, -.022), disc(.224, -.008), disc(.206, .004), disc(.184, .002), disc(.182, -.006), disc(.12, .016), disc(.070, .028), disc(.066, .042), disc(.046, .060), disc(.012, .070)], [DARK, DARK, EDGE, EDGE, EDGE, DARK, CLOTH, CLOTH, DARK, STEEL, EDGE], only)
-        # the sign: one ring round the boss, open for 50 degrees at the upper right in the game (the body is turned round there), thickest opposite the gap; two old cuts across it
-        field = lambda r_: ramp(r_, (.066, .028), (.120, .016), (.182, -.006)); GAP, HALF_ = math.radians(-45), math.radians(25); spot = lambda a, r_, off: add((mid[0] + r_ * math.sin(a), mid[1], mid[2]), add(mul(out, .098 + field(r_) + off), mul(long, r_ * math.cos(a)))); rows = []
+        # the sign: one ring round the boss, open for 50 degrees at the upper right in the game, thickest opposite the gap; two old cuts across it
+        field = lambda r_: ramp(r_, (.066, .028), (.120, .016), (.182, -.006)); GAP, HALF_ = math.radians(45), math.radians(25); spot = lambda a, r_, off: add((mid[0] + r_ * math.sin(a), mid[1], mid[2]), add(mul(out, .098 + field(r_) + off), mul(long, r_ * math.cos(a)))); rows = []
         for i in range(19): g_ = i / 18; a = GAP + HALF_ + (tau - 2 * HALF_) * g_; r_ = .090 + .015 + .030 * math.sin(math.pi * g_) ** 1.2; rows.append([spot(a, .090, -.004), spot(a, .090, .0045), spot(a, (.090 + r_) / 2, .0055), spot(a, r_, .0045), spot(a, r_, -.004)])
         s.loft(rows, SIGN, only)
         for a, b in (((GAP + 2.45, .080), (GAP + 2.75, .146)), ((GAP + 4.05, .150), (GAP + 4.22, .084))): s.strip([spot(*a, .006), spot((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, .008), spot(*b, .006)], [.001, .0045, .001], DARK, only, .003, side=(0, math.sin(t), -math.cos(t)))
