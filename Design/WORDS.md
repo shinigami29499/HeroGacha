@@ -128,7 +128,7 @@ By the story lead, 29 December 2026 (`Design/story/WORLD.md`, "Heroes, the title
 | Celestia | The Unfading Light |
 | Lielle | The Smiling Tide |
 | Evamor | The Unbroken Circle |
-| Evan, alone | The First Breath |
+| Eva, alone | The First Breath |
 | Mor, alone | The Last Breath |
 
 ## States, for the icons
