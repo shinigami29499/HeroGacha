@@ -12,7 +12,7 @@ public abstract partial class Ranked : Fighter
     protected override float Softly => Kit.Of(Class).role == Role.Support ? 1 : 0;          // support only walks
     /// <summary>For the checks: it moves in a walk, not in a run.</summary>
     public bool Walks => Softly > .5f;
-    /// <summary>Whom this one fights.</summary>
+    /// <summary>Whom this one fights. Never somebody who was taken away while alive (fewer enemies in the playground): null then, because "is" and "?." do not see that.</summary>
     public abstract Fighter Against { get; }
     /// <summary>-1: the side of the heroes, 1: the side of the enemies.</summary>
     protected abstract float Flank { get; }
@@ -90,7 +90,7 @@ public abstract partial class Ranked : Fighter
     /// <summary>Forced into close combat: an enemy who fights hand to hand has chosen exactly this one and stands near. No shots then, only weak blows by hand; skills still work unless they say no (Skill.afar). Whoever fights somebody else in the crowd does not count, however near.</summary>
     public bool Close { get; private set; }
     /// <summary>Who holds this one in close combat.</summary>
-    public Ranked Holder { get; private set; }
+    public Ranked Holder { get => holder ? holder : null; private set => holder = value; } Ranked holder;
     /// <summary>The blow that is playing is the weak one by hand.</summary>
     public bool ByHand { get; protected set; }
     /// <summary>A blow by hand does this part of the damage of a shot.</summary>
