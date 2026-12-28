@@ -159,7 +159,7 @@ public static class HitCheck
         IEnumerator Hold(int stacks, float settle, float seconds)
         {
             for (float t = 0; t < settle; t += Time.deltaTime) { lin.Stack(stacks); lin.Leave(1); yield return null; }
-            most = feet = 0; int from = lin.Burning.steps; for (float t = 0; t < seconds; t += Time.deltaTime) { lin.Stack(stacks); lin.Leave(1); yield return null; if (lin.Casting) continue; var b = lin.Burning; most = Mathf.Max(most, b.fists); feet = Mathf.Max(feet, lin.Treading); } steps = lin.Burning.steps - from;
+            most = feet = 0; int from = lin.Burning.steps; float all_ = 0; for (float t = 0; t < seconds && all_ < 15; all_ += Time.deltaTime) { lin.Stack(stacks); lin.Leave(1); yield return null; if (lin.Casting || Foe.Left == 0) continue; t += Time.deltaTime; var b = lin.Burning; most = Mathf.Max(most, b.fists); feet = Mathf.Max(feet, lin.Treading); } steps = lin.Burning.steps - from;
         }
         string all = ""; float last = -1; bool grows = true, none = false, clear = true; foreach (int n in new[] { 0, 1, 4, 6, Hero.Most })
         {
