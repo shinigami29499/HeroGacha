@@ -58,6 +58,20 @@ These limits come before every other rule about sessions.
 6. **Say it** in one line before starting: which session, for what.
 7. **Close what is finished** ("Closing a child") at once after its work is joined, and look through the list again when picking up and before starting another.
 
+### In Orca
+
+Orca can show the hierarchy (28 December 2026: the owner asked for it there, "build a heirachy like in project instruction"). A session's place in the list comes from its workspace, so every lead and worker gets one made by Orca, under the one who starts it:
+
+```
+"$ORCA_CLI_COMMAND" worktree create --name "<name>" --parent-worktree active --branch <branch> --base-branch <branch to start from> --agent claude --model <id> --effort <level> --prompt '<read the brief at this path>' --json
+```
+
+- Workspaces under `.claude/worktrees/` stay hidden in Orca's list. Do not start a lead or worker there.
+- Names: `HG <team> lead`, `HG <team> · <task>`. Branches: `claude/<team>-lead`, `claude/<task>`. Put a longer brief into a file and name its path.
+- Reports and questions go by Orca mail, never typed into another session: `orchestration send --to orca_session_id:<id> --type merge_ready|question|status --subject '...' --body-file <file>`. The mail wakes the receiver. READY is `merge_ready`.
+- Keep the card true: `worktree set --worktree active --comment '<status>'`.
+- Close: after the checks of "Closing a child", `worktree set --workspace-status completed`. `worktree rm` deletes the folder: only for a workspace you started, everything joined, nothing unsaved, never with `--force`.
+
 ## Agent budget
 
 Decided by the owner on 27 December 2026. No model is named here, because models change ("just define ground rule for general logic on choosing model"). Which model stands for which tier now: [STATE.md](STATE.md), "Models now". This holds for Claude Code, Codex, Copilot and any other tool.
