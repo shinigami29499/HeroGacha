@@ -1,7 +1,7 @@
 // The words of the screens behind the saved progress: key = words. {0}, {1} are numbers or names that the game fills in; \n starts a new line.
-// These are stand-ins of the interface lead. The UI writer replaces the right-hand sides.
+// The words are the UI writer's and final: nobody else rewords them.
 
-level = Lv. {0}
+level = Level {0}
 done = Done
 go = Go
 claim = Claim
@@ -9,26 +9,26 @@ claimed = Claimed
 
 recruit = Recruit
 recruit.title = One ticket, one hero
-recruit.rule = Every hero has the same chance. A hero you already have gives {0} shards instead.
-recruit.chance = {0} % chance
+recruit.rule = Every hero has the same chance. If you draw a hero you already have, you get {0} of their shards instead.
+recruit.chance = {0}% chance
 recruit.draw = Draw
-recruit.none = You have no tickets.
+recruit.none = You have no recruit tickets.
 recruit.new = New hero
-recruit.shards = +{0} shards
+recruit.shards = Already yours: +{0} shards
 recruit.again = Draw again
 
 items = Items
 item.coins = Coins
-item.coins.text = Used to raise heroes and to buy training books.
+item.coins.text = Used to level up heroes and to buy training books.
 item.gems = Gems
 item.gems.text = Used to buy recruit tickets.
 item.tickets = Recruit tickets
 item.tickets.text = One ticket draws one hero.
 item.books = Training books
-item.books.text = Used with coins to raise a hero.
+item.books.text = Used with coins to level up a hero.
 item.shards = Shards of {0}
-item.shards.text = Given when a hero you already have is drawn again. They have no use yet.
-where = Where to get it
+item.shards.text = You get them when you draw a hero you already have.
+where = Where to get them
 where.story = Story fights
 where.missions = Missions
 where.mail = Mail
@@ -38,30 +38,30 @@ where.recruit = Recruit
 
 shop = Shop
 shop.gift = Daily gift
-shop.free = Take
-shop.taken = Taken today
+shop.free = Claim
+shop.taken = Claimed today
 shop.book = Training book
 shop.ticket = Recruit ticket
-shop.note = Everything here is paid with what you earn in the game. Nothing costs real money.
+shop.note = Everything here is paid for with what you earn in the game. Nothing costs real money.
 
 missions = Missions
 missions.daily = Daily
-missions.once = Once
-missions.new = New at {0}:00
-mission.daily_rounds = Clear {0} rounds
-mission.daily_giant = Beat a giant
-mission.daily_raise = Raise a hero
-mission.daily_all = Take the other three daily missions
+missions.once = Only once
+missions.new = New every day at {0}:00
+mission.daily_rounds = Clear {0} rounds in story fights
+mission.daily_giant = Beat a giant in a story fight
+mission.daily_raise = Level up a hero
+mission.daily_all = Claim the other three daily missions
 mission.once_first_chapter = Read the first chapter
 
 mail = Mail
-mail.empty = There is no mail.
+mail.empty = You have no mail.
 mail.welcome.title = A welcome gift
-mail.welcome.from = The team
-mail.welcome.text = Welcome. Here are a few things to start with.
+mail.welcome.from = The Afterquiet team
+mail.welcome.text = Welcome to Afterquiet. Here are a few things to help you start.
 
-raise = Raise
-raise.button = Raise
+raise = Level up
+raise.button = Level up
 raise.now = Now
 raise.next = Next
 raise.level = Level
@@ -78,7 +78,7 @@ members.empty = Empty
 members.note = A change takes effect in the next fight.
 
 home.change = Change
-home.pick = Who stands here?
+home.pick = Who stands on your home screen?
 
 story.after = Win the fight after chapter {0}
 story.rounds = {0} rounds
@@ -94,7 +94,7 @@ result.retry = Try again
 result.next = Next chapter
 result.heroes = Heroes
 
-problem.copy = The save file could not be read, so the copy before it was loaded.
-problem.newer = This save is from a newer version of the game, so nothing is being saved.
-problem.unreadable = The save files could not be read. They were kept, and a new game was started.
-problem.save = The last change could not be saved.
+problem.copy = Your saved game could not be read, so an older copy of it was loaded.
+problem.newer = This save is from a newer version, so your progress is not being saved. Update the game.
+problem.unreadable = Your saved game could not be read. The old files were kept, and a new game was started.
+problem.save = Your progress could not be saved. Check that your phone has free space.
