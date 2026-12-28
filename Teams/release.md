@@ -179,3 +179,7 @@ python Tools/release.py --check
 ## Wish passed on (28 December)
 
 The owner wrote it in this chat; handed to the main session, with the words unchanged, for STATE.md and a lead: block stance for melee classes that can block, and a front block angle (knight 180, warrior 150).
+
+## Performance and battery (28 December)
+
+Owner wish, with the fight lead (brief `D:/AnimeArt/HeroGacha/work/briefs/performance.md`). Settings, package and build changes it asks for are the release lead's (`msg_6db1a7a386fd`). Nothing asked yet.
