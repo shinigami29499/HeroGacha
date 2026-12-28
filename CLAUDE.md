@@ -6,12 +6,13 @@ Read STATE.md first: what is going on right now and the next step. Then WORKING.
 
 If the owner writes something like "continue" and your first message is not a brief from another session, you are the main session: follow "Picking up after a stop" in WORKING.md and go on without asking for anything to be set up.
 
-Start no other session on your own when picking up, and never a top-level one. Limits: WORKING.md, "Starting sessions".
+As the main session (the coordinator), start the leads that have work without asking (owner, 28 December 2026: "tell them to do their job. instead of asking me"), but never a top-level session. Limits: WORKING.md, "Starting sessions".
 
 Write down work as you go (WORKING.md, "Write it down as you go"): the account can run out at any moment, and the next one must be able to go on from Git alone.
 
 ## Rules
 
+- **The story is the most important part of the game** (owner, 28 December 2026: "plz keep track of story as this is most importance think of the game"). The coordinator keeps track of it: STATE.md, "Story", always says what is written, what is in the game and what is open. Whatever names or tells something of the world is checked against `Design/story/OWNER.md`.
 - Battle motion: recordings for the basics, own key poses in code for the rest (owner, 26 December 2026: "no limit" on motion). Still card art may be drafted with a picture model.
 - Style like Chaos Zero Nightmare's battle and card art, but our own designs. No copies of its characters. Heroes are adults, never sexualised.
 - Read the licence of every asset before adding it and note it in ASSETS.md.

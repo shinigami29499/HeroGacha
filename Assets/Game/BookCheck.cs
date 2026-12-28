@@ -84,7 +84,7 @@ public static class BookCheck
         int n = 0; foreach (string id in new[] { "down", "stun" }) { yield return Ready(); var w = pane.words.Find(x => Glossary.Head(x.id) == id); if (w.id == null) { log.WriteLine($"picture of {id}: no such word WRONG"); continue; } Down(w.at.center); yield return Opened(); yield return Wait(.15f); yield return shot("explain" + ++n); Up(); yield return Wait(.2f); }
         yield return Ready(); var ask = Hud.Area("helphero"); log.WriteLine($"help button of the hero page: {ask.width / Hud.Unit:0} x {ask.height / Hud.Unit:0} {Say(Mathf.Min(ask.width, ask.height) >= 144 * Hud.Unit - .5f)}");
         log.WriteLine($"page, {touch("back")}"); yield return null; yield return null; log.WriteLine($"gallery, {touch("back")}, {Hud.Page} {Say(Hud.Page == "pause")}"); yield return null;
-        yield return Options(log, touch, shot); yield return Resting(log); yield return Manual(log, mean, touch, shot); yield return Yard(log, touch, shot);
+        yield return Options(log, touch, shot); yield return World(log, touch, shot); yield return Homes(log, touch, shot); yield return Resting(log); yield return Manual(log, mean, touch, shot); yield return Yard(log, touch, shot);
         // Every page has been open by now, so every button is known.
         var gaps = Hud.HelpGaps(); log.WriteLine($"help, without an entry: {(gaps.Count == 0 ? "nothing" : string.Join(" ", gaps))} {Say(gaps.Count == 0)}");
     }
@@ -133,14 +133,50 @@ public static class BookCheck
         Saved.Rate = kept; Frames.Pretend = null; Frames.Held = held; Frames.Apply();
     }
 
+    /// <summary>The story of the world: from the menu, every paragraph of the file on the page and all of it inside its panel, and back. Begins and ends in the pause menu.</summary>
+    static IEnumerator World(StringWriter log, Func<string, string> touch, Func<string, IEnumerator> shot)
+    {
+        IEnumerator Calm() { yield return null; for (int i = 0; i < 200 && Hud.Fading; i++) yield return null; for (int i = 0; i < 20; i++) yield return null; }
+        string s = touch("legend"); yield return Calm(); var now = Hud.LegendState; var file = Resources.Load<TextAsset>("world"); int paragraphs = 0, shown = 0;
+        foreach (var raw in (file ? file.text : "").Split('\n')) { var line = raw.Trim(); if (line == "" || line.StartsWith("//") || line.StartsWith("#")) continue; paragraphs++; if (now.words != null && now.words.Contains(line)) shown++; }
+        log.WriteLine($"world story, {s}: page {Hud.Page}, {shown} of {paragraphs} paragraphs, past the panel {Mathf.Max(0, now.over):0} {Say(Hud.Page == "legend" && paragraphs > 0 && shown == paragraphs && now.over <= 0)}"); yield return shot("legend");
+        s = touch("legendback"); yield return Calm(); log.WriteLine($"world story, {s}: page {Hud.Page} {Say(Hud.Page == "pause")}");
+    }
+
+    /// <summary>The home screen and the title: in from the head of the pause menu, every place on it large enough and alone, every page opened from it leads back to it, the title leads to it and Story into the fight. Begins and ends in the pause menu.</summary>
+    static IEnumerator Homes(StringWriter log, Func<string, string> touch, Func<string, IEnumerator> shot)
+    {
+        IEnumerator Calm() { yield return null; for (int i = 0; i < 200 && Hud.Fading; i++) yield return null; for (int i = 0; i < 40; i++) yield return null; }
+        string s = touch("pausehome"); yield return Calm(); log.WriteLine($"home, {s}: page {Hud.Page} {Say(Hud.Page == "home")}"); yield return shot("home");
+        var names = new List<string> { "homehero", "homenews", "homestory", "homesettings", "homeheroes", "hometeam", "homeplayground", "homeplay" }; if (Hud.Where("homehelp").x >= 0) names.Add("homehelp");
+        string bad = ""; for (int i = 0; i < names.Count; i++) { var a = Hud.Area(names[i]); if (Mathf.Min(a.width, a.height) < 144 * Hud.Unit - .5f) bad += $" {names[i]} {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0};"; if (a.xMin < 0 || a.yMin < 0 || a.xMax > Screen.width + .5f || a.yMax > Screen.height + .5f) bad += $" {names[i]} past the glass;"; for (int k = i + 1; k < names.Count; k++) if (a.Overlaps(Hud.Area(names[k]))) bad += $" {names[i]} over {names[k]};"; }
+        log.WriteLine($"home, {names.Count} places to touch{bad} {Say(bad == "")}");
+        foreach (var (on, page, back) in new[] { ("homeheroes", "heroes", "back"), ("hometeam", "team", "teamback"), ("homesettings", "settings", "setback"), ("homenews", "news", "newsback"), ("homestory", "legend", "legendback"), ("homehero", "hero", "") })
+        {
+            s = touch(on); yield return Calm(); log.WriteLine($"home, {s}: page {Hud.Page} {Say(Hud.Page == page)}");
+            if (back == "") { Hud.Back(); yield return Calm(); Hud.Back(); } else s = touch(back); yield return Calm(); log.WriteLine($"home, back from {page}: page {Hud.Page} {Say(Hud.Page == "home")}");
+        }
+        Hud.Open("title"); yield return Calm(); log.WriteLine($"title: page {Hud.Page} {Say(Hud.Page == "title")}"); yield return shot("title");
+        s = touch("titlearea"); yield return Calm(); log.WriteLine($"title, {s}: page {Hud.Page} {Say(Hud.Page == "home")}");
+        s = touch("homeplay"); yield return Calm(); int chapters = Hud.ChapterState.all; log.WriteLine($"story, {s}: page {Hud.Page}, {chapters} chapters {Say(Hud.Page == "chapters" && chapters > 0)}"); yield return shot("chapters");
+        float worst = float.MinValue; string lost = "";
+        for (int i = 0; i < chapters; i++)
+        {
+            s = touch("chapter" + i); yield return Calm(); if (Hud.Page != "chapter") { lost += " " + s; continue; } worst = Mathf.Max(worst, Hud.ChapterState.over); if (i == 0 || i == 5) yield return shot("chapter-" + (i + 1)); if (i < chapters - 1) { touch("chapterback"); yield return Calm(); }
+        }
+        log.WriteLine($"story, every chapter opens{lost}, the longest runs {Mathf.Max(0, worst):0} past its panel {Say(lost == "" && worst <= 0)}");
+        s = touch("chapterfight"); yield return Calm(); log.WriteLine($"story, {s}: page '{Hud.Page}', the fight goes on {Say(Hud.Page == "" && !Fx.Paused)}");
+        Hud.Open("pause"); yield return Calm();
+    }
+
     /// <summary>Battery: on every page that covers the fight the camera draws nothing, a still page is drawn about 30 times a second, and both are back in the fight. No finger may be on the glass meanwhile. Begins and ends in the pause menu.</summary>
     static IEnumerator Resting(StringWriter log)
     {
         IEnumerator Calm() { float t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t < 2.5f || Hud.Fading && Time.realtimeSinceStartup - t < 8) yield return null; }
         var cam = Camera.main; int held = Frames.Held, mask = cam.cullingMask == 0 ? -1 : cam.cullingMask; Frames.Held = 0; Frames.Apply();
-        foreach (string page in new[] { "pause", "settings", "help", "heroes", "hero", "team", "news", "pause" })
+        foreach (string page in new[] { "home", "title", "chapters", "chapter", "pause", "settings", "legend", "help", "heroes", "hero", "team", "news", "pause" })
         {
-            Hud.Open(page); yield return Calm(); int cards = page is "heroes" or "hero" ? Hud.Films(page).cards : 0, want = cards > 0 ? 1 : Mathf.Max(1, Application.targetFrameRate / 30), every = UnityEngine.Rendering.OnDemandRendering.renderFrameInterval;
+            Hud.Open(page); yield return Calm(); int cards = page is "home" or "title" or "heroes" or "hero" ? Hud.Films(page).cards : 0, want = cards > 0 ? 1 : Mathf.Max(1, Application.targetFrameRate / 30), every = UnityEngine.Rendering.OnDemandRendering.renderFrameInterval;
             log.WriteLine($"battery, page {page}: the camera draws {(cam.cullingMask == 0 ? "nothing" : "the fight")}, every {every}. picture of {Application.targetFrameRate} a second is drawn, {cards} moving cards {Say(Hud.Page == page && cam.cullingMask == 0 && every == want)}");
         }
         Hud.Open(""); yield return null; yield return null;
@@ -326,8 +362,8 @@ public static class BookCheck
             }
         }
         // From night to evening, through all of them, from snow back to night; then two quickly after each other.
-        foreach (int k in new[] { 0, 1, 2, 3, 4, 3, 0 }) { string from = Weather.Names[Weather.Kind], said = ""; yield return Watch(log, $"menu, {from} to {Weather.Names[k]}", mean, 0, () => said = touch("weather" + k)); if (Weather.Kind != k) log.WriteLine($"soft, {said}: weather is {Weather.Names[Weather.Kind]} WRONG"); }
-        yield return Watch(log, "menu, two weathers at once", mean, 0, () => { touch("weather3"); touch("weather4"); });
+        foreach (int k in new[] { 0, 1, 2, 3, 4, 3, 0 }) { string from = Weather.Names[Weather.Kind], said = ""; touch("weather"); yield return null; yield return null; yield return Watch(log, $"menu, {from} to {Weather.Names[k]}", mean, 0, () => said = touch("weather" + k)); if (Weather.Kind != k) log.WriteLine($"soft, {said}: weather is {Weather.Names[Weather.Kind]} WRONG"); }
+        touch("weather"); yield return null; yield return null; yield return Watch(log, "menu, two weathers at once", mean, 0, () => { touch("weather3"); Hud.PickWeather(4); });
         Weather.Set(sky); Hud.Open("pause"); yield return null;
     }
 

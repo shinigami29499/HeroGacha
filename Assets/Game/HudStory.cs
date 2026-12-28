@@ -52,6 +52,44 @@ public partial class Hud
         }
     }
 
+    // ---------------------------------------------------------------- the story of the world
+
+    RectTransform legend; float legendOver; string legendWords;          // legendOver: how far the text runs past its panel
+
+    /// <summary>The page "legend", out of the pause menu: the story of the world from Resources/world.txt ("# " heading, a paragraph a line), in the look of a hero's story, over two columns like an open book.</summary>
+    void Legend()
+    {
+        if (legend) return;
+        var all = Hall("Legend", out legend); var back = Header(all, "legendback", "Records", () => Open(hub)); var way = back.GetComponentInChildren<Tap>(); Reach(way, 26, 28, 170, 144); places["legendbackarea"] = (RectTransform)way.transform;
+        const float wide = 1840, high = 896, pad = 80, gap = 120, column = (wide - 2 * pad - gap) / 2, top = 48, room = high - 2 * top, head = 74;
+        var r = At(all, 40, 140, wide, high); Flat(At(r, 0, 6, wide, high), new Color(.1f, .1f, .18f, .3f)).Round(16).Soft(32); Flat(At(r, 0, 0, wide, high), Color.white).Round(16); Flat(At(r, wide / 2 - 1, top, 2, room), A(Hair, .5f));
+        var told = new List<Text>(); string title = "";
+        foreach (var raw in (Resources.Load<TextAsset>("world") is { } file ? file.text : "").Split('\n'))
+        {
+            var line = raw.Trim(); if (line == "" || line.StartsWith("//")) continue; if (line.StartsWith("# ")) { title = line[2..]; continue; }
+            var t = Word(At(r, pad, 0, column, 40), line, 38, Ink, TextAnchor.UpperLeft, false, false, true); t.lineSpacing = 1.1f; told.Add(t);
+        }
+        Word(At(r, pad, top, column, 56), title, 44, new Color(.76f, .34f, .10f), TextAnchor.UpperLeft, true, false);
+        // The largest letters with which all of it fits; the paragraphs stay in their order, the columns as even as that allows.
+        var tall = new float[told.Count]; int cut = 0; float longest = 0;
+        for (int size = 38; ; size -= 2)
+        {
+            for (int i = 0; i < told.Count; i++) { told[i].fontSize = size; tall[i] = told[i].preferredHeight; }
+            longest = float.MaxValue;
+            for (int k = 1; k <= told.Count; k++) { float left = head, right = 0; for (int i = 0; i < told.Count; i++) { if (i < k) left += tall[i] + (i < k - 1 ? size * .8f : 0); else right += tall[i] + (i < told.Count - 1 ? size * .8f : 0); } float most = Mathf.Max(left, right); if (most < longest) { longest = most; cut = k; } }
+            if (longest <= room || size <= 28) break;
+        }
+        float y = top + head;
+        for (int i = 0; i < told.Count; i++)
+        {
+            if (i == cut) y = top; var at = told[i].rectTransform; at.anchoredPosition = new Vector2(i < cut ? pad : pad + column + gap, -y); at.sizeDelta = new Vector2(column, tall[i]); y += tall[i] + told[i].fontSize * .8f;
+        }
+        legendOver = longest - room; legendWords = title + "\n" + string.Join("\n", told.ConvertAll(t => t.text));
+    }
+
+    /// <summary>Only for checks: the words on the page of the world's story, and how far they run past the panel.</summary>
+    public static (string words, float over) LegendState => (one.legendWords, one.legendOver);
+
     // ---------------------------------------------------------------- only for checks
 
     /// <summary>Only for checks: these stories instead of those of the file; null: the file again. Call it away from the hero page.</summary>
