@@ -8,7 +8,7 @@ Written by the main session only (the coordinator). Last change: 29 December 202
 
 **The owner's answers, 03:10:** Evamor drawn again after the first picture, older (Eva about as old as the others, Mor the younger sister, clothing kept, weapons better); face cards good, Lielle's third becomes a traitor's smile; Celestia's clip accepted (`card-video/celestia-flow-2026-12-29.mp4`); Nashira settled, dark element; downloads allowed, "can download anything if needed for others as well" (free ones, licence read first and noted in ASSETS.md). Lin's stance: **B, after Ali** (owner: "i would pick ally"), in place of the coordinator's C. **Lasting rule for every body** (owner: "btw clse from the front and fro the back then stand straight don't till left or right. even in normel . don't ever till model left or right too much"): seen from the front or back a body stands straight; the motion lead sets limits and a check.
 
-**Sound recordings:** the company proxy blocks sonniss.com (seen in the owner's Chrome, 03:30), and probably refused our scripts too. We do not work around it, also not over the second server. Either the owner loads the nine files of GDC 2024 (https://sonniss.com/gameaudiogdc, 23.5 GB, licence read) in a network of their own, or the interface lead finds free sounds at a source that is open here, with the licence read and no copy of a blocked site.
+**Sound recordings:** corrected 03:40: this PC (SHINIGAMI) has no company block. Claude in Chrome was connected to Edge on another machine, the owner's company one, and only that one is blocked. Here sonniss.com asks every script to prove it is a person (Cloudflare), which we do not get round. The page is open in the owner's Chrome on this PC; they click the nine files of GDC 2024 (23.5 GB, licence read). They go to `D:\AnimeArt\HeroGacha\sound`.
 
 | Version | What is in it | Where it stands |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ Written by the main session only (the coordinator). Last change: 29 December 202
 | UI writer | texts of Lielle's rules, done | texts of Evamor's skills |
 | Release | 1.24 shipped | 1.25 in three parts, the .exe tried by hand |
 
-**Waits for the owner's eye:** in the morning everything the night has made; the old and new dome side by side. **Only the owner can do:** try a version on the phone; load the nine sound files outside the company network.
+**Waits for the owner's eye:** in the morning everything the night has made; the old and new dome side by side. **Only the owner can do:** try a version on the phone; click the nine sound files in Chrome on this PC.
 
 ## The big push (28 December, 23:15), older than "Now"
 
