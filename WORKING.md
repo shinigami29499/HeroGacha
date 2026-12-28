@@ -60,8 +60,9 @@ Questions go up one level at a time: worker, lead, main session, owner. The owne
 
 | Lead | Area | Usual workers |
 | --- | --- | --- |
-| Design team lead | card and character art, 3D models with their skeletons; judges how motion looks | one for each character and kind of art; the one who did not make it tests it |
+| Design team lead | card art, character design, model sheets, skill pictures, moving cards, Google Flow; judges the look of everything, models and motion too | one for each character and kind of art; the one who did not make it tests it |
 | Fight team lead | rules, skills, damage, stats, classes, targeting, enemy behaviour, balance, camera, saved progress and the systems behind the screens, their checks; sets **when** a blow counts | rules; systems; each tests the other's work |
+| Model lead | 3D bodies: shape, face, hair, clothes, skeleton, weights, weapons that are solid, export into Unity; built from the design lead's drawings (owner, 29 December 2026: "Yes, split it") | one for each body |
 | Motion lead | how every body in the fight moves: stance, walk and run, turning, blows, block, dodge, being hit, falling; hands on weapons; hair, robe and cape; the code and checks of it (owner, 29 December 2026: "Yes, start one"). Builds each move to the moment the fight lead sets, and never changes that moment, a reach or a number | one for each hero |
 | VFX lead | how every effect looks and is built: fire, smoke, light, beam, crater, ground marks, hit marks; their code, shaders and checks (owner, 28 December 2026). The design lead judges the look | one for each effect |
 | Interface team lead | layout, screen code and drawings of menus, pages and the blocks in the fight; no player text | pages; each tests the other's work |
@@ -183,7 +184,7 @@ Find the tiers in the tool's own model list, never from memory, and take the new
 | Main session: reads short requests right, decides, passes on | Middle, medium | Strong, medium |
 | Fight team lead: a fault breaks fights | Middle, high | Strong, high |
 | Motion lead: hard code, turned down before | Middle, high | Strong, high |
-| VFX lead, design team lead: the owner's eye judges, hard to get right | Middle, medium | Strong, high |
+| VFX lead, design team lead, model lead: the owner's eye judges, hard to get right | Middle, medium | Strong, high |
 | Story team lead: the most important part of the game | Middle, medium | Strong, high |
 | Interface team lead: screens are drawn first and checks exist | Middle, medium | Strong, medium |
 | UI writer lead: short texts with written rules | Middle, medium | Middle, high |
@@ -192,7 +193,9 @@ Find the tiers in the tool's own model list, never from memory, and take the new
 | Worker: a usual task | Middle, medium | Middle, medium |
 | Worker: hard code | Middle, high | Middle, high |
 
-The column for Max was set anew on 29 December 2026 (owner: "retrace model effect even this one coor / set it to their correct model suggestion"). Before that nearly every session ran on Strong, high, whatever its work. **The main session looks at model and effort of every session when it starts one and when a version is out,** and sets them back to this table.
+The column for Max was set anew on 29 December 2026 (owner: "retrace model effect even this one coor / set it to their correct model suggestion"). Before that nearly every session ran on Strong, high, whatever its work. **The main session looks at model and effort of every session when it starts one and when a version is out,** and sets them back to this table. **Never after each task:** a change of model makes the new one read the whole history again without the cache, so it is done once, at a version or with a fresh session.
+
+**Sketch first** (29 December 2026): a new hero or a new look is shown to the owner as one quick sketch; sheet, card and model come after the yes.
 
 On Pro, Strong is only for one job that a lead failed twice, then it goes back. Light only if the owner allows it for that tool. Never above high.
 

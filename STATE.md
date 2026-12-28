@@ -1,8 +1,8 @@
 # State of the work
 
-Written by the main session only (the coordinator). Last change: 29 December 2026, 02:15. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
+Written by the main session only (the coordinator). Last change: 29 December 2026, 02:10. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
 
-## Now (29 December, 02:15): read this first, it beats everything older below
+## Now (29 December, 02:10): read this first, it beats everything older below
 
 | Version | What is in it | Where it stands |
 | --- | --- | --- |
@@ -18,7 +18,8 @@ Written by the main session only (the coordinator). Last change: 29 December 202
 | Fight | hands motion over | stacks, Lielle stands longer, rules of Evamor |
 | Motion (new) | takes over; Celestia's staff and sleeves | Lielle's moves, Evamor's plan |
 | VFX | Lin's covering fire | Unity turn for 1.25, Fire Dome as a shell of fire, slashes |
-| Design | Celestia's grip; three versions of Lin's card | Evamor's sheet, Lielle's body, skill pictures (Celestia first) |
+| Design (cards and drawings) | finishes Celestia's grip; three versions of Lin's card | Evamor's sheet, skill pictures (Celestia first) |
+| Model (new) | takes over; Lielle's body | heads from the side, Evamor's two bodies after the sheet |
 | Interface | 1.24 in Unity | numbers and bars for 1.25, the new look |
 | UI writer, Story | idle, all delivered | texts of Evamor's skills; whatever changes |
 | Release | waits for 1.24 | build, ship, clean-up test |
@@ -211,7 +212,7 @@ Picks taken by the coordinator on 28 December, each open to a "no": hero page A 
 
 ## Models now
 
-Tiers: [WORKING.md](WORKING.md), "Agent budget". Checked 28 December 2026, account **Team Premium** (take the Max column). Set on 29 December, 02:10, after the table there: **Opus 5.6 high:** fight, motion, VFX, design, story. **Opus 5.6 medium:** coordinator, interface. **Sonnet 5.6 high:** UI writer, release.
+Tiers: [WORKING.md](WORKING.md), "Agent budget". Checked 28 December 2026, account **Team Premium** (take the Max column). Set on 29 December, 02:10, after the table there: **Opus 5.6 high:** fight, motion, VFX, design, model, story. **Opus 5.6 medium:** coordinator, interface. **Sonnet 5.6 high:** UI writer, release.
 
 | Tool | Strong | Middle | Light |
 | --- | --- | --- | --- |
