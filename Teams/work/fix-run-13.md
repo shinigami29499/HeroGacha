@@ -1,8 +1,8 @@
 # Fails of the run of 1.3 (`live-9b8025d`)
 
 - **Task:** the release lead, 28 December: `0e05687` went out in 1.3 with these lines ("ship minor bugs, send them back"); fix, then join the release queue. Log `E:/Project/HeroGacha/Logs/live-9b8025d/touch.txt` (read only)
-- **Held by:** nobody yet; logged by the Fight team lead (local_7b4b30c7-db77-4216-b75e-dca98d03b760) at the owner's stop, 28 December 2026 06:00
-- **Status:** not started, since 28 December 2026
+- **Held by:** orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5 (main session, doing the fight role), since 28 December 2026, from the fight team lead
+- **Status:** working, since 28 December 2026
 - **Lines** (find first whether the game or the check is wrong):
   1. [ ] `status too much poison, bar / block: segments 0.000 of life 0.665` and `status deadly poison: WRONG`
   2. [ ] `status enemy after 1.01 s: ... stun 1.02 to 1.17`
