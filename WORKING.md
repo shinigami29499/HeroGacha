@@ -60,8 +60,9 @@ Questions go up one level at a time: worker, lead, main session, owner. The owne
 
 | Lead | Area | Usual workers |
 | --- | --- | --- |
-| Design team lead | card and character art, 3D models, their moves and cloth | one for each character and kind of art; the one who did not make it tests it |
-| Fight team lead | rules, skills, heroes' bodies and motion, camera, saved progress and the systems behind the screens, their checks | rules; motion; each tests the other's work |
+| Design team lead | card and character art, 3D models with their skeletons; judges how motion looks | one for each character and kind of art; the one who did not make it tests it |
+| Fight team lead | rules, skills, damage, stats, classes, targeting, enemy behaviour, balance, camera, saved progress and the systems behind the screens, their checks; sets **when** a blow counts | rules; systems; each tests the other's work |
+| Motion lead | how every body in the fight moves: stance, walk and run, turning, blows, block, dodge, being hit, falling; hands on weapons; hair, robe and cape; the code and checks of it (owner, 29 December 2026: "Yes, start one"). Builds each move to the moment the fight lead sets, and never changes that moment, a reach or a number | one for each hero |
 | VFX lead | how every effect looks and is built: fire, smoke, light, beam, crater, ground marks, hit marks; their code, shaders and checks (owner, 28 December 2026). The design lead judges the look | one for each effect |
 | Interface team lead | layout, screen code and drawings of menus, pages and the blocks in the fight; no player text | pages; each tests the other's work |
 | UI writer lead | every interface word a player reads: skill texts, tooltips, help, menus, patch notes, `Design/WORDS.md`; studies how good games write | none usually |
