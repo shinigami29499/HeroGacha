@@ -58,6 +58,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- 28 December: "For story i want beatiful word". Story lead: beautiful prose, the facts still only the owner's.
 - 28 December: "Okay. Bypass for those lead, also their word is final as in put in the game and do not change". Caveman off for the story and interface leads; their text goes into the game unasked. This replaces the waiting yes on the story and the before-and-after page for tooltips.
 - 28 December: "Removed added as detail I shall decide. Then again ur wrtien sound like shit. Is this afected by cavemen rule? Check for tooltips lead as well". Story lead: rewrite from the owner's words only, in natural prose, our additions kept apart. Interface lead: check every player text, show before and after first. Rule added to `CLAUDE.md`.
 - 28 December, with a phone screenshot of the pause menu: "Need better menu" (`D:\AnimeArt\HeroGacha\work\ui\pause-menu-2026-12-28.jpg`). Interface lead: drawing with choices first. The picture shows 1.15 running on the owner's phone and fetching 1.18: the first sign of the update route working on the phone.
