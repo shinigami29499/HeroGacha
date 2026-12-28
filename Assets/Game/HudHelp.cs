@@ -28,7 +28,7 @@ public partial class Hud
     static readonly Rect HelpRoom = new(476, 128, 1394, 952);          // beside the list at the left; what can be dragged reaches to the lower edge
     bool HelpWay => HelpBook.Count > 0;
 
-    RectTransform help, helpBack, helpBody; CanvasGroup helpFade; (Vector2, float) helpBuilt; string helpFrom = "pause";
+    RectTransform help, helpBack, helpBody; CanvasGroup helpFade; ScrollRect rail; GameObject railUp, railDown; string railOf; (Vector2, float) helpBuilt; string helpFrom = "pause";
     /// <summary>One colour for each category, so that a player knows where he is.</summary>
     static readonly Color[] HelpColors = { new(1, .50f, .13f), new(.18f, .50f, .77f), new(.75f, .33f, .10f), new(.20f, .55f, .35f), new(.16f, .55f, .60f), new(.48f, .24f, .75f), new(.71f, .20f, .17f), new(.62f, .45f, .08f), new(.33f, .38f, .52f), new(.12f, .50f, .46f), new(.60f, .24f, .48f), new(.36f, .45f, .12f), new(.24f, .29f, .66f) };
     Color HelpColor(int chapter) => HelpColors[chapter % HelpColors.Length];
@@ -71,12 +71,32 @@ public partial class Hud
     }
 
     /// <summary>The way from the page of a hero: a round button left of the team positions.</summary>
-    void HelpButton(RectTransform all) { var r = At(all, 1386, 28, 64, 64); places["helphero"] = r; Flat(r, Color.white).Capsule(32); Flat(At(r, 0, 0, 64, 64), Hair).Capsule(32).Line(1.5f); Word(At(r, 0, 0, 64, 64), "?", 34, Fire, TextAnchor.MiddleCenter, true, false); OnTap(Flat(At(r, -8, -20, 80, 104), Clear), () => Open("help")); }
+    void HelpButton(RectTransform all) { var r = At(all, 1386, 28, 64, 64); Flat(r, Color.white).Capsule(32); Flat(At(r, 0, 0, 64, 64), Hair).Capsule(32).Line(1.5f); Word(At(r, 0, 0, 64, 64), "?", 34, Fire, TextAnchor.MiddleCenter, true, false); var tap = At(r, -60, -28, 144, 144); places["helphero"] = tap; OnTap(Flat(tap, Clear), () => Open("help")); }
 
     void Help()
     {
         var size = (((RectTransform)pages).rect.size, pages.GetComponent<Canvas>().scaleFactor); if (help && helpBuilt == size || !HelpWay) return; Forget("help", ref help); helpBuilt = size; ruler = Prose.Ruler(plain, heavy, size.scaleFactor);
-        var all = Hall("Help", out help); helpBack = Header(all, "helpback", "Help", HelpUp); helpBody = At(all, 0, 0, 1920, 1080); HelpGo(helpView, helpAt, helpEntry, true);
+        var all = Hall("Help", out help); helpBack = Header(all, "helpback", "Help", HelpUp); var way = helpBack.GetComponentInChildren<Tap>(); Reach(way, 26, 28, 170, 144); places["helpbackarea"] = (RectTransform)way.transform; helpBody = At(all, 0, 0, 1920, 1080); HelpGo(helpView, helpAt, helpEntry, true);
+    }
+
+    /// <summary>Makes the area of a touch larger than what is drawn: from so far left of its button and above it, so wide and so high.</summary>
+    static void Reach(Tap tap, float left, float up, float w, float h) { var r = (RectTransform)tap.transform; r.anchoredPosition = new Vector2(-left, up); r.sizeDelta = new Vector2(w, h); }
+
+    /// <summary>Only for checks: how many points of the screen one unit of the pages has.</summary>
+    public static float Unit => one.pages.GetComponent<Canvas>().scaleFactor;
+    /// <summary>Only for checks: every place of the help book that can be touched now, with what of its area is in sight.</summary>
+    public static List<(string name, Rect seen)> HelpTaps() => Taps(one.help);
+    static List<(string name, Rect seen)> Taps(RectTransform page)
+    {
+        var all = new List<(string, Rect)>(); if (!page) return all;
+        foreach (var tap in page.GetComponentsInChildren<Tap>())
+        {
+            string name = null; foreach (var p in one.places) if (p.Value && p.Key != "back" && (p.Value == tap.transform || p.Value == tap.transform.parent && name == null)) name = p.Key;          // a button larger than its drawing has a place of its own
+            var seen = Corners((RectTransform)tap.transform); var mask = tap.GetComponentInParent<RectMask2D>(); if (mask) { var v = Corners((RectTransform)mask.transform); seen = Rect.MinMaxRect(Mathf.Max(seen.xMin, v.xMin), Mathf.Max(seen.yMin, v.yMin), Mathf.Min(seen.xMax, v.xMax), Mathf.Min(seen.yMax, v.yMax)); }
+            all.Add((name ?? "unnamed", seen));
+        }
+        return all;
+        static Rect Corners(RectTransform r) { var c = new Vector3[4]; r.GetWorldCorners(c); return Rect.MinMaxRect(c[0].x, c[0].y, c[2].x, c[2].y); }
     }
 
     /// <summary>One page back; from the categories out of the book.</summary>
@@ -113,12 +133,12 @@ public partial class Hud
     /// <summary>The first page: what a new player needs first as a wide strip, the other categories below it, four in a row, each with the names of its entries.</summary>
     void HelpStart(RectTransform on)
     {
-        var first = HelpBook[0]; var r = HelpPlate(on, 50, 128, 1820, 116, () => HelpGo(1, 0, 0, false), "chapter0"); HelpBadge(r, 24, 14, 88, first.cards[0].sign, HelpColor(0));
-        Word(At(r, 136, 14, 480, 48), first.title, 38, Ink, thick: true, dark: false); Word(At(r, 136, 64, 480, 36), first.about, 26, Lead, dark: false); Word(At(r, 640, 34, 1150, 48), HelpNames(first), 30, Ink, dark: false);
-        int rows = (HelpBook.Count + 2) / 4; float w = 440, h = Mathf.Min(398, (792 - (rows - 1) * 20) / Mathf.Max(1, rows));
+        var first = HelpBook[0]; var r = HelpPlate(on, 50, 144, 1820, 144, () => HelpGo(1, 0, 0, false), "chapter0"); HelpBadge(r, 24, 28, 88, first.cards[0].sign, HelpColor(0));
+        Word(At(r, 136, 28, 480, 48), first.title, 38, Ink, thick: true, dark: false); Word(At(r, 136, 78, 480, 36), first.about, 26, Lead, dark: false); Word(At(r, 640, 48, 1150, 48), HelpNames(first), 30, Ink, dark: false);
+        int rows = (HelpBook.Count + 2) / 4; float w = 440, h = Mathf.Min(398, (760 - (rows - 1) * 20) / Mathf.Max(1, rows));
         for (int i = 1; i < HelpBook.Count; i++)
         {
-            int k = i; var c = HelpBook[i]; var tile = HelpPlate(on, 50 + (i - 1) % 4 * (w + 20), 264 + (i - 1) / 4 * (h + 20), w, h, () => HelpGo(1, k, 0, false), "chapter" + i); if (h < 300)
+            int k = i; var c = HelpBook[i]; var tile = HelpPlate(on, 50 + (i - 1) % 4 * (w + 20), 304 + (i - 1) / 4 * (h + 20), w, h, () => HelpGo(1, k, 0, false), "chapter" + i); if (h < 300)
             {
                 // Three rows: a smaller sign, and no names of the entries.
                 HelpBadge(tile, w / 2 - 48, 14, 96, c.cards[0].sign, HelpColor(i));
@@ -130,15 +150,35 @@ public partial class Hud
         }
     }
 
-    /// <summary>The list at the left: the categories, or the entries of the open one. The chosen one is filled with its colour.</summary>
+    const float RailTop = 144, RailStep = 144, RailHigh = 896;          // a row is as high as a finger needs (48 dp)
+
+    /// <summary>The list at the left: the categories, or the entries of the open one. The chosen one is filled with its colour and is wholly in sight; a longer list is pushed up and down, with a sign where there is more.</summary>
     void HelpRail(RectTransform on, int count, int at, string place, Func<int, string> name, Color color, Action<int> pick)
     {
-        float step = Mathf.Min(104, 900f / count), high = step - 16;
+        string of = place == "chapter" ? place : place + helpAt; float off = rail && of == railOf ? rail.content.anchoredPosition.y : 0; railOf = of;
+        // A row that is wholly in sight stays where it is, so that the list does not jump under the finger.
+        if (at * RailStep < off) off = at * RailStep; else if ((at + 1) * RailStep > off + RailHigh) off = (at + 1) * RailStep - RailHigh;
+        float long_ = Mathf.Max(RailHigh, count * RailStep); off = Mathf.Clamp(off, 0, long_ - RailHigh);
+        var view = At(on, 50, RailTop, 390, RailHigh); Flat(view, Clear).raycastTarget = true; view.gameObject.AddComponent<RectMask2D>(); places["helprail"] = view;
+        var list = At(view, 0, 0, 390, long_); rail = view.gameObject.AddComponent<ScrollRect>(); rail.content = list; rail.viewport = view; rail.horizontal = false; rail.scrollSensitivity = 40; rail.movementType = ScrollRect.MovementType.Clamped; list.anchoredPosition = new Vector2(0, off);
         for (int i = 0; i < count; i++)
         {
-            int k = i; bool chosen = i == at; var r = At(on, 50, 132 + i * step, 390, high); places[place + i] = r; Flat(r, chosen ? color : Color.white).Capsule(high / 2); if (!chosen) Flat(At(r, 0, 0, 390, high), Hair).Capsule(high / 2).Line(1.5f);
-            Word(At(r, 0, 0, 390, high), name(i), 30, chosen ? Color.white : Ink, TextAnchor.MiddleCenter, true, false); OnTap(Flat(At(r, 0, 0, 390, high), Clear), () => { if (k != at) pick(k); });
+            int k = i; bool chosen = i == at; var r = At(list, 0, i * RailStep, 390, RailStep); places[place + i] = r; var shape = At(r, 0, 4, 390, 116); Flat(shape, chosen ? color : Color.white).Capsule(58); if (!chosen) Flat(At(shape, 0, 0, 390, 116), Hair).Capsule(58).Line(1.5f);
+            Word(At(shape, 0, 0, 390, 116), name(i), 32, chosen ? Color.white : Ink, TextAnchor.MiddleCenter, true, false); var tap = Flat(At(r, 0, 0, 390, RailStep), Clear); OnTap(tap, () => { if (k != at) pick(k); }); tap.GetComponent<Tap>().late = true;
         }
+        railUp = More(on, 195, RailTop - 36, 1); railDown = More(on, 195, RailTop + RailHigh + 4, -1); Railing();          // above and below the list, over no row
+    }
+
+    /// <summary>The sign that the list goes on: a small dark plate with an arrow head, up (1) or down (-1). A finger goes through it.</summary>
+    GameObject More(RectTransform on, float x, float y, int way)
+    {
+        var r = At(on, x, y, 100, 34); Flat(r, A(Ink, .9f)).Capsule(17); foreach (int side in new[] { -1, 1 }) { var bar = Box(r, Mid, side * 8, 0, 22, 6); bar.localRotation = Quaternion.Euler(0, 0, -side * way * 35); Flat(bar, Color.white).Round(3); }
+        return r.gameObject;
+    }
+
+    void Railing()
+    {
+        if (!rail) return; float y = rail.content.anchoredPosition.y; railUp.SetActive(y > 2); railDown.SetActive(y < rail.content.sizeDelta.y - RailHigh - 2);
     }
 
     /// <summary>A list that can be pushed, beside the one at the left. Returns what the cards stand on.</summary>
@@ -197,7 +237,7 @@ public partial class Hud
     void Helping()
     {
         if (help && !help.gameObject.activeSelf && helpView != 0) HelpGo(0, 0, 0, true);
-        if (helpFade && helpFade.alpha < 1) helpFade.alpha = Mathf.MoveTowards(helpFade.alpha, 1, Tick * 5);
+        Railing(); if (helpFade && helpFade.alpha < 1) helpFade.alpha = Mathf.MoveTowards(helpFade.alpha, 1, Tick * 5);
     }
 
     // ---------------------------------------------------------------- the file
