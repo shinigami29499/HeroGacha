@@ -176,6 +176,14 @@ public static class BookCheck
             }
             log.WriteLine($"playground screen, {job}, {name}: {taps.Count} places to touch{bad} {Say(bad == "" && taps.Count > 12)}"); yield return shot($"play-{job}-{name}");
         }
+        // The hero and the dummies are seen: every standing fighter is left of the panel, at the start of each number of dummies.
+        IEnumerator Sight(Job job, string what)
+        {
+            yield return Frames(5); float t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t < 3) yield return null;          // the camera glides there
+            float edge = Hud.Area("playpanel").xMin; string bad = ""; int seen = 0;
+            foreach (var f in Fighter.All) if (f.Alive) { seen++; float x = Camera.main.WorldToScreenPoint(f.transform.position).x; if (x < 0 || x > edge) bad += $" {f.name} at {x:0};"; }
+            log.WriteLine($"playground screen, {job}, {what}: {seen} in sight left of {edge:0}{bad} {Say(bad == "" && seen > 1)}");
+        }
         int round = Mathf.Max(1, Arena.Round), best = Arena.Best; bool auto = Hero.Auto; float speed = Fx.Speed; string s = touch("playground");
         yield return Until(() => Playground.On && Hud.Page == "play", 10); log.WriteLine($"playground screen, {s}: page {Hud.Page} {Say(Playground.On && Hud.Page == "play")}"); if (!Playground.On) yield break;
         foreach (var job in new[] { Job.Warrior, Job.Healer })
@@ -184,6 +192,10 @@ public static class BookCheck
             var list = Playground.Actions(job); var skills = list.FindAll(a => a.group == Playground.Group.Skills && !a.inside); var tabs = new[] { "Actions", "Defense", "Movement", "Poses" };
             IEnumerator Free() { yield return Until(() => skills[0].can(), 25); }
             log.WriteLine($"playground screen, {job}: page {Hud.Page} {Say(Hud.Page == "play" && Playground.Who == job)}");
+            // The numbers of dummies, first standing still from their places, then fighting back.
+            foreach (string many in new[] { "One", "Three", "Eight" }) { Press("act:" + many); yield return Sight(job, many + ", stand still"); }
+            Press("act:Fight back"); foreach (string many in new[] { "Eight", "Three", "One" }) { Press("act:" + many); yield return Sight(job, many + ", fight back"); }
+            Press("act:Stand still"); yield return Frames(20);
             // The tabs as they are now, later once more with the row of a skill above them.
             foreach (string tab in tabs) { Press("tab:" + tab); yield return Look(job, tab); Hud.Scroll("playbody", 1); yield return Look(job, tab + "-end"); }
             Press("tab:Actions"); yield return Frames(5); yield return Free(); string first = list.Find(a => a.group == Playground.Group.Actions).name; s = Press("act:" + first); yield return null; log.WriteLine($"playground screen, {job}, tap on {first}, {s}: it runs {Say(Playground.Busy)}");
