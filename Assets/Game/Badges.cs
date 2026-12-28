@@ -16,8 +16,8 @@ public class Badges : MaskableGraphic
     public readonly List<Spot> spots = new(); readonly List<Tag> tags = new(); int hidden;
     /// <summary>The longest time seen of each state, for those of which nobody knows how long they last.</summary>
     public readonly float[] longest = new float[32];
-    /// <summary>What the line below this sign shows, 0 if the sign is not there.</summary>
-    public float Share(int id) { for (int i = 0; i < spots.Count; i++) if (spots[i].id == id) return tags[i].share; return 0; }
+    /// <summary>The number on this sign, 0 if the sign is not there or has none.</summary>
+    public int Count(int id) { for (int i = 0; i < spots.Count; i++) if (spots[i].id == id) return tags[i].number; return 0; }
     const int Steps = 24, First = 50;                 // the line moves in so many steps; the first number in the sheet of signs
 
     public override Texture mainTexture => picture ? picture : s_WhiteTexture;

@@ -381,7 +381,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 ! Nothing special
 
 ## Weaken | power
-^ mark:Weaken
+^ mark:AttackDown
 + Lasts: [n:@weakentime s]
 + Again after: at once
 + From: skills

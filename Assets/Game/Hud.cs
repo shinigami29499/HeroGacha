@@ -201,6 +201,6 @@ public partial class Hud : MonoBehaviour
         return (0, 0, -1, -1);
     }
 
-    /// <summary>Only for checks: what the sign of Last Ember in her block shows, 0 to 1.</summary>
-    public static float Heat(Hero h) { foreach (var b in one.blocks) if (b.who == h) return b.signs.Share(EmberMark); return -1; }
+    /// <summary>Only for checks: the number on this sign in the block of this hero, 0: it is not there.</summary>
+    public static int Count(Hero h, Fighter.Mark what) { foreach (var b in one.blocks) if (b.who == h) return b.signs.Count((int)what); return 0; }
 }
