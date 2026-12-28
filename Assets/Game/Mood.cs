@@ -25,7 +25,11 @@ public class Mood : MonoBehaviour
         for (int i = 0; i < Names.Length; i++) shape[i] = Of(skin.sharedMesh, Names[i]) is { } n ? skin.sharedMesh.GetBlendShapeIndex(n) : -1;
     }
 
-    void Set(params (Part part, float share)[] all) { foreach (var (p, v) in all) want[(int)p] = v; }
+    // One for each count, not "params": that made a new list for every face of every picture.
+    void Set((Part part, float share) one) => want[(int)one.part] = one.share;
+    void Set((Part, float) a, (Part, float) b) { Set(a); Set(b); }
+    void Set((Part, float) a, (Part, float) b, (Part, float) c) { Set(a, b); Set(c); }
+    void Set((Part, float) a, (Part, float) b, (Part, float) c, (Part, float) d) { Set(a, b); Set(c, d); }
 
     void LateUpdate()
     {

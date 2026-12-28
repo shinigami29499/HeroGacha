@@ -21,17 +21,18 @@ public class Pose
     }
 
     /// <summary>A mixture; t over 1 goes past the second pose.</summary>
-    public static Pose Mix(Pose a, Pose b, float t)
+    public static Pose Mix(Pose a, Pose b, float t) => Mix(a, b, t, new Pose());
+
+    /// <summary>The same, written into a pose the caller owns, so nothing new is made. Only for a mixture that nobody holds on to after it is used.</summary>
+    public static Pose Mix(Pose a, Pose b, float t, Pose into)
     {
         float F(float x, float y) => x + (y - x) * t; Vector3 V(Vector3 x, Vector3 y) => x + (y - x) * t;
         Vector3 Arc(Vector3 x, Vector3 y) => t > 1 ? V(x, y) : Vector3.Slerp(x, y, t);            // hands swing, they do not cut through the body
-        return new Pose
-        {
-            hip = V(a.hip, b.hip), pelvis = F(a.pelvis, b.pelvis), turn = F(a.turn, b.turn), chest = F(a.chest, b.chest), twist = F(a.twist, b.twist), roll = F(a.roll, b.roll),
-            lead = Arc(a.lead, b.lead), rear = Arc(a.rear, b.rear), leadElbow = V(a.leadElbow, b.leadElbow), rearElbow = V(a.rearElbow, b.rearElbow),
-            leadFoot = V(a.leadFoot, b.leadFoot), rearFoot = V(a.rearFoot, b.rearFoot), leadKnee = V(a.leadKnee, b.leadKnee), rearKnee = V(a.rearKnee, b.rearKnee),
-            leadHeel = F(a.leadHeel, b.leadHeel), rearHeel = F(a.rearHeel, b.rearHeel), leadFree = Mathf.Clamp01(F(a.leadFree, b.leadFree)), rearFree = Mathf.Clamp01(F(a.rearFree, b.rearFree)), open = Mathf.Clamp01(F(a.open, b.open)),
-        };
+        into.hip = V(a.hip, b.hip); into.pelvis = F(a.pelvis, b.pelvis); into.turn = F(a.turn, b.turn); into.chest = F(a.chest, b.chest); into.twist = F(a.twist, b.twist); into.roll = F(a.roll, b.roll);
+        into.lead = Arc(a.lead, b.lead); into.rear = Arc(a.rear, b.rear); into.leadElbow = V(a.leadElbow, b.leadElbow); into.rearElbow = V(a.rearElbow, b.rearElbow);
+        into.leadFoot = V(a.leadFoot, b.leadFoot); into.rearFoot = V(a.rearFoot, b.rearFoot); into.leadKnee = V(a.leadKnee, b.leadKnee); into.rearKnee = V(a.rearKnee, b.rearKnee);
+        into.leadHeel = F(a.leadHeel, b.leadHeel); into.rearHeel = F(a.rearHeel, b.rearHeel); into.leadFree = Mathf.Clamp01(F(a.leadFree, b.leadFree)); into.rearFree = Mathf.Clamp01(F(a.rearFree, b.rearFree)); into.open = Mathf.Clamp01(F(a.open, b.open));
+        return into;
     }
 }
 
@@ -272,7 +273,7 @@ public class Poser
         Vector3 World(Vector3 v) => ahead * v.x + up * v.y + near * v.z;
         Quaternion Flat(float turn) => Quaternion.LookRotation(ahead * Mathf.Cos(turn * Mathf.Deg2Rad) + near * Mathf.Sin(turn * Mathf.Deg2Rad), up);
         Quaternion Frame(float lean, float turn) => Quaternion.AngleAxis(lean, Vector3.Cross(up, ahead)) * Quaternion.AngleAxis(p.roll, Vector3.Cross(up, near)) * Flat(turn);
-        was.Clear(); foreach (var b in all) was[b.Key] = b.Value.bone.rotation;
+        was.Clear(); if (share < 1) foreach (var b in all) was[b.Key] = b.Value.bone.rotation;          // only a half laid pose needs to know how the bones stood
         void Put(HumanBodyBones b, Quaternion q) { if (all.TryGetValue(b, out var t)) t.bone.rotation = share >= 1 ? q * t.rest : Quaternion.Slerp(was[b], q * t.rest, share); }
 
         Vector3 leadAt = World(new Vector3(p.leadFoot.x, 0, p.leadFoot.z)) * leg, rearAt = World(new Vector3(p.rearFoot.x, 0, p.rearFoot.z)) * leg, leadOff = Sole(0, root.position + leadAt, lift, p.leadFree), rearOff = Sole(1, root.position + rearAt, lift, p.rearFree);
@@ -319,6 +320,7 @@ public class Poser
 
         Arm(lead, right ? HumanBodyBones.LeftShoulder : HumanBodyBones.RightShoulder, p.lead, p.leadElbow); Arm(rear, right ? HumanBodyBones.RightShoulder : HumanBodyBones.LeftShoulder, p.rear, p.rearElbow);
         Limb(lead, p.leadFoot, p.leadKnee, p.leadHeel, p.leadFree, leadOff, 0); Limb(rear, p.rearFoot, p.rearKnee, p.rearHeel, p.rearFree, rearOff, 1);
-        if (p.open > 0) foreach (var list in new[] { leftFingers, rightFingers }) foreach (var (t, rest) in list) t.localRotation = Quaternion.Slerp(t.localRotation, rest, p.open * share * .85f);
+        if (p.open > 0) { Open(leftFingers); Open(rightFingers); }
+        void Open(List<(Transform, Quaternion)> list) { foreach (var (t, rest) in list) t.localRotation = Quaternion.Slerp(t.localRotation, rest, p.open * share * .85f); }
     }
 }

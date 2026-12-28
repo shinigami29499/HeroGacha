@@ -61,7 +61,7 @@ public partial class Foe : Ranked
     }
 
     protected override void Awake() { base.Awake(); Light(2); Left++; Seen = true; wait = Random.Range(.5f, 1.8f); shoot = Random.Range(3f, 7f); quiet = 0; }
-    void OnDestroy() { if (Alive) Left--; }
+    protected override void OnDestroy() { base.OnDestroy(); if (Alive) Left--; }
 
     protected override (float often, float times) Lucky => Giant ? (0, 1) : base.Lucky;          // a giant hits hard enough
     public override Defence Toughness => Giant ? Defence.Giant : Thrower ? Defence.FoeAfar : Defence.Foe;
@@ -132,6 +132,8 @@ public partial class Foe : Ranked
         Begin(s);
     }
 
+    static readonly System.Collections.Generic.List<MeshRenderer> shades = new();
+
     void Update()
     {
         shoot -= Time.deltaTime; Grapple();
@@ -141,7 +143,7 @@ public partial class Foe : Ranked
             Tick(Vector3.zero);                       // the fallen still fly, bounce and slide
             // The whole recorded fall is seen, then the body falls apart.
             down += Time.deltaTime; gone = Mathf.Clamp01((down - set.Find("fall").length - .3f) / .8f);
-            if (gone > .3f) foreach (var r in GetComponentsInChildren<MeshRenderer>()) r.enabled = false;       // the painted shadow
+            if (gone > .3f) { GetComponentsInChildren(shades); foreach (var r in shades) r.enabled = false; }          // the painted shadow
             if (gone >= 1) Destroy(gameObject);
             return;
         }
