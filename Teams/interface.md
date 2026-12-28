@@ -8,7 +8,7 @@ Less battery on the pages and the block "Stance" line (fight lead, 28 December 2
 
 ## Handoff to the next lead (28 December 2026)
 
-Why: this lead's history passed about 150k tokens (`WORKING.md`, "Leads: how long they live", c). The main session starts the fresh lead. Work on branch `claude/interface-lead`. Sessions: main `7f390958-ba90-45a5-b8f7-7ea4dad754b5`, release lead `fed68bfb-1806-4495-b1df-8eea90f15963`, fight lead `005b64a7-58ac-478e-b687-ccf2f0b8c7e3` (all `orca_session_id:`).
+Why: this lead's history passed about 150k tokens (`WORKING.md`, "Leads: how long they live", c). The main session starts the fresh lead. Work on branch `claude/interface-lead`. Sessions: main `7f390958-ba90-45a5-b8f7-7ea4dad754b5`, release lead `9143f8c0-7c8d-4fc0-89bd-8d21444bfaae` (since 28 December; `fed68bfb` retired), fight lead `005b64a7-58ac-478e-b687-ccf2f0b8c7e3` (all `orca_session_id:`).
 
 Open points:
 
