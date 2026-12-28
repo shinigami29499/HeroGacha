@@ -47,7 +47,7 @@ public partial class Hud
             string number = great ? "100" : k.rest.ToString("0.#"); var unit = Passage.Lay(great ? "[mana:mana]" : "[wait:sec]", k, 200, 25, ruler); float wide = Measure(number, 38); var c = At(card, Beside, down, 18 + wide + 10 + unit.wide + 18, 60); Flat(c, new Color(.15f, .14f, .21f)).Cut(10);
             Word(At(c, 18, 0, wide, 60), number, 38, Color.white, thick: true, dark: false); Say(c, 18 + wide + 10, 18, unit); foreach (var x in unit.spots) spots.Add(x.id);
         }
-        if (Plays(shown, it.name)) { var job = shown; string play_ = it.name; Orange(card, Beside, Side + Pic - SmallH, false, "skilltry", "Playground", () => TrySkill(job, play_), "play"); }
+        if (Plays(shown, it.name)) { var job = shown; string play_ = it.name; Orange(card, Beside, Side + Pic - SmallH, false, "skilltry", "Try it", () => TrySkill(job, play_), "play"); }
 
         float from = Side + Pic + 30, room = H - from - 28; Passage text; float letters = 31; do text = Passage.Lay(it.text, k, Left, letters, ruler); while ((text.high > room || text.torn) && --letters >= Smallest);
         Say(card, Side, from, text); if (text.high > room || text.torn) skillFault += $" {it.name}: needs {text.high:0} of {room:0};"; foreach (string bad in text.wrong) skillFault += $" {it.name}: {bad};";
