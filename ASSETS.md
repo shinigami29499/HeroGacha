@@ -29,3 +29,4 @@
 - **`Lin Fast Run.fbx`** (`Assets/Moves`, not in Git, lies in the main folder only): Mixamo "Fast Run", from the owner. Free in games; the raw file is not passed on.
 - **Sounds of the fight and the menus**: calculated by the game itself (`Assets/Game/Tones.cs`), no recordings and no files, so no licence.
 - **Three face cards of Lin, Celestia and Lielle** (`Assets/UI/Resources/Cards/<hero>/faces.png`): made in Google Flow with Nano Banana from our own cards, 0 credits, put together by `Tools/face_sheet.py`. Same terms as the card art.
+- **Place behind the home screen** (`Assets/UI/Resources/Places/home.png`): from the design lead (their note with tool and terms is still to be added here); the dark under the menu is added by `Tools/place.py`. The visible star stays.
