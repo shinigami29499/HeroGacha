@@ -14,16 +14,16 @@ Where it is kept: the study and the screen map in `Design/UI.md`, the drawing sc
 
 State: study written; all 22 screens drawn and their paths sent to the coordinator with the rules the owner has to decide and the art the design lead has to make (both at the end of `Design/UI.md`); title and home written in code. Next: heroes and hero page with the 5:7 cards, settings, records, then Story (chapters, stages, team, results). Screens that need rules wait.
 
-### Before everything: 5:7 cards for 1.23 (28 December 2026, 22:41)
+### 1.23 and after (28 December 2026, 23:20)
 
-The owner said ship ("b is good. ship"). 1.23 is 1.22 plus both new cards, the 5:7 screens and the one button size. Branch **`claude/interface-fit` `e01ff4f6`** (on `8b8c9a28`): 5:7 screens, Lin's approved card, Celestia's card B, Lielle's still card. Compiles; **not run in Unity, not READY**.
+**READY sent.** `claude/interface-fit` `19ec6b4c` (5:7 screens, Lin's card, Celestia's card B, Lielle's still card) and, on top of it, `claude/interface-faces` `e8c5500a` (face cards in the fight, closer crops, skill pictures at 512, Fire Dome without angle marks). The release lead takes one of them. Both ran in Unity ("buttons and menus", "bottom row", "columns", "camera drag").
 
-- Waits for: the Unity window, right after the fight lead. Take only card files from the design branch: it also carries `Assets/Celeste` and `Assets/Base`.
-- Unity turn: title, home, hero list, hero page, chapters, team, fight blocks; `touch "buttons and menus"`; then READY to the release lead.
+- "nets 2" in the menu checks: probably meshes left in the open editor from older moving cards; not proven, needs a fresh start of Unity.
+- The finger checks ("glass: ...") failed three times between 23:01 and 23:04 and passed on the same commits from 23:11 on. Cause not found. Asked for: zoom and drag on the phone build. When they fail, run them again before blaming a commit.
+- Lielle's picture shows on chapter 7; the release lead decides.
+- Fight picture: `D:/AnimeArt/HeroGacha/interface/ui3/pictures/fight-face-cards-unity.png`.
 
-**Face cards in the fight** (owner's picture, `Design/UI.md`): `claude/interface-faces` adf3b214, on top of `e01ff4f6`: the cards, the design lead's crops, skill pictures at 512, Fire Dome without angle marks. Compiles, not run. Join it into the next version too. Into 1.23 only if run and ready before it builds, without holding it up. A fight picture goes to the coordinator.
-
-**After it: the next version without Celestia's own body.** The owner turned the body down, and every branch of the next version is built on it (`claude/interface-buttons-join` `4b07dc2a`: playground list, skill page, saved progress). Proposed to the fight lead: one commit on `claude/next-join` that gives her the shared body again (Arena.Of, HolyDress, Celeste.Staff). Waits for the fight lead's answer; then merge it and check the screens.
+**Next version:** `claude/interface-buttons-join` `317195a3`: playground list, skill page, saved progress, the face cards, and the fight lead's `283e54e9`, which switches Celestia's own body off (`Celeste.OwnBody`). Compiles, **never run in Unity**. In the next turn: "buttons and menus", "progress", "playground", "celeste", then `live.sh common`; never `live.sh healer`. By hand: the way back from the playground to the skill page.
 
 ### Then: CZN screen by screen (28 December 2026, night)
 
@@ -35,7 +35,7 @@ The owner wants the look designed again from CZN with a free hand (`Teams/confir
 
 **Orange buttons (owner, 28 December):** `claude/interface-buttons` on 1.22, two sizes in one place (`Orange` in `HudParts.cs`). `claude/interface-buttons-join` (`7e694a1f`) is the same on `claude/next-join`, conflicts solved, and there the saved-progress screens follow too (recruit, level up, team choice, claim, gift, results). **Take the join for the next version**; the first one only if 1.22 gets a small fix of its own. Both compile, neither has run in Unity.
 
-**Next Unity turn** (third in line; the release lead writes when it is ours): the head of `claude/interface-buttons-join` (`4b07dc2a`: every card place 5:7 with Lin's approved card, orange buttons, the writer's line of Unbroken Vow, the fight lead's `f29ec660`, the playground list, the skill page). Look whether Celestia's card for Unbroken Vow still fits (it was one of the longest; if not, the UI writer shortens it). Patch notes of the version: `Teams/words.md` on `claude/ui-writer-2-3c9048` (`5421e33e`). Run `live.sh touch "buttons and menus"`, then `"progress"` (WRONG lines go to the fight lead), then, if there is time, `live.sh common`, which builds the plain grey body (new, never run; an error goes to the fight lead). It makes new meta files in `Assets/Base`: leave them there and tell the fight lead. Unity stays open. Then: results, tested commit and the writer's patch note line to the release lead, and a line to the fight lead, who comes next.
+**Next Unity turn** (third in line; the release lead writes when it is ours): the head of `claude/interface-buttons-join` (`317195a3`: every card place 5:7 with Lin's approved card, orange buttons, the writer's line of Unbroken Vow, the fight lead's `f29ec660`, the playground list, the skill page). Look whether Celestia's card for Unbroken Vow still fits (it was one of the longest; if not, the UI writer shortens it). Patch notes of the version: `Teams/words.md` on `claude/ui-writer-2-3c9048` (`5421e33e`). Run `live.sh touch "buttons and menus"`, then `"progress"` (WRONG lines go to the fight lead), then, if there is time, `live.sh common`, which builds the plain grey body (new, never run; an error goes to the fight lead). It makes new meta files in `Assets/Base`: leave them there and tell the fight lead. Unity stays open. Then: results, tested commit and the writer's patch note line to the release lead, and a line to the fight lead, who comes next.
 
 **Cut-outs of the heroes** (design lead, 28 December): `D:/AnimeArt/HeroGacha/interface-art/lin.png`, `celestia.png`, `lielle.png`, transparent, 2016 high, real detail about 700 to 1000. Lin's is approved and stands in the three drawings (the old file is `ui3/art/lin-old.png`); Celestia's is being reworked, so the old one stays. Asked for: Lin's fire dragon as a layer of its own, cleaner hair edges on Celestia. Backgrounds follow from the design lead when the heavy lock is free.
 
