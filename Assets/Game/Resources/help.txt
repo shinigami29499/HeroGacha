@@ -5,15 +5,15 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 ## Round | again
 + Starts: when the last round ends
 + Ends: when the last enemy falls
-= Story: clear every round to win the fight.
-= Endless fight: goes on until every hero falls.
+= Clear every round to win the fight.
 = Round 1 has 6 enemies, and each round adds 2.
 = Enemies get 12% stronger each round.
-= A giant comes every [n:@giantevery] rounds.
+= Round [n:@giantevery] brings a giant.
 = A fallen hero stays down until a skill can [revive:revive] them.
+= If every hero falls, the fight is lost.
 - Heroes still standing [heal:heal] 25% health.
 - They go back to their columns.
-- In Story you get [n:@roundcoins] coins, even if you lose later.
+- You get [n:@roundcoins] coins, and keep them if you lose later.
 ! Tap Team in the pause menu to change their columns.
 
 # classes Classes
