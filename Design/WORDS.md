@@ -1,6 +1,6 @@
 # Words: how texts of skills and explanations are written
 
-The UI writer lead writes all of them (owner, 28 December 2026: a writer of its own, apart from the story writer): `Kit.cs` and `Celeste.cs` (skills), `Glossary.cs` (explained words), `help.txt`, `notes.txt`, `screens.txt` (the screens behind the saved progress), and the words on the screens. The story and the hero stories are the Story lead's. The page draws them, `WordCheck.cs` checks what they say, `BookCheck.cs` whether they fit.
+The UI writer lead writes all of them (owner, 28 December 2026: a writer of its own, apart from the story writer): `Kit.cs` and `Celeste.cs` (skills), `Glossary.cs` (explained words), `help.txt`, `notes.txt`, `screens.txt` (the screens behind the saved progress), `playground.txt` (one line for each playground move), and the words on the screens. The story and the hero stories are the Story lead's. The page draws them, `WordCheck.cs` checks what they say, `BookCheck.cs` whether they fit.
 
 ## Ground rules
 

@@ -82,7 +82,7 @@ All of these are in `claude/interface-home` (`370eb3db`). The hero page's tab st
 
 ## Patch note lines for the next version
 
-1.22 is out with the name, the title and home screens, the chapters, Records and the new pause menu. These six are for the version after it (checked against `claude/interface-buttons-join`, not seen on a phone). Leave out a line whose change is not in the release.
+1.22 is out with the name, the title and home screens, the chapters, Records and the new pause menu. These six are for the version after it (the line about the size of the orange buttons is left out for room) (checked against `claude/interface-buttons-join`, not seen on a phone). Leave out a line whose change is not in the release.
 
 `## Fight`
 - Your progress is now saved, with level ups, recruits, missions, mail and a shop. Nothing costs real money.
@@ -93,8 +93,12 @@ All of these are in `claude/interface-home` (`370eb3db`). The hero page's tab st
 - Celestia, Sanctuary: it is now smaller, the size of Lin's dome, so it reaches fewer enemies.
 
 `## Screens`
-- Playground: skills and moves are on one board, and the moves every hero shares are under Everyone.
-- The main orange button is now the same size on every page, so Story and Resume are smaller.
+- Playground: moves are now in a list with tabs, each with a short line and a play button.
+- Skills: tap one on a hero's page to read it large, with each marked word explained, and to try it.
+
+## Playground lines and the skill page
+
+The lines stand in `Assets/Game/Resources/playground.txt` on `claude/interface-buttons-join` (`fe82b38b`), the same as `Design/PLAYGROUND_LINES.md`; change them in the game file. The skill page's button is "Try it" (the code still says "Playground" until the Interface lead changes it).
 
 ## Unbroken Vow's skill text
 
