@@ -42,6 +42,8 @@ The owner, 28 December: "plz keep track of story as this is most importance thin
 
 **VFX lead started** (owner: "Yes, start one"): `local_f29e9944-edd0-4c55-aae5-778284a10a73`, all effects; new fire with smoke first. The fight lead keeps rules, bodies, motion, camera and the systems behind the screens.
 
+**Effects reference** (owner: "our fire can learn from this", "even our beam can like learnsome think from it"; `work\fire-owner-2026-12-28\fire-learn-from.webp`): the VFX lead learns from it; the heal beam is held until it has and the owner has seen it. The pack it comes from (Asset Store 283604, $6.50, Built-in only) is not bought.
+
 ## The whole UI (owner, 28 December)
 
 "i want interface lead to go learn how to make good ui and actually make a good UI . now we start design whole thing . take chaos for example. add all ui like that, except game mode current have story mode? got it. go go amazed me". Read as: every screen such a game has, our own look and art, **Story the only game mode** (it does not exist yet). The interface lead studies first, then sends the screen map and home screen; missing game rules come back as a list, never guessed.
