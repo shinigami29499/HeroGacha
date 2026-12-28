@@ -19,7 +19,7 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 
 ## Celestia's barrier (pick open)
 
-- Owner, 28 December: "the close flower effect look bad. find another way" (read by the coordinator as the closed bud of petals, `HolyArt.Barrier`). Three options drawn over a game frame: `Design/barrier/options.jpg` (`Design/barrier/draw.py`): A halo and veil, B folded wings, C circling shields, each full and half used up. Sketches only; **nothing is built until the owner picks**. Sent to the design lead first.
+- Owner, 28 December: "the close flower effect look bad. find another way" (read by the coordinator as the closed bud of petals, `HolyArt.Barrier`). Drawn over a game frame: `Design/barrier/options.jpg` (`Design/barrier/draw.py`), each full and half used up. After the design lead's view (C reshaped, drop B): **A** a halo behind the head in six parts, **C** four arcs of her halo at shoulder height (their pick). Sketches only; **nothing is built until the owner picks**.
 
 ## Now (step 1)
 

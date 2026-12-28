@@ -1,4 +1,4 @@
-# Three holy barriers for the owner to pick from (28 December 2026: "the close flower effect look bad. find another way").
+# Holy barriers for the owner to pick from (28 December 2026: "the close flower effect look bad. find another way").
 # Drawn over a frame of the running game with a simple copy of its camera (44 degrees down), so that sizes are about right.
 # These are sketches of the shapes, not the game's shaders. Run from the repository root:  python Design/barrier/draw.py
 # Needs Logs/holy/evening-barrier-0000.png (no barrier) and -0600.png (today's bud), from HolyCheck's pictures.
@@ -52,92 +52,58 @@ def compose(behind, front):
 def floor_ring(behind, front, r, alpha=1.0):
     behind.band(ring(r, 0, 0, math.pi), 5, PALE, .85 * alpha); front.band(ring(r, 0, math.pi, 2 * math.pi), 5, PALE, .85 * alpha)
 
-# ---------------------------------------------------------------- A: a halo over her head and a thin veil from it
+DEEP = (112, 62, 10)
+def star(L, x, y, d, alpha=1.0, edge=DEEP):
+    L.shape([(x, y - d * 1.6), (x + d * .3, y - d * .3), (x + d, y), (x + d * .3, y + d * .3), (x, y + d * 1.6), (x - d * .3, y + d * .3), (x - d, y), (x - d * .3, y - d * .3)], WHITE, alpha, edge, 2, alpha)
+def sparks(L, points):
+    for x, y in points:
+        d = 8 * S; L.shape([(x, y - d * 1.6), (x + d * .6, y), (x, y + d * 1.6), (x - d * .6, y)], PALE, .85, EDGE, 1.5, .8)
+
+# ---------------------------------------------------------------- A: a halo that stands behind her head
 def halo(kept):          # kept: how many of the six parts are left
-    behind, front = Layer(), Layer(); R, H, r2 = .34, 1.96, .64; step = 2 * math.pi / 6
-    order = [1, 2, 3, 4, 5, 0]          # it runs out around the ring, so that one side is plainly empty
-    floor_ring(behind, front, r2)
+    behind, front = Layer(), Layer(); floor_ring(behind, front, .60, .8)
+    cx, cy, R = 648, 270, 128          # pixels: just behind the head, under the health bar
+    def arc(r, a0, a1, n=18): return [((cx + r * math.sin(a0 + (a1 - a0) * i / n)) * S, (cy - r * math.cos(a0 + (a1 - a0) * i / n)) * S) for i in range(n + 1)]          # clockwise from the top
     for k in range(6):
-        a0, a1 = k * step + .10, (k + 1) * step - .10; back = math.sin((a0 + a1) / 2) > -.2; L = behind if back else front
-        if order.index(k) >= kept: L.line(ring(R, H, a0, a1, 16), EDGE, 3, .35); continue          # a part that is used up: only its trace
-        top, low = ring(R, H, a0 - .09, a1 + .09, 14), ring(r2, .02, a0 - .09, a1 + .09, 14)
-        L.shape(top + low[::-1], PALE, .26 if back else .07)
-        if back:
-            for t in (.0, .5, 1.0):
-                a = a0 - .05 + (a1 - a0 + .1) * t; L.line([P(R * math.cos(a), H, R * math.sin(a)), P(r2 * math.cos(a), .02, r2 * math.sin(a))], WHITE, 2.5, .50)
-        L.band(ring(R, H, a0, a1, 16), 13, GOLD)
-        m = (a0 + a1) / 2; x, y = P(R * math.cos(m), H, R * math.sin(m)); d = 15 * S
-        L.shape([(x, y - d * 1.7), (x + d * .45, y - d * .3), (x + d, y), (x + d * .45, y + d * .3), (x, y + d * 1.7), (x - d * .45, y + d * .3), (x - d, y), (x - d * .45, y - d * .3)], WHITE, 1, EDGE, 2)
+        a0, a1 = k * math.pi / 3 + .09, (k + 1) * math.pi / 3 - .09; m = (a0 + a1) / 2
+        if k >= kept:
+            behind.line(arc(R, a0, a1), DEEP, 2.5, .45); sparks(behind, arc(R + 14, m - .2, m + .25, 2)); continue
+        outline = arc(R + 15, a0, a1) + arc(R - 11, a1, a0)
+        behind.shape(outline, GOLD, .95, DEEP, 4); behind.line(arc(R + 5, a0 + .05, a1 - .05), WHITE, 7, .95)
+        behind.shape(arc(R - 11, a0, a1) + arc(R - 40, a1, a0), PALE, .26)
+        x, y = arc(R + 2, m, m, 1)[0]; star(behind, x, y, 13 * S)
     return compose(behind, front)
 
-# ---------------------------------------------------------------- B: two folded wings of light
-def bez(a, b, c, t): return tuple((1 - t) ** 2 * a[i] + 2 * t * (1 - t) * b[i] + t * t * c[i] for i in range(3))
-def feather(L, root, bend, tip, wide, alpha):
-    pts = [P(*bez(root, bend, tip, i / 24)) for i in range(25)]; left, right = [], []
-    for i, (x, y) in enumerate(pts):
-        s = i / 24; a, b = pts[max(0, i - 1)], pts[min(24, i + 1)]; dx, dy = b[0] - a[0], b[1] - a[1]; l = math.hypot(dx, dy) or 1
-        w = wide * PPM * S * (.30 + .70 * math.sin(math.pi * min(1, s * .78 + .06)) ) * (1 if s < .84 else max(0, 1 - ((s - .84) / .16) ** 2) ** .5)
-        left.append((x - dy / l * w, y + dx / l * w)); right.append((x + dy / l * w, y - dx / l * w))
-    L.shape(left + right[::-1], WHITE, .62 * alpha, EDGE, 3, .95 * alpha)
-    L.shape(pts[1:-2] + [right[i] for i in range(22, 2, -1)], GOLD, .62 * alpha)
-    L.line(pts[1:-4], EDGE, 2, .75 * alpha)
-def wings(kept):          # kept: how many of the ten feathers are left
-    behind, front = Layer(), Layer(); floor_ring(behind, front, .66)
-    def arm(side, t): return bez((.08 * side, 1.30, .34), (.36 * side, 2.08, .36), (.90 * side, 1.82, .20), t)          # the upper edge: from her shoulders up to the wrist
-    spec = [  # where on the upper edge it grows, its tip on the right side, how broad
-        (.22, (.30, .42, .46), .075), (.42, (.52, .24, .42), .085), (.62, (.76, .18, .32), .095), (.82, (.98, .34, .18), .100), (1.0, (1.16, .80, .04), .090)]
-    feathers = []
-    for i, (t, tip, w) in enumerate(spec):
-        for side in (1, -1):
-            root = arm(side, t); tp = (tip[0] * side, tip[1], tip[2]); bend = ((root[0] * .55 + tp[0] * .45), (root[1] + tp[1]) / 2 + .02, (root[2] + tp[2]) / 2)
-            feathers.append((i, side, (root, bend, tp), w))
-    order = sorted(range(10), key=lambda j: (feathers[j][0], -feathers[j][1]))          # the longest, outer feathers go first
-    for j in range(10):
-        i, side, (root, bend, tip), w = feathers[j]
-        if order.index(j) >= kept:          # a lost feather: a few sparks of it
-            for t in (.45, .72, .95):
-                x, y = P(*bez(root, bend, tip, t)); d = 7 * S; behind.shape([(x, y - d * 1.6), (x + d * .6, y), (x, y + d * 1.6), (x - d * .6, y)], PALE, .8, EDGE, 1.5, .7)
-            continue
-        feather(behind, root, bend, tip, w, 1)
-    if kept > 0:
-        for side in (1, -1):
-            for k in range(5):          # short feathers that cover the roots
-                t = .14 + .19 * k; root = arm(side, t); tip = (root[0] + .12 * side, root[1] - .42 - .03 * k, root[2] - .03)
-                feather(behind, root, ((root[0] + tip[0]) / 2, (root[1] + tip[1]) / 2, root[2]), tip, .062, .9)
-            behind.band([P(*arm(side, i / 20)) for i in range(21)], 14, GOLD)
-    return compose(behind, front)
-
-# ---------------------------------------------------------------- C: four shields of light that turn around her
-def shields(kept):
-    behind, front = Layer(), Layer(); R, H, W, T = .70, .86, .20, .66; floor_ring(behind, front, .66, .8)
-    behind.line(ring(R, H, 0, math.pi), PALE, 3, .7); front.line(ring(R, H, math.pi, 2 * math.pi), PALE, 3, .5)
-    angles = [math.radians(a) for a in (112, 14, 194, 292)]          # back, right, left, front; they are lost from the front
-    for k in sorted(range(4), key=lambda k: -math.sin(angles[k])):
-        a = angles[k]; cx, cz = R * math.cos(a), R * math.sin(a); tx, tz = -math.sin(a) * .45 + .75, math.cos(a) * .45; l_ = math.hypot(tx, tz); tx, tz = tx / l_, tz / l_; near = math.sin(a) < -.3; L = front if math.sin(a) < 0 else behind
-        def Q(u, v): return P(cx + tx * u * W, H + v * T / 2, cz + tz * u * W)          # u across -1..1, v up -1..1; it faces away from her
-        half = [(0, 1.0), (.55, .93), (.95, .74), (1.0, .34), (.80, -.20), (.46, -.66), (0, -1.0)]
-        outline = [Q(u, v) for u, v in half] + [Q(-u, v) for u, v in half[::-1][1:-1]]
-        if k >= kept:          # broken: its pieces fall
-            for u, v, s in ((-.6, .2, 1), (.4, -.1, .8), (.0, -.65, .6), (.55, .5, .5)):
-                x, y = Q(u, v - .25); d = 20 * S * s; L.shape([(x, y - d), (x + d * .7, y - d * .1), (x + d * .1, y + d), (x - d * .6, y + d * .2)], PALE, .55, EDGE, 1.5, .8)
-            continue
-        f = .42 if near else 1.0
-        L.shape(outline, PALE, .42 * f)
-        L.shape([Q(u * .62, v * .70 + .03) for u, v in half] + [Q(-u * .62, v * .70 + .03) for u, v in half[::-1][1:-1]], WHITE, .34 * f)
-        L.line(outline + [outline[0]], EDGE, 15, f); L.line(outline + [outline[0]], GOLD, 10, f); L.line([Q(u * .96, v * .96) for u, v in half[:5]], WHITE, 3, .9 * f)
-        x, y = Q(0, .14); d = 27 * S
-        L.shape([(x, y - d * 1.5), (x + d * .25, y - d * .25), (x + d * .9, y), (x + d * .25, y + d * .25), (x, y + d * 1.5), (x - d * .25, y + d * .25), (x - d * .9, y), (x - d * .25, y - d * .25)], WHITE, f, EDGE, 2, f)
+# ---------------------------------------------------------------- C: four arcs of her halo around her shoulders
+def arcs(kept):
+    behind, front = Layer(), Layer(); R, H, T, X = .42, 1.12, .20, .22          # X: the chest stands a little right of the feet
+    floor_ring(behind, front, .60, .8)
+    order = [90, 0, 180, 270]          # back, right, left, front; the front one goes first
+    for k in sorted(range(4), key=lambda k: -math.sin(math.radians(order[k] + 18))):
+        mid = math.radians(order[k] + 18); near = math.sin(mid) < -.3; L = front if math.sin(mid) < 0 else behind; half = math.radians(34)
+        def edge(v, n=16):
+            out = []
+            for i in range(n + 1):
+                u = -1 + 2 * i / n; a = mid + u * half; t = T / 2 * (1 - .55 * abs(u) ** 3)          # thinner towards its ends
+                c, n_ = math.cos(a), math.sin(a); out.append(P(X + R * c + .62 * v * t * c * abs(c), H + .8 * v * t, R * n_ + .62 * v * t * n_ * n_))          # leaning, so that every arc shows its face to us
+            return out
+        if k >= kept: sparks(L, edge(-1.4, 3)); continue
+        f = .62 if near else 1.0; outline = edge(1) + edge(-1)[::-1]
+        L.shape(outline, GOLD, .80 * f)
+        L.shape(edge(.62) + edge(-.02)[::-1], PALE, .95 * f)
+        L.line(edge(.50)[2:-2], WHITE, 4, f)
+        L.line(outline + [outline[0]], DEEP, 4.5, f)
+        x, y = P(X + R * math.cos(mid), H, R * math.sin(mid)); star(L, x, y, 17 * S, f)
     return compose(behind, front)
 
 # ---------------------------------------------------------------- the sheet
 COLS = [('Today (goes)', 'The closed flower bud.', TODAY, None),
-        ('A · Halo and veil', 'A halo turns above her head; a thin veil hangs from it. Each sixth of the barrier is one part of the halo.', halo(6), halo(3)),
-        ('B · Folded wings', 'Two wings of light stand round her back and sides; the front is open. Feathers fall away one by one.', wings(10), wings(5)),
-        ('C · Circling shields', 'Four small shields turn slowly around her. Each quarter of the barrier is one shield, and it breaks.', shields(4), shields(2))]
+        ('A · Halo behind the head', 'A halo stands behind the head. Each sixth of the barrier is one part of it.', halo(6), halo(3)),
+        ('C · Arcs of her halo', 'Four arcs of her halo turn slowly at shoulder height. Each quarter of the barrier is one arc.', arcs(4), arcs(2))]
 def font(size, bold=False): return ImageFont.truetype('arialbd.ttf' if bold else 'arial.ttf', size)
 C, PAD, HEAD, FOOT = 500, 14, 64, 92
-sheet = Image.new('RGB', (PAD + 4 * (C + PAD), HEAD + 2 * (C + 40) + FOOT), (246, 243, 238)); d = ImageDraw.Draw(sheet)
-d.text((PAD, 14), 'Celestia’s holy barrier: three other ways (sketches over the running game)', font=font(32, True), fill=(32, 28, 34))
+sheet = Image.new('RGB', (PAD + len(COLS) * (C + PAD), HEAD + 2 * (C + 40) + FOOT), (246, 243, 238)); d = ImageDraw.Draw(sheet)
+d.text((PAD, 14), 'Celestia’s holy barrier: two other ways (sketches over the running game)', font=font(32, True), fill=(32, 28, 34))
 for i, (name, about, full, half) in enumerate(COLS):
     x = PAD + i * (C + PAD)
     for row, (im, label) in enumerate(((full, 'full'), (half, 'half used up'))):
