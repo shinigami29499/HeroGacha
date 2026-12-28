@@ -16,7 +16,7 @@ public partial class Fighter
     }
 
     /// <summary>Which of her moves a blow is: the staff goes up for whatever is called down, is sent to the enemy for a shot, is pushed close up.</summary>
-    static HealerMoves.Act Plays(in Strike s) => HealerMoves.Acts[s.art == Art.Call || s.pose is "sanctuary" or "rebirth" or "cast" ? "heal" : s.art == Art.Bolt ? "ranged" : "push"];
+    HealerMoves.Act Plays(in Strike s) => HealerMoves.Acts[s.art == Art.Call || s.pose is "sanctuary" or "rebirth" or "cast" ? "heal" : s.art == Art.Bolt ? "ranged" : Fated ? "shove" : "push"];
 
     /// <summary>One picture of her on her feet. The light leaves, or the staff lands, exactly when the fight says so: her move is played as fast as the blow is.</summary>
     void Glide(float dt)
