@@ -1,10 +1,10 @@
 # Fight team
 
-Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Last change: 28 December 2026, 21:50: **the owner's corrections are seen in Unity; the soft fire is turned down.**corrections after the owner turned down body and stance.** The longer rows of finished work: `git show 963136c0:Teams/fight.md`; the history before that: `git show 1ccd934:Teams/fight.md`.
+Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Last change: 28 December 2026, 21:43: **the owner's corrections are seen in Unity; the soft fire is turned down.** The longer rows of finished work: `git show 963136c0:Teams/fight.md`; the history before that: `git show 1ccd934:Teams/fight.md`.
 
 - **Held by:** Claude Code session 13a8a54e-5fbc-413d-a5e3-23e4b0b92053 (branch `claude/fight-lead-3-bb67d8`), since 28 December 2026, 20:07, from orca_session_id:89cba57f-d86f-4a27-baac-6b48d1243251 (wrapped up on 28 December 2026).
 - **Area:** rules, skills, effects, ground markers, camera, their checks. Briefs of the main session: `D:/AnimeArt/HeroGacha/work/briefs/common.md` and `fight.md` (the first one is still right about limits)
-- **Running programs, monitors, workers:** none. The main folder was given back on `main`, without a lock of ours, Unity closed (28 December 2026, 21:45).
+- **Running programs, monitors, workers:** none. The main folder was given back on `main`, without a lock of ours, Unity closed (28 December 2026, 21:43).
 
 ## Start here
 
@@ -24,7 +24,7 @@ Next steps, in this order:
 3. `Assets/Base` from the design lead, then `Setup.Common()` for the plain model of the playground (never run yet).
 4. `claude/next-join` in Unity: `progress`, `playground`, `buttons and menus`, then all of `touch`. On a phone first of all a fresh install: is a new save written?
 
-### The turn of 28 December, 21:11 to 21:45
+### The turn of 28 December, 21:11 to 21:43
 
 - **Checks:** `celeste`, `lin`, `run`, `daze`, `reactions`, `hits`, `ember`, `slam`, `marks`, `areas`, `ground`, `columns`, `skills of a hero`, `buttons and menus`, `playground` without a WRONG. After that only the staff check, Celestia's second hand and the old fire coming back were changed; `celeste` and `ember` ran again, `ember` before the change of the second hand.
 - **New checks:** the staff against both hands in every picture (`celeste, staff`; simulator `staff`), Lin's guard (simulator `guard`). Both fail on the old code. The game's check found what the simulator did not: her second hand was up to 5.4 cm off the shaft for a moment, because the limits of her joints come after the staff. Now at most 1.9 cm.
