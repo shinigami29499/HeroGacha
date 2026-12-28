@@ -139,6 +139,35 @@ No icon: mini stun, push back, knockdown and drag are over at once; Gentle Flame
 4. "Do this": what the player can do about it. Left out if there is nothing to do.
 5. Special parts: first what differs for a class, then for a hero with something of their own.
 
+**The help card** (owner, 28 December 2026: "Help ui and desc need to go learn from pro. Arknight or chaoszero nightmare or epicsevn 7"). The target of the next build; until the owner has picked a drawing, `help.txt` keeps the entry form above. Drawing: `interface/pictures/help-from-pros.png`. We take their way of laying out and wording, never their names, pictures or text.
+
+1. An entry reads in this order: name and sign, chips, effect, one headed block, tip.
+2. Chips hold what is about use: how long, how often, how fast, who, from what. A label and a value, up to three. No such number inside a sentence. (Arknights, Epic Seven)
+3. Effect: one effect to a line, the number first. No "it is" sentences, no line that only introduces another. (Chaos Zero Nightmare)
+4. A state is a row of verbs: "Unable to move, attack, block or evade." (Arknights)
+5. A word with its own meaning is coloured and underlined, and explained in one sentence, beside the card or on a tap. A tap on the explanation opens that entry. (all three)
+6. What stops, removes or changes it stands in the headed block, not in the middle of an effect line. (Epic Seven)
+7. At most eight lines on a card; one to three are usual. More is a second card. (all three)
+8. The rules above stay: only the effect, "2 damage/sec for 6 s", no card for one hero.
+
+Every entry of a category has the same chips and the same block, in the same order; one with nothing to say reads "Nothing special". The help check must fail on a missing field.
+
+| Category | Chips | Headed block |
+|---|---|---|
+| First fight | Where, When | How |
+| Fight screen | Where, Touch | Shows |
+| Rounds | Starts, Ends | After it |
+| Classes | Range, Hits first, Moves | Has |
+| Hero numbers | Used for | Changed by |
+| Actions | Use, Wait | Stopped by |
+| Defense | Who, Chance, Side | Fails when |
+| Movement | Who, Starts, Speed | Stopped by |
+| Status | Lasts, Again after, From | Removed by |
+| Reactions | From, How far | Stopped by |
+| States | Starts, Ends | Changes |
+| Poses | When | Seen |
+| Menus | Where | You can |
+
 **Everything has help** (owner, 28 December 2026). A line `^ keys` in an entry names what it explains: `mark:Burn`, `reaction:Push`, `word:Block`, `number:Heal`, `area:Danger`, `job:Knight`, `weather:Rain`, `play:Poses`, `place:pause` (a button). `Hud.HelpGaps` lists what no entry names and `BookCheck` fails on it, so a new sign, class or button needs its line.
 
 **Common to special:** what holds for everyone stands once, at the top. A special part names only the difference.
