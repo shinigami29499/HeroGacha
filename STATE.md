@@ -39,7 +39,7 @@ Tiers and who gets which: [WORKING.md](WORKING.md), "Agent budget". Checked on 2
 | --- | --- | --- | --- |
 | Main | orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5 | `main` (main folder) | only divides the work, keeps the notes |
 | Fight | orca_session_id:194897b1-39f8-40e5-bd19-e6e23c6d0166 | `claude/lin-attacks` (folder `rules-30db51`) | stands by; holds the newest work |
-| Interface | orca_session_id:8fefd2d2-bce5-4c7e-ab5a-5834ff579170 | `claude/interface-e197ac` | stands by; playground drawing waits for the owner |
+| Interface | local_1e204fe6-c075-4153-8c73-0eb8c586b6c5 | `claude/quizzical-allen-0019d4` (at `claude/interface-e197ac`, `f15d3ee`) | stands by; playground drawing waits for the owner |
 | Design | orca_session_id:385643b8-cb76-454d-81ce-ba9746e3a5b9 | `claude/lin-art-5c379c`, `claude/celeste-model-9471d5` (`7ce3b72`) | stands by; posture, shoulders, staff open |
 | Release | orca_session_id:461d3576-d55e-4083-ae17-dacbd91b8e96 | `claude/apk-63ff67` | stands by; 1.3 out |
 | Test | local_7a698b2b-ecad-45ca-8cbc-7bb147924780 | retired | handed over to Release; archive it when the app lets it |
