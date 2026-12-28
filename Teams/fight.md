@@ -51,12 +51,16 @@ Next steps, in this order:
 | Branch | Holds |
 | --- | --- |
 | `claude/fight-124` (`6bb34793`) | **This is what I test for 1.24:** the interface lead's `e1bfb799` and one repaired line in `HolyCheck.cs`. The check "the enemy beside her is stunned" could pick an enemy who had just been stunned and cannot be stunned again for 1 s; found by reading, still to be confirmed in Unity. Compiles. If the clean-up goes into `main` first, join `main` before the turn. |
-| `claude/next-125` (`c1f98327`) | everything of 1.25: interface `c478a452`, UI writer `2d350ec5`, VFX `9a05cce2`, 1.24, the six bodies of `36e0ad28`, lanterns in chapters 6 and 8, chapter 7 without a healer. Compiles; the simulator checks show only the old lines of `holy` and `daze`. Not in Unity. |
+| `claude/next-125` (`f9c5f7e9`) | everything of 1.25: interface `c478a452`, UI writer `2d350ec5`, VFX `9a05cce2`, 1.24, the six bodies of `36e0ad28`, lanterns in chapters 6 and 8, chapter 7 without a healer. Compiles; the simulator checks show only the old lines of `holy` and `daze`. Not in Unity. |
 
 - **Waiting for:** the Unity turn (the release lead writes), and the design lead's turned models (shield on the right arm, the Eldest without its left hand). With them set `ShieldLeft` in `Unquiet.cs` to false; it changes both.
 - **In the 1.25 turn:** `live.sh unquiet`, then the film words `fighter, shield, caster, giant, eldest, eater` put that body on the dummy. Look at: stance, shield in front on both sides, light, being hit, falling, lying, thrown, the camera going to the light in chapter 6, one lost fight for the bar. The lamp in the Lantern Eater lights at once, the light flies 0.8 s: decide after the film.
 - **Lielle's kills** (`classes 16 400`, all 16 fights each): 24 % of all enemies, 12.8 a minute on her feet, the most of all classes (Mage 10.0, Warrior 9.5, Ranger 6.7), but 13.9 before each fall (Mage 27.1, Warrior 25.0, Ranger 18.8). She kills fast enough and falls too early.
-- **The twins** (1.27, `Teams/confirmed/twins.md` of the coordinator): my answer went to the coordinator. Two `Hero` bodies with one shared core; balance through shared damage, not through threat.
+- **The twins, Evyn (black) and Nyve (white)** (1.27; words and rules: `Teams/confirmed/twins.md` of the coordinator, branch `claude/elastic-antonelli-8d5ed8`). Nothing is built. For the plan:
+  - Two `Hero` bodies with one shared core (mana, skill, ultimate, level); a class that can change in a fight; "down only when both are down". Evyn counts as a knight for enemies, Nyve as a ranger.
+  - Who falls first: balance through how damage is shared, not through threat. My proposal: Evyn passes one third of each blow to Nyve. It is the coordinator's or the owner's call.
+  - Weapons: a bow of light for Nyve, short sword and round shield for Evyn. Own key poses to make, bow: stance, draw, loose, walk and run with it, skill, ultimate. Sword and shield: stance, two basic attacks, block, walk and run, skill, ultimate. Weapons appear when a fight begins.
+  - A body changes its leading hand with the side it faces (`Poser.Bone`), but a weapon stays in its hand. The shield bearer of the Unquiet has the same question (`Unquiet.cs`, `Crossed`): see in the film how that looks before poses for Evyn are drawn.
 
 ### Feel of the fight, measured (28 December, 23:40)
 
