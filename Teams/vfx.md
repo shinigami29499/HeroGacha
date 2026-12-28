@@ -12,7 +12,7 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 
 ## Where VFX stands (29 December 2026, 04:50): start here
 
-**1.25.1: READY given, ca055784 on `claude/turn-1251`.** The release lead merges it. In it: Lin's flowing fire with trails, flat burning steps, soft ground markers, rounder burning enemies, the new Fire Dome (ON; `Storm.On = false` in `Storm.cs` brings the old one back, film word `plates`), full precision in the first pass of `Crater.shader`. The critical blow is out.
+**1.25.1 is out (29 December 2026, 05:21), with ca055784.** In it: Lin's flowing fire with trails, flat burning steps, soft ground markers, rounder burning enemies, the new Fire Dome (ON; `Storm.On = false` in `Storm.cs` brings the old one back, film word `plates`), full precision in the first pass of `Crater.shader`. The critical blow is out.
 - Coordinator, 29 December: dome and fire accepted for 1.25.1 without waiting for the owner. The owner has not seen them yet.
 - Settled: the fire covers fist and foot completely (owner: "like if I have this burning effect, i woulnd't be able to see the hand nor foot. make sense ? since it is covered in fire"). The small swirls on the forearm are gone because they read as thin hooks; tell the owner so.
 - Films: `D:\AnimeArt\HeroGacha\work\vfx-1251-films` (dome old and new side by side, Lin with 6 and 12 stacks, markers, the last film with the flat steps, a burning enemy).
@@ -20,7 +20,7 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - Checks in Unity on 3adabdb7: areas, hits, dome without a fault. `ball` WRONG six times, because it also measured the height of the dome while it rises, and the new fire climbs from the ground on purpose; standing it is full. The check is corrected on `claude/vfx-126`, not run in Unity yet.
 
 **1.26: `claude/vfx-126`** holds `claude/stacks` 6a15845a, `claude/motion-critical` 32b51c3e (with 1.25.1, its interface and the critical blows), the slashes (Lielle only), the aiming mark and the points below. All of it compiles; nothing of the new things has been seen in Unity yet.
-- Aiming mark (`Aim.cs`): `Aim.At(hero, place)` in every picture, `Aim.Off()`, `Aim.Now` for checks. Lin: her blow with inner and outer reach, and a thin edge at 7 m; Lielle: a ring round the feet of the target; Celestia: none. Compiles, seen in the browser. Next: the interface lead puts it into the drag (`claude/interface-126`, HudAim.cs); then look at it in Unity.
+- Aiming mark (`Aim.cs`): `Aim.At(hero, place)` in every picture, `Aim.Off()`, `Aim.Now` for checks. Lin: her blow with inner and outer reach, and a thin edge at 7 m; Lielle: a ring round the feet of the target; Celestia: none. Compiles, seen in the browser. It is wired into the drag on `claude/interface-126` 74bd5f48 (HudAim.cs); next: look at it in Unity.
 - Done, seen in the browser: standing still, round flames rise from fists and feet, higher with more stacks (`Flames.cs`, `calm`); they go down as soon as she moves, when the trails begin, so both never burn at once. In `Blaze.shader` no tongue comes loose as a dot any more.
 - Done, seen in the browser: the breaking dome. Its shell tears into broad round pieces (`Firedome.shader`, `force`), round flames fly off it (`Domefire.Scraps`, in the mesh of the live fire, so without a draw of its own).
 - Fight lead, 29 December: Unity turn for 1.26 at about 05:40 with `claude/stacks` 0384e54e (holds ac9b4a2f, so everything of VFX); films a critical blow, the flames on fists and feet and the breaking dome, and sends the place.
