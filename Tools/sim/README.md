@@ -6,6 +6,8 @@ The real code of `Assets/Game` with a small stand-in for Unity (`Unity.cs`, `Gam
 - `bash Tools/sim/run.sh linc 0 4 lin`: a check, seeds from and to, team `lin` (five Lins) or `mixed`. Checks: `linc` (Lin), `dodge`, `dome`, `cyc` (cyclone), `daze`, `holy` (Celeste), `posture`; `play 0 4` (every button of the demo playground, both heroes; add `all` to see every line); `chk` (feet on the ground) needs no arguments.
 - `bash Tools/sim/run.sh crowd 4 200 lin`: how far feet slide because neighbours push (four fights of 200 s; add `loud` to see each slide).
 - `bash Tools/sim/run.sh locks 6 150 mixed`: speeds, locks, targets and dashes of warrior, assassin and support (`Design/MOVEMENT.md`; add `loud` to see each miss).
+- `bash Tools/sim/run.sh watch react 0 4 lin`: the check of `locks` beside any other mode, as `touch` in Unity runs it beside its parts.
+- `bash Tools/sim/run.sh light 0 8`: the light blow that holds the feet (`LightCheck.cs`). `held 8 200 mixed`: what a body does right after such a blow.
 - `bash Tools/sim/run.sh afar 8 120`: from the live check of the mixed team, who leaves a duel for somebody from afar, and the healer's distance and attack rate (add `loud`; `loud auto`: the hero also plays by herself).
 - Copies of live checks of `Autopilot.cs`, which is not compiled here: `firm 0 60 mixed` (the real stun of "stun, hero/enemy"; a try that is off says who hit it), `leap 0 60 mixed` (Dragon Flame out of reach, how far away the untouched stood). `rise 0 4 mixed`: a fallen hero is called back while `BodyCheck` watches.
 - `bash Tools/sim/run.sh lin 8 400`: rounds reached, eight fights of 400 s.

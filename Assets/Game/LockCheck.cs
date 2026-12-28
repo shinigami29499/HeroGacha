@@ -21,12 +21,12 @@ public static class LockCheck
     static List<string> scenes; static readonly Dictionary<Ranked, (Ranked now, Ranked before, float at, float none)> aims = new(); static readonly Dictionary<Ranked, (Ranked to, float at)> sent = new(); static float watched; static int changes, returns, without, twice, strangers, crowds;
     static int locks, many, cut, bad, dashes, unfit, broken, through, stunned, bound, reached, open, behind, critical, leaps; static float back, fought; static string first, lost, again, wrongly, outside /* for each line that can be wrong, the first ones it happened to */; static bool on; public static bool Loud; public static System.Action<string> Told;
 
-    public static void Begin() { eyes.Clear(); speeds.Clear(); later.Clear(); hunts.Clear(); scenes = null; aims.Clear(); sent.Clear(); watched = 0; changes = returns = without = twice = strangers = crowds = 0; locks = many = cut = bad = dashes = unfit = broken = through = stunned = bound = reached = open = behind = critical = leaps = 0; back = fought = 0; first = ""; lost = again = wrongly = outside = ""; }
+    public static void Begin() { eyes.Clear(); speeds.Clear(); later.Clear(); hunts.Clear(); scenes = null; aims.Clear(); sent.Clear(); watched = 0; changes = returns = without = twice = strangers = crowds = 0; locks = many = cut = bad = dashes = unfit = broken = through = stunned = bound = reached = open = behind = critical = leaps = 0; back = fought = 0; first = ""; lost = again = wrongly = outside = ""; past.Clear(); }
     /// <summary>Own listeners, beside those of other checks.</summary>
     public static void Listen()
     {
         eyes.Clear(); later.Clear(); hunts.Clear(); aims.Clear(); sent.Clear();
-        Ranked.Set_ = (who, at) => { if (who.Class is not (Job.Warrior or Job.Assassin)) strangers++; if (sent.TryGetValue(who, out var was) && was.to == at && Time.time - was.at < Ranked.Again) twice++; sent[who] = (at, Time.time); if (who.Class == Job.Warrior) { leaps++; return; } if (Disturbed) return; dashes++; if (!who.Fits(at)) { unfit++; var what = $"{Who(who, aims.TryGetValue(who, out var a) ? a.now : null)} dashes to {at.name} ({at.Class}, health {at.Health:0}), not the first in order"; wrongly = Note(wrongly, what); Say_(what); } };
+        Ranked.Set_ = (who, at) => { if (who.Class is not (Job.Warrior or Job.Assassin)) strangers++; if (sent.TryGetValue(who, out var was) && was.to == at && Time.time - was.at < Ranked.Again) twice++; sent[who] = (at, Time.time); if (who.Class == Job.Warrior) { leaps++; return; } if (Disturbed) return; dashes++; if (!Fitted(who, at)) { unfit++; var what = $"{Who(who, aims.TryGetValue(who, out var a) ? a.now : null)} dashes to {at.name} ({at.Class}, health {at.Health:0}), not the first in order"; wrongly = Note(wrongly, what); Say_(what); } };
         Ranked.Stopped = (who, by) => { broken++; later.Add((who, by, Time.time, Flat(who.transform.position), true, false)); };
         Ranked.Pounced = (who, at, held) => { reached++; if (held) open++; hunts[who] = Time.time; later.Add((who, at, Time.time, Flat(who.transform.position), false, false)); };
         Ranked.Backstab = (who, at) => { if (hunts.Remove(who)) critical++; };
@@ -36,6 +36,10 @@ public static class LockCheck
     static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
     /// <summary>A check has its hands on the fight: in the demo playground, or a moment ago it has put somebody somewhere or set somebody's health. Whom they fight then says nothing about the rules.</summary>
     static bool Disturbed => Playground.On || Time.time - Ranked.Placed < 2;
+    // Whom to fight is chosen every half second or so: the dash may go by the healths of that moment, so those of the last Back_ seconds are kept.
+    const float Back_ = .7f;
+    static readonly Queue<(float at, Dictionary<Ranked, float> health)> past = new();
+    static bool Fitted(Ranked who, Ranked goal) { if (who.Rivals(goal) || who.Fits(goal)) return true; /* a duel comes before the order of the classes */ foreach (var (_, then) in past) if (who.Fits(goal, r => then.TryGetValue(r, out var h) ? h : r.Health)) return true; return false; }
     static string Note(string had, string what) => had.Split('|').Length > 3 ? had : had == "" ? what : had + " | " + what;
     static string Name(Fighter f) => f ? f.name : "nobody";
     /// <summary>Who it was and how it stood, so that a run in Unity answers by itself.</summary>
@@ -55,6 +59,8 @@ public static class LockCheck
         }
         if (!Arena.Fighting) { eyes.Clear(); aims.Clear(); return; }
         if (scenes == null && Ranked.Scenes) { scenes = Ranked.Aimed(); eyes.Clear(); aims.Clear(); return; }
+        while (past.Count > 0 && (Time.time - past.Peek().at > Back_ || past.Peek().at > Time.time)) past.Dequeue();
+        var now = new Dictionary<Ranked, float>(); foreach (var f in Fighter.All) if (f is Ranked { Alive: true } x) now[x] = x.Health; past.Enqueue((Time.time, now));
         Aims(dt);
         foreach (var f in Fighter.All)
         {

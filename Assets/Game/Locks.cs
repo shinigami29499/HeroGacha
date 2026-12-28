@@ -55,7 +55,7 @@ public abstract partial class Ranked
     /// <summary>For the checks: a warrior has broken up a dash.</summary>
     public static System.Action<Ranked, Ranked> Stopped;
     /// <summary>For the checks: nobody who could be chosen and has a place left comes before this one for an assassin: at a longer range, or at the same one with clearly less health; a knight only when nobody else is there.</summary>
-    public bool Fits(Ranked goal) { foreach (var f in All) if (Foe_(f, out var r) && r != goal && r.Class != Job.Knight && !Shuns_(r) && Open(r) && !Full(r) && (goal.Class == Job.Knight || Later(r) < Later(goal) || Later(r) == Later(goal) && r.Health + Stays < goal.Health - .1f)) return false; return true; }
+    public bool Fits(Ranked goal, System.Func<Ranked, float> health = null) { health ??= x => x.Health; foreach (var f in All) if (Foe_(f, out var r) && r != goal && r.Class != Job.Knight && !Shuns_(r) && Open(r) && !Full(r) && (goal.Class == Job.Knight || Later(r) < Later(goal) || Later(r) == Later(goal) && health(r) + Stays < health(goal) - .1f)) return false; return true; }
 
     // ---------------------------------------------------------------- the dash to it
 
