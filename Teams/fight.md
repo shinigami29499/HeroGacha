@@ -2,7 +2,7 @@
 
 Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Last change: 28 December 2026, 13:35. Rewritten as a handoff; the long history until then: `git show 1ccd934:Teams/fight.md`.
 
-- **Held by:** orca_session_id:005b64a7-58ac-478e-b687-ccf2f0b8c7e3 (Fight team lead in Orca, branch `claude/fight-lead`), since 28 December 2026, 07:50. To be replaced by a fresh lead (its history is over 150k); the main session starts it from this note
+- **Held by:** orca_session_id:89cba57f-d86f-4a27-baac-6b48d1243251 (Fight team lead in Orca, branch `claude/fight-lead-2`), since 28 December 2026, 13:40, from orca_session_id:005b64a7-58ac-478e-b687-ccf2f0b8c7e3 (retired: its history had grown over 150k)
 - **Area:** rules, skills, effects, ground markers, camera, their checks. Briefs of the main session: `D:/AnimeArt/HeroGacha/work/briefs/common.md` and `fight.md` (the first one is still right about limits)
 
 ## Open tasks
