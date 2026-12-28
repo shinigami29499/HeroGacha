@@ -7,7 +7,7 @@ public static partial class HolyArt
 {
     /// <summary>One point. a: x along, y across, z kind, w own number; b: x burnt away, y light on it, z strength, w extra (see Holy.shader).</summary>
     public struct Point { public Vector3 at; public Vector4 a, b; }
-    enum Kind { Ribbon, Petal, Circle, Wave, Sign, Halo, Haze, Beam, Feather, Aura, Stream }
+    enum Kind { Ribbon, Petal, Circle, Wave, Sign, Halo, Haze, Beam, Feather, Aura, Stream, Spark }
 
     public const int Room = 12000, Corners = 48000;
     public static readonly Point[] Points = new Point[Room]; public static readonly ushort[] Order = new ushort[Corners];          // Order: what lies on the floor first, so it is drawn under everything else
@@ -167,26 +167,41 @@ public static partial class HolyArt
 
     /// <summary>Seconds: the beam has reached the body, which is when the heal counts; it begins to go; it is gone.</summary>
     public const float HealLands = .30f, HealHolds = .72f, HealTime = 1.30f;
-    /// <summary>Every heal of hers that shows on somebody: a holy beam that comes down vertically onto the body, with a bright heart, and a soft pool of light where it meets the floor. No flower (owner, 27 December 2026). great: the one of Return to Light, broader. t: seconds.</summary>
+    /// <summary>Every heal of hers that shows on somebody: a holy beam that comes down vertically onto the body (a white hot heart in clear steps of gold, a drawn edge, a soft glow round it), a ring of light that swirls where it lands, sparks that rise, a few loose petals. Never a flower (owner, 27 December 2026). great: the one of Return to Light, broader. t: seconds.</summary>
     public static void Heal(Vector3 at, float own, float t, bool great)
     {
-        if (t >= HealTime) return; float thick = great ? .31f : .23f, met = S(HealLands - .10f, HealLands + .14f, t), gone = S(HealTime - .42f, HealTime, t);
+        if (t >= HealTime) return; float thick = great ? .29f : .21f, wider = great ? 1.2f : 1, met = S(HealLands - .10f, HealLands + .14f, t), gone = S(HealTime - .42f, HealTime, t);
         // the column: its round head falls, it stands on the floor behind the body and swells once, then its tail comes down as well and all of it goes into the one who is healed
         float fall = Mathf.Clamp01(t / HealLands), head = 8.2f * (1 - fall * (.35f + .65f * fall)), drain = Mathf.Clamp01((t - HealHolds) / (HealTime - .10f - HealHolds)), tail = Mathf.Lerp(9.4f, .5f, drain * drain * (3 - 2 * drain)); const int n = 20;
         if (tail > head + .3f)
         {
             float swell = 1 + .20f * S(HealLands - .06f, HealLands + .10f, t) * S(HealHolds + .1f, HealLands + .10f, t); var mid = at + Vector3.forward * .26f;
-            for (int i = 0; i < n; i++) { float s = i / (n - 1f), h = Mathf.Lerp(tail, head, 1 - (1 - s) * (1 - s)); line[i] = mid + Vector3.up * (h + .02f) + Right * (.05f * Mathf.Sin(h * 1.3f + t * 5 + own) * S(0, 1.5f, h)); wide[i] = thick * swell * S(0, .55f + .35f * drain, s + .08f) * (1 + .16f * Mathf.Exp(-h * 2.2f)); }
-            Stream(n, own, 1, .97f, h => S(8.6f, 3.2f, h));
+            for (int i = 0; i < n; i++) { float s = i / (n - 1f), h = Mathf.Lerp(tail, head, 1 - (1 - s) * (1 - s)); line[i] = mid + Vector3.up * (h + .02f) + Right * (.05f * Mathf.Sin(h * 1.3f + t * 5 + own) * S(0, 1.5f, h)); wide[i] = thick * swell * (1 - .55f * drain * drain) * S(0, .55f, s + .08f) * (1 + .16f * Mathf.Exp(-h * 2.2f)); }
+            Stream(n, own, 1, .97f * S(HealTime - .06f, HealTime - .30f, t), h => S(8.6f, 3.2f, h));
         }
         // two ribbons wind down around the body, ever closer, and run into it at its feet; at the height of the head they are at its sides, never before the face
         for (int k = 0; k < 2; k++) Coil(at, own + k * 7.3f, k * Mathf.PI - 2.7f + .25f * Mathf.Sin(own), great ? .50f : .40f, thick * (k == 0 ? .36f : .28f), t - .05f - .07f * k);
-        // small round drops of light rise off the one who is healed
-        for (int k = 0; k < (great ? 7 : 5); k++)
+        // where it lands: a ring of light swirls round the feet, two broad crescents and two thin streaks outside them
+        float ring = t - HealLands + .08f, stay = S(0, .16f, ring) * S(HealTime - .02f, HealTime - .36f, t);
+        if (stay > .004f) for (int k = 0; k < 4; k++)
         {
-            float q = (t - HealLands - .02f - .075f * k) / .52f; if (q <= 0 || q >= 1) continue; float a = own * 3 + k * 2.4f, up = .35f + .16f * (k % 3) + .95f * Out(q), long_ = .20f * (1 - .5f * q); var p = at + Side(a) * (.34f + .05f * (k % 2));
-            for (int i = 0; i < 5; i++) { float s = i / 4f, h = up - long_ * (1 - s); line[i] = p + Vector3.up * h + Right * (.035f * Mathf.Sin(h * 6 + a)); wide[i] = (.046f + .014f * (k % 2)) * S(0, .7f, s) * S(0, .2f, q) * S(1, .55f, q); }
-            Stream(5, own + k, 0, .96f, null);
+            bool thin = k > 1; const int m = 20; float far = wider * (thin ? .70f + .06f * (k - 2) : .52f) * (.55f + .45f * Out(ring / .35f)), arc = thin ? 1.5f : 2.4f, turn = own + k * Mathf.PI + (thin ? 1.3f : 0) + ring * (thin ? 7.5f : 5.5f);
+            for (int i = 0; i < m; i++) { float s = i / (m - 1f); line[i] = at + Side(turn - arc * (1 - s)) * (far * (.88f + .12f * s)) + Vector3.up * (.05f + (thin ? .16f : .05f) * s); wide[i] = thin ? .020f * Mathf.Sin(Mathf.PI * Mathf.Min(.96f, s)) + .002f : .062f * wider * S(0, .85f, s); }
+            if (thin) Ribbon(m, Kind.Spark, own + k, 0, 0, stay, 0); else Stream(m, own + k * 3, 0, .96f * stay, null);
+        }
+        // sparks rise out of the ring, beside the body, not across the face
+        for (int k = 0; k < (great ? 20 : 14); k++)
+        {
+            float q = (t - HealLands + .10f - .034f * k) / (.44f + .14f * R(own + k)); if (q <= 0 || q >= 1) continue;
+            float a = own * 5 + k * 2.39f, far = wider * (.30f + .36f * R(own + k * 7)), high = .08f + (.45f + .95f * R(own + k * 3)) * Out(q), long_ = (.20f + .16f * R(own + k * 5)) * (1 - .5f * q); var p = at + Side(a) * far; if (p.z < at.z) p.x += p.x < at.x ? -.14f : .14f;
+            line[0] = p + Vector3.up * (high - long_); line[1] = p + Vector3.up * (high - long_ * .35f); line[2] = p + Vector3.up * high; wide[0] = .004f; wide[1] = .015f; wide[2] = .009f;
+            Ribbon(3, Kind.Spark, own + k, 0, 0, S(0, .18f, q) * S(1, .55f, q), 0);
+        }
+        // a few loose petals come down with the light
+        for (int k = 0; k < 4; k++)
+        {
+            float q = (t - .10f - .12f * k) / .85f; if (q <= 0 || q >= 1) continue; float a = own * 2 + k * 1.7f + 1.2f * q, turn = a * 2 + 2.5f * q; var go = Right * Mathf.Cos(turn) + Up * Mathf.Sin(turn);
+            Petal(at + Side(a) * (wider * (.50f + .10f * (k % 2))) + Vector3.up * (1.70f - 1.25f * q - .10f * k), go, (Near + Vector3.Cross(go, Near) * .6f).normalized, .13f, .052f, -.15f, .5f, .22f, own + k * 3, 0, S(0, .15f, q) * S(1, .65f, q), .92f, .1f);
         }
         Card(Kind.Haze, at + Vector3.up * .03f, Right * (thick * 2.5f), Vector3.forward * (thick * 2.1f), own + 3, 0, .80f, .62f * met * (1 - gone), 0, true); Haze(at + Vector3.up * .80f, thick * 2.6f, own + 8, .78f, .24f * met * (1 - gone));
     }
@@ -204,7 +219,7 @@ public static partial class HolyArt
         Stream(n, own, 0, .96f, null);
     }
 
-    /// <summary>A round, full band along the line, turned to us: its last point is the round head, the width runs out at its first one. soft: 1 a column without a drawn edge.</summary>
+    /// <summary>A round, full band along the line, turned to us: its last point is the round head, the width runs out at its first one. soft: 1 the column of the heal.</summary>
     static void Stream(int n, float own, float soft, float strong, System.Func<float, float> fade)
     {
         const float More = 1.5f; if (!Fits(n * 3)) return; int first = points; float all = 0, done = 0, w = Mathf.Max(.02f, wide[n - 1]); var side = Vector3.zero;          // More: room for the glow beside it, as in the shader
