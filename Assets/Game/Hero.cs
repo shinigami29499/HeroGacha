@@ -583,7 +583,7 @@ public partial class Hero : Ranked
     /// <summary>Fists always burn a little in a fight, the striking limb blazes, quick steps leave fire. The others burn less than the leader, so the picture stays readable.</summary>
     protected override void Burn()
     {
-        if (Healer) return;                          // her light comes from the lantern
+        if (job != Job.Warrior) return;              // fire is Lin's alone: Celestia has her light, Lielle water
         if (Blank) return;                           // the plain model: no fire, so no burning steps either, and nothing that glows
         if (!flames) { flames = gameObject.AddComponent<Flames>(); flames.Wake(GetComponent<Animator>()); }
         bool leads = this == One, calm = move == null && (Foe.Left == 0 || !Alive), quick = move != null || current == "dodge" || Rushing, run = current == "run" && move == null;
