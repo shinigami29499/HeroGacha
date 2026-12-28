@@ -37,6 +37,8 @@ public partial class Fighter
     void Droop(float dt)
     {
         bool down = Lying && !flying && tumble.Now is not (Tumble.Part.Flies or Tumble.Part.Rises) || tumble.Now == Tumble.Part.Rises && tumble.Time_ < Tumble.Up * .5f; dropped = Mathf.MoveTowards(dropped, down ? 1 : 0, dt * 6);
-        var p = Pose.Mix(pose, pose, 0); p.staff = Vector3.Lerp(new Vector3(.05f, 1, .02f), new Vector3(-1, 0, .1f), dropped); p.lying = dropped; p.both = p.hold = 0; hers.Lay(p, false);
+        var p = Pose.Mix(pose, pose, 0); Transform hips = body.GetBoneTransform(HumanBodyBones.Hips), neck = body.GetBoneTransform(HumanBodyBones.Neck); var spine = (neck.position - hips.position).normalized; var near = poser.East ? Vector3.Cross(Vector3.up, transform.forward) : Vector3.Cross(transform.forward, Vector3.up);
+        var along = new Vector3(Vector3.Dot(spine, transform.forward), spine.y, Vector3.Dot(spine, near)); float tips = Mathf.SmoothStep(0, 1, (Vector3.Angle(spine, Vector3.up) - 30) / 25);          // as her body goes over, the staff in her hand goes over with it: it never stands upright beside somebody who lies in the air
+        p.staff = Vector3.Lerp(Vector3.Slerp(new Vector3(.05f, 1, .02f), along, tips), new Vector3(-1, 0, .1f), dropped); p.lying = dropped; p.both = p.hold = 0; hers.Lay(p, false);
     }
 }

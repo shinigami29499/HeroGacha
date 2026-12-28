@@ -20,7 +20,7 @@ public static partial class Poses
 
     // Lin's boxing posture (owner, 28 December 2026: "good posture for boxing ... also apply to her running motion"): knees bent, back rounded, head low behind both fists.
     // The fists stand well clear of the body and the arms close to a triangle before her (owner, the same day: "hand too close to body which hide it"): lead fist far out, rear fist back and lower, elbows apart.
-    public static readonly Pose Boxer = new() { hip = H(-.07f, .73f), pelvis = 12, turn = 46, chest = 38, twist = 46, lead = P(.68f, .20f, .08f), leadElbow = P(.10f, -1, -.30f), rear = P(.52f, .04f, .06f), rearElbow = P(.12f, -1, .45f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 24, leadHeel = 4, leadKnee = P(1, 0, .22f), rearKnee = P(.35f, 0, 1) };
+    public static readonly Pose Boxer = new() { hip = H(-.09f, .71f), pelvis = 17, turn = 46, chest = 46, twist = 46, lead = P(.57f, .30f, .08f), leadElbow = P(.10f, -1, -.30f), rear = P(.47f, .13f, .06f), rearElbow = P(.12f, -1, .45f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 24, leadHeel = 4, leadKnee = P(1, 0, .22f), rearKnee = P(.35f, 0, 1) };
 
     // The block stance (owner, 28 December 2026: "Mele char that csn block should have block stance"). The fight team lays arms, chest and head over whatever the legs do.
     // Only the knight: shield arm in front at chin height, weapon hand back. Warriors block from their ordinary guard (owner, the same day: "remove curreny block posture as it hand raise too high look weird").

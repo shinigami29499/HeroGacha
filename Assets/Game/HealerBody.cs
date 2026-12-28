@@ -21,7 +21,7 @@ public class HealerBody
     readonly Transform root, staff, neck, head, chest; readonly Poser poser; readonly Cloth cloth;
     readonly Transform[] upper = new Transform[2], lower = new Transform[2], hand = new Transform[2];          // 0 left, 1 right
     readonly Quaternion[] handRest = new Quaternion[2]; readonly Quaternion neckRest, headRest, chestRest, staffRest;
-    readonly Vector3 offset; readonly float handScale;          // from the left wrist to the middle of the fist, seen from her root
+    Vector3 offset; bool fitted; readonly float handScale;          // from the left wrist to the middle of the fist, seen from her root
     Vector3 lain; float lies;          // where the staff lies beside her, and how far it is drawn there
     // Her staff hangs on the bone of her left hand: whatever moves that hand after the staff was put into its place takes it along. So it is put there last, and once more when the whole body is done (Keep).
     int holds; Vector3 inHand, onFloor; Quaternion turnHand, turnFloor; bool put;
@@ -72,7 +72,7 @@ public class HealerBody
         if (level) head.rotation = Quaternion.Slerp(Quaternion.AngleAxis(poser.East ? yaw : -yaw, up), top, p.lying) * root.rotation * headRest;
         if (!staff) return;
 
-        int first = poser.East ? 0 : 1, second = 1 - first; var way = (ahead * p.staff.x + up * p.staff.y + near * p.staff.z).normalized;
+        int first = poser.East ? 0 : 1, second = 1 - first; if (!fitted && level && p.lying <= 0) Fit(first); var way = (ahead * p.staff.x + up * p.staff.y + near * p.staff.z).normalized;
         float holding = 1 - p.lying, scale = hand[0].lossyScale.x / handScale;
         void Turn(int i, Vector3 along, float much) { var full = Grip(i, along) * root.rotation * handRest[i]; hand[i].rotation = Quaternion.Slerp(hand[i].rotation, full, much); }
 
@@ -190,6 +190,16 @@ public class HealerBody
             way = (way + push / at).normalized;          // turned about the fist, so that the end there goes that much further out
         }
         return way;
+    }
+
+    /// <summary>The model carries the staff in an open hand. Once her fingers are closed the shaft goes into the hollow they make, so that they are round it and not beside it.</summary>
+    void Fit(int i)
+    {
+        var a = root.GetComponent<Animator>(); var sum = Vector3.zero; int n = 0, from = (int)(i == 0 ? HumanBodyBones.LeftIndexProximal : HumanBodyBones.RightIndexProximal);
+        for (int k = 0; k < 9; k++) if (a.GetBoneTransform((HumanBodyBones)(from + k)) is { } t && t) { sum += t.position; n++; }
+        fitted = true; if (n < 9) return;
+        var o = Quaternion.Inverse(root.rotation) * (root.rotation * handRest[i]) * Quaternion.Inverse(hand[i].rotation) * (sum / n - hand[i].position) / (hand[0].lossyScale.x / handScale); if (i == 1) o.x = -o.x;
+        Debug.Log($"Celestia's fist: the shaft goes from {offset * 100} to {o * 100} cm from her wrist"); o.z = offset.z; offset = o;          // along the shaft it stays where it was
     }
 
     /// <summary>The turn of a hand that holds the staff: the shaft runs across the palm, the thumb towards its head.</summary>
