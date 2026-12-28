@@ -6,7 +6,7 @@ Held by: Claude `orca_session_id:a1780360-6a37-43d8-a487-ee2827d5f74c`, interfac
 
 | Task | Holder | Branch, log | State |
 | --- | --- | --- | --- |
-| Help for threat and targets (fight handoff, 28 December 2026): entries Threat and Search range, "whom they attack" under each class (`Design/TARGETS.md`); a playground button for `Playground.Threaten`, Lin only | worker "Orca · HG interface · help book" | `claude/help-status` (on `f2c39df`), `Teams/work/help-threat.md`, brief `D:/AnimeArt/HeroGacha/work/briefs/help-threat.md` | handed over; joins after 1.6 and our Unity turn |
+| Help for threat and targets (fight handoff, 28 December 2026): entries Threat and Search range, "whom they attack" under each class (`Design/TARGETS.md`); a playground button for `Playground.Threaten`, Lin only | worker "Orca · HG interface · help book" | `claude/help-status` (on `f2c39df`), `Teams/work/help-threat.md`, brief `D:/AnimeArt/HeroGacha/work/briefs/help-threat.md` | READY (`2651cf8`), reviewed; join it when 1.6 is in `main`, before our Unity turn |
 | Help list rows 144 units (48 dp) and scrolling, larger taps (main session, 28 December 2026) | lead | joined (`50d3f45`), log removed | waits for a Unity turn |
 | Playground buttons at least 48 dp: a pushed list, skills and tabs stay, dummies moved to the top bar; a hero shows only what they have (no Block or Evade for the Healer, main session, 28 December 2026) | lead | joined (`b4ccd71` and two small edits), log removed | waits for the Unity turn |
 
