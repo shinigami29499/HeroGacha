@@ -37,7 +37,7 @@ public class Flames : MonoBehaviour
         float dt = Time.deltaTime, near = 1 - FollowCam.Closeup; var drag = Ruled ? Vector3.zero : (transform.position - before) * Drag;          // Lin's trail stays where the limb was: along with the body nothing would be left of it in a run
         for (int i = 0; i < limbs.Count; i++)
         {
-            var l = limbs[i]; float want = l.bone == striking || l.joint == striking ? Full ? 1 : Mathf.Max(hands, i < 2 ? fists : feet) : i < 2 ? fists : feet; l.heat = Mathf.MoveTowards(l.heat, want * near, dt * (want > l.heat ? 9 : 3.5f)); l.free = Mathf.MoveTowards(l.free, l.bone == striking || l.joint == striking ? 0 : 1, dt * 7); l.size = (l.bone.position - l.joint.position).magnitude / (i < 2 ? Arm : Shin); float life = Ruled ? Mathf.Lerp(.24f, .38f, Lit) * (l.free < .5f ? 1 : .85f) * (Look == 1 ? .75f : Look == 3 ? 1.45f : 1) : Lasts(l);
+            var l = limbs[i]; float want = l.bone == striking || l.joint == striking ? Full ? 1 : Mathf.Max(hands, i < 2 ? fists : feet) : i < 2 ? fists : feet; l.heat = Mathf.MoveTowards(l.heat, want * near, dt * (want > l.heat ? 9 : 3.5f)); l.free = Mathf.MoveTowards(l.free, l.bone == striking || l.joint == striking ? 0 : 1, dt * 7); l.size = (l.bone.position - l.joint.position).magnitude / (i < 2 ? Arm : Shin); float life = Ruled ? Mathf.Lerp(.24f, .38f, Lit) * (l.free < .5f && i > 1 ? 1.7f : l.free < .5f ? 1 : .85f) * (Look == 1 ? .75f : Look == 3 ? 1.45f : 1) : Lasts(l);
             var at = Ruled ? Middle(l, i < 2, out _) : l.bone.position + (l.bone.position - l.joint.position).normalized * l.reach;
             float burn = Mathf.Lerp(dt, Mathf.Max(dt, Blaze.Real) * 1.6f, l.pull);          // a long one burns out quickly, also in slow motion
             for (int k = l.way.Count - 1; k >= 0; k--) { var (p, age) = l.way[k]; age += burn; if (age > life) l.way.RemoveAt(k); else l.way[k] = (p + drag + Vector3.up * burn * (Ruled ? .12f : .55f + 1.1f * age / Life), age); }
@@ -137,7 +137,7 @@ public class Flames : MonoBehaviour
             // How far behind the limb the trail burns: behind the forearm as well. The smoke stands even behind her head.
             float deep = hand ? Mathf.Clamp(Vector3.Dot(l.joint.position - l.bone.position, into) + .05f * tall, .7f * R, .18f * tall) : .6f * R, past = Mathf.Clamp(Vector3.Dot(mind - at, into) + .30f * tall, .30f * tall, .8f * tall);
             Pyre.Floor(floor, 8 * R, 5.5f * R, .16f * on); Pyre.Glow(at, 2.8f * ball * flick, .20f * on, past);
-            Trail(l, ball * 1.12f, (strikes ? 12 : 7) * (Look == 1 ? .7f : Look == 3 ? 1.4f : 1), own, on, hand && new Vector2(Vector3.Dot(off, right), Vector3.Dot(off, up)).magnitude < .34f * tall ? past : deep); Smokes(l, ball, strikes, past, dt);
+            Trail(l, ball * (strikes && !hand ? 1.32f : 1.12f), (strikes ? 12 : 7) * (Look == 1 ? .7f : Look == 3 ? 1.4f : 1), own, on, hand && new Vector2(Vector3.Dot(off, right), Vector3.Dot(off, up)).magnitude < .34f * tall ? past : deep); Smokes(l, ball, strikes, past, dt);
             if (hand) { var sphere = new Vector4(at.x, at.y, at.z, 1.35f * Fist * tall * Mathf.Clamp(l.size, .8f, 1.4f) * on); if (i == 0) first = sphere; else second = sphere; }
             // The ball: closed at the first stack already, more stacks make it larger. For a foot it lies along the sole from the heel to the toes.
             Pyre.Orb(at, ball, lean_, own + (hand ? 3.7f : 0), -before - (hand ? 0 : Mathf.Abs(Vector3.Dot(sole, into))), on, hand ? default : sole);
@@ -148,9 +148,9 @@ public class Flames : MonoBehaviour
     /// <summary>Smoke that rolls off behind the ball: a puff for each bit of way a fast limb goes, closer together with more stacks, and now and then one from the fists that only burn; the smoke of a run rises from her prints. It always rises behind the whole figure.</summary>
     void Smokes(Limb l, float ball, bool strikes, float past, float dt)
     {
-        if (dt <= 0) return; float fast = l.vel.magnitude, many = Mathf.InverseLerp(.05f, 1, Lit); l.gone += fast > 1.2f ? fast * dt * (strikes ? 1 : .45f) * (Look == 1 ? .8f : Look == 3 ? 1.5f : 1) : l == limbs[0] && fast < .8f ? dt * .22f : 0;
+        if (dt <= 0) return; float fast = l.vel.magnitude, many = Mathf.InverseLerp(.05f, 1, Lit); l.gone += fast > 1.2f ? fast * dt * (strikes ? .75f : .16f) * (Look == 1 ? .8f : Look == 3 ? 1.5f : 1) : l == limbs[0] && fast < .8f ? dt * .22f : 0;
         if (l.gone < Mathf.Lerp(.26f, .15f, many) || l.way.Count < 2) return; l.gone = 0;
-        var at = l.way[Mathf.Min(l.way.Count - 1, l.way.Count * 2 / 3)].at; Pyre.Smoke(at + Vector3.up * (.3f * ball), l.vel * .10f + Vector3.up * Random.Range(.45f, .70f), Mathf.Max(.36f * transform.lossyScale.y, ball * (strikes ? 4.2f : 3.2f)) * Random.Range(.85f, 1.15f), Mathf.Lerp(.60f, .95f, many), past);
+        var at = l.way[Mathf.Min(l.way.Count - 1, l.way.Count * 2 / 3)].at; Pyre.Smoke(at + Vector3.up * (.3f * ball), l.vel * .10f + Vector3.up * Random.Range(.45f, .70f), Mathf.Max(.52f * transform.lossyScale.y, ball * (strikes ? 5.2f : 4.2f)) * Random.Range(.85f, 1.15f), Mathf.Lerp(.60f, .95f, many), past);
     }
 
     /// <summary>The trail: a smooth line through the places where the limb was, the newest first, evenly along its way. most: how long, in halves of its width: a limb that does not strike has a short thick one, a long one would look like a thread.</summary>
@@ -164,11 +164,13 @@ public class Flames : MonoBehaviour
             float t = Mathf.Clamp01((run - gone) / Mathf.Max(part, 1e-5f)); Vector3 a = l.way[Mathf.Max(0, k - 1)].at, b = l.way[k].at, c = l.way[k + 1].at, d = l.way[Mathf.Min(n - 1, k + 2)].at;
             hang[i] = .5f * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
         }
+        // Sharp turns of the limb become round ones: fire swings wide.
+        for (int r = 0; r < 5; r++) for (int i = 1; i < hang.Length - 1; i++) hang[i] = .5f * hang[i] + .25f * (hang[i - 1] + hang[i + 1]);
         // Where the limb has turned back, tighter than the trail is wide, it ends: folded over itself it would break into sharp pieces. Turns inside the ball do not count, nobody sees them.
         int far = 2; for (all = (hang[1] - hang[0]).magnitude; far < hang.Length; far++)
         {
             Vector3 a = hang[far - 1] - hang[far - 2], b = hang[far] - hang[far - 1]; a -= eye * Vector3.Dot(a, eye); b -= eye * Vector3.Dot(b, eye); float x = a.magnitude, y = b.magnitude;
-            if (all > half && x > .002f && y > .002f && Vector3.Dot(a, b) < x * y * Mathf.Cos(Mathf.Min(2.2f, .5f * (x + y) / (.9f * half)))) break; all += (hang[far] - hang[far - 1]).magnitude;
+            if (all > half && x > .002f && y > .002f && Vector3.Dot(a, b) < x * y * Mathf.Cos(Mathf.Min(.60f, .5f * (x + y) / (.75f * half)))) break; all += (hang[far] - hang[far - 1]).magnitude;
         }
         Pyre.Tail(hang, far, half, own + 2.2f, deep, on * Mathf.Clamp01((all - .8f * half) / half));
     }

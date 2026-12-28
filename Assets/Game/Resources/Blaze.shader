@@ -68,7 +68,7 @@ Shader "Game/Blaze"
                     float size = (.17 + .17 * h) * (way > 0 ? 1 : .82) * (Look > 2.5 ? 1.18 : 1) * smoothstep(-.1, .25, f) * (1 - .62 * smoothstep(.50, 1, f)), show = smoothstep(0, .16, f) * (1 - smoothstep(.80, 1, f)); if (Look < 1.5 && k > 3.5) show = 0;
                     float2 at = float2(way * lerp(.06 + .26 * g, .34 - .16 * h, sin(f * 2.6)), lerp(-.30, (Look < 1.5 ? .46 : Look > 2.5 ? .68 : .56) + .14 * g, f)) + on * far * (g * 1.7 - .85) * (1 - .4 * f);
                     float sl, cl; sincos(way * (.55 - 1.1 * f), sl, cl); float2 p = full - at, c = Curl(float2(p.x * cl - p.y * sl, p.x * sl + p.y * cl), size, way, (f - .5) * 1.6, 1); float e = c.x * size - (1 - show) * .20;
-                    heat = lerp(heat, c.y * lerp(.72, 1.05, warm) * (1.10 - .55 * f), smoothstep(0, .035, e)); d = max(d, e);
+                    heat = lerp(heat, max(c.y * lerp(.72, 1.05, warm) * (1.10 - .55 * f), .42 * (1 - smoothstep(.10, .40, f))), smoothstep(0, .035, e) * smoothstep(.02, .25, f)); d = max(d, e);          // a young one has no dark rim: small dark rings would look like eyes
                 }
                 heat = max(heat, smoothstep(.30, .02, length(full + float2(0, .06)) / (1 + .8 * far) + (roll - .4) * .30) * warm);
                 d = max(min(d, room), .52 - r); float cover = smoothstep(0, .045, d) * power; return float4(Tones(heat) * cover, cover);
@@ -95,7 +95,7 @@ Shader "Game/Blaze"
                 for (float k = 0; k < 6; k += 1)
                 {
                     float odd = k - 2 * floor(k * .5), way = odd > .5 ? 1 : -1, n = cell + floor(k * .5) - 1, h = Hash(float2(n * 1.7 + way, seed + way * 3)), g = Hash(float2(n * .9 + 4, seed - way * 5));
-                    float at = (n + .5 + (g - .5) * .5 + way * .25 + go) / .52, along = at / far, big = .20 + .24 * h, size = big * (1 - .30 * smoothstep(.30, 1, along)), show = smoothstep(-.05, .10, along) * (1 - smoothstep(.62 + .30 * h, .74 + .30 * h, along));
+                    float at = (n + .5 + (g - .5) * .5 + way * .25 + go) / .52, along = at / far, big = .20 + .24 * h, size = max(.27, big), show = smoothstep(-.05, .10, along) * (1 - smoothstep(.58 + .26 * h, .66 + .26 * h, along)) * step(.22, h + step(along, .55));
                     float2 p = float2(x - way * (wide * (.30 + .55 * g) - .35 * big), s - at); p.x -= p.y * way * (.10 + .30 * (g - .5)); float2 c = Curl(p, size, way, (h - .5) * 1.2, .60); float e = c.x * size - (1 - show) * .45;
                     heat = lerp(heat, c.y * 1.04 * (1 - .40 * along), smoothstep(0, .05, e)); d = max(d, e);
                 }
@@ -124,7 +124,7 @@ Shader "Game/Blaze"
                     float own = Hash(float2(i + 1.7, floor(seed * 7) + 3)), far = i < .5 ? 0 : .26 + .12 * own, r = i < .5 ? .58 : .36 + .14 * own; float2 c = q - float2(cos(a + i * 1.57), sin(a + i * 1.57)) * far;
                     float e = r - length(c), h = saturate(.5 + .5 * (e - d) / .20); lit = lerp(lit, dot(c, float2(-.22, .86)) / r, h); d = lerp(d, e, h) + .20 * h * (1 - h);
                 }
-                float cover = smoothstep(0, .32 + .24 * thin, d) * smoothstep(-1.0 + .7 * thin, -.1 + .5 * thin, q.y) * min(1, power * 1.25) * .84;          // a soft foot: with a hard one it would lie there like a stone
+                float cover = smoothstep(0, .50 + .24 * thin, d) * smoothstep(-1.0 + .7 * thin, -.1 + .5 * thin, q.y) * min(1, power * 1.25) * .78;          // a soft foot: with a hard one it would lie there like a stone
                 return float4(lerp(float3(.030, .024, .026), float3(.150, .126, .122), smoothstep(-.60, .95, lit * .75 + q.y * .35)) * cover, cover);
             }
             half4 frag(V i) : SV_Target
