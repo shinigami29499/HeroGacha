@@ -30,7 +30,7 @@ The marks are `bleed` and `silence`. `rend` goes; `atkdown` and `defdown` come f
 - `crit` becomes: "A hit with extra damage. [burn:Burn] and [bleed:bleed] are never critical."
 - `less` goes; `defup` takes its place.
 
-Words over the heads (`Texts.cs`): only `Silence = "Silence"`. Bleed is a number in red like burn, and defense down has its sign with a number, so neither needs a word.
+Words over the heads (`Texts.cs`): only `Silence = "Silence"`. Bleed and defense down each have their sign with a number, so neither needs a word.
 
 ## For `help.txt`, group Status (Bleed after Burn, Silence after Stacks)
 

@@ -114,6 +114,7 @@ If the VFX branch (`f2e1a6ad`) is in too, this line comes last under Heroes, and
 - Crushing blow: a slow, heavy attack of your enemies. Any ultimate that hits the enemy interrupts it.
 - Story: each chapter now has its own rule, shown on its page before the fight.
 - Tap an enemy to send your free heroes to it.
+- Damage numbers have new colours: critical hits are orange and larger, damage to your heroes is red.
 - Playground: moves are now in a list with tabs, each with a short line and a play button. (in 1.24 already, there was no room for a seventh line)
 - Story: the heroes now talk before and after each fight.
 - Hero page: a new look, with the hero large beside the numbers and skills.
