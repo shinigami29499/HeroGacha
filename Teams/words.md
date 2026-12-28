@@ -94,9 +94,11 @@ All of these are in `claude/interface-home` (`370eb3db`). The hero page's tab st
 
 ## Patch note lines for 1.24
 
+Shop, missions and draws are hidden in 1.24 (coordinator), so no line names them.
+
 Checked against `claude/interface-buttons-join` (`e9ec5d7a`) and `claude/priceless-euclid-1872bc` (`f2e1a6ad`); none of it was seen in Unity or on a phone by the writer. Six lines at most. The first two have no heading.
 
-- Your progress is now saved, with level ups, recruits, missions, mail and a shop. Nothing costs real money.
+- Your progress is now saved, and story fights give coins and training books to level up your heroes.
 - Story: the heroes now talk before and after each fight, and winning opens the next chapter.
 
 `## Heroes`
@@ -158,8 +160,9 @@ Order of the coordinator: Lielle's texts, every word in the order a player meets
 | "Records" | Interface | Now "The world"; the page itself goes out with the review's point 9 |
 | Hero page, Movement speed 5.6 and 5.0 m/sec | Interface | Gone: `Travels` in `HudBook.cs` takes the speeds of the fight |
 | Skill texts show the damage of level 1 at every level | Fight | Open, sent. `Hero.Boost` holds `Grown` (3% a level), `Glossary.Fact` does not |
-| "Recruit: get a hero", while a new player owns both | Coordinator | Open until Lielle can be played (1.26) |
-| Shards are counted and shown, and nothing uses them | Coordinator | Open, no text promises a use |
+| "Recruit: get a hero", while a new player owns both | Coordinator | Settled: draws are hidden in 1.24 |
+| Shards are counted and shown, and nothing uses them | Coordinator | Settled with the draws |
+| "Level up your heroes, then try again", while books run out | Coordinator, Interface | Open: with shop, daily gift and missions hidden, a player gets 12 training books in all (5 at the start, 1 for the first giant of chapters 2 to 8), enough for 12 level ups |
 
 ### Later that night
 
@@ -167,3 +170,15 @@ Order of the coordinator: Lielle's texts, every word in the order a player meets
 - The enemies of Story mode are called **the Unquiet**, the same word for one or many (story lead's name, open to the owner's change). The help and the skill texts keep "enemies", the word of the rules.
 - **Lielle:** her texts stand in `Kit.cs` and `Glossary.cs` on this branch, in the fight lead's own names for the numbers. What waits until she can be played: `Design/LIELLE_TEXTS.md`.
 - **For 1.25:** `Design/HEAVY_ATTACK_WORDS.md` holds the crushing blow, the interrupt, sound and vibration, and one line for each chapter's rule. The chapter lines are a draft until the fight lead's list is final. The sound words are in `screens.txt`.
+
+### Words for `claude/interface-124`, sent to the Interface lead, who puts them into `screens.txt`
+
+| Key | Words |
+|---|---|
+| `settings.frames` | Last fight's frame times |
+| `settings.frames.middle` | Half under {0} ms |
+| `settings.frames.slow` | 95% under {0} ms |
+| `settings.frames.none` | Play a fight first |
+| `item.coins.text` | Used with training books to level up a hero. |
+| `end.best.new` | New best |
+| `end.best` | Best: round {0} |
