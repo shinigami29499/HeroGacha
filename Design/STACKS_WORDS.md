@@ -2,7 +2,7 @@
 
 By the UI writer, 29 December 2026. Rule: `Teams/confirmed/stacks.md` (`63335e5b` on `claude/elastic-antonelli-8d5ed8`). **For 1.26 only.** Nothing here goes into 1.24 or 1.25. Numbers are names for `Glossary.Fact`; the fight lead's final values count.
 
-**In the game files since 29 December 2026** on `claude/words-126`, which stands on the fight lead's `claude/stacks` (`a556cd83`). From now on the files count, not the drafts below. Still open there: the signs `snapped` and `cracked` for the two "down" states (they come with `claude/interface-look`; until then the whole sword and shield stand in), everything of Lielle's in `LIELLE_TEXTS.md`, and the playground lines for Attack down and Defense down, which need their boards first.
+**In the game files since 29 December 2026**, joined with the four signs on `claude/interface-126` (`e1668172`); changes for 1.26 go on top of that commit. From now on the files count, not the drafts below. Still open there: everything of Lielle's in `LIELLE_TEXTS.md`, and the playground lines for Attack down and Defense down, which need their boards first.
 
 ## The decision
 

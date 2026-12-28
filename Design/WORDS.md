@@ -44,7 +44,7 @@ We take how they order and word things, never their names, text or pictures.
 2. The number first, then what it is, then who gets it: "34 damage to enemies around the impact", "1 burn stack". No "deals", no "applies".
 3. The trigger stands before it, in colour, with a colon, always in one form: "On hit:", "After a block:", "On landing:", "On break:", "Below 30% health:".
 4. What goes up or down gets a sign: "+5% attack speed", "-40% damage taken".
-5. Every action word has one form, the plain one, everywhere (skills, explanations, help, playground, menus, words over the heads): push back, knock down, stun, drag, launch, heal, cleanse, block, evade, deflect, burn, weaken, return, leap. Never "pushes", "pushed", "pushing" (owner, 28 December 2026). A state is that word with its time: "stun for 2.4 s". The hero is always the one who acts; where that is unclear, name who gets it: "Heal the ally in most danger". The names of things are the same plain words; Knockdown is the name, "knock down" the action. A whole sentence in the help may stay normal English, but a marked word keeps its plain form.
+5. Every action word has one form, the plain one, everywhere (skills, explanations, help, playground, menus, words over the heads): push back, knock down, stun, drag, launch, heal, cleanse, block, evade, deflect, burn, return, leap. Never "pushes", "pushed", "pushing" (owner, 28 December 2026). A state is that word with its time: "stun for 2.4 s". The hero is always the one who acts; where that is unclear, name who gets it: "Heal the ally in most danger". The names of things are the same plain words; Knockdown is the name, "knock down" the action. A whole sentence in the help may stay normal English, but a marked word keeps its plain form.
 6. Over time, always the same way: "2 damage/sec for 6 s", "heal 5 health/sec for 4 s". Never a sum the player has to divide.
 7. A chance is a number and a word: "40% evade chance".
 8. Same effect, same words, in every skill, and the same as over the heads (`Texts.cs`).
@@ -77,14 +77,14 @@ Damage is the usual number, before stacks and other bonuses. Percent of health i
 | `deflect` | Deflect: a shot goes back to its thrower | | `cc` | Crowd control: push back, knockdown, drag, launch, stun, mini stun |
 | `safe` | Invulnerable: cannot be damaged | | `mana` | Mana |
 | `immune` | Immune: not affected by something the skill names | | `wait` | Waiting time |
-| `less` | Less damage taken | | `ultimate` | Ultimate |
+| `defup`, `defdown` | Defense up, Defense down: defense stacks | | `ultimate` | Ultimate |
 | `heal` | Heal | | `passive` | Passive |
 | `leech` | Life steal | | `weak` | Lowest health |
 | `revive` | Revive | | `pull` | Drag, to one point |
-| `more` | More damage | | `regen` | Healing, bit by bit |
+| `atkup`, `atkdown` | Attack up, Attack down: attack stacks | | `regen` | Healing, bit by bit |
 | `push` | Push back, on the feet | | `point` | Weak point: always critical |
 | `barrier` | Barrier: absorbs damage | | `down` | Knockdown, to the ground |
-| `weaken` | Weaken: deals less damage | | `cleanse` | Removes bad states |
+| | | | `cleanse` | Removes bad states |
 
 A skill that pushes back and knocks down says both, with their two marks (owner, 28 December 2026: not "knock away").
 
@@ -140,11 +140,11 @@ Each icon shows the name and the explanation of its word (`Glossary.Of`). How st
 | Bad: Stun | `stun` | dome, slam, fist, Celestia's skills, lightning |
 | Bad: Burn, with its level | `burn` | Rising Flame, Ember Step, Dragon Flame, fireballs |
 | Bad: Poison | `poison` | nobody yet (playground only; no text says a skill or a cleanse deals with it) |
-| Bad: Weaken | `weaken` | Gentle Flame |
-| Good: Stacks, with their number | `stacks` | Rising Flame |
-| Good: More damage | `more` | Rising Flame, Last Ember, Dragon Blessing |
+| Bad: Attack down, with its stacks | `atkdown` | Gentle Flame |
+| Bad: Defense down, with its stacks | `defdown` | an interrupted crushing blow, Broken Trust |
+| Good: Attack up, with its stacks | `atkup` | Rising Flame, Last Ember, Dragon Blessing |
 | Good: Attack speed | `speed` | Rising Flame, War Song, Dragon Blessing |
-| Good: Less damage taken | `less` | Last Ember, Dragon Wall, Sanctuary |
+| Good: Defense up, with its stacks | `defup` | Last Ember, Dragon Wall, Sanctuary |
 | Good: Life steal | `leech` | Last Ember |
 | Good: Barrier, with its strength | `barrier` | Fire Dome of Lin, Return to Light |
 | Good: Block | `block` | Fire Dome of knight and mage |
