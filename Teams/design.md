@@ -11,7 +11,7 @@ Lead: Design team lead. Area: card and character art, 3D models, their moves and
 | Task | Where | Status | Next step |
 | --- | --- | --- | --- |
 | Lin's and Lielle's still cards | `Assets/Art/lin/card.png`, `Assets/Art/lielle/card.png`, cuts in `Tools/cards.py` | in the project at 5:7 (668 x 936), handed to the interface lead; screen copies, not full size; not seen in Unity | interface lead builds the 5:7 screens; full-size files when Flow can be reached |
-| Lin's new card (low fists, chin like Lielle's, the fists themselves burning) | `Design/cards/waiting/lin.jpg`, `D:/AnimeArt/HeroGacha/work/card-style/round-15-lin.png` | sent to the coordinator; the owner must see it first; screen copy | on a yes: `Assets/Art/lin/card.png`, new face and eye cuts in `Tools/cards.py`, the line in `ASSETS.md` |
+| Lin's card, approved by the owner ("lin good") | `Assets/Art/lin/card.png`, `Assets/UI/Resources/Cards/lin/` | in the game files; screen copy; not seen in Unity | release lead joins it; face, skill and dragon art follow |
 | Celestia's card, looking up | `Design/cards/waiting/celestia.jpg`, `D:/AnimeArt/HeroGacha/work/card-style/round-20-celestia.png` | sent to the coordinator; not in the game; screen copy | on a yes: into the game like Lin's (`Assets/Art/celeste/card.png`, `Tools/cards.py`, portrait shape 668 x 936, take out her moving card files) |
 | New in-game fire | `Design/fire/` (first try) | handed to the VFX lead `local_f29e9944-edd0-4c55-aae5-778284a10a73`, who draws and builds all effects | judge the look of the VFX lead's drawing |
 | One level of detail (owner) | `Design/detail/detail-sheet.jpg` | sent to the coordinator; effect items handed to the VFX lead | judge what the VFX lead builds |
