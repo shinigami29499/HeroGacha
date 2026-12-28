@@ -1,7 +1,9 @@
+using System.Collections.Generic;
+using Unity.Collections;
 using UnityEngine;
 
 /// <summary>Only for checks (perf, word "sway"): every picture the hair is also moved the way it was moved before the work on its speed, from the same state, and the two are compared.
-/// Old() is that code as it was; it is not to be changed. Can go once nobody asks for the proof.</summary>
+/// Old() is that code as it was; only the note of one angle was added, and nothing it computes is to be changed. Can go once nobody asks for the proof.</summary>
 public partial class Sway
 {
     public static bool Proving;
@@ -9,44 +11,109 @@ public partial class Sway
     public static float Apart, Remembered; public static long Compared;
     /// <summary>Pieces more than a millimetre apart, and the one that came furthest apart: which it was and how things stood.</summary>
     public static long Over; public static string Worst = "none";
+    /// <summary>The old code against itself, its start (where the pieces are and were) moved by a millionth of a metre, one of six directions each picture:
+    /// pieces that end more than a millimetre from where they end unmoved, and the furthest.</summary>
+    public static long SelfOver; public static float SelfApart;
+    static readonly List<string> cases = new();
+    /// <summary>One line for each of the first pieces more than a millimetre apart, old against new.</summary>
+    public static string Cases() => cases.Count == 0 ? "none" : string.Join("\n", cases);
 
-    public static void Forget() { Apart = Remembered = 0; Compared = Over = 0; Worst = "none"; }
+    public static void Forget() { Apart = Remembered = SelfApart = 0; Compared = Over = SelfOver = 0; Worst = "none"; cases.Clear(); }
 
-    /// <summary>The job's own forms of two functions of the engine against the engine's, over many pairs of ways from a hundred thousandth of a radian to one: the largest difference, millimetres at a metre.</summary>
+    /// <summary>The job's own forms of two functions of the engine against the engine's, over many pairs of ways: the largest difference, millimetres at a metre.
+    /// Told apart by how near the two ways are to the same way and to opposite ways, because the engine treats both ends in a way of its own.</summary>
     public static string Forms()
     {
         var dice = new System.Random(7); float R() => (float)dice.NextDouble(); Vector3 Any() => new(R() * 2 - 1, R() * 2 - 1, R() * 2 - 1);
-        float turn = 0, arc = 0;
+        float turn = 0, at = 0, arc = 0, one = 0, two = 0; var same = new float[3]; var against = new float[3]; var sides = new float[3];
+        static int Band(float rad) => rad < .003f ? 0 : rad < .006f ? 1 : 2;
+        static string Mm(params float[] m) => string.Join(" / ", System.Array.ConvertAll(m, x => (x * 1000).ToString("0.0000")));
         for (int i = 0; i < 20000; i++)
         {
             var a = Any().normalized; var axis = Vector3.Cross(a, Any()).normalized; var side = Vector3.Cross(a, axis);
-            var b = (Quaternion.AngleAxis(Mathf.Pow(10, -5 + 5 * R()) * Mathf.Rad2Deg, axis) * a).normalized; float most = .1f + .52f * R();
-            var way = Vector3.RotateTowards(a, b, most, 0); turn = Mathf.Max(turn, (way - (Vector3)Mane.Towards(a, b, most)).magnitude);
+            float angle = Mathf.Pow(10, -5 + 5 * R()), most = .1f + .52f * R();
+            var b = (Quaternion.AngleAxis(angle * Mathf.Rad2Deg, axis) * a).normalized;
+            var way = Vector3.RotateTowards(a, b, most, 0); float off = (way - (Vector3)Mane.Towards(a, b, most)).magnitude;
+            if (off > turn) { turn = off; at = angle; }
+            same[Band(angle)] = Mathf.Max(same[Band(angle)], off);
             arc = Mathf.Max(arc, (Quaternion.FromToRotation(a, way) * side - (Vector3)Unity.Mathematics.math.mul(Mane.Between(a, way), side)).magnitude);
+            // Nearly opposite: so far short of it, to one side of the line and to the other.
+            float short_ = Mathf.Pow(10, -7 + 6 * R()); int band = Band(short_);
+            var far = (Quaternion.AngleAxis((Mathf.PI - short_) * Mathf.Rad2Deg, axis) * a).normalized; var other = (Quaternion.AngleAxis((short_ - Mathf.PI) * Mathf.Rad2Deg, axis) * a).normalized;
+            var back = Vector3.RotateTowards(a, far, most, 0);
+            against[band] = Mathf.Max(against[band], (back - (Vector3)Mane.Towards(a, far, most)).magnitude);
+            sides[band] = Mathf.Max(sides[band], (back - Vector3.RotateTowards(a, other, most, 0)).magnitude);
+            if (band > 0) continue;
+            float k = Mathf.Abs(a.z) > .70710678f ? 1 / Mathf.Sqrt(a.y * a.y + a.z * a.z) : 1 / Mathf.Sqrt(a.x * a.x + a.y * a.y);
+            var own = Mathf.Abs(a.z) > .70710678f ? new Vector3(0, -a.z * k, a.y * k) : new Vector3(-a.y * k, a.x * k, 0);
+            one = Mathf.Max(one, (back - Quaternion.AngleAxis(most * Mathf.Rad2Deg, own) * a).magnitude);
+            two = Mathf.Max(two, (back - Quaternion.AngleAxis(-most * Mathf.Rad2Deg, own) * a).magnitude);
         }
-        return $"RotateTowards {turn * 1000:0.0000} mm, FromToRotation {arc * 1000:0.0000} mm";
+        return $"RotateTowards {turn * 1000:0.0000} mm (the two ways {at * 1000:0.00} mrad apart there), FromToRotation {arc * 1000:0.0000} mm\n"
+            + $"  nearly the same way, under 3 / 3 to 6 / over 6 mrad apart: {Mm(same)} mm\n"
+            + $"  nearly opposite, under 3 / 3 to 6 / over 6 mrad short of it: {Mm(against)} mm\n"
+            + $"  nearly opposite, the engine against itself with the target on one side of the line or the other, same three: {Mm(sides)} mm\n"
+            + $"  under 3 mrad short of opposite, the engine against a side taken from want alone (its rule as I remember it), turned one way / the other: {Mm(one, two)} mm";
     }
 
-    Vector3[][] now0, last0, tip, now1, last1; Matrix4x4 before0;
+    Vector3[][] now0, last0, tip, now1, last1; Matrix4x4 before0; float[] angles; float[] self, six; bool noting;
 
     void Prove()
     {
         if (tip == null || tip.Length != strands.Count) { now0 = Room(); last0 = Room(); tip = Room(); now1 = Room(); last1 = Room(); }
+        int all = 0; foreach (var s in strands) all += s.bone.Length;
+        // Four places for each piece: a picture has four steps at most.
+        if (angles == null || angles.Length != all * 4) { angles = new float[all * 4]; self = new float[all]; six = new float[all]; seen.Dispose(); seen = new(all * 4, Allocator.Persistent); }
         before0 = before; for (int k = 0; k < strands.Count; k++) { strands[k].now.CopyTo(now0[k], 0); strands[k].last.CopyTo(last0[k], 0); }
-        Old();
-        for (int k = 0; k < strands.Count; k++) { var s = strands[k]; s.now.CopyTo(now1[k], 0); s.last.CopyTo(last1[k], 0); for (int i = 0; i < s.bone.Length; i++) tip[k][i] = Drawn(s, i); now0[k].CopyTo(s.now, 0); last0[k].CopyTo(s.last, 0); }
-        before = before0; Step();
+        noting = true; Old(); noting = false;
+        for (int k = 0; k < strands.Count; k++) { var s = strands[k]; s.now.CopyTo(now1[k], 0); s.last.CopyTo(last1[k], 0); for (int i = 0; i < s.bone.Length; i++) tip[k][i] = Drawn(s, i); }
+        System.Array.Clear(self, 0, all); Again(Time.frameCount % 6, self);
+        foreach (float m in self) { if (m > .001f) SelfOver++; SelfApart = Mathf.Max(SelfApart, m); }
+        Back(); Step();
+        List<(int k, int i, float off)> bad = null;
         for (int k = 0; k < strands.Count; k++)
         {
             var s = strands[k];
             for (int i = 0; i < s.bone.Length; i++)
             {
-                float off = (Drawn(s, i) - tip[k][i]).magnitude; Remembered = Mathf.Max(Remembered, Mathf.Max((s.now[i] - now1[k][i]).magnitude, (s.last[i] - last1[k][i]).magnitude)); Compared++; if (off > .001f) Over++;
+                float off = (Drawn(s, i) - tip[k][i]).magnitude; Remembered = Mathf.Max(Remembered, Mathf.Max((s.now[i] - now1[k][i]).magnitude, (s.last[i] - last1[k][i]).magnitude)); Compared++;
+                if (off > .001f) { Over++; if (cases.Count < 24) (bad ??= new()).Add((k, i, off)); }
                 if (off <= Apart) continue; Apart = off;
                 Worst = $"{s.bone[i].name} of {name}, piece {i + 1} of {s.bone.Length}, {(s.tail ? "hanging" : "cut")}, rank {s.depth}, at {Time.time:0.00} s, picture of {Time.deltaTime * 1000:0.0} ms, showing \"{(fighter ? fighter.Showing : "")}\", piece moved {(now0[k][i] - last0[k][i]).magnitude * 1000:0.0} mm a step before, old end {tip[k][i]:0.000}, new end {Drawn(s, i):0.000}";
             }
         }
-        Vector3[][] Room() { var all = new Vector3[strands.Count][]; for (int k = 0; k < all.Length; k++) all[k] = new Vector3[strands[k].bone.Length]; return all; }
+        if (bad != null) Note(bad);
+        Vector3[][] Room() { var rows = new Vector3[strands.Count][]; for (int k = 0; k < rows.Length; k++) rows[k] = new Vector3[strands[k].bone.Length]; return rows; }
+    }
+
+    /// <summary>For the pieces that came apart: the angles, and how far the old code moves the same piece by itself when its start is moved each of the six ways. Ends as after Step().</summary>
+    void Note(List<(int k, int i, float off)> bad)
+    {
+        int steps = Mathf.CeilToInt(Mathf.Min(Time.deltaTime, 1 / 30f) * 120 - .01f);
+        System.Array.Clear(six, 0, six.Length); for (int way = 0; way < 6; way++) Again(way, six);
+        Back(); Step();
+        static string Deg(float rad) => $"{rad * Mathf.Rad2Deg:0.000} deg ({(Mathf.PI - rad) * 1000:0.00} mrad short of opposite)";
+        foreach (var (k, i, off) in bad)
+        {
+            if (cases.Count >= 24) return;
+            var s = strands[k]; int j = s.first + i; float old = 0, new_ = 0;
+            for (int m = s.first; m <= j; m++) for (int step = 0; step < steps; step++) { old = Mathf.Max(old, angles[m * 4 + step]); new_ = Mathf.Max(new_, seen[m * 4 + step]); }
+            cases.Add($"  {s.bone[i].name} of {name}, piece {i + 1} of {s.bone.Length}, rank {s.depth}, at {Time.time:0.00} s: {off * 1000:0.0} mm apart. Last step, want against next - root: old {Deg(angles[j * 4 + Mathf.Max(steps - 1, 0)])}, new {Deg(seen[j * 4 + Mathf.Max(steps - 1, 0)])}. "
+                + $"Nearest to opposite in any step of this piece or one above it: old {Deg(old)}, new {Deg(new_)}. The old code by itself, start moved: {six[j] * 1000:0.000} mm");
+        }
+    }
+
+    /// <summary>The state from before this picture, as it was when Prove() was called.</summary>
+    void Back() { before = before0; for (int k = 0; k < strands.Count; k++) { now0[k].CopyTo(strands[k].now, 0); last0[k].CopyTo(strands[k].last, 0); } }
+
+    /// <summary>The old code once more, its start moved by a millionth of a metre one of six ways; far keeps for each piece the largest distance of its end from the unmoved one.</summary>
+    void Again(int way, float[] far)
+    {
+        Back();
+        var nudge = Vector3.zero; nudge[way / 2] = way % 2 == 0 ? 1e-6f : -1e-6f;
+        foreach (var s in strands) for (int i = 0; i < s.bone.Length; i++) { s.now[i] += nudge; s.last[i] += nudge; }
+        Old();
+        for (int k = 0; k < strands.Count; k++) { var s = strands[k]; for (int i = 0; i < s.bone.Length; i++) far[s.first + i] = Mathf.Max(far[s.first + i], (Drawn(s, i) - tip[k][i]).magnitude); }
     }
     static Vector3 Drawn(Strand s, int i) => s.bone[i].position + s.bone[i].rotation * s.axis[i] * s.length[i];
 
@@ -112,6 +179,7 @@ public partial class Sway
                         if (off.sqrMagnitude < .0169f) next += off.normalized * (.13f - off.magnitude);
                     }
                     if (next.y < .03f) next.y = .03f;
+                    if (noting) { var w = want.normalized; var t = (next - root).normalized; angles[(s.first + i) * 4 + step] = Mathf.Atan2(Vector3.Cross(w, t).magnitude, Vector3.Dot(w, t)); }
                     var way = Vector3.RotateTowards(want, (next - root).normalized, s.bend, 0);
                     s.last[i] = p + (next - free) + (way - (next - root).normalized) * s.length[i];
                     s.now[i] = root + way * s.length[i];

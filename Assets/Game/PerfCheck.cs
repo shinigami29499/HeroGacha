@@ -75,7 +75,9 @@ public static class PerfCheck
         if (Sway.Proving)
         {
             log.WriteLine($"sway, old against new from the same state: largest distance of a drawn end {Sway.Apart * 1000:0.0000} mm, of what a piece remembers {Sway.Remembered * 1000:0.0000} mm, over {Sway.Compared} pieces, {Sway.Over} of them more than 1 mm");
-            log.WriteLine($"sway, furthest apart: {Sway.Worst}"); log.WriteLine($"sway, the job's forms against the engine's: {Sway.Forms()}");
+            log.WriteLine($"sway, furthest apart: {Sway.Worst}");
+            log.WriteLine($"sway, the old code against itself, start moved by a millionth of a metre: {Sway.SelfOver} of the same pieces more than 1 mm apart, furthest {Sway.SelfApart * 1000:0.0000} mm");
+            log.WriteLine($"sway, old against new, the first pieces more than 1 mm apart:\n{Sway.Cases()}"); log.WriteLine($"sway, the job's forms against the engine's: {Sway.Forms()}");
         }
         Sway.Proving = false; Weather.Free(); Memory(log);
 

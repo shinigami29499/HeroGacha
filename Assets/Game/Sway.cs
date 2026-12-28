@@ -47,6 +47,7 @@ public partial class Sway : MonoBehaviour
 
     // What the job works on: the pieces of all strands in one row. The strands that hang on other strands come last, each rank is worked out after the one it hangs from.
     NativeArray<Piece> pieces; NativeArray<Lock> locks; NativeArray<float3> now, last; NativeArray<quaternion> local;
+    NativeArray<float> seen;          // only for the proof (SwayCheck), which gives it its size: the angle between want and next - root, four steps a piece
 
     void Gather()
     {
@@ -55,7 +56,7 @@ public partial class Sway : MonoBehaviour
         var ranked = new List<Strand>(); for (int d = 0; ranked.Count < strands.Count; d++) foreach (var s in strands) if (s.depth == d) ranked.Add(s);
         strands.Clear(); strands.AddRange(ranked);
         int all = 0; foreach (var s in strands) { s.first = all; all += s.bone.Length; }
-        pieces = new(all, Allocator.Persistent); locks = new(strands.Count, Allocator.Persistent); now = new(all, Allocator.Persistent); last = new(all, Allocator.Persistent); local = new(all, Allocator.Persistent);
+        pieces = new(all, Allocator.Persistent); locks = new(strands.Count, Allocator.Persistent); now = new(all, Allocator.Persistent); last = new(all, Allocator.Persistent); local = new(all, Allocator.Persistent); seen = new(1, Allocator.Persistent);
         for (int k = 0; k < strands.Count; k++)
         {
             var s = strands[k]; locks[k] = new Lock { first = s.first, count = s.bone.Length, bend = s.bend, drag = s.drag, beat = s.beat, tail = s.tail ? 1 : 0 };
@@ -63,7 +64,7 @@ public partial class Sway : MonoBehaviour
         }
     }
 
-    void OnDestroy() { if (pieces.IsCreated) { pieces.Dispose(); locks.Dispose(); now.Dispose(); last.Dispose(); local.Dispose(); } }
+    void OnDestroy() { if (pieces.IsCreated) { pieces.Dispose(); locks.Dispose(); now.Dispose(); last.Dispose(); local.Dispose(); seen.Dispose(); } }
 
     void Collect(Transform t)
     {
@@ -126,7 +127,7 @@ public partial class Sway : MonoBehaviour
         Vector3 low = hips.position, crown = head.position, above = head.up, ahead = transform.forward;
         var job = new Mane
         {
-            pieces = pieces, locks = locks, now = now, last = last, local = local, carry = carry, along = along, rush = rush, steps = steps, h = dt / steps, time = Time.time,
+            pieces = pieces, locks = locks, now = now, last = last, local = local, seen = seen, noting = Proving ? 1 : 0, carry = carry, along = along, rush = rush, steps = steps, h = dt / steps, time = Time.time,
             low = low, spine = chest.position - low, crown = crown, skull = crown + above * .09f, middle = crown + above * .15f, ahead = ahead, front = fighter ? fighter.Front : ahead,          // middle: Skull
         };
         for (int k = 0, end; k < strands.Count; k = end)          // one rank at a time: a strand hangs where the one above it has just been turned to
@@ -151,7 +152,8 @@ public partial class Sway : MonoBehaviour
     [BurstCompile(CompileSynchronously = true)]
     struct Mane : IJob
     {
-        [ReadOnly] public NativeArray<Piece> pieces; [ReadOnly] public NativeArray<Lock> locks; public NativeArray<float3> now, last; public NativeArray<quaternion> local;
+        [ReadOnly] public NativeArray<Piece> pieces; [ReadOnly] public NativeArray<Lock> locks; public NativeArray<float3> now, last; public NativeArray<quaternion> local; public NativeArray<float> seen;
+        public int noting;
         public float4x4 carry; public float along, rush, h, time; public int steps, from, to;
         public float3 low, spine, crown, skull, middle, ahead, front;
 
@@ -210,6 +212,7 @@ public partial class Sway : MonoBehaviour
                         if (next.y < .03f) next.y = .03f;
                         var towards = Unit(next - root);
                         var way = Towards(want, towards, s.bend);
+                        if (noting != 0) seen[j * 4 + step] = math.atan2(math.length(math.cross(Unit(want), towards)), math.dot(Unit(want), towards));          // written for the proof only
                         last[j] = p + (next - free) + (way - towards) * piece.length;
                         now[j] = root + way * piece.length;
                         turn = math.mul(Between(want, way), turn);
