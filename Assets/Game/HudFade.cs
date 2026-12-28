@@ -46,7 +46,7 @@ public partial class Hud
             if (mine) { if (covered) l.share = 1; l.group.alpha = Seen(l.share); l.root.gameObject.SetActive(true); }          // under a page that covers everything it may be there at once
             covered |= l.share >= 1 && Order[l.rank] != "play";          // the playground hides nothing
         }
-        if (hint) hint.enabled = what == "hero"; Hold(what);
+        if (hint) hint.enabled = what == "hero"; Hold(what); Bare(Covering);          // a way back to the fight: the camera has all back before the next picture
         // Paper is a little darker while the light outside is low.
         var tone = Weather.Snowing ? Color.white : new Color(.93f, .93f, .94f); grounds.RemoveAll(g => !g); foreach (var g in grounds) if (g.color != tone) g.color = tone;
     }
@@ -74,6 +74,7 @@ public partial class Hud
             if (l.share <= 0) Away(l); else if (l.group.alpha != Seen(l.share)) l.group.alpha = Seen(l.share);
         }
         var hud = fight.parent.gameObject; bool see = open == "" || !covered && open != "play"; if (hud.activeSelf != see) hud.SetActive(see);          // no blocks of the team in the playground
+        Rest();
     }
 
     /// <summary>Nothing of this page is seen any more: its large pictures go, and an old one goes altogether.</summary>

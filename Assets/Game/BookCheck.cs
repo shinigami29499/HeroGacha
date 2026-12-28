@@ -83,7 +83,7 @@ public static class BookCheck
         int n = 0; foreach (string id in new[] { "down", "stun" }) { yield return Ready(); var w = pane.words.Find(x => Glossary.Head(x.id) == id); if (w.id == null) { log.WriteLine($"picture of {id}: no such word WRONG"); continue; } Down(w.at.center); yield return Opened(); yield return Wait(.15f); yield return shot("explain" + ++n); Up(); yield return Wait(.2f); }
         yield return Ready(); var ask = Hud.Area("helphero"); log.WriteLine($"help button of the hero page: {ask.width / Hud.Unit:0} x {ask.height / Hud.Unit:0} {Say(Mathf.Min(ask.width, ask.height) >= 144 * Hud.Unit - .5f)}");
         log.WriteLine($"page, {touch("back")}"); yield return null; yield return null; log.WriteLine($"gallery, {touch("back")}, {Hud.Page} {Say(Hud.Page == "pause")}"); yield return null;
-        yield return Options(log, touch, shot); yield return Manual(log, mean, touch, shot); yield return Yard(log, touch, shot);
+        yield return Options(log, touch, shot); yield return Resting(log); yield return Manual(log, mean, touch, shot); yield return Yard(log, touch, shot);
         // Every page has been open by now, so every button is known.
         var gaps = Hud.HelpGaps(); log.WriteLine($"help, without an entry: {(gaps.Count == 0 ? "nothing" : string.Join(" ", gaps))} {Say(gaps.Count == 0)}");
     }
@@ -103,9 +103,24 @@ public static class BookCheck
             foreach (int rate in offer) { s = touch("fps" + rate); yield return null; log.WriteLine($"settings, {s}: the game draws {Application.targetFrameRate}, kept {Saved.Rate} {Say(Application.targetFrameRate == rate && Saved.Rate == rate)}"); }
             bool n = Texts.Numbers, w = Texts.Words, sh = FollowCam.Shaking; string g = touch("numbers"), h = touch("words"), j = touch("shake"); yield return null; bool turned = Texts.Numbers != n && Saved.Numbers != n && Texts.Words != w && Saved.Words != w && FollowCam.Shaking != sh && Saved.Shake != sh; touch("numbers"); touch("words"); touch("shake"); yield return null;
             log.WriteLine($"settings, {g}, {h}, {j}: turned, kept and back {Say(turned && Texts.Numbers == n && Texts.Words == w && FollowCam.Shaking == sh)}");
-            yield return shot("settings-" + offer.Count); s = touch("setback"); yield return Calm(); log.WriteLine($"settings, {s}: page {Hud.Page} {Say(Hud.Page == "pause")}");
+            Frames.Held = held; yield return shot("settings-" + offer.Count); Frames.Held = 0; s = touch("setback"); yield return Calm(); log.WriteLine($"settings, {s}: page {Hud.Page} {Say(Hud.Page == "pause")}");
         }
         Saved.Rate = kept; Frames.Pretend = null; Frames.Held = held; Frames.Apply();
+    }
+
+    /// <summary>Battery: on every page that covers the fight the camera draws nothing, a still page is drawn about 30 times a second, and both are back in the fight. No finger may be on the glass meanwhile. Begins and ends in the pause menu.</summary>
+    static IEnumerator Resting(StringWriter log)
+    {
+        IEnumerator Calm() { float t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t < 2.5f || Hud.Fading && Time.realtimeSinceStartup - t < 8) yield return null; }
+        var cam = Camera.main; int held = Frames.Held, mask = cam.cullingMask == 0 ? -1 : cam.cullingMask; Frames.Held = 0; Frames.Apply();
+        foreach (string page in new[] { "pause", "settings", "help", "heroes", "hero", "team", "news", "pause" })
+        {
+            Hud.Open(page); yield return Calm(); int cards = page is "heroes" or "hero" ? Hud.Films(page).cards : 0, want = cards > 0 ? 1 : Mathf.Max(1, Application.targetFrameRate / 30), every = UnityEngine.Rendering.OnDemandRendering.renderFrameInterval;
+            log.WriteLine($"battery, page {page}: the camera draws {(cam.cullingMask == 0 ? "nothing" : "the fight")}, every {every}. picture of {Application.targetFrameRate} a second is drawn, {cards} moving cards {Say(Hud.Page == page && cam.cullingMask == 0 && every == want)}");
+        }
+        Hud.Open(""); yield return null; yield return null;
+        log.WriteLine($"battery, back in the fight: the camera draws {(cam.cullingMask == 0 ? "nothing" : "the fight")}, every {UnityEngine.Rendering.OnDemandRendering.renderFrameInterval}. picture {Say(cam.cullingMask != 0 && (mask == -1 || cam.cullingMask == mask) && UnityEngine.Rendering.OnDemandRendering.renderFrameInterval == 1)}");
+        Frames.Held = held; Frames.Apply(); Hud.Open("pause"); yield return Calm();
     }
 
     /// <summary>The help book: from the menu, the first page, every category and every entry with its picture and no text cut off, the longest entry pushed to its end without a card coming over the title, and back to the menu. Begins and ends in the pause menu.</summary>
@@ -206,6 +221,7 @@ public static class BookCheck
         }
         int round = Mathf.Max(1, Arena.Round), best = Arena.Best; bool auto = Hero.Auto; float speed = Fx.Speed; string s = touch("playground");
         yield return Until(() => Playground.On && Hud.Page == "play", 10); log.WriteLine($"playground screen, {s}: page {Hud.Page} {Say(Playground.On && Hud.Page == "play")}"); if (!Playground.On) yield break;
+        yield return Frames(30); log.WriteLine($"battery, playground: every picture drawn and the fight seen {Say(UnityEngine.Rendering.OnDemandRendering.renderFrameInterval == 1 && Camera.main && Camera.main.cullingMask != 0)}");
         foreach (var job in new[] { Job.Warrior, Job.Healer })
         {
             yield return There(Playground.Who); if (Playground.Who != job) { touch("play" + job); yield return There(job); }
