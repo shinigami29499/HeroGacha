@@ -12,7 +12,7 @@ if not args[2]: review = None
 exec(compile(open(os.path.join(here, "hero_face.py"), encoding="utf-8").read(), "hero_face.py", "exec"))
 
 # ---------------------------------------------------------------- colours: plain, shade, light
-SHADED = dict(skin=("fbe6da", "dcaea6", "fff0e6"), dress=("41352f", "1f1817", "5c4b43"), frill=("382d29", "1b1515", "57473f"), black=("34323b", "19181f", "565460"), hair=("32313f", "1c1b27", "565468"), deep=("262531", "151420", "3a3949"),
+SHADED = dict(skin=("fbe6da", "dcaea6", "fff0e6"), dress=("352c2a", "1a1515", "4e423d"), frill=("2f2725", "171213", "4a3e39"), black=("34323b", "19181f", "565460"), hair=("32313f", "1c1b27", "565468"), deep=("262531", "151420", "3a3949"),
               white=("f7f7fa", "b3b8d2", "ffffff"), legs=("fbe6da", "dcaea6", "fff0e6"), shoe=("2a2930", "151419", "4b4a55")) if EVA else \
          dict(skin=("fbe6da", "dcaea6", "fff0e6"), dress=("f7f7fb", "b0b5d3", "ffffff"), frill=("eeeff7", "a6abcc", "fbfbff"), black=("2b2a33", "17161d", "45444f"), hair=("e6e1f3", "b9b2d9", "f8f6fd"), deep=("d3cce8", "a59dcb", "e2dcf2"),
               white=("f7f7fa", "b3b8d2", "ffffff"), legs=("eeebf6", "b9b2d3", "fbfaff"), shoe=("2a2930", "151419", "4b4a55"))

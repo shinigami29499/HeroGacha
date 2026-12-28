@@ -127,12 +127,12 @@ for s, k in ((1, "L"), (-1, "R")):                      # long strands before th
 
 # ---------------------------------------------------------------- white ruffled band over the head, a black bow at each side
 def over(phi, r, y): t = math.radians(phi); return U((MID.x + math.sin(t) * (SIZE.x + r), MID.y - .022 + y + .030 * (abs(phi) / 80) ** 2, MID.z + math.cos(t) * (SIZE.z + r)))
-P_ = np.linspace(-68, 68, 53 if LOW else 121); tall_ = lambda p: min(1, (70 - abs(p)) / 20) ** .6; scallop = lambda p: abs(math.cos(math.radians(p) * 180 / 136 * 6.5))
+P_ = np.linspace(-58, 58, 53 if LOW else 121); tall_ = lambda p: min(1, (60 - abs(p)) / 20) ** .6; scallop = lambda p: abs(math.cos(math.radians(p) * 180 / 116 * 6.5))
 for way_, high, base, colour in ((-1, .022, .004, "white"), (1, .048, .010, "white")):
-    first = len(V); g = [[over(p, .008 + high * tall_(p) * v * (.76 + .24 * scallop(p) ** .7), way_ * (.004 + (.046 if way_ < 0 else .012) * v) + .010 * v * math.cos(math.radians(p) * 180 / 136 * 26)) for p in P_] for v in ((0, .55, 1) if LOW else (0, .3, .6, .85, 1))]
+    first = len(V); g = [[over(p, .008 + high * tall_(p) * v * (.76 + .24 * scallop(p) ** .7), way_ * (.004 + (.046 if way_ < 0 else .012) * v) + .010 * v * math.cos(math.radians(p) * 180 / 116 * 26)) for p in P_] for v in ((0, .55, 1) if LOW else (0, .3, .6, .85, 1))]
     slab(g, .0045, colour, HEADW); n = len(P_); m_ = len(g); [TONE.__setitem__(first + q, .45 + .45 * (q // n) / (m_ - 1) * (.4 + .6 * scallop(P_[q % n]))) for q in range(n * m_)]
 tube([over(p, .009, 0) for p in P_[::3 if LOW else 4]], .0095, "white", HEADW, sides=6)
 for s in (1, -1):
-    c = skull(s * deg(86), deg(21), .030); out = U((s * .86, -.50, .08)).normalized(); side = out.cross(U((0, 0, 1))).normalized(); size = .058 if EVA else .062
+    c = skull(s * deg(86), deg(21), .037); out = U((s * .86, -.50, .08)).normalized(); side = out.cross(U((0, 0, 1))).normalized(); size = .058 if EVA else .062
     bow(c, side, (0, 0, 1), out, size, .023, .0135, "black", HEADW)
     for d in (1, -1): strip([c + side * d * .005, c + side * d * .022 + out * .008 + U((0, 0, -.045)), c + side * d * .036 + out * .010 + U((0, 0, -.092 if EVA else -.108))], lambda u: .010 + .007 * u, out, "black", HEADW, n=4 if LOW else 9)
