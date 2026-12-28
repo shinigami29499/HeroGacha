@@ -122,6 +122,9 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 = The view follows the hero you lead.
 - [on:Look around:] drag over a free part of the fight
 - [on:Comes back:] after a moment, a new round, or a tap on a face
+- [on:Closer, further:] two fingers there, apart or together
+- [on:Size:] stays until you change it or close the app
+- [on:Near normal:] it takes the normal size again
 
 # rounds Rounds
 > Enemies, giants and the end
