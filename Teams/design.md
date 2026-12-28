@@ -16,7 +16,7 @@ Lead: Design team lead. Area: card and character art, 3D models, their moves and
 | New in-game fire | `Design/fire/` (first try) | handed to the VFX lead `local_f29e9944-edd0-4c55-aae5-778284a10a73`, who draws and builds all effects | judge the look of the VFX lead's drawing |
 | One level of detail (owner) | `Design/detail/detail-sheet.jpg` | sent to the coordinator; effect items handed to the VFX lead | judge what the VFX lead builds |
 | Crater: fire edge and debris | `Design/crater/` | handed to the VFX lead | judge it in the running game |
-| Grey base body for the playground (drawing A picked) | `Tools/make_base.py`, `Assets/Base/` | built; being smoothed to look like the plain figure in the drawing | look at the renders, commit, fight lead writes `Setup.Common()` |
+| Grey base body for the playground (drawing A picked) | `Tools/make_base.py`, `Assets/Base/`, renders `Design/base-body.jpg` | built, smooth, committed; not seen in Unity | fight lead writes `Setup.Common()` |
 | Sleeves and staff | `Design/celeste/PHYSICS.md` | research done, nothing built | after the fight lead's Celestia body is in: sleeve drape first, then staff inertia |
 
 The nanobanana tool is connected on this PC but costs about $0.03 a picture: not used (free only).

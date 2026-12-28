@@ -1,4 +1,4 @@
-"""The plain grey base body of the playground ("Common"): a jointed mannequin on the skeleton of our hero, for the moves that are the same for everybody.
+"""The plain grey base body of the playground ("Common"): a smooth plain figure on the skeleton of our hero, for the moves that are the same for everybody.
 blender -b --factory-startup -P Tools/make_base.py -- Assets/Design/Hero.fbx Assets/Base [review folder]
 It is modelled grown, as the skeleton in the file is; the game makes the chibi build of the fight by sizing the bones (Assets/Game/Joints.cs), the same as for every hero.
 The folder is loaded like any other body (Vrm.Of): Hero.fbx with one mesh "Body", bones.txt, materials.txt, palette.png. No face, so Mood stays off; no cloth and no hair, so Sway and Cloth have nothing to do."""
@@ -72,10 +72,32 @@ def mid(a, b, t=.5): return a.lerp(b, t)
 
 # ---------------------------------------------------------------- trunk and head
 hips, spine, chest, upper, neck, head = (J(n) for n in ("C_Hips", "C_Spine", "C_Chest", "C_UpperChest", "C_Neck", "C_Head"))
-egg(hips + Vector((0, 0, -.015)), .118, .082, .085, "C_Hips", taper=.28)
-egg(mid(spine, chest, .35), .088, .066, .090, "C_Spine")          # fills the waist, else the trunk reads as stacked balls
-egg(mid(chest, upper, .55), .100, .072, .088, "C_Chest")
-egg(mid(upper, neck, .42), .118, .078, .092, "C_UpperChest", taper=.18)
+# one smooth body from the pelvis to the shoulders; each ring is shared between the two bones it stands between, so it bends without a seam
+def trunk(path, sides=24):
+    """path: (height, middle back or front, half width, half depth, {bone: share})."""
+    first = len(V)
+    for z, y, a, b, share in path:
+        for q in range(sides):
+            V.append(Vector((a * math.cos(q * math.tau / sides), y + b * math.sin(q * math.tau / sides), z)))
+            W.append({"J_Bip_" + n: w for n, w in share.items()})
+    for i in range(len(path) - 1):
+        for q in range(sides):
+            F.append([first + i * sides + q, first + i * sides + (q + 1) % sides, first + (i + 1) * sides + (q + 1) % sides, first + (i + 1) * sides + q]); UV.append(LIGHT)
+    F.append([first + q for q in range(sides - 1, -1, -1)]); F.append([first + (len(path) - 1) * sides + q for q in range(sides)]); UV.extend([LIGHT, LIGHT])
+
+h, sp, ch, up, nk = (Vector(p) for p in (hips, spine, chest, upper, neck))
+trunk([(h.z - .098, h.y, .034, .034, {"C_Hips": 1}),
+       (h.z - .072, h.y, .080, .060, {"C_Hips": 1}),
+       (h.z - .035, h.y, .110, .077, {"C_Hips": 1}),
+       (h.z + .005, h.y, .116, .080, {"C_Hips": 1}),
+       (mid(h, sp).z + .012, mid(h, sp).y, .098, .068, {"C_Hips": .5, "C_Spine": .5}),
+       (sp.z + .030, sp.y, .082, .060, {"C_Spine": 1}),
+       (ch.z, ch.y, .086, .064, {"C_Spine": .5, "C_Chest": .5}),
+       (mid(ch, up).z, mid(ch, up).y, .100, .072, {"C_Chest": 1}),
+       (up.z + .012, up.y, .114, .078, {"C_Chest": .5, "C_UpperChest": .5}),
+       (mid(up, nk, .48).z, mid(up, nk, .48).y, .118, .076, {"C_UpperChest": 1}),
+       (mid(up, nk, .72).z, mid(up, nk, .72).y, .098, .063, {"C_UpperChest": 1}),
+       (nk.z - .006, nk.y, .050, .040, {"C_UpperChest": 1})])
 capsule(neck + Vector((0, 0, -.01)), head + Vector((0, 0, .005)), .036, .033, "C_Neck")
 egg(head + Vector((0, -.008, .085)), .082, .090, .105, "C_Head", taper=.20, sides=24)
 
@@ -114,13 +136,16 @@ for p, spot in zip(me.polygons, UV):
     for l in p.loop_indices: uv.data[l].uv = spot
 body = bpy.data.objects.new("Body", me); bpy.context.scene.collection.objects.link(body)
 body.parent = rig; body.matrix_parent_inverse = rig.matrix_world.inverted()
-for name in sorted(set(W)):
-    body.vertex_groups.new(name=name).add([i for i, n in enumerate(W) if n == name], 1, "REPLACE")
+shares = [w if isinstance(w, dict) else {w: 1} for w in W]
+for name in sorted({n for w in shares for n in w}):
+    group = body.vertex_groups.new(name=name)
+    for i, w in enumerate(shares):
+        if name in w: group.add([i], w[name], "REPLACE")
 body.modifiers.new("Armature", "ARMATURE").object = rig
 
-# the palette: light grey for the pieces, a darker grey for the joints
+# the palette: light grey for the pieces, barely darker joints, as the plain figure in the owner's playground drawing
 im = bpy.data.images.new("palette", 8, 8, alpha=True)
-px = np.ones((8, 8, 4), np.float32); px[:, :4, :3] = (.79, .80, .83); px[:, 4:, :3] = (.55, .57, .63)
+px = np.ones((8, 8, 4), np.float32); px[:, :4, :3] = (.82, .83, .86); px[:, 4:, :3] = (.74, .75, .79)
 im.pixels.foreach_set(px.ravel()); im.filepath_raw = os.path.join(folder, "palette.png"); im.file_format = "PNG"; im.save()
 m = bpy.data.materials.new("N00_Base_PLAIN"); m.use_nodes = True
 t = m.node_tree.nodes.new("ShaderNodeTexImage"); t.image = im; t.interpolation = "Closest"
