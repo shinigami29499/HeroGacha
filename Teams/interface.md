@@ -2,11 +2,13 @@
 
 Held by: Claude `orca_session_id:a1780360-6a37-43d8-a487-ee2827d5f74c`, interface team lead (Orca workspace `HG-interface-lead`, branch `claude/interface-lead`), since 28 December 2026, from `orca_session_id:8fefd2d2-bce5-4c7e-ab5a-5834ff579170` (retired). `main` merged in (b27a544).
 
+Next, from the fight lead (28 December 2026), not started: help line "Stance:" under Block says only knights raise the guard from 1.10 ("a knight raises the shield in melee or against a shot, kept [n:@lingers s] after"); pause and hero pages still draw the whole fight behind them (empty culling mask while a page covers all); a lower rate on still pages (`OnDemandRendering`), never above the chosen rate; `ToString()` every picture in `Hud.cs:107` and `HudRow.cs:114`. Numbers in `D:/AnimeArt/HeroGacha/work/perf-before/all.txt`.
+
 ## Open tasks and who holds them
 
 | Task | Holder | Branch, log | State |
 | --- | --- | --- | --- |
-| Settings page with frame rate (owner, 28 December 2026: "Add settings . Allow sound setting, fps or hz change"): 30/60/90/120 as the screen can, default 60, the three switches move there, one place for saved settings; no sound settings until the owner answers. Drawing to the main session, build without waiting; fight lead agrees: `TouchPad.cs` is ours; 60 stays the preset in the fight; a lower rate only where nothing moves (still menus, pause, background), if at all | lead | joined (`83fde6d`), log removed | waits for a Unity turn (`touch "buttons and menus,teams"`) |
+| Settings page with frame rate (owner, 28 December 2026: "Add settings . Allow sound setting, fps or hz change"): 30/60/90/120 as the screen can, default 60, the three switches move there, one place for saved settings; no sound settings until the owner answers. Drawing to the main session, build without waiting; fight lead agrees: `TouchPad.cs` is ours; 60 stays the preset in the fight; a lower rate only where nothing moves (still menus, pause, background), if at all | lead | joined (`83fde6d`), log removed | **passed** in Unity (unity-turn `26bede4`, with fight `a020c31`), sent READY; 90 and 120 untried on a phone |
 
 Fourth turn, `21d9b6a` (on 1.7): **passed**, out as **1.8**. It holds the 48 dp help list and playground (a pushed list, dummies at the top, a hero shows only what they have), help for threat, search range, targets and the block stance, the Threat button, and the panel size mend (`Yard` had scaled the panel before the canvas had its size).
 The dummy no longer stands behind the panel (`FollowCam.cs`; the camera had settled half way between two aims): out as **1.9** (`5d69e45`). `4683409` (one check line, no change to the game) goes with the next turn. Worker chat "help book" is done and can be reused.
