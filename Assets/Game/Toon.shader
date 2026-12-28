@@ -46,15 +46,14 @@ Shader "Game/Toon"
         float4 _Fist0, _Fist1;                 // set for Lin by Flames: fists that are alight; xyz the middle, w how far the fire reaches, 0: not burning
         CBUFFER_END
 
-        // The fist itself on fire (owner, 28 December 2026: "the fire cover the hand"): how far out of the fire a spot of the body lies, 0 the heart of a fist, 1 where it ends. The border licks upwards in drawn steps.
+        // The fist itself on fire (owner, 28 December 2026: "the fire cover the hand"): how far out of the fire a spot of the body lies, 0 the heart of a fist, 1 where it ends. The border licks upwards, never twice the same.
         float Alight(float3 w)
         {
             float d = 9;
             if (_Fist0.w > 0) d = distance(w, _Fist0.xyz) / _Fist0.w;
             if (_Fist1.w > 0) d = min(d, distance(w, _Fist1.xyz) / _Fist1.w);
-            if (d > 1.6) return 9;
-            float t = floor(_Time.y * 10) / 10;
-            return d + (Noise(float2(w.x * 34 + w.z * 29, w.y * 26 - t * 7)) - .5) * .55;
+            if (d > 3.2) return 9;
+            return d + (Noise(float2(w.x * 34 + w.z * 29, w.y * 26 - _Time.y * 9)) - .5) * .55;
         }
 
         float4 Flat(float3 w)
@@ -195,13 +194,12 @@ Shader "Game/Toon"
                 o = lerp(o, _Crack.rgb * 1.3, smoothstep(.09, .03, left));
                 if (_Fist0.w + _Fist1.w > 0)
                 {
-                    float d = Alight(i.w), soft = clamp(fwidth(d), .01, .08);
-                    // Flat steps like the drawn flames: white-hot on the knuckles, yellow, orange, a thin red edge; the drawn lines between the fingers stay.
-                    half3 fire = lerp(half3(1.70, 1.42, .78), half3(1.55, .95, .08), smoothstep(.24 - soft, .24 + soft, d));
-                    fire = lerp(fire, half3(1.20, .34, .008), smoothstep(.68 - soft, .68 + soft, d));
-                    fire = lerp(fire, half3(.80, .075, .004), smoothstep(.94 - soft, .94 + soft, d));
-                    fire = lerp(fire, half3(.75, .09, .006), line_ * .8);
-                    o = lerp(o, fire, smoothstep(1.06 + soft, 1.06 - soft, d) * (1 - _Face));
+                    float d = Alight(i.w);
+                    // White-hot on the knuckles, then yellow and orange, fading into her own colour; the drawn lines between the fingers stay. Further up the arm only the warm light of the fire.
+                    half3 fire = lerp(half3(2.00, 1.62, .72), half3(1.70, .62, .02), smoothstep(.20, .85, d));
+                    fire = lerp(fire, half3(.85, .12, .006), line_ * .7);
+                    o += half3(.55, .17, .012) * smoothstep(2.8, .9, d) * (1 - _Face);
+                    o = lerp(o, fire, smoothstep(1.25, .35, d) * .88 * (1 - _Face));
                 }
                 return half4(MixFog(o, i.fog), 1);
             }

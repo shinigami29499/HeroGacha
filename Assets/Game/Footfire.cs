@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>The fire a quick step leaves on the floor: three small closed flames that lean back against the run, a little glow and one puff of smoke (owner, 28 December 2026: the fire in the game is "out of placed"; "fire spell should have some form of smoke"). Looks only.
-/// The middle one is the tallest and goes out last. Stamped anew in every picture from the clock of the game alone (Pyre.cs), so a paused picture stands still.</summary>
+/// <summary>The fire a quick step leaves on the floor: three small flames that lean back against the run, a little glow and one wisp of smoke (owner, 28 December 2026: the fire in the game is "out of placed"; "fire spell should have some form of smoke"). Looks only.
+/// The middle one is the tallest and goes out last. Asked for anew in every picture by the clock of the game alone (Pyre.cs), so a paused picture stands still.</summary>
 [DefaultExecutionOrder(400)]
 public class Footfire : MonoBehaviour
 {
@@ -47,7 +47,7 @@ public class Footfire : MonoBehaviour
             float left = Mathf.Clamp01((ends[i] - u) / .35f); if (left <= 0) continue;          // the outer ones go out first
             float tall = height[i] * size * come * (.55f + .45f * left) * (1 + .14f * Mathf.Sin(step * 11 + p.own + i * 2.1f));
             var root = p.at + across * (beside[i] * size) + up * (.03f * size); var tip = root + up * tall + p.back * (behind[i] * size * (.5f + u)) + across * (.02f * size * Mathf.Sin(step * 8 + i + p.own));
-            Pyre.Lick(i == 1 ? Pyre.Round : Pyre.Curled, root, tip, width[i] * size * (.4f + .6f * left), i == 2, i == 1 ? -.06f : 0);
+            Pyre.Lick(root - up * (.02f * size), tip, 1.3f * width[i] * size * (.4f + .6f * left), p.own + i * 3.1f, i == 1 ? -.06f : 0, Mathf.Min(1, left * 2));
         }
     }
 }

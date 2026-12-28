@@ -68,27 +68,27 @@ public class Alight : MonoBehaviour
             {
                 float tall = b.level >= 5 ? tipHigh[i] : tipLow[i] * (b.level >= 4 ? 1.06f : 1), foot = backFoot[i];
                 var root = At(backAt[i], foot); var tip = At(tipAt[i] + Sway(i), foot + (tall - foot) * grown * Live(i, .09f));
-                Pyre.Lick(i == 4 ? Pyre.Round : Pyre.Curled, root, tip, backWide[i] * H * power, i is 1 or 2, .30f * size);
+                Pyre.Lick(root, tip, 1.25f * backWide[i] * H * power, b.own + i * 3.7f, .30f * size, power, .80f + .05f * i);
             }
 
         // Round the feet, in front of them.
-        if (b.level <= 0) for (int i = 0; i < 2; i++) { float x = i == 0 ? -.13f : .13f, high = .09f * grown * Live(i, .14f); Pyre.Lick(Pyre.Round, At(x, .035f), At(x + Sway(i), .035f + high), .030f * H * power, i == 1, -.30f * size); }
+        if (b.level <= 0) for (int i = 0; i < 2; i++) { float x = i == 0 ? -.13f : .13f, high = .09f * grown * Live(i, .14f); Pyre.Lick(At(x, .035f), At(x + Sway(i), .035f + high), .040f * H * power, b.own + i * 5.3f, -.30f * size, power); }
         else
             for (int i = 0; i < 6; i++)
             {
                 float high = lickHigh[i] * more * grown * Live(i + 7, .14f);
-                Pyre.Lick(Pyre.Curled, At(lickAt[i], .032f), At(lickAt[i] + (i % 2 == 0 ? -.16f : .16f) * high + Sway(i + 7), .032f + high), (.043f + .015f * (i is 0 or 5 ? 1 : 0)) * H * power, i % 2 == 1, -.30f * size);
+                Pyre.Lick(At(lickAt[i], .022f), At(lickAt[i] + (i % 2 == 0 ? -.16f : .16f) * high + Sway(i + 7), .032f + high * 1.1f), 1.25f * (.043f + .015f * (i is 0 or 5 ? 1 : 0)) * H * power, b.own * 2 + i * 2.9f, -.30f * size, power, .9f + .04f * i);
             }
 
         if (b.level >= 5)          // one tongue climbs a leg
-            Pyre.Lick(Pyre.Curled, At(.07f, .09f), At(.13f + Sway(20), .09f + .30f * grown * Live(20, .09f)), .055f * H * power, false, -.20f * size);
+            Pyre.Lick(At(.07f, .08f), At(.13f + Sway(20), .09f + .32f * grown * Live(20, .09f)), .070f * H * power, b.own + 17, -.20f * size, power * .9f);
 
         // Embers: as many as the level, rising from the hips beside the body.
         for (int i = 0; i < Mathf.Clamp(b.level, 1, 6); i++)
         {
             float go = Time.time * (.8f + .07f * i) + b.own + i * .41f, f = go - Mathf.Floor(go), pick = R(Mathf.Floor(go) % 89 + i * 11 + b.own);
             float x = (i % 2 == 0 ? -1 : 1) * (.16f + .16f * pick), y = .24f + .34f * f + .08f * pick, s = .085f * H * (1 - .5f * f) * power;
-            Pyre.Stamp(3, 0, At(x + .03f * Mathf.Sin(f * 7 + i), y), s, s, new Vector2(.5f, .5f), x * -20, false, -.30f * size);
+            var at = At(x + .03f * Mathf.Sin(f * 7 + i), y); Pyre.Spark(at - up * (.4f * s), at + up * (.4f * s), .22f * s, -.30f * size);
         }
 
         // A soft light behind the body, stronger with the level, and fine sparks that fly up from the flames.
