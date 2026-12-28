@@ -10,8 +10,9 @@
   4. Checks `BookCheck.cs`, `PlayCheck.cs`.
   5. Draw outside Unity, compare; compile, comments.
   6. Mail the lead.
-- **Result:** nothing yet
-- **Next step:** merge `claude/fight-lead`
+- **Result:** list, panel and checks written; compile and comments pass; not drawn, not run in Unity
+- **Next step:** draw outside Unity (copy of `work/ui-pages/tool` in own scratch), compare with drawings
 
 ## Steps
 - 28 Dec: log made.
+- 28 Dec: merged fight-lead; Playground.cs list, HudPlay.cs tabs, PlayCheck and BookCheck written; compiles. PlayMoves.cs not there yet (claude/play-moves). Next: drawing.
