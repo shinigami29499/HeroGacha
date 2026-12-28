@@ -79,6 +79,8 @@ def prepare():
     solid = np.zeros((H, W), np.uint8)
     for n in ('arm-flower', 'sleeve-staff', 'body'): solid |= (L[n][..., 3] > .5).astype(np.uint8)
     far = cv2.distanceTransform(1 - solid, cv2.DIST_L2, 5); S['free'] = cv2.GaussianBlur(step(22, 120, far).astype(np.float32), (0, 0), 14)
+    # how far inside her robe a place is: its folds sway in the loop, its outline never does
+    S['inner'] = step(4, 46, cv2.distanceTransform((L['body'][..., 3] > .5).astype(np.uint8), cv2.DIST_L2, 5)).astype(np.float32)
     for n, l in L.items():
         if n != 'eyes-closed': S['rim ' + n] = np.pad((rim * step(.02, .5, l[..., 3])).astype(np.float32), ((0, 0), (PAD, PAD)), 'reflect')
     for n, l in L.items():
@@ -212,7 +214,8 @@ def map_body(m, x, y):
     u, calm, f = m['u'], m['calm'], m['f']
     x, y = figure(m, x, y)
     low = step(760, 990, y) * (1 - step(1110, 1262, y))                       # the lower edge of the figure stays
-    x = x + low * (2.6 * (np.sin(TAU * u - y / 170 + x / 240) - np.sin(-y / 170 + x / 240)) * calm + m['wind'] * 8 * np.sin(f * .26 - y / 120 + x / 180))
+    inner = cv2.remap(S['inner'], x.astype(np.float32), y.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    x = x + low * (2.6 * inner * (np.sin(TAU * u - y / 170 + x / 240) - np.sin(-y / 170 + x / 240)) * calm + m['wind'] * 8 * np.sin(f * .26 - y / 120 + x / 180))
     rb = np.exp(-((x - 495) / 24) ** 2 - ((y - 290) / 26) ** 2)
     y = y + rb * (2.2 * (np.sin(TAU * 2 * u - x / 16) - np.sin(-x / 16)) * calm + m['wind'] * 6 * np.sin(f * .7 - x / 14))
     x, y = pose0_figure(x, y)
@@ -309,7 +312,7 @@ def great_flower(im, m):
             wd = wide * (.34 + .66 * o) * (1 - .88 * back_)
             bx = BASE[0] + (PALM[0] - BASE[0]) * back_; by = BASE[1] + (PALM[1] + 10 - BASE[1]) * back_ - 90 * np.sin(np.pi * back_)
             a = a * (1 - .75 * back_)
-            s = strength * float(step(t0, t0 + 7, f)) * (1 - float(step(65 + (8 - k) * .6, 79 + (8 - k) * .6, f)))
+            s = strength * float(step(t0, t0 + 7, f)) * (1 - float(step(68 + (8 - k) * .6, 83 + (8 - k) * .6, f)))
             paint(im, S['lotus'], bx, by, wd / 2, ln / 2, a, pivot=(.5, .97), strength=s, cover=.86)
     # a little shade under the small flower, so that it stays in front of the great one
     glow(im, PALM[0], PALM[1] + 4, 96, 82, (.20, .15, .30), .42 * back, 1.)
@@ -339,7 +342,7 @@ def spiral_petals(im, m, front):
         r = (330 - 110 * k) * rad
         x = 370 + np.cos(th) * r; y = 1130 - 940 * k + depth * r * .26
         home = float(step(.62, 1, k)); x += (PALM[0] - x) * home; y += (PALM[1] - y) * home
-        sz = min(14., size * (.92 + .12 * depth)) * (1 - .55 * home); s = float(step(0, .12, k) * (1 - step(.88, 1, k)))
+        sz = min(14., size * (.92 + .12 * depth)) * (1 - .55 * home); s = float(step(0, .12, k) * (1 - step(.78, .96, k)))
         if front: s *= clear_of_face(x, y, sz)
         turn = th + tumble + spin * k; flat = .58 + .42 * abs(np.cos(tumble + 9 * k))
         kind = 'petal white' if round(order * len(S['spiral'])) % 4 else 'petal rose'      # white gold, a few rose like the one in her hair
@@ -417,7 +420,7 @@ def her_magic(im, m):
     """Crystal of the staff, circle and flower over her palm."""
     u, calm, f = m['u'], m['calm'], m['f']; ul = U0 + u * calm
     pulse = .5 + .5 * np.sin(TAU * 2 * ul + .4); swell = 1 + .07 * np.sin(TAU * 2 * u) * calm
-    charge = bell(f, 6, 26, 30, 50); home = bell(f, 66, 76, 77, 89)
+    charge = bell(f, 6, 26, 30, 50); home = bell(f, 62, 73, 74, 89)
     # crystal
     great = bell(f, 34, 46, 54, 74)
     glow(im, 640, 170, 46, 55, WARM, (.10 + .16 * pulse) * swell + .34 * great, .85)
@@ -465,8 +468,8 @@ def gathering(im, m):
         def place(k):
             d = far * (1 - k ** 1.7); an = a + turn * k
             return PALM[0] + np.cos(an) * d, PALM[1] + np.sin(an) * d * .9
-        kit.sprite(im, 'dot', *place(k), 14, 14, 0, (1., .76, .38), .55 * float(step(0, .25, k) * (1 - step(.90, 1, k))) * clear_of_face(*place(k), 14))
-        x, y = place(k); xb, yb = place(max(0, k - .09)); s = float(step(0, .25, k) * (1 - step(.90, 1, k)))
+        kit.sprite(im, 'dot', *place(k), 14, 14, 0, (1., .76, .38), .55 * float(step(0, .25, k) * (1 - step(.74, 1, k))) * clear_of_face(*place(k), 14))
+        x, y = place(k); xb, yb = place(max(0, k - .09)); s = float(step(0, .25, k) * (1 - step(.74, 1, k)))
         s *= clear_of_face(x, y, r)
         length = np.hypot(x - xb, y - yb)
         if length > 4: kit.sprite(im, 'ember', (x + xb) / 2, (y + yb) / 2, min(14, length * .9), r * .7, np.arctan2(y - yb, x - xb), (1., .86, .55), .85 * s)
