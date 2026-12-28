@@ -401,7 +401,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Side: Nothing special
 = A strike back.
 = Works by itself.
-= Rests [n:@counterrest s] after one that reaches.
+= Each rests [n:@counterrest s] after one that reaches.
 - The thrower of a shot is out of reach.
 ! Nothing special
 ### Strike all in front | Warrior

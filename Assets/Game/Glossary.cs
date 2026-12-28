@@ -44,7 +44,7 @@ public static class Glossary
         E("revive", "Revive", "rebirth", Heal, "Return a fallen hero to the fight."),
         E("weak", "Lowest health", "health", Strong, "The smallest percentage of health left."),
         // blows
-        E("counter", "Counter", "fist", Event, "Strike back after a [block:block] or an [evade:evade]."),
+        E("counter", "Counter", "fist", Event, "Strike back at an enemy."),
         E("crit", "Critical hit", "power", Number, "Raise the damage of a hit. [burn:Burn] and [poison:poison] are never critical."),
         E("point", "Weak point", "hunt", Number, "Hits here are always [crit:critical]."),
         E("more", "More damage", "hammer", Number, "Raise damage dealt."),
