@@ -111,7 +111,7 @@ public partial class Hud
             case Playground.Group.Poses: end = Row(list, these, 0, 0, 3, true); break;
         }
         list.sizeDelta = new Vector2(Across, Mathf.Max(high, end)); list.anchoredPosition = new Vector2(0, Mathf.Clamp(off, 0, list.sizeDelta.y - high));
-        playUp = More(body, PanelW / 2 - 50, top - 22, 1); playDown = More(body, PanelW / 2 - 50, ListEnd + 1, -1);
+        playUp = More(body, PanelW / 2 - 50, top - 34, 1); playDown = More(body, PanelW / 2 - 50, ListEnd + 1, -1);
         Lamps();
     }
 
