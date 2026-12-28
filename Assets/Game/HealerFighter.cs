@@ -1,10 +1,10 @@
 using UnityEngine;
 
-/// <summary>The body of Celestia in the fight: her own stance, moves and walk (HealerMoves.cs) with staff, robe and level head (HealerBody.cs). In the air, on the floor and while she stands up she moves like everybody; then the staff only stays in her hand or lies beside her.
+/// <summary>The body of Celestia in the fight: her own stance, moves and walk (HealerMoves.cs) with staff, robe and level head (HealerBody.cs). In the air, on the floor and while she stands up she moves like everybody; then she only keeps hold of the staff, also on the floor.
 /// Any body with a cape is hers.</summary>
 public partial class Fighter
 {
-    HealerBody hers; readonly HealerMoves.Walk gliding = new(); float after, dropped; bool own_;          // after: seconds since her blow landed; dropped: 0 the staff is in her hand .. 1 it lies on the floor; own_: Glide has posed her in this picture
+    HealerBody hers; readonly HealerMoves.Walk gliding = new(); float after, dropped; bool own_;          // after: seconds since her blow landed; dropped: 1 her hand lies on the floor with the staff; own_: Glide has posed her in this picture
     /// <summary>For the checks: her own body, null for everybody else; whether she is posed by it now.</summary>
     public HealerBody Hers => hers; public bool Glides => own_;
 
@@ -33,7 +33,7 @@ public partial class Fighter
         if (dt > 0) pose = speed > 900 ? next : Pose.Mix(pose, next, 1 - Mathf.Exp(-speed * dt)); posed = 1; dropped = 0; poser.Apply(pose, 1, lift); hers.Lay(pose);
     }
 
-    /// <summary>Whatever else has posed her: the staff goes with her hand, and lies beside her when she lies.</summary>
+    /// <summary>Whatever else has posed her: the staff goes with her hand, down to the floor when she lies.</summary>
     void Droop(float dt)
     {
         bool down = Lying && !flying && tumble.Now is not (Tumble.Part.Flies or Tumble.Part.Rises) || tumble.Now == Tumble.Part.Rises && tumble.Time_ < Tumble.Up * .5f; dropped = Mathf.MoveTowards(dropped, down ? 1 : 0, dt * 6);
