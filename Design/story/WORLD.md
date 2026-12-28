@@ -4,7 +4,7 @@ This text tells only what the owner has said. Their words as typed are in [OWNER
 
 ## The world
 
-In the beginning, the gods made the world. They made it gentle and they made it beautiful, and there was peace from one edge of it to the other.
+In the beginning, the gods made the world, and they did not spare their colours. While they held it, the skies blazed blue by day and burned gold at evening, the seas flashed green and silver, and every hill was drunk with blossom. Rivers ran bright, the very air seemed to sing, and the nights were so crowded with stars that the dark could scarcely find a place to rest. It was a world brimming over with life, beautiful past all telling, and there was peace from one edge of it to the other.
 
 But whatever is beautiful is sure to be seen, and not every eye that sees it is kind. There was a man whose heart the darkness had taken. He lifted his hand against the very gods who had made all things, and one by one they fell, until not one was left to fall. Then he was gone, and the magic of the world went with him, as warmth goes with the setting sun.
 
