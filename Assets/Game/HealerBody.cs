@@ -123,7 +123,7 @@ public class HealerBody
         }
         // Neither the staff nor the fist that holds it stands before her face: the fist gives way, then the staff leans. The turn of the fist moves the staff a little, so both are settled in a few rounds.
         Vector3 goal = hand[first].position; var was = hand[first].rotation; Quaternion top0 = upper[first].localRotation, low0 = lower[first].localRotation, end0 = hand[first].localRotation;
-        way = OffLegs(Palm(first), way, scale, p.lying); var asked = way;
+        way = Weigh(way, flat, (1 - couch) * (1 - p.both) * holding); way = OffLegs(Palm(first), way, scale, p.lying); var asked = way;
         void Stand(Vector3 to) { Reach(first, to); hand[first].rotation = was; Turn(first, way, 1); }
         (Vector3, Vector3) Give(float toSide)
         {
@@ -238,6 +238,19 @@ public class HealerBody
         goes = grip > Held ? goes : x > HoldSide ? 1 : x < -HoldSide ? -1 : goes;          // while both hands hold it, it stays on its side: the other arm does not reach across
         return side = Mathf.MoveTowards(side, goes, 2 * (Time.time - keptAt) / SwingTime);
     }
+
+    /// <summary>A staff that is only carried has weight: its long upper end stays behind when she sets off, comes after when she stops, and rocks a little with her steps. much: 0 in a blow, a spell or a fall, so that nothing there comes later.</summary>
+    Vector3 Weigh(Vector3 way, Vector3 asks, float much)
+    {
+        var at = root.position; float dt = Time.time - weighedAt; bool fresh = dt <= 0 || dt > .1f || (at - weighed).magnitude > .5f; var pace = fresh ? Vector3.zero : Vector3.ProjectOnPlane(at - weighed, Vector3.up) / dt; weighed = at; weighedAt = Time.time;
+        if (fresh) { lean = swing = Vector3.zero; return way; }
+        walked_ += pace.magnitude * dt; var to = Vector3.zero;
+        if (pace.magnitude > .3f) to = -pace.normalized * (Mathf.Min(pace.magnitude * .022f, .10f) + Rock * Mathf.Sin(walked_ * Mathf.PI * 2 / Pace_));
+        dt = Mathf.Min(dt, 1 / 30f); swing += ((to - lean) * (Heavy * Heavy) - swing * (1.5f * Heavy)) * dt; lean = Vector3.ClampMagnitude(lean + swing * dt, .16f);
+        return (way + lean * (much * Mathf.Clamp01((asks.y - .85f) / .1f))).normalized;
+    }
+    const float Rock = .035f, Pace_ = .62f, Heavy = 9;          // rocks 2 degrees to and fro; metres of one step; how quickly it follows, per second: it swings over once and comes to rest
+    Vector3 weighed, lean, swing; float weighedAt = -9, walked_;
 
     /// <summary>An upright staff stays off her legs: its lower end gives way outwards.</summary>
     Vector3 OffLegs(Vector3 fist, Vector3 way, float scale, float lying)
