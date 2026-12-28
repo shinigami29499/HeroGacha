@@ -1,6 +1,6 @@
 """Builds the sisters Eva (black, the older one) and Mor (white, the younger one) on the skeleton, face and hands of our own VRoid hero, like make_lielle.py builds Lielle.
 blender -b --factory-startup -P Tools/make_evamor.py -- hero.vrm <out folder> <folder for pictures or -> <eva | mor> [--grown: also pictures of the grown body]
-Look and rules: Design/cards/TWINS.md, sheet Design/cards/waiting/evamor.jpg (29 December 2026). Common parts: hero_base.py, hero_face.py, hero_dress.py; clothes and hair: evamor_parts.py; pictures: hero_view.py.
+Look and rules: Design/cards/TWINS.md, sheet Design/cards/waiting/evamor.jpg (29 December 2026). Where the sheet and the owner's first picture differ, the clothes follow the picture. Common parts: hero_base.py, hero_face.py, hero_dress.py; clothes and hair: evamor_parts.py; pictures: hero_view.py.
 Both are grown and have the same skeleton, so every move fits both. Eva stands as tall as Lin; Mor is drawn in the game at SCALE and is slimmer.
 Always: solid cloth and a skirt that is closed from below by a cushion of its own cloth (closed_below() checks it in several poses). Their weapons are light and smoke and come from the VFX lead: only the bones Sword, Ring (Eva) and Bow (Mor) mark where they are held."""
 import os, sys
@@ -33,7 +33,7 @@ def front(x, z, off=0, back_=False):
     w = float(np.interp(z, Z, [r[3] for r in TRUNK])) + off; a = math.asin(max(-1, min(1, abs(x) / w)) ** (1 / .90)); return around(z, math.copysign(math.pi - a if back_ else a, x), off)
 
 # ---------------------------------------------------------------- skirt: loose from the high waist to just above the knee
-SKTOP, SKLOW, RUFFLE = 1.128, .672, .622                # waist, seam of the ruffle, its lower edge
+SKTOP, SKLOW, RUFFLE = 1.128, .692, .616                # waist, seam of the ruffle, its lower edge
 FOLDS, FOLD = 9, .013
 def skirt(a, z, off=0):
     t = max(0, min(1.12, (SKTOP - z) / (SKTOP - SKLOW))); s, c = math.sin(a), math.cos(a); top = around(SKTOP, a, .008); n = .94 if not EVA else 1
@@ -57,7 +57,7 @@ MANE = (.06, .30, .52, .76, 1)                          # where the pieces of th
 LOCKS = {"Hair_lock_front0": [skull(deg(-16), deg(64), .012), skull(deg(-40), deg(10), .016)], "Hair_lock_front1": [skull(deg(-6), deg(64), .012), skull(deg(0), deg(6), .016)], "Hair_lock_front2": [skull(deg(12), deg(62), .012), skull(deg(38), deg(10), .016)]}
 for s, k in ((1, "L"), (-1, "R")): LOCKS[f"Hair_lock_long{k}"] = [skull(s * deg(70), deg(26), .016), Vector((s * .138, -.016, 1.490)), Vector((s * .116, -.066, 1.375)), Vector((s * .110, -.098, 1.262))]
 CHEST = front(0, 1.246, .016)
-RIBBONS = {f"Ribbon_chest{k}": ("J_Bip_C_UpperChest", [CHEST + Vector((s * .004, 0, -.004)), front(s * .020, 1.195, .020), front(s * .030, 1.140 if EVA else 1.128, .022)]) for s, k in ((1, "L"), (-1, "R"))}
+RIBBONS = {f"Ribbon_chest{k}": ("J_Bip_C_UpperChest", [CHEST + Vector((s * .004, 0, -.004)), front(s * .020, 1.195, .020), front(s * .032, 1.128 if EVA else 1.112, .024)]) for s, k in ((1, "L"), (-1, "R"))}
 FIST = lambda s: Vector((s * .668, -.004, 1.296))       # the grip runs across the palm
 def grow():
     for c in range(10): chain_at(f"Cloth_Skirt_{c}", "J_Bip_C_Hips", [skirt(math.tau * c / 10, SKTOP + (RUFFLE - SKTOP) * r / 3, .008) for r in range(4)])
