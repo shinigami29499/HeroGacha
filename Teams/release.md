@@ -9,7 +9,7 @@ Held by: `local_68eb75f7-6266-43aa-8d40-6ee978bf55e4` (release lead, Claude app,
 - **The split of 1.25** (coordinator, 29 December, 02:50): each part ships when its own checks pass; two ready at once are built once.
   - **1.25:** story scenes, eight chapters, crushing blow, the Unquiet, sound, number colours, no 1 2 3 on the fighters; Lin's fire only if the VFX turn passes that night.
   - **1.25.1:** what was not ready: Lin's round fire, the new Fire Dome, Lin's card B, Celestia's own body once the coordinator has seen the film. `python Tools/release.py --point ...`
-  - **1.25 has 1.24's fire and Fire Dome** (the owner rejected the new ones, about 03:00): the thin plates `5b6fc1c2` and `263b182a`, already in the 1.25 branch, are undone; sound measured by the numbers and mended (`e0616319`), heard by nobody.
+  - **1.25 has 1.24's fire and Fire Dome** (the owner rejected the new ones, about 03:00): the thin plates `5b6fc1c2` and `263b182a`, already in the 1.25 branch, are undone; the owner heard the sound ("sound is really bad. continue to work on it"), so it is off and its rows are hidden until it is better; vibration stays; no patch line about sound.
   - **`Storm` (the new dome, `ce90f9cd`) stays and is worked on** (owner, via the coordinator): switch off until it is accepted, and the clean-up does not remove it as dead code.
   - **1.25.2:** the clean-up alone, after two clean full checks; the "fallen hero, hips" line first. `--point` again.
   - Then the new look, 1.26 (Lielle, recruiting, stacks), 1.27 (Evamor).
