@@ -55,6 +55,7 @@ After the playground pick: get labels from the UI writer; send the fight lead th
 Small fault left: with a skill row open in the playground the list can end well above the foot (it is cut at the last row that fits half), leaving an empty band.
 
 ### How to work
+- **Never close or restart Unity** (owner, 28 December 2026: "no just don't close it"): no `live.sh quit`, not at the end of a turn either. Start it only when `turn.sh begin` says "Unity is closed".
 - Outside Unity: `bash Tools/compile.sh`, `D:/AnimeArt/env/Scripts/python.exe Tools/comments.py`, `bash Tools/sim/run.sh build`.
 - Unity turn, booked with the release lead: take `D:/AnimeArt/HeroGacha/work/heavy.lock` with `who.txt`; in `E:/Project/HeroGacha` `git checkout -B unity-turn main`, merge your branch; start Unity and wait until `bash Tools/live.sh state` answers before any other command; `live.sh stop` before `refresh`; `live.sh touch "buttons and menus"` (more parts: `status`, `playground`, `text`, `celeste`, `lin`, `teams`); wait for `touch: end of` in `Logs/demo/log.txt`; count `WRONG` there and `Exception|error CS` in `Logs/editor.log`; look at the pictures. Then `stop`, `git checkout main`, remove your own lock, send the release lead READY with the commit and patch note lines. Never commit or throw away what lies uncommitted in the main folder.
 - Many touch places "WRONG" at once (such as `tab 187 x 120`) means the Unity window is too narrow (it was snapped to half the screen on 28 December): make it wide and run again.
