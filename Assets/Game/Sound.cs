@@ -15,6 +15,9 @@ public class Sound : MonoBehaviour
     public static float Volume { get => PlayerPrefs.GetFloat("volume", .6f); set { value = Mathf.Clamp01(value); if (value == volume) return; volume = value; PlayerPrefs.SetFloat("volume", volume); PlayerPrefs.Save(); } }
     public static bool Vibration { get => PlayerPrefs.GetInt("vibration", 1) == 1; set { PlayerPrefs.SetInt("vibration", value ? 1 : 0); PlayerPrefs.Save(); } }
     static bool on; static float volume;
+    /// <summary>Only for films: what was played: name of the recording, pitch and loudness; "stop" and the name of the sound when it is hushed.</summary>
+    public static event Action<string, float, float> Played;
+    static float Now => Time.captureFramerate > 0 ? Time.time : Time.unscaledTime;          // a film runs slower than the clock on the wall
 
     /// <summary>Before the first page is built, because the settings ask whether there is sound.</summary>
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -36,14 +39,14 @@ public class Sound : MonoBehaviour
     public static void Play(Cue? cue) { if (cue is { } c) Play(c); }
     void Play_(int k)
     {
-        var all = clips[k]; if (all == null) return; ref readonly var row = ref Cues.All[k]; float now = Time.unscaledTime; if (now < last[k] + row.gap) return; int best = -1;
+        var all = clips[k]; if (all == null) return; ref readonly var row = ref Cues.All[k]; float now = Now; if (now < last[k] + row.gap) return; int best = -1;
         for (int i = 0; i < Most; i++) { if (!voices[i].isPlaying) { best = i; break; } int rank = Cues.All[what[i]].rank; if (rank < row.rank && (best < 0 || rank < Cues.All[what[best]].rank)) best = i; }
         if (best < 0) return; last[k] = now; what[best] = k; leaves[best] = 0; loud[best] = Mathf.Pow(10, row.level / 20);
         int pick = UnityEngine.Random.Range(0, all.Count); if (pick == before[k]) pick = (pick + 1) % all.Count; before[k] = pick;
-        var v = voices[best]; v.Stop(); v.clip = all[pick]; v.pitch = 1 + UnityEngine.Random.Range(-row.spread, row.spread); v.volume = volume * loud[best]; v.Play();
+        var v = voices[best]; v.Stop(); v.clip = all[pick]; v.pitch = 1 + UnityEngine.Random.Range(-row.spread, row.spread); v.volume = volume * loud[best]; v.Play(); Played?.Invoke(v.clip.name, v.pitch, loud[best]);
     }
     /// <summary>This one is over before its end: it fades in a moment.</summary>
-    public static void Hush(Cue cue) { if (one) for (int i = 0; i < Most; i++) if (one.what[i] == (int)cue && one.leaves[i] <= 0 && one.voices[i].isPlaying) one.leaves[i] = Fade; }
+    public static void Hush(Cue cue) { if (one) Played?.Invoke("stop " + cue, 1, 0); if (one) for (int i = 0; i < Most; i++) if (one.what[i] == (int)cue && one.leaves[i] <= 0 && one.voices[i].isPlaying) one.leaves[i] = Fade; }
     void Update()
     {
         if (Fx.Paused) Hush(Cue.CrushRise);          // the fight stands still, so nothing may go on rising
