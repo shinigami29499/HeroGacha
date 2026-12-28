@@ -13,7 +13,8 @@ using UnityEngine.SceneManagement;
 /// standing still. Writes Logs/perf.txt and one picture of each scene into Logs/perf. Time runs by 60 pictures a second of the game, so that two runs play the same fight; what a picture costs is
 /// taken from the real clock. While it measures it gives out no memory of its own.
 /// Words after "perf": "fight", "crowd", "pages" take only these scenes. "nosmaa", "nopost", "nomsaa", "nohdr" switch this off on the camera for the run, to see what it costs and how the picture
-/// looks without it; nothing of it is kept.</summary>
+/// looks without it; nothing of it is kept. "where" (editor only): Unity's profiler runs along and the report says for each scene which script or part of the drawing takes the time of the main
+/// thread and gives out memory. The other figures of such a run are not to be compared: the profiler takes time itself.</summary>
 public static class PerfCheck
 {
     const int Seed = 4711, Rate = 60, Room = 8000, Warm = 90;
@@ -24,24 +25,25 @@ public static class PerfCheck
     {
         ("Main Thread", Kind.Time, "main thread, whole"), ("WaitForTargetFPS", Kind.Time, "  of that waiting for the cap"), ("Gfx.WaitForPresentOnGfxThread", Kind.Time, "  of that waiting for the screen or the GPU"),
         ("EditorLoop", Kind.Time, "  of that the editor itself"), ("Render Thread", Kind.Time, "render thread, whole"), ("Gfx.WaitForCommands", Kind.Time, "  of that waiting for work"), ("GPU Frame Time", Kind.Time, "GPU"),
-        ("Draw Calls Count", Kind.Count, "draw calls"), ("Batches Count", Kind.Count, "batches"), ("SetPass Calls Count", Kind.Count, "set-pass calls"), ("Triangles Count", Kind.Count, "triangles"), ("Vertices Count", Kind.Count, "vertices"),
+        ("Draw Calls Count", Kind.Count, "draw calls"), ("SetPass Calls Count", Kind.Count, "set-pass calls"), ("Triangles Count", Kind.Count, "triangles"), ("Vertices Count", Kind.Count, "vertices"),
         ("GC Allocated In Frame", Kind.Bytes, "memory given out for a picture"), ("GC.Collect", Kind.Time, "collector"),
         ("Texture Memory", Kind.Size, "textures"), ("Mesh Memory", Kind.Size, "meshes"), ("Render Textures Bytes", Kind.Size, "render textures"), ("Gfx Used Memory", Kind.Size, "graphics, all"), ("GC Used Memory", Kind.Size, "managed, in use"), ("Total Used Memory", Kind.Size, "all")
     };
-    const int Main = 0, Cap = 1, Present = 2, Editor = 3;
+    const int Main = 0, Cap = 1, Present = 2, Editor = 3, Draws = 7, Vertices = 10;          // places in Stats
     // Series of its own, after those of Unity: the whole picture by the clock, the main thread without any waiting, and what was on the field.
-    static readonly (Kind kind, string label)[] Own = { (Kind.Time, "picture, by the clock"), (Kind.Time, "main thread, at work"), (Kind.Count, "fighters"), (Kind.Count, "domes up"), (Kind.Count, "ultimates under way"), (Kind.Count, "heroes burning") };
+    static readonly (Kind kind, string label)[] Own = { (Kind.Time, "picture, by the clock"), (Kind.Time, "main thread, at work"), (Kind.Count, "fighters"), (Kind.Count, "domes up"), (Kind.Count, "ultimates under way"), (Kind.Count, "heroes burning"), (Kind.Time, "render thread (Unity's own figure)") };
 
     static readonly ProfilerRecorder[] recorders = new ProfilerRecorder[Stats.Length];
     static float[][] taken;
     static int count;
+    static bool where;
 
     public static IEnumerator Run(string path, string[] only)
     {
         var log = new Diary(path); var words = new HashSet<string>(); foreach (var w in only) foreach (var x in w.Split(' ')) if (x != "") words.Add(x);
         bool all = !words.Contains("fight") && !words.Contains("crowd") && !words.Contains("pages");
         int rate = Time.captureFramerate, best = Arena.Best, sky = Weather.Kind; bool auto = Hero.Auto, plain = Hero.Plain; float speed = Fx.Speed; var places = Formation.Saved();
-        Open(); taken = new float[Stats.Length + Own.Length][]; for (int i = 0; i < taken.Length; i++) taken[i] = new float[Room];
+        where = words.Contains("where") && Application.isEditor; Open(); taken = new float[Stats.Length + Own.Length][]; for (int i = 0; i < taken.Length; i++) taken[i] = new float[Room];
         UnityEngine.Events.UnityAction<Scene, LoadSceneMode> seed = (_, _) => UnityEngine.Random.InitState(Seed);
         Time.captureFramerate = Rate; yield return null; Formation.Restore(new int[5]); Tell(log, words);
 
@@ -75,6 +77,9 @@ public static class PerfCheck
         log.WriteLine("--- end");
     }
 
+    /// <summary>Read from Unity's own statistics in the editor: its recorders for these stay at 0 here.</summary>
+    static bool Own_(int i) => Application.isEditor && i is Draws or Vertices;
+
     /// <summary>Finds what Unity can count here. Some names are there only in the editor or only on some graphics drivers.</summary>
     static void Open()
     {
@@ -90,7 +95,7 @@ public static class PerfCheck
         log.WriteLine($"quality \"{QualitySettings.names[QualitySettings.GetQualityLevel()]}\", target {Application.targetFrameRate} pictures a second, vSync {QualitySettings.vSyncCount}, window in front {Application.isFocused}");
         if (pipe) log.WriteLine($"MSAA {pipe.msaaSampleCount}, HDR {pipe.supportsHDR}, depth texture {pipe.supportsCameraDepthTexture}, render scale {pipe.renderScale:0.00}; camera post {(view ? view.renderPostProcessing : false)}, anti-aliasing {(view ? view.antialiasing.ToString() : "-")}");
         log.WriteLine($"seed {Seed}, words: {(words.Count == 0 ? "none" : string.Join(" ", words))}");
-        var missing = new List<string>(); for (int i = 0; i < Stats.Length; i++) if (!recorders[i].Valid) missing.Add(Stats[i].name); if (missing.Count > 0) log.WriteLine("not counted here: " + string.Join(", ", missing));
+        var missing = new List<string>(); for (int i = 0; i < Stats.Length; i++) if (!recorders[i].Valid && !Own_(i)) missing.Add(Stats[i].name); if (missing.Count > 0) log.WriteLine("not counted here: " + string.Join(", ", missing));
         log.WriteLine("each line: middle / slowest 5 % begin at / worst");
     }
 
@@ -123,24 +128,31 @@ public static class PerfCheck
     /// <summary>So many pictures, each counted; then one line for each thing counted.</summary>
     static IEnumerator Measure(Diary log, string name, int pictures, Action<int> each)
     {
-        yield return null; count = 0; int collected = GC.CollectionCount(0); long last = Stopwatch.GetTimestamp(), began = last;
+        yield return null; Listen(); count = 0; int collected = GC.CollectionCount(0); long last = Stopwatch.GetTimestamp(), began = last;
         for (int n = 0; n < pictures && count < Room; n++)
         {
-            each?.Invoke(n); yield return null;
+            each?.Invoke(n); yield return null; if (where && n % 100 == 99) Gather();
             long now = Stopwatch.GetTimestamp(); Take((float)((now - last) * 1000.0 / Stopwatch.Frequency)); last = now;
         }
         int runs = GC.CollectionCount(0) - collected; double seconds = (Stopwatch.GetTimestamp() - began) / (double)Stopwatch.Frequency;
         log.WriteLine(""); log.WriteLine($"== {name}: {count} pictures in {seconds:0.0} s, {count / seconds:0.0} a second; the collector ran {runs} times");
         for (int i = 0; i < Own.Length; i++) log.WriteLine(Line(Own[i].label, Own[i].kind, Stats.Length + i));
-        for (int i = 0; i < Stats.Length; i++) if (recorders[i].Valid) log.WriteLine(Line(Stats[i].label, Stats[i].kind, i));
+        for (int i = 0; i < Stats.Length; i++) if (recorders[i].Valid || Own_(i)) log.WriteLine(Line(Stats[i].label, Stats[i].kind, i));
+        Tell(log);
     }
 
     static void Take(float wall)
     {
         for (int i = 0; i < Stats.Length; i++) taken[i][count] = !recorders[i].Valid ? 0 : Stats[i].kind == Kind.Time ? recorders[i].LastValue / 1e6f : recorders[i].LastValue;
+#if UNITY_EDITOR
+        taken[Draws][count] = UnityEditor.UnityStats.drawCalls; taken[Vertices][count] = UnityEditor.UnityStats.vertices;
+#endif
         float busy = taken[Main][count] - taken[Cap][count] - taken[Present][count] - taken[Editor][count];
         int domes = 0, casts = 0, burning = 0; var team = Hero.Team; for (int i = 0; i < team.Count; i++) { var h = team[i]; if (h.Guarding) domes++; if (h.Casting) casts++; if (((Fighter)h).Burning) burning++; }
         int o = Stats.Length; taken[o][count] = wall; taken[o + 1][count] = busy; taken[o + 2][count] = Fighter.All.Count; taken[o + 3][count] = domes; taken[o + 4][count] = casts; taken[o + 5][count] = burning;
+#if UNITY_EDITOR
+        taken[o + 6][count] = UnityEditor.UnityStats.renderTime * 1000;
+#endif
         count++;
     }
 
@@ -157,6 +169,59 @@ public static class PerfCheck
             _ => $"{label,-46} {middle,8:0} / {slow,8:0} / {worst,8:0}, mean {mean:0.0}"
         };
     }
+
+    // ---------------------------------------------------------------- where it goes (word "where")
+
+#if UNITY_EDITOR
+    static readonly Dictionary<string, (double self, double total, double bytes, double calls)> spots = new(); static int heard, frames;
+
+    static void Listen()
+    {
+        if (!where) return; spots.Clear(); frames = 0; UnityEditorInternal.ProfilerDriver.profileEditor = false; UnityEditorInternal.ProfilerDriver.ClearAllFrames(); UnityEditorInternal.ProfilerDriver.enabled = true; heard = UnityEditorInternal.ProfilerDriver.lastFrameIndex;
+    }
+
+    /// <summary>Takes over the pictures the profiler has kept since the last time. It keeps only some hundred of them.</summary>
+    static void Gather()
+    {
+        int first = Mathf.Max(heard + 1, UnityEditorInternal.ProfilerDriver.firstFrameIndex), last = UnityEditorInternal.ProfilerDriver.lastFrameIndex;
+        for (int f = first; f <= last; f++)
+        {
+            using var view = UnityEditorInternal.ProfilerDriver.GetHierarchyFrameDataView(f, 0, UnityEditor.Profiling.HierarchyFrameDataView.ViewModes.MergeSamplesWithTheSameName, UnityEditor.Profiling.HierarchyFrameDataView.columnSelfTime, false);
+            if (view == null || !view.valid) continue; frames++; Walk(view, view.GetRootItemID(), "", "");
+        }
+        heard = Mathf.Max(heard, last);
+    }
+
+    /// <summary>A place is named by itself and the one it stands in. Memory lies under "GC.Alloc" and counts for the place that asked for it.</summary>
+    static void Walk(UnityEditor.Profiling.HierarchyFrameDataView view, int item, string above, string path)
+    {
+        var below = new List<int>(); view.GetItemChildren(item, below);
+        foreach (var id in below)
+        {
+            var name = view.GetItemName(id); if (name.Contains("PerfCheck")) continue;          // the check itself
+            var key = name == "GC.Alloc" ? path : above == "" ? name : above + " > " + name; if (!spots.TryGetValue(key, out var s)) s = default;
+            if (name == "GC.Alloc") { s.bytes += view.GetItemColumnDataAsFloat(id, UnityEditor.Profiling.HierarchyFrameDataView.columnGcMemory); spots[key] = s; continue; }
+            s.self += view.GetItemColumnDataAsFloat(id, UnityEditor.Profiling.HierarchyFrameDataView.columnSelfTime); s.total += view.GetItemColumnDataAsFloat(id, UnityEditor.Profiling.HierarchyFrameDataView.columnTotalTime);
+            s.calls += view.GetItemColumnDataAsFloat(id, UnityEditor.Profiling.HierarchyFrameDataView.columnCalls); spots[key] = s; Walk(view, id, name, key);
+        }
+    }
+
+    static void Tell(Diary log)
+    {
+        if (!where) return; Gather(); UnityEditorInternal.ProfilerDriver.enabled = false; if (frames == 0) { log.WriteLine("where: the profiler kept no picture"); return; }
+        var list = new List<KeyValuePair<string, (double self, double total, double bytes, double calls)>>(spots);
+        log.WriteLine($"-- where the main thread goes, mean of {frames} pictures: own ms, with all below, calls");
+        list.Sort((a, b) => b.Value.self.CompareTo(a.Value.self));
+        for (int i = 0; i < list.Count && i < 60; i++) { var v = list[i].Value; log.WriteLine($"{v.self / frames,7:0.000} {v.total / frames,7:0.000} {v.calls / frames,7:0.0}  {list[i].Key}"); }
+        log.WriteLine("-- who gives out memory: mean bytes a picture");
+        list.Sort((a, b) => b.Value.bytes.CompareTo(a.Value.bytes));
+        for (int i = 0; i < list.Count && i < 40 && list[i].Value.bytes > 0; i++) log.WriteLine($"{list[i].Value.bytes / frames,9:0}  {list[i].Key}");
+    }
+#else
+    static void Listen() { }
+    static void Gather() { }
+    static void Tell(Diary log) { }
+#endif
 
     /// <summary>Where the fight stands: two runs that played the same fight say the same.</summary>
     static void Mark(Diary log)
