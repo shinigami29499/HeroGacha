@@ -577,7 +577,7 @@ public partial class Fighter : MonoBehaviour
         if (Shines(Limb(move))) return;          // light of her own instead of fire (HolyHand.cs)
         var tip = Limb(move).position; var hips = body.GetBoneTransform(HumanBodyBones.Hips).position; var chest = (body.GetBoneTransform(HumanBodyBones.LeftUpperArm).position + body.GetBoneTransform(HumanBodyBones.RightUpperArm).position) / 2;
         bool hand = b.part is Blow.Part.LeadHand or Blow.Part.RearHand; var from = hand ? chest : hips;
-        if (Swing.Takes(this, strike, b.swing, from, Limb(move))) return;          // Lin's plain blows and counters draw their fire out of threads
+        if (Carries(strike)) return;          // the ball of fire on the limb and its trail are the fire of this blow (Flames.cs)
         if (b.swing is { } roll) Fx.Sweep(this, from, tip, roll, strike.weight, Tone); else Fx.Thrusts(this, from, tip, strike.weight, strike.heavy, Tone);
     }
 
@@ -595,6 +595,9 @@ public partial class Fighter : MonoBehaviour
             f.small = !on; f.poser.Size(!on); f.Round(!on);
         }
     }
+
+    /// <summary>The fire that the striking limb carries is the fire of this blow; nothing else is drawn for it.</summary>
+    protected virtual bool Carries(in Strike s) => false;
 
     /// <summary>Colour of smear and afterimage.</summary>
     protected virtual Color Tone => new(.95f, .1f, .16f);
@@ -635,7 +638,7 @@ public partial class Fighter : MonoBehaviour
         if (s.flow && target) Fx.Dust(transform.position, Aim * -1.2f, 4);
         current = null;
         Play(s.name, .05f, Mathf.Max(clock, .0001f));
-        if (s.heavy && !Wind.Takes(this, s, Limb(m))) Fx.Charge(Limb(m), m.impact - clock, s.weight, Tone);          // Lin's kick gathers its fire in threads
+        if (s.heavy && !Carries(s)) Fx.Charge(Limb(m), m.impact - clock, s.weight, Tone);
     }
 
     /// <summary>This blow is a leap: crouch, away over the others, a dive onto the place. Glide says how fast the body travels over the floor then; u: share of the wind-up.</summary>

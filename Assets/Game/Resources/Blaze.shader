@@ -1,4 +1,4 @@
-// Live fire (owner, 28 December 2026: "i want sth more of a burning"): flames, swirls, their light, thin smoke and embers, all drawn here from moving noise, so nothing repeats and nothing has a drawn outline; balls of fire with their trails and burnt ground too.
+// Live fire (owner, 28 December 2026: "i want sth more of a burning"): flames, cords, their light, round smoke and embers, all drawn here from moving noise, so nothing repeats and nothing has a drawn outline; balls of fire with their trails and burnt ground too.
 // One mesh and one draw for all of it (Pyre.cs), premultiplied: what glows mostly adds, what is thick covers. Outside Unity: Tools/look (run.sh lin, dome).
 // uv: x across -1..1, y along 0 root .. 1 tip; uv1: push behind (+) or in front (-) for the depth alone (metres), kind, own number, speed of its own clock; uv2: strength, how hollow its middle is (trail: how long; burnt ground: 1 a ring, and the speed of the clock is its heat), how far beside and above a head it lies, counted in heads (Pyre.Face): there it burns away.
 Shader "Game/Blaze"
@@ -49,57 +49,54 @@ Shader "Game/Blaze"
                 if (hollow > 0) cover *= 1 - hollow * (1 - smoothstep(.15, .75, length(float2(x * 1.15, (y - .27) * 2.6))));
                 return float4(Ramp(d * (1.42 - .95 * y)) * cover, cover);
             }
-            float4 Strip(float x, float y, float seed, float t, float power, float bare)
+            // A soft round cord of fire: a swirl round an arm. far: how many times longer than half its width.
+            float4 Strip(float x, float y, float seed, float t, float power, float far, float bare)
             {
-                float n1 = Noise(float2(x * 1.3 + seed, y * 5.0 - t * 4.2));
-                float n2 = Noise(float2(x * 3.0 - seed, y * 11.0 - t * 7.0));
-                float bent = x + (Noise(float2(seed + y * 4.0 - t * 3.0, seed * 2.3)) - .5) * .7;
-                float thick = pow(saturate(sin(PI * saturate(.06 + .92 * y))), .6) * (1 - .45 * y);
-                float d = (1 - abs(bent) / max(thick * .80, .001)) * .58 + (n1 * .60 + n2 * .40 - .5) * (.80 + 1.3 * y);
-                d *= 1 - smoothstep(.75, 1, abs(x)); d -= bare * 1.6;
-                float cover = smoothstep(-.02, .30, d) * .88 * power;
-                return float4(Ramp(d * (1.05 - .55 * y)) * cover, cover);
+                float roll = Billow(float2(x * .9 + seed, y * far * .55 - t * 2.4)), rest = min(y, 1 - y) * far, wide = .74, thick = rest < wide ? sqrt(max(0, wide * wide - (wide - rest) * (wide - rest))) : wide;          // round at both ends
+                float d = thick * (.72 + .40 * roll) - abs(x) - bare * 1.6, cover = smoothstep(0, .30, d) * .90 * power;
+                return float4(Ramp(.24 + d * .52 + (roll - .4) * .20) * cover, cover);
             }
-            // A ball of fire: a round white-yellow heart, an orange body that boils, short tongues that lean back against its way (towards y = 1).
-            // line: 0 a ball, or half the line round which it lies, see Pyre.Orb. Up to .50 it is closed whatever the noise and the face do: what burns is not seen.
-            float4 Ball(float x, float y, float seed, float t, float power, float line_, float bare)
+            // A ball of fire: a round white-yellow heart, orange rolls round it, a clear round edge. No tongue and no point (owner, 29 December 2026: "a circle flame following the motion").
+            // line: 0 a ball, or half the line round which it lies, see Pyre.Orb. Up to .50 it is closed whatever the billows do: what burns is not seen. It is never cut off before a face, which would give it corners: Flames.cs makes it smaller there.
+            float4 Ball(float x, float y, float seed, float t, float power, float line_, float warm)
             {
                 float far = floor(line_) / 64, sn, cs; sincos((frac(line_) - .01) / .98 * 6.28318, sn, cs); float2 on = float2(cs, sn);
-                float2 q = float2(x, y * 2 - .74) * (1 + far); q -= on * clamp(dot(q, on), -far, far); float back = saturate(q.y + .15);
-                float n = Noise(float2(x, y * 2) * (1 + far) * 2.7 + float2(seed, seed * 1.7 - t * 3.0)) * .6 + Noise(float2(x, y * 2) * (1 + far) * 5.6 + float2(-seed, -t * 5.8)) * .4 - .5;
-                float r = length(float2(q.x * (1 + .30 * back * back), q.y * (q.y > 0 ? .78 : 1))), whole = length(q);
-                float d = (1 - r / .62) + n * (.26 + .80 * back * back); d *= 1 - smoothstep(.84, 1, max(abs(x), abs(y * 2 - 1))); d = max(d - bare * 1.6, (.56 - whole) * 1.5);
-                float cover = smoothstep(0, .09, d) * power;          // a clear round edge: orange all round, the heart in the middle
-                return float4(Ramp(.24 + d * .56 + n * .22) * cover, cover);
+                float2 p = float2(x, y * 2) * (1 + far), q = float2(x, y * 2 - .74) * (1 + far); float long_ = length(q); q -= on * clamp(dot(q, on), -far, far);
+                float roll = Billow(p * 1.45 + float2(seed, seed * 1.7 - t * 1.5)), whole = length(q), r = length(float2(q.x, q.y * (q.y > 0 ? .88 : 1))), edge = .55 + .10 * roll;
+                float d = edge - r; d = max(min(d, (1 - max(abs(x), abs(y * 2 - 1))) * .8), .52 - whole);
+                float cover = smoothstep(0, .045, d) * power; return float4(Ramp(.27 + saturate(1 - lerp(r / edge, long_ / (edge + far), .55 * saturate(far * 3))) * lerp(.10, .50, warm) + (roll - .4) * .17) * cover, cover);          // warm: 1 white-yellow inside, less: only orange
             }
-            // The trail behind a ball: full at the ball, thinner and redder to its end, torn along its way. far: how many times longer than half its width, so long and short ones tear alike.
-            float4 Tail(float x, float y, float seed, float t, float power, float far, float bare)
+            // The trail behind a ball: one thick round band, as wide as the ball there, a little narrower and redder to its round end, where it fades out softly. far: how many times longer than half its width.
+            float4 Tail(float x, float y, float seed, float t, float power, float far)
             {
-                float n = Noise(float2(x * 1.5 + seed, y * far * .42 - t * 3.4)) * .6 + Noise(float2(x * 3.4 - seed, y * far * .95 - t * 6.4)) * .4 - .5;
-                float bent = x + (Noise(float2(seed + y * far * .30 - t * 2.2, seed * 2.3)) - .5) * .9 * y, thick = pow(saturate(1 - y), .55);
-                float d = (1 - abs(bent) / max(thick * .82, .001)) * .74 + n * (.40 + 1.7 * y) - .10 * y; d *= (1 - smoothstep(.78, 1, abs(x))) * (1 - smoothstep(.88, 1, y)); d -= bare * 1.6;
-                float cover = smoothstep(-.02, .24, d) * (.92 - .20 * y) * power;
-                return float4(Ramp(d * (.92 - .58 * y)) * cover, cover);
+                float roll = Billow(float2(x * 1.25 + seed, y * far * .85 - t * 2.6)), wide = lerp(.84, .70, y), rest = (1 - y) * far, thick = rest < wide ? sqrt(max(0, wide * wide - (wide - rest) * (wide - rest))) : wide;
+                float d = thick * (.82 + .26 * roll) - abs(x), cover = smoothstep(0, .10 + .22 * y, d) * (1 - smoothstep(.25, 1, y)) * .96 * power;
+                return float4(Ramp((.29 + d * .40 + (roll - .4) * .20) * (1 - .38 * y)) * cover, cover);
             }
             // Burnt ground, lying flat: soot in patches and embers in it. ring 0: a print; 1: only a band round an open middle, so it never looks like a hole. heat: 1 fresh .. 0 cold. Nothing here has a slope or a shaded edge.
             float4 Burnt(float x, float y, float seed, float heat, float cover, float ring)
             {
                 float2 q = float2(x, y * 2 - 1); float r = length(q), t = _Time.y; q = q * lerp(1.7, 6.5, ring) + seed;
                 float n = Noise(q * 1.3), fine = Noise(q * 3.7), e = ring > .5 ? abs(r - .82) / .18 : r;
-                float soot = smoothstep(1.0, .40, e + (n - .5) * .75 + (fine - .5) * .3) * (1 - smoothstep(.92, 1, r)) * .66 * cover;
+                float soot = smoothstep(1.0, .40, e + ((n - .5) * .75 + (fine - .5) * .3) * lerp(.45, 1, ring)) * (1 - smoothstep(.92, 1, r)) * .66 * cover;
                 float vein = 1 - abs(Noise(q * 2.3 + 7) * 2 - 1), glow = smoothstep(1.15 - .45 * heat, 1.25, vein + (fine - .5) * .4 + .45 * heat * smoothstep(.9, .1, e)) * soot * 1.5 * (.75 + .25 * sin(t * 5 + n * 20)) * smoothstep(0, .25, heat);
+                if (ring < .5) glow = smoothstep(.75, .10, r + (n - .5) * .35) * heat * .9 * cover;          // a print is warm in its middle, without cracks or dots of fire
                 // A ring burns along one ragged line that breaks into embers as it cools, with a few embers beside it: a net of glowing cracks would look like plates of lava again.
                 if (ring > .5) glow = max(glow * .28, smoothstep(.42, .06, abs(r - .82 + (n - .5) * .16) / .18) * (.35 + .65 * smoothstep(.25, .6, Noise(q * 1.1 + float2(t * .9, -t * .7)))) * smoothstep(0, .6, heat) * smoothstep(.72 - .85 * heat, 1 - .85 * heat, fine * .6 + n * .4)) * cover;
                 float3 c = float3(.016, .012, .013) * soot; float g = saturate(glow); return float4(c * (1 - g) + Ramp(.14 + .50 * heat * g) * g, soot + g * (1 - soot));
             }
+            // One puff of smoke, drawn out of five round lumps that melt into each other, each light above and dark below. As its strength goes all of it thins out from below; it never falls into pieces.
             float4 Fume(float x, float y, float seed, float t, float power)
             {
-                // One full puff with a scalloped top and a soft foot. It thins out from below as its strength goes, so a cloud of several has no holes that look like stones.
-                float2 q = float2(x * 1.12, (y - .5) * 2.1); q.x += (Noise(float2(seed + y * 1.6 - t * .5, seed)) - .5) * .35;
-                float n1 = Noise(q * 1.7 + float2(seed, seed * 1.7 - t * .7)), n2 = Noise(q * 3.9 + float2(-seed, -t * 1.1));
-                float d = 1 - length(q) + (n1 * .65 + n2 * .35 - .5) * .75, top = smoothstep(-.7, .5, q.y);
-                float cover = smoothstep(0, lerp(.75, .20, top), d) * (1 - smoothstep(.82, 1, max(abs(x), abs(y * 2 - 1)))) * .50 * power;
-                return float4(lerp(float3(.026, .020, .022), float3(.150, .128, .130), smoothstep(-.35, .75, q.y + (n1 - .5) * 1.3)) * cover, cover);
+                float2 q = float2(x, y * 2 - 1); float thin = saturate(1 - power), sway = Noise(q * 1.6 + float2(seed, seed * 1.7 - t * .5)) - .5; q += sway * float2(.22, -.16);
+                float d = -1, lit = 0, a = seed * 2.4 + t * .25;
+                for (float i = 0; i < 5; i += 1)
+                {
+                    float own = Hash(float2(i + 1.7, floor(seed * 7) + 3)), far = i < .5 ? 0 : .26 + .12 * own, r = i < .5 ? .58 : .36 + .14 * own; float2 c = q - float2(cos(a + i * 1.57), sin(a + i * 1.57)) * far;
+                    float e = r - length(c), h = saturate(.5 + .5 * (e - d) / .20); lit = lerp(lit, dot(c, float2(-.22, .86)) / r, h); d = lerp(d, e, h) + .20 * h * (1 - h);
+                }
+                float cover = smoothstep(0, .32 + .24 * thin, d) * smoothstep(-1.0 + .7 * thin, -.1 + .5 * thin, q.y) * min(1, power * 1.25) * .84;          // a soft foot: with a hard one it would lie there like a stone
+                return float4(lerp(float3(.030, .024, .026), float3(.150, .126, .122), smoothstep(-.60, .95, lit * .75 + q.y * .35)) * cover, cover);
             }
             half4 frag(V i) : SV_Target
             {
@@ -107,7 +104,7 @@ Shader "Game/Blaze"
                 if (kind < 1.5 || kind > 4.5)
                 {
                     if (kind > 6.5) { if (_Impact > .5) return half4(0, 0, 0, 0); float4 b = Burnt(x, y, seed, i.kind.z, power, i.two.y); return Shine(b.rgb, b.a); }
-                    float4 c = kind < .5 ? Flame(x, y, seed, t, power, i.two.y, bare) : kind < 1.5 ? Strip(x, y, seed, t, power, bare) : kind < 5.5 ? Ball(x, y, seed, t, power, i.two.y, bare) : Tail(x, y, seed, t, power, i.two.y, bare);
+                    float4 c = kind < .5 ? Flame(x, y, seed, t, power, i.two.y, bare) : kind < 1.5 ? Strip(x, y, seed, t, power, i.two.y, bare) : kind < 5.5 ? Ball(x, y, seed, t, power, i.two.y, i.kind.z) : Tail(x, y, seed, t, power, i.two.y);
                     if (_Impact > .5) return half4(1, 1, 1, 1) * step(.4, c.a);
                     return Shine(c.rgb, c.a);
                 }

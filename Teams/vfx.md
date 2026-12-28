@@ -26,6 +26,15 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - Coordinator, after the films: right; the fire on the fists should read as a ball at 6 and 12 stacks, the figure must stay readable at 12. Done in the preview: rounder ball with a clear edge, one narrow flame on top, trails thinner and shorter while no blow lands. Look at both again in Unity.
 - Not seen in Unity. Film there: `stacks 1`, `stacks 6`, `stacks 12`, `Dome breaks`; then `touch` with `areas,hits,dome,lin`.
 
+## Lin's fire is round (29 December 2026, night), in the 1.25 branch
+
+- Owner's words and the rule: `Teams/confirmed/game-art.md`, first section on Lin's fire. Film: `D:\AnimeArt\HeroGacha\work\vfx-lin-fire\lin-round-fire.mp4` (attack 1, attack 2, run; 1, 6, 12 stacks; preview without Unity).
+- `Flames.cs`: the same closed ball on all four limbs; `Trail` runs evenly along the way, ends where the limb turns back, stays after the hit until it has burnt out; `Smokes`. `Footfire.cs`: one round patch, stops shrinking at 62 % and fades, two puffs. `HitShape.hlsl` `RoundHit`. `Blaze.shader`: ball, trail and smoke new; smoke lies under all fire (`under` in `Pyre.cs`).
+- Gone: `Swing.cs`, `Wind.cs` (thread arcs of her basic attacks), the arm swirls, sparks and flakes of her fire hits. `Fighter.Carries`: the ball and its trail are the whole fire of the blow.
+- Checked in the preview: no pixel of hand or foot shows at 1, 6 and 12 stacks, both sides. The comet of a punch is short; her head and the ball cover much of it.
+- Cost, picture area over 3.2 s for the fire on limbs and prints alone: 9.8 / 13.0 / 19.3 m2s at 1 / 6 / 12 stacks, in the game today 3.9 / 11.2 / 17.7. Not counted: what the deleted thread arcs, sparks and flakes cost before. About 250 corner points instead of 520, no new draw call. **Measure in Unity against main (`measure.sh`, "fight") before READY**; if it is dearer, make the smoke of the prints smaller first (it is the largest part).
+- Open: burning enemies (`Alight.cs`) and the rim of the dome (`Domefire.cs`) still have pointed flames (`Pyre.Lick`), and the dome a few embers.
+
 ## Lin's hands and feet are closed in fire (29 December 2026), in the 1.25 branch
 
 - Owner's words: `Teams/confirmed/game-art.md`. `Flames.cs`: the ball sits in the middle of the fist (wrist to knuckles) and, long, along the sole from heel to toe; `Cover` is what it must hide, shares measured on `Assets/Design/Hero.fbx`; it grows with a fist or foot that grows in a blow, and is drawn in front of wrist and ankle. `Blaze.shader`, `Ball`: closed up to `Pyre.Solid` of its size, whatever the noise and the face do.

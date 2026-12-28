@@ -9,7 +9,21 @@ Owner, 28 December 2026: "the cradle should be more outlinerd sharper / so the c
 
 ## Fire has smoke
 
-Owner, 28 December 2026: "fire spell should have some form of smoke", with a picture of fire and smoke (`D:\AnimeArt\HeroGacha\work\fire-owner-2026-12-28\smoke-reference.png`): flat, clearly shaped puffs of dark see-through smoke behind sharp-edged flames. The picture shows the look only; it is stock art and never goes into the game.
+Owner, 28 December 2026: "fire spell should have some form of smoke", with a picture of fire and smoke (`D:\AnimeArt\HeroGacha\work\fire-owner-2026-12-28\smoke-reference.png`): flat, clearly shaped puffs of dark see-through smoke behind sharp-edged flames (for Lin's own fire the flames are round, see below). The picture shows the look only; it is stock art and never goes into the game.
+
+## Lin's fire is round: no pointed flames, no dots, always smoke
+
+Owner, 29 December 2026: "lin vfx for basic sskill. as I instructed , plz follow that . / a circle flame following the motion / i don't like current. pointy flame is bad / lil dot flame on foot is also bad / also her vfx need smoke to feel better".
+
+A lasting rule for the fire of her basic attacks and her run:
+
+- **Round.** A closed round ball on each fist and each foot, the same on all four. No points, tongues or thin threads: not on the balls, the trails, the prints, nor on the arcs and hits of attack 1 and 2. Shapes roll and billow.
+- **It follows the motion.** Behind the ball one thick round trail bends along the way of the limb, as wide as the ball there and fading out softly: a short comet in a punch, a clear arc in a kick.
+- **No dots.** No sparks or drops round hands and feet, no small leftover flames in a print that dies. A print is one low round burning patch that shrinks and turns to smoke.
+- **Always smoke that one can see:** dark round puffs off the trail of each blow, at each hit and from each print, behind the figure and never over the face.
+- **More stacks:** a larger ball, a longer trail, more smoke. The body stays readable at 12.
+
+The small swirls round her arms are gone: this thin, they always read as pointed hooks.
 
 ## Lin's fire: balls with trails, burning steps, a dome that burns the ground
 

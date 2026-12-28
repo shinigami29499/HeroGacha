@@ -579,6 +579,9 @@ public partial class Hero : Ranked
 
     Flames flames;
 
+    /// <summary>Lin's plain blows, the flying knee and her counters. Her skills keep their own fire.</summary>
+    protected override bool Carries(in Strike s) => job == Job.Warrior && (s.basic || s.pose is "coverfist" or "evadeblow");
+
     /// <summary>Fists always burn a little in a fight, the striking limb blazes, quick steps leave fire. The others burn less than the leader, so the picture stays readable.</summary>
     protected override void Burn()
     {

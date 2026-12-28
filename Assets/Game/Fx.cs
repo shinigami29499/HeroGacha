@@ -160,19 +160,21 @@ public class Fx : MonoBehaviour
         if (Random.value < .6f) Flakes(at + Vector3.up * .1f, Vector3.up * .3f, tone, 1, .1f);
     }
 
-    /// <summary>A blow lands. weight: 0 light, 1 heavy .. 4 finisher. Its sign is drawn by Hits; here only what flies away from it: sparks, flakes, a few loose tongues. A giant one throws its streaks on the way of the blow (Thrust); nothing else is larger than the body.</summary>
+    /// <summary>A blow lands. weight: 0 light, 1 heavy .. 4 finisher. Its sign is drawn by Hits; here only what flies away from it: sparks and flakes, for fire only round puffs of smoke. A giant one throws its streaks on the way of the blow (Thrust); nothing else is larger than the body.</summary>
     public static void Hit(Vector3 at, Vector3 away, int weight, Color tone)
     {
         if (!one) return;
         var foot = new Vector3(at.x, .03f, at.z) + away * .15f; at += FollowCam.Near * .35f;
         bool heavy = weight > 0, cold = Cold(tone), giant = Hits.Newest is { } m && (m.size == Hits.Size.Great || m.form == Hits.Form.Giant); float size = giant ? .80f + .10f * weight : heavy ? .46f : .30f, lit = Hits.Newest is { } n ? n.lit : 1;
-        one.sparks.transform.SetPositionAndRotation(at, Quaternion.LookRotation(away));
-        one.sparks.Emit(new ParticleSystem.EmitParams { startColor = Warm(tone) }, giant ? 14 : Mathf.CeilToInt((heavy ? 7 : 3) * Mathf.Lerp(.4f, 1, lit)));
-        Flakes(at, away, tone, giant ? 22 : Mathf.CeilToInt((heavy ? 9 : 3) * Mathf.Lerp(.4f, 1, lit)), size * .3f);
-        if (giant && cold) Blaze.Burst(at, away, 8, size, .46f, cold); else if (giant) Burst_(at, away, size * 1.25f, .46f); else if (heavy && lit > .25f) Loose(at, away, 3, size * Mathf.Lerp(.7f, 1, lit), cold);
+        // Fire has no sparks and drops: the ball rolls open (HitShape.hlsl) and smoke puffs up behind both (owner, 29 December 2026: "pointy flame is bad / lil dot flame on foot is also bad / also her vfx need smoke to feel better").
+        bool fire = Hits.Newest is { look: Hits.Look.Fire }; one.sparks.transform.SetPositionAndRotation(at, Quaternion.LookRotation(away));
+        if (fire && lit > .02f) Pyre.Puffs(at - FollowCam.Near * .35f, away, size, heavy ? 4 : 2, lit);
+        if (!fire) one.sparks.Emit(new ParticleSystem.EmitParams { startColor = Warm(tone) }, giant ? 14 : Mathf.CeilToInt((heavy ? 7 : 3) * Mathf.Lerp(.4f, 1, lit)));
+        if (!fire) Flakes(at, away, tone, giant ? 22 : Mathf.CeilToInt((heavy ? 9 : 3) * Mathf.Lerp(.4f, 1, lit)), size * .3f);
+        if (giant && cold) Blaze.Burst(at, away, 8, size, .46f, cold); else if (giant) Burst_(at, away, size * 1.25f, .46f); else if (heavy && !fire && lit > .25f) Loose(at, away, 3, size * Mathf.Lerp(.7f, 1, lit), cold);
         // No star of light here: only two a second are allowed in the whole picture, so most blows would go without. The sign of every blow is drawn by Hits.
         one.Light(at, tone, heavy ? .9f + .25f * weight : .4f, heavy ? 2.3f + .25f * weight : 1.45f, heavy ? .5f : .25f, heavy ? .3f + .06f * weight : 0);
-        if (!cold && heavy) Puffs(at + Vector3.up * size * .3f, giant ? 2 : 1, size * .24f);
+        if (!cold && !fire && heavy) Puffs(at + Vector3.up * size * .3f, giant ? 2 : 1, size * .24f);
         if (!giant) return;
         if (cold) Blaze.Wall(foot, .15f, size * 1.3f, .26f + .04f * weight, 9 + 2 * weight, .46f, cold);
         if (weight == 2) Erupt(foot + Vector3.forward * .35f, tone, .6f + .08f * weight);
