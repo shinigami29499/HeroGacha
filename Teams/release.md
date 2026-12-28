@@ -56,6 +56,7 @@ A queue, not time slots (`WORKING.md`, "The window"). Call the first at once whe
 | done | Interface and fight | `26bede4`: passed (one minor `WRONG`, fight), ships as 1.10 | yes |
 | done | Fight | measured; READY `a18197e` (performance package, Lin's hand on the floor) | yes |
 | now | Interface and fight | `4088c07` with `a18197e` merged in: `refresh`, `build`, `touch "buttons and menus,teams"`; a pass ships both as 1.11 (fight alone if only the interface fails) | no |
+| next | Fight | `claude/perf-join`: measure and look at the second performance package, about 15 minutes; not for 1.11. It has the first Burst job (hair): the Android build after it has never compiled Burst, expect a longer first build | no |
 
 Owner, 28 December, about 01:55: "build if no broken app or obvious bug. if minor bug just build then sent bug back". The main session writes it into `WORKING.md`.
 
