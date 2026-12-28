@@ -46,6 +46,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- 28 December: "I dont see any child session from my view in pc". Orca does not list folders under `.claude/worktrees/`, so the four lead chats are hidden there. A visible example child is in `C:/Users/hangu/orca/workspaces/HeroGacha/hg-example-child` (branch of the same name, no work in it): remove it once the owner has seen it. Open: move the lead folders where Orca shows them, after the owner confirms.
 - 28 December: "Name the main session to its correct job. Try create 1 child session from it as example pl" (done: sessions are named "Hero Gacha · Main session" and "Hero Gacha · <team> lead"; example child reported; its chat stays open until the owner has seen it, then close it (dispatch `ctx_5b416483a38c`)).
 - 28 December, main session in Orca: "start building work env first like the child session and stuff then report back" (done: four leads stand by). "There is an open Saga: Path to origin. In the mean while u close them up. No not just the child session" (not done: the request was held between the sessions; the owner has the text to paste there). "U need to apply the work flow as every body else" (the main session follows these rules like any lead).
 - 28 December, 05:30: "on session restart. start doing task. stop doing task at 6:00am . logur work publish apk and stand by for further instruction". After 6:00: logs written, APK out, no new work until the owner says.
