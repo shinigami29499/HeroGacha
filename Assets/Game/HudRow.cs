@@ -209,7 +209,7 @@ public partial class Hud
     static (string title, string text) Meaning(int id, ref Kit kit)
     {
         string word;
-        switch ((Fighter.Mark)id) { case Fighter.Mark.Song: kit = Kit.Of(Job.Supporter); return (kit.Active.name, kit.Active.text); case Fighter.Mark.Stun: word = "stun"; break; case Fighter.Mark.Burn: word = "burn"; break; case Fighter.Mark.Poison: word = "poison"; break; case Fighter.Mark.Barrier: word = "barrier"; break; case Fighter.Mark.AttackDown: word = "weaken"; break; case Fighter.Mark.AttackUp: word = "more"; break; case Fighter.Mark.DefenseUp: word = "less"; break; case Fighter.Mark.DefenseDown: word = "rend"; break; case Fighter.Mark.Light: word = "regen"; break; case Fighter.Mark.Bleed: word = "bleed"; break; case Fighter.Mark.Silence: word = "silence"; break; case Fighter.Mark.Invulnerable: word = "safe"; break; default: word = "block"; break; }
+        switch ((Fighter.Mark)id) { case Fighter.Mark.Song: kit = Kit.Of(Job.Supporter); return (kit.Active.name, kit.Active.text); case Fighter.Mark.Stun: word = "stun"; break; case Fighter.Mark.Burn: word = "burn"; break; case Fighter.Mark.Poison: word = "poison"; break; case Fighter.Mark.Barrier: word = "barrier"; break; case Fighter.Mark.AttackDown: word = "atkdown"; break; case Fighter.Mark.AttackUp: word = "atkup"; break; case Fighter.Mark.DefenseUp: word = "defup"; break; case Fighter.Mark.DefenseDown: word = "defdown"; break; case Fighter.Mark.Light: word = "regen"; break; case Fighter.Mark.Bleed: word = "bleed"; break; case Fighter.Mark.Silence: word = "silence"; break; case Fighter.Mark.Invulnerable: word = "safe"; break; default: word = "block"; break; }
         var e = Glossary.Of(word); return (e.name, e.text);
     }
 
