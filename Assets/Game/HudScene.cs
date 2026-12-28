@@ -63,7 +63,7 @@ public partial class Hud
             var r = At(root, 0, 0, w, h); var s = figures[who] = Draw(r, null, new Rect(0, 0, 1, 1), Dim_); var part = turned ? new Rect(1, 0, -1, 1) : new Rect(0, 0, 1, 1);
             larges.Add(new Large { page = "scene", on = s, file = "Cards/" + art + "/stand", part = part, old = () => new Pic { from = icons, part = new Rect(0, 0, 0, 0) } });
         }
-        Stand_(0, "lin", 1248, 1188, true); if (three) Stand_(1, "lielle", 893, 1250, false); Stand_(2, "celeste", 864, 1210, true);
+        Stand_(0, "lin", 1024, 1188, true); if (three) Stand_(1, "lielle", 893, 1250, false); Stand_(2, "celeste", 864, 1210, true);
         // The panel with the line and the name of who says it.
         float pw = Mathf.Min(1800, wide - left - side); panel = At(root, (wide - pw) / 2, 1080 - SaidH - 40, pw, SaidH); Flat(At(panel, -10, -10, pw + 20, SaidH + 20), A(Color.white, .45f)).Cut(16); Flat(At(panel, 0, 0, pw, SaidH), A(Color.white, .96f)).Cut(10);
         tag_ = At(panel, 0, 0, 520, 76); Flat(At(tag_, 0, 0, 520, 76), Ink); sceneName = Word(At(tag_, 0, 0, 520, 76), "", 44, Color.white, TextAnchor.MiddleCenter, true, false);

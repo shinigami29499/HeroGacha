@@ -17,7 +17,7 @@ public partial class Hud
     /// <summary>Which hint is due here and now, where it points, and what is filled in.</summary>
     (Tip tip, string place, string with)? Due_()
     {
-        if (open == "home" && !picking)
+        if (open == "home")
         {
             if (!StoryRun.Won(0) && !Seen_(Tip.Story)) return (Tip.Story, "homeplay", null);
             if (!Progress.Listed("fought", 0)) return null; bool raised = false; foreach (var j in Everybody()) raised |= Progress.Owns(j) && Progress.Level(j) > 1;
