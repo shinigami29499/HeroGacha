@@ -13,7 +13,7 @@ public static class ProgressCheck
     public static int Run(string folder, Action<string> say)
     {
         root = folder; log = say; wrong = 0;
-        try { New(); Cut(); Broken(); Later(); Unknown(); Blocked(); Poor(); Raising(); Draws(); Days(); Missions_(); Story(); Held(); Handlers(); Twice(); Apart_(); }
+        try { New(); Cut(); Broken(); Later(); Unknown(); Blocked(); Poor(); Raising(); Draws(); Days(); Missions_(); Pace_(); Story(); Held(); Handlers(); Twice(); Apart_(); }
         catch (Exception e) { Ok("the check ran to its end: " + e, false); }
         Progress.Folder = null; Progress.Clock = null; Progress.Reset(); StoryRun.Quit();
         log(wrong == 0 ? "progress: all ok" : $"progress: {wrong} WRONG"); return wrong;
@@ -132,8 +132,8 @@ public static class ProgressCheck
         StoryRun.Ended -= Hear;
         // A fight longer than to its first giant: it is left after the giant and begun again.
         Progress.RoundCleared(1, 5, false); var had = Purse(); Again(); Progress.RoundCleared(1, 5, false);
-        Ok($"the gems and the many books of a giant only once, one book every time, also when its fight was never won ({had}, then {Purse()})", had == "1250/110/3/8" && Purse() == "1300/110/3/9");
-        Progress.RoundCleared(1, 10, false); Ok("the next giant of that fight has its own", Purse() == "1350/120/3/12");
+        Ok($"the gems and the many books of a giant only once, one book every time, also when its fight was never won ({had}, then {Purse()})", had == "1500/110/3/8" && Purse() == "1550/110/3/9");
+        Progress.RoundCleared(1, 10, false); Ok("the next giant of that fight has its own", Purse() == "1850/120/3/12");
     }
 
     static void Apart_()
@@ -245,12 +245,31 @@ public static class ProgressCheck
         now = Day(31, 4); Ok("and from then on as usual", Progress.GiftReady);
     }
 
+    /// <summary>The mission gives what it promises, and only once.</summary>
+    static bool Gave(string id)
+    {
+        var r = M(id).reward[0]; int Of() => r.what switch { Reward.Of.Coins => Progress.Coins, Reward.Of.Gems => Progress.Gems, Reward.Of.Tickets => Progress.Tickets, _ => Progress.Books };
+        int had = Of(); return Progress.Take(M(id)) && !Progress.Take(M(id)) && Of() == had + r.amount;
+    }
+
+    /// <summary>Whoever only plays the story, each chapter once, and takes the welcome letter can raise three heroes to level 2 before chapter 2 and so on to level 8 before chapter 8.</summary>
+    static void Pace_()
+    {
+        Start("pace"); Progress.Take(Welcome); int coins = Progress.Coins, books = Progress.Books; string way = ""; bool enough = true;
+        for (int c = 0; c < StoryRun.Chapters; c++)
+        {
+            if (c > 0) { coins -= 3 * Amounts.RaiseCoins * c; books -= 3 * (1 + c / Amounts.BookEvery); enough &= coins >= 0 && books >= 0; way += $" {coins}/{books}"; }
+            int had = Progress.Coins, shelf = Progress.Books; StoryRun.MarkRead(c); StoryRun.Fight(c); for (int r = 1; r <= StoryRun.Rounds(c); r++) StoryRun.Cleared(r); coins += Progress.Coins - had; books += Progress.Books - shelf;
+        }
+        Ok($"the story alone raises three heroes in step with its chapters (coins/books left before chapters 2 to 8:{way})", enough);
+    }
+
     static void Missions_()
     {
         Start("missions"); Put(Saved(1000, 100, 0, 5));
         Ok("the daily missions and the one for once", Progress.Missions.Count == 5 && Progress.Missions.Count(m => m.daily) == 4 && Progress.Missions.All(m => m.have == 0 && !m.taken && m.reward.Count == 1));
         Ok("a mission that is not done cannot be taken", !Progress.Take(M("daily_rounds")) && !Progress.Take(M("daily_all")) && !Progress.Take(M("once_first_chapter")) && Purse() == "1000/100/0/5");
-        StoryRun.MarkRead(0); Ok("the first chapter is read: one ticket, once", M("once_first_chapter").have == 1 && Progress.Take(M("once_first_chapter")) && !Progress.Take(M("once_first_chapter")) && Progress.Tickets == 1);
+        StoryRun.MarkRead(0); Ok("the first chapter is read: its reward, once", M("once_first_chapter").have == 1 && Gave("once_first_chapter"));
         StoryRun.Fight(0); StoryRun.Cleared(1); StoryRun.Cleared(2); StoryRun.Cleared(3); StoryRun.MarkRead(1); StoryRun.Fight(1); StoryRun.Cleared(1); Ok("four rounds are not five", M("daily_rounds").have == 4 && !Progress.Take(M("daily_rounds")));
         StoryRun.Cleared(2); StoryRun.Cleared(3); StoryRun.Cleared(4); StoryRun.Cleared(5);
         var rounds = M("daily_rounds"); int coins = Progress.Coins;
@@ -258,10 +277,10 @@ public static class ProgressCheck
         int books = Progress.Books; Ok("a giant: 1 book, once", M("daily_giant").have == 1 && Progress.Take(M("daily_giant")) && !Progress.Take(M("daily_giant")) && Progress.Books == books + 1);
         Ok("all three are not all while one is missing", M("daily_all").have == 2 && !Progress.Take(M("daily_all")));
         Progress.Raise(Job.Warrior); coins = Progress.Coins; Ok("a raised hero: 100 coins", Progress.Take(M("daily_raise")) && Progress.Coins == coins + 100);
-        Ok("all three taken: 1 ticket, once", Progress.Take(M("daily_all")) && !Progress.Take(M("daily_all")) && Progress.Tickets == 2);
+        Ok("all three taken: its reward, once", Gave("daily_all"));
         Again(); Ok("taken stays taken after a new start", Progress.Missions.All(m => m.taken));
         var old = M("daily_rounds"); now = now.AddDays(1); Ok("the next day the daily ones are new, the one for once stays taken", !Progress.Take(old) && Progress.Missions.Count(m => m.daily && !m.taken && m.have == 0) == 4 && M("once_first_chapter").taken);
-        coins = Progress.Coins; var letter = Welcome; Ok("the welcome letter: 3 tickets and 500 coins, once", !letter.taken && Progress.Take(letter) && letter.taken && !Progress.Take(letter) && Progress.Tickets == 5 && Progress.Coins == coins + 500);
+        coins = Progress.Coins; int tickets = Progress.Tickets; var letter = Welcome; Ok("the welcome letter: 3 tickets and 500 coins, once", !letter.taken && Progress.Take(letter) && letter.taken && !Progress.Take(letter) && Progress.Tickets == tickets + 3 && Progress.Coins == coins + 500);
         Again(); Ok("also after a new start", Welcome.taken && !Progress.Take(Welcome));
     }
 
@@ -279,9 +298,9 @@ public static class ProgressCheck
         Ok("won: the next chapter is open", ended.LastOrDefault() == "0 True Coins 150" && !StoryRun.On && StoryRun.Won(0) && StoryRun.Open(1) && !StoryRun.Open(2) && Progress.Coins == 1250);
         int heard = ended.Count; StoryRun.Cleared(4); StoryRun.Lost(); Ok("after its end a fight says nothing more", ended.Count == heard && Progress.Coins == 1250);
         Ok("the second chapter has to be read first", !StoryRun.Fight(1)); StoryRun.MarkRead(1); StoryRun.Fight(1); for (int r = 1; r <= 5; r++) StoryRun.Cleared(r);
-        Ok("the first win of a fight with a giant: coins, 3 books and 10 gems", ended.LastOrDefault() == "1 True Coins 250 Gems 10 Books 3" && Purse() == "1500/110/3/8" && StoryRun.Open(2) && !StoryRun.Open(3));
+        Ok("the first win of a fight with a giant: coins, 3 books and 10 gems", ended.LastOrDefault() == "1 True Coins 500 Gems 10 Books 3" && Purse() == "1750/110/3/8" && StoryRun.Open(2) && !StoryRun.Open(3));
         StoryRun.Fight(1); for (int r = 1; r <= 5; r++) StoryRun.Cleared(r);
-        Ok("won again: the coins and one book, but no gems", ended.LastOrDefault() == "1 True Coins 250 Books 1" && Purse() == "1750/110/3/9");
+        Ok("won again: the coins and one book, but no gems", ended.LastOrDefault() == "1 True Coins 250 Books 1" && Purse() == "2000/110/3/9");
         Again(); Ok("read and won are saved", StoryRun.Read(0) && StoryRun.Read(1) && !StoryRun.Read(2) && StoryRun.Won(0) && StoryRun.Won(1) && !StoryRun.Won(2) && StoryRun.Open(2));
         for (int c = 2; c < StoryRun.Chapters; c++) { StoryRun.MarkRead(c); StoryRun.Fight(c); for (int r = 1; r <= StoryRun.Rounds(c); r++) StoryRun.Cleared(r); }
         Ok("one after the other to the last", StoryRun.Won(StoryRun.Chapters - 1) && !StoryRun.Open(StoryRun.Chapters));

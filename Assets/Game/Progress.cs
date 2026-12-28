@@ -204,13 +204,13 @@ public static class Progress
     internal static bool Listed(string list, int chapter) { Load(); foreach (var x in List_(doc, list)) if (x is long n && n == chapter) return true; return false; }
     internal static void Mark(string list, int chapter) { if (Listed(list, chapter)) return; List_(doc, list).Add((long)chapter); Keep(); }
 
-    /// <summary>A round of the story fight is cleared: what it gives, saved at once, together with the fight being won if it was the last one. A giant gives books every time, more of them the first time (coordinator, 28 December 2026); its gems come only once, and never again after the fight has been won.
+    /// <summary>A round of the story fight is cleared: what it gives, saved at once, together with the fight being won if it was the last one. A giant gives books every time, more of them the first time (coordinator, 28 December 2026); its gems and its extra coins come only once, and never again after the fight has been won.
     /// If it cannot be saved the player keeps it, and it is written with the next change.</summary>
     internal static List<Reward> RoundCleared(int chapter, int round, bool last)
     {
-        Today(); var got = new List<Reward> { new(Reward.Of.Coins, Amounts.RoundCoins) }; bool giant = round % Amounts.GiantEvery == 0;
+        Today(); bool giant = round % Amounts.GiantEvery == 0;
         int prize = chapter * 1000 + round;          // one giant of one fight
-        bool first = giant && !Listed("won", chapter) && !Listed("prizes", prize); if (giant) got.Add(new(Reward.Of.Books, first ? Amounts.GiantFirst : Amounts.GiantBooks));
+        bool first = giant && !Listed("won", chapter) && !Listed("prizes", prize); var got = new List<Reward> { new(Reward.Of.Coins, Amounts.RoundCoins + (first ? Amounts.FirstCoins * chapter : 0)) }; if (giant) got.Add(new(Reward.Of.Books, first ? Amounts.GiantFirst : Amounts.GiantBooks));
         if (first) { got.Add(new(Reward.Of.Gems, Amounts.GiantGems)); List_(doc, "prizes").Add((long)prize); }
         Give(got); Count("rounds"); if (giant) Count("giants"); if (last && !Listed("won", chapter)) List_(doc, "won").Add((long)chapter); Keep(); return got;
     }

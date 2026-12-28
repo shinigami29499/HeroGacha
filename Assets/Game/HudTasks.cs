@@ -12,7 +12,7 @@ public partial class Hud
 
     void MissionsPage()
     {
-        var all = Ledger("missions", Said("missions"), () => Open(Back_("missions")), Reward.Of.Coins, Reward.Of.Tickets, Reward.Of.Books);
+        var all = Ledger("missions", Said("missions"), () => Open(Back_("missions")), Drawing ? new[] { Reward.Of.Coins, Reward.Of.Tickets, Reward.Of.Books } : new[] { Reward.Of.Coins, Reward.Of.Books });
         float y = 122; bool daily = false, once = false;
         foreach (var mission in Progress.Missions)
         {

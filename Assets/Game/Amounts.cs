@@ -4,6 +4,9 @@ public static class Amounts
     /// <summary>The most of anything the player can have; sums stop here.</summary>
     public const int Max = 999999999;
 
+    /// <summary>Recruiting and the gem shop are open. They wait until Lielle can be drawn (coordinator, 28 December 2026): today every draw gives shards that have no use. False also hides gems, tickets and shards, which are only good for them, and gives something useful in the two missions that would give a ticket.</summary>
+    public static readonly bool Recruiting = false;
+
     // A new player.
     public const int Coins = 1000, Gems = 100, Tickets = 3, Books = 5;
     /// <summary>The heroes a new player has.</summary>
@@ -23,7 +26,10 @@ public static class Amounts
 
     // Story: the chapters, the rounds of the fight after the first one and after every other one; every so many rounds a giant comes (in the endless fight too).
     public const int Chapters = 8, FirstFight = 3, StoryFight = 5, GiantEvery = 5;
-    public const int RoundCoins = 50, GiantBooks = 1, GiantFirst = 3, GiantGems = 10;          // GiantBooks: every win over a giant; GiantFirst: the first one instead, enough to raise three heroes by a level for each chapter
+    public const int RoundCoins = 50, GiantBooks = 1, GiantFirst = 3, GiantGems = 10;
+    // GiantBooks: every win over a giant; GiantFirst: the first one instead. FirstCoins: with the first win over the giant of a chapter, times the chapters before it.
+    // Together with the start, the welcome letter and the rounds this raises three heroes by one level before each new chapter, without any mission or gift; ProgressCheck counts it.
+    public const int FirstCoins = 250;
 
     /// <summary>A day begins at this hour of local time.</summary>
     public const int DayStarts = 4;
@@ -32,7 +38,7 @@ public static class Amounts
 
     // Missions: how often something has to be done, and what it gives. The last daily one is for taking all the other three.
     public const int MissionRounds = 5, MissionGiants = 1, MissionRaises = 1;
-    public static readonly Reward[] ForRounds = { new(Reward.Of.Coins, 200) }, ForGiant = { new(Reward.Of.Books, 1) }, ForRaise = { new(Reward.Of.Coins, 100) }, ForAll = { new(Reward.Of.Tickets, 1) }, ForFirstChapter = { new(Reward.Of.Tickets, 1) };
+    public static readonly Reward[] ForRounds = { new(Reward.Of.Coins, 200) }, ForGiant = { new(Reward.Of.Books, 1) }, ForRaise = { new(Reward.Of.Coins, 100) }, ForAll = { Recruiting ? new(Reward.Of.Tickets, 1) : new(Reward.Of.Books, 1) }, ForFirstChapter = { Recruiting ? new(Reward.Of.Tickets, 1) : new(Reward.Of.Coins, 200) };
 
     public static readonly Letter[] Mail = { new("welcome", new Reward[] { new(Reward.Of.Tickets, 3), new(Reward.Of.Coins, 500) }) };
 

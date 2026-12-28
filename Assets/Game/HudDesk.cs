@@ -32,8 +32,8 @@ public partial class Hud
     static readonly string[] Worths = { "coin", "gem", "ticket", "book" };          // in the order of Reward.Of
     static readonly Color[] WorthTones = { new(.86f, .60f, .10f), new(.55f, .34f, .84f), new(.16f, .47f, .77f), new(.18f, .62f, .35f) };
     static readonly string[] WorthKeys = { "item.coins", "item.gems", "item.tickets", "item.books" };
-    /// <summary>Draws, the shop and the missions are hidden until shards have a use (coordinator, 28 December 2026, after the review): a draw gives nothing that helps. True brings back their ways and everything that is only good for them; the pages themselves stay and are checked.</summary>
-    public static readonly bool Drawing = false;
+    /// <summary>Recruiting and the gem shop are open (Amounts.Recruiting). Until then no way leads there; the pages themselves stay and are checked.</summary>
+    public static bool Drawing => Amounts.Recruiting;
     /// <summary>What the player can do something with today. The rest is saved but not shown.</summary>
     static readonly Reward.Of[] Useful = Drawing ? new[] { Reward.Of.Coins, Reward.Of.Gems, Reward.Of.Tickets, Reward.Of.Books } : new[] { Reward.Of.Coins, Reward.Of.Books };
     static List<Reward> Given(IReadOnlyList<Reward> all) { var list = new List<Reward>(); foreach (var r in all) if (Array.IndexOf(Useful, r.what) >= 0) list.Add(r); return list; }

@@ -71,7 +71,7 @@ public partial class Hud
         Word(At(p, 40, 130, 650, 130), Said(key + ".text"), 30, Lead, TextAnchor.UpperLeft, false, false, true);
         Word(At(p, 40, 268, 650, 40), Said("where"), 28, Ink, thick: true, dark: false);
         // Where it comes from, as Amounts has it.
-        string[] from = shard ? new[] { "recruit" } : what switch { Reward.Of.Coins => Drawing ? new[] { "story", "missions", "mail", "gift" } : new[] { "story", "mail" }, Reward.Of.Gems => new[] { "story" }, Reward.Of.Tickets => new[] { "missions", "mail", "shop" }, _ => Drawing ? new[] { "story", "missions", "shop", "gift" } : new[] { "story" } };
+        string[] from = shard ? new[] { "recruit" } : what switch { Reward.Of.Coins => new[] { "story", "missions", "mail", "gift" }, Reward.Of.Gems => new[] { "story" }, Reward.Of.Tickets => new[] { "missions", "mail", "shop" }, _ => Drawing ? new[] { "story", "missions", "shop", "gift" } : new[] { "story", "missions", "gift" } };
         for (int i = 0; i < from.Length; i++)
         {
             string way = from[i], page = way == "story" ? "chapters" : way == "gift" ? "shop" : way; float y = 316 + i * 140;
@@ -84,8 +84,9 @@ public partial class Hud
 
     void ShopPage()
     {
-        var all = Ledger("shop", Said("shop"), () => Open(Back_("shop")), Reward.Of.Coins, Reward.Of.Gems);
-        const float w = 520, h = 700, gap = 60; var goods = Progress.Shop; float x = 960 - ((goods.Count + 1) * w + goods.Count * gap) / 2;
+        // Without recruiting there is nothing to buy: the page is the daily gift alone.
+        var all = Ledger("shop", Said(Drawing ? "shop" : "shop.gift"), () => Open(Back_("shop")), Reward.Of.Coins, Drawing ? Reward.Of.Gems : Reward.Of.Books);
+        const float w = 520, h = 700, gap = 60; IReadOnlyList<Good> goods = Drawing ? Progress.Shop : Array.Empty<Good>(); float x = 960 - ((goods.Count + 1) * w + goods.Count * gap) / 2;
         // The free daily gift first.
         bool ready = Progress.GiftReady; var gift = Card(x, "shop.gift"); for (int i = 0; i < Progress.Gift.Count; i++) { var g = Progress.Gift[i]; float cx = w / 2 - Progress.Gift.Count * 110 + i * 220; Worth(gift, cx + 40, 170, 140, g.what); Word(At(gift, cx, 330, 220, 60), "+" + Amount(g.amount), 48, Ink, TextAnchor.MiddleCenter, true, false); }
         Orange(gift, (w - SmallW) / 2, 536, false, "shopgift", Said(ready ? "shop.free" : "shop.taken"), () => { if (Progress.TakeGift()) Open("shop"); }, can: ready);
@@ -96,7 +97,7 @@ public partial class Hud
             bool can = Owned(good.price.what) >= good.price.amount; var buy = Press(one_, 40, 500, w - 80, 160, "shop" + good.id, "", Kind_.Ink, () => { if (Progress.Buy(good)) Open("shop"); }, can);
             string price = Amount(good.price.amount); float wide = 64 + 18 + Wide(price, 52), left = (w - 80 - wide) / 2; MenuSign(At(buy, left, 48, 64, 64), Worths[(int)good.price.what], can ? Color.white : Lead); Word(At(buy, left + 82, 0, wide, 160), price, 52, can ? Color.white : Lead, thick: true, dark: false);
         }
-        Word(At(all, 0, 940, 1920, 50), Said("shop.note"), 30, Lead, TextAnchor.MiddleCenter, false, false);
+        if (Drawing) Word(At(all, 0, 940, 1920, 50), Said("shop.note"), 30, Lead, TextAnchor.MiddleCenter, false, false);
 
         RectTransform Card(float at, string key) { var r = Sheet_(all, at, 180, w, h, Color.white); Word(At(r, 20, 40, w - 40, 70), Said(key), 44, Ink, TextAnchor.MiddleCenter, true, false); Flat(At(r, w / 2 - 40, 120, 80, 6), Fire); return r; }
     }
