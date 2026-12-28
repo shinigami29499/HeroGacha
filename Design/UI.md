@@ -11,6 +11,8 @@ Owner, through the coordinator: "out ui still look like shit. can u copy czn ui 
 - Different from theirs on purpose: the way back stands where their logo is; the mark says "In the team".
 - Open: the right side of the screen, and where numbers, skills and Level up go. The words are here and fit: spoken line (story lead, `662c2a0d`, WORLD.md), role line (UI writer, `bb031798`, Teams/words.md). Lin's art in layers: design lead, `96a9ae6b`.
 
+**Heroes in the fight** (owner, with `battle-face-cards-owner-2026-12-28.png`: "ing card when in battle ground -> use this ui . crop the char art model close up face with same portion / verical line -> use element color"). Measured: card 74 x 120, strip 5 at the left, straight corners, soft shadow, eyes at 44 % of the height, head two thirds of it. Ours: 106 x 172, strip 8 in the element's colour (`HudRow.cs`, branch `claude/interface-faces`). The picture shows neither name nor class sign, so both are gone from the card; that replaces the owner's word of 27 December about them. The leader keeps the white edge, the others have none. Areas of the crops: `Tools/cards.py` (design lead).
+
 ## Second round: three directions (28 December 2026, evening; stopped)
 
 The owner threw the first look out and gave a free hand with CZN as the base (`Teams/confirmed/ui.md`). The 22 older drawings below no longer count for the look; what each screen reads and calls still does. Three screens set the look: home, hero page, story chapters. **Nothing here is built. The owner picks first.**

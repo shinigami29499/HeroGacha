@@ -14,12 +14,14 @@ Where it is kept: the study and the screen map in `Design/UI.md`, the drawing sc
 
 State: study written; all 22 screens drawn and their paths sent to the coordinator with the rules the owner has to decide and the art the design lead has to make (both at the end of `Design/UI.md`); title and home written in code. Next: heroes and hero page with the 5:7 cards, settings, records, then Story (chapters, stages, team, results). Screens that need rules wait.
 
-### Before everything: 5:7 cards for 1.23 (28 December 2026, 22:50)
+### Before everything: 5:7 cards for 1.23 (28 December 2026, 22:41)
 
-The owner said ship ("b is good. ship"). 1.23 is 1.22 plus both new cards, the 5:7 screens and the one button size. Branch **`claude/interface-fit` `a47e5f29`** (on `8b8c9a28`): 5:7 screens, Lin's approved card, Lielle's still card. Compiles; **not run in Unity, not READY**.
+The owner said ship ("b is good. ship"). 1.23 is 1.22 plus both new cards, the 5:7 screens and the one button size. Branch **`claude/interface-fit` `e01ff4f6`** (on `8b8c9a28`): 5:7 screens, Lin's approved card, Celestia's card B, Lielle's still card. Compiles; **not run in Unity, not READY**.
 
-- Waits for: the Unity window (release lead gives it), and Celestia's card B from the design lead (portrait, fight, card.png, ASSETS line, old moving card deleted). Take only the card files from the design branch: it also carries `Assets/Celeste` and `Assets/Base`.
+- Waits for: the Unity window, right after the fight lead. Take only card files from the design branch: it also carries `Assets/Celeste` and `Assets/Base`.
 - Unity turn: title, home, hero list, hero page, chapters, team, fight blocks; `touch "buttons and menus"`; then READY to the release lead.
+
+**Face cards in the fight** (owner's picture, `Design/UI.md`): `claude/interface-faces` `cec52ce4`, one commit on top of `e01ff4f6`. Compiles, not run. Waits for the design lead's crops (areas sent). Into 1.23 only if run and ready before it builds, without holding it up. A fight picture goes to the coordinator.
 
 **After it: the next version without Celestia's own body.** The owner turned the body down, and every branch of the next version is built on it (`claude/interface-buttons-join` `4b07dc2a`: playground list, skill page, saved progress). Proposed to the fight lead: one commit on `claude/next-join` that gives her the shared body again (Arena.Of, HolyDress, Celeste.Staff). Waits for the fight lead's answer; then merge it and check the screens.
 
