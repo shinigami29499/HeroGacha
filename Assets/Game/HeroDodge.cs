@@ -84,12 +84,12 @@ public partial class Hero
 
     // Towards the side she goes to; the lean is turned round for the other side. Leaning is seen from the attacker: chest and hips turn out of its line, the head goes first.
     static readonly Pose
-        Lean = new() { hip = new(-.16f, .70f), pelvis = -10, turn = 74, chest = -24, twist = 88, roll = 22, lead = new(.34f, -.16f, .34f), rear = new(.26f, .24f, .34f), leadElbow = new(.1f, -1, .3f), rearElbow = new(-.4f, -1, .4f), leadKnee = new(1, 0, .4f), rearKnee = new(.2f, 0, 1), open = .5f },
-        Past = new() { hip = new(-.14f, .62f), pelvis = -6, turn = 88, chest = -14, twist = 106, roll = 16, lead = new(.06f, -.56f, .34f), rear = new(.40f, .16f, .30f), leadElbow = new(-.5f, -.8f, .3f), rearElbow = new(-.3f, -1, .4f), leadKnee = new(.9f, 0, .5f), rearKnee = new(.1f, 0, 1), open = .6f },
-        Catch_ = new() { hip = new(0, .70f), pelvis = 8, turn = 64, chest = 16, twist = 64, roll = -7, lead = new(.54f, .02f, .26f), rear = new(.30f, -.04f, .40f), rearElbow = new(-.35f, -1, .55f), leadKnee = new(1, 0, .3f), rearKnee = new(.2f, 0, 1), open = .3f },
+        Lean = new() { hip = new(-.16f, .70f), pelvis = -10, turn = 74, chest = -24, twist = 88, roll = 22, lead = new(.17f, .01f, .01f), rear = new(.31f, .17f, .43f), leadElbow = new(.25f, -1, .15f), rearElbow = new(.30f, -1, .02f), leadKnee = new(1, 0, .4f), rearKnee = new(.2f, 0, 1), open = 0 },
+        Past = new() { hip = new(-.14f, .62f), pelvis = -6, turn = 88, chest = -14, twist = 106, roll = 16, lead = new(.19f, .09f, -.08f), rear = new(.36f, .14f, .46f), leadElbow = new(.25f, -1, .15f), rearElbow = new(.30f, -1, .02f), leadKnee = new(.9f, 0, .5f), rearKnee = new(.1f, 0, 1), open = 0 },
+        Catch_ = new() { hip = new(0, .70f), pelvis = 8, turn = 64, chest = 16, twist = 64, roll = -7, lead = new(.37f, .20f, -.03f), rear = new(.46f, .04f, .21f), leadElbow = new(.25f, -1, .15f), rearElbow = new(.30f, -1, .02f), leadKnee = new(1, 0, .3f), rearKnee = new(.2f, 0, 1), open = 0 },
         // The slip: bent low into the run past the attacker, chest to us. By is the same body seen from the other side, so the turn is not a jump.
-        Duck_ = new() { hip = new(.06f, .66f), pelvis = 12, turn = 90, chest = 20, twist = 90, lead = new(.46f, -.34f, .30f), rear = new(-.40f, -.30f, .30f), leadElbow = new(.2f, -1, .4f), rearElbow = new(-.6f, -.8f, .4f), leadKnee = new(1, 0, .5f), rearKnee = new(.5f, 0, .8f), open = .5f },
-        By = new() { hip = new(-.06f, .66f), pelvis = -12, turn = 90, chest = -20, twist = 90, lead = new(.40f, -.30f, .30f), rear = new(-.46f, -.34f, .30f), leadElbow = new(.6f, -.8f, .4f), rearElbow = new(-.2f, -1, .4f), leadKnee = new(-.5f, 0, .8f), rearKnee = new(-1, 0, .5f), open = .5f };
+        Duck_ = new() { hip = new(.06f, .66f), pelvis = 12, turn = 90, chest = 20, twist = 90, lead = new(.35f, .21f, -.09f), rear = new(.50f, .02f, .33f), leadElbow = new(.25f, -1, .15f), rearElbow = new(.30f, -1, .02f), leadKnee = new(1, 0, .5f), rearKnee = new(.5f, 0, .8f), open = 0 },
+        By = new() { hip = new(-.06f, .66f), pelvis = -12, turn = 90, chest = -20, twist = 90, lead = new(.16f, .06f, -.09f), rear = new(.32f, .19f, .34f), leadElbow = new(.25f, -1, .15f), rearElbow = new(.30f, -1, .02f), leadKnee = new(-.5f, 0, .8f), rearKnee = new(-1, 0, .5f), open = 0 };
 
     protected override Pose Evading
     {
