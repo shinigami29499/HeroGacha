@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 
-/// <summary>Only for checks (Autopilot.Touch): the Fire Dome has to be a perfect ball, cut off by the ground, in every view. Everything stands still, the dome alone is drawn at the left edge, in the middle and at the right edge of the picture, from near and from far, while it rises, stands and is struck (at the end its plates fly apart). Its outline is measured in the finished picture: height against width; upwards it is as high as its radius, downwards as far as the front of its circle on the ground. Pictures ball0 to ball2. About 20 s.</summary>
+/// <summary>Only for checks (Autopilot.Touch): the Fire Dome has to be a perfect ball, cut off by the ground, in every view. Everything stands still, the dome alone is drawn at the left edge, in the middle and at the right edge of the picture, from near and from far, while it rises, stands and is struck (at the end its plates fly apart). The fire of the new shell climbs up from the ground, so while that one rises only its width counts (Storm.On). Its outline is measured in the finished picture: height against width; upwards it is as high as its radius, downwards as far as the front of its circle on the ground. Pictures ball0 to ball2. About 20 s.</summary>
 public static class BallCheck
 {
     const float Allowed = .03f; static string Say(bool ok) => ok ? "ok" : "WRONG";
@@ -28,7 +28,7 @@ public static class BallCheck
                 foreach (var (name, up, struck, worn) in new[] { ("rising", .2f, 0f, 0f), ("half", .5f, 0f, 0f), ("up", 1f, 0f, 0f), ("struck", 1f, 1f, 0f), ("worn", 1f, 0f, 1f) })
                 {
                     for (int i = 0; i < 2; i++) { yield return null; Fx.Smooth = true; Fx.Ball(at, 30, 5, up, 0, struck, at + new Vector3(.9f, .7f, -.2f), look, false, worn); Fx.Smooth = false; } yield return end; mean(photo); var now = photo.GetRawTextureData<byte>(); if (far == 0 && name == "up") File.WriteAllBytes($"{folder}/ball{place}.png", photo.EncodeToPNG());
-                    int wide = Side(now, empty, true, spot, size * 1.35f), high = Side(now, empty, false, spot, size * 1.35f); float off = wide > 0 ? Mathf.Abs(high / (wide * .5f * tall) - 1) : 1; worst = Mathf.Max(worst, off); whole &= wide > size * 1.4f; all += $" {name} {wide}x{high}";
+                    int wide = Side(now, empty, true, spot, size * 1.35f), high = Side(now, empty, false, spot, size * 1.35f); float off = wide > 0 ? Mathf.Abs(high / (wide * .5f * tall) - 1) : 1; if (!Storm.On || up >= 1) worst = Mathf.Max(worst, off); whole &= wide > size * 1.4f; all += $" {name} {wide}x{high}";
                 }
                 log.WriteLine($"ball, {(far == 0 ? "near" : "far")}, {names[place]}:{all}; height at most {worst * 100:0.0} % off that of a true ball {Say(worst <= Allowed && whole)}"); for (int i = 0; i < 3; i++) yield return null;
             }

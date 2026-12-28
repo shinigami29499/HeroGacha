@@ -20,12 +20,12 @@ public static class RowCheck
 
         var who = Hero.Team.Find(h => h.Alive && !h.Casting && !h.Guarding); if (!who) { log.WriteLine("row: nobody to try it on WRONG"); Hero.Plain = plain; Hero.Auto = auto; yield break; } int i = Hero.Team.IndexOf(who);
         // The signs come from the same list as the rules, so both must name the same.
-        who.Poison(who, 6, .1f); who.Fresh().Stagger(Vector3.zero, 1.5f); Nurse(); yield return null; yield return null; int wrong = 0, seen = 0; var list = new Fighter.State[Fighter.MostStates];
+        who.Ignite(who, 6, .1f); who.Fresh().Stagger(Vector3.zero, 1.5f); Nurse(); yield return null; yield return null; int wrong = 0, seen = 0; var list = new Fighter.State[Fighter.MostStates];
         for (int f = 0; f < 90; f++) { Nurse(); yield return null; foreach (var h in Hero.Team) { if (!h) continue; int n = h.States(list); foreach (int id in Hud.Shows(h)) { seen++; bool has = false; for (int k = 0; k < n; k++) has |= (int)list[k].what == id; if (!has) wrong++; } } if (f == 20) yield return shot("row"); }
         log.WriteLine($"row: {seen} signs seen in 90 pictures, without a reason {wrong} {Say(wrong <= 6 && seen > 0)}");          // a hero can move on after the row was drawn in the same picture, so a few are no fault
-        who.Poison(who, 6, .1f); yield return null; yield return null; bool shows = Hud.Shows(who).Contains((int)Fighter.Mark.Poison); bool hit = Down("signs" + i); yield return Wait(Hint.Hold + .3f); var told = Hud.Tells; yield return shot("row-hold"); Up(); yield return Wait(.3f); log.WriteLine($"row, poison: sign {Say(shows)}, finger stays on the signs: \"{told.name}\" {Say(hit && told.name != "" && told.inside)}, closed again {Say(Hud.Tells.name == "")}");
+        who.Ignite(who, 6, .1f); yield return null; yield return null; bool shows = Hud.Shows(who).Contains((int)Fighter.Mark.Burn); bool hit = Down("signs" + i); yield return Wait(Hint.Hold + .3f); var told = Hud.Tells; yield return shot("row-hold"); Up(); yield return Wait(.3f); log.WriteLine($"row, burn: sign {Say(shows)}, finger stays on the signs: \"{told.name}\" {Say(hit && told.name != "" && told.inside)}, closed again {Say(Hud.Tells.name == "")}");
         // The squares. While heroes are Plain nobody uses an ultimate at all, so it has to be off here, or "not used" would always be right and "used" never. Auto stays off: only a touch can call one.
-        Hero.Plain = false; who.Poison(who, 0, 0); bool Free() => who.Alive && !who.Casting && !who.Stunned && !who.Guarding && !who.Safe && who.Can(who.Kit.Ultimate);
+        Hero.Plain = false; who.Ignite(who, 0, 0); bool Free() => who.Alive && !who.Casting && !who.Stunned && !who.Guarding && !who.Safe && who.Can(who.Kit.Ultimate);
         IEnumerator Calm() { for (float s = 0; s < 8 && !Free(); s += Time.deltaTime) { Nurse(); yield return null; } }          // a stun runs out by itself
         IEnumerator Called(int before, float seconds) { for (float s = 0; s < seconds && Hero.Calls == before; s += Time.deltaTime) { Nurse(); yield return null; } }
         // Whoever was asked for an ultimate before, by an earlier check, kept it back while Plain and does it now. That one is not from this finger, so it may pass first.
@@ -37,6 +37,16 @@ public static class RowCheck
         }
         yield return Calm(); Nurse(); who.Fill(); yield return null; bool free = Free(); int had = Hero.Calls; hit = Down("great" + i); yield return null; Up(); yield return Called(had, 4); bool used = Hero.Calls == had + 1 && Hero.Caller == who;
         log.WriteLine($"row, short touch on great{i}: used {Say(hit && used)}{(hit && used ? "" : $" (square hit {hit}, free before {free}, now alive {who.Alive}, stunned {who.Stunned}, guarding {who.Guarding}, casting {who.Casting}, mana {who.Power:0.00}, calls {Hero.Calls - had})")}");
+        // The ultimate sent by hand: drawn out onto the field the ground shows a place, back on the cards it is called off, lifted over the field it goes there.
+        if (Hero.Team.Find(h => h.Alive && h.Aims == Hero.Aiming.Place) is { } thrower)
+        {
+            who = thrower; int n = Hero.Team.IndexOf(who); var cam = Camera.main; Vector2 Over(float x) => (Vector2)cam.WorldToScreenPoint(who.transform.position + Vector3.right * x) - Vector2.up * Screen.height * .07f;
+            yield return Calm(); Nurse(); who.Fill(); yield return null; had = Hero.Calls; hit = Down("great" + n); yield return null; finger.position = Over(2); yield return Wait(.3f); var shown = Aim.Now; yield return shot("row-aim"); finger.position = Hud.Where("skill" + n); yield return null; yield return null; bool goes = !Aim.Now.there; Up(); yield return Called(had, 1);
+            log.WriteLine($"row, ultimate aimed by {who.name}: place shown {Say(hit && shown.there)}, back on the cards it goes {Say(goes)} and nothing is used {Say(Hero.Calls == had)}");
+            yield return Calm(); Nurse(); who.Fill(); yield return null; had = Hero.Calls; hit = Down("great" + n); yield return null; finger.position = Over(who.transform.position.x > 0 ? -3 : 3); yield return Wait(.4f); Nurse(); yield return null; shown = Aim.Now; int own = Areas.Newest(Areas.Kind.Attack, Areas.Add.Dragons), blow = own; Up(); yield return Called(had, 4); for (float s = 0; s < 3 && (blow == 0 || blow == own); s += Time.deltaTime) { yield return null; blow = Areas.Newest(Areas.Kind.Attack, Areas.Add.Dragons); }
+            float far = blow == 0 || blow == own ? 99 : (Areas.Where(blow).at - shown.at).magnitude; log.WriteLine($"row, ultimate sent by hand: used {Say(hit && Hero.Calls == had + 1 && Hero.Caller == who)}, {far:0.0} m from the place that was shown {Say(shown.there && far < 1.2f)}");
+        }
+        else log.WriteLine("row, ultimate sent by hand: not judged, nobody in the team can choose a place");
         // The strength of the dome: both bars there while it stands, the same share, gone after it; a finger on it explains it.
         // A warrior is made free for it: nobody starts another ultimate, no lightning, one who is down gets up, and the enemies are kept away from her until the ultimate just tried and every stun are over.
         Hero lin = null; Foe by = null; Hero.Plain = true; int sky = Weather.Kind; Weather.Set(0);

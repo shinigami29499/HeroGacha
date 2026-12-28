@@ -13,7 +13,7 @@ public partial class Hud : MonoBehaviour
 
     // The order of Tools/ui.py.
     static readonly string[] Names = "warrior knight assassin mage ranger healer supporter melee range support pause play again heroes back auto snapped skull cracked fist dome step dragon hammer taunt wall fangs vanish hunt ball burn rain arrow leap eye storm light heart aura rebirth spark song inner bless health power guard pace reach lock".Split(' ');
-    static readonly Color White = new(.97f, .98f, 1), Dim = new(.72f, .76f, .82f), Night = new(.03f, .035f, .055f), Clear = new(1, 1, 1, 0), Fire = new(1, .50f, .13f), Gold = new(1, .78f, .36f), Sky = new(.50f, .87f, 1), Ember = new(1, .60f, .06f), Venom = Texts.Venom,
+    static readonly Color White = new(.97f, .98f, 1), Dim = new(.72f, .76f, .82f), Night = new(.03f, .035f, .055f), Clear = new(1, 1, 1, 0), Fire = new(1, .50f, .13f), Gold = new(1, .78f, .36f), Sky = new(.50f, .87f, 1), Ember = new(1, .60f, .06f),
         Paper = new(.935f, .94f, .95f), Ink = new(.11f, .12f, .15f), Lead = new(.42f, .45f, .50f), Hair = new(.62f, .65f, .70f);
     static Color A(Color c, float a) => new(c.r, c.g, c.b, a);
 
@@ -61,14 +61,14 @@ public partial class Hud : MonoBehaviour
     public static void Choose(Hero h) { if (h && h.Alive) Hero.One = h; }
 
     /// <summary>The back key: into the menu, out of a page.</summary>
-    public static void Back() { if (!one) return; if (Page == "end") { one.ToHome(); return; } if (Page == "play") { Quit(); return; } if (Page == "scene") { one.SceneBack(); return; } if (one.sheet && Page == "pause") { one.Got(); return; } if (Page == "pause" && one.Skies(false)) return; if (Page == "help") { one.HelpUp(); return; } if (Page == "recruit" && one.pulled != null) { one.pulled = null; Open("recruit"); return; } if (Page == "home" && one.picking) { one.picking = false; Open("home"); return; } if (Page is "title" or "home") { Background(); return; } Open(Page switch { "team" => one.cameFrom, "hero" => "heroes", "chapter" => "chapters", "pause" => "", "play" => "", "raise" or "skill" => "hero", "card" => one.cardFrom, "members" => "team", "result" => "chapters", "chapters" or "recruit" or "items" or "shop" or "missions" or "mail" or "heroes" => one.Back_(Page), _ => one.hub }); }
+    public static void Back() { if (!one) return; if (Page == "end") { one.ToHome(); return; } if (Page == "play") { Quit(); return; } if (Page == "scene") { one.SceneBack(); return; } if (one.sheet && Page == "pause") { one.Got(); return; } if (Page == "pause" && one.Skies(false)) return; if (Page == "help") { one.HelpUp(); return; } if (Page == "recruit" && one.pulled != null) { one.pulled = null; Open("recruit"); return; } if (Page is "title" or "home") { Background(); return; } Open(Page switch { "team" => one.cameFrom, "hero" => "heroes", "chapter" => "chapters", "pause" => "", "play" => "", "raise" or "skill" => "hero", "card" => one.cardFrom, "members" => "team", "result" => "chapters", "chapters" or "recruit" or "items" or "shop" or "missions" or "mail" or "heroes" => one.Back_(Page), _ => one.hub }); }
 
     string cameFrom = "heroes";                       // where the page with the places was opened from: its way back
 
     /// <summary>Shows a page: "pause", "heroes" (all of them), "hero" (one of them), "team", "end" or none.</summary>
     public static void Open(string what)
     {
-        if (!one) return; var h = one; string was = Page; if (what == "home" && Newcomer) { h.hub = "home"; h.came.Clear(); h.chosen = 0; what = "chapter"; } if (what == "team" && was != "team" && was != "members") h.cameFrom = was == "heroes" ? "heroes" : h.hub; if (what == "help" && was != "help") h.helpFrom = was == "hero" ? "hero" : h.hub; if (what == "home") { h.hub = "home"; h.came.Clear(); } if (what is "pause" or "") { h.hub = "pause"; h.came.Clear(); } if (what != "recruit") h.pulled = null; if (what != "home") h.picking = false; if (what is "end" or "result" && was != what || what == "pause" && was is "" or "pause") h.Blur();
+        if (!one) return; var h = one; string was = Page; if (what == "home" && Newcomer) { h.hub = "home"; h.came.Clear(); h.chosen = 0; what = "chapter"; } if (what == "team" && was != "team" && was != "members") h.cameFrom = was == "heroes" ? "heroes" : h.hub; if (what == "help" && was != "help") h.helpFrom = was == "hero" ? "hero" : h.hub; if (what == "home") { h.hub = "home"; h.came.Clear(); } if (what is "pause" or "") { h.hub = "pause"; h.came.Clear(); } if (what != "recruit") h.pulled = null; if (what is "end" or "result" && was != what || what == "pause" && was is "" or "pause") h.Blur();
         if (what == "pause") { if (!h.menu) h.Menu(); h.menuSub.text = StoryRun.On ? Said("story.pause", StoryRun.Chapter + 1, Mathf.Max(1, Arena.Round), StoryRun.Rounds(StoryRun.Chapter)) : $"Round {Mathf.Max(1, Arena.Round)}"; h.Skies(false); h.showSky(); h.Fresh_(); } if (what == "title") h.Title(); if (what == "home") h.Home(); if (what == "chapters") h.ChapterList(); if (what == "chapter") h.ChapterPage(); if (what == "news") h.News(); if (what == "settings") h.Settings(); if (what == "legend") h.Legend(); if (what == "heroes") h.Gallery(); if (what == "hero") h.Book(); if (what == "team") h.Positions(); if (what == "help") h.Help(); if (what == "play") h.Yard(); if (what == "end" && !h.end) h.End(); if (what == "recruit") h.RecruitPage(); if (what == "items") h.ItemsPage(); if (what == "shop") h.ShopPage(); if (what == "missions") h.MissionsPage(); if (what == "mail") h.MailPage(); if (what == "raise") h.RaisePage(); if (what == "skill") h.SkillPage(); if (what == "card") h.CardPage(); if (what == "members") h.MembersPage(); if (what == "scene") h.ScenePage(); if (what == "result") h.ResultPage();
         h.Show(what);
         if (what == "heroes") h.places["back"] = h.galleryBack; if (what == "hero") h.places["back"] = h.bookBack; if (what == "help") h.places["back"] = h.helpBack; if (what == "settings") h.places["back"] = h.settingsBack.rectTransform; if (what == "legend") h.places["back"] = h.places["legendback"];
@@ -194,11 +194,11 @@ public partial class Hud : MonoBehaviour
     static void Fade(CanvasGroup g, bool on, float dt) { float to = on ? 1 : 0; if (g.alpha != to) g.alpha = Mathf.MoveTowards(g.alpha, to, dt * 5); }
 
     /// <summary>Only for checks: shares of the bar over the head, or of the block below, as they are drawn. -1: not drawn.</summary>
-    public static (float burn, float poison, float life, float stun) Drawn(Fighter f, bool below = false)
+    public static (float burn, float life, float stun) Drawn(Fighter f, bool below = false)
     {
-        if (below) { foreach (var b in one.blocks) if (b.who == f) return (b.toll.fire.Wide, b.toll.venom.Wide, b.life.Fill, -1); }
-        else foreach (var b in one.bars) if (b.who == f) return (b.toll.fire.Wide, b.toll.venom.Wide, b.life.Fill, b.held.gameObject.activeSelf ? b.stun.Fill : -1);
-        return (0, 0, -1, -1);
+        if (below) { foreach (var b in one.blocks) if (b.who == f) return (b.toll.fire.Wide, b.life.Fill, -1); }
+        else foreach (var b in one.bars) if (b.who == f) return (b.toll.fire.Wide, b.life.Fill, b.held.gameObject.activeSelf ? b.stun.Fill : -1);
+        return (0, -1, -1);
     }
 
     /// <summary>Only for checks: the number on this sign in the block of this hero, 0: it is not there.</summary>

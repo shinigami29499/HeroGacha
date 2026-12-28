@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>Attack and defense in stacks (owner, 29 December 2026: "each stack 1%"; Teams/confirmed/stacks.md, Design/STACKS.md). The one place for everything that makes a fighter deal or take more or less damage for a while. One stack of attack: 1 % more damage dealt; one of defense: 1 % less damage taken; below zero the other way round.
-/// Portions of different skills add up. The same skill of the same giver renews its own portion and never piles up. Each portion ends as a whole. Up and down cancel out, and the limits hold for what is left. It counts for hits only: burn, bleed, poison, barriers, speed and critical chance are not touched, nor how hard a blow shakes somebody. The defense of the class is counted first.</summary>
+/// Portions of different skills add up. The same skill of the same giver renews its own portion and never piles up. Each portion ends as a whole. Up and down cancel out, and the limits hold for what is left. It counts for hits only: burn, bleed, barriers, speed and critical chance are not touched, nor how hard a blow shakes somebody. The defense of the class is counted first.</summary>
 public partial class Fighter
 {
     public enum Trait { Attack, Defense }

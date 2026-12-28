@@ -1,7 +1,7 @@
 // Lays the fire of the game (the real Blaze.cs, Threads.cs, Pyre.cs, Flames.cs) picture by picture and writes the strips to a file that page.py turns into a page with the real shaders. See README.md.
 using System;using System.Collections.Generic;using System.IO;using System.Linq;using System.Reflection;using UnityEngine;
 public class Fighter:MonoBehaviour{public struct Strike{public bool basic,heavy;public string pose;public int weight;public float windup;}public bool Right=true,Busy_=true,Stunned=false;public Vector3 Drawn=>default;public void Fists(Vector4 a,Vector4 b){}}
-public enum Job{Warrior,Healer}
+public enum Job{Warrior,Knight,Assassin,Mage,Ranger,Healer,Supporter}
 public class Cloth:MonoBehaviour{}
 public class Hero:Fighter{public Job job;public float Flare=1;}
 public static class FollowCam{public static float Closeup=>0;public static Quaternion View=Quaternion.Euler(44,0,0);public static Vector3 Near=>View*Vector3.back;}
@@ -9,7 +9,7 @@ public static class Areas{public static bool Ready=true;}
 public static class Storm{public static bool On=Environment.GetEnvironmentVariable("STORM")!=null;}          // STORM=1: with the smoke of the new shell
 public static class Crater{public static Vector3 Shift(Vector3 a)=>Vector3.zero;}
 public static class Forge{public static Mesh Head()=>new Mesh();}
-public static class Fx{public static void Track(Vector3 a,float b,Color c,Vector3 back=default)=>Footfire.Drop(a,back,b);public static void Tongue(Mesh m,float h,float o,Color c){}public static bool Paused;public static void Indraw(Vector3 a,float b,float c){}}
+public static class Fx{public const float BallWide=1.20f,BallHigh=.45f,BallMark=1.10f;public static void Track(Vector3 a,float b,Color c,Vector3 back=default)=>Footfire.Drop(a,back,b);public static void Tongue(Mesh m,float h,float o,Color c){}public static bool Paused;public static void Indraw(Vector3 a,float b,float c){}}
 public static class Resources{public static T Load<T>(string s) where T:class=>null;}
 public class Texture2D:UnityEngine.Object{}
 public static class More{public static void SetTexture(this Material m,string s,Texture2D t){}}
@@ -57,14 +57,14 @@ public static class Look
     static void Marks_(string file)
     {
         const int fps=30,frames=16;using var w=new BinaryWriter(File.Create(file));w.Write(frames);w.Write(fps);var view=FollowCam.View;Vector3 right=view*Vector3.right,up=view*Vector3.up,near=FollowCam.Near;
-        var set=new (float old,float now,float life,float form,float look,float size)[]{(.36f*.70f,.42f*.84f,.30f,0,0,0),(.39f*.70f,.44f*.84f,.34f,1,0,1),(.48f,.48f,.46f,3,0,2),(.50f,.50f,.52f,4,5,3),(.36f,.42f,.30f,0,5,0),(.39f,.44f,.34f,0,2,1)};bool crit=Environment.GetEnvironmentVariable("CRIT")!=null;if(crit)set=new[]{(.48f,.52f,.46f,1f,0f,2f),(.8f,.8f,.36f,0,0,7),(.48f,.52f,.46f,0,2,2),(.8f,.8f,.36f,0,2,7),(.48f,.52f,.46f,3,1,2),(.8f,.8f,.36f,0,1,7),(.42f,.42f,.30f,0,0,0)};          // CRIT=1: critical blows of fire, light and cold, a usual one last
+        var set=new (float old,float now,float life,float form,float look,float size)[]{(.36f*.70f,.42f*.84f,.30f,0,0,0),(.39f*.70f,.44f*.84f,.34f,1,0,1),(.48f,.48f,.46f,3,0,2),(.50f,.50f,.52f,4,4,3),(.36f,.42f,.30f,0,4,0),(.39f,.44f,.34f,0,2,1)};bool crit=Environment.GetEnvironmentVariable("CRIT")!=null;if(crit)set=new[]{(.48f,.52f,.46f,1f,0f,2f),(.8f,.8f,.36f,0,0,6),(.48f,.52f,.46f,0,2,2),(.8f,.8f,.36f,0,2,6),(.48f,.52f,.46f,3,1,2),(.8f,.8f,.36f,0,1,6),(.42f,.42f,.30f,0,0,0)};          // CRIT=1: critical blows of fire, light and cold, a usual one last
         for(int i=0;i<frames;i++)for(int k=0;k<2;k++)
         {
             w.Write(set.Length*8);w.Write(set.Length*12);float t=(i+.5f)/fps;
             for(int half=0;half<2;half++)for(int n=0;n<set.Length;n++)
             {
                 var s=set[n];float age=t/s.life,wide=age>=1?0:k==0?s.old:s.now;var at=new Vector3(crit?-1.95f+1.25f*(n/2):-2+.8f*n-.2f,.75f,0)+near*(half==1?.5f:-.3f)+right*(.10f*wide*age);
-                for(int c=0;c<4;c++){float x=c<2?-.70f:1.45f,y=c is 0 or 3?-1:1;var p=at+(right*x+up*y)*wide;foreach(var f in new[]{p.x,p.y,p.z,x,y,0,s.form,half,Math.Min(age,1),3.7f+n*5.3f,k==0&&s.look==5?1:s.look,s.size,0})w.Write(f);}
+                for(int c=0;c<4;c++){float x=c<2?-.70f:1.45f,y=c is 0 or 3?-1:1;var p=at+(right*x+up*y)*wide;foreach(var f in new[]{p.x,p.y,p.z,x,y,0,s.form,half,Math.Min(age,1),3.7f+n*5.3f,k==0&&s.look==4?1:s.look,s.size,0})w.Write(f);}
             }
             for(int q=0;q<set.Length*2;q++)foreach(int c in new[]{0,1,2,0,2,3})w.Write((ushort)(q*4+c));
         }
@@ -251,7 +251,7 @@ w.Write(0);w.Write(0);
             seg.AddRange(new[]{(Vector3.up*.95f,Vector3.up*.95f,.14f),(Vector3.up*.45f,Vector3.up*.75f,.11f),(Vector3.up*.45f,new Vector3(-.2f,.05f,0),.065f),(Vector3.up*.45f,new Vector3(.2f,.05f,0),.065f)});
             float s=t-breaks,r=wideBall*fit;var mid=Vector3.up*(high*fit);var view=FollowCam.View;Vector3 right=view*Vector3.right,top=view*Vector3.up;
             if(s<0)Domefire.Hold(json,Vector3.zero,mark*fit,Mathf.Min(1,t*3.4f),Mathf.Clamp01(1-Mathf.Abs(t-1)*3),true);else if(s<dt&&!calm)Pyre.Burst(Vector3.up*(.7f*fit),8,.40f*fit);Domefire.Step(dt);if(s<.1f&&!Storm.On){float burn=Mathf.Clamp01(t*3-.5f)*Mathf.Clamp01(1-s*10);for(int n=0;n<15;n++){float odd=Mathf.Repeat(n*.618f+.3f,1),q=Mathf.Lerp(.02f,.98f,(n+(odd-.5f)*.85f*(n%14==0?0:1))/14f)*Mathf.PI,lean=Mathf.Cos(q),tall=(.11f+.30f*odd*odd+.08f+.07f*Mathf.Sin(n*1.7f+Time.time*9))*burn,sway=Mathf.Sin(Time.time*8+n*2.1f)*.05f;for(int k=0;k<6;k++){float u=k/5f,ang=q+(lean*.9f*u+sway*u*u)*tall/r;Blaze.P[k]=mid+(right*Mathf.Cos(ang)+top*Mathf.Sin(ang))*(r*.97f+tall*.42f*(u-.12f));}Thrust.Tongue(6,(.075f+.055f*odd)*(.6f+.4f*burn),n%3==0?.90f:n%3==1?.66f:.48f,n*3,0);}}
-            if(s>=0&&!calm){Thrust.Scatter(mid,r,s/.40f,5);float size=.55f*fit;Thrust.Crown(Vector3.zero,reach-.06f*size,size,s/.56f,7,16,mark*.75f*fit,.2f,ring:false);}
+            if(s>=0&&!calm){if(Storm.On)Domefire.Scraps(mid,r,s/.40f,5);else Thrust.Scatter(mid,r,s/.40f,5);float size=.55f*fit;Thrust.Crown(Vector3.zero,reach-.06f*size,size,s/.56f,7,16,mark*.75f*fit,.2f,ring:false);}
             most=Math.Max(most,Get<List<Vector3>>(typeof(Threads),"v").Count);Sort();Dump(w,typeof(Threads),true);Flare(w,dt);
             json.Append(i>0?",[":"[").Append(string.Join(",",seg.Select(x=>FormattableString.Invariant($"[{x.a.x:0.###},{x.a.y:0.###},{x.a.z:0.###},{x.b.x:0.###},{x.b.y:0.###},{x.b.z:0.###},{x.r:0.###}]")))).Append(']');
         }

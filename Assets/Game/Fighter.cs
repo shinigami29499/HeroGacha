@@ -361,8 +361,8 @@ public partial class Fighter : MonoBehaviour
     bool lightly;          // the last blow that broke something off was not a heavy one
     // Lin after a light hit: her hands stay up (Design/BOXING.md). The face, and the belly.
     static readonly Pose
-        LinReel = new() { hip = new(-.10f, .86f), pelvis = -5, turn = 50, chest = -9, twist = 48, lead = new(.62f, .06f, .14f), rear = new(.32f, .15f, .36f), leadElbow = new(.10f, -1, -.10f), rearElbow = new(-.05f, -1, .35f), leadFoot = new(.33f, 0, -.08f), rearFoot = new(-.36f, 0, .11f), rearHeel = 18, leadKnee = new(1, 0, .20f), rearKnee = new(.45f, 0, 1) },
-        LinFold = new() { hip = new(-.10f, .82f), pelvis = 6, turn = 50, chest = 16, twist = 48, lead = new(.58f, .02f, .14f), rear = new(.34f, .10f, .34f), leadElbow = new(.10f, -1, -.10f), rearElbow = new(-.05f, -1, .35f), leadFoot = new(.33f, 0, -.08f), rearFoot = new(-.36f, 0, .11f), rearHeel = 18, leadKnee = new(1, 0, .20f), rearKnee = new(.45f, 0, 1) };
+        LinReel = new() { hip = new(-.10f, .86f), pelvis = -5, turn = 50, chest = -9, twist = 48, lead = new(.62f, .06f, .14f), rear = new(.25f, -.02f, .36f), leadElbow = new(.10f, -1, -.10f), rearElbow = new(-.05f, -1, .35f), leadFoot = new(.33f, 0, -.08f), rearFoot = new(-.36f, 0, .11f), rearHeel = 18, leadKnee = new(1, 0, .20f), rearKnee = new(.45f, 0, 1) },
+        LinFold = new() { hip = new(-.10f, .82f), pelvis = 6, turn = 50, chest = 16, twist = 48, lead = new(.58f, .02f, .14f), rear = new(.27f, -.07f, .34f), leadElbow = new(.10f, -1, -.10f), rearElbow = new(-.05f, -1, .35f), leadFoot = new(.33f, 0, -.08f), rearFoot = new(-.36f, 0, .11f), rearHeel = 18, leadKnee = new(1, 0, .20f), rearKnee = new(.45f, 0, 1) };
     const float Tucked = 0; float tuck;          // degrees her face is down in the guard; a little of the recording comes on top
     protected Pose Stance => Boxes ? Poses.Boxer : Resting;
     /// <summary>Whose feet show where she stands when she steps or lands: Lin stands a little wider and shorter than the rest.</summary>
@@ -413,7 +413,7 @@ public partial class Fighter : MonoBehaviour
         else if (Alive && stun > 0)
         {
             bool guarded = lightly && Boxes && !Dizzy;          // a light hit: her hands stay up to the end of it
-            var first = guarded ? current == "body" ? LinFold : LinReel : current == "body" ? Poses.Fold : Poses.Reel;
+            var first = guarded ? current == "body" ? LinFold : LinReel : current == "body" ? Poses.Fold : Poses.Reel; if (harshly && hurting < .16f) first = Poses.Harsh(first, Stance, guarded ? 1.9f : 1.2f);
             goal = tossed > 0 ? Poses.Flung : Dizzy && hurting > .22f ? Sway() : hurting < .13f || guarded ? first : Poses.Totter; speed = tossed > 0 ? 18 : hurting < .13f ? 60 : 9;
         }
         else if (Alive && current == "idle") goal = Still is { } still ? still : Boxes ? Poses.Bounce(beat + home, goal_) : Pose.Mix(Resting, Sunken, .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2), goal_);
@@ -453,9 +453,11 @@ public partial class Fighter : MonoBehaviour
     }
 
     /// <summary>The blow at this moment: quickly drawn back, there almost at rest but still winding up, thrown within a few pictures and a little too far, held, let go.</summary>
+    /// <summary>For the checks and films: every blow is shown as a critical one.</summary>
+    public static bool Fateful;
     Pose Throw(Blow b, out float thrown)
     {
-        const float back = .40f, go = .72f; float u = raised / strike.windup; thrown = 0;
+        if (Fated) b = Poses.Hard(b); float back = b.wide != null ? .52f : .40f, go = b.wide != null ? b.hit.aim > 0 ? .70f : .80f : .72f, u = raised / strike.windup; thrown = 0;          // a critical one is drawn back longer and thrown faster; it lands at the same moment
         if (!landed)
         {
             if (Leaps && u < Fall + .18f)
@@ -477,7 +479,7 @@ public partial class Fighter : MonoBehaviour
             return t < .5f ? Pose.Mix(tight, b.way, t * 2) : Pose.Mix(b.way, b.hit, t * 2 - 1);
         }
         float over = 1 + .09f * Mathf.Exp(-held * 11) * Mathf.Cos(held * 30), rest = Mathf.InverseLerp(0, Mathf.Min(move.length - move.impact, .6f), clock - move.impact);
-        var out_ = Pose.Mix(b.way ?? b.coil, b.hit, over);
+        var out_ = Pose.Mix(b.way ?? b.coil, b.hit, over); if (b.wide != null) out_ = Pose.Mix(out_, b.wide, Mathf.SmoothStep(0, 1, held / strike.hold));          // after the stop it goes on in the way of the turn
         float let = held < strike.hold ? 0 : Mathf.SmoothStep(0, 1, rest * 1.15f); thrown = 1 - Mathf.Clamp01(let * 3);
         // A kick is drawn back to the bent knee as soon as it has landed, then the foot goes down; the flying knee comes down on bent legs.
         if (b.back != null)
@@ -521,7 +523,7 @@ public partial class Fighter : MonoBehaviour
     Vector4 light_, drop_; bool shone;
 
     // The parts of a fighter's picture by name, for the "where" list of the performance check.
-    static readonly Unity.Profiling.ProfilerMarker PosePart = new("Fighter pose"), GroundPart = new("Fighter ground and recoil"), JointPart = new("Fighter joints"), LightPart = new("Fighter light and materials"), BurnPart = new("Fighter fire, burns and poison");
+    static readonly Unity.Profiling.ProfilerMarker PosePart = new("Fighter pose"), GroundPart = new("Fighter ground and recoil"), JointPart = new("Fighter joints"), LightPart = new("Fighter light and materials"), BurnPart = new("Fighter fire and burns");
 
     // The values of this body alone (place, dissolving, light) lie in materials of its own. A block of values on each part did the same, but kept the body out of the
     // batcher, which then set a pass for every part and pass of every body.
@@ -575,13 +577,13 @@ public partial class Fighter : MonoBehaviour
         using (JointPart.Auto()) joints.Fit(); hers?.Keep(); poser.Blade?.Keep();
         stretch = Mathf.Lerp(stretch, 0, 1 - Mathf.Exp(-11 * Time.deltaTime));
         // While the picture is frozen on a hit, only the one who was hit trembles.
-        float shake = freeze > 0 && stun > 0 ? ((int)(Time.time * 30) % 2 * 2 - 1) * Mathf.Min(.06f, .02f + freeze * .22f) : 0;
+        float shake = freeze > 0 && stun > 0 ? ((int)(Time.time * 30) % 2 * 2 - 1) * Mathf.Min(.06f, .02f + freeze * .22f) : (shudder -= Time.deltaTime) > 0 ? ((int)(Time.time * 30) % 2 * 2 - 1) * .1f * shudder : 0;
         // The light where they stand: sun or moon if there is a gap in the clouds, else the nearest fire, or a lightning.
         LightPart.Begin();
         Weather.Lit(transform.position, out var way, out var tone, out var drop); float soft = shone ? 1 - Mathf.Exp(-9 * Time.deltaTime) : 1; shone = true; light_ = Vector4.Lerp(light_, way, soft); drop_ = Vector4.Lerp(drop_, drop, soft);
         Wear(new Vector4(Drawn.x, Drawn.z, shake, stretch), tone);
         LightPart.End();
-        using (BurnPart.Auto()) { Burn(); Smart(); Sicken(); Drips(); }
+        using (BurnPart.Auto()) { Burn(); Smart(); Drips(); }
         if (echo) { echo = false; Fx.Echo(this, Tone, strike.weight); }
         if (smear) { smear = false; Fx.Trail(this, Tone, strike.weight); }
         if (!cut || move == null || (Keys(move) ?? (move.end > 0 ? Poses.Find(strike.pose) : null)) is not { } b) return;          // a cut recording takes the fire of the pose that stands in for it
@@ -698,7 +700,7 @@ public partial class Fighter : MonoBehaviour
     /// <summary>The mini stun without a blow, where a dash ends: no stars, no word, no damage. It never cuts a longer one.</summary>
     public void Startle(Vector3 speed)
     {
-        if (!Alive || Firm) return; if (Clearheaded) { if (speed != Vector3.zero) { Cancel(); push = Knocked(speed); } return; } Cancel(); push = Knocked(speed); stun = Mathf.Max(stun, Defence.Mini); freeze = Mathf.Max(freeze, .06f); if (Dizzy) return; current = null; Play("react", .03f, .0001f); hurting = 0; lightly = true; pose = Boxes ? LinReel : Poses.Reel;
+        if (!Alive || Firm) return; if (Clearheaded) { if (speed != Vector3.zero) { Cancel(); push = Knocked(speed); } return; } Cancel(); push = Knocked(speed); stun = Mathf.Max(stun, Defence.Mini); freeze = Mathf.Max(freeze, .06f); if (Dizzy) return; current = null; Play("react", .03f, .0001f); hurting = 0; lightly = true; harshly = false; pose = Boxes ? LinReel : Poses.Reel;
     }
 
     public void Hurt(Fighter by, Strike s, Vector3 point)
@@ -719,17 +721,17 @@ public partial class Fighter : MonoBehaviour
     /// <summary>Whether that is already known when the blow begins; asks only and uses nothing up.</summary>
     protected virtual bool Due(Fighter at, in Strike s) => false;
     /// <summary>Known from the start of the blow: it will be critical for the one it is aimed at. The body shows it with a motion of its own.</summary>
-    protected bool Fated => strike.critical || strike.sure || strike.fate > 0;
+    protected bool Fated => strike.critical || strike.sure || strike.fate > 0 || Fateful && strike.art == Art.None;
     Fighter fateOf;          // whom it is settled for; everybody else this blow meets has a luck of their own
     void Settle_()
     {
         strike.fate = 0; fateOf = target; if (!fateOf || strike.art != Art.None || strike.damage <= 0 || strike.critical || strike.sure) return;
         strike.fate = Due(fateOf, strike) || Random.value < Lucky.often ? 1 : -1;
     }
-    /// <summary>Every blow that lands may be critical; burn and poison never are. It pushes and stuns no harder than usual.</summary>
+    /// <summary>Every blow that lands may be critical; burn and bleed never are. It pushes and stuns no harder than usual.</summary>
     Strike Chance(Strike s, Fighter at)
     {
-        if (s.damage <= 0 || s.kind is Texts.Kind.Burn or Texts.Kind.Poison or Texts.Kind.Bleed) return s; if (at != fateOf) s.fate = 0; s = Whet(s, at); if (s.critical) { Lucked(true); return s; } var (often, times) = Lucky; if (!s.sure && !Certain(at) && (s.fate != 0 ? s.fate < 0 : Random.value >= often)) { Lucked(false); return s; }
+        if (s.damage <= 0 || s.kind is Texts.Kind.Burn or Texts.Kind.Bleed) return s; if (at != fateOf) s.fate = 0; s = Whet(s, at); if (s.critical) { Lucked(true); return s; } var (often, times) = Lucky; if (!s.sure && !Certain(at) && (s.fate != 0 ? s.fate < 0 : Random.value >= often)) { Lucked(false); return s; }
         if (s.force <= 0) s.force = s.damage / Normal; s.damage *= times; s.critical = true; Lucked(true); return s;
     }
 
@@ -740,7 +742,8 @@ public partial class Fighter : MonoBehaviour
         float comes = Comes(by), force = (s.force > 0 ? s.force : s.damage / by.Normal) * comes, loss = Mathf.Min(Health, Bear(s.damage * comes * by.Dealt * Arena.Pressing)); bool striking = Striking; Health -= loss; Texts.Number(this, loss, s.kind, s.critical); if (by != this) { by.Scored(this, loss); by.Weakens(this); if (Alive && s.burn + by.Sparks(this, s, point) is > 0 and var lit) Sear(by, lit); Wounded(by, s, point); if (s.great) Shaken(by); }
         var away = Flat(transform.position - by.transform.position); away = away == Vector3.zero ? by.Aim : away.normalized;
         bool heavy = s.heavy && (!s.mild && !Firm && !Unmoved && !Breathes || !Alive), through = !(Sealed && Alive) && Breaks(heavy, force, s.Last && by is Hero && this is not Foe { Giant: true }); Met?.Invoke(this, !through ? Impact.Flinch : !Alive ? Impact.Fall : heavy ? Impact.Heavy : Impact.Mini, striking, s);
-        if (!through) { Spared(); if (s.Last && by is Hero && Alive && !Sealed && !Unmovable && this is not Foe { Giant: true }) push = away * s.push * Shoved; Flinch(s.low ? away * -.7f : away); if (s.hand) Plant(); Fx.Graze(Hits.Land(this, by, s, Impact.Flinch, point, away, by.Tone), away, by.Tone, s.heavy ? 1.5f : 1); return; }
+        bool hard = (s.critical || Fateful) && s.hand && Alive, giant = this is Foe { Giant: true }; if (hard && (giant || Unmovable)) shudder = .22f;
+        if (!through) { Spared(); if (hard && !giant && !Sealed && !Unmovable && move == null) push = away * Backwards; if (s.Last && by is Hero && Alive && !Sealed && !Unmovable && this is not Foe { Giant: true }) push = away * s.push * Shoved; Flinch((s.low ? away * -.7f : away) * (hard && !giant ? 1.7f : 1), hard && !giant ? 2 : 1.3f); if (s.hand) Plant(); Fx.Graze(Hits.Land(this, by, s, Impact.Flinch, point, away, by.Tone), away, by.Tone, s.heavy ? 1.5f : 1); return; }
         if (Trodden(by, s, point, away)) return;
         Cancel();
         Face(-away);
@@ -757,14 +760,14 @@ public partial class Fighter : MonoBehaviour
         // The hurt pose stands from the first picture on and trembles through the freeze; only then the body flies.
         string hurt = !Alive || heavy && !Has("react") ? "fall" : s.low && Has("body") ? "body" : "react"; current = hurt; started = Time.frameCount;
         body.Play(hurt, 0, (hurt == "fall" ? .05f : hurt == "body" ? .2f : .14f) / set.Find(hurt).length); body.speed = 0;
-        hurting = 0; lightly = !heavy; pose = lightly && Boxes ? hurt == "body" ? LinFold : LinReel : hurt == "body" ? Poses.Fold : Poses.Reel; posed = 1;
-        nodding = new Vector3(s.low ? 420 : -420, -160, 260);          // the head is thrown by the blow
+        hurting = 0; lightly = !heavy; harshly = hard; pose = lightly && Boxes ? hurt == "body" ? LinFold : LinReel : hurt == "body" ? Poses.Fold : Poses.Reel; if (hard) pose = Poses.Harsh(pose, Stance, lightly && Boxes ? 1.9f : 1.2f); posed = 1;
+        nodding = new Vector3(s.low ? 420 : -420, -160, 260) * (hard ? 1.4f : 1);          // the head is thrown by the blow
         Fx.Hit(Hits.Land(this, by, s, !Alive ? Impact.Fall : heavy ? Impact.Heavy : Impact.Mini, point, away, by.Tone), away, !s.heavy ? 0 : Felt(this, by) < 1 ? 1 : 1 + s.weight, by.Tone);
         FollowCam.Kick((s.heavy ? .26f + .06f * s.weight : .12f) * Felt(this, by));
         OnHurt();
     }
 
-    /// <summary>What a blow, burn or poison really takes from the health. Somebody may hold it off.</summary>
+    /// <summary>What a blow, burn or bleed really takes from the health. Somebody may hold it off.</summary>
     protected virtual float Bear(float loss) => loss;
 
     protected virtual void OnHurt() { }
@@ -780,7 +783,7 @@ public partial class Fighter : MonoBehaviour
     /// <summary>Only for checks: every blow that lands, before anything is shown: who is hit, by whom, the blow.</summary>
     public static System.Action<Fighter, Fighter, Strike> Landed;
 
-    /// <summary>Only for checks: burn, poison or bleed takes health: from whom, whose it is, how much, which.</summary>
+    /// <summary>Only for checks: burn or bleed takes health: from whom, whose it is, how much, which.</summary>
     public static System.Action<Fighter, Fighter, float, Texts.Kind> Withered;
 
     /// <summary>Damage of a normal blow of this one at this moment.</summary>
@@ -815,7 +818,9 @@ public partial class Fighter : MonoBehaviour
     /// <summary>For the checks: chest and head are still jerked by a light blow.</summary>
     public bool Jerked => jolt.magnitude + jolting.magnitude / Quick > .3f;
     /// <summary>A light blow: head and chest are jerked, everything else goes on.</summary>
-    void Flinch(Vector3 way) => jolting = Vector3.ClampMagnitude(jolting + way * (Jolt * Quick * 2.72f), Jolt * Quick * 2.72f * 1.3f);
+    void Flinch(Vector3 way, float most = 1.3f) { limit = Mathf.Max(limit, most); jolting = Vector3.ClampMagnitude(jolting + way * (Jolt * Quick * 2.72f), Jolt * Quick * 2.72f * limit); }
+    const float Backwards = 1.5f;                     // metres a second a critical blow by hand drives back whoever only flinches: a fifth of a metre in all
+    float limit = 1.3f, shudder; bool harshly;        // limit: how many light blows' worth the jerk may be; shudder: seconds a giant still trembles after a critical blow; harshly: the last one that threw it was critical
 
     // A light blow by hand also holds the feet (owner, 28 December 2026: "Mele Hit that not ministun will not interrupt nor mini stun but should lock target movment for a brief moment to look more realisstic that they being hit").
     // Stays: seconds the body does not walk or run and takes no step, while everything else it does goes on. Between: seconds after that in which the next light blow does not hold it, or three could nail somebody down.
@@ -835,7 +840,7 @@ public partial class Fighter : MonoBehaviour
     void Recoil()
     {
         float dt = Time.deltaTime; if (stun <= 0) steady -= dt; if ((rested += dt) > Toughness.rest) worn = Mathf.Max(0, worn - Toughness.poise / Defence.Refill * dt);
-        var pull = jolting + jolt * Quick; float fade = Mathf.Exp(-Quick * dt); jolt = Vector3.ClampMagnitude((jolt + pull * dt) * fade, Jolt * 1.3f); jolting = (jolting - pull * (Quick * dt)) * fade;
+        var pull = jolting + jolt * Quick; float fade = Mathf.Exp(-Quick * dt); jolt = Vector3.ClampMagnitude((jolt + pull * dt) * fade, Jolt * limit); if (!Jerked) limit = 1.3f; jolting = (jolting - pull * (Quick * dt)) * fade;
         float much = jolt.magnitude; if (much < .05f || !Alive) return; var axis = Vector3.Cross(Vector3.up, jolt / much);
         var chest = body.GetBoneTransform(HumanBodyBones.Chest); if (chest) chest.rotation = Quaternion.AngleAxis(much * (move != null ? .3f : 1), axis) * chest.rotation;
         if (neck) neck.rotation = Quaternion.AngleAxis(much * .4f, axis) * neck.rotation; if (head) head.rotation = Quaternion.AngleAxis(much * .6f, axis) * head.rotation;
@@ -843,7 +848,7 @@ public partial class Fighter : MonoBehaviour
 
     /// <summary>The defense number (Stats). Pierce: the part of the other one's number that this one's hits do not meet.</summary>
     protected virtual float Armor => 0; protected virtual float Pierce => 0;
-    /// <summary>The part of a hit of this attacker that comes through: the defense, and of the rest what the stacks let through (Stacks.cs). Burn and poison are not hits.</summary>
+    /// <summary>The part of a hit of this attacker that comes through: the defense, and of the rest what the stacks let through (Stacks.cs). Burn and bleed are not hits.</summary>
     float Comes(Fighter by) => Stats.Passes(Armor, by ? by.Pierce : 0) * Taken;
 
     /// <summary>In a fight of many only what touches the leader moves the camera.</summary>
@@ -858,29 +863,7 @@ public partial class Fighter : MonoBehaviour
     /// <summary>On her feet again at once.</summary>
     protected void Recover() { Cancel(); stun = dizzy = freeze = 0; push = Vector3.zero; }
 
-    float poisoned, venom, dripping; Fighter poisoner;            // seconds it is still poisoned, damage a second, seconds to the next drop; who did it (the burn: Burn.cs)
-    public bool Poisoned => poisoned > 0 && Alive;
-    /// <summary>Seconds that the poison still runs, and the damage it will still do in that time.</summary>
-    public float PoisonTime => Poisoned ? poisoned : 0;
-    public float PoisonLeft => PoisonTime * venom;
-
-    /// <summary>Poisons the body: it loses health every second. Runs beside the fire.</summary>
-    public void Poison(Fighter by, float seconds, float damage) { if (!Alive) return; if (!Poisoned && seconds > 0) Texts.Say(this, Texts.Poison, Texts.Venom); Lay(ref poisoned, ref venom, ref poisoner, by, seconds, damage); }
-
-    /// <summary>A new poison never shortens or weakens one that still runs: the longer time and the higher damage a second stay, and the stronger one counts for whoever caused it. No seconds: it is taken away.</summary>
-    static void Lay(ref float left, ref float hurt, ref Fighter cause, Fighter by, float seconds, float damage)
-    {
-        if (seconds <= 0 || left <= 0) { left = Mathf.Max(0, seconds); hurt = damage; cause = by; return; }
-        if (damage >= hurt || !cause) cause = by; left = Mathf.Max(left, seconds); hurt = Mathf.Max(hurt, damage);
-    }
-
-    void Sicken()
-    {
-        if (!Alive) { poisoned = 0; return; }
-        if (Poisoned) { Wither(poisoner, venom * Mathf.Min(poisoned, Time.deltaTime), Texts.Kind.Poison); poisoned -= Time.deltaTime; if ((dripping -= Time.deltaTime) < 0) { dripping = .4f; Hits.Drip(this); } }
-    }
-
-    /// <summary>Health that burn or poison takes. The last of it falls as a blow of the one who caused it; if that one is gone from the field, as a blow of nobody. Nobody blocks, evades or answers it.</summary>
+    /// <summary>Health that burn or bleed takes. The last of it falls as a blow of the one who caused it; if that one is gone from the field, as a blow of nobody. Nobody blocks, evades or answers it.</summary>
     void Wither(Fighter by, float loss, Texts.Kind kind)
     {
         loss = Bear(loss); Withered?.Invoke(this, by, Mathf.Min(loss, Health), kind); if (Health > loss) { Health -= loss; Texts.Number(this, loss, kind); return; }
@@ -1007,6 +990,7 @@ public partial class Fighter : MonoBehaviour
         return best;
     }
 
+    float round_ = 1, rounded = -9;          // which way it goes round a dome, 1 or -1, and when it last did
     /// <summary>Nobody enters the dome of an enemy: what of the way leads in is taken away, and whoever runs goes round it.</summary>
     Vector3 Outside(Vector3 go, float dt, bool runs)
     {
@@ -1015,7 +999,9 @@ public partial class Fighter : MonoBehaviour
             if (f.Rim <= 0 || f.GetType() == GetType()) continue; var off = Flat(transform.position - f.transform.position); float far = off.magnitude; if (far < .01f || Flat(off + go * dt).magnitude >= f.Rim) continue;
             off /= far; float into = Vector3.Dot(go, off), speed = go.magnitude; if (into >= 0) continue; float gap = Mathf.Max(0, far - f.Rim); go -= off * (into + gap / dt);
             if (move != null && -into > speed * .4f) { go = off * Vector3.Dot(go, off); continue; }          // the step of a blow ends there and does not slide along the edge
-            if (!runs) continue; var along = Vector3.Cross(Vector3.up, off); float side = Vector3.Dot(go, along); if (Mathf.Abs(side) < speed * .1f) side = Vector3.Dot(along, new Vector3(-transform.position.x * .1f, 0, (Front_ + Back) / 2 - transform.position.z)); go += along * (Mathf.Sign(side) * speed - Vector3.Dot(go, along));
+            if (!runs) continue; var along = Vector3.Cross(Vector3.up, off); float side = Vector3.Dot(go, along);
+            if (Time.time - rounded > .25f || Outward(along * round_)) { if (Mathf.Abs(side) < speed * .1f) side = Vector3.Dot(along, new Vector3(-transform.position.x * .1f, 0, (Front_ + Back) / 2 - transform.position.z)); round_ = side < 0 ? -1 : 1; if (Outward(along * round_)) round_ = -round_; }          // chosen once: somebody standing in the way would make it turn round in every picture
+            rounded = Time.time; go = Beside(go + along * (round_ * speed - Vector3.Dot(go, along)));
         }
         return go;
     }

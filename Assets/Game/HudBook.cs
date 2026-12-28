@@ -100,7 +100,7 @@ public partial class Hud
     {
         const float H = 128; var r = At(all, 60, 930, 1800, H); Flat(At(r, 0, 6, 1800, H), new Color(.1f, .1f, .18f, .3f)).Round(14).Soft(26); Flat(At(r, 0, 0, 1800, H), Color.white).Round(14); Flat(At(r, 0, 20, 7, H - 40), Fire);
         Word(At(r, 36, 0, 220, H), "Your team", 32, Ink, thick: true, dark: false); int i = 0;
-        foreach (var j in Progress.Fielded()) { if (i >= Slots) break; var k = Kit.Of(j); var f = At(r, 260 + i++ * 112, 14, 100, 100); Draw(At(f, 0, 0, 100, 100), Portrait(k, 0, 1, .8f), Color.white).Round(12); Flat(At(f, 0, 93, 100, 7), Element(k).strip); }
+        foreach (var j in Progress.Fielded()) { if (i >= Slots) break; var k = Kit.Of(j); var f = At(r, 260 + i++ * 112, 14, 100, 100); Draw(At(f, 0, 0, 100, 100), Head(k), Color.white).Round(12); Flat(At(f, 0, 93, 100, 7), Element(k).strip); }
         for (; i < Slots; i++) { var f = At(r, 260 + i * 112, 14, 100, 100); Flat(f, A(Hair, .28f)).Round(12); Flat(At(f, 0, 0, 100, 100), A(Lead, .45f)).Round(12).Line(2); Flat(At(f, 36, 36, 28, 28), A(Lead, .35f)).Cut(14); }
         Orange(r, 1800 - 28 - SmallW, (H - SmallH) / 2, false, "positions", "Team positions", () => Open("team"), "melee");
     }
@@ -158,9 +158,10 @@ public partial class Hud
         if (cut) Fit("role", Word(At(name, 30, 144 + more, NameW - 60, 80), Said("role." + k.hero), 26, Ink, TextAnchor.MiddleCenter, false, false, true), 80);
         void Badge(float at, string sign, string word, Color plate, Color ink) { Flat(At(name, at, 76 + more, 52, 52), plate).Cut(8); Sign(At(name, at + 8, 84 + more, 36, 36), sign, ink); Word(At(name, at + 66, 76 + more, 300, 52), word, 34, Ink, thick: true, dark: false); }
 
-        // What the hero says, and the faces of the others.
+        // What the hero says, and below it her three faces, only to look at. The others stand in the head of the page.
         if (cut) Fit("spoken", Word(At(all, right - 270, 122, 900, 92), Said("spoken." + k.hero), 34, White, TextAnchor.UpperLeft, false, false), 92);
-        Others(all, right - 158, 250, k);
+        for (int i = 0; i < 3; i++) if (FaceCard(k, i) is { } mood) { var r = At(all, right - 178, 240 + i * 176, 156, 156); Flat(At(r, 0, 5, 156, 156), new Color(.1f, .1f, .18f, .3f)).Cut(10).Soft(16); Draw(r, mood, Color.white).Cut(10); Flat(At(r, 0, 0, 156, 156), Color.white).Cut(10).Line(5); }
+        Others(all, left + 520, k);
 
         // The right side: skills or story.
         var story = Stories.GetValueOrDefault(k.hero); storyTabs = story != null; var column = At(all, right, 226, SideW, SideH); Slide(column, 50);
@@ -201,7 +202,7 @@ public partial class Hud
         bool cut = file != null, light = hero == "Celestia", slim = hero == "Lielle"; var (tone, deep) = Blocks_[Own(hero)]; Flat(At(all, x + 170, 60, 860, 860), A(tone, dusk ? .28f : .5f)).Round(430).Line(12); Flat(At(all, x + 110, 0, 980, 980), A(tone, dusk ? .22f : .45f)).Round(490).Line(2); if (dusk) { tone.a = .30f; deep.a = .10f; }
         void Lean(float at, float y, float w, float h) { var b = Flat(At(all, x + at, y, w, h), tone).Foot(deep); b.free = true; b.lean = h * .25f; }
         Lean(230, 130, 640, 260); Lean(900, 130, 60, 260); Lean(330, 420, 500, 285); Lean(130, 740, 300, 220);
-        var (at_, size) = !cut ? (new Vector2(200, 130), new Vector2(590, 826)) : light ? (new Vector2(160, -26), new Vector2(864, 1210)) : slim ? (new Vector2(150, -30), new Vector2(893, 1250)) : (new Vector2(0, -4), new Vector2(1248, 1188)); var figure = At(all, x + at_.x, at_.y, size.x, size.y);
+        var (at_, size) = !cut ? (new Vector2(200, 130), new Vector2(590, 826)) : light ? (new Vector2(160, -26), new Vector2(864, 1210)) : slim ? (new Vector2(150, -30), new Vector2(893, 1250)) : (new Vector2(-20, -4), new Vector2(1024, 1188)); var figure = At(all, x + at_.x, at_.y, size.x, size.y);
         var drawn = Draw(figure, null, new Rect(0, 0, 1, 1), Color.white); if (dusk && light) { drawn.color = A(Color.white, 0); drawn.Far(Color.white).Ramp(0, .07f).free = true; }          // her drawing is cut off at the left: on dark ground the edge would show
         larges.Add(new Large { page = page, on = drawn, file = file, part = new Rect(0, 0, 1, 1), old = () => OldFace(0, size.x / size.y) }); Slide(figure, -70); return drawn;
     }
@@ -209,14 +210,14 @@ public partial class Hud
     /// <summary>Metres a second on the way outside of combat, as the fight does it (Locks.cs).</summary>
     static float Travels(Kit k) => k.role == Role.Support ? Pace.WalkFast : k.job == Job.Warrior ? Pace.RunMedium : k.job == Job.Assassin ? Pace.RunFast : k.pace;
 
-    /// <summary>The faces of the heroes one below the other: a tap opens the page of that hero, a push on the figure the next one.</summary>
-    void Others(RectTransform all, float x, float y, Kit k)
+    /// <summary>The faces of the heroes side by side in the head of the page: a tap opens the page of that hero, a push on the figure the next one.</summary>
+    void Others(RectTransform all, float x, Kit k)
     {
         const int Seen = 5; var list = Everybody(); if (list.Count < 2) return; int here = Mathf.Max(0, list.FindIndex(j => Kit.Of(j).hero == k.hero)), from = Mathf.Clamp(here - 2, 0, Mathf.Max(0, list.Count - Seen));
         for (int i = from; i < Mathf.Min(list.Count, from + Seen); i++)
         {
-            var job = list[i]; bool on = i == here; var r = At(all, x, y + (i - from) * 146, 116, 116); places["to" + job] = r; Flat(At(r, 0, 4, 116, 116), new Color(.1f, .1f, .18f, .3f)).Cut(8).Soft(14); Flat(At(r, 0, 0, 116, 116), Color.white).Cut(8);
-            Draw(At(r, 0, 0, 116, 116), Portrait(Kit.Of(job), 0, 1, .8f), on ? Color.white : new Color(.66f, .66f, .70f)).Cut(8); Flat(At(r, 0, 0, 116, 116), on ? Fire : Color.white).Cut(8).Line(on ? 6 : 3); OnTap(Flat(At(r, -14, -14, 144, 144), Clear), () => { if (job != shown) Turn(job); });
+            var job = list[i]; bool on = i == here; var r = At(all, x + (i - from) * 144, 10, 104, 104); Flat(At(r, 0, 4, 104, 104), new Color(.1f, .1f, .18f, .3f)).Cut(8).Soft(14); Flat(At(r, 0, 0, 104, 104), Color.white).Cut(8);
+            Draw(At(r, 0, 0, 104, 104), Head(Kit.Of(job)), on ? Color.white : new Color(.66f, .66f, .70f)).Cut(8); Flat(At(r, 0, 0, 104, 104), on ? Fire : Color.white).Cut(8).Line(on ? 6 : 3); var tap = Flat(At(r, -20, -10, 144, 144), Clear); places["to" + job] = tap.rectTransform; OnTap(tap, () => { if (job != shown) Turn(job); });
         }
     }
 
