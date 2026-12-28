@@ -1,50 +1,51 @@
 # State of the work
 
-Written by the main session only (the coordinator). Last change: 29 December 2026, 02:45. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
+Written by the main session only (the coordinator). Last change: 29 December 2026, 06:20. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
 
-## Now (29 December, 03:25): read this first, it beats everything older below
+## Now (29 December, 06:20): read this first, it beats everything older below
 
-**Night plan until 06:45** (owner: "from now on until 7h tmr. u decide what best, do not ask. If thing is bad then just ship , I will check on final ouput / please make sure to wrap up everythingg by 6:45 so I can work remote from orca after"): 1.25 out by about 04:30; 1.25.1 joins at 05:15 and is out by 06:10; no new Unity turn after 06:15; by 06:30 every lead has committed and pushed and left a note; after 06:45 the owner works from Orca, so the sessions in the Claude app stay still.
+**The night is over.** 1.25 and 1.25.1 are out. From 06:45 the owner works from Orca; the sessions in the Claude app stay still until the owner writes there. Unity is open, out of Play mode, no lock. A new session needs nothing but Git and this page; each lead's note lies on the lead's own branch (table below), not on `main`.
 
-**The owner's answers, 03:10:** Evamor drawn again after the first picture, older (Eva about as old as the others, Mor the younger sister, clothing kept, weapons better); face cards good, Lielle's third becomes a traitor's smile; Celestia's clip accepted (`card-video/celestia-flow-2026-12-29.mp4`); Nashira settled, dark element; downloads allowed, "can download anything if needed for others as well" (free ones, licence read first and noted in ASSETS.md). Lin's stance: **B, after Ali** (owner: "i would pick ally"), in place of the coordinator's C. **Lasting rule for every body** (owner: "btw clse from the front and fro the back then stand straight don't till left or right. even in normel . don't ever till model left or right too much"): seen from the front or back a body stands straight; the motion lead sets limits and a check.
-
-**State at 05:50:** sound clip for the owner's ears: `D:\AnimeArt\HeroGacha\sound\listening-clip-2026-12-29.mp4` (57 s; list of recordings beside it); nothing ships before their word. **Celestia's own body: still off.** Second film from the joined 1.26 (`D:\AnimeArt\HeroGacha\work\motion\unity-126\edge2\chapter 4.mp4`, about 8 to 9.5 s): better close up, but at fight distance she still seems to sit; feet under the hips, front panel of the robe hanging closed are next. The owner may decide otherwise after the film.
-
-**State at 05:30:** **1.25.1 is out** (05:21, build 26, main `d7541538`, APK and Windows, not tried on a phone). Until 06:15 Unity goes to the sound film (`claude/sound`, list of recordings in `Design/sounds-list.md` there), then the joined 1.26 (`775e5d45`), which does not ship tonight. The model lead builds Eva, Mor and Nashira in Blender when the lock is free.
-
-**State at 04:25:** **1.25 is out** (03:59, main `925a3f58`, APK and Windows, not tried on a phone). Broken ground after heavy blows never showed on phones, likely since 1.23; mended for 1.25.1 (`13d45019`). Evamor's new sheet, Nashira's card and body sheet (owner's pick B) and the nine faces are accepted by the coordinator; the model lead builds Evamor, then Nashira. Unity: VFX and motion until 05:00, then interface. Seen in Unity and accepted for 1.25.1: the new closed Fire Dome (old one: `Storm.On = false`), Lin's finer fire, soft ground markers, flat fire steps, stance B, the new home screen. **Celestia's own body stays off in 1.25.1:** it stood well in the motion lead's film (cost on the PC the same), but from the game's camera she looks as if sitting on a chair: mostly the slanted view, about 6 degrees are her pose, nothing is broken. For 1.26 the motion lead lets her stand straighter; the coordinator decides on `Celeste.OwnBody` after a film from the joined 1.26. For 1.26: flat fire steps instead of small lumps, higher flames when Lin stands still, no pointed scraps when the dome breaks; Celestia's face lighter, her head raised, her second hand on the staff; critical blows.
-
-**State at 03:55:** 1.25 is on main (`b1820245`) and is being built since 03:45; last menu run 2 "WRONG" lines, both small: a slightly uneven fade between hero pages at night, and 0.6 MB of the card row kept in memory after closing. Joined for 1.25.1: `claude/turn-1251` (stance B, effects, the new home screen, card B, faces), Unity turn after the build. Coordinator's picks: Lin's fire **B**, flowing instead of scaly, fist and foot stay fully covered (owner's whole sentence); dome old, unless the closed new one is clearly better; home screen at first light, river to become warm gold. The small star mark in model-made pictures is Google's and stays. For 1.26 in work: stacks, critical blows, slashes, Lielle, Evamor.
-
-**New, 03:32** (owner: "addd some animation for critical hit on mele as well tks / ground marker make outliner softer so it does not looked raw"): soft edges for every mark on the floor (VFX lead, 1.25.1 if ready by 05:15); own motion and effect for critical blows from close by (motion and VFX leads, the version after 1.25.1).
-
-**Sound recordings:** the Sonniss GDC 2024 set, loaded by the owner, lies in `D:\AnimeArt\HeroGacha\sound\sonniss-gdc2024` (nine zips, 609 WAV; licence https://sonniss.com/gdc-bundle-license/: free for any project, not to be passed on as sound files, not for training AI; originals never into Git). Few punches and little fire by name. Interface lead: first set and a listening clip; nothing goes into a version before the owner has heard it.
+**What the owner has to look at** (all in `D:\AnimeArt\HeroGacha\morning-2026-12-29`, numbered): Evamor's sheet, Nashira's sheet, the new bodies beside Lin, the beasts, the faces, the soldiers, the sound clip, old and new dome, Celestia in a fight. **Only the owner can do:** try 1.25.1 on the phone; say whether the sounds are good.
 
 | Version | What is in it | Where it stands |
 | --- | --- | --- |
-| **1.24** | saved progress, missions, mail, daily gift, chapters by winning, playground list, skill pages, new fire, targeting fix, fight fixes | **out**, build 24, 02:38, `main` at `cff2826d`; not tried on a phone, nor the .exe's window and mouse |
-| 1.25 | story scenes, eight chapters, crushing blow, the Unquiet, sound switched off, number colours, no 1 2 3; Lin's fire and dome stay as in 1.24 | `claude/next-125`; Unity turn after the VFX lead |
-| 1.25.1 | Lin's better fire and boxing stance once picked, Lin's card B, Celestia's own body if the film is good | VFX, design and motion leads |
-| 1.25.2 | the clean-up alone, so a fault can be traced to it | `claude/release-cleanup`; line "fallen hero, hips" still unsolved |
-| after that | the new look with the immersive home screen and face cards, moving cards of Celestia and Lielle, titles, gradients | `claude/interface-look` |
-| 1.26 | Lielle to play, recruiting, stacks | `claude/interface-126`, `claude/stacks`, `claude/lielle` |
-| 1.27 | Evamor | order settled, drawing next |
-| 1.28 | the first mage, dark element (owner, 29 December) | `Teams/confirmed/mage.md`; story page and sketches first |
-| later | soldiers and beasts as new enemies (owner, 29 December) | `Teams/confirmed/enemies.md`; pictures first |
+| **1.25** | story scenes, eight chapters, crushing blow, the Unquiet, sound off | **out** 03:59, build 25, `925a3f58` |
+| **1.25.1** | painted home screen, Lin's finer fire with trail and smoke, closed Fire Dome (old one: `Storm.On = false`), stance B after Ali, Lin's card B, faces, soft ground marks, broken ground also on phones | **out** 05:21, build 26, `d7541538`; not tried on a phone |
+| **1.26, next** | Lielle to play, recruiting, stacks, aiming an ultimate by hand, critical blows, new interface, no poison | joined on `claude/stacks`, ran in Unity until 06:05; exact commit and open points: `Teams/fight.md` on `claude/fight-lead-3-bb67d8`. Before it ships: Lielle's hair when she lies defeated, then `LielleMoves.OwnBody` on; a full Unity run of the final commit |
+| 1.27 | Evamor | rules and texts on `claude/evamor`, bodies on `claude/model-lead-390293`; never in Unity |
+| 1.28 | Nashira, dark mage | card, body sheet, first body; rules `Design/MAGE.md` (fight branch), story `Design/story/MAGE.md` (story branch) |
+| later | soldiers (bodies done) and beasts (drawn) | `Teams/confirmed/enemies.md`, `Design/ENEMIES.md` (fight branch), `Design/story/ENEMIES.md` (story branch, draft until the owner has seen it) |
+| alone, once | the clean-up, so that a fault can be traced to it | `claude/release-cleanup`; line "fallen hero, hips" unsolved |
 
-| Lead | Now | Next |
+**Open points that need care**
+
+- **Celestia's own body is off** (`Celeste.OwnBody`). Close up she is good, but at fight distance she still seems to sit: feet stand in front of the hips, the front panel of the robe lies on the knee like a thigh. Motion lead next. The coordinator decides after a film from the joined version; the owner may decide otherwise after film 9.
+- **Sounds:** 28 moments on `claude/sound`, cut from the Sonniss GDC 2024 set in `D:\AnimeArt\HeroGacha\sound\sonniss-gdc2024` (licence https://sonniss.com/gdc-bundle-license/: any project, not to be passed on as sound files, not for training AI; originals never into Git). Nobody has heard them. Nothing ships before the owner's word. No background music yet.
+- **Effects for 1.26:** higher flames when Lin stands still, no pointed scraps when the dome breaks. Lin's fist and foot stay fully covered by the fire (owner).
+- **Home screen:** the river should become warm pale gold; blue-green belongs to the Unquiet.
+- The small star in model-made pictures is Google's mark and stays: never paint it out or cover it on purpose.
+- No phone has measured anything since 1.24.
+
+**The owner's words of this night**
+
+- **Lasting rule for every body:** "btw clse from the front and fro the back then stand straight don't till left or right. even in normel . don't ever till model left or right too much". Limits and check: motion lead.
+- Lin's stance: "i would pick ally" (B). Lin's card: B. Nashira: "Nashira pick b is good".
+- "addd some animation for critical hit on mele as well tks / ground marker make outliner softer so it does not looked raw": the marks are out, the critical blows are in 1.26.
+- Evamor after the first picture: Eva about as old and tall as the others, Mor the younger sister, clothing kept. Lielle's third face a traitor's smile. Celestia's clip accepted.
+- Downloads: "can download anything if needed for others as well" (free, licence read first, noted in ASSETS.md).
+
+| Lead | Note, on its branch | Next |
 | --- | --- | --- |
-| Fight | stacks for 1.26 | Lielle stands longer, rules of Evamor |
-| Motion (new) | Lin's boxing stance, three pictures; joins the repairs of Celestia's staff and sleeves | Celestia's film in Unity, Lielle's moves, Evamor's plan |
-| VFX | old dome back; ends the Unity turn (the Unquiet, chapters 6 and 8) | three looks of Lin's fire as pictures for the owner, the new dome in the same style (old one stays in the game), slashes |
-| Design (cards and drawings) | sketches of the new mage | sketches of the beasts, home background, skill pictures of Lin from card B |
-| Model (new) | Celestia's shoulders (white shows through the gold), then the soldiers | Lielle's corrections, Evamor's two bodies after the owner's yes to their sheet |
-| Interface | numbers and bars for 1.25 | still pictures of the new home screen and hero page, the new look |
-| Story | names and lines of soldiers and beasts | whatever changes |
-| UI writer | texts of Lielle's rules, done | texts of Evamor's skills |
-| Release | 1.24 shipped | 1.25 in three parts, the .exe tried by hand |
-
-**Waits for the owner's eye:** in the morning everything the night has made; the old and new dome side by side. **Only the owner can do:** try a version on the phone; listen to the sound clip when it is there.
+| Release | `Teams/release.md`, `claude/release-lead-3` | 1.26 |
+| Fight | `Teams/fight.md`, `claude/fight-lead-3-bb67d8` | 1.26 through Unity, then Evamor |
+| Motion | `Teams/motion.md`, `claude/motion-lead-0f59e7` | Lielle's hair, Celestia's stance, then the sisters |
+| VFX | `Teams/vfx.md`, `claude/priceless-euclid-1872bc` | effects of 1.26, light on Evamor's weapons |
+| Design | `Teams/design.md`, `claude/design-lead-3-396d51` | gold river, corrections of the new bodies |
+| Model | `Teams/model.md`, `claude/model-lead-390293` | corrections of Eva, Mor and Nashira |
+| Interface | `Teams/interface.md`, `claude/interface-lead-3-dd015b` | 1.26, sounds after the owner's word |
+| Story | `Teams/story.md`, `claude/story-lead-2-d89135` | whatever the owner says to the enemies |
+| UI writer | words of 1.26 and 1.27 done | patch lines |
 
 ## The big push (28 December, 23:15), older than "Now"
 
