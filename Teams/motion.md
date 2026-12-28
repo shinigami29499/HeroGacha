@@ -175,7 +175,7 @@ The owner, 29 December 2026: "addd some animation for critical hit on mele as we
 
 Films, pictures and `checks.txt` in `D:/AnimeArt/HeroGacha/work/motion/unity-126`; `unity.sh` there runs every step.
 
-- **Fight lead's checks** (on `f998c618`; `lin, bottom row, status, celeste, light hit`): all ok but `celeste, attack: 4 bolts, 2 landed` (3 in a later run, right after a broken build); the fight lead looks into it.
+- **Fight lead's checks** (on `f998c618`; `lin, bottom row, status, celeste, light hit`): all ok but `celeste, attack: 4 bolts, 2 landed` (3 in a later run, right after a broken build); no fault in the game (fight lead): a bolt does nothing on somebody who has fallen, blocks or evades, and the check counts all three on `claude/stacks` now.
 - **Lielle** (`lielle2`, `hard-lielle2`, on `8967d785`, her own body switched on with `live.sh lielle`): stance, dash, Parting Smile, victory and both critical attacks, without Lin's fire. With the design lead for the verdict. Every compile switches `LielleMoves.OwnBody` off again, so run `live.sh lielle` after the last build. Open: after her defeat the rapier stands upright in her hand (`lielle/defeated`); the playground has no button for her walk, so it is not filmed.
 - **`celeste` again on `8967d785`:** 4 of 4 bolts landed; new WRONG "lightning on Unbroken Vow: stops at 0 %, she had fallen before it" (`checks3.txt`), told to the fight lead.
 - **Critical blows** (`hard-lin`): blow, flash and number are there.
