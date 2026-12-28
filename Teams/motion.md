@@ -6,7 +6,7 @@ Written by the Motion lead only (rules: "Teams" and "Write it down as you go" in
 - **Held by:** Claude Code session "Motion lead", branch `claude/motion-lead-0f59e7`, since 29 December 2026, 02:05, from the fight lead (`claude/celestia-staff` `67df973d`, which held merges only).
 - **Status:** job 1 is joined with the fight lead's own repair (`929e6e48` on `claude/celestia-staff`), built and checked in the simulator; waiting for the Unity window (queue of the release lead: VFX lead, interface lead with 1.25, then this team).
 - **Running programs, workers:** none.
-- **Next step:** Lin's boxing stance (job 4 below): the owner picks from the sheet; then it is built on `claude/motion-lead-0f59e7`. After that: the Unity turn of job 1 (branch `claude/motion-lead-0f59e7`), then the one of job 2 (branch `claude/motion-lielle`). Both are ready in the simulator.
+- **Next step:** the Unity turn of `claude/motion-lead-0f59e7`: Lin's stance (job 4) and Celestia's own body (job 1). If staff, hands and sleeves look right in the film, `Celeste.OwnBody` goes on for 1.25.1 without asking (coordinator, 29 December 2026). 1.25.1 joins at 05:15. Then the turn of job 2 (branch `claude/motion-lielle`).
 
 ## Who owns what
 
@@ -130,10 +130,10 @@ Plan only. Nothing is built before the coordinator says so. From `Teams/confirme
 
 Owner, 29 December 2026, with a picture: "bad posture. triangle hand better. bad boxing pose." and "please go watch some miketyson, muhamed alii pose".
 
-- **Sheet for the owner:** `D:/AnimeArt/HeroGacha/work/motion/lin-stance-2026-12-29/lin-stances.png`: today beside A (after Tyson), B (after Ali) and C (triangle), at the game's camera both ways and close from the front and the side. The scripts that draw it lie beside it. Nothing in the game has changed yet.
-- **The three stances as numbers:** `Tools/sim/stances/A.txt`, `B.txt`, `C.txt` (the names of `Pose`). To see one: `run.sh draw <lin.bin> <folder> Idle who=lin way=right pose=Tools/sim/stances/C.txt see=whole,face,flank`. The model is `Assets/Design/Hero.fbx`, not `Assets/Hero`.
-- **What was wrong today:** her shoulders are turned so far that the rear hand must reach forward, so that forearm lies across her chest; the back is bent 46 degrees and the hips hang behind the feet.
-- **What the photos show** (looked at only, nothing taken): Tyson holds both gloves together at the chin with the elbows wider than the fists, shoulders square, low; Ali stands tall on the balls of his feet with the front hand long.
-- **The Motion lead's pick is C:** it shows both fists best from the game's camera, and punches and kicks start from it with the least change.
-- **After the pick:** the stance is `Poses.Boxer` (`PosesSkills.cs`), not `Poses.Guard`, which the enemies share. With it go `LinReel` and `LinFold` (light hits), the bounce (`Fighter.cs`, the line of "idle"), the arms while she steps and walks, and the free hand at the chin in every blow. Then the note in `Teams/confirmed/game-art.md`.
+- **Built on `claude/motion-lead-0f59e7`:** stance C, the triangle. Both fists before chin and face, the front one a little ahead and higher, elbows down and in, knees bent, rear heel up. It was brought closer to the owner's own picture of 28 December (`D:/AnimeArt/HeroGacha/work/lin-posture/boxing-guard-2026-12-28.webp`), which shows the same triangle.
+- **What was wrong:** her shoulders were turned so far that the rear hand had to reach forward, so that forearm lay across her chest; the hips hung behind the feet.
+- **In the code:** `Poses.Boxer` and `Poses.BoxerLow` (the bottom of her small bounce) in `PosesSkills.cs`; `LinReel` and `LinFold` (light hits), `Feet` and the line of "idle" in `Fighter.cs`; her place after a dodge in `HeroDodge.cs`. `Poses.Guard` is untouched, the enemies share it.
+- **When she holds it:** standing, stepping in the stance, between blows and after a light hit. Every punch and kick starts from it and comes back to it; in a punch the free hand stays at the chin, in a kick the front hand does and the rear arm swings back (`Design/BOXING.md`, K2).
+- **The run keeps its swinging arms:** the owner decided that on 28 December ("Walk and run motion of lin shouldnt have her hand raise guard"). Steps in the stance are not that walk and keep the guard.
+- **Sheet:** `D:/AnimeArt/HeroGacha/work/motion/lin-stance-2026-12-29/lin-stances.png`: before, A (after Tyson), B (after Ali), C. The numbers are in `Tools/sim/stances`; another one only needs its numbers put into `Boxer`. How to draw: `Tools/sim/README.md`.
 - **Only seen in the simulator:** no Unity picture yet; hair and belt hang still there and the fists are closed by the simulator, not by the recording.

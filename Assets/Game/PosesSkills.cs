@@ -18,9 +18,11 @@ public static partial class Poses
     /// <summary>The blow lands on the raised arms and jolts her back: hips and chest give, the arms are pressed towards her, the front toes lift.</summary>
     static Pose Shaken(Pose p) { var q = Pose.Mix(p, p, 0); q.hip += new Vector2(-.11f, -.03f); q.pelvis -= 9; q.chest -= 14; q.turn += 6; q.twist += 6; q.lead.x -= .10f; q.rear.x -= .08f; q.leadHeel = -12; q.rearHeel -= 12; return q; }
 
-    // Lin's boxing posture (owner, 28 December 2026: "good posture for boxing ... also apply to her running motion"): knees bent, back rounded, head low behind both fists.
-    // The fists stand well clear of the body and the arms close to a triangle before her (owner, the same day: "hand too close to body which hide it"): lead fist far out, rear fist back and lower, elbows apart.
-    public static readonly Pose Boxer = new() { hip = H(-.09f, .71f), pelvis = 17, turn = 46, chest = 46, twist = 46, lead = P(.57f, .30f, .08f), leadElbow = P(.10f, -1, -.30f), rear = P(.72f, .00f, .10f), rearElbow = P(.12f, -1, .45f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 24, leadHeel = 4, leadKnee = P(1, 0, .22f), rearKnee = P(.35f, 0, 1) };
+    // Lin's boxing stance (owner, 29 December 2026: "bad posture. triangle hand better", with Tyson and Ali to learn from): both fists before chin and face as in the owner's own picture (Design/BOXING.md), the front one a little ahead and higher, elbows down and in, so that the forearms close to a triangle; half turned, knees soft, weight a little forward, rear heel up.
+    // The shoulders are turned less than before: turned further, the rear hand has to reach round and that forearm lies flat across her chest. BoxerLow is the bottom of her small bounce, on soft knees; the fists give a little later than the knees.
+    public static readonly Pose
+        Boxer = new() { hip = H(.01f, .71f), pelvis = 14, turn = 42, chest = 35, twist = 34, lead = P(.48f, .37f, .12f), leadElbow = P(.10f, -1, -.30f), rear = P(.57f, .085f, .11f), rearElbow = P(.10f, -1, .45f), leadFoot = P(.34f, 0, -.17f), rearFoot = P(-.33f, 0, .15f), rearHeel = 30, leadHeel = 3, leadKnee = P(1, 0, .10f), rearKnee = P(.60f, 0, .90f) },
+        BoxerLow = new() { hip = H(.025f, .665f), pelvis = 16, turn = 43, chest = 39, twist = 36, lead = P(.47f, .34f, .12f), leadElbow = P(.10f, -1, -.30f), rear = P(.56f, .06f, .11f), rearElbow = P(.10f, -1, .45f), leadFoot = P(.34f, 0, -.17f), rearFoot = P(-.33f, 0, .15f), rearHeel = 35, leadHeel = 5, leadKnee = P(1, 0, .10f), rearKnee = P(.60f, 0, .90f) };
 
     // The block stance (owner, 28 December 2026: "Mele char that csn block should have block stance"). The fight team lays arms, chest and head over whatever the legs do.
     // Only the knight: shield arm in front at chin height, weapon hand back. Warriors block from their ordinary guard (owner, the same day: "remove curreny block posture as it hand raise too high look weird").

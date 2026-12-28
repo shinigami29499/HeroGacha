@@ -27,8 +27,8 @@ public partial class Hud
         }
         float y = first + step; Part(y, "In the fight"); y += under; const float Third = (1840 - 2 * Gap) / 3;
         Switch(0, y, "Damage numbers", "numbers", () => Texts.Numbers, on => Texts.Numbers = on); Switch(1, y, "Status words", "words", () => Texts.Words, on => Texts.Words = on); Switch(2, y, "Screen shake", "shake", () => FollowCam.Shaking, on => FollowCam.Shaking = on);
-        y += step - under;
-        Part(y, Said("set.sound.head")); y += under; Switch(0, y, Said("set.sound"), "sound", () => Sound.On, on => Sound.On = on); Loud(y); Switch(2, y, Said("set.vibration"), "vibration", () => Sound.Vibration, on => { Sound.Vibration = on; if (on) Sound.Shiver(40, 160); }); y += step - under;
+        if (Sound.Ready) { y += step - under; Part(y, Said("set.sound.head")); y += under; Switch(0, y, Said("set.sound"), "sound", () => Sound.On, on => Sound.On = on); Loud(y); } else y += high + Gap;          // without sound the vibration is one more line of the fight
+        Switch(Sound.Ready ? 2 : 0, y, Said("set.vibration"), "vibration", () => Sound.Vibration, on => { Sound.Vibration = on; if (on) Sound.Shiver(40, 160); }); y += step - under;
         Part(y, "Screen"); y += under; Switch(0, y, "Keep screen on", "keepon", () => Saved.KeepOn, on => Saved.KeepOn = on); Smooth();
         settingsShow();
 
