@@ -30,6 +30,7 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
   - Fan of Lin's burning counter: round corners, round tongues.
   - Breaking dome: the puffs that sat round her like flowers and the thin slivers on the ground are gone; low round flames run out along the ground as far as the rule reaches (`Domefire.Blast`), and no scrap flies over her face.
   - Lielle is water: hit marks (`Hits.Look.Water`) and cold flames (`Cool.Water` in `Blaze.cs`, drawn in `Fire.shader`) in the grey blue of her rapier. Before, her strongest blow burst in the enemies' teal.
+  - Lielle, fight lead's film `hard-lielle2`: the swirl of a heavy wind-up covered half of her. Her slash is now the only large shape (`SlashDraw.Owns`): no swirl, no coloured copies of the body behind heavy blows, no flying tongues; hit marks, a few flakes and, for a giant blow, the low ring on the ground remain. She stays switched off until the design lead has seen her.
   - Straight light blows of lightning, enemies and Lielle could open to an even V, an arrowhead. The pair of tongues behind now turns to one side and the middle one is always long (`HitShape.hlsl`). Look at it with `WATER=2 bash Tools/look/run.sh hits`; the cold flames with `run.sh cold`.
   - Next in Unity: film `stacks 12,Stand`, `Dome breaks`, Lielle's Attack 1, Attack 2 and Parting Smile; checks `areas,hits,dome,ball`; then `measure`.
 - First Unity turn: `film stacks 3,stacks 12,Dome breaks,burning 3,lielle`, the drag with the aiming mark, checks `areas,hits,dome,ball,lin`, then `measure`.

@@ -584,8 +584,8 @@ public partial class Fighter : MonoBehaviour
         Wear(new Vector4(Drawn.x, Drawn.z, shake, stretch), tone);
         LightPart.End();
         using (BurnPart.Auto()) { Burn(); Smart(); Drips(); }
-        if (echo) { echo = false; Fx.Echo(this, Tone, strike.weight); }
-        if (smear) { smear = false; Fx.Trail(this, Tone, strike.weight); }
+        if (echo) { echo = false; if (!SlashDraw.Owns(this)) Fx.Echo(this, Tone, strike.weight); }
+        if (smear) { smear = false; if (!SlashDraw.Owns(this)) Fx.Trail(this, Tone, strike.weight); }
         if (!cut || move == null || (Keys(move) ?? (move.end > 0 ? Poses.Find(strike.pose) : null)) is not { } b) return;          // a cut recording takes the fire of the pose that stands in for it
         cut = false;                                  // the thrown pose stands since this picture
         if (Shines(Limb(move))) return;          // light of her own instead of fire (HolyHand.cs)
@@ -653,7 +653,7 @@ public partial class Fighter : MonoBehaviour
         if (s.flow && target) Fx.Dust(transform.position, Aim * -1.2f, 4);
         current = null;
         Play(s.name, .05f, Mathf.Max(clock, .0001f));
-        if (s.heavy && !Carries(s)) Fx.Charge(Limb(m), m.impact - clock, s.weight, Tone);
+        if (s.heavy && !Carries(s) && !SlashDraw.Owns(this)) Fx.Charge(Limb(m), m.impact - clock, s.weight, Tone);
     }
 
     /// <summary>This blow is a leap: crouch, away over the others, a dive onto the place. Glide says how fast the body travels over the floor then; u: share of the wind-up.</summary>
