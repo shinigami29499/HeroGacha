@@ -5,8 +5,8 @@
 - **Status:** READY sent to the fight lead, waiting for the lead's measurement, since 28 December 2026
 - **Plan:** 1. [x] measuring tool  2. [x] likely places  3. [x] first runs by the lead (`D:/AnimeArt/HeroGacha/work/perf-before`)  4. changes: [x] memory, rows 1, 2, 3, 5, 6  [x] main thread: hair  [x] set-pass  [x] rows 13, 14
 - **Result:** commits below; compiles, comments silent; simulator `lin 8 400` 12.00 and `mixed 8 400` 10.63 last run before the hair and face changes, neither of which the simulator contains; none of the changes seen in Unity yet
-- **Next step:** read the lead's measurement and the line of `perf fight sway`
-- Brief: `D:/AnimeArt/HeroGacha/work/briefs/fight-perf.md`. No change to the motion files until the lead says the motion work is out.
+- **Next step:** all files open since `a020c31` (merged): `Fighter.LateUpdate` and the property blocks, then the memory of the still pause page and the 1 MB once
+- Brief: `D:/AnimeArt/HeroGacha/work/briefs/fight-perf.md`. The motion files are open since the lead's handoff of 28 December (motion work out, `a020c31`).
 
 ## Steps
 - tool written and wired (`Autopilot.cs`, `Assets/Editor/Live.cs`), commit `3d4c79c`
@@ -51,7 +51,7 @@ Not done for the hair: a job (the transform reads and writes stay, more code and
 
 ## Row 14, ground picture
 
-`Assets/Stage/ground.png` is set to compressed in its import settings. It lies uncompressed in the editor because the PC format cannot compress a picture with mips whose sides are not powers of two (2560 x 1792). Android's ASTC can, so the phone should hold about 3 MB, not 41. Not verified: that needs the Android build target (release lead). Nothing changed. To check there: the build report's size for `ground.png`.
+`Assets/Stage/ground.png` is **not** compressed on Android either: the build report of 1.9 (`E:/Project/HeroGacha-Build/Build/contents.txt`) shows 17920 KB, which is 3 bytes a pixel with mips. The same holds for `faces.png`, `page.png`, the portraits and the large skill pictures: all have mips and sides that are not powers of two. The project sets no Android texture format; ETC2 as the default would explain it. The lead proposed ASTC 4x4 for these pictures to the release lead. No change of code here. (An earlier note here guessed about 3 MB on the phone; that was wrong.)
 
 ## How to run
 
