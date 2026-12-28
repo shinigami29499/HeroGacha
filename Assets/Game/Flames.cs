@@ -6,6 +6,7 @@ public class Flames : MonoBehaviour
 {
     class Limb { public Transform bone, joint; public float heat, reach, size = 1, free = 1; public readonly List<(Vector3 at, float age)> way = new(); public Mesh mesh; public float own, pull; }          // pull: 0..1 drawn long by a dive or a dash; size: of the limb against the first build; free: 0 it strikes, then its fire is that of the blow
 
+    static readonly Unity.Profiling.ProfilerMarker Shaping = new("Flame shapes");          // for the "where" list of the performance check
     const float Life = .30f; const int Fine = 3;
     /// <summary>How much of the body's own way the flames go along with: a dash alone does not pull them long, a dive does.</summary>
     public float Drag = .72f;
@@ -41,7 +42,7 @@ public class Flames : MonoBehaviour
             float burn = Mathf.Lerp(dt, Mathf.Max(dt, Blaze.Real) * 1.6f, l.pull);          // a long one burns out quickly, also in slow motion
             for (int k = l.way.Count - 1; k >= 0; k--) { var (p, age) = l.way[k]; age += burn; if (age > life) l.way.RemoveAt(k); else l.way[k] = (p + drag + Vector3.up * burn * (.55f + 1.1f * age / Life), age); }
             if (dt > 0) l.way.Insert(0, (at, 0));
-            if (l.heat > .03f && l.way.Count > 2) Draw(l, tone); else l.pull = 0;
+            if (l.heat > .03f && l.way.Count > 2) using (Shaping.Auto()) Draw(l, tone); else l.pull = 0;
         }
         before = transform.position; var far = transform.position - step; far.y = 0;
         if (far.magnitude > (steps ? .42f : .9f))
