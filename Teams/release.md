@@ -79,6 +79,7 @@ Never commit or throw away what lies uncommitted in the main folder: `Assets/Sce
 | done | Interface | `ee1cc4c` (every player text rewritten, hero stories): `touch status,buttons and menus,text,celeste,lin,playground`, pictures of help, hero and story pages | READY `21a0213`, shipped in 1.19 |
 | done | Fight | `19f695d` (`claude/third-light`, holds interface `19ce7fb`: Celestia's third attack only heals): `touch celeste,playground,skills of a hero,buttons and menus`; later a second turn for Celestia's model (`STATE.md` still says it waits for the owner's yes) | READY `ee4acd1`, shipped in 1.20 |
 | now | Interface | `5a1fe41` or newer (`claude/interface-lead-2`: no chevrons, shorter help book): `touch status,buttons and menus,playground`, pictures of help and playground | no |
+| next | Main | notes only, a few minutes, between the two turns: mail it that `main` is its own after the interface ships, call the fight when it says done | no |
 | next | Fight | Celestia's own body, `claude/celestia-body` (about an hour; owner's yes 28 December: "throe in game for now. Refind after rseach"); when it ships, `ASSETS.md`: `Assets/Game/Resources/celeste.png` is gone, add `Assets/Celeste` | no |
 
 ## Known WRONG lines (of the last pushed build, 1.12)
