@@ -22,7 +22,7 @@ public static partial class Sim{
   StoryRun.MarkRead(1);x=Play_(1,false);Ok($"chapter 2 is won after 5 rounds, the giant gives books and gems ({ended})",ended=="1 True Coins 500 Gems 10 Books 3"&&x.rounds==5&&x.written==5&&x.early==0);
   Ok($"a story fight is no record of the endless one (best {Arena.Best})",Arena.Best==0);
   // Levels in the fight.
-  float Health(Job job){foreach(var h in Hero.Team)if(h.job==job)return h.maxHealth;return 0;} float Grown_(Job job){foreach(var h in Hero.Team)if(h.job==job)return h.Boost;return 0;}
+  float Health(Job job){foreach(var h in Hero.Team)if(h.job==job)return h.maxHealth;return 0;} float Grown_(Job job){foreach(var h in Hero.Team)if(h.job==job)return h.Strong(new Fighter.Strike{damage=1}).damage/h.Kit.might;return 0;}
   Start(1,false);Ready();float one=Health(Job.Warrior),two=Health(Job.Healer),blow=Grown_(Job.Warrior);
   Ok("at level 1 a hero has the health and attack of the class",one==Kit.Of(Job.Warrior).health&&two==Kit.Of(Job.Healer).health&&Hero.Team.Count==5);
   Progress.Team=new Job?[]{Job.Warrior,Job.Warrior,Job.Warrior,Job.Warrior,Job.Healer};while(Progress.Level(Job.Warrior)<5&&Progress.Raise(Job.Warrior));

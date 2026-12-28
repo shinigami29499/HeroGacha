@@ -6,18 +6,18 @@ public partial class Foe
 {
     public const float CrushWind = 2.6f, CrushWide = 3, CrushEvery = 7;          // seconds, metres, seconds from the end of one to the next
     public const float CrushPart = .60f, CrushGiant = .85f;                      // share of full health: of a warrior, of a giant
-    public const float CrushMore = .50f, CrushOpen = 6, CrushMana = .60f;        // interrupted: more damage taken, for so many seconds; mana for the hero who did it
+    public const int CrushStacks = 50; public const float CrushOpen = 6, CrushMana = .60f;        // interrupted: stacks of less defense, for so many seconds; mana for the hero who did it
     const float CrushFirst = 4, EldestWide = 4, EldestEvery = 5, Hale = .55f, Patience = 2;          // seconds into a round; the Eldest's own; so much of its health whoever begins still has; seconds after which one hero inside is enough
-    const float Swallow = .10f, SwallowMight = .15f, SwallowSize = .05f; public const int SwallowMost = 6;          // the Lantern Eater, for every light: health, damage, size
+    const float Swallow = .10f, SwallowSize = .05f; public const int SwallowMost = 6, SwallowStacks = 15;          // the Lantern Eater, for every light: health, size; how many count, stacks of attack for each
     static readonly Strike Crush = new() { name = "hit3", pose = "crush", windup = CrushWind, hold = .40f, recover = .70f, freeze = .12f, stay = true, weight = 3, art = Art.Crush };
 
-    float crushed_, cracked, bigger = 1; int ring_; bool crushing; static float next; static int for_;          // next: when the next one may begin; for_: the round that is counted for; crushed_: seconds since this one began; cracked: seconds it still takes more damage; bigger: times its damage
+    float crushed_; int ring_; bool crushing; static float next; static int for_;          // next: when the next one may begin; for_: the round that is counted for; crushed_: seconds since this one began
     /// <summary>Whoever is preparing a crushing blow now, or null.</summary>
     public static Foe Crusher { get; private set; }
     /// <summary>0..1 of the time until the crushing blow lands, -1 without one. For the bar over its head.</summary>
     public float Crushing => crushing && !landed_ ? Mathf.Clamp01(crushed_ / CrushWind) : -1; bool landed_;
     /// <summary>Interrupted a moment ago: it takes more damage.</summary>
-    public bool Cracked => cracked > 0 && Alive;
+    public bool Cracked => Left(Source.HeavyBroken) > 0;
     /// <summary>For the checks: begun, interrupted, landed, and how many heroes they hit.</summary>
     public static int Crushes, Interrupts, Crushed, CrushedHeroes;
     /// <summary>A crushing blow was stopped, by this hero.</summary>
@@ -26,7 +26,6 @@ public partial class Foe
 
     protected override bool Sealed => crushing || base.Sealed;
     public override bool Firm => crushing && Alive || base.Firm;
-    protected override float Soak => base.Soak * (Cracked ? 1 + CrushMore : 1);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Clean() { Fresh_(); Stopped = null; }
     /// <summary>A new field: nobody is preparing anything.</summary>
@@ -38,7 +37,7 @@ public partial class Foe
     /// <summary>One picture. True: it stands in its crushing blow and does nothing else.</summary>
     bool Crushes_(float dt)
     {
-        cracked -= dt; if (crushing)
+        if (crushing)
         {
             if (move == null && crushed_ > .1f) { Lower(false); return false; }          // over, or taken away by a check
             crushed_ += dt; if (ring_ != 0 && !landed_) { Areas.Move(ring_, transform.position); Areas.Grow(ring_, Mathf.Min(raised / CrushWind, .999f)); } Safe = false; Tick(Vector3.zero); return true;
@@ -71,7 +70,7 @@ public partial class Foe
     /// <summary>An ultimate has hit this one.</summary>
     protected override void Shaken(Fighter by)
     {
-        if (!crushing || landed_ || !Alive) return; Lower(true); Interrupts++; Cancel(); cracked = CrushOpen; Fx.Broken(this, RingWide); Sound.Play(Tones.Kind.Broken); Sound.Shiver(40, 130); Texts.Say(this, Texts.Interrupted, Texts.Event, 3); Fresh(); Stagger(Vector3.zero, Defence.Held);
+        if (!crushing || landed_ || !Alive) return; Lower(true); Interrupts++; Cancel(); Grant(Source.HeavyBroken, by, Trait.Defense, -CrushStacks, CrushOpen); Fx.Broken(this, RingWide); Sound.Play(Tones.Kind.Broken); Sound.Shiver(40, 130); Texts.Say(this, Texts.Interrupted, Texts.Event, 3); Fresh(); Stagger(Vector3.zero, Defence.Held);
         if (by is Hero h) { h.Gain(CrushMana); Stopped?.Invoke(h, this); }
     }
 
@@ -85,7 +84,7 @@ public partial class Foe
     /// <summary>The Lantern Eater grows with so many lights. Only the first SwallowMost count.</summary>
     public void Feed(int lights)
     {
-        lights = Mathf.Min(lights, SwallowMost - eaten); if (lights <= 0) return; eaten += lights; Glow(); bigger = 1 + SwallowMight * eaten; float more = maxHealth / (1 + Swallow * (eaten - lights)) * Swallow * lights; maxHealth += more; Health += more; transform.localScale = Vector3.one * (1.45f * (1 + SwallowSize * eaten));
+        lights = Mathf.Min(lights, SwallowMost - eaten); if (lights <= 0) return; eaten += lights; Glow(); Grant(Source.Lights, this, Trait.Attack, SwallowStacks * eaten, float.PositiveInfinity); float more = maxHealth / (1 + Swallow * (eaten - lights)) * Swallow * lights; maxHealth += more; Health += more; transform.localScale = Vector3.one * (1.45f * (1 + SwallowSize * eaten));
     }
     int eaten; /// <summary>Lights inside the Lantern Eater.</summary>
     public int Lights_ => eaten;
@@ -100,7 +99,7 @@ public partial class Hero
     public bool Crushed_(Foe by, float share)
     {
         if (casting || unhurt > 0 || Piercing) return false; Unrush(); evade = ward = -1; roll = 0; veil = 0; Safe = false; if (Guarding) { guard = -1; Barrier = 0; }
-        float loss = maxHealth * share * (Sheltered ? .5f : 1); if (Trial.Now.gentle) loss = Mathf.Min(loss, Mathf.Max(0, Health - 1));
+        float loss = maxHealth * share * (Sheltered ? 1 - Celeste.SanctuaryStacks / 100f : 1); if (Trial.Now.gentle) loss = Mathf.Min(loss, Mathf.Max(0, Health - 1));
         Take(by, new Fighter.Strike { name = "crush", damage = loss / Mathf.Max(.01f, Open * by.Dealt), force = 9, heavy = true, freeze = .16f, push = 5, weight = 3 }, Drawn + Vector3.up * .8f); return true;
     }
 }
