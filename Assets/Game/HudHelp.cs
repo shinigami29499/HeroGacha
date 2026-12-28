@@ -1,52 +1,65 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>The help book. Three pages: all categories, the entries of one category, one entry; an answer is at most two taps from the first one. The pattern and the order stand in Design/WORDS.md, "Help book".
+/// <summary>The help book, one page: at the left the categories, the open one with its entries; in the middle the chosen entry as a card; at the right every explained word of that card.
+/// Below the card stand its special cases as small cards; a tapped one takes the place of the card. The pattern and the rules stand in Design/WORDS.md, "The help card".
 /// What it says comes from Resources/help.txt:
-/// "# classes Classes" starts a category (id, title), "> Who is on the field" is its line,
-/// "## Warrior | warrior" an entry (name and a sign of Hud.Names, the sign may be missing), "= One sentence." its short answer,
-/// "- One fact." a fact, "! What to do." the tip, "### Lin" a part that holds only for one class or hero; facts after it belong to the part, and "### Lin | Warrior" takes their numbers from that class,
-/// "^ place:pause mark:Burn" what of the game the entry explains (HelpGaps looks for what no entry names),
-/// "% Warrior 1" is the text of that skill as the hero page shows it (4: the passive of the class), so that no skill is written twice.
-/// Sentences, facts and tips may hold the marks of the skill texts ([stun:Stuns], @domestun); every other line is passed over.
-/// A category without an entry is left out.</summary>
+/// "# classes Classes" starts a category (id, title), "& Range, Moves | Has" names the chips and the headed block every entry of it has,
+/// "## Warrior | warrior" an entry (name and a sign of Hud.Names, the sign may be missing), "^ place:pause mark:Burn" what of the game it explains (HelpGaps looks for what no entry names),
+/// "+ Range: melee" a chip, "= One effect." a line of the effect, "- One line." a line of the headed block, "! What to do." the tip,
+/// "### Warrior | Warrior" a special case of the entry with "~ one line" for its small card; it has its own effect and takes every chip, block and tip it does not name from the entry.
+/// Every entry has every chip, an effect, the block and a tip; one with nothing to say reads "Nothing special". HelpGaps reports a missing one.
+/// Lines may hold the marks of the skill texts ([stun:stun], @dash). "Knight| " before a line takes its numbers from that class. A category without an entry is left out.</summary>
 public partial class Hud
 {
-    class HelpChapter { public string id, title, about = ""; public readonly List<HelpCard> cards = new(); }
-    class HelpPart { public string title = ""; public Job job = Job.Warrior; public readonly List<(string text, Job job)> lines = new(); }
-    class HelpCard { public string title, sign, short_ = "", tip = ""; public readonly List<HelpPart> parts = new() { new() }; public readonly List<string> covers = new(); }
+    class HelpChapter { public string id, title, head = ""; public readonly List<string> fields = new(); public readonly List<HelpCard> cards = new(); }
+    class HelpPart
+    {
+        public string title = "", line = "", tip = ""; public Job job = Job.Warrior;
+        public readonly List<(string label, string value)> chips = new(); public readonly List<(string text, Job job)> effect = new(), block = new();
+    }
+    class HelpCard { public string title, sign; public readonly HelpPart main = new(); public readonly List<HelpPart> parts = new(); public readonly List<string> covers = new(); }
 
-    List<HelpChapter> helpBook; int helpAt, helpEntry, helpView;          // view: 0 the categories, 1 the entries of one, 2 one entry
+    List<HelpChapter> helpBook; int helpAt, helpEntry, helpPart; bool helpFolded;          // part: 0 the entry itself
 
     /// <summary>All categories, read once. None: there is no help book, and no way to it is to be shown.</summary>
     List<HelpChapter> HelpBook => helpBook ??= ReadHelp(Resources.Load<TextAsset>("help") is { } file ? file.text : "");
 
-    // ---------------------------------------------------------------- the pages
+    // ---------------------------------------------------------------- the page
 
-    static readonly Rect HelpRoom = new(476, 128, 1394, 952);          // beside the list at the left; what can be dragged reaches to the lower edge
+    const float HelpTop = 136, HelpHigh = 922, TreeRow = 120, TreeWide = 400, CardLeft = 470, CardWide = 960, SmallHigh = 144, TermLeft = 1462, TermWide = 418;
     bool HelpWay => HelpBook.Count > 0;
 
-    RectTransform help, helpBack, helpBody; CanvasGroup helpFade; ScrollRect rail; GameObject railUp, railDown; string railOf; (Vector2, float) helpBuilt; string helpFrom = "pause";
+    RectTransform help, helpBack, helpBody; CanvasGroup helpFade; ScrollRect rail; GameObject railUp, railDown; (Vector2, float) helpBuilt; string helpFrom = "pause";
+    readonly List<string> helpSpill = new(); readonly List<string> helpWords = new();          // of the shown card: what had no room, the explained words
     /// <summary>One colour for each category, so that a player knows where he is.</summary>
     static readonly Color[] HelpColors = { new(1, .50f, .13f), new(.18f, .50f, .77f), new(.75f, .33f, .10f), new(.20f, .55f, .35f), new(.16f, .55f, .60f), new(.48f, .24f, .75f), new(.71f, .20f, .17f), new(.62f, .45f, .08f), new(.33f, .38f, .52f), new(.12f, .50f, .46f), new(.60f, .24f, .48f), new(.36f, .45f, .12f), new(.24f, .29f, .66f) };
     Color HelpColor(int chapter) => HelpColors[chapter % HelpColors.Length];
 
     /// <summary>Only for checks: how many categories, which one is open, its title and how many entries it has.</summary>
     public static (int chapters, int at, string title, int cards) Helped => one.HelpBook.Count == 0 ? default : (one.HelpBook.Count, one.helpAt, one.HelpBook[one.helpAt].title, one.HelpBook[one.helpAt].cards.Count);
-    /// <summary>Only for checks: which of the three pages is shown, and the name of the open entry.</summary>
-    public static (int view, string entry) HelpShown => (one.helpView, one.helpView == 2 ? one.HelpBook[one.helpAt].cards[one.helpEntry].title : "");
-    /// <summary>Only for checks: every text of the page that is wider or higher than its room.</summary>
+    /// <summary>Only for checks: the name of the shown entry, which of its special cases is shown (0: none), how many it has.</summary>
+    public static (string entry, int part, int parts) HelpShown => one.HelpBook.Count == 0 ? default : (one.HelpOpen.title, one.helpPart, one.HelpOpen.parts.Count);
+    HelpCard HelpOpen => HelpBook[helpAt].cards[helpEntry];
+    /// <summary>Only for checks: every text of the page that is wider or higher than its room, and what had no room on the card.</summary>
     public static List<string> HelpCut()
     {
         var cut = new List<string>(); if (!one.help) return cut;
         foreach (var t in one.help.GetComponentsInChildren<Text>()) { var room = t.rectTransform.rect; if (t.horizontalOverflow == HorizontalWrapMode.Overflow ? t.preferredWidth > room.width + 1 : t.preferredHeight > room.height + 1) cut.Add(t.text); }
-        return cut;
+        cut.AddRange(one.helpSpill); return cut;
+    }
+    /// <summary>Only for checks: pushes the list at the left until this row is in the middle of it.</summary>
+    public static void HelpBring(string place)
+    {
+        if (!one.rail || !one.places.TryGetValue(place, out var row) || !row) return; one.rail.velocity = Vector2.zero;
+        float y = -row.anchoredPosition.y, most = one.rail.content.sizeDelta.y - HelpHigh + 22; one.rail.content.anchoredPosition = new Vector2(0, Mathf.Clamp(y - 390, 0, Mathf.Max(0, most)));
     }
 
-    /// <summary>What of the game no entry explains: a sign, a reaction, a word, a number, a floor marker, a class, a weather, a tab of the playground, a skill, or a button out of those given (the places of the pages).
-    /// So a new thing without help is found. Heroes that are not in the game yet, and what only they give, are left out; so are the ways back and the book itself.</summary>
+    /// <summary>What of the game no entry explains: a sign, a reaction, a word, a number, a floor marker, a class, a weather, a tab of the playground, or a button out of those given (the places of the pages);
+    /// and every field an entry or a special case is missing. So a new thing without help is found. Heroes that are not in the game yet, and what only they give, are left out; so are the ways back and the book itself.</summary>
     public static List<string> HelpGaps()
     {
         var known = new HashSet<string>(); foreach (var c in one.HelpBook) foreach (var card in c.cards) known.UnionWith(card.covers);
@@ -59,15 +72,31 @@ public partial class Hud
         foreach (var x in Enum.GetValues(typeof(Job))) if ((Job)x is not (Job.Mage or Job.Supporter)) need.Add("job:" + x);
         foreach (var x in Weather.Names) need.Add("weather:" + x);
         foreach (var x in Enum.GetValues(typeof(Playground.Group))) need.Add("play:" + x);
-        foreach (var job in Everybody()) { var k = Kit.Of(job); for (int n = 0; n < k.skills.Length; n++) need.Add($"skill:{job}:{n}"); if (k.Own != null) need.Add($"skill:{job}:4"); }
         foreach (string place in one.places.Keys)
         {
             string name = place.Split(':')[0].TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
             foreach (var job in Enum.GetNames(typeof(Job))) if (name.EndsWith(job)) name = name.Substring(0, name.Length - job.Length);
             if (name.EndsWith("Update")) name = "Update";
-            if (!name.StartsWith("help") && name is not ("chapter" or "entry" or "back") && !need.Contains("place:" + name)) need.Add("place:" + name);
+            if (!name.StartsWith("help") && name is not ("chapter" or "entry" or "part" or "term" or "back") && !need.Contains("place:" + name)) need.Add("place:" + name);
         }
-        need.RemoveAll(known.Contains); return need;
+        need.RemoveAll(known.Contains); need.AddRange(HelpFields(one.HelpBook)); return need;
+    }
+
+    /// <summary>Every field that is missing, or a chip its category does not have.</summary>
+    static IEnumerable<string> HelpFields(List<HelpChapter> book)
+    {
+        foreach (var c in book)
+        {
+            if (c.fields.Count == 0 || c.head == "") yield return $"field:{c.title}:the line with &";
+            foreach (var card in c.cards)
+            {
+                string at = $"field:{c.title}/{card.title}:";
+                foreach (string f in c.fields) if (!card.main.chips.Any(x => x.label == f)) yield return at + f;
+                if (card.main.effect.Count == 0) yield return at + "effect"; if (card.main.block.Count == 0) yield return at + c.head; if (card.main.tip == "") yield return at + "Tip";
+                foreach (var part in card.parts.Prepend(card.main)) foreach (var (label, _) in part.chips) if (!c.fields.Contains(label)) yield return $"{at}{part.title}:no such chip {label}";
+                foreach (var part in card.parts) { if (part.line == "") yield return $"{at}{part.title}:~"; if (part.effect.Count == 0) yield return $"{at}{part.title}:effect"; }
+            }
+        }
     }
 
     /// <summary>The way from the page of a hero: a round button left of the team positions.</summary>
@@ -76,7 +105,7 @@ public partial class Hud
     void Help()
     {
         var size = (((RectTransform)pages).rect.size, pages.GetComponent<Canvas>().scaleFactor); if (help && helpBuilt == size || !HelpWay) return; Forget("help", ref help); helpBuilt = size; ruler = Prose.Ruler(plain, heavy, size.scaleFactor);
-        var all = Hall("Help", out help); helpBack = Header(all, "helpback", "Help", HelpUp); var way = helpBack.GetComponentInChildren<Tap>(); Reach(way, 26, 28, 170, 144); places["helpbackarea"] = (RectTransform)way.transform; helpBody = At(all, 0, 0, 1920, 1080); HelpGo(helpView, helpAt, helpEntry, true);
+        var all = Hall("Help", out help); helpBack = Header(all, "helpback", "Help", HelpUp); var way = helpBack.GetComponentInChildren<Tap>(); Reach(way, 26, 28, 170, 144); places["helpbackarea"] = (RectTransform)way.transform; helpBody = At(all, 0, 0, 1920, 1080); HelpGo(helpAt, helpEntry, helpPart, true);
     }
 
     /// <summary>Makes the area of a touch larger than what is drawn: from so far left of its button and above it, so wide and so high.</summary>
@@ -99,74 +128,61 @@ public partial class Hud
         static Rect Corners(RectTransform r) { var c = new Vector3[4]; r.GetWorldCorners(c); return Rect.MinMaxRect(c[0].x, c[0].y, c[2].x, c[2].y); }
     }
 
-    /// <summary>One page back; from the categories out of the book.</summary>
-    void HelpUp() { if (helpView == 0) Open(helpFrom); else HelpGo(helpView - 1, helpAt, 0, false); }
+    /// <summary>One step back: from a special case to its entry, from an entry out of the book.</summary>
+    void HelpUp() { if (helpPart > 0) HelpGo(helpAt, helpEntry, 0, false); else Open(helpFrom); }
 
-    /// <summary>Another page of the book: it comes softly (now: at once, with the whole page).</summary>
-    void HelpGo(int view, int chapter, int entry, bool now)
+    /// <summary>Another card: it comes softly (now: at once, with the whole page). The list at the left stays where it is under the finger.</summary>
+    void HelpGo(int chapter, int entry, int part, bool now)
     {
-        helpView = view; helpAt = Math.Clamp(chapter, 0, HelpBook.Count - 1); helpEntry = Math.Clamp(entry, 0, HelpBook[helpAt].cards.Count - 1);
+        int was = helpAt; float off = rail ? rail.content.anchoredPosition.y : 0;
+        helpAt = Math.Clamp(chapter, 0, HelpBook.Count - 1); helpEntry = Math.Clamp(entry, 0, HelpBook[helpAt].cards.Count - 1); helpPart = Math.Clamp(part, 0, HelpOpen.parts.Count);
+        if (helpAt != was) { if (!helpFolded && was < helpAt && rail) off -= HelpBook[was].cards.Count * TreeRow; helpFolded = false; }          // the entries above the tapped category are gone
         foreach (Transform old in helpBody) Destroy(old.gameObject); var on = At(helpBody, 0, 0, 1920, 1080); helpFade = on.gameObject.AddComponent<CanvasGroup>(); helpFade.alpha = now ? 1 : 0;
-        if (view == 0) HelpStart(on); else if (view == 1) HelpList(on); else HelpOne(on);
+        HelpTree(on, off); HelpShowCard(on);
     }
 
-    /// <summary>A white plate with its shadow, the whole of it a button if act is given.</summary>
-    RectTransform HelpPlate(RectTransform on, float x, float y, float w, float h, Action act = null, string place = null)
-    {
-        var r = At(on, x, y, w, h); Flat(At(r, 0, 5, w, h), new Color(.1f, .1f, .18f, .16f)).Round(14).Soft(22); Flat(At(r, 0, 0, w, h), Color.white).Round(14);
-        if (act != null) OnTap(Flat(At(r, 0, 0, w, h), Clear), act); if (place != null) places[place] = r; return r;
-    }
-    /// <summary>The sign in a diamond of the category's colour.</summary>
-    void HelpBadge(RectTransform on, float x, float y, float s, string sign, Color c)
-    {
-        Flat(At(on, x, y, s, s), c).Cut(s / 2); if (sign != "") Sign(At(on, x + s * .27f, y + s * .27f, s * .46f, s * .46f), sign, Color.white);
-    }
-    /// <summary>Text with the colours of its words, on white. Returns its height.</summary>
-    float HelpText(RectTransform on, string line, Job job, float x, float y, float w, int size)
-    {
-        var p = Passage.Lay(line, Kit.Of(job), w, size, ruler, flat: true); for (int i = 0; i < p.runs.Count; i++) { var run = p.runs[i]; run.color = OnPaper(run.color); p.runs[i] = run; }
-        foreach (bool thick in new[] { false, true }) { var t = At(on, x, y, p.wide, p.high); var prose = t.gameObject.AddComponent<Prose>(); prose.Say(p, thick ? heavy : plain, thick); prose.raycastTarget = false; }
-        return p.high;
-    }
-    string HelpNames(HelpChapter c) => string.Join(", ", c.cards.ConvertAll(x => x.title));
+    // ---------------------------------------------------------------- the list at the left
 
-    /// <summary>The first page: what a new player needs first as a wide strip, the other categories below it, four in a row, each with the names of its entries.</summary>
-    void HelpStart(RectTransform on)
+    void HelpTree(RectTransform on, float off)
     {
-        var first = HelpBook[0]; var r = HelpPlate(on, 50, 144, 1820, 144, () => HelpGo(1, 0, 0, false), "chapter0"); HelpBadge(r, 24, 28, 88, first.cards[0].sign, HelpColor(0));
-        Word(At(r, 136, 28, 480, 48), first.title, 38, Ink, thick: true, dark: false); Word(At(r, 136, 78, 480, 36), first.about, 26, Lead, dark: false); Word(At(r, 640, 48, 1150, 48), HelpNames(first), 30, Ink, dark: false);
-        int rows = (HelpBook.Count + 2) / 4; float w = 440, h = Mathf.Min(398, (760 - (rows - 1) * 20) / Mathf.Max(1, rows));
-        for (int i = 1; i < HelpBook.Count; i++)
-        {
-            int k = i; var c = HelpBook[i]; var tile = HelpPlate(on, 50 + (i - 1) % 4 * (w + 20), 304 + (i - 1) / 4 * (h + 20), w, h, () => HelpGo(1, k, 0, false), "chapter" + i); if (h < 300)
-            {
-                // Three rows: a smaller sign, and no names of the entries.
-                HelpBadge(tile, w / 2 - 48, 14, 96, c.cards[0].sign, HelpColor(i));
-                Word(At(tile, 12, 122, w - 24, 48), c.title, 36, Ink, TextAnchor.MiddleCenter, true, false); Word(At(tile, 12, 174, w - 24, 32), c.about, 24, Lead, TextAnchor.MiddleCenter, dark: false); Flat(At(tile, 60, h - 22, w - 120, 3), HelpColor(i)); continue;
-            }
-            HelpBadge(tile, w / 2 - 64, 16, 128, c.cards[0].sign, HelpColor(i));
-            Word(At(tile, 12, 150, w - 24, 48), c.title, 38, Ink, TextAnchor.MiddleCenter, true, false); Word(At(tile, 12, 198, w - 24, 32), c.about, 24, Lead, TextAnchor.MiddleCenter, dark: false);
-            Flat(At(tile, 60, 238, w - 120, 3), HelpColor(i)); Word(At(tile, 16, 248, w - 32, h - 254), HelpNames(c), 28, Ink, TextAnchor.MiddleCenter, dark: false, wrap: true);
-        }
-    }
-
-    const float RailTop = 144, RailStep = 144, RailHigh = 896;          // a row is as high as a finger needs (48 dp)
-
-    /// <summary>The list at the left: the categories, or the entries of the open one. The chosen one is filled with its colour and is wholly in sight; a longer list is pushed up and down, with a sign where there is more.</summary>
-    void HelpRail(RectTransform on, int count, int at, string place, Func<int, string> name, Color color, Action<int> pick)
-    {
-        string of = place == "chapter" ? place : place + helpAt; float off = rail && of == railOf ? rail.content.anchoredPosition.y : 0; railOf = of;
+        var chapter = HelpBook[helpAt]; int entries = helpFolded ? 0 : chapter.cards.Count, rows = HelpBook.Count + entries, chosen = helpAt + (helpFolded ? 0 : 1 + helpEntry);
         // A row that is wholly in sight stays where it is, so that the list does not jump under the finger.
-        if (at * RailStep < off) off = at * RailStep; else if ((at + 1) * RailStep > off + RailHigh) off = (at + 1) * RailStep - RailHigh;
-        float long_ = Mathf.Max(RailHigh, count * RailStep); off = Mathf.Clamp(off, 0, long_ - RailHigh);
-        var view = At(on, 50, RailTop, 390, RailHigh); Flat(view, Clear).raycastTarget = true; view.gameObject.AddComponent<RectMask2D>(); places["helprail"] = view;
-        var list = At(view, 0, 0, 390, long_); rail = view.gameObject.AddComponent<ScrollRect>(); rail.content = list; rail.viewport = view; rail.horizontal = false; rail.scrollSensitivity = 40; rail.movementType = ScrollRect.MovementType.Clamped; list.anchoredPosition = new Vector2(0, off);
-        for (int i = 0; i < count; i++)
+        if (chosen * TreeRow < off) off = chosen * TreeRow; else if ((chosen + 1) * TreeRow > off + HelpHigh - 22) off = (chosen + 1) * TreeRow - HelpHigh + 22;
+        float view_ = HelpHigh - 22, long_ = Mathf.Max(view_, rows * TreeRow); off = Mathf.Clamp(off, 0, long_ - view_);
+        var view = At(on, 40, HelpTop, TreeWide, view_); Flat(view, Clear).raycastTarget = true; view.gameObject.AddComponent<RectMask2D>(); places["helprail"] = view;
+        var list = At(view, 0, 0, TreeWide, long_); rail = view.gameObject.AddComponent<ScrollRect>(); rail.content = list; rail.viewport = view; rail.horizontal = false; rail.scrollSensitivity = 40; rail.movementType = ScrollRect.MovementType.Clamped; list.anchoredPosition = new Vector2(0, off);
+        int row = 0;
+        for (int i = 0; i < HelpBook.Count; i++)
         {
-            int k = i; bool chosen = i == at; var r = At(list, 0, i * RailStep, 390, RailStep); places[place + i] = r; var shape = At(r, 0, 4, 390, 116); Flat(shape, chosen ? color : Color.white).Capsule(58); if (!chosen) Flat(At(shape, 0, 0, 390, 116), Hair).Capsule(58).Line(1.5f);
-            Word(At(shape, 0, 0, 390, 116), name(i), 32, chosen ? Color.white : Ink, TextAnchor.MiddleCenter, true, false); var tap = Flat(At(r, 0, 0, 390, RailStep), Clear); OnTap(tap, () => { if (k != at) pick(k); }); tap.GetComponent<Tap>().late = true;
+            int c = i; var one_ = HelpBook[i]; bool open = i == helpAt && !helpFolded;
+            var r = TreeItem(list, row++, 0, false, "chapter" + i, () => { if (c != helpAt) HelpGo(c, 0, 0, false); else { helpFolded = !helpFolded; HelpGo(c, helpEntry, helpPart, false); } });
+            HelpBadge(r, 14, 26, 60, one_.cards[0].sign, HelpColor(i)); Word(At(r, 86, 0, TreeWide - 150, TreeRow - 8), one_.title, 30, Ink, thick: true, dark: false);
+            Word(At(r, TreeWide - 100, 0, 40, TreeRow - 8), one_.cards.Count.ToString(), 24, Lead, TextAnchor.MiddleRight, dark: false); Chevron(r, TreeWide - 30, (TreeRow - 8) / 2, open, Lead);
+            if (!open) continue;
+            for (int k = 0; k < one_.cards.Count; k++)
+            {
+                int e = k; bool picked = k == helpEntry;
+                var item = TreeItem(list, row++, 40, picked, "entry" + k, () => { if (e != helpEntry || helpPart != 0) HelpGo(helpAt, e, 0, false); });
+                if (picked) Flat(At(item, 0, 12, 8, TreeRow - 32), Fire);
+                Word(At(item, 30, 0, TreeWide - 70, TreeRow - 8), one_.cards[k].title, 30, picked ? Color.white : Ink, thick: true, dark: false);
+            }
         }
-        railUp = More(on, 195, RailTop - 36, 1); railDown = More(on, 195, RailTop + RailHigh + 4, -1); Railing();          // above and below the list, over no row
+        railUp = More(on, 190, HelpTop - 36, 1); railDown = More(on, 190, HelpTop + view_ + 4, -1); Railing();          // above and below the list, over no row
+    }
+
+    /// <summary>One row of the list: its plate, the whole row a button. Returns the plate.</summary>
+    RectTransform TreeItem(RectTransform list, int row, float indent, bool picked, string place, Action act)
+    {
+        var r = At(list, 0, row * TreeRow, TreeWide, TreeRow); places[place] = r; var plate = At(r, indent, 4, TreeWide - indent, TreeRow - 8);
+        Flat(plate, picked ? Ink : Color.white).Round(12); if (!picked) Flat(At(plate, 0, 0, TreeWide - indent, TreeRow - 8), Hair).Round(12).Line(1.5f);
+        var tap = Flat(At(r, indent, 0, TreeWide - indent, TreeRow), Clear); OnTap(tap, act); tap.GetComponent<Tap>().late = true; return plate;
+    }
+
+    /// <summary>A small arrow head, pointing down (open) or right.</summary>
+    void Chevron(RectTransform on, float x, float y, bool open, Color c)
+    {
+        var r = At(on, x, y, 0, 0);
+        foreach (int side in new[] { -1, 1 }) { var bar = Box(r, Mid, open ? side * 5 : 0, open ? 0 : side * 5, 16, 4); bar.localRotation = Quaternion.Euler(0, 0, open ? side * 45 : -side * 45); Flat(bar, c).Round(2); }
     }
 
     /// <summary>The sign that the list goes on: a small dark plate with an arrow head, up (1) or down (-1). A finger goes through it.</summary>
@@ -178,52 +194,111 @@ public partial class Hud
 
     void Railing()
     {
-        if (!rail) return; float y = rail.content.anchoredPosition.y; railUp.SetActive(y > 2); railDown.SetActive(y < rail.content.sizeDelta.y - RailHigh - 2);
+        if (!rail) return; float y = rail.content.anchoredPosition.y; railUp.SetActive(y > 2); railDown.SetActive(y < rail.content.sizeDelta.y - HelpHigh + 20);
     }
 
-    /// <summary>A list that can be pushed, beside the one at the left. Returns what the cards stand on.</summary>
-    RectTransform HelpView(RectTransform on)
-    {
-        var area = HelpRoom; var view = At(on, area.x, area.y, area.width, area.height); Flat(view, Clear).raycastTarget = true; view.gameObject.AddComponent<RectMask2D>(); places["helpview"] = view;
-        var long_ = At(view, 0, 0, area.width, area.height); var push = view.gameObject.AddComponent<ScrollRect>(); push.content = long_; push.viewport = view; push.horizontal = false; push.scrollSensitivity = 40; push.movementType = ScrollRect.MovementType.Clamped; return long_;
-    }
+    // ---------------------------------------------------------------- the card
 
-    /// <summary>One category: every entry with its sign, name and short answer, two in a row.</summary>
-    void HelpList(RectTransform on)
+    /// <summary>The chosen entry, or one of its special cases, in the lit place; the others of them small below; the explained words beside it.</summary>
+    void HelpShowCard(RectTransform on)
     {
-        var chapter = HelpBook[helpAt]; var color = HelpColor(helpAt); HelpRail(on, HelpBook.Count, helpAt, "chapter", i => HelpBook[i].title, color, i => HelpGo(1, i, 0, false));
-        var long_ = HelpView(on); const float w = 682, h = 214;
-        for (int i = 0; i < chapter.cards.Count; i++)
+        var chapter = HelpBook[helpAt]; var card = HelpOpen; var color = HelpColor(helpAt); var main = card.main; var part = helpPart > 0 ? card.parts[helpPart - 1] : main;
+        float high = card.parts.Count > 0 ? HelpHigh - SmallHigh - 20 : HelpHigh; helpSpill.Clear(); helpWords.Clear();
+        var r = At(on, CardLeft, HelpTop, CardWide, high); Flat(At(r, -4, 6, CardWide + 8, high + 8), A(Fire, .45f)).Round(18).Soft(26); Flat(At(r, -4, -4, CardWide + 8, high + 8), Fire).Round(18); Flat(At(r, 2, 2, CardWide - 4, high - 4), Color.white).Round(15);
+        HelpBadge(r, 32, 28, 96, card.sign, color); Word(At(r, 154, 46, CardWide - 180, 62), helpPart > 0 ? card.title + ": " + part.title : card.title, 50, Ink, thick: true, dark: false);
+
+        // the chips: every one of the category, the special case's own before the entry's
+        float x = 32, y = 146;
+        foreach (string field in chapter.fields)
         {
-            int k = i; var card = chapter.cards[i]; var r = HelpPlate(long_, i % 2 * (w + 20), 4 + i / 2 * (h + 18), w, h, () => HelpGo(2, helpAt, k, false), "entry" + i);
-            r.GetComponentInChildren<Tap>().late = true;          // a finger that pushes the list opens nothing
-            HelpBadge(r, 22, 22, 80, card.sign, color); Word(At(r, 122, 26, w - 140, 48), card.title, 34, Ink, thick: true, dark: false); HelpText(r, card.short_, Job.Warrior, 122, 84, w - 146, 28);
+            var found = part.chips.Where(c => c.label == field).Concat(main.chips.Where(c => c.label == field)).FirstOrDefault(); string value = found.value ?? "Nothing special";
+            float label = Wide(field, 23), room = CardWide - 64 - label - 48; var chip = At(r, x, y, 10, 58); var back = Flat(At(chip, 0, 0, 10, 58), Paper).Round(10);
+            var words = HelpLay(value, part.job, room, 28, true); float w = label + 12 + words.wide + 36;
+            if (x > 32 && x + w > CardWide - 32) { x = 32; y += 68; chip.anchoredPosition = new Vector2(x, -y); }
+            Word(At(chip, 18, 0, label + 4, 58), field, 23, Lead, dark: false); HelpDraw(chip, words, 18 + label + 12, (58 - words.high) / 2);
+            back.rectTransform.sizeDelta = new Vector2(w, 58); x += w + 14;
         }
-        long_.sizeDelta = new Vector2(HelpRoom.width, Mathf.Max(HelpRoom.height, 40 + (chapter.cards.Count + 1) / 2 * (h + 18)));
+        y += 80;
+
+        // the effect, one to a line
+        foreach (var (text, job) in part.effect) { var p = HelpLay(text, job, CardWide - 68, 36, true); HelpDraw(r, p, 34, y); y += p.high + 4; }
+        y += 16; Flat(At(r, 34, y, CardWide - 68, 2), Hair); Flat(At(r, 34, y - 2, 44, 6), color); y += 16;
+        Word(At(r, 34, y, 500, 40), chapter.head, 27, color, thick: true, dark: false); y += 48;
+        foreach (var (text, job) in part.block.Count > 0 ? part.block : main.block) { var p = HelpLay(text, job, CardWide - 68, 31, false); HelpDraw(r, p, 34, y); y += p.high + 4; }
+
+        // the tip stands at the lower edge
+        string tip = part.tip != "" ? part.tip : main.tip; var say = HelpLay(tip == "" ? "Nothing special" : tip, part.job, CardWide - 48 - 140, 29, false); float low = Mathf.Max(72, say.high + 24), at = high - 20 - low;
+        var box = At(r, 24, at, CardWide - 48, low); Flat(box, new Color(1, .945f, .902f)).Round(12); Word(At(box, 22, 0, 90, low), "Tip", 28, new Color(.70f, .33f, .04f), thick: true, dark: false); HelpDraw(box, say, 116, (low - say.high) / 2);
+        if (y > at - 4) helpSpill.Add($"{card.title} {part.title}: {y - at + 4:0} too high");
+
+        if (card.parts.Count > 0) HelpSmall(on, card, HelpTop + high + 20);
+        HelpTerms(on, card, part.job);
     }
 
-    /// <summary>One entry: the short answer first, below it what holds for everyone, what to do, and then each part for one class or hero.</summary>
-    void HelpOne(RectTransform on)
+    /// <summary>The small cards: the special cases, and the entry itself while one of them is shown.</summary>
+    void HelpSmall(RectTransform on, HelpCard card, float y)
     {
-        var chapter = HelpBook[helpAt]; var card = chapter.cards[helpEntry]; var color = HelpColor(helpAt); HelpRail(on, chapter.cards.Count, helpEntry, "entry", i => chapter.cards[i].title, color, i => HelpGo(2, helpAt, i, false));
-        var long_ = HelpView(on); const float w = 1394, left = 40, wide = w - 80; float low = 4;
-        for (int n = 0; n < card.parts.Count; n++)
+        var shown = Enumerable.Range(0, card.parts.Count + 1).Where(n => n != helpPart).ToList(); int places_ = Mathf.Max(3, shown.Count); float w = (CardWide - (places_ - 1) * 20) / places_;
+        for (int i = 0; i < shown.Count; i++)
         {
-            var part = card.parts[n]; var r = At(long_, 0, low, w, 100); var shade = Flat(At(r, 0, 5, w, 100), new Color(.1f, .1f, .18f, .16f)).Round(14).Soft(22); var plate = Flat(At(r, 0, 0, w, 100), Color.white).Round(14); float y;
-            if (n == 0)
-            {
-                HelpBadge(r, 30, 26, 104, card.sign, color); Word(At(r, 156, 26, wide - 120, 56), card.title, 46, Ink, thick: true, dark: false); y = 88 + HelpText(r, card.short_, Job.Warrior, 156, 90, wide - 120, 34); y = Mathf.Max(y, 130) + 24;
-            }
-            else { Flat(At(r, 0, 22, 8, 46), color); Word(At(r, left, 20, wide, 50), part.title, 34, color, thick: true, dark: false); y = 88; }
-            foreach (var (text, job) in part.lines) y += HelpText(r, text, job, left, y, wide, 30) + 12;
-            if (n == 0 && card.tip != "")
-            {
-                var box = At(r, 24, y + 8, w - 48, 100); var tint = Flat(At(box, 0, 0, w - 48, 100), A(color, .12f)).Round(12); Word(At(box, 20, 16, 160, 40), "Do this", 28, color, thick: true, dark: false); float high = Mathf.Max(72, HelpText(box, card.tip, Job.Warrior, 196, 20, w - 270, 30) + 40);
-                box.sizeDelta = tint.rectTransform.sizeDelta = new Vector2(w - 48, high); y += high + 16;
-            }
-            y += 16; r.sizeDelta = plate.rectTransform.sizeDelta = shade.rectTransform.sizeDelta = new Vector2(w, y); low += y + 18;
+            int n = shown[i]; var part = n > 0 ? card.parts[n - 1] : card.main; var r = At(on, CardLeft + i * (w + 20), y, w, SmallHigh); places["part" + n] = r;
+            Flat(r, Color.white).Round(14); Flat(At(r, 0, 0, w, SmallHigh), Hair).Round(14).Line(1.5f);
+            Word(At(r, 22, 14, w - 60, 44), n > 0 ? part.title : card.title, 30, Ink, thick: true, dark: false); Chevron(r, w - 26, 36, false, Lead);
+            var say = HelpLay(n > 0 ? part.line : part.effect.Count > 0 ? part.effect[0].text : "", part.job, w - 40, 23, false); HelpDraw(r, say, 22, 68); if (68 + say.high > SmallHigh) helpSpill.Add($"small card {part.title}: too high");
+            OnTap(Flat(At(r, 0, 0, w, SmallHigh), Clear), () => HelpGo(helpAt, helpEntry, n, false));
         }
-        long_.sizeDelta = new Vector2(HelpRoom.width, Mathf.Max(HelpRoom.height, low + 20));
+    }
+
+    /// <summary>Every explained word of the card, each in a box; a tap opens the entry of that name.</summary>
+    void HelpTerms(RectTransform on, HelpCard card, Job job)
+    {
+        var marks = helpWords.ToList(); var view = At(on, TermLeft, HelpTop - 4, TermWide, HelpHigh + 8); Flat(view, Clear).raycastTarget = true; view.gameObject.AddComponent<RectMask2D>(); places["helpterms"] = view;
+        var long_ = At(view, 0, 0, TermWide, HelpHigh); var push = view.gameObject.AddComponent<ScrollRect>(); push.content = long_; push.viewport = view; push.horizontal = false; push.scrollSensitivity = 40; push.movementType = ScrollRect.MovementType.Clamped;
+        float y = 4; int shown = 0;
+        foreach (string mark in marks)
+        {
+            var e = Glossary.Of(mark); if (e == null || string.Equals(e.name, card.title, StringComparison.OrdinalIgnoreCase)) continue;
+            var color = OnPaper(e.color); var r = At(long_, 0, y, TermWide, SmallHigh); var plate = Flat(At(r, 0, 0, TermWide, SmallHigh), Color.white).Round(12); Flat(At(r, 12, 0, TermWide - 24, 5), color);
+            Word(At(r, 26, 16, TermWide - 80, 42), e.name, 30, color, thick: true, dark: false);
+            var say = HelpLay(e.text, job, TermWide - 52, 25, false); HelpDraw(r, say, 26, 64); float h = Mathf.Max(SmallHigh, 64 + say.high + 18);
+            r.sizeDelta = plate.rectTransform.sizeDelta = new Vector2(TermWide, h);
+            var (c, k) = HelpFind(e.name);
+            if (k >= 0) { Chevron(r, TermWide - 28, 36, false, Lead); places["term" + shown] = r; var tap = Flat(At(r, 0, 0, TermWide, h), Clear); OnTap(tap, () => HelpGo(c, k, 0, false)); tap.GetComponent<Tap>().late = true; }
+            y += h + 14; shown++;
+        }
+        long_.sizeDelta = new Vector2(TermWide, Mathf.Max(HelpHigh + 8, y + 8));
+    }
+
+    /// <summary>The entry of this name: category and number in it, or -1.</summary>
+    (int chapter, int entry) HelpFind(string name)
+    {
+        for (int c = 0; c < HelpBook.Count; c++) { int k = HelpBook[c].cards.FindIndex(x => string.Equals(x.title, name, StringComparison.OrdinalIgnoreCase)); if (k >= 0) return (c, k); }
+        return (-1, -1);
+    }
+
+    /// <summary>The sign in a diamond of the category's colour.</summary>
+    void HelpBadge(RectTransform on, float x, float y, float s, string sign, Color c)
+    {
+        Flat(At(on, x, y, s, s), c).Cut(s / 2); if (sign != "") Sign(At(on, x + s * .27f, y + s * .27f, s * .46f, s * .46f), sign, Color.white);
+    }
+
+    /// <summary>Breaks a line with its marks into rows, in the colours for white. thick: all of it in the heavy letters.</summary>
+    Passage HelpLay(string line, Job job, float w, float size, bool thick)
+    {
+        var p = Passage.Lay(line, Kit.Of(job), w, size, thick ? (c, _, s) => ruler(c, true, s) : ruler);
+        for (int i = 0; i < p.runs.Count; i++) { var run = p.runs[i]; run.color = OnPaper(run.color); run.bold |= thick; p.runs[i] = run; }
+        return p;
+    }
+
+    /// <summary>Draws it, with a line under every explained word, and notes the words.</summary>
+    void HelpDraw(RectTransform on, Passage p, float x, float y)
+    {
+        foreach (bool thick in new[] { false, true }) { var t = At(on, x, y, p.wide, p.high); var prose = t.gameObject.AddComponent<Prose>(); prose.Say(p, thick ? heavy : plain, thick); prose.raycastTarget = false; }
+        foreach (var spot in p.spots)
+        {
+            Flat(At(on, x + spot.at.x, y + spot.line + p.size * .14f, spot.at.width, 3), OnPaper(spot.color));
+            if (!helpWords.Any(w => Glossary.Head(w) == Glossary.Head(spot.id))) helpWords.Add(spot.id);
+        }
     }
 
     /// <summary>The colours of the words are made for dark cards. On white: the plain ones dark, the others deeper.</summary>
@@ -233,10 +308,10 @@ public partial class Hud
         var d = new Color(c.r - least * .7f, c.g - least * .7f, c.b - least * .7f); float k = Mathf.Min(1, .34f / (.3f * d.r + .59f * d.g + .11f * d.b)); return new Color(d.r * k, d.g * k, d.b * k);
     }
 
-    /// <summary>Every picture: a newly chosen page comes in. A book that was closed opens at its first page.</summary>
+    /// <summary>Every picture: a newly chosen card comes in. A book that was closed opens at its first card.</summary>
     void Helping()
     {
-        if (help && !help.gameObject.activeSelf && helpView != 0) HelpGo(0, 0, 0, true);
+        if (help && !help.gameObject.activeSelf && (helpAt, helpEntry, helpPart, helpFolded) != (0, 0, 0, false)) { rail = null; helpAt = 0; helpFolded = false; HelpGo(0, 0, 0, true); }
         Railing(); if (helpFade && helpFade.alpha < 1) helpFade.alpha = Mathf.MoveTowards(helpFade.alpha, 1, Tick * 5);
     }
 
@@ -244,34 +319,39 @@ public partial class Hud
 
     static List<HelpChapter> ReadHelp(string text)
     {
-        var book = new List<HelpChapter>(); HelpChapter chapter = null; HelpCard card = null;
+        var book = new List<HelpChapter>(); HelpChapter chapter = null; HelpCard card = null; HelpPart part = null;
         foreach (string raw in text.Split('\n'))
         {
             string line = raw.Trim(), rest = line.Length > 2 ? line.Substring(2).Trim() : "";
-            if (line.StartsWith("### ")) { var head = line.Substring(4).Split('|'); card?.parts.Add(new HelpPart { title = head[0].Trim(), job = head.Length > 1 && Enum.TryParse(head[1].Trim(), out Job whose) ? whose : Job.Warrior }); }
+            if (line.StartsWith("### "))
+            {
+                var head = line.Substring(4).Split('|'); if (card == null) continue;
+                part = new HelpPart { title = head[0].Trim(), job = head.Length > 1 && Enum.TryParse(head[1].Trim(), out Job whose) ? whose : Job.Warrior }; card.parts.Add(part);
+            }
             else if (line.StartsWith("## "))
             {
                 if (chapter == null) continue; int bar = line.IndexOf('|');
-                card = new HelpCard { title = line.Substring(3, (bar < 0 ? line.Length : bar) - 3).Trim(), sign = bar < 0 ? "" : line.Substring(bar + 1).Trim() }; chapter.cards.Add(card);
+                card = new HelpCard { title = line.Substring(3, (bar < 0 ? line.Length : bar) - 3).Trim(), sign = bar < 0 ? "" : line.Substring(bar + 1).Trim() }; part = card.main; chapter.cards.Add(card);
             }
             else if (line.StartsWith("# "))
             {
                 int gap = rest.IndexOf(' ');
-                chapter = new HelpChapter { id = gap < 0 ? rest : rest.Substring(0, gap), title = gap < 0 ? rest : rest.Substring(gap + 1).Trim() }; card = null; book.Add(chapter);
+                chapter = new HelpChapter { id = gap < 0 ? rest : rest.Substring(0, gap), title = gap < 0 ? rest : rest.Substring(gap + 1).Trim() }; card = null; part = null; book.Add(chapter);
             }
-            else if (line.StartsWith("> ")) { if (chapter != null) chapter.about = rest; }
-            else if (card == null) continue;
-            else if (line.StartsWith("= ")) card.short_ = rest;
-            else if (line.StartsWith("! ")) card.tip = rest;
-            else if (line.StartsWith("- ")) card.parts[^1].lines.Add((rest, card.parts[^1].job));
-            else if (line.StartsWith("^ ")) card.covers.AddRange(rest.Split(' ', StringSplitOptions.RemoveEmptyEntries));
-            else if (line.StartsWith("% ") && rest.Split(' ') is { Length: 2 } of && Enum.TryParse(of[0], out Job job) && int.TryParse(of[1], out int n))
+            else if (line.StartsWith("& "))
             {
-                var kit = Kit.Of(job); var skill = n == 4 ? kit.Own : n >= 0 && n < kit.skills.Length ? kit.skills[n] : null;
-                card.covers.Add($"skill:{job}:{n}");
-                if (skill != null) foreach (string l in skill.text.Split('\n')) card.parts[^1].lines.Add((l, job));
+                if (chapter == null) continue; var of = rest.Split('|'); chapter.head = of.Length > 1 ? of[1].Trim() : "";
+                chapter.fields.AddRange(of[0].Split(',').Select(f => f.Trim()).Where(f => f != ""));
             }
+            else if (card == null) continue;
+            else if (line.StartsWith("+ ")) { int colon = rest.IndexOf(':'); if (colon > 0) part.chips.Add((rest.Substring(0, colon).Trim(), rest.Substring(colon + 1).Trim())); }
+            else if (line.StartsWith("= ")) part.effect.Add(Of(rest, part.job));
+            else if (line.StartsWith("- ")) part.block.Add(Of(rest, part.job));
+            else if (line.StartsWith("! ")) part.tip = rest;
+            else if (line.StartsWith("~ ")) part.line = rest;
+            else if (line.StartsWith("^ ")) card.covers.AddRange(rest.Split(' ', StringSplitOptions.RemoveEmptyEntries));
         }
         book.RemoveAll(c => c.cards.Count == 0); return book;
+        static (string, Job) Of(string line, Job job) { int bar = line.IndexOf("| ", StringComparison.Ordinal); return bar > 0 && Enum.TryParse(line.Substring(0, bar), out Job other) ? (line.Substring(bar + 2), other) : (line, job); }
     }
 }
