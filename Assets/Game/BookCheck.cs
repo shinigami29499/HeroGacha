@@ -108,7 +108,10 @@ public static class BookCheck
             s = Press("chapter" + i); yield return Calm(); var c = Hud.Helped; log.WriteLine($"help, {s}: {c.title}, {c.cards} entries {Say(c.at == i && c.cards > 0 && Hud.HelpShown.view == 1)}, {Cut()}"); yield return shot("help-" + i);
             for (int k = 0; k < c.cards; k++)
             {
+                // Entries below the lower edge are pushed into sight first, as a finger does it.
+                if (c.cards > 2) { Hud.Scroll("helpview", (k / 2) / (float)((c.cards - 1) / 2)); yield return null; }
                 s = Press("entry" + k); yield return Calm(); var shown = Hud.HelpShown; log.WriteLine($"help, {s}: {shown.entry} {Say(shown.view == 2)}, {Cut()}"); yield return shot($"help-{i}-{k}");
+                if (shown.view != 2) continue;          // the way back would leave the list
                 if (shown.entry == "Passive")
                 {
                     // What stands above the list, the way back and the title, must look the same before and after the push.
@@ -169,7 +172,7 @@ public static class BookCheck
             Press("tab:Poses"); yield return Frames(5); yield return Free(); s = Press("act:Light hit"); yield return null; log.WriteLine($"playground screen, {job}, tap on Light hit, {s}: it runs {Say(Playground.Busy)}");
             s = Press("playslow"); yield return null; float slow = Playground.Speed; Press("playslow"); Press("playslow"); yield return null; log.WriteLine($"playground screen, {job}, {s}: speed {slow}, after two more {Playground.Speed} {Say(slow < .9f && Playground.Speed > .9f)}");
         }
-        s = touch("playback"); yield return Until(() => !Playground.On && Hero.Team.Count == 5 && Arena.Round > 0, 10); yield return Until(() => !Hud.Fading, 5); for (int i = 0; i < 30; i++) yield return null;
+        s = touch("playback"); yield return Until(() => !Playground.On && Hero.Team.Count == 5 && Arena.Round >= round, 10); yield return Until(() => !Hud.Fading, 5); for (int i = 0; i < 30; i++) yield return null;          // the round counts up a moment after the new start
         log.WriteLine($"playground screen, {s}: back in round {Arena.Round} of {round}, best {Arena.Best} of {best}, team of {Hero.Team.Count} {Say(!Playground.On && Arena.Round == round && Arena.Best == best && Hero.Team.Count == 5)}");
         Hero.Auto = auto; Fx.Speed = speed; Hud.Open("pause"); yield return Until(() => !Hud.Fading, 5); yield return null; log.WriteLine($"playground screen, the menu again {Say(Hud.Page == "pause" && Fx.Paused)}");
     }

@@ -10,6 +10,8 @@ Held by: Claude `orca_session_id:a1780360-6a37-43d8-a487-ee2827d5f74c`, interfac
 | Better help book (owner, 28 December: "Need better help menu ui, need best way to write help as well. Also current category and sorting need to be work as well") | worker "Orca · HG interface · help book" (the help-status worker, reused) | `claude/help-status`, `Teams/work/help-book.md`, brief `D:\AnimeArt\HeroGacha\work\briefs\help-book.md` | done and joined (part 1, part 2, wording, sign `20dc544`); not run in Unity; waits for the Unity turn, then READY |
 | New playground list | lead | joined (`78fa6f0`: `a5b9573` with `claude/fight-lead` and `claude/play-moves` `174450a`; one conflict in `BookCheck.cs`, playground side taken) | waits for a Unity turn (`touch "buttons and menus"`, `touch "playground"`); holds fight code: ships only with or after the fight branch |
 
+Unity turn of 28 December 2026 (`37e294d`, main `beb51d2` in): **failed, both faults in `BookCheck.cs`**, mended here. The help check did not push the list to reach entries below the fold, then stepped out of the book; so help chapters after "Fight screen" have never been walked yet. The playground check read the round before the new start had counted it up. Everything else in the playground passed. New turn asked: `touch "buttons and menus,playground"`.
+
 Sessions of the earlier lead are retired. Their logs `ui-pages.md` and `ui-words.md` are finished work, joined and in 1.3.
 
 ## The owner's choices (27 December 2026)
