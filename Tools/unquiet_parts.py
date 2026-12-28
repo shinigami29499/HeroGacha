@@ -11,6 +11,8 @@ PLAIN = {EMPTY, LIGHT, *range(WARM, WARM + 7)}         # no painted light and sh
 # A stance of their own for the two broad ones (fields of Pose in Poses.cs, instead of those of Guard and Sink): the boxer's guard would hold the fists inside their caps and hide the light.
 STANCE = dict(shield=dict(lead=(.62, -.42, -.02), leadElbow=(-.2, -.6, -1), rear=(.10, -.72, .30), rearElbow=(-.6, -.3, 1), pelvis=6, chest=14, turn=40, twist=34),
               giant=dict(lead=(.34, -.72, -.42), leadElbow=(-.5, -.1, -1), rear=(.30, -.74, .46), rearElbow=(-.5, -.1, 1), pelvis=8, chest=20, turn=30, twist=24))
+STANCE["soldier"] = dict(STANCE["shield"], rear=(.34, -.52, .36), rearElbow=(-.5, -.6, 1)); STANCE["spearman"] = dict(lead=(.42, -.62, -.10), leadElbow=(-.3, -.6, -1), rear=(.44, -.40, .36), rearElbow=(-.4, -.8, 1), pelvis=6, chest=12, turn=34, twist=20)
+STANCE["captain"] = dict(STANCE["spearman"], rear=(.40, -.46, .40))
 STANCE["eldest"] = STANCE["giant"]; STANCE["eater"] = dict(STANCE["giant"], lead=(.20, -.74, -.56), rear=(.14, -.74, .60))      # arms wide, so that the seven lights are seen
 KINDS = ("fighter", "shield", "caster", "giant", "eldest", "eater")
 SIZE = {"C_Hips": .94, "C_Spine": .80, "C_Chest": .86, "C_UpperChest": .90, "C_Neck": .79, "C_Head": 1.28}          # the numbers of Joints.cs
@@ -299,4 +301,80 @@ def giant(j, who="giant"):
             P = curve(line, 9); s.pipe([(p, thick * (1 - .75 * i / 8), thick * (1 - .75 * i / 8)) for i, p in enumerate(P)], ROOT, w, n=6, up=(1, .2, .1))
     return s
 
-MAKE = dict(fighter=fighter, shield=shield, caster=caster, giant=giant, eldest=lambda j: giant(j, "eldest"), eater=lambda j: giant(j, "eater"))
+# ---------------------------------------------------------------- the soldiers: empty suits of old armour that got up when magic woke. One body and armour, three outfits
+STEEL, WOOD, PLUME = STONE, ROOT, MOSS                 # their own palette lies on the same fields: PALETTE
+SOLDIERS = ("soldier", "spearman", "captain")
+def soldier(j, who="soldier"):
+    """who: soldier (sword and round shield), spearman, captain (plume, long blade). The shield is blank until the design lead has a sign for it. Every face stays as built, nothing is made finer afterwards."""
+    s = Shape(j); tau = math.tau; hd = s.only("C_Head")
+    def oval(z, w, d, y=0.0, n=16, keel=0.0, square=.92):
+        """A row that starts in front; keel: how far the middle of the front stands out."""
+        out = []
+        for q in range(n): a = tau * q / n; si, c = math.sin(a), math.cos(a); out.append((math.copysign(abs(si) ** square, si) * w * 1.12, y - math.copysign(abs(c) ** square, c) * d - keel * max(0, c) ** 5, z))
+        return out
+    # under the armour, breastplate, belt and the plates below it
+    s.loft([oval(.565, .105, .085, n=12), oval(.66, .135, .105, n=12), oval(.755, .130, .100, n=12)], DEEP, s.trunk)
+    s.loft([oval(.742, .138, .106), oval(.752, .152, .120, keel=.008), oval(.83, .176, .136, -.004, keel=.020), oval(.92, .194, .146, -.004, keel=.026), oval(1.00, .188, .136, .002, keel=.016), oval(1.055, .150, .112, .010, keel=.006), oval(1.085, .118, .092, .016)], [EDGE, STEEL, STEEL, STEEL, STEEL, DARK], s.trunk)
+    s.loft([oval(1.05, .128, .100, .014), oval(1.10, .120, .098, .012), oval(1.125, .100, .084, .012)], [EDGE, DARK], s.trunk)      # collar
+    s.loft([oval(.712, .150, .118), oval(.716, .166, .132), oval(.752, .160, .127), oval(.756, .140, .108)], DARK, s.trunk)            # belt
+    skirt = s.cloth(.45)
+    for z, w, d, k in ((.700, .158, .126, 0), (.640, .186, .150, 0)): s.loft([oval(z + .020, w - .020, d - .020), oval(z + .012, w, d), oval(z - .052, w + .026, d + .022), oval(z - .062, w + .018, d + .014), oval(z - .050, w - .01, d - .01)], [STEEL, STEEL, EDGE, DARK], skirt)
+    for y, low, wide in ((-1, .385, .058), (1, .345, .072)):      # a strip of dull cloth in front and behind
+        s.strip([(0, y * .150, .715), (0, y * .182, .600), (0, y * .196, .490), (0, y * .200, low + .04), (0, y * .202, low)], [wide * .85, wide, wide * 1.08, wide * 1.1, wide * .25], CLOTH, s.cloth(.45), .007)
+    for k, m in (("L", 1), ("R", -1)):
+        h, n, f = (s.at(f"{k}_{b}") for b in ("UpperLeg", "LowerLeg", "Foot")); x = lambda p, dx=0, dz=0, dy=0: (p[0] + m * dx, p[1] + dy, p[2] + dz); up = (0, 1, 0)
+        s.pipe([(x(h, .022, .0), .092, .098), (x(h, .032, -.12), .098, .104), (x(n, .036, .075), .092, .098), (x(n, .036, .06), .074, .080), (x(n, .036, -.07), .072, .078)], [DARK, STEEL, EDGE, DEEP], s.leg(k), n=10, up=up)
+        s.pipe([(x(n, .036, -.055), .074, .080), (x(n, .036, -.060), .092, .098), (x(n, .036, -.13), .100, .108), (x(f, .032, .06), .088, .094), (x(f, .028, -.01), .104, .110), (x(f, .028, -.02), .084, .090)], [EDGE, STEEL, STEEL, STEEL, EDGE], s.leg(k), n=10, up=up)
+        c = x(n, .036, .002, -.062); s.loft([[(c[0] + a_ * math.sin(tau * q / 8), c[1] + y_, c[2] + a_ * 1.15 * math.cos(tau * q / 8)) for q in range(8)] for y_, a_ in ((.030, .068), (.0, .084), (-.034, .064), (-.054, .020))], [DARK, EDGE, STEEL], s.only(f"{k}_LowerLeg"))      # knee
+        s.foot(k, .098, .185, .115, STEEL)
+        a, e, w = (s.at(f"{k}_{b}") for b in ("UpperArm", "LowerArm", "Hand")); arm = s.arm(k); half = lambda p: {f"{k}_Shoulder": .6, f"{k}_UpperArm": .4}
+        s.pipe([(x(a, .01), .056, .058), (x(e, -.03), .052, .052), (x(e, .03), .050, .050)], DEEP, arm, n=8)
+        # two lames over the shoulder, rolled at the edge
+        for cx, cz, rx, ry, rz in ((.300, 1.040, .070, .106, .078), (.225, 1.060, .108, .134, .094)):
+            rows = [(-.55, .90, DARK), (-.50, 1.03, EDGE), (-.34, 1.04, EDGE), (-.22, 1.0, STEEL), (.25, .95, STEEL), (.65, .74, STEEL), (.92, .38, STEEL)]
+            s.loft([[(m * (cx + .10 * u * rx) + r_ * rx * math.sin(tau * q / 12), .012 + r_ * ry * math.cos(tau * q / 12), cz + u * rz) for q in range(12)] for u, r_, _ in rows], [c_ for *_, c_ in rows][:-1], half)
+        s.ball(x(e, .004), .070, STEEL, arm, n=8, m=5)
+        s.pipe([(x(e, .035), .050, .050), (x(e, .040), .068, .068), (x(e, .10), .072, .072), (x(w, -.045), .064, .064), (x(w, .004), .088, .088), (x(w, .010), .068, .068)], [EDGE, STEEL, STEEL, STEEL, EDGE], arm, n=10)
+        s.pipe([(x(w, -.01), .046, .046), (x(w, .025), .066, .060), (x(w, .065), .068, .062), (x(w, .098), .050, .048)], DARK, s.only(f"{k}_Hand"), n=8, square=.8)
+    # ---- helmet: closed, tipped back a little for the camera above; it runs up to a blunt point like the caps of the others
+    n = 24; tilt = .27; y0, z0 = .012, 1.10; co, si_ = math.cos(tilt), math.sin(tilt)
+    def tip(p): return (p[0], y0 + (p[1] - y0) * co + (p[2] - z0) * si_, z0 + (p[2] - z0) * co - (p[1] - y0) * si_)
+    WIDE = ((1.035, .162), (1.06, .188), (1.12, .208), (1.20, .218), (1.30, .216), (1.37, .202), (1.43, .172), (1.48, .128), (1.515, .076), (1.535, .024)); w_ = lambda z: ramp(z, *WIDE)
+    def on(a, z, off=0.0, shrink=1.0):
+        c = math.cos(a); r = w_(z) * shrink + off; keel = .034 * max(0, c) ** 4 * ramp(z, (1.03, .3), (1.10, 1), (1.24, .8), (1.34, .2), (1.45, 0)); lean = ramp(z, (1.40, 0), (1.535, .030)); return tip((math.sin(a) * r, y0 - c * (r * 1.03 + keel) + lean, z))
+    A = [tau * q / n for q in range(n)]; wrap = lambda a: (a + math.pi) % tau - math.pi; open_ = 1.30; gap = lambda a: math.sqrt(max(0, 1 - (wrap(a) / open_) ** 4)) if abs(wrap(a)) < open_ else 0
+    SLIT = 1.228; low = lambda a: SLIT - .036 * gap(a); high = lambda a: SLIT + .044 * gap(a)
+    # one closed skin: rim, face guard, into the slit (dark, nothing inside) and out again, brow, crown
+    deep = lambda a, z: on(a, z, 0, 1 - .20 * min(1, .1 + gap(a)))
+    s.loft([[on(a, 1.050, 0, .84) for a in A], [on(a, 1.035) for a in A], [on(a, 1.052, .010) for a in A], [on(a, 1.075, .008) for a in A], [on(a, 1.080) for a in A], [on(a, 1.14) for a in A], [on(a, low(a) - .010) for a in A], [on(a, low(a)) for a in A],
+            [deep(a, low(a) - .004 * gap(a)) for a in A], [deep(a, high(a) + .010 * gap(a)) for a in A], [on(a, high(a) + .001, .006 * gap(a)) for a in A], [on(a, high(a) + .024, .009 * gap(a)) for a in A], [on(a, high(a) + .030, .002) for a in A], [on(a, 1.34) for a in A]] + [[on(a, z) for a in A] for z in (1.385, 1.43, 1.48, 1.515, 1.535)],
+           [DARK, EDGE, EDGE, EDGE, STEEL, STEEL, EDGE, EMPTY, EMPTY, EMPTY, EDGE, DARK] + [STEEL] * 6, hd)
+    c = on(0, SLIT + .004, -.030); s.loft([[(c[0] + r_ * .072 * math.sin(tau * q / 10), c[1] - y_ + .10 * (r_ * .072 * math.sin(tau * q / 10)) ** 2 * 10, c[2] + r_ * .036 * math.cos(tau * q / 10)) for q in range(10)] for y_, r_ in ((-.012, .70), (.0, 1.0), (.012, .80), (.020, .35))], LIGHT, hd)      # the cold light in it
+    for a in (.34, .56, .78):                          # breathing slots, slanted
+        for m in (1, -1): s.strip([on(m * a, 1.155, .001), on(m * (a - .07), 1.098, .001)], [.0065, .0065], EMPTY, hd, .003, side=(math.cos(a), m * math.sin(a), 0))
+    s.pipe([(on(b, z, o), .013, .015) for b, z, o in ((0, 1.305, .002), (0, 1.37, .008), (0, 1.43, .012), (0, 1.49, .016), (0, 1.535, .014), (math.pi, 1.515, .014), (math.pi, 1.45, .012), (math.pi, 1.36, .008), (math.pi, 1.24, .004))], EDGE, hd, n=6, up=(0, 1, .3))      # ridge from brow to nape
+    # ---- what they carry. In the fist the thumb looks ahead (-y) when the arms are spread; the weapon points between thumb and fingers
+    def carried(k, lean):
+        m = 1 if k == "L" else -1; w = s.at(f"{k}_Hand"); o = (w[0] + m * .055, w[1], w[2]); d = unit((m * math.sin(lean), -math.cos(lean), 0)); side = (d[1], -d[0], 0); return (lambda u, v=0, t=0: add(o, add(mul(d, u), add(mul(side, v), (0, 0, t))))), s.only(f"{k}_Hand")
+    def blade(at, w, start, long, wide, thick, grip):
+        s.loft([[at(u, q * r, t_ * r) for q, t_ in ((1, 0), (.7, .7), (0, 1), (-.7, .7), (-1, 0), (-.7, -.7), (0, -1), (.7, -.7))] for u, r in ((-grip, .012), (start, .012))], DEEP, w); s.ball(at(-grip - .012), .020, EDGE, w, n=6, m=4)
+        s.loft([[at(start + u, q * wide * 2.6 * k, t_ * .014 * k) for q, t_ in ((1, 0), (.8, 1), (-.8, 1), (-1, 0), (-.8, -1), (.8, -1))] for u, k in ((-.010, .8), (.0, 1), (.012, .8))], DARK, w)
+        s.loft([[at(start + u, q * r, t_ * thick * k) for q, t_ in ((1, 0), (.30, 1), (-.30, 1), (-1, 0), (-.30, -1), (.30, -1))] for u, r, k in ((.008, wide, 1), (long * .45, wide * .94, 1), (long * .82, wide * .86, .9), (long, .002, .15))], EDGE, w)
+    if who == "soldier":
+        at, w = carried("R", .55); blade(at, w, .068, .44, .032, .010, .070)
+        e, w = s.at("L_LowerArm"), s.at("L_Hand"); mid = ((e[0] + w[0]) / 2 + .04, e[1], e[2]); only = s.only("L_LowerArm"); t = math.radians(25); out, long = (0, math.cos(t), math.sin(t)), (0, -math.sin(t), math.cos(t)); N = 20
+        disc = lambda r, off: [add((mid[0] + r * math.sin(tau * q / N), mid[1], mid[2]), add(mul(out, .098 + off), mul(long, r * math.cos(tau * q / N)))) for q in range(N)]
+        s.loft([disc(.10, .0), disc(.205, -.030), disc(.222, -.022), disc(.224, -.008), disc(.206, .004), disc(.184, .002), disc(.182, -.006), disc(.12, .016), disc(.070, .028), disc(.066, .042), disc(.046, .060), disc(.012, .070)], [DARK, DARK, EDGE, EDGE, EDGE, DARK, CLOTH, CLOTH, DARK, STEEL, EDGE], only)
+    if who == "spearman":
+        at, w = carried("R", .30); s.loft([[at(u, r * math.sin(tau * q / 6), r * math.cos(tau * q / 6)) for q in range(6)] for u, r in ((-.52, .010), (-.50, .015), (.70, .014))], [EDGE, WOOD], w)
+        s.loft([[at(u, r * math.sin(tau * q / 8), r * math.cos(tau * q / 8)) for q in range(8)] for u, r in ((.665, .015), (.675, .026), (.70, .026), (.725, .016))], DARK, w)
+        s.loft([[at(u, q * r, t_ * .012 * k) for q, t_ in ((1, 0), (.25, 1), (-.25, 1), (-1, 0), (-.25, -1), (.25, -1))] for u, r, k in ((.710, .012, 1), (.760, .046, 1), (.80, .040, 1), (.92, .002, .15))], EDGE, w)
+    if who == "captain":
+        at, w = carried("R", .55); blade(at, w, .075, .74, .046, .013, .150)
+        P = curve([(0, .112, 1.470), (0, .128, 1.570), (0, .195, 1.665), (0, .310, 1.650), (0, .400, 1.545), (0, .425, 1.385)], 11); R = (.020, .026, .040, .054, .062, .064, .060, .051, .038, .022, .003)
+        s.pipe([(p_, r_ * .62, r_) for p_, r_ in zip(P, R)], PLUME, hd, n=8, up=(0, .7, .7)); s.pipe([(P[0], .030, .030), (lerp(P[0], P[1], .75), .032, .032), (P[1], .024, .024)], DARK, hd, n=8, up=(0, 1, 0))
+    s.rough = set(range(len(s.F))); return s
+
+MAKE = dict(fighter=fighter, shield=shield, caster=caster, giant=giant, eldest=lambda j: giant(j, "eldest"), eater=lambda j: giant(j, "eater"), soldier=soldier, spearman=lambda j: soldier(j, "spearman"), captain=lambda j: soldier(j, "captain"))
+PALETTE = {k: ["6d747f", "969eaa", "444a56", "3c4353", "272b36", "0b0b12", "d6fff7", "46506a", "3f434b"] + ["6d747f"] * 7 for k in SOLDIERS}      # dull cold steel, no gold, nothing warm
+TALL = dict.fromkeys(SOLDIERS, .86)                    # how large the game shows them: short beside a hero

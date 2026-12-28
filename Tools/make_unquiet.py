@@ -74,7 +74,7 @@ def build(kind, picture=False):
     paint(body); body.modifiers.new("Armature", "ARMATURE").object = rig
 
     im = bpy.data.images.new("palette", 128, 64, alpha=True); px = np.ones((64, 128, 4), np.float32); up = np.linspace(0, 1, 64)
-    for c, h in enumerate(parts.COLOURS):
+    for c, h in enumerate(parts.PALETTE.get(kind, parts.COLOURS)):
         base = np.array([int(h[k:k + 2], 16) / 255 for k in (0, 2, 4)]); dark, light = (base, base) if c in parts.PLAIN else (base * (.56, .52, .64), np.clip(base * (1.16, 1.16, 1.14) + .015, 0, 1))
         for ch in range(3): px[:, c * 8:c * 8 + 8, ch] = np.interp(up, [0, .42, .60, 1], [dark[ch], base[ch], base[ch], light[ch]])[:, None]
     im.pixels.foreach_set(px.ravel()); im.filepath_raw = os.path.join(folder, "palette.png"); im.file_format = "PNG"; im.save()
