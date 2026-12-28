@@ -68,7 +68,7 @@ Orca can show the hierarchy (28 December 2026: the owner asked for it there, "bu
 
 - Workspaces under `.claude/worktrees/` stay hidden in Orca's list. Do not start a lead or worker there.
 - Names: `HG <team> lead`, `HG <team> · <task>`. Branches: `claude/<team>-lead`, `claude/<task>`. Put a longer brief into a file and name its path.
-- Reports and questions go by Orca mail, never typed into another session: `orchestration send --to orca_session_id:<id> --type merge_ready|question|status --subject '...' --body-file <file>`. The mail wakes the receiver. READY is `merge_ready`.
+- Reports and questions go by Orca mail, never typed into another session: `orchestration send --to orca_session_id:<id> --type merge_ready|question|status --subject '...' --body-file <file>`. A `status` wakes nobody: READY is `merge_ready`, BLOCKED and everything that needs an answer is `question`, work passed on is `handoff`.
 - Keep the card true: `worktree set --worktree active --comment '<status>'`.
 - Close: after the checks of "Closing a child", `worktree set --workspace-status completed`. `worktree rm` deletes the folder: only for a workspace you started, everything joined, nothing unsaved, never with `--force`.
 
