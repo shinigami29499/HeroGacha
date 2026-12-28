@@ -18,7 +18,7 @@ public static class RunCheck
     static void Look(Fighter f, Seen s, Last l)
     {
         if (l.runs > .33f) { s.seconds += Time.deltaTime; s.way += Flat(f.transform.position - l.at).magnitude; } l.at = f.transform.position;
-        l.runs = !f.Runs || f is Ranked { Dashing: true } || f.Carried || f.Pushed || f.Jerked || f.Seat != 0 || f.Shift != Vector3.zero ? 0 : l.runs + Time.deltaTime; if (l.runs < .33f) { l.stood[0] = l.stood[1] = false; return; }
+        l.runs = !f.Runs || f is Ranked { Dashing: true } or Hero { Piercing: true } || f.Carried || f.Pushed || f.Jerked || f.Seat != 0 || f.Shift != Vector3.zero ? 0 : l.runs + Time.deltaTime; if (l.runs < .33f) { l.stood[0] = l.stood[1] = false; return; }
         var body = f.GetComponent<Animator>(); s.pictures++; s.walks = f is Ranked { Walks: true } || s.mixed && s.walks; s.boxer |= f is Hero { Class: Job.Warrior }; float pelvis = f.Frame.Tilt(HumanBodyBones.Hips).x, chest = f.Frame.Tilt(HumanBodyBones.UpperChest).x; s.fold = Mathf.Max(s.fold, Mathf.Abs(pelvis - chest), Mathf.Abs(pelvis - f.Frame.Tilt(HumanBodyBones.Spine).x));
         for (int i = 0; i < Parts.Length; i++) { var t = f.Frame.Tilt(Parts[i]); s.low[i] = Mathf.Min(s.low[i], t.x); s.high[i] = Mathf.Max(s.high[i], t.x); if (i < 3) s.side = Mathf.Max(s.side, Mathf.Abs(t.y)); }
         float hip = (body.GetBoneTransform(HumanBodyBones.LeftUpperLeg).position.y - f.Drawn.y) / f.Frame.Leg; string Now() => $"{f.name}, {l.runs:0.0} s into the run, at {f.transform.position.x:0.0} {f.transform.position.z:0.0}"; if (hip < s.hipLow) { s.hipLow = hip; if (hip < 1.02f) s.low_ = Now(); } s.hipHigh = Mathf.Max(s.hipHigh, hip);

@@ -17,13 +17,13 @@ public partial class Fighter
     /// <summary>Only for checks: somebody has been cleansed out of a stun.</summary>
     public static System.Action<Fighter> Cleaned;
 
-    /// <summary>Takes burn, poison, stun and Weaken off. Whoever lies on the floor stands up as always, only without the wait. True: something was taken off.</summary>
+    /// <summary>Takes burn, poison, bleed, stun, silence, defense break and Weaken off. Whoever lies on the floor stands up as always, only without the wait. True: something was taken off.</summary>
     public bool Cleanse()
     {
-        if (!Alive) return false; bool had = Dizzy || Poisoned || Weakened;
+        if (!Alive) return false; bool had = Dizzy || Poisoned || Weakened || Silenced || Broken; had |= Drain() > 0;
         // The entries stay until Smart drops them in its next picture: the vow may cleanse while Smart walks through this list.
         foreach (var b in burns) { had |= b.level > 0 || b.stacks > 0; b.levels.Clear(); b.stacks = 0; }
-        poisoned = 0; weakUntil = 0;
+        poisoned = 0; weakUntil = silentUntil = brokenUntil = 0;
         if (Dizzy) { Cleaned?.Invoke(this); dizzy = 0; knocked = false; if (tumble == null || tumble.Now is Tumble.Part.None or Tumble.Part.Reels) stun = 0; }
         return had;
     }

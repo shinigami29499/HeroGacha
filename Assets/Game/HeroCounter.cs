@@ -102,7 +102,7 @@ public partial class Hero
         }
     }
 
-    protected override void Pinned(Fighter foe, Vector3 point) => Fx.Weak(foe, point, Aim);          // its mark sits on the sign of the blow, so it comes after it
+    protected override void Pinned(Fighter foe, Vector3 point) { if (!Assassin || aimed) Fx.Weak(foe, point, Aim); }          // its mark sits on the sign of the blow, so it comes after it
     protected override int Sparks(Fighter foe, in Strike s, Vector3 point)
     {
         return job == Job.Warrior && s.basic && ++hits % BurnEvery == 0 ? HitBurn : 0;

@@ -123,8 +123,14 @@ public static partial class Playground
                 Tab("Defense", "Reactions"); Light(); Pushed(); Stun();
                 Poses();
                 break;
+            case Job.Assassin:          // not offered before she has her own body
+                Skill(1, () => Now(h => h.AskPierce(Near(h)))); Skill(3, Ultimate); Skill(0, () => Struck(Hero.Fate.Evade)); Skill(2, () => Now(h => { Near(h).Bleed(h, Hero.BleedUses); h.Drill(1); }));
+                Tab("Actions"); Move("Attack 1", () => Blows(2)); Move("Attack 2", () => Blows(2, true)); Move("Dash", Dash);
+                Tab("Defense"); Move("Only evade", OnlyEvade); Move("Evade a shot", () => Struck(Hero.Fate.Evade, Foe.Order.Star)); Light();
+                Poses();
+                break;
             default:          // not designed yet
-                Skill(0, () => Blows(3)); if (kit.second == Kit.Second.Dome) Skill(1, () => Struck(Hero.Fate.Dome)); if (kit.second == Kit.Second.Slip) Skill(1, () => Struck(Hero.Fate.Evade)); Skill(3, Ultimate);
+                Skill(0, () => Blows(3)); if (kit.second == Kit.Second.Dome) Skill(1, () => Struck(Hero.Fate.Dome)); Skill(3, Ultimate);
                 Poses();
                 break;
         }

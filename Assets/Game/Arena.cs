@@ -18,11 +18,11 @@ public class Arena : MonoBehaviour
     static readonly float[] Rows = { 1.6f, -1.5f, 2.6f, .2f, -.7f, 2.1f, .9f, -2f };
     /// <summary>The round is being fought. False while both teams take their places.</summary>
     public static bool Fighting { get; private set; }
-    /// <summary>Only for checks: a team of five different classes instead of four times Lin and Celeste. Counts from the next start.</summary>
+    /// <summary>Only for checks: a team of five different classes (Mix, a check may put others there) instead of four times Lin and Celeste. Counts from the next start.</summary>
     public static bool Mixed;
     /// <summary>Only for checks: five times Lin, without Celeste. Counts from the next start.</summary>
     public static bool Lins;
-    static readonly Job[] Mix = { Job.Knight, Job.Warrior, Job.Assassin, Job.Mage, Job.Healer };
+    public static Job[] Mix = { Job.Knight, Job.Warrior, Job.Assassin, Job.Mage, Job.Healer };
     static readonly Job[] Team = Amounts.Team;          // for the check with five times Lin only: the team of the game is Progress.Team
 
     /// <summary>What number i of a round is. From round 2 on every fourth throws, from round 3 on every eighth is a knight, an assassin or a warrior who breaks up dashes. That warrior stands in the middle in even rounds and at the edge in odd ones.</summary>

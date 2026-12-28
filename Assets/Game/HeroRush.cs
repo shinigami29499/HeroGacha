@@ -8,7 +8,7 @@ public partial class Hero
     float rush = -1, rushRun, crouch, brake; Strike rushBlow; Fighter rushAt;          // rush: seconds since it began, -1: none
     /// <summary>On the way to a blow.</summary>
     public bool Rushing => rush >= 0 && Alive;
-    protected override bool OwnWay => Rushing || base.OwnWay;          // the run-up of an own blow is not held
+    protected override bool OwnWay => Rushing || Piercing || base.OwnWay;          // the run-up of an own blow is not held
     /// <summary>For the checks: how often this one has run to a blow.</summary>
     public int Rushes { get; private set; }
 

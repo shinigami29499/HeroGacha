@@ -82,7 +82,7 @@ public partial class Hero
     /// <summary>She goes with her staff: she walks only.</summary>
     public bool Walking => Healer && Celeste.Staff;
     /// <summary>Metres a second on her way.</summary>
-    public float Stroll => stride > 0 ? stride : Gait_ > 0 ? Gait_ : Kit.pace;
+    public float Stroll => stride > 0 ? stride : (Gait_ > 0 ? Gait_ : Kit.pace) * (Fleet ? FleetPace : 1);
     /// <summary>For finding a good place: more room to every enemy, and how far behind the own warriors she likes to be (the usual: 0 and 1.8).</summary>
     public float Room => Walking ? Celeste.Early : 0; public float Lag => Walking ? Celeste.Behind : 1.8f;
 
