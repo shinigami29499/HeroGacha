@@ -2,22 +2,19 @@
 
 Held by: `local_68eb75f7-6266-43aa-8d40-6ee978bf55e4` (release lead, Claude app, Sonnet 5.6), since 28 December 2026, about 21:20, from `orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae` (wrapped up). Branch `claude/release-lead-3`: it replaces `claude/release-lead-2` wherever "Handoff" names it. It stands under the coordinator `local_185ab84c-8d69-403f-807b-77fc9a211ecd`; report by SendMessage, not Orca mail. Older parts of this note are in Git (`git log -p Teams/release.md`).
 
-## In hand (29 December, about 02:45)
+## In hand (29 December, about 03:30)
 
-- **Out:** 1.24 (build 24), APK and Windows zip, `main` pushed (`b4837250`). See "Versions".
-- **Window:** VFX (`local_f29e9944-edd0-4c55-aae5-778284a10a73`, `bb76f844` for 1.25, about 30 minutes), then the motion lead (`local_f4dca1bd-3a27-4a38-ac4f-27ef25ab4a2a`, `claude/motion-lead-0f59e7`, Celestia's own body; `OwnBody` stays off until the films are judged), then the fight lead (`claude/celestia-staff` `929e6e48`, 1.25).
-- **The split of 1.25** (coordinator, 29 December, 02:50): each part ships when its own checks pass; two ready at once are built once.
-  - **1.25:** story scenes, eight chapters, crushing blow, the Unquiet, sound, number colours, no 1 2 3 on the fighters; Lin's fire only if the VFX turn passes that night.
-  - **1.25.1:** what was not ready: Lin's round fire, the new Fire Dome, Lin's card B, Celestia's own body once the coordinator has seen the film. `python Tools/release.py --point ...`
-  - **1.25.2:** the clean-up alone, after two clean full checks; the "fallen hero, hips" line first. `--point` again.
-  - Then the new look, 1.26 (Lielle, recruiting, stacks), 1.27 (Evamor).
-- **Clean-up (`claude/cleanup` `934d75f9`)** sits on top of the targeting fix `d96c8649` (in main); it is ready once its full check runs twice without the error and without "fallen, hips". Measured: draw calls 482-490 to 472-477, vertices 1.6M to 0.79M, meshes 183-255 to 112-143 MB, GPU 2.26 to 1.54 ms, same picture. `Tools/compile_player.sh` comes with it; until then run it from a temporary copy (`git show claude/cleanup:Tools/compile_player.sh`) before a release.
-- **1.26:** attack and defense stacks (`Teams/confirmed/stacks.md`), Lielle playable.
-- **Old lines of the full check:** six "glass:" finger lines and "moving row, after closing: nets 2" (editor state), "texts, holy: healing 22 in 2 numbers", "celeste, Unbroken Vow: burning stops at 66 %" (the fight lead mended the stunned line).
-- **When the owner is away from the PC:** open the .exe once in a window and try the mouse (coordinator). Still not done.
-- **Memory:** the build needs 6 GB free; the Windows build alone runs with about 5. "Quiet time" to the teams before a build, lift it after. Tell the teams when a speed measurement starts and ends.
+- **Owner's word for the night** (they sleep): "from now on until 7h tmr. u decide what best, do not ask. If thing is bad then just ship, I will check on final ouput / please make sure to wrap up everythingg by 6:45 so I can work remote from orca after". Small faults in looks hold nothing up; crashes, lost progress and fights that cannot end do.
+- **Times** (coordinator): 1.25 out about 04:30. 1.25.1: commits by 05:15, shipped by 06:10. No new Unity turn or build after 06:15. By 06:30 Unity idle (open, not in Play mode), no `heavy.lock`, `main` and every lead's branch pushed, a list of versions, branches and open work here.
+- **Out:** 1.24 (build 24), APK and Windows zip.
+- **1.25:** interface lead (`local_e412d9c7-48c9-4f76-b998-13e12002f268`) has the window since 03:12, branch `claude/interface-buttons-join`. In it: story scenes, eight chapters, crushing blow, the Unquiet, number colours, no 1 2 3 on the fighters. 1.24's fire and Fire Dome. Sound off and hidden (owner: "sound is really bad"). Simulator at `fb3c2ac4` (release lead): player compile ok, save checks ok (save format unchanged), every chapter's fights end (chapter 6 is the hardest: 33 % won on AUTO at level 4). Patch lines: the UI writer's, 6 lines (story; crushing blow, chapters, tap an enemy, AUTO, the Unquiet).
+- **1.25.1** (`python Tools/release.py --point ...`): VFX finer fire with trail (`local_f29e9944-edd0-4c55-aae5-778284a10a73`; `Storm.On` false until the owner accepts the new dome); motion lead (`local_f4dca1bd-3a27-4a38-ac4f-27ef25ab4a2a`, `b5608880`: Lin's boxing guard, Celestia's own body; `OwnBody` on only if their film shows staff, hands, sleeves and shoulders in order, model from `c3209ce3`); design lead: card B, face cards. UI writer's lines per item: ask them again or see their branch.
+- **1.25.2:** the clean-up (`claude/cleanup` `934d75f9`) alone, after two clean full checks; "fallen, hips" first. `Storm` is not dead code. Until it is in, run `Tools/compile_player.sh` from a temporary copy (`git show claude/cleanup:Tools/compile_player.sh`) before a release.
+- **Window order:** interface, then the 1.25 build, then VFX and motion (whoever is ready first), then the 1.25.1 run and build.
+- **Old lines of the full check:** six "glass:" finger lines and "moving row, after closing: nets 2" (editor state), "texts, holy: healing 22 in 2 numbers", "celeste, Unbroken Vow: burning stops at 66 %".
+- **To do with the .exe:** open it in a window and try the mouse (the owner is away now), after the 1.25 build.
+- **Memory:** the build needs 6 GB free; the Windows build alone runs with about 5. "Quiet time" to the teams before a build, lift it after.
 - **Unity stays open** (owner, 28 December: "no just don't close it"). Close no program of the owner's.
-- **Celestia's own body was turned down:** nothing shipped may show it (switch `Celeste.OwnBody` off; no `live.sh healer` for a release).
 
 ## Handoff (28 December)
 
