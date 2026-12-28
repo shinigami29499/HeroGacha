@@ -2,10 +2,10 @@
 
 - **Task:** "Optimzed perf and battery consumption without breaking the game or make it less smooth" (owner, 28 December 2026)
 - **Held by:** Orca worker `Orca · HG fight · perf`, under the fight lead `orca_session_id:005b64a7-58ac-478e-b687-ccf2f0b8c7e3`, since 28 December 2026
-- **Status:** waiting for the lead's run of `perf fight where` and `perf crowd where`, since 28 December 2026
-- **Plan:** 1. [x] measuring tool  2. [x] likely places  3. [x] first run by the lead (`D:/AnimeArt/HeroGacha/work/perf-before`)  4. changes: [x] memory, rows 1, 2, 3, 5, 6  [ ] main thread (needs the `where` run)  [x] set-pass  [x] rows 13, 14
-- **Result:** commits below; compiles, comments silent, simulator `lin 8 400` 12.00 and `mixed 8 400` 10.63; none of the changes seen in Unity yet
-- **Next step:** read the `where` lists; then main thread and whatever gives out the 15 KB a picture and the 1 MB once
+- **Status:** READY sent to the fight lead, waiting for the lead's measurement, since 28 December 2026
+- **Plan:** 1. [x] measuring tool  2. [x] likely places  3. [x] first runs by the lead (`D:/AnimeArt/HeroGacha/work/perf-before`)  4. changes: [x] memory, rows 1, 2, 3, 5, 6  [x] main thread: hair  [x] set-pass  [x] rows 13, 14
+- **Result:** commits below; compiles, comments silent; simulator `lin 8 400` 12.00 and `mixed 8 400` 10.63 last run before the hair and face changes, neither of which the simulator contains; none of the changes seen in Unity yet
+- **Next step:** read the lead's measurement and the line of `perf fight sway`
 - Brief: `D:/AnimeArt/HeroGacha/work/briefs/fight-perf.md`. No change to the motion files until the lead says the motion work is out.
 
 ## Steps
@@ -23,6 +23,23 @@
 | `e47cc63` | afterimage meshes used again, 16 kept | worst picture at dashes; "meshes" may show the 16 kept. Probably not the 1 MB once |
 | `353ba9f` | outline pass off where `_Line` is 0 (`Mood.cs`) | set-pass and draw calls, 8 of about 45 a fighter; picture identical (every pixel was clipped) |
 | `55147d3` | afterimage picture borrowed, not held | render textures about 55 MB between dashes |
+| `41f7c11` | tool: its own coroutines left out of the `where` list | nothing in the game |
+| `ff798fb` | hair: same maths, far fewer engine calls (`Sway.cs`) | main thread, part of the 1.44 ms (fight) / 1.83 ms (crowd) of `Sway.LateUpdate`; how much is not known yet |
+| `16e960f` | faces set without a new list (`Mood.cs`) | memory per picture, about 640 bytes fight, 830 crowd |
+
+## Proof that the hair moves as before
+
+`perf fight sway` (and `perf crowd sway`): every picture the old code (`SwayCheck.cs`, a copy of it as it was) and the new one run from the same state on the real bones; the report says the largest distance between them in mm, of the drawn end of a piece and of what a piece remembers. Expected: under 0.01 mm (rounding only). The times of such a run are not to be compared. When the answer is in, `SwayCheck.cs` and the three lines for it can go.
+
+Not done for the hair: a job (the transform reads and writes stay, more code and a new order among the `LateUpdate`s), and no rest while off the screen (13 fighters at most, seldom outside; the hair would jump when they come back). Cloth does not show in the `where` lists.
+
+## Main thread after the hair (from the `where` lists, mean of a picture, fight / crowd)
+
+`Fighter.LateUpdate` 0.88 / 1.18 ms (closed file), `Holy.LateUpdate` 0.19 / 0.30, `Hud.Update` 0.17 / 0.20 (interface), `Threads.LateUpdate` 0.13 / 0.25, `Hero.Update` 0.13 / 0.12. Each small; nothing taken from them.
+
+## Memory still given out
+
+`Fighter.LateUpdate`: 4.7 KB a picture in the fight, 6.6 KB in the crowd. `Pose` is a class (`Poses.cs:6`) and `Pose.Mix` (`Poses.cs:24`) makes a new one at every call: `Fighter.cs:372` (three for each standing fighter), `Fighter.cs:376` (one for each posed fighter), `Fighter.cs:374`, `Fighter.cs:401`-`415` (blows). Also `Poses.cs:393`: a new array at every pose with open hands. Read in the code, not measured line by line. Fix, not made (closed files): a `Mix` that writes into a pose the caller keeps; care where a pose is held on to (`start = pose` in `Fighter.Begin`, `from = Shown` in `Daze.cs`), those need a copy.
 
 ## Set-pass calls: why about 48 a fighter
 
