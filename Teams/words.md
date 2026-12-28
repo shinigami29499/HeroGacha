@@ -186,14 +186,20 @@ Order of the coordinator: Lielle's texts, every word in the order a player meets
 
 **Story is the only game mode** (owner, 28 December 2026, `Teams/confirmed/game-rules.md`). No text for players names an endless fight or a best round.
 
-## Evyn & Nyve, the hero of two bodies (1.27)
+## Evamor, the hero of two bodies (1.27)
 
-Rules: `Teams/confirmed/twins.md` (`4060e85f`). Names by the story lead, agreed to on 29 December 2026, open to the owner's change. Evyn is the black one, a knight when alone; Nyve is the white one, a ranger when alone.
+Rules: `Teams/confirmed/twins.md` (`4060e85f`). Skill names by the story lead, agreed to on 29 December 2026. The hero's names were chosen the same day, and the owner has not judged them yet (`Design/story/NAMES.md` on `claude/story-lead-2-d89135`; at first they were Evyn & Nyve):
+
+- **Evamor:** the whole hero while both stand.
+- **Eva:** the black one, life; a knight when alone.
+- **Mor:** the white one, death; a ranger when alone. Her name sounds like "more", so no text puts it where "more" would make sense too: "Mor marks three enemies", never "Mor damage" or "heal Mor".
+
+When one falls, the name on the health bar becomes Eva or Mor.
 
 | Form | Skill | Ultimate | Passives |
 |---|---|---|---|
 | Together, supporter | Tipping Scale | Full Circle | In Her Shadow; The Other Half |
-| Nyve alone, ranger | Numbered Days | Last Snow | |
-| Evyn alone, knight | Come and Try | Sheltering Night | |
+| Mor alone, ranger | Numbered Days | Last Snow | |
+| Eva alone, knight | Come and Try | Sheltering Night | |
 
 No name yet: the class passives of supporter, ranger and knight, because the rules do not say what they do. The texts are written once the fight lead has built the rules. What the rules call a shield is a "barrier" in the texts, the word the game explains already.
