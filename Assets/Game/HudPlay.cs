@@ -53,7 +53,7 @@ public partial class Hud
         static string Pace() => Playground.Speed > .9f ? "Speed 1x" : Playground.Speed > .4f ? "Speed 1/2" : "Speed 1/4";
         Key(side, Margin, FootY, third, Finger, Pace(), "playslow", () => Playground.Speed = Playground.Speed > .9f ? .5f : Playground.Speed > .4f ? .25f : 1, () => Playground.Speed < .9f, null, says: Pace);
         Key(side, Margin + third, FootY, third, Finger, "By herself", "playalone", () => Playground.Alone = !Playground.Alone, () => Playground.Alone, null);
-        Key(side, Margin + 2 * third, FootY, third, Finger, "Reset", "playreset", () => { Fx.Paused = false; Playground.Reset(); }, null, null, true);
+        Key(side, Margin + 2 * third, FootY, third, Finger, "Reset", "playreset", () => { Fx.Paused = false; Playground.Reset(); }, null, null);
         playFixed = lamps.Count; Body();
     }
 

@@ -80,8 +80,7 @@ public partial class Hud
         chapterOver = sum - room;
 
         // On into the fight.
-        const float bw = 460, bh = 150; var go = At(all, 1920 - 40 - bw, 908, bw, bh); places["chapterfight"] = go; Flat(At(go, 0, 8, bw, bh), new Color(.45f, .16f, .02f, .34f)).Cut(30).Soft(26);
-        var face = Flat(At(go, 0, 0, bw, bh), new Color(1, .55f, .18f)).Cut(30).Foot(new Color(.91f, .37f, .07f)); OnTap(face, () => Open("")); Word(At(go, 0, 0, bw, bh), "Fight", 66, Color.white, TextAnchor.MiddleCenter, true, false);
+        Orange(all, 1920 - 40 - MainW, 908, true, "chapterfight", "Fight", () => Open(""));
     }
 
     /// <summary>Only for checks: how many chapters there are, and how far the text of the open one runs past its panel.</summary>

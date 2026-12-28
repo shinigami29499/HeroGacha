@@ -97,13 +97,11 @@ public partial class Hud
         const float bw = 960, gap = 20, t = (bw - 2 * gap) / 3; var block = Box(r, new Vector2(1, 0), -right, 40, bw, 840, new Vector2(1, 0)); float room = wide - right - (cx + cw + 40); block.localScale = Vector3.one * Mathf.Clamp(room / bw, .7f, 1);
         void Way(int i, string sign, bool menu, string name, string note, string place, Action act)
         {
-            var b = Tile(block, i * (t + gap), 210, t, 330, place, Color.white, act); var s = At(b, 34, 40, 96, 96); if (menu) MenuSign(s, sign, Fire); else Sign(s, sign, Fire);
-            Word(At(b, 30, note == "" ? 250 : 210, t - 40, 60), name, 44, Ink, thick: true, dark: false); if (note != "") Word(At(b, 30, 268, t - 40, 40), note, 28, Lead, dark: false);
+            var b = Tile(block, i * (t + gap), 250, t, 420, place, Color.white, act); var s = At(b, 34, 44, 120, 120); if (menu) MenuSign(s, sign, Fire); else Sign(s, sign, Fire);
+            Word(At(b, 30, note == "" ? 340 : 300, t - 40, 60), name, 44, Ink, thick: true, dark: false); if (note != "") Word(At(b, 30, 358, t - 40, 40), note, 28, Lead, dark: false);
         }
         int many = Everybody().Count; Way(0, "heroes", false, "Heroes", many == 1 ? "1 hero" : $"{many} heroes", "homeheroes", () => Open("heroes")); Way(1, "melee", false, "Team", "positions", "hometeam", () => Open("team")); Way(2, "fist", false, "Playground", "Try a hero", "homeplayground", () => { toHome = true; Try(Playground.Who); });
 
-        var story = At(block, 0, 560, bw, 280); places["homeplay"] = story; Flat(At(story, 0, 10, bw, 280), new Color(.45f, .16f, .02f, .34f)).Cut(36).Soft(30);
-        var face = Flat(At(story, 0, 0, bw, 280), new Color(1, .55f, .18f)).Cut(36).Foot(new Color(.91f, .37f, .07f)); Flat(At(story, 16, 16, bw - 32, 248), A(Color.white, .38f)).Cut(26).Line(3); OnTap(face, () => Open("chapters"));
-        MenuSign(At(story, 70, 70, 140, 140), "book", Color.white); Word(At(story, 260, 66, 640, 150), "Story", 120, Color.white, thick: true, dark: false);
+        Orange(block, bw - MainW, 840 - MainH, true, "homeplay", "Story", () => Open("chapters"), "book", true);
     }
 }
