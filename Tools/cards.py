@@ -3,7 +3,7 @@ The originals are only read. After a change run it again and let Unity import th
 
   fight.png     all that the fight and the page of the team positions show, one sheet of 1024 x 1024. Its fields are the same for every hero and stand in Hud.cs (Pictures):
                 five portraits, five bands with the eyes for the call of the ultimate, the skill and the ultimate as squares with the face or the main sign in the middle, the ultimate also as a small card
-  portrait.png  the large card of the hero page, in the shape of the hero's card: 5:7 (668 x 936); Celestia still the older 668 x 1156
+  portrait.png  the large card of the hero page, in the shape of the hero's card: 5:7 (668 x 936); the same for every hero
                 Where the card moves (moving.py) it is one moment of the same loop, so both fit over each other
   skill0-3.png  the four skills of the hero page as squares, in the order of Kit.skills; the skill and the ultimate look the same on the tiles of the fight
 
@@ -23,11 +23,10 @@ HEROES = {
         cards=[("rising-square", (40, 0, 680, 680)), ("dome-square", (0, 0, 1024, 1024)), ("ember-square", (0, 0, 1024, 1024)), ("dragon-square", (0, 0, 1024, 1024))], ultimate=("dragon", (200, 50, 920, 1369))),
     "lielle": dict(       # no skills and no ultimate yet: her class is not designed, so her sheet holds only the face and the eyes
         faces=[("card", (222, 66, 228, 341))], eyes=[("card", (201, 186, 290, 107))], portrait=("card", (0, 0, 720, 1008)), shape=(668, 936), cards=[]),
-    "celeste": dict(
-        faces=[("portrait", (250, 155, 600, 897)), ("portrait2", (279, 203, 600, 897)), ("portrait3", (241, 238, 600, 897)), ("portrait4", (353, 230, 600, 897)), ("portrait5", (283, 296, 600, 897))],
-        eyes=[("portrait", (198, 329, 700, 258)), ("portrait2", (228, 359, 700, 258)), ("portrait3", (191, 415, 700, 258)), ("portrait4", (303, 440, 700, 258)), ("portrait5", (233, 465, 700, 258))],
+    "celeste": dict(      # her 5:7 card, the version the owner picked (B): one face and one band of the eyes for all five places, as Lin's
+        faces=[("card", (221, 104, 248, 371))], eyes=[("card", (225, 186, 280, 103))],
         ultimate=("return", (116, 340, 920, 1369)),
-        portrait=("moving/still", (0, 0, 720, 1247)), cards=[("third", (60, 170, 1000, 1000)), ("sanctuary-square", (0, 0, 2048, 2048)), ("vow-square", (0, 0, 2048, 2048)), ("return-square", (0, 0, 2048, 2048))]),
+        portrait=("card", (0, 0, 720, 1008)), shape=(668, 936), cards=[("third", (60, 170, 1000, 1000)), ("sanctuary-square", (0, 0, 2048, 2048)), ("vow-square", (0, 0, 2048, 2048)), ("return-square", (0, 0, 2048, 2048))]),
 }
 SHEET = 1024
 FACE, EYES, SKILL, ULTIMATE = (200, 299), (504, 186), (186, 186), (125, 186)
