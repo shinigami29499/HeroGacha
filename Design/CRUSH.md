@@ -19,13 +19,15 @@ Return to Light hits no enemy, so it does not interrupt.
 
 Tried in the simulator with three ways of playing. *Never*: nobody touches the phone. *AUTO*. *Well*: a player who keeps one ultimate ready, taps it .6 s after a blow begins, and uses the others at once.
 
+The round in which the team falls in the endless fight, which the game no longer offers but which measures well:
+
 | | Never | AUTO | Well | Well before AUTO |
 |---|---|---|---|---|
 | Review's first numbers (45 %, every 9 s, +25 %, 30 mana), 12 fights | - | 11.9 | 13.2 | 1.3 |
-| Chosen, the 24 fights it was chosen on | - | 10.8 | 13.2 | 2.4 |
-| **Chosen, 96 new fights** | **6.6** | **10.7** | **12.8** | **2.0** |
+| Numbers above, before the slower ultimates, 96 new fights | 6.6 | 10.7 | 12.8 | 2.0 |
+| The same with the slower ultimates of 29 December, 24 new fights, twice | 6.9 and 6.8 | 9.3 and 9.6 | 11.1 and 11.9 | 1.8 and 2.3 |
 
-The number is the round in which the team falls in the endless fight. Trust the last line: the fights a version was chosen on flatter it. Two smaller new sets of 24 gave 1.6 and 2.0, so the true distance is about 2, give or take .4.
+So the distance is about 2 rounds. Fights a version was chosen on flatter it, therefore only new fights stand here.
 
 More mana alone (60 or 100), mana for the whole team, or a longer weakness changed little. What counts is how much a landed blow costs.
 

@@ -707,10 +707,10 @@ public partial class Fighter : MonoBehaviour
     public void Take(Fighter by, Strike s, Vector3 point)
     {
         Landed?.Invoke(this, by, s); Sound.Struck(this, by, s);
-        float comes = Comes(by), force = (s.force > 0 ? s.force : s.damage / by.Normal) * comes, loss = Mathf.Min(Health, Bear(s.damage * comes * by.Dealt)); bool striking = Striking; Health -= loss; Texts.Number(this, loss, s.kind, s.critical); if (by != this) { by.Scored(this, loss); by.Weakens(this); if (Alive && s.burn + by.Sparks(this, s, point) is > 0 and var lit) Sear(by, lit); Wounded(by, s, point); if (s.great) Shaken(by); }
+        float comes = Comes(by), force = (s.force > 0 ? s.force : s.damage / by.Normal) * comes, loss = Mathf.Min(Health, Bear(s.damage * comes * by.Dealt * Arena.Pressing)); bool striking = Striking; Health -= loss; Texts.Number(this, loss, s.kind, s.critical); if (by != this) { by.Scored(this, loss); by.Weakens(this); if (Alive && s.burn + by.Sparks(this, s, point) is > 0 and var lit) Sear(by, lit); Wounded(by, s, point); if (s.great) Shaken(by); }
         var away = Flat(transform.position - by.transform.position); away = away == Vector3.zero ? by.Aim : away.normalized;
-        bool heavy = s.heavy && (!s.mild && !Firm && !Unmoved && !Breathes || !Alive), through = !(Sealed && Alive) && Breaks(heavy, force); Met?.Invoke(this, !through ? Impact.Flinch : !Alive ? Impact.Fall : heavy ? Impact.Heavy : Impact.Mini, striking, s);
-        if (!through) { Spared(); Flinch(s.low ? away * -.7f : away); if (s.hand) Plant(); Fx.Graze(Hits.Land(this, by, s, Impact.Flinch, point, away, by.Tone), away, by.Tone, s.heavy ? 1.5f : 1); return; }
+        bool heavy = s.heavy && (!s.mild && !Firm && !Unmoved && !Breathes || !Alive), through = !(Sealed && Alive) && Breaks(heavy, force, s.Last && by is Hero && this is not Foe { Giant: true }); Met?.Invoke(this, !through ? Impact.Flinch : !Alive ? Impact.Fall : heavy ? Impact.Heavy : Impact.Mini, striking, s);
+        if (!through) { Spared(); if (s.Last && by is Hero && Alive && !Sealed && !Unmovable && this is not Foe { Giant: true }) push = away * s.push * Shoved; Flinch(s.low ? away * -.7f : away); if (s.hand) Plant(); Fx.Graze(Hits.Land(this, by, s, Impact.Flinch, point, away, by.Tone), away, by.Tone, s.heavy ? 1.5f : 1); return; }
         if (Trodden(by, s, point, away)) return;
         Cancel();
         Face(-away);
@@ -758,6 +758,7 @@ public partial class Fighter : MonoBehaviour
 
     /// <summary>How much this one takes before a light blow stops it.</summary>
     public virtual Defence Toughness => Defence.Hero;
+    const float Shoved = .6f;                         // so much of the push of a last blow is left for whoever cannot be stunned now
     int kept;                                         // blows that have kept it up in the air since it was thrown
     float worn, rested, steady;                       // poise used up; seconds since the last blow that used some; seconds light blows cannot stun
     /// <summary>For the checks: nothing of the poise is used up, and light blows count. Share of a blow that comes through.</summary>
@@ -765,9 +766,10 @@ public partial class Fighter : MonoBehaviour
     public float Open => Comes(null);
 
     /// <summary>Does this blow stop what the one who is hit does? If not, it is only a flinch.</summary>
-    bool Breaks(bool heavy, float force)
+    /// <param name="end">The last blow of a hero's chain: it always goes through, however much poise is left. Whoever has just been stunned or is immune to stun keeps the head clear and is only shoved (Shoved).</param>
+    bool Breaks(bool heavy, float force, bool end = false)
     {
-        if (!Alive) return true; var d = Toughness; if (!heavy && Clearheaded && !flying) return false;
+        if (!Alive) return true; var d = Toughness; if (!heavy && Clearheaded && !flying) return false; if (end) { kept = 0; worn = 0; steady = d.steady; return true; }
         if (!flying || heavy) kept = 0;
         if (!heavy && !(flying && kept++ < 2))        // whoever flies is kept up by two more blows, not for ever
         {

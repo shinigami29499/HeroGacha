@@ -15,6 +15,7 @@ public static class Trial
         public bool eldest;                       // the giant's crushing blow is wider and comes more often
         public int wave;                          // they come in groups of so many, the next one when only a few are left; 0: one after the other
         public float crowd = 1;                   // times the number of enemies
+        public float might = 1;                   // times the damage of their blows
         public int through;                       // every third enemy walks past the heroes to the light behind them; this many there and the fight is lost; 0: nobody does
         public bool hunted;                       // all who are free go for one hero
         public bool eater;                        // the giant has swallowed a light for every crushing blow that nobody stopped, and grows with it
@@ -26,11 +27,11 @@ public static class Trial
         new() { start = 0, life = 1.4f, crowd = 1.6f, plain = true, ready = true },
         new() { start = 2, life = Shorter, crushFrom = 1, gentle = true },
         new() { start = 4, life = Shorter, crushFrom = 1, ambush = true },
-        new() { start = 6, life = Shorter, crushFrom = 1, eldest = true },
-        new() { start = 7, life = Shorter * .7f, crushFrom = 1, wave = 7, crowd = 1.6f },
+        new() { start = 5, life = Shorter, crushFrom = 1, eldest = true },
+        new() { start = 6.5f, life = Shorter * .7f, crushFrom = 1, wave = 7, crowd = 1.6f },
         new() { start = 7, life = Shorter, crushFrom = 1, through = 5 },
-        new() { start = 6, life = Shorter, crushFrom = 1, hunted = true },
-        new() { start = 9, life = Shorter, crushFrom = 1, eater = true },
+        new() { start = 4.5f, life = Shorter, crushFrom = 1, hunted = true },
+        new() { start = 6, life = Shorter, crushFrom = 1, eater = true },
     };
     const float Shorter = .7f;
     /// <summary>Only for checks: a rule of a chapter, so that it can be tuned.</summary>

@@ -53,6 +53,9 @@ public partial class Foe
     /// <summary>So many heroes would be hit if they stayed where they are.</summary>
     int Reaches() { int n = 0; foreach (var h in Hero.Team) if (h && h.Alive && Flat(h.transform.position - transform.position).magnitude < RingWide - .6f) n++; return n; }
 
+    /// <summary>The last one or two of a round: they no longer keep their distance, guard a front or wait in a second ring, but go for the heroes.</summary>
+    bool Final => !Dummy && Arena.Fighting && Arena.Coming == 0 && Left <= 2;
+
     void Heave()
     {
         Cancel(); Halt(); Crusher = this; crushing = true; landed_ = false; crushed_ = 0; Crushes++; Resist(true, true, CrushWind + .2f); Sound.Play(Tones.Kind.Warning); if (prey) Face(prey.transform.position - transform.position); target = null; ByHand = false; since = 0; Begin(Crush);
