@@ -324,7 +324,7 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 ### Lin | Warrior
 - [on:Chance:] [n:@block%]
 - [on:Angle:] [n:@angle] degrees
-- [on:Fire Dome:] stops every hit from any side, even during a [stun:stun]
+- [on:Fire Dome:] stops every hit from any side
 ### Enemy warriors | Warrior
 - [on:Who:] also enemies without a class sign
 - [on:Chance:] [n:@classblock%], light blows only
@@ -354,14 +354,22 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 ! Walk Lin up to the thrower.
 ### Lin
 - [on:Block or evade:] as against a blow
-- [on:Fire Dome:] sends the star back
+- [on:Fire Dome:] [deflect:deflect] the star
+
+## Deflect | again
+= Send a shot back to whoever threw it.
+- [on:Counts:] shots only, not blows
+- [on:Damage:] the dome still takes it
+### Lin
+- [on:From:] her Fire Dome
 
 ## Immune | lock
 = Not affected by the named effect.
 - [on:Note:] an immune fighter still takes damage
 - [on:Dragon Flame:] cannot throw or stun the immune, the damage is the same
 ### Lin: Fire Dome
-- [on:Immune to:] [push:push back], [down:knockdown], [stun:stun]
+- [on:Immune to:] [cc:crowd control]
+- [on:That is:] [push:push back], [down:knockdown], [pull:drag], launch, [stun:stun], [mini:mini stun]
 ### Celestia: Sanctuary
 - [on:Immune to:] [push:push back], [down:knockdown]
 - [on:Not to:] [stun:stun]

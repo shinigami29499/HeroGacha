@@ -1,12 +1,30 @@
 # Interface team
 
-Held by: Claude `orca_session_id:a1780360-6a37-43d8-a487-ee2827d5f74c`, interface team lead (Orca workspace `HG-interface-lead`, branch `claude/interface-lead`), since 28 December 2026, from `orca_session_id:8fefd2d2-bce5-4c7e-ab5a-5834ff579170` (retired). `main` merged in (b27a544).
+Held by: Claude `orca_session_id:b41847e2-bfb5-47ca-a371-837138d42bd8`, interface team lead (Orca workspace `Orca-HG-interface-lead`, branch `claude/interface-lead-2`), since 28 December 2026, from `orca_session_id:a1780360-6a37-43d8-a487-ee2827d5f74c` (retired). Nothing in hand, no worker open; waiting for a task.
 
 Less battery on the pages and the block "Stance" line (fight lead, 28 December 2026): passed with the fight's `a18197e` (unity-turn `dc121bd`, `touch "buttons and menus,teams"`, 0 WRONG), sent for 1.11. The camera draws nothing under a covering page; a still page is drawn about 30 times a second; a new movement on a page must be added to `Moving()` in `HudRest.cs`. Hero pages with moving cards stay at the full rate. Nothing measured on a phone. In the same turn an old fault of the hero page was found in a picture and mended (`d32bd06`, `Prose.cs`: a text showed another text's letters when the font sheet was made anew): look at the pictures, 0 WRONG does not show this. **Stop play (`live.sh stop`) before `refresh`**: a refresh during play fills the log with errors that are not the code's.
 
 "Keep screen on" (owner, 28 December 2026): a switch under "Screen" on Settings, default on (`1cc4bdf`, joined). Passed its Unity turn (unity-turn `c483263`, 0 WRONG) and sent to the release lead for the version after 1.11. Not tried on a phone.
 
-New team rules (`WORKING.md`, 28 December 2026): a worker is a temporary subagent (Agent tool, `isolation: "worktree"`, sonnet, high), the lead writes the core work itself. The worker chat "help book" (`45d32d57`) is closed (marked completed, folder kept); page drawings outside Unity: `D:/AnimeArt/HeroGacha/interface/mock`. The help book cannot be walked outside Unity. Typed numbers in `help.txt` checked against the code on 28 December 2026: none wrong, the enemy count of round 1 worded clearly (not yet run in Unity; goes with the next turn).
+## Handoff to the next lead (28 December 2026)
+
+Why: this lead's history passed about 150k tokens (`WORKING.md`, "Leads: how long they live", c). The main session starts the fresh lead. Work on branch `claude/interface-lead`. Sessions: main `7f390958-ba90-45a5-b8f7-7ea4dad754b5`, release lead `9143f8c0-7c8d-4fc0-89bd-8d21444bfaae` (since 28 December; `fed68bfb` retired), fight lead `89cba57f-d86f-4a27-baac-6b48d1243251` (branch `claude/fight-lead-2`; `005b64a7` retired) (all `orca_session_id:`).
+
+Open points:
+
+- `3710598` (help lines for the two-finger zoom, and "6 in round 1") shipped in 1.14: both entries looked right in Unity, `touch "buttons and menus"` 0 WRONG (release lead, 28 December 2026).
+- Sound settings (owner: "Add settings . Allow sound setting, fps or hz change"): the game has no sound; waiting for the owner's answer. Do not build.
+- Nothing is measured on a phone. 90 and 120 frames and "Keep screen on" are untried there.
+- The closed worker chat's folder `HG-interface-help-status` is kept; nothing in it is still needed.
+
+How this team works:
+
+- Write the core work yourself. A worker is a temporary subagent (Agent tool, `isolation: "worktree"`, sonnet, high) that makes its own branch `claude/<task>`; its brief names goal, context, files, log and "done". Read its diff and its verdicts: a worker once passed a misleading line.
+- Outside Unity: `bash Tools/compile.sh`, `D:/AnimeArt/env/Scripts/python.exe Tools/comments.py`, `bash Tools/sim/run.sh build`. The help book cannot be walked there.
+- Unity turn: booked with the release lead. Take `D:/AnimeArt/HeroGacha/work/heavy.lock` (with `who.txt`). In `E:/Project/HeroGacha`: `git checkout -B unity-turn main`, `git merge --no-ff <commit>`, `bash Tools/live.sh stop` first, delete `Logs/live-errors.txt` and `Logs/demo/log.txt`, then `refresh`, `build`, `touch "buttons and menus"` (more parts: `teams`, `playground`). Wait for `touch: end of` in `Logs/demo/log.txt`; count `WRONG` there and `Exception` in `Logs/editor.log` after the line noted before. Look at the pictures. Then `stop`, `git checkout main`, remove your own lock, leave Unity open. Send `merge_ready` with the unity-turn commit and patch note lines (the release lead writes `notes.txt`).
+- A new thing needs a help entry (`help.txt`, `Design/WORDS.md`). Saved settings live in `Saved.cs`. A new movement on a page goes into `Moving()` in `HudRest.cs`. A place to touch is at least 144 canvas units; pages are 1080 units high, and a size taken from the canvas before it has one is wrong (the playground panel once shrank that way).
+
+The sections below the open task table are history.
 
 ## Open tasks and who holds them
 
@@ -43,11 +61,6 @@ In code: `Slab.Round` cuts the corner, `Slab.Capsule` keeps it round. A new long
 - Owner bug "celeste card not start animated instantly on menu open": the second moving card stood still up to 1.2 s to keep blinks apart; it now moves at once, slower until the gap is there (`HudFilm.cs`). Not run in Unity.
 - Fire Dome text: no damage when the time runs out (owner: "lin fire dom now no longer aaply damage when time run out"). The rule itself is on `claude/rules-30db51`. For the notes of 1.3: "Lin, Fire Dome: no longer deals damage when its time runs out. Broken by hits, it still bursts into fire."
 - Compiles outside Unity. Screens drawn outside Unity only. The main session is testing `6e51fab` in Unity now.
-
-## Next
-
-1. Unity test of `6e51fab` (one run): pages work, `HudFade` cured. `hold less ... drawn False` cured in `BookCheck.cs` (the check looked before the panel had come in, right after a reopened page; inferred, not yet run). Watch for it in the next run. Why the page was left to `heroes` during that check is not known. `marks: pictures 3 of 6` is the fight team's.
-2. Show the owner the running pages and take their wishes.
 
 ## Open
 

@@ -2,10 +2,10 @@
 
 - **Task:** "Change the agent org chart only" (owner, 28 December 2026): three levels, then "apply to current work flow" and "update the agent work flow generic and push to git". Approved with "Okay do what u think best".
 - **Held by:** orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5 (main session), since 28 December 2026
-- **Status:** working, since 28 December 2026
-- **Plan:** [x] read, [x] test that a lead can spawn a worker, [x] show plan and get approval, [x] save originals, [x] edit, [x] one real task through all three levels, [x] general rules pushed, [ ] replace the large leads, one at a time
+- **Status:** done, since 28 December 2026
+- **Plan:** [x] read, [x] test that a lead can spawn a worker, [x] show plan and get approval, [x] save originals, [x] edit, [x] one real task through all three levels, [x] general rules pushed, [x] replace the large leads, one at a time
 - **Result:** rules changed in `7c41e1e`; general repository pushed (`f87ab7b`, patch notes `edb7955`); test passed
-- **Next step:** when the design lead reports its handoff, start its fresh lead from the team note, then close the old one
+- **Next step:** none
 
 This note is kept: it is not removed like a worker's log.
 
@@ -28,7 +28,7 @@ The owner ordered it. The 150k number is the main session's estimate (owner: "do
 ## Sessions
 
 - Kept: main; the four leads for now.
-- To be replaced under rule c, each when its work in hand is finished: design (about 301k), fight (303k), release (348k), interface (158k). Replaced, with their old workspaces removed and branches kept: interface by orca_session_id:b41847e2-bfb5-47ca-a371-837138d42bd8, release by orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae, fight by orca_session_id:89cba57f-d86f-4a27-baac-6b48d1243251. Seven finished worker workspaces removed too (owner: "I want old unneed session to close"). Design is still to be replaced.
+- To be replaced under rule c, each when its work in hand is finished: design (about 301k), fight (303k), release (348k), interface (158k). Replaced, with their old workspaces removed and branches kept: interface by orca_session_id:b41847e2-bfb5-47ca-a371-837138d42bd8, release by orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae, fight by orca_session_id:89cba57f-d86f-4a27-baac-6b48d1243251. Seven finished worker workspaces removed too (owner: "I want old unneed session to close"). Design replaced by orca_session_id:45518e5c-5a75-43e3-82ed-96650d40f5ce (handoff `ea2eac1`); all four leads are fresh.
 - Old worker sessions: each lead closes its own once their current task is done. The interface lead closed one.
 
 ## Test
