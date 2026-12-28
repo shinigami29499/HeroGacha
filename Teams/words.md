@@ -50,6 +50,20 @@ In the branches, not yet in `main` or seen in Unity (Interface lead, 28 December
 | Pause menu, under Playground | empty | Try a hero |
 | Restart tile | Restart, from round 1 | unchanged |
 
+## Words for the title and home screens (sent to the Interface lead, 28 December)
+
+Branch `claude/interface-home`, `HudHome.cs`; drawings in `D:\AnimeArt\HeroGacha\interface\pictures\ui2`.
+
+| Where | Word |
+| --- | --- |
+| Title screen, under Afterquiet | Tap to start |
+| Home, big button | Fight (the drawing says Story, but there is no story in that fight yet) |
+| Home, tile for the world's story | Story, as in the pause menu |
+| Home, tile for What's new | News |
+| Under the hero's name | Fire warrior, Light healer |
+
+**When chapters exist:** the big button becomes Story; the world's story tile (home and pause menu) and its page title become Records. The later screens come screen by screen; check each word against what the screen does today.
+
 ## What is left
 
 - [x] Game name in the update line (`Updates.cs`, "Allow installs for Afterquiet"). `productName` in ProjectSettings still says Hero Gacha; it has to change in the same release, or Android's settings show the old name (STATE.md).
@@ -58,11 +72,12 @@ In the branches, not yet in `main` or seen in Unity (Interface lead, 28 December
 
 ## Patch note lines for the next version
 
-The first line goes only into a release that changes `productName` too; the other two only into one that holds the new playground and pause menu. The first stands above the groups, the others under `## Screens`.
+The first line goes only into a release that changes `productName` too; each of the others only into one that holds what it names. The first stands above the groups, the others under `## Screens`.
 
 - The game has a new name: Afterquiet.
 - Playground: skills and moves are on one board, and the moves every hero shares are under Everyone.
 - Pause menu: a new look with larger buttons, and the legend of the world is under Story.
+- The game now opens with a title screen, then a home screen that leads to the fight, your heroes and the playground.
 
 ## Waiting for the owner
 
