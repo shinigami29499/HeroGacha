@@ -8,7 +8,7 @@ Lead: "HG design lead", branch `claude/design-lead`, folder `C:/Users/hangu/orca
 
 | Task | Holder | Branch | Log | Status |
 | --- | --- | --- | --- | --- |
-| Lin's boxing posture | lead (worker done) | `claude/lin-posture-join` `dec8b0b` | `Teams/work/lin-posture-join.md` | joined here (`a2719cd`, compiles, comments silent, not seen in Unity); the diff also brings the fight stack of `claude/lin-attacks`; Unity turn asked from the fight lead, then pictures for the owner |
+| Lin's boxing posture | lead (worker done) | `claude/lin-posture-join` `dec8b0b` | `Teams/work/lin-posture-join.md` | joined here (`a2719cd`, compiles, comments silent, not seen in Unity); the diff also brings the fight stack of `claude/lin-attacks`; the fight lead's Unity turn is running (28 December), log and pictures to come |
 | Lin's shoulders | background worker `lin-shoulders` of the main session | `claude/lin-shoulders` | `Teams/work/lin-shoulders.md` there | working, model not built yet |
 | Celestia's staff and film | background worker of the main session | `claude/angry-moser-adf22d` | `Teams/work/celeste-staff.md` there | working |
 
@@ -64,7 +64,7 @@ Owner, 28 December 2026: "Tell ur agen to not ask for obvious and to do when con
 | One common movement set | table done; common dash and teleport open (fight team) | `c50373e`, `Teams/work/move-table.md` |
 | Two basic attacks, one animation a skill | partly: table and six poses in `main`; Lin's attack 1 and 2 with the fight team; draft heroes wait for the owner's design | `3ffb0c3`, `0ffc35a` |
 | Lin's attack 1 and 2, design part | liver shot pose done, not in `main` (fight team). Open with the owner: front hand hook has no recording, "Mma Kick" is head high | `3d60ae2` |
-| Block looks | Lin decided: `Poses.Cover` plus a short jolt, not the recorded block; sent to the fight lead to build, not built. The knight's block and design wait for the owner (eight questions) | `c694657`, `Teams/work/block-looks.md` |
+| Block looks | Lin decided: `Poses.Cover` plus a short jolt, not the recorded block; the fight lead's worker builds `Poses.CoverJolt` on `claude/play-moves` (also turns the gold flame at Celestia's hand into light); not seen yet. The knight's block and design wait for the owner (eight questions) | `c694657`, `Teams/work/block-looks.md` |
 
 ## Open ideas (start only when the owner asks)
 
