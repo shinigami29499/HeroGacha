@@ -11,7 +11,7 @@ Lead: Design team lead. Area: card and character art, 3D models, their moves and
 | Task | Where | Status | Next step |
 | --- | --- | --- | --- |
 | Lin's card | `Design/cards/now/lin.jpg`, `D:/AnimeArt/HeroGacha/work/card-style/round-6-lin.png` (script `final-lin.py` there) | the owner's final picture, cut at Lielle's head size; screen copy, not full size | show the three together once Celestia is painted |
-| Celestia's head and upper body | mask and job `work/card-style/lookup/upper.py` | not painted: Claude in Chrome is not connected (needs the owner's Approve click), the PC is behind `heavy.lock` | when the lock is free: run `upper.py` from `D:/AnimeArt`; with Chrome, try Flow first |
+| Celestia's card redo | mask and job `work/card-style/lookup/upper.py` | **on hold**: the owner is considering a new look for her (28 December). Do not paint her and change nothing of her design | wait for the owner |
 | Grey base body for the playground (drawing A picked) | `Tools/make_base.py` (committed `107e673f`, not run) | waits for `heavy.lock` | `blender -b --factory-startup -P Tools/make_base.py -- Assets/Design/Hero.fbx Assets/Base <pictures folder>`; code is the interface lead's (proposed split sent) |
 | Sleeves and staff | `Design/celeste/PHYSICS.md` | research done, nothing built | after the fight lead's Celestia body is in: sleeve drape first, then staff inertia |
 

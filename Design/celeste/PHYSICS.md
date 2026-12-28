@@ -2,6 +2,20 @@
 
 Research, 28 December 2026. Owner: "The physic on her sleeve and staf still bad. Do some resarch, throe in game for now. Refind after rseach". Her model goes into the game as it is (fight lead); this is what to change after that. Nothing below is built yet.
 
+## Short answer: does her look cause it?
+
+Partly. Nothing from the plan below has been tried yet, so it is not proven that her look has to change.
+
+| Part of her look | How hard it makes the physics |
+| --- | --- |
+| Wide bell sleeves | The hardest part. Each is a closed ring of loose cloth on a forearm that moves all the time, close to her body and the staff. |
+| Long staff | The ring stands at face height, so the code has to keep moving it out of the way. Its missing weight is not caused by the look; that is code still to be written. |
+| Long robe and capelet | The least trouble. They hang from the hips and shoulders, which move slowly. |
+
+**Smallest change that removes most of it:** sleeves that fit the forearm and end in a small cuff, with the same colours and gold edge. The loose sleeves, and their fault, are then gone completely. If the staff should change too, cut it so that the ring ends at shoulder height; that removes most of the keep-off-the-face work.
+
+What a new look costs: her model, her card and every picture that shows the sleeves are made again. Trying the sleeve drape (change 1 below) first costs much less.
+
 ## What looks wrong (frames of `celeste-moves-469556f-game.mp4`)
 
 - **Sleeves** read as stiff buckets. The wide end stays a round open shape that points wherever the forearm points. With the arm raised it stands up like a cup over her hand; in the guard it looks like a hard cuff.
