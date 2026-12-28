@@ -52,14 +52,14 @@ row(lambda a: skirt(a, RUFFLE - .004 * math.cos(PL * a), .032 + pleat(a, .012)),
 row(lambda a: skirt(a, RUFFLE + .003 - .004 * math.cos(PL * a), .022 + pleat(a, .012)), lambda a: .15, 1, "frill")
 for z, k in ((.655, .97), (.668, .86), (.684, .60), (.692, .30)): row(inside(z, k), lambda a, k=k: .14 + .10 * math.cos(PL * a) * (k > .8), min(.999, k), "frill")
 ways += [trunk((0, -.02, SKTOP)), on_skirt(0, .69, .02)]; it = iter(ways); f_ = lambda p: next(it); f_.region = small_skirt; first = len(V)
-bands(rows, col[:-1] + ["frill"], f_)
+bands(rows, col[:-1], f_)
 for i, l in enumerate(lit):
     for j, a in enumerate(SA): TONE[first + i * len(SA) + j] = max(0, min(1, l(a)))
 frill([[around(z, a, o) for a in TA] for z, o in ((1.139, .010), (1.128, .0150), (1.116, .0125), (1.118, .008), (1.137, .006))], "frill", there(trunk, "trunk"), 0)      # the band under the chest
 for s in (1, -1):                                       # two bows on the skirt
-    a = s * 1.02; at = skirt(a, .812, .016); out = U((math.sin(a), -math.cos(a), .22)).normalized(); w = lambda p, q=on_skirt(a, .79): dict(q); w.region = small_skirt; side = out.cross(U((0, 0, 1))).normalized()
+    a = s * 1.02; at = skirt(a, .812, .030); out = U((math.sin(a), -math.cos(a), .22)).normalized(); w = lambda p, q=on_skirt(a, .79): dict(q); w.region = small_skirt; side = out.cross(U((0, 0, 1))).normalized()
     bow(at, side, (0, 0, 1), out, .052, .019, .0105, "black", w)
-    for d in (1, -1): strip([at + side * d * .004, at + side * d * .020 + out * .004 + U((0, 0, -.045)), at + side * d * .030 + out * .010 + U((0, 0, -.094))], lambda u: .009 + .006 * u, out, "black", w, n=4 if LOW else 9)
+    for d in (1, -1): strip([at + side * d * .004, skirt(a + d * .075, .767, .031), skirt(a + d * .105, .716, .033)], lambda u: .009 + .006 * u, out, "black", w, n=4 if LOW else 9)
 # short trousers of the same solid cloth, never seen, above the cushion
 BA = np.linspace(0, math.tau, 14 if LOW else 28, False); loft([[around(z, a, -.002) for a in BA] for z in (1.02, .96, .90, .84)], "dress", pelvis)
 for s in (1, -1): loft([[U((s * x + rx * math.cos(a), .002 + ry * math.sin(a), z)) for a in BA] for z, x, rx, ry in ((.90, .066, .062, .078), (.85, .076, .063, .080), (.79, .082, .064, .078))], "dress", leg(s))
@@ -155,9 +155,9 @@ for s, k in ((1, "L"), (-1, "R")):                      # long strands before th
 def over(phi, r, y): t = math.radians(phi); return U((MID.x + math.sin(t) * (SIZE.x + r), MID.y - .022 + y + .030 * (abs(phi) / 80) ** 2, MID.z + math.cos(t) * (SIZE.z + r)))
 P_ = np.linspace(-82, 82, 53 if LOW else 121); tall_ = lambda p: min(1, (84 - abs(p)) / 22) ** .6; scallop = lambda p: abs(math.cos(math.radians(p) * 180 / 164 * 6.5))
 for way_, high, base, colour in ((-1, .042, .004, "white"), (1, .030, .016, "white")):
-    first = len(V); g = [[over(p, .020 + high * tall_(p) * v * (.76 + .24 * scallop(p) ** .7), way_ * (.004 + .022 * v) + .006 * v * math.cos(math.radians(p) * 180 / 164 * 26)) for p in P_] for v in ((0, .55, 1) if LOW else (0, .3, .6, .85, 1))]
+    first = len(V); g = [[over(p, .008 + high * tall_(p) * v * (.76 + .24 * scallop(p) ** .7), way_ * (.004 + (.016 if way_ < 0 else .010) * v) + .006 * v * math.cos(math.radians(p) * 180 / 164 * 26)) for p in P_] for v in ((0, .55, 1) if LOW else (0, .3, .6, .85, 1))]
     slab(g, .0045, colour, HEADW); n = len(P_); m_ = len(g); [TONE.__setitem__(first + q, .45 + .45 * (q // n) / (m_ - 1) * (.4 + .6 * scallop(P_[q % n]))) for q in range(n * m_)]
-tube([over(p, .020, 0) for p in P_[::3 if LOW else 4]], .0095, "white", HEADW, sides=6)
+tube([over(p, .009, 0) for p in P_[::3 if LOW else 4]], .0095, "white", HEADW, sides=6)
 for s in (1, -1):
     c = skull(s * deg(86), deg(22), .026); out = U((s * .86, -.50, .08)).normalized(); side = out.cross(U((0, 0, 1))).normalized(); size = .058 if EVA else .062
     bow(c, side, (0, 0, 1), out, size, .023, .0135, "black", HEADW)
