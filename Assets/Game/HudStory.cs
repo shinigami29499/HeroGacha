@@ -43,13 +43,13 @@ public partial class Hud
         const float wide = 1230, high = 866, pad = 54, inner = wide - 2 * pad;
         var r = At(all, 620, 146, wide, high); Flat(At(r, 0, 6, wide, high), new Color(.1f, .1f, .18f, .3f)).Round(16).Soft(32); Flat(At(r, 0, 0, wide, high), Color.white).Round(16);
         float at = 40;
-        if (s.quote != "") { Line("\u201C" + s.quote + "\u201D", 44, Ink, true, 16); Flat(At(r, pad, at, 70, 6), Fire); at += 40; }
-        foreach (var (head, text) in s.parts) { Line(head, 30, new Color(.76f, .34f, .10f), true, 8); Line(text, 36, Ink, false, 34); }
-        storyOver = at - 34 - (high - 24);
+        if (s.quote != "") { Line("\u201C" + s.quote + "\u201D", 40, Ink, true, 14); Flat(At(r, pad, at, 70, 6), Fire); at += 34; }
+        foreach (var (head, text) in s.parts) { Line(head, 30, new Color(.76f, .34f, .10f), true, 8); Line(text, 34, Ink, false, 26); }
+        storyOver = at - 26 - (high - 24);
 
         void Line(string text, int size, Color color, bool thick, float after)
         {
-            var t = Word(At(r, pad, at, inner, size), text, size, color, TextAnchor.UpperLeft, thick, false, true); t.lineSpacing = 1.15f;
+            var t = Word(At(r, pad, at, inner, size), text, size, color, TextAnchor.UpperLeft, thick, false, true); t.lineSpacing = 1.1f;
             float tall = t.preferredHeight; t.rectTransform.sizeDelta = new Vector2(inner, tall); at += tall + after;
         }
     }
