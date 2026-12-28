@@ -43,6 +43,8 @@ public class Areas : MonoBehaviour
     public static void Grow(int id, float share) { int i = Find(id); if (i < 0 || all[i].hit >= 0 || all[i].gone >= 0 || all[i].broke >= 0) return; all[i].fed = 0; all[i].grown = Mathf.Clamp01(share); if (share >= 1) all[i].hit = 0; }
     /// <summary>A circle with two areas: the inner one reaches so many metres. It is drawn hotter, with an edge that points outwards, because whoever stands outside it is thrown away from it.</summary>
     public static void Core(int id, float reach) { int i = Find(id); if (i >= 0 && all[i].shape == Shape.Circle) all[i].wide = reach; }
+    /// <summary>It is there at once instead of opening softly: for a marker that follows a finger, also while the game stands still.</summary>
+    public static void Open(int id) { int i = Find(id); if (i >= 0) all[i].age = Mathf.Max(all[i].age, Opens); }
     /// <summary>It goes with somebody.</summary>
     public static void Move(int id, Vector3 at) { int i = Find(id); if (i >= 0) { at.y = 0; all[i].at = at; } }
     public static void Move(int id, Vector3 at, Vector3 way) { Move(id, at); int i = Find(id); way.y = 0; if (i >= 0 && way.sqrMagnitude > .0001f) all[i].way = way.normalized; }

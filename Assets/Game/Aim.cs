@@ -1,0 +1,28 @@
+using UnityEngine;
+
+/// <summary>What is seen on the ground while the player holds an ultimate and drags to choose where it goes (owner's wish for 1.26). The screen that reads the finger calls At in every picture and Off when the finger is lifted or the drag given up; it needs to know nothing about the drawing. The rules are asked here (HeroAim.cs), so the mark always shows where the ultimate would really go.
+/// Lin: the marker of her Dragon Flame, inner and outer reach, empty until she leaps. Lielle: a ring round the feet of the enemy it would strike. A hero whose ultimate cannot be aimed has no mark.</summary>
+public static class Aim
+{
+    /// <summary>Metres from the feet of the chosen enemy to the ring: just outside a body of the usual size; a larger one gets a larger ring.</summary>
+    const float Round = .62f;
+    static int mark; static Hero of; static Fighter on;
+
+    /// <summary>finger: the place on the ground under it. False: there is nothing to aim at, and no mark is seen.</summary>
+    public static bool At(Hero hero, Vector3 finger)
+    {
+        if (!hero || !hero.Aimed_(finger, out var at, out var who)) { Off(); return false; }
+        if (hero != of) Off(); var size = hero.AimSize; bool place = hero.Aims == Hero.Aiming.Place;
+        // Another enemy: a new ring, the old one fades where it was, so the eye follows the choice.
+        if (!place && who != on) Off();
+        if (Areas.State(mark).there < 0)
+        {
+            mark = place ? Areas.Show(Areas.Kind.Attack, Areas.Sign.Fire, at, size.wide, 0, Areas.Add.Dragons) : Areas.Show(Areas.Kind.Attack, Areas.Sign.None, at, Round * Mathf.Max(1, who.transform.lossyScale.y), 0);
+            if (place) Areas.Core(mark, size.core); Areas.Open(mark);          // under the finger at once, also while the game stands still
+        }
+        of = hero; on = who; Areas.Move(mark, at); Areas.Grow(mark, 0); return true;
+    }
+
+    /// <summary>The finger is lifted or the drag was given up. The mark fades; the one of the ultimate itself comes from its own rules.</summary>
+    public static void Off() { if (mark != 0) Areas.Drop(mark); mark = 0; of = null; on = null; }
+}
