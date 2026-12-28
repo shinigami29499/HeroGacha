@@ -17,6 +17,7 @@ Lead: Design team lead. Area: card and character art, 3D models, their moves and
 | One level of detail (owner) | `Design/detail/detail-sheet.jpg` | sent to the coordinator; effect items handed to the VFX lead | judge what the VFX lead builds |
 | Crater: fire edge and debris | `Design/crater/` | handed to the VFX lead | judge it in the running game |
 | Grey base body for the playground (drawing A picked) | `Tools/make_base.py`, `Assets/Base/`, renders `Design/base-body.jpg` | built, smooth, committed; not seen in Unity | fight lead writes `Setup.Common()` |
+| Lielle's battle model: front, side, back sheet first (owner: start the model now, skills later) | `D:\AnimeArt\HeroGacha\work\lielle-model-sheet\` | one worker painting it | show the owner through the coordinator before modelling; neutral stand only |
 | Interface art: hero cut-outs (Lin, Celestia, Lielle) | `D:\AnimeArt\HeroGacha\interface-art\` | sent to the interface lead; enlarged screen copies, Lin and Celestia from cards the owner has not approved | full-size files need the owner's yes to download |
 | Interface art: home and story backgrounds | `interface-art\backgrounds\` (jobs.json, run.sh), pictures in `D:\AnimeArt\out\bg-*` | queued behind the heavy lock | look at them, send the good ones |
 | Celestia's staff head 1.3 times, cape in 2 rows | `Tools/make_celeste.py`, `Tools/celeste_parts.py` | scripts edited, export queued behind the heavy lock | look, commit, send the fight lead the commit |
