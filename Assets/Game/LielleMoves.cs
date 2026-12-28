@@ -55,14 +55,14 @@ public static class LielleMoves
             new() { coil = W(H(-.10f, .86f), 0, 54, 3, 40, P(.26f, -.26f, -.06f), P(-1, -.35f, -.3f), P(1, .05f, 0), P(.16f, -.40f, .42f), P(-.4f, -.8f, .5f), .30f, -.34f, 10),
                     hit = W(H(.16f, .80f), 7, 72, 12, 82, P(1, .05f, 0), P(0, -1, -.2f), P(1, .01f, 0), P(-.78f, -.30f, .20f), P(-.5f, .3f, .6f), .56f, -.48f, 30) },
             new() { coil = E(H(-.10f, .86f), 0, 52, 3, 60, P(-.06f, -.34f, .26f), P(-1, -.2f, .35f), P(1, .06f, -.04f), P(.42f, -.22f, -.06f), P(0, -1, -.3f), .30f, -.34f, 10),
-                    hit = E(H(.16f, .80f), 7, 22, 12, -12, P(1, .05f, .02f), P(-.1f, -1, .3f), P(1, .01f, -.02f), P(-.62f, -.46f, -.30f), P(-.6f, .2f, -.6f), .56f, -.48f, 30) }),
+                    hit = E(H(.16f, .80f), 5, 44, 7, 16, P(1, .05f, -.06f), P(-.1f, -1, .3f), P(1, .01f, -.02f), P(-.50f, -.68f, -.22f), P(-.7f, -.1f, -.6f), .56f, -.48f, 30) }),
         /// <summary>Second thrust: the long lunge, the free arm thrown back as its counterweight. Facing right the back foot steps through.</summary>
         Lunge = new(
             new() { coil = W(H(-.20f, .76f), -3, 46, -2, 28, P(.16f, -.06f, -.10f), P(-1, .15f, -.3f), P(1, .02f, 0), P(.40f, -.10f, .30f), P(-.1f, -1, .4f), .34f, -.46f, 12),
                     hit = W(H(.30f, .64f), 12, 78, 17, 92, P(1, .04f, 0), P(0, -1, -.2f), P(1, 0, 0), P(-.88f, .10f, .16f), P(-.3f, .8f, .5f), .84f, -.70f, 46) },
             new() { coil = E(H(-.20f, .76f), -3, 60, -2, 74, P(-.24f, -.12f, .22f), P(-1, .2f, .35f), P(1, .04f, -.05f), P(.62f, .0f, -.04f), P(0, -1, -.3f), .34f, -.46f, 12),
-                    way = But(E(H(.10f, .74f), 6, 26, 8, 14, P(.46f, -.10f, .16f), P(-.6f, -.7f, .4f), P(1, .02f, -.03f), P(-.10f, -.30f, -.40f), P(-.5f, -.5f, -.6f), .20f, .12f, 30), p => p.rearFoot.y = .10f),
-                    hit = But(E(H(.30f, .64f), 12, -8, 17, -34, P(1, .04f, 0), P(-.1f, -1, .3f), P(1, 0, 0), P(-.84f, .06f, -.24f), P(-.3f, .8f, -.5f), -.68f, .80f, 0), p => { p.leadHeel = 46; p.leadKnee = P(.5f, 0, -.8f); p.rearKnee = P(1, 0, .1f); }) }),
+                    way = But(E(H(.10f, .74f), 6, 40, 8, 32, P(.46f, -.10f, .16f), P(-.6f, -.7f, .4f), P(1, .02f, -.03f), P(-.10f, -.30f, -.40f), P(-.5f, -.5f, -.6f), .20f, .12f, 30), p => p.rearFoot.y = .10f),
+                    hit = But(E(H(.30f, .64f), 8, 18, 10, -4, P(1, .04f, -.06f), P(-.1f, -1, .3f), P(1, 0, 0), P(-.66f, -.48f, -.18f), P(-.6f, .1f, -.6f), -.68f, .80f, 0), p => { p.leadHeel = 46; p.leadKnee = P(.5f, 0, -.8f); p.rearKnee = P(1, 0, .1f); }) }),
         /// <summary>The cut: from low on our side up across the enemy.</summary>
         Slash = new(
             new() { swing = 48, coil = W(H(-.08f, .80f), 5, 40, 9, 22, P(.02f, -.46f, .46f), P(.3f, -.5f, .8f), P(-.70f, -.34f, .62f), P(-.30f, -.40f, .36f), P(-.7f, -.4f, .6f), .34f, -.36f, 14, 4),
@@ -77,14 +77,14 @@ public static class LielleMoves
                     hit = W(H(.30f, .66f), 14, 76, 22, 90, P(1, -.06f, 0), P(0, -.8f, -.5f), P(1, -.10f, 0), P(-.84f, .22f, .20f), P(-.3f, .8f, .5f), .80f, -.68f, 48) },
             new() { coil = E(H(-.16f, .82f), -4, 58, -4, 70, P(-.02f, .40f, .20f), P(-.8f, .5f, .4f), P(1, -.12f, -.05f), P(.66f, .0f, -.02f), P(0, -1, -.3f), .30f, -.42f, 16),
                     way = But(E(H(.10f, .76f), 6, 26, 8, 14, P(.52f, .16f, .14f), P(-.5f, .1f, .8f), P(1, -.11f, -.03f), P(.05f, -.20f, -.40f), P(-.5f, -.5f, -.6f), .20f, .12f, 30), p => p.rearFoot.y = .10f),
-                    hit = But(E(H(.30f, .66f), 14, -8, 22, -32, P(1, -.06f, 0), P(0, -.8f, .5f), P(1, -.10f, 0), P(-.80f, .20f, -.26f), P(-.3f, .8f, -.5f), -.66f, .76f, 0), p => { p.leadHeel = 46; p.leadKnee = P(.5f, 0, -.8f); p.rearKnee = P(1, 0, .1f); }) }),
+                    hit = But(E(H(.30f, .66f), 10, 18, 14, -4, P(1, -.06f, -.06f), P(0, -.8f, .5f), P(1, -.10f, 0), P(-.72f, -.34f, -.20f), P(-.6f, .2f, -.6f), -.66f, .76f, 0), p => { p.leadHeel = 46; p.leadKnee = P(.5f, 0, -.8f); p.rearKnee = P(1, 0, .1f); }) }),
         /// <summary>The ultimate: from the lowered blade, one thrust from below up to the heart.</summary>
         Fall = new(
             new() { coil = W(H(-.22f, .66f), 6, 40, 12, 16, P(.04f, -.50f, .16f), P(-1, -.1f, .1f), P(.94f, -.20f, .10f), P(.58f, .02f, .16f), P(0, -1, .3f), .36f, -.50f, 20),
                     hit = W(H(.34f, .62f), 8, 80, 8, 96, P(.98f, .20f, 0), P(0, -1, -.3f), P(1, .16f, 0), P(-.90f, -.20f, .16f), P(-.3f, .7f, .6f), .88f, -.76f, 52) },
             new() { coil = E(H(-.22f, .66f), 6, 64, 12, 82, P(-.44f, -.46f, .40f), P(-1, .1f, .5f), P(.94f, -.16f, .05f), P(.70f, .06f, -.02f), P(0, -1, -.3f), .36f, -.50f, 20),
                     way = But(E(H(.10f, .68f), 8, 26, 10, 14, P(.40f, -.30f, .20f), P(-.7f, -.6f, .4f), P(1, .02f, 0), P(-.05f, -.25f, -.40f), P(-.5f, -.5f, -.6f), .20f, .12f, 30), p => p.rearFoot.y = .10f),
-                    hit = But(E(H(.34f, .62f), 8, -12, 8, -40, P(.98f, .20f, 0), P(0, -1, .4f), P(1, .16f, 0), P(-.86f, -.20f, -.22f), P(-.3f, .7f, -.6f), -.74f, .84f, 0), p => { p.leadHeel = 52; p.leadKnee = P(.5f, 0, -.8f); p.rearKnee = P(1, 0, .1f); }) });
+                    hit = But(E(H(.34f, .62f), 6, 14, 6, -10, P(.98f, .20f, -.06f), P(0, -1, .4f), P(1, .16f, 0), P(-.70f, -.46f, -.18f), P(-.6f, .1f, -.6f), -.74f, .84f, 0), p => { p.leadHeel = 52; p.leadKnee = P(.5f, 0, -.8f); p.rearKnee = P(1, 0, .1f); }) });
 
     /// <summary>Which of them a blow is.</summary>
     public static Hit For(in Fighter.Strike s) => s.great ? Fall : s.single ? Stab : s.name == "hit9" ? Slash : s.name == "hit1" ? Thrust : Lunge;
@@ -100,7 +100,7 @@ public static class LielleMoves
             But(W(H(.10f, .70f), 32, 62, 46, 66, P(-.56f, -.40f, -.10f), P(-.5f, .5f, -.4f), P(-.96f, .10f, .16f), P(-.50f, -.46f, .36f), P(-.5f, .3f, .6f), .46f, -.62f, 52), p => { p.leadFoot.y = .14f; p.rearFoot.y = .22f; p.leadHeel = -10; }),
             But(E(H(.10f, .70f), 32, 48, 46, 44, P(-.60f, -.40f, .30f), P(-.5f, .5f, .5f), P(-.96f, .10f, .16f), P(-.46f, -.46f, -.20f), P(-.5f, .3f, -.5f), .46f, -.62f, 52), p => { p.leadFoot.y = .14f; p.rearFoot.y = .22f; p.leadHeel = -10; }));
     /// <summary>The front heel stops her; she is drawn back for the next blow already.</summary>
-    public static Pose Halts(Pose coil) => But(coil, p => { p.hip = H(-.18f, .76f); p.leadFoot = P(.56f, 0, -.05f); p.leadHeel = -14; });
+    public static Pose Halts(Pose coil) => But(coil, p => { p.hip = H(-.06f, .86f); p.leadFoot = P(.30f, 0, -.05f); p.leadHeel = -6; });
 
     /// <summary>Over the common dodge: no guard before her face; the blade stays low and on the enemy, the free arm trails.</summary>
     public static Pose Slips(Pose dodge, bool right)

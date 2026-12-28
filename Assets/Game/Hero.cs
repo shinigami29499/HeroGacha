@@ -557,7 +557,7 @@ public partial class Hero : Ranked
         if (dir.sqrMagnitude <= .02f) running = 0;
         if (dir.sqrMagnitude > .02f) { Head(dir); Play("run", .14f); running += dt; }
         else if (Cheering()) Play("win", .2f);          // asked for in the playground
-        else if (!won && Foe.Left == 0 && Foe.Seen) { won = true; cheer = 1.2f; Play("win", .2f); }
+        else if (!won && Foe.Left == 0 && Foe.Seen) { won = true; cheer = Cheers; Play("win", .2f); }
         else if (won && current == "win" && (cheer -= dt) > 0) { }
         else { Face(foe ? to : Plain ? Aim : Vector3.right); Play(Foe.Left == 0 && Has("rest") ? "rest" : "idle", .26f); }         // relaxed as long as nobody is there to fight
         if (dir.sqrMagnitude > .02f || Foe.Left > 0) won = false;

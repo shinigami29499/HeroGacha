@@ -261,7 +261,7 @@ public partial class Fighter : MonoBehaviour
         var goal = move != null ? !skipped ? new Vector3(8, 60, -7) : new Vector3(2, 46, 8)                      // coiled with the chin down, then whipped into the blow
             : current switch
             {
-                "run" => new Vector3(0, 20, 0), "block" => new Vector3(8, 48, 5), "dodge" => new Vector3(8, 44, 8), "win" => new Vector3(-3, 66, 2),
+                "run" => new Vector3(0, 20, 0), "block" => new Vector3(8, 48, 5), "dodge" => new Vector3(8, 44, 8), "win" => Glad,
                 "rest" => new Vector3(3 + 2 * Mathf.Sin(t * .8f), 54 + 9 * Mathf.Sin(t * .47f), 1.2f * Mathf.Sin(t * .6f)),
                 _ => new Vector3(2 + 1.6f * Mathf.Sin(t * 2.1f), 52 + 3 * Mathf.Sin(t * .9f), 1.2f * Mathf.Sin(t * 1.3f)),
             };
@@ -269,6 +269,11 @@ public partial class Fighter : MonoBehaviour
         goal.x += Mathf.Clamp((height - hipsHeight) / dt * 9, -8, 8); height = hipsHeight;
         nodding += ((goal - nod) * 190 - nodding * 16) * dt; nod += nodding * dt;
     }
+
+    /// <summary>How the head is held in victory: degrees down, towards us, to the side.</summary>
+    protected virtual Vector3 Glad => new(-3, 66, 2);
+    /// <summary>On a way on which both feet are off the floor: the pose says where they are, no steps.</summary>
+    protected virtual bool Skims => false;
 
     /// <summary>Where the body really looks, for hair and cloth.</summary>
     public Vector3 Front => Quaternion.AngleAxis(Mathf.Lerp(turned + extra, (pose ?? Poses.Guard).twist, posed) * Side + glance * .20f * ran * (1 - posed), Vector3.up) * transform.forward;
@@ -420,7 +425,7 @@ public partial class Fighter : MonoBehaviour
         posed = freeze > 0 && own && posed > 0 && blow == null ? 1 : Mathf.MoveTowards(posed, own ? 1 : 0, dt * (own ? blow != null || duck != null ? 26 : 15 : 8));
         if (posed <= 0) { pose = Stance; hips.position += Vector3.up * lift + Shift; return; }
         hips.position += Shift;
-        var shown = blow == null && current == "idle" ? Stepping(pose) : pose; if (blow == null && Give is > .01f and var give) shown = Sagged(shown, give); poser.Apply(shown, Mathf.SmoothStep(0, 1, posed), lift);
+        var shown = blow == null && current == "idle" && !Skims ? Stepping(pose) : pose; if (blow == null && Give is > .01f and var give) shown = Sagged(shown, give); poser.Apply(shown, Mathf.SmoothStep(0, 1, posed), lift);
         if (blow == null || poser.Blade != null) return;          // a blade is long enough, and it would grow with the hand
         // The hitting hand or foot comes towards us: it grows, and the limb gets longer than it is.
         Throw(blow, out float out_); out_ *= strike.heavy ? 1 : .75f; if (out_ <= .01f || blow.part is Blow.Part.LeadKnee or Blow.Part.RearKnee) return;

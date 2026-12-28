@@ -108,6 +108,8 @@ Films without Unity, both ways, from the game camera and the side: `D:/AnimeArt/
 - Facing right, the lunge shows her back, because the hand with the blade is the one nearer to us. For the design lead to judge.
 - Being hit and staggering she has the common poses, with the blade.
 
+**The design lead's verdict (29 December 2026) and what was done:** in victory her head leans about 8 degrees towards the finger at her lips, the chin a little lower, and she stands so for 1.7 s instead of 1.2 (`Hero.cs`, `Cheers`). All thrusts to the right turn hips and chest 22 to 30 degrees more towards us and the free arm goes back lower, so face and dress stay visible. In the run-up her own dash pose places the feet (`Skims`): the shared footwork had set the front foot far ahead of the fast body, which looked like a slide. Pictures: `D:/AnimeArt/HeroGacha/work/motion/lielle-2026-12-29/thrusts-opened.png` and `victory-head-tilted-*.png`.
+
 ## Job 3: Evamor, for 1.27
 
 Plan only. Nothing is built before the coordinator says so. From `Teams/confirmed/twins.md` (branch `claude/elastic-antonelli-8d5ed8`): Eva, black, 1.18 m, long sword and ring shield of white light; Mor, white, 1.02 m, bow of black smoke. Both look like children: plain poses, nothing suggestive, no low camera, and the skirt never shows what is under it, also in falls and throws.
