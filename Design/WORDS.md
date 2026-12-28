@@ -18,10 +18,10 @@ Learned from Chaos Zero Nightmare (cards: the number first, one effect to a line
 
 1. One effect, one line, in the order in which it happens.
 2. The number first, then what it is, then who gets it: "34 damage to enemies around the impact", "1 burn stack". No "deals", no "applies".
-3. The trigger stands before it, in colour, with a colon: "On hit:", "After a block:", "When it ends:".
+3. The trigger stands before it, in colour, with a colon, always in one form: "On hit:", "After block:", "On landing:", "On break:", "Below 30% health:".
 4. What goes up or down gets a sign: "+5% attack speed", "-40% damage taken".
-5. A state is a verb with its time: "stuns for 2.4 s". The hero is always the one who acts.
-6. Over time, always the same way: "2 damage/sec for 6 s", "heals 5 health/sec for 4 s". Never a sum the player has to divide.
+5. Every action word has one form, the plain one, everywhere (skills, explanations, help, playground, menus, words over the heads): push back, knock down, stun, drag, launch, heal, cleanse, block, evade, burn, weaken, return, leap. Never "pushes", "pushed", "pushing" (owner, 28 December 2026). A state is that word with its time: "stun for 2.4 s". The hero is always the one who acts; where that is unclear, name who gets it: "Heal the ally in most danger". The names of things are the same plain words; Knockdown is the name, "knock down" the action. A whole sentence in the help may stay normal English, but a marked word keeps its plain form.
+6. Over time, always the same way: "2 damage/sec for 6 s", "heal 5 health/sec for 4 s". Never a sum the player has to divide.
 7. A chance is a number and a word: "40% evade chance".
 8. Same effect, same words, in every skill, and the same as over the heads (`Texts.cs`).
 9. How it looks does not belong here. If nobody misses a word, it goes.
@@ -31,9 +31,9 @@ Damage is the usual number, before stacks and other bonuses. Percent of health i
 
 ## Notation
 
-- `[stun:Stuns]`: the word in its colour, with its explanation.
+- `[stun:Stun]`: the word in its colour, with its explanation.
 - `[near m=@vowwide:Enemies nearby]`: the same, and the explanation tells how far this skill reaches. Only metres, and only for `area` and `near`, because the skill text does not say them.
-- `[on:After evading:]` when; `[n:12]` a number; `[dim:...]` a quiet addition. No mark inside a mark.
+- `[on:After evade:]` when; `[n:12]` a number; `[dim:...]` a quiet addition. No mark inside a mark.
 - `@domestun`: a number out of the rules, listed in `Glossary.Fact`. Never type a number of the rules. A new rule gets a named constant, then a line in `Fact`.
 - Only in explanations: `{within $m m of|close to}`. The first part if the skill gives `m`, else the second. Without `|` it is left out. The sentence must be right both ways.
 

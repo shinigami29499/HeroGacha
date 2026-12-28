@@ -6,7 +6,7 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 = Heroes move and attack on their own, round after round.
 - [on:Enemies:] stronger every round, a giant every 5th
 - [on:After a round:] heroes still standing [heal:heal] 25% health
-- [on:Fallen:] stay down until [revive:revived]
+- [on:Fallen:] stay down until a [revive:revive]
 - [on:Lost:] when every hero is down
 ! Use skills, ultimates and positions to help.
 
@@ -42,12 +42,12 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 - [on:Own:] gets faster and stronger with every hit
 
 ## Support | support
-= Fights from afar, [heal:heals] and protects the team.
+= Fights from afar, keeps the team alive and protected.
 - [on:Attacks:] an enemy within reach
 - [on:Forced close:] only weak blows, 33% of the damage
 ! Get an enemy off your support quickly.
 ### Celestia
-- [on:Own:] heals, protects, cleanses and revives
+- [on:Own:] [heal:heal], protect, [cleanse:cleanse] and [revive:revive]
 
 ## Assassin | assassin
 = An enemy that goes for your ranged and support heroes.
@@ -71,8 +71,8 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 - [on:Comes:] every 5th round
 - [on:Its blows:] heavy, they [down:knock down]
 - [on:Defense:] [n:-@foedefense%] from every hit, as knights
-- [on:Never:] knocked down, never [block:blocks]
-- [on:Can:] be [stun:stunned]
+- [on:Never:] falls to a knockdown, never uses [block:block]
+- [on:Can:] be hit by a [stun:stun]
 ! Save ultimates for it.
 
 # actions Actions
@@ -123,13 +123,13 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 
 ## Healing cast | healer
 = [heal:Heal] gives lost health back.
-- [on:Who:] Celestia heals the team, Lin only herself
-! Keep Celestia alive, only she [revive:revives].
+- [on:Who:] Celestia can [heal:heal] the team, Lin only herself
+! Keep Celestia alive, only she can [revive:revive].
 ### Celestia
 - [on:Third Light:] every 3rd attack, the ally with the [weak:lowest health]
-- [on:Return to Light:] [revive:revives], or heals and shields
+- [on:Return to Light:] [revive:revive], or [heal:heal] and shield
 ### Lin
-- [on:Fire Dome:] heals her if it breaks
+- [on:Fire Dome:] [heal:heal] herself on break
 - [on:Last Ember:] [leech:life steal] at low health
 
 ## Buff cast | song
@@ -142,17 +142,17 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 # defense Defense
 > Stopping and avoiding hits
 ## Block | guard
-= A blocked hit does no damage.
-- [on:While stunned:] not possible
+= [block:Block] a hit and take no damage.
+- [on:During a stun:] not possible
 ### Lin
 - [on:Chance:] [n:@block%]
-- [on:Fire Dome:] stops every hit, even while she is [stun:stunned]
+- [on:Fire Dome:] stops every hit, even during a [stun:stun]
 ### Enemies
 - [on:Only:] light blows, giants never
 
 ## Evade | vanish
-= An evaded hit does no damage.
-- [on:While stunned:] not possible
+= [evade:Evade] a hit and take no damage.
+- [on:During a stun:] not possible
 ### Lin
 - [on:Chance:] [n:@evade%]
 - [on:How:] steps aside, sometimes behind the attacker
@@ -239,10 +239,10 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 - [on:From:] skills, and lightning in a thunderstorm
 - [on:A second one:] does not make it longer
 - [on:After it:] no new [stun:stun] for [n:@breath s]
-! Use Sanctuary to free a stunned hero.
+! Use Sanctuary to free a hero from a stun.
 ### Lin: Dragon Flame
-- [on:Also stuns:] in the [n:@breath s] after a stun
-- [on:Never stuns:] whoever is [immune:immune] to [stun:stun]
+- [on:Also stun:] in the [n:@breath s] after a stun
+- [on:No stun:] whoever is [immune:immune] to [stun:stun]
 
 ## Burn | burn
 = Fire that hurts every second.
@@ -268,7 +268,7 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 ## Cleanse | bless
 = Takes bad states off a hero.
 - [on:If down:] gets up without waiting out the [stun:stun]
-! Time Sanctuary to free a stunned hero.
+! Time Sanctuary to free a hero from a stun.
 ### Celestia
 - [on:Sanctuary:] both covered, when it opens
 - [on:Unbroken Vow:] herself
@@ -313,7 +313,7 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 = Thrown to the ground, unable to act until up again.
 - [on:From:] heavy blows, lightning, Sanctuary, Unbroken Vow, Dragon Flame
 - [on:While down:] still takes damage, blows do not move it
-- [on:If stunned:] stays down until the [stun:stun] ends
+- [on:With a stun:] stays down until the [stun:stun] ends
 - [on:After it:] plain blows cannot knock down for a moment
 - [on:Giants:] stay standing
 ! Use Sanctuary to keep heroes on their feet.
@@ -354,7 +354,7 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 ## Duel | taunt
 = A warrior and an assassin fight only each other.
 - [on:Begins:] a warrior stops the dash
-- [on:Assassin:] [mini:mini stun], [push:pushed back]
+- [on:Assassin:] [mini:mini stun], [push:push back]
 
 # poses Poses
 > What you see between blows
@@ -362,7 +362,7 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 = Heroes cheer when the last enemy of a round falls.
 - [on:Enemies:] cheer over a fallen hero
 
-## Knocked down | hammer
+## Down | hammer
 = Lying or getting up after a [down:knockdown].
 - [on:Can be hit:] yes
 
