@@ -46,7 +46,7 @@ public static class Hits
     public static void Guard(Vector3 at, Vector3 out_, bool cold) => Put(Size.Block, cold ? Look.Cold : Look.Fire, at, out_, cold ? 1 : 1.3f);
 
     /// <summary>A heavy attack is broken: the largest sign there is, in the colour of its ring, straight up out of the enemy who made it. It is gone after BreakTime seconds, also in the slow motion.</summary>
-    public static void Break(Fighter who) => Put(Size.Great, Look.Seal, who.Middle, Vector3.up, 1.6f, Form.Giant).life = BreakTime;
+    public static void Break(Fighter who) => Put(Size.Great, Look.Seal, who.Middle, Vector3.up, 1.1f, Form.Giant).life = BreakTime;
     public const float BreakTime = .28f;
 
     /// <summary>A body that flies into a friend knocks it over: the sign stands between both, in the colour of the other side.</summary>

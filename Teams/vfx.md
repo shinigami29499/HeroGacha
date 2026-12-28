@@ -35,7 +35,10 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
   2. Burning enemy: nothing before the face; the flame on the shoulder is lower and leans outwards.
   3. Halo: strong gold in two steps, dark edge at least a pixel wide, clear gaps, larger stars, a brown shade against light stones.
   4. Break: the call is now `Fx.Broken(Fighter who)`, the star sits on that enemy and is gone after 0.28 s, also in slow motion.
-  - Next: when the release lead gives the window (right after the Windows build of 1.23), a turn: `film stacks 2,stacks 12,burning 6,light barrier,light barrier half,light barrier last,light break,field`, then `touch areas,hits,lin,ember`. `field` is the first round as it is played, five heroes and six enemies, whole picture: can one tell who is who? That film decides about READY.
+  - Next: when the release lead gives the window (right after the Windows build of 1.23), a turn: `film stacks 2,stacks 12,burning 6,light sanctuary,light barrier,light barrier half,light barrier last,light break,field`, then `touch areas,hits,lin,ember`. `field` is the first round as it is played, five heroes and six enemies, whole picture: can one tell who is who? That film decides about READY.
+  - Design lead, 29 December: Sanctuary had to be corrected before the release. Done, seen in the preview only: five petals instead of seven (none before the body), warm white and nearly solid at the tip, clear at the foot, thin gold edge, a fold, a dark shade on the floor under them. Also done: the smoke of the fists starts at the tip of the flame and is weaker; the star of the break is two thirds as large.
+  - Design lead, for a later version: plates of the dome before Lin half as dense as at the edge, one plate sticks out at the upper right; more gold at the edge of the shot.
+  - Rules: nothing is ever fixed to a face (the new enemies have only a cold light in a cap there); cold blue-green belongs to the new enemies alone, no hero uses it.
   - Fire, burn, barrier and heal are for 1.24, the heavy attack with its rule for 1.25.
 - **Open:** the areas check once more; Dragon Flame's slam filmed at 0.6 s; damage numbers of heroes who do not lead at 70 %; cost on a phone. Then the fire in the middle of the crater, once `claude/owner-fixes` is on `main`, and blue shots of enemies close up.
 

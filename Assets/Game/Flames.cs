@@ -140,8 +140,8 @@ public class Flames : MonoBehaviour
             for (int k = 0; k < 2; k++)
             {
                 float go = Time.time * .55f + own + k * .5f, f = go - Mathf.Floor(go);
-                var from = at + axis * (R * (4.4f + 4.4f * f)) + side * (Mathf.Sin(go * 3 + k * 4) * R * 1.1f) - l.vel * (.03f * f);
-                Pyre.Fume(from, R * (3.2f + 3.2f * f), R * (4.6f + 4 * f), own + k * 9.7f + Mathf.Floor(go) % 53 * 3.1f, Mathf.Min(1, f * 5) * (1 - f) * 1.9f * on, 2 * R);
+                var from = at + axis * (R * (3.6f + 3.6f * f)) + side * (Mathf.Sin(go * 3 + k * 4) * R * 1.1f) - l.vel * (.03f * f);
+                Pyre.Fume(from, R * (3.2f + 3.2f * f), R * (4.6f + 4 * f), own + k * 9.7f + Mathf.Floor(go) % 53 * 3.1f, Mathf.Min(1, f * 5) * (1 - f) * 1.3f * on, deep);
             }
             Swirls(l, R, on);
             // The flames begin at the back of the hand and lick upwards and a little back along the forearm, so the knuckles stay clear and, lying deeper than her head, they leave her face alone (design lead). Lower in the guard, full in a blow.
