@@ -74,6 +74,8 @@ Celestia's card: versions A, B, C shown (Nano Banana 2.1); waiting for the owner
 
 **Ship** (owner: "b is good. ship"): Celestia's card B and Lin's card are approved; the next version goes out with them and whatever is tested. Release lead, with the design and interface leads (5:7 fit). Memory is tight for the build.
 
+**1.23** (release lead): 1.22 plus both cards, the 5:7 screens and one orange button size. Left out until separated from Celestia's own body, which the owner turned down: the playground list, skill page, saved progress (interface lead) and `claude/owner-fixes` (fight lead). Build waits for memory.
+
 ## The whole UI (owner, 28 December)
 
 "i want interface lead to go learn how to make good ui and actually make a good UI . now we start design whole thing . take chaos for example. add all ui like that, except game mode current have story mode? got it. go go amazed me". Read as: every screen such a game has, our own look and art, **Story the only game mode** (it does not exist yet). The interface lead studies first, then sends the screen map and home screen; missing game rules come back as a list, never guessed.
