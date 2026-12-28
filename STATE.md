@@ -56,6 +56,10 @@ The owner, 28 December: "plz keep track of story as this is most importance thin
 
 **Celestia's closed-flower barrier** (owner: "the close flower effect look bad. find another way"; read as the petal bud of her barrier): the VFX lead draws other ways, the owner picks.
 
+**Lielle's model** (owner: "irelle can start building model now. i tell u skill later"): design lead, full-body sheet shown to the owner first, then the model in Blender. No attacks, skills, movement or effects until the owner tells them.
+
+**Celestia's card face turned down** ("long face an like same feature with lielle is bad"): her own face; Lielle sets the drawing only (`Teams/confirmed/card-art.md`). Lin's card still needs the swirls to the elbow. 1.22 is out.
+
 ## The whole UI (owner, 28 December)
 
 "i want interface lead to go learn how to make good ui and actually make a good UI . now we start design whole thing . take chaos for example. add all ui like that, except game mode current have story mode? got it. go go amazed me". Read as: every screen such a game has, our own look and art, **Story the only game mode** (it does not exist yet). The interface lead studies first, then sends the screen map and home screen; missing game rules come back as a list, never guessed.
