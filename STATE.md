@@ -4,11 +4,9 @@ Written by the main session only, kept true all the time. Last change: 28 Decemb
 
 ## Next step
 
-**Session set-up, 28 December** (owner: "what i want is the child session heirachy under claude main"): the hierarchy works only when a session in the Claude app starts its leads itself. Relaying orders from an Orca session did not work well (owner: "okay this not working. i close those 2"). No lead is at work; the ids under "Teams" are retired. Do not start all four on your own: follow "Starting sessions".
+**Go** (owner, 28 December, in the Orca session: "can u work from here. continue the project"). The Orca main session (`orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`) does the roles itself, one after another, with no child sessions (`WORKING.md`, "Starting sessions", 4), in the team branches, with the same notes and tests. The ids under "Teams" are retired.
 
-**Stand by** (owner, 28 December 05:30: stop at 06:00, log, publish the APK, wait for further instruction). Start no work until the owner says.
-
-When the owner says go:
+Order of work:
 
 1. Fight: fix the 1.3 fails, then class stats (`claude/class-stats`, `591d483`), then Lin's attack 1 and 2 (`claude/lin-attacks`, `a39c887`). `Teams/fight.md` on that branch.
 2. Interface: 1.3 fails (help, playground lines; `Teams/interface.md`), then the new playground list once the owner approves the drawing.
