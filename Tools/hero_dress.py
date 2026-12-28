@@ -66,9 +66,9 @@ def on_mane(p, u):
         for r_, g in ((i, 1 - y), (n, y)): name = "Hair_tail_0" if r_ == 0 else f"Hair_tail_{'RML'[chain_]}_{r_ - 1}"; w[name] = w.get(name, 0) + q * g * (1 - h)
     return best4(w)
 def hanging(u): f = lambda p: on_mane(U(p), u); f.region = None; return f
-def mantle(off, long_, colour, cols, nrows):
-    """The inner wall of the hair, in the shade, so that nothing shows between the strands."""
-    us = np.linspace(0, 1, cols); vs = np.r_[np.linspace(0, .24, 6), np.linspace(.24, 1, nrows)[1:]]; ends = lambda u: long_ * (.90 + .10 * math.sin(math.pi * u) ** .7 - .03 * (round(u * (cols - 1)) % 2)); pts = [[fall_(u, ends(u) * v, off) for u in us] for v in vs]
+def mantle(off, long_, colour, cols, nrows, low=None):
+    """The inner wall of the hair, in the shade, so that nothing shows between the strands. off: how far under the hair on the head, low: the same further down."""
+    us = np.linspace(0, 1, cols); vs = np.r_[np.linspace(0, .24, 6), np.linspace(.24, 1, nrows)[1:]]; ends = lambda u: long_ * (.90 + .10 * math.sin(math.pi * u) ** .7 - .03 * (round(u * (cols - 1)) % 2)); low = off if low is None else low; pts = [[fall_(u, ends(u) * v, off + (low - off) * step(.12, .30, v)) for u in us] for v in vs]
     G = np.array([[tuple(p) for p in r] for r in pts]); R, N = G.shape[:2]; o = R * N; back2 = [U(p) + U((0, -.012 * (1 - .8 * a / (R - 1)) * min(1, a / 3 + .2), 0)) for a, r in enumerate(pts) for p in r]; v_ = [p for r in pts for p in r] + back2; f = []
     for a in range(R - 1):
         for b in range(N - 1): q = (a * N + b, a * N + b + 1, (a + 1) * N + b + 1, (a + 1) * N + b); f += [q, tuple(o + i for i in reversed(q))]

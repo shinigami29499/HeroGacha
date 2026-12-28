@@ -104,15 +104,15 @@ for i in range(k0, len(C)):                               # rose before a clean 
     q = i - k0; j = q % n_ if q < n_ * len(ups) or q >= n_ * (len(ups) + 1) else 0
     if j < n_ - 1 and abs(A[j] + A[j + 1]) / 2 < deg(90): C[i] = "rose"
 tone(start, [n_] * (len(ups) + 1), lambda i, u: .40 + .34 * math.exp(-((i / len(ups) - .62) / .13) ** 2) - .10 * (i < 2)); TONE.update({start + n_ * (len(ups) + 1) + i: .42 for i in range(2)})
-mantle(-.012, .92, "deep", 19 if LOW else 37, 8 if LOW else 14)
+mantle(-.012, .92, "deep", 19 if LOW else 37, 8 if LOW else 14, -.003)
 #        across, from, to, half width, how far the tip swings out, how high it lies
 BACK = ((.05, .02, .86, .038, -1.0, .006), (.18, .025, 1.0, .048, -.7, .012), (.34, .025, .92, .052, -.4, .006), (.50, .025, 1.0, .054, .3, .014), (.66, .025, .94, .052, .5, .006), (.82, .025, 1.0, .048, .7, .012), (.95, .02, .88, .038, 1.0, .006)); c = U((0, -.08, 1.15))
 crown = lambda u: min(1, .12 + 4 * u) * (1 - max(0, (u - .72) / .28) ** 1.6)          # wide soon after the crown: the strands cover the cap
 for i, (u, v0, v1, wide, swing, off) in enumerate(BACK):
-    p = [fall_(u, v0 + (v1 - v0) * t, .002 + off * step(.12, .45, t) + .006 * step(0, .06, t) * step(.42, .24, t)) + U((.050 * t * math.sin(t * 9.5 + i * 1.9) * step(.15, .5, t), .018 * math.sin(t * 8 + i * 2.3) * t, 0)) for t in np.r_[np.linspace(0, .28, 9), np.linspace(.28, 1, 8)[1:]]]
+    p = [fall_(u, v0 + (v1 - v0) * t, .002 + off * step(.12, .45, t) + (.006 if .1 < u < .9 else -.002) * step(0, .06, t) * step(.42, .24, t)) + U((.050 * t * math.sin(t * 9.5 + i * 1.9) * step(.15, .5, t), .018 * math.sin(t * 8 + i * 2.3) * t, 0)) for t in np.r_[np.linspace(0, .28, 9), np.linspace(.28, 1, 8)[1:]]]
     p += [p[-1] + U((swing * .020, .014, -.014)), p[-1] + U((swing * .066, .024, -.002))]; lock(p, wide, "hair", .30, hanging(u), c, crown, 20 if LOW else 34)
 for s in (1, -1):                                        # loose waves at the sides, turned up at the tips, in front of the shoulders of the cloak
-    u = .03 if s < 0 else .97; g = hanging(u); lock([skull(s * deg(94), deg(66), .002), skull(s * deg(93), deg(52), .010), skull(s * deg(92), deg(34), .012), skull(s * deg(92), deg(14), .012), skull(s * deg(94), deg(-6), .012), U((s * .134, .048, 1.520)), U((s * .134, .058, 1.475))], .040, "hair", .30, g, c, crown, 11 if LOW else 20)          # closes the notch behind the horn
+    u = .03 if s < 0 else .97; g = hanging(u); lock([skull(s * deg(94), deg(66), .002), skull(s * deg(93), deg(52), .007), skull(s * deg(92), deg(34), .008), skull(s * deg(92), deg(14), .007), skull(s * deg(94), deg(-6), .004), U((s * .127, .050, 1.520)), U((s * .124, .062, 1.480))], .036, "hair", .30, g, c, crown, 11 if LOW else 20)          # closes the notch behind the horn
     lock([fall_(u, .10, -.004), fall_(u, .30, .008), U((s * .188, .100, 1.330)), U((s * .214, .104, 1.235)), U((s * .232, .110, 1.150)), U((s * .262, .108, 1.100)), U((s * .300, .102, 1.108))], .030, "hair", .36, g, c, full, 13 if LOW else 26)
     lock([fall_(u, .14, -.004), U((s * .160, .070, 1.420)), U((s * .200, .070, 1.355)), U((s * .232, .066, 1.290)), U((s * .246, .066, 1.225)), U((s * .280, .060, 1.205))], .021, "deep", .36, g, c, full, 11 if LOW else 20)
 grown(start)

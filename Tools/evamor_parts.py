@@ -94,17 +94,17 @@ for s in (1, -1):
 # ---------------------------------------------------------------- hair: the cap, the long hair behind, fringe and side strands
 def line(az): return deg(float(np.interp(abs(math.degrees(az)), [0, 40, 62, 82, 100, 125, 180], [46, 40, 22, 12, -6, -34, -48])))
 A = np.linspace(-math.pi, math.pi, 28 if LOW else 56, False); loft([[skull(az, line(az), -.016) for az in A]] + [[skull(az, line(az) + (deg(85) - line(az)) * t, .004) for az in A] for t in np.linspace(0, 1, 7 if LOW else 11)], "hair", HEADW, "HAIR")
-mantle(-.012, .92, "deep", 19 if LOW else 37, 8 if LOW else 14)
+mantle(-.012, .92, "deep", 19 if LOW else 37, 8 if LOW else 14, -.004)
 #        across, from, to, half width, how far the tip swings out, how high it lies
-BACK = (((.06, .02, .82, .034, -1.0, .006), (.20, .0, .96, .044, -.7, .011), (.36, .0, .88, .046, -.4, .006), (.50, .0, 1.0, .048, .3, .013), (.65, .0, .90, .046, .5, .006), (.80, .0, .98, .044, .7, .011), (.94, .02, .84, .034, 1.0, .006)) if EVA else
-        ((.05, .02, .90, .040, -.8, .006), (.18, .0, 1.0, .050, -.5, .012), (.34, .0, .93, .054, -.3, .006), (.50, .0, 1.0, .056, .15, .014), (.66, .0, .94, .054, .3, .006), (.82, .0, 1.0, .050, .5, .012), (.95, .02, .91, .040, .8, .006)))
+BACK = (((.09, .02, .82, .034, -1.0, .006), (.20, .0, .96, .044, -.7, .011), (.36, .0, .88, .046, -.4, .006), (.50, .0, 1.0, .048, .3, .013), (.65, .0, .90, .046, .5, .006), (.80, .0, .98, .044, .7, .011), (.91, .02, .84, .034, 1.0, .006)) if EVA else
+        ((.085, .02, .90, .040, -.8, .006), (.18, .0, 1.0, .050, -.5, .012), (.34, .0, .93, .054, -.3, .006), (.50, .0, 1.0, .056, .15, .014), (.66, .0, .94, .054, .3, .006), (.82, .0, 1.0, .050, .5, .012), (.915, .02, .91, .040, .8, .006)))
 crown = lambda u: min(1, .12 + 4 * u) * (1 - max(0, (u - .72) / .28) ** 1.6)          # the strands are wide soon after the crown and cover the cap
 for i, (u, v0, v1, wide, swing, off) in enumerate(BACK):
-    size = .026 if EVA else .034; p = [fall_(u, v0 + (v1 - v0) * t, .003 + off * step(.10, .40, t) + .009 * step(0, .06, t) * step(.42, .24, t)) + U((size * t * math.sin(t * 7 + i * 1.9) * step(.15, .5, t), size * .6 * math.sin(t * 8 + i * 2.3) * t, 0)) for t in np.r_[np.linspace(0, .28, 9), np.linspace(.28, 1, 8)[1:]]]
+    size = .026 if EVA else .034; p = [fall_(u, v0 + (v1 - v0) * t, .003 + off * step(.10, .40, t) + (.009 if .1 < u < .9 else -.004) * step(0, .06, t) * step(.42, .24, t)) + U((size * t * math.sin(t * 7 + i * 1.9) * step(.15, .5, t), size * .6 * math.sin(t * 8 + i * 2.3) * t, 0)) for t in np.r_[np.linspace(0, .28, 9), np.linspace(.28, 1, 8)[1:]]]
     p += [p[-1] + U((swing * .016, .012, -.012)), p[-1] + U((swing * .040, .020, -.014 if EVA else -.030))]; lock(p, wide, "hair", .32, hanging(u), U((0, -.08, 1.15)), crown, 20 if LOW else 34)
 for s in (1, -1):                                       # looser strands at the sides: Eva's turn up at the tips, Mor's fall wide over the arms
     u = .03 if s < 0 else .97; g = hanging(u); c = U((0, -.08, 1.15))
-    lock([skull(s * deg(94), deg(52), .002), skull(s * deg(97), deg(24), .008), U((s * .137, .046, 1.520)), U((s * .130, .056, 1.440)), U((s * .138, .056, 1.365)), U((s * .150, .046, 1.300)), U((s * .154, .036, 1.255))], .038, "hair", .34, g, c, full, 12 if LOW else 24)          # from behind the ear over the shoulder: joins the front strands and the long hair
+    lock([skull(s * deg(96), deg(26), -.010), skull(s * deg(97), deg(8), .003), U((s * .137, .046, 1.520)), U((s * .130, .056, 1.440)), U((s * .138, .056, 1.365)), U((s * .150, .046, 1.300)), U((s * .154, .036, 1.255))], .038, "hair", .34, g, c, full, 12 if LOW else 24)          # from behind the ear over the shoulder: joins the front strands and the long hair
     if EVA:
         lock([fall_(u, .10, -.004), fall_(u, .30, .006), U((s * .160, .096, 1.300)), U((s * .178, .100, 1.215)), U((s * .200, .100, 1.165)), U((s * .226, .098, 1.160))], .032, "hair", .34, g, c, full, 11 if LOW else 22)
         lock([fall_(u, .14, -.004), U((s * .158, .070, 1.400)), U((s * .164, .072, 1.335)), U((s * .182, .070, 1.290)), U((s * .204, .066, 1.284))], .026, "deep", .34, g, c, full, 9 if LOW else 18)
@@ -134,6 +134,6 @@ for way_, high, wide_ in ((-1, .005, .036), (1, .017, .036)):           # the fr
     slab(g, .0045, "white", HEADW); n = len(P_); m_ = len(g); [TONE.__setitem__(first + q, .45 + .45 * (q // n) / (m_ - 1) * (.4 + .6 * scallop(P_[q % n]))) for q in range(n * m_)]
 tube([over(p, .009, 0) for p in P_[::3 if LOW else 4]], .0080, "white", HEADW, sides=6)
 for s in (1, -1):
-    c = skull(s * deg(84), deg(17), .021); out = U((s * .93, -.36, .10)).normalized(); side = out.cross(U((0, 0, 1))).normalized(); size = .044 if EVA else .047
+    c = skull(s * deg(84), deg(17), .029); out = U((s * .93, -.36, .10)).normalized(); side = out.cross(U((0, 0, 1))).normalized(); size = .044 if EVA else .047
     bow(c, side, (0, 0, 1), out, size, .0175, .0105, "black", HEADW)
     for d in (1, -1): strip([c + side * d * .005, c + side * d * .016 + out * .010 + U((0, 0, -.034)), c + side * d * .026 + out * .014 + U((0, 0, -.068 if EVA else -.078))], lambda u: .008 + .005 * u, out, "black", HEADW, n=4 if LOW else 9)
