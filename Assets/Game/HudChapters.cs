@@ -110,8 +110,8 @@ public partial class Hud
 
         // On into the fight.
         int fight = chosen; Orange(all, 1920 - 40 - MainW, 908, true, "chapterfight", "Fight", () => ToFight(fight));
-        string rule = "rule." + (chosen + 1); if (Has(rule)) { string says = Said(rule); Word(At(all, from, 902, 1920 - 40 - MainW - 30 - from, 50), says, (int)Mathf.Min(34, 34 * (1920 - 40 - MainW - 30 - from) / Wide(says, 34)), Ink, TextAnchor.MiddleRight, true, false); }          // what is new in this fight
-        Word(At(all, 1920 - 40 - MainW - 420, 958, 390, 50), Said("story.rounds", StoryRun.Rounds(chosen)), 34, Lead, TextAnchor.MiddleRight, true, false);
+        string rule = "rule." + (chosen + 1), says = Has(rule) ? Said(rule, Trial.Of(chosen).through) : ""; const float room_ = 1920 - 40 - MainW - 30 - from; var fresh = Word(At(all, from, 898, room_, 104), says, 34, Ink, TextAnchor.MiddleLeft, true, false, true); while (fresh.preferredHeight > 104 && fresh.fontSize > 28) fresh.fontSize -= 1;          // what is new in this fight
+        Word(At(all, from, 1006, room_, 48), Said("story.rounds", StoryRun.Rounds(chosen)), 32, Lead, TextAnchor.MiddleLeft, true, false);
     }
 
     /// <summary>Only for checks: how many chapters there are, and how far the text of the open one runs past its panel.</summary>
