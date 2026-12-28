@@ -1,6 +1,6 @@
 # Fight team
 
-Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Last change: 28 December 2026, 23:45: **Lielle's rules are built and proven in the simulator (`claude/lielle`); the feel of the fight is measured.** Before that, 22:49: **Celestia's own body waits behind one switch, `Celeste.OwnBody`, off; `claude/owner-fixes` is READY.** The longer rows of finished work: `git show 963136c0:Teams/fight.md`; the history before that: `git show 1ccd934:Teams/fight.md`.
+Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Last change: 29 December 2026, 00:20: **the crushing blow, eight chapters with their own rules, and calculated sound are built on `claude/next-125`; simulator only, never run in Unity.** Before that, **Lielle's rules are built and proven in the simulator (`claude/lielle`); the feel of the fight is measured.** Before that, 22:49: **Celestia's own body waits behind one switch, `Celeste.OwnBody`, off; `claude/owner-fixes` is READY.** The longer rows of finished work: `git show 963136c0:Teams/fight.md`; the history before that: `git show 1ccd934:Teams/fight.md`.
 
 - **Held by:** Claude Code session 13a8a54e-5fbc-413d-a5e3-23e4b0b92053 (branch `claude/fight-lead-3-bb67d8`), since 28 December 2026, 20:07, from orca_session_id:89cba57f-d86f-4a27-baac-6b48d1243251 (wrapped up on 28 December 2026).
 - **Area:** rules, skills, bodies and motion of the heroes, camera, playground, the systems behind the screens, their checks. **Since 28 December, evening, the VFX lead owns how fire, smoke, beam, crater and ground marks look and are built**; handover: `vfx-handover.md` in the shared notes folder of the sessions. Briefs of the main session: `D:/AnimeArt/HeroGacha/work/briefs/common.md` and `fight.md` (the first one is still right about limits)
@@ -27,6 +27,20 @@ Next steps, in this order:
 4. The grey body in Unity: on `claude/next-join` `live.sh common` (the interface lead may do it in their turn), film it in the playground, commit the meta files of `Assets/Base`.
 5. `claude/next-join` in Unity: `progress`, `playground`, `buttons and menus`, then all of `touch`. On a phone first of all a fresh install: is a new save written?
 6. The playground as a list is built (`HudPlay.cs`, interface lead) and waits for the interface lead's Unity turn. While the switch is off, Celestia's board leaves out "Staff push" and "Walk".
+
+### 1.24 and 1.25 (29 December, 00:20)
+
+| Branch | Holds |
+| --- | --- |
+| `claude/next-124` (`e496feee`) | **Candidate for 1.24, needs a Unity turn.** Joins `claude/lielle`, the writer's words, the interface's buttons, `main` 1.22 and the VFX branch; mends the small faults of the review (a tapped portrait no longer moves the targets, best round only when beaten, texts name the damage at the hero's level) |
+| `claude/next-125` (`0720d3f6`, from `claude/next-124`) | **Crushing blow** (`Crush.cs`, `Design/CRUSH.md`), **rules of the eight chapters** (`Trial.cs`, `Design/CHAPTERS.md`), tap on an enemy (`Wanted.cs`), voice events (`Voice.cs`), **calculated sound and vibration** (`Tones.cs`, `Sound.cs`), two playground moves, help and glossary in the writer's words |
+
+- **Result:** untouched 6.6, AUTO 10.7, played well 12.8 rounds of the endless fight, 96 new fights each; so about 2 rounds between AUTO and good play. AUTO wins chapters 1 to 3 always, 4, 5 and 6 mostly, 8 and 7 in about half to two thirds; well played wins 96 to 100 % everywhere. "Well" is a program, not a person.
+- **Checks in the simulator:** `blow, play, progress, lielle, linc, react, vow, crowd, light, dome, dodge, guard, chin, tones` without a WRONG. `locks` still says WRONG in its three old lines; `holy` and `daze` were last run before the sound was added and showed only their old lines.
+- **Not done:** nothing of 1.25 has run in Unity; nobody has heard the sounds (measured only; files in `D:/AnimeArt/HeroGacha/sounds/1.25-draft`); vibration and tap on an enemy were never tried on a phone; the pose "crush" was never seen; chapter 6 has no mark at the goal.
+- **Conflicts to expect:** both branches with the interface branches in `Hud.cs` and `screens.txt` (theirs to join), with the VFX branch only in `FilmCheck.cs` (mine).
+- **First in the next Unity turn:** `next-124` with `areas, playground, daze, reactions, skills of a hero, buttons and menus, run, progress`; meta files for `Wounds.cs`, `HeroLielle.cs`, `Assets/Base`. For `next-125` also those of `Crush.cs, Trial.cs, Wanted.cs, Voice.cs, Tones.cs, Sound.cs`, a film of the crushing blow landing and interrupted, and chapters 2, 4, 6 and 8.
+- **After that, 1.26:** Lielle to play, ultimates aimed by hold and drag, Lin's evade 40 to 25 %, dome rest 10 s, columns with an effect, poison and unused draft classes out.
 
 ### Feel of the fight, measured (28 December, 23:40)
 
