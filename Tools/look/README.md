@@ -4,4 +4,6 @@
 
 Light, tone and glow are only nearly those of Unity. No other effects, only a stand-in figure for depth. It replaces no test in the game.
 
+`bash Tools/look/run.sh kick [west] [fire 0..1]` is one film of 84 pictures at 30 a second: stance, a roundhouse with its gathering, a jab. A stand-in of bones moves (`Film` in `Look.cs`, its places go to `frames.bin.json`). Left the ball of `Fx.Gather` as it was, right the real `Wind.cs`, `Swing.cs` and `Flames.cs`. The old flames on fists and feet are not in the left half. At fire 0 the harness still draws the arc, because it calls `Begin` directly; in the game `Takes` draws nothing without stacks.
+
 `python Tools/look/area.py <picture of the game> Logs/look/area.html` shows ground markers with the real `Area.shader`. In the console of the page: `draw([[x, z, reach, shape], [way x, way z, wide, kind + sign / 10], [grown, there, pulse, thin + 2 * drawing]], …)`.

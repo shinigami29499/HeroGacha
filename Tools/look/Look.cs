@@ -1,12 +1,12 @@
 // Lays the fire of the game (the real Blaze.cs, Threads.cs, Swing.cs) picture by picture and writes the strips to a file that page.py turns into a page with the real shaders. See README.md.
 using System;using System.Collections.Generic;using System.IO;using System.Linq;using System.Reflection;using UnityEngine;
-public class Fighter:MonoBehaviour{public struct Strike{public bool basic,heavy;public string pose;public int weight;}public bool Right=true;public Vector3 Drawn=>default;}
+public class Fighter:MonoBehaviour{public struct Strike{public bool basic,heavy;public string pose;public int weight;public float windup;}public bool Right=true,Busy_=true,Stunned=false;public Vector3 Drawn=>default;}
 public enum Job{Warrior}
 public class Hero:Fighter{public Job job;public float Flare=1;}
-public static class FollowCam{public static Quaternion View=Quaternion.Euler(44,0,0);public static Vector3 Near=>View*Vector3.back;}
+public static class FollowCam{public static float Closeup=>0;public static Quaternion View=Quaternion.Euler(44,0,0);public static Vector3 Near=>View*Vector3.back;}
 public static class Areas{public static bool Ready=true;}
 public static class Crater{public static Vector3 Shift(Vector3 a)=>Vector3.zero;}
-public static class Fx{public static bool Paused;public static void Indraw(Vector3 a,float b,float c){}}
+public static class Fx{public static void Track(Vector3 a,float b,Color c){}public static void Tongue(Mesh m,float h,float o,Color c){}public static bool Paused;public static void Indraw(Vector3 a,float b,float c){}}
 public static class Resources{public static T Load<T>(string s) where T:class=>null;}
 public static class Debug{public static void LogWarning(object o){}}
 public static class Look
@@ -34,6 +34,7 @@ public static class Look
     static void Main(string[] a)
     {
         if(a[1] is "beam" or "call"){Beam(a[0],a[1]=="call");return;}
+        if(a[1]=="kick"){Film(a);return;}
         // The blows of Lin, one after another: as before on the left (Fx.Arc, Fx.Lance), as now on the right (Swing.cs). The places of chest, hips, fist and foot are read off her key poses, about.
         bool west=a.Length>2&&a[2]=="west";float fire=a.Length>3?float.Parse(a[3],System.Globalization.CultureInfo.InvariantCulture):1;const int fps=30;using var w=new BinaryWriter(File.Create(a[0]));int each=Each,count=a[1]=="all"?Blows.Length:1;w.Write(count*each);w.Write(fps);
         typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Skin());UnityEngine.Random.R=new System.Random(5);
@@ -100,6 +101,45 @@ public static class Look
         }
     }
     static Threads Held;
+    // One film of her body: the stance, a roundhouse with the gathering before it, the stance again, a jab. Left the ball of Fx.Gather as it was (the old flames on the limbs cannot be drawn here, see the pictures of the game), right Wind.cs, Swing.cs and Flames.cs as now.
+    // The body is a stand-in of bones: its places are written to <frames>.json and page.py hangs dark shapes on them.
+    static void Film(string[] a)
+    {
+        bool west=a.Length>2&&a[2]=="west";float fire=a.Length>3?float.Parse(a[3],System.Globalization.CultureInfo.InvariantCulture):1;const int fps=30,frames=84;Time.captureFramerate=fps;
+        using var w=new BinaryWriter(File.Create(a[0]));w.Write(frames);w.Write(fps);Skin();typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Held);UnityEngine.Random.R=new System.Random(5);
+        var go=new GameObject("Lin");var body=go.AddComponent<Animator>();var who=go.AddComponent<Hero>();who.Right=!west;go.transform.rotation=Quaternion.LookRotation(Vector3.right*(west?-1:1));
+        Transform B(HumanBodyBones b)=>body.GetBoneTransform(b);var flames=go.AddComponent<Flames>();B(HumanBodyBones.Hips);flames.Wake(body);flames.Ruled=true;flames.Lit=fire;
+        Vector3 M(float x,float y,float z=0)=>new(west?-x:x,y,z);var json=new System.Text.StringBuilder("[");var most=0;
+        // Places of a limb over the seconds: the last one before now and the next one, eased.
+        static Vector3 Way((float t,Vector3 at)[] k,float t){int i=0;while(i<k.Length-1&&k[i+1].t<t)i++;if(i==k.Length-1)return k[i].at;float u=Mathf.SmoothStep(0,1,(t-k[i].t)/(k[i+1].t-k[i].t));return Vector3.Lerp(k[i].at,k[i+1].at,u);}
+        const float begin=.40f,hit=.72f,jab=1.90f,lands=2.10f;
+        var kick=new[]{(0f,M(-.20f,.07f,.08f)),(begin,M(-.20f,.07f,.08f)),(begin+.12f,M(-.30f,.24f,-.08f)),(begin+.22f,M(-.14f,.42f,-.28f)),(hit,M(.54f,.68f,-.02f)),(hit+.22f,M(.52f,.66f,-.02f)),(hit+.46f,M(-.20f,.07f,.08f))};
+        var fist=new[]{(0f,M(.22f,.82f,-.08f)),(jab,M(.22f,.82f,-.08f)),(jab+.08f,M(.16f,.84f,-.08f)),(lands,M(.50f,.90f,-.02f)),(lands+.10f,M(.50f,.90f,-.02f)),(lands+.30f,M(.22f,.82f,-.08f))};
+        for(int i=0;i<frames;i++)
+        {
+            float t=i/(float)fps,dt=1f/fps;Time.frameCount++;Time.deltaTime=dt;Time.time+=dt;
+            float lean=Mathf.SmoothStep(0,1,(t-begin)/(hit-begin))*(1-Mathf.SmoothStep(0,1,(t-hit-.2f)/.26f));
+            Vector3 hips=M(0,.55f),chest=M(.02f-.16f*lean,.80f-.04f*lean),head=M(.05f-.30f*lean,.98f-.08f*lean),foot=Way(kick,t),front=Way(fist,t),back=M(.10f-.18f*lean,.82f-.06f*lean,.12f),stand=M(.14f,.07f,-.06f);
+            Vector3 Joint(Vector3 root,Vector3 end,Vector3 out_,float low){var mid=(root+end)*.5f+out_;return end+(mid-end).normalized*low;}
+            var knee=Joint(hips,foot,M(.10f,.06f,-.10f),.252f);var knee2=Joint(hips,stand,M(.10f,0,0),.252f);var elbow=Joint(chest,front,M(0,-.12f,-.06f),.171f);var elbow2=Joint(chest,back,M(0,-.12f,.06f),.171f);
+            void Put(HumanBodyBones b,Vector3 p)=>B(b).position=p;
+            Put(HumanBodyBones.Head,head-Vector3.up*.08f);Put(HumanBodyBones.RightLowerLeg,knee);Put(HumanBodyBones.RightFoot,foot);Put(HumanBodyBones.LeftLowerLeg,knee2);Put(HumanBodyBones.LeftFoot,stand);
+            Put(HumanBodyBones.LeftLowerArm,elbow);Put(HumanBodyBones.LeftHand,front);Put(HumanBodyBones.RightLowerArm,elbow2);Put(HumanBodyBones.RightHand,back);
+            if(t>=begin&&t<begin+dt){Wind.Begin(who,B(HumanBodyBones.RightFoot),hit-begin,1,fire);}
+            if(t>=hit&&t<hit+dt){Wind.Release(who);Swing.Begin(who,hips,foot,knee,62,2,fire);}
+            if(t>=lands&&t<lands+dt)Swing.Begin(who,chest,front,elbow,null,0,fire);
+            who.Busy_=t>=begin&&t<hit+.5f;
+            // As it was: the ball of Fx.Gather.
+            if(t>=begin&&t<hit+.10f){float s=hit-begin+.10f,u=(t-begin)/s,size=Mathf.Lerp(.20f,.42f,Mathf.Sin(u*2.6f));for(int n=0;n<6;n++){for(int k=0;k<11;k++){float q=k/10f,r=size*(.15f+1.25f*q),ang=n*6.283f/6+(t-begin)*13+q*2.8f;Blaze.P[k]=foot+FollowCam.View*new Vector3(Mathf.Cos(ang)*r,Mathf.Sin(ang)*r,-.06f);}Blaze.Strip(11,size*.34f,0,1,1,11+n*7);}}
+            Dump(w,typeof(Blaze),false);
+            Transform striking=t>=begin&&t<hit+.22f?B(HumanBodyBones.RightFoot):t>=jab&&t<lands+.22f?B(HumanBodyBones.LeftHand):null;
+            flames.Show(striking,.30f+.38f*fire,.26f*fire,false,Color.red);Wind.Step(dt);Swing.Step(dt);most=Math.Max(most,Get<List<Vector3>>(typeof(Threads),"v").Count);Sort();Dump(w,typeof(Threads),true);
+            var seg=new List<(Vector3 a,Vector3 b,float r)>{(head,head,.15f),(hips,chest,.11f),(chest,elbow,.050f),(elbow,front,.045f),(chest,elbow2,.050f),(elbow2,back,.045f),(hips,knee,.075f),(knee,foot,.062f),(hips,knee2,.075f),(knee2,stand,.062f),(foot,foot+(foot-knee).normalized*.07f,.055f)};
+            json.Append(i>0?",[":"[").Append(string.Join(",",seg.Select(x=>FormattableString.Invariant($"[{x.a.x:0.###},{x.a.y:0.###},{x.a.z:0.###},{x.b.x:0.###},{x.b.y:0.###},{x.b.z:0.###},{x.r:0.###}]")))).Append(']');
+        }
+        File.WriteAllText(a[0]+".json",json.Append(']').ToString());Console.WriteLine($"kick: most corner points of threads in one picture {most}");
+        if(bad>0)Console.WriteLine($"WRONG: {bad} values are no numbers");
+    }
     // Far strips first, as Threads.Bake does it.
     static void Sort(){var sorted=(List<int>)typeof(Threads).GetMethod("Behind",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,null);var tri=Get<List<int>>(typeof(Threads),"tri");var copy=sorted.ToArray();tri.Clear();tri.AddRange(copy);}
     static Threads Skin(){Held=new Threads();typeof(Threads).GetField("mesh",BindingFlags.NonPublic|BindingFlags.Instance).SetValue(Held,new Mesh());typeof(Threads).GetField("skin",BindingFlags.NonPublic|BindingFlags.Instance).SetValue(Held,System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Material)));return Held;}
