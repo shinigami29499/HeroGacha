@@ -57,7 +57,7 @@ public static partial class Playground
         arena = a; Busy = false; again = queued = null; dummies.Clear(); Fx.Speed = speed; Star.Await(Star.Kit.Far ? Behind : Place); if (Ally) Ally.Await(Beside); Gather(crowd); float idle = 0;
         while (true)
         {
-            var h = Star; if (h && !h.Alive && h.Down > 2.4f && !Holy.Returning(h)) h.Rise(1);          // nobody stays down here; the ally does, until the healer calls her back or she is needed
+            var h = Star; if (h && !h.Alive && h.Down > 2.4f && !Holy.Returning(h)) h.Rise(1, h.job == Job.Warrior);          // nobody stays down here; the ally does, until the healer calls her back or she is needed
             idle = Free() ? idle + Time.deltaTime : 0; if (idle > .4f && (queued ?? again) is { } next) { queued = null; arena.StartCoroutine(Show(next())); }          // a short breath between two
             yield return null;
         }
@@ -179,7 +179,7 @@ public static partial class Playground
     }
     static IEnumerator Ultimate() { Star.Fill(); Star.Ask(); yield return Wait(.3f); }
 
-    static IEnumerator Up() { if (Ally && !Ally.Alive && !Holy.Returning(Ally)) { Ally.Rise(1); yield return Wait(.6f); } }
+    static IEnumerator Up() { if (Ally && !Ally.Alive && !Holy.Returning(Ally)) { Ally.Rise(1, Ally.job == Job.Warrior); yield return Wait(.6f); } }
     static IEnumerator Third() { yield return Up(); Ally.Leave(.5f); Star.Renew(); yield return Blows(3); }
     static IEnumerator Gentle() { Star.Leave(.5f); yield return Blows(1); yield return Wait(1.5f); }
     /// <summary>A dummy stands before her, then she uses it, then the next blow meets the petals.</summary>
