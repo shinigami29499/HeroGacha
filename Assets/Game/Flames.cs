@@ -95,7 +95,7 @@ public class Flames : MonoBehaviour
 
     const int Few = 8; static readonly float[] wide = new float[Few];
 
-    /// <summary>Lin's fire on a fist or foot: a few thin tongues of threads that lean away from her head and, on the limb that strikes, back to her, and a thread along the way the limb has just come. More, taller and hotter with her stacks. Never a patch, never over her face. All of it goes into the one mesh of Threads.</summary>
+    /// <summary>Lin's fire on a fist or foot: a few full, soft tongues, made like the body of her dragon, that lean away from her head and, on the limb that strikes, back to her, and a soft band along the way the limb has just come. More, taller and hotter with her stacks. Never a patch, never over her face. All of it goes into the one mesh of Threads.</summary>
     void Lick(Limb l)
     {
         if (!Threads.Wake()) return;
@@ -120,21 +120,25 @@ public class Flames : MonoBehaviour
                 float want = all * k / (Few - 1f); while (j < way.Count - 1 && gone_ + (way[j] - way[j - 1]).magnitude < want) { gone_ += (way[j] - way[j - 1]).magnitude; j++; }
                 float part = (way[j] - way[j - 1]).magnitude; Blaze.P[k] = Vector3.Lerp(way[j - 1], way[j], part > 1e-5f ? (want - gone_) / part : 0); wide[k] = Mathf.Sin(Mathf.PI * (.12f + .88f * k / (Few - 1f))) * (1 - .5f * k / (Few - 1f)) + .03f;
             }
-            Threads.Layer = 0; Threads.Lay(Few, (.035f + .030f * h) * size, wide, near, 2, .42f + .30f * h, l.own, .25f * (1 - h), .75f, 1, 2);
+            Threads.Layer = 0; Threads.Lay(Few, (.070f + .045f * h) * size, wide, near, 0, .30f + .35f * h, l.own, .20f * (1 - h), speed: 1.2f);
         }
 
-        // Tongues, each in its own time: they rise from the limb, bend, turn dark red and are gone.
-        int tongues = 3 + (h > .45f ? 1 : 0) + (h > .75f ? 1 : 0);
+        // The round body of the flame, behind the limb, so that the fist itself stays seen.
+        for (int k = 0; k < 6; k++) { float s = k / 5f; Blaze.P[k] = from - near * (.05f * size) + lean * ((-.045f + (.12f + .05f * h) * s) * size) + aside * (.012f * size * s * Mathf.Sin(time * 5 + l.own + s * 3)); wide[k] = Mathf.Sqrt(Mathf.Max(0, 1 - (s * 2 - 1) * (s * 2 - 1) * .98f)) * (1 - .30f * s); }
+        Threads.Layer = 0; Threads.Lay(6, (.085f + .060f * h) * size, wide, near, 0, .22f + .30f * h, l.own + 5, .16f * (1 - h), speed: .5f);
+
+        // Tongues, each in its own time: full at the root, they rise from the limb in a slow bow, curl at the round tip and melt away.
+        int tongues = 2 + (h > .40f ? 1 : 0) + (h > .75f ? 1 : 0);
         for (int i = 0; i < tongues; i++)
         {
-            float go = time * (2.3f + .35f * i) + l.own + i * .37f, f = go - Mathf.Floor(go), place = Mathf.Sin((Mathf.Floor(go) % 89) * 12.9898f + l.own + i * 4.1f), swell = Mathf.Min(1, f * 4) * (1 - .45f * f);
-            float tall = (.06f + .11f * h) * size * swell * (1 - .35f * close); var p = from + aside * (.055f * size * place) + lean * (.015f + .07f * f * f * size); tall = Mathf.Min(tall, Threads.Room(p, lean, face, keep)); if (tall < .02f) continue;
-            for (int k = 0; k < 6; k++)
+            float go = time * (1.55f + .22f * i) + l.own + i * .37f, f = go - Mathf.Floor(go), place = Mathf.Sin((Mathf.Floor(go) % 89) * 12.9898f + l.own + i * 4.1f), swell = Mathf.SmoothStep(0, 1, f * 3.2f) * (1 - .30f * f);
+            float big = i == 0 ? 1.25f : .82f, tall = (.09f + .14f * h) * big * size * swell * (1 - .35f * close); var p = from + aside * (.045f * size * place) + lean * (.005f + .06f * f * f * size); tall = Mathf.Min(tall, Threads.Room(p, lean, face, keep)); if (tall < .02f) continue;
+            for (int k = 0; k < Few; k++)
             {
-                float s = k / 5f; Blaze.P[k] = p + lean * (tall * s) + aside * (tall * (.30f * place * s * s + .16f * s * Mathf.Sin(s * 5 - time * 11 + i * 2 + l.own)));
-                wide[k] = Mathf.Pow(Mathf.Max(0, Mathf.Sin(Mathf.PI * (.14f + .86f * s))), .8f) * (1 - .55f * s) + .03f;
+                float s = k / (Few - 1f); Blaze.P[k] = p + lean * (tall * s * (1 - .12f * s)) + aside * (tall * (.42f * place * s * s + .12f * s * Mathf.Sin(s * 3.4f - time * 6 + i * 2 + l.own)));
+                wide[k] = Mathf.Sqrt(Mathf.Clamp01(s * 5 + .10f)) * Mathf.Pow(1 - s, .62f) * (1 + .25f * Mathf.Sin(Mathf.PI * s)) + .02f;
             }
-            Threads.Layer = 1 + i % 2; Threads.Lay(6, (.036f + .022f * h) * size * swell, wide, near, 3, .46f + .40f * h - .36f * f, l.own + i * 9.1f, .50f * f * f, .55f, .8f, .9f);
+            Threads.Layer = 1 + i % 2; Threads.Lay(Few, (.062f + .040f * h) * big * size * Mathf.Sqrt(swell), wide, near, 0, .26f + .42f * h - .22f * f, l.own + i * 9.1f, .90f * f * f * f, speed: .7f);
         }
         Threads.Layer = 0;
     }
