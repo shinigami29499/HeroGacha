@@ -582,18 +582,20 @@ The help book. The pattern, the order and the rules stand in Design/WORDS.md, "H
 
 ## Playground | fist
 = Try a hero against dummies, nothing counts.
-^ place:playground place:playback place:playpanel place:playbody place:play place:act place:tab place:playslow place:playalone place:playreset play:Skills play:Actions play:Defense play:Movement play:Poses play:Dummies
+^ place:playground place:playback place:playpanel place:playbody place:playbackarea place:play place:act place:tab place:playslow place:playalone place:playreset play:Skills play:Actions play:Defense play:Movement play:Poses play:Dummies
 - [on:Open:] pause menu, Playground
-- [on:Top:] choose the hero
+- [on:Top:] choose the hero and the dummies
 - [on:Skills:] tap one, then once or over and over
+- [on:List:] push it up or down to see all
 ### Tabs
 - [on:Actions:] basic attacks and casts
 - [on:Defense:] [block:block], [evade:evade] and counters
 - [on:Movement:] walk, run and dash
 - [on:Poses:] hits, reactions and states
-### Buttons below
+### Dummies, at the top
 - [on:1, 3, 8:] number of dummies
 - [on:Stand still, Fight back:] what the dummies do
+### Buttons below
 - [on:Speed:] 1x, 1/2 or 1/4
 - [on:By herself:] the hero fights without your taps
 - [on:Reset:] begin anew
