@@ -49,24 +49,17 @@ Shader "Game/Holy"
                 float m = smoothstep(.02, .45, body); half ink = Drawn(body - .10, i.high, max(smoothstep(.35, .80, x), i.b.x)) * .8; return Paint(lerp(Grace(Steps(saturate(body * .95 + .10 * i.b.y + .12 * i.a.y), .5)), InkHoly, ink), max(m, ink * smoothstep(.04, .10, body)) * i.b.z * (1 - .35 * x));
             }
 
-            // Petal: a clear pane with a golden edge, a vein, painted streaks and her star in it. b.w: 0 clear like glass .. 1 full.
+            // Petal: a clear pane in two steps of light with one golden edge, nothing else on it. b.w: 0 clear like glass .. 1 full.
             half4 Petal(V i)
             {
-                float x = i.a.x, y = i.a.y, side = abs(y), s = i.what.y, t = _Time.y, n = Noise(float2(y * 2.6 + s * 3, x * 1.6 + s - t * .22)), fine = Noise(float2(y * 8 + s, x * 2.4 - t * .3 + s * 2)), soft = fwidth(side) * 1.5 + .02;
-                float rim = smoothstep(.64, .84, side + (n - .5) * .12), vein = smoothstep(.075, .0, side) * smoothstep(.96, .5, x), foot = 1 - smoothstep(0, .55, x);
-                float2 q = float2(y * .50, (x - .56) * 1.75); float sign = smoothstep(.02, -.03, Star(q, .30)) * step(i.b.w, .30) * smoothstep(.25, .0, i.b.x);
-                float light = i.b.y * .62 + (n - .5) * .30 + (fine - .5) * .16 + .14 * y + .30 * foot; half3 c = Silk(saturate(-.06 + light * 1.20));
-                c = lerp(c, lerp(Grace(.34 + .30 * i.b.y), Grace(.80), smoothstep(.80, .96, side) * i.b.y), rim); c = lerp(c, Grace(.90), max(vein * .55, sign * .85));
-                float a = lerp(.17 + .22 * n + .34 * foot * foot, .94, i.b.w); a = max(a, max(rim * .90, max(vein * .40, sign * .62))) * smoothstep(1, 1 - soft * 2, side);
+                float x = i.a.x, y = i.a.y, side = abs(y), s = i.what.y, n = Noise(float2(y * 2.2 + s * 3, x * 1.5 + s - _Time.y * .2)), e = fwidth(side) * 1.2 + .01, open = smoothstep(.0, .10, x);
+                float rim = smoothstep(.80 - e, .80 + e, side + (1 - open) * .1), step_ = smoothstep(.02, .06, i.b.y * .55 + x * .42 + (n - .5) * .16 + y * .16 - .60);
+                half3 c = lerp(half3(1.02, .64, .20), half3(1.28, 1.06, .62), step_); c = lerp(c, half3(1.26, 1.16, .92), i.b.w * step_); c = lerp(c, lerp(half3(.95, .56, .12), half3(1.32, 1.02, .46), step_), rim);
+                float a = lerp(.05 + .13 * step_ + .26 * smoothstep(.25, .95, side) * (1 - .5 * x), .95, i.b.w); a = max(a, rim * .95) * smoothstep(1, 1 - e * 2, side);
                 // eaten from the tip downwards, with a golden seam
-                float left = (1.15 - i.b.x * 1.55) - x * .45 - (Noise(float2(y * 3 + s, x * 5 + s)) - .5) * .5, keep = smoothstep(0, .10, left), seam = keep * smoothstep(.22, .04, left) * step(.01, i.b.x);
-                c = lerp(c, Grace(.72), seam);
-                float snow = Snowy(); if (snow > 0)
-                {
-                    float edge = smoothstep(.80, .90, side + (n - .5) * .08), gold = smoothstep(.54, .70, side + (n - .5) * .12) * (1 - edge);
-                    a = lerp(a, max(a, max(.52 + .20 * foot, max(gold, edge) * .97)) * smoothstep(1, 1 - soft * 2, side), snow);
-                }
-                half ink = Drawn((1 - side) * .32, i.high, max(smoothstep(.70, 1, x) * .7, step(.01, i.b.x) * smoothstep(.3, .0, left))) * .85; c = lerp(c, InkHoly, ink); a = max(a, ink * .95);          // open towards the tip
+                float left = (1.15 - i.b.x * 1.55) - x * .45 - (Noise(float2(y * 3 + s, x * 5 + s)) - .5) * .5, keep = smoothstep(0, .10, left), seam = keep * smoothstep(.22, .04, left) * step(.01, i.b.x); c = lerp(c, Grace(.72), seam);
+                float snow = Snowy(); a = lerp(a, max(a, .50 * smoothstep(1, 1 - e * 2, side)), snow);
+                half ink = Drawn((1 - side) * .26, i.high, max(smoothstep(.80, 1, x) * .6, step(.01, i.b.x) * smoothstep(.3, .0, left))) * .85; c = lerp(c, InkHoly, ink); a = max(a, ink * .95);
                 return Paint(c, saturate(a + seam * .4) * keep * i.b.z * smoothstep(1, .55, i.b.x));
             }
 
@@ -92,9 +85,11 @@ Shader "Game/Holy"
             // A soft wave of light that runs out over the floor. b.y: age 0..1. No line: broad, uneven, the front golden, violet behind it.
             half4 Wave(V i)
             {
-                float2 p = i.a.xy; float r = length(p), age = i.b.y, n = Noise(p * 4.2 + i.what.y) * .6 + Noise(p * 9.5 - i.what.y) * .4, at = .10 + .80 * age, d = r - at + (n - .5) * .16;
-                float front = smoothstep(.085, 0, d) * smoothstep(-.34 - .10 * n, -.01, d), high = smoothstep(-.16, .02, d); 
-                half3 c = lerp(Silk(.10 + .45 * high), Grace(.40 + .40 * high + .5 * (n - .5)), smoothstep(.2, .7, high)); return Paint(c, front * (.24 + .46 * high) * (.45 + .75 * n) * i.b.z * smoothstep(1, .55, age) * smoothstep(1, .92, r));
+                float2 p = i.a.xy; float r = length(p), age = i.b.y, m = max(i.b.w, .3), d = (r - (.12 + .82 * age)) * m, e = fwidth(d) + .002; if (d > .06 || r > 1) return half4(0, 0, 0, 0);
+                float a = atan2(p.y, p.x), n = Noise(float2(cos(a), sin(a)) * 7 + i.what.y), fine = Noise(float2(cos(a), sin(a)) * 19 - i.what.y), late = smoothstep(.55, 1, age), thick = .085 * (1 - .72 * late) * (.75 + .5 * n);
+                float band = smoothstep(e, -e, abs(d + thick * .5) - thick * .5), back = -d - thick, long_ = (.10 + .75 * fine * fine) * (1 - .6 * late), wake = saturate(1 - back / long_) * step(0, back) * smoothstep(.42, .60, fine);
+                half3 c = lerp(half3(.86, .46, .08), half3(1.14, .82, .32), smoothstep(-.55, -.50, d / thick - .15)); c = lerp(c, half3(1.45, 1.36, 1.10), smoothstep(-.52, -.44, d / thick) * smoothstep(-.12, -.20, d / thick)); c = lerp(c, half3(.42, .17, .03), smoothstep(-.012 - e, -.012 + e, d) * .9);
+                return Paint(lerp(Grace(.52), c, band), max(band * .96, wake * .34) * i.b.z * (1 - late * late));
             }
 
             // Her star, rounded like a cut stone. b.y: extra light.

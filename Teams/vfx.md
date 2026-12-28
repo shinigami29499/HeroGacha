@@ -17,9 +17,14 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 3. Heal beam releasable alone on `main`, without Celestia's body; READY to the release lead.
 4. The rest of the design lead's sheet (`Design/detail/detail-sheet.jpg`, branch `claude/design-lead-3-396d51`), one at a time.
 
-## Celestia's barrier (pick open)
+## Standing order, 28 December 2026, late (owner away, coordinator)
 
-- Owner, 28 December: "the close flower effect look bad. find another way" (read by the coordinator as the closed bud of petals, `HolyArt.Barrier`). Drawn over a game frame: `Design/barrier/options.jpg` (`Design/barrier/draw.py`), each full and half used up. After the design lead's view (C reshaped, drop B): **A** a halo behind the head in six parts, **C** four arcs of her halo at shoulder height (their pick). Sketches only; **nothing is built until the owner picks**.
+- Owner: "make my game 1000 more better ... better vfx"; open questions are decided by this lead. Tested and good on film: READY to the release lead without waiting for a yes.
+- The language of all effects and the ranking from worst to best: `Design/EFFECTS.md`.
+- Barrier: A, the halo behind the head in six parts (`HolyArt.Barrier`, `Sixths` in `Holy.shader`). The bud is gone.
+- Redone, seen only in the preview outside Unity: Sanctuary (seven low petals, tips at 0.95 m, one gold edge, one ring to 1.4 m), Unbroken Vow (halo and one ring), her shot and its hit (star with a tail), `Holy.Pulse` and `Holy.Blink` (same names as the stubs on `claude/celestia-next`: this branch's version wins), hit marks (a star of light at contact, light blows a little larger).
+- Preview: `bash Tools/look/run.sh halo|sanct|vow|shot|pulse|burn|steps|kick`; the last three run the real `Pyre.cs` and `Blaze.shader`.
+- **Open:** one Unity turn (film, `perf` before and after), then READY. After that the fire in the middle of the crater, once `claude/owner-fixes` is on `main`; blue shots of enemies and Lin's dome close up.
 
 ## Now (step 1): Lin burns
 
@@ -29,7 +34,7 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - **Not released.** To do: film in Unity, design lead's view, owner's yes, cost on the phone, brightness step, dragon slam and ultimate, dome break.
 - Before this: the sprite fire (up to `6293c888`), seen in Unity and turned down by the owner as flat stickers.
 - `live.sh holy` finds no team since 1.22 starts on the home screen (needs a fix in `HolyShow.cs`); the beam was filmed with a temporary scene in `FilmCheck.cs`, not committed.
-- After the fire: `Holy.Pulse` and `Holy.Blink` (stubs on `claude/celestia-next`, 46af6149) and Sanctuary's petals at 0.95 m; details in the fight lead's messages: pulse reaches `wide` (2.4 m), must read within 0.45 s. Ground rays: taper both ends if touched (design lead's wish).
+- `Holy.Pulse` and `Holy.Blink` (stubs on `claude/celestia-next`, 46af6149): details in the fight lead's messages: pulse reaches `wide` (2.4 m), must read within 0.45 s. Ground rays: taper both ends if touched (design lead's wish).
 - Fight lead's handover: `vfx-handover.md` in the coordinator's shared notes folder. Crater and chevron-free marks are done on `claude/owner-fixes`; still open there: the crater's middle fire (drawn edge, three flat steps) and chipped stones (`Design/crater`).
 
 ## Step 3, heal beam

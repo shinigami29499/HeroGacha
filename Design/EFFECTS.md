@@ -1,0 +1,35 @@
+# How every effect in the game looks
+
+Set by the VFX lead on 28 December 2026, on the owner's order for better effects ("make my game 1000 more better ... better vfx"), who left open questions to the leads. Lin's dragon and the hero models are the measure (`Teams/confirmed/game-art.md`).
+
+## The rules
+
+1. **One strong shape first.** Somebody who sees one picture for a moment can name it: a halo, a flame, a beam, a ring. If it needs a second look, take parts away.
+2. **Two or three tones, in clear steps.** A bright heart, a middle tone, a deep edge. No milky veil over the picture.
+3. **A thin dark edge in the colour of the effect** (deep gold for light, deep red for fire heat on stone), never black and never thick. **Fire has no drawn edge:** the owner turned down the cut-out look. Its dark red tips do the same work.
+4. **One accent at the moment of impact**, one or two pictures long, and only one.
+5. **Quick start, soft end.** Full size within about 0.1 s, then it lets go. Nothing stands still and nothing repeats in a way the eye can catch.
+6. **The body stays free.** Face, hands and health bar of everybody can be seen. What stands in front of a body is low or clear.
+7. **It is as large as what it does.** A push of 1.4 m is not drawn 2.3 m wide. The reach is shown by the ground mark, once.
+8. **Colour says who:** fire orange to deep red is Lin, holy gold with white is Celestia, cold blue is the enemy, green is only the number and bar of a heal.
+9. **No chevron arrows, ever.** No flower in a heal.
+10. **Cheap on the phone.** One draw for each family of effects, small squares close round the shape, no large soft veils. Brightness of the picture changes by at most 8 % from one picture to the next. A new version may not cost more than the one it replaces.
+
+## Where each effect stands, from worst to best
+
+Judged on films from the game of 28 December 2026 (`D:\AnimeArt\HeroGacha\work\vfx-ranking-2026-12-28`), before the new versions.
+
+| | Effect | What is wrong | State |
+|---|---|---|---|
+| 1 | Sanctuary (petals round Celestia and an ally) | sixteen pale petals and a lace of lines hide half the picture; far wider than its reach | redo first |
+| 2 | Unbroken Vow (66 and 33 %) | two rings, twelve long leaves, a veil and the bud at once; drawn twice as wide as the push | redo |
+| 3 | Celestia's shot and its hit | seen from above it is a pale squid; on the body it is a loose heap of petals | redo |
+| 4 | Hit marks of light blows | almost not there at the size of the phone | redo |
+| 5 | Fire in the middle of the crater | one flat orange lake with a hard rim, next to a crater that is drawn well | redo |
+| 6 | Barrier (the closed bud) | hid the body; the owner turned it down | new: halo in six parts |
+| 7 | Lin's fists, feet and steps, burning enemies | flat stickers; the owner turned them down | new: living fire |
+| 8 | Heal beam | was a plain pale strip | new: stepped heart, gold edge, ring |
+| 9 | Blue wave and shots of enemies | not judged close up yet | look at in the next Unity turn |
+| 10 | Lin's dome and its burst | good shape; edge flames to be compared with the new fire | look at in the next Unity turn |
+| 11 | Stars over a stunned head, dust | clear and small | keep |
+| 12 | Crater stone, Lin's dragon | the measure for the rest | keep |

@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 public class Holy : MonoBehaviour
 {
     public const float Swift = 11, Carry = HolyArt.HealLands;          // metres a second of a bolt; seconds until the beam of a heal is there
-    enum Kind { Bolt, Hit, Heal, Sanctuary, Vow, Call, Return, Blessed, Barrier, Cleanse, Glint }
+    enum Kind { Bolt, Hit, Heal, Sanctuary, Vow, Call, Return, Blessed, Barrier, Cleanse, Glint, Pulse, Blink }
 
     class Act
     {
@@ -86,6 +86,10 @@ public class Holy : MonoBehaviour
     /// <summary>Weaken takes hold: a few petals sink from above the head.</summary>
     public static void Weakened(Fighter who) { Ready(); HolyArt.Scatter(who.Drawn + Vector3.up * 1.35f, Vector3.down * 1.1f, 0, 6, 3, .15f, .22f, .9f); }
 
+    /// <summary>One of the pushes after Unbroken Vow. number: 1 to 3; wide: how far it reaches, metres.</summary>
+    public static void Pulse(Fighter who, int number, float wide) { var a = Start_(Kind.Pulse, who, HolyArt.PulseTime); a.line = number; a.struck = wide; HolyArt.Scatter(who.Drawn + Vector3.up * .2f, Vector3.up * .5f, 0, 0, 5, 1.6f, .45f, .6f); }
+    /// <summary>She is gone from one place and stands at another one, both on the floor.</summary>
+    public static void Blink(Fighter who, Vector3 from, Vector3 to) { var a = Start_(Kind.Blink, null, HolyArt.BlinkTime); a.from = from; a.goal = to; HolyArt.Scatter(from + Vector3.up * .5f, Vector3.up * .6f, 1, 0, 6, .5f, .2f, .7f); }
     /// <summary>Unbroken Vow. line: 1 at 66 %, 2 at 33 %.</summary>
     public static void Vow(Fighter who, int line) { var a = Start_(Kind.Vow, who, HolyArt.VowTime); a.line = line; a.mark = Bone(who, HumanBodyBones.Head); }
 
@@ -166,6 +170,8 @@ public class Holy : MonoBehaviour
                 // Swells within a few pictures instead of jumping, then dies away.
                 if (a.line == 1) { a.struck = Mathf.MoveTowards(a.struck, 1, dt * 14); if (a.struck >= 1) a.line = 0; } else a.struck *= Mathf.Exp(-5 * dt);
                 Neighbours(a); HolyArt.Sanctuary(a.at, a.t, a.life - a.t, a.struck, a.way, a.own); break;
+            case Kind.Pulse: HolyArt.Pulse(a.at, a.line, a.struck, a.own, a.t); break;
+            case Kind.Blink: HolyArt.Blink(a.from, a.goal, a.own, a.t); break;
             case Kind.Vow:
                 if (Passed(a, 0, .1f)) HolyArt.Scatter(a.at + up * .5f, up * .6f, 8, 4, 4, 1.5f, .3f);
                 HolyArt.Vow(a.at, a.mark ? a.mark.position + up * .10f : a.at + up * 1.05f, a.line, a.own, a.t); break;
