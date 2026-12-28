@@ -1,6 +1,6 @@
 # Work note: Celestia's staff never covers her face
 
-Held by: local_85b6ad3b-ec0a-49da-95af-45fa5af60dcd, since 27 December 2026, 20:00 (about)
+Held by: background worker of the main session, from local_85b6ad3b-ec0a-49da-95af-45fa5af60dcd, since 28 December 2026, 07:40
 
 Worker of the Design team lead. Branch `claude/angry-moser-adf22d`. Files Git does not take: `D:\AnimeArt\HeroGacha\work\celeste-staff\`. She is called Celestia in texts; folder and code names stay.
 
@@ -8,7 +8,7 @@ Worker of the Design team lead. Branch `claude/angry-moser-adf22d`. Files Git do
 Owner: "Fix staff first. The staff no longer crosses the face; then you see a new film". Neither staff, staff head nor hands may cover her face as the game camera sees it, in every move and between poses. Change nothing else; hands stay on the staff, staff stays out of body and cape, hit times unchanged. Blender tools and `Healer*.cs`. Film to `D:\AnimeArt\HeroGacha\celeste\model\`, show the owner, report READY with crossing counts before/after. No Unity, no merge into main, no push.
 
 ## Status
-Stopped since 28 December 2026, 05:50 (owner: stop all work at 6:00, stand by). Not finished.
+Running again since 28 December 2026, 07:40: the owner gave the go for all open work. Not finished.
 
 ## Plan
 1. [x] Check that counts face crossings (`Tools/celeste_faces.py`, mode `faces`).
@@ -53,3 +53,4 @@ Work copy for files Git does not take: `D:\AnimeArt\HeroGacha\work\celeste-staff
 - 28 Dec 02:00: owner's 6:00 stop noted; state above is current.
 - 28 Dec 05:38: Blender free (lead); quick check from moment 3000 into faces-after-rest.txt, killed at 05:54 if still running.
 - 28 Dec 05:49: quick check complete: 1 crossing in 4746 moments (6 views); grip gap grew; stopped for the owner's 6:00 order.
+- 28 Dec 07:40: taken over by a background worker of the main session (owner: go for all open work). Heavy lock is with the Unity test, so code first: grip gap, one crossing, faster check.
