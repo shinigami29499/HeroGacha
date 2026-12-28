@@ -31,7 +31,7 @@ public static class Faces
             rt = new RenderTexture(W * 2, H * 2, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 }; cam.targetTexture = rt; var sheet = new Texture2D(W * 4, H * 2, TextureFormat.RGBA32, false); sheet.SetPixels32(new Color32[W * H * 8]); var one = new Texture2D(W * 2, H * 2, TextureFormat.RGBA32, false);
             for (int i = 0; i < all.Length; i++)
             {
-                var (pose, look, side, near, face) = all[i]; var at = new Vector3(300 + i * 30, 0, 0); var go = Object.Instantiate(from.gameObject, at, Quaternion.LookRotation(Vector3.right)); go.SetActive(true); go.hideFlags = HideFlags.HideAndDontSave; made.Add(go);
+                var (pose, look, side, near, face) = all[i]; var at = new Vector3(300 + i * 30, 0, 0); var go = Object.Instantiate(from.gameObject, at, Quaternion.LookRotation(Vector3.right)); go.SetActive(true); go.hideFlags = HideFlags.HideAndDontSave; made.Add(go); Slimmer.Whole(go);
                 var body = go.GetComponent<Animator>(); body.enabled = false; foreach (var t in go.GetComponentsInChildren<Transform>(true)) if (t.name is "Full" or "Body") t.gameObject.SetActive(t.name == "Body");
                 var block = new MaterialPropertyBlock(); block.SetVector("_Stand", new Vector4(at.x, 0, 0, 0)); block.SetFloat("_Gone", 0); foreach (var s in go.GetComponentsInChildren<SkinnedMeshRenderer>(true)) { s.SetPropertyBlock(block); s.updateWhenOffscreen = true; }
                 var poser = new Poser(body) { East = true }; var joints = go.AddComponent<Joints>(); joints.Wake(); joints.Build(true); poser.Size(true); var head = body.GetBoneTransform(HumanBodyBones.Head); var rest = Quaternion.Inverse(Quaternion.Inverse(head.rotation) * go.transform.rotation);

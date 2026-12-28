@@ -361,7 +361,7 @@ public static class Setup
             }).ToArray();
         var a = go.GetComponent<Animator>();
         a.runtimeAnimatorController = moves; a.applyRootMotion = false; a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-        go.AddComponent<Sway>(); go.AddComponent<Cloth>(); go.AddComponent<Mood>();
+        go.AddComponent<Sway>(); go.AddComponent<Cloth>(); go.AddComponent<Mood>(); Slimmer.Cut(go);
         var blob = GameObject.CreatePrimitive(PrimitiveType.Quad);
         UnityEngine.Object.DestroyImmediate(blob.GetComponent<Collider>());
         blob.name = "Shadow"; blob.transform.SetParent(go.transform, false);

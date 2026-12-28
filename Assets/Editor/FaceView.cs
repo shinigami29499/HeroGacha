@@ -13,7 +13,7 @@ public static class FaceView
     {
         Directory.CreateDirectory("Logs/face");
         UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/Fight.unity");
-        var hero = Object.FindFirstObjectByType<Hero>().gameObject;
+        var hero = Object.FindFirstObjectByType<Hero>().gameObject; Slimmer.Whole(hero);
         var body = hero.GetComponent<Animator>();
         var head = body.GetBoneTransform(HumanBodyBones.Head);
         var text = new StringBuilder("head bone " + head.position.ToString("F3") + "\n");
