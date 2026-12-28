@@ -6,6 +6,12 @@ Held by: `local_e412d9c7-48c9-4f76-b998-13e12002f268` ("Claude: Hero Gacha · In
 
 This team keeps layout, screen code and drawings. It writes no player text: every word the player reads, and `Design/WORDS.md`, belong to the UI writer (owner, 28 December 2026; branch `claude/ui-writer`). Ask the writer for every new label.
 
+### The big job (28 December 2026, from the owner, ahead of the rest)
+
+Owner's words to the coordinator: "i want interface lead to go learn how to make good ui and actually make a good UI . now we start design whole thing . take chaos for example. add all ui like that, except game mode current have story mode? got it. go go amazed me". The coordinator's reading: study first (note in `Design/`), then a screen map and a drawing of every screen such a game has, our own look and art; only one game mode, Story (not built yet); no real money; game rules that are missing are marked stand-ins and listed for the owner; words from the UI writer. Screen map and home screen go to the coordinator first, then build screen by screen without waiting, and say what art the design lead must make.
+
+Where it is kept: the study and the screen map in `Design/UI.md`, the drawing scripts in `Design/ui/`, the pictures in `D:\AnimeArt\HeroGacha\interface\pictures\ui2\`.
+
 ### Now (28 December 2026, evening)
 
 The coordinator took the three picks (the owner told it not to ask): pause menu A, playground A with Idle, Heavy hit, Shot, Drag, Burn, Poison, Lightning, Low health and Threat kept, 5:7 screens hero page A and fight faces head and shoulders. No workers are open.
