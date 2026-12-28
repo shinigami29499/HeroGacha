@@ -63,7 +63,7 @@ public partial class Hud
         foreach (var job in Everybody())
         {
             if (!Progress.Owns(job)) continue; var k = Kit.Of(job); var j = job; var r = At(all, x, y, 180, 180); places["pick" + job] = r; x += 204;
-            Draw(At(r, 0, 0, 180, 180), Portrait(k, 0, 1, .8f), Color.white).Cut(28); Flat(At(r, 0, 170, 180, 10), Element(k).strip); if (members[slot] == job) Flat(At(r, 0, 0, 180, 180), Fire).Cut(28).Line(8);
+            Draw(At(r, 0, 0, 180, 180), Head(k), Color.white).Cut(28); Flat(At(r, 0, 170, 180, 10), Element(k).strip); if (members[slot] == job) Flat(At(r, 0, 0, 180, 180), Fire).Cut(28).Line(8);
             OnTap(Flat(At(r, 0, 0, 180, 180), Clear), () => Seat(j));
         }
         Press(all, x, y, 260, 180, "pickempty", Said("members.empty"), Kind_.White, () => Seat(null), size: 34);
