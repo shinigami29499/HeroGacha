@@ -6,35 +6,16 @@ Written by the main session only, kept true all the time. Last change: 28 Decemb
 
 **Go** (owner, 28 December, in the Orca session: "can u work from here. continue the project", "Yes go all in", "Start working on all other issues in parralel as well", then "Start build a heirachy like in project instruction", in Orca). The Orca main session (`orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`) only divides the work again; the leads stand under it in Orca (WORKING.md, "In Orca").
 
-The whole `touch` ran to its end on `7b45bb0` (`main` + class stats + Lin's attacks), 07:28 to 07:39: 461 lines ok, 12 WRONG, no exception. Log: `Logs/live-7b45bb0/log.txt` in the main folder. Causes found and mended up to `5d0cd9f`, not yet run in Unity. Open: feet off the ground in craters and a 23.6 cm slide (worker `sliding`), "words 0 to 1 each" at the cyclone (line 400, not looked at), sign covers 0 % (known, noisy).
+**1.4 (build 4) is out** (28 December, about 08:30; Drive and download route, `main` pushed). In it: Lin's attack 1 and 2, boxing posture, fire threads on her blows, class stats, smaller dome blast (1.9 m), burn and poison and Dragon Flame fixes. Not tried on a phone. Films: `D:\AnimeArt\HeroGacha\work\lin-attacks\unity-ee10b0f\`.
 
-Four background workers of the main session finish their tasks, then the lead of the area takes the branch over:
+Next:
+- Fight: dome blast 1.4 m, light-hit hold, long dash, thinner burning, threat and target rules (`Design/TARGETS.md`): run in Unity on `claude/fight-lead`, films shown to the owner 28 December, not READY (four `WRONG` lines). Then boxing blows, block stance, `claude/sliding`.
+- Interface: help book (13 chapters) and new playground list passed Unity (`2e145cd`), with the release lead for the next version. Then taller, scrolling help rows, and help and playground for threat.
+- Design: boxing study of Lin, shoulders, Celestia's staff and film.
 
-| Task | Branch | Team |
-| --- | --- | --- |
-| sliding, feet in craters | `claude/sliding` | fight |
-| Lin's boxing posture with new run limits | `claude/lin-posture-join`, `dec8b0b`, joined into `claude/design-lead`, ran in Unity with the fight branch, result at the fight lead | pictures for the owner |
-| Lin's shoulders | `claude/lin-shoulders` | design |
-| Celestia's staff and film | `claude/angry-moser-adf22d` | design |
+Background workers of the main session (the lead of the area takes the branch at READY): `claude/sliding` (fight), `claude/lin-shoulders` (design, Blender), `claude/angry-moser-adf22d` (design, Blender). Heavy jobs take turns by the lock `D:/AnimeArt/HeroGacha/work/heavy.lock` (`worker-rules.md` beside it).
 
-Heavy jobs take turns by the lock `D:/AnimeArt/HeroGacha/work/heavy.lock` (`worker-rules.md` beside it).
-
-Order of work:
-
-1. Fight: fix the 1.3 fails, then class stats (`claude/class-stats`, `591d483`), then Lin's attack 1 and 2 (`claude/lin-attacks`, `a39c887`). `Teams/fight.md` on that branch.
-2. Interface: 1.3 fails (help, playground lines; `Teams/interface.md`), then the new playground list once the owner approves the drawing.
-3. Design: Lin's boxing posture (`d9e56a5`, needs new run limits, not joined), shoulders (Blender rebuild), Celestia's staff (`f0eac16`, unfinished, no film).
-
-Decided by us (owner, 28 December: "not ask for obvious and to do when confident that it suit my style best"): the playground list is built as drawn (`D:\AnimeArt\HeroGacha\interface\pictures\playground-draft2-*.png`), Gentle Flame stays under Actions, the reactions stand for "knocked back/down" (names: see the wish about "knock away"); the six class-stat points stay as built (passives on top? enemy archers 5 m? 10 % healing only heals? giants and knights have defense? dome holds 55? stars roll dodge once? The fight lead writes into READY how each is built); the six blow poses stay as built (`0ffc35a`); Lin's block stays her cover pose plus a short jolt when hit (fight lead builds it, not built yet); Lin's step while attacking, "no crater" and the first new fire effect are the fight lead's to decide.
-
-Waiting for the owner: the knight's block and design, attacks of the knight and the draft heroes (new class: ask, never guess); later the film of Celestia's model.
-
-## Game
-
-- **1.3 (build 3) is out** since 28 December 05:37 (Drive and download route), `main` pushed. Known minor bugs: `Teams/release.md`, "1.3 is out". Not tried on a phone.
-- The main folder is on `main` with uncommitted files Unity changed (scene, settings, packages, `.meta`): the release lead's to sort out, do not throw away unseen.
-
-- `Assets/_Recovery/` in the main folder is untracked (Unity's scene recovery): look before touching.
+Decided by us (owner, 28 December: "not ask for obvious and to do when confident that it suit my style best"): each lead names its decisions in READY; the leads' notes hold them. Waiting for the owner: the knight's block and design, attacks of the knight and the draft heroes (new class: ask, never guess); the film of Celestia's model; whether Lin's ultimate should lose its crater too.
 
 ## Models now
 
@@ -62,6 +43,10 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 
 ## Open wishes of the owner
 
+- 28 December (typed to the release lead): block stance for warrior and knight, and a front block angle (knight 180, warrior 150 degrees; a hit from outside passes the default block, not a dome). Fight lead, design for the look; the owner's words in `block-stance.md`.
+- 28 December: "Lin posture in some move is bad. Plz go study some boxing motion then apply". Design lead with the fight lead, brief `lin-boxing-motion.md`.
+- 28 December: threat, search range and new target rules (knight 8000, assassin searches everywhere, search only out of combat, warrior and assassin dash on each new lock, a free warrior dashes to a knight first). Fight lead; the owner's words are in `threat-and-targets.md` and `threat-and-targets-2.md`.
+- 28 December: "Fix issue where a model start walking when being hit by mele...". Fight lead, `light-hit-plant.md`. (Briefs named here lie in `D:\AnimeArt\HeroGacha\work\briefs`.)
 - 28 December, 05:30: "on session restart. start doing task. stop doing task at 6:00am . logur work publish apk and stand by for further instruction". After 6:00: logs written, APK out, no new work until the owner says.
 - (picture) "lin model fix. this is more like good posture for boxing also apply to her running motion as well . also I want current detoild of her model to be slightlt smaller and have more curveness". Picture: `D:\AnimeArt\HeroGacha\work\lin-posture\boxing-guard-2026-12-28.webp`. With the design lead.
 - (picture of the playground list) "fix this list each char will have cate name u choose 1 cate -> skills pick only 2 main: (range 1, range 2) (optional), mele 1, mele 2, dash (optional), casting healing (optional), casting buff (optional) 3 cate (optional) -> block (optional), evade (optional) 4 cate (no need - will be put with skill by looping animation or even better, let chose when pick, i let u design first then we fix) special -> block and counter, evade and counter, counter, return projectile, block projectile 5. movement: (some is optional), walk, run, dash, teleport, 6. pose: victory, lose, draw, down, defeated, injured... 7. ... sth else i miss". Picture: `D:\AnimeArt\HeroGacha\work\ui\playground-list-2026-12-28.png`. With the interface lead: drawing first.
@@ -69,7 +54,7 @@ Closed on 27 December, work joined into the leads' branches: Celestia and effect
 - "remove all current check defined movement, stat stuff for all sub class , only keep ass , warrior, healer or their class I will defined as we go . so touch does not test work that will be reworked". Read as: checks only, the game unchanged; keep the movement and stat checks of assassin, warrior and healer/support. With the fight lead.
 - "lin dom lin body animation change: refer this motion. like from standing then like that. dom should be smaller ulti mate remove the swirling and pull up effect. dom spear should not create cradle and lower ground". Motion: `D:\AnimeArt\HeroGacha\work\lin-dome\` (Mixamo, never in Git). Read as: dome pose from standing into that crouch block, smaller dome; ultimate loses both the swirl and the pulling up of enemies; the spear strike leaves no crater. With the fight lead (design helps). The earlier pull-up place bug and marker are dropped with it.
 - Standing rule: ship an APK for every completed, tested feature, never asking (WORKING.md, "Taking over and shipping").
-- 28 December, to the design lead: "Lin dom break aoe need reduce to match it size when aoe scale dơn so should the vfx". Read as: the blast of the broken Fire Dome from 2.4 m to 1.9 m, like her smaller dome, its effect with it. With the fight lead, not built yet.
+- 28 December, to the design lead: "Lin dom break aoe need reduce to match it size when aoe scale dơn so should the vfx". Read as: the blast of the broken Fire Dome from 2.4 m to 1.9 m, like her smaller dome, its effect with it. With the fight lead: 1.9 m in 1.4, still twice the dome, now 1.4 m (`e398e74`), run in Unity, for the next version.
 - 28 December: "instead of knock away. Say pushed back and knockdown is better". Read as: in every text the player reads, "Knock away" becomes "push back" and "knockdown" (names everywhere: Push back, Knockdown, Drag, Launch, Stun, Mini stun). With the interface lead, brief `no-knock-away.md` in `D:\AnimeArt\HeroGacha\work\briefs`. Then: "change write so all wording is in 1 format. Should write pushed or pushes. Just push is better" (read as: action words always in the plain form, everywhere), brief `one-verb-form.md`.
 - 28 December: "Need better help menu ui, need best way to write help as well. Also current category and sorting need to be work as well". Read as: the help book gets a new screen, one pattern for writing entries, new categories and order. With the interface lead; drawings are shown to the owner while it goes on. Then: "Also u missed all common movement type help should defined by common, then in each common, define others" (read as: every common movement type gets an entry, and inside each stand the differences of classes and heroes; the whole book from common to special). Then: "Add action, pose, reaction, ... to help" (categories; same names as in the playground list). Then: "Basically any thing ing should have some what help defined only exception is some complex deep logic. For now try go deep as much as u think i would alloe, then we fix from there". Briefs: `D:\AnimeArt\HeroGacha\work\briefs\help-redesign.md`, `help-common-movement.md`, `help-more-categories.md`, `help-everything.md`.
 - "need a help book for stuff like that. for now put class (movent logic, ...), state(combat, locked, target, ...), movement, status in it. can put more if u feel need to". In 1.3 without the chapter "Status and hits": interface lead, `claude/help-status`.
