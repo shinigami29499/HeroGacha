@@ -5,8 +5,7 @@ Owner, 28 December 2026: "set lilly art as basic standard". The picture is Liell
 Every hero card is judged beside it:
 
 - line, colouring and shading;
-- **face shape, the chin and jaw above all**;
 - body proportions and framing;
 - shape 5:7, and a simple ground in the hero's theme colour (owner, same day).
 
-A card that looks as if another hand drew it is not done. Heroes keep their own face, eyes, clothes and character; the standard is how they are drawn.
+A card that looks as if another hand drew it is not done. The standard is how a card is drawn, **never Lielle's face**: each hero keeps their own face shape, eyes, clothes and character, and is told apart by the face alone. Owner, 28 December 2026, on a Celestia redrawn too close to Lielle: "no . long face an like same feature with lielle is bad".
