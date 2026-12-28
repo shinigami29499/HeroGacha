@@ -22,7 +22,7 @@ public partial class Hud : MonoBehaviour
 
     class Bar { public RectTransform at; public Slab life, late, mana, trough, stun, sign, disc; public Figure number; public Fighter who; public Toll toll; public Sheen sheen; public Ward ward; public CanvasGroup fade, held; public Badges signs; public int seen; }
     Canvas glass; readonly List<Bar> bars = new(); readonly Dictionary<Text, int> numbers = new();
-    readonly Slab[] nodes = new Slab[5]; Slab giant, autoSign, autoGlow, callFace, menuBack, endBack; Figure round, pace, bigRound, endRound; Text left, best, small, callName, callWho, endBest, menuSub;
+    readonly Slab[] nodes = new Slab[5]; RectTransform wayLine; Text autoWord; int ways = -1, saidRound = -1; Slab giant, autoSign, autoGlow, callFace, menuBack, endBack; Figure round, pace, bigRound, endRound; Text left, best, small, callName, callWho, endBest, menuSub;
     RectTransform fight, over, texts, menu, gallery, book, team, end, call, big; CanvasGroup bigFade; Transform pages; RenderTexture blur; CanvasGroup callFade; Transform callHips; const float CallLow = 262, CallSize = .72f; float callTime, ended; Hero called;
 
     void Awake()
@@ -41,11 +41,11 @@ public partial class Hud : MonoBehaviour
     {
         // Round, and the way to the next giant: five points on a line.
         Word(At(fight, 34, 22, 90, 22), "ROUND", 19, Dim, thick: true); round = Number(At(fight, 34, 48, 120, 50), "1", White);
-        var way = At(fight, 150, 58, 300, 30); Flat(At(way, 14, 13.5f, 204, 3), A(White, .28f)); for (int i = 0; i < 5; i++) { float d = i == 4 ? 34 : 18; nodes[i] = Flat(Box(way, Corner, 14 + i * 51, -15, d, d), White).Round(d / 2); } giant = Sign(Box(way, Corner, 218, -15, 25, 25), "skull", Night);
+        var way = At(fight, 150, 58, 300, 30); wayLine = Flat(At(way, 14, 13.5f, 204, 3), A(White, .28f)).rectTransform; for (int i = 0; i < 5; i++) { float d = i == 4 ? 34 : 18; nodes[i] = Flat(Box(way, Corner, 14 + i * 51, -15, d, d), White).Round(d / 2); } giant = Sign(Box(way, Corner, 218, -15, 25, 25), "skull", Night);
         left = Word(At(fight, 164, 20, 200, 26), "", 21, White); best = Word(At(fight, 316, 20, 160, 26), "", 21, Dim);
         RectTransform Button(float x, string name, Action act) { var r = Box(fight, Vector2.one, x, -12, 92, 92, Vector2.one); places[name] = r; OnTap(Flat(r, Clear), act); return r; }
         var m = Button(-22, "pause", () => Open("pause")); Sign(Box(m, Mid, 0, 0, 58, 58), "pause", White); fightMark = Flat(Box(m, Mid, 30, 26, 18, 18), Fire).Cut(9); fightMark.gameObject.SetActive(false); Flat(Box(fight, Vector2.one, -126, -58, 2, 34), A(White, .35f));
-        var a = Button(-140, "auto", () => SetAuto(!Hero.Auto)); autoGlow = Flat(Box(a, Mid, 0, 0, 52, 52), A(Sky, .75f)).Round(26).Soft(20); autoSign = Sign(Box(a, Mid, 0, 0, 66, 66), "auto", White);
+        var a = Button(-140, "auto", () => SetAuto(!Hero.Auto)); autoGlow = Flat(Box(a, Mid, 0, 0, 52, 52), A(Sky, .75f)).Round(26).Soft(20); autoSign = Sign(Box(a, Mid, 0, 10, 58, 58), "auto", White); autoWord = Word(Box(a, Mid, 0, -34, 92, 24), "AUTO", 20, White, TextAnchor.MiddleCenter, true);
         var s = Button(-240, "speed", () => { Fx.Speed = Fx.Speed > 1 ? 1 : 2; Saved.Speed = (int)Fx.Speed; }); pace = Number(Box(s, Mid, 0, 0, 64, 32), "x1", White, .5f);
         // The new round, large in the middle for a moment.
         big = Box(fight, Mid, 0, 352, 900, 190); bigFade = big.gameObject.AddComponent<CanvasGroup>(); Flat(At(big, 0, 20, 450, 150), A(Night, 0)).Far(A(Night, .72f)).free = true; Flat(At(big, 450, 20, 450, 150), A(Night, .72f)).Far(A(Night, 0));
@@ -98,17 +98,32 @@ public partial class Hud : MonoBehaviour
         float dt = Time.unscaledDeltaTime, beat = .5f + .5f * Mathf.Sin(Time.unscaledTime * 6); var lead = Hero.One; if (!lead) return; if (team && team.gameObject.activeSelf) Glide(dt);
         if (fight.gameObject.activeInHierarchy)
         {
-            int now = Mathf.Max(1, Arena.Round), step = (now - 1) % 5; Count(round, now); Say(left, Foe.Left + Arena.Coming, "Enemies  "); Say(best, Arena.Best, "Best  "); autoSign.color = Hero.Auto ? White : A(White, .5f); autoGlow.enabled = Hero.Auto; pace.Text = Fx.Speed > 1 ? "x2" : "x1"; pace.color = Fx.Speed > 1 ? Sky : A(White, .6f);
+            int now = Mathf.Max(1, Arena.Round), step = (now - 1) % 5; Count(round, now); Say(left, Foe.Left + Arena.Coming, "Enemies  "); Rounds_(now); autoSign.color = autoWord.color = Hero.Auto ? White : A(White, .5f); autoGlow.enabled = Hero.Auto; pace.Text = Fx.Speed > 1 ? "x2" : "x1"; pace.color = Fx.Speed > 1 ? Sky : A(White, .6f);
             for (int i = 0; i < 5; i++) nodes[i].color = i < step ? A(White, .75f) : i == step ? Color.Lerp(Fire, Gold, beat) : i == 4 ? A(Dim, .8f) : A(White, .28f);
             float fit = Mathf.Min(1.04f, (fight.rect.width - 32) / row.sizeDelta.x); if (Mathf.Abs(row.localScale.x - fit) > .001f) row.localScale = Vector3.one * fit;       // narrow glass: smaller blocks
             foreach (var b in blocks) Live(b, b.who == lead, dt); Telling(dt); Shader.SetGlobalFloat(TurnId, Time.unscaledTime / Lap % 1);
             float since = Time.unscaledTime - Arena.Began; bool say = Arena.Round > 0 && since < 1.8f; if (big.gameObject.activeSelf != say) big.gameObject.SetActive(say);
-            if (say) { Count(bigRound, Arena.Round); bigFade.alpha = Mathf.Min(since * 6, 1) * Mathf.Min(1, (1.8f - since) * 4); small.text = Arena.Round % 5 == 0 ? "A giant is coming" : Arena.Round == 1 ? "Endless fight" : "Stronger enemies"; big.localScale = new Vector3(1 + .25f * Mathf.Pow(1 - Mathf.Min(1, since * 5), 2), 1, 1); }
+            if (say) { Count(bigRound, Arena.Round); bigFade.alpha = Mathf.Min(since * 6, 1) * Mathf.Min(1, (1.8f - since) * 4); Headline(); big.localScale = new Vector3(1 + .25f * Mathf.Pow(1 - Mathf.Min(1, since * 5), 2), 1, 1); }
             Call();
         }
-        Bars(lead, dt); if (open == "play") { Lamps(); return; } Notices(dt); Newsy(); Helping();
+        Bars(lead, dt); Tips(); if (open == "play") { Lamps(); return; } Notices(dt); Newsy(); Helping();
         // First the last fall is seen.
         Outcome(); if (Hero.Beaten && !fought && !StoryRun.On) { ended += dt; if (ended > 2 && Page != "end") { Open("end"); endRound.Text = Arena.Round.ToString(); endBest.text = Arena.Round >= Arena.Best ? "Your best so far" : "Best: round " + Arena.Best; } } else ended = 0;
+    }
+
+    /// <summary>This field is or was a story fight, also after its last round.</summary>
+    bool InTale => StoryRun.On || fought;
+    /// <summary>Above the field: in the endless fight the way to the next giant and the best round; in a story fight as many points as it has rounds, a giant only where one comes, and which round of how many this is.</summary>
+    void Rounds_(int now)
+    {
+        int all = InTale ? StoryRun.Rounds(StoryRun.Chapter) : 0; if (all == 0) Say(best, Arena.Best, "Best  "); else if (!numbers.TryGetValue(best, out var old) || old != -now) { numbers[best] = -now; best.text = Said("fight.round", now, all); }
+        if (ways == all) return; ways = all; int shown = all == 0 ? 5 : Mathf.Min(5, all); for (int i = 0; i < 5; i++) nodes[i].enabled = i < shown; giant.enabled = shown == 5; wayLine.sizeDelta = new Vector2((shown - 1) * 51, 3);
+    }
+    /// <summary>The line under the number of a new round.</summary>
+    void Headline()
+    {
+        int r = Arena.Round; if (saidRound == r) return; saidRound = r; bool great = r % Amounts.GiantEvery == 0;
+        small.text = great ? Said("fight.giant") : InTale ? r == 1 ? Said("fight.first", StoryRun.Chapter + 1) : r == StoryRun.Rounds(StoryRun.Chapter) ? Said("fight.last") : Said("fight.next") : r == 1 ? "Endless fight" : Said("fight.next");
     }
 
     readonly Dictionary<Figure, int> counts = new();

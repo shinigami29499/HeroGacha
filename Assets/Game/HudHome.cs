@@ -94,7 +94,7 @@ public partial class Hud
         var post = Side(48, "homemail", "mail", Said("mail"), () => Go("mail")); if (mail) Waits_(post, 140, -10);
         var jobs = Side(228, "homemissions", "tasks", Said("missions"), () => Go("missions")); if (task) Waits_(jobs, 140, -10);
         var news = Side(408, "homenews", "news", "News", () => Open("news")); newsDot = Flat(At(news, 126, 14, 26, 26), Fire).Cut(13); newsDot.enabled = Notes.New != null;
-        Side(588, "homestory", "book", "Records", () => Open("legend"));
+        Side(588, "homestory", "book", Said("world"), () => Open("legend"));
         Side(876, "homechange", "cards", Said("home.change"), () => { picking = true; Open("home"); });
 
         // The settings and the help at the upper right, and what the player has beside them.
@@ -116,12 +116,13 @@ public partial class Hud
             Word(At(b, 30, note == "" ? 220 : 188, t - 40, 60), name, (int)Mathf.Min(44, 44 * (t - 44) / Wide(name, 44)), Ink, thick: true, dark: false); if (note != "") Word(At(b, 30, 248, t - 40, 40), note, 28, Lead, dark: false); return b;
         }
         int many = 0; foreach (var j in Everybody()) if (Progress.Owns(j)) many++;
-        Way(0, "heroes", false, "Heroes", many == 1 ? "1 hero" : $"{many} heroes", "homeheroes", () => Open("heroes")); Way(1, "melee", false, "Team", "positions", "hometeam", () => Open("team"));
+        Way(0, "heroes", false, "Heroes", many == 1 ? "1 hero" : $"{many} heroes", "homeheroes", () => Open("heroes")); Way(1, "melee", false, "Team", Said("team.note"), "hometeam", () => Open("team"));
         var draw = Way(2, "cards", true, Said("recruit"), "", "homerecruit", () => Go("recruit")); if (ticket) Waits_(draw, t - 20, -10);
         Way(3, "bag", true, Said("items"), "", "homeitems", () => Go("items"));
         var shop = Way(4, "shop", true, Said("shop"), "", "homeshop", () => Go("shop")); if (gift) Waits_(shop, t - 20, -10);
         Way(5, "fist", false, "Playground", "Try a hero", "homeplayground", () => { toHome = true; skillBack = null; Try(Playground.Who); });
 
+        marked = mail ? "homemail" : task ? "homemissions" : ticket ? "homerecruit" : gift ? "homeshop" : null;
         Orange(block, bw - MainW, 820 - MainH, true, "homeplay", "Story", () => Open("chapters"), "book", true);
         if (picking) Picking(r);
     }

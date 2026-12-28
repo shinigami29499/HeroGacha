@@ -28,12 +28,12 @@ public partial class Hud
             // What the rule is, and the answer to the last touch.
             Rule(LaneY, "melee", "Melee", "Column 1 or 2"); Rule(LaneY + 118, "range", "Ranged and support", "Column 2 or 3");
             advice = Word(At(all, 76, LaneY + 268, 380, 200), "", 28, Ink, TextAnchor.UpperLeft, dark: false, wrap: true); when = Word(At(all, 76, LaneY + 590, 380, 170), "", 23, Lead, TextAnchor.LowerLeft, dark: false, wrap: true); redo = At(all, 70, LaneY + LaneH - 100, 390, 90); Orange(redo, 0, 0, false, "redo", "Restart round", Arena.Redo, "again");
-            string[] names = { "", "Front", "Middle", "Back" }, whom = { "", "Melee", "Everybody", "Ranged, support" };
+            string[] names = { "", "Front", "Middle", "Back" }, whom = { "", "Melee", Said("team.all"), "Ranged, support" };
             for (int i = 1; i <= Formation.Columns; i++)
             {
                 int c = i; var r = At(all, LaneX(c), LaneY, LaneW, LaneH); places["column" + c] = At(r, 0, 0, LaneW, 104); var l = lanes[c] = new Lane { plate = Flat(At(r, 0, 0, LaneW, LaneH), Color.white).Round(14), line = Flat(At(r, 0, 0, LaneW, LaneH), Hair).Round(14) }; l.line.line = 1.5f;
                 l.number = Number(At(r, 28, 26, 60, 54), c.ToString(), Ink); l.name = Word(At(r, 86, 18, 220, 40), names[c], 30, Ink, thick: true, dark: false); l.who = Word(At(r, 86, 56, 240, 30), whom[c], 22, Lead, dark: false); l.sign = Sign(At(r, LaneW - 66, 32, 38, 38), "lock", Lead); Flat(At(r, 24, 103, LaneW - 48, 1.5f), Hair);
-                OnTap(Flat(At(r, 0, 0, LaneW, LaneH), Clear), () => { if (picked == null) advice.text = "Touch a hero first."; else Send(picked, c); });
+                OnTap(Flat(At(r, 0, 0, LaneW, LaneH), Clear), () => { if (picked == null) advice.text = Said("team.first"); else Send(picked, c); });
             }
             // Where the enemies are.
             var foes = At(all, LaneX(1) + LaneW + LaneGap, LaneY, 138, LaneH); Flat(foes, new Color(.80f, .81f, .84f)).Round(14); Sign(At(foes, 41, LaneH / 2 - 62, 56, 56), "skull", Ink); Word(At(foes, 0, LaneH / 2 + 6, 138, 40), "Enemies", 25, Ink, TextAnchor.MiddleCenter, dark: false);
@@ -56,13 +56,13 @@ public partial class Hud
         {
             bool open = k == null || Formation.Allowed(k.job, c), good = open && k != null; var l = lanes[c]; l.plate.color = open ? A(Color.white, .85f) : new Color(.70f, .715f, .745f); l.line.color = good ? Fire : Hair; l.line.line = good ? 3 : 1.5f; l.line.SetVerticesDirty(); l.sign.enabled = !open; l.number.color = l.name.color = open ? Ink : A(Ink, .40f); l.who.color = open ? Lead : A(Lead, .55f);
         }
-        advice.text = k == null ? "Drag a hero into a column. Or touch the hero, then the column." : "Now choose a column\nfor " + Title(k) + ".";
+        advice.text = k == null ? Said("team.hint") : Said("team.choose", Title(k));
     }
     /// <summary>What becomes of the change. In a fight the player chooses: wait for the next round, or begin this one again with the new places.</summary>
     void Ask()
     {
         bool moved = false; foreach (var k in cards) moved |= k.live && Formation.Of(k.place, k.job) != k.live.Column; moved &= Arena.Fighting; redo.gameObject.SetActive(moved);
-        when.text = !Arena.Fighting ? "Your heroes move there right away." : moved ? "The new places take effect next round. To use them now, restart this round, and everyone starts it over." : "Changes take effect next round.";
+        when.text = !Arena.Fighting ? Said("team.now") : moved ? Said("team.moved") : Said("team.later");
     }
     string Title(Card k) { int n = 0; foreach (var x in cards) if (x.kit.hero == k.kit.hero) n++; return n > 1 ? k.kit.hero + " " + (k.place + 1) : k.kit.hero; }
     /// <summary>The name of a hero, with the number of the place only if the same hero stands in the team more than once.</summary>
