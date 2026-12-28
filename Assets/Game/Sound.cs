@@ -39,10 +39,10 @@ public class Sound : MonoBehaviour
         if (best < 0) return; last[k] = now; rank[best] = Rank[k]; var v = voices[best]; v.Stop(); v.clip = Clip(k); v.pitch = Rank[k] < 2 ? UnityEngine.Random.Range(.94f, 1.06f) : 1; v.volume = volume * loud; v.Play();
     }
 
-    /// <summary>A blow has landed. Burn, poison and bleed are silent. What the heroes take is a little quieter than what they give.</summary>
+    /// <summary>A blow has landed. Burn and bleed are silent. What the heroes take is a little quieter than what they give.</summary>
     public static void Struck(Fighter who, Fighter by, Fighter.Strike s)
     {
-        if (by == who || s.damage <= 0 || s.kind is Texts.Kind.Burn or Texts.Kind.Poison or Texts.Kind.Bleed) return;
+        if (by == who || s.damage <= 0 || s.kind is Texts.Kind.Burn or Texts.Kind.Bleed) return;
         Play(s.critical ? Tones.Kind.Critical : s.heavy || s.great ? Tones.Kind.Heavy : Tones.Kind.Light, who is Hero ? .75f : 1);
     }
     /// <summary>A hero begins an ultimate.</summary>
