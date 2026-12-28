@@ -1,8 +1,8 @@
 # Design team (lead note)
 
-Held by: orca_session_id:45518e5c-5a75-43e3-82ed-96650d40f5ce, since 28 December 2026, from orca_session_id:048a749e-9539-4ffd-b560-b759a7e164bd (retired: long history)
+Held by: Claude Code session "Design team lead" (desktop app), branch `claude/design-lead-3-396d51`, folder `E:/Project/HeroGacha/.claude/worktrees/bold-gagarin-c4ab73`, under the coordinator `local_185ab84c-8d69-403f-807b-77fc9a211ecd`, since 28 December 2026 (evening), from orca_session_id:45518e5c-5a75-43e3-82ed-96650d40f5ce.
 
-Lead: "Orca · HG design lead", branch `claude/design-lead-2`, folder `C:/Users/hangu/orca/workspaces/HeroGacha/Orca-HG-design-lead`. Area: card and character art, 3D models, their moves and cloth. Write Celestia in prose; file, folder, session and code names stay. Picking up: read this, WORKING.md (Teams, designer) and `D:/AnimeArt/HeroGacha/README.md`.
+Lead: Design team lead. Area: card and character art, 3D models, their moves and cloth. Write Celestia in prose; file, folder, session and code names stay. Picking up: read this, WORKING.md (Teams, designer) and `D:/AnimeArt/HeroGacha/README.md`. Fight lead: `local_f7fcbbfb-7911-4f4e-953b-feddba4bcc00`; interface lead: `local_e412d9c7-48c9-4f76-b998-13e12002f268`.
 
 ## Open tasks
 
