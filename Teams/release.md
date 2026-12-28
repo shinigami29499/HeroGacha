@@ -39,6 +39,7 @@ Never commit or throw away what lies uncommitted in the main folder: `Assets/Sce
 
 ### Open points
 
+- Take with the next join: fight `d1f9f2f` (two checks and comments only, turn passed, no version of its own).
 - Unity may be closed when a turn starts: check the process before `live.sh`, else start it (command under "A release, step by step"). A `touch` run writes no new `end.png`: wait for `touch: end of` in `Logs/demo/log.txt`.
 - Performance (below): ASTC for the large raw pictures not done.
 - Never tried on a phone: any release, update and notification, 90/120 frames, Keep screen on, the changed `Toon.shader`, the first Burst job (ARM64). Full-resolution scaling needs a phone and the owner's yes.
