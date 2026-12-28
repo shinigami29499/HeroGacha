@@ -136,7 +136,7 @@ public class Areas : MonoBehaviour
     void Bend()
     {
         bool open = Crater.Any; if (!open && !bent) return; bent = open; const int row = (Side + 1) * (Side + 1);
-        for (int i = 0; i < Most; i++) for (int k = i * row; k < (i + 1) * row; k++) { if (!open || !all[i].on) { ride[k] = default; continue; } var s = Crater.Shift(Point(all[i], points[k].x, points[k].y)); ride[k] = new Vector2(s.x, s.z); }
+        for (int i = 0; i < Most; i++) for (int k = i * row; k < (i + 1) * row; k++) { if (!open || !all[i].on || all[i].kind == Kind.Aim) { ride[k] = default; continue; }          // where the player only chooses, the circle stays round over a crater var s = Crater.Shift(Point(all[i], points[k].x, points[k].y)); ride[k] = new Vector2(s.x, s.z); }
         mesh.SetUVs(0, ride);
     }
 

@@ -36,7 +36,7 @@ Shader "Game/Area"
             // Metres to the edge, below 0 inside. on: place along the edge in dashes; run: 0 where the surface begins .. 1 at the edge.
             float Edge(float2 q, float4 place, float4 look, out float on, out float run)
             {
-                float far = length(q), reach = place.z; float2 v; const float turn = .10;          // turn: how round the corners are
+                float far = length(q), reach = place.z, turn = place.w > .5 && place.w < 1.5 ? min(.34, reach * .16) : .10; float2 v;          // turn: how round the corners are, those of a fan more
                 if (place.w < .5) { float n = max(6.0, 6.0 * floor(reach * 6.2832 / .52 / 6.0 + .5)); on = (atan2(q.y, q.x) / 6.2832 + .5) * n; run = far / reach; return far - reach; }
                 if (place.w < 1.5) { float y = sqrt(q.y * q.y + .0009); v = float2(far - reach, y * cos(look.z) - q.x * sin(look.z)); run = far / reach; on = v.x > v.y ? atan2(y, q.x) * reach / .52 : far / .52; }
                 else { v = float2(abs(q.x - reach * .5) - reach * .5, abs(q.y) - look.z); run = q.x / reach; on = v.x > v.y ? q.y / .52 : q.x / .52; }
@@ -64,7 +64,7 @@ Shader "Game/Area"
                 if (add < 1.5) return min(Dragon(u, a + t * .5), Dragon(u, a + t * .5 + 3.14159)) * reach;          // they coil inwards
                 if (add < 2.5)          // the burning fist: tongues of fire that shoot out of it
                 {
-                    float gap = halfway * .40, i = clamp(floor(a / gap + .5), -2.0, 2.0), far = .92 - .07 * abs(i), v = saturate((u - .26) / (far - .26)); return Leaf_(u, .26, far, abs(a - i * gap - .07 * sin(v * 5.0 + i)) * r, reach * .042);
+                    float gap = halfway * .40, i = clamp(floor(a / gap + .5), -2.0, 2.0), far = .92 - .07 * abs(i), v = saturate((u - .26) / (far - .26)); return length(float2(abs(a - i * gap - .07 * sin(v * 5.0 + i)) * r, r - clamp(r, .32 * reach, (far - .05) * reach))) - reach * lerp(.048, .024, v);          // round at both ends
                 }
                 if (add < 3.5)          // the wall: two rows of scales, each a round shield that lies over the next row
                 {
@@ -112,7 +112,7 @@ Shader "Game/Area"
                 half3 edge, ground, ink;
                 if (kind < .5) { edge = half3(1.32, .47, .035); ground = half3(1.05, .27, .02); ink = InkFire; }
                 else if (kind < 1.5) { edge = half3(1.25, .075, .04); ground = half3(.72, .012, .018); ink = half3(.09, .006, .012); }
-                else if (aim > .5) { edge = half3(1.06, 1.02, .94); ground = half3(.80, .76, .68); ink = half3(.045, .040, .050); }          // only a choice: pale, near to white
+                else if (aim > .5) { edge = half3(1.06, 1.02, .94); ground = half3(.80, .76, .68); ink = half3(.045, .040, .050); }          // only a choice: pale, near to white; the inner area keeps the colour of the hero
                 else { edge = lerp(half3(1.12, .98, .66), half3(1.00, .66, .20), snow); ground = lerp(half3(.95, .78, .42), half3(.86, .56, .16), snow); ink = InkHoly; }
 
                 // The surface: faint everywhere, denser where it has already grown to, with a soft brighter front.
@@ -120,7 +120,7 @@ Shader "Game/Area"
                 float core = place.w < .5 ? look.z : 0.0, far = length(q), deep = core > 0.0 ? smoothstep(core + px, core - px, far) : 0.0, a = lerp(.15, .36, full) + .18 * lip; if (kind > .5 && kind < 1.5) { float stripe = abs(frac((w.x + w.z) * 1.35) - .5) * 2.0; a += (.20 * full + .08) * smoothstep(.40, .52, stripe); }
                 if (place.w < 1.5) a *= lerp(1.0, .66, smoothstep(1.2, 3.4, place.z));          // a large one covers much of the picture: calmer
                 if (core > 0.0) a = lerp(a * .62, a * 1.55 + .10, deep);          // the inner area is the hot one
-                a = (a * (1.0 - thin) + (.30 - .10 * thin) * exp(-max(in_, 0.0) * 6.5) * (.7 + .6 * n)) * smoothstep(-.03, .035, in_) * faint; half3 c = kind < .5 ? lerp(ground, half3(1.10, .10, .015), deep * .8) : ground; half4 o = half4(c * a, a);
+                a = (a * (1.0 - thin) + (.30 - .10 * thin) * exp(-max(in_, 0.0) * 6.5) * (.7 + .6 * n)) * smoothstep(-.03, .035, in_) * faint; half3 c = kind < .5 ? lerp(ground, half3(1.10, .10, .015), deep * .8) : lerp(ground, half3(1.05, .34, .05), aim * deep * step(.5, sign) * step(sign, 1.5)); half4 o = half4(c * a, a);
 
                 // The edge. Its outer rim is the reach. body: metres from the rim inwards to the middle of the line, less half its width.
                 // body: metres to the middle of the line; fade: over how many metres it fades, to both sides.
