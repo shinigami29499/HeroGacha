@@ -298,7 +298,7 @@ public partial class Fighter : MonoBehaviour
         float down = this is Hero { Class: Job.Warrior } ? ran : 0;
         nod_.x = Mathf.Lerp(nod_.x, Tucked, down); nod_.z = Mathf.Lerp(nod_.z, 0, down);
         // Chin tucked, also through the blows of her usual attacks; it comes and goes within a few pictures, so the head never snaps when one begins.
-        tuck = Mathf.MoveTowards(tuck, Boxes && (move == null || strike.basic) && stun <= 0 && Alive ? 1 : 0, Time.deltaTime * 8);
+        tuck = Mathf.MoveTowards(tuck, Boxes && (move == null || strike.basic || strike.pose is "coverfist" or "evadeblow") && stun <= 0 && Alive ? 1 : 0, Time.deltaTime * 8);
         nod_.x = Mathf.Lerp(nod_.x, Mathf.Max(nod_.x, Tucked), tuck);
         var aim = Quaternion.LookRotation(Quaternion.AngleAxis(Mathf.Lerp(nod_.y * Side, glance * .80f, ran), Vector3.up) * transform.forward) * Quaternion.Euler(nod_.x, 0, nod_.z * Side) * Quaternion.Inverse(look);
         aim = Quaternion.Slerp(head.rotation, Quaternion.RotateTowards(head.rotation, aim, 80), Mathf.Lerp(facing * .92f, 1, down));          // a little of the recorded head stays
@@ -323,6 +323,11 @@ public partial class Fighter : MonoBehaviour
 
     /// <summary>Lin holds herself like a boxer; everybody else as before.</summary>
     bool Boxes => this is Hero { Class: Job.Warrior };
+    bool lightly;          // the last blow that broke something off was not a heavy one
+    // Lin after a light hit: her hands stay up (Design/BOXING.md). The face, and the belly.
+    static readonly Pose
+        LinReel = new() { hip = new(-.14f, .76f), pelvis = -6, turn = 52, chest = -6, twist = 52, lead = new(.28f, .13f, .04f), rear = new(.35f, .14f, .21f), leadElbow = new(.25f, -1, .15f), rearElbow = new(.30f, -1, .02f), leadFoot = new(.42f, 0, 0), rearFoot = new(-.46f, 0, .10f), rearHeel = 20, leadKnee = new(1, 0, .22f), rearKnee = new(.35f, 0, 1) },
+        LinFold = new() { hip = new(-.14f, .76f), pelvis = 22, turn = 52, chest = 50, twist = 52, lead = new(.56f, .17f, .03f), rear = new(.51f, -.13f, .21f), leadElbow = new(.25f, -1, .15f), rearElbow = new(.30f, -1, .02f), leadFoot = new(.42f, 0, 0), rearFoot = new(-.46f, 0, .10f), rearHeel = 20, leadKnee = new(1, 0, .22f), rearKnee = new(.35f, 0, 1) };
     const float Tucked = 20; float tuck;          // degrees her face is down
     protected Pose Stance => Boxes ? Poses.Boxer : Poses.Guard;
     /// <summary>How fast the body gets into that pose: 24 takes about .12 s, 12 about .25 s.</summary>
@@ -350,8 +355,9 @@ public partial class Fighter : MonoBehaviour
         else if (Alive && flying) { goal = Poses.Flung; speed = 16; }
         else if (Alive && stun > 0)
         {
-            var first = current == "body" ? Poses.Fold : Poses.Reel;
-            goal = tossed > 0 ? Poses.Flung : Dizzy && hurting > .22f ? Sway() : hurting < .13f ? first : Poses.Totter; speed = tossed > 0 ? 18 : hurting < .13f ? 60 : 9;
+            bool guarded = lightly && Boxes && !Dizzy;          // a light hit: her hands stay up to the end of it
+            var first = guarded ? current == "body" ? LinFold : LinReel : current == "body" ? Poses.Fold : Poses.Reel;
+            goal = tossed > 0 ? Poses.Flung : Dizzy && hurting > .22f ? Sway() : hurting < .13f || guarded ? first : Poses.Totter; speed = tossed > 0 ? 18 : hurting < .13f ? 60 : 9;
         }
         else if (Alive && current == "idle") goal = Boxes ? Pose.Mix(Stance, Pose.Mix(Stance, Poses.Sink, .25f), .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2)) : Pose.Mix(Poses.Guard, Poses.Sink, .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2));
         else if (current == "block") { goal = Shelter; speed = ShelterSpeed; if (goal == Poses.Dome) goal = Circle(goal); }
@@ -552,7 +558,7 @@ public partial class Fighter : MonoBehaviour
     /// <summary>The mini stun without a blow, where a dash ends: no stars, no word, no damage. It never cuts a longer one.</summary>
     public void Startle(Vector3 speed)
     {
-        if (!Alive || Firm) return; if (Clearheaded) { if (speed != Vector3.zero) { Cancel(); push = Knocked(speed); } return; } Cancel(); push = Knocked(speed); stun = Mathf.Max(stun, Defence.Mini); freeze = Mathf.Max(freeze, .06f); if (Dizzy) return; current = null; Play("react", .03f, .0001f); hurting = 0; pose = Poses.Reel;
+        if (!Alive || Firm) return; if (Clearheaded) { if (speed != Vector3.zero) { Cancel(); push = Knocked(speed); } return; } Cancel(); push = Knocked(speed); stun = Mathf.Max(stun, Defence.Mini); freeze = Mathf.Max(freeze, .06f); if (Dizzy) return; current = null; Play("react", .03f, .0001f); hurting = 0; lightly = true; pose = Boxes ? LinReel : Poses.Reel;
     }
 
     public void Hurt(Fighter by, Strike s, Vector3 point)
@@ -601,7 +607,7 @@ public partial class Fighter : MonoBehaviour
         // The hurt pose stands from the first picture on and trembles through the freeze; only then the body flies.
         string hurt = !Alive || heavy && !Has("react") ? "fall" : s.low && Has("body") ? "body" : "react"; current = hurt; started = Time.frameCount;
         body.Play(hurt, 0, (hurt == "fall" ? .05f : hurt == "body" ? .2f : .14f) / set.Find(hurt).length); body.speed = 0;
-        hurting = 0; pose = hurt == "body" ? Poses.Fold : Poses.Reel; posed = 1;
+        hurting = 0; lightly = !heavy; pose = lightly && Boxes ? hurt == "body" ? LinFold : LinReel : hurt == "body" ? Poses.Fold : Poses.Reel; posed = 1;
         nodding = new Vector3(s.low ? 420 : -420, -160, 260);          // the head is thrown by the blow
         Fx.Hit(Hits.Land(this, by, s, !Alive ? Impact.Fall : heavy ? Impact.Heavy : Impact.Mini, point, away, by.Tone), away, !s.heavy ? 0 : Felt(this, by) < 1 ? 1 : 1 + s.weight, by.Tone);
         FollowCam.Kick((s.heavy ? .26f + .06f * s.weight : .12f) * Felt(this, by));
