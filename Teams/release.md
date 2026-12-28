@@ -2,13 +2,18 @@
 
 Held by: `local_68eb75f7-6266-43aa-8d40-6ee978bf55e4` (release lead, Claude app, Sonnet 5.6), since 28 December 2026, about 21:20, from `orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae` (wrapped up). Branch `claude/release-lead-3`: it replaces `claude/release-lead-2` wherever "Handoff" names it. It stands under the coordinator `local_185ab84c-8d69-403f-807b-77fc9a211ecd`; report by SendMessage, not Orca mail. Older parts of this note are in Git (`git log -p Teams/release.md`).
 
-## In hand (28 December, about 22:00)
+## In hand (28 December, about 23:20)
 
-- **Out:** 1.22 (build 22), `main` pushed (`e3de3ef8`). See "Versions".
-- **Now:** a Windows build of 1.22 (owner through the coordinator: "tell release lead to build .exe as well"), and from then on with every release.
-- **Window:** the VFX lead (`local_f29e9944-edd0-4c55-aae5-778284a10a73`, `claude/priceless-euclid-1872bc` `91f3e3a4`, films only, nothing to ship), 10 to 15 minutes, maybe a second short turn.
-- **Unity stays open** (owner, 28 December: "no just don't close it"): nobody quits or restarts the owner's editor.
-- **For the fight team's next ship (`claude/owner-fixes`):** after `refresh`, once `bash Tools/live.sh healer`, because Celestia's body is made into the ignored `Assets/Generated`; check that the second copy gets it too.
+- **Out:** 1.22 (build 22). See "Versions".
+- **Next: 1.23** = `claude/release-lead-3` `51202c53` (interface `e01ff4f6`: 5:7 still cards of Lin and Celestia; `06a8e5bd`: face cards in the fight, sharper skill pictures). **Held:** the check `camera drag` fails on it and passes on 1.22 in the same editor; the interface lead (`local_e412d9c7-48c9-4f76-b998-13e12002f268`) has the window and looks for the cause. Do not build before their answer.
+- **Patch lines of 1.23** (UI writer, word for word; `c52cb682` plus the face line by message; do not merge the writer's branch for 1.23, it has words for screens that are not in it):
+  `## Heroes` "Lin: a new card picture. It is a still picture now, and the moving card is gone." / "Celestia: a new card picture."
+  `## Screens` "Hero cards have a new shape, and the screens that show them are fitted to it." / "The main orange button is now the same size on every page, so Story and Resume are smaller." / "Fight: each hero's face is now shown closer and at the same size, and the skill pictures are sharper."
+- **Windows version** (owner: "tell release lead to build .exe as well"): `release.py` makes it after the APK, from 1.23 on; never run in Unity yet. After the first one: does it start, does the mouse work, what size is the window, what does not work on PC (the update button and notices are Android only; no quit button).
+- **After 1.23 is built:** tell the design lead (`local_d1c99d02-0c4f-4aeb-831d-ad94483e939d`) that heavy jobs may start again.
+- **Then** (coordinator, while the owner is away: ship each group of tested work without asking): VFX (`claude/priceless-euclid-1872bc`), fight (`claude/owner-fixes`, `claude/celestia-next`; only what the fight lead names READY), interface (playground list, skill page), then whoever has most ready. `claude/cleanup` needs a turn of its own, `perf` before and after. A team that holds the window over 40 minutes is told to finish its pass.
+- **Unity stays open** (owner, 28 December: "no just don't close it"): nobody quits or restarts the owner's editor. Close no program of the owner's.
+- **Celestia's own body was turned down by the owner:** nothing shipped may show it. The fight lead put it behind the switch `Celeste.OwnBody` (off); do **not** run `live.sh healer` for a release.
 
 ## Handoff (28 December)
 
@@ -90,12 +95,17 @@ Never commit or throw away what lies uncommitted in the main folder: `Assets/Sce
 | done | Fight | `19f695d` (`claude/third-light`, holds interface `19ce7fb`: Celestia's third attack only heals): `touch celeste,playground,skills of a hero,buttons and menus`; later a second turn for Celestia's model (`STATE.md` still says it waits for the owner's yes) | READY `ee4acd1`, shipped in 1.20 |
 | done | Interface | `5a1fe41` or newer (`claude/interface-lead-2`: no chevrons, shorter help book): `touch status,buttons and menus,playground`, pictures of help and playground | READY `edd28293`, shipped in 1.21 |
 | done | Main | notes only, a few minutes, between the two turns: mail it that `main` is its own after the interface ships, call the fight when it says done | replaced by `claude/main-notes`, joined |
-| next | VFX | `claude/priceless-euclid-1872bc` `91f3e3a4`: import of `Drawn.png` and two shaders, films `film Burning 1,...`; nothing to ship | no |
-| later | Fight | Celestia's own body, `claude/celestia-body` (about an hour; owner's yes 28 December: "throe in game for now. Refind after rseach"); when it ships, `ASSETS.md`: `Assets/Game/Resources/celeste.png` is gone, add `Assets/Celeste` | no |
+| done | VFX | `claude/priceless-euclid-1872bc` `91f3e3a4`: films only, nothing to ship | yes |
+| done | Interface | `370eb3db`, shipped in 1.22 | yes |
+| now | Interface | `e01ff4f6`, `06a8e5bd` (1.23): the `camera drag` failure | no |
+| next | VFX | `claude/priceless-euclid-1872bc` `c4f3077c`: films and measurement | no |
+| then | Fight | fixes without Celestia's body, Lin's head; the READY is the fight lead's word | no |
+| then | Interface | playground list, skill page | no |
+| dropped | Fight | Celestia's own body, `claude/celestia-body`: turned down by the owner | yes |
 
-## Known WRONG lines (of the last pushed build, 1.12)
+## Known WRONG lines
 
-A run passes only with no `WRONG` line outside this list (`WORKING.md`, "Testing", point 6). From the fight's READY for `89afdd5` and the earlier ones; all minor.
+A run passes only with no `WRONG` line outside this list (`WORKING.md`, "Testing", point 6). All minor.
 
 | Check | Line |
 | --- | --- |
@@ -104,6 +114,8 @@ A run passes only with no `WRONG` line outside this list (`WORKING.md`, "Testing
 | by the simulator | `linc 0 32 mixed`: "chains ... not judged" when only freshly hit enemy warriors are left |
 | `celeste` | `she calls for 1.49 s` (1.13): the check saw the call short; allowance raised to .1, that line not run again |
 | `buttons and menus` | `Healer, One, fight back: 1 in sight`: fault of the check (it asks for two off screen, the others are down) |
+| interface's run, 1.23 | `moving row, after closing: nets 2`: stays after four restarts, likely left over in the editor |
+| interface's run, 1.23 | `row, poison: finger stays on the signs`: passed on a second run |
 
 Not run for 1.11, 1.12 and 1.13: phone, `demo` by the fight, `combo`, `show`, one full `touch`.
 

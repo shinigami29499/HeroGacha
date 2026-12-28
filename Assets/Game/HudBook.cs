@@ -141,17 +141,11 @@ public partial class Hud
     /// <summary>The page of one hero (Design/UI.md, "CZN screen by screen"): the hero stands large at the left, cut out, on pale ground with leaning blocks in the colour of the element; on it the name, element, class and what the hero does; beside it what the hero says and the faces of the others. At the right the numbers, the skills as pictures (a tap opens the skill page, where every word is explained) and the way to the next level.</summary>
     void Book()
     {
-        if (book && built == Glass()) return; Forget("hero", ref book); var k = Kit.Of(shown); var e = Element(k); built = Glass(); heroFault = ""; ruler = Prose.Ruler(plain, heavy, built.Item3); int tone = k.hero == "Celestia" ? 2 : 0;
+        if (book && built == Glass()) return; Forget("hero", ref book); var k = Kit.Of(shown); var e = Element(k); built = Glass(); heroFault = ""; ruler = Prose.Ruler(plain, heavy, built.Item3);
         var all = Whole(pages, "Hero"); book = all; float wide = built.Item2.x, unit = 1080f / Screen.height, edge = Mathf.Max(60, (Screen.width - Screen.safeArea.xMax) * unit + 16), left = Mathf.Max(0, Screen.safeArea.xMin * unit), right = wide - edge - SideW;
         var ground = Draw(Whole(all, "Ground"), page, new Rect(0, 0, 1, 1), Color.white); ground.raycastTarget = true; grounds.Add(ground);
 
-        // The thin ring, the leaning blocks and the hero on them.
-        var (light, deep) = Blocks_[tone]; Flat(At(all, left + 170, 60, 860, 860), A(light, .5f)).Round(430).Line(12); Flat(At(all, left + 110, 0, 980, 980), A(light, .45f)).Round(490).Line(2);
-        void Lean(float x, float y, float w, float h) => Flat(At(all, left + x, y, w, h), light).Foot(deep).lean = h * .25f;
-        Lean(230, 130, 640, 260); Lean(900, 130, 60, 260); Lean(330, 420, 500, 285); Lean(130, 740, 300, 220);
-        Flat(At(all, left + 60, 1060, right - left - 120, 2), A(Lead, .35f)); Flat(At(all, left + 60, 1054, 60, 14), A(Lead, .5f));
-        bool cut = k.art != null; float fw = !cut ? 590 : tone == 2 ? 864 : 1248, fh = !cut ? 826 : tone == 2 ? 1210 : 1188; var figure = At(all, left + (!cut ? 200 : tone == 2 ? 160 : 0), tone == 2 && cut ? -26 : cut ? -4 : 130, fw, fh);
-        larges.Add(new Large { page = "hero", on = Draw(figure, null, new Rect(0, 0, 1, 1), Color.white), file = cut ? File(k, "stand") : null, part = new Rect(0, 0, 1, 1), old = () => OldFace(0, fw / fh) }); Slide(figure, -70);
+        bool cut = k.art != null; Staged(all, "hero", k, left); Flat(At(all, left + 60, 1060, right - left - 120, 2), A(Lead, .35f)); Flat(At(all, left + 60, 1054, 60, 14), A(Lead, .5f));
         var push = Flat(At(all, left, 130, 1130, 680), Clear); push.raycastTarget = true; push.gameObject.AddComponent<Swipe>().act = Next;
 
         // The way back, the help and the places of the team.
@@ -197,6 +191,16 @@ public partial class Hud
         if (owned) Orange(column, SideW - MainW, SideH - MainH, true, "raise", Said("raise"), () => Open("raise"));
 
         void Fit(string what, Text t, float room) { if (t.preferredHeight > room + .5f) heroFault += $" {what}: needs {t.preferredHeight:0} of {room:0};"; }
+    }
+
+    /// <summary>The hero cut out, large, on a thin ring and leaning blocks in the colour of the element; about 1250 wide from x on. The whole drawing with its feet at the foot of the page. A class without a drawing of its own shows the old face.</summary>
+    Slab Staged(RectTransform all, string page, Kit k, float x)
+    {
+        bool cut = k.art != null, light = k.hero == "Celestia"; var (tone, deep) = Blocks_[light ? 2 : 0]; Flat(At(all, x + 170, 60, 860, 860), A(tone, .5f)).Round(430).Line(12); Flat(At(all, x + 110, 0, 980, 980), A(tone, .45f)).Round(490).Line(2);
+        void Lean(float at, float y, float w, float h) => Flat(At(all, x + at, y, w, h), tone).Foot(deep).lean = h * .25f;
+        Lean(230, 130, 640, 260); Lean(900, 130, 60, 260); Lean(330, 420, 500, 285); Lean(130, 740, 300, 220);
+        var (at_, size) = !cut ? (new Vector2(200, 130), new Vector2(590, 826)) : light ? (new Vector2(160, -26), new Vector2(864, 1210)) : (new Vector2(0, -4), new Vector2(1248, 1188)); var figure = At(all, x + at_.x, at_.y, size.x, size.y);
+        var drawn = Draw(figure, null, new Rect(0, 0, 1, 1), Color.white); larges.Add(new Large { page = page, on = drawn, file = cut ? File(k, "stand") : null, part = new Rect(0, 0, 1, 1), old = () => OldFace(0, size.x / size.y) }); Slide(figure, -70); return drawn;
     }
 
     /// <summary>Metres a second on the way outside of combat, as the fight does it (Locks.cs).</summary>
