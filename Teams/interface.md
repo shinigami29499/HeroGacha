@@ -4,13 +4,12 @@ Held by: Claude `orca_session_id:a1780360-6a37-43d8-a487-ee2827d5f74c`, interfac
 
 ## Open tasks and who holds them
 
-| Task | Holder | State |
-| --- | --- | --- |
-| Help book page | worker `local_83d467c3-d4f4-4eab-816d-bbb3cfc4f2d3`, branch `claude/nice-lovelace-f08325`, log `Teams/work/ui-pages.md` | on, layout A one column (76c7dfc, joined); words worker tests it |
-| Help book texts, patch notes | worker `local_3c4f8e38-f4df-45e7-8f4d-7ee0b24814ff`, branch `claude/beautiful-kapitsa-fcae73`, log `Teams/work/ui-words.md` | help.txt done (67d54a3, joined); tests the pages |
-| Playground, glass tooltip, small card | lead | built, with the test team, not run in Unity by us |
+| Task | Holder | Branch, log | State |
+| --- | --- | --- | --- |
+| Help book chapter "Status and hits" | worker "HG interface · help status" (Sonnet 5.6, medium) | `claude/help-status`, `Teams/work/help-status.md`, brief `D:\AnimeArt\HeroGacha\work\briefs\help-status.md` | started 28 December; waits for its `merge_ready` |
+| New playground list | lead | plan below | waits for the owner's yes to the drawing |
 
-Lead: session "Interface team lead". Worker "Words and patch notes" is closed; start a new one only when there is work. Branch `claude/interface-e197ac`, not yet in `main`.
+Sessions of the earlier lead are retired. Their logs `ui-pages.md` and `ui-words.md` are finished work, joined and in 1.3.
 
 ## The owner's choices (27 December 2026)
 
