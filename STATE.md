@@ -1,26 +1,32 @@
 # State of the work
 
-Written by the main session only (the coordinator). Last change: 28 December 2026, about 20:15, picked up in Claude. **At work: the fight lead.** How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
+Written by the main session only (the coordinator). Last change: 28 December 2026, about 20:15, picked up in Claude. **At work: the fight, design and interface leads.** How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
 
 ## Next step
 
-The owner, 28 December: "start wraping up for claude session. delete all un use claude session", then "some left but keep it for tmr session. now wrap all update, and close so we work on claude". Read as: tomorrow's work starts in Claude, maybe without Orca; these notes and the team notes are enough to go on from "continue".
+The owner, 28 December: "tell them to do their job. instead of asking me. u r the coordinator". Rules 3.0: open jobs go to their leads at once and open picks are taken ([WORKING.md](WORKING.md), "Main session").
 
-1. **1.21 (build 21) is out** (no chevrons, shorter help book, the UI writer's new texts, hero stories and Celestia's heal from before; not tried on a phone). `main` `50c55492`; all notes branches are joined except design's.
-2. **Cards:** shown last: `D:\AnimeArt\HeroGacha\work\card-style\three-cards-3.jpg` (`claude/design-lead-2` `722822d3`, wrapped, not pushed, not on `main`). Celestia looks up, but in the main session's view her new face looks flat and pasted on; if the owner agrees, redo her head with the whole upper body, not the face alone.
-3. **Celestia's own body and new light:** one Unity turn of about an hour, never run yet. `Teams/fight.md` on `claude/fight-lead-2` says how. Branches `claude/celestia-body` and `claude/body-and-light` exist only on this PC: keep them.
-4. **The owner's picks** below.
+1. **1.21 (build 21) is out** (not tried on a phone by us; the owner has run the game and fetched an update on theirs).
+2. **Fight lead:** the Unity turn with Celestia's own body, the new heal beam and Lin's soft fire. Films go to the design lead, then READY; release it, then show the owner.
+3. **Design lead:** cards (`D:\AnimeArt\HeroGacha\work\card-style\three-cards-3.jpg`): redo Celestia's head with the upper body; "lin portion need updated just saying" (owner, 28 December). Then the playground's plain model, then sleeve and staff physics.
+4. **Interface lead:** pause menu A, the world legend into the game, playground A, then the 5:7 screens once the cards are in. Waits for the Unity window after the fight lead.
+5. **When a place is free:** story lead (the game's name, below), release lead (on the first READY), UI writer (on the interface lead's list of new labels).
 
-1.20 made Third Light only heal; 1.19 brought the hero stories. None of 1.6 to 1.21 was tried on a phone by us; the owner has run the game and fetched an update on theirs.
+## Story (the most important part of the game)
+
+The owner, 28 December: "plz keep track of story as this is most importance think of the game". The coordinator keeps this section current.
+
+- **Written:** the world legend and the three heroes (`Design/story/WORLD.md`); the owner's words are the canon (`Design/story/OWNER.md`).
+- **In the game:** the three hero stories (Story tab, since 1.19). **Not yet:** the world legend (interface lead).
+- **Open:** five plot holes (`Design/story/HOLES.md`), for the owner. The hidden twist is not to be written yet.
+- **Name of the game:** the owner: "base on our story. plz rename that game". "Hero Gacha" is the old working name.
 
 ## Waiting for the owner
 
-- **Cards:** yes or no to Celestia in `three-cards-3.jpg`. Lin's pose is the one the owner picked, zoomed to the common scale; Lielle is approved.
-- **5:7 screens** (`D:\AnimeArt\HeroGacha\interface\pictures\card-5x7-screens.png`): hero page A (recommended) or B; fight faces head and shoulders (recommended) or whole card.
-- **Playground** (`playground-common-choices.png`, same folder): A (recommended), B or C; and should Idle, Heavy hit, Shot, Drag, Burn, Poison, Lightning, Low health, Threat stay?
-- **Pause menu** (`pause-menu-choices.png`): A (recommended), B or C.
+Picks taken by the coordinator on 28 December, each open to a "no": hero page A and fight faces head and shoulders; playground A with all listed moves kept; pause menu A; Celestia's face redone.
+
 - **Lielle:** two basic attacks, skill, ultimate, two passives, what water does, movement, anything on reactions and look. Never guessed.
-- **Story:** five plot holes (`Design/story/HOLES.md`). And did "tell love, story, god of creation" mean: write a love story of the gods now, or keep telling the legend with love?
+- **Story:** the five plot holes. And did "tell love, story, god of creation" mean: write a love story of the gods now, or keep telling the legend with love?
 - **Celestia:** should she attack when nobody is hurt? Smaller effects: the look only, or her reach too?
 - **Older:** sound yes or no (free sounds need the yes to download); should Lin's ultimate lose its crater too; the knight's block and design, attacks of the knight and the draft heroes; pinch on a real phone.
 - **Old chat histories:** 75 chats (2.6 GB) were moved, not erased, to `C:\Users\hangu\.claude\old-chats-2026-12-28`. Erase that folder only after the owner says they are fine losing them for good; a plain "yes" was not taken as that.
@@ -28,7 +34,10 @@ The owner, 28 December: "start wraping up for claude session. delete all un use 
 ## Sessions
 
 - **Coordinator** (the main session): this Claude session, `local_185ab84c-8d69-403f-807b-77fc9a211ecd`. The owner, 28 December: "Create 1 coordinator: then continue", then "sry . u are the cooridiantor". Its name: "Claude: Hero Gacha" (owner: "Rename: Claude: Game name").
-- **Fight lead:** "Claude: Hero Gacha · Fight lead", `local_f7fcbbfb-7911-4f4e-953b-feddba4bcc00`, Opus 5.6 high, running the Unity turn of "Next step" 3. Films come to the coordinator, who shows the owner; nothing ships before that.
+- **Fight lead:** "Claude: Hero Gacha · Fight lead", `local_f7fcbbfb-7911-4f4e-953b-feddba4bcc00`, Opus 5.6 high, holds the Unity window.
+- **Design lead:** `local_d1c99d02-0c4f-4aeb-831d-ad94483e939d`.
+- **Interface lead:** `local_e412d9c7-48c9-4f76-b998-13e12002f268`.
+- With no release lead at work, the coordinator keeps the order of the Unity window: fight, then interface.
 - The owner, 28 December: "also next time I dont want orca to create session all overthe place like that. at least group them up in 1 workspace". Rule in WORKING.md, "In Orca". The caveman plugin is off for the whole project so that one workspace serves the writers too (told to the owner, no objection).
 - Kept for tomorrow, all wrapped up: main `7f390958`, release `9143f8c0`, interface `b41847e2`, design `45518e5c`, fight `89cba57f`, story `e5c12b98`, UI writer `854a1fdf` (Orca ids). Reopen one by message, or start a fresh one from its team note.
 - The Orca project is named "Orca - HeroGacha". The Claude app takes its group name from the folder and has no rename that we found.
@@ -51,18 +60,18 @@ Tiers: [WORKING.md](WORKING.md), "Agent budget". Checked 28 December 2026, accou
 
 | Team | Branch | Where it stands |
 | --- | --- | --- |
-| Design | `claude/design-lead-2` | cards (above); then Celestia's sleeve and staff physics; card videos on hold |
-| Fight | `claude/fight-lead-2` | Celestia's body, holy beam, Lin's soft fire: written, not run |
-| Interface | `claude/interface-lead-2` | layout and code only; three drawings wait for picks |
-| UI writer | `claude/ui-writer` (joined) | owns every interface word and patch note; texts out in 1.21 (`Teams/words.md`) |
-| Story | `claude/story-lead` | story written; waits for the plot-hole answers |
-| Release | `claude/release-lead-2` | 1.21 out; Unity closed |
+| Design | `claude/design-lead-3` (from `-2`) | at work: cards, plain model, sleeve and staff physics; card videos on hold |
+| Fight | `claude/fight-lead-3-bb67d8` | at work: Unity turn |
+| Interface | `claude/interface-lead-3` | at work: pause menu, legend, playground, 5:7 screens |
+| UI writer | `claude/ui-writer` (joined) | not running; owns every interface word and patch note (`Teams/words.md`) |
+| Story | `claude/story-lead` | not running; plot holes wait; next: the game's name |
+| Release | `claude/release-lead-2` | not running; starts on the first READY |
 
-Team notes are `Teams/<team>.md`, newest on the team's branch. Orca workspaces of the leads: `C:/Users/hangu/orca/workspaces/HeroGacha/`.
+Team notes are `Teams/<team>.md`, newest on the team's branch.
 
 ## Open wishes, in the owner's words
 
-- Cards: "I want above art style. Model portion, etc , new ratio as ground rule" (`rapier\draft\rapier2-hush-24.png`, 5:7, simple ground in the hero's theme colour). "All portion for diff char should have same ratio with card so no one feel stand out". "If need to wait. Then use flow, otherwise use pc then refine it". "Advice creating new project then refine as we go": Flow project https://flow.google.com/project/2f4ce340-0452-4911-a9e9-bd138ccdef12 , 250 credits, keep above 190. The 2K download fails; screen-size copies carry Flow's sparkle mark.
+- Cards: "lin portion need updated just saying" (28 December). "I want above art style. Model portion, etc , new ratio as ground rule" (`rapier\draft\rapier2-hush-24.png`, 5:7, simple ground in the hero's theme colour). "All portion for diff char should have same ratio with card so no one feel stand out". "If need to wait. Then use flow, otherwise use pc then refine it". "Advice creating new project then refine as we go": Flow project https://flow.google.com/project/2f4ce340-0452-4911-a9e9-bd138ccdef12 , 250 credits, keep above 190. The 2K download fails; screen-size copies carry Flow's sparkle mark.
 - "Celestia vfx need rebuild to match current vfx style. Refer the dragon / From now the dragon is a perfect design"; "Reduce aoe of celestia vfx"; "No need a flower on projectile impact"; "Need better holy beam when doing 3rd lightf".
 - "Some fire effect of lin is too sharp. Fire hand and step. Fire should be soft, like that dragon vfx" (to the design lead; the fight lead has it).
 - "The physic on her sleeve and staf still bad. Do some resarch, throe in game for now. Refind after rseach".
@@ -83,6 +92,6 @@ Team notes are `Teams/<team>.md`, newest on the team's branch. Orca workspaces o
 - Seven old folders under `.claude/worktrees/` hold work that is not on `main` (`agent-a282…`, `agent-ae2d…`, `beautiful-kapitsa`, `camera`, `celeste-model`, `relaxed-driscoll`, `words-7033e2`): do not remove them. `D:/AnimeArt/HeroGacha` and `E:/Project/HeroGacha-Build` have unsaved files too.
 - Uncommitted in the main folder and not ours to commit or throw away: `Fight.unity`, `Arena.asset`, `ProjectSettings`, `Packages`, `Assets/_Recovery*`, `CLAUDE_GLOBAL.md`.
 - Heavy jobs take turns by the lock `D:/AnimeArt/HeroGacha/work/heavy.lock`.
-- The general form of the working rules: `E:\Project\agent-workflow`, public, version 2.0 (`ce554a7`).
+- The general form of the working rules: `E:\Project\agent-workflow`, public, version 3.0 (`dbee371`).
 - Backup of the signing key, the address and `Assets/Moves`: `I:\My Drive\HeroGacha private`. A new PC: `RECOVERY.md`. Download address and key lie in `E:\Secrets\HeroGacha`.
 - Do not touch: the old cloudflared service of this PC, existing DNS records, ShinigaCim, the signing key.
