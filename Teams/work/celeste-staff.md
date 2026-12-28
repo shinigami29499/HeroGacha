@@ -54,3 +54,4 @@ Work copy for files Git does not take: `D:\AnimeArt\HeroGacha\work\celeste-staff
 - 28 Dec 05:38: Blender free (lead); quick check from moment 3000 into faces-after-rest.txt, killed at 05:54 if still running.
 - 28 Dec 05:49: quick check complete: 1 crossing in 4746 moments (6 views); grip gap grew; stopped for the owner's 6:00 order.
 - 28 Dec 07:40: taken over by a background worker of the main session (owner: go for all open work). Heavy lock is with the Unity test, so code first: grip gap, one crossing, faster check.
+- 28 Dec 07:55: pose solver faster (only what hangs on a turned bone is placed again, own cross product): 1242 poses bit-equal, 1.7x faster. Blender-free harness for gap and clearance: D:\AnimeArt\HeroGacha\work\celeste-staff\harness.py (joints read from hero.vrm, same 4746 moments).

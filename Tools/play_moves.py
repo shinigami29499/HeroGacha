@@ -6,10 +6,11 @@ GAME = os.path.join(here, "..", "Assets", "Game")
 TO = np.array([[-1, 0, 0], [0, 0, -1], [0, 1, 0]], float)                       # from there into Blender, where she looks to -Y
 vec = lambda *q: np.array(q, float)
 def unit(v): n = np.linalg.norm(v); return v / n if n > 1e-9 else v * 0
+def cross(a, b): return np.array((a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]))          # np.cross for two vectors, many times faster
 def spin(axis, deg_):
     a = unit(np.asarray(axis, float)); t = math.radians(deg_); k = np.array([[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]]); return np.eye(3) + math.sin(t) * k + (1 - math.cos(t)) * k @ k
 def look(ahead, up):
-    z = unit(np.asarray(ahead, float)); x = unit(np.cross(up, z)); return np.stack([x, np.cross(z, x), z], 1)
+    z = unit(np.asarray(ahead, float)); x = unit(cross(up, z)); return np.array((x, cross(z, x), z)).T
 def angle_of(r): return math.degrees(math.acos(max(-1, min(1, (np.trace(r) - 1) / 2))))
 def axis_of(r):
     a = vec(r[2, 1] - r[1, 2], r[0, 2] - r[2, 0], r[1, 0] - r[0, 1])
@@ -17,7 +18,7 @@ def axis_of(r):
     k = int(np.argmax(np.diag(r))); return unit((r + np.eye(3))[:, k])
 def part_of(r, t): return spin(axis_of(r), angle_of(r) * t) if angle_of(r) > .01 else np.eye(3)
 def between(a, b):
-    a, b = unit(a), unit(b); c = np.cross(a, b); d = float(a @ b)
+    a, b = unit(a), unit(b); c = cross(a, b); d = float(a @ b)
     if np.linalg.norm(c) < 1e-7: return np.eye(3) if d > 0 else spin(np.cross(a, vec(1, 0, 0)) if abs(a[0]) < .9 else np.cross(a, vec(0, 1, 0)), 180)
     return spin(c, math.degrees(math.atan2(np.linalg.norm(c), d)))
 def slerp(a, b, t):
@@ -47,6 +48,10 @@ def blend(a, b, t):
 # ---------------------------------------------------------------- the body
 BONES = [b.name for b in rig.data.bones]; PARENT = {b.name: b.parent.name if b.parent else None for b in rig.data.bones}; J3 = {n: TO.T @ np.array(JOINT[n]) for n in BONES}
 B_ = lambda n: f"J_Bip_{n}"
+UNDER = {n: [] for n in BONES}; REST = {n: J3[n] - J3[PARENT[n]] for n in BONES if PARENT[n]}          # what hangs on a bone, parents before children
+for n_ in BONES:
+    p_ = PARENT[n_]
+    while p_: UNDER[p_].append(n_); p_ = PARENT[p_]
 class Body:
     """D: turn of every bone against the standing body, in the space of the hero; at: its place in metres."""
     def __init__(s, low):
@@ -54,29 +59,26 @@ class Body:
         far = lambda a, b: np.linalg.norm(J3[B_(a)] - J3[B_(b)]); k, f, h = (SMALL[B_("L_UpperLeg")][1], SMALL[B_("L_Foot")][1], SMALL[B_("C_Hips")][1]) if low else (1, 1, 1)
         s.leg = (far("L_UpperLeg", "L_LowerLeg") + far("L_LowerLeg", "L_Foot")) * k; s.ankle = J3[B_("L_Foot")][1] * f; s.foot = far("L_Foot", "L_ToeBase") * f; s.socket = ((J3[B_("L_UpperLeg")] + J3[B_("R_UpperLeg")]) / 2 - J3[B_("C_Hips")]) * h
         s.home = dict(s.at)
-    def place(s):
-        s.at = {}
-        for n in BONES:
+    def place(s, names=None):
+        if names is None: s.at, names = {}, BONES
+        for n in names:
             p = PARENT[n]
             if p is None: s.at[n] = J3[n] - vec(0, floor_ if s.low else 0, 0) if s.low and s.hips is None else J3[n]
-            else: s.at[n] = s.at[p] + s.D[p] @ (J3[n] - J3[p]) * s.size[p]
+            else: s.at[n] = s.at[p] + s.D[p] @ REST[n] * s.size[p]
             if n == B_("C_Hips") and s.hips is not None: s.at[n] = s.hips
             if n in s.fixed: s.at[n] = s.fixed[n]
     def put(s, name, q):
         """Turns a bone; what hangs on it goes along."""
-        old = s.D[name]; go = q @ old.T
-        for n in BONES:
-            m = n
-            while m and m != name: m = PARENT[m]
-            if m: s.D[n] = go @ s.D[n]
-        s.place()
+        old = s.D[name]; go = q @ old.T; s.D[name] = go @ old
+        for n in UNDER[name]: s.D[n] = go @ s.D[n]
+        s.place(UNDER[name])
     eye = np.array((8.64, 8.72, -.62))          # the camera from her root: near the viewer, up, to the enemy (FollowCam.cs, she faces along the screen)
     def pose(s, p):
         ahead, up, near = vec(0, 0, 1), vec(0, 1, 0), vec(1, 0, 0); World = lambda v: ahead * v[0] + up * v[1] + near * v[2]
         s.D = {n: np.eye(3) for n in BONES}; s.fixed = {}
         flat = lambda a: look(ahead * math.cos(math.radians(a)) + near * math.sin(math.radians(a)), up); Frame = lambda lean, a: spin(np.cross(up, ahead), lean) @ spin(np.cross(up, near), p["roll"]) @ flat(a)
         Between = lambda t: Frame(p["pelvis"] + (p["chest"] - p["pelvis"]) * t, p["turn"] + (p["twist"] - p["turn"]) * t)
-        high = (p["hip"][1] + (.95 - p["hip"][1]) * .22 if s.low else p["hip"][1]) * s.leg; low = Frame(p["pelvis"], p["turn"]); s.hips = s.root + ahead * p["hip"][0] * s.leg + up * (high + s.ankle) - low @ s.socket
+        high = (p["hip"][1] + (.95 - p["hip"][1]) * .22 if s.low else p["hip"][1]) * s.leg; low = Frame(p["pelvis"], p["turn"]); s.hips = s.root + ahead * p["hip"][0] * s.leg + up * (high + s.ankle) - low @ s.socket; s.place()
         for n, q in (("C_Hips", low), ("C_Spine", Between(.35)), ("C_Chest", Between(.7)), ("C_UpperChest", Between(1))): s.put(B_(n), q)
         s.put(B_("C_Neck"), part_of(Between(1), .45)); t_ = p["twist"]; level = spin(up, max(t_ - 45, min(t_ + 45, min(28, max(-25, t_ * .4))))); lies = p.get("lying", 0); s.lying = lies          # she looks at the enemy, her head level
         s.put(B_("C_Head"), level @ part_of(level.T @ Between(1), lies)); s.fell = 0; s.staff_way = unit(World(p["staff"])) if "staff" in p else None; s.hold_robe = p.get("hold", 0); s.grip = p.get("both", 0) * (1 - lies); s.gap = 0
@@ -212,7 +214,7 @@ def recorded(name, moves=os.path.join("E:/Project/HeroGacha", "Assets", "Moves")
     for o in new: bpy.data.objects.remove(o)
     return out
 def replay(body, picture):
-    D, at = picture; body.D = {n: np.eye(3) for n in BONES}; body.fixed = {}; body.hips = body.root + vec(at[0], at[1], at[2]) * body.home[B_("C_Hips")][1]
+    D, at = picture; body.D = {n: np.eye(3) for n in BONES}; body.fixed = {}; body.hips = body.root + vec(at[0], at[1], at[2]) * body.home[B_("C_Hips")][1]; body.place()
     for n in BONES:
         if n in D: body.put(n, D[n])
     body.helpers()
