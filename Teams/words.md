@@ -36,7 +36,7 @@ All of the above, in 1.21 (build 21), with its two patch note lines.
 
 ## Words for the playground and the pause menu (sent to the Interface lead, 28 December)
 
-Not yet in the game: the screen code is the Interface lead's, the head words and labels are in `Playground.cs` (Fight lead).
+In the branches, not yet in `main` or seen in Unity (Interface lead, 28 December): the menu lines in `claude/interface-pause-menu` (`109b4c88`); Everyone, the board title, Repeat and the counter notes in `claude/interface-lead-3-dd015b`; Reactions, All in front and Weak point sent to the Fight lead for `Playground.cs`. All fit unshortened.
 
 | Where | Stand-in | Final |
 | --- | --- | --- |
