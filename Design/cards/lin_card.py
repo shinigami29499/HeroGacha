@@ -250,12 +250,16 @@ def dragon_points(f, uf, calm):
     q, tq = spine_at(fway, fsig, np.clip(fat, 0, FL)); qn = np.stack([-tq[:, 1], tq[:, 0]], 1)
     q = q + qn * (np.sin(s / 120 - f * .55) * 22 * step(100, 500, s) * (1 - step(52, 76, np.full(len(s), float(f)))))[:, None]
     fshow = step(-4, 50, fat)
-    near = step(60, 180, fat) * (1 - step(G['front_end'] - 80, G['front_end'] + 30, fat))          # the low stretch in front of her
+    near = step(20, 60, fat) * (1 - step(G['front_end'] - 8, G['front_end'] + 8, fat))          # the low stretch in front of her
+    cut = float(step(38, 54, f)) * (G['front_end'] + 190)
+    thin = step(cut - 170, cut, fat) if cut > 0 else np.ones(len(s))          # the tail grows thin and leaves that stretch before it lies down
     fsize = np.clip(.22 + np.maximum(fat, 0) / 330, 0, 1) * (1 + .14 * near)
     roll = step(G['front_end'] - 30, G['front_end'] + 170, fat)          # turns back over as it goes up the far side
     m = step(50 + 14 * s / 1995, 74 + 14 * s / 1995, np.full(len(s), float(f)))
     pos = q * (1 - m)[:, None] + p * m[:, None]
-    return pos, fsize * (1 - m) + size * m, fshow * (1 - m) + show * m, near * (1 - step(.0, .45, m)), roll * (1 - step(0, .5, m)) + up * step(0, .5, m)
+    wide = fsize * thin * fshow * (1 - m) + size * show * m          # what comes and goes does so by its width: nothing is see-through
+    seen = np.where(m >= 1, show, step(.05, .2, wide))
+    return pos, np.where(m >= 1, size, wide), seen, near * step(.05, .25, thin) * (1 - step(.0, .06, m)), roll * (1 - step(0, .5, m)) + up * step(0, .5, m)
 
 
 def dragon_net(uf, pos, size, show, front, side_):
@@ -393,8 +397,8 @@ def ground_ring(im, f, front):
     if t <= 0 or t >= 1: return
     cx, cy = ROOT_OF_RING
     rx = 60 + 370 * (1 - (1 - t) ** 2.2); ry = rx * .21
-    fade = float(step(0, .10, t) * (1 - step(.50, 1.0, t)))
-    tall = (150 if front else 118) * float(step(0, .16, t)) * (1 - .55 * t)
+    fade = float(step(0, .10, t) * (1 - step(.62, 1.0, t)))
+    tall = (150 if front else 118) * float(step(0, .16, t)) * (1 - .55 * t) * (1 - .75 * float(step(.45, 1.0, t)))
     x0, x1 = max(0, int(cx - rx - 40)), min(W, int(cx + rx + 40)); y0, y1 = max(0, int(cy - ry - tall * 1.6)), min(H, int(cy + ry + 30))
     if x1 <= x0 or y1 <= y0 or tall < 6: return
     x, y = kit.X[y0:y1, x0:x1], kit.Y[y0:y1, x0:x1]
@@ -475,7 +479,7 @@ def prepare():
     y, x = np.mgrid[0:SH, 0:SW].astype(np.float32); G['x'], G['y'] = x - OX, y - OY          # old places of the sheet
     G['up'] = 1 - step(610, 850, G['y'] / K); G['chest'] = 1 - step(880, 1330, G['y'] / K)
     r = np.random.default_rng(4)
-    G['petals'] = [(r.uniform(-40, W), r.uniform(.2, 1.05) * H, r.uniform(.3, .75) * H, r.uniform(0, 1), int(r.integers(1, 3)), r.uniform(3, 7.5), r.uniform(10, 30), r.uniform(0, TAU), int(r.integers(1, 4)), i % 5 == 0) for i in range(34)]
+    G['petals'] = [(r.uniform(-40, W), r.uniform(.2, 1.05) * H, r.uniform(.3, .75) * H, r.uniform(0, 1), int(r.integers(1, 3)), r.uniform(3, 7.5), r.uniform(10, 30), r.uniform(0, TAU), int(r.integers(1, 4)), i % 5 == 0) for i in range(31)]          # at most 30 of them are seen at once
     r = np.random.default_rng(11)
     G['rand'] = r.uniform(0, 1, (64, 3))
     G['sparks'] = [(r.uniform(0, TAU), r.uniform(0, 1), r.uniform(4, 9), r.uniform(0, 1), r.uniform(0, 1), r.uniform(0, 1)) for _ in range(36)] + [(r.uniform(-TAU * .62, TAU * .12), r.uniform(0, 1), r.uniform(5, 9), r.uniform(0, 1), r.uniform(0, 1), r.uniform(0, 1)) for _ in range(84)]
@@ -488,7 +492,7 @@ def frame(f):
     dim = pulse_in_out(f, 2, 24, 26, 52) if entering else 0.          # the hall grows dark while she gathers
 
     # ---- the ground, the dragon's light on it, the dragon
-    im = G['ground'] * (1 - .30 * dim)
+    im = G['ground'] * (1 - .24 * dim)
     drg, drg_front = dragon(f, uf, calm)
     cover = sized(drg[..., 3], W // 4, H // 4, cv2.INTER_AREA)
     lit = np.clip(cv2.dilate(cover, np.ones((3, 3), np.uint8)) * 1.3, 0, 1)
@@ -498,7 +502,7 @@ def frame(f):
     if entering:
         glow(im, *NEAR_FIST, 300, (.85, .24, .04), .55 * pulse_in_out(f, 4, 26, 32, 52))
         glow(im, *FAR_FIST, 190, (.85, .24, .04), .38 * pulse_in_out(f, 6, 26, 32, 52))
-        glow(im, 360, 640, 760, (.62, .09, .03), .34 * pulse_in_out(f, 24, 36, 46, 84))
+        glow(im, 360, 640, 760, (.62, .09, .03), .28 * pulse_in_out(f, 24, 36, 46, 84))
         ring_light(im, f)
     petals(im, f, False)
     im = im * (1 - drg[..., 3:]) + drg[..., :3]
