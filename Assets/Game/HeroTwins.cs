@@ -146,7 +146,7 @@ public partial class Hero
     bool Spirit(Fighter foe, float far)
     {
         if (half == Half.None) return false; if (!Arena.Fighting || Foe.Left == 0) return true;
-        if (Joined) { if (foe && far < Kit.reach + 1) Tips_(); } else if (half == Half.Mor) { if (foe && far < DaysFar) StartCoroutine(Marks_()); } else if (Dared()) Dares_(); return true;
+        if (Joined) { if (foe && far < Kit.reach + 1) Tips_(); } else if (half == Half.Mor) { if (foe && !foe.Safe && far < DaysFar) StartCoroutine(Marks_()); } else if (Dared()) Dares_(); return true;
     }
     IEnumerator Ultimate_() => Joined ? Closes_() : half == Half.Mor ? Falls_() : Shelters_();
     bool Pays_(Fighter foe, float far) => Joined ? Mathf.Min(Share, Twin.Share) < CircleLow || (Share + Twin.Share) / 2 < CircleWell && foe && far < 7 && Pays(foe, 5) : foe && (half == Half.Mor ? far < 7 && Pays(foe, 7) : far < NightWide && Pays(foe, NightWide - .3f));
