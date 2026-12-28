@@ -2,6 +2,19 @@
 
 Written by the main session only (the coordinator). Last change: 28 December 2026, about 20:15, picked up in Claude. **At work: the fight, design and interface leads.** How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
 
+## The big push (28 December, 23:15): read this first
+
+The owner is away, wants the whole game far better (speed, gameplay, mechanics, text, interface, one art style, effects) and no questions: CLAUDE.md, first rule. Each lead has its program by message:
+
+- **Release:** 1.23, then a version after each tested group. Unity order: interface and 1.23, VFX, fight, interface, next version, clean-up.
+- **VFX (Opus):** burning fire, barrier A (halo behind the head, picked by the coordinator), then the worst five effects.
+- **Fight (Opus):** Lielle's rules (`Teams/confirmed/lielle.md`, settled), fixes without Celestia's own body, feel of a fight.
+- **Interface (Opus):** face cards, playground list, skill page; then every screen in the language of the owner's CZN hero page, no waiting for more pictures.
+- **Design (Opus):** sharp cards from the two Flow originals, Lielle's model, side-view heads, layers.
+- **Animated cards** (owner: "card art look good now. so use my flow credit to make some good animated card art. stop when hit 100 left okay?"): design lead, Lin, Celestia B, Lielle; never below 100 credits (the old floor of 190 is gone). The two still-picture downloads from Flow wait for the owner's own yes. Keep going until the owner is back.
+- **UI writer (Opus):** Lielle's texts, a pass over every word, first-minutes hints. **Story (Opus):** scenes for the chapters, fight lines; gaps filled with marked ideas of ours, the twist stays unwritten.
+- **Workers of the coordinator:** `claude/cleanup` (dead code, assets, speed; last run 918,000 triangles, 487 draw calls with 11 fighters) and an outside review of the gameplay (`review.md` in the coordinator's scratchpad; its list goes to the leads).
+
 ## Next step
 
 The owner, 28 December: "tell them to do their job. instead of asking me. u r the coordinator". Rules 3.0: open jobs go to their leads at once and open picks are taken ([WORKING.md](WORKING.md), "Main session").
@@ -22,11 +35,73 @@ The owner, 28 December: "plz keep track of story as this is most importance thin
 - **Open:** five plot holes (`Design/story/HOLES.md`), for the owner. The hidden twist is not to be written yet.
 - **Name of the game: Afterquiet** (the coordinator's pick, open to a "no"; the owner: "base on our story. plz rename that game"). The story begins when the world's long quiet ends. Others: Quietfall, First Waking. A quick web search found no game under the first two; no trademark search was done. To change with the next release: `productName` in ProjectSettings and `Assets/Game/Updates.cs` line 61. **The package id `com.herogacha.game`, folders, the signing key and the download address stay**, or installed games would stop updating. The story lead checks the name and notes it in `Design/story/NAMES.md`.
 
+## Failed, being fixed (owner, 28 December)
+
+"lin need posture fix. celestia is what the fuck bro?" Celestia's own body in the game (the staff leaves her hand) and Lin's stance (not the boxing guard) are with the fight lead; neither ships as it is. Celestia's card is no longer on hold: the design lead redoes head and upper body. **Lin's card** (owner: "for lin use this pos (hand placement) but use 2nd image art"): the art of `lin-art-owner-2026-12-28.png` with the hands of `lin-hands-owner-2026-12-28.png` (both fists low), in `D:\AnimeArt\HeroGacha\work\card-style`; with the design lead. The boxing guard stays the order for her stance in the game unless the owner says otherwise.
+
+**Celestia's card pose** (owner: "celes tia is represnet of hope. she should look up in her pose card"): she looks up. With the design lead; the story lead records that she stands for hope.
+
+**Releasing now:** `claude/interface-home` (`370eb3db`: title, home, pause menu, world story, chapters) by the release lead (`local_68eb75f7-6266-43aa-8d40-6ee978bf55e4`). Not in it: `interface-playground` (carries the failed Celestia body), `interface-cards` (not run in Unity). Unity is with the fight lead (Celestia's staff, Lin's guard, crater, ground marks).
+
+**Fight lead's picks, the owner can refuse any** (amounts in one table): start with 1,000 coins, 100 gems, 3 tickets, 5 books, Lin and Celestia; level up costs 100 x level coins and books, up to 30, +3 % attack and health a level (not in the playground); 1 ticket a draw, second copy 20 shards; a chapter opens when the fight before it is won; repeat fights give coins only; first chapter 3 rounds, later 5; day changes 04:00. Until a third hero exists every draw is a second copy.
+
+**Tools the owner asked about:** Remotion 4.0.552 installed in `E:\Project\HeroGacha-Video` (outside this repo, "install remotion then"), free for one person or up to 3; for videos only, not battle motion; not used yet. `Donchitos/Claude-Code-Game-Studios` (MIT) looked at on request, not installed: a template for a new project with its own CLAUDE.md, shell hooks and ask-before-writing.
+
+**Lin's card, round 8, turned down for the fire** (owner: "bad fire. like fire should wrap around hand both"): the pose stays, the fire wraps both fists the same way. With the design lead.
+
+**The fire in the game is turned down** (owner: "this kind of ing fire is out of placed.."; pictures in `D:\AnimeArt\HeroGacha\work\fire-owner-2026-12-28`): the burn on enemies and Lin's hand fire, soft fire included, which does not ship. Design lead draws it, fight lead builds it.
+
+**Celestia's card:** "celestia face look a lil out of art. posture is good". Only the face is redrawn, to the Lielle standard (design lead). Lin's fire is to be better still, card and game: "the fire cover the hand . like firestorm in fantasic 4" (the Human Torch): the fist itself alight. Her card is not in the game until the owner sees it.
+
+**VFX lead started** (owner: "Yes, start one"): `local_f29e9944-edd0-4c55-aae5-778284a10a73`, all effects; new fire with smoke first. The fight lead keeps rules, bodies, motion, camera and the systems behind the screens.
+
+**Effects reference** (owner: "our fire can learn from this", "even our beam can like learnsome think from it"; `work\fire-owner-2026-12-28\fire-learn-from.webp`): the VFX lead learns from it; the heal beam is held until it has and the owner has seen it. The pack it comes from (Asset Store 283604, $6.50, Built-in only) is not bought.
+
+**The interface is designed again** (owner: "our currently suck ass ... now I let u cook"): `Teams/confirmed/ui.md`. The interface lead shows home, hero page and chapters in two or three directions before building; the design lead supplies full-height cut-out heroes and backgrounds. 1.22 still ships with the first new screens. The interface lead runs on Opus 5.6 for the redesign (owner: "Yes, use Opus").
+
+**Celestia's cape** (owner: "can have more physic on celestia shoulder cloth . it look a lil stiff"): with the fight lead, design lead for bones if needed. Also "her staff top a bit small": bigger staff head, design lead to fight lead.
+
+**Celestia's spells** (owner: "her self buff aoe still kind big. put it same size with lin dom. also add pulsing effect with push enemy back . for 33 66 spell . on trigger, trigger 3 more push after celestia teleport to safe range"): Sanctuary at Lin's dome size (0.95 m); Unbroken Vow teleports her to safety, then 3 more push pulses around her (my reading of where). Fight lead rules, VFX lead look, UI writer the tooltip after.
+
+**Lin's fire fists** (owner: "fire first should span more, have lil fire squirl around her arm up to near elbow"): wider fire, fist alight, thin swirls to near the elbow, arm still readable. Card: design lead; game: VFX lead.
+
+**Playground moves** (owner: "still shit maybe detail list with play button like epic seven is better"): a list, one row a move with icon, name, what it does and a play button. Interface lead; words from the UI writer. Orange buttons get one size (`Teams/confirmed/ui.md`). Poses page ("poses still have too much shit"): only Idle, Victory, Defeated; hit reactions move to Defense; nothing "not built yet" is shown.
+
+**Celestia's closed-flower barrier** (owner: "the close flower effect look bad. find another way"; read as the petal bud of her barrier): the VFX lead draws other ways, the owner picks.
+
+**Lielle's model** (owner: "irelle can start building model now. i tell u skill later"): design lead, full-body sheet shown to the owner first, then the model in Blender. No attacks, skills, movement or effects until the owner tells them.
+
+**Celestia's card face turned down** ("long face an like same feature with lielle is bad"): her own face; Lielle sets the drawing only (`Teams/confirmed/card-art.md`). Lin's card still needs the swirls to the elbow. 1.22 is out.
+
+**Lin's fire must look like burning** (owner: "bad fire . i want sth more of a burning . some of the original design is good, but idk u keep them . for this plz like cook sth u think is best"; picture `D:\AnimeArt\HeroGacha\work\fire-owner-2026-12-28\lin-in-game-bad-owner.png`): free hand, VFX lead; shown as a film before it goes in.
+
+**Cards decided** (owner: "lin good. start buildinng other ui skill. lielle start building model / celes rework"): Lin's card is approved and goes in, with her skill pictures and other art made from it; Celestia's card is reworked properly, two or three versions to pick; Lielle's model is built without waiting for a yes on her sheet; the skill screens are built. Waiting for the owner: look A, B or C (`D:\AnimeArt\HeroGacha\interface\ui3\pictures\three-directions.jpg`).
+
+Flow is at its NB3 limit; for Celestia's redraw only, the owner allowed Nano Banana 2.1 ("Yes, try 2.1").
+
+**UI: copy CZN first** (owner: "can u copy czn ui exactly as it is then we reconfig from there"): replaces looks A, B, C. Interface lead; waiting for the owner's CZN screenshots (`Teams/confirmed/ui.md`).
+
+**Heads in side view** (owner: "model don't have horizontal view . like when she facing enemy direction horizontal to her. then her head look weird"): design lead fixes the profile of the hero models, tested in eight directions; Lielle too.
+
+Celestia's card: versions A, B, C shown (Nano Banana 2.1); waiting for the owner's pick.
+
+**Ship** (owner: "b is good. ship"): Celestia's card B and Lin's card are approved; the next version goes out with them and whatever is tested. Release lead, with the design and interface leads (5:7 fit). Memory is tight for the build.
+
+**1.23** (release lead): 1.22 plus both cards, the 5:7 screens and one orange button size. Left out until separated from Celestia's own body, which the owner turned down: the playground list, skill page, saved progress (interface lead) and `claude/owner-fixes` (fight lead). Build waits for memory.
+
+**Story, hero lines** (story lead, `662c2a0d` on `claude/story-lead-2-d89135`, `Design/story/WORLD.md`, not merged): Lin "Watch your step. Small things live here too." Celestia "Look up with me. Tomorrow will be kinder, I know it." Lielle, for later, "Of course you can trust me. Why would I ever lie to you?"
+
+**Lielle's sheet shown** (`Design/cards/waiting/lielle-sheet.jpg`, design branch). Open with the owner: her eye colour and whether the eyes open in a fight; scabbard or not; the invented parts (white stockings, white ankle boots with blue heels, blue back lacing and bow, hair to the knee). Model code started; where sheet and card differ, the card wins.
+
 ## The whole UI (owner, 28 December)
 
 "i want interface lead to go learn how to make good ui and actually make a good UI . now we start design whole thing . take chaos for example. add all ui like that, except game mode current have story mode? got it. go go amazed me". Read as: every screen such a game has, our own look and art, **Story the only game mode** (it does not exist yet). The interface lead studies first, then sends the screen map and home screen; missing game rules come back as a list, never guessed.
 
-At work: fight, interface and story leads. **Story lead:** `local_c3c6f9b7-cc19-47f2-90b3-bd4905588a8c` (new name, Story mode chapters). UI writer: READY (`claude/ui-writer-2-3c9048`, `d1406342`), goes out with the interface work after Unity.
+**All 22 screens are drawn** (`D:\AnimeArt\HeroGacha\interface\pictures\ui2\all-screens.jpg`; note `Design/UI.md` on `claude/interface-lead-3-dd015b`); the interface lead is building home, title, heroes, settings, records, story. Chevrons in the ground marks (`Area.shader`) are with the fight lead.
+
+**Game rules decided** (owner: "Use your rules"): `Teams/confirmed/game-rules.md`. The fight lead writes the systems behind the screens (saved progress, money, levels, draws, stages) after its Unity turn; the interface lead the screens.
+
+At work: fight, interface and story leads. **Story lead:** `local_c3c6f9b7-cc19-47f2-90b3-bd4905588a8c` (READY `29189998` on `claude/story-lead-2-d89135`: the name checked, eight Story mode chapters, nine questions for the owner in `Design/story/STORYMODE.md`). Design lead: putting Lin's and Lielle's cards into the game. UI writer: READY (`claude/ui-writer-2-3c9048`, `d1406342`), goes out with the interface work after Unity.
 
 ## Waiting for the owner
 
