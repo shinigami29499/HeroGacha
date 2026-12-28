@@ -81,6 +81,7 @@ public partial class Fighter : MonoBehaviour
         public int weight;                            // 0 normal .. 3 finisher: how strong the afterimages are
         public float far;                             // metres in front of her at which it meets somebody, whatever the pose shows; 0: as far as the pose reaches
         public readonly bool Last => basic && weight == 2;          // the end of the chain
+        public bool sure; public int bleed; public float silence, rend;          // sure: critical for certain; bleed: stacks it gives; silence, rend: seconds of silence and of defense break
         public int rest;                              // a passive counter, after a block (1) or an evade (2): its rest begins when it reaches somebody
     }
 
@@ -559,7 +560,7 @@ public partial class Fighter : MonoBehaviour
         Weather.Lit(transform.position, out var way, out var tone, out var drop); float soft = shone ? 1 - Mathf.Exp(-9 * Time.deltaTime) : 1; shone = true; light_ = Vector4.Lerp(light_, way, soft); drop_ = Vector4.Lerp(drop_, drop, soft);
         Wear(new Vector4(Drawn.x, Drawn.z, shake, stretch), tone);
         LightPart.End();
-        using (BurnPart.Auto()) { Burn(); Smart(); Sicken(); }
+        using (BurnPart.Auto()) { Burn(); Smart(); Sicken(); Drips(); }
         if (echo) { echo = false; Fx.Echo(this, Tone, strike.weight); }
         if (smear) { smear = false; Fx.Trail(this, Tone, strike.weight); }
         if (!cut || move == null || (Keys(move) ?? (move.end > 0 ? Poses.Find(strike.pose) : null)) is not { } b) return;          // a cut recording takes the fire of the pose that stands in for it
@@ -693,15 +694,15 @@ public partial class Fighter : MonoBehaviour
     /// <summary>Every blow that lands may be critical; burn and poison never are. It pushes and stuns no harder than usual.</summary>
     Strike Chance(Strike s, Fighter at)
     {
-        if (s.critical || s.damage <= 0 || s.kind is Texts.Kind.Burn or Texts.Kind.Poison) return s; var (often, times) = Lucky; if (!Certain(at) && Random.value >= often) return s;
-        if (s.force <= 0) s.force = s.damage / Normal; s.damage *= times; s.critical = true; return s;
+        if (s.damage <= 0 || s.kind is Texts.Kind.Burn or Texts.Kind.Poison or Texts.Kind.Bleed) return s; s = Whet(s, at); if (s.critical) { Lucked(true); return s; } var (often, times) = Lucky; if (!s.sure && !Certain(at) && Random.value >= often) { Lucked(false); return s; }
+        if (s.force <= 0) s.force = s.damage / Normal; s.damage *= times; s.critical = true; Lucked(true); return s;
     }
 
     /// <summary>The blow lands and cannot be parried. by is the one who struck, or the struck one itself if it was nobody, like lightning.</summary>
     public void Take(Fighter by, Strike s, Vector3 point)
     {
         Landed?.Invoke(this, by, s);
-        float comes = Comes(by), force = (s.force > 0 ? s.force : s.damage / by.Normal) * comes, loss = Mathf.Min(Health, Bear(s.damage * comes * by.Dealt)); bool striking = Striking; Health -= loss; Texts.Number(this, loss, s.kind, s.critical); if (by != this) { by.Scored(this, loss); by.Weakens(this); if (Alive && s.burn + by.Sparks(this, s, point) is > 0 and var lit) Sear(by, lit); }
+        float comes = Comes(by), force = (s.force > 0 ? s.force : s.damage / by.Normal) * comes, loss = Mathf.Min(Health, Bear(s.damage * comes * by.Dealt)); bool striking = Striking; Health -= loss; Texts.Number(this, loss, s.kind, s.critical); if (by != this) { by.Scored(this, loss); by.Weakens(this); if (Alive && s.burn + by.Sparks(this, s, point) is > 0 and var lit) Sear(by, lit); Wounded(by, s, point); }
         var away = Flat(transform.position - by.transform.position); away = away == Vector3.zero ? by.Aim : away.normalized;
         bool heavy = s.heavy && (!s.mild && !Firm && !Unmoved && !Breathes || !Alive), through = !(Sealed && Alive) && Breaks(heavy, force); Met?.Invoke(this, !through ? Impact.Flinch : !Alive ? Impact.Fall : heavy ? Impact.Heavy : Impact.Mini, striking, s);
         if (!through) { Spared(); Flinch(s.low ? away * -.7f : away); if (s.hand) Plant(); Fx.Graze(Hits.Land(this, by, s, Impact.Flinch, point, away, by.Tone), away, by.Tone, s.heavy ? 1.5f : 1); return; }
@@ -741,6 +742,9 @@ public partial class Fighter : MonoBehaviour
     public static System.Action<Fighter, Impact, bool, Strike> Met;
     /// <summary>Only for checks: every blow that lands, before anything is shown: who is hit, by whom, the blow.</summary>
     public static System.Action<Fighter, Fighter, Strike> Landed;
+
+    /// <summary>Only for checks: burn, poison or bleed takes health: from whom, whose it is, how much, which.</summary>
+    public static System.Action<Fighter, Fighter, float, Texts.Kind> Withered;
 
     /// <summary>Damage of a normal blow of this one at this moment.</summary>
     public virtual float Normal => 9;
@@ -803,7 +807,7 @@ public partial class Fighter : MonoBehaviour
     /// <summary>The defense number (Stats). Pierce: the part of the other one's number that this one's hits do not meet.</summary>
     protected virtual float Armor => 0; protected virtual float Pierce => 0;
     /// <summary>The part of a hit of this attacker that comes through: the defense, and of the rest what passives and skills let through. Burn and poison are not hits.</summary>
-    float Comes(Fighter by) => Soak * Stats.Passes(Armor, by ? by.Pierce : 0);
+    float Comes(Fighter by) => Soak * Stats.Passes(Armor * (Broken ? BreakLeaves : 1), by ? by.Pierce : 0);
 
     /// <summary>In a fight of many only what touches the leader moves the camera.</summary>
     static float Felt(Fighter a, Fighter b) => a == Hero.One || b == Hero.One ? 1 : .25f;
@@ -842,7 +846,7 @@ public partial class Fighter : MonoBehaviour
     /// <summary>Health that burn or poison takes. The last of it falls as a blow of the one who caused it; if that one is gone from the field, as a blow of nobody. Nobody blocks, evades or answers it.</summary>
     void Wither(Fighter by, float loss, Texts.Kind kind)
     {
-        loss = Bear(loss * (by ? by.Dealt : 1)); if (Health > loss) { Health -= loss; Texts.Number(this, loss, kind); return; }
+        loss = Bear(loss * (by ? by.Dealt : 1)); Withered?.Invoke(this, by, Mathf.Min(loss, Health), kind); if (Health > loss) { Health -= loss; Texts.Number(this, loss, kind); return; }
         Safe = false; var last = new Strike { damage = 99, push = 1, weight = 1, kind = kind }; var at = Drawn + Vector3.up * .6f; Take(by ? by : this, last, at);
     }
 
@@ -980,7 +984,7 @@ public partial class Fighter : MonoBehaviour
     }
 
     /// <summary>Moves over the floor and stays on the court.</summary>
-    void Drift(Vector3 way, float dt) { walker.Move(way * dt); var at = transform.position; transform.position = new Vector3(Mathf.Clamp(at.x, -Edge, Edge), at.y, Mathf.Clamp(at.z, Front_, Back)); }
+    protected void Drift(Vector3 way, float dt) { walker.Move(way * dt); var at = transform.position; transform.position = new Vector3(Mathf.Clamp(at.x, -Edge, Edge), at.y, Mathf.Clamp(at.z, Front_, Back)); }
 
     /// <summary>A flying body knocks over friends it meets and loses speed.</summary>
     void Bowl()
