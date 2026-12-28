@@ -22,7 +22,7 @@ Shader "Game/Cels"
             V vert(A i)
             {
                 V o; float3 w = TransformObjectToWorld(i.p.xyz); o.p = TransformWorldToHClip(w); o.uv = i.uv;
-                float4 far = TransformWorldToHClip(w - UNITY_MATRIX_V[2].xyz * i.deep.x); o.p.z = far.z / far.w * o.p.w;
+                float4 behind = TransformWorldToHClip(w - UNITY_MATRIX_V[2].xyz * i.deep.x); o.p.z = behind.z / behind.w * o.p.w;
                 return o;
             }
             half4 frag(V i) : SV_Target

@@ -14,6 +14,12 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 
 ## Now (step 1)
 
-- Base look: the design lead's `Design/fire/FIRE.md` (commit `c2808d36`), with two additions of mine from the owner's words: the fist itself glows as fire (Toon.shader), and flat dark smoke puffs behind the flames.
-- Asked the design lead and the fight lead for hand-over (28 December).
-- Not yet run in Unity.
+- Base look: the design lead's `Design/fire/FIRE.md` (commit `c2808d36`), with two additions of mine from the owner's words: the fist itself is alight (Toon.shader, `_Fist0/1`), and flat dark smoke puffs.
+- Built, compiles outside Unity, **not yet seen in Unity** (shaders are only compiled there): `Pyre.cs` (all drawn flames and smoke), `Resources/Cels.shader`, `Resources/Wisp.shader`, `Resources/Drawn.png` (drawn by `Tools/fire_atlas.py`), `Alight.cs`, `Footfire.cs`, `Flames.Hands`, `Fx.Puffs` and the standing dome.
+- Not changed yet: the fire shapes of the dragon's slam, explosions, the dome's edge and the arcs of her blows (they get the new smoke only). The owner has not turned these down.
+- Next: the Unity turn (asked from the release lead): import, shader errors, `film Burning 1,Burning 3,Burning 6,stacks 1,stacks 8,stacks 12,Attack 1,Dome breaks`, then tune, then send pictures and a film to the design lead and the coordinator.
+- Asked the design lead and the fight lead for hand-over (28 December); no answer yet.
+
+## Step 3, heal beam
+
+- Branch `claude/vfx-heal-beam` (pushed): `main` plus the two beam commits of the fight lead (`9faa7257`, `13879057`), nothing of Celestia's body. Compiles. To do in the Unity turn: `holy`, look at "third". Then READY to the release lead.
