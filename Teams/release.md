@@ -2,11 +2,25 @@
 
 Held by: orca_session_id:fed68bfb-1806-4495-b1df-8eea90f15963 (Orca, `HG release lead`, Sonnet 5.6), since 28 December 2026, 07:55, from local_7d82a21d-3bea-4bc0-a823-d90fd629ab12. Branch `claude/release-lead` (from `claude/apk-63ff67` `ce17332`, `main` `ebed795` merged in: `de7c2b0`). Works alone, no workers.
 
-## Now (28 December, 07:55)
+## Now (28 December, 08:10)
 
-- Window: the fight lead has the turn (handed over by the main session; lock `D:/AnimeArt/HeroGacha/work/heavy.lock`). Next in the queue: nobody booked.
-- Next step: prepare 1.4 (patch note lines below) and the `START.md` / `ASSETS.md` changes of `STATE.md`, "For the notes at the next merge". Ship when the fight lead reports a pass ("Taking over and shipping", `WORKING.md`). Tell the main session before and after `main` moves.
-- Main folder: uncommitted files of Unity and others stay as they are; what each is goes by mail to the main session.
+- Window: the fight lead has the turn (lock `D:/AnimeArt/HeroGacha/work/heavy.lock`). Next in the queue: nobody booked.
+- `START.md` and `ASSETS.md` changes of `STATE.md` are on this branch; they go in at the 1.4 join. `STATE.md`'s "Dragon Flame pulls within 2.8 m" is outdated (no pull since `claude/lin-dome`, in 1.3), so it was not copied.
+- Main folder: at the join commit the two `loop.mp4.meta`; leave the rest (report sent to main, `msg_abbf3ea4d71c`; open: move `SESSIONS_HANDOVER.md`).
+- Next step: wait for the fight lead's pass, then join, build, start, one fight, push, `release.py` with the lines below ("Taking over and shipping", `WORKING.md`). Tell the main session before and after `main` moves.
+
+## 1.4: patch notes draft (build 4)
+
+Class stats (`591d483`) and Lin's attack 1 and 2 (`a39c887`, both in `claude/fight-lead`). Add what else has passed by then; drop what has not.
+
+```
+"## Heroes"
+"Each class now has its own health, defense and attack, and some can dodge or block"
+"Lin: two new basic attacks of three blows each, by chance, in place of the punch and kick chains"
+"## Fight"
+"Med and long range stand 5 m and 8 m away; assassins go for long range first"
+"The last tick of burn and poison can no longer be blocked or dodged"
+```
 
 ## The job since 28 December
 
