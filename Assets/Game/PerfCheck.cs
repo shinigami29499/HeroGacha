@@ -177,10 +177,11 @@ public static class PerfCheck
 
 #if UNITY_EDITOR
     static readonly Dictionary<string, (double self, double total, double bytes, double calls)> spots = new(); static int heard, frames;
+    static Dictionary<string, double> one = new(), worst = new(); static double most;          // memory by place: of the picture at hand, of the one that gave out most
 
     static void Listen()
     {
-        if (!where) return; spots.Clear(); frames = 0; UnityEditorInternal.ProfilerDriver.profileEditor = false; UnityEditorInternal.ProfilerDriver.ClearAllFrames(); UnityEditorInternal.ProfilerDriver.enabled = true; heard = UnityEditorInternal.ProfilerDriver.lastFrameIndex;
+        if (!where) return; spots.Clear(); worst.Clear(); most = 0; frames = 0; UnityEditorInternal.ProfilerDriver.profileEditor = false; UnityEditorInternal.ProfilerDriver.ClearAllFrames(); UnityEditorInternal.ProfilerDriver.enabled = true; heard = UnityEditorInternal.ProfilerDriver.lastFrameIndex;
     }
 
     /// <summary>Takes over the pictures the profiler has kept since the last time. It keeps only some hundred of them.</summary>
@@ -190,7 +191,9 @@ public static class PerfCheck
         for (int f = first; f <= last; f++)
         {
             using var view = UnityEditorInternal.ProfilerDriver.GetHierarchyFrameDataView(f, 0, UnityEditor.Profiling.HierarchyFrameDataView.ViewModes.MergeSamplesWithTheSameName, UnityEditor.Profiling.HierarchyFrameDataView.columnSelfTime, false);
-            if (view == null || !view.valid) continue; frames++; Walk(view, view.GetRootItemID(), "", "");
+            if (view == null || !view.valid) continue; frames++; one.Clear(); Walk(view, view.GetRootItemID(), "", "");
+            double all = 0; foreach (var b in one.Values) all += b;
+            if (all > most) { most = all; (one, worst) = (worst, one); }
         }
         heard = Mathf.Max(heard, last);
     }
@@ -203,7 +206,7 @@ public static class PerfCheck
         {
             var name = view.GetItemName(id); if (name.Contains("PerfCheck") || name.StartsWith("Autopilot")) continue;          // the check itself: its coroutines go by the name of Autopilot, which runs them
             var key = name == "GC.Alloc" ? path : above == "" ? name : above + " > " + name; if (!spots.TryGetValue(key, out var s)) s = default;
-            if (name == "GC.Alloc") { s.bytes += view.GetItemColumnDataAsFloat(id, UnityEditor.Profiling.HierarchyFrameDataView.columnGcMemory); spots[key] = s; continue; }
+            if (name == "GC.Alloc") { double bytes = view.GetItemColumnDataAsFloat(id, UnityEditor.Profiling.HierarchyFrameDataView.columnGcMemory); s.bytes += bytes; spots[key] = s; one[key] = one.GetValueOrDefault(key) + bytes; continue; }
             s.self += view.GetItemColumnDataAsFloat(id, UnityEditor.Profiling.HierarchyFrameDataView.columnSelfTime); s.total += view.GetItemColumnDataAsFloat(id, UnityEditor.Profiling.HierarchyFrameDataView.columnTotalTime);
             s.calls += view.GetItemColumnDataAsFloat(id, UnityEditor.Profiling.HierarchyFrameDataView.columnCalls); spots[key] = s; Walk(view, id, name, key);
         }
@@ -219,6 +222,9 @@ public static class PerfCheck
         log.WriteLine("-- who gives out memory: mean bytes a picture");
         list.Sort((a, b) => b.Value.bytes.CompareTo(a.Value.bytes));
         for (int i = 0; i < list.Count && i < 40 && list[i].Value.bytes > 0; i++) log.WriteLine($"{list[i].Value.bytes / frames,9:0}  {list[i].Key}");
+        var top = new List<KeyValuePair<string, double>>(worst); top.Sort((a, b) => b.Value.CompareTo(a.Value));
+        log.WriteLine($"-- the picture that gave out most, {most:0} bytes: by whom");
+        for (int i = 0; i < top.Count && i < 15; i++) log.WriteLine($"{top[i].Value,9:0}  {top[i].Key}");
     }
 #else
     static void Listen() { }
