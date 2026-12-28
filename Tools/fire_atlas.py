@@ -111,12 +111,12 @@ def ember(c, r):
 
 def puff(circles):
     """A flat puff of smoke (owner's picture, look only): round lumps in one outline, a darker edge, a lighter side towards the light."""
-    DARK, BASE, LIGHT = (52, 40, 46), (94, 78, 80), (134, 116, 112)
+    DARK, BASE, LIGHT = (84, 70, 70), (92, 78, 78), (112, 98, 96)          # close together: a hard outline makes bubbles of it
     union = Image.new('L', (CELL * S, CELL * S), 0)
     d = ImageDraw.Draw(union)
     for x, y, r in circles:
         d.ellipse([(x - r) * S, (y - r) * S, (x + r) * S, (y + r) * S], fill=255)
-    body = thinner(union, 5)
+    body = thinner(union, 1)
     img = paint(Image.new('RGBA', (CELL, CELL), DARK + (255,)), body, BASE)
 
     def disc(cx, cy, rr):
@@ -164,7 +164,7 @@ def ribbon():
     """A strip of fire, sampled across: thin deep red edge, orange, yellow, white in the middle. For the swirls round the arms and the sparks."""
     img = Image.new('RGBA', (CELL, CELL), INK + (0,))
     d = ImageDraw.Draw(img)
-    for share, col in ((.84, INK), (.72, OUT), (.54, MID), (.36, CORE), (.16, HOT)):
+    for share, col in ((.96, INK), (.78, OUT), (.52, MID), (.26, CORE), (.09, HOT)):
         d.rectangle([0, 128 - 128 * share, CELL - 1, 127 + 128 * share], fill=col + (255,))
     return img
 

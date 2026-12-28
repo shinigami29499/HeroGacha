@@ -144,10 +144,10 @@ public class Flames : MonoBehaviour
             float go = time * .55f + l.own + k * .5f, f = go - Mathf.Floor(go), from = -.10f + .42f * f, to = from + .50f, swell = Mathf.Sin(Mathf.PI * (.12f + .76f * f));
             for (int j = 0; j < swirl.Length; j++)
             {
-                float s = Mathf.Lerp(to, from, j / (swirl.Length - 1f)), a = s * 7.6f - time * 3.4f + k * Mathf.PI, r = R * (1.20f - .28f * s) * (1 + .12f * Mathf.Sin(s * 23 + time * 7));
+                float s = Mathf.Lerp(to, from, j / (swirl.Length - 1f)), a = s * 7.6f - time * 3.4f + k * Mathf.PI, r = R * (1.65f - .30f * s) * (1 + .12f * Mathf.Sin(s * 23 + time * 7));
                 swirl[j] = wrist + arm * s + (u * Mathf.Cos(a) + w * Mathf.Sin(a)) * r;
             }
-            Pyre.Ribbon(swirl, swirl.Length, .022f * thick * swell * on);          // the head is near the fist
+            Pyre.Ribbon(swirl, swirl.Length, .034f * thick * swell * on);          // the head is near the fist
             if (k == 0) Pyre.Spark(swirl[0], swirl[0] + Vector3.up * (.9f * R * (1 + f)) + u * (R * .5f * Mathf.Sin(time * 5 + l.own)), .006f * thick * on);
         }
     }
