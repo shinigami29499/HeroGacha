@@ -169,7 +169,7 @@ public static partial class Playground
     static IEnumerator Gentle() { Star.Leave(.5f); yield return Blows(1); yield return Wait(1.5f); }
     /// <summary>A dummy stands before her, then she uses it, then the next blow meets the petals.</summary>
     static IEnumerator Sanctuary() { yield return Up(); Ally.Leave(.5f); yield return Holds(); Star.Refresh(); Star.AskSkill(); yield return Wait(2); yield return Struck(Hero.Fate.None); }
-    static IEnumerator Vow() { var h = Star; h.Renew(); h.Leave(.68f); yield return Struck(Hero.Fate.None); yield return Wait(1.6f); h.Leave(.35f); yield return Struck(Hero.Fate.None); yield return Wait(.6f); }
+    static IEnumerator Vow() { var h = Star; h.Renew(); h.Leave(.68f); yield return Struck(Hero.Fate.None); while (h && h.Flees) yield return null; yield return Wait(.8f); h.Leave(.35f); yield return Struck(Hero.Fate.None); while (h && h.Flees) yield return null; yield return Wait(.6f); }          // both lines, each with its three pushes
     static IEnumerator Return() { if (Ally.Alive) yield return Fall(Ally); yield return Ultimate(); for (float t = 0; t < 5 && !Ally.Alive; t += Time.deltaTime) yield return null; yield return Wait(1); }
     static IEnumerator Grace() { yield return Up(); Ally.Leave(.3f); yield return Ultimate(); yield return Wait(1); }
     static IEnumerator Cleanse() { yield return Up(); var by = Near(Star); foreach (var h in Hero.Team) { h.Ignite(by, 6, 3); h.Poison(by, 6, 3); } yield return Wait(1.2f); Star.Refresh(); Star.AskSkill(); yield return Wait(.8f); }
