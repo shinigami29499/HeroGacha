@@ -5,13 +5,15 @@
 - **Status:** working.
 - **Plan:**
   1. [x] The six blows, `Reach`, `Hits`/`Swing`/`Wind` names, cuts out of `Setup.cs`.
-  2. [ ] Guard hands: `HeroDodge`, `HeroRush`, `Ranked` (`Low_` of Lin's own), `Daze`.
-  3. [ ] "side" word in `FilmCheck.cs`.
+  2. [x] Guard hands: `HeroDodge`, `HeroRush`, `Ranked` (`Low_` of Lin's own), `Daze`.
+  3. [x] "side" word in `FilmCheck.cs`.
   4. [ ] Last, after the light hit is joined: `LinReel`, `LinFold`, chin, order of the feet.
   5. [ ] Checks, READY. Then the block stance on `claude/block-stance`.
-- **Next step:** 2.
+- **Next step:** checks, then wait for the light hit (4).
 
 ## Steps
 
 - Merged `claude/boxing-study` (56835fa) into the branch; log made.
 - Six blows wired (`linhook`, `backhook`, `linkick`, `leadjab`, `linround`, `linknee`); cuts `jab` and `roundhouse` out of `Setup.cs` and the simulator: one build in Unity is needed. `Reach` asks pose, then name. All basic blows carry `far = .64`, so their step does not change; the only step that changes is the counter after an evade (`evadeblow`): 10.2 cm closer. Knight and assassin chains unchanged (they carry `far` too). Names: `Hits.Shape` takes `backhook` as swung; `Swing` and `Wind` need no new name (the blows are basic); `coverfist` and `evadeblow` stay for the counters. Arcs: same swing and side as before, `linround` mirrored because it is the front leg now.
+- Guard hands set as the table says in `HeroDodge`, `HeroRush`, `Daze`; `LinLow_` (her own low run) in `HeroRush`, used by her dash and her way to a blow (`Running`); knight and assassin keep the common one.
+- `film side`: `FollowCam.Level` puts the camera level with her hips straight from the side (4.4 m high picture, foreground cut away), folders "..., from the side"; set back at the end. Not seen in Unity.
