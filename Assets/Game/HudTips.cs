@@ -17,7 +17,7 @@ public partial class Hud
     /// <summary>Which hint is due here and now, where it points, and what is filled in.</summary>
     (Tip tip, string place, string with)? Due_()
     {
-        if (open == "home" && !picking)
+        if (open == "home")
         {
             if (!StoryRun.Won(0) && !Seen_(Tip.Story)) return (Tip.Story, "homeplay", null);
             if (!Progress.Listed("fought", 0)) return null; bool raised = false; foreach (var j in Everybody()) raised |= Progress.Owns(j) && Progress.Level(j) > 1;
@@ -77,12 +77,12 @@ public partial class Hud
         }
         tips.gameObject.SetActive(true); tipFade.alpha = 0; tipText.text = words; float high = tipText.preferredHeight; tipText.rectTransform.sizeDelta = new Vector2(TipWide - 62, high); var size = new Vector2(TipWide, high + 44); tipAt.sizeDelta = size;
         // The note stands above the place, else beside or below it, inside the glass.
-        var board = ((RectTransform)tips.transform).rect; var c = new Vector3[4]; places[tipPlace].GetWorldCorners(c); float k = tips.scaleFactor; var spot = new Rect(c[0].x / k, board.height - c[1].y / k, (c[2].x - c[0].x) / k, (c[1].y - c[0].y) / k);
+        float k = Screen.height / 1080f; var board = new Rect(0, 0, Screen.width / k, 1080); var c = new Vector3[4]; places[tipPlace].GetWorldCorners(c); var spot = new Rect(c[0].x / k, board.height - c[1].y / k, (c[2].x - c[0].x) / k, (c[1].y - c[0].y) / k);          // not asked of the sheet: in the picture that makes it, it does not know its scale yet
         tipFrame.anchoredPosition = new Vector2(spot.x - 8, -spot.y + 8); tipFrame.sizeDelta = spot.size + new Vector2(16, 16); var view = Hint.Shrink(new Rect(0, 0, board.width, board.height)); float x = Mathf.Clamp(spot.center.x - size.x / 2, view.xMin, view.xMax - size.x), y;
         if (spot.yMin - 30 - size.y >= view.yMin) y = spot.yMin - 30 - size.y; else if (spot.yMax + 30 + size.y <= view.yMax) y = spot.yMax + 30; else { y = Mathf.Clamp(spot.center.y - size.y / 2, view.yMin, view.yMax - size.y); x = spot.xMin - 30 - size.x >= view.xMin ? spot.xMin - 30 - size.x : spot.xMax + 30; }
         tipAt.anchoredPosition = new Vector2(x, -y);
     }
 
-    /// <summary>Only for checks: the words of the hint that is shown now, "" for none; and whether it lies on the glass.</summary>
-    public static (string words, bool inside) TipState { get { if (one.tip == null || one.tipGoes) return ("", true); var c = new Vector3[4]; one.tipAt.GetWorldCorners(c); return (one.tipText.text, c[0].x >= 0 && c[0].y >= 0 && c[2].x <= Screen.width && c[2].y <= Screen.height); } }
+    /// <summary>Only for checks: the words of the hint that is shown now, "" for none; and whether it lies on the glass with its frame round the place it speaks of.</summary>
+    public static (string words, bool inside) TipState { get { if (one.tip == null || one.tipGoes) return ("", true); var c = new Vector3[4]; one.tipAt.GetWorldCorners(c); if (!one.places.TryGetValue(one.tipPlace, out var on) || !on) return (one.tipText.text, false); if ((on.TransformPoint(on.rect.center) - one.tipFrame.TransformPoint(one.tipFrame.rect.center)).magnitude > 12 * Screen.height / 1080f) return (one.tipText.text, false); return (one.tipText.text, c[0].x >= 0 && c[0].y >= 0 && c[2].x <= Screen.width && c[2].y <= Screen.height); } }
 }

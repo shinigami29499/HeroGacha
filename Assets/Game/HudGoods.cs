@@ -60,7 +60,7 @@ public partial class Hud
             int n = i; var r = Sheet_(all, 40 + i % 4 * (side + gap), 160 + i / 4 * (side + gap), side, side, Color.white); places["item" + i] = r;
             string count = Amount(i < goods ? Owned(Useful[i]) : Progress.Shards(shards[i - goods]));
             if (i < goods) Worth(r, 65, 34, 120, Useful[i]);
-            else { var k = Kit.Of(shards[i - goods]); Draw(At(r, 55, 24, 140, 140), Portrait(k, 0, 1, .8f), Color.white).Cut(24); Flat(At(r, 55, 154, 140, 10), Element(k).strip); }
+            else { var k = Kit.Of(shards[i - goods]); Draw(At(r, 55, 24, 140, 140), Head(k), Color.white).Cut(24); Flat(At(r, 55, 154, 140, 10), Element(k).strip); }
             Word(At(r, 20, 176, side - 40, 56), count, 46, Ink, TextAnchor.MiddleRight, true, false);
             if (i == thing) Flat(At(r, 0, 0, side, side), Fire).Cut(28).Line(7);
             OnTap(Flat(At(r, 0, 0, side, side), Clear), () => { thing = n; Open("items"); });
