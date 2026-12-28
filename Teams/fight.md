@@ -9,16 +9,15 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 
 | Task | Where | State and next step |
 | --- | --- | --- |
-| **Zoom** (owner, 28 December: "Add pinch and zoom"; order `msg_cb485cafaab4` of the main session) | `claude/fight-lead`, `CamDrag.cs`, `FollowCam.cs`, `CamCheck.cs` | Built and compiled, not seen in Unity. Next: Unity turn (release lead sends it after 1.13), `touch camera drag,playground,watch`, look at `Logs/demo/zoom-near.png` and `zoom-far.png`, then READY to the release lead; help line and patch note to the interface lead. How it works and what was decided: below |
-| **Hair job**, last step of "Optimzed perf and battery consumption without breaking the game or make it less smooth" | READY sent 13:22 | Goes out with 1.13. It is the game's first Burst job: if the Android build complains, it is left out. After that the job is over |
-| **Lin's guard as a triangle** (owner, 28 December: hands too close to the body, "form a triangle would be better") | joined: design's `9cbc1a4` and their values for `LinReel`, `LinFold` in `Fighter.cs` | Simulator: `posture` and `react` 0 WRONG. Same Unity turn as the zoom: `touch hits,run,lin,reactions,daze`, film `side,stand,Attack 1,Block stance,Light hit`; design judges the films, then one READY for both. The zoom alone is `fac59c8`. The rounder chin is design's own |
+| **Zoom** (owner, 28 December: "Add pinch and zoom") and **Lin's guard as a triangle** (owner, the same day: hands too close to the body) | `claude/fight-lead`; `CamDrag.cs`, `FollowCam.cs`, `CamCheck.cs`, `Foe.Appear`; `Poses.Boxer`, `Cover`, `CoverJolt`, light hits in `Fighter.cs` | READY sent with `50db466` (game code), interface's texts `3710598`. Seen in Unity 28 December, 13:29 to 13:41; design judged the films (`D:/AnimeArt/HeroGacha/work/lin-posture/unity-triangle-50db466`) and said yes. Next: nothing, unless the release lead or the owner comes back. Two real fingers were never tried |
 
 Waiting for the owner, nothing to do before: attacks of the knight and the assassin and drafts of other heroes (**a new class is never filled in by guessing**, CLAUDE.md), `Celeste.Staff` (off until her new model has the owner's yes), a second move for Celestia's staff, poses for "Lose, Draw, Injured" in the playground (design).
 
 ## The zoom, decided by the lead
 
 - Two fingers on the free part of the fight; the size stays, also in the next round, until the app is closed. The camera goes on following and goes on widening by itself when the team spreads: the player's size is a share of the camera's own.
-- 3.1 to 6.9 m of picture height (by itself 4.7 to 6.7). Higher is not possible without changing the rules of the fight: those who follow later come in 7.5 m from the middle and would be seen coming out of nothing (`Arena.Outside`).
+- 3.1 to 8.5 m of picture height (by itself 4.7 to 6.7, so a spread team can still be seen from further away). In a close picture the camera keeps the leader in it: by itself it looks at the middle between everybody, which was empty floor.
+- In a wide picture the place where later enemies come in (7.5 m from the middle, `Arena.Outside`) is seen. They take shape there in half a second (`Foe.Appear`), instead of coming in further out: the zoom must not change the fight.
 - Close to the camera's own size (5 %) it takes that again, so the player finds the way back. The finger left over after a pinch does not drag. A finger that rests on the stick or a button never counts. One finger's drag comes back as before.
 - On a PC the wheel does the same, so that it can be tried without a phone. `TouchPad.cs` was not needed. Two real fingers: only a phone can try them.
 
@@ -26,6 +25,7 @@ Waiting for the owner, nothing to do before: attacks of the knight and the assas
 
 - Owner, 28 December: "not ask for obvious and to do when confident that it suit my style best, for now I dont want to baby sit too much". Decide, and name it in READY. Judge every ask first (CLAUDE.md).
 - Performance: never less smooth, no lower frame rate in a fight, nothing may look or play differently. A gain that costs looks is listed, not taken. One change at a time, each with its number. No battery figure without a phone (none was ever connected).
+- The hair job (first Burst job of the game) is out with 1.13; its proof: `perf fight sway`, furthest .89 mm from the old code, rounding. The performance job of the owner is done.
 - Performance, tried and dropped: outlines and shadows drawn in one go (`74975e3`): set-pass calls 379 to 109, but graphics time 1.96 to 2.82 ms, each half about .4 ms, cause unknown. SMAA off: no gain measured, thin lines rougher. Flames in a job: `Teams/work/perf.md`.
 - Performance, proposed to others: fight drawn behind opaque pages and 30 pictures a second on still pages (interface); pictures with mips and sides that are no powers of two are raw on Android, ASTC 4x4 would save about 36 MB (release).
 - Only a knight raises the shield; everybody else blocks with the stance. Front angle: knight 180, warrior 150 degrees; only light blows (`Design/FIGHT.md`, `Design/TARGETS.md`, `Design/REACTIONS.md`, `Design/MOVEMENT.md`, `Design/MOTION.md` hold the rules).
