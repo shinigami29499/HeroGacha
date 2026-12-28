@@ -132,6 +132,8 @@ public partial class Foe : Ranked
         Begin(s);
     }
 
+    static readonly System.Collections.Generic.List<MeshRenderer> shades = new();
+
     void Update()
     {
         shoot -= Time.deltaTime; Grapple();
@@ -141,7 +143,7 @@ public partial class Foe : Ranked
             Tick(Vector3.zero);                       // the fallen still fly, bounce and slide
             // The whole recorded fall is seen, then the body falls apart.
             down += Time.deltaTime; gone = Mathf.Clamp01((down - set.Find("fall").length - .3f) / .8f);
-            if (gone > .3f) foreach (var r in GetComponentsInChildren<MeshRenderer>()) r.enabled = false;       // the painted shadow
+            if (gone > .3f) { GetComponentsInChildren(shades); foreach (var r in shades) r.enabled = false; }          // the painted shadow
             if (gone >= 1) Destroy(gameObject);
             return;
         }
