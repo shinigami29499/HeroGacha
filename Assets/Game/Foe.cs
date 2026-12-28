@@ -34,7 +34,7 @@ public partial class Foe : Ranked
     public bool Drilled;
     /// <summary>Has a class that the player should see.</summary>
     public bool Marked => job != Job.Warrior || Drilled;
-    public override Job Class => job; public override Fighter Against => prey; protected override float Flank => 1; protected override bool Watchful => Drilled;
+    public override Job Class => job; public override Fighter Against => prey ? prey : null; protected override float Flank => 1; protected override bool Watchful => Drilled;
     /// <summary>Fights from afar: keeps away and throws stars.</summary>
     public bool Thrower => job == Job.Ranger;
     /// <summary>Its place in the team while the round has not begun yet.</summary>
