@@ -1,0 +1,7 @@
+# covered.py <page of run.sh lin or fight>...: does the fire close round Lin's hands and feet? They are painted pink on that page; counts their pixels that still show, over all pictures but the first five (there the fire is lit), against those without fire. 0 is right.
+import sys,subprocess,tempfile,os,re
+exe=r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+js='''stop=true;high=2.6;C.width=W;C.height=H;const px=new Uint8Array(W*H*4),out=[];let bad=[],all=0,sum=0;const keep=frames.map(f=>f[1]);for(let i=5;i<count;i++){const c=[];for(const bare of [0,1]){frames[i][1]=bare?{v:new Float32Array(0),t:new Uint16Array(0)}:keep[i];shift=0;draw(i,1,0,0,W,H);g.readPixels(0,0,W,H,g.RGBA,g.UNSIGNED_BYTE,px);let n=0;for(let k=0;k<px.length;k+=4)if(px[k+2]>px[k+1]+45&&px[k]>px[k+1]+45&&px[k+2]>110)n++;c.push(n);}sum+=c[0];all+=c[1];if(c[0]>0)bad.push(i+':'+c[0]);frames[i][1]=keep[i];}say('PINK '+sum+' of '+all+' | '+bad.join(' ')+' END');'''
+for p in sys.argv[1:]:
+    s=open(p,encoding='utf8').read().replace("play(); say('left: old, right: new');",js); t=os.path.abspath(p)+'.pink.html'; open(t,'w',encoding='utf8').write(s)
+    d=subprocess.run([exe,'--headless=new','--virtual-time-budget=60000',f'--user-data-dir={tempfile.mkdtemp()}','--dump-dom','file:///'+t.replace('\\','/')],capture_output=True,timeout=300).stdout.decode('utf8','ignore'); os.remove(t); print(os.path.basename(p),(re.findall(r'PINK \d[^<]*?END',d) or [d[-300:]])[-1][:700])

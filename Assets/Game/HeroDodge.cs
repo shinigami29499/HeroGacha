@@ -31,7 +31,7 @@ public partial class Hero
     void Slip(Fighter by, bool shot = false)
     {
         var at = Flat(transform.position); evadeMid = Flat(by.transform.position); evadeTo = evadeMid - at; evadeFar = evadeTo.magnitude; evadeTo = evadeFar < .05f ? Aim : evadeTo / evadeFar; evadeFrom = at; evadeBy = by;
-        var left = Right ? 1 : 0; treads[1 - left] = at + Frame.Spot(Tame(Posed.leadFoot)); treads[left] = at + Frame.Spot(Tame(Posed.rearFoot)); toes[1 - left] = Frame.Spot(Poses.Guard.leadKnee).normalized; toes[left] = Frame.Spot(Poses.Guard.rearKnee).normalized;          // where the feet stand now, before she turns
+        var left = Right ? 1 : 0; treads[1 - left] = at + Frame.Spot(Tame(Posed.leadFoot)); treads[left] = at + Frame.Spot(Tame(Posed.rearFoot)); toes[1 - left] = Frame.Spot(Feet.leadKnee).normalized; toes[left] = Frame.Spot(Feet.rearKnee).normalized;          // where the feet stand now, before she turns
         static Vector3 Tame(Vector3 p) => new(Mathf.Clamp(p.x, -.5f, .5f), 0, Mathf.Clamp(p.z, -.3f, .3f));
         prey = by; open = 1.2f; within = shot ? job == Job.Warrior ? PointFar : FistFar : 99; Dodges++; Sound.Play(Cue.Evade); if (Assassin) fleet = FleetTime; Texts.Say(this, Texts.Evaded, Texts.Event);
 
@@ -54,9 +54,9 @@ public partial class Hero
     void Plan()
     {
         var end = Way(1); var look = behind ? -evadeTo : evadeTo; look = new Vector3((look.x < 0 ? -1 : 1) * Mathf.Max(.62f, Mathf.Abs(look.x)), 0, look.z * .75f).normalized; bool east = look.x > 0; var near = east ? Vector3.Cross(Vector3.up, look) : Vector3.Cross(look, Vector3.up);
-        Vector3 Stand_(int foot) { var p = foot == 0 == east ? Poses.Guard.leadFoot : Poses.Guard.rearFoot; return end + (look * p.x + near * p.z) * Frame.Leg; }
+        Vector3 Stand_(int foot) { var p = foot == 0 == east ? Feet.leadFoot : Feet.rearFoot; return end + (look * p.x + near * p.z) * Frame.Leg; }
         Vector3 Under(int foot, float u) => Way(u) + Vector3.right * (foot == 0 ? .08f : -.08f);          // she shows us her chest, so her left foot is the right one for us
-        Vector3 Toe(int foot) { var p = foot == 0 == east ? Poses.Guard.leadKnee : Poses.Guard.rearKnee; return (look * p.x + near * p.z).normalized; }
+        Vector3 Toe(int foot) { var p = foot == 0 == east ? Feet.leadKnee : Feet.rearKnee; return (look * p.x + near * p.z).normalized; }
         var out_ = Vector3.Cross(Vector3.up, evadeTo) * evadeSide; int one = Vector3.Dot(treads[0] - treads[1], out_) > 0 ? 0 : 1, two = 1 - one;
         if (!behind) { steps = 2; swings[0] = new Swing { foot = one, from = 0, to = .40f, a = treads[one], b = Stand_(one), toe = toes[one], turn = Toe(one) }; swings[1] = new Swing { foot = two, from = .20f, to = .70f, a = treads[two], b = Stand_(two), toe = toes[two], turn = Toe(two) }; return; }
         steps = 4; Vector3 a = Under(one, .30f), b = Under(two, .49f), m = (toes[one] + Toe(one)).normalized, n = (toes[two] + Toe(two)).normalized;

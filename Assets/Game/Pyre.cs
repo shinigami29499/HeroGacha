@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>The fire. Its flames live (owner, 28 December 2026: "i want sth more of a burning"): each is one square that Resources/Blaze.shader fills with moving noise, so no picture repeats and no flame has a drawn outline. The same mesh holds the swirls, their light, embers and thin smoke ("fire spell should have some form of smoke"): one draw.
+/// <summary>The fire. Its flames live (owner, 28 December 2026: "i want sth more of a burning"): each is one square that Resources/Blaze.shader fills with moving noise, so no picture repeats and no flame has a drawn outline. The same mesh holds balls of fire with their trails, cords, their light, embers and round puffs of smoke, which lie under all fire ("fire spell should have some form of smoke"): one draw.
 /// Only the curling puffs of a burst are drawn sprites (Resources/Drawn.png, Tools/fire_atlas.py, cut out by Resources/Cels.shader). Looks only.
 /// Flames live nowhere: whoever wants one asks again in every picture. Smoke rises and lives by itself, by the clock of the game, so a paused picture stands still.</summary>
 [DefaultExecutionOrder(600)]
@@ -9,10 +9,10 @@ public class Pyre : MonoBehaviour
 {
     struct Puff { public Vector3 at, rise; public float size, life, age, push, own; }
     struct Ball { public Vector3 at, way; public float size, life, age, own; }          // a curling puff of fire that flies out of a burst
-    const int OfFlame = 0, OfStrip = 1, OfGlow = 2, OfSmoke = 3, OfEmber = 4;          // the kinds of Blaze.shader
-    static readonly List<Vector3> v = new(), fv = new(); static readonly List<Vector2> uv = new(), deep = new(), fuv = new(); static readonly List<Vector4> fone = new(), ftwo = new(); static readonly List<int> tri = new(), ftri = new();
+    const int OfFlame = 0, OfStrip = 1, OfGlow = 2, OfSmoke = 3, OfEmber = 4, OfBall = 5, OfTail = 6, OfBurnt = 7;          // the kinds of Blaze.shader
+    static readonly List<Vector3> v = new(), fv = new(); static readonly List<Vector2> uv = new(), deep = new(), fuv = new(); static readonly List<Vector4> fone = new(), ftwo = new(); static readonly List<int> tri = new(), ftri = new(), under = new();          // under: smoke, drawn before all fire so that it never lies over it
     static readonly List<Puff> puffs = new(48); static readonly List<Ball> balls = new(48); static Pyre one; Mesh mesh, live; Material skin, fire;
-    const int Most = 40, MostFlames = 2000;          // puffs at once; squares of fire at once
+    const int Most = 56, MostFlames = 2000;          // puffs at once; squares of fire at once
 
     /// <summary>For the checks: puffs of smoke in the air; flame sprites of the last picture.</summary>
     public static int Smoking => puffs.Count;
@@ -29,7 +29,7 @@ public class Pyre : MonoBehaviour
         skin = new Material(cut); skin.SetTexture("_Tex", sprites); fire = new Material(burn);
     }
     void OnDestroy() { Destroy(mesh); Destroy(live); if (skin) Destroy(skin); if (fire) Destroy(fire); if (one == this) { one = null; puffs.Clear(); balls.Clear(); } }
-    static void Clear() { v.Clear(); uv.Clear(); deep.Clear(); tri.Clear(); fv.Clear(); fuv.Clear(); fone.Clear(); ftwo.Clear(); ftri.Clear(); }
+    static void Clear() { v.Clear(); uv.Clear(); deep.Clear(); tri.Clear(); fv.Clear(); fuv.Clear(); fone.Clear(); ftwo.Clear(); ftri.Clear(); under.Clear(); }
 
     static Vector3 Right => FollowCam.View * Vector3.right;
     static Vector3 Up => FollowCam.View * Vector3.up;
@@ -66,7 +66,7 @@ public class Pyre : MonoBehaviour
     {
         int first = fv.Count;
         Point(root - side, -1, 0, push, kind, seed, rate, power, hollow); Point(tip - side, -1, 1, push, kind, seed, rate, power, hollow); Point(tip + side, 1, 1, push, kind, seed, rate, power, hollow); Point(root + side, 1, 0, push, kind, seed, rate, power, hollow);
-        Quad(ftri, first);
+        Quad(kind == OfSmoke ? under : ftri, first);
     }
 
     /// <summary>A flame from its root to its tip, both in the world, turned to the camera. half: half its width, metres; seed: its own number, so no two burn alike; push: metres behind (+) or in front (-) for the depth alone; rate: how fast its own clock runs; hollow: 0..1 its middle is left open, so what it holds is seen.</summary>
@@ -77,18 +77,60 @@ public class Pyre : MonoBehaviour
         Square(OfFlame, root, tip, (right * dir.y - up * dir.x) * half, seed, rate, power, hollow, push);
     }
 
-    /// <summary>A strip of fire along the first n points, turned to the camera, torn and pointed at both ends; the first point is its thick end. It lies in space: what goes round behind an arm is hidden by it.</summary>
+    /// <summary>A soft cord of fire along the first n points, turned to the camera, round at both ends. It lies in space: what goes round behind an arm is hidden by it.</summary>
     public static void Ribbon(Vector3[] line, int n, float half, float seed, float push = 0, float power = 1)
     {
         if (!Room || n < 2 || half <= .0005f || power <= .01f) return;
         float all = 0; for (int i = 1; i < n; i++) all += (line[i] - line[i - 1]).magnitude; if (all < .005f) return;
+        Band(OfStrip, line, n, half, all, seed, power, all / half, push);
+    }
+
+    static void Band(int kind, Vector3[] line, int n, float half, float all, float seed, float power, float hollow, float push)
+    {
+        if (!Room || n < 2 || half <= .0005f || power <= .01f) return;
         var eye = FollowCam.Near; var side = Vector3.zero; int first = fv.Count; float gone = 0;
         for (int i = 0; i < n; i++)
         {
             var go = line[Mathf.Min(n - 1, i + 1)] - line[Mathf.Max(0, i - 1)]; var s = Vector3.Cross(go, eye); if (s.sqrMagnitude > 1e-10f) { s = s.normalized; if (i > 0 && Vector3.Dot(s, side) < 0) s = -s; side = s; }
             if (i > 0) gone += (line[i] - line[i - 1]).magnitude;
-            Point(line[i] - side * half, -1, gone / all, push, OfStrip, seed, 1, power, 0); Point(line[i] + side * half, 1, gone / all, push, OfStrip, seed, 1, power, 0);
+            Point(line[i] - side * half, -1, gone / all, push, kind, seed, 1, power, hollow); Point(line[i] + side * half, 1, gone / all, push, kind, seed, 1, power, hollow);
             if (i > 0) { int q = first + i * 2; ftri.Add(q - 2); ftri.Add(q); ftri.Add(q - 1); ftri.Add(q - 1); ftri.Add(q); ftri.Add(q + 1); }
+        }
+    }
+
+    /// <summary>Share of its size up to which a ball is closed: nothing shows through there, before a face neither.</summary>
+    public const float Solid = .875f;
+    /// <summary>A ball of fire round this place. size: its radius, metres; back: against its way; the longer that is (0..1), the longer it is drawn; along: half the line round which it lies, for a foot; zero: a ball; warm: 1 with a white-yellow heart, less: calmer and only orange.</summary>
+    public static void Orb(Vector3 at, float size, Vector3 back, float seed, float push = 0, float power = 1, Vector3 along = default, float warm = 1)
+    {
+        if (!Room || size <= .004f || power <= .01f) return;
+        var right = Right; var up = Up; var dir = new Vector2(Vector3.Dot(back, right), Vector3.Dot(back, up)); float pull = Mathf.Min(1, dir.magnitude); dir = pull > .01f ? dir * (1 / dir.magnitude) : new Vector2(0, 1); var on = right * dir.x + up * dir.y; var side = right * dir.y - up * dir.x;
+        // Length and angle of that line on the picture go into one number for Blaze.shader (Ball): whole part its length in 64ths, rest its angle.
+        float half = size * 1.75f, sx = Vector3.Dot(along, side) / half, sy = Vector3.Dot(along, on) / (half * (1 + .275f * pull)), far = Mathf.Min(3, Mathf.Sqrt(sx * sx + sy * sy)), line = far < .02f ? 0 : Mathf.Floor(far * 64) + 1 + .01f + .98f * Mathf.Repeat(Mathf.Atan2(sy, sx) / (2 * Mathf.PI), 1);
+        half *= 1 + Mathf.Floor(line) / 64; float tall = half * (2 + .55f * pull); Square(OfBall, at - on * (tall * .37f), at + on * (tall * .63f), side * half, seed, warm, power, line, push);
+    }
+
+    /// <summary>The trail of a ball of fire along the first n points, the first is the ball. half: half its width there, metres.</summary>
+    public static void Tail(Vector3[] line, int n, float half, float seed, float push = 0, float power = 1)
+    {
+        float all = 0; for (int i = 1; i < n; i++) all += (line[i] - line[i - 1]).magnitude; if (all < half) return; Band(OfTail, line, n, half, all, seed, power, all / half, push);
+    }
+
+    /// <summary>A burnt spot, flat on the floor. along: its long side; heat: 1 fresh .. 0 cold.</summary>
+    public static void Burnt(Vector3 at, Vector3 along, float half, float length, float seed, float heat, float power)
+    {
+        if (!Room || power <= .01f) return; along.y = 0; along.Normalize(); at.y += .012f; along *= length;
+        Square(OfBurnt, at - along, at + along, new Vector3(along.z, 0, -along.x).normalized * half, seed, heat, power, 0, 0);
+    }
+
+    /// <summary>A burnt ring, flat on the floor, with nothing in its middle: no point of the open middle is drawn at all. reach: the radius of its hottest line, metres.</summary>
+    public static void Scorch(Vector3 at, float reach, float seed, float heat, float power)
+    {
+        if (!Room || power <= .01f) return; const int n = 20; float wide = reach / .82f; int first = fv.Count; at.y += .012f;
+        for (int i = 0; i <= n; i++)
+        {
+            float w = i * Mathf.PI * 2 / n, x = Mathf.Cos(w), z = Mathf.Sin(w); for (int k = 0; k < 2; k++) { float r = k == 0 ? .64f : 1; Point(at + new Vector3(x, 0, z) * (wide * r), x * r, z * r * .5f + .5f, 0, OfBurnt, seed, heat, power, 1); }
+            if (i > 0) { int q = first + i * 2; ftri.Add(q - 2); ftri.Add(q - 1); ftri.Add(q); ftri.Add(q); ftri.Add(q - 1); ftri.Add(q + 1); }
         }
     }
 
@@ -154,6 +196,12 @@ public class Pyre : MonoBehaviour
         puffs.Add(new Puff { at = at, rise = rise, size = size, life = life, push = push, own = Random.Range(0, 60f) }); return true;
     }
 
+    /// <summary>The smoke that puffs up where a blow of fire has landed, behind the struck body. size: of the blow, metres; lit: 0..1 how much fire the one who struck has.</summary>
+    public static void Puffs(Vector3 at, Vector3 away, float size, int count, float lit)
+    {
+        for (int i = 0; i < count; i++) { float w = (i + Random.value) * 2.4f; Smoke(at + away * (.10f + .05f * i) + new Vector3(Mathf.Cos(w), .6f + .5f * Mathf.Sin(w), 0) * (size * .28f), away * Random.Range(.5f, 1.0f) + Vector3.up * Random.Range(.45f, .85f), size * Mathf.Lerp(1.35f, 1.6f, lit) * Random.Range(.85f, 1.15f), Random.Range(.75f, 1.05f), .45f); }
+    }
+
     /// <summary>Smoke and flying puffs go on and are laid for this picture.</summary>
     static void Step(float dt)
     {
@@ -165,7 +213,7 @@ public class Pyre : MonoBehaviour
         for (int i = balls.Count - 1; i >= 0; i--)
         {
             var b = balls[i]; b.age += dt; b.at += b.way * dt; b.way *= Mathf.Max(0, 1 - 7 * dt); float u = b.age / b.life;
-            if (u >= 1) { balls.RemoveAt(i); Smoke(b.at, Vector3.up * .45f, b.size * 1.1f, Random.Range(.7f, 1.1f), .15f); continue; }
+            if (u >= 1) { balls.RemoveAt(i); if (i % 3 == 0) Smoke(b.at, Vector3.up * .45f, b.size * 1.7f, Random.Range(.7f, 1.1f), .15f); continue; }          // every third leaves smoke: many small puffs look like stones
             balls[i] = b;
             float size = b.size * (.5f + .5f * (1 - (1 - u) * (1 - u) * (1 - u))) * (1 - .55f * Mathf.InverseLerp(.6f, 1, u));
             Stamp(2, 3, b.at, size, size, new Vector2(.5f, .5f), b.own + u * (b.own > 180 ? 70 : -70), b.own > 180);
@@ -173,7 +221,7 @@ public class Pyre : MonoBehaviour
         foreach (var p in puffs)
         {
             float u = p.age / p.life, size = p.size * (.55f + .45f * (1 - (1 - u) * (1 - u) * (1 - u)));          // quickly to its size
-            Fume(p.at, size, size * 1.35f, p.own, 1.5f * Mathf.Min(1, u * 5) * (1 - u), p.push);
+            Fume(p.at, size, size, p.own, 1.5f * Mathf.Min(1, u * 5) * (1 - u), p.push);
         }
     }
 
@@ -181,7 +229,7 @@ public class Pyre : MonoBehaviour
     {
         Step(Time.deltaTime); Burning = (v.Count + fv.Count) / 4;
         if (skin && tri.Count > 0) { mesh.Clear(); mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetUVs(1, deep); mesh.SetTriangles(tri, 0); mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f); Graphics.DrawMesh(mesh, Matrix4x4.identity, skin, 0, null, 0, null, false, false); }
-        if (fire && ftri.Count > 0) { live.Clear(); live.SetVertices(fv); live.SetUVs(0, fuv); live.SetUVs(1, fone); live.SetUVs(2, ftwo); live.SetTriangles(ftri, 0); live.bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f); Graphics.DrawMesh(live, Matrix4x4.identity, fire, 0, null, 0, null, false, false); }
+        if (fire && fv.Count > 0) { under.AddRange(ftri); live.Clear(); live.SetVertices(fv); live.SetUVs(0, fuv); live.SetUVs(1, fone); live.SetUVs(2, ftwo); live.SetTriangles(under, 0); live.bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f); Graphics.DrawMesh(live, Matrix4x4.identity, fire, 0, null, 0, null, false, false); }
         Clear(); Face();
     }
 }
