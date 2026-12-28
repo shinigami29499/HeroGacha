@@ -10,10 +10,15 @@ Less battery on the pages and the block "Stance" line (fight lead, 28 December 2
 
 | Task | State | Next step |
 | --- | --- | --- |
-| Fire Dome and Deflect words (wish through the fight lead: "Lin dom now pushed back attacker only instead of stun / Add tooltip for deflect / Dom now immune to crowd control") | `762cb78`, `merge_ready` sent to the fight lead; compiles, not run in Unity | the fight lead joins and tests it with its rules. A "Deflect" word over the head is offered to them, not built |
-| Playground buttons and the Poses tab (owner: "Demo ui is good but then button to select under the tab is extremtly bad. Also pose contain too much") | drawing `D:\AnimeArt\HeroGacha\interface\pictures\playground-buttons-choices.png` (made by `interface\mock\buttons.py`), sent to the main session. Nothing built | wait for the owner's choice (my pick: A, tiles), then build it |
+| Shared Unity turn with the fight (lead a hero removed, drag and pinch, help book layout A, counter) | run on `unity-turn` `d0a492d`, 28 December 2026: all touch parts 599 lines, 0 WRONG; film `side,launch` recorded | fight lead passed; `merge_ready` sent to the release lead, who ships it. Pinch is not proven without the owner's phone. `START.md` still names the stick (release lead's file) |
+| Help book, layout A (owner: "A" to `help-from-pros.png`) | built and run in Unity. List rows 120 units high, not 144; list begins at 144, under the back button's area | show the owner on the phone |
+| Playground buttons and the Poses tab | drawing `...\pictures\playground-buttons-choices.png` (`interface\mock\buttons.py`), sent to main. Nothing built | wait for the owner's choice (my pick: A, tiles) |
+| Counter is its own thing (owner: "Counter is counter. Does not neccesarry come from evade or block") | help and the word built (`294824b`); in the playground drawing as its own group | build the group with the playground buttons |
+| Fire Dome and Deflect words | `762cb78` and `6752649`, joined by the fight lead | ships with the fight's rules |
 
-If A is chosen: `HudPlay.cs` (square tiles with a sign, 4 a row, picked one dark like the tabs, group heads, no list to push); foot key "Repeat" replaces the row "Once / Over and over"; "Dome breaks" becomes a button under Actions; Poses keeps Victory, Lose, Draw, Injured, Down, Defeated; Light hit, Push back, Knockdown, Stun go to Defense as "Take a hit"; the other 12 go. `Playground.cs` and `PlayCheck.cs` hold the list and the checks: tell the fight lead first. `BookCheck.cs` walks the panel.
+If playground choice A: `HudPlay.cs` (square tiles with a sign, picked one dark like the tabs, group heads, no list to push); groups Block, Evade, Counter, Take a hit (Light hit, Push back, Knockdown, Stun); foot key "Repeat" replaces the row "Once / Over and over"; "Dome breaks" goes under Actions; Poses keeps Victory, Lose, Draw, Injured, Down, Defeated; the other poses go. `Playground.cs` and `PlayCheck.cs` hold the list and the checks: tell the fight lead first. `BookCheck.cs` walks the panel.
+
+If a help choice: `HudHelp.cs`, `help.txt`, the "Help book" part of `Design/WORDS.md`; `Hud.HelpGaps` drops the need for every skill text (`skill:`) and fails on a missing field.
 
 ## Handoff to the next lead (28 December 2026)
 
