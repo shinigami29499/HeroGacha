@@ -51,7 +51,8 @@ Questions go up one level at a time: worker, lead, main session, owner. The owne
 | --- | --- | --- |
 | Design team lead | card and character art, 3D models, their moves and cloth | one for each character and kind of art; the one who did not make it tests it |
 | Fight team lead | rules, skills, effects, ground markers, camera, their checks | rules; effects; each tests the other's work |
-| Interface team lead | menus, pages, blocks in the fight, texts, patch notes | pages; words and patch notes; each tests the other's work |
+| Interface team lead | layout, screen code and drawings of menus, pages and the blocks in the fight; no player text | pages; each tests the other's work |
+| UI writer lead | every interface word a player reads: skill texts, tooltips, help, menus, patch notes, `Design/WORDS.md`; studies how good games write | none usually |
 | Story team lead | world, story, names and lore; reads classic fiction, fantasy and myths, writes in our own words (`Design/story/`); the owner's story is the canon; no game code, no game rules | none usually |
 | Release lead | joins the teams' tested work, checks that it runs together, pushes, `START.md` and `ASSETS.md`, builds, download server, tunnel, updates; works alone | none |
 
@@ -131,17 +132,18 @@ The owner can set another number, in STATE.md or in words. This replaces "a plan
 
 ### In Orca
 
-Orca can show the hierarchy (28 December 2026: the owner asked for it there, "build a heirachy like in project instruction"). A session's place in the list comes from its workspace, so every lead gets one made by Orca, under the main session. Workers are subagents and do not appear in the list:
+The owner on 28 December 2026: "also next time I dont want orca to create session all overthe place like that. at least group them up in 1 workspace". So every lead is a chat in the one workspace of the project (the main folder), never a workspace of its own. This replaces the tree of lead workspaces shown in Orca before.
 
 ```
-"$ORCA_CLI_COMMAND" worktree create --name "<name>" --parent-worktree active --branch <branch> --base-branch <branch to start from> --agent claude --model <id> --effort <level> --prompt '<read the brief at this path>' --json
+"$ORCA_CLI_COMMAND" agent launch --agent claude --worktree path:E:/Project/HeroGacha --model <id> --effort <level> --surface chat --prompt '<read the brief at this path>' --json
 ```
 
-- Workspaces under `.claude/worktrees/` stay hidden in Orca's list. Do not start a lead there.
-- Names: `Orca · HG <team> lead`. Every Orca session and workspace name starts with `Orca · ` (owner, 28 December 2026: "rename add prefix orca so i dont get misstaken with offline claude session"): the chat is renamed right after the start with `chat rename --session orca_session_id:<id> --name 'Orca · ...'`. Branches: `claude/<team>-lead`, and `claude/<task>` for a worker. Put a longer brief into a file and name its path.
+- A lead does **not** work in the main folder. It makes a plain `git worktree` of its own for its files (under `.claude/worktrees/`, which Orca keeps hidden) and works there by path. The main folder stays the release lead's and the Unity window's.
+- A helper run of Claude Code (`claude -p`, for example with Chrome) takes `--no-session-persistence`, so that it leaves no chat behind. With Chrome also `--disallowedTools "mcp__claude-in-chrome__javascript_tool"`.
+- Names: `Orca · HG <team> lead`. Every Orca session name starts with `Orca · ` (owner, 28 December 2026: "rename add prefix orca so i dont get misstaken with offline claude session"): the chat is renamed right after the start with `chat rename --session orca_session_id:<id> --name 'Orca · ...'`. Branches: `claude/<team>-lead`, and `claude/<task>` for a worker. Put a longer brief into a file and name its path.
 - Reports and questions go by Orca mail, never typed into another session: `orchestration send --to orca_session_id:<id> --type merge_ready|question|status --subject '...' --body-file <file>`. A `status` wakes nobody: READY is `merge_ready`, BLOCKED and everything that needs an answer is `question`, work passed on is `handoff`.
 - Keep the card true: `worktree set --worktree active --comment '<status>'`.
-- Close: after the checks of "Closing a worker", `worktree set --workspace-status completed`. `worktree rm` deletes the folder: only for a workspace you started, everything joined, nothing unsaved, never with `--force`.
+- Close: after the checks of "Closing a worker", `git worktree remove` for a folder you made: everything joined, nothing unsaved, never with `--force`.
 
 ## Agent budget
 
@@ -367,3 +369,5 @@ It is shared with the ShinigaCim sessions and has crashed from too many heavy jo
 ## The interface
 
 The Interface team lead has the whole interface (owner, 27 December 2026: "pass the ui design and creating job to 1 session"): menus, hero pages, team positions, the blocks in the fight. Designs are shown to the owner as drawings before anything is built. The look must be our own, clearly different from Chaos Zero Nightmare and other games (owner: "so we don't get copy right issued").
+
+**No chevron arrows anywhere in the game, ever** (owner, 28 December 2026: "And no chevron plz. Like never"). This covers list arrows, "more below" plates, open and closed marks, "go there" marks on rows and cards, the back button and stacked up or down signs. A list that goes on shows it with a row that is half cut. A word that can be tapped is underlined. A back button shows an arrow with a shaft.
