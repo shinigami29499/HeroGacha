@@ -74,5 +74,5 @@ Answers to the gaps, what is different from the proposal is marked:
 5. One second (`Breath`) after a stun or getting up: no stun, and no plain blow throws. **Changed:** skills still move the body in that second, and ultimates go through. **Added:** a second stun does not make a running one longer.
 6. Cannot happen now: whoever casts an ultimate is invulnerable.
 7. The edge stops the body.
-8. Immune to Move: Fire Dome, Sanctuary, somebody who stands firm. Immune to Stun: Fire Dome, the breath. Both: invulnerable. Giants: Throw, Launch and Slam only push them, at most 0.6 m; they are stunned; Dragon Flame lifts them 0.4 m. A skill gives an immunity with `Fighter.Resist`.
+8. Immune to Move: Fire Dome, Sanctuary, somebody who stands firm. Immune to Stun: Fire Dome, the breath. Both: invulnerable. The slam of Dragon Flame (`Fighter.Toss`) keeps these rules too, though it goes through the breath. Giants: Throw, Launch and Slam only push them, at most 0.6 m; they are stunned; Dragon Flame lifts them 0.4 m. A skill gives an immunity with `Fighter.Resist`.
 9. As proposed.
