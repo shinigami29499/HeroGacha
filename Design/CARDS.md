@@ -73,5 +73,6 @@ Every round of pictures: write here and into the Flow project's saved rule what 
 - Liked (28 December, later): the first Lin of the new Flow project ("Lin art is okay now").
 - Celestia, after her rework: "it better if celese look a bit up". Head and gaze lifted a little.
 - Lin, the pose the owner picked: "and this pose look stronger" (`D:/AnimeArt/HeroGacha/work/card-style/owner-pick-lin-pose.png`, the first Flow test, `flow-test-1`). It replaces the Lin accepted before. Brought to the common scale by zooming the whole picture, not by repainting a part ("not just the face. u can like zoom in so ratio match").
+- Lin, on the three side by side (owner, 28 December 2026, evening): "lin portion need updated just saying". Measured against Lielle: her head was about a tenth smaller (skull top to chin 18 % of the card, Lielle 20 %) and sat lower. The owner's pose is now zoomed to 1.12 times more, chin at 31 % (`work/card-style/round-5-lin.png`, script `zoom-lin.py`); Google's star, which fell below the cut, is put back in its corner.
 
 The sizes and measures above this section were written for 720 x 1280. When the card videos are taken up again, the moving card is 720 x 1008 and `card_kit.py` changes with it.
