@@ -46,7 +46,7 @@ The owner, 28 December: "plz keep track of story as this is most importance thin
 
 **The interface is designed again** (owner: "our currently suck ass ... now I let u cook"): `Teams/confirmed/ui.md`. The interface lead shows home, hero page and chapters in two or three directions before building; the design lead supplies full-height cut-out heroes and backgrounds. 1.22 still ships with the first new screens.
 
-**Celestia's cape** (owner: "can have more physic on celestia shoulder cloth . it look a lil stiff"): with the fight lead, design lead for bones if needed.
+**Celestia's cape** (owner: "can have more physic on celestia shoulder cloth . it look a lil stiff"): with the fight lead, design lead for bones if needed. Also "her staff top a bit small": bigger staff head, design lead to fight lead.
 
 ## The whole UI (owner, 28 December)
 
