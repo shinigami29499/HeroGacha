@@ -48,6 +48,7 @@ link is the project in flow. see if need change then request some more
 - On their names (29 December 2026): "i want their name logic is sth like this. evelyn. white name eve, black lyn -> when separted ,they have own name but as hol they named evelyn. that that is only example, u should comeup with some word play meaningful"
 - On the black one and the weapons (29 December 2026): "i want even more spritual weapon. this is too formed. like the sword. how ever the sword can be longer. black one -> change to male and slightly older than white. still a kid but more of a bigger brother"
 - On the colours of their weapons (29 December 2026): "also white use black weapon black have white weapon"
+- On the brother and his name, after the word play was explained (29 December 2026): "evan would not fit. black girl again but young white and bigger old sist black". This takes back the brother: they are two sisters, black the big one, white the young one.
 
 ## Titles for the heroes
 

@@ -37,17 +37,17 @@ Whether chapters have fights is no longer open. The owner said yes to "the chapt
 
 ## Evamor, the hero of two spirits
 
-The owner's own: two world spirits, life and death, yin and yang; black is tough, strong and naive and stands in front; white looks pure and is cunning; they always walk together; the black one is a boy, slightly older, her big brother. The rest is ours, 29 December 2026.
+The owner's own: two world spirits, life and death, yin and yang; black is tough, strong and naive and stands in front; white looks pure and is cunning; they always walk together; the black one is the big sister and the white one the little one; their weapons have crossed colours. The rest is ours, 29 December 2026.
 
 | | Ours | Where | If the owner says no |
 | --- | --- | --- | --- |
-| 21 | The names Evamor, Evan and Mor. The rule behind them is the owner's, the pick is the coordinator's | Everywhere they speak or are named; one sentence of the long version plays on the word *amor* | Other names go in, and that sentence goes |
+| 21 | The names Evamor, Eva and Mor. The rule behind them is the owner's, the pick is the coordinator's | Everywhere they speak or are named; one sentence of the long version plays on the word *amor* | Other names go in, and that sentence goes |
 | 22 | Black is life, white is death | Their background, a few voice lines | The two change places; "Path" stays |
 | 23 | They slept through the long quiet, and what lies before it is like a dream to them. So nobody can ask them what happened to the gods | "Past", the long version | One sentence in each |
 | 24 | They walk to bring life and death back into step, because the chaos kills too many too soon | "Path", the long version | One sentence in each |
 | 25 | People mistake them for each other. Mor never lies, she only lets them believe it | "Heart", the long version | "Heart" is written again |
-| 26 | Evan begins a sentence, and Mor ends it in another way than Evan meant. When one has fallen, the other speaks into a silence | `voices.txt`, the spoken line | The voice lines are written again |
-| 28 | He is the elder by a single breath: life came with the world's first breath, death when it went out again. That he is older is the owner's, the breath is ours | The long version | One sentence goes |
+| 26 | Eva begins a sentence, and Mor ends it in another way than Eva meant. When one has fallen, the other speaks into a silence | `voices.txt`, the spoken line | The voice lines are written again |
+| 28 | Eva is the elder by a single breath: life came with the world's first breath, death when it went out again. That she is older is the owner's, the breath is ours | The long version | One sentence goes |
 | 29 | Each carries a piece of the other, and when one falls, the other still holds the colour of the one who is gone. The colours of the weapons are the owner's, the meaning is the coordinator's | The end of the long version | The two sentences are cut back to the colours |
 
 They appear after chapter 8, and no scene names them. The one who walks on the road at the end (17) could be these two, so close together that they look like one from afar. That is only an offer; the owner decides.

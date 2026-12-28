@@ -8,8 +8,8 @@
 // lose          she falls
 // Two lines each: take one of the two, by turns.
 //
-// The hero of two bodies has three headings. "Evamor": both stand, and " | " parts what Evan says from what Mor answers.
-// "Evan" and "Mor", brother and sister: the other one has fallen, and this one fights alone. "enter" is then the moment in which the other falls.
+// The hero of two bodies has three headings. "Evamor": both stand, and " | " parts what Eva says from what Mor answers.
+// "Eva" and "Mor", the big sister and the little one: the other one has fallen, and this one fights alone. "enter" is then the moment in which the other falls.
 // back          the fallen one stands again
 
 # Lin
@@ -55,19 +55,19 @@ ultimate = Breathe in, everyone! | And out.
 ultimate = Both of us, together! | And round it goes.
 low = It's only a scratch! | It is not only a scratch.
 low = I can still stand! | Then do it in front of me.
-win = Look, they're all asleep! | Yes, Evan. Asleep.
+win = Look, they're all asleep! | Yes, Eva. Asleep.
 win = We kept everyone alive! | Everyone who matters.
 lose = Hold on to me... | I never let go.
 lose = Is this... the end? | I would know. It isn't.
 back = You came back! | You took far too long.
 back = I missed you! | It was half a minute.
 
-# Evan
+# Eva
 enter = She fell! ...I'll stand for two!
 enter = Give me back my sister. Now!
 ultimate = Everyone, get behind me!
 ultimate = Nobody else is leaving!
-low = Big brothers don't fall!
+low = Big sisters don't fall!
 low = Mor always knows what to do.
 win = Mor has to see this! We won!
 win = You can wake up now. Please.
@@ -75,13 +75,13 @@ lose = I said I'd look after her...
 lose = I stood... as long as I could.
 
 # Mor
-enter = Evan? ...Oh, you will regret that.
-enter = He was the kind one, you know.
+enter = Eva? ...Oh, you will regret that.
+enter = She was the kind one, you know.
 ultimate = Hush. It's only snow.
 ultimate = You are a little early.
 low = How rude. I decide when.
-low = Evan, do get up. I mean it.
-win = There. All quiet. ...Evan?
-win = I finished your sentence, Evan.
+low = Eva, do get up. I mean it.
+win = There. All quiet. ...Eva?
+win = I finished your sentence, Eva.
 lose = So this is... how it feels.
 lose = Don't start... without me.

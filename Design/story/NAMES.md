@@ -35,50 +35,38 @@ The passive of the class carries a name in her own colour, as Last Ember does fo
 
 ## The hero of two spirits: Evamor
 
-**The brother's name is not settled.** The owner wants the word play explained first (29 December 2026: "still need to keep the word play. exapliin to me first"). Wherever "Evan" stands in the story files it is a draft. Settled are that he is a boy and Mor's slightly older brother, and that their weapons have crossed colours.
-
-The three choices, for the owner:
-
-| He | She | Together | The word play | What does not fit |
-| --- | --- | --- | --- | --- |
-| Ever | Mor | **Evermor** | Splits cleanly, like Eve and Lyn. *Ever* is always, *mors* is Latin for death, and together they sound like "evermore". Ever is a real boy's name | *amor* is gone. "Ever" is also an everyday word, so the voice lines with his name must be looked at again |
-| Evar | Mor | **Evamor** | *Eva* goes back to life, *amor* is love, and "Evar, Mor" sounds like "evermore" | He loses his last letter when they join |
-| Evan | Mor | **Evamor** | *Eva* and *amor* as above | He loses his last letter, and "Evan, Mor" sounds like nothing. Other games have a hero Evan |
-
-Our pick is Evermor. A quick web search on 29 December 2026 found no game hero of that name; no trademark search was done.
-
-The owner's own idea of how the names should work, 29 December 2026: one name for the whole hero, which falls apart into a name for each of the two ("evelyn. white name eve, black lyn", as an example). **Evamor** is the coordinator's pick by that rule. The owner has not judged it yet. Since the owner's change of the same day ("black one -> change to male and slightly older than white. still a kid but more of a bigger brother") the two are brother and sister.
+The owner's own idea of how the names should work, 29 December 2026: one name for the whole hero, which falls apart into a name for each of the two ("evelyn. white name eve, black lyn", as an example). **Evamor** is the coordinator's pick by that rule. Settled on 29 December 2026, together with who they are: "black girl again but young white and bigger old sist black". It splits exactly, as Evelyn does into Eve and Lyn.
 
 | | Name | Why |
 | --- | --- | --- |
-| Both together | **Evamor** (EV-a-mor) | It sounds close to "evermore", for two who are as old as the world. Across the seam stands *amor*, love, which is there only while they are joined. It means the devotion of brother and sister, never romance |
-| The black one, life, the big brother | **Evan** | A boy's name that begins with *Eva*, which goes back to the Hebrew for life. (Evan itself is the Welsh form of John.) In the joined name he gives up his last letter |
-| The white one, death | **Mor** | The beginning of the Latin *mors*, death; also a real name, in Hebrew "myrrh" |
+| Both together | **Evamor** (EV-a-mor) | It sounds close to "evermore", for two who are as old as the world. Across the seam stands *amor*, love, which is there only while they are joined. It means the devotion of two sisters, never romance |
+| The black one, life, the big sister | **Eva** | The name goes back to the Hebrew for life |
+| The white one, death, the little sister | **Mor** | The beginning of the Latin *mors*, death; also a real name, in Hebrew "myrrh" |
 
 When one falls, the name on the health bar becomes the name of the one who still stands.
 
 "Mor" sounds like "more". So a line names her only where "more" would make no sense ("Mor always knows what to do"), and never where it would ("Mor... hold my hand"). Keep to this in every new line.
 
-A quick web search on 29 December 2026 found no game hero called Evamor. Evan is taken: the hero of *Ni no Kuni II* is Evan, a young and trusting boy king with a sword, and MapleStory has a hero Evan. **Our offer instead: Evar,** an old Scandinavian form of Ivar, as far as we know. It keeps *Eva* and gives up its last letter in the same way, and "Evar, Mor" said together is "evermore". The search found no game hero called Evar. From memory, and not checked, there is an American bottled water called Evamor. No trademark search was done.
+A quick web search on 29 December 2026 found no game hero called Evamor. Eva is a common name, and other games have an Eva (*Hero Wars*, *Eternal Return*). From memory, and not checked, there is an American bottled water called Evamor. No trademark search was done.
 
-Earlier names, no longer used: Eva (while the black one was a girl), Evyn and Nyve. Also offered: Novie and Finnia (together Evenfall), Enid and Selah (together Twain).
+Earlier names, no longer used: Evyn and Nyve. For the few hours in which the black one was a brother: Evan, Evar, and Ever with Evermor. Also offered: Novie and Finnia (together Evenfall), Enid and Selah (together Twain).
 
-**Black is life and white is death.** We keep it this way round. Seeds wake in dark earth, and Evan guards what lives. White is the colour of mourning in much of Asia, and Mor is pure to look at and cunning. Best of all, it makes a story: people kneel to the wrong one.
+**Black is life and white is death.** We keep it this way round. Seeds wake in dark earth, and Eva guards what lives. White is the colour of mourning in much of Asia, and Mor is pure to look at and cunning. Best of all, it makes a story: people kneel to the wrong one.
 
 ### Their skills
 
-Agreed with the UI writer on 29 December 2026 (`0d8ee75c`); "In Her Shadow" is now "In His Shadow", because the shadow is the brother's. The passives of the three classes have no name yet, because the rules do not say what they do.
+Agreed with the UI writer on 29 December 2026 (`0d8ee75c`). The passives of the three classes have no name yet, because the rules do not say what they do.
 
 | When | What | Name |
 | --- | --- | --- |
 | Together | Skill | Tipping Scale |
 | Together | Ultimate | Full Circle |
-| Together | Passive, Evan takes part of a blow | In His Shadow |
+| Together | Passive, Eva takes part of a blow | In Her Shadow |
 | Together | Passive, one falls | The Other Half |
 | Mor alone | Skill, the marks | Numbered Days |
 | Mor alone | Ultimate | Last Snow |
-| Evan alone | Skill, draws the enemies | Come and Try |
-| Evan alone | Ultimate | Sheltering Night |
+| Eva alone | Skill, draws the enemies | Come and Try |
+| Eva alone | Ultimate | Sheltering Night |
 
 ## Lin and Celestia
 
