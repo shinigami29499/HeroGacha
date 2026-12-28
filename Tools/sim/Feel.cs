@@ -1,0 +1,24 @@
+using System;using System.Collections.Generic;using System.Linq;using UnityEngine;
+// feel <fights> <seconds> [first seed]: how the fight of the game's own team (four Lins and Celestia) feels, in numbers. Round by round: how long, when the first ultimate comes, how much danger, how long the last enemies take. Blow by blow: wind-up, hit stop, what it does to whoever is hit. And how a fight is lost.
+public static partial class Sim{
+ class R_{public int n,noUlt,noFall,foes;public double time,first,ults,lost,lowest,tail,quiet,firstBlood;public List<float> long_=new();}
+ class B_{public int n,flinch,mini,heavy,fall;public double wind,stop,part;public int critical;}
+ static void Feel_(string[] a){int fights=int.Parse(a[1]);float limit=float.Parse(a[2]);int from=a.Length>3?int.Parse(a[3]):0;var rounds=new SortedDictionary<int,R_>();var blows=new Dictionary<string,B_>();var ends=new List<string>();double hits=0,texts=0,clock=0;var lostIn=new List<(float all,float half,int round,float share)>();
+  for(int s=1;s<=fights;s++){Start(from+s,false);Ready();R_ r=null;int round=0,calls=0;float began=0,first=-1,low=1,tail=-1,last=0,calm=0,worst=0;bool on=false;float fallAt=-1,halfAt=-1;double lost0=0;double hurt=0;int kills=0;
+   var wind=new Dictionary<Fighter,float>();
+   Fighter.Met=(f,what,_,k)=>{if(what!=Fighter.Impact.Fall||f.Alive){}};
+   Fighter.Landed=(f,b,k)=>{if(k.kind is Texts.Kind.Burn or Texts.Kind.Poison or Texts.Kind.Bleed)return;hits++;calm=0;if(f is Hero&&b!=f)hurt+=k.damage;};
+   Fighter.Met=(f,what,_,k)=>{if(k.kind is Texts.Kind.Burn or Texts.Kind.Poison or Texts.Kind.Bleed)return;string side=f is Foe?"hero":"enemy",name=side+", "+(k.name is "dragon"?k.weight==3?"Dragon Flame, middle":"Dragon Flame, outside":k.name is "dome blast"?"dome breaks":k.name is "giant fist"?"punch after a block":k.name=="star sent back"?"star sent back by the dome":k.name==null?"shot":k.name=="hit7"&&k.basic?"flying knee":k.rest!=0||k.burn==Hero.PointBurn&&k.critical&&!k.basic?"weak point after an evade":k.basic?k.weight==2?"chain, kick at the end":"chain, usual blow":k.heavy?"heavy blow of a giant":"usual blow");
+    if(!blows.TryGetValue(name,out var q))blows[name]=q=new();q.n++;q.wind+=k.windup;q.stop+=k.freeze;q.part+=k.damage/f.maxHealth;if(k.critical)q.critical++;switch(what){case Fighter.Impact.Flinch:q.flinch++;break;case Fighter.Impact.Mini:q.mini++;break;case Fighter.Impact.Heavy:q.heavy++;break;default:q.fall++;break;}};
+   while(Time.time<limit){World.Frame(1/60f);Texts.Step(1/60f);
+    if(Arena.Fighting&&!on){on=true;round=Arena.Round;if(!rounds.TryGetValue(round,out r))rounds[round]=r=new();began=Time.time;first=-1;calls=Hero.Calls;low=1;tail=-1;worst=calm=0;hurt=0;fallAt=halfAt=-1;}
+    if(on){float now=Time.time-began;clock+=1/60.0;texts+=Texts.Live/60.0;calm+=1/60f;worst=Mathf.Max(worst,calm);float share=Hero.Team.Sum(h=>h.Alive?h.Health/h.maxHealth:0)/Hero.Team.Count;low=Mathf.Min(low,share);if(first<0&&Hero.Calls>calls)first=now;int live=Fighter.All.OfType<Foe>().Count(f=>f.Alive);if(tail<0&&Arena.Coming==0&&live<=2)tail=now;if(fallAt<0&&Hero.Team.Any(h=>!h.Alive))fallAt=now;if(halfAt<0&&share<.5f)halfAt=now;
+     bool over=!Arena.Fighting,beat=Hero.Beaten;if(over&&!beat){on=false;r.n++;r.time+=now;r.long_.Add(now);if(first<0)r.noUlt++;else r.first+=first;r.ults+=Hero.Calls-calls;r.lowest+=low;r.tail+=tail<0?0:now-tail;r.quiet=Math.Max(r.quiet,worst);if(Hero.Team.All(h=>h.Alive))r.noFall++;}
+     if(beat){lostIn.Add((now,halfAt<0?0:now-halfAt,round,low));break;}}
+    if(Hero.Beaten)break;}}
+  Fighter.Landed=null;Fighter.Met=null;Console.WriteLine("round | won | seconds (shortest-longest) | first ultimate at | rounds without one | ultimates | lowest team health | nobody fell | last two enemies take");
+  foreach(var(k,r)in rounds)if(r.n>0)Console.WriteLine($"{k,5} | {r.n,3} | {r.time/r.n,5:0.0} ({r.long_.Min():0}-{r.long_.Max():0}) | {(r.n==r.noUlt?"never":(r.first/(r.n-r.noUlt)).ToString("0.0")+" s"),7} | {100.0*r.noUlt/r.n,3:0} % | {r.ults/r.n,4:0.0} | {100*r.lowest/r.n,3:0} % | {100.0*r.noFall/r.n,3:0} % | {r.tail/r.n,4:0.0} s ({100*r.tail/r.time:0} % of the round)");
+  Console.WriteLine($"{hits/clock:0.0} hits a second, {texts/clock:0.0} numbers and words in the air");
+  if(lostIn.Count>0)Console.WriteLine($"lost {lostIn.Count} of {fights} in rounds {string.Join(" ",lostIn.Select(x=>x.round).OrderBy(x=>x))}; from the team at half health to the end {lostIn.Average(x=>x.half):0.0} s, the lost round lasted {lostIn.Average(x=>x.all):0.0} s");
+  foreach(var(k,q)in blows.OrderByDescending(x=>x.Value.n))Console.WriteLine($"{k,-38} {q.n,6} x, {q.n/clock,5:0.00}/s | wind-up {q.wind/q.n:0.00} s, stop {q.stop/q.n:0.00} s | takes {100*q.part/q.n,3:0} % of the health | only a flinch {100.0*q.flinch/q.n,3:0} %, short stop {100.0*q.mini/q.n,3:0} %, thrown {100.0*q.heavy/q.n,3:0} %, falls {100.0*q.fall/q.n,3:0} % | critical {100.0*q.critical/q.n:0} %");}
+}
