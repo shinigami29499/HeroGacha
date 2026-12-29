@@ -198,7 +198,7 @@ if len(V) > first: TONE.update({first + i * len(FA) + j: .16 + .10 * i / len(g) 
 def bang(a0, a1, tip, wide, lift, dark, sway):
     e = elev(tip); q = [skull(deg(a0 + (a1 - a0) * t ** .8 + sway * max(0, t - .6) / .4), deg(74 + (e - 74) * t), .003 + lift * (.35 + .65 * math.sin(math.pi * min(1, .1 + .72 * t)))) for t in np.linspace(0, 1, 9)]; n = 12 if LOW else 20; first = len(V)
     lock(q, wide, "rose", .22, fringe_w(a1), shape=lambda u: min(1, .45 + 1.1 * u) * (1 - .94 * max(0, (u - .66) / .34) ** 1.35), n=n); shade(first, n, 8, lambda u, g: max(0, .46 - dark + .40 * bump(u, .50, .06) * (math.sin(g) > .3) - .34 * max(0, math.cos(g) + .1) + .06 * u))
-for a1, tip, wide, up_, sway in ((-2, 1.582, .0190, 0, 2), (9, 1.586, .0175, 1, 3), (-13, 1.588, .0180, 1, -3), (20, 1.592, .0190, 0, 3), (-24, 1.592, .0190, 0, -3), (31, 1.594, .0185, 1, 3), (-35, 1.592, .0190, 1, -3), (42, 1.582, .0190, 0, 3), (-46, 1.578, .0195, 0, -3), (52, 1.558, .0180, 1, 2), (-57, 1.552, .0180, 1, -2)): bang(a1 * .70, a1, tip, wide, (.0035, .0105)[up_], (.07, 0)[up_], sway)
+for a1, tip, wide, up_, sway in ((0, 1.572, .0235, 1, 3), (-12, 1.590, .0190, 0, -2), (12, 1.592, .0180, 0, 2), (-21, 1.580, .0240, 1, -5), (21, 1.578, .0250, 1, 5), (-33, 1.594, .0185, 0, -3), (33, 1.594, .0190, 0, 3), (-43, 1.570, .0250, 1, -3), (43, 1.573, .0245, 1, 3), (-56, 1.552, .0200, 0, -2), (55, 1.556, .0200, 0, 2)): bang(a1 * .70, a1, tip, wide, (.0035, .0105)[up_], (.07, 0)[up_], sway)
 soft_ = lambda u: min(1, .15 + 2.2 * u) * (1 - .96 * max(0, (u - .56) / .44) ** 1.4)
 for s, k in ((1, "L"), (-1, "R")):                       # the long ends of the fringe at the temples, down to the jaw; behind them one over the ear
     w = ends[f"Hair_lock_long{k}"]

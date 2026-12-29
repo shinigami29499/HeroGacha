@@ -1,8 +1,9 @@
 # Nashira's new body (Model lead)
 
 - **Held by:** a temporary model worker of the coordinator, since 30 December 2026, on branch `worktree-agent-a1986594e33fedbe9` (cut from `main`, `claude/great-jepsen-5dbf3f` merged in).
-- **Status:** steps 1 to 7 are being written (`make_nashira.py`, `nashira_parts.py`, `Tools/drafts/nashira.py`). **Blocker:** none.
-- **Next step:** draft without Blender, then step 9.
+- **Status:** steps 1 to 8 are written and seen in the draft without Blender (`python Tools/drafts/nashira.py . <out.jpg> round|two|head|parts`): 40,968 triangles for the fight, 99,026 grown, no open edges. Her eyes and mouth are painted in `D:/AnimeArt/HeroGacha/work/nashira-model/pictures/Nashira`. **Blocker:** Blender waits for the release build of 1.31 and for 6 GB of free memory (`build.sh` does that by itself).
+- **Next step:** step 9: `PICTURES=D:/AnimeArt/HeroGacha/work/nashira-model/pictures sh Tools/drafts/build.sh D:/AnimeArt/HeroGacha/work/nashira-model/new1 nashira`, look, mend.
+- **Decided while building, different from the plan:** the bones `Cloth_Skirt` are one closed ring of ten chains as on Lielle, and both skirts hang on them, so the inner skirt cannot come through the outer one and the game treats her skirt like Lielle's, not like an open coat. The cape keeps its seven chains. `palette.png` is 2048 x 2048, because the sky needs the room. Capelet, inner skirt and boots share one colour; the shorts under the skirt, the blouse and the tights another.
 
 ## What is asked
 
