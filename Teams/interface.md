@@ -2,6 +2,14 @@
 
 **Held by:** Claude Interface lead (side session of the coordinator `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`), branch `claude/admiring-cannon-b15af6`, since 30 December 2026.
 
+## Summon screen (owner, 30 December 2026: "summon ui like this better"), sample `D:/AnimeArt/HeroGacha/work/ui/summon-owner-2026-12-30/banner.png`
+
+| Picture | Wanted | Built |
+|---|---|---|
+| `banner.png` | banners as tabs with art at the left, a large panel with tag, title, rules and guarantee count, full art at the right, currencies and home on top, shop lower left, details buttons, draw once and ten times lower right | written (`HudGoods.cs`, `RecruitPage`), compiles, **not seen in Unity** |
+
+Left out because the game has no such rule: time left, a rate that rises for a limited time, rarity stars of a hero, small cards of other featured heroes, several banners of different kinds, a menu button, a "hero info" button (needs a word). Unity turn: `ready`-like look at `recruit`, `recruit-chances`, `recruit-past`, and BookCheck's recruit part (`bash Tools/touch.sh`).
+
 ## Batch for the release after 1.30: the owner's UI samples, finished
 
 All four sample screens were already built by the last lead and are in the 1.30 join; the release lead's pictures (`D:/AnimeArt/HeroGacha/work/release-130/after-pages`, 30 December 00:19) show them for the first time. The table below is older than the code. What still falls short, one commit each:
