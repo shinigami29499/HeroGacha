@@ -4,7 +4,7 @@
 ## Open tasks, 30 December 2026
 
 - **Nashira's new body:** planned, not begun, no holder. Plan and measures: [work/nashira-model.md](work/nashira-model.md). A fresh Model lead builds it.
-- **Silver soldiers:** delivered to the Soldiers lead, branch `claude/silver-soldiers-model` (`efffbf6d`, `190af0f1` with the longer spear). Seen in Blender only. The new crest (a round moon above one wavy line, wording by the Story lead) is drawn; its build waits for Blender and becomes a commit of its own on that branch.
+- **Silver soldiers:** delivered to the Soldiers lead, branch `claude/silver-soldiers-model` (`efffbf6d`, `190af0f1` with the longer spear). Seen in Blender only. The new crest (a round moon above one wavy line, wording by the Story lead) is `76547a63` on that branch, reported to the Soldiers lead; not yet seen in Unity.
 - **Golden soldiers** (owner: "i need golden kingdom soldier"): `goldguard`, `goldspear`, `goldcaptain`. Sheet and parts: `Design/GOLDEN-SOLDIERS.md` (`b1c550f3` on `claude/bold-bhaskara-504148`). A worker drafts them without Blender on `claude/golden-soldiers-model`, in `Tools/golden_parts.py`. Then: check the drafts beside the sheet, build in Blender, hand over to the Soldiers lead.
 - **Mages and archers of both kingdoms** (owner: "add mage and range to silver and gold kingdom sol"): `goldmage`, `goldbow`, `alchemist`, `crossbow`. Not begun; after the golden three and the crest, because they reuse the parts of both. Sheet and parts: `Design/KINGDOM-MAGE-RANGED.md` (`d4be2d04`, same branch). All one body size, no chevrons, no ridge above the golden slit.
   - Hands are those of the finished file. The shapes in the script are mirrored on export (`Shape.turned`), so left in the file is right in the script.
@@ -15,10 +15,10 @@
   - Everything held hangs on its hand bone alone, in pieces apart from the glove. No kind uses palette field 6 or 10 to 15; field 9 only for the lamps. That leaves eight colours for each silver one, which is enough.
 - **Three new heroes: Vesna (R1, crossbow ranger), Aldith (T1, door-shield tank), Tova (M1, lightning mage).** Not begun, no holder. Order in `Design/ROSTER.md` (`d8bfbd37`): Vesna, Aldith, Tova. Cards, body sheets and build notes: `Design/ROSTER-ART.md` (`61d68370` on `claude/bold-bhaskara-504148`), full size in `D:/AnimeArt/HeroGacha/roster/`. The card wins over the sheet.
   - Each is a job for a session of its own, not for the present Model lead's long one.
-  - Start with the face: a target picture of the face from the Design lead (front and three-quarter, like `isveig-face-target.png`), the draft laid over it, then hair, body and weapon. Isveig came close only after the target was there. Asked of the Design lead.
-  - Pointed edges on the pictures become straight or rounded (no chevrons): the lower edge of Vesna's breastplate, Aldith's knee plates and the top of her shield.
-  - Open: Tova's left arm. The card shows the wire on the bare forearm under a rolled sleeve, the build note and the sheet show it over the sleeve.
-- **Severine's and Isveig's faces:** both drafts are cleared for the Blender build by the Design lead; the final grade comes on the real render, and only then the export. Severine: `make_severine.py`, build 9. Isveig: laid over `isveig-face-target.png`, `039f390a`, build 12. The tops of both stay closed.
+  - Start with the face: a target picture of the face from the Design lead (front and three-quarter, like `isveig-face-target.png`), the draft laid over it, then hair, body and weapon. Isveig came close only after the target was there. The Design lead is painting all three, Vesna's first, and sends the paths.
+  - Settled with the Design lead: the lower edge of Vesna's breastplate and Aldith's knee plates become straight or rounded (no chevrons). Aldith's shield keeps the arched top of her card, the arch of a temple door.
+  - Tova's left arm as on her card: bare forearm under a rolled sleeve, the copper wire on the skin.
+- **Severine's and Isveig's faces:** built in Blender (`356bfd27`; `work/katana-tank/build11`, `work/frost-warrior/build13`), real renders sent to the Design lead for the final grade. Export to `Assets/Severine` and `Assets/Isveig` only after a yes. The tops of both stay closed.
 
 ## 30 December 2026: Severine, the tank with the black katana. Newest work, read this first.
 
