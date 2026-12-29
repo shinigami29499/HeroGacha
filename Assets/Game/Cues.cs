@@ -44,7 +44,7 @@ public static class Cues
         new(Cue.EvaDoom, 1, -4, .5f, 3, 0, 1.3f), new(Cue.MorShot, 4, -15, .15f, 0, .04f, .35f), new(Cue.MorHit, 4, -12, .1f, 0, .05f, .3f), new(Cue.MorMark, 2, -8, .2f, 2, .02f, .8f),
         new(Cue.MorAway, 2, -13, .3f, 1, .04f, .45f), new(Cue.MorVolley, 3, -6, .2f, 2, .02f, .9f), new(Cue.MorVeil, 1, -8, .5f, 2, 0, 1.8f), new(Cue.MorDark, 1, -5, .5f, 3, 0, 1.4f),
         new(Cue.WolfForm, 1, -2, .5f, 3, 0, 2.8f), new(Cue.WolfBite, 5, -9, .08f, 0, .05f, .35f), new(Cue.WolfMaul, 2, -5, .2f, 2, .03f, .7f), new(Cue.WolfSmoke, 2, -10, .2f, 2, .04f, .6f),
-        new(Cue.WolfRend, 4, -7, .07f, 1, .06f, .4f), new(Cue.WolfHowl, 1, -3, .5f, 3, 0, 3), new(Cue.AngelLeap, 1, -5, .5f, 3, 0, 1.4f), new(Cue.AngelSlam, 2, -1, .3f, 3, 0, 1.8f),
+        new(Cue.WolfRend, 4, -7, .07f, 1, .06f, .3f), new(Cue.WolfHowl, 1, -3, .5f, 3, 0, 3), new(Cue.AngelLeap, 1, -5, .5f, 3, 0, 1.4f), new(Cue.AngelSlam, 2, -1, .3f, 3, 0, 1.8f),
         new(Cue.AngelSpear, 4, -10, .08f, 0, .05f, .35f), new(Cue.AngelBash, 2, -6, .2f, 2, .03f, .6f), new(Cue.AngelCone, 2, -8, .2f, 1, .04f, .6f), new(Cue.AngelSwap, 1, -10, .5f, 2, 0, 1),
         new(Cue.AngelShot, 4, -15, .15f, 0, .03f, .35f), new(Cue.AngelHit, 3, -12, .1f, 0, .04f, .4f), new(Cue.AngelBeam, 2, -7, .2f, 2, .02f, .9f), new(Cue.AngelRain, 2, -7, .3f, 2, .02f, 1.3f),
         new(Cue.AngelHeaven, 1, -3, .5f, 3, 0, 3), new(Cue.AngelFall, 2, -1, .3f, 3, 0, 2)
@@ -66,7 +66,7 @@ public static class Cues
         if (by == who || s.damage <= 0 || s.kind is Texts.Kind.Burn or Texts.Kind.Bleed) return null;
         if (by is Foe foe) return s.art == Fighter.Art.Crush ? null : s.shot ? Cue.FoeShotHit : foe.Giant ? Cue.GiantHit : Cue.FoeHit;
         if (by is not Hero hero || s.name is "dragon" or "dome blast" or "giant fist") return null; if (s.name == "star sent back") return Cue.FoeShotHit;
-        if (hero.half != Hero.Half.None) return Blow(s.pose) ?? (hero.half == Hero.Half.Eva ? Cue.EvaBlade : Cue.MorHit);
+        if (hero.half != Hero.Half.None) return Sister(hero, s);
         return hero.job switch
         {
             Job.Warrior => s.pose is "linkick" or "linlow" or "linside" or "linknee" ? Cue.LinKick : Cue.LinPunch,
@@ -75,18 +75,31 @@ public static class Cues
             _ => null          // the heroes who are not in the game yet have no sounds
         };
     }
-    /// <summary>What a landed blow of Evamor sounds like, by the name of its move (Design/EVAMOR.md, "Names of the moves"). None: an ordinary blow of the sister.</summary>
-    public static Cue? Blow(string move) => move switch
+    /// <summary>What a landed blow of Evamor sounds like. None: its move sounds by itself when it lands (Moves), also when it meets nobody.</summary>
+    static Cue? Sister(Hero hero, in Fighter.Strike s)
     {
-        "behind" => Cue.EvaWeak, "bite" or "claw" => Cue.WolfBite, "maul" => Cue.WolfMaul, "rend" => Cue.WolfRend,
-        "slam" => Cue.AngelSlam, "bash" => Cue.AngelBash, "cone" => Cue.AngelCone, "spear" => Cue.AngelFall, "beam" or "rain" => Cue.AngelHit, _ => null
-    };
-    /// <summary>What a move of Evamor sounds like when it begins. None: it is heard when it lands, or not at all.</summary>
-    public static Cue? Begins(string move) => move switch
+        if (s.name is "moonless night" or "descent" or "falling star" or "call her down" || s.pose == "cone") return null; if (s.name is "rain of light" or "arrow of light") return Cue.AngelHit; if (s.name == "black veil") return Cue.MorHit;
+        if (s.pose is "behind" or "maul") return s.pose == "maul" ? Cue.WolfMaul : Cue.EvaWeak;
+        return hero.Form switch { Form.Wolf => Cue.WolfBite, Form.Spear => Cue.AngelSpear, Form.Bow => Cue.AngelHit, _ => hero.half == Hero.Half.Eva ? Cue.EvaBlade : Cue.MorHit };
+    }
+    /// <summary>What a move of Evamor sounds like (Design/EVAMOR.md, "Names of the moves") and how many seconds after its beginning. lands: seconds until the blow falls or the dash arrives. False: it has no sound of its own, only its blow has one.</summary>
+    public static bool Moves(string move, float lands, Action<Cue, float> play)
     {
-        "dash" => Cue.EvaDash, "parry" => Cue.EvaParry, "doom" => Cue.EvaDoom, "marked" => Cue.MorMark, "away" => Cue.MorAway, "dark" => Cue.MorDark, "volley1" or "volley2" or "volley3" => Cue.MorVolley,
-        "leap" => Cue.AngelLeap, "swap" => Cue.AngelSwap, "beam" => Cue.AngelBeam, "rain" => Cue.AngelRain, "heaven" => Cue.AngelHeaven, "smoke" => Cue.WolfSmoke, "howl" => Cue.WolfHowl, _ => null
-    };
+        void At(Cue cue, float when = 0) => play(cue, Mathf.Max(0, when));
+        switch (move)
+        {
+            case "dash": At(Cue.EvaDash); break; case "parry": At(Cue.EvaParry); break; case "doom": At(Cue.EvaDoom, lands - .34f); break;          // its iron shuts .34 s after it begins
+            case "marked": At(Cue.MorMark); break; case "away": At(Cue.MorAway); break; case "dark": At(Cue.MorDark, lands - .75f); break;          // drawn for .35 s, then the arrow flies for .4 s
+            case "volley1": At(Cue.MorVolley, lands - .35f); At(Cue.MorVeil, lands); break; case "volley2" or "volley3": At(Cue.MorVolley, lands - .35f); break;          // the arrows fly for .35 s
+            case "leap": At(Cue.AngelLeap); break; case "slam": At(Cue.AngelSlam, lands); break; case "bash": At(Cue.AngelBash, lands); break; case "cone": At(Cue.AngelCone, lands - .12f); break;          // the swing comes before the cut
+            case "swap": At(Cue.AngelSwap); break; case "rain": At(Cue.AngelRain); break; case "beam": At(Cue.AngelBeam); break; case "heaven": At(Cue.AngelHeaven); break; case "spear": At(Cue.AngelFall, lands); break;
+            case "smoke": At(Cue.WolfSmoke); break; case "rend": At(Cue.WolfRend, lands); break; case "howl": At(Cue.WolfHowl); break;
+            default: return false;
+        }
+        return true;
+    }
+    /// <summary>What a change of form sounds like. The angel's own begins with a leap, which has its sound.</summary>
+    public static Cue? Forms(Form old, Form now) => now == Form.Wolf ? Cue.WolfForm : now == Form.Sister && old > Form.Sister ? old == Form.Wolf ? Cue.WolfSmoke : Cue.AngelSwap : null;
     /// <summary>What a hero's ultimate begins with. The heroes who are not in the game yet have none.</summary>
     public static Cue? Ultimate(Job job) => job switch { Job.Warrior => Cue.LinLeap, Job.Healer => Cue.CelestiaCall, Job.Assassin => Cue.LielleGone, _ => null };
 

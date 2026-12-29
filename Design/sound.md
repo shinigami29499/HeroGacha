@@ -83,7 +83,7 @@ The second design (`Design/EVAMOR.md`). Eva is steel and dark air, Mor is a gut 
 | `WolfBite` | `bite` or `claw` lands | teeth and a throat, blunt and wet, no steel | 0.35 | -9 | 5 |
 | `WolfMaul` | `maul` lands, the enemy goes down | a heavy body thrown on the ground, the growl on top | 0.7 | -5 | 2 |
 | `WolfSmoke` | the wolf falls apart into smoke (`smoke`) | a soft hiss that is sucked away | 0.6 | -10 | 2 |
-| `WolfRend` | one strike of Night Hunt (`rend`) | cloth and hide torn, very quick; each one different | 0.4 | -7 | 4 |
+| `WolfRend` | one strike of Night Hunt (`rend`) | cloth and hide torn, very quick; each one different | 0.3 | -7 | 4 |
 | `WolfHowl` | the howl (`howl`) | one clear, lonely howl; a second one answers from far away | 3 | -3 | 1 |
 
 ### Eva's true form: the angel

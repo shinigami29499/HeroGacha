@@ -253,7 +253,7 @@ public partial class Hero : Ranked
     {
         if (Lights) { Gleam(); return; } if (Close) return; var foe = target && target.Alive ? target : Pick(); if (!foe) return; shots++; if (Beaming_()) { StartCoroutine(Beam_(foe)); return; } bool marks = Marking_(); if (marks) Acts("marked", Mathf.Min(1.6f, Flat(foe.transform.position - transform.position).magnitude / 9.5f), foe.transform.position, foe);
         var from = half == Half.Mor && Armed ? Frame.Spirit.Bow - Shift : transform.position + Aim * .55f + Vector3.up * .85f;          // her arrow leaves the bow
-        if (half == Half.Mor) Sound.Play(Cue.MorShot);
+        if (half != Half.None && !marks) Sound.Play(Form == Form.Bow ? Cue.AngelShot : Cue.MorShot);
         switch (job)
         {
             case Job.Mage: StartCoroutine(Bolt(foe, from, 8.5f, .30f, 1, BallWide, BallStacks)); break;
@@ -402,7 +402,7 @@ public partial class Hero : Ranked
 
     void Cast(Fighter foe)
     {
-        Cancel(); Power = 0; warm = false; chain = Over; guard = evade = ward = -1; due = false; roll = 0; told = asked; sending = asked && sent; asked = sent = false; casting = Safe = true; Caller = this; CalledAt = Time.unscaledTime; called = Time.time; Calls++; Voice.Call(this, half == Half.None ? Voice.Kind.Ultimate : Says_(Called)); Sound.Ultimate(job);
+        Cancel(); Power = 0; warm = false; chain = Over; guard = evade = ward = -1; due = false; roll = 0; told = asked; sending = asked && sent; asked = sent = false; casting = Safe = true; Caller = this; CalledAt = Time.unscaledTime; called = Time.time; Calls++; Voice.Call(this, half == Half.None ? Voice.Kind.Ultimate : Says_(Called)); if (half == Half.None) Sound.Ultimate(job);
         float far = foe ? Flat(foe.transform.position - transform.position).magnitude : 0; if (half != Half.None) { StartCoroutine(Great_(Called)); return; }
         switch (job)
         {
