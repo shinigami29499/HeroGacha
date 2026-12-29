@@ -79,7 +79,7 @@ public partial class Foe
     /// <summary>Nobody has stopped it.</summary>
     void Crash()
     {
-        landed_ = true; Crushed++; var at = Flat(transform.position); Areas.Hit(ring_); Fx.Heavy(at, RingWide); Sound.Play(Cue.CrushLands); Sound.Shiver(80, 200); bool took = false; float share = Giant ? CrushGiant : CrushPart;
+        landed_ = true; Crushed++; var at = Flat(transform.position); Areas.Hit(ring_); Fx.Heavy(at, RingWide, Giant); Sound.Play(Cue.CrushLands); Sound.Shiver(80, 200); bool took = false; float share = Giant ? CrushGiant : CrushPart;
         foreach (var h in Hero.Team.ToArray()) if (h.Alive && Flat(h.transform.position - at).magnitude < RingWide && h.Crushed_(this, share)) { took = true; CrushedHeroes++; }
         if (Trial.Now.eater) { Trial.Swallowed++; if (Trial.Swallowed <= SwallowMost) FollowCam.Include(Trial.Light, 1.2f); if (Giant) { if (Trial.Swallowed <= SwallowMost) Lanterns.Swallow(Lanterns.Flame(SwallowMost - Trial.Swallowed), transform); Feed(1); } }
     }
