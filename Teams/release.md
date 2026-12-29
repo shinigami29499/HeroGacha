@@ -10,7 +10,7 @@ In it: Lielle's skirt (`claude/lielle-skirt` `f22616fb`), the ten sounds (`Cues.
 
 **Not tried:** a phone, the Windows version, and nobody has listened to the sounds in a running fight.
 
-**Queue after it:** 1. Interface (`claude/interface-lead-4` `daebb9f5`, Unity, about 20 minutes; `HudSize.cs` gets its `.meta` in that turn). 2. Design (heavy lock only, local Animagine pictures, no Unity and no Blender).
+**Queue after it:** 1. Interface (`claude/interface-lead-4` `daebb9f5`, Unity, about 20 minutes; `HudSize.cs` gets its `.meta` in that turn). 2. Design (heavy lock only, local Animagine pictures, no Unity and no Blender). 3. VFX (`claude/vfx-lead-4` `ecef0ed3`, Unity: evade trails; send a `handoff` when the window is free).
 
 **Memory:** the build was refused once at 5.8 GB. Stopping Unity's asset import worker and ending the process of one idle, saved lead was enough.
 
