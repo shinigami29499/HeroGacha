@@ -13,47 +13,65 @@ public partial class Hud
     /// <summary>The colour of a rank, 1 common, 2 rare, 3 great: the same as the light of the draw has.</summary>
     static Color RankTone(int rank) => RareTones[Mathf.Clamp(rank, 1, 3) - 1];
 
-    /// <summary>The hero one looks for stands large at the left on the ground of her own colour. At the right, without boxes: her name, the faces to choose another one, how far the guaranteed result is, three quiet ways on, and the two draws.</summary>
+    /// <summary>As the owner's sample of a summon screen (30 December 2026: "summon ui like this better"): the heroes one can look for as tabs in a rail at the left, a large panel with the chosen one and the rules of the draw, that hero's drawing over the right side, what is read now and then below the panel and the two draws at the lower right. Only what the rules have: no time limit, no rate that rises.</summary>
     void RecruitPage()
     {
-        if (screens.TryGetValue("recruit", out var old)) { screens.Remove("recruit"); Forget("recruit", ref old); } EndDraw();
+        if (screens.TryGetValue("recruit", out var old)) { screens.Remove("recruit"); Forget("recruit", ref old); larges.RemoveAll(x => x.page == "old" && !x.on); } EndDraw();
         var wish = Progress.Wish; var k = Kit.Of(wish); var root = Whole(pages, "Recruit"); screens["recruit"] = root; Dusk(root, k.hero);
-        float wide = ((RectTransform)pages).rect.width, left = EdgeL - 64, edge = EdgeR, SideW = Hud.SideW, right = wide - edge - SideW;
-        Staged(root, "recruit", k, left * Size + ArtW * Size / 2, ArtW);
+        float wide = ((RectTransform)pages).rect.width; const float Rail = 330, Gap = 36, Top = 200, Bottom = 1076, Low = 88;
+        float panelX = EdgeL + Rail + Gap, panelW = Mathf.Clamp(wide * .38f, 960, 1180), artW = Mathf.Clamp(wide - panelX - panelW + 240, 900, 1350), foot = PageH - EdgeB - MainH, right = wide - EdgeR;
+
+        // The drawing of the one who is looked for, over the right side, coming out of the dark.
+        if (k.art != null) { var art = At(root, wide - artW, 0, artW, PageH); var drawn = Draw(art, null, new Rect(0, 0, 1, 1), Color.white); Tint(drawn, Color.white, false); Late("recruit", drawn, k, "portrait", () => OldFace(0, artW / PageH)); Slide(art, 70); }          // and there it stands still (owner: "stop zoom in and out for this")
+
         Header(root, "recruitback", Said("recruit"), () => Open(Back_("recruit")), true);
-        var way = At(root, wide - edge - Finger + 30, 0, Finger, Finger); places["recruithome"] = way; MenuSign(At(way, (Finger - 52) / 2, 34, 52, 52), "home", White); OnTap(Flat(At(way, 0, 0, Finger, Finger), Clear), ToHome);
-        string has = Amount(Progress.Tickets); float room = Wide(has, 36); Worth(root, wide - edge - Finger - room - 50, 36, 46, Reward.Of.Tickets); Owning(Word(At(root, wide - edge - Finger - room + 6, 26, room + 10, 66), has, 36, White, TextAnchor.MiddleLeft, true), Reward.Of.Tickets);
-
-        var p = At(root, right, 176, SideW, 1130); Slide(p, 50); var e = Element(k);
-        Word(At(p, 0, 0, SideW, 40), Said("recruit.title"), 28, Pale, dark: false); Word(At(p, 0, 34, SideW, 96), k.hero, (int)Mathf.Min(88, 88 * SideW / Wide(k.hero, 68)), White, thick: true); TitleOf(p, k.hero, 2, 130, SideW, 31, TextAnchor.MiddleLeft);
-        Word(At(p, 0, 184, SideW, 80), Said("recruit.wish", k.hero, Amounts.WishPart), 30, Pale, TextAnchor.UpperLeft, dark: false, wrap: true);
-        float x = 0; foreach (var job in Amounts.Built)
+        var way = At(root, right - Finger + 30, 0, Finger, Finger); places["recruithome"] = way; MenuSign(At(way, (Finger - 52) / 2, 34, 52, 52), "home", White); OnTap(Flat(At(way, 0, 0, Finger, Finger), Clear), ToHome);
+        float money = right - Finger; foreach (var what in new[] { Reward.Of.Gems, Reward.Of.Tickets })
         {
-            var who = job; bool on = who == wish; var r = At(p, x, 270, Finger, Finger); places["wish" + who] = r; x += Mathf.Min(Finger + 6, (SideW - Finger) / Mathf.Max(1, Amounts.Built.Length - 1)); const float d = 130;
-            if (on) Flat(At(r, (Finger - d) / 2 - 6, (Finger - d) / 2 - 6, d + 12, d + 12), Fire).Capsule(d / 2 + 6); Draw(At(r, (Finger - d) / 2, (Finger - d) / 2, d, d), Head(Kit.Of(who)), on ? Color.white : new Color(.62f, .62f, .68f)).Capsule(d / 2); OnTap(Flat(At(r, 0, 0, Finger, Finger), Clear), () => { if (Progress.Wish == who) return; Progress.Wish = who; Open("recruit"); });
+            string has = Amount(Owned(what)); float w = Mathf.Max(200, Wide(has, 36) + 110); money -= w + 20; var r = At(root, money, EdgeT, w, 72); Flat(r, A(Night, .62f)).Capsule(36); Worth(r, 22, 16, 40, what); Owning(Word(At(r, 74, 0, w - 100, 72), has, 36, White, TextAnchor.MiddleRight, true), what);
         }
 
-        // How far it is to the guaranteed result: a thin line that fills.
-        int still = Progress.UntilSure; Word(At(p, 0, 476, SideW, 44), Said(still == 1 ? "recruit.sure.next" : "recruit.sure", still), 32, still <= 5 ? Gold : White, thick: true, dark: false);
-        Flat(At(p, 0, 532, SideW, 6), A(White, .18f)).Capsule(3); float gone = (Amounts.SureAfter - still) / (float)(Amounts.SureAfter - 1); if (gone > 0) Flat(At(p, 0, 532, Mathf.Max(6, SideW * gone), 6), Gold).Capsule(3); Flat(At(p, SideW - 22, 524, 22, 22), Gold).Cut(11);
-
-        // What is read now and then.
-        x = -20; foreach (var (key, sign, act) in new (string, string, Action)[] { ("chances", "star", () => NoteOver("chances")), ("past", "news", () => NoteOver("past")), ("shop", "shop", () => Go("shop")) })
+        // The rail: one tab for each hero, with face and name. A tap looks for that one.
+        var built = Amounts.Built; float high = Mathf.Min(200, (foot - 24 - Top) / built.Length - 18), y = Top;
+        foreach (var job in built)
         {
-            string word = Said("recruit." + key); float w = Wide(word, 30) + 104; var r = At(p, x, 566, w, Finger); places["recruit" + key] = r; x += w + 24; MenuSign(At(r, 20, (Finger - 42) / 2, 42, 42), sign, Pale); Word(At(r, 74, 0, w - 74, Finger), word, 30, White, thick: true, dark: false); OnTap(Flat(At(r, 0, 0, w, Finger), Clear), act);
+            var who = job; var h = Kit.Of(who); bool on = who == wish; float x = EdgeL + (on ? 14 : 0), w = Rail - 14; var r = At(root, x, y, w, high); y += high + 18; places["wish" + who] = r; Flat(r, new Color(.045f, .02f, .035f)).Cut(18);
+            var face = Draw(At(r, 0, 0, w, high), null, new Rect(0, 0, 1, 1), on ? Color.white : new Color(.6f, .6f, .66f)).Cut(18); float seen = 5f / 7 / (w / high); if (h.art != null) larges.Add(new Large { page = "recruit", on = face, file = File(h, "portrait"), part = new Rect(0, 1 - .08f - seen, 1, seen), old = () => OldFace(0, w / high) });
+            Flat(At(r, 0, high - 80, w, 80), A(Night, 0)).Foot(A(Night, .92f)).Ramp(0, .8f).Cut(18); Word(At(r, 18, high - 56, w - 24, 50), h.hero, (int)Mathf.Min(38, 38 * (w - 30) / Wide(h.hero, 38)), White, thick: true);
+            if (on) Flat(At(r, 0, 0, w, high), Fire).Cut(18).Line(5); OnTap(Flat(At(r, 0, 0, w, high), Clear), () => { if (Progress.Wish == who) return; Progress.Wish = who; Open("recruit"); });
         }
 
-        // One, or ten. What it costs stands over the button.
-        bool free = Progress.FreeDraw, one_ = free || Progress.Tickets >= Amounts.DrawCost(1), ten = Progress.Tickets >= Amounts.DrawCost(Amounts.DrawsMost); const float y = 850;
-        float second = Mathf.Min(SideW - MainW, MainW + 80); Cost(0, free ? 0 : Amounts.DrawCost(1), one_); Cost(second, Amounts.DrawCost(Amounts.DrawsMost), ten);
-        if (free || !ten) Orange(p, 0, y, true, "recruitdraw", Said(free ? "recruit.free" : "recruit.one"), () => Draw_(1), can: one_); else Press(p, 0, y, MainW, MainH, "recruitdraw", Said("recruit.one"), Kind_.White, () => Draw_(1), one_, 48);
-        Orange(p, second, y, true, "recruitten", Said("recruit.ten", Amounts.DrawsMost), () => Draw_(Amounts.DrawsMost), can: ten);
-        if (!one_) Press(p, 0, y + MainH + 24, 330, 80, "recruitget", Said("missions"), Kind_.White, () => Go("missions"), size: 31);
-        if (!one_) Word(At(p, 360, y + MainH + 24, SideW - 360, 80), Said("recruit.none"), 27, Pale, dark: false);
+        // The panel: whom one looks for, the two rules, and how far the guaranteed result is.
+        const float pad = 56, strip = 170; float tall = Bottom - Top, inner = panelW - 2 * pad; var p = At(root, panelX, Top, panelW, tall); Slide(p, 50); Flat(p, A(Color.white, .93f)).Round(26); Flat(At(p, 10, 10, panelW - 20, tall - 20), A(Hair, .7f)).Round(18).Line(1.5f);
+        string tag = Said("recruit.title"); float tagW = Mathf.Min(inner, Wide(tag, 30) + 56); Flat(At(p, pad, 46, tagW, 60), Fire).Cut(12); Word(At(p, pad, 46, tagW, 60), tag, (int)Mathf.Min(30, 30 * (tagW - 30) / Wide(tag, 30)), Color.white, TextAnchor.MiddleCenter, true, false);
+        Word(At(p, pad, 130, inner, 110), k.hero, (int)Mathf.Min(96, 96 * inner / Wide(k.hero, 96)), Ink, thick: true, dark: false); if (Has(TitleKey(k.hero))) Word(At(p, pad, 244, inner, 46), Said(TitleKey(k.hero)), 34, Lead, dark: false);
+        var e = Element(k); Sign(At(p, pad, 312, 46, 46), e.sign, e.strip); Word(At(p, pad + 60, 310, 200, 50), e.word, 32, Ink, thick: true, dark: false); float next = pad + 60 + Wide(e.word, 32) + 44; Sign(At(p, next, 312, 46, 46), Names[(int)wish], Ink); Word(At(p, next + 60, 310, 300, 50), k.Name, 32, Ink, thick: true, dark: false);
+        Flat(At(p, pad, 388, inner, 1.5f), A(Hair, .9f));
+        float line = 414; foreach (string rule in new[] { Said("recruit.wish", k.hero, Amounts.WishPart), Said("recruit.promise", Amounts.SureAfter) }) { var t = Word(At(p, pad, line, inner, 130), rule, 34, Ink, TextAnchor.UpperLeft, false, false, true); line += Mathf.Min(130, t.preferredHeight) + 22; }
+        int still = Progress.UntilSure; Flat(At(p, 0, tall - strip, panelW, strip), Ink).Round(26); Word(At(p, pad, tall - strip + 24, inner, 60), Said(still == 1 ? "recruit.sure.next" : "recruit.sure", still), 38, still <= 5 ? Gold : White, thick: true, dark: false);
+        float barY = tall - 52, gone = (Amounts.SureAfter - still) / (float)(Amounts.SureAfter - 1); Flat(At(p, pad, barY, inner, 8), A(White, .2f)).Capsule(4); if (gone > 0) Flat(At(p, pad, barY, Mathf.Max(8, inner * gone), 8), Gold).Capsule(4); Flat(At(p, pad + inner - 26, barY - 9, 26, 26), Gold).Cut(13);
+
+        // The name plate on the drawing: a tap shows the whole card.
+        if (k.art != null) { float nw = Mathf.Max(300, Wide(k.hero, 44) + 160); var plate = At(root, right - nw, foot - 210, nw, 100); places["recruitcard"] = plate; Flat(plate, A(Night, .8f)).Cut(16); Flat(At(plate, 0, 0, 8, 100), e.tone); Sign(At(plate, 30, 28, 44, 44), Names[(int)wish], White); Word(At(plate, 90, 0, nw - 100, 100), k.hero, 44, White, thick: true); MenuSign(At(plate, nw - 62, 30, 40, 40), "cards", Pale); OnTap(Flat(At(plate, 0, (100 - Finger) / 2, nw, Finger), Clear), () => ShowCard(k.hero, k.art)); }
+
+        // What is read now and then: the shop under the rail, the two others under the panel.
+        float low = foot + (MainH - Low) / 2;
+        Press(root, EdgeL, low, Rail, Low, "recruitshop", Said("recruit.shop"), Kind_.White, () => Go("shop"), size: 34);
+        Press(root, panelX, low, 300, Low, "recruitchances", Said("recruit.chances"), Kind_.White, () => NoteOver("chances"), size: 34);
+        Press(root, panelX + 324, low, 300, Low, "recruitpast", Said("recruit.past"), Kind_.White, () => NoteOver("past"), size: 34);
+        // The hero one looks for, with her skills, before a ticket is spent; the way back comes here again.
+        Press(root, panelX + 648, low, 300, Low, "recruithero", Said("recruit.hero"), Kind_.White, () => { came["hero"] = "recruit"; built = default; Turn(wish); }, size: 34);
+
+        // One, or ten, at the lower right. What it costs stands over the button.
+        bool free = Progress.FreeDraw, one_ = free || Progress.Tickets >= Amounts.DrawCost(1), ten = Progress.Tickets >= Amounts.DrawCost(Amounts.DrawsMost);
+        float second = right - MainW, first = second - MainW - 28; Cost(first, free ? 0 : Amounts.DrawCost(1), one_); Cost(second, Amounts.DrawCost(Amounts.DrawsMost), ten);
+        if (free || !ten) Orange(root, first, foot, true, "recruitdraw", Said(free ? "recruit.free" : "recruit.one"), () => Draw_(1), can: one_); else Press(root, first, foot, MainW, MainH, "recruitdraw", Said("recruit.one"), Kind_.White, () => Draw_(1), one_, 48);
+        Orange(root, second, foot, true, "recruitten", Said("recruit.ten", Amounts.DrawsMost), () => Draw_(Amounts.DrawsMost), can: ten);
+        if (!one_) { float nx = panelX + panelW + 30; Press(root, nx, foot - 176, 300, 80, "recruitget", Said("missions"), Kind_.White, () => Go("missions"), size: 31); Word(At(root, nx, foot - 270, 620, 80), Said("recruit.none"), 30, White, TextAnchor.MiddleLeft, true); }
 
         if (pulled != null) DrawScene(root); else if (recruitNote == "chances") ChancesNote(root); else if (recruitNote == "past") PastNote(root);
 
-        void Cost(float at, int tickets, bool can) { if (tickets == 0) return; string n = Amount(tickets); float w = 44 + 12 + Wide(n, 34); Worth(p, at + (MainW - w) / 2, y - 62, 44, Reward.Of.Tickets); Word(At(p, at + (MainW - w) / 2 + 56, y - 64, 120, 48), n, 34, can ? White : Dim, thick: true, dark: false); }
+        void Cost(float at, int tickets, bool can) { if (tickets == 0) return; string n = Amount(tickets); float w = 44 + 12 + Wide(n, 34); Flat(At(root, at + (MainW - w) / 2 - 20, foot - 66, w + 40, 56), A(Night, .7f)).Capsule(28); Worth(root, at + (MainW - w) / 2, foot - 60, 44, Reward.Of.Tickets); Word(At(root, at + (MainW - w) / 2 + 56, foot - 62, 120, 48), n, 34, can ? White : Dim, thick: true, dark: false); }
     }
     void NoteOver(string which) { recruitNote = which; Open("recruit"); }
     /// <summary>The back key: first the draw or the note over the page goes. False: there is none.</summary>
@@ -110,7 +128,7 @@ public partial class Hud
 
     void DrawScene(RectTransform root)
     {
-        var over = Whole(root, "Drawn"); Flat(over, new Color(.02f, .022f, .04f)).raycastTarget = true; var back = Behind_(over, "recruit", new Color(.20f, .22f, .30f), Resources.Load<Texture>("Places/draw") ? "Places/draw" : Court); Alive.Make(back, .015f, new Vector2(14, 0), 30, 1.02f); Air(over, new Color(.75f, .82f, 1, .4f), 22, true);
+        var over = Whole(root, "Drawn"); Flat(over, new Color(.02f, .022f, .04f)).raycastTarget = true; var back = Behind_(over, "recruit", new Color(.20f, .22f, .30f), Resources.Load<Texture>("Places/draw") ? "Places/draw" : Court); Alive.Make(back, 0, new Vector2(14, 0), 30, 1.02f); Air(over, new Color(.75f, .82f, 1, .4f), 22, true);
         var all = Box(over, Mid, 0, 0, PageW, PageH); all.localScale = Vector3.one * Fitting; bool single = pulled.Count == 1; best_ = 0; foreach (var d in pulled) best_ = Mathf.Max(best_, d.rank); wons.Clear(); turned_ = 0; breathed = false;
         const float W = 430, H = W * 7 / 5, SmallW_ = 236, SmallH_ = SmallW_ * 7 / 5, Gap = 26; const int Across = 5; int rows = (pulled.Count + Across - 1) / Across; var area = single ? new Vector2(W, H) : new Vector2(Across * SmallW_ + (Across - 1) * Gap, rows * SmallH_ + (rows - 1) * Gap); float mid = 540;
         float side = Mathf.Max(area.y * 1.7f, area.x * (single ? 1.7f : 1.35f)); var light = Box(all, Corner, PageW / 2, -mid, side, side); light.gameObject.AddComponent<CanvasRenderer>(); omen = light.gameObject.AddComponent<Omen>(); omen.card = area;

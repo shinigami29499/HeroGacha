@@ -1,8 +1,34 @@
 # Interface team
 
-**Taken over** on 29 December 2026, 21:40, by the Claude Interface lead `local_ecc06c64-5c32-4411-9e4d-a1becd06c37b`, branch `claude/interface-lead-5-dc7086`, from the Copilot lead (`hand4-fsocp-interface-unity-turn`, `e23b5b70`). First job: finish its Unity turn (the lock and the main folder are still in that turn), record the result, hand back.
+**Held by:** Claude Interface lead (side session of the coordinator `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`), branch `claude/admiring-cannon-b15af6`, since 30 December 2026.
 
-Before that, held by: `orca_session_id:dc9f139f-4592-4680-9b71-2e0c64b0ab3e` ("Hero Gacha · Interface lead · Orca"), since 29 December 2026, 08:45, from `local_e412d9c7-48c9-4f76-b998-13e12002f268` (Claude app), who had stopped after 1.26. Branch `claude/interface-lead-4`, folder `.claude/worktrees/interface-lead-4`, from `main` `c89938c1`.
+## Help book (owner, 30 December 2026, with a screenshot: "canbe better")
+
+Before: `D:/AnimeArt/HeroGacha/work/ui/help-owner-2026-12-30/help.webp`. Written in `55b2891b` (tabs on top, entries at the left, a filled card with two fields, smaller letters, no dashes on the page ground), compiles, **not seen in Unity, no after picture yet**: all three heavy slots were taken. In the Unity turn run `touch` for the help book (`BookCheck`, part "Manual": every entry, nothing cut, finger sizes) and take `help-*` pictures.
+
+## Summon screen (owner, 30 December 2026: "summon ui like this better"), sample `D:/AnimeArt/HeroGacha/work/ui/summon-owner-2026-12-30/banner.png`
+
+| Picture | Wanted | Built |
+|---|---|---|
+| `banner.png` | banners as tabs with art at the left, a large panel with tag, title, rules and guarantee count, full art at the right, currencies and home on top, shop lower left, details buttons, draw once and ten times lower right | written (`HudGoods.cs`, `RecruitPage`), compiles, **not seen in Unity** |
+
+Left out because the game has no such rule: time left, a rate that rises for a limited time, rarity stars of a hero, small cards of other featured heroes, several banners of different kinds, a menu button, a "hero info" button (needs a word). Unity turn: `ready`-like look at `recruit`, `recruit-chances`, `recruit-past`, and BookCheck's recruit part (`bash Tools/touch.sh`).
+
+## Batch for the release after 1.30: the owner's UI samples, finished
+
+All four sample screens were already built by the last lead and are in the 1.30 join; the release lead's pictures (`D:/AnimeArt/HeroGacha/work/release-130/after-pages`, 30 December 00:19) show them for the first time. The table below is older than the code. What still falls short, one commit each:
+
+All five are written, committed one by one and compile with `bash Tools/compile.sh`. **None has been seen in Unity** (3.7 GB of memory free on 30 December, the release lead at work).
+
+1. [x] Team screen before a fight: the cards take the whole drawing, not the face tile; the giant is named under the rounds.
+2. [x] Home: the Recruit banner shows face and shoulders.
+3. [x] Hero page: larger numbers and skills, "... PASSIVE" in two rows, the title plate inside the margin.
+4. [x] Heroes and team: the field is looked at 0.5 m lower, so the lanes end above the bonus boxes.
+5. [x] Shop, Items, Mail on framed panels; shop cards as high as the page.
+
+**Next step, one Unity turn** (free heavy slot, 6 GB free, not during a release build): `glass phone`, `touch pages`, look at home, ready, hero-Lin, hero-Lielle, hero-note, heroes (nobody's head cut at the top of the field), shop, items, mail; `bottom row` is not needed; end with `glass wide`.
+
+Enemy tiles are on the team screen too (Design's `4e3ab338`, cherry-picked; `Arena.Kinds`): look at `ready` in the same turn and commit the `.meta` files Unity makes for `Assets/UI/Resources/Foes/`. Not done: a heading over the tiles (UI writer); round icon buttons and row text were not measured one by one against the owner's least sizes.
 
 ## The owner's UI samples (29 December 2026): the look wanted. Do not ask for them again
 
@@ -462,3 +488,79 @@ Owner: "Basically any thing ing should have some what help defined only exceptio
 - Gap check: `^` lines and `Hud.HelpGaps`, run by BookCheck. Drawn: 13 chapters, 0 cuts.
 
 Typed into `help.txt` because the code has no named constant: enemies per round (6 in round 1, plus 2, up to 40), 8 at once, 12 % stronger, 25 % heal, lightning 28 %. Change the text when the rule changes.
+
+## Hero page panel and still drawings (30 December 2026)
+
+- Owner on the skills panel: "can be better". The seven numbers stand on the panel as equal rows in two columns, without the grey slab; all skills are rounded squares, the ultimate larger with gold edge and name; Evamor's five forms sit in one dark track.
+- The specks behind the hero pages (Dusk) are gone: they read as dirt.
+- Owner: "Stop it everywhere". No hero drawing breathes (Staged). The painted views of home and of the summon reveal still drift.
+- Compiles outside Unity; not yet seen in Unity.
+
+## The whole hero page (30 December 2026), before this the panel notes above
+
+- Owner: "missing 3 emotion card and very bad design"; pictures in `D:/AnimeArt/HeroGacha/work/ui/heropage-owner-2026-12-30/`.
+- Written: the three faces (`faces.png`) in a row at the foot of the drawing; Skills and Story as two tabs at the top of the panel; skills two beside each other with picture left, name and kind beside it; no empty gap under the description; the card button at the drawing's upper right.
+- Compiles outside Unity; not yet seen in Unity.
+
+## Heroes and team screen (30 December 2026)
+
+- Owner: "overlap ui. bad filter."; picture `D:/AnimeArt/HeroGacha/work/ui/team-owner-2026-12-30/team.webp`.
+- Written: the three column bonus cards under the field; more room between heroes (names no longer over the next one); elements and classes as two bars, the first part (heroes sign, no word) showing everybody and filled when nothing is chosen.
+- Home and summon reveal views drift sideways only, no zoom (owner: "Stop it everywhere").
+- Not seen in Unity. In the turn: `pages` at `glass wide` (owner's shape) and `glass phone`, mend every WRONG (release 1.30 shipped 9 of 68), then the drag checks of the team field.
+
+## Waiting: the second warrior on the screens (from the Fight lead, 30 December 2026)
+
+On `claude/lucid-chatelet-20cec9` (`ac3280b6` key apart from class, `3b755cad` kit; `Design/FROST.md` there), not on `main`. After the owner's screen jobs, once that is joined:
+- Class filter (`HudBook.Roster`): each class once, compare `Kit.Of(job).Class`.
+- Element frost (sign, word, ice blue): `HudBook.Element`, `HudHome.Theirs`, `HudParts.Own`, `HudScene.Cast`; by `Kit.hero` ("Frost warrior" until Story names her). The word is the UI writer's.
+- Severine (`Job.Knight`, `Design/SEVERINE.md`): two signs beside her, `Hero.Resolve` (0 to 3) and `Hero.StanceLeft` (seconds).
+- A chill sign over an enemy: `Fighter.ChillStacks` (0 to 5), `ChillTime` of `ChillLasts`.
+
+## Next after the screen mends: saved teams (30 December 2026)
+
+- Owner: "should add saved team selection"; picture `D:/AnimeArt/HeroGacha/work/ui/saved-teams-owner-2026-12-30/chapter.webp`.
+- Three saved teams, one tap on the Heroes screen and on the chapter page before a fight; a change writes the chosen one; the current team is the first; columns saved with each.
+- Save, proposed to the Fight lead: `team` unchanged; new `teams` (three of hero keys and column numbers) and `teamat`.
+- Chapter page: a fight Lin takes alone shows only Lin, not the whole team. New words only from the UI writer.
+
+## AUTO button in the fight (30 December 2026)
+
+- Owner: "fix miss place and not rotate". The arrow ring and the word stand on one line with "x1"; the ring turns while AUTO is on, the play mark stays.
+- In the Unity turn: two pictures a moment apart in a fight with AUTO on, and one with it off.
+
+## Saved teams: the save agreed with the Fight lead (30 December 2026)
+
+- `progress.json`: `team` unchanged (always the team that fights); `teams`: list of `{heroes: five hero keys or null, columns: six numbers (five places, then Mor; 0 = usual)}` or null; `teamat`: chosen slot. `Amounts.TeamsMost = 3`; no names. A hero unknown or not owned shows as an empty place, not deleted. Version stays 1.
+- Interface writes `Assets/Game/ProgressTeams.cs`; Fight adds the checks in `ProgressCheck`.
+
+## Pause menu (30 December 2026)
+
+- Owner: "bad pause menu"; picture `D:/AnimeArt/HeroGacha/work/ui/pause-owner-2026-12-30/pause.webp`.
+- Written: left the fight that waits (rounds of the chapter, the team with health, the enemies), right one column of dark tiles, two beside each other, Resume below, news and home above them.
+- Not seen in Unity. In the turn: `pause` in a story fight and in the endless fight, the weather tiles, and the notice at the lower left against the team.
+
+## 30 December 2026: the Unity turn for the screen mends
+
+Seen in Unity at both shapes: the page check finds no fault on 68 pages, on the phone shape and on the owner's window. Pictures: `D:\AnimeArt\HeroGacha\work\ui\screens-2026-12-30\` (`after-wide`, `after-phone`, `auto-turning.png`). Before pictures are the owner's own, in `work\ui\*-owner-2026-12-30\`.
+
+Not checked:
+- The last change to the AUTO button (a slightly smaller arrow, commit 1c7afb75) compiles but was not seen in Unity.
+- "buttons and menus" (`menus.txt`) ran before the last mends and was not run again. It reported: brightness steps on the way from pause to heroes, news and help; the playground tabs lying over each other; skill tiles too low (mended since).
+
+Saved teams are agreed with the Fight lead (above) and not started. The unknown `Assets/Game/WindowsUpdate.cs.meta` Unity made in the main folder is left there.
+
+Saved teams, the Fight lead's request (30 December 2026, also `Teams/fight.md` point 5 on their branch): when a change of the team is written back into a slot holding a hero this build does not know, keep that hero's key in every place the player did not touch, so that an older build does not erase her. The Fight lead adds the checks once `Assets/Game/ProgressTeams.cs` exists. Their branch `claude/lucid-chatelet-20cec9` now also holds the Motion branch (63fe7585) and the new Lin with Isveig's body (09bc7598): a join brings those too.
+
+## 30 December 2026: saved teams built
+
+- `Assets/Game/ProgressTeams.cs` (store) and `HudTeams.cs` (three boards in the head of the Heroes screen and of the pre-fight page; numbers and faces only, no new words). Hidden where Lin fights alone.
+- Seen in Unity: the page check finds no fault (68 pages, owner's shape; the phone shape was not run again), the "teams" touch check passes, pictures `work\ui\screens-2026-12-30\after-wide\page-1529x860-heroes.png` and `ready-with-teams.png`.
+- A review found ways an unknown hero's key could be lost; mended in 1b0a60ed. The Fight lead's `ProgressCheck` checks are still to come.
+- Unity deleted the `.meta` files of the two new scripts when the turn ended; the next Unity turn makes them, commit them then.
+
+## Handover (30 December 2026)
+
+1. Playground tabs: "buttons and menus" reported `playtab0 over playtab1` on the Common board, Movement tab only, though the picture shows them apart. The check now prints both places; run it once in a Unity turn and mend from the numbers. The run started for this was stopped to give memory to release 1.31.
+2. `Teams/confirmed/ui-czn.md`, A items in order: not started. Start them in a fresh session.
+3. No new Unity job until the coordinator says 1.31 is out.

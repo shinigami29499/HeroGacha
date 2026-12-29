@@ -30,17 +30,16 @@ public partial class Hud
     {
         for (int i = 0; i < 2; i++)
         {
-            bool story = i == 1, on = inStory == story; var r = At(all, x, y + i * (Finger + 10), w, Finger); places["herotab" + i] = r; places["herotabarea" + i] = r;
-            Flat(At(r, 0, 20, w, Finger - 40), A(Deep, on ? .88f : .45f)).Cut(14); if (on) Flat(At(r, 0, 20, 8, Finger - 40), Fire);
-            Word(At(r, 40, 0, w - 50, Finger), story ? "Story" : "Skills", 40, on ? White : Dim, TextAnchor.MiddleLeft, true);
+            bool story = i == 1, on = inStory == story; var r = At(all, x + i * (w + 10), y, w, Finger); places["herotab" + i] = r; places["herotabarea" + i] = r;
+            string word = story ? "Story" : "Skills"; Word(At(r, 0, 34, w, 70), word, 44, on ? White : Dim, TextAnchor.MiddleLeft, true); if (on) Flat(At(r, 0, 112, Wide(word, 44), 7), Fire).Capsule(3.5f);
             OnTap(Flat(At(r, 0, 0, w, Finger), Clear), () => { if (inStory == story) return; inStory = story; Open("hero"); });
         }
     }
 
     void StoryPanel(RectTransform all, Story s, float wide)
     {
-        const float high = SideH - 84, pad = 2; float inner = wide - 2 * pad;
-        var r = At(all, 0, 84, wide, high);
+        const float high = SideH, pad = 2; float inner = wide - 2 * pad;
+        var r = At(all, 0, 0, wide, high);
         // The largest letters with which all of it fits.
         var told = new List<(Text text, bool head)>(); foreach (var (head, text) in s.parts) { Line(head, Gold, true); Line(text, White, false); }
         for (int size = 34; ; size -= 2)
