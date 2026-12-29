@@ -1,5 +1,12 @@
 # VFX team
 
+## Taken over (29 December 2026, evening): start here
+
+- **Held by:** Claude VFX lead `local_a808d5d8-bea8-435d-ac8b-6f2602f7f62b`, since 29 December 2026, 21:36, from the Copilot VFX lead. Coordinator: `local_a4b52b19-3a37-4872-af5c-d1177acc397a`. Branch `claude/vfx-lead-5-c2d9de`, worktree `.claude/worktrees/vfx-lead-5-c2d9de`.
+- **Status:** waiting for the Unity window, which the Release lead hands out after the Interface lead's turn.
+- **Next step:** check and measure graphics levels `a037d152` alone, then film every move of Evamor on `24f20f5d` (details in the handover of 19:15 below).
+
+
 Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a10a73`, since 28 December 2026. Branch `claude/priceless-euclid-1872bc` (worktree `.claude/worktrees/priceless-euclid-1872bc`).
 
 - **Area:** how every effect looks and is built (fire, smoke, light, beam, crater, ground marks, hit marks), its code, shaders and checks. Not: rules and damage, bodies and motion (fight lead), screens (interface lead), cards and characters (design lead). Looks are agreed with the design lead.
