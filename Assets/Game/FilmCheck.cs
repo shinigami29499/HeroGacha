@@ -75,13 +75,13 @@ public static class FilmCheck
         for (int i = 0; i < 1200 && Arena.Round != round; i++) yield return null; var all = new System.Collections.Generic.List<Foe>(); var kinds = new System.Collections.Generic.Dictionary<string, int>(); Foe captain = null;
         for (int i = 0, after = 0; i < 1800 && after < 150; i++)
         {
-            step = i; foreach (var f in Fighter.All) if (f is Foe { Soldier: true } o && !all.Contains(o)) { all.Add(o); kinds[o.kind] = kinds.TryGetValue(o.kind, out int n) ? n + 1 : 1; if (o.kind == "captain") captain = o; }
+            step = i; foreach (var f in Fighter.All) if (f is Foe { Soldier: true } o && !all.Contains(o)) { all.Add(o); kinds[o.kind] = kinds.TryGetValue(o.kind, out int n) ? n + 1 : 1; if (Foe.RankOf(o.kind) == Foe.Watch.Captain) captain = o; }
             if (line < 0 && Foe.Marching) line = shot; if (fell < 0 && !ReferenceEquals(captain, null) && (!captain || !captain.Alive)) fell = shot; if (all.Count > 0 && (Arena.Round != round || Foe.Left == 0)) after++;
             yield return end; if (i % 2 == 0) { var shows = ScreenCapture.CaptureScreenshotAsTexture(2); File.WriteAllBytes($"{into}/{shot++:000}.jpg", shows.EncodeToJPG(92)); Object.Destroy(shows); }
             yield return null;
         }
         foreach (var o in all) if (!o) ran++; Sound.Played -= Hear; File.WriteAllText(into + "/sounds.txt", heard.ToString()); string who = ""; foreach (var k in kinds) who += $"{k.Value} {k.Key}, ";
-        log.WriteLine($"{name}: {who}{shot} pictures; the line stands in picture {line}, the captain falls in {fell}, {ran} are gone from the court {(all.Count >= Foe.WatchFew && line >= 0 && kinds.Count == 3 ? "ok" : "WRONG")}");
+        log.WriteLine($"{name}: {who}{shot} pictures; the line stands in picture {line}, the captain falls in {fell}, {ran} are gone from the court {(all.Count >= Foe.WatchFew && line >= 0 && kinds.Count == (Foe.Fars && all.Count > Foe.WatchFew ? 5 : 3) ? "ok" : "WRONG")}");
         Five(false); Weather.Free(); Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = 0; Arena.Restart(); yield return null; yield return null;
     }
 
@@ -144,7 +144,7 @@ public static class FilmCheck
     {
         var end = new WaitForEndOfFrame(); Texture2D cut = null; Fighter aim = null; string scene = ""; int shot = 0, tick = 0;
         bool Word(string word) => TakeWord(ref only, word);
-        bool sided = Word("side"), healer = Word("healer"), ally = Word("ally") && healer, wide = Word("wide"), lielle = Word("lielle") && !healer, frost = Word("isveig"), night = Word("nashira"), knight = Word("severine"), pair = Word("evamor") && !healer && !lielle, mor = Word("mor") && pair, eva = Word("eva") && pair; Vector3? look = null; Fighter.Fateful = Word("hard"); foreach (var kind in new[] { "fighter", "shield", "caster", "giant", "eldest", "eater", "soldier", "spearman", "captain" }) if (Word(kind)) Arena.Worn = kind; var who = healer ? Job.Healer : lielle ? Job.Assassin : pair ? Job.Supporter : frost ? Job.Frost : night ? Job.Mage : knight ? Job.Knight : Job.Warrior; if (healer && only.Length == 0) only = Hers; if ((lielle || frost || night || knight) && only.Length == 0) only = new[] { "Attack 1", "Attack 2" }; if (pair && only.Length == 0) only = new[] { "Stand", "Attack 1", "Arrows" };
+        bool sided = Word("side"), healer = Word("healer"), ally = Word("ally") && healer, wide = Word("wide"), lielle = Word("lielle") && !healer, frost = Word("isveig"), night = Word("nashira"), knight = Word("severine"), pair = Word("evamor") && !healer && !lielle, mor = Word("mor") && pair, eva = Word("eva") && pair; Vector3? look = null; Fighter.Fateful = Word("hard"); foreach (var kind in new[] { "fighter", "shield", "caster", "giant", "eldest", "eater", "soldier", "spearman", "captain", "goldguard", "goldspear", "goldcaptain" }) if (Word(kind)) Arena.Worn = kind; var who = healer ? Job.Healer : lielle ? Job.Assassin : pair ? Job.Supporter : frost ? Job.Frost : night ? Job.Mage : knight ? Job.Knight : Job.Warrior; if (healer && only.Length == 0) only = Hers; if ((lielle || frost || night || knight) && only.Length == 0) only = new[] { "Attack 1", "Attack 2" }; if (pair && only.Length == 0) only = new[] { "Stand", "Attack 1", "Arrows" };
         Time.captureFramerate = 60; Fx.Speed = 1; Weather.Set(0); Playground.Enter(who); for (int i = 0; i < 30; i++) yield return null;
         for (int view = 0; view < (sided ? 2 : 1); view++)
         for (int side = 0; side < 2; side++)

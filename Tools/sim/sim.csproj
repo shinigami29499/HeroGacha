@@ -13,6 +13,7 @@
 <Compile Include="$(Src)/BlockCheck.cs"/>
 <Compile Include="$(Src)/BodyCheck.cs"/>
 <Compile Include="$(Src)/Boons.cs"/>
+<Compile Include="$(Src)/BowString.cs"/>
 <Compile Include="$(Src)/Builds.cs"/>
 <Compile Include="$(Src)/Burn.cs"/>
 <Compile Include="$(Src)/Celeste.cs"/>
@@ -36,6 +37,7 @@
 <Compile Include="$(Src)/Fighter.cs"/>
 <Compile Include="$(Src)/Fist.cs"/>
 <Compile Include="$(Src)/Foe.cs"/>
+<Compile Include="$(Src)/FoeAfar.cs"/>
 <Compile Include="$(Src)/FoeWatch.cs"/>
 <Compile Include="$(Src)/Footwork.cs"/>
 <Compile Include="$(Src)/Formation.cs"/>
@@ -92,6 +94,7 @@
 <Compile Include="$(Src)/SeverineMoves.cs"/>
 <Compile Include="$(Src)/Sizes.cs"/>
 <Compile Include="$(Src)/Soldiers.cs"/>
+<Compile Include="$(Src)/SoldiersAfar.cs"/>
 <Compile Include="$(Src)/SpiritArms.cs"/>
 <Compile Include="$(Src)/SpiritArt.cs"/>
 <Compile Include="$(Src)/SpiritForms.cs"/>

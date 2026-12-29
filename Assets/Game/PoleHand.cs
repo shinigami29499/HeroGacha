@@ -15,7 +15,11 @@ public class PoleHand
     public PoleHand(Transform root, Transform hand, Quaternion rest, Vector3 axis, float ahead, float behind, Vector3? carried) { this.root = root; this.hand = hand; this.rest = rest; this.axis = axis.normalized; this.ahead = ahead; this.behind = behind; this.carried = carried; }
 
     /// <summary>For effects and checks: the fist, where the weapon points, its point.</summary>
-    public Vector3 Grip => hand.position; public Vector3 Way => hand.rotation * Quaternion.Inverse(rest) * axis; public Vector3 Point => Grip + Way * (ahead * Size); float Size => root.lossyScale.y;
+    public Vector3 Grip => hand.position; public Vector3 Way => hand.rotation * Quaternion.Inverse(rest) * axis; public Vector3 Point => Grip + Way * (ahead * Size);
+    /// <summary>A place of the weapon, given from the bone of the hand in the rest pose and the axes of the body, where it is now; on: the hand, or the bone of a weapon that was dropped.</summary>
+    public Vector3 From(Transform on, Vector3 v) => on.position + on.rotation * Quaternion.Inverse(rest) * v * Size;
+    const float Made = .86f;          // the model is made this much smaller for the game (Chibi.SizesForBorrowed), its measures are given as modelled
+    float Size => root.lossyScale.y * Made;
 
     /// <summary>The hand after the arm has been posed. front, near: how the pose counts (x, z).</summary>
     public void Lay(Pose p, Vector3 front, Vector3 near, float share)
@@ -30,7 +34,7 @@ public class PoleHand
     }
 
     /// <summary>At the end of the picture: neither end goes through the floor, also while a recording moves the body.</summary>
-    public void Keep() { if (Gone) return; var way = Way; var to = Above(way); if (to != way) Turn(to); if (Struck >= Time.frameCount - 1) Steel.Cut(this, Point, Way, ahead * Size); }
+    public void Keep() { if (Gone) return; var way = Way; var to = Above(way); if (to != way) Turn(to); if (Struck >= Time.frameCount - 1) Steel.Cut(this, Point, Way, (ahead > .9f ? .34f : ahead) * Size); }          // of a spear only the blade cuts, not the pole
 
     Vector3 Above(Vector3 to)
     {

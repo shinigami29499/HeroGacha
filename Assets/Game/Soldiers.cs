@@ -5,13 +5,13 @@ using UnityEngine;
 /// The weapon is in the left hand of the body and the shield on the right arm, so facing left, as enemies nearly always do, the shield is in front. Every pose is drawn for that side and turned over for the other one (Over_, Unquiet.Crossed).</summary>
 public partial class Foe
 {
-    /// <summary>One of the squad by its body: soldier, spearman or captain.</summary>
-    public bool Soldier => kind is "soldier" or "spearman" or "captain";
-    bool Long_ => kind == "spearman";
+    /// <summary>One of a squad by its body, silver or golden.</summary>
+    public bool Soldier => Rank != Watch.None;
+    Watch Rank => RankOf(kind); bool Long_ => Rank == Watch.Spear;
     string armed; void Arm_()
     {
-        Sign_(); if (armed == kind) return; armed = kind; if (!Soldier) return; float lean = Long_ ? .30f : 1; var axis = new Vector3(-Mathf.Sin(lean), 0, Mathf.Cos(lean));
-        poser.Hold(HumanBodyBones.LeftHand, axis, Long_ ? 1.32f : kind == "captain" ? .80f : .50f, Long_ ? .52f : .1f, Long_ ? new Vector3(.30f, .95f, .05f) : null);          // a spear is carried upright, a sword follows the hand
+        Sign_(); if (armed == kind) return; armed = kind; if (!Soldier || ArmAfar_()) return; float lean = Long_ ? .30f : 1; var axis = new Vector3(-Mathf.Sin(lean), 0, Mathf.Cos(lean));
+        poser.Hold(HumanBodyBones.LeftHand, axis, Long_ ? 1.32f : Rank == Watch.Captain ? Golden ? .62f : .80f : .50f, Long_ ? .52f : .1f, Long_ ? new Vector3(.30f, .95f, .05f) : null);          // a spear is carried upright, a sword follows the hand
     }
 
     static Vector3 V(float x, float y, float z) => new(x, y, z);
@@ -36,13 +36,13 @@ public partial class Foe
     static readonly Pose Onward = Wield(new() { hip = new(.04f, .93f), pelvis = 2, turn = 34, chest = -4, twist = 10, lead = V(-.10f, -.70f, -.35f), leadElbow = V(-1, -.2f, -.6f), leadFoot = V(.36f, 0, -.05f), rearFoot = V(-.30f, 0, .08f), rearHeel = 10 }, V(.95f, .30f, 0), V(.90f, .36f, .10f), V(0, -.6f, .8f));
 
     bool Sentinel => post == Watch.Guard && InLine;
-    /// <summary>He gives the sign when the line begins to march, and every few seconds after it.</summary>
-    bool Signals => kind == "captain" && InLine && (Time.time - marchedAt) % 5.5f < 1.1f;
+    /// <summary>He gives the sign when the line begins to march, and every few seconds after it; on a golden captain's sign the spears strike.</summary>
+    bool Signals => Rank == Watch.Captain && InLine && Since % (Golden ? VolleyEvery : 5.5f) < (Golden ? .9f : 1.1f);
     static float marchedAt; bool signed; void Sign_() { bool now = Alive && Signals; if (now && !signed) Sound.Play(Cue.SteelSign); signed = now; }
     Pose Drawn_(bool low)
     {
-        if (Sentinel) return Armed(low ? Wall.low : Wall.up); if (Signals) return Armed(Onward);
-        var p = kind switch { "soldier" => Sentry, "spearman" => Pikeman, _ => Officer }; return Armed(low ? p.low : p.up);
+        if (Afar_) return Stands_(low); if (Sentinel) return Armed(low ? Wall.low : Wall.up); if (Signals) return Armed(Onward);
+        var p = Rank switch { Watch.Guard => Sentry, Watch.Spear => Pikeman, _ => Officer }; return Armed(low ? p.low : p.up);
     }
 
     // ---- blows: by the names of the common ones, whose moments they keep
@@ -66,13 +66,13 @@ public partial class Foe
     {
         if (over.TryGetValue(b, out var o)) return o; static Vector3 N(Vector3 v) => new(v.x, v.y, -v.z);
         static Pose P(Pose p) { if (p == null) return null; var q = Pose.Mix(p, p, 0); q.lead = N(p.rear); q.rear = N(p.lead); q.leadElbow = N(p.rearElbow); q.rearElbow = N(p.leadElbow); q.staff = N(p.staff); q.turn = Mathf.Clamp(100 - p.turn, 14, 90); q.twist = Mathf.Clamp(90 - p.twist, -18, 116); return q; }
-        return over[b] = new global::Blow { part = b.part == global::Blow.Part.RearHand ? global::Blow.Part.LeadHand : global::Blow.Part.RearHand, swing = b.swing, coil = P(b.coil), way = P(b.way), hit = P(b.hit) };
+        return over[b] = new global::Blow { part = b.part == global::Blow.Part.RearHand ? global::Blow.Part.LeadHand : global::Blow.Part.RearHand, swing = b.swing, coil = P(b.coil), way = P(b.way), hit = P(b.hit), back = P(b.back), wide = P(b.wide) };
     }
     static readonly Dictionary<global::Blow, global::Blow> over = new();
     protected override global::Blow Own(in Strike s)
     {
-        if (!Soldier || s.art != Art.None) return null; if (poser.Pole != null) poser.Pole.Struck = Time.frameCount;
-        var b = Long_ ? s.name is "hit3" or "hit9" ? High : Low : s.name switch { "hit3" => Down, "hit9" => Across, "hit8" => kind == "soldier" ? Bash : Up_, _ => Low }; return Right ? Over_(b) : b;
+        if (!Soldier) return null; if (Afar_ && Shot_(s) is { } shot) return Right ? Over_(shot) : shot; if (s.art != Art.None) return null; if (poser.Pole != null) poser.Pole.Struck = Time.frameCount;
+        var b = Pole_ ? s.name is "hit3" or "hit9" ? High : Low : s.name switch { "hit3" => Down, "hit9" => Across, "hit8" => Rank == Watch.Guard ? Bash : Up_, _ => Low }; return Right ? Over_(b) : b;
     }
 
     // ---- beaten, not killed

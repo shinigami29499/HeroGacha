@@ -158,27 +158,28 @@ public static class Setup
             try
             {
                 Vrm.Of = home; var body = Vrm.Load(folder); Chibi.SizesForBorrowed(); body = Chibi.Make(body, folder);
-                go = Body(body, "Unquiet " + kind, true, AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(Out + "/Fight.controller")); if (kind is "soldier" or "spearman" or "captain") Held_(go); var foe = go.AddComponent<Foe>(); foe.set = AssetDatabase.LoadAssetAtPath<MoveSet>(Out + "/Moves.asset"); foe.maxHealth = 110; foe.kind = kind; go.SetActive(false);
+                go = Body(body, "Unquiet " + kind, true, AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(Out + "/Fight.controller")); if (Foe.RankOf(kind) != Foe.Watch.None) Held_(go, kind); var foe = go.AddComponent<Foe>(); foe.set = AssetDatabase.LoadAssetAtPath<MoveSet>(Out + "/Moves.asset"); foe.maxHealth = 110; foe.kind = kind; go.SetActive(false);
                 PrefabUtility.SaveAsPrefabAsset(go, Out + "/Resources/Unquiet " + kind + ".prefab"); AssetDatabase.SaveAssets(); Debug.Log("Unquiet " + kind + " is ready");
             }
             finally { Vrm.Of = null; if (go) UnityEngine.Object.DestroyImmediate(go); }
         }
     }
 
-    /// <summary>Gives the weapon in the left hand of a soldier a bone of its own below the hand, so that he can drop it (Dropped.cs). A weapon is all pieces that hang on the hand alone, except the glove; the body stands with its arms spread, where every part of a weapon is flat and the glove is not.</summary>
-    static void Held_(GameObject body)
+    /// <summary>Gives the weapon in the left hand of a soldier a bone of its own below the hand, so that he can drop it (Dropped.cs). A weapon is all pieces that hang on the hand alone, except the glove: of the pieces round the fist the thickest. The gloves of those who fight from afar hang on the arm as well, so there every such piece is the weapon; the archer has his bow in the right hand. The body stands with its arms spread.</summary>
+    static void Held_(GameObject body, string kind)
     {
-        var hand = body.GetComponentInChildren<Animator>().GetBoneTransform(HumanBodyBones.LeftHand); var held = new GameObject(Dropped.Bone).transform; held.SetParent(hand, false); int moved = 0, pieces = 0, stay = 0;
+        var man = body.GetComponentInChildren<Animator>(); bool far = Foe.RankOf(kind) is Foe.Watch.Bow or Foe.Watch.Mage, right = kind == "goldbow"; var hand = man.GetBoneTransform(right ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand); var fist = hand.position + (hand.position - man.GetBoneTransform(right ? HumanBodyBones.RightLowerArm : HumanBodyBones.LeftLowerArm).position).normalized * .045f; var held = new GameObject(Dropped.Bone).transform; held.SetParent(hand, false); int moved = 0, pieces = 0, stay = 0;
         foreach (var skin in body.GetComponentsInChildren<SkinnedMeshRenderer>(true))
         {
             var mesh = skin.sharedMesh; int h = Array.IndexOf(skin.bones, hand); if (h < 0) continue; var w = mesh.boneWeights; var world = mesh.vertices.Select(skin.transform.TransformPoint).ToArray(); var root = Enumerable.Range(0, w.Length).ToArray(); int Top(int i) { while (root[i] != i) i = root[i] = root[root[i]]; return i; }
             var same = new System.Collections.Generic.Dictionary<Vector3Int, int>(); for (int i = 0; i < w.Length; i++) { var key = Vector3Int.RoundToInt(world[i] * 20000); if (same.TryGetValue(key, out int k)) root[Top(i)] = Top(k); else same[key] = i; }
             var t = mesh.triangles; for (int i = 0; i < t.Length; i += 3) { root[Top(t[i])] = Top(t[i + 1]); root[Top(t[i + 1])] = Top(t[i + 2]); }
-            var own = Enumerable.Range(0, w.Length).GroupBy(Top).Where(g => g.All(i => w[i].boneIndex0 == h && w[i].weight0 > .99f)).Select(g => (all: g.ToArray(), high: g.Max(i => world[i].y) - g.Min(i => world[i].y))).ToArray(); if (own.Length == 0) continue; float glove = own.Max(g => g.high);
-            foreach (var (all, high) in own) { if (high > glove * .6f) { stay++; continue; } pieces++; moved += all.Length; foreach (int i in all) w[i].boneIndex0 = skin.bones.Length; }
+            var own = Enumerable.Range(0, w.Length).GroupBy(Top).Where(g => g.All(i => w[i].boneIndex0 == h && w[i].weight0 > .99f)).Select(g => (all: g.ToArray(), high: Round(g.Select(i => world[i])))).ToArray(); if (own.Length == 0) continue; float glove = own.Max(g => g.high); float Round(System.Collections.Generic.IEnumerable<Vector3> v) { var b = new Bounds(v.First(), Vector3.zero); foreach (var p in v) b.Encapsulate(p); return b.Contains(fist) ? b.size.y : 0; }
+            foreach (var (all, high) in own) { if (!far && high > glove * .6f) { stay++; continue; }          // the grip goes through the fist as well, and is thin
+                pieces++; moved += all.Length; foreach (int i in all) w[i].boneIndex0 = skin.bones.Length; }
             mesh.bindposes = mesh.bindposes.Append(mesh.bindposes[h]).ToArray(); mesh.boneWeights = w; skin.bones = skin.bones.Append(held).ToArray(); EditorUtility.SetDirty(mesh);
         }
-        Debug.Log($"Held: {moved} corners in {pieces} pieces can be dropped, {stay} stay on the hand {(pieces is >= 3 and <= 6 && stay == 1 ? "ok" : "WRONG")}");
+        Debug.Log($"Held: {moved} corners in {pieces} pieces can be dropped, {stay} stay on the hand {((far ? pieces > 0 && stay == 0 : pieces is >= 3 and <= 24 && stay == 1) ? "ok" : "WRONG")} {kind}");
     }
 
     /// <summary>For the command line: builds the fight and a Windows program to try it.</summary>

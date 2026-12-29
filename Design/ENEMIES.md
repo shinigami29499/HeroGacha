@@ -20,6 +20,37 @@ The silver soldiers (owner, 29 December 2026: "The silver soldiers: put in game 
 
 **In numbers** (simulator, 30 December 2026). Round 4 of the endless fight, 54 fights each way, all won: the squad takes about as long as the usual round and costs a little less health, and much less when the captain is tapped. A whole endless fight on AUTO ends after 9.1 rounds with squads and 9.6 without (32 fights each). With 4 attack stacks for the captain it was 8.7.
 
+## The golden soldiers: the Vigil of Orisande
+
+Owner, 30 December 2026: "i need golden kingdom soldier", "gold -> more discliper -> ready to die for faith". Sheet and parts: `Design/GOLDEN-SOLDIERS.md`. Names from the Story lead, final (`Design/story/ENEMIES.md`): the **Vigil**; **Oath Shield**, **Lamp Spear**, **Golden Captain**. They are Celestia's own people and fight the player only where their oath asks it, in none of the first twelve chapters. The spearman carries a small lamp with a warm light below the blade. Living people, beaten and never killed, like the Bright Guard.
+
+They are the same squad of three ranks with the same line, wall and numbers (`FoeWatch.cs`), and three things are different, because they are more disciplined:
+
+- **The volley.** The captain gives a sign every 2.7 seconds, and half a second later all spears strike together. A captain who is stunned or down gives no sign, and then no spear strikes.
+- **The order.** Their wall gives 4 stacks of defense (silver 3) and their captain 3 (silver 2), and a torn wall closes after 1 second (silver 2).
+- **The faith.** When their captain falls nobody is stunned and nobody loses heart: for the rest of the fight each has 4 stacks more attack and 3 less defense. So the silver captain is beaten first, the golden one last.
+
+In the simulator (20 fights, round 4, eight soldiers): 20.3 s and 208 damage taken on AUTO, 18.1 s and 251 with the captain tapped first; the silver ones 18.5 s and about 215, and 18.2 s and about 175.
+
+In the endless fight they take turns with the silver ones: every second squad is golden. In a story fight `Trial.Rule.watchGold` picks them. `Foe.Golds` is on since 30 December 2026, their bodies are built (`GOLD=0` before a simulator check brings only silver ones); the code already knows the kinds `goldguard`, `goldspear` and `goldcaptain`.
+
+## The two who fight from afar
+
+Owner, 30 December 2026: "add mage and range to silver and gold kingdom sol". Sheet and parts: `Design/KINGDOM-MAGE-RANGED.md`. The silver kingdom does not believe in magic, so its mage works by craft. Names from the Story lead, final (`Design/story/ENEMIES.md`, `be9afc14`). Rules: `FoeAfar.cs`.
+
+| Who | Body in the code | What he does | What it asks of the player |
+| --- | --- | --- | --- |
+| **Moon Crossbow**, silver crossbowman | `crossbow` | Aims for 1.1 s along a line on the floor, then a bolt hits the first hero in it for 15 damage. Then he turns his back and reloads for 2.6 s behind his shield: 4 stacks of defense | Strike or stun him while he aims |
+| **Proof Flask**, silver alchemist | `alchemist` | Every 5.5 s a flask to where most heroes stand: a circle of 1.25 m, 7 damage and one level of burn (1.6 damage/sec for 8 s) | Stun him before he throws |
+| **Bell Bow**, golden archer | `goldbow` | On the captain's sign, with the spears, an arrow on the hero furthest back: a circle of 0.8 m, 7 damage. Without a captain every 3.4 s | Stun the captain |
+| **Prayer Lantern**, golden mage | `goldmage` | Every 7 s, if somebody needs it, the lamp rises for 1.5 s, then all golden soldiers within 4.5 m get back 10 % of their health. In between a small bolt of light | Tap the mage first, stun when the lamp rises |
+
+All damage is that of round 1 and grows like every other. They stand at the captain's sides, in squads of ten only: four shields, three spears, the two, the captain. Without a line they keep away like any thrower. A shot can be evaded, blocked or stopped by the dome like the thrown star; whoever blocks the flask does not burn. If he is stunned before it leaves his hand, the shot and its marker are gone.
+
+In the simulator (round 9, 12 fights a row, squad on AUTO): silver 41 to 48 s and 766 to 943 damage taken, without the two 42 to 46 s and 803 to 875; golden 47 s and 891, without 48 s and 859 to 881. With the captain tapped 590 to 750. The usual round 9 takes 50 to 55 s and about 1040.
+
+`Foe.Fars` is true: every squad of ten has the pair. False: only the simulator brings them (`FAR=1`).
+
 ## The beasts
 
 | Who | Health, damage | What is special | What it asks of the player |

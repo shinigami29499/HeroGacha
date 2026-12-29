@@ -2,15 +2,16 @@
 
 ## Now
 
-- **Task:** the silver soldiers go into the game (owner, 30 December 2026: "The silver soldiers: put in game plz"). Brief: `Teams/confirmed/enemies.md`.
-- **Held by:** Claude Soldiers lead, `local_f514b5ab-0744-42a6-b42c-d8c5ff2f59a8`, branch `claude/bright-guard`, since 30 December 2026
-- **Status:** READY since 30 December 2026, 04:55; release 1.31 and the new rules are in it
-- **Seen in Unity:** round 4 with eight and round 9 with ten, from the battle camera: the line, the spear over the shield, the captain's sign, the silver trail, the dropped weapon, lying, getting up, running off the court, the crest, the playground button. Films without sound: `D:/AnimeArt/HeroGacha/work/soldiers/silver-round4.mp4`, `silver-round9.mp4`.
-- **Repaired on the way:** the weapon's own bone was refused by Unity (`Setup.Held_` now works on the finished fighter); "Bright Guard" was wider than its button (the button grows, the word stays); the film of a squad began with fallen heroes.
-- **Not done:** nobody has listened to the steel sounds in the game (they are played: hits, blocks, falling weapons, sign). The cost is not settled: in the round of eight the main thread takes 16.4 ms with and without them, draw calls 450 and 437; the graphics card 8.1 and 6.4 ms, but other editors ran beside it and in the run without soldiers most enemies had fallen. Ten were not measured (memory ran out).
-- **Next step:** in the next Unity turn with memory to spare `perf crowd squad8` and `squad10`, each also with `nosquad` (`Logs/turn/perf.sh`; no enemy falls in it any more). More than 1 ms for ten on the PC: four shields, three spears and the captain (`WatchAll` in `FoeWatch.cs`).
+- **Task:** silver and golden soldiers go into the game (owner, 30 December 2026: "The silver soldiers: put in game plz", "i need golden kingdom soldier. design it."). Briefs: `Teams/confirmed/enemies.md` and below.
+- **Held by:** Claude Soldiers lead, `local_f514b5ab-0744-42a6-b42c-d8c5ff2f59a8`, since 30 December 2026
+- **Status:** READY, all three jobs. `claude/ranged-guard` holds everything (silver, golden, the mage and the ranged soldier of each kingdom, `main` with 1.31): one join is enough. If the four new ones are to wait: `claude/golden-guard` (`5b72928b`) has silver and golden, `claude/bright-guard` (`4a37cdba`) silver alone. Those two still lack the shorter steel trails (`PoleHand.Made`).
+- **Seen in Unity:** silver in rounds 4 and 9, golden in round 9: the line, spears striking together, the captain, trails, dropped weapons, lying, getting up, leaving, both playground buttons. Films without sound in `D:/AnimeArt/HeroGacha/work/soldiers/`: `golden-round9.mp4`, `silver-round4.mp4`, `silver-round9.mp4`, and `silver-round4-darker.mp4` with the armour as it is on the golden branch.
+- **The four new ones, seen in Unity:** golden in round 9, silver in round 14: shots, string and arrow, flask, reload, healing with its light and green numbers, a dropped lamp staff. Films `golden-ranged-round9.mp4` (24 s, Unity was closed for lack of memory before the round ended) and `silver-ranged-round14.mp4` in the same folder. In the silver film nobody falls who carries a crossbow or a flask, so these two have not been seen dropped.
+- **Cost, settled:** `perf crowd squad10` against the usual enemies of the same round: main thread 15.91 and 15.81 ms, graphics card 3.66 and 3.65 ms, draw calls 470 and 463. Eight silver ones: 15.69 and 15.62 ms. The squad stays at ten. With the mage and the archer in the golden ten: main thread 15.82 and 15.41 ms, graphics card 6.94 and 6.67 ms, draw calls 474 and 468 (other teams had Unity open, so only the difference counts; measured before the light of the lamp was made stronger).
+- **Repaired on the way:** Unity refused the weapon's own bone (`Setup.Held_` works on the finished fighter now); a playground button grows with its word; whole helmets glowed (both armours a little darker, `Vrm.cs`); a spear's trail is only its blade and has no teeth (`Steel.cs`).
+- **Not done:** nobody has listened to the steel sounds in the game. The words "goldguard,Stand" film Lin, not the soldier. In the simulator a run of only two to four golden fights can fail "side by side" and "begins its thrust" by chance (1.2 m is the limit); twelve fights from seeds 0 and 20 are ok.
+- **Next step:** none of our own. Small flaws of the bodies, left as they are: the silver shoulder plates cut into the helmet, the crossbowman's legs cross his skirt at five edges, a tiny crimson speck on the back of the golden mage.
 - **For ASSETS.md:** the steel sounds (`Steel*.wav`) are made from recordings of the Sonniss GDC 2024 bundle; besides those listed there "Mechanical Wave - Torturing Metal ... Drop Fall Metal Rattle Scrap Debris_06" and "Pole Position - The Metal Hit Sweeteners Library/Toolbox - DROP".
-- **After it:** the golden soldiers and the mage and ranged soldiers of both kingdoms, rules ready on `claude/golden-guard`, waiting for bodies.
 
 ## Details
 
@@ -21,3 +22,28 @@
 - **Also run, 0 WRONG:** `play 0 1`, `play 1 2`, `progress`, `linc 0 2 mixed`, `blow 2`, `places 2`. **WRONG here and in the older build as well:** `locks 2 60 mixed` (1, "aims back again within 2 s"), `cues 2` (2, sounds of Evamor never asked for). **Not run:** `crowd`, `fights`, `daze`.
 - **Unity turn:** scripts in `Logs/turn` of this worktree (after the Motion lead's), `Library` and the borrowed folders are copied in, all ignored by Git. `turn.sh begin` in the background, `live.sh unquiet` (the log must say "Held: ... ok" three times), `live.sh build`, `glass wide`, `turn.sh film <name> "squad,squad 9"`. A close look at one body: `film soldier,Stand` (also `spearman`, `captain`). Afterwards put back the scene and project settings Unity rewrote, keep the new `.meta` files.
 - **After READY** (coordinator, 30 December 2026): the golden soldiers, once the Design lead has sent the sheet. The twelve story chapters belong to Story lead 2, not to us. For them: `Foe.Flee_` (`Soldiers.cs`) is how a beaten soldier runs off the court; `Trial.Rule.watch` names the round of the squad and `watchMany` its size; a chapter of soldiers alone, or one won by lasting or getting through, still needs a rule.
+
+## The golden soldiers
+
+- **Task:** the owner: "i need golden kingdom soldier. design it."; the Soldiers lead puts them in the game. Branch `claude/golden-guard`, on top of `claude/bright-guard`, so that the silver ones can be delivered first and alone.
+- **Done:** rules, playground button and simulator check (`GOLD=1 bash Tools/sim/run.sh squad 5 0`; all in `Design/ENEMIES.md`, "The golden soldiers"). `GOLD=1 ... play 0 1 all`: 0 WRONG. Parts of five fights from seeds 5, 10 and 15 all ok; from seed 0 "side by side" 71 % where the limit is 75 %, over all twenty 81 %.
+- **Bodies:** `a578a38e` (Model lead, `claude/golden-soldiers-model`), joined; `Foe.Golds = true`. The lamp of the spear is field 9 of the palette; fields 6 and 10 to 15 stay empty.
+- **Names, side, places** (Story lead 2, final, `de2350ec` on `claude/upbeat-tereshkova-a85563`): the Vigil; Oath Shield, Lamp Spear, Golden Captain; "The Vigil of Orisande. No one here will take one step back." They fight beside and against the player (World 3); endless fight and playground as built.
+
+## The mage and the ranged soldier of each kingdom
+
+- **Task:** the owner: "add mage and range to silver and gold kingdom sol". Same branch, `claude/golden-guard`. Sheet: `Design/KINGDOM-MAGE-RANGED.md`.
+- **Done:** rules, places in squads of ten, playground, what flies (`Fx.Missile`), names (final, `be9afc14`: Moon Crossbow, Proof Flask, Bell Bow, Prayer Lantern). Rules: `Design/ENEMIES.md`, "The two who fight from afar".
+- **Bodies:** `7f5b2c3b` (Model lead, `claude/mage-ranged-model`), joined. How they stand, shoot, throw, reload and lift the lamp: `SoldiersAfar.cs`; the string and the arrow on it: `BowString.cs`. For these four everything on the hand alone is the weapon (`Setup.Held_`); the archer holds his bow in the right hand.
+- **Size:** the import makes every body 14 % smaller (`Chibi.SizesForBorrowed`). Lengths of weapons are given as modelled, `PoleHand.Made` makes them smaller too.
+- **Simulator:** `FAR=1 ... squad 6 0` with the pair (`GOLD=0`: silver), `BIG=1` the same round without them. Pictures of a shot without Unity: `run.sh soldier <body.bin> <folder> kind=goldbow do=arrow` (also `bolt`, `flask`, `lamp`, `spark`); the string is a blue line.
+- **Films in Unity:** `squad 9` is the golden ten, `squad 14` the silver ten.
+
+## For whoever builds the story chapters (a worker of the coordinator, settled 30 December 2026; not us)
+
+- **World 1,** chapters 1 to 12: `claude/twelve-chapters` (`10211b8c`: Fight lead's branch, `claude/bright-guard` and the story texts, no chapter code). Soldiers in 8 and 12 (the Bright Guard, silver); 12 is won by lasting or breaking through. Plan: `Design/story/STORYMODE.md`.
+- **World 2,** chapters 13 to 21: `66f645f2` on `claude/upbeat-tereshkova-a85563`, `Design/story/worlds/2-chapters.txt` and `2-scenes.txt`, with two new marks, `@ ` for the name of a world and `~> ` for its one line. The Bright Guard in 14, 15 (with the captain) and 16. Plan: `Design/story/WORLDS.md`.
+- **What a squad needs:** it fights as one only with a captain and at least two shields (`Foe.March_`). Soldiers without a captain, as chapters 14 and 16 may mean it, fight one by one; if they are to hold the line without him, that is a new rule. `Trial.Rule.watch` names one round with a squad; a chapter with soldiers in every round needs more than that.
+- **World 3,** chapters 22 to 30: `0db261ef`, `Design/story/worlds/3-chapters.txt` and `3-scenes.txt`. Chapter 22 is the story fight of the Vigil with its captain (`watch`, `watchGold = true`; on `claude/golden-guard`; needs the golden bodies).
+- **Meets us in the same files:** the Gameplay lead's `claude/musing-lalande-272e06` puts `Source.Blessing` at the end of the enum in `Stacks.cs`, where our `Captain` and `ShieldWall` stand: keep all, the order means nothing. In `Arena.cs` it multiplies the enemies' strength and waits after a story round.
+- **Texts of all three worlds:** from `b5d1f81a` or later on `claude/upbeat-tereshkova-a85563` (chapters 2, 4, 5, 15, 20, 24, 29 and 30 changed with the owner's new canon). `Design/story/BESTIARY.md` (`1351aaee`) says how each creature fights; for later, nothing to build unless asked.

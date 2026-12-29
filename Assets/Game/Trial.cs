@@ -25,6 +25,7 @@ public static class Trial
         public bool guard;                        // every round is a squad of the Bright Guard and nothing else: no Gloam and no giant
         public int says;                          // the line "rule.N" that says what is new in this fight (screens.txt); 0: nothing is new
         public int named;                         // the giant has the name of the line "giant.N"; 0: none
+        public bool watchGold;                    // the squad is of the golden kingdom
     }
 
     static readonly Rule Endless = new() { crushFrom = 3 }, Quiet = new();

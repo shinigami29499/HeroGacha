@@ -4,6 +4,8 @@ using System;using System.Collections.Generic;using System.IO;using System.Linq;
 public partial class Doll{
  /// the long hair and the ribbons move too (draw ... hair)
  public static bool Wavy;
+ /// strings and cords of this picture (Fx.Cord), drawn as blue lines
+ public void Cords(){lines.Clear();lines.AddRange(Fx.Cords.Select(c=>(c.Item1,c.Item2,.015f)));}
  class Bone{public string name;public Transform t;public Vector3 rest;public int up;}
  class Half{public Transform bone,limb;public Vector3 axis;public float swing,twist;public bool child;}
  readonly List<Bone> all=new();readonly Vector3[] pts;readonly int[] wi,tris;readonly float[] ww;readonly byte[] tint;readonly List<Half> halves=new();public readonly RealCloth cloth;readonly Animator body;readonly Cloth stand;public Vector3[] now;

@@ -97,25 +97,25 @@ public partial class Foe : Ranked
     public void Shoot() { shoot = Thrower ? Random.Range(2.2f, 3.4f) : Random.Range(6f, 10f); quiet = Time.time + (Thrower ? .8f : 2); if (!Alive || Stunned) return; Fx.Warn(Drawn + Vector3.up * 1.5f); Cancel(); target = null; ByHand = false; since = 0; Begin(Throw); }
     protected override void Caught() => wait = Mathf.Min(wait, .4f);
 
-    protected override void Struck(Strike s) { if (s.art == Art.Crush) Crash(); if (s.art == Art.Wave && prey && !Close) { Sound.Play(Cue.FoeShot); prey.StartCoroutine(Fly(this)); } }
+    protected override void Struck(Strike s) { if (s.art == Art.Crush) Crash(); if (s.art == Art.Wave && Afar_) Looses_(); else if (s.art == Art.Wave && prey && !Close) { Sound.Play(Cue.FoeShot); var star = Star; star.damage *= Fury; prey.StartCoroutine(Fly(this, Aim, star, 7.5f, 1.6f, Fx.Shaft.Star)); } }
 
-    static System.Collections.IEnumerator Fly(Foe by)
+    static System.Collections.IEnumerator Fly(Foe by, Vector3 way, Strike star, float pace, float air, Fx.Shaft look)
     {
-        Hero hero = by.prey; var way = by.Aim; bool back = false; var warned = new System.Collections.Generic.HashSet<Hero>(); var star = Star; star.damage *= Fury; var again = Returned; again.damage *= Fury; var tone = by.Tone; var met = new System.Collections.Generic.HashSet<Fighter>();
+        Hero hero = by.prey; bool back = false; var warned = new System.Collections.Generic.HashSet<Hero>(); var again = Returned; again.damage *= Fury; var tone = by.Tone; var met = new System.Collections.Generic.HashSet<Fighter>();
         var at = by.transform.position + way * .6f + Vector3.up * .74f; var ride = by.Shift;
-        const float air = 1.6f; float t = 0;
+        float t = 0;
         for (; t < air && by; t += Time.deltaTime)
         {
-            at += way * ((back ? 13 : 7.5f) * Time.deltaTime); ride = Vector3.Lerp(ride, Crater.Shift(at), 1 - Mathf.Exp(-12 * Time.deltaTime)); Fx.Dart(new Vector3(at.x, Mathf.Lerp(at.y, .10f, Mathf.InverseLerp(air - .25f, air, t)), at.z) + ride, way, tone);          // at the end it comes down
+            at += way * ((back ? 13 : pace) * Time.deltaTime); ride = Vector3.Lerp(ride, Crater.Shift(at), 1 - Mathf.Exp(-12 * Time.deltaTime)); var seen = new Vector3(at.x, Mathf.Lerp(at.y, .10f, Mathf.InverseLerp(air - .25f, air, t)), at.z) + ride; if (look == Fx.Shaft.Star) Fx.Dart(seen, way, tone); else Fx.Missile(look, seen, way);          // at the end it comes down
             // Whoever stands in the way is hit.
             foreach (var h in Hero.Team.ToArray())
             {
                 if (back || !h.Alive) continue; float far = Flat(h.transform.position - at).magnitude;
                 if (Vector3.Dot(Flat(h.transform.position - at), way) > 0 && Vector3.Cross(Flat(h.transform.position - at), way).magnitude < .6f) h.Aimed(.1f, -way);          // the star is on its way to her
-                if (far < 1.3f && warned.Add(h)) h.Shot(by);                                                   // she may step aside or raise the dome in time
-                if (far >= (h.Guarding ? 1.2f : .42f)) continue;
+                if (far < Mathf.Max(1.3f, pace * .12f) && warned.Add(h)) h.Shot(by);                                                   // she may step aside or raise the dome in time
+                if (far >= (h.Guarding ? 1.2f : Mathf.Max(.42f, pace * .03f))) continue;
                 if (h.Guarding) { h.Deflect(by, at, ride, star.damage); hero = h; back = true; way = Flat(by.transform.position - at).normalized; tone = Color.red; t = 0; }
-                else if (!h.Safe) { star.way = way; h.Hurt(by, star, at + ride); yield break; }
+                else if (!h.Safe) { star.way = way; if (by && by.Afar_) ShotHits++; h.Hurt(by, star, at + ride); yield break; }
             }
             if (back) foreach (var f in All.ToArray()) if (f is Foe && f.Alive && !met.Contains(f) && Flat(f.transform.position - at).magnitude < .55f) { met.Add(f); again.way = way; f.Hurt(hero, again, at + ride); if (f == by) yield break; }
             yield return null;
@@ -153,7 +153,7 @@ public partial class Foe : Ranked
     void Update()
     {
         shoot -= Time.deltaTime; Grapple();
-        guard -= Time.deltaTime; Arm_();
+        guard -= Time.deltaTime; Arm_(); Afield_();
         if (!Alive) 
         {
             if (Flee_()) return;
@@ -210,10 +210,10 @@ public partial class Foe : Ranked
                 float keep = outer ? 3.15f : wait > .35f ? 2.05f : 1.55f; runs = !Lock(far, outer ? 3.4f : 2.3f, outer ? 4.2f : 3.1f);
                 ring = runs ? keep : Mathf.MoveTowards(ring, keep, 1.6f * Time.deltaTime); walk = runs ? Past(to, hero) * (Gait_ > 0 && !Giant ? Gait_ : 3.6f) : Kerb(Circle(to, spin, ring, 1.15f));
             }
-            if (Firm) { walk = Vector3.zero; runs = false; } if (runs) Head(walk); else Face(to);
+            if (Firm) { walk = Vector3.zero; runs = false; } if (runs) Head(walk); else Face(Reloading ? -to : to);
         }
         if (Hero.Veiled(this)) walk *= 1 - Hero.VeilSlow; walk *= Chilly; if (!Tick(walk)) return;
-        wait -= Time.deltaTime;
+        wait -= Time.deltaTime; if (Afar_ && !Close && Shoots_()) return;
         if (Thrower && Close)
         {
             if (hero.Alive && far < 2.2f && wait <= 0 && away_ <= 0) { wait = Random.Range(.8f, 1.7f); away_ = Escape; Fx.Warn(Drawn + Vector3.up * 1.4f); target = hero; var s = Hand; s.damage = Star.damage * Weak * Fury; s.step = Mathf.Clamp(far - Reach(s.name) - .22f, 0, 1.2f); ByHand = true; since = 0; Begin(s); return; }
