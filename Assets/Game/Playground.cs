@@ -135,6 +135,12 @@ public static partial class Playground
                 Tab("Defense", "Reactions"); Light(); Pushed(); Stun();
                 Poses();
                 break;
+            case Job.Mage:          // not offered before her body has moves
+                Skill(0, () => Blows(4)); Skill(1, () => Now(h => h.AskStar())); Skill(3, Ultimate);
+                Tab("Actions"); Move("Attack 1", () => Blows(1)); Move("Attack 2", () => Blows(2));
+                Tab("Defense", "Reactions"); Light(); Pushed(); Stun();
+                Poses();
+                break;
             case Job.Knight:          // not offered before she has her own body
                 Skill(0, () => Struck(Hero.Fate.Block)); Skill(1, () => Now(h => h.AskStance())); Skill(2, () => Now(h => { for (int i = 0; i < Hero.ResolveMost; i++) h.Fend(Near(h)); h.Drill(1); })); Skill(3, Ultimate);
                 Tab("Actions"); Move("Attack 1", () => Blows(3)); Move("Attack 2", () => Blows(3, true));

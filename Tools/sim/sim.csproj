@@ -5,10 +5,12 @@
 <Compile Include="$(Out)/PlainClothD.cs"/>
 <Compile Include="$(Out)/SwayD.cs"/>
 <Compile Include="$(Src)/AxeHands.cs"/>
+<Compile Include="$(Src)/Boons.cs"/>
 <Compile Include="$(Src)/Builds.cs"/>
 <Compile Include="$(Src)/Chill.cs"/>
 <Compile Include="$(Src)/CourtView.cs"/>
 <Compile Include="$(Src)/Dangle.cs"/>
+<Compile Include="$(Src)/Elements.cs"/>
 <Compile Include="$(Src)/EvamorMoves.cs"/>
 <Compile Include="$(Src)/Fist.cs"/>
 <Compile Include="$(Src)/FormBody.cs"/>
@@ -18,10 +20,12 @@
 <Compile Include="$(Src)/HeroBlade.cs"/>
 <Compile Include="$(Src)/HeroForms.cs"/>
 <Compile Include="$(Src)/HeroFrost.cs"/>
+<Compile Include="$(Src)/HeroNight.cs"/>
 <Compile Include="$(Src)/IsveigMoves.cs"/>
 <Compile Include="$(Src)/LielleFighter.cs"/>
 <Compile Include="$(Src)/LielleMoves.cs"/>
 <Compile Include="$(Src)/ProgressDraws.cs"/>
+<Compile Include="$(Src)/ProgressTeams.cs"/>
 <Compile Include="$(Src)/RapierHand.cs"/>
 <Compile Include="$(Src)/SpiritArms.cs"/>
 <Compile Include="$(Src)/SpiritArt.cs"/>
@@ -50,6 +54,7 @@
 <Compile Include="DashM.cs"/>
 <Compile Include="Dig.cs"/>
 <Compile Include="Draw.cs"/>
+<Compile Include="Elements.cs"/>
 <Compile Include="Fate.cs"/>
 <Compile Include="Feel.cs"/>
 <Compile Include="Film.cs"/>
@@ -85,6 +90,7 @@
 <Compile Include="Spent.cs"/>
 <Compile Include="Stacks.cs"/>
 <Compile Include="Staff.cs"/>
+<Compile Include="Stars.cs"/>
 <Compile Include="Store.cs"/>
 <Compile Include="Straight.cs"/>
 <Compile Include="Twins.cs"/>

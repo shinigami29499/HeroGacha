@@ -4,9 +4,6 @@ using UnityEngine;
 /// Both hands hold the same, so every pose stands here once and is mirrored by itself. Counted as in Poses.cs: x to the enemy, y up, z to the viewer; leadAxe and rearAxe are where the heads point.</summary>
 public static class IsveigMoves
 {
-    /// <summary>Her own body with the axes: it is made by the setup and shown in the playground. Whether she is offered to the player is said by Amounts.Frost.</summary>
-    public static bool OwnBody = true;
-
     static Vector2 H(float x, float y) => new(x, y);
     static Vector3 P(float x, float y, float z = 0) => new(x, y, z);
 
