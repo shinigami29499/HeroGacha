@@ -51,7 +51,7 @@ MANE = (.06, .28, .46, .64, .82, 1)
 LOCKS = {f"Hair_lock_front{i}": [skull(deg(az * t), deg(66 - 54 * t), .008) for t in (.05, .5, 1)] for i, az in enumerate((-34, -11, 11, 34))}
 SIDE = {}
 for s, k in ((1, "L"), (-1, "R")):
-    SIDE[k] = [skull(s * deg(62), deg(50), -.008), skull(s * deg(68), deg(20), .011), Vector((s * .117, -.066, 1.535)), Vector((s * .110, -.080, 1.445)), Vector((s * .119, -.094, 1.345)), Vector((s * .114, -.126, 1.225)), Vector((s * .106, -.124, 1.105))]
+    SIDE[k] = [skull(s * deg(56), deg(50), -.008), skull(s * deg(62), deg(20), .010), Vector((s * .1000, -.074, 1.545)), Vector((s * .0960, -.088, 1.470)), Vector((s * .0980, -.096, 1.370)), Vector((s * .108, -.126, 1.235)), Vector((s * .102, -.126, 1.105))]          # in around the cheek, as on the sheet
     LOCKS[f"Hair_lock_long{k}"] = SIDE[k][1:]
 
 # ---------------------------------------------------------------- the cap: a ring round the head, higher in front; a = 0 is the front
@@ -106,7 +106,8 @@ SHADES["CLOTH"] = (.70, .71, .84); SHADES["HAIR"] = (.74, .73, .80)
 def seen(one, low): return skinned(one, frame_of(REST, low))
 both(); smaller_head(); round_chin(); soft_profile(.0040, .0018)
 # the jaw as the owner drew it for Lin: slimmer than Isveig's, a grown face (JAW_LINE of hero_face.py)
-def LAST(): card_face(open_=.72, wide=.92, tilt=.07, iris_=.95, brow=.0055, stern=.02, thick=1.0); ears_back()
+FINE = dict(open_=.92, wide=1.19, tilt=-.10, iris_=(1.05, .85))
+def LAST(): card_face(open_=.72, wide=.92, tilt=.07, iris_=.95, brow=.0055, stern=.02, thick=1.0); ears_back(); fine_face(**FINE)
 save(lambda g: np.clip(np.where(g < .5, np.array([.34, .08, .07]) * (.4 + .6 * g / .5), np.array([.34, .08, .07]) + (g - .5) / .5 * np.array([.56, .38, .32])), 0, 1)); own_face()
 
 thickness("Scabbard", "Katana")

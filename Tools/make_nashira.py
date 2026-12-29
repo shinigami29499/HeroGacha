@@ -164,7 +164,6 @@ exec(compile(open(os.path.join(here, "hero_view.py"), encoding="utf-8").read(), 
 SHADES["CLOTH"] = (.72, .70, .84); SHADES["HAIR"] = (.77, .71, .86)
 def seen(one, low): return skinned(one, frame_of(REST, low))
 both(); smaller_head(); round_chin(); soft_profile(.0034, .0014)
-# her face after the sheet, a grown woman's: slimmer towards a small round chin than Lin's and Severine's (the owner rejected Severine's wide jaw on 30 December 2026), level eyes filled by the iris, brows near them
-JAW_LINE = ((0, .04, .085, .185, .285, .36, .435, .535, .635, .835, .92), (.0100, .0170, .0245, .0395, .0530, .0615, .0690, .0775, .0835, .0915, .0945))
-def LAST(): card_face(chin=.0060, open_=.82, wide=.90, tilt=.0, iris_=1.08, brow=.0020, stern=-.04, thick=.85, back_=.0010); ears_back()
+# her face after the sheet, a grown woman's: the steps made for Severine after the owner's rejection of 30 December 2026 (long oval, no step at the cheeks); softer than hers: level, rounder eyes filled by the iris
+def LAST(): card_face(open_=.80, wide=.92, tilt=.05, iris_=1.0, brow=.0045, stern=-.03, thick=.95); ears_back(); fine_face(open_=.96, wide=1.13, tilt=-.05, iris_=(1.07, .93), brow=.0045, thin=.66, down=.0050)
 save(lambda g: np.repeat(g, 3, 1)); own_face(); thickness()
